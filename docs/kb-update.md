@@ -88,7 +88,14 @@ GitHub 结果会记录 stars、更新时间、许可证和 topics，方便判断
 
 ## 4. 定时自动更新
 
-Windows 任务计划程序可以每天跑一次：
+当前环境已创建一个 OpenCode 定时任务：
+
+- 名称：`SymAgent 文献周更`
+- 时间：每周一 09:00（Asia/Shanghai）
+- 动作：`update_kb.ps1 -Query "symmetric cryptanalysis" -Limit 5 -Source both`
+- automation id：`aut_255c57b33001A81rKjWO1PDMYf`（可在 OpenCode 自动化列表中暂停/删除）
+
+Windows 任务计划程序也可以每天跑一次：
 
 ```powershell
 schtasks /Create /SC DAILY /TN "SymAgent-KB-Update" /TR "powershell -NoProfile -ExecutionPolicy Bypass -File D:\毕设相关\symagent\scripts\update_kb.ps1" /ST 09:00

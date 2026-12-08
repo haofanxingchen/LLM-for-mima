@@ -290,6 +290,8 @@ symagent backends
 
 详见 `docs/kb-update.md`。ePrint 遇到人机验证/限流不会中断，GitHub 搜索仍会继续。
 
+已创建每周一 09:00（Asia/Shanghai）的 OpenCode 自动更新任务：`aut_255c57b33001A81rKjWO1PDMYf`，运行 `update_kb.ps1 -Query "symmetric cryptanalysis" -Limit 5 -Source both`。
+
 同方向平台对比：
 
 ```text
