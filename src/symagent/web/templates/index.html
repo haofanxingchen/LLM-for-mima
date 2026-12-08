@@ -17,7 +17,8 @@
   <div class="card stat"><div class="value">{{ stats.experiments }}</div><div class="label">自动研究实验</div><div class="hint">{{ stats.runs }} 次求解运行</div></div>
 </div>
 
-<div class="grid cols-3" style="margin-top:14px">
+<div class="grid cols-4" style="margin-top:14px">
+  <div class="card stat"><div class="value">{{ stats.standards }}</div><div class="label">标准/规范</div><div class="hint">FIPS / GB/T / ISO / RFC</div></div>
   <div class="card stat"><div class="value">{{ stats.verified_vectors }}</div><div class="label">已通过测试向量</div><div class="hint">参考实现正确性校验</div></div>
   <div class="card stat"><div class="value">{{ task_stats.get('done', 0) }}/{{ stats.tasks }}</div><div class="label">任务完成度</div><div class="hint">知识库 / 平台 / 论文</div></div>
   <div class="card stat"><div class="value">{{ stats.code_templates }}</div><div class="label">建模代码模板</div><div class="hint">MILP / SAT / SMT / CP</div></div>

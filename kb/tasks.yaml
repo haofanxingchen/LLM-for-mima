@@ -276,6 +276,45 @@ tasks:
     status: doing
     notes: "PRESENT/SM4/SPECK/AES 已实现；其余按规范补公式与常数表。"
 
+  # ---------- 标准文档库 ----------
+  - slug: std-01
+    title: NIST FIPS/SP 标准收集
+    module: kb-standards
+    category: NIST
+    priority: P0
+    status: done
+    deliverable: "kb/standards/standards.yaml"
+    notes: "FIPS 197/180-4/202/46-3、SP 800-38A/38D/800-232 已录入。"
+  - slug: std-02
+    title: 中国国家标准/商用密码标准收集
+    module: kb-standards
+    category: GB/T
+    priority: P0
+    status: done
+    deliverable: "kb/standards/standards.yaml"
+    notes: "GB/T 32907 (SM4)、32905 (SM3)、33133 (ZUC)、3GPP TS 35.221 已录入；全文链接待补。"
+  - slug: std-03
+    title: ISO/IEC 标准收集与算法清单核对
+    module: kb-standards
+    category: ISO/IEC
+    priority: P1
+    status: doing
+    notes: "18033-3、29192-2、10118-3、29167-21/22 已录入；具体算法清单需按标准目录复核。"
+  - slug: std-04
+    title: IETF RFC / 3GPP / eSTREAM / 设计规范收集
+    module: kb-standards
+    category: RFC/其他
+    priority: P1
+    status: done
+    notes: "RFC 1321/3713/7539/8439/8998、eSTREAM、SIMON/SPECK/PRESENT/GIFT/SKINNY 规范已录入。"
+  - slug: std-05
+    title: 标准官方链接、版本与测试向量核验
+    module: kb-standards
+    category: 质量
+    priority: P0
+    status: doing
+    notes: "部分 GB/ISO/LEA 链接为空或待核；标准更新版本需持续跟踪。"
+
   # ---------- 子库三：攻击基准 ----------
   - slug: bench-distinguisher
     title: 分组/流密码最佳区分器记录表
@@ -283,7 +322,7 @@ tasks:
     category: 区分器
     priority: P0
     status: doing
-    notes: "已建立 117 条攻击/区分器记录，覆盖 AES/PRESENT/GIFT/SKINNY/SIMON/SPECK/SM4/Trivium/Grain/ZUC/Ascon/Hash；持续补录。"
+    notes: "已建立 136 条攻击/区分器记录，覆盖 AES/PRESENT/GIFT/SKINNY/SIMON/SPECK/SM4/Trivium/Grain/ZUC/Ascon/Hash；持续补录。"
   - slug: bench-keyrecovery
     title: 分组/流密码最佳密钥恢复记录表
     module: kb-benchmarks

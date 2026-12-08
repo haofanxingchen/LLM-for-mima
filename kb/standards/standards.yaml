@@ -1,0 +1,341 @@
+standards:
+  # ---------------- NIST ----------------
+  - slug: fips-197
+    standard_id: FIPS 197
+    title: Advanced Encryption Standard (AES)
+    organization: NIST
+    year: 2001
+    status: current
+    algorithms: ["AES", "Rijndael"]
+    scope: "AES-128/192/256 的分组格式、轮函数、密钥编排、测试向量。"
+    url: "https://csrc.nist.gov/pubs/fips/197/final"
+    verified: true
+    notes: "AES 的权威标准；最新更新版为 FIPS 197-upd1。"
+
+  - slug: fips-180-4
+    standard_id: FIPS 180-4
+    title: Secure Hash Standard (SHS)
+    organization: NIST
+    year: 2015
+    status: current
+    algorithms: ["SHA-1", "SHA-224", "SHA-256", "SHA-384", "SHA-512", "SHA-512/224", "SHA-512/256"]
+    scope: "SHA-1 与 SHA-2 家族的消息填充、压缩函数、初始值、测试向量。"
+    url: "https://csrc.nist.gov/pubs/fips/180-4/final"
+    verified: true
+    notes: "SHA-1 已不推荐用于抗碰撞场景；SHA-2 仍广泛部署。"
+
+  - slug: fips-202
+    standard_id: FIPS 202
+    title: "SHA-3 Standard: Permutation-Based Hash and Extendable-Output Functions"
+    organization: NIST
+    year: 2015
+    status: current
+    algorithms: ["SHA3-224", "SHA3-256", "SHA3-384", "SHA3-512", "SHAKE128", "SHAKE256"]
+    scope: "Keccak-f[1600] 置换、海绵结构、SHA-3 与 SHAKE 的输出规则。"
+    url: "https://csrc.nist.gov/pubs/fips/202/final"
+    verified: true
+    notes: "与 Keccak 竞赛版本在 padding/domain separation 上有差异。"
+
+  - slug: nist-sp-800-232
+    standard_id: NIST SP 800-232
+    title: Ascon-Based Lightweight Cryptography Standards for Constrained Devices
+    organization: NIST
+    year: 2025
+    status: current
+    algorithms: ["Ascon-AEAD128", "Ascon-Hash256", "Ascon-XOF128", "Ascon-CXOF128"]
+    scope: "Ascon 系列 AEAD/Hash/XOF 的参数、初始化/终结轮数、测试向量。"
+    url: "https://csrc.nist.gov/pubs/sp/800/232/final"
+    verified: true
+    notes: "NIST 轻量级密码标准化结果；Ascon-128/128a 是 CAESAR 版本。"
+
+  - slug: fips-46-3
+    standard_id: FIPS 46-3
+    title: Data Encryption Standard (DES)
+    organization: NIST
+    year: 1999
+    status: withdrawn
+    algorithms: ["DES", "3DES"]
+    scope: "64 比特分组、56 比特有效密钥的 DES 与三重 DES。"
+    url: "https://csrc.nist.gov/pubs/fips/46-3/final"
+    verified: true
+    notes: "2005 年撤销；仅用于历史/教学基线。"
+
+  - slug: nist-sp-800-38a
+    standard_id: NIST SP 800-38A
+    title: Recommendation for Block Cipher Modes of Operation
+    organization: NIST
+    year: 2001
+    status: current
+    algorithms: ["AES", "DES", "3DES"]
+    scope: "ECB/CBC/CFB/OFB/CTR 等分组密码工作模式。"
+    url: "https://csrc.nist.gov/pubs/sp/800/38/a/final"
+    verified: true
+    notes: "攻击实验若涉及工作模式，需引用对应模式标准。"
+
+  - slug: nist-sp-800-38d
+    standard_id: NIST SP 800-38D
+    title: "Recommendation for Block Cipher Modes of Operation: Galois/Counter Mode (GCM) and GMAC"
+    organization: NIST
+    year: 2007
+    status: current
+    algorithms: ["AES-GCM", "GMAC"]
+    scope: "GCM/GMAC 的认证加密与认证模式。"
+    url: "https://csrc.nist.gov/pubs/sp/800/38/d/final"
+    verified: true
+    notes: "AES-GCM 是 TLS/SSH 等协议的核心模式。"
+
+  # ---------------- 中国国家标准 / 商用密码 ----------------
+  - slug: gb-t-32907-2016
+    standard_id: GB/T 32907-2016
+    title: 信息安全技术 SM4 分组密码算法
+    organization: SAC/TC260
+    year: 2016
+    status: current
+    algorithms: ["SM4"]
+    scope: "SM4 的 128 比特分组、128 比特密钥、32 轮轮函数、密钥扩展与测试向量。"
+    url: null
+    verified: true
+    notes: "国家标准全文公开系统检索 GB/T 32907-2016；平台 SM4 实现已按官方向量验证。"
+
+  - slug: gb-t-32905-2016
+    standard_id: GB/T 32905-2016
+    title: 信息安全技术 SM3 密码杂凑算法
+    organization: SAC/TC260
+    year: 2016
+    status: current
+    algorithms: ["SM3"]
+    scope: "SM3 的 256 比特摘要、512 比特消息块、64 步压缩函数与测试向量。"
+    url: null
+    verified: true
+    notes: "国家标准全文公开系统检索 GB/T 32905-2016。"
+
+  - slug: gb-t-33133-2016
+    standard_id: GB/T 33133-2016
+    title: 信息安全技术 祖冲之序列密码算法
+    organization: SAC/TC260
+    year: 2016
+    status: current
+    algorithms: ["ZUC-128", "ZUC-256", "128-EEA3", "128-EIA3"]
+    scope: "ZUC 的 16 级 LFSR、非线性函数 F、初始化与密钥流生成。"
+    url: null
+    verified: true
+    notes: "3GPP LTE/5G 空口算法 128-EEA3/128-EIA3 的基础。"
+
+  - slug: gb-t-38635
+    standard_id: GB/T 38635
+    title: 信息安全技术 分组密码算法的工作模式
+    organization: SAC/TC260
+    year: 2020
+    status: current
+    algorithms: ["SM4", "AES"]
+    scope: "分组密码工作模式（ECB/CBC/CFB/OFB/CTR 等）的国标版本。"
+    url: null
+    verified: false
+    notes: "标准号/年份需按最新国标目录复核。"
+
+  - slug: 3gpp-ts-35-221
+    standard_id: 3GPP TS 35.221
+    title: Specification of the 3GPP Confidentiality and Integrity Algorithms 128-EEA3 & 128-EIA3
+    organization: 3GPP
+    year: 2011
+    status: current
+    algorithms: ["ZUC-128", "128-EEA3", "128-EIA3"]
+    scope: "ZUC 在 LTE/5G 中的机密性与完整性算法规范。"
+    url: "https://www.3gpp.org/DynaReport/35221.htm"
+    verified: true
+    notes: "与 GB/T 33133-2016 配套使用。"
+
+  # ---------------- ISO/IEC ----------------
+  - slug: iso-iec-18033-3
+    standard_id: ISO/IEC 18033-3:2010
+    title: "Information technology — Security techniques — Encryption algorithms — Part 3: Block ciphers"
+    organization: ISO/IEC
+    year: 2010
+    status: current
+    algorithms: ["Camellia", "HIGHT", "SM4", "SEED", "TDEA", "MISTY1"]
+    scope: "64/128 比特分组密码的规范与参数。"
+    url: "https://www.iso.org/search.html?q=ISO%2FIEC%2018033-3"
+    verified: false
+    notes: "具体算法清单以标准目录/最新修订为准；SM4 通过后续修订纳入。"
+
+  - slug: iso-iec-29192-2
+    standard_id: ISO/IEC 29192-2:2019
+    title: "Information technology — Lightweight cryptography — Part 2: Block ciphers"
+    organization: ISO/IEC
+    year: 2019
+    status: current
+    algorithms: ["PRESENT", "CLEFIA", "LEA", "TWINE"]
+    scope: "轻量级分组密码的规范与参数。"
+    url: "https://www.iso.org/search.html?q=ISO%2FIEC%2029192-2"
+    verified: false
+    notes: "算法清单需按标准目录复核；PRESENT/CLEFIA 是核心条目。"
+
+  - slug: iso-iec-10118-3
+    standard_id: ISO/IEC 10118-3:2018
+    title: "IT Security techniques — Hash-functions — Part 3: Dedicated hash-functions"
+    organization: ISO/IEC
+    year: 2018
+    status: current
+    algorithms: ["SHA-3", "SM3", "RIPEMD-160", "Whirlpool"]
+    scope: "专用 Hash 函数的规范与测试向量。"
+    url: "https://www.iso.org/search.html?q=ISO%2FIEC%2010118-3"
+    verified: false
+    notes: "具体算法清单以标准目录为准。"
+
+  - slug: iso-iec-29167-21
+    standard_id: ISO/IEC 29167-21:2026
+    title: "Information technology — Automatic identification and data capture techniques — Part 21: Crypto suite SIMON security services"
+    organization: ISO/IEC
+    year: 2026
+    status: current
+    algorithms: ["SIMON"]
+    scope: "SIMON 在 RFID/自动识别中的安全服务。"
+    url: "https://www.iso.org/standard/89591.html"
+    verified: true
+    notes: "2026 年发布；与 ISO/IEC 29167-22 (SPECK) 配套。"
+
+  - slug: iso-iec-29167-22
+    standard_id: ISO/IEC 29167-22:2026
+    title: "Information technology — Automatic identification and data capture techniques — Part 22: Crypto suite SPECK security services"
+    organization: ISO/IEC
+    year: 2026
+    status: current
+    algorithms: ["SPECK"]
+    scope: "SPECK 在 RFID/自动识别中的安全服务。"
+    url: "https://www.iso.org/standard/89591.html"
+    verified: true
+    notes: "2026 年发布；与 ISO/IEC 29167-21 (SIMON) 配套。"
+
+  # ---------------- RFC / 互联网标准 ----------------
+  - slug: rfc-1321
+    standard_id: RFC 1321
+    title: The MD5 Message-Digest Algorithm
+    organization: IETF
+    year: 1992
+    status: informational
+    algorithms: ["MD5"]
+    scope: "MD5 的消息填充、压缩函数与测试向量。"
+    url: "https://www.rfc-editor.org/rfc/rfc1321.html"
+    verified: true
+    notes: "已不具备抗碰撞性；仅作历史基线。"
+
+  - slug: rfc-3713
+    standard_id: RFC 3713
+    title: A Description of the Camellia Encryption Algorithm
+    organization: IETF
+    year: 2004
+    status: informational
+    algorithms: ["Camellia"]
+    scope: "Camellia-128/192/256 的轮函数、密钥编排与测试向量。"
+    url: "https://www.rfc-editor.org/rfc/rfc3713.html"
+    verified: true
+    notes: "与 ISO/IEC 18033-3 的 Camellia 规范对应。"
+
+  - slug: rfc-7539
+    standard_id: RFC 7539
+    title: ChaCha20 and Poly1305 for IETF Protocols
+    organization: IETF
+    year: 2015
+    status: obsoleted
+    algorithms: ["ChaCha20", "Poly1305"]
+    scope: "ChaCha20 流密码与 Poly1305 MAC 的 IETF 版本。"
+    url: "https://www.rfc-editor.org/rfc/rfc7539.html"
+    verified: true
+    notes: "被 RFC 8439 废止/替代。"
+
+  - slug: rfc-8439
+    standard_id: RFC 8439
+    title: ChaCha20 and Poly1305 for IETF Protocols
+    organization: IETF
+    year: 2018
+    status: current
+    algorithms: ["ChaCha20", "Poly1305", "ChaCha20-Poly1305"]
+    scope: "ChaCha20 的 96 比特 nonce、32 比特计数器与 AEAD 构造。"
+    url: "https://www.rfc-editor.org/rfc/rfc8439.html"
+    verified: true
+    notes: "TLS 1.3/SSH 等广泛使用。"
+
+  - slug: rfc-8998
+    standard_id: RFC 8998
+    title: ShangMi (SM) Cipher Suites for TLS 1.3
+    organization: IETF
+    year: 2021
+    status: current
+    algorithms: ["SM2", "SM3", "SM4"]
+    scope: "TLS 1.3 中的 SM2/SM3/SM4 密码套件。"
+    url: "https://www.rfc-editor.org/rfc/rfc8998.html"
+    verified: true
+    notes: "SM2 是非对称；SM3/SM4 是对称部分。"
+
+  # ---------------- 设计规范 / 作品集 ----------------
+  - slug: nsa-simon-speck-spec
+    standard_id: ePrint 2013/404
+    title: The SIMON and SPECK Families of Lightweight Block Ciphers
+    organization: NSA
+    year: 2013
+    status: design-spec
+    algorithms: ["SIMON", "SPECK"]
+    scope: "SIMON/SPECK 的参数表、轮函数、密钥编排、测试向量。"
+    url: "https://eprint.iacr.org/2013/404"
+    verified: true
+    notes: "设计规范/论文，不是 ISO 标准；平台 SPECK 实现已按官方向量验证。"
+
+  - slug: present-spec
+    standard_id: CHES 2007 / ePrint 2007/286
+    title: "PRESENT: An Ultra-Lightweight Block Cipher"
+    organization: academic
+    year: 2007
+    status: design-spec
+    algorithms: ["PRESENT"]
+    scope: "PRESENT-80/128 的 S 盒、pLayer、密钥编排与测试向量。"
+    url: "https://eprint.iacr.org/2007/286"
+    verified: true
+    notes: "后续进入 ISO/IEC 29192-2。"
+
+  - slug: gift-spec
+    standard_id: CHES 2017 / ePrint 2017/622
+    title: "GIFT: A Small Present"
+    organization: academic
+    year: 2017
+    status: design-spec
+    algorithms: ["GIFT-64", "GIFT-128"]
+    scope: "GIFT 的 S 盒、比特置换、密钥编排与测试向量。"
+    url: "https://eprint.iacr.org/2017/622"
+    verified: true
+    notes: "轻量级 SPN 设计规范。"
+
+  - slug: skinny-spec
+    standard_id: CRYPTO 2016 / ePrint 2016/660
+    title: The SKINNY Family of Block Ciphers and Its Low-Latency Variant MANTIS
+    organization: academic
+    year: 2016
+    status: design-spec
+    algorithms: ["SKINNY-64/64", "SKINNY-64/128", "SKINNY-128/128", "SKINNY-128/256", "SKINNY-128/384", "MANTIS"]
+    scope: "SKINNY 的 S 盒、线性层、tweak/key 注入与测试向量。"
+    url: "https://eprint.iacr.org/2016/660"
+    verified: true
+    notes: "可调分组密码；MANTIS 是低延迟变体。"
+
+  - slug: lea-ks
+    standard_id: KS X 3246
+    title: LEA Block Cipher
+    organization: KISA / Korean Standards
+    year: 2013
+    status: national-standard
+    algorithms: ["LEA-128", "LEA-192", "LEA-256"]
+    scope: "LEA 的 128 比特分组、ARX 轮函数与密钥编排。"
+    url: null
+    verified: false
+    notes: "标准号/链接待按 KISA/KS 目录复核。"
+
+  - slug: estream-portfolio
+    standard_id: eSTREAM Portfolio
+    title: eSTREAM Portfolio of Stream Ciphers
+    organization: ECRYPT
+    year: 2008
+    status: portfolio
+    algorithms: ["Trivium", "Grain v1", "MICKEY-128 2.0", "Salsa20", "HC-128", "Rabbit", "F-FCSR-H"]
+    scope: "欧洲 eSTREAM 计划选出的流密码作品集。"
+    url: "https://www.ecrypt.eu.org/stream/"
+    verified: false
+    notes: "作品集不是单一标准；具体版本与最终列表需按 eSTREAM 归档复核。"

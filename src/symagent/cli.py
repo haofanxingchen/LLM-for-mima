@@ -142,6 +142,23 @@ def cmd_cipher(args: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_standards(args: argparse.Namespace) -> int:
+    conn = _conn()
+    rows = kb.list_standards(conn, organization=args.org, algorithm=args.algorithm)
+    print(f"{'标准号':24} {'机构':14} {'年份':>4} {'状态':14} {'算法':32} 标题")
+    print("-" * 140)
+    for r in rows:
+        algs = ", ".join(r.get("algorithms") or [])
+        print(
+            f"{str(r.get('standard_id') or r['slug'])[:24]:24} "
+            f"{str(r.get('organization') or '-')[:14]:14} "
+            f"{str(r.get('year') or '-'):>4} {str(r.get('status') or '-')[:14]:14} "
+            f"{algs[:32]:32} {r['title'][:70]}"
+        )
+    print(f"\n共 {len(rows)} 条标准/规范")
+    return 0
+
+
 def cmd_methods(args: argparse.Namespace) -> int:
     print(json.dumps(methods(), ensure_ascii=False, indent=2))
     return 0
@@ -422,7 +439,7 @@ def build_parser() -> argparse.ArgumentParser:
 
     f = sub.add_parser("find", aliases=["search-kb"], help="全文检索知识库（FTS5）")
     f.add_argument("query", nargs="+")
-    f.add_argument("--kind", choices=["cipher", "paper", "attack", "template", "task"], default=None)
+    f.add_argument("--kind", choices=["cipher", "standard", "paper", "attack", "template", "task"], default=None)
     f.add_argument("--limit", type=int, default=10)
     f.set_defaults(func=cmd_search_kb)
 
@@ -434,6 +451,12 @@ def build_parser() -> argparse.ArgumentParser:
     ib.add_argument("--limit", type=int, default=50)
     ib.set_defaults(func=cmd_inbox)
     sub.add_parser("ciphers", help="列出算法").set_defaults(func=cmd_ciphers)
+
+    st = sub.add_parser("standards", help="列出算法标准/规范")
+    st.add_argument("--org", default=None, help="例如 NIST / ISO/IEC / IETF / SAC/TC260")
+    st.add_argument("--algorithm", default=None, help="例如 AES / SM4 / SHA-3")
+    st.set_defaults(func=cmd_standards)
+
     sub.add_parser("methods", help="查看已实现/计划中的搜索方法").set_defaults(func=cmd_methods)
 
     b = sub.add_parser("benchmarks", help="按算法/攻击类型查看最佳攻击基准")

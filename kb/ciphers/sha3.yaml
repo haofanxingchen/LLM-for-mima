@@ -24,7 +24,10 @@ cipher:
     round_steps: "theta, rho, pi, chi, iota"
 variants:
   - {name: SHA3-256, block_bits: 0, key_bits: 0, rounds: 24, notes: "rate=1088, capacity=512"}
+  - {name: SHA3-384, block_bits: 0, key_bits: 0, rounds: 24, notes: "rate=832, capacity=768"}
   - {name: SHA3-512, block_bits: 0, key_bits: 0, rounds: 24, notes: "rate=576, capacity=1024"}
   - {name: Keccak-256, block_bits: 0, key_bits: 0, rounds: 24, notes: "以太坊使用，padding 与 SHA3 不同"}
+  - {name: SHAKE128, block_bits: 0, key_bits: 0, rounds: 24, notes: "XOF，rate=1344, capacity=256"}
+  - {name: SHAKE256, block_bits: 0, key_bits: 0, rounds: 24, notes: "XOF，rate=1088, capacity=512"}
 components: []
 test_vectors: []

@@ -217,7 +217,11 @@
 | Keccak-256 | collision | quantum | - | 6/24 | 2^104.25 | - | - | - | 2022 | 待核 | eprint-2022-184 |
 | SHA3-256 | collision | public-message | - | 5/24 | 2^45.0 | - | - | - | 2019 | ✅ | eprint-2019-147 |
 | SHA3-256 | preimage | public-message | - | 4/24 | 2^218.0 | - | - | - | 2021 | ✅ | doi-10-46586-tosc-v2021-i1-217-238 |
+| SHA3-384 | collision | public-message | - | 5/24 | - | - | - | - | 2026 | ✅ | eprint-2026-3041 |
 | SHA3-512 | collision | public-message | - | 4/24 | 2^225.29 | - | - | - | 2024 | 待核 | eprint-2024-1136 |
+| SHA3-512 | collision | public-message | - | 4/24 | - | - | - | - | 2026 | ✅ | eprint-2026-3041 |
+| SHAKE128 | collision | public-message | - | 6/24 | 2^47.82 | - | - | - | 2026 | ✅ | eprint-2026-2107 |
+| SHAKE256 | collision | public-message | - | 6/24 | - | - | - | - | 2026 | ✅ | eprint-2026-3041 |
 
 ## simon
 
@@ -295,6 +299,7 @@
 | 变体 | 攻击 | 模型 | 区分器轮 | 攻破/总轮 | Time | Data | Memory | 概率/相关 log2 | 年份 | 核验 | 来源 |
 | --- | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | --- | --- |
 | Trivium | cube | weak-key | - | 855/1152 | - | - | - | - | 2025 | ✅ | li2025trivium |
+| Trivium | cube | weak-key | - | 852/1152 | - | - | - | - | 2025 | ✅ | eprint-2025-1330 |
 | Trivium | cube | single-key | - | 845/1152 | 2^56 | - | - | - | 2025 | ✅ | li2025trivium |
 | Trivium | cube | single-key | - | 842/1152 | 2^79.0 | - | - | - | 2020 | 待核 | eprint-2020-441 |
 | Trivium | cube | single-key | - | 840/1152 | 2^55 | - | - | - | 2025 | ✅ | li2025trivium |
@@ -325,7 +330,7 @@
 
 ## 核验状态
 
-- 已核验（出处+指标）：**76/131**
+- 已核验（出处+指标）：**81/136**
 - 待核/估计：**55**
 
 | 密码 | 待核数 | 示例 |
@@ -369,12 +374,17 @@
 - **present PRESENT-80**：differential-linear，16 轮，来源 `sabaly2026dl`（2026）
 - **sha256 SHA-256**：collision，39 轮，来源 `eprint-2026-2867`（2026）
 - **sha256 SHA-256**：collision，38 轮，来源 `eprint-2026-2913`（2026）
+- **sha3 SHAKE128**：collision，6 轮，来源 `eprint-2026-2107`（2026）
+- **sha3 SHAKE256**：collision，6 轮，来源 `eprint-2026-3041`（2026）
+- **sha3 SHA3-384**：collision，5 轮，来源 `eprint-2026-3041`（2026）
+- **sha3 SHA3-512**：collision，4 轮，来源 `eprint-2026-3041`（2026）
 - **skinny SKINNY-128/384**：neural-integral，20 轮，来源 `eprint-2025-852`（2025）
 - **skinny SKINNY-128/128**：neural-integral，15 轮，来源 `eprint-2025-852`（2025）
 - **sm3 SM3-256**：collision，23 轮，来源 `eprint-2026-2700`（2026）
 - **sm4 SM4**：linear，25 轮，来源 `liu2026sm4linear`（2026）
 - **sm4 SM4**：differential，23 轮，来源 `li2025sm4diff`（2025）
 - **trivium Trivium**：cube，855 轮，来源 `li2025trivium`（2025）
+- **trivium Trivium**：cube，852 轮，来源 `eprint-2025-1330`（2025）
 - **trivium Trivium**：cube，845 轮，来源 `li2025trivium`（2025）
 - **trivium Trivium**：cube，840 轮，来源 `li2025trivium`（2025）
 

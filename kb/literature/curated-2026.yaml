@@ -1,0 +1,216 @@
+papers:
+  - slug: eprint-2026-1473
+    title: An Exact Four-Wise Framework for Boomerang Cryptanalysis
+    authors: Chengcheng Chang, Kai Hu, Shuo Peng, Haoyang Wang
+    year: 2026
+    venue: ePrint 2026/1473
+    category: "1.1"
+    subcategory: "D"
+    abstract: >-
+      精确四点（4-wise）几何框架，统一处理不等差回旋镖与 impossible boomerang；
+      对 PRESENT、Ascon、SKINNY、GIFT 找到新的 impossible boomerang 区分器，
+      并给出 SKINNY-64-128/64-192 的固定密钥回旋镖概率。
+    url: https://eprint.iacr.org/2026/1473
+    tags: ["boomerang", "impossible boomerang", "PRESENT", "SKINNY", "GIFT"]
+    status: indexed
+    notes: "2026-07-22；PRESENT/SKINNY/GIFT 的 impossible boomerang 轮数/概率待补。"
+
+  - slug: eprint-2026-2177
+    title: "LEANY: A Hardware-Friendly Wide-Block Block Cipher"
+    authors: Gökçe Düzyol, Nida Fidan, Kamil Otal, Selman Pınar
+    year: 2026
+    venue: ePrint 2026/2177
+    category: "1.3"
+    subcategory: "K"
+    abstract: >-
+      256 比特分组、256 比特密钥的 nibble-oriented SPN，8×8 个 4 比特单元，
+      面向高吞吐与 NIST Accordion Mode；可作为新设计案例加入算法库。
+    url: https://eprint.iacr.org/2026/2177
+    tags: ["design", "wide-block", "SPN", "Accordion Mode"]
+    status: indexed
+    notes: "新算法设计；待补轮函数、S 盒、测试向量。"
+
+  - slug: eprint-2024-1908
+    title: "Generalized Impossible Differential Attacks on Block Ciphers: Application to SKINNY and ForkSKINNY"
+    authors: Ling Song, Qinggan Fu, Qianqian Yang, Yin Lv, Lei Hu
+    year: 2024
+    venue: ePrint 2024/1908
+    category: "1.1"
+    subcategory: "A"
+    abstract: >-
+      将差分中间相遇思想引入不可能差分密钥恢复，提出广义不可能差分攻击框架；
+      应用于 SKINNY 与 ForkSKINNY，改进密钥恢复轮数/复杂度。
+    url: https://eprint.iacr.org/2024/1908
+    tags: ["impossible differential", "SKINNY", "ForkSKINNY", "MITM"]
+    status: indexed
+    notes: "待按原文补具体轮数与复杂度。"
+
+  - slug: eprint-2024-1230
+    title: "Impossible Boomerang Attacks Revisited: Applications to Deoxys-BC, Joltik-BC and SKINNY"
+    authors: Jianing Zhang, Haoyang Wang, Deng Tang
+    year: 2024
+    venue: ePrint 2024/1230
+    category: "1.1"
+    subcategory: "D"
+    abstract: >-
+      重新审视 impossible boomerang 攻击，把回旋镖两条特征的不相容性用于
+      构造 IB 区分器，并应用于 Deoxys-BC、Joltik-BC 与 SKINNY。
+    url: https://eprint.iacr.org/2024/1230
+    tags: ["impossible boomerang", "Deoxys-BC", "Joltik-BC", "SKINNY"]
+    status: indexed
+    notes: "待补具体轮数/复杂度。"
+
+  - slug: eprint-2023-1701
+    title: "Improved Search for Integral, Impossible-Differential and Zero-Correlation Attacks: Application to Ascon, ForkSKINNY, SKINNY, MANTIS, PRESENT and QARMAv2"
+    authors: Hosein Hadipour, Simon Gerhalter, Sadegh Sadeghi, Maria Eichlseder
+    year: 2024
+    venue: "ToSC 2024(1) / ePrint 2023/1701"
+    category: "4"
+    subcategory: "CP"
+    abstract: >-
+      改进基于 SAT/CP 的积分、不可能差分与零相关区分器搜索，并首次给出
+      partial-sum 密钥恢复的 CP 模型；应用于 Ascon、ForkSKINNY、SKINNY、
+      MANTIS、PRESENT、QARMAv2，改进多个积分/ID/ZC 结果。
+    url: https://eprint.iacr.org/2023/1701
+    tags: ["CP", "SAT", "integral", "impossible differential", "zero-correlation", "SKINNY", "PRESENT", "Ascon"]
+    status: indexed
+    notes: "工具开源：https://github.com/hadipourh/zeroplus；适合接入 analysis 层的 CP/SAT 后端。"
+
+  - slug: eprint-2025-1330
+    title: "Exploring Core Monomial Prediction Further: Weak-Key Superpoly Recovery for 852-Round Trivium"
+    authors: Jiahui He, Kai Hu, Guowei Liu
+    year: 2025
+    venue: ePrint 2025/1330
+    category: "1.1"
+    subcategory: "F"
+    abstract: >-
+      进一步挖掘 core monomial prediction，构造 superpoly 的复合表示，
+      在特定中间变量条件下无需枚举 trail 即可恢复弱密钥 superpoly；
+      首次给出 852 轮 Trivium 的分析结果。
+    url: https://eprint.iacr.org/2025/1330
+    tags: ["Trivium", "cube", "monomial prediction", "weak key"]
+    status: indexed
+    notes: "852 轮弱密钥结果；复杂度待原文补。"
+
+  - slug: eprint-2024-342
+    title: "Massive Superpoly Recovery with a Meet-in-the-middle Framework -- Improved Cube Attacks on Trivium and Kreyvium"
+    authors: Jiahui He, Kai Hu, Hao Lei, Meiqin Wang
+    year: 2024
+    venue: ePrint 2024/342
+    category: "1.1"
+    subcategory: "F"
+    abstract: >-
+      用中间相遇框架加速大规模 superpoly 恢复，改进 Trivium 与 Kreyvium 的
+      立方攻击；与 core monomial prediction 路线互补。
+    url: https://eprint.iacr.org/2024/342
+    tags: ["Trivium", "Kreyvium", "cube", "superpoly", "MITM"]
+    status: indexed
+    notes: "待补具体轮数与复杂度。"
+
+  - slug: eprint-2023-1237
+    title: "More Balanced Polynomials: Cube Attacks on 810- and 825-Round Trivium with Practical Complexities"
+    authors: Hao Lei, Jiahui He, Kai Hu, Meiqin Wang
+    year: 2023
+    venue: ePrint 2023/1237
+    category: "1.1"
+    subcategory: "F"
+    abstract: >-
+      构造更多 balanced superpoly，给出 810/825 轮 Trivium 的实用复杂度
+      立方攻击；是 2025 年 845/852 轮结果的中间节点。
+    url: https://eprint.iacr.org/2023/1237
+    tags: ["Trivium", "cube", "balanced superpoly"]
+    status: indexed
+    notes: "历史基线；与 2025 年 845/852 轮结果对照。"
+
+  - slug: eprint-2026-3041
+    title: Internal Differential Collision Attacks against Round-Reduced SHA-3
+    authors: Zhongyi Zhang, Chengan Hou, Meicheng Liu
+    year: 2026
+    venue: ePrint 2026/3041
+    category: "1.2"
+    subcategory: "H"
+    abstract: >-
+      改进内部差分碰撞分析，提出 conditional internal differentials、
+      full/probabilistic S-box linearization 与新的内部差分特征优化策略；
+      把 SHA3-384 碰撞从 4 轮推进到 5 轮，并首次给出 4/5/6 轮 SHAKE256
+      碰撞、4 轮 SHA3-512 与 6 轮 SHAKE128 的理论碰撞结果。
+    url: https://eprint.iacr.org/2026/3041
+    tags: ["SHA-3", "Keccak", "internal differential", "collision", "SHAKE256"]
+    status: indexed
+    notes: "理论结果；部分实例复杂度待原文表格补全。"
+
+  - slug: eprint-2026-2107
+    title: Enhancing SAT Solving to Find (Near) Collisions in 6-Round SHA-3 Variants
+    authors: Yi Tu, Ling Song, Huaijin Wu, Jian Guo, Jian Weng, Chaoping Xing
+    year: 2026
+    venue: ePrint 2026/2107
+    category: "4"
+    subcategory: "SAT"
+    abstract: >-
+      改进 6 轮 SHA-3 碰撞的 SAT 建模：参数化 colliding-trail SAT、权重约束、
+      DDT=2 惩罚与 bit-granular greedy connector；给出 6 轮 SHAKE128
+      首个经典实用碰撞（d=160，约 2^47.82），以及 SHA3-224/256 的 6 轮近碰撞。
+    url: https://eprint.iacr.org/2026/2107
+    tags: ["SHA-3", "SHAKE128", "SAT", "collision", "near-collision"]
+    status: indexed
+    notes: "最新实用结果；SHAKE128 6 轮碰撞复杂度 2^47.82。"
+
+  - slug: eprint-2026-2090
+    title: "Refining Probabilistic-Linearization TIDA for 5-Round SHA3-384 Collision Attacks (Full Version)"
+    authors: Luhan Yan, Zhenzhen Bao, Huina Li
+    year: 2026
+    venue: ePrint 2026/2090
+    category: "1.2"
+    subcategory: "H"
+    abstract: >-
+      改进 5 轮 SHA3-384 碰撞的 probabilistic-linearization TIDA；
+      用高维仿射松弛替代确定性仿射限制，降低线性约束数量。
+    url: https://eprint.iacr.org/2026/2090
+    tags: ["SHA3-384", "collision", "TIDA", "linearization"]
+    status: indexed
+    notes: "与 2026/3041 的 5 轮 SHA3-384 结果对照。"
+
+  - slug: eprint-2012-640
+    title: Preimage and Pseudo-Collision Attacks on Step-Reduced SM3 Hash Function
+    authors: Gaoli Wang, Yanzhao Shen
+    year: 2012
+    venue: ePrint 2012/640
+    category: "1.2"
+    subcategory: "J"
+    abstract: >-
+      研究 SM3 的原像与伪碰撞攻击，给出 29/30 步原像攻击与约减步伪碰撞结果；
+      是 SM3 早期 Hash 分析基线。
+    url: https://eprint.iacr.org/2012/640
+    tags: ["SM3", "preimage", "pseudo-collision"]
+    status: indexed
+    notes: "历史基线；与 2018/2026 的 SM3 结果对照。"
+
+  - slug: eprint-2026-1997
+    title: "LibFWHT: From Exact Walsh Spectra to Key Dependence in Differential-Linear Correlations"
+    authors: Hosein Hadipour, Saleh Khalaj Monfared, Jan Vorloeper, Jens Alich
+    year: 2026
+    venue: ePrint 2026/1997
+    category: "4"
+    subcategory: "tooling"
+    abstract: >-
+      开源 C 库 LibFWHT：面向 dense WHT 的向量化/多核/GPU 后端、批量操作与
+      Boolean/S-box 例程；比 FFTW 快 2.5–3.3 倍，适合差分-线性相关度计算。
+    url: https://eprint.iacr.org/2026/1997
+    tags: ["Walsh-Hadamard", "differential-linear", "tooling", "C"]
+    status: indexed
+    notes: "候选代码模板：可接入 analysis/linear 或 DL 相关度计算。"
+
+  - slug: eprint-2026-501
+    title: "More Brisés in Ballet: Extending Differential and Linear Cryptanalysis"
+    authors: Emanuele Bellini, Gabriele Bellini, Alessandro De Piccoli, Michela Gallone, David Gerault, Yun Ju Huang, Paul Huynh, Matteo Onger, Simone Pelizzola, Andrea Visconti
+    year: 2026
+    venue: ePrint 2026/501
+    category: "1.1"
+    subcategory: "A"
+    abstract: >-
+      对 Ballet（Lay-Massey ARX、线性密钥编排）给出首批经典密钥恢复攻击，
+      扩展差分与线性分析；Ballet 是中国密码算法竞赛 2018–2020 对称组优胜者。
+    url: https://eprint.iacr.org/2026/501
+    tags: ["Ballet", "ARX", "differential", "linear", "key recovery"]
+    status: indexed
+    notes: "Ballet 尚未加入算法库；如后续扩展中文算法可补 cipher 档案。"

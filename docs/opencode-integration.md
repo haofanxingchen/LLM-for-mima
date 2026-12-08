@@ -25,13 +25,15 @@ symagent cipher present
 
 | 工具 | 作用 |
 | --- | --- |
-| `kb_search(query)` | 检索算法/文献/基准/代码模板 |
-| `get_cipher(slug)` | 读取算法完整档案 |
-| `list_methods()` | 查看已实现/计划中的搜索方法 |
-| `run_search(cipher, method, rounds, objective, timeout)` | 跑一次搜索，返回统一 JSON |
-| `run_experiment(cipher, max_rounds, timeout)` | 跑完整实验并落库 |
+| `search_kb(query, limit)` | FTS5 检索算法/文献/基准/代码模板/任务 |
+| `get_cipher(slug)` | 读取算法完整档案（含变体、组件、测试向量、攻击记录） |
+| `search_differential(cipher, rounds, objective, timeout)` | 跑一次差分特征搜索，返回统一 JSON 与复核结果 |
+| `run_experiment(cipher, method, max_rounds, objective, timeout)` | 跑完整实验并落库 |
+| `list_experiments(limit)` | 列出最近实验 |
 | `get_experiment(ident)` | 读取实验、运行、复核、报告 |
-| `get_benchmark(cipher, method)` | 读取已核验基准 |
+| `read_file(path)` / `write_file(path, content)` | 在工作区内读写文本 |
+| `run_python(code, timeout)` | 在工作区执行短 Python 脚本 |
+| `finish(summary)` | 结束会话并给出总结 |
 
 配置示例（OpenCode MCP 配置，具体字段以当前版本为准）：
 
@@ -71,7 +73,56 @@ symagent cipher present
 
 ## 5. 下一步
 
-- 实现 stdio MCP server（`initialize`、`tools/list`、`tools/call`）；
 - 增加 `get_report(experiment_id)` 返回 Markdown；
+- 增加 `get_benchmark(cipher, method)` 与 `validate_kb()`；
 - 增加 `propose_next_experiment()`，根据失败日志给建议；
+- 接入 arxiv/Zotero MCP，把文献发现结果写进 `kb/literature/inbox.yaml`；
 - 在 OpenCode 中做一次端到端演示并录屏，作为答辩材料。
+
+## 6. 外部文献 MCP 配置模板
+
+> 先按各仓库 README 安装，命令/参数以当前版本为准；这里只给接入位置。
+
+### 6.1 arxiv-mcp-server
+
+```json
+{
+  "mcp": {
+    "arxiv": {
+      "type": "local",
+      "command": ["python", "-m", "arxiv_mcp_server"],
+      "enabled": true
+    }
+  }
+}
+```
+
+用途：搜索 arXiv、读 LaTeX 分节、生成 BibTeX。建议把检索结果整理成 `kb/literature/inbox.yaml`，再人工分类。
+
+### 6.2 Zotero MCP
+
+```json
+{
+  "mcp": {
+    "zotero": {
+      "type": "local",
+      "command": ["python", "-m", "zotero_mcp"],
+      "env": {
+        "ZOTERO_API_KEY": "…",
+        "ZOTERO_LIBRARY_ID": "…",
+        "ZOTERO_LIBRARY_TYPE": "group"
+      },
+      "enabled": true
+    }
+  }
+}
+```
+
+用途：检索团队 Zotero 库、读笔记、按 DOI/arXiv ID 入库。没有 Zotero 库时先不要接。
+
+### 6.3 本平台 MCP + 文献 MCP 的组合用法
+
+1. OpenCode 先用 `arxiv`/`zotero` MCP 找论文；
+2. 让智能体把候选论文整理为 YAML 草稿，写入 `kb/literature/inbox.yaml`；
+3. 用 `symagent inbox` 人工分类；
+4. `symagent ingest` 后，再用本平台的 `search_kb`/`get_cipher`/`run_experiment` 做攻击实验。

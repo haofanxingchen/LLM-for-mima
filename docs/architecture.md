@@ -95,6 +95,7 @@ create_experiment
 | 表 | 作用 | 关键字段 |
 | --- | --- | --- |
 | `papers` | 文献与方法论 | category/subcategory（A–K）、title、authors、venue、tags、status |
+| `standards` | 算法标准/规范 | standard_id、organization、year、status、algorithms、scope、url、verified |
 | `ciphers` | 算法主档案 | family、structure、block/key bits、rounds、spec_json、verified |
 | `cipher_variants` | 参数版本 | block/key bits、rounds |
 | `components` | S 盒/线性层/常数 | kind、spec_json、properties_json、source |

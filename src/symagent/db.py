@@ -101,6 +101,22 @@ CREATE TABLE IF NOT EXISTS attacks (
     notes TEXT
 );
 
+CREATE TABLE IF NOT EXISTS standards (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    slug TEXT UNIQUE NOT NULL,
+    standard_id TEXT,
+    title TEXT NOT NULL,
+    organization TEXT,
+    year INTEGER,
+    status TEXT,
+    algorithms TEXT,
+    scope TEXT,
+    url TEXT,
+    verified INTEGER DEFAULT 0,
+    notes TEXT,
+    created_at TEXT DEFAULT CURRENT_TIMESTAMP
+);
+
 CREATE TABLE IF NOT EXISTS code_templates (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     slug TEXT UNIQUE NOT NULL,
@@ -184,6 +200,7 @@ CREATE TABLE IF NOT EXISTS tasks (
 
 CREATE INDEX IF NOT EXISTS idx_attacks_cipher ON attacks(cipher_slug, attack_type);
 CREATE INDEX IF NOT EXISTS idx_papers_category ON papers(category, subcategory);
+CREATE INDEX IF NOT EXISTS idx_standards_org ON standards(organization, year);
 CREATE INDEX IF NOT EXISTS idx_runs_experiment ON runs(experiment_id);
 CREATE INDEX IF NOT EXISTS idx_results_experiment ON results(experiment_id);
 CREATE INDEX IF NOT EXISTS idx_events_experiment ON events(experiment_id);

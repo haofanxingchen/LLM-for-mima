@@ -118,13 +118,27 @@
 
 ## 4. 标准文档
 
-- FIPS-197: Advanced Encryption Standard (AES).
-- FIPS-180-4: Secure Hash Standard (SHA-1/SHA-2).
-- FIPS-202: SHA-3 Standard.
+完整结构化清单见 `kb/standards/standards.yaml` 与 Web「标准库」。
+
+- NIST FIPS 197: AES.
+- NIST FIPS 180-4: SHA-1 / SHA-2.
+- NIST FIPS 202: SHA-3 / SHAKE.
+- NIST SP 800-232: Ascon 轻量级密码标准.
+- NIST FIPS 46-3: DES（已撤销）.
+- NIST SP 800-38A / 38D: 分组密码工作模式 / GCM.
 - GB/T 32907-2016: SM4 分组密码算法.
 - GB/T 32905-2016: SM3 密码杂凑算法.
 - GB/T 33133-2016: ZUC 流密码算法.
-- ISO/IEC 29192-2: Lightweight cryptography — Block ciphers (PRESENT).
+- 3GPP TS 35.221: 128-EEA3 / 128-EIA3（ZUC）.
+- ISO/IEC 18033-3: 分组密码（Camellia/HIGHT/SM4 等）.
+- ISO/IEC 29192-2: 轻量级分组密码（PRESENT/CLEFIA 等）.
+- ISO/IEC 10118-3: 专用 Hash 函数.
+- ISO/IEC 29167-21/22: SIMON/SPECK 安全服务（2026）.
+- RFC 1321: MD5.
+- RFC 3713: Camellia.
+- RFC 7539 / 8439: ChaCha20-Poly1305.
+- RFC 8998: TLS 1.3 的 SM2/SM3/SM4.
+- eSTREAM Portfolio: Trivium/Grain 等流密码.
 - NSA SIMON/SPECK implementation guide: <https://nsacyber.github.io/simon-speck/>
 
 ## 5. 引用规范建议

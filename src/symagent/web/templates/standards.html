@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% block title %}标准库 · {{ platform_name }}{% endblock %}
+{% block content %}
+<h1>算法标准与规范库</h1>
+<p>收集 NIST FIPS/SP、GB/T、ISO/IEC、IETF RFC、3GPP、eSTREAM 与算法设计规范。每条记录标准号、机构、年份、状态、覆盖算法、适用范围、官方链接和核验状态。</p>
+
+<form class="toolbar" method="get">
+  <select name="org" onchange="this.form.submit()">
+    <option value="">全部机构</option>
+    {% for o in orgs %}<option value="{{ o }}" {{ 'selected' if o == selected_org else '' }}>{{ o }}</option>{% endfor %}
+  </select>
+  <input name="algorithm" value="{{ selected_algorithm }}" placeholder="按算法过滤，例如 SM4 / SHA-3" style="min-width:240px">
+  <button type="submit">过滤</button>
+  <span class="small muted">共 {{ standards|length }} 条</span>
+</form>
+
+<div class="table-wrap">
+  <table>
+    <thead>
+      <tr><th>标准号</th><th>标题</th><th>机构</th><th>年份</th><th>状态</th><th>覆盖算法</th><th>范围</th><th>链接</th><th>核验</th></tr>
+    </thead>
+    <tbody>
+    {% for s in standards %}
+      <tr>
+        <td class="mono small">{{ s.standard_id or s.slug }}</td>
+        <td><strong>{{ s.title }}</strong>{% if s.notes %}<div class="small muted">{{ s.notes }}</div>{% endif %}</td>
+        <td>{{ s.organization or '-' }}</td>
+        <td>{{ s.year or '-' }}</td>
+        <td>
+          {% if s.status == 'current' %}<span class="badge good">current</span>
+          {% elif s.status == 'withdrawn' %}<span class="badge bad">withdrawn</span>
+          {% elif s.status in ('obsoleted', 'informational', 'design-spec', 'portfolio', 'national-standard') %}<span class="badge warn">{{ s.status }}</span>
+          {% else %}<span class="badge info">{{ s.status or '-' }}</span>{% endif %}
+        </td>
+        <td class="small">{{ (s.algorithms or []) | join(', ') }}</td>
+        <td class="small">{{ s.scope or '' }}</td>
+        <td class="small">
+          {% if s.url %}<a href="{{ s.url }}" target="_blank" rel="noreferrer">官方/来源</a>{% else %}-{% endif %}
+        </td>
+        <td>{% if s.verified %}<span class="badge good">verified</span>{% else %}<span class="badge warn">待核</span>{% endif %}</td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

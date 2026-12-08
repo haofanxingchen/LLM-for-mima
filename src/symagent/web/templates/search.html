@@ -9,6 +9,7 @@
   <select name="kind">
     <option value="" {{ 'selected' if not kind else '' }}>全部类型</option>
     <option value="cipher" {{ 'selected' if kind == 'cipher' else '' }}>算法</option>
+    <option value="standard" {{ 'selected' if kind == 'standard' else '' }}>标准</option>
     <option value="paper" {{ 'selected' if kind == 'paper' else '' }}>文献</option>
     <option value="attack" {{ 'selected' if kind == 'attack' else '' }}>攻击基准</option>
     <option value="template" {{ 'selected' if kind == 'template' else '' }}>代码模板</option>

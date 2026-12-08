@@ -8,7 +8,7 @@ from typing import Any, Dict, Iterable, List, Optional
 import yaml
 
 from .config import KB_DIR
-from .db import jdump, query, query_one
+from .db import jdump, jload, query, query_one
 
 
 def _load(path: Path) -> Dict[str, Any]:
@@ -101,6 +101,31 @@ def ingest_ciphers(conn: sqlite3.Connection) -> int:
                     tv.get("notes"),
                 ),
             )
+        count += 1
+    return count
+
+
+def ingest_standards(conn: sqlite3.Connection) -> int:
+    path = KB_DIR / "standards" / "standards.yaml"
+    if not path.exists():
+        return 0
+    doc = _load(path)
+    count = 0
+    for s in doc.get("standards", []):
+        row = {
+            "slug": s["slug"],
+            "standard_id": s.get("standard_id"),
+            "title": s["title"],
+            "organization": s.get("organization"),
+            "year": s.get("year"),
+            "status": s.get("status"),
+            "algorithms": jdump(s.get("algorithms", [])),
+            "scope": s.get("scope"),
+            "url": s.get("url"),
+            "verified": 1 if s.get("verified", False) else 0,
+            "notes": s.get("notes"),
+        }
+        _upsert(conn, "standards", "slug", row)
         count += 1
     return count
 
@@ -215,6 +240,7 @@ def ingest_all(conn: sqlite3.Connection) -> Dict[str, int]:
     with conn:
         stats = {
             "ciphers": ingest_ciphers(conn),
+            "standards": ingest_standards(conn),
             "papers": ingest_literature(conn),
             "attacks": ingest_benchmarks(conn),
             "code_templates": ingest_code_templates(conn),
@@ -258,6 +284,34 @@ def list_ciphers(conn: sqlite3.Connection) -> List[Dict[str, Any]]:
     return [dict(r) for r in query(conn, "SELECT * FROM ciphers ORDER BY family, name")]
 
 
+def list_standards(conn: sqlite3.Connection, organization: Optional[str] = None,
+                   algorithm: Optional[str] = None) -> List[Dict[str, Any]]:
+    sql = "SELECT * FROM standards WHERE 1=1"
+    params: List[Any] = []
+    if organization:
+        sql += " AND organization=?"
+        params.append(organization)
+    if algorithm:
+        sql += " AND algorithms LIKE ?"
+        params.append(f"%{algorithm}%")
+    sql += " ORDER BY organization, year, standard_id"
+    out = []
+    for r in query(conn, sql, params):
+        d = dict(r)
+        d["algorithms"] = jload(d.get("algorithms"), [])
+        out.append(d)
+    return out
+
+
+def get_standard(conn: sqlite3.Connection, slug: str) -> Optional[Dict[str, Any]]:
+    row = query_one(conn, "SELECT * FROM standards WHERE slug=?", (slug,))
+    if not row:
+        return None
+    d = dict(row)
+    d["algorithms"] = jload(d.get("algorithms"), [])
+    return d
+
+
 def rebuild_search_index(conn: sqlite3.Connection) -> None:
     """Rebuild the unified FTS5 index from the structured tables."""
     conn.execute("DELETE FROM search_docs")
@@ -276,6 +330,17 @@ def rebuild_search_index(conn: sqlite3.Connection) -> None:
         conn.execute(
             "INSERT INTO search_docs (kind,slug,title,body,tags) VALUES (?,?,?,?,?)",
             ("paper", r["slug"], r["title"], body, f"{r['category']} {r['subcategory']}"),
+        )
+    for r in query(conn, "SELECT * FROM standards"):
+        body = " ".join(
+            str(x or "") for x in (
+                r["standard_id"], r["organization"], r["year"], r["status"],
+                r["algorithms"], r["scope"], r["notes"],
+            )
+        )
+        conn.execute(
+            "INSERT INTO search_docs (kind,slug,title,body,tags) VALUES (?,?,?,?,?)",
+            ("standard", r["slug"], r["title"], body, f"{r['organization']} {r['standard_id']} {r['status']}"),
         )
     for r in query(conn, "SELECT * FROM attacks"):
         title = f"{r['cipher_slug']} {r['variant'] or ''} {r['attack_type']} {r['model'] or ''}".strip()
@@ -307,6 +372,7 @@ def rebuild_search_index(conn: sqlite3.Connection) -> None:
 
 _KIND_MAP = {
     "cipher": "ciphers",
+    "standard": "standards",
     "paper": "papers",
     "attack": "attacks",
     "template": "templates",
@@ -379,6 +445,21 @@ def _search_like(conn: sqlite3.Connection, text: str, limit: int) -> Dict[str, L
             "SELECT slug,name AS title,family,structure,block_bits,key_bits,rounds FROM ciphers "
             f"WHERE {where} LIMIT ?",
             params,
+        )
+    ]
+
+    where_s = " AND ".join("(title LIKE ? OR standard_id LIKE ? OR organization LIKE ? OR algorithms LIKE ? OR scope LIKE ?)" for _ in terms)
+    params_s = []
+    for lt in like_terms:
+        params_s.extend([lt, lt, lt, lt, lt])
+    params_s.append(limit)
+    out["standards"] = [
+        dict(r)
+        for r in query(
+            conn,
+            "SELECT slug,title,standard_id,organization,year,status,url FROM standards "
+            f"WHERE {where_s} LIMIT ?",
+            params_s,
         )
     ]
 
@@ -493,11 +574,15 @@ def validate(conn: sqlite3.Connection) -> List[Dict[str, str]]:
         warnings.append({"level": "warn", "area": "papers", "message": f"paper missing year: {r['slug']} {r['title']}"})
     for r in query(conn, "SELECT id,cipher_slug,variant,attack_type FROM attacks WHERE verified=1 AND source_slug IS NULL"):
         warnings.append({"level": "warn", "area": "attacks", "message": f"verified without source: attack {r['id']} ({r['cipher_slug']}/{r['variant']}/{r['attack_type']})"})
+    for r in query(conn, "SELECT slug,standard_id,title FROM standards WHERE url IS NULL"):
+        warnings.append({"level": "warn", "area": "standards", "message": f"standard missing URL: {r['standard_id'] or r['slug']} ({r['title'][:60]})"})
+    for r in query(conn, "SELECT slug,standard_id FROM standards WHERE verified=0"):
+        warnings.append({"level": "warn", "area": "standards", "message": f"standard not verified: {r['standard_id'] or r['slug']}"})
     return warnings
 
 
 def stats(conn: sqlite3.Connection) -> Dict[str, int]:
-    tables = ["ciphers", "papers", "attacks", "code_templates", "experiments", "runs", "tasks", "test_vectors"]
+    tables = ["ciphers", "standards", "papers", "attacks", "code_templates", "experiments", "runs", "tasks", "test_vectors"]
     out: Dict[str, int] = {}
     for t in tables:
         row = conn.execute(f"SELECT COUNT(*) AS n FROM {t}").fetchone()

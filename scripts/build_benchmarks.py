@@ -292,6 +292,10 @@ MANUAL += [
          rounds_broken=855, total_rounds=1152, time_log2=None, data_log2=None, memory_log2=None,
          source_slug="li2025trivium", year=2025, verified=True,
          notes="理论弱密钥立方攻击：855/1152 拍，覆盖 2^74 个密钥；复杂度待原文精确化。"),
+    dict(cipher_slug="trivium", variant="Trivium", attack_type="cube", model="weak-key",
+         rounds_broken=852, total_rounds=1152, time_log2=None, data_log2=None, memory_log2=None,
+         source_slug="eprint-2025-1330", year=2025, verified=True,
+         notes="首次给出 852/1152 拍 Trivium 的弱密钥 superpoly 恢复（core monomial prediction 复合表示）；复杂度待原文补。"),
 ]
 
 # Ascon manual records.
@@ -367,6 +371,23 @@ EXTRA_MANUAL: List[Dict[str, Any]] = [
          distinguisher_rounds=19, total_rounds=28, time_log2=None, data_log2=None, memory_log2=None,
          probability_log2=-56.83, source_slug="sun2026giftdiff", year=2026, verified=True,
          notes="19/28 轮相关密钥差分区分器，概率 2^-56.83，仅在 2^-6 的密钥子空间成立；2026 ToSC。"),
+    # SHA-3 / SHAKE latest collision results.
+    dict(cipher_slug="sha3", variant="SHAKE128", attack_type="collision", model="public-message",
+         rounds_broken=6, total_rounds=24, time_log2=47.82, data_log2=None, memory_log2=None,
+         source_slug="eprint-2026-2107", year=2026, verified=True,
+         notes="6/24 轮 SHAKE128 首个经典实用碰撞，d=160，约 2^47.82；同一论文给出 SHA3-224/256 6 轮近碰撞（4/6 位差异）。"),
+    dict(cipher_slug="sha3", variant="SHA3-384", attack_type="collision", model="public-message",
+         rounds_broken=5, total_rounds=24, time_log2=None, data_log2=None, memory_log2=None,
+         source_slug="eprint-2026-3041", year=2026, verified=True,
+         notes="5/24 轮 SHA3-384 理论碰撞，从 4 轮推进到 5 轮；复杂度待原文表格补全。"),
+    dict(cipher_slug="sha3", variant="SHAKE256", attack_type="collision", model="public-message",
+         rounds_broken=6, total_rounds=24, time_log2=None, data_log2=None, memory_log2=None,
+         source_slug="eprint-2026-3041", year=2026, verified=True,
+         notes="4/5/6 轮 SHAKE256 首批碰撞攻击；6 轮为理论结果，复杂度待原文表格补全。"),
+    dict(cipher_slug="sha3", variant="SHA3-512", attack_type="collision", model="public-message",
+         rounds_broken=4, total_rounds=24, time_log2=None, data_log2=None, memory_log2=None,
+         source_slug="eprint-2026-3041", year=2026, verified=True,
+         notes="4/24 轮 SHA3-512 当前最佳碰撞结果（理论）；复杂度待原文表格补全。"),
 ]
 
 MANUAL_PAPERS: Dict[str, Dict[str, Any]] = {

@@ -37,6 +37,8 @@ symagent ingest
 
 它不依赖第三方服务，直接抓 ePrint 搜索页，生成 `status: draft` 的 YAML，供人工分类。
 
+本轮已把 14 条 ePrint 草稿分类到 `kb/literature/curated-2026.yaml`（boomerang、SKINNY、Trivium cube、SHA-3 碰撞、LibFWHT 等），`inbox.yaml` 已清空；后续新检索会重新生成。
+
 ## 2. SQLite / 知识库探索
 
 ### 2.1 Datasette

@@ -76,6 +76,21 @@ def create_app() -> Flask:
         results = kb.search(conn, q, 50, kind=kind) if q else {}
         return render_template("search.html", q=q, kind=kind, results=results)
 
+    @app.route("/standards")
+    def standards():
+        conn = get_db()
+        org = request.args.get("org", "").strip()
+        algorithm = request.args.get("algorithm", "").strip()
+        rows = kb.list_standards(conn, organization=org or None, algorithm=algorithm or None)
+        orgs = [r["organization"] for r in query(conn, "SELECT DISTINCT organization FROM standards WHERE organization IS NOT NULL ORDER BY organization")]
+        return render_template(
+            "standards.html",
+            standards=rows,
+            orgs=orgs,
+            selected_org=org,
+            selected_algorithm=algorithm,
+        )
+
     @app.route("/literature")
     def literature():
         conn = get_db()

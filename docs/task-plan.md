@@ -18,7 +18,7 @@
 | PDF 子库 | 仓库位置 | 数据库表 | 当前状态 |
 | --- | --- | --- | --- |
 | 子库一：文献与方法论库 | `kb/literature/index.yaml` | `papers` | 种子 30+ 条，A–K 覆盖不全，需补 PDF/DOI/笔记 |
-| 子库二：算法与组件参数库 | `kb/ciphers/*.yaml` | `ciphers`、`cipher_variants`、`components`、`test_vectors` | 15 个算法基础档案；AES/SM4/SPECK/PRESENT 已代码校验 |
+| 子库二：算法与组件参数库 | `kb/ciphers/*.yaml`、`kb/standards/standards.yaml` | `ciphers`、`cipher_variants`、`components`、`test_vectors`、`standards` | 29 个算法档案、28 条标准/规范；AES/SM4/SPECK/PRESENT 已代码校验 |
 | 子库三：最佳攻击记录基准库 | `kb/benchmarks/*.yaml` | `attacks` | AES biclique、SHA-1 SHAttered 已核验；其余多为待补录占位 |
 | 子库四：自动化建模与代码模板库 | `kb/code/templates.yaml`、`src/symagent/analysis/` | `code_templates`、`experiments` | PRESENT SAT 已实现；MILP/CP/ARX/Hash 待补 |
 
@@ -57,6 +57,10 @@
 | 流密码/Hash/AEAD | Trivium、Grain-128AEAD、ZUC、ChaCha20；MD5、SHA-1、SHA-256、SHA-3、SM3、Ascon、PHOTON、Gimli、Xoodoo | P1 | 进行中 |
 | 组件表 | S 盒 + 逆 S 盒 + DDT/LAT + 差分均匀度/线性偏差/代数次数；MDS 矩阵/本原多项式；移位常数 | P0 | 进行中 |
 | 测试向量 | 每个算法至少 2–3 组官方 `(key, pt) -> ct` | P1 | 进行中 |
+
+### 标准文档库（新增）
+
+`kb/standards/standards.yaml` 收录：FIPS 197/180-4/202/46-3、NIST SP 800-38A/38D/800-232、GB/T 32907/32905/33133、3GPP TS 35.221、ISO/IEC 18033-3/29192-2/10118-3/29167-21/22、RFC 1321/3713/7539/8439/8998、eSTREAM、SIMON/SPECK/PRESENT/GIFT/SKINNY 设计规范。字段：标准号、机构、年份、状态、算法、范围、链接、核验状态。
 
 **字段清单（每个算法）**：
 
