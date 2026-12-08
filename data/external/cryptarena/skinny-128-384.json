@@ -1,0 +1,423 @@
+{
+  "id": "skinny-128-384",
+  "name": "SKINNY-128-384",
+  "family_id": "skinny",
+  "description": "SKINNY variant with a 128-bit block, 384-bit tweakey (z = 3, TK1/TK2/TK3), 8-bit S-box, and 56 rounds.",
+  "status": "intact",
+  "parameters": {
+    "block_bits": 128,
+    "tweakey_bits": 384,
+    "rounds": 56,
+    "sbox_bits": 8
+  },
+  "references": [
+    {
+      "title": "The SKINNY Family of Block Ciphers and its Low-Latency Variant MANTIS",
+      "url": "https://eprint.iacr.org/2016/660",
+      "authors": [
+        "Christof Beierle",
+        "Jérémy Jean",
+        "Stefan Kölbl",
+        "Gregor Leander",
+        "Amir Moradi",
+        "Thomas Peyrin",
+        "Yu Sasaki",
+        "Pascal Sasdrich",
+        "Siang Meng Sim"
+      ],
+      "eprint_id": "2016/660",
+      "quote_location": "Table 1 and Section 2 (SKINNY-128-384 parameters)"
+    }
+  ],
+  "kats": [],
+  "attacks": [
+    {
+      "id": "skinny-128-384-hadipour-2020-rect",
+      "target_id": "skinny-128-384",
+      "title": "30-round related-tweakey rectangle attack on SKINNY-128-384",
+      "goal": "key-recovery",
+      "attack_family": "rectangle",
+      "setting": "Related-tweakey model using a 25-round boomerang distinguisher across TK1/TK2/TK3",
+      "claim_kind": "record",
+      "track": "mathematical",
+      "date": "2020-10-23",
+      "authors": [
+        "Hosein Hadipour",
+        "Nasour Bagheri",
+        "Ling Song"
+      ],
+      "references": [
+        {
+          "title": "Improved Rectangle Attacks on SKINNY and CRAFT",
+          "url": "https://eprint.iacr.org/2020/1317",
+          "authors": [
+            "Hosein Hadipour",
+            "Nasour Bagheri",
+            "Ling Song"
+          ],
+          "eprint_id": "2020/1317",
+          "quote_location": "Table of rectangle attack complexities on SKINNY-128-384 (30 rounds)"
+        }
+      ],
+      "supersedes": [],
+      "disputed_by": [],
+      "evidence": {
+        "source_status": "peer_reviewed",
+        "citation_verified": false,
+        "artifact_verified": {
+          "verified": false
+        },
+        "peer_reproduced": {
+          "reproduced": false
+        },
+        "formal_verified": {
+          "verified": false
+        }
+      },
+      "metrics": {
+        "type": "symmetric_rounds",
+        "rounds_attacked": 30,
+        "total_rounds": 56,
+        "log2_data": 125.29,
+        "log2_time": 361.68,
+        "log2_memory": 125.82,
+        "time_unit": "30-round SKINNY-128-384 encryptions"
+      },
+      "notes": "Later published in IACR ToSC 2021, Issue 2. Uses automated MILP/BCT search for the 25-round boomerang distinguisher."
+    },
+    {
+      "id": "skinny-128-384-dong-2021-rect",
+      "target_id": "skinny-128-384",
+      "title": "32-round related-tweakey rectangle attack on SKINNY-128-384",
+      "goal": "key-recovery",
+      "attack_family": "rectangle",
+      "setting": "Related-tweakey model; pre-quartet key guessing for linear key-schedule filtering (s' = 2 tradeoff)",
+      "claim_kind": "record",
+      "track": "mathematical",
+      "date": "2021-06-24",
+      "authors": [
+        "Xiaoyang Dong",
+        "Lingyue Qin",
+        "Siwei Sun",
+        "Xiaoyun Wang"
+      ],
+      "references": [
+        {
+          "title": "Key Guessing Strategies for Linear Key-Schedule Algorithms in Rectangle Attacks",
+          "url": "https://eprint.iacr.org/2021/856",
+          "authors": [
+            "Xiaoyang Dong",
+            "Lingyue Qin",
+            "Siwei Sun",
+            "Xiaoyun Wang"
+          ],
+          "eprint_id": "2021/856",
+          "quote_location": "SKINNY-128-384 32-round rectangle attack tradeoff table (s' = 2)"
+        }
+      ],
+      "supersedes": [
+        "skinny-128-384-hadipour-2020-rect"
+      ],
+      "disputed_by": [],
+      "evidence": {
+        "source_status": "preprint",
+        "citation_verified": false,
+        "artifact_verified": {
+          "verified": false
+        },
+        "peer_reproduced": {
+          "reproduced": false
+        },
+        "formal_verified": {
+          "verified": false
+        }
+      },
+      "metrics": {
+        "type": "symmetric_rounds",
+        "rounds_attacked": 32,
+        "total_rounds": 56,
+        "log2_data": 125.2,
+        "log2_time": 357.37,
+        "log2_memory": 125.2,
+        "time_unit": "32-round SKINNY-128-384 encryptions",
+        "success_prob": 0.997
+      },
+      "notes": "Represents the s' = 2 tradeoff point (h = 31.35) reported for 32-round SKINNY-128-384; 24 rounds remain untouched out of 56."
+    },
+    {
+      "id": "skinny-128-384-zhang-2025-20r-integral-neural",
+      "target_id": "skinny-128-384",
+      "title": "20-round single-tweakey neural-inspired integral key recovery on SKINNY-n-3n",
+      "goal": "key-recovery",
+      "attack_family": "neural-integral",
+      "setting": "First single-tweakey neural-inspired integral key-recovery attack on 20 of 56 rounds of SKINNY-n-3n",
+      "claim_kind": "record",
+      "track": "mathematical",
+      "ai_assisted": true,
+      "ai_tool": "Neural-inspired integral distinguisher and key-recovery search",
+      "date": "2025-05-01",
+      "authors": [
+        "Zhang",
+        "Yao",
+        "Shi",
+        "Chai",
+        "Guo",
+        "Wang"
+      ],
+      "references": [
+        {
+          "title": "Neural-Inspired Advances in Integral Cryptanalysis",
+          "url": "https://eprint.iacr.org/2025/852",
+          "authors": [
+            "Zhang",
+            "Yao",
+            "Shi",
+            "Chai",
+            "Guo",
+            "Wang"
+          ],
+          "eprint_id": "2025/852",
+          "quote_location": "ePrint 2025/852 (EUROCRYPT 2025; single-tweakey 20-round SKINNY-n-3n key recovery)"
+        }
+      ],
+      "supersedes": [],
+      "disputed_by": [],
+      "evidence": {
+        "source_status": "preprint",
+        "citation_verified": false,
+        "artifact_verified": {
+          "verified": false
+        },
+        "peer_reproduced": {
+          "reproduced": false
+        },
+        "formal_verified": {
+          "verified": false
+        }
+      },
+      "metrics": {
+        "type": "symmetric_rounds",
+        "rounds_attacked": 20,
+        "total_rounds": 56,
+        "log2_time": 0,
+        "time_unit": "20-round SKINNY-n-3n encryptions (placeholder, pending verified table values)"
+      },
+      "notes": "Single-tweakey setting, distinct from the related-tweakey rectangle records above. log2_time is a placeholder 0 until data and time complexities are verified against the paper."
+    },
+    {
+      "id": "skinny-128-384-paper-278612b16a18ba986cc194c6",
+      "target_id": "skinny-128-384",
+      "title": "Security Analysis of SKINNY under Related-Tweakey Settings",
+      "goal": "key_recovery",
+      "attack_family": "related-tweakey-differential",
+      "setting": "Related-tweakey differential cryptanalysis, using searches for truncated impossible and rectangle distinguishers, attacks 27 rounds of SKINNY-n-3n (mapped here to SKINNY-128-384). The abstract gives no complexities and does not specify which distinguisher type yields this round count.",
+      "claim_kind": "estimate",
+      "track": "mathematical",
+      "ai_assisted": false,
+      "date": "2017-01-01",
+      "authors": [
+        "Guozhen Liu",
+        "Mohona Ghosh",
+        "Ling Song"
+      ],
+      "references": [
+        {
+          "title": "Security Analysis of SKINNY under Related-Tweakey Settings",
+          "url": "https://doi.org/10.46586/tosc.v2017.i3.37-72",
+          "authors": [
+            "Guozhen Liu",
+            "Mohona Ghosh",
+            "Ling Song"
+          ],
+          "doi": "10.46586/tosc.v2017.i3.37-72"
+        }
+      ],
+      "supersedes": [],
+      "disputed_by": [],
+      "evidence": {
+        "source_status": "peer_reviewed",
+        "citation_verified": false,
+        "artifact_verified": {
+          "verified": false
+        },
+        "peer_reproduced": {
+          "reproduced": false
+        },
+        "formal_verified": {
+          "verified": false
+        }
+      },
+      "metrics": {
+        "type": "symmetric_rounds",
+        "rounds_attacked": 27,
+        "total_rounds": 56,
+        "log2_time": 0,
+        "time_unit": "abstract-reported (unverified)"
+      },
+      "notes": "Extracted from title and abstract only; year-level date approximation. Related-tweakey differential cryptanalysis, using searches for truncated impossible and rectangle distinguishers, attacks 27 rounds of SKINNY-n-3n (mapped here to SKINNY-128-384). The abstract gives no complexities and does not specify which distinguisher type yields this round count."
+    },
+    {
+      "id": "skinny-128-384-paper-aa6e56644364a9b83a255d6e",
+      "target_id": "skinny-128-384",
+      "title": "Catching the Fastest Boomerangs",
+      "goal": "distinguisher",
+      "attack_family": "boomerang",
+      "setting": "MILP and CP models automatically search truncated boomerang characteristics handling the middle rounds, yielding new boomerang distinguishers on SKINNY up to 24 rounds in the TK3 model. The probability of the best known distinguisher against 18-round SKINNY-128/256 is improved by a factor 2^30.",
+      "claim_kind": "estimate",
+      "track": "mathematical",
+      "ai_assisted": false,
+      "date": "2020-01-01",
+      "authors": [
+        "Stéphanie Delaune",
+        "Patrick Derbez",
+        "Mathieu Vavrille"
+      ],
+      "references": [
+        {
+          "title": "Catching the Fastest Boomerangs",
+          "url": "https://doi.org/10.46586/tosc.v2020.i4.104-129",
+          "authors": [
+            "Stéphanie Delaune",
+            "Patrick Derbez",
+            "Mathieu Vavrille"
+          ],
+          "doi": "10.46586/tosc.v2020.i4.104-129"
+        }
+      ],
+      "supersedes": [],
+      "disputed_by": [],
+      "evidence": {
+        "source_status": "peer_reviewed",
+        "citation_verified": false,
+        "artifact_verified": {
+          "verified": false
+        },
+        "peer_reproduced": {
+          "reproduced": false
+        },
+        "formal_verified": {
+          "verified": false
+        }
+      },
+      "metrics": {
+        "type": "symmetric_rounds",
+        "rounds_attacked": 24,
+        "total_rounds": 56,
+        "log2_time": 0,
+        "time_unit": "abstract-reported (unverified)"
+      },
+      "notes": "Extracted from title and abstract only; year-level date approximation. MILP and CP models automatically search truncated boomerang characteristics handling the middle rounds, yielding new boomerang distinguishers on SKINNY up to 24 rounds in the TK3 model. The probability of the best known distinguisher against 18-round SKINNY-128/256 is improved by a factor 2^30."
+    },
+    {
+      "id": "skinny-128-384-paper-b1b63d676e0cace6b9e1a892",
+      "target_id": "skinny-128-384",
+      "title": "Improved Rectangle Attacks on SKINNY and CRAFT",
+      "goal": "key_recovery",
+      "attack_family": "related-key-rectangle",
+      "setting": "Related-tweakey rectangle attack on 30 rounds of SKINNY-128-384, built on an improved 25-round related-tweakey boomerang distinguisher.",
+      "claim_kind": "estimate",
+      "track": "mathematical",
+      "ai_assisted": false,
+      "date": "2021-01-01",
+      "authors": [
+        "Hosein Hadipour",
+        "Nasour Bagheri",
+        "Ling Song"
+      ],
+      "references": [
+        {
+          "title": "Improved Rectangle Attacks on SKINNY and CRAFT",
+          "url": "https://doi.org/10.46586/tosc.v2021.i2.140-198",
+          "authors": [
+            "Hosein Hadipour",
+            "Nasour Bagheri",
+            "Ling Song"
+          ],
+          "doi": "10.46586/tosc.v2021.i2.140-198"
+        }
+      ],
+      "supersedes": [],
+      "disputed_by": [],
+      "evidence": {
+        "source_status": "peer_reviewed",
+        "citation_verified": false,
+        "artifact_verified": {
+          "verified": false
+        },
+        "peer_reproduced": {
+          "reproduced": false
+        },
+        "formal_verified": {
+          "verified": false
+        }
+      },
+      "metrics": {
+        "type": "symmetric_rounds",
+        "rounds_attacked": 30,
+        "total_rounds": 56,
+        "log2_time": 0,
+        "time_unit": "abstract-reported (unverified)"
+      },
+      "notes": "Extracted from title and abstract only; year-level date approximation. Related-tweakey rectangle attack on 30 rounds of SKINNY-128-384, built on an improved 25-round related-tweakey boomerang distinguisher."
+    }
+  ],
+  "frontiers": [
+    {
+      "id": "skinny-128-384-beyond-32-rounds",
+      "target_id": "skinny-128-384",
+      "title": "Extending related-tweakey attacks beyond 32 of 56 rounds",
+      "description": "Related-tweakey rectangle attacks reach 32 of 56 rounds using 2^125.2 chosen plaintexts and ~2^357.37 encryptions. Pushing beyond 32 rounds hits both the 2^128 block data limit and the 2^384 tweakey complexity ceiling, while single-tweakey attacks reach far fewer rounds.",
+      "references": [
+        {
+          "title": "Key Guessing Strategies for Linear Key-Schedule Algorithms in Rectangle Attacks",
+          "url": "https://eprint.iacr.org/2021/856",
+          "authors": [
+            "Xiaoyang Dong",
+            "Lingyue Qin",
+            "Siwei Sun",
+            "Xiaoyun Wang"
+          ],
+          "eprint_id": "2021/856",
+          "quote_location": "SKINNY-128-384 32-round rectangle attack analysis"
+        }
+      ]
+    }
+  ],
+  "dead_ends": [
+    {
+      "id": "skinny-128-384-naive-quartet-filtering",
+      "target_id": "skinny-128-384",
+      "title": "Unfiltered quartet generation under a linear tweakey schedule",
+      "description": "In rectangle attacks on ciphers with linear key schedules such as SKINNY-128-384, generating quartets before guessing key cells discards nonlinear constraints imposed by right quartets, resulting in wasted invalid quartets and higher overall time complexity than pre-quartet key-guessing strategies.",
+      "scope": "Rectangle key-recovery phase on linear-tweakey SKINNY variants.",
+      "references": [
+        {
+          "title": "Key Guessing Strategies for Linear Key-Schedule Algorithms in Rectangle Attacks",
+          "url": "https://eprint.iacr.org/2021/856",
+          "authors": [
+            "Xiaoyang Dong",
+            "Lingyue Qin",
+            "Siwei Sun",
+            "Xiaoyun Wang"
+          ],
+          "eprint_id": "2021/856",
+          "quote_location": "Section 3 (Invalid quartets in linear key-schedule rectangle attacks)"
+        }
+      ],
+      "evidence": {
+        "source_status": "preprint",
+        "citation_verified": false,
+        "artifact_verified": {
+          "verified": false
+        },
+        "peer_reproduced": {
+          "reproduced": false
+        },
+        "formal_verified": {
+          "verified": false
+        }
+      }
+    }
+  ],
+  "lifecycle_stage": "preprint"
+}

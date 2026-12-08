@@ -1,0 +1,542 @@
+{
+  "id": "simon-32-64",
+  "name": "Simon32/64",
+  "family_id": "simon-speck",
+  "description": "Lightweight Feistel ARX block cipher from the SIMON family with a 32-bit block (two 16-bit words), 64-bit key, and 32 rounds.",
+  "status": "intact",
+  "parameters": {
+    "block_bits": 32,
+    "key_bits": 64,
+    "rounds": 32,
+    "word_bits": 16
+  },
+  "references": [
+    {
+      "title": "The SIMON and SPECK Families of Lightweight Block Ciphers",
+      "url": "https://eprint.iacr.org/2013/404",
+      "authors": [
+        "Ray Beaulieu",
+        "Douglas Shors",
+        "Jason Smith",
+        "Stefan Treatman-Clark",
+        "Bryan Weeks",
+        "Louis Wingers"
+      ],
+      "eprint_id": "2013/404",
+      "quote_location": "Section 3 (SIMON specification; Simon32/64 parameters)"
+    }
+  ],
+  "kats": [],
+  "attacks": [
+    {
+      "id": "simon-32-64-bao-2021-16r-neural",
+      "target_id": "simon-32-64",
+      "title": "16-round practical neural-differential key-recovery attack on Simon32/64",
+      "goal": "key_recovery",
+      "attack_family": "neural_differential",
+      "setting": "Single-key chosen-plaintext hybrid neural-differential key recovery combining deep neural distinguishers with generalized neutral bits on 16 of 32 rounds",
+      "claim_kind": "record",
+      "track": "mathematical",
+      "ai_assisted": true,
+      "ai_tool": "Neural Distinguisher + Generalized Neutral Bits",
+      "date": "2021-05-31",
+      "authors": [
+        "Zhenzhen Bao",
+        "Jian Guo",
+        "Meicheng Liu",
+        "Li Ma",
+        "Yi Tu"
+      ],
+      "references": [
+        {
+          "title": "Enhancing Differential-Neural Cryptanalysis",
+          "url": "https://eprint.iacr.org/2021/719",
+          "authors": [
+            "Zhenzhen Bao",
+            "Jian Guo",
+            "Meicheng Liu",
+            "Li Ma",
+            "Yi Tu"
+          ],
+          "eprint_id": "2021/719",
+          "quote_location": "ASIACRYPT 2022 / ePrint 2021/719 (16-round Simon32/64 neural-differential key recovery)"
+        }
+      ],
+      "supersedes": [],
+      "disputed_by": [],
+      "evidence": {
+        "source_status": "peer_reviewed",
+        "citation_verified": false,
+        "artifact_verified": {
+          "verified": false
+        },
+        "peer_reproduced": {
+          "reproduced": false
+        },
+        "formal_verified": {
+          "verified": false
+        }
+      },
+      "metrics": {
+        "type": "symmetric_rounds",
+        "rounds_attacked": 16,
+        "total_rounds": 32,
+        "log2_time": 0,
+        "time_unit": "practical key-recovery implementation"
+      },
+      "notes": "Practical 16-round neural-differential key recovery on Simon32/64 leveraging generalized neutral bits; log2_time is 0 (practical) pending exact table-level verification."
+    },
+    {
+      "id": "simon-32-64-su-etal-2025-related-key-neural",
+      "target_id": "simon-32-64",
+      "title": "KPCA and CNN related-key differential neural distinguisher on reduced-round SIMON32/64",
+      "goal": "distinguisher",
+      "attack_family": "neural-differential",
+      "setting": "Single-key related-key differential neural distinguisher using kernel PCA feature preprocessing and a CNN on reduced-round SIMON32/64, extending attackable rounds over prior neural results",
+      "claim_kind": "record",
+      "track": "mathematical",
+      "ai_assisted": true,
+      "ai_tool": "KPCA + CNN related-key differential neural distinguisher",
+      "date": "2025-02-01",
+      "authors": [
+        "Rui-Tao Su",
+        "Jiong-Jiong Ren",
+        "Shao-Zhen Chen"
+      ],
+      "references": [
+        {
+          "title": "Improved Framework of Related-key Differential Neural Distinguisher and Applications to the Standard Ciphers (ePrint 2025/537)",
+          "url": "https://eprint.iacr.org/2025/537",
+          "authors": [
+            "Rui-Tao Su",
+            "Jiong-Jiong Ren",
+            "Shao-Zhen Chen"
+          ],
+          "eprint_id": "2025/537",
+          "quote_location": "ePrint 2025/537 (KPCA + CNN related-key neural distinguisher on SIMON32/64)"
+        }
+      ],
+      "supersedes": [],
+      "disputed_by": [],
+      "evidence": {
+        "source_status": "preprint",
+        "citation_verified": false,
+        "artifact_verified": {
+          "verified": false
+        },
+        "peer_reproduced": {
+          "reproduced": false
+        },
+        "formal_verified": {
+          "verified": false
+        }
+      },
+      "metrics": {
+        "type": "symmetric_rounds",
+        "rounds_attacked": 16,
+        "total_rounds": 32,
+        "log2_time": 0,
+        "time_unit": "practical reduced-round neural distinguisher evaluation"
+      },
+      "notes": "rounds_attacked: 16 is a conservative placeholder equal to the prior neural-differential record (bao-2021); the brief reports an extension of 1 to 2 rounds, which is not transcribed here. Verify the exact round count against the paper before relying on it. log2_time: 0 is the existing placeholder for a practical distinguisher evaluation."
+    },
+    {
+      "id": "simon-32-64-gohr-etal-2022-differential-neural-assessment",
+      "target_id": "simon-32-64",
+      "title": "Systematic assessment and optimization of differential-neural distinguishers on SIMON32/64 (with SKINNY and SPECK)",
+      "goal": "distinguisher",
+      "attack_family": "neural-differential",
+      "setting": "Systematic evaluation and optimization of differential-neural distinguishers across SIMON, SKINNY and SPECK, measuring how input-difference choice, network architecture and training data affect the number of rounds distinguishable on reduced-round SIMON32/64",
+      "claim_kind": "estimate",
+      "track": "mathematical",
+      "ai_assisted": true,
+      "ai_tool": "Differential-neural distinguisher assessment (deep residual networks)",
+      "date": "2022-11-01",
+      "authors": [
+        "Aron Gohr",
+        "Gregor Leander",
+        "Patrick Neumann"
+      ],
+      "references": [
+        {
+          "title": "An Assessment of Differential-Neural Distinguishers (ePrint 2022/1521)",
+          "url": "https://eprint.iacr.org/2022/1521",
+          "authors": [
+            "Aron Gohr",
+            "Gregor Leander",
+            "Patrick Neumann"
+          ],
+          "eprint_id": "2022/1521",
+          "quote_location": "ePrint 2022/1521 (differential-neural distinguisher evaluation on SIMON, SKINNY and SPECK)"
+        }
+      ],
+      "supersedes": [],
+      "disputed_by": [],
+      "evidence": {
+        "source_status": "preprint",
+        "citation_verified": false,
+        "artifact_verified": {
+          "verified": false
+        },
+        "peer_reproduced": {
+          "reproduced": false
+        },
+        "formal_verified": {
+          "verified": false
+        }
+      },
+      "metrics": {
+        "type": "pqc_security",
+        "gate_count_log2": 0,
+        "estimator_version": "distinguisher assessment; no computed cost (placeholder gate_count_log2 0, not a Core-SVP figure)"
+      },
+      "notes": "Assessment and optimization of existing distinguishers rather than a single cost-bearing key-recovery record, so the metric is a placeholder. The round counts reached on SIMON32/64 are not transcribed here pending verification. Year-level date approximation."
+    },
+    {
+      "id": "simon-32-64-paper-f28fd4667b4892ec32c103b6",
+      "target_id": "simon-32-64",
+      "title": "Optimal Differential Trails in SIMON-like Ciphers",
+      "goal": "distinguisher",
+      "attack_family": "differential",
+      "setting": "An adaptation of Matsui's algorithm finds a 14-round differential for SIMON32, and also provably optimal differential trails for 12 rounds.",
+      "claim_kind": "estimate",
+      "track": "mathematical",
+      "ai_assisted": false,
+      "date": "2017-01-01",
+      "authors": [
+        "Zhengbin Liu",
+        "Yongqiang Li",
+        "Mingsheng Wang"
+      ],
+      "references": [
+        {
+          "title": "Optimal Differential Trails in SIMON-like Ciphers",
+          "url": "https://doi.org/10.46586/tosc.v2017.i1.358-379",
+          "authors": [
+            "Zhengbin Liu",
+            "Yongqiang Li",
+            "Mingsheng Wang"
+          ],
+          "doi": "10.46586/tosc.v2017.i1.358-379"
+        }
+      ],
+      "supersedes": [],
+      "disputed_by": [],
+      "evidence": {
+        "source_status": "peer_reviewed",
+        "citation_verified": false,
+        "artifact_verified": {
+          "verified": false
+        },
+        "peer_reproduced": {
+          "reproduced": false
+        },
+        "formal_verified": {
+          "verified": false
+        }
+      },
+      "metrics": {
+        "type": "symmetric_rounds",
+        "rounds_attacked": 14,
+        "total_rounds": 32,
+        "log2_time": 0,
+        "time_unit": "abstract-reported (unverified)"
+      },
+      "notes": "Extracted from title and abstract only; year-level date approximation. An adaptation of Matsui's algorithm finds a 14-round differential for SIMON32, and also provably optimal differential trails for 12 rounds."
+    },
+    {
+      "id": "simon-32-64-paper-07924d3747c6134808f0ba3b",
+      "target_id": "simon-32-64",
+      "title": "On Boomerang Attacks on Quadratic Feistel Ciphers",
+      "goal": "distinguisher",
+      "attack_family": "related-key-rectangle",
+      "setting": "A 25-round rotational-xor rectangle attack on Simon-32/64, extending a 19-round rotational-xor boomerang distinguisher found with an SMT model of boomerang constraints. It reaches one more round than previously published results.",
+      "claim_kind": "estimate",
+      "track": "mathematical",
+      "ai_assisted": false,
+      "date": "2023-01-01",
+      "authors": [
+        "Xavier Bonnetain",
+        "Virginie Lallemand"
+      ],
+      "references": [
+        {
+          "title": "On Boomerang Attacks on Quadratic Feistel Ciphers",
+          "url": "https://doi.org/10.46586/tosc.v2023.i3.101-145",
+          "authors": [
+            "Xavier Bonnetain",
+            "Virginie Lallemand"
+          ],
+          "doi": "10.46586/tosc.v2023.i3.101-145"
+        }
+      ],
+      "supersedes": [],
+      "disputed_by": [],
+      "evidence": {
+        "source_status": "peer_reviewed",
+        "citation_verified": false,
+        "artifact_verified": {
+          "verified": false
+        },
+        "peer_reproduced": {
+          "reproduced": false
+        },
+        "formal_verified": {
+          "verified": false
+        }
+      },
+      "metrics": {
+        "type": "symmetric_rounds",
+        "rounds_attacked": 25,
+        "total_rounds": 32,
+        "log2_time": 0,
+        "time_unit": "abstract-reported (unverified)"
+      },
+      "notes": "Extracted from title and abstract only; year-level date approximation. A 25-round rotational-xor rectangle attack on Simon-32/64, extending a 19-round rotational-xor boomerang distinguisher found with an SMT model of boomerang constraints. It reaches one more round than previously published results."
+    },
+    {
+      "id": "simon-32-64-paper-c7dfe1e62052488d54c4ef32",
+      "target_id": "simon-32-64",
+      "title": "Observations on the BayesianKeySearch with Applications to Simon and Simeck",
+      "goal": "key_recovery",
+      "attack_family": "neural-differential",
+      "setting": "Enhances single-key recovery attacks on 16-round Simon32/64 by connecting cutoff selections in BayesianKeySearch, achieving higher success rates and lower time complexities.",
+      "claim_kind": "estimate",
+      "track": "mathematical",
+      "ai_assisted": true,
+      "date": "2025-01-01",
+      "authors": [
+        "Zezhou Hou",
+        "Zhenzhen Bao",
+        "Jinyu Lu",
+        "Shaozhen Chen"
+      ],
+      "references": [
+        {
+          "title": "Observations on the BayesianKeySearch with Applications to Simon and Simeck",
+          "url": "https://doi.org/10.46586/tosc.v2025.i3.755-799",
+          "authors": [
+            "Zezhou Hou",
+            "Zhenzhen Bao",
+            "Jinyu Lu",
+            "Shaozhen Chen"
+          ],
+          "doi": "10.46586/tosc.v2025.i3.755-799"
+        }
+      ],
+      "supersedes": [],
+      "disputed_by": [],
+      "evidence": {
+        "source_status": "peer_reviewed",
+        "citation_verified": false,
+        "artifact_verified": {
+          "verified": false
+        },
+        "peer_reproduced": {
+          "reproduced": false
+        },
+        "formal_verified": {
+          "verified": false
+        }
+      },
+      "metrics": {
+        "type": "symmetric_rounds",
+        "rounds_attacked": 16,
+        "total_rounds": 32,
+        "log2_time": 0,
+        "time_unit": "abstract-reported (unverified)"
+      },
+      "notes": "Extracted from title and abstract only; year-level date approximation. Enhances single-key recovery attacks on 16-round Simon32/64 by connecting cutoff selections in BayesianKeySearch, achieving higher success rates and lower time complexities."
+    },
+    {
+      "id": "simon-32-64-paper-46684ada5b96b62f8e3ee86a",
+      "target_id": "simon-32-64",
+      "title": "Observations on the BayesianKeySearch with Applications to Simon and Simeck",
+      "goal": "key_recovery",
+      "attack_family": "neural-differential",
+      "setting": "Devises an 18-round related-key recovery attack on Simon32/64 by combining 13-round related-key neural distinguishers with classical differentials.",
+      "claim_kind": "estimate",
+      "track": "mathematical",
+      "ai_assisted": true,
+      "date": "2025-01-01",
+      "authors": [
+        "Zezhou Hou",
+        "Zhenzhen Bao",
+        "Jinyu Lu",
+        "Shaozhen Chen"
+      ],
+      "references": [
+        {
+          "title": "Observations on the BayesianKeySearch with Applications to Simon and Simeck",
+          "url": "https://doi.org/10.46586/tosc.v2025.i3.755-799",
+          "authors": [
+            "Zezhou Hou",
+            "Zhenzhen Bao",
+            "Jinyu Lu",
+            "Shaozhen Chen"
+          ],
+          "doi": "10.46586/tosc.v2025.i3.755-799"
+        }
+      ],
+      "supersedes": [],
+      "disputed_by": [],
+      "evidence": {
+        "source_status": "peer_reviewed",
+        "citation_verified": false,
+        "artifact_verified": {
+          "verified": false
+        },
+        "peer_reproduced": {
+          "reproduced": false
+        },
+        "formal_verified": {
+          "verified": false
+        }
+      },
+      "metrics": {
+        "type": "symmetric_rounds",
+        "rounds_attacked": 18,
+        "total_rounds": 32,
+        "log2_time": 0,
+        "time_unit": "abstract-reported (unverified)"
+      },
+      "notes": "Extracted from title and abstract only; year-level date approximation. Devises an 18-round related-key recovery attack on Simon32/64 by combining 13-round related-key neural distinguishers with classical differentials."
+    },
+    {
+      "id": "simon-32-64-paper-9a0cab6824509ee19f096733",
+      "target_id": "simon-32-64",
+      "title": "Improving Differential-Neural Cryptanalysis",
+      "goal": "key_recovery",
+      "attack_family": "neural-differential",
+      "setting": "Develops a 12-round differential-neural distinguisher and achieves 16- and 17-round key recovery attacks on Simon32/64.",
+      "claim_kind": "estimate",
+      "track": "mathematical",
+      "ai_assisted": true,
+      "date": "2024-01-01",
+      "authors": [
+        "Liu Zhang",
+        "Zilong Wang",
+        "Baocang Wang"
+      ],
+      "references": [
+        {
+          "title": "Improving Differential-Neural Cryptanalysis",
+          "url": "https://doi.org/10.62056/ay11wa3y6",
+          "authors": [
+            "Liu Zhang",
+            "Zilong Wang",
+            "Baocang Wang"
+          ],
+          "doi": "10.62056/ay11wa3y6"
+        }
+      ],
+      "supersedes": [],
+      "disputed_by": [],
+      "evidence": {
+        "source_status": "peer_reviewed",
+        "citation_verified": false,
+        "artifact_verified": {
+          "verified": false
+        },
+        "peer_reproduced": {
+          "reproduced": false
+        },
+        "formal_verified": {
+          "verified": false
+        }
+      },
+      "metrics": {
+        "type": "symmetric_rounds",
+        "rounds_attacked": 17,
+        "total_rounds": 32,
+        "log2_time": 0,
+        "time_unit": "abstract-reported (unverified)"
+      },
+      "notes": "Extracted from title and abstract only; year-level date approximation. Develops a 12-round differential-neural distinguisher and achieves 16- and 17-round key recovery attacks on Simon32/64."
+    },
+    {
+      "id": "simon-32-64-paper-dd48e76bca9e7aafc91bd86a",
+      "target_id": "simon-32-64",
+      "title": "An automated model for differential meet in the middle attacks on AndRX ciphers",
+      "goal": "key_recovery",
+      "attack_family": "meet-in-the-middle",
+      "setting": "An automated bitwise CP model for differential meet-in-the-middle attacks is applied to SIMON variants, extending round coverage beyond previously reported classical MITM and Demirci-Selçuk-type attacks.",
+      "claim_kind": "estimate",
+      "track": "mathematical",
+      "ai_assisted": false,
+      "result_kind": "attack",
+      "adversary_model": "Single-Key",
+      "secondary_methods": [
+        "differential"
+      ],
+      "date": "2026-01-01",
+      "authors": [
+        "Debasmita Chakraborty",
+        "Soumya Sahoo",
+        "Phuong Hoa Nguyen",
+        "Santanu Sarkar"
+      ],
+      "references": [
+        {
+          "title": "An automated model for differential meet in the middle attacks on AndRX ciphers",
+          "url": "https://doi.org/10.1038/s41598-026-41390-w",
+          "authors": [
+            "Debasmita Chakraborty",
+            "Soumya Sahoo",
+            "Phuong Hoa Nguyen",
+            "Santanu Sarkar"
+          ],
+          "doi": "10.1038/s41598-026-41390-w"
+        }
+      ],
+      "supersedes": [],
+      "disputed_by": [],
+      "evidence": {
+        "source_status": "peer_reviewed",
+        "citation_verified": false,
+        "artifact_verified": {
+          "verified": false
+        },
+        "peer_reproduced": {
+          "reproduced": false
+        },
+        "formal_verified": {
+          "verified": false
+        }
+      },
+      "metrics": {
+        "type": "symmetric_rounds",
+        "rounds_attacked": 1,
+        "total_rounds": 32,
+        "log2_time": 0,
+        "time_unit": "abstract-reported (unverified)"
+      },
+      "notes": "Extracted from title and abstract only; year-level date approximation. An automated bitwise CP model for differential meet-in-the-middle attacks is applied to SIMON variants, extending round coverage beyond previously reported classical MITM and Demirci-Selçuk-type attacks."
+    }
+  ],
+  "frontiers": [
+    {
+      "id": "simon-32-64-frontier-neural-rounds",
+      "target_id": "simon-32-64",
+      "title": "Pushing practical neural-differential key recovery beyond 16–17 rounds",
+      "description": "Bao et al. report a practical 16-round neural-differential key recovery on Simon32/64 using generalized neutral bits. Pushing practical neural-differential key recovery beyond 16–17 of 32 rounds remains open.",
+      "references": [
+        {
+          "title": "Enhancing Differential-Neural Cryptanalysis",
+          "url": "https://eprint.iacr.org/2021/719",
+          "authors": [
+            "Zhenzhen Bao",
+            "Jian Guo",
+            "Meicheng Liu",
+            "Li Ma",
+            "Yi Tu"
+          ],
+          "eprint_id": "2021/719",
+          "quote_location": "ASIACRYPT 2022 / ePrint 2021/719 (16-round Simon32/64 neural-differential key recovery)"
+        }
+      ]
+    }
+  ],
+  "dead_ends": [],
+  "lifecycle_stage": "peer_reviewed"
+}

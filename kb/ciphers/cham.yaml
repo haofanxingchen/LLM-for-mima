@@ -1,0 +1,21 @@
+cipher:
+  slug: cham
+  name: CHAM
+  family: block
+  structure: 4-branch Generalized Feistel (ARX)
+  block_bits: 64
+  key_bits: 128
+  rounds: 88
+  year: 2017
+  standard: ICISC 2019 revision
+  verified: false
+  description: 韩国轻量级 ARX 分组密码，64/128 比特参数版本。因相关密钥差分分析将轮数从 80 修订为 88。
+  spec:
+    note: CHAM-64/128 原 80 轮，2019 年修订为 88 轮。
+variants:
+- name: CHAM
+  block_bits: 64
+  key_bits: 128
+  rounds: 88
+components: []
+test_vectors: []

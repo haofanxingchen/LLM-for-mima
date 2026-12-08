@@ -1,0 +1,884 @@
+{
+  "id": "des-56",
+  "name": "DES-56",
+  "family_id": "des",
+  "description": "DES with a 64-bit block, 56-bit key, and 16 Feistel rounds. Broken: full-round differential (2^47 chosen plaintexts) and linear (2^43 known plaintexts) attacks, and a 56-hour exhaustive key search on custom hardware.",
+  "status": "broken",
+  "parameters": {
+    "block_bits": 64,
+    "key_bits": 56,
+    "rounds": 16,
+    "standard": "FIPS 46 (withdrawn)"
+  },
+  "references": [
+    {
+      "title": "FIPS PUB 46: Data Encryption Standard (DES)",
+      "url": "https://csrc.nist.gov/publications/detail/fips/46/3/archive/1999-10-25",
+      "authors": [
+        "National Bureau of Standards"
+      ],
+      "quote_location": "FIPS PUB 46 (withdrawn)"
+    },
+    {
+      "title": "Differential Cryptanalysis of the Full 16-round DES",
+      "url": "https://doi.org/10.1007/3-540-48071-4_34",
+      "authors": [
+        "Eli Biham",
+        "Adi Shamir"
+      ],
+      "doi": "10.1007/3-540-48071-4_34",
+      "quote_location": "CRYPTO 1992"
+    },
+    {
+      "title": "The First Experimental Cryptanalysis of the Data Encryption Standard",
+      "url": "https://doi.org/10.1007/3-540-48658-5_1",
+      "authors": [
+        "Mitsuru Matsui"
+      ],
+      "doi": "10.1007/3-540-48658-5_1",
+      "quote_location": "CRYPTO 1994"
+    },
+    {
+      "title": "Cracking DES: Secrets of Encryption Research, Wiretap Politics & Chip Design",
+      "url": "https://www.eff.org/pages/cracking-des",
+      "authors": [
+        "Electronic Frontier Foundation"
+      ],
+      "quote_location": "EFF Deep Crack (1998)"
+    },
+    {
+      "title": "Improving Differential-Neural Distinguisher Model For DES, Chaskey and PRESENT",
+      "url": "https://eprint.iacr.org/2022/457",
+      "authors": [
+        "Liu Zhang",
+        "Zilong Wang"
+      ],
+      "eprint_id": "2022/457",
+      "quote_location": "ePrint 2022/457"
+    }
+  ],
+  "kats": [],
+  "attacks": [
+    {
+      "id": "des-56-biham-shamir-1992-16r-diff",
+      "target_id": "des-56",
+      "title": "Full 16-round differential cryptanalysis of DES",
+      "goal": "key-recovery",
+      "attack_family": "differential",
+      "setting": "Chosen-plaintext differential attack on the full 16 rounds of DES",
+      "claim_kind": "estimate",
+      "track": "mathematical",
+      "date": "1992-08-16",
+      "authors": [
+        "Eli Biham",
+        "Adi Shamir"
+      ],
+      "references": [
+        {
+          "title": "Differential Cryptanalysis of the Full 16-round DES",
+          "url": "https://doi.org/10.1007/3-540-48071-4_34",
+          "authors": [
+            "Eli Biham",
+            "Adi Shamir"
+          ],
+          "doi": "10.1007/3-540-48071-4_34",
+          "quote_location": "CRYPTO 1992"
+        }
+      ],
+      "supersedes": [],
+      "disputed_by": [],
+      "evidence": {
+        "source_status": "peer_reviewed",
+        "citation_verified": false,
+        "artifact_verified": {
+          "verified": false
+        },
+        "peer_reproduced": {
+          "reproduced": false
+        },
+        "formal_verified": {
+          "verified": false
+        }
+      },
+      "metrics": {
+        "type": "symmetric_rounds",
+        "rounds_attacked": 16,
+        "total_rounds": 16,
+        "log2_data": 47,
+        "log2_time": 37,
+        "time_unit": "16-round DES analysis steps"
+      }
+    },
+    {
+      "id": "des-56-matsui-1994-16r-linear",
+      "target_id": "des-56",
+      "title": "Full 16-round experimental linear cryptanalysis of DES",
+      "goal": "key-recovery",
+      "attack_family": "linear",
+      "setting": "Known-plaintext linear attack on the full 16 rounds of DES, executed experimentally",
+      "claim_kind": "record",
+      "track": "mathematical",
+      "date": "1994-08-21",
+      "authors": [
+        "Mitsuru Matsui"
+      ],
+      "references": [
+        {
+          "title": "The First Experimental Cryptanalysis of the Data Encryption Standard",
+          "url": "https://doi.org/10.1007/3-540-48658-5_1",
+          "authors": [
+            "Mitsuru Matsui"
+          ],
+          "doi": "10.1007/3-540-48658-5_1",
+          "quote_location": "CRYPTO 1994"
+        }
+      ],
+      "supersedes": [],
+      "disputed_by": [],
+      "evidence": {
+        "source_status": "peer_reviewed",
+        "citation_verified": false,
+        "artifact_verified": {
+          "verified": false
+        },
+        "peer_reproduced": {
+          "reproduced": false
+        },
+        "formal_verified": {
+          "verified": false
+        }
+      },
+      "metrics": {
+        "type": "symmetric_rounds",
+        "rounds_attacked": 16,
+        "total_rounds": 16,
+        "log2_data": 43,
+        "log2_time": 43,
+        "time_unit": "16-round DES evaluations (50 days on 12 workstations)"
+      }
+    },
+    {
+      "id": "des-56-eff-1998-deep-crack",
+      "target_id": "des-56",
+      "title": "EFF Deep Crack 56-hour ASIC exhaustive key recovery on DES",
+      "goal": "key-recovery",
+      "attack_family": "exhaustive-search",
+      "setting": "Exhaustive 56-bit key search on the custom-ASIC EFF Deep Crack machine",
+      "claim_kind": "record",
+      "track": "mathematical",
+      "date": "1998-07-15",
+      "authors": [
+        "Electronic Frontier Foundation"
+      ],
+      "references": [
+        {
+          "title": "Cracking DES: Secrets of Encryption Research, Wiretap Politics & Chip Design",
+          "url": "https://www.eff.org/pages/cracking-des",
+          "authors": [
+            "Electronic Frontier Foundation"
+          ],
+          "quote_location": "EFF Deep Crack (1998)"
+        }
+      ],
+      "supersedes": [],
+      "disputed_by": [],
+      "evidence": {
+        "source_status": "standard_report",
+        "citation_verified": false,
+        "artifact_verified": {
+          "verified": false
+        },
+        "peer_reproduced": {
+          "reproduced": false
+        },
+        "formal_verified": {
+          "verified": false
+        }
+      },
+      "metrics": {
+        "type": "hard_problem_record",
+        "bit_length": 56,
+        "effort_value": 56,
+        "effort_unit": "cpu_hours",
+        "algorithm": "EFF Deep Crack custom ASIC exhaustive search (56 wall-clock hours)"
+      },
+      "notes": "effort_value is 56 wall-clock hours on the custom ASIC machine, recorded under cpu_hours as the closest available schema unit; it is not a CPU-time figure."
+    },
+    {
+      "id": "des-56-zhang-2022-neural",
+      "target_id": "des-56",
+      "title": "Multi-scale Inception neural differential distinguisher on reduced-round DES",
+      "goal": "distinguisher",
+      "attack_family": "neural-differential",
+      "setting": "Multi-scale Inception differential-neural distinguishers trained on reduced-round DES",
+      "claim_kind": "record",
+      "track": "mathematical",
+      "ai_assisted": true,
+      "ai_tool": "Multi-Scale Inception Neural Differential Distinguisher",
+      "date": "2022-04-13",
+      "authors": [
+        "Liu Zhang",
+        "Zilong Wang"
+      ],
+      "references": [
+        {
+          "title": "Improving Differential-Neural Distinguisher Model For DES, Chaskey and PRESENT",
+          "url": "https://eprint.iacr.org/2022/457",
+          "authors": [
+            "Liu Zhang",
+            "Zilong Wang"
+          ],
+          "eprint_id": "2022/457",
+          "quote_location": "ePrint 2022/457"
+        }
+      ],
+      "supersedes": [],
+      "disputed_by": [],
+      "evidence": {
+        "source_status": "peer_reviewed",
+        "citation_verified": false,
+        "artifact_verified": {
+          "verified": false
+        },
+        "peer_reproduced": {
+          "reproduced": false
+        },
+        "formal_verified": {
+          "verified": false
+        }
+      },
+      "metrics": {
+        "type": "symmetric_rounds",
+        "rounds_attacked": 5,
+        "total_rounds": 16,
+        "log2_time": 0,
+        "time_unit": "practical reduced-round neural distinguisher evaluation"
+      },
+      "notes": "AI-assisted reduced-round record far below the classical full-round attacks; it does not change the headline result. log2_time: 0 is the existing schema placeholder for a practical evaluation with no reported exponent."
+    },
+    {
+      "id": "des-56-paper-722a525861c26d0dc4e2c07c",
+      "target_id": "des-56",
+      "title": "Conditional Linear Cryptanalysis – Cryptanalysis of DES with Less Than 242 Complexity",
+      "goal": "key_recovery",
+      "attack_family": "linear",
+      "setting": "Conditional linear cryptanalysis extends Matsui's attack on full 16-round DES by conditioning linear approximations on other approximations and discarding known plaintexts that fail the conditions, which increases bias. The reported complexity is less than 2^42 (log2_time records this upper bound).",
+      "claim_kind": "estimate",
+      "track": "mathematical",
+      "ai_assisted": false,
+      "date": "2018-01-01",
+      "authors": [
+        "Eli Biham",
+        "Stav Perle"
+      ],
+      "references": [
+        {
+          "title": "Conditional Linear Cryptanalysis – Cryptanalysis of DES with Less Than 242 Complexity",
+          "url": "https://doi.org/10.46586/tosc.v2018.i3.215-264",
+          "authors": [
+            "Eli Biham",
+            "Stav Perle"
+          ],
+          "doi": "10.46586/tosc.v2018.i3.215-264"
+        }
+      ],
+      "supersedes": [],
+      "disputed_by": [],
+      "evidence": {
+        "source_status": "peer_reviewed",
+        "citation_verified": false,
+        "artifact_verified": {
+          "verified": false
+        },
+        "peer_reproduced": {
+          "reproduced": false
+        },
+        "formal_verified": {
+          "verified": false
+        }
+      },
+      "metrics": {
+        "type": "symmetric_rounds",
+        "rounds_attacked": 16,
+        "total_rounds": 16,
+        "log2_time": 42,
+        "time_unit": "abstract-reported (unverified)"
+      },
+      "notes": "Extracted from title and abstract only; year-level date approximation. Conditional linear cryptanalysis extends Matsui's attack on full 16-round DES by conditioning linear approximations on other approximations and discarding known plaintexts that fail the conditions, which increases bias. The reported complexity is less than 2^42 (log2_time records this upper bound)."
+    },
+    {
+      "id": "des-56-paper-28e8101bcb75302fec3dc14a",
+      "target_id": "des-56",
+      "title": "Separable Statistics and Multidimensional Linear Cryptanalysis",
+      "goal": "key_recovery",
+      "attack_family": "multidimensional-linear",
+      "setting": "Multidimensional linear cryptanalysis of 16-round DES using a new separable statistic and an optimized search for key candidates, with theoretical success rate 0.83 from 2^41.81 plaintext blocks. The time figure is the theoretical number of key candidates to brute force (2^41.46 found in the implementation); the 2^45.45-node search tree is argued to be theoretically cheaper than that brute force.",
+      "claim_kind": "estimate",
+      "track": "mathematical",
+      "ai_assisted": false,
+      "date": "2018-01-01",
+      "authors": [
+        "Stian Fauskanger",
+        "Igor Semaev"
+      ],
+      "references": [
+        {
+          "title": "Separable Statistics and Multidimensional Linear Cryptanalysis",
+          "url": "https://doi.org/10.46586/tosc.v2018.i2.79-110",
+          "authors": [
+            "Stian Fauskanger",
+            "Igor Semaev"
+          ],
+          "doi": "10.46586/tosc.v2018.i2.79-110"
+        }
+      ],
+      "supersedes": [],
+      "disputed_by": [],
+      "evidence": {
+        "source_status": "peer_reviewed",
+        "citation_verified": false,
+        "artifact_verified": {
+          "verified": false
+        },
+        "peer_reproduced": {
+          "reproduced": false
+        },
+        "formal_verified": {
+          "verified": false
+        }
+      },
+      "metrics": {
+        "type": "symmetric_rounds",
+        "rounds_attacked": 16,
+        "total_rounds": 16,
+        "log2_data": 41.81,
+        "log2_time": 41.81,
+        "time_unit": "abstract-reported (unverified)"
+      },
+      "notes": "Extracted from title and abstract only; year-level date approximation. Multidimensional linear cryptanalysis of 16-round DES using a new separable statistic and an optimized search for key candidates, with theoretical success rate 0.83 from 2^41.81 plaintext blocks. The time figure is the theoretical number of key candidates to brute force (2^41.46 found in the implementation); the 2^45.45-node search tree is argued to be theoretically cheaper than that brute force."
+    },
+    {
+      "id": "des-56-paper-a0c37114fbd89658b46d4f19",
+      "target_id": "des-56",
+      "title": "Investigating Profiled Side-Channel Attacks Against the DES Key Schedule",
+      "goal": "key_recovery",
+      "attack_family": "single-trace-side-channel",
+      "setting": "Profiled single-trace side-channel attacks on the DES key schedule on two security controllers and a microcontroller reduce key entropy to a mean of 49.4 bits, with a small fraction of weak keys below 40 bits. The results are extrapolated to 3-key triple DES, with a mean of 96.1 bits.",
+      "claim_kind": "estimate",
+      "track": "side_channel",
+      "ai_assisted": false,
+      "date": "2020-01-01",
+      "authors": [
+        "Johann Heyszl",
+        "Katja Miller",
+        "Florian Unterstein",
+        "Marc Schink",
+        "Alexander Wagner",
+        "Horst Gieser",
+        "Sven Freud",
+        "Tobias Damm",
+        "Dominik Klein",
+        "Dennis Kügler"
+      ],
+      "references": [
+        {
+          "title": "Investigating Profiled Side-Channel Attacks Against the DES Key Schedule",
+          "url": "https://doi.org/10.46586/tches.v2020.i3.22-72",
+          "authors": [
+            "Johann Heyszl",
+            "Katja Miller",
+            "Florian Unterstein",
+            "Marc Schink",
+            "Alexander Wagner",
+            "Horst Gieser",
+            "Sven Freud",
+            "Tobias Damm",
+            "Dominik Klein",
+            "Dennis Kügler"
+          ],
+          "doi": "10.46586/tches.v2020.i3.22-72"
+        }
+      ],
+      "supersedes": [],
+      "disputed_by": [],
+      "evidence": {
+        "source_status": "peer_reviewed",
+        "citation_verified": false,
+        "artifact_verified": {
+          "verified": false
+        },
+        "peer_reproduced": {
+          "reproduced": false
+        },
+        "formal_verified": {
+          "verified": false
+        }
+      },
+      "metrics": {
+        "type": "pqc_security",
+        "gate_count_log2": 0,
+        "estimator_version": "Abstract-only side-channel extraction (unverified)"
+      },
+      "notes": "Extracted from title and abstract only; year-level date approximation. Profiled single-trace side-channel attacks on the DES key schedule on two security controllers and a microcontroller reduce key entropy to a mean of 49.4 bits, with a small fraction of weak keys below 40 bits. The results are extrapolated to 3-key triple DES, with a mean of 96.1 bits."
+    },
+    {
+      "id": "des-56-paper-230181ae1ca76a2372b9ffc4",
+      "target_id": "des-56",
+      "title": "SIPFA: Statistical Ineffective Persistent Faults Analysis on Feistel Ciphers",
+      "goal": "key_recovery",
+      "attack_family": "fault-injection",
+      "setting": "Statistical Ineffective Persistent Fault Analysis (SIPFA) recovers the DES key with complexity at most 2^50 using a single unknown persistent fault. Validated by simulation and electromagnetic fault injection experiments.",
+      "claim_kind": "estimate",
+      "track": "side_channel",
+      "ai_assisted": false,
+      "date": "2022-01-01",
+      "authors": [
+        "Nasour Bagheri",
+        "Sadegh Sadeghi",
+        "Prasanna Ravi",
+        "Shivam Bhasin",
+        "Hadi Soleimany"
+      ],
+      "references": [
+        {
+          "title": "SIPFA: Statistical Ineffective Persistent Faults Analysis on Feistel Ciphers",
+          "url": "https://doi.org/10.46586/tches.v2022.i3.367-390",
+          "authors": [
+            "Nasour Bagheri",
+            "Sadegh Sadeghi",
+            "Prasanna Ravi",
+            "Shivam Bhasin",
+            "Hadi Soleimany"
+          ],
+          "doi": "10.46586/tches.v2022.i3.367-390"
+        }
+      ],
+      "supersedes": [],
+      "disputed_by": [],
+      "evidence": {
+        "source_status": "peer_reviewed",
+        "citation_verified": false,
+        "artifact_verified": {
+          "verified": false
+        },
+        "peer_reproduced": {
+          "reproduced": false
+        },
+        "formal_verified": {
+          "verified": false
+        }
+      },
+      "metrics": {
+        "type": "pqc_security",
+        "gate_count_log2": 50,
+        "estimator_version": "Abstract-only side-channel extraction (unverified)"
+      },
+      "notes": "Extracted from title and abstract only; year-level date approximation. Statistical Ineffective Persistent Fault Analysis (SIPFA) recovers the DES key with complexity at most 2^50 using a single unknown persistent fault. Validated by simulation and electromagnetic fault injection experiments."
+    },
+    {
+      "id": "des-56-paper-01d6eae11a51c9cf1a107ed5",
+      "target_id": "des-56",
+      "title": "Multiple Linear Cryptanalysis Using Linear Statistics",
+      "goal": "key_recovery",
+      "attack_family": "multiple-linear",
+      "setting": "Improved multiple linear cryptanalysis using a new statistic that linearly combines the component statistics of dominant linear trails, with threshold-based and rank-based variants. Applied to full DES with 4 linear trails, it gives complexity equal to or better than the ASIACRYPT 2017 attacks that use 4 additional trails.",
+      "claim_kind": "estimate",
+      "track": "mathematical",
+      "ai_assisted": false,
+      "date": "2020-01-01",
+      "authors": [
+        "Jung-Keun Lee",
+        "Woo-Hwan Kim"
+      ],
+      "references": [
+        {
+          "title": "Multiple Linear Cryptanalysis Using Linear Statistics",
+          "url": "https://doi.org/10.46586/tosc.v2019.i4.369-406",
+          "authors": [
+            "Jung-Keun Lee",
+            "Woo-Hwan Kim"
+          ],
+          "doi": "10.46586/tosc.v2019.i4.369-406"
+        }
+      ],
+      "supersedes": [],
+      "disputed_by": [],
+      "evidence": {
+        "source_status": "peer_reviewed",
+        "citation_verified": false,
+        "artifact_verified": {
+          "verified": false
+        },
+        "peer_reproduced": {
+          "reproduced": false
+        },
+        "formal_verified": {
+          "verified": false
+        }
+      },
+      "metrics": {
+        "type": "symmetric_rounds",
+        "rounds_attacked": 16,
+        "total_rounds": 16,
+        "log2_time": 0,
+        "time_unit": "abstract-reported (unverified)"
+      },
+      "notes": "Extracted from title and abstract only; year-level date approximation. Improved multiple linear cryptanalysis using a new statistic that linearly combines the component statistics of dominant linear trails, with threshold-based and rank-based variants. Applied to full DES with 4 linear trails, it gives complexity equal to or better than the ASIACRYPT 2017 attacks that use 4 additional trails."
+    },
+    {
+      "id": "des-56-paper-0ddd72f0c5230296dd7f1d66",
+      "target_id": "des-56",
+      "title": "Linear Cryptanalysis of DES with Asymmetries",
+      "goal": "key_recovery",
+      "attack_family": "linear",
+      "setting": "Applies linear cryptanalysis with asymmetries to DES.",
+      "claim_kind": "estimate",
+      "track": "mathematical",
+      "ai_assisted": false,
+      "date": "2017-01-01",
+      "authors": [
+        "Andrey Bogdanov",
+        "Philip S. Vejre"
+      ],
+      "references": [
+        {
+          "title": "Linear Cryptanalysis of DES with Asymmetries",
+          "url": "https://doi.org/10.1007/978-3-319-70694-8_7",
+          "authors": [
+            "Andrey Bogdanov",
+            "Philip S. Vejre"
+          ],
+          "doi": "10.1007/978-3-319-70694-8_7"
+        }
+      ],
+      "supersedes": [],
+      "disputed_by": [],
+      "evidence": {
+        "source_status": "peer_reviewed",
+        "citation_verified": false,
+        "artifact_verified": {
+          "verified": false
+        },
+        "peer_reproduced": {
+          "reproduced": false
+        },
+        "formal_verified": {
+          "verified": false
+        }
+      },
+      "metrics": {
+        "type": "symmetric_rounds",
+        "rounds_attacked": 1,
+        "total_rounds": 16,
+        "log2_time": 0,
+        "time_unit": "abstract-reported (unverified)"
+      },
+      "notes": "Extracted from title and abstract only; year-level date approximation. Applies linear cryptanalysis with asymmetries to DES."
+    },
+    {
+      "id": "des-56-paper-6a9e682f136d8af8f949abd0",
+      "target_id": "des-56",
+      "title": "A Framework for the Analysis and Evaluation of Algebraic Fault Attacks on Lightweight Block Ciphers",
+      "goal": "key_recovery",
+      "attack_family": "fault-injection",
+      "setting": "Applies the algebraic fault analysis (AFA) framework to Data Encryption Standard (DES).",
+      "claim_kind": "estimate",
+      "track": "side_channel",
+      "ai_assisted": false,
+      "date": "2016-01-01",
+      "authors": [
+        "Fan Zhang",
+        "Shize Guo",
+        "Xinjie Zhao",
+        "Tao Wang",
+        "Jian Yang",
+        "Francois-Xavier Standaert",
+        "Dawu Gu"
+      ],
+      "references": [
+        {
+          "title": "A Framework for the Analysis and Evaluation of Algebraic Fault Attacks on Lightweight Block Ciphers",
+          "url": "https://doi.org/10.1109/tifs.2016.2516905",
+          "authors": [
+            "Fan Zhang",
+            "Shize Guo",
+            "Xinjie Zhao",
+            "Tao Wang",
+            "Jian Yang",
+            "Francois-Xavier Standaert",
+            "Dawu Gu"
+          ],
+          "doi": "10.1109/tifs.2016.2516905"
+        }
+      ],
+      "supersedes": [],
+      "disputed_by": [],
+      "evidence": {
+        "source_status": "peer_reviewed",
+        "citation_verified": false,
+        "artifact_verified": {
+          "verified": false
+        },
+        "peer_reproduced": {
+          "reproduced": false
+        },
+        "formal_verified": {
+          "verified": false
+        }
+      },
+      "metrics": {
+        "type": "pqc_security",
+        "gate_count_log2": 0,
+        "estimator_version": "Abstract-only side-channel extraction (unverified)"
+      },
+      "notes": "Extracted from title and abstract only; year-level date approximation. Applies the algebraic fault analysis (AFA) framework to Data Encryption Standard (DES)."
+    },
+    {
+      "id": "des-56-paper-bba04cbc72933ea3fcbdb996",
+      "target_id": "des-56",
+      "title": "Cryptanalysis via Machine Learning Based Information Theoretic Metrics",
+      "goal": "distinguisher",
+      "attack_family": "statistical-correlation",
+      "setting": "ML-based binary cross-entropy classification and mutual information neural estimation distinguish DES as not IND-CPA secure.",
+      "claim_kind": "estimate",
+      "track": "mathematical",
+      "ai_assisted": false,
+      "result_kind": "attack",
+      "adversary_model": "Known-Plaintext / CPA",
+      "date": "2025-01-01",
+      "authors": [
+        "Benjamin D. Kim",
+        "Vipindev Adat Vasudevan",
+        "Rafael G. L. D'Oliveira",
+        "Alejandro Cohen",
+        "Thomas Stahlbuhk",
+        "Muriel Médard"
+      ],
+      "references": [
+        {
+          "title": "Cryptanalysis via Machine Learning Based Information Theoretic Metrics",
+          "url": "https://arxiv.org/abs/2501.15076",
+          "authors": [
+            "Benjamin D. Kim",
+            "Vipindev Adat Vasudevan",
+            "Rafael G. L. D'Oliveira",
+            "Alejandro Cohen",
+            "Thomas Stahlbuhk",
+            "Muriel Médard"
+          ],
+          "doi": "10.48550/arxiv.2501.15076"
+        }
+      ],
+      "supersedes": [],
+      "disputed_by": [],
+      "evidence": {
+        "source_status": "preprint",
+        "citation_verified": false,
+        "artifact_verified": {
+          "verified": false
+        },
+        "peer_reproduced": {
+          "reproduced": false
+        },
+        "formal_verified": {
+          "verified": false
+        }
+      },
+      "metrics": {
+        "type": "symmetric_rounds",
+        "rounds_attacked": 1,
+        "total_rounds": 16,
+        "log2_time": 0,
+        "time_unit": "abstract-reported (unverified)"
+      },
+      "notes": "Extracted from title and abstract only; year-level date approximation. ML-based binary cross-entropy classification and mutual information neural estimation distinguish DES as not IND-CPA secure."
+    },
+    {
+      "id": "des-56-paper-3b739e2d5cae416da77f0ebe",
+      "target_id": "des-56",
+      "title": "A Chosen-Plaintext Linear Attack on DES",
+      "goal": "key_recovery",
+      "attack_family": "linear",
+      "setting": "Presents a chosen-plaintext linear cryptanalysis attack on DES.",
+      "claim_kind": "estimate",
+      "track": "mathematical",
+      "ai_assisted": false,
+      "result_kind": "attack",
+      "adversary_model": "Chosen-Plaintext",
+      "date": "2001-01-01",
+      "authors": [
+        "Lars R. Knudsen",
+        "John Erik Mathiassen"
+      ],
+      "references": [
+        {
+          "title": "A Chosen-Plaintext Linear Attack on DES",
+          "url": "https://doi.org/10.1007/3-540-44706-7_18",
+          "authors": [
+            "Lars R. Knudsen",
+            "John Erik Mathiassen"
+          ],
+          "doi": "10.1007/3-540-44706-7_18"
+        }
+      ],
+      "supersedes": [],
+      "disputed_by": [],
+      "evidence": {
+        "source_status": "peer_reviewed",
+        "citation_verified": false,
+        "artifact_verified": {
+          "verified": false
+        },
+        "peer_reproduced": {
+          "reproduced": false
+        },
+        "formal_verified": {
+          "verified": false
+        }
+      },
+      "metrics": {
+        "type": "symmetric_rounds",
+        "rounds_attacked": 1,
+        "total_rounds": 16,
+        "log2_time": 0,
+        "time_unit": "abstract-reported (unverified)"
+      },
+      "notes": "Extracted from title and abstract only; year-level date approximation. Presents a chosen-plaintext linear cryptanalysis attack on DES."
+    },
+    {
+      "id": "des-56-paper-12f1053d6d761f87e88f41c1",
+      "target_id": "des-56",
+      "title": "Special Feature Exhaustive Cryptanalysis of the NBS Data Encryption Standard",
+      "goal": "key_recovery",
+      "attack_family": "exhaustive-search",
+      "setting": "Exhaustive cryptanalysis of the NBS Data Encryption Standard (DES-56).",
+      "claim_kind": "estimate",
+      "track": "mathematical",
+      "ai_assisted": false,
+      "result_kind": "attack",
+      "date": "1977-01-01",
+      "authors": [
+        "W. Diffie",
+        "M.E. Hellman"
+      ],
+      "references": [
+        {
+          "title": "Special Feature Exhaustive Cryptanalysis of the NBS Data Encryption Standard",
+          "url": "https://doi.org/10.1109/c-m.1977.217750",
+          "authors": [
+            "W. Diffie",
+            "M.E. Hellman"
+          ],
+          "doi": "10.1109/c-m.1977.217750"
+        }
+      ],
+      "supersedes": [],
+      "disputed_by": [],
+      "evidence": {
+        "source_status": "peer_reviewed",
+        "citation_verified": false,
+        "artifact_verified": {
+          "verified": false
+        },
+        "peer_reproduced": {
+          "reproduced": false
+        },
+        "formal_verified": {
+          "verified": false
+        }
+      },
+      "metrics": {
+        "type": "symmetric_rounds",
+        "rounds_attacked": 1,
+        "total_rounds": 16,
+        "log2_time": 0,
+        "time_unit": "abstract-reported (unverified)"
+      },
+      "notes": "Extracted from title and abstract only; year-level date approximation. Exhaustive cryptanalysis of the NBS Data Encryption Standard (DES-56)."
+    },
+    {
+      "id": "des-56-paper-ca9d221b746d199f05c644b3",
+      "target_id": "des-56",
+      "title": "Revisit the Propagation of States: New Construction Theory and Search Method for Impossible Differentials and Impossible Polytopic Transitions",
+      "goal": "distinguisher",
+      "attack_family": "impossible-differential",
+      "setting": "Derives new clusters of impossible differentials for DES using an SAT-based state-propagation search method.",
+      "claim_kind": "estimate",
+      "track": "mathematical",
+      "ai_assisted": false,
+      "result_kind": "attack",
+      "adversary_model": "Single-Key",
+      "date": "2026-01-01",
+      "authors": [
+        "Xichao Hu",
+        "Lin Jiao",
+        "Yongqiang Li",
+        "Shizhu Tian",
+        "Zhengbin Liu",
+        "Mingsheng Wang",
+        "Dengguo Feng"
+      ],
+      "references": [
+        {
+          "title": "Revisit the Propagation of States: New Construction Theory and Search Method for Impossible Differentials and Impossible Polytopic Transitions",
+          "url": "https://doi.org/10.1109/tit.2025.3627983",
+          "authors": [
+            "Xichao Hu",
+            "Lin Jiao",
+            "Yongqiang Li",
+            "Shizhu Tian",
+            "Zhengbin Liu",
+            "Mingsheng Wang",
+            "Dengguo Feng"
+          ],
+          "doi": "10.1109/tit.2025.3627983"
+        }
+      ],
+      "supersedes": [],
+      "disputed_by": [],
+      "evidence": {
+        "source_status": "peer_reviewed",
+        "citation_verified": false,
+        "artifact_verified": {
+          "verified": false
+        },
+        "peer_reproduced": {
+          "reproduced": false
+        },
+        "formal_verified": {
+          "verified": false
+        }
+      },
+      "metrics": {
+        "type": "symmetric_rounds",
+        "rounds_attacked": 1,
+        "total_rounds": 16,
+        "log2_time": 0,
+        "time_unit": "abstract-reported (unverified)"
+      },
+      "notes": "Extracted from title and abstract only; year-level date approximation. Derives new clusters of impossible differentials for DES using an SAT-based state-propagation search method."
+    }
+  ],
+  "frontiers": [
+    {
+      "id": "des-56-neural-distinguishers-beyond-5-rounds",
+      "target_id": "des-56",
+      "title": "Neural distinguishers beyond 5 rounds of DES",
+      "description": "Classical differential and linear cryptanalysis break all 16 rounds of DES, while the indexed differential-neural distinguishers (ePrint 2022/457) cover 5 rounds. Extending neural distinguishers to more rounds remains open.",
+      "references": [
+        {
+          "title": "Improving Differential-Neural Distinguisher Model For DES, Chaskey and PRESENT",
+          "url": "https://eprint.iacr.org/2022/457",
+          "authors": [
+            "Liu Zhang",
+            "Zilong Wang"
+          ],
+          "eprint_id": "2022/457",
+          "quote_location": "ePrint 2022/457"
+        }
+      ]
+    }
+  ],
+  "dead_ends": [],
+  "lifecycle_stage": "legacy"
+}

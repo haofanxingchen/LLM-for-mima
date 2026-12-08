@@ -1,0 +1,363 @@
+{
+  "id": "ascon-p",
+  "name": "Ascon-p[12]",
+  "family_id": "ascon",
+  "description": "Ascon-p[12] concrete parameter set. Empty attack/frontier/dead-end lists mean not yet curated; they do not certify absence of attacks.",
+  "status": "intact",
+  "parameters": {
+    "state_bits": 320,
+    "word_bits": 64,
+    "rounds": 12,
+    "encoding": "five hexadecimal 64-bit words S0..S4; byte serialization in SP 800-232 is little-endian"
+  },
+  "references": [
+    {
+      "title": "SP 800-232: Ascon-Based Lightweight Cryptography Standards for Constrained Devices",
+      "url": "https://doi.org/10.6028/NIST.SP.800-232",
+      "authors": [
+        "Meltem Sönmez Turan",
+        "Kerry McKay",
+        "Jinkeon Kang",
+        "John Kelsey",
+        "Donghoon Chang"
+      ],
+      "doi": "10.6028/NIST.SP.800-232",
+      "quote_location": "Permutation and Ascon-AEAD128 specification"
+    }
+  ],
+  "kats": [
+    {
+      "id": "ascon-p12-zero",
+      "description": "Zero-state permutation regression vector; derived from the published round function, not claimed as an official NIST KAT. Words are printed as integers, not serialized bytes.",
+      "input": {
+        "state_words_hex": "0000000000000000 0000000000000000 0000000000000000 0000000000000000 0000000000000000"
+      },
+      "expected": "78ea7ae5cfebb108 9b9bfb8513b560f7 6937f83e03d11a50 3fe53f36f2c1178c 045d648e4def12c9",
+      "reference": {
+        "title": "SP 800-232: Ascon-Based Lightweight Cryptography Standards for Constrained Devices",
+        "url": "https://doi.org/10.6028/NIST.SP.800-232",
+        "authors": [
+          "Meltem Sönmez Turan",
+          "Kerry McKay",
+          "Jinkeon Kang",
+          "John Kelsey",
+          "Donghoon Chang"
+        ],
+        "doi": "10.6028/NIST.SP.800-232",
+        "quote_location": "Permutation and Ascon-AEAD128 specification"
+      },
+      "verifier_path": "data/primitives/ascon-p/verifiers/verify_kat.py"
+    }
+  ],
+  "attacks": [
+    {
+      "id": "ascon-p-dobraunig-etal-2015-12r-zero-sum",
+      "target_id": "ascon-p",
+      "title": "Full 12-round zero-sum distinguisher on Ascon-p[12]",
+      "goal": "distinguisher",
+      "attack_family": "zero_sum",
+      "setting": "Unkeyed full 12-round Ascon-p[12] permutation zero-sum distinguisher (4 inverse + 1 free middle + 7 forward rounds)",
+      "claim_kind": "estimate",
+      "track": "mathematical",
+      "date": "2015-04-20",
+      "authors": [
+        "Christoph Dobraunig",
+        "Maria Eichlseder",
+        "Florian Mendel",
+        "Martin Schläffer"
+      ],
+      "references": [
+        {
+          "title": "Cryptanalysis of Ascon",
+          "url": "https://eprint.iacr.org/2015/030",
+          "authors": [
+            "Christoph Dobraunig",
+            "Maria Eichlseder",
+            "Florian Mendel",
+            "Martin Schläffer"
+          ],
+          "eprint_id": "2015/030",
+          "doi": "10.1007/978-3-319-16715-2_20",
+          "quote_location": "CT-RSA 2015 / ePrint 2015/030 (12-round zero-sum distinguisher at 2^130)"
+        }
+      ],
+      "supersedes": [],
+      "disputed_by": [],
+      "evidence": {
+        "source_status": "peer_reviewed",
+        "citation_verified": false,
+        "artifact_verified": {
+          "verified": false
+        },
+        "peer_reproduced": {
+          "reproduced": false
+        },
+        "formal_verified": {
+          "verified": false
+        }
+      },
+      "metrics": {
+        "type": "hash_attack",
+        "rounds_attacked": 12,
+        "total_rounds": 12,
+        "log2_time": 130,
+        "time_unit": "Ascon-p[12] permutation evaluations",
+        "attack_goal": "distinguisher"
+      },
+      "notes": "Structural zero-sum property on the unkeyed 320-bit permutation; does not yield an attack on keyed Ascon-AEAD128."
+    },
+    {
+      "id": "ascon-p-paper-34573c91cd9d9ced4efe15ee",
+      "target_id": "ascon-p",
+      "title": "Diving Deep into the Weak Keys of Round Reduced Ascon",
+      "goal": "key_recovery",
+      "attack_family": "weak-key",
+      "setting": "Key-recovery attack on 7-round Ascon in the weak-key setting, based on an algebraic-degree weak-key framework. The best attack uses 2^63 data, 2^69 bits of memory and 2^115.2 time.",
+      "claim_kind": "estimate",
+      "track": "mathematical",
+      "ai_assisted": false,
+      "date": "2021-01-01",
+      "authors": [
+        "Raghvendra Rohit",
+        "Santanu Sarkar"
+      ],
+      "references": [
+        {
+          "title": "Diving Deep into the Weak Keys of Round Reduced Ascon",
+          "url": "https://doi.org/10.46586/tosc.v2021.i4.74-99",
+          "authors": [
+            "Raghvendra Rohit",
+            "Santanu Sarkar"
+          ],
+          "doi": "10.46586/tosc.v2021.i4.74-99"
+        }
+      ],
+      "supersedes": [],
+      "disputed_by": [],
+      "evidence": {
+        "source_status": "peer_reviewed",
+        "citation_verified": false,
+        "artifact_verified": {
+          "verified": false
+        },
+        "peer_reproduced": {
+          "reproduced": false
+        },
+        "formal_verified": {
+          "verified": false
+        }
+      },
+      "metrics": {
+        "type": "pqc_security",
+        "gate_count_log2": 115.2,
+        "estimator_version": "Abstract-only extraction (unverified)"
+      },
+      "notes": "Extracted from title and abstract only; year-level date approximation. Key-recovery attack on 7-round Ascon in the weak-key setting, based on an algebraic-degree weak-key framework. The best attack uses 2^63 data, 2^69 bits of memory and 2^115.2 time."
+    },
+    {
+      "id": "ascon-p-paper-8526499cdf1b0629fb586ec7",
+      "target_id": "ascon-p",
+      "title": "Bounds for the Security of Ascon against Differential and Linear Cryptanalysis",
+      "goal": "security_bound",
+      "attack_family": "provable-security-analysis",
+      "setting": "SAT-based bounds on the round-reduced Ascon permutation. 4 rounds give a maximum single-characteristic differential probability or squared correlation of 2^-72, and 6 rounds give 2^-108.",
+      "claim_kind": "estimate",
+      "track": "mathematical",
+      "ai_assisted": false,
+      "date": "2022-01-01",
+      "authors": [
+        "Johannes Erlacher",
+        "Florian Mendel",
+        "Maria Eichlseder"
+      ],
+      "references": [
+        {
+          "title": "Bounds for the Security of Ascon against Differential and Linear Cryptanalysis",
+          "url": "https://doi.org/10.46586/tosc.v2022.i1.64-87",
+          "authors": [
+            "Johannes Erlacher",
+            "Florian Mendel",
+            "Maria Eichlseder"
+          ],
+          "doi": "10.46586/tosc.v2022.i1.64-87"
+        }
+      ],
+      "supersedes": [],
+      "disputed_by": [],
+      "evidence": {
+        "source_status": "peer_reviewed",
+        "citation_verified": false,
+        "artifact_verified": {
+          "verified": false
+        },
+        "peer_reproduced": {
+          "reproduced": false
+        },
+        "formal_verified": {
+          "verified": false
+        }
+      },
+      "metrics": {
+        "type": "pqc_security",
+        "gate_count_log2": 0,
+        "estimator_version": "Abstract-only extraction (unverified)"
+      },
+      "notes": "Extracted from title and abstract only; year-level date approximation. SAT-based bounds on the round-reduced Ascon permutation. 4 rounds give a maximum single-characteristic differential probability or squared correlation of 2^-72, and 6 rounds give 2^-108."
+    },
+    {
+      "id": "ascon-p-paper-ab9078bae8ddb2ee5ef30de3",
+      "target_id": "ascon-p",
+      "title": "Towards Tight Differential Bounds of Ascon",
+      "goal": "security_bound",
+      "attack_family": "differential",
+      "setting": "SMT and MILP models enumerate active S-box configurations for Ascon permutation differential trails. They prove that any 3-round differential trail has weight at least 40 and improve the upper bounds on active S-boxes for 4 and 5 rounds to 43 and 72.",
+      "claim_kind": "estimate",
+      "track": "mathematical",
+      "ai_assisted": false,
+      "date": "2022-01-01",
+      "authors": [
+        "Rusydi H. Makarim",
+        "Raghvendra Rohit"
+      ],
+      "references": [
+        {
+          "title": "Towards Tight Differential Bounds of Ascon",
+          "url": "https://doi.org/10.46586/tosc.v2022.i3.303-340",
+          "authors": [
+            "Rusydi H. Makarim",
+            "Raghvendra Rohit"
+          ],
+          "doi": "10.46586/tosc.v2022.i3.303-340"
+        }
+      ],
+      "supersedes": [],
+      "disputed_by": [],
+      "evidence": {
+        "source_status": "peer_reviewed",
+        "citation_verified": false,
+        "artifact_verified": {
+          "verified": false
+        },
+        "peer_reproduced": {
+          "reproduced": false
+        },
+        "formal_verified": {
+          "verified": false
+        }
+      },
+      "metrics": {
+        "type": "pqc_security",
+        "gate_count_log2": 0,
+        "estimator_version": "Abstract-only extraction (unverified)"
+      },
+      "notes": "Extracted from title and abstract only; year-level date approximation. SMT and MILP models enumerate active S-box configurations for Ascon permutation differential trails. They prove that any 3-round differential trail has weight at least 40 and improve the upper bounds on active S-boxes for 4 and 5 rounds to 43 and 72."
+    },
+    {
+      "id": "ascon-p-paper-1384c5a5a22d0b0283e1dbf1",
+      "target_id": "ascon-p",
+      "title": "Improved Differential and Linear Trail Bounds for ASCON",
+      "goal": "security_bound",
+      "attack_family": "differential",
+      "setting": "A dedicated tree-traversal tool for trail search in Ascon proves tight bounds for 3-round linear trails and improved upper bounds on differential and linear trails for other round counts. It proves bounds beyond 2^-128 for 6 rounds and beyond 2^-256 for 12 rounds.",
+      "claim_kind": "estimate",
+      "track": "mathematical",
+      "ai_assisted": false,
+      "date": "2022-01-01",
+      "authors": [
+        "Solane El Hirch",
+        "Silvia Mella",
+        "Alireza Mehrdad",
+        "Joan Daemen"
+      ],
+      "references": [
+        {
+          "title": "Improved Differential and Linear Trail Bounds for ASCON",
+          "url": "https://doi.org/10.46586/tosc.v2022.i4.145-178",
+          "authors": [
+            "Solane El Hirch",
+            "Silvia Mella",
+            "Alireza Mehrdad",
+            "Joan Daemen"
+          ],
+          "doi": "10.46586/tosc.v2022.i4.145-178"
+        }
+      ],
+      "supersedes": [],
+      "disputed_by": [],
+      "evidence": {
+        "source_status": "peer_reviewed",
+        "citation_verified": false,
+        "artifact_verified": {
+          "verified": false
+        },
+        "peer_reproduced": {
+          "reproduced": false
+        },
+        "formal_verified": {
+          "verified": false
+        }
+      },
+      "metrics": {
+        "type": "pqc_security",
+        "gate_count_log2": 0,
+        "estimator_version": "Abstract-only extraction (unverified)"
+      },
+      "notes": "Extracted from title and abstract only; year-level date approximation. A dedicated tree-traversal tool for trail search in Ascon proves tight bounds for 3-round linear trails and improved upper bounds on differential and linear trails for other round counts. It proves bounds beyond 2^-128 for 6 rounds and beyond 2^-256 for 12 rounds."
+    },
+    {
+      "id": "ascon-p-paper-62598d38b9c10c3308ad65d6",
+      "target_id": "ascon-p",
+      "title": "Efficient Regression-Based Linear Discriminant Analysis for Side-Channel Security Evaluations",
+      "goal": "key_recovery",
+      "attack_family": "single-trace-side-channel",
+      "setting": "Applies improved regression-based linear discriminant analysis and soft analytical side-channel attack optimizations to break the re-keying initialization of a 32-bit bitslice implementation of SAP instantiated with Ascon's permutation in a single trace.",
+      "claim_kind": "estimate",
+      "track": "side_channel",
+      "ai_assisted": false,
+      "date": "2023-01-01",
+      "authors": [
+        "Gaëtan Cassiers",
+        "Henri Devillez",
+        "François-Xavier Standaert",
+        "Balazs Udvarhelyi"
+      ],
+      "references": [
+        {
+          "title": "Efficient Regression-Based Linear Discriminant Analysis for Side-Channel Security Evaluations",
+          "url": "https://doi.org/10.46586/tches.v2023.i3.270-293",
+          "authors": [
+            "Gaëtan Cassiers",
+            "Henri Devillez",
+            "François-Xavier Standaert",
+            "Balazs Udvarhelyi"
+          ],
+          "doi": "10.46586/tches.v2023.i3.270-293"
+        }
+      ],
+      "supersedes": [],
+      "disputed_by": [],
+      "evidence": {
+        "source_status": "peer_reviewed",
+        "citation_verified": false,
+        "artifact_verified": {
+          "verified": false
+        },
+        "peer_reproduced": {
+          "reproduced": false
+        },
+        "formal_verified": {
+          "verified": false
+        }
+      },
+      "metrics": {
+        "type": "pqc_security",
+        "gate_count_log2": 0,
+        "estimator_version": "Abstract-only side-channel extraction (unverified)"
+      },
+      "notes": "Extracted from title and abstract only; year-level date approximation. Applies improved regression-based linear discriminant analysis and soft analytical side-channel attack optimizations to break the re-keying initialization of a 32-bit bitslice implementation of SAP instantiated with Ascon's permutation in a single trace."
+    }
+  ],
+  "frontiers": [],
+  "dead_ends": [],
+  "lifecycle_stage": "standardized"
+}

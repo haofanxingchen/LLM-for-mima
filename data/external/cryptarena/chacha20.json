@@ -1,0 +1,450 @@
+{
+  "id": "chacha20",
+  "name": "ChaCha20 (IETF)",
+  "family_id": "chacha",
+  "description": "ChaCha20 (IETF) concrete parameter set. Empty attack/frontier/dead-end lists mean not yet curated; they do not certify absence of attacks.",
+  "status": "intact",
+  "parameters": {
+    "key_bits": 256,
+    "nonce_bits": 96,
+    "counter_bits": 32,
+    "rounds": 20
+  },
+  "references": [
+    {
+      "title": "RFC 8439: ChaCha20 and Poly1305 for IETF Protocols",
+      "url": "https://www.rfc-editor.org/rfc/rfc8439",
+      "authors": [
+        "Yoav Nir",
+        "Adam Langley"
+      ],
+      "quote_location": "Section 2.3"
+    }
+  ],
+  "kats": [],
+  "attacks": [
+    {
+      "id": "chacha20-choudhuri-maitra-2016-7r-difflin",
+      "target_id": "chacha20",
+      "title": "Multi-bit differential-linear key-recovery attack on 7-round ChaCha20",
+      "goal": "key_recovery",
+      "attack_family": "differential_linear",
+      "setting": "Chosen-IV single-key multi-bit differential-linear and PNB key recovery on 7 of 20 rounds",
+      "claim_kind": "estimate",
+      "track": "mathematical",
+      "date": "2016-11-01",
+      "authors": [
+        "Arka Rai Choudhuri",
+        "Subhamoy Maitra"
+      ],
+      "references": [
+        {
+          "title": "Significantly Improved Multi-bit Differentials for Reduced Round Salsa and ChaCha",
+          "url": "https://eprint.iacr.org/2016/1034",
+          "authors": [
+            "Arka Rai Choudhuri",
+            "Subhamoy Maitra"
+          ],
+          "eprint_id": "2016/1034",
+          "quote_location": "IACR ToSC 2016(2) / ePrint 2016/1034 (7-round ChaCha-256 time 2^237.65)"
+        }
+      ],
+      "supersedes": [],
+      "disputed_by": [],
+      "evidence": {
+        "source_status": "peer_reviewed",
+        "citation_verified": false,
+        "artifact_verified": {
+          "verified": false
+        },
+        "peer_reproduced": {
+          "reproduced": false
+        },
+        "formal_verified": {
+          "verified": false
+        }
+      },
+      "metrics": {
+        "type": "symmetric_rounds",
+        "rounds_attacked": 7,
+        "total_rounds": 20,
+        "log2_time": 237.65,
+        "time_unit": "7-round ChaCha20 block evaluations"
+      },
+      "notes": "Combines multi-bit differential-linear distinguishers with Probabilistic Neutral Bits (PNBs); 13 rounds of full ChaCha20 remain untouched."
+    },
+    {
+      "id": "chacha20-coutinho-souzaneto-2021-7r-difflin",
+      "target_id": "chacha20",
+      "title": "Improved linear-approximation differential-linear attack on 7-round ChaCha20",
+      "goal": "key_recovery",
+      "attack_family": "differential_linear",
+      "setting": "Chosen-IV single-key differential-linear key recovery on 7 of 20 rounds using ARX linear approximations",
+      "claim_kind": "estimate",
+      "track": "mathematical",
+      "date": "2021-02-23",
+      "authors": [
+        "Murilo Coutinho",
+        "Tertuliano C. Souza Neto"
+      ],
+      "references": [
+        {
+          "title": "Improved Linear Approximations to ARX Ciphers and Attacks Against ChaCha",
+          "url": "https://eprint.iacr.org/2021/224",
+          "authors": [
+            "Murilo Coutinho",
+            "Tertuliano C. Souza Neto"
+          ],
+          "eprint_id": "2021/224",
+          "doi": "10.1007/978-3-030-77870-5_25",
+          "quote_location": "EUROCRYPT 2021 / ePrint 2021/224 (revised 7-round ChaCha-256 time and data 2^224)"
+        }
+      ],
+      "supersedes": [
+        "chacha20-choudhuri-maitra-2016-7r-difflin"
+      ],
+      "disputed_by": [],
+      "evidence": {
+        "source_status": "peer_reviewed",
+        "citation_verified": false,
+        "artifact_verified": {
+          "verified": false
+        },
+        "peer_reproduced": {
+          "reproduced": false
+        },
+        "formal_verified": {
+          "verified": false
+        }
+      },
+      "metrics": {
+        "type": "symmetric_rounds",
+        "rounds_attacked": 7,
+        "total_rounds": 20,
+        "log2_data": 224,
+        "log2_time": 224,
+        "time_unit": "7-round ChaCha20 block evaluations"
+      },
+      "notes": "Reflects the revised ePrint 2021/224 complexity (2^224 data and time); follow-up work (e.g., Dey et al.) re-evaluated trail correlation independence assumptions."
+    },
+    {
+      "id": "chacha20-parsa-sharma-2026-3r-neural",
+      "target_id": "chacha20",
+      "title": "Differential-Neural Cryptanalysis of ChaCha and Related ARX Stream Ciphers",
+      "goal": "distinguisher",
+      "attack_family": "neural-differential",
+      "setting": "Multi-pair neural distinguishers (Inception, SE-ResNet and self-attention architectures) on 3 of 20 rounds of ChaCha",
+      "claim_kind": "record",
+      "track": "mathematical",
+      "ai_assisted": true,
+      "ai_tool": "Multi-pair Inception / SE-ResNet / self-attention neural distinguishers",
+      "date": "2026-06-01",
+      "authors": [
+        "Parsa",
+        "Sharma"
+      ],
+      "references": [
+        {
+          "title": "Differential-Neural Cryptanalysis of ChaCha and Related ARX Stream Ciphers",
+          "url": "https://eprint.iacr.org/2026/2382",
+          "authors": [
+            "Parsa",
+            "Sharma"
+          ],
+          "eprint_id": "2026/2382",
+          "quote_location": "ePrint 2026/2382 (multi-pair neural distinguishers on 3-round reduced ChaCha)"
+        }
+      ],
+      "supersedes": [],
+      "disputed_by": [],
+      "evidence": {
+        "source_status": "preprint",
+        "citation_verified": false,
+        "artifact_verified": {
+          "verified": false
+        },
+        "peer_reproduced": {
+          "reproduced": false
+        },
+        "formal_verified": {
+          "verified": false
+        }
+      },
+      "metrics": {
+        "type": "symmetric_rounds",
+        "rounds_attacked": 3,
+        "total_rounds": 20,
+        "log2_time": 0,
+        "time_unit": "practical neural distinguisher evaluation (no exponent transcribed)"
+      },
+      "notes": "Distinguisher on 3-round reduced ChaCha only; the full 20-round cipher is not affected. Author names and the 2026 date are taken from the cycle brief and need checking against ePrint 2026/2382. log2_time: 0 is the existing schema placeholder for a practical evaluation with no reported exponent."
+    },
+    {
+      "id": "chacha20-paper-1477d26394847f3ef44d8849",
+      "target_id": "chacha20",
+      "title": "Significantly Improved Multi-bit Differentials for Reduced Round Salsa and ChaCha",
+      "goal": "distinguisher",
+      "attack_family": "differential-linear",
+      "setting": "Theoretically chosen multi-bit output combinations, extending single-bit differentials with linear approximations, give very high biases in 5-round ChaCha. The authors state that this makes 5-round ChaCha cryptanalysable in practical time.",
+      "claim_kind": "estimate",
+      "track": "mathematical",
+      "ai_assisted": false,
+      "date": "2017-01-01",
+      "authors": [
+        "Arka Rai Choudhuri",
+        "Subhamoy Maitra"
+      ],
+      "references": [
+        {
+          "title": "Significantly Improved Multi-bit Differentials for Reduced Round Salsa and ChaCha",
+          "url": "https://doi.org/10.46586/tosc.v2016.i2.261-287",
+          "authors": [
+            "Arka Rai Choudhuri",
+            "Subhamoy Maitra"
+          ],
+          "doi": "10.46586/tosc.v2016.i2.261-287"
+        }
+      ],
+      "supersedes": [],
+      "disputed_by": [],
+      "evidence": {
+        "source_status": "peer_reviewed",
+        "citation_verified": false,
+        "artifact_verified": {
+          "verified": false
+        },
+        "peer_reproduced": {
+          "reproduced": false
+        },
+        "formal_verified": {
+          "verified": false
+        }
+      },
+      "metrics": {
+        "type": "symmetric_rounds",
+        "rounds_attacked": 5,
+        "total_rounds": 20,
+        "log2_time": 0,
+        "time_unit": "abstract-reported (unverified)"
+      },
+      "notes": "Extracted from title and abstract only; year-level date approximation. Theoretically chosen multi-bit output combinations, extending single-bit differentials with linear approximations, give very high biases in 5-round ChaCha. The authors state that this makes 5-round ChaCha cryptanalysable in practical time."
+    },
+    {
+      "id": "chacha20-paper-7f9caee0ba5cad32b6a79ec2",
+      "target_id": "chacha20",
+      "title": "Boosting Differential-Linear Cryptanalysis of ChaCha7 with MILP",
+      "goal": "distinguisher",
+      "attack_family": "differential-linear",
+      "setting": "MILP-assisted differential-linear distinguisher on ChaCha reduced to 7 rounds using 2-bit input differences and improved masks, with 2^166.89 computations. A 7.5-round distinguisher at 2^251.4 computations is also given.",
+      "claim_kind": "estimate",
+      "track": "mathematical",
+      "ai_assisted": false,
+      "date": "2023-01-01",
+      "authors": [
+        "Emanuele Bellini",
+        "David Gerault",
+        "Juan Grados",
+        "Rusydi H. Makarim",
+        "Thomas Peyrin"
+      ],
+      "references": [
+        {
+          "title": "Boosting Differential-Linear Cryptanalysis of ChaCha7 with MILP",
+          "url": "https://doi.org/10.46586/tosc.v2023.i2.189-223",
+          "authors": [
+            "Emanuele Bellini",
+            "David Gerault",
+            "Juan Grados",
+            "Rusydi H. Makarim",
+            "Thomas Peyrin"
+          ],
+          "doi": "10.46586/tosc.v2023.i2.189-223"
+        }
+      ],
+      "supersedes": [],
+      "disputed_by": [],
+      "evidence": {
+        "source_status": "peer_reviewed",
+        "citation_verified": false,
+        "artifact_verified": {
+          "verified": false
+        },
+        "peer_reproduced": {
+          "reproduced": false
+        },
+        "formal_verified": {
+          "verified": false
+        }
+      },
+      "metrics": {
+        "type": "symmetric_rounds",
+        "rounds_attacked": 7,
+        "total_rounds": 20,
+        "log2_time": 166.89,
+        "time_unit": "abstract-reported (unverified)"
+      },
+      "notes": "Extracted from title and abstract only; year-level date approximation. MILP-assisted differential-linear distinguisher on ChaCha reduced to 7 rounds using 2-bit input differences and improved masks, with 2^166.89 computations. A 7.5-round distinguisher at 2^251.4 computations is also given."
+    },
+    {
+      "id": "chacha20-paper-02bb57f3000302c1965bfb70",
+      "target_id": "chacha20",
+      "title": "Boosting Differential-Linear Cryptanalysis of ChaCha7 with MILP",
+      "goal": "key_recovery",
+      "attack_family": "differential-pnb",
+      "setting": "Key-recovery attack on 7-round ChaCha that combines a 5-round differential-linear distinguisher with the probabilistic neutral bits framework. Its computational complexity is 2^206.8.",
+      "claim_kind": "estimate",
+      "track": "mathematical",
+      "ai_assisted": false,
+      "date": "2023-01-01",
+      "authors": [
+        "Emanuele Bellini",
+        "David Gerault",
+        "Juan Grados",
+        "Rusydi H. Makarim",
+        "Thomas Peyrin"
+      ],
+      "references": [
+        {
+          "title": "Boosting Differential-Linear Cryptanalysis of ChaCha7 with MILP",
+          "url": "https://doi.org/10.46586/tosc.v2023.i2.189-223",
+          "authors": [
+            "Emanuele Bellini",
+            "David Gerault",
+            "Juan Grados",
+            "Rusydi H. Makarim",
+            "Thomas Peyrin"
+          ],
+          "doi": "10.46586/tosc.v2023.i2.189-223"
+        }
+      ],
+      "supersedes": [],
+      "disputed_by": [],
+      "evidence": {
+        "source_status": "peer_reviewed",
+        "citation_verified": false,
+        "artifact_verified": {
+          "verified": false
+        },
+        "peer_reproduced": {
+          "reproduced": false
+        },
+        "formal_verified": {
+          "verified": false
+        }
+      },
+      "metrics": {
+        "type": "symmetric_rounds",
+        "rounds_attacked": 7,
+        "total_rounds": 20,
+        "log2_time": 206.8,
+        "time_unit": "abstract-reported (unverified)"
+      },
+      "notes": "Extracted from title and abstract only; year-level date approximation. Key-recovery attack on 7-round ChaCha that combines a 5-round differential-linear distinguisher with the probabilistic neutral bits framework. Its computational complexity is 2^206.8."
+    },
+    {
+      "id": "chacha20-paper-e40cc4ef9f2524cf9ba17fef",
+      "target_id": "chacha20",
+      "title": "Cryptanalysis of Reduced Round ChaCha – New Attack & Deeper Analysis",
+      "goal": "key_recovery",
+      "attack_family": "differential-pnb",
+      "setting": "Divide-and-conquer attack on 6-round ChaCha256 that partitions key bits using multiple input-output differentials with PNBs. Time complexity is 2^99.48, below 2^(k/2) for a k-bit key, and the success probability is estimated more accurately.",
+      "claim_kind": "estimate",
+      "track": "mathematical",
+      "ai_assisted": false,
+      "date": "2023-01-01",
+      "authors": [
+        "Sabyasachi Dey",
+        "Hirendra Kumar Garai",
+        "Subhamoy Maitra"
+      ],
+      "references": [
+        {
+          "title": "Cryptanalysis of Reduced Round ChaCha – New Attack & Deeper Analysis",
+          "url": "https://doi.org/10.46586/tosc.v2023.i1.89-110",
+          "authors": [
+            "Sabyasachi Dey",
+            "Hirendra Kumar Garai",
+            "Subhamoy Maitra"
+          ],
+          "doi": "10.46586/tosc.v2023.i1.89-110"
+        }
+      ],
+      "supersedes": [],
+      "disputed_by": [],
+      "evidence": {
+        "source_status": "peer_reviewed",
+        "citation_verified": false,
+        "artifact_verified": {
+          "verified": false
+        },
+        "peer_reproduced": {
+          "reproduced": false
+        },
+        "formal_verified": {
+          "verified": false
+        }
+      },
+      "metrics": {
+        "type": "symmetric_rounds",
+        "rounds_attacked": 6,
+        "total_rounds": 20,
+        "log2_time": 99.48,
+        "time_unit": "abstract-reported (unverified)"
+      },
+      "notes": "Extracted from title and abstract only; year-level date approximation. Divide-and-conquer attack on 6-round ChaCha256 that partitions key bits using multiple input-output differentials with PNBs. Time complexity is 2^99.48, below 2^(k/2) for a k-bit key, and the success probability is estimated more accurately."
+    },
+    {
+      "id": "chacha20-paper-3018764268328c48c24c8bbd",
+      "target_id": "chacha20",
+      "title": "Bricklayer Attack: A Side-Channel Analysis on the ChaCha Quarter Round",
+      "goal": "key_recovery",
+      "attack_family": "side-channel-power-analysis",
+      "setting": "Presents the Bricklayer side-channel analysis targeting the ChaCha quarter round.",
+      "claim_kind": "estimate",
+      "track": "side_channel",
+      "ai_assisted": false,
+      "date": "2017-01-01",
+      "authors": [
+        "Alexandre Adomnicai",
+        "Jacques J. A. Fournier",
+        "Laurent Masson"
+      ],
+      "references": [
+        {
+          "title": "Bricklayer Attack: A Side-Channel Analysis on the ChaCha Quarter Round",
+          "url": "https://doi.org/10.1007/978-3-319-71667-1_4",
+          "authors": [
+            "Alexandre Adomnicai",
+            "Jacques J. A. Fournier",
+            "Laurent Masson"
+          ],
+          "doi": "10.1007/978-3-319-71667-1_4"
+        }
+      ],
+      "supersedes": [],
+      "disputed_by": [],
+      "evidence": {
+        "source_status": "peer_reviewed",
+        "citation_verified": false,
+        "artifact_verified": {
+          "verified": false
+        },
+        "peer_reproduced": {
+          "reproduced": false
+        },
+        "formal_verified": {
+          "verified": false
+        }
+      },
+      "metrics": {
+        "type": "pqc_security",
+        "gate_count_log2": 0,
+        "estimator_version": "Abstract-only side-channel extraction (unverified)"
+      },
+      "notes": "Extracted from title and abstract only; year-level date approximation. Presents the Bricklayer side-channel analysis targeting the ChaCha quarter round."
+    }
+  ],
+  "frontiers": [],
+  "dead_ends": [],
+  "lifecycle_stage": "deployed"
+}

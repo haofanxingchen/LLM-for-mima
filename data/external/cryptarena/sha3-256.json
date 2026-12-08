@@ -1,0 +1,200 @@
+{
+  "id": "sha3-256",
+  "name": "SHA3-256",
+  "family_id": "sha3-keccak",
+  "description": "SHA3-256 concrete parameter set. Empty attack/frontier/dead-end lists mean not yet curated; they do not certify absence of attacks.",
+  "status": "intact",
+  "parameters": {
+    "digest_bits": 256,
+    "state_bits": 1600,
+    "rate_bits": 1088,
+    "capacity_bits": 512,
+    "rounds": 24
+  },
+  "references": [
+    {
+      "title": "FIPS 202: SHA-3 Standard",
+      "url": "https://doi.org/10.6028/NIST.FIPS.202",
+      "authors": [
+        "National Institute of Standards and Technology"
+      ],
+      "doi": "10.6028/NIST.FIPS.202",
+      "quote_location": "Sections 3 and 6"
+    }
+  ],
+  "kats": [],
+  "attacks": [
+    {
+      "id": "sha3-256-dinur-etal-2013-5r-collision",
+      "target_id": "sha3-256",
+      "title": "Generalized internal differential collision attack on 5-round Keccak-256",
+      "goal": "collision",
+      "attack_family": "internal_differential",
+      "setting": "Round-reduced Keccak-256 (5 of 24 rounds) internal differential squeeze collision attack",
+      "claim_kind": "estimate",
+      "track": "mathematical",
+      "date": "2012-11-29",
+      "authors": [
+        "Itai Dinur",
+        "Orr Dunkelman",
+        "Adi Shamir"
+      ],
+      "references": [
+        {
+          "title": "Collision Attacks on Up to 5 Rounds of SHA-3 Using Generalized Internal Differentials",
+          "url": "https://eprint.iacr.org/2012/672",
+          "authors": [
+            "Itai Dinur",
+            "Orr Dunkelman",
+            "Adi Shamir"
+          ],
+          "eprint_id": "2012/672",
+          "doi": "10.1007/978-3-662-43933-3_12",
+          "quote_location": "FSE 2013 / ePrint 2012/672 (5-round Keccak-256 collision at 2^115)"
+        }
+      ],
+      "supersedes": [],
+      "disputed_by": [],
+      "evidence": {
+        "source_status": "peer_reviewed",
+        "citation_verified": false,
+        "artifact_verified": {
+          "verified": false
+        },
+        "peer_reproduced": {
+          "reproduced": false
+        },
+        "formal_verified": {
+          "verified": false
+        }
+      },
+      "metrics": {
+        "type": "hash_attack",
+        "rounds_attacked": 5,
+        "total_rounds": 24,
+        "log2_time": 115,
+        "time_unit": "5-round Keccak-256 evaluations",
+        "attack_goal": "collision"
+      },
+      "notes": "Targets the 5-round Keccak-256 submission instance (prior to the FIPS 202 2-bit domain-separation suffix); improves on the generic 2^128 birthday bound."
+    },
+    {
+      "id": "sha3-256-guo-etal-2019-5r-collision",
+      "target_id": "sha3-256",
+      "title": "Practical collision attack on 5-round SHA3-256",
+      "goal": "collision",
+      "attack_family": "differential_linearization",
+      "setting": "Round-reduced SHA3-256 (5 of 24 rounds, FIPS 202 padding) using S-box linearization 3-round connectors",
+      "claim_kind": "record",
+      "track": "mathematical",
+      "date": "2019-02-12",
+      "authors": [
+        "Jian Guo",
+        "Guohong Liao",
+        "Guozhen Liu",
+        "Meicheng Liu",
+        "Kexin Qiao",
+        "Ling Song"
+      ],
+      "references": [
+        {
+          "title": "Practical Collision Attacks against Round-Reduced SHA-3",
+          "url": "https://eprint.iacr.org/2019/147",
+          "authors": [
+            "Jian Guo",
+            "Guohong Liao",
+            "Guozhen Liu",
+            "Meicheng Liu",
+            "Kexin Qiao",
+            "Ling Song"
+          ],
+          "eprint_id": "2019/147",
+          "doi": "10.1007/s00145-019-09313-3",
+          "quote_location": "Journal of Cryptology 33(1) / ePrint 2019/147 (practical 5-round SHA3-256 collision)"
+        }
+      ],
+      "supersedes": [
+        "sha3-256-dinur-etal-2013-5r-collision"
+      ],
+      "disputed_by": [],
+      "evidence": {
+        "source_status": "peer_reviewed",
+        "citation_verified": false,
+        "artifact_verified": {
+          "verified": false
+        },
+        "peer_reproduced": {
+          "reproduced": false
+        },
+        "formal_verified": {
+          "verified": false
+        }
+      },
+      "metrics": {
+        "type": "hash_attack",
+        "rounds_attacked": 5,
+        "total_rounds": 24,
+        "log2_time": 45,
+        "time_unit": "5-round SHA3-256 evaluations",
+        "attack_goal": "collision"
+      },
+      "notes": "Extends connectors to 3 rounds via S-box linearization (building on EUROCRYPT 2017 and CRYPTO 2017) to produce concrete colliding message pairs for 5-round SHA3-256 on GPUs (~2^45 complexity range)."
+    },
+    {
+      "id": "sha3-256-he-etal-2021-4r-preimage",
+      "target_id": "sha3-256",
+      "title": "Partial-linearization preimage attack on 4-round Keccak-256",
+      "goal": "preimage",
+      "attack_family": "linear_structures",
+      "setting": "Round-reduced Keccak-256 (4 of 24 rounds) using linear structures and partial linearization of quadratic systems",
+      "claim_kind": "record",
+      "track": "mathematical",
+      "date": "2021-03-19",
+      "authors": [
+        "Le He",
+        "Xiaoen Lin",
+        "Hongbo Yu"
+      ],
+      "references": [
+        {
+          "title": "Improved Preimage Attacks on 4-Round Keccak-224/256",
+          "url": "https://doi.org/10.46586/tosc.v2021.i1.217-238",
+          "authors": [
+            "Le He",
+            "Xiaoen Lin",
+            "Hongbo Yu"
+          ],
+          "doi": "10.46586/tosc.v2021.i1.217-238",
+          "quote_location": "IACR ToSC 2021(1), pp. 217-238 (4-round Keccak-256 preimage at 2^218)"
+        }
+      ],
+      "supersedes": [],
+      "disputed_by": [],
+      "evidence": {
+        "source_status": "peer_reviewed",
+        "citation_verified": false,
+        "artifact_verified": {
+          "verified": false
+        },
+        "peer_reproduced": {
+          "reproduced": false
+        },
+        "formal_verified": {
+          "verified": false
+        }
+      },
+      "metrics": {
+        "type": "hash_attack",
+        "rounds_attacked": 4,
+        "total_rounds": 24,
+        "log2_time": 218,
+        "time_unit": "4-round Keccak-256 evaluations",
+        "attack_goal": "preimage"
+      },
+      "notes": "Extends the linear-structure preimage framework of Guo-Liu-Song (ASIACRYPT 2016) and Li-Sun-Liao-Wang (ToSC 2017) to 4-round Keccak-256; leaves 20 of 24 rounds untouched."
+    }
+  ],
+  "frontiers": [],
+  "dead_ends": [],
+  "lifecycle_stage": "standardized"
+}

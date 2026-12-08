@@ -1,0 +1,21 @@
+cipher:
+  slug: craft
+  name: CRAFT
+  family: block
+  structure: SPN (tweakable)
+  block_bits: 64
+  key_bits: 128
+  rounds: 32
+  year: 2019
+  standard: ToSC 2019
+  verified: false
+  description: 64 比特可调分组密码，128 比特密钥 + 64 比特 tweak，32 轮 SPN，设计目标是抗差分故障攻击。
+  spec:
+    note: 64 比特 tweak 与轮密钥交替注入；S 盒为对合结构。
+variants:
+- name: CRAFT
+  block_bits: 64
+  key_bits: 128
+  rounds: 32
+components: []
+test_vectors: []

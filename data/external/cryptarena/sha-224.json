@@ -1,0 +1,122 @@
+{
+  "id": "sha-224",
+  "name": "SHA-224",
+  "family_id": "sha2",
+  "description": "SHA-224 per NIST FIPS 180-4: the 64-step SHA-256 compression with the distinct SHA-224 initial value, output truncated to 224 bits (112-bit collision, 224-bit preimage). Full-round security is intact; attack records cover step-reduced collision results.",
+  "status": "intact",
+  "parameters": {
+    "digest_bits": 224,
+    "block_bits": 512,
+    "word_bits": 32,
+    "rounds": 64,
+    "construction": "Merkle-Damgard with Davies-Meyer compression, SHA-224 IV, output truncated",
+    "standard": "NIST FIPS 180-4"
+  },
+  "references": [
+    {
+      "title": "FIPS 180-4: Secure Hash Standard",
+      "url": "https://doi.org/10.6028/NIST.FIPS.180-4",
+      "authors": [
+        "National Institute of Standards and Technology"
+      ],
+      "doi": "10.6028/NIST.FIPS.180-4",
+      "quote_location": "Section 6.3 (SHA-224)"
+    }
+  ],
+  "kats": [],
+  "attacks": [
+    {
+      "id": "sha-224-gong-2026-39s-collision",
+      "target_id": "sha-224",
+      "title": "39-step SHA-256 reduced-round collision below the birthday bound (SHA-224 shares the compression)",
+      "goal": "collision",
+      "attack_family": "differential",
+      "setting": "Collision on 39 of 64 steps of the SHA-256 compression function, below the 112-bit birthday bound of SHA-224. SHA-224 shares this compression, so the step-reduced result transfers.",
+      "claim_kind": "estimate",
+      "track": "mathematical",
+      "date": "2026-09-15",
+      "authors": [
+        "Jiaying Gong"
+      ],
+      "references": [
+        {
+          "title": "Gong et al. (2026), ePrint 2026/2867 (39-step SHA-256 collision)",
+          "url": "https://eprint.iacr.org/2026/2867",
+          "authors": [
+            "Jiaying Gong"
+          ],
+          "eprint_id": "2026/2867"
+        }
+      ],
+      "supersedes": [],
+      "disputed_by": [],
+      "evidence": {
+        "source_status": "preprint",
+        "citation_verified": false,
+        "artifact_verified": {
+          "verified": false
+        },
+        "peer_reproduced": {
+          "reproduced": false
+        },
+        "formal_verified": {
+          "verified": false
+        }
+      },
+      "metrics": {
+        "type": "pqc_security",
+        "gate_count_log2": 0,
+        "estimator_version": "n/a: step-reduced cost not transcribed in cycle batch; placeholder per repo convention"
+      },
+      "notes": "gate_count_log2: 0 is the placeholder for a result whose bit cost is not transcribed; it is not a zero-cost attack. Full author list (et al.) not transcribed. Date approximates the preprint month. Citation not verified."
+    },
+    {
+      "id": "sha-224-goldzweig-2026-38s-practical-collision",
+      "target_id": "sha-224",
+      "title": "Practical 38-step SHA-256 collision (SHA-224 shares the compression)",
+      "goal": "collision",
+      "attack_family": "differential",
+      "setting": "Practical collision on 38 of 64 steps of the SHA-256 compression function. SHA-224 shares this compression, so the step-reduced result transfers; full 64-step SHA-224 remains intact.",
+      "claim_kind": "record",
+      "track": "mathematical",
+      "date": "2026-09-25",
+      "authors": [
+        "Omer Goldzweig"
+      ],
+      "references": [
+        {
+          "title": "Goldzweig (2026), ePrint 2026/2913 (practical 38-step SHA-256 collision)",
+          "url": "https://eprint.iacr.org/2026/2913",
+          "authors": [
+            "Omer Goldzweig"
+          ],
+          "eprint_id": "2026/2913"
+        }
+      ],
+      "supersedes": [],
+      "disputed_by": [],
+      "evidence": {
+        "source_status": "preprint",
+        "citation_verified": false,
+        "artifact_verified": {
+          "verified": false
+        },
+        "peer_reproduced": {
+          "reproduced": false
+        },
+        "formal_verified": {
+          "verified": false
+        }
+      },
+      "metrics": {
+        "type": "pqc_security",
+        "gate_count_log2": 0,
+        "estimator_version": "n/a: practical step-reduced cost not transcribed in cycle batch; placeholder per repo convention"
+      },
+      "notes": "gate_count_log2: 0 is the placeholder for a result whose bit cost is not transcribed; it is not a zero-cost attack. Citation not verified."
+    }
+  ],
+  "frontiers": [],
+  "dead_ends": [],
+  "lifecycle_stage": "standardized"
+}

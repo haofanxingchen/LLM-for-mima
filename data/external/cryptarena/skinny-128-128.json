@@ -1,0 +1,638 @@
+{
+  "id": "skinny-128-128",
+  "name": "SKINNY-128-128",
+  "family_id": "skinny",
+  "description": "SKINNY variant with a 128-bit block, 128-bit tweakey (z = 1, TK1 only), 8-bit S-box, and 40 rounds.",
+  "status": "intact",
+  "parameters": {
+    "block_bits": 128,
+    "tweakey_bits": 128,
+    "rounds": 40,
+    "sbox_bits": 8
+  },
+  "references": [
+    {
+      "title": "The SKINNY Family of Block Ciphers and its Low-Latency Variant MANTIS",
+      "url": "https://eprint.iacr.org/2016/660",
+      "authors": [
+        "Christof Beierle",
+        "Jérémy Jean",
+        "Stefan Kölbl",
+        "Gregor Leander",
+        "Amir Moradi",
+        "Thomas Peyrin",
+        "Yu Sasaki",
+        "Pascal Sasdrich",
+        "Siang Meng Sim"
+      ],
+      "eprint_id": "2016/660",
+      "quote_location": "Table 1 and Section 2 (SKINNY-128-128 parameters)"
+    }
+  ],
+  "kats": [],
+  "attacks": [
+    {
+      "id": "skinny-128-128-yang-2017-id",
+      "target_id": "skinny-128-128",
+      "title": "17-round impossible differential attack on SKINNY-128-128",
+      "goal": "key-recovery",
+      "attack_family": "impossible-differential",
+      "setting": "Single-tweakey model using a truncated impossible differential distinguisher",
+      "claim_kind": "record",
+      "track": "mathematical",
+      "date": "2017-11-01",
+      "authors": [
+        "Dong Yang",
+        "Wen-Feng Qi",
+        "Hua-Jin Chen"
+      ],
+      "references": [
+        {
+          "title": "Impossible differential attacks on the SKINNY family of block ciphers",
+          "url": "https://doi.org/10.1049/iet-ifs.2016.0488",
+          "authors": [
+            "Dong Yang",
+            "Wen-Feng Qi",
+            "Hua-Jin Chen"
+          ],
+          "doi": "10.1049/iet-ifs.2016.0488",
+          "quote_location": "IET Information Security, Vol. 11, Issue 6, pp. 377-385 (SKINNY-128-128 17-round attack)"
+        }
+      ],
+      "supersedes": [],
+      "disputed_by": [],
+      "evidence": {
+        "source_status": "peer_reviewed",
+        "citation_verified": false,
+        "artifact_verified": {
+          "verified": false
+        },
+        "peer_reproduced": {
+          "reproduced": false
+        },
+        "formal_verified": {
+          "verified": false
+        }
+      },
+      "metrics": {
+        "type": "symmetric_rounds",
+        "rounds_attacked": 17,
+        "total_rounds": 40,
+        "log2_time": 120.8,
+        "time_unit": "17-round SKINNY-128-128 encryptions"
+      },
+      "notes": "Data and memory exponents are omitted because exact SKINNY-128-128 values were not independently verified from the full text. Tolba, Abdelkhalek, and Youssef (AFRICACRYPT 2017) also analyzed 18-round SKINNY-n-n impossible differentials."
+    },
+    {
+      "id": "skinny-128-128-zhang-2025-15r-integral-neural",
+      "target_id": "skinny-128-128",
+      "title": "15-round neural-inspired integral key recovery on SKINNY-n-n",
+      "goal": "key-recovery",
+      "attack_family": "neural-integral",
+      "setting": "Single-tweakey neural-inspired integral key-recovery attack on 15 of 40 rounds of SKINNY-n-n, guided by neural distinguishers",
+      "claim_kind": "record",
+      "track": "mathematical",
+      "ai_assisted": true,
+      "ai_tool": "Neural-inspired integral distinguisher and key-recovery search",
+      "date": "2025-05-01",
+      "authors": [
+        "Zhang",
+        "Yao",
+        "Shi",
+        "Chai",
+        "Guo",
+        "Wang"
+      ],
+      "references": [
+        {
+          "title": "Neural-Inspired Advances in Integral Cryptanalysis",
+          "url": "https://eprint.iacr.org/2025/852",
+          "authors": [
+            "Zhang",
+            "Yao",
+            "Shi",
+            "Chai",
+            "Guo",
+            "Wang"
+          ],
+          "eprint_id": "2025/852",
+          "quote_location": "ePrint 2025/852 (EUROCRYPT 2025; neural-inspired integral key recovery, 15-round SKINNY-n-n)"
+        }
+      ],
+      "supersedes": [],
+      "disputed_by": [],
+      "evidence": {
+        "source_status": "preprint",
+        "citation_verified": false,
+        "artifact_verified": {
+          "verified": false
+        },
+        "peer_reproduced": {
+          "reproduced": false
+        },
+        "formal_verified": {
+          "verified": false
+        }
+      },
+      "metrics": {
+        "type": "symmetric_rounds",
+        "rounds_attacked": 15,
+        "total_rounds": 40,
+        "log2_time": 0,
+        "time_unit": "15-round SKINNY-n-n encryptions (placeholder, pending verified table values)"
+      },
+      "notes": "Integral key recovery whose distinguishers are found with neural-inspired search. log2_time is a placeholder 0 until exact data and time complexities are verified against the paper."
+    },
+    {
+      "id": "skinny-128-128-paper-42f729f57186f0f7e589c002",
+      "target_id": "skinny-128-128",
+      "title": "Security Analysis of SKINNY under Related-Tweakey Settings",
+      "goal": "key_recovery",
+      "attack_family": "related-tweakey-differential",
+      "setting": "Related-tweakey differential cryptanalysis, using searches for truncated impossible and rectangle distinguishers, attacks 19 rounds of SKINNY-n-n (mapped here to SKINNY-128-128). The abstract gives no complexities and does not specify which distinguisher type yields this round count.",
+      "claim_kind": "estimate",
+      "track": "mathematical",
+      "ai_assisted": false,
+      "date": "2017-01-01",
+      "authors": [
+        "Guozhen Liu",
+        "Mohona Ghosh",
+        "Ling Song"
+      ],
+      "references": [
+        {
+          "title": "Security Analysis of SKINNY under Related-Tweakey Settings",
+          "url": "https://doi.org/10.46586/tosc.v2017.i3.37-72",
+          "authors": [
+            "Guozhen Liu",
+            "Mohona Ghosh",
+            "Ling Song"
+          ],
+          "doi": "10.46586/tosc.v2017.i3.37-72"
+        }
+      ],
+      "supersedes": [],
+      "disputed_by": [],
+      "evidence": {
+        "source_status": "peer_reviewed",
+        "citation_verified": false,
+        "artifact_verified": {
+          "verified": false
+        },
+        "peer_reproduced": {
+          "reproduced": false
+        },
+        "formal_verified": {
+          "verified": false
+        }
+      },
+      "metrics": {
+        "type": "symmetric_rounds",
+        "rounds_attacked": 19,
+        "total_rounds": 40,
+        "log2_time": 0,
+        "time_unit": "abstract-reported (unverified)"
+      },
+      "notes": "Extracted from title and abstract only; year-level date approximation. Related-tweakey differential cryptanalysis, using searches for truncated impossible and rectangle distinguishers, attacks 19 rounds of SKINNY-n-n (mapped here to SKINNY-128-128). The abstract gives no complexities and does not specify which distinguisher type yields this round count."
+    },
+    {
+      "id": "skinny-128-128-paper-bfa09920d97e9e9163cfabab",
+      "target_id": "skinny-128-128",
+      "title": "MILP Modeling for (Large) S-boxes to Optimize Probability of Differential Characteristics",
+      "goal": "security_bound",
+      "attack_family": "differential",
+      "setting": "A bit-wise MILP model of the large S-box DDT shows that 14-round SKINNY-128 has no differential characteristic with probability higher than 2^-128, whereas the designers expected 15 rounds to be required. The abstract does not specify a tweakey size; the entry is mapped to SKINNY-128-128.",
+      "claim_kind": "estimate",
+      "track": "mathematical",
+      "ai_assisted": false,
+      "date": "2017-01-01",
+      "authors": [
+        "Ahmed Abdelkhalek",
+        "Yu Sasaki",
+        "Yosuke Todo",
+        "Mohamed Tolba",
+        "Amr M. Youssef"
+      ],
+      "references": [
+        {
+          "title": "MILP Modeling for (Large) S-boxes to Optimize Probability of Differential Characteristics",
+          "url": "https://doi.org/10.46586/tosc.v2017.i4.99-129",
+          "authors": [
+            "Ahmed Abdelkhalek",
+            "Yu Sasaki",
+            "Yosuke Todo",
+            "Mohamed Tolba",
+            "Amr M. Youssef"
+          ],
+          "doi": "10.46586/tosc.v2017.i4.99-129"
+        }
+      ],
+      "supersedes": [],
+      "disputed_by": [],
+      "evidence": {
+        "source_status": "peer_reviewed",
+        "citation_verified": false,
+        "artifact_verified": {
+          "verified": false
+        },
+        "peer_reproduced": {
+          "reproduced": false
+        },
+        "formal_verified": {
+          "verified": false
+        }
+      },
+      "metrics": {
+        "type": "symmetric_rounds",
+        "rounds_attacked": 14,
+        "total_rounds": 40,
+        "log2_time": 0,
+        "time_unit": "abstract-reported (unverified)"
+      },
+      "notes": "Extracted from title and abstract only; year-level date approximation. A bit-wise MILP model of the large S-box DDT shows that 14-round SKINNY-128 has no differential characteristic with probability higher than 2^-128, whereas the designers expected 15 rounds to be required. The abstract does not specify a tweakey size; the entry is mapped to SKINNY-128-128."
+    },
+    {
+      "id": "skinny-128-128-paper-459f4a268b9b6be62c113fc8",
+      "target_id": "skinny-128-128",
+      "title": "Cryptanalysis of Reduced round SKINNY Block Cipher",
+      "goal": "key_recovery",
+      "attack_family": "related-key-impossible-differential",
+      "setting": "Related-tweakey impossible differential key recovery on 19-round SKINNY-n-n, built on a 13-round related-tweakey impossible differential characteristic.",
+      "claim_kind": "estimate",
+      "track": "mathematical",
+      "ai_assisted": false,
+      "date": "2018-01-01",
+      "authors": [
+        "Sadegh Sadeghi",
+        "Tahereh Mohammadi",
+        "Nasour Bagheri"
+      ],
+      "references": [
+        {
+          "title": "Cryptanalysis of Reduced round SKINNY Block Cipher",
+          "url": "https://doi.org/10.46586/tosc.v2018.i3.124-162",
+          "authors": [
+            "Sadegh Sadeghi",
+            "Tahereh Mohammadi",
+            "Nasour Bagheri"
+          ],
+          "doi": "10.46586/tosc.v2018.i3.124-162"
+        }
+      ],
+      "supersedes": [],
+      "disputed_by": [],
+      "evidence": {
+        "source_status": "peer_reviewed",
+        "citation_verified": false,
+        "artifact_verified": {
+          "verified": false
+        },
+        "peer_reproduced": {
+          "reproduced": false
+        },
+        "formal_verified": {
+          "verified": false
+        }
+      },
+      "metrics": {
+        "type": "symmetric_rounds",
+        "rounds_attacked": 19,
+        "total_rounds": 40,
+        "log2_time": 0,
+        "time_unit": "abstract-reported (unverified)"
+      },
+      "notes": "Extracted from title and abstract only; year-level date approximation. Related-tweakey impossible differential key recovery on 19-round SKINNY-n-n, built on a 13-round related-tweakey impossible differential characteristic."
+    },
+    {
+      "id": "skinny-128-128-paper-49f5494d9b6eca3ccbcc7ca2",
+      "target_id": "skinny-128-128",
+      "title": "Beware of Insufficient Redundancy",
+      "goal": "key_recovery",
+      "attack_family": "fault-injection",
+      "setting": "Laser fault injection on a 40nm ASIC SKINNY implementation protected by EDC-based concurrent error detection (Impeccable Circuits) with n<2k injects more single-bit faults than the adversary model bounds. This enables key recovery via differential fault analysis in hours.",
+      "claim_kind": "estimate",
+      "track": "side_channel",
+      "ai_assisted": false,
+      "date": "2022-01-01",
+      "authors": [
+        "Timo Bartkewitz",
+        "Sven Bettendorf",
+        "Thorben Moos",
+        "Amir Moradi",
+        "Falk Schellenberg"
+      ],
+      "references": [
+        {
+          "title": "Beware of Insufficient Redundancy",
+          "url": "https://doi.org/10.46586/tches.v2022.i3.438-462",
+          "authors": [
+            "Timo Bartkewitz",
+            "Sven Bettendorf",
+            "Thorben Moos",
+            "Amir Moradi",
+            "Falk Schellenberg"
+          ],
+          "doi": "10.46586/tches.v2022.i3.438-462"
+        }
+      ],
+      "supersedes": [],
+      "disputed_by": [],
+      "evidence": {
+        "source_status": "peer_reviewed",
+        "citation_verified": false,
+        "artifact_verified": {
+          "verified": false
+        },
+        "peer_reproduced": {
+          "reproduced": false
+        },
+        "formal_verified": {
+          "verified": false
+        }
+      },
+      "metrics": {
+        "type": "pqc_security",
+        "gate_count_log2": 0,
+        "estimator_version": "Abstract-only side-channel extraction (unverified)"
+      },
+      "notes": "Extracted from title and abstract only; year-level date approximation. Laser fault injection on a 40nm ASIC SKINNY implementation protected by EDC-based concurrent error detection (Impeccable Circuits) with n<2k injects more single-bit faults than the adversary model bounds. This enables key recovery via differential fault analysis in hours."
+    },
+    {
+      "id": "skinny-128-128-paper-60cae8eeded80b7b18f0ae8b",
+      "target_id": "skinny-128-128",
+      "title": "Improved Security Evaluation of SPN Block Ciphers and its Applications in the Single-key Attack on SKINNY",
+      "goal": "key_recovery",
+      "attack_family": "integral",
+      "setting": "Integral, impossible and truncated differential distinguishers from a new evaluation method on SPN ciphers yield the first practical attack on 11-round SKINNY-128-128 in the single-key setting.",
+      "claim_kind": "estimate",
+      "track": "mathematical",
+      "ai_assisted": false,
+      "date": "2020-01-01",
+      "authors": [
+        "Wenying Zhang",
+        "Meichun Cao",
+        "Jian Guo",
+        "Enes Pasalic"
+      ],
+      "references": [
+        {
+          "title": "Improved Security Evaluation of SPN Block Ciphers and its Applications in the Single-key Attack on SKINNY",
+          "url": "https://doi.org/10.46586/tosc.v2019.i4.171-191",
+          "authors": [
+            "Wenying Zhang",
+            "Meichun Cao",
+            "Jian Guo",
+            "Enes Pasalic"
+          ],
+          "doi": "10.46586/tosc.v2019.i4.171-191"
+        }
+      ],
+      "supersedes": [],
+      "disputed_by": [],
+      "evidence": {
+        "source_status": "peer_reviewed",
+        "citation_verified": false,
+        "artifact_verified": {
+          "verified": false
+        },
+        "peer_reproduced": {
+          "reproduced": false
+        },
+        "formal_verified": {
+          "verified": false
+        }
+      },
+      "metrics": {
+        "type": "symmetric_rounds",
+        "rounds_attacked": 11,
+        "total_rounds": 40,
+        "log2_time": 0,
+        "time_unit": "abstract-reported (unverified)"
+      },
+      "notes": "Extracted from title and abstract only; year-level date approximation. Integral, impossible and truncated differential distinguishers from a new evaluation method on SPN ciphers yield the first practical attack on 11-round SKINNY-128-128 in the single-key setting."
+    },
+    {
+      "id": "skinny-128-128-paper-529a60a94c5342d11757f6e2",
+      "target_id": "skinny-128-128",
+      "title": "SoK: Modeling for Large S-boxes Oriented to Differential Probabilities and Linear Correlations",
+      "goal": "security_bound",
+      "attack_family": "differential",
+      "setting": "SAT models for 8-bit S-boxes are used to prove that the maximum differential characteristic probability for 14 rounds of SKINNY-128 is at most 2^-131. This is a security bound, not a key-recovery attack.",
+      "claim_kind": "estimate",
+      "track": "mathematical",
+      "ai_assisted": false,
+      "date": "2023-01-01",
+      "authors": [
+        "Ling Sun",
+        "Meiqin Wang"
+      ],
+      "references": [
+        {
+          "title": "SoK: Modeling for Large S-boxes Oriented to Differential Probabilities and Linear Correlations",
+          "url": "https://doi.org/10.46586/tosc.v2023.i1.111-151",
+          "authors": [
+            "Ling Sun",
+            "Meiqin Wang"
+          ],
+          "doi": "10.46586/tosc.v2023.i1.111-151"
+        }
+      ],
+      "supersedes": [],
+      "disputed_by": [],
+      "evidence": {
+        "source_status": "peer_reviewed",
+        "citation_verified": false,
+        "artifact_verified": {
+          "verified": false
+        },
+        "peer_reproduced": {
+          "reproduced": false
+        },
+        "formal_verified": {
+          "verified": false
+        }
+      },
+      "metrics": {
+        "type": "symmetric_rounds",
+        "rounds_attacked": 14,
+        "total_rounds": 40,
+        "log2_time": 0,
+        "time_unit": "abstract-reported (unverified)"
+      },
+      "notes": "Extracted from title and abstract only; year-level date approximation. SAT models for 8-bit S-boxes are used to prove that the maximum differential characteristic probability for 14 rounds of SKINNY-128 is at most 2^-131. This is a security bound, not a key-recovery attack."
+    },
+    {
+      "id": "skinny-128-128-paper-1f1aa2825fd2f4311a424f67",
+      "target_id": "skinny-128-128",
+      "title": "Revisiting Differential-Linear Attacks via a Boomerang Perspective with Application to AES, Ascon, CLEFIA, SKINNY, PRESENT, KNOT, TWINE, WARP, LBlock, Simeck, and SERPENT",
+      "goal": "distinguisher",
+      "attack_family": "differential-linear",
+      "setting": "Applies differential-linear cryptanalysis from a boomerang perspective to SKINNY.",
+      "claim_kind": "estimate",
+      "track": "mathematical",
+      "ai_assisted": false,
+      "date": "2024-01-01",
+      "authors": [
+        "Hosein Hadipour",
+        "Patrick Derbez",
+        "Maria Eichlseder"
+      ],
+      "references": [
+        {
+          "title": "Revisiting Differential-Linear Attacks via a Boomerang Perspective with Application to AES, Ascon, CLEFIA, SKINNY, PRESENT, KNOT, TWINE, WARP, LBlock, Simeck, and SERPENT",
+          "url": "https://doi.org/10.1007/978-3-031-68385-5_2",
+          "authors": [
+            "Hosein Hadipour",
+            "Patrick Derbez",
+            "Maria Eichlseder"
+          ],
+          "doi": "10.1007/978-3-031-68385-5_2"
+        }
+      ],
+      "supersedes": [],
+      "disputed_by": [],
+      "evidence": {
+        "source_status": "peer_reviewed",
+        "citation_verified": false,
+        "artifact_verified": {
+          "verified": false
+        },
+        "peer_reproduced": {
+          "reproduced": false
+        },
+        "formal_verified": {
+          "verified": false
+        }
+      },
+      "metrics": {
+        "type": "symmetric_rounds",
+        "rounds_attacked": 1,
+        "total_rounds": 40,
+        "log2_time": 0,
+        "time_unit": "abstract-reported (unverified)"
+      },
+      "notes": "Extracted from title and abstract only; year-level date approximation. Applies differential-linear cryptanalysis from a boomerang perspective to SKINNY."
+    },
+    {
+      "id": "skinny-128-128-paper-008f1d55e1280474d68d37a4",
+      "target_id": "skinny-128-128",
+      "title": "Pincering SKINNY by Exploiting Slow Diffusion",
+      "goal": "key_recovery",
+      "attack_family": "differential-power-analysis",
+      "setting": "Exploits slow diffusion in SKINNY's key scheduler and round function to combine side-channel leakage from first and last rounds using cluster graph inference. Reduces the number of traces required for full key recovery via differential power analysis on an ARM Cortex-M4 by a factor of ~2.75.",
+      "claim_kind": "estimate",
+      "track": "side_channel",
+      "ai_assisted": false,
+      "date": "2023-01-01",
+      "authors": [
+        "Nicolas Costes",
+        "Martijn Stam"
+      ],
+      "references": [
+        {
+          "title": "Pincering SKINNY by Exploiting Slow Diffusion",
+          "url": "https://doi.org/10.46586/tches.v2023.i4.460-492",
+          "authors": [
+            "Nicolas Costes",
+            "Martijn Stam"
+          ],
+          "doi": "10.46586/tches.v2023.i4.460-492"
+        }
+      ],
+      "supersedes": [],
+      "disputed_by": [],
+      "evidence": {
+        "source_status": "peer_reviewed",
+        "citation_verified": false,
+        "artifact_verified": {
+          "verified": false
+        },
+        "peer_reproduced": {
+          "reproduced": false
+        },
+        "formal_verified": {
+          "verified": false
+        }
+      },
+      "metrics": {
+        "type": "pqc_security",
+        "gate_count_log2": 0,
+        "estimator_version": "Abstract-only side-channel extraction (unverified)"
+      },
+      "notes": "Extracted from title and abstract only; year-level date approximation. Exploits slow diffusion in SKINNY's key scheduler and round function to combine side-channel leakage from first and last rounds using cluster graph inference. Reduces the number of traces required for full key recovery via differential power analysis on an ARM Cortex-M4 by a factor of ~2.75."
+    }
+  ],
+  "frontiers": [
+    {
+      "id": "skinny-128-128-round-margin-frontier",
+      "target_id": "skinny-128-128",
+      "title": "Bridging single-tweakey distinguishers toward 40 rounds",
+      "description": "Published single-tweakey impossible differential attacks reach 17-18 rounds of the 40-round SKINNY-128-128 specification. Extending key recovery beyond 19-20 rounds without exceeding the 2^128 key/data limits remains open because z = 1 lacks multi-tweakey cancellation.",
+      "references": [
+        {
+          "title": "Impossible Differential Cryptanalysis of Reduced-Round SKINNY",
+          "url": "https://doi.org/10.1007/978-3-319-57339-7_8",
+          "authors": [
+            "Mohamed Tolba",
+            "Ahmed Abdelkhalek",
+            "Amr M. Youssef"
+          ],
+          "doi": "10.1007/978-3-319-57339-7_8",
+          "quote_location": "AFRICACRYPT 2017, LNCS 10239, pp. 117-134"
+        },
+        {
+          "title": "Impossible differential attacks on the SKINNY family of block ciphers",
+          "url": "https://doi.org/10.1049/iet-ifs.2016.0488",
+          "authors": [
+            "Dong Yang",
+            "Wen-Feng Qi",
+            "Hua-Jin Chen"
+          ],
+          "doi": "10.1049/iet-ifs.2016.0488"
+        }
+      ]
+    }
+  ],
+  "dead_ends": [
+    {
+      "id": "skinny-128-128-no-tweakey-cancellation",
+      "target_id": "skinny-128-128",
+      "title": "Absence of related-tweakey difference cancellation in SKINNY-128-128",
+      "description": "Unlike SKINNY-128-256 (z = 2) and SKINNY-128-384 (z = 3), SKINNY-128-128 has only a single 128-bit tweakey word (TK1), so sub-tweakey differences cannot cancel across multiple rounds to form long related-tweakey boomerang or differential characteristics.",
+      "scope": "Related-tweakey differential and boomerang trail construction for z = 1 SKINNY variants.",
+      "references": [
+        {
+          "title": "The SKINNY Family of Block Ciphers and its Low-Latency Variant MANTIS",
+          "url": "https://eprint.iacr.org/2016/660",
+          "authors": [
+            "Christof Beierle",
+            "Jérémy Jean",
+            "Stefan Kölbl",
+            "Gregor Leander",
+            "Amir Moradi",
+            "Thomas Peyrin",
+            "Yu Sasaki",
+            "Pascal Sasdrich",
+            "Siang Meng Sim"
+          ],
+          "eprint_id": "2016/660",
+          "quote_location": "Section 2.3 and Section 4 (TWEAKEY schedule and active S-box bounds for z = 1)"
+        }
+      ],
+      "evidence": {
+        "source_status": "peer_reviewed",
+        "citation_verified": false,
+        "artifact_verified": {
+          "verified": false
+        },
+        "peer_reproduced": {
+          "reproduced": false
+        },
+        "formal_verified": {
+          "verified": false
+        }
+      }
+    }
+  ],
+  "lifecycle_stage": "preprint"
+}

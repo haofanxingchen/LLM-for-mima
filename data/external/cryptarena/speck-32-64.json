@@ -1,0 +1,541 @@
+{
+  "id": "speck-32-64",
+  "name": "Speck32/64",
+  "family_id": "simon-speck",
+  "description": "ARX lightweight block cipher from the SPECK family with a 32-bit block (two 16-bit words), 64-bit key, and 22 rounds.",
+  "status": "intact",
+  "parameters": {
+    "block_bits": 32,
+    "key_bits": 64,
+    "rounds": 22,
+    "word_bits": 16
+  },
+  "references": [
+    {
+      "title": "The SIMON and SPECK Families of Lightweight Block Ciphers",
+      "url": "https://eprint.iacr.org/2013/404",
+      "authors": [
+        "Ray Beaulieu",
+        "Douglas Shors",
+        "Jason Smith",
+        "Stefan Treatman-Clark",
+        "Bryan Weeks",
+        "Louis Wingers"
+      ],
+      "eprint_id": "2013/404",
+      "quote_location": "Section 4 (SPECK specification; Speck32/64 parameters)"
+    }
+  ],
+  "kats": [],
+  "attacks": [
+    {
+      "id": "speck-32-64-gohr-2019-11r-neural",
+      "target_id": "speck-32-64",
+      "title": "11-round neural-differential key-recovery attack on Speck32/64",
+      "goal": "key_recovery",
+      "attack_family": "neural_differential",
+      "setting": "Single-key chosen-plaintext attack combining a deep residual neural distinguisher with Bayesian key-search optimization on 11 of 22 rounds",
+      "claim_kind": "estimate",
+      "track": "mathematical",
+      "ai_assisted": true,
+      "ai_tool": "Deep Residual Neural Distinguisher (ResNet + Bayesian Key Search)",
+      "date": "2019-08-18",
+      "authors": [
+        "Aron Gohr"
+      ],
+      "references": [
+        {
+          "title": "Improving Attacks on Round-Reduced Speck32/64 using Deep Learning",
+          "url": "https://eprint.iacr.org/2019/037",
+          "authors": [
+            "Aron Gohr"
+          ],
+          "eprint_id": "2019/037",
+          "quote_location": "CRYPTO 2019 / ePrint 2019/037 (11-round Speck32/64 key recovery, ~2^38 remaining security)"
+        }
+      ],
+      "supersedes": [],
+      "disputed_by": [],
+      "evidence": {
+        "source_status": "peer_reviewed",
+        "citation_verified": false,
+        "artifact_verified": {
+          "verified": false
+        },
+        "peer_reproduced": {
+          "reproduced": false
+        },
+        "formal_verified": {
+          "verified": false
+        }
+      },
+      "metrics": {
+        "type": "symmetric_rounds",
+        "rounds_attacked": 11,
+        "total_rounds": 22,
+        "log2_time": 38,
+        "time_unit": "11-round Speck32/64 encryptions"
+      },
+      "notes": "Seminal CRYPTO 2019 paper introducing differential-neural cryptanalysis, demonstrating that deep residual neural networks capture ciphertext-pair statistical features invisible to classical DDT-based distinguishers."
+    },
+    {
+      "id": "speck-32-64-bao-2021-13r-neural",
+      "target_id": "speck-32-64",
+      "title": "13-round practical neural-differential key-recovery attack on Speck32/64",
+      "goal": "key_recovery",
+      "attack_family": "neural_differential",
+      "setting": "Single-key chosen-plaintext hybrid neural-differential key recovery combining neural distinguishers with generalized neutral bits on 13 of 22 rounds",
+      "claim_kind": "record",
+      "track": "mathematical",
+      "ai_assisted": true,
+      "ai_tool": "Neural Distinguisher + Generalized Neutral Bits",
+      "date": "2021-05-31",
+      "authors": [
+        "Zhenzhen Bao",
+        "Jian Guo",
+        "Meicheng Liu",
+        "Li Ma",
+        "Yi Tu"
+      ],
+      "references": [
+        {
+          "title": "Enhancing Differential-Neural Cryptanalysis",
+          "url": "https://eprint.iacr.org/2021/719",
+          "authors": [
+            "Zhenzhen Bao",
+            "Jian Guo",
+            "Meicheng Liu",
+            "Li Ma",
+            "Yi Tu"
+          ],
+          "eprint_id": "2021/719",
+          "quote_location": "ASIACRYPT 2022 / ePrint 2021/719 (first practical 13-round Speck32/64 neural-differential key recovery)"
+        }
+      ],
+      "supersedes": [
+        "speck-32-64-gohr-2019-11r-neural"
+      ],
+      "disputed_by": [],
+      "evidence": {
+        "source_status": "peer_reviewed",
+        "citation_verified": false,
+        "artifact_verified": {
+          "verified": false
+        },
+        "peer_reproduced": {
+          "reproduced": false
+        },
+        "formal_verified": {
+          "verified": false
+        }
+      },
+      "metrics": {
+        "type": "symmetric_rounds",
+        "rounds_attacked": 13,
+        "total_rounds": 22,
+        "log2_time": 0,
+        "time_unit": "practical key-recovery implementation"
+      },
+      "notes": "Extends Gohr's 11-round Speck32/64 neural-differential attack to the first practical 13-round key recovery via conditional/simultaneous generalized neutral bits; log2_time is 0 (practical) pending exact table-level verification."
+    },
+    {
+      "id": "speck-32-64-yuan-2025-9r-neural",
+      "target_id": "speck-32-64",
+      "title": "9-round learning-theoretic neural distinguisher on Speck32/64 (CoTo/CPF)",
+      "goal": "distinguisher",
+      "attack_family": "neural-differential",
+      "setting": "Learning-theoretic framework (CoTo/CPF) extending neural differential distinguishers to 9 of 22 rounds of Speck32/64",
+      "claim_kind": "record",
+      "track": "mathematical",
+      "ai_assisted": true,
+      "ai_tool": "Neural differential distinguisher with CoTo/CPF learning-theoretic framework",
+      "date": "2025-08-01",
+      "authors": [
+        "Yuan",
+        "Xu",
+        "Teng",
+        "Zhang",
+        "Wu"
+      ],
+      "references": [
+        {
+          "title": "Rethinking Learning-based Symmetric Cryptanalysis: a Theoretical Perspective",
+          "url": "https://eprint.iacr.org/2025/1306",
+          "authors": [
+            "Yuan",
+            "Xu",
+            "Teng",
+            "Zhang",
+            "Wu"
+          ],
+          "eprint_id": "2025/1306",
+          "quote_location": "ePrint 2025/1306 (CoTo/CPF framework; 9-round Speck32/64 neural distinguisher, previously 8 rounds)"
+        }
+      ],
+      "supersedes": [],
+      "disputed_by": [],
+      "evidence": {
+        "source_status": "preprint",
+        "citation_verified": false,
+        "artifact_verified": {
+          "verified": false
+        },
+        "peer_reproduced": {
+          "reproduced": false
+        },
+        "formal_verified": {
+          "verified": false
+        }
+      },
+      "metrics": {
+        "type": "symmetric_rounds",
+        "rounds_attacked": 9,
+        "total_rounds": 22,
+        "log2_time": 0,
+        "time_unit": "9-round Speck32/64 distinguisher queries (placeholder, pending verified table values)"
+      },
+      "notes": "Learning-theoretic re-analysis of differential-neural distinguishers that lifts the record from 8 to 9 rounds. log2_time is a placeholder 0 until the paper's exact data and time complexities are transcribed and verified; distinguisher only, no key recovery claimed."
+    },
+    {
+      "id": "speck-32-64-benamira-etal-2021-deeper-look-neural",
+      "target_id": "speck-32-64",
+      "title": "Analytical explanation of Gohr's neural distinguisher on Speck32/64 via penultimate and antepenultimate ciphertext differential distributions",
+      "goal": "distinguisher",
+      "attack_family": "neural-differential",
+      "setting": "Analytical study of the differential-neural distinguisher of Gohr (CRYPTO 2019) on reduced-round Speck32/64, showing that the network learns the ciphertext-pair difference distributions of the penultimate and antepenultimate rounds rather than features invisible to classical differential analysis",
+      "claim_kind": "estimate",
+      "track": "mathematical",
+      "ai_assisted": true,
+      "ai_tool": "Gohr-style deep residual neural distinguisher (analytical study of learned features)",
+      "date": "2021-02-01",
+      "authors": [
+        "Adrien Benamira",
+        "David Gerault",
+        "Thomas Peyrin",
+        "Quan Quan Tan"
+      ],
+      "references": [
+        {
+          "title": "A Deeper Look at Machine Learning-Based Cryptanalysis (EUROCRYPT 2021; ePrint 2021/287)",
+          "url": "https://eprint.iacr.org/2021/287",
+          "authors": [
+            "Adrien Benamira",
+            "David Gerault",
+            "Thomas Peyrin",
+            "Quan Quan Tan"
+          ],
+          "eprint_id": "2021/287",
+          "quote_location": "EUROCRYPT 2021 / ePrint 2021/287 (penultimate and antepenultimate round difference distributions learned by the Gohr distinguisher)"
+        }
+      ],
+      "supersedes": [],
+      "disputed_by": [],
+      "evidence": {
+        "source_status": "peer_reviewed",
+        "citation_verified": false,
+        "artifact_verified": {
+          "verified": false
+        },
+        "peer_reproduced": {
+          "reproduced": false
+        },
+        "formal_verified": {
+          "verified": false
+        }
+      },
+      "metrics": {
+        "type": "pqc_security",
+        "gate_count_log2": 0,
+        "estimator_version": "analytical explanation; no computed cost (placeholder gate_count_log2 0, not a Core-SVP figure)"
+      },
+      "notes": "Explanatory analysis of an existing distinguisher rather than a new key-recovery result, so no cost is computed and the gate_count_log2 placeholder records no cost. Year-level date approximation (ePrint posting); the EUROCRYPT 2021 venue details are unverified."
+    },
+    {
+      "id": "speck-32-64-paper-59002c9b7b8fa04068d70e6a",
+      "target_id": "speck-32-64",
+      "title": "Rotational Cryptanalysis in the Presence of Constants",
+      "goal": "distinguisher",
+      "attack_family": "differential",
+      "setting": "Introduces RX-differences, a generalization of rotational differences that accounts for injected constants, with a transition probability formula for modular addition. The formula is experimentally verified using Speck32/64 and a 7-round RX-difference distinguisher is presented.",
+      "claim_kind": "estimate",
+      "track": "mathematical",
+      "ai_assisted": false,
+      "date": "2016-01-01",
+      "authors": [
+        "Tomer Ashur",
+        "Yunwen Liu"
+      ],
+      "references": [
+        {
+          "title": "Rotational Cryptanalysis in the Presence of Constants",
+          "url": "https://doi.org/10.46586/tosc.v2016.i1.57-70",
+          "authors": [
+            "Tomer Ashur",
+            "Yunwen Liu"
+          ],
+          "doi": "10.46586/tosc.v2016.i1.57-70"
+        }
+      ],
+      "supersedes": [],
+      "disputed_by": [],
+      "evidence": {
+        "source_status": "peer_reviewed",
+        "citation_verified": false,
+        "artifact_verified": {
+          "verified": false
+        },
+        "peer_reproduced": {
+          "reproduced": false
+        },
+        "formal_verified": {
+          "verified": false
+        }
+      },
+      "metrics": {
+        "type": "symmetric_rounds",
+        "rounds_attacked": 7,
+        "total_rounds": 22,
+        "log2_time": 0,
+        "time_unit": "abstract-reported (unverified)"
+      },
+      "notes": "Extracted from title and abstract only; year-level date approximation. Introduces RX-differences, a generalization of rotational differences that accounts for injected constants, with a transition probability formula for modular addition. The formula is experimentally verified using Speck32/64 and a 7-round RX-difference distinguisher is presented."
+    },
+    {
+      "id": "speck-32-64-paper-ccfa1a0babdafe797b4bb30f",
+      "target_id": "speck-32-64",
+      "title": "Rotational-XOR Cryptanalysis of Reduced-round SPECK",
+      "goal": "distinguisher",
+      "attack_family": "weak-key-differential",
+      "setting": "SAT/SMT-modelled Rotational-XOR (RX) cryptanalysis yields distinguishers on 10, 11 and 12 rounds of Speck32/64 for a certain weak-key class. Their probabilities are better than that of the previously known 9-round differential characteristic.",
+      "claim_kind": "estimate",
+      "track": "mathematical",
+      "ai_assisted": false,
+      "date": "2017-01-01",
+      "authors": [
+        "Yunwen Liu",
+        "Glenn De Witte",
+        "Adrián Ranea",
+        "Tomer Ashur"
+      ],
+      "references": [
+        {
+          "title": "Rotational-XOR Cryptanalysis of Reduced-round SPECK",
+          "url": "https://doi.org/10.46586/tosc.v2017.i3.24-36",
+          "authors": [
+            "Yunwen Liu",
+            "Glenn De Witte",
+            "Adrián Ranea",
+            "Tomer Ashur"
+          ],
+          "doi": "10.46586/tosc.v2017.i3.24-36"
+        }
+      ],
+      "supersedes": [],
+      "disputed_by": [],
+      "evidence": {
+        "source_status": "peer_reviewed",
+        "citation_verified": false,
+        "artifact_verified": {
+          "verified": false
+        },
+        "peer_reproduced": {
+          "reproduced": false
+        },
+        "formal_verified": {
+          "verified": false
+        }
+      },
+      "metrics": {
+        "type": "symmetric_rounds",
+        "rounds_attacked": 12,
+        "total_rounds": 22,
+        "log2_time": 0,
+        "time_unit": "abstract-reported (unverified)"
+      },
+      "notes": "Extracted from title and abstract only; year-level date approximation. SAT/SMT-modelled Rotational-XOR (RX) cryptanalysis yields distinguishers on 10, 11 and 12 rounds of Speck32/64 for a certain weak-key class. Their probabilities are better than that of the previously known 9-round differential characteristic."
+    },
+    {
+      "id": "speck-32-64-paper-a48a5460e92aa4c74fc35f52",
+      "target_id": "speck-32-64",
+      "title": "Exploring Secret Keys in Searching Integral Distinguishers Based on Division Property",
+      "goal": "distinguisher",
+      "attack_family": "division-property-integral",
+      "setting": "An improved BDPT propagation rule that bypasses the XOR with the secret key yields a 6-round integral distinguisher on SPECK32 using 2^30 chosen plaintexts. This closes the gap between the proved distinguisher and the experimental one.",
+      "claim_kind": "estimate",
+      "track": "mathematical",
+      "ai_assisted": false,
+      "date": "2020-01-01",
+      "authors": [
+        "Senpeng Wang",
+        "Bin Hu",
+        "Jie Guan",
+        "Kai Zhang",
+        "Tairong Shi"
+      ],
+      "references": [
+        {
+          "title": "Exploring Secret Keys in Searching Integral Distinguishers Based on Division Property",
+          "url": "https://doi.org/10.46586/tosc.v2020.i3.288-304",
+          "authors": [
+            "Senpeng Wang",
+            "Bin Hu",
+            "Jie Guan",
+            "Kai Zhang",
+            "Tairong Shi"
+          ],
+          "doi": "10.46586/tosc.v2020.i3.288-304"
+        }
+      ],
+      "supersedes": [],
+      "disputed_by": [],
+      "evidence": {
+        "source_status": "peer_reviewed",
+        "citation_verified": false,
+        "artifact_verified": {
+          "verified": false
+        },
+        "peer_reproduced": {
+          "reproduced": false
+        },
+        "formal_verified": {
+          "verified": false
+        }
+      },
+      "metrics": {
+        "type": "symmetric_rounds",
+        "rounds_attacked": 6,
+        "total_rounds": 22,
+        "log2_data": 30,
+        "log2_time": 0,
+        "time_unit": "abstract-reported (unverified)"
+      },
+      "notes": "Extracted from title and abstract only; year-level date approximation. An improved BDPT propagation rule that bypasses the XOR with the secret key yields a 6-round integral distinguisher on SPECK32 using 2^30 chosen plaintexts. This closes the gap between the proved distinguisher and the experimental one."
+    },
+    {
+      "id": "speck-32-64-paper-824319fdf8820478e9585ac9",
+      "target_id": "speck-32-64",
+      "title": "SAT-aided Automatic Search of Boomerang Distinguishers for ARX Ciphers",
+      "goal": "distinguisher",
+      "attack_family": "boomerang",
+      "setting": "SAT-aided automatic search finds a verifiable 10-round boomerang trail for SPECK32/64 with probability 2^-29.15. This is the best known distinguisher for it.",
+      "claim_kind": "estimate",
+      "track": "mathematical",
+      "ai_assisted": false,
+      "date": "2023-01-01",
+      "authors": [
+        "Dachao Wang",
+        "Baocang Wang",
+        "Siwei Sun"
+      ],
+      "references": [
+        {
+          "title": "SAT-aided Automatic Search of Boomerang Distinguishers for ARX Ciphers",
+          "url": "https://doi.org/10.46586/tosc.v2023.i1.152-191",
+          "authors": [
+            "Dachao Wang",
+            "Baocang Wang",
+            "Siwei Sun"
+          ],
+          "doi": "10.46586/tosc.v2023.i1.152-191"
+        }
+      ],
+      "supersedes": [],
+      "disputed_by": [],
+      "evidence": {
+        "source_status": "peer_reviewed",
+        "citation_verified": false,
+        "artifact_verified": {
+          "verified": false
+        },
+        "peer_reproduced": {
+          "reproduced": false
+        },
+        "formal_verified": {
+          "verified": false
+        }
+      },
+      "metrics": {
+        "type": "symmetric_rounds",
+        "rounds_attacked": 10,
+        "total_rounds": 22,
+        "log2_data": 29.15,
+        "log2_time": 0,
+        "time_unit": "abstract-reported (unverified)"
+      },
+      "notes": "Extracted from title and abstract only; year-level date approximation. SAT-aided automatic search finds a verifiable 10-round boomerang trail for SPECK32/64 with probability 2^-29.15. This is the best known distinguisher for it."
+    },
+    {
+      "id": "speck-32-64-paper-479df87b7c8b4d385c12f900",
+      "target_id": "speck-32-64",
+      "title": "Improving Differential-Neural Cryptanalysis",
+      "goal": "key_recovery",
+      "attack_family": "neural-differential",
+      "setting": "Presents a 9-round differential-neural distinguisher and 13- and 14-round key recovery attacks on Speck32/64 using multi-scale convolutional layers, neutral bits, and knowledge distillation.",
+      "claim_kind": "estimate",
+      "track": "mathematical",
+      "ai_assisted": true,
+      "date": "2024-01-01",
+      "authors": [
+        "Liu Zhang",
+        "Zilong Wang",
+        "Baocang Wang"
+      ],
+      "references": [
+        {
+          "title": "Improving Differential-Neural Cryptanalysis",
+          "url": "https://doi.org/10.62056/ay11wa3y6",
+          "authors": [
+            "Liu Zhang",
+            "Zilong Wang",
+            "Baocang Wang"
+          ],
+          "doi": "10.62056/ay11wa3y6"
+        }
+      ],
+      "supersedes": [],
+      "disputed_by": [],
+      "evidence": {
+        "source_status": "peer_reviewed",
+        "citation_verified": false,
+        "artifact_verified": {
+          "verified": false
+        },
+        "peer_reproduced": {
+          "reproduced": false
+        },
+        "formal_verified": {
+          "verified": false
+        }
+      },
+      "metrics": {
+        "type": "symmetric_rounds",
+        "rounds_attacked": 14,
+        "total_rounds": 22,
+        "log2_time": 0,
+        "time_unit": "abstract-reported (unverified)"
+      },
+      "notes": "Extracted from title and abstract only; year-level date approximation. Presents a 9-round differential-neural distinguisher and 13- and 14-round key recovery attacks on Speck32/64 using multi-scale convolutional layers, neutral bits, and knowledge distillation."
+    }
+  ],
+  "frontiers": [
+    {
+      "id": "speck-32-64-frontier-neural-rounds",
+      "target_id": "speck-32-64",
+      "title": "Extending neural-differential key recovery beyond 13 rounds",
+      "description": "Gohr's differential-neural attack recovers the key for 11 of 22 rounds of Speck32/64. Extending neural-differential key recovery beyond 13 rounds with practical data complexity remains open.",
+      "references": [
+        {
+          "title": "Improving Attacks on Round-Reduced Speck32/64 using Deep Learning",
+          "url": "https://eprint.iacr.org/2019/037",
+          "authors": [
+            "Aron Gohr"
+          ],
+          "eprint_id": "2019/037",
+          "quote_location": "CRYPTO 2019 / ePrint 2019/037 (11-round Speck32/64 key recovery)"
+        }
+      ]
+    }
+  ],
+  "dead_ends": [],
+  "lifecycle_stage": "peer_reviewed"
+}

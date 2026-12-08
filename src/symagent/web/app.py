@@ -7,7 +7,7 @@ from flask import Flask, abort, g, jsonify, render_template, request
 
 from .. import kb
 from ..analysis.registry import methods
-from ..config import load_config
+from ..config import ROOT, load_config
 from ..db import connect, init_db, jload, query
 from ..research import pipeline
 
@@ -88,11 +88,20 @@ def create_app() -> Flask:
         conn = get_db()
         rows = query(
             conn,
-            "SELECT a.*, c.name AS cipher_name FROM attacks a "
+            "SELECT a.*, c.name AS cipher_name, p.title AS source_title, p.url AS source_url "
+            "FROM attacks a "
             "LEFT JOIN ciphers c ON c.slug=a.cipher_slug "
-            "ORDER BY a.cipher_slug, a.attack_type, a.rounds_broken DESC",
+            "LEFT JOIN papers p ON p.slug=a.source_slug "
+            "ORDER BY a.cipher_slug, a.attack_type, COALESCE(a.rounds_broken, a.distinguisher_rounds) DESC",
         )
         return render_template("benchmarks.html", attacks=[dict(r) for r in rows])
+
+    @app.route("/benchmarks/report")
+    def benchmark_report():
+        path = ROOT / "docs" / "benchmark-report.md"
+        if not path.exists():
+            abort(404)
+        return render_template("benchmark_report.html", markdown=path.read_text(encoding="utf-8"))
 
     @app.route("/experiments")
     def experiments():

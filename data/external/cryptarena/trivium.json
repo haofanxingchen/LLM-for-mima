@@ -1,0 +1,720 @@
+{
+  "id": "trivium",
+  "name": "Trivium",
+  "family_id": "trivium",
+  "description": "Hardware-oriented synchronous stream cipher with an 80-bit key, 80-bit IV, 288-bit internal state across three shift registers, and 1152 initialization rounds.",
+  "status": "intact",
+  "parameters": {
+    "key_bits": 80,
+    "iv_bits": 80,
+    "state_bits": 288,
+    "initialization_rounds": 1152
+  },
+  "references": [
+    {
+      "title": "Trivium specification / project",
+      "url": "https://www.ecrypt.eu.org/stream/e2-trivium.html",
+      "authors": [
+        "Christophe De Cannière",
+        "Bart Preneel"
+      ]
+    }
+  ],
+  "kats": [],
+  "attacks": [
+    {
+      "id": "trivium-cube-dinur-shamir-2008",
+      "target_id": "trivium",
+      "title": "Black-box cube attack on 767-round Trivium",
+      "goal": "key_recovery",
+      "attack_family": "cube",
+      "setting": "Chosen-IV single-key black-box cube attack on reduced initialization rounds",
+      "claim_kind": "estimate",
+      "track": "mathematical",
+      "date": "2008-09-13",
+      "authors": [
+        "Itai Dinur",
+        "Adi Shamir"
+      ],
+      "references": [
+        {
+          "title": "Cube Attacks on Tweakable Black Box Polynomials",
+          "url": "https://eprint.iacr.org/2008/385",
+          "authors": [
+            "Itai Dinur",
+            "Adi Shamir"
+          ],
+          "eprint_id": "2008/385"
+        }
+      ],
+      "supersedes": [],
+      "disputed_by": [],
+      "evidence": {
+        "source_status": "peer_reviewed",
+        "citation_verified": false,
+        "artifact_verified": {
+          "verified": false
+        },
+        "peer_reproduced": {
+          "reproduced": false
+        },
+        "formal_verified": {
+          "verified": false
+        }
+      },
+      "metrics": {
+        "type": "symmetric_rounds",
+        "rounds_attacked": 767,
+        "total_rounds": 1152,
+        "log2_time": 45,
+        "time_unit": "bit operations"
+      }
+    },
+    {
+      "id": "trivium-division-cube-todo-2017",
+      "target_id": "trivium",
+      "title": "Division-property non-blackbox cube attack on 832-round Trivium",
+      "goal": "key_recovery",
+      "attack_family": "division_property_cube",
+      "setting": "Chosen-IV single-key non-blackbox cube attack using MILP-modeled division property",
+      "claim_kind": "estimate",
+      "track": "mathematical",
+      "date": "2017-04-10",
+      "authors": [
+        "Yosuke Todo",
+        "Takanori Isobe",
+        "Yonglin Hao",
+        "Willi Meier"
+      ],
+      "references": [
+        {
+          "title": "Cube Attacks on Non-Blackbox Polynomials Based on Division Property (Full Version)",
+          "url": "https://eprint.iacr.org/2017/306",
+          "authors": [
+            "Yosuke Todo",
+            "Takanori Isobe",
+            "Yonglin Hao",
+            "Willi Meier"
+          ],
+          "eprint_id": "2017/306"
+        }
+      ],
+      "supersedes": [
+        "trivium-cube-dinur-shamir-2008"
+      ],
+      "disputed_by": [],
+      "evidence": {
+        "source_status": "peer_reviewed",
+        "citation_verified": false,
+        "artifact_verified": {
+          "verified": false
+        },
+        "peer_reproduced": {
+          "reproduced": false
+        },
+        "formal_verified": {
+          "verified": false
+        }
+      },
+      "metrics": {
+        "type": "symmetric_rounds",
+        "rounds_attacked": 832,
+        "total_rounds": 1152,
+        "log2_data": 72,
+        "log2_time": 77,
+        "time_unit": "Trivium initialization evaluations"
+      }
+    },
+    {
+      "id": "trivium-three-subset-cube-hao-2020",
+      "target_id": "trivium",
+      "title": "Three-subset division-property cube attack on 842-round Trivium",
+      "goal": "key_recovery",
+      "attack_family": "division_property_cube",
+      "setting": "Chosen-IV single-key cube attack via three-subset division property without unknown subset",
+      "claim_kind": "estimate",
+      "track": "mathematical",
+      "date": "2020-04-19",
+      "authors": [
+        "Yonglin Hao",
+        "Gregor Leander",
+        "Willi Meier",
+        "Yosuke Todo",
+        "Qingju Wang"
+      ],
+      "references": [
+        {
+          "title": "Modeling for Three-Subset Division Property without Unknown Subset",
+          "url": "https://eprint.iacr.org/2020/441",
+          "authors": [
+            "Yonglin Hao",
+            "Gregor Leander",
+            "Willi Meier",
+            "Yosuke Todo",
+            "Qingju Wang"
+          ],
+          "eprint_id": "2020/441"
+        }
+      ],
+      "supersedes": [
+        "trivium-division-cube-todo-2017"
+      ],
+      "disputed_by": [],
+      "evidence": {
+        "source_status": "peer_reviewed",
+        "citation_verified": false,
+        "artifact_verified": {
+          "verified": false
+        },
+        "peer_reproduced": {
+          "reproduced": false
+        },
+        "formal_verified": {
+          "verified": false
+        }
+      },
+      "metrics": {
+        "type": "symmetric_rounds",
+        "rounds_attacked": 842,
+        "total_rounds": 1152,
+        "log2_time": 79,
+        "time_unit": "Trivium key-search evaluations"
+      }
+    },
+    {
+      "id": "trivium-paper-e4db87578fdd9f784b08b7c8",
+      "target_id": "trivium",
+      "title": "DAPA: Differential Analysis aided Power Attack on (Non-) Linear Feedback Shift Registers",
+      "goal": "key_recovery",
+      "attack_family": "differential-power-analysis",
+      "setting": "Differential analysis aided power attack (DAPA) recovers bit relations in shift registers from power traces, reducing the key guessing space of Trivium from 80 to 14 bits.",
+      "claim_kind": "estimate",
+      "track": "side_channel",
+      "ai_assisted": false,
+      "date": "2020-01-01",
+      "authors": [
+        "Siang Meng Sim",
+        "Dirmanto Jap",
+        "Shivam Bhasin"
+      ],
+      "references": [
+        {
+          "title": "DAPA: Differential Analysis aided Power Attack on (Non-) Linear Feedback Shift Registers",
+          "url": "https://doi.org/10.46586/tches.v2021.i1.169-191",
+          "authors": [
+            "Siang Meng Sim",
+            "Dirmanto Jap",
+            "Shivam Bhasin"
+          ],
+          "doi": "10.46586/tches.v2021.i1.169-191"
+        }
+      ],
+      "supersedes": [],
+      "disputed_by": [],
+      "evidence": {
+        "source_status": "peer_reviewed",
+        "citation_verified": false,
+        "artifact_verified": {
+          "verified": false
+        },
+        "peer_reproduced": {
+          "reproduced": false
+        },
+        "formal_verified": {
+          "verified": false
+        }
+      },
+      "metrics": {
+        "type": "pqc_security",
+        "gate_count_log2": 0,
+        "estimator_version": "Abstract-only side-channel extraction (unverified)"
+      },
+      "notes": "Extracted from title and abstract only; year-level date approximation. Differential analysis aided power attack (DAPA) recovers bit relations in shift registers from power traces, reducing the key guessing space of Trivium from 80 to 14 bits."
+    },
+    {
+      "id": "trivium-paper-8f6ad5c0fce6f5823c15c17f",
+      "target_id": "trivium",
+      "title": "Side Channel Attack On Stream Ciphers: A Three-Step Approach To State/Key Recovery",
+      "goal": "key_recovery",
+      "attack_family": "side-channel-power-analysis",
+      "setting": "Automated framework combining machine learning, MILP and SMT solving takes electromagnetic traces from a 32-bit software platform and recovers the Trivium key. It works during initialization and after the cipher reaches its pseudo-random keystream state.",
+      "claim_kind": "estimate",
+      "track": "side_channel",
+      "ai_assisted": true,
+      "date": "2022-01-01",
+      "authors": [
+        "Satyam Kumar",
+        "Vishnu Asutosh Dasu",
+        "Anubhab Baksi",
+        "Santanu Sarkar",
+        "Dirmanto Jap",
+        "Jakub Breier",
+        "Shivam Bhasin"
+      ],
+      "references": [
+        {
+          "title": "Side Channel Attack On Stream Ciphers: A Three-Step Approach To State/Key Recovery",
+          "url": "https://doi.org/10.46586/tches.v2022.i2.166-191",
+          "authors": [
+            "Satyam Kumar",
+            "Vishnu Asutosh Dasu",
+            "Anubhab Baksi",
+            "Santanu Sarkar",
+            "Dirmanto Jap",
+            "Jakub Breier",
+            "Shivam Bhasin"
+          ],
+          "doi": "10.46586/tches.v2022.i2.166-191"
+        }
+      ],
+      "supersedes": [],
+      "disputed_by": [],
+      "evidence": {
+        "source_status": "peer_reviewed",
+        "citation_verified": false,
+        "artifact_verified": {
+          "verified": false
+        },
+        "peer_reproduced": {
+          "reproduced": false
+        },
+        "formal_verified": {
+          "verified": false
+        }
+      },
+      "metrics": {
+        "type": "pqc_security",
+        "gate_count_log2": 0,
+        "estimator_version": "Abstract-only side-channel extraction (unverified)"
+      },
+      "notes": "Extracted from title and abstract only; year-level date approximation. Automated framework combining machine learning, MILP and SMT solving takes electromagnetic traces from a 32-bit software platform and recovers the Trivium key. It works during initialization and after the cipher reaches its pseudo-random keystream state."
+    },
+    {
+      "id": "trivium-paper-7ebcdd4b1e0ba1ef51cb45d8",
+      "target_id": "trivium",
+      "title": "Revisit Division Property Based Cube Attacks: Key-Recovery or Distinguishing Attacks?",
+      "goal": "distinguisher",
+      "attack_family": "division-property-cube",
+      "setting": "Shows the Weak Assumption often fails for division-property-based cube attacks on Trivium. Recovers the exact superpoly of the CRYPTO 2017 cube for 832-round Trivium, and shows that some CRYPTO 2018 key-recovery results are in fact distinguishing attacks.",
+      "claim_kind": "estimate",
+      "track": "mathematical",
+      "ai_assisted": false,
+      "date": "2019-01-01",
+      "authors": [
+        "Chen-Dong Ye",
+        "Tian Tian"
+      ],
+      "references": [
+        {
+          "title": "Revisit Division Property Based Cube Attacks: Key-Recovery or Distinguishing Attacks?",
+          "url": "https://doi.org/10.46586/tosc.v2019.i3.81-102",
+          "authors": [
+            "Chen-Dong Ye",
+            "Tian Tian"
+          ],
+          "doi": "10.46586/tosc.v2019.i3.81-102"
+        }
+      ],
+      "supersedes": [],
+      "disputed_by": [],
+      "evidence": {
+        "source_status": "peer_reviewed",
+        "citation_verified": false,
+        "artifact_verified": {
+          "verified": false
+        },
+        "peer_reproduced": {
+          "reproduced": false
+        },
+        "formal_verified": {
+          "verified": false
+        }
+      },
+      "metrics": {
+        "type": "pqc_security",
+        "gate_count_log2": 0,
+        "estimator_version": "Abstract-only extraction (unverified)"
+      },
+      "notes": "Extracted from title and abstract only; year-level date approximation. Shows the Weak Assumption often fails for division-property-based cube attacks on Trivium. Recovers the exact superpoly of the CRYPTO 2017 cube for 832-round Trivium, and shows that some CRYPTO 2018 key-recovery results are in fact distinguishing attacks."
+    },
+    {
+      "id": "trivium-paper-9861a09cf22060d3a567148c",
+      "target_id": "trivium",
+      "title": "Automatic Search of Cubes for Attacking Stream Ciphers",
+      "goal": "key_recovery",
+      "attack_family": "cube",
+      "setting": "A new algorithm searches for valuable cubes whose superpolys contain a balanced secret variable. It yields the first theoretical key-recovery attack on 843-round Trivium, and practical attacks on 806- and 808-round Trivium.",
+      "claim_kind": "estimate",
+      "track": "mathematical",
+      "ai_assisted": false,
+      "date": "2021-01-01",
+      "authors": [
+        "Yao Sun"
+      ],
+      "references": [
+        {
+          "title": "Automatic Search of Cubes for Attacking Stream Ciphers",
+          "url": "https://doi.org/10.46586/tosc.v2021.i4.100-123",
+          "authors": [
+            "Yao Sun"
+          ],
+          "doi": "10.46586/tosc.v2021.i4.100-123"
+        }
+      ],
+      "supersedes": [],
+      "disputed_by": [],
+      "evidence": {
+        "source_status": "peer_reviewed",
+        "citation_verified": false,
+        "artifact_verified": {
+          "verified": false
+        },
+        "peer_reproduced": {
+          "reproduced": false
+        },
+        "formal_verified": {
+          "verified": false
+        }
+      },
+      "metrics": {
+        "type": "pqc_security",
+        "gate_count_log2": 0,
+        "estimator_version": "Abstract-only extraction (unverified)"
+      },
+      "notes": "Extracted from title and abstract only; year-level date approximation. A new algorithm searches for valuable cubes whose superpolys contain a balanced secret variable. It yields the first theoretical key-recovery attack on 843-round Trivium, and practical attacks on 806- and 808-round Trivium."
+    },
+    {
+      "id": "trivium-paper-25a0b65cdb79e707d800058b",
+      "target_id": "trivium",
+      "title": "A New Practical Cube Attack via Recovering Numerous Superpolys",
+      "goal": "key_recovery",
+      "attack_family": "cube",
+      "setting": "Practical cube attack recovering numerous nonlinear superpolys in the offline phase and solving the resulting sparse asymmetric system in the online phase to recover keys for 820- and 832-round Trivium.",
+      "claim_kind": "estimate",
+      "track": "mathematical",
+      "ai_assisted": false,
+      "date": "2024-01-01",
+      "authors": [
+        "Min Zhang",
+        "Yao Sun"
+      ],
+      "references": [
+        {
+          "title": "A New Practical Cube Attack via Recovering Numerous Superpolys",
+          "url": "https://doi.org/10.46586/tosc.v2024.i4.38-63",
+          "authors": [
+            "Min Zhang",
+            "Yao Sun"
+          ],
+          "doi": "10.46586/tosc.v2024.i4.38-63"
+        }
+      ],
+      "supersedes": [],
+      "disputed_by": [],
+      "evidence": {
+        "source_status": "peer_reviewed",
+        "citation_verified": false,
+        "artifact_verified": {
+          "verified": false
+        },
+        "peer_reproduced": {
+          "reproduced": false
+        },
+        "formal_verified": {
+          "verified": false
+        }
+      },
+      "metrics": {
+        "type": "pqc_security",
+        "gate_count_log2": 50,
+        "estimator_version": "Abstract-only extraction (unverified)"
+      },
+      "notes": "Extracted from title and abstract only; year-level date approximation. Practical cube attack recovering numerous nonlinear superpolys in the offline phase and solving the resulting sparse asymmetric system in the online phase to recover keys for 820- and 832-round Trivium."
+    },
+    {
+      "id": "trivium-paper-fb3457284036b879e78bc714",
+      "target_id": "trivium",
+      "title": "Cube Attacks with Elimination Strategy: Key Recovery Attacks on Trivium",
+      "goal": "key_recovery",
+      "attack_family": "cube",
+      "setting": "Practical cube attack with elimination strategy on 840-round Trivium achieving key recovery with complexity below 2^55 and 77.8% success rate.",
+      "claim_kind": "estimate",
+      "track": "mathematical",
+      "ai_assisted": false,
+      "date": "2025-01-01",
+      "authors": [
+        "Haoran Li",
+        "Shichang Wang",
+        "Meicheng Liu",
+        "Willi Meier",
+        "Dongdai Lin"
+      ],
+      "references": [
+        {
+          "title": "Cube Attacks with Elimination Strategy: Key Recovery Attacks on Trivium",
+          "url": "https://doi.org/10.46586/tosc.v2025.i4.308-356",
+          "authors": [
+            "Haoran Li",
+            "Shichang Wang",
+            "Meicheng Liu",
+            "Willi Meier",
+            "Dongdai Lin"
+          ],
+          "doi": "10.46586/tosc.v2025.i4.308-356"
+        }
+      ],
+      "supersedes": [],
+      "disputed_by": [],
+      "evidence": {
+        "source_status": "peer_reviewed",
+        "citation_verified": false,
+        "artifact_verified": {
+          "verified": false
+        },
+        "peer_reproduced": {
+          "reproduced": false
+        },
+        "formal_verified": {
+          "verified": false
+        }
+      },
+      "metrics": {
+        "type": "pqc_security",
+        "gate_count_log2": 55,
+        "estimator_version": "Abstract-only extraction (unverified)"
+      },
+      "notes": "Extracted from title and abstract only; year-level date approximation. Practical cube attack with elimination strategy on 840-round Trivium achieving key recovery with complexity below 2^55 and 77.8% success rate."
+    },
+    {
+      "id": "trivium-paper-b8d5e7168b070e1937b527b7",
+      "target_id": "trivium",
+      "title": "Cube Attacks with Elimination Strategy: Key Recovery Attacks on Trivium",
+      "goal": "key_recovery",
+      "attack_family": "cube",
+      "setting": "Practical cube attack with elimination strategy on 845-round Trivium achieving key recovery with complexity below 2^56 and 98.1% success rate for 59.1% of the 2^80 key space.",
+      "claim_kind": "estimate",
+      "track": "mathematical",
+      "ai_assisted": false,
+      "date": "2025-01-01",
+      "authors": [
+        "Haoran Li",
+        "Shichang Wang",
+        "Meicheng Liu",
+        "Willi Meier",
+        "Dongdai Lin"
+      ],
+      "references": [
+        {
+          "title": "Cube Attacks with Elimination Strategy: Key Recovery Attacks on Trivium",
+          "url": "https://doi.org/10.46586/tosc.v2025.i4.308-356",
+          "authors": [
+            "Haoran Li",
+            "Shichang Wang",
+            "Meicheng Liu",
+            "Willi Meier",
+            "Dongdai Lin"
+          ],
+          "doi": "10.46586/tosc.v2025.i4.308-356"
+        }
+      ],
+      "supersedes": [],
+      "disputed_by": [],
+      "evidence": {
+        "source_status": "peer_reviewed",
+        "citation_verified": false,
+        "artifact_verified": {
+          "verified": false
+        },
+        "peer_reproduced": {
+          "reproduced": false
+        },
+        "formal_verified": {
+          "verified": false
+        }
+      },
+      "metrics": {
+        "type": "pqc_security",
+        "gate_count_log2": 56,
+        "estimator_version": "Abstract-only extraction (unverified)"
+      },
+      "notes": "Extracted from title and abstract only; year-level date approximation. Practical cube attack with elimination strategy on 845-round Trivium achieving key recovery with complexity below 2^56 and 98.1% success rate for 59.1% of the 2^80 key space."
+    },
+    {
+      "id": "trivium-paper-9c7cf4bca8b9c9cb151fcd42",
+      "target_id": "trivium",
+      "title": "Cube Attacks with Elimination Strategy: Key Recovery Attacks on Trivium",
+      "goal": "key_recovery",
+      "attack_family": "cube",
+      "setting": "Theoretical weak-key recovery cube attack on 855-round Trivium for 2^74 keys.",
+      "claim_kind": "estimate",
+      "track": "mathematical",
+      "ai_assisted": false,
+      "date": "2025-01-01",
+      "authors": [
+        "Haoran Li",
+        "Shichang Wang",
+        "Meicheng Liu",
+        "Willi Meier",
+        "Dongdai Lin"
+      ],
+      "references": [
+        {
+          "title": "Cube Attacks with Elimination Strategy: Key Recovery Attacks on Trivium",
+          "url": "https://doi.org/10.46586/tosc.v2025.i4.308-356",
+          "authors": [
+            "Haoran Li",
+            "Shichang Wang",
+            "Meicheng Liu",
+            "Willi Meier",
+            "Dongdai Lin"
+          ],
+          "doi": "10.46586/tosc.v2025.i4.308-356"
+        }
+      ],
+      "supersedes": [],
+      "disputed_by": [],
+      "evidence": {
+        "source_status": "peer_reviewed",
+        "citation_verified": false,
+        "artifact_verified": {
+          "verified": false
+        },
+        "peer_reproduced": {
+          "reproduced": false
+        },
+        "formal_verified": {
+          "verified": false
+        }
+      },
+      "metrics": {
+        "type": "pqc_security",
+        "gate_count_log2": 0,
+        "estimator_version": "Abstract-only extraction (unverified)"
+      },
+      "notes": "Extracted from title and abstract only; year-level date approximation. Theoretical weak-key recovery cube attack on 855-round Trivium for 2^74 keys."
+    },
+    {
+      "id": "trivium-paper-f576307b629e78d9e1db79fd",
+      "target_id": "trivium",
+      "title": "Side-Channel Linearization Attack on Unrolled Trivium Hardware",
+      "goal": "key_recovery",
+      "attack_family": "side-channel-power-analysis",
+      "setting": "Side-channel attack on unrolled Trivium hardware combining correlation power analysis, recursive restricted linear decomposition, and chosen-IV linearization to recover the key from 384-round unrolled hardware using 34.5M traces.",
+      "claim_kind": "estimate",
+      "track": "side_channel",
+      "ai_assisted": false,
+      "date": "2024-01-01",
+      "authors": [
+        "Soichiro Kobayashi",
+        "Rei Ueno",
+        "Yosuke Todo",
+        "Naofumi Homma"
+      ],
+      "references": [
+        {
+          "title": "Side-Channel Linearization Attack on Unrolled Trivium Hardware",
+          "url": "https://doi.org/10.62056/angy11zn4",
+          "authors": [
+            "Soichiro Kobayashi",
+            "Rei Ueno",
+            "Yosuke Todo",
+            "Naofumi Homma"
+          ],
+          "doi": "10.62056/angy11zn4"
+        }
+      ],
+      "supersedes": [],
+      "disputed_by": [],
+      "evidence": {
+        "source_status": "peer_reviewed",
+        "citation_verified": false,
+        "artifact_verified": {
+          "verified": false
+        },
+        "peer_reproduced": {
+          "reproduced": false
+        },
+        "formal_verified": {
+          "verified": false
+        }
+      },
+      "metrics": {
+        "type": "pqc_security",
+        "gate_count_log2": 0,
+        "estimator_version": "Abstract-only side-channel extraction (unverified)"
+      },
+      "notes": "Extracted from title and abstract only; year-level date approximation. Side-channel attack on unrolled Trivium hardware combining correlation power analysis, recursive restricted linear decomposition, and chosen-IV linearization to recover the key from 384-round unrolled hardware using 34.5M traces."
+    }
+  ],
+  "frontiers": [
+    {
+      "id": "trivium-nested-monomial-superpoly-frontier",
+      "target_id": "trivium",
+      "title": "Scaling exact superpoly recovery beyond 845 rounds toward 1152-round initialization",
+      "description": "Nested monomial prediction recovers exact superpoly ANFs up to 845 initialization rounds, leaving a 307-round security margin before full 1152-round Trivium keystream generation. Scaling MILP and symbolic expansion past high-degree superpolies remains the main barrier.",
+      "references": [
+        {
+          "title": "Massive Superpoly Recovery with Nested Monomial Predictions",
+          "url": "https://eprint.iacr.org/2021/1225",
+          "authors": [
+            "Kai Hu",
+            "Siwei Sun",
+            "Yosuke Todo",
+            "Meiqin Wang",
+            "Qingju Wang"
+          ],
+          "eprint_id": "2021/1225"
+        }
+      ]
+    }
+  ],
+  "dead_ends": [
+    {
+      "id": "trivium-855-round-crypto2018-flaw",
+      "target_id": "trivium",
+      "title": "Flawed 855-round Trivium key-recovery claim (CRYPTO 2018)",
+      "description": "Hao et al. proved via three-subset division property without unknown subset that the CRYPTO 2018 855-round Trivium key-recovery claim by Fu, Wang, Dong, and Meier contained a critical flaw and does not yield a valid key-recovery attack.",
+      "scope": "855-round Trivium initialization key-recovery cube attack from CRYPTO 2018.",
+      "references": [
+        {
+          "title": "A Key-Recovery Attack on 855-round Trivium",
+          "url": "https://doi.org/10.1007/978-3-319-96881-0_6",
+          "authors": [
+            "Ximing Fu",
+            "Xiaoyun Wang",
+            "Xiaoyang Dong",
+            "Willi Meier"
+          ],
+          "eprint_id": "2018/198",
+          "doi": "10.1007/978-3-319-96881-0_6"
+        },
+        {
+          "title": "Modeling for Three-Subset Division Property without Unknown Subset",
+          "url": "https://eprint.iacr.org/2020/441",
+          "authors": [
+            "Yonglin Hao",
+            "Gregor Leander",
+            "Willi Meier",
+            "Yosuke Todo",
+            "Qingju Wang"
+          ],
+          "eprint_id": "2020/441"
+        }
+      ],
+      "evidence": {
+        "source_status": "peer_reviewed",
+        "citation_verified": false,
+        "artifact_verified": {
+          "verified": false
+        },
+        "peer_reproduced": {
+          "reproduced": false
+        },
+        "formal_verified": {
+          "verified": false
+        }
+      }
+    }
+  ],
+  "lifecycle_stage": "standardized"
+}

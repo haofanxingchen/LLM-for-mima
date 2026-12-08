@@ -1,0 +1,532 @@
+{
+  "id": "skinny-64-128",
+  "name": "SKINNY-64-128",
+  "family_id": "skinny",
+  "description": "SKINNY variant with a 64-bit block, 128-bit tweakey (TK1 only) and 4-bit S-box over 36 rounds, from the TWEAKEY framework of Beierle et al. (CRYPTO 2016). Attack records here are the generic exhaustive-search baseline; reduced-round impossible-differential and rectangle results are not transcribed.",
+  "status": "intact",
+  "parameters": {
+    "block_bits": 64,
+    "tweakey_bits": 128,
+    "rounds": 36,
+    "sbox_bits": 4,
+    "standard": "SKINNY (CRYPTO 2016)"
+  },
+  "references": [
+    {
+      "title": "The SKINNY Family of Block Ciphers and its Low-Latency Variant MANTIS",
+      "url": "https://eprint.iacr.org/2016/660",
+      "authors": [
+        "Christof Beierle",
+        "Jérémy Jean",
+        "Stefan Kölbl",
+        "Gregor Leander",
+        "Amir Moradi",
+        "Thomas Peyrin",
+        "Yu Sasaki",
+        "Pascal Sasdrich",
+        "Siang Meng Sim"
+      ],
+      "eprint_id": "2016/660",
+      "quote_location": "Table 1 and Section 2 (SKINNY-64-128 parameters)"
+    }
+  ],
+  "kats": [],
+  "attacks": [
+    {
+      "id": "skinny-64-128-exhaustive-key-search-bound",
+      "target_id": "skinny-64-128",
+      "title": "Generic exhaustive key-search bound for full-round SKINNY-64-128",
+      "goal": "key-recovery",
+      "attack_family": "exhaustive-search",
+      "setting": "Exhaustive search over the 128-bit tweakey of the full 36-round cipher; this generic baseline is the cost reduced-round impossible-differential and rectangle records are measured against",
+      "claim_kind": "estimate",
+      "track": "mathematical",
+      "date": "2016-08-01",
+      "authors": [
+        "Christof Beierle",
+        "Jérémy Jean",
+        "Stefan Kölbl",
+        "Gregor Leander",
+        "Amir Moradi",
+        "Thomas Peyrin",
+        "Yu Sasaki",
+        "Pascal Sasdrich",
+        "Siang Meng Sim"
+      ],
+      "references": [
+        {
+          "title": "The SKINNY Family of Block Ciphers and its Low-Latency Variant MANTIS",
+          "url": "https://eprint.iacr.org/2016/660",
+          "authors": [
+            "Christof Beierle",
+            "Jérémy Jean",
+            "Stefan Kölbl",
+            "Gregor Leander",
+            "Amir Moradi",
+            "Thomas Peyrin",
+            "Yu Sasaki",
+            "Pascal Sasdrich",
+            "Siang Meng Sim"
+          ],
+          "eprint_id": "2016/660",
+          "quote_location": "Table 1 (SKINNY-64-128 parameters; generic 128-bit tweakey search)"
+        }
+      ],
+      "supersedes": [],
+      "disputed_by": [],
+      "evidence": {
+        "source_status": "peer_reviewed",
+        "citation_verified": false,
+        "artifact_verified": {
+          "verified": false
+        },
+        "peer_reproduced": {
+          "reproduced": false
+        },
+        "formal_verified": {
+          "verified": false
+        }
+      },
+      "metrics": {
+        "type": "symmetric_rounds",
+        "rounds_attacked": 36,
+        "total_rounds": 36,
+        "log2_time": 128,
+        "time_unit": "SKINNY-64-128 encryptions (exhaustive key search)",
+        "success_prob": 1
+      },
+      "notes": "Generic baseline for the full cipher, not a cryptanalytic result. Reduced-round records are not transcribed here. Year-level date approximation for the CRYPTO 2016 publication."
+    },
+    {
+      "id": "skinny-64-128-paper-1db47c728efbc95ebdda5c69",
+      "target_id": "skinny-64-128",
+      "title": "Security Analysis of SKINNY under Related-Tweakey Settings",
+      "goal": "key_recovery",
+      "attack_family": "related-tweakey-differential",
+      "setting": "Related-tweakey differential cryptanalysis, using searches for truncated impossible and rectangle distinguishers, attacks 23 rounds of SKINNY-n-2n (mapped here to SKINNY-64-128). The abstract gives no complexities and does not specify which distinguisher type yields this round count.",
+      "claim_kind": "estimate",
+      "track": "mathematical",
+      "ai_assisted": false,
+      "date": "2017-01-01",
+      "authors": [
+        "Guozhen Liu",
+        "Mohona Ghosh",
+        "Ling Song"
+      ],
+      "references": [
+        {
+          "title": "Security Analysis of SKINNY under Related-Tweakey Settings",
+          "url": "https://doi.org/10.46586/tosc.v2017.i3.37-72",
+          "authors": [
+            "Guozhen Liu",
+            "Mohona Ghosh",
+            "Ling Song"
+          ],
+          "doi": "10.46586/tosc.v2017.i3.37-72"
+        }
+      ],
+      "supersedes": [],
+      "disputed_by": [],
+      "evidence": {
+        "source_status": "peer_reviewed",
+        "citation_verified": false,
+        "artifact_verified": {
+          "verified": false
+        },
+        "peer_reproduced": {
+          "reproduced": false
+        },
+        "formal_verified": {
+          "verified": false
+        }
+      },
+      "metrics": {
+        "type": "symmetric_rounds",
+        "rounds_attacked": 23,
+        "total_rounds": 36,
+        "log2_time": 0,
+        "time_unit": "abstract-reported (unverified)"
+      },
+      "notes": "Extracted from title and abstract only; year-level date approximation. Related-tweakey differential cryptanalysis, using searches for truncated impossible and rectangle distinguishers, attacks 23 rounds of SKINNY-n-2n (mapped here to SKINNY-64-128). The abstract gives no complexities and does not specify which distinguisher type yields this round count."
+    },
+    {
+      "id": "skinny-64-128-paper-26c54df565381eb95d4f5797",
+      "target_id": "skinny-64-128",
+      "title": "Analysis of AES, SKINNY, and Others with Constraint Programming",
+      "goal": "key_recovery",
+      "attack_family": "related-key-impossible-differential",
+      "setting": "Constraint programming finds 16 related-tweakey impossible differentials for 12-round SKINNY-64-128, which are used to construct an 18-round attack.",
+      "claim_kind": "estimate",
+      "track": "mathematical",
+      "ai_assisted": false,
+      "date": "2017-01-01",
+      "authors": [
+        "Siwei Sun",
+        "David Gerault",
+        "Pascal Lafourcade",
+        "Qianqian Yang",
+        "Yosuke Todo",
+        "Kexin Qiao",
+        "Lei Hu"
+      ],
+      "references": [
+        {
+          "title": "Analysis of AES, SKINNY, and Others with Constraint Programming",
+          "url": "https://doi.org/10.46586/tosc.v2017.i1.281-306",
+          "authors": [
+            "Siwei Sun",
+            "David Gerault",
+            "Pascal Lafourcade",
+            "Qianqian Yang",
+            "Yosuke Todo",
+            "Kexin Qiao",
+            "Lei Hu"
+          ],
+          "doi": "10.46586/tosc.v2017.i1.281-306"
+        }
+      ],
+      "supersedes": [],
+      "disputed_by": [],
+      "evidence": {
+        "source_status": "peer_reviewed",
+        "citation_verified": false,
+        "artifact_verified": {
+          "verified": false
+        },
+        "peer_reproduced": {
+          "reproduced": false
+        },
+        "formal_verified": {
+          "verified": false
+        }
+      },
+      "metrics": {
+        "type": "symmetric_rounds",
+        "rounds_attacked": 18,
+        "total_rounds": 36,
+        "log2_time": 0,
+        "time_unit": "abstract-reported (unverified)"
+      },
+      "notes": "Extracted from title and abstract only; year-level date approximation. Constraint programming finds 16 related-tweakey impossible differentials for 12-round SKINNY-64-128, which are used to construct an 18-round attack."
+    },
+    {
+      "id": "skinny-64-128-paper-617ccc6a136e4c9e57b5759b",
+      "target_id": "skinny-64-128",
+      "title": "Cryptanalysis of Reduced round SKINNY Block Cipher",
+      "goal": "key_recovery",
+      "attack_family": "zero-correlation-linear",
+      "setting": "Zero-correlation linear attack on 18-round SKINNY-64-128 based on a 9-round zero-correlation characteristic found using MILP-based search.",
+      "claim_kind": "estimate",
+      "track": "mathematical",
+      "ai_assisted": false,
+      "date": "2018-01-01",
+      "authors": [
+        "Sadegh Sadeghi",
+        "Tahereh Mohammadi",
+        "Nasour Bagheri"
+      ],
+      "references": [
+        {
+          "title": "Cryptanalysis of Reduced round SKINNY Block Cipher",
+          "url": "https://doi.org/10.46586/tosc.v2018.i3.124-162",
+          "authors": [
+            "Sadegh Sadeghi",
+            "Tahereh Mohammadi",
+            "Nasour Bagheri"
+          ],
+          "doi": "10.46586/tosc.v2018.i3.124-162"
+        }
+      ],
+      "supersedes": [],
+      "disputed_by": [],
+      "evidence": {
+        "source_status": "peer_reviewed",
+        "citation_verified": false,
+        "artifact_verified": {
+          "verified": false
+        },
+        "peer_reproduced": {
+          "reproduced": false
+        },
+        "formal_verified": {
+          "verified": false
+        }
+      },
+      "metrics": {
+        "type": "symmetric_rounds",
+        "rounds_attacked": 18,
+        "total_rounds": 36,
+        "log2_time": 0,
+        "time_unit": "abstract-reported (unverified)"
+      },
+      "notes": "Extracted from title and abstract only; year-level date approximation. Zero-correlation linear attack on 18-round SKINNY-64-128 based on a 9-round zero-correlation characteristic found using MILP-based search."
+    },
+    {
+      "id": "skinny-64-128-paper-755d1f2e68022659932d6e5c",
+      "target_id": "skinny-64-128",
+      "title": "Cryptanalysis of Reduced round SKINNY Block Cipher",
+      "goal": "key_recovery",
+      "attack_family": "related-key-impossible-differential",
+      "setting": "Related-tweakey impossible differential key recovery on 23-round SKINNY-n-2n, built on a 15-round related-tweakey impossible differential characteristic.",
+      "claim_kind": "estimate",
+      "track": "mathematical",
+      "ai_assisted": false,
+      "date": "2018-01-01",
+      "authors": [
+        "Sadegh Sadeghi",
+        "Tahereh Mohammadi",
+        "Nasour Bagheri"
+      ],
+      "references": [
+        {
+          "title": "Cryptanalysis of Reduced round SKINNY Block Cipher",
+          "url": "https://doi.org/10.46586/tosc.v2018.i3.124-162",
+          "authors": [
+            "Sadegh Sadeghi",
+            "Tahereh Mohammadi",
+            "Nasour Bagheri"
+          ],
+          "doi": "10.46586/tosc.v2018.i3.124-162"
+        }
+      ],
+      "supersedes": [],
+      "disputed_by": [],
+      "evidence": {
+        "source_status": "peer_reviewed",
+        "citation_verified": false,
+        "artifact_verified": {
+          "verified": false
+        },
+        "peer_reproduced": {
+          "reproduced": false
+        },
+        "formal_verified": {
+          "verified": false
+        }
+      },
+      "metrics": {
+        "type": "symmetric_rounds",
+        "rounds_attacked": 23,
+        "total_rounds": 36,
+        "log2_time": 0,
+        "time_unit": "abstract-reported (unverified)"
+      },
+      "notes": "Extracted from title and abstract only; year-level date approximation. Related-tweakey impossible differential key recovery on 23-round SKINNY-n-2n, built on a 15-round related-tweakey impossible differential characteristic."
+    },
+    {
+      "id": "skinny-64-128-paper-6a2ba884126586dddda7f2f7",
+      "target_id": "skinny-64-128",
+      "title": "Free Fault Leakages for Deep Exploitation: Algebraic Persistent Fault Analysis on Lightweight Block Ciphers",
+      "goal": "key_recovery",
+      "attack_family": "fault-injection",
+      "setting": "Algebraic Persistent Fault Analysis builds algebraic constraints on substitution-layer outputs across many rounds and solves them with SAT solvers such as CryptoMiniSAT. It recovers the master key of SKINNY-64-64 from only 10 faulty ciphertexts.",
+      "claim_kind": "estimate",
+      "track": "side_channel",
+      "ai_assisted": false,
+      "date": "2022-01-01",
+      "authors": [
+        "Fan Zhang",
+        "Tianxiang Feng",
+        "Zhiqi Li",
+        "Kui Ren",
+        "Xinjie Zhao"
+      ],
+      "references": [
+        {
+          "title": "Free Fault Leakages for Deep Exploitation: Algebraic Persistent Fault Analysis on Lightweight Block Ciphers",
+          "url": "https://doi.org/10.46586/tches.v2022.i2.289-311",
+          "authors": [
+            "Fan Zhang",
+            "Tianxiang Feng",
+            "Zhiqi Li",
+            "Kui Ren",
+            "Xinjie Zhao"
+          ],
+          "doi": "10.46586/tches.v2022.i2.289-311"
+        }
+      ],
+      "supersedes": [],
+      "disputed_by": [],
+      "evidence": {
+        "source_status": "peer_reviewed",
+        "citation_verified": false,
+        "artifact_verified": {
+          "verified": false
+        },
+        "peer_reproduced": {
+          "reproduced": false
+        },
+        "formal_verified": {
+          "verified": false
+        }
+      },
+      "metrics": {
+        "type": "pqc_security",
+        "gate_count_log2": 0,
+        "estimator_version": "Abstract-only side-channel extraction (unverified)"
+      },
+      "notes": "Extracted from title and abstract only; year-level date approximation. Algebraic Persistent Fault Analysis builds algebraic constraints on substitution-layer outputs across many rounds and solves them with SAT solvers such as CryptoMiniSAT. It recovers the master key of SKINNY-64-64 from only 10 faulty ciphertexts."
+    },
+    {
+      "id": "skinny-64-128-paper-21732f9fd7df742f3801beab",
+      "target_id": "skinny-64-128",
+      "title": "Increasing Precision of Division Property",
+      "goal": "distinguisher",
+      "attack_family": "division-property-integral",
+      "setting": "Improved division property propagation, including practical propagation tables for 16-bit Super-Sboxes, removes false trails and yields new integral distinguishers on SKINNY-64, HIGHT and Midori-64. The abstract does not give round counts or costs.",
+      "claim_kind": "estimate",
+      "track": "mathematical",
+      "ai_assisted": false,
+      "date": "2020-01-01",
+      "authors": [
+        "Patrick Derbez",
+        "Pierre-Alain Fouque"
+      ],
+      "references": [
+        {
+          "title": "Increasing Precision of Division Property",
+          "url": "https://doi.org/10.46586/tosc.v2020.i4.173-194",
+          "authors": [
+            "Patrick Derbez",
+            "Pierre-Alain Fouque"
+          ],
+          "doi": "10.46586/tosc.v2020.i4.173-194"
+        }
+      ],
+      "supersedes": [],
+      "disputed_by": [],
+      "evidence": {
+        "source_status": "peer_reviewed",
+        "citation_verified": false,
+        "artifact_verified": {
+          "verified": false
+        },
+        "peer_reproduced": {
+          "reproduced": false
+        },
+        "formal_verified": {
+          "verified": false
+        }
+      },
+      "metrics": {
+        "type": "symmetric_rounds",
+        "rounds_attacked": 1,
+        "total_rounds": 36,
+        "log2_time": 0,
+        "time_unit": "abstract-reported (unverified)"
+      },
+      "notes": "Extracted from title and abstract only; year-level date approximation. Improved division property propagation, including practical propagation tables for 16-bit Super-Sboxes, removes false trails and yields new integral distinguishers on SKINNY-64, HIGHT and Midori-64. The abstract does not give round counts or costs."
+    },
+    {
+      "id": "skinny-64-128-paper-6ff8586505f1a36df35b7ed2",
+      "target_id": "skinny-64-128",
+      "title": "Improved Rectangle Attacks on SKINNY and CRAFT",
+      "goal": "key_recovery",
+      "attack_family": "related-key-rectangle",
+      "setting": "Related-tweakey rectangle attack on 23 rounds of SKINNY-64-128, built on an improved 19-round related-tweakey boomerang distinguisher.",
+      "claim_kind": "estimate",
+      "track": "mathematical",
+      "ai_assisted": false,
+      "date": "2021-01-01",
+      "authors": [
+        "Hosein Hadipour",
+        "Nasour Bagheri",
+        "Ling Song"
+      ],
+      "references": [
+        {
+          "title": "Improved Rectangle Attacks on SKINNY and CRAFT",
+          "url": "https://doi.org/10.46586/tosc.v2021.i2.140-198",
+          "authors": [
+            "Hosein Hadipour",
+            "Nasour Bagheri",
+            "Ling Song"
+          ],
+          "doi": "10.46586/tosc.v2021.i2.140-198"
+        }
+      ],
+      "supersedes": [],
+      "disputed_by": [],
+      "evidence": {
+        "source_status": "peer_reviewed",
+        "citation_verified": false,
+        "artifact_verified": {
+          "verified": false
+        },
+        "peer_reproduced": {
+          "reproduced": false
+        },
+        "formal_verified": {
+          "verified": false
+        }
+      },
+      "metrics": {
+        "type": "symmetric_rounds",
+        "rounds_attacked": 23,
+        "total_rounds": 36,
+        "log2_time": 0,
+        "time_unit": "abstract-reported (unverified)"
+      },
+      "notes": "Extracted from title and abstract only; year-level date approximation. Related-tweakey rectangle attack on 23 rounds of SKINNY-64-128, built on an improved 19-round related-tweakey boomerang distinguisher."
+    },
+    {
+      "id": "skinny-64-128-paper-f858582df232195b4d7ad46e",
+      "target_id": "skinny-64-128",
+      "title": "Mix-Basis Geometric Approach to Boomerang Distinguishers",
+      "goal": "distinguisher",
+      "attack_family": "boomerang",
+      "setting": "Applies the mix-basis quasi-boomerang framework to analyze key dependencies and confirm boomerang distinguishers on SKINNY-64.",
+      "claim_kind": "estimate",
+      "track": "mathematical",
+      "ai_assisted": false,
+      "date": "2025-01-01",
+      "authors": [
+        "Chengcheng Chang",
+        "Hosein Hadipour",
+        "Kai Hu",
+        "Muzhou Li",
+        "Meiqin Wang"
+      ],
+      "references": [
+        {
+          "title": "Mix-Basis Geometric Approach to Boomerang Distinguishers",
+          "url": "https://doi.org/10.46586/tosc.v2025.i3.693-728",
+          "authors": [
+            "Chengcheng Chang",
+            "Hosein Hadipour",
+            "Kai Hu",
+            "Muzhou Li",
+            "Meiqin Wang"
+          ],
+          "doi": "10.46586/tosc.v2025.i3.693-728"
+        }
+      ],
+      "supersedes": [],
+      "disputed_by": [],
+      "evidence": {
+        "source_status": "peer_reviewed",
+        "citation_verified": false,
+        "artifact_verified": {
+          "verified": false
+        },
+        "peer_reproduced": {
+          "reproduced": false
+        },
+        "formal_verified": {
+          "verified": false
+        }
+      },
+      "metrics": {
+        "type": "symmetric_rounds",
+        "rounds_attacked": 1,
+        "total_rounds": 36,
+        "log2_time": 0,
+        "time_unit": "abstract-reported (unverified)"
+      },
+      "notes": "Extracted from title and abstract only; year-level date approximation. Applies the mix-basis quasi-boomerang framework to analyze key dependencies and confirm boomerang distinguishers on SKINNY-64."
+    }
+  ],
+  "frontiers": [],
+  "dead_ends": [],
+  "lifecycle_stage": "peer_reviewed"
+}

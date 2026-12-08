@@ -1,0 +1,21 @@
+cipher:
+  slug: hight
+  name: HIGHT
+  family: block
+  structure: Generalized Feistel (ARX)
+  block_bits: 64
+  key_bits: 128
+  rounds: 32
+  year: 2006
+  standard: ISO/IEC 18033-3
+  verified: false
+  description: 韩国轻量级分组密码，64 比特分组、128 比特密钥、32 轮广义 Feistel，仅使用模 2^8 加法、异或和循环移位。
+  spec:
+    note: 轮函数包含 8 比特 ARX 结构；白化密钥与子密钥需按标准补全。
+variants:
+- name: HIGHT
+  block_bits: 64
+  key_bits: 128
+  rounds: 32
+components: []
+test_vectors: []

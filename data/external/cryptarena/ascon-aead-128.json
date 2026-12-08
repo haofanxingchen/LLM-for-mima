@@ -1,0 +1,778 @@
+{
+  "id": "ascon-aead-128",
+  "name": "Ascon-AEAD128",
+  "family_id": "ascon",
+  "description": "Ascon-AEAD128 concrete parameter set. Empty attack/frontier/dead-end lists mean not yet curated; they do not certify absence of attacks.",
+  "status": "intact",
+  "built_on": "ascon-p",
+  "parameters": {
+    "key_bits": 128,
+    "nonce_bits": 128,
+    "tag_bits": 128,
+    "rate_bits": 128,
+    "initial_final_rounds": 12,
+    "intermediate_rounds": 8,
+    "standard": "NIST SP 800-232 (2025)"
+  },
+  "references": [
+    {
+      "title": "SP 800-232: Ascon-Based Lightweight Cryptography Standards for Constrained Devices",
+      "url": "https://doi.org/10.6028/NIST.SP.800-232",
+      "authors": [
+        "Meltem Sönmez Turan",
+        "Kerry McKay",
+        "Jinkeon Kang",
+        "John Kelsey",
+        "Donghoon Chang"
+      ],
+      "doi": "10.6028/NIST.SP.800-232",
+      "quote_location": "Permutation and Ascon-AEAD128 specification"
+    },
+    {
+      "title": "Ascon v1.2: Lightweight Authenticated Encryption and Hashing",
+      "url": "https://doi.org/10.1007/s00145-021-09398-9",
+      "authors": [
+        "Christoph Dobraunig",
+        "Maria Eichlseder",
+        "Florian Mendel",
+        "Martin Schläffer"
+      ],
+      "doi": "10.1007/s00145-021-09398-9"
+    }
+  ],
+  "kats": [],
+  "attacks": [
+    {
+      "id": "ascon-aead-128-dobraunig-etal-2015-6r-cube",
+      "target_id": "ascon-aead-128",
+      "title": "Cube-like key-recovery attack on 6-round Ascon-128 initialization",
+      "goal": "key_recovery",
+      "attack_family": "cube_like",
+      "setting": "Chosen-nonce single-key cube-like key recovery on 6 of 12 initialization rounds",
+      "claim_kind": "estimate",
+      "track": "mathematical",
+      "date": "2015-04-20",
+      "authors": [
+        "Christoph Dobraunig",
+        "Maria Eichlseder",
+        "Florian Mendel",
+        "Martin Schläffer"
+      ],
+      "references": [
+        {
+          "title": "Cryptanalysis of Ascon",
+          "url": "https://eprint.iacr.org/2015/030",
+          "authors": [
+            "Christoph Dobraunig",
+            "Maria Eichlseder",
+            "Florian Mendel",
+            "Martin Schläffer"
+          ],
+          "eprint_id": "2015/030",
+          "doi": "10.1007/978-3-319-16715-2_20",
+          "quote_location": "CT-RSA 2015 / ePrint 2015/030 (6-round cube-like key recovery at 2^66)"
+        }
+      ],
+      "supersedes": [],
+      "disputed_by": [],
+      "evidence": {
+        "source_status": "peer_reviewed",
+        "citation_verified": false,
+        "artifact_verified": {
+          "verified": false
+        },
+        "peer_reproduced": {
+          "reproduced": false
+        },
+        "formal_verified": {
+          "verified": false
+        }
+      },
+      "metrics": {
+        "type": "symmetric_rounds",
+        "rounds_attacked": 6,
+        "total_rounds": 12,
+        "log2_time": 66,
+        "time_unit": "6-round Ascon-128 evaluations"
+      },
+      "notes": "Same work demonstrates practical key recovery for 5 initialization rounds and forgery attacks for 3 to 4 finalization rounds."
+    },
+    {
+      "id": "ascon-aead-128-li-etal-2017-7r-cube",
+      "target_id": "ascon-aead-128",
+      "title": "Conditional cube key-recovery attack on 7-round Ascon-128",
+      "goal": "key_recovery",
+      "attack_family": "conditional_cube",
+      "setting": "Chosen-nonce single-key conditional cube key recovery on 7 of 12 initialization rounds",
+      "claim_kind": "estimate",
+      "track": "mathematical",
+      "date": "2017-03-01",
+      "authors": [
+        "Zheng Li",
+        "Xiaoyang Dong",
+        "Xiaoyun Wang"
+      ],
+      "references": [
+        {
+          "title": "Conditional Cube Attack on Round-Reduced ASCON",
+          "url": "https://eprint.iacr.org/2017/160",
+          "authors": [
+            "Zheng Li",
+            "Xiaoyang Dong",
+            "Xiaoyun Wang"
+          ],
+          "eprint_id": "2017/160",
+          "doi": "10.13154/tosc.v2017.i1.175-202",
+          "quote_location": "IACR ToSC 2017(1) / ePrint 2017/160 (7-round key recovery at 2^103.9)"
+        }
+      ],
+      "supersedes": [
+        "ascon-aead-128-dobraunig-etal-2015-6r-cube"
+      ],
+      "disputed_by": [],
+      "evidence": {
+        "source_status": "peer_reviewed",
+        "citation_verified": false,
+        "artifact_verified": {
+          "verified": false
+        },
+        "peer_reproduced": {
+          "reproduced": false
+        },
+        "formal_verified": {
+          "verified": false
+        }
+      },
+      "metrics": {
+        "type": "symmetric_rounds",
+        "rounds_attacked": 7,
+        "total_rounds": 12,
+        "log2_time": 103.9,
+        "time_unit": "7-round Ascon-128 evaluations"
+      },
+      "notes": "First 7-round key-recovery attack on Ascon-128; also improves 6-round key recovery to 2^40 and reports a 7-round weak-key attack at 2^47 for a 2^-31 key fraction."
+    },
+    {
+      "id": "ascon-aead-128-rohit-etal-2021-7r-cube",
+      "target_id": "ascon-aead-128",
+      "title": "Misuse-free cube key-recovery attack on 7-round Ascon-128",
+      "goal": "key_recovery",
+      "attack_family": "division_property_cube",
+      "setting": "Nonce-respecting chosen-nonce key recovery on 7 of 12 initialization rounds respecting 2^64 data limit",
+      "claim_kind": "estimate",
+      "track": "mathematical",
+      "date": "2021-03-19",
+      "authors": [
+        "Raghvendra Rohit",
+        "Kai Hu",
+        "Sumanta Sarkar",
+        "Siwei Sun"
+      ],
+      "references": [
+        {
+          "title": "Misuse-Free Key-Recovery and Distinguishing Attacks on 7-Round Ascon",
+          "url": "https://eprint.iacr.org/2021/194",
+          "authors": [
+            "Raghvendra Rohit",
+            "Kai Hu",
+            "Sumanta Sarkar",
+            "Siwei Sun"
+          ],
+          "eprint_id": "2021/194",
+          "doi": "10.46586/tosc.v2021.i1.130-155",
+          "quote_location": "IACR ToSC 2021(1) / ePrint 2021/194 (7-round key recovery)"
+        }
+      ],
+      "supersedes": [],
+      "disputed_by": [],
+      "evidence": {
+        "source_status": "peer_reviewed",
+        "citation_verified": false,
+        "artifact_verified": {
+          "verified": false
+        },
+        "peer_reproduced": {
+          "reproduced": false
+        },
+        "formal_verified": {
+          "verified": false
+        }
+      },
+      "metrics": {
+        "type": "symmetric_rounds",
+        "rounds_attacked": 7,
+        "total_rounds": 12,
+        "log2_data": 64,
+        "log2_time": 123,
+        "log2_memory": 101,
+        "time_unit": "7-round Ascon-p permutations"
+      },
+      "notes": "First 7-round key-recovery attack respecting the Ascon 2^64-block data limit per key; memory is measured in bits."
+    },
+    {
+      "id": "ascon-aead-128-azade-etal-2025-blind-dl-sca",
+      "target_id": "ascon-aead-128",
+      "title": "Blind deep-learning side-channel full key recovery on Ascon-128 without known plaintexts or ciphertexts",
+      "goal": "key_recovery",
+      "attack_family": "deep-learning-side-channel",
+      "setting": "Blind profiled deep-learning side-channel analysis that recovers the full Ascon-128 key without known or chosen plaintexts and ciphertexts",
+      "claim_kind": "record",
+      "track": "side_channel",
+      "ai_assisted": true,
+      "ai_tool": "Deep-learning blind side-channel analysis (profiled neural network)",
+      "date": "2025-01-01",
+      "authors": [
+        "Azade Rezaeezade",
+        "Trevor Yap",
+        "Dirmanto Jap",
+        "Shivam Bhasin",
+        "Stjepan Picek"
+      ],
+      "references": [
+        {
+          "title": "Breaking the Blindfold: Deep Learning-based Blind Side-channel Analysis (USENIX Security 2025; ePrint 2025/157)",
+          "url": "https://eprint.iacr.org/2025/157",
+          "authors": [
+            "Azade Rezaeezade",
+            "Trevor Yap",
+            "Dirmanto Jap",
+            "Shivam Bhasin",
+            "Stjepan Picek"
+          ],
+          "eprint_id": "2025/157",
+          "quote_location": "USENIX Security 2025 / ePrint 2025/157"
+        }
+      ],
+      "supersedes": [],
+      "disputed_by": [],
+      "evidence": {
+        "source_status": "peer_reviewed",
+        "citation_verified": false,
+        "artifact_verified": {
+          "verified": false
+        },
+        "peer_reproduced": {
+          "reproduced": false
+        },
+        "formal_verified": {
+          "verified": false
+        }
+      },
+      "metrics": {
+        "type": "pqc_security",
+        "gate_count_log2": 0,
+        "estimator_version": "Rezaeezade et al. USENIX Security 2025 / ePrint 2025/157 (blind DL-SCA full key recovery on Ascon-128; practical implementation attack, no concrete cost)"
+      },
+      "notes": "Side-channel track only; Ascon mathematical security is unchanged. gate_count_log2: 0 is the existing schema placeholder for a practical implementation attack, not a mathematical cost. Year-level date approximation pending verification."
+    },
+    {
+      "id": "ascon-aead-128-rezaeezade-etal-2023-ensemble-dl-sca",
+      "target_id": "ascon-aead-128",
+      "title": "Ensemble-based deep-learning side-channel analysis recovering the Ascon-AEAD128 key from unprotected and protected implementations with minimal traces",
+      "goal": "key_recovery",
+      "attack_family": "deep-learning-side-channel",
+      "setting": "Profiled side-channel analysis that combines an ensemble of deep-learning models to recover the secret key of Ascon on both unprotected and protected software implementations, using a minimal number of power traces",
+      "claim_kind": "record",
+      "track": "side_channel",
+      "ai_assisted": true,
+      "ai_tool": "Ensemble of deep-learning profiled side-channel models",
+      "date": "2023-12-01",
+      "authors": [
+        "Azade Rezaeezade",
+        "Abraham Basurto-Becerra",
+        "Leo Weissbart",
+        "Guilherme Perin"
+      ],
+      "references": [
+        {
+          "title": "One for All, All for Ascon: Ensemble-based Deep Learning Side-Channel Analysis (ePrint 2023/1922)",
+          "url": "https://eprint.iacr.org/2023/1922",
+          "authors": [
+            "Azade Rezaeezade",
+            "Abraham Basurto-Becerra",
+            "Leo Weissbart",
+            "Guilherme Perin"
+          ],
+          "eprint_id": "2023/1922",
+          "quote_location": "ePrint 2023/1922 (ensemble DL-SCA key recovery on unprotected and protected Ascon with minimal traces)"
+        }
+      ],
+      "supersedes": [],
+      "disputed_by": [],
+      "evidence": {
+        "source_status": "preprint",
+        "citation_verified": false,
+        "artifact_verified": {
+          "verified": false
+        },
+        "peer_reproduced": {
+          "reproduced": false
+        },
+        "formal_verified": {
+          "verified": false
+        }
+      },
+      "metrics": {
+        "type": "pqc_security",
+        "gate_count_log2": 0,
+        "estimator_version": "side-channel trace count; no computed gate cost (placeholder gate_count_log2 0, not a Core-SVP figure)"
+      },
+      "notes": "Side-channel record measured in traces rather than gates; the gate_count_log2 placeholder records no cost, as in other side-channel records. The trace counts and implementation targets are not transcribed here pending verification. Year-level date approximation."
+    },
+    {
+      "id": "ascon-aead-128-paper-ce9176e3a190fcb161e3df64",
+      "target_id": "ascon-aead-128",
+      "title": "Conditional Cube Attack on Round-Reduced ASCON",
+      "goal": "key_recovery",
+      "attack_family": "conditional-cube",
+      "setting": "Conditional cube attack on 6-round CAESAR-submission Ascon using cubes that depend on key-bit conditions, turning a previous theoretical 2^66 attack into a practical 2^40 key recovery.",
+      "claim_kind": "estimate",
+      "track": "mathematical",
+      "ai_assisted": false,
+      "date": "2017-01-01",
+      "authors": [
+        "Zheng Li",
+        "Xiaoyang Dong",
+        "Xiaoyun Wang"
+      ],
+      "references": [
+        {
+          "title": "Conditional Cube Attack on Round-Reduced ASCON",
+          "url": "https://doi.org/10.46586/tosc.v2017.i1.175-202",
+          "authors": [
+            "Zheng Li",
+            "Xiaoyang Dong",
+            "Xiaoyun Wang"
+          ],
+          "doi": "10.46586/tosc.v2017.i1.175-202"
+        }
+      ],
+      "supersedes": [],
+      "disputed_by": [],
+      "evidence": {
+        "source_status": "peer_reviewed",
+        "citation_verified": false,
+        "artifact_verified": {
+          "verified": false
+        },
+        "peer_reproduced": {
+          "reproduced": false
+        },
+        "formal_verified": {
+          "verified": false
+        }
+      },
+      "metrics": {
+        "type": "pqc_security",
+        "gate_count_log2": 40,
+        "estimator_version": "Abstract-only extraction (unverified)"
+      },
+      "notes": "Extracted from title and abstract only; year-level date approximation. Conditional cube attack on 6-round CAESAR-submission Ascon using cubes that depend on key-bit conditions, turning a previous theoretical 2^66 attack into a practical 2^40 key recovery."
+    },
+    {
+      "id": "ascon-aead-128-paper-8bb7ebd40310795b7474d0e9",
+      "target_id": "ascon-aead-128",
+      "title": "Conditional Cube Attack on Round-Reduced ASCON",
+      "goal": "key_recovery",
+      "attack_family": "conditional-cube",
+      "setting": "Conditional cube attack on 6-round CAESAR-submission Ascon using cubes that depend on key-bit conditions, turning a previous theoretical 2^66 attack into a practical 2^40 key recovery.",
+      "claim_kind": "estimate",
+      "track": "mathematical",
+      "ai_assisted": false,
+      "date": "2017-01-01",
+      "authors": [
+        "Zheng Li",
+        "Xiaoyang Dong",
+        "Xiaoyun Wang"
+      ],
+      "references": [
+        {
+          "title": "Conditional Cube Attack on Round-Reduced ASCON",
+          "url": "https://doi.org/10.46586/tosc.v2017.i1.175-202",
+          "authors": [
+            "Zheng Li",
+            "Xiaoyang Dong",
+            "Xiaoyun Wang"
+          ],
+          "doi": "10.46586/tosc.v2017.i1.175-202"
+        }
+      ],
+      "supersedes": [],
+      "disputed_by": [],
+      "evidence": {
+        "source_status": "peer_reviewed",
+        "citation_verified": false,
+        "artifact_verified": {
+          "verified": false
+        },
+        "peer_reproduced": {
+          "reproduced": false
+        },
+        "formal_verified": {
+          "verified": false
+        }
+      },
+      "metrics": {
+        "type": "pqc_security",
+        "gate_count_log2": 40,
+        "estimator_version": "Abstract-only extraction (unverified)"
+      },
+      "notes": "Extracted from title and abstract only; year-level date approximation. Conditional cube attack on 6-round CAESAR-submission Ascon using cubes that depend on key-bit conditions, turning a previous theoretical 2^66 attack into a practical 2^40 key recovery."
+    },
+    {
+      "id": "ascon-aead-128-paper-7c65eb0d4d99368e101b6d25",
+      "target_id": "ascon-aead-128",
+      "title": "Misuse-Free Key-Recovery and Distinguishing Attacks on 7-Round Ascon",
+      "goal": "key_recovery",
+      "attack_family": "cube",
+      "setting": "A partial polynomial multiplication superpoly-recovery technique yields cube-based key recovery on 7-round Ascon in the nonce-respecting setting within the data limit. The best attack recovers the 128-bit key in about 2^123 permutation evaluations using 2^64 data and 2^101 bits of memory.",
+      "claim_kind": "estimate",
+      "track": "mathematical",
+      "ai_assisted": false,
+      "date": "2021-01-01",
+      "authors": [
+        "Raghvendra Rohit",
+        "Kai Hu",
+        "Sumanta Sarkar",
+        "Siwei Sun"
+      ],
+      "references": [
+        {
+          "title": "Misuse-Free Key-Recovery and Distinguishing Attacks on 7-Round Ascon",
+          "url": "https://doi.org/10.46586/tosc.v2021.i1.130-155",
+          "authors": [
+            "Raghvendra Rohit",
+            "Kai Hu",
+            "Sumanta Sarkar",
+            "Siwei Sun"
+          ],
+          "doi": "10.46586/tosc.v2021.i1.130-155"
+        }
+      ],
+      "supersedes": [],
+      "disputed_by": [],
+      "evidence": {
+        "source_status": "peer_reviewed",
+        "citation_verified": false,
+        "artifact_verified": {
+          "verified": false
+        },
+        "peer_reproduced": {
+          "reproduced": false
+        },
+        "formal_verified": {
+          "verified": false
+        }
+      },
+      "metrics": {
+        "type": "pqc_security",
+        "gate_count_log2": 123,
+        "estimator_version": "Abstract-only extraction (unverified)"
+      },
+      "notes": "Extracted from title and abstract only; year-level date approximation. A partial polynomial multiplication superpoly-recovery technique yields cube-based key recovery on 7-round Ascon in the nonce-respecting setting within the data limit. The best attack recovers the 128-bit key in about 2^123 permutation evaluations using 2^64 data and 2^101 bits of memory."
+    },
+    {
+      "id": "ascon-aead-128-paper-2d9e71f782925a215540c168",
+      "target_id": "ascon-aead-128",
+      "title": "Practical Cube Attack against Nonce-Misused Ascon",
+      "goal": "state_recovery",
+      "attack_family": "conditional-cube",
+      "setting": "Practical conditional cube attack on the full 6-round Ascon encryption in the nonce-misuse setting, recovering the full capacity using cube sums of dimension 32. Complexity is about 2^40 adaptively chosen plaintexts and 2^40 permutation calls.",
+      "claim_kind": "estimate",
+      "track": "mathematical",
+      "ai_assisted": false,
+      "date": "2022-01-01",
+      "authors": [
+        "Jules Baudrin",
+        "Anne Canteaut",
+        "Léo Perrin"
+      ],
+      "references": [
+        {
+          "title": "Practical Cube Attack against Nonce-Misused Ascon",
+          "url": "https://doi.org/10.46586/tosc.v2022.i4.120-144",
+          "authors": [
+            "Jules Baudrin",
+            "Anne Canteaut",
+            "Léo Perrin"
+          ],
+          "doi": "10.46586/tosc.v2022.i4.120-144"
+        }
+      ],
+      "supersedes": [],
+      "disputed_by": [],
+      "evidence": {
+        "source_status": "peer_reviewed",
+        "citation_verified": false,
+        "artifact_verified": {
+          "verified": false
+        },
+        "peer_reproduced": {
+          "reproduced": false
+        },
+        "formal_verified": {
+          "verified": false
+        }
+      },
+      "metrics": {
+        "type": "pqc_security",
+        "gate_count_log2": 40,
+        "estimator_version": "Abstract-only extraction (unverified)"
+      },
+      "notes": "Extracted from title and abstract only; year-level date approximation. Practical conditional cube attack on the full 6-round Ascon encryption in the nonce-misuse setting, recovering the full capacity using cube sums of dimension 32. Complexity is about 2^40 adaptively chosen plaintexts and 2^40 permutation calls."
+    },
+    {
+      "id": "ascon-aead-128-paper-dd078d68e3ebd653e6f63e8c",
+      "target_id": "ascon-aead-128",
+      "title": "Low Trace-Count Template Attacks on 32-bit Implementations of ASCON AEAD",
+      "goal": "key_recovery",
+      "attack_family": "side-channel-power-analysis",
+      "setting": "Fragment template power-analysis attack combined with belief propagation and key enumeration against 32-bit unmasked and first-order masked Ascon-128 implementations.",
+      "claim_kind": "estimate",
+      "track": "side_channel",
+      "ai_assisted": false,
+      "date": "2023-01-01",
+      "authors": [
+        "Shih-Chun You",
+        "Markus G. Kuhn",
+        "Sumanta Sarkar",
+        "Feng Hao"
+      ],
+      "references": [
+        {
+          "title": "Low Trace-Count Template Attacks on 32-bit Implementations of ASCON AEAD",
+          "url": "https://doi.org/10.46586/tches.v2023.i4.344-366",
+          "authors": [
+            "Shih-Chun You",
+            "Markus G. Kuhn",
+            "Sumanta Sarkar",
+            "Feng Hao"
+          ],
+          "doi": "10.46586/tches.v2023.i4.344-366"
+        }
+      ],
+      "supersedes": [],
+      "disputed_by": [],
+      "evidence": {
+        "source_status": "peer_reviewed",
+        "citation_verified": false,
+        "artifact_verified": {
+          "verified": false
+        },
+        "peer_reproduced": {
+          "reproduced": false
+        },
+        "formal_verified": {
+          "verified": false
+        }
+      },
+      "metrics": {
+        "type": "pqc_security",
+        "gate_count_log2": 0,
+        "estimator_version": "Abstract-only side-channel extraction (unverified)"
+      },
+      "notes": "Extracted from title and abstract only; year-level date approximation. Fragment template power-analysis attack combined with belief propagation and key enumeration against 32-bit unmasked and first-order masked Ascon-128 implementations."
+    },
+    {
+      "id": "ascon-aead-128-paper-4d8ed0124996410ef82aa9ed",
+      "target_id": "ascon-aead-128",
+      "title": "SoK: Security of the Ascon Modes",
+      "goal": "security_bound",
+      "attack_family": "multi-user-security-bound",
+      "setting": "Systematizes multi-user mode security of Ascon-AE across six security models (nonce-respecting, nonce-misuse resistance and resilience, leakage resilience, state-recovery, and unverified plaintext release), providing new security bounds and matching tight attacks.",
+      "claim_kind": "estimate",
+      "track": "mathematical",
+      "ai_assisted": false,
+      "date": "2025-01-01",
+      "authors": [
+        "Charlotte Lefevre",
+        "Bart Mennink"
+      ],
+      "references": [
+        {
+          "title": "SoK: Security of the Ascon Modes",
+          "url": "https://doi.org/10.46586/tosc.v2025.i1.138-210",
+          "authors": [
+            "Charlotte Lefevre",
+            "Bart Mennink"
+          ],
+          "doi": "10.46586/tosc.v2025.i1.138-210"
+        }
+      ],
+      "supersedes": [],
+      "disputed_by": [],
+      "evidence": {
+        "source_status": "peer_reviewed",
+        "citation_verified": false,
+        "artifact_verified": {
+          "verified": false
+        },
+        "peer_reproduced": {
+          "reproduced": false
+        },
+        "formal_verified": {
+          "verified": false
+        }
+      },
+      "metrics": {
+        "type": "pqc_security",
+        "gate_count_log2": 0,
+        "estimator_version": "Abstract-only extraction (unverified)"
+      },
+      "notes": "Extracted from title and abstract only; year-level date approximation. Systematizes multi-user mode security of Ascon-AE across six security models (nonce-respecting, nonce-misuse resistance and resilience, leakage resilience, state-recovery, and unverified plaintext release), providing new security bounds and matching tight attacks."
+    },
+    {
+      "id": "ascon-aead-128-paper-b629f6d5ca805f7c19751c43",
+      "target_id": "ascon-aead-128",
+      "title": "Committing AE from Sponges",
+      "goal": "security_bound",
+      "attack_family": "provable-security-analysis",
+      "setting": "Provides formal committing security proofs for Ascon as a sponge-based authenticated encryption scheme.",
+      "claim_kind": "estimate",
+      "track": "mathematical",
+      "ai_assisted": false,
+      "date": "2024-01-01",
+      "authors": [
+        "Juliane Krämer",
+        "Patrick Struck",
+        "Maximiliane Weishäupl"
+      ],
+      "references": [
+        {
+          "title": "Committing AE from Sponges",
+          "url": "https://doi.org/10.46586/tosc.v2024.i4.191-248",
+          "authors": [
+            "Juliane Krämer",
+            "Patrick Struck",
+            "Maximiliane Weishäupl"
+          ],
+          "doi": "10.46586/tosc.v2024.i4.191-248"
+        }
+      ],
+      "supersedes": [],
+      "disputed_by": [],
+      "evidence": {
+        "source_status": "peer_reviewed",
+        "citation_verified": false,
+        "artifact_verified": {
+          "verified": false
+        },
+        "peer_reproduced": {
+          "reproduced": false
+        },
+        "formal_verified": {
+          "verified": false
+        }
+      },
+      "metrics": {
+        "type": "pqc_security",
+        "gate_count_log2": 0,
+        "estimator_version": "Abstract-only extraction (unverified)"
+      },
+      "notes": "Extracted from title and abstract only; year-level date approximation. Provides formal committing security proofs for Ascon as a sponge-based authenticated encryption scheme."
+    },
+    {
+      "id": "ascon-aead-128-paper-0ec95edb5c872ba59c7af79f",
+      "target_id": "ascon-aead-128",
+      "title": "Improved Conditional Cube Attacks on Ascon AEADs in Nonce-Respecting Settings",
+      "goal": "key_recovery",
+      "attack_family": "conditional-cube",
+      "setting": "Conditional cube key-recovery attack on 7-round Ascon-128 using a break-fix strategy in the nonce-respecting setting.",
+      "claim_kind": "estimate",
+      "track": "mathematical",
+      "ai_assisted": false,
+      "date": "2024-01-01",
+      "authors": [
+        "Kai Hu"
+      ],
+      "references": [
+        {
+          "title": "Improved Conditional Cube Attacks on Ascon AEADs in Nonce-Respecting Settings",
+          "url": "https://doi.org/10.46586/tosc.v2024.i2.118-140",
+          "authors": [
+            "Kai Hu"
+          ],
+          "doi": "10.46586/tosc.v2024.i2.118-140"
+        }
+      ],
+      "supersedes": [],
+      "disputed_by": [],
+      "evidence": {
+        "source_status": "peer_reviewed",
+        "citation_verified": false,
+        "artifact_verified": {
+          "verified": false
+        },
+        "peer_reproduced": {
+          "reproduced": false
+        },
+        "formal_verified": {
+          "verified": false
+        }
+      },
+      "metrics": {
+        "type": "pqc_security",
+        "gate_count_log2": 0,
+        "estimator_version": "Abstract-only extraction (unverified)"
+      },
+      "notes": "Extracted from title and abstract only; year-level date approximation. Conditional cube key-recovery attack on 7-round Ascon-128 using a break-fix strategy in the nonce-respecting setting."
+    },
+    {
+      "id": "ascon-aead-128-paper-0f6f1803692819dae9bbfae8",
+      "target_id": "ascon-aead-128",
+      "title": "ASCON Revisited: A New State-Recovery Attack and Committing Security in the Multi-User Setting",
+      "goal": "state_recovery",
+      "attack_family": "internal-state-recovery",
+      "setting": "State-recovery attack on three-round-reduced mu-Ascon (the 256-bit key multi-user variant of AsconAEAD128), which also enables partial key recovery due to partial key-blinding.",
+      "claim_kind": "estimate",
+      "track": "mathematical",
+      "ai_assisted": false,
+      "date": "2026-01-01",
+      "authors": [
+        "Bishwajit Chakraborty",
+        "Mridul Nandi",
+        "Soumit Pal",
+        "Thomas Peyrin",
+        "Quan Tan"
+      ],
+      "references": [
+        {
+          "title": "ASCON Revisited: A New State-Recovery Attack and Committing Security in the Multi-User Setting",
+          "url": "https://doi.org/10.46586/tosc.a0fh89ylpgf9",
+          "authors": [
+            "Bishwajit Chakraborty",
+            "Mridul Nandi",
+            "Soumit Pal",
+            "Thomas Peyrin",
+            "Quan Tan"
+          ],
+          "doi": "10.46586/tosc.a0fh89ylpgf9"
+        }
+      ],
+      "supersedes": [],
+      "disputed_by": [],
+      "evidence": {
+        "source_status": "peer_reviewed",
+        "citation_verified": false,
+        "artifact_verified": {
+          "verified": false
+        },
+        "peer_reproduced": {
+          "reproduced": false
+        },
+        "formal_verified": {
+          "verified": false
+        }
+      },
+      "metrics": {
+        "type": "pqc_security",
+        "gate_count_log2": 0,
+        "estimator_version": "Abstract-only extraction (unverified)"
+      },
+      "notes": "Extracted from title and abstract only; year-level date approximation. State-recovery attack on three-round-reduced mu-Ascon (the 256-bit key multi-user variant of AsconAEAD128), which also enables partial key recovery due to partial key-blinding."
+    }
+  ],
+  "frontiers": [],
+  "dead_ends": [],
+  "lifecycle_stage": "standardized"
+}

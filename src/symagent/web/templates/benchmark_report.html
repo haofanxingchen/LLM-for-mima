@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block title %}基准汇总报告 · {{ platform_name }}{% endblock %}
+{% block content %}
+<p class="small muted"><a href="{{ url_for('benchmarks') }}">← 返回基准库</a></p>
+<h1>对称密码最佳攻击记录汇总</h1>
+<p class="small muted mono">docs/benchmark-report.md</p>
+<div class="card">
+  <pre style="white-space: pre-wrap; border: 0; background: transparent; padding: 0;">{{ markdown }}</pre>
+</div>
+{% endblock %}

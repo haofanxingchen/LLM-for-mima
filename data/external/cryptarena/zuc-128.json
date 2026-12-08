@@ -1,0 +1,94 @@
+{
+  "id": "zuc-128",
+  "name": "ZUC-128",
+  "family_id": "zuc",
+  "description": "3GPP LTE EEA3/EIA3 stream cipher: 128-bit key and IV, a 16-stage LFSR over GF(2^31 - 1), bit reorganization and a nonlinear F function, with 32 initialization rounds. Intact: the early v1.4 weak-key differential initialization analysis led to the v1.5 and v1.6 fixes, and the standardized ZUC-128 is not known to be broken.",
+  "status": "intact",
+  "parameters": {
+    "key_bits": 128,
+    "iv_bits": 128,
+    "lfsr_stages": 16,
+    "lfsr_field": "GF(2^31 - 1)",
+    "initialization_rounds": 32
+  },
+  "references": [
+    {
+      "title": "3GPP TS 35.221: Specification of the 3GPP Confidentiality and Integrity Algorithms EEA3 & EIA3; Document 2: ZUC Specification",
+      "url": "https://www.3gpp.org/",
+      "authors": [
+        "ETSI SAGE / 3GPP"
+      ],
+      "quote_location": "ZUC-128 (EEA3/EIA3): 128-bit key and IV, 16-stage LFSR over GF(2^31 - 1)"
+    }
+  ],
+  "kats": [],
+  "attacks": [
+    {
+      "id": "zuc-128-wu-differential-initialization-v14",
+      "target_id": "zuc-128",
+      "title": "Differential initialization analysis of early ZUC v1.4 weak keys",
+      "goal": "distinguisher",
+      "attack_family": "differential",
+      "setting": "Differential analysis of the initialization of the early ZUC v1.4 design that exposed weak keys; it motivated the v1.5 and v1.6 revisions, and the standardized ZUC-128 remains intact",
+      "claim_kind": "estimate",
+      "track": "mathematical",
+      "date": "2011-01-01",
+      "authors": [
+        "Hongjun Wu"
+      ],
+      "references": [
+        {
+          "title": "ZUC specification revisions (v1.4 weak-key analysis and v1.5/v1.6 fixes)",
+          "url": "https://www.3gpp.org/",
+          "authors": [
+            "Hongjun Wu"
+          ],
+          "quote_location": "ZUC v1.4 weak keys; fixed in v1.5 and v1.6 (cycle brief)"
+        }
+      ],
+      "supersedes": [],
+      "disputed_by": [],
+      "evidence": {
+        "source_status": "preprint",
+        "citation_verified": false,
+        "artifact_verified": {
+          "verified": false
+        },
+        "peer_reproduced": {
+          "reproduced": false
+        },
+        "formal_verified": {
+          "verified": false
+        }
+      },
+      "metrics": {
+        "type": "symmetric_rounds",
+        "rounds_attacked": 1,
+        "total_rounds": 1,
+        "log2_time": 0,
+        "time_unit": "cost not transcribed (weak-key class of the early v1.4 design)"
+      },
+      "notes": "Placeholder cost: log2_time 0 means the attack cost was not transcribed from the source, not that it is free. Date is approximate (v1.5 revision period). The attack targets the superseded v1.4 design, not the standardized ZUC-128."
+    }
+  ],
+  "frontiers": [
+    {
+      "id": "zuc-128-frontier-initialization-margin",
+      "target_id": "zuc-128",
+      "title": "Initialization margin of the standardized ZUC-128",
+      "description": "The weak-key differential initialization analysis applies to the early v1.4 design and was fixed in later revisions. Whether the standardized 32-round initialization of ZUC-128 keeps a comparable margin against related-key and differential analysis remains open.",
+      "references": [
+        {
+          "title": "3GPP TS 35.221: Specification of the 3GPP Confidentiality and Integrity Algorithms EEA3 & EIA3; Document 2: ZUC Specification",
+          "url": "https://www.3gpp.org/",
+          "authors": [
+            "ETSI SAGE / 3GPP"
+          ],
+          "quote_location": "ZUC-128 (EEA3/EIA3)"
+        }
+      ]
+    }
+  ],
+  "dead_ends": [],
+  "lifecycle_stage": "standardized"
+}

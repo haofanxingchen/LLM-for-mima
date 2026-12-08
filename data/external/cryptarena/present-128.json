@@ -1,0 +1,305 @@
+{
+  "id": "present-128",
+  "name": "PRESENT-128",
+  "family_id": "present",
+  "description": "PRESENT variant with a 64-bit block, 128-bit key, 4-bit S-box, and 31 rounds, standardized in ISO/IEC 29192-2.",
+  "status": "intact",
+  "parameters": {
+    "block_bits": 64,
+    "key_bits": 128,
+    "rounds": 31,
+    "sbox_bits": 4
+  },
+  "references": [
+    {
+      "title": "PRESENT: An Ultra-Lightweight Block Cipher",
+      "url": "https://doi.org/10.1007/978-3-540-74735-2_31",
+      "authors": [
+        "Andrey Bogdanov",
+        "Lars R. Knudsen",
+        "Gregor Leander",
+        "Christof Paar",
+        "Axel Poschmann",
+        "Matt J. B. Robshaw",
+        "Yannick Seurin",
+        "C. Vikkelsoe"
+      ],
+      "doi": "10.1007/978-3-540-74735-2_31",
+      "quote_location": "CHES 2007, LNCS 4727, pp. 450-466 (128-bit key schedule)"
+    }
+  ],
+  "kats": [],
+  "attacks": [
+    {
+      "id": "present-128-florez-2020-28r-linear",
+      "target_id": "present-128",
+      "title": "28-round multidimensional linear attack on PRESENT-128",
+      "goal": "key-recovery",
+      "attack_family": "multidimensional-linear",
+      "setting": "Single-key known-plaintext setting using matrix-based key recovery and key-schedule relations",
+      "claim_kind": "record",
+      "track": "mathematical",
+      "date": "2020-05-01",
+      "authors": [
+        "Antonio Flórez-Gutiérrez",
+        "María Naya-Plasencia"
+      ],
+      "references": [
+        {
+          "title": "Improving Key-Recovery in Linear Attacks: Application to 28-Round PRESENT",
+          "url": "https://doi.org/10.1007/978-3-030-45721-1_9",
+          "authors": [
+            "Antonio Flórez-Gutiérrez",
+            "María Naya-Plasencia"
+          ],
+          "doi": "10.1007/978-3-030-45721-1_9",
+          "quote_location": "EUROCRYPT 2020, LNCS 12105 (First 28-round attack on PRESENT-128)"
+        }
+      ],
+      "supersedes": [],
+      "disputed_by": [],
+      "evidence": {
+        "source_status": "peer_reviewed",
+        "citation_verified": false,
+        "artifact_verified": {
+          "verified": false
+        },
+        "peer_reproduced": {
+          "reproduced": false
+        },
+        "formal_verified": {
+          "verified": false
+        }
+      },
+      "metrics": {
+        "type": "symmetric_rounds",
+        "rounds_attacked": 28,
+        "total_rounds": 31,
+        "log2_data": 63.5,
+        "log2_time": 125.2,
+        "log2_memory": 84.6,
+        "time_unit": "28-round PRESENT-128 encryptions"
+      },
+      "notes": "First published attack reaching 28 rounds of PRESENT-128; memory measured in 80-bit registers."
+    },
+    {
+      "id": "present-128-abed-2013-biclique",
+      "target_id": "present-128",
+      "title": "Full 31-round biclique attack on PRESENT-128",
+      "goal": "key-recovery",
+      "attack_family": "biclique",
+      "setting": "Single-key independent-biclique key recovery over full 31 rounds",
+      "claim_kind": "record",
+      "track": "mathematical",
+      "date": "2013-05-20",
+      "authors": [
+        "Farzaneh Abed",
+        "Christian Forler",
+        "Eik List",
+        "Stefan Lucks",
+        "Jakob Wenzel"
+      ],
+      "references": [
+        {
+          "title": "Biclique Cryptanalysis of the PRESENT and LED Lightweight Ciphers",
+          "url": "https://eprint.iacr.org/2012/591",
+          "authors": [
+            "Farzaneh Abed",
+            "Christian Forler",
+            "Eik List",
+            "Stefan Lucks",
+            "Jakob Wenzel"
+          ],
+          "eprint_id": "2012/591",
+          "quote_location": "Table 1 (PRESENT-128 full-round biclique complexity)"
+        }
+      ],
+      "supersedes": [],
+      "disputed_by": [],
+      "evidence": {
+        "source_status": "preprint",
+        "citation_verified": false,
+        "artifact_verified": {
+          "verified": false
+        },
+        "peer_reproduced": {
+          "reproduced": false
+        },
+        "formal_verified": {
+          "verified": false
+        }
+      },
+      "metrics": {
+        "type": "symmetric_rounds",
+        "rounds_attacked": 31,
+        "total_rounds": 31,
+        "log2_data": 44,
+        "log2_time": 127.37,
+        "time_unit": "full-round PRESENT-128 encryptions"
+      },
+      "notes": "Provides a 0.63-bit speedup over exhaustive 2^128 search; date reflects the May 20, 2013 ePrint revision. Memory cost omitted."
+    },
+    {
+      "id": "present-128-paper-1c86f0df1d6dd18e2e60b921",
+      "target_id": "present-128",
+      "title": "Walsh Spectrum Puncturing Revisited: Toward Automated Linear Key Recovery Attacks",
+      "goal": "key_recovery",
+      "attack_family": "linear",
+      "setting": "Updated linear key recovery attack on 29-round PRESENT-128 using Walsh Spectrum Puncturing.",
+      "claim_kind": "estimate",
+      "track": "mathematical",
+      "ai_assisted": false,
+      "date": "2026-01-01",
+      "authors": [
+        "Chengan Hou",
+        "Shuyi Wang",
+        "Meicheng Liu"
+      ],
+      "references": [
+        {
+          "title": "Walsh Spectrum Puncturing Revisited: Toward Automated Linear Key Recovery Attacks",
+          "url": "https://doi.org/10.46586/tosc.v2026.i1.318-344",
+          "authors": [
+            "Chengan Hou",
+            "Shuyi Wang",
+            "Meicheng Liu"
+          ],
+          "doi": "10.46586/tosc.v2026.i1.318-344"
+        }
+      ],
+      "supersedes": [],
+      "disputed_by": [],
+      "evidence": {
+        "source_status": "peer_reviewed",
+        "citation_verified": false,
+        "artifact_verified": {
+          "verified": false
+        },
+        "peer_reproduced": {
+          "reproduced": false
+        },
+        "formal_verified": {
+          "verified": false
+        }
+      },
+      "metrics": {
+        "type": "symmetric_rounds",
+        "rounds_attacked": 29,
+        "total_rounds": 31,
+        "log2_time": 0,
+        "time_unit": "abstract-reported (unverified)"
+      },
+      "notes": "Extracted from title and abstract only; year-level date approximation. Updated linear key recovery attack on 29-round PRESENT-128 using Walsh Spectrum Puncturing."
+    },
+    {
+      "id": "present-128-paper-abcc2e281bc13727c33e355d",
+      "target_id": "present-128",
+      "title": "Walsh Spectrum Puncturing Revisited: Toward Automated Linear Key Recovery Attacks",
+      "goal": "key_recovery",
+      "attack_family": "linear",
+      "setting": "Linear key recovery attack on 30-round PRESENT-128 using Walsh Spectrum Puncturing.",
+      "claim_kind": "estimate",
+      "track": "mathematical",
+      "ai_assisted": false,
+      "date": "2026-01-01",
+      "authors": [
+        "Chengan Hou",
+        "Shuyi Wang",
+        "Meicheng Liu"
+      ],
+      "references": [
+        {
+          "title": "Walsh Spectrum Puncturing Revisited: Toward Automated Linear Key Recovery Attacks",
+          "url": "https://doi.org/10.46586/tosc.v2026.i1.318-344",
+          "authors": [
+            "Chengan Hou",
+            "Shuyi Wang",
+            "Meicheng Liu"
+          ],
+          "doi": "10.46586/tosc.v2026.i1.318-344"
+        }
+      ],
+      "supersedes": [],
+      "disputed_by": [],
+      "evidence": {
+        "source_status": "peer_reviewed",
+        "citation_verified": false,
+        "artifact_verified": {
+          "verified": false
+        },
+        "peer_reproduced": {
+          "reproduced": false
+        },
+        "formal_verified": {
+          "verified": false
+        }
+      },
+      "metrics": {
+        "type": "symmetric_rounds",
+        "rounds_attacked": 30,
+        "total_rounds": 31,
+        "log2_time": 0,
+        "time_unit": "abstract-reported (unverified)"
+      },
+      "notes": "Extracted from title and abstract only; year-level date approximation. Linear key recovery attack on 30-round PRESENT-128 using Walsh Spectrum Puncturing."
+    }
+  ],
+  "frontiers": [
+    {
+      "id": "present-128-beyond-28-rounds",
+      "target_id": "present-128",
+      "title": "Bridging 28-round linear attacks to full 31-round PRESENT-128",
+      "description": "Linear key recovery reaches 28 of 31 rounds on PRESENT-128 at 2^63.5 known plaintexts and 2^125.2 time, leaving minimal data headroom before the 2^64 block codebook bound and little margin below the 2^128 key-search ceiling.",
+      "references": [
+        {
+          "title": "Improving Key-Recovery in Linear Attacks: Application to 28-Round PRESENT",
+          "url": "https://doi.org/10.1007/978-3-030-45721-1_9",
+          "authors": [
+            "Antonio Flórez-Gutiérrez",
+            "María Naya-Plasencia"
+          ],
+          "doi": "10.1007/978-3-030-45721-1_9",
+          "quote_location": "EUROCRYPT 2020 (28-round PRESENT-128 analysis)"
+        }
+      ]
+    }
+  ],
+  "dead_ends": [
+    {
+      "id": "present-128-64bit-data-ceiling",
+      "target_id": "present-128",
+      "title": "64-bit block codebook ceiling against 128-bit key recovery",
+      "description": "Because PRESENT-128 has a 64-bit block, statistical distinguishers are hard-capped at 2^64 plaintext-ciphertext pairs, while full-round independent-biclique attacks recover less than 1 bit (2^127.37 vs 2^128).",
+      "scope": "Single-key statistical and biclique attacks on PRESENT-128.",
+      "references": [
+        {
+          "title": "Biclique Cryptanalysis of the PRESENT and LED Lightweight Ciphers",
+          "url": "https://eprint.iacr.org/2012/591",
+          "authors": [
+            "Farzaneh Abed",
+            "Christian Forler",
+            "Eik List",
+            "Stefan Lucks",
+            "Jakob Wenzel"
+          ],
+          "eprint_id": "2012/591",
+          "quote_location": "Section 3 (PRESENT-128 biclique complexity)"
+        }
+      ],
+      "evidence": {
+        "source_status": "preprint",
+        "citation_verified": false,
+        "artifact_verified": {
+          "verified": false
+        },
+        "peer_reproduced": {
+          "reproduced": false
+        },
+        "formal_verified": {
+          "verified": false
+        }
+      }
+    }
+  ],
+  "lifecycle_stage": "standardized"
+}

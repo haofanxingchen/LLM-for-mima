@@ -1,0 +1,21 @@
+cipher:
+  slug: lblock
+  name: LBlock
+  family: block
+  structure: 32-round Generalized Feistel
+  block_bits: 64
+  key_bits: 80
+  rounds: 32
+  year: 2011
+  standard: ACNS 2011
+  verified: false
+  description: 轻量级 64 比特分组密码，80 比特密钥，32 轮 32 分支广义 Feistel，使用 4 比特 S 盒。
+  spec:
+    note: 轮函数包含 8 个 4 比特 S 盒与半字节置换。
+variants:
+- name: LBlock
+  block_bits: 64
+  key_bits: 80
+  rounds: 32
+components: []
+test_vectors: []

@@ -1,0 +1,90 @@
+{
+  "id": "ascon-xof128",
+  "name": "Ascon-XOF128",
+  "family_id": "ascon",
+  "description": "Ascon-XOF128 per NIST SP 800-232 (August 2025): extendable-output function over the 320-bit Ascon-p permutation with 12 rounds, rate 64, capacity 256, 128-bit XOF security. Full 12-round security is intact; attack records cover reduced-round preimage, collision and zero-sum distinguishers.",
+  "status": "intact",
+  "parameters": {
+    "security_bits": 128,
+    "state_bits": 320,
+    "rate_bits": 64,
+    "capacity_bits": 256,
+    "rounds": 12,
+    "standard": "NIST SP 800-232"
+  },
+  "references": [
+    {
+      "title": "SP 800-232: Ascon-Based Lightweight Cryptography Standards for Constrained Devices",
+      "url": "https://doi.org/10.6028/NIST.SP.800-232",
+      "authors": [
+        "Meltem Sönmez Turan",
+        "Kerry McKay",
+        "Jinkeon Kang",
+        "John Kelsey",
+        "Donghoon Chang"
+      ],
+      "doi": "10.6028/NIST.SP.800-232",
+      "quote_location": "Ascon-XOF128 specification"
+    }
+  ],
+  "kats": [],
+  "attacks": [
+    {
+      "id": "ascon-xof128-baek-nageler-reduced-round-zero-sum",
+      "target_id": "ascon-xof128",
+      "title": "Reduced-round (up to 4 of 12) preimage, collision and zero-sum distinguishers on Ascon-XOF128",
+      "goal": "distinguisher",
+      "attack_family": "zero-sum",
+      "setting": "Reduced-round preimage, collision and zero-sum distinguisher analyses on Ascon-XOF128 with up to 4 of 12 rounds (Baek et al., ePrint 2024/371; Nageler et al., ePrint 2025/1259). The full 12-round XOF is intact.",
+      "claim_kind": "estimate",
+      "track": "mathematical",
+      "date": "2024-03-15",
+      "authors": [
+        "Baek et al. (full author list not transcribed)",
+        "Nageler et al. (full author list not transcribed)"
+      ],
+      "references": [
+        {
+          "title": "Baek et al. (2024), ePrint 2024/371 (reduced-round Ascon analysis)",
+          "url": "https://eprint.iacr.org/2024/371",
+          "authors": [
+            "Baek et al."
+          ],
+          "eprint_id": "2024/371"
+        },
+        {
+          "title": "Nageler et al. (2025), ePrint 2025/1259 (Ascon algebraic analysis)",
+          "url": "https://eprint.iacr.org/2025/1259",
+          "authors": [
+            "Nageler et al."
+          ],
+          "eprint_id": "2025/1259"
+        }
+      ],
+      "supersedes": [],
+      "disputed_by": [],
+      "evidence": {
+        "source_status": "preprint",
+        "citation_verified": false,
+        "artifact_verified": {
+          "verified": false
+        },
+        "peer_reproduced": {
+          "reproduced": false
+        },
+        "formal_verified": {
+          "verified": false
+        }
+      },
+      "metrics": {
+        "type": "pqc_security",
+        "gate_count_log2": 0,
+        "estimator_version": "n/a: reduced-round XOF cost not transcribed in cycle batch; placeholder per repo convention"
+      },
+      "notes": "gate_count_log2: 0 is the placeholder for a result whose bit cost is not transcribed. The attack family is zero-sum, the distinguisher result in the cycle batch; preimage and collision results are in the description. Citation not verified."
+    }
+  ],
+  "frontiers": [],
+  "dead_ends": [],
+  "lifecycle_stage": "standardized"
+}

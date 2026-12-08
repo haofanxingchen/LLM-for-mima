@@ -1,0 +1,310 @@
+{
+  "id": "camellia-128",
+  "name": "Camellia-128",
+  "family_id": "camellia",
+  "description": "Camellia with a 128-bit block and 128-bit key: 18 Feistel rounds with FL/FL^-1 layers. Impossible differential attacks reach 11 of 18 rounds.",
+  "status": "intact",
+  "parameters": {
+    "block_bits": 128,
+    "key_bits": 128,
+    "rounds": 18,
+    "fl_layers": true
+  },
+  "references": [
+    {
+      "title": "Camellia: A 128-Bit Block Cipher Suitable for Multiple Platforms — Design and Analysis",
+      "url": "https://doi.org/10.1007/3-540-44983-3_4",
+      "authors": [
+        "Kazumaro Aoki",
+        "Tetsuya Ichikawa",
+        "Masayuki Kanda",
+        "Mitsuru Matsui",
+        "Shiho Moriai",
+        "Junko Nakajima",
+        "Toshio Tokita"
+      ],
+      "doi": "10.1007/3-540-44983-3_4",
+      "quote_location": "SAC 2000"
+    },
+    {
+      "title": "11-round impossible differential attack on Camellia-128 (with FL/FL^-1)",
+      "url": "https://eprint.iacr.org/2011/661",
+      "authors": [
+        "Dongxia Bai",
+        "Leibo Li"
+      ],
+      "eprint_id": "2011/661",
+      "doi": "10.1007/978-3-642-29101-2_6",
+      "quote_location": "ISPEC 2012 / ePrint 2011/661"
+    },
+    {
+      "title": "Improved 11-round impossible differential attack on Camellia-128 (with FL/FL^-1)",
+      "url": "https://doi.org/10.1007/s00145-016-9251-7",
+      "authors": [
+        "Christina Boura",
+        "Virginie Lallemand",
+        "María Naya-Plasencia",
+        "Valentin Suder"
+      ],
+      "doi": "10.1007/s00145-016-9251-7",
+      "quote_location": "ASIACRYPT 2014 / Journal of Cryptology 2018"
+    }
+  ],
+  "kats": [],
+  "attacks": [
+    {
+      "id": "camellia-128-bai-2011-11r-impdiff",
+      "target_id": "camellia-128",
+      "title": "11-round impossible differential attack on Camellia-128 (with FL/FL^-1)",
+      "goal": "key-recovery",
+      "attack_family": "impossible-differential",
+      "setting": "Single-key chosen-plaintext impossible differential attack on 11 of 18 rounds including FL/FL^-1 layers",
+      "claim_kind": "estimate",
+      "track": "mathematical",
+      "date": "2011-12-01",
+      "authors": [
+        "Dongxia Bai",
+        "Leibo Li"
+      ],
+      "references": [
+        {
+          "title": "New Impossible Differential Attacks on Camellia",
+          "url": "https://eprint.iacr.org/2011/661",
+          "authors": [
+            "Dongxia Bai",
+            "Leibo Li"
+          ],
+          "eprint_id": "2011/661",
+          "doi": "10.1007/978-3-642-29101-2_6",
+          "quote_location": "ISPEC 2012 / ePrint 2011/661"
+        }
+      ],
+      "supersedes": [],
+      "disputed_by": [],
+      "evidence": {
+        "source_status": "peer_reviewed",
+        "citation_verified": false,
+        "artifact_verified": {
+          "verified": false
+        },
+        "peer_reproduced": {
+          "reproduced": false
+        },
+        "formal_verified": {
+          "verified": false
+        }
+      },
+      "metrics": {
+        "type": "symmetric_rounds",
+        "rounds_attacked": 11,
+        "total_rounds": 18,
+        "log2_data": 120.5,
+        "log2_time": 123.6,
+        "time_unit": "11-round Camellia-128 encryptions"
+      }
+    },
+    {
+      "id": "camellia-128-boura-2014-11r-impdiff",
+      "target_id": "camellia-128",
+      "title": "Improved 11-round impossible differential attack on Camellia-128 (with FL/FL^-1)",
+      "goal": "key-recovery",
+      "attack_family": "impossible-differential",
+      "setting": "Single-key chosen-plaintext impossible differential attack on 11 of 18 rounds including FL/FL^-1 layers",
+      "claim_kind": "estimate",
+      "track": "mathematical",
+      "date": "2014-12-07",
+      "authors": [
+        "Christina Boura",
+        "Virginie Lallemand",
+        "María Naya-Plasencia",
+        "Valentin Suder"
+      ],
+      "references": [
+        {
+          "title": "Improved New Impossible Differential Attacks on Camellia",
+          "url": "https://doi.org/10.1007/s00145-016-9251-7",
+          "authors": [
+            "Christina Boura",
+            "Virginie Lallemand",
+            "María Naya-Plasencia",
+            "Valentin Suder"
+          ],
+          "doi": "10.1007/s00145-016-9251-7",
+          "quote_location": "ASIACRYPT 2014 / Journal of Cryptology 2018"
+        }
+      ],
+      "supersedes": [
+        "camellia-128-bai-2011-11r-impdiff"
+      ],
+      "disputed_by": [],
+      "evidence": {
+        "source_status": "peer_reviewed",
+        "citation_verified": false,
+        "artifact_verified": {
+          "verified": false
+        },
+        "peer_reproduced": {
+          "reproduced": false
+        },
+        "formal_verified": {
+          "verified": false
+        }
+      },
+      "metrics": {
+        "type": "symmetric_rounds",
+        "rounds_attacked": 11,
+        "total_rounds": 18,
+        "log2_time": 118.43,
+        "time_unit": "11-round Camellia-128 encryptions"
+      },
+      "notes": "Improves the time complexity of the 11-round attack to 2^118.43; data and memory costs omitted as not separately confirmed."
+    },
+    {
+      "id": "camellia-128-paper-230181ae1ca76a2372b9ffc4",
+      "target_id": "camellia-128",
+      "title": "SIPFA: Statistical Ineffective Persistent Faults Analysis on Feistel Ciphers",
+      "goal": "key_recovery",
+      "attack_family": "fault-injection",
+      "setting": "SIPFA is applied to Camellia, recovering the secret key with complexity at most 2^50 from a single unknown persistent fault in simulation.",
+      "claim_kind": "estimate",
+      "track": "side_channel",
+      "ai_assisted": false,
+      "date": "2022-01-01",
+      "authors": [
+        "Nasour Bagheri",
+        "Sadegh Sadeghi",
+        "Prasanna Ravi",
+        "Shivam Bhasin",
+        "Hadi Soleimany"
+      ],
+      "references": [
+        {
+          "title": "SIPFA: Statistical Ineffective Persistent Faults Analysis on Feistel Ciphers",
+          "url": "https://doi.org/10.46586/tches.v2022.i3.367-390",
+          "authors": [
+            "Nasour Bagheri",
+            "Sadegh Sadeghi",
+            "Prasanna Ravi",
+            "Shivam Bhasin",
+            "Hadi Soleimany"
+          ],
+          "doi": "10.46586/tches.v2022.i3.367-390"
+        }
+      ],
+      "supersedes": [],
+      "disputed_by": [],
+      "evidence": {
+        "source_status": "peer_reviewed",
+        "citation_verified": false,
+        "artifact_verified": {
+          "verified": false
+        },
+        "peer_reproduced": {
+          "reproduced": false
+        },
+        "formal_verified": {
+          "verified": false
+        }
+      },
+      "metrics": {
+        "type": "pqc_security",
+        "gate_count_log2": 50,
+        "estimator_version": "Abstract-only side-channel extraction (unverified)"
+      },
+      "notes": "Extracted from title and abstract only; year-level date approximation. SIPFA is applied to Camellia, recovering the secret key with complexity at most 2^50 from a single unknown persistent fault in simulation."
+    },
+    {
+      "id": "camellia-128-paper-5aa736c617080b847fb93fed",
+      "target_id": "camellia-128",
+      "title": "Divide-and-Conquer SAT for Exploring Optimal Differential and Linear Characteristics and Its Applications",
+      "goal": "distinguisher",
+      "attack_family": "linear",
+      "setting": "Applies a divide-and-conquer MILP/SAT search tool to identify optimal linear characteristics and the longest linear distinguisher for Camellia without FL.",
+      "claim_kind": "estimate",
+      "track": "mathematical",
+      "ai_assisted": false,
+      "date": "2025-01-01",
+      "authors": [
+        "Kazuma Taka",
+        "Kosei Sakamoto",
+        "Ryoma Ito",
+        "Rentaro Shiba",
+        "Shion Utsumi",
+        "Takanori Isobe"
+      ],
+      "references": [
+        {
+          "title": "Divide-and-Conquer SAT for Exploring Optimal Differential and Linear Characteristics and Its Applications",
+          "url": "https://doi.org/10.46586/tosc.v2025.i3.516-576",
+          "authors": [
+            "Kazuma Taka",
+            "Kosei Sakamoto",
+            "Ryoma Ito",
+            "Rentaro Shiba",
+            "Shion Utsumi",
+            "Takanori Isobe"
+          ],
+          "doi": "10.46586/tosc.v2025.i3.516-576"
+        }
+      ],
+      "supersedes": [],
+      "disputed_by": [],
+      "evidence": {
+        "source_status": "peer_reviewed",
+        "citation_verified": false,
+        "artifact_verified": {
+          "verified": false
+        },
+        "peer_reproduced": {
+          "reproduced": false
+        },
+        "formal_verified": {
+          "verified": false
+        }
+      },
+      "metrics": {
+        "type": "symmetric_rounds",
+        "rounds_attacked": 1,
+        "total_rounds": 18,
+        "log2_time": 0,
+        "time_unit": "abstract-reported (unverified)"
+      },
+      "notes": "Extracted from title and abstract only; year-level date approximation. Applies a divide-and-conquer MILP/SAT search tool to identify optimal linear characteristics and the longest linear distinguisher for Camellia without FL."
+    }
+  ],
+  "frontiers": [
+    {
+      "id": "camellia-128-beyond-11-rounds",
+      "target_id": "camellia-128",
+      "title": "Attacks beyond 11 rounds with FL/FL^-1 layers",
+      "description": "Impossible differential attacks on Camellia-128 with FL/FL^-1 layers stand at 11 of 18 rounds (2^118.43 time, Boura et al.); reaching 12 or more rounds in the single-key setting remains open.",
+      "references": [
+        {
+          "title": "Improved 11-round impossible differential attack on Camellia-128 (with FL/FL^-1)",
+          "url": "https://doi.org/10.1007/s00145-016-9251-7",
+          "authors": [
+            "Christina Boura",
+            "Virginie Lallemand",
+            "María Naya-Plasencia",
+            "Valentin Suder"
+          ],
+          "doi": "10.1007/s00145-016-9251-7",
+          "quote_location": "ASIACRYPT 2014 / Journal of Cryptology 2018"
+        },
+        {
+          "title": "11-round impossible differential attack on Camellia-128 (with FL/FL^-1)",
+          "url": "https://eprint.iacr.org/2011/661",
+          "authors": [
+            "Dongxia Bai",
+            "Leibo Li"
+          ],
+          "eprint_id": "2011/661",
+          "doi": "10.1007/978-3-642-29101-2_6",
+          "quote_location": "ISPEC 2012 / ePrint 2011/661"
+        }
+      ]
+    }
+  ],
+  "dead_ends": [],
+  "lifecycle_stage": "peer_reviewed"
+}

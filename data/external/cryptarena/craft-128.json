@@ -1,0 +1,683 @@
+{
+  "id": "craft-128",
+  "name": "CRAFT-128",
+  "family_id": "craft",
+  "description": "CRAFT with a 64-bit block, 128-bit key, 64-bit tweak, and 32 rounds. Full-round related-key differential key recovery costs 2^36; the best single-tweak attack reaches 18 rounds.",
+  "status": "weakened",
+  "parameters": {
+    "block_bits": 64,
+    "key_bits": 128,
+    "tweak_bits": 64,
+    "rounds": 32
+  },
+  "references": [
+    {
+      "title": "CRAFT: Lightweight Tweakable Block Cipher with Efficient Protection Against DFA Attacks",
+      "url": "https://doi.org/10.13154/tosc.v2019.i1.5-45",
+      "authors": [
+        "Christof Beierle",
+        "Gregor Leander",
+        "Amir Moradi",
+        "Shahram Rasoolzadeh"
+      ],
+      "doi": "10.13154/tosc.v2019.i1.5-45",
+      "quote_location": "IACR ToSC 2019 Issue 1"
+    },
+    {
+      "title": "Related-key Differential Cryptanalysis of Full Round CRAFT",
+      "url": "https://eprint.iacr.org/2019/932",
+      "authors": [
+        "Muhammad ElSheikh",
+        "Amr M. Youssef"
+      ],
+      "eprint_id": "2019/932",
+      "doi": "10.1007/978-3-030-35869-3_6",
+      "quote_location": "SPACE 2019 / ePrint 2019/932"
+    },
+    {
+      "title": "Improved Rectangle Attacks on SKINNY and CRAFT",
+      "url": "https://doi.org/10.46586/tosc.v2021.i2.140-198",
+      "authors": [
+        "Hosein Hadipour",
+        "Nasour Bagheri",
+        "Ling Song"
+      ],
+      "quote_location": "IACR ToSC 2021"
+    }
+  ],
+  "kats": [],
+  "attacks": [
+    {
+      "id": "craft-128-elsheikh-2019-32r-rk-diff",
+      "target_id": "craft-128",
+      "title": "Full 32-round related-key differential key-recovery attack on CRAFT",
+      "goal": "key-recovery",
+      "attack_family": "related-key-differential",
+      "setting": "Related-key differential key recovery on the full 32 rounds",
+      "claim_kind": "estimate",
+      "track": "mathematical",
+      "date": "2019-08-19",
+      "authors": [
+        "Muhammad ElSheikh",
+        "Amr M. Youssef"
+      ],
+      "references": [
+        {
+          "title": "Related-key Differential Cryptanalysis of Full Round CRAFT",
+          "url": "https://eprint.iacr.org/2019/932",
+          "authors": [
+            "Muhammad ElSheikh",
+            "Amr M. Youssef"
+          ],
+          "eprint_id": "2019/932",
+          "doi": "10.1007/978-3-030-35869-3_6",
+          "quote_location": "SPACE 2019 / ePrint 2019/932"
+        }
+      ],
+      "supersedes": [],
+      "disputed_by": [],
+      "evidence": {
+        "source_status": "peer_reviewed",
+        "citation_verified": false,
+        "artifact_verified": {
+          "verified": false
+        },
+        "peer_reproduced": {
+          "reproduced": false
+        },
+        "formal_verified": {
+          "verified": false
+        }
+      },
+      "metrics": {
+        "type": "symmetric_rounds",
+        "rounds_attacked": 32,
+        "total_rounds": 32,
+        "log2_data": 36,
+        "log2_time": 36,
+        "time_unit": "32-round CRAFT encryptions"
+      },
+      "notes": "The designers did not claim related-key security, so this full-round result lies outside the stated security model."
+    },
+    {
+      "id": "craft-128-hadipour-2021-18r-st-rect",
+      "target_id": "craft-128",
+      "title": "18-round single-tweak rectangle attack on CRAFT",
+      "goal": "key-recovery",
+      "attack_family": "rectangle",
+      "setting": "Single-tweak rectangle key-recovery attack on 18 of 32 rounds",
+      "claim_kind": "estimate",
+      "track": "mathematical",
+      "date": "2021-06-01",
+      "authors": [
+        "Hosein Hadipour",
+        "Nasour Bagheri",
+        "Ling Song"
+      ],
+      "references": [
+        {
+          "title": "Improved Rectangle Attacks on SKINNY and CRAFT",
+          "url": "https://doi.org/10.46586/tosc.v2021.i2.140-198",
+          "authors": [
+            "Hosein Hadipour",
+            "Nasour Bagheri",
+            "Ling Song"
+          ],
+          "quote_location": "IACR ToSC 2021"
+        }
+      ],
+      "supersedes": [],
+      "disputed_by": [],
+      "evidence": {
+        "source_status": "peer_reviewed",
+        "citation_verified": false,
+        "artifact_verified": {
+          "verified": false
+        },
+        "peer_reproduced": {
+          "reproduced": false
+        },
+        "formal_verified": {
+          "verified": false
+        }
+      },
+      "metrics": {
+        "type": "symmetric_rounds",
+        "rounds_attacked": 18,
+        "total_rounds": 32,
+        "log2_data": 60.92,
+        "log2_time": 101.7,
+        "log2_memory": 84,
+        "time_unit": "18-round CRAFT encryptions",
+        "success_prob": 0.977
+      }
+    },
+    {
+      "id": "craft-128-paper-dde9e9617d24a89844a2af16",
+      "target_id": "craft-128",
+      "title": "The State-Test Technique on Differential Attacks: a 26-Round Attack on Craft and Other Applications",
+      "goal": "key_recovery",
+      "attack_family": "differential",
+      "setting": "A 26-round attack on CRAFT is reported in connection with the state-test technique for differential attacks. The key-recovery goal is inferred from the attack context in the title; no abstract or complexity figures were supplied.",
+      "claim_kind": "estimate",
+      "track": "mathematical",
+      "ai_assisted": false,
+      "date": "2025-01-01",
+      "authors": [
+        "Dounia M’Foukh",
+        "María Naya-Plasencia",
+        "Patrick Neumann"
+      ],
+      "references": [
+        {
+          "title": "The State-Test Technique on Differential Attacks: a 26-Round Attack on Craft and Other Applications",
+          "url": "https://doi.org/10.1007/978-981-95-5018-0_9",
+          "authors": [
+            "Dounia M’Foukh",
+            "María Naya-Plasencia",
+            "Patrick Neumann"
+          ],
+          "doi": "10.1007/978-981-95-5018-0_9"
+        }
+      ],
+      "supersedes": [],
+      "disputed_by": [],
+      "evidence": {
+        "source_status": "peer_reviewed",
+        "citation_verified": false,
+        "artifact_verified": {
+          "verified": false
+        },
+        "peer_reproduced": {
+          "reproduced": false
+        },
+        "formal_verified": {
+          "verified": false
+        }
+      },
+      "metrics": {
+        "type": "symmetric_rounds",
+        "rounds_attacked": 26,
+        "total_rounds": 32,
+        "log2_time": 0,
+        "time_unit": "abstract-reported (unverified)"
+      },
+      "notes": "Extracted from title and abstract only; year-level date approximation. A 26-round attack on CRAFT is reported in connection with the state-test technique for differential attacks. The key-recovery goal is inferred from the attack context in the title; no abstract or complexity figures were supplied."
+    },
+    {
+      "id": "craft-128-paper-bd4f9c8d6b5f1717f4326e35",
+      "target_id": "craft-128",
+      "title": "Differential Attacks on CRAFT Exploiting the Involutory S-boxes and Tweak Additions",
+      "goal": "key_recovery",
+      "attack_family": "differential",
+      "setting": "Truncated differential distinguishers exploiting an invariant property of CRAFT's involutory S-box and tweak additions yield a 19-round key-recovery attack with 80.66% success probability. A 20-round weak-key distinguisher is also given.",
+      "claim_kind": "estimate",
+      "track": "mathematical",
+      "ai_assisted": false,
+      "date": "2020-01-01",
+      "authors": [
+        "Hao Guo",
+        "Siwei Sun",
+        "Danping Shi",
+        "Ling Sun",
+        "Yao Sun",
+        "Lei Hu",
+        "Meiqin Wang"
+      ],
+      "references": [
+        {
+          "title": "Differential Attacks on CRAFT Exploiting the Involutory S-boxes and Tweak Additions",
+          "url": "https://doi.org/10.46586/tosc.v2020.i3.119-151",
+          "authors": [
+            "Hao Guo",
+            "Siwei Sun",
+            "Danping Shi",
+            "Ling Sun",
+            "Yao Sun",
+            "Lei Hu",
+            "Meiqin Wang"
+          ],
+          "doi": "10.46586/tosc.v2020.i3.119-151"
+        }
+      ],
+      "supersedes": [],
+      "disputed_by": [],
+      "evidence": {
+        "source_status": "peer_reviewed",
+        "citation_verified": false,
+        "artifact_verified": {
+          "verified": false
+        },
+        "peer_reproduced": {
+          "reproduced": false
+        },
+        "formal_verified": {
+          "verified": false
+        }
+      },
+      "metrics": {
+        "type": "symmetric_rounds",
+        "rounds_attacked": 19,
+        "total_rounds": 32,
+        "log2_data": 60.99,
+        "log2_time": 94.59,
+        "log2_memory": 68,
+        "time_unit": "abstract-reported (unverified)"
+      },
+      "notes": "Extracted from title and abstract only; year-level date approximation. Truncated differential distinguishers exploiting an invariant property of CRAFT's involutory S-box and tweak additions yield a 19-round key-recovery attack with 80.66% success probability. A 20-round weak-key distinguisher is also given."
+    },
+    {
+      "id": "craft-128-paper-4e48a87002e263d10f8f8eab",
+      "target_id": "craft-128",
+      "title": "Comprehensive security analysis of CRAFT",
+      "goal": "distinguisher",
+      "attack_family": "differential",
+      "setting": "Differential distinguishers on 9 to 14 rounds of CRAFT in the single-tweak model, using partitioning based on optimal expandable truncated trails; the 14-round differential has probability at least 2^-63.80.",
+      "claim_kind": "estimate",
+      "track": "mathematical",
+      "ai_assisted": false,
+      "date": "2020-01-01",
+      "authors": [
+        "Hosein Hadipour",
+        "Sadegh Sadeghi",
+        "Majid M. Niknam",
+        "Ling Song",
+        "Nasour Bagheri"
+      ],
+      "references": [
+        {
+          "title": "Comprehensive security analysis of CRAFT",
+          "url": "https://doi.org/10.46586/tosc.v2019.i4.290-317",
+          "authors": [
+            "Hosein Hadipour",
+            "Sadegh Sadeghi",
+            "Majid M. Niknam",
+            "Ling Song",
+            "Nasour Bagheri"
+          ],
+          "doi": "10.46586/tosc.v2019.i4.290-317"
+        }
+      ],
+      "supersedes": [],
+      "disputed_by": [],
+      "evidence": {
+        "source_status": "peer_reviewed",
+        "citation_verified": false,
+        "artifact_verified": {
+          "verified": false
+        },
+        "peer_reproduced": {
+          "reproduced": false
+        },
+        "formal_verified": {
+          "verified": false
+        }
+      },
+      "metrics": {
+        "type": "symmetric_rounds",
+        "rounds_attacked": 14,
+        "total_rounds": 32,
+        "log2_data": 63.8,
+        "log2_time": 0,
+        "time_unit": "abstract-reported (unverified)"
+      },
+      "notes": "Extracted from title and abstract only; year-level date approximation. Differential distinguishers on 9 to 14 rounds of CRAFT in the single-tweak model, using partitioning based on optimal expandable truncated trails; the 14-round differential has probability at least 2^-63.80."
+    },
+    {
+      "id": "craft-128-paper-40536afe246ead43742dc7f8",
+      "target_id": "craft-128",
+      "title": "Comprehensive security analysis of CRAFT",
+      "goal": "distinguisher",
+      "attack_family": "zero-correlation-linear",
+      "setting": "A related-tweak zero-correlation linear distinguisher covering 14 rounds of CRAFT, one round more than the previous best ZC distinguisher, which also yields 14-round related-tweak integral distinguishers.",
+      "claim_kind": "estimate",
+      "track": "mathematical",
+      "ai_assisted": false,
+      "date": "2020-01-01",
+      "authors": [
+        "Hosein Hadipour",
+        "Sadegh Sadeghi",
+        "Majid M. Niknam",
+        "Ling Song",
+        "Nasour Bagheri"
+      ],
+      "references": [
+        {
+          "title": "Comprehensive security analysis of CRAFT",
+          "url": "https://doi.org/10.46586/tosc.v2019.i4.290-317",
+          "authors": [
+            "Hosein Hadipour",
+            "Sadegh Sadeghi",
+            "Majid M. Niknam",
+            "Ling Song",
+            "Nasour Bagheri"
+          ],
+          "doi": "10.46586/tosc.v2019.i4.290-317"
+        }
+      ],
+      "supersedes": [],
+      "disputed_by": [],
+      "evidence": {
+        "source_status": "peer_reviewed",
+        "citation_verified": false,
+        "artifact_verified": {
+          "verified": false
+        },
+        "peer_reproduced": {
+          "reproduced": false
+        },
+        "formal_verified": {
+          "verified": false
+        }
+      },
+      "metrics": {
+        "type": "symmetric_rounds",
+        "rounds_attacked": 14,
+        "total_rounds": 32,
+        "log2_time": 0,
+        "time_unit": "abstract-reported (unverified)"
+      },
+      "notes": "Extracted from title and abstract only; year-level date approximation. A related-tweak zero-correlation linear distinguisher covering 14 rounds of CRAFT, one round more than the previous best ZC distinguisher, which also yields 14-round related-tweak integral distinguishers."
+    },
+    {
+      "id": "craft-128-paper-5666edace65334caf53c08f1",
+      "target_id": "craft-128",
+      "title": "Weak Tweak-Keys for the CRAFT Block Cipher",
+      "goal": "key_recovery",
+      "attack_family": "weak-key-differential",
+      "setting": "Weak-key single-tweak differential attack on 23 rounds of CRAFT. It uses an equivalent Feistel-like description for a class of weak keys and works for 2^112 weak keys.",
+      "claim_kind": "estimate",
+      "track": "mathematical",
+      "ai_assisted": false,
+      "date": "2022-01-01",
+      "authors": [
+        "Gregor Leander",
+        "Shahram Rasoolzadeh"
+      ],
+      "references": [
+        {
+          "title": "Weak Tweak-Keys for the CRAFT Block Cipher",
+          "url": "https://doi.org/10.46586/tosc.v2022.i1.38-63",
+          "authors": [
+            "Gregor Leander",
+            "Shahram Rasoolzadeh"
+          ],
+          "doi": "10.46586/tosc.v2022.i1.38-63"
+        }
+      ],
+      "supersedes": [],
+      "disputed_by": [],
+      "evidence": {
+        "source_status": "peer_reviewed",
+        "citation_verified": false,
+        "artifact_verified": {
+          "verified": false
+        },
+        "peer_reproduced": {
+          "reproduced": false
+        },
+        "formal_verified": {
+          "verified": false
+        }
+      },
+      "metrics": {
+        "type": "symmetric_rounds",
+        "rounds_attacked": 23,
+        "total_rounds": 32,
+        "log2_data": 74,
+        "log2_time": 94,
+        "time_unit": "abstract-reported (unverified)"
+      },
+      "notes": "Extracted from title and abstract only; year-level date approximation. Weak-key single-tweak differential attack on 23 rounds of CRAFT. It uses an equivalent Feistel-like description for a class of weak keys and works for 2^112 weak keys."
+    },
+    {
+      "id": "craft-128-paper-254212cfcaef461083693af7",
+      "target_id": "craft-128",
+      "title": "Weak Tweak-Keys for the CRAFT Block Cipher",
+      "goal": "key_recovery",
+      "attack_family": "related-tweakey-differential",
+      "setting": "Weak-key related-tweak differential attack on 26 rounds of CRAFT. It works for 2^108 weak keys.",
+      "claim_kind": "estimate",
+      "track": "mathematical",
+      "ai_assisted": false,
+      "date": "2022-01-01",
+      "authors": [
+        "Gregor Leander",
+        "Shahram Rasoolzadeh"
+      ],
+      "references": [
+        {
+          "title": "Weak Tweak-Keys for the CRAFT Block Cipher",
+          "url": "https://doi.org/10.46586/tosc.v2022.i1.38-63",
+          "authors": [
+            "Gregor Leander",
+            "Shahram Rasoolzadeh"
+          ],
+          "doi": "10.46586/tosc.v2022.i1.38-63"
+        }
+      ],
+      "supersedes": [],
+      "disputed_by": [],
+      "evidence": {
+        "source_status": "peer_reviewed",
+        "citation_verified": false,
+        "artifact_verified": {
+          "verified": false
+        },
+        "peer_reproduced": {
+          "reproduced": false
+        },
+        "formal_verified": {
+          "verified": false
+        }
+      },
+      "metrics": {
+        "type": "symmetric_rounds",
+        "rounds_attacked": 26,
+        "total_rounds": 32,
+        "log2_data": 73,
+        "log2_time": 105,
+        "time_unit": "abstract-reported (unverified)"
+      },
+      "notes": "Extracted from title and abstract only; year-level date approximation. Weak-key related-tweak differential attack on 26 rounds of CRAFT. It works for 2^108 weak keys."
+    },
+    {
+      "id": "craft-128-paper-c36cdb44778cea64d82b2a11",
+      "target_id": "craft-128",
+      "title": "New Properties of the Double Boomerang Connectivity Table",
+      "goal": "distinguisher",
+      "attack_family": "boomerang",
+      "setting": "Introduces a model to search for boomerang distinguishers with good cluster probabilities, based on new DBCT properties. Applied to CRAFT, it yields 9-round and 10-round boomerang distinguishers with higher probability than previous work.",
+      "claim_kind": "estimate",
+      "track": "mathematical",
+      "ai_assisted": false,
+      "date": "2022-01-01",
+      "authors": [
+        "Qianqian Yang",
+        "Ling Song",
+        "Siwei Sun",
+        "Danping Shi",
+        "Lei Hu"
+      ],
+      "references": [
+        {
+          "title": "New Properties of the Double Boomerang Connectivity Table",
+          "url": "https://doi.org/10.46586/tosc.v2022.i4.208-242",
+          "authors": [
+            "Qianqian Yang",
+            "Ling Song",
+            "Siwei Sun",
+            "Danping Shi",
+            "Lei Hu"
+          ],
+          "doi": "10.46586/tosc.v2022.i4.208-242"
+        }
+      ],
+      "supersedes": [],
+      "disputed_by": [],
+      "evidence": {
+        "source_status": "peer_reviewed",
+        "citation_verified": false,
+        "artifact_verified": {
+          "verified": false
+        },
+        "peer_reproduced": {
+          "reproduced": false
+        },
+        "formal_verified": {
+          "verified": false
+        }
+      },
+      "metrics": {
+        "type": "symmetric_rounds",
+        "rounds_attacked": 10,
+        "total_rounds": 32,
+        "log2_time": 0,
+        "time_unit": "abstract-reported (unverified)"
+      },
+      "notes": "Extracted from title and abstract only; year-level date approximation. Introduces a model to search for boomerang distinguishers with good cluster probabilities, based on new DBCT properties. Applied to CRAFT, it yields 9-round and 10-round boomerang distinguishers with higher probability than previous work."
+    },
+    {
+      "id": "craft-128-paper-7aeb6d9f9056826d2808048d",
+      "target_id": "craft-128",
+      "title": "Automatic Search of Meet-in-the-Middle Differential Fault Analysis on AES-like Ciphers",
+      "goal": "key_recovery",
+      "attack_family": "fault-injection",
+      "setting": "Formulates meet-in-the-middle differential fault analysis as MILP optimization models, achieving key-recovery DFA attacks on CRAFT and other AES-like ciphers with faults injected in 1 to 9 earlier rounds than previous attacks.",
+      "claim_kind": "estimate",
+      "track": "side_channel",
+      "ai_assisted": false,
+      "date": "2023-01-01",
+      "authors": [
+        "Qingyuan Yu",
+        "Xiaoyang Dong",
+        "Lingyue Qin",
+        "Yongze Kang",
+        "Keting Jia",
+        "Xiaoyun Wang",
+        "Guoyan Zhang"
+      ],
+      "references": [
+        {
+          "title": "Automatic Search of Meet-in-the-Middle Differential Fault Analysis on AES-like Ciphers",
+          "url": "https://doi.org/10.46586/tches.v2023.i4.1-31",
+          "authors": [
+            "Qingyuan Yu",
+            "Xiaoyang Dong",
+            "Lingyue Qin",
+            "Yongze Kang",
+            "Keting Jia",
+            "Xiaoyun Wang",
+            "Guoyan Zhang"
+          ],
+          "doi": "10.46586/tches.v2023.i4.1-31"
+        }
+      ],
+      "supersedes": [],
+      "disputed_by": [],
+      "evidence": {
+        "source_status": "peer_reviewed",
+        "citation_verified": false,
+        "artifact_verified": {
+          "verified": false
+        },
+        "peer_reproduced": {
+          "reproduced": false
+        },
+        "formal_verified": {
+          "verified": false
+        }
+      },
+      "metrics": {
+        "type": "pqc_security",
+        "gate_count_log2": 0,
+        "estimator_version": "Abstract-only side-channel extraction (unverified)"
+      },
+      "notes": "Extracted from title and abstract only; year-level date approximation. Formulates meet-in-the-middle differential fault analysis as MILP optimization models, achieving key-recovery DFA attacks on CRAFT and other AES-like ciphers with faults injected in 1 to 9 earlier rounds than previous attacks."
+    },
+    {
+      "id": "craft-128-paper-df4c574c907955b8ad494b67",
+      "target_id": "craft-128",
+      "title": "A Known-Plaintext Attack with Minimal Data Complexity on 25-Round CRAFT",
+      "goal": "key_recovery",
+      "attack_family": "meet-in-the-middle",
+      "setting": "Decomposes CRAFT into two loosely dependent halves and mounts a meet-in-the-middle known-plaintext key-recovery attack on up to 25 rounds using only two known plaintext-ciphertext pairs.",
+      "claim_kind": "estimate",
+      "track": "mathematical",
+      "ai_assisted": false,
+      "date": "2026-01-01",
+      "authors": [
+        "Eran Lambooij",
+        "Patrick Neumann"
+      ],
+      "references": [
+        {
+          "title": "A Known-Plaintext Attack with Minimal Data Complexity on 25-Round CRAFT",
+          "url": "https://doi.org/10.46586/tosc.v2026.i1.212-225",
+          "authors": [
+            "Eran Lambooij",
+            "Patrick Neumann"
+          ],
+          "doi": "10.46586/tosc.v2026.i1.212-225"
+        }
+      ],
+      "supersedes": [],
+      "disputed_by": [],
+      "evidence": {
+        "source_status": "peer_reviewed",
+        "citation_verified": false,
+        "artifact_verified": {
+          "verified": false
+        },
+        "peer_reproduced": {
+          "reproduced": false
+        },
+        "formal_verified": {
+          "verified": false
+        }
+      },
+      "metrics": {
+        "type": "symmetric_rounds",
+        "rounds_attacked": 25,
+        "total_rounds": 32,
+        "log2_data": 1,
+        "log2_time": 0,
+        "time_unit": "abstract-reported (unverified)"
+      },
+      "notes": "Extracted from title and abstract only; year-level date approximation. Decomposes CRAFT into two loosely dependent halves and mounts a meet-in-the-middle known-plaintext key-recovery attack on up to 25 rounds using only two known plaintext-ciphertext pairs."
+    }
+  ],
+  "frontiers": [
+    {
+      "id": "craft-128-single-tweak-beyond-18-rounds",
+      "target_id": "craft-128",
+      "title": "Single-key, single-tweak attacks beyond 18 rounds of CRAFT",
+      "description": "Within the designers' security model the best attack is the 18-round single-tweak rectangle attack (2^101.7 time); the full-round break needs related keys. Reaching 19 or more rounds without related keys remains open.",
+      "references": [
+        {
+          "title": "Improved Rectangle Attacks on SKINNY and CRAFT",
+          "url": "https://doi.org/10.46586/tosc.v2021.i2.140-198",
+          "authors": [
+            "Hosein Hadipour",
+            "Nasour Bagheri",
+            "Ling Song"
+          ],
+          "quote_location": "IACR ToSC 2021"
+        },
+        {
+          "title": "Related-key Differential Cryptanalysis of Full Round CRAFT",
+          "url": "https://eprint.iacr.org/2019/932",
+          "authors": [
+            "Muhammad ElSheikh",
+            "Amr M. Youssef"
+          ],
+          "eprint_id": "2019/932",
+          "doi": "10.1007/978-3-030-35869-3_6",
+          "quote_location": "SPACE 2019 / ePrint 2019/932"
+        }
+      ]
+    }
+  ],
+  "dead_ends": [],
+  "lifecycle_stage": "peer_reviewed"
+}

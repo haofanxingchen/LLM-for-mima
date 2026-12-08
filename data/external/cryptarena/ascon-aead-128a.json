@@ -1,0 +1,137 @@
+{
+  "id": "ascon-aead-128a",
+  "name": "Ascon-AEAD128a",
+  "family_id": "ascon",
+  "description": "Ascon-AEAD128a, the high-throughput variant of the Ascon AEAD family in NIST SP 800-232: 128-bit key, nonce and tag, 128-bit rate, 12 rounds for initialization and finalization and 8 rounds per intermediate block. Attack and bound records here are estimates; empty lists would mean not yet curated, not absence of attacks.",
+  "status": "intact",
+  "built_on": "ascon-p",
+  "parameters": {
+    "key_bits": 128,
+    "nonce_bits": 128,
+    "tag_bits": 128,
+    "rate_bits": 128,
+    "initial_final_rounds": 12,
+    "intermediate_rounds": 8,
+    "standard": "NIST SP 800-232 (2025)"
+  },
+  "references": [
+    {
+      "title": "SP 800-232: Ascon-Based Lightweight Cryptography Standards for Constrained Devices",
+      "url": "https://doi.org/10.6028/NIST.SP.800-232",
+      "authors": [
+        "Meltem Sönmez Turan",
+        "Kerry McKay",
+        "Jinkeon Kang",
+        "John Kelsey",
+        "Donghoon Chang"
+      ],
+      "doi": "10.6028/NIST.SP.800-232",
+      "quote_location": "Ascon-AEAD128a parameter set"
+    }
+  ],
+  "kats": [],
+  "attacks": [
+    {
+      "id": "ascon-aead-128a-nonce-respecting-security-bound",
+      "target_id": "ascon-aead-128a",
+      "title": "Nonce-respecting 128-bit AEAD security bound for Ascon-AEAD128a",
+      "goal": "security-bound",
+      "attack_family": "provable-security-analysis",
+      "setting": "Nonce-respecting AEAD security of Ascon-AEAD128a with 128-bit key, nonce and tag, a 128-bit rate, 12-round initialization and finalization, and 8-round intermediate permutations on the 320-bit state",
+      "claim_kind": "estimate",
+      "track": "mathematical",
+      "date": "2025-08-01",
+      "authors": [
+        "Christoph Dobraunig",
+        "Maria Eichlseder",
+        "Florian Mendel",
+        "Martin Schläffer"
+      ],
+      "references": [
+        {
+          "title": "SP 800-232: Ascon-Based Lightweight Cryptography Standards for Constrained Devices",
+          "url": "https://doi.org/10.6028/NIST.SP.800-232",
+          "authors": [
+            "Meltem Sönmez Turan",
+            "Kerry McKay",
+            "Jinkeon Kang",
+            "John Kelsey",
+            "Donghoon Chang"
+          ],
+          "doi": "10.6028/NIST.SP.800-232",
+          "quote_location": "Ascon-AEAD128a parameter set and security claims"
+        }
+      ],
+      "supersedes": [],
+      "disputed_by": [],
+      "evidence": {
+        "source_status": "standard_report",
+        "citation_verified": false,
+        "artifact_verified": {
+          "verified": false
+        },
+        "peer_reproduced": {
+          "reproduced": false
+        },
+        "formal_verified": {
+          "verified": false
+        }
+      },
+      "metrics": {
+        "type": "pqc_security",
+        "classical_core_svp_bits": 128,
+        "estimator_version": "Nonce-respecting AEAD security level claimed for Ascon-AEAD128a (not a Core-SVP estimate)"
+      },
+      "notes": "classical_core_svp_bits stores the 128-bit security level claimed by the standard. Month-level date approximation. Reduced-round permutation results for Ascon are not transcribed here."
+    },
+    {
+      "id": "ascon-aead-128a-paper-0ec95edb5c872ba59c7af79f",
+      "target_id": "ascon-aead-128a",
+      "title": "Improved Conditional Cube Attacks on Ascon AEADs in Nonce-Respecting Settings",
+      "goal": "key_recovery",
+      "attack_family": "conditional-cube",
+      "setting": "Conditional cube key-recovery attack on 7-round Ascon-128a using a break-fix strategy in the nonce-respecting setting.",
+      "claim_kind": "estimate",
+      "track": "mathematical",
+      "ai_assisted": false,
+      "date": "2024-01-01",
+      "authors": [
+        "Kai Hu"
+      ],
+      "references": [
+        {
+          "title": "Improved Conditional Cube Attacks on Ascon AEADs in Nonce-Respecting Settings",
+          "url": "https://doi.org/10.46586/tosc.v2024.i2.118-140",
+          "authors": [
+            "Kai Hu"
+          ],
+          "doi": "10.46586/tosc.v2024.i2.118-140"
+        }
+      ],
+      "supersedes": [],
+      "disputed_by": [],
+      "evidence": {
+        "source_status": "peer_reviewed",
+        "citation_verified": false,
+        "artifact_verified": {
+          "verified": false
+        },
+        "peer_reproduced": {
+          "reproduced": false
+        },
+        "formal_verified": {
+          "verified": false
+        }
+      },
+      "metrics": {
+        "type": "pqc_security",
+        "gate_count_log2": 0,
+        "estimator_version": "Abstract-only extraction (unverified)"
+      },
+      "notes": "Extracted from title and abstract only; year-level date approximation. Conditional cube key-recovery attack on 7-round Ascon-128a using a break-fix strategy in the nonce-respecting setting."
+    }
+  ],
+  "frontiers": [],
+  "dead_ends": [],
+  "lifecycle_stage": "standardized"
+}

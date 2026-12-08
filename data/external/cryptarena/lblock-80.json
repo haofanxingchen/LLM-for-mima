@@ -1,0 +1,340 @@
+{
+  "id": "lblock-80",
+  "name": "LBlock-80",
+  "family_id": "lblock",
+  "description": "LBlock with a 64-bit block, 80-bit key, and 32 generalized-Feistel rounds. The best listed attack is a 23-round impossible differential at 2^75.36 time.",
+  "status": "intact",
+  "parameters": {
+    "block_bits": 64,
+    "key_bits": 80,
+    "rounds": 32,
+    "structure": "generalized_Feistel"
+  },
+  "references": [
+    {
+      "title": "LBlock: A Lightweight Block Cipher",
+      "url": "https://doi.org/10.1007/978-3-642-21554-4_19",
+      "authors": [
+        "Wenling Wu",
+        "Lei Zhang"
+      ],
+      "doi": "10.1007/978-3-642-21554-4_19",
+      "quote_location": "ACNS 2011"
+    },
+    {
+      "title": "Scrutinizing and Improving Impossible Differential Attacks: Applications to CLEFIA, Camellia, LBlock and Simon",
+      "url": "https://eprint.iacr.org/2014/699",
+      "authors": [
+        "Christina Boura",
+        "María Naya-Plasencia",
+        "Valentin Suder"
+      ],
+      "eprint_id": "2014/699",
+      "quote_location": "ASIACRYPT 2014 / JoC 2018 / ePrint 2014/699"
+    }
+  ],
+  "kats": [],
+  "attacks": [
+    {
+      "id": "lblock-80-boura-2014-23r-impdiff",
+      "target_id": "lblock-80",
+      "title": "23-round impossible differential attack on LBlock-80",
+      "goal": "key-recovery",
+      "attack_family": "impossible-differential",
+      "setting": "Single-key impossible differential attack on 23 of 32 rounds",
+      "claim_kind": "estimate",
+      "track": "mathematical",
+      "date": "2014-12-07",
+      "authors": [
+        "Christina Boura",
+        "María Naya-Plasencia",
+        "Valentin Suder"
+      ],
+      "references": [
+        {
+          "title": "Scrutinizing and Improving Impossible Differential Attacks: Applications to CLEFIA, Camellia, LBlock and Simon",
+          "url": "https://eprint.iacr.org/2014/699",
+          "authors": [
+            "Christina Boura",
+            "María Naya-Plasencia",
+            "Valentin Suder"
+          ],
+          "eprint_id": "2014/699",
+          "quote_location": "ASIACRYPT 2014 / JoC 2018 / ePrint 2014/699"
+        }
+      ],
+      "supersedes": [],
+      "disputed_by": [],
+      "evidence": {
+        "source_status": "peer_reviewed",
+        "citation_verified": false,
+        "artifact_verified": {
+          "verified": false
+        },
+        "peer_reproduced": {
+          "reproduced": false
+        },
+        "formal_verified": {
+          "verified": false
+        }
+      },
+      "metrics": {
+        "type": "symmetric_rounds",
+        "rounds_attacked": 23,
+        "total_rounds": 32,
+        "log2_data": 59,
+        "log2_time": 75.36,
+        "time_unit": "23-round LBlock encryptions"
+      }
+    },
+    {
+      "id": "lblock-80-paper-b3644a1f45fa4e2d04b6f24f",
+      "target_id": "lblock-80",
+      "title": "Improved method of searching for boomerang distinguishers on Feistel structures–applications to WARP, TWINE, LBlock, LBlock-s, and ALLPC",
+      "goal": "distinguisher",
+      "attack_family": "boomerang",
+      "setting": "Applies an improved search method for boomerang distinguishers to the Feistel block cipher LBlock.",
+      "claim_kind": "estimate",
+      "track": "mathematical",
+      "ai_assisted": false,
+      "date": "2025-01-01",
+      "authors": [
+        "Yanyan Zhou",
+        "Senpeng Wang",
+        "Yunong Wu",
+        "Bin Hu"
+      ],
+      "references": [
+        {
+          "title": "Improved method of searching for boomerang distinguishers on Feistel structures–applications to WARP, TWINE, LBlock, LBlock-s, and ALLPC",
+          "url": "https://doi.org/10.1007/s10623-025-01639-3",
+          "authors": [
+            "Yanyan Zhou",
+            "Senpeng Wang",
+            "Yunong Wu",
+            "Bin Hu"
+          ],
+          "doi": "10.1007/s10623-025-01639-3"
+        }
+      ],
+      "supersedes": [],
+      "disputed_by": [],
+      "evidence": {
+        "source_status": "peer_reviewed",
+        "citation_verified": false,
+        "artifact_verified": {
+          "verified": false
+        },
+        "peer_reproduced": {
+          "reproduced": false
+        },
+        "formal_verified": {
+          "verified": false
+        }
+      },
+      "metrics": {
+        "type": "symmetric_rounds",
+        "rounds_attacked": 1,
+        "total_rounds": 32,
+        "log2_time": 0,
+        "time_unit": "abstract-reported (unverified)"
+      },
+      "notes": "Extracted from title and abstract only; year-level date approximation. Applies an improved search method for boomerang distinguishers to the Feistel block cipher LBlock."
+    },
+    {
+      "id": "lblock-80-paper-2393316a789e5da47d6f2caf",
+      "target_id": "lblock-80",
+      "title": "Revisiting Differential-Linear Attacks via a Boomerang Perspective with Application to AES, Ascon, CLEFIA, SKINNY, PRESENT, KNOT, TWINE, WARP, LBlock, Simeck, and SERPENT",
+      "goal": "distinguisher",
+      "attack_family": "differential-linear",
+      "setting": "Applies differential-linear cryptanalysis from a boomerang perspective to LBlock.",
+      "claim_kind": "estimate",
+      "track": "mathematical",
+      "ai_assisted": false,
+      "date": "2024-01-01",
+      "authors": [
+        "Hosein Hadipour",
+        "Patrick Derbez",
+        "Maria Eichlseder"
+      ],
+      "references": [
+        {
+          "title": "Revisiting Differential-Linear Attacks via a Boomerang Perspective with Application to AES, Ascon, CLEFIA, SKINNY, PRESENT, KNOT, TWINE, WARP, LBlock, Simeck, and SERPENT",
+          "url": "https://doi.org/10.1007/978-3-031-68385-5_2",
+          "authors": [
+            "Hosein Hadipour",
+            "Patrick Derbez",
+            "Maria Eichlseder"
+          ],
+          "doi": "10.1007/978-3-031-68385-5_2"
+        }
+      ],
+      "supersedes": [],
+      "disputed_by": [],
+      "evidence": {
+        "source_status": "peer_reviewed",
+        "citation_verified": false,
+        "artifact_verified": {
+          "verified": false
+        },
+        "peer_reproduced": {
+          "reproduced": false
+        },
+        "formal_verified": {
+          "verified": false
+        }
+      },
+      "metrics": {
+        "type": "symmetric_rounds",
+        "rounds_attacked": 1,
+        "total_rounds": 32,
+        "log2_time": 0,
+        "time_unit": "abstract-reported (unverified)"
+      },
+      "notes": "Extracted from title and abstract only; year-level date approximation. Applies differential-linear cryptanalysis from a boomerang perspective to LBlock."
+    },
+    {
+      "id": "lblock-80-paper-f684a2e86f9d7fc987b2e091",
+      "target_id": "lblock-80",
+      "title": "Links between Quantum Distinguishers Based on Simon’s Algorithm and Truncated Differentials",
+      "goal": "distinguisher",
+      "attack_family": "quantum-hidden-shift",
+      "setting": "An 8-round quantum distinguisher for LBlock is constructed using Simon's algorithm by deriving periodic functions from probability-1 truncated differentials.",
+      "claim_kind": "estimate",
+      "track": "mathematical",
+      "ai_assisted": false,
+      "date": "2024-01-01",
+      "authors": [
+        "Zejun Xiang",
+        "Xiaoyu Wang",
+        "Bo Yu",
+        "Bing Sun",
+        "Shasha Zhang",
+        "Xiangyong Zeng",
+        "Xuan Shen",
+        "Nian Li"
+      ],
+      "references": [
+        {
+          "title": "Links between Quantum Distinguishers Based on Simon’s Algorithm and Truncated Differentials",
+          "url": "https://doi.org/10.46586/tosc.v2024.i2.296-321",
+          "authors": [
+            "Zejun Xiang",
+            "Xiaoyu Wang",
+            "Bo Yu",
+            "Bing Sun",
+            "Shasha Zhang",
+            "Xiangyong Zeng",
+            "Xuan Shen",
+            "Nian Li"
+          ],
+          "doi": "10.46586/tosc.v2024.i2.296-321"
+        }
+      ],
+      "supersedes": [],
+      "disputed_by": [],
+      "evidence": {
+        "source_status": "peer_reviewed",
+        "citation_verified": false,
+        "artifact_verified": {
+          "verified": false
+        },
+        "peer_reproduced": {
+          "reproduced": false
+        },
+        "formal_verified": {
+          "verified": false
+        }
+      },
+      "metrics": {
+        "type": "symmetric_rounds",
+        "rounds_attacked": 8,
+        "total_rounds": 32,
+        "log2_time": 0,
+        "time_unit": "abstract-reported (unverified)"
+      },
+      "notes": "Extracted from title and abstract only; year-level date approximation. An 8-round quantum distinguisher for LBlock is constructed using Simon's algorithm by deriving periodic functions from probability-1 truncated differentials."
+    },
+    {
+      "id": "lblock-80-paper-6a9e682f136d8af8f949abd0",
+      "target_id": "lblock-80",
+      "title": "A Framework for the Analysis and Evaluation of Algebraic Fault Attacks on Lightweight Block Ciphers",
+      "goal": "key_recovery",
+      "attack_family": "fault-injection",
+      "setting": "Applies algebraic fault analysis (AFA) to LBlock under encryption, key scheduling, and round-number/counter fault models, recovering the master key with a single fault injection.",
+      "claim_kind": "estimate",
+      "track": "side_channel",
+      "ai_assisted": false,
+      "date": "2016-01-01",
+      "authors": [
+        "Fan Zhang",
+        "Shize Guo",
+        "Xinjie Zhao",
+        "Tao Wang",
+        "Jian Yang",
+        "Francois-Xavier Standaert",
+        "Dawu Gu"
+      ],
+      "references": [
+        {
+          "title": "A Framework for the Analysis and Evaluation of Algebraic Fault Attacks on Lightweight Block Ciphers",
+          "url": "https://doi.org/10.1109/tifs.2016.2516905",
+          "authors": [
+            "Fan Zhang",
+            "Shize Guo",
+            "Xinjie Zhao",
+            "Tao Wang",
+            "Jian Yang",
+            "Francois-Xavier Standaert",
+            "Dawu Gu"
+          ],
+          "doi": "10.1109/tifs.2016.2516905"
+        }
+      ],
+      "supersedes": [],
+      "disputed_by": [],
+      "evidence": {
+        "source_status": "peer_reviewed",
+        "citation_verified": false,
+        "artifact_verified": {
+          "verified": false
+        },
+        "peer_reproduced": {
+          "reproduced": false
+        },
+        "formal_verified": {
+          "verified": false
+        }
+      },
+      "metrics": {
+        "type": "pqc_security",
+        "gate_count_log2": 0,
+        "estimator_version": "Abstract-only side-channel extraction (unverified)"
+      },
+      "notes": "Extracted from title and abstract only; year-level date approximation. Applies algebraic fault analysis (AFA) to LBlock under encryption, key scheduling, and round-number/counter fault models, recovering the master key with a single fault injection."
+    }
+  ],
+  "frontiers": [
+    {
+      "id": "lblock-80-beyond-23-rounds",
+      "target_id": "lblock-80",
+      "title": "Attacks beyond 23 rounds of LBlock-80",
+      "description": "The impossible differential attack on LBlock-80 covers 23 of 32 rounds at 2^75.36 time and 2^59 data; reaching 24 or more rounds below exhaustive search remains open.",
+      "references": [
+        {
+          "title": "Scrutinizing and Improving Impossible Differential Attacks: Applications to CLEFIA, Camellia, LBlock and Simon",
+          "url": "https://eprint.iacr.org/2014/699",
+          "authors": [
+            "Christina Boura",
+            "María Naya-Plasencia",
+            "Valentin Suder"
+          ],
+          "eprint_id": "2014/699",
+          "quote_location": "ASIACRYPT 2014 / JoC 2018 / ePrint 2014/699"
+        }
+      ]
+    }
+  ],
+  "dead_ends": [],
+  "lifecycle_stage": "peer_reviewed"
+}

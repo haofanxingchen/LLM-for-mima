@@ -1,0 +1,290 @@
+{
+  "id": "piccolo-80",
+  "name": "Piccolo-80",
+  "family_id": "piccolo",
+  "description": "Piccolo with a 64-bit block, 80-bit key and 25 generalized-Feistel rounds. Intact: full-round biclique key recovery costs 2^79.34 time with 2^48 chosen plaintexts, a marginal speedup over exhaustive search; the best non-biclique attack is a 14-round MITM at 2^64 time.",
+  "status": "intact",
+  "parameters": {
+    "block_bits": 64,
+    "key_bits": 80,
+    "rounds": 25,
+    "structure": "generalized Feistel (4 branches)"
+  },
+  "references": [
+    {
+      "title": "Piccolo: An Ultra-Lightweight Blockcipher",
+      "url": "https://dblp.org/search?q=Piccolo:+An+Ultra-Lightweight+Blockcipher",
+      "authors": [
+        "Kyoji Shibutani",
+        "Takanori Isobe",
+        "Harunaga Hiwatari",
+        "Atsushi Mitsuda",
+        "Toru Akishita",
+        "Taizo Shirai"
+      ],
+      "quote_location": "CHES 2011; 64-bit block, 80-bit key, 25-round generalized Feistel"
+    }
+  ],
+  "kats": [],
+  "attacks": [
+    {
+      "id": "piccolo-80-song-2013-full-biclique",
+      "target_id": "piccolo-80",
+      "title": "Full 25-round Piccolo-80 biclique key recovery (2^79.34 time, 2^48 CP)",
+      "goal": "key-recovery",
+      "attack_family": "biclique",
+      "setting": "Biclique key recovery on the full 25-round Piccolo-80 at 2^79.34 time with 2^48 chosen plaintexts",
+      "claim_kind": "estimate",
+      "track": "mathematical",
+      "date": "2013-02-01",
+      "authors": [
+        "Junghwan Song",
+        "Kwanhyung Lee",
+        "Hwanjin Lee"
+      ],
+      "references": [
+        {
+          "title": "Biclique cryptanalysis of full Piccolo (Song–Lee–Lee, IJCM 2013)",
+          "url": "https://doi.org/10.1080/00207160.2013.767445",
+          "authors": [
+            "Junghwan Song",
+            "Kwanhyung Lee",
+            "Hwanjin Lee"
+          ],
+          "doi": "10.1080/00207160.2013.767445",
+          "quote_location": "International Journal of Computer Mathematics 2013 (full Piccolo-80, 2^79.34 time, 2^48 CP)"
+        },
+        {
+          "title": "Biclique Cryptanalysis of Lightweight Block Ciphers PRESENT, Piccolo and LED",
+          "url": "https://eprint.iacr.org/2012/621",
+          "authors": [
+            "Kitae Jeong",
+            "HyungChul Kang",
+            "Changhoon Lee",
+            "Jaechul Sung",
+            "Seokhie Hong"
+          ],
+          "eprint_id": "2012/621",
+          "quote_location": "ePrint 2012/621"
+        },
+        {
+          "title": "Piccolo: An Ultra-Lightweight Blockcipher",
+          "url": "https://dblp.org/search?q=Piccolo:+An+Ultra-Lightweight+Blockcipher",
+          "authors": [
+            "Kyoji Shibutani",
+            "Takanori Isobe",
+            "Harunaga Hiwatari",
+            "Atsushi Mitsuda",
+            "Toru Akishita",
+            "Taizo Shirai"
+          ],
+          "quote_location": "CHES 2011; 64-bit block, 80-bit key, 25-round generalized Feistel"
+        }
+      ],
+      "supersedes": [],
+      "disputed_by": [],
+      "evidence": {
+        "source_status": "peer_reviewed",
+        "citation_verified": false,
+        "artifact_verified": {
+          "verified": false
+        },
+        "peer_reproduced": {
+          "reproduced": false
+        },
+        "formal_verified": {
+          "verified": false
+        }
+      },
+      "metrics": {
+        "type": "symmetric_rounds",
+        "rounds_attacked": 25,
+        "total_rounds": 25,
+        "log2_data": 48,
+        "log2_time": 79.34,
+        "time_unit": "Piccolo-80 encryptions"
+      },
+      "notes": "Biclique attacks give only a marginal speedup over the 2^80 exhaustive search and do not threaten practical security. Jeong et al. (ePrint 2012/621) report a concurrent full-round biclique result. Given names and the descriptive title of the IJCM paper come from secondary listings. Date approximates the 2013 IJCM online publication."
+    },
+    {
+      "id": "piccolo-80-tolba-2015-14-round-mitm",
+      "target_id": "piccolo-80",
+      "title": "14-round Piccolo-80 meet-in-the-middle key recovery",
+      "goal": "key-recovery",
+      "attack_family": "meet-in-the-middle",
+      "setting": "Meet-in-the-middle key recovery on 14 of 25 Piccolo-80 rounds with 2^32 chosen plaintexts, 2^64 time and 2^64 blocks of memory",
+      "claim_kind": "estimate",
+      "track": "mathematical",
+      "date": "2015-09-10",
+      "authors": [
+        "Mohamed Tolba",
+        "Ahmed Abdelkhalek",
+        "Amr M. Youssef"
+      ],
+      "references": [
+        {
+          "title": "Meet-in-the-Middle Attacks on Reduced Round Piccolo",
+          "url": "https://doi.org/10.1007/978-3-319-29078-2_1",
+          "authors": [
+            "Mohamed Tolba",
+            "Ahmed Abdelkhalek",
+            "Amr M. Youssef"
+          ],
+          "doi": "10.1007/978-3-319-29078-2_1",
+          "quote_location": "LightSec 2015 (14-round Piccolo-80, 2^32 CP, 2^64 time, 2^64 blocks)"
+        },
+        {
+          "title": "Piccolo: An Ultra-Lightweight Blockcipher",
+          "url": "https://dblp.org/search?q=Piccolo:+An+Ultra-Lightweight+Blockcipher",
+          "authors": [
+            "Kyoji Shibutani",
+            "Takanori Isobe",
+            "Harunaga Hiwatari",
+            "Atsushi Mitsuda",
+            "Toru Akishita",
+            "Taizo Shirai"
+          ],
+          "quote_location": "CHES 2011; 64-bit block, 80-bit key, 25-round generalized Feistel"
+        }
+      ],
+      "supersedes": [],
+      "disputed_by": [],
+      "evidence": {
+        "source_status": "peer_reviewed",
+        "citation_verified": false,
+        "artifact_verified": {
+          "verified": false
+        },
+        "peer_reproduced": {
+          "reproduced": false
+        },
+        "formal_verified": {
+          "verified": false
+        }
+      },
+      "metrics": {
+        "type": "symmetric_rounds",
+        "rounds_attacked": 14,
+        "total_rounds": 25,
+        "log2_data": 32,
+        "log2_time": 64,
+        "log2_memory": 64,
+        "time_unit": "Piccolo-80 encryptions (memory 2^64 64-bit blocks)"
+      },
+      "notes": "Best non-biclique round count indexed for Piccolo-80. Date approximates LightSec 2015."
+    },
+    {
+      "id": "piccolo-80-azimi-2014-13-round-impossible-differential",
+      "target_id": "piccolo-80",
+      "title": "13-round impossible differential attack on Piccolo-80 with whitening",
+      "goal": "key-recovery",
+      "attack_family": "impossible-differential",
+      "setting": "Impossible differential key recovery on 13 of 25 Piccolo-80 rounds including the whitening keys",
+      "claim_kind": "estimate",
+      "track": "mathematical",
+      "date": "2014-09-03",
+      "authors": [
+        "Seyyed Arash Azimi",
+        "Zahra Ahmadian",
+        "Javad Mohajeri",
+        "Mohammad Reza Aref"
+      ],
+      "references": [
+        {
+          "title": "Impossible differential cryptanalysis of Piccolo lightweight block cipher",
+          "url": "https://doi.org/10.1109/ISCISC.2014.6994028",
+          "authors": [
+            "Seyyed Arash Azimi",
+            "Zahra Ahmadian",
+            "Javad Mohajeri",
+            "Mohammad Reza Aref"
+          ],
+          "doi": "10.1109/ISCISC.2014.6994028",
+          "quote_location": "ISCISC 2014 (13-round Piccolo-80 with whitening)"
+        },
+        {
+          "title": "Piccolo: An Ultra-Lightweight Blockcipher",
+          "url": "https://dblp.org/search?q=Piccolo:+An+Ultra-Lightweight+Blockcipher",
+          "authors": [
+            "Kyoji Shibutani",
+            "Takanori Isobe",
+            "Harunaga Hiwatari",
+            "Atsushi Mitsuda",
+            "Toru Akishita",
+            "Taizo Shirai"
+          ],
+          "quote_location": "CHES 2011; 64-bit block, 80-bit key, 25-round generalized Feistel"
+        }
+      ],
+      "supersedes": [],
+      "disputed_by": [],
+      "evidence": {
+        "source_status": "peer_reviewed",
+        "citation_verified": false,
+        "artifact_verified": {
+          "verified": false
+        },
+        "peer_reproduced": {
+          "reproduced": false
+        },
+        "formal_verified": {
+          "verified": false
+        }
+      },
+      "metrics": {
+        "type": "symmetric_rounds",
+        "rounds_attacked": 13,
+        "total_rounds": 25,
+        "log2_time": 80,
+        "time_unit": "Piccolo-80 encryptions (conservative exhaustive-search upper bound; exact cost not transcribed)"
+      },
+      "notes": "log2_time: 80 is a conservative exhaustive-search upper bound; the exact data and time figures were not transcribed. Date approximates ISCISC 2014."
+    }
+  ],
+  "frontiers": [
+    {
+      "id": "piccolo-80-non-biclique-gap",
+      "target_id": "piccolo-80",
+      "title": "Non-biclique attacks beyond 14 rounds of Piccolo-80",
+      "description": "Full-round Piccolo-80 falls only to biclique search at 2^79.34, a 2^0.66 speedup that does not reflect structural weakness. The best structural attacks reach 14 rounds (MITM, 2^64 time) and 13 rounds (impossible differential), leaving 11 rounds of margin; extending non-biclique attacks substantially further remains open.",
+      "references": [
+        {
+          "title": "Meet-in-the-Middle Attacks on Reduced Round Piccolo",
+          "url": "https://doi.org/10.1007/978-3-319-29078-2_1",
+          "authors": [
+            "Mohamed Tolba",
+            "Ahmed Abdelkhalek",
+            "Amr M. Youssef"
+          ],
+          "doi": "10.1007/978-3-319-29078-2_1",
+          "quote_location": "LightSec 2015 (14-round Piccolo-80, 2^32 CP, 2^64 time, 2^64 blocks)"
+        },
+        {
+          "title": "Impossible differential cryptanalysis of Piccolo lightweight block cipher",
+          "url": "https://doi.org/10.1109/ISCISC.2014.6994028",
+          "authors": [
+            "Seyyed Arash Azimi",
+            "Zahra Ahmadian",
+            "Javad Mohajeri",
+            "Mohammad Reza Aref"
+          ],
+          "doi": "10.1109/ISCISC.2014.6994028",
+          "quote_location": "ISCISC 2014 (13-round Piccolo-80 with whitening)"
+        },
+        {
+          "title": "Biclique cryptanalysis of full Piccolo (Song–Lee–Lee, IJCM 2013)",
+          "url": "https://doi.org/10.1080/00207160.2013.767445",
+          "authors": [
+            "Junghwan Song",
+            "Kwanhyung Lee",
+            "Hwanjin Lee"
+          ],
+          "doi": "10.1080/00207160.2013.767445",
+          "quote_location": "International Journal of Computer Mathematics 2013 (full Piccolo-80, 2^79.34 time, 2^48 CP)"
+        }
+      ]
+    }
+  ],
+  "dead_ends": [],
+  "lifecycle_stage": "peer_reviewed"
+}

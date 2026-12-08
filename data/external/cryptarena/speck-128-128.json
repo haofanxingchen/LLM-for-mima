@@ -1,0 +1,142 @@
+{
+  "id": "speck-128-128",
+  "name": "Speck128/128",
+  "family_id": "simon-speck",
+  "description": "ARX lightweight block cipher from the SPECK family with a 128-bit block (two 64-bit words), 128-bit key, and 32 rounds.",
+  "status": "intact",
+  "parameters": {
+    "block_bits": 128,
+    "key_bits": 128,
+    "rounds": 32,
+    "word_bits": 64
+  },
+  "references": [
+    {
+      "title": "The SIMON and SPECK Families of Lightweight Block Ciphers",
+      "url": "https://eprint.iacr.org/2013/404",
+      "authors": [
+        "Ray Beaulieu",
+        "Douglas Shors",
+        "Jason Smith",
+        "Stefan Treatman-Clark",
+        "Bryan Weeks",
+        "Louis Wingers"
+      ],
+      "eprint_id": "2013/404",
+      "quote_location": "Section 4.1 (Speck128/128 specification)"
+    }
+  ],
+  "kats": [],
+  "attacks": [
+    {
+      "id": "speck-128-128-song-2016-diff",
+      "target_id": "speck-128-128",
+      "title": "23-round differential attack on Speck128/128",
+      "goal": "key-recovery",
+      "attack_family": "differential",
+      "setting": "Single-key chosen-plaintext setting using automated characteristic search and differential clustering",
+      "claim_kind": "record",
+      "track": "mathematical",
+      "date": "2016-03-01",
+      "authors": [
+        "Ling Song",
+        "Zhangjie Huang",
+        "Qianqian Yang"
+      ],
+      "references": [
+        {
+          "title": "Automatic Differential Analysis of ARX Block Ciphers with Application to SPECK and LEA",
+          "url": "https://eprint.iacr.org/2016/209",
+          "authors": [
+            "Ling Song",
+            "Zhangjie Huang",
+            "Qianqian Yang"
+          ],
+          "eprint_id": "2016/209",
+          "doi": "10.1007/978-3-319-40367-0_24",
+          "quote_location": "ACISP 2016, LNCS 9723, pp. 379-394 (23-round Speck128/128 attack)"
+        }
+      ],
+      "supersedes": [],
+      "disputed_by": [],
+      "evidence": {
+        "source_status": "peer_reviewed",
+        "citation_verified": false,
+        "artifact_verified": {
+          "verified": false
+        },
+        "peer_reproduced": {
+          "reproduced": false
+        },
+        "formal_verified": {
+          "verified": false
+        }
+      },
+      "metrics": {
+        "type": "symmetric_rounds",
+        "rounds_attacked": 23,
+        "total_rounds": 32,
+        "log2_data": 125.35,
+        "log2_time": 125.35,
+        "time_unit": "23-round Speck128/128 encryptions"
+      },
+      "notes": "Extends Dinur's 22-round differential key recovery (ePrint 2014/320, SAC 2014) to 23 of 32 rounds by incorporating differential clustering effects. Memory cost omitted because unit/exponent formatting was not independently verified."
+    }
+  ],
+  "frontiers": [
+    {
+      "id": "speck-128-128-beyond-23-rounds",
+      "target_id": "speck-128-128",
+      "title": "Advancing differential cryptanalysis beyond 23 of 32 rounds",
+      "description": "Automated differential analysis with multi-characteristic clustering reaches 23 of 32 rounds on Speck128/128 at 2^125.35 chosen plaintexts and 2^125.35 time, leaving a 9-round margin and very little headroom below the 2^128 block and key limits.",
+      "references": [
+        {
+          "title": "Automatic Differential Analysis of ARX Block Ciphers with Application to SPECK and LEA",
+          "url": "https://eprint.iacr.org/2016/209",
+          "authors": [
+            "Ling Song",
+            "Zhangjie Huang",
+            "Qianqian Yang"
+          ],
+          "eprint_id": "2016/209",
+          "doi": "10.1007/978-3-319-40367-0_24",
+          "quote_location": "ACISP 2016, LNCS 9723, pp. 379-394"
+        }
+      ]
+    }
+  ],
+  "dead_ends": [
+    {
+      "id": "speck-128-128-single-trail-20r-barrier",
+      "target_id": "speck-128-128",
+      "title": "Single differential characteristic probability decay past 20 rounds",
+      "description": "Individual differential characteristics for Speck128/128 drop below the 2^-128 distinguishing threshold after 20 rounds; exceeding 20-round distinguishers requires evaluating multi-trail differential clustering alongside subkey-guessing extensions.",
+      "scope": "Single-key differential characteristic search on 64-bit-word Speck128/128.",
+      "references": [
+        {
+          "title": "Improved Differential Cryptanalysis of Round-Reduced Speck",
+          "url": "https://eprint.iacr.org/2014/320",
+          "authors": [
+            "Itai Dinur"
+          ],
+          "eprint_id": "2014/320",
+          "quote_location": "SAC 2014; Speck128/128 20-round trail bound"
+        }
+      ],
+      "evidence": {
+        "source_status": "peer_reviewed",
+        "citation_verified": false,
+        "artifact_verified": {
+          "verified": false
+        },
+        "peer_reproduced": {
+          "reproduced": false
+        },
+        "formal_verified": {
+          "verified": false
+        }
+      }
+    }
+  ],
+  "lifecycle_stage": "peer_reviewed"
+}

@@ -71,12 +71,19 @@
 
 | 任务 | 字段 | 优先级 | 状态 |
 | --- | --- | --- | --- |
-| 最佳区分器表 | 最高轮数、差分概率/线性相关/积分平衡比特、单/相关密钥、出处 | P0 | 进行中 |
-| 最佳密钥恢复表 | 算法版本、总轮数 vs 攻破轮数、方法、Time/Data/Memory（2^x）、攻击模型、出处 | P0 | 待开始 |
-| Hash 攻击表 | 总步数 vs 攻破步数、碰撞/半自由/自由/原像/第二原像、方法、复杂度、出处 | P1 | 进行中 |
-| 质量复核 | 每条 `verified=true` 必须有原文页码/表格/DOI | P0 | 待开始 |
+| 最佳区分器表 | 最高轮数、差分概率/线性相关/积分平衡比特、单/相关密钥、出处 | P0 | 已建立 117 条记录，持续补录 |
+| 最佳密钥恢复表 | 算法版本、总轮数 vs 攻破轮数、方法、Time/Data/Memory（2^x）、攻击模型、出处 | P0 | 已建立主要记录 |
+| Hash 攻击表 | 总步数 vs 攻破步数、碰撞/半自由/自由/原像/第二原像、方法、复杂度、出处 | P1 | 已建立代表性记录 |
+| 质量复核 | 每条 `verified=true` 必须有原文页码/表格/DOI | P0 | 进行中 |
 
-**注意**：当前表中有大量 `verified=false` 的占位记录，这是有意为之——宁可空着，也不编造数字。
+**当前覆盖**：
+
+- 分组密码：AES、PRESENT、GIFT、SKINNY、SIMON、SPECK、SM4、DES、LEA、HIGHT、CHAM、TWINE、CLEFIA、Camellia、LBlock、Piccolo、WARP、CRAFT；
+- 流密码/AEAD：Trivium、Grain-128/128AEAD、ZUC-128/256、ChaCha20、Ascon-128/128a/Hash256/Ascon-p；
+- Hash：MD5、SHA-1、SHA-256、SM3、SHA3-256/512、Keccak-256；
+- 攻击路径：差分、不可能差分、截断差分、线性/多重线性/线性壳、零相关、差分-线性、回旋镖、矩形、积分/可分性、立方、条件立方、中间相遇、Biclique、统计饱和、碰撞、原像、神经差分。
+
+汇总报告：`docs/benchmark-report.md`（由 `scripts/build_benchmarks.py` 自动生成）。
 
 ## 6. 模块四：自动化建模与代码模板库
 

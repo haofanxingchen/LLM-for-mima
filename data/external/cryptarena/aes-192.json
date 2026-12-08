@@ -1,0 +1,463 @@
+{
+  "id": "aes-192",
+  "name": "AES-192",
+  "family_id": "aes",
+  "description": "AES-192 per NIST FIPS 197: 128-bit block, 192-bit key, 12 rounds. Attack records cover full 12-round single-key biclique and related-key boomerang results.",
+  "status": "intact",
+  "parameters": {
+    "key_bits": 192,
+    "block_bits": 128,
+    "rounds": 12
+  },
+  "references": [
+    {
+      "title": "FIPS 197: Advanced Encryption Standard (AES)",
+      "url": "https://doi.org/10.6028/NIST.FIPS.197",
+      "authors": [
+        "National Institute of Standards and Technology"
+      ],
+      "doi": "10.6028/NIST.FIPS.197"
+    }
+  ],
+  "kats": [],
+  "attacks": [
+    {
+      "id": "aes-192-bogdanov-2011-biclique",
+      "target_id": "aes-192",
+      "title": "Full 12-round single-key biclique attack on AES-192",
+      "goal": "key_recovery",
+      "attack_family": "biclique",
+      "setting": "Single-key chosen-plaintext biclique attack on all 12 rounds of AES-192.",
+      "claim_kind": "record",
+      "track": "mathematical",
+      "date": "2011-12-04",
+      "authors": [
+        "Andrey Bogdanov",
+        "Dmitry Khovratovich",
+        "Christian Rechberger"
+      ],
+      "references": [
+        {
+          "title": "Biclique Cryptanalysis of the Full AES",
+          "url": "https://eprint.iacr.org/2011/449",
+          "authors": [
+            "Andrey Bogdanov",
+            "Dmitry Khovratovich",
+            "Christian Rechberger"
+          ],
+          "eprint_id": "2011/449",
+          "doi": "10.1007/978-3-642-25385-0_19"
+        }
+      ],
+      "supersedes": [],
+      "disputed_by": [],
+      "evidence": {
+        "source_status": "peer_reviewed",
+        "citation_verified": false,
+        "artifact_verified": {
+          "verified": false
+        },
+        "peer_reproduced": {
+          "reproduced": false
+        },
+        "formal_verified": {
+          "verified": false
+        }
+      },
+      "metrics": {
+        "type": "symmetric_rounds",
+        "rounds_attacked": 12,
+        "total_rounds": 12,
+        "log2_data": 80,
+        "log2_time": 189.74,
+        "log2_memory": 8,
+        "time_unit": "AES-192 12-round encryptions"
+      },
+      "notes": "Data 2^80 chosen plaintexts and memory 2^8 as stated in the cycle batch. ASIACRYPT 2011."
+    },
+    {
+      "id": "aes-192-biryukov-2009-rk-boomerang",
+      "target_id": "aes-192",
+      "title": "Full 12-round AES-192 related-key boomerang attack",
+      "goal": "key_recovery",
+      "attack_family": "related-key-boomerang",
+      "setting": "Related-key boomerang on all 12 rounds of AES-192; related-key setting only.",
+      "claim_kind": "record",
+      "track": "mathematical",
+      "date": "2009-12-06",
+      "authors": [
+        "Alex Biryukov",
+        "Dmitry Khovratovich"
+      ],
+      "references": [
+        {
+          "title": "Related-Key Cryptanalysis of the Full AES-192 and AES-256",
+          "url": "https://eprint.iacr.org/2009/317",
+          "authors": [
+            "Alex Biryukov",
+            "Dmitry Khovratovich"
+          ],
+          "eprint_id": "2009/317",
+          "doi": "10.1007/978-3-642-10366-7_1"
+        }
+      ],
+      "supersedes": [],
+      "disputed_by": [],
+      "evidence": {
+        "source_status": "peer_reviewed",
+        "citation_verified": false,
+        "artifact_verified": {
+          "verified": false
+        },
+        "peer_reproduced": {
+          "reproduced": false
+        },
+        "formal_verified": {
+          "verified": false
+        }
+      },
+      "metrics": {
+        "type": "symmetric_rounds",
+        "rounds_attacked": 12,
+        "total_rounds": 12,
+        "log2_time": 176,
+        "time_unit": "AES-192 12-round encryptions"
+      },
+      "notes": "Related-key setting only. ASIACRYPT 2009 (ePrint 2009/317)."
+    },
+    {
+      "id": "aes-192-paper-1c91e120f0df4643ecaa114e",
+      "target_id": "aes-192",
+      "title": "Boomerang Switch in Multiple Rounds. Application to AES Variants and Deoxys",
+      "goal": "key_recovery",
+      "attack_family": "boomerang",
+      "setting": "The paper reports an improved attack on full AES-192 in the context of its multi-round boomerang switch analysis using the Boomerang Difference Table. The abstract gives no complexity figures.",
+      "claim_kind": "estimate",
+      "track": "mathematical",
+      "ai_assisted": false,
+      "date": "2019-01-01",
+      "authors": [
+        "Haoyang Wang",
+        "Thomas Peyrin"
+      ],
+      "references": [
+        {
+          "title": "Boomerang Switch in Multiple Rounds. Application to AES Variants and Deoxys",
+          "url": "https://doi.org/10.46586/tosc.v2019.i1.142-169",
+          "authors": [
+            "Haoyang Wang",
+            "Thomas Peyrin"
+          ],
+          "doi": "10.46586/tosc.v2019.i1.142-169"
+        }
+      ],
+      "supersedes": [],
+      "disputed_by": [],
+      "evidence": {
+        "source_status": "peer_reviewed",
+        "citation_verified": false,
+        "artifact_verified": {
+          "verified": false
+        },
+        "peer_reproduced": {
+          "reproduced": false
+        },
+        "formal_verified": {
+          "verified": false
+        }
+      },
+      "metrics": {
+        "type": "symmetric_rounds",
+        "rounds_attacked": 12,
+        "total_rounds": 12,
+        "log2_time": 0,
+        "time_unit": "abstract-reported (unverified)"
+      },
+      "notes": "Extracted from title and abstract only; year-level date approximation. The paper reports an improved attack on full AES-192 in the context of its multi-round boomerang switch analysis using the Boomerang Difference Table. The abstract gives no complexity figures."
+    },
+    {
+      "id": "aes-192-paper-714644e40c9f31fe70bea173",
+      "target_id": "aes-192",
+      "title": "Improved Meet-in-the-Middle Preimage Attacks against AES Hashing Modes",
+      "goal": "preimage",
+      "attack_family": "preimage-meet-in-the-middle",
+      "setting": "Meet-in-the-middle pseudo-preimage attack on 8-round AES-192 hashing modes, with key neutral bits chosen to cancel state neutral bits, at complexity 2^112.",
+      "claim_kind": "estimate",
+      "track": "mathematical",
+      "ai_assisted": false,
+      "date": "2020-01-01",
+      "authors": [
+        "Zhenzhen Bao",
+        "Lin Ding",
+        "Jian Guo",
+        "Haoyang Wang",
+        "Wenying Zhang"
+      ],
+      "references": [
+        {
+          "title": "Improved Meet-in-the-Middle Preimage Attacks against AES Hashing Modes",
+          "url": "https://doi.org/10.46586/tosc.v2019.i4.318-347",
+          "authors": [
+            "Zhenzhen Bao",
+            "Lin Ding",
+            "Jian Guo",
+            "Haoyang Wang",
+            "Wenying Zhang"
+          ],
+          "doi": "10.46586/tosc.v2019.i4.318-347"
+        }
+      ],
+      "supersedes": [],
+      "disputed_by": [],
+      "evidence": {
+        "source_status": "peer_reviewed",
+        "citation_verified": false,
+        "artifact_verified": {
+          "verified": false
+        },
+        "peer_reproduced": {
+          "reproduced": false
+        },
+        "formal_verified": {
+          "verified": false
+        }
+      },
+      "metrics": {
+        "type": "symmetric_rounds",
+        "rounds_attacked": 8,
+        "total_rounds": 12,
+        "log2_time": 112,
+        "time_unit": "abstract-reported (unverified)"
+      },
+      "notes": "Extracted from title and abstract only; year-level date approximation. Meet-in-the-middle pseudo-preimage attack on 8-round AES-192 hashing modes, with key neutral bits chosen to cancel state neutral bits, at complexity 2^112."
+    },
+    {
+      "id": "aes-192-paper-290ffb7e2c92dc001cc916d7",
+      "target_id": "aes-192",
+      "title": "On the Usage of Deterministic (Related-Key) Truncated Differentials and Multidimensional Linear Approximations for SPN Ciphers",
+      "goal": "key_recovery",
+      "attack_family": "differential-linear",
+      "setting": "A constraint-satisfaction search finds a new related-key differential-linear distinguisher on AES-192 built on a deterministic truncated differential. It improves the previous related-key differential-linear attack on AES-192.",
+      "claim_kind": "estimate",
+      "track": "mathematical",
+      "ai_assisted": false,
+      "date": "2020-01-01",
+      "authors": [
+        "Ling Sun",
+        "David Gerault",
+        "Wei Wang",
+        "Meiqin Wang"
+      ],
+      "references": [
+        {
+          "title": "On the Usage of Deterministic (Related-Key) Truncated Differentials and Multidimensional Linear Approximations for SPN Ciphers",
+          "url": "https://doi.org/10.46586/tosc.v2020.i3.262-287",
+          "authors": [
+            "Ling Sun",
+            "David Gerault",
+            "Wei Wang",
+            "Meiqin Wang"
+          ],
+          "doi": "10.46586/tosc.v2020.i3.262-287"
+        }
+      ],
+      "supersedes": [],
+      "disputed_by": [],
+      "evidence": {
+        "source_status": "peer_reviewed",
+        "citation_verified": false,
+        "artifact_verified": {
+          "verified": false
+        },
+        "peer_reproduced": {
+          "reproduced": false
+        },
+        "formal_verified": {
+          "verified": false
+        }
+      },
+      "metrics": {
+        "type": "symmetric_rounds",
+        "rounds_attacked": 1,
+        "total_rounds": 12,
+        "log2_time": 0,
+        "time_unit": "abstract-reported (unverified)"
+      },
+      "notes": "Extracted from title and abstract only; year-level date approximation. A constraint-satisfaction search finds a new related-key differential-linear distinguisher on AES-192 built on a deterministic truncated differential. It improves the previous related-key differential-linear attack on AES-192."
+    },
+    {
+      "id": "aes-192-paper-4ce3dd1c75a32cbfc4e76e15",
+      "target_id": "aes-192",
+      "title": "Chosen-Key Distinguishing Attacks on Full AES-192, AES-256, Kiasu-BC, and More",
+      "goal": "distinguisher",
+      "attack_family": "related-key-differential",
+      "setting": "Full-round limited-birthday chosen-key distinguishing attack on AES-192 using an automated related-key differential search model.",
+      "claim_kind": "estimate",
+      "track": "mathematical",
+      "ai_assisted": false,
+      "date": "2025-01-01",
+      "authors": [
+        "Xiaoyang Dong",
+        "Jian Guo",
+        "Shun Li",
+        "Phuong Pham"
+      ],
+      "references": [
+        {
+          "title": "Chosen-Key Distinguishing Attacks on Full AES-192, AES-256, Kiasu-BC, and More",
+          "url": "https://doi.org/10.46586/tosc.v2025.i3.400-443",
+          "authors": [
+            "Xiaoyang Dong",
+            "Jian Guo",
+            "Shun Li",
+            "Phuong Pham"
+          ],
+          "doi": "10.46586/tosc.v2025.i3.400-443"
+        }
+      ],
+      "supersedes": [],
+      "disputed_by": [],
+      "evidence": {
+        "source_status": "peer_reviewed",
+        "citation_verified": false,
+        "artifact_verified": {
+          "verified": false
+        },
+        "peer_reproduced": {
+          "reproduced": false
+        },
+        "formal_verified": {
+          "verified": false
+        }
+      },
+      "metrics": {
+        "type": "symmetric_rounds",
+        "rounds_attacked": 1,
+        "total_rounds": 12,
+        "log2_time": 0,
+        "time_unit": "abstract-reported (unverified)"
+      },
+      "notes": "Extracted from title and abstract only; year-level date approximation. Full-round limited-birthday chosen-key distinguishing attack on AES-192 using an automated related-key differential search model."
+    },
+    {
+      "id": "aes-192-paper-30e7242db9c22df473942a07",
+      "target_id": "aes-192",
+      "title": "Practical Opcode-based Fault Attack on AES-NI",
+      "goal": "key_recovery",
+      "attack_family": "fault-injection",
+      "setting": "Applies Enhanced Opcode-based Fault Analysis (EOFA) via Rowhammer bit-flips on AES-NI instructions to recover AES-192-ECB keys, reducing the key search space by a factor of 2^160.",
+      "claim_kind": "estimate",
+      "track": "side_channel",
+      "ai_assisted": false,
+      "date": "2025-01-01",
+      "authors": [
+        "Gong Xue",
+        "Xin Zhang",
+        "Qianmei Wu",
+        "Fan Zhang",
+        "Junge Xu",
+        "Qingni Shen",
+        "Zhi Zhang"
+      ],
+      "references": [
+        {
+          "title": "Practical Opcode-based Fault Attack on AES-NI",
+          "url": "https://doi.org/10.46586/tches.v2025.i3.693-716",
+          "authors": [
+            "Gong Xue",
+            "Xin Zhang",
+            "Qianmei Wu",
+            "Fan Zhang",
+            "Junge Xu",
+            "Qingni Shen",
+            "Zhi Zhang"
+          ],
+          "doi": "10.46586/tches.v2025.i3.693-716"
+        }
+      ],
+      "supersedes": [],
+      "disputed_by": [],
+      "evidence": {
+        "source_status": "peer_reviewed",
+        "citation_verified": false,
+        "artifact_verified": {
+          "verified": false
+        },
+        "peer_reproduced": {
+          "reproduced": false
+        },
+        "formal_verified": {
+          "verified": false
+        }
+      },
+      "metrics": {
+        "type": "pqc_security",
+        "gate_count_log2": 0,
+        "estimator_version": "Abstract-only side-channel extraction (unverified)"
+      },
+      "notes": "Extracted from title and abstract only; year-level date approximation. Applies Enhanced Opcode-based Fault Analysis (EOFA) via Rowhammer bit-flips on AES-NI instructions to recover AES-192-ECB keys, reducing the key search space by a factor of 2^160."
+    },
+    {
+      "id": "aes-192-paper-6e3bae05fe70bb9d0c43fb85",
+      "target_id": "aes-192",
+      "title": "Practical Key Collision on AES and Kiasu-BC",
+      "goal": "collision",
+      "attack_family": "rebound",
+      "setting": "Practical fixed-target-plaintext key collision (fixed-TPKC) attack against 5-round AES-192 using a rebound attack framework with a time-memory tradeoff.",
+      "claim_kind": "estimate",
+      "track": "mathematical",
+      "ai_assisted": false,
+      "result_kind": "attack",
+      "adversary_model": "Fixed-TPKC",
+      "secondary_methods": [
+        "time-memory-tradeoff"
+      ],
+      "date": "2025-01-01",
+      "authors": [
+        "Jianqiang Ni",
+        "Yingxin Li",
+        "Fukang Liu",
+        "Gaoli Wang"
+      ],
+      "references": [
+        {
+          "title": "Practical Key Collision on AES and Kiasu-BC",
+          "url": "https://doi.org/10.1109/tit.2025.3623726",
+          "authors": [
+            "Jianqiang Ni",
+            "Yingxin Li",
+            "Fukang Liu",
+            "Gaoli Wang"
+          ],
+          "doi": "10.1109/tit.2025.3623726"
+        }
+      ],
+      "supersedes": [],
+      "disputed_by": [],
+      "evidence": {
+        "source_status": "peer_reviewed",
+        "citation_verified": false,
+        "artifact_verified": {
+          "verified": false
+        },
+        "peer_reproduced": {
+          "reproduced": false
+        },
+        "formal_verified": {
+          "verified": false
+        }
+      },
+      "metrics": {
+        "type": "symmetric_rounds",
+        "rounds_attacked": 5,
+        "total_rounds": 12,
+        "log2_time": 0,
+        "time_unit": "abstract-reported (unverified)"
+      },
+      "notes": "Extracted from title and abstract only; year-level date approximation. Practical fixed-target-plaintext key collision (fixed-TPKC) attack against 5-round AES-192 using a rebound attack framework with a time-memory tradeoff."
+    }
+  ],
+  "frontiers": [],
+  "dead_ends": [],
+  "lifecycle_stage": "standardized"
+}

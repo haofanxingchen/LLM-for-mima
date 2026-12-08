@@ -1,0 +1,369 @@
+{
+  "id": "twine-80",
+  "name": "TWINE-80",
+  "family_id": "twine",
+  "description": "TWINE with a 64-bit block, 80-bit key and 36 generalized-Feistel rounds. Intact: full-round biclique key recovery costs 2^79.10 time with 2^60 chosen plaintexts, a marginal speedup over exhaustive search; the best structural attacks reach 23 (single-key) and 24 (related-key) rounds.",
+  "status": "intact",
+  "parameters": {
+    "block_bits": 64,
+    "key_bits": 80,
+    "rounds": 36,
+    "structure": "generalized Feistel (16 branches)"
+  },
+  "references": [
+    {
+      "title": "TWINE: A Lightweight Block Cipher for Multiple Platforms",
+      "url": "https://doi.org/10.1007/978-3-642-35999-6_22",
+      "authors": [
+        "Tomoyasu Suzaki",
+        "Kazuhiko Minematsu",
+        "Sumio Morioka",
+        "Eita Kobayashi"
+      ],
+      "doi": "10.1007/978-3-642-35999-6_22",
+      "quote_location": "SAC 2012; 64-bit block, 80-bit key, 36-round generalized Feistel; 23-round impossible differential (2^61.55 CP, 2^77.04 time)"
+    }
+  ],
+  "kats": [],
+  "attacks": [
+    {
+      "id": "twine-80-coban-2012-full-biclique",
+      "target_id": "twine-80",
+      "title": "Full 36-round TWINE-80 biclique key recovery (2^79.10 time, 2^60 CP)",
+      "goal": "key-recovery",
+      "attack_family": "biclique",
+      "setting": "Biclique key recovery on the full 36-round TWINE-80 at 2^79.10 time with 2^60 chosen plaintexts and 2^8 blocks of memory",
+      "claim_kind": "estimate",
+      "track": "mathematical",
+      "date": "2012-12-12",
+      "authors": [
+        "Mustafa Çoban",
+        "Ferhat Karakoç",
+        "Özkan Boztaş"
+      ],
+      "references": [
+        {
+          "title": "Biclique Cryptanalysis of TWINE",
+          "url": "https://doi.org/10.1007/978-3-642-35404-5_5",
+          "authors": [
+            "Mustafa Çoban",
+            "Ferhat Karakoç",
+            "Özkan Boztaş"
+          ],
+          "eprint_id": "2012/422",
+          "doi": "10.1007/978-3-642-35404-5_5",
+          "quote_location": "CANS 2012 / ePrint 2012/422 (full 36-round TWINE-80, 2^79.10 time, 2^60 CP, 2^8 memory)"
+        },
+        {
+          "title": "TWINE: A Lightweight Block Cipher for Multiple Platforms",
+          "url": "https://doi.org/10.1007/978-3-642-35999-6_22",
+          "authors": [
+            "Tomoyasu Suzaki",
+            "Kazuhiko Minematsu",
+            "Sumio Morioka",
+            "Eita Kobayashi"
+          ],
+          "doi": "10.1007/978-3-642-35999-6_22",
+          "quote_location": "SAC 2012; 64-bit block, 80-bit key, 36-round generalized Feistel; 23-round impossible differential (2^61.55 CP, 2^77.04 time)"
+        }
+      ],
+      "supersedes": [],
+      "disputed_by": [],
+      "evidence": {
+        "source_status": "peer_reviewed",
+        "citation_verified": false,
+        "artifact_verified": {
+          "verified": false
+        },
+        "peer_reproduced": {
+          "reproduced": false
+        },
+        "formal_verified": {
+          "verified": false
+        }
+      },
+      "metrics": {
+        "type": "symmetric_rounds",
+        "rounds_attacked": 36,
+        "total_rounds": 36,
+        "log2_data": 60,
+        "log2_time": 79.1,
+        "log2_memory": 8,
+        "time_unit": "TWINE-80 encryptions (memory 2^8 blocks)"
+      },
+      "notes": "Biclique attacks give only a marginal speedup over the 2^80 exhaustive search and do not threaten practical security. Date approximates CANS 2012."
+    },
+    {
+      "id": "twine-80-suzaki-2012-23-round-impossible-differential",
+      "target_id": "twine-80",
+      "title": "23-round single-key impossible differential attack on TWINE-80",
+      "goal": "key-recovery",
+      "attack_family": "impossible-differential",
+      "setting": "Single-key impossible differential key recovery on 23 of 36 TWINE-80 rounds with 2^61.55 chosen plaintexts and 2^77.04 time",
+      "claim_kind": "estimate",
+      "track": "mathematical",
+      "date": "2012-08-15",
+      "authors": [
+        "Tomoyasu Suzaki",
+        "Kazuhiko Minematsu",
+        "Sumio Morioka",
+        "Eita Kobayashi"
+      ],
+      "references": [
+        {
+          "title": "TWINE: A Lightweight Block Cipher for Multiple Platforms",
+          "url": "https://doi.org/10.1007/978-3-642-35999-6_22",
+          "authors": [
+            "Tomoyasu Suzaki",
+            "Kazuhiko Minematsu",
+            "Sumio Morioka",
+            "Eita Kobayashi"
+          ],
+          "doi": "10.1007/978-3-642-35999-6_22",
+          "quote_location": "SAC 2012; 64-bit block, 80-bit key, 36-round generalized Feistel; 23-round impossible differential (2^61.55 CP, 2^77.04 time)"
+        }
+      ],
+      "supersedes": [],
+      "disputed_by": [],
+      "evidence": {
+        "source_status": "peer_reviewed",
+        "citation_verified": false,
+        "artifact_verified": {
+          "verified": false
+        },
+        "peer_reproduced": {
+          "reproduced": false
+        },
+        "formal_verified": {
+          "verified": false
+        }
+      },
+      "metrics": {
+        "type": "symmetric_rounds",
+        "rounds_attacked": 23,
+        "total_rounds": 36,
+        "log2_data": 61.55,
+        "log2_time": 77.04,
+        "time_unit": "TWINE-80 encryptions"
+      },
+      "notes": "Designer security evaluation. Date approximates SAC 2012."
+    },
+    {
+      "id": "twine-80-wei-2019-24-round-related-key-impossible-differential",
+      "target_id": "twine-80",
+      "title": "24-round related-key impossible differential attack on TWINE-80",
+      "goal": "key-recovery",
+      "attack_family": "related-key-impossible-differential",
+      "setting": "Related-key impossible differential key recovery on 24 of 36 TWINE-80 rounds",
+      "claim_kind": "estimate",
+      "track": "mathematical",
+      "date": "2019-01-01",
+      "authors": [
+        "Wei",
+        "Xu",
+        "Rong"
+      ],
+      "references": [
+        {
+          "title": "Related-key impossible differential cryptanalysis of TWINE-80",
+          "url": "https://doi.org/10.1007/s12652-017-0675-1",
+          "authors": [
+            "Wei",
+            "Xu",
+            "Rong"
+          ],
+          "doi": "10.1007/s12652-017-0675-1",
+          "quote_location": "Journal of Ambient Intelligence and Humanized Computing 2019 (24-round TWINE-80)"
+        },
+        {
+          "title": "TWINE: A Lightweight Block Cipher for Multiple Platforms",
+          "url": "https://doi.org/10.1007/978-3-642-35999-6_22",
+          "authors": [
+            "Tomoyasu Suzaki",
+            "Kazuhiko Minematsu",
+            "Sumio Morioka",
+            "Eita Kobayashi"
+          ],
+          "doi": "10.1007/978-3-642-35999-6_22",
+          "quote_location": "SAC 2012; 64-bit block, 80-bit key, 36-round generalized Feistel; 23-round impossible differential (2^61.55 CP, 2^77.04 time)"
+        }
+      ],
+      "supersedes": [],
+      "disputed_by": [],
+      "evidence": {
+        "source_status": "peer_reviewed",
+        "citation_verified": false,
+        "artifact_verified": {
+          "verified": false
+        },
+        "peer_reproduced": {
+          "reproduced": false
+        },
+        "formal_verified": {
+          "verified": false
+        }
+      },
+      "metrics": {
+        "type": "symmetric_rounds",
+        "rounds_attacked": 24,
+        "total_rounds": 36,
+        "log2_time": 80,
+        "time_unit": "TWINE-80 encryptions (conservative exhaustive-search upper bound; exact cost not transcribed)"
+      },
+      "notes": "Related-key model. log2_time: 80 is a conservative exhaustive-search upper bound; exact data and time figures were not transcribed, and author given names come from secondary listings. Date approximates the 2019 journal volume."
+    },
+    {
+      "id": "twine-80-paper-54f611e9e5ff8cb3d0479c4a",
+      "target_id": "twine-80",
+      "title": "Improved method of searching for boomerang distinguishers on Feistel structures–applications to WARP, TWINE, LBlock, LBlock-s, and ALLPC",
+      "goal": "distinguisher",
+      "attack_family": "boomerang",
+      "setting": "Applies an improved search method for boomerang distinguishers to the Feistel block cipher TWINE.",
+      "claim_kind": "estimate",
+      "track": "mathematical",
+      "ai_assisted": false,
+      "date": "2025-01-01",
+      "authors": [
+        "Yanyan Zhou",
+        "Senpeng Wang",
+        "Yunong Wu",
+        "Bin Hu"
+      ],
+      "references": [
+        {
+          "title": "Improved method of searching for boomerang distinguishers on Feistel structures–applications to WARP, TWINE, LBlock, LBlock-s, and ALLPC",
+          "url": "https://doi.org/10.1007/s10623-025-01639-3",
+          "authors": [
+            "Yanyan Zhou",
+            "Senpeng Wang",
+            "Yunong Wu",
+            "Bin Hu"
+          ],
+          "doi": "10.1007/s10623-025-01639-3"
+        }
+      ],
+      "supersedes": [],
+      "disputed_by": [],
+      "evidence": {
+        "source_status": "peer_reviewed",
+        "citation_verified": false,
+        "artifact_verified": {
+          "verified": false
+        },
+        "peer_reproduced": {
+          "reproduced": false
+        },
+        "formal_verified": {
+          "verified": false
+        }
+      },
+      "metrics": {
+        "type": "symmetric_rounds",
+        "rounds_attacked": 1,
+        "total_rounds": 36,
+        "log2_time": 0,
+        "time_unit": "abstract-reported (unverified)"
+      },
+      "notes": "Extracted from title and abstract only; year-level date approximation. Applies an improved search method for boomerang distinguishers to the Feistel block cipher TWINE."
+    },
+    {
+      "id": "twine-80-paper-1bfca3ef30eed482d1691840",
+      "target_id": "twine-80",
+      "title": "Revisiting Differential-Linear Attacks via a Boomerang Perspective with Application to AES, Ascon, CLEFIA, SKINNY, PRESENT, KNOT, TWINE, WARP, LBlock, Simeck, and SERPENT",
+      "goal": "distinguisher",
+      "attack_family": "differential-linear",
+      "setting": "Applies differential-linear cryptanalysis from a boomerang perspective to TWINE.",
+      "claim_kind": "estimate",
+      "track": "mathematical",
+      "ai_assisted": false,
+      "date": "2024-01-01",
+      "authors": [
+        "Hosein Hadipour",
+        "Patrick Derbez",
+        "Maria Eichlseder"
+      ],
+      "references": [
+        {
+          "title": "Revisiting Differential-Linear Attacks via a Boomerang Perspective with Application to AES, Ascon, CLEFIA, SKINNY, PRESENT, KNOT, TWINE, WARP, LBlock, Simeck, and SERPENT",
+          "url": "https://doi.org/10.1007/978-3-031-68385-5_2",
+          "authors": [
+            "Hosein Hadipour",
+            "Patrick Derbez",
+            "Maria Eichlseder"
+          ],
+          "doi": "10.1007/978-3-031-68385-5_2"
+        }
+      ],
+      "supersedes": [],
+      "disputed_by": [],
+      "evidence": {
+        "source_status": "peer_reviewed",
+        "citation_verified": false,
+        "artifact_verified": {
+          "verified": false
+        },
+        "peer_reproduced": {
+          "reproduced": false
+        },
+        "formal_verified": {
+          "verified": false
+        }
+      },
+      "metrics": {
+        "type": "symmetric_rounds",
+        "rounds_attacked": 1,
+        "total_rounds": 36,
+        "log2_time": 0,
+        "time_unit": "abstract-reported (unverified)"
+      },
+      "notes": "Extracted from title and abstract only; year-level date approximation. Applies differential-linear cryptanalysis from a boomerang perspective to TWINE."
+    }
+  ],
+  "frontiers": [
+    {
+      "id": "twine-80-non-biclique-gap",
+      "target_id": "twine-80",
+      "title": "Non-biclique attacks beyond 24 rounds of TWINE-80",
+      "description": "Full-round TWINE-80 falls only to biclique search at 2^79.10, a marginal speedup over 2^80. The best structural attacks reach 23 rounds single-key (impossible differential) and 24 rounds related-key, leaving 12 rounds of margin; extending non-biclique attacks substantially further remains open.",
+      "references": [
+        {
+          "title": "Biclique Cryptanalysis of TWINE",
+          "url": "https://doi.org/10.1007/978-3-642-35404-5_5",
+          "authors": [
+            "Mustafa Çoban",
+            "Ferhat Karakoç",
+            "Özkan Boztaş"
+          ],
+          "eprint_id": "2012/422",
+          "doi": "10.1007/978-3-642-35404-5_5",
+          "quote_location": "CANS 2012 / ePrint 2012/422 (full 36-round TWINE-80, 2^79.10 time, 2^60 CP, 2^8 memory)"
+        },
+        {
+          "title": "TWINE: A Lightweight Block Cipher for Multiple Platforms",
+          "url": "https://doi.org/10.1007/978-3-642-35999-6_22",
+          "authors": [
+            "Tomoyasu Suzaki",
+            "Kazuhiko Minematsu",
+            "Sumio Morioka",
+            "Eita Kobayashi"
+          ],
+          "doi": "10.1007/978-3-642-35999-6_22",
+          "quote_location": "SAC 2012; 64-bit block, 80-bit key, 36-round generalized Feistel; 23-round impossible differential (2^61.55 CP, 2^77.04 time)"
+        },
+        {
+          "title": "Related-key impossible differential cryptanalysis of TWINE-80",
+          "url": "https://doi.org/10.1007/s12652-017-0675-1",
+          "authors": [
+            "Wei",
+            "Xu",
+            "Rong"
+          ],
+          "doi": "10.1007/s12652-017-0675-1",
+          "quote_location": "Journal of Ambient Intelligence and Humanized Computing 2019 (24-round TWINE-80)"
+        }
+      ]
+    }
+  ],
+  "dead_ends": [],
+  "lifecycle_stage": "peer_reviewed"
+}

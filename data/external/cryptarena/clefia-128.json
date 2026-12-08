@@ -1,0 +1,211 @@
+{
+  "id": "clefia-128",
+  "name": "CLEFIA-128",
+  "family_id": "clefia",
+  "description": "CLEFIA with a 128-bit block and 128-bit key: 18 rounds of a 4-branch generalized Feistel network with DSM. Impossible differential attacks reach 13 of 18 rounds.",
+  "status": "intact",
+  "parameters": {
+    "block_bits": 128,
+    "key_bits": 128,
+    "rounds": 18,
+    "structure": "4_branch_GFN_DSM"
+  },
+  "references": [
+    {
+      "title": "The 128-bit Blockcipher CLEFIA",
+      "url": "https://doi.org/10.1007/978-3-540-74619-5_12",
+      "authors": [
+        "Taizo Shirai",
+        "Kyoji Shibutani",
+        "Toru Akishita",
+        "Shiho Moriai",
+        "Tetsu Iwata"
+      ],
+      "doi": "10.1007/978-3-540-74619-5_12",
+      "quote_location": "FSE 2007"
+    }
+  ],
+  "kats": [],
+  "attacks": [
+    {
+      "id": "clefia-128-boura-2014-13r-impdiff",
+      "target_id": "clefia-128",
+      "title": "13-round scrutinized impossible differential attack on CLEFIA-128",
+      "goal": "key-recovery",
+      "attack_family": "impossible-differential",
+      "setting": "Single-key chosen-plaintext impossible differential attack on 13 of 18 rounds",
+      "claim_kind": "estimate",
+      "track": "mathematical",
+      "date": "2014-12-07",
+      "authors": [
+        "Christina Boura",
+        "María Naya-Plasencia",
+        "Valentin Suder"
+      ],
+      "references": [
+        {
+          "title": "Scrutinizing and Improving Impossible Differential Attacks: Applications to CLEFIA, Camellia, LBlock and Simon",
+          "url": "https://eprint.iacr.org/2014/699",
+          "authors": [
+            "Christina Boura",
+            "María Naya-Plasencia",
+            "Valentin Suder"
+          ],
+          "eprint_id": "2014/699",
+          "quote_location": "ASIACRYPT 2014 / ePrint 2014/699"
+        }
+      ],
+      "supersedes": [],
+      "disputed_by": [],
+      "evidence": {
+        "source_status": "peer_reviewed",
+        "citation_verified": false,
+        "artifact_verified": {
+          "verified": false
+        },
+        "peer_reproduced": {
+          "reproduced": false
+        },
+        "formal_verified": {
+          "verified": false
+        }
+      },
+      "metrics": {
+        "type": "symmetric_rounds",
+        "rounds_attacked": 13,
+        "total_rounds": 18,
+        "log2_data": 109.5,
+        "log2_time": 112.9,
+        "time_unit": "13-round CLEFIA-128 encryptions"
+      },
+      "notes": "Boura et al. invalidated earlier 14-round claims whose data complexity exceeded the 2^128 codebook."
+    },
+    {
+      "id": "clefia-128-paper-fcb0c396197dd834f65a0e8d",
+      "target_id": "clefia-128",
+      "title": "Throwing Boomerangs into Feistel Structures",
+      "goal": "key_recovery",
+      "attack_family": "boomerang",
+      "setting": "A 9-round boomerang distinguisher on CLEFIA is extended into an 11-round key-recovery attack. This improves the previous sandwich attack by one round.",
+      "claim_kind": "estimate",
+      "track": "mathematical",
+      "ai_assisted": false,
+      "date": "2022-01-01",
+      "authors": [
+        "Hosein Hadipour",
+        "Marcel Nageler",
+        "Maria Eichlseder"
+      ],
+      "references": [
+        {
+          "title": "Throwing Boomerangs into Feistel Structures",
+          "url": "https://doi.org/10.46586/tosc.v2022.i3.271-302",
+          "authors": [
+            "Hosein Hadipour",
+            "Marcel Nageler",
+            "Maria Eichlseder"
+          ],
+          "doi": "10.46586/tosc.v2022.i3.271-302"
+        }
+      ],
+      "supersedes": [],
+      "disputed_by": [],
+      "evidence": {
+        "source_status": "peer_reviewed",
+        "citation_verified": false,
+        "artifact_verified": {
+          "verified": false
+        },
+        "peer_reproduced": {
+          "reproduced": false
+        },
+        "formal_verified": {
+          "verified": false
+        }
+      },
+      "metrics": {
+        "type": "symmetric_rounds",
+        "rounds_attacked": 11,
+        "total_rounds": 18,
+        "log2_time": 0,
+        "time_unit": "abstract-reported (unverified)"
+      },
+      "notes": "Extracted from title and abstract only; year-level date approximation. A 9-round boomerang distinguisher on CLEFIA is extended into an 11-round key-recovery attack. This improves the previous sandwich attack by one round."
+    },
+    {
+      "id": "clefia-128-paper-eafc41cc820a24de70a72fe1",
+      "target_id": "clefia-128",
+      "title": "Revisiting Differential-Linear Attacks via a Boomerang Perspective with Application to AES, Ascon, CLEFIA, SKINNY, PRESENT, KNOT, TWINE, WARP, LBlock, Simeck, and SERPENT",
+      "goal": "distinguisher",
+      "attack_family": "differential-linear",
+      "setting": "Applies differential-linear cryptanalysis from a boomerang perspective to CLEFIA.",
+      "claim_kind": "estimate",
+      "track": "mathematical",
+      "ai_assisted": false,
+      "date": "2024-01-01",
+      "authors": [
+        "Hosein Hadipour",
+        "Patrick Derbez",
+        "Maria Eichlseder"
+      ],
+      "references": [
+        {
+          "title": "Revisiting Differential-Linear Attacks via a Boomerang Perspective with Application to AES, Ascon, CLEFIA, SKINNY, PRESENT, KNOT, TWINE, WARP, LBlock, Simeck, and SERPENT",
+          "url": "https://doi.org/10.1007/978-3-031-68385-5_2",
+          "authors": [
+            "Hosein Hadipour",
+            "Patrick Derbez",
+            "Maria Eichlseder"
+          ],
+          "doi": "10.1007/978-3-031-68385-5_2"
+        }
+      ],
+      "supersedes": [],
+      "disputed_by": [],
+      "evidence": {
+        "source_status": "peer_reviewed",
+        "citation_verified": false,
+        "artifact_verified": {
+          "verified": false
+        },
+        "peer_reproduced": {
+          "reproduced": false
+        },
+        "formal_verified": {
+          "verified": false
+        }
+      },
+      "metrics": {
+        "type": "symmetric_rounds",
+        "rounds_attacked": 1,
+        "total_rounds": 18,
+        "log2_time": 0,
+        "time_unit": "abstract-reported (unverified)"
+      },
+      "notes": "Extracted from title and abstract only; year-level date approximation. Applies differential-linear cryptanalysis from a boomerang perspective to CLEFIA."
+    }
+  ],
+  "frontiers": [
+    {
+      "id": "clefia-128-beyond-13-rounds",
+      "target_id": "clefia-128",
+      "title": "Valid attacks beyond 13 rounds of CLEFIA-128",
+      "description": "After earlier 14-round impossible differential claims were invalidated (data exceeding the 2^128 codebook), whether any valid single-key attack reaches 14 or more of the 18 rounds of CLEFIA-128 remains open.",
+      "references": [
+        {
+          "title": "Scrutinizing and Improving Impossible Differential Attacks: Applications to CLEFIA, Camellia, LBlock and Simon",
+          "url": "https://eprint.iacr.org/2014/699",
+          "authors": [
+            "Christina Boura",
+            "María Naya-Plasencia",
+            "Valentin Suder"
+          ],
+          "eprint_id": "2014/699",
+          "quote_location": "ASIACRYPT 2014 / ePrint 2014/699"
+        }
+      ]
+    }
+  ],
+  "dead_ends": [],
+  "lifecycle_stage": "peer_reviewed"
+}

@@ -1,0 +1,22 @@
+cipher:
+  slug: camellia
+  name: Camellia
+  family: block
+  structure: Feistel with FL/FL^-1
+  block_bits: 128
+  key_bits: 128
+  rounds: 18
+  year: 2000
+  standard: ISO/IEC 18033-3 / RFC 3713
+  verified: false
+  description: 日本 NTT/Mitsubishi 设计的 128 比特分组密码，支持 128/192/256 比特密钥（18/24/24 轮），含
+    FL/FL^-1 层。
+  spec:
+    note: 轮函数使用 8 比特 S 盒与 64 比特字操作。
+variants:
+- name: Camellia
+  block_bits: 128
+  key_bits: 128
+  rounds: 18
+components: []
+test_vectors: []

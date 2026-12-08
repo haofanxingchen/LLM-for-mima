@@ -1,0 +1,302 @@
+{
+  "id": "lea-128",
+  "name": "LEA-128",
+  "family_id": "lea",
+  "description": "LEA with a 128-bit block, a 128-bit key, and 24 ARX rounds. Indexed results: a 16-round amplified boomerang characteristic, a 14-round differential attack, and 11-round AI-assisted neural distinguishers.",
+  "status": "intact",
+  "parameters": {
+    "block_bits": 128,
+    "key_bits": 128,
+    "rounds": 24,
+    "structure": "ARX",
+    "standard": "ISO/IEC 29192-2"
+  },
+  "references": [
+    {
+      "title": "LEA: A 128-Bit Block Cipher for Fast Encryption on Common Processors",
+      "url": "https://doi.org/10.1007/978-3-319-05149-9_1",
+      "authors": [
+        "Deukjo Hong",
+        "Jung-Keun Lee",
+        "Dong-Chan Kim",
+        "Daesung Kwon",
+        "Kwon Ho Ryu",
+        "Dong-Geon Lee"
+      ],
+      "doi": "10.1007/978-3-319-05149-9_1",
+      "quote_location": "WISA 2013 / ISO/IEC 29192-2"
+    }
+  ],
+  "kats": [],
+  "attacks": [
+    {
+      "id": "lea-128-kim-2020-16r-boomerang",
+      "target_id": "lea-128",
+      "title": "16-round amplified boomerang characteristic for LEA-128",
+      "goal": "distinguisher",
+      "attack_family": "boomerang",
+      "setting": "Amplified boomerang characteristic on LEA-128 reduced to 16 of 24 rounds using bitwise boomerang connection probability computation for modular addition",
+      "claim_kind": "estimate",
+      "track": "mathematical",
+      "date": "2020-04-01",
+      "authors": [
+        "Dongyeong Kim",
+        "Dawoon Kwon",
+        "Junghwan Song"
+      ],
+      "references": [
+        {
+          "title": "Efficient Computation of Boomerang Connection Probability for ARX-Based Block Ciphers with Application to SPECK and LEA",
+          "url": "https://doi.org/10.1587/transfun.2019EAP1083",
+          "authors": [
+            "Dongyeong Kim",
+            "Dawoon Kwon",
+            "Junghwan Song"
+          ],
+          "doi": "10.1587/transfun.2019EAP1083",
+          "quote_location": "IEICE Trans. Fundamentals E103.A(4), 2020"
+        },
+        {
+          "title": "LEA: A 128-Bit Block Cipher for Fast Encryption on Common Processors",
+          "url": "https://doi.org/10.1007/978-3-319-05149-9_1",
+          "authors": [
+            "Deukjo Hong",
+            "Jung-Keun Lee",
+            "Dong-Chan Kim",
+            "Daesung Kwon",
+            "Kwon Ho Ryu",
+            "Dong-Geon Lee"
+          ],
+          "doi": "10.1007/978-3-319-05149-9_1",
+          "quote_location": "WISA 2013 / ISO/IEC 29192-2"
+        }
+      ],
+      "supersedes": [],
+      "disputed_by": [],
+      "evidence": {
+        "source_status": "peer_reviewed",
+        "citation_verified": false,
+        "artifact_verified": {
+          "verified": false
+        },
+        "peer_reproduced": {
+          "reproduced": false
+        },
+        "formal_verified": {
+          "verified": false
+        }
+      },
+      "metrics": {
+        "type": "symmetric_rounds",
+        "rounds_attacked": 16,
+        "total_rounds": 24,
+        "log2_data": 117.2,
+        "log2_time": 117.2,
+        "time_unit": "chosen-plaintext LEA-128 encryptions (distinguisher)"
+      },
+      "notes": "Two rounds beyond the 15-round boomerang attack of the LEA designers (Hong et al., WISA 2013; 2^116.3 data). The 2^-117.2 characteristic probability is taken from later literature citing this paper and is not citation-verified; data and time are set to its inverse."
+    },
+    {
+      "id": "lea-128-song-2016-14r-differential",
+      "target_id": "lea-128",
+      "title": "14-round differential attack on LEA-128 exploiting differential clustering",
+      "goal": "key-recovery",
+      "attack_family": "differential",
+      "setting": "Automatic search of ARX differential characteristics and clustering, applied to a 14-of-24-round differential attack on LEA-128",
+      "claim_kind": "estimate",
+      "track": "mathematical",
+      "date": "2016-07-04",
+      "authors": [
+        "Ling Song",
+        "Zhangjie Huang",
+        "Qianqian Yang"
+      ],
+      "references": [
+        {
+          "title": "Automatic Differential Analysis of ARX Block Ciphers with Application to SPECK and LEA",
+          "url": "https://doi.org/10.1007/978-3-319-40367-0_24",
+          "authors": [
+            "Ling Song",
+            "Zhangjie Huang",
+            "Qianqian Yang"
+          ],
+          "eprint_id": "2016/209",
+          "doi": "10.1007/978-3-319-40367-0_24",
+          "quote_location": "ACISP 2016 / ePrint 2016/209"
+        }
+      ],
+      "supersedes": [],
+      "disputed_by": [],
+      "evidence": {
+        "source_status": "peer_reviewed",
+        "citation_verified": false,
+        "artifact_verified": {
+          "verified": false
+        },
+        "peer_reproduced": {
+          "reproduced": false
+        },
+        "formal_verified": {
+          "verified": false
+        }
+      },
+      "metrics": {
+        "type": "symmetric_rounds",
+        "rounds_attacked": 14,
+        "total_rounds": 24,
+        "log2_time": 128,
+        "time_unit": "LEA-128 encryptions (upper bound only; exact 14-round complexity not transcribed)"
+      },
+      "notes": "The exact data and time complexity of the 14-round attack could not be confirmed without fetching ePrint 2016/209; log2_time: 128 is a conservative exhaustive-search upper bound, not the paper figure. Needs citation verification."
+    },
+    {
+      "id": "lea-128-bellini-2023-dbitnet",
+      "target_id": "lea-128",
+      "title": "11-round DBitNet cipher-agnostic neural distinguisher on LEA-128",
+      "goal": "distinguisher",
+      "attack_family": "neural-differential",
+      "setting": "Cipher-agnostic DBitNet neural distinguisher with automatically found input differences, trained on 11 rounds of LEA-128 (accuracy 0.5109)",
+      "claim_kind": "record",
+      "track": "mathematical",
+      "ai_assisted": true,
+      "ai_tool": "DBitNet neural distinguisher",
+      "date": "2023-09-08",
+      "authors": [
+        "Emanuele Bellini",
+        "David Gérault",
+        "Anna Hambitzer",
+        "Matteo Rossi"
+      ],
+      "references": [
+        {
+          "title": "A cipher-agnostic neural training pipeline with automated finding of good input differences",
+          "url": "https://doi.org/10.46586/tosc.v2023.i3.184-212",
+          "authors": [
+            "Emanuele Bellini",
+            "David Gérault",
+            "Anna Hambitzer",
+            "Matteo Rossi"
+          ],
+          "eprint_id": "2022/1467",
+          "doi": "10.46586/tosc.v2023.i3.184-212",
+          "quote_location": "ToSC 2023(3) / ePrint 2022/1467"
+        }
+      ],
+      "supersedes": [],
+      "disputed_by": [],
+      "evidence": {
+        "source_status": "peer_reviewed",
+        "citation_verified": false,
+        "artifact_verified": {
+          "verified": false
+        },
+        "peer_reproduced": {
+          "reproduced": false
+        },
+        "formal_verified": {
+          "verified": false
+        }
+      },
+      "metrics": {
+        "type": "symmetric_rounds",
+        "rounds_attacked": 11,
+        "total_rounds": 24,
+        "log2_time": 0,
+        "time_unit": "practical neural distinguisher evaluation (accuracy 0.5109)"
+      },
+      "notes": "AI-assisted record below the classical 16-round boomerang result; it does not change the headline security margin. log2_time: 0 is the existing schema placeholder for a practical evaluation with no reported exponent."
+    },
+    {
+      "id": "lea-128-nguyen-2026-multipair-neural",
+      "target_id": "lea-128",
+      "title": "Related-key multi-pair neural distinguisher on LEA-128",
+      "goal": "distinguisher",
+      "attack_family": "neural-differential",
+      "setting": "Related-key neural distinguisher aggregating multiple ciphertext pairs per sample, applied to LEA-128 (trained on 10 rounds, evaluated on 11)",
+      "claim_kind": "record",
+      "track": "mathematical",
+      "ai_assisted": true,
+      "ai_tool": "Multi-pair neural distinguisher",
+      "date": "2026-04-20",
+      "authors": [
+        "Thanh-Phong Nguyen",
+        "Nguyen Tan Cam",
+        "Van-Than Huynh",
+        "Hieu-Minh Nguyen"
+      ],
+      "references": [
+        {
+          "title": "Related-Key Multi-Pair Neural Distinguishers: Analysis and Applications to Lightweight Block Ciphers",
+          "url": "https://eprint.iacr.org/2026/748",
+          "authors": [
+            "Thanh-Phong Nguyen",
+            "Nguyen Tan Cam",
+            "Van-Than Huynh",
+            "Hieu-Minh Nguyen"
+          ],
+          "eprint_id": "2026/748",
+          "quote_location": "ePrint 2026/748"
+        }
+      ],
+      "supersedes": [],
+      "disputed_by": [],
+      "evidence": {
+        "source_status": "preprint",
+        "citation_verified": false,
+        "artifact_verified": {
+          "verified": false
+        },
+        "peer_reproduced": {
+          "reproduced": false
+        },
+        "formal_verified": {
+          "verified": false
+        }
+      },
+      "metrics": {
+        "type": "symmetric_rounds",
+        "rounds_attacked": 11,
+        "total_rounds": 24,
+        "log2_time": 0,
+        "time_unit": "practical related-key neural distinguisher evaluation"
+      },
+      "notes": "Related-key setting. The round count follows the public artifact configuration (10-round training checkpoint evaluated on 11 rounds) and is not citation-verified. Date approximates the ePrint posting month. log2_time: 0 is the existing schema placeholder for a practical evaluation with no reported exponent."
+    }
+  ],
+  "frontiers": [
+    {
+      "id": "lea-128-beyond-17-rounds",
+      "target_id": "lea-128",
+      "title": "Attacks on LEA-128 beyond 17 rounds",
+      "description": "Indexed classical results reach 16 of 24 rounds of LEA-128 and neural distinguishers reach 11 rounds; later differential-linear work reports 17-round attacks (not yet indexed). Whether any technique can extend attacks well beyond 17 rounds and erode the remaining security margin remains open.",
+      "references": [
+        {
+          "title": "Efficient Computation of Boomerang Connection Probability for ARX-Based Block Ciphers with Application to SPECK and LEA",
+          "url": "https://doi.org/10.1587/transfun.2019EAP1083",
+          "authors": [
+            "Dongyeong Kim",
+            "Dawoon Kwon",
+            "Junghwan Song"
+          ],
+          "doi": "10.1587/transfun.2019EAP1083",
+          "quote_location": "IEICE Trans. Fundamentals E103.A(4), 2020"
+        },
+        {
+          "title": "A cipher-agnostic neural training pipeline with automated finding of good input differences",
+          "url": "https://doi.org/10.46586/tosc.v2023.i3.184-212",
+          "authors": [
+            "Emanuele Bellini",
+            "David Gérault",
+            "Anna Hambitzer",
+            "Matteo Rossi"
+          ],
+          "eprint_id": "2022/1467",
+          "doi": "10.46586/tosc.v2023.i3.184-212",
+          "quote_location": "ToSC 2023(3) / ePrint 2022/1467"
+        }
+      ]
+    }
+  ],
+  "dead_ends": [],
+  "lifecycle_stage": "standardized"
+}

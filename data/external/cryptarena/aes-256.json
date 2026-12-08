@@ -1,0 +1,765 @@
+{
+  "id": "aes-256",
+  "name": "AES-256",
+  "family_id": "aes",
+  "description": "AES-256 concrete parameter set. Empty attack/frontier/dead-end lists mean not yet curated; they do not certify absence of attacks.",
+  "status": "intact",
+  "parameters": {
+    "key_bits": 256,
+    "block_bits": 128,
+    "rounds": 14
+  },
+  "references": [
+    {
+      "title": "FIPS 197: Advanced Encryption Standard (2001)",
+      "url": "https://nvlpubs.nist.gov/nistpubs/FIPS/NIST.FIPS.197.pdf",
+      "authors": [
+        "National Institute of Standards and Technology"
+      ],
+      "quote_location": "Sections 5 and Appendices B, C.1 (2001 edition)"
+    }
+  ],
+  "kats": [],
+  "attacks": [
+    {
+      "id": "aes-256-biryukov-khovratovich-2009-14r-rk-boomerang",
+      "target_id": "aes-256",
+      "title": "Full 14-round related-key boomerang attack on AES-256",
+      "goal": "key_recovery",
+      "attack_family": "related_key_boomerang",
+      "setting": "Related-key chosen-plaintext/ciphertext boomerang attack over full 14 rounds (all keys)",
+      "claim_kind": "record",
+      "track": "mathematical",
+      "date": "2009-12-06",
+      "authors": [
+        "Alex Biryukov",
+        "Dmitry Khovratovich"
+      ],
+      "references": [
+        {
+          "title": "Related-Key Cryptanalysis of the Full AES-192 and AES-256",
+          "url": "https://eprint.iacr.org/2009/317",
+          "authors": [
+            "Alex Biryukov",
+            "Dmitry Khovratovich"
+          ],
+          "eprint_id": "2009/317",
+          "doi": "10.1007/978-3-642-10366-7_1",
+          "quote_location": "ASIACRYPT 2009 / ePrint 2009/317 (full AES-256 key recovery at 2^99.5)"
+        }
+      ],
+      "supersedes": [],
+      "disputed_by": [],
+      "evidence": {
+        "source_status": "peer_reviewed",
+        "citation_verified": false,
+        "artifact_verified": {
+          "verified": false
+        },
+        "peer_reproduced": {
+          "reproduced": false
+        },
+        "formal_verified": {
+          "verified": false
+        }
+      },
+      "metrics": {
+        "type": "symmetric_rounds",
+        "rounds_attacked": 14,
+        "total_rounds": 14,
+        "log2_data": 99.5,
+        "log2_time": 99.5,
+        "time_unit": "full-round AES-256 encryptions"
+      },
+      "notes": "Requires related-key oracle access under specific attacker-chosen key differences; does not apply to standard single-key AES-256. Memory requirement is negligible."
+    },
+    {
+      "id": "aes-256-bogdanov-etal-2011-14r-biclique",
+      "target_id": "aes-256",
+      "title": "Full 14-round single-key biclique attack on AES-256",
+      "goal": "key_recovery",
+      "attack_family": "biclique",
+      "setting": "Single-key independent-biclique key recovery over full 14 rounds",
+      "claim_kind": "record",
+      "track": "mathematical",
+      "date": "2011-08-17",
+      "authors": [
+        "Andrey Bogdanov",
+        "Dmitry Khovratovich",
+        "Christian Rechberger"
+      ],
+      "references": [
+        {
+          "title": "Biclique Cryptanalysis of the Full AES",
+          "url": "https://eprint.iacr.org/2011/449",
+          "authors": [
+            "Andrey Bogdanov",
+            "Dmitry Khovratovich",
+            "Christian Rechberger"
+          ],
+          "eprint_id": "2011/449",
+          "doi": "10.1007/978-3-642-25385-0_19",
+          "quote_location": "ASIACRYPT 2011 / ePrint 2011/449, Table 1 (AES-256)"
+        }
+      ],
+      "supersedes": [],
+      "disputed_by": [],
+      "evidence": {
+        "source_status": "peer_reviewed",
+        "citation_verified": false,
+        "artifact_verified": {
+          "verified": false
+        },
+        "peer_reproduced": {
+          "reproduced": false
+        },
+        "formal_verified": {
+          "verified": false
+        }
+      },
+      "metrics": {
+        "type": "symmetric_rounds",
+        "rounds_attacked": 14,
+        "total_rounds": 14,
+        "log2_data": 40,
+        "log2_time": 254.42,
+        "log2_memory": 8,
+        "time_unit": "full-round AES-256 encryptions"
+      },
+      "notes": "Provides a ~1.58-bit speedup over exhaustive 2^256 key search in the single-key setting; purely theoretical."
+    },
+    {
+      "id": "aes-256-paper-756388708ecfeb64f3613a19",
+      "target_id": "aes-256",
+      "title": "Boomerang Switch in Multiple Rounds. Application to AES Variants and Deoxys",
+      "goal": "key_recovery",
+      "attack_family": "related-key-boomerang",
+      "setting": "A related-key boomerang attack on 10-round AES-256 exploits switching effects across multiple rounds, analyzed with the Boomerang Difference Table. It requires 2 simple related keys and 2^75 computations.",
+      "claim_kind": "estimate",
+      "track": "mathematical",
+      "ai_assisted": false,
+      "date": "2019-01-01",
+      "authors": [
+        "Haoyang Wang",
+        "Thomas Peyrin"
+      ],
+      "references": [
+        {
+          "title": "Boomerang Switch in Multiple Rounds. Application to AES Variants and Deoxys",
+          "url": "https://doi.org/10.46586/tosc.v2019.i1.142-169",
+          "authors": [
+            "Haoyang Wang",
+            "Thomas Peyrin"
+          ],
+          "doi": "10.46586/tosc.v2019.i1.142-169"
+        }
+      ],
+      "supersedes": [],
+      "disputed_by": [],
+      "evidence": {
+        "source_status": "peer_reviewed",
+        "citation_verified": false,
+        "artifact_verified": {
+          "verified": false
+        },
+        "peer_reproduced": {
+          "reproduced": false
+        },
+        "formal_verified": {
+          "verified": false
+        }
+      },
+      "metrics": {
+        "type": "symmetric_rounds",
+        "rounds_attacked": 10,
+        "total_rounds": 14,
+        "log2_time": 75,
+        "time_unit": "abstract-reported (unverified)"
+      },
+      "notes": "Extracted from title and abstract only; year-level date approximation. A related-key boomerang attack on 10-round AES-256 exploits switching effects across multiple rounds, analyzed with the Boomerang Difference Table. It requires 2 simple related keys and 2^75 computations."
+    },
+    {
+      "id": "aes-256-paper-7fb9619bd5a9178c89f7bd83",
+      "target_id": "aes-256",
+      "title": "Side-Channel Analysis of the Xilinx Zynq UltraScale+ Encryption Engine",
+      "goal": "key_recovery",
+      "attack_family": "deep-learning-side-channel",
+      "setting": "EM side-channel analysis of the Zynq UltraScale+ AES-256 encryption engine, targeting the first five rounds with deep-learning-based evaluation methods. The attack does not recover all key bytes but informs key rolling parameter recommendations.",
+      "claim_kind": "estimate",
+      "track": "side_channel",
+      "ai_assisted": true,
+      "date": "2020-01-01",
+      "authors": [
+        "Benjamin Hettwer",
+        "Sebastien Leger",
+        "Daniel Fennes",
+        "Stefan Gehrer",
+        "Tim Güneysu"
+      ],
+      "references": [
+        {
+          "title": "Side-Channel Analysis of the Xilinx Zynq UltraScale+ Encryption Engine",
+          "url": "https://doi.org/10.46586/tches.v2021.i1.279-304",
+          "authors": [
+            "Benjamin Hettwer",
+            "Sebastien Leger",
+            "Daniel Fennes",
+            "Stefan Gehrer",
+            "Tim Güneysu"
+          ],
+          "doi": "10.46586/tches.v2021.i1.279-304"
+        }
+      ],
+      "supersedes": [],
+      "disputed_by": [],
+      "evidence": {
+        "source_status": "peer_reviewed",
+        "citation_verified": false,
+        "artifact_verified": {
+          "verified": false
+        },
+        "peer_reproduced": {
+          "reproduced": false
+        },
+        "formal_verified": {
+          "verified": false
+        }
+      },
+      "metrics": {
+        "type": "pqc_security",
+        "gate_count_log2": 0,
+        "estimator_version": "Abstract-only side-channel extraction (unverified)"
+      },
+      "notes": "Extracted from title and abstract only; year-level date approximation. EM side-channel analysis of the Zynq UltraScale+ AES-256 encryption engine, targeting the first five rounds with deep-learning-based evaluation methods. The attack does not recover all key bytes but informs key rolling parameter recommendations."
+    },
+    {
+      "id": "aes-256-paper-2084008d75d8904db16d817b",
+      "target_id": "aes-256",
+      "title": "Let’s Take it Offline: Boosting Brute-Force Attacks on iPhone’s User Authentication through SCA",
+      "goal": "key_recovery",
+      "attack_family": "differential-power-analysis",
+      "setting": "Physical side-channel analysis of an iPhone, using a software exploit to acquire hundreds of millions of traces, extracts the hardware-fused UID key. The recovered key then enables an offline GPU-cluster brute-force attack on the user passcode through the KDF.",
+      "claim_kind": "estimate",
+      "track": "side_channel",
+      "ai_assisted": false,
+      "date": "2021-01-01",
+      "authors": [
+        "Oleksiy Lisovets",
+        "David Knichel",
+        "Thorben Moos",
+        "Amir Moradi"
+      ],
+      "references": [
+        {
+          "title": "Let’s Take it Offline: Boosting Brute-Force Attacks on iPhone’s User Authentication through SCA",
+          "url": "https://doi.org/10.46586/tches.v2021.i3.496-519",
+          "authors": [
+            "Oleksiy Lisovets",
+            "David Knichel",
+            "Thorben Moos",
+            "Amir Moradi"
+          ],
+          "doi": "10.46586/tches.v2021.i3.496-519"
+        }
+      ],
+      "supersedes": [],
+      "disputed_by": [],
+      "evidence": {
+        "source_status": "peer_reviewed",
+        "citation_verified": false,
+        "artifact_verified": {
+          "verified": false
+        },
+        "peer_reproduced": {
+          "reproduced": false
+        },
+        "formal_verified": {
+          "verified": false
+        }
+      },
+      "metrics": {
+        "type": "pqc_security",
+        "gate_count_log2": 0,
+        "estimator_version": "Abstract-only side-channel extraction (unverified)"
+      },
+      "notes": "Extracted from title and abstract only; year-level date approximation. Physical side-channel analysis of an iPhone, using a software exploit to acquire hundreds of millions of traces, extracts the hardware-fused UID key. The recovered key then enables an offline GPU-cluster brute-force attack on the user passcode through the KDF."
+    },
+    {
+      "id": "aes-256-paper-82144f976f9915ad91919523",
+      "target_id": "aes-256",
+      "title": "Quantum Security Analysis of AES",
+      "goal": "key_recovery",
+      "attack_family": "meet-in-the-middle",
+      "setting": "Quantum Demirci-Selçuk meet-in-the-middle key-recovery attack on reduced-round AES-256, within a framework for structured search covering classical and quantum attacks. The abstract does not state the number of rounds attacked or concrete costs.",
+      "claim_kind": "estimate",
+      "track": "mathematical",
+      "ai_assisted": false,
+      "date": "2019-01-01",
+      "authors": [
+        "Xavier Bonnetain",
+        "María Naya-Plasencia",
+        "André Schrottenloher"
+      ],
+      "references": [
+        {
+          "title": "Quantum Security Analysis of AES",
+          "url": "https://doi.org/10.46586/tosc.v2019.i2.55-93",
+          "authors": [
+            "Xavier Bonnetain",
+            "María Naya-Plasencia",
+            "André Schrottenloher"
+          ],
+          "doi": "10.46586/tosc.v2019.i2.55-93"
+        }
+      ],
+      "supersedes": [],
+      "disputed_by": [],
+      "evidence": {
+        "source_status": "peer_reviewed",
+        "citation_verified": false,
+        "artifact_verified": {
+          "verified": false
+        },
+        "peer_reproduced": {
+          "reproduced": false
+        },
+        "formal_verified": {
+          "verified": false
+        }
+      },
+      "metrics": {
+        "type": "symmetric_rounds",
+        "rounds_attacked": 1,
+        "total_rounds": 14,
+        "log2_time": 0,
+        "time_unit": "abstract-reported (unverified)"
+      },
+      "notes": "Extracted from title and abstract only; year-level date approximation. Quantum Demirci-Selçuk meet-in-the-middle key-recovery attack on reduced-round AES-256, within a framework for structured search covering classical and quantum attacks. The abstract does not state the number of rounds attacked or concrete costs."
+    },
+    {
+      "id": "aes-256-paper-d4719f734283dde2feee8b77",
+      "target_id": "aes-256",
+      "title": "Improved Meet-in-the-Middle Preimage Attacks against AES Hashing Modes",
+      "goal": "preimage",
+      "attack_family": "preimage-meet-in-the-middle",
+      "setting": "Meet-in-the-middle pseudo-preimage attack on 8-round AES-256 hashing modes using key neutral bits, at complexity 2^96.",
+      "claim_kind": "estimate",
+      "track": "mathematical",
+      "ai_assisted": false,
+      "date": "2020-01-01",
+      "authors": [
+        "Zhenzhen Bao",
+        "Lin Ding",
+        "Jian Guo",
+        "Haoyang Wang",
+        "Wenying Zhang"
+      ],
+      "references": [
+        {
+          "title": "Improved Meet-in-the-Middle Preimage Attacks against AES Hashing Modes",
+          "url": "https://doi.org/10.46586/tosc.v2019.i4.318-347",
+          "authors": [
+            "Zhenzhen Bao",
+            "Lin Ding",
+            "Jian Guo",
+            "Haoyang Wang",
+            "Wenying Zhang"
+          ],
+          "doi": "10.46586/tosc.v2019.i4.318-347"
+        }
+      ],
+      "supersedes": [],
+      "disputed_by": [],
+      "evidence": {
+        "source_status": "peer_reviewed",
+        "citation_verified": false,
+        "artifact_verified": {
+          "verified": false
+        },
+        "peer_reproduced": {
+          "reproduced": false
+        },
+        "formal_verified": {
+          "verified": false
+        }
+      },
+      "metrics": {
+        "type": "symmetric_rounds",
+        "rounds_attacked": 8,
+        "total_rounds": 14,
+        "log2_time": 96,
+        "time_unit": "abstract-reported (unverified)"
+      },
+      "notes": "Extracted from title and abstract only; year-level date approximation. Meet-in-the-middle pseudo-preimage attack on 8-round AES-256 hashing modes using key neutral bits, at complexity 2^96."
+    },
+    {
+      "id": "aes-256-paper-07f22db55fb95404fad57596",
+      "target_id": "aes-256",
+      "title": "Quantum Free-Start Collision Attacks on Double Block Length Hashing with Round-Reduced AES-256",
+      "goal": "collision",
+      "attack_family": "rebound",
+      "setting": "Quantum rebound free-start collision attack on Hirose's double block length compression function instantiated with AES-256 (HCF-AES-256), using a new 10-round differential trail of probability 2^-160. It needs 2^16 qRAM.",
+      "claim_kind": "estimate",
+      "track": "mathematical",
+      "ai_assisted": false,
+      "date": "2021-01-01",
+      "authors": [
+        "Amit Kumar Chauhan",
+        "Abhishek Kumar",
+        "Somitra Kumar Sanadhya"
+      ],
+      "references": [
+        {
+          "title": "Quantum Free-Start Collision Attacks on Double Block Length Hashing with Round-Reduced AES-256",
+          "url": "https://doi.org/10.46586/tosc.v2021.i1.316-336",
+          "authors": [
+            "Amit Kumar Chauhan",
+            "Abhishek Kumar",
+            "Somitra Kumar Sanadhya"
+          ],
+          "doi": "10.46586/tosc.v2021.i1.316-336"
+        }
+      ],
+      "supersedes": [],
+      "disputed_by": [],
+      "evidence": {
+        "source_status": "peer_reviewed",
+        "citation_verified": false,
+        "artifact_verified": {
+          "verified": false
+        },
+        "peer_reproduced": {
+          "reproduced": false
+        },
+        "formal_verified": {
+          "verified": false
+        }
+      },
+      "metrics": {
+        "type": "symmetric_rounds",
+        "rounds_attacked": 10,
+        "total_rounds": 14,
+        "log2_time": 85.11,
+        "time_unit": "abstract-reported (unverified)"
+      },
+      "notes": "Extracted from title and abstract only; year-level date approximation. Quantum rebound free-start collision attack on Hirose's double block length compression function instantiated with AES-256 (HCF-AES-256), using a new 10-round differential trail of probability 2^-160. It needs 2^16 qRAM."
+    },
+    {
+      "id": "aes-256-paper-2d2a4f920c6ff50b1a9802a2",
+      "target_id": "aes-256",
+      "title": "Related-Key Differential Analysis of the AES",
+      "goal": "key_recovery",
+      "attack_family": "related-key-differential",
+      "setting": "A MILP-based automated tool searches for differential meet-in-the-middle attacks in the related-key setting. It finds a 13-round attack on AES-256 using only two related keys.",
+      "claim_kind": "estimate",
+      "track": "mathematical",
+      "ai_assisted": false,
+      "date": "2023-01-01",
+      "authors": [
+        "Christina Boura",
+        "Patrick Derbez",
+        "Margot Funk"
+      ],
+      "references": [
+        {
+          "title": "Related-Key Differential Analysis of the AES",
+          "url": "https://doi.org/10.46586/tosc.v2023.i4.215-243",
+          "authors": [
+            "Christina Boura",
+            "Patrick Derbez",
+            "Margot Funk"
+          ],
+          "doi": "10.46586/tosc.v2023.i4.215-243"
+        }
+      ],
+      "supersedes": [],
+      "disputed_by": [],
+      "evidence": {
+        "source_status": "peer_reviewed",
+        "citation_verified": false,
+        "artifact_verified": {
+          "verified": false
+        },
+        "peer_reproduced": {
+          "reproduced": false
+        },
+        "formal_verified": {
+          "verified": false
+        }
+      },
+      "metrics": {
+        "type": "symmetric_rounds",
+        "rounds_attacked": 13,
+        "total_rounds": 14,
+        "log2_time": 0,
+        "time_unit": "abstract-reported (unverified)"
+      },
+      "notes": "Extracted from title and abstract only; year-level date approximation. A MILP-based automated tool searches for differential meet-in-the-middle attacks in the related-key setting. It finds a 13-round attack on AES-256 using only two related keys."
+    },
+    {
+      "id": "aes-256-paper-ff0a0a935aad182ee4b9ea41",
+      "target_id": "aes-256",
+      "title": "Improved meet-in-the-middle attack on 10 rounds of the AES-256 block cipher",
+      "goal": "key_recovery",
+      "attack_family": "meet-in-the-middle",
+      "setting": "Presents an improved meet-in-the-middle key-recovery attack on 10-round reduced AES-256.",
+      "claim_kind": "estimate",
+      "track": "mathematical",
+      "ai_assisted": false,
+      "date": "2023-01-01",
+      "authors": [
+        "Jiqiang Lu",
+        "Wenchang Zhou"
+      ],
+      "references": [
+        {
+          "title": "Improved meet-in-the-middle attack on 10 rounds of the AES-256 block cipher",
+          "url": "https://doi.org/10.1007/s10623-023-01323-4",
+          "authors": [
+            "Jiqiang Lu",
+            "Wenchang Zhou"
+          ],
+          "doi": "10.1007/s10623-023-01323-4"
+        }
+      ],
+      "supersedes": [],
+      "disputed_by": [],
+      "evidence": {
+        "source_status": "peer_reviewed",
+        "citation_verified": false,
+        "artifact_verified": {
+          "verified": false
+        },
+        "peer_reproduced": {
+          "reproduced": false
+        },
+        "formal_verified": {
+          "verified": false
+        }
+      },
+      "metrics": {
+        "type": "symmetric_rounds",
+        "rounds_attacked": 10,
+        "total_rounds": 14,
+        "log2_time": 0,
+        "time_unit": "abstract-reported (unverified)"
+      },
+      "notes": "Extracted from title and abstract only; year-level date approximation. Presents an improved meet-in-the-middle key-recovery attack on 10-round reduced AES-256."
+    },
+    {
+      "id": "aes-256-paper-a9e226eda4ef7c866aa374c2",
+      "target_id": "aes-256",
+      "title": "Cache-Attacks on the ARM TrustZone Implementations of AES-256 and AES-256-GCM via GPU-Based Analysis",
+      "goal": "key_recovery",
+      "attack_family": "cache-timing-side-channel",
+      "setting": "Demonstrates cache-timing side-channel attacks on ARM TrustZone implementations of AES-256 using GPU-based analysis.",
+      "claim_kind": "estimate",
+      "track": "side_channel",
+      "ai_assisted": false,
+      "date": "2019-01-01",
+      "authors": [
+        "Ben Lapid",
+        "Avishai Wool"
+      ],
+      "references": [
+        {
+          "title": "Cache-Attacks on the ARM TrustZone Implementations of AES-256 and AES-256-GCM via GPU-Based Analysis",
+          "url": "https://doi.org/10.1007/978-3-030-10970-7_11",
+          "authors": [
+            "Ben Lapid",
+            "Avishai Wool"
+          ],
+          "doi": "10.1007/978-3-030-10970-7_11"
+        }
+      ],
+      "supersedes": [],
+      "disputed_by": [],
+      "evidence": {
+        "source_status": "peer_reviewed",
+        "citation_verified": false,
+        "artifact_verified": {
+          "verified": false
+        },
+        "peer_reproduced": {
+          "reproduced": false
+        },
+        "formal_verified": {
+          "verified": false
+        }
+      },
+      "metrics": {
+        "type": "pqc_security",
+        "gate_count_log2": 0,
+        "estimator_version": "Abstract-only side-channel extraction (unverified)"
+      },
+      "notes": "Extracted from title and abstract only; year-level date approximation. Demonstrates cache-timing side-channel attacks on ARM TrustZone implementations of AES-256 using GPU-based analysis."
+    },
+    {
+      "id": "aes-256-paper-473fcc61afe401dab809c32c",
+      "target_id": "aes-256",
+      "title": "Chosen-Key Distinguishing Attacks on Full AES-192, AES-256, Kiasu-BC, and More",
+      "goal": "distinguisher",
+      "attack_family": "related-key-differential",
+      "setting": "Full-round limited-birthday chosen-key distinguishing attack on AES-256 using an automated related-key differential search model.",
+      "claim_kind": "estimate",
+      "track": "mathematical",
+      "ai_assisted": false,
+      "date": "2025-01-01",
+      "authors": [
+        "Xiaoyang Dong",
+        "Jian Guo",
+        "Shun Li",
+        "Phuong Pham"
+      ],
+      "references": [
+        {
+          "title": "Chosen-Key Distinguishing Attacks on Full AES-192, AES-256, Kiasu-BC, and More",
+          "url": "https://doi.org/10.46586/tosc.v2025.i3.400-443",
+          "authors": [
+            "Xiaoyang Dong",
+            "Jian Guo",
+            "Shun Li",
+            "Phuong Pham"
+          ],
+          "doi": "10.46586/tosc.v2025.i3.400-443"
+        }
+      ],
+      "supersedes": [],
+      "disputed_by": [],
+      "evidence": {
+        "source_status": "peer_reviewed",
+        "citation_verified": false,
+        "artifact_verified": {
+          "verified": false
+        },
+        "peer_reproduced": {
+          "reproduced": false
+        },
+        "formal_verified": {
+          "verified": false
+        }
+      },
+      "metrics": {
+        "type": "symmetric_rounds",
+        "rounds_attacked": 1,
+        "total_rounds": 14,
+        "log2_time": 0,
+        "time_unit": "abstract-reported (unverified)"
+      },
+      "notes": "Extracted from title and abstract only; year-level date approximation. Full-round limited-birthday chosen-key distinguishing attack on AES-256 using an automated related-key differential search model."
+    },
+    {
+      "id": "aes-256-paper-f5bd498d0b9a5228614d09f2",
+      "target_id": "aes-256",
+      "title": "Quantum Truncated Differential Attacks Using Convolutions",
+      "goal": "key_recovery",
+      "attack_family": "related-key-differential",
+      "setting": "Applies a quantum truncated related-key differential key-recovery attack using quantum convolutions to 12-round AES-256, improving over classical attacks and Kaplan et al.'s strategy.",
+      "claim_kind": "estimate",
+      "track": "mathematical",
+      "ai_assisted": false,
+      "date": "2026-01-01",
+      "authors": [
+        "Aurel Pichollet-Mugnier",
+        "André Schrottenloher"
+      ],
+      "references": [
+        {
+          "title": "Quantum Truncated Differential Attacks Using Convolutions",
+          "url": "https://doi.org/10.46586/tosc.v2026.i1.148-188",
+          "authors": [
+            "Aurel Pichollet-Mugnier",
+            "André Schrottenloher"
+          ],
+          "doi": "10.46586/tosc.v2026.i1.148-188"
+        }
+      ],
+      "supersedes": [],
+      "disputed_by": [],
+      "evidence": {
+        "source_status": "peer_reviewed",
+        "citation_verified": false,
+        "artifact_verified": {
+          "verified": false
+        },
+        "peer_reproduced": {
+          "reproduced": false
+        },
+        "formal_verified": {
+          "verified": false
+        }
+      },
+      "metrics": {
+        "type": "symmetric_rounds",
+        "rounds_attacked": 12,
+        "total_rounds": 14,
+        "log2_time": 0,
+        "time_unit": "abstract-reported (unverified)"
+      },
+      "notes": "Extracted from title and abstract only; year-level date approximation. Applies a quantum truncated related-key differential key-recovery attack using quantum convolutions to 12-round AES-256, improving over classical attacks and Kaplan et al.'s strategy."
+    },
+    {
+      "id": "aes-256-paper-26779479af9c36952ece50a3",
+      "target_id": "aes-256",
+      "title": "Guess-and-Determine Rebound Revisited: Full Quantum Collision Attack on AES-256 in DM Hash Mode",
+      "goal": "collision",
+      "attack_family": "rebound",
+      "setting": "Presents a full quantum collision attack on AES-256 in DM hash mode using a guess-and-determine rebound approach.",
+      "claim_kind": "estimate",
+      "track": "mathematical",
+      "ai_assisted": false,
+      "result_kind": "attack",
+      "adversary_model": "Quantum",
+      "secondary_methods": [
+        "guess-and-determine",
+        "quantum-collision-search"
+      ],
+      "date": "2026-01-01",
+      "authors": [
+        "Liyuan Tang",
+        "Lingyue Qin",
+        "Shiqi Hou",
+        "Xiaoyang Dong"
+      ],
+      "references": [
+        {
+          "title": "Guess-and-Determine Rebound Revisited: Full Quantum Collision Attack on AES-256 in DM Hash Mode",
+          "url": "https://doi.org/10.1007/978-3-032-35409-9_15",
+          "authors": [
+            "Liyuan Tang",
+            "Lingyue Qin",
+            "Shiqi Hou",
+            "Xiaoyang Dong"
+          ],
+          "doi": "10.1007/978-3-032-35409-9_15"
+        }
+      ],
+      "supersedes": [],
+      "disputed_by": [],
+      "evidence": {
+        "source_status": "peer_reviewed",
+        "citation_verified": false,
+        "artifact_verified": {
+          "verified": false
+        },
+        "peer_reproduced": {
+          "reproduced": false
+        },
+        "formal_verified": {
+          "verified": false
+        }
+      },
+      "metrics": {
+        "type": "symmetric_rounds",
+        "rounds_attacked": 1,
+        "total_rounds": 14,
+        "log2_time": 0,
+        "time_unit": "abstract-reported (unverified)"
+      },
+      "notes": "Extracted from title and abstract only; year-level date approximation. Presents a full quantum collision attack on AES-256 in DM hash mode using a guess-and-determine rebound approach."
+    }
+  ],
+  "frontiers": [],
+  "dead_ends": [],
+  "lifecycle_stage": "standardized"
+}

@@ -1,0 +1,21 @@
+cipher:
+  slug: warp
+  name: WARP
+  family: block
+  structure: 32-branch Generalized Feistel
+  block_bits: 128
+  key_bits: 128
+  rounds: 41
+  year: 2020
+  standard: SAC 2020
+  verified: false
+  description: 面向硬件实现的 128 比特分组密码，41 轮 32 分支广义 Feistel，4 比特 S 盒，强调低延迟与低面积。
+  spec:
+    note: 轮函数使用 4 比特 S 盒与半字节置换。
+variants:
+- name: WARP
+  block_bits: 128
+  key_bits: 128
+  rounds: 41
+components: []
+test_vectors: []

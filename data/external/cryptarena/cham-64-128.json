@@ -1,0 +1,283 @@
+{
+  "id": "cham-64-128",
+  "name": "CHAM-64/128",
+  "family_id": "cham",
+  "description": "CHAM-64/128 (revised) with a 64-bit block, 128-bit key and 88 ARX rounds. Intact: the best indexed single-key result is a 46-round SAT-found differential-linear distinguisher with correlation 2^-31.08 (~2^62.16 data); related-key differential analysis reaches 56 rounds.",
+  "status": "intact",
+  "parameters": {
+    "block_bits": 64,
+    "key_bits": 128,
+    "rounds": 88,
+    "original_rounds": 80,
+    "structure": "4-branch generalized Feistel ARX",
+    "revision": "ICISC 2019 (80 -> 88 rounds)"
+  },
+  "references": [
+    {
+      "title": "CHAM: A Family of Lightweight Block Ciphers for Resource-Constrained Devices",
+      "url": "https://doi.org/10.1007/978-3-319-78556-1_1",
+      "authors": [
+        "Bonwook Koo",
+        "Dongyoung Roh",
+        "Hyeonjin Kim",
+        "Younghoon Jung",
+        "Dong-Geon Lee",
+        "Daesung Kwon"
+      ],
+      "doi": "10.1007/978-3-319-78556-1_1",
+      "quote_location": "ICISC 2017 (original 80-round CHAM-64/128)"
+    },
+    {
+      "title": "Revised Version of Block Cipher CHAM",
+      "url": "https://doi.org/10.1007/978-3-030-40921-0_1",
+      "authors": [
+        "Dongyoung Roh",
+        "Bonwook Koo",
+        "Younghoon Jung",
+        "Il Woong Jeong",
+        "Dong-Geon Lee",
+        "Daesung Kwon",
+        "Woo-Hwan Kim"
+      ],
+      "doi": "10.1007/978-3-030-40921-0_1",
+      "quote_location": "ICISC 2019 (revised 88-round CHAM-64/128)"
+    }
+  ],
+  "kats": [],
+  "attacks": [
+    {
+      "id": "cham-64-128-roh-2024-46r-differential-linear",
+      "target_id": "cham-64-128",
+      "title": "46-round SAT-based differential-linear distinguisher on CHAM-64/128",
+      "goal": "distinguisher",
+      "attack_family": "differential-linear",
+      "setting": "Single-key differential-linear distinguisher on 46 of 88 CHAM-64/128 rounds found with a SAT solver, with correlation 2^-31.08 and about 2^62.16 chosen-plaintext data",
+      "claim_kind": "estimate",
+      "track": "mathematical",
+      "date": "2024-08-08",
+      "authors": [
+        "Dongyoung Roh"
+      ],
+      "references": [
+        {
+          "title": "SAT-based differential-linear distinguishers for CHAM (Electronics 2024)",
+          "url": "https://doi.org/10.3390/electronics13163141",
+          "authors": [
+            "Dongyoung Roh"
+          ],
+          "doi": "10.3390/electronics13163141",
+          "quote_location": "Electronics 13(16), 2024"
+        },
+        {
+          "title": "Revised Version of Block Cipher CHAM",
+          "url": "https://doi.org/10.1007/978-3-030-40921-0_1",
+          "authors": [
+            "Dongyoung Roh",
+            "Bonwook Koo",
+            "Younghoon Jung",
+            "Il Woong Jeong",
+            "Dong-Geon Lee",
+            "Daesung Kwon",
+            "Woo-Hwan Kim"
+          ],
+          "doi": "10.1007/978-3-030-40921-0_1",
+          "quote_location": "ICISC 2019 (revised 88-round CHAM-64/128)"
+        }
+      ],
+      "supersedes": [],
+      "disputed_by": [],
+      "evidence": {
+        "source_status": "peer_reviewed",
+        "citation_verified": false,
+        "artifact_verified": {
+          "verified": false
+        },
+        "peer_reproduced": {
+          "reproduced": false
+        },
+        "formal_verified": {
+          "verified": false
+        }
+      },
+      "metrics": {
+        "type": "symmetric_rounds",
+        "rounds_attacked": 46,
+        "total_rounds": 88,
+        "log2_data": 62.16,
+        "log2_time": 62.16,
+        "time_unit": "chosen-plaintext queries (distinguisher; time taken equal to data)"
+      },
+      "notes": "A distinguisher, not key recovery. Data ~2^62.16 follows from correlation 2^-31.08 (squared); log2_time equal to the data is a distinguisher convention, not a separately reported figure. The reference title is descriptive. Date approximates the Electronics 13(16) issue (August 2024)."
+    },
+    {
+      "id": "cham-64-128-roh-2019-56r-related-key-differential",
+      "target_id": "cham-64-128",
+      "title": "56-round SAT-based related-key differential analysis motivating the 80 -> 88 round revision",
+      "goal": "distinguisher",
+      "attack_family": "related-key-differential",
+      "setting": "SAT-based search for related-key differential characteristics covering 56 rounds of CHAM-64/128, which motivated increasing the round count from 80 to 88",
+      "claim_kind": "estimate",
+      "track": "mathematical",
+      "date": "2019-12-04",
+      "authors": [
+        "Dongyoung Roh",
+        "Bonwook Koo",
+        "Younghoon Jung",
+        "Il Woong Jeong",
+        "Dong-Geon Lee",
+        "Daesung Kwon",
+        "Woo-Hwan Kim"
+      ],
+      "references": [
+        {
+          "title": "Revised Version of Block Cipher CHAM",
+          "url": "https://doi.org/10.1007/978-3-030-40921-0_1",
+          "authors": [
+            "Dongyoung Roh",
+            "Bonwook Koo",
+            "Younghoon Jung",
+            "Il Woong Jeong",
+            "Dong-Geon Lee",
+            "Daesung Kwon",
+            "Woo-Hwan Kim"
+          ],
+          "doi": "10.1007/978-3-030-40921-0_1",
+          "quote_location": "ICISC 2019 (revised 88-round CHAM-64/128)"
+        },
+        {
+          "title": "CHAM: A Family of Lightweight Block Ciphers for Resource-Constrained Devices",
+          "url": "https://doi.org/10.1007/978-3-319-78556-1_1",
+          "authors": [
+            "Bonwook Koo",
+            "Dongyoung Roh",
+            "Hyeonjin Kim",
+            "Younghoon Jung",
+            "Dong-Geon Lee",
+            "Daesung Kwon"
+          ],
+          "doi": "10.1007/978-3-319-78556-1_1",
+          "quote_location": "ICISC 2017 (original 80-round CHAM-64/128)"
+        }
+      ],
+      "supersedes": [],
+      "disputed_by": [],
+      "evidence": {
+        "source_status": "peer_reviewed",
+        "citation_verified": false,
+        "artifact_verified": {
+          "verified": false
+        },
+        "peer_reproduced": {
+          "reproduced": false
+        },
+        "formal_verified": {
+          "verified": false
+        }
+      },
+      "metrics": {
+        "type": "symmetric_rounds",
+        "rounds_attacked": 56,
+        "total_rounds": 88,
+        "log2_time": 0,
+        "time_unit": "related-key differential characteristic (probability / exponent not transcribed)"
+      },
+      "notes": "Designer analysis in the related-key model. log2_time: 0 is the existing schema placeholder for a distinguisher whose exponent was not transcribed; it is not a practical attack and does not headline. Date approximates ICISC 2019."
+    },
+    {
+      "id": "cham-64-128-paper-60c6b329dd2704c6f7810c8b",
+      "target_id": "cham-64-128",
+      "title": "Finding Impossible Differentials in ARX Ciphers under Weak Keys",
+      "goal": "distinguisher",
+      "attack_family": "impossible-differential",
+      "setting": "Finds two 22-round impossible differentials for CHAM-64/128 under 2^127 weak keys.",
+      "claim_kind": "estimate",
+      "track": "mathematical",
+      "ai_assisted": false,
+      "date": "2024-01-01",
+      "authors": [
+        "Qing Ling",
+        "Tingting Cui",
+        "Hongtao Hu",
+        "Sijia Gong",
+        "Zijun He",
+        "Jiali Huang",
+        "Jia Xiao"
+      ],
+      "references": [
+        {
+          "title": "Finding Impossible Differentials in ARX Ciphers under Weak Keys",
+          "url": "https://doi.org/10.46586/tosc.v2024.i1.326-356",
+          "authors": [
+            "Qing Ling",
+            "Tingting Cui",
+            "Hongtao Hu",
+            "Sijia Gong",
+            "Zijun He",
+            "Jiali Huang",
+            "Jia Xiao"
+          ],
+          "doi": "10.46586/tosc.v2024.i1.326-356"
+        }
+      ],
+      "supersedes": [],
+      "disputed_by": [],
+      "evidence": {
+        "source_status": "peer_reviewed",
+        "citation_verified": false,
+        "artifact_verified": {
+          "verified": false
+        },
+        "peer_reproduced": {
+          "reproduced": false
+        },
+        "formal_verified": {
+          "verified": false
+        }
+      },
+      "metrics": {
+        "type": "symmetric_rounds",
+        "rounds_attacked": 22,
+        "total_rounds": 88,
+        "log2_time": 0,
+        "time_unit": "abstract-reported (unverified)"
+      },
+      "notes": "Extracted from title and abstract only; year-level date approximation. Finds two 22-round impossible differentials for CHAM-64/128 under 2^127 weak keys."
+    }
+  ],
+  "frontiers": [
+    {
+      "id": "cham-64-128-key-recovery-margin",
+      "target_id": "cham-64-128",
+      "title": "Key recovery beyond the 46-round differential-linear distinguisher",
+      "description": "The indexed single-key result is a 46-round distinguisher whose ~2^62.16 data nearly exhausts the 64-bit codebook. Turning it, or SAT/MILP-found trails, into key recovery on more rounds of the 88-round revised CHAM-64/128 remains open.",
+      "references": [
+        {
+          "title": "SAT-based differential-linear distinguishers for CHAM (Electronics 2024)",
+          "url": "https://doi.org/10.3390/electronics13163141",
+          "authors": [
+            "Dongyoung Roh"
+          ],
+          "doi": "10.3390/electronics13163141",
+          "quote_location": "Electronics 13(16), 2024"
+        },
+        {
+          "title": "Revised Version of Block Cipher CHAM",
+          "url": "https://doi.org/10.1007/978-3-030-40921-0_1",
+          "authors": [
+            "Dongyoung Roh",
+            "Bonwook Koo",
+            "Younghoon Jung",
+            "Il Woong Jeong",
+            "Dong-Geon Lee",
+            "Daesung Kwon",
+            "Woo-Hwan Kim"
+          ],
+          "doi": "10.1007/978-3-030-40921-0_1",
+          "quote_location": "ICISC 2019 (revised 88-round CHAM-64/128)"
+        }
+      ]
+    }
+  ],
+  "dead_ends": [],
+  "lifecycle_stage": "peer_reviewed"
+}

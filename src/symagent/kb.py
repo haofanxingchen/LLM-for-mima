@@ -105,29 +105,27 @@ def ingest_ciphers(conn: sqlite3.Connection) -> int:
 
 
 def ingest_literature(conn: sqlite3.Connection) -> int:
-    path = KB_DIR / "literature" / "index.yaml"
-    if not path.exists():
-        return 0
-    doc = _load(path)
     count = 0
-    for p in doc.get("papers", []):
-        row = {
-            "slug": p["slug"],
-            "title": p["title"],
-            "authors": p.get("authors"),
-            "year": p.get("year"),
-            "venue": p.get("venue"),
-            "category": p.get("category"),
-            "subcategory": p.get("subcategory"),
-            "abstract": p.get("abstract"),
-            "url": p.get("url"),
-            "file_path": p.get("file_path"),
-            "tags": jdump(p.get("tags", [])),
-            "status": p.get("status", "seed"),
-            "notes": p.get("notes"),
-        }
-        _upsert(conn, "papers", "slug", row)
-        count += 1
+    for path in sorted((KB_DIR / "literature").glob("*.yaml")):
+        doc = _load(path)
+        for p in doc.get("papers", []):
+            row = {
+                "slug": p["slug"],
+                "title": p["title"],
+                "authors": p.get("authors"),
+                "year": p.get("year"),
+                "venue": p.get("venue"),
+                "category": p.get("category"),
+                "subcategory": p.get("subcategory"),
+                "abstract": p.get("abstract"),
+                "url": p.get("url"),
+                "file_path": p.get("file_path"),
+                "tags": jdump(p.get("tags", [])),
+                "status": p.get("status", "seed"),
+                "notes": p.get("notes"),
+            }
+            _upsert(conn, "papers", "slug", row)
+            count += 1
     return count
 
 
@@ -241,7 +239,16 @@ def get_cipher(conn: sqlite3.Connection, slug: str) -> Optional[Dict[str, Any]]:
         c["spec"] = jload(c.pop("spec_json"), {})
         c["properties"] = jload(c.pop("properties_json"), {})
     cipher["test_vectors"] = [dict(r) for r in query(conn, "SELECT * FROM test_vectors WHERE cipher_slug=?", (slug,))]
-    cipher["attacks"] = [dict(r) for r in query(conn, "SELECT * FROM attacks WHERE cipher_slug=? ORDER BY rounds_broken DESC", (slug,))]
+    cipher["attacks"] = [
+        dict(r)
+        for r in query(
+            conn,
+            "SELECT a.*, p.title AS source_title, p.url AS source_url FROM attacks a "
+            "LEFT JOIN papers p ON p.slug=a.source_slug "
+            "WHERE a.cipher_slug=? ORDER BY COALESCE(a.rounds_broken, a.distinguisher_rounds) DESC",
+            (slug,),
+        )
+    ]
     return cipher
 
 

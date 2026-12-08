@@ -1,0 +1,472 @@
+{
+  "id": "gift-128",
+  "name": "GIFT-128",
+  "family_id": "gift",
+  "description": "GIFT-128 concrete parameter set. Empty attack/frontier/dead-end lists mean not yet curated; they do not certify absence of attacks.",
+  "status": "intact",
+  "parameters": {
+    "key_bits": 128,
+    "block_bits": 128,
+    "rounds": 40
+  },
+  "references": [
+    {
+      "title": "GIFT: A Small Present — Towards Reaching the Limit of Lightweight Encryption",
+      "url": "https://eprint.iacr.org/2017/622",
+      "authors": [
+        "Subhadeep Banik",
+        "Sumit Kumar Pandey",
+        "Thomas Peyrin",
+        "Yu Sasaki",
+        "Siang Meng Sim",
+        "Yosuke Todo"
+      ],
+      "eprint_id": "2017/622",
+      "quote_location": "Specification of GIFT-64 and GIFT-128"
+    }
+  ],
+  "kats": [],
+  "attacks": [
+    {
+      "id": "gift-128-zong-etal-2021-27r-diff",
+      "target_id": "gift-128",
+      "title": "27-round single-key differential key-recovery attack on GIFT-128",
+      "goal": "key_recovery",
+      "attack_family": "differential",
+      "setting": "Single-key chosen-plaintext differential attack on 27 of 40 rounds using a 20-round distinguisher",
+      "claim_kind": "record",
+      "track": "mathematical",
+      "date": "2021-03-19",
+      "authors": [
+        "Rui Zong",
+        "Xiaoyang Dong",
+        "Huaifeng Chen",
+        "Yiyuan Luo",
+        "Si Wang",
+        "Zheng Li"
+      ],
+      "references": [
+        {
+          "title": "Towards Key-recovery-attack Friendly Distinguishers: Application to GIFT-128",
+          "url": "https://eprint.iacr.org/2020/1242",
+          "authors": [
+            "Rui Zong",
+            "Xiaoyang Dong",
+            "Huaifeng Chen",
+            "Yiyuan Luo",
+            "Si Wang",
+            "Zheng Li"
+          ],
+          "eprint_id": "2020/1242",
+          "doi": "10.46586/tosc.v2021.i1.156-184",
+          "quote_location": "IACR ToSC 2021(1) / ePrint 2020/1242 (27-round GIFT-128 differential key recovery)"
+        }
+      ],
+      "supersedes": [],
+      "disputed_by": [],
+      "evidence": {
+        "source_status": "peer_reviewed",
+        "citation_verified": false,
+        "artifact_verified": {
+          "verified": false
+        },
+        "peer_reproduced": {
+          "reproduced": false
+        },
+        "formal_verified": {
+          "verified": false
+        }
+      },
+      "metrics": {
+        "type": "symmetric_rounds",
+        "rounds_attacked": 27,
+        "total_rounds": 40,
+        "log2_data": 123.53,
+        "log2_time": 124.83,
+        "log2_memory": 80,
+        "time_unit": "27-round GIFT-128 encryptions"
+      },
+      "notes": "Extends a 20-round key-recovery-friendly differential trail (probability 2^-121.83) by 4 rounds at the top and 3 rounds at the bottom; memory is reported in bits."
+    },
+    {
+      "id": "gift-128-sun-etal-2021-24r-linear",
+      "target_id": "gift-128",
+      "title": "24-round single-key linear key-recovery attack on GIFT-128",
+      "goal": "key_recovery",
+      "attack_family": "linear",
+      "setting": "Single-key known-plaintext linear attack on 24 of 40 rounds using a 19-round linear approximation",
+      "claim_kind": "record",
+      "track": "mathematical",
+      "date": "2021-06-15",
+      "authors": [
+        "Ling Sun",
+        "Wei Wang",
+        "Meiqin Wang"
+      ],
+      "references": [
+        {
+          "title": "Linear Cryptanalyses of Three AEADs with GIFT-128 as Underlying Primitives",
+          "url": "https://eprint.iacr.org/2021/661",
+          "authors": [
+            "Ling Sun",
+            "Wei Wang",
+            "Meiqin Wang"
+          ],
+          "eprint_id": "2021/661",
+          "doi": "10.46586/tosc.v2021.i2.199-221",
+          "quote_location": "IACR ToSC 2021(2) / ePrint 2021/661 (24-round GIFT-128 linear key recovery)"
+        }
+      ],
+      "supersedes": [],
+      "disputed_by": [],
+      "evidence": {
+        "source_status": "peer_reviewed",
+        "citation_verified": false,
+        "artifact_verified": {
+          "verified": false
+        },
+        "peer_reproduced": {
+          "reproduced": false
+        },
+        "formal_verified": {
+          "verified": false
+        }
+      },
+      "metrics": {
+        "type": "symmetric_rounds",
+        "rounds_attacked": 24,
+        "total_rounds": 40,
+        "log2_time": 124.45,
+        "log2_memory": 105,
+        "time_unit": "24-round GIFT-128 encryptions"
+      },
+      "notes": "Data complexity omitted pending table-level verification; a ToSC 2022(1) addendum extends this linear attack to 25 rounds (2^124.75 data, 2^126.77 time, 2^96 memory)."
+    },
+    {
+      "id": "gift-128-yadav-kumar-2024-8r-ml-distinguisher",
+      "target_id": "gift-128",
+      "title": "8-round machine-learning differential distinguisher for GIFT-128 with high accuracy",
+      "goal": "distinguisher",
+      "attack_family": "neural-differential",
+      "setting": "Machine-learning differential distinguisher on 8 of 40 rounds of GIFT-128 that classifies ciphertext pairs with reported 99.8 percent accuracy, improving on classical differential distinguishers at this round count",
+      "claim_kind": "record",
+      "track": "mathematical",
+      "ai_assisted": true,
+      "ai_tool": "ML-based improved differential distinguisher (learned classifier on differential ciphertext pairs)",
+      "date": "2024-01-01",
+      "authors": [
+        "Tarun Yadav",
+        "Manoj Kumar"
+      ],
+      "references": [
+        {
+          "title": "ML based Improved Differential Distinguisher with High Accuracy: Application to GIFT-128 and ASCON",
+          "url": "https://eprint.iacr.org/",
+          "authors": [
+            "Tarun Yadav",
+            "Manoj Kumar"
+          ],
+          "quote_location": "SPACE 2024 / IACR ePrint 2024 (8-round GIFT-128 ML distinguisher, 99.8 percent accuracy; exact ePrint identifier and DOI not yet recorded, so the URL is the ePrint archive root)"
+        }
+      ],
+      "supersedes": [],
+      "disputed_by": [],
+      "evidence": {
+        "source_status": "preprint",
+        "citation_verified": false,
+        "artifact_verified": {
+          "verified": false
+        },
+        "peer_reproduced": {
+          "reproduced": false
+        },
+        "formal_verified": {
+          "verified": false
+        }
+      },
+      "metrics": {
+        "type": "symmetric_rounds",
+        "rounds_attacked": 8,
+        "total_rounds": 40,
+        "log2_time": 0,
+        "time_unit": "8-round GIFT-128 encryptions (data cost not transcribed)"
+      },
+      "notes": "log2_time 0 is the schema placeholder for a data and query cost that was not transcribed from the paper; it is not a claim of zero cost. The 99.8 percent accuracy is a distinguisher accuracy and is recorded in the setting, not as success_prob. The date is year-level."
+    },
+    {
+      "id": "gift-128-paper-c09dd9bb9770978def307a48",
+      "target_id": "gift-128",
+      "title": "Towards Key-recovery-attack Friendly Distinguishers: Application to GIFT-128",
+      "goal": "key_recovery",
+      "attack_family": "linear-hull",
+      "setting": "Based on two 17-round linear trails, a linear hull key-recovery attack covers 22 rounds of GIFT-128.",
+      "claim_kind": "estimate",
+      "track": "mathematical",
+      "ai_assisted": false,
+      "date": "2021-01-01",
+      "authors": [
+        "Rui Zong",
+        "Xiaoyang Dong",
+        "Huaifeng Chen",
+        "Yiyuan Luo",
+        "Si Wang",
+        "Zheng Li"
+      ],
+      "references": [
+        {
+          "title": "Towards Key-recovery-attack Friendly Distinguishers: Application to GIFT-128",
+          "url": "https://doi.org/10.46586/tosc.v2021.i1.156-184",
+          "authors": [
+            "Rui Zong",
+            "Xiaoyang Dong",
+            "Huaifeng Chen",
+            "Yiyuan Luo",
+            "Si Wang",
+            "Zheng Li"
+          ],
+          "doi": "10.46586/tosc.v2021.i1.156-184"
+        }
+      ],
+      "supersedes": [],
+      "disputed_by": [],
+      "evidence": {
+        "source_status": "peer_reviewed",
+        "citation_verified": false,
+        "artifact_verified": {
+          "verified": false
+        },
+        "peer_reproduced": {
+          "reproduced": false
+        },
+        "formal_verified": {
+          "verified": false
+        }
+      },
+      "metrics": {
+        "type": "symmetric_rounds",
+        "rounds_attacked": 22,
+        "total_rounds": 40,
+        "log2_time": 0,
+        "time_unit": "abstract-reported (unverified)"
+      },
+      "notes": "Extracted from title and abstract only; year-level date approximation. Based on two 17-round linear trails, a linear hull key-recovery attack covers 22 rounds of GIFT-128."
+    },
+    {
+      "id": "gift-128-paper-53613abdc63ac98e5c7ebc27",
+      "target_id": "gift-128",
+      "title": "Addendum to Linear Cryptanalyses of Three AEADs with GIFT-128 as Underlying Primitives",
+      "goal": "key_recovery",
+      "attack_family": "linear",
+      "setting": "A new 19-round linear approximation with lower expected linear potential, found via SAT-based search, is extended by one appended round to give a 25-round linear attack on GIFT-128. This improves the previous 24-round linear attack by one round.",
+      "claim_kind": "estimate",
+      "track": "mathematical",
+      "ai_assisted": false,
+      "date": "2022-01-01",
+      "authors": [
+        "Ling Sun",
+        "Wei Wang",
+        "Meiqin Wang"
+      ],
+      "references": [
+        {
+          "title": "Addendum to Linear Cryptanalyses of Three AEADs with GIFT-128 as Underlying Primitives",
+          "url": "https://doi.org/10.46586/tosc.v2022.i1.212-219",
+          "authors": [
+            "Ling Sun",
+            "Wei Wang",
+            "Meiqin Wang"
+          ],
+          "doi": "10.46586/tosc.v2022.i1.212-219"
+        }
+      ],
+      "supersedes": [],
+      "disputed_by": [],
+      "evidence": {
+        "source_status": "peer_reviewed",
+        "citation_verified": false,
+        "artifact_verified": {
+          "verified": false
+        },
+        "peer_reproduced": {
+          "reproduced": false
+        },
+        "formal_verified": {
+          "verified": false
+        }
+      },
+      "metrics": {
+        "type": "symmetric_rounds",
+        "rounds_attacked": 25,
+        "total_rounds": 40,
+        "log2_time": 0,
+        "time_unit": "abstract-reported (unverified)"
+      },
+      "notes": "Extracted from title and abstract only; year-level date approximation. A new 19-round linear approximation with lower expected linear potential, found via SAT-based search, is extended by one appended round to give a 25-round linear attack on GIFT-128. This improves the previous 24-round linear attack by one round."
+    },
+    {
+      "id": "gift-128-paper-bba7a75d9a52152d690c5770",
+      "target_id": "gift-128",
+      "title": "Finer-Grained Fixed-Key Differential Probability Distributions via Quasidifferential Decoupling",
+      "goal": "distinguisher",
+      "attack_family": "differential",
+      "setting": "Applies quasidifferential decoupling to obtain locally complete trail sets and finer-grained fixed-key differential probability distributions for GIFT-128.",
+      "claim_kind": "estimate",
+      "track": "mathematical",
+      "ai_assisted": false,
+      "date": "2026-01-01",
+      "authors": [
+        "Kai Hu",
+        "Thomas Peyrin",
+        "Quan Tan",
+        "Hongyi Zhang",
+        "Chunning Zhou"
+      ],
+      "references": [
+        {
+          "title": "Finer-Grained Fixed-Key Differential Probability Distributions via Quasidifferential Decoupling",
+          "url": "https://doi.org/10.46586/tosc.abksa6k5chw2",
+          "authors": [
+            "Kai Hu",
+            "Thomas Peyrin",
+            "Quan Tan",
+            "Hongyi Zhang",
+            "Chunning Zhou"
+          ],
+          "doi": "10.46586/tosc.abksa6k5chw2"
+        }
+      ],
+      "supersedes": [],
+      "disputed_by": [],
+      "evidence": {
+        "source_status": "peer_reviewed",
+        "citation_verified": false,
+        "artifact_verified": {
+          "verified": false
+        },
+        "peer_reproduced": {
+          "reproduced": false
+        },
+        "formal_verified": {
+          "verified": false
+        }
+      },
+      "metrics": {
+        "type": "symmetric_rounds",
+        "rounds_attacked": 1,
+        "total_rounds": 40,
+        "log2_time": 0,
+        "time_unit": "abstract-reported (unverified)"
+      },
+      "notes": "Extracted from title and abstract only; year-level date approximation. Applies quasidifferential decoupling to obtain locally complete trail sets and finer-grained fixed-key differential probability distributions for GIFT-128."
+    },
+    {
+      "id": "gift-128-paper-755126ef4f839f32f688c649",
+      "target_id": "gift-128",
+      "title": "Differential-Linear Cryptanalysis of GIFT family and GIFT-based Ciphers",
+      "goal": "key_recovery",
+      "attack_family": "differential-linear",
+      "setting": "A 19-round key-recovery attack on GIFT-128 is constructed based on a 17-round differential-linear approximation.",
+      "claim_kind": "estimate",
+      "track": "mathematical",
+      "ai_assisted": false,
+      "date": "2024-01-01",
+      "authors": [
+        "Shichang Wang",
+        "Meicheng Liu",
+        "Shiqi Hou",
+        "Dongdai Lin"
+      ],
+      "references": [
+        {
+          "title": "Differential-Linear Cryptanalysis of GIFT family and GIFT-based Ciphers",
+          "url": "https://doi.org/10.62056/a6n5txol7",
+          "authors": [
+            "Shichang Wang",
+            "Meicheng Liu",
+            "Shiqi Hou",
+            "Dongdai Lin"
+          ],
+          "doi": "10.62056/a6n5txol7"
+        }
+      ],
+      "supersedes": [],
+      "disputed_by": [],
+      "evidence": {
+        "source_status": "peer_reviewed",
+        "citation_verified": false,
+        "artifact_verified": {
+          "verified": false
+        },
+        "peer_reproduced": {
+          "reproduced": false
+        },
+        "formal_verified": {
+          "verified": false
+        }
+      },
+      "metrics": {
+        "type": "symmetric_rounds",
+        "rounds_attacked": 19,
+        "total_rounds": 40,
+        "log2_time": 0,
+        "time_unit": "abstract-reported (unverified)"
+      },
+      "notes": "Extracted from title and abstract only; year-level date approximation. A 19-round key-recovery attack on GIFT-128 is constructed based on a 17-round differential-linear approximation."
+    },
+    {
+      "id": "gift-128-paper-fa86e5a6210941cb74deb9bf",
+      "target_id": "gift-128",
+      "title": "ToFA: Towards Fault Analysis of GIFT and GIFT-like Ciphers Leveraging Truncated Impossible Differentials",
+      "goal": "key_recovery",
+      "attack_family": "fault-injection",
+      "setting": "Clock glitch fault injection leveraging truncated impossible differentials achieves unique key recovery for GIFT-128 using 3 random byte faults.",
+      "claim_kind": "estimate",
+      "track": "side_channel",
+      "ai_assisted": false,
+      "date": "2025-01-01",
+      "authors": [
+        "Anup KUMAR KUNDU",
+        "Shibam Ghosh",
+        "Aikata Aikata",
+        "Dhiman Saha"
+      ],
+      "references": [
+        {
+          "title": "ToFA: Towards Fault Analysis of GIFT and GIFT-like Ciphers Leveraging Truncated Impossible Differentials",
+          "url": "https://doi.org/10.46586/tches.v2025.i3.614-643",
+          "authors": [
+            "Anup KUMAR KUNDU",
+            "Shibam Ghosh",
+            "Aikata Aikata",
+            "Dhiman Saha"
+          ],
+          "doi": "10.46586/tches.v2025.i3.614-643"
+        }
+      ],
+      "supersedes": [],
+      "disputed_by": [],
+      "evidence": {
+        "source_status": "peer_reviewed",
+        "citation_verified": false,
+        "artifact_verified": {
+          "verified": false
+        },
+        "peer_reproduced": {
+          "reproduced": false
+        },
+        "formal_verified": {
+          "verified": false
+        }
+      },
+      "metrics": {
+        "type": "pqc_security",
+        "gate_count_log2": 0,
+        "estimator_version": "Abstract-only side-channel extraction (unverified)"
+      },
+      "notes": "Extracted from title and abstract only; year-level date approximation. Clock glitch fault injection leveraging truncated impossible differentials achieves unique key recovery for GIFT-128 using 3 random byte faults."
+    }
+  ],
+  "frontiers": [],
+  "dead_ends": [],
+  "lifecycle_stage": "preprint"
+}

@@ -20,12 +20,13 @@ cipher:
       - "ShiftRows: 第一行不移、其余行按 1/2/3 格循环移位"
       - "MixColumns: 每列左乘二进制矩阵"
     key_schedule_note: "tweak 与密钥按 16 比特字交替注入；详见 CRYPTO 2016 论文"
-    rounds_note: "SKINNY-64/64=32, 64/128=36, 128/128=40, 128/256=48"
+    rounds_note: "SKINNY-64/64=32, 64/128=36, 128/128=40, 128/256=48, 128/384=56"
 variants:
   - {name: SKINNY-64/64, block_bits: 64, key_bits: 64, rounds: 32}
   - {name: SKINNY-64/128, block_bits: 64, key_bits: 128, rounds: 36}
   - {name: SKINNY-128/128, block_bits: 128, key_bits: 128, rounds: 40}
   - {name: SKINNY-128/256, block_bits: 128, key_bits: 256, rounds: 48}
+  - {name: SKINNY-128/384, block_bits: 128, key_bits: 384, rounds: 56}
 components:
   - kind: sbox
     name: SKINNY S-box

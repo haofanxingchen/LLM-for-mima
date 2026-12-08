@@ -1,0 +1,251 @@
+{
+  "id": "grain-128aead",
+  "name": "Grain-128AEAD",
+  "family_id": "grain",
+  "description": "NIST Lightweight Cryptography finalist stream-cipher AEAD with a 128-bit key, 96-bit nonce, and 256-bit NFSR/LFSR state. Initial Round 1/2 specification used 384 initialization clocks (256 mixing plus 128 authenticator startup); Grain-128AEADv2 expanded initialization to 512 clocks (320 mixing, 64 key re-introduction, and 128 authenticator startup).",
+  "status": "intact",
+  "parameters": {
+    "key_bits": 128,
+    "nonce_bits": 96,
+    "state_bits": 256,
+    "tag_bits": 64,
+    "v1_initialization_rounds": 384,
+    "v2_initialization_rounds": 512
+  },
+  "references": [
+    {
+      "title": "Grain-128AEADv2: Strengthening the Initialization Against Key Reconstruction",
+      "url": "https://eprint.iacr.org/2021/751",
+      "authors": [
+        "Martin Hell",
+        "Thomas Johansson",
+        "Alexander Maximov",
+        "Willi Meier",
+        "Hirotaka Yoshida"
+      ],
+      "eprint_id": "2021/751"
+    }
+  ],
+  "kats": [],
+  "attacks": [
+    {
+      "id": "grain-128aead-cube-hao-2020",
+      "target_id": "grain-128aead",
+      "title": "Three-subset division-property cube attack on 190-round Grain-128AEAD",
+      "goal": "key_recovery",
+      "attack_family": "division_property_cube",
+      "setting": "Chosen-IV single-key cube attack on initial mixing rounds of Grain-128AEAD (v1 384-round initialization)",
+      "claim_kind": "estimate",
+      "track": "mathematical",
+      "date": "2020-04-19",
+      "authors": [
+        "Yonglin Hao",
+        "Gregor Leander",
+        "Willi Meier",
+        "Yosuke Todo",
+        "Qingju Wang"
+      ],
+      "references": [
+        {
+          "title": "Modeling for Three-Subset Division Property without Unknown Subset",
+          "url": "https://eprint.iacr.org/2020/441",
+          "authors": [
+            "Yonglin Hao",
+            "Gregor Leander",
+            "Willi Meier",
+            "Yosuke Todo",
+            "Qingju Wang"
+          ],
+          "eprint_id": "2020/441"
+        }
+      ],
+      "supersedes": [],
+      "disputed_by": [],
+      "evidence": {
+        "source_status": "peer_reviewed",
+        "citation_verified": false,
+        "artifact_verified": {
+          "verified": false
+        },
+        "peer_reproduced": {
+          "reproduced": false
+        },
+        "formal_verified": {
+          "verified": false
+        }
+      },
+      "metrics": {
+        "type": "symmetric_rounds",
+        "rounds_attacked": 190,
+        "total_rounds": 384,
+        "log2_time": 123,
+        "time_unit": "Grain-128AEAD key-recovery evaluations"
+      },
+      "notes": "Targets the v1 initialization specification (384 total clocks). Grain-128AEADv2 expanded initialization to 512 clocks."
+    },
+    {
+      "id": "grain-128aead-cube-hu-2021",
+      "target_id": "grain-128aead",
+      "title": "Nested monomial prediction cube attack on 191-round Grain-128AEAD",
+      "goal": "key_recovery",
+      "attack_family": "division_property_cube",
+      "setting": "Chosen-IV single-key cube attack via nested monomial prediction exact superpoly recovery (v1 384-round initialization)",
+      "claim_kind": "estimate",
+      "track": "mathematical",
+      "date": "2021-09-20",
+      "authors": [
+        "Kai Hu",
+        "Siwei Sun",
+        "Yosuke Todo",
+        "Meiqin Wang",
+        "Qingju Wang"
+      ],
+      "references": [
+        {
+          "title": "Massive Superpoly Recovery with Nested Monomial Predictions",
+          "url": "https://eprint.iacr.org/2021/1225",
+          "authors": [
+            "Kai Hu",
+            "Siwei Sun",
+            "Yosuke Todo",
+            "Meiqin Wang",
+            "Qingju Wang"
+          ],
+          "eprint_id": "2021/1225"
+        }
+      ],
+      "supersedes": [
+        "grain-128aead-cube-hao-2020"
+      ],
+      "disputed_by": [],
+      "evidence": {
+        "source_status": "peer_reviewed",
+        "citation_verified": false,
+        "artifact_verified": {
+          "verified": false
+        },
+        "peer_reproduced": {
+          "reproduced": false
+        },
+        "formal_verified": {
+          "verified": false
+        }
+      },
+      "metrics": {
+        "type": "symmetric_rounds",
+        "rounds_attacked": 191,
+        "total_rounds": 384,
+        "log2_data": 116.26,
+        "log2_time": 118.6,
+        "time_unit": "Grain-128AEAD evaluations"
+      }
+    },
+    {
+      "id": "grain-128aead-paper-19df30548307455e006ed5b3",
+      "target_id": "grain-128aead",
+      "title": "Dynamic Cube Attacks against Grain-128AEAD",
+      "goal": "key_recovery",
+      "attack_family": "division-property-cube",
+      "setting": "Dynamic cube attack based on three-subset division property without unknown subset on 190-round Grain-128AEAD, recovering 3 key bits.",
+      "claim_kind": "estimate",
+      "track": "mathematical",
+      "ai_assisted": false,
+      "date": "2024-01-01",
+      "authors": [
+        "Chen Liu",
+        "Tian Tian"
+      ],
+      "references": [
+        {
+          "title": "Dynamic Cube Attacks against Grain-128AEAD",
+          "url": "https://doi.org/10.46586/tosc.v2024.i2.190-221",
+          "authors": [
+            "Chen Liu",
+            "Tian Tian"
+          ],
+          "doi": "10.46586/tosc.v2024.i2.190-221"
+        }
+      ],
+      "supersedes": [],
+      "disputed_by": [],
+      "evidence": {
+        "source_status": "peer_reviewed",
+        "citation_verified": false,
+        "artifact_verified": {
+          "verified": false
+        },
+        "peer_reproduced": {
+          "reproduced": false
+        },
+        "formal_verified": {
+          "verified": false
+        }
+      },
+      "metrics": {
+        "type": "pqc_security",
+        "gate_count_log2": 103.44,
+        "estimator_version": "Abstract-only extraction (unverified)"
+      },
+      "notes": "Extracted from title and abstract only; year-level date approximation. Dynamic cube attack based on three-subset division property without unknown subset on 190-round Grain-128AEAD, recovering 3 key bits."
+    }
+  ],
+  "frontiers": [
+    {
+      "id": "grain-128aead-v2-initialization-margin",
+      "target_id": "grain-128aead",
+      "title": "Security margin of Grain-128AEADv2 512-round three-phase initialization",
+      "description": "While division-property cube attacks reach 191 initialization rounds on Grain-128AEAD v1, the Round 3 finalist Grain-128AEADv2 expands initialization to 512 rounds (320 mixing, 64 key re-introduction, and 128 authenticator startup) to harden against state-to-key reconstruction and cube/dynamic-cube extensions.",
+      "references": [
+        {
+          "title": "Grain-128AEADv2: Strengthening the Initialization Against Key Reconstruction",
+          "url": "https://eprint.iacr.org/2021/751",
+          "authors": [
+            "Martin Hell",
+            "Thomas Johansson",
+            "Alexander Maximov",
+            "Willi Meier",
+            "Hirotaka Yoshida"
+          ],
+          "eprint_id": "2021/751"
+        }
+      ]
+    }
+  ],
+  "dead_ends": [
+    {
+      "id": "grain-128aead-184-round-degeneration",
+      "target_id": "grain-128aead",
+      "title": "Degeneration of earlier 184-round Grain-128AEAD key-recovery claim",
+      "description": "Hao et al. demonstrated that earlier unknown-subset division-property modeling misclassified a 184-round Grain-128AEAD cube attack as key recovery when the resulting superpoly actually degenerates into a distinguishing attack.",
+      "scope": "184-round Grain-128AEAD unknown-subset division-property superpoly classification.",
+      "references": [
+        {
+          "title": "Modeling for Three-Subset Division Property without Unknown Subset",
+          "url": "https://eprint.iacr.org/2020/441",
+          "authors": [
+            "Yonglin Hao",
+            "Gregor Leander",
+            "Willi Meier",
+            "Yosuke Todo",
+            "Qingju Wang"
+          ],
+          "eprint_id": "2020/441"
+        }
+      ],
+      "evidence": {
+        "source_status": "peer_reviewed",
+        "citation_verified": false,
+        "artifact_verified": {
+          "verified": false
+        },
+        "peer_reproduced": {
+          "reproduced": false
+        },
+        "formal_verified": {
+          "verified": false
+        }
+      }
+    }
+  ],
+  "lifecycle_stage": "candidate"
+}

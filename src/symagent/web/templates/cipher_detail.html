@@ -77,7 +77,14 @@
         <td>{% if a.time_log2 is not none %}2^{{ a.time_log2 }}{% else %}-{% endif %}</td>
         <td>{% if a.data_log2 is not none %}2^{{ a.data_log2 }}{% else %}-{% endif %}</td>
         <td>{% if a.memory_log2 is not none %}2^{{ a.memory_log2 }}{% else %}-{% endif %}</td>
-        <td class="small">{{ a.source_slug or '-' }} ({{ a.year or '-' }})</td>
+        <td class="small">
+          {% if a.source_url %}
+            <a href="{{ a.source_url }}" target="_blank" rel="noreferrer" title="{{ a.source_title or '' }}">{{ a.source_slug or 'source' }}</a>
+          {% else %}
+            {{ a.source_slug or '-' }}
+          {% endif %}
+          ({{ a.year or '-' }})
+        </td>
         <td>{% if a.verified %}<span class="badge good">verified</span>{% else %}<span class="badge warn">待核验</span>{% endif %}</td>
       </tr>
     {% endfor %}

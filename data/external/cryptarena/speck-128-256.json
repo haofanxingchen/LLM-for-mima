@@ -1,0 +1,88 @@
+{
+  "id": "speck-128-256",
+  "name": "Speck128/256",
+  "family_id": "simon-speck",
+  "description": "ARX lightweight block cipher from the SPECK family with a 128-bit block (two 64-bit words), 256-bit key, and 34 rounds. Best indexed result from the cycle brief: differential / meet-in-the-middle key recovery on 25 of 34 rounds.",
+  "status": "intact",
+  "parameters": {
+    "block_bits": 128,
+    "key_bits": 256,
+    "rounds": 34,
+    "word_bits": 64
+  },
+  "references": [
+    {
+      "title": "The SIMON and SPECK Families of Lightweight Block Ciphers",
+      "url": "https://eprint.iacr.org/2013/404",
+      "authors": [
+        "Ray Beaulieu",
+        "Douglas Shors",
+        "Jason Smith",
+        "Stefan Treatman-Clark",
+        "Bryan Weeks",
+        "Louis Wingers"
+      ],
+      "eprint_id": "2013/404",
+      "quote_location": "Section 4 (Speck128/256 specification)"
+    }
+  ],
+  "kats": [],
+  "attacks": [
+    {
+      "id": "speck-128-256-differential-25r-brief",
+      "target_id": "speck-128-256",
+      "title": "25-round differential key recovery on Speck128/256 (cycle brief)",
+      "goal": "key-recovery",
+      "attack_family": "differential",
+      "setting": "Differential / meet-in-the-middle key recovery on 25 of 34 rounds of Speck128/256; full 34-round cipher intact",
+      "claim_kind": "record",
+      "track": "mathematical",
+      "date": "2016-03-01",
+      "authors": [
+        "Attribution pending (cycle brief)"
+      ],
+      "references": [
+        {
+          "title": "The SIMON and SPECK Families of Lightweight Block Ciphers",
+          "url": "https://eprint.iacr.org/2013/404",
+          "authors": [
+            "Ray Beaulieu",
+            "Douglas Shors",
+            "Jason Smith",
+            "Stefan Treatman-Clark",
+            "Bryan Weeks",
+            "Louis Wingers"
+          ],
+          "eprint_id": "2013/404",
+          "quote_location": "Section 4 (design specification; attack source not curated)"
+        }
+      ],
+      "supersedes": [],
+      "disputed_by": [],
+      "evidence": {
+        "source_status": "self_reported",
+        "citation_verified": false,
+        "artifact_verified": {
+          "verified": false
+        },
+        "peer_reproduced": {
+          "reproduced": false
+        },
+        "formal_verified": {
+          "verified": false
+        }
+      },
+      "metrics": {
+        "type": "symmetric_rounds",
+        "rounds_attacked": 25,
+        "total_rounds": 34,
+        "log2_time": 0,
+        "time_unit": "Speck128/256 encryptions (time complexity pending primary-source verification)"
+      },
+      "notes": "Round count is from the cycle brief. log2_time: 0 is the existing schema placeholder for a cost not transcribed; the attack attribution and date (year-level) are not curated and need citation before use."
+    }
+  ],
+  "frontiers": [],
+  "dead_ends": [],
+  "lifecycle_stage": "peer_reviewed"
+}

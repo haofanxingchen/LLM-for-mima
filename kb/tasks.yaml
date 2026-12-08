@@ -251,28 +251,28 @@ tasks:
     category: 区分器
     priority: P0
     status: doing
-    notes: "按差分/线性/不可能差分/零相关/积分/回旋镖/差分-线性分类；当前多为待补录占位。"
+    notes: "已建立 117 条攻击/区分器记录，覆盖 AES/PRESENT/GIFT/SKINNY/SIMON/SPECK/SM4/Trivium/Grain/ZUC/Ascon/Hash；持续补录。"
   - slug: bench-keyrecovery
     title: 分组/流密码最佳密钥恢复记录表
     module: kb-benchmarks
     category: 密钥恢复
     priority: P0
-    status: todo
-    notes: "记录总轮数 vs 攻破轮数、Time/Data/Memory（2 的幂）、攻击模型、出处。"
+    status: doing
+    notes: "已录入主要密钥恢复记录（biclique/linear/differential/rectangle/impossible differential/cube 等），复杂度和出处已结构化。"
   - slug: bench-hash
     title: Hash 碰撞/原像/第二原像记录表
     module: kb-benchmarks
     category: Hash
     priority: P1
     status: doing
-    notes: "SHA-1 SHAttered 已录入并核验；MD5/SHA-256/SM3/SHA-3 待补精确记录。"
+    notes: "已录入 MD5/SHA-1/SHA-256/SM3/SHA-3 的代表性碰撞/原像记录；第二原像与更多约减步结果待补。"
   - slug: bench-verify
     title: 基准记录双人复核与出处归档
     module: kb-benchmarks
     category: 质量
     priority: P0
-    status: todo
-    notes: "每条 verified=true 必须有原文页码/表格/DOI；不确定的保持 false。"
+    status: doing
+    notes: "已区分 verified/待核；下一步逐条对原文页码/表格/DOI 复核，重点检查 CryptArena 自动抽取的复杂度字段。"
 
   # ---------- 子库四：建模代码 ----------
   - slug: code-milp

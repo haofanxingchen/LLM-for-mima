@@ -1,0 +1,779 @@
+{
+  "id": "gift-64",
+  "name": "GIFT-64",
+  "family_id": "gift",
+  "description": "GIFT-64 concrete parameter set. Empty attack/frontier/dead-end lists mean not yet curated; they do not certify absence of attacks.",
+  "status": "intact",
+  "parameters": {
+    "key_bits": 128,
+    "block_bits": 64,
+    "rounds": 28
+  },
+  "references": [
+    {
+      "title": "GIFT: A Small Present — Towards Reaching the Limit of Lightweight Encryption",
+      "url": "https://eprint.iacr.org/2017/622",
+      "authors": [
+        "Subhadeep Banik",
+        "Sumit Kumar Pandey",
+        "Thomas Peyrin",
+        "Yu Sasaki",
+        "Siang Meng Sim",
+        "Yosuke Todo"
+      ],
+      "eprint_id": "2017/622",
+      "quote_location": "Specification of GIFT-64 and GIFT-128"
+    }
+  ],
+  "kats": [],
+  "attacks": [
+    {
+      "id": "gift-64-sun-etal-2021-19r-linear",
+      "target_id": "gift-64",
+      "title": "19-round single-key linear key-recovery attack on GIFT-64",
+      "goal": "key_recovery",
+      "attack_family": "linear",
+      "setting": "Single-key known-plaintext linear attack on 19 of 28 rounds using a 12-round linear distinguisher",
+      "claim_kind": "record",
+      "track": "mathematical",
+      "date": "2021-09-14",
+      "authors": [
+        "Ling Sun",
+        "Wei Wang",
+        "Meiqin Wang"
+      ],
+      "references": [
+        {
+          "title": "Improved Attacks on GIFT-64",
+          "url": "https://eprint.iacr.org/2021/1179",
+          "authors": [
+            "Ling Sun",
+            "Wei Wang",
+            "Meiqin Wang"
+          ],
+          "eprint_id": "2021/1179",
+          "quote_location": "SAC 2021 / ePrint 2021/1179 (19-round linear key recovery)"
+        }
+      ],
+      "supersedes": [],
+      "disputed_by": [],
+      "evidence": {
+        "source_status": "peer_reviewed",
+        "citation_verified": false,
+        "artifact_verified": {
+          "verified": false
+        },
+        "peer_reproduced": {
+          "reproduced": false
+        },
+        "formal_verified": {
+          "verified": false
+        }
+      },
+      "metrics": {
+        "type": "symmetric_rounds",
+        "rounds_attacked": 19,
+        "total_rounds": 28,
+        "log2_data": 62.96,
+        "log2_time": 127.11,
+        "log2_memory": 60,
+        "time_unit": "19-round GIFT-64 encryptions"
+      },
+      "notes": "First linear key-recovery attack on GIFT-64; the same paper also presents a 20-round single-key differential attack without requiring the full codebook."
+    },
+    {
+      "id": "gift-64-chen-etal-2023-26r-rk-rectangle",
+      "target_id": "gift-64",
+      "title": "26-round related-key rectangle attack on GIFT-64",
+      "goal": "key_recovery",
+      "attack_family": "related_key_rectangle",
+      "setting": "Related-key chosen-plaintext rectangle key-recovery attack on 26 of 28 rounds",
+      "claim_kind": "record",
+      "track": "mathematical",
+      "date": "2023-09-18",
+      "authors": [
+        "Yincen Chen",
+        "Nana Zhang",
+        "Xuanyu Liang",
+        "Ling Song",
+        "Qianqian Yang",
+        "Zhuohui Feng"
+      ],
+      "references": [
+        {
+          "title": "Improving the Rectangle Attack on GIFT-64",
+          "url": "https://eprint.iacr.org/2023/1419",
+          "authors": [
+            "Yincen Chen",
+            "Nana Zhang",
+            "Xuanyu Liang",
+            "Ling Song",
+            "Qianqian Yang",
+            "Zhuohui Feng"
+          ],
+          "eprint_id": "2023/1419",
+          "quote_location": "ePrint 2023/1419 (26-round related-key rectangle on GIFT-64)"
+        }
+      ],
+      "supersedes": [],
+      "disputed_by": [],
+      "evidence": {
+        "source_status": "preprint",
+        "citation_verified": false,
+        "artifact_verified": {
+          "verified": false
+        },
+        "peer_reproduced": {
+          "reproduced": false
+        },
+        "formal_verified": {
+          "verified": false
+        }
+      },
+      "metrics": {
+        "type": "symmetric_rounds",
+        "rounds_attacked": 26,
+        "total_rounds": 28,
+        "log2_data": 63.78,
+        "log2_time": 110.06,
+        "log2_memory": 64.36,
+        "time_unit": "26-round GIFT-64 encryptions"
+      },
+      "notes": "Requires related-key access; optimizes time complexity compared to earlier 26-round related-key differential attacks."
+    },
+    {
+      "id": "gift-64-gholizadeh-ebrahimi-2025-ml-beam-search",
+      "target_id": "gift-64",
+      "title": "Selective ML-guided beam search for high-probability differential trails in GIFT-64",
+      "goal": "distinguisher",
+      "attack_family": "neural-differential",
+      "setting": "Learned short-horizon residual regressor that scores partial differential trails and guides a selective beam search for high-probability differential trails in GIFT-64",
+      "claim_kind": "estimate",
+      "track": "mathematical",
+      "ai_assisted": true,
+      "ai_tool": "Learned short-horizon residual regressor guiding beam search (differential trail discovery)",
+      "date": "2025-11-01",
+      "authors": [
+        "Alireza Gholizadeh",
+        "R. Ebrahimi"
+      ],
+      "references": [
+        {
+          "title": "Selective ML-Guided Beam Search for Differential-Trail Discovery in GIFT-64",
+          "url": "https://eprint.iacr.org/2025/2205",
+          "authors": [
+            "Alireza Gholizadeh",
+            "R. Ebrahimi"
+          ],
+          "eprint_id": "2025/2205",
+          "quote_location": "ePrint 2025/2205 (ML-guided selective beam search for GIFT-64 differential trails)"
+        }
+      ],
+      "supersedes": [],
+      "disputed_by": [],
+      "evidence": {
+        "source_status": "preprint",
+        "citation_verified": false,
+        "artifact_verified": {
+          "verified": false
+        },
+        "peer_reproduced": {
+          "reproduced": false
+        },
+        "formal_verified": {
+          "verified": false
+        }
+      },
+      "metrics": {
+        "type": "pqc_security",
+        "gate_count_log2": 0,
+        "estimator_version": "n/a: ML-guided differential trail search; no trail probability or cost transcribed, gate_count_log2 0 is the schema placeholder"
+      },
+      "notes": "Trail-search method rather than a key-recovery result, so no round count or probability is recorded here. The date is a month-level approximation of the ePrint 2025/2205 posting. Improved trails do not by themselves yield a key-recovery attack on full GIFT-64."
+    },
+    {
+      "id": "gift-64-paper-70377d95b37f313a5139e4b9",
+      "target_id": "gift-64",
+      "title": "ExpFault: An Automated Framework for Exploitable Fault Characterization in Block Ciphers",
+      "goal": "key_recovery",
+      "attack_family": "fault-injection",
+      "setting": "Differential fault analysis found with the automated ExpFault framework uniquely determines the GIFT key from one nibble fault injected at the beginning of round 25, with computational complexity 2^14. The abstract does not name the GIFT variant; GIFT-64 is inferred from the round index and the catalog round counts.",
+      "claim_kind": "estimate",
+      "track": "side_channel",
+      "ai_assisted": false,
+      "date": "2018-01-01",
+      "authors": [
+        "Sayandeep Saha",
+        "Debdeep Mukhopadhyay",
+        "Pallab Dasgupta"
+      ],
+      "references": [
+        {
+          "title": "ExpFault: An Automated Framework for Exploitable Fault Characterization in Block Ciphers",
+          "url": "https://doi.org/10.46586/tches.v2018.i2.242-276",
+          "authors": [
+            "Sayandeep Saha",
+            "Debdeep Mukhopadhyay",
+            "Pallab Dasgupta"
+          ],
+          "doi": "10.46586/tches.v2018.i2.242-276"
+        }
+      ],
+      "supersedes": [],
+      "disputed_by": [],
+      "evidence": {
+        "source_status": "peer_reviewed",
+        "citation_verified": false,
+        "artifact_verified": {
+          "verified": false
+        },
+        "peer_reproduced": {
+          "reproduced": false
+        },
+        "formal_verified": {
+          "verified": false
+        }
+      },
+      "metrics": {
+        "type": "pqc_security",
+        "gate_count_log2": 14,
+        "estimator_version": "Abstract-only side-channel extraction (unverified)"
+      },
+      "notes": "Extracted from title and abstract only; year-level date approximation. Differential fault analysis found with the automated ExpFault framework uniquely determines the GIFT key from one nibble fault injected at the beginning of round 25, with computational complexity 2^14. The abstract does not name the GIFT variant; GIFT-64 is inferred from the round index and the catalog round counts."
+    },
+    {
+      "id": "gift-64-paper-90ebe63092566253d62c1fcc",
+      "target_id": "gift-64",
+      "title": "Accelerating the Search of Differential and Linear Characteristics with the SAT Method",
+      "goal": "key_recovery",
+      "attack_family": "related-key-differential",
+      "setting": "Related-key differential key-recovery attack on 26-round GIFT-64, built on an 18-round related-key distinguisher with probability 2^-58 found by a SAT-accelerated trail search. It needs 2^60.96 chosen plaintexts.",
+      "claim_kind": "estimate",
+      "track": "mathematical",
+      "ai_assisted": false,
+      "date": "2021-01-01",
+      "authors": [
+        "Ling Sun",
+        "Wei Wang",
+        "Meiqin Wang"
+      ],
+      "references": [
+        {
+          "title": "Accelerating the Search of Differential and Linear Characteristics with the SAT Method",
+          "url": "https://doi.org/10.46586/tosc.v2021.i1.269-315",
+          "authors": [
+            "Ling Sun",
+            "Wei Wang",
+            "Meiqin Wang"
+          ],
+          "doi": "10.46586/tosc.v2021.i1.269-315"
+        }
+      ],
+      "supersedes": [],
+      "disputed_by": [],
+      "evidence": {
+        "source_status": "peer_reviewed",
+        "citation_verified": false,
+        "artifact_verified": {
+          "verified": false
+        },
+        "peer_reproduced": {
+          "reproduced": false
+        },
+        "formal_verified": {
+          "verified": false
+        }
+      },
+      "metrics": {
+        "type": "symmetric_rounds",
+        "rounds_attacked": 26,
+        "total_rounds": 28,
+        "log2_data": 60.96,
+        "log2_time": 0,
+        "time_unit": "abstract-reported (unverified)"
+      },
+      "notes": "Extracted from title and abstract only; year-level date approximation. Related-key differential key-recovery attack on 26-round GIFT-64, built on an 18-round related-key distinguisher with probability 2^-58 found by a SAT-accelerated trail search. It needs 2^60.96 chosen plaintexts."
+    },
+    {
+      "id": "gift-64-paper-a9d770ee388f4ff137b0b4b1",
+      "target_id": "gift-64",
+      "title": "Guessing less and better: improved attacks on GIFT-64",
+      "goal": "key_recovery",
+      "attack_family": "related-key-differential",
+      "setting": "Improves the 26-round related-key differential key-recovery attack on GIFT-64 by combining generic key-recovery frameworks with parallel key guessing and list merging. Proposes two trade-offs that reduce the overall attack complexity.",
+      "claim_kind": "estimate",
+      "track": "mathematical",
+      "ai_assisted": false,
+      "date": "2024-01-01",
+      "authors": [
+        "Federico Canale",
+        "María Naya-Plasencia"
+      ],
+      "references": [
+        {
+          "title": "Guessing less and better: improved attacks on GIFT-64",
+          "url": "https://doi.org/10.1007/s10623-024-01527-2",
+          "authors": [
+            "Federico Canale",
+            "María Naya-Plasencia"
+          ],
+          "doi": "10.1007/s10623-024-01527-2"
+        }
+      ],
+      "supersedes": [],
+      "disputed_by": [],
+      "evidence": {
+        "source_status": "peer_reviewed",
+        "citation_verified": false,
+        "artifact_verified": {
+          "verified": false
+        },
+        "peer_reproduced": {
+          "reproduced": false
+        },
+        "formal_verified": {
+          "verified": false
+        }
+      },
+      "metrics": {
+        "type": "symmetric_rounds",
+        "rounds_attacked": 26,
+        "total_rounds": 28,
+        "log2_time": 0,
+        "time_unit": "abstract-reported (unverified)"
+      },
+      "notes": "Extracted from title and abstract only; year-level date approximation. Improves the 26-round related-key differential key-recovery attack on GIFT-64 by combining generic key-recovery frameworks with parallel key guessing and list merging. Proposes two trade-offs that reduce the overall attack complexity."
+    },
+    {
+      "id": "gift-64-paper-a36e2c4ffbd6a8f70b21c2a4",
+      "target_id": "gift-64",
+      "title": "Mix-Basis Geometric Approach to Boomerang Distinguishers",
+      "goal": "distinguisher",
+      "attack_family": "boomerang",
+      "setting": "Applies the mix-basis quasi-boomerang framework to verify and confirm the validity of a 19-round boomerang distinguisher on GIFT-64.",
+      "claim_kind": "estimate",
+      "track": "mathematical",
+      "ai_assisted": false,
+      "date": "2025-01-01",
+      "authors": [
+        "Chengcheng Chang",
+        "Hosein Hadipour",
+        "Kai Hu",
+        "Muzhou Li",
+        "Meiqin Wang"
+      ],
+      "references": [
+        {
+          "title": "Mix-Basis Geometric Approach to Boomerang Distinguishers",
+          "url": "https://doi.org/10.46586/tosc.v2025.i3.693-728",
+          "authors": [
+            "Chengcheng Chang",
+            "Hosein Hadipour",
+            "Kai Hu",
+            "Muzhou Li",
+            "Meiqin Wang"
+          ],
+          "doi": "10.46586/tosc.v2025.i3.693-728"
+        }
+      ],
+      "supersedes": [],
+      "disputed_by": [],
+      "evidence": {
+        "source_status": "peer_reviewed",
+        "citation_verified": false,
+        "artifact_verified": {
+          "verified": false
+        },
+        "peer_reproduced": {
+          "reproduced": false
+        },
+        "formal_verified": {
+          "verified": false
+        }
+      },
+      "metrics": {
+        "type": "symmetric_rounds",
+        "rounds_attacked": 19,
+        "total_rounds": 28,
+        "log2_time": 0,
+        "time_unit": "abstract-reported (unverified)"
+      },
+      "notes": "Extracted from title and abstract only; year-level date approximation. Applies the mix-basis quasi-boomerang framework to verify and confirm the validity of a 19-round boomerang distinguisher on GIFT-64."
+    },
+    {
+      "id": "gift-64-paper-750b5c9f8f506b504ec9bb73",
+      "target_id": "gift-64",
+      "title": "Improved Cryptanalysis of GIFT-64",
+      "goal": "key_recovery",
+      "attack_family": "related-key-differential",
+      "setting": "A related-key differential attack on 25-round GIFT-64 using parallel matching to reduce pair-generation complexity when a non-linear filter is available.",
+      "claim_kind": "estimate",
+      "track": "mathematical",
+      "ai_assisted": false,
+      "date": "2025-01-01",
+      "authors": [
+        "Patrick Derbez",
+        "Baptiste Germon",
+        "Bastien Michel",
+        "María Naya-Plasencia"
+      ],
+      "references": [
+        {
+          "title": "Improved Cryptanalysis of GIFT-64",
+          "url": "https://doi.org/10.46586/tosc.v2025.i4.284-307",
+          "authors": [
+            "Patrick Derbez",
+            "Baptiste Germon",
+            "Bastien Michel",
+            "María Naya-Plasencia"
+          ],
+          "doi": "10.46586/tosc.v2025.i4.284-307"
+        }
+      ],
+      "supersedes": [],
+      "disputed_by": [],
+      "evidence": {
+        "source_status": "peer_reviewed",
+        "citation_verified": false,
+        "artifact_verified": {
+          "verified": false
+        },
+        "peer_reproduced": {
+          "reproduced": false
+        },
+        "formal_verified": {
+          "verified": false
+        }
+      },
+      "metrics": {
+        "type": "symmetric_rounds",
+        "rounds_attacked": 25,
+        "total_rounds": 28,
+        "log2_time": 0,
+        "time_unit": "abstract-reported (unverified)"
+      },
+      "notes": "Extracted from title and abstract only; year-level date approximation. A related-key differential attack on 25-round GIFT-64 using parallel matching to reduce pair-generation complexity when a non-linear filter is available."
+    },
+    {
+      "id": "gift-64-paper-f76b99b090969f54e409668f",
+      "target_id": "gift-64",
+      "title": "Improved Cryptanalysis of GIFT-64",
+      "goal": "key_recovery",
+      "attack_family": "meet-in-the-middle",
+      "setting": "Single-key differential Meet-in-the-Middle attacks on GIFT-64 improving upon prior attacks in both rounds and complexity.",
+      "claim_kind": "estimate",
+      "track": "mathematical",
+      "ai_assisted": false,
+      "date": "2025-01-01",
+      "authors": [
+        "Patrick Derbez",
+        "Baptiste Germon",
+        "Bastien Michel",
+        "María Naya-Plasencia"
+      ],
+      "references": [
+        {
+          "title": "Improved Cryptanalysis of GIFT-64",
+          "url": "https://doi.org/10.46586/tosc.v2025.i4.284-307",
+          "authors": [
+            "Patrick Derbez",
+            "Baptiste Germon",
+            "Bastien Michel",
+            "María Naya-Plasencia"
+          ],
+          "doi": "10.46586/tosc.v2025.i4.284-307"
+        }
+      ],
+      "supersedes": [],
+      "disputed_by": [],
+      "evidence": {
+        "source_status": "peer_reviewed",
+        "citation_verified": false,
+        "artifact_verified": {
+          "verified": false
+        },
+        "peer_reproduced": {
+          "reproduced": false
+        },
+        "formal_verified": {
+          "verified": false
+        }
+      },
+      "metrics": {
+        "type": "symmetric_rounds",
+        "rounds_attacked": 1,
+        "total_rounds": 28,
+        "log2_time": 0,
+        "time_unit": "abstract-reported (unverified)"
+      },
+      "notes": "Extracted from title and abstract only; year-level date approximation. Single-key differential Meet-in-the-Middle attacks on GIFT-64 improving upon prior attacks in both rounds and complexity."
+    },
+    {
+      "id": "gift-64-paper-bbedbdec9f1d534d2663656d",
+      "target_id": "gift-64",
+      "title": "A Deeper Look at Related-Key Differentials of Gift-64 from Trails to Differentials",
+      "goal": "distinguisher",
+      "attack_family": "related-key-differential",
+      "setting": "Constructs 128 distinct 18-round and 128 candidate 19-round related-key differentials for GIFT-64 by analyzing the 8.25-round self-canceling core via SAT-based search. The 19-round differentials have remaining probability approximately 2^-56.83 on a 2^-6 fraction of the key space.",
+      "claim_kind": "estimate",
+      "track": "mathematical",
+      "ai_assisted": false,
+      "date": "2026-01-01",
+      "authors": [
+        "Ling Sun"
+      ],
+      "references": [
+        {
+          "title": "A Deeper Look at Related-Key Differentials of Gift-64 from Trails to Differentials",
+          "url": "https://doi.org/10.46586/tosc.av7ta6k5chw2",
+          "authors": [
+            "Ling Sun"
+          ],
+          "doi": "10.46586/tosc.av7ta6k5chw2"
+        }
+      ],
+      "supersedes": [],
+      "disputed_by": [],
+      "evidence": {
+        "source_status": "peer_reviewed",
+        "citation_verified": false,
+        "artifact_verified": {
+          "verified": false
+        },
+        "peer_reproduced": {
+          "reproduced": false
+        },
+        "formal_verified": {
+          "verified": false
+        }
+      },
+      "metrics": {
+        "type": "symmetric_rounds",
+        "rounds_attacked": 19,
+        "total_rounds": 28,
+        "log2_time": 0,
+        "time_unit": "abstract-reported (unverified)"
+      },
+      "notes": "Extracted from title and abstract only; year-level date approximation. Constructs 128 distinct 18-round and 128 candidate 19-round related-key differentials for GIFT-64 by analyzing the 8.25-round self-canceling core via SAT-based search. The 19-round differentials have remaining probability approximately 2^-56.83 on a 2^-6 fraction of the key space."
+    },
+    {
+      "id": "gift-64-paper-c3f9c26376f9552592f523b0",
+      "target_id": "gift-64",
+      "title": "Finer-Grained Fixed-Key Differential Probability Distributions via Quasidifferential Decoupling",
+      "goal": "distinguisher",
+      "attack_family": "differential",
+      "setting": "Applies quasidifferential decoupling to obtain locally complete trail sets and finer-grained fixed-key differential probability distributions for GIFT-64.",
+      "claim_kind": "estimate",
+      "track": "mathematical",
+      "ai_assisted": false,
+      "date": "2026-01-01",
+      "authors": [
+        "Kai Hu",
+        "Thomas Peyrin",
+        "Quan Tan",
+        "Hongyi Zhang",
+        "Chunning Zhou"
+      ],
+      "references": [
+        {
+          "title": "Finer-Grained Fixed-Key Differential Probability Distributions via Quasidifferential Decoupling",
+          "url": "https://doi.org/10.46586/tosc.abksa6k5chw2",
+          "authors": [
+            "Kai Hu",
+            "Thomas Peyrin",
+            "Quan Tan",
+            "Hongyi Zhang",
+            "Chunning Zhou"
+          ],
+          "doi": "10.46586/tosc.abksa6k5chw2"
+        }
+      ],
+      "supersedes": [],
+      "disputed_by": [],
+      "evidence": {
+        "source_status": "peer_reviewed",
+        "citation_verified": false,
+        "artifact_verified": {
+          "verified": false
+        },
+        "peer_reproduced": {
+          "reproduced": false
+        },
+        "formal_verified": {
+          "verified": false
+        }
+      },
+      "metrics": {
+        "type": "symmetric_rounds",
+        "rounds_attacked": 1,
+        "total_rounds": 28,
+        "log2_time": 0,
+        "time_unit": "abstract-reported (unverified)"
+      },
+      "notes": "Extracted from title and abstract only; year-level date approximation. Applies quasidifferential decoupling to obtain locally complete trail sets and finer-grained fixed-key differential probability distributions for GIFT-64."
+    },
+    {
+      "id": "gift-64-paper-05beb6dd0f67a572d60234bc",
+      "target_id": "gift-64",
+      "title": "A Quasidifferential Analysis of the Wrong-Key Randomization Hypothesis",
+      "goal": "key_recovery",
+      "attack_family": "differential",
+      "setting": "Computes the exact wrong-key differential probability distribution for GIFT-64 using quasidifferential trails, showing the wrong-key randomization hypothesis is formally false.",
+      "claim_kind": "estimate",
+      "track": "mathematical",
+      "ai_assisted": false,
+      "date": "2026-01-01",
+      "authors": [
+        "Tim Beyne",
+        "Gregor Leander",
+        "Mariia Mutkovina",
+        "Ricardo Reveco"
+      ],
+      "references": [
+        {
+          "title": "A Quasidifferential Analysis of the Wrong-Key Randomization Hypothesis",
+          "url": "https://doi.org/10.46586/tosc.a39qdk-ib02a",
+          "authors": [
+            "Tim Beyne",
+            "Gregor Leander",
+            "Mariia Mutkovina",
+            "Ricardo Reveco"
+          ],
+          "doi": "10.46586/tosc.a39qdk-ib02a"
+        }
+      ],
+      "supersedes": [],
+      "disputed_by": [],
+      "evidence": {
+        "source_status": "peer_reviewed",
+        "citation_verified": false,
+        "artifact_verified": {
+          "verified": false
+        },
+        "peer_reproduced": {
+          "reproduced": false
+        },
+        "formal_verified": {
+          "verified": false
+        }
+      },
+      "metrics": {
+        "type": "symmetric_rounds",
+        "rounds_attacked": 1,
+        "total_rounds": 28,
+        "log2_time": 0,
+        "time_unit": "abstract-reported (unverified)"
+      },
+      "notes": "Extracted from title and abstract only; year-level date approximation. Computes the exact wrong-key differential probability distribution for GIFT-64 using quasidifferential trails, showing the wrong-key randomization hypothesis is formally false."
+    },
+    {
+      "id": "gift-64-paper-934b7392b148db675c152332",
+      "target_id": "gift-64",
+      "title": "Differential-Linear Cryptanalysis of GIFT family and GIFT-based Ciphers",
+      "goal": "key_recovery",
+      "attack_family": "differential-linear",
+      "setting": "An 18-round key-recovery attack on GIFT-64 is constructed based on a 12-round differential-linear approximation.",
+      "claim_kind": "estimate",
+      "track": "mathematical",
+      "ai_assisted": false,
+      "date": "2024-01-01",
+      "authors": [
+        "Shichang Wang",
+        "Meicheng Liu",
+        "Shiqi Hou",
+        "Dongdai Lin"
+      ],
+      "references": [
+        {
+          "title": "Differential-Linear Cryptanalysis of GIFT family and GIFT-based Ciphers",
+          "url": "https://doi.org/10.62056/a6n5txol7",
+          "authors": [
+            "Shichang Wang",
+            "Meicheng Liu",
+            "Shiqi Hou",
+            "Dongdai Lin"
+          ],
+          "doi": "10.62056/a6n5txol7"
+        }
+      ],
+      "supersedes": [],
+      "disputed_by": [],
+      "evidence": {
+        "source_status": "peer_reviewed",
+        "citation_verified": false,
+        "artifact_verified": {
+          "verified": false
+        },
+        "peer_reproduced": {
+          "reproduced": false
+        },
+        "formal_verified": {
+          "verified": false
+        }
+      },
+      "metrics": {
+        "type": "symmetric_rounds",
+        "rounds_attacked": 18,
+        "total_rounds": 28,
+        "log2_time": 0,
+        "time_unit": "abstract-reported (unverified)"
+      },
+      "notes": "Extracted from title and abstract only; year-level date approximation. An 18-round key-recovery attack on GIFT-64 is constructed based on a 12-round differential-linear approximation."
+    },
+    {
+      "id": "gift-64-paper-fa86e5a6210941cb74deb9bf",
+      "target_id": "gift-64",
+      "title": "ToFA: Towards Fault Analysis of GIFT and GIFT-like Ciphers Leveraging Truncated Impossible Differentials",
+      "goal": "key_recovery",
+      "attack_family": "fault-injection",
+      "setting": "Clock glitch fault injection leveraging truncated impossible differentials reduces the key space of GIFT-64 to 2^32 with a single fault.",
+      "claim_kind": "estimate",
+      "track": "side_channel",
+      "ai_assisted": false,
+      "date": "2025-01-01",
+      "authors": [
+        "Anup KUMAR KUNDU",
+        "Shibam Ghosh",
+        "Aikata Aikata",
+        "Dhiman Saha"
+      ],
+      "references": [
+        {
+          "title": "ToFA: Towards Fault Analysis of GIFT and GIFT-like Ciphers Leveraging Truncated Impossible Differentials",
+          "url": "https://doi.org/10.46586/tches.v2025.i3.614-643",
+          "authors": [
+            "Anup KUMAR KUNDU",
+            "Shibam Ghosh",
+            "Aikata Aikata",
+            "Dhiman Saha"
+          ],
+          "doi": "10.46586/tches.v2025.i3.614-643"
+        }
+      ],
+      "supersedes": [],
+      "disputed_by": [],
+      "evidence": {
+        "source_status": "peer_reviewed",
+        "citation_verified": false,
+        "artifact_verified": {
+          "verified": false
+        },
+        "peer_reproduced": {
+          "reproduced": false
+        },
+        "formal_verified": {
+          "verified": false
+        }
+      },
+      "metrics": {
+        "type": "pqc_security",
+        "gate_count_log2": 0,
+        "estimator_version": "Abstract-only side-channel extraction (unverified)"
+      },
+      "notes": "Extracted from title and abstract only; year-level date approximation. Clock glitch fault injection leveraging truncated impossible differentials reduces the key space of GIFT-64 to 2^32 with a single fault."
+    }
+  ],
+  "frontiers": [],
+  "dead_ends": [],
+  "lifecycle_stage": "preprint"
+}

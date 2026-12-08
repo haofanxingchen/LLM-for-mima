@@ -1,0 +1,22 @@
+cipher:
+  slug: clefia
+  name: CLEFIA
+  family: block
+  structure: 4-branch Generalized Feistel (DSM)
+  block_bits: 128
+  key_bits: 128
+  rounds: 18
+  year: 2007
+  standard: ISO/IEC 29192-2
+  verified: false
+  description: Sony 提出的 128 比特分组密码，支持 128/192/256 比特密钥（18/22/26 轮），采用 4 分支广义 Feistel
+    与扩散切换机制。
+  spec:
+    note: 包含 8 比特 S 盒与 32 比特字线性层。
+variants:
+- name: CLEFIA
+  block_bits: 128
+  key_bits: 128
+  rounds: 18
+components: []
+test_vectors: []

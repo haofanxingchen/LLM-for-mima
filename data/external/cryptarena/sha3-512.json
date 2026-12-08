@@ -1,0 +1,140 @@
+{
+  "id": "sha3-512",
+  "name": "SHA3-512",
+  "family_id": "sha3-keccak",
+  "description": "SHA3-512 per NIST FIPS 202: Keccak-f[1600] sponge with capacity 1024, rate 576, 24 rounds and a 512-bit digest. Attack records cover 4-round collision and meet-in-the-middle preimage results.",
+  "status": "intact",
+  "parameters": {
+    "state_bits": 1600,
+    "capacity_bits": 1024,
+    "rate_bits": 576,
+    "rounds": 24,
+    "digest_bits": 512
+  },
+  "references": [
+    {
+      "title": "FIPS 202: SHA-3 Standard: Permutation-Based Hash and Extendable-Output Functions (August 2015)",
+      "url": "https://doi.org/10.6028/NIST.FIPS.202",
+      "authors": [
+        "National Institute of Standards and Technology"
+      ],
+      "doi": "10.6028/NIST.FIPS.202"
+    }
+  ],
+  "kats": [],
+  "attacks": [
+    {
+      "id": "sha3-512-zhang-2024-4r-collision",
+      "target_id": "sha3-512",
+      "title": "4/24-round SHA3-512 collision",
+      "goal": "collision",
+      "attack_family": "differential",
+      "setting": "Collision on round-reduced SHA3-512 (4 of 24 rounds) in about 2^225.29.",
+      "claim_kind": "estimate",
+      "track": "mathematical",
+      "date": "2024-08-18",
+      "authors": [
+        "Zhang",
+        "Hou",
+        "Liu"
+      ],
+      "references": [
+        {
+          "title": "Zhang, Hou, Liu: CRYPTO 2024 SHA-3 collision (ePrint 2024/1136)",
+          "url": "https://eprint.iacr.org/2024/1136",
+          "authors": [
+            "Zhang",
+            "Hou",
+            "Liu"
+          ],
+          "eprint_id": "2024/1136",
+          "doi": "10.1007/978-3-031-68385-5_8"
+        }
+      ],
+      "supersedes": [],
+      "disputed_by": [],
+      "evidence": {
+        "source_status": "peer_reviewed",
+        "citation_verified": false,
+        "artifact_verified": {
+          "verified": false
+        },
+        "peer_reproduced": {
+          "reproduced": false
+        },
+        "formal_verified": {
+          "verified": false
+        }
+      },
+      "metrics": {
+        "type": "hash_attack",
+        "rounds_attacked": 4,
+        "total_rounds": 24,
+        "log2_time": 225.29,
+        "time_unit": "SHA3-512 round-reduced evaluations",
+        "attack_goal": "collision"
+      },
+      "notes": "CRYPTO 2024. Same paper also gives the 6/24-round SHAKE256 collision recorded under shake256."
+    },
+    {
+      "id": "sha3-512-qin-2023-4r-mitm-preimage",
+      "target_id": "sha3-512",
+      "title": "4/24-round SHA3-512 meet-in-the-middle preimage",
+      "goal": "preimage",
+      "attack_family": "meet-in-the-middle",
+      "setting": "Meet-in-the-middle preimage on round-reduced SHA3-512 (4 of 24 rounds) in about 2^504.58.",
+      "claim_kind": "estimate",
+      "track": "mathematical",
+      "date": "2023-04-23",
+      "authors": [
+        "Qin",
+        "Hua",
+        "Dong",
+        "Yan",
+        "Wang"
+      ],
+      "references": [
+        {
+          "title": "Qin, Hua, Dong, Yan, Wang: EUROCRYPT 2023 (ePrint 2022/1714)",
+          "url": "https://eprint.iacr.org/2022/1714",
+          "authors": [
+            "Qin",
+            "Hua",
+            "Dong",
+            "Yan",
+            "Wang"
+          ],
+          "eprint_id": "2022/1714",
+          "doi": "10.1007/978-3-031-30634-1_6"
+        }
+      ],
+      "supersedes": [],
+      "disputed_by": [],
+      "evidence": {
+        "source_status": "peer_reviewed",
+        "citation_verified": false,
+        "artifact_verified": {
+          "verified": false
+        },
+        "peer_reproduced": {
+          "reproduced": false
+        },
+        "formal_verified": {
+          "verified": false
+        }
+      },
+      "metrics": {
+        "type": "hash_attack",
+        "rounds_attacked": 4,
+        "total_rounds": 24,
+        "log2_time": 504.58,
+        "time_unit": "SHA3-512 round-reduced evaluations",
+        "attack_goal": "preimage"
+      },
+      "notes": "EUROCRYPT 2023."
+    }
+  ],
+  "frontiers": [],
+  "dead_ends": [],
+  "lifecycle_stage": "standardized"
+}

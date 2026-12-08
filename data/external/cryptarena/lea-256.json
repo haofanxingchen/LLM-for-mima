@@ -1,0 +1,89 @@
+{
+  "id": "lea-256",
+  "name": "LEA-256",
+  "family_id": "lea",
+  "description": "LEA with a 128-bit block, a 256-bit key, and 32 ARX rounds (ISO/IEC 29192-2). Best indexed result: a 14-round differential attack. The full 32-round cipher is not known to be broken.",
+  "status": "intact",
+  "parameters": {
+    "block_bits": 128,
+    "key_bits": 256,
+    "rounds": 32,
+    "structure": "ARX",
+    "standard": "ISO/IEC 29192-2"
+  },
+  "references": [
+    {
+      "title": "LEA: A 128-Bit Block Cipher for Fast Encryption on Common Processors",
+      "url": "https://doi.org/10.1007/978-3-319-05149-9_1",
+      "authors": [
+        "Deukjo Hong",
+        "Jung-Keun Lee",
+        "Dong-Chan Kim",
+        "Daesung Kwon",
+        "Kwon Ho Ryu",
+        "Dong-Geon Lee"
+      ],
+      "doi": "10.1007/978-3-319-05149-9_1",
+      "quote_location": "WISA 2013 / ISO/IEC 29192-2"
+    }
+  ],
+  "kats": [],
+  "attacks": [
+    {
+      "id": "lea-256-differential-14r-brief",
+      "target_id": "lea-256",
+      "title": "14-round differential attack on LEA-256 (reduced-round, cycle brief)",
+      "goal": "key-recovery",
+      "attack_family": "differential",
+      "setting": "Reduced-round differential key recovery on LEA-256 reaching 14 of 32 rounds; full 32-round cipher intact",
+      "claim_kind": "record",
+      "track": "mathematical",
+      "date": "2016-07-04",
+      "authors": [
+        "Attribution pending (cycle brief)"
+      ],
+      "references": [
+        {
+          "title": "LEA: A 128-Bit Block Cipher for Fast Encryption on Common Processors",
+          "url": "https://doi.org/10.1007/978-3-319-05149-9_1",
+          "authors": [
+            "Deukjo Hong",
+            "Jung-Keun Lee",
+            "Dong-Chan Kim",
+            "Daesung Kwon",
+            "Kwon Ho Ryu",
+            "Dong-Geon Lee"
+          ],
+          "doi": "10.1007/978-3-319-05149-9_1",
+          "quote_location": "WISA 2013 / ISO/IEC 29192-2 (cipher specification; attack source not curated)"
+        }
+      ],
+      "supersedes": [],
+      "disputed_by": [],
+      "evidence": {
+        "source_status": "self_reported",
+        "citation_verified": false,
+        "artifact_verified": {
+          "verified": false
+        },
+        "peer_reproduced": {
+          "reproduced": false
+        },
+        "formal_verified": {
+          "verified": false
+        }
+      },
+      "metrics": {
+        "type": "symmetric_rounds",
+        "rounds_attacked": 14,
+        "total_rounds": 32,
+        "log2_time": 256,
+        "time_unit": "LEA-256 encryptions (exhaustive-search upper bound; paper figure not transcribed)"
+      },
+      "notes": "Round count from the cycle brief; the date is a placeholder year and the attack source is not curated, so this needs citation before use. log2_time: 256 is a conservative exhaustive-search upper bound, following the LEA-128 convention, not the attack's own complexity."
+    }
+  ],
+  "frontiers": [],
+  "dead_ends": [],
+  "lifecycle_stage": "standardized"
+}

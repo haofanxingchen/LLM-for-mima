@@ -1,0 +1,85 @@
+{
+  "id": "sha1",
+  "name": "SHA-1",
+  "family_id": "sha1",
+  "description": "SHA-1 concrete parameter set. Empty attack/frontier/dead-end lists mean not yet curated; they do not certify absence of attacks.",
+  "status": "broken",
+  "parameters": {
+    "digest_bits": 160,
+    "block_bits": 512,
+    "rounds": 80
+  },
+  "references": [
+    {
+      "title": "FIPS 180-4: Secure Hash Standard",
+      "url": "https://doi.org/10.6028/NIST.FIPS.180-4",
+      "authors": [
+        "National Institute of Standards and Technology"
+      ],
+      "doi": "10.6028/NIST.FIPS.180-4",
+      "quote_location": "Section 6.1"
+    }
+  ],
+  "kats": [],
+  "attacks": [
+    {
+      "id": "sha1-shattered-2017",
+      "target_id": "sha1",
+      "title": "SHAttered full SHA-1 collision",
+      "goal": "collision",
+      "attack_family": "differential",
+      "setting": "Identical-prefix collision; executed computation, not a preimage attack",
+      "claim_kind": "record",
+      "track": "mathematical",
+      "date": "2017-02-23",
+      "authors": [
+        "Marc Stevens",
+        "Elie Bursztein",
+        "Pierre Karpman",
+        "Ange Albertini",
+        "Yarik Markov"
+      ],
+      "references": [
+        {
+          "title": "The first collision for full SHA-1",
+          "url": "https://www.iacr.org/archive/crypto2017/10401289/10401289.pdf",
+          "authors": [
+            "Marc Stevens",
+            "Elie Bursztein",
+            "Pierre Karpman",
+            "Ange Albertini",
+            "Yarik Markov"
+          ],
+          "quote_location": "Abstract: equivalent of 2^63.1 compression function calls"
+        }
+      ],
+      "supersedes": [],
+      "disputed_by": [],
+      "evidence": {
+        "source_status": "peer_reviewed",
+        "citation_verified": false,
+        "artifact_verified": {
+          "verified": false
+        },
+        "peer_reproduced": {
+          "reproduced": false
+        },
+        "formal_verified": {
+          "verified": false
+        }
+      },
+      "metrics": {
+        "type": "hash_attack",
+        "rounds_attacked": 80,
+        "total_rounds": 80,
+        "log2_time": 63.1,
+        "time_unit": "SHA-1 compression function evaluations",
+        "attack_goal": "collision"
+      },
+      "notes": "Historical record; memory cost is unreported here and omitted. Does not claim to be the latest or a chosen-prefix record."
+    }
+  ],
+  "frontiers": [],
+  "dead_ends": [],
+  "lifecycle_stage": "legacy"
+}

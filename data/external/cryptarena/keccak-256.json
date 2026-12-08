@@ -1,0 +1,412 @@
+{
+  "id": "keccak-256",
+  "name": "Keccak-256",
+  "family_id": "sha3-keccak",
+  "description": "Keccak-256 as used by Ethereum: Keccak-f[1600] sponge with capacity 512, rate 1088, 24 rounds and the 0x01 padding byte (pre-FIPS 202 variant). Attack records cover 5-round practical collisions, a 4-round preimage and a 6-round quantum collision.",
+  "status": "intact",
+  "parameters": {
+    "state_bits": 1600,
+    "capacity_bits": 512,
+    "rate_bits": 1088,
+    "rounds": 24,
+    "digest_bits": 256
+  },
+  "references": [
+    {
+      "title": "Keccak reference v3.0 (2011)",
+      "url": "https://keccak.team/files/Keccak-reference-3.0.pdf",
+      "authors": [
+        "Guido Bertoni",
+        "Joan Daemen",
+        "Michaël Peeters",
+        "Gilles Van Assche"
+      ]
+    },
+    {
+      "title": "Ethereum Yellow Paper (2014)",
+      "url": "https://ethereum.github.io/yellowpaper/paper.pdf",
+      "authors": [
+        "Gavin Wood"
+      ]
+    }
+  ],
+  "kats": [],
+  "attacks": [
+    {
+      "id": "keccak-256-guo-2020-5r-collision",
+      "target_id": "keccak-256",
+      "title": "Practical collision on 5/24-round Keccak-256 / SHA3-256",
+      "goal": "collision",
+      "attack_family": "differential",
+      "setting": "Round-reduced Keccak-256 (5 of 24 rounds) collision found in practice.",
+      "claim_kind": "record",
+      "track": "mathematical",
+      "date": "2020-01-01",
+      "authors": [
+        "Guo",
+        "Liao",
+        "Liu",
+        "Liu",
+        "Qiao",
+        "Song"
+      ],
+      "references": [
+        {
+          "title": "Practical Collision Attacks against Round-Reduced SHA-3",
+          "url": "https://eprint.iacr.org/2019/147",
+          "authors": [
+            "Guo",
+            "Liao",
+            "Liu",
+            "Liu",
+            "Qiao",
+            "Song"
+          ],
+          "eprint_id": "2019/147",
+          "doi": "10.1007/s00145-019-09313-3"
+        }
+      ],
+      "supersedes": [],
+      "disputed_by": [],
+      "evidence": {
+        "source_status": "peer_reviewed",
+        "citation_verified": false,
+        "artifact_verified": {
+          "verified": false
+        },
+        "peer_reproduced": {
+          "reproduced": false
+        },
+        "formal_verified": {
+          "verified": false
+        }
+      },
+      "metrics": {
+        "type": "hash_attack",
+        "rounds_attacked": 5,
+        "total_rounds": 24,
+        "log2_time": 0,
+        "time_unit": "Keccak-256 round-reduced evaluations (practical)",
+        "attack_goal": "collision"
+      },
+      "notes": "log2_time 0 marks a practical attack. J. Cryptology 2020 (ePrint 2019/147). Date approximates the journal publication month."
+    },
+    {
+      "id": "keccak-256-li-2019-4r-preimage",
+      "target_id": "keccak-256",
+      "title": "4/24-round Keccak-256 preimage attack",
+      "goal": "preimage",
+      "attack_family": "preimage-meet-in-the-middle",
+      "setting": "Round-reduced Keccak-256 (4 of 24 rounds) preimage at about 2^251 time.",
+      "claim_kind": "estimate",
+      "track": "mathematical",
+      "date": "2019-05-19",
+      "authors": [
+        "Li",
+        "Sun"
+      ],
+      "references": [
+        {
+          "title": "Improved Preimage Attacks on Round-Reduced Keccak-256",
+          "url": "https://eprint.iacr.org/2019/248",
+          "authors": [
+            "Li",
+            "Sun"
+          ],
+          "eprint_id": "2019/248",
+          "doi": "10.1007/978-3-030-03338-5_19"
+        }
+      ],
+      "supersedes": [],
+      "disputed_by": [],
+      "evidence": {
+        "source_status": "peer_reviewed",
+        "citation_verified": false,
+        "artifact_verified": {
+          "verified": false
+        },
+        "peer_reproduced": {
+          "reproduced": false
+        },
+        "formal_verified": {
+          "verified": false
+        }
+      },
+      "metrics": {
+        "type": "hash_attack",
+        "rounds_attacked": 4,
+        "total_rounds": 24,
+        "log2_time": 251,
+        "time_unit": "Keccak-256 round-reduced evaluations",
+        "attack_goal": "preimage"
+      },
+      "notes": "EUROCRYPT 2019 (ePrint 2019/248). Attack-family slug is a placeholder mapping to the meet-in-the-middle cluster; confirm the technique against the paper."
+    },
+    {
+      "id": "keccak-256-guo-2022-6r-quantum-collision",
+      "target_id": "keccak-256",
+      "title": "6/24-round quantum collision on Keccak-256 / SHA3-256",
+      "goal": "collision",
+      "attack_family": "quantum-collision-search",
+      "setting": "Quantum collision search on round-reduced Keccak-256 (6 of 24 rounds), in the quantum query model.",
+      "claim_kind": "estimate",
+      "track": "mathematical",
+      "date": "2022-12-05",
+      "authors": [
+        "Guo",
+        "Liu",
+        "Song",
+        "Tu"
+      ],
+      "references": [
+        {
+          "title": "Quantum Collision Attacks on Keccak-256 (ASIACRYPT 2022)",
+          "url": "https://eprint.iacr.org/2022/184",
+          "authors": [
+            "Guo",
+            "Liu",
+            "Song",
+            "Tu"
+          ],
+          "eprint_id": "2022/184",
+          "doi": "10.1007/978-3-031-22969-5_22"
+        }
+      ],
+      "supersedes": [],
+      "disputed_by": [],
+      "evidence": {
+        "source_status": "peer_reviewed",
+        "citation_verified": false,
+        "artifact_verified": {
+          "verified": false
+        },
+        "peer_reproduced": {
+          "reproduced": false
+        },
+        "formal_verified": {
+          "verified": false
+        }
+      },
+      "metrics": {
+        "type": "hash_attack",
+        "rounds_attacked": 6,
+        "total_rounds": 24,
+        "log2_time": 104.25,
+        "time_unit": "quantum collision-search operations (quantum model, as reported)",
+        "attack_goal": "collision"
+      },
+      "notes": "ASIACRYPT 2022 (ePrint 2022/184). Quantum-model cost; not directly comparable to classical evaluation counts."
+    },
+    {
+      "id": "keccak-256-paper-e47b079488ccb9f0d2998334",
+      "target_id": "keccak-256",
+      "title": "New Techniques for Searching Differential Trails in Keccak",
+      "goal": "security_bound",
+      "attack_family": "differential",
+      "setting": "New exhaustive search algorithms based on an ideal improvement assumption cover 3-round Keccak-f trail cores with propagation weight up to 53, up from 45. This tightens the lower bounds on 4/5/6-round trail weights to 56/58/108, from 48/50/92.",
+      "claim_kind": "estimate",
+      "track": "mathematical",
+      "ai_assisted": false,
+      "date": "2020-01-01",
+      "authors": [
+        "Guozhen Liu",
+        "Weidong Qiu",
+        "Yi Tu"
+      ],
+      "references": [
+        {
+          "title": "New Techniques for Searching Differential Trails in Keccak",
+          "url": "https://doi.org/10.46586/tosc.v2019.i4.407-437",
+          "authors": [
+            "Guozhen Liu",
+            "Weidong Qiu",
+            "Yi Tu"
+          ],
+          "doi": "10.46586/tosc.v2019.i4.407-437"
+        }
+      ],
+      "supersedes": [],
+      "disputed_by": [],
+      "evidence": {
+        "source_status": "peer_reviewed",
+        "citation_verified": false,
+        "artifact_verified": {
+          "verified": false
+        },
+        "peer_reproduced": {
+          "reproduced": false
+        },
+        "formal_verified": {
+          "verified": false
+        }
+      },
+      "metrics": {
+        "type": "pqc_security",
+        "gate_count_log2": 0,
+        "estimator_version": "Abstract-only extraction (unverified)"
+      },
+      "notes": "Extracted from title and abstract only; year-level date approximation. New exhaustive search algorithms based on an ideal improvement assumption cover 3-round Keccak-f trail cores with propagation weight up to 53, up from 45. This tightens the lower bounds on 4/5/6-round trail weights to 56/58/108, from 48/50/92."
+    },
+    {
+      "id": "keccak-256-paper-7026011001a4c80d95c6b74f",
+      "target_id": "keccak-256",
+      "title": "Improved Conditional Cube Attacks on Keccak Keyed Modes with MILP Method",
+      "goal": "key_recovery",
+      "attack_family": "conditional-cube",
+      "setting": "Applies improved conditional cube attacks using MILP methods to Keccak keyed modes.",
+      "claim_kind": "estimate",
+      "track": "mathematical",
+      "ai_assisted": false,
+      "date": "2017-01-01",
+      "authors": [
+        "Zheng Li",
+        "Wenquan Bi",
+        "Xiaoyang Dong",
+        "Xiaoyun Wang"
+      ],
+      "references": [
+        {
+          "title": "Improved Conditional Cube Attacks on Keccak Keyed Modes with MILP Method",
+          "url": "https://doi.org/10.1007/978-3-319-70694-8_4",
+          "authors": [
+            "Zheng Li",
+            "Wenquan Bi",
+            "Xiaoyang Dong",
+            "Xiaoyun Wang"
+          ],
+          "doi": "10.1007/978-3-319-70694-8_4"
+        }
+      ],
+      "supersedes": [],
+      "disputed_by": [],
+      "evidence": {
+        "source_status": "peer_reviewed",
+        "citation_verified": false,
+        "artifact_verified": {
+          "verified": false
+        },
+        "peer_reproduced": {
+          "reproduced": false
+        },
+        "formal_verified": {
+          "verified": false
+        }
+      },
+      "metrics": {
+        "type": "pqc_security",
+        "gate_count_log2": 0,
+        "estimator_version": "Abstract-only extraction (unverified)"
+      },
+      "notes": "Extracted from title and abstract only; year-level date approximation. Applies improved conditional cube attacks using MILP methods to Keccak keyed modes."
+    },
+    {
+      "id": "keccak-256-paper-85e6efb1cf0bf14970b69efd",
+      "target_id": "keccak-256",
+      "title": "A Tale of Snakes and Horses: Amplifying Correlation Power Analysis on Quadratic Maps",
+      "goal": "key_recovery",
+      "attack_family": "power-analysis",
+      "setting": "Applies standard and combined Correlation Power Analysis (Snake attack) to quadratic-map S-boxes in Keccak-p and Xoodoo, recovering secret bits in 771,600 traces for Keccak-p.",
+      "claim_kind": "estimate",
+      "track": "side_channel",
+      "ai_assisted": false,
+      "date": "2023-01-01",
+      "authors": [
+        "Anna Guinet",
+        "Georg Land",
+        "Ioan Gabriel Bucur",
+        "Tim Güneysu"
+      ],
+      "references": [
+        {
+          "title": "A Tale of Snakes and Horses: Amplifying Correlation Power Analysis on Quadratic Maps",
+          "url": "https://doi.org/10.46586/tches.v2024.i1.27-50",
+          "authors": [
+            "Anna Guinet",
+            "Georg Land",
+            "Ioan Gabriel Bucur",
+            "Tim Güneysu"
+          ],
+          "doi": "10.46586/tches.v2024.i1.27-50"
+        }
+      ],
+      "supersedes": [],
+      "disputed_by": [],
+      "evidence": {
+        "source_status": "peer_reviewed",
+        "citation_verified": false,
+        "artifact_verified": {
+          "verified": false
+        },
+        "peer_reproduced": {
+          "reproduced": false
+        },
+        "formal_verified": {
+          "verified": false
+        }
+      },
+      "metrics": {
+        "type": "pqc_security",
+        "gate_count_log2": 0,
+        "estimator_version": "Abstract-only side-channel extraction (unverified)"
+      },
+      "notes": "Extracted from title and abstract only; year-level date approximation. Applies standard and combined Correlation Power Analysis (Snake attack) to quadratic-map S-boxes in Keccak-p and Xoodoo, recovering secret bits in 771,600 traces for Keccak-p."
+    },
+    {
+      "id": "keccak-256-paper-f0c10407f1c732d196392757",
+      "target_id": "keccak-256",
+      "title": "The Sponge Is Quantum Indifferentiable",
+      "goal": "security_bound",
+      "attack_family": "generic-hash-based-quantum-bound",
+      "setting": "Proves that the sponge construction underlying SHA-3 is indifferentiable from a random oracle against quantum adversaries, and gives tighter quantum bounds on preimage and collision resistance.",
+      "claim_kind": "estimate",
+      "track": "mathematical",
+      "ai_assisted": false,
+      "result_kind": "security_bound",
+      "adversary_model": "Quantum",
+      "date": "2025-01-01",
+      "authors": [
+        "Gorjan Alagic",
+        "Joseph Carolan",
+        "Christian Majenz",
+        "Saliha Tokat"
+      ],
+      "references": [
+        {
+          "title": "The Sponge Is Quantum Indifferentiable",
+          "url": "https://doi.org/10.1109/focs63196.2025.00135",
+          "authors": [
+            "Gorjan Alagic",
+            "Joseph Carolan",
+            "Christian Majenz",
+            "Saliha Tokat"
+          ],
+          "doi": "10.1109/focs63196.2025.00135"
+        }
+      ],
+      "supersedes": [],
+      "disputed_by": [],
+      "evidence": {
+        "source_status": "peer_reviewed",
+        "citation_verified": false,
+        "artifact_verified": {
+          "verified": false
+        },
+        "peer_reproduced": {
+          "reproduced": false
+        },
+        "formal_verified": {
+          "verified": false
+        }
+      },
+      "metrics": {
+        "type": "pqc_security",
+        "gate_count_log2": 0,
+        "estimator_version": "Abstract-only extraction (unverified)"
+      },
+      "notes": "Extracted from title and abstract only; year-level date approximation. Proves that the sponge construction underlying SHA-3 is indifferentiable from a random oracle against quantum adversaries, and gives tighter quantum bounds on preimage and collision resistance."
+    }
+  ],
+  "frontiers": [],
+  "dead_ends": [],
+  "lifecycle_stage": "deployed"
+}

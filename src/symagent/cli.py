@@ -44,6 +44,10 @@ def cmd_stats(args: argparse.Namespace) -> int:
     return 0
 
 
+def _log2(value: Any) -> str:
+    return f"2^{value}" if value is not None else "-"
+
+
 def cmd_ciphers(args: argparse.Namespace) -> int:
     conn = _conn()
     rows = kb.list_ciphers(conn)
@@ -77,7 +81,12 @@ def cmd_cipher(args: argparse.Namespace) -> int:
     if record["attacks"]:
         print("\n基准攻击记录：")
         for a in record["attacks"]:
-            print(f"  - {a.get('attack_type')} {a.get('variant') or ''}: broken={a.get('rounds_broken')}/{a.get('total_rounds')} time=2^{a.get('time_log2')} verified={a.get('verified')}")
+            print(
+                f"  - {a.get('attack_type')} {a.get('variant') or ''}: "
+                f"broken={a.get('rounds_broken') or '-'}/{a.get('total_rounds') or '-'} "
+                f"time={_log2(a.get('time_log2'))} source={a.get('source_slug') or '-'} "
+                f"verified={a.get('verified')}"
+            )
     return 0
 
 
@@ -86,9 +95,39 @@ def cmd_methods(args: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_benchmarks(args: argparse.Namespace) -> int:
+    conn = _conn()
+    sql = (
+        "SELECT a.*, c.name AS cipher_name FROM attacks a "
+        "LEFT JOIN ciphers c ON c.slug=a.cipher_slug WHERE 1=1"
+    )
+    params: list[Any] = []
+    if args.cipher:
+        sql += " AND a.cipher_slug=?"
+        params.append(args.cipher.lower())
+    if args.type:
+        sql += " AND a.attack_type=?"
+        params.append(args.type)
+    sql += " ORDER BY a.cipher_slug, a.attack_type, COALESCE(a.rounds_broken, a.distinguisher_rounds) DESC LIMIT ?"
+    params.append(args.limit)
+    rows = query(conn, sql, params)
+    print(f"{'密码':12} {'变体':16} {'攻击':24} {'模型':16} {'区分':>5} {'攻破/总':>9} {'Time':>10} {'Data':>10} {'年':>5} {'核验':>4}")
+    print("-" * 120)
+    for r in rows:
+        print(
+            f"{r['cipher_slug']:12} {str(r['variant'] or '')[:16]:16} {str(r['attack_type'])[:24]:24} "
+            f"{str(r['model'] or '')[:16]:16} {str(r['distinguisher_rounds'] or '-'):>5} "
+            f"{(str(r['rounds_broken'] or '-') + '/' + str(r['total_rounds'] or '-')):>9} "
+            f"{_log2(r['time_log2']):>10} {_log2(r['data_log2']):>10} {str(r['year'] or '-'):>5} "
+            f"{'Y' if r['verified'] else 'N':>4}"
+        )
+    print(f"\n共 {len(rows)} 条（可用 --cipher / --type / --limit 过滤）")
+    return 0
+
+
 def _print_search(result: Dict[str, Any]) -> None:
     print(f"轮数: {result.get('rounds')}  状态: {result.get('status')}  用时: {result.get('solve_seconds')}s")
-    print(f"活跃 S 盒: {result.get('active_sboxes')}  概率: 2^({result.get('probability_log2')})")
+    print(f"活跃 S 盒: {result.get('active_sboxes')}  概率: {_log2(result.get('probability_log2'))}")
     print(f"输入差分: {result.get('input_diff')}")
     print(f"输出差分: {result.get('output_diff')}")
     if result.get("verification"):
@@ -269,6 +308,12 @@ def build_parser() -> argparse.ArgumentParser:
     sub.add_parser("stats", help="查看数据库统计").set_defaults(func=cmd_stats)
     sub.add_parser("ciphers", help="列出算法").set_defaults(func=cmd_ciphers)
     sub.add_parser("methods", help="查看已实现/计划中的搜索方法").set_defaults(func=cmd_methods)
+
+    b = sub.add_parser("benchmarks", help="按算法/攻击类型查看最佳攻击基准")
+    b.add_argument("--cipher", default=None)
+    b.add_argument("--type", default=None, help="例如 differential / linear / cube / collision")
+    b.add_argument("--limit", type=int, default=60)
+    b.set_defaults(func=cmd_benchmarks)
 
     c = sub.add_parser("cipher", help="查看一个算法的结构化档案")
     c.add_argument("slug")

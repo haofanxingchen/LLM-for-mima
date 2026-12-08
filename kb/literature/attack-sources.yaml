@@ -1,0 +1,963 @@
+papers:
+- slug: eprint-2011-449
+  title: Biclique Cryptanalysis of the Full AES
+  authors: Andrey Bogdanov, Dmitry Khovratovich, Christian Rechberger
+  year: 2011
+  venue: ePrint 2011/449
+  category: benchmark-source
+  subcategory: null
+  url: https://eprint.iacr.org/2011/449
+  status: indexed
+  notes: 由 CryptArena 索引抽取；数值与出处需按原文复核。
+- slug: doi-10-1007-978-3-642-17401-8-20
+  title: Improved Impossible Differential Cryptanalysis of 7-Round AES-128
+  authors: Hamid Mala, Mohammad Dakhilalian, Vincent Rijmen, Mahmoud Modarres-Hashemi
+  year: 2010
+  venue: DOI 10.1007/978-3-642-17401-8_20
+  category: benchmark-source
+  subcategory: null
+  url: https://doi.org/10.1007/978-3-642-17401-8_20
+  status: indexed
+  notes: 由 CryptArena 索引抽取；数值与出处需按原文复核。
+- slug: eprint-2012-477
+  title: Improved Key Recovery Attacks on Reduced-Round AES in the Single-Key Setting
+  authors: Patrick Derbez, Pierre-Alain Fouque, Jérémy Jean
+  year: 2013
+  venue: ePrint 2012/477
+  category: benchmark-source
+  subcategory: null
+  url: https://eprint.iacr.org/2012/477
+  status: indexed
+  notes: 由 CryptArena 索引抽取；数值与出处需按原文复核。
+- slug: eprint-2009-317
+  title: Related-Key Cryptanalysis of the Full AES-192 and AES-256
+  authors: Alex Biryukov, Dmitry Khovratovich
+  year: 2009
+  venue: ePrint 2009/317
+  category: benchmark-source
+  subcategory: null
+  url: https://eprint.iacr.org/2009/317
+  status: indexed
+  notes: 由 CryptArena 索引抽取；数值与出处需按原文复核。
+- slug: eprint-2012-591
+  title: Biclique Cryptanalysis of the PRESENT and LED Lightweight Ciphers
+  authors: Farzaneh Abed, Christian Forler, Eik List, Stefan Lucks, Jakob Wenzel
+  year: 2013
+  venue: ePrint 2012/591
+  category: benchmark-source
+  subcategory: null
+  url: https://eprint.iacr.org/2012/591
+  status: indexed
+  notes: 由 CryptArena 索引抽取；数值与出处需按原文复核。
+- slug: doi-10-1007-978-3-030-45721-1-9
+  title: 'Improving Key-Recovery in Linear Attacks: Application to 28-Round PRESENT'
+  authors: Antonio Flórez-Gutiérrez, María Naya-Plasencia
+  year: 2020
+  venue: DOI 10.1007/978-3-030-45721-1_9
+  category: benchmark-source
+  subcategory: null
+  url: https://doi.org/10.1007/978-3-030-45721-1_9
+  status: indexed
+  notes: 由 CryptArena 索引抽取；数值与出处需按原文复核。
+- slug: doi-10-46586-tosc-v2026-i1-318-344
+  title: 'Walsh Spectrum Puncturing Revisited: Toward Automated Linear Key Recovery
+    Attacks'
+  authors: Chengan Hou, Shuyi Wang, Meicheng Liu
+  year: 2026
+  venue: DOI 10.46586/tosc.v2026.i1.318-344
+  category: benchmark-source
+  subcategory: null
+  url: https://doi.org/10.46586/tosc.v2026.i1.318-344
+  status: indexed
+  notes: 由 CryptArena 索引抽取；数值与出处需按原文复核。
+- slug: eprint-2023-1419
+  title: Improving the Rectangle Attack on GIFT-64
+  authors: Yincen Chen, Nana Zhang, Xuanyu Liang, Ling Song, Qianqian Yang, Zhuohui
+    Feng
+  year: 2023
+  venue: ePrint 2023/1419
+  category: benchmark-source
+  subcategory: null
+  url: https://eprint.iacr.org/2023/1419
+  status: indexed
+  notes: 由 CryptArena 索引抽取；数值与出处需按原文复核。
+- slug: eprint-2021-1179
+  title: Improved Attacks on GIFT-64
+  authors: Ling Sun, Wei Wang, Meiqin Wang
+  year: 2021
+  venue: ePrint 2021/1179
+  category: benchmark-source
+  subcategory: null
+  url: https://eprint.iacr.org/2021/1179
+  status: indexed
+  notes: 由 CryptArena 索引抽取；数值与出处需按原文复核。
+- slug: doi-10-1007-s10623-024-01527-2
+  title: 'Guessing less and better: improved attacks on GIFT-64'
+  authors: Federico Canale, María Naya-Plasencia
+  year: 2024
+  venue: DOI 10.1007/s10623-024-01527-2
+  category: benchmark-source
+  subcategory: null
+  url: https://doi.org/10.1007/s10623-024-01527-2
+  status: indexed
+  notes: 由 CryptArena 索引抽取；数值与出处需按原文复核。
+- slug: doi-10-46586-tosc-v2025-i4-284-307
+  title: Improved Cryptanalysis of GIFT-64
+  authors: Patrick Derbez, Baptiste Germon, Bastien Michel, María Naya-Plasencia
+  year: 2025
+  venue: DOI 10.46586/tosc.v2025.i4.284-307
+  category: benchmark-source
+  subcategory: null
+  url: https://doi.org/10.46586/tosc.v2025.i4.284-307
+  status: indexed
+  notes: 由 CryptArena 索引抽取；数值与出处需按原文复核。
+- slug: doi-10-62056-a6n5txol7
+  title: Differential-Linear Cryptanalysis of GIFT family and GIFT-based Ciphers
+  authors: Shichang Wang, Meicheng Liu, Shiqi Hou, Dongdai Lin
+  year: 2024
+  venue: DOI 10.62056/a6n5txol7
+  category: benchmark-source
+  subcategory: null
+  url: https://doi.org/10.62056/a6n5txol7
+  status: indexed
+  notes: 由 CryptArena 索引抽取；数值与出处需按原文复核。
+- slug: doi-10-46586-tosc-v2025-i3-693-728
+  title: Mix-Basis Geometric Approach to Boomerang Distinguishers
+  authors: Chengcheng Chang, Hosein Hadipour, Kai Hu, Muzhou Li, Meiqin Wang
+  year: 2025
+  venue: DOI 10.46586/tosc.v2025.i3.693-728
+  category: benchmark-source
+  subcategory: null
+  url: https://doi.org/10.46586/tosc.v2025.i3.693-728
+  status: indexed
+  notes: 由 CryptArena 索引抽取；数值与出处需按原文复核。
+- slug: eprint-2020-1242
+  title: 'Towards Key-recovery-attack Friendly Distinguishers: Application to GIFT-128'
+  authors: Rui Zong, Xiaoyang Dong, Huaifeng Chen, Yiyuan Luo, Si Wang, Zheng Li
+  year: 2021
+  venue: ePrint 2020/1242
+  category: benchmark-source
+  subcategory: null
+  url: https://eprint.iacr.org/2020/1242
+  status: indexed
+  notes: 由 CryptArena 索引抽取；数值与出处需按原文复核。
+- slug: eprint-2021-661
+  title: Linear Cryptanalyses of Three AEADs with GIFT-128 as Underlying Primitives
+  authors: Ling Sun, Wei Wang, Meiqin Wang
+  year: 2021
+  venue: ePrint 2021/661
+  category: benchmark-source
+  subcategory: null
+  url: https://eprint.iacr.org/2021/661
+  status: indexed
+  notes: 由 CryptArena 索引抽取；数值与出处需按原文复核。
+- slug: doi-10-46586-tosc-v2017-i3-37-72
+  title: Security Analysis of SKINNY under Related-Tweakey Settings
+  authors: Guozhen Liu, Mohona Ghosh, Ling Song
+  year: 2017
+  venue: DOI 10.46586/tosc.v2017.i3.37-72
+  category: benchmark-source
+  subcategory: null
+  url: https://doi.org/10.46586/tosc.v2017.i3.37-72
+  status: indexed
+  notes: 由 CryptArena 索引抽取；数值与出处需按原文复核。
+- slug: doi-10-46586-tosc-v2018-i3-124-162
+  title: Cryptanalysis of Reduced round SKINNY Block Cipher
+  authors: Sadegh Sadeghi, Tahereh Mohammadi, Nasour Bagheri
+  year: 2018
+  venue: DOI 10.46586/tosc.v2018.i3.124-162
+  category: benchmark-source
+  subcategory: null
+  url: https://doi.org/10.46586/tosc.v2018.i3.124-162
+  status: indexed
+  notes: 由 CryptArena 索引抽取；数值与出处需按原文复核。
+- slug: doi-10-46586-tosc-v2021-i2-140-198
+  title: Improved Rectangle Attacks on SKINNY and CRAFT
+  authors: Hosein Hadipour, Nasour Bagheri, Ling Song
+  year: 2021
+  venue: DOI 10.46586/tosc.v2021.i2.140-198
+  category: benchmark-source
+  subcategory: null
+  url: https://doi.org/10.46586/tosc.v2021.i2.140-198
+  status: indexed
+  notes: 由 CryptArena 索引抽取；数值与出处需按原文复核。
+- slug: doi-10-1049-iet-ifs-2016-0488
+  title: Impossible differential attacks on the SKINNY family of block ciphers
+  authors: Dong Yang, Wen-Feng Qi, Hua-Jin Chen
+  year: 2017
+  venue: DOI 10.1049/iet-ifs.2016.0488
+  category: benchmark-source
+  subcategory: null
+  url: https://doi.org/10.1049/iet-ifs.2016.0488
+  status: indexed
+  notes: 由 CryptArena 索引抽取；数值与出处需按原文复核。
+- slug: eprint-2025-852
+  title: Neural-Inspired Advances in Integral Cryptanalysis
+  authors: Zhang, Yao, Shi, Chai, Guo, Wang
+  year: 2025
+  venue: ePrint 2025/852
+  category: benchmark-source
+  subcategory: null
+  url: https://eprint.iacr.org/2025/852
+  status: indexed
+  notes: 由 CryptArena 索引抽取；数值与出处需按原文复核。
+- slug: eprint-2021-856
+  title: Key Guessing Strategies for Linear Key-Schedule Algorithms in Rectangle Attacks
+  authors: Xiaoyang Dong, Lingyue Qin, Siwei Sun, Xiaoyun Wang
+  year: 2021
+  venue: ePrint 2021/856
+  category: benchmark-source
+  subcategory: null
+  url: https://eprint.iacr.org/2021/856
+  status: indexed
+  notes: 由 CryptArena 索引抽取；数值与出处需按原文复核。
+- slug: eprint-2021-719
+  title: Enhancing Differential-Neural Cryptanalysis
+  authors: Zhenzhen Bao, Jian Guo, Meicheng Liu, Li Ma, Yi Tu
+  year: 2021
+  venue: ePrint 2021/719
+  category: benchmark-source
+  subcategory: null
+  url: https://eprint.iacr.org/2021/719
+  status: indexed
+  notes: 由 CryptArena 索引抽取；数值与出处需按原文复核。
+- slug: doi-10-46586-tosc-v2023-i3-101-145
+  title: On Boomerang Attacks on Quadratic Feistel Ciphers
+  authors: Xavier Bonnetain, Virginie Lallemand
+  year: 2023
+  venue: DOI 10.46586/tosc.v2023.i3.101-145
+  category: benchmark-source
+  subcategory: null
+  url: https://doi.org/10.46586/tosc.v2023.i3.101-145
+  status: indexed
+  notes: 由 CryptArena 索引抽取；数值与出处需按原文复核。
+- slug: doi-10-62056-ay11wa3y6
+  title: Improving Differential-Neural Cryptanalysis
+  authors: Liu Zhang, Zilong Wang, Baocang Wang
+  year: 2024
+  venue: DOI 10.62056/ay11wa3y6
+  category: benchmark-source
+  subcategory: null
+  url: https://doi.org/10.62056/ay11wa3y6
+  status: indexed
+  notes: 由 CryptArena 索引抽取；数值与出处需按原文复核。
+- slug: doi-10-46586-tosc-v2017-i3-24-36
+  title: Rotational-XOR Cryptanalysis of Reduced-round SPECK
+  authors: Yunwen Liu, Glenn De Witte, Adrián Ranea, Tomer Ashur
+  year: 2017
+  venue: DOI 10.46586/tosc.v2017.i3.24-36
+  category: benchmark-source
+  subcategory: null
+  url: https://doi.org/10.46586/tosc.v2017.i3.24-36
+  status: indexed
+  notes: 由 CryptArena 索引抽取；数值与出处需按原文复核。
+- slug: doi-10-46586-tosc-v2023-i1-152-191
+  title: SAT-aided Automatic Search of Boomerang Distinguishers for ARX Ciphers
+  authors: Dachao Wang, Baocang Wang, Siwei Sun
+  year: 2023
+  venue: DOI 10.46586/tosc.v2023.i1.152-191
+  category: benchmark-source
+  subcategory: null
+  url: https://doi.org/10.46586/tosc.v2023.i1.152-191
+  status: indexed
+  notes: 由 CryptArena 索引抽取；数值与出处需按原文复核。
+- slug: eprint-2016-209
+  title: Automatic Differential Analysis of ARX Block Ciphers with Application to
+    SPECK and LEA
+  authors: Ling Song, Zhangjie Huang, Qianqian Yang
+  year: 2016
+  venue: ePrint 2016/209
+  category: benchmark-source
+  subcategory: null
+  url: https://doi.org/10.1007/978-3-319-40367-0_24
+  status: indexed
+  notes: 由 CryptArena 索引抽取；数值与出处需按原文复核。
+- slug: doi-10-1155-2017-1461520
+  title: New Linear Cryptanalysis of Chinese Commercial Block Cipher Standard SM4
+  authors: Yu Liu, Huicong Liang, Wei Wang, Meiqin Wang
+  year: 2017
+  venue: DOI 10.1155/2017/1461520
+  category: benchmark-source
+  subcategory: null
+  url: https://doi.org/10.1155/2017/1461520
+  status: indexed
+  notes: 由 CryptArena 索引抽取；数值与出处需按原文复核。
+- slug: eprint-2010-062
+  title: Differential Cryptanalysis of SMS4 Block Cipher
+  authors: Bozhan Su, Wenling Wu, Wentao Zhang
+  year: 2010
+  venue: ePrint 2010/062
+  category: benchmark-source
+  subcategory: null
+  url: https://eprint.iacr.org/2010/062
+  status: indexed
+  notes: 由 CryptArena 索引抽取；数值与出处需按原文复核。
+- slug: eprint-2013-626
+  title: Improved Linear Attacks on the Chinese Block Cipher Standard
+  authors: Mingjie Liu, Jiazhe Chen
+  year: 2013
+  venue: ePrint 2013/626
+  category: benchmark-source
+  subcategory: null
+  url: https://doi.org/10.1007/s11390-014-1495-9
+  status: indexed
+  notes: 由 CryptArena 索引抽取；数值与出处需按原文复核。
+- slug: doi-10-1007-978-3-540-88625-9-10
+  title: Analysis of Two Attacks on Reduced-Round Versions of the SMS4
+  authors: Deniz Toz, Orr Dunkelman
+  year: 2008
+  venue: DOI 10.1007/978-3-540-88625-9_10
+  category: benchmark-source
+  subcategory: null
+  url: https://doi.org/10.1007/978-3-540-88625-9_10
+  status: indexed
+  notes: 由 CryptArena 索引抽取；数值与出处需按原文复核。
+- slug: eprint-2020-441
+  title: Modeling for Three-Subset Division Property without Unknown Subset
+  authors: Yonglin Hao, Gregor Leander, Willi Meier, Yosuke Todo, Qingju Wang
+  year: 2020
+  venue: ePrint 2020/441
+  category: benchmark-source
+  subcategory: null
+  url: https://eprint.iacr.org/2020/441
+  status: indexed
+  notes: 由 CryptArena 索引抽取；数值与出处需按原文复核。
+- slug: eprint-2017-306
+  title: Cube Attacks on Non-Blackbox Polynomials Based on Division Property (Full
+    Version)
+  authors: Yosuke Todo, Takanori Isobe, Yonglin Hao, Willi Meier
+  year: 2017
+  venue: ePrint 2017/306
+  category: benchmark-source
+  subcategory: null
+  url: https://eprint.iacr.org/2017/306
+  status: indexed
+  notes: 由 CryptArena 索引抽取；数值与出处需按原文复核。
+- slug: eprint-2008-385
+  title: Cube Attacks on Tweakable Black Box Polynomials
+  authors: Itai Dinur, Adi Shamir
+  year: 2008
+  venue: ePrint 2008/385
+  category: benchmark-source
+  subcategory: null
+  url: https://eprint.iacr.org/2008/385
+  status: indexed
+  notes: 由 CryptArena 索引抽取；数值与出处需按原文复核。
+- slug: eprint-2021-1225
+  title: Massive Superpoly Recovery with Nested Monomial Predictions
+  authors: Kai Hu, Siwei Sun, Yosuke Todo, Meiqin Wang, Qingju Wang
+  year: 2021
+  venue: ePrint 2021/1225
+  category: benchmark-source
+  subcategory: null
+  url: https://eprint.iacr.org/2021/1225
+  status: indexed
+  notes: 由 CryptArena 索引抽取；数值与出处需按原文复核。
+- slug: src-an-experimentally-verified-attack-on-full-grain-128-using-dedicated-re
+  title: An Experimentally Verified Attack on Full Grain-128 Using Dedicated Reconfigurable
+    Hardware
+  authors: Itai Dinur, Tim Güneysu, Christof Paar, Adi Shamir, Ralf Zimmermann
+  year: 2011
+  venue: indexed source
+  category: benchmark-source
+  subcategory: null
+  url: https://www.iacr.org/conferences/
+  status: indexed
+  notes: 由 CryptArena 索引抽取；数值与出处需按原文复核。
+- slug: eprint-2019-1352
+  title: Spectral analysis of ZUC-256
+  authors: Jing Yang, Thomas Johansson, Alexander Maximov
+  year: 2019
+  venue: ePrint 2019/1352
+  category: benchmark-source
+  subcategory: null
+  url: https://eprint.iacr.org/2019/1352
+  status: indexed
+  notes: 由 CryptArena 索引抽取；数值与出处需按原文复核。
+- slug: eprint-2021-1104
+  title: New Cryptanalysis of ZUC-256 Initialization Using Modular Differences
+  authors: Fukang Liu, Willi Meier, Santanu Sarkar, Gaoli Wang, Ryoma Ito, Takanori
+    Isobe
+  year: 2021
+  venue: ePrint 2021/1104
+  category: benchmark-source
+  subcategory: null
+  url: https://eprint.iacr.org/2021/1104
+  status: indexed
+  notes: 由 CryptArena 索引抽取；数值与出处需按原文复核。
+- slug: eprint-2017-160
+  title: Conditional Cube Attack on Round-Reduced ASCON
+  authors: Zheng Li, Xiaoyang Dong, Xiaoyun Wang
+  year: 2017
+  venue: ePrint 2017/160
+  category: benchmark-source
+  subcategory: null
+  url: https://eprint.iacr.org/2017/160
+  status: indexed
+  notes: 由 CryptArena 索引抽取；数值与出处需按原文复核。
+- slug: eprint-2021-194
+  title: Misuse-Free Key-Recovery and Distinguishing Attacks on 7-Round Ascon
+  authors: Raghvendra Rohit, Kai Hu, Sumanta Sarkar, Siwei Sun
+  year: 2021
+  venue: ePrint 2021/194
+  category: benchmark-source
+  subcategory: null
+  url: https://eprint.iacr.org/2021/194
+  status: indexed
+  notes: 由 CryptArena 索引抽取；数值与出处需按原文复核。
+- slug: eprint-2015-030
+  title: Cryptanalysis of Ascon
+  authors: Christoph Dobraunig, Maria Eichlseder, Florian Mendel, Martin Schläffer
+  year: 2015
+  venue: ePrint 2015/030
+  category: benchmark-source
+  subcategory: null
+  url: https://eprint.iacr.org/2015/030
+  status: indexed
+  notes: 由 CryptArena 索引抽取；数值与出处需按原文复核。
+- slug: eprint-2019-147
+  title: Practical Collision Attacks against Round-Reduced SHA-3
+  authors: Jian Guo, Guohong Liao, Guozhen Liu, Meicheng Liu, Kexin Qiao, Ling Song
+  year: 2019
+  venue: ePrint 2019/147
+  category: benchmark-source
+  subcategory: null
+  url: https://eprint.iacr.org/2019/147
+  status: indexed
+  notes: 由 CryptArena 索引抽取；数值与出处需按原文复核。
+- slug: doi-10-46586-tosc-v2021-i1-217-238
+  title: Improved Preimage Attacks on 4-Round Keccak-224/256
+  authors: Le He, Xiaoen Lin, Hongbo Yu
+  year: 2021
+  venue: DOI 10.46586/tosc.v2021.i1.217-238
+  category: benchmark-source
+  subcategory: null
+  url: https://doi.org/10.46586/tosc.v2021.i1.217-238
+  status: indexed
+  notes: 由 CryptArena 索引抽取；数值与出处需按原文复核。
+- slug: eprint-2024-1136
+  title: 'Zhang, Hou, Liu: CRYPTO 2024 SHA-3 collision (ePrint 2024/1136)'
+  authors: Zhang, Hou, Liu
+  year: 2024
+  venue: ePrint 2024/1136
+  category: benchmark-source
+  subcategory: null
+  url: https://eprint.iacr.org/2024/1136
+  status: indexed
+  notes: 由 CryptArena 索引抽取；数值与出处需按原文复核。
+- slug: eprint-2022-184
+  title: Quantum Collision Attacks on Keccak-256 (ASIACRYPT 2022)
+  authors: Guo, Liu, Song, Tu
+  year: 2022
+  venue: ePrint 2022/184
+  category: benchmark-source
+  subcategory: null
+  url: https://eprint.iacr.org/2022/184
+  status: indexed
+  notes: 由 CryptArena 索引抽取；数值与出处需按原文复核。
+- slug: eprint-2026-2700
+  title: Practical Collisions for 22- and 23-Step SM3
+  authors: Yuan, Cui, Yu
+  year: 2026
+  venue: ePrint 2026/2700
+  category: benchmark-source
+  subcategory: null
+  url: https://eprint.iacr.org/2026/2700
+  status: indexed
+  notes: 由 CryptArena 索引抽取；数值与出处需按原文复核。
+- slug: doi-10-1007-s11432-016-9091-1
+  title: Improved cryptanalysis of step-reduced SM3
+  authors: Yanzhao Shen, Dongxia Bai, Hongbo Yu
+  year: 2018
+  venue: DOI 10.1007/s11432-016-9091-1
+  category: benchmark-source
+  subcategory: null
+  url: https://doi.org/10.1007/s11432-016-9091-1
+  status: indexed
+  notes: 由 CryptArena 索引抽取；数值与出处需按原文复核。
+- slug: doi-10-1007-978-3-642-39077-3-18
+  title: Improved Boomerang Attacks on SM3
+  authors: Dongxia Bai, Hongbo Yu, Gaoli Wang, Xiaoyun Wang
+  year: 2013
+  venue: DOI 10.1007/978-3-642-39077-3_18
+  category: benchmark-source
+  subcategory: null
+  url: https://doi.org/10.1007/978-3-642-39077-3_18
+  status: indexed
+  notes: 由 CryptArena 索引抽取；数值与出处需按原文复核。
+- slug: eprint-2011-286
+  title: 'Bicliques for Preimages: Attacks on Skein-512 and the SHA-2 Family'
+  authors: Dmitry Khovratovich, Christian Rechberger, Alexandra Savelieva
+  year: 2011
+  venue: ePrint 2011/286
+  category: benchmark-source
+  subcategory: null
+  url: https://eprint.iacr.org/2011/286
+  status: indexed
+  notes: 由 CryptArena 索引抽取；数值与出处需按原文复核。
+- slug: eprint-2009-477
+  title: Preimages for Step-Reduced SHA-2
+  authors: Kazumaro Aoki, Jian Guo, Krystian Matusiewicz, Yu Sasaki, Lei Wang
+  year: 2009
+  venue: ePrint 2009/477
+  category: benchmark-source
+  subcategory: null
+  url: https://eprint.iacr.org/2009/477
+  status: indexed
+  notes: 由 CryptArena 索引抽取；数值与出处需按原文复核。
+- slug: eprint-2026-2913
+  title: A Collision for 38-Step SHA-256
+  authors: Omer Goldzweig
+  year: 2026
+  venue: ePrint 2026/2913
+  category: benchmark-source
+  subcategory: null
+  url: https://eprint.iacr.org/2026/2913
+  status: indexed
+  notes: 由 CryptArena 索引抽取；数值与出处需按原文复核。
+- slug: eprint-2026-2867
+  title: 'Collision Attacks on SHA-2: 39-Step SHA-256 below the Birthday Bound'
+  authors: Jiaying Gong, Yongzhuang Wei, Fengrong Zhang, Bohua Wei
+  year: 2026
+  venue: ePrint 2026/2867
+  category: benchmark-source
+  subcategory: null
+  url: https://eprint.iacr.org/2026/2867
+  status: indexed
+  notes: 由 CryptArena 索引抽取；数值与出处需按原文复核。
+- slug: doi-10-1007-11426639-2
+  title: How to Break MD5 and Other Hash Functions
+  authors: Xiaoyun Wang, Hongbo Yu
+  year: 2005
+  venue: DOI 10.1007/11426639_2
+  category: benchmark-source
+  subcategory: null
+  url: https://doi.org/10.1007/11426639_2
+  status: indexed
+  notes: 由 CryptArena 索引抽取；数值与出处需按原文复核。
+- slug: doi-10-1007-978-3-642-01001-9-8
+  title: Finding Preimages in Full MD5 Faster Than Exhaustive Search
+  authors: Yu Sasaki, Kazumaro Aoki
+  year: 2009
+  venue: DOI 10.1007/978-3-642-01001-9_8
+  category: benchmark-source
+  subcategory: null
+  url: https://doi.org/10.1007/978-3-642-01001-9_8
+  status: indexed
+  notes: 由 CryptArena 索引抽取；数值与出处需按原文复核。
+- slug: eprint-2009-111
+  title: Short Chosen-Prefix Collisions for MD5 and the Creation of a Rogue CA Certificate
+  authors: Marc Stevens, Alexander Sotirov, Jacob Appelbaum, Arjen Lenstra, David
+    Molnar, Dag Arne Osvik, Benne de Weger
+  year: 2009
+  venue: ePrint 2009/111
+  category: benchmark-source
+  subcategory: null
+  url: https://eprint.iacr.org/2009/111
+  status: indexed
+  notes: 由 CryptArena 索引抽取；数值与出处需按原文复核。
+- slug: src-the-first-collision-for-full-sha-1
+  title: The first collision for full SHA-1
+  authors: Marc Stevens, Elie Bursztein, Pierre Karpman, Ange Albertini, Yarik Markov
+  year: 2017
+  venue: indexed source
+  category: benchmark-source
+  subcategory: null
+  url: https://www.iacr.org/archive/crypto2017/10401289/10401289.pdf
+  status: indexed
+  notes: 由 CryptArena 索引抽取；数值与出处需按原文复核。
+- slug: eprint-2021-224
+  title: Improved Linear Approximations to ARX Ciphers and Attacks Against ChaCha
+  authors: Murilo Coutinho, Tertuliano C. Souza Neto
+  year: 2021
+  venue: ePrint 2021/224
+  category: benchmark-source
+  subcategory: null
+  url: https://eprint.iacr.org/2021/224
+  status: indexed
+  notes: 由 CryptArena 索引抽取；数值与出处需按原文复核。
+- slug: doi-10-46586-tosc-v2023-i2-189-223
+  title: Boosting Differential-Linear Cryptanalysis of ChaCha7 with MILP
+  authors: Emanuele Bellini, David Gerault, Juan Grados, Rusydi H. Makarim, Thomas
+    Peyrin
+  year: 2023
+  venue: DOI 10.46586/tosc.v2023.i2.189-223
+  category: benchmark-source
+  subcategory: null
+  url: https://doi.org/10.46586/tosc.v2023.i2.189-223
+  status: indexed
+  notes: 由 CryptArena 索引抽取；数值与出处需按原文复核。
+- slug: doi-10-46586-tosc-v2023-i1-89-110
+  title: Cryptanalysis of Reduced Round ChaCha – New Attack & Deeper Analysis
+  authors: Sabyasachi Dey, Hirendra Kumar Garai, Subhamoy Maitra
+  year: 2023
+  venue: DOI 10.46586/tosc.v2023.i1.89-110
+  category: benchmark-source
+  subcategory: null
+  url: https://doi.org/10.46586/tosc.v2023.i1.89-110
+  status: indexed
+  notes: 由 CryptArena 索引抽取；数值与出处需按原文复核。
+- slug: doi-10-1587-transfun-2019eap1083
+  title: Efficient Computation of Boomerang Connection Probability for ARX-Based Block
+    Ciphers with Application to SPECK and LEA
+  authors: Dongyeong Kim, Dawoon Kwon, Junghwan Song
+  year: 2020
+  venue: DOI 10.1587/transfun.2019EAP1083
+  category: benchmark-source
+  subcategory: null
+  url: https://doi.org/10.1587/transfun.2019EAP1083
+  status: indexed
+  notes: 由 CryptArena 索引抽取；数值与出处需按原文复核。
+- slug: doi-10-1002-dac-3382
+  title: Improved impossible differential and biclique cryptanalysis of HIGHT
+  authors: Seyyed Arash Azimi, Siavash Ahmadi, Zahra Ahmadian, Javad Mohajeri, Mohammad
+    Reza Aref
+  year: 2018
+  venue: DOI 10.1002/dac.3382
+  category: benchmark-source
+  subcategory: null
+  url: https://doi.org/10.1002/dac.3382
+  status: indexed
+  notes: 由 CryptArena 索引抽取；数值与出处需按原文复核。
+- slug: doi-10-1587-transfun-e102-a-1259
+  title: Improved Integral Attack on HIGHT
+  authors: Yuki Funabiki, Yosuke Todo, Takanori Isobe, Masakatu Morii
+  year: 2017
+  venue: DOI 10.1587/transfun.E102.A.1259
+  category: benchmark-source
+  subcategory: null
+  url: https://doi.org/10.1587/transfun.E102.A.1259
+  status: indexed
+  notes: 由 CryptArena 索引抽取；数值与出处需按原文复核。
+- slug: eprint-2011-616
+  title: Impossible Differential Cryptanalysis of the Lightweight Block Ciphers TEA,
+    XTEA and HIGHT
+  authors: Jiazhe Chen, Meiqin Wang, Bart Preneel
+  year: 2012
+  venue: ePrint 2011/616
+  category: benchmark-source
+  subcategory: null
+  url: https://doi.org/10.1007/978-3-642-31410-0_8
+  status: indexed
+  notes: 由 CryptArena 索引抽取；数值与出处需按原文复核。
+- slug: doi-10-1007-978-3-030-40921-0-1
+  title: Revised Version of Block Cipher CHAM
+  authors: Dongyoung Roh, Bonwook Koo, Younghoon Jung, Il Woong Jeong, Dong-Geon Lee,
+    Daesung Kwon, Woo-Hwan Kim
+  year: 2019
+  venue: DOI 10.1007/978-3-030-40921-0_1
+  category: benchmark-source
+  subcategory: null
+  url: https://doi.org/10.1007/978-3-030-40921-0_1
+  status: indexed
+  notes: 由 CryptArena 索引抽取；数值与出处需按原文复核。
+- slug: doi-10-3390-electronics13163141
+  title: SAT-based differential-linear distinguishers for CHAM (Electronics 2024)
+  authors: Dongyoung Roh
+  year: 2024
+  venue: DOI 10.3390/electronics13163141
+  category: benchmark-source
+  subcategory: null
+  url: https://doi.org/10.3390/electronics13163141
+  status: indexed
+  notes: 由 CryptArena 索引抽取；数值与出处需按原文复核。
+- slug: eprint-2012-422
+  title: Biclique Cryptanalysis of TWINE
+  authors: Mustafa Çoban, Ferhat Karakoç, Özkan Boztaş
+  year: 2012
+  venue: ePrint 2012/422
+  category: benchmark-source
+  subcategory: null
+  url: https://doi.org/10.1007/978-3-642-35404-5_5
+  status: indexed
+  notes: 由 CryptArena 索引抽取；数值与出处需按原文复核。
+- slug: doi-10-1007-978-3-642-35999-6-22
+  title: 'TWINE: A Lightweight Block Cipher for Multiple Platforms'
+  authors: Tomoyasu Suzaki, Kazuhiko Minematsu, Sumio Morioka, Eita Kobayashi
+  year: 2012
+  venue: DOI 10.1007/978-3-642-35999-6_22
+  category: benchmark-source
+  subcategory: null
+  url: https://doi.org/10.1007/978-3-642-35999-6_22
+  status: indexed
+  notes: 由 CryptArena 索引抽取；数值与出处需按原文复核。
+- slug: eprint-2014-699
+  title: 'Scrutinizing and Improving Impossible Differential Attacks: Applications
+    to CLEFIA, Camellia, LBlock and Simon'
+  authors: Christina Boura, María Naya-Plasencia, Valentin Suder
+  year: 2014
+  venue: ePrint 2014/699
+  category: benchmark-source
+  subcategory: null
+  url: https://eprint.iacr.org/2014/699
+  status: indexed
+  notes: 由 CryptArena 索引抽取；数值与出处需按原文复核。
+- slug: doi-10-1007-s00145-016-9251-7
+  title: Improved New Impossible Differential Attacks on Camellia
+  authors: Christina Boura, Virginie Lallemand, María Naya-Plasencia, Valentin Suder
+  year: 2014
+  venue: DOI 10.1007/s00145-016-9251-7
+  category: benchmark-source
+  subcategory: null
+  url: https://doi.org/10.1007/s00145-016-9251-7
+  status: indexed
+  notes: 由 CryptArena 索引抽取；数值与出处需按原文复核。
+- slug: doi-10-1080-00207160-2013-767445
+  title: Biclique cryptanalysis of full Piccolo (Song–Lee–Lee, IJCM 2013)
+  authors: Junghwan Song, Kwanhyung Lee, Hwanjin Lee
+  year: 2013
+  venue: DOI 10.1080/00207160.2013.767445
+  category: benchmark-source
+  subcategory: null
+  url: https://doi.org/10.1080/00207160.2013.767445
+  status: indexed
+  notes: 由 CryptArena 索引抽取；数值与出处需按原文复核。
+- slug: doi-10-1007-978-3-319-29078-2-1
+  title: Meet-in-the-Middle Attacks on Reduced Round Piccolo
+  authors: Mohamed Tolba, Ahmed Abdelkhalek, Amr M. Youssef
+  year: 2015
+  venue: DOI 10.1007/978-3-319-29078-2_1
+  category: benchmark-source
+  subcategory: null
+  url: https://doi.org/10.1007/978-3-319-29078-2_1
+  status: indexed
+  notes: 由 CryptArena 索引抽取；数值与出处需按原文复核。
+- slug: doi-10-23919-cje-2022-00-132
+  title: Constructing the Impossible Differential of Type-II GFN with Boolean Function
+    and Its Application to WARP
+  authors: Jiali Shi, Guoqiang Liu, Chao Li
+  year: 2024
+  venue: DOI 10.23919/cje.2022.00.132
+  category: benchmark-source
+  subcategory: null
+  url: https://doi.org/10.23919/cje.2022.00.132
+  status: indexed
+  notes: 由 CryptArena 索引抽取；数值与出处需按原文复核。
+- slug: doi-10-46586-tosc-v2022-i2-92-112
+  title: Integral Cryptanalysis of WARP based on Monomial Prediction
+  authors: Hosein Hadipour, Maria Eichlseder
+  year: 2022
+  venue: DOI 10.46586/tosc.v2022.i2.92-112
+  category: benchmark-source
+  subcategory: null
+  url: https://doi.org/10.46586/tosc.v2022.i2.92-112
+  status: indexed
+  notes: 由 CryptArena 索引抽取；数值与出处需按原文复核。
+- slug: doi-10-46586-tosc-v2022-i2-113-140
+  title: 'Automatic Search of Rectangle Attacks on Feistel Ciphers: Application to
+    WARP'
+  authors: Virginie Lallemand, Marine Minier, Loïc Rouquette
+  year: 2022
+  venue: DOI 10.46586/tosc.v2022.i2.113-140
+  category: benchmark-source
+  subcategory: null
+  url: https://doi.org/10.46586/tosc.v2022.i2.113-140
+  status: indexed
+  notes: 由 CryptArena 索引抽取；数值与出处需按原文复核。
+- slug: eprint-2019-932
+  title: Related-key Differential Cryptanalysis of Full Round CRAFT
+  authors: Muhammad ElSheikh, Amr M. Youssef
+  year: 2019
+  venue: ePrint 2019/932
+  category: benchmark-source
+  subcategory: null
+  url: https://eprint.iacr.org/2019/932
+  status: indexed
+  notes: 由 CryptArena 索引抽取；数值与出处需按原文复核。
+- slug: doi-10-1007-978-981-95-5018-0-9
+  title: 'The State-Test Technique on Differential Attacks: a 26-Round Attack on Craft
+    and Other Applications'
+  authors: Dounia M’Foukh, María Naya-Plasencia, Patrick Neumann
+  year: 2025
+  venue: DOI 10.1007/978-981-95-5018-0_9
+  category: benchmark-source
+  subcategory: null
+  url: https://doi.org/10.1007/978-981-95-5018-0_9
+  status: indexed
+  notes: 由 CryptArena 索引抽取；数值与出处需按原文复核。
+- slug: doi-10-1007-3-540-48071-4-34
+  title: Differential Cryptanalysis of the Full 16-round DES
+  authors: Eli Biham, Adi Shamir
+  year: 1992
+  venue: DOI 10.1007/3-540-48071-4_34
+  category: benchmark-source
+  subcategory: null
+  url: https://doi.org/10.1007/3-540-48071-4_34
+  status: indexed
+  notes: 由 CryptArena 索引抽取；数值与出处需按原文复核。
+- slug: doi-10-1007-3-540-48658-5-1
+  title: The First Experimental Cryptanalysis of the Data Encryption Standard
+  authors: Mitsuru Matsui
+  year: 1994
+  venue: DOI 10.1007/3-540-48658-5_1
+  category: benchmark-source
+  subcategory: null
+  url: https://doi.org/10.1007/3-540-48658-5_1
+  status: indexed
+  notes: 由 CryptArena 索引抽取；数值与出处需按原文复核。
+- slug: doi-10-46586-tosc-v2018-i2-79-110
+  title: Separable Statistics and Multidimensional Linear Cryptanalysis
+  authors: Stian Fauskanger, Igor Semaev
+  year: 2018
+  venue: DOI 10.46586/tosc.v2018.i2.79-110
+  category: benchmark-source
+  subcategory: null
+  url: https://doi.org/10.46586/tosc.v2018.i2.79-110
+  status: indexed
+  notes: 由 CryptArena 索引抽取；数值与出处需按原文复核。
+- slug: wang2007present
+  title: Differential Cryptanalysis of PRESENT
+  authors: Meiqin Wang
+  year: 2007
+  venue: ePrint 2007/408
+  category: benchmark-source
+  subcategory: differential
+  url: https://eprint.iacr.org/2007/408
+  status: indexed
+  notes: 人工整理的攻击来源；数值需按原文复核。
+- slug: blondeau2014truncated
+  title: Links between Truncated Differential and Multidimensional Linear Cryptanalysis
+  authors: Céline Blondeau, Gregor Leander, Kaisa Nyberg
+  year: 2014
+  venue: CT-RSA 2014
+  category: benchmark-source
+  subcategory: truncated-differential
+  url: https://doi.org/10.1007/978-3-642-55220-5_10
+  status: indexed
+  notes: 人工整理的攻击来源；数值需按原文复核。
+- slug: wu2013integral
+  title: Integral Attacks on Reduced-Round PRESENT
+  authors: Shengbao Wu, Mingsheng Wang
+  year: 2013
+  venue: ICICS 2013
+  category: benchmark-source
+  subcategory: integral
+  url: https://doi.org/10.1007/978-3-319-02726-5_24
+  status: indexed
+  notes: 人工整理的攻击来源；数值需按原文复核。
+- slug: collard2009ssa
+  title: A Statistical Saturation Attack against the Block Cipher PRESENT
+  authors: Baudoin Collard, François-Xavier Standaert
+  year: 2009
+  venue: CT-RSA 2009
+  category: benchmark-source
+  subcategory: statistical-saturation
+  url: https://doi.org/10.1007/978-3-642-00862-7_13
+  status: indexed
+  notes: 人工整理的攻击来源；数值需按原文复核。
+- slug: sabaly2026dl
+  title: 'Differential-Linear Attacks from New Distinguishers: the case of SERPENT
+    and PRESENT'
+  authors: Thierno Mamoudou Sabaly, Marine Minier
+  year: 2026
+  venue: ePrint 2026/205 / Designs, Codes and Cryptography
+  category: benchmark-source
+  subcategory: differential-linear
+  url: https://eprint.iacr.org/2026/205
+  status: indexed
+  notes: 人工整理的攻击来源；数值需按原文复核。
+- slug: lee2018sat
+  title: Calculating the Approximate Probability of Differentials for ARX-Based Cipher
+    Using SAT Solver
+  authors: HoChang Lee, Seojin Kim, HyungChul Kang, Deukjo Hong, Jaechul Sung, Seokhie
+    Hong
+  year: 2018
+  venue: JKIISC 28(1)
+  category: benchmark-source
+  subcategory: differential
+  url: https://doi.org/10.13089/JKIISC.2018.28.1.15
+  status: indexed
+  notes: 人工整理的攻击来源；数值需按原文复核。
+- slug: ling2016automatic
+  title: Automatic Differential Analysis of ARX Block Ciphers with Application to
+    SPECK and LEA
+  authors: Song Ling, Zhangjie Huang, Qianqian Yang
+  year: 2016
+  venue: ePrint 2016/209 / ACISP 2016
+  category: benchmark-source
+  subcategory: differential
+  url: https://eprint.iacr.org/2016/209
+  status: indexed
+  notes: 人工整理的攻击来源；数值需按原文复核。
+- slug: chen2018linearhull
+  title: Improved Linear Hull Attack on Round-Reduced SIMON with Dynamic Key-guessing
+    Techniques
+  authors: Huaifeng Chen, Xiaoyun Wang
+  year: 2018
+  venue: ePrint 2015/666 / FSE 2016
+  category: benchmark-source
+  subcategory: linear
+  url: https://eprint.iacr.org/2015/666
+  status: indexed
+  notes: 人工整理的攻击来源；数值需按原文复核。
+- slug: chu2018integral
+  title: Improved Integral Attacks on SIMON32 and SIMON48 with Dynamic Key-Guessing
+    Techniques
+  authors: Zhihui Chu, Huaifeng Chen, Xiaoyun Wang, Xiaoyang Dong, Lu Li
+  year: 2018
+  venue: Security and Communication Networks 2018
+  category: benchmark-source
+  subcategory: integral
+  url: https://doi.org/10.1155/2018/5160237
+  status: indexed
+  notes: 人工整理的攻击来源；数值需按原文复核。
+- slug: biryukov2013simon
+  title: Differential and Linear Cryptanalysis of Reduced-Round Simon
+  authors: Alex Biryukov, Arnab Roy, Vesselin Velichkov
+  year: 2013
+  venue: ePrint 2013/526
+  category: benchmark-source
+  subcategory: differential
+  url: https://eprint.iacr.org/2013/526
+  status: indexed
+  notes: 人工整理的攻击来源；数值需按原文复核。
+- slug: cryptool2021
+  title: Learning and Experiencing Cryptography with CrypTool and SageMath
+  authors: Bernhard Esslinger
+  year: 2021
+  venue: Book / CrypTool
+  category: benchmark-source
+  subcategory: differential
+  url: https://www.cryptool.org/
+  status: indexed
+  notes: 人工整理的攻击来源；数值需按原文复核。
+- slug: li2025trivium
+  title: 'Cube Attacks with Elimination Strategy: Key Recovery Attacks on Trivium'
+  authors: Hao Li, et al.
+  year: 2025
+  venue: ToSC 2025(4)
+  category: benchmark-source
+  subcategory: cube
+  url: https://doi.org/10.46586/tosc.v2025.i4.308-356
+  status: indexed
+  notes: 人工整理的攻击来源；数值需按原文复核。
+- slug: li2024ascon
+  title: Improved Conditional Cube Attacks on Ascon AEADs in Nonce-Respecting Settings
+  authors: et al.
+  year: 2024
+  venue: ToSC 2024(2)
+  category: benchmark-source
+  subcategory: conditional-cube
+  url: https://doi.org/10.46586/tosc.v2024.i2.118-140
+  status: indexed
+  notes: 人工整理的攻击来源；数值需按原文复核。
+- slug: baek2024ascon
+  title: Algebraic and Guess-and-Determine Preimage Analysis on Reduced Ascon-Hash256
+  authors: et al.
+  year: 2024
+  venue: ePrint 2024/371
+  category: benchmark-source
+  subcategory: preimage
+  url: https://eprint.iacr.org/2024/371
+  status: indexed
+  notes: 人工整理的攻击来源；数值需按原文复核。
+- slug: craft2026full
+  title: CRAFTing an Attack on the Full-Round CRAFT
+  authors: Orr Dunkelman, Eran Lambooij
+  year: 2026
+  venue: ePrint 2026/3024
+  category: benchmark-source
+  subcategory: differential
+  url: https://eprint.iacr.org/2026/3024
+  status: indexed
+  notes: 人工整理的攻击来源；数值需按原文复核。

@@ -21,6 +21,7 @@ cipher:
     output: "每拍输出 32 比特密钥字"
     field: "GF(2^31-1)，本原多项式相关参数见 GB/T 33133-2016"
 variants:
-  - {name: ZUC-128, block_bits: 0, key_bits: 128, rounds: 32, notes: "标准 128 比特密钥版本"}
+  - {name: ZUC-128, block_bits: 0, key_bits: 128, rounds: 32, notes: "标准 128 比特密钥版本；IV 128 bit"}
+  - {name: ZUC-256, block_bits: 0, key_bits: 256, rounds: 33, notes: "ZUC-256：256 bit 密钥、184 bit IV、496 bit LFSR、33 拍初始化"}
 components: []
 test_vectors: []

@@ -1,0 +1,22 @@
+cipher:
+  slug: grain-128
+  name: Grain-128
+  family: stream
+  structure: LFSR/NFSR
+  block_bits: 0
+  key_bits: 128
+  rounds: 256
+  year: 2006
+  standard: eSTREAM
+  verified: false
+  description: Grain 系列的 128 比特密钥流密码，128 比特 LFSR + 128 比特 NFSR，256 拍初始化。Grain-128AEAD
+    的前身。
+  spec:
+    note: rounds 记录初始化拍数。
+variants:
+- name: Grain-128
+  block_bits: 0
+  key_bits: 128
+  rounds: 256
+components: []
+test_vectors: []

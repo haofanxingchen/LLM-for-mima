@@ -1,0 +1,429 @@
+{
+  "id": "hight-64",
+  "name": "HIGHT-64/128",
+  "family_id": "hight",
+  "description": "HIGHT with a 64-bit block, a 128-bit key and 32 ARX rounds. Indexed results: full 32-round biclique (2^125.7), 29-round integral (2^126.07), 27-round impossible differential (2^114.35), and AI-assisted 14-round related-key / 10-round single-key neural distinguishers.",
+  "status": "intact",
+  "parameters": {
+    "block_bits": 64,
+    "key_bits": 128,
+    "rounds": 32,
+    "structure": "ARX (generalized Feistel)",
+    "standard": "ISO/IEC 18033-3"
+  },
+  "references": [
+    {
+      "title": "HIGHT: A New Block Cipher Suitable for Low-Resource Device",
+      "url": "https://doi.org/10.1007/11894063_4",
+      "authors": [
+        "Deukjo Hong",
+        "Jaechul Sung",
+        "Seokhie Hong",
+        "Jongin Lim",
+        "Sangjin Lee",
+        "Bon-Seok Koo",
+        "Changhoon Lee",
+        "Donghoon Chang",
+        "Jesang Lee",
+        "Kitae Jeong",
+        "Hyun Kim",
+        "Jongsung Kim",
+        "Seongtaek Chee"
+      ],
+      "doi": "10.1007/11894063_4",
+      "quote_location": "CHES 2006 / ISO/IEC 18033-3"
+    }
+  ],
+  "kats": [],
+  "attacks": [
+    {
+      "id": "hight-64-azimi-2018-full-biclique",
+      "target_id": "hight-64",
+      "title": "Full 32-round biclique key recovery on HIGHT (2^125.7)",
+      "goal": "key-recovery",
+      "attack_family": "biclique",
+      "setting": "Biclique key recovery covering all 32 rounds of HIGHT with 2^42 data",
+      "claim_kind": "estimate",
+      "track": "mathematical",
+      "date": "2018-01-10",
+      "authors": [
+        "Seyyed Arash Azimi",
+        "Siavash Ahmadi",
+        "Zahra Ahmadian",
+        "Javad Mohajeri",
+        "Mohammad Reza Aref"
+      ],
+      "references": [
+        {
+          "title": "Improved impossible differential and biclique cryptanalysis of HIGHT",
+          "url": "https://doi.org/10.1002/dac.3382",
+          "authors": [
+            "Seyyed Arash Azimi",
+            "Siavash Ahmadi",
+            "Zahra Ahmadian",
+            "Javad Mohajeri",
+            "Mohammad Reza Aref"
+          ],
+          "doi": "10.1002/dac.3382",
+          "quote_location": "International Journal of Communication Systems 2018"
+        },
+        {
+          "title": "HIGHT: A New Block Cipher Suitable for Low-Resource Device",
+          "url": "https://doi.org/10.1007/11894063_4",
+          "authors": [
+            "Deukjo Hong",
+            "Jaechul Sung",
+            "Seokhie Hong",
+            "Jongin Lim",
+            "Sangjin Lee",
+            "Bon-Seok Koo",
+            "Changhoon Lee",
+            "Donghoon Chang",
+            "Jesang Lee",
+            "Kitae Jeong",
+            "Hyun Kim",
+            "Jongsung Kim",
+            "Seongtaek Chee"
+          ],
+          "doi": "10.1007/11894063_4",
+          "quote_location": "CHES 2006 / ISO/IEC 18033-3"
+        }
+      ],
+      "supersedes": [],
+      "disputed_by": [],
+      "evidence": {
+        "source_status": "peer_reviewed",
+        "citation_verified": false,
+        "artifact_verified": {
+          "verified": false
+        },
+        "peer_reproduced": {
+          "reproduced": false
+        },
+        "formal_verified": {
+          "verified": false
+        }
+      },
+      "metrics": {
+        "type": "symmetric_rounds",
+        "rounds_attacked": 32,
+        "total_rounds": 32,
+        "log2_data": 42,
+        "log2_time": 125.7,
+        "time_unit": "HIGHT encryptions"
+      },
+      "notes": "A full-round biclique attack only ~2.3 bits below exhaustive key search; it does not threaten practical security, so the status stays intact. Date approximates the journal publication."
+    },
+    {
+      "id": "hight-64-funabiki-2017-29r-integral",
+      "target_id": "hight-64",
+      "title": "29-round division-property integral key recovery on HIGHT (2^126.07)",
+      "goal": "key-recovery",
+      "attack_family": "integral",
+      "setting": "MILP-aided division-property integral key recovery on HIGHT reduced to 29 of 32 rounds using the full codebook",
+      "claim_kind": "estimate",
+      "track": "mathematical",
+      "date": "2017-07-03",
+      "authors": [
+        "Yuki Funabiki",
+        "Yosuke Todo",
+        "Takanori Isobe",
+        "Masakatu Morii"
+      ],
+      "references": [
+        {
+          "title": "Improved Integral Attack on HIGHT",
+          "url": "https://doi.org/10.1587/transfun.E102.A.1259",
+          "authors": [
+            "Yuki Funabiki",
+            "Yosuke Todo",
+            "Takanori Isobe",
+            "Masakatu Morii"
+          ],
+          "doi": "10.1587/transfun.E102.A.1259",
+          "quote_location": "ACISP 2017 / IEICE Trans. Fundamentals E102.A(9), 2019"
+        }
+      ],
+      "supersedes": [],
+      "disputed_by": [],
+      "evidence": {
+        "source_status": "peer_reviewed",
+        "citation_verified": false,
+        "artifact_verified": {
+          "verified": false
+        },
+        "peer_reproduced": {
+          "reproduced": false
+        },
+        "formal_verified": {
+          "verified": false
+        }
+      },
+      "metrics": {
+        "type": "symmetric_rounds",
+        "rounds_attacked": 29,
+        "total_rounds": 32,
+        "log2_data": 64,
+        "log2_time": 126.07,
+        "time_unit": "HIGHT encryptions"
+      },
+      "notes": "Date approximates the ACISP 2017 conference month."
+    },
+    {
+      "id": "hight-64-chen-2012-27r-impossible-differential",
+      "target_id": "hight-64",
+      "title": "27-round single-key impossible differential attack on HIGHT (2^114.35)",
+      "goal": "key-recovery",
+      "attack_family": "impossible-differential",
+      "setting": "Single-key impossible differential key recovery on HIGHT reduced to 27 of 32 rounds",
+      "claim_kind": "estimate",
+      "track": "mathematical",
+      "date": "2012-07-10",
+      "authors": [
+        "Jiazhe Chen",
+        "Meiqin Wang",
+        "Bart Preneel"
+      ],
+      "references": [
+        {
+          "title": "Impossible Differential Cryptanalysis of the Lightweight Block Ciphers TEA, XTEA and HIGHT",
+          "url": "https://doi.org/10.1007/978-3-642-31410-0_8",
+          "authors": [
+            "Jiazhe Chen",
+            "Meiqin Wang",
+            "Bart Preneel"
+          ],
+          "eprint_id": "2011/616",
+          "doi": "10.1007/978-3-642-31410-0_8",
+          "quote_location": "AFRICACRYPT 2012 / ePrint 2011/616"
+        }
+      ],
+      "supersedes": [],
+      "disputed_by": [],
+      "evidence": {
+        "source_status": "peer_reviewed",
+        "citation_verified": false,
+        "artifact_verified": {
+          "verified": false
+        },
+        "peer_reproduced": {
+          "reproduced": false
+        },
+        "formal_verified": {
+          "verified": false
+        }
+      },
+      "metrics": {
+        "type": "symmetric_rounds",
+        "rounds_attacked": 27,
+        "total_rounds": 32,
+        "log2_data": 61.6,
+        "log2_time": 114.35,
+        "time_unit": "HIGHT encryptions"
+      },
+      "notes": "Date approximates the AFRICACRYPT 2012 conference month."
+    },
+    {
+      "id": "hight-64-bellini-2023-dbitnet",
+      "target_id": "hight-64",
+      "title": "14-round related-key DBitNet neural distinguisher on HIGHT",
+      "goal": "distinguisher",
+      "attack_family": "neural-differential",
+      "setting": "Cipher-agnostic DBitNet neural distinguisher with automatically found input differences: 14 of 32 rounds in the related-key setting (accuracy 0.562) and 10 rounds in the single-key setting (accuracy 0.751)",
+      "claim_kind": "record",
+      "track": "mathematical",
+      "ai_assisted": true,
+      "ai_tool": "DBitNet neural distinguisher",
+      "date": "2023-09-08",
+      "authors": [
+        "Emanuele Bellini",
+        "David Gérault",
+        "Anna Hambitzer",
+        "Matteo Rossi"
+      ],
+      "references": [
+        {
+          "title": "A cipher-agnostic neural training pipeline with automated finding of good input differences",
+          "url": "https://doi.org/10.46586/tosc.v2023.i3.184-212",
+          "authors": [
+            "Emanuele Bellini",
+            "David Gérault",
+            "Anna Hambitzer",
+            "Matteo Rossi"
+          ],
+          "eprint_id": "2022/1467",
+          "doi": "10.46586/tosc.v2023.i3.184-212",
+          "quote_location": "ToSC 2023(3) / ePrint 2022/1467"
+        }
+      ],
+      "supersedes": [],
+      "disputed_by": [],
+      "evidence": {
+        "source_status": "peer_reviewed",
+        "citation_verified": false,
+        "artifact_verified": {
+          "verified": false
+        },
+        "peer_reproduced": {
+          "reproduced": false
+        },
+        "formal_verified": {
+          "verified": false
+        }
+      },
+      "metrics": {
+        "type": "symmetric_rounds",
+        "rounds_attacked": 14,
+        "total_rounds": 32,
+        "log2_time": 0,
+        "time_unit": "neural distinguisher evaluation (practical; exponent not reported)"
+      },
+      "notes": "AI-assisted record well below the classical 32-round biclique; it does not change the headline security margin. Related-key setting for the 14-round figure. log2_time: 0 is the existing schema placeholder for a practical evaluation with no reported exponent."
+    },
+    {
+      "id": "hight-64-nguyen-2026-multipair-neural",
+      "target_id": "hight-64",
+      "title": "Related-key multi-pair neural distinguisher evaluated on HIGHT",
+      "goal": "distinguisher",
+      "attack_family": "neural-differential",
+      "setting": "Related-key neural distinguisher aggregating multiple ciphertext pairs per sample, evaluated on reduced-round HIGHT",
+      "claim_kind": "record",
+      "track": "mathematical",
+      "ai_assisted": true,
+      "ai_tool": "Multi-pair neural distinguisher",
+      "date": "2026-04-20",
+      "authors": [
+        "Thanh-Phong Nguyen",
+        "Nguyen Tan Cam",
+        "Van-Than Huynh",
+        "Hieu-Minh Nguyen"
+      ],
+      "references": [
+        {
+          "title": "Related-Key Multi-Pair Neural Distinguishers: Analysis and Applications to Lightweight Block Ciphers",
+          "url": "https://eprint.iacr.org/2026/748",
+          "authors": [
+            "Thanh-Phong Nguyen",
+            "Nguyen Tan Cam",
+            "Van-Than Huynh",
+            "Hieu-Minh Nguyen"
+          ],
+          "eprint_id": "2026/748",
+          "quote_location": "ePrint 2026/748"
+        }
+      ],
+      "supersedes": [],
+      "disputed_by": [],
+      "evidence": {
+        "source_status": "preprint",
+        "citation_verified": false,
+        "artifact_verified": {
+          "verified": false
+        },
+        "peer_reproduced": {
+          "reproduced": false
+        },
+        "formal_verified": {
+          "verified": false
+        }
+      },
+      "metrics": {
+        "type": "pqc_security",
+        "gate_count_log2": 0,
+        "estimator_version": "Nguyen–Cam–Huynh–Nguyen ePrint 2026/748 (practical neural distinguisher; HIGHT round count not transcribed)"
+      },
+      "notes": "The reduced-round count for HIGHT was not transcribed, so the pqc_security metric type with the gate_count_log2: 0 practical placeholder is used instead of inventing a round figure. Related-key setting. Date approximates the ePrint posting month."
+    },
+    {
+      "id": "hight-64-paper-1d0d5d8366a98ed9b20cfc35",
+      "target_id": "hight-64",
+      "title": "Related-Key Attack on the Full HIGHT",
+      "goal": "key_recovery",
+      "attack_family": "related-key-differential",
+      "setting": "Related-key attack on the full HIGHT block cipher.",
+      "claim_kind": "estimate",
+      "track": "mathematical",
+      "ai_assisted": false,
+      "result_kind": "attack",
+      "adversary_model": "Related-Key",
+      "date": "2011-01-01",
+      "authors": [
+        "Bonwook Koo",
+        "Deukjo Hong",
+        "Daesung Kwon"
+      ],
+      "references": [
+        {
+          "title": "Related-Key Attack on the Full HIGHT",
+          "url": "https://doi.org/10.1007/978-3-642-24209-0_4",
+          "authors": [
+            "Bonwook Koo",
+            "Deukjo Hong",
+            "Daesung Kwon"
+          ],
+          "doi": "10.1007/978-3-642-24209-0_4"
+        }
+      ],
+      "supersedes": [],
+      "disputed_by": [],
+      "evidence": {
+        "source_status": "peer_reviewed",
+        "citation_verified": false,
+        "artifact_verified": {
+          "verified": false
+        },
+        "peer_reproduced": {
+          "reproduced": false
+        },
+        "formal_verified": {
+          "verified": false
+        }
+      },
+      "metrics": {
+        "type": "symmetric_rounds",
+        "rounds_attacked": 1,
+        "total_rounds": 32,
+        "log2_time": 0,
+        "time_unit": "abstract-reported (unverified)"
+      },
+      "notes": "Extracted from title and abstract only; year-level date approximation. Related-key attack on the full HIGHT block cipher."
+    }
+  ],
+  "frontiers": [
+    {
+      "id": "hight-64-practical-full-round",
+      "target_id": "hight-64",
+      "title": "Non-biclique attacks on full 32-round HIGHT",
+      "description": "The only full-round result is a biclique marginally below exhaustive search; whether integral, impossible-differential or neural techniques can reach all 32 rounds with a meaningful advantage remains open.",
+      "references": [
+        {
+          "title": "Improved impossible differential and biclique cryptanalysis of HIGHT",
+          "url": "https://doi.org/10.1002/dac.3382",
+          "authors": [
+            "Seyyed Arash Azimi",
+            "Siavash Ahmadi",
+            "Zahra Ahmadian",
+            "Javad Mohajeri",
+            "Mohammad Reza Aref"
+          ],
+          "doi": "10.1002/dac.3382",
+          "quote_location": "International Journal of Communication Systems 2018"
+        },
+        {
+          "title": "Improved Integral Attack on HIGHT",
+          "url": "https://doi.org/10.1587/transfun.E102.A.1259",
+          "authors": [
+            "Yuki Funabiki",
+            "Yosuke Todo",
+            "Takanori Isobe",
+            "Masakatu Morii"
+          ],
+          "doi": "10.1587/transfun.E102.A.1259",
+          "quote_location": "ACISP 2017 / IEICE Trans. Fundamentals E102.A(9), 2019"
+        }
+      ]
+    }
+  ],
+  "dead_ends": [],
+  "lifecycle_stage": "standardized"
+}

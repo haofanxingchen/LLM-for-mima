@@ -1,0 +1,21 @@
+cipher:
+  slug: des
+  name: DES
+  family: block
+  structure: Feistel
+  block_bits: 64
+  key_bits: 56
+  rounds: 16
+  year: 1977
+  standard: FIPS 46-3 (withdrawn)
+  verified: false
+  description: 经典 16 轮 Feistel 分组密码，56 比特有效密钥。差分与线性分析的历史基准，已不具备现代安全性。
+  spec:
+    note: 8 个 S 盒、32 比特轮函数、16 轮子密钥。
+variants:
+- name: DES
+  block_bits: 64
+  key_bits: 56
+  rounds: 16
+components: []
+test_vectors: []

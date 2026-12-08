@@ -1,0 +1,789 @@
+{
+  "id": "present-80",
+  "name": "PRESENT-80",
+  "family_id": "present",
+  "description": "PRESENT variant with a 64-bit block, 80-bit key, 4-bit S-box, and 31 rounds, standardized in ISO/IEC 29192-2.",
+  "status": "intact",
+  "parameters": {
+    "block_bits": 64,
+    "key_bits": 80,
+    "rounds": 31,
+    "sbox_bits": 4
+  },
+  "references": [
+    {
+      "title": "PRESENT: An Ultra-Lightweight Block Cipher",
+      "url": "https://doi.org/10.1007/978-3-540-74735-2_31",
+      "authors": [
+        "Andrey Bogdanov",
+        "Lars R. Knudsen",
+        "Gregor Leander",
+        "Christof Paar",
+        "Axel Poschmann",
+        "Matt J. B. Robshaw",
+        "Yannick Seurin",
+        "C. Vikkelsoe"
+      ],
+      "doi": "10.1007/978-3-540-74735-2_31",
+      "quote_location": "CHES 2007, LNCS 4727, pp. 450-466 (80-bit key schedule)"
+    }
+  ],
+  "kats": [],
+  "attacks": [
+    {
+      "id": "present-80-florez-2020-26r-linear",
+      "target_id": "present-80",
+      "title": "26-round multidimensional linear attack on PRESENT-80",
+      "goal": "key-recovery",
+      "attack_family": "multidimensional-linear",
+      "setting": "Single-key known-plaintext setting using matrix-based multi-round key recovery",
+      "claim_kind": "record",
+      "track": "mathematical",
+      "date": "2020-05-01",
+      "authors": [
+        "Antonio Flórez-Gutiérrez",
+        "María Naya-Plasencia"
+      ],
+      "references": [
+        {
+          "title": "Improving Key-Recovery in Linear Attacks: Application to 28-Round PRESENT",
+          "url": "https://doi.org/10.1007/978-3-030-45721-1_9",
+          "authors": [
+            "Antonio Flórez-Gutiérrez",
+            "María Naya-Plasencia"
+          ],
+          "doi": "10.1007/978-3-030-45721-1_9",
+          "quote_location": "EUROCRYPT 2020, LNCS 12105 (26-round PRESENT-80 tradeoff)"
+        }
+      ],
+      "supersedes": [],
+      "disputed_by": [],
+      "evidence": {
+        "source_status": "peer_reviewed",
+        "citation_verified": false,
+        "artifact_verified": {
+          "verified": false
+        },
+        "peer_reproduced": {
+          "reproduced": false
+        },
+        "formal_verified": {
+          "verified": false
+        }
+      },
+      "metrics": {
+        "type": "symmetric_rounds",
+        "rounds_attacked": 26,
+        "total_rounds": 31,
+        "log2_data": 60.8,
+        "log2_time": 71.8,
+        "log2_memory": 44,
+        "time_unit": "26-round PRESENT-80 encryptions"
+      },
+      "notes": "Same paper also reports a 26-round tradeoff at 2^63.0 data / 2^68.6 time / 2^48.0 memory and a 27-round attack at 2^63.4 data / 2^72.0 time / 2^44.0 memory."
+    },
+    {
+      "id": "present-80-florez-2020-28r-linear",
+      "target_id": "present-80",
+      "title": "28-round multidimensional linear attack on PRESENT-80",
+      "goal": "key-recovery",
+      "attack_family": "multidimensional-linear",
+      "setting": "Single-key full-codebook distinct-known-plaintext setting (Set II) with pruned Walsh transforms",
+      "claim_kind": "record",
+      "track": "mathematical",
+      "date": "2020-05-01",
+      "authors": [
+        "Antonio Flórez-Gutiérrez",
+        "María Naya-Plasencia"
+      ],
+      "references": [
+        {
+          "title": "Improving Key-Recovery in Linear Attacks: Application to 28-Round PRESENT",
+          "url": "https://doi.org/10.1007/978-3-030-45721-1_9",
+          "authors": [
+            "Antonio Flórez-Gutiérrez",
+            "María Naya-Plasencia"
+          ],
+          "doi": "10.1007/978-3-030-45721-1_9",
+          "quote_location": "EUROCRYPT 2020, LNCS 12105 (28-round PRESENT-80 Set II)"
+        }
+      ],
+      "supersedes": [
+        "present-80-florez-2020-26r-linear"
+      ],
+      "disputed_by": [],
+      "evidence": {
+        "source_status": "peer_reviewed",
+        "citation_verified": false,
+        "artifact_verified": {
+          "verified": false
+        },
+        "peer_reproduced": {
+          "reproduced": false
+        },
+        "formal_verified": {
+          "verified": false
+        }
+      },
+      "metrics": {
+        "type": "symmetric_rounds",
+        "rounds_attacked": 28,
+        "total_rounds": 31,
+        "log2_data": 64,
+        "log2_time": 77.4,
+        "log2_memory": 51,
+        "time_unit": "28-round PRESENT-80 encryptions"
+      },
+      "notes": "Uses the full 64-bit codebook (2^64 distinct known plaintexts); memory measured in registers."
+    },
+    {
+      "id": "present-80-abed-2013-biclique",
+      "target_id": "present-80",
+      "title": "Full 31-round biclique attack on PRESENT-80",
+      "goal": "key-recovery",
+      "attack_family": "biclique",
+      "setting": "Single-key independent-biclique key recovery over full 31 rounds",
+      "claim_kind": "record",
+      "track": "mathematical",
+      "date": "2013-05-20",
+      "authors": [
+        "Farzaneh Abed",
+        "Christian Forler",
+        "Eik List",
+        "Stefan Lucks",
+        "Jakob Wenzel"
+      ],
+      "references": [
+        {
+          "title": "Biclique Cryptanalysis of the PRESENT and LED Lightweight Ciphers",
+          "url": "https://eprint.iacr.org/2012/591",
+          "authors": [
+            "Farzaneh Abed",
+            "Christian Forler",
+            "Eik List",
+            "Stefan Lucks",
+            "Jakob Wenzel"
+          ],
+          "eprint_id": "2012/591",
+          "quote_location": "Table 1 (PRESENT-80 full-round biclique complexity)"
+        }
+      ],
+      "supersedes": [],
+      "disputed_by": [],
+      "evidence": {
+        "source_status": "preprint",
+        "citation_verified": false,
+        "artifact_verified": {
+          "verified": false
+        },
+        "peer_reproduced": {
+          "reproduced": false
+        },
+        "formal_verified": {
+          "verified": false
+        }
+      },
+      "metrics": {
+        "type": "symmetric_rounds",
+        "rounds_attacked": 31,
+        "total_rounds": 31,
+        "log2_data": 60,
+        "log2_time": 79.46,
+        "time_unit": "full-round PRESENT-80 encryptions"
+      },
+      "notes": "Provides a 0.54-bit speedup over exhaustive 2^80 search; date reflects the May 20, 2013 ePrint revision. Memory cost omitted."
+    },
+    {
+      "id": "present-80-zhang-2022-neural",
+      "target_id": "present-80",
+      "title": "Multi-scale Inception neural differential distinguisher on reduced-round PRESENT",
+      "goal": "distinguisher",
+      "attack_family": "neural_differential",
+      "setting": "Single-key chosen-plaintext multi-scale Inception convolutional neural differential distinguisher on reduced-round PRESENT",
+      "claim_kind": "record",
+      "track": "mathematical",
+      "ai_assisted": true,
+      "ai_tool": "Multi-Scale Inception Neural Differential Distinguisher",
+      "date": "2022-04-13",
+      "authors": [
+        "Liu Zhang",
+        "Zilong Wang"
+      ],
+      "references": [
+        {
+          "title": "Improving Differential-Neural Distinguisher Model For DES, Chaskey and PRESENT",
+          "url": "https://eprint.iacr.org/2022/457",
+          "authors": [
+            "Liu Zhang",
+            "Zilong Wang"
+          ],
+          "eprint_id": "2022/457",
+          "quote_location": "ePrint 2022/457 (reduced-round PRESENT neural differential distinguisher)"
+        }
+      ],
+      "supersedes": [],
+      "disputed_by": [],
+      "evidence": {
+        "source_status": "peer_reviewed",
+        "citation_verified": false,
+        "artifact_verified": {
+          "verified": false
+        },
+        "peer_reproduced": {
+          "reproduced": false
+        },
+        "formal_verified": {
+          "verified": false
+        }
+      },
+      "metrics": {
+        "type": "symmetric_rounds",
+        "rounds_attacked": 7,
+        "total_rounds": 31,
+        "log2_time": 0,
+        "time_unit": "practical reduced-round neural distinguisher evaluation"
+      },
+      "notes": "AI-assisted reduced-round record far below the classical 28-round and full-round attacks; it does not change the headline security margin. log2_time: 0 is the existing schema placeholder for a practical evaluation with no reported exponent."
+    },
+    {
+      "id": "present-80-su-etal-2025-related-key-neural",
+      "target_id": "present-80",
+      "title": "KPCA and CNN related-key differential neural distinguisher on reduced-round PRESENT-80",
+      "goal": "distinguisher",
+      "attack_family": "neural-differential",
+      "setting": "Single-key related-key differential neural distinguisher using kernel PCA feature preprocessing and a CNN on reduced-round PRESENT-80, with reported accuracy above 99.4 percent",
+      "claim_kind": "record",
+      "track": "mathematical",
+      "ai_assisted": true,
+      "ai_tool": "KPCA + CNN related-key differential neural distinguisher",
+      "date": "2025-02-01",
+      "authors": [
+        "Rui-Tao Su",
+        "Jiong-Jiong Ren",
+        "Shao-Zhen Chen"
+      ],
+      "references": [
+        {
+          "title": "Improved Framework of Related-key Differential Neural Distinguisher and Applications to the Standard Ciphers (ePrint 2025/537)",
+          "url": "https://eprint.iacr.org/2025/537",
+          "authors": [
+            "Rui-Tao Su",
+            "Jiong-Jiong Ren",
+            "Shao-Zhen Chen"
+          ],
+          "eprint_id": "2025/537",
+          "quote_location": "ePrint 2025/537 (KPCA + CNN related-key neural distinguisher)"
+        }
+      ],
+      "supersedes": [],
+      "disputed_by": [],
+      "evidence": {
+        "source_status": "preprint",
+        "citation_verified": false,
+        "artifact_verified": {
+          "verified": false
+        },
+        "peer_reproduced": {
+          "reproduced": false
+        },
+        "formal_verified": {
+          "verified": false
+        }
+      },
+      "metrics": {
+        "type": "symmetric_rounds",
+        "rounds_attacked": 7,
+        "total_rounds": 31,
+        "log2_time": 0,
+        "time_unit": "practical reduced-round neural distinguisher evaluation"
+      },
+      "notes": "rounds_attacked: 7 is a conservative placeholder equal to the prior best neural record (zhang-2022) because the brief gives no extended round count; verify against the paper's table before relying on it. log2_time: 0 is the existing placeholder for a practical distinguisher evaluation. Year-level date approximation."
+    },
+    {
+      "id": "present-80-ge-wang-2026-feature-enhanced-related-key-neural",
+      "target_id": "present-80",
+      "title": "Feature-enhanced and sample-reuse related-key differential neural distinguisher on PRESENT-64/80",
+      "goal": "distinguisher",
+      "attack_family": "neural-differential",
+      "setting": "Related-key differential neural distinguisher on reduced-round PRESENT with feature-enhancement preprocessing of the input differences and sample reuse across related-key pairs, evaluated on PRESENT-64/80 block ciphers",
+      "claim_kind": "record",
+      "track": "mathematical",
+      "ai_assisted": true,
+      "ai_tool": "feature-enhanced related-key differential neural distinguisher with sample reuse",
+      "date": "2026-03-01",
+      "authors": [
+        "Chuchu Ge",
+        "Qichun Wang"
+      ],
+      "references": [
+        {
+          "title": "Improved Related-Key Differential Neural Distinguishers for SPN Block Ciphers (ePrint 2026/535)",
+          "url": "https://eprint.iacr.org/2026/535",
+          "authors": [
+            "Chuchu Ge",
+            "Qichun Wang"
+          ],
+          "eprint_id": "2026/535",
+          "quote_location": "ePrint 2026/535 (feature-enhancement and sample-reuse related-key neural distinguisher on PRESENT)"
+        }
+      ],
+      "supersedes": [],
+      "disputed_by": [],
+      "evidence": {
+        "source_status": "preprint",
+        "citation_verified": false,
+        "artifact_verified": {
+          "verified": false
+        },
+        "peer_reproduced": {
+          "reproduced": false
+        },
+        "formal_verified": {
+          "verified": false
+        }
+      },
+      "metrics": {
+        "type": "symmetric_rounds",
+        "rounds_attacked": 7,
+        "total_rounds": 31,
+        "log2_time": 0,
+        "time_unit": "practical reduced-round neural distinguisher evaluation"
+      },
+      "notes": "AI-assisted reduced-round distinguisher. rounds_attacked: 7 is a placeholder mirroring the existing PRESENT-80 neural records because the round count was not transcribed; verify against the paper before relying on it. log2_time: 0 is the existing placeholder for a practical evaluation. Month-level date approximation."
+    },
+    {
+      "id": "present-80-paper-4dbcfa11a2a2240c91ef1cb6",
+      "target_id": "present-80",
+      "title": "Fault Attacks Made Easy: Differential Fault Analysis Automation on Assembly Code",
+      "goal": "key_recovery",
+      "attack_family": "fault-injection",
+      "setting": "The DATAC tool builds data flow graphs of assembly implementations and automatically generates differential fault analysis equations. Applied to PRESENT-80, it found implementation-specific vulnerabilities that allow recovery of the last round key with 16 faults.",
+      "claim_kind": "estimate",
+      "track": "side_channel",
+      "ai_assisted": false,
+      "date": "2018-01-01",
+      "authors": [
+        "Jakub Breier",
+        "Xiaolu Hou",
+        "Yang Liu"
+      ],
+      "references": [
+        {
+          "title": "Fault Attacks Made Easy: Differential Fault Analysis Automation on Assembly Code",
+          "url": "https://doi.org/10.46586/tches.v2018.i2.96-122",
+          "authors": [
+            "Jakub Breier",
+            "Xiaolu Hou",
+            "Yang Liu"
+          ],
+          "doi": "10.46586/tches.v2018.i2.96-122"
+        }
+      ],
+      "supersedes": [],
+      "disputed_by": [],
+      "evidence": {
+        "source_status": "peer_reviewed",
+        "citation_verified": false,
+        "artifact_verified": {
+          "verified": false
+        },
+        "peer_reproduced": {
+          "reproduced": false
+        },
+        "formal_verified": {
+          "verified": false
+        }
+      },
+      "metrics": {
+        "type": "pqc_security",
+        "gate_count_log2": 0,
+        "estimator_version": "Abstract-only side-channel extraction (unverified)"
+      },
+      "notes": "Extracted from title and abstract only; year-level date approximation. The DATAC tool builds data flow graphs of assembly implementations and automatically generates differential fault analysis equations. Applied to PRESENT-80, it found implementation-specific vulnerabilities that allow recovery of the last round key with 16 faults."
+    },
+    {
+      "id": "present-80-paper-55df335d06ed07d219d2e739",
+      "target_id": "present-80",
+      "title": "Persistent Fault Attack in Practice",
+      "goal": "key_recovery",
+      "attack_family": "fault-injection",
+      "setting": "Persistent fault analysis is extended to PRESENT and applied to the penultimate round, recovering the full 80-bit key.",
+      "claim_kind": "estimate",
+      "track": "side_channel",
+      "ai_assisted": false,
+      "date": "2020-01-01",
+      "authors": [
+        "Fan Zhang",
+        "Yiran Zhang",
+        "Huilong Jiang",
+        "Xiang Zhu",
+        "Shivam Bhasin",
+        "Xinjie Zhao",
+        "Zhe Liu",
+        "Dawu Gu",
+        "Kui Ren"
+      ],
+      "references": [
+        {
+          "title": "Persistent Fault Attack in Practice",
+          "url": "https://doi.org/10.46586/tches.v2020.i2.172-195",
+          "authors": [
+            "Fan Zhang",
+            "Yiran Zhang",
+            "Huilong Jiang",
+            "Xiang Zhu",
+            "Shivam Bhasin",
+            "Xinjie Zhao",
+            "Zhe Liu",
+            "Dawu Gu",
+            "Kui Ren"
+          ],
+          "doi": "10.46586/tches.v2020.i2.172-195"
+        }
+      ],
+      "supersedes": [],
+      "disputed_by": [],
+      "evidence": {
+        "source_status": "peer_reviewed",
+        "citation_verified": false,
+        "artifact_verified": {
+          "verified": false
+        },
+        "peer_reproduced": {
+          "reproduced": false
+        },
+        "formal_verified": {
+          "verified": false
+        }
+      },
+      "metrics": {
+        "type": "pqc_security",
+        "gate_count_log2": 0,
+        "estimator_version": "Abstract-only side-channel extraction (unverified)"
+      },
+      "notes": "Extracted from title and abstract only; year-level date approximation. Persistent fault analysis is extended to PRESENT and applied to the penultimate round, recovering the full 80-bit key."
+    },
+    {
+      "id": "present-80-paper-f45b70924821cd1a4325c06a",
+      "target_id": "present-80",
+      "title": "Multivariate Profiling of Hulls for Linear Cryptanalysis",
+      "goal": "key_recovery",
+      "attack_family": "multiple-linear",
+      "setting": "Linear cryptanalysis with multiple linearly independent approximations, using a key-dependent model built by signal/noise decomposition and profiling of the multivariate correlation distribution, attacks 26-round PRESENT with less time and data than previous attacks. The abstract does not specify a key size; the entry is mapped to PRESENT-80.",
+      "claim_kind": "estimate",
+      "track": "mathematical",
+      "ai_assisted": false,
+      "date": "2018-01-01",
+      "authors": [
+        "Andrey Bogdanov",
+        "Elmar Tischhauser",
+        "Philip S. Vejre"
+      ],
+      "references": [
+        {
+          "title": "Multivariate Profiling of Hulls for Linear Cryptanalysis",
+          "url": "https://doi.org/10.46586/tosc.v2018.i1.101-125",
+          "authors": [
+            "Andrey Bogdanov",
+            "Elmar Tischhauser",
+            "Philip S. Vejre"
+          ],
+          "doi": "10.46586/tosc.v2018.i1.101-125"
+        }
+      ],
+      "supersedes": [],
+      "disputed_by": [],
+      "evidence": {
+        "source_status": "peer_reviewed",
+        "citation_verified": false,
+        "artifact_verified": {
+          "verified": false
+        },
+        "peer_reproduced": {
+          "reproduced": false
+        },
+        "formal_verified": {
+          "verified": false
+        }
+      },
+      "metrics": {
+        "type": "symmetric_rounds",
+        "rounds_attacked": 26,
+        "total_rounds": 31,
+        "log2_time": 0,
+        "time_unit": "abstract-reported (unverified)"
+      },
+      "notes": "Extracted from title and abstract only; year-level date approximation. Linear cryptanalysis with multiple linearly independent approximations, using a key-dependent model built by signal/noise decomposition and profiling of the multivariate correlation distribution, attacks 26-round PRESENT with less time and data than previous attacks. The abstract does not specify a key size; the entry is mapped to PRESENT-80."
+    },
+    {
+      "id": "present-80-paper-6d3b06c81faba2269b102cb5",
+      "target_id": "present-80",
+      "title": "Multivariate Profiling of Hulls for Linear Cryptanalysis",
+      "goal": "key_recovery",
+      "attack_family": "multiple-linear",
+      "setting": "The multivariate hull-profiling model for multiple linear cryptanalysis is extended to the first 27-round PRESENT attack that takes key dependence into account. The abstract does not specify a key size; the entry is mapped to PRESENT-80.",
+      "claim_kind": "estimate",
+      "track": "mathematical",
+      "ai_assisted": false,
+      "date": "2018-01-01",
+      "authors": [
+        "Andrey Bogdanov",
+        "Elmar Tischhauser",
+        "Philip S. Vejre"
+      ],
+      "references": [
+        {
+          "title": "Multivariate Profiling of Hulls for Linear Cryptanalysis",
+          "url": "https://doi.org/10.46586/tosc.v2018.i1.101-125",
+          "authors": [
+            "Andrey Bogdanov",
+            "Elmar Tischhauser",
+            "Philip S. Vejre"
+          ],
+          "doi": "10.46586/tosc.v2018.i1.101-125"
+        }
+      ],
+      "supersedes": [],
+      "disputed_by": [],
+      "evidence": {
+        "source_status": "peer_reviewed",
+        "citation_verified": false,
+        "artifact_verified": {
+          "verified": false
+        },
+        "peer_reproduced": {
+          "reproduced": false
+        },
+        "formal_verified": {
+          "verified": false
+        }
+      },
+      "metrics": {
+        "type": "symmetric_rounds",
+        "rounds_attacked": 27,
+        "total_rounds": 31,
+        "log2_time": 0,
+        "time_unit": "abstract-reported (unverified)"
+      },
+      "notes": "Extracted from title and abstract only; year-level date approximation. The multivariate hull-profiling model for multiple linear cryptanalysis is extended to the first 27-round PRESENT attack that takes key dependence into account. The abstract does not specify a key size; the entry is mapped to PRESENT-80."
+    },
+    {
+      "id": "present-80-paper-854a164979d935d5ede4bd1a",
+      "target_id": "present-80",
+      "title": "Integral Cryptanalysis Using Algebraic Transition Matrices",
+      "goal": "distinguisher",
+      "attack_family": "integral",
+      "setting": "Introduces algebraic transition matrices unifying monomial trails and parity sets for integral cryptanalysis. A new search algorithm for generalized integral properties is applied to PRESENT, yielding new properties.",
+      "claim_kind": "estimate",
+      "track": "mathematical",
+      "ai_assisted": false,
+      "date": "2023-01-01",
+      "authors": [
+        "Tim Beyne",
+        "Michiel Verbauwhede"
+      ],
+      "references": [
+        {
+          "title": "Integral Cryptanalysis Using Algebraic Transition Matrices",
+          "url": "https://doi.org/10.46586/tosc.v2023.i4.244-269",
+          "authors": [
+            "Tim Beyne",
+            "Michiel Verbauwhede"
+          ],
+          "doi": "10.46586/tosc.v2023.i4.244-269"
+        }
+      ],
+      "supersedes": [],
+      "disputed_by": [],
+      "evidence": {
+        "source_status": "peer_reviewed",
+        "citation_verified": false,
+        "artifact_verified": {
+          "verified": false
+        },
+        "peer_reproduced": {
+          "reproduced": false
+        },
+        "formal_verified": {
+          "verified": false
+        }
+      },
+      "metrics": {
+        "type": "symmetric_rounds",
+        "rounds_attacked": 1,
+        "total_rounds": 31,
+        "log2_time": 0,
+        "time_unit": "abstract-reported (unverified)"
+      },
+      "notes": "Extracted from title and abstract only; year-level date approximation. Introduces algebraic transition matrices unifying monomial trails and parity sets for integral cryptanalysis. A new search algorithm for generalized integral properties is applied to PRESENT, yielding new properties."
+    },
+    {
+      "id": "present-80-paper-182ad4d5c7043297a3a627cb",
+      "target_id": "present-80",
+      "title": "Revisiting Differential-Linear Attacks via a Boomerang Perspective with Application to AES, Ascon, CLEFIA, SKINNY, PRESENT, KNOT, TWINE, WARP, LBlock, Simeck, and SERPENT",
+      "goal": "distinguisher",
+      "attack_family": "differential-linear",
+      "setting": "Applies differential-linear cryptanalysis from a boomerang perspective to PRESENT.",
+      "claim_kind": "estimate",
+      "track": "mathematical",
+      "ai_assisted": false,
+      "date": "2024-01-01",
+      "authors": [
+        "Hosein Hadipour",
+        "Patrick Derbez",
+        "Maria Eichlseder"
+      ],
+      "references": [
+        {
+          "title": "Revisiting Differential-Linear Attacks via a Boomerang Perspective with Application to AES, Ascon, CLEFIA, SKINNY, PRESENT, KNOT, TWINE, WARP, LBlock, Simeck, and SERPENT",
+          "url": "https://doi.org/10.1007/978-3-031-68385-5_2",
+          "authors": [
+            "Hosein Hadipour",
+            "Patrick Derbez",
+            "Maria Eichlseder"
+          ],
+          "doi": "10.1007/978-3-031-68385-5_2"
+        }
+      ],
+      "supersedes": [],
+      "disputed_by": [],
+      "evidence": {
+        "source_status": "peer_reviewed",
+        "citation_verified": false,
+        "artifact_verified": {
+          "verified": false
+        },
+        "peer_reproduced": {
+          "reproduced": false
+        },
+        "formal_verified": {
+          "verified": false
+        }
+      },
+      "metrics": {
+        "type": "symmetric_rounds",
+        "rounds_attacked": 1,
+        "total_rounds": 31,
+        "log2_time": 0,
+        "time_unit": "abstract-reported (unverified)"
+      },
+      "notes": "Extracted from title and abstract only; year-level date approximation. Applies differential-linear cryptanalysis from a boomerang perspective to PRESENT."
+    },
+    {
+      "id": "present-80-paper-6a9e682f136d8af8f949abd0",
+      "target_id": "present-80",
+      "title": "A Framework for the Analysis and Evaluation of Algebraic Fault Attacks on Lightweight Block Ciphers",
+      "goal": "key_recovery",
+      "attack_family": "fault-injection",
+      "setting": "Applies the algebraic fault analysis (AFA) framework to PRESENT.",
+      "claim_kind": "estimate",
+      "track": "side_channel",
+      "ai_assisted": false,
+      "date": "2016-01-01",
+      "authors": [
+        "Fan Zhang",
+        "Shize Guo",
+        "Xinjie Zhao",
+        "Tao Wang",
+        "Jian Yang",
+        "Francois-Xavier Standaert",
+        "Dawu Gu"
+      ],
+      "references": [
+        {
+          "title": "A Framework for the Analysis and Evaluation of Algebraic Fault Attacks on Lightweight Block Ciphers",
+          "url": "https://doi.org/10.1109/tifs.2016.2516905",
+          "authors": [
+            "Fan Zhang",
+            "Shize Guo",
+            "Xinjie Zhao",
+            "Tao Wang",
+            "Jian Yang",
+            "Francois-Xavier Standaert",
+            "Dawu Gu"
+          ],
+          "doi": "10.1109/tifs.2016.2516905"
+        }
+      ],
+      "supersedes": [],
+      "disputed_by": [],
+      "evidence": {
+        "source_status": "peer_reviewed",
+        "citation_verified": false,
+        "artifact_verified": {
+          "verified": false
+        },
+        "peer_reproduced": {
+          "reproduced": false
+        },
+        "formal_verified": {
+          "verified": false
+        }
+      },
+      "metrics": {
+        "type": "pqc_security",
+        "gate_count_log2": 0,
+        "estimator_version": "Abstract-only side-channel extraction (unverified)"
+      },
+      "notes": "Extracted from title and abstract only; year-level date approximation. Applies the algebraic fault analysis (AFA) framework to PRESENT."
+    }
+  ],
+  "frontiers": [
+    {
+      "id": "present-80-beyond-28-rounds",
+      "target_id": "present-80",
+      "title": "Statistical cryptanalysis beyond 28 of 31 rounds",
+      "description": "Multidimensional linear cryptanalysis reaches 28 of 31 rounds on PRESENT-80 but already requires the full 2^64 codebook. Closing the remaining 3 rounds with meaningful time speedup over 2^80 without exceeding 64-bit data capacity remains open.",
+      "references": [
+        {
+          "title": "Improving Key-Recovery in Linear Attacks: Application to 28-Round PRESENT",
+          "url": "https://doi.org/10.1007/978-3-030-45721-1_9",
+          "authors": [
+            "Antonio Flórez-Gutiérrez",
+            "María Naya-Plasencia"
+          ],
+          "doi": "10.1007/978-3-030-45721-1_9",
+          "quote_location": "EUROCRYPT 2020 (28-round PRESENT-80 analysis)"
+        }
+      ]
+    }
+  ],
+  "dead_ends": [
+    {
+      "id": "present-80-codebook-and-biclique-limits",
+      "target_id": "present-80",
+      "title": "Full-codebook ceiling and sub-1-bit biclique bottleneck",
+      "description": "Because PRESENT-80 has a 64-bit block, statistical attacks cannot query more than 2^64 plaintexts, while full-round independent-biclique attacks achieve only a 0.54-bit gain (2^79.46 vs 2^80) and do not meaningfully break the 80-bit key margin.",
+      "scope": "Single-key statistical and biclique attacks on full 31-round PRESENT-80.",
+      "references": [
+        {
+          "title": "Biclique Cryptanalysis of the PRESENT and LED Lightweight Ciphers",
+          "url": "https://eprint.iacr.org/2012/591",
+          "authors": [
+            "Farzaneh Abed",
+            "Christian Forler",
+            "Eik List",
+            "Stefan Lucks",
+            "Jakob Wenzel"
+          ],
+          "eprint_id": "2012/591",
+          "quote_location": "Section 3 (PRESENT-80 biclique complexity)"
+        }
+      ],
+      "evidence": {
+        "source_status": "preprint",
+        "citation_verified": false,
+        "artifact_verified": {
+          "verified": false
+        },
+        "peer_reproduced": {
+          "reproduced": false
+        },
+        "formal_verified": {
+          "verified": false
+        }
+      }
+    }
+  ],
+  "lifecycle_stage": "standardized"
+}

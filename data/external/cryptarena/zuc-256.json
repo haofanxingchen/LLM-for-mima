@@ -1,0 +1,233 @@
+{
+  "id": "zuc-256",
+  "name": "ZUC-256",
+  "family_id": "zuc",
+  "description": "256-bit keystream and integrity cipher extending ZUC-128 with a 256-bit key, up to 184-bit IV (and a 128-bit IV setup in the 2021 addendum / ZUC-256-v2), a 16x31-bit LFSR over GF(2^31 - 1), and 33 initialization rounds (32 mixing rounds plus 1 zero-feedback step).",
+  "status": "weakened",
+  "parameters": {
+    "key_bits": 256,
+    "iv_bits": 184,
+    "lfsr_bits": 496,
+    "initialization_rounds": 33
+  },
+  "references": [
+    {
+      "title": "The ZUC-256 Stream Cipher",
+      "url": "http://www.is.cas.cn/ztzl2016/zouchongzhi/201801/W020180126529970733243.pdf",
+      "authors": [
+        "ZUC Design Team"
+      ]
+    },
+    {
+      "title": "An Addendum to the ZUC-256 Stream Cipher",
+      "url": "https://eprint.iacr.org/2021/1439",
+      "authors": [
+        "Bin Zhang",
+        "Dengguo Feng"
+      ],
+      "eprint_id": "2021/1439"
+    }
+  ],
+  "kats": [],
+  "attacks": [
+    {
+      "id": "zuc-256-spectral-distinguisher-yang-2019",
+      "target_id": "zuc-256",
+      "title": "Full ZUC-256 linear distinguishing attack via spectral analysis",
+      "goal": "distinguisher",
+      "attack_family": "linear_spectral",
+      "setting": "Known-keystream single-key distinguishing attack on the full ZUC-256 keystream generator",
+      "claim_kind": "estimate",
+      "track": "mathematical",
+      "date": "2019-11-27",
+      "authors": [
+        "Jing Yang",
+        "Thomas Johansson",
+        "Alexander Maximov"
+      ],
+      "references": [
+        {
+          "title": "Spectral analysis of ZUC-256",
+          "url": "https://eprint.iacr.org/2019/1352",
+          "authors": [
+            "Jing Yang",
+            "Thomas Johansson",
+            "Alexander Maximov"
+          ],
+          "eprint_id": "2019/1352"
+        }
+      ],
+      "supersedes": [],
+      "disputed_by": [],
+      "evidence": {
+        "source_status": "peer_reviewed",
+        "citation_verified": false,
+        "artifact_verified": {
+          "verified": false
+        },
+        "peer_reproduced": {
+          "reproduced": false
+        },
+        "formal_verified": {
+          "verified": false
+        }
+      },
+      "metrics": {
+        "type": "symmetric_rounds",
+        "rounds_attacked": 33,
+        "total_rounds": 33,
+        "log2_time": 236,
+        "time_unit": "ZUC-256 keystream operations"
+      },
+      "notes": "Roughly 2^20 times faster than 2^256 exhaustive key search, demonstrating that the ZUC-256 keystream does not achieve full 256-bit distinguishing security."
+    },
+    {
+      "id": "zuc-256-modular-diff-liu-2021",
+      "target_id": "zuc-256",
+      "title": "Related-key weak-key modular-differential distinguisher on 31-round ZUC-256",
+      "goal": "distinguisher",
+      "attack_family": "modular_differential",
+      "setting": "Related-key weak-key chosen-IV distinguishing attack on 31 of 33 initialization rounds",
+      "claim_kind": "estimate",
+      "track": "mathematical",
+      "date": "2021-08-31",
+      "authors": [
+        "Fukang Liu",
+        "Willi Meier",
+        "Santanu Sarkar",
+        "Gaoli Wang",
+        "Ryoma Ito",
+        "Takanori Isobe"
+      ],
+      "references": [
+        {
+          "title": "New Cryptanalysis of ZUC-256 Initialization Using Modular Differences",
+          "url": "https://eprint.iacr.org/2021/1104",
+          "authors": [
+            "Fukang Liu",
+            "Willi Meier",
+            "Santanu Sarkar",
+            "Gaoli Wang",
+            "Ryoma Ito",
+            "Takanori Isobe"
+          ],
+          "eprint_id": "2021/1104"
+        }
+      ],
+      "supersedes": [],
+      "disputed_by": [],
+      "evidence": {
+        "source_status": "peer_reviewed",
+        "citation_verified": false,
+        "artifact_verified": {
+          "verified": false
+        },
+        "peer_reproduced": {
+          "reproduced": false
+        },
+        "formal_verified": {
+          "verified": false
+        }
+      },
+      "metrics": {
+        "type": "symmetric_rounds",
+        "rounds_attacked": 31,
+        "total_rounds": 33,
+        "log2_data": 29,
+        "log2_time": 29,
+        "time_unit": "ZUC-256 initialization evaluations"
+      },
+      "notes": "The same work achieves 30/33 initialization rounds for ZUC-256-v2 and 15-round related-key 16-bit key recovery via IV-correcting."
+    },
+    {
+      "id": "zuc-256-paper-50eda60a1a22f8fa2f174df3",
+      "target_id": "zuc-256",
+      "title": "New Cryptanalysis of ZUC-256 Initialization Using Modular Differences",
+      "goal": "key_recovery",
+      "attack_family": "modular-differential",
+      "setting": "Related-key recovery of at least 16 key bits for 15-round ZUC-256, using a novel IV-correcting technique on top of modular differences.",
+      "claim_kind": "estimate",
+      "track": "mathematical",
+      "ai_assisted": false,
+      "date": "2022-01-01",
+      "authors": [
+        "Fukang Liu",
+        "Willi Meier",
+        "Santanu Sarkar",
+        "Gaoli Wang",
+        "Ryoma Ito",
+        "Takanori Isobe"
+      ],
+      "references": [
+        {
+          "title": "New Cryptanalysis of ZUC-256 Initialization Using Modular Differences",
+          "url": "https://doi.org/10.46586/tosc.v2022.i3.152-190",
+          "authors": [
+            "Fukang Liu",
+            "Willi Meier",
+            "Santanu Sarkar",
+            "Gaoli Wang",
+            "Ryoma Ito",
+            "Takanori Isobe"
+          ],
+          "doi": "10.46586/tosc.v2022.i3.152-190"
+        }
+      ],
+      "supersedes": [],
+      "disputed_by": [],
+      "evidence": {
+        "source_status": "peer_reviewed",
+        "citation_verified": false,
+        "artifact_verified": {
+          "verified": false
+        },
+        "peer_reproduced": {
+          "reproduced": false
+        },
+        "formal_verified": {
+          "verified": false
+        }
+      },
+      "metrics": {
+        "type": "pqc_security",
+        "gate_count_log2": 0,
+        "estimator_version": "Abstract-only extraction (unverified)"
+      },
+      "notes": "Extracted from title and abstract only; year-level date approximation. Related-key recovery of at least 16 key bits for 15-round ZUC-256, using a novel IV-correcting technique on top of modular differences."
+    }
+  ],
+  "frontiers": [
+    {
+      "id": "zuc-256-single-key-init-margin",
+      "target_id": "zuc-256",
+      "title": "Single-key initialization security and ZUC-256-v2 addendum evaluation",
+      "description": "Related-key weak-key modular-differential distinguishers reach 31/33 rounds of ZUC-256 (30/33 rounds of ZUC-256-v2), while single-key key recovery on full 33-round initialization and reducing keystream distinguishers below 2^236 remain open.",
+      "references": [
+        {
+          "title": "New Cryptanalysis of ZUC-256 Initialization Using Modular Differences",
+          "url": "https://eprint.iacr.org/2021/1104",
+          "authors": [
+            "Fukang Liu",
+            "Willi Meier",
+            "Santanu Sarkar",
+            "Gaoli Wang",
+            "Ryoma Ito",
+            "Takanori Isobe"
+          ],
+          "eprint_id": "2021/1104"
+        },
+        {
+          "title": "An Addendum to the ZUC-256 Stream Cipher",
+          "url": "https://eprint.iacr.org/2021/1439",
+          "authors": [
+            "Bin Zhang",
+            "Dengguo Feng"
+          ],
+          "eprint_id": "2021/1439"
+        }
+      ]
+    }
+  ],
+  "dead_ends": [],
+  "lifecycle_stage": "standardized"
+}

@@ -1,0 +1,200 @@
+{
+  "id": "simon-128-128",
+  "name": "Simon128/128",
+  "family_id": "simon-speck",
+  "description": "Lightweight Feistel block cipher from the SIMON family with a 128-bit block (two 64-bit words), 128-bit key, and 68 rounds. Best indexed result from the cycle brief: differential key recovery on 46 of 68 rounds.",
+  "status": "intact",
+  "parameters": {
+    "block_bits": 128,
+    "key_bits": 128,
+    "rounds": 68,
+    "word_bits": 64
+  },
+  "references": [
+    {
+      "title": "The SIMON and SPECK Families of Lightweight Block Ciphers",
+      "url": "https://eprint.iacr.org/2013/404",
+      "authors": [
+        "Ray Beaulieu",
+        "Douglas Shors",
+        "Jason Smith",
+        "Stefan Treatman-Clark",
+        "Bryan Weeks",
+        "Louis Wingers"
+      ],
+      "eprint_id": "2013/404",
+      "quote_location": "Section 3 (SIMON specification; Simon128/128 parameters)"
+    }
+  ],
+  "kats": [],
+  "attacks": [
+    {
+      "id": "simon-128-128-differential-46r-brief",
+      "target_id": "simon-128-128",
+      "title": "46-round differential key recovery on Simon128/128 (cycle brief)",
+      "goal": "key-recovery",
+      "attack_family": "differential",
+      "setting": "Single-key differential key recovery on 46 of 68 rounds of Simon128/128 with 2^125.6 data; full 68-round cipher intact",
+      "claim_kind": "record",
+      "track": "mathematical",
+      "date": "2016-03-01",
+      "authors": [
+        "Attribution pending (cycle brief)"
+      ],
+      "references": [
+        {
+          "title": "The SIMON and SPECK Families of Lightweight Block Ciphers",
+          "url": "https://eprint.iacr.org/2013/404",
+          "authors": [
+            "Ray Beaulieu",
+            "Douglas Shors",
+            "Jason Smith",
+            "Stefan Treatman-Clark",
+            "Bryan Weeks",
+            "Louis Wingers"
+          ],
+          "eprint_id": "2013/404",
+          "quote_location": "Section 3 (design specification; attack source not curated)"
+        }
+      ],
+      "supersedes": [],
+      "disputed_by": [],
+      "evidence": {
+        "source_status": "self_reported",
+        "citation_verified": false,
+        "artifact_verified": {
+          "verified": false
+        },
+        "peer_reproduced": {
+          "reproduced": false
+        },
+        "formal_verified": {
+          "verified": false
+        }
+      },
+      "metrics": {
+        "type": "symmetric_rounds",
+        "rounds_attacked": 46,
+        "total_rounds": 68,
+        "log2_data": 125.6,
+        "log2_time": 0,
+        "time_unit": "Simon128/128 encryptions (time complexity pending primary-source verification)"
+      },
+      "notes": "Data complexity and round count are from the cycle brief. log2_time: 0 is the existing schema placeholder for a cost not transcribed; the attack attribution and date (year-level) are not curated. Linear hull results up to about 50-53 rounds are pending primary-source verification."
+    },
+    {
+      "id": "simon-128-128-paper-1b7500767aa63e86b3406e72",
+      "target_id": "simon-128-128",
+      "title": "Optimal Differential Trails in SIMON-like Ciphers",
+      "goal": "distinguisher",
+      "attack_family": "differential",
+      "setting": "An adaptation of Matsui's algorithm finds a 41-round differential for SIMON128, and also provably optimal differential trails for 37 rounds.",
+      "claim_kind": "estimate",
+      "track": "mathematical",
+      "ai_assisted": false,
+      "date": "2017-01-01",
+      "authors": [
+        "Zhengbin Liu",
+        "Yongqiang Li",
+        "Mingsheng Wang"
+      ],
+      "references": [
+        {
+          "title": "Optimal Differential Trails in SIMON-like Ciphers",
+          "url": "https://doi.org/10.46586/tosc.v2017.i1.358-379",
+          "authors": [
+            "Zhengbin Liu",
+            "Yongqiang Li",
+            "Mingsheng Wang"
+          ],
+          "doi": "10.46586/tosc.v2017.i1.358-379"
+        }
+      ],
+      "supersedes": [],
+      "disputed_by": [],
+      "evidence": {
+        "source_status": "peer_reviewed",
+        "citation_verified": false,
+        "artifact_verified": {
+          "verified": false
+        },
+        "peer_reproduced": {
+          "reproduced": false
+        },
+        "formal_verified": {
+          "verified": false
+        }
+      },
+      "metrics": {
+        "type": "symmetric_rounds",
+        "rounds_attacked": 41,
+        "total_rounds": 68,
+        "log2_time": 0,
+        "time_unit": "abstract-reported (unverified)"
+      },
+      "notes": "Extracted from title and abstract only; year-level date approximation. An adaptation of Matsui's algorithm finds a 41-round differential for SIMON128, and also provably optimal differential trails for 37 rounds."
+    },
+    {
+      "id": "simon-128-128-paper-92c2bec0eac2a1ff99628c2e",
+      "target_id": "simon-128-128",
+      "title": "An automated model for differential meet in the middle attacks on AndRX ciphers",
+      "goal": "key_recovery",
+      "attack_family": "meet-in-the-middle",
+      "setting": "An automated bitwise CP model for differential meet-in-the-middle attacks is applied to SIMON variants, extending round coverage beyond previously reported classical MITM and Demirci-Selçuk-type attacks.",
+      "claim_kind": "estimate",
+      "track": "mathematical",
+      "ai_assisted": false,
+      "result_kind": "attack",
+      "adversary_model": "Single-Key",
+      "secondary_methods": [
+        "differential"
+      ],
+      "date": "2026-01-01",
+      "authors": [
+        "Debasmita Chakraborty",
+        "Soumya Sahoo",
+        "Phuong Hoa Nguyen",
+        "Santanu Sarkar"
+      ],
+      "references": [
+        {
+          "title": "An automated model for differential meet in the middle attacks on AndRX ciphers",
+          "url": "https://doi.org/10.1038/s41598-026-41390-w",
+          "authors": [
+            "Debasmita Chakraborty",
+            "Soumya Sahoo",
+            "Phuong Hoa Nguyen",
+            "Santanu Sarkar"
+          ],
+          "doi": "10.1038/s41598-026-41390-w"
+        }
+      ],
+      "supersedes": [],
+      "disputed_by": [],
+      "evidence": {
+        "source_status": "peer_reviewed",
+        "citation_verified": false,
+        "artifact_verified": {
+          "verified": false
+        },
+        "peer_reproduced": {
+          "reproduced": false
+        },
+        "formal_verified": {
+          "verified": false
+        }
+      },
+      "metrics": {
+        "type": "symmetric_rounds",
+        "rounds_attacked": 1,
+        "total_rounds": 68,
+        "log2_time": 0,
+        "time_unit": "abstract-reported (unverified)"
+      },
+      "notes": "Extracted from title and abstract only; year-level date approximation. An automated bitwise CP model for differential meet-in-the-middle attacks is applied to SIMON variants, extending round coverage beyond previously reported classical MITM and Demirci-Selçuk-type attacks."
+    }
+  ],
+  "frontiers": [],
+  "dead_ends": [],
+  "lifecycle_stage": "peer_reviewed"
+}
