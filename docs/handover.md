@@ -23,7 +23,7 @@ papers         159
 attacks        136
 code_templates 25
 test_vectors   38
-tasks          65
+tasks          66
 verified ciphers 12
 verified vectors 38
 
@@ -51,7 +51,7 @@ chcp 65001
 | 标准/规范 | `kb/standards/standards.yaml` | 38 条（FIPS/GB/ISO/RFC/3GPP/eSTREAM/设计规范） |
 | 最佳攻击基准 | `kb/benchmarks/collected.yaml` | 136 条；81 条已核验 |
 | 自动化代码模板 | `kb/code/templates.yaml` | 25 条（CryptoSMT/CLAASP/PySAT/Datasette/Zotero/AlphaEvolve 等） |
-| 任务看板 | `kb/tasks.yaml` | 65 项 |
+| 任务看板 | `kb/tasks.yaml` | 66 项 |
 
 ### 3.2 参考算法实现
 
@@ -76,6 +76,10 @@ chcp 65001
   - 输出逐轮差分路径；
   - **独立复核**：重算 DDT 概率、pLayer、轮边界。
   - 5 轮实测：CP-SAT 约 9s 求到 2^-20，SAT 在 30s 超时；两者 1–4 轮结果一致。
+- **PRESENT 线性特征搜索**：`analysis/present_linear.py`
+  - LAT + pLayer，OR-Tools CP-SAT；
+  - 目标：最小化 `-log2 |相关性|`；
+  - **独立复核**：重算 LAT 相关性绝对值与符号、pLayer、轮边界。
 - **SPECK ARX 分析**：`analysis/arx.py`
   - 模加 XOR 差分概率的精确 carry DP；
   - SPECK 差分轨迹 stochastic beam search；
@@ -130,7 +134,7 @@ symagent/
 │  │  └─ curated-2026.yaml       # 2026 新文献（含 LLM 自动分析）
 │  ├─ benchmarks/collected.yaml  # 136 条攻击记录
 │  ├─ code/templates.yaml        # 25 个代码/工具模板
-│  └─ tasks.yaml                 # 65 项任务
+│  └─ tasks.yaml                 # 66 项任务
 ├─ src/symagent/
 │  ├─ ciphers/                   # AES/DES/SM4/SPECK/SIMON/PRESENT/Hash
 │  ├─ analysis/                  # present_diff, registry, backends
@@ -163,6 +167,7 @@ symagent/
 | `docs/sbox-report.md` | 9 个 S 盒逆表/DDT/LAT/DU |
 | `docs/test-vectors.md` | 38 组测试向量 |
 | `docs/engine-comparison.md` | SAT vs CP-SAT 交叉验证与性能对比 |
+| `docs/linear-search.md` | PRESENT 线性特征搜索方法/结果 |
 | `docs/related-platforms.md` | 同方向平台/成果对比 |
 | `docs/integrations.md` | Datasette/Zotero/arxiv/CLAASP 接入 |
 | `docs/thesis-outline.md` | 论文提纲（有结果/无结果两套） |

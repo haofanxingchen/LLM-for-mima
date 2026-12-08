@@ -104,6 +104,13 @@ def run_experiment(conn: sqlite3.Connection, cipher_slug: str, method: str = "di
     cfg = load_config()
     if not variant and cipher_slug.lower() == "speck":
         variant = "SPECK32/64"
+    if engine in ("auto", "", None):
+        if cipher_slug.lower() == "speck":
+            engine = "arx-dp-beam"
+        elif method.lower() == "linear":
+            engine = "cpsat"
+        elif cipher_slug.lower() == "present":
+            engine = "sat"
     exp = create_experiment(
         conn, cipher_slug, method, max_rounds, objective=objective, variant=variant, name=name,
         config={"timeout": timeout, "objective": objective, "max_rounds": max_rounds, "engine": engine},
@@ -138,7 +145,11 @@ def run_experiment(conn: sqlite3.Connection, cipher_slug: str, method: str = "di
 
         status = result.get("status", "error")
         if result.get("trail"):
-            if cipher_slug == "present":
+            if cipher_slug == "present" and method == "linear":
+                from ..analysis import present_linear
+
+                verification = present_linear.verify_trail(result["trail"])
+            elif cipher_slug == "present":
                 verification = present_diff.verify_trail(result["trail"])
             elif cipher_slug == "speck":
                 from ..analysis import arx

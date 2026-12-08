@@ -305,10 +305,13 @@ def cmd_benchmarks(args: argparse.Namespace) -> int:
 
 def _print_search(result: Dict[str, Any]) -> None:
     secs = result.get("solve_seconds", result.get("seconds"))
+    is_linear = result.get("method") == "linear"
     print(f"轮数: {result.get('rounds')}  状态: {result.get('status')}  用时: {secs}s")
-    print(f"活跃 S 盒: {result.get('active_sboxes')}  概率: {_log2(result.get('probability_log2'))}")
-    print(f"输入差分: {result.get('input_diff')}")
-    print(f"输出差分: {result.get('output_diff')}")
+    metric = "相关性" if is_linear else "概率"
+    value = result.get("correlation_log2") if is_linear else result.get("probability_log2")
+    print(f"活跃 S 盒: {result.get('active_sboxes')}  {metric}: {_log2(value)}")
+    print(f"输入{'掩码' if is_linear else '差分'}: {result.get('input_diff')}")
+    print(f"输出{'掩码' if is_linear else '差分'}: {result.get('output_diff')}")
     if result.get("verification"):
         print(f"独立复核: {result['verification']}")
     if result.get("message"):
@@ -321,7 +324,8 @@ def _print_search(result: Dict[str, Any]) -> None:
             )
             continue
         active = sum(1 for s in entry.get("sboxes", []) if s.get("din"))
-        print(f"  round {entry['round']}: in={entry.get('input_diff')} p={entry.get('after_p')} active={active}")
+        source = entry.get("input_mask", entry.get("input_diff"))
+        print(f"  round {entry['round']}: in={source} p={entry.get('after_p')} active={active}")
 
 
 def cmd_search(args: argparse.Namespace) -> int:
@@ -400,7 +404,9 @@ def cmd_research(args: argparse.Namespace) -> int:
     )
     print(f"实验 #{exp['id']} {exp['slug']} 状态={exp['status']}")
     best = exp.get("best_result") or {}
-    print(f"最佳轮数={best.get('rounds')} active={best.get('active_sboxes')} probability=2^({best.get('probability_log2')})")
+    metric = "correlation" if args.method == "linear" else "probability"
+    value = best.get("correlation_log2") if args.method == "linear" else best.get("probability_log2")
+    print(f"最佳轮数={best.get('rounds')} active={best.get('active_sboxes')} {metric}=2^({value})")
     print(f"报告: {exp.get('report_path')}")
     bc = exp.get("benchmark_comparison") or {}
     print(f"基准对比: {bc.get('verdict')} - {bc.get('note')}")

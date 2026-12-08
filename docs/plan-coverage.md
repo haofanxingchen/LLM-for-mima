@@ -27,6 +27,7 @@
 - 新增 ARX 分析：模加 XOR 差分概率的精确 carry DP + SPECK 差分轨迹 beam search（`symagent arx`），带独立复核。
 - 新增 OR-Tools CP-SAT 后端：PRESENT 差分特征改用独立 CP 模型（`--engine cpsat`），1–4 轮与 SAT 一致，5 轮约 9s 求得 2^-20。
 - 新增 `symagent compare` 与 `docs/engine-comparison.md`：SAT/CP-SAT 逐轮交叉验证，1–4 轮完全一致，5 轮 CP-SAT 胜出。
+- 新增 PRESENT 线性特征搜索 `analysis/present_linear.py`：LAT + pLayer 的 CP-SAT 模型，1–5 轮均求得最优（2^-1..2^-8），带相关性符号与独立复核。
 
 ## 2. 模块一：文献 A–K
 
@@ -94,7 +95,8 @@
 | --- | --- | --- |
 | MILP：DDT/LAT 凸包、差分/线性/不可能/可分性 | 只有论文/工具条目；无实际凸包脚本 | 🟡 |
 | SAT/SMT：ARX 模加、SPN/Feistel 比特级 | PRESENT SAT 已实现；ARX 已实现模加差分精确概率 + SPECK beam search；精确 SAT/MILP 待补 | ✅/🟡 |
-| CP：MiniZinc/OR-Tools、综合工具 | OR-Tools CP-SAT 已接入 PRESENT 差分特征（`--engine cpsat`）；MiniZinc 待接 | ✅/🟡 |
+| 线性分析：LAT、相关性、线性特征 | PRESENT 线性特征 CP-SAT 已实现，1–5 轮最优 + 独立复核 | ✅ |
+| CP：MiniZinc/OR-Tools、综合工具 | OR-Tools CP-SAT 已接入 PRESENT 差分/线性特征（`--engine cpsat`）；MiniZinc 待接 | ✅/🟡 |
 | Hash 模差分/消息修改/MitM | 只有文献条目 | ⬜/🟡 |
 | 代码仓库 README/commit/运行说明 | `kb/code/templates.yaml` 有仓库信息 | ✅/🟡 |
 

@@ -28,19 +28,20 @@
 | Datasette 探索 | ✅ | `symagent datasette`，SQLite Web UI/API、facets、CSV 导出 |
 | 参考实现 | ✅ | AES、DES、SM4、SPECK、SIMON、PRESENT、Hash/XOF；通过测试向量 |
 | 自动搜索 | ✅ | PRESENT 差分特征：PySAT/RC2（SAT）与 OR-Tools CP-SAT 双后端；SPECK 模加差分 DP + beam search |
-| 独立复核 | ✅ | 对求解器输出重新计算 DDT 概率、pLayer 与模加概率，避免只信模型 |
+| 独立复核 | ✅ | 对求解器输出重新计算 DDT/LAT 概率、pLayer 与模加概率，避免只信模型 |
 | 实验流水线 | ✅ | 逐轮搜索、路径 JSON、Markdown 报告、基准对比、事件日志 |
 | Web 面板 | ✅ | 算法库 / 文献库 / 基准库 / 实验详情 / 任务看板 / API |
 | 工具调用智能体 | 🟡 | OpenAI-compatible 工具调用骨架；离线模式可用，在线模式需配置 Key 实测 |
 | MCP Server | ✅ | `symagent mcp`，stdio JSON-RPC，供 OpenCode/Codex 调用 KB 与实验 |
 | ARX 搜索 | 🟡 | 已实现模加差分精确概率（carry DP）+ SPECK beam search；SAT/MILP 精确建模待补 |
-| 线性/积分/回旋镖 | ⬜ | 先 PRESENT，再抽象通用接口 |
+| 线性搜索 | ✅ | PRESENT 线性特征（LAT + pLayer）CP-SAT 搜索，带相关性独立复核 |
+| 积分/回旋镖 | ⬜ | 先 PRESENT，再抽象通用接口 |
 | Hash 碰撞/原像 | ⬜ | 模差分路径 + 消息修改，后续 MitM |
 | 密钥恢复自动化 | ⬜ | 区分器外围拼接与复杂度核算 |
 
-**当前知识库规模**：42 个算法档案、38 条标准/规范、159 条文献/来源、136 条结构化攻击记录、38 组测试向量（全部通过校验）、25 个代码/工具模板、65 项任务。
+**当前知识库规模**：42 个算法档案、38 条标准/规范、159 条文献/来源、136 条结构化攻击记录、38 组测试向量（全部通过校验）、25 个代码/工具模板、66 项任务。
 攻击记录覆盖 AES、PRESENT、GIFT、SKINNY、SIMON、SPECK、SM4、DES、LEA、HIGHT、CHAM、TWINE、CLEFIA、Camellia、LBlock、Piccolo、WARP、CRAFT、Trivium、Grain、ZUC、ChaCha20、Ascon、MD5/SHA-1/SHA-256/SM3/SHA3。
-汇总报告：`docs/benchmark-report.md`；核验日志：`docs/verification-log.md`；标准清单：`docs/standards.md`；S 盒报告：`docs/sbox-report.md`；测试向量清单：`docs/test-vectors.md`；计划覆盖对照：`docs/plan-coverage.md`；求解后端对比：`docs/engine-comparison.md`；生成脚本：`scripts/build_benchmarks.py`；原始索引：`data/external/cryptarena/`。
+汇总报告：`docs/benchmark-report.md`；核验日志：`docs/verification-log.md`；标准清单：`docs/standards.md`；S 盒报告：`docs/sbox-report.md`；测试向量清单：`docs/test-vectors.md`；计划覆盖对照：`docs/plan-coverage.md`；求解后端对比：`docs/engine-comparison.md`；线性搜索：`docs/linear-search.md`；生成脚本：`scripts/build_benchmarks.py`；原始索引：`data/external/cryptarena/`。
 
 ### 最新攻击记录速览（节选）
 
@@ -108,6 +109,7 @@ symagent methods                         # 查看已实现/计划中的搜索方
 python scripts\search_eprint.py "SM4 linear" --limit 5 --append-draft kb\literature\inbox.yaml
 symagent search --cipher present --rounds 4 --timeout 60
 symagent search --cipher present --rounds 5 --engine cpsat --timeout 60
+symagent search --cipher present --method linear --rounds 4 --timeout 30
 symagent compare --max-rounds 5 --timeout 30   # SAT vs CP-SAT 交叉验证
 symagent arx --variant SPECK32/64 --rounds 5 --beam 20 --candidates 80
 symagent research --cipher present --max-rounds 5 --engine cpsat --timeout 60

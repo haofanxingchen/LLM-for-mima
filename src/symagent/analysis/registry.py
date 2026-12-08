@@ -24,6 +24,14 @@ def methods() -> List[Dict[str, str]]:
             "description": "Independent OR-Tools CP-SAT model over the same DDT/pLayer encoding; used for cross-checking.",
         },
         {
+            "cipher": "present",
+            "method": "linear",
+            "engine": "cpsat",
+            "objective": "weight|active",
+            "status": "implemented",
+            "description": "Linear characteristic search using the LAT and pLayer; CP-SAT with independent correlation verification.",
+        },
+        {
             "cipher": "speck",
             "method": "differential",
             "engine": "arx-dp-beam",
@@ -61,6 +69,18 @@ def run_search(cipher: str, method: str, rounds: int, objective: str = "weight",
         if engine not in ("auto", "sat", "pysat", "rc2", "maxsat"):
             raise NotImplementedError(f"unsupported PRESENT engine: {engine}")
         return present_diff.search(rounds, objective=objective, timeout=timeout, **kwargs).as_dict()
+    if cipher == "present" and method == "linear":
+        if engine not in ("auto", "cpsat", "cp-sat", "ortools"):
+            raise NotImplementedError(f"unsupported PRESENT linear engine: {engine}")
+        from . import present_linear
+
+        return present_linear.search(
+            rounds,
+            objective=objective,
+            timeout=timeout,
+            workers=int(kwargs.pop("workers", 8)),
+            verbose=int(kwargs.pop("verbose", 0)),
+        )
     if cipher == "speck" and method == "differential":
         from . import arx
 

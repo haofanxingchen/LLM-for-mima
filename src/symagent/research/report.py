@@ -29,9 +29,11 @@ def experiment_markdown(experiment: Dict[str, Any], runs: List[Dict[str, Any]],
         lines.append(f"| {key} | {_fmt(experiment.get(key))} |")
     lines.append(f"| engine | {_fmt(config.get('engine', 'auto'))} |")
     lines.append("")
+    is_linear = experiment.get("method") == "linear"
+    value_label = "相关性 log2" if is_linear else "路径概率 log2"
     lines.append("## 2. 搜索记录")
     lines.append("")
-    lines.append("| 轮数 | 状态 | 活跃 S 盒 | 路径概率 log2 | 用时(s) | 输入差分 | 输出差分 |")
+    lines.append(f"| 轮数 | 状态 | 活跃 S 盒 | {value_label} | 用时(s) | 输入 | 输出 |")
     lines.append("| ---: | --- | ---: | ---: | ---: | --- | --- |")
     for run in runs:
         result = run.get("result") or {}
@@ -40,10 +42,10 @@ def experiment_markdown(experiment: Dict[str, Any], runs: List[Dict[str, Any]],
                 round=_fmt(run.get("round_index")),
                 status=_fmt(run.get("status")),
                 active=_fmt(result.get("active_sboxes")),
-                prob=_fmt(result.get("probability_log2")),
+                prob=_fmt(result.get("correlation_log2", result.get("probability_log2"))),
                 secs=_fmt(result.get("solve_seconds")),
-                ind=result.get("input_diff") or "-",
-                out=result.get("output_diff") or "-",
+                ind=result.get("input_diff") or result.get("input_mask") or "-",
+                out=result.get("output_diff") or result.get("output_mask") or "-",
             )
         )
     lines.append("")
@@ -53,14 +55,31 @@ def experiment_markdown(experiment: Dict[str, Any], runs: List[Dict[str, Any]],
         lines.append("")
         lines.append(f"- 轮数：{_fmt(best.get('rounds'))}")
         lines.append(f"- 活跃 S 盒：{_fmt(best.get('active_sboxes'))}")
-        lines.append(f"- 路径概率：2^({_fmt(best.get('probability_log2'))})")
-        lines.append(f"- 输入差分：`{best.get('input_diff')}`")
-        lines.append(f"- 输出差分：`{best.get('output_diff')}`")
+        if is_linear:
+            lines.append(
+                f"- 相关性：2^({_fmt(best.get('correlation_log2', best.get('probability_log2')))})"
+                f"（符号 {_fmt(best.get('correlation_sign'))}）"
+            )
+            lines.append(f"- 输入掩码：`{best.get('input_mask', best.get('input_diff'))}`")
+            lines.append(f"- 输出掩码：`{best.get('output_mask', best.get('output_diff'))}`")
+        else:
+            lines.append(f"- 路径概率：2^({_fmt(best.get('probability_log2'))})")
+            lines.append(f"- 输入差分：`{best.get('input_diff')}`")
+            lines.append(f"- 输出差分：`{best.get('output_diff')}`")
         lines.append("")
-        lines.append("### 逐轮差分路径")
+        lines.append("### 逐轮线性路径" if is_linear else "### 逐轮差分路径")
         lines.append("")
         trail = best.get("trail", [])
-        if trail and "dx_in" in trail[0]:
+        if is_linear:
+            lines.append("| 轮 | 输入掩码 | S 盒后 | pLayer 后 | 活跃 S 盒 |")
+            lines.append("| ---: | --- | --- | --- | ---: |")
+            for entry in trail:
+                active = sum(1 for s in entry.get("sboxes", []) if s.get("din"))
+                lines.append(
+                    f"| {entry.get('round')} | `{entry.get('input_mask')}` | "
+                    f"`{entry.get('after_sbox')}` | `{entry.get('after_p')}` | {active} |"
+                )
+        elif trail and "dx_in" in trail[0]:
             lines.append("| 轮 | dx_in | dy_in | dx_out | dy_out | log2p |")
             lines.append("| ---: | --- | --- | --- | --- | ---: |")
             for entry in trail:
@@ -93,9 +112,13 @@ def experiment_markdown(experiment: Dict[str, Any], runs: List[Dict[str, Any]],
     lines.append("## 5. 方法说明与可信度")
     lines.append("")
     cipher_slug = str(experiment.get("cipher_slug", "")).lower()
-    if cipher_slug == "present":
+    if cipher_slug == "present" and experiment.get("method") == "linear":
+        lines.append("- 模型：PRESENT 的线性掩码传播；S 盒使用 LAT 精确转移，pLayer 使用比特置换。")
+        lines.append("- 目标函数：最小化总权重（-log2 |相关性|）；结果由 OR-Tools CP-SAT 求解。")
+        lines.append("- 复核：对输出的每条路径重新计算 LAT 相关性与 pLayer，并保留相关性的符号。")
+    elif cipher_slug == "present":
         lines.append("- 模型：PRESENT 的 XOR 差分传播；S 盒使用 DDT 精确转移，pLayer 使用比特置换。")
-        lines.append("- 目标函数：加权偏 MaxSAT 最小化总权重（-log2 概率）；结果由 RC2 精确求解。")
+        lines.append("- 目标函数：加权偏 MaxSAT / CP-SAT 最小化总权重（-log2 概率）。")
         lines.append("- 复核：对输出的每条路径重新计算 DDT 概率与 pLayer，避免只依赖求解器模型。")
     elif cipher_slug == "speck":
         lines.append("- 模型：SPECK 的 XOR 差分传播；模加使用 carry DP 精确概率（Lipmaa-Moriai 等价）。")
@@ -103,8 +126,12 @@ def experiment_markdown(experiment: Dict[str, Any], runs: List[Dict[str, Any]],
         lines.append("- 复核：对输出的每条路径重新计算模加概率与轮边界，避免只依赖搜索器。")
     else:
         lines.append("- 模型/复核：该算法暂无专用说明。")
-    lines.append("- 结论边界：这是**差分特征（characteristic）**搜索，不等同于完整密钥恢复攻击；")
-    lines.append("  与文献比较时需区分“区分器轮数”“特征概率”与“密钥恢复轮数/复杂度”。")
+    if is_linear:
+        lines.append("- 结论边界：这是**线性特征（linear characteristic）**搜索，不等同于完整密钥恢复攻击；")
+        lines.append("  与文献比较时需区分“线性区分器轮数”“相关性”与“密钥恢复轮数/复杂度”。")
+    else:
+        lines.append("- 结论边界：这是**差分特征（characteristic）**搜索，不等同于完整密钥恢复攻击；")
+        lines.append("  与文献比较时需区分“区分器轮数”“特征概率”与“密钥恢复轮数/复杂度”。")
     lines.append("")
     if events:
         lines.append("## 6. 事件日志")
