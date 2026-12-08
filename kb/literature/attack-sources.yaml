@@ -961,3 +961,65 @@ papers:
   url: https://eprint.iacr.org/2026/3024
   status: indexed
   notes: 人工整理的攻击来源；数值需按原文复核。
+- slug: liu2026sm4linear
+  title: On Optimal Long-Round Linear Approximations and Improved Multiple Linear
+    Attacks on SM4
+  authors: Jinpeng Liu, Ling Sun
+  year: 2026
+  venue: Inscrypt 2026
+  category: benchmark-source
+  subcategory: linear
+  url: https://doi.org/10.1007/978-981-92-7675-2_7
+  status: indexed
+  notes: 人工整理的攻击来源；数值需按原文复核。
+- slug: eskandari2018integral
+  title: Finding Integral Distinguishers with Ease
+  authors: Zahra Eskandari, Andreas Brasen Kidmose, Stefan Kölbl, Tyge Tiessen
+  year: 2018
+  venue: SAC 2018 / ePrint 2018/688
+  category: benchmark-source
+  subcategory: integral
+  url: https://eprint.iacr.org/2018/688
+  status: indexed
+  notes: 人工整理的攻击来源；数值需按原文复核。
+- slug: li2025sm4diff
+  title: Exploring Key-Recovery-Friendly Differential Distinguishers for SM4 and Their
+    Performance in Differential Attacks
+  authors: Bingqing Li, Ling Sun
+  year: 2025
+  venue: ACISP 2025 / ePrint 2025/714
+  category: benchmark-source
+  subcategory: differential
+  url: https://eprint.iacr.org/2025/714
+  status: indexed
+  notes: 人工整理的攻击来源；数值需按原文复核。
+- slug: collard2010multitrail
+  title: Multi-trail Statistical Saturation Attacks
+  authors: Baudoin Collard, François-Xavier Standaert
+  year: 2010
+  venue: AFRICACRYPT 2010
+  category: benchmark-source
+  subcategory: statistical-saturation
+  url: https://doi.org/10.1007/978-3-642-13708-2_8
+  status: indexed
+  notes: 人工整理的攻击来源；数值需按原文复核。
+- slug: tezcan2014thesis
+  title: Improbable Differential Cryptanalysis
+  authors: Cihangir Tezcan
+  year: 2014
+  venue: PhD thesis, Middle East Technical University
+  category: benchmark-source
+  subcategory: improbable-differential
+  url: http://cihangir.forgottenlance.com/papers/phd_thesis_cihangir_tezcan.pdf
+  status: indexed
+  notes: 人工整理的攻击来源；数值需按原文复核。
+- slug: sun2026giftdiff
+  title: 'A Deeper Look at Related-Key Differentials of GIFT-64: From Trails to Differentials'
+  authors: Ling Sun
+  year: 2026
+  venue: ToSC 2026
+  category: benchmark-source
+  subcategory: related-key-differential
+  url: https://doi.org/10.46586/tosc.av7ta6k5chw2
+  status: indexed
+  notes: 人工整理的攻击来源；数值需按原文复核。

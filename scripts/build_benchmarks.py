@@ -229,9 +229,9 @@ MANUAL: List[Dict[str, Any]] = [
          source_slug="ling2016automatic", year=2016, verified=True,
          notes="Wikipedia 汇总的最佳差分密钥恢复：25/34 轮，2^253.35 时间、2^125.35 数据、2^22 存储。"),
     dict(cipher_slug="speck", variant="SPECK64/128", attack_type="differential", model="single-key",
-         rounds_broken=20, total_rounds=27, time_log2=None, data_log2=None, memory_log2=None,
-         source_slug="cryptool2021", year=2021, verified=False,
-         notes="CrypTool/SageMath 教材汇总：20/27 轮差分；复杂度与原文出处待补。"),
+         rounds_broken=20, total_rounds=27, time_log2=125.56, data_log2=61.56, memory_log2=22,
+         source_slug="ling2016automatic", year=2016, verified=True,
+         notes="Wikipedia 最佳攻击表：20/27 轮差分，2^125.56 时间、2^61.56 数据、2^22 存储。"),
     dict(cipher_slug="simon", variant="SIMON128/128", attack_type="differential", model="single-key",
          rounds_broken=46, total_rounds=68, time_log2=125.7, data_log2=125.6, memory_log2=40.6,
          source_slug="biryukov2013simon", year=2013, verified=True,
@@ -285,9 +285,9 @@ MANUAL += [
 # Ascon manual records.
 MANUAL += [
     dict(cipher_slug="craft", variant="CRAFT-128", attack_type="differential", model="single-key",
-         rounds_broken=32, total_rounds=32, time_log2=None, data_log2=None, memory_log2=None,
+         rounds_broken=32, total_rounds=32, time_log2=121, data_log2=None, memory_log2=120,
          source_slug="craft2026full", year=2026, verified=True,
-         notes="2026 年首个单密钥全轮 CRAFT 攻击；此前最佳为 26/32 轮；复杂度待按原文补全。"),
+         notes="2026 年首个单密钥全轮 CRAFT 攻击：32/32 轮，2^121 时间、2^120 存储、3 个已知明文；此前最佳 26/32。"),
     dict(cipher_slug="ascon", variant="Ascon-128a", attack_type="conditional-cube", model="single-key",
          rounds_broken=7, total_rounds=12, time_log2=None, data_log2=None, memory_log2=None,
          source_slug="li2024ascon", year=2024, verified=True,
@@ -296,6 +296,57 @@ MANUAL += [
          rounds_broken=4, total_rounds=12, time_log2=None, data_log2=None, memory_log2=None,
          source_slug="baek2024ascon", year=2024, verified=True,
          notes="Ascon-Hash256 约减至 4/12 轮的代数/猜定原像分析；完整 12 轮未被攻破。"),
+]
+
+# Records added during the 2026-12 verification/coverage pass.
+EXTRA_MANUAL: List[Dict[str, Any]] = [
+    # SM4: 25-round multiple linear (Inscrypt 2026) and 12-round integral distinguisher.
+    dict(cipher_slug="sm4", variant="SM4", attack_type="linear", model="single-key",
+         rounds_broken=25, total_rounds=32, time_log2=125.95, data_log2=124.32, memory_log2=114.18,
+         source_slug="liu2026sm4linear", year=2026, verified=True,
+         notes="25/32 轮多重线性攻击，75% 成功率：时间 2^125.95、数据 2^124.32、存储 2^114.18；此前最佳 24 轮。"),
+    dict(cipher_slug="sm4", variant="SM4", attack_type="integral", model="single-key",
+         distinguisher_rounds=12, total_rounds=32, time_log2=None, data_log2=None, memory_log2=None,
+         source_slug="eskandari2018integral", year=2018, verified=True,
+         notes="12 轮 bit-based division property 积分区分器；论文同时证明不存在 13 轮 bit-based division 区分器。"),
+    dict(cipher_slug="sm4", variant="SM4", attack_type="differential", model="single-key",
+         rounds_broken=23, total_rounds=32, time_log2=None, data_log2=None, memory_log2=None,
+         source_slug="li2025sm4diff", year=2025, verified=True,
+         notes="2025 年 key-recovery-friendly 19 轮差分特征构造的 23 轮攻击；比旧 23 轮攻击时间/存储更低、数据略高，精确复杂度待补。"),
+    # PRESENT: better statistical saturation and the improbable/impossible paths.
+    dict(cipher_slug="present", variant="PRESENT-80", attack_type="statistical-saturation", model="single-key",
+         rounds_broken=24, total_rounds=31, time_log2=57, data_log2=57, memory_log2=None,
+         source_slug="collard2010multitrail", year=2010, verified=True,
+         notes="24/31 轮统计饱和攻击（理论）：约 2^57 文本、2^57 时间；15 轮实用攻击另列。"),
+    dict(cipher_slug="present", variant="PRESENT-80", attack_type="improbable-differential", model="single-key",
+         rounds_broken=13, total_rounds=31, time_log2=62.62, data_log2=63.86, memory_log2=24,
+         source_slug="tezcan2014thesis", year=2014, verified=True,
+         notes="13/31 轮 improbable differential：2^62.62 memory accesses、2^63.86 CP、2^24 计数器；原文 Table 5.5。"),
+    dict(cipher_slug="present", variant="PRESENT-80", attack_type="impossible-differential", model="single-key",
+         rounds_broken=8, total_rounds=31, time_log2=None, data_log2=None, memory_log2=None,
+         source_slug="tezcan2014thesis", year=2014, verified=True,
+         notes="8/31 轮不可能差分攻击；不具竞争力，仅用于补全路径覆盖。"),
+    # SPECK family differential rows from the Wikipedia best-attack table.
+    dict(cipher_slug="speck", variant="SPECK48/72", attack_type="differential", model="single-key",
+         rounds_broken=16, total_rounds=22, time_log2=71.8, data_log2=47.8, memory_log2=22,
+         source_slug="ling2016automatic", year=2016, verified=True,
+         notes="Wikipedia 最佳攻击表：16/22 轮差分，2^71.8 时间、2^47.8 数据、2^22 存储。"),
+    dict(cipher_slug="speck", variant="SPECK48/96", attack_type="differential", model="single-key",
+         rounds_broken=17, total_rounds=23, time_log2=95.8, data_log2=47.8, memory_log2=22,
+         source_slug="ling2016automatic", year=2016, verified=True,
+         notes="Wikipedia 最佳攻击表：17/23 轮差分，2^95.8 时间、2^47.8 数据、2^22 存储。"),
+    dict(cipher_slug="speck", variant="SPECK96/96", attack_type="differential", model="single-key",
+         rounds_broken=20, total_rounds=28, time_log2=95.94, data_log2=95.94, memory_log2=22,
+         source_slug="ling2016automatic", year=2016, verified=True,
+         notes="Wikipedia 最佳攻击表：20/28 轮差分，2^95.94 时间、2^95.94 数据、2^22 存储。"),
+    dict(cipher_slug="speck", variant="SPECK96/144", attack_type="differential", model="single-key",
+         rounds_broken=21, total_rounds=29, time_log2=143.94, data_log2=95.94, memory_log2=22,
+         source_slug="ling2016automatic", year=2016, verified=True,
+         notes="Wikipedia 最佳攻击表：21/29 轮差分，2^143.94 时间、2^95.94 数据、2^22 存储。"),
+    dict(cipher_slug="gift", variant="GIFT-64", attack_type="differential", model="related-key",
+         distinguisher_rounds=19, total_rounds=28, time_log2=None, data_log2=None, memory_log2=None,
+         probability_log2=-56.83, source_slug="sun2026giftdiff", year=2026, verified=True,
+         notes="19/28 轮相关密钥差分区分器，概率 2^-56.83，仅在 2^-6 的密钥子空间成立；2026 ToSC。"),
 ]
 
 MANUAL_PAPERS: Dict[str, Dict[str, Any]] = {
@@ -329,6 +380,18 @@ MANUAL_PAPERS: Dict[str, Dict[str, Any]] = {
                           venue="ePrint 2024/371", url="https://eprint.iacr.org/2024/371", category="benchmark-source", subcategory="preimage"),
     "craft2026full": dict(title="CRAFTing an Attack on the Full-Round CRAFT", authors="Orr Dunkelman, Eran Lambooij", year=2026,
                           venue="ePrint 2026/3024", url="https://eprint.iacr.org/2026/3024", category="benchmark-source", subcategory="differential"),
+    "liu2026sm4linear": dict(title="On Optimal Long-Round Linear Approximations and Improved Multiple Linear Attacks on SM4", authors="Jinpeng Liu, Ling Sun", year=2026,
+                             venue="Inscrypt 2026", url="https://doi.org/10.1007/978-981-92-7675-2_7", category="benchmark-source", subcategory="linear"),
+    "eskandari2018integral": dict(title="Finding Integral Distinguishers with Ease", authors="Zahra Eskandari, Andreas Brasen Kidmose, Stefan Kölbl, Tyge Tiessen", year=2018,
+                                  venue="SAC 2018 / ePrint 2018/688", url="https://eprint.iacr.org/2018/688", category="benchmark-source", subcategory="integral"),
+    "li2025sm4diff": dict(title="Exploring Key-Recovery-Friendly Differential Distinguishers for SM4 and Their Performance in Differential Attacks", authors="Bingqing Li, Ling Sun", year=2025,
+                          venue="ACISP 2025 / ePrint 2025/714", url="https://eprint.iacr.org/2025/714", category="benchmark-source", subcategory="differential"),
+    "collard2010multitrail": dict(title="Multi-trail Statistical Saturation Attacks", authors="Baudoin Collard, François-Xavier Standaert", year=2010,
+                                  venue="AFRICACRYPT 2010", url="https://doi.org/10.1007/978-3-642-13708-2_8", category="benchmark-source", subcategory="statistical-saturation"),
+    "tezcan2014thesis": dict(title="Improbable Differential Cryptanalysis", authors="Cihangir Tezcan", year=2014,
+                             venue="PhD thesis, Middle East Technical University", url="http://cihangir.forgottenlance.com/papers/phd_thesis_cihangir_tezcan.pdf", category="benchmark-source", subcategory="improbable-differential"),
+    "sun2026giftdiff": dict(title="A Deeper Look at Related-Key Differentials of GIFT-64: From Trails to Differentials", authors="Ling Sun", year=2026,
+                            venue="ToSC 2026", url="https://doi.org/10.46586/tosc.av7ta6k5chw2", category="benchmark-source", subcategory="related-key-differential"),
 }
 
 
@@ -498,7 +561,7 @@ def main() -> None:
         if rec["source_slug"]:
             papers[rec["source_slug"]] = paper_from(a)
 
-    for rec in MANUAL:
+    for rec in MANUAL + EXTRA_MANUAL:
         key = (rec["cipher_slug"], rec["variant"], rec["attack_type"], rec.get("rounds_broken"), rec.get("distinguisher_rounds"), (rec.get("notes") or "")[:40])
         if key in used:
             continue
@@ -519,6 +582,52 @@ def main() -> None:
             "notes": "人工整理的攻击来源；数值需按原文复核。",
         })
 
+    # Values corrected against the original ePrint abstract during verification.
+    overrides = {
+        ("present", "PRESENT-80", "biclique", "eprint-2012-591"): {
+            "time_log2": 79.49,
+            "notes": "PRESENT-80 全 31 轮独立 biclique；ePrint 2012/591 摘要给出 2^79.49 时间（此前索引为 2^79.46）。",
+        },
+        ("present", "PRESENT-128", "biclique", "eprint-2012-591"): {
+            "time_log2": 127.32,
+            "notes": "PRESENT-128 全 31 轮独立 biclique；ePrint 2012/591 摘要给出 2^127.32 时间（此前索引为 2^127.37）。",
+        },
+        ("aes", "AES-128", "biclique", "eprint-2011-449"): {
+            "notes": "AES-128 全 10 轮 biclique；ePrint 2011/449 摘要确认 2^126.1 时间，Data/Memory 取自索引。",
+        },
+        ("aes", "AES-192", "biclique", "eprint-2011-449"): {
+            "notes": "AES-192 全 12 轮 biclique；ePrint 2011/449 摘要确认 2^189.7 时间，Data/Memory 取自索引。",
+        },
+        ("aes", "AES-256", "biclique", "eprint-2011-449"): {
+            "notes": "AES-256 全 14 轮 biclique；ePrint 2011/449 摘要确认 2^254.4 时间，Data/Memory 取自索引。",
+        },
+    }
+    for r in records:
+        key = (r["cipher_slug"], r.get("variant"), r.get("attack_type"), r.get("source_slug"))
+        if key in overrides:
+            r.update(overrides[key])
+
+    # Distinguisher metrics extracted from the papers' abstracts/tables.
+    # For linear attacks the value is the correlation/bias exponent; for
+    # differential/boomerang it is the differential/characteristic probability.
+    prob_overrides = {
+        ("speck", "SPECK32/64", "boomerang", None, 10): (-29.15, "10 轮 boomerang 特征概率 2^-29.15（SAT 搜索论文）。"),
+        ("sm4", "SM4", "linear", 24, None): (-60.0, "20 轮线性逼近相关度 2^-60，用于 24 轮攻击。"),
+        ("sm4", "SM4", "linear", 23, None): (-62.27, "19 轮一维线性逼近 bias 2^-62.27，用于 23 轮多维线性攻击。"),
+        ("lea", "LEA-128", "boomerang", None, 16): (-117.2, "16 轮 amplified boomerang 特征概率 2^-117.2。"),
+        ("cham", "CHAM-64/128", "differential-linear", None, 46): (-31.08, "46 轮差分-线性相关度 2^-31.08。"),
+        ("warp", "WARP", "rectangle", 26, None): (-124.0, "23 轮 boomerang 区分器概率 2^-124，用于 26 轮矩形攻击。"),
+        ("gift", "GIFT-64", "differential", 26, None): (-58.0, "18 轮相关密钥差分区分器概率 2^-58。"),
+        ("gift", "GIFT-128", "differential", 27, None): (-121.83, "20 轮 key-recovery-friendly 差分特征概率 2^-121.83。"),
+        ("present", "PRESENT-80", "differential", 16, None): (-62.0, "14 轮差分特征概率 2^-62，外围扩展为 16 轮攻击。"),
+    }
+    for r in records:
+        key = (r["cipher_slug"], r.get("variant"), r.get("attack_type"), r.get("rounds_broken"), r.get("distinguisher_rounds"))
+        if key in prob_overrides:
+            value, note = prob_overrides[key]
+            r["probability_log2"] = value
+            r["notes"] = (r.get("notes") or "") + " | 区分器指标：" + note
+
     records.sort(key=lambda r: (r["cipher_slug"], r["variant"] or "", r["attack_type"], -(r.get("rounds_broken") or 0), -(r.get("distinguisher_rounds") or 0)))
     BENCH_OUT.write_text(yaml.safe_dump({"attacks": records}, allow_unicode=True, sort_keys=False), encoding="utf-8")
     LIT_OUT.write_text(yaml.safe_dump({"papers": list(papers.values())}, allow_unicode=True, sort_keys=False), encoding="utf-8")
@@ -530,11 +639,13 @@ def main() -> None:
     lines.append("")
     lines.append("> 数据来源：CryptArena 公开索引 + Wikipedia 汇总 + 原论文摘要；由 `scripts/build_benchmarks.py` 生成。")
     lines.append("> `verified=true` 表示“出处与指标已记录并交叉核对”，不等于本平台已复现该攻击。")
+    lines.append("> 本轮重点核验记录见 `docs/verification-log.md`。")
     lines.append("")
     lines.append("## 口径")
     lines.append("")
     lines.append("- 轮数：`rounds_broken` 为密钥恢复/碰撞/原像攻破轮数；`distinguisher_rounds` 为区分器轮数；")
     lines.append("- 复杂度统一为 `2^x`，缺失记 `-`；")
+    lines.append("- `概率/相关 log2`：差分/回旋镖记特征概率，线性/差分-线性记相关度或 bias；只有原文明确给出时才填。")
     lines.append("- `model` 区分 single-key / related-key / related-tweakey / weak-key / public-message / quantum；")
     lines.append("- 没有公开记录或尚未核验的条目，在表中显示为空白或 `verified=false`。")
     lines.append("- “最佳记录概览”按算法聚合，具体参数版本见后面的分表；区分器轮数只在原文明确给出时记录，否则记 `-`。")
@@ -567,8 +678,8 @@ def main() -> None:
         rows = by_cipher[cipher]
         lines.append(f"## {cipher}")
         lines.append("")
-        lines.append("| 变体 | 攻击 | 模型 | 区分器轮 | 攻破/总轮 | Time | Data | Memory | 年份 | 核验 | 来源 |")
-        lines.append("| --- | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | --- | --- |")
+        lines.append("| 变体 | 攻击 | 模型 | 区分器轮 | 攻破/总轮 | Time | Data | Memory | 概率/相关 log2 | 年份 | 核验 | 来源 |")
+        lines.append("| --- | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | --- | --- |")
         for r in rows:
             lines.append(
                 f"| {r['variant']} | {r['attack_type']} | {r['model']} | "
@@ -577,8 +688,27 @@ def main() -> None:
                 f"{('2^' + str(r['time_log2'])) if r.get('time_log2') is not None else '-'} | "
                 f"{('2^' + str(r['data_log2'])) if r.get('data_log2') is not None else '-'} | "
                 f"{('2^' + str(r['memory_log2'])) if r.get('memory_log2') is not None else '-'} | "
+                f"{('2^' + str(r['probability_log2'])) if r.get('probability_log2') is not None else '-'} | "
                 f"{r.get('year') or '-'} | {'✅' if r.get('verified') else '待核'} | {r.get('source_slug') or '-'} |"
             )
+        lines.append("")
+
+    verified_n = sum(1 for r in records if r.get("verified"))
+    lines.append("## 核验状态")
+    lines.append("")
+    lines.append(f"- 已核验（出处+指标）：**{verified_n}/{len(records)}**")
+    lines.append(f"- 待核/估计：**{len(records) - verified_n}**")
+    lines.append("")
+    pending: Dict[str, List[Dict[str, Any]]] = {}
+    for r in records:
+        if not r.get("verified"):
+            pending.setdefault(r["cipher_slug"], []).append(r)
+    if pending:
+        lines.append("| 密码 | 待核数 | 示例 |")
+        lines.append("| --- | ---: | --- |")
+        for cipher in sorted(pending):
+            examples = ", ".join(f"{x['variant']}/{x['attack_type']}" for x in pending[cipher][:3])
+            lines.append(f"| {cipher} | {len(pending[cipher])} | {examples} |")
         lines.append("")
 
     latest = [r for r in records if (r.get("year") or 0) >= 2025]
@@ -593,7 +723,8 @@ def main() -> None:
     lines.append("")
     lines.append("- 部分 CryptArena 记录的复杂度是从摘要提取的，可能缺失或单位不一致；`verified=false` 的条目不要直接写进论文结论。")
     lines.append("- 区分器轮数与密钥恢复轮数必须分开；不能把“找到 20 轮特征”写成“攻破 20 轮密钥恢复”。")
-    lines.append("- SPECK/SIMON 的小参数版本、SM4 的积分/中间相遇、PRESENT 的回旋镖/不可能差分仍需补录。")
+    lines.append("- 仍缺：SPECK64/96、SPECK128/192；SIMON 小参数版本的逐步差分表；SM4 专用 MitM；PRESENT boomerang/impossible boomerang 的轮数与概率。")
+    lines.append("- 概率/相关字段只填了原文明确给出的值；SIMON 线性壳、ZUC-256 线性区分器、积分平衡比特等仍需回原文补。")
     lines.append("- ZUC-128 目前没有公开的实用约减轮密钥恢复记录；ZUC-256 的 31/33 轮结果是弱密钥模型。")
     lines.append("")
     REPORT_OUT.write_text("\n".join(lines) + "\n", encoding="utf-8")

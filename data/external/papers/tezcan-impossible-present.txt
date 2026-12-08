@@ -1,0 +1,320 @@
+Improbable Differential Attack on PRESENT using
+Undisturbed Bits
+Cihangir Tezcan
+Middle East Technical University
+Institute of Applied Mathematics
+06531 Ankara, TURKEY
+Extended Abstract
+1
+Introduction
+1 Statistical attacks on block ciphers make use of a property of the cipher so that an
+incident occurs with different probabilities depending on whether the correct key
+is used or not. For instance, differential cryptanalysis [1] considers characteristics
+or differentials which show that a particular output difference should be obtained
+with a relatively high probability when a particular input difference is used. Hence,
+when the correct key is used, the predicted differences occur more frequently. In
+a classical differential characteristic the differences are fully speciﬁed and in a
+truncated differential [2] only parts of the differences are speciﬁed.
+On the other hand, impossible differential cryptanalysis [3] uses an impossible
+differential which shows that a particular difference cannot occur for the correct
+key (i.e. probability of this event is exactly zero). Therefore, if these differences
+are satisﬁed under a trial key, then it cannot be the correct one. Thus, the correct
+key can be obtained by eliminating all or most of the wrong keys.
+However, a recent study by Tezcan [4] showed that it is possible to obtain dif-
+ferentials so that the predicted differences occur less frequently for the correct key.
+This new cryptanalytic technique is called the improbable differential attack and
+the impossible differential attack is just a special case of it. Thus, improbable dif-
+ferential cryptanalysis bridges the gap between differential and impossible differ-
+ential cryptanalysis. Moreover, impossible differential attacks may be improved by
+expanding them to improbable differential attacks by using the expansion method
+provided in [4]. The power of this method was shown in [4] by converting the
+12-round impossible differential attack on CLEFIA [5], which is a block cipher
+developed by SONY Corporation, to 13-round improbable differential attack. This
+was the best known attack on CLEFIA. However, the resistance of other block
+ciphers against this technique has not been tested yet.
+1This work was supported by The Scientiﬁc and Technological Research Council of Turkey (TB-
+TAK) under the grant 112E101 titled ”Blok ifrelerin Olas Olmayan Kriptanalizi”.
+1
+
+In this study, we provide the ﬁrst improbable differential cryptanalysis of re-
+duced round PRESENT [6], which is an ultra-lightweight block cipher with 31
+rounds. We start by introducing a new criteria for evaluating S-boxes.
+2
+Undisturbed Bits
+Depending on the design of an S-box, when a speciﬁc difference is given to the
+input (resp. output), difference of at least one of the output (resp. input) bits of the
+S-box may be guessed with probability 1. We call such bits undisturbed. Undis-
+turbed bits are helpful for constructing longer truncated or impossible differentials
+and they should be avoided by S-box designers to provide more security against
+these kind of attacks. PRESENT’s S-box has 6 undisturbed bits and they are pro-
+vided below.
+Proposition 1. If the input difference of the S-box is 9x, then the least signiﬁcant
+bit of the output difference is undisturbed and its value is 0.
+Proposition 2. If the input difference of the S-box is 1x or 8x, then the least signif-
+icant bit of the output difference is undisturbed and its value is 1.
+Proposition 3. If the output difference of the S-box is 1x or 4x, then the least
+signiﬁcant bit of the input difference is undisturbed and its value is 1.
+Proposition 4. If the output difference of the S-box is 5x, then the least signiﬁcant
+bit of the input difference is undisturbed and its value is 0.
+Note that a 4×4 S-box does not necessarily have undisturbed bits. For instance,
+we observed that 6 out of 8 4 × 4 S-boxes of the block cipher SERPENT [7] have
+30 undisturbed bits in total and 2 of its S-boxes have no undisturbed bits.
+Without using the undisturbed bits, the longest impossible differential we could
+ﬁnd for PRESENT had a length of 4-rounds. However, in this study we show that
+PRESENT’s S-box has 6 undisturbed bits and by using them, we can construct
+6-round impossible differentials. Such a 6-round impossible differential is shown
+in Table 1. These impossible differentials can be used to provide impossible dif-
+ferential attacks on PRESENT reduced to 8 rounds. In the following section, by
+further using the undisturbed bits, we construct a 3-round differential with proba-
+bility 2−9.29 that can be combined with the 6-round impossible differential. Hence,
+by using the expansion technique of [4], we construct a 9-round improbable dif-
+ferential and provide improbable differential attacks on PRESENT reduced to 11
+rounds.
+3
+Improbable Differential Attack on PRESENT-80-11
+3.1
+9-Round Improbable Differential
+An impossible differential can be extended to an improbable differential if a suit-
+able differential that can be combined with the impossible differential exists. We
+2
+
+Table 1: A 6-Round Impossible Differential for PRESENT
+Rounds
+Differences in bits
+X0,I
+0000 0000 0000 0000 0000 0000 0000 0000 1001 0000 0000 0000 0000 0000 0000 1001
+X0,S
+0000 0000 0000 0000 0000 0000 0000 0000 ???0 0000 0000 0000 0000 0000 0000 ???0
+X0,P
+0000 000? 0000 000? 0000 000? 0000 000? 0000 000? 0000 000? 0000 0000 0000 0000
+X1,S
+0000 ???? 0000 ???? 0000 ???? 0000 ???? 0000 ???? 0000 ???? 0000 0000 0000 0000
+X1,P
+0?0? 0?0? 0?0? 0000 0?0? 0?0? 0?0? 0000 0?0? 0?0? 0?0? 0000 0?0? 0?0? 0?0? 0000
+X2,S
+???? ???? ???? 0000 ???? ???? ???? 0000 ???? ???? ???? 0000 ???? ???? ???? 0000
+X2,P
+???0 ???0 ???0 ???0 ???0 ???0 ???0 ???0 ???0 ???0 ???0 ???0 ???0 ???0 ???0 ???0
+X2,P
+???? ???? ???? ???? ???? ???? ???? ???? ???? ???? ???? ???? ???x ???x ???x ???x
+X3,S
+???? ???? ???? ???? ???? ???? ???? ???? ???? ???? ???? ???? 000x 000x 000x 000x
+X3,P
+???? ???? ???? 0000 ???? ???? ???? 0000 ???? ???? ???? 0000 ???? ???? ???? xxxx
+X4,S
+???? ???? ???? 0000 ???? ???? ???? 0000 ???? ???? ???? 0000 ???? ???? ???? ???1
+X4,P
+???0 ???0 ???0 ???? ???0 ???0 ???0 ???? ???0 ???0 ???0 ???? ???0 ???0 ???0 ???1
+X5,S
+0101 0101 0101 ???? 0101 0101 0101 ???? 0101 0101 0101 ???? 0101 0101 0101 0001
+X5,P
+000? 000? 000? 0000 111? 111? 111? 1110 000? 000? 000? 0000 111? 111? 111? 1111
+Table 2: A 3-Round Differential Characteristic for PRESENT
+Rounds
+Differences
+Probability
+X0,I
+x3 = 1x, x0 = 1x
+1
+X0,S
+x3 = 9x, x0 = 9x
+2−4
+X0,P
+x12 = 9x, x0 = 9x
+1
+X1,S
+x12 = 4x, x0 = 4x
+2−4
+X1,P
+x12 = 1x, x8 = 1x
+1
+X2,S
+x12 = 3x, x8 = 3x
+2−4
+X2,P
+x6 = 9x, x2 = 9x
+1
+extend the 6-round impossible differential given in Table 1 to a 9-round improbable
+differential by combining it with a 3-round characteristic which is given in Table
+2.
+In Table 1 we take input differences of x8 and x0 as 9x only to show that the
+impossible differential can be combined with the characteristic. If we take the input
+difference of i s-boxes to be 9x where 1 ≤i ≤16, the impossible differential still
+holds.
+The total probability of the 3-round characteristic is 2−12 and hence our 9-
+round improbable differential holds with probability pi = 2−12. However, a closer
+look at the characteristic shows that this probability is much higher. Because in Ta-
+ble 1 we take input differences of x6 and x2 as 9x only to show that the impossible
+differential can be combined with the characteristic. If we take the input difference
+of i s-boxes to be 9x where 1 ≤i ≤16, the impossible differential still holds.
+Thus, the ﬁrst round of the impossible differential is satisﬁed if the S-boxes x12
+and x0 at X1,S have the same differences and the affected S-boxes at X2,S have the
+3
+
+Table 3: 11-Round Improbable Differential Attack
+Rounds
+Differences
+Probability
+X0,I
+x3 =????, x2 =????, x1 =????, x0 = 1x, 4x, 5x, 8x, Bx, Cx or Ex
+-
+X1,S
+x3 =?00?, x2 =?00?, x1 =?00?, x0 = 1001
+1
+43·7
+X1,P
+x12 =???1, x0 =???1
+1
+X2,S
+x12 = 1x, x0 = 1x
+1/36
+X2,P
+x3 = 1x, x0 = 1x
+1
+X3,S
+x3 = 9x, x0 = 9x
+2−4
+...
+...
+...
+X10,S
+0101 0101 0101 ???? 0101 0101 0101 ???? 0101 0101 0101 ???? 0101 0101 0101 0001
+X10,P
+000? 000? 000? 0000 111? 111? 111? 1110 000? 000? 000? 0000 111? 111? 111? 1111
+1
+same differences. The probability of this event is
+1
+16
+1
+4 + 1
+64
+1
+4 + 1
+64
+1
+4 + 1
+64
+1
+16 + 1
+64
+1
+16 + 1
+16
+1
+256 = 0.025634765625.
+Thus, the probability of our 9-round improbable differential becomes
+pi = 0.025634765625 · 2−4 ≈2−9.29.
+Note that this probability may be increased further by exhaustively searching
+every possible outcome or by ﬁnding other paths that satisfy the improbable differ-
+ential.
+3.2
+Attack on PRESENT-80-11
+We add two rounds above our 9-round improbable differential and attack 11 rounds
+of PRESENT-80. Note that the same attack can be applied to PRESENT-128-11
+with similar complexities. The 11-round improbable differential path is given in
+Table 3.
+1. Choose 2n structures of 216 plaintexts each where x3, x2, x1 and x0 take all
+possible values and other bits are ﬁxed. Such a structure of plaintexts pro-
+pose 229.81 pairs where x3, x2, x1 have any difference and x0 has difference
+1x, 4x, 5x, 8x, Bx, Cx or Ex. Hence N = 2n+29.81.
+2. Obtain all the ciphertexts and choose only the ciphertexts pairs where x12, x8
+and x4 have any difference, x0 has difference 1x or 4x and other nibbles have
+the difference 5x or 0x just before the ﬁnal permutation of the last round.
+There is a 39-bit ﬁltering condition over the ciphertext pairs and therefore,
+2n−9.19 pairs remain.
+3. Guess 16 bits of the key k31, k30, . . . , k16 and partially encrypt every plain-
+text pair. Keep only the pairs where x0 = 9x and x3, x2, x1 are of the
+form ?00? after the substitution. This ﬁltering condition has probability
+1
+43·7 ≈2−8.81 and 2n−18 pairs remain.
+4
+
+Table 4: Summary of the Attack
+Rounds
+Data
+Time
+Memory
+Success
+Complexity
+Complexity
+Complexity
+Probability
+11
+263.94
+255
+23 · 224 bits
+99.9%
+11
+261.83
+278
+25 · 224 bits
+99.9%
+4. Keep only the pairs where x12 and x0 have the difference 3x, 5x, 7x, Bx, Dx
+or Fx after the permutation. Hence 6
+8
+6
+8 · 2n−18 pairs remain.
+5. Guess 8 bits of the key k74, k73, k72, k71, k42, k41, k40, k39 (These are the
+values for x8 and x0. Find the correct key bits for x12 and x0) and partially
+encrypt every plaintext pairs. Increase the counter of the corresponding key
+by 1 if the pairs satisfy x12 = 1x and x0 = 1x. We expect 1
+36
+6
+8
+6
+8 · 2n−18 ≈
+2n−24 many pairs to satisfy this property for a guessed key.
+6. For every recorded 24-bit subkey with counter less than the treshold T, ob-
+tain the remaining 56 bits of the key with exhaustive search.
+The attack is on 24 bits of the key and we expect pfa · 224 many subkeys to get
+hits less than or equivalent to threshold T. The probability of satisfying the improb-
+able differential for a wrong subkey is p = 1
+36
+6
+8
+6
+8 · 2−8 · 2−39 = 2−53. Algorithm 1
+of [4] can be used to estimate required N to attack with higher success probability.
+To minimize the time complexity, we select pnd =
+1
+1000 and pfa = 2−25 as the in-
+put of the Algorithm 1 and we obtain N∞= 277.75 and T = p0·N∞= 6, 537, 411.
+Thus, the data complexity of the attack is N∞= 277.75−29.81+16 = 263.94 chosen
+plaintexts and memory complexity is about 224 23-bit counters. Time complexity
+of the ﬁrst 5 steps of the attack is negligible when compared to step 6 which is
+255 11-round PRESENT encryptions. Similarly, we can select pnd =
+1
+1000 and
+pfa = 2−2 as the input of the Algorithm 1 to minimize the data complexity. This
+time the data complexity becomes N∞= 275.64−29.81+16 = 261.83 chosen plain-
+texts, memory complexity is about 224 25-bit counters and the time complexity is
+278 11-round PRESENT encryptions. These complexities are summarized in Table
+4.
+Although these are not the best attacks, they are the ﬁrst improbable differ-
+ential attacks on PRESENT. Thus, we observe that undisturbed bits are helpful
+for constructing longer truncated, impossible or improbable differentials and they
+should be avoided by S-box designers to provide more security against these kind
+of attacks.
+5
+
+References
+[1] Biham, E., Shamir, A.: Differential Cryptanalysis of DES-like Cryptosystems.
+J.Cryptology 4(1) pp. 3-72 (1991)
+[2] Knudsen, L.R.: Truncated and Higher Order Differentials. In: Preneel, B.,
+(ed.) FSE 1994. LNCS, vol. 1008, pp. 196-211. Springer (1994)
+[3] Biham, E., Biryukov, A., Shamir, A.: Cryptanalysis of Skipjack Reduced to
+31 Rounds Using Impossible Differentials. J. Cryptology 18(4) pp. 291-311
+(2005)
+[4] Tezcan, C.: The Improbable Differential Attack: Cryptanalysis of Reduced
+Round CLEFIA. In: Gong, G., and Gupta, K., (eds.) INDOCRYPT 2010.
+LNCS, vol. 6498, pp. 197-209. Springer (2010)
+[5] Sony Corporation: The 128-bit Blockcipher CLEFIA, Security and Perfor-
+mance Evaluations, Revision 1.0, June 1 (2007)
+[6] Bogdanov, A., Knudsen, L.R., Leander, G., Paar, C., Poschmann, A., Robshaw,
+M.J.B., Seurin, Y., Vikkelsoe, C.: PRESENT: An Ultra-Lightweight Block Ci-
+pher. In: Paillier, P., Verbauwhede, I. (eds.) CHES 2007. LNCS, vol. 4727, pp.
+450-466. Springer, Heidelberg (2007)
+[7] Biham, E., Anderson, R.J., Knudsen, L.R.: Serpent: A New Block Cipher
+Proposal. In: Vaudenay, S., (ed.) FSE 1998. LNCS, vol. 1372, pp. 222-238.
+Springer (1998)
+6

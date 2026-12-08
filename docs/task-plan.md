@@ -83,7 +83,7 @@
 - Hash：MD5、SHA-1、SHA-256、SM3、SHA3-256/512、Keccak-256；
 - 攻击路径：差分、不可能差分、截断差分、线性/多重线性/线性壳、零相关、差分-线性、回旋镖、矩形、积分/可分性、立方、条件立方、中间相遇、Biclique、统计饱和、碰撞、原像、神经差分。
 
-汇总报告：`docs/benchmark-report.md`（由 `scripts/build_benchmarks.py` 自动生成）。
+汇总报告：`docs/benchmark-report.md`；核验日志：`docs/verification-log.md`（均由 `scripts/build_benchmarks.py` 生成/维护）。
 
 ## 6. 模块四：自动化建模与代码模板库
 

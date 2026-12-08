@@ -45,9 +45,10 @@ symagent web
 
 产物：
 
-- `kb/benchmarks/collected.yaml`：结构化攻击记录（117 条）；
-- `kb/literature/attack-sources.yaml`：攻击论文来源（93 条）；
+- `kb/benchmarks/collected.yaml`：结构化攻击记录（128 条）；
+- `kb/literature/attack-sources.yaml`：攻击论文来源（100 条）；
 - `docs/benchmark-report.md`：按算法汇总的 Markdown 报告；
+- `docs/verification-log.md`：重点记录逐条核验日志；
 - `data/benchmarks_curated.json`：便于二次处理的 JSON。
 
 ## 4. `verified` 的含义

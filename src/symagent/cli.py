@@ -111,15 +111,15 @@ def cmd_benchmarks(args: argparse.Namespace) -> int:
     sql += " ORDER BY a.cipher_slug, a.attack_type, COALESCE(a.rounds_broken, a.distinguisher_rounds) DESC LIMIT ?"
     params.append(args.limit)
     rows = query(conn, sql, params)
-    print(f"{'密码':12} {'变体':16} {'攻击':24} {'模型':16} {'区分':>5} {'攻破/总':>9} {'Time':>10} {'Data':>10} {'年':>5} {'核验':>4}")
-    print("-" * 120)
+    print(f"{'密码':12} {'变体':16} {'攻击':24} {'模型':16} {'区分':>5} {'攻破/总':>9} {'Time':>10} {'Data':>10} {'Prob':>10} {'年':>5} {'核验':>4}")
+    print("-" * 132)
     for r in rows:
         print(
             f"{r['cipher_slug']:12} {str(r['variant'] or '')[:16]:16} {str(r['attack_type'])[:24]:24} "
             f"{str(r['model'] or '')[:16]:16} {str(r['distinguisher_rounds'] or '-'):>5} "
             f"{(str(r['rounds_broken'] or '-') + '/' + str(r['total_rounds'] or '-')):>9} "
-            f"{_log2(r['time_log2']):>10} {_log2(r['data_log2']):>10} {str(r['year'] or '-'):>5} "
-            f"{'Y' if r['verified'] else 'N':>4}"
+            f"{_log2(r['time_log2']):>10} {_log2(r['data_log2']):>10} {_log2(r['probability_log2']):>10} "
+            f"{str(r['year'] or '-'):>5} {'Y' if r['verified'] else 'N':>4}"
         )
     print(f"\n共 {len(rows)} 条（可用 --cipher / --type / --limit 过滤）")
     return 0

@@ -66,7 +66,7 @@
 {% if cipher.attacks %}
 <div class="table-wrap">
   <table>
-    <thead><tr><th>攻击</th><th>模型</th><th>区分器轮数</th><th>攻破/总轮数</th><th>Time</th><th>Data</th><th>Memory</th><th>出处</th><th>状态</th></tr></thead>
+    <thead><tr><th>攻击</th><th>模型</th><th>区分器轮数</th><th>攻破/总轮数</th><th>Time</th><th>Data</th><th>Memory</th><th>概率/相关</th><th>出处</th><th>状态</th></tr></thead>
     <tbody>
     {% for a in cipher.attacks %}
       <tr>
@@ -77,6 +77,7 @@
         <td>{% if a.time_log2 is not none %}2^{{ a.time_log2 }}{% else %}-{% endif %}</td>
         <td>{% if a.data_log2 is not none %}2^{{ a.data_log2 }}{% else %}-{% endif %}</td>
         <td>{% if a.memory_log2 is not none %}2^{{ a.memory_log2 }}{% else %}-{% endif %}</td>
+        <td>{% if a.probability_log2 is not none %}2^{{ a.probability_log2 }}{% else %}-{% endif %}</td>
         <td class="small">
           {% if a.source_url %}
             <a href="{{ a.source_url }}" target="_blank" rel="noreferrer" title="{{ a.source_title or '' }}">{{ a.source_slug or 'source' }}</a>

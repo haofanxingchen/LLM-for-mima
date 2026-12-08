@@ -34,23 +34,23 @@
 | Hash 碰撞/原像 | ⬜ | 模差分路径 + 消息修改，后续 MitM |
 | 密钥恢复自动化 | ⬜ | 区分器外围拼接与复杂度核算 |
 
-**当前知识库规模**：29 个算法档案、134 条文献/攻击来源、117 条结构化攻击记录、14 个代码/工具模板、46 项任务。
+**当前知识库规模**：29 个算法档案、141 条文献/攻击来源、128 条结构化攻击记录、14 个代码/工具模板、46 项任务。
 攻击记录覆盖 AES、PRESENT、GIFT、SKINNY、SIMON、SPECK、SM4、DES、LEA、HIGHT、CHAM、TWINE、CLEFIA、Camellia、LBlock、Piccolo、WARP、CRAFT、Trivium、Grain、ZUC、ChaCha20、Ascon、MD5/SHA-1/SHA-256/SM3/SHA3。
-汇总报告：`docs/benchmark-report.md`；生成脚本：`scripts/build_benchmarks.py`；原始索引：`data/external/cryptarena/`。
+汇总报告：`docs/benchmark-report.md`；核验日志：`docs/verification-log.md`；生成脚本：`scripts/build_benchmarks.py`；原始索引：`data/external/cryptarena/`。
 
 ### 最新攻击记录速览（节选）
 
 | 算法 | 最佳结果（口径见报告） |
 | --- | --- |
 | AES-128 | Biclique 全 10 轮，2^126.18 |
-| PRESENT-80 | Biclique 全 31 轮，2^79.46；线性 28/31，2^77.4 |
+| PRESENT-80 | Biclique 全 31 轮，2^79.49；线性 28/31，2^77.4；统计饱和 24/31，2^57 |
 | PRESENT-128 | 差分-线性 18/31，2^124；线性 30/31（2026，待核） |
 | GIFT-64 | 相关密钥矩形 26/28，2^110.06；线性 19/28，2^127.11 |
 | SKINNY-128/384 | 相关 tweakey 矩形 32/56，2^357.37 |
 | SIMON128/256 | 线性壳 53/72，2^248 |
-| SPECK32/64 | 差分 15/22，2^63.39 |
-| SM4 | 线性 24/32，2^122.6 |
-| CRAFT | 单密钥全 32/32（2026，首个全轮攻击） |
+| SPECK32/64 | 差分 15/22，2^63.39；48/72、48/96、64/128、96/96、96/144 已补 |
+| SM4 | 多线性 25/32，2^125.95（2026）；线性 24/32，相关度 2^-60 |
+| CRAFT | 单密钥全 32/32，2^121 时间 / 2^120 存储（2026，首个全轮攻击） |
 | Trivium | 立方攻击 845/1152，复杂度 <2^56（2025） |
 | Ascon-128 | 条件立方 7/12，2^103.9 |
 | SHA-256 | 实用碰撞 38/64，2^54.8；39/64 估计 2^108.8 |

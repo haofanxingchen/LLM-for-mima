@@ -13,8 +13,7 @@ attacks:
   source_slug: eprint-2011-449
   year: 2011
   verified: true
-  notes: Full 10-round single-key biclique attack on AES-128. 模型=single-key; family=None;
-    claim=record; 出处=Biclique Cryptanalysis of the Full AES. CryptArena 索引记录，数值需按原文复核。
+  notes: AES-128 全 10 轮 biclique；ePrint 2011/449 摘要确认 2^126.1 时间，Data/Memory 取自索引。
 - cipher_slug: aes
   variant: AES-128
   attack_type: impossible-differential
@@ -63,8 +62,7 @@ attacks:
   source_slug: eprint-2011-449
   year: 2011
   verified: true
-  notes: Full 12-round single-key biclique attack on AES-192. 模型=single-key; family=None;
-    claim=record; 出处=Biclique Cryptanalysis of the Full AES. CryptArena 索引记录，数值需按原文复核。
+  notes: AES-192 全 12 轮 biclique；ePrint 2011/449 摘要确认 2^189.7 时间，Data/Memory 取自索引。
 - cipher_slug: aes
   variant: AES-192
   attack_type: boomerang
@@ -96,8 +94,7 @@ attacks:
   source_slug: eprint-2011-449
   year: 2011
   verified: true
-  notes: Full 14-round single-key biclique attack on AES-256. 模型=single-key; family=None;
-    claim=record; 出处=Biclique Cryptanalysis of the Full AES. CryptArena 索引记录，数值需按原文复核。
+  notes: AES-256 全 14 轮 biclique；ePrint 2011/449 摘要确认 2^254.4 时间，Data/Memory 取自索引。
 - cipher_slug: aes
   variant: AES-256
   attack_type: boomerang
@@ -286,13 +283,13 @@ attacks:
   time_log2: 62.16
   data_log2: 62.16
   memory_log2: null
-  probability_log2: null
+  probability_log2: -31.08
   source_slug: doi-10-3390-electronics13163141
   year: 2024
   verified: false
   notes: 46-round SAT-based differential-linear distinguisher on CHAM-64/128. 模型=single-key;
     family=None; claim=estimate; 出处=SAT-based differential-linear distinguishers for
-    CHAM (Electronics 2024). CryptArena 索引记录，数值需按原文复核。
+    CHAM (Electronics 2024). CryptArena 索引记录，数值需按原文复核。 | 区分器指标：46 轮差分-线性相关度 2^-31.08。
 - cipher_slug: clefia
   variant: CLEFIA-128
   attack_type: impossible-differential
@@ -333,13 +330,13 @@ attacks:
   model: single-key
   rounds_broken: 32
   total_rounds: 32
-  time_log2: null
+  time_log2: 121
   data_log2: null
-  memory_log2: null
+  memory_log2: 120
   source_slug: craft2026full
   year: 2026
   verified: true
-  notes: 2026 年首个单密钥全轮 CRAFT 攻击；此前最佳为 26/32 轮；复杂度待按原文补全。
+  notes: 2026 年首个单密钥全轮 CRAFT 攻击：32/32 轮，2^121 时间、2^120 存储、3 个已知明文；此前最佳 26/32。
 - cipher_slug: craft
   variant: CRAFT-128
   attack_type: differential
@@ -419,13 +416,14 @@ attacks:
   time_log2: 124.83
   data_log2: 123.53
   memory_log2: 80.0
-  probability_log2: null
+  probability_log2: -121.83
   source_slug: eprint-2020-1242
   year: 2021
   verified: true
   notes: '27-round single-key differential key-recovery attack on GIFT-128. 模型=single-key;
     family=None; claim=record; 出处=Towards Key-recovery-attack Friendly Distinguishers:
-    Application to GIFT-128. CryptArena 索引记录，数值需按原文复核。'
+    Application to GIFT-128. CryptArena 索引记录，数值需按原文复核。 | 区分器指标：20 轮 key-recovery-friendly
+    差分特征概率 2^-121.83。'
 - cipher_slug: gift
   variant: GIFT-128
   attack_type: linear
@@ -470,13 +468,13 @@ attacks:
   time_log2: null
   data_log2: null
   memory_log2: null
-  probability_log2: null
+  probability_log2: -58.0
   source_slug: doi-10-1007-s10623-024-01527-2
   year: 2024
   verified: false
   notes: 'Guessing less and better: improved attacks on GIFT-64. 模型=related-key; family=None;
     claim=estimate; 出处=Guessing less and better: improved attacks on GIFT-64. CryptArena
-    索引记录，数值需按原文复核。'
+    索引记录，数值需按原文复核。 | 区分器指标：18 轮相关密钥差分区分器概率 2^-58。'
 - cipher_slug: gift
   variant: GIFT-64
   attack_type: differential
@@ -493,6 +491,20 @@ attacks:
   verified: false
   notes: Improved Cryptanalysis of GIFT-64. 模型=related-key; family=None; claim=estimate;
     出处=Improved Cryptanalysis of GIFT-64. CryptArena 索引记录，数值需按原文复核。
+- cipher_slug: gift
+  variant: GIFT-64
+  attack_type: differential
+  model: related-key
+  distinguisher_rounds: 19
+  total_rounds: 28
+  time_log2: null
+  data_log2: null
+  memory_log2: null
+  probability_log2: -56.83
+  source_slug: sun2026giftdiff
+  year: 2026
+  verified: true
+  notes: 19/28 轮相关密钥差分区分器，概率 2^-56.83，仅在 2^-6 的密钥子空间成立；2026 ToSC。
 - cipher_slug: gift
   variant: GIFT-64
   attack_type: differential-linear
@@ -672,13 +684,14 @@ attacks:
   time_log2: 117.2
   data_log2: 117.2
   memory_log2: null
-  probability_log2: null
+  probability_log2: -117.2
   source_slug: doi-10-1587-transfun-2019eap1083
   year: 2020
   verified: false
   notes: 16-round amplified boomerang characteristic for LEA-128. 模型=single-key; family=None;
     claim=estimate; 出处=Efficient Computation of Boomerang Connection Probability for
     ARX-Based Block Ciphers with Application to SPECK and LEA. CryptArena 索引记录，数值需按原文复核。
+    | 区分器指标：16 轮 amplified boomerang 特征概率 2^-117.2。
 - cipher_slug: lea
   variant: LEA-128
   attack_type: differential
@@ -787,16 +800,14 @@ attacks:
   distinguisher_rounds: null
   rounds_broken: 31
   total_rounds: 31
-  time_log2: 127.37
+  time_log2: 127.32
   data_log2: 44.0
   memory_log2: null
   probability_log2: null
   source_slug: eprint-2012-591
   year: 2013
   verified: true
-  notes: Full 31-round biclique attack on PRESENT-128. 模型=single-key; family=None;
-    claim=record; 出处=Biclique Cryptanalysis of the PRESENT and LED Lightweight Ciphers.
-    CryptArena 索引记录，数值需按原文复核。
+  notes: PRESENT-128 全 31 轮独立 biclique；ePrint 2012/591 摘要给出 2^127.32 时间（此前索引为 2^127.37）。
 - cipher_slug: present
   variant: PRESENT-128
   attack_type: differential-linear
@@ -851,16 +862,14 @@ attacks:
   distinguisher_rounds: null
   rounds_broken: 31
   total_rounds: 31
-  time_log2: 79.46
+  time_log2: 79.49
   data_log2: 60.0
   memory_log2: null
   probability_log2: null
   source_slug: eprint-2012-591
   year: 2013
   verified: true
-  notes: Full 31-round biclique attack on PRESENT-80. 模型=single-key; family=None;
-    claim=record; 出处=Biclique Cryptanalysis of the PRESENT and LED Lightweight Ciphers.
-    CryptArena 索引记录，数值需按原文复核。
+  notes: PRESENT-80 全 31 轮独立 biclique；ePrint 2012/591 摘要给出 2^79.49 时间（此前索引为 2^79.46）。
 - cipher_slug: present
   variant: PRESENT-80
   attack_type: differential
@@ -873,7 +882,9 @@ attacks:
   source_slug: wang2007present
   year: 2007
   verified: true
-  notes: 经典差分攻击：16/31 轮，2^64 chosen plaintexts，约 2^65 次内存访问。
+  notes: 经典差分攻击：16/31 轮，2^64 chosen plaintexts，约 2^65 次内存访问。 | 区分器指标：14 轮差分特征概率 2^-62，外围扩展为
+    16 轮攻击。
+  probability_log2: -62.0
 - cipher_slug: present
   variant: PRESENT-80
   attack_type: differential-linear
@@ -887,6 +898,33 @@ attacks:
   year: 2026
   verified: true
   notes: 2026 年差分-线性攻击：PRESENT-80 16/31 轮，Time 2^73.88，Data/Memory 2^57.88。
+- cipher_slug: present
+  variant: PRESENT-80
+  attack_type: impossible-differential
+  model: single-key
+  rounds_broken: 8
+  total_rounds: 31
+  time_log2: null
+  data_log2: null
+  memory_log2: null
+  source_slug: tezcan2014thesis
+  year: 2014
+  verified: true
+  notes: 8/31 轮不可能差分攻击；不具竞争力，仅用于补全路径覆盖。
+- cipher_slug: present
+  variant: PRESENT-80
+  attack_type: improbable-differential
+  model: single-key
+  rounds_broken: 13
+  total_rounds: 31
+  time_log2: 62.62
+  data_log2: 63.86
+  memory_log2: 24
+  source_slug: tezcan2014thesis
+  year: 2014
+  verified: true
+  notes: 13/31 轮 improbable differential：2^62.62 memory accesses、2^63.86 CP、2^24 计数器；原文
+    Table 5.5。
 - cipher_slug: present
   variant: PRESENT-80
   attack_type: integral
@@ -934,6 +972,19 @@ attacks:
   notes: '26-round multidimensional linear attack on PRESENT-80. 模型=single-key; family=None;
     claim=record; 出处=Improving Key-Recovery in Linear Attacks: Application to 28-Round
     PRESENT. CryptArena 索引记录，数值需按原文复核。'
+- cipher_slug: present
+  variant: PRESENT-80
+  attack_type: statistical-saturation
+  model: single-key
+  rounds_broken: 24
+  total_rounds: 31
+  time_log2: 57
+  data_log2: 57
+  memory_log2: null
+  source_slug: collard2010multitrail
+  year: 2010
+  verified: true
+  notes: 24/31 轮统计饱和攻击（理论）：约 2^57 文本、2^57 时间；15 轮实用攻击另列。
 - cipher_slug: present
   variant: PRESENT-80
   attack_type: statistical-saturation
@@ -1489,6 +1540,19 @@ attacks:
     claim=record; 出处=Differential Cryptanalysis of SMS4 Block Cipher. CryptArena 索引记录，数值需按原文复核。
 - cipher_slug: sm4
   variant: SM4
+  attack_type: differential
+  model: single-key
+  rounds_broken: 23
+  total_rounds: 32
+  time_log2: null
+  data_log2: null
+  memory_log2: null
+  source_slug: li2025sm4diff
+  year: 2025
+  verified: true
+  notes: 2025 年 key-recovery-friendly 19 轮差分特征构造的 23 轮攻击；比旧 23 轮攻击时间/存储更低、数据略高，精确复杂度待补。
+- cipher_slug: sm4
+  variant: SM4
   attack_type: impossible-differential
   model: single-key
   distinguisher_rounds: null
@@ -1506,6 +1570,33 @@ attacks:
     of the SMS4. CryptArena 索引记录，数值需按原文复核。
 - cipher_slug: sm4
   variant: SM4
+  attack_type: integral
+  model: single-key
+  distinguisher_rounds: 12
+  total_rounds: 32
+  time_log2: null
+  data_log2: null
+  memory_log2: null
+  source_slug: eskandari2018integral
+  year: 2018
+  verified: true
+  notes: 12 轮 bit-based division property 积分区分器；论文同时证明不存在 13 轮 bit-based division
+    区分器。
+- cipher_slug: sm4
+  variant: SM4
+  attack_type: linear
+  model: single-key
+  rounds_broken: 25
+  total_rounds: 32
+  time_log2: 125.95
+  data_log2: 124.32
+  memory_log2: 114.18
+  source_slug: liu2026sm4linear
+  year: 2026
+  verified: true
+  notes: 25/32 轮多重线性攻击，75% 成功率：时间 2^125.95、数据 2^124.32、存储 2^114.18；此前最佳 24 轮。
+- cipher_slug: sm4
+  variant: SM4
   attack_type: linear
   model: single-key
   distinguisher_rounds: null
@@ -1514,13 +1605,13 @@ attacks:
   time_log2: 122.6
   data_log2: 122.6
   memory_log2: 85.0
-  probability_log2: null
+  probability_log2: -60.0
   source_slug: doi-10-1155-2017-1461520
   year: 2017
   verified: true
   notes: 24-round linear key-recovery attack on SM4. 模型=single-key; family=None; claim=record;
     出处=New Linear Cryptanalysis of Chinese Commercial Block Cipher Standard SM4. CryptArena
-    索引记录，数值需按原文复核。
+    索引记录，数值需按原文复核。 | 区分器指标：20 轮线性逼近相关度 2^-60，用于 24 轮攻击。
 - cipher_slug: sm4
   variant: SM4
   attack_type: linear
@@ -1531,13 +1622,13 @@ attacks:
   time_log2: 112.0
   data_log2: 126.54
   memory_log2: 116.0
-  probability_log2: null
+  probability_log2: -62.27
   source_slug: eprint-2013-626
   year: 2013
   verified: true
   notes: 23-round multidimensional linear attack on SM4 (SMS4). 模型=single-key; family=None;
     claim=record; 出处=Improved Linear Attacks on the Chinese Block Cipher Standard.
-    CryptArena 索引记录，数值需按原文复核。
+    CryptArena 索引记录，数值需按原文复核。 | 区分器指标：19 轮一维线性逼近 bias 2^-62.27，用于 23 轮多维线性攻击。
 - cipher_slug: speck
   variant: SPECK128/128
   attack_type: differential
@@ -1578,13 +1669,14 @@ attacks:
   time_log2: null
   data_log2: 29.15
   memory_log2: null
-  probability_log2: null
+  probability_log2: -29.15
   source_slug: doi-10-46586-tosc-v2023-i1-152-191
   year: 2023
   verified: false
   notes: SAT-aided Automatic Search of Boomerang Distinguishers for ARX Ciphers. 模型=single-key;
     family=None; claim=estimate; 出处=SAT-aided Automatic Search of Boomerang Distinguishers
-    for ARX Ciphers. CryptArena 索引记录，数值需按原文复核。
+    for ARX Ciphers. CryptArena 索引记录，数值需按原文复核。 | 区分器指标：10 轮 boomerang 特征概率 2^-29.15（SAT
+    搜索论文）。
 - cipher_slug: speck
   variant: SPECK32/64
   attack_type: differential
@@ -1649,18 +1741,70 @@ attacks:
     模型=single-key; family=None; claim=record; 出处=Enhancing Differential-Neural Cryptanalysis.
     CryptArena 索引记录，数值需按原文复核。
 - cipher_slug: speck
+  variant: SPECK48/72
+  attack_type: differential
+  model: single-key
+  rounds_broken: 16
+  total_rounds: 22
+  time_log2: 71.8
+  data_log2: 47.8
+  memory_log2: 22
+  source_slug: ling2016automatic
+  year: 2016
+  verified: true
+  notes: Wikipedia 最佳攻击表：16/22 轮差分，2^71.8 时间、2^47.8 数据、2^22 存储。
+- cipher_slug: speck
+  variant: SPECK48/96
+  attack_type: differential
+  model: single-key
+  rounds_broken: 17
+  total_rounds: 23
+  time_log2: 95.8
+  data_log2: 47.8
+  memory_log2: 22
+  source_slug: ling2016automatic
+  year: 2016
+  verified: true
+  notes: Wikipedia 最佳攻击表：17/23 轮差分，2^95.8 时间、2^47.8 数据、2^22 存储。
+- cipher_slug: speck
   variant: SPECK64/128
   attack_type: differential
   model: single-key
   rounds_broken: 20
   total_rounds: 27
-  time_log2: null
-  data_log2: null
-  memory_log2: null
-  source_slug: cryptool2021
-  year: 2021
-  verified: false
-  notes: CrypTool/SageMath 教材汇总：20/27 轮差分；复杂度与原文出处待补。
+  time_log2: 125.56
+  data_log2: 61.56
+  memory_log2: 22
+  source_slug: ling2016automatic
+  year: 2016
+  verified: true
+  notes: Wikipedia 最佳攻击表：20/27 轮差分，2^125.56 时间、2^61.56 数据、2^22 存储。
+- cipher_slug: speck
+  variant: SPECK96/144
+  attack_type: differential
+  model: single-key
+  rounds_broken: 21
+  total_rounds: 29
+  time_log2: 143.94
+  data_log2: 95.94
+  memory_log2: 22
+  source_slug: ling2016automatic
+  year: 2016
+  verified: true
+  notes: Wikipedia 最佳攻击表：21/29 轮差分，2^143.94 时间、2^95.94 数据、2^22 存储。
+- cipher_slug: speck
+  variant: SPECK96/96
+  attack_type: differential
+  model: single-key
+  rounds_broken: 20
+  total_rounds: 28
+  time_log2: 95.94
+  data_log2: 95.94
+  memory_log2: 22
+  source_slug: ling2016automatic
+  year: 2016
+  verified: true
+  notes: Wikipedia 最佳攻击表：20/28 轮差分，2^95.94 时间、2^95.94 数据、2^22 存储。
 - cipher_slug: trivium
   variant: Trivium
   attack_type: cube
@@ -1827,13 +1971,13 @@ attacks:
   time_log2: 115.9
   data_log2: 120.6
   memory_log2: null
-  probability_log2: null
+  probability_log2: -124.0
   source_slug: doi-10-46586-tosc-v2022-i2-113-140
   year: 2022
   verified: true
   notes: '26-round rectangle attack on WARP. 模型=single-key; family=None; claim=record;
     出处=Automatic Search of Rectangle Attacks on Feistel Ciphers: Application to WARP.
-    CryptArena 索引记录，数值需按原文复核。'
+    CryptArena 索引记录，数值需按原文复核。 | 区分器指标：23 轮 boomerang 区分器概率 2^-124，用于 26 轮矩形攻击。'
 - cipher_slug: zuc
   variant: ZUC-256
   attack_type: differential
