@@ -196,8 +196,23 @@ def _eprint_entry(p: Dict[str, Any]) -> Dict[str, Any]:
     }
 
 
-def search_eprint(query: str, limit: int = 10, require: Optional[List[str]] = None) -> List[Dict[str, Any]]:
-    entries = [_eprint_entry(p) for p in _parse_eprint_results(query, limit)]
+def _since_year(since: Optional[str]) -> Optional[int]:
+    if not since:
+        return None
+    m = re.match(r"^(\d{4})", str(since))
+    return int(m.group(1)) if m else None
+
+
+def _filter_since(entries: List[Dict[str, Any]], since: Optional[str]) -> List[Dict[str, Any]]:
+    year = _since_year(since)
+    if year is None:
+        return entries
+    return [e for e in entries if (e.get("year") or 0) >= year]
+
+
+def search_eprint(query: str, limit: int = 10, require: Optional[List[str]] = None,
+                  since: Optional[str] = None) -> List[Dict[str, Any]]:
+    entries = _filter_since([_eprint_entry(p) for p in _parse_eprint_results(query, limit)], since)
     if require:
         needles = [n for n in require if n]
         kept = []
@@ -312,7 +327,7 @@ def _api_entry(
     }
 
 
-def search_openalex(query: str, limit: int = 10) -> List[Dict[str, Any]]:
+def search_openalex(query: str, limit: int = 10, since: Optional[str] = None) -> List[Dict[str, Any]]:
     """Search OpenAlex (no API key, no captcha)."""
     url = "https://api.openalex.org/works"
     params = {
@@ -320,6 +335,8 @@ def search_openalex(query: str, limit: int = 10) -> List[Dict[str, Any]]:
         "per-page": max(1, min(limit, 50)),
         "mailto": os.environ.get("OPENALEX_MAILTO", "symagent@example.org"),
     }
+    if since:
+        params["filter"] = f"from_publication_date:{since}"
     resp = requests.get(url, params=params, headers=HEADERS, timeout=40)
     resp.raise_for_status()
     out: List[Dict[str, Any]] = []
@@ -360,7 +377,7 @@ def search_openalex(query: str, limit: int = 10) -> List[Dict[str, Any]]:
     return out
 
 
-def search_crossref(query: str, limit: int = 10) -> List[Dict[str, Any]]:
+def search_crossref(query: str, limit: int = 10, since: Optional[str] = None) -> List[Dict[str, Any]]:
     """Search Crossref metadata (DOI registry, no captcha)."""
     url = "https://api.crossref.org/works"
     params = {
@@ -369,6 +386,8 @@ def search_crossref(query: str, limit: int = 10) -> List[Dict[str, Any]]:
         "select": "DOI,title,author,issued,published-print,published-online,created,container-title,URL,abstract,type",
         "mailto": os.environ.get("CROSSREF_MAILTO", "symagent@example.org"),
     }
+    if since:
+        params["filter"] = f"from-pub-date:{since}"
     resp = requests.get(url, params=params, headers=HEADERS, timeout=40)
     resp.raise_for_status()
     out: List[Dict[str, Any]] = []
@@ -408,7 +427,7 @@ def search_crossref(query: str, limit: int = 10) -> List[Dict[str, Any]]:
     return out
 
 
-def search_arxiv(query: str, limit: int = 10) -> List[Dict[str, Any]]:
+def search_arxiv(query: str, limit: int = 10, since: Optional[str] = None) -> List[Dict[str, Any]]:
     """Search arXiv's public Atom API (no captcha)."""
     url = "https://export.arxiv.org/api/query"
     terms = [
@@ -458,10 +477,10 @@ def search_arxiv(query: str, limit: int = 10) -> List[Dict[str, Any]]:
                 notes="arXiv API 自动检索草稿；需人工分类与核验。",
             )
         )
-    return out
+    return _filter_since(out, since)
 
 
-def search_dblp(query: str, limit: int = 10) -> List[Dict[str, Any]]:
+def search_dblp(query: str, limit: int = 10, since: Optional[str] = None) -> List[Dict[str, Any]]:
     """Search DBLP's public JSON API.
 
     DBLP currently serves an anti-bot page to some clients; this function is
@@ -500,10 +519,10 @@ def search_dblp(query: str, limit: int = 10) -> List[Dict[str, Any]]:
                 notes="DBLP 自动检索草稿；需人工分类与核验。",
             )
         )
-    return out
+    return _filter_since(out, since)
 
 
-def search_github(query: str, limit: int = 10) -> List[Dict[str, Any]]:
+def search_github(query: str, limit: int = 10, since: Optional[str] = None) -> List[Dict[str, Any]]:
     """Search GitHub repositories; useful when paper pages are blocked."""
     url = "https://api.github.com/search/repositories"
     headers = {
@@ -513,7 +532,10 @@ def search_github(query: str, limit: int = 10) -> List[Dict[str, Any]]:
     token = os.environ.get("GITHUB_TOKEN")
     if token:
         headers["Authorization"] = f"Bearer {token}"
-    params = {"q": query, "sort": "stars", "order": "desc", "per_page": max(1, min(limit, 30))}
+    q = query
+    if since:
+        q = f"{query} pushed:>={since}"
+    params = {"q": q, "sort": "stars", "order": "desc", "per_page": max(1, min(limit, 30))}
     resp = requests.get(url, headers=headers, params=params, timeout=40)
     if resp.status_code == 403:
         raise RuntimeError(
@@ -679,6 +701,7 @@ def auto_update(
     sources: str = "both",
     require: Optional[List[str]] = None,
     dry_run: bool = False,
+    since: Optional[str] = None,
 ) -> Dict[str, Any]:
     """Search configured sources and append deduplicated drafts to inbox files.
 
@@ -693,6 +716,7 @@ def auto_update(
         "sources": selected,
         "require": require or [],
         "dry_run": dry_run,
+        "since": since,
         "added": {s: 0 for s in selected},
         "errors": [],
     }
@@ -706,11 +730,11 @@ def auto_update(
         for q in queries:
             try:
                 if source == "eprint":
-                    entries.extend(func(q, limit=limit, require=require))
+                    entries.extend(func(q, limit=limit, require=require, since=since))
                 elif source == "github":
-                    entries.extend(func(q, limit=limit))
+                    entries.extend(func(q, limit=limit, since=since))
                 else:
-                    entries.extend(_query_relevance(func(q, limit=limit), q))
+                    entries.extend(_query_relevance(func(q, limit=limit, since=since), q))
             except Exception as exc:  # network / rate limit / HTML change
                 report["errors"].append({"source": source, "query": q, "error": str(exc)})
         entries = _filter_require(entries, require)

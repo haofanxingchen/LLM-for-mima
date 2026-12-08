@@ -30,6 +30,11 @@ def test_crypto_domain_filter():
     )
 
 
+def test_since_filter():
+    entries = [{"year": 2024}, {"year": 2025}, {"year": 2026}, {"year": None}]
+    assert [e["year"] for e in literature._filter_since(entries, "2025-01-01")] == [2025, 2026]
+
+
 def test_query_relevance_drops_single_generic_word():
     entries = [
         {"title": "Differential Cryptanalysis of PRESENT", "abstract": ""},

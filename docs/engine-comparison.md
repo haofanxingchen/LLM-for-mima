@@ -32,6 +32,18 @@ symagent compare --max-rounds 3 --engines sat,cpsat,milp --timeout 30
 
 > 5 轮 SAT 显示 40.262s 是因为 RC2 在中断后完成清理/返回；实际配置 timeout 为 30s。
 
+### 2.1 CP-SAT 扩展到 6–10 轮
+
+| 轮数 | SAT 30s | CP-SAT 状态 | CP-SAT log2 p | 活跃 S 盒 | CP-SAT 用时 |
+| ---: | --- | --- | ---: | ---: | ---: |
+| 6 | timeout | optimal | -24 | 12 | 11.66s |
+| 7 | — | optimal | -28 | 14 | 14.16s |
+| 8 | — | optimal | -32 | 16 | 20.94s |
+| 9 | — | optimal | -36 | 18 | 14.53s |
+| 10 | — | optimal | -41 | 20 | 26.65s |
+
+> 这些是平台复现/扩展结果，不是“首次发现”。在写论文前必须与 PRESENT 原始差分分析和后续文献逐条比对。
+
 ## 3. MILP 交叉验证
 
 MILP 使用“每条 DDT 转移一个 0/1 选择变量”的精确编码：
@@ -54,7 +66,8 @@ MILP 使用“每条 DDT 转移一个 0/1 选择变量”的精确编码：
 1. **1–4 轮 SAT/CP-SAT 结果完全一致**：概率和活跃 S 盒数相同，说明 DDT/pLayer 模型和求解结果可相互验证。
 2. **5 轮 CP-SAT 明显更强**：SAT 在 30s 内未完成，CP-SAT 约 9.3s 求得 2^-20。
 3. **MILP 在 1–2 轮与另外两个后端一致**，但 3 轮开始明显变慢；当前定位是“第三种独立校验/教学后端”，不是默认求解器。
-4. 平台默认 `auto` 走 SAT；大规模/更长轮数可显式用 `--engine cpsat`；需要 MILP 对照时用 `--engine milp`。
+4. **CP-SAT 可稳定扩展到 10 轮**：当前记录为 2^-41、20 个活跃 S 盒、26.65s；SAT 在 6 轮 30s 超时。
+5. 平台默认 `auto` 走 SAT；大规模/更长轮数可显式用 `--engine cpsat`；需要 MILP 对照时用 `--engine milp`。
 
 ## 5. 与论文写作的关系
 

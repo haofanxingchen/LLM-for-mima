@@ -6,7 +6,7 @@ import sys
 from pathlib import Path
 from typing import Any, Dict, Optional
 
-from . import kb, literature
+from . import frontier, kb, literature
 from .analysis.registry import methods, run_search
 from .ciphers import create_cipher, supported
 from .config import DB_PATH, ROOT, load_config
@@ -112,6 +112,7 @@ def cmd_update(args: argparse.Namespace) -> int:
         sources=args.source,
         require=args.require,
         dry_run=args.dry_run,
+        since=args.since,
     )
     print(json.dumps(report, ensure_ascii=False, indent=2))
     for err in report.get("errors", []):
@@ -173,6 +174,25 @@ def cmd_validate(args: argparse.Namespace) -> int:
     if len(warnings) > args.limit:
         print(f"... {len(warnings) - args.limit} more")
     return 1 if errors else 0
+
+
+def cmd_frontier(args: argparse.Namespace) -> int:
+    directions = None
+    if args.query:
+        directions = [(f"custom-{i+1}", q) for i, q in enumerate(args.query)]
+    report = frontier.scan(directions=directions, since=args.since, limit=args.limit)
+    markdown = frontier.to_markdown(report)
+    out = Path(args.out)
+    out.parent.mkdir(parents=True, exist_ok=True)
+    out.write_text(markdown, encoding="utf-8")
+    for direction in report["directions"]:
+        print(f"{direction['slug']:<24} {direction['count']:>3} 条")
+    if report.get("errors"):
+        print(f"errors: {len(report['errors'])}")
+    print(f"wrote {out}")
+    if args.json:
+        print(json.dumps(report, ensure_ascii=False, indent=2))
+    return 0
 
 
 def cmd_stats(args: argparse.Namespace) -> int:
@@ -747,8 +767,17 @@ def build_parser() -> argparse.ArgumentParser:
     )
     up.add_argument("--require", action="append", default=None, help="只保留标题/摘要包含该词的结果；可重复")
     up.add_argument("--dry-run", action="store_true", help="只统计会新增多少条，不写 YAML、不导入")
+    up.add_argument("--since", default=None, help="只要该日期之后的条目，例如 2025-01-01")
     up.add_argument("--ingest", action="store_true", help="更新后立即导入数据库")
     up.set_defaults(func=cmd_update)
+
+    fr = sub.add_parser("frontier", help="按方向扫描最新文献，生成 docs/frontier.md")
+    fr.add_argument("--since", default="2025-01-01")
+    fr.add_argument("--limit", type=int, default=5)
+    fr.add_argument("--query", action="append", default=None, help="自定义方向；可重复")
+    fr.add_argument("--out", default="docs/frontier.md")
+    fr.add_argument("--json", action="store_true")
+    fr.set_defaults(func=cmd_frontier)
 
     sub.add_parser("stats", help="查看数据库统计").set_defaults(func=cmd_stats)
 

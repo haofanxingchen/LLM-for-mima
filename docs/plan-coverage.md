@@ -30,6 +30,8 @@
 - 新增 PRESENT 线性特征搜索 `analysis/present_linear.py`：LAT + pLayer 的 CP-SAT 模型，1–5 轮均求得最优（2^-1..2^-8），带相关性符号与独立复核。
 - 新增 PRESENT 差分 MILP 后端 `analysis/present_milp.py`：DDT 转移选择器 + 二进制状态位，1–2 轮与 SAT/CP-SAT 完全一致；3 轮起明显变慢。
 - 新增文献自助维护：`symagent paper-add` / Web 添加页；`symagent update` 默认从 ePrint + OpenAlex + Crossref + arXiv + GitHub 采集（不接绕过人机验证的爬虫）；`paper-promote` 把草稿提升到 user.yaml；文档 `docs/kb-update.md`。
+- 新增 `symagent frontier`：按 10 个方向扫描 2025+ 文献，生成 `docs/frontier.md`；解读与防重复建议见 `docs/frontier-notes.md`。
+- CP-SAT 差分特征扩展到 10 轮：PRESENT 10 轮 2^-41、20 个活跃 S 盒、26.65s；SAT 6 轮 30s 超时。作为复现/后端比较，不声称新攻击。
 - 新增 TEA/XTEA 参考实现与 7 组公开测试向量；`verified_ciphers` 升到 14，测试向量升到 45/45。
 
 ## 2. 模块一：文献 A–K
