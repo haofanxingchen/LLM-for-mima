@@ -1,0 +1,82 @@
+attacks:
+  - cipher_slug: sha1
+    variant: SHA-1
+    attack_type: collision
+    model: public-message
+    distinguisher_rounds: null
+    rounds_broken: 80
+    total_rounds: 80
+    time_log2: 63.1
+    data_log2: null
+    memory_log2: null
+    probability_log2: null
+    source_slug: stevens2017shattered
+    year: 2017
+    verified: true
+    notes: "SHAttered：首个完整 SHA-1 碰撞，约 2^63.1 次压缩函数计算。"
+
+  - cipher_slug: md5
+    variant: MD5
+    attack_type: collision
+    model: public-message
+    distinguisher_rounds: null
+    rounds_broken: 64
+    total_rounds: 64
+    time_log2: 39
+    data_log2: null
+    memory_log2: null
+    probability_log2: null
+    source_slug: wang2004collisions
+    year: 2004
+    verified: false
+    notes: "经典模差分碰撞；2^39 为理论量级估计，实际实现可在更短时间内完成，待按原论文精确核验。"
+
+  - cipher_slug: md5
+    variant: MD5
+    attack_type: second-preimage
+    model: public-message
+    distinguisher_rounds: null
+    rounds_broken: null
+    total_rounds: 64
+    verified: false
+    notes: "待补录：MD5 第二原像/原像最佳记录。"
+
+  - cipher_slug: sha256
+    variant: SHA-256
+    attack_type: collision
+    model: public-message
+    distinguisher_rounds: null
+    rounds_broken: null
+    total_rounds: 64
+    verified: false
+    notes: "待补录：SHA-256 约减步碰撞/原像最佳记录。"
+
+  - cipher_slug: sha256
+    variant: SHA-256
+    attack_type: preimage
+    model: public-message
+    distinguisher_rounds: null
+    rounds_broken: null
+    total_rounds: 64
+    verified: false
+    notes: "待补录：SHA-256 原像攻击记录。"
+
+  - cipher_slug: sm3
+    variant: SM3-256
+    attack_type: collision
+    model: public-message
+    distinguisher_rounds: null
+    rounds_broken: null
+    total_rounds: 64
+    verified: false
+    notes: "待补录：SM3 约减步碰撞/原像最佳记录。"
+
+  - cipher_slug: sha3
+    variant: SHA3-256
+    attack_type: collision
+    model: public-message
+    distinguisher_rounds: null
+    rounds_broken: null
+    total_rounds: 24
+    verified: false
+    notes: "待补录：Keccak/SHA-3 约减轮碰撞/原像记录（按置换轮数计）。"

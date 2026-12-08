@@ -1,0 +1,65 @@
+cipher:
+  slug: speck
+  name: SPECK
+  family: block
+  structure: ARX
+  block_bits: 32
+  key_bits: 64
+  rounds: 22
+  year: 2013
+  standard: "NSA SIMON/SPECK family (ePrint 2013/404)"
+  verified: true
+  description: >-
+    美国国家安全局发布的轻量级 ARX 分组密码族，包含 32/48/64/96/128 比特分组与
+    64..256 比特密钥的十个参数版本。轮函数只使用模 2^n 加法、循环移位和异或，
+    软件实现快且天然规避查表式缓存侧信道。
+  spec:
+    word_bits_note: "n = block_bits / 2；密钥字数为 m = key_bits / n"
+    round_function:
+      - "x = (ROR(x, alpha) + y) mod 2^n XOR k_i"
+      - "y = ROL(y, beta) XOR x"
+    key_schedule:
+      - "l[i+m-1] = (k[i] + ROR(l[i], alpha)) mod 2^n XOR i"
+      - "k[i+1] = ROL(k[i], beta) XOR l[i+m-1]"
+    rotation_constants:
+      "16": [7, 2]
+      "24": [8, 3]
+      "32": [8, 3]
+      "48": [8, 3]
+      "64": [8, 3]
+    rounds_note: "轮数由 (n,m) 决定，见 variants"
+variants:
+  - {name: SPECK32/64, block_bits: 32, key_bits: 64, rounds: 22}
+  - {name: SPECK48/72, block_bits: 48, key_bits: 72, rounds: 22}
+  - {name: SPECK48/96, block_bits: 48, key_bits: 96, rounds: 23}
+  - {name: SPECK64/96, block_bits: 64, key_bits: 96, rounds: 26}
+  - {name: SPECK64/128, block_bits: 64, key_bits: 128, rounds: 27}
+  - {name: SPECK96/96, block_bits: 96, key_bits: 96, rounds: 28}
+  - {name: SPECK96/144, block_bits: 96, key_bits: 144, rounds: 29}
+  - {name: SPECK128/128, block_bits: 128, key_bits: 128, rounds: 32}
+  - {name: SPECK128/192, block_bits: 128, key_bits: 192, rounds: 33}
+  - {name: SPECK128/256, block_bits: 128, key_bits: 256, rounds: 34}
+components:
+  - kind: arx
+    name: SPECK round operators
+    source: "Beaulieu et al., ePrint 2013/404"
+    spec:
+      addition: "modular addition mod 2^n"
+      rotations: "ROR/ROL with alpha,beta depending on n"
+      xor: "bitwise XOR"
+    properties:
+      sbox: false
+      cache_side_channel: "no table lookup"
+test_vectors:
+  - variant: SPECK32/64
+    key_hex: "1918111009080100"
+    plaintext_hex: "6574694c"
+    ciphertext_hex: "a86842f2"
+    source: "NSA SIMON/SPECK implementation guide"
+    verified: true
+  - variant: SPECK64/128
+    key_hex: "1b1a1918131211100b0a090803020100"
+    plaintext_hex: "3b7265747475432d"
+    ciphertext_hex: "8c6fa548454e028b"
+    source: "NSA SIMON/SPECK implementation guide"
+    verified: true

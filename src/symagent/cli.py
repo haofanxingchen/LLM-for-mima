@@ -1,0 +1,339 @@
+from __future__ import annotations
+
+import argparse
+import json
+import sys
+from pathlib import Path
+from typing import Any, Dict, Optional
+
+from . import kb
+from .analysis.registry import methods, run_search
+from .ciphers import create_cipher, supported
+from .config import load_config
+from .db import init_db, jload, query, query_one
+from .research import pipeline
+
+
+def _conn():
+    return init_db()
+
+
+def cmd_init(args: argparse.Namespace) -> int:
+    conn = _conn()
+    stats = kb.ingest_all(conn)
+    print("知识库导入完成：")
+    for k, v in stats.items():
+        print(f"  {k}: {v}")
+    s = kb.stats(conn)
+    print("\n数据库统计：")
+    for k, v in s.items():
+        print(f"  {k}: {v}")
+    return 0
+
+
+def cmd_ingest(args: argparse.Namespace) -> int:
+    conn = _conn()
+    stats = kb.ingest_all(conn)
+    print(json.dumps(stats, ensure_ascii=False, indent=2))
+    return 0
+
+
+def cmd_stats(args: argparse.Namespace) -> int:
+    conn = _conn()
+    print(json.dumps(kb.stats(conn), ensure_ascii=False, indent=2))
+    return 0
+
+
+def cmd_ciphers(args: argparse.Namespace) -> int:
+    conn = _conn()
+    rows = kb.list_ciphers(conn)
+    print(f"{'slug':14} {'name':18} {'family':8} {'structure':12} {'block':>6} {'key':>6} {'rounds':>7}")
+    print("-" * 82)
+    for r in rows:
+        print(
+            f"{r['slug']:14} {r['name'][:18]:18} {str(r.get('family')):8} {str(r.get('structure')):12} "
+            f"{str(r.get('block_bits')):>6} {str(r.get('key_bits')):>6} {str(r.get('rounds')):>7}"
+        )
+    return 0
+
+
+def cmd_cipher(args: argparse.Namespace) -> int:
+    conn = _conn()
+    record = kb.get_cipher(conn, args.slug.lower())
+    if not record:
+        print(f"未找到算法：{args.slug}")
+        return 1
+    print(f"# {record['name']} ({record['slug']})")
+    print(f"结构: {record.get('structure')}  分组: {record.get('block_bits')} bit  密钥: {record.get('key_bits')} bit  轮数: {record.get('rounds')}")
+    print(f"说明: {record.get('description')}")
+    if record["variants"]:
+        print("\n变体：")
+        for v in record["variants"]:
+            print(f"  - {v['name']}: block={v['block_bits']}, key={v['key_bits']}, rounds={v['rounds']}")
+    if record["test_vectors"]:
+        print("\n测试向量：")
+        for tv in record["test_vectors"]:
+            print(f"  - {tv.get('variant') or ''} key={tv.get('key_hex')} pt={tv.get('plaintext_hex')} ct={tv.get('ciphertext_hex')} verified={tv.get('verified')}")
+    if record["attacks"]:
+        print("\n基准攻击记录：")
+        for a in record["attacks"]:
+            print(f"  - {a.get('attack_type')} {a.get('variant') or ''}: broken={a.get('rounds_broken')}/{a.get('total_rounds')} time=2^{a.get('time_log2')} verified={a.get('verified')}")
+    return 0
+
+
+def cmd_methods(args: argparse.Namespace) -> int:
+    print(json.dumps(methods(), ensure_ascii=False, indent=2))
+    return 0
+
+
+def _print_search(result: Dict[str, Any]) -> None:
+    print(f"轮数: {result.get('rounds')}  状态: {result.get('status')}  用时: {result.get('solve_seconds')}s")
+    print(f"活跃 S 盒: {result.get('active_sboxes')}  概率: 2^({result.get('probability_log2')})")
+    print(f"输入差分: {result.get('input_diff')}")
+    print(f"输出差分: {result.get('output_diff')}")
+    if result.get("verification"):
+        print(f"独立复核: {result['verification']}")
+    if result.get("message"):
+        print(f"消息: {result['message']}")
+    for entry in result.get("trail", []):
+        active = sum(1 for s in entry.get("sboxes", []) if s.get("din"))
+        print(f"  round {entry['round']}: in={entry['input_diff']} p={entry['after_p']} active={active}")
+
+
+def cmd_search(args: argparse.Namespace) -> int:
+    result = run_search(args.cipher, args.method, args.rounds, objective=args.objective, timeout=args.timeout)
+    _print_search(result)
+    if args.json:
+        print(json.dumps(result, ensure_ascii=False, indent=2))
+    return 0 if result.get("status") in ("optimal", "feasible") else 2
+
+
+def cmd_research(args: argparse.Namespace) -> int:
+    conn = _conn()
+    exp = pipeline.run_experiment(
+        conn,
+        args.cipher,
+        method=args.method,
+        max_rounds=args.max_rounds,
+        objective=args.objective,
+        timeout=args.timeout,
+        variant=args.variant,
+        name=args.name,
+    )
+    print(f"实验 #{exp['id']} {exp['slug']} 状态={exp['status']}")
+    best = exp.get("best_result") or {}
+    print(f"最佳轮数={best.get('rounds')} active={best.get('active_sboxes')} probability=2^({best.get('probability_log2')})")
+    print(f"报告: {exp.get('report_path')}")
+    bc = exp.get("benchmark_comparison") or {}
+    print(f"基准对比: {bc.get('verdict')} - {bc.get('note')}")
+    return 0
+
+
+def cmd_experiments(args: argparse.Namespace) -> int:
+    conn = _conn()
+    rows = pipeline.list_experiments(conn, args.limit)
+    if not rows:
+        print("还没有实验记录。先运行 `symagent research --cipher present --max-rounds 4`。")
+        return 0
+    for exp in rows:
+        best = exp.get("best_result") or {}
+        print(
+            f"#{exp['id']:>3} {exp['slug']:<42} {exp['status']:<10} "
+            f"best_round={best.get('rounds')} active={best.get('active_sboxes')} "
+            f"prob=2^({best.get('probability_log2')})"
+        )
+    return 0
+
+
+def cmd_experiment(args: argparse.Namespace) -> int:
+    conn = _conn()
+    exp = pipeline.get_experiment(conn, args.ident)
+    if not exp:
+        print(f"未找到实验：{args.ident}")
+        return 1
+    print(json.dumps(
+        {
+            "id": exp["id"],
+            "slug": exp["slug"],
+            "status": exp["status"],
+            "best_result": exp.get("best_result"),
+            "benchmark_comparison": exp.get("benchmark_comparison"),
+            "report_path": exp.get("report_path"),
+        },
+        ensure_ascii=False,
+        indent=2,
+    ))
+    return 0
+
+
+def cmd_verify(args: argparse.Namespace) -> int:
+    conn = _conn()
+    rows = query(conn, "SELECT * FROM test_vectors ORDER BY cipher_slug, id")
+    total = ok = skipped = 0
+    for row in rows:
+        total += 1
+        slug = row["cipher_slug"]
+        variant = row["variant"]
+        if slug not in supported():
+            skipped += 1
+            print(f"SKIP {slug}/{variant}: no reference implementation")
+            continue
+        try:
+            cipher = create_cipher(slug, row["key_hex"], variant)
+            got = cipher.encrypt_hex(row["plaintext_hex"])
+            enc_ok = got.lower() == (row["ciphertext_hex"] or "").lower()
+            dec_ok = cipher.decrypt_hex(row["ciphertext_hex"]) == row["plaintext_hex"].lower()
+        except Exception as exc:
+            print(f"FAIL {slug}/{variant}: {exc}")
+            conn.execute("UPDATE test_vectors SET verified=0 WHERE id=?", (row["id"],))
+            conn.commit()
+            continue
+        good = enc_ok and dec_ok
+        conn.execute("UPDATE test_vectors SET verified=? WHERE id=?", (1 if good else 0, row["id"]))
+        conn.commit()
+        if good:
+            ok += 1
+            print(f"PASS {slug}/{variant or ''}")
+        else:
+            print(f"FAIL {slug}/{variant}: got {got}")
+    print(f"\n{ok}/{total} passed, {skipped} skipped")
+    return 0 if ok + skipped == total else 1
+
+
+def cmd_agent(args: argparse.Namespace) -> int:
+    conn = _conn()
+    from .agent.loop import run_agent, run_offline
+
+    cfg = load_config()
+    has_llm = bool(cfg["llm"].get("api_key") and cfg["llm"].get("model"))
+    if has_llm and not args.offline:
+        result = run_agent(conn, args.goal, max_tool_rounds=args.max_tool_rounds)
+    else:
+        if not args.offline:
+            print("未配置 LLM（SYMAGENT_LLM_API_KEY / SYMAGENT_LLM_MODEL），切换到离线研究循环。")
+        result = run_offline(conn, args.cipher, args.max_rounds, args.objective, args.timeout)
+    print(result.get("summary", ""))
+    print(f"status={result.get('status')}")
+    return 0 if result.get("status") == "completed" else 1
+
+
+def cmd_web(args: argparse.Namespace) -> int:
+    from .web.app import run_server
+
+    run_server(host=args.host, port=args.port, debug=args.debug)
+    return 0
+
+
+def cmd_mcp(args: argparse.Namespace) -> int:
+    from .mcp_server import main as mcp_main
+
+    mcp_main()
+    return 0
+
+
+def cmd_demo(args: argparse.Namespace) -> int:
+    conn = _conn()
+    print("[1/3] 导入知识库 ...")
+    kb.ingest_all(conn)
+    print("[2/3] 校验参考实现 ...")
+    from .ciphers import create_cipher as _create
+
+    rows = query(conn, "SELECT * FROM test_vectors")
+    for row in rows:
+        if row["cipher_slug"] not in supported():
+            continue
+        try:
+            cipher = _create(row["cipher_slug"], row["key_hex"], row["variant"])
+            got = cipher.encrypt_hex(row["plaintext_hex"])
+            good = got.lower() == (row["ciphertext_hex"] or "").lower()
+            conn.execute("UPDATE test_vectors SET verified=? WHERE id=?", (1 if good else 0, row["id"]))
+        except Exception:
+            conn.execute("UPDATE test_vectors SET verified=0 WHERE id=?", (row["id"],))
+    conn.commit()
+    print("[3/3] 运行 PRESENT 差分特征自动研究 ...")
+    exp = pipeline.run_experiment(conn, "present", "differential", max_rounds=args.max_rounds, timeout=args.timeout)
+    best = exp.get("best_result") or {}
+    print(f"\n完成。实验 #{exp['id']}，最佳 {best.get('rounds')} 轮，active={best.get('active_sboxes')}，"
+          f"概率=2^({best.get('probability_log2')})")
+    print(f"报告：{exp.get('report_path')}")
+    print("启动面板：symagent web")
+    return 0
+
+
+def build_parser() -> argparse.ArgumentParser:
+    p = argparse.ArgumentParser(prog="symagent", description="SymAgent 对称密码自动研究平台")
+    sub = p.add_subparsers(dest="command", required=True)
+
+    sub.add_parser("init", help="初始化数据库并导入知识库").set_defaults(func=cmd_init)
+    sub.add_parser("ingest", help="重新导入 kb/ 下的 YAML 资料").set_defaults(func=cmd_ingest)
+    sub.add_parser("stats", help="查看数据库统计").set_defaults(func=cmd_stats)
+    sub.add_parser("ciphers", help="列出算法").set_defaults(func=cmd_ciphers)
+    sub.add_parser("methods", help="查看已实现/计划中的搜索方法").set_defaults(func=cmd_methods)
+
+    c = sub.add_parser("cipher", help="查看一个算法的结构化档案")
+    c.add_argument("slug")
+    c.set_defaults(func=cmd_cipher)
+
+    s = sub.add_parser("search", help="运行一次指定轮数的搜索")
+    s.add_argument("--cipher", default="present")
+    s.add_argument("--method", default="differential")
+    s.add_argument("--rounds", type=int, required=True)
+    s.add_argument("--objective", choices=["weight", "active"], default="weight")
+    s.add_argument("--timeout", type=float, default=60.0)
+    s.add_argument("--json", action="store_true")
+    s.set_defaults(func=cmd_search)
+
+    r = sub.add_parser("research", help="运行一个完整的、写入数据库的研究实验")
+    r.add_argument("--cipher", default="present")
+    r.add_argument("--method", default="differential")
+    r.add_argument("--max-rounds", type=int, default=4)
+    r.add_argument("--objective", choices=["weight", "active"], default="weight")
+    r.add_argument("--timeout", type=float, default=30.0)
+    r.add_argument("--variant", default=None)
+    r.add_argument("--name", default=None)
+    r.set_defaults(func=cmd_research)
+
+    e = sub.add_parser("experiments", help="列出实验")
+    e.add_argument("--limit", type=int, default=20)
+    e.set_defaults(func=cmd_experiments)
+
+    e2 = sub.add_parser("experiment", help="查看实验详情")
+    e2.add_argument("ident")
+    e2.set_defaults(func=cmd_experiment)
+
+    sub.add_parser("verify", help="用测试向量校验参考实现").set_defaults(func=cmd_verify)
+
+    a = sub.add_parser("agent", help="运行工具调用型研究智能体")
+    a.add_argument("--goal", default="对 PRESENT 运行 1..4 轮差分特征搜索，复核结果并写入实验库。")
+    a.add_argument("--cipher", default="present")
+    a.add_argument("--max-rounds", type=int, default=4)
+    a.add_argument("--objective", choices=["weight", "active"], default="weight")
+    a.add_argument("--timeout", type=float, default=30.0)
+    a.add_argument("--offline", action="store_true")
+    a.add_argument("--max-tool-rounds", type=int, default=12)
+    a.set_defaults(func=cmd_agent)
+
+    w = sub.add_parser("web", help="启动 Web 面板")
+    w.add_argument("--host", default="127.0.0.1")
+    w.add_argument("--port", type=int, default=8000)
+    w.add_argument("--debug", action="store_true")
+    w.set_defaults(func=cmd_web)
+
+    sub.add_parser("mcp", help="启动 MCP stdio server（供 OpenCode/Codex 调用）").set_defaults(func=cmd_mcp)
+
+    d = sub.add_parser("demo", help="一键演示：导入 + 校验 + 跑一个实验")
+    d.add_argument("--max-rounds", type=int, default=4)
+    d.add_argument("--timeout", type=float, default=30.0)
+    d.set_defaults(func=cmd_demo)
+
+    return p
+
+
+def main(argv: Optional[list[str]] = None) -> int:
+    parser = build_parser()
+    args = parser.parse_args(argv)
+    return int(args.func(args))
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block title %}报告 · {{ exp.slug }}{% endblock %}
+{% block content %}
+<p class="small muted"><a href="{{ url_for('experiment_detail', ident=exp.id) }}">← 返回实验</a></p>
+<h1>实验报告</h1>
+<p class="mono small muted">{{ exp.report_path }}</p>
+<div class="card">
+  <pre style="white-space: pre-wrap; border: 0; background: transparent; padding: 0;">{{ markdown }}</pre>
+</div>
+{% endblock %}

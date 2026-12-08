@@ -1,0 +1,160 @@
+from __future__ import annotations
+
+from pathlib import Path
+from typing import Any, Dict
+
+from flask import Flask, abort, g, jsonify, render_template, request
+
+from .. import kb
+from ..analysis.registry import methods
+from ..config import load_config
+from ..db import connect, init_db, jload, query
+from ..research import pipeline
+
+
+def create_app() -> Flask:
+    app = Flask(__name__, template_folder="templates", static_folder="static")
+    cfg = load_config()
+
+    def get_db():
+        if "db" not in g:
+            g.db = init_db()
+        return g.db
+
+    @app.teardown_appcontext
+    def close_db(exc):
+        db = g.pop("db", None)
+        if db is not None:
+            db.close()
+
+    @app.template_filter("json_pretty")
+    def json_pretty(value):
+        import json
+
+        return json.dumps(value, ensure_ascii=False, indent=2)
+
+    @app.context_processor
+    def inject_globals():
+        return {"platform_name": cfg["platform"]["name"], "platform_version": cfg["platform"]["version"]}
+
+    @app.route("/")
+    def index():
+        conn = get_db()
+        stats = kb.stats(conn)
+        recent = pipeline.list_experiments(conn, 6)
+        task_rows = query(conn, "SELECT status, COUNT(*) AS n FROM tasks GROUP BY status")
+        task_stats = {r["status"]: r["n"] for r in task_rows}
+        families = query(conn, "SELECT family, COUNT(*) AS n FROM ciphers GROUP BY family ORDER BY n DESC")
+        return render_template(
+            "index.html",
+            stats=stats,
+            recent=recent,
+            task_stats=task_stats,
+            families=[dict(r) for r in families],
+            methods=methods(),
+        )
+
+    @app.route("/ciphers")
+    def ciphers():
+        conn = get_db()
+        rows = kb.list_ciphers(conn)
+        return render_template("ciphers.html", ciphers=rows)
+
+    @app.route("/ciphers/<slug>")
+    def cipher_detail(slug: str):
+        conn = get_db()
+        record = kb.get_cipher(conn, slug)
+        if not record:
+            abort(404)
+        return render_template("cipher_detail.html", cipher=record)
+
+    @app.route("/literature")
+    def literature():
+        conn = get_db()
+        category = request.args.get("category", "").strip()
+        if category:
+            papers = query(
+                conn,
+                "SELECT * FROM papers WHERE category=? OR subcategory=? ORDER BY category, subcategory, year",
+                (category, category),
+            )
+        else:
+            papers = query(conn, "SELECT * FROM papers ORDER BY category, subcategory, year")
+        cats = query(conn, "SELECT DISTINCT category FROM papers WHERE category IS NOT NULL ORDER BY category")
+        return render_template("literature.html", papers=[dict(r) for r in papers], categories=[r["category"] for r in cats], selected=category)
+
+    @app.route("/benchmarks")
+    def benchmarks():
+        conn = get_db()
+        rows = query(
+            conn,
+            "SELECT a.*, c.name AS cipher_name FROM attacks a "
+            "LEFT JOIN ciphers c ON c.slug=a.cipher_slug "
+            "ORDER BY a.cipher_slug, a.attack_type, a.rounds_broken DESC",
+        )
+        return render_template("benchmarks.html", attacks=[dict(r) for r in rows])
+
+    @app.route("/experiments")
+    def experiments():
+        conn = get_db()
+        rows = pipeline.list_experiments(conn, 100)
+        return render_template("experiments.html", experiments=rows)
+
+    @app.route("/experiments/<ident>")
+    def experiment_detail(ident: str):
+        conn = get_db()
+        exp = pipeline.get_experiment(conn, ident)
+        if not exp:
+            abort(404)
+        return render_template("experiment_detail.html", exp=exp)
+
+    @app.route("/experiments/<int:exp_id>/report")
+    def experiment_report(exp_id: int):
+        conn = get_db()
+        exp = pipeline.get_experiment(conn, str(exp_id))
+        if not exp or not exp.get("report_path"):
+            abort(404)
+        path = Path(exp["report_path"])
+        if not path.exists():
+            abort(404)
+        return render_template("report.html", exp=exp, markdown=path.read_text(encoding="utf-8"))
+
+    @app.route("/tasks")
+    def tasks():
+        conn = get_db()
+        rows = [dict(r) for r in query(conn, "SELECT * FROM tasks ORDER BY module, priority, slug")]
+        grouped: Dict[str, list] = {}
+        for row in rows:
+            grouped.setdefault(row.get("module") or "other", []).append(row)
+        return render_template("tasks.html", grouped=grouped, total=len(rows))
+
+    @app.route("/api/stats")
+    def api_stats():
+        return jsonify(kb.stats(get_db()))
+
+    @app.route("/api/ciphers")
+    def api_ciphers():
+        return jsonify(kb.list_ciphers(get_db()))
+
+    @app.route("/api/experiments")
+    def api_experiments():
+        return jsonify(pipeline.list_experiments(get_db(), int(request.args.get("limit", 20))))
+
+    @app.route("/api/search")
+    def api_search():
+        q = request.args.get("q", "").strip()
+        if not q:
+            return jsonify({"error": "missing q"}), 400
+        return jsonify(kb.search(get_db(), q))
+
+    @app.route("/health")
+    def health():
+        return jsonify({"ok": True, "platform": cfg["platform"]["name"]})
+
+    return app
+
+
+def run_server(host: str = "127.0.0.1", port: int = 8000, debug: bool = False) -> None:
+    app = create_app()
+    print(f"SymAgent dashboard: http://{host}:{port}")
+    app.run(host=host, port=port, debug=debug, use_reloader=False)

@@ -1,0 +1,27 @@
+cipher:
+  slug: grain-128aead
+  name: Grain-128AEAD
+  family: aead
+  structure: LFSR/NFSR
+  block_bits: 0
+  key_bits: 128
+  rounds: 256
+  year: 2018
+  standard: "NIST LWC round-2 candidate"
+  verified: false
+  description: >-
+    基于 Grain-128 的认证加密算法，128 比特密钥、96 比特 IV，128 比特 LFSR 与
+    128 比特 NFSR 组成 256 比特状态，使用预输出函数生成密钥流并计算 64 比特认证标签。
+  spec:
+    key_bits: 128
+    iv_bits: 96
+    state_bits: 256
+    lfsr_bits: 128
+    nfsr_bits: 128
+    tag_bits: 64
+    init_clocks: 256
+    output: "1 比特密钥流/拍；认证阶段复用状态"
+variants:
+  - {name: Grain-128AEADv2, block_bits: 0, key_bits: 128, rounds: 256}
+components: []
+test_vectors: []

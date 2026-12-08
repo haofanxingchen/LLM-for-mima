@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block title %}基准库 · {{ platform_name }}{% endblock %}
+{% block content %}
+<h1>最佳攻击记录基准库</h1>
+<p>统一记录攻击类型、攻击模型、区分器/攻破轮数、时间/数据/存储复杂度（以 2 的幂次表示）与出处。未核验记录明确标记。</p>
+
+<div class="table-wrap">
+  <table>
+    <thead>
+      <tr><th>算法</th><th>变体</th><th>攻击</th><th>模型</th><th>区分器</th><th>攻破/总轮</th><th>Time</th><th>Data</th><th>Memory</th><th>出处</th><th>状态</th></tr>
+    </thead>
+    <tbody>
+    {% for a in attacks %}
+      <tr>
+        <td><a href="{{ url_for('cipher_detail', slug=a.cipher_slug) }}">{{ a.cipher_name or a.cipher_slug }}</a></td>
+        <td class="small">{{ a.variant or '-' }}</td>
+        <td>{{ a.attack_type }}</td>
+        <td class="small">{{ a.model or '-' }}</td>
+        <td>{{ a.distinguisher_rounds or '-' }}</td>
+        <td>{{ a.rounds_broken or '-' }} / {{ a.total_rounds or '-' }}</td>
+        <td>{% if a.time_log2 is not none %}2^{{ a.time_log2 }}{% else %}-{% endif %}</td>
+        <td>{% if a.data_log2 is not none %}2^{{ a.data_log2 }}{% else %}-{% endif %}</td>
+        <td>{% if a.memory_log2 is not none %}2^{{ a.memory_log2 }}{% else %}-{% endif %}</td>
+        <td class="small">{{ a.source_slug or '-' }} ({{ a.year or '-' }})</td>
+        <td>{% if a.verified %}<span class="badge good">verified</span>{% else %}<span class="badge warn">待核验</span>{% endif %}</td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

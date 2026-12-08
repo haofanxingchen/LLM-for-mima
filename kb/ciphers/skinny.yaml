@@ -1,0 +1,39 @@
+cipher:
+  slug: skinny
+  name: SKINNY
+  family: block
+  structure: SPN (tweakeable)
+  block_bits: 64
+  key_bits: 128
+  rounds: 36
+  year: 2016
+  standard: "CRYPTO 2016"
+  verified: false
+  description: >-
+    轻量级可调分组密码族，采用 4 比特 S 盒、轻量级线性层与可调密钥（tweak）。
+    SKINNY-64/128 常用于轻量级认证加密与 Hash 设计（如 Romulus、SKINNY-Hash）。
+  spec:
+    round_function:
+      - "SubCells: 16 个并行 4 比特 S 盒"
+      - "AddConstants: 6 比特 LFSR 生成的轮常数"
+      - "AddKey: 密钥与 tweak 交替加入"
+      - "ShiftRows: 第一行不移、其余行按 1/2/3 格循环移位"
+      - "MixColumns: 每列左乘二进制矩阵"
+    key_schedule_note: "tweak 与密钥按 16 比特字交替注入；详见 CRYPTO 2016 论文"
+    rounds_note: "SKINNY-64/64=32, 64/128=36, 128/128=40, 128/256=48"
+variants:
+  - {name: SKINNY-64/64, block_bits: 64, key_bits: 64, rounds: 32}
+  - {name: SKINNY-64/128, block_bits: 64, key_bits: 128, rounds: 36}
+  - {name: SKINNY-128/128, block_bits: 128, key_bits: 128, rounds: 40}
+  - {name: SKINNY-128/256, block_bits: 128, key_bits: 256, rounds: 48}
+components:
+  - kind: sbox
+    name: SKINNY S-box
+    source: "Beierle et al., CRYPTO 2016"
+    spec:
+      bits: 4
+      table: [12, 6, 9, 0, 1, 10, 2, 11, 3, 8, 5, 13, 4, 14, 7, 15]
+    properties:
+      differential_uniformity: 4
+      algebraic_degree: 3
+test_vectors: []

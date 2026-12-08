@@ -1,0 +1,140 @@
+templates:
+  - slug: cryptosmt
+    name: CryptoSMT
+    category: sat-smt
+    language: Python
+    solver: "CryptoMiniSat / STP / Boolector / Bitwuzla"
+    description: "对称密码 SAT/SMT 自动化分析框架，支持最优差分/线性路径搜索、概率估计与 Hash 原像搜索。"
+    repo_url: "https://github.com/kste/cryptosmt"
+    path: "external/cryptosmt"
+    tags: ["SAT", "SMT", "differential", "linear", "reference"]
+
+  - slug: claasp
+    name: CLAASP
+    category: sat-smt-milp-cp
+    language: Python
+    solver: "MILP / SAT / SMT / CP"
+    description: "对称密码自动化分析库，可从算法描述自动生成差分、线性、不可能差分模型，并调用多种求解器。"
+    repo_url: "https://github.com/ranea/CLAASP"
+    path: "external/claasp"
+    tags: ["MILP", "SAT", "SMT", "CP", "model-generation"]
+
+  - slug: yaarx
+    name: YAARX
+    category: arx
+    language: C / Python
+    solver: "custom"
+    description: "ARX 密码差分分析工具箱，包含模加差分概率、Lipmaa-Moriai 算法与路径搜索工具。"
+    repo_url: "https://github.com/vesselinv/yaarx"
+    path: "external/yaarx"
+    tags: ["ARX", "modular addition", "differential"]
+
+  - slug: grain-of-salt
+    name: Grain of Salt
+    category: stream-cipher
+    language: C
+    solver: "CryptoMiniSat"
+    description: "面向流密码的 SAT 建模工具，可自动生成 Grain、Trivium、Bivium 等算法的 SAT 实例。"
+    repo_url: "https://github.com/msoos/grain-of-salt"
+    path: "external/grain-of-salt"
+    tags: ["stream cipher", "SAT", "Trivium", "Grain"]
+
+  - slug: tools-for-cryptanalysis
+    name: Tools-for-Cryptanalysis
+    category: index
+    language: "mixed"
+    solver: "mixed"
+    description: "密码分析工具索引，汇总 CryptoSMT、YAARX、Grain of Salt、SIMON/SPECK 分析等开源项目。"
+    repo_url: "https://github.com/Deadlyelder/Tools-for-Cryptanalysis"
+    path: "external/tools-for-cryptanalysis"
+    tags: ["index", "tools", "cryptanalysis"]
+
+  - slug: pysat
+    name: PySAT
+    category: sat
+    language: Python
+    solver: "MiniSat / Glucose / CaDiCaL / CryptoMiniSat"
+    description: "Python SAT 工具包，提供增量求解、基数约束、MaxSAT（RC2）等接口；本平台 PRESENT 模型使用 PySAT + RC2。"
+    repo_url: "https://github.com/pysathq/pysat"
+    path: "installed"
+    tags: ["SAT", "MaxSAT", "Python", "implemented"]
+
+  - slug: ortools
+    name: OR-Tools
+    category: milp-cp
+    language: Python / C++
+    solver: "GLOP / CP-SAT / SCIP"
+    description: "Google 开源运筹优化库，可用于 MILP/CP 差分与线性路径建模；平台后续 MILP 模块的候选后端。"
+    repo_url: "https://github.com/google/or-tools"
+    path: "planned"
+    tags: ["MILP", "CP", "Python", "planned"]
+
+  - slug: minizinc
+    name: MiniZinc
+    category: cp
+    language: "MiniZinc"
+    solver: "Chuffed / OR-Tools / Gecode"
+    description: "声明式约束建模语言，适合把 S 盒/线性层传播规则写成约束模型。"
+    repo_url: "https://github.com/MiniZinc/MiniZincIDE"
+    path: "planned"
+    tags: ["CP", "MiniZinc", "planned"]
+
+  - slug: nsa-simon-speck
+    name: NSA SIMON/SPECK Reference
+    category: cipher-reference
+    language: C
+    solver: "none"
+    description: "SIMON/SPECK 官方参考实现与测试向量，平台 SPECK 实现已按该向量验证。"
+    repo_url: "https://github.com/nsacyber/simon-speck"
+    path: "reference"
+    tags: ["SIMON", "SPECK", "test vectors"]
+
+  - slug: pycryptodome
+    name: PyCryptodome
+    category: cipher-reference
+    language: Python
+    solver: "none"
+    description: "AES 等标准算法的成熟实现，平台用其做 AES 参考实现与测试向量校验。"
+    repo_url: "https://github.com/Legrandin/pycryptodome"
+    path: "installed"
+    tags: ["AES", "reference", "implemented"]
+
+  - slug: opencode
+    name: OpenCode
+    category: agent-runtime
+    language: TypeScript
+    solver: "LLM tools"
+    description: "开源编码智能体运行时；本平台的工具注册、事件日志、工作区沙箱设计参考其交互模式。"
+    repo_url: "https://github.com/sst/opencode"
+    path: "reference"
+    tags: ["agent", "tool calling", "coding agent"]
+
+  - slug: codex-cli
+    name: OpenAI Codex CLI
+    category: agent-runtime
+    language: Rust / TypeScript
+    solver: "LLM tools"
+    description: "OpenAI 的本地编码智能体；本平台的“规划-执行-复核-记录”循环参考其工具调用与沙箱思路。"
+    repo_url: "https://github.com/openai/codex"
+    path: "reference"
+    tags: ["agent", "tool calling", "coding agent"]
+
+  - slug: ai-scientist
+    name: The AI Scientist
+    category: research-agent
+    language: Python
+    solver: "LLM"
+    description: "端到端自动科研流水线（想法-实验-写作-评审），用于对照本平台的研究循环设计。"
+    repo_url: "https://github.com/SakanaAI/AI-Scientist"
+    path: "reference"
+    tags: ["auto research", "LLM", "pipeline"]
+
+  - slug: agent-laboratory
+    name: Agent Laboratory
+    category: research-agent
+    language: Python
+    solver: "LLM"
+    description: "三阶段科研助手（文献-实验-报告），强调 human-in-the-loop 与可复现实验记录。"
+    repo_url: "https://github.com/SamuelSchmidgall/AgentLaboratory"
+    path: "reference"
+    tags: ["auto research", "LLM", "literature review"]

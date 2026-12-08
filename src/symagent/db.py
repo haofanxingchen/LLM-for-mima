@@ -1,0 +1,241 @@
+from __future__ import annotations
+
+import json
+import sqlite3
+from contextlib import contextmanager
+from datetime import datetime, timezone
+from pathlib import Path
+from typing import Any, Dict, Iterable, Iterator, List, Optional
+
+from .config import DB_PATH
+
+SCHEMA = """
+PRAGMA journal_mode=WAL;
+PRAGMA foreign_keys=ON;
+
+CREATE TABLE IF NOT EXISTS papers (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    slug TEXT UNIQUE NOT NULL,
+    title TEXT NOT NULL,
+    authors TEXT,
+    year INTEGER,
+    venue TEXT,
+    category TEXT,
+    subcategory TEXT,
+    abstract TEXT,
+    url TEXT,
+    file_path TEXT,
+    tags TEXT,
+    status TEXT DEFAULT 'seed',
+    notes TEXT,
+    created_at TEXT DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE TABLE IF NOT EXISTS ciphers (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    slug TEXT UNIQUE NOT NULL,
+    name TEXT NOT NULL,
+    family TEXT,
+    structure TEXT,
+    block_bits INTEGER,
+    key_bits INTEGER,
+    rounds INTEGER,
+    year INTEGER,
+    standard TEXT,
+    description TEXT,
+    spec_json TEXT,
+    verified INTEGER DEFAULT 0,
+    created_at TEXT DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE TABLE IF NOT EXISTS cipher_variants (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    cipher_slug TEXT NOT NULL,
+    name TEXT NOT NULL,
+    block_bits INTEGER,
+    key_bits INTEGER,
+    rounds INTEGER,
+    notes TEXT,
+    UNIQUE(cipher_slug, name)
+);
+
+CREATE TABLE IF NOT EXISTS components (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    cipher_slug TEXT NOT NULL,
+    kind TEXT NOT NULL,
+    name TEXT NOT NULL,
+    spec_json TEXT,
+    properties_json TEXT,
+    source TEXT
+);
+
+CREATE TABLE IF NOT EXISTS test_vectors (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    cipher_slug TEXT NOT NULL,
+    variant TEXT,
+    key_hex TEXT,
+    plaintext_hex TEXT,
+    ciphertext_hex TEXT,
+    iv_hex TEXT,
+    source TEXT,
+    verified INTEGER DEFAULT 0,
+    notes TEXT
+);
+
+CREATE TABLE IF NOT EXISTS attacks (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    cipher_slug TEXT NOT NULL,
+    variant TEXT,
+    attack_type TEXT,
+    model TEXT,
+    distinguisher_rounds INTEGER,
+    rounds_broken INTEGER,
+    total_rounds INTEGER,
+    time_log2 REAL,
+    data_log2 REAL,
+    memory_log2 REAL,
+    probability_log2 REAL,
+    source_slug TEXT,
+    year INTEGER,
+    verified INTEGER DEFAULT 0,
+    notes TEXT
+);
+
+CREATE TABLE IF NOT EXISTS code_templates (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    slug TEXT UNIQUE NOT NULL,
+    name TEXT NOT NULL,
+    category TEXT,
+    language TEXT,
+    solver TEXT,
+    description TEXT,
+    repo_url TEXT,
+    path TEXT,
+    tags TEXT
+);
+
+CREATE TABLE IF NOT EXISTS experiments (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    slug TEXT UNIQUE NOT NULL,
+    name TEXT NOT NULL,
+    cipher_slug TEXT NOT NULL,
+    variant TEXT,
+    method TEXT,
+    objective TEXT,
+    target_rounds INTEGER,
+    status TEXT DEFAULT 'running',
+    config_json TEXT,
+    best_result_json TEXT,
+    benchmark_json TEXT,
+    report_path TEXT,
+    started_at TEXT,
+    finished_at TEXT,
+    notes TEXT
+);
+
+CREATE TABLE IF NOT EXISTS runs (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    experiment_id INTEGER NOT NULL,
+    round_index INTEGER,
+    status TEXT,
+    objective_value REAL,
+    result_json TEXT,
+    artifact_path TEXT,
+    log TEXT,
+    created_at TEXT DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY(experiment_id) REFERENCES experiments(id) ON DELETE CASCADE
+);
+
+CREATE TABLE IF NOT EXISTS results (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    experiment_id INTEGER NOT NULL,
+    run_id INTEGER,
+    metric TEXT NOT NULL,
+    value REAL,
+    unit TEXT,
+    verified INTEGER DEFAULT 0,
+    details_json TEXT,
+    FOREIGN KEY(experiment_id) REFERENCES experiments(id) ON DELETE CASCADE,
+    FOREIGN KEY(run_id) REFERENCES runs(id) ON DELETE CASCADE
+);
+
+CREATE TABLE IF NOT EXISTS events (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    experiment_id INTEGER,
+    role TEXT,
+    message TEXT,
+    payload_json TEXT,
+    created_at TEXT DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY(experiment_id) REFERENCES experiments(id) ON DELETE CASCADE
+);
+
+CREATE TABLE IF NOT EXISTS tasks (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    slug TEXT UNIQUE NOT NULL,
+    title TEXT NOT NULL,
+    module TEXT,
+    category TEXT,
+    priority TEXT,
+    status TEXT DEFAULT 'todo',
+    owner TEXT,
+    deliverable TEXT,
+    notes TEXT
+);
+
+CREATE INDEX IF NOT EXISTS idx_attacks_cipher ON attacks(cipher_slug, attack_type);
+CREATE INDEX IF NOT EXISTS idx_papers_category ON papers(category, subcategory);
+CREATE INDEX IF NOT EXISTS idx_runs_experiment ON runs(experiment_id);
+CREATE INDEX IF NOT EXISTS idx_results_experiment ON results(experiment_id);
+CREATE INDEX IF NOT EXISTS idx_events_experiment ON events(experiment_id);
+"""
+
+
+def utcnow() -> str:
+    return datetime.now(timezone.utc).isoformat(timespec="seconds")
+
+
+def connect(path: Optional[Path] = None) -> sqlite3.Connection:
+    db_path = Path(path or DB_PATH)
+    db_path.parent.mkdir(parents=True, exist_ok=True)
+    conn = sqlite3.connect(str(db_path))
+    conn.row_factory = sqlite3.Row
+    conn.execute("PRAGMA foreign_keys=ON")
+    return conn
+
+
+def init_db(path: Optional[Path] = None) -> sqlite3.Connection:
+    conn = connect(path)
+    conn.executescript(SCHEMA)
+    conn.commit()
+    return conn
+
+
+def query(conn: sqlite3.Connection, sql: str, params: Iterable[Any] = ()) -> List[sqlite3.Row]:
+    return list(conn.execute(sql, tuple(params)))
+
+
+def query_one(conn: sqlite3.Connection, sql: str, params: Iterable[Any] = ()) -> Optional[sqlite3.Row]:
+    return conn.execute(sql, tuple(params)).fetchone()
+
+
+def jdump(value: Any) -> str:
+    return json.dumps(value, ensure_ascii=False, indent=2, sort_keys=False)
+
+
+def jload(value: Optional[str], default: Any = None) -> Any:
+    if not value:
+        return default
+    try:
+        return json.loads(value)
+    except json.JSONDecodeError:
+        return default
+
+
+@contextmanager
+def transaction(conn: sqlite3.Connection) -> Iterator[sqlite3.Connection]:
+    try:
+        yield conn
+        conn.commit()
+    except Exception:
+        conn.rollback()
+        raise

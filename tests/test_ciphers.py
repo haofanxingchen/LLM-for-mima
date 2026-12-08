@@ -1,0 +1,37 @@
+from symagent.ciphers import create_cipher
+
+
+def test_aes_fips197():
+    c = create_cipher("aes", "000102030405060708090a0b0c0d0e0f")
+    assert c.encrypt_hex("00112233445566778899aabbccddeeff") == "69c4e0d86a7b0430d8cdb78070b4c55a"
+    assert c.decrypt_hex("69c4e0d86a7b0430d8cdb78070b4c55a") == "00112233445566778899aabbccddeeff"
+
+
+def test_aes_zero_vector():
+    c = create_cipher("aes", "00" * 16)
+    assert c.encrypt_hex("00" * 16) == "66e94bd4ef8a2c3b884cfa59ca342b2e"
+
+
+def test_sm4_standard_vector():
+    key = "0123456789abcdeffedcba9876543210"
+    c = create_cipher("sm4", key)
+    assert c.encrypt_hex(key) == "681edf34d206965e86b3e94f536e4246"
+    assert c.decrypt_hex("681edf34d206965e86b3e94f536e4246") == key
+
+
+def test_present_standard_vector():
+    c = create_cipher("present", "00" * 10)
+    assert c.encrypt_hex("00" * 8) == "5579c1387b228445"
+    assert c.decrypt_hex("5579c1387b228445") == "00" * 8
+
+
+def test_speck32_64_vector():
+    c = create_cipher("speck", "1918111009080100", "SPECK32/64")
+    assert c.encrypt_hex("6574694c") == "a86842f2"
+    assert c.decrypt_hex("a86842f2") == "6574694c"
+
+
+def test_speck64_128_vector():
+    c = create_cipher("speck", "1b1a1918131211100b0a090803020100", "SPECK64/128")
+    assert c.encrypt_hex("3b7265747475432d") == "8c6fa548454e028b"
+    assert c.decrypt_hex("8c6fa548454e028b") == "3b7265747475432d"

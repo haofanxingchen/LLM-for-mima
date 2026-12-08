@@ -1,0 +1,27 @@
+cipher:
+  slug: ascon
+  name: Ascon
+  family: aead
+  structure: Sponge (duplex)
+  block_bits: 0
+  key_bits: 128
+  rounds: 12
+  year: 2014
+  standard: "NIST LWC winner (Ascon-128a family)"
+  verified: false
+  description: >-
+    轻量级认证加密与 Hash 族，基于 320 比特海绵置换 Ascon-p。初始化 12 轮、
+    处理数据 8 轮（Ascon-128a）或 6 轮（Ascon-128），终止 12 轮。是 Hash/海绵
+    结构与可分性分析的重要目标。
+  spec:
+    state_bits: 320
+    rate_bits: "Ascon-128: 64; Ascon-128a: 128"
+    capacity_bits: "Ascon-128: 256; Ascon-128a: 192"
+    permutation: "Ascon-p[12/8/6]"
+    rounds_note: "初始化 12 轮，数据吸收 Ascon-128a 8 轮 / Ascon-128 6 轮，终结 12 轮"
+variants:
+  - {name: Ascon-128, block_bits: 0, key_bits: 128, rounds: 12}
+  - {name: Ascon-128a, block_bits: 0, key_bits: 128, rounds: 12}
+  - {name: Ascon-Hash, block_bits: 0, key_bits: 0, rounds: 12}
+components: []
+test_vectors: []

@@ -1,0 +1,112 @@
+attacks:
+  - cipher_slug: aes
+    variant: AES-128
+    attack_type: biclique
+    model: single-key
+    distinguisher_rounds: null
+    rounds_broken: 10
+    total_rounds: 10
+    time_log2: 126.1
+    data_log2: 88
+    memory_log2: 8
+    probability_log2: null
+    source_slug: bogdanov2011biclique
+    year: 2011
+    verified: true
+    notes: "Biclique 密钥恢复；2^126.1 时间、2^88 数据、2^8 存储。记录来自原论文，需在复现时再次核对。"
+
+  - cipher_slug: present
+    variant: PRESENT-80
+    attack_type: differential
+    model: single-key
+    distinguisher_rounds: null
+    rounds_broken: null
+    total_rounds: 31
+    time_log2: null
+    data_log2: null
+    memory_log2: null
+    probability_log2: null
+    source_slug: null
+    year: null
+    verified: false
+    notes: "待补录：PRESENT-80 差分攻击的最高轮数与复杂度。请从原始论文核对后填写。"
+
+  - cipher_slug: present
+    variant: PRESENT-80
+    attack_type: linear
+    model: single-key
+    distinguisher_rounds: null
+    rounds_broken: null
+    total_rounds: 31
+    verified: false
+    notes: "待补录：PRESENT-80 线性/零相关线性攻击记录。"
+
+  - cipher_slug: present
+    variant: PRESENT-80
+    attack_type: integral
+    model: single-key
+    distinguisher_rounds: null
+    rounds_broken: null
+    total_rounds: 31
+    verified: false
+    notes: "待补录：PRESENT-80 积分/可分性攻击记录。"
+
+  - cipher_slug: speck
+    variant: SPECK32/64
+    attack_type: differential
+    model: single-key
+    distinguisher_rounds: null
+    rounds_broken: null
+    total_rounds: 22
+    verified: false
+    notes: "待补录：SPECK32/64 差分/神经差分/密钥恢复最佳记录。"
+
+  - cipher_slug: speck
+    variant: SPECK64/128
+    attack_type: differential
+    model: single-key
+    distinguisher_rounds: null
+    rounds_broken: null
+    total_rounds: 27
+    verified: false
+    notes: "待补录：SPECK64/128 最佳攻击记录。"
+
+  - cipher_slug: simon
+    variant: SIMON64/128
+    attack_type: differential
+    model: single-key
+    distinguisher_rounds: null
+    rounds_broken: null
+    total_rounds: 44
+    verified: false
+    notes: "待补录：SIMON64/128 差分/线性/积分最佳记录。"
+
+  - cipher_slug: sm4
+    variant: SM4
+    attack_type: differential
+    model: single-key
+    distinguisher_rounds: null
+    rounds_broken: null
+    total_rounds: 32
+    verified: false
+    notes: "待补录：SM4 差分/线性/积分/中间相遇最佳记录。"
+
+  - cipher_slug: gift
+    variant: GIFT-64
+    attack_type: differential
+    model: single-key
+    distinguisher_rounds: null
+    rounds_broken: null
+    total_rounds: 28
+    verified: false
+    notes: "待补录：GIFT-64 最佳攻击记录。"
+
+  - cipher_slug: skinny
+    variant: SKINNY-64/128
+    attack_type: differential
+    model: single-key
+    distinguisher_rounds: null
+    rounds_broken: null
+    total_rounds: 36
+    verified: false
+    notes: "待补录：SKINNY-64/128 最佳攻击记录。"

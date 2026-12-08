@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block title %}算法库 · {{ platform_name }}{% endblock %}
+{% block content %}
+<h1>算法与组件参数库</h1>
+<p>每个算法档案包含：分组/密钥长度、总轮数、结构、轮函数与密钥编排、S 盒/线性层、测试向量与已知攻击基准。</p>
+
+<div class="table-wrap">
+  <table>
+    <thead>
+      <tr><th>算法</th><th>结构</th><th>类型</th><th>分组</th><th>密钥</th><th>轮数</th><th>年份</th><th>状态</th></tr>
+    </thead>
+    <tbody>
+    {% for c in ciphers %}
+      <tr>
+        <td><a href="{{ url_for('cipher_detail', slug=c.slug) }}"><strong>{{ c.name }}</strong></a><br><span class="small muted">{{ c.slug }}</span></td>
+        <td>{{ c.structure or '-' }}</td>
+        <td>{{ c.family or '-' }}</td>
+        <td>{{ c.block_bits or '-' }}</td>
+        <td>{{ c.key_bits or '-' }}</td>
+        <td>{{ c.rounds or '-' }}</td>
+        <td>{{ c.year or '-' }}</td>
+        <td>
+          {% if c.verified %}<span class="badge good">verified</span>{% else %}<span class="badge warn">draft</span>{% endif %}
+        </td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

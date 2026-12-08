@@ -1,0 +1,202 @@
+# SymAgent · 智能体对称密码分析与设计平台
+
+> 毕业设计项目：为分组密码 / 流密码 / Hash 的**自动研究**搭建一套可复现的基础设施。
+> 数据库、知识库、求解器实验、智能体与可视化面板都在本仓库内，全部数据放在 **D 盘**。
+
+## 1. 这个项目要做什么
+
+目标不是一开始就“自动攻破某个密码”，而是先建好一个能持续产出研究结果的平台：
+
+1. **知识库（KB）**：把文献、算法参数、S 盒、测试向量、最佳攻击记录、建模代码整理成结构化数据；
+2. **算法动物园**：为每个目标算法提供可执行的参考实现，并用官方测试向量校验；
+3. **自动求解器**：把密码学问题转成 SAT / MILP / SMT / CP 模型，自动搜索差分、线性、积分等路径；
+4. **实验流水线**：`规划 → 搜索 → 独立复核 → 写数据库 → 与基准比较 → 生成报告`；
+5. **研究智能体**：像 Codex / OpenCode 一样通过工具调用查知识库、跑实验、写代码、记录结论；
+6. **可视化面板**：浏览算法档案、文献、基准、实验详情和任务进度。
+
+如果跑出超越文献的结果，就写“结果章”；如果没有，就写“平台设计 + 复现实验 + 工程评测”。这套仓库按这个策略组织。
+
+## 2. 当前已实现（MVP）
+
+| 模块 | 状态 | 说明 |
+| --- | --- | --- |
+| SQLite 数据模型 | ✅ | 文献、算法、组件、测试向量、攻击、代码模板、实验、运行、结果、事件、任务 |
+| YAML 知识库 | ✅ | `kb/` 为唯一事实源，`symagent ingest` 导入 SQLite |
+| 参考实现 | ✅ | AES、SM4、SPECK、PRESENT；通过官方测试向量 |
+| 自动搜索 | ✅ | PRESENT 的 SAT 差分特征搜索（PySAT + RC2），最小化活跃 S 盒/路径权重 |
+| 独立复核 | ✅ | 对求解器输出重新计算 DDT 概率与 pLayer，避免只信模型 |
+| 实验流水线 | ✅ | 逐轮搜索、路径 JSON、Markdown 报告、基准对比、事件日志 |
+| Web 面板 | ✅ | 算法库 / 文献库 / 基准库 / 实验详情 / 任务看板 / API |
+| 工具调用智能体 | 🟡 | OpenAI-compatible 工具调用骨架；离线模式可用，在线模式需配置 Key 实测 |
+| MCP Server | ✅ | `symagent mcp`，stdio JSON-RPC，供 OpenCode/Codex 调用 KB 与实验 |
+| ARX 搜索 | ⬜ | SPECK/SIMON 模加 SAT/MILP 建模（下一优先级） |
+| 线性/积分/回旋镖 | ⬜ | 先 PRESENT，再抽象通用接口 |
+| Hash 碰撞/原像 | ⬜ | 模差分路径 + 消息修改，后续 MitM |
+| 密钥恢复自动化 | ⬜ | 区分器外围拼接与复杂度核算 |
+
+## 3. 快速开始
+
+> 需要 Python 3.10+。项目已在 `D:\毕设相关\symagent` 建好虚拟环境。
+
+```powershell
+cd D:\毕设相关\symagent
+.\.venv\Scripts\activate
+
+# 安装为可编辑包（只需一次）
+pip install -e .
+
+# 1) 初始化数据库并导入知识库
+symagent init
+
+# 2) 用官方测试向量校验算法实现
+symagent verify
+
+# 3) 一键演示：导入 + 校验 + PRESENT 1..4 轮差分特征搜索
+symagent demo
+
+# 4) 启动 Web 面板
+symagent web
+# 浏览器打开 http://127.0.0.1:8000
+```
+
+常用命令：
+
+```powershell
+symagent ciphers                         # 列出算法
+symagent cipher present                  # 查看一个算法的结构化档案
+symagent methods                         # 查看已实现/计划中的搜索方法
+symagent search --cipher present --rounds 4 --timeout 60
+symagent research --cipher present --max-rounds 5 --timeout 60
+symagent experiments                     # 列出实验
+symagent experiment 1                    # 查看实验详情
+symagent agent --offline                 # 离线研究循环
+symagent mcp                             # 启动 MCP stdio server（OpenCode/Codex）
+```
+
+## 4. 目录结构
+
+```
+symagent/
+├─ configs/platform.yaml        # 平台配置（LLM、求解器、Web）
+├─ kb/                          # 知识库（YAML 唯一事实源）
+│  ├─ ciphers/                  # 算法、组件、测试向量
+│  ├─ literature/index.yaml     # 文献与类别 A–K
+│  ├─ benchmarks/               # 最佳攻击记录
+│  ├─ code/templates.yaml       # MILP/SAT/CP/智能体参考仓库
+│  └─ tasks.yaml                # 毕设任务看板
+├─ src/symagent/
+│  ├─ ciphers/                  # AES/SM4/SPECK/PRESENT 参考实现
+│  ├─ analysis/                 # SAT 差分模型、搜索注册表
+│  ├─ research/                 # 实验流水线、报告生成
+│  ├─ agent/                    # 工具调用智能体（OpenAI-compatible）
+│  ├─ web/                      # Flask 面板
+│  ├─ db.py / kb.py / cli.py
+├─ data/                        # SQLite、路径 JSON、报告（不提交 git）
+├─ workspace/                   # 智能体工作区
+├─ tests/                       # 单元测试
+└─ docs/                        # 架构、任务分解、论文提纲、参考文献
+```
+
+## 5. 自动研究循环
+
+```text
+┌────────────┐     ┌────────────┐     ┌────────────┐
+│  Planner   │ ──▶ │  Executor  │ ──▶ │  Verifier  │
+│ 读 KB/基准 │     │ SAT/MILP   │     │ 独立复核   │
+└────────────┘     └────────────┘     └────────────┘
+       ▲                                      │
+       │            ┌────────────┐            │
+       └────────────│  Recorder  │◀───────────┘
+                    │ DB + 报告  │
+                    └────────────┘
+```
+
+- **Planner**：查询算法档案、已知最佳攻击、可用建模方法，选择目标轮数与目标函数；
+- **Executor**：构建 SAT/MILP 模型并求解；
+- **Verifier**：重新计算 DDT/LAT 概率、pLayer/线性层传播，拒绝“求解器说对但其实不对”的结果；
+- **Recorder**：把配置、模型、路径、概率、耗时、复核结论写入 SQLite，并生成 Markdown 报告；
+- **Comparator**：与基准库比较，明确区分“特征/区分器轮数”和“完整密钥恢复”。
+
+详细设计见 [`docs/auto-research.md`](docs/auto-research.md)。
+
+## 6. 知识库怎么加
+
+以算法为例，在 `kb/ciphers/` 新建 YAML：
+
+```yaml
+cipher:
+  slug: my-cipher
+  name: MyCipher
+  family: block
+  structure: SPN
+  block_bits: 64
+  key_bits: 128
+  rounds: 20
+  verified: false
+  description: "..."
+  spec:
+    round_function: "..."
+variants:
+  - {name: MyCipher-128, block_bits: 64, key_bits: 128, rounds: 20}
+components:
+  - kind: sbox
+    name: MyCipher S-box
+    spec: {bits: 4, table: [12, 5, 6, 11, 9, 0, 10, 13, 3, 14, 15, 8, 4, 7, 1, 2]}
+test_vectors:
+  - variant: MyCipher-128
+    key_hex: "..."
+    plaintext_hex: "..."
+    ciphertext_hex: "..."
+    source: "..."
+    verified: false
+```
+
+然后：
+
+```powershell
+symagent ingest
+symagent verify          # 如果平台有该算法实现，会自动更新 verified
+```
+
+基准攻击记录放在 `kb/benchmarks/*.yaml`，文献放在 `kb/literature/index.yaml`。**没有核验的记录必须写 `verified: false` 并在 `notes` 里说明待补。**
+
+## 7. 数据与路径
+
+- 数据库：`data/symagent.sqlite3`
+- 路径 JSON：`data/artifacts/<experiment-slug>/round-<r>.json`
+- Markdown 报告：`data/reports/<experiment-slug>.md`
+- 智能体工作区：`workspace/`
+- 原始任务 PDF：`docs/source/智能体对称密码分析与设计领域知识库搭建的基本任务分解.pdf`
+
+C 盘空间紧张，所有运行数据默认都写到项目目录（D 盘）。如需改路径，设置环境变量 `SYMAGENT_DATA` / `SYMAGENT_DB`。
+
+## 8. 配置 LLM 智能体（可选）
+
+复制 `.env.example` 为 `.env`，或在 PowerShell 中设置：
+
+```powershell
+$env:SYMAGENT_LLM_BASE_URL="https://api.deepseek.com/v1"
+$env:SYMAGENT_LLM_API_KEY="sk-..."
+$env:SYMAGENT_LLM_MODEL="deepseek-chat"
+symagent agent --goal "先查 PRESENT 的已知差分记录，再决定是否跑 4 轮搜索并写入实验库。"
+```
+
+也支持本地 Ollama（`http://127.0.0.1:11434/v1`）或其他 OpenAI-compatible 服务。没有配置 Key 时，`symagent agent` 会自动退化为离线研究循环。
+
+## 9. 参考项目
+
+- **CryptoSMT** — SAT/SMT 对称密码分析框架：<https://github.com/kste/cryptosmt>
+- **CLAASP** — 自动生成 MILP/SAT/SMT/CP 模型：<https://github.com/ranea/CLAASP>
+- **YAARX** — ARX 差分分析工具箱：<https://github.com/vesselinv/yaarx>
+- **Grain of Salt** — 流密码 SAT 建模：<https://github.com/msoos/grain-of-salt>
+- **OpenCode / Codex CLI** — 工具调用型编码智能体的交互与沙箱设计参考
+- **The AI Scientist / Agent Laboratory** — 自动科研流水线与 human-in-the-loop 设计参考
+
+完整列表见 [`docs/references.md`](docs/references.md)。
+
+## 10. 论文写作策略
+
+- **有结果**：结果章写“在 PRESENT/SPECK 等目标上，平台自动搜索到的差分/线性路径与文献对比”，并明确复核与局限性；
+- **无结果**：论文主线写“面向对称密码自动研究的领域知识库与多智能体平台”，章节包括需求分析、架构设计、数据库与知识建模、求解器接口、实验流水线、可视化、工程评测与案例分析。
+
+提纲见 [`docs/thesis-outline.md`](docs/thesis-outline.md)，任务分解见 [`docs/task-plan.md`](docs/task-plan.md)。

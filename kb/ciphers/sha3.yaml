@@ -1,0 +1,30 @@
+cipher:
+  slug: sha3
+  name: SHA-3 / Keccak
+  family: hash
+  structure: Sponge
+  block_bits: 0
+  key_bits: 0
+  rounds: 24
+  year: 2015
+  standard: "FIPS-202"
+  verified: false
+  description: >-
+    基于 Keccak-f[1600] 海绵置换的 Hash 标准族。SHA3-256 的 rate=1088、capacity=512，
+    输出 256 比特；吸收与挤出阶段共享同一个 1600 比特状态。海绵结构也是 Ascon 等
+    轻量级算法的基础。
+  spec:
+    state_bits: 1600
+    permutation: "Keccak-f[1600]"
+    rounds: 24
+    rate_bits: 1088
+    capacity_bits: 512
+    digest_bits: 256
+    padding: "pad10*1 + domain separation 0x06"
+    round_steps: "theta, rho, pi, chi, iota"
+variants:
+  - {name: SHA3-256, block_bits: 0, key_bits: 0, rounds: 24, notes: "rate=1088, capacity=512"}
+  - {name: SHA3-512, block_bits: 0, key_bits: 0, rounds: 24, notes: "rate=576, capacity=1024"}
+  - {name: Keccak-256, block_bits: 0, key_bits: 0, rounds: 24, notes: "以太坊使用，padding 与 SHA3 不同"}
+components: []
+test_vectors: []

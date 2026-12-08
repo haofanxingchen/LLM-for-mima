@@ -1,0 +1,16 @@
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+*.egg-info/
+build/
+dist/
+data/*.sqlite3
+data/*.sqlite3-*
+data/artifacts/*
+data/reports/*
+!data/artifacts/.gitkeep
+!data/reports/.gitkeep
+workspace/*
+!workspace/.gitkeep
+.env

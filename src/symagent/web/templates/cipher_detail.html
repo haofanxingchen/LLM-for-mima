@@ -1,0 +1,88 @@
+{% extends "base.html" %}
+{% block title %}{{ cipher.name }} · 算法库{% endblock %}
+{% block content %}
+<p class="small muted"><a href="{{ url_for('ciphers') }}">算法库</a> / {{ cipher.name }}</p>
+<h1>{{ cipher.name }} <span class="badge {{ 'good' if cipher.verified else 'warn' }}">{{ 'verified' if cipher.verified else 'draft' }}</span></h1>
+<p>{{ cipher.description }}</p>
+
+<div class="grid cols-4">
+  <div class="card stat"><div class="value">{{ cipher.structure or '-' }}</div><div class="label">整体结构</div></div>
+  <div class="card stat"><div class="value">{{ cipher.block_bits or '-' }}</div><div class="label">分组长度 (bit)</div></div>
+  <div class="card stat"><div class="value">{{ cipher.key_bits or '-' }}</div><div class="label">密钥长度 (bit)</div></div>
+  <div class="card stat"><div class="value">{{ cipher.rounds or '-' }}</div><div class="label">总轮数</div></div>
+</div>
+
+<h2>变体</h2>
+{% if cipher.variants %}
+<div class="table-wrap">
+  <table>
+    <thead><tr><th>名称</th><th>分组</th><th>密钥</th><th>轮数</th><th>备注</th></tr></thead>
+    <tbody>
+    {% for v in cipher.variants %}
+      <tr><td><code>{{ v.name }}</code></td><td>{{ v.block_bits }}</td><td>{{ v.key_bits }}</td><td>{{ v.rounds }}</td><td class="small">{{ v.notes or '' }}</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% else %}<p class="muted">暂无变体记录。</p>{% endif %}
+
+<h2>结构规范</h2>
+<pre>{{ cipher.spec | json_pretty }}</pre>
+
+<h2>核心组件</h2>
+{% if cipher.components %}
+  {% for comp in cipher.components %}
+  <div class="card" style="margin-bottom:12px">
+    <h3>{{ comp.name }} <span class="badge info">{{ comp.kind }}</span></h3>
+    {% if comp.properties %}<pre>{{ comp.properties | json_pretty }}</pre>{% endif %}
+    {% if comp.spec %}<pre>{{ comp.spec | json_pretty }}</pre>{% endif %}
+    {% if comp.source %}<p class="small muted">来源：{{ comp.source }}</p>{% endif %}
+  </div>
+  {% endfor %}
+{% else %}<p class="muted">暂无组件记录。</p>{% endif %}
+
+<h2>官方测试向量</h2>
+{% if cipher.test_vectors %}
+<div class="table-wrap">
+  <table>
+    <thead><tr><th>变体</th><th>Key</th><th>Plaintext</th><th>Ciphertext</th><th>来源</th><th>状态</th></tr></thead>
+    <tbody>
+    {% for tv in cipher.test_vectors %}
+      <tr>
+        <td>{{ tv.variant or '-' }}</td>
+        <td><code>{{ tv.key_hex }}</code></td>
+        <td><code>{{ tv.plaintext_hex }}</code></td>
+        <td><code>{{ tv.ciphertext_hex }}</code></td>
+        <td class="small">{{ tv.source or '' }}</td>
+        <td>{% if tv.verified %}<span class="badge good">pass</span>{% else %}<span class="badge warn">unverified</span>{% endif %}</td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% else %}<p class="muted">暂无测试向量。</p>{% endif %}
+
+<h2>已知攻击基准</h2>
+{% if cipher.attacks %}
+<div class="table-wrap">
+  <table>
+    <thead><tr><th>攻击</th><th>模型</th><th>区分器轮数</th><th>攻破/总轮数</th><th>Time</th><th>Data</th><th>Memory</th><th>出处</th><th>状态</th></tr></thead>
+    <tbody>
+    {% for a in cipher.attacks %}
+      <tr>
+        <td>{{ a.attack_type }}</td>
+        <td>{{ a.model or '-' }}</td>
+        <td>{{ a.distinguisher_rounds or '-' }}</td>
+        <td>{{ a.rounds_broken or '-' }} / {{ a.total_rounds or '-' }}</td>
+        <td>{% if a.time_log2 is not none %}2^{{ a.time_log2 }}{% else %}-{% endif %}</td>
+        <td>{% if a.data_log2 is not none %}2^{{ a.data_log2 }}{% else %}-{% endif %}</td>
+        <td>{% if a.memory_log2 is not none %}2^{{ a.memory_log2 }}{% else %}-{% endif %}</td>
+        <td class="small">{{ a.source_slug or '-' }} ({{ a.year or '-' }})</td>
+        <td>{% if a.verified %}<span class="badge good">verified</span>{% else %}<span class="badge warn">待核验</span>{% endif %}</td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% else %}<p class="muted">暂无攻击基准记录。</p>{% endif %}
+{% endblock %}

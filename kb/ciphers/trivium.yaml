@@ -1,0 +1,26 @@
+cipher:
+  slug: trivium
+  name: Trivium
+  family: stream
+  structure: NFSR/LFSR
+  block_bits: 0
+  key_bits: 80
+  rounds: 1152
+  year: 2005
+  standard: "eSTREAM portfolio"
+  verified: false
+  description: >-
+    面向硬件的高吞吐量流密码，288 比特内部状态由三个非线性反馈移位寄存器组成。
+    初始化阶段 1152 拍后进入密钥流生成；是立方攻击、相关攻击与 SAT 建模的经典目标。
+  spec:
+    state_bits: 288
+    registers: "3 个移位寄存器，长度 93/84/111"
+    key_bits: 80
+    iv_bits: 80
+    init_clocks: 1152
+    output: "每个时钟输出 1 比特密钥流，与明文异或"
+  spec_note: "寄存器反馈抽头与 AND 项详见 Cannière & Preneel, 2005"
+variants:
+  - {name: Trivium, block_bits: 0, key_bits: 80, rounds: 1152, notes: "1152 拍初始化"}
+components: []
+test_vectors: []

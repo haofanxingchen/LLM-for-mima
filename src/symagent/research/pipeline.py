@@ -1,0 +1,244 @@
+from __future__ import annotations
+
+import json
+import sqlite3
+from pathlib import Path
+from typing import Any, Dict, List, Optional
+
+from ..config import DATA_DIR, load_config
+from ..db import jdump, jload, query, query_one, utcnow
+from ..analysis import present_diff
+from ..analysis.registry import run_search
+from .report import experiment_markdown
+
+
+def _safe_slug(text: str) -> str:
+    keep = []
+    for ch in text.lower():
+        if ch.isalnum() or ch in ("-", "_"):
+            keep.append(ch)
+        elif ch in (" ", "/", "\\"):
+            keep.append("-")
+    return "".join(keep).strip("-") or "experiment"
+
+
+def record_event(conn: sqlite3.Connection, experiment_id: int, role: str, message: str,
+                 payload: Optional[Dict[str, Any]] = None) -> None:
+    conn.execute(
+        "INSERT INTO events (experiment_id, role, message, payload_json) VALUES (?,?,?,?)",
+        (experiment_id, role, message, jdump(payload) if payload is not None else None),
+    )
+
+
+def create_experiment(conn: sqlite3.Connection, cipher_slug: str, method: str,
+                      max_rounds: int, objective: str = "weight",
+                      variant: Optional[str] = None, name: Optional[str] = None,
+                      config: Optional[Dict[str, Any]] = None) -> Dict[str, Any]:
+    stamp = utcnow().replace(":", "").replace("-", "").replace("+", "")[:15]
+    slug = _safe_slug(f"{cipher_slug}-{method}-{stamp}")
+    label = name or f"{cipher_slug.upper()} {method} characteristic (1..{max_rounds} rounds)"
+    conn.execute(
+        "INSERT INTO experiments "
+        "(slug,name,cipher_slug,variant,method,objective,target_rounds,status,config_json,started_at) "
+        "VALUES (?,?,?,?,?,?,?,?,?,?)",
+        (
+            slug,
+            label,
+            cipher_slug,
+            variant,
+            method,
+            objective,
+            max_rounds,
+            "running",
+            jdump(config or {}),
+            utcnow(),
+        ),
+    )
+    conn.commit()
+    row = query_one(conn, "SELECT * FROM experiments WHERE slug=?", (slug,))
+    assert row is not None
+    return dict(row)
+
+
+def _benchmark_comparison(conn: sqlite3.Connection, cipher_slug: str, method: str,
+                          ours_rounds: Optional[int]) -> Dict[str, Any]:
+    row = query_one(
+        conn,
+        "SELECT MAX(COALESCE(distinguisher_rounds, rounds_broken)) AS best, "
+        "COUNT(*) AS n FROM attacks WHERE cipher_slug=? AND attack_type=? AND verified=1",
+        (cipher_slug, method),
+    )
+    best_known = row["best"] if row else None
+    n = int(row["n"]) if row and row["n"] is not None else 0
+    if not n or best_known is None:
+        return {
+            "best_known_rounds": None,
+            "ours_rounds": ours_rounds,
+            "verdict": "no_verified_benchmark",
+            "note": "基准库中暂无该算法/方法下已核验的公开记录；本次结果先作为平台基线，需人工补录文献后比较。",
+        }
+    if ours_rounds is None:
+        verdict = "no_result"
+        note = "本次没有找到可复核的路径。"
+    elif ours_rounds > int(best_known):
+        verdict = "candidate_new"
+        note = "本次搜索轮数超过已核验基准，但差分特征搜索不等于完整密钥恢复，需独立复核并补做攻击复杂度分析。"
+    else:
+        verdict = "within_benchmark"
+        note = "本次结果未超过已核验基准；可作为复现/教学基线。"
+    return {
+        "best_known_rounds": int(best_known),
+        "ours_rounds": ours_rounds,
+        "verdict": verdict,
+        "note": note,
+    }
+
+
+def run_experiment(conn: sqlite3.Connection, cipher_slug: str, method: str = "differential",
+                   max_rounds: int = 4, objective: str = "weight", timeout: float = 30.0,
+                   variant: Optional[str] = None, name: Optional[str] = None,
+                   verbose: int = 0) -> Dict[str, Any]:
+    cfg = load_config()
+    exp = create_experiment(
+        conn, cipher_slug, method, max_rounds, objective=objective, variant=variant, name=name,
+        config={"timeout": timeout, "objective": objective, "max_rounds": max_rounds},
+    )
+    exp_id = int(exp["id"])
+    artifact_dir = DATA_DIR / "artifacts" / exp["slug"]
+    artifact_dir.mkdir(parents=True, exist_ok=True)
+    record_event(conn, exp_id, "planner",
+                 f"目标：{cipher_slug} / {method}，轮数 1..{max_rounds}，目标函数={objective}")
+    conn.commit()
+
+    best: Optional[Dict[str, Any]] = None
+    runs: List[Dict[str, Any]] = []
+    stop_reason = ""
+
+    for r in range(1, max_rounds + 1):
+        record_event(conn, exp_id, "executor", f"开始搜索 {r} 轮差分特征（timeout={timeout}s）")
+        conn.commit()
+        try:
+            result = run_search(cipher_slug, method, r, objective=objective, timeout=timeout, verbose=verbose)
+        except NotImplementedError as exc:
+            record_event(conn, exp_id, "executor", str(exc))
+            stop_reason = str(exc)
+            break
+        except Exception as exc:  # pragma: no cover - defensive
+            record_event(conn, exp_id, "executor", f"搜索异常：{exc}")
+            stop_reason = str(exc)
+            break
+
+        status = result.get("status", "error")
+        if result.get("trail"):
+            verification = present_diff.verify_trail(result["trail"])
+            result["verification"] = verification
+            result["verified"] = bool(verification.get("ok"))
+            if result["verified"]:
+                # Independent recomputation is the authoritative probability.
+                result["probability_log2"] = verification["probability_log2"]
+                result["active_sboxes"] = verification["active_sboxes"]
+                best = result
+        else:
+            result["verification"] = {"ok": False, "message": "no trail returned"}
+            result["verified"] = False
+
+        artifact_path = artifact_dir / f"round-{r}.json"
+        artifact_path.write_text(json.dumps(result, ensure_ascii=False, indent=2), encoding="utf-8")
+
+        cur = conn.execute(
+            "INSERT INTO runs (experiment_id,round_index,status,objective_value,result_json,artifact_path,log) "
+            "VALUES (?,?,?,?,?,?,?)",
+            (
+                exp_id,
+                r,
+                status,
+                result.get("probability_log2"),
+                jdump(result),
+                str(artifact_path),
+                result.get("message", ""),
+            ),
+        )
+        run_id = int(cur.lastrowid)
+        if result.get("verified"):
+            conn.execute(
+                "INSERT INTO results (experiment_id,run_id,metric,value,unit,verified,details_json) "
+                "VALUES (?,?,?,?,?,?,?)",
+                (exp_id, run_id, "probability_log2", result.get("probability_log2"), "log2", 1,
+                 jdump({"active_sboxes": result.get("active_sboxes"), "rounds": r})),
+            )
+            conn.execute(
+                "INSERT INTO results (experiment_id,run_id,metric,value,unit,verified,details_json) "
+                "VALUES (?,?,?,?,?,?,?)",
+                (exp_id, run_id, "active_sboxes", result.get("active_sboxes"), "count", 1,
+                 jdump({"rounds": r})),
+            )
+        conn.commit()
+        runs.append({"round_index": r, "status": status, "result": result})
+        record_event(conn, exp_id, "evaluator",
+                     f"{r} 轮：status={status}, active={result.get('active_sboxes')}, "
+                     f"log2p={result.get('probability_log2')}, verified={result.get('verified')}")
+        conn.commit()
+
+        if status == "timeout":
+            stop_reason = f"{r} 轮求解超时，停止继续增加轮数"
+            break
+        if status not in ("optimal", "feasible"):
+            stop_reason = f"{r} 轮返回 {status}，停止"
+            break
+
+    benchmark = _benchmark_comparison(conn, cipher_slug, method, best.get("rounds") if best else None)
+    finished = utcnow()
+    status = "completed" if best else "no_result"
+    conn.execute(
+        "UPDATE experiments SET status=?, finished_at=?, best_result_json=?, benchmark_json=?, notes=? WHERE id=?",
+        (status, finished, jdump(best) if best else None, jdump(benchmark), stop_reason, exp_id),
+    )
+    conn.commit()
+
+    exp_row = query_one(conn, "SELECT * FROM experiments WHERE id=?", (exp_id,))
+    assert exp_row is not None
+    exp_dict = dict(exp_row)
+    exp_dict["best_result"] = jload(exp_dict.get("best_result_json"), {})
+    exp_dict["benchmark_comparison"] = benchmark
+    event_rows = [dict(r) for r in query(conn, "SELECT * FROM events WHERE experiment_id=? ORDER BY id", (exp_id,))]
+    report_dir = DATA_DIR / "reports"
+    report_dir.mkdir(parents=True, exist_ok=True)
+    report_path = report_dir / f"{exp['slug']}.md"
+    report_path.write_text(experiment_markdown(exp_dict, runs, event_rows), encoding="utf-8")
+    conn.execute("UPDATE experiments SET report_path=? WHERE id=?", (str(report_path), exp_id))
+    conn.commit()
+    exp_dict["report_path"] = str(report_path)
+    exp_dict["runs"] = runs
+    exp_dict["events"] = event_rows
+    return exp_dict
+
+
+def list_experiments(conn: sqlite3.Connection, limit: int = 50) -> List[Dict[str, Any]]:
+    rows = query(conn, "SELECT * FROM experiments ORDER BY id DESC LIMIT ?", (limit,))
+    out = []
+    for row in rows:
+        d = dict(row)
+        d["best_result"] = jload(d.get("best_result_json"), {})
+        d["benchmark_comparison"] = jload(d.get("benchmark_json"), {})
+        out.append(d)
+    return out
+
+
+def get_experiment(conn: sqlite3.Connection, ident: str) -> Optional[Dict[str, Any]]:
+    if ident.isdigit():
+        row = query_one(conn, "SELECT * FROM experiments WHERE id=?", (int(ident),))
+    else:
+        row = query_one(conn, "SELECT * FROM experiments WHERE slug=?", (ident,))
+    if not row:
+        return None
+    exp = dict(row)
+    exp["best_result"] = jload(exp.get("best_result_json"), {})
+    exp["benchmark_comparison"] = jload(exp.get("benchmark_json"), {})
+    exp["runs"] = []
+    for r in query(conn, "SELECT * FROM runs WHERE experiment_id=? ORDER BY round_index", (exp["id"],)):
+        d = dict(r)
+        d["result"] = jload(d.get("result_json"), {})
+        exp["runs"].append(d)
+    exp["results"] = [dict(r) for r in query(conn, "SELECT * FROM results WHERE experiment_id=? ORDER BY id", (exp["id"],))]
+    exp["events"] = [dict(r) for r in query(conn, "SELECT * FROM events WHERE experiment_id=? ORDER BY id", (exp["id"],))]
+    return exp

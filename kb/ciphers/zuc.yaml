@@ -1,0 +1,26 @@
+cipher:
+  slug: zuc
+  name: ZUC (祖冲之)
+  family: stream
+  structure: LFSR + nonlinear F
+  block_bits: 0
+  key_bits: 128
+  rounds: 32
+  year: 2011
+  standard: "GB/T 33133-2016 / 3GPP LTE"
+  verified: false
+  description: >-
+    中国商用流密码标准，3GPP LTE 与 5G 空口加密/完整性算法 128-EEA3、128-EIA3 的
+    核心。16 级 LFSR 定义在 GF(2^31-1) 上，配合非线性函数 F 与 32 比特字输出。
+  spec:
+    key_bits: 128
+    iv_bits: 128
+    lfsr_stages: 16
+    word_bits: 32
+    init_rounds: 32
+    output: "每拍输出 32 比特密钥字"
+    field: "GF(2^31-1)，本原多项式相关参数见 GB/T 33133-2016"
+variants:
+  - {name: ZUC-128, block_bits: 0, key_bits: 128, rounds: 32, notes: "标准 128 比特密钥版本"}
+components: []
+test_vectors: []

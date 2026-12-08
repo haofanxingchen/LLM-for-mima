@@ -1,0 +1,25 @@
+cipher:
+  slug: sha256
+  name: SHA-256
+  family: hash
+  structure: Merkle-Damgard
+  block_bits: 512
+  key_bits: 0
+  rounds: 64
+  year: 2001
+  standard: "FIPS-180-4"
+  verified: false
+  description: >-
+    SHA-2 家族的主力成员，256 比特摘要、512 比特消息块、64 步压缩函数。
+    目前不存在实用碰撞攻击，是 Hash 自动化建模与差分路径搜索的高价值目标。
+  spec:
+    digest_bits: 256
+    block_bits: 512
+    steps: 64
+    compression: "64 步，8 个 32 比特状态字，使用 Σ/σ 逻辑函数与模 2^32 加法"
+    message_schedule: "16 个字扩展为 64 个字"
+variants:
+  - {name: SHA-256, block_bits: 512, key_bits: 0, rounds: 64}
+  - {name: SHA-224, block_bits: 512, key_bits: 0, rounds: 64}
+components: []
+test_vectors: []

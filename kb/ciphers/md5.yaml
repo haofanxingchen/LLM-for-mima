@@ -1,0 +1,24 @@
+cipher:
+  slug: md5
+  name: MD5
+  family: hash
+  structure: Merkle-Damgard
+  block_bits: 512
+  key_bits: 0
+  rounds: 64
+  year: 1992
+  standard: "RFC 1321"
+  verified: false
+  description: >-
+    128 比特摘要的经典 Hash 函数，Merkle-Damgård 结构，压缩函数 4 轮共 64 步。
+    2004 年王小云团队给出实用碰撞攻击，是模差分碰撞与消息修改技术的标志性目标。
+  spec:
+    digest_bits: 128
+    block_bits: 512
+    steps: 64
+    compression: "4 轮 × 16 步，使用模 2^32 加法、布尔函数与循环移位"
+    padding: "0x80 + 0x00... + 64 比特消息长度"
+variants:
+  - {name: MD5, block_bits: 512, key_bits: 0, rounds: 64}
+components: []
+test_vectors: []

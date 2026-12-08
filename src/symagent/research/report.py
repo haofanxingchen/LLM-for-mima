@@ -1,0 +1,91 @@
+from __future__ import annotations
+
+from typing import Any, Dict, List, Optional
+
+
+def _fmt(value: Any) -> str:
+    if value is None:
+        return "-"
+    if isinstance(value, float):
+        return f"{value:.4f}"
+    return str(value)
+
+
+def experiment_markdown(experiment: Dict[str, Any], runs: List[Dict[str, Any]],
+                        events: Optional[List[Dict[str, Any]]] = None) -> str:
+    lines: List[str] = []
+    lines.append(f"# 实验报告：{experiment.get('name') or experiment.get('slug')}")
+    lines.append("")
+    lines.append("## 1. 基本信息")
+    lines.append("")
+    lines.append("| 字段 | 值 |")
+    lines.append("| --- | --- |")
+    for key in ("slug", "cipher_slug", "variant", "method", "objective", "target_rounds", "status", "started_at", "finished_at"):
+        lines.append(f"| {key} | {_fmt(experiment.get(key))} |")
+    lines.append("")
+    lines.append("## 2. 搜索记录")
+    lines.append("")
+    lines.append("| 轮数 | 状态 | 活跃 S 盒 | 路径概率 log2 | 用时(s) | 输入差分 | 输出差分 |")
+    lines.append("| ---: | --- | ---: | ---: | ---: | --- | --- |")
+    for run in runs:
+        result = run.get("result") or {}
+        lines.append(
+            "| {round} | {status} | {active} | {prob} | {secs} | `{ind}` | `{out}` |".format(
+                round=_fmt(run.get("round_index")),
+                status=_fmt(run.get("status")),
+                active=_fmt(result.get("active_sboxes")),
+                prob=_fmt(result.get("probability_log2")),
+                secs=_fmt(result.get("solve_seconds")),
+                ind=result.get("input_diff") or "-",
+                out=result.get("output_diff") or "-",
+            )
+        )
+    lines.append("")
+    best = experiment.get("best_result") or {}
+    if best:
+        lines.append("## 3. 最佳结果")
+        lines.append("")
+        lines.append(f"- 轮数：{_fmt(best.get('rounds'))}")
+        lines.append(f"- 活跃 S 盒：{_fmt(best.get('active_sboxes'))}")
+        lines.append(f"- 路径概率：2^({_fmt(best.get('probability_log2'))})")
+        lines.append(f"- 输入差分：`{best.get('input_diff')}`")
+        lines.append(f"- 输出差分：`{best.get('output_diff')}`")
+        lines.append("")
+        lines.append("### 逐轮差分路径")
+        lines.append("")
+        lines.append("| 轮 | 输入差分 | S 盒后 | pLayer 后 | 活跃 S 盒 |")
+        lines.append("| ---: | --- | --- | --- | --- |")
+        for entry in best.get("trail", []):
+            active = sum(1 for s in entry.get("sboxes", []) if s.get("din"))
+            lines.append(
+                f"| {entry.get('round')} | `{entry.get('input_diff')}` | `{entry.get('after_sbox')}` | "
+                f"`{entry.get('after_p')}` | {active} |"
+            )
+        lines.append("")
+        if best.get("verification"):
+            lines.append(f"- 独立复核：`{best['verification']}`")
+            lines.append("")
+    if experiment.get("benchmark_comparison"):
+        lines.append("## 4. 与基准库对比")
+        lines.append("")
+        bc = experiment["benchmark_comparison"]
+        lines.append(f"- 已知最佳轮数：{_fmt(bc.get('best_known_rounds'))}")
+        lines.append(f"- 本次已搜索轮数：{_fmt(bc.get('ours_rounds'))}")
+        lines.append(f"- 结论：{bc.get('verdict')}")
+        lines.append(f"- 说明：{bc.get('note')}")
+        lines.append("")
+    lines.append("## 5. 方法说明与可信度")
+    lines.append("")
+    lines.append("- 模型：PRESENT 的 XOR 差分传播；S 盒使用 DDT 精确转移，pLayer 使用比特置换。")
+    lines.append("- 目标函数：加权偏 MaxSAT 最小化总权重（-log2 概率）；结果由 RC2 精确求解。")
+    lines.append("- 复核：对输出的每条路径重新计算 DDT 概率与 pLayer，避免只依赖求解器模型。")
+    lines.append("- 结论边界：这是**差分特征（characteristic）**搜索，不等同于完整密钥恢复攻击；")
+    lines.append("  与文献比较时需区分“区分器轮数”“特征概率”与“密钥恢复轮数/复杂度”。")
+    lines.append("")
+    if events:
+        lines.append("## 6. 事件日志")
+        lines.append("")
+        for ev in events:
+            lines.append(f"- `{ev.get('created_at')}` **{ev.get('role')}**：{ev.get('message')}")
+        lines.append("")
+    return "\n".join(lines) + "\n"

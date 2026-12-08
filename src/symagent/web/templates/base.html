@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}{{ platform_name }}{% endblock %}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+<header>
+  <nav class="nav">
+    <div class="brand"><span>◈</span> {{ platform_name }} <span class="muted small">v{{ platform_version }}</span></div>
+    <a href="{{ url_for('index') }}">概览</a>
+    <a href="{{ url_for('ciphers') }}">算法库</a>
+    <a href="{{ url_for('literature') }}">文献库</a>
+    <a href="{{ url_for('benchmarks') }}">基准库</a>
+    <a href="{{ url_for('experiments') }}">实验</a>
+    <a href="{{ url_for('tasks') }}">任务</a>
+    <a href="/api/stats">API</a>
+  </nav>
+</header>
+<main>
+  {% block content %}{% endblock %}
+</main>
+<footer>
+  SymAgent · 智能体对称密码分析与设计知识库 / 自动研究平台 · 数据目录 D:\毕设相关\symagent\data
+</footer>
+</body>
+</html>

@@ -1,0 +1,89 @@
+{% extends "base.html" %}
+{% block title %}{{ exp.slug }} · 实验{% endblock %}
+{% block content %}
+<p class="small muted"><a href="{{ url_for('experiments') }}">实验</a> / {{ exp.slug }}</p>
+<h1>{{ exp.slug }}</h1>
+<p>{{ exp.name }}</p>
+
+<div class="grid cols-4">
+  <div class="card stat"><div class="value">{{ exp.status }}</div><div class="label">状态</div></div>
+  <div class="card stat"><div class="value">{{ exp.best_result.get('rounds', '-') if exp.best_result else '-' }}</div><div class="label">最佳轮数</div></div>
+  <div class="card stat"><div class="value">{{ exp.best_result.get('active_sboxes', '-') if exp.best_result else '-' }}</div><div class="label">活跃 S 盒</div></div>
+  <div class="card stat"><div class="value">{% if exp.best_result and exp.best_result.get('probability_log2') is not none %}2^{{ exp.best_result.get('probability_log2') }}{% else %}-{% endif %}</div><div class="label">路径概率</div></div>
+</div>
+
+<div class="toolbar" style="margin-top:16px">
+  {% if exp.report_path %}<a href="{{ url_for('experiment_report', exp_id=exp.id) }}">📄 查看 Markdown 报告</a>{% endif %}
+  {% if exp.report_path %}<span class="small muted mono">{{ exp.report_path }}</span>{% endif %}
+</div>
+
+<h2>逐轮运行</h2>
+<div class="table-wrap">
+  <table>
+    <thead><tr><th>轮数</th><th>状态</th><th>活跃 S 盒</th><th>概率 log2</th><th>用时 (s)</th><th>输入差分</th><th>输出差分</th></tr></thead>
+    <tbody>
+    {% for run in exp.runs %}
+      {% set r = run.result or {} %}
+      <tr>
+        <td>{{ run.round_index }}</td>
+        <td><span class="badge {{ 'good' if run.status in ('optimal','feasible') else 'warn' }}">{{ run.status }}</span></td>
+        <td>{{ r.get('active_sboxes', '-') }}</td>
+        <td>{{ r.get('probability_log2', '-') }}</td>
+        <td>{{ r.get('solve_seconds', '-') }}</td>
+        <td><code>{{ r.get('input_diff', '-') }}</code></td>
+        <td><code>{{ r.get('output_diff', '-') }}</code></td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+
+{% if exp.best_result and exp.best_result.get('trail') %}
+<h2>最佳差分路径</h2>
+<div class="table-wrap">
+  <table>
+    <thead><tr><th>轮</th><th>输入差分</th><th>S 盒后</th><th>pLayer 后</th><th>活跃 S 盒</th><th>明细</th></tr></thead>
+    <tbody>
+    {% for entry in exp.best_result.get('trail') %}
+      <tr>
+        <td>{{ entry.round }}</td>
+        <td><code>{{ entry.input_diff }}</code></td>
+        <td><code>{{ entry.after_sbox }}</code></td>
+        <td><code>{{ entry.after_p }}</code></td>
+        <td>{{ entry.active_sboxes }}</td>
+        <td class="small">
+          {% for s in entry.sboxes if s.din != 0 %}
+            <span class="badge info">S{{ s.index }}: {{ s.din }}→{{ s.dout }}</span>
+          {% endfor %}
+        </td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endif %}
+
+{% if exp.benchmark_comparison %}
+<h2>基准对比</h2>
+<div class="card">
+  <div class="kv">
+    <div>已知最佳轮数</div><div>{{ exp.benchmark_comparison.get('best_known_rounds', '-') }}</div>
+    <div>本次已搜索轮数</div><div>{{ exp.benchmark_comparison.get('ours_rounds', '-') }}</div>
+    <div>结论</div><div><span class="badge {{ 'good' if exp.benchmark_comparison.get('verdict') == 'candidate_new' else 'warn' }}">{{ exp.benchmark_comparison.get('verdict') }}</span></div>
+    <div>说明</div><div>{{ exp.benchmark_comparison.get('note') }}</div>
+  </div>
+</div>
+{% endif %}
+
+<h2>事件日志</h2>
+<div class="table-wrap">
+  <table>
+    <thead><tr><th>时间</th><th>角色</th><th>消息</th></tr></thead>
+    <tbody>
+    {% for ev in exp.events %}
+      <tr><td class="small muted">{{ ev.created_at }}</td><td><span class="badge info">{{ ev.role }}</span></td><td class="small">{{ ev.message }}</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

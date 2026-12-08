@@ -1,0 +1,24 @@
+cipher:
+  slug: sha1
+  name: SHA-1
+  family: hash
+  structure: Merkle-Damgard
+  block_bits: 512
+  key_bits: 0
+  rounds: 80
+  year: 1995
+  standard: "FIPS-180-4"
+  verified: false
+  description: >-
+    160 比特摘要的 Hash 函数，80 步压缩函数。2017 年 SHAttered 给出首个公开的
+    完整 SHA-1 碰撞，时间约 2^63.1，是 Hash 碰撞攻击的重要里程碑。
+  spec:
+    digest_bits: 160
+    block_bits: 512
+    steps: 80
+    compression: "80 步，使用模 2^32 加法、选择/多数函数与循环移位"
+    message_schedule: "16 个 32 比特字扩展为 80 个字"
+variants:
+  - {name: SHA-1, block_bits: 512, key_bits: 0, rounds: 80}
+components: []
+test_vectors: []

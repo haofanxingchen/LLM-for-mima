@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block title %}任务 · {{ platform_name }}{% endblock %}
+{% block content %}
+<h1>毕设任务看板</h1>
+<p>按 PDF 的四大子库与平台工程拆分，共 {{ total }} 项。状态建议：<code>todo</code> → <code>doing</code> → <code>review</code> → <code>done</code>。</p>
+
+{% for module, rows in grouped.items() %}
+<h2>{{ module }}</h2>
+<div class="table-wrap">
+  <table>
+    <thead><tr><th>ID</th><th>任务</th><th>类别</th><th>优先级</th><th>状态</th><th>交付物</th><th>备注</th></tr></thead>
+    <tbody>
+    {% for t in rows %}
+      <tr>
+        <td class="mono small">{{ t.slug }}</td>
+        <td>{{ t.title }}</td>
+        <td class="small">{{ t.category or '-' }}</td>
+        <td><span class="badge {{ 'bad' if t.priority == 'P0' else ('warn' if t.priority == 'P1' else 'info') }}">{{ t.priority or '-' }}</span></td>
+        <td><span class="badge {{ 'good' if t.status == 'done' else 'warn' }}">{{ t.status }}</span></td>
+        <td class="small">{{ t.deliverable or '-' }}</td>
+        <td class="small muted">{{ t.notes or '' }}</td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endfor %}
+{% endblock %}

@@ -1,0 +1,24 @@
+cipher:
+  slug: sm3
+  name: SM3
+  family: hash
+  structure: Merkle-Damgard
+  block_bits: 512
+  key_bits: 0
+  rounds: 64
+  year: 2010
+  standard: "GB/T 32905-2016"
+  verified: false
+  description: >-
+    中国商用密码杂凑标准，256 比特摘要、512 比特消息块、64 步压缩函数。
+    结构类似 SHA-256，但消息扩展与布尔函数不同；是国产密码分析与自动化建模的重要对象。
+  spec:
+    digest_bits: 256
+    block_bits: 512
+    steps: 64
+    compression: "64 步，8 个 32 比特状态字，包含 P0/P1 置换与模 2^32 加法"
+    message_schedule: "16 个字扩展为 68 个字，并生成 64 个轮常数 T_j"
+variants:
+  - {name: SM3-256, block_bits: 512, key_bits: 0, rounds: 64}
+components: []
+test_vectors: []

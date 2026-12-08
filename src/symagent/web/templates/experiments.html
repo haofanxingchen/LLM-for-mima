@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% block title %}实验 · {{ platform_name }}{% endblock %}
+{% block content %}
+<h1>自动研究实验库</h1>
+<p>每条实验保存配置、逐轮求解结果、独立复核结果、基准对比与 Markdown 报告，可复现、可追溯。</p>
+
+{% if experiments %}
+<div class="table-wrap">
+  <table>
+    <thead><tr><th>#</th><th>实验</th><th>算法</th><th>方法</th><th>状态</th><th>最佳轮数</th><th>活跃 S 盒</th><th>概率</th><th>开始时间</th><th>报告</th></tr></thead>
+    <tbody>
+    {% for exp in experiments %}
+      {% set best = exp.best_result or {} %}
+      <tr>
+        <td>{{ exp.id }}</td>
+        <td><a href="{{ url_for('experiment_detail', ident=exp.id) }}">{{ exp.slug }}</a></td>
+        <td>{{ exp.cipher_slug }}</td>
+        <td>{{ exp.method }}</td>
+        <td><span class="badge {{ 'good' if exp.status == 'completed' else 'warn' }}">{{ exp.status }}</span></td>
+        <td>{{ best.get('rounds', '-') }}</td>
+        <td>{{ best.get('active_sboxes', '-') }}</td>
+        <td>{% if best.get('probability_log2') is not none %}2^{{ best.get('probability_log2') }}{% else %}-{% endif %}</td>
+        <td class="small muted">{{ exp.started_at }}</td>
+        <td>{% if exp.report_path %}<a href="{{ url_for('experiment_report', exp_id=exp.id) }}">查看</a>{% else %}-{% endif %}</td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% else %}
+<div class="card"><p>还没有实验记录。运行 <code>symagent research --cipher present --max-rounds 4</code>。</p></div>
+{% endif %}
+{% endblock %}

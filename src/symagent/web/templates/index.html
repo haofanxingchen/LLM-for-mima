@@ -1,0 +1,92 @@
+{% extends "base.html" %}
+{% block title %}{{ platform_name }} · 概览{% endblock %}
+{% block content %}
+<section class="hero">
+  <h1>智能体对称密码分析与设计平台</h1>
+  <p>
+    面向分组密码、流密码与 Hash 的自动研究基础设施：结构化知识库 + 参考算法动物园 +
+    可复核的求解器实验 + 实验数据库 + 工具调用型智能体。当前已打通
+    <strong>PRESENT 的 SAT 差分特征搜索</strong>，并把每次搜索的路径、概率、轮数与复核结果落库。
+  </p>
+</section>
+
+<div class="grid cols-4">
+  <div class="card stat"><div class="value">{{ stats.ciphers }}</div><div class="label">算法档案</div><div class="hint">{{ stats.verified_ciphers }} 个已核验</div></div>
+  <div class="card stat"><div class="value">{{ stats.papers }}</div><div class="label">文献条目</div><div class="hint">覆盖 A–K 类方法</div></div>
+  <div class="card stat"><div class="value">{{ stats.attacks }}</div><div class="label">攻击基准记录</div><div class="hint">区分器 / 密钥恢复 / Hash</div></div>
+  <div class="card stat"><div class="value">{{ stats.experiments }}</div><div class="label">自动研究实验</div><div class="hint">{{ stats.runs }} 次求解运行</div></div>
+</div>
+
+<div class="grid cols-3" style="margin-top:14px">
+  <div class="card stat"><div class="value">{{ stats.verified_vectors }}</div><div class="label">已通过测试向量</div><div class="hint">参考实现正确性校验</div></div>
+  <div class="card stat"><div class="value">{{ task_stats.get('done', 0) }}/{{ stats.tasks }}</div><div class="label">任务完成度</div><div class="hint">知识库 / 平台 / 论文</div></div>
+  <div class="card stat"><div class="value">{{ stats.code_templates }}</div><div class="label">建模代码模板</div><div class="hint">MILP / SAT / SMT / CP</div></div>
+</div>
+
+<h2>自动研究实验</h2>
+{% if recent %}
+<div class="table-wrap">
+  <table>
+    <thead><tr><th>#</th><th>实验</th><th>算法 / 方法</th><th>状态</th><th>最佳轮数</th><th>活跃 S 盒</th><th>概率</th><th>时间</th></tr></thead>
+    <tbody>
+    {% for exp in recent %}
+      {% set best = exp.best_result or {} %}
+      <tr>
+        <td>{{ exp.id }}</td>
+        <td><a href="{{ url_for('experiment_detail', ident=exp.id) }}">{{ exp.slug }}</a></td>
+        <td>{{ exp.cipher_slug }} / {{ exp.method }}</td>
+        <td><span class="badge {{ 'good' if exp.status == 'completed' else 'warn' }}">{{ exp.status }}</span></td>
+        <td>{{ best.get('rounds', '-') }}</td>
+        <td>{{ best.get('active_sboxes', '-') }}</td>
+        <td>{% if best.get('probability_log2') is not none %}2^{{ best.get('probability_log2') }}{% else %}-{% endif %}</td>
+        <td class="small muted">{{ exp.started_at or '' }}</td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% else %}
+<div class="card">
+  <p>还没有实验。运行 <code>symagent demo</code> 或 <code>symagent research --cipher present --max-rounds 4</code> 生成第一条记录。</p>
+</div>
+{% endif %}
+
+<h2>方法矩阵</h2>
+<div class="table-wrap">
+  <table>
+    <thead><tr><th>算法</th><th>方法</th><th>引擎</th><th>状态</th><th>说明</th></tr></thead>
+    <tbody>
+    {% for m in methods %}
+      <tr>
+        <td><code>{{ m.cipher }}</code></td>
+        <td>{{ m.method }}</td>
+        <td>{{ m.engine }}</td>
+        <td><span class="badge {{ 'good' if m.status == 'implemented' else 'warn' }}">{{ m.status }}</span></td>
+        <td class="small">{{ m.description }}</td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+
+<h2>快速开始</h2>
+<div class="grid cols-2">
+  <div class="card">
+    <h3>命令行</h3>
+    <pre>symagent init
+symagent verify
+symagent demo
+symagent research --cipher present --max-rounds 5 --timeout 60
+symagent web</pre>
+  </div>
+  <div class="card">
+    <h3>平台结构</h3>
+    <div class="small muted">
+      <p><code>kb/</code> 结构化知识库（YAML 为唯一事实源）</p>
+      <p><code>src/symagent/</code> 算法实现、SAT 模型、实验流水线、智能体、Web</p>
+      <p><code>data/</code> SQLite 实验库、路径 JSON、Markdown 报告</p>
+      <p><code>docs/</code> 架构、任务分解、论文提纲、参考文献</p>
+    </div>
+  </div>
+</div>
+{% endblock %}

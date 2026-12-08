@@ -1,0 +1,28 @@
+platform:
+  name: SymAgent
+  version: "0.1.0"
+  language: zh-CN
+
+solver:
+  sat_backend: g3
+  default_timeout: 60
+  max_rounds: 6
+
+llm:
+  # OpenAI-compatible endpoint. Examples:
+  #   OpenAI:      https://api.openai.com/v1
+  #   DeepSeek:    https://api.deepseek.com/v1
+  #   Ollama:      http://127.0.0.1:11434/v1
+  base_url: "https://api.openai.com/v1"
+  api_key: ""
+  model: ""
+  temperature: 0.1
+  max_tool_rounds: 12
+
+web:
+  host: "127.0.0.1"
+  port: 8000
+
+research:
+  artifact_dir: "data/artifacts"
+  report_dir: "data/reports"

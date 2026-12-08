@@ -1,0 +1,347 @@
+tasks:
+  # ---------- 平台工程 ----------
+  - slug: platform-01
+    title: 设计 SQLite 数据模型与知识库 schema
+    module: platform
+    category: 数据层
+    priority: P0
+    status: done
+    deliverable: "src/symagent/db.py"
+    notes: "覆盖文献、算法、组件、测试向量、攻击基准、代码模板、实验、运行、结果、事件、任务。"
+  - slug: platform-02
+    title: 实现 YAML 知识库导入与检索
+    module: platform
+    category: 数据层
+    priority: P0
+    status: done
+    deliverable: "src/symagent/kb.py, kb/"
+    notes: "YAML 为唯一事实源，SQLite 为查询索引。"
+  - slug: platform-03
+    title: 建立参考算法动物园与测试向量校验
+    module: platform
+    category: 算法实现
+    priority: P0
+    status: done
+    deliverable: "src/symagent/ciphers/, symagent verify"
+    notes: "已实现 AES/SM4/SPECK/PRESENT 并通过官方向量。"
+  - slug: platform-04
+    title: 实现 PRESENT SAT 差分特征搜索
+    module: platform
+    category: 自动求解
+    priority: P0
+    status: done
+    deliverable: "src/symagent/analysis/present_diff.py"
+    notes: "PySAT + RC2，最小化活跃 S 盒或路径权重；输出可独立复核。"
+  - slug: platform-05
+    title: 实验流水线与 Markdown 报告
+    module: platform
+    category: 自动研究
+    priority: P0
+    status: done
+    deliverable: "src/symagent/research/"
+    notes: "plan -> search -> verify -> record -> benchmark -> report。"
+  - slug: platform-06
+    title: Web 可视化面板
+    module: platform
+    category: 展示
+    priority: P1
+    status: done
+    deliverable: "src/symagent/web/"
+    notes: "算法库、文献、基准、实验详情、任务看板、API。"
+  - slug: platform-07
+    title: 工具调用型研究智能体骨架
+    module: platform
+    category: 智能体
+    priority: P0
+    status: doing
+    deliverable: "src/symagent/agent/"
+    notes: "OpenAI-compatible tool calling；离线模式已可用，在线模式需配置 API Key 实测。"
+  - slug: platform-08
+    title: ARX 模加 SAT/MILP 建模（SPECK/SIMON）
+    module: platform
+    category: 自动求解
+    priority: P0
+    status: todo
+    deliverable: "analysis/arx_*.py"
+    notes: "Lipmaa-Moriai 差分概率、Wallén 线性相关、旋转异或差分；这是平台从 SPN 扩展到 ARX 的关键。"
+  - slug: platform-09
+    title: 线性/零相关/积分/回旋镖搜索器
+    module: platform
+    category: 自动求解
+    priority: P1
+    status: todo
+    deliverable: "analysis/linear_*.py, integral_*.py, boomerang_*.py"
+    notes: "先做 PRESENT 线性与积分，再抽象通用接口。"
+  - slug: platform-10
+    title: 自动化密钥恢复与复杂度核算
+    module: platform
+    category: 自动求解
+    priority: P1
+    status: todo
+    deliverable: "analysis/key_recovery.py"
+    notes: "区分器外围拼接、猜测密钥比特、时间/数据/存储复杂度统一为 2 的幂。"
+  - slug: platform-11
+    title: Hash 碰撞/原像搜索模块
+    module: platform
+    category: 自动求解
+    priority: P2
+    status: todo
+    deliverable: "analysis/hash_*.py"
+    notes: "先做模差分路径搜索与消息修改自由度，再做 MitM 原像。"
+  - slug: platform-12
+    title: MCP / OpenCode 集成
+    module: platform
+    category: 智能体
+    priority: P2
+    status: done
+    deliverable: "src/symagent/mcp_server.py"
+    notes: "已实现 stdio MCP server：initialize / tools/list / tools/call；供 OpenCode/Codex 直接调用。"
+  - slug: platform-13
+    title: 复现性、随机种子与基准回归
+    module: platform
+    category: 评测
+    priority: P1
+    status: todo
+    deliverable: "tests/, scripts/benchmark.py"
+    notes: "每次实验记录版本、配置、求解器、耗时；固定向量回归。"
+
+  # ---------- 子库一：文献与方法论 ----------
+  - slug: lit-A
+    title: 差分分析及变体文献收集（A 类）
+    module: kb-literature
+    category: "1.1-A"
+    priority: P0
+    status: doing
+    deliverable: "kb/literature/index.yaml"
+    notes: "经典差分、不可差分、截断差分、高阶差分、旋转异或差分、流密码动态差分。"
+  - slug: lit-B
+    title: 线性与零相关线性分析文献（B 类）
+    module: kb-literature
+    category: "1.1-B"
+    priority: P1
+    status: todo
+    notes: "经典线性、多维线性、零相关、线性壳。"
+  - slug: lit-C
+    title: 差分-线性分析文献（C 类）
+    module: kb-literature
+    category: "1.1-C"
+    priority: P1
+    status: todo
+    notes: "DLCT、连接层、DES/PRESENT/SPECK/ChaCha 应用。"
+  - slug: lit-D
+    title: 回旋镖/矩形/三明治文献（D 类）
+    module: kb-literature
+    category: "1.1-D"
+    priority: P1
+    status: todo
+    notes: "BCT 及广义扩展、外围密钥恢复。"
+  - slug: lit-E
+    title: 积分与可分性文献（E 类）
+    module: kb-literature
+    category: "1.1-E"
+    priority: P1
+    status: todo
+    notes: "Square、字/比特可分性、单项式预测。"
+  - slug: lit-F
+    title: 代数/立方/流密码相关攻击文献（F 类）
+    module: kb-literature
+    category: "1.1-F"
+    priority: P1
+    status: todo
+    notes: "XL、Cube、条件立方、相关攻击、Guess-and-Determine、TMDTO。"
+  - slug: lit-G
+    title: MitM/不变子空间/相关密钥文献（G 类）
+    module: kb-literature
+    category: "1.1-G"
+    priority: P1
+    status: todo
+    notes: "经典 MitM、三子集 MitM、Biclique、滑动、不变子空间、相关密钥。"
+  - slug: lit-H
+    title: Hash 模差分碰撞与消息修改文献（H 类）
+    module: kb-literature
+    category: "1.2-H"
+    priority: P1
+    status: todo
+    notes: "MD/SHA/SM3；单块/多块、基本/高级消息修改、中立比特、自由起始。"
+  - slug: lit-I
+    title: 回弹攻击与 Super-Sbox 文献（I 类）
+    module: kb-literature
+    category: "1.2-I"
+    priority: P2
+    status: todo
+    notes: "Whirlpool、Grøstl、ECHO、Keccak、海绵内部碰撞。"
+  - slug: lit-J
+    title: Hash 原像/第二原像文献（J 类）
+    module: kb-literature
+    category: "1.2-J"
+    priority: P2
+    status: todo
+    notes: "Splice-and-Cut MitM、初始结构、部分匹配、Biclique、钻石/Her。"
+  - slug: lit-K
+    title: 结构与核心组件设计理论文献（K 类）
+    module: kb-literature
+    category: "1.3-K"
+    priority: P1
+    status: todo
+    notes: "宽轨迹、广义 Feistel、ARX 设计准则、NFSR/LFSR、Sponge；S 盒/MDS/密钥编排/消息扩展。"
+  - slug: lit-verify
+    title: 文献元数据、PDF 与精读笔记核验
+    module: kb-literature
+    category: 质量
+    priority: P0
+    status: doing
+    deliverable: "docs/literature-review.md"
+    notes: "当前种子条目需补 DOI/PDF/精读笔记；不确定的作者与出处必须标注。"
+
+  # ---------- 子库二：算法与组件 ----------
+  - slug: cipher-spn
+    title: SPN 算法档案（AES/PRESENT/GIFT/SKINNY/...）
+    module: kb-ciphers
+    category: SPN
+    priority: P0
+    status: doing
+    notes: "已建 AES/PRESENT/GIFT/SKINNY 基础档案；CRAFT/LED/MIDORI/PRINCE/RECTANGLE 待补。"
+  - slug: cipher-feistel
+    title: Feistel 算法档案（DES/SM4/SIMON/TWINE/...）
+    module: kb-ciphers
+    category: Feistel
+    priority: P0
+    status: doing
+    notes: "已建 SM4/SIMON；DES/TWINE/CLEFIA/Camellia/LBlock/Piccolo/WARP 待补。"
+  - slug: cipher-arx
+    title: ARX 算法档案（SPECK/LEA/HIGHT/CHAM/...）
+    module: kb-ciphers
+    category: ARX
+    priority: P0
+    status: doing
+    notes: "已建 SPECK；LEA/HIGHT/CHAM/TEA/XTEA/SPARX/Alzette 待补。"
+  - slug: cipher-stream-hash
+    title: 流密码/Hash/AEAD 档案
+    module: kb-ciphers
+    category: 流密码与 Hash
+    priority: P1
+    status: doing
+    notes: "已建 Trivium/ZUC/Grain-128AEAD/Ascon/SHA-3/MD5/SHA-1/SHA-256/SM3；其余待补。"
+  - slug: cipher-components
+    title: S 盒/线性层/移位常数精确表
+    module: kb-ciphers
+    category: 组件
+    priority: P0
+    status: doing
+    notes: "AES/SM4/PRESENT/GIFT/SKINNY 的 S 盒已录入；需补逆 S 盒、DDT/LAT、MDS 矩阵、比特置换表。"
+  - slug: cipher-vectors
+    title: 每个算法 2–3 组官方测试向量
+    module: kb-ciphers
+    category: 测试
+    priority: P1
+    status: doing
+    notes: "AES/SM4/SPECK/PRESENT 已通过代码校验；其余算法待补并标记 verified=false。"
+  - slug: cipher-keyschedule
+    title: 密钥编排与轮常数精确核对
+    module: kb-ciphers
+    category: 组件
+    priority: P0
+    status: doing
+    notes: "PRESENT/SM4/SPECK/AES 已实现；其余按规范补公式与常数表。"
+
+  # ---------- 子库三：攻击基准 ----------
+  - slug: bench-distinguisher
+    title: 分组/流密码最佳区分器记录表
+    module: kb-benchmarks
+    category: 区分器
+    priority: P0
+    status: doing
+    notes: "按差分/线性/不可能差分/零相关/积分/回旋镖/差分-线性分类；当前多为待补录占位。"
+  - slug: bench-keyrecovery
+    title: 分组/流密码最佳密钥恢复记录表
+    module: kb-benchmarks
+    category: 密钥恢复
+    priority: P0
+    status: todo
+    notes: "记录总轮数 vs 攻破轮数、Time/Data/Memory（2 的幂）、攻击模型、出处。"
+  - slug: bench-hash
+    title: Hash 碰撞/原像/第二原像记录表
+    module: kb-benchmarks
+    category: Hash
+    priority: P1
+    status: doing
+    notes: "SHA-1 SHAttered 已录入并核验；MD5/SHA-256/SM3/SHA-3 待补精确记录。"
+  - slug: bench-verify
+    title: 基准记录双人复核与出处归档
+    module: kb-benchmarks
+    category: 质量
+    priority: P0
+    status: todo
+    notes: "每条 verified=true 必须有原文页码/表格/DOI；不确定的保持 false。"
+
+  # ---------- 子库四：建模代码 ----------
+  - slug: code-milp
+    title: MILP 建模模板与凸包脚本
+    module: kb-code
+    category: MILP
+    priority: P1
+    status: todo
+    notes: "DDT/LAT 凸包（SageMath/Python）、差分/线性/不可能差分/可分性模型。"
+  - slug: code-sat-smt
+    title: SAT/SMT 建模模板（ARX/SPN/Feistel）
+    module: kb-code
+    category: SAT/SMT
+    priority: P0
+    status: doing
+    notes: "PRESENT SAT 已实现；需补模加 Lipmaa-Moriai、Wallén、CryptoSMT/CryptoMiniSat 模板。"
+  - slug: code-cp
+    title: CP/MiniZinc 模板与综合工具
+    module: kb-code
+    category: CP
+    priority: P2
+    status: todo
+    notes: "MiniZinc/Chuffed/OR-Tools；自动回旋镖、MitM、差分-线性搜索工具。"
+  - slug: code-repro
+    title: 代码仓库 README 与最小复现脚本
+    module: kb-code
+    category: 复现
+    priority: P1
+    status: doing
+    notes: "每个外部 repo 记录版本/commit、依赖、运行命令、输出格式。"
+
+  # ---------- 论文与评测 ----------
+  - slug: thesis-01
+    title: 论文提纲与章节结构
+    module: thesis
+    category: 写作
+    priority: P0
+    status: done
+    deliverable: "docs/thesis-outline.md"
+  - slug: thesis-02
+    title: 架构章：知识库 + 求解器 + 智能体
+    module: thesis
+    category: 写作
+    priority: P0
+    status: doing
+    deliverable: "docs/architecture.md"
+  - slug: thesis-03
+    title: 实现章：数据库、模型、实验流水线、面板
+    module: thesis
+    category: 写作
+    priority: P0
+    status: doing
+  - slug: thesis-04
+    title: 实验章：PRESENT 基线 + 结果分析
+    module: thesis
+    category: 写作
+    priority: P0
+    status: todo
+    notes: "若跑出新结果则写结果；否则写平台复现实验与工程评测。"
+  - slug: thesis-05
+    title: 相关工作：自动化密码分析 + 科研智能体
+    module: thesis
+    category: 写作
+    priority: P1
+    status: todo
+    notes: "CryptoSMT/CLAASP/YAARX/AI Scientist/Agent Laboratory/OpenCode。"
+  - slug: thesis-06
+    title: 论文整合、图表与答辩材料
+    module: thesis
+    category: 写作
+    priority: P1
+    status: todo

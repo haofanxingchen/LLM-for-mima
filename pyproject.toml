@@ -1,0 +1,31 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "symagent"
+version = "0.1.0"
+description = "SymAgent: automated research platform for symmetric cryptanalysis"
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = [
+  "PyYAML>=6.0",
+  "Flask>=3.0",
+  "requests>=2.31",
+  "rich>=13.0",
+  "python-sat>=1.8",
+  "pycryptodome>=3.20",
+]
+
+[project.scripts]
+symagent = "symagent.cli:main"
+
+[tool.setuptools]
+package-dir = {"" = "src"}
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"
