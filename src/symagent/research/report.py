@@ -53,14 +53,24 @@ def experiment_markdown(experiment: Dict[str, Any], runs: List[Dict[str, Any]],
         lines.append("")
         lines.append("### 逐轮差分路径")
         lines.append("")
-        lines.append("| 轮 | 输入差分 | S 盒后 | pLayer 后 | 活跃 S 盒 |")
-        lines.append("| ---: | --- | --- | --- | --- |")
-        for entry in best.get("trail", []):
-            active = sum(1 for s in entry.get("sboxes", []) if s.get("din"))
-            lines.append(
-                f"| {entry.get('round')} | `{entry.get('input_diff')}` | `{entry.get('after_sbox')}` | "
-                f"`{entry.get('after_p')}` | {active} |"
-            )
+        trail = best.get("trail", [])
+        if trail and "dx_in" in trail[0]:
+            lines.append("| 轮 | dx_in | dy_in | dx_out | dy_out | log2p |")
+            lines.append("| ---: | --- | --- | --- | --- | ---: |")
+            for entry in trail:
+                lines.append(
+                    f"| {entry.get('round')} | `{entry.get('dx_in')}` | `{entry.get('dy_in')}` | "
+                    f"`{entry.get('dx_out')}` | `{entry.get('dy_out')}` | {_fmt(entry.get('probability_log2'))} |"
+                )
+        else:
+            lines.append("| 轮 | 输入差分 | S 盒后 | pLayer 后 | 活跃 S 盒 |")
+            lines.append("| ---: | --- | --- | --- | --- |")
+            for entry in trail:
+                active = sum(1 for s in entry.get("sboxes", []) if s.get("din"))
+                lines.append(
+                    f"| {entry.get('round')} | `{entry.get('input_diff')}` | `{entry.get('after_sbox')}` | "
+                    f"`{entry.get('after_p')}` | {active} |"
+                )
         lines.append("")
         if best.get("verification"):
             lines.append(f"- 独立复核：`{best['verification']}`")
@@ -76,9 +86,17 @@ def experiment_markdown(experiment: Dict[str, Any], runs: List[Dict[str, Any]],
         lines.append("")
     lines.append("## 5. 方法说明与可信度")
     lines.append("")
-    lines.append("- 模型：PRESENT 的 XOR 差分传播；S 盒使用 DDT 精确转移，pLayer 使用比特置换。")
-    lines.append("- 目标函数：加权偏 MaxSAT 最小化总权重（-log2 概率）；结果由 RC2 精确求解。")
-    lines.append("- 复核：对输出的每条路径重新计算 DDT 概率与 pLayer，避免只依赖求解器模型。")
+    cipher_slug = str(experiment.get("cipher_slug", "")).lower()
+    if cipher_slug == "present":
+        lines.append("- 模型：PRESENT 的 XOR 差分传播；S 盒使用 DDT 精确转移，pLayer 使用比特置换。")
+        lines.append("- 目标函数：加权偏 MaxSAT 最小化总权重（-log2 概率）；结果由 RC2 精确求解。")
+        lines.append("- 复核：对输出的每条路径重新计算 DDT 概率与 pLayer，避免只依赖求解器模型。")
+    elif cipher_slug == "speck":
+        lines.append("- 模型：SPECK 的 XOR 差分传播；模加使用 carry DP 精确概率（Lipmaa-Moriai 等价）。")
+        lines.append("- 搜索：stochastic beam search（启发式），结果是可用基线，不是全局最优证明。")
+        lines.append("- 复核：对输出的每条路径重新计算模加概率与轮边界，避免只依赖搜索器。")
+    else:
+        lines.append("- 模型/复核：该算法暂无专用说明。")
     lines.append("- 结论边界：这是**差分特征（characteristic）**搜索，不等同于完整密钥恢复攻击；")
     lines.append("  与文献比较时需区分“区分器轮数”“特征概率”与“密钥恢复轮数/复杂度”。")
     lines.append("")

@@ -61,13 +61,16 @@ def create_experiment(conn: sqlite3.Connection, cipher_slug: str, method: str,
 
 
 def _benchmark_comparison(conn: sqlite3.Connection, cipher_slug: str, method: str,
-                          ours_rounds: Optional[int]) -> Dict[str, Any]:
-    row = query_one(
-        conn,
+                          ours_rounds: Optional[int], variant: Optional[str] = None) -> Dict[str, Any]:
+    sql = (
         "SELECT MAX(COALESCE(distinguisher_rounds, rounds_broken)) AS best, "
-        "COUNT(*) AS n FROM attacks WHERE cipher_slug=? AND attack_type=? AND verified=1",
-        (cipher_slug, method),
+        "COUNT(*) AS n FROM attacks WHERE cipher_slug=? AND attack_type=? AND verified=1"
     )
+    params: list = [cipher_slug, method]
+    if variant:
+        sql += " AND variant=?"
+        params.append(variant)
+    row = query_one(conn, sql, params)
     best_known = row["best"] if row else None
     n = int(row["n"]) if row and row["n"] is not None else 0
     if not n or best_known is None:
@@ -99,6 +102,8 @@ def run_experiment(conn: sqlite3.Connection, cipher_slug: str, method: str = "di
                    variant: Optional[str] = None, name: Optional[str] = None,
                    verbose: int = 0) -> Dict[str, Any]:
     cfg = load_config()
+    if not variant and cipher_slug.lower() == "speck":
+        variant = "SPECK32/64"
     exp = create_experiment(
         conn, cipher_slug, method, max_rounds, objective=objective, variant=variant, name=name,
         config={"timeout": timeout, "objective": objective, "max_rounds": max_rounds},
@@ -118,7 +123,10 @@ def run_experiment(conn: sqlite3.Connection, cipher_slug: str, method: str = "di
         record_event(conn, exp_id, "executor", f"开始搜索 {r} 轮差分特征（timeout={timeout}s）")
         conn.commit()
         try:
-            result = run_search(cipher_slug, method, r, objective=objective, timeout=timeout, verbose=verbose)
+            extra = {"verbose": verbose}
+            if cipher_slug.lower() == "speck":
+                extra["variant"] = variant
+            result = run_search(cipher_slug, method, r, objective=objective, timeout=timeout, **extra)
         except NotImplementedError as exc:
             record_event(conn, exp_id, "executor", str(exc))
             stop_reason = str(exc)
@@ -130,13 +138,21 @@ def run_experiment(conn: sqlite3.Connection, cipher_slug: str, method: str = "di
 
         status = result.get("status", "error")
         if result.get("trail"):
-            verification = present_diff.verify_trail(result["trail"])
+            if cipher_slug == "present":
+                verification = present_diff.verify_trail(result["trail"])
+            elif cipher_slug == "speck":
+                from ..analysis import arx
+
+                verification = arx.verify_speck_trail(result["trail"], int(result.get("word_bits") or 16))
+            else:
+                verification = {"ok": False, "message": f"no verifier for {cipher_slug}"}
             result["verification"] = verification
             result["verified"] = bool(verification.get("ok"))
             if result["verified"]:
                 # Independent recomputation is the authoritative probability.
                 result["probability_log2"] = verification["probability_log2"]
-                result["active_sboxes"] = verification["active_sboxes"]
+                if "active_sboxes" in verification:
+                    result["active_sboxes"] = verification["active_sboxes"]
                 best = result
         else:
             result["verification"] = {"ok": False, "message": "no trail returned"}
@@ -182,11 +198,11 @@ def run_experiment(conn: sqlite3.Connection, cipher_slug: str, method: str = "di
         if status == "timeout":
             stop_reason = f"{r} 轮求解超时，停止继续增加轮数"
             break
-        if status not in ("optimal", "feasible"):
+        if status not in ("optimal", "feasible", "heuristic"):
             stop_reason = f"{r} 轮返回 {status}，停止"
             break
 
-    benchmark = _benchmark_comparison(conn, cipher_slug, method, best.get("rounds") if best else None)
+    benchmark = _benchmark_comparison(conn, cipher_slug, method, best.get("rounds") if best else None, variant=variant)
     finished = utcnow()
     status = "completed" if best else "no_result"
     conn.execute(

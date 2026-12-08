@@ -304,7 +304,8 @@ def cmd_benchmarks(args: argparse.Namespace) -> int:
 
 
 def _print_search(result: Dict[str, Any]) -> None:
-    print(f"轮数: {result.get('rounds')}  状态: {result.get('status')}  用时: {result.get('solve_seconds')}s")
+    secs = result.get("solve_seconds", result.get("seconds"))
+    print(f"轮数: {result.get('rounds')}  状态: {result.get('status')}  用时: {secs}s")
     print(f"活跃 S 盒: {result.get('active_sboxes')}  概率: {_log2(result.get('probability_log2'))}")
     print(f"输入差分: {result.get('input_diff')}")
     print(f"输出差分: {result.get('output_diff')}")
@@ -313,8 +314,14 @@ def _print_search(result: Dict[str, Any]) -> None:
     if result.get("message"):
         print(f"消息: {result['message']}")
     for entry in result.get("trail", []):
+        if "dx_in" in entry:
+            print(
+                f"  round {entry['round']}: in=({entry.get('dx_in')},{entry.get('dy_in')}) "
+                f"out=({entry.get('dx_out')},{entry.get('dy_out')}) log2p={entry.get('probability_log2')}"
+            )
+            continue
         active = sum(1 for s in entry.get("sboxes", []) if s.get("din"))
-        print(f"  round {entry['round']}: in={entry['input_diff']} p={entry['after_p']} active={active}")
+        print(f"  round {entry['round']}: in={entry.get('input_diff')} p={entry.get('after_p')} active={active}")
 
 
 def cmd_search(args: argparse.Namespace) -> int:
@@ -322,7 +329,7 @@ def cmd_search(args: argparse.Namespace) -> int:
     _print_search(result)
     if args.json:
         print(json.dumps(result, ensure_ascii=False, indent=2))
-    return 0 if result.get("status") in ("optimal", "feasible") else 2
+    return 0 if result.get("status") in ("optimal", "feasible", "heuristic") else 2
 
 
 def cmd_research(args: argparse.Namespace) -> int:

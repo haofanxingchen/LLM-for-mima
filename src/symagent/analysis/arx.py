@@ -87,11 +87,13 @@ class SpeckTrail:
             "cipher": "speck",
             "word_bits": self.word_bits,
             "rounds": self.rounds,
+            "status": "heuristic",
             "probability_log2": round(self.probability_log2, 6),
             "input_diff": self.input_diff,
             "output_diff": self.output_diff,
             "trail": self.trail,
             "seconds": round(self.seconds, 3),
+            "solve_seconds": round(self.seconds, 3),
             "heuristic": self.heuristic,
         }
 
