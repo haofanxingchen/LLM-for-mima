@@ -36,3 +36,27 @@ papers:
   - hash-function
   status: draft
   notes: stars=39; updated=2026-08-18; license=GPL-3.0; GitHub 检索候选，需检查许可证与可用性。
+- slug: github-hadipourh-zeroplus
+  title: hadipourh/zeroplus
+  authors: hadipourh
+  year: 2023
+  venue: GitHub
+  category: tool
+  subcategory: github
+  abstract: 'Improved Search for Integral, Impossible Differential and Zero-Correlation
+    Attacks: Application to Ascon, ForkSKINNY, SKINNY, MANTIS, PRESENT and QARMAv2'
+  url: https://github.com/hadipourh/zeroplus
+  file_path: null
+  tags:
+  - github
+  - repository
+  - ascon
+  - constraint-programming
+  - cryptanalysis
+  - cryptography
+  - forkskinny-block-cipher
+  - impossible-differential
+  - integral-cryptanalysis
+  - mantis
+  status: draft
+  notes: stars=14; updated=2026-07-17; license=MIT; GitHub 检索候选，需检查许可证与可用性。

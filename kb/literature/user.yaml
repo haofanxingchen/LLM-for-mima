@@ -1,0 +1,61 @@
+papers:
+- slug: openalex-differential-cryptanalysis-of-reduced-round-present
+  title: Differential Cryptanalysis of Reduced-Round PRESENT
+  authors: Meiqin Wang
+  year: 2008
+  venue: Springer eBooks
+  category: '1.1'
+  subcategory: A
+  abstract: ''
+  url: https://doi.org/10.1007/978-3-540-68164-9_4
+  file_path: null
+  tags:
+  - openalex
+  - Differential cryptanalysis
+  - Linear cryptanalysis
+  - Computer science
+  - Higher-order differential cryptanalysis
+  - Impossible differential cryptanalysis
+  - Cryptanalysis
+  status: indexed
+  notes: OpenAlex 自动检索草稿；引用数 108；需人工分类与核验。
+- slug: openalex-differential-cryptanalysis-of-present
+  title: Differential Cryptanalysis of PRESENT.
+  authors: Meiqin Wang
+  year: 2007
+  venue: IACR Cryptology ePrint Archive
+  category: '1.1'
+  subcategory: A
+  abstract: Abstract. PRESENT is proposed by A.Bogdanov et al. in CHES 2007 for extremely
+    constrained environments such as RFID tags and sensor networks. In this paper,
+    we find out the differential characteristics for r-round(5 ≤ r ≤ 15), then give
+    the differential cryptanalysis on reduced-round variants of PRESENT. We attack
+    16-round PRESENT using 2 64 chosen plaintexts, 2 32 6-bit counters, and 2 65 memory
+    accesses. 1
+  url: https://openalex.org/W2120255721
+  file_path: null
+  tags:
+  - openalex
+  - Computer science
+  - Cryptanalysis
+  - Differential cryptanalysis
+  - Linear cryptanalysis
+  - Higher-order differential cryptanalysis
+  - Algorithm
+  status: indexed
+  notes: OpenAlex 自动检索草稿；引用数 16；需人工分类与核验。
+- slug: crossref-10-5121-ijcis-2012-2404
+  title: Rectified Differential Cryptanalysis of 16 Round Present
+  authors: Manoj Kumar
+  year: 2012
+  venue: International Journal on Cryptography and Information Security
+  category: '1.1'
+  subcategory: A
+  abstract: ''
+  url: https://doi.org/10.5121/ijcis.2012.2404
+  file_path: null
+  tags:
+  - crossref
+  - journal-article
+  status: indexed
+  notes: Crossref DOI 元数据草稿；需人工分类与核验。

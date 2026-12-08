@@ -51,29 +51,63 @@ kb/literature/github.yaml   # GitHub 仓库候选
 
 ## 3. 自动更新文献
 
+默认使用 `all`：
+
+```text
+ePrint + OpenAlex + Crossref + arXiv + GitHub
+```
+
 ```powershell
-# ePrint + GitHub，默认关键词
+# 默认关键词 + 全部官方源
 .\scripts\dev.ps1 update --limit 10 --ingest
 
 # 指定关键词，可重复
 .\scripts\dev.ps1 update --query "PRESENT linear" --query "SM4 cryptanalysis" --limit 10 --ingest
 
-# 只保留标题/摘要含 PRESENT 的结果，减少无关 ePrint 命中
+# 只保留标题/摘要含 PRESENT 的结果
 # 大写缩写（PRESENT/SM4）按大小写精确匹配，避免匹配到英文动词 "present"
 .\scripts\dev.ps1 update --query "differential cryptanalysis" --require PRESENT --limit 10 --ingest
 
-# 只查 GitHub（论文站点人机验证过不了时的 fallback）
+# 只用不需要验证的官方元数据 API
+.\scripts\dev.ps1 update --source openalex,crossref,arxiv --query "PRESENT differential" --limit 10 --ingest
+
+# 只查 GitHub 项目（代码/工具，不是论文替代品）
 .\scripts\dev.ps1 update --source github --query "automatic cryptanalysis" --limit 10 --ingest
+
+# 兼容旧行为：只查 ePrint + GitHub
+.\scripts\dev.ps1 update --source both --limit 10 --ingest
 ```
 
 对应脚本：
 
 ```powershell
 .\scripts\update_kb.ps1
-.\scripts\update_kb.ps1 -Query "PRESENT linear" -Limit 10 -Source both
+.\scripts\update_kb.ps1 -Query "PRESENT linear" -Limit 10 -Source all
+.\scripts\update_kb.ps1 -Source openalex,crossref,arxiv
 .\scripts\update_kb.ps1 -Source github
 .\scripts\update_kb.ps1 -Query "differential cryptanalysis" -Require PRESENT
 ```
+
+### 官方源说明
+
+| 源 | 认证 | 用途 |
+| --- | --- | --- |
+| ePrint | 无，但可能触发人机验证 | 密码学预印本 |
+| OpenAlex | 无，建议带 `mailto` | 跨出版商元数据、摘要、引用数 |
+| Crossref | 无，建议带 `mailto` | DOI 元数据 |
+| arXiv | 无 | 预印本 |
+| GitHub | 可选 `GITHUB_TOKEN` | 代码/工具/项目候选 |
+
+OpenAlex/Crossref/arXiv/DBLP 的结果还会经过一个轻量“密码学领域”过滤，避免把 `presented differential quadrature` 这种非密码论文写进 inbox。
+
+`OPENALEX_MAILTO` / `CROSSREF_MAILTO` 可以设置成你的邮箱，进入 polite pool：
+
+```powershell
+$env:OPENALEX_MAILTO = "you@example.com"
+$env:CROSSREF_MAILTO = "you@example.com"
+```
+
+> DBLP 当前会返回 “Making sure you're not a bot!” 页面。我不会接入绕过人机验证的工具；因此 DBLP 不进入默认源。需要 DBLP 数据时，建议手动导出 BibTeX 或用有正式 API 的镜像。
 
 ### GitHub 搜索
 
@@ -84,7 +118,7 @@ $env:GITHUB_TOKEN = "ghp_..."
 .\scripts\dev.ps1 update --source github --query "cryptanalysis SAT" --limit 10 --ingest
 ```
 
-GitHub 结果会记录 stars、更新时间、许可证和 topics，方便判断是否值得接入。低星/无许可证仓库也会作为 draft 进入 `github.yaml`，需要人工筛选；当前保留的示例是 `kste/cryptosmt` 与 `cryptolu/sparkle`。
+GitHub 结果会记录 stars、更新时间、许可证和 topics，方便判断是否值得接入。低星/无许可证仓库也会作为 draft 进入 `github.yaml`，需要人工筛选；当前保留的示例是 `kste/cryptosmt`、`cryptolu/sparkle` 与 `hadipourh/zeroplus`。
 
 ## 4. 定时自动更新
 
@@ -92,8 +126,8 @@ GitHub 结果会记录 stars、更新时间、许可证和 topics，方便判断
 
 - 名称：`SymAgent 文献周更`
 - 时间：每周一 09:00（Asia/Shanghai）
-- 动作：`update_kb.ps1 -Query "symmetric cryptanalysis" -Limit 5 -Source both`
-- automation id：`aut_255c57b33001A81rKjWO1PDMYf`（可在 OpenCode 自动化列表中暂停/删除）
+- 动作：`update_kb.ps1 -Query "symmetric cryptanalysis" -Limit 5 -Source all`
+- automation id：`aut_255ca00d9001F95yxtFLUxLSKB`（可在 OpenCode 自动化列表中暂停/删除）
 
 Windows 任务计划程序也可以每天跑一次：
 

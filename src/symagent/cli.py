@@ -713,7 +713,11 @@ def build_parser() -> argparse.ArgumentParser:
     up = sub.add_parser("update", help="自动检索 ePrint/GitHub 并写入文献 inbox")
     up.add_argument("--query", action="append", default=None, help="检索词；可重复；缺省用内置关键词")
     up.add_argument("--limit", type=int, default=10)
-    up.add_argument("--source", choices=["eprint", "github", "both"], default="both")
+    up.add_argument(
+        "--source",
+        default="all",
+        help="all|both|eprint|github，或逗号分隔，如 openalex,crossref,arxiv",
+    )
     up.add_argument("--require", action="append", default=None, help="只保留标题/摘要包含该词的 ePrint 结果；可重复")
     up.add_argument("--ingest", action="store_true", help="更新后立即导入数据库")
     up.set_defaults(func=cmd_update)

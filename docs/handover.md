@@ -19,7 +19,7 @@ db:   D:\毕设相关\symagent\data\symagent.sqlite3
 
 ciphers        42
 standards      38
-papers         161
+papers         165
 attacks        136
 code_templates 25
 test_vectors   38
@@ -46,7 +46,7 @@ chcp 65001
 
 | 子库 | 位置 | 当前 |
 | --- | --- | --- |
-| 文献与方法论 | `kb/literature/` | 161 条；A–K 均有条目；支持 user/inbox/github |
+| 文献与方法论 | `kb/literature/` | 165 条；A–K 均有条目；支持 user/inbox/github |
 | 算法与组件参数 | `kb/ciphers/` | 42 个算法、S 盒/变体/部分测试向量 |
 | 标准/规范 | `kb/standards/standards.yaml` | 38 条（FIPS/GB/ISO/RFC/3GPP/eSTREAM/设计规范） |
 | 最佳攻击基准 | `kb/benchmarks/collected.yaml` | 136 条；81 条已核验 |
@@ -281,16 +281,17 @@ symagent backends
 4. 注意许可证（CLAASP GPLv3；商业求解器单独授权）；
 5. 重依赖（SageMath/CLAASP）用独立环境或 Docker。
 
-文献自动更新与 GitHub fallback：
+文献自动更新（默认 `all`：ePrint + OpenAlex + Crossref + arXiv + GitHub；不接绕过人机验证的工具）：
 
 ```powershell
-.\scripts\dev.ps1 update --source both --limit 10 --ingest
+.\scripts\dev.ps1 update --source all --limit 10 --ingest
+.\scripts\dev.ps1 update --source openalex,crossref,arxiv --query "PRESENT differential"
 .\scripts\update_kb.ps1 -Source github -Query "automatic cryptanalysis"
 ```
 
 详见 `docs/kb-update.md`。ePrint 遇到人机验证/限流不会中断，GitHub 搜索仍会继续。
 
-已创建每周一 09:00（Asia/Shanghai）的 OpenCode 自动更新任务：`aut_255c57b33001A81rKjWO1PDMYf`，运行 `update_kb.ps1 -Query "symmetric cryptanalysis" -Limit 5 -Source both`。
+已创建每周一 09:00（Asia/Shanghai）的 OpenCode 自动更新任务：`aut_255ca00d9001F95yxtFLUxLSKB`，运行 `update_kb.ps1 -Query "symmetric cryptanalysis" -Limit 5 -Source all`。
 
 同方向平台对比：
 
@@ -325,7 +326,8 @@ docs/related-platforms.md
 - 攻击记录中只有 22 条有概率/相关值；积分平衡比特未填；
 - 标准库中 ISO 具体页面、GB/T 38635、部分设计规范链接待补；
 - 第二原像、CPA/KPA/CCA 细分不足；
-- ePrint/GitHub 自动采集可能遇到人机验证、限流或 HTML 变化，入库前需人工复核。
+- ePrint/GitHub/OpenAlex/Crossref/arXiv 自动采集可能遇到限流或 HTML/API 变化，入库前需人工复核；
+- DBLP 当前返回 anti-bot 页面，未接入默认源；不绕过人机验证。
 
 ### 代码
 

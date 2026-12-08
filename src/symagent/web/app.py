@@ -155,9 +155,9 @@ def create_app() -> Flask:
             sources=source,
         )
         kb.ingest_all(get_db())
-        msg = (
-            f"更新完成：ePrint +{report['eprint_added']}，GitHub +{report['github_added']}"
-        )
+        added = report.get("added") or {}
+        parts = [f"{name} +{count}" for name, count in added.items() if count]
+        msg = "更新完成：" + ("，".join(parts) if parts else "无新增")
         if report.get("errors"):
             msg += f"；{len(report['errors'])} 个源失败（可能是人机验证/限流）"
         flash(msg, "good" if not report.get("errors") else "warn")

@@ -1,14 +1,14 @@
-# Update the SymAgent literature inbox from ePrint and GitHub.
+# Update the SymAgent literature inbox from public sources.
 # Usage:
 #   .\scripts\update_kb.ps1
-#   .\scripts\update_kb.ps1 -Query "PRESENT linear" -Limit 10 -Source both
+#   .\scripts\update_kb.ps1 -Query "PRESENT linear" -Limit 10 -Source all
 #   .\scripts\update_kb.ps1 -Source github
+#   .\scripts\update_kb.ps1 -Source openalex,crossref,arxiv
 #   .\scripts\update_kb.ps1 -Query "differential cryptanalysis" -Require PRESENT
 param(
     [string]$Query = "",
     [int]$Limit = 10,
-    [ValidateSet("eprint", "github", "both")]
-    [string]$Source = "both",
+    [string]$Source = "all",
     [string[]]$Require = @()
 )
 

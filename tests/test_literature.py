@@ -3,6 +3,33 @@ import pytest
 from symagent import literature
 
 
+def test_source_selection_and_require_filter():
+    assert literature._selected_sources("both") == ["eprint", "github"]
+    assert "openalex" in literature._selected_sources("all")
+    assert "dblp" not in literature._selected_sources("all")
+    assert literature._selected_sources("openalex,crossref") == ["openalex", "crossref"]
+
+    entries = [
+        {"title": "Differential Cryptanalysis of PRESENT", "abstract": "..."},
+        {"title": "A paper that uses the word present", "abstract": "..."},
+    ]
+    kept = literature._filter_require(entries, ["PRESENT"])
+    assert len(kept) == 1
+    assert kept[0]["title"].startswith("Differential")
+
+
+def test_openalex_abstract_reconstruction():
+    inverted = {"Differential": [0], "cryptanalysis": [1], "of": [2], "PRESENT": [3]}
+    assert literature._openalex_abstract(inverted) == "Differential cryptanalysis of PRESENT"
+
+
+def test_crypto_domain_filter():
+    assert literature._looks_crypto({"title": "Differential Cryptanalysis of PRESENT"})
+    assert not literature._looks_crypto(
+        {"title": "Flutter speed estimation using presented differential quadrature method"}
+    )
+
+
 def test_promote_draft_moves_to_user_file(tmp_path, monkeypatch):
     monkeypatch.setattr(literature, "LIT_DIR", tmp_path)
     monkeypatch.setattr(literature, "USER_PATH", tmp_path / "user.yaml")

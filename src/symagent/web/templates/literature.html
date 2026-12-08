@@ -12,8 +12,12 @@
 <form class="inline-form" method="post" action="{{ url_for('literature_update') }}">
   <input name="query" placeholder="检索词，例如 PRESENT linear cryptanalysis">
   <select name="source">
+    <option value="all">全部官方源（ePrint/OpenAlex/Crossref/arXiv/GitHub）</option>
     <option value="both">ePrint + GitHub</option>
     <option value="eprint">仅 ePrint</option>
+    <option value="openalex">仅 OpenAlex</option>
+    <option value="crossref">仅 Crossref</option>
+    <option value="arxiv">仅 arXiv</option>
     <option value="github">仅 GitHub</option>
   </select>
   <input name="limit" type="number" min="1" max="30" value="10" style="min-width:80px;max-width:100px">

@@ -8,7 +8,7 @@
 
 | 模块 | 要求 | 当前 | 状态 |
 | --- | --- | --- | --- |
-| 子库一：文献与方法论 | A–K 类文献、综述、教材 | 161 条文献/来源，A–K 全部有条目；支持 user/inbox/github | ✅/🟡 |
+| 子库一：文献与方法论 | A–K 类文献、综述、教材 | 165 条文献/来源，A–K 全部有条目；支持 user/inbox/github | ✅/🟡 |
 | 子库二：算法与组件参数 | 四类算法规范 + S 盒/线性层/测试向量 | 42 个算法档案、38 条标准/规范 | ✅/🟡 |
 | 子库三：最佳攻击基准 | 区分器、密钥恢复、Hash 攻击表 | 136 条攻击记录、81 条已核验 | ✅/🟡 |
 | 子库四：自动化建模与代码 | MILP/SAT/SMT/CP 模板与仓库 | PRESENT SAT/CP-SAT/MILP + 线性 CP-SAT；SPECK ARX 基线 | ✅/🟡 |
@@ -29,7 +29,7 @@
 - 新增 `symagent compare` 与 `docs/engine-comparison.md`：SAT/CP-SAT 逐轮交叉验证，1–4 轮完全一致，5 轮 CP-SAT 胜出。
 - 新增 PRESENT 线性特征搜索 `analysis/present_linear.py`：LAT + pLayer 的 CP-SAT 模型，1–5 轮均求得最优（2^-1..2^-8），带相关性符号与独立复核。
 - 新增 PRESENT 差分 MILP 后端 `analysis/present_milp.py`：DDT 转移选择器 + 二进制状态位，1–2 轮与 SAT/CP-SAT 完全一致；3 轮起明显变慢。
-- 新增文献自助维护：`symagent paper-add` / Web 添加页；`symagent update` 自动采集 ePrint，遇验证页时可用 GitHub 搜索 fallback；`paper-promote` 把草稿提升到 user.yaml；文档 `docs/kb-update.md`。
+- 新增文献自助维护：`symagent paper-add` / Web 添加页；`symagent update` 默认从 ePrint + OpenAlex + Crossref + arXiv + GitHub 采集（不接绕过人机验证的爬虫）；`paper-promote` 把草稿提升到 user.yaml；文档 `docs/kb-update.md`。
 - 新增 TEA/XTEA 参考实现与 7 组公开测试向量；`verified_ciphers` 升到 14，测试向量升到 45/45。
 
 ## 2. 模块一：文献 A–K
@@ -127,7 +127,7 @@
 | Datasette | `symagent datasette` | ✅ |
 | MCP | `symagent mcp` | ✅ |
 | 智能体 | 工具调用骨架 + 离线模式 | ✅/🟡 在线模式需实测 |
-| 文献采集 | ePrint + GitHub fallback + user/inbox/github | ✅ |
+| 文献采集 | ePrint + OpenAlex/Crossref/arXiv + GitHub + user/inbox/github | ✅ |
 
 ## 8. 建议补的顺序
 

@@ -17,8 +17,9 @@ from __future__ import annotations
 import datetime as dt
 import os
 import re
+import xml.etree.ElementTree as ET
 from pathlib import Path
-from typing import Any, Dict, Iterable, List, Optional, Tuple
+from typing import Any, Callable, Dict, Iterable, List, Optional, Tuple
 from urllib.parse import quote_plus
 
 import requests
@@ -212,6 +213,258 @@ def search_eprint(query: str, limit: int = 10, require: Optional[List[str]] = No
     return entries
 
 
+def _strip_tags(text: str) -> str:
+    return BeautifulSoup(text or "", "html.parser").get_text(" ", strip=True)
+
+
+def _filter_require(entries: List[Dict[str, Any]], require: Optional[List[str]]) -> List[Dict[str, Any]]:
+    if not require:
+        return entries
+    needles = [n for n in require if n]
+    kept = []
+    for e in entries:
+        text = (e.get("title") or "") + " " + (e.get("abstract") or "")
+        lower = text.lower()
+        if any((n in text) if n.isupper() else (n.lower() in lower) for n in needles):
+            kept.append(e)
+    return kept
+
+
+CRYPTO_TERMS = [
+    "crypt", "cipher", "encrypt", "decrypt", "hash", "symmetric",
+    "block cipher", "stream cipher", "aead", "s-box", "sbox",
+    "key recovery", "differential cryptanalysis", "linear cryptanalysis",
+    "impossible differential", "zero-correlation", "boomerang", "integral attack",
+    "PRESENT", "AES", "SM4", "Ascon", "GIFT", "SKINNY", "SPECK", "SIMON",
+]
+
+
+def _looks_crypto(entry: Dict[str, Any]) -> bool:
+    text = (entry.get("title") or "") + " " + (entry.get("abstract") or "")
+    lower = text.lower()
+    return any((t in text) if t.isupper() else (t in lower) for t in CRYPTO_TERMS)
+
+
+def _openalex_abstract(inverted: Optional[Dict[str, List[int]]]) -> str:
+    if not inverted:
+        return ""
+    positions: Dict[int, str] = {}
+    for word, idxs in inverted.items():
+        for idx in idxs:
+            positions[int(idx)] = word
+    return " ".join(positions[i] for i in sorted(positions))
+
+
+def _api_entry(
+    source: str,
+    title: str,
+    authors: str = "",
+    year: Optional[int] = None,
+    venue: str = "",
+    url: str = "",
+    abstract: str = "",
+    tags: Optional[List[str]] = None,
+    slug: Optional[str] = None,
+    notes: str = "",
+) -> Dict[str, Any]:
+    return {
+        "slug": slug or f"{source}-{_slugify(title, 80)}",
+        "title": title,
+        "authors": authors,
+        "year": year,
+        "venue": venue,
+        "category": "inbox",
+        "subcategory": "unclassified",
+        "abstract": (abstract or "")[:1500],
+        "url": url,
+        "file_path": None,
+        "tags": [source, "inbox", *(tags or [])],
+        "status": "draft",
+        "notes": notes or f"{source} 自动检索草稿；需人工分类与核验。",
+    }
+
+
+def search_openalex(query: str, limit: int = 10) -> List[Dict[str, Any]]:
+    """Search OpenAlex (no API key, no captcha)."""
+    url = "https://api.openalex.org/works"
+    params = {
+        "search": query,
+        "per-page": max(1, min(limit, 50)),
+        "mailto": os.environ.get("OPENALEX_MAILTO", "symagent@example.org"),
+    }
+    resp = requests.get(url, params=params, headers=HEADERS, timeout=40)
+    resp.raise_for_status()
+    out: List[Dict[str, Any]] = []
+    for work in resp.json().get("results", []):
+        title = work.get("title") or work.get("display_name") or ""
+        if not title:
+            continue
+        authors = ", ".join(
+            (a.get("author") or {}).get("display_name", "")
+            for a in (work.get("authorships") or [])
+            if (a.get("author") or {}).get("display_name")
+        )
+        source = (work.get("primary_location") or {}).get("source") or {}
+        venue = source.get("display_name", "") if isinstance(source, dict) else ""
+        doi = work.get("doi") or ""
+        concepts = [
+            c.get("display_name", "")
+            for c in (work.get("concepts") or [])[:6]
+            if c.get("display_name")
+        ]
+        out.append(
+            _api_entry(
+                "openalex",
+                title=title,
+                authors=authors,
+                year=work.get("publication_year"),
+                venue=venue,
+                url=doi or work.get("id", ""),
+                abstract=_openalex_abstract(work.get("abstract_inverted_index")),
+                tags=concepts,
+                slug=f"openalex-{_slugify(title, 80)}",
+                notes=(
+                    f"OpenAlex 自动检索草稿；引用数 {work.get('cited_by_count', 0)}；"
+                    "需人工分类与核验。"
+                ),
+            )
+        )
+    return out
+
+
+def search_crossref(query: str, limit: int = 10) -> List[Dict[str, Any]]:
+    """Search Crossref metadata (DOI registry, no captcha)."""
+    url = "https://api.crossref.org/works"
+    params = {
+        "query": query,
+        "rows": max(1, min(limit, 50)),
+        "select": "DOI,title,author,issued,published-print,published-online,container-title,URL,abstract,type",
+        "mailto": os.environ.get("CROSSREF_MAILTO", "symagent@example.org"),
+    }
+    resp = requests.get(url, params=params, headers=HEADERS, timeout=40)
+    resp.raise_for_status()
+    out: List[Dict[str, Any]] = []
+    for item in (resp.json().get("message") or {}).get("items", []):
+        titles = item.get("title") or []
+        title = titles[0] if titles else ""
+        if not title:
+            continue
+        authors = ", ".join(
+            " ".join(x for x in [a.get("given", ""), a.get("family", "")] if x)
+            for a in (item.get("author") or [])
+        )
+        year = None
+        for date_key in ("issued", "published-print", "published-online"):
+            parts = ((item.get(date_key) or {}).get("date-parts") or [[None]])[0]
+            if parts and parts[0]:
+                year = parts[0]
+                break
+        venues = item.get("container-title") or []
+        doi = item.get("DOI") or ""
+        out.append(
+            _api_entry(
+                "crossref",
+                title=title,
+                authors=authors,
+                year=year,
+                venue=venues[0] if venues else "",
+                url=f"https://doi.org/{doi}" if doi else item.get("URL", ""),
+                abstract=_strip_tags(item.get("abstract", "")),
+                tags=[item.get("type", "")],
+                slug=f"crossref-{_slugify(doi or title, 80)}",
+                notes="Crossref DOI 元数据草稿；需人工分类与核验。",
+            )
+        )
+    return out
+
+
+def search_arxiv(query: str, limit: int = 10) -> List[Dict[str, Any]]:
+    """Search arXiv's public Atom API (no captcha)."""
+    url = "https://export.arxiv.org/api/query"
+    params = {
+        "search_query": f"all:{query}",
+        "start": 0,
+        "max_results": max(1, min(limit, 50)),
+        "sortBy": "relevance",
+    }
+    resp = requests.get(url, params=params, headers=HEADERS, timeout=40)
+    resp.raise_for_status()
+    ns = {"a": "http://www.w3.org/2005/Atom"}
+    root = ET.fromstring(resp.text)
+    out: List[Dict[str, Any]] = []
+    for entry in root.findall("a:entry", ns):
+        title = " ".join((entry.findtext("a:title", default="", namespaces=ns)).split())
+        if not title:
+            continue
+        authors = ", ".join(
+            (a.findtext("a:name", default="", namespaces=ns))
+            for a in entry.findall("a:author", ns)
+        )
+        published = entry.findtext("a:published", default="", namespaces=ns)
+        year = int(published[:4]) if published[:4].isdigit() else None
+        categories = [c.attrib.get("term", "") for c in entry.findall("a:category", ns)]
+        arxiv_id = entry.findtext("a:id", default="", namespaces=ns)
+        short_id = arxiv_id.rstrip("/").split("/")[-1]
+        short_id = re.sub(r"v\d+$", "", short_id)
+        out.append(
+            _api_entry(
+                "arxiv",
+                title=title,
+                authors=authors,
+                year=year,
+                venue="arXiv",
+                url=arxiv_id,
+                abstract=" ".join((entry.findtext("a:summary", default="", namespaces=ns)).split()),
+                tags=categories,
+                slug=f"arxiv-{_slugify(short_id, 80)}",
+                notes="arXiv API 自动检索草稿；需人工分类与核验。",
+            )
+        )
+    return out
+
+
+def search_dblp(query: str, limit: int = 10) -> List[Dict[str, Any]]:
+    """Search DBLP's public JSON API.
+
+    DBLP currently serves an anti-bot page to some clients; this function is
+    kept for manual use but is not part of ``ALL_SOURCES``.
+    """
+    url = "https://dblp.org/search/publ/api"
+    params = {"q": query, "format": "json", "h": max(1, min(limit, 50))}
+    resp = requests.get(url, params=params, headers=HEADERS, timeout=40)
+    resp.raise_for_status()
+    hits = (((resp.json().get("result") or {}).get("hits") or {}).get("hit") or [])
+    out: List[Dict[str, Any]] = []
+    for hit in hits:
+        info = hit.get("info") or {}
+        title = info.get("title", "")
+        if not title:
+            continue
+        raw_authors = ((info.get("authors") or {}).get("author") or [])
+        if isinstance(raw_authors, dict):
+            raw_authors = [raw_authors]
+        authors = ", ".join(
+            a.get("text", "") if isinstance(a, dict) else str(a)
+            for a in raw_authors
+        )
+        year = info.get("year")
+        out.append(
+            _api_entry(
+                "dblp",
+                title=title,
+                authors=authors,
+                year=int(year) if str(year).isdigit() else None,
+                venue=info.get("venue", ""),
+                url=info.get("ee") or info.get("url") or "",
+                abstract="",
+                tags=[info.get("type", "")],
+                slug=f"dblp-{_slugify(title, 80)}",
+                notes="DBLP 自动检索草稿；需人工分类与核验。",
+            )
+        )
+    return out
+
+
 def search_github(query: str, limit: int = 10) -> List[Dict[str, Any]]:
     """Search GitHub repositories; useful when paper pages are blocked."""
     url = "https://api.github.com/search/repositories"
@@ -282,10 +535,12 @@ def promote_paper(
         for idx, entry in enumerate(papers):
             if str(entry.get("slug")) != slug:
                 continue
+            tags = [t for t in (entry.get("tags") or []) if t != "inbox"]
             if path == USER_PATH:
                 entry["category"] = category
                 entry["subcategory"] = subcategory
                 entry["status"] = status
+                entry["tags"] = tags
                 papers[idx] = entry
                 _write_papers(path, papers)
                 return entry
@@ -300,7 +555,7 @@ def promote_paper(
                 category=category,
                 subcategory=subcategory,
                 abstract=entry.get("abstract", ""),
-                tags=entry.get("tags") or [],
+                tags=tags,
                 notes=entry.get("notes", ""),
                 slug=slug,
                 status=status,
@@ -338,42 +593,74 @@ def _append_drafts(path: Path, entries: List[Dict[str, Any]]) -> int:
     return added
 
 
+SOURCE_FUNCS: Dict[str, Callable[..., List[Dict[str, Any]]]] = {
+    "eprint": search_eprint,
+    "github": search_github,
+    "openalex": search_openalex,
+    "crossref": search_crossref,
+    "arxiv": search_arxiv,
+    "dblp": search_dblp,
+}
+
+# DBLP is intentionally not in the default set: it currently returns an
+# anti-bot page ("Making sure you're not a bot!").  We do not bypass that.
+ALL_SOURCES = ["eprint", "openalex", "crossref", "arxiv", "github"]
+
+
+def _selected_sources(sources: str) -> List[str]:
+    value = (sources or "both").strip().lower()
+    if value == "both":
+        return ["eprint", "github"]
+    if value == "all":
+        return list(ALL_SOURCES)
+    return [x.strip().lower() for x in value.split(",") if x.strip()]
+
+
 def auto_update(
     queries: Optional[List[str]] = None,
     limit: int = 10,
     sources: str = "both",
     require: Optional[List[str]] = None,
 ) -> Dict[str, Any]:
-    """Search ePrint/GitHub and append deduplicated drafts to inbox files."""
+    """Search configured sources and append deduplicated drafts to inbox files.
+
+    ``both`` keeps the original ePrint + GitHub behaviour.  ``all`` uses the
+    public OpenAlex / Crossref / arXiv / DBLP APIs as well.  These APIs are the
+    legitimate alternative to scraping pages that present human verification.
+    """
     queries = [q.strip() for q in (queries or DEFAULT_QUERIES) if q and q.strip()]
-    sources = (sources or "both").lower()
+    selected = _selected_sources(sources)
     report: Dict[str, Any] = {
         "queries": queries,
-        "sources": sources,
+        "sources": selected,
         "require": require or [],
-        "eprint_added": 0,
-        "github_added": 0,
+        "added": {s: 0 for s in selected},
         "errors": [],
     }
 
-    if sources in ("eprint", "both"):
+    for source in selected:
+        func = SOURCE_FUNCS.get(source)
+        if func is None:
+            report["errors"].append({"source": source, "error": "unknown source"})
+            continue
         entries: List[Dict[str, Any]] = []
         for q in queries:
             try:
-                entries.extend(search_eprint(q, limit=limit, require=require))
-            except Exception as exc:  # network / captcha / HTML change
-                report["errors"].append({"source": "eprint", "query": q, "error": str(exc)})
+                if source == "eprint":
+                    entries.extend(func(q, limit=limit, require=require))
+                else:
+                    entries.extend(func(q, limit=limit))
+            except Exception as exc:  # network / rate limit / HTML change
+                report["errors"].append({"source": source, "query": q, "error": str(exc)})
+        entries = _filter_require(entries, require)
+        if source not in ("eprint", "github"):
+            entries = [e for e in entries if _looks_crypto(e)]
         if entries:
-            report["eprint_added"] = _append_drafts(INBOX_PATH, entries)
+            path = GITHUB_PATH if source == "github" else INBOX_PATH
+            added = _append_drafts(path, entries)
+            report["added"][source] = added
+            report[f"{source}_added"] = added
 
-    if sources in ("github", "both"):
-        entries = []
-        for q in queries:
-            try:
-                entries.extend(search_github(q, limit=limit))
-            except Exception as exc:
-                report["errors"].append({"source": "github", "query": q, "error": str(exc)})
-        if entries:
-            report["github_added"] = _append_drafts(GITHUB_PATH, entries)
-
+    report["eprint_added"] = report["added"].get("eprint", 0)
+    report["github_added"] = report["added"].get("github", 0)
     return report

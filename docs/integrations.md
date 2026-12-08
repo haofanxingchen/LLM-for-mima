@@ -37,7 +37,22 @@ symagent ingest
 
 它不依赖第三方服务，直接抓 ePrint 搜索页，生成 `status: draft` 的 YAML，供人工分类。
 
-本轮已把 14 条 ePrint 草稿分类到 `kb/literature/curated-2026.yaml`（boomerang、SKINNY、Trivium cube、SHA-3 碰撞、LibFWHT 等），`inbox.yaml` 已清空；后续新检索会重新生成。
+### 1.5 官方元数据 API（推荐，不触发人机验证）
+
+平台现在直接支持：
+
+| 源 | 端点 | 说明 |
+| --- | --- | --- |
+| OpenAlex | `https://api.openalex.org/works` | 跨出版商元数据、摘要、引用数 |
+| Crossref | `https://api.crossref.org/works` | DOI 元数据 |
+| arXiv | `https://export.arxiv.org/api/query` | 预印本 Atom API |
+| GitHub | `https://api.github.com/search/repositories` | 代码/工具候选，可配 `GITHUB_TOKEN` |
+
+```powershell
+.\scripts\dev.ps1 update --source openalex,crossref,arxiv --query "PRESENT differential" --limit 10 --ingest
+```
+
+> 不接入“绕过 DBLP/ePrint 人机验证”的爬虫。DBLP 当前返回 anti-bot 页面，因此不进入默认源；需要 DBLP 数据时手动导出 BibTeX。详见 `docs/kb-update.md`。
 
 ## 2. SQLite / 知识库探索
 
