@@ -9,8 +9,10 @@ data/*.sqlite3
 data/*.sqlite3-*
 data/artifacts/*
 data/reports/*
+data/exports/*
 !data/artifacts/.gitkeep
 !data/reports/.gitkeep
+!data/exports/.gitkeep
 workspace/*
 !workspace/.gitkeep
 .env

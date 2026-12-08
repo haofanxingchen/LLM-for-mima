@@ -256,6 +256,35 @@ def cmd_agent(args: argparse.Namespace) -> int:
     return 0 if result.get("status") == "completed" else 1
 
 
+def cmd_export(args: argparse.Namespace) -> int:
+    import csv
+
+    conn = _conn()
+    rows = query(
+        conn,
+        "SELECT a.cipher_slug, a.variant, a.attack_type, a.model, a.distinguisher_rounds, "
+        "a.rounds_broken, a.total_rounds, a.time_log2, a.data_log2, a.memory_log2, "
+        "a.year, a.verified, a.source_slug, p.title AS source_title, p.url AS source_url "
+        "FROM attacks a LEFT JOIN papers p ON p.slug=a.source_slug "
+        "ORDER BY a.cipher_slug, a.variant, a.attack_type, "
+        "COALESCE(a.rounds_broken, a.distinguisher_rounds) DESC",
+    )
+    out = Path(args.out)
+    out.parent.mkdir(parents=True, exist_ok=True)
+    fields = [
+        "cipher_slug", "variant", "attack_type", "model", "distinguisher_rounds",
+        "rounds_broken", "total_rounds", "time_log2", "data_log2", "memory_log2",
+        "year", "verified", "source_slug", "source_title", "source_url",
+    ]
+    with out.open("w", newline="", encoding="utf-8-sig") as fh:
+        writer = csv.DictWriter(fh, fieldnames=fields)
+        writer.writeheader()
+        for r in rows:
+            writer.writerow({k: r[k] for k in fields})
+    print(f"exported {len(rows)} records -> {out}")
+    return 0
+
+
 def cmd_web(args: argparse.Namespace) -> int:
     from .web.app import run_server
 
@@ -365,6 +394,10 @@ def build_parser() -> argparse.ArgumentParser:
     w.set_defaults(func=cmd_web)
 
     sub.add_parser("mcp", help="启动 MCP stdio server（供 OpenCode/Codex 调用）").set_defaults(func=cmd_mcp)
+
+    ex = sub.add_parser("export", help="导出攻击基准为 CSV（供 Excel/论文使用）")
+    ex.add_argument("--out", default="data/exports/benchmarks.csv")
+    ex.set_defaults(func=cmd_export)
 
     d = sub.add_parser("demo", help="一键演示：导入 + 校验 + 跑一个实验")
     d.add_argument("--max-rounds", type=int, default=4)

@@ -35,6 +35,11 @@ python scripts/build_benchmarks.py
 
 # 3) 导入 SQLite
 symagent ingest
+
+# 4) 导出 CSV（Excel/论文表格）
+symagent export --out data\exports\benchmarks.csv
+
+# 5) 启动面板
 symagent web
 ```
 

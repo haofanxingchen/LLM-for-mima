@@ -89,6 +89,7 @@ symagent web
 symagent ciphers                         # 列出算法
 symagent cipher present                  # 查看一个算法的结构化档案
 symagent benchmarks --cipher present     # 查看某算法的最佳攻击基准
+symagent export --out data\exports\benchmarks.csv   # 导出 CSV 给 Excel/论文
 symagent methods                         # 查看已实现/计划中的搜索方法
 symagent search --cipher present --rounds 4 --timeout 60
 symagent research --cipher present --max-rounds 5 --timeout 60
