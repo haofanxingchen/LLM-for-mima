@@ -240,31 +240,43 @@ MANUAL: List[Dict[str, Any]] = [
 
 # SIMON linear-hull table (Chen & Wang 2018 / ePrint 2015/666) and integral row.
 SIMON_LINEAR = [
-    ("SIMON32/64", 32, 2**63, 2**32, "integral", "chu2018integral", 2018),
-    ("SIMON48/72", 36, 2**56, 2**47.9, "linear", "chen2018linearhull", 2018),
-    ("SIMON48/96", 36, 2**80, 2**47.9, "linear", "chen2018linearhull", 2018),
-    ("SIMON64/96", 42, 2**88, 2**63.5, "linear", "chen2018linearhull", 2018),
-    ("SIMON64/128", 44, 2**120, 2**63.5, "linear", "chen2018linearhull", 2018),
-    ("SIMON96/96", 52, 2**88, 2**95.2, "linear", "chen2018linearhull", 2018),
-    ("SIMON96/144", 54, 2**136, 2**95.2, "linear", "chen2018linearhull", 2018),
-    ("SIMON128/128", 68, 2**120, 2**127.6, "linear", "chen2018linearhull", 2018),
-    ("SIMON128/192", 69, 2**184, 2**127.6, "linear", "chen2018linearhull", 2018),
-    ("SIMON128/256", 72, 2**248, 2**127.6, "linear", "chen2018linearhull", 2018),
+    # variant, total, rounds, time_log2 (E count), data_log2, type, source, year, note
+    ("SIMON32/64", 32, 23, 56.30, 31.19, "linear", "chen2018linearhull", 2018,
+     "23/32 轮线性壳攻击；原文 Table 1：2^61.84 A + 2^56.3 E，Data 2^31.19。"),
+    ("SIMON48/72", 36, 24, 65.34, 47.92, "linear", "chen2018linearhull", 2018,
+     "24/36 轮线性壳攻击；原文 Table 1：2^67.89 A + 2^65.34 E，Data 2^47.92。"),
+    ("SIMON48/96", 36, 25, 88.28, 47.92, "linear", "chen2018linearhull", 2018,
+     "25/36 轮线性壳攻击；原文 Table 1：2^89.89 A + 2^88.28 E，Data 2^47.92。"),
+    ("SIMON64/96", 42, 30, 88.13, 63.53, "linear", "chen2018linearhull", 2018,
+     "30/42 轮线性壳攻击；原文 Table 1：2^93.62 A + 2^88.13 E，Data 2^63.53。"),
+    ("SIMON64/128", 44, 31, 120.00, 63.53, "linear", "chen2018linearhull", 2018,
+     "31/44 轮线性壳攻击；原文 Table 1：2^119.62 A + 2^120 E，Data 2^63.53。"),
+    ("SIMON96/96", 52, 37, 88.00, 95.20, "linear", "chen2018linearhull", 2018,
+     "37/52 轮线性壳攻击；原文 Table 1：2^67.94 A + 2^88 E，Data 2^95.2。"),
+    ("SIMON96/144", 54, 38, 136.00, 95.20, "linear", "chen2018linearhull", 2018,
+     "38/54 轮线性壳攻击；原文 Table 1：2^98.94 A + 2^136 E，Data 2^95.2。"),
+    ("SIMON128/128", 68, 49, 120.00, 127.60, "linear", "chen2018linearhull", 2018,
+     "49/68 轮线性壳攻击；原文 Table 1：2^87.77 A + 2^120 E，Data 2^127.6。"),
+    ("SIMON128/192", 69, 51, 184.00, 127.60, "linear", "chen2018linearhull", 2018,
+     "51/69 轮线性壳攻击；原文 Table 1：2^155.77 A + 2^184 E，Data 2^127.6。"),
+    ("SIMON128/256", 72, 53, 248.01, 127.60, "linear", "chen2018linearhull", 2018,
+     "53/72 轮线性壳攻击；原文 Table 1：2^239.77 A + 2^248.01 E，Data 2^127.6。"),
 ]
-for variant, total, t, d, typ, src, year in SIMON_LINEAR:
-    if variant == "SIMON32/64":
-        rounds = 24
-    else:
-        rounds = {36: 24 if "72" in variant else 25, 42: 30, 44: 31, 52: 37, 54: 38,
-                  68: 49, 69: 51, 72: 53}[total]
+for variant, total, rounds, t, d, typ, src, year, note in SIMON_LINEAR:
     MANUAL.append(dict(
         cipher_slug="simon", variant=variant, attack_type=typ, model="single-key",
         rounds_broken=rounds, total_rounds=total,
-        time_log2=__import__("math").log2(t), data_log2=__import__("math").log2(d),
+        time_log2=t, data_log2=d,
         memory_log2=None, source_slug=src, year=year, verified=True,
-        notes=("Wikipedia 最佳攻击表：线性壳攻击。" if typ == "linear" else "Wikipedia 最佳攻击表：积分攻击。")
-              + "数值按 2 的幂次记录；原文待复核。",
+        notes=note,
     ))
+
+MANUAL.append(dict(
+    cipher_slug="simon", variant="SIMON32/64", attack_type="integral", model="single-key",
+    rounds_broken=24, total_rounds=32, time_log2=63, data_log2=32,
+    memory_log2=None, source_slug="chu2018integral", year=2018, verified=True,
+    notes="24/32 轮积分攻击；Wikipedia/Chu et al. 2018：Time 2^63，Data 2^32。",
+))
 
 # Trivium 2025 cube-elimination results, manually extracted from the paper abstract.
 MANUAL += [
@@ -343,6 +355,14 @@ EXTRA_MANUAL: List[Dict[str, Any]] = [
          rounds_broken=21, total_rounds=29, time_log2=143.94, data_log2=95.94, memory_log2=22,
          source_slug="ling2016automatic", year=2016, verified=True,
          notes="Wikipedia 最佳攻击表：21/29 轮差分，2^143.94 时间、2^95.94 数据、2^22 存储。"),
+    dict(cipher_slug="speck", variant="SPECK64/96", attack_type="differential", model="single-key",
+         rounds_broken=19, total_rounds=26, time_log2=93.56, data_log2=61.56, memory_log2=22,
+         probability_log2=-60.56, source_slug="ling2016automatic", year=2016, verified=True,
+         notes="Wikipedia 最佳攻击表 + ePrint 2023/566 汇总：19/26 轮差分，2^93.56 时间、2^61.56 数据、2^22 存储；特征概率 2^-60.56。"),
+    dict(cipher_slug="speck", variant="SPECK128/192", attack_type="differential", model="single-key",
+         rounds_broken=24, total_rounds=33, time_log2=189.35, data_log2=125.35, memory_log2=22,
+         source_slug="ling2016automatic", year=2016, verified=True,
+         notes="Wikipedia 最佳攻击表：24/33 轮差分，2^189.35 时间、2^125.35 数据、2^22 存储。"),
     dict(cipher_slug="gift", variant="GIFT-64", attack_type="differential", model="related-key",
          distinguisher_rounds=19, total_rounds=28, time_log2=None, data_log2=None, memory_log2=None,
          probability_log2=-56.83, source_slug="sun2026giftdiff", year=2026, verified=True,
@@ -620,6 +640,17 @@ def main() -> None:
         ("gift", "GIFT-64", "differential", 26, None): (-58.0, "18 轮相关密钥差分区分器概率 2^-58。"),
         ("gift", "GIFT-128", "differential", 27, None): (-121.83, "20 轮 key-recovery-friendly 差分特征概率 2^-121.83。"),
         ("present", "PRESENT-80", "differential", 16, None): (-62.0, "14 轮差分特征概率 2^-62，外围扩展为 16 轮攻击。"),
+        ("zuc", "ZUC-256", "linear", None, 33): (-236.38, "全 33/33 轮线性区分器 bias ε≈2^-236.38。"),
+        ("simon", "SIMON32/64", "linear", 23, None): (-30.19, "13 轮线性壳 potential 2^-30.19。"),
+        ("simon", "SIMON48/72", "linear", 24, None): (-42.28, "15 轮线性壳 potential 2^-42.28。"),
+        ("simon", "SIMON48/96", "linear", 25, None): (-44.92, "16 轮线性壳 potential 2^-44.92。"),
+        ("simon", "SIMON64/96", "linear", 30, None): (-60.72, "21 轮线性壳 potential 2^-60.72。"),
+        ("simon", "SIMON64/128", "linear", 31, None): (-60.72, "21 轮线性壳 potential 2^-60.72（另有 22 轮 2^-63.83）。"),
+        ("simon", "SIMON96/96", "linear", 37, None): (-94.2, "30 轮线性壳 potential 2^-94.2。"),
+        ("simon", "SIMON96/144", "linear", 38, None): (-94.2, "30 轮线性壳 potential 2^-94.2。"),
+        ("simon", "SIMON128/128", "linear", 49, None): (-126.6, "41 轮线性壳 potential 2^-126.6。"),
+        ("simon", "SIMON128/192", "linear", 51, None): (-126.6, "41 轮线性壳 potential 2^-126.6。"),
+        ("simon", "SIMON128/256", "linear", 53, None): (-126.6, "41 轮线性壳 potential 2^-126.6。"),
     }
     for r in records:
         key = (r["cipher_slug"], r.get("variant"), r.get("attack_type"), r.get("rounds_broken"), r.get("distinguisher_rounds"))

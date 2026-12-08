@@ -68,6 +68,14 @@ def create_app() -> Flask:
             abort(404)
         return render_template("cipher_detail.html", cipher=record)
 
+    @app.route("/search")
+    def search_page():
+        conn = get_db()
+        q = request.args.get("q", "").strip()
+        kind = request.args.get("kind") or None
+        results = kb.search(conn, q, 50, kind=kind) if q else {}
+        return render_template("search.html", q=q, kind=kind, results=results)
+
     @app.route("/literature")
     def literature():
         conn = get_db()

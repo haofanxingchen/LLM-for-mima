@@ -17,6 +17,10 @@
     <a href="{{ url_for('experiments') }}">实验</a>
     <a href="{{ url_for('tasks') }}">任务</a>
     <a href="/api/stats">API</a>
+    <form class="nav-search" action="{{ url_for('search_page') }}" method="get">
+      <input name="q" value="{{ request.args.get('q', '') }}" placeholder="搜索知识库…" aria-label="搜索知识库">
+      <button type="submit">搜索</button>
+    </form>
   </nav>
 </header>
 <main>

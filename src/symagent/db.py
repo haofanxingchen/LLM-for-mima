@@ -187,6 +187,17 @@ CREATE INDEX IF NOT EXISTS idx_papers_category ON papers(category, subcategory);
 CREATE INDEX IF NOT EXISTS idx_runs_experiment ON runs(experiment_id);
 CREATE INDEX IF NOT EXISTS idx_results_experiment ON results(experiment_id);
 CREATE INDEX IF NOT EXISTS idx_events_experiment ON events(experiment_id);
+
+-- Unified full-text index.  trigram tokenizer supports substring search and CJK
+-- (for queries of at least 3 characters); short queries fall back to LIKE.
+CREATE VIRTUAL TABLE IF NOT EXISTS search_docs USING fts5(
+    kind UNINDEXED,
+    slug UNINDEXED,
+    title,
+    body,
+    tags,
+    tokenize='trigram'
+);
 """
 
 

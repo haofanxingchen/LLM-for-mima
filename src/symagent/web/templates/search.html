@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% block title %}搜索 · {{ platform_name }}{% endblock %}
+{% block content %}
+<h1>知识库全文检索</h1>
+<p>统一检索算法、文献、攻击基准、代码模板和任务；中文/短词会自动回退到 LIKE 检索。</p>
+
+<form class="toolbar" method="get" action="{{ url_for('search_page') }}">
+  <input name="q" value="{{ q }}" placeholder="例如：PRESENT 线性 / SPECK 差分 / SHA-256 collision" style="min-width:360px">
+  <select name="kind">
+    <option value="" {{ 'selected' if not kind else '' }}>全部类型</option>
+    <option value="cipher" {{ 'selected' if kind == 'cipher' else '' }}>算法</option>
+    <option value="paper" {{ 'selected' if kind == 'paper' else '' }}>文献</option>
+    <option value="attack" {{ 'selected' if kind == 'attack' else '' }}>攻击基准</option>
+    <option value="template" {{ 'selected' if kind == 'template' else '' }}>代码模板</option>
+    <option value="task" {{ 'selected' if kind == 'task' else '' }}>任务</option>
+  </select>
+  <button type="submit">搜索</button>
+</form>
+
+{% if q %}
+  {% set total = namespace(n=0) %}
+  {% for kind, rows in results.items() %}
+    {% if rows %}
+      {% set total.n = total.n + rows|length %}
+      <h2>{{ kind }} <span class="badge info">{{ rows|length }}</span></h2>
+      <div class="grid">
+        {% for r in rows %}
+          <div class="card">
+            <div>
+              {% if kind == 'ciphers' %}
+                <a href="{{ url_for('cipher_detail', slug=r.slug) }}"><strong>{{ r.title }}</strong></a>
+              {% elif kind == 'tasks' %}
+                <a href="{{ url_for('tasks') }}"><strong>{{ r.title }}</strong></a>
+              {% else %}
+                <strong>{{ r.title }}</strong>
+              {% endif %}
+              <span class="small muted mono">{{ r.slug }}</span>
+            </div>
+            {% if r.snippet %}<div class="small muted" style="margin-top:6px">{{ r.snippet|safe }}</div>{% endif %}
+          </div>
+        {% endfor %}
+      </div>
+    {% endif %}
+  {% endfor %}
+  {% if total.n == 0 %}
+    <div class="card"><p>没有找到结果。试试更短的关键词，或用英文算法名（如 PRESENT、SPECK、SHA-256）。</p></div>
+  {% else %}
+    <p class="small muted" style="margin-top:18px">共 {{ total.n }} 条结果。</p>
+  {% endif %}
+{% endif %}
+{% endblock %}

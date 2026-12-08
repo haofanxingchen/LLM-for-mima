@@ -22,6 +22,8 @@
 | --- | --- | --- |
 | SQLite 数据模型 | ✅ | 文献、算法、组件、测试向量、攻击、代码模板、实验、运行、结果、事件、任务 |
 | YAML 知识库 | ✅ | `kb/` 为唯一事实源，`symagent ingest` 导入 SQLite |
+| 全文检索 | ✅ | SQLite FTS5（trigram）+ LIKE 回退，支持中英文；`symagent find` 与 Web 搜索页 |
+| 数据校验 | ✅ | `symagent validate` 检查缺失来源、重复记录、空轮数、无测试向量等 |
 | 参考实现 | ✅ | AES、SM4、SPECK、PRESENT；通过官方测试向量 |
 | 自动搜索 | ✅ | PRESENT 的 SAT 差分特征搜索（PySAT + RC2），最小化活跃 S 盒/路径权重 |
 | 独立复核 | ✅ | 对求解器输出重新计算 DDT 概率与 pLayer，避免只信模型 |
@@ -34,7 +36,7 @@
 | Hash 碰撞/原像 | ⬜ | 模差分路径 + 消息修改，后续 MitM |
 | 密钥恢复自动化 | ⬜ | 区分器外围拼接与复杂度核算 |
 
-**当前知识库规模**：29 个算法档案、141 条文献/攻击来源、128 条结构化攻击记录、14 个代码/工具模板、46 项任务。
+**当前知识库规模**：29 个算法档案、141 条文献/攻击来源、131 条结构化攻击记录、21 个代码/工具模板、50 项任务。
 攻击记录覆盖 AES、PRESENT、GIFT、SKINNY、SIMON、SPECK、SM4、DES、LEA、HIGHT、CHAM、TWINE、CLEFIA、Camellia、LBlock、Piccolo、WARP、CRAFT、Trivium、Grain、ZUC、ChaCha20、Ascon、MD5/SHA-1/SHA-256/SM3/SHA3。
 汇总报告：`docs/benchmark-report.md`；核验日志：`docs/verification-log.md`；生成脚本：`scripts/build_benchmarks.py`；原始索引：`data/external/cryptarena/`。
 
@@ -89,8 +91,13 @@ symagent web
 symagent ciphers                         # 列出算法
 symagent cipher present                  # 查看一个算法的结构化档案
 symagent benchmarks --cipher present     # 查看某算法的最佳攻击基准
+symagent find "PRESENT linear"           # FTS5 全文检索知识库
+symagent validate                        # 检查知识库数据质量
 symagent export --out data\exports\benchmarks.csv   # 导出 CSV 给 Excel/论文
 symagent methods                         # 查看已实现/计划中的搜索方法
+
+# 从 ePrint 检索候选论文（生成草稿，人工分类）
+python scripts\search_eprint.py "SM4 linear" --limit 5 --append-draft kb\literature\inbox.yaml
 symagent search --cipher present --rounds 4 --timeout 60
 symagent research --cipher present --max-rounds 5 --timeout 60
 symagent experiments                     # 列出实验
@@ -218,7 +225,7 @@ symagent agent --goal "先查 PRESENT 的已知差分记录，再决定是否跑
 - **OpenCode / Codex CLI** — 工具调用型编码智能体的交互与沙箱设计参考
 - **The AI Scientist / Agent Laboratory** — 自动科研流水线与 human-in-the-loop 设计参考
 
-完整列表见 [`docs/references.md`](docs/references.md)。
+完整列表见 [`docs/references.md`](docs/references.md)。可改装项目的接入建议见 [`docs/integrations.md`](docs/integrations.md)（Datasette、Zotero MCP、arxiv-mcp-server、CLAASP 等）。
 
 ## 10. 论文写作策略
 

@@ -104,6 +104,38 @@ tasks:
     status: todo
     deliverable: "tests/, scripts/benchmark.py"
     notes: "每次实验记录版本、配置、求解器、耗时；固定向量回归。"
+  - slug: platform-14
+    title: SQLite FTS5 全文检索 + Web 搜索页
+    module: platform
+    category: 检索
+    priority: P0
+    status: done
+    deliverable: "db.py search_docs, kb.py search, /search, symagent find"
+    notes: "trigram 分词 + LIKE 回退；支持中英文、按类型过滤。"
+  - slug: platform-15
+    title: 知识库数据校验与质量报告
+    module: platform
+    category: 质量
+    priority: P0
+    status: done
+    deliverable: "symagent validate"
+    notes: "检查缺失来源、重复攻击、空轮数、无测试向量、论文缺年份。"
+  - slug: platform-16
+    title: ePrint 文献检索与 inbox 草稿
+    module: platform
+    category: 文献采集
+    priority: P1
+    status: done
+    deliverable: "scripts/search_eprint.py"
+    notes: "生成 kb/literature/inbox.yaml 草稿，人工分类后 ingest。"
+  - slug: platform-17
+    title: 接入 Datasette / Zotero MCP / arxiv-mcp-server
+    module: platform
+    category: 集成
+    priority: P2
+    status: todo
+    deliverable: "docs/integrations.md + MCP 配置"
+    notes: "Datasette 做 SQL 探索；Zotero/arxiv 做文献发现；保持外部工具隔离。"
 
   # ---------- 子库一：文献与方法论 ----------
   - slug: lit-A

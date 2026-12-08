@@ -110,6 +110,10 @@
 | 密钥恢复 | `analysis/key_recovery.py` | P1 | 待开始 |
 | Hash 模块 | `analysis/hash_*.py` | P2 | 待开始 |
 | MCP/OpenCode | `mcp_server.py` | P2 | 已完成 stdio MCP server |
+| FTS5 检索 | `db.py`/`kb.py`/`/search` | P0 | 已完成 |
+| 数据校验 | `symagent validate` | P0 | 已完成 |
+| ePrint 采集 | `scripts/search_eprint.py` | P1 | 已完成 |
+| Datasette/Zotero/arxiv 集成 | `docs/integrations.md` | P2 | 待开始 |
 
 ## 8. 建议排期（可按周调整）
 

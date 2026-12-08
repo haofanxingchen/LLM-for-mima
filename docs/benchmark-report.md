@@ -224,18 +224,19 @@
 | 变体 | 攻击 | 模型 | 区分器轮 | 攻破/总轮 | Time | Data | Memory | 概率/相关 log2 | 年份 | 核验 | 来源 |
 | --- | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | --- | --- |
 | SIMON128/128 | differential | single-key | - | 46/68 | 2^125.7 | 2^125.6 | 2^40.6 | - | 2013 | ✅ | biryukov2013simon |
-| SIMON128/128 | linear | single-key | - | 49/68 | 2^120.0 | 2^127.6 | - | - | 2018 | ✅ | chen2018linearhull |
-| SIMON128/192 | linear | single-key | - | 51/69 | 2^184.0 | 2^127.6 | - | - | 2018 | ✅ | chen2018linearhull |
-| SIMON128/256 | linear | single-key | - | 53/72 | 2^248.0 | 2^127.6 | - | - | 2018 | ✅ | chen2018linearhull |
-| SIMON32/64 | integral | single-key | - | 24/32 | 2^63.0 | 2^32.0 | - | - | 2018 | ✅ | chu2018integral |
+| SIMON128/128 | linear | single-key | - | 49/68 | 2^120.0 | 2^127.6 | - | 2^-126.6 | 2018 | ✅ | chen2018linearhull |
+| SIMON128/192 | linear | single-key | - | 51/69 | 2^184.0 | 2^127.6 | - | 2^-126.6 | 2018 | ✅ | chen2018linearhull |
+| SIMON128/256 | linear | single-key | - | 53/72 | 2^248.01 | 2^127.6 | - | 2^-126.6 | 2018 | ✅ | chen2018linearhull |
+| SIMON32/64 | integral | single-key | - | 24/32 | 2^63 | 2^32 | - | - | 2018 | ✅ | chu2018integral |
+| SIMON32/64 | linear | single-key | - | 23/32 | 2^56.3 | 2^31.19 | - | 2^-30.19 | 2018 | ✅ | chen2018linearhull |
 | SIMON32/64 | neural-differential | single-key | - | 16/32 | - | - | - | - | 2021 | ✅ | eprint-2021-719 |
 | SIMON32/64 | rectangle | related-key | 25 | -/32 | - | - | - | - | 2023 | 待核 | doi-10-46586-tosc-v2023-i3-101-145 |
-| SIMON48/72 | linear | single-key | - | 24/36 | 2^56.0 | 2^47.9 | - | - | 2018 | ✅ | chen2018linearhull |
-| SIMON48/96 | linear | single-key | - | 25/36 | 2^80.0 | 2^47.9 | - | - | 2018 | ✅ | chen2018linearhull |
-| SIMON64/128 | linear | single-key | - | 31/44 | 2^120.0 | 2^63.5 | - | - | 2018 | ✅ | chen2018linearhull |
-| SIMON64/96 | linear | single-key | - | 30/42 | 2^88.0 | 2^63.5 | - | - | 2018 | ✅ | chen2018linearhull |
-| SIMON96/144 | linear | single-key | - | 38/54 | 2^136.0 | 2^95.2 | - | - | 2018 | ✅ | chen2018linearhull |
-| SIMON96/96 | linear | single-key | - | 37/52 | 2^88.0 | 2^95.2 | - | - | 2018 | ✅ | chen2018linearhull |
+| SIMON48/72 | linear | single-key | - | 24/36 | 2^65.34 | 2^47.92 | - | 2^-42.28 | 2018 | ✅ | chen2018linearhull |
+| SIMON48/96 | linear | single-key | - | 25/36 | 2^88.28 | 2^47.92 | - | 2^-44.92 | 2018 | ✅ | chen2018linearhull |
+| SIMON64/128 | linear | single-key | - | 31/44 | 2^120.0 | 2^63.53 | - | 2^-60.72 | 2018 | ✅ | chen2018linearhull |
+| SIMON64/96 | linear | single-key | - | 30/42 | 2^88.13 | 2^63.53 | - | 2^-60.72 | 2018 | ✅ | chen2018linearhull |
+| SIMON96/144 | linear | single-key | - | 38/54 | 2^136.0 | 2^95.2 | - | 2^-94.2 | 2018 | ✅ | chen2018linearhull |
+| SIMON96/96 | linear | single-key | - | 37/52 | 2^88.0 | 2^95.2 | - | 2^-94.2 | 2018 | ✅ | chen2018linearhull |
 
 ## skinny
 
@@ -275,6 +276,7 @@
 | 变体 | 攻击 | 模型 | 区分器轮 | 攻破/总轮 | Time | Data | Memory | 概率/相关 log2 | 年份 | 核验 | 来源 |
 | --- | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | --- | --- |
 | SPECK128/128 | differential | single-key | - | 23/32 | 2^125.35 | 2^125.35 | - | - | 2016 | ✅ | eprint-2016-209 |
+| SPECK128/192 | differential | single-key | - | 24/33 | 2^189.35 | 2^125.35 | 2^22 | - | 2016 | ✅ | ling2016automatic |
 | SPECK128/256 | differential | single-key | - | 25/34 | 2^253.35 | 2^125.35 | 2^22 | - | 2016 | ✅ | ling2016automatic |
 | SPECK32/64 | boomerang | single-key | 10 | -/22 | - | 2^29.15 | - | 2^-29.15 | 2023 | 待核 | doi-10-46586-tosc-v2023-i1-152-191 |
 | SPECK32/64 | differential | single-key | - | 15/22 | 2^63.39 | 2^31.39 | 2^22 | - | 2018 | ✅ | lee2018sat |
@@ -284,6 +286,7 @@
 | SPECK48/72 | differential | single-key | - | 16/22 | 2^71.8 | 2^47.8 | 2^22 | - | 2016 | ✅ | ling2016automatic |
 | SPECK48/96 | differential | single-key | - | 17/23 | 2^95.8 | 2^47.8 | 2^22 | - | 2016 | ✅ | ling2016automatic |
 | SPECK64/128 | differential | single-key | - | 20/27 | 2^125.56 | 2^61.56 | 2^22 | - | 2016 | ✅ | ling2016automatic |
+| SPECK64/96 | differential | single-key | - | 19/26 | 2^93.56 | 2^61.56 | 2^22 | 2^-60.56 | 2016 | ✅ | ling2016automatic |
 | SPECK96/144 | differential | single-key | - | 21/29 | 2^143.94 | 2^95.94 | 2^22 | - | 2016 | ✅ | ling2016automatic |
 | SPECK96/96 | differential | single-key | - | 20/28 | 2^95.94 | 2^95.94 | 2^22 | - | 2016 | ✅ | ling2016automatic |
 
@@ -318,11 +321,11 @@
 | 变体 | 攻击 | 模型 | 区分器轮 | 攻破/总轮 | Time | Data | Memory | 概率/相关 log2 | 年份 | 核验 | 来源 |
 | --- | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | --- | --- |
 | ZUC-256 | differential | related-key | 31 | -/33 | 2^29.0 | 2^29.0 | - | - | 2021 | 待核 | eprint-2021-1104 |
-| ZUC-256 | linear | single-key | 33 | -/33 | 2^236.0 | - | - | - | 2019 | 待核 | eprint-2019-1352 |
+| ZUC-256 | linear | single-key | 33 | -/33 | 2^236.0 | - | - | 2^-236.38 | 2019 | 待核 | eprint-2019-1352 |
 
 ## 核验状态
 
-- 已核验（出处+指标）：**73/128**
+- 已核验（出处+指标）：**76/131**
 - 待核/估计：**55**
 
 | 密码 | 待核数 | 示例 |

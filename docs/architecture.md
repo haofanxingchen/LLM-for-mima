@@ -36,6 +36,14 @@ SymAgent 要解决的不是“单次跑一个脚本”，而是让对称密码�
 - `symagent ingest` 幂等导入；种子基准表每次刷新；
 - 实验、运行、结果、事件只增不改（除状态更新），保留完整历史。
 
+### 2.1.1 全文检索与数据质量
+
+- **FTS5 统一索引**：`search_docs` 虚表把算法、文献、攻击、模板、任务拼成统一文档，trigram 分词支持英文子串和中文（≥3 字）；短查询/中文 2 字回退到 LIKE 二元组检索。
+- **检索入口**：`symagent find`、Web `/search`、`/api/search`、MCP `search_kb`。
+- **数据校验**：`symagent validate` 检查缺失来源、重复攻击、空轮数、无测试向量、论文缺年份等；错误/警告分级。
+- **文献采集**：`scripts/search_eprint.py` 直接检索 ePrint，生成 `kb/literature/inbox.yaml` 草稿，人工分类后再 `symagent ingest`。
+- **外部工具**：Datasette/Zotero MCP/arxiv-mcp-server 的接入建议见 `docs/integrations.md`。
+
 ### 2.2 算法层
 
 - 每个算法一个模块，统一 `BlockCipher` 接口；

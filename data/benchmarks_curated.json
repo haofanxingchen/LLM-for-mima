@@ -1227,7 +1227,8 @@
     "source_slug": "chen2018linearhull",
     "year": 2018,
     "verified": true,
-    "notes": "Wikipedia 最佳攻击表：线性壳攻击。数值按 2 的幂次记录；原文待复核。"
+    "notes": "49/68 轮线性壳攻击；原文 Table 1：2^87.77 A + 2^120 E，Data 2^127.6。 | 区分器指标：41 轮线性壳 potential 2^-126.6。",
+    "probability_log2": -126.6
   },
   {
     "cipher_slug": "simon",
@@ -1242,7 +1243,8 @@
     "source_slug": "chen2018linearhull",
     "year": 2018,
     "verified": true,
-    "notes": "Wikipedia 最佳攻击表：线性壳攻击。数值按 2 的幂次记录；原文待复核。"
+    "notes": "51/69 轮线性壳攻击；原文 Table 1：2^155.77 A + 2^184 E，Data 2^127.6。 | 区分器指标：41 轮线性壳 potential 2^-126.6。",
+    "probability_log2": -126.6
   },
   {
     "cipher_slug": "simon",
@@ -1251,13 +1253,14 @@
     "model": "single-key",
     "rounds_broken": 53,
     "total_rounds": 72,
-    "time_log2": 248.0,
+    "time_log2": 248.01,
     "data_log2": 127.6,
     "memory_log2": null,
     "source_slug": "chen2018linearhull",
     "year": 2018,
     "verified": true,
-    "notes": "Wikipedia 最佳攻击表：线性壳攻击。数值按 2 的幂次记录；原文待复核。"
+    "notes": "53/72 轮线性壳攻击；原文 Table 1：2^239.77 A + 2^248.01 E，Data 2^127.6。 | 区分器指标：41 轮线性壳 potential 2^-126.6。",
+    "probability_log2": -126.6
   },
   {
     "cipher_slug": "simon",
@@ -1266,13 +1269,29 @@
     "model": "single-key",
     "rounds_broken": 24,
     "total_rounds": 32,
-    "time_log2": 63.0,
-    "data_log2": 32.0,
+    "time_log2": 63,
+    "data_log2": 32,
     "memory_log2": null,
     "source_slug": "chu2018integral",
     "year": 2018,
     "verified": true,
-    "notes": "Wikipedia 最佳攻击表：积分攻击。数值按 2 的幂次记录；原文待复核。"
+    "notes": "24/32 轮积分攻击；Wikipedia/Chu et al. 2018：Time 2^63，Data 2^32。"
+  },
+  {
+    "cipher_slug": "simon",
+    "variant": "SIMON32/64",
+    "attack_type": "linear",
+    "model": "single-key",
+    "rounds_broken": 23,
+    "total_rounds": 32,
+    "time_log2": 56.3,
+    "data_log2": 31.19,
+    "memory_log2": null,
+    "source_slug": "chen2018linearhull",
+    "year": 2018,
+    "verified": true,
+    "notes": "23/32 轮线性壳攻击；原文 Table 1：2^61.84 A + 2^56.3 E，Data 2^31.19。 | 区分器指标：13 轮线性壳 potential 2^-30.19。",
+    "probability_log2": -30.19
   },
   {
     "cipher_slug": "simon",
@@ -1315,13 +1334,14 @@
     "model": "single-key",
     "rounds_broken": 24,
     "total_rounds": 36,
-    "time_log2": 56.0,
-    "data_log2": 47.9,
+    "time_log2": 65.34,
+    "data_log2": 47.92,
     "memory_log2": null,
     "source_slug": "chen2018linearhull",
     "year": 2018,
     "verified": true,
-    "notes": "Wikipedia 最佳攻击表：线性壳攻击。数值按 2 的幂次记录；原文待复核。"
+    "notes": "24/36 轮线性壳攻击；原文 Table 1：2^67.89 A + 2^65.34 E，Data 2^47.92。 | 区分器指标：15 轮线性壳 potential 2^-42.28。",
+    "probability_log2": -42.28
   },
   {
     "cipher_slug": "simon",
@@ -1330,13 +1350,14 @@
     "model": "single-key",
     "rounds_broken": 25,
     "total_rounds": 36,
-    "time_log2": 80.0,
-    "data_log2": 47.9,
+    "time_log2": 88.28,
+    "data_log2": 47.92,
     "memory_log2": null,
     "source_slug": "chen2018linearhull",
     "year": 2018,
     "verified": true,
-    "notes": "Wikipedia 最佳攻击表：线性壳攻击。数值按 2 的幂次记录；原文待复核。"
+    "notes": "25/36 轮线性壳攻击；原文 Table 1：2^89.89 A + 2^88.28 E，Data 2^47.92。 | 区分器指标：16 轮线性壳 potential 2^-44.92。",
+    "probability_log2": -44.92
   },
   {
     "cipher_slug": "simon",
@@ -1346,12 +1367,13 @@
     "rounds_broken": 31,
     "total_rounds": 44,
     "time_log2": 120.0,
-    "data_log2": 63.5,
+    "data_log2": 63.53,
     "memory_log2": null,
     "source_slug": "chen2018linearhull",
     "year": 2018,
     "verified": true,
-    "notes": "Wikipedia 最佳攻击表：线性壳攻击。数值按 2 的幂次记录；原文待复核。"
+    "notes": "31/44 轮线性壳攻击；原文 Table 1：2^119.62 A + 2^120 E，Data 2^63.53。 | 区分器指标：21 轮线性壳 potential 2^-60.72（另有 22 轮 2^-63.83）。",
+    "probability_log2": -60.72
   },
   {
     "cipher_slug": "simon",
@@ -1360,13 +1382,14 @@
     "model": "single-key",
     "rounds_broken": 30,
     "total_rounds": 42,
-    "time_log2": 88.0,
-    "data_log2": 63.5,
+    "time_log2": 88.13,
+    "data_log2": 63.53,
     "memory_log2": null,
     "source_slug": "chen2018linearhull",
     "year": 2018,
     "verified": true,
-    "notes": "Wikipedia 最佳攻击表：线性壳攻击。数值按 2 的幂次记录；原文待复核。"
+    "notes": "30/42 轮线性壳攻击；原文 Table 1：2^93.62 A + 2^88.13 E，Data 2^63.53。 | 区分器指标：21 轮线性壳 potential 2^-60.72。",
+    "probability_log2": -60.72
   },
   {
     "cipher_slug": "simon",
@@ -1381,7 +1404,8 @@
     "source_slug": "chen2018linearhull",
     "year": 2018,
     "verified": true,
-    "notes": "Wikipedia 最佳攻击表：线性壳攻击。数值按 2 的幂次记录；原文待复核。"
+    "notes": "38/54 轮线性壳攻击；原文 Table 1：2^98.94 A + 2^136 E，Data 2^95.2。 | 区分器指标：30 轮线性壳 potential 2^-94.2。",
+    "probability_log2": -94.2
   },
   {
     "cipher_slug": "simon",
@@ -1396,7 +1420,8 @@
     "source_slug": "chen2018linearhull",
     "year": 2018,
     "verified": true,
-    "notes": "Wikipedia 最佳攻击表：线性壳攻击。数值按 2 的幂次记录；原文待复核。"
+    "notes": "37/52 轮线性壳攻击；原文 Table 1：2^67.94 A + 2^88 E，Data 2^95.2。 | 区分器指标：30 轮线性壳 potential 2^-94.2。",
+    "probability_log2": -94.2
   },
   {
     "cipher_slug": "skinny",
@@ -1717,6 +1742,21 @@
   },
   {
     "cipher_slug": "speck",
+    "variant": "SPECK128/192",
+    "attack_type": "differential",
+    "model": "single-key",
+    "rounds_broken": 24,
+    "total_rounds": 33,
+    "time_log2": 189.35,
+    "data_log2": 125.35,
+    "memory_log2": 22,
+    "source_slug": "ling2016automatic",
+    "year": 2016,
+    "verified": true,
+    "notes": "Wikipedia 最佳攻击表：24/33 轮差分，2^189.35 时间、2^125.35 数据、2^22 存储。"
+  },
+  {
+    "cipher_slug": "speck",
     "variant": "SPECK128/256",
     "attack_type": "differential",
     "model": "single-key",
@@ -1857,6 +1897,22 @@
     "year": 2016,
     "verified": true,
     "notes": "Wikipedia 最佳攻击表：20/27 轮差分，2^125.56 时间、2^61.56 数据、2^22 存储。"
+  },
+  {
+    "cipher_slug": "speck",
+    "variant": "SPECK64/96",
+    "attack_type": "differential",
+    "model": "single-key",
+    "rounds_broken": 19,
+    "total_rounds": 26,
+    "time_log2": 93.56,
+    "data_log2": 61.56,
+    "memory_log2": 22,
+    "probability_log2": -60.56,
+    "source_slug": "ling2016automatic",
+    "year": 2016,
+    "verified": true,
+    "notes": "Wikipedia 最佳攻击表 + ePrint 2023/566 汇总：19/26 轮差分，2^93.56 时间、2^61.56 数据、2^22 存储；特征概率 2^-60.56。"
   },
   {
     "cipher_slug": "speck",
@@ -2097,10 +2153,10 @@
     "time_log2": 236.0,
     "data_log2": null,
     "memory_log2": null,
-    "probability_log2": null,
+    "probability_log2": -236.38,
     "source_slug": "eprint-2019-1352",
     "year": 2019,
     "verified": false,
-    "notes": "Full ZUC-256 linear distinguishing attack via spectral analysis. 模型=single-key; family=None; claim=estimate; 出处=Spectral analysis of ZUC-256. CryptArena 索引记录，数值需按原文复核。"
+    "notes": "Full ZUC-256 linear distinguishing attack via spectral analysis. 模型=single-key; family=None; claim=estimate; 出处=Spectral analysis of ZUC-256. CryptArena 索引记录，数值需按原文复核。 | 区分器指标：全 33/33 轮线性区分器 bias ε≈2^-236.38。"
   }
 ]

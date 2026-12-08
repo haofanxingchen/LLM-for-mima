@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import re
 import sqlite3
 from pathlib import Path
 from typing import Any, Dict, Iterable, List, Optional
@@ -219,6 +220,7 @@ def ingest_all(conn: sqlite3.Connection) -> Dict[str, int]:
             "code_templates": ingest_code_templates(conn),
             "tasks": ingest_tasks(conn),
         }
+        rebuild_search_index(conn)
     return stats
 
 
@@ -256,46 +258,242 @@ def list_ciphers(conn: sqlite3.Connection) -> List[Dict[str, Any]]:
     return [dict(r) for r in query(conn, "SELECT * FROM ciphers ORDER BY family, name")]
 
 
-def search(conn: sqlite3.Connection, text: str, limit: int = 20) -> Dict[str, List[Dict[str, Any]]]:
-    like = f"%{text}%"
+def rebuild_search_index(conn: sqlite3.Connection) -> None:
+    """Rebuild the unified FTS5 index from the structured tables."""
+    conn.execute("DELETE FROM search_docs")
+    for r in query(conn, "SELECT * FROM ciphers"):
+        body = " ".join(
+            str(x or "") for x in (r["description"], r["structure"], r["family"], r["standard"], r["spec_json"])
+        )
+        conn.execute(
+            "INSERT INTO search_docs (kind,slug,title,body,tags) VALUES (?,?,?,?,?)",
+            ("cipher", r["slug"], r["name"], body, f"{r['family']} {r['structure']}"),
+        )
+    for r in query(conn, "SELECT * FROM papers"):
+        body = " ".join(
+            str(x or "") for x in (r["authors"], r["venue"], r["abstract"], r["notes"], r["tags"])
+        )
+        conn.execute(
+            "INSERT INTO search_docs (kind,slug,title,body,tags) VALUES (?,?,?,?,?)",
+            ("paper", r["slug"], r["title"], body, f"{r['category']} {r['subcategory']}"),
+        )
+    for r in query(conn, "SELECT * FROM attacks"):
+        title = f"{r['cipher_slug']} {r['variant'] or ''} {r['attack_type']} {r['model'] or ''}".strip()
+        body = " ".join(
+            str(x or "")
+            for x in (
+                r["notes"], r["source_slug"], r["year"], r["rounds_broken"],
+                r["distinguisher_rounds"], r["time_log2"], r["data_log2"],
+            )
+        )
+        conn.execute(
+            "INSERT INTO search_docs (kind,slug,title,body,tags) VALUES (?,?,?,?,?)",
+            ("attack", f"{r['id']}", title, body, f"{r['cipher_slug']} {r['attack_type']} {r['model']}"),
+        )
+    for r in query(conn, "SELECT * FROM code_templates"):
+        body = " ".join(str(x or "") for x in (r["description"], r["repo_url"], r["tags"], r["solver"]))
+        conn.execute(
+            "INSERT INTO search_docs (kind,slug,title,body,tags) VALUES (?,?,?,?,?)",
+            ("template", r["slug"], r["name"], body, f"{r['category']} {r['language']}"),
+        )
+    for r in query(conn, "SELECT * FROM tasks"):
+        body = " ".join(str(x or "") for x in (r["deliverable"], r["notes"], r["module"], r["category"]))
+        conn.execute(
+            "INSERT INTO search_docs (kind,slug,title,body,tags) VALUES (?,?,?,?,?)",
+            ("task", r["slug"], r["title"], body, f"{r['module']} {r['status']} {r['priority']}"),
+        )
+    conn.commit()
+
+
+_KIND_MAP = {
+    "cipher": "ciphers",
+    "paper": "papers",
+    "attack": "attacks",
+    "template": "templates",
+    "task": "tasks",
+}
+
+
+def _fts_query(text: str) -> str:
+    tokens = re.findall(r"[0-9A-Za-z_\u4e00-\u9fff]+", text)
+    if not tokens:
+        return ""
+    return " AND ".join(f'"{t}"' for t in tokens)
+
+
+def _search_fts(conn: sqlite3.Connection, text: str, limit: int, kind: Optional[str] = None) -> Dict[str, List[Dict[str, Any]]]:
+    out: Dict[str, List[Dict[str, Any]]] = {v: [] for v in _KIND_MAP.values()}
+    match = _fts_query(text)
+    if not match:
+        return out
+    base_sql = (
+        "SELECT kind, slug, title, "
+        "snippet(search_docs, 3, '<mark>', '</mark>', '…', 24) AS snippet, "
+        "bm25(search_docs) AS rank "
+        "FROM search_docs WHERE search_docs MATCH ?"
+    )
+    try:
+        if kind:
+            rows = query(conn, base_sql + " AND kind=? ORDER BY rank LIMIT ?", [match, kind, limit])
+            key = _KIND_MAP.get(kind)
+            if key:
+                out[key].extend(dict(r) for r in rows)
+        else:
+            # Query each kind separately so a high-scoring category cannot
+            # crowd all other categories out of a single global LIMIT.
+            for k, key in _KIND_MAP.items():
+                rows = query(conn, base_sql + " AND kind=? ORDER BY rank LIMIT ?", [match, k, limit])
+                out[key].extend(dict(r) for r in rows)
+    except sqlite3.OperationalError:
+        return out
+    return out
+
+
+def _like_terms(text: str) -> List[str]:
+    """Split a query into LIKE terms; long CJK runs become 2-char chunks."""
+    terms: List[str] = []
+    for token in re.split(r"\s+", text.strip()):
+        if not token:
+            continue
+        if len(token) >= 4 and all("\u4e00" <= ch <= "\u9fff" for ch in token):
+            terms.extend(token[i : i + 2] for i in range(0, len(token) - 1, 2))
+        else:
+            terms.append(token)
+    return terms or [text]
+
+
+def _search_like(conn: sqlite3.Connection, text: str, limit: int) -> Dict[str, List[Dict[str, Any]]]:
+    terms = _like_terms(text)
+    like_terms = [f"%{t}%" for t in terms]
     out: Dict[str, List[Dict[str, Any]]] = {}
+
+    where = " AND ".join("(name LIKE ? OR slug LIKE ? OR description LIKE ?)" for _ in terms)
+    params: List[Any] = []
+    for lt in like_terms:
+        params.extend([lt, lt, lt])
+    params.append(limit)
     out["ciphers"] = [
         dict(r)
         for r in query(
             conn,
-            "SELECT slug,name,family,structure,block_bits,key_bits,rounds FROM ciphers "
-            "WHERE name LIKE ? OR slug LIKE ? OR description LIKE ? LIMIT ?",
-            (like, like, like, limit),
+            "SELECT slug,name AS title,family,structure,block_bits,key_bits,rounds FROM ciphers "
+            f"WHERE {where} LIMIT ?",
+            params,
         )
     ]
+
+    where = " AND ".join("(title LIKE ? OR authors LIKE ? OR tags LIKE ? OR category LIKE ?)" for _ in terms)
+    params = []
+    for lt in like_terms:
+        params.extend([lt, lt, lt, lt])
+    params.append(limit)
     out["papers"] = [
         dict(r)
         for r in query(
             conn,
             "SELECT slug,title,authors,year,venue,category,subcategory FROM papers "
-            "WHERE title LIKE ? OR authors LIKE ? OR tags LIKE ? OR category LIKE ? LIMIT ?",
-            (like, like, like, like, limit),
+            f"WHERE {where} LIMIT ?",
+            params,
         )
     ]
+
+    where = " AND ".join("(title LIKE ? OR body LIKE ?)" for _ in terms)
+    params = []
+    for lt in like_terms:
+        params.extend([lt, lt])
+    params.append(limit)
     out["attacks"] = [
         dict(r)
         for r in query(
             conn,
-            "SELECT id,cipher_slug,attack_type,rounds_broken,total_rounds,time_log2,source_slug "
-            "FROM attacks WHERE cipher_slug LIKE ? OR attack_type LIKE ? LIMIT ?",
-            (like, like, limit),
+            "SELECT slug,title FROM search_docs WHERE kind='attack' AND " + where + " LIMIT ?",
+            params,
         )
     ]
+
+    where = " AND ".join("(name LIKE ? OR description LIKE ? OR tags LIKE ?)" for _ in terms)
+    params = []
+    for lt in like_terms:
+        params.extend([lt, lt, lt])
+    params.append(limit)
     out["templates"] = [
         dict(r)
         for r in query(
             conn,
-            "SELECT slug,name,category,language,solver,repo_url FROM code_templates "
-            "WHERE name LIKE ? OR description LIKE ? OR tags LIKE ? LIMIT ?",
-            (like, like, like, limit),
+            "SELECT slug,name AS title,category,language,solver,repo_url FROM code_templates "
+            f"WHERE {where} LIMIT ?",
+            params,
+        )
+    ]
+
+    where = " AND ".join("(title LIKE ? OR notes LIKE ?)" for _ in terms)
+    params = []
+    for lt in like_terms:
+        params.extend([lt, lt])
+    params.append(limit)
+    out["tasks"] = [
+        dict(r)
+        for r in query(
+            conn,
+            "SELECT slug,title,module,status,priority FROM tasks WHERE " + where + " LIMIT ?",
+            params,
         )
     ]
     return out
+
+
+def search(conn: sqlite3.Connection, text: str, limit: int = 20, kind: Optional[str] = None) -> Dict[str, List[Dict[str, Any]]]:
+    """Search the unified index, falling back to LIKE for short/CJK terms."""
+    text = text.strip()
+    if not text:
+        return {v: [] for v in _KIND_MAP.values()}
+    out = _search_fts(conn, text, limit, kind=kind)
+    total = sum(len(v) for v in out.values())
+    if total == 0 or len(text.replace(" ", "")) < 3:
+        like_out = _search_like(conn, text, limit)
+        if kind:
+            key = _KIND_MAP.get(kind)
+            like_out = {key: like_out.get(key, [])} if key else like_out
+        # Merge, avoiding exact title duplicates.
+        for key, rows in like_out.items():
+            seen = {r.get("slug") for r in out.get(key, [])}
+            out.setdefault(key, [])
+            out[key].extend([r for r in rows if r.get("slug") not in seen])
+    return out
+
+
+def validate(conn: sqlite3.Connection) -> List[Dict[str, str]]:
+    """Return data-quality warnings for the knowledge base."""
+    warnings: List[Dict[str, str]] = []
+    for r in query(
+        conn,
+        "SELECT a.id,a.cipher_slug,a.variant,a.attack_type,a.source_slug FROM attacks a "
+        "LEFT JOIN papers p ON p.slug=a.source_slug "
+        "WHERE a.source_slug IS NOT NULL AND p.slug IS NULL",
+    ):
+        warnings.append({"level": "error", "area": "attacks", "message": f"missing source paper: attack {r['id']} ({r['cipher_slug']}/{r['variant']}) -> {r['source_slug']}"})
+    for r in query(
+        conn,
+        "SELECT id,cipher_slug,variant,attack_type FROM attacks "
+        "WHERE rounds_broken IS NULL AND distinguisher_rounds IS NULL",
+    ):
+        warnings.append({"level": "warn", "area": "attacks", "message": f"no rounds recorded: attack {r['id']} ({r['cipher_slug']}/{r['variant']}/{r['attack_type']})"})
+    for r in query(
+        conn,
+        "SELECT cipher_slug,variant,attack_type,COALESCE(rounds_broken,-1) rb,"
+        "COALESCE(distinguisher_rounds,-1) dr,COALESCE(source_slug,'') src,COUNT(*) n "
+        "FROM attacks GROUP BY cipher_slug,variant,attack_type,rb,dr,src HAVING n>1",
+    ):
+        warnings.append({"level": "warn", "area": "attacks", "message": f"possible duplicate: {r['cipher_slug']}/{r['variant']}/{r['attack_type']} ({r['n']} records)"})
+    for r in query(conn, "SELECT slug FROM ciphers WHERE slug NOT IN (SELECT DISTINCT cipher_slug FROM cipher_variants)"):
+        warnings.append({"level": "warn", "area": "ciphers", "message": f"cipher without variants: {r['slug']}"})
+    for r in query(conn, "SELECT slug FROM ciphers WHERE slug NOT IN (SELECT DISTINCT cipher_slug FROM test_vectors)"):
+        warnings.append({"level": "warn", "area": "ciphers", "message": f"cipher without test vectors: {r['slug']}"})
+    for r in query(conn, "SELECT slug,title FROM papers WHERE year IS NULL OR year=0"):
+        warnings.append({"level": "warn", "area": "papers", "message": f"paper missing year: {r['slug']} {r['title']}"})
+    for r in query(conn, "SELECT id,cipher_slug,variant,attack_type FROM attacks WHERE verified=1 AND source_slug IS NULL"):
+        warnings.append({"level": "warn", "area": "attacks", "message": f"verified without source: attack {r['id']} ({r['cipher_slug']}/{r['variant']}/{r['attack_type']})"})
+    return warnings
 
 
 def stats(conn: sqlite3.Connection) -> Dict[str, int]:

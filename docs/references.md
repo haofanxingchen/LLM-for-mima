@@ -13,6 +13,20 @@
 | OR-Tools | <https://github.com/google/or-tools> | MILP/CP |
 | MiniZinc | <https://github.com/MiniZinc/MiniZincIDE> | 约束建模 |
 
+## 1.5 知识库 / 文献管理 / SQL 探索
+
+| 项目 | 链接 | 用途 |
+| --- | --- | --- |
+| arxiv-mcp-server | <https://github.com/blazickjp/arxiv-mcp-server> | arXiv 检索、LaTeX 分节、BibTeX |
+| paper-search-mcp | <https://github.com/openags/paper-search-mcp> | 多源论文搜索/下载 |
+| zotero-mcp | <https://github.com/kujenga/zotero-mcp> | Zotero 库 MCP 接口 |
+| ZotSeek | <https://github.com/introfini/ZotSeek> | Zotero 本地语义检索 + MCP |
+| Datasette | <https://github.com/simonw/datasette> | SQLite Web UI/API、facets、CSV |
+| sqlite-utils | <https://github.com/simonw/sqlite-utils> | SQLite 导入/导出/查询 CLI |
+| SAND-Trail-Search | <https://github.com/sand-bar/SAND-Trail-Search> | 轨迹搜索框架 |
+
+接入建议见 [`integrations.md`](integrations.md)。
+
 ## 2. 科研智能体 / 编码智能体
 
 | 项目 | 链接 | 参考点 |

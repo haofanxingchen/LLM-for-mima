@@ -15,7 +15,7 @@ templates:
     language: Python
     solver: "MILP / SAT / SMT / CP"
     description: "对称密码自动化分析库，可从算法描述自动生成差分、线性、不可能差分模型，并调用多种求解器。"
-    repo_url: "https://github.com/ranea/CLAASP"
+    repo_url: "https://github.com/Crypto-TII/claasp"
     path: "external/claasp"
     tags: ["MILP", "SAT", "SMT", "CP", "model-generation"]
 
@@ -138,3 +138,73 @@ templates:
     repo_url: "https://github.com/SamuelSchmidgall/AgentLaboratory"
     path: "reference"
     tags: ["auto research", "LLM", "literature review"]
+
+  - slug: arxiv-mcp-server
+    name: arxiv-mcp-server
+    category: literature
+    language: Python
+    solver: "MCP"
+    description: "本地 arXiv MCP server：搜索论文、读取 LaTeX 分节、生成 BibTeX、订阅主题；可把检索结果转成 kb/literature/inbox.yaml 草稿。"
+    repo_url: "https://github.com/blazickjp/arxiv-mcp-server"
+    path: "candidate"
+    tags: ["arXiv", "MCP", "literature", "BibTeX"]
+
+  - slug: paper-search-mcp
+    name: paper-search-mcp
+    category: literature
+    language: Python
+    solver: "MCP"
+    description: "多源论文检索/下载 MCP server（arXiv 等）；适合补全文献元数据与 PDF 收集流程。"
+    repo_url: "https://github.com/openags/paper-search-mcp"
+    path: "candidate"
+    tags: ["paper search", "MCP", "literature"]
+
+  - slug: zotero-mcp
+    name: zotero-mcp
+    category: reference-manager
+    language: Python
+    solver: "MCP"
+    description: "Zotero 库的 MCP 接口：按主题/作者检索、读笔记、管理 collection；可作为团队共享文献库。"
+    repo_url: "https://github.com/kujenga/zotero-mcp"
+    path: "candidate"
+    tags: ["Zotero", "MCP", "reference manager", "literature"]
+
+  - slug: zotseek
+    name: ZotSeek
+    category: reference-manager
+    language: Python
+    solver: "MCP + embeddings"
+    description: "本地 Zotero 语义检索 + MCP server，支持按含义找论文、直达 PDF 页；适合后续做语义检索层。"
+    repo_url: "https://github.com/introfini/ZotSeek"
+    path: "candidate"
+    tags: ["Zotero", "semantic search", "MCP", "local"]
+
+  - slug: datasette
+    name: Datasette
+    category: kb-search
+    language: Python
+    solver: "SQLite"
+    description: "把 SQLite 数据库发布为可浏览/可查询的 Web UI 与 JSON API，支持 facets、过滤与 CSV 导出；可作为平台 SQL 探索的补充。"
+    repo_url: "https://github.com/simonw/datasette"
+    path: "candidate"
+    tags: ["SQLite", "FTS5", "exploration", "API"]
+
+  - slug: sqlite-utils
+    name: sqlite-utils
+    category: kb-tooling
+    language: Python
+    solver: "SQLite"
+    description: "SQLite 命令行工具：导入/导出 CSV/JSON、建表、全文检索、查询；适合批量整理论文表和攻击表。"
+    repo_url: "https://github.com/simonw/sqlite-utils"
+    path: "candidate"
+    tags: ["SQLite", "CLI", "import", "export"]
+
+  - slug: sand-trail-search
+    name: SAND-Trail-Search
+    category: cryptanalysis
+    language: Python
+    solver: "SAT/MILP"
+    description: "面向对称密码差分/线性轨迹自动搜索的框架；可作为平台 analysis 层的外部求解后端。"
+    repo_url: "https://github.com/sand-bar/SAND-Trail-Search"
+    path: "candidate"
+    tags: ["trail search", "SAT", "MILP", "cryptanalysis"]

@@ -38,6 +38,39 @@ def cmd_ingest(args: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_search_kb(args: argparse.Namespace) -> int:
+    conn = _conn()
+    query = " ".join(args.query) if isinstance(args.query, list) else args.query
+    result = kb.search(conn, query, args.limit, kind=args.kind)
+    total = 0
+    for kind, rows in result.items():
+        if not rows:
+            continue
+        print(f"\n## {kind} ({len(rows)})")
+        for r in rows:
+            total += 1
+            title = r.get("title") or r.get("name") or r.get("slug")
+            snippet = (r.get("snippet") or "").replace("\n", " ")
+            print(f"- [{r.get('slug')}] {title}")
+            if snippet:
+                print(f"  {snippet[:240]}")
+    print(f"\n共 {total} 条")
+    return 0
+
+
+def cmd_validate(args: argparse.Namespace) -> int:
+    conn = _conn()
+    warnings = kb.validate(conn)
+    errors = [w for w in warnings if w["level"] == "error"]
+    warns = [w for w in warnings if w["level"] == "warn"]
+    print(f"errors: {len(errors)}, warnings: {len(warns)}")
+    for w in warnings[: args.limit]:
+        print(f"[{w['level']}] {w['area']}: {w['message']}")
+    if len(warnings) > args.limit:
+        print(f"... {len(warnings) - args.limit} more")
+    return 1 if errors else 0
+
+
 def cmd_stats(args: argparse.Namespace) -> int:
     conn = _conn()
     print(json.dumps(kb.stats(conn), ensure_ascii=False, indent=2))
@@ -335,6 +368,16 @@ def build_parser() -> argparse.ArgumentParser:
     sub.add_parser("init", help="初始化数据库并导入知识库").set_defaults(func=cmd_init)
     sub.add_parser("ingest", help="重新导入 kb/ 下的 YAML 资料").set_defaults(func=cmd_ingest)
     sub.add_parser("stats", help="查看数据库统计").set_defaults(func=cmd_stats)
+
+    f = sub.add_parser("find", aliases=["search-kb"], help="全文检索知识库（FTS5）")
+    f.add_argument("query", nargs="+")
+    f.add_argument("--kind", choices=["cipher", "paper", "attack", "template", "task"], default=None)
+    f.add_argument("--limit", type=int, default=10)
+    f.set_defaults(func=cmd_search_kb)
+
+    v = sub.add_parser("validate", help="检查知识库数据质量（缺失来源、重复、空轮数）")
+    v.add_argument("--limit", type=int, default=40)
+    v.set_defaults(func=cmd_validate)
     sub.add_parser("ciphers", help="列出算法").set_defaults(func=cmd_ciphers)
     sub.add_parser("methods", help="查看已实现/计划中的搜索方法").set_defaults(func=cmd_methods)
 
