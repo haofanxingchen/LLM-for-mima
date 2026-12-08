@@ -100,13 +100,25 @@ schtasks /Create /SC DAILY /TN "SymAgent-KB-Update" /TR "powershell -NoProfile -
 - 每天入库前建议看一遍 `inbox.yaml` / `github.yaml`；
 - 真正的“核验”仍需要人工看原文或至少核对摘要/表格。
 
-## 5. 去重与排序
+## 5. 审核草稿：从 inbox 提升到正式分类
+
+```powershell
+# 先看有哪些 draft
+.\scripts\dev.ps1 inbox
+
+# 提升一篇，保留 slug 和书目字段，移入 user.yaml
+.\scripts\dev.ps1 paper-promote --slug eprint-2026-1234 --category "1.1" --subcategory "A" --status indexed --ingest
+```
+
+`paper-promote` 会把条目从 `inbox.yaml` / `github.yaml` 移到 `user.yaml`，并更新分类与状态；如果条目已经在 `user.yaml`，则原地更新。
+
+## 6. 去重与排序
 
 - 去重范围：`kb/literature/` 下所有 `*.yaml` 的 `slug`、`url`、规范化标题；
 - 新条目不会覆盖旧条目；
 - 想人工分类时，把 `inbox.yaml` 里的条目移到 `curated-2026.yaml` 或 `index.yaml`，改 `category/subcategory/status`，再 `symagent ingest`。
 
-## 6. 与“人机验证”的关系
+## 7. 与“人机验证”的关系
 
 自动更新按以下顺序工作：
 

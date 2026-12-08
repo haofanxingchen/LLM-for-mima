@@ -476,7 +476,7 @@ tasks:
     priority: P0
     status: done
     deliverable: "symagent paper-add, symagent update, Web /literature/add, docs/kb-update.md"
-    notes: "用户可在 Web/CLI 加论文；自动更新写 inbox/github draft，去重；ePrint 失败时 GitHub fallback；支持 GITHUB_TOKEN。"
+    notes: "用户可在 Web/CLI 加论文；自动更新写 inbox/github draft，去重；ePrint 失败时 GitHub fallback；支持 GITHUB_TOKEN；paper-promote 可把草稿提升到 user.yaml 并分类。"
 
   # ---------- 论文与评测 ----------
   - slug: thesis-01

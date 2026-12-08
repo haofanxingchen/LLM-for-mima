@@ -262,6 +262,52 @@ def search_github(query: str, limit: int = 10) -> List[Dict[str, Any]]:
     return out
 
 
+def promote_paper(
+    slug: str,
+    category: str = "1.1",
+    subcategory: str = "A",
+    status: str = "indexed",
+) -> Dict[str, Any]:
+    """Move a draft from inbox/github into user.yaml with a real category.
+
+    The paper keeps its slug and all bibliographic fields.  If it is already in
+    user.yaml, it is updated in place.
+    """
+    slug = (slug or "").strip()
+    if not slug:
+        raise ValueError("slug is required")
+
+    for path in (INBOX_PATH, GITHUB_PATH, USER_PATH):
+        papers = _load_papers(path)
+        for idx, entry in enumerate(papers):
+            if str(entry.get("slug")) != slug:
+                continue
+            if path == USER_PATH:
+                entry["category"] = category
+                entry["subcategory"] = subcategory
+                entry["status"] = status
+                papers[idx] = entry
+                _write_papers(path, papers)
+                return entry
+            papers.pop(idx)
+            _write_papers(path, papers)
+            return add_paper(
+                title=entry.get("title", ""),
+                authors=entry.get("authors", ""),
+                year=entry.get("year"),
+                venue=entry.get("venue", ""),
+                url=entry.get("url", ""),
+                category=category,
+                subcategory=subcategory,
+                abstract=entry.get("abstract", ""),
+                tags=entry.get("tags") or [],
+                notes=entry.get("notes", ""),
+                slug=slug,
+                status=status,
+            )
+    raise ValueError(f"paper not found in inbox/github/user: {slug}")
+
+
 def _append_drafts(path: Path, entries: List[Dict[str, Any]]) -> int:
     papers = _load_papers(path)
     slugs, urls, titles = _existing_index()

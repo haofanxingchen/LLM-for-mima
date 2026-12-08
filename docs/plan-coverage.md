@@ -29,7 +29,7 @@
 - 新增 `symagent compare` 与 `docs/engine-comparison.md`：SAT/CP-SAT 逐轮交叉验证，1–4 轮完全一致，5 轮 CP-SAT 胜出。
 - 新增 PRESENT 线性特征搜索 `analysis/present_linear.py`：LAT + pLayer 的 CP-SAT 模型，1–5 轮均求得最优（2^-1..2^-8），带相关性符号与独立复核。
 - 新增 PRESENT 差分 MILP 后端 `analysis/present_milp.py`：DDT 转移选择器 + 二进制状态位，1–2 轮与 SAT/CP-SAT 完全一致；3 轮起明显变慢。
-- 新增文献自助维护：`symagent paper-add` / Web 添加页；`symagent update` 自动采集 ePrint，遇验证页时可用 GitHub 搜索 fallback；文档 `docs/kb-update.md`。
+- 新增文献自助维护：`symagent paper-add` / Web 添加页；`symagent update` 自动采集 ePrint，遇验证页时可用 GitHub 搜索 fallback；`paper-promote` 把草稿提升到 user.yaml；文档 `docs/kb-update.md`。
 - 新增 TEA/XTEA 参考实现与 7 组公开测试向量；`verified_ciphers` 升到 14，测试向量升到 45/45。
 
 ## 2. 模块一：文献 A–K

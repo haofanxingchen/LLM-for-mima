@@ -193,6 +193,8 @@ chcp 65001
 .\scripts\dev.ps1 mcp             # MCP stdio server
 .\scripts\dev.ps1 arx --variant SPECK32/64 --rounds 5 --beam 20 --candidates 80
 .\scripts\dev.ps1 paper-add --title "论文标题" --authors "作者" --year 2026 --url "https://..." --ingest
+.\scripts\dev.ps1 inbox
+.\scripts\dev.ps1 paper-promote --slug eprint-2026-1234 --category "1.1" --subcategory "A" --ingest
 .\scripts\dev.ps1 update --limit 10 --ingest
 .\scripts\update_kb.ps1 -Source github -Query "automatic cryptanalysis"
 symagent search --cipher present --rounds 5 --engine cpsat --timeout 60

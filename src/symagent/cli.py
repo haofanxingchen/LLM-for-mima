@@ -66,6 +66,25 @@ def cmd_paper_add(args: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_paper_promote(args: argparse.Namespace) -> int:
+    try:
+        entry = literature.promote_paper(
+            args.slug,
+            category=args.category,
+            subcategory=args.subcategory,
+            status=args.status,
+        )
+    except ValueError as exc:
+        print(f"提升失败：{exc}")
+        return 2
+    print(json.dumps(entry, ensure_ascii=False, indent=2))
+    if args.ingest:
+        conn = _conn()
+        stats = kb.ingest_all(conn)
+        print(f"已导入：{stats.get('papers', 0)} 条文献")
+    return 0
+
+
 def cmd_update(args: argparse.Namespace) -> int:
     queries = args.query or None
     report = literature.auto_update(
@@ -682,6 +701,14 @@ def build_parser() -> argparse.ArgumentParser:
     pa.add_argument("--status", default="user")
     pa.add_argument("--ingest", action="store_true", help="添加后立即导入数据库")
     pa.set_defaults(func=cmd_paper_add)
+
+    pp = sub.add_parser("paper-promote", help="把 inbox/github 草稿提升到 user.yaml 并分类")
+    pp.add_argument("--slug", required=True)
+    pp.add_argument("--category", default="1.1")
+    pp.add_argument("--subcategory", default="A")
+    pp.add_argument("--status", default="indexed")
+    pp.add_argument("--ingest", action="store_true")
+    pp.set_defaults(func=cmd_paper_promote)
 
     up = sub.add_parser("update", help="自动检索 ePrint/GitHub 并写入文献 inbox")
     up.add_argument("--query", action="append", default=None, help="检索词；可重复；缺省用内置关键词")
