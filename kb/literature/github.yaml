@@ -1,0 +1,38 @@
+papers:
+- slug: github-kste-cryptosmt
+  title: kste/cryptosmt
+  authors: kste
+  year: 2014
+  venue: GitHub
+  category: tool
+  subcategory: github
+  abstract: An easy to use tool for cryptanalysis of symmetric primitives based on
+    SMT/SAT solvers.
+  url: https://github.com/kste/cryptosmt
+  file_path: null
+  tags:
+  - github
+  - repository
+  status: draft
+  notes: stars=110; updated=2026-12-03; license=MIT; GitHub 检索候选，需检查许可证与可用性。
+- slug: github-cryptolu-sparkle
+  title: cryptolu/sparkle
+  authors: cryptolu
+  year: 2019
+  venue: GitHub
+  category: tool
+  subcategory: github
+  abstract: 'Sparkle, Schwaemm and Esch: Lightweight Symmetric Cryptography for the
+    Internet of Things'
+  url: https://github.com/cryptolu/sparkle
+  file_path: null
+  tags:
+  - github
+  - repository
+  - authenticated-encryption
+  - cryptanalysis
+  - cryptography
+  - cryptography-tools
+  - hash-function
+  status: draft
+  notes: stars=39; updated=2026-08-18; license=GPL-3.0; GitHub 检索候选，需检查许可证与可用性。

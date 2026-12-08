@@ -10,6 +10,8 @@ from .present import PresentCipher
 from .simon import SimonCipher, simon_from_variant
 from .sm4 import Sm4Cipher
 from .speck import SpeckCipher, speck_from_variant
+from .tea import TeaCipher
+from .xtea import XteaCipher
 
 IMPLEMENTATIONS = {
     "present": PresentCipher,
@@ -18,6 +20,8 @@ IMPLEMENTATIONS = {
     "sm4": Sm4Cipher,
     "aes": AesCipher,
     "des": DesCipher,
+    "tea": TeaCipher,
+    "xtea": XteaCipher,
 }
 
 HASH_SLUGS = {"md5", "sha1", "sha256", "sha512", "sm3", "sha3"}

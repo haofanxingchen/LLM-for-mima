@@ -6,7 +6,7 @@ import sys
 from pathlib import Path
 from typing import Any, Dict, Optional
 
-from . import kb
+from . import kb, literature
 from .analysis.registry import methods, run_search
 from .ciphers import create_cipher, supported
 from .config import DB_PATH, ROOT, load_config
@@ -35,6 +35,52 @@ def cmd_ingest(args: argparse.Namespace) -> int:
     conn = _conn()
     stats = kb.ingest_all(conn)
     print(json.dumps(stats, ensure_ascii=False, indent=2))
+    return 0
+
+
+def cmd_paper_add(args: argparse.Namespace) -> int:
+    tags = [x.strip() for x in (args.tags or "").split(",") if x.strip()]
+    try:
+        entry = literature.add_paper(
+            title=args.title,
+            authors=args.authors or "",
+            year=args.year,
+            venue=args.venue or "",
+            url=args.url or "",
+            category=args.category or "user",
+            subcategory=args.subcategory or "manual",
+            abstract=args.abstract or "",
+            tags=tags,
+            notes=args.notes or "",
+            slug=args.slug,
+            status=args.status or "user",
+        )
+    except ValueError as exc:
+        print(f"添加失败：{exc}")
+        return 2
+    print(json.dumps(entry, ensure_ascii=False, indent=2))
+    if args.ingest:
+        conn = _conn()
+        stats = kb.ingest_all(conn)
+        print(f"已导入：{stats.get('papers', 0)} 条文献")
+    return 0
+
+
+def cmd_update(args: argparse.Namespace) -> int:
+    queries = args.query or None
+    report = literature.auto_update(
+        queries=queries,
+        limit=args.limit,
+        sources=args.source,
+        require=args.require,
+    )
+    print(json.dumps(report, ensure_ascii=False, indent=2))
+    for err in report.get("errors", []):
+        print(f"[warn] {err['source']} / {err.get('query', '')}: {err['error']}", file=sys.stderr)
+    if args.ingest:
+        conn = _conn()
+        stats = kb.ingest_all(conn)
+        print(f"已导入：{stats.get('papers', 0)} 条文献")
     return 0
 
 
@@ -620,6 +666,31 @@ def build_parser() -> argparse.ArgumentParser:
 
     sub.add_parser("init", help="初始化数据库并导入知识库").set_defaults(func=cmd_init)
     sub.add_parser("ingest", help="重新导入 kb/ 下的 YAML 资料").set_defaults(func=cmd_ingest)
+
+    pa = sub.add_parser("paper-add", help="手动添加一篇论文到 kb/literature/user.yaml")
+    pa.add_argument("--title", required=True)
+    pa.add_argument("--authors", default="")
+    pa.add_argument("--year", type=int, default=None)
+    pa.add_argument("--venue", default="")
+    pa.add_argument("--url", default="")
+    pa.add_argument("--category", default="user")
+    pa.add_argument("--subcategory", default="manual")
+    pa.add_argument("--abstract", default="")
+    pa.add_argument("--tags", default="", help="逗号分隔")
+    pa.add_argument("--notes", default="")
+    pa.add_argument("--slug", default=None)
+    pa.add_argument("--status", default="user")
+    pa.add_argument("--ingest", action="store_true", help="添加后立即导入数据库")
+    pa.set_defaults(func=cmd_paper_add)
+
+    up = sub.add_parser("update", help="自动检索 ePrint/GitHub 并写入文献 inbox")
+    up.add_argument("--query", action="append", default=None, help="检索词；可重复；缺省用内置关键词")
+    up.add_argument("--limit", type=int, default=10)
+    up.add_argument("--source", choices=["eprint", "github", "both"], default="both")
+    up.add_argument("--require", action="append", default=None, help="只保留标题/摘要包含该词的 ePrint 结果；可重复")
+    up.add_argument("--ingest", action="store_true", help="更新后立即导入数据库")
+    up.set_defaults(func=cmd_update)
+
     sub.add_parser("stats", help="查看数据库统计").set_defaults(func=cmd_stats)
 
     stt = sub.add_parser("status", help="交接/巡检：统计、后端、最近实验、告警")

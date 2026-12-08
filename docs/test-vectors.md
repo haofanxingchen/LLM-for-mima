@@ -1,6 +1,6 @@
 # 测试向量清单（自动生成）
 
-> 共 38 组，已验证 38 组。由 `scripts/test_vector_report.py` 生成。
+> 共 45 组，已验证 45 组。由 `scripts/test_vector_report.py` 生成。
 
 | 算法 | 变体 | Key | Plaintext / Message | Ciphertext / Digest | 来源 | 状态 |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -42,3 +42,10 @@
 | sm4 | SM4 | `0123456789abcdeffedcba9876543210` | `0123456789abcdeffedcba9876543210` | `681edf34d206965e86b3e94f536e4246` | GB/T 32907-2016 附录 A | ✅ |
 | speck | SPECK32/64 | `1918111009080100` | `6574694c` | `a86842f2` | NSA SIMON/SPECK implementation guide | ✅ |
 | speck | SPECK64/128 | `1b1a1918131211100b0a090803020100` | `3b7265747475432d` | `8c6fa548454e028b` | NSA SIMON/SPECK implementation guide | ✅ |
+| tea | TEA | `00000000000000000000000000000000` | `0000000000000000` | `41ea3a0a94baa940` | published reference vector (Crypto++ tea.txt / Klockstone) | ✅ |
+| tea | TEA | `ffffffffffffffffffffffffffffffff` | `ffffffffffffffff` | `319bbefb016abdb2` | published reference vector (Hawkynt Cipher test suite) | ✅ |
+| tea | TEA | `0123456789abcdeffedcba9876543210` | `0123456789abcdef` | `17b5ba5198581091` | published reference vector (Hawkynt Cipher test suite) | ✅ |
+| tea | TEA | `59454c4c4f57205355424d4152494e45` | `48454c4c4f313233` | `7adc06304f85383e` | published ASCII test vector (Hawkynt Cipher test suite) | ✅ |
+| tea | TEA | `00000000000000000000000000000001` | `0000000000000000` | `0c6d2a1d930c3fab` | published single-bit key test vector (Hawkynt Cipher test suite) | ✅ |
+| xtea | XTEA | `00000000000000000000000000000000` | `0000000000000000` | `dee9d4d8f7131ed9` | published reference vector (Crypto++ tea.txt / Klockstone) | ✅ |
+| xtea | XTEA | `0123456789abcdef0123456789abcdef` | `0123456789abcdef` | `27e795e076b2b537` | published pattern vector (Hawkynt Cipher test suite) | ✅ |

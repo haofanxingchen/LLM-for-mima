@@ -23,10 +23,11 @@
 | SQLite 数据模型 | ✅ | 文献、算法、组件、测试向量、攻击、代码模板、实验、运行、结果、事件、任务 |
 | YAML 知识库 | ✅ | `kb/` 为唯一事实源，`symagent ingest` 导入 SQLite |
 | 标准文档库 | ✅ | `kb/standards/`，覆盖 FIPS/SP、GB/T、ISO/IEC、RFC、3GPP、eSTREAM、设计规范 |
+| 文献自助维护 | ✅ | Web/CLI 添加论文；ePrint/GitHub 自动更新到 inbox，GitHub 作为验证页 fallback |
 | 全文检索 | ✅ | SQLite FTS5（trigram）+ LIKE 回退，支持中英文；`symagent find` 与 Web 搜索页 |
 | 数据校验 | ✅ | `symagent validate` 检查缺失来源、重复记录、空轮数、无测试向量等 |
 | Datasette 探索 | ✅ | `symagent datasette`，SQLite Web UI/API、facets、CSV 导出 |
-| 参考实现 | ✅ | AES、DES、SM4、SPECK、SIMON、PRESENT、Hash/XOF；通过测试向量 |
+| 参考实现 | ✅ | AES、DES、SM4、SPECK、SIMON、PRESENT、TEA、XTEA、Hash/XOF；通过测试向量 |
 | 自动搜索 | ✅ | PRESENT 差分特征：SAT / CP-SAT / MILP 三后端；线性 CP-SAT；SPECK 模加差分 DP + beam search |
 | 独立复核 | ✅ | 对求解器输出重新计算 DDT/LAT 概率、pLayer 与模加概率，避免只信模型 |
 | 实验流水线 | ✅ | 逐轮搜索、路径 JSON、Markdown 报告、基准对比、事件日志 |
@@ -39,9 +40,9 @@
 | Hash 碰撞/原像 | ⬜ | 模差分路径 + 消息修改，后续 MitM |
 | 密钥恢复自动化 | ⬜ | 区分器外围拼接与复杂度核算 |
 
-**当前知识库规模**：42 个算法档案、38 条标准/规范、159 条文献/来源、136 条结构化攻击记录、38 组测试向量（全部通过校验）、25 个代码/工具模板、67 项任务。
+**当前知识库规模**：42 个算法档案、38 条标准/规范、161 条文献/来源、136 条结构化攻击记录、45 组测试向量（全部通过校验）、25 个代码/工具模板、68 项任务。
 攻击记录覆盖 AES、PRESENT、GIFT、SKINNY、SIMON、SPECK、SM4、DES、LEA、HIGHT、CHAM、TWINE、CLEFIA、Camellia、LBlock、Piccolo、WARP、CRAFT、Trivium、Grain、ZUC、ChaCha20、Ascon、MD5/SHA-1/SHA-256/SM3/SHA3。
-汇总报告：`docs/benchmark-report.md`；核验日志：`docs/verification-log.md`；标准清单：`docs/standards.md`；S 盒报告：`docs/sbox-report.md`；测试向量清单：`docs/test-vectors.md`；计划覆盖对照：`docs/plan-coverage.md`；求解后端对比：`docs/engine-comparison.md`；线性搜索：`docs/linear-search.md`；生成脚本：`scripts/build_benchmarks.py`；原始索引：`data/external/cryptarena/`。
+汇总报告：`docs/benchmark-report.md`；核验日志：`docs/verification-log.md`；标准清单：`docs/standards.md`；S 盒报告：`docs/sbox-report.md`；测试向量清单：`docs/test-vectors.md`；计划覆盖对照：`docs/plan-coverage.md`；求解后端对比：`docs/engine-comparison.md`；线性搜索：`docs/linear-search.md`；文献更新：`docs/kb-update.md`；生成脚本：`scripts/build_benchmarks.py`；原始索引：`data/external/cryptarena/`。
 
 ### 最新攻击记录速览（节选）
 
@@ -92,6 +93,8 @@ symagent web
 
 ```powershell
 symagent status                          # 交接巡检：统计/后端/最近实验/告警
+symagent paper-add --title "论文标题" --authors "作者" --year 2026 --url "https://..." --ingest
+symagent update --limit 10 --ingest      # 自动更新 ePrint/GitHub 文献草稿
 symagent backends                        # 查看外部求解器/平台是否可用
 symagent ciphers                         # 列出算法
 symagent standards --algorithm SM4       # 查看算法对应的标准/规范

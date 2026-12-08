@@ -35,3 +35,19 @@ def test_speck64_128_vector():
     c = create_cipher("speck", "1b1a1918131211100b0a090803020100", "SPECK64/128")
     assert c.encrypt_hex("3b7265747475432d") == "8c6fa548454e028b"
     assert c.decrypt_hex("8c6fa548454e028b") == "3b7265747475432d"
+
+
+def test_tea_reference_vectors():
+    c = create_cipher("tea", "00" * 16)
+    assert c.encrypt_hex("00" * 8) == "41ea3a0a94baa940"
+    assert c.decrypt_hex("41ea3a0a94baa940") == "00" * 8
+    c2 = create_cipher("tea", "0123456789abcdeffedcba9876543210")
+    assert c2.encrypt_hex("0123456789abcdef") == "17b5ba5198581091"
+
+
+def test_xtea_reference_vectors():
+    c = create_cipher("xtea", "00" * 16)
+    assert c.encrypt_hex("00" * 8) == "dee9d4d8f7131ed9"
+    assert c.decrypt_hex("dee9d4d8f7131ed9") == "00" * 8
+    c2 = create_cipher("xtea", "0123456789abcdef0123456789abcdef")
+    assert c2.encrypt_hex("0123456789abcdef") == "27e795e076b2b537"

@@ -93,10 +93,26 @@ pre {
 .muted { color: var(--muted); }
 .small { font-size: 0.82rem; }
 .toolbar { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin: 8px 0 16px; }
-input, select {
+input, select, textarea {
   background: var(--panel-2); color: var(--text); border: 1px solid var(--line);
   border-radius: 9px; padding: 8px 11px; font-family: inherit; font-size: 0.9rem;
 }
+textarea { width: 100%; min-height: 90px; resize: vertical; }
+.form-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 16px; max-width: 920px; }
+.form-grid .full { grid-column: 1 / -1; }
+.form-grid label { display: flex; flex-direction: column; gap: 6px; font-size: 0.85rem; color: var(--muted); }
+.form-actions { display: flex; gap: 10px; align-items: center; margin-top: 16px; }
+.flash-list { display: grid; gap: 8px; margin-bottom: 16px; }
+.flash { border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; background: var(--panel-2); }
+.flash.good { border-color: rgba(66, 211, 146, 0.4); color: var(--good); }
+.flash.warn { border-color: rgba(255, 204, 102, 0.4); color: var(--warn); }
+.btn {
+  display: inline-block; padding: 8px 13px; border-radius: 9px;
+  background: linear-gradient(135deg, #2f8cff, #6d5bff); color: white; font-size: 0.9rem;
+}
+.btn:hover { text-decoration: none; filter: brightness(1.08); }
+.inline-form { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin: 8px 0 16px; }
+.inline-form input { min-width: 220px; }
 button {
   background: linear-gradient(135deg, #2f8cff, #6d5bff); color: white; border: 0;
   border-radius: 9px; padding: 9px 14px; font-family: inherit; cursor: pointer;

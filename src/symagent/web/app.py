@@ -3,9 +3,9 @@ from __future__ import annotations
 from pathlib import Path
 from typing import Any, Dict
 
-from flask import Flask, abort, g, jsonify, render_template, request
+from flask import Flask, abort, flash, g, jsonify, redirect, render_template, request, url_for
 
-from .. import kb
+from .. import kb, literature as literature_lib
 from ..analysis.registry import methods
 from ..config import ROOT, load_config
 from ..db import connect, init_db, jload, query
@@ -15,6 +15,7 @@ from ..research import pipeline
 def create_app() -> Flask:
     app = Flask(__name__, template_folder="templates", static_folder="static")
     cfg = load_config()
+    app.secret_key = str(cfg.get("web", {}).get("secret_key") or "symagent-local")
 
     def get_db():
         if "db" not in g:
@@ -113,6 +114,54 @@ def create_app() -> Flask:
             papers = query(conn, "SELECT * FROM papers ORDER BY category, subcategory, year")
         cats = query(conn, "SELECT DISTINCT category FROM papers WHERE category IS NOT NULL ORDER BY category")
         return render_template("literature.html", papers=[dict(r) for r in papers], categories=[r["category"] for r in cats], selected=category)
+
+    @app.route("/literature/add", methods=["GET", "POST"])
+    def literature_add():
+        if request.method == "POST":
+            try:
+                year = int(request.form.get("year") or 0) or None
+                tags = [x.strip() for x in (request.form.get("tags") or "").split(",") if x.strip()]
+                entry = literature_lib.add_paper(
+                    title=request.form.get("title", ""),
+                    authors=request.form.get("authors", ""),
+                    year=year,
+                    venue=request.form.get("venue", ""),
+                    url=request.form.get("url", ""),
+                    category=request.form.get("category", "user"),
+                    subcategory=request.form.get("subcategory", "manual"),
+                    abstract=request.form.get("abstract", ""),
+                    tags=tags,
+                    notes=request.form.get("notes", ""),
+                    status=request.form.get("status", "user"),
+                )
+                kb.ingest_all(get_db())
+                flash(f"已添加：{entry['title']}（{entry['slug']}）", "good")
+                return redirect(url_for("literature"))
+            except ValueError as exc:
+                flash(f"添加失败：{exc}", "warn")
+        return render_template("paper_add.html", form=request.form if request.method == "POST" else {})
+
+    @app.route("/literature/update", methods=["POST"])
+    def literature_update():
+        query = (request.form.get("query") or "").strip()
+        source = request.form.get("source") or "both"
+        try:
+            limit = max(1, min(int(request.form.get("limit") or 10), 30))
+        except ValueError:
+            limit = 10
+        report = literature_lib.auto_update(
+            queries=[query] if query else None,
+            limit=limit,
+            sources=source,
+        )
+        kb.ingest_all(get_db())
+        msg = (
+            f"更新完成：ePrint +{report['eprint_added']}，GitHub +{report['github_added']}"
+        )
+        if report.get("errors"):
+            msg += f"；{len(report['errors'])} 个源失败（可能是人机验证/限流）"
+        flash(msg, "good" if not report.get("errors") else "warn")
+        return redirect(url_for("literature"))
 
     @app.route("/benchmarks")
     def benchmarks():

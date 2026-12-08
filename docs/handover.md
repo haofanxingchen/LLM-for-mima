@@ -19,16 +19,16 @@ db:   D:\毕设相关\symagent\data\symagent.sqlite3
 
 ciphers        42
 standards      38
-papers         159
+papers         161
 attacks        136
 code_templates 25
 test_vectors   38
-tasks          67
-verified ciphers 12
-verified vectors 38
+tasks          68
+verified ciphers 14
+verified vectors 45
 
 backends: 4/17 available, 4 implemented
-validate: 0 errors, 58 warnings
+validate: 0 errors, 56 warnings
 latest experiment: #5 present-differential-... completed best_round=5 (CP-SAT, 2^-20)
 ```
 
@@ -46,12 +46,12 @@ chcp 65001
 
 | 子库 | 位置 | 当前 |
 | --- | --- | --- |
-| 文献与方法论 | `kb/literature/` | 159 条；A–K 均有条目 |
+| 文献与方法论 | `kb/literature/` | 161 条；A–K 均有条目；支持 user/inbox/github |
 | 算法与组件参数 | `kb/ciphers/` | 42 个算法、S 盒/变体/部分测试向量 |
 | 标准/规范 | `kb/standards/standards.yaml` | 38 条（FIPS/GB/ISO/RFC/3GPP/eSTREAM/设计规范） |
 | 最佳攻击基准 | `kb/benchmarks/collected.yaml` | 136 条；81 条已核验 |
 | 自动化代码模板 | `kb/code/templates.yaml` | 25 条（CryptoSMT/CLAASP/PySAT/Datasette/Zotero/AlphaEvolve 等） |
-| 任务看板 | `kb/tasks.yaml` | 67 项 |
+| 任务看板 | `kb/tasks.yaml` | 68 项 |
 
 ### 3.2 参考算法实现
 
@@ -63,9 +63,10 @@ chcp 65001
 - **SPECK**（纯 Python，全家族参数）
 - **SIMON**（纯 Python，全家族参数）
 - **PRESENT**（纯 Python）
+- **TEA / XTEA**（纯 Python，ARX）
 - **Hash/XOF**：MD5、SHA-1、SHA-224/256、SHA-512/512-224/512-256、SM3、SHA3-256/384/512、Keccak-256、SHAKE128/256（hashlib/PyCryptodome）
 
-`symagent verify` 当前 **38/38 全部通过**。
+`symagent verify` 当前 **45/45 全部通过**。
 
 ### 3.3 自动分析
 
@@ -132,13 +133,17 @@ symagent/
 │  ├─ literature/
 │  │  ├─ index.yaml              # A–K 种子文献
 │  │  ├─ attack-sources.yaml     # 攻击论文来源
-│  │  └─ curated-2026.yaml       # 2026 新文献（含 LLM 自动分析）
+│  │  ├─ curated-2026.yaml       # 2026 新文献（含 LLM 自动分析）
+│  │  ├─ user.yaml               # 用户手动添加（首次添加时创建）
+│  │  ├─ inbox.yaml              # ePrint 自动采集草稿
+│  │  └─ github.yaml             # GitHub 仓库候选
 │  ├─ benchmarks/collected.yaml  # 136 条攻击记录
 │  ├─ code/templates.yaml        # 25 个代码/工具模板
-│  └─ tasks.yaml                 # 67 项任务
+│  └─ tasks.yaml                 # 68 项任务
 ├─ src/symagent/
-│  ├─ ciphers/                   # AES/DES/SM4/SPECK/SIMON/PRESENT/Hash
-│  ├─ analysis/                  # present_diff, registry, backends
+│  ├─ ciphers/                   # AES/DES/SM4/SPECK/SIMON/PRESENT/TEA/XTEA/Hash
+│  ├─ literature.py              # 用户加论文 + ePrint/GitHub 自动更新
+│  ├─ analysis/                  # present_diff, cpsat, milp, linear, arx
 │  ├─ research/                  # pipeline, report
 │  ├─ agent/                     # llm, tools, loop
 │  ├─ web/                       # app, templates, static
@@ -151,7 +156,7 @@ symagent/
 │  ├─ external/                  # CryptArena 原始 JSON、论文文本
 │  ├─ sbox_properties.json       # S 盒 DDT/LAT
 │  └─ exports/                   # CSV 导出
-├─ scripts/                      # init/demo/verify/采集/报告脚本
+├─ scripts/                      # init/demo/verify/采集/报告/update_kb.ps1
 ├─ tests/                        # pytest
 └─ docs/                         # 架构/计划/报告/标准/交接
 ```
@@ -166,9 +171,10 @@ symagent/
 | `docs/verification-log.md` | 30+ 条重点攻击核验日志 |
 | `docs/standards.md` | 38 条标准/规范说明 |
 | `docs/sbox-report.md` | 9 个 S 盒逆表/DDT/LAT/DU |
-| `docs/test-vectors.md` | 38 组测试向量 |
+| `docs/test-vectors.md` | 45 组测试向量 |
 | `docs/engine-comparison.md` | SAT vs CP-SAT 交叉验证与性能对比 |
 | `docs/linear-search.md` | PRESENT 线性特征搜索方法/结果 |
+| `docs/kb-update.md` | 手动加论文、ePrint/GitHub 自动更新、定时任务 |
 | `docs/related-platforms.md` | 同方向平台/成果对比 |
 | `docs/integrations.md` | Datasette/Zotero/arxiv/CLAASP 接入 |
 | `docs/thesis-outline.md` | 论文提纲（有结果/无结果两套） |
@@ -180,12 +186,15 @@ cd D:\毕设相关\symagent
 chcp 65001
 .\scripts\dev.ps1 status          # 交接巡检
 .\scripts\dev.ps1 init            # 初始化 DB + 导入 KB
-.\scripts\dev.ps1 verify          # 38 组测试向量
+.\scripts\dev.ps1 verify          # 45 组测试向量
 .\scripts\dev.ps1 demo            # 导入 + 校验 + PRESENT 实验
 .\scripts\dev.ps1 web             # Flask 面板 :8000
 .\scripts\dev.ps1 datasette       # SQL 探索 :8001
 .\scripts\dev.ps1 mcp             # MCP stdio server
 .\scripts\dev.ps1 arx --variant SPECK32/64 --rounds 5 --beam 20 --candidates 80
+.\scripts\dev.ps1 paper-add --title "论文标题" --authors "作者" --year 2026 --url "https://..." --ingest
+.\scripts\dev.ps1 update --limit 10 --ingest
+.\scripts\update_kb.ps1 -Source github -Query "automatic cryptanalysis"
 symagent search --cipher present --rounds 5 --engine cpsat --timeout 60
 symagent search --cipher present --rounds 2 --engine milp --timeout 30
 symagent compare --max-rounds 5 --timeout 30
@@ -270,6 +279,15 @@ symagent backends
 4. 注意许可证（CLAASP GPLv3；商业求解器单独授权）；
 5. 重依赖（SageMath/CLAASP）用独立环境或 Docker。
 
+文献自动更新与 GitHub fallback：
+
+```powershell
+.\scripts\dev.ps1 update --source both --limit 10 --ingest
+.\scripts\update_kb.ps1 -Source github -Query "automatic cryptanalysis"
+```
+
+详见 `docs/kb-update.md`。ePrint 遇到人机验证/限流不会中断，GitHub 搜索仍会继续。
+
 同方向平台对比：
 
 ```text
@@ -285,8 +303,8 @@ docs/related-platforms.md
 
 ## 8. 已验证/已核验的内容
 
-- **38/38 测试向量通过**：
-  - AES、DES、SM4、SPECK32/64、SPECK64/128、SIMON32/64、SIMON64/128、PRESENT；
+- **45/45 测试向量通过**：
+  - AES、DES、SM4、SPECK32/64、SPECK64/128、SIMON32/64、SIMON64/128、PRESENT、TEA、XTEA；
   - MD5、SHA-1、SHA-224/256、SHA-512/224/256、SM3、SHA3-256/384/512、Keccak-256、SHAKE128/256。
 - **S 盒**：9 个 S 盒的逆表/DDT/LAT/DU/非线性度/代数次数；
   - 修正 GIFT、RECTANGLE 的 DU=6。
@@ -315,7 +333,7 @@ docs/related-platforms.md
 
 ### 质量
 
-- `symagent validate` 当前 58 warnings，主要是缺测试向量和标准链接；
+- `symagent validate` 当前 56 warnings，主要是缺测试向量和标准链接；
 - 部分攻击记录来自二级索引，`verified=false` 不能直接写论文结论。
 
 ## 10. 建议的下一步（按优先级）

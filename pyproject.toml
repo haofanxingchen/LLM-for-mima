@@ -12,6 +12,7 @@ dependencies = [
   "PyYAML>=6.0",
   "Flask>=3.0",
   "requests>=2.31",
+  "beautifulsoup4>=4.12",
   "rich>=13.0",
   "python-sat>=1.8",
   "ortools>=9.10",
