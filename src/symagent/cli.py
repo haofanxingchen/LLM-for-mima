@@ -318,9 +318,14 @@ def cmd_verify(args: argparse.Namespace) -> int:
             continue
         try:
             cipher = create_cipher(slug, row["key_hex"], variant)
-            got = cipher.encrypt_hex(row["plaintext_hex"])
-            enc_ok = got.lower() == (row["ciphertext_hex"] or "").lower()
-            dec_ok = cipher.decrypt_hex(row["ciphertext_hex"]) == row["plaintext_hex"].lower()
+            if hasattr(cipher, "digest_hex"):
+                got = cipher.digest_hex(row["plaintext_hex"])
+                enc_ok = got.lower() == (row["ciphertext_hex"] or "").lower()
+                dec_ok = True
+            else:
+                got = cipher.encrypt_hex(row["plaintext_hex"])
+                enc_ok = got.lower() == (row["ciphertext_hex"] or "").lower()
+                dec_ok = cipher.decrypt_hex(row["ciphertext_hex"]) == row["plaintext_hex"].lower()
         except Exception as exc:
             print(f"FAIL {slug}/{variant}: {exc}")
             conn.execute("UPDATE test_vectors SET verified=0 WHERE id=?", (row["id"],))

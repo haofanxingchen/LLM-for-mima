@@ -1,0 +1,43 @@
+# 测试向量清单（自动生成）
+
+> 共 37 组，已验证 36 组。由 `scripts/test_vector_report.py` 生成。
+
+| 算法 | 变体 | Key | Plaintext / Message | Ciphertext / Digest | 来源 | 状态 |
+| --- | --- | --- | --- | --- | --- | --- |
+| aes | AES-128 | `000102030405060708090a0b0c0d0e0f` | `00112233445566778899aabbccddeeff` | `69c4e0d86a7b0430d8cdb78070b4c55a` | FIPS-197 Appendix C.1 | ✅ |
+| aes | AES-128 | `00000000000000000000000000000000` | `00000000000000000000000000000000` | `66e94bd4ef8a2c3b884cfa59ca342b2e` | NIST AES known-answer test | ✅ |
+| des | DES | `133457799BBCDFF1` | `0123456789ABCDEF` | `85E813540F0AB405` | 经典 DES 示例（FIPS 46-3 / 教材常用） | ✅ |
+| md5 | MD5 | `-` | `-` | `d41d8cd98f00b204e9800998ecf8427e` | 标准 known-answer 向量（empty） | ✅ |
+| md5 | MD5 | `-` | `616263` | `900150983cd24fb0d6963f7d28e17f72` | 标准 known-answer 向量（abc） | ✅ |
+| present | PRESENT-80 | `00000000000000000000` | `0000000000000000` | `5579c1387b228445` | PRESENT 设计文档 / ISO/IEC 29192-2 测试向量 | ✅ |
+| sha1 | SHA-1 | `-` | `-` | `da39a3ee5e6b4b0d3255bfef95601890afd80709` | 标准 known-answer 向量（empty） | ✅ |
+| sha1 | SHA-1 | `-` | `616263` | `a9993e364706816aba3e25717850c26c9cd0d89d` | 标准 known-answer 向量（abc） | ✅ |
+| sha256 | SHA-224 | `-` | `-` | `d14a028c2a3a2bc9476102bb288234c415a2b01f828ea62ac5b3e42f` | 标准 known-answer 向量（empty） | ✅ |
+| sha256 | SHA-224 | `-` | `616263` | `23097d223405d8228642a477bda255b32aadbce4bda0b3f7e36c9da7` | 标准 known-answer 向量（abc） | ✅ |
+| sha256 | SHA-256 | `-` | `-` | `e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855` | 标准 known-answer 向量（empty） | ✅ |
+| sha256 | SHA-256 | `-` | `616263` | `ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad` | 标准 known-answer 向量（abc） | ✅ |
+| sha3 | Keccak-256 | `-` | `-` | `c5d2460186f7233c927e7db2dcc703c0e500b653ca82273b7bfad8045d85a470` | 标准 known-answer 向量（empty） | ✅ |
+| sha3 | Keccak-256 | `-` | `616263` | `4e03657aea45a94fc7d47ba826c8d667c0d1e6e33a64a036ec44f58fa12d6c45` | 标准 known-answer 向量（abc） | ✅ |
+| sha3 | SHA3-256 | `-` | `-` | `a7ffc6f8bf1ed76651c14756a061d662f580ff4de43b49fa82d80a4b80f8434a` | 标准 known-answer 向量（empty） | ✅ |
+| sha3 | SHA3-256 | `-` | `616263` | `3a985da74fe225b2045c172d6bd390bd855f086e3e9d525b46bfe24511431532` | 标准 known-answer 向量（abc） | ✅ |
+| sha3 | SHA3-384 | `-` | `-` | `0c63a75b845e4f7d01107d852e4c2485c51a50aaaa94fc61995e71bbee983a2ac3713831264adb47fb6bd1e058d5f004` | 标准 known-answer 向量（empty） | ✅ |
+| sha3 | SHA3-384 | `-` | `616263` | `ec01498288516fc926459f58e2c6ad8df9b473cb0fc08c2596da7cf0e49be4b298d88cea927ac7f539f1edf228376d25` | 标准 known-answer 向量（abc） | ✅ |
+| sha3 | SHA3-512 | `-` | `-` | `a69f73cca23a9ac5c8b567dc185a756e97c982164fe25859e0d1dcc1475c80a615b2123af1f5f94c11e3e9402c3ac558f500199d95b6d3e301758586281dcd26` | 标准 known-answer 向量（empty） | ✅ |
+| sha3 | SHA3-512 | `-` | `616263` | `b751850b1a57168a5693cd924b6b096e08f621827444f70d884f5d0240d2712e10e116e9192af3c91a7ec57647e3934057340b4cf408d5a56592f8274eec53f0` | 标准 known-answer 向量（abc） | ✅ |
+| sha3 | SHAKE128 | `-` | `-` | `7f9c2ba4e88f827d616045507605853ed73b8093f6efbc88eb1a6eacfa66ef26` | 标准 known-answer 向量（empty） | ✅ |
+| sha3 | SHAKE128 | `-` | `616263` | `5881092dd818bf5cf8a3ddb793fbcba74097d5c526a6d35f97b83351940f2cc8` | 标准 known-answer 向量（abc） | ✅ |
+| sha3 | SHAKE256 | `-` | `-` | `46b9dd2b0ba88d13233b3feb743eeb243fcd52ea62b81b82b50c27646ed5762fd75dc4ddd8c0f200cb05019d67b592f6fc821c49479ab48640292eacb3b7c4be` | 标准 known-answer 向量（empty） | ✅ |
+| sha3 | SHAKE256 | `-` | `616263` | `483366601360a8771c6863080cc4114d8db44530f8f1e1ee4f94ea37e78b5739d5a15bef186a5386c75744c0527e1faa9f8726e462a12a4feb06bd8801e751e4` | 标准 known-answer 向量（abc） | ✅ |
+| sha512 | SHA-512 | `-` | `-` | `cf83e1357eefb8bdf1542850d66d8007d620e4050b5715dc83f4a921d36ce9ce47d0d13c5d85f2b0ff8318d2877eec2f63b931bd47417a81a538327af927da3e` | 标准 known-answer 向量（empty） | ✅ |
+| sha512 | SHA-512 | `-` | `616263` | `ddaf35a193617abacc417349ae20413112e6fa4e89a97ea20a9eeee64b55d39a2192992a274fc1a836ba3c23a3feebbd454d4423643ce80e2a9ac94fa54ca49f` | 标准 known-answer 向量（abc） | ✅ |
+| sha512 | SHA-512/224 | `-` | `-` | `6ed0dd02806fa89e25de060c19d3ac86cabb87d6a0ddd05c333b84f4` | 标准 known-answer 向量（empty） | ✅ |
+| sha512 | SHA-512/224 | `-` | `616263` | `4634270f707b6a54daae7530460842e20e37ed265ceee9a43e8924aa` | 标准 known-answer 向量（abc） | ✅ |
+| sha512 | SHA-512/256 | `-` | `-` | `c672b8d1ef56ed28ab87c3622c5114069bdd3ad7b8f9737498d0c01ecef0967a` | 标准 known-answer 向量（empty） | ✅ |
+| sha512 | SHA-512/256 | `-` | `616263` | `53048e2681941ef99b2e29b76b4c7dabe4c2d0c634fc6d46e0e2f13107e7af23` | 标准 known-answer 向量（abc） | ✅ |
+| simon | SIMON64/128 | `1b1a1918131211100b0a090803020100` | `656b696c20646e75` | `44c8fc20b9dfa07a` | NSA SIMON/SPECK implementation guide | 待核 |
+| sm3 | SM3-256 | `-` | `-` | `1ab21d8355cfa17f8e61194831e81a8f22bec8c728fefb747ed035eb5082aa2b` | 标准 known-answer 向量（empty） | ✅ |
+| sm3 | SM3-256 | `-` | `616263` | `66c7f0f462eeedd9d1f2d46bdc10e4e24167c4875cf2f7a2297da02b8f4ba8e0` | 标准 known-answer 向量（abc） | ✅ |
+| sm3 | SM3-256 | `-` | `61626364616263646162636461626364616263646162636461626364616263646162636461626364616263646162636461626364616263646162636461626364` | `debe9ff92275b8a138604889c18e5a4d6fdb70e5387e5765293dcba39c0c5732` | GB/T 32905-2016 标准示例（abcd × 16） | ✅ |
+| sm4 | SM4 | `0123456789abcdeffedcba9876543210` | `0123456789abcdeffedcba9876543210` | `681edf34d206965e86b3e94f536e4246` | GB/T 32907-2016 附录 A | ✅ |
+| speck | SPECK32/64 | `1918111009080100` | `6574694c` | `a86842f2` | NSA SIMON/SPECK implementation guide | ✅ |
+| speck | SPECK64/128 | `1b1a1918131211100b0a090803020100` | `3b7265747475432d` | `8c6fa548454e028b` | NSA SIMON/SPECK implementation guide | ✅ |

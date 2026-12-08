@@ -282,7 +282,15 @@ tasks:
     category: 测试
     priority: P1
     status: doing
-    notes: "AES/SM4/SPECK/PRESENT 已通过代码校验；其余算法待补并标记 verified=false。"
+    notes: "已录入 37 组；36 组通过代码校验（含 Hash/MD5/SHA/SM3/SHA3/SHAKE），SIMON 待实现；其余算法待补。"
+  - slug: cipher-hash-impl
+    title: Hash 测试向量校验适配器
+    module: kb-ciphers
+    category: 测试
+    priority: P0
+    status: done
+    deliverable: "src/symagent/ciphers/hash.py, scripts/add_hash_vectors.py"
+    notes: "MD5/SHA-1/SHA-256/512/SM3/SHA3/SHAKE 使用 hashlib/pycryptodome 校验；空串/abc/标准长消息向量已通过。"
   - slug: cipher-keyschedule
     title: 密钥编排与轮常数精确核对
     module: kb-ciphers

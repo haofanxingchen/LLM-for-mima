@@ -7,18 +7,40 @@ cipher:
   key_bits: 0
   rounds: 64
   year: 2010
-  standard: "GB/T 32905-2016"
-  verified: false
-  description: >-
-    中国商用密码杂凑标准，256 比特摘要、512 比特消息块、64 步压缩函数。
-    结构类似 SHA-256，但消息扩展与布尔函数不同；是国产密码分析与自动化建模的重要对象。
+  standard: GB/T 32905-2016
+  verified: true
+  description: 中国商用密码杂凑标准，256 比特摘要、512 比特消息块、64 步压缩函数。 结构类似 SHA-256，但消息扩展与布尔函数不同；是国产密码分析与自动化建模的重要对象。
   spec:
     digest_bits: 256
     block_bits: 512
     steps: 64
-    compression: "64 步，8 个 32 比特状态字，包含 P0/P1 置换与模 2^32 加法"
-    message_schedule: "16 个字扩展为 68 个字，并生成 64 个轮常数 T_j"
+    compression: 64 步，8 个 32 比特状态字，包含 P0/P1 置换与模 2^32 加法
+    message_schedule: 16 个字扩展为 68 个字，并生成 64 个轮常数 T_j
 variants:
-  - {name: SM3-256, block_bits: 512, key_bits: 0, rounds: 64}
+- name: SM3-256
+  block_bits: 512
+  key_bits: 0
+  rounds: 64
 components: []
-test_vectors: []
+test_vectors:
+- variant: SM3-256
+  key_hex: ''
+  plaintext_hex: ''
+  ciphertext_hex: 1ab21d8355cfa17f8e61194831e81a8f22bec8c728fefb747ed035eb5082aa2b
+  source: 标准 known-answer 向量（empty）
+  verified: true
+  notes: 由 scripts/add_hash_vectors.py 生成；symagent verify 会重算校验。
+- variant: SM3-256
+  key_hex: ''
+  plaintext_hex: '616263'
+  ciphertext_hex: 66c7f0f462eeedd9d1f2d46bdc10e4e24167c4875cf2f7a2297da02b8f4ba8e0
+  source: 标准 known-answer 向量（abc）
+  verified: true
+  notes: 由 scripts/add_hash_vectors.py 生成；symagent verify 会重算校验。
+- variant: SM3-256
+  key_hex: ''
+  plaintext_hex: '61626364616263646162636461626364616263646162636461626364616263646162636461626364616263646162636461626364616263646162636461626364'
+  ciphertext_hex: debe9ff92275b8a138604889c18e5a4d6fdb70e5387e5765293dcba39c0c5732
+  source: GB/T 32905-2016 标准示例（abcd × 16）
+  verified: true
+  notes: 标准 64 字节消息向量。

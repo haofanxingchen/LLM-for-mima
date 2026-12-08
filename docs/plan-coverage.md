@@ -22,6 +22,7 @@
 - 批量计算 9 个 S 盒的逆表/DDT/LAT/DU/非线性度/代数次数；修正 GIFT、RECTANGLE 的 DU 为 6。
 - 新增 SHAKE128/SHA3-384/SHAKE256/SHA3-512 最新碰撞记录、Trivium 852 轮弱密钥记录。
 - 新增算法详情页的“对应标准/规范”区域。
+- 批量补 Hash 测试向量（MD5/SHA-1/SHA-256/SHA-512/SM3/SHA3/SHAKE），并实现 Hash 校验适配器；当前 36/37 组向量通过，SIMON 待实现。
 
 ## 2. 模块一：文献 A–K
 
@@ -66,7 +67,7 @@
 | DDT/LAT、差分均匀度、线性偏差、代数次数 | 9 个 S 盒已计算并写入报告；GIFT/RECTANGLE 的 DU 已修正为 6 | ✅/🟡 |
 | MDS 矩阵/本原多项式 | AES 有；其余部分 | 🟡 |
 | 比特置换/移位常数 | PRESENT pLayer 有；GIFT/SKINNY 部分 | 🟡 |
-| 官方测试向量 2–3 组 | 仅 AES/SM4/SPECK/PRESENT 有并通过校验 | 🟡 |
+| 官方测试向量 2–3 组 | 37 组向量；36 组通过代码校验（AES/DES/SM4/SPECK/PRESENT/MD5/SHA-1/SHA-2/SHA-3/SHAKE/SM3），SIMON 待实现 | ✅/🟡 |
 
 **最明显的缺口**：测试向量和 S 盒逆表/DDT/LAT 的批量整理。下一步应优先补这两项。
 

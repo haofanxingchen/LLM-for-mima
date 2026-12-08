@@ -4,6 +4,8 @@ from typing import Optional
 
 from .aes import AesCipher
 from .base import BlockCipher
+from .des import DesCipher
+from .hash import HashFunction
 from .present import PresentCipher
 from .sm4 import Sm4Cipher
 from .speck import SpeckCipher, speck_from_variant
@@ -13,11 +15,16 @@ IMPLEMENTATIONS = {
     "speck": SpeckCipher,
     "sm4": Sm4Cipher,
     "aes": AesCipher,
+    "des": DesCipher,
 }
 
+HASH_SLUGS = {"md5", "sha1", "sha256", "sha512", "sm3", "sha3"}
 
-def create_cipher(slug: str, key_hex: str, variant: Optional[str] = None) -> BlockCipher:
+
+def create_cipher(slug: str, key_hex: str, variant: Optional[str] = None):
     slug = slug.lower()
+    if slug in HASH_SLUGS:
+        return HashFunction(slug, variant)
     key = bytes.fromhex(key_hex)
     if slug == "speck":
         if not variant:
@@ -29,4 +36,4 @@ def create_cipher(slug: str, key_hex: str, variant: Optional[str] = None) -> Blo
 
 
 def supported() -> list[str]:
-    return sorted(IMPLEMENTATIONS)
+    return sorted(set(IMPLEMENTATIONS) | HASH_SLUGS)
