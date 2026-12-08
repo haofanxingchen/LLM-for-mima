@@ -347,12 +347,17 @@ def cmd_search(args: argparse.Namespace) -> int:
 
 def cmd_compare(args: argparse.Namespace) -> int:
     if args.cipher.lower() != "present":
-        print("目前 compare 只支持 PRESENT（SAT vs CP-SAT）")
+        print("目前 compare 只支持 PRESENT 差分特征（SAT/CP-SAT/MILP）")
         return 1
+    engines = [e.strip().lower() for e in args.engines.split(",") if e.strip()]
+    if not engines:
+        print("至少指定一个 engine，例如 --engines sat,cpsat,milp")
+        return 1
+    labels = {"sat": "SAT", "cpsat": "CP-SAT", "milp": "MILP"}
     rows = []
     for r in range(1, args.max_rounds + 1):
         row: Dict[str, Any] = {"rounds": r}
-        for engine in ("sat", "cpsat"):
+        for engine in engines:
             try:
                 result = run_search(
                     args.cipher,
@@ -370,22 +375,22 @@ def cmd_compare(args: argparse.Namespace) -> int:
                 }
             except Exception as exc:  # pragma: no cover - defensive
                 row[engine] = {"status": "error", "message": str(exc)}
-        rows.append(row)
-        sat = row.get("sat") or {}
-        cp = row.get("cpsat") or {}
+        solved = [row[e] for e in engines if e in row]
+        optimal = [x for x in solved if x.get("status") == "optimal"]
         agree = (
-            sat.get("status") == "optimal"
-            and cp.get("status") == "optimal"
-            and sat.get("probability_log2") == cp.get("probability_log2")
-            and sat.get("active_sboxes") == cp.get("active_sboxes")
+            len(optimal) == len(engines)
+            and len({x.get("probability_log2") for x in optimal}) == 1
+            and len({x.get("active_sboxes") for x in optimal}) == 1
         )
         row["agree"] = agree
-        print(
-            f"{r:>2} 轮  SAT: {sat.get('status'):>9} 2^({sat.get('probability_log2')}) "
-            f"{sat.get('seconds')}s  |  CP-SAT: {cp.get('status'):>9} "
-            f"2^({cp.get('probability_log2')}) {cp.get('seconds')}s  "
-            f"{'OK' if agree else 'DIFF'}"
-        )
+        parts = []
+        for engine in engines:
+            info = row[engine]
+            parts.append(
+                f"{labels.get(engine, engine)}: {info.get('status')} "
+                f"2^({info.get('probability_log2')}) {info.get('seconds')}s"
+            )
+        print(f"{r:>2} 轮  " + "  |  ".join(parts) + f"  {'OK' if agree else 'DIFF'}")
     if args.json:
         print(json.dumps(rows, ensure_ascii=False, indent=2))
     return 0 if rows and all(r.get("agree") for r in rows) else 2
@@ -677,7 +682,7 @@ def build_parser() -> argparse.ArgumentParser:
     s.add_argument("--rounds", type=int, required=True)
     s.add_argument("--objective", choices=["weight", "active"], default="weight")
     s.add_argument("--timeout", type=float, default=60.0)
-    s.add_argument("--engine", default="auto", help="auto|sat|cpsat|arx-dp-beam")
+    s.add_argument("--engine", default="auto", help="auto|sat|cpsat|milp|scip|cbc|arx-dp-beam")
     s.add_argument("--input-diff", default=None, help="固定输入差分，十六进制；自动切 CP-SAT")
     s.add_argument("--output-diff", default=None, help="固定输出差分，十六进制；自动切 CP-SAT")
     s.add_argument("--json", action="store_true")
@@ -689,6 +694,7 @@ def build_parser() -> argparse.ArgumentParser:
     cmp.add_argument("--max-rounds", type=int, default=4)
     cmp.add_argument("--objective", choices=["weight", "active"], default="weight")
     cmp.add_argument("--timeout", type=float, default=60.0)
+    cmp.add_argument("--engines", default="sat,cpsat", help="逗号分隔：sat,cpsat,milp")
     cmp.add_argument("--json", action="store_true")
     cmp.set_defaults(func=cmd_compare)
 
@@ -700,7 +706,7 @@ def build_parser() -> argparse.ArgumentParser:
     r.add_argument("--timeout", type=float, default=30.0)
     r.add_argument("--variant", default=None)
     r.add_argument("--name", default=None)
-    r.add_argument("--engine", default="auto", help="auto|sat|cpsat|arx-dp-beam")
+    r.add_argument("--engine", default="auto", help="auto|sat|cpsat|milp|scip|cbc|arx-dp-beam")
     r.set_defaults(func=cmd_research)
 
     e = sub.add_parser("experiments", help="列出实验")

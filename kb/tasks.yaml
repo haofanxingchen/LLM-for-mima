@@ -461,6 +461,14 @@ tasks:
     status: done
     deliverable: "src/symagent/analysis/present_linear.py, symagent search --method linear"
     notes: "LAT + pLayer 建模，最小化 -log2|相关性|；1..5 轮全部 optimal（2^-1..2^-8），含相关性符号和独立复核。文档 docs/linear-search.md。"
+  - slug: platform-23
+    title: PRESENT 差分 MILP 后端
+    module: platform
+    category: 自动求解
+    priority: P1
+    status: done
+    deliverable: "src/symagent/analysis/present_milp.py, --engine milp"
+    notes: "DDT 转移选择器 MILP（SCIP/CBC），1–2 轮与 SAT/CP-SAT 一致；3 轮 30s 只得可行解。`symagent compare --engines sat,cpsat,milp` 可复现。"
 
   # ---------- 论文与评测 ----------
   - slug: thesis-01

@@ -23,7 +23,7 @@ papers         159
 attacks        136
 code_templates 25
 test_vectors   38
-tasks          66
+tasks          67
 verified ciphers 12
 verified vectors 38
 
@@ -51,7 +51,7 @@ chcp 65001
 | 标准/规范 | `kb/standards/standards.yaml` | 38 条（FIPS/GB/ISO/RFC/3GPP/eSTREAM/设计规范） |
 | 最佳攻击基准 | `kb/benchmarks/collected.yaml` | 136 条；81 条已核验 |
 | 自动化代码模板 | `kb/code/templates.yaml` | 25 条（CryptoSMT/CLAASP/PySAT/Datasette/Zotero/AlphaEvolve 等） |
-| 任务看板 | `kb/tasks.yaml` | 66 项 |
+| 任务看板 | `kb/tasks.yaml` | 67 项 |
 
 ### 3.2 参考算法实现
 
@@ -72,6 +72,7 @@ chcp 65001
 - **PRESENT 差分特征搜索**：
   - `analysis/present_diff.py`：SAT + 加权偏 MaxSAT（PySAT/RC2）；
   - `analysis/present_cpsat.py`：OR-Tools CP-SAT 独立模型；
+  - `analysis/present_milp.py`：OR-Tools SCIP/CBC 的 DDT 转移选择器 MILP；
   - 目标函数：最小活跃 S 盒 / 最小权重；
   - 输出逐轮差分路径；
   - **独立复核**：重算 DDT 概率、pLayer、轮边界。
@@ -134,7 +135,7 @@ symagent/
 │  │  └─ curated-2026.yaml       # 2026 新文献（含 LLM 自动分析）
 │  ├─ benchmarks/collected.yaml  # 136 条攻击记录
 │  ├─ code/templates.yaml        # 25 个代码/工具模板
-│  └─ tasks.yaml                 # 66 项任务
+│  └─ tasks.yaml                 # 67 项任务
 ├─ src/symagent/
 │  ├─ ciphers/                   # AES/DES/SM4/SPECK/SIMON/PRESENT/Hash
 │  ├─ analysis/                  # present_diff, registry, backends
@@ -186,7 +187,9 @@ chcp 65001
 .\scripts\dev.ps1 mcp             # MCP stdio server
 .\scripts\dev.ps1 arx --variant SPECK32/64 --rounds 5 --beam 20 --candidates 80
 symagent search --cipher present --rounds 5 --engine cpsat --timeout 60
+symagent search --cipher present --rounds 2 --engine milp --timeout 30
 symagent compare --max-rounds 5 --timeout 30
+symagent compare --max-rounds 3 --engines sat,cpsat,milp --timeout 30
 symagent search --cipher present --rounds 3 --input-diff 0000000000090000 --output-diff 0000400400004004
 symagent research --cipher present --max-rounds 5 --engine cpsat --timeout 60
 .\scripts\dev.ps1 find "PRESENT linear"

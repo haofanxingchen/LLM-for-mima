@@ -25,6 +25,14 @@ def methods() -> List[Dict[str, str]]:
         },
         {
             "cipher": "present",
+            "method": "differential",
+            "engine": "milp",
+            "objective": "weight|active",
+            "status": "implemented",
+            "description": "Transition-selector MILP over the PRESENT DDT (OR-Tools SCIP/CBC); exact but slower than CP-SAT on longer trails.",
+        },
+        {
+            "cipher": "present",
             "method": "linear",
             "engine": "cpsat",
             "objective": "weight|active",
@@ -58,6 +66,24 @@ def run_search(cipher: str, method: str, rounds: int, objective: str = "weight",
     if cipher == "present" and method == "differential":
         if engine == "auto" and (kwargs.get("input_diff") or kwargs.get("output_diff")):
             engine = "cpsat"
+        if engine in ("milp", "scip", "cbc"):
+            from . import present_milp
+
+            def _mask(value):
+                if value in (None, ""):
+                    return None
+                return int(value, 16) if isinstance(value, str) else int(value)
+
+            solver_name = "CBC" if engine == "cbc" else "SCIP"
+            return present_milp.search(
+                rounds,
+                objective=objective,
+                timeout=timeout,
+                verbose=int(kwargs.pop("verbose", 0)),
+                input_diff=_mask(kwargs.pop("input_diff", None)),
+                output_diff=_mask(kwargs.pop("output_diff", None)),
+                solver_name=solver_name,
+            ).as_dict()
         if engine in ("cpsat", "cp-sat", "ortools"):
             from . import present_cpsat
 
