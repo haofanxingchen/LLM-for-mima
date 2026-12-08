@@ -574,6 +574,10 @@ def promote_paper(
             if str(entry.get("slug")) != slug:
                 continue
             tags = [t for t in (entry.get("tags") or []) if t != "inbox"]
+            notes = (entry.get("notes") or "").replace(
+                "需人工分类与核验", "已分类，仍需核验原文"
+            ).replace("自动检索草稿", "自动检索条目")
+            entry["notes"] = notes
             if path == USER_PATH:
                 entry["category"] = category
                 entry["subcategory"] = subcategory

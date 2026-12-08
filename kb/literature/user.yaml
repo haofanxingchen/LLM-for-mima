@@ -18,7 +18,7 @@ papers:
   - Impossible differential cryptanalysis
   - Cryptanalysis
   status: indexed
-  notes: OpenAlex 自动检索草稿；引用数 108；需人工分类与核验。
+  notes: OpenAlex 自动检索条目；引用数 108；已分类，仍需核验原文。
 - slug: openalex-differential-cryptanalysis-of-present
   title: Differential Cryptanalysis of PRESENT.
   authors: Meiqin Wang
@@ -43,7 +43,7 @@ papers:
   - Higher-order differential cryptanalysis
   - Algorithm
   status: indexed
-  notes: OpenAlex 自动检索草稿；引用数 16；需人工分类与核验。
+  notes: OpenAlex 自动检索条目；引用数 16；已分类，仍需核验原文。
 - slug: crossref-10-5121-ijcis-2012-2404
   title: Rectified Differential Cryptanalysis of 16 Round Present
   authors: Manoj Kumar
@@ -58,7 +58,7 @@ papers:
   - crossref
   - journal-article
   status: indexed
-  notes: Crossref DOI 元数据草稿；需人工分类与核验。
+  notes: Crossref DOI 元数据草稿；已分类，仍需核验原文。
 - slug: eprint-2026-2999
   title: Evaluating CNF/SMT Encodings for SAT-Based Differential Cryptanalysis of
     Lightweight Block Ciphers
@@ -80,7 +80,7 @@ papers:
   tags:
   - eprint
   status: indexed
-  notes: 由 SymAgent 自动更新生成；更新时间 2026-11-23，需人工分类与核验。
+  notes: 由 SymAgent 自动更新生成；更新时间 2026-11-23，已分类，仍需核验原文。
 - slug: openalex-differential-cryptanalysis-of-present-like-cipher
   title: Differential cryptanalysis of PRESENT-like cipher
   authors: Guoqiang Liu, Chenhui Jin
@@ -100,7 +100,7 @@ papers:
   - Linear cryptanalysis
   - Higher-order differential cryptanalysis
   status: indexed
-  notes: OpenAlex 自动检索草稿；引用数 14；需人工分类与核验。
+  notes: OpenAlex 自动检索条目；引用数 14；已分类，仍需核验原文。
 - slug: eprint-2026-2973
   title: 'A Core-Spectral Theory of Differential Hull Clustering in Nibble SPNs: Improved
     Differential Distinguishers for CRAFT'
@@ -121,7 +121,7 @@ papers:
   tags:
   - eprint
   status: indexed
-  notes: 由 SymAgent 自动更新生成；更新时间 2026-11-23，需人工分类与核验。
+  notes: 由 SymAgent 自动更新生成；更新时间 2026-11-23，已分类，仍需核验原文。
 - slug: openalex-improved-related-key-differential-cryptanalysis-on-gift
   title: Improved (Related-key) Differential Cryptanalysis on GIFT
   authors: Fulei Ji, Wentao Zhang, Chunning Zhou, Tianyou Ding
@@ -141,7 +141,7 @@ papers:
   - Key space
   - Linear cryptanalysis
   status: indexed
-  notes: OpenAlex 自动检索草稿；引用数 26；需人工分类与核验。
+  notes: OpenAlex 自动检索条目；引用数 26；已分类，仍需核验原文。
 - slug: eprint-2021-1586
   title: Cryptanalysis of a Type of White-Box Implementations of the SM4 Block Cipher
   authors: Jiqiang Lu, Jingyu Li, Zexuan Chen, Yanan Li
@@ -161,7 +161,7 @@ papers:
   tags:
   - eprint
   status: indexed
-  notes: 由 SymAgent 自动更新生成；更新时间 2025-04-05，需人工分类与核验。
+  notes: 由 SymAgent 自动更新生成；更新时间 2025-04-05，已分类，仍需核验原文。
 - slug: eprint-2025-1664
   title: 'Quantum Synthesis of Large S-Boxes: Heuristic and MILP-Based Transpiled-Depth
     Optimization'
@@ -181,7 +181,7 @@ papers:
   tags:
   - eprint
   status: indexed
-  notes: 由 SymAgent 自动更新生成；更新时间 2025-09-13，需人工分类与核验。
+  notes: 由 SymAgent 自动更新生成；更新时间 2025-09-13，已分类，仍需核验原文。
 - slug: crossref-10-3233-978-1-60750-844-1-29
   title: Linear Cryptanalysis Using Multiple Linear Approximations
   authors: Hermelin Miia, Nyberg Kaisa
@@ -199,7 +199,7 @@ papers:
   - crossref
   - book-chapter
   status: indexed
-  notes: Crossref DOI 元数据草稿；需人工分类与核验。
+  notes: Crossref DOI 元数据草稿；已分类，仍需核验原文。
 - slug: eprint-2026-3079
   title: Thermodynamic Objective for Differential Trail Clustering
   authors: Yunjae Hwang, Deukjo Hong, Seokhie Hong, Dongjae Lee, Jaechul Sung, Byoungjin
@@ -220,7 +220,7 @@ papers:
   tags:
   - eprint
   status: indexed
-  notes: 由 SymAgent 自动更新生成；更新时间 2026-11-29，需人工分类与核验。
+  notes: 由 SymAgent 自动更新生成；更新时间 2026-11-29，已分类，仍需核验原文。
 - slug: openalex-impossible-differential-cryptanalysis-of-reduced-round-skinny
   title: Impossible Differential Cryptanalysis of Reduced-Round SKINNY
   authors: Mohamed Fahmy Tolba, Ahmed Abdelkhalek, Amr Youssef
@@ -240,7 +240,7 @@ papers:
   - Linear cryptanalysis
   - Arithmetic
   status: indexed
-  notes: OpenAlex 自动检索草稿；引用数 45；需人工分类与核验。
+  notes: OpenAlex 自动检索条目；引用数 45；已分类，仍需核验原文。
 - slug: eprint-2026-2471
   title: Connecting Cryptanalytic Distinguishers through Divisibility
   authors: Hosein Hadipour
@@ -260,7 +260,7 @@ papers:
   tags:
   - eprint
   status: indexed
-  notes: 由 SymAgent 自动更新生成；更新时间 2026-11-15，需人工分类与核验。
+  notes: 由 SymAgent 自动更新生成；更新时间 2026-11-15，已分类，仍需核验原文。
 - slug: eprint-2026-2013
   title: Revisiting Differential-Linear Cryptanalysis via a Walsh-Transform Perspective
   authors: Jiahui He, Kai Hu, Zhongfeng Niu, Bart Preneel, Meiqin Wang
@@ -280,7 +280,7 @@ papers:
   tags:
   - eprint
   status: indexed
-  notes: 由 SymAgent 自动更新生成；更新时间 2026-09-14，需人工分类与核验。
+  notes: 由 SymAgent 自动更新生成；更新时间 2026-09-14，已分类，仍需核验原文。
 - slug: openalex-bounds-for-the-security-of-ascon-against-differential-and-linear-cryptanalysis
   title: Bounds for the Security of Ascon against Differential and Linear Cryptanalysis
   authors: Johannes Erlacher, Florian Mendel, Maria Eichlseder
@@ -318,7 +318,7 @@ papers:
   - Heuristic
   - Hash function
   status: indexed
-  notes: OpenAlex 自动检索草稿；引用数 37；需人工分类与核验。
+  notes: OpenAlex 自动检索条目；引用数 37；已分类，仍需核验原文。
 - slug: arxiv-2306-02642
   title: Efficient Algorithms for Modeling SBoxes Using MILP
   authors: Debranjan Pal, Vishal Pankaj Chandratreya, Dipanwita Roy Chowdhury
@@ -351,4 +351,4 @@ papers:
   - arxiv
   - cs.CR
   status: indexed
-  notes: arXiv API 自动检索草稿；需人工分类与核验。
+  notes: arXiv API 自动检索条目；已分类，仍需核验原文。
