@@ -43,7 +43,7 @@
 | trivium | cube 855/1152 | - | - | cube |
 | twine | biclique 36/36 | - | - | biclique, impossible-differential |
 | warp | impossible-differential 32/41 | - | - | impossible-differential, integral, rectangle |
-| zuc | - | linear 33/33 | - | differential, linear, other |
+| zuc | - | linear 33/33 | - | differential, linear |
 
 ## aes
 
@@ -304,7 +304,6 @@
 
 | 变体 | 攻击 | 模型 | 区分器轮 | 攻破/总轮 | Time | Data | Memory | 年份 | 核验 | 来源 |
 | --- | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | --- | --- |
-| ZUC-128 | other | weak-key | - | -/32 | - | - | - | - | 待核 | - |
 | ZUC-256 | differential | related-key | 31 | -/33 | 2^29.0 | 2^29.0 | - | 2021 | 待核 | eprint-2021-1104 |
 | ZUC-256 | linear | single-key | 33 | -/33 | 2^236.0 | - | - | 2019 | 待核 | eprint-2019-1352 |
 

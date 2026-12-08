@@ -1904,21 +1904,6 @@
   },
   {
     "cipher_slug": "zuc",
-    "variant": "ZUC-128",
-    "attack_type": "other",
-    "model": "weak-key",
-    "rounds_broken": null,
-    "total_rounds": 32,
-    "time_log2": null,
-    "data_log2": null,
-    "memory_log2": null,
-    "source_slug": null,
-    "year": null,
-    "verified": false,
-    "notes": "暂无公开的实用约减轮密钥恢复记录；仅早期 ZUC v1.4 弱密钥差分分析。"
-  },
-  {
-    "cipher_slug": "zuc",
     "variant": "ZUC-256",
     "attack_type": "differential",
     "model": "related-key",

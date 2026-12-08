@@ -296,10 +296,6 @@ MANUAL += [
          rounds_broken=4, total_rounds=12, time_log2=None, data_log2=None, memory_log2=None,
          source_slug="baek2024ascon", year=2024, verified=True,
          notes="Ascon-Hash256 约减至 4/12 轮的代数/猜定原像分析；完整 12 轮未被攻破。"),
-    dict(cipher_slug="zuc", variant="ZUC-128", attack_type="other", model="weak-key",
-         rounds_broken=None, total_rounds=32, time_log2=None, data_log2=None, memory_log2=None,
-         source_slug=None, year=None, verified=False,
-         notes="暂无公开的实用约减轮密钥恢复记录；仅早期 ZUC v1.4 弱密钥差分分析。"),
 ]
 
 MANUAL_PAPERS: Dict[str, Dict[str, Any]] = {
