@@ -43,14 +43,14 @@ symagent ingest
 
 - 仓库：<https://github.com/simonw/datasette>
 - 用途：把 `data/symagent.sqlite3` 直接发布成可浏览的 Web UI + JSON API，支持 facets、过滤、CSV 导出。
-- 建议：
+- 已接入：
 
 ```powershell
-pip install datasette
-datasette data\symagent.sqlite3
-# 打开终端提示的地址，例如 http://127.0.0.1:8001
+symagent datasette --port 8001
+# 打开 http://127.0.0.1:8001
 ```
 
+- 元数据配置：`configs/datasette-metadata.json`（表说明、facets、默认页大小）。
 - 与现有 Flask 面板互补：Flask 负责“面向任务”的页面；Datasette 负责“随意 SQL 探索/导数据”。
 - 我们的 `search_docs` 是 FTS5 虚表，Datasette 也能直接查询。
 

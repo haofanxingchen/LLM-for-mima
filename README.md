@@ -24,6 +24,7 @@
 | YAML 知识库 | ✅ | `kb/` 为唯一事实源，`symagent ingest` 导入 SQLite |
 | 全文检索 | ✅ | SQLite FTS5（trigram）+ LIKE 回退，支持中英文；`symagent find` 与 Web 搜索页 |
 | 数据校验 | ✅ | `symagent validate` 检查缺失来源、重复记录、空轮数、无测试向量等 |
+| Datasette 探索 | ✅ | `symagent datasette`，SQLite Web UI/API、facets、CSV 导出 |
 | 参考实现 | ✅ | AES、SM4、SPECK、PRESENT；通过官方测试向量 |
 | 自动搜索 | ✅ | PRESENT 的 SAT 差分特征搜索（PySAT + RC2），最小化活跃 S 盒/路径权重 |
 | 独立复核 | ✅ | 对求解器输出重新计算 DDT 概率与 pLayer，避免只信模型 |
@@ -36,7 +37,7 @@
 | Hash 碰撞/原像 | ⬜ | 模差分路径 + 消息修改，后续 MitM |
 | 密钥恢复自动化 | ⬜ | 区分器外围拼接与复杂度核算 |
 
-**当前知识库规模**：29 个算法档案、141 条文献/攻击来源、131 条结构化攻击记录、21 个代码/工具模板、50 项任务。
+**当前知识库规模**：29 个算法档案、155 条文献/来源（含 14 条 inbox 草稿）、131 条结构化攻击记录、21 个代码/工具模板、50 项任务。
 攻击记录覆盖 AES、PRESENT、GIFT、SKINNY、SIMON、SPECK、SM4、DES、LEA、HIGHT、CHAM、TWINE、CLEFIA、Camellia、LBlock、Piccolo、WARP、CRAFT、Trivium、Grain、ZUC、ChaCha20、Ascon、MD5/SHA-1/SHA-256/SM3/SHA3。
 汇总报告：`docs/benchmark-report.md`；核验日志：`docs/verification-log.md`；生成脚本：`scripts/build_benchmarks.py`；原始索引：`data/external/cryptarena/`。
 
@@ -93,6 +94,8 @@ symagent cipher present                  # 查看一个算法的结构化档案
 symagent benchmarks --cipher present     # 查看某算法的最佳攻击基准
 symagent find "PRESENT linear"           # FTS5 全文检索知识库
 symagent validate                        # 检查知识库数据质量
+symagent inbox                           # 查看待分类的文献草稿
+symagent datasette --port 8001           # Datasette SQL 探索/CSV/facets
 symagent export --out data\exports\benchmarks.csv   # 导出 CSV 给 Excel/论文
 symagent methods                         # 查看已实现/计划中的搜索方法
 

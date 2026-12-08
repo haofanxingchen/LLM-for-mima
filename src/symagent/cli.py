@@ -9,7 +9,7 @@ from typing import Any, Dict, Optional
 from . import kb
 from .analysis.registry import methods, run_search
 from .ciphers import create_cipher, supported
-from .config import load_config
+from .config import DB_PATH, ROOT, load_config
 from .db import init_db, jload, query, query_one
 from .research import pipeline
 
@@ -55,6 +55,25 @@ def cmd_search_kb(args: argparse.Namespace) -> int:
             if snippet:
                 print(f"  {snippet[:240]}")
     print(f"\n共 {total} 条")
+    return 0
+
+
+def cmd_inbox(args: argparse.Namespace) -> int:
+    conn = _conn()
+    rows = query(
+        conn,
+        "SELECT slug,title,year,url,notes FROM papers "
+        "WHERE category='inbox' OR status='draft' ORDER BY year DESC, slug LIMIT ?",
+        (args.limit,),
+    )
+    if not rows:
+        print("inbox 为空。")
+        return 0
+    for r in rows:
+        print(f"- {r['slug']} ({r['year'] or '-'}) {r['title']}")
+        if r["url"]:
+            print(f"  {r['url']}")
+    print(f"\n共 {len(rows)} 条草稿；分类后移到 kb/literature/index.yaml 或 attack-sources.yaml。")
     return 0
 
 
@@ -141,6 +160,9 @@ def cmd_benchmarks(args: argparse.Namespace) -> int:
     if args.type:
         sql += " AND a.attack_type=?"
         params.append(args.type)
+    if args.verified:
+        sql += " AND a.verified=?"
+        params.append(1 if args.verified == "yes" else 0)
     sql += " ORDER BY a.cipher_slug, a.attack_type, COALESCE(a.rounds_broken, a.distinguisher_rounds) DESC LIMIT ?"
     params.append(args.limit)
     rows = query(conn, sql, params)
@@ -318,6 +340,35 @@ def cmd_export(args: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_datasette(args: argparse.Namespace) -> int:
+    import shutil
+    import subprocess
+
+    exe = shutil.which("datasette")
+    if not exe:
+        candidate = Path(sys.executable).parent / ("datasette.exe" if sys.platform == "win32" else "datasette")
+        exe = str(candidate) if candidate.exists() else None
+    if not exe:
+        print("Datasette 未安装。运行：.venv\\Scripts\\python.exe -m pip install datasette")
+        return 1
+    cmd = [exe, str(DB_PATH), "--host", args.host, "--port", str(args.port)]
+    meta = ROOT / "configs" / "datasette-metadata.json"
+    if meta.exists():
+        cmd += ["--metadata", str(meta)]
+    cmd += ["--setting", "default_page_size", "50", "--setting", "max_returned_rows", "5000"]
+    print("Datasette:", " ".join(cmd))
+    print(f"打开 http://{args.host}:{args.port}  （只读探索 SQLite；Ctrl+C 停止）")
+    import os
+
+    env = os.environ.copy()
+    env["PYTHONUTF8"] = "1"
+    env["PYTHONIOENCODING"] = "utf-8"
+    try:
+        return subprocess.run(cmd, env=env).returncode
+    except KeyboardInterrupt:
+        return 0
+
+
 def cmd_web(args: argparse.Namespace) -> int:
     from .web.app import run_server
 
@@ -378,12 +429,17 @@ def build_parser() -> argparse.ArgumentParser:
     v = sub.add_parser("validate", help="检查知识库数据质量（缺失来源、重复、空轮数）")
     v.add_argument("--limit", type=int, default=40)
     v.set_defaults(func=cmd_validate)
+
+    ib = sub.add_parser("inbox", help="列出待分类的文献草稿")
+    ib.add_argument("--limit", type=int, default=50)
+    ib.set_defaults(func=cmd_inbox)
     sub.add_parser("ciphers", help="列出算法").set_defaults(func=cmd_ciphers)
     sub.add_parser("methods", help="查看已实现/计划中的搜索方法").set_defaults(func=cmd_methods)
 
     b = sub.add_parser("benchmarks", help="按算法/攻击类型查看最佳攻击基准")
     b.add_argument("--cipher", default=None)
     b.add_argument("--type", default=None, help="例如 differential / linear / cube / collision")
+    b.add_argument("--verified", choices=["yes", "no"], default=None, help="只看已核验/待核验")
     b.add_argument("--limit", type=int, default=60)
     b.set_defaults(func=cmd_benchmarks)
 
@@ -435,6 +491,11 @@ def build_parser() -> argparse.ArgumentParser:
     w.add_argument("--port", type=int, default=8000)
     w.add_argument("--debug", action="store_true")
     w.set_defaults(func=cmd_web)
+
+    ds = sub.add_parser("datasette", help="用 Datasette 只读探索 SQLite（需先安装 datasette）")
+    ds.add_argument("--host", default="127.0.0.1")
+    ds.add_argument("--port", type=int, default=8001)
+    ds.set_defaults(func=cmd_datasette)
 
     sub.add_parser("mcp", help="启动 MCP stdio server（供 OpenCode/Codex 调用）").set_defaults(func=cmd_mcp)
 

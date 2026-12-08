@@ -1,0 +1,62 @@
+{
+  "title": "SymAgent · 对称密码知识库",
+  "description": "对称密码分析与设计知识库 / 自动研究平台。只读探索：算法、文献、攻击基准、实验与任务。",
+  "databases": {
+    "symagent": {
+      "description": "SymAgent SQLite 数据库。可用 SQL 直接查询，也可用 facets 过滤。",
+      "tables": {
+        "ciphers": {
+          "description": "算法主档案：分组/密钥长度、结构、轮数、规范、验证状态。",
+          "facets": ["family", "structure", "verified"]
+        },
+        "cipher_variants": {
+          "description": "算法参数版本。",
+          "facets": ["cipher_slug", "block_bits", "key_bits", "rounds"]
+        },
+        "components": {
+          "description": "S 盒、线性层、常数等核心组件。",
+          "facets": ["cipher_slug", "kind"]
+        },
+        "test_vectors": {
+          "description": "官方测试向量与平台校验状态。",
+          "facets": ["cipher_slug", "verified"]
+        },
+        "papers": {
+          "description": "文献与方法论来源；category/subcategory 对应 PDF 的方向与 A–K 类别。",
+          "facets": ["category", "subcategory", "year", "status"]
+        },
+        "attacks": {
+          "description": "最佳攻击记录：区分器/攻破轮数、Time/Data/Memory、概率/相关、出处、核验状态。",
+          "facets": ["cipher_slug", "attack_type", "model", "verified", "year"]
+        },
+        "code_templates": {
+          "description": "MILP/SAT/SMT/CP、文献检索、SQL 工具与智能体参考项目。",
+          "facets": ["category", "language", "solver"]
+        },
+        "experiments": {
+          "description": "自动研究实验：算法、方法、目标轮数、状态、最佳结果、报告路径。",
+          "facets": ["cipher_slug", "method", "status"]
+        },
+        "runs": {
+          "description": "逐轮运行记录：状态、目标值、结果 JSON、路径 JSON。",
+          "facets": ["status", "round_index"]
+        },
+        "results": {
+          "description": "结构化指标：概率、活跃 S 盒、是否复核。",
+          "facets": ["metric", "verified"]
+        },
+        "events": {
+          "description": "规划/执行/复核/异常事件日志。",
+          "facets": ["role"]
+        },
+        "tasks": {
+          "description": "毕设任务看板。",
+          "facets": ["module", "category", "priority", "status"]
+        },
+        "search_docs": {
+          "description": "FTS5 统一检索虚表（kind, slug, title, body, tags）。"
+        }
+      }
+    }
+  }
+}

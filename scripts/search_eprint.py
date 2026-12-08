@@ -77,18 +77,45 @@ def to_yaml_entry(p: Dict[str, Any]) -> Dict[str, Any]:
     }
 
 
+def _norm_title(title: str) -> str:
+    return re.sub(r"\s+", " ", title).strip().lower()
+
+
 def append_draft(path: Path, entries: List[Dict[str, Any]]) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
+    papers: List[Dict[str, Any]] = []
+    seen_slugs: set[str] = set()
+    seen_urls: set[str] = set()
+    seen_titles: set[str] = set()
+
+    # Deduplicate against every literature YAML (including the inbox itself).
+    for lit_path in sorted((ROOT / "kb" / "literature").glob("*.yaml")):
+        try:
+            doc = yaml.safe_load(lit_path.read_text(encoding="utf-8")) or {}
+        except Exception:
+            continue
+        for p in doc.get("papers", []):
+            if p.get("slug"):
+                seen_slugs.add(p["slug"])
+            if p.get("url"):
+                seen_urls.add(p["url"])
+            if p.get("title"):
+                seen_titles.add(_norm_title(p["title"]))
+
     if path.exists():
         existing = yaml.safe_load(path.read_text(encoding="utf-8")) or {}
         papers = existing.get("papers", [])
-    else:
-        papers = []
-    seen = {p.get("slug") for p in papers}
+        seen_slugs.update(p.get("slug") for p in papers if p.get("slug"))
+        seen_urls.update(p.get("url") for p in papers if p.get("url"))
+        seen_titles.update(_norm_title(p.get("title", "")) for p in papers if p.get("title"))
+
     for e in entries:
-        if e["slug"] not in seen:
-            papers.append(e)
-            seen.add(e["slug"])
+        if e["slug"] in seen_slugs or e["url"] in seen_urls or _norm_title(e["title"]) in seen_titles:
+            continue
+        papers.append(e)
+        seen_slugs.add(e["slug"])
+        seen_urls.add(e["url"])
+        seen_titles.add(_norm_title(e["title"]))
     path.write_text(yaml.safe_dump({"papers": papers}, allow_unicode=True, sort_keys=False), encoding="utf-8")
 
 
@@ -98,9 +125,16 @@ def main(argv: List[str] | None = None) -> int:
     parser.add_argument("--limit", type=int, default=10)
     parser.add_argument("--json", action="store_true")
     parser.add_argument("--append-draft", type=Path, default=None)
+    parser.add_argument("--require", action="append", default=[], help="只保留标题/摘要包含该词的论文（可多次）")
     args = parser.parse_args(argv)
 
     results = parse_results(args.query, args.limit)
+    if args.require:
+        needles = [x.lower() for x in args.require]
+        results = [
+            p for p in results
+            if any(n in (p["title"] + " " + p["abstract"]).lower() for n in needles)
+        ]
     if args.json:
         print(yaml.safe_dump({"papers": results}, allow_unicode=True, sort_keys=False))
     else:

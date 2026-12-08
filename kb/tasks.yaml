@@ -133,9 +133,9 @@ tasks:
     module: platform
     category: 集成
     priority: P2
-    status: todo
-    deliverable: "docs/integrations.md + MCP 配置"
-    notes: "Datasette 做 SQL 探索；Zotero/arxiv 做文献发现；保持外部工具隔离。"
+    status: doing
+    deliverable: "symagent datasette, docs/integrations.md, MCP 配置"
+    notes: "Datasette 已接入（symagent datasette）；Zotero/arxiv MCP 待接；保持外部工具隔离。"
 
   # ---------- 子库一：文献与方法论 ----------
   - slug: lit-A

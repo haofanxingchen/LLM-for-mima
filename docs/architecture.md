@@ -42,6 +42,7 @@ SymAgent 要解决的不是“单次跑一个脚本”，而是让对称密码�
 - **检索入口**：`symagent find`、Web `/search`、`/api/search`、MCP `search_kb`。
 - **数据校验**：`symagent validate` 检查缺失来源、重复攻击、空轮数、无测试向量、论文缺年份等；错误/警告分级。
 - **文献采集**：`scripts/search_eprint.py` 直接检索 ePrint，生成 `kb/literature/inbox.yaml` 草稿，人工分类后再 `symagent ingest`。
+- **SQL 探索**：`symagent datasette --port 8001` 启动 Datasette（元数据 `configs/datasette-metadata.json`），支持 facets/CSV/JSON API。
 - **外部工具**：Datasette/Zotero MCP/arxiv-mcp-server 的接入建议见 `docs/integrations.md`。
 
 ### 2.2 算法层

@@ -1,0 +1,3 @@
+# Optional exploration / integration tools (not required for the core platform)
+datasette>=0.65
+sqlite-utils>=3.36

@@ -1,0 +1,300 @@
+papers:
+- slug: eprint-2026-1473
+  title: An Exact Four-Wise Framework for Boomerang Cryptanalysis
+  authors: Chengcheng Chang, Kai Hu, Shuo Peng, Haoyang Wang
+  year: 2026
+  venue: ePrint 2026/1473
+  category: inbox
+  subcategory: boomerang
+  abstract: 提出精确的四点（4-wise）几何框架，统一处理不等差回旋镖与 impossible boomerang；对 PRESENT、Ascon、SKINNY、GIFT
+    找到新的 impossible boomerang 区分器，并给出 SKINNY-64-128/64-192 的固定密钥回旋镖概率。
+  url: https://eprint.iacr.org/2026/1473
+  file_path: null
+  tags:
+  - eprint
+  - inbox
+  - boomerang
+  - impossible
+  status: draft
+  notes: 2026-07-22 上传；与 PRESENT/SKINNY 直接相关；待补轮数/概率后转正式条目。
+- slug: eprint-2026-2177
+  title: 'LEANY: A Hardware-Friendly Wide-Block Block Cipher'
+  authors: Gökçe Düzyol, Nida Fidan, Kamil Otal, Selman Pınar
+  year: 2026
+  venue: ePrint 2026/2177
+  category: inbox
+  subcategory: design
+  abstract: 256 比特分组、256 比特密钥的 nibble-oriented SPN，8×8 个 4 比特单元， 面向高吞吐与 NIST Accordion
+    Mode；可作为“新设计”案例加入算法库。
+  url: https://eprint.iacr.org/2026/2177
+  file_path: null
+  tags:
+  - eprint
+  - inbox
+  - design
+  - wide-block
+  status: draft
+  notes: 2026-09-23 上传；新算法设计，待补轮函数/S 盒/测试向量。
+- slug: eprint-2024-1908
+  title: 'Generalized Impossible Differential Attacks on Block Ciphers: Application
+    to SKINNY and ForkSKINNY'
+  authors: Ling Song, Qinggan Fu, Qianqian Yang, Yin Lv, Lei Hu
+  year: 2024
+  venue: ePrint 2024/1908
+  category: inbox
+  subcategory: unclassified
+  abstract: 'Impossible differential cryptanalysis is a crucial cryptanalytical method
+    for symmetric ciphers. Given an impossible differential, the key recovery attack
+    typically proceeds in two steps: generating pairs of data and then identifying
+    wrong keys using the guess-and-filtering method. At CRYPTO 2023, Boura \etal first
+    proposed a new key recovery technique - the differential meet-in-the-middle attack,
+    which recovers the key in a meet-in-the-middle manner. Inspired by this technique,
+    we...'
+  url: https://eprint.iacr.org/2024/1908
+  file_path: null
+  tags:
+  - eprint
+  - inbox
+  status: draft
+  notes: 由 scripts/search_eprint.py 检索生成；更新时间 2024-11-24，需人工分类与核验。
+- slug: eprint-2024-1230
+  title: 'Impossible Boomerang Attacks Revisited: Applications to Deoxys-BC, Joltik-BC
+    and SKINNY'
+  authors: Jianing Zhang, Haoyang Wang, Deng Tang
+  year: 2024
+  venue: ePrint 2024/1230
+  category: inbox
+  subcategory: unclassified
+  abstract: The impossible boomerang (IB) attack was first introduced by Lu in his
+    doctoral thesis and subsequently published at DCC in 2011. The IB attack is a
+    variant of the impossible differential (ID) attack by incorporating the idea of
+    the boomerang attack. In this paper, we revisit the IB attack, and introduce the
+    incompatibility of two characteristics in boomerang to the construction of an
+    IB distinguisher. With our methodology, all the constructions of IB distinguisher
+    are represented in a...
+  url: https://eprint.iacr.org/2024/1230
+  file_path: null
+  tags:
+  - eprint
+  - inbox
+  status: draft
+  notes: 由 scripts/search_eprint.py 检索生成；更新时间 2024-11-17，需人工分类与核验。
+- slug: eprint-2023-1701
+  title: 'Improved Search for Integral, Impossible-Differential and Zero-Correlation
+    Attacks: Application to Ascon, ForkSKINNY, SKINNY, MANTIS, PRESENT and QARMAv2'
+  authors: Hosein Hadipour, Simon Gerhalter, Sadegh Sadeghi, Maria Eichlseder
+  year: 2023
+  venue: ePrint 2023/1701
+  category: inbox
+  subcategory: unclassified
+  abstract: Integral, impossible-differential (ID), and zero-correlation (ZC) attacks
+    are three of the most important attacks on block ciphers. However, manually finding
+    these attacks can be a daunting task, which is why automated methods are becoming
+    increasingly important. Most automatic tools regarding integral, ZC, and ID attacks
+    have focused only on finding distinguishers rather than complete attacks. At EUROCRYPT
+    2023, Hadipour et al. proposed a generic and efficient constraint programming
+    (CP)...
+  url: https://eprint.iacr.org/2023/1701
+  file_path: null
+  tags:
+  - eprint
+  - inbox
+  status: draft
+  notes: 由 scripts/search_eprint.py 检索生成；更新时间 2024-06-13，需人工分类与核验。
+- slug: eprint-2025-1330
+  title: 'Exploring Core Monomial Prediction Further: Weak-Key Superpoly Recovery
+    for 852-Round Trivium'
+  authors: Jiahui He, Kai Hu, Guowei Liu
+  year: 2025
+  venue: ePrint 2025/1330
+  category: inbox
+  subcategory: unclassified
+  abstract: "The cube attack is one of the most powerful attacks on stream ciphers,\
+    \ with recovering the superpoly as its key step. The core monomial prediction\
+    \ is the state-of-the-art technique for superpoly recovery, which can reach 851\
+    \ rounds for Trivium thus far (EUROCRYPT 2024). The core monomial prediction heavily\
+    \ relies on the trail enumeration which is the bottleneck for its efficiency.\r\
+    \n\r\nThis paper further explores the potential of the core monomial prediction\
+    \ for Trivium by constructing a..."
+  url: https://eprint.iacr.org/2025/1330
+  file_path: null
+  tags:
+  - eprint
+  - inbox
+  status: draft
+  notes: 由 scripts/search_eprint.py 检索生成；更新时间 2025-07-21，需人工分类与核验。
+- slug: eprint-2024-342
+  title: Massive Superpoly Recovery with a Meet-in-the-middle Framework -- Improved
+    Cube Attacks on Trivium and Kreyvium
+  authors: Jiahui He, Kai Hu, Hao Lei, Meiqin Wang
+  year: 2024
+  venue: ePrint 2024/342
+  category: inbox
+  subcategory: unclassified
+  abstract: The cube attack extracts the information of secret key bits by recovering
+    the coefficient called superpoly in the output bit with respect to a subset of
+    plaintexts/IV, which is called a cube. While the division property provides an
+    efficient way to detect the structure of the superpoly, superpoly recovery could
+    still be prohibitively costly if the number of rounds is sufficiently high. In
+    particular, Core Monomial Prediction (CMP) was proposed at ASIACRYPT 2022 as a
+    scaled-down version of...
+  url: https://eprint.iacr.org/2024/342
+  file_path: null
+  tags:
+  - eprint
+  - inbox
+  status: draft
+  notes: 由 scripts/search_eprint.py 检索生成；更新时间 2024-05-11，需人工分类与核验。
+- slug: eprint-2023-1237
+  title: 'More Balanced Polynomials: Cube Attacks on 810- and 825-Round Trivium with
+    Practical Complexities'
+  authors: Hao Lei, Jiahui He, Kai Hu, Meiqin Wang
+  year: 2023
+  venue: ePrint 2023/1237
+  category: inbox
+  subcategory: unclassified
+  abstract: The key step of the cube attack is to recover the special polynomial,
+    the superpoly, of the target cipher. In particular, the balanced superpoly, in
+    which there exists at least one secret variable as a single monomial and none
+    of the other monomials contain this variable, can be exploited to reveal one-bit
+    information about the key bits. However, as the number of rounds grows, it becomes
+    increasingly difficult to find such balanced superpolies. Consequently, traditional
+    methods of searching...
+  url: https://eprint.iacr.org/2023/1237
+  file_path: null
+  tags:
+  - eprint
+  - inbox
+  status: draft
+  notes: 由 scripts/search_eprint.py 检索生成；更新时间 2023-09-21，需人工分类与核验。
+- slug: eprint-2026-3041
+  title: Internal Differential Collision Attacks against Round-Reduced SHA-3
+  authors: Zhongyi Zhang, Chengan Hou, Meicheng Liu
+  year: 2026
+  venue: ePrint 2026/3041
+  category: inbox
+  subcategory: unclassified
+  abstract: The \sc{Keccak} hash function was selected by NIST as the winner of the
+    \texttt{SHA-3} competition in 2012 and was adopted as the \texttt{SHA-3} hash
+    standard of NIST in 2015. This paper focuses on internal differential collision
+    attacks on round-reduced \texttt{SHA-3} and various \sc{Keccak} variants. Inspired
+    by the work of Dinur, Dunkelman and Shamir in 2013, we propose an improved variant
+    of internal differential cryptanalysis as well as a new target internal difference
+    algorithm by...
+  url: https://eprint.iacr.org/2026/3041
+  file_path: null
+  tags:
+  - eprint
+  - inbox
+  status: draft
+  notes: 由 scripts/search_eprint.py 检索生成；更新时间 2026-11-25，需人工分类与核验。
+- slug: eprint-2026-2107
+  title: Enhancing SAT Solving to Find (Near) Collisions in 6-Round SHA-3 Variants
+  authors: Yi Tu, Ling Song, Huaijin Wu, Jian Guo, Jian Weng, Chaoping Xing
+  year: 2026
+  venue: ePrint 2026/2107
+  category: inbox
+  subcategory: unclassified
+  abstract: The Keccak hash function, designed by Bertoni et al., was selected as
+    the new generation of Secure Hash Algorithm (SHA-3) in 2012. For NIST-standardized
+    SHA-3 instances (SHA3-224/256/384/512, SHAKE128, SHAKE256), practical collision
+    attacks have reached five rounds; six-round SHAKE128 was known only as a theoretical
+    attack with cost $2^{123.5}$ six-round evaluations~\cite{tuyi2022sha3}. In this
+    paper, we present the first  classical practical collision attack on six-round
+    SHAKE128 with...
+  url: https://eprint.iacr.org/2026/2107
+  file_path: null
+  tags:
+  - eprint
+  - inbox
+  status: draft
+  notes: 由 scripts/search_eprint.py 检索生成；更新时间 2026-09-19，需人工分类与核验。
+- slug: eprint-2026-2090
+  title: Refining Probabilistic-Linearization TIDA for 5-Round SHA3-384 Collision
+    Attacks (Full Version)
+  authors: Luhan Yan, Zhenzhen Bao, Huina Li
+  year: 2026
+  venue: ePrint 2026/2090
+  category: inbox
+  subcategory: unclassified
+  abstract: Since the SHA-3 family was standardized by NIST in 2015, its collision
+    resistance has been extensively studied. The previous best-known collision attack
+    on 5-round SHA3-384 is based on internal differentials and the probabilistic-linearization
+    variant of two-block Target Internal Differential Algorithm (TIDA). Its connector
+    replaces deterministic affine restrictions that guarantee S-box differential validity
+    by higher-dimensional affine relaxations, reducing the number of linear constraints...
+  url: https://eprint.iacr.org/2026/2090
+  file_path: null
+  tags:
+  - eprint
+  - inbox
+  status: draft
+  notes: 由 scripts/search_eprint.py 检索生成；更新时间 2026-09-30，需人工分类与核验。
+- slug: eprint-2012-640
+  title: Preimage and Pseudo-Collision Attacks on Step-Reduced SM3 Hash Function
+  authors: Gaoli Wang, Yanzhao Shen
+  year: 2012
+  venue: ePrint 2012/640
+  category: inbox
+  subcategory: unclassified
+  abstract: 'SM3~\cite{SM3hf} is the Chinese cryptographic hash standard which was
+    announced in 2010 and designed by Wang $et\ al.$. It is based on the Merkle-Damgård
+    design and its compression function can be seen as a block cipher used in Davies-Meyer
+    mode. It uses message block of length 512 bits and outputs hash value of length
+    256 bits.
+
+    This paper studies the security of SM3 hash function against preimage attack and
+    pseudo-collision attack. We propose preimage attacks on 29-step and 30-step SM3,
+    and...'
+  url: https://eprint.iacr.org/2012/640
+  file_path: null
+  tags:
+  - eprint
+  - inbox
+  status: draft
+  notes: 由 scripts/search_eprint.py 检索生成；更新时间 2012-11-11，需人工分类与核验。
+- slug: eprint-2026-1997
+  title: 'LibFWHT: From Exact Walsh Spectra to Key Dependence in Differential-Linear
+    Correlations'
+  authors: Hosein Hadipour, Saleh Khalaj Monfared, Jan Vorloeper, Jens Alich
+  year: 2026
+  venue: ePrint 2026/1997
+  category: inbox
+  subcategory: unclassified
+  abstract: The Walsh-Hadamard transform (WHT) computes the correlations of a Boolean
+    function with all linear functions at once. Cryptanalysis applies it repeatedly
+    to large arrays, but existing tools support only some data types or platforms.
+    We present LibFWHT, an open-source C library for dense WHTs with vectorized, multicore,
+    and GPU backends, batch operations, and routines for Boolean functions and S-boxes.
+    On CPUs, LibFWHT is 2.5 to 3.3 times faster than FFTW and up to 3.7 times faster
+    than...
+  url: https://eprint.iacr.org/2026/1997
+  file_path: null
+  tags:
+  - eprint
+  - inbox
+  status: draft
+  notes: 由 scripts/search_eprint.py 检索生成；更新时间 2026-12-02，需人工分类与核验。
+- slug: eprint-2026-501
+  title: 'More Brisés in Ballet: Extending Differential and Linear Cryptanalysis'
+  authors: Emanuele Bellini, Gabriele Bellini, Alessandro De Piccoli, Michela Gallone,
+    David Gerault, Yun Ju Huang, Paul Huynh, Matteo Onger, Simone Pelizzola, Andrea
+    Visconti
+  year: 2026
+  venue: ePrint 2026/501
+  category: inbox
+  subcategory: unclassified
+  abstract: In this work, we present new cryptanalytic results on the Ballet block
+    cipher family, a simplified Lay-Massey ARX construction with a linear key schedule,
+    winner of the symmetric algorithm category in the 2018–2020 Chinese National Cryptographic
+    Algorithm Competition. Despite winning the competition, the cipher has received
+    limited attention outside the Chinese Association for Cryptologic Research (CACR)
+    community. We provide the first classical key recovery attacks in the literature,
+    new...
+  url: https://eprint.iacr.org/2026/501
+  file_path: null
+  tags:
+  - eprint
+  - inbox
+  status: draft
+  notes: 由 scripts/search_eprint.py 检索生成；更新时间 2026-04-28，需人工分类与核验。

@@ -94,15 +94,38 @@ def create_app() -> Flask:
     @app.route("/benchmarks")
     def benchmarks():
         conn = get_db()
-        rows = query(
-            conn,
+        cipher = request.args.get("cipher", "").strip()
+        attack_type = request.args.get("type", "").strip()
+        verified = request.args.get("verified", "").strip()
+        sql = (
             "SELECT a.*, c.name AS cipher_name, p.title AS source_title, p.url AS source_url "
             "FROM attacks a "
             "LEFT JOIN ciphers c ON c.slug=a.cipher_slug "
-            "LEFT JOIN papers p ON p.slug=a.source_slug "
-            "ORDER BY a.cipher_slug, a.attack_type, COALESCE(a.rounds_broken, a.distinguisher_rounds) DESC",
+            "LEFT JOIN papers p ON p.slug=a.source_slug WHERE 1=1"
         )
-        return render_template("benchmarks.html", attacks=[dict(r) for r in rows])
+        params: list = []
+        if cipher:
+            sql += " AND a.cipher_slug=?"
+            params.append(cipher)
+        if attack_type:
+            sql += " AND a.attack_type=?"
+            params.append(attack_type)
+        if verified in ("0", "1"):
+            sql += " AND a.verified=?"
+            params.append(int(verified))
+        sql += " ORDER BY a.cipher_slug, a.attack_type, COALESCE(a.rounds_broken, a.distinguisher_rounds) DESC"
+        rows = query(conn, sql, params)
+        ciphers = [r["cipher_slug"] for r in query(conn, "SELECT DISTINCT cipher_slug FROM attacks ORDER BY cipher_slug")]
+        types = [r["attack_type"] for r in query(conn, "SELECT DISTINCT attack_type FROM attacks ORDER BY attack_type")]
+        return render_template(
+            "benchmarks.html",
+            attacks=[dict(r) for r in rows],
+            ciphers=ciphers,
+            types=types,
+            selected_cipher=cipher,
+            selected_type=attack_type,
+            selected_verified=verified,
+        )
 
     @app.route("/benchmarks/report")
     def benchmark_report():

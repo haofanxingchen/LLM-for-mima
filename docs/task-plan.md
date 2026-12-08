@@ -113,7 +113,7 @@
 | FTS5 检索 | `db.py`/`kb.py`/`/search` | P0 | 已完成 |
 | 数据校验 | `symagent validate` | P0 | 已完成 |
 | ePrint 采集 | `scripts/search_eprint.py` | P1 | 已完成 |
-| Datasette/Zotero/arxiv 集成 | `docs/integrations.md` | P2 | 待开始 |
+| Datasette/Zotero/arxiv 集成 | `symagent datasette`, `docs/integrations.md` | P2 | Datasette 已完成；Zotero/arxiv 待接 |
 
 ## 8. 建议排期（可按周调整）
 

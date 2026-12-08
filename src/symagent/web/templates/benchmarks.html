@@ -5,7 +5,22 @@
 <p>统一记录攻击类型、攻击模型、区分器/攻破轮数、时间/数据/存储复杂度（以 2 的幂次表示）与出处。未核验记录明确标记。</p>
 <div class="toolbar">
   <a class="badge info" href="{{ url_for('benchmark_report') }}">📊 查看汇总报告（按密码/路径）</a>
-  <span class="small muted">共 {{ attacks|length }} 条记录；数据来自 CryptArena / Wikipedia / 原论文摘要。</span>
+  <form method="get" style="display:flex; gap:8px; flex-wrap:wrap; align-items:center">
+    <select name="cipher" onchange="this.form.submit()">
+      <option value="">全部算法</option>
+      {% for c in ciphers %}<option value="{{ c }}" {{ 'selected' if c == selected_cipher else '' }}>{{ c }}</option>{% endfor %}
+    </select>
+    <select name="type" onchange="this.form.submit()">
+      <option value="">全部攻击类型</option>
+      {% for t in types %}<option value="{{ t }}" {{ 'selected' if t == selected_type else '' }}>{{ t }}</option>{% endfor %}
+    </select>
+    <select name="verified" onchange="this.form.submit()">
+      <option value="" {{ 'selected' if not selected_verified else '' }}>全部状态</option>
+      <option value="1" {{ 'selected' if selected_verified == '1' else '' }}>已核验</option>
+      <option value="0" {{ 'selected' if selected_verified == '0' else '' }}>待核验</option>
+    </select>
+    <span class="small muted">共 {{ attacks|length }} 条</span>
+  </form>
 </div>
 
 <div class="table-wrap">
