@@ -421,6 +421,22 @@ tasks:
     priority: P2
     status: todo
     notes: "LLM 生成候选区分器/建模代码 → 平台执行评分 → 保留最优；必须保留独立复核。"
+  - slug: platform-18
+    title: 外部求解器/平台后端注册表
+    module: platform
+    category: 集成
+    priority: P1
+    status: done
+    deliverable: "src/symagent/analysis/backends.py, symagent backends"
+    notes: "检测 PySAT/Datasette/OR-Tools/Z3/MiniZinc/CryptoSMT/CLAASP/zeroPlusPlus 等；适配状态分 implemented/planned/candidate。"
+  - slug: platform-19
+    title: 交接文档与现状巡检命令
+    module: platform
+    category: 文档
+    priority: P0
+    status: done
+    deliverable: "docs/handover.md, symagent status"
+    notes: "记录现状、目录、命令、数据模型、缺口、路线图和接手检查清单。"
 
   # ---------- 论文与评测 ----------
   - slug: thesis-01

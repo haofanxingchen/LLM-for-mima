@@ -38,7 +38,7 @@
 | Hash 碰撞/原像 | ⬜ | 模差分路径 + 消息修改，后续 MitM |
 | 密钥恢复自动化 | ⬜ | 区分器外围拼接与复杂度核算 |
 
-**当前知识库规模**：42 个算法档案、38 条标准/规范、159 条文献/来源、136 条结构化攻击记录、38 组测试向量（全部通过校验）、25 个代码/工具模板、61 项任务。
+**当前知识库规模**：42 个算法档案、38 条标准/规范、159 条文献/来源、136 条结构化攻击记录、38 组测试向量（全部通过校验）、25 个代码/工具模板、63 项任务。
 攻击记录覆盖 AES、PRESENT、GIFT、SKINNY、SIMON、SPECK、SM4、DES、LEA、HIGHT、CHAM、TWINE、CLEFIA、Camellia、LBlock、Piccolo、WARP、CRAFT、Trivium、Grain、ZUC、ChaCha20、Ascon、MD5/SHA-1/SHA-256/SM3/SHA3。
 汇总报告：`docs/benchmark-report.md`；核验日志：`docs/verification-log.md`；标准清单：`docs/standards.md`；S 盒报告：`docs/sbox-report.md`；测试向量清单：`docs/test-vectors.md`；计划覆盖对照：`docs/plan-coverage.md`；生成脚本：`scripts/build_benchmarks.py`；原始索引：`data/external/cryptarena/`。
 
@@ -90,6 +90,8 @@ symagent web
 常用命令：
 
 ```powershell
+symagent status                          # 交接巡检：统计/后端/最近实验/告警
+symagent backends                        # 查看外部求解器/平台是否可用
 symagent ciphers                         # 列出算法
 symagent standards --algorithm SM4       # 查看算法对应的标准/规范
 symagent sbox                            # 查看 S 盒 DU/LAT/逆表属性
@@ -238,4 +240,4 @@ symagent agent --goal "先查 PRESENT 的已知差分记录，再决定是否跑
 - **有结果**：结果章写“在 PRESENT/SPECK 等目标上，平台自动搜索到的差分/线性路径与文献对比”，并明确复核与局限性；
 - **无结果**：论文主线写“面向对称密码自动研究的领域知识库与多智能体平台”，章节包括需求分析、架构设计、数据库与知识建模、求解器接口、实验流水线、可视化、工程评测与案例分析。
 
-提纲见 [`docs/thesis-outline.md`](docs/thesis-outline.md)，任务分解见 [`docs/task-plan.md`](docs/task-plan.md)。
+提纲见 [`docs/thesis-outline.md`](docs/thesis-outline.md)，任务分解见 [`docs/task-plan.md`](docs/task-plan.md)。交接/续作请先读 [`docs/handover.md`](docs/handover.md)。

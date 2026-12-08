@@ -1,0 +1,379 @@
+# SymAgent 交接文档
+
+> 更新时间：2026-12
+> 项目路径：`D:\毕设相关\symagent`
+> 目的：让接手的人/AI 在 10 分钟内知道“做了什么、怎么跑、缺什么、下一步做什么”。
+
+## 1. 一句话概括
+
+SymAgent 是一个面向**分组密码 / 流密码 / Hash** 的自动研究平台：用结构化知识库 + 参考算法动物园 + SAT/MILP/SMT/CP 求解器 + 实验数据库 + 独立复核 + Web 面板 + MCP/智能体，把“查资料 → 建模 → 求解 → 复核 → 记录 → 报告”串成可复现的流水线。
+
+当前阶段：**平台 MVP 已完成，知识库已初具规模，自动求解只跑通了 PRESENT 差分 SAT 一条完整闭环。**
+
+## 2. 当前状态快照
+
+```text
+SymAgent 0.1.0
+root: D:\毕设相关\symagent
+db:   D:\毕设相关\symagent\data\symagent.sqlite3
+
+ciphers        42
+standards      38
+papers         159
+attacks        136
+code_templates 25
+test_vectors   38
+tasks          63
+verified ciphers 12
+verified vectors 38
+
+backends: 3/17 available, 3 implemented
+validate: 0 errors, 58 warnings
+latest experiment: #2 present-differential-... completed best_round=2
+```
+
+一键查看：
+
+```powershell
+cd D:\毕设相关\symagent
+chcp 65001
+.\scripts\dev.ps1 status
+```
+
+## 3. 已经实现的内容
+
+### 3.1 知识库（四大子库 + 标准库）
+
+| 子库 | 位置 | 当前 |
+| --- | --- | --- |
+| 文献与方法论 | `kb/literature/` | 159 条；A–K 均有条目 |
+| 算法与组件参数 | `kb/ciphers/` | 42 个算法、S 盒/变体/部分测试向量 |
+| 标准/规范 | `kb/standards/standards.yaml` | 38 条（FIPS/GB/ISO/RFC/3GPP/eSTREAM/设计规范） |
+| 最佳攻击基准 | `kb/benchmarks/collected.yaml` | 136 条；81 条已核验 |
+| 自动化代码模板 | `kb/code/templates.yaml` | 25 条（CryptoSMT/CLAASP/PySAT/Datasette/Zotero/AlphaEvolve 等） |
+| 任务看板 | `kb/tasks.yaml` | 63 项 |
+
+### 3.2 参考算法实现
+
+已实现并通过测试向量：
+
+- **AES**（PyCryptodome）
+- **DES**（PyCryptodome）
+- **SM4**（纯 Python）
+- **SPECK**（纯 Python，全家族参数）
+- **SIMON**（纯 Python，全家族参数）
+- **PRESENT**（纯 Python）
+- **Hash/XOF**：MD5、SHA-1、SHA-224/256、SHA-512/512-224/512-256、SM3、SHA3-256/384/512、Keccak-256、SHAKE128/256（hashlib/PyCryptodome）
+
+`symagent verify` 当前 **38/38 全部通过**。
+
+### 3.3 自动分析
+
+- **PRESENT 差分特征搜索**：`analysis/present_diff.py`
+  - SAT + 加权偏 MaxSAT（PySAT/RC2）；
+  - 目标函数：最小活跃 S 盒 / 最小权重；
+  - 输出逐轮差分路径；
+  - **独立复核**：重算 DDT 概率、pLayer、轮边界。
+- **方法矩阵**：`analysis/registry.py`
+- **外部后端注册表**：`analysis/backends.py`（检测 PySAT/OR-Tools/Z3/CLAASP/CryptoSMT/zeroPlusPlus 等）
+
+### 3.4 实验流水线
+
+`research/pipeline.py`：
+
+```text
+create_experiment
+  → 逐轮 search
+  → verify_trail
+  → 保存 round-R.json
+  → 写 runs/results/events
+  → 与基准比较
+  → 生成 Markdown 报告
+```
+
+产物：
+
+```text
+data/symagent.sqlite3
+data/artifacts/<slug>/round-R.json
+data/reports/<slug>.md
+```
+
+### 3.5 交互层
+
+- **CLI**：`symagent`（见第 5 节）
+- **Web**：Flask 面板 `/`、`/ciphers`、`/standards`、`/literature`、`/benchmarks`、`/experiments`、`/tasks`、`/search`、`/plan`
+- **FTS5 检索**：`search_docs` 虚表，trigram + LIKE 回退
+- **Datasette**：`symagent datasette`，SQL 探索/facets/CSV
+- **MCP**：`symagent mcp`，供 OpenCode/Codex 调用
+- **智能体**：`symagent agent`，离线模式可用；在线模式需配置 LLM
+
+## 4. 目录地图
+
+```text
+symagent/
+├─ configs/
+│  ├─ platform.yaml              # LLM/求解器/Web 配置
+│  └─ datasette-metadata.json    # Datasette 表说明/facets
+├─ kb/
+│  ├─ ciphers/                   # 42 个算法 YAML
+│  ├─ standards/standards.yaml   # 38 条标准/规范
+│  ├─ literature/
+│  │  ├─ index.yaml              # A–K 种子文献
+│  │  ├─ attack-sources.yaml     # 攻击论文来源
+│  │  └─ curated-2026.yaml       # 2026 新文献（含 LLM 自动分析）
+│  ├─ benchmarks/collected.yaml  # 136 条攻击记录
+│  ├─ code/templates.yaml        # 25 个代码/工具模板
+│  └─ tasks.yaml                 # 63 项任务
+├─ src/symagent/
+│  ├─ ciphers/                   # AES/DES/SM4/SPECK/SIMON/PRESENT/Hash
+│  ├─ analysis/                  # present_diff, registry, backends
+│  ├─ research/                  # pipeline, report
+│  ├─ agent/                     # llm, tools, loop
+│  ├─ web/                       # app, templates, static
+│  ├─ db.py / kb.py / cli.py     # 数据/知识库/CLI
+│  └─ mcp_server.py              # MCP stdio server
+├─ data/
+│  ├─ symagent.sqlite3           # 实验库
+│  ├─ artifacts/                 # 逐轮路径 JSON
+│  ├─ reports/                   # Markdown 报告
+│  ├─ external/                  # CryptArena 原始 JSON、论文文本
+│  ├─ sbox_properties.json       # S 盒 DDT/LAT
+│  └─ exports/                   # CSV 导出
+├─ scripts/                      # init/demo/verify/采集/报告脚本
+├─ tests/                        # pytest
+└─ docs/                         # 架构/计划/报告/标准/交接
+```
+
+关键文档：
+
+| 文档 | 用途 |
+| --- | --- |
+| `docs/architecture.md` | 分层架构、数据库模型 |
+| `docs/plan-coverage.md` | 老师 PDF 任务逐项覆盖对照 |
+| `docs/benchmark-report.md` | 136 条攻击记录汇总 |
+| `docs/verification-log.md` | 30+ 条重点攻击核验日志 |
+| `docs/standards.md` | 38 条标准/规范说明 |
+| `docs/sbox-report.md` | 9 个 S 盒逆表/DDT/LAT/DU |
+| `docs/test-vectors.md` | 38 组测试向量 |
+| `docs/related-platforms.md` | 同方向平台/成果对比 |
+| `docs/integrations.md` | Datasette/Zotero/arxiv/CLAASP 接入 |
+| `docs/thesis-outline.md` | 论文提纲（有结果/无结果两套） |
+
+## 5. 常用命令
+
+```powershell
+cd D:\毕设相关\symagent
+chcp 65001
+.\scripts\dev.ps1 status          # 交接巡检
+.\scripts\dev.ps1 init            # 初始化 DB + 导入 KB
+.\scripts\dev.ps1 verify          # 38 组测试向量
+.\scripts\dev.ps1 demo            # 导入 + 校验 + PRESENT 实验
+.\scripts\dev.ps1 web             # Flask 面板 :8000
+.\scripts\dev.ps1 datasette       # SQL 探索 :8001
+.\scripts\dev.ps1 mcp             # MCP stdio server
+.\scripts\dev.ps1 find "PRESENT linear"
+.\scripts\dev.ps1 standards --algorithm SM4
+.\scripts\dev.ps1 sbox
+.\scripts\dev.ps1 benchmarks --cipher present
+.\scripts\dev.ps1 validate
+.\scripts\dev.ps1 export --out data\exports\benchmarks.csv
+```
+
+文献采集：
+
+```powershell
+python scripts\search_eprint.py "SM4 linear" --limit 8 --require SM4 --append-draft kb\literature\inbox.yaml
+.\scripts\dev.ps1 ingest
+.\scripts\dev.ps1 inbox
+```
+
+## 6. 数据模型
+
+### 知识表
+
+- `papers`：文献/来源，category/subcategory 对应 A–K
+- `standards`：标准号、机构、年份、状态、覆盖算法、scope、URL、verified
+- `ciphers`、`cipher_variants`、`components`、`test_vectors`
+- `attacks`：区分器/攻破轮数、Time/Data/Memory（log2）、模型、出处、verified
+- `code_templates`：建模/文献/探索/智能体工具
+- `tasks`：任务看板
+
+### 实验表
+
+- `experiments`：一次研究任务
+- `runs`：逐轮运行
+- `results`：结构化指标
+- `events`：规划/执行/复核/异常日志
+
+### 检索
+
+- `search_docs`：FTS5（trigram）统一索引
+
+### `verified` 语义
+
+- **ciphers/test_vectors**：实现/向量确实通过校验；
+- **attacks**：出处和指标已核对，**不代表平台复现了该攻击**；
+- **standards**：标准号/标题/链接已核对；
+- 不确定的一律 `verified: false`，并在 notes 说明。
+
+## 7. 外部平台/后端
+
+平台允许“用别人已有的平台”，不重复造轮子。`analysis/backends.py` 目前检测：
+
+| 后端 | 状态 | 用途 |
+| --- | --- | --- |
+| PySAT | ✅ implemented | 当前 PRESENT SAT |
+| Datasette | ✅ implemented | SQL 探索/CSV |
+| Python | ✅ implemented | 运行时 |
+| OR-Tools | ⬜ planned | MILP/CP |
+| Z3 | ⬜ planned | SMT/ARX |
+| MiniZinc | ⬜ planned | CP |
+| CryptoSMT | 🟡 candidate | SAT/SMT 差分/线性 |
+| CLAASP | 🟡 candidate | 自动生成 MILP/SAT/SMT/CP 模型 |
+| zeroPlusPlus | 🟡 candidate | 积分/ID/ZC |
+| Grain of Salt | 🟡 candidate | 流密码 SAT |
+| YAARX | 🟡 candidate | ARX 差分 |
+| Gurobi/SCIP/CryptoMiniSat/Kissat/CaDiCaL | 🟡 candidate | 求解器 |
+
+查看：
+
+```powershell
+symagent backends
+```
+
+接入原则：
+
+1. 外部工具只做“计算/检索”，结果回到 `runs/results/events`；
+2. 平台仍做独立复核；
+3. 记录版本/commit/命令/输出；
+4. 注意许可证（CLAASP GPLv3；商业求解器单独授权）；
+5. 重依赖（SageMath/CLAASP）用独立环境或 Docker。
+
+同方向平台对比：
+
+```text
+docs/related-platforms.md
+```
+
+重点参考：
+
+- **CryptanalysisBench**（NeurIPS 2026）：安全游戏评测 LLM 密码分析；
+- **KryptoPilot**：知识增强 LLM 密码利用；
+- **AlphaEvolve + ePrint 2025/2161**：LLM 进化式发现区分器；
+- **CLAASP/CryptoSMT/zeroPlusPlus**：求解器/模型生成后端。
+
+## 8. 已验证/已核验的内容
+
+- **38/38 测试向量通过**：
+  - AES、DES、SM4、SPECK32/64、SPECK64/128、SIMON32/64、SIMON64/128、PRESENT；
+  - MD5、SHA-1、SHA-224/256、SHA-512/224/256、SM3、SHA3-256/384/512、Keccak-256、SHAKE128/256。
+- **S 盒**：9 个 S 盒的逆表/DDT/LAT/DU/非线性度/代数次数；
+  - 修正 GIFT、RECTANGLE 的 DU=6。
+- **攻击记录**：136 条，81 条 `verified=true`；
+  - 重点核验见 `docs/verification-log.md`。
+- **标准**：38 条；GB/T 32907/32905/33133.1 已补官方链接。
+
+## 9. 已知缺口 / 风险
+
+### 数据
+
+- 约 30 个算法还没有测试向量；
+- MDS 矩阵/比特置换/轮常数表不完整；
+- 攻击记录中只有 22 条有概率/相关值；积分平衡比特未填；
+- 标准库中 ISO 具体页面、GB/T 38635、部分设计规范链接待补；
+- 第二原像、CPA/KPA/CCA 细分不足。
+
+### 代码
+
+- 只有 PRESENT 差分 SAT 一条完整闭环；
+- ARX 模加 SAT、MILP 凸包、CP 模板未实现；
+- 流密码/Hash 自动分析未实现；
+- 密钥恢复自动化未实现；
+- 智能体在线模式未实测；
+- CryptanalysisBench/AlphaEvolve 只做了调研，未接代码。
+
+### 质量
+
+- `symagent validate` 当前 58 warnings，主要是缺测试向量和标准链接；
+- 部分攻击记录来自二级索引，`verified=false` 不能直接写论文结论。
+
+## 10. 建议的下一步（按优先级）
+
+1. **测试向量批量补全**：剩余 ~30 个算法各补 2 组；
+2. **ARX 模加 SAT 模型**：SPECK/SIMON 1..8 轮差分；
+3. **MILP 凸包 + OR-Tools**：PRESENT/AES 活跃 S 盒；
+4. **概率/相关/积分平衡比特**：至少覆盖高频算法；
+5. **CryptanalysisBench 安全游戏适配**；
+6. **AlphaEvolve 式生成-评分-进化循环**；
+7. **在线智能体实测**（配置 LLM Key）；
+8. **论文实验章**：PRESENT/SM4/SPECK 结果 + 平台工程评测。
+
+## 11. 接手检查清单
+
+### 新增一个算法
+
+1. `kb/ciphers/<slug>.yaml` 填参数/变体/组件/测试向量；
+2. 如需实现：`src/symagent/ciphers/<slug>.py`，在 `ciphers/__init__.py` 注册；
+3. `symagent ingest && symagent verify && symagent validate`；
+4. 在 `kb/standards/standards.yaml` 补对应标准；
+5. 在 `kb/benchmarks/collected.yaml`（或 build 脚本）补攻击记录。
+
+### 新增一条攻击记录
+
+1. 优先用 `scripts/build_benchmarks.py` 的 `SELECTIONS/EXTRA_MANUAL`；
+2. 字段：cipher/variant/attack_type/model/rounds/time/data/memory/probability/source/year/verified/notes；
+3. 有原文摘要/表格才 `verified: true`；
+4. `symagent ingest && symagent bench` 检查。
+
+### 新增一个外部后端
+
+1. 在 `analysis/backends.py` 注册检测；
+2. 在 `analysis/registry.py` 增加 `run_search` 分支；
+3. 统一返回：rounds/status/active_sboxes/probability/trail/seconds/message；
+4. 复核函数单独写；
+5. 记录版本/命令/输出。
+
+### 不要破坏
+
+- `data/symagent.sqlite3` 是实验记录，不要随意删除；
+- YAML 是唯一事实源，改完必须 `ingest`；
+- `verified` 不要为了“好看”改成 true；
+- 报告是自动生成的，改模板要改 `research/report.py` / `build_benchmarks.py`。
+
+## 12. Git 提交记录（最近）
+
+```text
+652a77d feat: add SIMON implementation and related auto-research platform survey
+2a34fea feat(kb): add hash/DES verification and 37 test vectors
+a0a9562 feat(kb): fill missing algorithms, standards links, S-box analysis and plan coverage
+f75e6e9 feat(kb): add standards library and curate ePrint inbox into A-K
+9761292 feat(platform): integrate Datasette, benchmark filters, ePrint inbox
+1eeed1d feat(search): add FTS5 search, validation, ePrint harvester and integrations
+d8a7293 feat(kb): verify key attacks, add distinguisher metrics and fill SPECK/SM4/PRESENT gaps
+```
+
+## 13. 给接手的 AI 的上下文
+
+如果你是接手的 AI/开发者，先做：
+
+```powershell
+cd D:\毕设相关\symagent
+chcp 65001
+.\scripts\dev.ps1 status
+.\scripts\dev.ps1 validate
+.\scripts\dev.ps1 verify
+```
+
+然后读：
+
+1. `docs/plan-coverage.md`：老师要求 vs 现状；
+2. `docs/architecture.md`：系统怎么分层；
+3. `docs/related-platforms.md`：同方向已有平台；
+4. `docs/handover.md`：本文件。
+
+当前最安全、收益最高的任务是：
+
+> **继续补测试向量 + 补 ARX 模加 SAT 模型**。
+
+不要先做大重构；平台骨架已经能跑，优先补数据和求解器覆盖。
