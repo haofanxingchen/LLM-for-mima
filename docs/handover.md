@@ -316,7 +316,7 @@ docs/related-platforms.md
 
 ### 数据
 
-- 约 30 个算法还没有测试向量；
+- 约 28 个算法还没有测试向量；
 - MDS 矩阵/比特置换/轮常数表不完整；
 - 攻击记录中只有 22 条有概率/相关值；积分平衡比特未填；
 - 标准库中 ISO 具体页面、GB/T 38635、部分设计规范链接待补；
@@ -338,7 +338,7 @@ docs/related-platforms.md
 
 ## 10. 建议的下一步（按优先级）
 
-1. **测试向量批量补全**：剩余 ~30 个算法各补 2 组；
+1. **测试向量批量补全**：剩余 ~28 个算法各补 2 组；
 2. **ARX 精确 SAT/MILP 模型**：在现有模加差分概率 + beam search 基线上做最优搜索；
 3. **MILP 凸包 + OR-Tools**：在已有 CP-SAT 基础上补 MILP 凸包，做 PRESENT/AES 活跃 S 盒；
 4. **概率/相关/积分平衡比特**：至少覆盖高频算法；
@@ -382,6 +382,8 @@ docs/related-platforms.md
 ## 12. Git 提交记录（最近）
 
 ```text
+dcf4909 feat(kb): add paper self-service, auto-update, GitHub fallback and TEA/XTEA vectors
+701d0b2 feat(analysis): add MILP transition-selector backend for PRESENT
 edc60f2 feat(analysis): support fixed input/output differences in CP-SAT
 8817ce1 feat(analysis): add PRESENT linear characteristic search
 7ab4122 feat(analysis): add OR-Tools CP-SAT backend and engine cross-validation
