@@ -200,3 +200,155 @@ papers:
   - book-chapter
   status: indexed
   notes: Crossref DOI 元数据草稿；需人工分类与核验。
+- slug: eprint-2026-3079
+  title: Thermodynamic Objective for Differential Trail Clustering
+  authors: Yunjae Hwang, Deukjo Hong, Seokhie Hong, Dongjae Lee, Jaechul Sung, Byoungjin
+    Seok
+  year: 2026
+  venue: ePrint 2026/3079
+  category: '1.1'
+  subcategory: A
+  abstract: Differential search seeks input and output differences whose trails have
+    a large combined probability. We develop a thermodynamic approach based on statistical
+    mechanics under the model with independent round keys. For example, trail weights
+    correspond to energies, and the sum of trail probabilities for fixed input and
+    output differences is a partition function. The corresponding free energy balances
+    mean trail weight against entropy and explains how many weaker trails can outweigh
+    a...
+  url: https://eprint.iacr.org/2026/3079
+  file_path: null
+  tags:
+  - eprint
+  status: indexed
+  notes: 由 SymAgent 自动更新生成；更新时间 2026-11-29，需人工分类与核验。
+- slug: openalex-impossible-differential-cryptanalysis-of-reduced-round-skinny
+  title: Impossible Differential Cryptanalysis of Reduced-Round SKINNY
+  authors: Mohamed Fahmy Tolba, Ahmed Abdelkhalek, Amr Youssef
+  year: 2017
+  venue: Lecture notes in computer science
+  category: '1.1'
+  subcategory: A
+  abstract: ''
+  url: https://doi.org/10.1007/978-3-319-57339-7_7
+  file_path: null
+  tags:
+  - openalex
+  - Block cipher
+  - Computer science
+  - Differential cryptanalysis
+  - Differential (mechanical device)
+  - Linear cryptanalysis
+  - Arithmetic
+  status: indexed
+  notes: OpenAlex 自动检索草稿；引用数 45；需人工分类与核验。
+- slug: eprint-2026-2471
+  title: Connecting Cryptanalytic Distinguishers through Divisibility
+  authors: Hosein Hadipour
+  year: 2026
+  venue: ePrint 2026/2471
+  category: '1.1'
+  subcategory: F
+  abstract: 'Integral distinguishers can reveal more than a zero-sum property: the
+    number of ones in an output component may be divisible by a high power of $2$,
+    rather than merely being even. To exploit this divisibility, we relate linear,
+    integral, differential-linear, and restricted differential sums through two-way
+    conversions with explicit divisibility guarantees and data complexity, recovering
+    established links as special cases. We derive exact random-permutation probabilities
+    and rigorous bounds...'
+  url: https://eprint.iacr.org/2026/2471
+  file_path: null
+  tags:
+  - eprint
+  status: indexed
+  notes: 由 SymAgent 自动更新生成；更新时间 2026-11-15，需人工分类与核验。
+- slug: eprint-2026-2013
+  title: Revisiting Differential-Linear Cryptanalysis via a Walsh-Transform Perspective
+  authors: Jiahui He, Kai Hu, Zhongfeng Niu, Bart Preneel, Meiqin Wang
+  year: 2026
+  venue: ePrint 2026/2013
+  category: '1.1'
+  subcategory: A
+  abstract: "Standard differential-linear (SDL) cryptanalysis has matured rapidly,\
+    \ now backed by the SDL connectivity table (SDLCT) framework, multi-round middle-part\
+    \ extensions, and automated CP-based search models. The rotational differential-linear\
+    \ (RDL) variant lacks even an SDLCT counterpart, and the analogous combination\
+    \ of internal differentials with linear approximations, which we call internal\
+    \ differential-linear (IDL) cryptanalysis, has never been formulated.\r\n\r\n\
+    We unify SDL, RDL, and IDL in a..."
+  url: https://eprint.iacr.org/2026/2013
+  file_path: null
+  tags:
+  - eprint
+  status: indexed
+  notes: 由 SymAgent 自动更新生成；更新时间 2026-09-14，需人工分类与核验。
+- slug: openalex-bounds-for-the-security-of-ascon-against-differential-and-linear-cryptanalysis
+  title: Bounds for the Security of Ascon against Differential and Linear Cryptanalysis
+  authors: Johannes Erlacher, Florian Mendel, Maria Eichlseder
+  year: 2022
+  venue: IACR Transactions on Symmetric Cryptology
+  category: '1.1'
+  subcategory: A
+  abstract: 'The NIST Lightweight Cryptography project aims to standardize symmetric
+    cryptographic designs, including authenticated encryption and hashing, suitable
+    for constrained devices. One essential criterion for the evaluation of the 10
+    finalists is the evidence for their security against attacks like linear and differential
+    cryptanalysis. For Ascon, one of the finalists and previous winner of the CAESAR
+    competition in the ‘lightweight’ category, there is a large gap between the proven
+    bounds and the best known characteristics found with heuristic tools: The bounds
+    only cover up to 3 rounds with 15 differentially and 13 linearly active S-boxes,
+    insufficient for proving a level of security for the full constructions. In this
+    paper, we propose a new modeling strategy for SAT solvers and derive strong bounds
+    for the round-reduced Ascon permutation. We prove that 4 rounds already ensure
+    that any single characteristic has a differential probability or squared correlation
+    of at most 2−72, and 6 rounds at most 2−108. This is significantly below the bound
+    that could be exploited within the query limit for keyed Ascon modes. These bounds
+    are probably not tight. To achieve this result, we propose a new search strategy
+    of dividing the search space into a large number of subproblems based on ‘girdle
+    patterns’, and show how to exploit the rotational symmetry of Ascon using necklace
+    theory. Additionally, we evaluate and optimize several aspects of the pure SAT
+    model, including the counter impleme'
+  url: https://doi.org/10.46586/tosc.v2022.i1.64-87
+  file_path: null
+  tags:
+  - openalex
+  - Cryptanalysis
+  - Computer science
+  - Linear cryptanalysis
+  - Cryptography
+  - Heuristic
+  - Hash function
+  status: indexed
+  notes: OpenAlex 自动检索草稿；引用数 37；需人工分类与核验。
+- slug: arxiv-2306-02642
+  title: Efficient Algorithms for Modeling SBoxes Using MILP
+  authors: Debranjan Pal, Vishal Pankaj Chandratreya, Dipanwita Roy Chowdhury
+  year: 2023
+  venue: arXiv
+  category: '4'
+  subcategory: tooling
+  abstract: Mixed Integer Linear Programming (MILP) is a well-known approach for the
+    cryptanalysis of a symmetric cipher. A number of MILP-based security analyses
+    have been reported for non-linear (SBoxes) and linear layers. Researchers proposed
+    word- and bit-wise SBox modeling techniques using a set of inequalities which
+    helps in searching differential trails for a cipher. In this paper, we propose
+    two new techniques to reduce the number of inequalities to represent the valid
+    differential transitions for SBoxes. Our first technique chooses the best greedy
+    solution with a random tiebreaker and achieves improved results for the 4-bit
+    SBoxes of MIBS, LBlock, and Serpent over the existing results of Sun et al. [25].
+    Subset addition, our second approach, is an improvement over the algorithm proposed
+    by Boura and Coggia. Subset addition technique is faster than Boura and Coggia
+    [10] and also improves the count of inequalities. Our algorithm emulates the existing
+    results for the 4-bit SBoxes of Minalpher, LBlock, Serpent, Prince, and Rectangle.
+    The subset addition method also works for 5-bit and 6-bit SBoxes. We improve the
+    boundary of minimum number inequalities from the existing results for 5-bit SBoxes
+    of ASCON and SC2000. Application of subset addition technique for 6-bit SBoxes
+    of APN, FIDES, and SC2000 enhances the existing results. By applying multithreading,
+    we reduced the execution time needed to find the minimum inequality set over the
+    existing techniques.
+  url: http://arxiv.org/abs/2306.02642v1
+  file_path: null
+  tags:
+  - arxiv
+  - cs.CR
+  status: indexed
+  notes: arXiv API 自动检索草稿；需人工分类与核验。

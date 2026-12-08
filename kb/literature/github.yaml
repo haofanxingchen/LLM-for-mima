@@ -135,3 +135,26 @@ papers:
   - repository
   status: draft
   notes: stars=0; updated=2026-02-24; license=unknown; GitHub 检索候选，需检查许可证与可用性。
+- slug: github-hadipourh-dl
+  title: hadipourh/DL
+  authors: hadipourh
+  year: 2024
+  venue: GitHub
+  category: tool
+  subcategory: github
+  abstract: Revisiting Differential-Linear Attacks via a Boomerang Perspective
+  url: https://github.com/hadipourh/DL
+  file_path: null
+  tags:
+  - github
+  - repository
+  - aes
+  - ascon
+  - bct
+  - boomerang-attacks
+  - boomerang-connectivity-table
+  - clefia-block-cipher
+  - cryptanalysis
+  - cryptography
+  status: draft
+  notes: stars=13; updated=2026-11-15; license=MIT; GitHub 检索候选，需检查许可证与可用性。
