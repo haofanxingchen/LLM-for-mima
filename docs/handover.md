@@ -387,6 +387,8 @@ docs/related-platforms.md
 ## 12. Git 提交记录（最近）
 
 ```text
+706bf3e docs: record weekly literature update automation
+1997f22 docs: update handover commit history
 e6de299 feat(kb): add paper-promote workflow for reviewed drafts
 3b6af10 docs: note automated literature review caveats
 274ba9a docs: update handover for paper update workflow and TEA/XTEA
