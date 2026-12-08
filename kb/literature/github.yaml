@@ -60,3 +60,78 @@ papers:
   - mantis
   status: draft
   notes: stars=14; updated=2026-07-17; license=MIT; GitHub 检索候选，需检查许可证与可用性。
+- slug: github-wrtheta-present-neural-differential-cryptanalysis
+  title: WrTheta/present-neural-differential-cryptanalysis
+  authors: WrTheta
+  year: 2026
+  venue: GitHub
+  category: tool
+  subcategory: github
+  abstract: This repository implements the proposed Neural Differential Cryptanalysis
+    framework on the lightweight block cipher PRESENT.
+  url: https://github.com/WrTheta/present-neural-differential-cryptanalysis
+  file_path: null
+  tags:
+  - github
+  - repository
+  - feature-selection
+  - key-recovery
+  - neural-cryptanalysis
+  - present-cipher
+  status: draft
+  notes: stars=0; updated=2026-08-23; license=MIT; GitHub 检索候选，需检查许可证与可用性。
+- slug: github-touikss-present-sat-cryptanalysis
+  title: touikss/present-sat-cryptanalysis
+  authors: touikss
+  year: 2026
+  venue: GitHub
+  category: tool
+  subcategory: github
+  abstract: Optimal differential trail search on the PRESENT block cipher with SAT
+    (Kissat, CaDiCaL), checked against published bounds for 1–31 rounds.
+  url: https://github.com/touikss/present-sat-cryptanalysis
+  file_path: null
+  tags:
+  - github
+  - repository
+  - cryptanalysis
+  - differential-cryptanalysis
+  - kissat
+  - present-cipher
+  - python
+  - sat-solver
+  status: draft
+  notes: stars=0; updated=2026-10-15; license=MIT; GitHub 检索候选，需检查许可证与可用性。
+- slug: github-emt173-integrated-differential-cryptanalysis-of-the-gift-block-ciph
+  title: emt173/Integrated-Differential-Cryptanalysis-of-the-GIFT-Block-Cipher
+  authors: emt173
+  year: 2026
+  venue: GitHub
+  category: tool
+  subcategory: github
+  abstract: ' 实现了针对轻量级分组密码 GIFT-64基于SAT的一体化差分分析。在自动化模型中引入标签机制，将差分概率与等效密钥猜测量纳入同一约束框架，实现了对搜索
+    空间的全局联合寻优，规避了传统搜索易陷入局部最优的陷阱。'
+  url: https://github.com/emt173/Integrated-Differential-Cryptanalysis-of-the-GIFT-Block-Cipher
+  file_path: null
+  tags:
+  - github
+  - repository
+  status: draft
+  notes: stars=0; updated=2026-05-18; license=unknown; GitHub 检索候选，需检查许可证与可用性。
+- slug: github-houcemeddinehermassi-isa-ndc-an-explainable-deep-learning-framework-for-automated
+  title: HoucemeddineHermassi/ISA-NDC-An-Explainable-Deep-Learning-Framework-for-Automated-Cryptanalysis-of-SPN-Ciphers
+  authors: HoucemeddineHermassi
+  year: 2026
+  venue: GitHub
+  category: tool
+  subcategory: github
+  abstract: This preprint introduces ISA-NDC, a neural differential cryptanalysis
+    tool for SPN ciphers (PRESENT, GIFT-64). It features a hybrid ResNet-Transformer
+    architecture + curriculum learning to distinguish differential pairs across rounds
+  url: https://github.com/HoucemeddineHermassi/ISA-NDC-An-Explainable-Deep-Learning-Framework-for-Automated-Cryptanalysis-of-SPN-Ciphers
+  file_path: null
+  tags:
+  - github
+  - repository
+  status: draft
+  notes: stars=0; updated=2026-02-24; license=unknown; GitHub 检索候选，需检查许可证与可用性。

@@ -85,6 +85,22 @@ def cmd_paper_promote(args: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_paper_remove(args: argparse.Namespace) -> int:
+    try:
+        entry = literature.remove_paper(args.slug)
+    except ValueError as exc:
+        print(f"删除失败：{exc}")
+        return 2
+    print(json.dumps(entry, ensure_ascii=False, indent=2))
+    if args.ingest:
+        conn = _conn()
+        conn.execute("DELETE FROM papers WHERE slug=?", (entry["slug"],))
+        conn.commit()
+        stats = kb.ingest_all(conn)
+        print(f"已删除并重新导入：{stats.get('papers', 0)} 条文献")
+    return 0
+
+
 def cmd_update(args: argparse.Namespace) -> int:
     queries = args.query or None
     report = literature.auto_update(
@@ -710,7 +726,12 @@ def build_parser() -> argparse.ArgumentParser:
     pp.add_argument("--ingest", action="store_true")
     pp.set_defaults(func=cmd_paper_promote)
 
-    up = sub.add_parser("update", help="自动检索 ePrint/GitHub 并写入文献 inbox")
+    pr = sub.add_parser("paper-remove", help="从 user/inbox/github 删除一条文献")
+    pr.add_argument("--slug", required=True)
+    pr.add_argument("--ingest", action="store_true")
+    pr.set_defaults(func=cmd_paper_remove)
+
+    up = sub.add_parser("update", help="自动检索官方源并写入文献 inbox/GitHub")
     up.add_argument("--query", action="append", default=None, help="检索词；可重复；缺省用内置关键词")
     up.add_argument("--limit", type=int, default=10)
     up.add_argument(

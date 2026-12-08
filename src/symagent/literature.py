@@ -245,6 +245,24 @@ def _looks_crypto(entry: Dict[str, Any]) -> bool:
     return any((t in text) if t.isupper() else (t in lower) for t in CRYPTO_TERMS)
 
 
+def _query_relevance(entries: List[Dict[str, Any]], query: str) -> List[Dict[str, Any]]:
+    """Keep API hits that actually mention the query, not just one generic word."""
+    terms = {
+        t for t in re.findall(r"[a-zA-Z0-9\u4e00-\u9fff]+", query.lower())
+        if len(t) >= 4
+    }
+    if not terms:
+        return entries
+    minimum = len(terms) if len(terms) <= 3 else max(3, (len(terms) * 3 + 4) // 5)
+    kept = []
+    for e in entries:
+        text = ((e.get("title") or "") + " " + (e.get("abstract") or "")).lower()
+        words = set(re.findall(r"[a-zA-Z0-9\u4e00-\u9fff]+", text))
+        if len(terms & words) >= minimum:
+            kept.append(e)
+    return kept
+
+
 def _openalex_abstract(inverted: Optional[Dict[str, List[int]]]) -> str:
     if not inverted:
         return ""
@@ -563,6 +581,21 @@ def promote_paper(
     raise ValueError(f"paper not found in inbox/github/user: {slug}")
 
 
+def remove_paper(slug: str) -> Dict[str, Any]:
+    """Remove a paper from user/inbox/github YAML and return the removed entry."""
+    slug = (slug or "").strip()
+    if not slug:
+        raise ValueError("slug is required")
+    for path in (USER_PATH, INBOX_PATH, GITHUB_PATH):
+        papers = _load_papers(path)
+        for idx, entry in enumerate(papers):
+            if str(entry.get("slug")) == slug:
+                removed = papers.pop(idx)
+                _write_papers(path, papers)
+                return removed
+    raise ValueError(f"paper not found in user/inbox/github: {slug}")
+
+
 def _append_drafts(path: Path, entries: List[Dict[str, Any]]) -> int:
     papers = _load_papers(path)
     slugs, urls, titles = _existing_index()
@@ -648,8 +681,10 @@ def auto_update(
             try:
                 if source == "eprint":
                     entries.extend(func(q, limit=limit, require=require))
-                else:
+                elif source == "github":
                     entries.extend(func(q, limit=limit))
+                else:
+                    entries.extend(_query_relevance(func(q, limit=limit), q))
             except Exception as exc:  # network / rate limit / HTML change
                 report["errors"].append({"source": source, "query": q, "error": str(exc)})
         entries = _filter_require(entries, require)

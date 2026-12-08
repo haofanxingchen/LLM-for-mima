@@ -30,6 +30,27 @@ def test_crypto_domain_filter():
     )
 
 
+def test_query_relevance_drops_single_generic_word():
+    entries = [
+        {"title": "Differential Cryptanalysis of PRESENT", "abstract": ""},
+        {"title": "Cryptanalysis and Improvements on Graph-based Authentication", "abstract": ""},
+    ]
+    kept = literature._query_relevance(entries, "PRESENT differential cryptanalysis")
+    assert len(kept) == 1
+    assert "PRESENT" in kept[0]["title"]
+
+
+def test_remove_paper(tmp_path, monkeypatch):
+    monkeypatch.setattr(literature, "LIT_DIR", tmp_path)
+    monkeypatch.setattr(literature, "USER_PATH", tmp_path / "user.yaml")
+    monkeypatch.setattr(literature, "INBOX_PATH", tmp_path / "inbox.yaml")
+    monkeypatch.setattr(literature, "GITHUB_PATH", tmp_path / "github.yaml")
+    entry = literature.add_paper(title="Removable Paper", year=2026)
+    removed = literature.remove_paper(entry["slug"])
+    assert removed["slug"] == entry["slug"]
+    assert literature._load_papers(tmp_path / "user.yaml") == []
+
+
 def test_promote_draft_moves_to_user_file(tmp_path, monkeypatch):
     monkeypatch.setattr(literature, "LIT_DIR", tmp_path)
     monkeypatch.setattr(literature, "USER_PATH", tmp_path / "user.yaml")

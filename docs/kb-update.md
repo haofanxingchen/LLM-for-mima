@@ -118,7 +118,7 @@ $env:GITHUB_TOKEN = "ghp_..."
 .\scripts\dev.ps1 update --source github --query "cryptanalysis SAT" --limit 10 --ingest
 ```
 
-GitHub 结果会记录 stars、更新时间、许可证和 topics，方便判断是否值得接入。低星/无许可证仓库也会作为 draft 进入 `github.yaml`，需要人工筛选；当前保留的示例是 `kste/cryptosmt`、`cryptolu/sparkle` 与 `hadipourh/zeroplus`。
+GitHub 结果会记录 stars、更新时间、许可证和 topics，方便判断是否值得接入。低星/无许可证仓库也会作为 draft 进入 `github.yaml`，需要人工筛选；当前保留的示例包括 `kste/cryptosmt`、`cryptolu/sparkle`、`hadipourh/zeroplus`，以及 PRESENT/GIFT 的 SAT/神经差分分析仓库。
 
 ## 4. 定时自动更新
 
@@ -152,6 +152,14 @@ schtasks /Create /SC DAILY /TN "SymAgent-KB-Update" /TR "powershell -NoProfile -
 ```
 
 `paper-promote` 会把条目从 `inbox.yaml` / `github.yaml` 移到 `user.yaml`，并更新分类与状态；如果条目已经在 `user.yaml`，则原地更新。
+
+删掉误采集的条目：
+
+```powershell
+.\scripts\dev.ps1 paper-remove --slug arxiv-2402-15779 --ingest
+```
+
+它会同时删除 YAML 条目与 SQLite 中的记录，避免 `ingest` 后残留。
 
 ## 6. 去重与排序
 

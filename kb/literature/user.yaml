@@ -59,3 +59,86 @@ papers:
   - journal-article
   status: indexed
   notes: Crossref DOI 元数据草稿；需人工分类与核验。
+- slug: eprint-2026-2999
+  title: Evaluating CNF/SMT Encodings for SAT-Based Differential Cryptanalysis of
+    Lightweight Block Ciphers
+  authors: Marzieh Vahid Dastjerdi, Majid Rahimi, Iman Mirzaali Mazandarani, Sadegh
+    Sadeghi
+  year: 2026
+  venue: ePrint 2026/2999
+  category: '1.1'
+  subcategory: A
+  abstract: "This study evaluates three encoding methods for automated differential\
+    \ cryptanalysis: (1) SMT formulations (using CVC), (2) standard CNF, and (3) size-optimized\
+    \ CNF (via Logic Friday). We assess these using four SAT/SMT solver types: single-core\
+    \ (CryptoMiniSat-v5, CaDiCaL), multi-core (Treengeling), and massively parallel\
+    \ Mallob—novel to cryptanalysis. Encoding-solver combinations are tested on seven\
+    \ lightweight block ciphers representing distinct design philosophies: SPECK-32\
+    \ and\r\nCHAM-64..."
+  url: https://eprint.iacr.org/2026/2999
+  file_path: null
+  tags:
+  - eprint
+  status: indexed
+  notes: 由 SymAgent 自动更新生成；更新时间 2026-11-23，需人工分类与核验。
+- slug: openalex-differential-cryptanalysis-of-present-like-cipher
+  title: Differential cryptanalysis of PRESENT-like cipher
+  authors: Guoqiang Liu, Chenhui Jin
+  year: 2014
+  venue: Designs Codes and Cryptography
+  category: '1.1'
+  subcategory: A
+  abstract: ''
+  url: https://doi.org/10.1007/s10623-014-9965-1
+  file_path: null
+  tags:
+  - openalex
+  - Impossible differential cryptanalysis
+  - Boomerang attack
+  - Block cipher
+  - Differential cryptanalysis
+  - Linear cryptanalysis
+  - Higher-order differential cryptanalysis
+  status: indexed
+  notes: OpenAlex 自动检索草稿；引用数 14；需人工分类与核验。
+- slug: eprint-2026-2973
+  title: 'A Core-Spectral Theory of Differential Hull Clustering in Nibble SPNs: Improved
+    Differential Distinguishers for CRAFT'
+  authors: Weipeng Yu
+  year: 2026
+  venue: ePrint 2026/2973
+  category: '1.1'
+  subcategory: A
+  abstract: 'Differential hull clustering, i.e., the phenomenon that the differential
+    probability of a cipher can exceed its best single trail by many orders of magnitude,
+    has long been observed, but a structural explanation of where the clustering comes
+    from has been missing. This paper gives such an explanation for four-bit nibble
+    SPNs: the core-restricted clustering gap is governed by the recurrent cores of
+    the round function, i.e. the irreducible recurrent components of the differential
+    transition....'
+  url: https://eprint.iacr.org/2026/2973
+  file_path: null
+  tags:
+  - eprint
+  status: indexed
+  notes: 由 SymAgent 自动更新生成；更新时间 2026-11-23，需人工分类与核验。
+- slug: openalex-improved-related-key-differential-cryptanalysis-on-gift
+  title: Improved (Related-key) Differential Cryptanalysis on GIFT
+  authors: Fulei Ji, Wentao Zhang, Chunning Zhou, Tianyou Ding
+  year: 2021
+  venue: Lecture notes in computer science
+  category: '1.1'
+  subcategory: A
+  abstract: ''
+  url: https://doi.org/10.1007/978-3-030-81652-0_8
+  file_path: null
+  tags:
+  - openalex
+  - Key (lock)
+  - Computer science
+  - Differential (mechanical device)
+  - Boomerang attack
+  - Key space
+  - Linear cryptanalysis
+  status: indexed
+  notes: OpenAlex 自动检索草稿；引用数 26；需人工分类与核验。
