@@ -23,13 +23,13 @@ papers         159
 attacks        136
 code_templates 25
 test_vectors   38
-tasks          64
+tasks          65
 verified ciphers 12
 verified vectors 38
 
-backends: 3/17 available, 3 implemented
+backends: 4/17 available, 4 implemented
 validate: 0 errors, 58 warnings
-latest experiment: #2 present-differential-... completed best_round=2
+latest experiment: #5 present-differential-... completed best_round=5 (CP-SAT, 2^-20)
 ```
 
 一键查看：
@@ -51,7 +51,7 @@ chcp 65001
 | 标准/规范 | `kb/standards/standards.yaml` | 38 条（FIPS/GB/ISO/RFC/3GPP/eSTREAM/设计规范） |
 | 最佳攻击基准 | `kb/benchmarks/collected.yaml` | 136 条；81 条已核验 |
 | 自动化代码模板 | `kb/code/templates.yaml` | 25 条（CryptoSMT/CLAASP/PySAT/Datasette/Zotero/AlphaEvolve 等） |
-| 任务看板 | `kb/tasks.yaml` | 64 项 |
+| 任务看板 | `kb/tasks.yaml` | 65 项 |
 
 ### 3.2 参考算法实现
 
@@ -69,11 +69,17 @@ chcp 65001
 
 ### 3.3 自动分析
 
-- **PRESENT 差分特征搜索**：`analysis/present_diff.py`
-  - SAT + 加权偏 MaxSAT（PySAT/RC2）；
+- **PRESENT 差分特征搜索**：
+  - `analysis/present_diff.py`：SAT + 加权偏 MaxSAT（PySAT/RC2）；
+  - `analysis/present_cpsat.py`：OR-Tools CP-SAT 独立模型；
   - 目标函数：最小活跃 S 盒 / 最小权重；
   - 输出逐轮差分路径；
   - **独立复核**：重算 DDT 概率、pLayer、轮边界。
+  - 5 轮实测：CP-SAT 约 9s 求到 2^-20，SAT 在 30s 超时；两者 1–4 轮结果一致。
+- **SPECK ARX 分析**：`analysis/arx.py`
+  - 模加 XOR 差分概率的精确 carry DP；
+  - SPECK 差分轨迹 stochastic beam search；
+  - **独立复核**：重算每轮模加概率和轮边界。
 - **方法矩阵**：`analysis/registry.py`
 - **外部后端注册表**：`analysis/backends.py`（检测 PySAT/OR-Tools/Z3/CLAASP/CryptoSMT/zeroPlusPlus 等）
 
@@ -124,7 +130,7 @@ symagent/
 │  │  └─ curated-2026.yaml       # 2026 新文献（含 LLM 自动分析）
 │  ├─ benchmarks/collected.yaml  # 136 条攻击记录
 │  ├─ code/templates.yaml        # 25 个代码/工具模板
-│  └─ tasks.yaml                 # 64 项任务
+│  └─ tasks.yaml                 # 65 项任务
 ├─ src/symagent/
 │  ├─ ciphers/                   # AES/DES/SM4/SPECK/SIMON/PRESENT/Hash
 │  ├─ analysis/                  # present_diff, registry, backends
@@ -156,6 +162,7 @@ symagent/
 | `docs/standards.md` | 38 条标准/规范说明 |
 | `docs/sbox-report.md` | 9 个 S 盒逆表/DDT/LAT/DU |
 | `docs/test-vectors.md` | 38 组测试向量 |
+| `docs/engine-comparison.md` | SAT vs CP-SAT 交叉验证与性能对比 |
 | `docs/related-platforms.md` | 同方向平台/成果对比 |
 | `docs/integrations.md` | Datasette/Zotero/arxiv/CLAASP 接入 |
 | `docs/thesis-outline.md` | 论文提纲（有结果/无结果两套） |
@@ -173,6 +180,9 @@ chcp 65001
 .\scripts\dev.ps1 datasette       # SQL 探索 :8001
 .\scripts\dev.ps1 mcp             # MCP stdio server
 .\scripts\dev.ps1 arx --variant SPECK32/64 --rounds 5 --beam 20 --candidates 80
+symagent search --cipher present --rounds 5 --engine cpsat --timeout 60
+symagent compare --max-rounds 5 --timeout 30
+symagent research --cipher present --max-rounds 5 --engine cpsat --timeout 60
 .\scripts\dev.ps1 find "PRESENT linear"
 .\scripts\dev.ps1 standards --algorithm SM4
 .\scripts\dev.ps1 sbox
@@ -224,10 +234,10 @@ python scripts\search_eprint.py "SM4 linear" --limit 8 --require SM4 --append-dr
 
 | 后端 | 状态 | 用途 |
 | --- | --- | --- |
-| PySAT | ✅ implemented | 当前 PRESENT SAT |
+| PySAT | ✅ implemented | PRESENT SAT（`--engine sat`） |
+| OR-Tools | ✅ implemented | PRESENT CP-SAT（`--engine cpsat`）；MILP 凸包待接 |
 | Datasette | ✅ implemented | SQL 探索/CSV |
 | Python | ✅ implemented | 运行时 |
-| OR-Tools | ⬜ planned | MILP/CP |
 | Z3 | ⬜ planned | SMT/ARX |
 | MiniZinc | ⬜ planned | CP |
 | CryptoSMT | 🟡 candidate | SAT/SMT 差分/线性 |
@@ -287,8 +297,8 @@ docs/related-platforms.md
 
 ### 代码
 
-- PRESENT 差分 SAT 是完整闭环；SPECK 已有“精确模加差分概率 + beam search”基线，但还没有精确 SAT/MILP 最优搜索；
-- ARX 精确 SAT/MILP、MILP 凸包、CP 模板未实现；
+- PRESENT 差分已有 SAT + CP-SAT 双后端完整闭环；SPECK 已有“精确模加差分概率 + beam search”基线，但还没有精确 SAT/MILP 最优搜索；
+- ARX 精确 SAT/MILP、MILP 凸包、MiniZinc 模板未实现；
 - 流密码/Hash 自动分析未实现；
 - 密钥恢复自动化未实现；
 - 智能体在线模式未实测；
@@ -303,7 +313,7 @@ docs/related-platforms.md
 
 1. **测试向量批量补全**：剩余 ~30 个算法各补 2 组；
 2. **ARX 精确 SAT/MILP 模型**：在现有模加差分概率 + beam search 基线上做最优搜索；
-3. **MILP 凸包 + OR-Tools**：PRESENT/AES 活跃 S 盒；
+3. **MILP 凸包 + OR-Tools**：在已有 CP-SAT 基础上补 MILP 凸包，做 PRESENT/AES 活跃 S 盒；
 4. **概率/相关/积分平衡比特**：至少覆盖高频算法；
 5. **CryptanalysisBench 安全游戏适配**；
 6. **AlphaEvolve 式生成-评分-进化循环**；

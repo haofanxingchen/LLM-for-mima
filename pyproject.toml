@@ -14,6 +14,7 @@ dependencies = [
   "requests>=2.31",
   "rich>=13.0",
   "python-sat>=1.8",
+  "ortools>=9.10",
   "pycryptodome>=3.20",
 ]
 

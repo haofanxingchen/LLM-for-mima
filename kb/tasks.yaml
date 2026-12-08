@@ -445,6 +445,14 @@ tasks:
     status: done
     deliverable: "src/symagent/analysis/arx.py, symagent arx"
     notes: "carry DP 精确计算模加 XOR 差分概率；SPECK 差分轨迹 stochastic beam search + 独立复核。"
+  - slug: platform-21
+    title: OR-Tools CP-SAT 后端与 SAT 交叉验证
+    module: platform
+    category: 自动求解
+    priority: P0
+    status: done
+    deliverable: "src/symagent/analysis/present_cpsat.py, --engine cpsat"
+    notes: "PRESENT 差分特征的独立 CP-SAT 模型；1–4 轮与 SAT 结果一致，5 轮 CP-SAT 约 9s 求得 2^-20，SAT 30s 超时。含 symagent compare 与 docs/engine-comparison.md。"
 
   # ---------- 论文与评测 ----------
   - slug: thesis-01

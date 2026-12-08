@@ -12,7 +12,7 @@
 | **Grain of Salt** | 流密码 SAT | Grain/Trivium 等 SAT 实例生成 | 补流密码分析模块 |
 | **zeroPlusPlus / zeroplus** | CP/SAT 工具 | 积分、不可能差分、零相关区分器与 partial-sum 密钥恢复 | 与 ePrint 2023/1701 配套；可做 CP 后端 |
 | **SAND-Trail-Search** | 轨迹搜索 | 差分/线性轨迹自动搜索框架 | 可做轨迹搜索后端 |
-| **SAT/MILP 生态** | 求解器 | CryptoMiniSat、CaDiCaL、Kissat、Gurobi、SCIP、OR-Tools | 平台已用 PySAT；MILP/CP 待接 |
+| **SAT/MILP 生态** | 求解器 | CryptoMiniSat、CaDiCaL、Kissat、Gurobi、SCIP、OR-Tools | 平台已用 PySAT + OR-Tools CP-SAT；MILP 待接 |
 
 **共同点**：它们强在“建模/求解”，弱在“知识管理、实验记录、独立复核、跨方法比较”。SymAgent 的差异点是后者。
 
@@ -34,9 +34,9 @@
 | --- | --- | --- | --- | --- |
 | 知识库 | 无/弱 | 有检索，但非结构化 | 任务内嵌 | **结构化四大子库 + 标准库** |
 | 算法参数 | 需手工输入/脚本 | 依赖环境 | 任务内置 | **42 个算法档案 + 测试向量** |
-| 求解器 | 强 | 强（LLM 生成程序） | 安全游戏 | SAT 已实现；MILP/CP 待接 |
+| 求解器 | 强 | 强（LLM 生成程序） | 安全游戏 | SAT + CP-SAT 已实现；MILP/ARX 精确模型待接 |
 | 实验记录 | 无 | 部分 | Harbor trace | **SQLite 实验/运行/结果/事件** |
-| 复核 | 部分 | 依赖评分器 | 游戏验证 | **DDT/pLayer 独立复核** |
+| 复核 | 部分 | 依赖评分器 | 游戏验证 | **DDT/pLayer/模加概率独立复核** |
 | 智能体 | 无 | 有 | 有 | 有（离线 + 在线骨架） |
 | 标准/规范 | 无 | 无 | 无 | **38 条标准/规范** |
 | 开源 | 是 | 部分/否 | 是（MIT） | 是（本项目） |
@@ -68,10 +68,10 @@
 ## 5. 本平台的差异化
 
 1. **结构化知识库**：不是 RAG 一堆 PDF，而是算法/标准/攻击/代码四类结构化表；
-2. **可复核实验**：每条结果有 DDT/pLayer 复核、运行 JSON、事件日志；
+2. **可复核实验**：每条结果有 DDT/pLayer/模加概率复核、运行 JSON、事件日志；
 3. **可比较基准**：136 条攻击记录、统一 2^x 复杂度口径；
 4. **标准库**：38 条 FIPS/GB/ISO/RFC/设计规范，回答“算法由什么定义”；
-5. **可扩展求解器**：SAT 已跑通，MILP/CP/ARX 有明确适配点；
+5. **可扩展求解器**：SAT + CP-SAT 已跑通，MILP/ARX 精确模型有明确适配点；
 6. **MCP/Agent 友好**：可被 OpenCode/Codex/KryptoPilot 类智能体直接调用。
 
 ## 6. 结论

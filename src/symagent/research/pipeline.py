@@ -100,13 +100,13 @@ def _benchmark_comparison(conn: sqlite3.Connection, cipher_slug: str, method: st
 def run_experiment(conn: sqlite3.Connection, cipher_slug: str, method: str = "differential",
                    max_rounds: int = 4, objective: str = "weight", timeout: float = 30.0,
                    variant: Optional[str] = None, name: Optional[str] = None,
-                   verbose: int = 0) -> Dict[str, Any]:
+                   verbose: int = 0, engine: str = "auto") -> Dict[str, Any]:
     cfg = load_config()
     if not variant and cipher_slug.lower() == "speck":
         variant = "SPECK32/64"
     exp = create_experiment(
         conn, cipher_slug, method, max_rounds, objective=objective, variant=variant, name=name,
-        config={"timeout": timeout, "objective": objective, "max_rounds": max_rounds},
+        config={"timeout": timeout, "objective": objective, "max_rounds": max_rounds, "engine": engine},
     )
     exp_id = int(exp["id"])
     artifact_dir = DATA_DIR / "artifacts" / exp["slug"]
@@ -123,7 +123,7 @@ def run_experiment(conn: sqlite3.Connection, cipher_slug: str, method: str = "di
         record_event(conn, exp_id, "executor", f"开始搜索 {r} 轮差分特征（timeout={timeout}s）")
         conn.commit()
         try:
-            extra = {"verbose": verbose}
+            extra = {"verbose": verbose, "engine": engine}
             if cipher_slug.lower() == "speck":
                 extra["variant"] = variant
             result = run_search(cipher_slug, method, r, objective=objective, timeout=timeout, **extra)

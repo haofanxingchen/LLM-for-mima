@@ -16,6 +16,14 @@ def methods() -> List[Dict[str, str]]:
             "description": "XOR differential characteristic search via weighted partial MaxSAT (PySAT/RC2).",
         },
         {
+            "cipher": "present",
+            "method": "differential",
+            "engine": "cpsat",
+            "objective": "weight|active",
+            "status": "implemented",
+            "description": "Independent OR-Tools CP-SAT model over the same DDT/pLayer encoding; used for cross-checking.",
+        },
+        {
             "cipher": "speck",
             "method": "differential",
             "engine": "arx-dp-beam",
@@ -38,7 +46,20 @@ def run_search(cipher: str, method: str, rounds: int, objective: str = "weight",
                timeout: float = 60.0, **kwargs: Any) -> Dict[str, Any]:
     cipher = cipher.lower()
     method = method.lower()
+    engine = str(kwargs.pop("engine", "auto")).lower()
     if cipher == "present" and method == "differential":
+        if engine in ("cpsat", "cp-sat", "ortools"):
+            from . import present_cpsat
+
+            return present_cpsat.search(
+                rounds,
+                objective=objective,
+                timeout=timeout,
+                workers=int(kwargs.pop("workers", 8)),
+                verbose=int(kwargs.pop("verbose", 0)),
+            ).as_dict()
+        if engine not in ("auto", "sat", "pysat", "rc2", "maxsat"):
+            raise NotImplementedError(f"unsupported PRESENT engine: {engine}")
         return present_diff.search(rounds, objective=objective, timeout=timeout, **kwargs).as_dict()
     if cipher == "speck" and method == "differential":
         from . import arx

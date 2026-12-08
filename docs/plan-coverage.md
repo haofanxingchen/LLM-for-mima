@@ -11,7 +11,7 @@
 | 子库一：文献与方法论 | A–K 类文献、综述、教材 | 159 条文献/来源，A–K 全部有条目 | ✅/🟡 |
 | 子库二：算法与组件参数 | 四类算法规范 + S 盒/线性层/测试向量 | 42 个算法档案、38 条标准/规范 | ✅/🟡 |
 | 子库三：最佳攻击基准 | 区分器、密钥恢复、Hash 攻击表 | 136 条攻击记录、81 条已核验 | ✅/🟡 |
-| 子库四：自动化建模与代码 | MILP/SAT/SMT/CP 模板与仓库 | PRESENT SAT 已实现；MILP/CP 只有条目 | 🟡 |
+| 子库四：自动化建模与代码 | MILP/SAT/SMT/CP 模板与仓库 | PRESENT SAT + CP-SAT 已实现；SPECK ARX 基线；MILP 只有条目 | ✅/🟡 |
 | 平台工程 | 数据库、检索、实验流水线、面板、智能体 | 全部可运行 | ✅ |
 | 标准文档库 | FIPS/GB/ISO/RFC/设计规范 | 38 条，部分链接待补 | ✅/🟡 |
 
@@ -25,6 +25,8 @@
 - 批量补 Hash 测试向量（MD5/SHA-1/SHA-256/SHA-512/SM3/SHA3/SHAKE），并实现 Hash/DES/SIMON 校验适配器；当前 38/38 组向量全部通过。
 - 新增同方向平台调研 `docs/related-platforms.md`：CryptoSMT/CLAASP/YAARX/zeroPlusPlus/AlphaEvolve/KryptoPilot/CryptanalysisBench/ACTS。
 - 新增 ARX 分析：模加 XOR 差分概率的精确 carry DP + SPECK 差分轨迹 beam search（`symagent arx`），带独立复核。
+- 新增 OR-Tools CP-SAT 后端：PRESENT 差分特征改用独立 CP 模型（`--engine cpsat`），1–4 轮与 SAT 一致，5 轮约 9s 求得 2^-20。
+- 新增 `symagent compare` 与 `docs/engine-comparison.md`：SAT/CP-SAT 逐轮交叉验证，1–4 轮完全一致，5 轮 CP-SAT 胜出。
 
 ## 2. 模块一：文献 A–K
 
@@ -92,11 +94,11 @@
 | --- | --- | --- |
 | MILP：DDT/LAT 凸包、差分/线性/不可能/可分性 | 只有论文/工具条目；无实际凸包脚本 | 🟡 |
 | SAT/SMT：ARX 模加、SPN/Feistel 比特级 | PRESENT SAT 已实现；ARX 已实现模加差分精确概率 + SPECK beam search；精确 SAT/MILP 待补 | ✅/🟡 |
-| CP：MiniZinc/OR-Tools、综合工具 | 只有条目/文档 | 🟡 |
+| CP：MiniZinc/OR-Tools、综合工具 | OR-Tools CP-SAT 已接入 PRESENT 差分特征（`--engine cpsat`）；MiniZinc 待接 | ✅/🟡 |
 | Hash 模差分/消息修改/MitM | 只有文献条目 | ⬜/🟡 |
 | 代码仓库 README/commit/运行说明 | `kb/code/templates.yaml` 有仓库信息 | ✅/🟡 |
 
-**最明显的缺口**：MILP 凸包脚本、ARX 精确 SAT/MILP 模型、CP 模板还没有可执行代码。当前有 PRESENT 差分 SAT 完整闭环 + SPECK 差分 DP/beam 基线。
+**最明显的缺口**：MILP 凸包脚本、ARX 精确 SAT/MILP 模型、MiniZinc 模板还没有可执行代码。当前有 PRESENT 差分 SAT + CP-SAT 双后端完整闭环 + SPECK 差分 DP/beam 基线。
 
 ## 6. 标准文档库
 

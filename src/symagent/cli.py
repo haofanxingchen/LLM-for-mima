@@ -325,11 +325,64 @@ def _print_search(result: Dict[str, Any]) -> None:
 
 
 def cmd_search(args: argparse.Namespace) -> int:
-    result = run_search(args.cipher, args.method, args.rounds, objective=args.objective, timeout=args.timeout)
+    result = run_search(
+        args.cipher,
+        args.method,
+        args.rounds,
+        objective=args.objective,
+        timeout=args.timeout,
+        engine=args.engine,
+    )
     _print_search(result)
     if args.json:
         print(json.dumps(result, ensure_ascii=False, indent=2))
     return 0 if result.get("status") in ("optimal", "feasible", "heuristic") else 2
+
+
+def cmd_compare(args: argparse.Namespace) -> int:
+    if args.cipher.lower() != "present":
+        print("目前 compare 只支持 PRESENT（SAT vs CP-SAT）")
+        return 1
+    rows = []
+    for r in range(1, args.max_rounds + 1):
+        row: Dict[str, Any] = {"rounds": r}
+        for engine in ("sat", "cpsat"):
+            try:
+                result = run_search(
+                    args.cipher,
+                    args.method,
+                    r,
+                    objective=args.objective,
+                    timeout=args.timeout,
+                    engine=engine,
+                )
+                row[engine] = {
+                    "status": result.get("status"),
+                    "probability_log2": result.get("probability_log2"),
+                    "active_sboxes": result.get("active_sboxes"),
+                    "seconds": result.get("solve_seconds"),
+                }
+            except Exception as exc:  # pragma: no cover - defensive
+                row[engine] = {"status": "error", "message": str(exc)}
+        rows.append(row)
+        sat = row.get("sat") or {}
+        cp = row.get("cpsat") or {}
+        agree = (
+            sat.get("status") == "optimal"
+            and cp.get("status") == "optimal"
+            and sat.get("probability_log2") == cp.get("probability_log2")
+            and sat.get("active_sboxes") == cp.get("active_sboxes")
+        )
+        row["agree"] = agree
+        print(
+            f"{r:>2} 轮  SAT: {sat.get('status'):>9} 2^({sat.get('probability_log2')}) "
+            f"{sat.get('seconds')}s  |  CP-SAT: {cp.get('status'):>9} "
+            f"2^({cp.get('probability_log2')}) {cp.get('seconds')}s  "
+            f"{'OK' if agree else 'DIFF'}"
+        )
+    if args.json:
+        print(json.dumps(rows, ensure_ascii=False, indent=2))
+    return 0 if rows and all(r.get("agree") for r in rows) else 2
 
 
 def cmd_research(args: argparse.Namespace) -> int:
@@ -343,6 +396,7 @@ def cmd_research(args: argparse.Namespace) -> int:
         timeout=args.timeout,
         variant=args.variant,
         name=args.name,
+        engine=args.engine,
     )
     print(f"实验 #{exp['id']} {exp['slug']} 状态={exp['status']}")
     best = exp.get("best_result") or {}
@@ -615,8 +669,18 @@ def build_parser() -> argparse.ArgumentParser:
     s.add_argument("--rounds", type=int, required=True)
     s.add_argument("--objective", choices=["weight", "active"], default="weight")
     s.add_argument("--timeout", type=float, default=60.0)
+    s.add_argument("--engine", default="auto", help="auto|sat|cpsat|arx-dp-beam")
     s.add_argument("--json", action="store_true")
     s.set_defaults(func=cmd_search)
+
+    cmp = sub.add_parser("compare", help="SAT 与 CP-SAT 交叉验证（PRESENT）")
+    cmp.add_argument("--cipher", default="present")
+    cmp.add_argument("--method", default="differential")
+    cmp.add_argument("--max-rounds", type=int, default=4)
+    cmp.add_argument("--objective", choices=["weight", "active"], default="weight")
+    cmp.add_argument("--timeout", type=float, default=60.0)
+    cmp.add_argument("--json", action="store_true")
+    cmp.set_defaults(func=cmd_compare)
 
     r = sub.add_parser("research", help="运行一个完整的、写入数据库的研究实验")
     r.add_argument("--cipher", default="present")
@@ -626,6 +690,7 @@ def build_parser() -> argparse.ArgumentParser:
     r.add_argument("--timeout", type=float, default=30.0)
     r.add_argument("--variant", default=None)
     r.add_argument("--name", default=None)
+    r.add_argument("--engine", default="auto", help="auto|sat|cpsat|arx-dp-beam")
     r.set_defaults(func=cmd_research)
 
     e = sub.add_parser("experiments", help="列出实验")

@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import json
 from typing import Any, Dict, List, Optional
 
 
@@ -20,8 +21,13 @@ def experiment_markdown(experiment: Dict[str, Any], runs: List[Dict[str, Any]],
     lines.append("")
     lines.append("| 字段 | 值 |")
     lines.append("| --- | --- |")
+    try:
+        config = json.loads(experiment.get("config_json") or "{}")
+    except (TypeError, ValueError):
+        config = {}
     for key in ("slug", "cipher_slug", "variant", "method", "objective", "target_rounds", "status", "started_at", "finished_at"):
         lines.append(f"| {key} | {_fmt(experiment.get(key))} |")
+    lines.append(f"| engine | {_fmt(config.get('engine', 'auto'))} |")
     lines.append("")
     lines.append("## 2. 搜索记录")
     lines.append("")

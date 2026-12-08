@@ -54,8 +54,8 @@ SymAgent 要解决的不是“单次跑一个脚本”，而是让对称密码�
 ### 2.3 求解层
 
 - `analysis/registry.py` 是方法矩阵：`(cipher, method) -> engine`；
-- 已实现：`present/differential`（SAT + MaxSAT）；
-- 计划：`speck/differential`（ARX 模加约束）、`present/linear`、`present/integral`、`aes/differential`、Hash 模差分；
+- 已实现：`present/differential`（SAT + MaxSAT，`--engine sat`）、`present/differential`（OR-Tools CP-SAT，`--engine cpsat`）、`speck/differential`（精确模加差分概率 + beam search）；
+- 计划：`present/linear`、`present/integral`、`aes/differential`、Hash 模差分；
 - 每个搜索返回统一结构：轮数、状态、活跃 S 盒、概率、输入/输出差分、逐轮路径、耗时、消息。
 
 ### 2.4 编排层

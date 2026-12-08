@@ -59,8 +59,8 @@ def list_backends() -> List[Backend]:
     ))
     out.append(Backend(
         "ortools", "MILP/CP", _module("ortools"),
-        "Python module ortools", "planned",
-        "MILP/CP 后端候选；安装后可接 DDT/LAT 凸包与 CP 模型。",
+        "Python module ortools", "implemented",
+        "PRESENT 差分特征的 CP-SAT 后端已接入（`--engine cpsat`）；MILP 凸包待接。",
         "https://github.com/google/or-tools",
     ))
     out.append(Backend(
