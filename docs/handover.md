@@ -391,6 +391,8 @@ docs/related-platforms.md
 ## 12. Git 提交记录（最近）
 
 ```text
+c0a52e3 fix(kb): clean promoted paper notes
+b1f1112 docs: update handover commit history
 747cc52 data(kb): add SKINNY, SM4 and Ascon literature from official sources
 8385c44 docs: update handover commit history
 486f93b feat(kb): add ingest --prune and tighten arXiv relevance
