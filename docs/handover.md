@@ -361,13 +361,14 @@ docs/related-platforms.md
 ## 12. Git 提交记录（最近）
 
 ```text
+edc60f2 feat(analysis): support fixed input/output differences in CP-SAT
+8817ce1 feat(analysis): add PRESENT linear characteristic search
+7ab4122 feat(analysis): add OR-Tools CP-SAT backend and engine cross-validation
+fb42002 fix(research): make experiment pipeline and reports work for SPECK/ARX
+6bb0ea4 feat(analysis): add ARX modular-addition DP and SPECK beam search
+077be6e docs: add handover guide and external backend registry
 652a77d feat: add SIMON implementation and related auto-research platform survey
 2a34fea feat(kb): add hash/DES verification and 37 test vectors
-a0a9562 feat(kb): fill missing algorithms, standards links, S-box analysis and plan coverage
-f75e6e9 feat(kb): add standards library and curate ePrint inbox into A-K
-9761292 feat(platform): integrate Datasette, benchmark filters, ePrint inbox
-1eeed1d feat(search): add FTS5 search, validation, ePrint harvester and integrations
-d8a7293 feat(kb): verify key attacks, add distinguisher metrics and fill SPECK/SM4/PRESENT gaps
 ```
 
 ## 13. 给接手的 AI 的上下文
@@ -391,6 +392,8 @@ chcp 65001
 
 当前最安全、收益最高的任务是：
 
-> **继续补测试向量 + 补 ARX 精确 SAT/MILP 模型**。
+> **继续补测试向量（数据质量）+ 补 MILP 凸包 / ARX 精确模型**。
+>
+> 如果要做“平台亮点”，优先接 CryptanalysisBench 的安全游戏或 AlphaEvolve 式生成-评分循环。
 
 不要先做大重构；平台骨架已经能跑，优先补数据和求解器覆盖。

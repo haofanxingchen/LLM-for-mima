@@ -1,5 +1,7 @@
 # 自动研究循环设计
 
+> 注：本文是早期设计稿。当前实现已扩展到 PRESENT 差分 SAT/CP-SAT、PRESENT 线性 CP-SAT、SPECK ARX DP/beam；现状与命令以 [`handover.md`](handover.md) 为准。
+
 ## 1. 什么是“自动研究”
 
 在本项目里，自动研究不是“让 LLM 写一篇论文”，而是：
