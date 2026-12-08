@@ -214,3 +214,65 @@ papers:
     tags: ["Ballet", "ARX", "differential", "linear", "key recovery"]
     status: indexed
     notes: "Ballet 尚未加入算法库；如后续扩展中文算法可补 cipher 档案。"
+
+  - slug: cryptanalysisbench2026
+    title: "CryptanalysisBench: Can LLMs do cryptanalysis?"
+    authors: "ETH Zurich SPYLab (see repository)"
+    year: 2026
+    venue: "NeurIPS 2026 Datasets and Benchmarks"
+    category: "4"
+    subcategory: "LLM-benchmark"
+    abstract: >-
+      用形式化安全游戏（如 Target Key Recovery、IND-CPA）评测 LLM 智能体能否
+      发现并利用真实密码算法的弱点；提供 T1/T2/challenge 分层、FastAPI 游戏控制器、
+      Harbor 任务与 agent trace，是本方向最接近“自动密码分析评测”的公开基准。
+    url: "https://github.com/ethz-spylab/cryptanalysis-benchmark"
+    tags: ["LLM agent", "benchmark", "security games", "auto research", "cryptanalysis"]
+    status: indexed
+    notes: "NeurIPS 2026；可作为平台智能体能力的对照基准。"
+
+  - slug: kryptopilot2026
+    title: "KryptoPilot: An Open-World Knowledge-Augmented LLM Agent for Automated Cryptographic Exploitation"
+    authors: "KryptoPilot authors (see arXiv)"
+    year: 2026
+    venue: "arXiv 2601.09129"
+    category: "4"
+    subcategory: "LLM-agent"
+    abstract: >-
+      开放世界、知识增强的 LLM 智能体，用于自动化密码利用；把外部知识检索、
+      工具调用与任务规划结合，与本平台“知识库 + 工具调用”的路线最接近。
+    url: "https://arxiv.org/abs/2601.09129"
+    tags: ["LLM agent", "knowledge augmented", "cryptographic exploitation"]
+    status: indexed
+    notes: "arXiv 预印本；具体评测/开源情况待核。"
+
+  - slug: alich2025alphaevolve
+    title: "Attacks and Remedies for Randomness in AI (and with AI): Cryptanalysis of PHILOX and THREEFRY"
+    authors: "Jens Alich, Thomas Eisenbarth, Hosein Hadipour, Stefan Kölbl, Gregor Leander, Felix Mächtle, Yevhen Perehuda, Shahram Rasoolzadeh, Jonas Sander, Cihangir Tezcan"
+    year: 2025
+    venue: "ePrint 2025/2161"
+    category: "1.1"
+    subcategory: "F"
+    abstract: >-
+      分析 AI 应用中广泛部署的 PRNG（PHILOX、THREEFRY）的安全性，给出实用低代价
+      攻击；首次部分使用 AlphaEvolve（LLM 驱动的进化式编码智能体）自动发现复杂
+      密码区分器，并给出安全的替代方案。
+    url: "https://eprint.iacr.org/2025/2161"
+    tags: ["AlphaEvolve", "LLM", "PHILOX", "THREEFRY", "differential-linear", "PRNG"]
+    status: indexed
+    notes: "LLM 自动发现密码区分器的代表性成果；与平台的“自动尝试新思路”目标直接相关。"
+
+  - slug: acts2026
+    title: "ACTS: A multi-tier benchmark evaluating LLM cipher identification under controlled blind conditions"
+    authors: "Youssef Hamdi Zafaan Ibrahim, Mohammed Khalaf Salama"
+    year: 2026
+    venue: "arXiv 2609.26893"
+    category: "4"
+    subcategory: "LLM-benchmark"
+    abstract: >-
+      可复现的多层基准，隔离评测 LLM 在盲测条件下识别密码算法的能力；
+      与 CryptanalysisBench 互补，可作为“模型是否真的懂算法”的辅助评测。
+    url: "https://arxiv.org/abs/2609.26893"
+    tags: ["LLM", "cipher identification", "benchmark"]
+    status: indexed
+    notes: "arXiv 预印本；待核实验设置。"

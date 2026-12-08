@@ -388,12 +388,13 @@ papers:
     tags: ["ARX", "modular addition", "differential probability"]
     status: seed
   - slug: bellini2023claasp
-    title: "CLAASP: A Cryptographic Library for the Automated Analysis of Symmetric Primitives"
-    authors: "Emanuele Bellini, et al."
+    title: "CLAASP: a Cryptographic Library for the Automated Analysis of Symmetric Primitives"
+    authors: "Emanuele Bellini, David Gerault, Juan Grados, Yun Ju Huang, Mohamed Rachidi, Sharwan Tiwari, Rusydi H. Makarim"
     year: 2023
-    venue: "SAC 2023"
+    venue: "ePrint 2023/622 / SAC 2023"
     category: "4"
     subcategory: "tool"
-    tags: ["CLAASP", "MILP", "SAT", "SMT", "CP"]
-    status: seed
-    notes: "作者列表与正式出处待核验。"
+    tags: ["CLAASP", "MILP", "SAT", "SMT", "CP", "automated analysis"]
+    status: verified
+    url: "https://eprint.iacr.org/2023/622"
+    notes: "从 DAG 组件描述自动生成评估代码、统计测试、SAT/SMT/CP/MILP 模型；GPLv3，依赖 SageMath。"

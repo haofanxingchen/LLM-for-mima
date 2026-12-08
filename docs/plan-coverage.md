@@ -8,7 +8,7 @@
 
 | 模块 | 要求 | 当前 | 状态 |
 | --- | --- | --- | --- |
-| 子库一：文献与方法论 | A–K 类文献、综述、教材 | 155 条文献/来源，A–K 全部有条目 | ✅/🟡 |
+| 子库一：文献与方法论 | A–K 类文献、综述、教材 | 159 条文献/来源，A–K 全部有条目 | ✅/🟡 |
 | 子库二：算法与组件参数 | 四类算法规范 + S 盒/线性层/测试向量 | 42 个算法档案、38 条标准/规范 | ✅/🟡 |
 | 子库三：最佳攻击基准 | 区分器、密钥恢复、Hash 攻击表 | 136 条攻击记录、81 条已核验 | ✅/🟡 |
 | 子库四：自动化建模与代码 | MILP/SAT/SMT/CP 模板与仓库 | PRESENT SAT 已实现；MILP/CP 只有条目 | 🟡 |
@@ -22,7 +22,8 @@
 - 批量计算 9 个 S 盒的逆表/DDT/LAT/DU/非线性度/代数次数；修正 GIFT、RECTANGLE 的 DU 为 6。
 - 新增 SHAKE128/SHA3-384/SHAKE256/SHA3-512 最新碰撞记录、Trivium 852 轮弱密钥记录。
 - 新增算法详情页的“对应标准/规范”区域。
-- 批量补 Hash 测试向量（MD5/SHA-1/SHA-256/SHA-512/SM3/SHA3/SHAKE），并实现 Hash 校验适配器；当前 36/37 组向量通过，SIMON 待实现。
+- 批量补 Hash 测试向量（MD5/SHA-1/SHA-256/SHA-512/SM3/SHA3/SHAKE），并实现 Hash/DES/SIMON 校验适配器；当前 38/38 组向量全部通过。
+- 新增同方向平台调研 `docs/related-platforms.md`：CryptoSMT/CLAASP/YAARX/zeroPlusPlus/AlphaEvolve/KryptoPilot/CryptanalysisBench/ACTS。
 
 ## 2. 模块一：文献 A–K
 
@@ -67,7 +68,7 @@
 | DDT/LAT、差分均匀度、线性偏差、代数次数 | 9 个 S 盒已计算并写入报告；GIFT/RECTANGLE 的 DU 已修正为 6 | ✅/🟡 |
 | MDS 矩阵/本原多项式 | AES 有；其余部分 | 🟡 |
 | 比特置换/移位常数 | PRESENT pLayer 有；GIFT/SKINNY 部分 | 🟡 |
-| 官方测试向量 2–3 组 | 37 组向量；36 组通过代码校验（AES/DES/SM4/SPECK/PRESENT/MD5/SHA-1/SHA-2/SHA-3/SHAKE/SM3），SIMON 待实现 | ✅/🟡 |
+| 官方测试向量 2–3 组 | 38 组向量全部通过代码校验（AES/DES/SM4/SPECK/SIMON/PRESENT/MD5/SHA-1/SHA-2/SHA-3/SHAKE/SM3） | ✅/🟡 |
 
 **最明显的缺口**：测试向量和 S 盒逆表/DDT/LAT 的批量整理。下一步应优先补这两项。
 

@@ -37,6 +37,19 @@
 | Agent Laboratory | <https://github.com/SamuelSchmidgall/AgentLaboratory> | 文献-实验-报告三阶段 |
 | awesome-research-agents | <https://github.com/chrisliu298/awesome-research-agents> | 研究智能体索引 |
 
+## 2.5 LLM 自动密码分析 / 自动研究
+
+| 成果 | 链接 | 说明 |
+| --- | --- | --- |
+| CryptanalysisBench | <https://github.com/ethz-spylab/cryptanalysis-benchmark> | NeurIPS 2026，用安全游戏评测 LLM 智能体密码分析能力 |
+| KryptoPilot | <https://arxiv.org/abs/2601.09129> | 知识增强的 LLM 密码利用智能体 |
+| AlphaEvolve | <https://deepmind.google/blog/alphaevolve-a-gemini-powered-coding-agent-for-designing-advanced-algorithms/> | LLM 进化式编码智能体；ePrint 2025/2161 用于 PHILOX/THREEFRY 区分器 |
+| ACTS | <https://arxiv.org/abs/2609.26893> | LLM 密码识别基准 |
+| The AI Scientist | <https://github.com/SakanaAI/AI-Scientist> | 端到端自动科研流水线 |
+| Agent Laboratory | <https://github.com/SamuelSchmidgall/AgentLaboratory> | 三阶段科研助手 |
+
+详细对比见 [`related-platforms.md`](related-platforms.md)。
+
 ## 3. 经典论文（按 PDF 类别）
 
 ### 1.1-A 差分分析

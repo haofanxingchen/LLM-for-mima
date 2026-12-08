@@ -282,7 +282,7 @@ tasks:
     category: 测试
     priority: P1
     status: doing
-    notes: "已录入 37 组；36 组通过代码校验（含 Hash/MD5/SHA/SM3/SHA3/SHAKE），SIMON 待实现；其余算法待补。"
+    notes: "已录入 38 组，38 组全部通过代码校验（含 Hash/DES/SIMON）；其余约 30 个算法待补测试向量。"
   - slug: cipher-hash-impl
     title: Hash 测试向量校验适配器
     module: kb-ciphers
@@ -397,6 +397,30 @@ tasks:
     priority: P1
     status: doing
     notes: "每个外部 repo 记录版本/commit、依赖、运行命令、输出格式。"
+
+  # ---------- 相关工作与外部平台 ----------
+  - slug: research-01
+    title: 同方向自动密码分析/自动研究平台调研
+    module: related-work
+    category: 调研
+    priority: P0
+    status: done
+    deliverable: "docs/related-platforms.md"
+    notes: "已整理 CryptoSMT/CLAASP/YAARX/Grain of Salt/zeroPlusPlus/AlphaEvolve/KryptoPilot/CryptanalysisBench/ACTS。"
+  - slug: research-02
+    title: 适配 CryptanalysisBench 安全游戏
+    module: related-work
+    category: 评测
+    priority: P2
+    status: todo
+    notes: "把 TKR/IND-CPA 等游戏包装成 symagent 的评测任务；参考其 FastAPI + Harbor 结构。"
+  - slug: research-03
+    title: AlphaEvolve 式“生成-评分-进化”循环
+    module: related-work
+    category: 智能体
+    priority: P2
+    status: todo
+    notes: "LLM 生成候选区分器/建模代码 → 平台执行评分 → 保留最优；必须保留独立复核。"
 
   # ---------- 论文与评测 ----------
   - slug: thesis-01

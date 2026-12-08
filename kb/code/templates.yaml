@@ -208,3 +208,43 @@ templates:
     repo_url: "https://github.com/sand-bar/SAND-Trail-Search"
     path: "candidate"
     tags: ["trail search", "SAT", "MILP", "cryptanalysis"]
+
+  - slug: cryptanalysisbench
+    name: CryptanalysisBench
+    category: auto-research-benchmark
+    language: Python
+    solver: "harbor + LLM agents"
+    description: "NeurIPS 2026 数据集/评测：用形式化安全游戏评测 LLM 智能体能否发现并利用真实密码算法的弱点；含 T1/T2/challenge 分层与 FastAPI 游戏控制器。"
+    repo_url: "https://github.com/ethz-spylab/cryptanalysis-benchmark"
+    path: "candidate"
+    tags: ["LLM", "benchmark", "security games", "auto research"]
+
+  - slug: kryptopilot
+    name: KryptoPilot
+    category: auto-research-agent
+    language: Python
+    solver: "LLM agent"
+    description: "开放世界、知识增强的 LLM 智能体，用于自动化密码利用；与本平台最接近的“知识库 + 工具调用”路线。"
+    repo_url: "https://arxiv.org/abs/2601.09129"
+    path: "candidate"
+    tags: ["LLM agent", "knowledge augmented", "cryptographic exploitation"]
+
+  - slug: alphaevolve
+    name: AlphaEvolve
+    category: auto-research-agent
+    language: Python / Gemini
+    solver: "LLM evolutionary coding"
+    description: "LLM 驱动的进化式编码智能体；ePrint 2025/2161 首次用它自动搜索 PHILOX/THREEFRY 的密码区分器。"
+    repo_url: "https://deepmind.google/blog/alphaevolve-a-gemini-powered-coding-agent-for-designing-advanced-algorithms/"
+    path: "candidate"
+    tags: ["LLM", "evolutionary search", "cryptanalysis", "distinguisher"]
+
+  - slug: zeroplusplus
+    name: zeroPlusPlus / zeroplus
+    category: cp-sat
+    language: Python
+    solver: "SAT / CP"
+    description: "Hadipour 等人的积分/不可能差分/零相关区分器与密钥恢复搜索工具；ePrint 2023/1701 的配套实现。"
+    repo_url: "https://github.com/hadipourh/zeroplus"
+    path: "candidate"
+    tags: ["CP", "SAT", "integral", "impossible differential", "zero-correlation"]

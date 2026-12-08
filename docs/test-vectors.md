@@ -1,6 +1,6 @@
 # 测试向量清单（自动生成）
 
-> 共 37 组，已验证 36 组。由 `scripts/test_vector_report.py` 生成。
+> 共 38 组，已验证 38 组。由 `scripts/test_vector_report.py` 生成。
 
 | 算法 | 变体 | Key | Plaintext / Message | Ciphertext / Digest | 来源 | 状态 |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -34,7 +34,8 @@
 | sha512 | SHA-512/224 | `-` | `616263` | `4634270f707b6a54daae7530460842e20e37ed265ceee9a43e8924aa` | 标准 known-answer 向量（abc） | ✅ |
 | sha512 | SHA-512/256 | `-` | `-` | `c672b8d1ef56ed28ab87c3622c5114069bdd3ad7b8f9737498d0c01ecef0967a` | 标准 known-answer 向量（empty） | ✅ |
 | sha512 | SHA-512/256 | `-` | `616263` | `53048e2681941ef99b2e29b76b4c7dabe4c2d0c634fc6d46e0e2f13107e7af23` | 标准 known-answer 向量（abc） | ✅ |
-| simon | SIMON64/128 | `1b1a1918131211100b0a090803020100` | `656b696c20646e75` | `44c8fc20b9dfa07a` | NSA SIMON/SPECK implementation guide | 待核 |
+| simon | SIMON32/64 | `1918111009080100` | `65656877` | `c69be9bb` | NSA SIMON/SPECK implementation guide | ✅ |
+| simon | SIMON64/128 | `1b1a1918131211100b0a090803020100` | `656b696c20646e75` | `44c8fc20b9dfa07a` | NSA SIMON/SPECK implementation guide | ✅ |
 | sm3 | SM3-256 | `-` | `-` | `1ab21d8355cfa17f8e61194831e81a8f22bec8c728fefb747ed035eb5082aa2b` | 标准 known-answer 向量（empty） | ✅ |
 | sm3 | SM3-256 | `-` | `616263` | `66c7f0f462eeedd9d1f2d46bdc10e4e24167c4875cf2f7a2297da02b8f4ba8e0` | 标准 known-answer 向量（abc） | ✅ |
 | sm3 | SM3-256 | `-` | `61626364616263646162636461626364616263646162636461626364616263646162636461626364616263646162636461626364616263646162636461626364` | `debe9ff92275b8a138604889c18e5a4d6fdb70e5387e5765293dcba39c0c5732` | GB/T 32905-2016 标准示例（abcd × 16） | ✅ |
