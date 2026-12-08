@@ -395,6 +395,7 @@ docs/related-platforms.md
 ## 12. Git 提交记录（最近）
 
 ```text
+88ffc64 feat(research): add frontier radar and extend PRESENT CP-SAT benchmark
 37dc9b4 feat(kb): add dry-run mode for literature updates
 15839df docs: update handover commit history
 c0a52e3 fix(kb): clean promoted paper notes
