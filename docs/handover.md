@@ -392,6 +392,8 @@ docs/related-platforms.md
 ## 12. Git 提交记录（最近）
 
 ```text
+37dc9b4 feat(kb): add dry-run mode for literature updates
+15839df docs: update handover commit history
 c0a52e3 fix(kb): clean promoted paper notes
 b1f1112 docs: update handover commit history
 747cc52 data(kb): add SKINNY, SM4 and Ascon literature from official sources
