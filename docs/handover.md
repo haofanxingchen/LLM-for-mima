@@ -396,6 +396,8 @@ docs/related-platforms.md
 ## 12. Git 提交记录（最近）
 
 ```text
+8194794 docs: add extractable-results and novelty boundary summary
+3ded4eb docs: update handover commit history
 88ffc64 feat(research): add frontier radar and extend PRESENT CP-SAT benchmark
 37dc9b4 feat(kb): add dry-run mode for literature updates
 15839df docs: update handover commit history
