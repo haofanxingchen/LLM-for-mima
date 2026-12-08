@@ -84,7 +84,7 @@ $env:GITHUB_TOKEN = "ghp_..."
 .\scripts\dev.ps1 update --source github --query "cryptanalysis SAT" --limit 10 --ingest
 ```
 
-GitHub 结果会记录 stars、更新时间、许可证和 topics，方便判断是否值得接入。
+GitHub 结果会记录 stars、更新时间、许可证和 topics，方便判断是否值得接入。低星/无许可证仓库也会作为 draft 进入 `github.yaml`，需要人工筛选；当前保留的示例是 `kste/cryptosmt` 与 `cryptolu/sparkle`。
 
 ## 4. 定时自动更新
 
