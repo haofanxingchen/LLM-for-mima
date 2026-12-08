@@ -177,6 +177,7 @@ symagent/
 | `docs/kb-update.md` | 手动加论文、官方 API 自动更新、定时任务 |
 | `docs/frontier.md` | `symagent frontier` 生成的最新方向文献雷达 |
 | `docs/frontier-notes.md` | 对 2026 前沿的解读、重复风险与差异化建议 |
+| `docs/results-summary.md` | 可写成果、不可声称结论、论文题目建议 |
 | `docs/related-platforms.md` | 同方向平台/成果对比 |
 | `docs/integrations.md` | Datasette/Zotero/arxiv/CLAASP 接入 |
 | `docs/thesis-outline.md` | 论文提纲（有结果/无结果两套） |
