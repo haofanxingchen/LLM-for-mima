@@ -236,6 +236,48 @@ def ingest_tasks(conn: sqlite3.Connection) -> int:
     return count
 
 
+def prune_papers(conn: sqlite3.Connection) -> Dict[str, Any]:
+    """Delete DB papers no longer present in any literature YAML.
+
+    Papers referenced by attacks are kept, because deleting them would leave
+    dangling ``source_slug`` values.  Use this after deleting/renaming YAML
+    entries, or after removing an auto-collected draft.
+    """
+    current: set[str] = set()
+    for path in sorted((KB_DIR / "literature").glob("*.yaml")):
+        try:
+            for p in _load(path).get("papers", []):
+                if p.get("slug"):
+                    current.add(str(p["slug"]))
+        except Exception:
+            continue
+
+    referenced = {
+        str(r["source_slug"])
+        for r in query(conn, "SELECT DISTINCT source_slug FROM attacks WHERE source_slug IS NOT NULL")
+    }
+    removed: List[str] = []
+    skipped: List[str] = []
+    for row in query(conn, "SELECT slug FROM papers"):
+        slug = str(row["slug"])
+        if slug in current:
+            continue
+        if slug in referenced:
+            skipped.append(slug)
+            continue
+        conn.execute("DELETE FROM papers WHERE slug=?", (slug,))
+        removed.append(slug)
+    conn.commit()
+    if removed:
+        rebuild_search_index(conn)
+    return {
+        "removed": len(removed),
+        "skipped_referenced": len(skipped),
+        "removed_slugs": removed,
+        "skipped_slugs": skipped,
+    }
+
+
 def ingest_all(conn: sqlite3.Connection) -> Dict[str, int]:
     with conn:
         stats = {

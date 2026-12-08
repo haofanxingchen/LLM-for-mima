@@ -19,7 +19,7 @@ db:   D:\毕设相关\symagent\data\symagent.sqlite3
 
 ciphers        42
 standards      38
-papers         173
+papers         176
 attacks        136
 code_templates 25
 test_vectors   45
@@ -46,7 +46,7 @@ chcp 65001
 
 | 子库 | 位置 | 当前 |
 | --- | --- | --- |
-| 文献与方法论 | `kb/literature/` | 173 条；A–K 均有条目；支持 user/inbox/github |
+| 文献与方法论 | `kb/literature/` | 176 条；A–K 均有条目；支持 user/inbox/github |
 | 算法与组件参数 | `kb/ciphers/` | 42 个算法、S 盒/变体/部分测试向量 |
 | 标准/规范 | `kb/standards/standards.yaml` | 38 条（FIPS/GB/ISO/RFC/3GPP/eSTREAM/设计规范） |
 | 最佳攻击基准 | `kb/benchmarks/collected.yaml` | 136 条；81 条已核验 |
@@ -196,6 +196,7 @@ chcp 65001
 .\scripts\dev.ps1 inbox
 .\scripts\dev.ps1 paper-promote --slug eprint-2026-1234 --category "1.1" --subcategory "A" --ingest
 .\scripts\dev.ps1 paper-remove --slug arxiv-2402-15779 --ingest
+.\scripts\dev.ps1 ingest --prune
 .\scripts\dev.ps1 update --limit 10 --ingest
 .\scripts\update_kb.ps1 -Source github -Query "automatic cryptanalysis"
 symagent search --cipher present --rounds 5 --engine cpsat --timeout 60

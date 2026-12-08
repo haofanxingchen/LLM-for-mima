@@ -246,19 +246,29 @@ def _looks_crypto(entry: Dict[str, Any]) -> bool:
 
 
 def _query_relevance(entries: List[Dict[str, Any]], query: str) -> List[Dict[str, Any]]:
-    """Keep API hits that actually mention the query, not just one generic word."""
-    terms = {
-        t for t in re.findall(r"[a-zA-Z0-9\u4e00-\u9fff]+", query.lower())
-        if len(t) >= 4
-    }
+    """Keep API hits that actually mention the query, not just generic words.
+
+    Uppercase abbreviations (PRESENT, SM4, AES) are matched case-sensitively,
+    so the English verb "present" does not count as the cipher name.
+    """
+    terms: List[Tuple[str, str]] = []
+    for raw in re.findall(r"[a-zA-Z0-9\u4e00-\u9fff]+", query):
+        if len(raw) < 4:
+            continue
+        terms.append(("exact", raw) if raw.isupper() else ("lower", raw.lower()))
     if not terms:
         return entries
     minimum = len(terms) if len(terms) <= 3 else max(3, (len(terms) * 3 + 4) // 5)
     kept = []
     for e in entries:
-        text = ((e.get("title") or "") + " " + (e.get("abstract") or "")).lower()
+        text = (e.get("title") or "") + " " + (e.get("abstract") or "")
         words = set(re.findall(r"[a-zA-Z0-9\u4e00-\u9fff]+", text))
-        if len(terms & words) >= minimum:
+        lower = {w.lower() for w in words}
+        hits = sum(
+            1 for kind, term in terms
+            if (term in words if kind == "exact" else term in lower)
+        )
+        if hits >= minimum:
             kept.append(e)
     return kept
 
@@ -356,7 +366,7 @@ def search_crossref(query: str, limit: int = 10) -> List[Dict[str, Any]]:
     params = {
         "query": query,
         "rows": max(1, min(limit, 50)),
-        "select": "DOI,title,author,issued,published-print,published-online,container-title,URL,abstract,type",
+        "select": "DOI,title,author,issued,published-print,published-online,created,container-title,URL,abstract,type",
         "mailto": os.environ.get("CROSSREF_MAILTO", "symagent@example.org"),
     }
     resp = requests.get(url, params=params, headers=HEADERS, timeout=40)
@@ -372,11 +382,13 @@ def search_crossref(query: str, limit: int = 10) -> List[Dict[str, Any]]:
             for a in (item.get("author") or [])
         )
         year = None
-        for date_key in ("issued", "published-print", "published-online"):
+        for date_key in ("issued", "published-print", "published-online", "created"):
             parts = ((item.get(date_key) or {}).get("date-parts") or [[None]])[0]
             if parts and parts[0]:
                 year = parts[0]
                 break
+        if year is None:
+            continue
         venues = item.get("container-title") or []
         doi = item.get("DOI") or ""
         out.append(
@@ -399,8 +411,16 @@ def search_crossref(query: str, limit: int = 10) -> List[Dict[str, Any]]:
 def search_arxiv(query: str, limit: int = 10) -> List[Dict[str, Any]]:
     """Search arXiv's public Atom API (no captcha)."""
     url = "https://export.arxiv.org/api/query"
+    terms = [
+        re.sub(r"[^A-Za-z0-9]", "", t)
+        for t in query.split()
+        if re.sub(r"[^A-Za-z0-9]", "", t)
+    ]
+    search_query = "cat:cs.CR"
+    if terms:
+        search_query += " AND " + " AND ".join(f"all:{t}" for t in terms)
     params = {
-        "search_query": f"all:{query}",
+        "search_query": search_query,
         "start": 0,
         "max_results": max(1, min(limit, 50)),
         "sortBy": "relevance",

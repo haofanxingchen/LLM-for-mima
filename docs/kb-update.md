@@ -161,6 +161,14 @@ schtasks /Create /SC DAILY /TN "SymAgent-KB-Update" /TR "powershell -NoProfile -
 
 它会同时删除 YAML 条目与 SQLite 中的记录，避免 `ingest` 后残留。
 
+如果手工编辑了 YAML（比如删掉一条），可以同步清理数据库：
+
+```powershell
+.\scripts\dev.ps1 ingest --prune
+```
+
+`--prune` 会删除“YAML 中已不存在”的论文，但会跳过仍被攻击记录 `source_slug` 引用的条目。
+
 ## 6. 去重与排序
 
 - 去重范围：`kb/literature/` 下所有 `*.yaml` 的 `slug`、`url`、规范化标题；

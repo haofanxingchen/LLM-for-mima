@@ -142,3 +142,61 @@ papers:
   - Linear cryptanalysis
   status: indexed
   notes: OpenAlex 自动检索草稿；引用数 26；需人工分类与核验。
+- slug: eprint-2021-1586
+  title: Cryptanalysis of a Type of White-Box Implementations of the SM4 Block Cipher
+  authors: Jiqiang Lu, Jingyu Li, Zexuan Chen, Yanan Li
+  year: 2021
+  venue: ePrint 2021/1586
+  category: '1.1'
+  subcategory: A
+  abstract: The SM4 block cipher is a Chinese national standard and an ISO international
+    standard. Since white-box cryptography has many real-life applications nowadays,
+    a few white-box implementations of SM4 has been proposed, among which a type of
+    constructions is  dominated, that uses a linear or affine diagonal block encoding
+    to protect the original three 32-bit branches entering a round function and uses
+    its inverse as the input encoding to the S-box layer. In this paper, we analyse
+    the security of...
+  url: https://eprint.iacr.org/2021/1586
+  file_path: null
+  tags:
+  - eprint
+  status: indexed
+  notes: 由 SymAgent 自动更新生成；更新时间 2025-04-05，需人工分类与核验。
+- slug: eprint-2025-1664
+  title: 'Quantum Synthesis of Large S-Boxes: Heuristic and MILP-Based Transpiled-Depth
+    Optimization'
+  authors: Tarun Yadav, Shweta Singh, Sudha Yadav
+  year: 2025
+  venue: ePrint 2025/1664
+  category: '4'
+  subcategory: tooling
+  abstract: Quantum cryptanalysis of block ciphers with Grover’s search requires synthesis
+    of round function, where the non-linear S-boxes dominate the circuit cost. Efficient
+    quantum implementations of these S-boxes are a bottleneck for cryptanalysis. In
+    this work, we address this problem and present new generic strategy for synthesis
+    of quantum circuit for large S-boxes that reduces the NISQ-era transpiled depth  after
+    decomposition into the hardware-oriented universal basis gate set u+cx. We...
+  url: https://eprint.iacr.org/2025/1664
+  file_path: null
+  tags:
+  - eprint
+  status: indexed
+  notes: 由 SymAgent 自动更新生成；更新时间 2025-09-13，需人工分类与核验。
+- slug: crossref-10-3233-978-1-60750-844-1-29
+  title: Linear Cryptanalysis Using Multiple Linear Approximations
+  authors: Hermelin Miia, Nyberg Kaisa
+  year: 2011
+  venue: Cryptology and Information Security Series
+  category: '1.1'
+  subcategory: A
+  abstract: In this article, the theory of multidimensional linear attacks on block
+    ciphers is developed and the basic attack algorithms and their complexity estimates
+    are presented. As an application, Cho's multidimensional linear distinguisher
+    for the block cipher PRESENT is discussed in detail.
+  url: https://doi.org/10.3233/978-1-60750-844-1-29
+  file_path: null
+  tags:
+  - crossref
+  - book-chapter
+  status: indexed
+  notes: Crossref DOI 元数据草稿；需人工分类与核验。

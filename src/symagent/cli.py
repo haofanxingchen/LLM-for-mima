@@ -35,6 +35,9 @@ def cmd_ingest(args: argparse.Namespace) -> int:
     conn = _conn()
     stats = kb.ingest_all(conn)
     print(json.dumps(stats, ensure_ascii=False, indent=2))
+    if getattr(args, "prune", False):
+        pruned = kb.prune_papers(conn)
+        print(json.dumps({"prune": pruned}, ensure_ascii=False, indent=2))
     return 0
 
 
@@ -700,7 +703,9 @@ def build_parser() -> argparse.ArgumentParser:
     sub = p.add_subparsers(dest="command", required=True)
 
     sub.add_parser("init", help="初始化数据库并导入知识库").set_defaults(func=cmd_init)
-    sub.add_parser("ingest", help="重新导入 kb/ 下的 YAML 资料").set_defaults(func=cmd_ingest)
+    ing = sub.add_parser("ingest", help="重新导入 kb/ 下的 YAML 资料")
+    ing.add_argument("--prune", action="store_true", help="删除 YAML 中已不存在的论文（跳过被攻击记录引用的）")
+    ing.set_defaults(func=cmd_ingest)
 
     pa = sub.add_parser("paper-add", help="手动添加一篇论文到 kb/literature/user.yaml")
     pa.add_argument("--title", required=True)
