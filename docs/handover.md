@@ -389,6 +389,8 @@ docs/related-platforms.md
 ## 12. Git 提交记录（最近）
 
 ```text
+7584988 feat(kb): add official literature APIs and crypto-domain filtering
+6f2b98f docs: add weekly update automation to handover
 706bf3e docs: record weekly literature update automation
 1997f22 docs: update handover commit history
 e6de299 feat(kb): add paper-promote workflow for reviewed drafts
