@@ -391,6 +391,8 @@ docs/related-platforms.md
 ## 12. Git 提交记录（最近）
 
 ```text
+747cc52 data(kb): add SKINNY, SM4 and Ascon literature from official sources
+8385c44 docs: update handover commit history
 486f93b feat(kb): add ingest --prune and tighten arXiv relevance
 8da4249 feat(kb): tighten relevance filtering and add paper removal workflow
 7584988 feat(kb): add official literature APIs and crypto-domain filtering
