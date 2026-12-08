@@ -198,6 +198,7 @@ chcp 65001
 .\scripts\dev.ps1 paper-remove --slug arxiv-2402-15779 --ingest
 .\scripts\dev.ps1 ingest --prune
 .\scripts\dev.ps1 update --limit 10 --ingest
+.\scripts\dev.ps1 update --source all --query "GIFT differential cryptanalysis" --dry-run
 .\scripts\update_kb.ps1 -Source github -Query "automatic cryptanalysis"
 symagent search --cipher present --rounds 5 --engine cpsat --timeout 60
 symagent search --cipher present --rounds 2 --engine milp --timeout 30

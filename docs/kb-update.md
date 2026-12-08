@@ -68,6 +68,9 @@ ePrint + OpenAlex + Crossref + arXiv + GitHub
 # 大写缩写（PRESENT/SM4）按大小写精确匹配，避免匹配到英文动词 "present"
 .\scripts\dev.ps1 update --query "differential cryptanalysis" --require PRESENT --limit 10 --ingest
 
+# 只看会新增什么，不写 YAML、不导入
+.\scripts\dev.ps1 update --source all --query "GIFT differential cryptanalysis" --dry-run
+
 # 只用不需要验证的官方元数据 API
 .\scripts\dev.ps1 update --source openalex,crossref,arxiv --query "PRESENT differential" --limit 10 --ingest
 
@@ -86,6 +89,7 @@ ePrint + OpenAlex + Crossref + arXiv + GitHub
 .\scripts\update_kb.ps1 -Source openalex,crossref,arxiv
 .\scripts\update_kb.ps1 -Source github
 .\scripts\update_kb.ps1 -Query "differential cryptanalysis" -Require PRESENT
+.\scripts\update_kb.ps1 -Query "GIFT differential cryptanalysis" -DryRun
 ```
 
 ### 官方源说明

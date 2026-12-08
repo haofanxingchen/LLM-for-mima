@@ -111,6 +111,7 @@ def cmd_update(args: argparse.Namespace) -> int:
         limit=args.limit,
         sources=args.source,
         require=args.require,
+        dry_run=args.dry_run,
     )
     print(json.dumps(report, ensure_ascii=False, indent=2))
     for err in report.get("errors", []):
@@ -744,7 +745,8 @@ def build_parser() -> argparse.ArgumentParser:
         default="all",
         help="all|both|eprint|github，或逗号分隔，如 openalex,crossref,arxiv",
     )
-    up.add_argument("--require", action="append", default=None, help="只保留标题/摘要包含该词的 ePrint 结果；可重复")
+    up.add_argument("--require", action="append", default=None, help="只保留标题/摘要包含该词的结果；可重复")
+    up.add_argument("--dry-run", action="store_true", help="只统计会新增多少条，不写 YAML、不导入")
     up.add_argument("--ingest", action="store_true", help="更新后立即导入数据库")
     up.set_defaults(func=cmd_update)
 

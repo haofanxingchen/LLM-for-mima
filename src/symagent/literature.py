@@ -620,7 +620,7 @@ def remove_paper(slug: str) -> Dict[str, Any]:
     raise ValueError(f"paper not found in user/inbox/github: {slug}")
 
 
-def _append_drafts(path: Path, entries: List[Dict[str, Any]]) -> int:
+def _append_drafts(path: Path, entries: List[Dict[str, Any]], dry_run: bool = False) -> int:
     papers = _load_papers(path)
     slugs, urls, titles = _existing_index()
     for p in papers:
@@ -645,7 +645,7 @@ def _append_drafts(path: Path, entries: List[Dict[str, Any]]) -> int:
         if title:
             titles.add(title)
         added += 1
-    if added:
+    if added and not dry_run:
         _write_papers(path, papers)
     return added
 
@@ -678,6 +678,7 @@ def auto_update(
     limit: int = 10,
     sources: str = "both",
     require: Optional[List[str]] = None,
+    dry_run: bool = False,
 ) -> Dict[str, Any]:
     """Search configured sources and append deduplicated drafts to inbox files.
 
@@ -691,6 +692,7 @@ def auto_update(
         "queries": queries,
         "sources": selected,
         "require": require or [],
+        "dry_run": dry_run,
         "added": {s: 0 for s in selected},
         "errors": [],
     }
@@ -716,7 +718,7 @@ def auto_update(
             entries = [e for e in entries if _looks_crypto(e)]
         if entries:
             path = GITHUB_PATH if source == "github" else INBOX_PATH
-            added = _append_drafts(path, entries)
+            added = _append_drafts(path, entries, dry_run=dry_run)
             report["added"][source] = added
             report[f"{source}_added"] = added
 

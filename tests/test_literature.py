@@ -40,6 +40,15 @@ def test_query_relevance_drops_single_generic_word():
     assert "PRESENT" in kept[0]["title"]
 
 
+def test_append_drafts_dry_run_does_not_write(tmp_path, monkeypatch):
+    monkeypatch.setattr(literature, "LIT_DIR", tmp_path)
+    path = tmp_path / "inbox.yaml"
+    entry = literature._api_entry("openalex", title="Differential Cryptanalysis of PRESENT", year=2026)
+    added = literature._append_drafts(path, [entry], dry_run=True)
+    assert added == 1
+    assert not path.exists()
+
+
 def test_remove_paper(tmp_path, monkeypatch):
     monkeypatch.setattr(literature, "LIT_DIR", tmp_path)
     monkeypatch.setattr(literature, "USER_PATH", tmp_path / "user.yaml")
