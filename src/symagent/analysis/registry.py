@@ -18,10 +18,10 @@ def methods() -> List[Dict[str, str]]:
         {
             "cipher": "speck",
             "method": "differential",
-            "engine": "planned",
-            "objective": "weight",
-            "status": "planned",
-            "description": "ARX modular-addition constraints (Lipmaa-Moriai / SAT bit-vector).",
+            "engine": "arx-dp-beam",
+            "objective": "probability",
+            "status": "implemented-heuristic",
+            "description": "Exact modular-addition differential probability (carry DP) + stochastic beam search for SPECK trails.",
         },
         {
             "cipher": "aes",
@@ -40,6 +40,22 @@ def run_search(cipher: str, method: str, rounds: int, objective: str = "weight",
     method = method.lower()
     if cipher == "present" and method == "differential":
         return present_diff.search(rounds, objective=objective, timeout=timeout, **kwargs).as_dict()
+    if cipher == "speck" and method == "differential":
+        from . import arx
+
+        variant = kwargs.pop("variant", None) or "SPECK32/64"
+        result = arx.beam_search_speck(
+            variant,
+            rounds,
+            beam_width=int(kwargs.pop("beam_width", 20)),
+            candidates=int(kwargs.pop("candidates", 80)),
+            seed=int(kwargs.pop("seed", 0)),
+        )
+        data = result.as_dict()
+        verification = arx.verify_speck_trail(result.trail, result.word_bits)
+        data["verification"] = verification
+        data["verified"] = bool(verification.get("ok"))
+        return data
     raise NotImplementedError(
         f"search '{method}' for '{cipher}' is not implemented yet; "
         f"see `symagent methods` for the current matrix"

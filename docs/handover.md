@@ -23,7 +23,7 @@ papers         159
 attacks        136
 code_templates 25
 test_vectors   38
-tasks          63
+tasks          64
 verified ciphers 12
 verified vectors 38
 
@@ -51,7 +51,7 @@ chcp 65001
 | 标准/规范 | `kb/standards/standards.yaml` | 38 条（FIPS/GB/ISO/RFC/3GPP/eSTREAM/设计规范） |
 | 最佳攻击基准 | `kb/benchmarks/collected.yaml` | 136 条；81 条已核验 |
 | 自动化代码模板 | `kb/code/templates.yaml` | 25 条（CryptoSMT/CLAASP/PySAT/Datasette/Zotero/AlphaEvolve 等） |
-| 任务看板 | `kb/tasks.yaml` | 63 项 |
+| 任务看板 | `kb/tasks.yaml` | 64 项 |
 
 ### 3.2 参考算法实现
 
@@ -124,7 +124,7 @@ symagent/
 │  │  └─ curated-2026.yaml       # 2026 新文献（含 LLM 自动分析）
 │  ├─ benchmarks/collected.yaml  # 136 条攻击记录
 │  ├─ code/templates.yaml        # 25 个代码/工具模板
-│  └─ tasks.yaml                 # 63 项任务
+│  └─ tasks.yaml                 # 64 项任务
 ├─ src/symagent/
 │  ├─ ciphers/                   # AES/DES/SM4/SPECK/SIMON/PRESENT/Hash
 │  ├─ analysis/                  # present_diff, registry, backends
@@ -172,6 +172,7 @@ chcp 65001
 .\scripts\dev.ps1 web             # Flask 面板 :8000
 .\scripts\dev.ps1 datasette       # SQL 探索 :8001
 .\scripts\dev.ps1 mcp             # MCP stdio server
+.\scripts\dev.ps1 arx --variant SPECK32/64 --rounds 5 --beam 20 --candidates 80
 .\scripts\dev.ps1 find "PRESENT linear"
 .\scripts\dev.ps1 standards --algorithm SM4
 .\scripts\dev.ps1 sbox
@@ -286,8 +287,8 @@ docs/related-platforms.md
 
 ### 代码
 
-- 只有 PRESENT 差分 SAT 一条完整闭环；
-- ARX 模加 SAT、MILP 凸包、CP 模板未实现；
+- PRESENT 差分 SAT 是完整闭环；SPECK 已有“精确模加差分概率 + beam search”基线，但还没有精确 SAT/MILP 最优搜索；
+- ARX 精确 SAT/MILP、MILP 凸包、CP 模板未实现；
 - 流密码/Hash 自动分析未实现；
 - 密钥恢复自动化未实现；
 - 智能体在线模式未实测；
@@ -301,7 +302,7 @@ docs/related-platforms.md
 ## 10. 建议的下一步（按优先级）
 
 1. **测试向量批量补全**：剩余 ~30 个算法各补 2 组；
-2. **ARX 模加 SAT 模型**：SPECK/SIMON 1..8 轮差分；
+2. **ARX 精确 SAT/MILP 模型**：在现有模加差分概率 + beam search 基线上做最优搜索；
 3. **MILP 凸包 + OR-Tools**：PRESENT/AES 活跃 S 盒；
 4. **概率/相关/积分平衡比特**：至少覆盖高频算法；
 5. **CryptanalysisBench 安全游戏适配**；
@@ -374,6 +375,6 @@ chcp 65001
 
 当前最安全、收益最高的任务是：
 
-> **继续补测试向量 + 补 ARX 模加 SAT 模型**。
+> **继续补测试向量 + 补 ARX 精确 SAT/MILP 模型**。
 
 不要先做大重构；平台骨架已经能跑，优先补数据和求解器覆盖。

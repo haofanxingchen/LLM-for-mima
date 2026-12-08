@@ -437,6 +437,14 @@ tasks:
     status: done
     deliverable: "docs/handover.md, symagent status"
     notes: "记录现状、目录、命令、数据模型、缺口、路线图和接手检查清单。"
+  - slug: platform-20
+    title: ARX 模加差分概率与 SPECK beam search
+    module: platform
+    category: 自动求解
+    priority: P0
+    status: done
+    deliverable: "src/symagent/analysis/arx.py, symagent arx"
+    notes: "carry DP 精确计算模加 XOR 差分概率；SPECK 差分轨迹 stochastic beam search + 独立复核。"
 
   # ---------- 论文与评测 ----------
   - slug: thesis-01

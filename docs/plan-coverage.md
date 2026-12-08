@@ -24,6 +24,7 @@
 - 新增算法详情页的“对应标准/规范”区域。
 - 批量补 Hash 测试向量（MD5/SHA-1/SHA-256/SHA-512/SM3/SHA3/SHAKE），并实现 Hash/DES/SIMON 校验适配器；当前 38/38 组向量全部通过。
 - 新增同方向平台调研 `docs/related-platforms.md`：CryptoSMT/CLAASP/YAARX/zeroPlusPlus/AlphaEvolve/KryptoPilot/CryptanalysisBench/ACTS。
+- 新增 ARX 分析：模加 XOR 差分概率的精确 carry DP + SPECK 差分轨迹 beam search（`symagent arx`），带独立复核。
 
 ## 2. 模块一：文献 A–K
 
@@ -90,12 +91,12 @@
 | 要求 | 当前 | 状态 |
 | --- | --- | --- |
 | MILP：DDT/LAT 凸包、差分/线性/不可能/可分性 | 只有论文/工具条目；无实际凸包脚本 | 🟡 |
-| SAT/SMT：ARX 模加、SPN/Feistel 比特级 | PRESENT SAT 已实现；ARX 未实现 | ✅/🟡 |
+| SAT/SMT：ARX 模加、SPN/Feistel 比特级 | PRESENT SAT 已实现；ARX 已实现模加差分精确概率 + SPECK beam search；精确 SAT/MILP 待补 | ✅/🟡 |
 | CP：MiniZinc/OR-Tools、综合工具 | 只有条目/文档 | 🟡 |
 | Hash 模差分/消息修改/MitM | 只有文献条目 | ⬜/🟡 |
 | 代码仓库 README/commit/运行说明 | `kb/code/templates.yaml` 有仓库信息 | ✅/🟡 |
 
-**最明显的缺口**：MILP 凸包脚本、ARX 模加 SAT 模型、CP 模板还没有可执行代码。平台目前只有 PRESENT 差分 SAT 一条完整闭环。
+**最明显的缺口**：MILP 凸包脚本、ARX 精确 SAT/MILP 模型、CP 模板还没有可执行代码。当前有 PRESENT 差分 SAT 完整闭环 + SPECK 差分 DP/beam 基线。
 
 ## 6. 标准文档库
 

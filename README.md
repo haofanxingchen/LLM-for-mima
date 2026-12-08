@@ -33,12 +33,12 @@
 | Web 面板 | ✅ | 算法库 / 文献库 / 基准库 / 实验详情 / 任务看板 / API |
 | 工具调用智能体 | 🟡 | OpenAI-compatible 工具调用骨架；离线模式可用，在线模式需配置 Key 实测 |
 | MCP Server | ✅ | `symagent mcp`，stdio JSON-RPC，供 OpenCode/Codex 调用 KB 与实验 |
-| ARX 搜索 | ⬜ | SPECK/SIMON 模加 SAT/MILP 建模（下一优先级） |
+| ARX 搜索 | 🟡 | 已实现模加差分精确概率（carry DP）+ SPECK beam search；SAT/MILP 精确建模待补 |
 | 线性/积分/回旋镖 | ⬜ | 先 PRESENT，再抽象通用接口 |
 | Hash 碰撞/原像 | ⬜ | 模差分路径 + 消息修改，后续 MitM |
 | 密钥恢复自动化 | ⬜ | 区分器外围拼接与复杂度核算 |
 
-**当前知识库规模**：42 个算法档案、38 条标准/规范、159 条文献/来源、136 条结构化攻击记录、38 组测试向量（全部通过校验）、25 个代码/工具模板、63 项任务。
+**当前知识库规模**：42 个算法档案、38 条标准/规范、159 条文献/来源、136 条结构化攻击记录、38 组测试向量（全部通过校验）、25 个代码/工具模板、64 项任务。
 攻击记录覆盖 AES、PRESENT、GIFT、SKINNY、SIMON、SPECK、SM4、DES、LEA、HIGHT、CHAM、TWINE、CLEFIA、Camellia、LBlock、Piccolo、WARP、CRAFT、Trivium、Grain、ZUC、ChaCha20、Ascon、MD5/SHA-1/SHA-256/SM3/SHA3。
 汇总报告：`docs/benchmark-report.md`；核验日志：`docs/verification-log.md`；标准清单：`docs/standards.md`；S 盒报告：`docs/sbox-report.md`；测试向量清单：`docs/test-vectors.md`；计划覆盖对照：`docs/plan-coverage.md`；生成脚本：`scripts/build_benchmarks.py`；原始索引：`data/external/cryptarena/`。
 
@@ -107,6 +107,7 @@ symagent methods                         # 查看已实现/计划中的搜索方
 # 从 ePrint 检索候选论文（生成草稿，人工分类）
 python scripts\search_eprint.py "SM4 linear" --limit 5 --append-draft kb\literature\inbox.yaml
 symagent search --cipher present --rounds 4 --timeout 60
+symagent arx --variant SPECK32/64 --rounds 5 --beam 20 --candidates 80
 symagent research --cipher present --max-rounds 5 --timeout 60
 symagent experiments                     # 列出实验
 symagent experiment 1                    # 查看实验详情

@@ -186,6 +186,35 @@ def cmd_standards(args: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_arx(args: argparse.Namespace) -> int:
+    from .analysis import arx
+
+    if args.cipher.lower() != "speck":
+        print("目前 arx 命令只支持 SPECK")
+        return 1
+    result = arx.beam_search_speck(
+        args.variant,
+        args.rounds,
+        beam_width=args.beam,
+        candidates=args.candidates,
+        seed=args.seed,
+    )
+    print(f"SPECK {args.variant}  {args.rounds} 轮")
+    print(f"概率: 2^({result.probability_log2:.3f})  用时: {result.seconds:.3f}s  heuristic={result.heuristic}")
+    print(f"输入差分: {result.input_diff}")
+    print(f"输出差分: {result.output_diff}")
+    verification = arx.verify_speck_trail(result.trail, result.word_bits)
+    print(f"独立复核: {verification}")
+    for entry in result.trail:
+        print(
+            f"  round {entry['round']}: in=({entry['dx_in']},{entry['dy_in']}) "
+            f"out=({entry['dx_out']},{entry['dy_out']}) log2p={entry['probability_log2']}"
+        )
+    if args.json:
+        print(json.dumps(result.as_dict(), ensure_ascii=False, indent=2))
+    return 0
+
+
 def cmd_backends(args: argparse.Namespace) -> int:
     from .analysis.backends import list_backends
 
@@ -562,6 +591,16 @@ def build_parser() -> argparse.ArgumentParser:
     c = sub.add_parser("cipher", help="查看一个算法的结构化档案")
     c.add_argument("slug")
     c.set_defaults(func=cmd_cipher)
+
+    ax = sub.add_parser("arx", help="SPECK ARX 差分轨迹 beam search（启发式）")
+    ax.add_argument("--cipher", default="speck")
+    ax.add_argument("--variant", default="SPECK32/64")
+    ax.add_argument("--rounds", type=int, default=5)
+    ax.add_argument("--beam", type=int, default=20)
+    ax.add_argument("--candidates", type=int, default=80)
+    ax.add_argument("--seed", type=int, default=0)
+    ax.add_argument("--json", action="store_true")
+    ax.set_defaults(func=cmd_arx)
 
     s = sub.add_parser("search", help="运行一次指定轮数的搜索")
     s.add_argument("--cipher", default="present")
