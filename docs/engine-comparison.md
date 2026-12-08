@@ -45,7 +45,19 @@ symagent compare --max-rounds 5 --timeout 30
   - 不同建模范式（MaxSAT vs CP）在密码分析问题上的可扩展性差异。
 - 这比单独报告“跑出一条路径”更有工程和实验价值。
 
-## 5. 后续
+## 5. 固定差分约束
+
+CP-SAT 后端支持固定输入/输出差分，用于复现文献中的已知特征：
+
+```powershell
+symagent search --cipher present --rounds 3 \
+  --input-diff 0000000000090000 \
+  --output-diff 0000400400004004
+```
+
+给定固定差分后，求解器只在该子空间内最小化路径权重；可用于验证某条已知路径是否自洽、或寻找同端点下的更优路径。
+
+## 6. 后续
 
 - 将 CP-SAT 模型扩展到 AES 活跃 S 盒 / 宽轨迹搜索；
 - 加入 MILP 凸包后端，形成 SAT / CP-SAT / MILP 三后端；

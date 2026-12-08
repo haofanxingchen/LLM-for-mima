@@ -336,6 +336,8 @@ def cmd_search(args: argparse.Namespace) -> int:
         objective=args.objective,
         timeout=args.timeout,
         engine=args.engine,
+        input_diff=args.input_diff,
+        output_diff=args.output_diff,
     )
     _print_search(result)
     if args.json:
@@ -676,6 +678,8 @@ def build_parser() -> argparse.ArgumentParser:
     s.add_argument("--objective", choices=["weight", "active"], default="weight")
     s.add_argument("--timeout", type=float, default=60.0)
     s.add_argument("--engine", default="auto", help="auto|sat|cpsat|arx-dp-beam")
+    s.add_argument("--input-diff", default=None, help="固定输入差分，十六进制；自动切 CP-SAT")
+    s.add_argument("--output-diff", default=None, help="固定输出差分，十六进制；自动切 CP-SAT")
     s.add_argument("--json", action="store_true")
     s.set_defaults(func=cmd_search)
 

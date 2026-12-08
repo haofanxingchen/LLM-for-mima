@@ -56,8 +56,15 @@ def run_search(cipher: str, method: str, rounds: int, objective: str = "weight",
     method = method.lower()
     engine = str(kwargs.pop("engine", "auto")).lower()
     if cipher == "present" and method == "differential":
+        if engine == "auto" and (kwargs.get("input_diff") or kwargs.get("output_diff")):
+            engine = "cpsat"
         if engine in ("cpsat", "cp-sat", "ortools"):
             from . import present_cpsat
+
+            def _mask(value):
+                if value in (None, ""):
+                    return None
+                return int(value, 16) if isinstance(value, str) else int(value)
 
             return present_cpsat.search(
                 rounds,
@@ -65,9 +72,15 @@ def run_search(cipher: str, method: str, rounds: int, objective: str = "weight",
                 timeout=timeout,
                 workers=int(kwargs.pop("workers", 8)),
                 verbose=int(kwargs.pop("verbose", 0)),
+                input_diff=_mask(kwargs.pop("input_diff", None)),
+                output_diff=_mask(kwargs.pop("output_diff", None)),
             ).as_dict()
         if engine not in ("auto", "sat", "pysat", "rc2", "maxsat"):
             raise NotImplementedError(f"unsupported PRESENT engine: {engine}")
+        fixed_input = kwargs.pop("input_diff", None)
+        fixed_output = kwargs.pop("output_diff", None)
+        if fixed_input or fixed_output:
+            raise NotImplementedError("fixed input/output differences require --engine cpsat")
         return present_diff.search(rounds, objective=objective, timeout=timeout, **kwargs).as_dict()
     if cipher == "present" and method == "linear":
         if engine not in ("auto", "cpsat", "cp-sat", "ortools"):

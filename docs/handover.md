@@ -187,6 +187,7 @@ chcp 65001
 .\scripts\dev.ps1 arx --variant SPECK32/64 --rounds 5 --beam 20 --candidates 80
 symagent search --cipher present --rounds 5 --engine cpsat --timeout 60
 symagent compare --max-rounds 5 --timeout 30
+symagent search --cipher present --rounds 3 --input-diff 0000000000090000 --output-diff 0000400400004004
 symagent research --cipher present --max-rounds 5 --engine cpsat --timeout 60
 .\scripts\dev.ps1 find "PRESENT linear"
 .\scripts\dev.ps1 standards --algorithm SM4

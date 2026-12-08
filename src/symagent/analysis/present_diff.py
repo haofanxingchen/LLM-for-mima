@@ -11,7 +11,7 @@ from __future__ import annotations
 import math
 import threading
 import time
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from typing import Any, Dict, List, Optional, Tuple
 
 from pysat.card import CardEnc, EncType
@@ -65,6 +65,8 @@ class SearchResult:
     trail: List[Dict[str, Any]]
     solve_seconds: float
     message: str = ""
+    verification: Dict[str, Any] = field(default_factory=dict)
+    verified: bool = False
 
     def as_dict(self) -> Dict[str, Any]:
         return {
@@ -78,6 +80,8 @@ class SearchResult:
             "trail": self.trail,
             "solve_seconds": round(self.solve_seconds, 3),
             "message": self.message,
+            "verification": self.verification,
+            "verified": self.verified,
         }
 
 

@@ -110,6 +110,7 @@ python scripts\search_eprint.py "SM4 linear" --limit 5 --append-draft kb\literat
 symagent search --cipher present --rounds 4 --timeout 60
 symagent search --cipher present --rounds 5 --engine cpsat --timeout 60
 symagent search --cipher present --method linear --rounds 4 --timeout 30
+symagent search --cipher present --rounds 3 --input-diff 0000000000090000 --output-diff 0000400400004004
 symagent compare --max-rounds 5 --timeout 30   # SAT vs CP-SAT 交叉验证
 symagent arx --variant SPECK32/64 --rounds 5 --beam 20 --candidates 80
 symagent research --cipher present --max-rounds 5 --engine cpsat --timeout 60

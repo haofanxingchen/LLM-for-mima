@@ -18,13 +18,16 @@ from .present_diff import DDT, SearchResult, allowed_transitions, verify_trail
 
 
 class PresentCPSATModel:
-    def __init__(self, rounds: int, objective: str = "weight"):
+    def __init__(self, rounds: int, objective: str = "weight",
+                 input_diff: Optional[int] = None, output_diff: Optional[int] = None):
         if rounds < 1:
             raise ValueError("rounds must be >= 1")
         if objective not in ("weight", "active"):
             raise ValueError("objective must be 'weight' or 'active'")
         self.rounds = rounds
         self.objective = objective
+        self.input_diff = input_diff
+        self.output_diff = output_diff
         self.model = cp_model.CpModel()
         self.x: Dict[Tuple[int, int], Any] = {}
         self.y: Dict[Tuple[int, int], Any] = {}
@@ -82,8 +85,18 @@ class PresentCPSATModel:
             for i in range(64):
                 self.model.Add(self._x(r + 1, P_TABLE[i]) == self._y(r, i))
 
-        self.model.AddBoolOr([self._x(0, i) for i in range(64)])
-        self.model.AddBoolOr([self._x(R, i) for i in range(64)])
+        if self.input_diff is not None:
+            for i in range(64):
+                self.model.Add(self._x(0, i) == ((self.input_diff >> i) & 1))
+        else:
+            self.model.AddBoolOr([self._x(0, i) for i in range(64)])
+
+        if self.output_diff is not None:
+            for i in range(64):
+                self.model.Add(self._x(R, i) == ((self.output_diff >> i) & 1))
+        else:
+            self.model.AddBoolOr([self._x(R, i) for i in range(64)])
+
         self.model.Minimize(sum(objective_terms))
 
 
@@ -145,10 +158,17 @@ def _extract(solver: cp_model.CpSolver, model: PresentCPSATModel, elapsed: float
 
 
 def search(rounds: int, objective: str = "weight", timeout: float = 60.0,
-           workers: int = 8, verbose: int = 0) -> SearchResult:
+           workers: int = 8, verbose: int = 0,
+           input_diff: Optional[int] = None,
+           output_diff: Optional[int] = None) -> SearchResult:
     t0 = time.time()
     try:
-        model = PresentCPSATModel(rounds=rounds, objective=objective)
+        model = PresentCPSATModel(
+            rounds=rounds,
+            objective=objective,
+            input_diff=input_diff,
+            output_diff=output_diff,
+        )
     except Exception as exc:
         return SearchResult(rounds, objective, "error", None, None, None, None, [], time.time() - t0, str(exc))
 
@@ -174,6 +194,8 @@ def search(rounds: int, objective: str = "weight", timeout: float = 60.0,
         result.status = status if verification.get("ok") else "verification_failed"
         result.probability_log2 = verification.get("probability_log2", result.probability_log2)
         result.active_sboxes = verification.get("active_sboxes", result.active_sboxes)
+        result.verification = verification
+        result.verified = bool(verification.get("ok"))
         return result
     except Exception as exc:
         return SearchResult(rounds, objective, "error", None, None, None, None, [], elapsed, str(exc))
