@@ -385,6 +385,9 @@ docs/related-platforms.md
 ## 12. Git 提交记录（最近）
 
 ```text
+e6de299 feat(kb): add paper-promote workflow for reviewed drafts
+3b6af10 docs: note automated literature review caveats
+274ba9a docs: update handover for paper update workflow and TEA/XTEA
 dcf4909 feat(kb): add paper self-service, auto-update, GitHub fallback and TEA/XTEA vectors
 701d0b2 feat(analysis): add MILP transition-selector backend for PRESENT
 edc60f2 feat(analysis): support fixed input/output differences in CP-SAT
