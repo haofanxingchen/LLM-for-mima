@@ -1,0 +1,21 @@
+cipher:
+  slug: photon
+  name: PHOTON
+  family: hash
+  structure: Sponge
+  block_bits: 0
+  key_bits: 0
+  rounds: 12
+  year: 2011
+  standard: CHES 2011
+  verified: false
+  description: 轻量级海绵 Hash 族，使用 4 比特 S 盒与 AES 类线性层；常见参数 PHOTON-256/32/32 输出 256 比特。
+  spec:
+    note: 不同 PHOTON 变体的 state/rate/capacity/round 不同；需按设计论文补全。
+variants:
+- name: PHOTON-256/32/32
+  block_bits: 0
+  key_bits: 0
+  rounds: 12
+components: []
+test_vectors: []

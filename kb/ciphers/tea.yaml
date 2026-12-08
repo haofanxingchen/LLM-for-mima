@@ -1,0 +1,22 @@
+cipher:
+  slug: tea
+  name: TEA
+  family: block
+  structure: Feistel (ARX)
+  block_bits: 64
+  key_bits: 128
+  rounds: 64
+  year: 1994
+  standard: Wheeler & Needham, 1994
+  verified: false
+  description: Tiny Encryption Algorithm：64 比特分组、128 比特密钥、64 轮 Feistel ARX，使用模 2^32
+    加法、移位与异或。
+  spec:
+    note: TEA 存在等效密钥与相关密钥弱点；作为 ARX 教学基线。
+variants:
+- name: TEA
+  block_bits: 64
+  key_bits: 128
+  rounds: 64
+components: []
+test_vectors: []

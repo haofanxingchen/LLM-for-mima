@@ -1,0 +1,29 @@
+cipher:
+  slug: sha512
+  name: SHA-512
+  family: hash
+  structure: Merkle-Damgard
+  block_bits: 1024
+  key_bits: 0
+  rounds: 80
+  year: 2001
+  standard: FIPS 180-4
+  verified: false
+  description: SHA-2 家族的 512 比特摘要版本，1024 比特消息块、80 步压缩函数，使用 64 比特字。
+  spec:
+    note: SHA-512/224、SHA-512/256 是截断变体。
+variants:
+- name: SHA-512
+  block_bits: 1024
+  key_bits: 0
+  rounds: 80
+- name: SHA-512/256
+  block_bits: 1024
+  key_bits: 0
+  rounds: 80
+- name: SHA-512/224
+  block_bits: 1024
+  key_bits: 0
+  rounds: 80
+components: []
+test_vectors: []

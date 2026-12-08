@@ -1,0 +1,21 @@
+cipher:
+  slug: alzette
+  name: Alzette
+  family: component
+  structure: ARX S-box
+  block_bits: 64
+  key_bits: 0
+  rounds: 0
+  year: 2020
+  standard: CRYPTO 2020
+  verified: false
+  description: 64 比特 ARX-box，设计用于 SPARKLE 等轻量级算法；作为 ARX 组件/零件库条目，不是独立分组密码。
+  spec:
+    note: Alzette 是组件而非完整密码；参数与实现需按论文补。
+variants:
+- name: Alzette
+  block_bits: 64
+  key_bits: 0
+  rounds: 0
+components: []
+test_vectors: []

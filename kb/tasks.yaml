@@ -260,7 +260,22 @@ tasks:
     category: 组件
     priority: P0
     status: doing
-    notes: "AES/SM4/PRESENT/GIFT/SKINNY 的 S 盒已录入；需补逆 S 盒、DDT/LAT、MDS 矩阵、比特置换表。"
+    notes: "9 个 S 盒已批量计算逆表/DDT/LAT/DU/非线性度/代数次数（docs/sbox-report.md）；MDS 矩阵、比特置换表仍待补。"
+  - slug: cipher-missing-algos
+    title: 补齐 PDF 算法清单中的缺失算法
+    module: kb-ciphers
+    category: 算法档案
+    priority: P0
+    status: done
+    notes: "已补 LED/MIDORI/PRINCE/RECTANGLE/TEA/XTEA/SPARX/Alzette/Salsa20/SHA-512/PHOTON/Gimli/Xoodoo 基础档案。"
+  - slug: cipher-sbox-props
+    title: S 盒逆表/DDT/LAT/代数次数批量计算
+    module: kb-ciphers
+    category: 组件
+    priority: P0
+    status: done
+    deliverable: "scripts/sbox_analysis.py, docs/sbox-report.md"
+    notes: "已计算 9 个 S 盒；发现并修正 GIFT/RECTANGLE 的差分均匀度为 6。"
   - slug: cipher-vectors
     title: 每个算法 2–3 组官方测试向量
     module: kb-ciphers

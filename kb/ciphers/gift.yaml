@@ -31,6 +31,8 @@ components:
       bits: 4
       table: [1, 10, 4, 12, 6, 15, 3, 9, 2, 13, 11, 7, 5, 0, 8, 14]
     properties:
-      differential_uniformity: 4
+      differential_uniformity: 6
+      max_linear_bias: 0.5
+      nonlinearity: 4
       algebraic_degree: 3
 test_vectors: []

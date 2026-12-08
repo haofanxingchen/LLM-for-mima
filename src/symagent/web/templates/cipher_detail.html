@@ -62,6 +62,30 @@
 </div>
 {% else %}<p class="muted">暂无测试向量。</p>{% endif %}
 
+<h2>对应标准 / 规范</h2>
+{% if standards %}
+<div class="table-wrap">
+  <table>
+    <thead><tr><th>标准号</th><th>标题</th><th>机构</th><th>年份</th><th>状态</th><th>链接</th><th>核验</th></tr></thead>
+    <tbody>
+    {% for s in standards %}
+      <tr>
+        <td class="mono small">{{ s.standard_id or s.slug }}</td>
+        <td>{{ s.title }}</td>
+        <td>{{ s.organization or '-' }}</td>
+        <td>{{ s.year or '-' }}</td>
+        <td><span class="badge info">{{ s.status or '-' }}</span></td>
+        <td>{% if s.url %}<a href="{{ s.url }}" target="_blank" rel="noreferrer">官方/来源</a>{% else %}-{% endif %}</td>
+        <td>{% if s.verified %}<span class="badge good">verified</span>{% else %}<span class="badge warn">待核</span>{% endif %}</td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% else %}
+<p class="muted">暂无匹配的标准记录。</p>
+{% endif %}
+
 <h2>已知攻击基准</h2>
 {% if cipher.attacks %}
 <div class="table-wrap">

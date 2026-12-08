@@ -1,0 +1,21 @@
+cipher:
+  slug: gimli
+  name: Gimli
+  family: permutation
+  structure: permutation
+  block_bits: 0
+  key_bits: 0
+  rounds: 24
+  year: 2017
+  standard: CHES 2017
+  verified: false
+  description: 384 比特跨平台置换，24 轮，使用 SP-box、小规模线性层与轮常数；可用于 Hash/AEAD 构造。
+  spec:
+    note: Gimli 是置换而非独立密码；作为海绵/置换组件条目。
+variants:
+- name: Gimli
+  block_bits: 0
+  key_bits: 0
+  rounds: 24
+components: []
+test_vectors: []

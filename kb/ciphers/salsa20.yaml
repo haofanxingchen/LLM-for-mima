@@ -1,0 +1,30 @@
+cipher:
+  slug: salsa20
+  name: Salsa20
+  family: stream
+  structure: ARX
+  block_bits: 0
+  key_bits: 256
+  rounds: 20
+  year: 2008
+  standard: eSTREAM Portfolio
+  verified: false
+  description: 基于 ARX 的流密码，支持 128/256 比特密钥、64 比特 nonce，20 轮（Salsa20/20），是 ChaCha20
+    的前身。
+  spec:
+    note: Salsa20/20 为完整版本；Salsa20/12、Salsa20/8 为约减轮版本。
+variants:
+- name: Salsa20/20
+  block_bits: 0
+  key_bits: 256
+  rounds: 20
+- name: Salsa20/12
+  block_bits: 0
+  key_bits: 256
+  rounds: 12
+- name: Salsa20/8
+  block_bits: 0
+  key_bits: 256
+  rounds: 8
+components: []
+test_vectors: []

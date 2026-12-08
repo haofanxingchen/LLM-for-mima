@@ -303,6 +303,34 @@ def list_standards(conn: sqlite3.Connection, organization: Optional[str] = None,
     return out
 
 
+_STANDARD_ALIASES = {
+    "sha256": ["SHA-256", "SHA-2"],
+    "sha512": ["SHA-512", "SHA-2"],
+    "sha3": ["SHA-3", "SHAKE", "Keccak"],
+    "zuc": ["ZUC", "128-EEA3", "128-EIA3"],
+    "grain-128aead": [],
+    "grain-128": ["Grain"],
+    "salsa20": ["Salsa20"],
+    "chacha20": ["ChaCha20"],
+    "ascon": ["Ascon"],
+    "gift": ["GIFT"],
+    "skinny": ["SKINNY"],
+    "rectangle": ["RECTANGLE"],
+    "alzette": ["Alzette"],
+}
+
+
+def standards_for_cipher(conn: sqlite3.Connection, slug: str, name: str) -> List[Dict[str, Any]]:
+    terms = {slug.upper(), name.upper()}
+    terms.update(x.upper() for x in _STANDARD_ALIASES.get(slug.lower(), []))
+    out: List[Dict[str, Any]] = []
+    for s in list_standards(conn):
+        algorithms = [str(a).upper() for a in (s.get("algorithms") or [])]
+        if any(t and (t in a or a in t) for t in terms for a in algorithms):
+            out.append(s)
+    return out
+
+
 def get_standard(conn: sqlite3.Connection, slug: str) -> Optional[Dict[str, Any]]:
     row = query_one(conn, "SELECT * FROM standards WHERE slug=?", (slug,))
     if not row:

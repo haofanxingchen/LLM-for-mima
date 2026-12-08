@@ -66,7 +66,8 @@ def create_app() -> Flask:
         record = kb.get_cipher(conn, slug)
         if not record:
             abort(404)
-        return render_template("cipher_detail.html", cipher=record)
+        related_standards = kb.standards_for_cipher(conn, slug, record.get("name") or slug)
+        return render_template("cipher_detail.html", cipher=record, standards=related_standards)
 
     @app.route("/search")
     def search_page():
@@ -75,6 +76,13 @@ def create_app() -> Flask:
         kind = request.args.get("kind") or None
         results = kb.search(conn, q, 50, kind=kind) if q else {}
         return render_template("search.html", q=q, kind=kind, results=results)
+
+    @app.route("/plan")
+    def plan_coverage():
+        path = ROOT / "docs" / "plan-coverage.md"
+        if not path.exists():
+            abort(404)
+        return render_template("plan.html", markdown=path.read_text(encoding="utf-8"))
 
     @app.route("/standards")
     def standards():

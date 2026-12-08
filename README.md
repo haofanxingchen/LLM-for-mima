@@ -38,9 +38,9 @@
 | Hash 碰撞/原像 | ⬜ | 模差分路径 + 消息修改，后续 MitM |
 | 密钥恢复自动化 | ⬜ | 区分器外围拼接与复杂度核算 |
 
-**当前知识库规模**：29 个算法档案、28 条标准/规范、155 条文献/来源、136 条结构化攻击记录、21 个代码/工具模板、55 项任务。
+**当前知识库规模**：42 个算法档案、38 条标准/规范、155 条文献/来源、136 条结构化攻击记录、21 个代码/工具模板、57 项任务。
 攻击记录覆盖 AES、PRESENT、GIFT、SKINNY、SIMON、SPECK、SM4、DES、LEA、HIGHT、CHAM、TWINE、CLEFIA、Camellia、LBlock、Piccolo、WARP、CRAFT、Trivium、Grain、ZUC、ChaCha20、Ascon、MD5/SHA-1/SHA-256/SM3/SHA3。
-汇总报告：`docs/benchmark-report.md`；核验日志：`docs/verification-log.md`；标准清单：`docs/standards.md`；生成脚本：`scripts/build_benchmarks.py`；原始索引：`data/external/cryptarena/`。
+汇总报告：`docs/benchmark-report.md`；核验日志：`docs/verification-log.md`；标准清单：`docs/standards.md`；S 盒报告：`docs/sbox-report.md`；计划覆盖对照：`docs/plan-coverage.md`；生成脚本：`scripts/build_benchmarks.py`；原始索引：`data/external/cryptarena/`。
 
 ### 最新攻击记录速览（节选）
 
@@ -92,6 +92,7 @@ symagent web
 ```powershell
 symagent ciphers                         # 列出算法
 symagent standards --algorithm SM4       # 查看算法对应的标准/规范
+symagent sbox                            # 查看 S 盒 DU/LAT/逆表属性
 symagent cipher present                  # 查看一个算法的结构化档案
 symagent benchmarks --cipher present     # 查看某算法的最佳攻击基准
 symagent find "PRESENT linear"           # FTS5 全文检索知识库

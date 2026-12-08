@@ -1,0 +1,30 @@
+cipher:
+  slug: sparx
+  name: SPARX
+  family: block
+  structure: ARX (Feistel/SPN hybrid)
+  block_bits: 64
+  key_bits: 128
+  rounds: 24
+  year: 2016
+  standard: ASIACRYPT 2016
+  verified: false
+  description: 基于 ARX 的轻量级分组密码族，SPARX-64/128 为 24 轮，SPARX-128/128 为 32 轮，SPARX-128/256
+    为 40 轮；核心是 64 比特 ARX-box。
+  spec:
+    note: 参数/轮数需按设计论文复核。
+variants:
+- name: SPARX-64/128
+  block_bits: 64
+  key_bits: 128
+  rounds: 24
+- name: SPARX-128/128
+  block_bits: 128
+  key_bits: 128
+  rounds: 32
+- name: SPARX-128/256
+  block_bits: 128
+  key_bits: 256
+  rounds: 40
+components: []
+test_vectors: []

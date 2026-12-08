@@ -1,0 +1,131 @@
+# 老师任务分解覆盖对照表
+
+> 对照文件：`docs/source/智能体对称密码分析与设计领域知识库搭建的基本任务分解.pdf`
+> 更新时间：2026-12
+> 状态：✅ 已覆盖；🟡 有基础档案/部分内容，待补；⬜ 未开始。
+
+## 1. 总体完成度
+
+| 模块 | 要求 | 当前 | 状态 |
+| --- | --- | --- | --- |
+| 子库一：文献与方法论 | A–K 类文献、综述、教材 | 155 条文献/来源，A–K 全部有条目 | ✅/🟡 |
+| 子库二：算法与组件参数 | 四类算法规范 + S 盒/线性层/测试向量 | 42 个算法档案、38 条标准/规范 | ✅/🟡 |
+| 子库三：最佳攻击基准 | 区分器、密钥恢复、Hash 攻击表 | 136 条攻击记录、81 条已核验 | ✅/🟡 |
+| 子库四：自动化建模与代码 | MILP/SAT/SMT/CP 模板与仓库 | PRESENT SAT 已实现；MILP/CP 只有条目 | 🟡 |
+| 平台工程 | 数据库、检索、实验流水线、面板、智能体 | 全部可运行 | ✅ |
+| 标准文档库 | FIPS/GB/ISO/RFC/设计规范 | 38 条，部分链接待补 | ✅/🟡 |
+
+### 本轮补充
+
+- 补齐 PDF 算法清单中的 13 个缺失算法：LED、MIDORI、PRINCE、RECTANGLE、TEA、XTEA、SPARX、Alzette、Salsa20、SHA-512、PHOTON、Gimli、Xoodoo。
+- 新增 10 条设计规范标准（38 条标准/规范总数）；补 GB/T 32907/32905/33133.1 官方链接。
+- 批量计算 9 个 S 盒的逆表/DDT/LAT/DU/非线性度/代数次数；修正 GIFT、RECTANGLE 的 DU 为 6。
+- 新增 SHAKE128/SHA3-384/SHAKE256/SHA3-512 最新碰撞记录、Trivium 852 轮弱密钥记录。
+- 新增算法详情页的“对应标准/规范”区域。
+
+## 2. 模块一：文献 A–K
+
+| 方向 | 类别 | 条数 | 状态 | 备注 |
+| --- | --- | ---: | --- | --- |
+| 1.1-A 差分及变体 | A | 6 | ✅ | 经典/不可能/截断/旋转异或 |
+| 1.1-B 线性/零相关 | B | 3 | 🟡 | 可补多维线性、线性壳 |
+| 1.1-C 差分-线性 | C | 2 | 🟡 | 可补 DLCT 应用 |
+| 1.1-D 回旋镖/矩形 | D | 5 | ✅ | 含 impossible boomerang |
+| 1.1-E 积分/可分性 | E | 3 | 🟡 | 可补单项式预测 |
+| 1.1-F 代数/立方/流密码 | F | 6 | ✅ | Trivium/Grain/ZUC 相关 |
+| 1.1-G MitM/不变子空间/相关密钥 | G | 4 | 🟡 | 可补 Biclique/不变子空间 |
+| 1.2-H Hash 模差分碰撞 | H | 6 | ✅ | MD5/SHA-1/SM3/SHA-3 |
+| 1.2-I 回弹/Super-Sbox | I | 2 | 🟡 | 可补 Keccak/Ascon |
+| 1.2-J 原像/第二原像 | J | 3 | 🟡 | 可补钻石/Her |
+| 1.3-K 设计理论 | K | 8 | ✅ | 宽轨迹/ARX/Sponge |
+| 模块四 | MILP/SAT/CP | 6 | 🟡 | 工具条目多，实际代码少 |
+
+**结论**：A–K 均有条目，但 B/C/E/G/I/J 的深度不足；论文正文引用时应优先补每类 2–3 篇近五年代表工作。
+
+## 3. 模块二：算法与组件
+
+### 3.1 四类算法覆盖
+
+| 类别 | 老师要求 | 当前 | 状态 |
+| --- | --- | --- | --- |
+| SPN | AES、PRESENT、GIFT、SKINNY、CRAFT、LED、MIDORI、PRINCE、RECTANGLE | 全部有档案；LED/MIDORI/PRINCE/RECTANGLE 为基础桩 | ✅/🟡 |
+| Feistel | DES、SM4、SIMON、TWINE、CLEFIA、Camellia、LBlock、Piccolo、WARP | 全部有档案 | ✅/🟡 |
+| ARX | SPECK、LEA、HIGHT、CHAM、TEA/XTEA、SPARX、Alzette | 全部有档案；SPARX/Alzette 待补参数 | ✅/🟡 |
+| 流密码 | Trivium、Grain-128AEAD、ZUC、ChaCha20、Salsa20 | 全部有档案 | ✅/🟡 |
+| Hash/AEAD | MD5、SHA-1、SHA-256/512、SHA-3/Keccak、SM3、Ascon、PHOTON、Gimli、Xoodoo | 全部有档案；PHOTON/Gimli/Xoodoo 为桩 | ✅/🟡 |
+
+### 3.2 核心字段
+
+| 字段 | 当前 | 状态 |
+| --- | --- | --- |
+| 分组/密钥长度、总轮数、结构 | 42 个算法均有 | ✅ |
+| 单轮函数精确表达式 | 核心算法有，桩算法为概述 | 🟡 |
+| 轮密钥加位置、轮常数 | AES/PRESENT/SM4/SPECK 有；其余部分 | 🟡 |
+| 密钥编排 | AES/SM4/PRESENT/SPECK 有代码；其余为公式概述 | 🟡 |
+| S 盒 + 逆 S 盒 | 9 个 S 盒已批量计算逆表；见 `docs/sbox-report.md` | ✅/🟡 |
+| DDT/LAT、差分均匀度、线性偏差、代数次数 | 9 个 S 盒已计算并写入报告；GIFT/RECTANGLE 的 DU 已修正为 6 | ✅/🟡 |
+| MDS 矩阵/本原多项式 | AES 有；其余部分 | 🟡 |
+| 比特置换/移位常数 | PRESENT pLayer 有；GIFT/SKINNY 部分 | 🟡 |
+| 官方测试向量 2–3 组 | 仅 AES/SM4/SPECK/PRESENT 有并通过校验 | 🟡 |
+
+**最明显的缺口**：测试向量和 S 盒逆表/DDT/LAT 的批量整理。下一步应优先补这两项。
+
+## 4. 模块三：最佳攻击基准
+
+| 要求 | 当前 | 状态 |
+| --- | --- | --- |
+| 区分器轮数 | 136 条记录中部分有 | ✅/🟡 |
+| 概率/线性相关/积分平衡比特 | 22 条有概率/相关；积分平衡比特未填 | 🟡 |
+| 单/相关密钥、CPA/KPA/CCA | 模型字段有；CPA/KPA/CCA 细化不足 | 🟡 |
+| 密钥恢复 Time/Data/Memory | 多数有；部分为 null | ✅/🟡 |
+| Hash 碰撞/原像/第二原像 | 碰撞/原像有；第二原像少 | 🟡 |
+| 出处 | 每條有 source_slug；部分为索引待核 | ✅/🟡 |
+
+**最明显的缺口**：`probability_log2` 只填了 22/136；积分平衡比特、第二原像、CPA/KPA/CCA 细分需要继续补。
+
+## 5. 模块四：自动化建模与代码
+
+| 要求 | 当前 | 状态 |
+| --- | --- | --- |
+| MILP：DDT/LAT 凸包、差分/线性/不可能/可分性 | 只有论文/工具条目；无实际凸包脚本 | 🟡 |
+| SAT/SMT：ARX 模加、SPN/Feistel 比特级 | PRESENT SAT 已实现；ARX 未实现 | ✅/🟡 |
+| CP：MiniZinc/OR-Tools、综合工具 | 只有条目/文档 | 🟡 |
+| Hash 模差分/消息修改/MitM | 只有文献条目 | ⬜/🟡 |
+| 代码仓库 README/commit/运行说明 | `kb/code/templates.yaml` 有仓库信息 | ✅/🟡 |
+
+**最明显的缺口**：MILP 凸包脚本、ARX 模加 SAT 模型、CP 模板还没有可执行代码。平台目前只有 PRESENT 差分 SAT 一条完整闭环。
+
+## 6. 标准文档库
+
+| 类别 | 当前 | 状态 |
+| --- | --- | --- |
+| NIST FIPS/SP | FIPS 197/180-4/202/46-3、SP 800-38A/38D/800-232 | ✅ |
+| 中国 GB/T / 3GPP | SM4/SM3/ZUC/工作模式、TS 35.221 | ✅/🟡 链接待补 |
+| ISO/IEC | 18033-3、29192-2、10118-3、29167-21/22 | ✅/🟡 具体页面待补 |
+| IETF RFC | MD5/Camellia/ChaCha20/SM4-TLS | ✅ |
+| 设计规范 | SIMON/SPECK/PRESENT/GIFT/SKINNY、LED/MIDORI/PRINCE/RECTANGLE/TEA/SPARX/Alzette/PHOTON/Gimli/Xoodoo | ✅/🟡 链接待补 |
+
+## 7. 平台工程
+
+| 能力 | 当前 | 状态 |
+| --- | --- | --- |
+| SQLite 数据库 | 知识表 + 实验表 + 标准表 | ✅ |
+| FTS5 检索 | 中英文、按类型过滤 | ✅ |
+| 数据校验 | `symagent validate` | ✅ |
+| 实验流水线 | PRESENT 差分 SAT 闭环 | ✅ |
+| Web 面板 | 算法/标准/文献/基准/实验/任务/搜索 | ✅ |
+| Datasette | `symagent datasette` | ✅ |
+| MCP | `symagent mcp` | ✅ |
+| 智能体 | 工具调用骨架 + 离线模式 | ✅/🟡 在线模式需实测 |
+| 文献采集 | ePrint 脚本 + inbox | ✅ |
+
+## 8. 建议补的顺序
+
+1. **测试向量批量补全**：每个算法 2–3 组，先补 PDF 列出的 42 个算法；
+2. **S 盒逆表/DDT/LAT/代数次数批量计算**：写一个通用脚本，输出到 `components`；
+3. **MILP 凸包脚本 + ARX 模加 SAT 模型**：让模块四从“条目”变成“可执行”；
+4. **概率/相关/积分平衡比特**：继续补 `probability_log2`，至少覆盖高频算法；
+5. **标准官方链接**：GB/ISO/LEA 的稳定 URL；
+6. **在线智能体实测**：配置 LLM Key，跑一次“查 KB → 跑实验 → 写报告”的端到端演示。
+
+> 结论：老师计划里的“算法清单”和“标准清单”已经补齐到 42 个算法、38 条标准；当前最大缺口从“没有资料”变成了“测试向量、组件属性、MILP/ARX 代码和概率字段”。

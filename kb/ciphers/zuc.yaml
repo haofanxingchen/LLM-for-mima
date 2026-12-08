@@ -7,7 +7,7 @@ cipher:
   key_bits: 128
   rounds: 32
   year: 2011
-  standard: "GB/T 33133-2016 / 3GPP LTE"
+  standard: "GB/T 33133.1-2016 / 3GPP TS 35.221"
   verified: false
   description: >-
     中国商用流密码标准，3GPP LTE 与 5G 空口加密/完整性算法 128-EEA3、128-EIA3 的

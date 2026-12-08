@@ -93,9 +93,9 @@ standards:
     status: current
     algorithms: ["SM4"]
     scope: "SM4 的 128 比特分组、128 比特密钥、32 轮轮函数、密钥扩展与测试向量。"
-    url: null
+    url: "https://openstd.samr.gov.cn/bzgk/std/newGbInfo?hcno=7803DE42D3BC5E80B0C3E5D8E873D56A"
     verified: true
-    notes: "国家标准全文公开系统检索 GB/T 32907-2016；平台 SM4 实现已按官方向量验证。"
+    notes: "国家标准全文公开系统；平台 SM4 实现已按官方向量验证。"
 
   - slug: gb-t-32905-2016
     standard_id: GB/T 32905-2016
@@ -105,21 +105,21 @@ standards:
     status: current
     algorithms: ["SM3"]
     scope: "SM3 的 256 比特摘要、512 比特消息块、64 步压缩函数与测试向量。"
-    url: null
+    url: "https://openstd.samr.gov.cn/bzgk/std/newGbInfo?hcno=45B1A67F20F3BF339211C391E9278F5E"
     verified: true
-    notes: "国家标准全文公开系统检索 GB/T 32905-2016。"
+    notes: "国家标准全文公开系统。"
 
   - slug: gb-t-33133-2016
-    standard_id: GB/T 33133-2016
-    title: 信息安全技术 祖冲之序列密码算法
+    standard_id: GB/T 33133.1-2016
+    title: "信息安全技术 祖冲之序列密码算法 第1部分：算法描述"
     organization: SAC/TC260
     year: 2016
     status: current
     algorithms: ["ZUC-128", "ZUC-256", "128-EEA3", "128-EIA3"]
-    scope: "ZUC 的 16 级 LFSR、非线性函数 F、初始化与密钥流生成。"
-    url: null
+    scope: "ZUC 的 16 级 LFSR、非线性函数 F、初始化与密钥流生成（第1部分）。"
+    url: "https://openstd.samr.gov.cn/bzgk/std/std_list?p.p1=0&p.p2=GB%2FT%2033133.1-2016&p.p90=circulation_date&p.p91=desc"
     verified: true
-    notes: "3GPP LTE/5G 空口算法 128-EEA3/128-EIA3 的基础。"
+    notes: "3GPP LTE/5G 空口算法 128-EEA3/128-EIA3 的基础；另有第2/3部分（基于 ZUC 的机密性/完整性算法）。"
 
   - slug: gb-t-38635
     standard_id: GB/T 38635
@@ -339,3 +339,123 @@ standards:
     url: "https://www.ecrypt.eu.org/stream/"
     verified: false
     notes: "作品集不是单一标准；具体版本与最终列表需按 eSTREAM 归档复核。"
+
+  - slug: led-spec
+    standard_id: CHES 2011
+    title: "The LED Block Cipher"
+    organization: academic
+    year: 2011
+    status: design-spec
+    algorithms: ["LED-64", "LED-128"]
+    scope: "LED 的 4 比特 S 盒、AES 类列混合、轮常数与密钥编排。"
+    url: null
+    verified: false
+    notes: "设计论文链接待补；参数据公开论文录入。"
+
+  - slug: midori-spec
+    standard_id: ASIACRYPT 2015
+    title: "MIDORI: A Lightweight Block Cipher"
+    organization: academic
+    year: 2015
+    status: design-spec
+    algorithms: ["MIDORI-64", "MIDORI-128"]
+    scope: "MIDORI 的 S 盒、线性层、轮常数与低能耗设计。"
+    url: null
+    verified: false
+    notes: "设计论文链接待补。"
+
+  - slug: prince-spec
+    standard_id: ASIACRYPT 2012
+    title: "PRINCE — A Low-Latency Block Cipher for Pervasive Computing Applications"
+    organization: academic
+    year: 2012
+    status: design-spec
+    algorithms: ["PRINCE"]
+    scope: "PRINCE 的 FX 构造、对合轮函数与 12 轮结构。"
+    url: null
+    verified: false
+    notes: "设计论文链接待补。"
+
+  - slug: rectangle-spec
+    standard_id: design paper 2014
+    title: "RECTANGLE: A Bit-slice Lightweight Block Cipher Suitable for Multiple Platforms"
+    organization: academic
+    year: 2014
+    status: design-spec
+    algorithms: ["RECTANGLE-80", "RECTANGLE-128"]
+    scope: "RECTANGLE 的位切片 S 盒、移位行线性层与密钥编排。"
+    url: null
+    verified: false
+    notes: "设计论文链接待补。"
+
+  - slug: tea-xtea-spec
+    standard_id: TEA/XTEA design notes
+    title: "TEA and XTEA: Tiny Encryption Algorithms"
+    organization: academic
+    year: 1994
+    status: design-spec
+    algorithms: ["TEA", "XTEA"]
+    scope: "TEA/XTEA 的 Feistel ARX 轮函数、密钥编排与轮常数。"
+    url: null
+    verified: false
+    notes: "原始技术报告链接待补；TEA 存在等效密钥/相关密钥弱点。"
+
+  - slug: sparx-spec
+    standard_id: ASIACRYPT 2016
+    title: "SPARX: A Family of ARX-based Lightweight Block Ciphers"
+    organization: academic
+    year: 2016
+    status: design-spec
+    algorithms: ["SPARX-64/128", "SPARX-128/128", "SPARX-128/256"]
+    scope: "SPARX 的 ARX-box、步骤结构与参数版本。"
+    url: null
+    verified: false
+    notes: "设计论文链接待补。"
+
+  - slug: alzette-spec
+    standard_id: CRYPTO 2020
+    title: "Alzette: A 64-bit ARX-box"
+    organization: academic
+    year: 2020
+    status: design-spec
+    algorithms: ["Alzette"]
+    scope: "64 比特 ARX-box 的轮函数、常数与密码学性质。"
+    url: null
+    verified: false
+    notes: "组件设计论文链接待补。"
+
+  - slug: photon-spec
+    standard_id: CHES 2011
+    title: "PHOTON: A Lightweight Hash Function"
+    organization: academic
+    year: 2011
+    status: design-spec
+    algorithms: ["PHOTON-256/32/32"]
+    scope: "PHOTON 的海绵结构、4 比特 S 盒与线性层。"
+    url: null
+    verified: false
+    notes: "设计论文链接待补。"
+
+  - slug: gimli-spec
+    standard_id: CHES 2017
+    title: "Gimli: A Cross-Platform Permutation"
+    organization: academic
+    year: 2017
+    status: design-spec
+    algorithms: ["Gimli"]
+    scope: "384 比特置换的 SP-box、线性层与 24 轮结构。"
+    url: null
+    verified: false
+    notes: "设计论文链接待补。"
+
+  - slug: xoodoo-spec
+    standard_id: Xoodoo Cookbook 2018
+    title: "Xoodoo Cookbook"
+    organization: academic
+    year: 2018
+    status: design-spec
+    algorithms: ["Xoodoo", "Xoodyak"]
+    scope: "384 比特置换的状态布局、轮步骤与 Xoodyak 构造。"
+    url: null
+    verified: false
+    notes: "设计文档链接待补。"

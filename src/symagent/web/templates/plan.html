@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block title %}计划覆盖 · {{ platform_name }}{% endblock %}
+{% block content %}
+<p class="small muted"><a href="{{ url_for('index') }}">← 返回概览</a></p>
+<h1>老师任务分解覆盖对照</h1>
+<p class="small muted mono">docs/plan-coverage.md</p>
+<div class="card">
+  <pre style="white-space: pre-wrap; border: 0; background: transparent; padding: 0;">{{ markdown }}</pre>
+</div>
+{% endblock %}

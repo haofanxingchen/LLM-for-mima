@@ -122,6 +122,11 @@ def cmd_cipher(args: argparse.Namespace) -> int:
     print(f"# {record['name']} ({record['slug']})")
     print(f"结构: {record.get('structure')}  分组: {record.get('block_bits')} bit  密钥: {record.get('key_bits')} bit  轮数: {record.get('rounds')}")
     print(f"说明: {record.get('description')}")
+    std_rows = kb.standards_for_cipher(conn, record["slug"], record.get("name") or record["slug"])
+    if std_rows:
+        print("\n对应标准/规范：")
+        for s in std_rows:
+            print(f"  - {s.get('standard_id') or s['slug']} | {s.get('organization')} {s.get('year') or ''} | {s['title']}")
     if record["variants"]:
         print("\n变体：")
         for v in record["variants"]:
@@ -139,6 +144,28 @@ def cmd_cipher(args: argparse.Namespace) -> int:
                 f"time={_log2(a.get('time_log2'))} source={a.get('source_slug') or '-'} "
                 f"verified={a.get('verified')}"
             )
+    return 0
+
+
+def cmd_sbox(args: argparse.Namespace) -> int:
+    path = ROOT / "data" / "sbox_properties.json"
+    if not path.exists():
+        print("还没有 S 盒分析结果。先运行：python scripts\\sbox_analysis.py")
+        return 1
+    data = json.loads(path.read_text(encoding="utf-8"))
+    if args.name:
+        data = [x for x in data if args.name.lower() in x["name"].lower()]
+    if args.json:
+        print(json.dumps(data, ensure_ascii=False, indent=2))
+        return 0
+    print(f"{'S 盒':28} {'bits':>4} {'DU':>4} {'max|LAT|':>9} {'max bias':>9} {'NL':>4} {'deg':>4}")
+    print("-" * 76)
+    for x in data:
+        print(
+            f"{x['name'][:28]:28} {x['bits']:>4} {x['differential_uniformity']:>4} "
+            f"{x['max_lat_abs']:>9} {x['max_linear_bias']:>9.4f} {x['nonlinearity']:>4} {x['algebraic_degree']:>4}"
+        )
+    print(f"\n共 {len(data)} 个 S 盒；完整逆表见 docs/sbox-report.md")
     return 0
 
 
@@ -456,6 +483,11 @@ def build_parser() -> argparse.ArgumentParser:
     st.add_argument("--org", default=None, help="例如 NIST / ISO/IEC / IETF / SAC/TC260")
     st.add_argument("--algorithm", default=None, help="例如 AES / SM4 / SHA-3")
     st.set_defaults(func=cmd_standards)
+
+    sb = sub.add_parser("sbox", help="查看 S 盒属性/逆表（需先跑 scripts/sbox_analysis.py）")
+    sb.add_argument("--name", default=None)
+    sb.add_argument("--json", action="store_true")
+    sb.set_defaults(func=cmd_sbox)
 
     sub.add_parser("methods", help="查看已实现/计划中的搜索方法").set_defaults(func=cmd_methods)
 
