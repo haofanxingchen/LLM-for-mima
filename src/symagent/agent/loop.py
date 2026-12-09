@@ -39,6 +39,7 @@ SYSTEM_PROMPT = """你是 SymAgent 的科研规划与执行智能体，服务对
 - run_experiment：跑可复现实验并落库；
 - create_plan / list_plans / run_plan：把想法变成结构化计划并执行；
 - scaffold_plan：为 needs_model 计划生成 workspace 模型骨架；
+- workspace_script 计划：LLM 写 model.py，平台执行并要求 JSON 合同 `{ok, result, verification}`；
 - list_evidence：查看实验/计划的可复现证据。
 
 工作原则：

@@ -589,6 +589,14 @@ tasks:
     status: done
     deliverable: "plan-approve/plan-reject/plan-scaffold, evidence git/version"
     notes: "LLM 计划默认 proposed，未经审批不可直接跑；needs_model 可生成 workspace/plans/<slug>/model.py+README；evidence 记录 git commit 和依赖版本。"
+  - slug: platform-39
+    title: workspace_script 计划执行与 JSON 验证合同
+    module: platform
+    category: 实验基础设施
+    priority: P0
+    status: done
+    deliverable: "plans.run_plan workspace_script, JSON contract, evidence stdout/sha256"
+    notes: "LLM 可在 workspace 写 model.py；平台执行、捕获输出、解析 {ok,result,verification}；只有 ok 且 verification.ok 才 done；失败/超时/非 JSON 都记录证据。"
 
   # ---------- 论文与评测 ----------
   - slug: thesis-01

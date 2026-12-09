@@ -41,7 +41,7 @@
 - 新增 LLM 提供商层：DeepSeek 已接通（`deepseek-chat`），`providers.yaml` + gitignored `.env` 支持切换 OpenAI/Moonshot/Qwen/Ollama；`symagent llm --test` 已验证。
 - 新增 hybrid 自主循环：`symagent loop --hybrid` 用 DeepSeek 规划下一步；只有 direct pilot 可标 executable，否则自动改为 needs_model。
 - 新增 LLM 建模智能体：`agent --autonomous` 可查前沿、读假设、在 workspace 写原型、运行、记录任务；不能直接改 src/。
-- 新增计划/证据链：`plans` 与 `evidence` 表；LLM 计划需审批，`plan-scaffold` 生成 workspace 模型骨架；实验证据包含配置哈希、报告 sha256、git commit、Python/求解器版本。
+- 新增计划/证据链：`plans` 与 `evidence` 表；LLM 计划需审批，`plan-scaffold` 生成 workspace 模型骨架；`workspace_script` 计划执行 LLM 写出的 model.py，并要求 `{ok,result,verification}` JSON 合同；证据包含配置哈希、报告 sha256、git commit、Python/求解器版本。
 - 新增 TEA/XTEA 参考实现与 7 组公开测试向量；新增 GIFT-64 参考实现与 3 组向量；`verified_ciphers` 升到 15，测试向量升到 48/48。
 
 ## 2. 模块一：文献 A–K

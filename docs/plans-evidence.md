@@ -98,6 +98,38 @@ workspace/plans/<slug>/README.md
 
 `model.py` 提供 `run()` / `self_check()` 契约；LLM 或人可以继续填。
 
+## 4.1 Workspace Script：LLM 写代码，平台可复现执行
+
+计划 spec：
+
+```json
+{
+  "type": "workspace_script",
+  "path": "plans/<slug>/model.py",
+  "args": [],
+  "timeout": 60
+}
+```
+
+`model.py` 必须向 stdout 打印一个 JSON：
+
+```json
+{
+  "ok": true,
+  "result": {"...": "..."},
+  "verification": {"ok": true, "method": "independent check"}
+}
+```
+
+平台会：
+
+- 在 workspace 内执行脚本；
+- 捕获 stdout/stderr/returncode；
+- 解析最后一个 JSON；
+- 只有 `ok=true` 且 `verification.ok=true` 才标记 `done`；
+- 记录代码文件 sha256、输出、解析结果到 evidence；
+- 超时/解析失败/验证失败都标记 `failed`，不会自动当成功。
+
 ## 5. 执行与证据
 
 ```powershell

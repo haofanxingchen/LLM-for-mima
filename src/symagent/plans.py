@@ -3,12 +3,17 @@
 from __future__ import annotations
 
 import datetime as dt
+import json
+import os
 import re
 import sqlite3
+import subprocess
+import sys
+from pathlib import Path
 from typing import Any, Dict, List, Optional
 
 from . import evidence
-from .config import WORKSPACE_DIR
+from .config import ROOT, WORKSPACE_DIR
 from .db import jdump, jload, query, query_one
 from .research import pipeline
 
@@ -177,6 +182,81 @@ def run_plan(conn: sqlite3.Connection, ident: str, timeout: float = 60.0,
             device=spec.get("device", "auto"),
         )
         experiment_id = None
+    elif ptype == "workspace_script":
+        root = WORKSPACE_DIR.resolve()
+        target = (root / spec.get("path", "")).resolve()
+        if target != root and root not in target.parents:
+            return {"ok": False, "status": "unsafe_path", "plan": plan}
+        if not target.exists():
+            return {"ok": False, "status": "missing_script", "plan": plan}
+        env = os.environ.copy()
+        env["PYTHONPATH"] = os.pathsep.join([str(ROOT / "src"), env.get("PYTHONPATH", "")])
+        try:
+            proc = subprocess.run(
+                [sys.executable, str(target), *[str(x) for x in spec.get("args", [])]],
+                cwd=str(target.parent),
+                env=env,
+                capture_output=True,
+                text=True,
+                timeout=_merge_timeout(spec, timeout),
+            )
+        except subprocess.TimeoutExpired:
+            conn.execute(
+                "UPDATE plans SET status=?, updated_at=CURRENT_TIMESTAMP WHERE id=?",
+                ("failed", plan["id"]),
+            )
+            conn.commit()
+            evidence.record_evidence(
+                conn,
+                "workspace_script",
+                payload={"plan_id": plan["id"], "error": "timeout"},
+                path=str(target),
+                plan_id=int(plan["id"]),
+            )
+            return {"ok": False, "status": "timeout", "plan": get_plan(conn, str(plan["id"]))}
+        parsed: Dict[str, Any] = {}
+        for line in reversed(proc.stdout.splitlines()):
+            line = line.strip()
+            if not line.startswith("{"):
+                continue
+            try:
+                parsed = json.loads(line)
+                break
+            except json.JSONDecodeError:
+                continue
+        verification = parsed.get("verification") or {}
+        ok = bool(parsed.get("ok")) and bool(verification.get("ok")) and proc.returncode == 0
+        result = {
+            "script": str(target),
+            "returncode": proc.returncode,
+            "stdout": proc.stdout[-12000:],
+            "stderr": proc.stderr[-8000:],
+            "parsed": parsed,
+            "verification_ok": bool(verification.get("ok")),
+        }
+        experiment_id = None
+        conn.execute(
+            "UPDATE plans SET status=?, updated_at=CURRENT_TIMESTAMP WHERE id=?",
+            ("done" if ok else "failed", plan["id"]),
+        )
+        conn.commit()
+        evidence.record_evidence(
+            conn,
+            "workspace_script",
+            payload={
+                "plan_id": plan["id"],
+                "spec": spec,
+                "returncode": proc.returncode,
+                "stdout_tail": proc.stdout[-4000:],
+                "stderr_tail": proc.stderr[-2000:],
+                "parsed": parsed,
+                "verification_ok": bool(verification.get("ok")),
+            },
+            path=str(target),
+            plan_id=int(plan["id"]),
+        )
+        return {"ok": ok, "status": "done" if ok else "failed", "result": result,
+                "plan": get_plan(conn, str(plan["id"]))}
     else:
         conn.execute(
             "UPDATE plans SET status=?, notes=?, updated_at=CURRENT_TIMESTAMP WHERE id=?",
@@ -227,26 +307,34 @@ def scaffold_plan(conn: sqlite3.Connection, ident: str) -> Dict[str, Any]:
 Plan spec:
 {jdump(spec)}
 
-Fill in run() and self_check(), then use:
-    python model.py
+Contract for `symagent plan-run`:
+- print one JSON object to stdout;
+- require {{"ok": true, "result": ..., "verification": {{"ok": true, ...}}}};
+- self_check() must independently validate the result.
 """
 from __future__ import annotations
+
+import json
 
 
 def run(*args, **kwargs):
     """Implement the bounded pilot described in README.md."""
-    raise NotImplementedError("fill in the model/pilot")
+    return {{
+        "ok": False,
+        "result": {{}},
+        "verification": {{"ok": False, "reason": "not implemented"}},
+    }}
 
 
-def self_check() -> bool:
-    """Return True only after an independent check passes."""
-    return False
+def self_check(result) -> dict:
+    """Independently check the result; never reuse the search state."""
+    return {{"ok": False, "reason": "not implemented"}}
 
 
 if __name__ == "__main__":
-    print("scaffold:", {plan['slug']!r})
-    print("run:", run())
-    print("self_check:", self_check())
+    result = run()
+    result["verification"] = self_check(result)
+    print(json.dumps(result, ensure_ascii=False))
 '''
     readme = f"""# {plan['title']}
 
