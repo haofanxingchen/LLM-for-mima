@@ -501,6 +501,14 @@ tasks:
     status: done
     deliverable: "src/symagent/ciphers/gift.py, kb/ciphers/gift.yaml"
     notes: "GIFT-64 28 轮，3 组官方/URCA 测试向量；48/48 向量通过；为后续 GIFT 差分/线性模型提供目标。"
+  - slug: platform-28
+    title: GIFT-64 CP-SAT 差分特征模型
+    module: platform
+    category: 自动求解
+    priority: P0
+    status: done
+    deliverable: "src/symagent/analysis/gift_diff.py, symagent research --cipher gift"
+    notes: "DDT + PermBits 的 CP-SAT 模型；1–4 轮最优且独立复核，5 轮 46s，6 轮 60s 给可行解。实验 #12 已入库。"
 
   # ---------- 论文与评测 ----------
   - slug: thesis-01

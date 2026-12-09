@@ -40,6 +40,14 @@ def methods() -> List[Dict[str, str]]:
             "description": "Linear characteristic search using the LAT and pLayer; CP-SAT with independent correlation verification.",
         },
         {
+            "cipher": "gift",
+            "method": "differential",
+            "engine": "cpsat",
+            "objective": "weight|active",
+            "status": "implemented",
+            "description": "GIFT-64 differential characteristic search over its DDT and PermBits, with independent verification.",
+        },
+        {
             "cipher": "speck",
             "method": "differential",
             "engine": "arx-dp-beam",
@@ -120,6 +128,26 @@ def run_search(cipher: str, method: str, rounds: int, objective: str = "weight",
             workers=int(kwargs.pop("workers", 8)),
             verbose=int(kwargs.pop("verbose", 0)),
         )
+    if cipher == "gift" and method == "differential":
+        if engine not in ("auto", "cpsat", "cp-sat", "ortools"):
+            raise NotImplementedError(f"unsupported GIFT engine: {engine}")
+        from . import gift_diff
+
+        def _mask(value):
+            if value in (None, ""):
+                return None
+            return int(value, 16) if isinstance(value, str) else int(value)
+
+        result = gift_diff.search(
+            rounds,
+            objective=objective,
+            timeout=timeout,
+            workers=int(kwargs.pop("workers", 8)),
+            verbose=int(kwargs.pop("verbose", 0)),
+            input_diff=_mask(kwargs.pop("input_diff", None)),
+            output_diff=_mask(kwargs.pop("output_diff", None)),
+        )
+        return result.as_dict()
     if cipher == "speck" and method == "differential":
         from . import arx
 

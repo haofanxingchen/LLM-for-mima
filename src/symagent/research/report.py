@@ -120,6 +120,10 @@ def experiment_markdown(experiment: Dict[str, Any], runs: List[Dict[str, Any]],
         lines.append("- 模型：PRESENT 的 XOR 差分传播；S 盒使用 DDT 精确转移，pLayer 使用比特置换。")
         lines.append("- 目标函数：加权偏 MaxSAT / CP-SAT 最小化总权重（-log2 概率）。")
         lines.append("- 复核：对输出的每条路径重新计算 DDT 概率与 pLayer，避免只依赖求解器模型。")
+    elif cipher_slug == "gift":
+        lines.append("- 模型：GIFT-64 的 XOR 差分传播；S 盒使用 DDT 精确转移，PermBits 使用比特置换。")
+        lines.append("- 目标函数：CP-SAT 最小化总权重（-log2 概率）。")
+        lines.append("- 复核：对输出的每条路径重新计算 DDT 概率与 PermBits，避免只依赖求解器模型。")
     elif cipher_slug == "speck":
         lines.append("- 模型：SPECK 的 XOR 差分传播；模加使用 carry DP 精确概率（Lipmaa-Moriai 等价）。")
         lines.append("- 搜索：stochastic beam search（启发式），结果是可用基线，不是全局最优证明。")

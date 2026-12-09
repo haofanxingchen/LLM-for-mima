@@ -66,6 +66,15 @@ def _from_bits(bits: List[int]) -> int:
     return value
 
 
+def p_layer(state: int) -> int:
+    """Apply GIFT-64 PermBits to a 64-bit integer (MSB-first indexing)."""
+    out = 0
+    for i in range(64):
+        if (state >> (63 - i)) & 1:
+            out |= 1 << (63 - P_TABLE[i])
+    return out
+
+
 class GiftCipher(BlockCipher):
     block_bytes = 8
     key_bytes = 16
