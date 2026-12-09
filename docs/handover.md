@@ -444,6 +444,8 @@ docs/related-platforms.md
 ## 12. Git 提交记录（最近）
 
 ```text
+f3ddbf4 feat(web): add plan approval, scaffold and run actions
+44a8e41 docs: update handover commit history
 f7b6c3e feat(plans): add workspace-script execution contract and evidence
 99dc3cd docs: update handover commit history
 443ae05 feat(plans): add approval, model scaffolds and richer evidence
