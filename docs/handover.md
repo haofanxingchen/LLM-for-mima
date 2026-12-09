@@ -29,7 +29,7 @@ verified vectors 48
 
 backends: 4/17 available, 4 implemented
 validate: 0 errors, 55 warnings
-latest experiment: #12 gift-differential-... completed best_round=4 (2^-11.415)
+latest experiment: #13 gift-differential-... completed best_round=5 (2^-17)
 ```
 
 一键查看：
