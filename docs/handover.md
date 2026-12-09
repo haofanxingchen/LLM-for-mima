@@ -444,6 +444,8 @@ docs/related-platforms.md
 ## 12. Git 提交记录（最近）
 
 ```text
+f7b6c3e feat(plans): add workspace-script execution contract and evidence
+99dc3cd docs: update handover commit history
 443ae05 feat(plans): add approval, model scaffolds and richer evidence
 acef4d4 docs: update handover commit history
 1e20cde docs: switch autonomy to manual mode and document plans/evidence
