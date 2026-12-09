@@ -597,6 +597,14 @@ tasks:
     status: done
     deliverable: "plans.run_plan workspace_script, JSON contract, evidence stdout/sha256"
     notes: "LLM 可在 workspace 写 model.py；平台执行、捕获输出、解析 {ok,result,verification}；只有 ok 且 verification.ok 才 done；失败/超时/非 JSON 都记录证据。"
+  - slug: platform-40
+    title: 计划 Web 操作：审批/骨架/执行/拒绝
+    module: platform
+    category: 实验基础设施
+    priority: P1
+    status: done
+    deliverable: "Web /plans/<id> 操作按钮"
+    notes: "计划详情页可直接审批、生成骨架、执行、拒绝；POST 后 flash 并回详情；已在浏览器实测 /plans、/plans/3。"
 
   # ---------- 论文与评测 ----------
   - slug: thesis-01

@@ -4,6 +4,22 @@
 <h1>计划 #{{ plan.id }}</h1>
 <p><span class="badge {{ 'good' if plan.status == 'done' else 'warn' }}">{{ plan.status }}</span> {{ plan.title }}</p>
 
+<div class="toolbar">
+  <form method="post" action="{{ url_for('plan_approve', ident=plan.id) }}">
+    <button type="submit">审批</button>
+  </form>
+  <form method="post" action="{{ url_for('plan_scaffold', ident=plan.id) }}">
+    <button type="submit">生成模型骨架</button>
+  </form>
+  <form method="post" action="{{ url_for('plan_run', ident=plan.id) }}">
+    <button type="submit">执行计划</button>
+  </form>
+  <form method="post" action="{{ url_for('plan_reject', ident=plan.id) }}" class="inline-form">
+    <input name="reason" placeholder="拒绝原因">
+    <button type="submit">拒绝</button>
+  </form>
+</div>
+
 <h2>Spec</h2>
 <pre>{{ plan.spec | json_pretty }}</pre>
 

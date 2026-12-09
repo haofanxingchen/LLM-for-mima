@@ -247,6 +247,36 @@ def create_app() -> Flask:
     def api_plans():
         return jsonify(plans_lib.list_plans(get_db(), limit=int(request.args.get("limit", 50))))
 
+    @app.route("/plans/<ident>/approve", methods=["POST"])
+    def plan_approve(ident: str):
+        plans_lib.approve_plan(get_db(), ident)
+        flash("计划已审批", "good")
+        return redirect(url_for("plan_detail", ident=ident))
+
+    @app.route("/plans/<ident>/reject", methods=["POST"])
+    def plan_reject(ident: str):
+        plans_lib.reject_plan(get_db(), ident, request.form.get("reason", ""))
+        flash("计划已拒绝", "warn")
+        return redirect(url_for("plan_detail", ident=ident))
+
+    @app.route("/plans/<ident>/scaffold", methods=["POST"])
+    def plan_scaffold(ident: str):
+        try:
+            result = plans_lib.scaffold_plan(get_db(), ident)
+            flash(f"已生成模型骨架：{result['model_path']}", "good")
+        except ValueError as exc:
+            flash(str(exc), "warn")
+        return redirect(url_for("plan_detail", ident=ident))
+
+    @app.route("/plans/<ident>/run", methods=["POST"])
+    def plan_run(ident: str):
+        try:
+            result = plans_lib.run_plan(get_db(), ident, timeout=60.0)
+            flash(f"计划执行：{result.get('status')}", "good" if result.get("ok") else "warn")
+        except ValueError as exc:
+            flash(str(exc), "warn")
+        return redirect(url_for("plan_detail", ident=ident))
+
     @app.route("/tasks")
     def tasks():
         conn = get_db()
