@@ -409,6 +409,8 @@ docs/related-platforms.md
 ## 12. Git 提交记录（最近）
 
 ```text
+11901df feat(analysis): add GIFT-64 linear CP-SAT search
+e18e703 docs: record GIFT 5-round experiment
 0cfcb22 feat(analysis): add GIFT-64 CP-SAT differential search
 175f9bc docs: update handover commit history
 f66c1f6 feat(ciphers): add GIFT-64 reference implementation and vectors
