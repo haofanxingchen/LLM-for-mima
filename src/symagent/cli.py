@@ -6,7 +6,7 @@ import sys
 from pathlib import Path
 from typing import Any, Dict, Optional
 
-from . import autonomy, evidence, explore, frontier, kb, literature, plans
+from . import autonomy, evidence, explore, frontier, kb, literature, plans, usage
 from .analysis.registry import methods, run_search
 from .ciphers import create_cipher, supported
 from .config import DB_PATH, ROOT, load_config
@@ -504,6 +504,15 @@ def cmd_evidence(args: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_usage(args: argparse.Namespace) -> int:
+    conn = _conn()
+    data = usage.summary(conn, since=args.since)
+    print(json.dumps(data, ensure_ascii=False, indent=2))
+    if args.recent:
+        print(json.dumps(usage.list_usage(conn, args.recent), ensure_ascii=False, indent=2))
+    return 0
+
+
 def cmd_stats(args: argparse.Namespace) -> int:
     conn = _conn()
     print(json.dumps(kb.stats(conn), ensure_ascii=False, indent=2))
@@ -931,6 +940,7 @@ def cmd_llm(args: argparse.Namespace) -> int:
             [{"role": "user", "content": "Reply with exactly: SYMAGENT_LLM_OK"}],
             temperature=0,
         )
+        usage.record_usage(_conn(), llm.get("provider"), llm.get("model"), "llm_test", data)
         content = ((data.get("choices") or [{}])[0].get("message") or {}).get("content", "")
         print(f"test: ok, reply={content[:200]}")
         return 0
@@ -1153,6 +1163,11 @@ def build_parser() -> argparse.ArgumentParser:
     sp.add_argument("--device", default="auto", choices=["auto", "cuda", "cpu"])
     sp.add_argument("--seed", type=int, default=0)
     sp.set_defaults(func=cmd_sample)
+
+    us = sub.add_parser("usage", help="查看 LLM token 使用统计")
+    us.add_argument("--since", default=None, help="例如 2026-12-09")
+    us.add_argument("--recent", type=int, default=0, help="同时列出最近 N 条调用")
+    us.set_defaults(func=cmd_usage)
 
     sub.add_parser("stats", help="查看数据库统计").set_defaults(func=cmd_stats)
 

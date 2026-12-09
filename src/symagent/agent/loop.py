@@ -4,6 +4,7 @@ import json
 import sqlite3
 from typing import Any, Dict, List, Optional
 
+from .. import usage
 from ..config import load_config
 from ..db import jdump
 from ..research import pipeline
@@ -92,6 +93,7 @@ def run_agent(conn: sqlite3.Connection, goal: str, max_tool_rounds: int = 12) ->
         except LLMError as exc:
             _log(conn, "agent", f"LLM 调用失败：{exc}")
             return {"status": "llm_error", "summary": str(exc), "messages": messages}
+        usage.record_usage(conn, llm_cfg.get("provider"), llm_cfg.get("model"), "agent", data)
         choice = (data.get("choices") or [{}])[0]
         msg = choice.get("message") or {}
         messages.append(msg)
@@ -134,6 +136,7 @@ def run_agent(conn: sqlite3.Connection, goal: str, max_tool_rounds: int = 12) ->
             tools=None,
             temperature=0.1,
         )
+        usage.record_usage(conn, llm_cfg.get("provider"), llm_cfg.get("model"), "agent_summary", data)
         content = ((data.get("choices") or [{}])[0].get("message") or {}).get("content", "")
     except LLMError:
         content = ""

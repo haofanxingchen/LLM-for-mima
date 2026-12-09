@@ -661,6 +661,14 @@ tasks:
     status: done
     deliverable: "max_tokens, 200k code cap, AST import/call guard, repair feedback"
     notes: "LLMClient 支持 max_tokens；plan-fill 拒绝超长代码和危险 import/API；修复反馈只传 verification/result/returncode/stderr/stdout 尾部。"
+  - slug: platform-48
+    title: LLM token 使用统计
+    module: platform
+    category: 智能体
+    priority: P1
+    status: done
+    deliverable: "llm_usage 表, symagent usage, /api/usage"
+    notes: "记录 agent/agent_summary/planner/plan_fill/llm_test 的 prompt/completion/total tokens；用于长时间运行的成本监控。"
 
   # ---------- 论文与评测 ----------
   - slug: thesis-01

@@ -5,7 +5,7 @@ from typing import Any, Dict
 
 from flask import Flask, abort, flash, g, jsonify, redirect, render_template, request, url_for
 
-from .. import evidence as evidence_lib, kb, literature as literature_lib, plans as plans_lib
+from .. import evidence as evidence_lib, kb, literature as literature_lib, plans as plans_lib, usage as usage_lib
 from ..analysis.registry import methods
 from ..config import ROOT, load_config
 from ..db import connect, init_db, jload, query
@@ -315,6 +315,10 @@ def create_app() -> Flask:
     @app.route("/api/stats")
     def api_stats():
         return jsonify(kb.stats(get_db()))
+
+    @app.route("/api/usage")
+    def api_usage():
+        return jsonify(usage_lib.summary(get_db(), since=request.args.get("since")))
 
     @app.route("/api/ciphers")
     def api_ciphers():

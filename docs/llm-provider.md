@@ -129,7 +129,30 @@ SYMAGENT_LLM_API_KEY
 SYMAGENT_LLM_API_KEY_ENV
 ```
 
-## 7. 接口边界
+## 7. Token 使用统计
+
+每次 LLM 调用会记录到 `llm_usage`：
+
+- provider / model；
+- purpose：`agent` / `agent_summary` / `planner` / `plan_fill` / `llm_test`；
+- prompt / completion / total tokens。
+
+查看：
+
+```powershell
+symagent usage
+symagent usage --since 2026-12-09 --recent 20
+```
+
+API：
+
+```text
+/api/usage?since=2026-12-09
+```
+
+这用于监控长时间自主运行的成本，而不是让 LLM 无限制调用。
+
+## 8. 接口边界
 
 当前 LLM 客户端是 **OpenAI-compatible chat completions**：
 

@@ -13,7 +13,7 @@ import sys
 from pathlib import Path
 from typing import Any, Dict, List, Optional
 
-from . import evidence
+from . import evidence, usage
 from .agent.llm import LLMClient, LLMError
 from .config import ROOT, WORKSPACE_DIR, load_config
 from .db import jdump, jload, query, query_one
@@ -454,6 +454,7 @@ Hard requirements:
             )
         except LLMError as exc:
             return {"ok": False, "error": str(exc), "attempts": attempt - 1}
+        usage.record_usage(conn, llm.get("provider"), llm.get("model"), "plan_fill", data)
         text = ((data.get("choices") or [{}])[0].get("message") or {}).get("content", "")
         code = text.strip()
         if code.startswith("```"):

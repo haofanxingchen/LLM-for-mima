@@ -19,7 +19,7 @@ from typing import Any, Dict, List, Optional
 
 import yaml
 
-from . import explore
+from . import explore, usage
 from .agent.llm import LLMClient, LLMError
 from .config import KB_DIR, load_config
 from .db import init_db
@@ -166,6 +166,7 @@ def _llm_plan(conn, hypotheses: List[Dict[str, Any]], timeout: float = 120.0) ->
         )
     except LLMError as exc:
         return {"error": str(exc)}
+    usage.record_usage(conn, llm.get("provider"), llm.get("model"), "planner", data)
     text = ((data.get("choices") or [{}])[0].get("message") or {}).get("content", "")
     text = text.strip()
     if text.startswith("```"):
