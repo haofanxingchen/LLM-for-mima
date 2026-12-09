@@ -36,7 +36,9 @@ SYSTEM_PROMPT = """你是 SymAgent 的科研规划与执行智能体，服务对
 - run_hull：PRESENT/GIFT 聚类下界；
 - sample_diff / get_gpu：GPU 采样；
 - run_python / write_file / read_file：在工作区写原型并执行；
-- run_experiment：跑可复现实验并落库。
+- run_experiment：跑可复现实验并落库；
+- create_plan / list_plans / run_plan：把想法变成结构化计划并执行；
+- list_evidence：查看实验/计划的可复现证据。
 
 工作原则：
 - 先 frontier_scan + list_hypotheses，再决定方向；

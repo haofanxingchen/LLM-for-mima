@@ -573,6 +573,14 @@ tasks:
     status: done
     deliverable: "agent --autonomous, frontier_scan/list_hypotheses/propose_hypothesis/propose_task/run_hull/sample_diff/get_gpu"
     notes: "DeepSeek 可查前沿、读假设、在工作区写 Python 原型并运行、提交假设/任务；达到轮数上限时会请求无工具最终总结；不能直接改 src/。"
+  - slug: platform-37
+    title: 研究计划与证据链表
+    module: platform
+    category: 实验基础设施
+    priority: P0
+    status: done
+    deliverable: "plans/evidence 表, symagent plans/plan-add/plan-run/evidence, docs/plans-evidence.md"
+    notes: "LLM 计划入 plans 表；plan-run 写实验/证据；experiment_bundle 记录配置哈希、报告 sha256、Python/平台版本；needs_model 计划阻断而不是硬跑。"
 
   # ---------- 论文与评测 ----------
   - slug: thesis-01

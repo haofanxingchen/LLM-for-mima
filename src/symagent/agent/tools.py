@@ -13,7 +13,7 @@ from typing import Any, Dict, List, Optional
 
 import yaml
 
-from .. import frontier, kb
+from .. import evidence, frontier, kb, plans
 from ..analysis.registry import run_search
 from ..config import KB_DIR, ROOT, WORKSPACE_DIR
 from ..research import pipeline
@@ -242,6 +242,57 @@ TOOL_SCHEMAS: List[Dict[str, Any]] = [
     {
         "type": "function",
         "function": {
+            "name": "create_plan",
+            "description": "Create a structured research plan (proposed) for later platform execution.",
+            "parameters": {
+                "type": "object",
+                "properties": {
+                    "title": {"type": "string"},
+                    "spec": {"type": "object", "description": "structured spec, e.g. {type: research, cipher, method, max_rounds, engine}"},
+                    "notes": {"type": "string"},
+                },
+                "required": ["title", "spec"],
+            },
+        },
+    },
+    {
+        "type": "function",
+        "function": {
+            "name": "list_plans",
+            "description": "List research plans and their statuses.",
+            "parameters": {"type": "object", "properties": {"limit": {"type": "integer", "default": 20}}},
+        },
+    },
+    {
+        "type": "function",
+        "function": {
+            "name": "run_plan",
+            "description": "Execute a structured plan by id or slug; records experiment and evidence.",
+            "parameters": {
+                "type": "object",
+                "properties": {"ident": {"type": "string"}, "timeout": {"type": "number", "default": 60}},
+                "required": ["ident"],
+            },
+        },
+    },
+    {
+        "type": "function",
+        "function": {
+            "name": "list_evidence",
+            "description": "List evidence records for an experiment or plan.",
+            "parameters": {
+                "type": "object",
+                "properties": {
+                    "experiment_id": {"type": "integer"},
+                    "plan_id": {"type": "integer"},
+                    "limit": {"type": "integer", "default": 20},
+                },
+            },
+        },
+    },
+    {
+        "type": "function",
+        "function": {
             "name": "finish",
             "description": "Finish the research session and return a concise summary.",
             "parameters": {
@@ -429,6 +480,33 @@ def execute_tool(name: str, arguments: Dict[str, Any], ctx: ToolContext) -> Dict
             }
         except Exception as exc:
             return {"ok": False, "result": str(exc)}
+    if name == "create_plan":
+        row = plans.create_plan(
+            ctx.conn,
+            arguments["title"],
+            arguments["spec"],
+            source="agent",
+            notes=arguments.get("notes"),
+        )
+        return {"ok": True, "result": row}
+    if name == "list_plans":
+        return {"ok": True, "result": plans.list_plans(ctx.conn, limit=int(arguments.get("limit", 20)))}
+    if name == "run_plan":
+        try:
+            result = plans.run_plan(ctx.conn, str(arguments["ident"]), timeout=float(arguments.get("timeout", 60)))
+            return {"ok": bool(result.get("ok")), "result": result}
+        except ValueError as exc:
+            return {"ok": False, "result": str(exc)}
+    if name == "list_evidence":
+        return {
+            "ok": True,
+            "result": evidence.list_evidence(
+                ctx.conn,
+                experiment_id=arguments.get("experiment_id"),
+                plan_id=arguments.get("plan_id"),
+                limit=int(arguments.get("limit", 20)),
+            ),
+        }
     if name == "finish":
         return {"ok": True, "result": {"finished": True, "summary": arguments.get("summary", "")}}
     return {"ok": False, "result": f"unknown tool: {name}"}

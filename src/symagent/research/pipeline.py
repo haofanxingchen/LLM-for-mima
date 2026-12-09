@@ -6,6 +6,7 @@ from pathlib import Path
 from typing import Any, Dict, List, Optional
 
 from ..config import DATA_DIR, load_config
+from .. import evidence
 from ..db import jdump, jload, query, query_one, utcnow
 from ..analysis import present_diff
 from ..analysis.registry import run_search
@@ -245,6 +246,7 @@ def run_experiment(conn: sqlite3.Connection, cipher_slug: str, method: str = "di
     exp_dict["report_path"] = str(report_path)
     exp_dict["runs"] = runs
     exp_dict["events"] = event_rows
+    evidence.record_experiment_evidence(conn, exp_dict)
     return exp_dict
 
 

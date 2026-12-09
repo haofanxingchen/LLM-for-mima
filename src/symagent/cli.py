@@ -6,7 +6,7 @@ import sys
 from pathlib import Path
 from typing import Any, Dict, Optional
 
-from . import autonomy, explore, frontier, kb, literature
+from . import autonomy, evidence, explore, frontier, kb, literature, plans
 from .analysis.registry import methods, run_search
 from .ciphers import create_cipher, supported
 from .config import DB_PATH, ROOT, load_config
@@ -381,6 +381,62 @@ def cmd_loop(args: argparse.Namespace) -> int:
         hybrid=args.hybrid,
     )
     print(json.dumps(report, ensure_ascii=False, indent=2))
+    return 0
+
+
+def cmd_plans(args: argparse.Namespace) -> int:
+    conn = _conn()
+    rows = plans.list_plans(conn, status=args.status, limit=args.limit)
+    for p in rows:
+        print(f"#{p['id']:>3} {p['slug']:<48} {p['status']:<10} {p['title']}")
+    if args.json:
+        print(json.dumps(rows, ensure_ascii=False, indent=2))
+    return 0
+
+
+def cmd_plan_add(args: argparse.Namespace) -> int:
+    conn = _conn()
+    raw = args.spec
+    if args.spec_file:
+        raw = Path(args.spec_file).read_text(encoding="utf-8")
+    if not raw:
+        print("需要 --spec 或 --spec-file")
+        return 2
+    try:
+        spec = json.loads(raw)
+    except json.JSONDecodeError as exc:
+        print(f"spec must be valid JSON: {exc}")
+        return 2
+    row = plans.create_plan(conn, args.title, spec, source="human", notes=args.notes)
+    print(json.dumps(row, ensure_ascii=False, indent=2))
+    return 0
+
+
+def cmd_plan_show(args: argparse.Namespace) -> int:
+    conn = _conn()
+    plan = plans.get_plan(conn, args.ident)
+    if not plan:
+        print(f"plan not found: {args.ident}")
+        return 1
+    print(json.dumps(plan, ensure_ascii=False, indent=2))
+    return 0
+
+
+def cmd_plan_run(args: argparse.Namespace) -> int:
+    conn = _conn()
+    try:
+        result = plans.run_plan(conn, args.ident, timeout=args.timeout)
+    except ValueError as exc:
+        print(str(exc))
+        return 2
+    print(json.dumps(result, ensure_ascii=False, indent=2))
+    return 0 if result.get("ok") else 2
+
+
+def cmd_evidence(args: argparse.Namespace) -> int:
+    conn = _conn()
+    rows = evidence.list_evidence(conn, experiment_id=args.experiment, plan_id=args.plan, limit=args.limit)
+    print(json.dumps(rows, ensure_ascii=False, indent=2))
     return 0
 
 
@@ -1142,6 +1198,34 @@ def build_parser() -> argparse.ArgumentParser:
     e2.set_defaults(func=cmd_experiment)
 
     sub.add_parser("verify", help="用测试向量校验参考实现").set_defaults(func=cmd_verify)
+
+    pl = sub.add_parser("plans", help="列出 LLM/人工研究计划")
+    pl.add_argument("--status", default=None)
+    pl.add_argument("--limit", type=int, default=50)
+    pl.add_argument("--json", action="store_true")
+    pl.set_defaults(func=cmd_plans)
+
+    pa = sub.add_parser("plan-add", help="人工添加一个结构化研究计划")
+    pa.add_argument("--title", required=True)
+    pa.add_argument("--spec", default=None, help='JSON，例如 {"type":"research","cipher":"gift","max_rounds":5,"engine":"cpsat"}')
+    pa.add_argument("--spec-file", default=None, help="从 JSON 文件读取 spec（避免 PowerShell 引号问题）")
+    pa.add_argument("--notes", default=None)
+    pa.set_defaults(func=cmd_plan_add)
+
+    ps = sub.add_parser("plan-show", help="查看一个计划及证据")
+    ps.add_argument("ident")
+    ps.set_defaults(func=cmd_plan_show)
+
+    pr = sub.add_parser("plan-run", help="执行一个 structured plan")
+    pr.add_argument("ident")
+    pr.add_argument("--timeout", type=float, default=60.0)
+    pr.set_defaults(func=cmd_plan_run)
+
+    ev = sub.add_parser("evidence", help="查看实验/计划的证据记录")
+    ev.add_argument("--experiment", type=int, default=None)
+    ev.add_argument("--plan", type=int, default=None)
+    ev.add_argument("--limit", type=int, default=20)
+    ev.set_defaults(func=cmd_evidence)
 
     lm = sub.add_parser("llm", help="查看当前 LLM 提供商/模型，并可做连通性测试")
     lm.add_argument("--test", action="store_true", help="发一条最小 chat 请求验证 key/model")

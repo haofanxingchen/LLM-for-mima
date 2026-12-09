@@ -42,3 +42,67 @@ plans:
   - title: Hash linear/correlation trail → SPECK
     why: 有 pilot 但为 proxy_only，不能直接作为 executable；若先补全 SPECK 直接模型，可作为后续候选。
   _time: '2026-12-09T16:15:06'
+- recommended:
+    title: Meet-in-the-middle preimage → SIMON 的模型构建与最小 pilot
+    why: 候选中唯一同时满足 has_pilot=false、proxy=false 且目标为分组密码 SIMON 的方向；其余候选要么是 proxy_only（不能作为
+      executable），要么需要先构建模型。SIMON 的 Feistel 结构与 MITM 的中间相遇拆分天然契合，1-3 天内可完成模型定义与最小
+      pilot 验证，产出可复核的复杂度估计。
+    kind: needs_model
+    experiment_spec: 构建 SIMON 的 MITM 原像攻击模型：输入为 SIMON 轮函数参数（轮数 r、分组 n、密钥规模 k）与目标原像比特数；输出为
+      MITM 拆分点、前向/后向匹配表规模、时间/内存复杂度估计。最小 pilot：对 SIMON32/64 取 r=8 轮，固定 16 比特匹配，枚举前向
+      2^8 与后向 2^8 状态，验证匹配表构造与复杂度公式一致。
+    run_spec:
+      type: research
+      model_to_build: SIMON-MITM-Preimage 模型：输入 = (SIMON 版本 n/k, 轮数 r, 匹配比特数 m, 目标原像约束)；输出
+        = MITM 拆分轮次、前向/后向状态空间大小、匹配表内存、时间/内存复杂度；需要引擎 = SIMON 轮函数参考实现 + 状态枚举/哈希表匹配引擎；最小
+        pilot = SIMON32/64 r=8、m=16 的匹配表构造与复杂度核对。
+    model_to_build: SIMON-MITM-Preimage 模型：输入 = (SIMON 版本 n/k, 轮数 r, 匹配比特数 m, 目标原像约束)；输出
+      = MITM 拆分轮次、前向/后向状态空间大小、匹配表内存、时间/内存复杂度；需要引擎 = SIMON 轮函数参考实现 + 状态枚举/哈希表匹配引擎；最小
+      pilot = SIMON32/64 r=8、m=16 的匹配表构造与复杂度核对。
+    novelty_check: 需查文献确认：SIMON 上 MITM 原像攻击是否已有公开结果，以及本模型拆分点是否与已有工作重复。
+    risk: medium
+  alternatives:
+  - title: Rebound attack from hash compression → SM4 的模型构建
+    why: 同为 needs_model 且非 proxy，SM4 的 SPN 结构适合 rebound 差分路径；但 SM4 的线性层与 S 盒性质需要额外建模，1-3
+      天内完成最小 pilot 的风险高于 SIMON MITM。
+  - title: Hash linear/correlation trail → SPECK 的 proxy 验证
+    why: 已有 proxy pilot，可作为快速 sanity check 或为后续 executable 方向铺路；但 proxy=true 不能直接作为
+      executable 推荐，仅作备选。
+  plan_id: 2
+  plan_slug: plan-20261209165513-meet-in-the-middle-preimage-simon-的模型构建与最小-pilot
+  _time: '2026-12-09T16:55:13'
+- recommended:
+    title: Meet-in-the-middle preimage model for SIMON
+    why: All candidates with has_pilot=true are proxy_only, so no executable direction
+      is allowed. Among needs_model candidates, SIMON has the simplest, most regular
+      round structure (AND, XOR, rotations) and a well-defined block/key schedule,
+      making a minimal MITM preimage model the most tractable to implement and validate
+      within 1-3 days. SPECK MITM is proxy_only and PRESENT 5-round baseline is excluded.
+    kind: needs_model
+    experiment_spec: Build a MITM preimage model for reduced-round SIMON (e.g., 32/64
+      or 48/96) targeting a fixed hash mode (e.g., Davies-Meyer). Define neutral bytes/words,
+      forward and backward chunks, and a matching condition on an intermediate state.
+      Validate the model by reproducing known reduced-round MITM preimage complexities
+      from literature (if any) or by exhaustive search on a toy variant (e.g., SIMON
+      16/32). Then run the model on a small parameter set to produce a verifiable
+      complexity estimate.
+    run_spec:
+      type: research
+    model_to_build: 'SIMON MITM preimage model: input = reduced-round SIMON instance
+      (block/key size, round count, hash mode), output = MITM complexity estimate
+      and matching procedure; requires a SAT/SMT or custom search engine for neutral
+      word selection and chunk decomposition; minimal pilot = toy SIMON 16/32 exhaustive
+      validation of the MITM matching logic.'
+    novelty_check: 需查文献确认
+    risk: medium
+  alternatives:
+  - title: Rebound attack from hash compression → SM4
+    why: SM4 has a well-studied structure and a needs_model status; a rebound model
+      could be built, but SM4's non-linear layer and key schedule make the minimal
+      pilot more complex than SIMON MITM.
+  - title: Meet-in-the-middle preimage → SPECK
+    why: SPECK MITM is proxy_only, so it cannot be executable; it would require building
+      a direct model first, similar effort to SIMON but with less regular round structure.
+  plan_id: 3
+  plan_slug: plan-20261209165528-meet-in-the-middle-preimage-model-for-simon
+  _time: '2026-12-09T16:55:28'

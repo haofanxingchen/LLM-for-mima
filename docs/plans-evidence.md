@@ -1,0 +1,106 @@
+# 研究计划与证据链
+
+> 目的：把 LLM 的“想法”变成可执行计划，把执行结果变成可追溯证据，而不是只留一段聊天记录。
+
+## 1. 数据模型
+
+### plans
+
+| 字段 | 说明 |
+| --- | --- |
+| slug | 计划唯一标识 |
+| title | 标题 |
+| source | `llm` / `human` / `agent` |
+| hypothesis_key | 对应假设 |
+| kind | research / hull / sample / needs_model |
+| spec_json | 结构化执行参数 |
+| status | proposed / done / blocked |
+| experiment_id | 执行后关联实验 |
+
+### evidence
+
+| 字段 | 说明 |
+| --- | --- |
+| experiment_id / plan_id | 关联对象 |
+| kind | `experiment_bundle` / `plan_run` |
+| path | 报告/文件路径 |
+| sha256 | 文件哈希 |
+| payload_json | 配置哈希、Python/平台版本、结果摘要 |
+
+## 2. LLM 计划自动入库
+
+`symagent loop --hybrid` 调用 DeepSeek 后，会把推荐方向写成 `plans` 记录：
+
+```text
+plan_id=3
+kind=needs_model
+spec={"type":"needs_model","model_to_build":"SIMON MITM ..."}
+status=proposed
+```
+
+如果 LLM 标了 `executable` 但 `run_spec` 缺少必要字段，平台会自动改成 `needs_model`。
+
+## 3. 人工添加可执行计划
+
+```powershell
+symagent plan-add --title "GIFT 3-round" --spec-file workspace\plan.json
+```
+
+`workspace/plan.json`：
+
+```json
+{
+  "type": "research",
+  "cipher": "gift",
+  "method": "differential",
+  "max_rounds": 3,
+  "engine": "cpsat",
+  "timeout": 30
+}
+```
+
+## 4. 执行与证据
+
+```powershell
+symagent plans
+symagent plan-show 4
+symagent plan-run 4
+symagent evidence --plan 4
+```
+
+`plan-run` 会：
+
+1. 按 `spec` 分派到 `pipeline.run_experiment` / hull / sample；
+2. 写实验、报告；
+3. 把计划状态改成 `done`；
+4. 写入 `evidence`：
+   - `plan_run`；
+   - 实验的 `experiment_bundle`（配置哈希、报告哈希、Python/平台版本）。
+
+如果 `kind=needs_model`，不会硬跑默认实验，而是：
+
+```text
+status=blocked
+notes=needs_model: implementation required
+```
+
+## 5. 证据链的意义
+
+每个结果至少能回答：
+
+- 哪个计划产生的？
+- 哪个实验/报告？
+- 配置是什么？
+- 报告文件哈希是多少？
+- 是否经过独立复核？
+- 用的是哪个引擎？
+
+这比“LLM 说跑过了”可靠得多。
+
+## 6. 当前边界
+
+- evidence 还没有做签名/时间戳；
+- 计划还没有审批流；
+- `needs_model` 计划需要人/agent 先实现模型；
+- 报告哈希是文件级，不是 Git 级；
+- 下一步可加 `plan-approve`、Git commit、Docker 镜像哈希。

@@ -126,6 +126,7 @@ JSON 结构：
     "why": "...",
     "kind": "executable|needs_model",
     "experiment_spec": "...",
+    "run_spec": {"type": "research|hull|linear_hull|sample"},
     "model_to_build": "...",
     "novelty_check": "...",
     "risk": "low|medium|high"
@@ -134,7 +135,7 @@ JSON 结构：
 }"""
 
 
-def _llm_plan(hypotheses: List[Dict[str, Any]], timeout: float = 120.0) -> Optional[Dict[str, Any]]:
+def _llm_plan(conn, hypotheses: List[Dict[str, Any]], timeout: float = 120.0) -> Optional[Dict[str, Any]]:
     cfg = load_config()
     llm = cfg.get("llm", {})
     if not (llm.get("api_key") and llm.get("model")):
@@ -183,6 +184,39 @@ def _llm_plan(hypotheses: List[Dict[str, Any]], timeout: float = 120.0) -> Optio
         if not rec.get("model_to_build"):
             rec["model_to_build"] = "需要先实现该方向的模型和最小 pilot"
         plan["recommended"] = rec
+    try:
+        from . import plans as plans_mod
+
+        run_spec = dict(rec.get("run_spec") or {})
+        if rec.get("kind") == "needs_model":
+            run_spec = {"type": "needs_model", "model_to_build": rec.get("model_to_build") or ""}
+        else:
+            ptype = run_spec.get("type")
+            required = {
+                "research": ("cipher", "max_rounds"),
+                "hull": ("cipher", "rounds"),
+                "linear_hull": ("rounds",),
+                "sample": ("rounds", "input_diff", "output_diff"),
+            }.get(ptype, ())
+            if not ptype or any(k not in run_spec for k in required):
+                rec["kind"] = "needs_model"
+                rec["why"] = (rec.get("why") or "") + " [自动修正：run_spec 缺少可执行字段]"
+                run_spec = {"type": "needs_model", "model_to_build": rec.get("model_to_build") or "需要补齐结构化 run_spec"}
+        if rec.get("model_to_build") and "model_to_build" not in run_spec:
+            run_spec["model_to_build"] = rec.get("model_to_build")
+        plan["recommended"] = rec
+        row = plans_mod.create_plan(
+            conn,
+            rec.get("title", "LLM plan"),
+            run_spec,
+            source="llm",
+            hypothesis_key=rec.get("title"),
+            notes=rec.get("why"),
+        )
+        plan["plan_id"] = row["id"]
+        plan["plan_slug"] = row["slug"]
+    except Exception as exc:
+        plan["plan_error"] = str(exc)
     plan["_time"] = dt.datetime.now().isoformat(timespec="seconds")
     plans = []
     if PLAN_STORE.exists():
@@ -331,7 +365,7 @@ def run_loop(
     if not ran and fallback:
         fallback_result = _run_fallback(conn, timeout=timeout)
 
-    llm_plan = _llm_plan(hypotheses) if hybrid else None
+    llm_plan = _llm_plan(conn, hypotheses) if hybrid else None
 
     lines = [
         "# 自主探索循环日志",
@@ -379,6 +413,7 @@ def run_loop(
             lines.append(f"- error: {llm_plan['error']}")
         else:
             rec = llm_plan.get("recommended") or {}
+            lines.append(f"- plan: `{llm_plan.get('plan_slug', '-')}` (id={llm_plan.get('plan_id', '-')})")
             lines.append(f"- 推荐：{rec.get('title')}")
             lines.append(f"- 类型：{rec.get('kind')}")
             lines.append(f"- 理由：{rec.get('why')}")

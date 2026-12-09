@@ -185,6 +185,33 @@ CREATE TABLE IF NOT EXISTS events (
     FOREIGN KEY(experiment_id) REFERENCES experiments(id) ON DELETE CASCADE
 );
 
+CREATE TABLE IF NOT EXISTS plans (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    slug TEXT UNIQUE NOT NULL,
+    title TEXT NOT NULL,
+    source TEXT,
+    hypothesis_key TEXT,
+    kind TEXT,
+    spec_json TEXT,
+    status TEXT DEFAULT 'proposed',
+    experiment_id INTEGER,
+    notes TEXT,
+    created_at TEXT DEFAULT CURRENT_TIMESTAMP,
+    updated_at TEXT DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE TABLE IF NOT EXISTS evidence (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    experiment_id INTEGER,
+    plan_id INTEGER,
+    kind TEXT NOT NULL,
+    path TEXT,
+    sha256 TEXT,
+    payload_json TEXT,
+    created_at TEXT DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY(experiment_id) REFERENCES experiments(id) ON DELETE CASCADE
+);
+
 CREATE TABLE IF NOT EXISTS tasks (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     slug TEXT UNIQUE NOT NULL,
@@ -204,6 +231,9 @@ CREATE INDEX IF NOT EXISTS idx_standards_org ON standards(organization, year);
 CREATE INDEX IF NOT EXISTS idx_runs_experiment ON runs(experiment_id);
 CREATE INDEX IF NOT EXISTS idx_results_experiment ON results(experiment_id);
 CREATE INDEX IF NOT EXISTS idx_events_experiment ON events(experiment_id);
+CREATE INDEX IF NOT EXISTS idx_plans_status ON plans(status);
+CREATE INDEX IF NOT EXISTS idx_evidence_experiment ON evidence(experiment_id);
+CREATE INDEX IF NOT EXISTS idx_evidence_plan ON evidence(plan_id);
 
 -- Unified full-text index.  trigram tokenizer supports substring search and CJK
 -- (for queries of at least 3 characters); short queries fall back to LIKE.

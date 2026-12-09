@@ -21,6 +21,7 @@
 | GPU 差分采样 | GIFT-64 位切片 CUDA；3 轮 2^-7.07，4 轮 2^-11.39 | GPU 用于 Monte Carlo 聚类估计，不替代 CP-SAT |
 | 连续自主循环 | `symagent loop --hybrid`、5h 每 30 分钟自动化、fallback 轮换 | 确定性执行 + DeepSeek 规划；executable 有 direct pilot 校验；有界、可停止 |
 | LLM 建模智能体 | `agent --autonomous`、5h 每 2 小时自动化 | DeepSeek 在 workspace 写原型/跑小规模验证/提任务；不改 src/ |
+| 计划/证据链 | `plans`/`evidence` 表、`plan-run`、`experiment_bundle` | 计划→实验→报告哈希→版本→复核，可追溯 |
 | 跨方向探索器 | Hash↔对称密码迁移矩阵；OpenAlex 风险检查；proxy pilot | 不是自动新颖性证明，而是可审查的假设生成流程 |
 
 ## 2. 不能直接声称“新”的结果
