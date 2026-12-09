@@ -13,13 +13,15 @@ are recorded explicitly.
 from __future__ import annotations
 
 import datetime as dt
+import json
 from pathlib import Path
 from typing import Any, Dict, List, Optional
 
 import yaml
 
 from . import explore
-from .config import KB_DIR
+from .agent.llm import LLMClient, LLMError
+from .config import KB_DIR, load_config
 from .db import init_db
 
 STORE = KB_DIR / "exploration" / "hypotheses.yaml"
@@ -104,6 +106,94 @@ def _save(items: List[Dict[str, Any]]) -> None:
         yaml.safe_dump({"hypotheses": items}, allow_unicode=True, sort_keys=False),
         encoding="utf-8",
     )
+
+
+PLAN_STORE = KB_DIR / "exploration" / "llm-plans.yaml"
+
+PLANNER_PROMPT = """你是 SymAgent 的密码学研究规划器。
+你只输出 JSON，不要 Markdown，不要解释。
+目标：从给定假设中选一个最可能在 1-3 天内产出可复核结果的方向，或者明确说需要先实现哪个模型。
+约束：
+- 不得声称“首次/新颖”；novelty 只能写“需查文献确认”。
+- `kind=executable` 只允许用于候选中 `has_pilot=true` 且 `proxy=false` 的方向。
+- 没有 direct pilot 时，必须写 `kind=needs_model`，并明确模型名称、输入/输出、需要的引擎和最小 pilot。
+- 不要因为“已有某个求解器”就假设某个攻击模型已经实现。
+- 不要建议重复已有的 PRESENT 5 轮基线。
+JSON 结构：
+{
+  "recommended": {
+    "title": "...",
+    "why": "...",
+    "kind": "executable|needs_model",
+    "experiment_spec": "...",
+    "model_to_build": "...",
+    "novelty_check": "...",
+    "risk": "low|medium|high"
+  },
+  "alternatives": [{"title": "...", "why": "..."}]
+}"""
+
+
+def _llm_plan(hypotheses: List[Dict[str, Any]], timeout: float = 120.0) -> Optional[Dict[str, Any]]:
+    cfg = load_config()
+    llm = cfg.get("llm", {})
+    if not (llm.get("api_key") and llm.get("model")):
+        return None
+    candidates = [
+        {
+            "title": h["title"],
+            "status": h.get("status", "new"),
+            "score": h["score"],
+            "kb_gap": h["kb_gap"],
+            "novelty_risk": h.get("novelty_risk"),
+            "has_pilot": bool(h.get("pilot")),
+            "proxy": bool((h.get("pilot") or {}).get("proxy")),
+        }
+        for h in hypotheses
+        if h.get("status") in ("needs_model", "proxy_only", "new")
+    ][:10]
+    if not candidates:
+        return None
+    client = LLMClient(llm.get("base_url", ""), llm.get("api_key", ""), llm.get("model", ""), timeout=int(timeout))
+    try:
+        data = client.chat(
+            [
+                {"role": "system", "content": PLANNER_PROMPT},
+                {"role": "user", "content": json.dumps({"candidates": candidates}, ensure_ascii=False)},
+            ],
+            temperature=0.2,
+        )
+    except LLMError as exc:
+        return {"error": str(exc)}
+    text = ((data.get("choices") or [{}])[0].get("message") or {}).get("content", "")
+    text = text.strip()
+    if text.startswith("```"):
+        text = text.strip("`")
+        if text.startswith("json"):
+            text = text[4:].strip()
+    try:
+        plan = json.loads(text)
+    except json.JSONDecodeError:
+        return {"error": "LLM returned non-JSON", "raw": text[:2000]}
+    rec = plan.get("recommended") or {}
+    direct_available = any(c.get("has_pilot") and not c.get("proxy") for c in candidates)
+    if rec.get("kind") == "executable" and not direct_available:
+        rec["kind"] = "needs_model"
+        rec["why"] = (rec.get("why") or "") + " [自动修正：当前候选没有 direct pilot，需先建模]"
+        if not rec.get("model_to_build"):
+            rec["model_to_build"] = "需要先实现该方向的模型和最小 pilot"
+        plan["recommended"] = rec
+    plan["_time"] = dt.datetime.now().isoformat(timespec="seconds")
+    plans = []
+    if PLAN_STORE.exists():
+        plans = (yaml.safe_load(PLAN_STORE.read_text(encoding="utf-8")) or {}).get("plans", [])
+    plans.append(plan)
+    PLAN_STORE.parent.mkdir(parents=True, exist_ok=True)
+    PLAN_STORE.write_text(
+        yaml.safe_dump({"plans": plans[-50:]}, allow_unicode=True, sort_keys=False),
+        encoding="utf-8",
+    )
+    return plan
 
 
 def _serialize(h: Dict[str, Any]) -> Dict[str, Any]:
@@ -204,6 +294,7 @@ def run_loop(
     rerun: bool = False,
     timeout: float = 60.0,
     fallback: bool = True,
+    hybrid: bool = False,
 ) -> Dict[str, Any]:
     conn = init_db()
     hypotheses = explore.generate(conn, since=since, limit=limit)
@@ -239,6 +330,8 @@ def run_loop(
     fallback_result = None
     if not ran and fallback:
         fallback_result = _run_fallback(conn, timeout=timeout)
+
+    llm_plan = _llm_plan(hypotheses) if hybrid else None
 
     lines = [
         "# 自主探索循环日志",
@@ -278,6 +371,20 @@ def run_loop(
             f"status={result.get('status')} best={best.get('rounds')} "
             f"value={best.get('probability_log2')}"
         )
+    if llm_plan:
+        lines.append("")
+        lines.append("## LLM 规划")
+        lines.append("")
+        if llm_plan.get("error"):
+            lines.append(f"- error: {llm_plan['error']}")
+        else:
+            rec = llm_plan.get("recommended") or {}
+            lines.append(f"- 推荐：{rec.get('title')}")
+            lines.append(f"- 类型：{rec.get('kind')}")
+            lines.append(f"- 理由：{rec.get('why')}")
+            lines.append(f"- 实验：`{rec.get('experiment_spec')}`")
+            lines.append(f"- 建模：`{rec.get('model_to_build')}`")
+            lines.append(f"- 风险：{rec.get('risk')}")
     log_path = Path("docs/autonomy-log.md")
     log_path.parent.mkdir(parents=True, exist_ok=True)
     log_path.write_text("\n".join(lines) + "\n", encoding="utf-8")
@@ -291,4 +398,5 @@ def run_loop(
             for h in ran
         ],
         "fallback": fallback_result,
+        "llm_plan": llm_plan,
     }

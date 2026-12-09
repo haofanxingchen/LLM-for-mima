@@ -7,11 +7,11 @@
 当前环境已创建：
 
 ```text
-名称：SymAgent 5h 自主冲刺
+名称：SymAgent 5h 自主冲刺（hybrid）
 频率：每 30 分钟
 开始：2026-12-09 16:00 (Asia/Shanghai)
 结束：2026-12-09 21:30
-automation id：aut_259cab09e001GuKbO1r6t6R5XS
+automation id：aut_259ddff0b001xBIeo9CybJK2Lu
 ```
 
 > 手动 `autonomy_worker.ps1` 仍支持 48 小时；当前自动任务按用户要求设为 5 小时。
@@ -19,7 +19,7 @@ automation id：aut_259cab09e001GuKbO1r6t6R5XS
 每次动作：
 
 ```powershell
-symagent loop --limit 20 --run-pilots 1 --timeout 90
+symagent loop --limit 20 --run-pilots 1 --timeout 90 --hybrid
 ```
 
 它不会无限跑单个实验；每个周期最多：
@@ -71,7 +71,18 @@ logs/autonomy-worker.pid
 3. 对 proxy-only 假设标记 `proxy_only`，不冒充直接验证；
 4. 对没有模型的假设标记 `needs_model`；
 5. 只对 direct pilot 跑真实实验；
-6. 如果没有 direct pilot，跑 fallback 轮换。
+6. 如果没有 direct pilot，跑 fallback 轮换；
+7. 启用 `--hybrid` 时，调用 DeepSeek 对 `needs_model/proxy_only` 做下一轮规划。
+
+hybrid 规划不会把“有某个求解器”当成“攻击模型已实现”：
+如果候选里没有 `has_pilot=true` 且 `proxy=false`，LLM 的 `executable` 会被自动改成 `needs_model`。
+
+规划写入：
+
+```text
+kb/exploration/llm-plans.yaml
+docs/autonomy-log.md
+```
 
 ## 4. fallback 轮换
 
@@ -111,6 +122,7 @@ kb/exploration/worker-state.yaml
 ```text
 kb/exploration/hypotheses.yaml       # 假设状态与最近结果
 kb/exploration/worker-state.yaml     # fallback 轮换索引
+kb/exploration/llm-plans.yaml        # hybrid 规划
 docs/autonomy-log.md                 # 最近一轮完整日志
 logs/autonomy-worker.log             # 手动 worker 日志（若启用）
 ```

@@ -1,0 +1,44 @@
+plans:
+- recommended:
+    title: Meet-in-the-middle preimage proxy → SPECK (ARX engine)
+    why: SPECK ARX engine already exists; MITM preimage proxy has a pilot and low
+      novelty risk; can produce a reproducible reduced-round MITM preimage complexity
+      estimate within 1-3 days using existing sampling/ARX tooling.
+    kind: executable
+    experiment_spec: Use existing SPECK ARX engine to instantiate a reduced-round
+      (e.g., 6-8 round) SPECK block cipher as a compression-function proxy; run MITM
+      preimage search with GPU/CPU sampling over a bounded neutral-byte set; report
+      time/memory tradeoff curve and verify against brute-force on small word sizes.
+    model_to_build: ''
+    novelty_check: 需查文献确认
+    risk: low
+  alternatives:
+  - title: Rebound attack from hash compression → PRESENT
+    why: PRESENT differential/hull engine exists and proxy pilot is available; rebound
+      proxy can reuse differential trail tooling, but rebound-specific inbound/outbound
+      matching may need extra scripting.
+  - title: Rebound attack from hash compression → GIFT-64
+    why: GIFT differential/hull engine exists and proxy pilot is available; similar
+      executable path to PRESENT but with GIFT-specific trail constraints.
+  - title: Hash linear/correlation trail → SPECK
+    why: SPECK ARX engine and sampling exist, but novelty risk is high and linear/correlation
+      modeling for ARX may require additional model work.
+  _time: '2026-12-09T16:14:48'
+- recommended:
+    title: Rebound attack from hash compression → SM4
+    why: 所有候选分数相同，但只有 SM4 方向是 needs_model 且 proxy=false，没有现成代理模型可复用；其余方向均为 proxy_only，不能作为
+      executable 直接产出可复核结果。SM4 的轮函数结构明确，1-3 天内可搭建最小 rebound 区分器模型并跑通小规模验证，风险可控。
+    kind: needs_model
+    experiment_spec: 构建 SM4 压缩函数 rebound 攻击的最小模型：输入为 SM4 压缩函数状态（128-bit），输出为满足 rebound
+      条件的差分路径及概率估计；在缩减轮数（如 8-12 轮）上验证路径存在性，并统计满足条件的差分对数量。
+    model_to_build: SM4 压缩函数 rebound 差分路径搜索模型：输入为 SM4 轮函数参数（S 盒、线性变换）及目标轮数，输出为 inbound/outbound
+      差分路径及概率；需要 SM4 轮函数引擎和差分路径搜索器（如基于 MILP 或自定义回溯），最小 pilot 为 8 轮 SM4 压缩函数的 rebound
+      路径搜索与验证。
+    novelty_check: 需查文献确认
+    risk: medium
+  alternatives:
+  - title: Meet-in-the-middle preimage → SIMON
+    why: 同为 needs_model 且 proxy=false，SIMON 的轻量级结构适合 MITM 建模，但相比 SM4 缺少现成压缩函数接口，建模工作量略高。
+  - title: Hash linear/correlation trail → SPECK
+    why: 有 pilot 但为 proxy_only，不能直接作为 executable；若先补全 SPECK 直接模型，可作为后续候选。
+  _time: '2026-12-09T16:15:06'

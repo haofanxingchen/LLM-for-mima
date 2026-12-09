@@ -378,6 +378,7 @@ def cmd_loop(args: argparse.Namespace) -> int:
         rerun=args.rerun,
         timeout=args.timeout,
         fallback=not args.no_fallback,
+        hybrid=args.hybrid,
     )
     print(json.dumps(report, ensure_ascii=False, indent=2))
     return 0
@@ -1015,6 +1016,7 @@ def build_parser() -> argparse.ArgumentParser:
     lp.add_argument("--rerun", action="store_true")
     lp.add_argument("--timeout", type=float, default=60.0)
     lp.add_argument("--no-fallback", action="store_true", help="没有可跑 direct pilot 时不做轮换实验")
+    lp.add_argument("--hybrid", action="store_true", help="用当前 LLM 对 needs_model/proxy_only 做下一轮规划")
     lp.set_defaults(func=cmd_loop)
 
     gp = sub.add_parser("gpu", help="检查 GPU / PyTorch CUDA 可用性")

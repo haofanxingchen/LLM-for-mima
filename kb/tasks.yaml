@@ -557,6 +557,14 @@ tasks:
     status: done
     deliverable: "configs/providers.yaml, .env.example, symagent llm, docs/llm-provider.md"
     notes: "DeepSeek deepseek-chat 已实测；密钥只存 gitignored .env；支持 OpenAI/Moonshot/Qwen/Ollama/custom 通过 provider + env 切换。"
+  - slug: platform-35
+    title: hybrid 自主循环：确定性执行 + LLM 规划
+    module: platform
+    category: 智能体
+    priority: P0
+    status: done
+    deliverable: "symagent loop --hybrid, kb/exploration/llm-plans.yaml"
+    notes: "DeepSeek 只对 needs_model/proxy_only 做下一步规划；executable 需候选有 direct pilot，否则自动改为 needs_model；已实测。"
 
   # ---------- 论文与评测 ----------
   - slug: thesis-01
