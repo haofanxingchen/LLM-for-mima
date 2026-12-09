@@ -352,3 +352,205 @@ papers:
   - cs.CR
   status: indexed
   notes: arXiv API 自动检索条目；已分类，仍需核验原文。
+- slug: eprint-2026-2998
+  title: Differential Collision Resistance of Feed-Forward Sponge Variants
+  authors: Ruixi Lv, Guozhen Liu, Shun Li, Siwei Sun
+  year: 2026
+  venue: ePrint 2026/2998
+  category: '1.2'
+  subcategory: H
+  abstract: "Feed-forward sponge variants have recently been proposed in independent\
+    \ lines of work to overcome the capacity bound limitation of the sponge construction\
+    \ and to strengthen provable (second-)preimage security.  Representative examples\
+    \ include Sponge-DM, Sponge-DM$^{c}$, Sponge-EDM$^{c}$, and Sponge-F$^{P,pd}$.\r\
+    \nWhile these designs improve generic security guarantees, their behavior under\
+    \ dedicated cryptanalysis remains largely unexplored.\r\nFocusing on differential\
+    \ collision attacks, we..."
+  url: https://eprint.iacr.org/2026/2998
+  file_path: null
+  tags:
+  - eprint
+  status: indexed
+  notes: 由 SymAgent 自动更新生成；更新时间 2026-11-23，已分类，仍需核验原文。
+- slug: eprint-2026-1271
+  title: Boosting Efficiency and Security in Arithmetization-Oriented Hashing for
+    Zero-Knowledge Proof Systems
+  authors: Stefano Trevisani, Elena Andreeva, Rishiraj Bhattacharyya, Arnab Roy
+  year: 2026
+  venue: ePrint 2026/1271
+  category: '1.2'
+  subcategory: H
+  abstract: Cryptographic compression functions are a core component of vector commitment
+    schemes, including Merkle tree commitments, which are widely used in modern ZK-SNARK
+    and STARK frameworks. Arithmetization-Oriented (AO) compression functions minimize
+    multiplicative complexity over the framework's native field F_p, making them significantly
+    more efficient than bit-oriented designs in algebraic circuits. To date, AO compression
+    functions have been almost exclusively constructed by applying the...
+  url: https://eprint.iacr.org/2026/1271
+  file_path: null
+  tags:
+  - eprint
+  status: indexed
+  notes: 由 SymAgent 自动更新生成；更新时间 2026-06-17，已分类，仍需核验原文。
+- slug: eprint-2026-856
+  title: 'MERIDIAN-v3.1: A Toroid-Inspired Block Cipher, Hash Function and AEAD for
+    Constrained'
+  authors: Basker Palaniswamy, Paolo Palmieri
+  year: 2026
+  venue: ePrint 2026/856
+  category: '1.3'
+  subcategory: K
+  abstract: 'MERIDIAN-v3.1 is a family built from one round function: a 16-round block
+    cipher with the AES-128 interface and the FIPS-197 S-box, keyless permutations
+    P₂, P₄ and the 32-round P₄×, sponge hashes Hash-256 (P₄) and Hash-512 (P₄×), both
+    with capacity 384, a keyed-duplex AEAD with a 256-bit tag and a leakage-resilient
+    tag check, a nonce-misuse-resistant SIV mode, and v3.1-GCM. The 4×4 byte state
+    is read as the torus ℤ₄×ℤ₄. A round applies the S-box with a rotation steered
+    by two backward...'
+  url: https://eprint.iacr.org/2026/856
+  file_path: null
+  tags:
+  - eprint
+  status: indexed
+  notes: 由 SymAgent 自动更新生成；更新时间 2026-12-07，已分类，仍需核验原文。
+- slug: openalex-an-overview-of-hash-function-cryptanalysis-methods
+  title: An Overview of Hash Function Cryptanalysis Methods
+  authors: Aleksey Borisov, Anna Vasilievna Epishkina
+  year: 2025
+  venue: Vestnik MEI
+  category: '1.2'
+  subcategory: H
+  abstract: 'Nowadays, we are witnessing rapid development of digitalization and network
+    technologies, which intensely use cryptographic algorithms like ciphers, hash
+    functions, and digital signatures. To ensure information security, it is important
+    to use strong cryptographic primitives. Their strength is determined by cryptanalysis.
+    The article addresses methods for cryptographic analysis of hash functions. The
+    aim of the study is to develop a method for analyzing cryptographic hash functions
+    based on neural networks. To this end, the following tasks were set forth: - defining
+    target requirements for cryptographic hash functions for which cryptographic analysis
+    using artificial neural networks (ANN) is possible; - searching for an algorithm
+    for analyzing hash functions using ANN; - determining the ANN type for analyzing
+    cryptographic hash functions. The existing methods for analyzing iterative cryptographic
+    hash functions are classified. A method for analyzing hash functions using neural
+    networks is proposed. The type of artificial neural networks suitable for performing
+    hash function analysis is determined. A method for evaluating the strength of
+    cryptographic hash functions using neural networks is described. The application
+    field of the study results obtained is quite extensive in nature. It includes
+    both the use of ANN to analyze specific hashing functions for resistance to finding
+    a preimage, resistance to searching for collisions of the first and second kind,
+    and the comparison of'
+  url: https://doi.org/10.24160/1993-6982-2025-5-146-152
+  file_path: null
+  tags:
+  - openalex
+  - Hash function
+  - Cryptographic hash function
+  - SHA-2
+  - Computer science
+  - Security of cryptographic hash functions
+  - Double hashing
+  status: indexed
+  notes: OpenAlex 自动检索条目；引用数 0；已分类，仍需核验原文。
+- slug: openalex-preimages-for-z-mor-s-cayley-hash-function
+  title: Preimages for Zémor's Cayley hash function
+  authors: Eilidh McKemmie, Amol Srivastava
+  year: 2025
+  venue: arXiv
+  category: '1.2'
+  subcategory: H
+  abstract: In 1991, Zémor proposed a hash function which provides data security using
+    the difficulty of writing a given matrix as a product of generator matrices. Tillich
+    and Zémor subsequently provided an algorithm finding short collisions for this
+    hash function. We extend this collision attack to a stronger preimage attack,
+    under the assumption that we can factor large integers efficiently. The Euclidean
+    algorithm will factor a $2\times 2$ matrix with non-negative integer entries and
+    determinant $1$. This factorization is short if the matrix entries are all roughly
+    the same size. Therefore, to factor a matrix we need only find an integer matrix
+    with the listed properties which is congruent to the target matrix modulo $p$;
+    finding such an integer matrix is equivalent to solving a Diophantine equation.
+    We give an algorithm to solve this equation.
+  url: https://doi.org/10.48550/arxiv.2511.15842
+  file_path: null
+  tags:
+  - openalex
+  - Mathematics
+  - Integer (computer science)
+  - Hash function
+  - Combinatorics
+  - Matrix (chemical analysis)
+  - Discrete mathematics
+  status: indexed
+  notes: OpenAlex 自动检索条目；引用数 1；已分类，仍需核验原文。
+- slug: openalex-analysis-of-the-cryptographic-strength-of-the-sha-256-hash-function-using-the-sa
+  title: Analysis of the cryptographic strength of the SHA-256 hash function using
+    the SAT approach
+  authors: Vadim V. Davydov, M. D. Pikhtovnikov, Anastasia Pavlovna Kiryanova, Олег
+    Сергеевич Заикин
+  year: 2025
+  venue: Scientific and technical journal of information technologies mechanics and
+    optics
+  category: '1.2'
+  subcategory: H
+  abstract: Cryptographic hash functions play a significant role in modern information
+    security systems by ensuring data integrity and enabling efficient data compression.
+    One of the most important and widely used cryptographic hash functions is SHA-256
+    that belongs to the SHA-2 family. In this regard, the study of SHA-256 cryptographic
+    resistance using modern cryptanalysis approaches to preimage and collision attacks
+    with an emphasis on the practical feasibility of such attacks is an urgent scientific
+    task. To search for preimages of round-reduced versions of the SHA-256 compression
+    function, the logical cryptanalysis was applied, i.e., cryptanalysis problems
+    were reduced to the Boolean satisfiability problem (SAT). For collision attacks,
+    a combination of logical and differential cryptanalysis was utilized. The work
+    presents a comparison between various methods for reducing the SHA-256 compression
+    function to SAT and evaluates their efficiency. As a result of the work, preimages
+    for 17- and 18-round SHA-256 compression functions were found for the first time
+    as well as preimages for a weakened 19-round compression function. Basic differential
+    paths were constructed, which facilitated faster finding of collisions for the
+    18-round compression function. Known differential paths were reduced in SAT leading
+    to finding collisions for the 19-round compression function. The work demonstrates
+    the possibility of combining two cryptanalysis methods to enhance the efficiency
+    of analyzing cryptograp
+  url: https://doi.org/10.17586/2226-1494-2025-25-3-428-437
+  file_path: null
+  tags:
+  - openalex
+  - Hash function
+  - Cryptographic hash function
+  - Cryptography
+  - Computer science
+  - Computer security
+  status: indexed
+  notes: OpenAlex 自动检索条目；引用数 1；已分类，仍需核验原文。
+- slug: arxiv-2606-21779
+  title: 'FrogBard-512: Design and Experimental Evaluation of a Four-Voice Permutation-Based
+    Hash Function'
+  authors: Victor Duarte Melo
+  year: 2026
+  venue: arXiv
+  category: '1.2'
+  subcategory: H
+  abstract: FrogBard-512 is an experimental 512-bit hash function based on a custom
+    2048-bit permutation organized as four 512-bit voices. The sequential mode uses
+    a 1024-bit rate, a 1024-bit capacity, 128-byte message blocks, and a 16-round
+    permutation. Each round combines public round constants, four AES-derived affine-equivalent
+    byte substitutions, ARX quarter-rounds, a parity-dependent cross-voice mixing
+    layer, and fixed lane permutations. The design also includes a separately domain-separated
+    tree mode with 1 MiB leaves, multithreaded processing, and an AVX2 backend for
+    four independent equal-length messages. This paper gives a self-contained description
+    of the construction, constant generation, padding, finalization, tree encoding,
+    implementation profiles, and conformance vectors. It also reports an experimental
+    evaluation covering fixed-vector tests, streaming equivalence, permutation inversion,
+    scalar and SIMD agreement, sanitizer runs, Valgrind-based memory and race analysis,
+    randomized API testing, libFuzzer, AFL++, reduced-round diffusion measurements,
+    and large-stream statistical testing with PractRand and Dieharder. The reported
+    results provide evidence of implementation consistency and the absence of obvious
+    statistical defects in the tested configurations. They do not establish collision
+    resistance, preimage resistance, indifferentiability, or structural security.
+    FrogBard-512 remains a research prototype and has not undergone independent cryptanalysis.
+  url: http://arxiv.org/abs/2606.21779v1
+  file_path: null
+  tags:
+  - arxiv
+  - cs.CR
+  status: indexed
+  notes: arXiv API 自动检索条目；已分类，仍需核验原文。
