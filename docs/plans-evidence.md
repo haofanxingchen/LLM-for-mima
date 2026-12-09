@@ -207,7 +207,7 @@ symagent sample --cipher gift --rounds 4 --input-diff 0000f60000000000 \
 symagent experiment-replay 31
 ```
 
-从 `experiments.config_json` 读取 cipher/method/rounds/engine/timeout 等参数，重跑一个新实验；新实验的 config 里记录 `replay_of`，原实验不被覆盖。Web 实验详情页也有“按配置重跑”按钮。
+从 `experiments.config_json` 读取 cipher/method/rounds/engine/timeout 等参数，重跑一个新实验；新实验的 config 里记录 `replay_of`，原实验不被覆盖。Web 实验详情页也有“按配置重跑”和“重跑并对比”按钮。
 
 更强的复现检查：
 
