@@ -149,6 +149,10 @@ def run_experiment(conn: sqlite3.Connection, cipher_slug: str, method: str = "di
                 from ..analysis import present_linear
 
                 verification = present_linear.verify_trail(result["trail"])
+            elif cipher_slug == "gift" and method == "linear":
+                from ..analysis import gift_linear
+
+                verification = gift_linear.verify_trail(result["trail"])
             elif cipher_slug == "present":
                 verification = present_diff.verify_trail(result["trail"])
             elif cipher_slug == "gift":
