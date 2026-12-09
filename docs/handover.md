@@ -444,6 +444,8 @@ docs/related-platforms.md
 ## 12. Git 提交记录（最近）
 
 ```text
+b7e52bf feat(analysis): record hull experiments with reports and evidence
+9d190e8 docs: update handover commit history
 c422dcf feat(plans): auto-create workspace-script child after scaffold
 15ca9e3 docs: update handover commit history
 f573ac0 feat(web): add evidence detail and experiment evidence table
