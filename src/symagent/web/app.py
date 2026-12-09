@@ -277,8 +277,14 @@ def create_app() -> Flask:
 
     @app.route("/plans")
     def plans_page():
-        rows = plans_lib.list_plans(get_db(), limit=100)
-        return render_template("plans.html", plans=rows)
+        conn = get_db()
+        status = request.args.get("status", "").strip()
+        rows = plans_lib.list_plans(conn, status=status or None, limit=100)
+        statuses = [r["status"] for r in query(
+            conn, "SELECT DISTINCT status FROM plans ORDER BY status"
+        )]
+        return render_template("plans.html", plans=rows, statuses=statuses,
+                               selected_status=status)
 
     @app.route("/plans/run-approved", methods=["POST"])
     def plans_run_approved():
