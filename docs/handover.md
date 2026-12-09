@@ -445,6 +445,8 @@ docs/related-platforms.md
 ## 12. Git 提交记录（最近）
 
 ```text
+4c8df05 feat(plans): add LLM auto-fill and repair loop for scaffolds
+3b37154 docs: update handover commit history
 9fa6d23 feat(analysis): record GIFT hull experiments and update clustering docs
 9de0bbd docs: update handover commit history
 b7e52bf feat(analysis): record hull experiments with reports and evidence
