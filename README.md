@@ -28,27 +28,27 @@
 | 数据校验 | ✅ | `symagent validate` 检查缺失来源、重复记录、空轮数、无测试向量等 |
 | Datasette 探索 | ✅ | `symagent datasette`，SQLite Web UI/API、facets、CSV 导出 |
 | 参考实现 | ✅ | AES、DES、SM4、SPECK、SIMON、PRESENT、GIFT-64、TEA、XTEA、Hash/XOF；通过测试向量 |
-| 自动搜索 | ✅ | PRESENT 差分 SAT/CP-SAT/MILP + 线性 CP-SAT；GIFT-64 差分/线性 CP-SAT；SPECK 模加差分 DP + beam search |
+| 自动搜索 | ✅ | PRESENT 差分 SAT/CP-SAT/MILP + 线性 CP-SAT；GIFT-64 差分/线性 CP-SAT；SIMON active-AND 差分 CP-SAT；SPECK 模加差分 DP + beam search |
 | 独立复核 | ✅ | 对求解器输出重新计算 DDT/LAT 概率、pLayer 与模加概率，避免只信模型 |
-| 实验流水线 | ✅ | 逐轮搜索、路径 JSON、Markdown 报告、基准对比、事件日志 |
-| Web 面板 | ✅ | 算法库 / 文献库 / 基准库 / 实验 / 研究计划 / 证据 / 任务 / API |
+| 实验流水线 | ✅ | 逐轮搜索、路径 JSON、Markdown 报告、基准对比、事件日志；research/hull/sample 都可入库并按配置重放 |
+| Web 面板 | ✅ | 算法库 / 文献库 / 基准库 / 实验 / 研究计划 / 证据 / LLM 用量 / 任务 / API |
 | 工具调用智能体 | 🟡 | OpenAI-compatible 工具调用骨架；离线模式可用，在线模式需配置 Key 实测 |
 | MCP Server | ✅ | `symagent mcp`，stdio JSON-RPC，供 OpenCode/Codex 调用 KB 与实验 |
 | ARX 搜索 | 🟡 | 已实现模加差分精确概率（carry DP）+ SPECK beam search；SAT/MILP 精确建模待补 |
 | 线性搜索 | ✅ | PRESENT/GIFT-64 线性特征 CP-SAT 搜索，带相关性独立复核 |
 | 聚类估计 | 🟡 | PRESENT/GIFT 差分+线性 trail 枚举；PRESENT 4 轮差分 gap≈0.34 bit、5 轮线性 gap≈0.32 bit |
-| GPU 采样 | 🟡 | GIFT-64 位切片 PyTorch/CUDA 固定差分概率估计，用于聚类/验证 |
+| GPU 采样 | 🟡 | GIFT-64 位切片 PyTorch/CUDA 固定差分概率估计；`--record` 写入实验/报告/证据，可重放 |
 | 连续自主工作 | 🟡 | 手动 `symagent loop --hybrid` / `agent --autonomous`；不默认后台跑 |
 | LLM 提供商 | ✅ | DeepSeek 已接入；`providers.yaml` + `.env` 可切换 OpenAI/Moonshot/Qwen/Ollama |
-| LLM 建模智能体 | 🟡 | `agent --autonomous`：前端雷达 → 选方向 → 写工作区原型 → 运行 → 记录任务 |
-| 计划/证据链 | ✅ | `plans` + `evidence` 表；LLM 计划可执行、可追溯；实验记录哈希/版本 |
+| LLM 建模智能体 | 🟡 | `agent --autonomous`：前端雷达 → 选方向 → `create_plan/scaffold/fill_plan` → 执行 → 记录任务；有 token/时间预算 |
+| 计划/证据链 | ✅ | `plans` + `evidence`；计划 spec 校验、审批后批量执行；LLM 填写/修复 + 失败反馈；证据不可变快照、git/source 哈希、`evidence-verify`；`experiment-replay` |
 | 积分/回旋镖 | ⬜ | 先 PRESENT，再抽象通用接口 |
 | Hash 碰撞/原像 | ⬜ | 模差分路径 + 消息修改，后续 MitM |
 | 密钥恢复自动化 | ⬜ | 区分器外围拼接与复杂度核算 |
 
-**当前知识库规模**：42 个算法档案、38 条标准/规范、190 条文献/来源、136 条结构化攻击记录、48 组测试向量（全部通过校验）、26 个代码/工具模板、92 项任务。
+**当前知识库规模**：42 个算法档案、38 条标准/规范、190 条文献/来源、136 条结构化攻击记录、48 组测试向量（全部通过校验）、26 个代码/工具模板、98 项任务。
 攻击记录覆盖 AES、PRESENT、GIFT、SKINNY、SIMON、SPECK、SM4、DES、LEA、HIGHT、CHAM、TWINE、CLEFIA、Camellia、LBlock、Piccolo、WARP、CRAFT、Trivium、Grain、ZUC、ChaCha20、Ascon、MD5/SHA-1/SHA-256/SM3/SHA3。
-汇总报告：`docs/benchmark-report.md`；核验日志：`docs/verification-log.md`；标准清单：`docs/standards.md`；S 盒报告：`docs/sbox-report.md`；测试向量清单：`docs/test-vectors.md`；计划覆盖对照：`docs/plan-coverage.md`；求解后端对比：`docs/engine-comparison.md`；线性搜索：`docs/linear-search.md`；文献更新：`docs/kb-update.md`；最新方向雷达：`docs/frontier.md`、`docs/frontier-notes.md`；跨方向假设：`docs/exploration-plan.md`；自主循环：`docs/autonomy-log.md`、`docs/autonomy-worker.md`；GIFT 分析：`docs/gift-analysis.md`；聚类估计：`docs/clustering.md`；GPU：`docs/gpu.md`；LLM 提供商：`docs/llm-provider.md`；计划/证据：`docs/plans-evidence.md`；成果边界：`docs/results-summary.md`；生成脚本：`scripts/build_benchmarks.py`；原始索引：`data/external/cryptarena/`。
+汇总报告：`docs/benchmark-report.md`；核验日志：`docs/verification-log.md`；标准清单：`docs/standards.md`；S 盒报告：`docs/sbox-report.md`；测试向量清单：`docs/test-vectors.md`；计划覆盖对照：`docs/plan-coverage.md`；求解后端对比：`docs/engine-comparison.md`；线性搜索：`docs/linear-search.md`；文献更新：`docs/kb-update.md`；最新方向雷达：`docs/frontier.md`、`docs/frontier-notes.md`；跨方向假设：`docs/exploration-plan.md`；自主循环：`docs/autonomy-log.md`、`docs/autonomy-worker.md`；GIFT 分析：`docs/gift-analysis.md`；SIMON 差分：`docs/simon-analysis.md`；聚类估计：`docs/clustering.md`；GPU：`docs/gpu.md`；LLM 提供商：`docs/llm-provider.md`；计划/证据：`docs/plans-evidence.md`；成果边界：`docs/results-summary.md`；生成脚本：`scripts/build_benchmarks.py`；原始索引：`data/external/cryptarena/`。
 
 ### 最新攻击记录速览（节选）
 
@@ -111,7 +111,10 @@ symagent plans                            # 查看 LLM/人工研究计划
 symagent plan-approve <id>                # 审批 LLM 计划
 symagent plan-run <id>                    # 执行结构化计划并写证据
 symagent plan-scaffold <id>               # 为 needs_model 计划生成模型骨架
-symagent plan-fill <id> --run --attempts 2 # LLM 填写骨架并执行/修复
+symagent plan-fill <id> --run --attempts 2 # LLM 填写骨架并执行/修复（有时间/token 预算）
+symagent plan-run-approved --limit 5   # 批量执行已审批计划
+symagent evidence-verify --all         # 校验证据文件 sha256/不可变快照
+symagent experiment-replay 31          # 按保存的配置重放实验
 symagent loop --limit 20 --run-pilots 1 --hybrid  # 自主循环 + DeepSeek 规划
 .\scripts\autonomy_worker.ps1 -Hours 5     # 手动 5 小时 worker（也可 48）
 symagent backends                        # 查看外部求解器/平台是否可用
@@ -135,9 +138,10 @@ symagent search --cipher present --rounds 2 --engine milp --timeout 30
 symagent search --cipher present --method linear --rounds 4 --timeout 30
 symagent research --cipher gift --max-rounds 4 --timeout 30
 symagent research --cipher gift --method linear --max-rounds 7 --timeout 60
+symagent research --cipher simon --max-rounds 8 --timeout 30 --engine cpsat
 symagent hull --cipher gift --rounds 4 --max-trails 5 --timeout 60
 symagent gpu
-symagent sample --cipher gift --rounds 4 --input-diff 0000f60000000000 --output-diff 4400220010000000 --samples 1000000
+symagent sample --cipher gift --rounds 4 --input-diff 0000f60000000000 --output-diff 4400220010000000 --samples 1000000 --record
 symagent search --cipher present --rounds 3 --input-diff 0000000000090000 --output-diff 0000400400004004
 symagent compare --max-rounds 5 --timeout 30   # SAT vs CP-SAT 交叉验证
 symagent compare --max-rounds 3 --engines sat,cpsat,milp --timeout 30

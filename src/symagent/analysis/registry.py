@@ -56,6 +56,14 @@ def methods() -> List[Dict[str, str]]:
             "description": "GIFT-64 linear characteristic search over its LAT and PermBits, with independent correlation verification.",
         },
         {
+            "cipher": "simon",
+            "method": "differential",
+            "engine": "cpsat",
+            "objective": "weight|active",
+            "status": "implemented",
+            "description": "Bit-level SIMON active-AND differential characteristic search via CP-SAT; verified structurally, not a key-recovery attack.",
+        },
+        {
             "cipher": "speck",
             "method": "differential",
             "engine": "arx-dp-beam",
@@ -168,6 +176,38 @@ def run_search(cipher: str, method: str, rounds: int, objective: str = "weight",
             workers=int(kwargs.pop("workers", 8)),
             verbose=int(kwargs.pop("verbose", 0)),
         )
+    if cipher == "simon" and method == "differential":
+        if engine not in ("auto", "cpsat", "cp-sat", "ortools"):
+            raise NotImplementedError(f"unsupported SIMON engine: {engine}")
+        from . import simon_diff
+
+        def _mask(value):
+            if value in (None, ""):
+                return None
+            return int(value, 16) if isinstance(value, str) else int(value)
+
+        variant = kwargs.pop("variant", None)
+        word_bits = int(kwargs.pop("word_bits", 0) or 0)
+        if not word_bits and variant:
+            import re
+            match = re.search(r"SIMON(\d+)/(\d+)", str(variant).replace(" ", ""), re.I)
+            if match:
+                word_bits = int(match.group(1)) // 2
+        result = simon_diff.search(
+            rounds,
+            word_bits=word_bits or 16,
+            objective=objective,
+            timeout=timeout,
+            workers=int(kwargs.pop("workers", 8)),
+            input_diff=_mask(kwargs.pop("input_diff", None)),
+            output_diff=_mask(kwargs.pop("output_diff", None)),
+            variant=variant,
+        )
+        data = result.as_dict()
+        verification = simon_diff.verify_trail(result.trail, result.word_bits)
+        data["verification"] = verification
+        data["verified"] = bool(verification.get("ok"))
+        return data
     if cipher == "speck" and method == "differential":
         from . import arx
 

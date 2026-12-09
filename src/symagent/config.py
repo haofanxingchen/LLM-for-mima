@@ -107,6 +107,22 @@ def load_config() -> Dict[str, Any]:
     return cfg
 
 
+def sandbox_env() -> Dict[str, str]:
+    """Environment for LLM-generated workspace code.
+
+    The process still needs PATH/PYTHONPATH, but secrets must not be readable
+    from ``os.environ`` by generated code.  Network imports are blocked by the
+    static guard; this closes the simpler "print the API key" path.
+    """
+    env = os.environ.copy()
+    secret_markers = ("KEY", "TOKEN", "SECRET", "PASSWORD", "CREDENTIAL")
+    for name in list(env):
+        if any(marker in name.upper() for marker in secret_markers):
+            env.pop(name, None)
+    env["PYTHONPATH"] = os.pathsep.join([str(ROOT / "src"), env.get("PYTHONPATH", "")])
+    return env
+
+
 def ensure_dirs() -> None:
     for path in (DATA_DIR, DATA_DIR / "artifacts", DATA_DIR / "reports", WORKSPACE_DIR):
         path.mkdir(parents=True, exist_ok=True)

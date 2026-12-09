@@ -1,3 +1,5 @@
+import os
+
 from symagent import config
 
 
@@ -30,3 +32,14 @@ def test_provider_resolution_from_provider_file(tmp_path, monkeypatch):
     assert cfg["llm"]["base_url"] == "https://api.deepseek.com/v1"
     assert cfg["llm"]["model"] == "deepseek-chat"
     assert cfg["llm"]["api_key"] == "test-key"
+
+
+def test_sandbox_env_strips_secrets(monkeypatch):
+    monkeypatch.setenv("DEEPSEEK_API_KEY", "secret")
+    monkeypatch.setenv("GITHUB_TOKEN", "secret")
+    monkeypatch.setenv("SYMAGENT_SAFE", "ok")
+    env = config.sandbox_env()
+    assert "DEEPSEEK_API_KEY" not in env
+    assert "GITHUB_TOKEN" not in env
+    assert env["SYMAGENT_SAFE"] == "ok"
+    assert "src" in env["PYTHONPATH"]

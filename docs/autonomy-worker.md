@@ -46,6 +46,24 @@ LLM 不能直接改 `src/`，只能在工作区写原型；正式模型仍需人
 
 可在 OpenCode 自动化列表中暂停/删除该任务。
 
+## 1.2 计划审批后执行
+
+LLM 计划默认 `proposed`，不会被平台直接执行。人工审批后可以批量跑：
+
+```powershell
+symagent plans --status approved
+symagent plan-run-approved --limit 5
+```
+
+需要先让 LLM 实现模型时：
+
+```powershell
+symagent plan-scaffold <id>
+symagent plan-fill <id> --run --attempts 2 --max-seconds 600 --max-tokens 12000
+```
+
+`plan-fill` 成功后，子计划 `workspace_script` 会记录代码快照与验证证据；失败不会标记 done。
+
 ## 2. 手动 worker
 
 如果不想用 OpenCode 自动化，也可以自己跑一个 48 小时 worker：

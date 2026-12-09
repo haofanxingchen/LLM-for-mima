@@ -12,9 +12,9 @@
 | title | 标题 |
 | source | `llm` / `human` / `agent` |
 | hypothesis_key | 对应假设 |
-| kind | research / hull / sample / needs_model |
-| spec_json | 结构化执行参数 |
-| status | proposed / done / blocked |
+| kind | research / hull / linear_hull / sample / workspace_script / needs_model |
+| spec_json | 结构化执行参数（创建时可校验字段和范围） |
+| status | proposed / approved / filled / scaffolded / done / failed / blocked / rejected |
 | experiment_id | 执行后关联实验 |
 
 ### evidence
@@ -23,9 +23,9 @@
 | --- | --- |
 | experiment_id / plan_id | 关联对象 |
 | kind | `experiment_bundle` / `plan_run` |
-| path | 报告/文件路径 |
-| sha256 | 文件哈希 |
-| payload_json | 配置哈希、报告哈希、git commit、Python/依赖版本、结果摘要 |
+| path | 报告/文件路径；workspace 生成代码会指向 `data/evidence/` 不可变快照 |
+| sha256 | 文件哈希；`evidence-verify` 可重算 |
+| payload_json | 配置哈希、报告哈希、git commit/dirty、源码树哈希、Python/依赖版本、结果摘要 |
 
 ## 2. LLM 计划自动入库
 
@@ -112,7 +112,7 @@ path=plans/<slug>/model.py
 也可以让 DeepSeek 自动填写并执行：
 
 ```powershell
-symagent plan-fill 3 --run --attempts 2
+symagent plan-fill 3 --run --attempts 2 --max-seconds 600 --max-tokens 12000
 ```
 
 流程：
@@ -127,11 +127,12 @@ symagent plan-fill 3 --run --attempts 2
 
 预算与安全：
 
-- 默认 `max_tokens: 4096`；
+- 默认 `max_tokens: 4096`；`--max-seconds` / `--max-tokens` 控制整个填写+修复循环；
 - 生成代码超过 200k 字符直接拒绝；
-- 禁止 `subprocess/socket/requests/urllib/shutil` import，禁止 `os.system/os.popen/eval/exec`；
+- 禁止 `subprocess/socket/requests/urllib/shutil/ctypes/importlib/pickle/marshal` import，禁止 `os.system/os.popen/eval/exec/__import__/compile`；
 - `--attempts` 最多 4 次；
-- 修复反馈包含 `verification`、`result`、returncode、stderr 和 stdout 尾部。
+- 修复反馈包含 `verification`、`result`、returncode、stderr 和 stdout 尾部；
+- workspace 执行环境会剔除 `KEY/TOKEN/SECRET/PASSWORD/CREDENTIAL` 变量，避免生成代码读取 `.env` 密钥。
 
 实测一次 SIMON MITM 计划：
 
@@ -169,9 +170,9 @@ verification.ok=true
 
 - 在 workspace 内执行脚本；
 - 捕获 stdout/stderr/returncode；
-- 解析最后一个 JSON；
-- 只有 `ok=true` 且 `verification.ok=true` 才标记 `done`；
-- 记录代码文件 sha256、输出、解析结果到 evidence；
+- 解析最后一个包含 `ok`/`verification` 的 JSON；
+- 严格要求 `ok` 和 `verification.ok` 都是布尔值，且都为 `true` 才标记 `done`；
+- 记录代码文件 sha256、输出、解析结果到 evidence，并把代码复制到 `data/evidence/` 不可变快照；
 - 超时/解析失败/验证失败都标记 `failed`，不会自动当成功。
 
 ## 4.2 Hull 实验也进实验库
@@ -187,13 +188,32 @@ symagent hull --cipher present --method linear --rounds 5 --max-trails 3 --recor
 - 写 `experiment_bundle` 证据；
 - 计划通过 `experiment_id` 关联实验。
 
+GPU/CPU 固定差分采样同样可以入库：
+
+```powershell
+symagent sample --cipher gift --rounds 4 --input-diff 0000f60000000000 \
+  --output-diff 4400220010000000 --samples 1000000 --record
+```
+
+`plan-run` 的 `sample` 计划会调用 `pipeline.run_sample_experiment`，生成采样报告并记录证据。
+
+## 4.3 实验重放
+
+```powershell
+symagent experiment-replay 31
+```
+
+从 `experiments.config_json` 读取 cipher/method/rounds/engine/timeout 等参数，重跑一个新实验；新实验的 config 里记录 `replay_of`，原实验不被覆盖。Web 实验详情页也有“按配置重跑”按钮。
+
 ## 5. 执行与证据
 
 ```powershell
 symagent plans
 symagent plan-show 4
 symagent plan-run 4
+symagent plan-run-approved --limit 5   # 只执行 approved 计划
 symagent evidence --plan 4
+symagent evidence-verify --all
 ```
 
 `plan-run` 会：
@@ -227,8 +247,8 @@ notes=needs_model: implementation required
 
 ## 7. 当前边界
 
-- evidence 还没有做签名/时间戳；
-- 计划还没有审批流；
+- evidence 已有 sha256 校验和不可变快照，但还没有数字签名/可信时间戳；
+- 计划有审批状态与已审批队列，但没有多用户权限模型；
 - `needs_model` 计划需要人/agent 先实现模型；
-- 报告哈希是文件级，不是 Git 级；
-- 下一步可加 `plan-approve`、Git commit、Docker 镜像哈希。
+- 证据记录 Git commit、dirty 状态和源码树哈希，但还不是完整 Git 补丁；
+- 下一步可加签名、Docker 镜像哈希、SBOM 和独立复现容器。

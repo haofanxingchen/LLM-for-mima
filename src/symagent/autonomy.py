@@ -119,6 +119,13 @@ PLANNER_PROMPT = """你是 SymAgent 的密码学研究规划器。
 - 没有 direct pilot 时，必须写 `kind=needs_model`，并明确模型名称、输入/输出、需要的引擎和最小 pilot。
 - 不要因为“已有某个求解器”就假设某个攻击模型已经实现。
 - 不要建议重复已有的 PRESENT 5 轮基线。
+- `run_spec` 必须是平台已实现的类型之一：
+  - research: 必填 cipher(present/gift/speck), method(differential/linear), max_rounds(1..12), engine(auto/sat/cpsat/milp/arx-dp-beam)
+  - hull: 必填 cipher(present/gift), rounds(1..8), max_trails(1..50); 可选 method(differential/linear)
+  - linear_hull: 必填 cipher(present/gift), rounds(1..8), max_trails(1..50)
+  - sample: 必填 cipher=gift, rounds(1..12), input_diff/output_diff hex
+  - workspace_script: 必填 path(相对 workspace)
+- 如果候选只提供 proxy pilot，不要把它包装成 executable。
 JSON 结构：
 {
   "recommended": {
@@ -126,7 +133,7 @@ JSON 结构：
     "why": "...",
     "kind": "executable|needs_model",
     "experiment_spec": "...",
-    "run_spec": {"type": "research|hull|linear_hull|sample"},
+    "run_spec": {"type": "research|hull|linear_hull|sample|workspace_script"},
     "model_to_build": "...",
     "novelty_check": "...",
     "risk": "low|medium|high"
@@ -147,22 +154,55 @@ def _llm_plan(conn, hypotheses: List[Dict[str, Any]], timeout: float = 120.0) ->
             "score": h["score"],
             "kb_gap": h["kb_gap"],
             "novelty_risk": h.get("novelty_risk"),
+            "attack_type": h.get("attack_type"),
             "has_pilot": bool(h.get("pilot")),
             "proxy": bool((h.get("pilot") or {}).get("proxy")),
+            "pilot": h.get("pilot"),
+            "idea": {
+                "slug": h["idea"].slug,
+                "description": h["idea"].description,
+                "technique": h["idea"].technique,
+            },
+            "target": {
+                "slug": h["target"].slug,
+                "name": h["target"].name,
+                "structure": h["target"].structure,
+            },
+            "recent_titles": [x.get("title") for x in (h.get("live_hits") or [])[:5]],
         }
         for h in hypotheses
         if h.get("status") in ("needs_model", "proxy_only", "new")
     ][:10]
     if not candidates:
         return None
+    from .research import pipeline as pipeline_mod
+
+    recent_experiments = []
+    for exp in pipeline_mod.list_experiments(conn, 5):
+        best = exp.get("best_result") or {}
+        recent_experiments.append({
+            "slug": exp.get("slug"),
+            "cipher": exp.get("cipher_slug"),
+            "method": exp.get("method"),
+            "status": exp.get("status"),
+            "best_rounds": best.get("rounds"),
+            "probability_log2": best.get("probability_log2"),
+            "lower_bound_log2": best.get("log2_lower_bound"),
+        })
+    context = {
+        "candidates": candidates,
+        "recent_experiments": recent_experiments,
+        "hint": "不要重复 recent_experiments 中已经完成且没有新参数的实验。",
+    }
     client = LLMClient(llm.get("base_url", ""), llm.get("api_key", ""), llm.get("model", ""), timeout=int(timeout))
     try:
         data = client.chat(
             [
                 {"role": "system", "content": PLANNER_PROMPT},
-                {"role": "user", "content": json.dumps({"candidates": candidates}, ensure_ascii=False)},
+                {"role": "user", "content": json.dumps(context, ensure_ascii=False)},
             ],
             temperature=0.2,
+            max_tokens=int(llm.get("max_tokens", 4096)),
         )
     except LLMError as exc:
         return {"error": str(exc)}
@@ -190,21 +230,23 @@ def _llm_plan(conn, hypotheses: List[Dict[str, Any]], timeout: float = 120.0) ->
 
         run_spec = dict(rec.get("run_spec") or {})
         if rec.get("kind") == "needs_model":
-            run_spec = {"type": "needs_model", "model_to_build": rec.get("model_to_build") or ""}
+            run_spec = {
+                "type": "needs_model",
+                "model_to_build": rec.get("model_to_build") or "需要先实现该方向的模型和最小 pilot",
+            }
         else:
-            ptype = run_spec.get("type")
-            required = {
-                "research": ("cipher", "max_rounds"),
-                "hull": ("cipher", "rounds"),
-                "linear_hull": ("rounds",),
-                "sample": ("rounds", "input_diff", "output_diff"),
-            }.get(ptype, ())
-            if not ptype or any(k not in run_spec for k in required):
+            try:
+                run_spec = plans_mod.validate_plan_spec(run_spec)
+            except ValueError as exc:
                 rec["kind"] = "needs_model"
-                rec["why"] = (rec.get("why") or "") + " [自动修正：run_spec 缺少可执行字段]"
-                run_spec = {"type": "needs_model", "model_to_build": rec.get("model_to_build") or "需要补齐结构化 run_spec"}
+                rec["why"] = (rec.get("why") or "") + f" [自动修正：run_spec 无效：{exc}]"
+                run_spec = {
+                    "type": "needs_model",
+                    "model_to_build": rec.get("model_to_build") or f"需要补齐结构化 run_spec：{exc}",
+                }
         if rec.get("model_to_build") and "model_to_build" not in run_spec:
             run_spec["model_to_build"] = rec.get("model_to_build")
+        rec["run_spec"] = run_spec
         plan["recommended"] = rec
         row = plans_mod.create_plan(
             conn,
@@ -213,19 +255,20 @@ def _llm_plan(conn, hypotheses: List[Dict[str, Any]], timeout: float = 120.0) ->
             source="llm",
             hypothesis_key=rec.get("title"),
             notes=rec.get("why"),
+            validate=True,
         )
         plan["plan_id"] = row["id"]
         plan["plan_slug"] = row["slug"]
     except Exception as exc:
         plan["plan_error"] = str(exc)
     plan["_time"] = dt.datetime.now().isoformat(timespec="seconds")
-    plans = []
+    history = []
     if PLAN_STORE.exists():
-        plans = (yaml.safe_load(PLAN_STORE.read_text(encoding="utf-8")) or {}).get("plans", [])
-    plans.append(plan)
+        history = (yaml.safe_load(PLAN_STORE.read_text(encoding="utf-8")) or {}).get("plans", [])
+    history.append(plan)
     PLAN_STORE.parent.mkdir(parents=True, exist_ok=True)
     PLAN_STORE.write_text(
-        yaml.safe_dump({"plans": plans[-50:]}, allow_unicode=True, sort_keys=False),
+        yaml.safe_dump({"plans": history[-50:]}, allow_unicode=True, sort_keys=False),
         encoding="utf-8",
     )
     return plan

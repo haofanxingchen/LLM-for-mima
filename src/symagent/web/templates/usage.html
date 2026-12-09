@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+{% block title %}LLM 用量 · {{ platform_name }}{% endblock %}
+{% block content %}
+<h1>LLM token 用量</h1>
+<p class="muted">记录 agent、planner、plan-fill 与连通性测试的 token 消耗，用于控制长时间自主运行成本。</p>
+
+<div class="grid cols-4">
+  <div class="card stat"><div class="value">{{ summary.totals.calls }}</div><div class="label">调用次数</div></div>
+  <div class="card stat"><div class="value">{{ summary.totals.prompt_tokens }}</div><div class="label">prompt tokens</div></div>
+  <div class="card stat"><div class="value">{{ summary.totals.completion_tokens }}</div><div class="label">completion tokens</div></div>
+  <div class="card stat"><div class="value">{{ summary.totals.total_tokens }}</div><div class="label">total tokens</div></div>
+</div>
+
+<h2>按用途汇总</h2>
+<div class="table-wrap">
+  <table>
+    <thead><tr><th>provider</th><th>model</th><th>purpose</th><th>调用</th><th>prompt</th><th>completion</th><th>total</th></tr></thead>
+    <tbody>
+    {% for g in summary.groups %}
+      <tr>
+        <td>{{ g.provider or '-' }}</td>
+        <td>{{ g.model or '-' }}</td>
+        <td><span class="badge info">{{ g.purpose or '-' }}</span></td>
+        <td>{{ g.calls }}</td>
+        <td>{{ g.prompt_tokens }}</td>
+        <td>{{ g.completion_tokens }}</td>
+        <td><strong>{{ g.total_tokens }}</strong></td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+
+<h2>最近调用</h2>
+<div class="table-wrap">
+  <table>
+    <thead><tr><th>ID</th><th>时间</th><th>purpose</th><th>model</th><th>prompt</th><th>completion</th><th>total</th></tr></thead>
+    <tbody>
+    {% for r in recent %}
+      <tr>
+        <td>{{ r.id }}</td>
+        <td class="small muted">{{ r.created_at }}</td>
+        <td>{{ r.purpose }}</td>
+        <td class="mono small">{{ r.model or '-' }}</td>
+        <td>{{ r.prompt_tokens }}</td>
+        <td>{{ r.completion_tokens }}</td>
+        <td>{{ r.total_tokens }}</td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+
+<p class="small muted">API：<code>/api/usage?since=2026-12-09</code></p>
+{% endblock %}

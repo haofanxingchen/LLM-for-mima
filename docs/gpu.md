@@ -43,8 +43,11 @@ symagent sample `
   --cipher gift --rounds 4 `
   --input-diff 0000f60000000000 `
   --output-diff 4400220010000000 `
-  --samples 4000000 --batch-size 500000
+  --samples 4000000 --batch-size 500000 `
+  --record
 ```
+
+`--record` 会把采样写进 `experiments`、生成 `data/reports/gift-sample-*.md`，并记录 `experiment_bundle` 证据（含报告/代码快照和 git/source 哈希）。
 
 实现方式：
 

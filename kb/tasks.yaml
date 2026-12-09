@@ -669,6 +669,54 @@ tasks:
     status: done
     deliverable: "llm_usage 表, symagent usage, /api/usage"
     notes: "记录 agent/agent_summary/planner/plan_fill/llm_test 的 prompt/completion/total tokens；用于长时间运行的成本监控。"
+  - slug: platform-49
+    title: 证据完整性与不可变快照
+    module: platform
+    category: 实验基础设施
+    priority: P0
+    status: done
+    deliverable: "symagent evidence-verify --all, data/evidence/ snapshots, source_sha256"
+    notes: "证据文件重算 sha256；workspace 生成代码和实验报告复制到 data/evidence/ 不可变快照；记录 git_dirty、git_status_sha256、source_sha256。"
+  - slug: platform-50
+    title: 实验按配置重放
+    module: platform
+    category: 实验基础设施
+    priority: P1
+    status: done
+    deliverable: "symagent experiment-replay, /experiments/<id>/replay"
+    notes: "从 experiments.config_json 重跑 research/hull/sample，新实验记录 replay_of；Web 实验详情页可一键重跑。"
+  - slug: platform-51
+    title: GPU 采样实验入库
+    module: platform
+    category: 实验基础设施
+    priority: P1
+    status: done
+    deliverable: "pipeline.run_sample_experiment, symagent sample --record"
+    notes: "固定差分 Monte Carlo 也写 experiments、生成 sample 报告、记录 experiment_bundle 证据；plan-run sample 走同一路径。"
+  - slug: platform-52
+    title: SIMON active-AND 差分特征搜索
+    module: platform
+    category: 自动求解
+    priority: P0
+    status: done
+    deliverable: "analysis/simon_diff.py, research --cipher simon"
+    notes: "逐比特 CP-SAT：非活跃 AND 门强制 XOR 关系，最小化活跃门数；结构复核。8 轮 weight=18，实验 #31。"
+  - slug: platform-53
+    title: 计划预算、校验与已审批队列
+    module: platform
+    category: 实验基础设施
+    priority: P0
+    status: done
+    deliverable: "plan-fill --max-seconds/--max-tokens, validate_plan_spec, plan-run-approved"
+    notes: "LLM 计划先校验字段/范围；plan-fill 有时间/token 预算；只有审批后的计划能批量执行；Web 有执行已审批按钮。"
+  - slug: platform-54
+    title: 生成代码环境去密与 Web 用量页
+    module: platform
+    category: 智能体
+    priority: P1
+    status: done
+    deliverable: "sandbox_env, /usage, /api/plans/<id>"
+    notes: "workspace 脚本/agent run_python 继承环境时剔除 KEY/TOKEN/SECRET/PASSWORD/CREDENTIAL；Web 展示 token 用量和计划详情 API。"
 
   # ---------- 论文与评测 ----------
   - slug: thesis-01

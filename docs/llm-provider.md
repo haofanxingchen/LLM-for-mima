@@ -144,11 +144,23 @@ symagent usage
 symagent usage --since 2026-12-09 --recent 20
 ```
 
+Web：
+
+```text
+http://127.0.0.1:8000/usage
+```
+
 API：
 
 ```text
 /api/usage?since=2026-12-09
 ```
+
+预算：
+
+- `plan-fill --max-seconds 600 --max-tokens 12000`：限制一次填写/修复循环；
+- `agent --autonomous --max-tokens 20000 --max-seconds 1800`：限制一次自主会话；
+- `plan-run-approved --limit 5`：只批量执行已审批计划，避免 LLM 无限扩张。
 
 这用于监控长时间自主运行的成本，而不是让 LLM 无限制调用。
 

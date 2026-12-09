@@ -221,6 +221,17 @@ def create_app() -> Flask:
         rows = evidence_lib.list_evidence(conn, experiment_id=int(exp["id"]))
         return render_template("experiment_detail.html", exp=exp, evidence=rows)
 
+    @app.route("/experiments/<ident>/replay", methods=["POST"])
+    def experiment_replay(ident: str):
+        try:
+            exp = pipeline.replay_experiment(get_db(), ident)
+            flash(f"已重跑实验 #{exp['id']}：{exp['slug']}（{exp['status']}）",
+                  "good" if exp.get("status") == "completed" else "warn")
+            return redirect(url_for("experiment_detail", ident=exp["id"]))
+        except ValueError as exc:
+            flash(str(exc), "warn")
+            return redirect(url_for("experiments"))
+
     @app.route("/experiments/<int:exp_id>/report")
     def experiment_report(exp_id: int):
         conn = get_db()
@@ -237,6 +248,12 @@ def create_app() -> Flask:
         rows = plans_lib.list_plans(get_db(), limit=100)
         return render_template("plans.html", plans=rows)
 
+    @app.route("/plans/run-approved", methods=["POST"])
+    def plans_run_approved():
+        result = plans_lib.run_approved(get_db(), limit=5, timeout=60.0)
+        flash(f"已执行 {result['ran']} 个已审批计划", "good" if result.get("ok") else "warn")
+        return redirect(url_for("plans_page"))
+
     @app.route("/plans/<ident>")
     def plan_detail(ident: str):
         plan = plans_lib.get_plan(get_db(), ident)
@@ -247,6 +264,13 @@ def create_app() -> Flask:
     @app.route("/api/plans")
     def api_plans():
         return jsonify(plans_lib.list_plans(get_db(), limit=int(request.args.get("limit", 50))))
+
+    @app.route("/api/plans/<ident>")
+    def api_plan(ident: str):
+        plan = plans_lib.get_plan(get_db(), ident)
+        if not plan:
+            return jsonify({"error": "plan not found"}), 404
+        return jsonify(plan)
 
     @app.route("/plans/<ident>/approve", methods=["POST"])
     def plan_approve(ident: str):
@@ -281,6 +305,22 @@ def create_app() -> Flask:
             flash(str(exc), "warn")
         return redirect(url_for("plan_detail", ident=ident))
 
+    @app.route("/plans/<ident>/fill", methods=["POST"])
+    def plan_fill(ident: str):
+        try:
+            result = plans_lib.fill_plan(
+                get_db(), ident, run=True, attempts=2, timeout=120.0,
+                max_seconds=600.0, max_total_tokens=12000,
+            )
+            flash(
+                f"LLM 填写：{'成功' if result.get('ok') else result.get('error', '失败')}"
+                f"（tokens={result.get('spent_tokens', '-')}）",
+                "good" if result.get("ok") else "warn",
+            )
+        except ValueError as exc:
+            flash(str(exc), "warn")
+        return redirect(url_for("plan_detail", ident=ident))
+
     @app.route("/evidence/<int:evidence_id>")
     def evidence_detail(evidence_id: int):
         row = evidence_lib.get_evidence(get_db(), evidence_id)
@@ -290,6 +330,23 @@ def create_app() -> Flask:
             "evidence_detail.html",
             evidence=row,
             payload=jload(row.get("payload_json"), {}),
+            verification=evidence_lib.verify_evidence(get_db(), evidence_id),
+        )
+
+    @app.route("/api/evidence/<int:evidence_id>/verify")
+    def api_evidence_verify(evidence_id: int):
+        result = evidence_lib.verify_evidence(get_db(), evidence_id)
+        if not result:
+            return jsonify({"error": "evidence not found"}), 404
+        return jsonify(result)
+
+    @app.route("/usage")
+    def usage_page():
+        conn = get_db()
+        return render_template(
+            "usage.html",
+            summary=usage_lib.summary(conn),
+            recent=usage_lib.list_usage(conn, 50),
         )
 
     @app.route("/api/evidence")

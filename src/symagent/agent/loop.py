@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import json
 import sqlite3
+import time
 from typing import Any, Dict, List, Optional
 
 from .. import usage
@@ -24,6 +25,7 @@ SYSTEM_PROMPT = """你是 SymAgent 的科研规划与执行智能体，服务对
 当前平台已实现：
 - PRESENT：差分 SAT/CP-SAT/MILP、线性 CP-SAT、差分 trail 聚类下界；
 - GIFT-64：参考实现、差分/线性 CP-SAT、差分/线性聚类估计；
+- SIMON：active-AND 差分特征 CP-SAT（结构复核，不是密钥恢复）；
 - SPECK：精确模加差分概率 + beam search；
 - 参考实现：AES/DES/SM4/SPECK/SIMON/PRESENT/GIFT-64/TEA/XTEA/Hash/XOF；
 - GPU：GIFT-64 位切片差分采样；
@@ -38,10 +40,11 @@ SYSTEM_PROMPT = """你是 SymAgent 的科研规划与执行智能体，服务对
 - sample_diff / get_gpu：GPU 采样；
 - run_python / write_file / read_file：在工作区写原型并执行；
 - run_experiment：跑可复现实验并落库；
-- create_plan / list_plans / run_plan：把想法变成结构化计划并执行；
+- create_plan / list_plans / get_plan / run_plan：把想法变成结构化计划并执行；
 - scaffold_plan：为 needs_model 计划生成 workspace 模型骨架；
+- fill_plan：让 DeepSeek 自动填写 model.py，并可用 JSON 合同执行/修复；
 - workspace_script 计划：LLM 写 model.py，平台执行并要求 JSON 合同 `{ok, result, verification}`；
-- list_evidence：查看实验/计划的可复现证据。
+- list_evidence / verify_evidence：查看和校验实验/计划的可复现证据。
 
 工作原则：
 - 先 frontier_scan + list_hypotheses，再决定方向；
@@ -58,8 +61,8 @@ AUTONOMOUS_GOAL = """自主推进一轮研究，不要只做总结：
 2. 调用 list_hypotheses 看 needs_model / proxy_only；
 3. 选一个最可能在今天产出可复核结果的方向；
 4. 如果有 direct pilot，用 run_experiment / run_hull / sample_diff 跑 bounded 实验；
-5. 如果没有，优先用 create_plan 建计划、scaffold_plan 建骨架，在 workspace 写 model.py，然后 plan-run 走 JSON 合同验证；
-6. 把结论用 propose_hypothesis 或 propose_task 记录下来；
+5. 如果没有，优先用 create_plan 建计划、scaffold_plan 建骨架，再用 fill_plan 让 LLM 写 model.py 并自动执行/修复；仍失败才手写 workspace 原型；
+6. 把结论用 propose_hypothesis 或 propose_task 记录下来，并记录证据；
 7. 调用 finish，说明：做了什么、证据是什么、哪些只是 proxy/建模、下一步是什么。
 禁止声称“首次/新颖”；feasible 不能写成 optimal。"""
 
@@ -72,7 +75,8 @@ def _log(conn: sqlite3.Connection, role: str, message: str, payload: Optional[Di
     conn.commit()
 
 
-def run_agent(conn: sqlite3.Connection, goal: str, max_tool_rounds: int = 12) -> Dict[str, Any]:
+def run_agent(conn: sqlite3.Connection, goal: str, max_tool_rounds: int = 12,
+              max_tokens: int = 0, max_seconds: float = 0.0) -> Dict[str, Any]:
     cfg = load_config()
     llm_cfg = cfg["llm"]
     client = LLMClient(
@@ -86,14 +90,27 @@ def run_agent(conn: sqlite3.Connection, goal: str, max_tool_rounds: int = 12) ->
         {"role": "user", "content": goal},
     ]
     _log(conn, "agent", f"收到研究目标：{goal}")
+    started = time.monotonic()
+    tokens_used = 0
 
     for step in range(max_tool_rounds):
+        if max_seconds > 0 and time.monotonic() - started >= max_seconds:
+            summary = f"预算停止：达到 {max_seconds}s 时间上限"
+            _log(conn, "agent", summary)
+            return {"status": "budget_exceeded", "summary": summary,
+                    "tokens_used": tokens_used, "messages": messages}
+        if max_tokens > 0 and tokens_used >= max_tokens:
+            summary = f"预算停止：达到 {max_tokens} token 上限"
+            _log(conn, "agent", summary)
+            return {"status": "budget_exceeded", "summary": summary,
+                    "tokens_used": tokens_used, "messages": messages}
         try:
             data = client.chat(messages, tools=TOOL_SCHEMAS, temperature=float(llm_cfg.get("temperature", 0.1)))
         except LLMError as exc:
             _log(conn, "agent", f"LLM 调用失败：{exc}")
             return {"status": "llm_error", "summary": str(exc), "messages": messages}
         usage.record_usage(conn, llm_cfg.get("provider"), llm_cfg.get("model"), "agent", data)
+        tokens_used += int((data.get("usage") or {}).get("total_tokens") or 0)
         choice = (data.get("choices") or [{}])[0]
         msg = choice.get("message") or {}
         messages.append(msg)

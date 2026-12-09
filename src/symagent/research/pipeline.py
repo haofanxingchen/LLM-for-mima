@@ -10,7 +10,7 @@ from .. import evidence
 from ..db import jdump, jload, query, query_one, utcnow
 from ..analysis import present_diff
 from ..analysis.registry import run_search
-from .report import experiment_markdown, hull_markdown
+from .report import experiment_markdown, hull_markdown, sample_markdown
 
 
 def _safe_slug(text: str) -> str:
@@ -101,20 +101,26 @@ def _benchmark_comparison(conn: sqlite3.Connection, cipher_slug: str, method: st
 def run_experiment(conn: sqlite3.Connection, cipher_slug: str, method: str = "differential",
                    max_rounds: int = 4, objective: str = "weight", timeout: float = 30.0,
                    variant: Optional[str] = None, name: Optional[str] = None,
-                   verbose: int = 0, engine: str = "auto") -> Dict[str, Any]:
+                   verbose: int = 0, engine: str = "auto",
+                   config_extra: Optional[Dict[str, Any]] = None,
+                   plan_id: Optional[int] = None) -> Dict[str, Any]:
     cfg = load_config()
     if not variant and cipher_slug.lower() == "speck":
         variant = "SPECK32/64"
     if engine in ("auto", "", None):
         if cipher_slug.lower() == "speck":
             engine = "arx-dp-beam"
+        elif cipher_slug.lower() in ("simon", "gift"):
+            engine = "cpsat"
         elif method.lower() == "linear":
             engine = "cpsat"
         elif cipher_slug.lower() == "present":
             engine = "sat"
+    config = {"timeout": timeout, "objective": objective, "max_rounds": max_rounds, "engine": engine}
+    config.update(config_extra or {})
     exp = create_experiment(
         conn, cipher_slug, method, max_rounds, objective=objective, variant=variant, name=name,
-        config={"timeout": timeout, "objective": objective, "max_rounds": max_rounds, "engine": engine},
+        config=config,
     )
     exp_id = int(exp["id"])
     artifact_dir = DATA_DIR / "artifacts" / exp["slug"]
@@ -132,7 +138,7 @@ def run_experiment(conn: sqlite3.Connection, cipher_slug: str, method: str = "di
         conn.commit()
         try:
             extra = {"verbose": verbose, "engine": engine}
-            if cipher_slug.lower() == "speck":
+            if cipher_slug.lower() in ("speck", "simon"):
                 extra["variant"] = variant
             result = run_search(cipher_slug, method, r, objective=objective, timeout=timeout, **extra)
         except NotImplementedError as exc:
@@ -160,6 +166,10 @@ def run_experiment(conn: sqlite3.Connection, cipher_slug: str, method: str = "di
                 from ..analysis import gift_diff
 
                 verification = gift_diff.verify_trail(result["trail"])
+            elif cipher_slug == "simon":
+                from ..analysis import simon_diff
+
+                verification = simon_diff.verify_trail(result["trail"], int(result.get("word_bits") or 16))
             elif cipher_slug == "speck":
                 from ..analysis import arx
 
@@ -173,6 +183,8 @@ def run_experiment(conn: sqlite3.Connection, cipher_slug: str, method: str = "di
                 result["probability_log2"] = verification["probability_log2"]
                 if "active_sboxes" in verification:
                     result["active_sboxes"] = verification["active_sboxes"]
+                elif "active_and" in verification:
+                    result["active_sboxes"] = verification["active_and"]
                 best = result
         else:
             result["verification"] = {"ok": False, "message": "no trail returned"}
@@ -246,18 +258,22 @@ def run_experiment(conn: sqlite3.Connection, cipher_slug: str, method: str = "di
     exp_dict["report_path"] = str(report_path)
     exp_dict["runs"] = runs
     exp_dict["events"] = event_rows
-    evidence.record_experiment_evidence(conn, exp_dict)
+    evidence.record_experiment_evidence(conn, exp_dict, plan_id=plan_id)
     return exp_dict
 
 
 def run_hull_experiment(conn: sqlite3.Connection, cipher_slug: str,
                         method: str = "differential", rounds: int = 4,
                         max_trails: int = 4, timeout: float = 60.0,
-                        workers: int = 8) -> Dict[str, Any]:
+                        workers: int = 8,
+                        config_extra: Optional[Dict[str, Any]] = None,
+                        plan_id: Optional[int] = None) -> Dict[str, Any]:
+    config = {"timeout": timeout, "max_trails": max_trails, "rounds": rounds, "workers": workers}
+    config.update(config_extra or {})
     exp = create_experiment(
         conn, cipher_slug, f"{method}-hull", rounds,
         objective="weight",
-        config={"timeout": timeout, "max_trails": max_trails, "rounds": rounds},
+        config=config,
     )
     exp_id = int(exp["id"])
     if method == "linear":
@@ -310,8 +326,130 @@ def run_hull_experiment(conn: sqlite3.Connection, cipher_slug: str,
     exp_dict = dict(row)
     exp_dict["best_result"] = jload(exp_dict.get("best_result_json"), {})
     exp_dict["report_path"] = str(report_path)
-    evidence.record_experiment_evidence(conn, exp_dict)
+    evidence.record_experiment_evidence(conn, exp_dict, plan_id=plan_id)
     return exp_dict
+
+
+def run_sample_experiment(conn: sqlite3.Connection, rounds: int, input_diff: str,
+                          output_diff: str, samples: int = 1_000_000,
+                          batch_size: int = 262_144, device: str = "auto",
+                          seed: int = 0,
+                          config_extra: Optional[Dict[str, Any]] = None,
+                          plan_id: Optional[int] = None) -> Dict[str, Any]:
+    """Run and record a fixed-difference Monte Carlo estimate for GIFT-64."""
+    config = {
+        "samples": samples,
+        "batch_size": batch_size,
+        "device": device,
+        "seed": seed,
+        "input_diff": input_diff,
+        "output_diff": output_diff,
+        "rounds": rounds,
+    }
+    config.update(config_extra or {})
+    exp = create_experiment(
+        conn, "gift", "sample", rounds, objective="probability", config=config,
+    )
+    exp_id = int(exp["id"])
+    from ..analysis import gpu_gift
+
+    try:
+        result = gpu_gift.estimate(
+            rounds,
+            int(input_diff, 16),
+            int(output_diff, 16),
+            samples=samples,
+            batch_size=batch_size,
+            device=device,
+            seed=seed,
+        )
+    except Exception as exc:
+        result = {"ok": False, "message": str(exc)}
+    ok = result.get("probability_log2") is not None
+    best = {
+        **result,
+        "rounds": rounds,
+        "cipher": "gift",
+        "method": "sample",
+        "status": "completed" if ok else "no_result",
+    }
+    finished = utcnow()
+    report_dir = DATA_DIR / "reports"
+    report_dir.mkdir(parents=True, exist_ok=True)
+    report_path = report_dir / f"{exp['slug']}.md"
+    exp_dict = dict(exp)
+    exp_dict.update({
+        "status": "completed" if ok else "no_result",
+        "finished_at": finished,
+        "best_result_json": jdump(best),
+        "best_result": best,
+    })
+    report_path.write_text(sample_markdown(exp_dict, best), encoding="utf-8")
+    conn.execute(
+        "UPDATE experiments SET status=?, finished_at=?, best_result_json=?, benchmark_json=?, report_path=? WHERE id=?",
+        ("completed" if ok else "no_result", finished, jdump(best), jdump({}), str(report_path), exp_id),
+    )
+    conn.commit()
+    row = query_one(conn, "SELECT * FROM experiments WHERE id=?", (exp_id,))
+    assert row is not None
+    exp_dict = dict(row)
+    exp_dict["best_result"] = jload(exp_dict.get("best_result_json"), {})
+    exp_dict["report_path"] = str(report_path)
+    evidence.record_experiment_evidence(conn, exp_dict, plan_id=plan_id)
+    return exp_dict
+
+
+def replay_experiment(conn: sqlite3.Connection, ident: str) -> Dict[str, Any]:
+    """Re-run an experiment from its stored configuration.
+
+    The replay is a new experiment; the original record is not modified.  Its
+    config contains ``replay_of`` so reports and evidence stay traceable.
+    """
+    original = get_experiment(conn, str(ident))
+    if not original:
+        raise ValueError(f"experiment not found: {ident}")
+    cfg = jload(original.get("config_json"), {}) or {}
+    method = str(original.get("method") or "differential")
+    rounds = int(original.get("target_rounds") or 1)
+    common = {
+        "replay_of": int(original["id"]),
+        "replay_of_slug": original.get("slug"),
+    }
+    if method.endswith("-hull") or method in ("hull", "linear-hull"):
+        hull_method = "linear" if method.startswith("linear") else "differential"
+        return run_hull_experiment(
+            conn,
+            str(original.get("cipher_slug") or "present"),
+            method=hull_method,
+            rounds=rounds,
+            max_trails=int(cfg.get("max_trails", 4)),
+            timeout=float(cfg.get("timeout", 60.0)),
+            workers=int(cfg.get("workers", 8)),
+            config_extra=common,
+        )
+    if method == "sample":
+        return run_sample_experiment(
+            conn,
+            rounds=rounds,
+            input_diff=str(cfg.get("input_diff") or "0"),
+            output_diff=str(cfg.get("output_diff") or "0"),
+            samples=int(cfg.get("samples", 1_000_000)),
+            batch_size=int(cfg.get("batch_size", 262_144)),
+            device=str(cfg.get("device") or "auto"),
+            seed=int(cfg.get("seed", 0)),
+            config_extra=common,
+        )
+    return run_experiment(
+        conn,
+        str(original.get("cipher_slug") or "present"),
+        method=method,
+        max_rounds=rounds,
+        objective=str(original.get("objective") or cfg.get("objective") or "weight"),
+        timeout=float(cfg.get("timeout", 30.0)),
+        variant=original.get("variant"),
+        engine=str(cfg.get("engine") or "auto"),
+        config_extra=common,
+    )
 
 
 def list_experiments(conn: sqlite3.Connection, limit: int = 50) -> List[Dict[str, Any]]:

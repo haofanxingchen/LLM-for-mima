@@ -5,17 +5,17 @@ from __future__ import annotations
 import ast
 import datetime as dt
 import json
-import os
 import re
 import sqlite3
 import subprocess
 import sys
+import time
 from pathlib import Path
 from typing import Any, Dict, List, Optional
 
 from . import evidence, usage
 from .agent.llm import LLMClient, LLMError
-from .config import ROOT, WORKSPACE_DIR, load_config
+from .config import WORKSPACE_DIR, load_config, sandbox_env
 from .db import jdump, jload, query, query_one
 from .research import pipeline
 
@@ -27,7 +27,9 @@ def _slug(text: str) -> str:
 
 def create_plan(conn: sqlite3.Connection, title: str, spec: Dict[str, Any],
                 source: str = "llm", hypothesis_key: Optional[str] = None,
-                notes: Optional[str] = None) -> Dict[str, Any]:
+                notes: Optional[str] = None, validate: bool = False) -> Dict[str, Any]:
+    if validate:
+        spec = validate_plan_spec(spec)
     stamp = dt.datetime.now().strftime("%Y%m%d%H%M%S")
     slug = f"plan-{stamp}-{_slug(title)}"
     conn.execute(
@@ -72,6 +74,21 @@ def get_plan(conn: sqlite3.Connection, ident: str) -> Optional[Dict[str, Any]]:
     plan = dict(row)
     plan["spec"] = jload(plan.get("spec_json"), {})
     plan["evidence"] = evidence.list_evidence(conn, plan_id=int(plan["id"]))
+    child = query_one(
+        conn,
+        "SELECT id,slug,title,status FROM plans WHERE hypothesis_key=? AND kind='workspace_script' ORDER BY id DESC LIMIT 1",
+        (plan["slug"],),
+    )
+    plan["child_plan"] = dict(child) if child else None
+    if plan.get("experiment_id"):
+        exp = query_one(
+            conn,
+            "SELECT id,slug,status,report_path FROM experiments WHERE id=?",
+            (plan["experiment_id"],),
+        )
+        plan["experiment"] = dict(exp) if exp else None
+    else:
+        plan["experiment"] = None
     return plan
 
 
@@ -86,6 +103,12 @@ def approve_plan(conn: sqlite3.Connection, ident: str) -> Dict[str, Any]:
         ("approved", plan["id"]),
     )
     conn.commit()
+    evidence.record_evidence(
+        conn,
+        "plan_approval",
+        payload={"plan_id": plan["id"], "slug": plan["slug"], "status": "approved"},
+        plan_id=int(plan["id"]),
+    )
     return get_plan(conn, str(plan["id"]))  # type: ignore[return-value]
 
 
@@ -93,16 +116,95 @@ def reject_plan(conn: sqlite3.Connection, ident: str, reason: str = "") -> Dict[
     plan = get_plan(conn, ident)
     if not plan:
         raise ValueError(f"plan not found: {ident}")
+    reason = reason or "rejected by reviewer"
     conn.execute(
         "UPDATE plans SET status=?, notes=?, updated_at=CURRENT_TIMESTAMP WHERE id=?",
-        ("rejected", reason or "rejected by reviewer", plan["id"]),
+        ("rejected", reason, plan["id"]),
     )
     conn.commit()
+    evidence.record_evidence(
+        conn,
+        "plan_rejection",
+        payload={"plan_id": plan["id"], "slug": plan["slug"], "status": "rejected",
+                 "reason": reason},
+        plan_id=int(plan["id"]),
+    )
     return get_plan(conn, str(plan["id"]))  # type: ignore[return-value]
 
 
 def _merge_timeout(spec: Dict[str, Any], timeout: float) -> float:
     return float(spec.get("timeout", timeout))
+
+
+RESEARCH_CIPHERS = {"present", "gift", "speck", "simon"}
+HULL_CIPHERS = {"present", "gift"}
+RESEARCH_METHODS = {"differential", "linear"}
+RESEARCH_ENGINES = {"auto", "sat", "cpsat", "milp", "arx-dp-beam"}
+
+
+def validate_plan_spec(spec: Dict[str, Any]) -> Dict[str, Any]:
+    """Validate and lightly normalize an LLM/human plan spec.
+
+    Unknown types and obviously impossible field combinations are rejected
+    before they become executable plans.  This is deliberately conservative:
+    a plan that needs a new engine should use ``needs_model``.
+    """
+    if not isinstance(spec, dict):
+        raise ValueError("plan spec must be an object")
+    ptype = spec.get("type")
+    if not ptype and spec.get("model_to_build"):
+        ptype = "needs_model"
+    if ptype == "needs_model":
+        if not str(spec.get("model_to_build") or "").strip():
+            raise ValueError("needs_model requires model_to_build")
+        return {"type": "needs_model", "model_to_build": str(spec["model_to_build"])}
+    if ptype == "research":
+        cipher = str(spec.get("cipher") or "").lower()
+        method = str(spec.get("method") or "differential").lower()
+        engine = str(spec.get("engine") or "auto").lower()
+        if cipher not in RESEARCH_CIPHERS:
+            raise ValueError(f"research cipher must be one of {sorted(RESEARCH_CIPHERS)}")
+        if method not in RESEARCH_METHODS:
+            raise ValueError(f"research method must be one of {sorted(RESEARCH_METHODS)}")
+        if engine not in RESEARCH_ENGINES:
+            raise ValueError(f"research engine must be one of {sorted(RESEARCH_ENGINES)}")
+        rounds = int(spec.get("max_rounds") or 0)
+        if not 1 <= rounds <= 12:
+            raise ValueError("research max_rounds must be in 1..12")
+        return {**spec, "type": ptype, "cipher": cipher, "method": method,
+                "engine": engine, "max_rounds": rounds}
+    if ptype in ("hull", "linear_hull"):
+        cipher = str(spec.get("cipher") or "").lower()
+        if cipher not in HULL_CIPHERS:
+            raise ValueError(f"hull cipher must be one of {sorted(HULL_CIPHERS)}")
+        rounds = int(spec.get("rounds") or 0)
+        if not 1 <= rounds <= 8:
+            raise ValueError("hull rounds must be in 1..8")
+        trails = int(spec.get("max_trails") or 4)
+        if not 1 <= trails <= 50:
+            raise ValueError("max_trails must be in 1..50")
+        method = str(spec.get("method") or ("linear" if ptype == "linear_hull" else "differential"))
+        if method not in ("differential", "linear"):
+            raise ValueError("hull method must be differential or linear")
+        return {**spec, "type": ptype, "cipher": cipher, "rounds": rounds,
+                "max_trails": trails, "method": method}
+    if ptype == "sample":
+        if str(spec.get("cipher") or "gift").lower() != "gift":
+            raise ValueError("sample is currently implemented for GIFT-64 only")
+        rounds = int(spec.get("rounds") or 0)
+        if not 1 <= rounds <= 12:
+            raise ValueError("sample rounds must be in 1..12")
+        for key in ("input_diff", "output_diff"):
+            value = str(spec.get(key) or "")
+            if not value or any(c not in "0123456789abcdefABCDEF" for c in value):
+                raise ValueError(f"sample {key} must be a hex string")
+        return {**spec, "type": ptype, "cipher": "gift", "rounds": rounds}
+    if ptype == "workspace_script":
+        path = str(spec.get("path") or "").strip()
+        if not path:
+            raise ValueError("workspace_script requires path")
+        return {**spec, "type": ptype, "path": path}
+    raise ValueError(f"unsupported plan type: {ptype}")
 
 
 def run_plan(conn: sqlite3.Connection, ident: str, timeout: float = 60.0,
@@ -144,31 +246,37 @@ def run_plan(conn: sqlite3.Connection, ident: str, timeout: float = 60.0,
             timeout=_merge_timeout(spec, timeout),
             engine=spec.get("engine", "auto"),
             variant=spec.get("variant"),
+            plan_id=int(plan["id"]),
         )
         experiment_id = int(exp["id"])
         result = {"experiment": exp["slug"], "best": exp.get("best_result"), "status": exp["status"]}
     elif ptype in ("hull", "linear_hull"):
+        hull_method = "linear" if ptype == "linear_hull" else str(spec.get("method") or "differential")
         exp = pipeline.run_hull_experiment(
             conn,
             spec.get("cipher", "present"),
-            method="linear" if ptype == "linear_hull" else "differential",
+            method=hull_method,
             rounds=int(spec["rounds"]),
             max_trails=int(spec.get("max_trails", 4)),
             timeout=_merge_timeout(spec, timeout),
+            plan_id=int(plan["id"]),
         )
         experiment_id = int(exp["id"])
         result = {"experiment": exp["slug"], "best": exp.get("best_result"), "status": exp["status"]}
     elif ptype == "sample":
-        from .analysis import gpu_gift
-
-        result = gpu_gift.estimate(
-            int(spec["rounds"]),
-            int(spec["input_diff"], 16),
-            int(spec["output_diff"], 16),
+        exp = pipeline.run_sample_experiment(
+            conn,
+            rounds=int(spec["rounds"]),
+            input_diff=str(spec["input_diff"]),
+            output_diff=str(spec["output_diff"]),
             samples=int(spec.get("samples", 1_000_000)),
+            batch_size=int(spec.get("batch_size", 262_144)),
             device=spec.get("device", "auto"),
+            seed=int(spec.get("seed", 0)),
+            plan_id=int(plan["id"]),
         )
-        experiment_id = None
+        experiment_id = int(exp["id"])
+        result = {"experiment": exp["slug"], "best": exp.get("best_result"), "status": exp["status"]}
     elif ptype == "workspace_script":
         root = WORKSPACE_DIR.resolve()
         target = (root / spec.get("path", "")).resolve()
@@ -176,8 +284,7 @@ def run_plan(conn: sqlite3.Connection, ident: str, timeout: float = 60.0,
             return {"ok": False, "status": "unsafe_path", "plan": plan}
         if not target.exists():
             return {"ok": False, "status": "missing_script", "plan": plan}
-        env = os.environ.copy()
-        env["PYTHONPATH"] = os.pathsep.join([str(ROOT / "src"), env.get("PYTHONPATH", "")])
+        env = sandbox_env()
         try:
             proc = subprocess.run(
                 [sys.executable, str(target), *[str(x) for x in spec.get("args", [])]],
@@ -199,6 +306,7 @@ def run_plan(conn: sqlite3.Connection, ident: str, timeout: float = 60.0,
                 payload={"plan_id": plan["id"], "error": "timeout"},
                 path=str(target),
                 plan_id=int(plan["id"]),
+                snapshot=True,
             )
             return {"ok": False, "status": "timeout", "plan": get_plan(conn, str(plan["id"]))}
         parsed: Dict[str, Any] = {}
@@ -207,18 +315,26 @@ def run_plan(conn: sqlite3.Connection, ident: str, timeout: float = 60.0,
             if not line.startswith("{"):
                 continue
             try:
-                parsed = json.loads(line)
-                break
+                candidate = json.loads(line)
             except json.JSONDecodeError:
                 continue
-        verification = parsed.get("verification") or {}
-        ok = bool(parsed.get("ok")) and bool(verification.get("ok")) and proc.returncode == 0
+            if isinstance(candidate, dict) and ("verification" in candidate or "ok" in candidate):
+                parsed = candidate
+                break
+        verification = parsed.get("verification") if isinstance(parsed.get("verification"), dict) else {}
+        contract_ok = (
+            isinstance(parsed.get("ok"), bool)
+            and isinstance(parsed.get("verification"), dict)
+            and isinstance(verification.get("ok"), bool)
+        )
+        ok = contract_ok and parsed["ok"] is True and verification["ok"] is True and proc.returncode == 0
         result = {
             "script": str(target),
             "returncode": proc.returncode,
             "stdout": proc.stdout[-12000:],
             "stderr": proc.stderr[-8000:],
             "parsed": parsed,
+            "contract_ok": contract_ok,
             "verification_ok": bool(verification.get("ok")),
         }
         experiment_id = None
@@ -237,10 +353,12 @@ def run_plan(conn: sqlite3.Connection, ident: str, timeout: float = 60.0,
                 "stdout_tail": proc.stdout[-4000:],
                 "stderr_tail": proc.stderr[-2000:],
                 "parsed": parsed,
+                "contract_ok": contract_ok,
                 "verification_ok": bool(verification.get("ok")),
             },
             path=str(target),
             plan_id=int(plan["id"]),
+            snapshot=True,
         )
         return {"ok": ok, "status": "done" if ok else "failed", "result": result,
                 "plan": get_plan(conn, str(plan["id"]))}
@@ -277,6 +395,30 @@ def run_plan(conn: sqlite3.Connection, ident: str, timeout: float = 60.0,
         plan_id=int(plan["id"]),
     )
     return {"ok": True, "status": "done", "result": result, "plan": get_plan(conn, str(plan["id"]))}
+
+
+def run_approved(conn: sqlite3.Connection, limit: int = 5,
+                 timeout: float = 60.0) -> Dict[str, Any]:
+    """Execute a small queue of human-approved plans.
+
+    This is the safe automation boundary: LLM plans stay ``proposed`` until a
+    reviewer approves them; only then can the platform drain them in a batch.
+    """
+    rows = query(
+        conn,
+        "SELECT id FROM plans WHERE status='approved' ORDER BY id LIMIT ?",
+        (max(1, min(int(limit), 20)),),
+    )
+    results = []
+    for row in rows:
+        result = run_plan(conn, str(row["id"]), timeout=timeout)
+        results.append({
+            "plan_id": row["id"],
+            "ok": result.get("ok"),
+            "status": result.get("status"),
+        })
+    return {"ran": len(results), "ok": all(r["ok"] for r in results) if results else True,
+            "results": results}
 
 
 def scaffold_plan(conn: sqlite3.Connection, ident: str) -> Dict[str, Any]:
@@ -365,6 +507,7 @@ if __name__ == "__main__":
         },
         path=str(readme_path),
         plan_id=int(plan["id"]),
+        snapshot=True,
     )
     return {
         "ok": True,
@@ -390,7 +533,8 @@ def _generated_code_safe(code: str) -> bool:
         tree = ast.parse(code)
     except SyntaxError:
         return False
-    bad_imports = {"subprocess", "socket", "requests", "urllib", "shutil"}
+    bad_imports = {"subprocess", "socket", "requests", "urllib", "shutil",
+                   "ctypes", "importlib", "pickle", "marshal"}
     for node in ast.walk(tree):
         if isinstance(node, ast.Import):
             for alias in node.names:
@@ -404,14 +548,20 @@ def _generated_code_safe(code: str) -> bool:
             if isinstance(fn, ast.Attribute) and isinstance(fn.value, ast.Name):
                 if fn.value.id == "os" and fn.attr in {"system", "popen"}:
                     return False
-            if isinstance(fn, ast.Name) and fn.id in {"eval", "exec"}:
+            if isinstance(fn, ast.Name) and fn.id in {"eval", "exec", "__import__", "compile"}:
                 return False
     return True
 
 
 def fill_plan(conn: sqlite3.Connection, ident: str, run: bool = False,
-              timeout: float = 120.0, attempts: int = 1) -> Dict[str, Any]:
-    """Ask the configured LLM to fill a scaffold's model.py, then optionally run it."""
+              timeout: float = 120.0, attempts: int = 1,
+              max_seconds: float = 900.0, max_total_tokens: int = 0) -> Dict[str, Any]:
+    """Ask the configured LLM to fill a scaffold's model.py, then optionally run it.
+
+    ``max_seconds`` is a wall-clock budget for the whole fill/repair loop;
+    ``max_total_tokens`` (when > 0) caps prompt+completion tokens reported by
+    the provider.  Both budgets are checked before each new LLM call.
+    """
     plan = get_plan(conn, ident)
     if not plan:
         raise ValueError(f"plan not found: {ident}")
@@ -430,7 +580,16 @@ def fill_plan(conn: sqlite3.Connection, ident: str, run: bool = False,
     feedback = ""
     attempts = max(1, min(int(attempts), 4))
     last: Dict[str, Any] = {"ok": False, "error": "no attempt"}
+    started = time.monotonic()
+    spent_tokens = 0
+    calls = 0
     for attempt in range(1, attempts + 1):
+        if max_seconds > 0 and time.monotonic() - started >= max_seconds:
+            return {"ok": False, "error": "time_budget_exceeded", "attempts": calls,
+                    "spent_tokens": spent_tokens, "elapsed_seconds": round(time.monotonic() - started, 2)}
+        if max_total_tokens > 0 and spent_tokens >= max_total_tokens:
+            return {"ok": False, "error": "token_budget_exceeded", "attempts": calls,
+                    "spent_tokens": spent_tokens, "elapsed_seconds": round(time.monotonic() - started, 2)}
         prompt = f"""You are filling a SymAgent model scaffold.
 Plan: {plan['title']}
 Spec: {jdump(spec)}
@@ -455,6 +614,8 @@ Hard requirements:
         except LLMError as exc:
             return {"ok": False, "error": str(exc), "attempts": attempt - 1}
         usage.record_usage(conn, llm.get("provider"), llm.get("model"), "plan_fill", data)
+        calls += 1
+        spent_tokens += int((data.get("usage") or {}).get("total_tokens") or 0)
         text = ((data.get("choices") or [{}])[0].get("message") or {}).get("content", "")
         code = text.strip()
         if code.startswith("```"):
@@ -486,6 +647,7 @@ Hard requirements:
             },
             path=str(model_path),
             plan_id=int(plan["id"]),
+            snapshot=True,
         )
         conn.execute(
             "UPDATE plans SET status=?, updated_at=CURRENT_TIMESTAMP WHERE id=?",
@@ -497,6 +659,8 @@ Hard requirements:
             "filled": True,
             "attempt": attempt,
             "attempts": attempts,
+            "spent_tokens": spent_tokens,
+            "elapsed_seconds": round(time.monotonic() - started, 2),
             "model_path": str(model_path),
             "run_plan_id": child["id"] if child else None,
             "plan": get_plan(conn, str(plan["id"])),

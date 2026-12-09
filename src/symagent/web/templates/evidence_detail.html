@@ -13,6 +13,18 @@
   </div>
 </div>
 
+<h2>文件完整性</h2>
+{% if verification %}
+<div class="card">
+  <div class="kv">
+    <div>状态</div><div><span class="badge {{ 'good' if verification.status == 'ok' else 'warn' }}">{{ verification.status }}</span></div>
+    <div>记录 sha256</div><div class="mono small">{{ verification.recorded_sha256 or '-' }}</div>
+    <div>当前 sha256</div><div class="mono small">{{ verification.actual_sha256 or '-' }}</div>
+    <div>检查时间</div><div class="small">{{ verification.checked_at or '-' }}</div>
+  </div>
+</div>
+{% endif %}
+
 <h2>Payload</h2>
 <pre>{{ payload | json_pretty }}</pre>
 

@@ -8,7 +8,7 @@
 
 SymAgent 是一个面向**分组密码 / 流密码 / Hash** 的自动研究平台：用结构化知识库 + 参考算法动物园 + SAT/MILP/SMT/CP 求解器 + 实验数据库 + 独立复核 + Web 面板 + MCP/智能体，把“查资料 → 建模 → 求解 → 复核 → 记录 → 报告”串成可复现的流水线。
 
-当前阶段：**平台 MVP 已完成，知识库已初具规模，自动求解只跑通了 PRESENT 差分 SAT 一条完整闭环。**
+当前阶段：**平台 MVP 已完成，知识库已初具规模；PRESENT/GIFT/SIMON/SPECK 均有可复核求解闭环，计划→执行→证据→重放已打通。**
 
 ## 2. 当前状态快照
 
@@ -23,13 +23,13 @@ papers         190
 attacks        136
 code_templates 26
 test_vectors   48
-tasks          92
+tasks          98
 verified ciphers 15
 verified vectors 48
 
 backends: 4/17 available, 4 implemented
 validate: 0 errors, 55 warnings
-latest experiment: #25 gift-differential-hull-... completed best_round=4 (hull + evidence)
+latest experiment: #31 simon-differential-... completed best_round=8 (SIMON + evidence)
 ```
 
 一键查看：
@@ -51,7 +51,7 @@ chcp 65001
 | 标准/规范 | `kb/standards/standards.yaml` | 38 条（FIPS/GB/ISO/RFC/3GPP/eSTREAM/设计规范） |
 | 最佳攻击基准 | `kb/benchmarks/collected.yaml` | 136 条；81 条已核验 |
 | 自动化代码模板 | `kb/code/templates.yaml` | 26 条（CryptoSMT/CLAASP/PySAT/Datasette/Zotero/AlphaEvolve/URCA 等） |
-| 任务看板 | `kb/tasks.yaml` | 92 项 |
+| 任务看板 | `kb/tasks.yaml` | 98 项 |
 
 ### 3.2 参考算法实现
 
@@ -91,6 +91,11 @@ chcp 65001
   - LAT + PermBits 的 CP-SAT 模型；
   - 1–7 轮 optimal（5 轮 2^-7，7 轮 2^-13）；
   - **独立复核**：重算 LAT 相关性与符号、PermBits、轮边界。
+- **SIMON 差分特征搜索**：`analysis/simon_diff.py`
+  - 逐比特 CP-SAT；AND 门用 active-AND 权重；
+  - 非活跃门强制 `dx' = dy ^ (dx <<< 2)`，活跃门输出位自由；
+  - **独立复核**：重算 active-AND 数量、轮边界和非活跃门 XOR 关系；
+  - 8 轮实测 weight=18（`2^-18`），实验 #31。
 - **GIFT-64 差分聚类估计**：`analysis/gift_hull.py`
   - 固定输入/输出差分，枚举不同权重的 trail；
   - 给出 hull 概率下界与 best-trail gap；
@@ -98,7 +103,8 @@ chcp 65001
 - **GPU 差分采样**：`analysis/gpu_gift.py`
   - PyTorch 位切片，CUDA 批量加密；
   - 用于估计固定输入/输出差分的 full probability；
-  - 3 轮 2^-7.07 对齐单 trail；4 轮 2^-11.39 略高于单 trail 2^-11.415。
+  - 3 轮 2^-7.07 对齐单 trail；4 轮 2^-11.39 略高于单 trail 2^-11.415；
+  - `symagent sample --record` 写实验/报告/证据；`experiment-replay` 可按配置重放。
 - **SPECK ARX 分析**：`analysis/arx.py`
   - 模加 XOR 差分概率的精确 carry DP；
   - SPECK 差分轨迹 stochastic beam search；
@@ -126,12 +132,20 @@ create_experiment
 data/symagent.sqlite3
 data/artifacts/<slug>/round-R.json
 data/reports/<slug>.md
+data/evidence/<sha256>/...          # 报告/生成代码的不可变快照
 ```
+
+证据链：
+
+- `experiment_bundle` 记录配置哈希、报告 sha256、git commit、`git_dirty`、源码树 sha256、依赖版本；
+- `symagent evidence-verify --all` 重算文件 sha256；
+- `symagent experiment-replay <id>` 从 `config_json` 重跑并记录 `replay_of`；
+- `symagent hull --record`、`symagent sample --record`、`plan-run` 都走同一条证据链。
 
 ### 3.5 交互层
 
 - **CLI**：`symagent`（见第 5 节）
-- **Web**：Flask 面板 `/`、`/ciphers`、`/standards`、`/literature`、`/benchmarks`、`/experiments`、`/plans`、`/evidence/<id>`、`/tasks`、`/search`、`/plan`
+- **Web**：Flask 面板 `/`、`/ciphers`、`/standards`、`/literature`、`/benchmarks`、`/experiments`、`/plans`、`/evidence/<id>`、`/usage`、`/tasks`、`/search`、`/plan`
 - **FTS5 检索**：`search_docs` 虚表，trigram + LIKE 回退
 - **Datasette**：`symagent datasette`，SQL 探索/facets/CSV
 - **MCP**：`symagent mcp`，供 OpenCode/Codex 调用
@@ -158,7 +172,7 @@ symagent/
 │  │  └─ github.yaml             # GitHub 仓库候选
 │  ├─ benchmarks/collected.yaml  # 136 条攻击记录
 │  ├─ code/templates.yaml        # 26 个代码/工具模板
-│  └─ tasks.yaml                 # 92 项任务
+│  └─ tasks.yaml                 # 98 项任务
 ├─ src/symagent/
 │  ├─ ciphers/                   # AES/DES/SM4/SPECK/SIMON/PRESENT/TEA/XTEA/Hash
 │  ├─ literature.py              # 用户加论文 + ePrint/GitHub 自动更新
@@ -202,6 +216,7 @@ symagent/
 | `docs/llm-provider.md` | DeepSeek 接入、密钥存放、切换模型公司 |
 | `docs/plans-evidence.md` | 研究计划、结构化 spec、证据链与哈希 |
 | `docs/gift-analysis.md` | GIFT-64 差分/线性结果、复核与写作边界 |
+| `docs/simon-analysis.md` | SIMON active-AND 差分特征 CP-SAT、复核与边界 |
 | `docs/clustering.md` | PRESENT/GIFT 差分 trail 聚类下界与 gap |
 | `docs/gpu.md` | GPU 适用边界、GIFT 差分采样与实测结果 |
 | `docs/results-summary.md` | 可写成果、不可声称结论、论文题目建议 |
@@ -232,20 +247,25 @@ chcp 65001
 .\scripts\dev.ps1 frontier --since 2025-01-01 --limit 5
 .\scripts\dev.ps1 explore --live --limit 12 --run-pilot 1
 .\scripts\dev.ps1 loop --limit 20 --run-pilots 1 --hybrid
-.\scripts\autonomy_worker.ps1 -Hours 48 -IntervalMinutes 120
+# 手动 worker 可选；默认不后台跑
+.\scripts\autonomy_worker.ps1 -Hours 5 -IntervalMinutes 30
 .\scripts\dev.ps1 llm
 .\scripts\dev.ps1 llm --test
 .\scripts\dev.ps1 usage
-.\scripts\dev.ps1 agent --autonomous --max-tool-rounds 10
+.\scripts\dev.ps1 agent --autonomous --max-tool-rounds 10 --max-tokens 20000 --max-seconds 1800
 .\scripts\dev.ps1 plans
 .\scripts\dev.ps1 plan-add --title "GIFT 3-round" --spec-file workspace\plan.json
 .\scripts\dev.ps1 plan-approve 3
 .\scripts\dev.ps1 plan-scaffold 3
-.\scripts\dev.ps1 plan-fill 3 --run --attempts 2
+.\scripts\dev.ps1 plan-fill 3 --run --attempts 2 --max-seconds 600 --max-tokens 12000
 .\scripts\dev.ps1 plan-run 4
+.\scripts\dev.ps1 plan-run-approved --limit 5
 .\scripts\dev.ps1 evidence --plan 4
+.\scripts\dev.ps1 evidence-verify --all
+.\scripts\dev.ps1 experiment-replay 31
 .\scripts\dev.ps1 gpu
-.\scripts\dev.ps1 sample --cipher gift --rounds 4 --input-diff 0000f60000000000 --output-diff 4400220010000000 --samples 1000000
+.\scripts\dev.ps1 sample --cipher gift --rounds 4 --input-diff 0000f60000000000 --output-diff 4400220010000000 --samples 1000000 --record
+.\scripts\dev.ps1 research --cipher simon --max-rounds 8 --timeout 30 --engine cpsat
 .\scripts\update_kb.ps1 -Source github -Query "automatic cryptanalysis"
 symagent search --cipher present --rounds 5 --engine cpsat --timeout 60
 symagent search --cipher present --rounds 2 --engine milp --timeout 30
@@ -344,8 +364,6 @@ symagent backends
 详见 `docs/kb-update.md`。ePrint 遇到人机验证/限流不会中断，GitHub 搜索仍会继续。
 
 已创建每周一 09:00（Asia/Shanghai）的 OpenCode 自动更新任务：`aut_255ca00d9001F95yxtFLUxLSKB`，运行 `update_kb.ps1 -Query "symmetric cryptanalysis" -Limit 5 -Source all`。
-
-当前还创建了两个 5 小时任务：
 
 此前的两个 5h 自动任务已停止：`aut_259ddff0b001xBIeo9CybJK2Lu` 与 `aut_259e60717001lzBWTQ7f7TiAK4`。  
 现在 `loop --hybrid` 与 `agent --autonomous` 作为手动命令使用，避免把“助手改进平台”误做成“平台自己跑 5h”。

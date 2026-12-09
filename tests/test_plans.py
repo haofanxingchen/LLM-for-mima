@@ -1,5 +1,6 @@
 from symagent import evidence, plans
 from symagent.db import init_db
+from symagent.research import pipeline
 
 
 def test_create_plan_and_evidence(tmp_path):
@@ -25,6 +26,7 @@ def test_create_plan_and_evidence(tmp_path):
 def test_llm_plan_requires_approval_and_scaffold(tmp_path, monkeypatch):
     conn = init_db(tmp_path / "test.sqlite3")
     monkeypatch.setattr(plans, "WORKSPACE_DIR", tmp_path / "workspace")
+    monkeypatch.setattr(evidence, "DATA_DIR", tmp_path / "data")
     plan = plans.create_plan(
         conn,
         "Needs model",
@@ -49,6 +51,7 @@ def test_llm_plan_requires_approval_and_scaffold(tmp_path, monkeypatch):
 def test_workspace_script_plan_records_evidence(tmp_path, monkeypatch):
     conn = init_db(tmp_path / "test.sqlite3")
     monkeypatch.setattr(plans, "WORKSPACE_DIR", tmp_path / "workspace")
+    monkeypatch.setattr(evidence, "DATA_DIR", tmp_path / "data")
     (tmp_path / "workspace").mkdir()
     script = tmp_path / "workspace" / "ok.py"
     script.write_text(
@@ -69,4 +72,158 @@ def test_workspace_script_plan_records_evidence(tmp_path, monkeypatch):
     rows = evidence.list_evidence(conn, plan_id=plan["id"])
     assert len(rows) == 1
     assert rows[0]["kind"] == "workspace_script"
+    conn.close()
+
+
+def test_validate_plan_spec_rejects_impossible_combinations():
+    assert plans.validate_plan_spec(
+        {"type": "hull", "cipher": "present", "rounds": 4, "method": "linear"}
+    )["method"] == "linear"
+    for spec in (
+        {"type": "research", "cipher": "aes", "max_rounds": 4},
+        {"type": "research", "cipher": "present", "max_rounds": 0},
+        {"type": "hull", "cipher": "present", "rounds": 9},
+        {"type": "sample", "cipher": "present", "rounds": 4,
+         "input_diff": "00", "output_diff": "00"},
+        {"type": "workspace_script"},
+        {"type": "made_up"},
+    ):
+        try:
+            plans.validate_plan_spec(spec)
+        except ValueError:
+            pass
+        else:
+            raise AssertionError(f"spec should be rejected: {spec}")
+
+
+def test_evidence_verify_detects_changed_file(tmp_path):
+    conn = init_db(tmp_path / "test.sqlite3")
+    path = tmp_path / "artifact.txt"
+    path.write_text("one", encoding="utf-8")
+    eid = evidence.record_evidence(conn, "artifact", {"ok": True}, path=str(path))
+    assert evidence.verify_evidence(conn, eid)["status"] == "ok"
+    path.write_text("two", encoding="utf-8")
+    assert evidence.verify_evidence(conn, eid)["status"] == "mismatch"
+    path.unlink()
+    assert evidence.verify_evidence(conn, eid)["status"] == "missing"
+    conn.close()
+
+
+def test_workspace_script_requires_boolean_contract(tmp_path, monkeypatch):
+    conn = init_db(tmp_path / "test.sqlite3")
+    monkeypatch.setattr(plans, "WORKSPACE_DIR", tmp_path / "workspace")
+    monkeypatch.setattr(evidence, "DATA_DIR", tmp_path / "data")
+    (tmp_path / "workspace").mkdir()
+    script = tmp_path / "workspace" / "bad_contract.py"
+    script.write_text(
+        "import json\n"
+        "print(json.dumps({'ok': 'true', 'result': {}, 'verification': {'ok': 'true'}}))\n",
+        encoding="utf-8",
+    )
+    plan = plans.create_plan(
+        conn,
+        "Bad contract",
+        {"type": "workspace_script", "path": "bad_contract.py", "timeout": 10},
+        source="human",
+    )
+    result = plans.run_plan(conn, str(plan["id"]), timeout=10)
+    assert result["ok"] is False
+    assert result["result"]["contract_ok"] is False
+    conn.close()
+
+
+def test_plan_run_hull_respects_linear_method(monkeypatch, tmp_path):
+    conn = init_db(tmp_path / "test.sqlite3")
+    plan = plans.create_plan(
+        conn,
+        "Linear hull",
+        {"type": "hull", "cipher": "present", "rounds": 4, "max_trails": 3,
+         "method": "linear", "timeout": 5},
+        source="human",
+    )
+    captured = {}
+    fake = pipeline.create_experiment(conn, "present", "linear-hull", 4,
+                                      config={"test": True})
+
+    def fake_run_hull(conn, cipher_slug, method="differential", rounds=4,
+                      max_trails=4, timeout=60.0, workers=8, config_extra=None,
+                      plan_id=None):
+        captured.update({"method": method, "rounds": rounds, "max_trails": max_trails})
+        return {"id": fake["id"], "slug": fake["slug"], "status": "completed",
+                "best_result": {"rounds": rounds, "probability_log2": -8.0}}
+
+    monkeypatch.setattr(pipeline, "run_hull_experiment", fake_run_hull)
+    result = plans.run_plan(conn, str(plan["id"]))
+    assert result["ok"] is True
+    assert captured == {"method": "linear", "rounds": 4, "max_trails": 3}
+    conn.close()
+
+
+def test_run_approved_drains_only_approved_plans(monkeypatch, tmp_path):
+    conn = init_db(tmp_path / "test.sqlite3")
+    approved = plans.create_plan(conn, "Approved", {"type": "needs_model", "model_to_build": "x"},
+                                 source="human")
+    plans.approve_plan(conn, str(approved["id"]))
+    plans.create_plan(conn, "Proposed", {"type": "needs_model", "model_to_build": "x"},
+                      source="llm")
+    called = []
+    monkeypatch.setattr(plans, "run_plan", lambda conn, ident, timeout=60: (
+        called.append(ident) or {"ok": True, "status": "done"}))
+    result = plans.run_approved(conn, limit=5)
+    assert result["ran"] == 1
+    assert called == [str(approved["id"])]
+    conn.close()
+
+
+def test_sample_plan_records_experiment_and_evidence(monkeypatch, tmp_path):
+    from symagent.analysis import gpu_gift
+
+    conn = init_db(tmp_path / "test.sqlite3")
+    monkeypatch.setattr(pipeline, "DATA_DIR", tmp_path / "data")
+    monkeypatch.setattr(evidence, "DATA_DIR", tmp_path / "data")
+    plan = plans.create_plan(
+        conn,
+        "Sample plan",
+        {"type": "sample", "cipher": "gift", "rounds": 3,
+         "input_diff": "0000000000000010", "output_diff": "0000000000000010",
+         "samples": 64},
+        source="human",
+    )
+    monkeypatch.setattr(gpu_gift, "estimate", lambda *a, **k: {
+        "cipher": "gift", "rounds": 3, "input_diff": "0000000000000010",
+        "output_diff": "0000000000000010", "samples": 64, "matches": 1,
+        "probability": 0.015625, "probability_log2": -6.0, "device": "cpu",
+    })
+    result = plans.run_plan(conn, str(plan["id"]))
+    assert result["ok"] is True
+    assert result["result"]["status"] == "completed"
+    rows = evidence.list_evidence(conn, plan_id=plan["id"])
+    assert any(r["kind"] == "experiment_bundle" for r in rows)
+    conn.close()
+
+
+def test_replay_hull_uses_stored_config(monkeypatch, tmp_path):
+    conn = init_db(tmp_path / "test.sqlite3")
+    original = pipeline.create_experiment(
+        conn, "present", "linear-hull", 5, objective="weight",
+        config={"timeout": 42, "max_trails": 3, "workers": 2},
+    )
+    captured = {}
+
+    def fake_run_hull(conn, cipher_slug, method="differential", rounds=4,
+                      max_trails=4, timeout=60.0, workers=8, config_extra=None):
+        captured.update({
+            "cipher_slug": cipher_slug, "method": method, "rounds": rounds,
+            "max_trails": max_trails, "timeout": timeout, "workers": workers,
+            "config_extra": config_extra,
+        })
+        return {"id": 99, "slug": "replayed", "status": "completed", "best_result": {}}
+
+    monkeypatch.setattr(pipeline, "run_hull_experiment", fake_run_hull)
+    result = pipeline.replay_experiment(conn, str(original["id"]))
+    assert result["id"] == 99
+    assert captured["method"] == "linear"
+    assert captured["rounds"] == 5
+    assert captured["timeout"] == 42
+    assert captured["config_extra"]["replay_of"] == original["id"]
     conn.close()

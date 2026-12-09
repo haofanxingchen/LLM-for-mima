@@ -2,7 +2,6 @@ from __future__ import annotations
 
 import datetime as dt
 import json
-import os
 import sqlite3
 import subprocess
 import sys
@@ -15,7 +14,7 @@ import yaml
 
 from .. import evidence, frontier, kb, plans
 from ..analysis.registry import run_search
-from ..config import KB_DIR, ROOT, WORKSPACE_DIR
+from ..config import KB_DIR, WORKSPACE_DIR, sandbox_env
 from ..research import pipeline
 
 
@@ -200,11 +199,12 @@ TOOL_SCHEMAS: List[Dict[str, Any]] = [
         "type": "function",
         "function": {
             "name": "run_hull",
-            "description": "Run PRESENT/GIFT differential trail-clustering lower-bound estimate.",
+            "description": "Run PRESENT/GIFT differential or linear trail-clustering lower-bound estimate.",
             "parameters": {
                 "type": "object",
                 "properties": {
                     "cipher": {"type": "string", "enum": ["present", "gift"], "default": "present"},
+                    "method": {"type": "string", "enum": ["differential", "linear"], "default": "differential"},
                     "rounds": {"type": "integer", "default": 4},
                     "max_trails": {"type": "integer", "default": 4},
                     "timeout": {"type": "number", "default": 60},
@@ -266,6 +266,20 @@ TOOL_SCHEMAS: List[Dict[str, Any]] = [
     {
         "type": "function",
         "function": {
+            "name": "run_approved_plans",
+            "description": "Execute a bounded queue of human-approved plans in one call.",
+            "parameters": {
+                "type": "object",
+                "properties": {
+                    "limit": {"type": "integer", "default": 5},
+                    "timeout": {"type": "number", "default": 60},
+                },
+            },
+        },
+    },
+    {
+        "type": "function",
+        "function": {
             "name": "run_plan",
             "description": "Execute a structured plan by id or slug; records experiment and evidence.",
             "parameters": {
@@ -284,6 +298,49 @@ TOOL_SCHEMAS: List[Dict[str, Any]] = [
                 "type": "object",
                 "properties": {"ident": {"type": "string", "description": "plan id or slug"}},
                 "required": ["ident"],
+            },
+        },
+    },
+    {
+        "type": "function",
+        "function": {
+            "name": "get_plan",
+            "description": "Get one plan with its spec, status and evidence.",
+            "parameters": {
+                "type": "object",
+                "properties": {"ident": {"type": "string", "description": "plan id or slug"}},
+                "required": ["ident"],
+            },
+        },
+    },
+    {
+        "type": "function",
+        "function": {
+            "name": "fill_plan",
+            "description": "Ask the configured LLM to fill a scaffolded needs_model plan's model.py, optionally execute it and repair failures.",
+            "parameters": {
+                "type": "object",
+                "properties": {
+                    "ident": {"type": "string", "description": "plan id or slug"},
+                    "run": {"type": "boolean", "default": True},
+                    "attempts": {"type": "integer", "default": 2},
+                    "timeout": {"type": "number", "default": 120},
+                    "max_seconds": {"type": "number", "default": 600},
+                    "max_tokens": {"type": "integer", "default": 12000},
+                },
+                "required": ["ident"],
+            },
+        },
+    },
+    {
+        "type": "function",
+        "function": {
+            "name": "verify_evidence",
+            "description": "Re-hash an evidence file and report whether its recorded sha256 still matches.",
+            "parameters": {
+                "type": "object",
+                "properties": {"evidence_id": {"type": "integer"}},
+                "required": ["evidence_id"],
             },
         },
     },
@@ -383,8 +440,7 @@ def execute_tool(name: str, arguments: Dict[str, Any], ctx: ToolContext) -> Dict
         timeout = float(arguments.get("timeout", 120))
         path = ctx._safe(f"agent_snippet_{int(time.time())}.py")
         path.write_text(code, encoding="utf-8")
-        env = os.environ.copy()
-        env["PYTHONPATH"] = os.pathsep.join([str(ROOT / "src"), env.get("PYTHONPATH", "")])
+        env = sandbox_env()
         try:
             proc = subprocess.run(
                 [sys.executable, str(path)],
@@ -449,24 +505,24 @@ def execute_tool(name: str, arguments: Dict[str, Any], ctx: ToolContext) -> Dict
         path.write_text(yaml.safe_dump({"tasks": items}, allow_unicode=True, sort_keys=False), encoding="utf-8")
         return {"ok": True, "result": f"appended task to {path}"}
     if name == "run_hull":
-        cipher = arguments.get("cipher", "present")
-        if cipher == "present":
-            from ..analysis import present_hull
-
-            result = present_hull.estimate(
-                int(arguments["rounds"]),
-                max_trails=int(arguments.get("max_trails", 4)),
-                timeout=float(arguments.get("timeout", 60)),
-            )
-        else:
-            from ..analysis import gift_hull
-
-            result = gift_hull.estimate(
-                int(arguments["rounds"]),
-                max_trails=int(arguments.get("max_trails", 4)),
-                timeout=float(arguments.get("timeout", 60)),
-            )
-        return {"ok": bool(result.get("ok")), "result": result}
+        exp = pipeline.run_hull_experiment(
+            ctx.conn,
+            arguments.get("cipher", "present"),
+            method=arguments.get("method", "differential"),
+            rounds=int(arguments["rounds"]),
+            max_trails=int(arguments.get("max_trails", 4)),
+            timeout=float(arguments.get("timeout", 60)),
+        )
+        return {
+            "ok": exp.get("status") == "completed",
+            "result": {
+                "id": exp["id"],
+                "slug": exp["slug"],
+                "status": exp.get("status"),
+                "best": exp.get("best_result"),
+                "report_path": exp.get("report_path"),
+            },
+        }
     if name == "sample_diff":
         from ..analysis import gpu_gift
 
@@ -503,6 +559,13 @@ def execute_tool(name: str, arguments: Dict[str, Any], ctx: ToolContext) -> Dict
         return {"ok": True, "result": row}
     if name == "list_plans":
         return {"ok": True, "result": plans.list_plans(ctx.conn, limit=int(arguments.get("limit", 20)))}
+    if name == "run_approved_plans":
+        result = plans.run_approved(
+            ctx.conn,
+            limit=int(arguments.get("limit", 5)),
+            timeout=float(arguments.get("timeout", 60)),
+        )
+        return {"ok": bool(result.get("ok")), "result": result}
     if name == "run_plan":
         try:
             result = plans.run_plan(ctx.conn, str(arguments["ident"]), timeout=float(arguments.get("timeout", 60)))
@@ -515,6 +578,26 @@ def execute_tool(name: str, arguments: Dict[str, Any], ctx: ToolContext) -> Dict
             return {"ok": True, "result": result}
         except ValueError as exc:
             return {"ok": False, "result": str(exc)}
+    if name == "get_plan":
+        plan = plans.get_plan(ctx.conn, str(arguments["ident"]))
+        return {"ok": bool(plan), "result": plan}
+    if name == "fill_plan":
+        try:
+            result = plans.fill_plan(
+                ctx.conn,
+                str(arguments["ident"]),
+                run=bool(arguments.get("run", True)),
+                attempts=int(arguments.get("attempts", 2)),
+                timeout=float(arguments.get("timeout", 120)),
+                max_seconds=float(arguments.get("max_seconds", 600)),
+                max_total_tokens=int(arguments.get("max_tokens", 12000)),
+            )
+            return {"ok": bool(result.get("ok")), "result": result}
+        except ValueError as exc:
+            return {"ok": False, "result": str(exc)}
+    if name == "verify_evidence":
+        result = evidence.verify_evidence(ctx.conn, int(arguments["evidence_id"]))
+        return {"ok": bool(result and result.get("status") == "ok"), "result": result}
     if name == "list_evidence":
         return {
             "ok": True,

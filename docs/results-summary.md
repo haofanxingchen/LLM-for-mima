@@ -7,7 +7,7 @@
 
 | 成果 | 证据 | 可写的结论 |
 | --- | --- | --- |
-| 知识库 + 实验数据库 | 42 算法、38 标准、183 文献、136 攻击、45 测试向量 | 结构化 KB + 实验证据链可支撑自动分析 |
+| 知识库 + 实验数据库 | 42 算法、38 标准、190 文献、136 攻击、48 测试向量 | 结构化 KB + 实验证据链可支撑自动分析 |
 | 三后端差分搜索 | SAT/CP-SAT/MILP 对同一 PRESENT DDT/pLayer 模型 | 同一模型的多编码交叉验证；不同后端可扩展性差异明显 |
 | GIFT-64 差分/线性模型 | CP-SAT + DDT/LAT/PermBits 独立复核；差分 1–5 轮、线性 1–7 轮 optimal | 平台可覆盖第二个 SPN 目标，支持跨算法比较 |
 | GIFT-64 差分聚类下界 | 固定端点枚举不同权重 trail，输出 best vs lower-bound gap | 可做聚类/ hull 的初步实验，但不等同完整 hull |
@@ -21,9 +21,11 @@
 | 官方 API 文献更新 | OpenAlex/Crossref/arXiv/ePrint/GitHub | 不依赖绕过验证的稳定更新链路 |
 | 失败模式 | SAT 5/6 轮超时；MILP 3 轮只得较差可行解 | 自动密码分析的可扩展性/失败分类 |
 | GPU 差分采样 | GIFT-64 位切片 CUDA；3 轮 2^-7.07，4 轮 2^-11.39 | GPU 用于 Monte Carlo 聚类估计，不替代 CP-SAT |
+| SIMON 差分特征 | CP-SAT active-AND 权重，8 轮 weight=18（2^-18），结构复核通过 | 平台覆盖 Feistel 目标；这是 reduced-round 特征，不是密钥恢复 |
+| 实验重放与证据快照 | `experiment-replay`、`evidence-verify`、`data/evidence/` | 每个结果可按配置重跑；报告/生成代码有不可变哈希 |
 | 连续自主循环 | `symagent loop --hybrid`、手动 `autonomy_worker.ps1`、fallback 轮换 | 确定性执行 + DeepSeek 规划；executable 有 direct pilot 校验；有界、可停止 |
-| LLM 建模智能体 | `agent --autonomous`、5h 每 2 小时自动化 | DeepSeek 在 workspace 写原型/跑小规模验证/提任务；不改 src/ |
-| 计划/证据链 | `plans`/`evidence`、`plan-fill`、`workspace_script`、`experiment_bundle` | LLM 自动填写/修复 model.py → 平台执行 → JSON 合同验证 → 证据链 |
+| LLM 建模智能体 | `agent --autonomous`、`plan-fill`、手动 worker | DeepSeek 在 workspace 写原型/跑小规模验证/提任务；不改 src/；有 token/时间预算 |
+| 计划/证据链 | `plans`/`evidence`、`plan-fill`、`plan-run-approved`、`evidence-verify`、`experiment-replay` | spec 校验 → LLM 填写/修复 → 平台执行 → JSON 合同验证 → 不可变证据快照 → 可重放 |
 | 跨方向探索器 | Hash↔对称密码迁移矩阵；OpenAlex 风险检查；proxy pilot | 不是自动新颖性证明，而是可审查的假设生成流程 |
 
 ## 2. 不能直接声称“新”的结果

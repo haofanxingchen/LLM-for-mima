@@ -216,7 +216,7 @@ def cmd_hull(args: argparse.Namespace) -> int:
             ensure_ascii=False,
             indent=2,
         ))
-        return 0
+        return 0 if exp.get("status") == "completed" else 2
     if args.method == "linear":
         if cipher == "present":
             from .analysis import present_linear_hull as hull_mod
@@ -374,6 +374,26 @@ def cmd_gpu(args: argparse.Namespace) -> int:
 
 
 def cmd_sample(args: argparse.Namespace) -> int:
+    if args.cipher.lower() != "gift":
+        print("sample 目前只支持 GIFT-64")
+        return 1
+    if args.record:
+        exp = pipeline.run_sample_experiment(
+            _conn(),
+            rounds=args.rounds,
+            input_diff=args.input_diff,
+            output_diff=args.output_diff,
+            samples=args.samples,
+            batch_size=args.batch_size,
+            device=args.device,
+            seed=args.seed,
+        )
+        print(json.dumps(
+            {"id": exp["id"], "slug": exp["slug"], "status": exp["status"],
+             "best": exp.get("best_result"), "report_path": exp.get("report_path")},
+            ensure_ascii=False, indent=2,
+        ))
+        return 0 if exp.get("status") == "completed" else 2
     from .analysis import gpu_gift
 
     result = gpu_gift.estimate(
@@ -427,7 +447,12 @@ def cmd_plan_add(args: argparse.Namespace) -> int:
     except json.JSONDecodeError as exc:
         print(f"spec must be valid JSON: {exc}")
         return 2
-    row = plans.create_plan(conn, args.title, spec, source="human", notes=args.notes)
+    try:
+        row = plans.create_plan(conn, args.title, spec, source="human", notes=args.notes,
+                                validate=not args.no_validate)
+    except ValueError as exc:
+        print(f"invalid plan spec: {exc}")
+        return 2
     print(json.dumps(row, ensure_ascii=False, indent=2))
     return 0
 
@@ -475,10 +500,25 @@ def cmd_plan_reject(args: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_plan_run_approved(args: argparse.Namespace) -> int:
+    conn = _conn()
+    result = plans.run_approved(conn, limit=args.limit, timeout=args.timeout)
+    print(json.dumps(result, ensure_ascii=False, indent=2))
+    return 0 if result.get("ok") else 2
+
+
 def cmd_plan_fill(args: argparse.Namespace) -> int:
     conn = _conn()
     try:
-        result = plans.fill_plan(conn, args.ident, run=args.run, timeout=args.timeout, attempts=args.attempts)
+        result = plans.fill_plan(
+            conn,
+            args.ident,
+            run=args.run,
+            timeout=args.timeout,
+            attempts=args.attempts,
+            max_seconds=args.max_seconds,
+            max_total_tokens=args.max_tokens,
+        )
     except ValueError as exc:
         print(str(exc))
         return 2
@@ -502,6 +542,40 @@ def cmd_evidence(args: argparse.Namespace) -> int:
     rows = evidence.list_evidence(conn, experiment_id=args.experiment, plan_id=args.plan, limit=args.limit)
     print(json.dumps(rows, ensure_ascii=False, indent=2))
     return 0
+
+
+def cmd_evidence_verify(args: argparse.Namespace) -> int:
+    conn = _conn()
+    if args.all:
+        data = evidence.verify_all_evidence(conn, limit=args.limit)
+        print(json.dumps(data, ensure_ascii=False, indent=2))
+        return 0 if data["ok"] else 2
+    if args.ident is None:
+        print("需要证据 id，或使用 --all")
+        return 2
+    data = evidence.verify_evidence(conn, args.ident)
+    if data is None:
+        print(f"evidence not found: {args.ident}")
+        return 1
+    print(json.dumps(data, ensure_ascii=False, indent=2))
+    return 0 if data["status"] == "ok" else 2
+
+
+def cmd_experiment_replay(args: argparse.Namespace) -> int:
+    conn = _conn()
+    try:
+        exp = pipeline.replay_experiment(conn, args.ident)
+    except ValueError as exc:
+        print(str(exc))
+        return 2
+    print(json.dumps(
+        {"ok": exp.get("status") == "completed", "id": exp["id"], "slug": exp["slug"],
+         "status": exp.get("status"), "best": exp.get("best_result"),
+         "report_path": exp.get("report_path")},
+        ensure_ascii=False,
+        indent=2,
+    ))
+    return 0 if exp.get("status") == "completed" else 2
 
 
 def cmd_usage(args: argparse.Namespace) -> int:
@@ -658,6 +732,11 @@ def cmd_status(args: argparse.Namespace) -> int:
     warnings = kb.validate(conn)
     experiments = pipeline.list_experiments(conn, 1)
     backends = backend_summary()
+    plan_counts = {r["status"]: r["n"] for r in query(
+        conn, "SELECT status, COUNT(*) AS n FROM plans GROUP BY status ORDER BY status"
+    )}
+    evidence_count = query_one(conn, "SELECT COUNT(*) AS n FROM evidence")["n"]
+    token_total = query_one(conn, "SELECT COALESCE(SUM(total_tokens),0) AS n FROM llm_usage")["n"]
     import json as _json
 
     cfg = load_config()
@@ -672,6 +751,7 @@ def cmd_status(args: argparse.Namespace) -> int:
     print("")
     print(f"backends: {backends['available']}/{backends['total']} available, {backends['implemented']} implemented")
     print(f"validate: {sum(1 for w in warnings if w['level'] == 'error')} errors, {sum(1 for w in warnings if w['level'] == 'warn')} warnings")
+    print(f"plans: {plan_counts or '{}'}; evidence: {evidence_count}; llm_tokens: {token_total}")
     if experiments:
         e = experiments[0]
         best = e.get("best_result") or {}
@@ -683,6 +763,9 @@ def cmd_status(args: argparse.Namespace) -> int:
             "stats": s,
             "backends": backends,
             "warnings": warnings,
+            "plans": plan_counts,
+            "evidence": evidence_count,
+            "llm_tokens": token_total,
             "latest_experiment": experiments[0] if experiments else None,
         }, ensure_ascii=False, indent=2))
     return 0
@@ -957,7 +1040,13 @@ def cmd_agent(args: argparse.Namespace) -> int:
     has_llm = bool(cfg["llm"].get("api_key") and cfg["llm"].get("model"))
     if has_llm and not args.offline:
         goal = AUTONOMOUS_GOAL if args.autonomous else args.goal
-        result = run_agent(conn, goal, max_tool_rounds=args.max_tool_rounds)
+        result = run_agent(
+            conn,
+            goal,
+            max_tool_rounds=args.max_tool_rounds,
+            max_tokens=args.max_tokens,
+            max_seconds=args.max_seconds,
+        )
     else:
         if not args.offline:
             print("未配置 LLM（SYMAGENT_LLM_API_KEY / SYMAGENT_LLM_MODEL），切换到离线研究循环。")
@@ -1162,6 +1251,7 @@ def build_parser() -> argparse.ArgumentParser:
     sp.add_argument("--batch-size", type=int, default=262_144)
     sp.add_argument("--device", default="auto", choices=["auto", "cuda", "cpu"])
     sp.add_argument("--seed", type=int, default=0)
+    sp.add_argument("--record", action="store_true", help="写入 experiments 并生成报告/证据")
     sp.set_defaults(func=cmd_sample)
 
     us = sub.add_parser("usage", help="查看 LLM token 使用统计")
@@ -1277,6 +1367,10 @@ def build_parser() -> argparse.ArgumentParser:
     e2.add_argument("ident")
     e2.set_defaults(func=cmd_experiment)
 
+    e3 = sub.add_parser("experiment-replay", help="按保存的配置重跑一次实验")
+    e3.add_argument("ident")
+    e3.set_defaults(func=cmd_experiment_replay)
+
     sub.add_parser("verify", help="用测试向量校验参考实现").set_defaults(func=cmd_verify)
 
     pl = sub.add_parser("plans", help="列出 LLM/人工研究计划")
@@ -1290,7 +1384,13 @@ def build_parser() -> argparse.ArgumentParser:
     pa.add_argument("--spec", default=None, help='JSON，例如 {"type":"research","cipher":"gift","max_rounds":5,"engine":"cpsat"}')
     pa.add_argument("--spec-file", default=None, help="从 JSON 文件读取 spec（避免 PowerShell 引号问题）")
     pa.add_argument("--notes", default=None)
+    pa.add_argument("--no-validate", action="store_true", help="跳过 spec 字段/范围检查")
     pa.set_defaults(func=cmd_plan_add)
+
+    pra = sub.add_parser("plan-run-approved", help="批量执行已审批的计划")
+    pra.add_argument("--limit", type=int, default=5)
+    pra.add_argument("--timeout", type=float, default=60.0)
+    pra.set_defaults(func=cmd_plan_run_approved)
 
     ps = sub.add_parser("plan-show", help="查看一个计划及证据")
     ps.add_argument("ident")
@@ -1319,6 +1419,8 @@ def build_parser() -> argparse.ArgumentParser:
     pf.add_argument("ident")
     pf.add_argument("--run", action="store_true", help="填写后立即 plan-run 子计划")
     pf.add_argument("--attempts", type=int, default=1, help="生成/修复尝试次数")
+    pf.add_argument("--max-seconds", type=float, default=900.0, help="整个填写+修复循环的总耗时预算")
+    pf.add_argument("--max-tokens", type=int, default=0, help="累计 token 预算；0 表示不限制")
     pf.add_argument("--timeout", type=float, default=120.0)
     pf.set_defaults(func=cmd_plan_fill)
 
@@ -1327,6 +1429,12 @@ def build_parser() -> argparse.ArgumentParser:
     ev.add_argument("--plan", type=int, default=None)
     ev.add_argument("--limit", type=int, default=20)
     ev.set_defaults(func=cmd_evidence)
+
+    ev2 = sub.add_parser("evidence-verify", help="校验证据文件 sha256 是否被修改")
+    ev2.add_argument("ident", nargs="?", type=int)
+    ev2.add_argument("--all", action="store_true", help="校验最近一批带文件的证据")
+    ev2.add_argument("--limit", type=int, default=200)
+    ev2.set_defaults(func=cmd_evidence_verify)
 
     lm = sub.add_parser("llm", help="查看当前 LLM 提供商/模型，并可做连通性测试")
     lm.add_argument("--test", action="store_true", help="发一条最小 chat 请求验证 key/model")
@@ -1341,6 +1449,8 @@ def build_parser() -> argparse.ArgumentParser:
     a.add_argument("--offline", action="store_true")
     a.add_argument("--autonomous", action="store_true", help="使用内置自主研究目标")
     a.add_argument("--max-tool-rounds", type=int, default=12)
+    a.add_argument("--max-tokens", type=int, default=0, help="token 预算；0 表示不限制")
+    a.add_argument("--max-seconds", type=float, default=0.0, help="时间预算；0 表示不限制")
     a.set_defaults(func=cmd_agent)
 
     w = sub.add_parser("web", help="启动 Web 面板")

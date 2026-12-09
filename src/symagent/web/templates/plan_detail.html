@@ -11,6 +11,11 @@
   <form method="post" action="{{ url_for('plan_scaffold', ident=plan.id) }}">
     <button type="submit">生成模型骨架</button>
   </form>
+  {% if plan.kind == 'needs_model' %}
+  <form method="post" action="{{ url_for('plan_fill', ident=plan.id) }}">
+    <button type="submit">LLM 填写并执行</button>
+  </form>
+  {% endif %}
   <form method="post" action="{{ url_for('plan_run', ident=plan.id) }}">
     <button type="submit">执行计划</button>
   </form>
@@ -18,6 +23,15 @@
     <input name="reason" placeholder="拒绝原因">
     <button type="submit">拒绝</button>
   </form>
+</div>
+
+<div class="card">
+  <div class="kv">
+    <div>可执行子计划</div>
+    <div>{% if plan.child_plan %}<a href="{{ url_for('plan_detail', ident=plan.child_plan.id) }}">#{{ plan.child_plan.id }} {{ plan.child_plan.slug }}</a>（{{ plan.child_plan.status }}）{% else %}-{% endif %}</div>
+    <div>关联实验</div>
+    <div>{% if plan.experiment %}<a href="{{ url_for('experiment_detail', ident=plan.experiment.id) }}">#{{ plan.experiment.id }} {{ plan.experiment.slug }}</a>（{{ plan.experiment.status }}）{% elif plan.experiment_id %}#{{ plan.experiment_id }}{% else %}-{% endif %}</div>
+  </div>
 </div>
 
 <h2>Spec</h2>

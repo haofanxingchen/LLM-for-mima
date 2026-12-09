@@ -12,9 +12,21 @@
   <div class="card stat"><div class="value">{% if exp.best_result and exp.best_result.get('probability_log2') is not none %}2^{{ exp.best_result.get('probability_log2') }}{% else %}-{% endif %}</div><div class="label">路径概率</div></div>
 </div>
 
+{% if exp.best_result and exp.best_result.get('log2_lower_bound') is not none %}
+<div class="grid cols-4" style="margin-top:16px">
+  <div class="card stat"><div class="value">2^{{ exp.best_result.get('log2_lower_bound') }}</div><div class="label">聚类下界（枚举）</div></div>
+  <div class="card stat"><div class="value">{{ exp.best_result.get('gap_log2', '-') }}</div><div class="label">best-trail gap (bit)</div></div>
+  <div class="card stat"><div class="value">{{ exp.best_result.get('trail_count', '-') }}</div><div class="label">trails</div></div>
+  <div class="card stat"><div class="value">{{ exp.best_result.get('device', '-') }}</div><div class="label">设备/方法</div></div>
+</div>
+{% endif %}
+
 <div class="toolbar" style="margin-top:16px">
   {% if exp.report_path %}<a href="{{ url_for('experiment_report', exp_id=exp.id) }}">📄 查看 Markdown 报告</a>{% endif %}
   {% if exp.report_path %}<span class="small muted mono">{{ exp.report_path }}</span>{% endif %}
+  <form method="post" action="{{ url_for('experiment_replay', ident=exp.id) }}">
+    <button type="submit">按配置重跑</button>
+  </form>
 </div>
 
 <h2>逐轮运行</h2>

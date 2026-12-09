@@ -128,6 +128,10 @@ def experiment_markdown(experiment: Dict[str, Any], runs: List[Dict[str, Any]],
         lines.append("- 模型：GIFT-64 的 XOR 差分传播；S 盒使用 DDT 精确转移，PermBits 使用比特置换。")
         lines.append("- 目标函数：CP-SAT 最小化总权重（-log2 概率）。")
         lines.append("- 复核：对输出的每条路径重新计算 DDT 概率与 PermBits，避免只依赖求解器模型。")
+    elif cipher_slug == "simon":
+        lines.append("- 模型：SIMON 的逐比特 XOR 差分传播；AND 门使用 active-AND 权重（非活跃门强制 XOR 关系）。")
+        lines.append("- 搜索：CP-SAT 最小化活跃 AND 门总数；结果是 standard characteristic weight，不是完整密钥恢复。")
+        lines.append("- 复核：重新计算每轮 active-AND 数量、y'=x 轮边界和非活跃门的 XOR 关系。")
     elif cipher_slug == "speck":
         lines.append("- 模型：SPECK 的 XOR 差分传播；模加使用 carry DP 精确概率（Lipmaa-Moriai 等价）。")
         lines.append("- 搜索：stochastic beam search（启发式），结果是可用基线，不是全局最优证明。")
@@ -147,6 +151,30 @@ def experiment_markdown(experiment: Dict[str, Any], runs: List[Dict[str, Any]],
         for ev in events:
             lines.append(f"- `{ev.get('created_at')}` **{ev.get('role')}**：{ev.get('message')}")
         lines.append("")
+    return "\n".join(lines) + "\n"
+
+
+def sample_markdown(experiment: Dict[str, Any], result: Dict[str, Any]) -> str:
+    lines: List[str] = []
+    lines.append(f"# 差分采样实验报告：{experiment.get('slug')}")
+    lines.append("")
+    lines.append("## 1. 基本信息")
+    lines.append("")
+    for key in ("slug", "cipher_slug", "method", "target_rounds", "status", "started_at", "finished_at"):
+        lines.append(f"- {key}: {_fmt(experiment.get(key))}")
+    lines.append("")
+    lines.append("## 2. 固定差分概率估计")
+    lines.append("")
+    lines.append(f"- 输入差分: `{result.get('input_diff')}`")
+    lines.append(f"- 输出差分: `{result.get('output_diff')}`")
+    lines.append(f"- 样本数: {_fmt(result.get('samples'))}")
+    lines.append(f"- 命中数: {_fmt(result.get('matches'))}")
+    lines.append(f"- 概率: 2^({_fmt(result.get('probability_log2'))})")
+    lines.append(f"- 设备: {_fmt(result.get('device'))}")
+    lines.append("")
+    lines.append("> 这是固定输入/输出差分的 Monte Carlo 估计，包含多 trail 聚类；")
+    lines.append("> 不是单条 trail 的精确权重，也不是完整密钥恢复攻击。")
+    lines.append("")
     return "\n".join(lines) + "\n"
 
 

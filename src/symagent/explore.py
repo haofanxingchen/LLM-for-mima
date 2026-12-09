@@ -233,6 +233,11 @@ def _pilot(idea: Idea, target: Target) -> Optional[Dict[str, Any]]:
             "cipher": "speck", "method": "differential", "engine": "arx-dp-beam", "max_rounds": 5,
             "proxy": True, "note": "proxy：只验证 SPECK 上的 ARX 差分搜索能力，不验证该迁移假设本身。",
         }
+    if target.slug == "simon":
+        return {
+            "cipher": "simon", "method": "differential", "engine": "cpsat", "max_rounds": 6,
+            "proxy": True, "note": "proxy：只验证 SIMON 上的 active-AND 差分特征搜索，不验证该迁移假设本身。",
+        }
     return None
 
 
