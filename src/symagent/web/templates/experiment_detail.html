@@ -75,6 +75,23 @@
 </div>
 {% endif %}
 
+<h2>证据链</h2>
+<div class="table-wrap">
+  <table>
+    <thead><tr><th>ID</th><th>类型</th><th>sha256</th><th>时间</th></tr></thead>
+    <tbody>
+    {% for e in evidence %}
+      <tr>
+        <td><a href="{{ url_for('evidence_detail', evidence_id=e.id) }}">#{{ e.id }}</a></td>
+        <td>{{ e.kind }}</td>
+        <td class="mono small">{{ (e.sha256 or '-')[:16] }}</td>
+        <td class="small">{{ e.created_at }}</td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+
 <h2>事件日志</h2>
 <div class="table-wrap">
   <table>

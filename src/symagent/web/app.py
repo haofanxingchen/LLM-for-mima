@@ -5,7 +5,7 @@ from typing import Any, Dict
 
 from flask import Flask, abort, flash, g, jsonify, redirect, render_template, request, url_for
 
-from .. import kb, literature as literature_lib, plans as plans_lib
+from .. import evidence as evidence_lib, kb, literature as literature_lib, plans as plans_lib
 from ..analysis.registry import methods
 from ..config import ROOT, load_config
 from ..db import connect, init_db, jload, query
@@ -218,7 +218,8 @@ def create_app() -> Flask:
         exp = pipeline.get_experiment(conn, ident)
         if not exp:
             abort(404)
-        return render_template("experiment_detail.html", exp=exp)
+        rows = evidence_lib.list_evidence(conn, experiment_id=int(exp["id"]))
+        return render_template("experiment_detail.html", exp=exp, evidence=rows)
 
     @app.route("/experiments/<int:exp_id>/report")
     def experiment_report(exp_id: int):
@@ -276,6 +277,28 @@ def create_app() -> Flask:
         except ValueError as exc:
             flash(str(exc), "warn")
         return redirect(url_for("plan_detail", ident=ident))
+
+    @app.route("/evidence/<int:evidence_id>")
+    def evidence_detail(evidence_id: int):
+        row = evidence_lib.get_evidence(get_db(), evidence_id)
+        if not row:
+            abort(404)
+        return render_template(
+            "evidence_detail.html",
+            evidence=row,
+            payload=jload(row.get("payload_json"), {}),
+        )
+
+    @app.route("/api/evidence")
+    def api_evidence():
+        return jsonify(
+            evidence_lib.list_evidence(
+                get_db(),
+                experiment_id=request.args.get("experiment", type=int),
+                plan_id=request.args.get("plan", type=int),
+                limit=int(request.args.get("limit", 20)),
+            )
+        )
 
     @app.route("/tasks")
     def tasks():

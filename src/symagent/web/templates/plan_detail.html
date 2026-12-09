@@ -31,7 +31,7 @@
     <tbody>
     {% for e in plan.evidence %}
       <tr>
-        <td>{{ e.id }}</td>
+        <td><a href="{{ url_for('evidence_detail', evidence_id=e.id) }}">#{{ e.id }}</a></td>
         <td>{{ e.kind }}</td>
         <td>{{ e.experiment_id or '-' }}</td>
         <td class="mono small">{{ (e.sha256 or '-')[:16] }}</td>

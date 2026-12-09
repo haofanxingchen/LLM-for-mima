@@ -613,6 +613,14 @@ tasks:
     status: done
     deliverable: "src/symagent/analysis/present_linear_hull.py, hull --method linear"
     notes: "固定端点枚举不同权重线性 trail；5 轮 best=2^-8, sum_sq=2^-15.68, gap≈0.32 bit；3 条 trail。"
+  - slug: platform-42
+    title: 证据详情页与实验证据链
+    module: platform
+    category: 实验基础设施
+    priority: P1
+    status: done
+    deliverable: "Web /evidence/<id>, 实验详情证据表, /api/evidence"
+    notes: "证据详情展示 payload/sha256/关联计划/实验；实验详情页直接列出证据；API 可按 experiment/plan 查询。"
 
   # ---------- 论文与评测 ----------
   - slug: thesis-01

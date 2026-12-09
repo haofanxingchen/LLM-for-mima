@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block title %}证据 #{{ evidence.id }} · {{ platform_name }}{% endblock %}
+{% block content %}
+<h1>证据 #{{ evidence.id }}</h1>
+<p><span class="badge info">{{ evidence.kind }}</span> {{ evidence.created_at }}</p>
+
+<div class="card">
+  <div class="kv">
+    <div>实验</div><div>{% if evidence.experiment_id %}<a href="{{ url_for('experiment_detail', ident=evidence.experiment_id) }}">#{{ evidence.experiment_id }}</a>{% else %}-{% endif %}</div>
+    <div>计划</div><div>{% if evidence.plan_id %}<a href="{{ url_for('plan_detail', ident=evidence.plan_id) }}">#{{ evidence.plan_id }}</a>{% else %}-{% endif %}</div>
+    <div>路径</div><div class="mono small">{{ evidence.path or '-' }}</div>
+    <div>sha256</div><div class="mono small">{{ evidence.sha256 or '-' }}</div>
+  </div>
+</div>
+
+<h2>Payload</h2>
+<pre>{{ payload | json_pretty }}</pre>
+
+{% if evidence.plan_id %}<p><a href="{{ url_for('plan_detail', ident=evidence.plan_id) }}">返回计划</a></p>{% endif %}
+{% if evidence.experiment_id %}<p><a href="{{ url_for('experiment_detail', ident=evidence.experiment_id) }}">返回实验</a></p>{% endif %}
+{% endblock %}
