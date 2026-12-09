@@ -149,9 +149,12 @@ def run_pilot(conn, hypothesis: Dict[str, Any], timeout: float = 60.0) -> Dict[s
                 },
                 "trail_count": hull.get("trail_count"),
             }
-        from .analysis import gift_hull
+        if p.get("cipher") == "present":
+            from .analysis import present_hull as hull_mod
+        else:
+            from .analysis import gift_hull as hull_mod
 
-        hull = gift_hull.estimate(
+        hull = hull_mod.estimate(
             p["rounds"],
             max_trails=p.get("max_trails", 3),
             timeout=p.get("timeout", timeout),

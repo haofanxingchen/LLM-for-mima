@@ -1,0 +1,79 @@
+"""Differential trail clustering estimate for PRESENT."""
+
+from __future__ import annotations
+
+import math
+import time
+from typing import Any, Dict, List
+
+from ortools.sat.python import cp_model
+
+from . import present_cpsat
+from .present_diff import DDT, verify_trail
+
+
+def enumerate_trails(rounds: int, input_diff: int, output_diff: int,
+                     max_trails: int = 8, timeout: float = 60.0,
+                     workers: int = 8) -> List[Dict[str, Any]]:
+    model = present_cpsat.PresentCPSATModel(
+        rounds=rounds,
+        objective="weight",
+        input_diff=input_diff,
+        output_diff=output_diff,
+    )
+    solver = cp_model.CpSolver()
+    solver.parameters.max_time_in_seconds = timeout
+    solver.parameters.num_search_workers = workers
+    trails: List[Dict[str, Any]] = []
+    started = time.time()
+    for _ in range(max_trails):
+        if time.time() - started > timeout:
+            break
+        st = solver.Solve(model.model)
+        if st not in (cp_model.OPTIMAL, cp_model.FEASIBLE):
+            break
+        result = present_cpsat._extract(solver, model, time.time() - started, solver.StatusName(st))
+        verification = verify_trail(result.trail)
+        if not verification.get("ok"):
+            break
+        result.verification = verification
+        result.verified = True
+        result.probability_log2 = verification["probability_log2"]
+        result.active_sboxes = verification["active_sboxes"]
+        trails.append(result.as_dict())
+        current = int(round(solver.ObjectiveValue()))
+        model.model.Add(model.objective_expr >= current + 1)
+    return trails
+
+
+def estimate(rounds: int, max_trails: int = 8, timeout: float = 60.0,
+             workers: int = 8) -> Dict[str, Any]:
+    best = present_cpsat.search(rounds, timeout=timeout, workers=workers)
+    if not best.trail or not best.input_diff or not best.output_diff:
+        return {"ok": False, "message": best.message or "no trail", "best": best.as_dict()}
+    trails = enumerate_trails(
+        rounds,
+        int(best.input_diff, 16),
+        int(best.output_diff, 16),
+        max_trails=max_trails,
+        timeout=timeout,
+        workers=workers,
+    )
+    if not trails:
+        return {"ok": False, "message": "enumeration returned no trail", "best": best.as_dict()}
+    probs = [2.0 ** float(t["probability_log2"]) for t in trails]
+    log2_hull = math.log2(sum(probs))
+    return {
+        "ok": True,
+        "cipher": "present",
+        "rounds": rounds,
+        "input_diff": best.input_diff,
+        "output_diff": best.output_diff,
+        "best_log2": trails[0]["probability_log2"],
+        "best_active": trails[0]["active_sboxes"],
+        "trail_count": len(trails),
+        "log2_lower_bound": round(log2_hull, 6),
+        "gap_log2": round(log2_hull - float(trails[0]["probability_log2"]), 6),
+        "trails": trails,
+        "note": "distinct-weight enumeration; lower bound on the true hull probability",
+    }

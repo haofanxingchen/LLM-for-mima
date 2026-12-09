@@ -97,7 +97,8 @@ class PresentCPSATModel:
         else:
             self.model.AddBoolOr([self._x(R, i) for i in range(64)])
 
-        self.model.Minimize(sum(objective_terms))
+        self.objective_expr = sum(objective_terms)
+        self.model.Minimize(self.objective_expr)
 
 
 def _extract(solver: cp_model.CpSolver, model: PresentCPSATModel, elapsed: float,

@@ -9,6 +9,8 @@ import yaml
 # src/symagent/config.py -> project root
 ROOT = Path(os.environ.get("SYMAGENT_ROOT", Path(__file__).resolve().parents[2]))
 CONFIG_PATH = Path(os.environ.get("SYMAGENT_CONFIG", ROOT / "configs" / "platform.yaml"))
+PROVIDERS_PATH = Path(os.environ.get("SYMAGENT_PROVIDERS", ROOT / "configs" / "providers.yaml"))
+ENV_PATH = Path(os.environ.get("SYMAGENT_ENV", ROOT / ".env"))
 DB_PATH = Path(os.environ.get("SYMAGENT_DB", ROOT / "data" / "symagent.sqlite3"))
 KB_DIR = Path(os.environ.get("SYMAGENT_KB", ROOT / "kb"))
 DATA_DIR = Path(os.environ.get("SYMAGENT_DATA", ROOT / "data"))
@@ -27,8 +29,10 @@ DEFAULTS: Dict[str, Any] = {
         "max_rounds": 6,
     },
     "llm": {
+        "provider": "",
         "base_url": "https://api.openai.com/v1",
         "api_key": "",
+        "api_key_env": "SYMAGENT_LLM_API_KEY",
         "model": "gpt-4o-mini",
         "temperature": 0.1,
         "max_tool_rounds": 12,
@@ -54,17 +58,51 @@ def _merge(base: Dict[str, Any], extra: Dict[str, Any]) -> Dict[str, Any]:
     return out
 
 
+def _load_dotenv(path: Path = ENV_PATH) -> None:
+    """Load simple KEY=VALUE lines without overwriting real environment vars."""
+    if not path.exists():
+        return
+    for line in path.read_text(encoding="utf-8").splitlines():
+        line = line.strip()
+        if not line or line.startswith("#") or "=" not in line:
+            continue
+        key, value = line.split("=", 1)
+        key = key.strip()
+        value = value.strip().strip('"').strip("'")
+        if key and key not in os.environ:
+            os.environ[key] = value
+
+
 def load_config() -> Dict[str, Any]:
-    """Load platform.yaml and apply environment overrides."""
+    """Load platform.yaml, provider profile and environment overrides."""
+    _load_dotenv()
     cfg = _merge(DEFAULTS, {})
     if CONFIG_PATH.exists():
         raw = yaml.safe_load(CONFIG_PATH.read_text(encoding="utf-8")) or {}
         cfg = _merge(cfg, raw)
 
     llm = cfg.setdefault("llm", {})
-    llm["base_url"] = os.environ.get("SYMAGENT_LLM_BASE_URL", llm.get("base_url", ""))
-    llm["api_key"] = os.environ.get("SYMAGENT_LLM_API_KEY", llm.get("api_key", ""))
-    llm["model"] = os.environ.get("SYMAGENT_LLM_MODEL", llm.get("model", ""))
+    provider_name = os.environ.get("SYMAGENT_LLM_PROVIDER", llm.get("provider", "") or "")
+    provider: Dict[str, Any] = {}
+    if provider_name and PROVIDERS_PATH.exists():
+        providers = (yaml.safe_load(PROVIDERS_PATH.read_text(encoding="utf-8")) or {}).get("providers", {})
+        provider = providers.get(provider_name, {}) or {}
+
+    llm["provider"] = provider_name
+    llm["base_url"] = os.environ.get(
+        "SYMAGENT_LLM_BASE_URL",
+        provider.get("base_url", llm.get("base_url", "")),
+    )
+    llm["model"] = os.environ.get(
+        "SYMAGENT_LLM_MODEL",
+        provider.get("model", llm.get("model", "")),
+    )
+    key_env = os.environ.get(
+        "SYMAGENT_LLM_API_KEY_ENV",
+        provider.get("api_key_env", llm.get("api_key_env", "SYMAGENT_LLM_API_KEY")),
+    )
+    llm["api_key_env"] = key_env
+    llm["api_key"] = os.environ.get("SYMAGENT_LLM_API_KEY") or os.environ.get(key_env, "") or llm.get("api_key", "")
     return cfg
 
 

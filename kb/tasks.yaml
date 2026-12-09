@@ -541,6 +541,22 @@ tasks:
     status: done
     deliverable: "scripts/autonomy_worker.ps1, docs/autonomy-worker.md, OpenCode automation"
     notes: "每 2 小时跑一次 symagent loop；优先 direct pilot，否则轮换 fallback；状态持久化；48h 后自动结束或由 stop 文件停止。"
+  - slug: platform-33
+    title: PRESENT 差分 trail 聚类下界
+    module: platform
+    category: 自动求解
+    priority: P1
+    status: done
+    deliverable: "src/symagent/analysis/present_hull.py, symagent hull --cipher present"
+    notes: "固定端点枚举不同权重 trail；4 轮 best=2^-12, lower=2^-11.66, gap≈0.34 bit；3 条 trail。"
+  - slug: platform-34
+    title: DeepSeek 智能体与 LLM 提供商切换层
+    module: platform
+    category: 智能体
+    priority: P0
+    status: done
+    deliverable: "configs/providers.yaml, .env.example, symagent llm, docs/llm-provider.md"
+    notes: "DeepSeek deepseek-chat 已实测；密钥只存 gitignored .env；支持 OpenAI/Moonshot/Qwen/Ollama/custom 通过 provider + env 切换。"
 
   # ---------- 论文与评测 ----------
   - slug: thesis-01

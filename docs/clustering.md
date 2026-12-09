@@ -1,0 +1,67 @@
+# 差分 Trail 聚类估计：PRESENT / GIFT
+
+> 目标：比较“单条最优差分特征”和“多条 trail 的聚类下界”，为 hull/clustering 实验提供可复现入口。
+
+## 1. 方法
+
+```powershell
+symagent hull --cipher present --rounds 4 --max-trails 4 --timeout 60
+symagent hull --cipher gift --rounds 4 --max-trails 3 --timeout 60
+```
+
+实现：
+
+1. 先用 CP-SAT 求固定轮数下最优差分 trail；
+2. 固定该 trail 的输入/输出差分；
+3. 枚举不同整数权重的 trail；
+4. 对概率求和，得到 hull 概率下界；
+5. 输出 `best` 与 `lower_bound` 的 gap。
+
+注意：只枚举不同权重，不枚举同权重全部 trail，所以是 **lower bound**，不是完整 hull。
+
+## 2. PRESENT 4 轮
+
+```text
+best = 2^-12
+lower_bound = 2^-11.66015
+gap = 0.33985 bit
+trails = 3
+input  = 0000d00d00000000
+output = 0000040400000404
+```
+
+三条 trail：
+
+| log2 p | 活跃 S 盒 |
+| ---: | ---: |
+| -12 | 6 |
+| -14 | 6 |
+| -18 | 8 |
+
+这说明单条最优 trail 之外，较弱的 trail 对固定端点概率有可测贡献。
+
+## 3. GIFT 4 轮
+
+```text
+best = 2^-11.415
+lower_bound = 2^-11.415
+gap = 0
+trails = 1
+```
+
+在这个固定端点下，枚举到不同权重的 trail 只有一条；不能据此说 GIFT 没有聚类，只能说明当前端点/枚举深度下没有发现。
+
+## 4. 解释边界
+
+- `lower_bound` 不是完整 hull；
+- `gap` 是“已枚举 trail 的下界”与“单 trail”的差；
+- 同权重 trail 没有枚举，可能仍有遗漏；
+- 高轮数枚举代价很大；
+- 不能把 gap 直接写成“攻击改进”。
+
+## 5. 下一步
+
+1. 枚举同权重 trail（blocking clause）；
+2. 给 PRESENT 5–6 轮做聚类；
+3. 把 GPU 采样结果与 hull 下界放在一起比较；
+4. 对 2026/2973、2026/3079 的 clustering 理论做逐条对照，再决定是否有新结论。

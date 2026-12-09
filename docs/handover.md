@@ -23,7 +23,7 @@ papers         190
 attacks        136
 code_templates 25
 test_vectors   48
-tasks          76
+tasks          78
 verified ciphers 15
 verified vectors 48
 
@@ -51,7 +51,7 @@ chcp 65001
 | 标准/规范 | `kb/standards/standards.yaml` | 38 条（FIPS/GB/ISO/RFC/3GPP/eSTREAM/设计规范） |
 | 最佳攻击基准 | `kb/benchmarks/collected.yaml` | 136 条；81 条已核验 |
 | 自动化代码模板 | `kb/code/templates.yaml` | 25 条（CryptoSMT/CLAASP/PySAT/Datasette/Zotero/AlphaEvolve 等） |
-| 任务看板 | `kb/tasks.yaml` | 76 项 |
+| 任务看板 | `kb/tasks.yaml` | 78 项 |
 
 ### 3.2 参考算法实现
 
@@ -135,7 +135,8 @@ data/reports/<slug>.md
 - **FTS5 检索**：`search_docs` 虚表，trigram + LIKE 回退
 - **Datasette**：`symagent datasette`，SQL 探索/facets/CSV
 - **MCP**：`symagent mcp`，供 OpenCode/Codex 调用
-- **智能体**：`symagent agent`，离线模式可用；在线模式需配置 LLM
+- **智能体**：`symagent agent`；在线已接 DeepSeek（`provider: deepseek`, `deepseek-chat`），离线模式保留
+- **LLM 检查**：`symagent llm` / `symagent llm --test`；密钥在 gitignored `.env`
 
 ## 4. 目录地图
 
@@ -156,7 +157,7 @@ symagent/
 │  │  └─ github.yaml             # GitHub 仓库候选
 │  ├─ benchmarks/collected.yaml  # 136 条攻击记录
 │  ├─ code/templates.yaml        # 25 个代码/工具模板
-│  └─ tasks.yaml                 # 76 项任务
+│  └─ tasks.yaml                 # 78 项任务
 ├─ src/symagent/
 │  ├─ ciphers/                   # AES/DES/SM4/SPECK/SIMON/PRESENT/TEA/XTEA/Hash
 │  ├─ literature.py              # 用户加论文 + ePrint/GitHub 自动更新
@@ -197,7 +198,9 @@ symagent/
 | `docs/exploration-plan.md` | 跨方向迁移假设、KB 空白、在线风险与 pilot 结果 |
 | `docs/autonomy-log.md` | `symagent loop` 的持久化假设状态/结果日志 |
 | `docs/autonomy-worker.md` | 48 小时连续工作、每 2 小时自动化、停止方式 |
+| `docs/llm-provider.md` | DeepSeek 接入、密钥存放、切换模型公司 |
 | `docs/gift-analysis.md` | GIFT-64 差分/线性结果、复核与写作边界 |
+| `docs/clustering.md` | PRESENT/GIFT 差分 trail 聚类下界与 gap |
 | `docs/gpu.md` | GPU 适用边界、GIFT 差分采样与实测结果 |
 | `docs/results-summary.md` | 可写成果、不可声称结论、论文题目建议 |
 | `docs/related-platforms.md` | 同方向平台/成果对比 |
@@ -228,6 +231,8 @@ chcp 65001
 .\scripts\dev.ps1 explore --live --limit 12 --run-pilot 1
 .\scripts\dev.ps1 loop --limit 20 --run-pilots 1
 .\scripts\autonomy_worker.ps1 -Hours 48 -IntervalMinutes 120
+.\scripts\dev.ps1 llm
+.\scripts\dev.ps1 llm --test
 .\scripts\dev.ps1 gpu
 .\scripts\dev.ps1 sample --cipher gift --rounds 4 --input-diff 0000f60000000000 --output-diff 4400220010000000 --samples 1000000
 .\scripts\update_kb.ps1 -Source github -Query "automatic cryptanalysis"
@@ -371,7 +376,7 @@ docs/related-platforms.md
 - ARX 精确 SAT/MILP、MILP 凸包、MiniZinc 模板未实现；
 - 流密码/Hash 自动分析未实现；
 - 密钥恢复自动化未实现；
-- 智能体在线模式未实测；
+- 智能体在线模式已用 DeepSeek 实测（`symagent llm --test`、`symagent agent`）；
 - CryptanalysisBench/AlphaEvolve 只做了调研，未接代码。
 
 ### 质量
@@ -387,8 +392,8 @@ docs/related-platforms.md
 4. **概率/相关/积分平衡比特**：至少覆盖高频算法；
 5. **CryptanalysisBench 安全游戏适配**；
 6. **AlphaEvolve 式生成-评分-进化循环**；
-7. **在线智能体实测**（配置 LLM Key）；
-8. **论文实验章**：PRESENT/SM4/SPECK 结果 + 平台工程评测。
+7. **在线智能体扩展**：DeepSeek 已接通，下一步接工具调用长任务与自动回写实验；
+8. **论文实验章**：PRESENT/GIFT/SM4/SPECK 结果 + 平台工程评测。
 
 ## 11. 接手检查清单
 

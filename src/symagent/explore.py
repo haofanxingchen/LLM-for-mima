@@ -213,6 +213,11 @@ def _pilot(idea: Idea, target: Target) -> Optional[Dict[str, Any]]:
             "cipher": "gift", "method": "differential", "engine": "cpsat", "max_rounds": 4,
             "proxy": True, "note": "proxy：只验证 GIFT 差分搜索能力，不验证该迁移假设本身。",
         }
+    if target.slug == "present" and idea.slug == "differential-clustering":
+        return {
+            "kind": "hull", "cipher": "present", "rounds": 4, "max_trails": 4, "timeout": 60.0,
+            "proxy": False, "note": "直接跑 PRESENT 差分 trail 聚类下界。",
+        }
     if target.slug == "present" and idea.slug == "linear-clustering":
         return {
             "cipher": "present", "method": "linear", "engine": "cpsat", "max_rounds": 5,

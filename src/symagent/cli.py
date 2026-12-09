@@ -196,10 +196,14 @@ def cmd_frontier(args: argparse.Namespace) -> int:
 
 
 def cmd_hull(args: argparse.Namespace) -> int:
-    if args.cipher.lower() != "gift":
-        print("目前 hull 只支持 GIFT-64")
+    cipher = args.cipher.lower()
+    if cipher not in ("gift", "present"):
+        print("目前 hull 支持 GIFT-64 / PRESENT")
         return 1
     if args.method == "linear":
+        if cipher != "gift":
+            print("目前线性 hull 只支持 GIFT-64")
+            return 1
         from .analysis import gift_linear_hull
 
         result = gift_linear_hull.estimate(
@@ -220,19 +224,29 @@ def cmd_hull(args: argparse.Namespace) -> int:
         for t in result.get("trails", []):
             print(f"  {t['correlation_log2']}  sign={t['correlation_sign']} active={t['active_sboxes']}")
     else:
-        from .analysis import gift_hull
+        if cipher == "present":
+            from .analysis import present_hull
 
-        result = gift_hull.estimate(
-            args.rounds,
-            max_trails=args.max_trails,
-            timeout=args.timeout,
-            workers=args.workers,
-        )
+            result = present_hull.estimate(
+                args.rounds,
+                max_trails=args.max_trails,
+                timeout=args.timeout,
+                workers=args.workers,
+            )
+        else:
+            from .analysis import gift_hull
+
+            result = gift_hull.estimate(
+                args.rounds,
+                max_trails=args.max_trails,
+                timeout=args.timeout,
+                workers=args.workers,
+            )
         if not result.get("ok"):
             print(result)
             return 2
         print(
-            f"GIFT {args.rounds} 轮: best=2^{result['best_log2']} "
+            f"{cipher.upper()} {args.rounds} 轮: best=2^{result['best_log2']} "
             f"lower_bound=2^{result['log2_lower_bound']} "
             f"gap={result['gap_log2']} trails={result['trail_count']}"
         )
@@ -775,6 +789,35 @@ def cmd_verify(args: argparse.Namespace) -> int:
     return 0 if ok + skipped == total else 1
 
 
+def cmd_llm(args: argparse.Namespace) -> int:
+    cfg = load_config()
+    llm = cfg.get("llm", {})
+    info = {
+        "provider": llm.get("provider") or "(custom)",
+        "base_url": llm.get("base_url"),
+        "model": llm.get("model"),
+        "api_key_env": llm.get("api_key_env"),
+        "key_present": bool(llm.get("api_key")),
+    }
+    print(json.dumps(info, ensure_ascii=False, indent=2))
+    if not args.test:
+        return 0
+    from .agent.llm import LLMClient, LLMError
+
+    client = LLMClient(llm.get("base_url", ""), llm.get("api_key", ""), llm.get("model", ""))
+    try:
+        data = client.chat(
+            [{"role": "user", "content": "Reply with exactly: SYMAGENT_LLM_OK"}],
+            temperature=0,
+        )
+        content = ((data.get("choices") or [{}])[0].get("message") or {}).get("content", "")
+        print(f"test: ok, reply={content[:200]}")
+        return 0
+    except LLMError as exc:
+        print(f"test: failed: {exc}")
+        return 2
+
+
 def cmd_agent(args: argparse.Namespace) -> int:
     conn = _conn()
     from .agent.loop import run_agent, run_offline
@@ -1096,6 +1139,10 @@ def build_parser() -> argparse.ArgumentParser:
     e2.set_defaults(func=cmd_experiment)
 
     sub.add_parser("verify", help="用测试向量校验参考实现").set_defaults(func=cmd_verify)
+
+    lm = sub.add_parser("llm", help="查看当前 LLM 提供商/模型，并可做连通性测试")
+    lm.add_argument("--test", action="store_true", help="发一条最小 chat 请求验证 key/model")
+    lm.set_defaults(func=cmd_llm)
 
     a = sub.add_parser("agent", help="运行工具调用型研究智能体")
     a.add_argument("--goal", default="对 PRESENT 运行 1..4 轮差分特征搜索，复核结果并写入实验库。")
