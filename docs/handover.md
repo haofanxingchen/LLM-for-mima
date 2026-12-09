@@ -444,6 +444,8 @@ docs/related-platforms.md
 ## 12. Git 提交记录（最近）
 
 ```text
+f573ac0 feat(web): add evidence detail and experiment evidence table
+aca0844 docs: update handover commit history
 d962695 feat(analysis): add PRESENT linear clustering lower bound
 76db4d4 docs: update handover commit history
 f3ddbf4 feat(web): add plan approval, scaffold and run actions
