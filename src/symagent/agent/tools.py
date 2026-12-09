@@ -278,6 +278,18 @@ TOOL_SCHEMAS: List[Dict[str, Any]] = [
     {
         "type": "function",
         "function": {
+            "name": "scaffold_plan",
+            "description": "Create an editable model.py skeleton in workspace/plans/<slug> for a needs_model plan.",
+            "parameters": {
+                "type": "object",
+                "properties": {"ident": {"type": "string", "description": "plan id or slug"}},
+                "required": ["ident"],
+            },
+        },
+    },
+    {
+        "type": "function",
+        "function": {
             "name": "list_evidence",
             "description": "List evidence records for an experiment or plan.",
             "parameters": {
@@ -495,6 +507,12 @@ def execute_tool(name: str, arguments: Dict[str, Any], ctx: ToolContext) -> Dict
         try:
             result = plans.run_plan(ctx.conn, str(arguments["ident"]), timeout=float(arguments.get("timeout", 60)))
             return {"ok": bool(result.get("ok")), "result": result}
+        except ValueError as exc:
+            return {"ok": False, "result": str(exc)}
+    if name == "scaffold_plan":
+        try:
+            result = plans.scaffold_plan(ctx.conn, str(arguments["ident"]))
+            return {"ok": True, "result": result}
         except ValueError as exc:
             return {"ok": False, "result": str(exc)}
     if name == "list_evidence":

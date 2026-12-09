@@ -8,6 +8,7 @@ import sqlite3
 from typing import Any, Dict, List, Optional
 
 from . import evidence
+from .config import WORKSPACE_DIR
 from .db import jdump, jload, query, query_one
 from .research import pipeline
 
@@ -71,9 +72,23 @@ def approve_plan(conn: sqlite3.Connection, ident: str) -> Dict[str, Any]:
     plan = get_plan(conn, ident)
     if not plan:
         raise ValueError(f"plan not found: {ident}")
+    if plan.get("status") == "done":
+        raise ValueError("plan already done")
     conn.execute(
         "UPDATE plans SET status=?, updated_at=CURRENT_TIMESTAMP WHERE id=?",
         ("approved", plan["id"]),
+    )
+    conn.commit()
+    return get_plan(conn, str(plan["id"]))  # type: ignore[return-value]
+
+
+def reject_plan(conn: sqlite3.Connection, ident: str, reason: str = "") -> Dict[str, Any]:
+    plan = get_plan(conn, ident)
+    if not plan:
+        raise ValueError(f"plan not found: {ident}")
+    conn.execute(
+        "UPDATE plans SET status=?, notes=?, updated_at=CURRENT_TIMESTAMP WHERE id=?",
+        ("rejected", reason or "rejected by reviewer", plan["id"]),
     )
     conn.commit()
     return get_plan(conn, str(plan["id"]))  # type: ignore[return-value]
@@ -83,10 +98,16 @@ def _merge_timeout(spec: Dict[str, Any], timeout: float) -> float:
     return float(spec.get("timeout", timeout))
 
 
-def run_plan(conn: sqlite3.Connection, ident: str, timeout: float = 60.0) -> Dict[str, Any]:
+def run_plan(conn: sqlite3.Connection, ident: str, timeout: float = 60.0,
+             force: bool = False) -> Dict[str, Any]:
     plan = get_plan(conn, ident)
     if not plan:
         raise ValueError(f"plan not found: {ident}")
+    if plan.get("status") == "rejected":
+        return {"ok": False, "status": "rejected", "plan": plan}
+    if plan.get("source") == "llm" and plan.get("status") == "proposed" and not force:
+        return {"ok": False, "status": "needs_approval", "plan": plan,
+                "message": "LLM plan must be approved: symagent plan-approve <id>"}
     spec = plan.get("spec") or {}
     ptype = spec.get("type")
     if not ptype:
@@ -189,3 +210,71 @@ def run_plan(conn: sqlite3.Connection, ident: str, timeout: float = 60.0) -> Dic
         plan_id=int(plan["id"]),
     )
     return {"ok": True, "status": "done", "result": result, "plan": get_plan(conn, str(plan["id"]))}
+
+
+def scaffold_plan(conn: sqlite3.Connection, ident: str) -> Dict[str, Any]:
+    """Create an editable model skeleton for a needs_model plan."""
+    plan = get_plan(conn, ident)
+    if not plan:
+        raise ValueError(f"plan not found: {ident}")
+    spec = plan.get("spec") or {}
+    outdir = WORKSPACE_DIR / "plans" / plan["slug"]
+    outdir.mkdir(parents=True, exist_ok=True)
+    model_path = outdir / "model.py"
+    readme_path = outdir / "README.md"
+    model = f'''"""Model scaffold for plan: {plan['title']}
+
+Plan spec:
+{jdump(spec)}
+
+Fill in run() and self_check(), then use:
+    python model.py
+"""
+from __future__ import annotations
+
+
+def run(*args, **kwargs):
+    """Implement the bounded pilot described in README.md."""
+    raise NotImplementedError("fill in the model/pilot")
+
+
+def self_check() -> bool:
+    """Return True only after an independent check passes."""
+    return False
+
+
+if __name__ == "__main__":
+    print("scaffold:", {plan['slug']!r})
+    print("run:", run())
+    print("self_check:", self_check())
+'''
+    readme = f"""# {plan['title']}
+
+- plan id: {plan['id']}
+- source: {plan.get('source')}
+- status: scaffolded
+- model_to_build: {spec.get('model_to_build', '')}
+
+## Execution contract
+
+1. `model.py` must expose `run(**kwargs)` and `self_check()`.
+2. `run` should return a JSON-serializable dict with a bounded pilot result.
+3. `self_check` must independently validate the result, not reuse the search state.
+4. Do not claim novelty; record proxy/needs_model boundaries.
+"""
+    model_path.write_text(model, encoding="utf-8")
+    readme_path.write_text(readme, encoding="utf-8")
+    conn.execute(
+        "UPDATE plans SET status=?, updated_at=CURRENT_TIMESTAMP WHERE id=?",
+        ("scaffolded", plan["id"]),
+    )
+    conn.commit()
+    evidence.record_evidence(
+        conn,
+        "plan_scaffold",
+        payload={"plan_id": plan["id"], "model_path": str(model_path), "readme": str(readme_path)},
+        path=str(readme_path),
+        plan_id=int(plan["id"]),
+    )
+    return {"ok": True, "model_path": str(model_path), "readme_path": str(readme_path),
+            "plan": get_plan(conn, str(plan["id"]))}

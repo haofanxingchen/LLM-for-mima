@@ -25,7 +25,7 @@
 | kind | `experiment_bundle` / `plan_run` |
 | path | 报告/文件路径 |
 | sha256 | 文件哈希 |
-| payload_json | 配置哈希、Python/平台版本、结果摘要 |
+| payload_json | 配置哈希、报告哈希、git commit、Python/依赖版本、结果摘要 |
 
 ## 2. LLM 计划自动入库
 
@@ -68,7 +68,37 @@ http://127.0.0.1:8000/plans/<id>
 
 页面显示计划状态、spec、关联实验和证据哈希。
 
-## 4. 执行与证据
+## 4. 审批与骨架
+
+LLM 计划默认 `proposed`，直接 `plan-run` 会要求审批：
+
+```powershell
+symagent plan-approve 3
+symagent plan-run 3
+```
+
+拒绝：
+
+```powershell
+symagent plan-reject 3 --reason "方向重复/优先级不够"
+```
+
+`needs_model` 计划可以生成 workspace 骨架：
+
+```powershell
+symagent plan-scaffold 3
+```
+
+输出：
+
+```text
+workspace/plans/<slug>/model.py
+workspace/plans/<slug>/README.md
+```
+
+`model.py` 提供 `run()` / `self_check()` 契约；LLM 或人可以继续填。
+
+## 5. 执行与证据
 
 ```powershell
 symagent plans
@@ -93,7 +123,7 @@ status=blocked
 notes=needs_model: implementation required
 ```
 
-## 5. 证据链的意义
+## 6. 证据链的意义
 
 每个结果至少能回答：
 
@@ -106,7 +136,7 @@ notes=needs_model: implementation required
 
 这比“LLM 说跑过了”可靠得多。
 
-## 6. 当前边界
+## 7. 当前边界
 
 - evidence 还没有做签名/时间戳；
 - 计划还没有审批流；

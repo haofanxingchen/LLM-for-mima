@@ -20,3 +20,23 @@ def test_create_plan_and_evidence(tmp_path):
     assert len(rows) == 1
     assert rows[0]["id"] == eid
     conn.close()
+
+
+def test_llm_plan_requires_approval_and_scaffold(tmp_path, monkeypatch):
+    conn = init_db(tmp_path / "test.sqlite3")
+    monkeypatch.setattr(plans, "WORKSPACE_DIR", tmp_path / "workspace")
+    plan = plans.create_plan(
+        conn,
+        "Needs model",
+        {"type": "needs_model", "model_to_build": "toy"},
+        source="llm",
+    )
+    result = plans.run_plan(conn, str(plan["id"]))
+    assert result["ok"] is False
+    assert result["status"] == "needs_approval"
+
+    plans.approve_plan(conn, str(plan["id"]))
+    scaffold = plans.scaffold_plan(conn, str(plan["id"]))
+    assert scaffold["ok"] is True
+    assert (tmp_path / "workspace" / "plans" / plan["slug"] / "model.py").exists()
+    conn.close()

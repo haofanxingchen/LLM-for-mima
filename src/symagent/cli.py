@@ -425,12 +425,45 @@ def cmd_plan_show(args: argparse.Namespace) -> int:
 def cmd_plan_run(args: argparse.Namespace) -> int:
     conn = _conn()
     try:
-        result = plans.run_plan(conn, args.ident, timeout=args.timeout)
+        result = plans.run_plan(conn, args.ident, timeout=args.timeout, force=args.force)
     except ValueError as exc:
         print(str(exc))
         return 2
     print(json.dumps(result, ensure_ascii=False, indent=2))
     return 0 if result.get("ok") else 2
+
+
+def cmd_plan_approve(args: argparse.Namespace) -> int:
+    conn = _conn()
+    try:
+        result = plans.approve_plan(conn, args.ident)
+    except ValueError as exc:
+        print(str(exc))
+        return 2
+    print(json.dumps(result, ensure_ascii=False, indent=2))
+    return 0
+
+
+def cmd_plan_reject(args: argparse.Namespace) -> int:
+    conn = _conn()
+    try:
+        result = plans.reject_plan(conn, args.ident, args.reason)
+    except ValueError as exc:
+        print(str(exc))
+        return 2
+    print(json.dumps(result, ensure_ascii=False, indent=2))
+    return 0
+
+
+def cmd_plan_scaffold(args: argparse.Namespace) -> int:
+    conn = _conn()
+    try:
+        result = plans.scaffold_plan(conn, args.ident)
+    except ValueError as exc:
+        print(str(exc))
+        return 2
+    print(json.dumps(result, ensure_ascii=False, indent=2))
+    return 0
 
 
 def cmd_evidence(args: argparse.Namespace) -> int:
@@ -1219,7 +1252,21 @@ def build_parser() -> argparse.ArgumentParser:
     pr = sub.add_parser("plan-run", help="执行一个 structured plan")
     pr.add_argument("ident")
     pr.add_argument("--timeout", type=float, default=60.0)
+    pr.add_argument("--force", action="store_true", help="允许执行未经审批的 LLM 计划")
     pr.set_defaults(func=cmd_plan_run)
+
+    pa2 = sub.add_parser("plan-approve", help="审批一个计划")
+    pa2.add_argument("ident")
+    pa2.set_defaults(func=cmd_plan_approve)
+
+    pr2 = sub.add_parser("plan-reject", help="拒绝一个计划")
+    pr2.add_argument("ident")
+    pr2.add_argument("--reason", default="")
+    pr2.set_defaults(func=cmd_plan_reject)
+
+    ps2 = sub.add_parser("plan-scaffold", help="为 needs_model 计划生成 workspace 模型骨架")
+    ps2.add_argument("ident")
+    ps2.set_defaults(func=cmd_plan_scaffold)
 
     ev = sub.add_parser("evidence", help="查看实验/计划的证据记录")
     ev.add_argument("--experiment", type=int, default=None)

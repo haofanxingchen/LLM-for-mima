@@ -581,6 +581,14 @@ tasks:
     status: done
     deliverable: "plans/evidence 表, symagent plans/plan-add/plan-run/evidence, docs/plans-evidence.md"
     notes: "LLM 计划入 plans 表；plan-run 写实验/证据；experiment_bundle 记录配置哈希、报告 sha256、Python/平台版本；needs_model 计划阻断而不是硬跑。"
+  - slug: platform-38
+    title: 计划审批与模型骨架
+    module: platform
+    category: 实验基础设施
+    priority: P1
+    status: done
+    deliverable: "plan-approve/plan-reject/plan-scaffold, evidence git/version"
+    notes: "LLM 计划默认 proposed，未经审批不可直接跑；needs_model 可生成 workspace/plans/<slug>/model.py+README；evidence 记录 git commit 和依赖版本。"
 
   # ---------- 论文与评测 ----------
   - slug: thesis-01
