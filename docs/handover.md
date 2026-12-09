@@ -410,6 +410,8 @@ docs/related-platforms.md
 ## 12. Git 提交记录（最近）
 
 ```text
+924ef57 docs: add GIFT-64 differential and linear analysis report
+3b3f37c docs: update handover commit history
 11901df feat(analysis): add GIFT-64 linear CP-SAT search
 e18e703 docs: record GIFT 5-round experiment
 0cfcb22 feat(analysis): add GIFT-64 CP-SAT differential search
