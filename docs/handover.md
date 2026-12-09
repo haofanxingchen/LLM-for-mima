@@ -400,6 +400,7 @@ docs/related-platforms.md
 ## 12. Git 提交记录（最近）
 
 ```text
+e75b60b data(kb): add 2025-2026 hash cryptanalysis literature
 2076cb1 feat(research): add cross-domain exploration hypotheses and proxy pilots
 89a6813 docs: update handover commit history
 8194794 docs: add extractable-results and novelty boundary summary
