@@ -444,6 +444,8 @@ docs/related-platforms.md
 ## 12. Git 提交记录（最近）
 
 ```text
+d962695 feat(analysis): add PRESENT linear clustering lower bound
+76db4d4 docs: update handover commit history
 f3ddbf4 feat(web): add plan approval, scaffold and run actions
 44a8e41 docs: update handover commit history
 f7b6c3e feat(plans): add workspace-script execution contract and evidence
