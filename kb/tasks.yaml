@@ -517,6 +517,14 @@ tasks:
     status: done
     deliverable: "src/symagent/analysis/gift_linear.py, --method linear"
     notes: "LAT + PermBits 的 CP-SAT 模型；1–7 轮 optimal，5 轮 2^-7，7 轮 2^-13，独立复核。实验 #15 已入库。"
+  - slug: platform-30
+    title: GIFT-64 差分 trail 聚类下界估计
+    module: platform
+    category: 自动求解
+    priority: P1
+    status: done
+    deliverable: "src/symagent/analysis/gift_hull.py, symagent hull"
+    notes: "固定输入/输出差分，枚举不同权重的 trail，给出 hull 概率下界与 best-trail gap；distinct-weight 枚举，不声称完整 hull。"
 
   # ---------- 论文与评测 ----------
   - slug: thesis-01

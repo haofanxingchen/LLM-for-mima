@@ -23,7 +23,7 @@ papers         190
 attacks        136
 code_templates 25
 test_vectors   48
-tasks          73
+tasks          74
 verified ciphers 15
 verified vectors 48
 
@@ -51,7 +51,7 @@ chcp 65001
 | 标准/规范 | `kb/standards/standards.yaml` | 38 条（FIPS/GB/ISO/RFC/3GPP/eSTREAM/设计规范） |
 | 最佳攻击基准 | `kb/benchmarks/collected.yaml` | 136 条；81 条已核验 |
 | 自动化代码模板 | `kb/code/templates.yaml` | 25 条（CryptoSMT/CLAASP/PySAT/Datasette/Zotero/AlphaEvolve 等） |
-| 任务看板 | `kb/tasks.yaml` | 73 项 |
+| 任务看板 | `kb/tasks.yaml` | 74 项 |
 
 ### 3.2 参考算法实现
 
@@ -91,6 +91,10 @@ chcp 65001
   - LAT + PermBits 的 CP-SAT 模型；
   - 1–7 轮 optimal（5 轮 2^-7，7 轮 2^-13）；
   - **独立复核**：重算 LAT 相关性与符号、PermBits、轮边界。
+- **GIFT-64 差分聚类估计**：`analysis/gift_hull.py`
+  - 固定输入/输出差分，枚举不同权重的 trail；
+  - 给出 hull 概率下界与 best-trail gap；
+  - 明确标注 distinct-weight 枚举，不是完整 hull。
 - **SPECK ARX 分析**：`analysis/arx.py`
   - 模加 XOR 差分概率的精确 carry DP；
   - SPECK 差分轨迹 stochastic beam search；
@@ -148,7 +152,7 @@ symagent/
 │  │  └─ github.yaml             # GitHub 仓库候选
 │  ├─ benchmarks/collected.yaml  # 136 条攻击记录
 │  ├─ code/templates.yaml        # 25 个代码/工具模板
-│  └─ tasks.yaml                 # 73 项任务
+│  └─ tasks.yaml                 # 74 项任务
 ├─ src/symagent/
 │  ├─ ciphers/                   # AES/DES/SM4/SPECK/SIMON/PRESENT/TEA/XTEA/Hash
 │  ├─ literature.py              # 用户加论文 + ePrint/GitHub 自动更新

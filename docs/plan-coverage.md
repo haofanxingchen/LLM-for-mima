@@ -35,6 +35,7 @@
 - 新增 `docs/results-summary.md`：区分可写成论文的工程/复现成果与不可声称“首次”的结论。
 - 新增 `symagent explore`：Hash↔对称密码的迁移假设矩阵，结合 KB 空白、OpenAlex 最新风险和 proxy pilot，输出 `docs/exploration-plan.md`。
 - 新增 GIFT-64 参考实现与 CP-SAT 差分/线性模型：差分 1–5 轮 optimal（5 轮 2^-17），线性 1–7 轮 optimal（7 轮 2^-13），均有独立复核。实验 #13/#15 已入库；详见 `docs/gift-analysis.md`。
+- 新增 GIFT-64 差分 trail 聚类估计：固定端点枚举不同权重 trail，给出 hull 概率下界；`symagent hull`。
 - 新增 TEA/XTEA 参考实现与 7 组公开测试向量；新增 GIFT-64 参考实现与 3 组向量；`verified_ciphers` 升到 15，测试向量升到 48/48。
 
 ## 2. 模块一：文献 A–K

@@ -195,6 +195,34 @@ def cmd_frontier(args: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_hull(args: argparse.Namespace) -> int:
+    if args.cipher.lower() != "gift":
+        print("目前 hull 只支持 GIFT-64")
+        return 1
+    from .analysis import gift_hull
+
+    result = gift_hull.estimate(
+        args.rounds,
+        max_trails=args.max_trails,
+        timeout=args.timeout,
+        workers=args.workers,
+    )
+    if not result.get("ok"):
+        print(result)
+        return 2
+    print(
+        f"GIFT {args.rounds} 轮: best=2^{result['best_log2']} "
+        f"lower_bound=2^{result['log2_lower_bound']} "
+        f"gap={result['gap_log2']} trails={result['trail_count']}"
+    )
+    print(f"input={result['input_diff']} output={result['output_diff']}")
+    for t in result.get("trails", []):
+        print(f"  {t['probability_log2']}  active={t['active_sboxes']}")
+    if args.json:
+        print(json.dumps(result, ensure_ascii=False, indent=2))
+    return 0
+
+
 def cmd_explore(args: argparse.Namespace) -> int:
     conn = _conn()
     hypotheses = explore.generate(conn, since=args.since, limit=args.limit)
@@ -920,6 +948,15 @@ def build_parser() -> argparse.ArgumentParser:
     cmp.add_argument("--engines", default="sat,cpsat", help="逗号分隔：sat,cpsat,milp")
     cmp.add_argument("--json", action="store_true")
     cmp.set_defaults(func=cmd_compare)
+
+    hl = sub.add_parser("hull", help="GIFT-64 差分 trail 聚类下界估计")
+    hl.add_argument("--cipher", default="gift")
+    hl.add_argument("--rounds", type=int, default=4)
+    hl.add_argument("--max-trails", type=int, default=5)
+    hl.add_argument("--timeout", type=float, default=60.0)
+    hl.add_argument("--workers", type=int, default=8)
+    hl.add_argument("--json", action="store_true")
+    hl.set_defaults(func=cmd_hull)
 
     r = sub.add_parser("research", help="运行一个完整的、写入数据库的研究实验")
     r.add_argument("--cipher", default="present")

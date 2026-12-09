@@ -75,7 +75,26 @@ symagent research --cipher gift --method linear --max-rounds 7 --timeout 60
 
 因此结果不是“只相信求解器”。
 
-## 5. 可以怎么写论文
+## 5. 差分聚类估计
+
+```powershell
+symagent hull --cipher gift --rounds 4 --max-trails 5 --timeout 60
+```
+
+实现方式：
+
+- 先求固定端点下最优差分 trail；
+- 再枚举不同整数权重的 trail；
+- 对概率求和，得到 hull 概率的**下界**；
+- 输出 best-trail 与 lower-bound 的 gap。
+
+注意：
+
+- 只枚举“不同权重”的 trail，不枚举同权重所有 trail；
+- 因此 `log2_lower_bound` 是下界，不是完整 hull；
+- 轮数较高时枚举代价很大，当前主要用于演示方法链。
+
+## 6. 可以怎么写论文
 
 可以写：
 
@@ -90,7 +109,7 @@ symagent research --cipher gift --method linear --max-rounds 7 --timeout 60
 - “6 轮差分最优”（当前只是 feasible）；
 - 把差分特征直接写成完整密钥恢复攻击。
 
-## 6. 下一步
+## 7. 下一步
 
 1. GIFT-64 差分-线性：需要单独定义 middle part 与相关性计算，不能简单拼接两个特征。
 2. GIFT-64 线性壳/聚类：枚举多条线性特征，比较单特征与 hull。
