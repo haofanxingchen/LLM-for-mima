@@ -442,6 +442,8 @@ docs/related-platforms.md
 ## 12. Git 提交记录（最近）
 
 ```text
+1e20cde docs: switch autonomy to manual mode and document plans/evidence
+bd8c5dc docs: update handover commit history
 0647a02 feat(web): add plans and evidence views
 0acafb8 docs: update handover commit history
 99302da feat(research): add plans, evidence chain and terminal agent tools
