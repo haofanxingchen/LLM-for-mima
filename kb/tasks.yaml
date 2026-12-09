@@ -765,6 +765,14 @@ tasks:
     status: done
     deliverable: "experiments-summary --out, docs/experiments-summary.md"
     notes: "从数据库生成可放入论文/附录的实验最佳结果表；同一 cipher/method 选择轮数最远的已完成实验。"
+  - slug: platform-61
+    title: 证据链列表页
+    module: platform
+    category: 实验基础设施
+    priority: P1
+    status: done
+    deliverable: "Web /evidence, kind filter, verification status"
+    notes: "集中浏览全部证据、关联实验/计划、sha256 和完整性；支持按 kind 过滤和下载 JSON 清单。"
 
   # ---------- 论文与评测 ----------
   - slug: thesis-01

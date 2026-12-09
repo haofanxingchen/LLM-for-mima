@@ -353,6 +353,19 @@ def create_app() -> Flask:
             flash(str(exc), "warn")
         return redirect(url_for("plan_detail", ident=ident))
 
+    @app.route("/evidence")
+    def evidence_page():
+        conn = get_db()
+        rows = evidence_lib.list_evidence(conn, limit=int(request.args.get("limit", 100)))
+        kind = request.args.get("kind", "").strip()
+        if kind:
+            rows = [r for r in rows if r["kind"] == kind]
+        for row in rows:
+            check = evidence_lib.verify_evidence(conn, int(row["id"]))
+            row["verification"] = check.get("status") if check else "not_found"
+        kinds = sorted({r["kind"] for r in evidence_lib.list_evidence(conn, limit=1000)})
+        return render_template("evidence.html", evidence=rows, kinds=kinds, selected_kind=kind)
+
     @app.route("/evidence/<int:evidence_id>")
     def evidence_detail(evidence_id: int):
         row = evidence_lib.get_evidence(get_db(), evidence_id)
