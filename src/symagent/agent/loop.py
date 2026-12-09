@@ -57,7 +57,7 @@ AUTONOMOUS_GOAL = """自主推进一轮研究，不要只做总结：
 2. 调用 list_hypotheses 看 needs_model / proxy_only；
 3. 选一个最可能在今天产出可复核结果的方向；
 4. 如果有 direct pilot，用 run_experiment / run_hull / sample_diff 跑 bounded 实验；
-5. 如果没有，写一个最小 Python 原型到 workspace/agent_*.py，用 run_python 跑小规模验证；
+5. 如果没有，优先用 create_plan 建计划、scaffold_plan 建骨架，在 workspace 写 model.py，然后 plan-run 走 JSON 合同验证；
 6. 把结论用 propose_hypothesis 或 propose_task 记录下来；
 7. 调用 finish，说明：做了什么、证据是什么、哪些只是 proxy/建模、下一步是什么。
 禁止声称“首次/新颖”；feasible 不能写成 optimal。"""
