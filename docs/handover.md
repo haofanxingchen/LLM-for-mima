@@ -442,6 +442,8 @@ docs/related-platforms.md
 ## 12. Git 提交记录（最近）
 
 ```text
+99302da feat(research): add plans, evidence chain and terminal agent tools
+c1ebd43 docs: update handover commit history
 6061d2e feat(agent): expose autonomy tools and add LLM modeling mode
 ce5189e docs: update handover commit history
 78b614e feat(autonomy): add hybrid DeepSeek planning to the loop
