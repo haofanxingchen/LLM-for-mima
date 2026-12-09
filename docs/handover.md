@@ -466,6 +466,7 @@ docs/related-platforms.md
 ## 12. Git 提交记录（最近）
 
 ```text
+5bf60c6 test: cover LLM fill loop and hardened prompt
 4310a6d feat(web): show experiment overview and proxy plan badges
 da9fabf feat(experiments): add summary, stale repair and filters
 969860c fix: preserve exploration memory and tighten plan sandbox
