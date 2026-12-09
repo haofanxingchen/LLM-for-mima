@@ -38,7 +38,7 @@
 | 线性搜索 | ✅ | PRESENT/GIFT-64 线性特征 CP-SAT 搜索，带相关性独立复核 |
 | 聚类估计 | 🟡 | PRESENT/GIFT 差分 trail 枚举，给出 hull 概率下界与 best-trail gap；PRESENT 4 轮 gap≈0.34 bit |
 | GPU 采样 | 🟡 | GIFT-64 位切片 PyTorch/CUDA 固定差分概率估计，用于聚类/验证 |
-| 连续自主工作 | 🟡 | `symagent loop` + 5h 每 30 分钟自动化；hybrid 模式下 DeepSeek 规划下一步 |
+| 连续自主工作 | 🟡 | 手动 `symagent loop --hybrid` / `agent --autonomous`；不默认后台跑 |
 | LLM 提供商 | ✅ | DeepSeek 已接入；`providers.yaml` + `.env` 可切换 OpenAI/Moonshot/Qwen/Ollama |
 | LLM 建模智能体 | 🟡 | `agent --autonomous`：前端雷达 → 选方向 → 写工作区原型 → 运行 → 记录任务 |
 | 计划/证据链 | ✅ | `plans` + `evidence` 表；LLM 计划可执行、可追溯；实验记录哈希/版本 |

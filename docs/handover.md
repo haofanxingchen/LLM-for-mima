@@ -198,7 +198,7 @@ symagent/
 | `docs/frontier-notes.md` | 对 2026 前沿的解读、重复风险与差异化建议 |
 | `docs/exploration-plan.md` | 跨方向迁移假设、KB 空白、在线风险与 pilot 结果 |
 | `docs/autonomy-log.md` | `symagent loop` 的持久化假设状态/结果日志 |
-| `docs/autonomy-worker.md` | 连续工作：当前 5h 每 30 分钟 hybrid 自动化；手动 worker 可 48h |
+| `docs/autonomy-worker.md` | 连续工作：手动 `loop --hybrid` / `agent --autonomous`；5h 自动任务已停 |
 | `docs/llm-provider.md` | DeepSeek 接入、密钥存放、切换模型公司 |
 | `docs/plans-evidence.md` | 研究计划、结构化 spec、证据链与哈希 |
 | `docs/gift-analysis.md` | GIFT-64 差分/线性结果、复核与写作边界 |
@@ -343,8 +343,8 @@ symagent backends
 
 当前还创建了两个 5 小时任务：
 
-- `aut_259ddff0b001xBIeo9CybJK2Lu`：每 30 分钟 `symagent loop --limit 20 --run-pilots 1 --timeout 90 --hybrid`。
-- `aut_259e60717001lzBWTQ7f7TiAK4`：每 2 小时 `symagent agent --autonomous --max-tool-rounds 10`，让 DeepSeek 在工作区写原型并跑小规模验证。
+此前的两个 5h 自动任务已停止：`aut_259ddff0b001xBIeo9CybJK2Lu` 与 `aut_259e60717001lzBWTQ7f7TiAK4`。  
+现在 `loop --hybrid` 与 `agent --autonomous` 作为手动命令使用，避免把“助手改进平台”误做成“平台自己跑 5h”。
 
 同方向平台对比：
 

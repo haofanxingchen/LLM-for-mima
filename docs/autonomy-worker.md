@@ -1,35 +1,28 @@
-# 连续自主工作：5 小时冲刺
+# 连续自主工作：手动模式
 
-> 目标：让平台在没有人工逐步指令的情况下，持续做“文献雷达 → 假设生成 → 风险检查 → 有界实验 → 记录结果”，而不是只跑一次。
+> 目标：需要时让平台持续做“文献雷达 → 假设生成 → 风险检查 → 有界实验 → 记录结果”。
 
-## 1. 已创建的 5h 自动化
+## 1. 当前状态
 
-当前环境已创建：
+此前创建的两个 5h 自动任务已停止：
 
 ```text
-名称：SymAgent 5h 自主冲刺（hybrid）
-频率：每 30 分钟
-开始：2026-12-09 16:00 (Asia/Shanghai)
-结束：2026-12-09 21:30
-automation id：aut_259ddff0b001xBIeo9CybJK2Lu
+aut_259ddff0b001xBIeo9CybJK2Lu  (loop --hybrid)
+aut_259e60717001lzBWTQ7f7TiAK4  (agent --autonomous)
 ```
 
-> 手动 `autonomy_worker.ps1` 仍支持 48 小时；当前自动任务按用户要求设为 5 小时。
-
-每次动作：
+原因是：用户要的是“助手持续改进平台”，不是“让平台自己跑 5h”。  
+现在保留的是手动命令：
 
 ```powershell
 symagent loop --limit 20 --run-pilots 1 --timeout 90 --hybrid
+symagent agent --autonomous --max-tool-rounds 10
 ```
 
-## 1.1 另一个 5h 任务：LLM 建模智能体
+## 1.1 LLM 建模智能体（手动）
 
-```text
-名称：SymAgent 5h LLM 建模冲刺
-频率：每 2 小时
-结束：2026-12-09 21:30
-automation id：aut_259e60717001lzBWTQ7f7TiAK4
-动作：symagent agent --autonomous --max-tool-rounds 10
+```powershell
+symagent agent --autonomous --max-tool-rounds 10
 ```
 
 它会让 DeepSeek：

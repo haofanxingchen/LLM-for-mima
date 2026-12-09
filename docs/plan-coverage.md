@@ -37,7 +37,7 @@
 - 新增 GIFT-64 参考实现与 CP-SAT 差分/线性模型：差分 1–5 轮 optimal（5 轮 2^-17），线性 1–7 轮 optimal（7 轮 2^-13），均有独立复核。实验 #13/#15 已入库；详见 `docs/gift-analysis.md`。
 - 新增 PRESENT/GIFT 差分 trail 聚类估计：固定端点枚举不同权重 trail，给出 hull 概率下界；PRESENT 4 轮 best=2^-12、lower=2^-11.66、gap≈0.34 bit。
 - 新增 GPU 差分采样：GIFT-64 PyTorch 位切片/CUDA，3 轮对齐单 trail，4 轮略高于单 trail；`symagent gpu/sample`。
-- 新增连续自主循环：`symagent loop` + 当前 5h 每 30 分钟 hybrid 自动化 + `autonomy_worker.ps1`；确定性执行 + DeepSeek 规划下一步。
+- 新增连续自主循环：`symagent loop --hybrid` + `autonomy_worker.ps1`（手动/可选）；确定性执行 + DeepSeek 规划下一步；不默认后台跑。
 - 新增 LLM 提供商层：DeepSeek 已接通（`deepseek-chat`），`providers.yaml` + gitignored `.env` 支持切换 OpenAI/Moonshot/Qwen/Ollama；`symagent llm --test` 已验证。
 - 新增 hybrid 自主循环：`symagent loop --hybrid` 用 DeepSeek 规划下一步；只有 direct pilot 可标 executable，否则自动改为 needs_model。
 - 新增 LLM 建模智能体：`agent --autonomous` 可查前沿、读假设、在 workspace 写原型、运行、记录任务；不能直接改 src/。
