@@ -437,6 +437,8 @@ docs/related-platforms.md
 ## 12. Git 提交记录（最近）
 
 ```text
+6061d2e feat(agent): expose autonomy tools and add LLM modeling mode
+ce5189e docs: update handover commit history
 78b614e feat(autonomy): add hybrid DeepSeek planning to the loop
 ca4ea73 docs: update handover commit history
 7ff670e feat(platform): add PRESENT hull, URCA template and provider config
