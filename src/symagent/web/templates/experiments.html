@@ -3,6 +3,7 @@
 {% block content %}
 <h1>自动研究实验库</h1>
 <p>每条实验保存配置、逐轮求解结果、独立复核结果、基准对比与 Markdown 报告，可复现、可追溯。</p>
+<p class="small"><a href="{{ url_for('experiment_summary_markdown') }}">下载实验最佳结果汇总（Markdown）</a></p>
 
 <form method="get" class="toolbar">
   <select name="cipher">

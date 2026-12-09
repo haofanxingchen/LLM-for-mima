@@ -231,6 +231,15 @@ def create_app() -> Flask:
         rows = evidence_lib.list_evidence(conn, experiment_id=int(exp["id"]))
         return render_template("experiment_detail.html", exp=exp, evidence=rows)
 
+    @app.route("/experiments/summary.md")
+    def experiment_summary_markdown():
+        from flask import Response
+        from ..db import utcnow
+        from ..research.report import summary_markdown
+
+        markdown = summary_markdown(pipeline.experiment_summary(get_db()), utcnow())
+        return Response(markdown, mimetype="text/markdown; charset=utf-8")
+
     @app.route("/experiments/<ident>/reproduce", methods=["POST"])
     def experiment_reproduce(ident: str):
         try:

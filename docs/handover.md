@@ -471,6 +471,7 @@ docs/related-platforms.md
 ## 12. Git 提交记录（最近）
 
 ```text
+8412dad feat(report): generate experiment summary markdown
 6a0b469 feat: add reproduction checks, evidence manifest and approved loop execution
 5bf60c6 test: cover LLM fill loop and hardened prompt
 4310a6d feat(web): show experiment overview and proxy plan badges
