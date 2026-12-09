@@ -433,6 +433,8 @@ docs/related-platforms.md
 ## 12. Git 提交记录（最近）
 
 ```text
+7ff670e feat(platform): add PRESENT hull, URCA template and provider config
+fc9ce9f docs: update handover commit history
 41fbe40 feat(llm): add DeepSeek provider, env-based keys and agent connectivity
 51539e9 docs: update handover commit history
 a091425 feat(autonomy): add persistent loop, 48h worker and GPU sampling
