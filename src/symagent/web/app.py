@@ -209,8 +209,17 @@ def create_app() -> Flask:
     @app.route("/experiments")
     def experiments():
         conn = get_db()
-        rows = pipeline.list_experiments(conn, 100)
-        return render_template("experiments.html", experiments=rows)
+        cipher = request.args.get("cipher", "").strip()
+        method = request.args.get("method", "").strip()
+        rows = pipeline.list_experiments(conn, 100, cipher=cipher or None, method=method or None)
+        ciphers = [r["cipher_slug"] for r in query(
+            conn, "SELECT DISTINCT cipher_slug FROM experiments ORDER BY cipher_slug"
+        )]
+        methods = [r["method"] for r in query(
+            conn, "SELECT DISTINCT method FROM experiments ORDER BY method"
+        )]
+        return render_template("experiments.html", experiments=rows, ciphers=ciphers,
+                               methods=methods, selected_cipher=cipher, selected_method=method)
 
     @app.route("/experiments/<ident>")
     def experiment_detail(ident: str):
@@ -383,7 +392,13 @@ def create_app() -> Flask:
 
     @app.route("/api/experiments")
     def api_experiments():
-        return jsonify(pipeline.list_experiments(get_db(), int(request.args.get("limit", 20))))
+        return jsonify(pipeline.list_experiments(
+            get_db(),
+            int(request.args.get("limit", 20)),
+            cipher=request.args.get("cipher"),
+            method=request.args.get("method"),
+            status=request.args.get("status"),
+        ))
 
     @app.route("/api/search")
     def api_search():

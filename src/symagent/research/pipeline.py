@@ -452,8 +452,23 @@ def replay_experiment(conn: sqlite3.Connection, ident: str) -> Dict[str, Any]:
     )
 
 
-def list_experiments(conn: sqlite3.Connection, limit: int = 50) -> List[Dict[str, Any]]:
-    rows = query(conn, "SELECT * FROM experiments ORDER BY id DESC LIMIT ?", (limit,))
+def list_experiments(conn: sqlite3.Connection, limit: int = 50,
+                     cipher: Optional[str] = None, method: Optional[str] = None,
+                     status: Optional[str] = None) -> List[Dict[str, Any]]:
+    sql = "SELECT * FROM experiments WHERE 1=1"
+    params: list = []
+    if cipher:
+        sql += " AND cipher_slug=?"
+        params.append(cipher)
+    if method:
+        sql += " AND method=?"
+        params.append(method)
+    if status:
+        sql += " AND status=?"
+        params.append(status)
+    sql += " ORDER BY id DESC LIMIT ?"
+    params.append(limit)
+    rows = query(conn, sql, params)
     out = []
     for row in rows:
         d = dict(row)

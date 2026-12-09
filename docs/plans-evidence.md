@@ -40,6 +40,8 @@ status=proposed
 
 如果 LLM 标了 `executable` 但 `run_spec` 缺少必要字段，平台会自动改成 `needs_model`。
 
+如果 `run_spec` 合法、但当前候选没有 direct pilot，平台会把计划标成 `proxy`（`spec.proxy=true`）：它仍然可以产出平台基线实验，但明确不验证迁移假设本身。
+
 ## 3. 人工添加可执行计划
 
 ```powershell
@@ -73,7 +75,7 @@ http://127.0.0.1:8000/plans/<id>
 
 ## 4. 审批与骨架
 
-LLM 计划默认 `proposed`，直接 `plan-run` 会要求审批：
+LLM 计划默认 `proposed`。`plan-run` 和 `plan-fill` 都会要求审批；`plan-fill --force` 只用于明确调试：
 
 ```powershell
 symagent plan-approve 3
@@ -132,7 +134,9 @@ symagent plan-fill 3 --run --attempts 2 --max-seconds 600 --max-tokens 12000
 - 禁止 `subprocess/socket/requests/urllib/shutil/ctypes/importlib/pickle/marshal` import，禁止 `os.system/os.popen/eval/exec/__import__/compile`；
 - `--attempts` 最多 4 次；
 - 修复反馈包含 `verification`、`result`、returncode、stderr 和 stdout 尾部；
-- workspace 执行环境会剔除 `KEY/TOKEN/SECRET/PASSWORD/CREDENTIAL` 变量，避免生成代码读取 `.env` 密钥。
+- workspace 执行环境会剔除 `KEY/TOKEN/SECRET/PASSWORD/CREDENTIAL` 变量，并把 `SYMAGENT_ENV` 指向不存在的文件，防止生成代码通过 `load_config()` 重新读取 `.env`；
+- 静态检查拒绝 `open`、`Path.read_text/read_bytes/write_text/write_bytes`、`os.environ/os.getenv` 等直接读文件的入口；
+- 这是**进程级、尽力而为**的隔离，不是容器/沙箱；真正执行不可信代码仍应使用 Docker/受限用户。
 
 实测一次 SIMON MITM 计划：
 

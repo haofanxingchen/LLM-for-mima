@@ -2,7 +2,7 @@
 {% block title %}计划 #{{ plan.id }} · {{ platform_name }}{% endblock %}
 {% block content %}
 <h1>计划 #{{ plan.id }}</h1>
-<p><span class="badge {{ 'good' if plan.status == 'done' else 'warn' }}">{{ plan.status }}</span> {{ plan.title }}</p>
+<p><span class="badge {{ 'good' if plan.status == 'done' else 'warn' }}">{{ plan.status }}</span> {% if plan.spec.get('proxy') %}<span class="badge warn">proxy</span>{% endif %} {{ plan.title }}</p>
 
 <div class="toolbar">
   <form method="post" action="{{ url_for('plan_approve', ident=plan.id) }}">

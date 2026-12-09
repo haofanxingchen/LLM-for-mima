@@ -1,8 +1,8 @@
-fallback_index: 1
+fallback_index: 4
 last_fallback:
   kind: research
-  cipher: gift
-  method: differential
+  cipher: present
+  method: linear
   max_rounds: 6
   engine: cpsat
-  timeout: 120
+  timeout: 60

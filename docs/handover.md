@@ -464,6 +464,8 @@ docs/related-platforms.md
 ## 12. Git 提交记录（最近）
 
 ```text
+72a2681 feat: add SIMON CP-SAT, evidence snapshots, replay and plan budgets
+2ad5fc5 feat(llm): track token usage across agent, planner and fill
 227dd98 feat(llm): add generation budget and safety guards
 96dcab0 docs: update handover commit history
 4c8df05 feat(plans): add LLM auto-fill and repair loop for scaffolds

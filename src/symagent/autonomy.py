@@ -219,12 +219,6 @@ def _llm_plan(conn, hypotheses: List[Dict[str, Any]], timeout: float = 120.0) ->
         return {"error": "LLM returned non-JSON", "raw": text[:2000]}
     rec = plan.get("recommended") or {}
     direct_available = any(c.get("has_pilot") and not c.get("proxy") for c in candidates)
-    if rec.get("kind") == "executable" and not direct_available:
-        rec["kind"] = "needs_model"
-        rec["why"] = (rec.get("why") or "") + " [自动修正：当前候选没有 direct pilot，需先建模]"
-        if not rec.get("model_to_build"):
-            rec["model_to_build"] = "需要先实现该方向的模型和最小 pilot"
-        plan["recommended"] = rec
     try:
         from . import plans as plans_mod
 
@@ -244,6 +238,16 @@ def _llm_plan(conn, hypotheses: List[Dict[str, Any]], timeout: float = 120.0) ->
                     "type": "needs_model",
                     "model_to_build": rec.get("model_to_build") or f"需要补齐结构化 run_spec：{exc}",
                 }
+            else:
+                if rec.get("kind") != "proxy" and not direct_available:
+                    # A concrete but hypothesis-proxy experiment is still useful:
+                    # mark it explicitly instead of pretending it validates the
+                    # transfer hypothesis, or forcing a redundant model build.
+                    rec["kind"] = "proxy"
+                    run_spec["proxy"] = True
+                    rec["why"] = (rec.get("why") or "") + (
+                        " [自动标注：proxy 实验，只产出平台基线，不验证迁移假设本身]"
+                    )
         if rec.get("model_to_build") and "model_to_build" not in run_spec:
             run_spec["model_to_build"] = rec.get("model_to_build")
         rec["run_spec"] = run_spec
@@ -272,6 +276,16 @@ def _llm_plan(conn, hypotheses: List[Dict[str, Any]], timeout: float = 120.0) ->
         encoding="utf-8",
     )
     return plan
+
+
+def _merge_serialized(serialized: List[Dict[str, Any]],
+                      stored: Dict[str, Dict[str, Any]]) -> List[Dict[str, Any]]:
+    seen = {item["key"] for item in serialized}
+    merged = list(serialized)
+    for key, previous in stored.items():
+        if key not in seen:
+            merged.append(previous)
+    return merged
 
 
 def _serialize(h: Dict[str, Any]) -> Dict[str, Any]:
@@ -387,7 +401,10 @@ def run_loop(
         h["status"] = "piloted" if result.get("status") == "completed" else "pilot_failed"
         ran.append(h)
 
-    _save([_serialize(h) for h in hypotheses])
+    serialized = [_serialize(h) for h in hypotheses]
+    # Preserve hypotheses that were not regenerated in this shorter run;
+    # otherwise `--limit 5` would silently delete the rest of the memory.
+    _save(_merge_serialized(serialized, stored))
 
     fallback_result = None
     if not ran and fallback:

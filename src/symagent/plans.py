@@ -382,6 +382,7 @@ def run_plan(conn: sqlite3.Connection, ident: str, timeout: float = 60.0,
         payload={
             "plan_id": plan["id"],
             "spec": spec,
+            "proxy": bool(spec.get("proxy")),
             "experiment": result.get("experiment") if isinstance(result, dict) else None,
             "status": result.get("status") if isinstance(result, dict) else None,
             "best_summary": {
@@ -394,7 +395,8 @@ def run_plan(conn: sqlite3.Connection, ident: str, timeout: float = 60.0,
         experiment_id=experiment_id,
         plan_id=int(plan["id"]),
     )
-    return {"ok": True, "status": "done", "result": result, "plan": get_plan(conn, str(plan["id"]))}
+    return {"ok": True, "status": "done", "proxy": bool(spec.get("proxy")),
+            "result": result, "plan": get_plan(conn, str(plan["id"]))}
 
 
 def run_approved(conn: sqlite3.Connection, limit: int = 5,
@@ -545,17 +547,23 @@ def _generated_code_safe(code: str) -> bool:
                 return False
         elif isinstance(node, ast.Call):
             fn = node.func
-            if isinstance(fn, ast.Attribute) and isinstance(fn.value, ast.Name):
-                if fn.value.id == "os" and fn.attr in {"system", "popen"}:
+            if isinstance(fn, ast.Attribute):
+                if fn.attr in {"read_text", "read_bytes", "write_text", "write_bytes"}:
                     return False
-            if isinstance(fn, ast.Name) and fn.id in {"eval", "exec", "__import__", "compile"}:
+                if isinstance(fn.value, ast.Name) and fn.value.id == "os" and fn.attr in {"system", "popen", "getenv"}:
+                    return False
+            if isinstance(fn, ast.Name) and fn.id in {"open", "eval", "exec", "__import__", "compile"}:
+                return False
+        elif isinstance(node, ast.Attribute) and isinstance(node.value, ast.Name):
+            if node.value.id == "os" and node.attr == "environ":
                 return False
     return True
 
 
 def fill_plan(conn: sqlite3.Connection, ident: str, run: bool = False,
               timeout: float = 120.0, attempts: int = 1,
-              max_seconds: float = 900.0, max_total_tokens: int = 0) -> Dict[str, Any]:
+              max_seconds: float = 900.0, max_total_tokens: int = 0,
+              force: bool = False) -> Dict[str, Any]:
     """Ask the configured LLM to fill a scaffold's model.py, then optionally run it.
 
     ``max_seconds`` is a wall-clock budget for the whole fill/repair loop;
@@ -565,6 +573,9 @@ def fill_plan(conn: sqlite3.Connection, ident: str, run: bool = False,
     plan = get_plan(conn, ident)
     if not plan:
         raise ValueError(f"plan not found: {ident}")
+    if plan.get("source") == "llm" and plan.get("status") == "proposed" and not force:
+        return {"ok": False, "error": "needs_approval",
+                "message": "LLM plan must be approved before fill/execute: symagent plan-approve <id>"}
     child = _child_plan(conn, plan)
     model_path = WORKSPACE_DIR / "plans" / plan["slug"] / "model.py"
     if child is None or not model_path.exists():

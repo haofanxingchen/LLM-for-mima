@@ -34,6 +34,16 @@ def test_run_pilot_without_spec_is_needs_model():
     assert autonomy.run_pilot(None, h) == {"status": "needs_model"}
 
 
+def test_merge_serialized_preserves_old_hypotheses():
+    new = [{"key": "a::x", "status": "new"}]
+    stored = {"a::x": {"key": "a::x", "status": "old"},
+              "b::y": {"key": "b::y", "status": "proxy_only"}}
+    merged = autonomy._merge_serialized(new, stored)
+    assert {item["key"] for item in merged} == {"a::x", "b::y"}
+    assert next(item for item in merged if item["key"] == "a::x")["status"] == "new"
+    assert next(item for item in merged if item["key"] == "b::y")["status"] == "proxy_only"
+
+
 def test_llm_planner_rejects_impossible_spec(monkeypatch, tmp_path):
     conn = init_db(tmp_path / "test.sqlite3")
     monkeypatch.setattr(autonomy, "PLAN_STORE", tmp_path / "llm-plans.yaml")
@@ -74,4 +84,46 @@ def test_llm_planner_rejects_impossible_spec(monkeypatch, tmp_path):
     row = plans.get_plan(conn, str(result["plan_id"]))
     assert row is not None
     assert row["kind"] == "needs_model"
+    conn.close()
+
+
+def test_llm_planner_marks_valid_proxy_experiment(monkeypatch, tmp_path):
+    conn = init_db(tmp_path / "test.sqlite3")
+    monkeypatch.setattr(autonomy, "PLAN_STORE", tmp_path / "llm-plans.yaml")
+    monkeypatch.setattr(autonomy, "load_config", lambda: {
+        "llm": {"provider": "test", "base_url": "http://example.invalid",
+                "api_key": "x", "model": "fake", "max_tokens": 1000}
+    })
+    response = {
+        "recommended": {
+            "title": "GIFT linear hull proxy",
+            "why": "test",
+            "kind": "executable",
+            "run_spec": {"type": "linear_hull", "cipher": "gift",
+                         "rounds": 4, "max_trails": 3},
+        }
+    }
+
+    class FakeClient:
+        def __init__(self, *args, **kwargs):
+            pass
+
+        def chat(self, *args, **kwargs):
+            return {"choices": [{"message": {"content": json.dumps(response)}}],
+                    "usage": {"total_tokens": 10}}
+
+    monkeypatch.setattr(autonomy, "LLMClient", FakeClient)
+    idea = explore.Idea("hash-mitm-preimage", "MITM", "hash", "mitm",
+                        ("SPN",), "mitm", "desc", ("mitm",))
+    target = explore.Target("gift", "GIFT-64", "SPN", ("gift",))
+    h = {
+        "idea": idea, "target": target, "title": "MITM -> GIFT",
+        "status": "new", "score": 8.0, "kb_gap": True, "novelty_risk": "low",
+        "pilot": None, "attack_type": "mitm", "live_hits": [],
+    }
+    result = autonomy._llm_plan(conn, [h])
+    assert result["recommended"]["kind"] == "proxy"
+    row = plans.get_plan(conn, str(result["plan_id"]))
+    assert row["kind"] == "linear_hull"
+    assert row["spec"]["proxy"] is True
     conn.close()

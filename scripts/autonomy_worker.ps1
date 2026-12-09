@@ -3,12 +3,12 @@
 # rotating fallback experiment runs.  A stop file stops the worker cleanly.
 #
 # Usage:
-#   .\scripts\autonomy_worker.ps1 -Hours 48 -IntervalMinutes 120
+#   .\scripts\autonomy_worker.ps1 -Hours 5 -IntervalMinutes 30
 # Stop:
 #   New-Item logs\autonomy.stop -ItemType File
 param(
-    [double]$Hours = 48,
-    [int]$IntervalMinutes = 120,
+    [double]$Hours = 5,
+    [int]$IntervalMinutes = 30,
     [int]$Limit = 20,
     [double]$Timeout = 90
 )

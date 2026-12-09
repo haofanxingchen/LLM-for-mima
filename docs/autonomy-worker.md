@@ -66,18 +66,18 @@ symagent plan-fill <id> --run --attempts 2 --max-seconds 600 --max-tokens 12000
 
 ## 2. 手动 worker
 
-如果不想用 OpenCode 自动化，也可以自己跑一个 48 小时 worker：
+如果不想用 OpenCode 自动化，也可以自己跑一个有界 worker（默认示例 5 小时，不是后台常驻）：
 
 ```powershell
-.\scripts\autonomy_worker.ps1 -Hours 48 -IntervalMinutes 120
+.\scripts\autonomy_worker.ps1 -Hours 5 -IntervalMinutes 30
 ```
 
 参数：
 
 | 参数 | 默认 | 说明 |
 | --- | ---: | --- |
-| `-Hours` | 48 | 总运行时长 |
-| `-IntervalMinutes` | 120 | 每轮间隔 |
+| `-Hours` | 5 | 总运行时长（有界，不默认常驻） |
+| `-IntervalMinutes` | 30 | 每轮间隔 |
 | `-Limit` | 20 | 每轮假设数 |
 | `-Timeout` | 90 | 单个实验超时 |
 

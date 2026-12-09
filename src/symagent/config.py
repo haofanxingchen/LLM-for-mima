@@ -120,6 +120,8 @@ def sandbox_env() -> Dict[str, str]:
         if any(marker in name.upper() for marker in secret_markers):
             env.pop(name, None)
     env["PYTHONPATH"] = os.pathsep.join([str(ROOT / "src"), env.get("PYTHONPATH", "")])
+    # Prevent generated code from re-loading .env through symagent.config.
+    env["SYMAGENT_ENV"] = str(WORKSPACE_DIR / ".sandbox-no-env")
     return env
 
 

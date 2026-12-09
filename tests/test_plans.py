@@ -109,6 +109,25 @@ def test_evidence_verify_detects_changed_file(tmp_path):
     conn.close()
 
 
+def test_generated_code_guard_blocks_secret_reads():
+    safe = "import json\n\ndef run():\n    return {'ok': True}\n"
+    assert plans._generated_code_safe(safe) is True
+    assert plans._generated_code_safe("open('.env').read()\n") is False
+    assert plans._generated_code_safe("from pathlib import Path\nPath('.env').read_text()\n") is False
+    assert plans._generated_code_safe("import os\nprint(os.environ)\n") is False
+    assert plans._generated_code_safe("import os\nprint(os.getenv('X'))\n") is False
+
+
+def test_fill_plan_requires_llm_approval(tmp_path):
+    conn = init_db(tmp_path / "test.sqlite3")
+    plan = plans.create_plan(conn, "LLM plan", {"type": "needs_model", "model_to_build": "x"},
+                             source="llm")
+    result = plans.fill_plan(conn, str(plan["id"]))
+    assert result["ok"] is False
+    assert result["error"] == "needs_approval"
+    conn.close()
+
+
 def test_workspace_script_requires_boolean_contract(tmp_path, monkeypatch):
     conn = init_db(tmp_path / "test.sqlite3")
     monkeypatch.setattr(plans, "WORKSPACE_DIR", tmp_path / "workspace")

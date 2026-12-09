@@ -518,6 +518,7 @@ def cmd_plan_fill(args: argparse.Namespace) -> int:
             attempts=args.attempts,
             max_seconds=args.max_seconds,
             max_total_tokens=args.max_tokens,
+            force=args.force,
         )
     except ValueError as exc:
         print(str(exc))
@@ -1421,6 +1422,7 @@ def build_parser() -> argparse.ArgumentParser:
     pf.add_argument("--attempts", type=int, default=1, help="生成/修复尝试次数")
     pf.add_argument("--max-seconds", type=float, default=900.0, help="整个填写+修复循环的总耗时预算")
     pf.add_argument("--max-tokens", type=int, default=0, help="累计 token 预算；0 表示不限制")
+    pf.add_argument("--force", action="store_true", help="跳过 LLM 计划审批检查")
     pf.add_argument("--timeout", type=float, default=120.0)
     pf.set_defaults(func=cmd_plan_fill)
 

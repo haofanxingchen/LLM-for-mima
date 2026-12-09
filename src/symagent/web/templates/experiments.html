@@ -4,6 +4,18 @@
 <h1>自动研究实验库</h1>
 <p>每条实验保存配置、逐轮求解结果、独立复核结果、基准对比与 Markdown 报告，可复现、可追溯。</p>
 
+<form method="get" class="toolbar">
+  <select name="cipher">
+    <option value="">全部算法</option>
+    {% for c in ciphers %}<option value="{{ c }}" {{ 'selected' if c == selected_cipher else '' }}>{{ c }}</option>{% endfor %}
+  </select>
+  <select name="method">
+    <option value="">全部方法</option>
+    {% for m in methods %}<option value="{{ m }}" {{ 'selected' if m == selected_method else '' }}>{{ m }}</option>{% endfor %}
+  </select>
+  <button type="submit">筛选</button>
+</form>
+
 {% if experiments %}
 <div class="table-wrap">
   <table>
