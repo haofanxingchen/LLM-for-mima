@@ -99,7 +99,15 @@ workspace/plans/<slug>/model.py
 workspace/plans/<slug>/README.md
 ```
 
-`model.py` 提供 `run()` / `self_check()` 契约；LLM 或人可以继续填。
+同时自动创建一个子计划：
+
+```text
+<原计划标题> — workspace run
+type=workspace_script
+path=plans/<slug>/model.py
+```
+
+`model.py` 提供 `run()` / `self_check()` 契约；LLM 或人填完后，直接对子计划执行 `plan-run`。
 
 ## 4.1 Workspace Script：LLM 写代码，平台可复现执行
 

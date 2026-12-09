@@ -264,7 +264,10 @@ def create_app() -> Flask:
     def plan_scaffold(ident: str):
         try:
             result = plans_lib.scaffold_plan(get_db(), ident)
-            flash(f"已生成模型骨架：{result['model_path']}", "good")
+            flash(
+                f"已生成模型骨架：{result['model_path']}；可执行计划 #{result['run_plan_id']}",
+                "good",
+            )
         except ValueError as exc:
             flash(str(exc), "warn")
         return redirect(url_for("plan_detail", ident=ident))

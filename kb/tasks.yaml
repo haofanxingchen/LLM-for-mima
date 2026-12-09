@@ -621,6 +621,14 @@ tasks:
     status: done
     deliverable: "Web /evidence/<id>, 实验详情证据表, /api/evidence"
     notes: "证据详情展示 payload/sha256/关联计划/实验；实验详情页直接列出证据；API 可按 experiment/plan 查询。"
+  - slug: platform-43
+    title: scaffold 自动生成 workspace_script 子计划
+    module: platform
+    category: 实验基础设施
+    priority: P1
+    status: done
+    deliverable: "plans.scaffold_plan -> child workspace_script plan"
+    notes: "scaffold 后自动创建可执行子计划，path 指向 workspace/plans/<slug>/model.py；骨架未实现时 plan-run 会 failed，不会误判 done。"
 
   # ---------- 论文与评测 ----------
   - slug: thesis-01

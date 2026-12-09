@@ -360,12 +360,33 @@ if __name__ == "__main__":
         ("scaffolded", plan["id"]),
     )
     conn.commit()
+    rel_script = model_path.relative_to(WORKSPACE_DIR).as_posix()
+    child = create_plan(
+        conn,
+        f"{plan['title']} — workspace run",
+        {"type": "workspace_script", "path": rel_script, "timeout": 120},
+        source="scaffold",
+        hypothesis_key=plan["slug"],
+        notes=f"Auto-created runnable plan for scaffold {plan['slug']}",
+    )
     evidence.record_evidence(
         conn,
         "plan_scaffold",
-        payload={"plan_id": plan["id"], "model_path": str(model_path), "readme": str(readme_path)},
+        payload={
+            "plan_id": plan["id"],
+            "model_path": str(model_path),
+            "readme": str(readme_path),
+            "run_plan_id": child["id"],
+            "run_plan_slug": child["slug"],
+        },
         path=str(readme_path),
         plan_id=int(plan["id"]),
     )
-    return {"ok": True, "model_path": str(model_path), "readme_path": str(readme_path),
-            "plan": get_plan(conn, str(plan["id"]))}
+    return {
+        "ok": True,
+        "model_path": str(model_path),
+        "readme_path": str(readme_path),
+        "run_plan_id": child["id"],
+        "run_plan_slug": child["slug"],
+        "plan": get_plan(conn, str(plan["id"])),
+    }

@@ -39,6 +39,10 @@ def test_llm_plan_requires_approval_and_scaffold(tmp_path, monkeypatch):
     scaffold = plans.scaffold_plan(conn, str(plan["id"]))
     assert scaffold["ok"] is True
     assert (tmp_path / "workspace" / "plans" / plan["slug"] / "model.py").exists()
+    assert scaffold["run_plan_id"]
+    child = plans.get_plan(conn, str(scaffold["run_plan_id"]))
+    assert child is not None
+    assert child["kind"] == "workspace_script"
     conn.close()
 
 
