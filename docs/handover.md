@@ -23,13 +23,13 @@ papers         190
 attacks        136
 code_templates 26
 test_vectors   48
-tasks          111
+tasks          113
 verified ciphers 15
 verified vectors 48
 
 backends: 4/17 available, 4 implemented
 validate: 0 errors, 55 warnings
-latest experiment: #44 present-differential-... best_round=10 (reproduction replay of #10); SM4 #37
+latest experiment: #45 simon-differential-hull-... 8 轮 gap≈0.4595 bit; SM4 #37
 ```
 
 一键查看：
@@ -51,7 +51,7 @@ chcp 65001
 | 标准/规范 | `kb/standards/standards.yaml` | 38 条（FIPS/GB/ISO/RFC/3GPP/eSTREAM/设计规范） |
 | 最佳攻击基准 | `kb/benchmarks/collected.yaml` | 136 条；81 条已核验 |
 | 自动化代码模板 | `kb/code/templates.yaml` | 26 条（CryptoSMT/CLAASP/PySAT/Datasette/Zotero/AlphaEvolve/URCA 等） |
-| 任务看板 | `kb/tasks.yaml` | 111 项 |
+| 任务看板 | `kb/tasks.yaml` | 113 项 |
 
 ### 3.2 参考算法实现
 
@@ -91,6 +91,10 @@ chcp 65001
   - LAT + PermBits 的 CP-SAT 模型；
   - 1–7 轮 optimal（5 轮 2^-7，7 轮 2^-13）；
   - **独立复核**：重算 LAT 相关性与符号、PermBits、轮边界。
+- **SIMON 差分聚类**：`analysis/simon_hull.py`
+  - 8 轮 fixed-endpoint distinct-weight 枚举；
+  - best 2^-18，lower 2^-17.5405，gap≈0.4595 bit，4 条 trail，实验 #45；
+  - novelty 风险 medium，需读 2025/2026 SIMON 文献后再判断。
 - **SM4 差分特征搜索**：`analysis/sm4_diff.py`
   - 4 个 8-bit S 盒精确 DDT + 32-bit 线性层；
   - CP-SAT 最小化 DDT 权重；4 轮 weight=6（实验 #37）；
@@ -173,7 +177,17 @@ plan #8 SPECK linear model:      approved + scaffold，LLM 生成 2 次后父/�
 ```text
 SM4 4 轮 differential: high（命中 2025 ePrint SM4 差分区分器）
 SIMON 8 轮 differential: high（命中 2026 SIMON-like 差分-线性）
+SIMON 8 轮 differential-hull: medium（命中 2025 SIMON 改进差分/线性）
 PRESENT 4 轮 linear-hull: medium（命中 2024 PRESENT 线性密钥恢复）
+```
+
+人工复核：
+
+```text
+#45 SIMON 8 轮 hull: covered
+#37 SM4 4 轮: covered
+#31 SIMON 8 轮 characteristic: covered
+#22 PRESENT 4 轮 linear-hull: covered
 ```
 
 结论：当前候选只能写平台复现/基线/方法验证，不能写“新攻击/首次”。
@@ -208,7 +222,7 @@ symagent/
 │  │  └─ github.yaml             # GitHub 仓库候选
 │  ├─ benchmarks/collected.yaml  # 136 条攻击记录
 │  ├─ code/templates.yaml        # 26 个代码/工具模板
-│  └─ tasks.yaml                 # 111 项任务
+│  └─ tasks.yaml                 # 113 项任务
 ├─ src/symagent/
 │  ├─ ciphers/                   # AES/DES/SM4/SPECK/SIMON/PRESENT/TEA/XTEA/Hash
 │  ├─ literature.py              # 用户加论文 + ePrint/GitHub 自动更新
@@ -512,6 +526,7 @@ docs/related-platforms.md
 ## 12. Git 提交记录（最近）
 
 ```text
+122bbf2 feat(novelty): add multi-source prior-art risk scans
 3b70ad6 feat: add SM4 differential search, evidence signatures and direct pilots
 45f489a docs: update handover after UI filters
 6683c72 feat(web): filter plans by status

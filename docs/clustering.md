@@ -1,4 +1,4 @@
-# 差分 Trail 聚类估计：PRESENT / GIFT
+# 差分 Trail 聚类估计：PRESENT / GIFT / SIMON
 
 > 目标：比较“单条最优差分特征”和“多条 trail 的聚类下界”，为 hull/clustering 实验提供可复现入口。
 
@@ -7,6 +7,7 @@
 ```powershell
 symagent hull --cipher present --rounds 4 --max-trails 4 --timeout 60
 symagent hull --cipher gift --rounds 4 --max-trails 3 --timeout 60
+symagent hull --cipher simon --rounds 8 --max-trails 4 --timeout 60
 ```
 
 实现：
@@ -86,6 +87,35 @@ trails = 1
 ```
 
 同样只枚举到一条不同权重 trail。
+
+## 3.1 SIMON 8 轮 active-AND 聚类
+
+```powershell
+symagent hull --cipher simon --rounds 8 --max-trails 4 --timeout 60 --record
+```
+
+```text
+实验 #45
+best = 2^-18
+lower_bound = 2^-17.540504
+gap = 0.459496 bit
+trails = 4
+input  = 04001914
+output = 16410100
+```
+
+四条不同权重 trail：18、20、21、22 个 active-AND。  
+这是 distinct-weight 枚举下界，不是完整 SIMON hull；也没有做密钥恢复复杂度。
+
+新颖性扫描：
+
+```text
+novelty_risk = medium
+命中 2025 ePrint "Improved Differential and Linear Cryptanalysis on Round-Reduced SIMON"
+命中 2026 Crossref "Automated differential–linear cryptanalysis of SIMON-like ciphers..."
+```
+
+因此只能写成“待核对的候选聚类结果”，不能直接写“新结果”。人工复核后标记为 `covered`：2021 Leurent et al. 已系统计算 SIMON/Simeck 窗口内全部 trail，2025/178 进一步改进动态窗口。
 
 ## 4. 记录为实验/证据
 

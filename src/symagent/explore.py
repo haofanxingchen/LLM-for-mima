@@ -251,6 +251,11 @@ def _pilot(idea: Idea, target: Target) -> Optional[Dict[str, Any]]:
             "kind": "linear_hull", "cipher": "present", "rounds": 5, "max_trails": 3, "timeout": 60.0,
             "proxy": False, "note": "直接跑 PRESENT 线性 trail 聚类下界。",
         }
+    if target.slug == "simon" and idea.slug == "differential-clustering":
+        return {
+            "kind": "hull", "cipher": "simon", "rounds": 8, "max_trails": 4, "timeout": 60.0,
+            "proxy": False, "note": "直接跑 SIMON active-AND 差分 trail 聚类下界。",
+        }
     if target.slug == "present":
         return {
             "cipher": "present", "method": "differential", "engine": "cpsat", "max_rounds": 5,

@@ -31,6 +31,7 @@ symagent novelty 37 --since 2022-01-01 --limit 5
 ```text
 SM4 4 轮 differential: high
 SIMON 8 轮 differential: high
+SIMON 8 轮 differential-hull: medium
 PRESENT 4 轮 linear-hull: medium
 ```
 
@@ -49,6 +50,28 @@ via truncated differential
 ```
 
 因此当前这些结果只能写成**平台复现/基线/方法验证**，不能写成新攻击。
+
+人工复核记录：
+
+```text
+#45 SIMON 8 轮 hull: covered
+  - 2021 Leurent et al. "Clustering Effect in Simon and Simeck" 已系统计算窗口内全部 trail；
+  - 2025/178 进一步用动态窗口改进 SIMON 差分/线性 hull。
+#37 SM4 4 轮: covered
+  - 2025/714 研究 SM4 19 轮最优差分特征；4 轮只是基线。
+#31 SIMON 8 轮 characteristic: covered
+  - 2025/178 与 2026 SIMON-like 差分-线性工作覆盖该方向。
+#22 PRESENT 4 轮 linear-hull: covered
+  - 2024 "Improved Linear Key Recovery Attacks on PRESENT" 及既有聚类工作覆盖该区域。
+```
+
+命令：
+
+```powershell
+symagent novelty-review 45 --risk covered --note "..."
+```
+
+复核结论会写 `manual_novelty_review` 证据，不能自动改成 `novel`。
 
 ## 4. 人工核对清单
 

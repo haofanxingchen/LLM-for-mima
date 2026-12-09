@@ -85,7 +85,8 @@ def search(rounds: int, word_bits: int = 16, objective: str = "weight",
            output_diff: Optional[int] = None,
            input_y: Optional[int] = None,
            output_y: Optional[int] = None,
-           variant: Optional[str] = None) -> SimonTrail:
+           variant: Optional[str] = None,
+           min_weight: int = 0) -> SimonTrail:
     """Minimize the number of active AND gates for a SIMON characteristic."""
     if word_bits < 8:
         raise ValueError("SIMON word_bits must be at least 8")
@@ -152,6 +153,8 @@ def search(rounds: int, word_bits: int = 16, objective: str = "weight",
     else:
         model.Add(sum(dx[rounds]) + sum(dy[rounds]) >= 1)
 
+    if min_weight > 0:
+        model.Add(sum(p for row in active for p in row) >= int(min_weight))
     model.Minimize(sum(p for row in active for p in row))
     solver = cp_model.CpSolver()
     solver.parameters.max_time_in_seconds = float(timeout)

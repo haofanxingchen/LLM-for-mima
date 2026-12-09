@@ -1,6 +1,6 @@
 # 实验最佳结果汇总
 
-> generated_at: `2026-12-09T15:18:40+00:00`
+> generated_at: `2026-12-09T15:49:13+00:00`
 
 | 算法 | 方法 | 实验数 | 最远轮数 | 值 log2 | 下界 log2 | 活跃盒 | 代表实验 |
 | --- | --- | ---: | ---: | ---: | ---: | ---: | --- |
@@ -13,6 +13,7 @@
 | present | linear | 1 | 6 | -8.0000 | - | 5 | #34 `present-linear-20261209t123558` |
 | present | linear-hull | 3 | 4 | -6.0000 | -11.9112 | 5 | #22 `present-linear-hull-20261209t111822` |
 | simon | differential | 5 | 8 | -18.0000 | - | 18 | #31 `simon-differential-20261209t122313` |
+| simon | differential-hull | 1 | 8 | -18.0000 | -17.5405 | 18 | #45 `simon-differential-hull-20261209t154305` |
 | sm4 | differential | 2 | 4 | -6.0000 | - | 1 | #37 `sm4-differential-20261209t145418` |
 | speck | differential | 2 | 3 | -3.0000 | - | - | #3 `speck-differential-20261208t122408` |
 

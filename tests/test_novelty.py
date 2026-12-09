@@ -36,6 +36,18 @@ def test_novelty_scan_marks_hits_and_records_evidence(monkeypatch, tmp_path):
     conn.close()
 
 
+def test_manual_novelty_review_records_evidence(tmp_path):
+    conn = init_db(tmp_path / "test.sqlite3")
+    exp = _experiment(conn)
+    result = novelty.record_review(conn, str(exp["id"]), "covered",
+                                   "2021 clustering paper covers this", reviewer="tester")
+    assert result["ok"] is True
+    assert result["can_claim_novel"] is False
+    rows = novelty.evidence.list_evidence(conn, experiment_id=exp["id"])
+    assert any(r["kind"] == "manual_novelty_review" for r in rows)
+    conn.close()
+
+
 def test_novelty_scan_unknown_when_all_sources_fail(monkeypatch, tmp_path):
     conn = init_db(tmp_path / "test.sqlite3")
     exp = _experiment(conn)

@@ -821,6 +821,22 @@ tasks:
     status: done
     deliverable: "symagent novelty, novelty_scan evidence, /experiments/<id>/novelty"
     notes: "ePrint/OpenAlex/Crossref/arXiv/DBLP 多源检索 + 本地 KB；risk high/medium/low/unknown；永远不自动声称 novel，附人工核对清单。"
+  - slug: platform-68
+    title: SIMON active-AND 差分聚类
+    module: platform
+    category: 自动求解
+    priority: P1
+    status: done
+    deliverable: "analysis/simon_hull.py, hull --cipher simon"
+    notes: "8 轮 fixed-endpoint distinct-weight 枚举：best 2^-18，lower 2^-17.5405，gap≈0.4595 bit，4 条 trail；实验 #45，新颖性风险 medium。"
+  - slug: platform-69
+    title: 人工新颖性复核记录
+    module: platform
+    category: 实验基础设施
+    priority: P0
+    status: done
+    deliverable: "novelty-review, manual_novelty_review evidence"
+    notes: "自动扫描后记录人工结论；SIMON #45/#31、SM4 #37、PRESENT #22 均复核为 covered，禁止写成新攻击。"
 
   # ---------- 论文与评测 ----------
   - slug: thesis-01

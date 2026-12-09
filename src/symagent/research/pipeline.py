@@ -285,20 +285,29 @@ def run_hull_experiment(conn: sqlite3.Connection, cipher_slug: str,
         config=config,
     )
     exp_id = int(exp["id"])
-    if method == "linear":
+    estimate_kwargs = {"max_trails": max_trails, "timeout": timeout, "workers": workers}
+    hull_mod = None
+    if method == "linear" and cipher_slug == "simon":
+        result = {"ok": False, "message": "SIMON linear hull is not implemented"}
+    elif method == "linear":
         if cipher_slug == "present":
             from ..analysis import present_linear_hull as hull_mod
         else:
             from ..analysis import gift_linear_hull as hull_mod
+    elif cipher_slug == "simon":
+        from ..analysis import simon_hull as hull_mod
+
+        estimate_kwargs["word_bits"] = 16
     else:
         if cipher_slug == "present":
             from ..analysis import present_hull as hull_mod
         else:
             from ..analysis import gift_hull as hull_mod
-    try:
-        result = hull_mod.estimate(rounds, max_trails=max_trails, timeout=timeout, workers=workers)
-    except Exception as exc:
-        result = {"ok": False, "message": str(exc)}
+    if hull_mod is not None:
+        try:
+            result = hull_mod.estimate(rounds, **estimate_kwargs)
+        except Exception as exc:
+            result = {"ok": False, "message": str(exc)}
     ok = bool(result.get("ok"))
     trails = result.get("trails") or []
     best = {
@@ -315,7 +324,11 @@ def run_hull_experiment(conn: sqlite3.Connection, cipher_slug: str,
         best["gap_log2"] = result.get("gap_sq_vs_best")
     else:
         best["probability_log2"] = result.get("best_log2")
-    best["active_sboxes"] = (trails[0].get("active_sboxes") if trails else None)
+        best["log2_lower_bound"] = result.get("log2_lower_bound")
+        best["gap_log2"] = result.get("gap_log2")
+    best["active_sboxes"] = (
+        trails[0].get("active_sboxes", trails[0].get("active_and")) if trails else None
+    )
     status = "completed" if ok else "no_result"
     finished = utcnow()
     report_dir = DATA_DIR / "reports"

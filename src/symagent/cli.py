@@ -197,8 +197,8 @@ def cmd_frontier(args: argparse.Namespace) -> int:
 
 def cmd_hull(args: argparse.Namespace) -> int:
     cipher = args.cipher.lower()
-    if cipher not in ("gift", "present"):
-        print("目前 hull 支持 GIFT-64 / PRESENT")
+    if cipher not in ("gift", "present", "simon"):
+        print("目前 hull 支持 GIFT-64 / PRESENT / SIMON")
         return 1
     if args.record:
         exp = pipeline.run_hull_experiment(
@@ -248,6 +248,15 @@ def cmd_hull(args: argparse.Namespace) -> int:
             from .analysis import present_hull
 
             result = present_hull.estimate(
+                args.rounds,
+                max_trails=args.max_trails,
+                timeout=args.timeout,
+                workers=args.workers,
+            )
+        elif cipher == "simon":
+            from .analysis import simon_hull
+
+            result = simon_hull.estimate(
                 args.rounds,
                 max_trails=args.max_trails,
                 timeout=args.timeout,
@@ -991,6 +1000,19 @@ def cmd_novelty(args: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_novelty_review(args: argparse.Namespace) -> int:
+    conn = _conn()
+    try:
+        result = novelty.record_review(
+            conn, args.ident, args.risk, args.note, reviewer=args.reviewer
+        )
+    except ValueError as exc:
+        print(str(exc))
+        return 2
+    print(json.dumps(result, ensure_ascii=False, indent=2))
+    return 0
+
+
 def cmd_experiment_reproduce(args: argparse.Namespace) -> int:
     conn = _conn()
     try:
@@ -1490,6 +1512,14 @@ def build_parser() -> argparse.ArgumentParser:
     nv.add_argument("--since", default="2023-01-01")
     nv.add_argument("--limit", type=int, default=5)
     nv.set_defaults(func=cmd_novelty)
+
+    nr = sub.add_parser("novelty-review", help="记录人工新颖性核对结论")
+    nr.add_argument("ident")
+    nr.add_argument("--risk", required=True,
+                    choices=["high", "medium", "low", "covered", "unknown"])
+    nr.add_argument("--note", required=True)
+    nr.add_argument("--reviewer", default="manual")
+    nr.set_defaults(func=cmd_novelty_review)
 
     sub.add_parser("verify", help="用测试向量校验参考实现").set_defaults(func=cmd_verify)
 

@@ -199,11 +199,11 @@ TOOL_SCHEMAS: List[Dict[str, Any]] = [
         "type": "function",
         "function": {
             "name": "run_hull",
-            "description": "Run PRESENT/GIFT differential or linear trail-clustering lower-bound estimate.",
+            "description": "Run PRESENT/GIFT/SIMON trail-clustering lower-bound estimate.",
             "parameters": {
                 "type": "object",
                 "properties": {
-                    "cipher": {"type": "string", "enum": ["present", "gift"], "default": "present"},
+                    "cipher": {"type": "string", "enum": ["present", "gift", "simon"], "default": "present"},
                     "method": {"type": "string", "enum": ["differential", "linear"], "default": "differential"},
                     "rounds": {"type": "integer", "default": 4},
                     "max_trails": {"type": "integer", "default": 4},

@@ -104,6 +104,31 @@ def _online_hits(cipher: str, method: str, since: str, limit: int) -> Dict[str, 
     }
 
 
+def record_review(conn: sqlite3.Connection, ident: str, risk: str,
+                  note: str, reviewer: str = "manual") -> Dict[str, Any]:
+    exp = pipeline.get_experiment(conn, str(ident))
+    if not exp:
+        raise ValueError(f"experiment not found: {ident}")
+    if risk not in ("high", "medium", "low", "covered", "unknown"):
+        raise ValueError("risk must be high/medium/low/covered/unknown")
+    payload = {
+        "experiment_id": exp["id"],
+        "experiment_slug": exp["slug"],
+        "risk": risk,
+        "note": note,
+        "reviewer": reviewer,
+        "can_claim_novel": False if risk != "low" else "manual_review_required",
+    }
+    eid = evidence.record_evidence(
+        conn,
+        "manual_novelty_review",
+        payload=payload,
+        experiment_id=int(exp["id"]),
+    )
+    payload["evidence_id"] = eid
+    return {"ok": True, **payload}
+
+
 def scan(conn: sqlite3.Connection, ident: str, since: str = "2023-01-01",
          limit: int = 5) -> Dict[str, Any]:
     exp = pipeline.get_experiment(conn, str(ident))

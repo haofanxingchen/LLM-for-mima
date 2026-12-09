@@ -144,7 +144,7 @@ def _merge_timeout(spec: Dict[str, Any], timeout: float) -> float:
 
 
 RESEARCH_CIPHERS = {"present", "gift", "speck", "simon", "sm4"}
-HULL_CIPHERS = {"present", "gift"}
+HULL_CIPHERS = {"present", "gift", "simon"}
 RESEARCH_METHODS = {"differential", "linear"}
 RESEARCH_ENGINES = {"auto", "sat", "cpsat", "milp", "arx-dp-beam"}
 
@@ -193,6 +193,8 @@ def validate_plan_spec(spec: Dict[str, Any]) -> Dict[str, Any]:
         method = str(spec.get("method") or ("linear" if ptype == "linear_hull" else "differential"))
         if method not in ("differential", "linear"):
             raise ValueError("hull method must be differential or linear")
+        if cipher == "simon" and method == "linear":
+            raise ValueError("SIMON linear hull is not implemented; use differential")
         return {**spec, "type": ptype, "cipher": cipher, "rounds": rounds,
                 "max_trails": trails, "method": method}
     if ptype == "sample":
