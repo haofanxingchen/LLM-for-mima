@@ -500,6 +500,8 @@ docs/related-platforms.md
 ## 12. Git 提交记录（最近）
 
 ```text
+3b70ad6 feat: add SM4 differential search, evidence signatures and direct pilots
+45f489a docs: update handover after UI filters
 6683c72 feat(web): filter plans by status
 a1de100 feat(web): add evidence inventory page
 22d9ed4 feat(web): expose experiment summary markdown
