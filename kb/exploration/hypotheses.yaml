@@ -1,0 +1,165 @@
+hypotheses:
+- key: hash-rebound::present
+  idea: hash-rebound
+  idea_name: Rebound attack from hash compression
+  target: present
+  title: Rebound attack from hash compression → PRESENT
+  attack_type: rebound
+  score: 10.0
+  kb_gap: true
+  recent_count: 0
+  novelty_risk: low
+  status: proxy_only
+  pilot:
+    cipher: present
+    method: differential
+    engine: cpsat
+    max_rounds: 5
+    proxy: true
+    note: proxy：只验证 PRESENT 上的差分搜索能力，不验证该迁移假设本身。
+  pilot_result: null
+  live_titles: []
+- key: hash-rebound::gift
+  idea: hash-rebound
+  idea_name: Rebound attack from hash compression
+  target: gift
+  title: Rebound attack from hash compression → GIFT-64
+  attack_type: rebound
+  score: 10.0
+  kb_gap: true
+  recent_count: 0
+  novelty_risk: low
+  status: proxy_only
+  pilot:
+    cipher: gift
+    method: differential
+    engine: cpsat
+    max_rounds: 4
+    proxy: true
+    note: proxy：只验证 GIFT 差分搜索能力，不验证该迁移假设本身。
+  pilot_result: null
+  live_titles: []
+- key: hash-rebound::sm4
+  idea: hash-rebound
+  idea_name: Rebound attack from hash compression
+  target: sm4
+  title: Rebound attack from hash compression → SM4
+  attack_type: rebound
+  score: 10.0
+  kb_gap: true
+  recent_count: 0
+  novelty_risk: low
+  status: needs_model
+  pilot: null
+  pilot_result: null
+  live_titles: []
+- key: hash-mitm-preimage::speck
+  idea: hash-mitm-preimage
+  idea_name: Meet-in-the-middle preimage
+  target: speck
+  title: Meet-in-the-middle preimage → SPECK
+  attack_type: mitm
+  score: 10.0
+  kb_gap: true
+  recent_count: 0
+  novelty_risk: low
+  status: proxy_only
+  pilot:
+    cipher: speck
+    method: differential
+    engine: arx-dp-beam
+    max_rounds: 5
+    proxy: true
+    note: proxy：只验证 SPECK 上的 ARX 差分搜索能力，不验证该迁移假设本身。
+  pilot_result: null
+  live_titles: []
+- key: hash-rotational::speck
+  idea: hash-rotational
+  idea_name: Rotational cryptanalysis from hash
+  target: speck
+  title: Rotational cryptanalysis from hash → SPECK
+  attack_type: rotational
+  score: 10.0
+  kb_gap: true
+  recent_count: 0
+  novelty_risk: low
+  status: proxy_only
+  pilot:
+    cipher: speck
+    method: differential
+    engine: arx-dp-beam
+    max_rounds: 5
+    proxy: true
+    note: proxy：只验证 SPECK 上的 ARX 差分搜索能力，不验证该迁移假设本身。
+  pilot_result: null
+  live_titles: []
+- key: hash-linear-correlation::speck
+  idea: hash-linear-correlation
+  idea_name: Hash linear/correlation trail
+  target: speck
+  title: Hash linear/correlation trail → SPECK
+  attack_type: linear
+  score: 9.0
+  kb_gap: true
+  recent_count: 0
+  novelty_risk: high
+  status: proxy_only
+  pilot:
+    cipher: speck
+    method: differential
+    engine: arx-dp-beam
+    max_rounds: 5
+    proxy: true
+    note: proxy：只验证 SPECK 上的 ARX 差分搜索能力，不验证该迁移假设本身。
+  pilot_result: null
+  live_titles:
+  - A Reinforcement Learning Approach to Linear Cryptanalysis for SPECK 32
+  - Modeling and application of AND gates’s correlation in linear cryptanalysis
+  - Improved Differential-Linear Analysis for the Speck Family
+- key: linear-clustering::gift
+  idea: linear-clustering
+  idea_name: Linear trail clustering
+  target: gift
+  title: Linear trail clustering → GIFT-64
+  attack_type: linear
+  score: 9.0
+  kb_gap: false
+  recent_count: 0
+  novelty_risk: medium
+  status: piloted
+  pilot:
+    kind: linear_hull
+    cipher: gift
+    rounds: 4
+    max_trails: 3
+    timeout: 60.0
+    proxy: false
+    note: 直接跑 GIFT 线性 trail 聚类下界。
+  pilot_result:
+    kind: linear_hull
+    status: completed
+    best:
+      rounds: 4
+      probability_log2: -5.0
+      lower_bound_log2: -10.0
+      gap_log2: 0.0
+    trail_count: 1
+  live_titles:
+  - On relationship between differential/linear clustering effects and the number
+    of active S-boxes in block ciphers
+- key: hash-mitm-preimage::simon
+  idea: hash-mitm-preimage
+  idea_name: Meet-in-the-middle preimage
+  target: simon
+  title: Meet-in-the-middle preimage → SIMON
+  attack_type: mitm
+  score: 9.0
+  kb_gap: true
+  recent_count: 0
+  novelty_risk: medium
+  status: needs_model
+  pilot: null
+  pilot_result: null
+  live_titles:
+  - Improved Differential Meet-in-the-Middle Cryptanalysis on SIMON and Piccolo
+  - Improved Cryptanalysis of GIFT-64

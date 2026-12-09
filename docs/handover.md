@@ -23,13 +23,13 @@ papers         190
 attacks        136
 code_templates 25
 test_vectors   48
-tasks          74
+tasks          76
 verified ciphers 15
 verified vectors 48
 
 backends: 4/17 available, 4 implemented
 validate: 0 errors, 55 warnings
-latest experiment: #15 gift-linear-... completed best_round=7 (2^-13)
+latest experiment: #18 gift-differential-... completed best_round=6 (fallback)
 ```
 
 一键查看：
@@ -51,7 +51,7 @@ chcp 65001
 | 标准/规范 | `kb/standards/standards.yaml` | 38 条（FIPS/GB/ISO/RFC/3GPP/eSTREAM/设计规范） |
 | 最佳攻击基准 | `kb/benchmarks/collected.yaml` | 136 条；81 条已核验 |
 | 自动化代码模板 | `kb/code/templates.yaml` | 25 条（CryptoSMT/CLAASP/PySAT/Datasette/Zotero/AlphaEvolve 等） |
-| 任务看板 | `kb/tasks.yaml` | 74 项 |
+| 任务看板 | `kb/tasks.yaml` | 76 项 |
 
 ### 3.2 参考算法实现
 
@@ -95,6 +95,10 @@ chcp 65001
   - 固定输入/输出差分，枚举不同权重的 trail；
   - 给出 hull 概率下界与 best-trail gap；
   - 明确标注 distinct-weight 枚举，不是完整 hull。
+- **GPU 差分采样**：`analysis/gpu_gift.py`
+  - PyTorch 位切片，CUDA 批量加密；
+  - 用于估计固定输入/输出差分的 full probability；
+  - 3 轮 2^-7.07 对齐单 trail；4 轮 2^-11.39 略高于单 trail 2^-11.415。
 - **SPECK ARX 分析**：`analysis/arx.py`
   - 模加 XOR 差分概率的精确 carry DP；
   - SPECK 差分轨迹 stochastic beam search；
@@ -152,7 +156,7 @@ symagent/
 │  │  └─ github.yaml             # GitHub 仓库候选
 │  ├─ benchmarks/collected.yaml  # 136 条攻击记录
 │  ├─ code/templates.yaml        # 25 个代码/工具模板
-│  └─ tasks.yaml                 # 74 项任务
+│  └─ tasks.yaml                 # 76 项任务
 ├─ src/symagent/
 │  ├─ ciphers/                   # AES/DES/SM4/SPECK/SIMON/PRESENT/TEA/XTEA/Hash
 │  ├─ literature.py              # 用户加论文 + ePrint/GitHub 自动更新
@@ -191,7 +195,10 @@ symagent/
 | `docs/frontier.md` | `symagent frontier` 生成的最新方向文献雷达 |
 | `docs/frontier-notes.md` | 对 2026 前沿的解读、重复风险与差异化建议 |
 | `docs/exploration-plan.md` | 跨方向迁移假设、KB 空白、在线风险与 pilot 结果 |
+| `docs/autonomy-log.md` | `symagent loop` 的持久化假设状态/结果日志 |
+| `docs/autonomy-worker.md` | 48 小时连续工作、每 2 小时自动化、停止方式 |
 | `docs/gift-analysis.md` | GIFT-64 差分/线性结果、复核与写作边界 |
+| `docs/gpu.md` | GPU 适用边界、GIFT 差分采样与实测结果 |
 | `docs/results-summary.md` | 可写成果、不可声称结论、论文题目建议 |
 | `docs/related-platforms.md` | 同方向平台/成果对比 |
 | `docs/integrations.md` | Datasette/Zotero/arxiv/CLAASP 接入 |
@@ -219,6 +226,10 @@ chcp 65001
 .\scripts\dev.ps1 update --source all --query "GIFT differential cryptanalysis" --dry-run
 .\scripts\dev.ps1 frontier --since 2025-01-01 --limit 5
 .\scripts\dev.ps1 explore --live --limit 12 --run-pilot 1
+.\scripts\dev.ps1 loop --limit 20 --run-pilots 1
+.\scripts\autonomy_worker.ps1 -Hours 48 -IntervalMinutes 120
+.\scripts\dev.ps1 gpu
+.\scripts\dev.ps1 sample --cipher gift --rounds 4 --input-diff 0000f60000000000 --output-diff 4400220010000000 --samples 1000000
 .\scripts\update_kb.ps1 -Source github -Query "automatic cryptanalysis"
 symagent search --cipher present --rounds 5 --engine cpsat --timeout 60
 symagent search --cipher present --rounds 2 --engine milp --timeout 30

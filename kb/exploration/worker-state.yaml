@@ -1,0 +1,8 @@
+fallback_index: 1
+last_fallback:
+  kind: research
+  cipher: gift
+  method: differential
+  max_rounds: 6
+  engine: cpsat
+  timeout: 120

@@ -57,6 +57,36 @@ IDEAS: List[Idea] = [
         ("linear", "correlation", "mask", "approximation"),
     ),
     Idea(
+        "differential-clustering",
+        "Differential trail clustering",
+        "block",
+        "differential clustering",
+        ("SPN", "ARX"),
+        "differential",
+        "把单条最优差分特征扩展为多条 trail 的聚类/hull 估计，观察 best-trail 与 hull 的差距。",
+        ("differential", "clustering", "hull", "multiple differential"),
+    ),
+    Idea(
+        "linear-clustering",
+        "Linear trail clustering",
+        "block",
+        "linear clustering",
+        ("SPN", "ARX"),
+        "linear",
+        "把单条最优线性特征扩展为多条 trail 的相关性聚类，比较单特征与 hull。",
+        ("linear", "clustering", "hull", "correlation"),
+    ),
+    Idea(
+        "differential-linear",
+        "Differential-linear combination",
+        "block",
+        "differential-linear",
+        ("SPN", "ARX", "Feistel"),
+        "differential-linear",
+        "把差分区分器与线性区分器组合，探索 differential-linear 区分器。",
+        ("differential-linear", "differential", "linear", "middle part"),
+    ),
+    Idea(
         "hash-rebound",
         "Rebound attack from hash compression",
         "hash",
@@ -166,10 +196,27 @@ def _recent_hits(conn, idea: Idea, target: Target, since: str = "2025-01-01") ->
 
 
 def _pilot(idea: Idea, target: Target) -> Optional[Dict[str, Any]]:
-    if target.slug == "present" and idea.attack_type == "linear":
+    # Only the GIFT differential-clustering hypothesis has a direct executable
+    # model.  Everything else uses a proxy pilot, which is explicitly marked.
+    if target.slug == "gift" and idea.slug == "differential-clustering":
+        return {
+            "kind": "hull", "cipher": "gift", "rounds": 4, "max_trails": 3, "timeout": 60.0,
+            "proxy": False, "note": "直接跑 GIFT 差分 trail 聚类下界。",
+        }
+    if target.slug == "gift" and idea.slug == "linear-clustering":
+        return {
+            "kind": "linear_hull", "cipher": "gift", "rounds": 4, "max_trails": 3, "timeout": 60.0,
+            "proxy": False, "note": "直接跑 GIFT 线性 trail 聚类下界。",
+        }
+    if target.slug == "gift":
+        return {
+            "cipher": "gift", "method": "differential", "engine": "cpsat", "max_rounds": 4,
+            "proxy": True, "note": "proxy：只验证 GIFT 差分搜索能力，不验证该迁移假设本身。",
+        }
+    if target.slug == "present" and idea.slug == "linear-clustering":
         return {
             "cipher": "present", "method": "linear", "engine": "cpsat", "max_rounds": 5,
-            "proxy": False, "note": "直接验证 PRESENT 线性搜索能力。",
+            "proxy": True, "note": "proxy：只验证 PRESENT 线性搜索能力，不验证线性 hull 假设。",
         }
     if target.slug == "present":
         return {
@@ -196,11 +243,14 @@ def generate(conn, since: str = "2025-01-01", limit: int = 20) -> List[Dict[str,
             kb_gap = idea.attack_type not in existing
             hits = _recent_hits(conn, idea, target, since)
             capability = 3 if target.slug in impls else (1 if target.structure == "hash" else 0)
+            pilot = _pilot(idea, target)
+            direct_bonus = 4 if pilot and not pilot.get("proxy") else 0
             score = (
                 capability
                 + (3 if kb_gap else 0)
                 + 2
                 + (1 if idea.source == "hash" and target.structure != "hash" else 0)
+                + direct_bonus
                 - min(len(hits), 5) * 0.5
             )
             hypotheses.append(
@@ -213,7 +263,7 @@ def generate(conn, since: str = "2025-01-01", limit: int = 20) -> List[Dict[str,
                     "recent_hits": hits[:3],
                     "recent_count": len(hits),
                     "score": round(score, 2),
-                    "pilot": _pilot(idea, target),
+                    "pilot": pilot,
                 }
             )
     hypotheses.sort(key=lambda h: h["score"], reverse=True)
@@ -260,7 +310,10 @@ def to_markdown(hypotheses: List[Dict[str, Any]], since: str, live: bool) -> str
         pilot = "-"
         if h.get("pilot"):
             p = h["pilot"]
-            pilot = f"`{p['cipher']}/{p['method']}`"
+            if p.get("kind") == "hull":
+                pilot = f"`{p['cipher']}/hull`"
+            else:
+                pilot = f"`{p['cipher']}/{p.get('method', '-')}`"
         lines.append(
             f"| {h['score']} | {h['title']} | {h['attack_type']} | "
             f"{'yes' if h['kb_gap'] else 'no'} | {h.get('recent_count', 0)} | "
@@ -285,19 +338,35 @@ def to_markdown(hypotheses: List[Dict[str, Any]], since: str, live: bool) -> str
         if h.get("pilot"):
             p = h["pilot"]
             kind = "proxy pilot" if p.get("proxy") else "pilot"
-            lines.append(
-                f"- 可跑 {kind}：`symagent research --cipher {p['cipher']} --method {p['method']} "
-                f"--engine {p['engine']} --max-rounds {p['max_rounds']}`"
-            )
+            if p.get("kind") in ("hull", "linear_hull"):
+                method = "linear" if p.get("kind") == "linear_hull" else "differential"
+                lines.append(
+                    f"- 可跑 {kind}：`symagent hull --cipher {p['cipher']} --method {method} "
+                    f"--rounds {p['rounds']} --max-trails {p['max_trails']}`"
+                )
+            else:
+                lines.append(
+                    f"- 可跑 {kind}：`symagent research --cipher {p['cipher']} --method {p['method']} "
+                    f"--engine {p['engine']} --max-rounds {p['max_rounds']}`"
+                )
             if p.get("note"):
                 lines.append(f"  - {p['note']}")
         if h.get("pilot_result"):
             r = h["pilot_result"]
             best = r.get("best") or {}
-            lines.append(
-                f"- pilot 结果：`{r.get('experiment')}` status={r.get('status')} "
-                f"best_round={best.get('rounds')} value={best.get('probability_log2')} "
-                f"report={r.get('report_path')}"
-            )
+            if r.get("kind") in ("hull", "linear_hull"):
+                label = "linear hull" if r.get("kind") == "linear_hull" else "hull"
+                lines.append(
+                    f"- pilot 结果：{label} {best.get('rounds')} 轮 "
+                    f"best=2^{best.get('probability_log2')} "
+                    f"lower=2^{best.get('lower_bound_log2')} "
+                    f"gap={best.get('gap_log2')}"
+                )
+            else:
+                lines.append(
+                    f"- pilot 结果：`{r.get('experiment')}` status={r.get('status')} "
+                    f"best_round={best.get('rounds')} value={best.get('probability_log2')} "
+                    f"report={r.get('report_path')}"
+                )
         lines.append("")
     return "\n".join(lines) + "\n"

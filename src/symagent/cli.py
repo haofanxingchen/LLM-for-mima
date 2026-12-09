@@ -6,7 +6,7 @@ import sys
 from pathlib import Path
 from typing import Any, Dict, Optional
 
-from . import explore, frontier, kb, literature
+from . import autonomy, explore, frontier, kb, literature
 from .analysis.registry import methods, run_search
 from .ciphers import create_cipher, supported
 from .config import DB_PATH, ROOT, load_config
@@ -199,25 +199,46 @@ def cmd_hull(args: argparse.Namespace) -> int:
     if args.cipher.lower() != "gift":
         print("目前 hull 只支持 GIFT-64")
         return 1
-    from .analysis import gift_hull
+    if args.method == "linear":
+        from .analysis import gift_linear_hull
 
-    result = gift_hull.estimate(
-        args.rounds,
-        max_trails=args.max_trails,
-        timeout=args.timeout,
-        workers=args.workers,
-    )
-    if not result.get("ok"):
-        print(result)
-        return 2
-    print(
-        f"GIFT {args.rounds} 轮: best=2^{result['best_log2']} "
-        f"lower_bound=2^{result['log2_lower_bound']} "
-        f"gap={result['gap_log2']} trails={result['trail_count']}"
-    )
-    print(f"input={result['input_diff']} output={result['output_diff']}")
-    for t in result.get("trails", []):
-        print(f"  {t['probability_log2']}  active={t['active_sboxes']}")
+        result = gift_linear_hull.estimate(
+            args.rounds,
+            max_trails=args.max_trails,
+            timeout=args.timeout,
+            workers=args.workers,
+        )
+        if not result.get("ok"):
+            print(result)
+            return 2
+        print(
+            f"GIFT {args.rounds} 轮 linear: best=2^{result['best_correlation_log2']} "
+            f"sum_sq=2^{result['log2_sum_squares']} gap={result['gap_sq_vs_best']} "
+            f"trails={result['trail_count']}"
+        )
+        print(f"input={result['input_mask']} output={result['output_mask']}")
+        for t in result.get("trails", []):
+            print(f"  {t['correlation_log2']}  sign={t['correlation_sign']} active={t['active_sboxes']}")
+    else:
+        from .analysis import gift_hull
+
+        result = gift_hull.estimate(
+            args.rounds,
+            max_trails=args.max_trails,
+            timeout=args.timeout,
+            workers=args.workers,
+        )
+        if not result.get("ok"):
+            print(result)
+            return 2
+        print(
+            f"GIFT {args.rounds} 轮: best=2^{result['best_log2']} "
+            f"lower_bound=2^{result['log2_lower_bound']} "
+            f"gap={result['gap_log2']} trails={result['trail_count']}"
+        )
+        print(f"input={result['input_diff']} output={result['output_diff']}")
+        for t in result.get("trails", []):
+            print(f"  {t['probability_log2']}  active={t['active_sboxes']}")
     if args.json:
         print(json.dumps(result, ensure_ascii=False, indent=2))
     return 0
@@ -235,6 +256,31 @@ def cmd_explore(args: argparse.Namespace) -> int:
             if ran >= args.run_pilot or not h.get("pilot"):
                 continue
             p = h["pilot"]
+            if p.get("kind") == "hull":
+                from .analysis import gift_hull
+
+                hull = gift_hull.estimate(
+                    p["rounds"],
+                    max_trails=p.get("max_trails", 3),
+                    timeout=p.get("timeout", 60.0),
+                )
+                h["pilot_result"] = {
+                    "kind": "hull",
+                    "status": "completed" if hull.get("ok") else "error",
+                    "best": {
+                        "rounds": hull.get("rounds"),
+                        "probability_log2": hull.get("best_log2"),
+                        "lower_bound_log2": hull.get("log2_lower_bound"),
+                        "gap_log2": hull.get("gap_log2"),
+                    },
+                    "trail_count": hull.get("trail_count"),
+                }
+                ran += 1
+                print(
+                    f"pilot: {h['title']} -> hull {hull.get('rounds')} 轮 "
+                    f"best=2^{hull.get('best_log2')} lower=2^{hull.get('log2_lower_bound')}"
+                )
+                continue
             exp = pipeline.run_experiment(
                 conn,
                 p["cipher"],
@@ -273,6 +319,53 @@ def cmd_explore(args: argparse.Namespace) -> int:
             item["target"] = h["target"].slug
             safe.append(item)
         print(json.dumps(safe, ensure_ascii=False, indent=2))
+    return 0
+
+
+def cmd_gpu(args: argparse.Namespace) -> int:
+    try:
+        import torch
+    except Exception as exc:
+        print(f"torch unavailable: {exc}")
+        return 2
+    info = {
+        "torch": torch.__version__,
+        "cuda_available": torch.cuda.is_available(),
+        "device_count": torch.cuda.device_count(),
+    }
+    if torch.cuda.is_available():
+        info["devices"] = [torch.cuda.get_device_name(i) for i in range(torch.cuda.device_count())]
+    print(json.dumps(info, ensure_ascii=False, indent=2))
+    return 0
+
+
+def cmd_sample(args: argparse.Namespace) -> int:
+    from .analysis import gpu_gift
+
+    result = gpu_gift.estimate(
+        args.rounds,
+        int(args.input_diff, 16),
+        int(args.output_diff, 16),
+        samples=args.samples,
+        batch_size=args.batch_size,
+        device=args.device,
+        seed=args.seed,
+    )
+    print(json.dumps(result, ensure_ascii=False, indent=2))
+    return 0
+
+
+def cmd_loop(args: argparse.Namespace) -> int:
+    report = autonomy.run_loop(
+        since=args.since,
+        limit=args.limit,
+        run_pilots=args.run_pilots,
+        allow_proxy=args.allow_proxy,
+        rerun=args.rerun,
+        timeout=args.timeout,
+        fallback=not args.no_fallback,
+    )
+    print(json.dumps(report, ensure_ascii=False, indent=2))
     return 0
 
 
@@ -871,6 +964,30 @@ def build_parser() -> argparse.ArgumentParser:
     ex.add_argument("--json", action="store_true")
     ex.set_defaults(func=cmd_explore)
 
+    lp = sub.add_parser("loop", help="自主探索循环：生成假设、风险检查、跑 pilot、写日志")
+    lp.add_argument("--since", default="2025-01-01")
+    lp.add_argument("--limit", type=int, default=20)
+    lp.add_argument("--run-pilots", type=int, default=1)
+    lp.add_argument("--allow-proxy", action="store_true")
+    lp.add_argument("--rerun", action="store_true")
+    lp.add_argument("--timeout", type=float, default=60.0)
+    lp.add_argument("--no-fallback", action="store_true", help="没有可跑 direct pilot 时不做轮换实验")
+    lp.set_defaults(func=cmd_loop)
+
+    gp = sub.add_parser("gpu", help="检查 GPU / PyTorch CUDA 可用性")
+    gp.set_defaults(func=cmd_gpu)
+
+    sp = sub.add_parser("sample", help="GPU/CPU 采样估计固定差分概率（GIFT-64）")
+    sp.add_argument("--cipher", default="gift")
+    sp.add_argument("--rounds", type=int, required=True)
+    sp.add_argument("--input-diff", required=True)
+    sp.add_argument("--output-diff", required=True)
+    sp.add_argument("--samples", type=int, default=1_000_000)
+    sp.add_argument("--batch-size", type=int, default=262_144)
+    sp.add_argument("--device", default="auto", choices=["auto", "cuda", "cpu"])
+    sp.add_argument("--seed", type=int, default=0)
+    sp.set_defaults(func=cmd_sample)
+
     sub.add_parser("stats", help="查看数据库统计").set_defaults(func=cmd_stats)
 
     stt = sub.add_parser("status", help="交接/巡检：统计、后端、最近实验、告警")
@@ -949,8 +1066,9 @@ def build_parser() -> argparse.ArgumentParser:
     cmp.add_argument("--json", action="store_true")
     cmp.set_defaults(func=cmd_compare)
 
-    hl = sub.add_parser("hull", help="GIFT-64 差分 trail 聚类下界估计")
+    hl = sub.add_parser("hull", help="GIFT-64 差分/线性 trail 聚类下界估计")
     hl.add_argument("--cipher", default="gift")
+    hl.add_argument("--method", choices=["differential", "linear"], default="differential")
     hl.add_argument("--rounds", type=int, default=4)
     hl.add_argument("--max-trails", type=int, default=5)
     hl.add_argument("--timeout", type=float, default=60.0)

@@ -1,0 +1,95 @@
+"""Linear trail clustering estimate for GIFT-64.
+
+Like ``gift_hull`` this is a distinct-weight enumeration, not a complete hull.
+It reports the sum of squared correlations and the signed correlation sum over
+the enumerated trails.
+"""
+
+from __future__ import annotations
+
+import math
+import time
+from typing import Any, Dict, List
+
+from ortools.sat.python import cp_model
+
+from . import gift_linear
+
+
+def enumerate_trails(rounds: int, input_mask: int, output_mask: int,
+                     max_trails: int = 8, timeout: float = 60.0,
+                     workers: int = 8) -> List[Dict[str, Any]]:
+    model = gift_linear.GiftLinearCPSATModel(
+        rounds=rounds,
+        objective="weight",
+        input_mask=input_mask,
+        output_mask=output_mask,
+    )
+    solver = cp_model.CpSolver()
+    solver.parameters.max_time_in_seconds = timeout
+    solver.parameters.num_search_workers = workers
+    trails: List[Dict[str, Any]] = []
+    started = time.time()
+    for _ in range(max_trails):
+        if time.time() - started > timeout:
+            break
+        st = solver.Solve(model.model)
+        if st not in (cp_model.OPTIMAL, cp_model.FEASIBLE):
+            break
+        try:
+            result = gift_linear._extract(solver, model, time.time() - started, solver.StatusName(st))
+            verification = gift_linear.verify_trail(result["trail"])
+        except Exception:
+            break
+        if not verification.get("ok"):
+            break
+        result["verification"] = verification
+        result["verified"] = True
+        result["correlation_log2"] = verification["correlation_log2"]
+        result["correlation_sign"] = verification["correlation_sign"]
+        result["probability_log2"] = verification["correlation_log2"]
+        result["active_sboxes"] = verification["active_sboxes"]
+        trails.append(result)
+        current = int(round(solver.ObjectiveValue()))
+        model.model.Add(model.objective_expr >= current + 1)
+    return trails
+
+
+def estimate(rounds: int, max_trails: int = 8, timeout: float = 60.0,
+             workers: int = 8) -> Dict[str, Any]:
+    best = gift_linear.search(rounds, timeout=timeout, workers=workers)
+    if not best.get("trail"):
+        return {"ok": False, "message": best.get("message") or "no trail", "best": best}
+    trails = enumerate_trails(
+        rounds,
+        int(best["input_mask"], 16),
+        int(best["output_mask"], 16),
+        max_trails=max_trails,
+        timeout=timeout,
+        workers=workers,
+    )
+    if not trails:
+        return {"ok": False, "message": "enumeration returned no trail", "best": best}
+    signed = sum(
+        int(t.get("correlation_sign", 1)) * (2.0 ** float(t["correlation_log2"]))
+        for t in trails
+    )
+    sq = sum(2.0 ** (2.0 * float(t["correlation_log2"])) for t in trails)
+    log2_sq = math.log2(sq) if sq > 0 else None
+    log2_signed = math.log2(abs(signed)) if signed else None
+    best_corr = float(trails[0]["correlation_log2"])
+    return {
+        "ok": True,
+        "cipher": "gift",
+        "method": "linear",
+        "rounds": rounds,
+        "input_mask": best["input_mask"],
+        "output_mask": best["output_mask"],
+        "best_correlation_log2": best_corr,
+        "trail_count": len(trails),
+        "log2_sum_squares": round(log2_sq, 6) if log2_sq is not None else None,
+        "log2_signed_sum": round(log2_signed, 6) if log2_signed is not None else None,
+        "gap_sq_vs_best": round(log2_sq - 2.0 * best_corr, 6) if log2_sq is not None else None,
+        "trails": trails,
+        "note": "distinct-weight enumeration; squared-correlation sum is a heuristic, not a full hull proof",
+    }

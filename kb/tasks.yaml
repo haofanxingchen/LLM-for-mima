@@ -525,6 +525,22 @@ tasks:
     status: done
     deliverable: "src/symagent/analysis/gift_hull.py, symagent hull"
     notes: "固定输入/输出差分，枚举不同权重的 trail，给出 hull 概率下界与 best-trail gap；distinct-weight 枚举，不声称完整 hull。"
+  - slug: platform-31
+    title: GPU 差分概率采样
+    module: platform
+    category: 自动求解
+    priority: P1
+    status: done
+    deliverable: "src/symagent/analysis/gpu_gift.py, symagent sample, docs/gpu.md"
+    notes: "GIFT-64 位切片 PyTorch/CUDA 采样；3 轮 2^-7.07 对齐单 trail，4 轮 2^-11.39 略高于 2^-11.415。GPU 用于采样/评分，不替代 CP-SAT。"
+  - slug: platform-32
+    title: 48 小时连续自主工作循环
+    module: platform
+    category: 智能体
+    priority: P0
+    status: done
+    deliverable: "scripts/autonomy_worker.ps1, docs/autonomy-worker.md, OpenCode automation"
+    notes: "每 2 小时跑一次 symagent loop；优先 direct pilot，否则轮换 fallback；状态持久化；48h 后自动结束或由 stop 文件停止。"
 
   # ---------- 论文与评测 ----------
   - slug: thesis-01
