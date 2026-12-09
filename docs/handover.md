@@ -545,6 +545,7 @@ docs/related-platforms.md
 ## 12. Git 提交记录（最近）
 
 ```text
+a3043d6 feat(agent): expose campaigns as tools and document partial runs
 00fe9b8 feat(agent): add LLM+KB research campaigns and partial status
 003ae92 fix(sm4): map fixed endpoints to little-endian bit order
 e064859 feat(novelty): add manual review and SIMON hull scan
