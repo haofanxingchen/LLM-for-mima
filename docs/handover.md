@@ -466,6 +466,7 @@ docs/related-platforms.md
 ## 12. Git 提交记录（最近）
 
 ```text
+da9fabf feat(experiments): add summary, stale repair and filters
 969860c fix: preserve exploration memory and tighten plan sandbox
 72a2681 feat: add SIMON CP-SAT, evidence snapshots, replay and plan budgets
 2ad5fc5 feat(llm): track token usage across agent, planner and fill

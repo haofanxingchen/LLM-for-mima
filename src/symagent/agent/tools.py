@@ -217,7 +217,7 @@ TOOL_SCHEMAS: List[Dict[str, Any]] = [
         "type": "function",
         "function": {
             "name": "sample_diff",
-            "description": "GPU/CPU Monte Carlo estimate of a fixed GIFT-64 differential probability.",
+            "description": "Record a GPU/CPU Monte Carlo estimate of a fixed GIFT-64 differential probability (experiment + report + evidence).",
             "parameters": {
                 "type": "object",
                 "properties": {
@@ -524,16 +524,24 @@ def execute_tool(name: str, arguments: Dict[str, Any], ctx: ToolContext) -> Dict
             },
         }
     if name == "sample_diff":
-        from ..analysis import gpu_gift
-
-        result = gpu_gift.estimate(
-            int(arguments["rounds"]),
-            int(arguments["input_diff"], 16),
-            int(arguments["output_diff"], 16),
+        exp = pipeline.run_sample_experiment(
+            ctx.conn,
+            rounds=int(arguments["rounds"]),
+            input_diff=str(arguments["input_diff"]),
+            output_diff=str(arguments["output_diff"]),
             samples=int(arguments.get("samples", 1_000_000)),
             device=arguments.get("device", "auto"),
         )
-        return {"ok": True, "result": result}
+        return {
+            "ok": exp.get("status") == "completed",
+            "result": {
+                "id": exp["id"],
+                "slug": exp["slug"],
+                "status": exp.get("status"),
+                "best": exp.get("best_result"),
+                "report_path": exp.get("report_path"),
+            },
+        }
     if name == "get_gpu":
         try:
             import torch

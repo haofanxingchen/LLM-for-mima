@@ -129,6 +129,7 @@ GIFT differential hull 5 轮
 GIFT linear hull 6 轮
 GIFT differential 5 轮
 GIFT linear 7 轮
+SIMON differential 8 轮
 ```
 
 索引存在：

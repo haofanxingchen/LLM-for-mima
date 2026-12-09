@@ -16,6 +16,28 @@
   <button type="submit">筛选</button>
 </form>
 
+{% if summary %}
+<h2>最佳结果概览</h2>
+<div class="table-wrap">
+  <table>
+    <thead><tr><th>算法</th><th>方法</th><th>实验数</th><th>最远轮数</th><th>值 log2</th><th>下界 log2</th><th>代表实验</th></tr></thead>
+    <tbody>
+    {% for s in summary %}
+      <tr>
+        <td>{{ s.cipher }}</td>
+        <td>{{ s.method }}</td>
+        <td>{{ s.experiments }}</td>
+        <td>{{ s.best_rounds }}</td>
+        <td>{{ s.probability_log2 if s.probability_log2 is not none else '-' }}</td>
+        <td>{{ s.lower_bound_log2 if s.lower_bound_log2 is not none else '-' }}</td>
+        <td><a href="{{ url_for('experiment_detail', ident=s.experiment_id) }}">#{{ s.experiment_id }}</a></td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endif %}
+
 {% if experiments %}
 <div class="table-wrap">
   <table>

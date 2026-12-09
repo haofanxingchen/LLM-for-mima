@@ -61,7 +61,14 @@ def list_plans(conn: sqlite3.Connection, status: Optional[str] = None,
         params.append(status)
     sql += " ORDER BY id DESC LIMIT ?"
     params.append(limit)
-    return [dict(r) for r in query(conn, sql, params)]
+    rows = []
+    for row in query(conn, sql, params):
+        item = dict(row)
+        spec = jload(item.get("spec_json"), {}) or {}
+        item["spec"] = spec
+        item["proxy"] = bool(spec.get("proxy"))
+        rows.append(item)
+    return rows
 
 
 def get_plan(conn: sqlite3.Connection, ident: str) -> Optional[Dict[str, Any]]:

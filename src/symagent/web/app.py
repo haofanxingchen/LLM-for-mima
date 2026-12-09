@@ -219,7 +219,8 @@ def create_app() -> Flask:
             conn, "SELECT DISTINCT method FROM experiments ORDER BY method"
         )]
         return render_template("experiments.html", experiments=rows, ciphers=ciphers,
-                               methods=methods, selected_cipher=cipher, selected_method=method)
+                               methods=methods, selected_cipher=cipher, selected_method=method,
+                               summary=pipeline.experiment_summary(conn))
 
     @app.route("/experiments/<ident>")
     def experiment_detail(ident: str):

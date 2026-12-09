@@ -36,6 +36,7 @@ FALLBACKS = [
     {"kind": "linear_hull", "cipher": "gift", "rounds": 6, "max_trails": 3, "timeout": 120},
     {"kind": "research", "cipher": "gift", "method": "differential", "max_rounds": 5, "engine": "cpsat", "timeout": 90},
     {"kind": "research", "cipher": "gift", "method": "linear", "max_rounds": 7, "engine": "cpsat", "timeout": 90},
+    {"kind": "research", "cipher": "simon", "method": "differential", "max_rounds": 8, "engine": "cpsat", "timeout": 60},
 ]
 
 
@@ -126,12 +127,13 @@ PLANNER_PROMPT = """你是 SymAgent 的密码学研究规划器。
   - sample: 必填 cipher=gift, rounds(1..12), input_diff/output_diff hex
   - workspace_script: 必填 path(相对 workspace)
 - 如果候选只提供 proxy pilot，不要把它包装成 executable。
+- 如果只是想跑平台已有搜索/采样作为基线，但候选没有 direct pilot，请用 `kind=proxy`，并在 why 里写明“只产出基线，不验证迁移假设”。
 JSON 结构：
 {
   "recommended": {
     "title": "...",
     "why": "...",
-    "kind": "executable|needs_model",
+    "kind": "executable|proxy|needs_model",
     "experiment_spec": "...",
     "run_spec": {"type": "research|hull|linear_hull|sample|workspace_script"},
     "model_to_build": "...",
@@ -239,7 +241,9 @@ def _llm_plan(conn, hypotheses: List[Dict[str, Any]], timeout: float = 120.0) ->
                     "model_to_build": rec.get("model_to_build") or f"需要补齐结构化 run_spec：{exc}",
                 }
             else:
-                if rec.get("kind") != "proxy" and not direct_available:
+                if rec.get("kind") == "proxy":
+                    run_spec["proxy"] = True
+                elif not direct_available:
                     # A concrete but hypothesis-proxy experiment is still useful:
                     # mark it explicitly instead of pretending it validates the
                     # transfer hypothesis, or forcing a redundant model build.

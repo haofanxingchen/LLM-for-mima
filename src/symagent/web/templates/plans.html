@@ -18,7 +18,7 @@
       <tr>
         <td><a href="{{ url_for('plan_detail', ident=p.id) }}">#{{ p.id }}</a></td>
         <td><span class="badge {{ 'good' if p.status == 'done' else 'warn' if p.status in ('blocked','proposed') else 'info' }}">{{ p.status }}</span></td>
-        <td><a href="{{ url_for('plan_detail', ident=p.id) }}">{{ p.title }}</a></td>
+        <td><a href="{{ url_for('plan_detail', ident=p.id) }}">{{ p.title }}</a> {% if p.proxy %}<span class="badge warn">proxy</span>{% endif %}</td>
         <td>{{ p.source or '-' }}</td>
         <td>{{ p.kind or '-' }}</td>
         <td>{{ p.experiment_id or '-' }}</td>
