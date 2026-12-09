@@ -21,7 +21,7 @@ ciphers        42
 standards      38
 papers         190
 attacks        136
-code_templates 25
+code_templates 26
 test_vectors   48
 tasks          78
 verified ciphers 15
@@ -50,7 +50,7 @@ chcp 65001
 | 算法与组件参数 | `kb/ciphers/` | 42 个算法、S 盒/变体/部分测试向量 |
 | 标准/规范 | `kb/standards/standards.yaml` | 38 条（FIPS/GB/ISO/RFC/3GPP/eSTREAM/设计规范） |
 | 最佳攻击基准 | `kb/benchmarks/collected.yaml` | 136 条；81 条已核验 |
-| 自动化代码模板 | `kb/code/templates.yaml` | 25 条（CryptoSMT/CLAASP/PySAT/Datasette/Zotero/AlphaEvolve 等） |
+| 自动化代码模板 | `kb/code/templates.yaml` | 26 条（CryptoSMT/CLAASP/PySAT/Datasette/Zotero/AlphaEvolve/URCA 等） |
 | 任务看板 | `kb/tasks.yaml` | 78 项 |
 
 ### 3.2 参考算法实现
@@ -144,6 +144,7 @@ data/reports/<slug>.md
 symagent/
 ├─ configs/
 │  ├─ platform.yaml              # LLM/求解器/Web 配置
+│  ├─ providers.yaml             # DeepSeek/OpenAI/... provider 模板
 │  └─ datasette-metadata.json    # Datasette 表说明/facets
 ├─ kb/
 │  ├─ ciphers/                   # 42 个算法 YAML
@@ -156,7 +157,7 @@ symagent/
 │  │  ├─ inbox.yaml              # ePrint 自动采集草稿
 │  │  └─ github.yaml             # GitHub 仓库候选
 │  ├─ benchmarks/collected.yaml  # 136 条攻击记录
-│  ├─ code/templates.yaml        # 25 个代码/工具模板
+│  ├─ code/templates.yaml        # 26 个代码/工具模板
 │  └─ tasks.yaml                 # 78 项任务
 ├─ src/symagent/
 │  ├─ ciphers/                   # AES/DES/SM4/SPECK/SIMON/PRESENT/TEA/XTEA/Hash
@@ -197,7 +198,7 @@ symagent/
 | `docs/frontier-notes.md` | 对 2026 前沿的解读、重复风险与差异化建议 |
 | `docs/exploration-plan.md` | 跨方向迁移假设、KB 空白、在线风险与 pilot 结果 |
 | `docs/autonomy-log.md` | `symagent loop` 的持久化假设状态/结果日志 |
-| `docs/autonomy-worker.md` | 48 小时连续工作、每 2 小时自动化、停止方式 |
+| `docs/autonomy-worker.md` | 连续工作：当前 5h 每 30 分钟自动化；手动 worker 可 48h |
 | `docs/llm-provider.md` | DeepSeek 接入、密钥存放、切换模型公司 |
 | `docs/gift-analysis.md` | GIFT-64 差分/线性结果、复核与写作边界 |
 | `docs/clustering.md` | PRESENT/GIFT 差分 trail 聚类下界与 gap |
@@ -333,6 +334,8 @@ symagent backends
 详见 `docs/kb-update.md`。ePrint 遇到人机验证/限流不会中断，GitHub 搜索仍会继续。
 
 已创建每周一 09:00（Asia/Shanghai）的 OpenCode 自动更新任务：`aut_255ca00d9001F95yxtFLUxLSKB`，运行 `update_kb.ps1 -Query "symmetric cryptanalysis" -Limit 5 -Source all`。
+
+当前还创建了 5 小时自主冲刺任务：`aut_259cab09e001GuKbO1r6t6R5XS`，每 30 分钟运行一次 `symagent loop --limit 20 --run-pilots 1 --timeout 90`，2026-12-09 21:30 结束。
 
 同方向平台对比：
 

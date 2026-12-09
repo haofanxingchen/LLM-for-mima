@@ -19,7 +19,7 @@
 | 官方 API 文献更新 | OpenAlex/Crossref/arXiv/ePrint/GitHub | 不依赖绕过验证的稳定更新链路 |
 | 失败模式 | SAT 5/6 轮超时；MILP 3 轮只得较差可行解 | 自动密码分析的可扩展性/失败分类 |
 | GPU 差分采样 | GIFT-64 位切片 CUDA；3 轮 2^-7.07，4 轮 2^-11.39 | GPU 用于 Monte Carlo 聚类估计，不替代 CP-SAT |
-| 连续自主循环 | `symagent loop`、48h 每 2 小时自动化、fallback 轮换 | 可持续做假设检查/实验/记录，但有界、可停止 |
+| 连续自主循环 | `symagent loop`、5h 每 30 分钟自动化、fallback 轮换 | 可持续做假设检查/实验/记录，但有界、可停止 |
 | 跨方向探索器 | Hash↔对称密码迁移矩阵；OpenAlex 风险检查；proxy pilot | 不是自动新颖性证明，而是可审查的假设生成流程 |
 
 ## 2. 不能直接声称“新”的结果

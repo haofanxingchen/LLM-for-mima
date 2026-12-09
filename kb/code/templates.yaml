@@ -248,3 +248,13 @@ templates:
     repo_url: "https://github.com/hadipourh/zeroplus"
     path: "candidate"
     tags: ["CP", "SAT", "integral", "impossible differential", "zero-correlation"]
+
+  - slug: urca
+    name: URCA
+    category: reference-implementation
+    language: Python / NumPy
+    solver: "vectorized CPU/GPU implementations"
+    description: "GIFT、PRESENT、SPECK、SIMON 等密码的向量化参考实现；BSD-3-Clause；GIFT 置换/测试向量与官方 GIFT 仓库一致。"
+    repo_url: "https://github.com/ale-depi/urca"
+    path: "candidate"
+    tags: ["GIFT", "PRESENT", "SPECK", "SIMON", "reference", "NumPy"]
