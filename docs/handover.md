@@ -425,6 +425,8 @@ docs/related-platforms.md
 ## 12. Git 提交记录（最近）
 
 ```text
+a091425 feat(autonomy): add persistent loop, 48h worker and GPU sampling
+81c986e docs: update handover commit history
 4595434 feat(analysis): add GIFT-64 differential trail clustering estimate
 2125540 docs: update handover commit history
 924ef57 docs: add GIFT-64 differential and linear analysis report
