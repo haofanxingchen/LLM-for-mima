@@ -1,0 +1,94 @@
+# LLM + KB 研究 Campaign
+
+> 目的：让平台以“研究主任”的方式持续推进，而不是只会跑固定实验。
+
+## 1. 工作方式
+
+```text
+用户给目标
+  → LLM 读本地 KB / 最近实验 / 已验证攻击 / 文献检索
+  → 生成 2-4 个结构化步骤（research/hull/linear_hull/sample/needs_model）
+  → 平台创建 plans（source=campaign）
+  → campaign-run 执行、自动 novelty 扫描
+  → LLM 根据结果决定：continue / stop / needs_human
+  → 新步骤回到平台执行
+```
+
+LLM 不能直接改 `src/`；所有执行都走 `plans`、workspace 和 evidence pipeline。
+
+## 2. 命令
+
+```powershell
+symagent campaign-start `
+  --title "SM4 clustering gap search" `
+  --goal "寻找 5-8 轮 SM4 differential clustering/hull 的空白，不重复 4 轮基线" `
+  --steps 3
+
+symagent campaign-list
+symagent campaign-show campaign-20261210000908-sm4-clustering-gap-search
+
+# 只批准并执行一个步骤
+symagent campaign-run <slug> --autonomous --steps 1 --timeout 120
+
+# needs_model 步骤允许自动 scaffold + plan-fill
+symagent campaign-run <slug> --autonomous --fill --steps 1
+```
+
+`--autonomous` 是显式策略：只对 campaign 自己创建的计划自动审批；普通 LLM 计划仍然需要人工审批。
+
+## 3. 实测
+
+Campaign：
+
+```text
+SM4 clustering gap search
+```
+
+LLM 生成：
+
+```text
+#12 SM4 5-8 轮 differential 多 trail 扫描
+#13 SM4 differential hull 最小模型 pilot（needs_model）
+#14 SM4 6-8 轮 differential hull 搜索（needs_model）
+```
+
+执行 #12 时发现：
+
+```text
+max_rounds=8，但 120s campaign budget 内只完成 4 轮
+```
+
+平台后来把实验/计划标成 `partial`，而不是 `done`；LLM reflection 也正确指出：
+
+```text
+这不能说明 SM4 5-8 轮无 differential 特征；
+失败更像预算/参数截断，不是模型结论。
+```
+
+并自动提出诊断步骤 #15。
+
+这说明闭环是真实的：
+
+```text
+LLM 规划 → 平台执行 → 结果 → LLM 发现异常 → 提出诊断步骤
+```
+
+## 4. 状态语义
+
+| 状态 | 含义 |
+| --- | --- |
+| done | 目标轮数全部完成且有可复核结果 |
+| partial | 有结果，但时间/轮数预算截断 |
+| failed | 没有可复核结果或合同失败 |
+| blocked | needs_model / 不支持 |
+| proposed | 等待批准 |
+| approved | 已批准，等待执行 |
+
+**partial 不等于成功。** LLM 和报告不能把 partial 写成 done。
+
+## 5. 边界
+
+- 自动 novelty 扫描只能是风险提示，不是新颖性证明；
+- `--autonomous` 仍然只执行 campaign 计划，不绕过 evidence；
+- 时间预算按整个步骤计算，避免 LLM 写 `timeout=600` 导致失控；
+- 如果结果被文献覆盖，reflection 应引导停止或转方向，而不是继续堆实验。

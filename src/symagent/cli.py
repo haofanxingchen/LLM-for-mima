@@ -6,7 +6,7 @@ import sys
 from pathlib import Path
 from typing import Any, Dict, Optional
 
-from . import autonomy, evidence, explore, frontier, kb, literature, novelty, plans, usage
+from . import autonomy, campaign, evidence, explore, frontier, kb, literature, novelty, plans, usage
 from .analysis.registry import methods, run_search
 from .ciphers import create_cipher, supported
 from .config import DB_PATH, ROOT, load_config
@@ -989,6 +989,44 @@ def cmd_evidence_export(args: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_campaign_start(args: argparse.Namespace) -> int:
+    conn = _conn()
+    result = campaign.start(
+        conn, args.title, args.goal, steps=args.steps,
+        timeout=args.timeout, budget_tokens=args.budget_tokens,
+    )
+    print(json.dumps(result, ensure_ascii=False, indent=2))
+    return 0 if result.get("ok") else 2
+
+
+def cmd_campaign_list(args: argparse.Namespace) -> int:
+    rows = campaign.list_campaigns()
+    for row in rows:
+        print(f"{row.get('id')}  {row.get('status'):<8} {row.get('slug')}  {row.get('title')}")
+    if args.json:
+        print(json.dumps(rows, ensure_ascii=False, indent=2))
+    return 0
+
+
+def cmd_campaign_show(args: argparse.Namespace) -> int:
+    row = campaign.get_campaign(args.ident)
+    if not row:
+        print(f"campaign not found: {args.ident}")
+        return 1
+    print(json.dumps(row, ensure_ascii=False, indent=2))
+    return 0
+
+
+def cmd_campaign_run(args: argparse.Namespace) -> int:
+    conn = _conn()
+    result = campaign.run(
+        conn, args.ident, steps=args.steps, autonomous=args.autonomous,
+        fill=args.fill, timeout=args.timeout, budget_tokens=args.max_tokens,
+    )
+    print(json.dumps(result, ensure_ascii=False, indent=2))
+    return 0 if result.get("ok") else 2
+
+
 def cmd_novelty(args: argparse.Namespace) -> int:
     conn = _conn()
     try:
@@ -1528,6 +1566,31 @@ def build_parser() -> argparse.ArgumentParser:
     pl.add_argument("--limit", type=int, default=50)
     pl.add_argument("--json", action="store_true")
     pl.set_defaults(func=cmd_plans)
+
+    cs = sub.add_parser("campaign-start", help="让 LLM 基于 KB 生成研究 campaign")
+    cs.add_argument("--title", required=True)
+    cs.add_argument("--goal", required=True)
+    cs.add_argument("--steps", type=int, default=3)
+    cs.add_argument("--timeout", type=float, default=180.0)
+    cs.add_argument("--budget-tokens", type=int, default=12000)
+    cs.set_defaults(func=cmd_campaign_start)
+
+    cl = sub.add_parser("campaign-list", help="列出研究 campaign")
+    cl.add_argument("--json", action="store_true")
+    cl.set_defaults(func=cmd_campaign_list)
+
+    csh = sub.add_parser("campaign-show", help="查看研究 campaign 状态")
+    csh.add_argument("ident")
+    csh.set_defaults(func=cmd_campaign_show)
+
+    cr = sub.add_parser("campaign-run", help="执行 campaign 的下一步")
+    cr.add_argument("ident")
+    cr.add_argument("--steps", type=int, default=1)
+    cr.add_argument("--autonomous", action="store_true", help="自动批准 campaign 计划（仍需显式开启）")
+    cr.add_argument("--fill", action="store_true", help="needs_model 步骤自动 scaffold + plan-fill")
+    cr.add_argument("--timeout", type=float, default=90.0)
+    cr.add_argument("--max-tokens", type=int, default=12000)
+    cr.set_defaults(func=cmd_campaign_run)
 
     pa = sub.add_parser("plan-add", help="人工添加一个结构化研究计划")
     pa.add_argument("--title", required=True)

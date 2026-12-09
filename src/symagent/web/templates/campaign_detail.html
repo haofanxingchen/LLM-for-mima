@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+{% block title %}{{ campaign.title }} · Campaign{% endblock %}
+{% block content %}
+<p class="small muted"><a href="{{ url_for('campaigns_page') }}">Campaign</a> / {{ campaign.slug }}</p>
+<h1>{{ campaign.title }}</h1>
+<p><span class="badge {{ 'good' if campaign.status == 'done' else 'warn' }}">{{ campaign.status }}</span></p>
+<p>{{ campaign.brief }}</p>
+
+<div class="card">
+  <div class="kv">
+    <div>目标</div><div>{{ campaign.goal }}</div>
+    <div>缺口</div><div>{{ campaign.gap }}</div>
+    <div>已知</div><div>{{ campaign.known | join('；') }}</div>
+    <div>风险</div><div>{{ campaign.risks | join('；') }}</div>
+  </div>
+</div>
+
+<h2>步骤</h2>
+<div class="table-wrap">
+  <table>
+    <thead><tr><th>计划</th><th>标题</th><th>类型</th><th>状态</th><th>原因</th></tr></thead>
+    <tbody>
+    {% for s in steps %}
+      <tr>
+        <td>{% if s.plan %}<a href="{{ url_for('plan_detail', ident=s.plan.id) }}">#{{ s.plan.id }}</a>{% else %}#{{ s.plan_id }}{% endif %}</td>
+        <td>{{ s.title }}</td>
+        <td>{{ s.kind }}</td>
+        <td>{% if s.plan %}<span class="badge {{ 'good' if s.plan.status == 'done' else 'warn' }}">{{ s.plan.status }}</span>{% else %}-{% endif %}</td>
+        <td class="small">{{ s.why }}</td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+
+<h2>历史 / LLM reflection</h2>
+{% if campaign.history %}
+<div class="table-wrap">
+  <table>
+    <thead><tr><th>时间</th><th>计划</th><th>结果</th><th>novelty</th><th>决定</th></tr></thead>
+    <tbody>
+    {% for h in campaign.history|reverse %}
+      <tr>
+        <td class="small">{{ h.time }}</td>
+        <td>#{{ h.plan_id }}</td>
+        <td>{{ h.result_status }} / ok={{ h.ok }}</td>
+        <td>{{ h.novelty_risk or '-' }}</td>
+        <td>{{ (h.reflection or {}).get('decision', '-') }}</td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% else %}<p class="muted">还没有执行历史。</p>{% endif %}
+{% endblock %}

@@ -75,6 +75,12 @@ def test_workspace_script_plan_records_evidence(tmp_path, monkeypatch):
     conn.close()
 
 
+def test_merge_timeout_caps_spec_timeout():
+    assert plans._merge_timeout({"timeout": 600}, 60) == 60
+    assert plans._merge_timeout({"timeout": 20}, 60) == 20
+    assert plans._merge_timeout({}, 60) == 60
+
+
 def test_validate_plan_spec_rejects_impossible_combinations():
     assert plans.validate_plan_spec(
         {"type": "hull", "cipher": "present", "rounds": 4, "method": "linear"}
@@ -118,6 +124,29 @@ def test_generated_code_guard_blocks_secret_reads():
     assert plans._generated_code_safe("import os\nprint(os.getenv('X'))\n") is False
     assert "forbidden API: open" in plans._generated_code_issue("open('x')\n")
     assert "forbidden import: subprocess" in plans._generated_code_issue("import subprocess\n")
+
+
+def test_plan_run_marks_partial_experiment_partial(monkeypatch, tmp_path):
+    conn = init_db(tmp_path / "test.sqlite3")
+    plan = plans.create_plan(
+        conn,
+        "Partial research",
+        {"type": "research", "cipher": "sm4", "method": "differential",
+         "max_rounds": 8, "timeout": 60},
+        source="human",
+    )
+    exp = pipeline.create_experiment(conn, "sm4", "differential", 8)
+
+    def fake_run(conn, *args, **kwargs):
+        return {"id": exp["id"], "slug": exp["slug"], "status": "partial",
+                "best_result": {"rounds": 4, "probability_log2": -6.0}}
+
+    monkeypatch.setattr(pipeline, "run_experiment", fake_run)
+    result = plans.run_plan(conn, str(plan["id"]))
+    assert result["ok"] is False
+    assert result["status"] == "partial"
+    assert plans.get_plan(conn, str(plan["id"]))["status"] == "partial"
+    conn.close()
 
 
 def test_fill_plan_requires_llm_approval(tmp_path):

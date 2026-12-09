@@ -5,7 +5,7 @@ from typing import Any, Dict
 
 from flask import Flask, abort, flash, g, jsonify, redirect, render_template, request, url_for
 
-from .. import evidence as evidence_lib, kb, literature as literature_lib, novelty as novelty_lib, plans as plans_lib, usage as usage_lib
+from .. import campaign as campaign_lib, evidence as evidence_lib, kb, literature as literature_lib, novelty as novelty_lib, plans as plans_lib, usage as usage_lib
 from ..analysis.registry import methods
 from ..config import ROOT, load_config
 from ..db import connect, init_db, jload, query
@@ -287,6 +287,25 @@ def create_app() -> Flask:
         if not path.exists():
             abort(404)
         return render_template("report.html", exp=exp, markdown=path.read_text(encoding="utf-8"))
+
+    @app.route("/campaigns")
+    def campaigns_page():
+        rows = campaign_lib.list_campaigns()
+        return render_template("campaigns.html", campaigns=rows)
+
+    @app.route("/campaigns/<ident>")
+    def campaign_detail(ident: str):
+        row = campaign_lib.get_campaign(ident)
+        if not row:
+            abort(404)
+        campaign_plans = plans_lib.list_plans(get_db(), limit=200)
+        plan_map = {p["id"]: p for p in campaign_plans}
+        steps = []
+        for step in row.get("steps", []):
+            item = dict(step)
+            item["plan"] = plan_map.get(int(step.get("plan_id")))
+            steps.append(item)
+        return render_template("campaign_detail.html", campaign=row, steps=steps)
 
     @app.route("/plans")
     def plans_page():

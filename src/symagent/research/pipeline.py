@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import json
 import sqlite3
+import time
 from pathlib import Path
 from typing import Any, Dict, List, Optional
 
@@ -108,7 +109,8 @@ def run_experiment(conn: sqlite3.Connection, cipher_slug: str, method: str = "di
                    variant: Optional[str] = None, name: Optional[str] = None,
                    verbose: int = 0, engine: str = "auto",
                    config_extra: Optional[Dict[str, Any]] = None,
-                   plan_id: Optional[int] = None) -> Dict[str, Any]:
+                   plan_id: Optional[int] = None,
+                   deadline: Optional[float] = None) -> Dict[str, Any]:
     cfg = load_config()
     if not variant and cipher_slug.lower() == "speck":
         variant = "SPECK32/64"
@@ -139,13 +141,23 @@ def run_experiment(conn: sqlite3.Connection, cipher_slug: str, method: str = "di
     stop_reason = ""
 
     for r in range(1, max_rounds + 1):
-        record_event(conn, exp_id, "executor", f"开始搜索 {r} 轮差分特征（timeout={timeout}s）")
+        if deadline is not None and time.monotonic() >= deadline:
+            stop_reason = "total time budget reached"
+            record_event(conn, exp_id, "executor", stop_reason)
+            conn.commit()
+            break
+        round_timeout = timeout
+        if deadline is not None:
+            round_timeout = max(1.0, min(timeout, deadline - time.monotonic()))
+        record_event(conn, exp_id, "executor",
+                     f"开始搜索 {r} 轮差分特征（timeout={round_timeout:.1f}s）")
         conn.commit()
         try:
             extra = {"verbose": verbose, "engine": engine}
             if cipher_slug.lower() in ("speck", "simon"):
                 extra["variant"] = variant
-            result = run_search(cipher_slug, method, r, objective=objective, timeout=timeout, **extra)
+            result = run_search(cipher_slug, method, r, objective=objective,
+                                timeout=round_timeout, **extra)
         except NotImplementedError as exc:
             record_event(conn, exp_id, "executor", str(exc))
             stop_reason = str(exc)
@@ -245,7 +257,18 @@ def run_experiment(conn: sqlite3.Connection, cipher_slug: str, method: str = "di
 
     benchmark = _benchmark_comparison(conn, cipher_slug, method, best.get("rounds") if best else None, variant=variant)
     finished = utcnow()
-    status = "completed" if best else "no_result"
+    attempted_rounds = len(runs)
+    if best:
+        best["attempted_rounds"] = attempted_rounds
+    if best and attempted_rounds >= max_rounds:
+        status = "completed"
+    elif best:
+        status = "partial"
+        stop_reason = (stop_reason + "; " if stop_reason else "") + (
+            f"only {attempted_rounds}/{max_rounds} rounds completed"
+        )
+    else:
+        status = "no_result"
     conn.execute(
         "UPDATE experiments SET status=?, finished_at=?, best_result_json=?, benchmark_json=?, notes=? WHERE id=?",
         (status, finished, jdump(best) if best else None, jdump(benchmark), stop_reason, exp_id),

@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block title %}研究 Campaign · {{ platform_name }}{% endblock %}
+{% block content %}
+<h1>LLM + KB 研究 Campaign</h1>
+<p class="muted">LLM 读知识库和最近实验，生成结构化步骤；平台执行、扫重复风险，再把结果反馈给 LLM 决定下一步。</p>
+
+<div class="table-wrap">
+  <table>
+    <thead><tr><th>ID</th><th>状态</th><th>标题</th><th>步骤</th><th>创建时间</th></tr></thead>
+    <tbody>
+    {% for c in campaigns %}
+      <tr>
+        <td><a href="{{ url_for('campaign_detail', ident=c.slug) }}">{{ c.id }}</a></td>
+        <td><span class="badge {{ 'good' if c.status == 'done' else 'warn' if c.status == 'active' else 'info' }}">{{ c.status }}</span></td>
+        <td><a href="{{ url_for('campaign_detail', ident=c.slug) }}">{{ c.title }}</a></td>
+        <td>{{ c.steps|length }}</td>
+        <td class="small muted">{{ c.created_at }}</td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% if not campaigns %}<div class="card"><p>还没有 campaign。运行 <code>symagent campaign-start ...</code> 创建。</p></div>{% endif %}
+{% endblock %}

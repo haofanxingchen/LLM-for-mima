@@ -140,7 +140,7 @@ def reject_plan(conn: sqlite3.Connection, ident: str, reason: str = "") -> Dict[
 
 
 def _merge_timeout(spec: Dict[str, Any], timeout: float) -> float:
-    return float(spec.get("timeout", timeout))
+    return min(float(spec.get("timeout", timeout)), float(timeout))
 
 
 RESEARCH_CIPHERS = {"present", "gift", "speck", "simon", "sm4"}
@@ -237,7 +237,7 @@ def _sync_parent_status(conn: sqlite3.Connection, plan: Dict[str, Any],
 
 
 def run_plan(conn: sqlite3.Connection, ident: str, timeout: float = 60.0,
-             force: bool = False) -> Dict[str, Any]:
+             force: bool = False, max_seconds: Optional[float] = None) -> Dict[str, Any]:
     plan = get_plan(conn, ident)
     if not plan:
         raise ValueError(f"plan not found: {ident}")
@@ -266,6 +266,7 @@ def run_plan(conn: sqlite3.Connection, ident: str, timeout: float = 60.0,
         return {"ok": False, "status": "needs_model", "plan": get_plan(conn, str(plan["id"]))}
 
     if ptype == "research":
+        deadline = time.monotonic() + max_seconds if max_seconds and max_seconds > 0 else None
         exp = pipeline.run_experiment(
             conn,
             spec.get("cipher", "present"),
@@ -276,18 +277,22 @@ def run_plan(conn: sqlite3.Connection, ident: str, timeout: float = 60.0,
             engine=spec.get("engine", "auto"),
             variant=spec.get("variant"),
             plan_id=int(plan["id"]),
+            deadline=deadline,
         )
         experiment_id = int(exp["id"])
         result = {"experiment": exp["slug"], "best": exp.get("best_result"), "status": exp["status"]}
     elif ptype in ("hull", "linear_hull"):
         hull_method = "linear" if ptype == "linear_hull" else str(spec.get("method") or "differential")
+        hull_timeout = _merge_timeout(spec, timeout)
+        if max_seconds and max_seconds > 0:
+            hull_timeout = min(hull_timeout, float(max_seconds))
         exp = pipeline.run_hull_experiment(
             conn,
             spec.get("cipher", "present"),
             method=hull_method,
             rounds=int(spec["rounds"]),
             max_trails=int(spec.get("max_trails", 4)),
-            timeout=_merge_timeout(spec, timeout),
+            timeout=hull_timeout,
             plan_id=int(plan["id"]),
         )
         experiment_id = int(exp["id"])
@@ -401,9 +406,19 @@ def run_plan(conn: sqlite3.Connection, ident: str, timeout: float = 60.0,
         conn.commit()
         return {"ok": False, "status": "unsupported", "plan": get_plan(conn, str(plan["id"]))}
 
+    experiment_status = result.get("status") if isinstance(result, dict) else None
+    if experiment_status == "completed":
+        plan_status = "done"
+    elif experiment_status == "partial":
+        plan_status = "partial"
+    elif experiment_status in ("no_result", "failed", "timeout"):
+        plan_status = "failed"
+    else:
+        plan_status = "failed"
+    ok = plan_status == "done"
     conn.execute(
         "UPDATE plans SET status=?, experiment_id=?, updated_at=CURRENT_TIMESTAMP WHERE id=?",
-        ("done", experiment_id, plan["id"]),
+        (plan_status, experiment_id, plan["id"]),
     )
     conn.commit()
     best = (result.get("best") or {}) if isinstance(result, dict) else {}
@@ -426,7 +441,7 @@ def run_plan(conn: sqlite3.Connection, ident: str, timeout: float = 60.0,
         experiment_id=experiment_id,
         plan_id=int(plan["id"]),
     )
-    return {"ok": True, "status": "done", "proxy": bool(spec.get("proxy")),
+    return {"ok": ok, "status": plan_status, "proxy": bool(spec.get("proxy")),
             "result": result, "plan": get_plan(conn, str(plan["id"]))}
 
 

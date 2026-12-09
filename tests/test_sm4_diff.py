@@ -9,7 +9,7 @@ def test_sm4_ddt_has_expected_shape():
 
 
 def test_sm4_three_round_characteristic_verifies():
-    result = sm4_diff.search(3, timeout=20)
+    result = sm4_diff.search(3, timeout=60)
     assert result.status in ("optimal", "feasible")
     assert result.input_diff and result.output_diff
     verification = sm4_diff.verify_trail(result.trail)

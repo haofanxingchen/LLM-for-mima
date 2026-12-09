@@ -23,13 +23,13 @@ papers         190
 attacks        136
 code_templates 26
 test_vectors   48
-tasks          113
+tasks          115
 verified ciphers 15
 verified vectors 48
 
 backends: 4/17 available, 4 implemented
 validate: 0 errors, 55 warnings
-latest experiment: #45 simon-differential-hull-... 8 轮 gap≈0.4595 bit; SM4 #37
+latest experiment: #47 sm4-differential-... status=partial 4/8 rounds (campaign budget); SIMON #45
 ```
 
 一键查看：
@@ -51,7 +51,7 @@ chcp 65001
 | 标准/规范 | `kb/standards/standards.yaml` | 38 条（FIPS/GB/ISO/RFC/3GPP/eSTREAM/设计规范） |
 | 最佳攻击基准 | `kb/benchmarks/collected.yaml` | 136 条；81 条已核验 |
 | 自动化代码模板 | `kb/code/templates.yaml` | 26 条（CryptoSMT/CLAASP/PySAT/Datasette/Zotero/AlphaEvolve/URCA 等） |
-| 任务看板 | `kb/tasks.yaml` | 113 项 |
+| 任务看板 | `kb/tasks.yaml` | 115 项 |
 
 ### 3.2 参考算法实现
 
@@ -192,6 +192,21 @@ PRESENT 4 轮 linear-hull: medium（命中 2024 PRESENT 线性密钥恢复）
 
 结论：当前候选只能写平台复现/基线/方法验证，不能写“新攻击/首次”。
 
+### 3.4.1 LLM + KB Campaign
+
+`campaign-start` 让 LLM 读 KB/最近实验，生成 2-4 个结构化步骤；`campaign-run --autonomous` 显式批准并执行 campaign 计划，自动做 novelty 扫描，再让 LLM reflection 决定继续/停止/新增诊断步骤。
+
+实测：
+
+```text
+campaign SM4 clustering gap search
+steps: #12 research 5-8 轮、#13 needs_model hull、#14 needs_model hull 扩展
+#12 在 120s 预算内只完成 4/8 轮
+平台标 partial，LLM 发现异常并自动提出诊断 #15
+```
+
+边界：llm 计划仍默认 proposed；`--autonomous` 需要显式开启；partial 不能写成 done。
+
 ### 3.5 交互层
 
 - **CLI**：`symagent`（见第 5 节）
@@ -222,7 +237,7 @@ symagent/
 │  │  └─ github.yaml             # GitHub 仓库候选
 │  ├─ benchmarks/collected.yaml  # 136 条攻击记录
 │  ├─ code/templates.yaml        # 26 个代码/工具模板
-│  └─ tasks.yaml                 # 113 项任务
+│  └─ tasks.yaml                 # 115 项任务
 ├─ src/symagent/
 │  ├─ ciphers/                   # AES/DES/SM4/SPECK/SIMON/PRESENT/TEA/XTEA/Hash
 │  ├─ literature.py              # 用户加论文 + ePrint/GitHub 自动更新
@@ -272,6 +287,7 @@ symagent/
 | `docs/gpu.md` | GPU 适用边界、GIFT 差分采样与实测结果 |
 | `docs/experiments-summary.md` | 由数据库生成的实验最佳结果汇总 |
 | `docs/novelty.md` | 多源重复风险扫描、风险标签与人工核对清单 |
+| `docs/campaigns.md` | LLM+KB campaign、reflection、partial 语义与自主执行边界 |
 | `docs/results-summary.md` | 可写成果、不可声称结论、论文题目建议 |
 | `docs/related-platforms.md` | 同方向平台/成果对比 |
 | `docs/integrations.md` | Datasette/Zotero/arxiv/CLAASP 接入 |
@@ -301,6 +317,9 @@ chcp 65001
 .\scripts\dev.ps1 explore --live --limit 12 --run-pilot 1
 .\scripts\dev.ps1 loop --limit 20 --run-pilots 1 --hybrid
 .\scripts\dev.ps1 loop --limit 5 --run-pilots 0 --no-fallback --run-approved 1
+.\scripts\dev.ps1 campaign-start --title "SM4 gap" --goal "寻找未覆盖的 clustering 结构" --steps 3
+.\scripts\dev.ps1 campaign-list
+.\scripts\dev.ps1 campaign-run <slug> --autonomous --steps 1 --timeout 120
 # 手动 worker 可选；默认不后台跑
 .\scripts\autonomy_worker.ps1 -Hours 5 -IntervalMinutes 30
 .\scripts\dev.ps1 llm

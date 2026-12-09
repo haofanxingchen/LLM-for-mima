@@ -1,0 +1,460 @@
+"""LLM + KB research campaigns.
+
+A campaign is a small, persistent research agenda:
+- the LLM reads the local KB, recent experiments and a user goal;
+- it proposes 2-4 concrete steps with structured platform specs;
+- the platform executes steps and feeds results + novelty scans back to the LLM;
+- the LLM decides whether to continue, stop, or add one bounded next step.
+
+This is deliberately not "LLM directly edits src/": every step is a plan or a
+workspace model executed through the existing plan/evidence pipeline.
+"""
+
+from __future__ import annotations
+
+import datetime as dt
+import json
+import re
+import sqlite3
+from pathlib import Path
+from typing import Any, Dict, List, Optional
+
+import yaml
+
+from . import kb, novelty, plans, usage
+from .agent.llm import LLMClient, LLMError
+from .ciphers import supported
+from .config import KB_DIR, load_config
+from .db import init_db, query
+from .research import pipeline
+
+STORE = KB_DIR / "exploration" / "campaigns.yaml"
+
+CAMPAIGN_PROMPT = """你是 SymAgent 的研究主任（research director）。
+你只输出 JSON，不输出 Markdown。你要把一个研究目标拆成 2-4 个可被平台执行的步骤。
+
+硬约束：
+- 不得声称“首次/新颖”；novelty 只能写“需查文献确认”。
+- 只能用平台已实现的能力：
+  research: {type, cipher(present/gift/simon/sm4/speck), method(differential/linear), max_rounds(1..12), engine(auto/sat/cpsat/milp/arx-dp-beam), timeout}
+  hull: {type, cipher(present/gift/simon), rounds(1..8), max_trails(1..50), timeout}
+  linear_hull: {type, cipher(present/gift), rounds(1..8), max_trails(1..50), timeout}
+  sample: {type, cipher:gift, rounds(1..12), input_diff, output_diff, samples}
+  needs_model: {type:needs_model, model_to_build:"..."}
+- 每一步必须有为什么做、成功标准、停止条件。
+- 不要重复 recent_experiments 中已经完成且没有新参数的实验。
+- 如果只是基线/复现，明确写 “baseline”，不要包装成新结果。
+- 优先选择能产生可复核数值的研究问题；不确定时先给 needs_model 的最小 pilot。
+- 最多 4 步，步骤要能在单机几分钟到几十分钟内完成。
+
+JSON:
+{
+  "brief": "一句话研究问题",
+  "known": ["本地 KB 中已知的 1-3 条事实"],
+  "gap": "当前真正缺的是什么",
+  "steps": [
+    {
+      "title": "...",
+      "why": "...",
+      "kind": "research|hull|linear_hull|sample|needs_model",
+      "spec": {"type": "..."},
+      "success_criteria": "...",
+      "stop_condition": "..."
+    }
+  ],
+  "risks": ["..."]
+}"""
+
+REFLECT_PROMPT = """你是 SymAgent 的研究主任。根据刚执行的计划和结果，判断下一步。
+只输出 JSON：
+{
+  "assessment": "结果说明什么、不能说明什么",
+  "novelty": "与已有文献/基准相比的风险，不得声称新颖",
+  "decision": "continue|stop|needs_human",
+  "next_step": null 或 {
+    "title": "...",
+    "why": "...",
+    "kind": "research|hull|linear_hull|sample|needs_model",
+    "spec": {"type": "..."},
+    "success_criteria": "...",
+    "stop_condition": "..."
+  }
+}
+如果结果失败，优先判断是模型问题、参数问题还是文献已覆盖；不要为了继续而继续。"""
+
+
+def _slug(text: str) -> str:
+    value = re.sub(r"[^0-9A-Za-z\u4e00-\u9fff]+", "-", text.lower()).strip("-")
+    return value[:60] or "campaign"
+
+
+def _load() -> List[Dict[str, Any]]:
+    if not STORE.exists():
+        return []
+    data = yaml.safe_load(STORE.read_text(encoding="utf-8")) or {}
+    return data.get("campaigns", [])
+
+
+def _save(items: List[Dict[str, Any]]) -> None:
+    STORE.parent.mkdir(parents=True, exist_ok=True)
+    STORE.write_text(
+        yaml.safe_dump({"campaigns": items}, allow_unicode=True, sort_keys=False),
+        encoding="utf-8",
+    )
+
+
+def list_campaigns() -> List[Dict[str, Any]]:
+    return _load()
+
+
+def get_campaign(ident: str) -> Optional[Dict[str, Any]]:
+    for item in _load():
+        if str(item.get("id")) == str(ident) or item.get("slug") == ident:
+            return item
+    return None
+
+
+def _campaign_plans(conn: sqlite3.Connection, campaign: Dict[str, Any]) -> List[Dict[str, Any]]:
+    rows = query(
+        conn,
+        "SELECT * FROM plans WHERE hypothesis_key=? ORDER BY id",
+        (campaign["slug"],),
+    )
+    out = []
+    for row in rows:
+        item = dict(row)
+        item["spec"] = json.loads(item.get("spec_json") or "{}")
+        out.append(item)
+    return out
+
+
+def _context(conn: sqlite3.Connection, goal: str) -> Dict[str, Any]:
+    papers = kb.search(conn, goal, limit=8)
+    recent = pipeline.list_experiments(conn, 8)
+    summary = pipeline.experiment_summary(conn)
+    attack_rows = query(
+        conn,
+        "SELECT cipher_slug,attack_type,MAX(COALESCE(distinguisher_rounds,rounds_broken)) AS rounds "
+        "FROM attacks WHERE verified=1 GROUP BY cipher_slug,attack_type "
+        "ORDER BY cipher_slug,attack_type LIMIT 40",
+    )
+    return {
+        "goal": goal,
+        "supported_ciphers": sorted(supported()),
+        "kb_search": {
+            key: [
+                {"slug": r.get("slug"), "title": r.get("title") or r.get("name"),
+                 "snippet": (r.get("snippet") or "")[:300]}
+                for r in rows[:4]
+            ]
+            for key, rows in papers.items()
+        },
+        "recent_experiments": [
+            {
+                "slug": e.get("slug"),
+                "cipher": e.get("cipher_slug"),
+                "method": e.get("method"),
+                "status": e.get("status"),
+                "best": {
+                    "rounds": (e.get("best_result") or {}).get("rounds"),
+                    "probability_log2": (e.get("best_result") or {}).get("probability_log2"),
+                    "gap_log2": (e.get("best_result") or {}).get("gap_log2"),
+                },
+            }
+            for e in recent
+        ],
+        "experiment_summary": summary[:12],
+        "verified_attack_summary": [dict(r) for r in attack_rows],
+    }
+
+
+def _validate_step(step: Dict[str, Any]) -> Dict[str, Any]:
+    spec = dict(step.get("spec") or {})
+    if not spec:
+        raise ValueError("step.spec is required")
+    if spec.get("type") == "needs_model" or step.get("kind") == "needs_model":
+        spec = {"type": "needs_model",
+                "model_to_build": spec.get("model_to_build") or step.get("model_to_build") or ""}
+        if not str(spec["model_to_build"]).strip():
+            raise ValueError("needs_model requires model_to_build")
+    else:
+        spec = plans.validate_plan_spec(spec)
+    if spec.get("type") == "linear_hull" and spec.get("cipher") not in ("present", "gift"):
+        raise ValueError("linear_hull only supports present/gift")
+    if "timeout" in spec:
+        spec["timeout"] = min(float(spec["timeout"]), 120.0)
+    return spec
+
+
+def start(conn: sqlite3.Connection, title: str, goal: str, steps: int = 3,
+          timeout: float = 180.0, budget_tokens: int = 12000) -> Dict[str, Any]:
+    cfg = load_config()
+    llm = cfg.get("llm", {})
+    if not (llm.get("api_key") and llm.get("model")):
+        return {"ok": False, "error": "LLM not configured"}
+    context = _context(conn, goal)
+    client = LLMClient(llm.get("base_url", ""), llm.get("api_key", ""),
+                       llm.get("model", ""), timeout=int(timeout))
+    try:
+        data = client.chat(
+            [{"role": "system", "content": CAMPAIGN_PROMPT},
+             {"role": "user", "content": json.dumps(context, ensure_ascii=False)}],
+            temperature=0.2,
+            max_tokens=min(int(llm.get("max_tokens", 4096)), max(512, budget_tokens)),
+        )
+    except LLMError as exc:
+        return {"ok": False, "error": str(exc)}
+    usage.record_usage(conn, llm.get("provider"), llm.get("model"), "campaign_plan", data)
+    text = ((data.get("choices") or [{}])[0].get("message") or {}).get("content", "")
+    text = text.strip()
+    if text.startswith("```"):
+        text = text.strip("`")
+        if text.startswith("json"):
+            text = text[4:].strip()
+    try:
+        brief = json.loads(text)
+    except json.JSONDecodeError:
+        return {"ok": False, "error": "LLM returned non-JSON", "raw": text[:2000]}
+
+    raw_steps = (brief.get("steps") or [])[:max(1, min(int(steps), 4))]
+    if not raw_steps:
+        return {"ok": False, "error": "LLM returned no steps", "brief": brief}
+    stamp = dt.datetime.now().strftime("%Y%m%d%H%M%S")
+    campaign = {
+        "id": stamp,
+        "slug": f"campaign-{stamp}-{_slug(title)}",
+        "title": title,
+        "goal": goal,
+        "status": "active",
+        "created_at": dt.datetime.now().isoformat(timespec="seconds"),
+        "brief": brief.get("brief") or goal,
+        "known": brief.get("known") or [],
+        "gap": brief.get("gap") or "",
+        "risks": brief.get("risks") or [],
+        "steps": [],
+        "history": [],
+    }
+    created = []
+    rejected = []
+    for step in raw_steps:
+        try:
+            spec = _validate_step(step)
+            kind = spec.get("type")
+        except ValueError as exc:
+            rejected.append({"title": step.get("title"), "error": str(exc)})
+            continue
+        notes = (
+            f"campaign: {campaign['slug']}\n"
+            f"why: {step.get('why', '')}\n"
+            f"success: {step.get('success_criteria', '')}\n"
+            f"stop: {step.get('stop_condition', '')}"
+        )
+        row = plans.create_plan(
+            conn,
+            step.get("title") or "Campaign step",
+            spec,
+            source="campaign",
+            hypothesis_key=campaign["slug"],
+            notes=notes,
+            validate=True,
+        )
+        created.append(row)
+        campaign["steps"].append({
+            "plan_id": row["id"],
+            "title": row.get("title"),
+            "kind": kind,
+            "why": step.get("why"),
+            "success_criteria": step.get("success_criteria"),
+            "stop_condition": step.get("stop_condition"),
+        })
+    if not created:
+        return {"ok": False, "error": "no valid campaign step", "rejected": rejected, "brief": brief}
+    campaign["rejected_steps"] = rejected
+    items = _load()
+    items.append(campaign)
+    _save(items)
+    return {"ok": True, "campaign": campaign, "plans": created, "rejected": rejected}
+
+
+def _next_plan(conn: sqlite3.Connection, campaign: Dict[str, Any]) -> Optional[Dict[str, Any]]:
+    ids = [int(s["plan_id"]) for s in campaign.get("steps", [])]
+    if not ids:
+        return None
+    placeholders = ",".join("?" for _ in ids)
+    rows = query(
+        conn,
+        f"SELECT * FROM plans WHERE id IN ({placeholders}) "
+        f"AND status NOT IN ('done','failed','partial','rejected','blocked','scaffolded','filled') "
+        f"ORDER BY id LIMIT 1",
+        ids,
+    )
+    if not rows:
+        return None
+    item = dict(rows[0])
+    item["spec"] = json.loads(item.get("spec_json") or "{}")
+    return item
+
+
+def _reflect(conn: sqlite3.Connection, campaign: Dict[str, Any], plan: Dict[str, Any],
+             result: Dict[str, Any], novelty_result: Optional[Dict[str, Any]],
+             timeout: float = 120.0, budget_tokens: int = 6000) -> Optional[Dict[str, Any]]:
+    cfg = load_config()
+    llm = cfg.get("llm", {})
+    if not (llm.get("api_key") and llm.get("model")):
+        return None
+    context = {
+        "campaign": {
+            "brief": campaign.get("brief"),
+            "gap": campaign.get("gap"),
+            "known": campaign.get("known"),
+            "steps": campaign.get("steps"),
+            "history_tail": campaign.get("history", [])[-3:],
+        },
+        "plan": {
+            "id": plan.get("id"),
+            "title": plan.get("title"),
+            "kind": plan.get("kind"),
+            "spec": plan.get("spec"),
+            "notes": plan.get("notes"),
+        },
+        "result": result,
+        "novelty": novelty_result,
+    }
+    client = LLMClient(llm.get("base_url", ""), llm.get("api_key", ""),
+                       llm.get("model", ""), timeout=int(timeout))
+    try:
+        data = client.chat(
+            [{"role": "system", "content": REFLECT_PROMPT},
+             {"role": "user", "content": json.dumps(context, ensure_ascii=False)}],
+            temperature=0.2,
+            max_tokens=min(int(llm.get("max_tokens", 4096)), max(512, budget_tokens)),
+        )
+    except LLMError:
+        return None
+    usage.record_usage(conn, llm.get("provider"), llm.get("model"), "campaign_reflect", data)
+    text = ((data.get("choices") or [{}])[0].get("message") or {}).get("content", "")
+    text = text.strip()
+    if text.startswith("```"):
+        text = text.strip("`")
+        if text.startswith("json"):
+            text = text[4:].strip()
+    try:
+        return json.loads(text)
+    except json.JSONDecodeError:
+        return {"assessment": "LLM reflection was not valid JSON", "raw": text[:2000],
+                "decision": "needs_human", "next_step": None}
+
+
+def run_step(conn: sqlite3.Connection, ident: str, autonomous: bool = False,
+             fill: bool = False, timeout: float = 90.0,
+             budget_tokens: int = 8000) -> Dict[str, Any]:
+    campaign = get_campaign(ident)
+    if not campaign:
+        return {"ok": False, "error": f"campaign not found: {ident}"}
+    plan = _next_plan(conn, campaign)
+    if not plan:
+        campaign["status"] = "done"
+        _save([c if c["slug"] != campaign["slug"] else campaign for c in _load()])
+        return {"ok": True, "status": "done", "campaign": campaign, "message": "no active steps"}
+    if plan.get("status") == "proposed" and autonomous:
+        plans.approve_plan(conn, str(plan["id"]))
+        plan = plans.get_plan(conn, str(plan["id"])) or plan
+    elif plan.get("status") == "proposed":
+        return {"ok": False, "status": "needs_approval", "plan": plan,
+                "message": "run with --autonomous to approve campaign steps"}
+    if plan.get("kind") == "needs_model":
+        scaffold = plans.scaffold_plan(conn, str(plan["id"]))
+        if fill and scaffold.get("run_plan_id"):
+            result = plans.fill_plan(
+                conn, str(plan["id"]), run=True, attempts=2, timeout=timeout,
+                max_seconds=max(60, timeout), max_total_tokens=budget_tokens,
+            )
+        else:
+            result = {"ok": True, "status": "scaffolded", "scaffold": scaffold}
+            child = plans.get_plan(conn, str(scaffold.get("run_plan_id"))) if scaffold.get("run_plan_id") else None
+            if child:
+                campaign["steps"].append({
+                    "plan_id": child["id"],
+                    "title": child.get("title"),
+                    "kind": child.get("kind"),
+                    "why": "auto-created workspace model run",
+                    "success_criteria": "JSON contract ok + verification.ok",
+                    "stop_condition": "failed/timeout",
+                })
+    else:
+        result = plans.run_plan(conn, str(plan["id"]), timeout=timeout,
+                                max_seconds=timeout)
+    novelty_result = None
+    plan_after = plans.get_plan(conn, str(plan["id"])) or {}
+    exp_id = plan_after.get("experiment_id")
+    if exp_id:
+        try:
+            novelty_result = novelty.scan(conn, str(exp_id))
+        except Exception as exc:
+            novelty_result = {"ok": False, "error": str(exc)}
+    reflection = _reflect(conn, campaign, plan, result, novelty_result,
+                          timeout=timeout, budget_tokens=budget_tokens)
+    if reflection and reflection.get("next_step"):
+        try:
+            spec = _validate_step(reflection["next_step"])
+            row = plans.create_plan(
+                conn,
+                reflection["next_step"].get("title") or "Campaign follow-up",
+                spec,
+                source="campaign",
+                hypothesis_key=campaign["slug"],
+                notes=(f"campaign follow-up: {reflection['next_step'].get('why', '')}\n"
+                       f"success: {reflection['next_step'].get('success_criteria', '')}"),
+                validate=True,
+            )
+            campaign["steps"].append({
+                "plan_id": row["id"],
+                "title": row.get("title"),
+                "kind": spec.get("type"),
+                "why": reflection["next_step"].get("why"),
+                "success_criteria": reflection["next_step"].get("success_criteria"),
+                "stop_condition": reflection["next_step"].get("stop_condition"),
+            })
+            reflection["created_plan_id"] = row["id"]
+        except Exception as exc:
+            reflection["rejected_next_step"] = str(exc)
+    campaign["history"].append({
+        "time": dt.datetime.now().isoformat(timespec="seconds"),
+        "plan_id": plan["id"],
+        "title": plan.get("title"),
+        "result_status": result.get("status"),
+        "ok": result.get("ok"),
+        "novelty_risk": (novelty_result or {}).get("novelty_risk"),
+        "reflection": reflection,
+    })
+    if reflection and reflection.get("decision") == "stop":
+        campaign["status"] = "done"
+    elif not _next_plan(conn, campaign):
+        campaign["status"] = "done"
+    else:
+        campaign["status"] = "active"
+    items = _load()
+    _save([campaign if c["slug"] == campaign["slug"] else c for c in items])
+    return {"ok": bool(result.get("ok")), "campaign": campaign, "plan": plan,
+            "result": result, "novelty": novelty_result, "reflection": reflection}
+
+
+def run(conn: sqlite3.Connection, ident: str, steps: int = 2, autonomous: bool = False,
+        fill: bool = False, timeout: float = 90.0,
+        budget_tokens: int = 12000) -> Dict[str, Any]:
+    results = []
+    spent = 0
+    for _ in range(max(1, min(int(steps), 6))):
+        step = run_step(conn, ident, autonomous=autonomous, fill=fill,
+                        timeout=timeout, budget_tokens=max(1000, budget_tokens - spent))
+        results.append(step)
+        # Approximate token accounting from the persisted usage table.
+        row = query(conn, "SELECT COALESCE(SUM(total_tokens),0) AS n FROM llm_usage")[0]
+        spent = int(row["n"] or 0)
+        if not step.get("ok") and step.get("status") in ("needs_approval", "done"):
+            break
+        if step.get("campaign", {}).get("status") == "done":
+            break
+    return {"ok": all(r.get("ok") for r in results) if results else False,
+            "ran": len(results), "results": results,
+            "campaign": get_campaign(ident)}

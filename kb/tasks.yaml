@@ -837,6 +837,22 @@ tasks:
     status: done
     deliverable: "novelty-review, manual_novelty_review evidence"
     notes: "自动扫描后记录人工结论；SIMON #45/#31、SM4 #37、PRESENT #22 均复核为 covered，禁止写成新攻击。"
+  - slug: platform-70
+    title: LLM + KB 研究 campaign
+    module: platform
+    category: 智能体
+    priority: P0
+    status: done
+    deliverable: "campaign-start/list/show/run, campaign CLI, docs/campaigns.md"
+    notes: "LLM 基于 KB/最近实验生成 2-4 个结构化步骤；campaign-run 执行、novelty 扫描、LLM reflection 决定继续/停止/新步骤；实测 SM4 campaign 发现 8 轮预算只完成 4 轮并自动提出诊断步骤 #15。"
+  - slug: platform-71
+    title: 执行预算与 partial 语义
+    module: platform
+    category: 实验基础设施
+    priority: P0
+    status: done
+    deliverable: "run_experiment deadline, plan partial status, campaign max_seconds"
+    notes: "将 spec timeout 与总预算分开；实验/计划未完成目标轮数时标 partial，不能伪装 done；实验 #47/计划 #12 已人工修正为 partial。"
 
   # ---------- 论文与评测 ----------
   - slug: thesis-01

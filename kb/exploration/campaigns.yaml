@@ -1,0 +1,86 @@
+campaigns:
+- id: '20261210000908'
+  slug: campaign-20261210000908-sm4-clustering-gap-search
+  title: SM4 clustering gap search
+  goal: 在 SM4 上寻找尚未被现有文献覆盖的 differential clustering/hull 结构；优先 5-8 轮，要求可复核、可做 novelty
+    扫描，不重复 4 轮单 trail 基线。
+  status: active
+  created_at: '2026-12-10T00:09:08'
+  brief: 在 SM4 上系统搜索 5-8 轮 differential clustering/hull 结构，产出可复核的数值并做 novelty 扫描。
+  known:
+  - 本地 KB 中 SM4 已验证攻击包括 23 轮 differential、16 轮 impossible-differential、12 轮 integral、25
+    轮 linear。
+  - 近期实验仅完成 SM4 4 轮单 trail differential（概率 log2=-6，1 个活跃 S 盒），未覆盖 5-8 轮或 clustering/hull。
+  - 平台支持 SM4 的 research（differential，max_rounds 1..12）与 hull（仅 present/gift/simon），SM4
+    hull 需先建模型。
+  gap: 缺少 SM4 5-8 轮 differential clustering/hull 的数值结果与文献覆盖情况；平台尚无 SM4 hull 引擎，需先做最小
+    needs_model pilot 或先用 research 做多 trail 扫描。
+  risks:
+  - 平台 hull 不支持 SM4，needs_model 构建可能超时或编码错误，导致 6-8 轮 hull 无法完成。
+  - SM4 5-8 轮 differential 在 auto 引擎下可能因搜索空间大而超时，需降轮或换引擎。
+  - novelty 判断依赖文献检索，本地 KB 不完整，结论只能标注“需查文献确认”，不能声称新颖。
+  - 步骤 1 与步骤 2 的 5 轮结果可能不一致，需额外调试模型，增加时间成本。
+  steps:
+  - plan_id: 12
+    title: SM4 5-8 轮 differential 多 trail 扫描（baseline 扩展）
+    kind: research
+    why: 先用已实现的 research 能力在 5-8 轮上跑 differential，获取每个轮数的最优 trail 概率与活跃 S 盒数，作为 clustering/hull
+      的基线输入，避免直接跳到未实现的 hull。
+    success_criteria: 得到 5、6、7、8 轮各至少一条可复核 trail（概率 log2、活跃 S 盒数、输入/输出差分），且 5-8 轮结果不与已有
+      4 轮单 trail 重复。
+    stop_condition: 若 8 轮在 timeout 内无可行解，则降为 5-7 轮并记录超时；若 5 轮即无解则停止并报告引擎限制。
+  - plan_id: 13
+    title: SM4 differential hull 最小模型 pilot（needs_model）
+    kind: needs_model
+    why: 平台 hull 不支持 SM4，需先建最小 SM4 differential hull 模型，才能对 5-8 轮做 clustering/hull
+      搜索；先做 5 轮 pilot 验证模型正确性与可运行性。
+    success_criteria: 模型在 5 轮上可运行并给出 hull 概率下界与至少 2 条 trail，且与步骤 1 的 5 轮最优 trail 概率一致或更优。
+    stop_condition: 若模型在 5 轮无法在 20 分钟内给出结果，或结果与步骤 1 矛盾且无法解释，则停止并记录为模型构建风险。
+  - plan_id: 14
+    title: SM4 6-8 轮 differential hull 搜索（模型通过后）
+    kind: needs_model
+    why: 在 pilot 通过后，将 hull 模型扩展到 6-8 轮，获取 clustering/hull 概率下界与 trail 数，这是回答“未被覆盖的
+      clustering/hull 结构”的核心数值。
+    success_criteria: 6、7、8 轮各得到 hull 概率下界与 trail 数，且 8 轮结果在 timeout 内可复核。
+    stop_condition: 若 7 轮或 8 轮在 timeout 内无结果，则保留 6 轮结果并标注 7-8 轮为计算不可行。
+  - plan_id: 15
+    title: 诊断 SM4 research 引擎 max_rounds 行为并重跑 5-8 轮
+    kind: research
+    why: 计划 12 声称 max_rounds=8 却只返回 4 轮，需先确认是引擎截断、参数未传递还是搜索超时，否则后续 hull 建模的基线不可信。
+    success_criteria: 5 轮返回至少一条可复核 trail（概率 log2、活跃 S 盒数、输入/输出差分），且 rounds 字段确为 5；若仍返回
+      4 轮，则记录引擎 max_rounds 未生效的证据。
+    stop_condition: 若 5 轮在 timeout 内仍只返回 4 轮或报错，则停止 research 路线，转为 needs_model 建 SM4
+      hull 模型并记录引擎限制。
+  history:
+  - time: '2026-12-10T00:27:41'
+    plan_id: 12
+    title: SM4 5-8 轮 differential 多 trail 扫描（baseline 扩展）
+    result_status: done
+    ok: true
+    novelty_risk: high
+    reflection:
+      assessment: 计划 12 返回 ok=true 但实际只得到 4 轮最优 trail（log2=-6，1 个活跃 S 盒），与已有 4 轮单
+        trail 结果完全一致；5-8 轮均未产出任何 trail。这说明当前 research 引擎在 max_rounds=8 时实际只搜索到 4 轮，不能说明
+        SM4 5-8 轮无 differential 特征，也不能作为 clustering/hull 的基线输入。失败更可能是引擎/参数问题（max_rounds
+        未生效或搜索空间截断），而非模型问题或文献已覆盖。
+      novelty: 结果与本地已知 4 轮单 trail 重复，无任何新颖性；novelty_risk=high，且 ePrint 2025/714 已涉及
+        SM4 differential distinguisher，不能声称新颖。
+      decision: continue
+      next_step:
+        title: 诊断 SM4 research 引擎 max_rounds 行为并重跑 5-8 轮
+        why: 计划 12 声称 max_rounds=8 却只返回 4 轮，需先确认是引擎截断、参数未传递还是搜索超时，否则后续 hull 建模的基线不可信。
+        kind: research
+        spec:
+          type: research
+          cipher: sm4
+          method: differential
+          max_rounds: 5
+          engine: auto
+          timeout: 600
+          diagnostic: true
+        success_criteria: 5 轮返回至少一条可复核 trail（概率 log2、活跃 S 盒数、输入/输出差分），且 rounds 字段确为
+          5；若仍返回 4 轮，则记录引擎 max_rounds 未生效的证据。
+        stop_condition: 若 5 轮在 timeout 内仍只返回 4 轮或报错，则停止 research 路线，转为 needs_model
+          建 SM4 hull 模型并记录引擎限制。
+      created_plan_id: 15
+  rejected_steps: []

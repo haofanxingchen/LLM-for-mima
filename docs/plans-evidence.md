@@ -14,7 +14,7 @@
 | hypothesis_key | 对应假设 |
 | kind | research / hull / linear_hull / sample / workspace_script / needs_model |
 | spec_json | 结构化执行参数（创建时可校验字段和范围） |
-| status | proposed / approved / filled / scaffolded / done / failed / blocked / rejected |
+| status | proposed / approved / filled / scaffolded / done / partial / failed / blocked / rejected |
 | experiment_id | 执行后关联实验 |
 
 ### evidence
@@ -263,6 +263,8 @@ symagent evidence-verify --all
 4. 写入 `evidence`：
    - `plan_run`；
    - 实验的 `experiment_bundle`（配置哈希、报告哈希、Python/平台版本）。
+
+如果实验只完成部分目标轮数（例如 `max_rounds=8` 但预算内只跑到 4 轮），实验和计划会标为 `partial`，不会标 `done`。
 
 如果 `kind=needs_model`，不会硬跑默认实验，而是：
 
