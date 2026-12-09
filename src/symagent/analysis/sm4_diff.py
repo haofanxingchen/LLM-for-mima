@@ -192,13 +192,17 @@ def search(rounds: int, objective: str = "weight", timeout: float = 60.0,
             model.Add(X[r + 1][96 + i] == x4[i])
 
     if input_diff is not None:
-        for i in range(128):
-            model.Add(X[0][i] == ((input_diff >> (127 - i)) & 1))
+        words = _words(int(input_diff))
+        for w in range(4):
+            for i in range(32):
+                model.Add(X[0][32 * w + i] == ((words[w] >> i) & 1))
     else:
         model.Add(sum(X[0]) >= 1)
     if output_diff is not None:
-        for i in range(128):
-            model.Add(X[R][i] == ((output_diff >> (127 - i)) & 1))
+        words = _words(int(output_diff))
+        for w in range(4):
+            for i in range(32):
+                model.Add(X[R][32 * w + i] == ((words[w] >> i) & 1))
     else:
         model.Add(sum(X[R]) >= 1)
     if min_weight > 0:

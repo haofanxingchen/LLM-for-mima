@@ -22,3 +22,16 @@ def test_sm4_verify_rejects_bad_linear_layer():
     trail = [dict(x) for x in result.trail]
     trail[0]["after_sbox"] = "00000001"
     assert sm4_diff.verify_trail(trail)["ok"] is False
+
+
+def test_sm4_fixed_endpoints_roundtrip():
+    result = sm4_diff.search(1, timeout=20)
+    fixed = sm4_diff.search(
+        1,
+        timeout=20,
+        input_diff=int(result.input_diff, 16),
+        output_diff=int(result.output_diff, 16),
+    )
+    assert fixed.status == "optimal"
+    assert fixed.input_diff == result.input_diff
+    assert fixed.output_diff == result.output_diff
