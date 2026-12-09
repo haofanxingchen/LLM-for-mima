@@ -243,9 +243,10 @@ def run_plan(conn: sqlite3.Connection, ident: str, timeout: float = 60.0,
         raise ValueError(f"plan not found: {ident}")
     if plan.get("status") == "rejected":
         return {"ok": False, "status": "rejected", "plan": plan}
-    if plan.get("source") == "llm" and plan.get("status") == "proposed" and not force:
+    if plan.get("source") in ("llm", "campaign") and plan.get("status") == "proposed" and not force:
         return {"ok": False, "status": "needs_approval", "plan": plan,
-                "message": "LLM plan must be approved: symagent plan-approve <id>"}
+                "message": "LLM/campaign plan must be approved: symagent plan-approve <id> "
+                           "or run campaign-run --autonomous"}
     spec = plan.get("spec") or {}
     ptype = spec.get("type")
     if not ptype:

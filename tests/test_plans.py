@@ -23,6 +23,17 @@ def test_create_plan_and_evidence(tmp_path):
     conn.close()
 
 
+def test_campaign_plan_requires_approval(tmp_path):
+    conn = init_db(tmp_path / "test.sqlite3")
+    plan = plans.create_plan(conn, "Campaign plan",
+                             {"type": "research", "cipher": "simon",
+                              "max_rounds": 1, "timeout": 5},
+                             source="campaign")
+    result = plans.run_plan(conn, str(plan["id"]))
+    assert result["status"] == "needs_approval"
+    conn.close()
+
+
 def test_llm_plan_requires_approval_and_scaffold(tmp_path, monkeypatch):
     conn = init_db(tmp_path / "test.sqlite3")
     monkeypatch.setattr(plans, "WORKSPACE_DIR", tmp_path / "workspace")
