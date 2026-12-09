@@ -255,9 +255,12 @@ def run_pilot(conn, hypothesis: Dict[str, Any], timeout: float = 60.0) -> Dict[s
         return {"status": "needs_model"}
     if p.get("kind") in ("hull", "linear_hull"):
         if p.get("kind") == "linear_hull":
-            from .analysis import gift_linear_hull
+            if p.get("cipher") == "present":
+                from .analysis import present_linear_hull as hull_mod
+            else:
+                from .analysis import gift_linear_hull as hull_mod
 
-            hull = gift_linear_hull.estimate(
+            hull = hull_mod.estimate(
                 p["rounds"],
                 max_trails=p.get("max_trails", 3),
                 timeout=p.get("timeout", timeout),

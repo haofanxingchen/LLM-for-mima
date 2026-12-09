@@ -220,8 +220,8 @@ def _pilot(idea: Idea, target: Target) -> Optional[Dict[str, Any]]:
         }
     if target.slug == "present" and idea.slug == "linear-clustering":
         return {
-            "cipher": "present", "method": "linear", "engine": "cpsat", "max_rounds": 5,
-            "proxy": True, "note": "proxy：只验证 PRESENT 线性搜索能力，不验证线性 hull 假设。",
+            "kind": "linear_hull", "cipher": "present", "rounds": 5, "max_trails": 3, "timeout": 60.0,
+            "proxy": False, "note": "直接跑 PRESENT 线性 trail 聚类下界。",
         }
     if target.slug == "present":
         return {

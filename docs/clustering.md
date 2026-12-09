@@ -40,6 +40,31 @@ output = 0000040400000404
 
 这说明单条最优 trail 之外，较弱的 trail 对固定端点概率有可测贡献。
 
+## 2.1 PRESENT 5 轮线性
+
+```powershell
+symagent hull --cipher present --method linear --rounds 5 --max-trails 3 --timeout 60
+```
+
+```text
+best = 2^-8
+sum_sq = 2^-15.676945
+gap = 0.323055 bit
+trails = 3
+input  = 00a0000000000000
+output = 0080000000800080
+```
+
+三条 trail：
+
+| correlation log2 | 符号 | 活跃 S 盒 |
+| ---: | ---: | ---: |
+| -8 | -1 | 5 |
+| -9 | +1 | 5 |
+| -13 | -1 | 7 |
+
+这说明线性单 trail 之外也有可测的聚类贡献。
+
 ## 3. GIFT 4 轮
 
 ```text

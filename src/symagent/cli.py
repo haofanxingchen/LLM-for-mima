@@ -201,12 +201,15 @@ def cmd_hull(args: argparse.Namespace) -> int:
         print("目前 hull 支持 GIFT-64 / PRESENT")
         return 1
     if args.method == "linear":
-        if cipher != "gift":
-            print("目前线性 hull 只支持 GIFT-64")
+        if cipher == "present":
+            from .analysis import present_linear_hull as hull_mod
+        elif cipher == "gift":
+            from .analysis import gift_linear_hull as hull_mod
+        else:
+            print("目前线性 hull 只支持 PRESENT / GIFT-64")
             return 1
-        from .analysis import gift_linear_hull
 
-        result = gift_linear_hull.estimate(
+        result = hull_mod.estimate(
             args.rounds,
             max_trails=args.max_trails,
             timeout=args.timeout,
@@ -216,7 +219,7 @@ def cmd_hull(args: argparse.Namespace) -> int:
             print(result)
             return 2
         print(
-            f"GIFT {args.rounds} 轮 linear: best=2^{result['best_correlation_log2']} "
+            f"{cipher.upper()} {args.rounds} 轮 linear: best=2^{result['best_correlation_log2']} "
             f"sum_sq=2^{result['log2_sum_squares']} gap={result['gap_sq_vs_best']} "
             f"trails={result['trail_count']}"
         )

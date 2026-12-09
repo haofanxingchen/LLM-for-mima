@@ -56,13 +56,16 @@ ALLOWED = allowed_transitions()
 
 
 class PresentLinearCPSATModel:
-    def __init__(self, rounds: int, objective: str = "weight"):
+    def __init__(self, rounds: int, objective: str = "weight",
+                 input_mask: Optional[int] = None, output_mask: Optional[int] = None):
         if rounds < 1:
             raise ValueError("rounds must be >= 1")
         if objective not in ("weight", "active"):
             raise ValueError("objective must be 'weight' or 'active'")
         self.rounds = rounds
         self.objective = objective
+        self.input_mask = input_mask
+        self.output_mask = output_mask
         self.model = cp_model.CpModel()
         self.x: Dict[Tuple[int, int], Any] = {}
         self.y: Dict[Tuple[int, int], Any] = {}
@@ -120,9 +123,19 @@ class PresentLinearCPSATModel:
             for i in range(64):
                 self.model.Add(self._x(r + 1, P_TABLE[i]) == self._y(r, i))
 
-        self.model.AddBoolOr([self._x(0, i) for i in range(64)])
-        self.model.AddBoolOr([self._x(R, i) for i in range(64)])
-        self.model.Minimize(sum(objective_terms))
+        if self.input_mask is not None:
+            for i in range(64):
+                self.model.Add(self._x(0, i) == ((self.input_mask >> i) & 1))
+        else:
+            self.model.AddBoolOr([self._x(0, i) for i in range(64)])
+        if self.output_mask is not None:
+            for i in range(64):
+                self.model.Add(self._x(R, i) == ((self.output_mask >> i) & 1))
+        else:
+            self.model.AddBoolOr([self._x(R, i) for i in range(64)])
+
+        self.objective_expr = sum(objective_terms)
+        self.model.Minimize(self.objective_expr)
 
 
 def _extract(solver: cp_model.CpSolver, model: PresentLinearCPSATModel,
@@ -230,10 +243,17 @@ def verify_trail(trail: List[Dict[str, Any]]) -> Dict[str, Any]:
 
 
 def search(rounds: int, objective: str = "weight", timeout: float = 60.0,
-           workers: int = 8, verbose: int = 0) -> Dict[str, Any]:
+           workers: int = 8, verbose: int = 0,
+           input_mask: Optional[int] = None,
+           output_mask: Optional[int] = None) -> Dict[str, Any]:
     t0 = time.time()
     try:
-        model = PresentLinearCPSATModel(rounds=rounds, objective=objective)
+        model = PresentLinearCPSATModel(
+            rounds=rounds,
+            objective=objective,
+            input_mask=input_mask,
+            output_mask=output_mask,
+        )
     except Exception as exc:
         return {
             "cipher": "present", "method": "linear", "rounds": rounds,

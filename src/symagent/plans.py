@@ -147,9 +147,12 @@ def run_plan(conn: sqlite3.Connection, ident: str, timeout: float = 60.0,
         result = {"experiment": exp["slug"], "best": exp.get("best_result"), "status": exp["status"]}
     elif ptype in ("hull", "linear_hull"):
         if ptype == "linear_hull":
-            from .analysis import gift_linear_hull
+            if spec.get("cipher") == "present":
+                from .analysis import present_linear_hull as hull_mod
+            else:
+                from .analysis import gift_linear_hull as hull_mod
 
-            result = gift_linear_hull.estimate(
+            result = hull_mod.estimate(
                 int(spec["rounds"]),
                 max_trails=int(spec.get("max_trails", 4)),
                 timeout=_merge_timeout(spec, timeout),

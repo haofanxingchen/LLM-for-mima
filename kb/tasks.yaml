@@ -605,6 +605,14 @@ tasks:
     status: done
     deliverable: "Web /plans/<id> 操作按钮"
     notes: "计划详情页可直接审批、生成骨架、执行、拒绝；POST 后 flash 并回详情；已在浏览器实测 /plans、/plans/3。"
+  - slug: platform-41
+    title: PRESENT 线性 trail 聚类下界
+    module: platform
+    category: 自动求解
+    priority: P1
+    status: done
+    deliverable: "src/symagent/analysis/present_linear_hull.py, hull --method linear"
+    notes: "固定端点枚举不同权重线性 trail；5 轮 best=2^-8, sum_sq=2^-15.68, gap≈0.32 bit；3 条 trail。"
 
   # ---------- 论文与评测 ----------
   - slug: thesis-01

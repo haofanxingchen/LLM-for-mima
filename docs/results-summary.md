@@ -12,6 +12,7 @@
 | GIFT-64 差分/线性模型 | CP-SAT + DDT/LAT/PermBits 独立复核；差分 1–5 轮、线性 1–7 轮 optimal | 平台可覆盖第二个 SPN 目标，支持跨算法比较 |
 | GIFT-64 差分聚类下界 | 固定端点枚举不同权重 trail，输出 best vs lower-bound gap | 可做聚类/ hull 的初步实验，但不等同完整 hull |
 | PRESENT 4 轮差分聚类 | best 2^-12, lower 2^-11.66, gap≈0.34 bit | 有可测聚类贡献；仍不是完整 hull/攻击改进 |
+| PRESENT 5 轮线性聚类 | best 2^-8, sum_sq 2^-15.68, gap≈0.32 bit | 线性 trail 聚类也有可测贡献 |
 | CP-SAT 扩展到 10 轮 | PRESENT 10 轮 2^-41、20 活跃 S 盒、26.65s | CP-SAT 在此实例上显著优于 SAT/MILP；属于计算/工程结果 |
 | 独立复核 | DDT/pLayer、LAT、模加概率 | 求解器输出不能单独作为结论，必须重算 |
 | 线性搜索 | PRESENT 5 轮 2^-8 | 平台可统一差分/线性建模与报告 |
