@@ -853,6 +853,14 @@ tasks:
     status: done
     deliverable: "run_experiment deadline, plan partial status, campaign max_seconds"
     notes: "将 spec timeout 与总预算分开；实验/计划未完成目标轮数时标 partial，不能伪装 done；实验 #47/计划 #12 已人工修正为 partial。"
+  - slug: platform-72
+    title: Agent campaign 工具
+    module: platform
+    category: 智能体
+    priority: P1
+    status: done
+    deliverable: "start_campaign/run_campaign agent tools, Web /campaigns"
+    notes: "agent 可以直接启动 campaign 并执行一步；Web 可查看 campaign 步骤、reflection 和 partial 计划。"
 
   # ---------- 论文与评测 ----------
   - slug: thesis-01

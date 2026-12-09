@@ -55,8 +55,8 @@ campaigns:
   - time: '2026-12-10T00:27:41'
     plan_id: 12
     title: SM4 5-8 轮 differential 多 trail 扫描（baseline 扩展）
-    result_status: done
-    ok: true
+    result_status: partial
+    ok: false
     novelty_risk: high
     reflection:
       assessment: 计划 12 返回 ok=true 但实际只得到 4 轮最优 trail（log2=-6，1 个活跃 S 盒），与已有 4 轮单
@@ -83,4 +83,5 @@ campaigns:
         stop_condition: 若 5 轮在 timeout 内仍只返回 4 轮或报错，则停止 research 路线，转为 needs_model
           建 SM4 hull 模型并记录引擎限制。
       created_plan_id: 15
+    corrected: only 4/8 rounds due 120s budget
   rejected_steps: []

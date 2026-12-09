@@ -12,7 +12,7 @@ from typing import Any, Dict, List, Optional
 
 import yaml
 
-from .. import evidence, frontier, kb, plans
+from .. import campaign, evidence, frontier, kb, plans
 from ..analysis.registry import run_search
 from ..config import KB_DIR, WORKSPACE_DIR, sandbox_env
 from ..research import pipeline
@@ -362,6 +362,40 @@ TOOL_SCHEMAS: List[Dict[str, Any]] = [
     {
         "type": "function",
         "function": {
+            "name": "start_campaign",
+            "description": "Ask the LLM research director to turn a goal into 2-4 structured, executeable campaign steps.",
+            "parameters": {
+                "type": "object",
+                "properties": {
+                    "title": {"type": "string"},
+                    "goal": {"type": "string"},
+                    "steps": {"type": "integer", "default": 3},
+                },
+                "required": ["title", "goal"],
+            },
+        },
+    },
+    {
+        "type": "function",
+        "function": {
+            "name": "run_campaign",
+            "description": "Execute one or more steps of a campaign, with automatic approval only when autonomous=true.",
+            "parameters": {
+                "type": "object",
+                "properties": {
+                    "ident": {"type": "string"},
+                    "steps": {"type": "integer", "default": 1},
+                    "autonomous": {"type": "boolean", "default": False},
+                    "fill": {"type": "boolean", "default": False},
+                    "timeout": {"type": "number", "default": 90},
+                },
+                "required": ["ident"],
+            },
+        },
+    },
+    {
+        "type": "function",
+        "function": {
             "name": "finish",
             "description": "Finish the research session and return a concise summary.",
             "parameters": {
@@ -616,6 +650,24 @@ def execute_tool(name: str, arguments: Dict[str, Any], ctx: ToolContext) -> Dict
                 limit=int(arguments.get("limit", 20)),
             ),
         }
+    if name == "start_campaign":
+        result = campaign.start(
+            ctx.conn,
+            arguments["title"],
+            arguments["goal"],
+            steps=int(arguments.get("steps", 3)),
+        )
+        return {"ok": bool(result.get("ok")), "result": result}
+    if name == "run_campaign":
+        result = campaign.run(
+            ctx.conn,
+            str(arguments["ident"]),
+            steps=int(arguments.get("steps", 1)),
+            autonomous=bool(arguments.get("autonomous", False)),
+            fill=bool(arguments.get("fill", False)),
+            timeout=float(arguments.get("timeout", 90)),
+        )
+        return {"ok": bool(result.get("ok")), "result": result}
     if name == "finish":
         return {"ok": True, "result": {"finished": True, "summary": arguments.get("summary", "")}}
     return {"ok": False, "result": f"unknown tool: {name}"}

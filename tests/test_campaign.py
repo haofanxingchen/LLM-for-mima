@@ -9,6 +9,15 @@ def _fake_response(content):
             "usage": {"total_tokens": 100}}
 
 
+def test_campaign_step_timeout_is_capped():
+    spec = campaign._validate_step({
+        "kind": "research",
+        "spec": {"type": "research", "cipher": "sm4", "method": "differential",
+                 "max_rounds": 8, "engine": "cpsat", "timeout": 9999},
+    })
+    assert spec["timeout"] == 120
+
+
 def test_campaign_start_creates_validated_steps(monkeypatch, tmp_path):
     conn = init_db(tmp_path / "test.sqlite3")
     monkeypatch.setattr(campaign, "STORE", tmp_path / "campaigns.yaml")

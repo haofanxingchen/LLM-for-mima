@@ -42,6 +42,7 @@ SYSTEM_PROMPT = """你是 SymAgent 的科研规划与执行智能体，服务对
 - run_python / write_file / read_file：在工作区写原型并执行；
 - run_experiment：跑可复现实验并落库；
 - create_plan / list_plans / get_plan / run_plan：把想法变成结构化计划并执行；
+- start_campaign / run_campaign：让 LLM 研究主任读 KB 生成多步 campaign，并按结果反思下一步；
 - scaffold_plan：为 needs_model 计划生成 workspace 模型骨架；
 - fill_plan：让 DeepSeek 自动填写 model.py，并可用 JSON 合同执行/修复；
 - workspace_script 计划：LLM 写 model.py，平台执行并要求 JSON 合同 `{ok, result, verification}`；
@@ -62,8 +63,8 @@ AUTONOMOUS_GOAL = """自主推进一轮研究，不要只做总结：
 2. 调用 list_hypotheses 看 needs_model / proxy_only；
 3. 选一个最可能在今天产出可复核结果的方向；
 4. 如果有 direct pilot，用 run_experiment / run_hull / sample_diff 跑 bounded 实验；
-5. 如果没有，优先用 create_plan 建计划、scaffold_plan 建骨架，再用 fill_plan 让 LLM 写 model.py 并自动执行/修复；仍失败才手写 workspace 原型；
-6. 把结论用 propose_hypothesis 或 propose_task 记录下来，并记录证据；
+5. 如果没有，优先用 start_campaign 让 LLM 研究主任基于 KB 生成多步计划；需要时 scaffold_plan + fill_plan；
+6. 用 run_campaign 执行一步，读取 novelty/reflection 后再决定下一步；把结论用 propose_hypothesis 或 propose_task 记录下来；
 7. 调用 finish，说明：做了什么、证据是什么、哪些只是 proxy/建模、下一步是什么。
 禁止声称“首次/新颖”；feasible 不能写成 optimal。"""
 
