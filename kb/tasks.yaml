@@ -485,6 +485,14 @@ tasks:
     status: done
     deliverable: "symagent frontier, docs/frontier.md"
     notes: "按 differential/linear/impossible/integral/boomerang/differential-linear/SAT-MILP/ARX/hash/LLM 查询 2025+ 文献，生成防重复检查清单；不是新颖性证明。"
+  - slug: platform-26
+    title: 跨方向自主探索假设生成器
+    module: platform
+    category: 智能体
+    priority: P0
+    status: done
+    deliverable: "symagent explore, docs/exploration-plan.md"
+    notes: "Hash↔对称密码的攻击思路迁移矩阵；KB 空白 + OpenAlex 近期风险 + proxy pilot；输出 docs/exploration-plan.md。"
 
   # ---------- 论文与评测 ----------
   - slug: thesis-01

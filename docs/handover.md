@@ -23,13 +23,13 @@ papers         183
 attacks        136
 code_templates 25
 test_vectors   45
-tasks          69
+tasks          70
 verified ciphers 14
 verified vectors 45
 
 backends: 4/17 available, 4 implemented
 validate: 0 errors, 56 warnings
-latest experiment: #10 present-differential-... completed best_round=10 (2^-41)
+latest experiment: #11 present-differential-... completed best_round=5 (explore proxy pilot)
 ```
 
 一键查看：
@@ -51,7 +51,7 @@ chcp 65001
 | 标准/规范 | `kb/standards/standards.yaml` | 38 条（FIPS/GB/ISO/RFC/3GPP/eSTREAM/设计规范） |
 | 最佳攻击基准 | `kb/benchmarks/collected.yaml` | 136 条；81 条已核验 |
 | 自动化代码模板 | `kb/code/templates.yaml` | 25 条（CryptoSMT/CLAASP/PySAT/Datasette/Zotero/AlphaEvolve 等） |
-| 任务看板 | `kb/tasks.yaml` | 69 项 |
+| 任务看板 | `kb/tasks.yaml` | 70 项 |
 
 ### 3.2 参考算法实现
 
@@ -139,7 +139,7 @@ symagent/
 │  │  └─ github.yaml             # GitHub 仓库候选
 │  ├─ benchmarks/collected.yaml  # 136 条攻击记录
 │  ├─ code/templates.yaml        # 25 个代码/工具模板
-│  └─ tasks.yaml                 # 69 项任务
+│  └─ tasks.yaml                 # 70 项任务
 ├─ src/symagent/
 │  ├─ ciphers/                   # AES/DES/SM4/SPECK/SIMON/PRESENT/TEA/XTEA/Hash
 │  ├─ literature.py              # 用户加论文 + ePrint/GitHub 自动更新
@@ -177,6 +177,7 @@ symagent/
 | `docs/kb-update.md` | 手动加论文、官方 API 自动更新、定时任务 |
 | `docs/frontier.md` | `symagent frontier` 生成的最新方向文献雷达 |
 | `docs/frontier-notes.md` | 对 2026 前沿的解读、重复风险与差异化建议 |
+| `docs/exploration-plan.md` | 跨方向迁移假设、KB 空白、在线风险与 pilot 结果 |
 | `docs/results-summary.md` | 可写成果、不可声称结论、论文题目建议 |
 | `docs/related-platforms.md` | 同方向平台/成果对比 |
 | `docs/integrations.md` | Datasette/Zotero/arxiv/CLAASP 接入 |
@@ -203,6 +204,7 @@ chcp 65001
 .\scripts\dev.ps1 update --limit 10 --ingest
 .\scripts\dev.ps1 update --source all --query "GIFT differential cryptanalysis" --dry-run
 .\scripts\dev.ps1 frontier --since 2025-01-01 --limit 5
+.\scripts\dev.ps1 explore --live --limit 12 --run-pilot 1
 .\scripts\update_kb.ps1 -Source github -Query "automatic cryptanalysis"
 symagent search --cipher present --rounds 5 --engine cpsat --timeout 60
 symagent search --cipher present --rounds 2 --engine milp --timeout 30
@@ -287,6 +289,8 @@ symagent backends
 3. 记录版本/commit/命令/输出；
 4. 注意许可证（CLAASP GPLv3；商业求解器单独授权）；
 5. 重依赖（SageMath/CLAASP）用独立环境或 Docker。
+
+自主探索：`symagent explore` 生成 Hash↔对称密码的迁移假设，并用 OpenAlex 做风险检查；`--run-pilot` 只跑目标结构上的 proxy pilot，不验证迁移假设本身。
 
 文献自动更新（默认 `all`：ePrint + OpenAlex + Crossref + arXiv + GitHub；不接绕过人机验证的工具）：
 

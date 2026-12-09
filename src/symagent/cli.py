@@ -6,7 +6,7 @@ import sys
 from pathlib import Path
 from typing import Any, Dict, Optional
 
-from . import frontier, kb, literature
+from . import explore, frontier, kb, literature
 from .analysis.registry import methods, run_search
 from .ciphers import create_cipher, supported
 from .config import DB_PATH, ROOT, load_config
@@ -192,6 +192,59 @@ def cmd_frontier(args: argparse.Namespace) -> int:
     print(f"wrote {out}")
     if args.json:
         print(json.dumps(report, ensure_ascii=False, indent=2))
+    return 0
+
+
+def cmd_explore(args: argparse.Namespace) -> int:
+    conn = _conn()
+    hypotheses = explore.generate(conn, since=args.since, limit=args.limit)
+    if args.live:
+        explore.live_check(hypotheses, since=args.since, limit=args.live_limit)
+        hypotheses.sort(key=lambda h: h["score"], reverse=True)
+    ran = 0
+    if args.run_pilot:
+        for h in hypotheses:
+            if ran >= args.run_pilot or not h.get("pilot"):
+                continue
+            p = h["pilot"]
+            exp = pipeline.run_experiment(
+                conn,
+                p["cipher"],
+                method=p["method"],
+                max_rounds=p["max_rounds"],
+                engine=p["engine"],
+                timeout=args.pilot_timeout,
+            )
+            h["pilot_result"] = {
+                "experiment": exp["slug"],
+                "status": exp["status"],
+                "best": exp.get("best_result") or {},
+                "report_path": exp.get("report_path"),
+            }
+            ran += 1
+            print(
+                f"pilot: {h['title']} -> {exp['slug']} "
+                f"best_round={(exp.get('best_result') or {}).get('rounds')}"
+            )
+    markdown = explore.to_markdown(hypotheses, since=args.since, live=args.live)
+    out = Path(args.out)
+    out.parent.mkdir(parents=True, exist_ok=True)
+    out.write_text(markdown, encoding="utf-8")
+    for h in hypotheses:
+        print(
+            f"{h['score']:>5}  {h['title']:<55} "
+            f"gap={'Y' if h['kb_gap'] else 'N'} "
+            f"risk={h.get('novelty_risk', '-')}"
+        )
+    print(f"wrote {out}")
+    if args.json:
+        safe = []
+        for h in hypotheses:
+            item = {k: v for k, v in h.items() if k not in ("idea", "target")}
+            item["idea"] = h["idea"].slug
+            item["target"] = h["target"].slug
+            safe.append(item)
+        print(json.dumps(safe, ensure_ascii=False, indent=2))
     return 0
 
 
@@ -778,6 +831,17 @@ def build_parser() -> argparse.ArgumentParser:
     fr.add_argument("--out", default="docs/frontier.md")
     fr.add_argument("--json", action="store_true")
     fr.set_defaults(func=cmd_frontier)
+
+    ex = sub.add_parser("explore", help="生成跨方向可迁移假设；可选跑 bounded pilot")
+    ex.add_argument("--since", default="2025-01-01")
+    ex.add_argument("--limit", type=int, default=20)
+    ex.add_argument("--live", action="store_true", help="对候选做 OpenAlex 最新文献风险检查")
+    ex.add_argument("--live-limit", type=int, default=5)
+    ex.add_argument("--run-pilot", type=int, default=0, help="运行前 N 个有 pilot 的候选实验")
+    ex.add_argument("--pilot-timeout", type=float, default=60.0)
+    ex.add_argument("--out", default="docs/exploration-plan.md")
+    ex.add_argument("--json", action="store_true")
+    ex.set_defaults(func=cmd_explore)
 
     sub.add_parser("stats", help="查看数据库统计").set_defaults(func=cmd_stats)
 
