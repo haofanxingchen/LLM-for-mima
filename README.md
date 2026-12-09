@@ -31,7 +31,7 @@
 | 自动搜索 | ✅ | PRESENT 差分 SAT/CP-SAT/MILP + 线性 CP-SAT；GIFT-64 差分/线性 CP-SAT；SPECK 模加差分 DP + beam search |
 | 独立复核 | ✅ | 对求解器输出重新计算 DDT/LAT 概率、pLayer 与模加概率，避免只信模型 |
 | 实验流水线 | ✅ | 逐轮搜索、路径 JSON、Markdown 报告、基准对比、事件日志 |
-| Web 面板 | ✅ | 算法库 / 文献库 / 基准库 / 实验详情 / 任务看板 / API |
+| Web 面板 | ✅ | 算法库 / 文献库 / 基准库 / 实验 / 研究计划 / 证据 / 任务 / API |
 | 工具调用智能体 | 🟡 | OpenAI-compatible 工具调用骨架；离线模式可用，在线模式需配置 Key 实测 |
 | MCP Server | ✅ | `symagent mcp`，stdio JSON-RPC，供 OpenCode/Codex 调用 KB 与实验 |
 | ARX 搜索 | 🟡 | 已实现模加差分精确概率（carry DP）+ SPECK beam search；SAT/MILP 精确建模待补 |

@@ -5,7 +5,7 @@ from typing import Any, Dict
 
 from flask import Flask, abort, flash, g, jsonify, redirect, render_template, request, url_for
 
-from .. import kb, literature as literature_lib
+from .. import kb, literature as literature_lib, plans as plans_lib
 from ..analysis.registry import methods
 from ..config import ROOT, load_config
 from ..db import connect, init_db, jload, query
@@ -230,6 +230,22 @@ def create_app() -> Flask:
         if not path.exists():
             abort(404)
         return render_template("report.html", exp=exp, markdown=path.read_text(encoding="utf-8"))
+
+    @app.route("/plans")
+    def plans_page():
+        rows = plans_lib.list_plans(get_db(), limit=100)
+        return render_template("plans.html", plans=rows)
+
+    @app.route("/plans/<ident>")
+    def plan_detail(ident: str):
+        plan = plans_lib.get_plan(get_db(), ident)
+        if not plan:
+            abort(404)
+        return render_template("plan_detail.html", plan=plan)
+
+    @app.route("/api/plans")
+    def api_plans():
+        return jsonify(plans_lib.list_plans(get_db(), limit=int(request.args.get("limit", 50))))
 
     @app.route("/tasks")
     def tasks():

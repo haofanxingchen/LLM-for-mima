@@ -59,6 +59,15 @@ symagent plan-add --title "GIFT 3-round" --spec-file workspace\plan.json
 }
 ```
 
+## 3.1 Web 查看
+
+```text
+http://127.0.0.1:8000/plans
+http://127.0.0.1:8000/plans/<id>
+```
+
+页面显示计划状态、spec、关联实验和证据哈希。
+
 ## 4. 执行与证据
 
 ```powershell

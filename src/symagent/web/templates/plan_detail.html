@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% block title %}计划 #{{ plan.id }} · {{ platform_name }}{% endblock %}
+{% block content %}
+<h1>计划 #{{ plan.id }}</h1>
+<p><span class="badge {{ 'good' if plan.status == 'done' else 'warn' }}">{{ plan.status }}</span> {{ plan.title }}</p>
+
+<h2>Spec</h2>
+<pre>{{ plan.spec | json_pretty }}</pre>
+
+<h2>证据</h2>
+{% if plan.evidence %}
+<div class="table-wrap">
+  <table>
+    <thead><tr><th>ID</th><th>类型</th><th>实验</th><th>sha256</th><th>时间</th></tr></thead>
+    <tbody>
+    {% for e in plan.evidence %}
+      <tr>
+        <td>{{ e.id }}</td>
+        <td>{{ e.kind }}</td>
+        <td>{{ e.experiment_id or '-' }}</td>
+        <td class="mono small">{{ (e.sha256 or '-')[:16] }}</td>
+        <td class="small">{{ e.created_at }}</td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% else %}
+<p class="muted">还没有证据记录。</p>
+{% endif %}
+
+<p class="small muted">执行：<code>symagent plan-run {{ plan.id }}</code></p>
+<p><a href="{{ url_for('plans_page') }}">返回计划列表</a></p>
+{% endblock %}

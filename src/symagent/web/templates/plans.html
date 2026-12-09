@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block title %}研究计划 · {{ platform_name }}{% endblock %}
+{% block content %}
+<h1>研究计划与证据</h1>
+<p class="muted">LLM/人工提出的结构化计划；执行后关联实验与证据记录。</p>
+
+<div class="table-wrap">
+  <table>
+    <thead><tr><th>ID</th><th>状态</th><th>标题</th><th>来源</th><th>类型</th><th>实验</th></tr></thead>
+    <tbody>
+    {% for p in plans %}
+      <tr>
+        <td><a href="{{ url_for('plan_detail', ident=p.id) }}">#{{ p.id }}</a></td>
+        <td><span class="badge {{ 'good' if p.status == 'done' else 'warn' if p.status in ('blocked','proposed') else 'info' }}">{{ p.status }}</span></td>
+        <td><a href="{{ url_for('plan_detail', ident=p.id) }}">{{ p.title }}</a></td>
+        <td>{{ p.source or '-' }}</td>
+        <td>{{ p.kind or '-' }}</td>
+        <td>{{ p.experiment_id or '-' }}</td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}
