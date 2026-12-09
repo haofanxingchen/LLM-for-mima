@@ -6,7 +6,7 @@ import sys
 from pathlib import Path
 from typing import Any, Dict, Optional
 
-from . import autonomy, evidence, explore, frontier, kb, literature, plans, usage
+from . import autonomy, evidence, explore, frontier, kb, literature, novelty, plans, usage
 from .analysis.registry import methods, run_search
 from .ciphers import create_cipher, supported
 from .config import DB_PATH, ROOT, load_config
@@ -980,6 +980,17 @@ def cmd_evidence_export(args: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_novelty(args: argparse.Namespace) -> int:
+    conn = _conn()
+    try:
+        result = novelty.scan(conn, args.ident, since=args.since, limit=args.limit)
+    except ValueError as exc:
+        print(str(exc))
+        return 2
+    print(json.dumps(result, ensure_ascii=False, indent=2))
+    return 0
+
+
 def cmd_experiment_reproduce(args: argparse.Namespace) -> int:
     conn = _conn()
     try:
@@ -1473,6 +1484,12 @@ def build_parser() -> argparse.ArgumentParser:
     e4.add_argument("--tolerance", type=float, default=1e-9)
     e4.add_argument("--strict", action="store_true", help="连 input/output trail 也必须完全一致")
     e4.set_defaults(func=cmd_experiment_reproduce)
+
+    nv = sub.add_parser("novelty", help="检查实验结果与本地/在线文献的重复风险")
+    nv.add_argument("ident")
+    nv.add_argument("--since", default="2023-01-01")
+    nv.add_argument("--limit", type=int, default=5)
+    nv.set_defaults(func=cmd_novelty)
 
     sub.add_parser("verify", help="用测试向量校验参考实现").set_defaults(func=cmd_verify)
 

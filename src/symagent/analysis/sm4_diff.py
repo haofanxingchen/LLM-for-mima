@@ -137,7 +137,8 @@ class Sm4Trail:
 
 def search(rounds: int, objective: str = "weight", timeout: float = 60.0,
            workers: int = 8, input_diff: Optional[int] = None,
-           output_diff: Optional[int] = None) -> Sm4Trail:
+           output_diff: Optional[int] = None,
+           min_weight: float = 0.0) -> Sm4Trail:
     if rounds < 1:
         raise ValueError("rounds must be positive")
     if objective not in ("weight", "active"):
@@ -200,6 +201,8 @@ def search(rounds: int, objective: str = "weight", timeout: float = 60.0,
             model.Add(X[R][i] == ((output_diff >> (127 - i)) & 1))
     else:
         model.Add(sum(X[R]) >= 1)
+    if min_weight > 0:
+        model.Add(sum(cost_terms) >= int(math.ceil(min_weight * 1000)))
     model.Minimize(sum(cost_terms))
 
     solver = cp_model.CpSolver()

@@ -28,6 +28,7 @@
 | LLM 建模智能体 | `agent --autonomous`、`plan-fill`、手动 worker | DeepSeek 在 workspace 写原型/跑小规模验证/提任务；不改 src/；有 token/时间预算 |
 | 计划/证据链 | `plans`/`evidence`、`plan-fill`、`plan-run-approved`、`evidence-verify`、`experiment-replay` | spec 校验 → LLM 填写/修复 → 平台执行 → JSON 合同验证 → 不可变证据快照 → 可重放 |
 | 跨方向探索器 | Hash↔对称密码迁移矩阵；OpenAlex 风险检查；proxy pilot | 不是自动新颖性证明，而是可审查的假设生成流程 |
+| 多源新颖性风险扫描 | ePrint/OpenAlex/Crossref/arXiv/DBLP + 本地 KB；SM4/SIMON 当前为 high，PRESENT hull 为 medium | 当前结果先按复现/基线写；不能声称首次/新颖 |
 
 ## 2. 不能直接声称“新”的结果
 

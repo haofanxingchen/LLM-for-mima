@@ -813,6 +813,14 @@ tasks:
     status: done
     deliverable: "plans._sync_parent_status"
     notes: "workspace_script 子计划执行成功/失败/超时后，自动把 scaffold 父计划同步为 done/failed；实测 plan #7 done、plan #8 failed。"
+  - slug: platform-67
+    title: 多源新颖性风险扫描
+    module: platform
+    category: 实验基础设施
+    priority: P0
+    status: done
+    deliverable: "symagent novelty, novelty_scan evidence, /experiments/<id>/novelty"
+    notes: "ePrint/OpenAlex/Crossref/arXiv/DBLP 多源检索 + 本地 KB；risk high/medium/low/unknown；永远不自动声称 novel，附人工核对清单。"
 
   # ---------- 论文与评测 ----------
   - slug: thesis-01

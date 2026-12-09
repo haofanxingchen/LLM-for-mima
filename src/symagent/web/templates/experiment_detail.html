@@ -30,6 +30,9 @@
   <form method="post" action="{{ url_for('experiment_reproduce', ident=exp.id) }}">
     <button type="submit">重跑并对比</button>
   </form>
+  <form method="post" action="{{ url_for('experiment_novelty', ident=exp.id) }}">
+    <button type="submit">新颖性风险扫描</button>
+  </form>
 </div>
 
 <h2>逐轮运行</h2>

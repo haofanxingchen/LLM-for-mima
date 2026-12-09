@@ -5,7 +5,7 @@ from typing import Any, Dict
 
 from flask import Flask, abort, flash, g, jsonify, redirect, render_template, request, url_for
 
-from .. import evidence as evidence_lib, kb, literature as literature_lib, plans as plans_lib, usage as usage_lib
+from .. import evidence as evidence_lib, kb, literature as literature_lib, novelty as novelty_lib, plans as plans_lib, usage as usage_lib
 from ..analysis.registry import methods
 from ..config import ROOT, load_config
 from ..db import connect, init_db, jload, query
@@ -239,6 +239,19 @@ def create_app() -> Flask:
 
         markdown = summary_markdown(pipeline.experiment_summary(get_db()), utcnow())
         return Response(markdown, mimetype="text/markdown; charset=utf-8")
+
+    @app.route("/experiments/<ident>/novelty", methods=["POST"])
+    def experiment_novelty(ident: str):
+        try:
+            result = novelty_lib.scan(get_db(), ident)
+            flash(
+                f"重复风险：{result['novelty_risk']}；命中 {len(result['online']['hits'])} 条近期文献",
+                "warn" if result["novelty_risk"] != "low" else "good",
+            )
+            return redirect(url_for("experiment_detail", ident=ident))
+        except ValueError as exc:
+            flash(str(exc), "warn")
+            return redirect(url_for("experiments"))
 
     @app.route("/experiments/<ident>/reproduce", methods=["POST"])
     def experiment_reproduce(ident: str):
