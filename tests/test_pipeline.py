@@ -1,5 +1,14 @@
+from symagent import evidence
 from symagent.db import init_db
 from symagent.research import pipeline
+
+
+def test_experiment_slugs_are_unique_within_same_second(tmp_path):
+    conn = init_db(tmp_path / "test.sqlite3")
+    first = pipeline.create_experiment(conn, "present", "differential", 1)
+    second = pipeline.create_experiment(conn, "present", "differential", 1)
+    assert first["slug"] != second["slug"]
+    conn.close()
 
 
 def test_repair_stale_experiments_marks_abandoned(tmp_path):
@@ -14,4 +23,47 @@ def test_repair_stale_experiments_marks_abandoned(tmp_path):
     assert result["repaired"] == 1
     row = pipeline.get_experiment(conn, str(exp["id"]))
     assert row["status"] == "abandoned"
+    conn.close()
+
+
+def test_evidence_manifest_export(tmp_path):
+    conn = init_db(tmp_path / "test.sqlite3")
+    path = tmp_path / "artifact.txt"
+    path.write_text("evidence", encoding="utf-8")
+    evidence.record_evidence(conn, "note", {"ok": True}, path=str(path))
+    out = tmp_path / "manifest.json"
+    manifest = evidence.export_manifest(conn, path=str(out), limit=10)
+    assert manifest["count"] == 1
+    assert out.exists()
+    assert manifest["verification_counts"]["ok"] == 1
+    assert manifest["sha256"]
+    conn.close()
+
+
+def test_reproduction_check_records_matching_evidence(monkeypatch, tmp_path):
+    conn = init_db(tmp_path / "test.sqlite3")
+    monkeypatch.setattr(evidence, "DATA_DIR", tmp_path / "data")
+    original = pipeline.create_experiment(conn, "present", "linear-hull", 4)
+    best = {"rounds": 4, "probability_log2": -6.0, "log2_lower_bound": -11.9,
+            "gap_log2": 0.08, "trail_count": 3}
+    conn.execute(
+        "UPDATE experiments SET status='completed', best_result_json=? WHERE id=?",
+        (pipeline.jdump(best), original["id"]),
+    )
+    conn.commit()
+    replay = pipeline.create_experiment(conn, "present", "linear-hull", 4)
+    conn.execute(
+        "UPDATE experiments SET status='completed', best_result_json=? WHERE id=?",
+        (pipeline.jdump(dict(best)), replay["id"]),
+    )
+    conn.commit()
+    monkeypatch.setattr(
+        pipeline, "replay_experiment",
+        lambda conn, ident: pipeline.get_experiment(conn, str(replay["id"])),
+    )
+    result = pipeline.reproduction_check(conn, str(original["id"]))
+    assert result["ok"] is True
+    assert result["mismatches"] == []
+    rows = evidence.list_evidence(conn, experiment_id=original["id"])
+    assert any(r["kind"] == "reproduction_check" for r in rows)
     conn.close()

@@ -27,6 +27,9 @@
   <form method="post" action="{{ url_for('experiment_replay', ident=exp.id) }}">
     <button type="submit">按配置重跑</button>
   </form>
+  <form method="post" action="{{ url_for('experiment_reproduce', ident=exp.id) }}">
+    <button type="submit">重跑并对比</button>
+  </form>
 </div>
 
 <h2>逐轮运行</h2>

@@ -36,7 +36,12 @@ def create_experiment(conn: sqlite3.Connection, cipher_slug: str, method: str,
                       variant: Optional[str] = None, name: Optional[str] = None,
                       config: Optional[Dict[str, Any]] = None) -> Dict[str, Any]:
     stamp = utcnow().replace(":", "").replace("-", "").replace("+", "")[:15]
-    slug = _safe_slug(f"{cipher_slug}-{method}-{stamp}")
+    base_slug = _safe_slug(f"{cipher_slug}-{method}-{stamp}")
+    slug = base_slug
+    suffix = 1
+    while query_one(conn, "SELECT 1 FROM experiments WHERE slug=?", (slug,)):
+        suffix += 1
+        slug = f"{base_slug}-{suffix}"
     label = name or f"{cipher_slug.upper()} {method} characteristic (1..{max_rounds} rounds)"
     conn.execute(
         "INSERT INTO experiments "
@@ -497,6 +502,55 @@ def repair_stale_experiments(conn: sqlite3.Connection, minutes: int = 30) -> Dic
         )
         conn.commit()
     return {"repaired": len(ids), "ids": ids, "minutes": minutes}
+
+
+def _reproduction_fields(best: Dict[str, Any]) -> Dict[str, Any]:
+    keys = (
+        "rounds", "probability_log2", "active_sboxes", "log2_lower_bound",
+        "gap_log2", "trail_count", "input_diff", "output_diff",
+        "input_mask", "output_mask", "verified",
+    )
+    return {key: best.get(key) for key in keys if key in best}
+
+
+def reproduction_check(conn: sqlite3.Connection, ident: str,
+                       tolerance: float = 1e-9) -> Dict[str, Any]:
+    """Replay an experiment and compare its key result fields with the original."""
+    original = get_experiment(conn, ident)
+    if not original:
+        raise ValueError(f"experiment not found: {ident}")
+    replay = replay_experiment(conn, ident)
+    before = _reproduction_fields(original.get("best_result") or {})
+    after = _reproduction_fields(replay.get("best_result") or {})
+    comparisons: Dict[str, Any] = {}
+    mismatches = []
+    for key in sorted(set(before) | set(after)):
+        a = before.get(key)
+        b = after.get(key)
+        if isinstance(a, float) and isinstance(b, float):
+            equal = abs(a - b) <= tolerance
+        else:
+            equal = a == b
+        comparisons[key] = {"original": a, "replay": b, "match": equal}
+        if not equal:
+            mismatches.append(key)
+    result = {
+        "ok": not mismatches,
+        "original_id": original["id"],
+        "original_slug": original["slug"],
+        "replay_id": replay["id"],
+        "replay_slug": replay["slug"],
+        "mismatches": mismatches,
+        "comparisons": comparisons,
+        "tolerance": tolerance,
+    }
+    evidence.record_evidence(
+        conn,
+        "reproduction_check",
+        payload=result,
+        experiment_id=int(original["id"]),
+    )
+    return result
 
 
 def experiment_summary(conn: sqlite3.Connection) -> List[Dict[str, Any]]:

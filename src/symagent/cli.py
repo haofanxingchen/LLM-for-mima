@@ -419,6 +419,7 @@ def cmd_loop(args: argparse.Namespace) -> int:
         timeout=args.timeout,
         fallback=not args.no_fallback,
         hybrid=args.hybrid,
+        run_approved=args.run_approved,
     )
     print(json.dumps(report, ensure_ascii=False, indent=2))
     return 0
@@ -951,6 +952,28 @@ def cmd_experiments(args: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_evidence_export(args: argparse.Namespace) -> int:
+    conn = _conn()
+    result = evidence.export_manifest(conn, path=args.out, limit=args.limit,
+                                      verify=not args.no_verify)
+    print(json.dumps(
+        {k: v for k, v in result.items() if k != "items"},
+        ensure_ascii=False, indent=2,
+    ))
+    return 0
+
+
+def cmd_experiment_reproduce(args: argparse.Namespace) -> int:
+    conn = _conn()
+    try:
+        result = pipeline.reproduction_check(conn, args.ident, tolerance=args.tolerance)
+    except ValueError as exc:
+        print(str(exc))
+        return 2
+    print(json.dumps(result, ensure_ascii=False, indent=2))
+    return 0 if result.get("ok") else 2
+
+
 def cmd_experiments_repair(args: argparse.Namespace) -> int:
     conn = _conn()
     result = pipeline.repair_stale_experiments(conn, minutes=args.minutes)
@@ -1267,6 +1290,7 @@ def build_parser() -> argparse.ArgumentParser:
     lp.add_argument("--timeout", type=float, default=60.0)
     lp.add_argument("--no-fallback", action="store_true", help="没有可跑 direct pilot 时不做轮换实验")
     lp.add_argument("--hybrid", action="store_true", help="用当前 LLM 对 needs_model/proxy_only 做下一轮规划")
+    lp.add_argument("--run-approved", type=int, default=0, help="本轮最多执行 N 个已审批计划")
     lp.set_defaults(func=cmd_loop)
 
     gp = sub.add_parser("gpu", help="检查 GPU / PyTorch CUDA 可用性")
@@ -1409,6 +1433,11 @@ def build_parser() -> argparse.ArgumentParser:
     e3.add_argument("ident")
     e3.set_defaults(func=cmd_experiment_replay)
 
+    e4 = sub.add_parser("experiment-reproduce", help="重放并对比关键结果，记录复现证据")
+    e4.add_argument("ident")
+    e4.add_argument("--tolerance", type=float, default=1e-9)
+    e4.set_defaults(func=cmd_experiment_reproduce)
+
     sub.add_parser("verify", help="用测试向量校验参考实现").set_defaults(func=cmd_verify)
 
     pl = sub.add_parser("plans", help="列出 LLM/人工研究计划")
@@ -1474,6 +1503,12 @@ def build_parser() -> argparse.ArgumentParser:
     ev2.add_argument("--all", action="store_true", help="校验最近一批带文件的证据")
     ev2.add_argument("--limit", type=int, default=200)
     ev2.set_defaults(func=cmd_evidence_verify)
+
+    ev3 = sub.add_parser("evidence-export", help="导出证据清单 JSON")
+    ev3.add_argument("--out", default="data/exports/evidence-manifest.json")
+    ev3.add_argument("--limit", type=int, default=1000)
+    ev3.add_argument("--no-verify", action="store_true", help="不重新计算文件哈希")
+    ev3.set_defaults(func=cmd_evidence_export)
 
     lm = sub.add_parser("llm", help="查看当前 LLM 提供商/模型，并可做连通性测试")
     lm.add_argument("--test", action="store_true", help="发一条最小 chat 请求验证 key/model")

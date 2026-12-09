@@ -4,13 +4,16 @@
 #
 # Usage:
 #   .\scripts\autonomy_worker.ps1 -Hours 5 -IntervalMinutes 30
+#   .\scripts\autonomy_worker.ps1 -Hours 5 -Hybrid -RunApproved
 # Stop:
 #   New-Item logs\autonomy.stop -ItemType File
 param(
     [double]$Hours = 5,
     [int]$IntervalMinutes = 30,
     [int]$Limit = 20,
-    [double]$Timeout = 90
+    [double]$Timeout = 90,
+    [switch]$Hybrid,
+    [switch]$RunApproved
 )
 
 chcp 65001 > $null
@@ -34,8 +37,10 @@ while ((Get-Date) -lt $deadline) {
     "=== cycle $stamp ===" | Add-Content -Path $log
     try {
         Push-Location $root
-        & $exe loop --limit $Limit --run-pilots 1 --timeout $Timeout 2>&1 |
-            Tee-Object -FilePath $log -Append
+        $loopArgs = @("loop", "--limit", "$Limit", "--run-pilots", "1", "--timeout", "$Timeout")
+        if ($Hybrid) { $loopArgs += "--hybrid" }
+        if ($RunApproved) { $loopArgs += @("--run-approved", "1") }
+        & $exe @loopArgs 2>&1 | Tee-Object -FilePath $log -Append
     } catch {
         "[$stamp] error: $_" | Add-Content -Path $log
     } finally {

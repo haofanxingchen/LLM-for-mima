@@ -231,6 +231,19 @@ def create_app() -> Flask:
         rows = evidence_lib.list_evidence(conn, experiment_id=int(exp["id"]))
         return render_template("experiment_detail.html", exp=exp, evidence=rows)
 
+    @app.route("/experiments/<ident>/reproduce", methods=["POST"])
+    def experiment_reproduce(ident: str):
+        try:
+            result = pipeline.reproduction_check(get_db(), ident)
+            flash(
+                "复现一致" if result.get("ok") else f"复现不一致：{', '.join(result.get('mismatches') or [])}",
+                "good" if result.get("ok") else "warn",
+            )
+            return redirect(url_for("experiment_detail", ident=result["replay_id"]))
+        except ValueError as exc:
+            flash(str(exc), "warn")
+            return redirect(url_for("experiments"))
+
     @app.route("/experiments/<ident>/replay", methods=["POST"])
     def experiment_replay(ident: str):
         try:
@@ -349,6 +362,15 @@ def create_app() -> Flask:
         if not result:
             return jsonify({"error": "evidence not found"}), 404
         return jsonify(result)
+
+    @app.route("/api/evidence/manifest")
+    def api_evidence_manifest():
+        manifest = evidence_lib.export_manifest(
+            get_db(),
+            limit=int(request.args.get("limit", 1000)),
+            verify=request.args.get("verify", "1") != "0",
+        )
+        return jsonify(manifest)
 
     @app.route("/usage")
     def usage_page():

@@ -46,7 +46,7 @@
 | Hash 碰撞/原像 | ⬜ | 模差分路径 + 消息修改，后续 MitM |
 | 密钥恢复自动化 | ⬜ | 区分器外围拼接与复杂度核算 |
 
-**当前知识库规模**：42 个算法档案、38 条标准/规范、190 条文献/来源、136 条结构化攻击记录、48 组测试向量（全部通过校验）、26 个代码/工具模板、100 项任务。
+**当前知识库规模**：42 个算法档案、38 条标准/规范、190 条文献/来源、136 条结构化攻击记录、48 组测试向量（全部通过校验）、26 个代码/工具模板、103 项任务。
 攻击记录覆盖 AES、PRESENT、GIFT、SKINNY、SIMON、SPECK、SM4、DES、LEA、HIGHT、CHAM、TWINE、CLEFIA、Camellia、LBlock、Piccolo、WARP、CRAFT、Trivium、Grain、ZUC、ChaCha20、Ascon、MD5/SHA-1/SHA-256/SM3/SHA3。
 汇总报告：`docs/benchmark-report.md`；核验日志：`docs/verification-log.md`；标准清单：`docs/standards.md`；S 盒报告：`docs/sbox-report.md`；测试向量清单：`docs/test-vectors.md`；计划覆盖对照：`docs/plan-coverage.md`；求解后端对比：`docs/engine-comparison.md`；线性搜索：`docs/linear-search.md`；文献更新：`docs/kb-update.md`；最新方向雷达：`docs/frontier.md`、`docs/frontier-notes.md`；跨方向假设：`docs/exploration-plan.md`；自主循环：`docs/autonomy-log.md`、`docs/autonomy-worker.md`；GIFT 分析：`docs/gift-analysis.md`；SIMON 差分：`docs/simon-analysis.md`；聚类估计：`docs/clustering.md`；GPU：`docs/gpu.md`；LLM 提供商：`docs/llm-provider.md`；计划/证据：`docs/plans-evidence.md`；成果边界：`docs/results-summary.md`；生成脚本：`scripts/build_benchmarks.py`；原始索引：`data/external/cryptarena/`。
 
@@ -117,7 +117,10 @@ symagent evidence-verify --all         # 校验证据文件 sha256/不可变快�
 symagent experiments-summary           # 按算法/方法汇总最佳实验
 symagent experiments-repair            # 修复中断后残留的 running 实验
 symagent experiment-replay 31          # 按保存的配置重放实验
+symagent experiment-reproduce 35       # 重放并对比关键结果，记录复现证据
+symagent evidence-export               # 导出证据清单 JSON
 symagent loop --limit 20 --run-pilots 1 --hybrid  # 自主循环 + DeepSeek 规划
+symagent loop --limit 5 --run-pilots 0 --no-fallback --run-approved 1 # 执行已审批计划
 .\scripts\autonomy_worker.ps1 -Hours 5     # 手动 5 小时 worker（也可 48）
 symagent backends                        # 查看外部求解器/平台是否可用
 symagent ciphers                         # 列出算法

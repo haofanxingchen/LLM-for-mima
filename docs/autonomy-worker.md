@@ -53,6 +53,9 @@ LLM 计划默认 `proposed`，不会被平台直接执行。人工审批后可�
 ```powershell
 symagent plans --status approved
 symagent plan-run-approved --limit 5
+
+# 或者让 loop 每轮顺带执行一个已审批计划
+symagent loop --limit 5 --run-pilots 0 --no-fallback --run-approved 1
 ```
 
 需要先让 LLM 实现模型时：
@@ -70,6 +73,8 @@ symagent plan-fill <id> --run --attempts 2 --max-seconds 600 --max-tokens 12000
 
 ```powershell
 .\scripts\autonomy_worker.ps1 -Hours 5 -IntervalMinutes 30
+# 可选：启用 LLM 规划，并执行已审批计划
+.\scripts\autonomy_worker.ps1 -Hours 5 -Hybrid -RunApproved
 ```
 
 参数：
@@ -80,6 +85,8 @@ symagent plan-fill <id> --run --attempts 2 --max-seconds 600 --max-tokens 12000
 | `-IntervalMinutes` | 30 | 每轮间隔 |
 | `-Limit` | 20 | 每轮假设数 |
 | `-Timeout` | 90 | 单个实验超时 |
+| `-Hybrid` | off | 启用 DeepSeek 规划 |
+| `-RunApproved` | off | 每轮最多执行 1 个已审批计划 |
 
 停止：
 

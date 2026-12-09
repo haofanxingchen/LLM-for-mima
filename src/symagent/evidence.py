@@ -238,6 +238,39 @@ def verify_evidence(conn: sqlite3.Connection, evidence_id: int) -> Optional[Dict
     return result
 
 
+def export_manifest(conn: sqlite3.Connection, path: Optional[str] = None,
+                    limit: int = 1000, verify: bool = True) -> Dict[str, Any]:
+    """Export a machine-readable evidence manifest for thesis/reproduction."""
+    rows = query(
+        conn,
+        "SELECT * FROM evidence ORDER BY id DESC LIMIT ?",
+        (max(1, int(limit)),),
+    )
+    items = []
+    counts: Dict[str, int] = {}
+    for row in rows:
+        item = dict(row)
+        item["payload"] = json.loads(item.pop("payload_json") or "{}")
+        if verify:
+            check = verify_evidence(conn, int(item["id"]))
+            item["verification"] = check.get("status") if check else "not_found"
+            counts[item["verification"]] = counts.get(item["verification"], 0) + 1
+        items.append(item)
+    manifest = {
+        "generated_at": utcnow(),
+        "count": len(items),
+        "verification_counts": counts,
+        "items": items,
+    }
+    if path:
+        target = Path(path)
+        target.parent.mkdir(parents=True, exist_ok=True)
+        target.write_text(json.dumps(manifest, ensure_ascii=False, indent=2), encoding="utf-8")
+        manifest["path"] = str(target)
+        manifest["sha256"] = hashlib.sha256(target.read_bytes()).hexdigest()
+    return manifest
+
+
 def verify_all_evidence(conn: sqlite3.Connection, limit: int = 200) -> Dict[str, Any]:
     rows = query(
         conn,

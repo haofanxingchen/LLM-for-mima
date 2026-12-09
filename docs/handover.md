@@ -23,13 +23,13 @@ papers         190
 attacks        136
 code_templates 26
 test_vectors   48
-tasks          100
+tasks          103
 verified ciphers 15
 verified vectors 48
 
 backends: 4/17 available, 4 implemented
 validate: 0 errors, 55 warnings
-latest experiment: #34 present-linear-... completed best_round=5 (plan/loop fallback)
+latest experiment: #36 simon-differential-... completed best_round=2 (approved plan + reproduction)
 ```
 
 一键查看：
@@ -51,7 +51,7 @@ chcp 65001
 | 标准/规范 | `kb/standards/standards.yaml` | 38 条（FIPS/GB/ISO/RFC/3GPP/eSTREAM/设计规范） |
 | 最佳攻击基准 | `kb/benchmarks/collected.yaml` | 136 条；81 条已核验 |
 | 自动化代码模板 | `kb/code/templates.yaml` | 26 条（CryptoSMT/CLAASP/PySAT/Datasette/Zotero/AlphaEvolve/URCA 等） |
-| 任务看板 | `kb/tasks.yaml` | 100 项 |
+| 任务看板 | `kb/tasks.yaml` | 103 项 |
 
 ### 3.2 参考算法实现
 
@@ -172,7 +172,7 @@ symagent/
 │  │  └─ github.yaml             # GitHub 仓库候选
 │  ├─ benchmarks/collected.yaml  # 136 条攻击记录
 │  ├─ code/templates.yaml        # 26 个代码/工具模板
-│  └─ tasks.yaml                 # 100 项任务
+│  └─ tasks.yaml                 # 103 项任务
 ├─ src/symagent/
 │  ├─ ciphers/                   # AES/DES/SM4/SPECK/SIMON/PRESENT/TEA/XTEA/Hash
 │  ├─ literature.py              # 用户加论文 + ePrint/GitHub 自动更新
@@ -247,6 +247,7 @@ chcp 65001
 .\scripts\dev.ps1 frontier --since 2025-01-01 --limit 5
 .\scripts\dev.ps1 explore --live --limit 12 --run-pilot 1
 .\scripts\dev.ps1 loop --limit 20 --run-pilots 1 --hybrid
+.\scripts\dev.ps1 loop --limit 5 --run-pilots 0 --no-fallback --run-approved 1
 # 手动 worker 可选；默认不后台跑
 .\scripts\autonomy_worker.ps1 -Hours 5 -IntervalMinutes 30
 .\scripts\dev.ps1 llm
@@ -265,6 +266,8 @@ chcp 65001
 .\scripts\dev.ps1 experiments-summary
 .\scripts\dev.ps1 experiments-repair --minutes 30
 .\scripts\dev.ps1 experiment-replay 31
+.\scripts\dev.ps1 experiment-reproduce 35
+.\scripts\dev.ps1 evidence-export --out data\exports\evidence-manifest.json
 .\scripts\dev.ps1 gpu
 .\scripts\dev.ps1 sample --cipher gift --rounds 4 --input-diff 0000f60000000000 --output-diff 4400220010000000 --samples 1000000 --record
 .\scripts\dev.ps1 research --cipher simon --max-rounds 8 --timeout 30 --engine cpsat

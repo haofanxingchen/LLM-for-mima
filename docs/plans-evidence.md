@@ -209,6 +209,26 @@ symagent experiment-replay 31
 
 从 `experiments.config_json` 读取 cipher/method/rounds/engine/timeout 等参数，重跑一个新实验；新实验的 config 里记录 `replay_of`，原实验不被覆盖。Web 实验详情页也有“按配置重跑”按钮。
 
+更强的复现检查：
+
+```powershell
+symagent experiment-reproduce 35
+```
+
+它会重放实验并对比关键字段（轮数、概率、下界、gap、活跃盒、输入/输出差分），把 `reproduction_check` 证据挂到原实验上。不一致时返回非 0，并列出 `mismatches`。
+
+## 4.4 证据清单导出
+
+```powershell
+symagent evidence-export --out data/exports/evidence-manifest.json
+```
+
+导出内容包含每条证据的 payload、路径、sha256、关联实验/计划，以及当前文件完整性状态；同时记录清单自身的 sha256。API：
+
+```text
+/api/evidence/manifest?limit=100
+```
+
 ## 5. 执行与证据
 
 ```powershell

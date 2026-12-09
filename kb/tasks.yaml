@@ -733,6 +733,30 @@ tasks:
     status: done
     deliverable: "symagent experiments-repair"
     notes: "把超时/崩溃后残留的 running 实验标记为 abandoned，并在 status 中提示 stale running；避免实验库长期悬挂。"
+  - slug: platform-57
+    title: 实验复现一致性检查
+    module: platform
+    category: 实验基础设施
+    priority: P0
+    status: done
+    deliverable: "symagent experiment-reproduce, reproduction_check evidence"
+    notes: "重放实验并对比 rounds/probability/lower bound/gap/active/input/output；不一致返回非 0；复现证据挂到原实验。"
+  - slug: platform-58
+    title: 证据清单导出
+    module: platform
+    category: 实验基础设施
+    priority: P1
+    status: done
+    deliverable: "symagent evidence-export, /api/evidence/manifest"
+    notes: "导出证据 payload、路径、sha256、关联对象和文件完整性；清单自身记录 sha256。"
+  - slug: platform-59
+    title: 自主循环执行已审批计划
+    module: platform
+    category: 智能体
+    priority: P0
+    status: done
+    deliverable: "loop --run-approved N, worker -RunApproved"
+    notes: "在有人审批的前提下，loop 每轮可执行少量已审批计划；实测 plan #9 自动执行并生成 SIMON 实验 #35。"
 
   # ---------- 论文与评测 ----------
   - slug: thesis-01

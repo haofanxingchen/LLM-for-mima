@@ -375,6 +375,7 @@ def run_loop(
     timeout: float = 60.0,
     fallback: bool = True,
     hybrid: bool = False,
+    run_approved: int = 0,
 ) -> Dict[str, Any]:
     conn = init_db()
     hypotheses = explore.generate(conn, since=since, limit=limit)
@@ -415,6 +416,11 @@ def run_loop(
         fallback_result = _run_fallback(conn, timeout=timeout)
 
     llm_plan = _llm_plan(conn, hypotheses) if hybrid else None
+    approved_result = None
+    if run_approved:
+        from . import plans as plans_mod
+
+        approved_result = plans_mod.run_approved(conn, limit=run_approved, timeout=timeout)
 
     lines = [
         "# 自主探索循环日志",
@@ -469,6 +475,15 @@ def run_loop(
             lines.append(f"- 实验：`{rec.get('experiment_spec')}`")
             lines.append(f"- 建模：`{rec.get('model_to_build')}`")
             lines.append(f"- 风险：{rec.get('risk')}")
+    if approved_result:
+        lines.append("")
+        lines.append("## 已审批计划")
+        lines.append("")
+        lines.append(f"- ran: {approved_result.get('ran')}")
+        for item in approved_result.get("results", []):
+            lines.append(
+                f"- plan #{item.get('plan_id')}: ok={item.get('ok')} status={item.get('status')}"
+            )
     log_path = Path("docs/autonomy-log.md")
     log_path.parent.mkdir(parents=True, exist_ok=True)
     log_path.write_text("\n".join(lines) + "\n", encoding="utf-8")
@@ -483,4 +498,5 @@ def run_loop(
         ],
         "fallback": fallback_result,
         "llm_plan": llm_plan,
+        "approved": approved_result,
     }

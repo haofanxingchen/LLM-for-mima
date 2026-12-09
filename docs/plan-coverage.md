@@ -48,6 +48,9 @@
 - 新增 `experiment-replay`：从 `config_json` 重放 research/hull/sample 实验，并记录 `replay_of`。
 - 新增证据完整性：`evidence-verify --all` 重算 sha256；报告/生成代码复制到 `data/evidence/` 不可变快照；记录 `git_dirty` 与源码树哈希。
 - 新增计划治理：spec 字段/范围校验、`plan-fill --max-seconds/--max-tokens`、`plan-run-approved` 批量执行已审批计划；workspace 执行环境剔除密钥变量。
+- 新增复现检查：`experiment-reproduce` 重放并对比轮数/概率/下界/gap/活跃盒/输入输出差分，写 `reproduction_check` 证据。
+- 新增证据清单：`evidence-export` 导出 payload/路径/sha256/关联对象/完整性状态，清单自身也有 sha256。
+- 新增自主循环执行边界：`loop --run-approved 1` / worker `-RunApproved`，只执行人工审批过的计划。
 
 ## 2. 模块一：文献 A–K
 
