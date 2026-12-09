@@ -757,6 +757,14 @@ tasks:
     status: done
     deliverable: "loop --run-approved N, worker -RunApproved"
     notes: "在有人审批的前提下，loop 每轮可执行少量已审批计划；实测 plan #9 自动执行并生成 SIMON 实验 #35。"
+  - slug: platform-60
+    title: 实验汇总 Markdown
+    module: platform
+    category: 实验基础设施
+    priority: P2
+    status: done
+    deliverable: "experiments-summary --out, docs/experiments-summary.md"
+    notes: "从数据库生成可放入论文/附录的实验最佳结果表；同一 cipher/method 选择轮数最远的已完成实验。"
 
   # ---------- 论文与评测 ----------
   - slug: thesis-01

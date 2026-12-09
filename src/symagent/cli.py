@@ -984,6 +984,21 @@ def cmd_experiments_repair(args: argparse.Namespace) -> int:
 def cmd_experiments_summary(args: argparse.Namespace) -> int:
     conn = _conn()
     rows = pipeline.experiment_summary(conn)
+    if args.markdown or args.out:
+        from .research.report import summary_markdown
+        from .db import utcnow
+
+        markdown = summary_markdown(rows, utcnow())
+        if args.out:
+            from pathlib import Path
+
+            out = Path(args.out)
+            out.parent.mkdir(parents=True, exist_ok=True)
+            out.write_text(markdown, encoding="utf-8")
+            print(f"wrote {out}")
+        else:
+            print(markdown)
+        return 0
     for row in rows:
         print(
             f"{row['cipher']:<10} {row['method']:<18} best_round={row['best_rounds']:<3} "
@@ -1419,6 +1434,8 @@ def build_parser() -> argparse.ArgumentParser:
 
     es = sub.add_parser("experiments-summary", help="按算法/方法汇总最佳实验")
     es.add_argument("--json", action="store_true")
+    es.add_argument("--markdown", action="store_true", help="输出 Markdown 表格")
+    es.add_argument("--out", default=None, help="把 Markdown 写入文件")
     es.set_defaults(func=cmd_experiments_summary)
 
     er = sub.add_parser("experiments-repair", help="把长时间 running 的实验标记为 abandoned")

@@ -23,7 +23,7 @@ papers         190
 attacks        136
 code_templates 26
 test_vectors   48
-tasks          103
+tasks          104
 verified ciphers 15
 verified vectors 48
 
@@ -51,7 +51,7 @@ chcp 65001
 | 标准/规范 | `kb/standards/standards.yaml` | 38 条（FIPS/GB/ISO/RFC/3GPP/eSTREAM/设计规范） |
 | 最佳攻击基准 | `kb/benchmarks/collected.yaml` | 136 条；81 条已核验 |
 | 自动化代码模板 | `kb/code/templates.yaml` | 26 条（CryptoSMT/CLAASP/PySAT/Datasette/Zotero/AlphaEvolve/URCA 等） |
-| 任务看板 | `kb/tasks.yaml` | 103 项 |
+| 任务看板 | `kb/tasks.yaml` | 104 项 |
 
 ### 3.2 参考算法实现
 
@@ -172,7 +172,7 @@ symagent/
 │  │  └─ github.yaml             # GitHub 仓库候选
 │  ├─ benchmarks/collected.yaml  # 136 条攻击记录
 │  ├─ code/templates.yaml        # 26 个代码/工具模板
-│  └─ tasks.yaml                 # 103 项任务
+│  └─ tasks.yaml                 # 104 项任务
 ├─ src/symagent/
 │  ├─ ciphers/                   # AES/DES/SM4/SPECK/SIMON/PRESENT/TEA/XTEA/Hash
 │  ├─ literature.py              # 用户加论文 + ePrint/GitHub 自动更新
@@ -219,6 +219,7 @@ symagent/
 | `docs/simon-analysis.md` | SIMON active-AND 差分特征 CP-SAT、复核与边界 |
 | `docs/clustering.md` | PRESENT/GIFT 差分 trail 聚类下界与 gap |
 | `docs/gpu.md` | GPU 适用边界、GIFT 差分采样与实测结果 |
+| `docs/experiments-summary.md` | 由数据库生成的实验最佳结果汇总 |
 | `docs/results-summary.md` | 可写成果、不可声称结论、论文题目建议 |
 | `docs/related-platforms.md` | 同方向平台/成果对比 |
 | `docs/integrations.md` | Datasette/Zotero/arxiv/CLAASP 接入 |
@@ -264,6 +265,7 @@ chcp 65001
 .\scripts\dev.ps1 evidence --plan 4
 .\scripts\dev.ps1 evidence-verify --all
 .\scripts\dev.ps1 experiments-summary
+.\scripts\dev.ps1 experiments-summary --out docs\experiments-summary.md
 .\scripts\dev.ps1 experiments-repair --minutes 30
 .\scripts\dev.ps1 experiment-replay 31
 .\scripts\dev.ps1 experiment-reproduce 35
@@ -469,6 +471,7 @@ docs/related-platforms.md
 ## 12. Git 提交记录（最近）
 
 ```text
+6a0b469 feat: add reproduction checks, evidence manifest and approved loop execution
 5bf60c6 test: cover LLM fill loop and hardened prompt
 4310a6d feat(web): show experiment overview and proxy plan badges
 da9fabf feat(experiments): add summary, stale repair and filters

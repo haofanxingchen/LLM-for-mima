@@ -154,6 +154,33 @@ def experiment_markdown(experiment: Dict[str, Any], runs: List[Dict[str, Any]],
     return "\n".join(lines) + "\n"
 
 
+def summary_markdown(rows: List[Dict[str, Any]], generated_at: str = "") -> str:
+    lines = ["# 实验最佳结果汇总", ""]
+    if generated_at:
+        lines.append(f"> generated_at: `{generated_at}`")
+        lines.append("")
+    lines.append("| 算法 | 方法 | 实验数 | 最远轮数 | 值 log2 | 下界 log2 | 活跃盒 | 代表实验 |")
+    lines.append("| --- | --- | ---: | ---: | ---: | ---: | ---: | --- |")
+    for row in rows:
+        lines.append(
+            "| {cipher} | {method} | {n} | {rounds} | {value} | {lower} | {active} | #{eid} `{slug}` |".format(
+                cipher=row.get("cipher"),
+                method=row.get("method"),
+                n=row.get("experiments"),
+                rounds=row.get("best_rounds"),
+                value=_fmt(row.get("probability_log2")),
+                lower=_fmt(row.get("lower_bound_log2")),
+                active=_fmt(row.get("active_sboxes")),
+                eid=row.get("experiment_id"),
+                slug=row.get("experiment_slug"),
+            )
+        )
+    lines.append("")
+    lines.append("> 该表由平台数据库生成；同一算法/方法选择轮数最远的已完成实验。")
+    lines.append("")
+    return "\n".join(lines)
+
+
 def sample_markdown(experiment: Dict[str, Any], result: Dict[str, Any]) -> str:
     lines: List[str] = []
     lines.append(f"# 差分采样实验报告：{experiment.get('slug')}")

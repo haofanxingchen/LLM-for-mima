@@ -1,6 +1,7 @@
 from symagent import evidence
 from symagent.db import init_db
 from symagent.research import pipeline
+from symagent.research.report import summary_markdown
 
 
 def test_experiment_slugs_are_unique_within_same_second(tmp_path):
@@ -24,6 +25,17 @@ def test_repair_stale_experiments_marks_abandoned(tmp_path):
     row = pipeline.get_experiment(conn, str(exp["id"]))
     assert row["status"] == "abandoned"
     conn.close()
+
+
+def test_summary_markdown_is_generated():
+    markdown = summary_markdown([
+        {"cipher": "present", "method": "linear-hull", "experiments": 3,
+         "best_rounds": 5, "probability_log2": -8.0, "lower_bound_log2": -15.68,
+         "active_sboxes": 6, "experiment_id": 23, "experiment_slug": "present-linear-hull"},
+    ], "2026-12-09")
+    assert "# 实验最佳结果汇总" in markdown
+    assert "| present | linear-hull | 3 | 5 |" in markdown
+    assert "#23" in markdown
 
 
 def test_evidence_manifest_export(tmp_path):
