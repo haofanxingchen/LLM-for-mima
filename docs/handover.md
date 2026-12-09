@@ -471,6 +471,7 @@ docs/related-platforms.md
 ## 12. Git 提交记录（最近）
 
 ```text
+6683c72 feat(web): filter plans by status
 a1de100 feat(web): add evidence inventory page
 22d9ed4 feat(web): expose experiment summary markdown
 8412dad feat(report): generate experiment summary markdown
