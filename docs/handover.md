@@ -442,6 +442,8 @@ docs/related-platforms.md
 ## 12. Git 提交记录（最近）
 
 ```text
+0647a02 feat(web): add plans and evidence views
+0acafb8 docs: update handover commit history
 99302da feat(research): add plans, evidence chain and terminal agent tools
 c1ebd43 docs: update handover commit history
 6061d2e feat(agent): expose autonomy tools and add LLM modeling mode
