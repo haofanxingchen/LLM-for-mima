@@ -612,7 +612,7 @@ def fill_plan(conn: sqlite3.Connection, ident: str, run: bool = False,
 Plan: {plan['title']}
 Spec: {jdump(spec)}
 Scaffold: {model_path}
-Read the README for the contract.
+The README describes the contract; do not read files at runtime.
 
 Return ONLY a complete Python file (no Markdown fence if possible).
 Hard requirements:
@@ -620,6 +620,7 @@ Hard requirements:
 - define self_check(result) returning {{"ok": bool, ...}};
 - __main__ prints one JSON object with keys ok, result, verification;
 - no network, no subprocess, no os.system, no shutil.rmtree;
+- no open() or Path.read_text/write_text; return JSON only through stdout;
 - keep runtime bounded (< 60s for small parameters);
 - if you cannot solve, return ok=False and a clear reason.
 """ + (f"\nPrevious attempt failed. Fix the code using this feedback:\n{feedback[:6000]}\n" if feedback else "")

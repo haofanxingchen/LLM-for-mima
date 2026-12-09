@@ -194,6 +194,43 @@ def test_run_approved_drains_only_approved_plans(monkeypatch, tmp_path):
     conn.close()
 
 
+def test_plan_fill_executes_generated_model(monkeypatch, tmp_path):
+    conn = init_db(tmp_path / "test.sqlite3")
+    monkeypatch.setattr(plans, "WORKSPACE_DIR", tmp_path / "workspace")
+    monkeypatch.setattr(evidence, "DATA_DIR", tmp_path / "data")
+    monkeypatch.setattr(plans, "load_config", lambda: {
+        "llm": {"provider": "fake", "base_url": "http://example.invalid",
+                "api_key": "x", "model": "fake", "max_tokens": 1000}
+    })
+    generated = (
+        "import json\n"
+        "def run():\n"
+        "    return {'ok': True, 'result': {'x': 1}}\n"
+        "def self_check(result):\n"
+        "    return {'ok': result['result']['x'] == 1}\n"
+        "if __name__ == '__main__':\n"
+        "    r = run(); r['verification'] = self_check(r); print(json.dumps(r))\n"
+    )
+
+    class FakeClient:
+        def __init__(self, *args, **kwargs):
+            pass
+
+        def chat(self, *args, **kwargs):
+            return {"choices": [{"message": {"content": generated}}],
+                    "usage": {"total_tokens": 20}}
+
+    monkeypatch.setattr(plans, "LLMClient", FakeClient)
+    plan = plans.create_plan(conn, "Fill me", {"type": "needs_model", "model_to_build": "toy"},
+                             source="llm")
+    plans.approve_plan(conn, str(plan["id"]))
+    result = plans.fill_plan(conn, str(plan["id"]), run=True, attempts=1)
+    assert result["ok"] is True
+    assert result["run"]["ok"] is True
+    assert result["run"]["result"]["parsed"]["result"]["x"] == 1
+    conn.close()
+
+
 def test_sample_plan_records_experiment_and_evidence(monkeypatch, tmp_path):
     from symagent.analysis import gpu_gift
 
