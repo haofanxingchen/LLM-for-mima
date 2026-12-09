@@ -821,12 +821,13 @@ def cmd_llm(args: argparse.Namespace) -> int:
 
 def cmd_agent(args: argparse.Namespace) -> int:
     conn = _conn()
-    from .agent.loop import run_agent, run_offline
+    from .agent.loop import AUTONOMOUS_GOAL, run_agent, run_offline
 
     cfg = load_config()
     has_llm = bool(cfg["llm"].get("api_key") and cfg["llm"].get("model"))
     if has_llm and not args.offline:
-        result = run_agent(conn, args.goal, max_tool_rounds=args.max_tool_rounds)
+        goal = AUTONOMOUS_GOAL if args.autonomous else args.goal
+        result = run_agent(conn, goal, max_tool_rounds=args.max_tool_rounds)
     else:
         if not args.offline:
             print("未配置 LLM（SYMAGENT_LLM_API_KEY / SYMAGENT_LLM_MODEL），切换到离线研究循环。")
@@ -1153,6 +1154,7 @@ def build_parser() -> argparse.ArgumentParser:
     a.add_argument("--objective", choices=["weight", "active"], default="weight")
     a.add_argument("--timeout", type=float, default=30.0)
     a.add_argument("--offline", action="store_true")
+    a.add_argument("--autonomous", action="store_true", help="使用内置自主研究目标")
     a.add_argument("--max-tool-rounds", type=int, default=12)
     a.set_defaults(func=cmd_agent)
 

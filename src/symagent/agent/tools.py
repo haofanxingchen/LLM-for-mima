@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import datetime as dt
 import json
 import os
 import sqlite3
@@ -10,9 +11,11 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any, Dict, List, Optional
 
-from .. import kb
+import yaml
+
+from .. import frontier, kb
 from ..analysis.registry import run_search
-from ..config import ROOT, WORKSPACE_DIR
+from ..config import KB_DIR, ROOT, WORKSPACE_DIR
 from ..research import pipeline
 
 
@@ -138,6 +141,107 @@ TOOL_SCHEMAS: List[Dict[str, Any]] = [
     {
         "type": "function",
         "function": {
+            "name": "frontier_scan",
+            "description": "Scan recent literature by direction (differential, linear, hash, LLM, ARX, ...) and return titles/links.",
+            "parameters": {
+                "type": "object",
+                "properties": {
+                    "since": {"type": "string", "default": "2025-01-01"},
+                    "limit": {"type": "integer", "default": 5},
+                    "query": {"type": "string", "description": "optional custom query"},
+                },
+            },
+        },
+    },
+    {
+        "type": "function",
+        "function": {
+            "name": "list_hypotheses",
+            "description": "List current autonomy hypotheses with status, score and recent result.",
+            "parameters": {"type": "object", "properties": {"limit": {"type": "integer", "default": 20}}},
+        },
+    },
+    {
+        "type": "function",
+        "function": {
+            "name": "propose_hypothesis",
+            "description": "Append a reviewable research hypothesis to kb/exploration/agent-hypotheses.yaml.",
+            "parameters": {
+                "type": "object",
+                "properties": {
+                    "title": {"type": "string"},
+                    "target": {"type": "string"},
+                    "idea": {"type": "string"},
+                    "why": {"type": "string"},
+                    "next_step": {"type": "string"},
+                    "risk": {"type": "string", "enum": ["low", "medium", "high"], "default": "medium"},
+                },
+                "required": ["title", "target", "idea", "why", "next_step"],
+            },
+        },
+    },
+    {
+        "type": "function",
+        "function": {
+            "name": "propose_task",
+            "description": "Append a concrete research/engineering task to kb/exploration/agent-tasks.yaml.",
+            "parameters": {
+                "type": "object",
+                "properties": {
+                    "title": {"type": "string"},
+                    "description": {"type": "string"},
+                    "priority": {"type": "string", "enum": ["P0", "P1", "P2"], "default": "P1"},
+                },
+                "required": ["title", "description"],
+            },
+        },
+    },
+    {
+        "type": "function",
+        "function": {
+            "name": "run_hull",
+            "description": "Run PRESENT/GIFT differential trail-clustering lower-bound estimate.",
+            "parameters": {
+                "type": "object",
+                "properties": {
+                    "cipher": {"type": "string", "enum": ["present", "gift"], "default": "present"},
+                    "rounds": {"type": "integer", "default": 4},
+                    "max_trails": {"type": "integer", "default": 4},
+                    "timeout": {"type": "number", "default": 60},
+                },
+                "required": ["cipher", "rounds"],
+            },
+        },
+    },
+    {
+        "type": "function",
+        "function": {
+            "name": "sample_diff",
+            "description": "GPU/CPU Monte Carlo estimate of a fixed GIFT-64 differential probability.",
+            "parameters": {
+                "type": "object",
+                "properties": {
+                    "rounds": {"type": "integer"},
+                    "input_diff": {"type": "string"},
+                    "output_diff": {"type": "string"},
+                    "samples": {"type": "integer", "default": 1000000},
+                    "device": {"type": "string", "enum": ["auto", "cuda", "cpu"], "default": "auto"},
+                },
+                "required": ["rounds", "input_diff", "output_diff"],
+            },
+        },
+    },
+    {
+        "type": "function",
+        "function": {
+            "name": "get_gpu",
+            "description": "Report PyTorch/CUDA availability and device names.",
+            "parameters": {"type": "object", "properties": {}},
+        },
+    },
+    {
+        "type": "function",
+        "function": {
             "name": "finish",
             "description": "Finish the research session and return a concise summary.",
             "parameters": {
@@ -233,6 +337,98 @@ def execute_tool(name: str, arguments: Dict[str, Any], ctx: ToolContext) -> Dict
             "ok": proc.returncode == 0,
             "result": {"returncode": proc.returncode, "stdout": proc.stdout[-12000:], "stderr": proc.stderr[-8000:]},
         }
+    if name == "frontier_scan":
+        query = arguments.get("query")
+        directions = [("custom", query)] if query else None
+        report = frontier.scan(directions=directions, since=arguments.get("since", "2025-01-01"),
+                               limit=int(arguments.get("limit", 5)))
+        return {"ok": True, "result": report}
+    if name == "list_hypotheses":
+        path = KB_DIR / "exploration" / "hypotheses.yaml"
+        if not path.exists():
+            return {"ok": True, "result": []}
+        data = yaml.safe_load(path.read_text(encoding="utf-8")) or {}
+        rows = data.get("hypotheses", [])[: int(arguments.get("limit", 20))]
+        return {"ok": True, "result": rows}
+    if name == "propose_hypothesis":
+        path = KB_DIR / "exploration" / "agent-hypotheses.yaml"
+        path.parent.mkdir(parents=True, exist_ok=True)
+        data = yaml.safe_load(path.read_text(encoding="utf-8")) if path.exists() else {}
+        items = (data or {}).get("hypotheses", [])
+        items.append(
+            {
+                "time": dt.datetime.now().isoformat(timespec="seconds"),
+                "title": arguments["title"],
+                "target": arguments["target"],
+                "idea": arguments["idea"],
+                "why": arguments["why"],
+                "next_step": arguments["next_step"],
+                "risk": arguments.get("risk", "medium"),
+                "status": "proposed",
+            }
+        )
+        path.write_text(yaml.safe_dump({"hypotheses": items}, allow_unicode=True, sort_keys=False), encoding="utf-8")
+        return {"ok": True, "result": f"appended hypothesis to {path}"}
+    if name == "propose_task":
+        path = KB_DIR / "exploration" / "agent-tasks.yaml"
+        path.parent.mkdir(parents=True, exist_ok=True)
+        data = yaml.safe_load(path.read_text(encoding="utf-8")) if path.exists() else {}
+        items = (data or {}).get("tasks", [])
+        items.append(
+            {
+                "time": dt.datetime.now().isoformat(timespec="seconds"),
+                "title": arguments["title"],
+                "description": arguments["description"],
+                "priority": arguments.get("priority", "P1"),
+                "status": "todo",
+            }
+        )
+        path.write_text(yaml.safe_dump({"tasks": items}, allow_unicode=True, sort_keys=False), encoding="utf-8")
+        return {"ok": True, "result": f"appended task to {path}"}
+    if name == "run_hull":
+        cipher = arguments.get("cipher", "present")
+        if cipher == "present":
+            from ..analysis import present_hull
+
+            result = present_hull.estimate(
+                int(arguments["rounds"]),
+                max_trails=int(arguments.get("max_trails", 4)),
+                timeout=float(arguments.get("timeout", 60)),
+            )
+        else:
+            from ..analysis import gift_hull
+
+            result = gift_hull.estimate(
+                int(arguments["rounds"]),
+                max_trails=int(arguments.get("max_trails", 4)),
+                timeout=float(arguments.get("timeout", 60)),
+            )
+        return {"ok": bool(result.get("ok")), "result": result}
+    if name == "sample_diff":
+        from ..analysis import gpu_gift
+
+        result = gpu_gift.estimate(
+            int(arguments["rounds"]),
+            int(arguments["input_diff"], 16),
+            int(arguments["output_diff"], 16),
+            samples=int(arguments.get("samples", 1_000_000)),
+            device=arguments.get("device", "auto"),
+        )
+        return {"ok": True, "result": result}
+    if name == "get_gpu":
+        try:
+            import torch
+
+            return {
+                "ok": True,
+                "result": {
+                    "torch": torch.__version__,
+                    "cuda_available": torch.cuda.is_available(),
+                    "devices": [torch.cuda.get_device_name(i) for i in range(torch.cuda.device_count())],
+                },
+            }
+        except Exception as exc:
+            return {"ok": False, "result": str(exc)}
     if name == "finish":
         return {"ok": True, "result": {"finished": True, "summary": arguments.get("summary", "")}}
     return {"ok": False, "result": f"unknown tool: {name}"}

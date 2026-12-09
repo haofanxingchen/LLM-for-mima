@@ -40,11 +40,12 @@
 | GPU 采样 | 🟡 | GIFT-64 位切片 PyTorch/CUDA 固定差分概率估计，用于聚类/验证 |
 | 连续自主工作 | 🟡 | `symagent loop` + 5h 每 30 分钟自动化；hybrid 模式下 DeepSeek 规划下一步 |
 | LLM 提供商 | ✅ | DeepSeek 已接入；`providers.yaml` + `.env` 可切换 OpenAI/Moonshot/Qwen/Ollama |
+| LLM 建模智能体 | 🟡 | `agent --autonomous`：前端雷达 → 选方向 → 写工作区原型 → 运行 → 记录任务 |
 | 积分/回旋镖 | ⬜ | 先 PRESENT，再抽象通用接口 |
 | Hash 碰撞/原像 | ⬜ | 模差分路径 + 消息修改，后续 MitM |
 | 密钥恢复自动化 | ⬜ | 区分器外围拼接与复杂度核算 |
 
-**当前知识库规模**：42 个算法档案、38 条标准/规范、190 条文献/来源、136 条结构化攻击记录、48 组测试向量（全部通过校验）、26 个代码/工具模板、79 项任务。
+**当前知识库规模**：42 个算法档案、38 条标准/规范、190 条文献/来源、136 条结构化攻击记录、48 组测试向量（全部通过校验）、26 个代码/工具模板、80 项任务。
 攻击记录覆盖 AES、PRESENT、GIFT、SKINNY、SIMON、SPECK、SM4、DES、LEA、HIGHT、CHAM、TWINE、CLEFIA、Camellia、LBlock、Piccolo、WARP、CRAFT、Trivium、Grain、ZUC、ChaCha20、Ascon、MD5/SHA-1/SHA-256/SM3/SHA3。
 汇总报告：`docs/benchmark-report.md`；核验日志：`docs/verification-log.md`；标准清单：`docs/standards.md`；S 盒报告：`docs/sbox-report.md`；测试向量清单：`docs/test-vectors.md`；计划覆盖对照：`docs/plan-coverage.md`；求解后端对比：`docs/engine-comparison.md`；线性搜索：`docs/linear-search.md`；文献更新：`docs/kb-update.md`；最新方向雷达：`docs/frontier.md`、`docs/frontier-notes.md`；跨方向假设：`docs/exploration-plan.md`；自主循环：`docs/autonomy-log.md`、`docs/autonomy-worker.md`；GIFT 分析：`docs/gift-analysis.md`；聚类估计：`docs/clustering.md`；GPU：`docs/gpu.md`；LLM 提供商：`docs/llm-provider.md`；成果边界：`docs/results-summary.md`；生成脚本：`scripts/build_benchmarks.py`；原始索引：`data/external/cryptarena/`。
 
@@ -103,6 +104,7 @@ symagent frontier --since 2025-01-01     # 按方向生成最新文献雷达
 symagent explore --live --run-pilot 1    # 生成跨方向假设，跑一个 proxy pilot
 symagent llm                             # 查看当前 LLM 提供商/模型
 symagent llm --test                      # 测试 DeepSeek/OpenAI 等连通性
+symagent agent --autonomous --max-tool-rounds 10  # LLM 自主建模/验证一轮
 symagent loop --limit 20 --run-pilots 1 --hybrid  # 自主循环 + DeepSeek 规划
 .\scripts\autonomy_worker.ps1 -Hours 5     # 手动 5 小时 worker（也可 48）
 symagent backends                        # 查看外部求解器/平台是否可用

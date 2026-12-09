@@ -565,6 +565,14 @@ tasks:
     status: done
     deliverable: "symagent loop --hybrid, kb/exploration/llm-plans.yaml"
     notes: "DeepSeek 只对 needs_model/proxy_only 做下一步规划；executable 需候选有 direct pilot，否则自动改为 needs_model；已实测。"
+  - slug: platform-36
+    title: LLM 自主建模智能体与新工具集
+    module: platform
+    category: 智能体
+    priority: P0
+    status: done
+    deliverable: "agent --autonomous, frontier_scan/list_hypotheses/propose_hypothesis/propose_task/run_hull/sample_diff/get_gpu"
+    notes: "DeepSeek 可查前沿、读假设、在工作区写 Python 原型并运行、提交假设/任务；达到轮数上限时会请求无工具最终总结；不能直接改 src/。"
 
   # ---------- 论文与评测 ----------
   - slug: thesis-01

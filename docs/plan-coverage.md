@@ -40,6 +40,7 @@
 - 新增连续自主循环：`symagent loop` + 当前 5h 每 30 分钟 hybrid 自动化 + `autonomy_worker.ps1`；确定性执行 + DeepSeek 规划下一步。
 - 新增 LLM 提供商层：DeepSeek 已接通（`deepseek-chat`），`providers.yaml` + gitignored `.env` 支持切换 OpenAI/Moonshot/Qwen/Ollama；`symagent llm --test` 已验证。
 - 新增 hybrid 自主循环：`symagent loop --hybrid` 用 DeepSeek 规划下一步；只有 direct pilot 可标 executable，否则自动改为 needs_model。
+- 新增 LLM 建模智能体：`agent --autonomous` 可查前沿、读假设、在 workspace 写原型、运行、记录任务；不能直接改 src/。
 - 新增 TEA/XTEA 参考实现与 7 组公开测试向量；新增 GIFT-64 参考实现与 3 组向量；`verified_ciphers` 升到 15，测试向量升到 48/48。
 
 ## 2. 模块一：文献 A–K

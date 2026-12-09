@@ -20,9 +20,43 @@ SYSTEM_PROMPT = """你是 SymAgent 的科研规划与执行智能体，服务对
 5. 优先使用 run_experiment 这样的可复现工具；只有在需要新模型时才写 Python 原型。
 6. 结束时调用 finish，给出：做了什么、得到什么、是否可信、下一步建议。
 
-当前平台已实现：PRESENT 的 SAT 差分特征搜索（PySAT/RC2），以及 AES/SM4/SPECK/PRESENT 参考实现与测试向量校验。
-未实现：ARX 模加 SAT 模型、线性/积分/回旋镖搜索、Hash 碰撞搜索、密钥恢复自动化。
+当前平台已实现：
+- PRESENT：差分 SAT/CP-SAT/MILP、线性 CP-SAT、差分 trail 聚类下界；
+- GIFT-64：参考实现、差分/线性 CP-SAT、差分/线性聚类估计；
+- SPECK：精确模加差分概率 + beam search；
+- 参考实现：AES/DES/SM4/SPECK/SIMON/PRESENT/GIFT-64/TEA/XTEA/Hash/XOF；
+- GPU：GIFT-64 位切片差分采样；
+- 文献：ePrint/OpenAlex/Crossref/arXiv/GitHub 官方源更新；
+- 自主循环：symagent loop --hybrid。
+
+可用工具（按需组合）：
+- search_kb / get_cipher / list_experiments / get_experiment；
+- frontier_scan：查 2025+ 最新方向；
+- list_hypotheses / propose_hypothesis / propose_task；
+- run_hull：PRESENT/GIFT 聚类下界；
+- sample_diff / get_gpu：GPU 采样；
+- run_python / write_file / read_file：在工作区写原型并执行；
+- run_experiment：跑可复现实验并落库。
+
+工作原则：
+- 先 frontier_scan + list_hypotheses，再决定方向；
+- 优先做有 direct pilot 或可快速建模的 bounded 实验；
+- 任何新结果必须独立复核；proxy 只能写成 proxy；
+- `feasible` 不能写成 `optimal`；
+- 不声称“首次/新颖”，除非逐条查过全文；
+- 结束时调用 finish。
 """
+
+
+AUTONOMOUS_GOAL = """自主推进一轮研究，不要只做总结：
+1. 调用 frontier_scan 看最新方向；
+2. 调用 list_hypotheses 看 needs_model / proxy_only；
+3. 选一个最可能在今天产出可复核结果的方向；
+4. 如果有 direct pilot，用 run_experiment / run_hull / sample_diff 跑 bounded 实验；
+5. 如果没有，写一个最小 Python 原型到 workspace/agent_*.py，用 run_python 跑小规模验证；
+6. 把结论用 propose_hypothesis 或 propose_task 记录下来；
+7. 调用 finish，说明：做了什么、证据是什么、哪些只是 proxy/建模、下一步是什么。
+禁止声称“首次/新颖”；feasible 不能写成 optimal。"""
 
 
 def _log(conn: sqlite3.Connection, role: str, message: str, payload: Optional[Dict[str, Any]] = None) -> None:
@@ -89,7 +123,19 @@ def run_agent(conn: sqlite3.Connection, goal: str, max_tool_rounds: int = 12) ->
                     "summary": (result.get("result") or {}).get("summary", ""),
                     "messages": messages,
                 }
-    return {"status": "max_rounds", "summary": "达到最大工具调用轮数", "messages": messages}
+    # Ask for a final summary without allowing more tool calls.
+    try:
+        data = client.chat(
+            messages + [{"role": "user", "content": "请现在只输出最终总结：做了什么、证据、边界、下一步。不要再调用工具。"}],
+            tools=None,
+            temperature=0.1,
+        )
+        content = ((data.get("choices") or [{}])[0].get("message") or {}).get("content", "")
+    except LLMError:
+        content = ""
+    summary = content or "达到最大工具调用轮数"
+    _log(conn, "agent", summary[:2000])
+    return {"status": "max_rounds", "summary": summary, "messages": messages}
 
 
 def run_offline(conn: sqlite3.Connection, cipher: str = "present", max_rounds: int = 4,

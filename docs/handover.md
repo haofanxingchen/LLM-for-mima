@@ -23,7 +23,7 @@ papers         190
 attacks        136
 code_templates 26
 test_vectors   48
-tasks          79
+tasks          80
 verified ciphers 15
 verified vectors 48
 
@@ -51,7 +51,7 @@ chcp 65001
 | 标准/规范 | `kb/standards/standards.yaml` | 38 条（FIPS/GB/ISO/RFC/3GPP/eSTREAM/设计规范） |
 | 最佳攻击基准 | `kb/benchmarks/collected.yaml` | 136 条；81 条已核验 |
 | 自动化代码模板 | `kb/code/templates.yaml` | 26 条（CryptoSMT/CLAASP/PySAT/Datasette/Zotero/AlphaEvolve/URCA 等） |
-| 任务看板 | `kb/tasks.yaml` | 79 项 |
+| 任务看板 | `kb/tasks.yaml` | 80 项 |
 
 ### 3.2 参考算法实现
 
@@ -158,7 +158,7 @@ symagent/
 │  │  └─ github.yaml             # GitHub 仓库候选
 │  ├─ benchmarks/collected.yaml  # 136 条攻击记录
 │  ├─ code/templates.yaml        # 26 个代码/工具模板
-│  └─ tasks.yaml                 # 79 项任务
+│  └─ tasks.yaml                 # 80 项任务
 ├─ src/symagent/
 │  ├─ ciphers/                   # AES/DES/SM4/SPECK/SIMON/PRESENT/TEA/XTEA/Hash
 │  ├─ literature.py              # 用户加论文 + ePrint/GitHub 自动更新
@@ -234,6 +234,7 @@ chcp 65001
 .\scripts\autonomy_worker.ps1 -Hours 48 -IntervalMinutes 120
 .\scripts\dev.ps1 llm
 .\scripts\dev.ps1 llm --test
+.\scripts\dev.ps1 agent --autonomous --max-tool-rounds 10
 .\scripts\dev.ps1 gpu
 .\scripts\dev.ps1 sample --cipher gift --rounds 4 --input-diff 0000f60000000000 --output-diff 4400220010000000 --samples 1000000
 .\scripts\update_kb.ps1 -Source github -Query "automatic cryptanalysis"
@@ -335,7 +336,10 @@ symagent backends
 
 已创建每周一 09:00（Asia/Shanghai）的 OpenCode 自动更新任务：`aut_255ca00d9001F95yxtFLUxLSKB`，运行 `update_kb.ps1 -Query "symmetric cryptanalysis" -Limit 5 -Source all`。
 
-当前还创建了 5 小时 hybrid 自主冲刺任务：`aut_259ddff0b001xBIeo9CybJK2Lu`，每 30 分钟运行一次 `symagent loop --limit 20 --run-pilots 1 --timeout 90 --hybrid`，2026-12-09 21:30 结束。
+当前还创建了两个 5 小时任务：
+
+- `aut_259ddff0b001xBIeo9CybJK2Lu`：每 30 分钟 `symagent loop --limit 20 --run-pilots 1 --timeout 90 --hybrid`。
+- `aut_259e60717001lzBWTQ7f7TiAK4`：每 2 小时 `symagent agent --autonomous --max-tool-rounds 10`，让 DeepSeek 在工作区写原型并跑小规模验证。
 
 同方向平台对比：
 

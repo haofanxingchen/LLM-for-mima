@@ -22,6 +22,27 @@ automation id：aut_259ddff0b001xBIeo9CybJK2Lu
 symagent loop --limit 20 --run-pilots 1 --timeout 90 --hybrid
 ```
 
+## 1.1 另一个 5h 任务：LLM 建模智能体
+
+```text
+名称：SymAgent 5h LLM 建模冲刺
+频率：每 2 小时
+结束：2026-12-09 21:30
+automation id：aut_259e60717001lzBWTQ7f7TiAK4
+动作：symagent agent --autonomous --max-tool-rounds 10
+```
+
+它会让 DeepSeek：
+
+1. `frontier_scan` 看最新方向；
+2. `list_hypotheses` 看 `needs_model`；
+3. 选一个方向；
+4. 写 `workspace/agent_*.py` 原型，用 `run_python` 跑小规模验证；
+5. 用 `propose_hypothesis` / `propose_task` 记录；
+6. 即使达到工具轮数上限，也会再请求一次无工具最终总结。
+
+LLM 不能直接改 `src/`，只能在工作区写原型；正式模型仍需人工审核后迁入源码。
+
 它不会无限跑单个实验；每个周期最多：
 
 1. 重新生成/加载 20 个假设；
