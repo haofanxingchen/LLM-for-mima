@@ -400,6 +400,10 @@ def create_app() -> Flask:
             status=request.args.get("status"),
         ))
 
+    @app.route("/api/experiments/summary")
+    def api_experiment_summary():
+        return jsonify(pipeline.experiment_summary(get_db()))
+
     @app.route("/api/search")
     def api_search():
         q = request.args.get("q", "").strip()

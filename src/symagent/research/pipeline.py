@@ -478,6 +478,67 @@ def list_experiments(conn: sqlite3.Connection, limit: int = 50,
     return out
 
 
+def repair_stale_experiments(conn: sqlite3.Connection, minutes: int = 30) -> Dict[str, Any]:
+    """Mark long-running experiments as abandoned after a crash/interrupt."""
+    rows = query(
+        conn,
+        "SELECT id,slug,started_at FROM experiments WHERE status='running' "
+        "AND started_at IS NOT NULL AND julianday(started_at) < julianday('now', ?)",
+        (f"-{max(1, int(minutes))} minutes",),
+    )
+    ids = [int(r["id"]) for r in rows]
+    if ids:
+        placeholders = ",".join("?" for _ in ids)
+        conn.execute(
+            f"UPDATE experiments SET status='abandoned', finished_at=?, "
+            f"notes=COALESCE(notes,'') || ' [stale after {minutes}m]' "
+            f"WHERE id IN ({placeholders})",
+            [utcnow(), *ids],
+        )
+        conn.commit()
+    return {"repaired": len(ids), "ids": ids, "minutes": minutes}
+
+
+def experiment_summary(conn: sqlite3.Connection) -> List[Dict[str, Any]]:
+    """One row per cipher/method with the furthest completed experiment."""
+    rows = query(
+        conn,
+        "SELECT id,slug,cipher_slug,method,target_rounds,best_result_json,status "
+        "FROM experiments WHERE status='completed' ORDER BY id",
+    )
+    best: Dict[tuple, Dict[str, Any]] = {}
+    for row in rows:
+        item = dict(row)
+        key = (item["cipher_slug"], item["method"])
+        data = jload(item.get("best_result_json"), {}) or {}
+        rounds = int(item.get("target_rounds") or data.get("rounds") or 0)
+        probability = data.get("probability_log2")
+        current = best.get(key)
+        score = (rounds, probability if probability is not None else -10**9)
+        if current is None or score > current["_score"]:
+            best[key] = {
+                "cipher": item["cipher_slug"],
+                "method": item["method"],
+                "experiments": 0,
+                "best_rounds": rounds,
+                "probability_log2": probability,
+                "lower_bound_log2": data.get("log2_lower_bound"),
+                "active_sboxes": data.get("active_sboxes"),
+                "input_diff": data.get("input_diff") or data.get("input_mask"),
+                "output_diff": data.get("output_diff") or data.get("output_mask"),
+                "experiment_id": item["id"],
+                "experiment_slug": item["slug"],
+                "_score": score,
+            }
+        best[key]["experiments"] += 1
+    out = []
+    for item in best.values():
+        item.pop("_score", None)
+        out.append(item)
+    out.sort(key=lambda x: (x["cipher"], x["method"]))
+    return out
+
+
 def get_experiment(conn: sqlite3.Connection, ident: str) -> Optional[Dict[str, Any]]:
     if ident.isdigit():
         row = query_one(conn, "SELECT * FROM experiments WHERE id=?", (int(ident),))

@@ -23,13 +23,13 @@ papers         190
 attacks        136
 code_templates 26
 test_vectors   48
-tasks          98
+tasks          100
 verified ciphers 15
 verified vectors 48
 
 backends: 4/17 available, 4 implemented
 validate: 0 errors, 55 warnings
-latest experiment: #31 simon-differential-... completed best_round=8 (SIMON + evidence)
+latest experiment: #34 present-linear-... completed best_round=5 (plan/loop fallback)
 ```
 
 一键查看：
@@ -51,7 +51,7 @@ chcp 65001
 | 标准/规范 | `kb/standards/standards.yaml` | 38 条（FIPS/GB/ISO/RFC/3GPP/eSTREAM/设计规范） |
 | 最佳攻击基准 | `kb/benchmarks/collected.yaml` | 136 条；81 条已核验 |
 | 自动化代码模板 | `kb/code/templates.yaml` | 26 条（CryptoSMT/CLAASP/PySAT/Datasette/Zotero/AlphaEvolve/URCA 等） |
-| 任务看板 | `kb/tasks.yaml` | 98 项 |
+| 任务看板 | `kb/tasks.yaml` | 100 项 |
 
 ### 3.2 参考算法实现
 
@@ -172,7 +172,7 @@ symagent/
 │  │  └─ github.yaml             # GitHub 仓库候选
 │  ├─ benchmarks/collected.yaml  # 136 条攻击记录
 │  ├─ code/templates.yaml        # 26 个代码/工具模板
-│  └─ tasks.yaml                 # 98 项任务
+│  └─ tasks.yaml                 # 100 项任务
 ├─ src/symagent/
 │  ├─ ciphers/                   # AES/DES/SM4/SPECK/SIMON/PRESENT/TEA/XTEA/Hash
 │  ├─ literature.py              # 用户加论文 + ePrint/GitHub 自动更新
@@ -262,6 +262,8 @@ chcp 65001
 .\scripts\dev.ps1 plan-run-approved --limit 5
 .\scripts\dev.ps1 evidence --plan 4
 .\scripts\dev.ps1 evidence-verify --all
+.\scripts\dev.ps1 experiments-summary
+.\scripts\dev.ps1 experiments-repair --minutes 30
 .\scripts\dev.ps1 experiment-replay 31
 .\scripts\dev.ps1 gpu
 .\scripts\dev.ps1 sample --cipher gift --rounds 4 --input-diff 0000f60000000000 --output-diff 4400220010000000 --samples 1000000 --record
@@ -464,6 +466,7 @@ docs/related-platforms.md
 ## 12. Git 提交记录（最近）
 
 ```text
+969860c fix: preserve exploration memory and tighten plan sandbox
 72a2681 feat: add SIMON CP-SAT, evidence snapshots, replay and plan budgets
 2ad5fc5 feat(llm): track token usage across agent, planner and fill
 227dd98 feat(llm): add generation budget and safety guards

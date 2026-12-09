@@ -717,6 +717,22 @@ tasks:
     status: done
     deliverable: "sandbox_env, /usage, /api/plans/<id>"
     notes: "workspace 脚本/agent run_python 继承环境时剔除 KEY/TOKEN/SECRET/PASSWORD/CREDENTIAL；Web 展示 token 用量和计划详情 API。"
+  - slug: platform-55
+    title: 实验最佳结果汇总
+    module: platform
+    category: 实验基础设施
+    priority: P2
+    status: done
+    deliverable: "symagent experiments-summary, /api/experiments/summary"
+    notes: "按 cipher/method 汇总已完成实验的最远轮数、概率/下界、活跃盒和代表实验。"
+  - slug: platform-56
+    title: 中断实验修复
+    module: platform
+    category: 实验基础设施
+    priority: P1
+    status: done
+    deliverable: "symagent experiments-repair"
+    notes: "把超时/崩溃后残留的 running 实验标记为 abandoned，并在 status 中提示 stale running；避免实验库长期悬挂。"
 
   # ---------- 论文与评测 ----------
   - slug: thesis-01

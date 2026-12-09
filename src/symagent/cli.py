@@ -738,6 +738,11 @@ def cmd_status(args: argparse.Namespace) -> int:
     )}
     evidence_count = query_one(conn, "SELECT COUNT(*) AS n FROM evidence")["n"]
     token_total = query_one(conn, "SELECT COALESCE(SUM(total_tokens),0) AS n FROM llm_usage")["n"]
+    stale_running = query_one(
+        conn,
+        "SELECT COUNT(*) AS n FROM experiments WHERE status='running' "
+        "AND started_at IS NOT NULL AND julianday(started_at) < julianday('now','-30 minutes')",
+    )["n"]
     import json as _json
 
     cfg = load_config()
@@ -753,6 +758,8 @@ def cmd_status(args: argparse.Namespace) -> int:
     print(f"backends: {backends['available']}/{backends['total']} available, {backends['implemented']} implemented")
     print(f"validate: {sum(1 for w in warnings if w['level'] == 'error')} errors, {sum(1 for w in warnings if w['level'] == 'warn')} warnings")
     print(f"plans: {plan_counts or '{}'}; evidence: {evidence_count}; llm_tokens: {token_total}")
+    if stale_running:
+        print(f"stale running experiments: {stale_running} (run `symagent experiments-repair`)")
     if experiments:
         e = experiments[0]
         best = e.get("best_result") or {}
@@ -767,6 +774,7 @@ def cmd_status(args: argparse.Namespace) -> int:
             "plans": plan_counts,
             "evidence": evidence_count,
             "llm_tokens": token_total,
+            "stale_running": stale_running,
             "latest_experiment": experiments[0] if experiments else None,
         }, ensure_ascii=False, indent=2))
     return 0
@@ -940,6 +948,27 @@ def cmd_experiments(args: argparse.Namespace) -> int:
             f"best_round={best.get('rounds')} active={best.get('active_sboxes')} "
             f"prob=2^({best.get('probability_log2')})"
         )
+    return 0
+
+
+def cmd_experiments_repair(args: argparse.Namespace) -> int:
+    conn = _conn()
+    result = pipeline.repair_stale_experiments(conn, minutes=args.minutes)
+    print(json.dumps(result, ensure_ascii=False, indent=2))
+    return 0
+
+
+def cmd_experiments_summary(args: argparse.Namespace) -> int:
+    conn = _conn()
+    rows = pipeline.experiment_summary(conn)
+    for row in rows:
+        print(
+            f"{row['cipher']:<10} {row['method']:<18} best_round={row['best_rounds']:<3} "
+            f"value={row['probability_log2']} lower={row['lower_bound_log2']} "
+            f"exp=#{row['experiment_id']}"
+        )
+    if args.json:
+        print(json.dumps(rows, ensure_ascii=False, indent=2))
     return 0
 
 
@@ -1363,6 +1392,14 @@ def build_parser() -> argparse.ArgumentParser:
     e = sub.add_parser("experiments", help="列出实验")
     e.add_argument("--limit", type=int, default=20)
     e.set_defaults(func=cmd_experiments)
+
+    es = sub.add_parser("experiments-summary", help="按算法/方法汇总最佳实验")
+    es.add_argument("--json", action="store_true")
+    es.set_defaults(func=cmd_experiments_summary)
+
+    er = sub.add_parser("experiments-repair", help="把长时间 running 的实验标记为 abandoned")
+    er.add_argument("--minutes", type=int, default=30)
+    er.set_defaults(func=cmd_experiments_repair)
 
     e2 = sub.add_parser("experiment", help="查看实验详情")
     e2.add_argument("ident")
