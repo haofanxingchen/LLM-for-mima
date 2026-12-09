@@ -526,6 +526,7 @@ docs/related-platforms.md
 ## 12. Git 提交记录（最近）
 
 ```text
+e064859 feat(novelty): add manual review and SIMON hull scan
 122bbf2 feat(novelty): add multi-source prior-art risk scans
 3b70ad6 feat: add SM4 differential search, evidence signatures and direct pilots
 45f489a docs: update handover after UI filters
