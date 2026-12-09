@@ -22,7 +22,7 @@
 - 批量计算 9 个 S 盒的逆表/DDT/LAT/DU/非线性度/代数次数；修正 GIFT、RECTANGLE 的 DU 为 6。
 - 新增 SHAKE128/SHA3-384/SHAKE256/SHA3-512 最新碰撞记录、Trivium 852 轮弱密钥记录。
 - 新增算法详情页的“对应标准/规范”区域。
-- 批量补 Hash 测试向量（MD5/SHA-1/SHA-256/SHA-512/SM3/SHA3/SHAKE），并实现 Hash/DES/SIMON 校验适配器；补 TEA/XTEA 向量后当前 45/45 组全部通过。
+- 批量补 Hash 测试向量（MD5/SHA-1/SHA-256/SHA-512/SM3/SHA3/SHAKE），并实现 Hash/DES/SIMON 校验适配器；补 TEA/XTEA/GIFT-64 向量后当前 48/48 组全部通过。
 - 新增同方向平台调研 `docs/related-platforms.md`：CryptoSMT/CLAASP/YAARX/zeroPlusPlus/AlphaEvolve/KryptoPilot/CryptanalysisBench/ACTS。
 - 新增 ARX 分析：模加 XOR 差分概率的精确 carry DP + SPECK 差分轨迹 beam search（`symagent arx`），带独立复核。
 - 新增 OR-Tools CP-SAT 后端：PRESENT 差分特征改用独立 CP 模型（`--engine cpsat`），1–4 轮与 SAT 一致，5 轮约 9s 求得 2^-20。
@@ -34,7 +34,7 @@
 - CP-SAT 差分特征扩展到 10 轮：PRESENT 10 轮 2^-41、20 个活跃 S 盒、26.65s；SAT 6 轮 30s 超时。作为复现/后端比较，不声称新攻击。
 - 新增 `docs/results-summary.md`：区分可写成论文的工程/复现成果与不可声称“首次”的结论。
 - 新增 `symagent explore`：Hash↔对称密码的迁移假设矩阵，结合 KB 空白、OpenAlex 最新风险和 proxy pilot，输出 `docs/exploration-plan.md`。
-- 新增 TEA/XTEA 参考实现与 7 组公开测试向量；`verified_ciphers` 升到 14，测试向量升到 45/45。
+- 新增 TEA/XTEA 参考实现与 7 组公开测试向量；新增 GIFT-64 参考实现与 3 组向量；`verified_ciphers` 升到 15，测试向量升到 48/48。
 
 ## 2. 模块一：文献 A–K
 
@@ -79,7 +79,7 @@
 | DDT/LAT、差分均匀度、线性偏差、代数次数 | 9 个 S 盒已计算并写入报告；GIFT/RECTANGLE 的 DU 已修正为 6 | ✅/🟡 |
 | MDS 矩阵/本原多项式 | AES 有；其余部分 | 🟡 |
 | 比特置换/移位常数 | PRESENT pLayer 有；GIFT/SKINNY 部分 | 🟡 |
-| 官方测试向量 2–3 组 | 45 组向量全部通过代码校验（AES/DES/SM4/SPECK/SIMON/PRESENT/TEA/XTEA/Hash） | ✅/🟡 |
+| 官方测试向量 2–3 组 | 48 组向量全部通过代码校验（AES/DES/SM4/SPECK/SIMON/PRESENT/GIFT-64/TEA/XTEA/Hash） | ✅/🟡 |
 
 **最明显的缺口**：测试向量和 S 盒逆表/DDT/LAT 的批量整理。下一步应优先补这两项。
 

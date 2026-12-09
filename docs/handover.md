@@ -22,13 +22,13 @@ standards      38
 papers         190
 attacks        136
 code_templates 25
-test_vectors   45
-tasks          70
-verified ciphers 14
-verified vectors 45
+test_vectors   48
+tasks          71
+verified ciphers 15
+verified vectors 48
 
 backends: 4/17 available, 4 implemented
-validate: 0 errors, 56 warnings
+validate: 0 errors, 55 warnings
 latest experiment: #11 present-differential-... completed best_round=5 (explore proxy pilot)
 ```
 
@@ -51,7 +51,7 @@ chcp 65001
 | 标准/规范 | `kb/standards/standards.yaml` | 38 条（FIPS/GB/ISO/RFC/3GPP/eSTREAM/设计规范） |
 | 最佳攻击基准 | `kb/benchmarks/collected.yaml` | 136 条；81 条已核验 |
 | 自动化代码模板 | `kb/code/templates.yaml` | 25 条（CryptoSMT/CLAASP/PySAT/Datasette/Zotero/AlphaEvolve 等） |
-| 任务看板 | `kb/tasks.yaml` | 70 项 |
+| 任务看板 | `kb/tasks.yaml` | 71 项 |
 
 ### 3.2 参考算法实现
 
@@ -63,10 +63,11 @@ chcp 65001
 - **SPECK**（纯 Python，全家族参数）
 - **SIMON**（纯 Python，全家族参数）
 - **PRESENT**（纯 Python）
+- **GIFT-64**（纯 Python，28 轮）
 - **TEA / XTEA**（纯 Python，ARX）
 - **Hash/XOF**：MD5、SHA-1、SHA-224/256、SHA-512/512-224/512-256、SM3、SHA3-256/384/512、Keccak-256、SHAKE128/256（hashlib/PyCryptodome）
 
-`symagent verify` 当前 **45/45 全部通过**。
+`symagent verify` 当前 **48/48 全部通过**。
 
 ### 3.3 自动分析
 
@@ -139,7 +140,7 @@ symagent/
 │  │  └─ github.yaml             # GitHub 仓库候选
 │  ├─ benchmarks/collected.yaml  # 136 条攻击记录
 │  ├─ code/templates.yaml        # 25 个代码/工具模板
-│  └─ tasks.yaml                 # 70 项任务
+│  └─ tasks.yaml                 # 71 项任务
 ├─ src/symagent/
 │  ├─ ciphers/                   # AES/DES/SM4/SPECK/SIMON/PRESENT/TEA/XTEA/Hash
 │  ├─ literature.py              # 用户加论文 + ePrint/GitHub 自动更新
@@ -171,7 +172,7 @@ symagent/
 | `docs/verification-log.md` | 30+ 条重点攻击核验日志 |
 | `docs/standards.md` | 38 条标准/规范说明 |
 | `docs/sbox-report.md` | 9 个 S 盒逆表/DDT/LAT/DU |
-| `docs/test-vectors.md` | 45 组测试向量 |
+| `docs/test-vectors.md` | 48 组测试向量 |
 | `docs/engine-comparison.md` | SAT vs CP-SAT 交叉验证与性能对比 |
 | `docs/linear-search.md` | PRESENT 线性特征搜索方法/结果 |
 | `docs/kb-update.md` | 手动加论文、官方 API 自动更新、定时任务 |
@@ -190,7 +191,7 @@ cd D:\毕设相关\symagent
 chcp 65001
 .\scripts\dev.ps1 status          # 交接巡检
 .\scripts\dev.ps1 init            # 初始化 DB + 导入 KB
-.\scripts\dev.ps1 verify          # 45 组测试向量
+.\scripts\dev.ps1 verify          # 48 组测试向量
 .\scripts\dev.ps1 demo            # 导入 + 校验 + PRESENT 实验
 .\scripts\dev.ps1 web             # Flask 面板 :8000
 .\scripts\dev.ps1 datasette       # SQL 探索 :8001
@@ -319,8 +320,8 @@ docs/related-platforms.md
 
 ## 8. 已验证/已核验的内容
 
-- **45/45 测试向量通过**：
-  - AES、DES、SM4、SPECK32/64、SPECK64/128、SIMON32/64、SIMON64/128、PRESENT、TEA、XTEA；
+- **48/48 测试向量通过**：
+  - AES、DES、SM4、SPECK32/64、SPECK64/128、SIMON32/64、SIMON64/128、PRESENT、GIFT-64、TEA、XTEA；
   - MD5、SHA-1、SHA-224/256、SHA-512/224/256、SM3、SHA3-256/384/512、Keccak-256、SHAKE128/256。
 - **S 盒**：9 个 S 盒的逆表/DDT/LAT/DU/非线性度/代数次数；
   - 修正 GIFT、RECTANGLE 的 DU=6。
@@ -351,7 +352,7 @@ docs/related-platforms.md
 
 ### 质量
 
-- `symagent validate` 当前 56 warnings，主要是缺测试向量和标准链接；
+- `symagent validate` 当前 55 warnings，主要是缺测试向量和标准链接；
 - 部分攻击记录来自二级索引，`verified=false` 不能直接写论文结论。
 
 ## 10. 建议的下一步（按优先级）

@@ -1,12 +1,15 @@
 # 测试向量清单（自动生成）
 
-> 共 45 组，已验证 45 组。由 `scripts/test_vector_report.py` 生成。
+> 共 48 组，已验证 48 组。由 `scripts/test_vector_report.py` 生成。
 
 | 算法 | 变体 | Key | Plaintext / Message | Ciphertext / Digest | 来源 | 状态 |
 | --- | --- | --- | --- | --- | --- | --- |
 | aes | AES-128 | `000102030405060708090a0b0c0d0e0f` | `00112233445566778899aabbccddeeff` | `69c4e0d86a7b0430d8cdb78070b4c55a` | FIPS-197 Appendix C.1 | ✅ |
 | aes | AES-128 | `00000000000000000000000000000000` | `00000000000000000000000000000000` | `66e94bd4ef8a2c3b884cfa59ca342b2e` | NIST AES known-answer test | ✅ |
 | des | DES | `133457799BBCDFF1` | `0123456789ABCDEF` | `85E813540F0AB405` | 经典 DES 示例（FIPS 46-3 / 教材常用） | ✅ |
+| gift | GIFT-64 | `00000000000000000000000000000000` | `0000000000000000` | `f62bc3ef34f775ac` | GIFT official test vectors / URCA tests | ✅ |
+| gift | GIFT-64 | `fedcba9876543210fedcba9876543210` | `fedcba9876543210` | `c1b71f66160ff587` | GIFT official test vectors / URCA tests | ✅ |
+| gift | GIFT-64 | `bd91731eb6bc2713a1f9f6ffc75044e7` | `c450c7727a9b8a7d` | `e3272885fa94ba8b` | GIFT official test vectors / URCA tests | ✅ |
 | md5 | MD5 | `-` | `-` | `d41d8cd98f00b204e9800998ecf8427e` | 标准 known-answer 向量（empty） | ✅ |
 | md5 | MD5 | `-` | `616263` | `900150983cd24fb0d6963f7d28e17f72` | 标准 known-answer 向量（abc） | ✅ |
 | present | PRESENT-80 | `00000000000000000000` | `0000000000000000` | `5579c1387b228445` | PRESENT 设计文档 / ISO/IEC 29192-2 测试向量 | ✅ |

@@ -8,7 +8,7 @@ cipher:
   rounds: 28
   year: 2017
   standard: "CHES 2017"
-  verified: false
+  verified: true
   description: >-
     轻量级 SPN 分组密码，面向硬件面积与能耗优化。GIFT-64 使用 4 比特 S 盒与
     比特置换；GIFT-128 使用 128 比特分组和 8 比特 S 盒。它是 PRESENT 的重要后继与
@@ -35,4 +35,22 @@ components:
       max_linear_bias: 0.5
       nonlinearity: 4
       algebraic_degree: 3
-test_vectors: []
+test_vectors:
+  - variant: GIFT-64
+    key_hex: "00000000000000000000000000000000"
+    plaintext_hex: "0000000000000000"
+    ciphertext_hex: "f62bc3ef34f775ac"
+    source: "GIFT official test vectors / URCA tests"
+    verified: true
+  - variant: GIFT-64
+    key_hex: "fedcba9876543210fedcba9876543210"
+    plaintext_hex: "fedcba9876543210"
+    ciphertext_hex: "c1b71f66160ff587"
+    source: "GIFT official test vectors / URCA tests"
+    verified: true
+  - variant: GIFT-64
+    key_hex: "bd91731eb6bc2713a1f9f6ffc75044e7"
+    plaintext_hex: "c450c7727a9b8a7d"
+    ciphertext_hex: "e3272885fa94ba8b"
+    source: "GIFT official test vectors / URCA tests"
+    verified: true

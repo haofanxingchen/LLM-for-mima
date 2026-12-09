@@ -27,7 +27,7 @@
 | 全文检索 | ✅ | SQLite FTS5（trigram）+ LIKE 回退，支持中英文；`symagent find` 与 Web 搜索页 |
 | 数据校验 | ✅ | `symagent validate` 检查缺失来源、重复记录、空轮数、无测试向量等 |
 | Datasette 探索 | ✅ | `symagent datasette`，SQLite Web UI/API、facets、CSV 导出 |
-| 参考实现 | ✅ | AES、DES、SM4、SPECK、SIMON、PRESENT、TEA、XTEA、Hash/XOF；通过测试向量 |
+| 参考实现 | ✅ | AES、DES、SM4、SPECK、SIMON、PRESENT、GIFT-64、TEA、XTEA、Hash/XOF；通过测试向量 |
 | 自动搜索 | ✅ | PRESENT 差分特征：SAT / CP-SAT / MILP 三后端；线性 CP-SAT；SPECK 模加差分 DP + beam search |
 | 独立复核 | ✅ | 对求解器输出重新计算 DDT/LAT 概率、pLayer 与模加概率，避免只信模型 |
 | 实验流水线 | ✅ | 逐轮搜索、路径 JSON、Markdown 报告、基准对比、事件日志 |
@@ -40,7 +40,7 @@
 | Hash 碰撞/原像 | ⬜ | 模差分路径 + 消息修改，后续 MitM |
 | 密钥恢复自动化 | ⬜ | 区分器外围拼接与复杂度核算 |
 
-**当前知识库规模**：42 个算法档案、38 条标准/规范、190 条文献/来源、136 条结构化攻击记录、45 组测试向量（全部通过校验）、25 个代码/工具模板、70 项任务。
+**当前知识库规模**：42 个算法档案、38 条标准/规范、190 条文献/来源、136 条结构化攻击记录、48 组测试向量（全部通过校验）、25 个代码/工具模板、71 项任务。
 攻击记录覆盖 AES、PRESENT、GIFT、SKINNY、SIMON、SPECK、SM4、DES、LEA、HIGHT、CHAM、TWINE、CLEFIA、Camellia、LBlock、Piccolo、WARP、CRAFT、Trivium、Grain、ZUC、ChaCha20、Ascon、MD5/SHA-1/SHA-256/SM3/SHA3。
 汇总报告：`docs/benchmark-report.md`；核验日志：`docs/verification-log.md`；标准清单：`docs/standards.md`；S 盒报告：`docs/sbox-report.md`；测试向量清单：`docs/test-vectors.md`；计划覆盖对照：`docs/plan-coverage.md`；求解后端对比：`docs/engine-comparison.md`；线性搜索：`docs/linear-search.md`；文献更新：`docs/kb-update.md`；最新方向雷达：`docs/frontier.md`、`docs/frontier-notes.md`；跨方向假设：`docs/exploration-plan.md`；成果边界：`docs/results-summary.md`；生成脚本：`scripts/build_benchmarks.py`；原始索引：`data/external/cryptarena/`。
 

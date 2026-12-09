@@ -493,6 +493,14 @@ tasks:
     status: done
     deliverable: "symagent explore, docs/exploration-plan.md"
     notes: "Hash↔对称密码的攻击思路迁移矩阵；KB 空白 + OpenAlex 近期风险 + proxy pilot；输出 docs/exploration-plan.md。"
+  - slug: platform-27
+    title: GIFT-64 参考实现与测试向量
+    module: platform
+    category: 算法实现
+    priority: P1
+    status: done
+    deliverable: "src/symagent/ciphers/gift.py, kb/ciphers/gift.yaml"
+    notes: "GIFT-64 28 轮，3 组官方/URCA 测试向量；48/48 向量通过；为后续 GIFT 差分/线性模型提供目标。"
 
   # ---------- 论文与评测 ----------
   - slug: thesis-01

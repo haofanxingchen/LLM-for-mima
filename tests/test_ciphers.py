@@ -37,6 +37,14 @@ def test_speck64_128_vector():
     assert c.decrypt_hex("8c6fa548454e028b") == "3b7265747475432d"
 
 
+def test_gift64_reference_vectors():
+    c = create_cipher("gift", "00" * 16)
+    assert c.encrypt_hex("00" * 8) == "f62bc3ef34f775ac"
+    assert c.decrypt_hex("f62bc3ef34f775ac") == "00" * 8
+    c2 = create_cipher("gift", "fedcba9876543210fedcba9876543210")
+    assert c2.encrypt_hex("fedcba9876543210") == "c1b71f66160ff587"
+
+
 def test_tea_reference_vectors():
     c = create_cipher("tea", "00" * 16)
     assert c.encrypt_hex("00" * 8) == "41ea3a0a94baa940"

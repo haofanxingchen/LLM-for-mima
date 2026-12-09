@@ -5,6 +5,7 @@ from typing import Optional
 from .aes import AesCipher
 from .base import BlockCipher
 from .des import DesCipher
+from .gift import GiftCipher
 from .hash import HashFunction
 from .present import PresentCipher
 from .simon import SimonCipher, simon_from_variant
@@ -20,6 +21,7 @@ IMPLEMENTATIONS = {
     "sm4": Sm4Cipher,
     "aes": AesCipher,
     "des": DesCipher,
+    "gift": GiftCipher,
     "tea": TeaCipher,
     "xtea": XteaCipher,
 }
