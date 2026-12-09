@@ -447,7 +447,11 @@ Hard requirements:
 - if you cannot solve, return ok=False and a clear reason.
 """ + (f"\nPrevious attempt failed. Fix the code using this feedback:\n{feedback[:6000]}\n" if feedback else "")
         try:
-            data = client.chat([{"role": "user", "content": prompt}], temperature=0.2)
+            data = client.chat(
+                [{"role": "user", "content": prompt}],
+                temperature=0.2,
+                max_tokens=int(llm.get("max_tokens", 4096)),
+            )
         except LLMError as exc:
             return {"ok": False, "error": str(exc), "attempts": attempt - 1}
         text = ((data.get("choices") or [{}])[0].get("message") or {}).get("content", "")
@@ -455,6 +459,10 @@ Hard requirements:
         if code.startswith("```"):
             code = re.sub(r"^```(?:python)?\s*", "", code)
             code = re.sub(r"\s*```$", "", code)
+        if len(code) > 200_000:
+            feedback = "generated code exceeds 200k chars"
+            last = {"ok": False, "error": feedback, "attempt": attempt}
+            continue
         if not _generated_code_safe(code):
             feedback = "generated code contains forbidden API/import"
             last = {"ok": False, "error": feedback, "attempt": attempt, "raw": text[:2000]}
@@ -497,7 +505,15 @@ Hard requirements:
             result["run"] = run_result
             if run_result.get("ok"):
                 return result
-            feedback = jdump(run_result.get("result") or run_result)
+            run_payload = run_result.get("result") or {}
+            parsed = run_payload.get("parsed") or {}
+            feedback = jdump({
+                "verification": parsed.get("verification"),
+                "result": parsed.get("result"),
+                "returncode": run_payload.get("returncode"),
+                "stderr": run_payload.get("stderr"),
+                "stdout_tail": (run_payload.get("stdout") or "")[-4000:],
+            })
             last = result
             continue
         return result

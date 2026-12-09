@@ -653,6 +653,14 @@ tasks:
     status: done
     deliverable: "symagent plan-fill --run --attempts N"
     notes: "DeepSeek 生成 model.py，AST 安全检查，执行子计划；失败反馈 stdout/verification 再修；实测 SIMON MITM toy 验证成功（found_key=expected_key）。"
+  - slug: platform-47
+    title: LLM 自动填充的预算与安全检查
+    module: platform
+    category: 智能体
+    priority: P1
+    status: done
+    deliverable: "max_tokens, 200k code cap, AST import/call guard, repair feedback"
+    notes: "LLMClient 支持 max_tokens；plan-fill 拒绝超长代码和危险 import/API；修复反馈只传 verification/result/returncode/stderr/stdout 尾部。"
 
   # ---------- 论文与评测 ----------
   - slug: thesis-01

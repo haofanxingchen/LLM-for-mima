@@ -125,6 +125,14 @@ symagent plan-fill 3 --run --attempts 2
 6. 如果验证失败，把 stdout/verification 反馈给 LLM 再修一次；
 7. 成功/失败都写 evidence。
 
+预算与安全：
+
+- 默认 `max_tokens: 4096`；
+- 生成代码超过 200k 字符直接拒绝；
+- 禁止 `subprocess/socket/requests/urllib/shutil` import，禁止 `os.system/os.popen/eval/exec`；
+- `--attempts` 最多 4 次；
+- 修复反馈包含 `verification`、`result`、returncode、stderr 和 stdout 尾部。
+
 实测一次 SIMON MITM 计划：
 
 ```text

@@ -23,7 +23,7 @@ class LLMClient:
         self.timeout = timeout
 
     def chat(self, messages: List[Dict[str, Any]], tools: Optional[List[Dict[str, Any]]] = None,
-             temperature: float = 0.1) -> Dict[str, Any]:
+             temperature: float = 0.1, max_tokens: Optional[int] = None) -> Dict[str, Any]:
         if not self.model:
             raise LLMError("no model configured; set SYMAGENT_LLM_MODEL")
         url = f"{self.base_url}/chat/completions"
@@ -32,6 +32,8 @@ class LLMClient:
             "messages": messages,
             "temperature": temperature,
         }
+        if max_tokens:
+            payload["max_tokens"] = int(max_tokens)
         if tools:
             payload["tools"] = tools
             payload["tool_choice"] = "auto"
