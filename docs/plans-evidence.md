@@ -109,6 +109,31 @@ path=plans/<slug>/model.py
 
 `model.py` 提供 `run()` / `self_check()` 契约；LLM 或人填完后，直接对子计划执行 `plan-run`。
 
+也可以让 DeepSeek 自动填写并执行：
+
+```powershell
+symagent plan-fill 3 --run --attempts 2
+```
+
+流程：
+
+1. LLM 读取计划 spec/scaffold；
+2. 生成完整 `model.py`；
+3. AST 检查禁止的 import/API；
+4. 写入 workspace；
+5. 执行子计划；
+6. 如果验证失败，把 stdout/verification 反馈给 LLM 再修一次；
+7. 成功/失败都写 evidence。
+
+实测一次 SIMON MITM 计划：
+
+```text
+filled attempt=1
+run ok=true
+toy MITM found_key=1997 expected_key=1997
+verification.ok=true
+```
+
 ## 4.1 Workspace Script：LLM 写代码，平台可复现执行
 
 计划 spec：

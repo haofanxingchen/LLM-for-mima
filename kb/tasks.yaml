@@ -645,6 +645,14 @@ tasks:
     status: done
     deliverable: "gift-differential-hull / gift-linear-hull experiments"
     notes: "GIFT 4 轮差分 2^-11.415（1 trail）、线性 2^-5（1 trail）；均写 experiments + hull 报告 + 证据。"
+  - slug: platform-46
+    title: LLM 自动填写模型骨架并修复
+    module: platform
+    category: 智能体
+    priority: P0
+    status: done
+    deliverable: "symagent plan-fill --run --attempts N"
+    notes: "DeepSeek 生成 model.py，AST 安全检查，执行子计划；失败反馈 stdout/verification 再修；实测 SIMON MITM toy 验证成功（found_key=expected_key）。"
 
   # ---------- 论文与评测 ----------
   - slug: thesis-01

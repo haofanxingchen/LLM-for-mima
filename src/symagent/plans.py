@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import ast
 import datetime as dt
 import json
 import os
@@ -13,7 +14,8 @@ from pathlib import Path
 from typing import Any, Dict, List, Optional
 
 from . import evidence
-from .config import ROOT, WORKSPACE_DIR
+from .agent.llm import LLMClient, LLMError
+from .config import ROOT, WORKSPACE_DIR, load_config
 from .db import jdump, jload, query, query_one
 from .research import pipeline
 
@@ -372,3 +374,131 @@ if __name__ == "__main__":
         "run_plan_slug": child["slug"],
         "plan": get_plan(conn, str(plan["id"])),
     }
+
+
+def _child_plan(conn: sqlite3.Connection, plan: Dict[str, Any]) -> Optional[Dict[str, Any]]:
+    row = query_one(
+        conn,
+        "SELECT * FROM plans WHERE hypothesis_key=? AND kind='workspace_script' ORDER BY id DESC LIMIT 1",
+        (plan["slug"],),
+    )
+    return dict(row) if row else None
+
+
+def _generated_code_safe(code: str) -> bool:
+    try:
+        tree = ast.parse(code)
+    except SyntaxError:
+        return False
+    bad_imports = {"subprocess", "socket", "requests", "urllib", "shutil"}
+    for node in ast.walk(tree):
+        if isinstance(node, ast.Import):
+            for alias in node.names:
+                if alias.name.split(".")[0] in bad_imports:
+                    return False
+        elif isinstance(node, ast.ImportFrom):
+            if (node.module or "").split(".")[0] in bad_imports:
+                return False
+        elif isinstance(node, ast.Call):
+            fn = node.func
+            if isinstance(fn, ast.Attribute) and isinstance(fn.value, ast.Name):
+                if fn.value.id == "os" and fn.attr in {"system", "popen"}:
+                    return False
+            if isinstance(fn, ast.Name) and fn.id in {"eval", "exec"}:
+                return False
+    return True
+
+
+def fill_plan(conn: sqlite3.Connection, ident: str, run: bool = False,
+              timeout: float = 120.0, attempts: int = 1) -> Dict[str, Any]:
+    """Ask the configured LLM to fill a scaffold's model.py, then optionally run it."""
+    plan = get_plan(conn, ident)
+    if not plan:
+        raise ValueError(f"plan not found: {ident}")
+    child = _child_plan(conn, plan)
+    model_path = WORKSPACE_DIR / "plans" / plan["slug"] / "model.py"
+    if child is None or not model_path.exists():
+        scaffold = scaffold_plan(conn, ident)
+        model_path = Path(scaffold["model_path"])
+        child = get_plan(conn, str(scaffold["run_plan_id"]))
+    cfg = load_config()
+    llm = cfg.get("llm", {})
+    if not (llm.get("api_key") and llm.get("model")):
+        return {"ok": False, "error": "LLM not configured; set .env / provider"}
+    spec = plan.get("spec") or {}
+    client = LLMClient(llm.get("base_url", ""), llm.get("api_key", ""), llm.get("model", ""), timeout=int(timeout))
+    feedback = ""
+    attempts = max(1, min(int(attempts), 4))
+    last: Dict[str, Any] = {"ok": False, "error": "no attempt"}
+    for attempt in range(1, attempts + 1):
+        prompt = f"""You are filling a SymAgent model scaffold.
+Plan: {plan['title']}
+Spec: {jdump(spec)}
+Scaffold: {model_path}
+Read the README for the contract.
+
+Return ONLY a complete Python file (no Markdown fence if possible).
+Hard requirements:
+- define run(*args, **kwargs) returning a JSON-serializable dict;
+- define self_check(result) returning {{"ok": bool, ...}};
+- __main__ prints one JSON object with keys ok, result, verification;
+- no network, no subprocess, no os.system, no shutil.rmtree;
+- keep runtime bounded (< 60s for small parameters);
+- if you cannot solve, return ok=False and a clear reason.
+""" + (f"\nPrevious attempt failed. Fix the code using this feedback:\n{feedback[:6000]}\n" if feedback else "")
+        try:
+            data = client.chat([{"role": "user", "content": prompt}], temperature=0.2)
+        except LLMError as exc:
+            return {"ok": False, "error": str(exc), "attempts": attempt - 1}
+        text = ((data.get("choices") or [{}])[0].get("message") or {}).get("content", "")
+        code = text.strip()
+        if code.startswith("```"):
+            code = re.sub(r"^```(?:python)?\s*", "", code)
+            code = re.sub(r"\s*```$", "", code)
+        if not _generated_code_safe(code):
+            feedback = "generated code contains forbidden API/import"
+            last = {"ok": False, "error": feedback, "attempt": attempt, "raw": text[:2000]}
+            continue
+        if "def run" not in code or "def self_check" not in code:
+            feedback = "generated code missing run/self_check"
+            last = {"ok": False, "error": feedback, "attempt": attempt, "raw": text[:2000]}
+            continue
+        model_path.write_text(code, encoding="utf-8")
+        evidence.record_evidence(
+            conn,
+            "plan_fill",
+            payload={
+                "plan_id": plan["id"],
+                "attempt": attempt,
+                "model": llm.get("model"),
+                "provider": llm.get("provider"),
+                "code_sha256": __import__("hashlib").sha256(code.encode()).hexdigest(),
+                "prompt_tail": prompt[-2000:],
+            },
+            path=str(model_path),
+            plan_id=int(plan["id"]),
+        )
+        conn.execute(
+            "UPDATE plans SET status=?, updated_at=CURRENT_TIMESTAMP WHERE id=?",
+            ("filled", plan["id"]),
+        )
+        conn.commit()
+        result: Dict[str, Any] = {
+            "ok": True,
+            "filled": True,
+            "attempt": attempt,
+            "attempts": attempts,
+            "model_path": str(model_path),
+            "run_plan_id": child["id"] if child else None,
+            "plan": get_plan(conn, str(plan["id"])),
+        }
+        if run and child:
+            run_result = run_plan(conn, str(child["id"]), timeout=timeout)
+            result["run"] = run_result
+            if run_result.get("ok"):
+                return result
+            feedback = jdump(run_result.get("result") or run_result)
+            last = result
+            continue
+        return result
+    return last

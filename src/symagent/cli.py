@@ -475,6 +475,17 @@ def cmd_plan_reject(args: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_plan_fill(args: argparse.Namespace) -> int:
+    conn = _conn()
+    try:
+        result = plans.fill_plan(conn, args.ident, run=args.run, timeout=args.timeout, attempts=args.attempts)
+    except ValueError as exc:
+        print(str(exc))
+        return 2
+    print(json.dumps(result, ensure_ascii=False, indent=2))
+    return 0 if result.get("ok") else 2
+
+
 def cmd_plan_scaffold(args: argparse.Namespace) -> int:
     conn = _conn()
     try:
@@ -1288,6 +1299,13 @@ def build_parser() -> argparse.ArgumentParser:
     ps2 = sub.add_parser("plan-scaffold", help="为 needs_model 计划生成 workspace 模型骨架")
     ps2.add_argument("ident")
     ps2.set_defaults(func=cmd_plan_scaffold)
+
+    pf = sub.add_parser("plan-fill", help="让 DeepSeek 填写模型骨架，可选立即执行")
+    pf.add_argument("ident")
+    pf.add_argument("--run", action="store_true", help="填写后立即 plan-run 子计划")
+    pf.add_argument("--attempts", type=int, default=1, help="生成/修复尝试次数")
+    pf.add_argument("--timeout", type=float, default=120.0)
+    pf.set_defaults(func=cmd_plan_fill)
 
     ev = sub.add_parser("evidence", help="查看实验/计划的证据记录")
     ev.add_argument("--experiment", type=int, default=None)
