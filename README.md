@@ -28,7 +28,7 @@
 | 数据校验 | ✅ | `symagent validate` 检查缺失来源、重复记录、空轮数、无测试向量等 |
 | Datasette 探索 | ✅ | `symagent datasette`，SQLite Web UI/API、facets、CSV 导出 |
 | 参考实现 | ✅ | AES、DES、SM4、SPECK、SIMON、PRESENT、GIFT-64、TEA、XTEA、Hash/XOF；通过测试向量 |
-| 自动搜索 | ✅ | PRESENT 差分 SAT/CP-SAT/MILP + 线性 CP-SAT；GIFT-64 差分/线性 CP-SAT；SIMON active-AND 差分 CP-SAT；SPECK 模加差分 DP + beam search |
+| 自动搜索 | ✅ | PRESENT 差分 SAT/CP-SAT/MILP + 线性 CP-SAT；GIFT-64 差分/线性 CP-SAT；SIMON active-AND 差分；SM4 DDT+线性层差分；SPECK 模加差分 DP + beam search |
 | 独立复核 | ✅ | 对求解器输出重新计算 DDT/LAT 概率、pLayer 与模加概率，避免只信模型 |
 | 实验流水线 | ✅ | 逐轮搜索、路径 JSON、Markdown 报告、基准对比、事件日志；research/hull/sample 都可入库并按配置重放 |
 | Web 面板 | ✅ | 算法库 / 文献库 / 基准库 / 实验 / 研究计划 / 证据 / LLM 用量 / 任务 / API |
@@ -46,9 +46,9 @@
 | Hash 碰撞/原像 | ⬜ | 模差分路径 + 消息修改，后续 MitM |
 | 密钥恢复自动化 | ⬜ | 区分器外围拼接与复杂度核算 |
 
-**当前知识库规模**：42 个算法档案、38 条标准/规范、190 条文献/来源、136 条结构化攻击记录、48 组测试向量（全部通过校验）、26 个代码/工具模板、106 项任务。
+**当前知识库规模**：42 个算法档案、38 条标准/规范、190 条文献/来源、136 条结构化攻击记录、48 组测试向量（全部通过校验）、26 个代码/工具模板、110 项任务。
 攻击记录覆盖 AES、PRESENT、GIFT、SKINNY、SIMON、SPECK、SM4、DES、LEA、HIGHT、CHAM、TWINE、CLEFIA、Camellia、LBlock、Piccolo、WARP、CRAFT、Trivium、Grain、ZUC、ChaCha20、Ascon、MD5/SHA-1/SHA-256/SM3/SHA3。
-汇总报告：`docs/benchmark-report.md`；核验日志：`docs/verification-log.md`；标准清单：`docs/standards.md`；S 盒报告：`docs/sbox-report.md`；测试向量清单：`docs/test-vectors.md`；计划覆盖对照：`docs/plan-coverage.md`；求解后端对比：`docs/engine-comparison.md`；线性搜索：`docs/linear-search.md`；文献更新：`docs/kb-update.md`；最新方向雷达：`docs/frontier.md`、`docs/frontier-notes.md`；跨方向假设：`docs/exploration-plan.md`；自主循环：`docs/autonomy-log.md`、`docs/autonomy-worker.md`；GIFT 分析：`docs/gift-analysis.md`；SIMON 差分：`docs/simon-analysis.md`；聚类估计：`docs/clustering.md`；GPU：`docs/gpu.md`；LLM 提供商：`docs/llm-provider.md`；计划/证据：`docs/plans-evidence.md`；实验汇总：`docs/experiments-summary.md`；成果边界：`docs/results-summary.md`；生成脚本：`scripts/build_benchmarks.py`；原始索引：`data/external/cryptarena/`。
+汇总报告：`docs/benchmark-report.md`；核验日志：`docs/verification-log.md`；标准清单：`docs/standards.md`；S 盒报告：`docs/sbox-report.md`；测试向量清单：`docs/test-vectors.md`；计划覆盖对照：`docs/plan-coverage.md`；求解后端对比：`docs/engine-comparison.md`；线性搜索：`docs/linear-search.md`；文献更新：`docs/kb-update.md`；最新方向雷达：`docs/frontier.md`、`docs/frontier-notes.md`；跨方向假设：`docs/exploration-plan.md`；自主循环：`docs/autonomy-log.md`、`docs/autonomy-worker.md`；GIFT 分析：`docs/gift-analysis.md`；SIMON 差分：`docs/simon-analysis.md`；SM4 差分：`docs/sm4-analysis.md`；聚类估计：`docs/clustering.md`；GPU：`docs/gpu.md`；LLM 提供商：`docs/llm-provider.md`；计划/证据：`docs/plans-evidence.md`；实验汇总：`docs/experiments-summary.md`；成果边界：`docs/results-summary.md`；生成脚本：`scripts/build_benchmarks.py`；原始索引：`data/external/cryptarena/`。
 
 ### 最新攻击记录速览（节选）
 
@@ -113,7 +113,8 @@ symagent plan-run <id>                    # 执行结构化计划并写证据
 symagent plan-scaffold <id>               # 为 needs_model 计划生成模型骨架
 symagent plan-fill <id> --run --attempts 2 # LLM 填写骨架并执行/修复（有时间/token 预算）
 symagent plan-run-approved --limit 5   # 批量执行已审批计划
-symagent evidence-verify --all         # 校验证据文件 sha256/不可变快照
+symagent evidence-verify --all         # 校验证据文件 sha256/不可变快照/本地签名
+symagent evidence-sign --all           # 为历史证据补本地 HMAC 签名
 symagent experiments-summary           # 按算法/方法汇总最佳实验
 symagent experiments-summary --out docs/experiments-summary.md  # 生成 Markdown 汇总
 symagent experiments-repair            # 修复中断后残留的 running 实验
@@ -145,6 +146,7 @@ symagent search --cipher present --method linear --rounds 4 --timeout 30
 symagent research --cipher gift --max-rounds 4 --timeout 30
 symagent research --cipher gift --method linear --max-rounds 7 --timeout 60
 symagent research --cipher simon --max-rounds 8 --timeout 30 --engine cpsat
+symagent research --cipher sm4 --max-rounds 4 --timeout 60 --engine cpsat
 symagent hull --cipher gift --rounds 4 --max-trails 5 --timeout 60
 symagent gpu
 symagent sample --cipher gift --rounds 4 --input-diff 0000f60000000000 --output-diff 4400220010000000 --samples 1000000 --record

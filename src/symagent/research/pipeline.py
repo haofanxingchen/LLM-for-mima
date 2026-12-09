@@ -115,7 +115,7 @@ def run_experiment(conn: sqlite3.Connection, cipher_slug: str, method: str = "di
     if engine in ("auto", "", None):
         if cipher_slug.lower() == "speck":
             engine = "arx-dp-beam"
-        elif cipher_slug.lower() in ("simon", "gift"):
+        elif cipher_slug.lower() in ("simon", "gift", "sm4"):
             engine = "cpsat"
         elif method.lower() == "linear":
             engine = "cpsat"
@@ -171,6 +171,10 @@ def run_experiment(conn: sqlite3.Connection, cipher_slug: str, method: str = "di
                 from ..analysis import gift_diff
 
                 verification = gift_diff.verify_trail(result["trail"])
+            elif cipher_slug == "sm4":
+                from ..analysis import sm4_diff
+
+                verification = sm4_diff.verify_trail(result["trail"])
             elif cipher_slug == "simon":
                 from ..analysis import simon_diff
 
@@ -514,7 +518,7 @@ def _reproduction_fields(best: Dict[str, Any]) -> Dict[str, Any]:
 
 
 def reproduction_check(conn: sqlite3.Connection, ident: str,
-                       tolerance: float = 1e-9) -> Dict[str, Any]:
+                       tolerance: float = 1e-9, strict: bool = False) -> Dict[str, Any]:
     """Replay an experiment and compare its key result fields with the original."""
     original = get_experiment(conn, ident)
     if not original:
@@ -524,6 +528,8 @@ def reproduction_check(conn: sqlite3.Connection, ident: str,
     after = _reproduction_fields(replay.get("best_result") or {})
     comparisons: Dict[str, Any] = {}
     mismatches = []
+    informational = []
+    trail_only = {"input_diff", "output_diff", "input_mask", "output_mask"}
     for key in sorted(set(before) | set(after)):
         a = before.get(key)
         b = after.get(key)
@@ -533,16 +539,22 @@ def reproduction_check(conn: sqlite3.Connection, ident: str,
             equal = a == b
         comparisons[key] = {"original": a, "replay": b, "match": equal}
         if not equal:
-            mismatches.append(key)
+            if strict or key not in trail_only:
+                mismatches.append(key)
+            else:
+                informational.append(key)
     result = {
         "ok": not mismatches,
+        "strict": strict,
         "original_id": original["id"],
         "original_slug": original["slug"],
         "replay_id": replay["id"],
         "replay_slug": replay["slug"],
         "mismatches": mismatches,
+        "informational_differences": informational,
         "comparisons": comparisons,
         "tolerance": tolerance,
+        "note": "默认只比较可复现指标；不同最优 trail 的 input/output 差异记为 informational。",
     }
     evidence.record_evidence(
         conn,

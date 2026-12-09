@@ -369,6 +369,7 @@ def create_app() -> Flask:
         for row in rows:
             check = evidence_lib.verify_evidence(conn, int(row["id"]))
             row["verification"] = check.get("status") if check else "not_found"
+            row["signature_status"] = check.get("signature_status") if check else "unknown"
         kinds = sorted({r["kind"] for r in evidence_lib.list_evidence(conn, limit=1000)})
         return render_template("evidence.html", evidence=rows, kinds=kinds, selected_kind=kind)
 

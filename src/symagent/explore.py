@@ -57,6 +57,16 @@ IDEAS: List[Idea] = [
         ("linear", "correlation", "mask", "approximation"),
     ),
     Idea(
+        "differential-characteristic",
+        "Differential characteristic",
+        "block",
+        "differential characteristic",
+        ("SPN", "ARX", "Feistel"),
+        "differential",
+        "在单个目标上搜索 reduced-round 差分特征，作为聚类/密钥恢复之前的可复核基线。",
+        ("differential", "characteristic", "trail", "weight"),
+    ),
+    Idea(
         "differential-clustering",
         "Differential trail clustering",
         "block",
@@ -196,8 +206,26 @@ def _recent_hits(conn, idea: Idea, target: Target, since: str = "2025-01-01") ->
 
 
 def _pilot(idea: Idea, target: Target) -> Optional[Dict[str, Any]]:
-    # Only the GIFT differential-clustering hypothesis has a direct executable
-    # model.  Everything else uses a proxy pilot, which is explicitly marked.
+    if idea.slug == "differential-characteristic":
+        direct = {
+            "present": ("present", "cpsat", 6, 60.0),
+            "gift": ("gift", "cpsat", 6, 60.0),
+            "simon": ("simon", "cpsat", 8, 60.0),
+            "sm4": ("sm4", "cpsat", 4, 60.0),
+            "speck": ("speck", "arx-dp-beam", 5, 60.0),
+        }.get(target.slug)
+        if direct:
+            cipher, engine, rounds, timeout = direct
+            return {
+                "cipher": cipher,
+                "method": "differential",
+                "engine": engine,
+                "max_rounds": rounds,
+                "timeout": timeout,
+                "proxy": False,
+                "note": f"直接跑 {target.name} 的 reduced-round 差分特征基线。",
+            }
+    # Other cross-domain hypotheses use a proxy pilot, explicitly marked.
     if target.slug == "gift" and idea.slug == "differential-clustering":
         return {
             "kind": "hull", "cipher": "gift", "rounds": 4, "max_trails": 3, "timeout": 60.0,

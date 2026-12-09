@@ -20,6 +20,7 @@
     <div>状态</div><div><span class="badge {{ 'good' if verification.status == 'ok' else 'warn' }}">{{ verification.status }}</span></div>
     <div>记录 sha256</div><div class="mono small">{{ verification.recorded_sha256 or '-' }}</div>
     <div>当前 sha256</div><div class="mono small">{{ verification.actual_sha256 or '-' }}</div>
+    <div>本地签名</div><div><span class="badge {{ 'good' if verification.signature_status == 'ok' else 'warn' }}">{{ verification.signature_status }}</span> <span class="mono small">{{ evidence.key_id or '' }}</span></div>
     <div>检查时间</div><div class="small">{{ verification.checked_at or '-' }}</div>
   </div>
 </div>

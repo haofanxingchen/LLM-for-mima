@@ -56,6 +56,14 @@ def methods() -> List[Dict[str, str]]:
             "description": "GIFT-64 linear characteristic search over its LAT and PermBits, with independent correlation verification.",
         },
         {
+            "cipher": "sm4",
+            "method": "differential",
+            "engine": "cpsat",
+            "objective": "weight|active",
+            "status": "implemented",
+            "description": "SM4 differential characteristic search: exact 8-bit DDT selectors, 32-bit linear layer, CP-SAT.",
+        },
+        {
             "cipher": "simon",
             "method": "differential",
             "engine": "cpsat",
@@ -176,6 +184,29 @@ def run_search(cipher: str, method: str, rounds: int, objective: str = "weight",
             workers=int(kwargs.pop("workers", 8)),
             verbose=int(kwargs.pop("verbose", 0)),
         )
+    if cipher == "sm4" and method == "differential":
+        if engine not in ("auto", "cpsat", "cp-sat", "ortools"):
+            raise NotImplementedError(f"unsupported SM4 engine: {engine}")
+        from . import sm4_diff
+
+        def _mask(value):
+            if value in (None, ""):
+                return None
+            return int(value, 16) if isinstance(value, str) else int(value)
+
+        result = sm4_diff.search(
+            rounds,
+            objective=objective,
+            timeout=timeout,
+            workers=int(kwargs.pop("workers", 8)),
+            input_diff=_mask(kwargs.pop("input_diff", None)),
+            output_diff=_mask(kwargs.pop("output_diff", None)),
+        )
+        data = result.as_dict()
+        verification = sm4_diff.verify_trail(result.trail)
+        data["verification"] = verification
+        data["verified"] = bool(verification.get("ok"))
+        return data
     if cipher == "simon" and method == "differential":
         if engine not in ("auto", "cpsat", "cp-sat", "ortools"):
             raise NotImplementedError(f"unsupported SIMON engine: {engine}")

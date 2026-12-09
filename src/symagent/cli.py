@@ -952,6 +952,23 @@ def cmd_experiments(args: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_evidence_sign(args: argparse.Namespace) -> int:
+    conn = _conn()
+    if args.all:
+        result = evidence.sign_all_evidence(conn, limit=args.limit)
+    else:
+        if args.ident is None:
+            print("需要证据 id，或使用 --all")
+            return 2
+        try:
+            result = evidence.sign_evidence(conn, args.ident)
+        except ValueError as exc:
+            print(str(exc))
+            return 1
+    print(json.dumps(result, ensure_ascii=False, indent=2))
+    return 0 if result.get("ok", True) else 2
+
+
 def cmd_evidence_export(args: argparse.Namespace) -> int:
     conn = _conn()
     result = evidence.export_manifest(conn, path=args.out, limit=args.limit,
@@ -966,7 +983,8 @@ def cmd_evidence_export(args: argparse.Namespace) -> int:
 def cmd_experiment_reproduce(args: argparse.Namespace) -> int:
     conn = _conn()
     try:
-        result = pipeline.reproduction_check(conn, args.ident, tolerance=args.tolerance)
+        result = pipeline.reproduction_check(conn, args.ident, tolerance=args.tolerance,
+                                             strict=args.strict)
     except ValueError as exc:
         print(str(exc))
         return 2
@@ -1453,6 +1471,7 @@ def build_parser() -> argparse.ArgumentParser:
     e4 = sub.add_parser("experiment-reproduce", help="重放并对比关键结果，记录复现证据")
     e4.add_argument("ident")
     e4.add_argument("--tolerance", type=float, default=1e-9)
+    e4.add_argument("--strict", action="store_true", help="连 input/output trail 也必须完全一致")
     e4.set_defaults(func=cmd_experiment_reproduce)
 
     sub.add_parser("verify", help="用测试向量校验参考实现").set_defaults(func=cmd_verify)
@@ -1526,6 +1545,12 @@ def build_parser() -> argparse.ArgumentParser:
     ev3.add_argument("--limit", type=int, default=1000)
     ev3.add_argument("--no-verify", action="store_true", help="不重新计算文件哈希")
     ev3.set_defaults(func=cmd_evidence_export)
+
+    ev4 = sub.add_parser("evidence-sign", help="为证据记录生成/更新本地 HMAC 签名")
+    ev4.add_argument("ident", nargs="?", type=int)
+    ev4.add_argument("--all", action="store_true")
+    ev4.add_argument("--limit", type=int, default=1000)
+    ev4.set_defaults(func=cmd_evidence_sign)
 
     lm = sub.add_parser("llm", help="查看当前 LLM 提供商/模型，并可做连通性测试")
     lm.add_argument("--test", action="store_true", help="发一条最小 chat 请求验证 key/model")

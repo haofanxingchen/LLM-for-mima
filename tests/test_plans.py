@@ -116,6 +116,8 @@ def test_generated_code_guard_blocks_secret_reads():
     assert plans._generated_code_safe("from pathlib import Path\nPath('.env').read_text()\n") is False
     assert plans._generated_code_safe("import os\nprint(os.environ)\n") is False
     assert plans._generated_code_safe("import os\nprint(os.getenv('X'))\n") is False
+    assert "forbidden API: open" in plans._generated_code_issue("open('x')\n")
+    assert "forbidden import: subprocess" in plans._generated_code_issue("import subprocess\n")
 
 
 def test_fill_plan_requires_llm_approval(tmp_path):
@@ -148,6 +150,27 @@ def test_workspace_script_requires_boolean_contract(tmp_path, monkeypatch):
     result = plans.run_plan(conn, str(plan["id"]), timeout=10)
     assert result["ok"] is False
     assert result["result"]["contract_ok"] is False
+    conn.close()
+
+
+def test_workspace_child_syncs_parent_status(tmp_path, monkeypatch):
+    conn = init_db(tmp_path / "test.sqlite3")
+    monkeypatch.setattr(plans, "WORKSPACE_DIR", tmp_path / "workspace")
+    monkeypatch.setattr(evidence, "DATA_DIR", tmp_path / "data")
+    parent = plans.create_plan(conn, "Parent model", {"type": "needs_model", "model_to_build": "toy"},
+                               source="human")
+    plans.approve_plan(conn, str(parent["id"]))
+    scaffold = plans.scaffold_plan(conn, str(parent["id"]))
+    child = plans.get_plan(conn, str(scaffold["run_plan_id"]))
+    script = tmp_path / "workspace" / child["spec"]["path"]
+    script.write_text(
+        "import json\n"
+        "print(json.dumps({'ok': True, 'result': {}, 'verification': {'ok': True}}))\n",
+        encoding="utf-8",
+    )
+    result = plans.run_plan(conn, str(child["id"]))
+    assert result["ok"] is True
+    assert plans.get_plan(conn, str(parent["id"]))["status"] == "done"
     conn.close()
 
 

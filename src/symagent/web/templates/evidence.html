@@ -15,7 +15,7 @@
 
 <div class="table-wrap">
   <table>
-    <thead><tr><th>ID</th><th>类型</th><th>实验</th><th>计划</th><th>完整性</th><th>sha256</th><th>时间</th></tr></thead>
+    <thead><tr><th>ID</th><th>类型</th><th>实验</th><th>计划</th><th>完整性</th><th>签名</th><th>sha256</th><th>时间</th></tr></thead>
     <tbody>
     {% for e in evidence %}
       <tr>
@@ -24,6 +24,7 @@
         <td>{% if e.experiment_id %}<a href="{{ url_for('experiment_detail', ident=e.experiment_id) }}">#{{ e.experiment_id }}</a>{% else %}-{% endif %}</td>
         <td>{% if e.plan_id %}<a href="{{ url_for('plan_detail', ident=e.plan_id) }}">#{{ e.plan_id }}</a>{% else %}-{% endif %}</td>
         <td><span class="badge {{ 'good' if e.verification == 'ok' else 'warn' }}">{{ e.verification }}</span></td>
+        <td><span class="badge {{ 'good' if e.signature_status == 'ok' else 'warn' }}">{{ e.signature_status }}</span></td>
         <td class="mono small">{{ (e.sha256 or '-')[:20] }}</td>
         <td class="small muted">{{ e.created_at }}</td>
       </tr>

@@ -11,7 +11,7 @@
 | 子库一：文献与方法论 | A–K 类文献、综述、教材 | 190 条文献/来源，A–K 全部有条目；支持 user/inbox/github | ✅/🟡 |
 | 子库二：算法与组件参数 | 四类算法规范 + S 盒/线性层/测试向量 | 42 个算法档案、38 条标准/规范 | ✅/🟡 |
 | 子库三：最佳攻击基准 | 区分器、密钥恢复、Hash 攻击表 | 136 条攻击记录、81 条已核验 | ✅/🟡 |
-| 子库四：自动化建模与代码 | MILP/SAT/SMT/CP 模板与仓库 | PRESENT SAT/CP-SAT/MILP + 线性 CP-SAT；GIFT 差分/线性；SIMON active-AND；SPECK ARX 基线 | ✅/🟡 |
+| 子库四：自动化建模与代码 | MILP/SAT/SMT/CP 模板与仓库 | PRESENT SAT/CP-SAT/MILP + 线性 CP-SAT；GIFT 差分/线性；SIMON active-AND；SM4 DDT+线性层；SPECK ARX 基线 | ✅/🟡 |
 | 平台工程 | 数据库、检索、实验流水线、面板、智能体 | 全部可运行 | ✅ |
 | 标准文档库 | FIPS/GB/ISO/RFC/设计规范 | 38 条，部分链接待补 | ✅/🟡 |
 
@@ -44,6 +44,8 @@
 - 新增计划/证据链：`plans` 与 `evidence` 表；LLM 计划需审批，`plan-scaffold` 生成 workspace 模型骨架；`plan-fill` 让 DeepSeek 自动填写并在失败后修复；`workspace_script` 执行 model.py 并要求 `{ok,result,verification}` JSON 合同；证据包含配置哈希、报告 sha256、git commit、Python/求解器版本。
 - 新增 TEA/XTEA 参考实现与 7 组公开测试向量；新增 GIFT-64 参考实现与 3 组向量；`verified_ciphers` 升到 15，测试向量升到 48/48。
 - 新增 SIMON active-AND 差分特征 CP-SAT：`analysis/simon_diff.py`；8 轮 weight=18（实验 #31），带结构复核；边界见 `docs/simon-analysis.md`。
+- 新增 SM4 差分特征：8-bit DDT + 32-bit 线性层 CP-SAT；4 轮 weight=6（实验 #37），带 DDT/L/x4 复核；边界见 `docs/sm4-analysis.md`。
+- 新增 `differential-characteristic` direct pilot：PRESENT/GIFT/SIMON/SM4/SPECK 可直接跑差分基线，减少 fallback。
 - 新增 `sample --record`：GIFT 固定差分 Monte Carlo 也写 experiments/报告/证据；`plan-run sample` 走同一路径。
 - 新增 `experiment-replay`：从 `config_json` 重放 research/hull/sample 实验，并记录 `replay_of`。
 - 新增证据完整性：`evidence-verify --all` 重算 sha256；报告/生成代码复制到 `data/evidence/` 不可变快照；记录 `git_dirty` 与源码树哈希。

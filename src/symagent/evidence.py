@@ -3,8 +3,10 @@
 from __future__ import annotations
 
 import hashlib
+import hmac
 import json
 import platform
+import secrets
 import shutil
 import subprocess
 import sys
@@ -107,6 +109,80 @@ def _source_sha256() -> Optional[str]:
     return digest.hexdigest()
 
 
+def _signing_key() -> Optional[bytes]:
+    path = DATA_DIR / "evidence-signing.key"
+    try:
+        if path.exists():
+            return bytes.fromhex(path.read_text(encoding="ascii").strip())
+        path.parent.mkdir(parents=True, exist_ok=True)
+        key = secrets.token_bytes(32)
+        path.write_text(key.hex(), encoding="ascii")
+        return key
+    except OSError:
+        return None
+
+
+def _key_id(key: Optional[bytes]) -> Optional[str]:
+    if not key:
+        return None
+    return hashlib.sha256(key).hexdigest()[:16]
+
+
+def _canonical(item: Dict[str, Any]) -> str:
+    return jdump({
+        "id": item.get("id"),
+        "experiment_id": item.get("experiment_id"),
+        "plan_id": item.get("plan_id"),
+        "kind": item.get("kind"),
+        "path": item.get("path"),
+        "sha256": item.get("sha256"),
+        "payload_json": item.get("payload_json"),
+    })
+
+
+def _signature_for(item: Dict[str, Any], key: bytes) -> str:
+    return hmac.new(key, _canonical(item).encode("utf-8"), hashlib.sha256).hexdigest()
+
+
+def sign_evidence(conn: sqlite3.Connection, evidence_id: int) -> Dict[str, Any]:
+    row = query_one(conn, "SELECT * FROM evidence WHERE id=?", (evidence_id,))
+    if not row:
+        raise ValueError(f"evidence not found: {evidence_id}")
+    key = _signing_key()
+    if not key:
+        return {"ok": False, "error": "no signing key"}
+    item = dict(row)
+    signature = _signature_for(item, key)
+    key_id = _key_id(key)
+    conn.execute(
+        "UPDATE evidence SET signature=?, key_id=?, signed_at=? WHERE id=?",
+        (signature, key_id, utcnow(), evidence_id),
+    )
+    conn.commit()
+    return {"ok": True, "id": evidence_id, "signature": signature, "key_id": key_id}
+
+
+def sign_all_evidence(conn: sqlite3.Connection, limit: int = 1000) -> Dict[str, Any]:
+    rows = query(conn, "SELECT id FROM evidence ORDER BY id DESC LIMIT ?", (limit,))
+    signed = 0
+    for row in rows:
+        if sign_evidence(conn, int(row["id"])).get("ok"):
+            signed += 1
+    return {"signed": signed, "checked": len(rows)}
+
+
+def verify_signature(item: Dict[str, Any]) -> Dict[str, Any]:
+    key = _signing_key()
+    if not item.get("signature"):
+        return {"status": "unsigned"}
+    if not key:
+        return {"status": "no_key"}
+    expected = _signature_for(item, key)
+    if hmac.compare_digest(expected, str(item["signature"])):
+        return {"status": "ok", "key_id": item.get("key_id")}
+    return {"status": "mismatch", "key_id": item.get("key_id")}
+
+
 def record_evidence(
     conn: sqlite3.Connection,
     kind: str,
@@ -120,12 +196,20 @@ def record_evidence(
         payload = dict(payload or {})
         payload.setdefault("original_path", str(path))
         path = _snapshot(str(path))
+    payload_json = jdump(payload or {})
     cur = conn.execute(
         "INSERT INTO evidence (experiment_id,plan_id,kind,path,sha256,payload_json) VALUES (?,?,?,?,?,?)",
-        (experiment_id, plan_id, kind, path, _sha256(path), jdump(payload or {})),
+        (experiment_id, plan_id, kind, path, _sha256(path), payload_json),
     )
+    evidence_id = int(cur.lastrowid)
     conn.commit()
-    return int(cur.lastrowid)
+    # Local tamper-evident signature.  This is HMAC with a workspace key, not a
+    # public timestamp/notary signature; it detects edits to DB rows/files.
+    try:
+        sign_evidence(conn, evidence_id)
+    except Exception:
+        pass
+    return evidence_id
 
 
 def record_experiment_evidence(conn: sqlite3.Connection, exp: Dict[str, Any],
@@ -204,6 +288,7 @@ def verify_evidence(conn: sqlite3.Connection, evidence_id: int) -> Optional[Dict
         "recorded_sha256": item.get("sha256"),
         "actual_sha256": None,
         "status": "no_file",
+        "signature_status": verify_signature(item)["status"],
         "checked_at": None,
     }
     path = item.get("path")
@@ -254,6 +339,7 @@ def export_manifest(conn: sqlite3.Connection, path: Optional[str] = None,
         if verify:
             check = verify_evidence(conn, int(item["id"]))
             item["verification"] = check.get("status") if check else "not_found"
+            item["signature_status"] = check.get("signature_status") if check else "unknown"
             counts[item["verification"]] = counts.get(item["verification"], 0) + 1
         items.append(item)
     manifest = {
@@ -279,17 +365,22 @@ def verify_all_evidence(conn: sqlite3.Connection, limit: int = 200) -> Dict[str,
     )
     items = []
     counts: Dict[str, int] = {}
+    signature_counts: Dict[str, int] = {}
     for row in rows:
         result = verify_evidence(conn, int(row["id"]))
         if not result:
             continue
         items.append(result)
         counts[result["status"]] = counts.get(result["status"], 0) + 1
+        sig = result.get("signature_status", "unsigned")
+        signature_counts[sig] = signature_counts.get(sig, 0) + 1
     bad = sum(counts.get(k, 0) for k in ("mismatch", "missing", "not_file"))
+    sig_bad = signature_counts.get("mismatch", 0)
     return {
         "checked": len(items),
         "counts": counts,
-        "ok": bad == 0,
+        "signature_counts": signature_counts,
+        "ok": bad == 0 and sig_bad == 0,
         "strict_ok": counts.get("ok", 0) == len(items),
         "items": items,
     }

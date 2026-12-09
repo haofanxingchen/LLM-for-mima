@@ -26,6 +26,7 @@ SYSTEM_PROMPT = """你是 SymAgent 的科研规划与执行智能体，服务对
 - PRESENT：差分 SAT/CP-SAT/MILP、线性 CP-SAT、差分 trail 聚类下界；
 - GIFT-64：参考实现、差分/线性 CP-SAT、差分/线性聚类估计；
 - SIMON：active-AND 差分特征 CP-SAT（结构复核，不是密钥恢复）；
+- SM4：8-bit DDT + 32-bit 线性层的差分特征 CP-SAT；
 - SPECK：精确模加差分概率 + beam search；
 - 参考实现：AES/DES/SM4/SPECK/SIMON/PRESENT/GIFT-64/TEA/XTEA/Hash/XOF；
 - GPU：GIFT-64 位切片差分采样；

@@ -781,6 +781,38 @@ tasks:
     status: done
     deliverable: "Web /plans?status="
     notes: "计划页可按 proposed/approved/filled/done/failed 等状态过滤，便于审批和排障。"
+  - slug: platform-63
+    title: SM4 差分特征 CP-SAT
+    module: platform
+    category: 自动求解
+    priority: P0
+    status: done
+    deliverable: "analysis/sm4_diff.py, research --cipher sm4"
+    notes: "4 个 8-bit S 盒精确 DDT + 32-bit 线性层；4 轮 weight=6（实验 #37），DDT/L/x4 独立复核。"
+  - slug: platform-64
+    title: 差分特征 direct pilot
+    module: platform
+    category: 智能体
+    priority: P1
+    status: done
+    deliverable: "explore differential-characteristic pilot for PRESENT/GIFT/SIMON/SM4/SPECK"
+    notes: "新增 generic differential-characteristic 假设，直接映射到平台已实现的差分搜索，减少 fallback。"
+  - slug: platform-65
+    title: 证据本地 HMAC 签名
+    module: platform
+    category: 实验基础设施
+    priority: P1
+    status: done
+    deliverable: "evidence-sign, signature/key_id/signed_at columns"
+    notes: "HMAC-SHA256 覆盖 kind/path/sha256/payload/关联对象；密钥在 data/evidence-signing.key；能检测 DB payload 篡改，但不是第三方可信时间戳。"
+  - slug: platform-66
+    title: 父计划/子计划状态同步
+    module: platform
+    category: 实验基础设施
+    priority: P1
+    status: done
+    deliverable: "plans._sync_parent_status"
+    notes: "workspace_script 子计划执行成功/失败/超时后，自动把 scaffold 父计划同步为 done/failed；实测 plan #7 done、plan #8 failed。"
 
   # ---------- 论文与评测 ----------
   - slug: thesis-01

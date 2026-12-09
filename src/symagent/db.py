@@ -208,6 +208,9 @@ CREATE TABLE IF NOT EXISTS evidence (
     path TEXT,
     sha256 TEXT,
     payload_json TEXT,
+    signature TEXT,
+    key_id TEXT,
+    signed_at TEXT,
     created_at TEXT DEFAULT CURRENT_TIMESTAMP,
     FOREIGN KEY(experiment_id) REFERENCES experiments(id) ON DELETE CASCADE
 );
@@ -273,9 +276,22 @@ def connect(path: Optional[Path] = None) -> sqlite3.Connection:
     return conn
 
 
+def _migrate(conn: sqlite3.Connection) -> None:
+    columns = {row[1] for row in conn.execute("PRAGMA table_info(evidence)")}
+    for name, ddl in (
+        ("signature", "TEXT"),
+        ("key_id", "TEXT"),
+        ("signed_at", "TEXT"),
+    ):
+        if name not in columns:
+            conn.execute(f"ALTER TABLE evidence ADD COLUMN {name} {ddl}")
+    conn.commit()
+
+
 def init_db(path: Optional[Path] = None) -> sqlite3.Connection:
     conn = connect(path)
     conn.executescript(SCHEMA)
+    _migrate(conn)
     conn.commit()
     return conn
 

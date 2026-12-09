@@ -132,6 +132,10 @@ def experiment_markdown(experiment: Dict[str, Any], runs: List[Dict[str, Any]],
         lines.append("- 模型：SIMON 的逐比特 XOR 差分传播；AND 门使用 active-AND 权重（非活跃门强制 XOR 关系）。")
         lines.append("- 搜索：CP-SAT 最小化活跃 AND 门总数；结果是 standard characteristic weight，不是完整密钥恢复。")
         lines.append("- 复核：重新计算每轮 active-AND 数量、y'=x 轮边界和非活跃门的 XOR 关系。")
+    elif cipher_slug == "sm4":
+        lines.append("- 模型：SM4 的 4 个 32-bit 字差分；每轮 4 个 8-bit S 盒使用精确 DDT，线性层 L 用旋转 XOR。")
+        lines.append("- 搜索：CP-SAT 最小化 DDT 转移权重；结果是一条 reduced-round 差分特征，不是完整密钥恢复。")
+        lines.append("- 复核：重新计算每个 S 盒 DDT 概率、L 层、x4=x0^L(y) 和轮边界。")
     elif cipher_slug == "speck":
         lines.append("- 模型：SPECK 的 XOR 差分传播；模加使用 carry DP 精确概率（Lipmaa-Moriai 等价）。")
         lines.append("- 搜索：stochastic beam search（启发式），结果是可用基线，不是全局最优证明。")

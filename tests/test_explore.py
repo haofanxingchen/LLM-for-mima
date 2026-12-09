@@ -31,3 +31,14 @@ def test_explore_pilot_assignment():
     )
     present = explore.Target("present", "PRESENT", "SPN", ("present",))
     assert explore._pilot(idea, present)["proxy"] is True
+
+
+def test_direct_differential_pilot_for_sm4():
+    idea = explore.Idea(
+        "differential-characteristic", "Differential characteristic", "block",
+        "differential characteristic", ("SPN",), "differential", "desc", ("differential",)
+    )
+    target = explore.Target("sm4", "SM4", "SPN", ("sm4",))
+    pilot = explore._pilot(idea, target)
+    assert pilot["cipher"] == "sm4"
+    assert pilot["proxy"] is False

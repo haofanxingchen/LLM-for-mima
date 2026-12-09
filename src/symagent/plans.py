@@ -143,7 +143,7 @@ def _merge_timeout(spec: Dict[str, Any], timeout: float) -> float:
     return float(spec.get("timeout", timeout))
 
 
-RESEARCH_CIPHERS = {"present", "gift", "speck", "simon"}
+RESEARCH_CIPHERS = {"present", "gift", "speck", "simon", "sm4"}
 HULL_CIPHERS = {"present", "gift"}
 RESEARCH_METHODS = {"differential", "linear"}
 RESEARCH_ENGINES = {"auto", "sat", "cpsat", "milp", "arx-dp-beam"}
@@ -212,6 +212,26 @@ def validate_plan_spec(spec: Dict[str, Any]) -> Dict[str, Any]:
             raise ValueError("workspace_script requires path")
         return {**spec, "type": ptype, "path": path}
     raise ValueError(f"unsupported plan type: {ptype}")
+
+
+def _sync_parent_status(conn: sqlite3.Connection, plan: Dict[str, Any],
+                        ok: bool) -> None:
+    """Keep a scaffolded parent plan in sync with its workspace-script child."""
+    parent_slug = plan.get("hypothesis_key")
+    if not parent_slug:
+        return
+    parent = query_one(
+        conn,
+        "SELECT id,status FROM plans WHERE slug=? AND kind!='workspace_script'",
+        (parent_slug,),
+    )
+    if not parent or parent["status"] not in ("approved", "scaffolded", "filled"):
+        return
+    conn.execute(
+        "UPDATE plans SET status=?, updated_at=CURRENT_TIMESTAMP WHERE id=?",
+        ("done" if ok else "failed", parent["id"]),
+    )
+    conn.commit()
 
 
 def run_plan(conn: sqlite3.Connection, ident: str, timeout: float = 60.0,
@@ -315,6 +335,7 @@ def run_plan(conn: sqlite3.Connection, ident: str, timeout: float = 60.0,
                 plan_id=int(plan["id"]),
                 snapshot=True,
             )
+            _sync_parent_status(conn, plan, False)
             return {"ok": False, "status": "timeout", "plan": get_plan(conn, str(plan["id"]))}
         parsed: Dict[str, Any] = {}
         for line in reversed(proc.stdout.splitlines()):
@@ -367,6 +388,7 @@ def run_plan(conn: sqlite3.Connection, ident: str, timeout: float = 60.0,
             plan_id=int(plan["id"]),
             snapshot=True,
         )
+        _sync_parent_status(conn, plan, ok)
         return {"ok": ok, "status": "done" if ok else "failed", "result": result,
                 "plan": get_plan(conn, str(plan["id"]))}
     else:
@@ -537,34 +559,40 @@ def _child_plan(conn: sqlite3.Connection, plan: Dict[str, Any]) -> Optional[Dict
     return dict(row) if row else None
 
 
-def _generated_code_safe(code: str) -> bool:
+def _generated_code_issue(code: str) -> Optional[str]:
     try:
         tree = ast.parse(code)
-    except SyntaxError:
-        return False
+    except SyntaxError as exc:
+        return f"syntax error: {exc}"
     bad_imports = {"subprocess", "socket", "requests", "urllib", "shutil",
                    "ctypes", "importlib", "pickle", "marshal"}
     for node in ast.walk(tree):
         if isinstance(node, ast.Import):
             for alias in node.names:
-                if alias.name.split(".")[0] in bad_imports:
-                    return False
+                name = alias.name.split(".")[0]
+                if name in bad_imports:
+                    return f"forbidden import: {name}"
         elif isinstance(node, ast.ImportFrom):
-            if (node.module or "").split(".")[0] in bad_imports:
-                return False
+            name = (node.module or "").split(".")[0]
+            if name in bad_imports:
+                return f"forbidden import: {name}"
         elif isinstance(node, ast.Call):
             fn = node.func
             if isinstance(fn, ast.Attribute):
                 if fn.attr in {"read_text", "read_bytes", "write_text", "write_bytes"}:
-                    return False
+                    return f"forbidden file method: {fn.attr}"
                 if isinstance(fn.value, ast.Name) and fn.value.id == "os" and fn.attr in {"system", "popen", "getenv"}:
-                    return False
+                    return f"forbidden API: os.{fn.attr}"
             if isinstance(fn, ast.Name) and fn.id in {"open", "eval", "exec", "__import__", "compile"}:
-                return False
+                return f"forbidden API: {fn.id}"
         elif isinstance(node, ast.Attribute) and isinstance(node.value, ast.Name):
             if node.value.id == "os" and node.attr == "environ":
-                return False
-    return True
+                return "forbidden API: os.environ"
+    return None
+
+
+def _generated_code_safe(code: str) -> bool:
+    return _generated_code_issue(code) is None
 
 
 def fill_plan(conn: sqlite3.Connection, ident: str, run: bool = False,
@@ -644,8 +672,9 @@ Hard requirements:
             feedback = "generated code exceeds 200k chars"
             last = {"ok": False, "error": feedback, "attempt": attempt}
             continue
-        if not _generated_code_safe(code):
-            feedback = "generated code contains forbidden API/import"
+        issue = _generated_code_issue(code)
+        if issue:
+            feedback = f"generated code rejected: {issue}"
             last = {"ok": False, "error": feedback, "attempt": attempt, "raw": text[:2000]}
             continue
         if "def run" not in code or "def self_check" not in code:

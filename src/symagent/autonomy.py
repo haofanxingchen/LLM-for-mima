@@ -37,6 +37,7 @@ FALLBACKS = [
     {"kind": "research", "cipher": "gift", "method": "differential", "max_rounds": 5, "engine": "cpsat", "timeout": 90},
     {"kind": "research", "cipher": "gift", "method": "linear", "max_rounds": 7, "engine": "cpsat", "timeout": 90},
     {"kind": "research", "cipher": "simon", "method": "differential", "max_rounds": 8, "engine": "cpsat", "timeout": 60},
+    {"kind": "research", "cipher": "sm4", "method": "differential", "max_rounds": 5, "engine": "cpsat", "timeout": 90},
 ]
 
 

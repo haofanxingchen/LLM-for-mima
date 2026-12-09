@@ -217,13 +217,28 @@ symagent experiment-reproduce 35
 
 它会重放实验并对比关键字段（轮数、概率、下界、gap、活跃盒、输入/输出差分），把 `reproduction_check` 证据挂到原实验上。不一致时返回非 0，并列出 `mismatches`。
 
+默认只把**可复现指标**（轮数、概率、下界、gap、活跃盒、复核状态）作为硬性一致条件；不同最优 trail 的 `input_diff/output_diff` 记为 `informational_differences`。需要严格一致时加：
+
+```powershell
+symagent experiment-reproduce 31 --strict
+```
+
+实测：
+
+```text
+#31 SIMON 8 轮: ok=true，trail mask 可不同
+#37 SM4 4 轮:   ok=true，指标和 trail 均一致
+#25 GIFT hull:  ok=true，trail mask 可不同
+#10 PRESENT 10 轮: ok=true，输入差分可不同
+```
+
 ## 4.4 证据清单导出
 
 ```powershell
 symagent evidence-export --out data/exports/evidence-manifest.json
 ```
 
-导出内容包含每条证据的 payload、路径、sha256、关联实验/计划，以及当前文件完整性状态；同时记录清单自身的 sha256。API：
+导出内容包含每条证据的 payload、路径、sha256、关联实验/计划、文件完整性和本地签名状态；同时记录清单自身的 sha256。API：
 
 ```text
 /api/evidence/manifest?limit=100
@@ -256,6 +271,21 @@ status=blocked
 notes=needs_model: implementation required
 ```
 
+## 5.1 本地签名
+
+```powershell
+symagent evidence-sign --all
+symagent evidence-verify --all
+```
+
+每条新证据会写入：
+
+- `signature`：HMAC-SHA256(kind/path/sha256/payload/关联对象)；
+- `key_id`：签名密钥指纹；
+- `signed_at`：签名时间。
+
+密钥保存在 gitignored 的 `data/evidence-signing.key`。这是**本地可篡改检测**，不是第三方公证/可信时间戳；它能发现数据库 payload 或证据文件被改动，但不能证明“某时间点全世界都看过”。
+
 ## 6. 证据链的意义
 
 每个结果至少能回答：
@@ -271,7 +301,7 @@ notes=needs_model: implementation required
 
 ## 7. 当前边界
 
-- evidence 已有 sha256 校验和不可变快照，但还没有数字签名/可信时间戳；
+- evidence 已有 sha256、不可变快照和本地 HMAC 签名，但仍没有第三方可信时间戳/公证；
 - 计划有审批状态与已审批队列，但没有多用户权限模型；
 - `needs_model` 计划需要人/agent 先实现模型；
 - 证据记录 Git commit、dirty 状态和源码树哈希，但还不是完整 Git 补丁；

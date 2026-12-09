@@ -38,6 +38,20 @@ def test_summary_markdown_is_generated():
     assert "#23" in markdown
 
 
+def test_evidence_signature_detects_payload_tamper(monkeypatch, tmp_path):
+    conn = init_db(tmp_path / "test.sqlite3")
+    monkeypatch.setattr(evidence, "DATA_DIR", tmp_path / "data")
+    eid = evidence.record_evidence(conn, "note", {"ok": True}, path=None)
+    row = evidence.get_evidence(conn, eid)
+    assert row["signature"]
+    assert evidence.verify_signature(row)["status"] == "ok"
+    conn.execute("UPDATE evidence SET payload_json='{}' WHERE id=?", (eid,))
+    conn.commit()
+    row = evidence.get_evidence(conn, eid)
+    assert evidence.verify_signature(row)["status"] == "mismatch"
+    conn.close()
+
+
 def test_evidence_manifest_export(tmp_path):
     conn = init_db(tmp_path / "test.sqlite3")
     path = tmp_path / "artifact.txt"

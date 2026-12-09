@@ -8,7 +8,7 @@
 
 SymAgent 是一个面向**分组密码 / 流密码 / Hash** 的自动研究平台：用结构化知识库 + 参考算法动物园 + SAT/MILP/SMT/CP 求解器 + 实验数据库 + 独立复核 + Web 面板 + MCP/智能体，把“查资料 → 建模 → 求解 → 复核 → 记录 → 报告”串成可复现的流水线。
 
-当前阶段：**平台 MVP 已完成，知识库已初具规模；PRESENT/GIFT/SIMON/SPECK 均有可复核求解闭环，计划→执行→证据→重放已打通。**
+当前阶段：**平台 MVP 已完成，知识库已初具规模；PRESENT/GIFT/SIMON/SM4/SPECK 均有可复核求解闭环，计划→执行→证据→重放/复现已打通。**
 
 ## 2. 当前状态快照
 
@@ -23,13 +23,13 @@ papers         190
 attacks        136
 code_templates 26
 test_vectors   48
-tasks          106
+tasks          110
 verified ciphers 15
 verified vectors 48
 
 backends: 4/17 available, 4 implemented
 validate: 0 errors, 55 warnings
-latest experiment: #36 simon-differential-... completed best_round=2 (approved plan + reproduction)
+latest experiment: #44 present-differential-... best_round=10 (reproduction replay of #10); SM4 #37
 ```
 
 一键查看：
@@ -51,7 +51,7 @@ chcp 65001
 | 标准/规范 | `kb/standards/standards.yaml` | 38 条（FIPS/GB/ISO/RFC/3GPP/eSTREAM/设计规范） |
 | 最佳攻击基准 | `kb/benchmarks/collected.yaml` | 136 条；81 条已核验 |
 | 自动化代码模板 | `kb/code/templates.yaml` | 26 条（CryptoSMT/CLAASP/PySAT/Datasette/Zotero/AlphaEvolve/URCA 等） |
-| 任务看板 | `kb/tasks.yaml` | 106 项 |
+| 任务看板 | `kb/tasks.yaml` | 110 项 |
 
 ### 3.2 参考算法实现
 
@@ -91,6 +91,10 @@ chcp 65001
   - LAT + PermBits 的 CP-SAT 模型；
   - 1–7 轮 optimal（5 轮 2^-7，7 轮 2^-13）；
   - **独立复核**：重算 LAT 相关性与符号、PermBits、轮边界。
+- **SM4 差分特征搜索**：`analysis/sm4_diff.py`
+  - 4 个 8-bit S 盒精确 DDT + 32-bit 线性层；
+  - CP-SAT 最小化 DDT 权重；4 轮 weight=6（实验 #37）；
+  - **独立复核**：重算 DDT 概率、L 层、`x4=x0^L(y)` 和轮边界。
 - **SIMON 差分特征搜索**：`analysis/simon_diff.py`
   - 逐比特 CP-SAT；AND 门用 active-AND 权重；
   - 非活跃门强制 `dx' = dy ^ (dx <<< 2)`，活跃门输出位自由；
@@ -109,6 +113,7 @@ chcp 65001
   - 模加 XOR 差分概率的精确 carry DP；
   - SPECK 差分轨迹 stochastic beam search；
   - **独立复核**：重算每轮模加概率和轮边界。
+- **Direct pilot 扩展**：新增 `differential-characteristic` 假设，PRESENT/GIFT/SIMON/SM4/SPECK 可直接跑差分特征；SM4 也加入 fallback 轮换，减少“没有 direct pilot 就空转”。
 - **方法矩阵**：`analysis/registry.py`
 - **外部后端注册表**：`analysis/backends.py`（检测 PySAT/OR-Tools/Z3/CLAASP/CryptoSMT/zeroPlusPlus 等）
 
@@ -140,7 +145,28 @@ data/evidence/<sha256>/...          # 报告/生成代码的不可变快照
 - `experiment_bundle` 记录配置哈希、报告 sha256、git commit、`git_dirty`、源码树 sha256、依赖版本；
 - `symagent evidence-verify --all` 重算文件 sha256；
 - `symagent experiment-replay <id>` 从 `config_json` 重跑并记录 `replay_of`；
-- `symagent hull --record`、`symagent sample --record`、`plan-run` 都走同一条证据链。
+- `symagent hull --record`、`symagent sample --record`、`plan-run` 都走同一条证据链；
+- 新证据写入本地 HMAC 签名（`signature/key_id/signed_at`），密钥在 gitignored `data/evidence-signing.key`；`symagent evidence-sign --all` 可补签历史记录。
+
+计划实测：
+
+```text
+plan #7 GIFT linear_hull proxy: approved + scaffold，父/子计划均 done（手工 wrapper，#10）
+plan #8 SPECK linear model:      approved + scaffold，LLM 生成 2 次后父/子计划均 failed
+  - 原因：verification 顶层缺少 ok；literature_sanity.ok=false
+  - 平台按合同拒绝，没有把失败包装成 done
+```
+
+复现检查：
+
+```text
+#31 SIMON 8 轮:  ok=true（trail mask 可不同）
+#37 SM4 4 轮:    ok=true（指标/trail 一致）
+#25 GIFT hull:   ok=true（trail mask 可不同）
+#10 PRESENT 10:  ok=true（输入差分可不同）
+```
+
+默认只要求指标一致；`--strict` 才要求输入/输出 trail 完全相同。
 
 ### 3.5 交互层
 
@@ -172,7 +198,7 @@ symagent/
 │  │  └─ github.yaml             # GitHub 仓库候选
 │  ├─ benchmarks/collected.yaml  # 136 条攻击记录
 │  ├─ code/templates.yaml        # 26 个代码/工具模板
-│  └─ tasks.yaml                 # 106 项任务
+│  └─ tasks.yaml                 # 110 项任务
 ├─ src/symagent/
 │  ├─ ciphers/                   # AES/DES/SM4/SPECK/SIMON/PRESENT/TEA/XTEA/Hash
 │  ├─ literature.py              # 用户加论文 + ePrint/GitHub 自动更新
@@ -217,6 +243,7 @@ symagent/
 | `docs/plans-evidence.md` | 研究计划、结构化 spec、证据链与哈希 |
 | `docs/gift-analysis.md` | GIFT-64 差分/线性结果、复核与写作边界 |
 | `docs/simon-analysis.md` | SIMON active-AND 差分特征 CP-SAT、复核与边界 |
+| `docs/sm4-analysis.md` | SM4 DDT+线性层差分特征 CP-SAT、复核与边界 |
 | `docs/clustering.md` | PRESENT/GIFT 差分 trail 聚类下界与 gap |
 | `docs/gpu.md` | GPU 适用边界、GIFT 差分采样与实测结果 |
 | `docs/experiments-summary.md` | 由数据库生成的实验最佳结果汇总 |
@@ -264,6 +291,7 @@ chcp 65001
 .\scripts\dev.ps1 plan-run-approved --limit 5
 .\scripts\dev.ps1 evidence --plan 4
 .\scripts\dev.ps1 evidence-verify --all
+.\scripts\dev.ps1 evidence-sign --all
 .\scripts\dev.ps1 experiments-summary
 .\scripts\dev.ps1 experiments-summary --out docs\experiments-summary.md
 .\scripts\dev.ps1 experiments-repair --minutes 30
@@ -273,6 +301,7 @@ chcp 65001
 .\scripts\dev.ps1 gpu
 .\scripts\dev.ps1 sample --cipher gift --rounds 4 --input-diff 0000f60000000000 --output-diff 4400220010000000 --samples 1000000 --record
 .\scripts\dev.ps1 research --cipher simon --max-rounds 8 --timeout 30 --engine cpsat
+.\scripts\dev.ps1 research --cipher sm4 --max-rounds 4 --timeout 60 --engine cpsat
 .\scripts\update_kb.ps1 -Source github -Query "automatic cryptanalysis"
 symagent search --cipher present --rounds 5 --engine cpsat --timeout 60
 symagent search --cipher present --rounds 2 --engine milp --timeout 30
