@@ -629,6 +629,14 @@ tasks:
     status: done
     deliverable: "plans.scaffold_plan -> child workspace_script plan"
     notes: "scaffold 后自动创建可执行子计划，path 指向 workspace/plans/<slug>/model.py；骨架未实现时 plan-run 会 failed，不会误判 done。"
+  - slug: platform-44
+    title: Hull 实验入库与报告
+    module: platform
+    category: 实验基础设施
+    priority: P1
+    status: done
+    deliverable: "pipeline.run_hull_experiment, symagent hull --record"
+    notes: "hull/linear_hull 写 experiments、生成 hull 报告、记录 experiment_bundle 证据；plan-run hull 也走同一路径。"
 
   # ---------- 论文与评测 ----------
   - slug: thesis-01

@@ -146,34 +146,16 @@ def run_plan(conn: sqlite3.Connection, ident: str, timeout: float = 60.0,
         experiment_id = int(exp["id"])
         result = {"experiment": exp["slug"], "best": exp.get("best_result"), "status": exp["status"]}
     elif ptype in ("hull", "linear_hull"):
-        if ptype == "linear_hull":
-            if spec.get("cipher") == "present":
-                from .analysis import present_linear_hull as hull_mod
-            else:
-                from .analysis import gift_linear_hull as hull_mod
-
-            result = hull_mod.estimate(
-                int(spec["rounds"]),
-                max_trails=int(spec.get("max_trails", 4)),
-                timeout=_merge_timeout(spec, timeout),
-            )
-        elif spec.get("cipher") == "gift":
-            from .analysis import gift_hull
-
-            result = gift_hull.estimate(
-                int(spec["rounds"]),
-                max_trails=int(spec.get("max_trails", 4)),
-                timeout=_merge_timeout(spec, timeout),
-            )
-        else:
-            from .analysis import present_hull
-
-            result = present_hull.estimate(
-                int(spec["rounds"]),
-                max_trails=int(spec.get("max_trails", 4)),
-                timeout=_merge_timeout(spec, timeout),
-            )
-        experiment_id = None
+        exp = pipeline.run_hull_experiment(
+            conn,
+            spec.get("cipher", "present"),
+            method="linear" if ptype == "linear_hull" else "differential",
+            rounds=int(spec["rounds"]),
+            max_trails=int(spec.get("max_trails", 4)),
+            timeout=_merge_timeout(spec, timeout),
+        )
+        experiment_id = int(exp["id"])
+        result = {"experiment": exp["slug"], "best": exp.get("best_result"), "status": exp["status"]}
     elif ptype == "sample":
         from .analysis import gpu_gift
 

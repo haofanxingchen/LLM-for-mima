@@ -141,6 +141,19 @@ path=plans/<slug>/model.py
 - 记录代码文件 sha256、输出、解析结果到 evidence；
 - 超时/解析失败/验证失败都标记 `failed`，不会自动当成功。
 
+## 4.2 Hull 实验也进实验库
+
+```powershell
+symagent hull --cipher present --method linear --rounds 5 --max-trails 3 --record
+```
+
+`plan-run` 执行 hull / linear_hull 时也会调用同一条 `pipeline.run_hull_experiment`：
+
+- 写 `experiments`；
+- 生成 hull 报告；
+- 写 `experiment_bundle` 证据；
+- 计划通过 `experiment_id` 关联实验。
+
 ## 5. 执行与证据
 
 ```powershell

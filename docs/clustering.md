@@ -76,7 +76,21 @@ trails = 1
 
 在这个固定端点下，枚举到不同权重的 trail 只有一条；不能据此说 GIFT 没有聚类，只能说明当前端点/枚举深度下没有发现。
 
-## 4. 解释边界
+## 4. 记录为实验/证据
+
+```powershell
+symagent hull --cipher present --method linear --rounds 5 --max-trails 3 --record
+```
+
+会写入 `experiments` 表，生成：
+
+```text
+data/reports/<cipher>-<method>-hull-<time>.md
+```
+
+并记录 `experiment_bundle` 证据（配置哈希、报告 sha256、git commit、依赖版本）。
+
+## 5. 解释边界
 
 - `lower_bound` 不是完整 hull；
 - `gap` 是“已枚举 trail 的下界”与“单 trail”的差；
@@ -84,7 +98,7 @@ trails = 1
 - 高轮数枚举代价很大；
 - 不能把 gap 直接写成“攻击改进”。
 
-## 5. 下一步
+## 6. 下一步
 
 1. 枚举同权重 trail（blocking clause）；
 2. 给 PRESENT 5–6 轮做聚类；

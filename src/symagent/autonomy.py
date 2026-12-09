@@ -254,48 +254,29 @@ def run_pilot(conn, hypothesis: Dict[str, Any], timeout: float = 60.0) -> Dict[s
     if not p:
         return {"status": "needs_model"}
     if p.get("kind") in ("hull", "linear_hull"):
-        if p.get("kind") == "linear_hull":
-            if p.get("cipher") == "present":
-                from .analysis import present_linear_hull as hull_mod
-            else:
-                from .analysis import gift_linear_hull as hull_mod
+        from .research import pipeline as pipeline_mod
 
-            hull = hull_mod.estimate(
-                p["rounds"],
-                max_trails=p.get("max_trails", 3),
-                timeout=p.get("timeout", timeout),
-            )
-            return {
-                "kind": "linear_hull",
-                "status": "completed" if hull.get("ok") else "error",
-                "best": {
-                    "rounds": hull.get("rounds"),
-                    "probability_log2": hull.get("best_correlation_log2"),
-                    "lower_bound_log2": hull.get("log2_sum_squares"),
-                    "gap_log2": hull.get("gap_sq_vs_best"),
-                },
-                "trail_count": hull.get("trail_count"),
-            }
-        if p.get("cipher") == "present":
-            from .analysis import present_hull as hull_mod
-        else:
-            from .analysis import gift_hull as hull_mod
-
-        hull = hull_mod.estimate(
-            p["rounds"],
+        exp = pipeline_mod.run_hull_experiment(
+            conn,
+            p.get("cipher", "present"),
+            method="linear" if p.get("kind") == "linear_hull" else "differential",
+            rounds=p["rounds"],
             max_trails=p.get("max_trails", 3),
             timeout=p.get("timeout", timeout),
         )
+        best = exp.get("best_result") or {}
         return {
-            "kind": "hull",
-            "status": "completed" if hull.get("ok") else "error",
+            "kind": p.get("kind"),
+            "status": exp.get("status"),
+            "experiment": exp.get("slug"),
             "best": {
-                "rounds": hull.get("rounds"),
-                "probability_log2": hull.get("best_log2"),
-                "lower_bound_log2": hull.get("log2_lower_bound"),
-                "gap_log2": hull.get("gap_log2"),
+                "rounds": best.get("rounds"),
+                "probability_log2": best.get("probability_log2"),
+                "lower_bound_log2": best.get("log2_lower_bound"),
+                "gap_log2": best.get("gap_log2"),
             },
-            "trail_count": hull.get("trail_count"),
+            "trail_count": best.get("trail_count"),
+            "report_path": exp.get("report_path"),
         }
     from .research import pipeline
 

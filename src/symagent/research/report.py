@@ -148,3 +148,36 @@ def experiment_markdown(experiment: Dict[str, Any], runs: List[Dict[str, Any]],
             lines.append(f"- `{ev.get('created_at')}` **{ev.get('role')}**：{ev.get('message')}")
         lines.append("")
     return "\n".join(lines) + "\n"
+
+
+def hull_markdown(experiment: Dict[str, Any], result: Dict[str, Any]) -> str:
+    lines: List[str] = []
+    lines.append(f"# Hull 实验报告：{experiment.get('slug')}")
+    lines.append("")
+    lines.append("## 1. 基本信息")
+    lines.append("")
+    for key in ("slug", "cipher_slug", "method", "target_rounds", "status", "started_at", "finished_at"):
+        lines.append(f"- {key}: {_fmt(experiment.get(key))}")
+    lines.append("")
+    lines.append("## 2. 聚类结果")
+    lines.append("")
+    lines.append(f"- best: 2^({_fmt(result.get('best_log2'))})")
+    lines.append(f"- lower bound: 2^({_fmt(result.get('log2_lower_bound'))})")
+    lines.append(f"- gap: {_fmt(result.get('gap_log2'))} bit")
+    lines.append(f"- trails: {_fmt(result.get('trail_count'))}")
+    lines.append(f"- input: `{result.get('input_diff') or result.get('input_mask')}`")
+    lines.append(f"- output: `{result.get('output_diff') or result.get('output_mask')}`")
+    lines.append("")
+    lines.append("> 这是 distinct-weight 枚举下界，不是完整 hull 证明。")
+    lines.append("")
+    trails = result.get("trails") or []
+    if trails:
+        lines.append("## 3. trail 汇总")
+        lines.append("")
+        lines.append("| # | value log2 | active S-boxes |")
+        lines.append("| ---: | ---: | ---: |")
+        for i, t in enumerate(trails, 1):
+            val = t.get("probability_log2", t.get("correlation_log2"))
+            lines.append(f"| {i} | {_fmt(val)} | {_fmt(t.get('active_sboxes'))} |")
+        lines.append("")
+    return "\n".join(lines) + "\n"

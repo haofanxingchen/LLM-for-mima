@@ -10,7 +10,7 @@ from .. import evidence
 from ..db import jdump, jload, query, query_one, utcnow
 from ..analysis import present_diff
 from ..analysis.registry import run_search
-from .report import experiment_markdown
+from .report import experiment_markdown, hull_markdown
 
 
 def _safe_slug(text: str) -> str:
@@ -246,6 +246,70 @@ def run_experiment(conn: sqlite3.Connection, cipher_slug: str, method: str = "di
     exp_dict["report_path"] = str(report_path)
     exp_dict["runs"] = runs
     exp_dict["events"] = event_rows
+    evidence.record_experiment_evidence(conn, exp_dict)
+    return exp_dict
+
+
+def run_hull_experiment(conn: sqlite3.Connection, cipher_slug: str,
+                        method: str = "differential", rounds: int = 4,
+                        max_trails: int = 4, timeout: float = 60.0,
+                        workers: int = 8) -> Dict[str, Any]:
+    exp = create_experiment(
+        conn, cipher_slug, f"{method}-hull", rounds,
+        objective="weight",
+        config={"timeout": timeout, "max_trails": max_trails, "rounds": rounds},
+    )
+    exp_id = int(exp["id"])
+    if method == "linear":
+        if cipher_slug == "present":
+            from ..analysis import present_linear_hull as hull_mod
+        else:
+            from ..analysis import gift_linear_hull as hull_mod
+    else:
+        if cipher_slug == "present":
+            from ..analysis import present_hull as hull_mod
+        else:
+            from ..analysis import gift_hull as hull_mod
+    try:
+        result = hull_mod.estimate(rounds, max_trails=max_trails, timeout=timeout, workers=workers)
+    except Exception as exc:
+        result = {"ok": False, "message": str(exc)}
+    ok = bool(result.get("ok"))
+    trails = result.get("trails") or []
+    best = {
+        **result,
+        "rounds": rounds,
+        "cipher": cipher_slug,
+        "method": method,
+        "status": "completed" if ok else "no_result",
+    }
+    if method == "linear":
+        best["best_log2"] = result.get("best_correlation_log2")
+        best["probability_log2"] = result.get("best_correlation_log2")
+        best["log2_lower_bound"] = result.get("log2_sum_squares")
+        best["gap_log2"] = result.get("gap_sq_vs_best")
+    else:
+        best["probability_log2"] = result.get("best_log2")
+    best["active_sboxes"] = (trails[0].get("active_sboxes") if trails else None)
+    status = "completed" if ok else "no_result"
+    finished = utcnow()
+    report_dir = DATA_DIR / "reports"
+    report_dir.mkdir(parents=True, exist_ok=True)
+    report_path = report_dir / f"{exp['slug']}.md"
+    exp_dict = dict(exp)
+    exp_dict.update({"status": status, "finished_at": finished,
+                     "best_result_json": jdump(best), "best_result": best})
+    report_path.write_text(hull_markdown(exp_dict, best), encoding="utf-8")
+    conn.execute(
+        "UPDATE experiments SET status=?, finished_at=?, best_result_json=?, benchmark_json=?, report_path=? WHERE id=?",
+        (status, utcnow(), jdump(best), jdump({}), str(report_path), exp_id),
+    )
+    conn.commit()
+    row = query_one(conn, "SELECT * FROM experiments WHERE id=?", (exp_id,))
+    assert row is not None
+    exp_dict = dict(row)
+    exp_dict["best_result"] = jload(exp_dict.get("best_result_json"), {})
+    exp_dict["report_path"] = str(report_path)
     evidence.record_experiment_evidence(conn, exp_dict)
     return exp_dict
 

@@ -200,6 +200,23 @@ def cmd_hull(args: argparse.Namespace) -> int:
     if cipher not in ("gift", "present"):
         print("目前 hull 支持 GIFT-64 / PRESENT")
         return 1
+    if args.record:
+        exp = pipeline.run_hull_experiment(
+            _conn(),
+            cipher,
+            method=args.method,
+            rounds=args.rounds,
+            max_trails=args.max_trails,
+            timeout=args.timeout,
+            workers=args.workers,
+        )
+        print(json.dumps(
+            {"id": exp["id"], "slug": exp["slug"], "status": exp["status"],
+             "best": exp.get("best_result"), "report_path": exp.get("report_path")},
+            ensure_ascii=False,
+            indent=2,
+        ))
+        return 0
     if args.method == "linear":
         if cipher == "present":
             from .analysis import present_linear_hull as hull_mod
@@ -1211,6 +1228,7 @@ def build_parser() -> argparse.ArgumentParser:
     hl.add_argument("--max-trails", type=int, default=5)
     hl.add_argument("--timeout", type=float, default=60.0)
     hl.add_argument("--workers", type=int, default=8)
+    hl.add_argument("--record", action="store_true", help="写入 experiments 表并生成报告/证据")
     hl.add_argument("--json", action="store_true")
     hl.set_defaults(func=cmd_hull)
 
