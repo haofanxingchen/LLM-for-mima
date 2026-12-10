@@ -630,7 +630,7 @@ docs/related-platforms.md
 - 知识图谱 164 个孤立文献节点（没有攻击出处/算法边），文献→算法边仍稀疏；
 - 上下文包是词法检索 + 结构化查询，不是向量语义检索；
 - 声明契约的文本扫描是否定感知的启发式，仍可能漏检/误检；
-- 文献抽取只做摘要级候选，未读全文；`candidates.yaml` 中 10 条候选待人工核验（1 条 AES 线性 + 9 条 SHA-3 碰撞/近碰撞）；
+- 文献抽取只做摘要级候选，未读全文；`candidates.yaml` 中 10 条候选，5 条 pending、5 条已标记为 attacks 重复（SHAKE128/SHA3-384/SHA3-512/SHAKE256 等）；
 - 尚未实现 CryptanalysisBench 式安全游戏（TKR/IND-CPA/CCA/forgery）；
 - 尚未实现 AlphaEvolve 式生成-评分-进化循环。
 

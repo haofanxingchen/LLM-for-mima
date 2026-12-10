@@ -127,7 +127,7 @@ def build(conn: sqlite3.Connection, include_graph: bool = True) -> Dict[str, Any
     try:
         from . import kb_extract
 
-        candidates = len(kb_extract.list_candidates())
+        candidates = len(kb_extract.list_candidates(status="pending"))
     except Exception:
         pass
 

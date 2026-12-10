@@ -77,7 +77,7 @@
 **面向对称密码自动研究的 LLM 知识包、研究记忆与声明契约**
 
 - 贡献：知识图谱/缺口雷达、预算受限知识包、研究记忆、声明契约、文献结构化抽取。
-- 证据：`docs/research-gaps.md`、`docs/knowledge-graph-snapshot.md`、#49/#57 契约检查、10 条抽取候选（AES/SHA-3）。
+- 证据：`docs/research-gaps.md`、`docs/knowledge-graph-snapshot.md`、#49/#57 契约检查、10 条抽取候选（5 pending / 5 已存在重复）。
 - 不要求新攻击；重点是“LLM 如何在可复核边界内做研究”。
 
 ## 4. 下一步最值得跑的实验

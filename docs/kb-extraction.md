@@ -119,6 +119,9 @@ symagent kb-candidates --status pending --json
 # 审核：promote 写入 promoted.yaml（仍 verified=false）；reject 标记拒绝
 symagent kb-candidates --promote cand-20261210225254-001 --reason "摘要核对通过，待全文核验"
 symagent kb-candidates --reject cand-... --reason "只是区分器，不是攻击记录"
+
+# 去重：把已存在于 attacks 表的候选标为 duplicate，避免重复入库
+symagent kb-candidates --dedupe
 ```
 
 `promote` 只表示“接受为可跟踪候选”，会写入 `kb/benchmarks/promoted.yaml`，字段仍为 `verified: false`；`symagent ingest` 后会出现在 attacks 表但不会进入已核验基准比较。只有人工回原文核对后，才能把对应记录合并到 `collected.yaml` 并改 `verified: true`。
@@ -140,13 +143,16 @@ LLM 工具：`extract_kb_record`（参数 `paper`/`query`/`engine`/`apply`）。
 
 ## 7. 当前示例
 
-已生成 10 条待核验候选：
+已生成 10 条候选，其中 5 条 pending、5 条被 `--dedupe` 标记为已有 attacks 记录：
 
-| 来源 | 内容 | 引擎 |
-| --- | --- | --- |
-| `eprint-2026-1563` | AES 4 轮线性区分器 | heuristic |
-| `eprint-2026-2107` | SHAKE128 6 轮碰撞（2^47.82）；SHA3-224/256 6 轮近碰撞 | llm |
-| `eprint-2026-3041` | SHA3-384 5 轮碰撞；SHAKE256 4/5/6 轮碰撞；SHA3-512 4 轮碰撞；SHAKE128 6 轮理论碰撞 | llm |
+| 来源 | 内容 | 引擎 | 状态 |
+| --- | --- | --- | --- |
+| `eprint-2026-1563` | AES 4 轮线性区分器 | heuristic | pending |
+| `eprint-2026-2107` | SHAKE128 6 轮碰撞（2^47.82） | llm | duplicate（attacks #25111） |
+| `eprint-2026-2107` | SHA3-224/256 6 轮近碰撞 | llm | pending |
+| `eprint-2026-3041` | SHA3-384 5 轮碰撞 | llm | duplicate（attacks #25108） |
+| `eprint-2026-3041` | SHAKE256 4/6 轮碰撞 | llm | pending/duplicate |
+| `eprint-2026-3041` | SHA3-512 4 轮、SHAKE128 6 轮理论碰撞 | llm | duplicate |
 
 示例：
 

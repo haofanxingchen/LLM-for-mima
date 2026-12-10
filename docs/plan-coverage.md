@@ -159,7 +159,7 @@
 | 研究上下文 | `research/context.py`，预算受限、带 provenance/契约 | ✅ |
 | 研究记忆 | `research_memory` 表 + `memory-sync` + agent 检索 | ✅ |
 | 声明契约 | 复核/证据/基准/novelty/复现/越界文本检查 | ✅ |
-| 文献抽取 | 摘要→候选→`candidates.yaml`，人工核验后入库 | 🟡 候选 10 条（AES/SHA-3） |
+| 文献抽取 | 摘要→候选→`candidates.yaml`，人工核验后入库；自动标记 attacks 重复 | 🟡 10 条（5 pending / 5 duplicate） |
 | 研究评分卡 | `scorecard.py`：KB/证据/广度/LLM 核心四维 | ✅ 68.72/100 |
 
 ## 8. 建议补的顺序

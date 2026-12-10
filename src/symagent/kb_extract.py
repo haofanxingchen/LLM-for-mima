@@ -425,6 +425,74 @@ def list_candidates(path: Optional[Path] = None, status: Optional[str] = None) -
     return items
 
 
+def _norm_variant(value: Any) -> str:
+    return str(value or "").strip().lower().replace("_", "-")
+
+
+def find_duplicate(conn: sqlite3.Connection, record: Dict[str, Any]) -> Optional[Dict[str, Any]]:
+    """Return an existing attack record with the same key, if any."""
+    sql = (
+        "SELECT id,cipher_slug,variant,attack_type,rounds_broken,distinguisher_rounds,"
+        "total_rounds,time_log2,source_slug,year,verified FROM attacks "
+        "WHERE cipher_slug=? AND attack_type=? "
+        "AND (COALESCE(?, '')='' OR LOWER(COALESCE(variant,''))=LOWER(?)) "
+        "AND COALESCE(rounds_broken,-1)=COALESCE(?,-1) "
+        "AND COALESCE(distinguisher_rounds,-1)=COALESCE(?,-1) "
+        "ORDER BY verified DESC, id LIMIT 1"
+    )
+    variant = _norm_variant(record.get("variant"))
+    rows = query(
+        conn,
+        sql,
+        (
+            str(record.get("cipher_slug") or "").lower(),
+            str(record.get("attack_type") or "").lower(),
+            variant,
+            variant,
+            record.get("rounds_broken"),
+            record.get("distinguisher_rounds"),
+        ),
+    )
+    return dict(rows[0]) if rows else None
+
+
+def annotate_duplicates(conn: sqlite3.Connection, path: Optional[Path] = None) -> Dict[str, Any]:
+    """Mark candidates already present in the attacks table.
+
+    This is deliberately separate from removal: the reviewer can see that the
+    extraction duplicate was found and why it was not added to the queue.
+    """
+    candidates_path = Path(path or CANDIDATES_PATH)
+    items = _load_candidates(candidates_path)
+    marked = 0
+    for item in items:
+        if item.get("review_status") in ("promoted", "rejected"):
+            continue
+        duplicate = find_duplicate(conn, item)
+        if duplicate:
+            item["duplicate_of"] = duplicate["id"]
+            item["duplicate_source"] = duplicate.get("source_slug")
+            item["review_status"] = "duplicate"
+            item["review_notes"] = (
+                f"already in attacks #{duplicate['id']} "
+                f"({duplicate.get('source_slug')}); not promoted"
+            )
+            item["reviewed_at"] = dt.datetime.now().isoformat(timespec="seconds")
+            marked += 1
+        elif item.get("review_status") == "duplicate":
+            # A previous annotation may be stale after a KB repair.
+            item["review_status"] = "pending"
+            item.pop("duplicate_of", None)
+            item.pop("duplicate_source", None)
+    _save_candidates(candidates_path, items)
+    return {
+        "path": str(candidates_path),
+        "marked_duplicate": marked,
+        "duplicate": sum(1 for item in items if item.get("review_status") == "duplicate"),
+        "pending": sum(1 for item in items if item.get("review_status") == "pending"),
+    }
+
+
 def _load_promoted(path: Path) -> List[Dict[str, Any]]:
     if not path.exists():
         return []
@@ -459,6 +527,10 @@ def review_candidate(candidate_id: str, action: str, note: str = "",
         raise ValueError(f"candidate not found: {candidate_id}")
     if target.get("review_status") in ("promoted", "rejected"):
         raise ValueError(f"candidate already reviewed: {candidate_id} ({target.get('review_status')})")
+    if action == "promote" and target.get("duplicate_of"):
+        raise ValueError(
+            f"candidate duplicates attacks #{target['duplicate_of']}; reject or edit it first"
+        )
 
     target["review_status"] = "promoted" if action == "promote" else "rejected"
     target["review_notes"] = note
@@ -525,6 +597,7 @@ def run(conn: sqlite3.Connection, paper: Optional[str] = None, limit: int = 10,
     if not papers:
         return {"ok": False, "error": "no papers with abstracts matched", "records": [], "errors": []}
     records: List[Dict[str, Any]] = []
+    duplicates: List[Dict[str, Any]] = []
     errors: List[Dict[str, Any]] = []
     engine_used = "heuristic"
     for item in papers:
@@ -552,6 +625,12 @@ def run(conn: sqlite3.Connection, paper: Optional[str] = None, limit: int = 10,
                 candidate["extraction_model"] = (
                     load_config().get("llm", {}).get("model") if engine_used == "llm" else "regex"
                 )
+                duplicate = find_duplicate(conn, candidate)
+                if duplicate:
+                    candidate["duplicate_of"] = duplicate["id"]
+                    candidate["duplicate_source"] = duplicate.get("source_slug")
+                    duplicates.append(candidate)
+                    continue
                 records.append(candidate)
             else:
                 errors.append({
@@ -559,8 +638,8 @@ def run(conn: sqlite3.Connection, paper: Optional[str] = None, limit: int = 10,
                     "errors": validation["errors"], "raw": candidate,
                 })
 
-    output = {"ok": True, "papers": len(papers), "records": records, "errors": errors,
-              "engine": engine_used}
+    output = {"ok": True, "papers": len(papers), "records": records,
+              "duplicates": duplicates, "errors": errors, "engine": engine_used}
     if apply:
         output["candidates"] = append_candidates(
             records, Path(candidates_path) if candidates_path else None
@@ -588,7 +667,8 @@ def to_markdown(result: Dict[str, Any]) -> str:
         "# 文献结构化抽取候选",
         "",
         f"- 生成时间：{dt.datetime.now().isoformat(timespec='seconds')}",
-        f"- 论文数：{result.get('papers', 0)}；候选：{len(result.get('records') or [])}；"
+        f"- 论文数：{result.get('papers', 0)}；新候选：{len(result.get('records') or [])}；"
+        f"已存在：{len(result.get('duplicates') or [])}；"
         f"拒绝：{len(result.get('errors') or [])}；引擎：{result.get('engine')}",
         "",
         "> 这些记录全部是 `verified: false` 的候选。抽取不等于核验；必须回原文核对数字、口径和出处。",
@@ -606,6 +686,16 @@ def to_markdown(result: Dict[str, Any]) -> str:
             f"{_fmt_num(item.get('probability_log2'))} | {item.get('confidence')} | "
             f"{item.get('source_slug')} |"
         )
+    if result.get("duplicates"):
+        lines.extend(["", "## 已存在于 attacks 表（不重复加入）", "",
+                      "| 算法 | 变体 | 类型 | 轮 | 已存在 # | 出处 |",
+                      "| --- | --- | --- | ---: | ---: | --- |"])
+        for item in result["duplicates"]:
+            lines.append(
+                f"| {item.get('cipher_slug')} | {item.get('variant') or '-'} | "
+                f"{item.get('attack_type')} | {item.get('rounds_broken') or item.get('distinguisher_rounds') or '-'} | "
+                f"#{item.get('duplicate_of')} | {item.get('duplicate_source') or '-'} |"
+            )
     lines.extend(["", "## 原文摘录", ""])
     for item in result.get("records") or []:
         lines.append(f"### {item.get('cipher_slug')} / {item.get('attack_type')} / {item.get('source_slug')}")

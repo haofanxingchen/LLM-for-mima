@@ -1233,6 +1233,11 @@ def cmd_kb_extract(args: argparse.Namespace) -> int:
 
 
 def cmd_kb_candidates(args: argparse.Namespace) -> int:
+    if args.dedupe:
+        conn = _conn()
+        result = kb_extract.annotate_duplicates(conn)
+        print(json.dumps(result, ensure_ascii=False, indent=2))
+        return 0
     if args.promote or args.reject:
         candidate_id = args.promote or args.reject
         action = "promote" if args.promote else "reject"
@@ -2105,6 +2110,7 @@ def build_parser() -> argparse.ArgumentParser:
     kc = sub.add_parser("kb-candidates", help="列出/审核待人工核验的攻击记录候选")
     kc.add_argument("--status", default=None, help="pending/promoted/rejected")
     kc.add_argument("--limit", type=int, default=50)
+    kc.add_argument("--dedupe", action="store_true", help="标记已存在于 attacks 表的候选")
     kc.add_argument("--promote", default=None, metavar="ID", help="提升候选到 promoted.yaml（仍 verified=false）")
     kc.add_argument("--reject", default=None, metavar="ID", help="拒绝候选")
     kc.add_argument("--reason", default="", help="审核备注")

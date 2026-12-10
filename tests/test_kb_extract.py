@@ -87,6 +87,36 @@ def test_review_reject_hides_from_pending(tmp_path):
     assert kb_extract.list_candidates(path=candidates, status="pending") == []
 
 
+def test_duplicate_against_attacks_is_marked_not_promoted(tmp_path):
+    from symagent.db import init_db
+    from symagent import kb
+
+    conn = init_db(tmp_path / "dup.sqlite3")
+    kb.ingest_all(conn)
+    record = {
+        "cipher_slug": "sha3", "variant": "SHAKE128", "attack_type": "collision",
+        "rounds_broken": 6, "distinguisher_rounds": None,
+    }
+    duplicate = kb_extract.find_duplicate(conn, record)
+    assert duplicate is not None
+    assert duplicate["verified"] == 1
+
+    candidates = tmp_path / "candidates.yaml"
+    kb_extract.append_candidates([{**record, "source_slug": "eprint-2026-2107",
+                                   "quote": "q", "confidence": 0.9}], path=candidates)
+    result = kb_extract.annotate_duplicates(conn, path=candidates)
+    assert result["duplicate"] == 1
+    row = kb_extract.list_candidates(path=candidates)[0]
+    assert row["review_status"] == "duplicate"
+    assert row["duplicate_of"] == duplicate["id"]
+    import pytest
+
+    with pytest.raises(ValueError):
+        kb_extract.review_candidate(row["id"], "promote", path=candidates,
+                                    promoted_path=tmp_path / "promoted.yaml")
+    conn.close()
+
+
 def test_run_writes_candidates_but_never_verifies(tmp_path, monkeypatch):
     monkeypatch.setattr(evidence, "DATA_DIR", tmp_path / "data")
     conn = init_db(tmp_path / "extract.sqlite3")
