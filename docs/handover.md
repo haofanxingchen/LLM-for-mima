@@ -557,6 +557,7 @@ docs/related-platforms.md
 ## 12. Git 提交记录（最近）
 
 ```text
+9706a7b feat(review): add rubric-based LLM reviewer
 c363d34 feat(campaign): budget plan runs and record diagnostic result
 75127ab fix(plans): require approval for campaign plans
 a3043d6 feat(agent): expose campaigns as tools and document partial runs
