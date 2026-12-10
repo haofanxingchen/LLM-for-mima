@@ -341,6 +341,7 @@ def run_hull_experiment(conn: sqlite3.Connection, cipher_slug: str,
                     max_trails=max_trails,
                     timeout=timeout,
                     workers=workers,
+                    same_weight=bool(same_weight),
                 )
             else:
                 result = hull_mod.estimate(rounds, **estimate_kwargs)

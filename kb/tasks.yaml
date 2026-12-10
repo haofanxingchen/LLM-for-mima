@@ -892,7 +892,7 @@ tasks:
     priority: P1
     status: done
     deliverable: "hull --endpoint-attempts, present/gift linear scan_endpoints"
-    notes: "对多个最优端点做 same-weight 聚类，选最小 gap；PRESENT 5 轮 #52 的 5 次扫描得到 sum_sq 2^-15.7878、gap≈0.2122 bit。"
+    notes: "对多个最优端点做 same-weight 聚类，选最大 gap（线性 hull 中 gap 越大下界越强）；PRESENT 5 轮 #54 的 3 次扫描得到 sum_sq 2^-15.0856、gap≈0.9144 bit。"
 
   # ---------- 论文与评测 ----------
   - slug: thesis-01

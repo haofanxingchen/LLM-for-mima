@@ -8,7 +8,7 @@ from __future__ import annotations
 
 import math
 import time
-from typing import Any, Dict, List
+from typing import Any, Dict, List, Optional
 
 from . import simon_diff
 
@@ -16,6 +16,32 @@ from . import simon_diff
 def _split(value: str, word_bits: int) -> tuple[int, int]:
     width = (word_bits + 3) // 4
     return int(value[:width], 16), int(value[width:], 16)
+
+
+def scan_endpoints(rounds: int, attempts: int = 3, word_bits: int = 16,
+                   max_trails: int = 4, timeout: float = 60.0,
+                   workers: int = 8, variant: str | None = None,
+                   same_weight: bool = False) -> Dict[str, Any]:
+    candidates: List[Dict[str, Any]] = []
+    best: Optional[Dict[str, Any]] = None
+    for _ in range(max(1, min(int(attempts), 10))):
+        result = estimate(rounds, word_bits=word_bits, max_trails=max_trails,
+                          timeout=timeout, workers=workers, variant=variant)
+        candidates.append(result)
+        if not result.get("ok"):
+            continue
+        gap = result.get("gap_log2")
+        if best is None or (gap is not None and (best.get("gap_log2") is None
+                                                 or gap > best["gap_log2"])):
+            best = result
+    if best is None:
+        return {"ok": False, "message": "no endpoint produced a trail",
+                "attempts": candidates}
+    best = dict(best)
+    best["attempts"] = len(candidates)
+    best["endpoint_scan"] = True
+    best["note"] = (best.get("note") or "") + f"; endpoint scan attempts={len(candidates)}"
+    return best
 
 
 def estimate(rounds: int, word_bits: int = 16, max_trails: int = 4,

@@ -128,16 +128,18 @@ symagent hull --cipher present --method linear --rounds 5 --max-trails 20 `
   --same-weight --endpoint-attempts 5 --record
 ```
 
-实验 #52：
+实验 #54（端点扫描取最大 gap）：
 
 ```text
 best = 2^-8
-sum_sq = 2^-15.787808
-gap ≈ 0.212192 bit
+sum_sq = 2^-15.085568
+gap = 0.914432 bit
 trails = 20
 ```
 
-比之前的 0.323 bit 更紧，但 novelty_scan 为 high（2024 PRESENT 线性密钥恢复、2026 clustering 工作），人工复核 covered；只能写成平台基线改进，不是新攻击。
+注意：线性 hull 的 `gap_sq_vs_best = log2_sum_squares - 2*best_corr`，**gap 越大表示聚类下界越强**。因此 #54 比旧的 0.323 bit 更强，但 novelty_scan 为 high（2024 PRESENT 线性密钥恢复、2026 clustering 工作），人工复核 covered；只能写成平台基线改进，不是新攻击。
+
+此前 #52 的 0.212 bit 是较弱端点，不应作为“更紧”的结果；端点扫描应选最大 gap，而不是最小 gap。
 
 ## 3.1 SIMON 8 轮 active-AND 聚类
 

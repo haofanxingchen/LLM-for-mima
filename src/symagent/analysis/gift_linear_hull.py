@@ -75,7 +75,8 @@ def enumerate_trails(rounds: int, input_mask: int, output_mask: int,
 
 
 def scan_endpoints(rounds: int, attempts: int = 3, max_trails: int = 20,
-                   timeout: float = 60.0, workers: int = 8) -> Dict[str, Any]:
+                   timeout: float = 60.0, workers: int = 8,
+                   same_weight: bool = True) -> Dict[str, Any]:
     candidates: List[Dict[str, Any]] = []
     best: Optional[Dict[str, Any]] = None
     for _ in range(max(1, min(int(attempts), 10))):
@@ -86,7 +87,7 @@ def scan_endpoints(rounds: int, attempts: int = 3, max_trails: int = 20,
             continue
         gap = result.get("gap_sq_vs_best")
         if best is None or (gap is not None and (best.get("gap_sq_vs_best") is None
-                                                 or gap < best["gap_sq_vs_best"])):
+                                                 or gap > best["gap_sq_vs_best"])):
             best = result
     if best is None:
         return {"ok": False, "message": "no endpoint produced a trail",
