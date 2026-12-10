@@ -682,6 +682,8 @@ docs/related-platforms.md
 ## 12. Git 提交记录（最近）
 
 ```text
+15dbde6 feat(eval): add agent evaluation suite and candidate review workflow
+58a7fdc docs: update handover commit log
 69277bc fix(graph): escape mermaid labels
 6bed80c docs: record LLM research core commit
 5d6d312 feat(llm): add knowledge graph, research context, memory and claim contracts
