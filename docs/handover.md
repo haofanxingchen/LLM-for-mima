@@ -608,6 +608,7 @@ docs/related-platforms.md
 ## 12. Git 提交记录（最近）
 
 ```text
+dc9d636 feat(ciphers): add Camellia-192/256 official vectors
 07ffea3 feat(ciphers): add Camellia reference implementation
 7423e1e feat(health): run live vector verification in doctor
 76469dc feat(health): add doctor report and validation page
