@@ -568,6 +568,7 @@ docs/related-platforms.md
 ## 12. Git 提交记录（最近）
 
 ```text
+5c88751 feat(agent): add campaign observer and capability matrix
 9706a7b feat(review): add rubric-based LLM reviewer
 c363d34 feat(campaign): budget plan runs and record diagnostic result
 75127ab fix(plans): require approval for campaign plans
