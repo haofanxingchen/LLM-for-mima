@@ -8,7 +8,7 @@ cipher:
   rounds: 18
   year: 2000
   standard: ISO/IEC 18033-3 / RFC 3713
-  verified: false
+  verified: true
   description: 日本 NTT/Mitsubishi 设计的 128 比特分组密码，支持 128/192/256 比特密钥（18/24/24 轮），含
     FL/FL^-1 层。
   spec:
@@ -19,4 +19,11 @@ variants:
   key_bits: 128
   rounds: 18
 components: []
-test_vectors: []
+test_vectors:
+- variant: Camellia-128
+  key_hex: "0123456789abcdeffedcba9876543210"
+  plaintext_hex: "0123456789abcdeffedcba9876543210"
+  ciphertext_hex: "67673138549669730857065648eabe43"
+  source: "RFC 3713 Appendix A"
+  verified: true
+  notes: "Camellia-128 官方测试向量。"

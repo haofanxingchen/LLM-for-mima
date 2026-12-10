@@ -4,6 +4,7 @@ from typing import Optional
 
 from .aes import AesCipher
 from .base import BlockCipher
+from .camellia import CamelliaCipher
 from .des import DesCipher
 from .gift import GiftCipher
 from .hash import HashFunction
@@ -21,6 +22,7 @@ IMPLEMENTATIONS = {
     "simon": SimonCipher,
     "sm4": Sm4Cipher,
     "aes": AesCipher,
+    "camellia": CamelliaCipher,
     "des": DesCipher,
     "gift": GiftCipher,
     "tea": TeaCipher,

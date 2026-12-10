@@ -7,31 +7,30 @@
 | 指标 | 数值 |
 | --- | ---: |
 | validate errors | 0 |
-| validate warnings | 27 |
+| validate warnings | 26 |
 | ciphers | 42 |
-| implemented | 17 |
-| vector verified ciphers | 17 |
-| test vectors | 50 |
-| verified vectors | 50 |
-| unimplemented ciphers | 25 |
+| implemented | 18 |
+| vector verified ciphers | 18 |
+| test vectors | 51 |
+| verified vectors | 51 |
+| unimplemented ciphers | 24 |
 | DB integrity | ok |
 | FTS docs | 598/598 |
 | duplicate paper titles | 0 |
-| live vector verification | 50/50 passed |
+| live vector verification | 51/51 passed |
 | failed/skipped vectors | 0 / 0 |
 
 ## validate 分组
 
 | 区域 | errors | warnings |
 | --- | ---: | ---: |
-| `ciphers` | 0 | 25 |
+| `ciphers` | 0 | 24 |
 | `standards` | 0 | 2 |
 
 ### ciphers
 
 - [warn] cipher without test vectors: alzette
 - [warn] cipher without test vectors: ascon
-- [warn] cipher without test vectors: camellia
 - [warn] cipher without test vectors: cham
 - [warn] cipher without test vectors: clefia
 - [warn] cipher without test vectors: craft
@@ -67,7 +66,7 @@
 | `aes` | AES (Rijndael) | Y | 2 | 2 | verified |
 | `alzette` | Alzette | N | 0 | 0 | unimplemented |
 | `ascon` | Ascon | N | 0 | 0 | unimplemented |
-| `camellia` | Camellia | N | 0 | 0 | unimplemented |
+| `camellia` | Camellia | Y | 1 | 1 | verified |
 | `chacha20` | ChaCha20 | Y | 1 | 1 | verified |
 | `cham` | CHAM | N | 0 | 0 | unimplemented |
 | `clefia` | CLEFIA | N | 0 | 0 | unimplemented |

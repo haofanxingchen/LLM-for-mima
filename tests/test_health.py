@@ -12,8 +12,8 @@ def test_health_report_separates_validation_and_vectors(tmp_path):
     counts = data["vectors"]["counts"]
     assert counts["ciphers"] == 42
     assert counts["implemented"] >= 15
-    assert counts["vectors"] == 50
-    assert counts["verified_vectors"] == 50
+    assert counts["vectors"] >= 50
+    assert counts["verified_vectors"] == counts["vectors"]
     assert any(c["slug"] == "alzette" for c in data["vectors"]["unimplemented"])
     present = next(c for c in data["vectors"]["ciphers"] if c["slug"] == "present")
     assert present["status"] == "verified"
@@ -23,7 +23,7 @@ def test_health_report_separates_validation_and_vectors(tmp_path):
 
     verification = health.verify_vectors(conn)
     assert verification["ok"] is True
-    assert verification["total"] == 50
-    assert verification["passed"] == 50
+    assert verification["total"] == counts["vectors"]
+    assert verification["passed"] == counts["vectors"]
     assert verification["failed"] == 0
     conn.close()

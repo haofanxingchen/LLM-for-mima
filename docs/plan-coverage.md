@@ -22,7 +22,7 @@
 - 批量计算 9 个 S 盒的逆表/DDT/LAT/DU/非线性度/代数次数；修正 GIFT、RECTANGLE 的 DU 为 6。
 - 新增 SHAKE128/SHA3-384/SHAKE256/SHA3-512 最新碰撞记录、Trivium 852 轮弱密钥记录。
 - 新增算法详情页的“对应标准/规范”区域。
-- 批量补 Hash 测试向量（MD5/SHA-1/SHA-256/SHA-512/SM3/SHA3/SHAKE），并实现 Hash/DES/SIMON 校验适配器；补 TEA/XTEA/GIFT-64/ChaCha20/Salsa20 向量后当前 50/50 组全部通过。
+- 批量补 Hash 测试向量（MD5/SHA-1/SHA-256/SHA-512/SM3/SHA3/SHAKE），并实现 Hash/DES/SIMON 校验适配器；补 TEA/XTEA/GIFT-64/ChaCha20/Salsa20/Camellia 向量后当前 51/51 组全部通过。
 - 新增同方向平台调研 `docs/related-platforms.md`：CryptoSMT/CLAASP/YAARX/zeroPlusPlus/AlphaEvolve/KryptoPilot/CryptanalysisBench/ACTS。
 - 新增 ARX 分析：模加 XOR 差分概率的精确 carry DP + SPECK 差分轨迹 beam search（`symagent arx`），带独立复核。
 - 新增 OR-Tools CP-SAT 后端：PRESENT 差分特征改用独立 CP 模型（`--engine cpsat`），1–4 轮与 SAT 一致，5 轮约 9s 求得 2^-20。
@@ -42,7 +42,7 @@
 - 新增 hybrid 自主循环：`symagent loop --hybrid` 用 DeepSeek 规划下一步；只有 direct pilot 可标 executable，否则自动改为 needs_model。
 - 新增 LLM 建模智能体：`agent --autonomous` 可查前沿、读假设、在 workspace 写原型、运行、记录任务；不能直接改 src/。
 - 新增计划/证据链：`plans` 与 `evidence` 表；LLM 计划需审批，`plan-scaffold` 生成 workspace 模型骨架；`plan-fill` 让 DeepSeek 自动填写并在失败后修复；`workspace_script` 执行 model.py 并要求 `{ok,result,verification}` JSON 合同；证据包含配置哈希、报告 sha256、git commit、Python/求解器版本。
-- 新增 TEA/XTEA 参考实现与 7 组公开测试向量；新增 GIFT-64 参考实现与 3 组向量；`verified_ciphers` 升到 17，测试向量升到 50/50。
+- 新增 TEA/XTEA 参考实现与 7 组公开测试向量；新增 GIFT-64 参考实现与 3 组向量；`verified_ciphers` 升到 18，测试向量升到 51/51。
 - 新增 SIMON active-AND 差分特征 CP-SAT：`analysis/simon_diff.py`；8 轮 weight=18（实验 #31），带结构复核；边界见 `docs/simon-analysis.md`。
 - 新增 SM4 差分特征：8-bit DDT + 32-bit 线性层 CP-SAT；4 轮 weight=6（实验 #37），带 DDT/L/x4 复核；边界见 `docs/sm4-analysis.md`。
 - 新增 `differential-characteristic` direct pilot：PRESENT/GIFT/SIMON/SM4/SPECK 可直接跑差分基线，减少 fallback。
@@ -97,7 +97,7 @@
 | DDT/LAT、差分均匀度、线性偏差、代数次数 | 9 个 S 盒已计算并写入报告；GIFT/RECTANGLE 的 DU 已修正为 6 | ✅/🟡 |
 | MDS 矩阵/本原多项式 | AES 有；其余部分 | 🟡 |
 | 比特置换/移位常数 | PRESENT pLayer 有；GIFT/SKINNY 部分 | 🟡 |
-| 官方测试向量 2–3 组 | 50 组向量全部通过代码校验（AES/DES/SM4/SPECK/SIMON/PRESENT/GIFT-64/TEA/XTEA/ChaCha20/Salsa20/Hash） | ✅/🟡 |
+| 官方测试向量 2–3 组 | 51 组向量全部通过代码校验（AES/DES/SM4/SPECK/SIMON/PRESENT/GIFT-64/TEA/XTEA/ChaCha20/Salsa20/Camellia/Hash） | ✅/🟡 |
 
 **最明显的缺口**：测试向量和 S 盒逆表/DDT/LAT 的批量整理。下一步应优先补这两项。
 
