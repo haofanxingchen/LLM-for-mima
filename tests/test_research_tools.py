@@ -30,4 +30,20 @@ def test_research_context_and_graph_tools(tmp_path):
     )
     assert graph_result["ok"] is True
     assert graph_result["result"]["center"]["id"] == "cipher:sm4"
+
+    bad_plan = execute_tool(
+        "create_plan",
+        {"title": "bad", "spec": {"type": "research", "cipher": "gift",
+                                  "method": "linear-hull", "max_rounds": 5}},
+        ctx,
+    )
+    assert bad_plan["ok"] is False
+    good_plan = execute_tool(
+        "create_plan",
+        {"title": "gift linear hull", "spec": {"type": "linear_hull", "cipher": "gift",
+                                               "rounds": 5, "max_trails": 4}},
+        ctx,
+    )
+    assert good_plan["ok"] is True
+    assert good_plan["result"]["status"] == "proposed"
     conn.close()

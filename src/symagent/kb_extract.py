@@ -35,6 +35,7 @@ from .config import KB_DIR, load_config
 from .db import jload, query, query_one
 
 CANDIDATES_PATH = KB_DIR / "benchmarks" / "candidates.yaml"
+PROMOTED_PATH = KB_DIR / "benchmarks" / "promoted.yaml"
 
 ATTACK_TYPES = {
     "differential", "linear", "differential-linear", "integral", "impossible-differential",
@@ -343,6 +344,8 @@ def heuristic_extract(paper: Dict[str, Any], ciphers: Dict[str, List[str]]) -> L
             "probability_log2": probability_log2,
             "quote": quote[:1200],
             "confidence": 0.35,
+            "verified": False,
+            "status": "pending",
         })
     return records
 
@@ -399,6 +402,95 @@ def list_candidates(path: Optional[Path] = None, status: Optional[str] = None) -
     if status:
         items = [item for item in items if item.get("review_status") == status]
     return items
+
+
+def _load_promoted(path: Path) -> List[Dict[str, Any]]:
+    if not path.exists():
+        return []
+    try:
+        doc = yaml.safe_load(path.read_text(encoding="utf-8")) or {}
+    except Exception:
+        return []
+    return [a for a in doc.get("attacks", []) if isinstance(a, dict)]
+
+
+def review_candidate(candidate_id: str, action: str, note: str = "",
+                     path: Optional[Path] = None,
+                     promoted_path: Optional[Path] = None) -> Dict[str, Any]:
+    """Promote/reject a candidate without ever marking it verified.
+
+    Promotion appends the candidate to ``kb/benchmarks/promoted.yaml`` with
+    ``verified: false``.  A human still has to read the paper and change
+    ``verified``/fields in the curated YAML; this only completes the review
+    workflow and prevents candidates from silently disappearing.
+    """
+    action = str(action).lower()
+    if action not in ("promote", "reject"):
+        raise ValueError("action must be promote or reject")
+    candidates_path = Path(path or CANDIDATES_PATH)
+    items = _load_candidates(candidates_path)
+    target = None
+    for item in items:
+        if str(item.get("id")) == str(candidate_id):
+            target = item
+            break
+    if not target:
+        raise ValueError(f"candidate not found: {candidate_id}")
+    if target.get("review_status") in ("promoted", "rejected"):
+        raise ValueError(f"candidate already reviewed: {candidate_id} ({target.get('review_status')})")
+
+    target["review_status"] = "promoted" if action == "promote" else "rejected"
+    target["review_notes"] = note
+    target["reviewed_at"] = dt.datetime.now().isoformat(timespec="seconds")
+    promoted = None
+    promoted_target = Path(promoted_path or PROMOTED_PATH)
+    if action == "promote":
+        record = {
+            "cipher_slug": target.get("cipher_slug"),
+            "variant": target.get("variant"),
+            "attack_type": target.get("attack_type"),
+            "model": target.get("model"),
+            "distinguisher_rounds": target.get("distinguisher_rounds"),
+            "rounds_broken": target.get("rounds_broken"),
+            "total_rounds": target.get("total_rounds"),
+            "time_log2": target.get("time_log2"),
+            "data_log2": target.get("data_log2"),
+            "memory_log2": target.get("memory_log2"),
+            "probability_log2": target.get("probability_log2"),
+            "source_slug": target.get("source_slug"),
+            "year": target.get("year"),
+            "verified": False,
+            "notes": (
+                f"promoted from {candidate_id}; quote: {str(target.get('quote') or '')[:500]}; "
+                f"review note: {note or '-'}"
+            ),
+        }
+        attacks = _load_promoted(promoted_target)
+        key = (
+            record.get("source_slug"), record.get("cipher_slug"), record.get("attack_type"),
+            record.get("rounds_broken"), record.get("distinguisher_rounds"),
+        )
+        existing = {
+            (a.get("source_slug"), a.get("cipher_slug"), a.get("attack_type"),
+             a.get("rounds_broken"), a.get("distinguisher_rounds"))
+            for a in attacks
+        }
+        if key not in existing:
+            attacks.append(record)
+            promoted_target.parent.mkdir(parents=True, exist_ok=True)
+            promoted_target.write_text(
+                yaml.safe_dump({"attacks": attacks}, allow_unicode=True, sort_keys=False),
+                encoding="utf-8",
+            )
+        promoted = record
+    _save_candidates(candidates_path, items)
+    return {
+        "ok": True,
+        "candidate": target,
+        "promoted_record": promoted,
+        "candidates_path": str(candidates_path),
+        "promoted_path": str(promoted_target) if action == "promote" else None,
+    }
 
 
 def run(conn: sqlite3.Connection, paper: Optional[str] = None, limit: int = 10,

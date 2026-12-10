@@ -173,6 +173,10 @@ def validate_plan_spec(spec: Dict[str, Any]) -> Dict[str, Any]:
             raise ValueError(f"research cipher must be one of {sorted(RESEARCH_CIPHERS)}")
         if method not in RESEARCH_METHODS:
             raise ValueError(f"research method must be one of {sorted(RESEARCH_METHODS)}")
+        if "hull" in method or "hull" in str(spec.get("kind") or "").lower():
+            raise ValueError(
+                "hull plans must use type=linear_hull or type=hull, not type=research"
+            )
         if engine not in RESEARCH_ENGINES:
             raise ValueError(f"research engine must be one of {sorted(RESEARCH_ENGINES)}")
         rounds = int(spec.get("max_rounds") or 0)
@@ -190,7 +194,15 @@ def validate_plan_spec(spec: Dict[str, Any]) -> Dict[str, Any]:
         trails = int(spec.get("max_trails") or 4)
         if not 1 <= trails <= 50:
             raise ValueError("max_trails must be in 1..50")
-        method = str(spec.get("method") or ("linear" if ptype == "linear_hull" else "differential"))
+        method = str(spec.get("method") or ("linear" if ptype == "linear_hull" else "differential")).lower()
+        # Accept both the descriptive plan-type spelling and the analysis
+        # method spelling; the executor expects the latter.
+        method = {
+            "linear-hull": "linear",
+            "linear_hull": "linear",
+            "differential-hull": "differential",
+            "differential_hull": "differential",
+        }.get(method, method)
         if method not in ("differential", "linear"):
             raise ValueError("hull method must be differential or linear")
         if cipher == "simon" and method == "linear":

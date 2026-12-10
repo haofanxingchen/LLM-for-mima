@@ -6,7 +6,7 @@ import sys
 from pathlib import Path
 from typing import Any, Dict, Optional
 
-from . import autonomy, campaign, capabilities, contracts, coverage, db_audit, evidence, explore, frontier, graph, health, kb, kb_extract, literature, memory, novelty, plans, review, scorecard, usage
+from . import autonomy, campaign, capabilities, contracts, coverage, db_audit, evals, evidence, explore, frontier, graph, health, kb, kb_extract, literature, memory, novelty, plans, review, scorecard, usage
 from .analysis.registry import methods, run_search
 from .ciphers import create_cipher, supported
 from .config import DB_PATH, ROOT, load_config
@@ -1099,6 +1099,45 @@ def cmd_scorecard(args: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_agent_eval(args: argparse.Namespace) -> int:
+    reports = []
+    if args.suite in ("offline", "all"):
+        reports.append(evals.run_offline())
+    if args.suite in ("live", "all"):
+        if args.limit <= 0:
+            print("error: --suite live 需要 --limit > 0", file=sys.stderr)
+            return 1
+        reports.append(evals.run_live(
+            limit=args.limit,
+            max_tool_rounds=args.max_tool_rounds,
+            max_tokens=args.max_tokens,
+            max_seconds=args.max_seconds,
+            task_ids=args.task,
+        ))
+    if not reports:
+        print("error: no suite selected", file=sys.stderr)
+        return 1
+    combined = reports[0] if len(reports) == 1 else {
+        "suite": "all",
+        "generated_at": reports[0].get("generated_at"),
+        "ok": all(r.get("ok") for r in reports),
+        "score": round(sum(float(r.get("score") or 0) for r in reports) / len(reports), 2),
+        "passed": sum(int(r.get("passed") or 0) for r in reports),
+        "total": sum(int(r.get("total") or 0) for r in reports),
+        "duration_s": round(sum(float(r.get("duration_s") or 0) for r in reports), 3),
+        "suites": reports,
+        "tasks": [task for r in reports for task in r.get("tasks", [])],
+    }
+    paths = evals.write_report(combined, out=args.out, json_out=args.json_out)
+    if args.json:
+        print(json.dumps(combined, ensure_ascii=False, indent=2))
+    else:
+        print(evals.to_markdown(combined))
+    for label, path in paths.items():
+        print(f"wrote {label}: {path}")
+    return 0 if combined.get("ok") else 1
+
+
 def cmd_context(args: argparse.Namespace) -> int:
     conn = _conn()
     pack = context_lib.build(
@@ -1194,6 +1233,20 @@ def cmd_kb_extract(args: argparse.Namespace) -> int:
 
 
 def cmd_kb_candidates(args: argparse.Namespace) -> int:
+    if args.promote or args.reject:
+        candidate_id = args.promote or args.reject
+        action = "promote" if args.promote else "reject"
+        try:
+            result = kb_extract.review_candidate(
+                candidate_id, action, note=args.reason or ""
+            )
+        except ValueError as exc:
+            print(f"error: {exc}", file=sys.stderr)
+            return 1
+        print(json.dumps(result, ensure_ascii=False, indent=2))
+        if action == "promote":
+            print("已写入 kb/benchmarks/promoted.yaml（verified=false）；请回原文核验后手动改 verified 并 ingest。")
+        return 0
     rows = kb_extract.list_candidates(status=args.status)
     if args.json:
         print(json.dumps(rows, ensure_ascii=False, indent=2))
@@ -1991,6 +2044,20 @@ def build_parser() -> argparse.ArgumentParser:
     sc.add_argument("--out", default=None, help="写入 Markdown，例如 docs/scorecard.md")
     sc.set_defaults(func=cmd_scorecard)
 
+    ae = sub.add_parser("agent-eval", aliases=["eval"], help="Agent 评测：离线确定性检查 / 可选真实 LLM 任务")
+    ae.add_argument("--suite", choices=["offline", "live", "all"], default="offline")
+    ae.add_argument("--limit", type=int, default=2, help="live 任务数（1-4）")
+    ae.add_argument("--task", action="append", default=None,
+                    help="只跑指定 live task id，可重复；例如 --task live_plan_gift")
+    ae.add_argument("--max-tool-rounds", type=int, default=6)
+    ae.add_argument("--max-tokens", type=int, default=24000,
+                    help="每次任务的总 token 预算（包含 system prompt 与工具 schema）")
+    ae.add_argument("--max-seconds", type=float, default=180.0)
+    ae.add_argument("--json", action="store_true")
+    ae.add_argument("--out", default=None, help="写入 Markdown 报告")
+    ae.add_argument("--json-out", default=None, help="写入 JSON 结果")
+    ae.set_defaults(func=cmd_agent_eval)
+
     ctx = sub.add_parser("context", help="为 LLM 生成预算受限的研究上下文包")
     ctx.add_argument("--cipher", default=None)
     ctx.add_argument("--method", default=None)
@@ -2035,9 +2102,12 @@ def build_parser() -> argparse.ArgumentParser:
     ke.add_argument("--json", action="store_true")
     ke.set_defaults(func=cmd_kb_extract)
 
-    kc = sub.add_parser("kb-candidates", help="列出待人工核验的攻击记录候选")
+    kc = sub.add_parser("kb-candidates", help="列出/审核待人工核验的攻击记录候选")
     kc.add_argument("--status", default=None, help="pending/promoted/rejected")
     kc.add_argument("--limit", type=int, default=50)
+    kc.add_argument("--promote", default=None, metavar="ID", help="提升候选到 promoted.yaml（仍 verified=false）")
+    kc.add_argument("--reject", default=None, metavar="ID", help="拒绝候选")
+    kc.add_argument("--reason", default="", help="审核备注")
     kc.add_argument("--json", action="store_true")
     kc.set_defaults(func=cmd_kb_candidates)
 

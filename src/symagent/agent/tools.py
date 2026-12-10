@@ -778,14 +778,18 @@ def execute_tool(name: str, arguments: Dict[str, Any], ctx: ToolContext) -> Dict
         except Exception as exc:
             return {"ok": False, "result": str(exc)}
     if name == "create_plan":
-        row = plans.create_plan(
-            ctx.conn,
-            arguments["title"],
-            arguments["spec"],
-            source="agent",
-            notes=arguments.get("notes"),
-        )
-        return {"ok": True, "result": row}
+        try:
+            row = plans.create_plan(
+                ctx.conn,
+                arguments["title"],
+                arguments["spec"],
+                source="agent",
+                notes=arguments.get("notes"),
+                validate=True,
+            )
+            return {"ok": True, "result": row}
+        except ValueError as exc:
+            return {"ok": False, "result": f"invalid plan spec: {exc}"}
     if name == "list_plans":
         return {"ok": True, "result": plans.list_plans(ctx.conn, limit=int(arguments.get("limit", 20)))}
     if name == "run_approved_plans":

@@ -46,6 +46,47 @@ def test_heuristic_extract_requires_cipher_and_round_in_same_sentence():
     assert "4-round AES" in records[0]["quote"]
 
 
+def test_review_promote_appends_unverified_record(tmp_path):
+    candidates = tmp_path / "candidates.yaml"
+    promoted = tmp_path / "promoted.yaml"
+    kb_extract.append_candidates([
+        {
+            "cipher_slug": "aes", "attack_type": "linear", "distinguisher_rounds": 4,
+            "rounds_broken": None, "source_slug": "demo", "year": 2026,
+            "quote": "4-round AES linear distinguisher", "confidence": 0.35,
+        },
+    ], path=candidates)
+    candidate_id = kb_extract.list_candidates(path=candidates)[0]["id"]
+    result = kb_extract.review_candidate(
+        candidate_id, "promote", note="checked abstract",
+        path=candidates, promoted_path=promoted,
+    )
+    assert result["candidate"]["review_status"] == "promoted"
+    doc = promoted.read_text(encoding="utf-8")
+    assert "verified: false" in doc
+    assert "review note: checked abstract" in doc
+    assert kb_extract.list_candidates(path=candidates, status="promoted")
+    import pytest
+
+    with pytest.raises(ValueError):
+        kb_extract.review_candidate(candidate_id, "promote", path=candidates,
+                                    promoted_path=promoted)
+
+
+def test_review_reject_hides_from_pending(tmp_path):
+    candidates = tmp_path / "candidates.yaml"
+    kb_extract.append_candidates([
+        {"cipher_slug": "aes", "attack_type": "linear", "rounds_broken": 3,
+         "source_slug": "demo", "quote": "x", "confidence": 0.3},
+    ], path=candidates)
+    candidate_id = kb_extract.list_candidates(path=candidates)[0]["id"]
+    result = kb_extract.review_candidate(candidate_id, "reject", note="not an attack",
+                                          path=candidates,
+                                          promoted_path=tmp_path / "promoted.yaml")
+    assert result["candidate"]["review_status"] == "rejected"
+    assert kb_extract.list_candidates(path=candidates, status="pending") == []
+
+
 def test_run_writes_candidates_but_never_verifies(tmp_path, monkeypatch):
     monkeypatch.setattr(evidence, "DATA_DIR", tmp_path / "data")
     conn = init_db(tmp_path / "extract.sqlite3")

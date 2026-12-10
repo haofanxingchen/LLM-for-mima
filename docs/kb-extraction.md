@@ -115,7 +115,13 @@ symagent kb-extract --query "GIFT differential" --limit 5 --out data\reports\kb-
 # 查看候选
 symagent kb-candidates
 symagent kb-candidates --status pending --json
+
+# 审核：promote 写入 promoted.yaml（仍 verified=false）；reject 标记拒绝
+symagent kb-candidates --promote cand-20261210225254-001 --reason "摘要核对通过，待全文核验"
+symagent kb-candidates --reject cand-... --reason "只是区分器，不是攻击记录"
 ```
+
+`promote` 只表示“接受为可跟踪候选”，会写入 `kb/benchmarks/promoted.yaml`，字段仍为 `verified: false`；`symagent ingest` 后会出现在 attacks 表但不会进入已核验基准比较。只有人工回原文核对后，才能把对应记录合并到 `collected.yaml` 并改 `verified: true`。
 
 LLM 工具：`extract_kb_record`（参数 `paper`/`query`/`engine`/`apply`）。
 

@@ -35,6 +35,7 @@ memory: 59 active / 14 retired（result/lesson/decision）
 graph: 686 nodes / 542 edges / 164 isolated
 gap flags: no_platform_experiment 37, no_capability 37, missing_probability 29
 scorecard: 68.72/100（KB 68.09 / 证据 73.21 / 广度 47.62 / LLM 核心 100）
+agent-eval: offline 8/8; live 4/4（DeepSeek deepseek-chat，2026-12-10）
 latest experiment: #57 sm4-differential-hull-... 5 轮单 trail 下界 2^-12（hull 基础设施，非新攻击）
 ```
 
@@ -280,9 +281,10 @@ Best-of-N：`campaign-branch` 生成多个候选分支；失败自动尝试下�
 | 研究上下文包 | `research/context.py` | `symagent context` | 预算受限知识包；agent/campaign 自动加载 |
 | 研究记忆 | `memory.py` | `symagent memory` / `memory-sync` | 从实验/计划/reflection 提炼 result/lesson/decision |
 | 声明契约 | `contracts.py` | `symagent contract-check` | 复核/证据/基准/novelty/复现/越界文本检查 |
-| 文献抽取 | `kb_extract.py` | `symagent kb-extract` / `kb-candidates` | 摘要→攻击记录候选→人工核验 |
+| 文献抽取 | `kb_extract.py` | `symagent kb-extract` / `kb-candidates` | 摘要→攻击记录候选→人工核验；promote 仍 verified=false |
 | 中英检索 | `kb/terms.yaml` + `kb.search` | `symagent find "差分"` | 术语别名扩展，中文查询召回英文文献 |
 | 评分卡 | `scorecard.py` | `symagent scorecard` | KB/证据/广度/LLM 核心四维就绪度 |
+| Agent 评测 | `evals.py` | `symagent agent-eval` | 8 项离线检查 + 4 个真实 LLM 任务；内存 DB 隔离 |
 
 关键集成：
 
@@ -356,6 +358,9 @@ symagent/
 | `docs/claim-contracts.md` | 声明契约：类型、检查项、否定扫描、实测 |
 | `docs/kb-extraction.md` | 文献抽取：候选 schema、校验、人工核验流程 |
 | `docs/scorecard.md` | 研究就绪度评分卡（`symagent scorecard` 生成） |
+| `docs/agent-evaluation.md` | Agent 评测：离线/真实 LLM 任务、评分、实测发现与局限 |
+| `docs/agent-eval-offline.md` | 8/8 离线评测报告（生成） |
+| `docs/agent-eval-live.md` | 4/4 真实 LLM 评测报告（生成） |
 | `docs/research-gaps.md` | 缺口雷达（`symagent gaps` 生成） |
 | `docs/knowledge-graph-snapshot.md` | 图谱统计快照（`symagent graph --out` 生成） |
 | `docs/plan-coverage.md` | 老师 PDF 任务逐项覆盖对照 |
@@ -408,6 +413,9 @@ chcp 65001
 .\scripts\dev.ps1 kb-extract --paper eprint-2026-1563 --engine heuristic --apply
 .\scripts\dev.ps1 kb-candidates
 .\scripts\dev.ps1 scorecard --out docs\scorecard.md
+.\scripts\dev.ps1 agent-eval --suite offline
+.\scripts\dev.ps1 agent-eval --suite live --limit 2
+.\scripts\dev.ps1 kb-candidates --promote <id> --reason "..."
 .\scripts\dev.ps1 db-audit        # DB 完整性/重复/孤儿/FTS/索引审计
 .\scripts\dev.ps1 db-backup       # 在线备份 SQLite
 .\scripts\dev.ps1 doctor --verify --out docs\validation.md  # DB + validate + 实跑测试向量
@@ -628,9 +636,9 @@ docs/related-platforms.md
 
 ## 10. 建议的下一步（按优先级）
 
-1. **论文实验章**：用 `docs/llm-research-core.md` 的 RQ1–RQ4/指标/消融，跑“无包 vs 全表 dump vs 包 vs 包+记忆+契约”的对比；
+1. **论文实验章**：用 `docs/llm-research-core.md` 的 RQ1–RQ4/指标/消融，跑“无包 vs 全表 dump vs 包 vs 包+记忆+契约”的对比；agent-eval 作为工程评测，任务重复 3 次报告均值/方差；
 2. **KB 数据补全**：按 `docs/research-gaps.md` 优先补 24 个无核验攻击的算法；重点补 `probability_log2`/轮数口径；
-3. **文献抽取升级**：从摘要级升级到 PDF 全文分段；给 `kb-candidates` 加 promote/reject 状态流转；
+3. **文献抽取升级**：从摘要级升级到 PDF 全文分段；`kb-candidates --promote/--reject` 已可用，下一步加批量审核与去重；
 4. **ARX 精确 SAT/MILP 模型**：在现有模加差分概率 + beam search 基线上做最优搜索；
 5. **MILP 凸包 + OR-Tools**：在已有 CP-SAT 基础上补 MILP 凸包，做 PRESENT/AES 活跃 S 盒；
 6. **CryptanalysisBench 安全游戏适配**：先做 TKR/IND-CPA 的最小 game controller；

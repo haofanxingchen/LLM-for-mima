@@ -96,9 +96,17 @@ def test_validate_plan_spec_rejects_impossible_combinations():
     assert plans.validate_plan_spec(
         {"type": "hull", "cipher": "present", "rounds": 4, "method": "linear"}
     )["method"] == "linear"
+    assert plans.validate_plan_spec(
+        {"type": "linear_hull", "cipher": "gift", "rounds": 5, "method": "linear-hull"}
+    )["method"] == "linear"
+    assert plans.validate_plan_spec(
+        {"type": "hull", "cipher": "gift", "rounds": 5, "method": "differential-hull"}
+    )["method"] == "differential"
     for spec in (
         {"type": "research", "cipher": "aes", "max_rounds": 4},
         {"type": "research", "cipher": "present", "max_rounds": 0},
+        {"type": "research", "cipher": "gift", "method": "linear",
+         "kind": "hull-lower-bound", "max_rounds": 5},
         {"type": "hull", "cipher": "present", "rounds": 9},
         {"type": "sample", "cipher": "present", "rounds": 4,
          "input_diff": "00", "output_diff": "00"},

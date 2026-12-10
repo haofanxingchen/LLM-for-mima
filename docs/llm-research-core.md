@@ -108,6 +108,22 @@
 
 总分 68.72/100（2026-12-10）。这是工程就绪度，不是安全性或攻击能力指标；分数上升不代表攻击更强。
 
+### 6.2.1 Agent 评测
+
+`symagent agent-eval` 分两层：
+
+- `offline`：8 个确定性检查（知识包/图谱/记忆/契约/计划/抽取/检索/评分卡），无需 LLM；
+- `live`：4 个真实 LLM 只读任务（SM4 知识包、契约检查、GIFT 计划、文献抽取），每个任务使用独立内存 DB，不污染实验库。
+
+当前结果：
+
+```text
+offline: 8/8 pass, 100.0, ~0.8s
+live:    4/4 pass, 100.0, ~26s（DeepSeek deepseek-chat, 2026-12-10）
+```
+
+live 评测还暴露并修复了两个真实平台 bug：`research + hull kind` 计划会被错误执行成单特征；`linear_hull` 计划中的 `method=linear-hull` 被校验器误拒。详见 `docs/agent-evaluation.md`。
+
 ### 6.3 指标
 
 | 指标 | 定义 | 数据来源 |
