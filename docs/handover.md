@@ -19,7 +19,7 @@ db:   D:\毕设相关\symagent\data\symagent.sqlite3
 
 ciphers        42
 standards      38
-papers         236
+papers         230
 attacks        136
 code_templates 30
 test_vectors   48
@@ -29,6 +29,7 @@ verified vectors 48
 
 backends: 5/17 available, 5 implemented
 validate: 0 errors, 55 warnings
+db-audit: integrity=ok fts=598/598 dup_titles=0 indexes=21/21
 latest experiment: #57 sm4-differential-hull-... 5 轮单 trail 下界 2^-12（hull 基础设施，非新攻击）
 ```
 
@@ -46,12 +47,30 @@ chcp 65001
 
 | 子库 | 位置 | 当前 |
 | --- | --- | --- |
-| 文献与方法论 | `kb/literature/` | 236 条；A–K 均有条目；新增 2023–2026 curated 文献和 2024+ 回填草稿 |
+| 文献与方法论 | `kb/literature/` | 230 条；A–K 均有条目；新增 2023–2026 curated 文献、2024+ 回填草稿和重复别名表 |
 | 算法与组件参数 | `kb/ciphers/` | 42 个算法、S 盒/变体/部分测试向量 |
 | 标准/规范 | `kb/standards/standards.yaml` | 38 条（FIPS/GB/ISO/RFC/3GPP/eSTREAM/设计规范） |
 | 最佳攻击基准 | `kb/benchmarks/collected.yaml` | 136 条；81 条已核验 |
 | 自动化代码模板 | `kb/code/templates.yaml` | 30 条（新增 CASCADA/OCP/AI Scientist v2/PaperBench 等） |
 | 任务看板 | `kb/tasks.yaml` | 122 项 |
+
+### 3.1.1 数据库审计与维护
+
+```powershell
+symagent db-audit
+symagent db-audit --fix-indexes --fix-stale --fix-fts --optimize --vacuum
+symagent db-backup
+```
+
+审计内容：SQLite integrity/foreign_key_check、FTS 文档数、缺失索引、论文标题/URL 重复、
+攻击结果重叠、孤儿记录、陈旧 running 实验、未签名证据。数据库页 `/db-audit` 提供可视化。
+
+安全维护只做：补索引、标陈旧实验为 abandoned、重建 FTS、`PRAGMA optimize`、`VACUUM`；
+不自动删除论文、攻击、计划或证据。
+
+重复论文用 `kb/literature/aliases.yaml` 解决：alias 不进入 papers 表，canonical 继承
+缺失的 URL/abstract，attack 的 `source_slug` 自动重映射。当前 5 个别名全部解析，
+论文数 230，标题/URL 重复组均为 0。
 
 ### 3.2 参考算法实现
 
@@ -235,7 +254,7 @@ Best-of-N：`campaign-branch` 生成多个候选分支；失败自动尝试下�
 ### 3.5 交互层
 
 - **CLI**：`symagent`（见第 5 节）
-- **Web**：Flask 面板 `/`、`/ciphers`、`/standards`、`/literature`、`/coverage`、`/benchmarks`、`/experiments`、`/plans`、`/evidence`、`/evidence/<id>`、`/usage`、`/tasks`、`/search`、`/plan`
+- **Web**：Flask 面板 `/`、`/ciphers`、`/standards`、`/literature`、`/coverage`、`/db-audit`、`/benchmarks`、`/experiments`、`/plans`、`/evidence`、`/evidence/<id>`、`/usage`、`/tasks`、`/search`、`/plan`
 - **FTS5 检索**：`search_docs` 虚表，trigram + LIKE 回退
 - **Datasette**：`symagent datasette`，SQL 探索/facets/CSV
 - **MCP**：`symagent mcp`，供 OpenCode/Codex 调用
@@ -299,6 +318,7 @@ symagent/
 | `docs/linear-search.md` | PRESENT 线性特征搜索方法/结果 |
 | `docs/kb-update.md` | 手动加论文、官方 API 自动更新、历史回填、定时任务 |
 | `docs/kb-coverage.md` | `symagent coverage` 生成的年度/方向覆盖与近年缺口报告 |
+| `docs/db-audit.md` | `symagent db-audit` 生成的数据库完整性/重复/FTS/索引审计 |
 | `docs/frontier.md` | `symagent frontier` 生成的最新方向文献雷达 |
 | `docs/frontier-notes.md` | 对 2026 前沿的解读、重复风险与差异化建议 |
 | `docs/exploration-plan.md` | 跨方向迁移假设、KB 空白、在线风险与 pilot 结果 |
@@ -327,6 +347,8 @@ symagent/
 cd D:\毕设相关\symagent
 chcp 65001
 .\scripts\dev.ps1 status          # 交接巡检
+.\scripts\dev.ps1 db-audit        # DB 完整性/重复/孤儿/FTS/索引审计
+.\scripts\dev.ps1 db-backup       # 在线备份 SQLite
 .\scripts\dev.ps1 init            # 初始化 DB + 导入 KB
 .\scripts\dev.ps1 verify          # 48 组测试向量
 .\scripts\dev.ps1 demo            # 导入 + 校验 + PRESENT 实验

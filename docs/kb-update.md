@@ -244,10 +244,10 @@ eprint, openalex, crossref, arxiv, dblp
 `coverage` 统计年度、类别和子类分布，并报告“有历史条目、窗口内为 0”的近年缺口。当前 2024–2026 覆盖：
 
 ```text
-窗口内 100 / 全部 236 条
+窗口内 99 / 全部 230 条
 2024: 26（基准 8）
 2025: 23（基准 6）
-2026: 51（基准 8）
+2026: 50（基准 8）
 近年缺口子类：0
 ```
 
@@ -269,3 +269,28 @@ kb/literature/curated-2024-2026-methods.yaml
 - AES-256 free-start collision / Super-Sbox（2026）
 - CNF/SMT 编码对比（2026）
 - MechCrypto / verifiable LLM-guided analysis（2026）
+
+### 9.1 重复文献别名
+
+同一篇论文可能同时出现在 seed、benchmark-source 和 ePrint 索引中。不要直接删 YAML
+条目（会丢 provenance），而是在：
+
+```text
+kb/literature/aliases.yaml
+```
+
+登记：
+
+```yaml
+aliases:
+  duplicate-slug: canonical-slug
+```
+
+`ingest` 会：
+
+- 跳过 alias 条目，只保留 canonical 论文；
+- 用 alias 中缺失的 URL/abstract/notes 补全 canonical；
+- 把 `attacks.source_slug` 自动重映射到 canonical；
+- `ingest --prune` 删除旧的重复数据库行。
+
+当前配置了 5 个别名，论文数从 235 降到 230，标题/URL 重复组均为 0。

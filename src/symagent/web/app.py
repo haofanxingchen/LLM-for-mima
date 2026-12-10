@@ -5,7 +5,7 @@ from typing import Any, Dict
 
 from flask import Flask, abort, flash, g, jsonify, redirect, render_template, request, url_for
 
-from .. import campaign as campaign_lib, capabilities, coverage as coverage_lib, evidence as evidence_lib, kb, literature as literature_lib, novelty as novelty_lib, plans as plans_lib, review as review_lib, usage as usage_lib
+from .. import campaign as campaign_lib, capabilities, coverage as coverage_lib, db_audit as db_audit_lib, evidence as evidence_lib, kb, literature as literature_lib, novelty as novelty_lib, plans as plans_lib, review as review_lib, usage as usage_lib
 from ..analysis.registry import methods
 from ..config import ROOT, load_config
 from ..db import connect, init_db, jload, query
@@ -513,6 +513,26 @@ def create_app() -> Flask:
         for row in rows:
             grouped.setdefault(row.get("module") or "other", []).append(row)
         return render_template("tasks.html", grouped=grouped, total=len(rows))
+
+    @app.route("/db-audit")
+    def db_audit_page():
+        report = db_audit_lib.audit(get_db())
+        return render_template("db_audit.html", report=report)
+
+    @app.route("/api/db-audit")
+    def api_db_audit():
+        return jsonify(db_audit_lib.audit(get_db()))
+
+    @app.route("/db-audit/fix", methods=["POST"])
+    def db_audit_fix():
+        result = db_audit_lib.apply_safe_fixes(
+            get_db(),
+            fix_stale=request.form.get("fix_stale") == "1",
+            fix_fts=request.form.get("fix_fts") == "1",
+            optimize=True,
+        )
+        flash(f"数据库维护完成：{result}", "good")
+        return redirect(url_for("db_audit_page"))
 
     @app.route("/api/stats")
     def api_stats():

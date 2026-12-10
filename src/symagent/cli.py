@@ -6,7 +6,7 @@ import sys
 from pathlib import Path
 from typing import Any, Dict, Optional
 
-from . import autonomy, campaign, capabilities, coverage, evidence, explore, frontier, kb, literature, novelty, plans, review, usage
+from . import autonomy, campaign, capabilities, coverage, db_audit, evidence, explore, frontier, kb, literature, novelty, plans, review, usage
 from .analysis.registry import methods, run_search
 from .ciphers import create_cipher, supported
 from .config import DB_PATH, ROOT, load_config
@@ -819,6 +819,7 @@ def cmd_status(args: argparse.Namespace) -> int:
     conn = _conn()
     s = kb.stats(conn)
     warnings = kb.validate(conn)
+    db_report = db_audit.audit(conn)
     experiments = pipeline.list_experiments(conn, 1)
     backends = backend_summary()
     plan_counts = {r["status"]: r["n"] for r in query(
@@ -845,6 +846,12 @@ def cmd_status(args: argparse.Namespace) -> int:
     print("")
     print(f"backends: {backends['available']}/{backends['total']} available, {backends['implemented']} implemented")
     print(f"validate: {sum(1 for w in warnings if w['level'] == 'error')} errors, {sum(1 for w in warnings if w['level'] == 'warn')} warnings")
+    print(
+        f"db-audit: integrity={db_report['db']['integrity']} "
+        f"fts={db_report['fts']['actual']}/{db_report['fts']['expected']} "
+        f"dup_titles={db_report['duplicates']['papers']['title_groups_count']} "
+        f"indexes={db_report['indexes']['present']}/{db_report['indexes']['expected']}"
+    )
     print(f"plans: {plan_counts or '{}'}; evidence: {evidence_count}; llm_tokens: {token_total}")
     if stale_running:
         print(f"stale running experiments: {stale_running} (run `symagent experiments-repair`)")
@@ -866,8 +873,44 @@ def cmd_status(args: argparse.Namespace) -> int:
             "evidence": evidence_count,
             "llm_tokens": token_total,
             "stale_running": stale_running,
+            "db_audit": db_report,
             "latest_experiment": experiments[0] if experiments else None,
         }, ensure_ascii=False, indent=2))
+    return 0
+
+
+def cmd_db_audit(args: argparse.Namespace) -> int:
+    conn = _conn()
+    report = db_audit.audit(conn)
+    fixed = None
+    if args.fix_indexes or args.fix_stale or args.fix_fts or args.optimize or args.vacuum:
+        fixed = db_audit.apply_safe_fixes(
+            conn,
+            fix_stale=args.fix_stale,
+            fix_fts=args.fix_fts,
+            optimize=args.optimize,
+            vacuum=args.vacuum,
+        )
+        report = db_audit.audit(conn)
+    if args.out:
+        out = Path(args.out)
+        out.parent.mkdir(parents=True, exist_ok=True)
+        out.write_text(db_audit.to_markdown(report), encoding="utf-8")
+    if args.json:
+        payload = {"report": report}
+        if fixed is not None:
+            payload["fixes"] = fixed
+        print(json.dumps(payload, ensure_ascii=False, indent=2))
+    else:
+        print(db_audit.describe(report))
+        if fixed is not None:
+            print("\nfixes:", json.dumps(fixed, ensure_ascii=False))
+    return 0 if report.get("ok") else 2
+
+
+def cmd_db_backup(args: argparse.Namespace) -> int:
+    result = db_audit.backup(_conn(), args.out)
+    print(json.dumps(result, ensure_ascii=False, indent=2))
     return 0
 
 
@@ -1599,6 +1642,20 @@ def build_parser() -> argparse.ArgumentParser:
     stt = sub.add_parser("status", help="交接/巡检：统计、后端、最近实验、告警")
     stt.add_argument("--json", action="store_true")
     stt.set_defaults(func=cmd_status)
+
+    da = sub.add_parser("db-audit", help="数据库健康审计：重复、孤儿、FTS、索引、陈旧实验")
+    da.add_argument("--json", action="store_true")
+    da.add_argument("--out", default=None, help="写入 Markdown，例如 docs/db-audit.md")
+    da.add_argument("--fix-indexes", action="store_true", help="补齐缺失索引（安全）")
+    da.add_argument("--fix-stale", action="store_true", help="把超过 30 分钟的 running 实验标为 abandoned")
+    da.add_argument("--fix-fts", action="store_true", help="重建全文索引")
+    da.add_argument("--optimize", action="store_true", help="运行 PRAGMA optimize")
+    da.add_argument("--vacuum", action="store_true", help="VACUUM 回收空闲页（会短暂锁库）")
+    da.set_defaults(func=cmd_db_audit)
+
+    dbk = sub.add_parser("db-backup", help="用 SQLite 在线备份 API 创建数据库快照")
+    dbk.add_argument("--out", default=None, help="备份路径；缺省 data/backups/symagent-*.sqlite3")
+    dbk.set_defaults(func=cmd_db_backup)
 
     sub.add_parser("backends", help="查看外部求解器/平台后端是否可用").set_defaults(func=cmd_backends)
 

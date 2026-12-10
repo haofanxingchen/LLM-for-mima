@@ -27,3 +27,49 @@ def test_stats(tmp_path):
     assert s["ciphers"] > 0
     assert s["papers"] > 0
     assert s["tasks"] > 0
+
+
+def test_alias_merges_paper_and_remaps_attack(tmp_path, monkeypatch):
+    import yaml
+
+    lit = tmp_path / "literature"
+    lit.mkdir(parents=True)
+    (lit / "papers.yaml").write_text(
+        yaml.safe_dump(
+            {"papers": [
+                {"slug": "canonical", "title": "Same Paper", "year": 2024,
+                 "category": "1.1", "subcategory": "A", "status": "indexed"},
+                {"slug": "alias", "title": "Same Paper", "year": 2024,
+                 "url": "https://example.org/paper", "status": "indexed"},
+            ]},
+            allow_unicode=True,
+        ),
+        encoding="utf-8",
+    )
+    (lit / "aliases.yaml").write_text(
+        yaml.safe_dump({"aliases": {"alias": "canonical"}}, allow_unicode=True),
+        encoding="utf-8",
+    )
+    bench = tmp_path / "benchmarks"
+    bench.mkdir()
+    (bench / "attacks.yaml").write_text(
+        yaml.safe_dump(
+            {"attacks": [
+                {"cipher_slug": "present", "variant": "PRESENT-80",
+                 "attack_type": "differential", "rounds_broken": 2,
+                 "source_slug": "alias"},
+            ]},
+            allow_unicode=True,
+        ),
+        encoding="utf-8",
+    )
+    monkeypatch.setattr(kb, "KB_DIR", tmp_path)
+    conn = init_db(tmp_path / "alias.sqlite3")
+    kb.ingest_all(conn)
+    papers = conn.execute("SELECT slug,url FROM papers ORDER BY slug").fetchall()
+    assert [r["slug"] for r in papers] == ["canonical"]
+    assert papers[0]["url"] == "https://example.org/paper"
+    attack = conn.execute("SELECT source_slug FROM attacks").fetchone()
+    assert attack["source_slug"] == "canonical"
+    assert kb.prune_papers(conn)["removed"] == 0
+    conn.close()

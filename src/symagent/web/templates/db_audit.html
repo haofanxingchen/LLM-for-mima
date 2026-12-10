@@ -1,0 +1,126 @@
+{% extends "base.html" %}
+{% block title %}{{ platform_name }} · 数据库审计{% endblock %}
+{% block content %}
+<h1>数据库健康审计</h1>
+<p class="muted">
+  只读检查 SQLite 完整性、索引、FTS、重复记录、孤儿记录和陈旧实验。
+  <a href="{{ url_for('api_db_audit') }}">JSON API</a>
+</p>
+
+<div class="grid cols-4">
+  <div class="card stat">
+    <div class="value">{{ 'OK' if report.db.integrity == 'ok' else report.db.integrity }}</div>
+    <div class="label">integrity_check</div>
+    <div class="hint">外键错误 {{ report.db.foreign_key_errors }}</div>
+  </div>
+  <div class="card stat">
+    <div class="value">{{ (report.db.size_bytes / 1024 / 1024) | round(2) }}</div>
+    <div class="label">数据库 MiB</div>
+    <div class="hint">WAL {{ (report.db.wal_size_bytes / 1024) | round(1) }} KiB</div>
+  </div>
+  <div class="card stat">
+    <div class="value">{{ report.fts.actual }}/{{ report.fts.expected }}</div>
+    <div class="label">FTS 文档</div>
+    <div class="hint">{{ '一致' if report.fts.ok else '需要重建' }}</div>
+  </div>
+  <div class="card stat">
+    <div class="value">{{ report.indexes.present }}/{{ report.indexes.expected }}</div>
+    <div class="label">索引</div>
+    <div class="hint">{{ report.indexes.missing | length }} 个缺失</div>
+  </div>
+</div>
+
+<div class="grid cols-4" style="margin-top:14px">
+  <div class="card stat"><div class="value">{{ report.duplicates.papers.title_groups_count }}</div><div class="label">论文标题重复组</div></div>
+  <div class="card stat"><div class="value">{{ report.duplicates.papers.url_groups_count }}</div><div class="label">论文 URL 重复组</div></div>
+  <div class="card stat"><div class="value">{{ report.duplicates.attacks.overlap_groups_count }}</div><div class="label">攻击结果重叠组</div><div class="hint">不一定是错误，可能来自不同模型/来源</div></div>
+  <div class="card stat"><div class="value">{{ report.state.stale_running_count }}</div><div class="label">陈旧 running 实验</div></div>
+</div>
+
+<h2>问题</h2>
+{% if report.issues %}
+<div class="table-wrap">
+  <table>
+    <thead><tr><th>级别</th><th>代码</th><th>说明</th></tr></thead>
+    <tbody>
+    {% for issue in report.issues %}
+      <tr>
+        <td><span class="badge {{ 'bad' if issue.severity == 'error' else ('warn' if issue.severity == 'warn' else 'info') }}">{{ issue.severity }}</span></td>
+        <td><code>{{ issue.code }}</code></td>
+        <td>{{ issue.message }}</td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% else %}
+<div class="card"><p>未发现结构性问题。</p></div>
+{% endif %}
+
+<h2>安全维护</h2>
+<div class="card">
+  <form method="post" action="{{ url_for('db_audit_fix') }}" class="inline-form">
+    <label><input type="checkbox" checked disabled> 补齐索引</label>
+    <label><input name="fix_stale" value="1" type="checkbox"> 标记陈旧 running 为 abandoned</label>
+    <label><input name="fix_fts" value="1" type="checkbox"> 重建 FTS</label>
+    <button type="submit">执行安全维护</button>
+  </form>
+  <p class="small muted">不会自动删除论文、攻击、计划或证据。备份请用 <code>symagent db-backup</code>。</p>
+</div>
+
+<h2>记录数</h2>
+<div class="table-wrap">
+  <table>
+    <thead><tr><th>表</th><th>记录数</th></tr></thead>
+    <tbody>
+    {% for name, count in report.counts.items() %}
+      <tr><td><code>{{ name }}</code></td><td>{{ count }}</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+
+<h2>论文重复明细</h2>
+{% if report.duplicates.papers.title_groups %}
+<div class="table-wrap">
+  <table>
+    <thead><tr><th>标题</th><th>成员</th></tr></thead>
+    <tbody>
+    {% for group in report.duplicates.papers.title_groups %}
+      <tr>
+        <td>{{ group.members[0].title }}</td>
+        <td class="small">
+          {% for m in group.members %}
+            <div><code>{{ m.slug }}</code> · {{ m.category or '-' }} · {{ m.year or '-' }} · {{ m.status or '-' }}</div>
+          {% endfor %}
+        </td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% else %}<p class="muted">没有标题重复组。</p>{% endif %}
+
+<h2>攻击重叠明细</h2>
+{% if report.duplicates.attacks.overlap_groups %}
+<div class="table-wrap">
+  <table>
+    <thead><tr><th>算法</th><th>类型</th><th>轮数</th><th>成员</th></tr></thead>
+    <tbody>
+    {% for group in report.duplicates.attacks.overlap_groups %}
+      <tr>
+        <td>{{ group.fingerprint.cipher_slug }}</td>
+        <td>{{ group.fingerprint.attack_type }}</td>
+        <td>{{ group.fingerprint.rb if group.fingerprint.rb >= 0 else '-' }}</td>
+        <td class="small">
+          {% for m in group.members %}
+            <div>#{{ m.id }} · {{ m.source_slug }} · {{ m.model or '-' }} · time=2^{{ m.time_log2 if m.time_log2 is not none else '-' }}</div>
+          {% endfor %}
+        </td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% else %}<p class="muted">没有攻击重叠组。</p>{% endif %}
+{% endblock %}

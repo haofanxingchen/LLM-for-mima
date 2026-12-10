@@ -240,12 +240,23 @@ CREATE TABLE IF NOT EXISTS tasks (
 );
 
 CREATE INDEX IF NOT EXISTS idx_attacks_cipher ON attacks(cipher_slug, attack_type);
+CREATE INDEX IF NOT EXISTS idx_attacks_source ON attacks(source_slug);
+CREATE INDEX IF NOT EXISTS idx_attacks_year ON attacks(year);
+CREATE INDEX IF NOT EXISTS idx_cipher_variants_cipher ON cipher_variants(cipher_slug);
+CREATE INDEX IF NOT EXISTS idx_components_cipher ON components(cipher_slug);
+CREATE INDEX IF NOT EXISTS idx_test_vectors_cipher ON test_vectors(cipher_slug);
 CREATE INDEX IF NOT EXISTS idx_papers_category ON papers(category, subcategory);
+CREATE INDEX IF NOT EXISTS idx_papers_year ON papers(year);
+CREATE INDEX IF NOT EXISTS idx_papers_url ON papers(url);
 CREATE INDEX IF NOT EXISTS idx_standards_org ON standards(organization, year);
+CREATE INDEX IF NOT EXISTS idx_experiments_cipher ON experiments(cipher_slug, method);
+CREATE INDEX IF NOT EXISTS idx_experiments_status ON experiments(status);
 CREATE INDEX IF NOT EXISTS idx_runs_experiment ON runs(experiment_id);
 CREATE INDEX IF NOT EXISTS idx_results_experiment ON results(experiment_id);
 CREATE INDEX IF NOT EXISTS idx_events_experiment ON events(experiment_id);
 CREATE INDEX IF NOT EXISTS idx_plans_status ON plans(status);
+CREATE INDEX IF NOT EXISTS idx_plans_hypothesis ON plans(hypothesis_key);
+CREATE INDEX IF NOT EXISTS idx_plans_experiment ON plans(experiment_id);
 CREATE INDEX IF NOT EXISTS idx_evidence_experiment ON evidence(experiment_id);
 CREATE INDEX IF NOT EXISTS idx_evidence_plan ON evidence(plan_id);
 CREATE INDEX IF NOT EXISTS idx_llm_usage_created ON llm_usage(created_at);
@@ -273,6 +284,8 @@ def connect(path: Optional[Path] = None) -> sqlite3.Connection:
     conn = sqlite3.connect(str(db_path))
     conn.row_factory = sqlite3.Row
     conn.execute("PRAGMA foreign_keys=ON")
+    conn.execute("PRAGMA busy_timeout=5000")
+    conn.execute("PRAGMA synchronous=NORMAL")
     return conn
 
 

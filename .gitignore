@@ -11,6 +11,8 @@ data/artifacts/*
 data/reports/*
 data/exports/*
 data/evidence/*
+data/backups/*
+!data/backups/.gitkeep
 data/evidence-signing.key
 !data/artifacts/.gitkeep
 !data/reports/.gitkeep

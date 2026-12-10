@@ -18,6 +18,26 @@ def _load(path: Path) -> Dict[str, Any]:
     return data
 
 
+def _load_aliases() -> Dict[str, str]:
+    """Return duplicate-slug -> canonical-slug mappings.
+
+    Aliases let the YAML sources retain provenance without ingesting the same
+    paper twice.  They are also used to remap benchmark ``source_slug`` values.
+    """
+    path = KB_DIR / "literature" / "aliases.yaml"
+    if not path.exists():
+        return {}
+    doc = _load(path)
+    raw = doc.get("aliases") or {}
+    if not isinstance(raw, dict):
+        return {}
+    return {
+        str(alias): str(canonical)
+        for alias, canonical in raw.items()
+        if alias and canonical and str(alias) != str(canonical)
+    }
+
+
 def _upsert(conn: sqlite3.Connection, table: str, key: str, row: Dict[str, Any]) -> None:
     cols = list(row.keys())
     placeholders = ", ".join(["?"] * len(cols))
@@ -131,27 +151,55 @@ def ingest_standards(conn: sqlite3.Connection) -> int:
 
 
 def ingest_literature(conn: sqlite3.Connection) -> int:
-    count = 0
+    aliases = _load_aliases()
+    records: List[Dict[str, Any]] = []
     for path in sorted((KB_DIR / "literature").glob("*.yaml")):
         doc = _load(path)
-        for p in doc.get("papers", []):
-            row = {
-                "slug": p["slug"],
-                "title": p["title"],
-                "authors": p.get("authors"),
-                "year": p.get("year"),
-                "venue": p.get("venue"),
-                "category": p.get("category"),
-                "subcategory": p.get("subcategory"),
-                "abstract": p.get("abstract"),
-                "url": p.get("url"),
-                "file_path": p.get("file_path"),
-                "tags": jdump(p.get("tags", [])),
-                "status": p.get("status", "seed"),
-                "notes": p.get("notes"),
-            }
-            _upsert(conn, "papers", "slug", row)
-            count += 1
+        for paper in doc.get("papers", []):
+            records.append(dict(paper))
+    by_slug = {str(p["slug"]): p for p in records}
+
+    # Merge missing bibliographic fields from aliases into the canonical
+    # record.  Existing canonical fields always win.
+    for alias, canonical in aliases.items():
+        duplicate = by_slug.get(alias)
+        target = by_slug.get(canonical)
+        if not duplicate or not target:
+            continue
+        for field in (
+            "authors", "year", "venue", "abstract", "url", "file_path",
+            "category", "subcategory", "status", "notes",
+        ):
+            if not target.get(field) and duplicate.get(field):
+                target[field] = duplicate[field]
+        tags = list(target.get("tags") or [])
+        for tag in duplicate.get("tags") or []:
+            if tag not in tags:
+                tags.append(tag)
+        target["tags"] = tags
+
+    count = 0
+    for p in records:
+        slug = str(p["slug"])
+        if slug in aliases and aliases[slug] in by_slug:
+            continue
+        row = {
+            "slug": slug,
+            "title": p["title"],
+            "authors": p.get("authors"),
+            "year": p.get("year"),
+            "venue": p.get("venue"),
+            "category": p.get("category"),
+            "subcategory": p.get("subcategory"),
+            "abstract": p.get("abstract"),
+            "url": p.get("url"),
+            "file_path": p.get("file_path"),
+            "tags": jdump(p.get("tags", [])),
+            "status": p.get("status", "seed"),
+            "notes": p.get("notes"),
+        }
+        _upsert(conn, "papers", "slug", row)
+        count += 1
     return count
 
 
@@ -159,10 +207,14 @@ def ingest_benchmarks(conn: sqlite3.Connection) -> int:
     # Seed benchmarks are refreshed atomically.  Manual/experimental attack
     # records should go into a separate table in a future migration.
     conn.execute("DELETE FROM attacks")
+    aliases = _load_aliases()
     count = 0
     for path in sorted((KB_DIR / "benchmarks").glob("*.yaml")):
         doc = _load(path)
         for a in doc.get("attacks", []):
+            source_slug = a.get("source_slug")
+            if source_slug is not None:
+                source_slug = aliases.get(str(source_slug), source_slug)
             conn.execute(
                 "INSERT INTO attacks "
                 "(cipher_slug,variant,attack_type,model,distinguisher_rounds,rounds_broken,"
@@ -180,7 +232,7 @@ def ingest_benchmarks(conn: sqlite3.Connection) -> int:
                     a.get("data_log2"),
                     a.get("memory_log2"),
                     a.get("probability_log2"),
-                    a.get("source_slug"),
+                    source_slug,
                     a.get("year"),
                     1 if a.get("verified", False) else 0,
                     a.get("notes"),
@@ -251,6 +303,12 @@ def prune_papers(conn: sqlite3.Connection) -> Dict[str, Any]:
                     current.add(str(p["slug"]))
         except Exception:
             continue
+
+    aliases = _load_aliases()
+    current -= {
+        alias for alias, canonical in aliases.items()
+        if canonical in current
+    }
 
     referenced = {
         str(r["source_slug"])

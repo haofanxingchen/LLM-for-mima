@@ -1,0 +1,9 @@
+# Duplicate paper slugs that should resolve to a canonical record.
+# The alias entry stays in its source YAML for provenance, but is not ingested
+# as a separate paper and can be remapped by attack source_slug.
+aliases:
+  src-the-first-collision-for-full-sha-1: stevens2017shattered
+  eprint-2009-477: aoki2009preimage
+  eprint-2008-385: dinur2009cube
+  eprint-2011-449: bogdanov2011biclique
+  eprint-2016-209: ling2016automatic
