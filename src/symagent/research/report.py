@@ -185,6 +185,34 @@ def summary_markdown(rows: List[Dict[str, Any]], generated_at: str = "") -> str:
     return "\n".join(lines)
 
 
+def comparison_markdown(experiment: Dict[str, Any], rows: List[Dict[str, Any]],
+                        engines: List[str]) -> str:
+    lines = [f"# 跨后端比较：{experiment.get('slug')}", "", "## 1. 基本信息", ""]
+    lines.append(f"- cipher: `{experiment.get('cipher_slug')}`")
+    lines.append(f"- method: `{experiment.get('method')}`")
+    lines.append(f"- engines: `{', '.join(engines)}`")
+    lines.append(f"- target_rounds: {experiment.get('target_rounds')}")
+    lines.append("")
+    lines.append("## 2. 逐轮结果")
+    lines.append("")
+    header = "| 轮数 | 一致 | " + " | ".join(engines) + " |"
+    lines.append(header)
+    lines.append("| ---: | --- | " + " | ".join("---" for _ in engines) + " |")
+    for row in rows:
+        cells = []
+        for engine in engines:
+            info = row.get(engine) or {}
+            cells.append(
+                f"{info.get('status', '-')} / 2^({info.get('probability_log2', '-')}) / "
+                f"{info.get('seconds', '-')}s"
+            )
+        lines.append(f"| {row.get('rounds')} | {row.get('agree')} | " + " | ".join(cells) + " |")
+    lines.append("")
+    lines.append("> `feasible` 不等于 `optimal`；超时/error 也保留为失败模式，不能从结果表中删除。")
+    lines.append("")
+    return "\n".join(lines) + "\n"
+
+
 def sample_markdown(experiment: Dict[str, Any], result: Dict[str, Any]) -> str:
     lines: List[str] = []
     lines.append(f"# 差分采样实验报告：{experiment.get('slug')}")

@@ -52,6 +52,26 @@ def test_evidence_signature_detects_payload_tamper(monkeypatch, tmp_path):
     conn.close()
 
 
+def test_comparison_experiment_records_failure_modes(monkeypatch, tmp_path):
+    conn = init_db(tmp_path / "test.sqlite3")
+    monkeypatch.setattr(pipeline, "DATA_DIR", tmp_path / "data")
+    monkeypatch.setattr(evidence, "DATA_DIR", tmp_path / "data")
+    monkeypatch.setattr(pipeline, "run_search", lambda *args, **kwargs: {
+        "status": "optimal", "probability_log2": -4.0,
+        "active_sboxes": 2, "solve_seconds": 0.1,
+    })
+    exp = pipeline.run_comparison(
+        conn, "present", max_rounds=2, engines=["sat", "cpsat"], timeout=5,
+    )
+    assert exp["status"] == "completed"
+    assert exp["best_result"]["all_agree"] is True
+    assert exp["best_result"]["rows"]
+    assert exp["report_path"]
+    rows = evidence.list_evidence(conn, experiment_id=exp["id"])
+    assert any(r["kind"] == "experiment_bundle" for r in rows)
+    conn.close()
+
+
 def test_experiment_evidence_includes_seed_and_budget(monkeypatch, tmp_path):
     conn = init_db(tmp_path / "test.sqlite3")
     monkeypatch.setattr(evidence, "DATA_DIR", tmp_path / "data")

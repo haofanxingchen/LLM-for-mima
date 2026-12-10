@@ -893,6 +893,14 @@ tasks:
     status: done
     deliverable: "hull --endpoint-attempts, present/gift linear scan_endpoints"
     notes: "对多个最优端点做 same-weight 聚类，选最大 gap（线性 hull 中 gap 越大下界越强）；PRESENT 5 轮 #54 的 3 次扫描得到 sum_sq 2^-15.0856、gap≈0.9144 bit。"
+  - slug: platform-77
+    title: 跨后端比较实验入库
+    module: platform
+    category: 实验基础设施
+    priority: P1
+    status: done
+    deliverable: "pipeline.run_comparison, compare --record, comparison report"
+    notes: "SAT/CP-SAT/MILP 逐轮比较写入 experiments/报告/证据；feasible/timeout/error 保留为失败模式；实验 #55 已入库。"
 
   # ---------- 论文与评测 ----------
   - slug: thesis-01

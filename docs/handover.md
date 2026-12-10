@@ -23,13 +23,13 @@ papers         190
 attacks        136
 code_templates 26
 test_vectors   48
-tasks          120
+tasks          121
 verified ciphers 15
 verified vectors 48
 
 backends: 4/17 available, 4 implemented
 validate: 0 errors, 55 warnings
-latest experiment: #54 present-linear-hull-... 3 端点扫描，20 trails，gap≈0.9144 bit
+latest experiment: #55 present-differential-compare-... SAT/CP-SAT 一致（跨后端比较入库）
 ```
 
 一键查看：
@@ -51,7 +51,7 @@ chcp 65001
 | 标准/规范 | `kb/standards/standards.yaml` | 38 条（FIPS/GB/ISO/RFC/3GPP/eSTREAM/设计规范） |
 | 最佳攻击基准 | `kb/benchmarks/collected.yaml` | 136 条；81 条已核验 |
 | 自动化代码模板 | `kb/code/templates.yaml` | 26 条（CryptoSMT/CLAASP/PySAT/Datasette/Zotero/AlphaEvolve/URCA 等） |
-| 任务看板 | `kb/tasks.yaml` | 120 项 |
+| 任务看板 | `kb/tasks.yaml` | 121 项 |
 
 ### 3.2 参考算法实现
 
@@ -121,6 +121,7 @@ chcp 65001
 - **Direct pilot 扩展**：新增 `differential-characteristic` 假设，PRESENT/GIFT/SIMON/SM4/SPECK 可直接跑差分特征；SM4 也加入 fallback 轮换，减少“没有 direct pilot 就空转”。
 - **方法矩阵**：`analysis/registry.py`
 - **外部后端注册表**：`analysis/backends.py`（检测 PySAT/OR-Tools/Z3/CLAASP/CryptoSMT/zeroPlusPlus 等）
+- **跨后端比较入库**：`symagent compare --record` 把 SAT/CP-SAT/MILP 逐轮结果、用时、一致/失败模式写入 experiments/报告/证据；实验 #55。
 
 ### 3.4 实验流水线
 
@@ -256,7 +257,7 @@ symagent/
 │  │  └─ github.yaml             # GitHub 仓库候选
 │  ├─ benchmarks/collected.yaml  # 136 条攻击记录
 │  ├─ code/templates.yaml        # 26 个代码/工具模板
-│  └─ tasks.yaml                 # 120 项任务
+│  └─ tasks.yaml                 # 121 项任务
 ├─ src/symagent/
 │  ├─ ciphers/                   # AES/DES/SM4/SPECK/SIMON/PRESENT/TEA/XTEA/Hash
 │  ├─ literature.py              # 用户加论文 + ePrint/GitHub 自动更新

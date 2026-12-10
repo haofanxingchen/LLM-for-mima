@@ -788,7 +788,10 @@ def cmd_status(args: argparse.Namespace) -> int:
     if experiments:
         e = experiments[0]
         best = e.get("best_result") or {}
-        print(f"latest experiment: #{e['id']} {e['slug']} status={e['status']} best_round={best.get('rounds')}")
+        best_round = best.get("rounds")
+        if best_round is None and best.get("rows"):
+            best_round = len(best["rows"])
+        print(f"latest experiment: #{e['id']} {e['slug']} status={e['status']} best_round={best_round}")
     else:
         print("latest experiment: none")
     if args.json:
@@ -905,6 +908,18 @@ def cmd_compare(args: argparse.Namespace) -> int:
         print("至少指定一个 engine，例如 --engines sat,cpsat,milp")
         return 1
     labels = {"sat": "SAT", "cpsat": "CP-SAT", "milp": "MILP"}
+    if args.record:
+        exp = pipeline.run_comparison(
+            _conn(), args.cipher, method=args.method,
+            max_rounds=args.max_rounds, engines=engines,
+            objective=args.objective, timeout=args.timeout,
+        )
+        print(json.dumps(
+            {"id": exp["id"], "slug": exp["slug"], "status": exp["status"],
+             "best": exp.get("best_result"), "report_path": exp.get("report_path")},
+            ensure_ascii=False, indent=2,
+        ))
+        return 0 if exp.get("status") == "completed" else 2
     rows = []
     for r in range(1, args.max_rounds + 1):
         row: Dict[str, Any] = {"rounds": r}
@@ -1542,6 +1557,7 @@ def build_parser() -> argparse.ArgumentParser:
     cmp.add_argument("--objective", choices=["weight", "active"], default="weight")
     cmp.add_argument("--timeout", type=float, default=60.0)
     cmp.add_argument("--engines", default="sat,cpsat", help="逗号分隔：sat,cpsat,milp")
+    cmp.add_argument("--record", action="store_true", help="写入 experiment/报告/证据")
     cmp.add_argument("--json", action="store_true")
     cmp.set_defaults(func=cmd_compare)
 

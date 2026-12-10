@@ -11,7 +11,7 @@ from .. import evidence
 from ..db import jdump, jload, query, query_one, utcnow
 from ..analysis import present_diff
 from ..analysis.registry import run_search
-from .report import experiment_markdown, hull_markdown, sample_markdown
+from .report import comparison_markdown, experiment_markdown, hull_markdown, sample_markdown
 
 
 def _safe_slug(text: str) -> str:
@@ -512,6 +512,68 @@ def replay_experiment(conn: sqlite3.Connection, ident: str) -> Dict[str, Any]:
         engine=str(cfg.get("engine") or "auto"),
         config_extra=common,
     )
+
+
+def run_comparison(conn: sqlite3.Connection, cipher_slug: str,
+                   method: str = "differential", max_rounds: int = 4,
+                   engines: Optional[List[str]] = None, objective: str = "weight",
+                   timeout: float = 30.0) -> Dict[str, Any]:
+    """Run the same rounds through multiple backends and record failure modes."""
+    engines = [e.strip().lower() for e in (engines or ["sat", "cpsat", "milp"]) if e.strip()]
+    if not engines:
+        raise ValueError("at least one engine is required")
+    exp = create_experiment(
+        conn, cipher_slug, f"{method}-compare", max_rounds, objective=objective,
+        config={"engines": engines, "timeout": timeout, "max_rounds": max_rounds},
+    )
+    exp_id = int(exp["id"])
+    rows: List[Dict[str, Any]] = []
+    for r in range(1, max_rounds + 1):
+        row: Dict[str, Any] = {"rounds": r}
+        for engine in engines:
+            try:
+                result = run_search(
+                    cipher_slug, method, r, objective=objective,
+                    timeout=timeout, engine=engine,
+                )
+                row[engine] = {
+                    "status": result.get("status"),
+                    "probability_log2": result.get("probability_log2"),
+                    "active_sboxes": result.get("active_sboxes"),
+                    "seconds": result.get("solve_seconds"),
+                }
+            except Exception as exc:
+                row[engine] = {"status": "error", "message": str(exc)}
+        optimal = [row[e] for e in engines if (row.get(e) or {}).get("status") == "optimal"]
+        row["agree"] = (
+            len(optimal) == len(engines)
+            and len({x.get("probability_log2") for x in optimal}) == 1
+            and len({x.get("active_sboxes") for x in optimal}) == 1
+        )
+        rows.append(row)
+    all_agree = all(row.get("agree") for row in rows)
+    status = "completed" if all_agree else "partial"
+    finished = utcnow()
+    report_dir = DATA_DIR / "reports"
+    report_dir.mkdir(parents=True, exist_ok=True)
+    report_path = report_dir / f"{exp['slug']}.md"
+    exp_dict = dict(exp)
+    best = {"engines": engines, "rows": rows, "all_agree": all_agree}
+    exp_dict.update({"status": status, "finished_at": finished,
+                     "best_result_json": jdump(best), "best_result": best})
+    report_path.write_text(comparison_markdown(exp_dict, rows, engines), encoding="utf-8")
+    conn.execute(
+        "UPDATE experiments SET status=?, finished_at=?, best_result_json=?, benchmark_json=?, report_path=? WHERE id=?",
+        (status, finished, jdump(best), jdump({}), str(report_path), exp_id),
+    )
+    conn.commit()
+    row = query_one(conn, "SELECT * FROM experiments WHERE id=?", (exp_id,))
+    assert row is not None
+    exp_dict = dict(row)
+    exp_dict["best_result"] = jload(exp_dict.get("best_result_json"), {})
+    exp_dict["report_path"] = str(report_path)
+    evidence.record_experiment_evidence(conn, exp_dict)
+    return exp_dict
 
 
 def list_experiments(conn: sqlite3.Connection, limit: int = 50,

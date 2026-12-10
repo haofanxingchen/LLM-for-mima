@@ -95,3 +95,17 @@ symagent search --cipher present --rounds 3 \
 - 将 CP-SAT 模型扩展到 AES 活跃 S 盒 / 宽轨迹搜索；
 - 把 transition-selector MILP 升级为 DDT 凸包 MILP，减少二进制变量；
 - 把 `compare` 结果写入实验数据库，生成自动对比报告。
+
+已完成：
+
+```powershell
+symagent compare --cipher present --max-rounds 2 --engines sat,cpsat --timeout 20 --record
+```
+
+实验 #55 写入 `experiments`，生成：
+
+```text
+data/reports/present-differential-compare-*.md
+```
+
+并记录 `experiment_bundle` 证据；`feasible`、`timeout`、`error` 都保留在 rows 中，不删除失败模式。

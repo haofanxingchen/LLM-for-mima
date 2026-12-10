@@ -1,6 +1,6 @@
 # 实验最佳结果汇总
 
-> generated_at: `2026-12-10T03:41:24+00:00`
+> generated_at: `2026-12-10T03:57:01+00:00`
 
 | 算法 | 方法 | 实验数 | 最远轮数 | 值 log2 | 下界 log2 | 活跃盒 | 代表实验 |
 | --- | --- | ---: | ---: | ---: | ---: | ---: | --- |
@@ -10,6 +10,7 @@
 | gift | linear-hull | 1 | 4 | -5.0000 | -10.0000 | 5 | #24 `gift-linear-hull-20261209t113845` |
 | gift | sample | 3 | 3 | -6.8885 | - | - | #27 `gift-sample-20261209t121615` |
 | present | differential | 6 | 10 | -41.0000 | - | 20 | #10 `present-differential-20261208t155019` |
+| present | differential-compare | 1 | 2 | - | - | - | #55 `present-differential-compare-20261210t035621` |
 | present | differential-hull | 2 | 5 | -20.0000 | -19.0705 | 10 | #50 `present-differential-hull-20261210t025014` |
 | present | linear | 1 | 6 | -8.0000 | - | 5 | #34 `present-linear-20261209t123558` |
 | present | linear-hull | 3 | 5 | -8.0000 | -15.5114 | 6 | #51 `present-linear-hull-20261210t030215` |

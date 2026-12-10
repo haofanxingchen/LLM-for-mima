@@ -21,7 +21,7 @@
 | 线性搜索 | PRESENT 5 轮 2^-8 | 平台可统一差分/线性建模与报告 |
 | 文献雷达 | 10 个方向、2025+ 文献 | 可复现的“开题前防重复”流程 |
 | 官方 API 文献更新 | OpenAlex/Crossref/arXiv/ePrint/GitHub | 不依赖绕过验证的稳定更新链路 |
-| 失败模式 | SAT 5/6 轮超时；MILP 3 轮只得较差可行解 | 自动密码分析的可扩展性/失败分类 |
+| 失败模式 | SAT 5/6 轮超时；MILP 3 轮只得较差可行解；`compare --record` 写入实验 #55 | 自动密码分析的可扩展性/失败分类可复现 |
 | GPU 差分采样 | GIFT-64 位切片 CUDA；3 轮 2^-7.07，4 轮 2^-11.39 | GPU 用于 Monte Carlo 聚类估计，不替代 CP-SAT |
 | SIMON 差分特征 | CP-SAT active-AND 权重，8 轮 weight=18（2^-18），结构复核通过 | 平台覆盖 Feistel 目标；这是 reduced-round 特征，不是密钥恢复 |
 | SM4 差分特征 | 精确 DDT + 线性层 CP-SAT；4 轮 2^-6，5 轮 2^-12（实验 #49），DDT/L/x4 复核通过 | 平台覆盖 SM4；低轮存在零权重路径，不能写成高轮攻击 |
