@@ -576,6 +576,7 @@ docs/related-platforms.md
 ## 12. Git 提交记录（最近）
 
 ```text
+ffb9dcf feat(analysis): add Z3 SMT backend for PRESENT
 239f97e feat(kb): add historical backfill and coverage gaps
 227100b feat(campaign): add best-of-N branch plans
 5bfa07e feat(compare): record cross-backend failure modes
