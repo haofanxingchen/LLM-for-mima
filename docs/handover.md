@@ -602,6 +602,7 @@ docs/related-platforms.md
 ## 12. Git 提交记录（最近）
 
 ```text
+f0e29cb feat(db): add audit, safe maintenance and paper aliases
 8ae150a feat(analysis): add SM4 differential clustering bound
 e0d6321 feat(campaign): add plan tree view and parent links
 ffb9dcf feat(analysis): add Z3 SMT backend for PRESENT
