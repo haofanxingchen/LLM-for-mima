@@ -19,6 +19,7 @@ cipher:
     - 'MixColumns: 每列左乘二进制矩阵'
     key_schedule_note: tweak 与密钥按 16 比特字交替注入；详见 CRYPTO 2016 论文
     rounds_note: SKINNY-64/64=32, 64/128=36, 128/128=40, 128/256=48, 128/384=56
+    implementation_note: 当前参考实现覆盖 64/64、64/128、64/192、128/128、128/256；128/384 仅登记设计参数。
 variants:
 - name: SKINNY-64/64
   block_bits: 64

@@ -9,9 +9,10 @@ cipher:
   year: 2011
   standard: CHES 2011
   verified: true
-  description: 轻量级海绵 Hash 族，使用 4 比特 S 盒与 AES 类线性层；常见参数 PHOTON-256/32/32 输出 256 比特。
+  description: 轻量级海绵 Hash 族，使用 4 比特 S 盒与 AES 类线性层；当前参考实现为 PHOTON-128/16/16。
   spec:
-    note: 不同 PHOTON 变体的 state/rate/capacity/round 不同；需按设计论文补全。
+    note: 不同 PHOTON 变体的 state/rate/capacity/round 不同；当前实现覆盖 PHOTON-128/16/16。
+    implementation_note: 当前参考实现为 PHOTON-128/16/16；PHOTON-256/32/32 仅登记设计参数。
 variants:
 - name: PHOTON-128/16/16
   block_bits: 0
