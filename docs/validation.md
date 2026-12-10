@@ -1,6 +1,6 @@
 # SymAgent 验证与覆盖报告
 
-> 由 `symagent doctor --out docs/validation.md` 生成。
+> 由 `symagent doctor --verify --out docs/validation.md` 生成。
 
 ## 摘要
 
@@ -17,6 +17,8 @@
 | DB integrity | ok |
 | FTS docs | 598/598 |
 | duplicate paper titles | 0 |
+| live vector verification | 50/50 passed |
+| failed/skipped vectors | 0 / 0 |
 
 ## validate 分组
 

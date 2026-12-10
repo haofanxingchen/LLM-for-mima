@@ -250,7 +250,10 @@ def cmd_doctor(args: argparse.Namespace) -> int:
     if args.fix:
         db_audit.apply_safe_fixes(conn, fix_stale=True, fix_fts=True, optimize=True)
         audit = db_audit.audit(conn)
+    verification = health.verify_vectors(conn) if args.verify else None
     data = health.report(conn)
+    if verification is not None:
+        data["verification"] = verification
     if args.out:
         out = Path(args.out)
         out.parent.mkdir(parents=True, exist_ok=True)
@@ -270,6 +273,9 @@ def cmd_doctor(args: argparse.Namespace) -> int:
         print(f"  ciphers: {vectors['implemented']}/{vectors['ciphers']} implemented; "
               f"{vectors['verified']} verified; "
               f"{vectors['verified_vectors']}/{vectors['vectors']} vectors verified")
+        if verification is not None:
+            print(f"  verify: {verification['passed']}/{verification['total']} passed, "
+                  f"{verification['failed']} failed, {verification['skipped']} skipped")
         if vector_data["unimplemented"]:
             names = ", ".join(c["slug"] for c in vector_data["unimplemented"][:12])
             suffix = "" if len(vector_data["unimplemented"]) <= 12 else ", ..."
@@ -278,6 +284,8 @@ def cmd_doctor(args: argparse.Namespace) -> int:
             print(f"    {group['area']}: {group['errors']} errors, {group['warnings']} warnings")
         if args.out:
             print(f"  wrote {args.out}")
+    if verification is not None and not verification["ok"]:
+        return 2
     if not data["ok"]:
         return 2
     return 1 if args.strict and data["validation"]["warnings"] else 0
@@ -1364,48 +1372,17 @@ def cmd_experiment(args: argparse.Namespace) -> int:
 
 
 def cmd_verify(args: argparse.Namespace) -> int:
-    conn = _conn()
-    rows = query(conn, "SELECT * FROM test_vectors ORDER BY cipher_slug, id")
-    total = ok = skipped = 0
-    for row in rows:
-        total += 1
-        slug = row["cipher_slug"]
-        variant = row["variant"]
-        if slug not in supported():
-            skipped += 1
-            print(f"SKIP {slug}/{variant}: no reference implementation")
-            continue
-        try:
-            cipher = create_cipher(
-                slug,
-                row["key_hex"],
-                variant,
-                nonce_hex=row["iv_hex"],
-                counter=int(row["counter"] or 0),
-            )
-            if hasattr(cipher, "digest_hex"):
-                got = cipher.digest_hex(row["plaintext_hex"])
-                enc_ok = got.lower() == (row["ciphertext_hex"] or "").lower()
-                dec_ok = True
-            else:
-                got = cipher.encrypt_hex(row["plaintext_hex"])
-                enc_ok = got.lower() == (row["ciphertext_hex"] or "").lower()
-                dec_ok = cipher.decrypt_hex(row["ciphertext_hex"]) == row["plaintext_hex"].lower()
-        except Exception as exc:
-            print(f"FAIL {slug}/{variant}: {exc}")
-            conn.execute("UPDATE test_vectors SET verified=0 WHERE id=?", (row["id"],))
-            conn.commit()
-            continue
-        good = enc_ok and dec_ok
-        conn.execute("UPDATE test_vectors SET verified=? WHERE id=?", (1 if good else 0, row["id"]))
-        conn.commit()
-        if good:
-            ok += 1
-            print(f"PASS {slug}/{variant or ''}")
-        else:
-            print(f"FAIL {slug}/{variant}: got {got}")
-    print(f"\n{ok}/{total} passed, {skipped} skipped")
-    return 0 if ok + skipped == total else 1
+    result = health.verify_vectors(_conn())
+    if args.json:
+        print(json.dumps(result, ensure_ascii=False, indent=2))
+    else:
+        for item in result["items"]:
+            status = item["status"].upper()
+            suffix = f": {item['message']}" if item["message"] else ""
+            print(f"{status} {item['cipher']}/{item['variant'] or ''}{suffix}")
+        print(f"\n{result['passed']}/{result['total']} passed, "
+              f"{result['failed']} failed, {result['skipped']} skipped")
+    return 0 if result["ok"] else 1
 
 
 def cmd_llm(args: argparse.Namespace) -> int:
@@ -1721,6 +1698,7 @@ def build_parser() -> argparse.ArgumentParser:
     doc.add_argument("--json", action="store_true")
     doc.add_argument("--strict", action="store_true", help="有 warning 时返回非零")
     doc.add_argument("--fix", action="store_true", help="执行 DB 安全维护")
+    doc.add_argument("--verify", action="store_true", help="实际运行 50 组测试向量")
     doc.add_argument("--out", default=None, help="写入 Markdown，例如 docs/validation.md")
     doc.set_defaults(func=cmd_doctor)
 
@@ -1879,7 +1857,9 @@ def build_parser() -> argparse.ArgumentParser:
     rv.add_argument("--max-tokens", type=int, default=5000)
     rv.set_defaults(func=cmd_review)
 
-    sub.add_parser("verify", help="用测试向量校验参考实现").set_defaults(func=cmd_verify)
+    ver = sub.add_parser("verify", help="用测试向量校验参考实现")
+    ver.add_argument("--json", action="store_true")
+    ver.set_defaults(func=cmd_verify)
 
     pl = sub.add_parser("plans", help="列出 LLM/人工研究计划")
     pl.add_argument("--status", default=None)

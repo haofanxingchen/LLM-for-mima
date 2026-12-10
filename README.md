@@ -103,7 +103,7 @@ symagent db-audit                        # 数据库完整性/重复/孤儿/FTS/
 symagent db-audit --fix-indexes --fix-stale --fix-fts --optimize --vacuum
                                           # 安全维护（不删除论文/攻击/计划/证据）
 symagent db-backup                       # SQLite 在线备份到 data/backups/
-symagent doctor --out docs/validation.md # DB + validate + 测试向量覆盖综合体检
+symagent doctor --verify --out docs/validation.md # DB + validate + 实跑测试向量综合体检
 symagent doctor --strict                 # warning 也返回非零，适合 CI
 symagent paper-add --title "论文标题" --authors "作者" --year 2026 --url "https://..." --ingest
 symagent update --limit 10 --ingest      # 自动更新官方源文献草稿

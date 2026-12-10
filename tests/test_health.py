@@ -20,4 +20,10 @@ def test_health_report_separates_validation_and_vectors(tmp_path):
     markdown = health.to_markdown(data)
     assert "验证与覆盖报告" in markdown
     assert "`present`" in markdown
+
+    verification = health.verify_vectors(conn)
+    assert verification["ok"] is True
+    assert verification["total"] == 50
+    assert verification["passed"] == 50
+    assert verification["failed"] == 0
     conn.close()

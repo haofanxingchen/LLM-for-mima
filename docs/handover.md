@@ -60,7 +60,7 @@ chcp 65001
 symagent db-audit
 symagent db-audit --fix-indexes --fix-stale --fix-fts --optimize --vacuum
 symagent db-backup
-symagent doctor --out docs/validation.md
+symagent doctor --verify --out docs/validation.md
 symagent doctor --strict
 ```
 
@@ -353,7 +353,7 @@ chcp 65001
 .\scripts\dev.ps1 status          # 交接巡检
 .\scripts\dev.ps1 db-audit        # DB 完整性/重复/孤儿/FTS/索引审计
 .\scripts\dev.ps1 db-backup       # 在线备份 SQLite
-.\scripts\dev.ps1 doctor --out docs\validation.md  # DB + validate + 测试向量覆盖
+.\scripts\dev.ps1 doctor --verify --out docs\validation.md  # DB + validate + 实跑测试向量
 .\scripts\dev.ps1 init            # 初始化 DB + 导入 KB
 .\scripts\dev.ps1 verify          # 50 组测试向量
 .\scripts\dev.ps1 demo            # 导入 + 校验 + PRESENT 实验

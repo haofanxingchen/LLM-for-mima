@@ -15,7 +15,7 @@ import sqlite3
 from typing import Any, Dict, List, Optional
 
 from . import kb
-from .ciphers import supported
+from .ciphers import create_cipher, supported
 from .db import query
 
 AREA_ORDER = ["attacks", "ciphers", "papers", "standards", "experiments", "plans", "evidence"]
@@ -98,6 +98,70 @@ def vector_coverage(conn: sqlite3.Connection) -> Dict[str, Any]:
     }
 
 
+def verify_vectors(conn: sqlite3.Connection) -> Dict[str, Any]:
+    """Run all known-answer vectors and refresh their verified flags."""
+    rows = query(conn, "SELECT * FROM test_vectors ORDER BY cipher_slug, id")
+    implemented = set(supported())
+    items: List[Dict[str, Any]] = []
+    passed = failed = skipped = 0
+    for row in rows:
+        slug = str(row["cipher_slug"])
+        variant = row["variant"]
+        item = {
+            "cipher": slug,
+            "variant": variant,
+            "source": row["source"],
+            "status": "fail",
+            "message": "",
+        }
+        if slug not in implemented:
+            item["status"] = "skipped"
+            item["message"] = "no reference implementation"
+            skipped += 1
+        else:
+            try:
+                cipher = create_cipher(
+                    slug,
+                    row["key_hex"],
+                    variant,
+                    nonce_hex=row["iv_hex"],
+                    counter=int(row["counter"] or 0),
+                )
+                if hasattr(cipher, "digest_hex"):
+                    got = cipher.digest_hex(row["plaintext_hex"])
+                    enc_ok = got.lower() == (row["ciphertext_hex"] or "").lower()
+                    dec_ok = True
+                else:
+                    got = cipher.encrypt_hex(row["plaintext_hex"])
+                    enc_ok = got.lower() == (row["ciphertext_hex"] or "").lower()
+                    dec_ok = cipher.decrypt_hex(row["ciphertext_hex"]) == row["plaintext_hex"].lower()
+                good = enc_ok and dec_ok
+                item["status"] = "pass" if good else "fail"
+                item["message"] = "" if good else f"got {got}"
+                if good:
+                    passed += 1
+                else:
+                    failed += 1
+                conn.execute(
+                    "UPDATE test_vectors SET verified=? WHERE id=?",
+                    (1 if good else 0, row["id"]),
+                )
+            except Exception as exc:
+                failed += 1
+                item["message"] = str(exc)
+                conn.execute("UPDATE test_vectors SET verified=0 WHERE id=?", (row["id"],))
+        items.append(item)
+    conn.commit()
+    return {
+        "ok": failed == 0,
+        "total": len(items),
+        "passed": passed,
+        "failed": failed,
+        "skipped": skipped,
+        "items": items,
+    }
+
+
 def report(conn: sqlite3.Connection) -> Dict[str, Any]:
     validation = validation_summary(conn)
     vectors = vector_coverage(conn)
@@ -116,7 +180,7 @@ def to_markdown(data: Dict[str, Any], audit: Optional[Dict[str, Any]] = None) ->
     lines = [
         "# SymAgent 验证与覆盖报告",
         "",
-        "> 由 `symagent doctor --out docs/validation.md` 生成。",
+        "> 由 `symagent doctor --verify --out docs/validation.md` 生成。",
         "",
         "## 摘要",
         "",
@@ -136,6 +200,12 @@ def to_markdown(data: Dict[str, Any], audit: Optional[Dict[str, Any]] = None) ->
             f"| DB integrity | {audit['db']['integrity']} |",
             f"| FTS docs | {audit['fts']['actual']}/{audit['fts']['expected']} |",
             f"| duplicate paper titles | {audit['duplicates']['papers']['title_groups_count']} |",
+        ]
+    verification = data.get("verification")
+    if verification:
+        lines += [
+            f"| live vector verification | {verification['passed']}/{verification['total']} passed |",
+            f"| failed/skipped vectors | {verification['failed']} / {verification['skipped']} |",
         ]
     lines += ["", "## validate 分组", ""]
     if not validation["groups"]:
