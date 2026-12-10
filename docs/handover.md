@@ -688,6 +688,7 @@ docs/related-platforms.md
 ## 12. Git 提交记录（最近）
 
 ```text
+6a639ef feat(game): add GIFT-64 differential challenge and web page
 110a865 feat(kb): mark extraction candidates already present in attacks
 a75cdc0 docs: record web candidate/eval commit
 2206153 feat(web): add candidate review and evaluation pages
