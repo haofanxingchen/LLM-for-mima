@@ -61,6 +61,66 @@ def test_xtea_reference_vectors():
     assert c2.encrypt_hex("0123456789abcdef") == "27e795e076b2b537"
 
 
+def test_cham_official_vectors():
+    cases = [
+        ("000102030405060708090a0b0c0d0e0f", "CHAM-64/128",
+         "0011223344556677", "3c45bc63fadc4ebf"),
+        ("000102030405060708090a0b0c0d0e0f", "CHAM-128/128",
+         "00112233445566778899aabbccddeeff", "346074c3c50057b532ec648df7329348"),
+        ("000102030405060708090a0b0c0d0e0ff0f1f2f3f4f5f6f7f8f9fafbfcfdfeff", "CHAM-128/256",
+         "00112233445566778899aabbccddeeff", "a0c899a85cd529c9380d67abc87a4f0c"),
+    ]
+    for key, variant, plaintext, ciphertext in cases:
+        c = create_cipher("cham", key, variant)
+        assert c.encrypt_hex(plaintext) == ciphertext
+        assert c.decrypt_hex(ciphertext) == plaintext
+
+
+def test_led_reference_vectors():
+    cases = [
+        ("0123456789abcdef", "0123456789abcdef", "fdd6fb9845f81456"),
+        ("0123456789abcdef0123456789abcdef", "0123456789abcdef", "3131c231205c3664"),
+    ]
+    for key, plaintext, ciphertext in cases:
+        c = create_cipher("led", key)
+        assert c.encrypt_hex(plaintext) == ciphertext
+        assert c.decrypt_hex(ciphertext) == plaintext
+
+
+def test_rectangle_official_vectors():
+    cases = [
+        ("00" * 10, "00" * 8, "2d96e354e8b10874"),
+        ("00" * 16, "00" * 8, "aee6361344a499ee"),
+    ]
+    for key, plaintext, ciphertext in cases:
+        c = create_cipher("rectangle", key)
+        assert c.encrypt_hex(plaintext) == ciphertext
+        assert c.decrypt_hex(ciphertext) == plaintext
+
+
+def test_prince_official_vectors():
+    cases = [
+        ("00" * 16, "00" * 8, "818665aa0d02dfda"),
+        ("00" * 8 + "ff" * 8, "00" * 8, "78a54cbe737bb7ef"),
+        ("00" * 8 + "fedcba9876543210", "0123456789abcdef", "ae25ad3ca8fa9ccf"),
+    ]
+    for key, plaintext, ciphertext in cases:
+        c = create_cipher("prince", key)
+        assert c.encrypt_hex(plaintext) == ciphertext
+        assert c.decrypt_hex(ciphertext) == plaintext
+
+
+def test_twine_official_vectors():
+    cases = [
+        ("00112233445566778899", "0123456789abcdef", "7c1f0f80b1df9c28"),
+        ("00112233445566778899aabbccddeeff", "0123456789abcdef", "979ff9b379b5a9b8"),
+    ]
+    for key, plaintext, ciphertext in cases:
+        c = create_cipher("twine", key)
+        assert c.encrypt_hex(plaintext) == ciphertext
+        assert c.decrypt_hex(ciphertext) == plaintext
+
+
 def test_hight_official_vectors():
     cases = [
         ("00112233445566778899aabbccddeeff", "00" * 8, "00f418aed94f03f2"),

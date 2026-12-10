@@ -7,47 +7,42 @@
 | 指标 | 数值 |
 | --- | ---: |
 | validate errors | 0 |
-| validate warnings | 24 |
+| validate warnings | 19 |
 | ciphers | 42 |
-| implemented | 20 |
-| vector verified ciphers | 20 |
-| test vectors | 58 |
-| verified vectors | 58 |
-| unimplemented ciphers | 22 |
+| implemented | 25 |
+| vector verified ciphers | 25 |
+| test vectors | 70 |
+| verified vectors | 70 |
+| unimplemented ciphers | 17 |
 | DB integrity | ok |
 | FTS docs | 598/598 |
 | duplicate paper titles | 0 |
-| live vector verification | 58/58 passed |
+| live vector verification | 70/70 passed |
 | failed/skipped vectors | 0 / 0 |
 
 ## validate 分组
 
 | 区域 | errors | warnings |
 | --- | ---: | ---: |
-| `ciphers` | 0 | 22 |
+| `ciphers` | 0 | 17 |
 | `standards` | 0 | 2 |
 
 ### ciphers
 
 - [warn] cipher without test vectors: alzette
 - [warn] cipher without test vectors: ascon
-- [warn] cipher without test vectors: cham
 - [warn] cipher without test vectors: clefia
 - [warn] cipher without test vectors: craft
 - [warn] cipher without test vectors: gimli
 - [warn] cipher without test vectors: grain-128
 - [warn] cipher without test vectors: grain-128aead
 - [warn] cipher without test vectors: lblock
-- [warn] cipher without test vectors: led
 - [warn] cipher without test vectors: midori
 - [warn] cipher without test vectors: photon
 - [warn] cipher without test vectors: piccolo
-- [warn] cipher without test vectors: prince
-- [warn] cipher without test vectors: rectangle
 - [warn] cipher without test vectors: skinny
 - [warn] cipher without test vectors: sparx
 - [warn] cipher without test vectors: trivium
-- [warn] cipher without test vectors: twine
 - [warn] cipher without test vectors: warp
 - [warn] cipher without test vectors: xoodoo
 - [warn] cipher without test vectors: zuc
@@ -66,7 +61,7 @@
 | `ascon` | Ascon | N | 0 | 0 | unimplemented |
 | `camellia` | Camellia | Y | 3 | 3 | verified |
 | `chacha20` | ChaCha20 | Y | 1 | 1 | verified |
-| `cham` | CHAM | N | 0 | 0 | unimplemented |
+| `cham` | CHAM | Y | 3 | 3 | verified |
 | `clefia` | CLEFIA | N | 0 | 0 | unimplemented |
 | `craft` | CRAFT | N | 0 | 0 | unimplemented |
 | `des` | DES | Y | 1 | 1 | verified |
@@ -77,14 +72,14 @@
 | `hight` | HIGHT | Y | 2 | 2 | verified |
 | `lblock` | LBlock | N | 0 | 0 | unimplemented |
 | `lea` | LEA | Y | 3 | 3 | verified |
-| `led` | LED | N | 0 | 0 | unimplemented |
+| `led` | LED | Y | 2 | 2 | verified |
 | `md5` | MD5 | Y | 2 | 2 | verified |
 | `midori` | MIDORI | N | 0 | 0 | unimplemented |
 | `photon` | PHOTON | N | 0 | 0 | unimplemented |
 | `piccolo` | Piccolo | N | 0 | 0 | unimplemented |
 | `present` | PRESENT | Y | 1 | 1 | verified |
-| `prince` | PRINCE | N | 0 | 0 | unimplemented |
-| `rectangle` | RECTANGLE | N | 0 | 0 | unimplemented |
+| `prince` | PRINCE | Y | 3 | 3 | verified |
+| `rectangle` | RECTANGLE | Y | 2 | 2 | verified |
 | `salsa20` | Salsa20 | Y | 1 | 1 | verified |
 | `sha1` | SHA-1 | Y | 2 | 2 | verified |
 | `sha256` | SHA-256 | Y | 4 | 4 | verified |
@@ -98,7 +93,7 @@
 | `speck` | SPECK | Y | 2 | 2 | verified |
 | `tea` | TEA | Y | 5 | 5 | verified |
 | `trivium` | Trivium | N | 0 | 0 | unimplemented |
-| `twine` | TWINE | N | 0 | 0 | unimplemented |
+| `twine` | TWINE | Y | 2 | 2 | verified |
 | `warp` | WARP | N | 0 | 0 | unimplemented |
 | `xoodoo` | Xoodoo | N | 0 | 0 | unimplemented |
 | `xtea` | XTEA | Y | 2 | 2 | verified |

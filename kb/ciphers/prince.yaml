@@ -8,7 +8,7 @@ cipher:
   rounds: 12
   year: 2012
   standard: ASIACRYPT 2012
-  verified: false
+  verified: true
   description: 低延迟分组密码，64 比特分组、128 比特密钥、12 轮；采用 FX 构造与对合结构，加解密共享大部分电路。
   spec:
     note: PRINCE 的 128 比特密钥中 64 比特用于 FX 白化；有效安全强度约 64 比特。
@@ -45,4 +45,25 @@ components:
     max_linear_bias: 0.5
     nonlinearity: 4
     algebraic_degree: 3
-test_vectors: []
+test_vectors:
+- variant: PRINCE
+  key_hex: "00000000000000000000000000000000"
+  plaintext_hex: "0000000000000000"
+  ciphertext_hex: "818665aa0d02dfda"
+  source: "PRINCE ePrint 2012/529 Appendix A"
+  verified: true
+  notes: "k0=k1=0。"
+- variant: PRINCE
+  key_hex: "0000000000000000ffffffffffffffff"
+  plaintext_hex: "0000000000000000"
+  ciphertext_hex: "78a54cbe737bb7ef"
+  source: "PRINCE ePrint 2012/529 Appendix A"
+  verified: true
+  notes: "k0=0, k1=ff..ff。"
+- variant: PRINCE
+  key_hex: "0000000000000000fedcba9876543210"
+  plaintext_hex: "0123456789abcdef"
+  ciphertext_hex: "ae25ad3ca8fa9ccf"
+  source: "PRINCE ePrint 2012/529 Appendix A"
+  verified: true
+  notes: "k0=0, k1=fedcba9876543210。"

@@ -22,13 +22,13 @@ standards      38
 papers         230
 attacks        136
 code_templates 30
-test_vectors   58
+test_vectors   70
 tasks          122
-verified ciphers 20
+verified ciphers 25
 verified vectors 48
 
 backends: 5/17 available, 5 implemented
-validate: 0 errors, 24 warnings
+validate: 0 errors, 19 warnings
 db-audit: integrity=ok fts=598/598 dup_titles=0 indexes=21/21
 latest experiment: #57 sm4-differential-hull-... 5 轮单 trail 下界 2^-12（hull 基础设施，非新攻击）
 ```
@@ -88,10 +88,10 @@ symagent doctor --strict
 - **TEA / XTEA**（纯 Python，ARX）
 - **ChaCha20 / Salsa20**（PyCryptodome 流密码适配器，支持 nonce/counter）
 - **Camellia**（`cryptography` 后端；RFC 3713 向量已验证）
-- **LEA / HIGHT**（纯 Python ARX 实现；官方测试向量已验证）
+- **LEA / HIGHT / TWINE / PRINCE / RECTANGLE / LED / CHAM**（纯 Python 实现；官方测试向量已验证）
 - **Hash/XOF**：MD5、SHA-1、SHA-224/256、SHA-512/512-224/512-256、SM3、SHA3-256/384/512、Keccak-256、SHAKE128/256（hashlib/PyCryptodome）
 
-`symagent verify` 当前 **58/58 全部通过**。
+`symagent verify` 当前 **70/70 全部通过**。
 
 ### 3.3 自动分析
 
@@ -318,7 +318,7 @@ symagent/
 | `docs/verification-log.md` | 30+ 条重点攻击核验日志 |
 | `docs/standards.md` | 38 条标准/规范说明 |
 | `docs/sbox-report.md` | 9 个 S 盒逆表/DDT/LAT/DU |
-| `docs/test-vectors.md` | 58 组测试向量 |
+| `docs/test-vectors.md` | 70 组测试向量 |
 | `docs/engine-comparison.md` | SAT vs CP-SAT vs SMT vs MILP 交叉验证与性能对比 |
 | `docs/linear-search.md` | PRESENT 线性特征搜索方法/结果 |
 | `docs/kb-update.md` | 手动加论文、官方 API 自动更新、历史回填、定时任务 |
@@ -357,7 +357,7 @@ chcp 65001
 .\scripts\dev.ps1 db-backup       # 在线备份 SQLite
 .\scripts\dev.ps1 doctor --verify --out docs\validation.md  # DB + validate + 实跑测试向量
 .\scripts\dev.ps1 init            # 初始化 DB + 导入 KB
-.\scripts\dev.ps1 verify          # 58 组测试向量
+.\scripts\dev.ps1 verify          # 70 组测试向量
 .\scripts\dev.ps1 demo            # 导入 + 校验 + PRESENT 实验
 .\scripts\dev.ps1 web             # Flask 面板 :8000
 .\scripts\dev.ps1 datasette       # SQL 探索 :8001
@@ -529,7 +529,7 @@ docs/related-platforms.md
 
 ## 8. 已验证/已核验的内容
 
-- **58/58 测试向量通过**：
+- **70/70 测试向量通过**：
   - AES、DES、SM4、SPECK32/64、SPECK64/128、SIMON32/64、SIMON64/128、PRESENT、GIFT-64、TEA、XTEA；
   - MD5、SHA-1、SHA-224/256、SHA-512/224/256、SM3、SHA3-256/384/512、Keccak-256、SHAKE128/256。
 - **S 盒**：9 个 S 盒的逆表/DDT/LAT/DU/非线性度/代数次数；
@@ -561,7 +561,7 @@ docs/related-platforms.md
 
 ### 质量
 
-- `symagent validate` 当前 24 warnings，主要是 22 个算法缺测试向量，以及 KS X 3246 / eSTREAM 未标 verified；
+- `symagent validate` 当前 19 warnings，主要是 17 个算法缺测试向量，以及 KS X 3246 / eSTREAM 未标 verified；
 - 部分攻击记录来自二级索引，`verified=false` 不能直接写论文结论。
 
 ## 10. 建议的下一步（按优先级）

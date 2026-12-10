@@ -1,6 +1,6 @@
 # 测试向量清单（自动生成）
 
-> 共 58 组，已验证 58 组。由 `scripts/test_vector_report.py` 生成。
+> 共 70 组，已验证 70 组。由 `scripts/test_vector_report.py` 生成。
 
 | 算法 | 变体 | Key | Plaintext / Message | Ciphertext / Digest | 来源 | 状态 |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -10,6 +10,9 @@
 | camellia | Camellia-192 | `0123456789abcdeffedcba98765432100011223344556677` | `0123456789abcdeffedcba9876543210` | `b4993401b3e996f84ee5cee7d79b09b9` | RFC 3713 Appendix A | ✅ |
 | camellia | Camellia-256 | `0123456789abcdeffedcba987654321000112233445566778899aabbccddeeff` | `0123456789abcdeffedcba9876543210` | `9acc237dff16d76c20ef7c919e3a7509` | RFC 3713 Appendix A | ✅ |
 | chacha20 | ChaCha20 | `000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f` | `4c616469657320616e642047656e746c656d656e206f662074686520636c617373206f66202739393a204966204920636f756c64206f6666657220796f75206f6e6c79206f6e652074697020666f7220746865206675747572652c2073756e73637265656e20776f756c642062652069742e` | `6e2e359a2568f98041ba0728dd0d6981e97e7aec1d4360c20a27afccfd9fae0bf91b65c5524733ab8f593dabcd62b3571639d624e65152ab8f530c359f0861d807ca0dbf500d6a6156a38e088a22b65e52bc514d16ccf806818ce91ab77937365af90bbf74a35be6b40b8eedf2785e42874d` | RFC 8439 §2.4.2 | ✅ |
+| cham | CHAM-128/128 | `000102030405060708090a0b0c0d0e0f` | `00112233445566778899aabbccddeeff` | `346074c3c50057b532ec648df7329348` | CHAM design paper / CASCADA test vector | ✅ |
+| cham | CHAM-128/256 | `000102030405060708090a0b0c0d0e0ff0f1f2f3f4f5f6f7f8f9fafbfcfdfeff` | `00112233445566778899aabbccddeeff` | `a0c899a85cd529c9380d67abc87a4f0c` | CHAM design paper / CASCADA test vector | ✅ |
+| cham | CHAM-64/128 | `000102030405060708090a0b0c0d0e0f` | `0011223344556677` | `3c45bc63fadc4ebf` | CHAM design paper / CASCADA test vector | ✅ |
 | des | DES | `133457799BBCDFF1` | `0123456789ABCDEF` | `85E813540F0AB405` | 经典 DES 示例（FIPS 46-3 / 教材常用） | ✅ |
 | gift | GIFT-64 | `00000000000000000000000000000000` | `0000000000000000` | `f62bc3ef34f775ac` | GIFT official test vectors / URCA tests | ✅ |
 | gift | GIFT-64 | `fedcba9876543210fedcba9876543210` | `fedcba9876543210` | `c1b71f66160ff587` | GIFT official test vectors / URCA tests | ✅ |
@@ -19,9 +22,16 @@
 | lea | LEA-128 | `0f1e2d3c4b5a69788796a5b4c3d2e1f0` | `101112131415161718191a1b1c1d1e1f` | `9fc84e3528c6c6185532c7a704648bfd` | LEA official test vector | ✅ |
 | lea | LEA-192 | `0f1e2d3c4b5a69788796a5b4c3d2e1f0f0e1d2c3b4a59687` | `202122232425262728292a2b2c2d2e2f` | `6fb95e325aad1b878cdcf5357674c6f2` | LEA official test vector | ✅ |
 | lea | LEA-256 | `0f1e2d3c4b5a69788796a5b4c3d2e1f0f0e1d2c3b4a5968778695a4b3c2d1e0f` | `303132333435363738393a3b3c3d3e3f` | `d651aff647b189c13a8900ca27f9e197` | LEA official test vector | ✅ |
+| led | LED-128 | `0123456789abcdef0123456789abcdef` | `0123456789abcdef` | `3131c231205c3664` | LED CHES 2011 reference vector | ✅ |
+| led | LED-64 | `0123456789abcdef` | `0123456789abcdef` | `fdd6fb9845f81456` | LED CHES 2011 reference vector | ✅ |
 | md5 | MD5 | `-` | `-` | `d41d8cd98f00b204e9800998ecf8427e` | 标准 known-answer 向量（empty） | ✅ |
 | md5 | MD5 | `-` | `616263` | `900150983cd24fb0d6963f7d28e17f72` | 标准 known-answer 向量（abc） | ✅ |
 | present | PRESENT-80 | `00000000000000000000` | `0000000000000000` | `5579c1387b228445` | PRESENT 设计文档 / ISO/IEC 29192-2 测试向量 | ✅ |
+| prince | PRINCE | `00000000000000000000000000000000` | `0000000000000000` | `818665aa0d02dfda` | PRINCE ePrint 2012/529 Appendix A | ✅ |
+| prince | PRINCE | `0000000000000000ffffffffffffffff` | `0000000000000000` | `78a54cbe737bb7ef` | PRINCE ePrint 2012/529 Appendix A | ✅ |
+| prince | PRINCE | `0000000000000000fedcba9876543210` | `0123456789abcdef` | `ae25ad3ca8fa9ccf` | PRINCE ePrint 2012/529 Appendix A | ✅ |
+| rectangle | RECTANGLE-128 | `00000000000000000000000000000000` | `0000000000000000` | `aee6361344a499ee` | RECTANGLE ePrint 2014/084 Table 10 | ✅ |
+| rectangle | RECTANGLE-80 | `00000000000000000000` | `0000000000000000` | `2d96e354e8b10874` | RECTANGLE ePrint 2014/084 Table 10 | ✅ |
 | salsa20 | Salsa20/20-128 | `80000000000000000000000000000000` | `00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000` | `4dfa5e481da23ea09a31022050859936da52fcee218005164f267cb65f5cfd7f2b4f97e0ff16924a52df269515110a07f9e460bc65ef95da58f740b7d1dbb0aa` | eSTREAM Salsa20 test vectors, set 1 vector 0 (128-bit key) | ✅ |
 | sha1 | SHA-1 | `-` | `-` | `da39a3ee5e6b4b0d3255bfef95601890afd80709` | 标准 known-answer 向量（empty） | ✅ |
 | sha1 | SHA-1 | `-` | `616263` | `a9993e364706816aba3e25717850c26c9cd0d89d` | 标准 known-answer 向量（abc） | ✅ |
@@ -60,5 +70,7 @@
 | tea | TEA | `0123456789abcdeffedcba9876543210` | `0123456789abcdef` | `17b5ba5198581091` | published reference vector (Hawkynt Cipher test suite) | ✅ |
 | tea | TEA | `59454c4c4f57205355424d4152494e45` | `48454c4c4f313233` | `7adc06304f85383e` | published ASCII test vector (Hawkynt Cipher test suite) | ✅ |
 | tea | TEA | `00000000000000000000000000000001` | `0000000000000000` | `0c6d2a1d930c3fab` | published single-bit key test vector (Hawkynt Cipher test suite) | ✅ |
+| twine | TWINE-128 | `00112233445566778899aabbccddeeff` | `0123456789abcdef` | `979ff9b379b5a9b8` | TWINE SAC 2012 Table 11 | ✅ |
+| twine | TWINE-80 | `00112233445566778899` | `0123456789abcdef` | `7c1f0f80b1df9c28` | TWINE SAC 2012 Table 11 | ✅ |
 | xtea | XTEA | `00000000000000000000000000000000` | `0000000000000000` | `dee9d4d8f7131ed9` | published reference vector (Crypto++ tea.txt / Klockstone) | ✅ |
 | xtea | XTEA | `0123456789abcdef0123456789abcdef` | `0123456789abcdef` | `27e795e076b2b537` | published pattern vector (Hawkynt Cipher test suite) | ✅ |

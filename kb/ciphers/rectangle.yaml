@@ -8,7 +8,7 @@ cipher:
   rounds: 25
   year: 2014
   standard: design paper / bit-slice
-  verified: false
+  verified: true
   description: 面向位切片实现的轻量级 SPN 分组密码，64 比特分组，支持 80/128 比特密钥，25 轮，4 比特 S 盒与移位行线性层。
   spec:
     note: RECTANGLE-80/128；适合 bitsliced 软件实现。
@@ -28,25 +28,39 @@ components:
   spec:
     bits: 4
     table:
-    - 9
-    - 4
-    - 15
-    - 10
-    - 14
-    - 1
-    - 13
-    - 2
     - 6
-    - 12
-    - 7
-    - 3
     - 5
+    - 12
+    - 10
+    - 1
+    - 14
+    - 7
+    - 9
     - 11
-    - 8
     - 0
+    - 3
+    - 13
+    - 8
+    - 15
+    - 4
+    - 2
   properties:
-    differential_uniformity: 6
-    max_linear_bias: 0.75
-    nonlinearity: 2
+    differential_uniformity: 4
+    max_linear_bias: 0.5
+    nonlinearity: 4
     algebraic_degree: 3
-test_vectors: []
+test_vectors:
+- variant: RECTANGLE-80
+  key_hex: "00000000000000000000"
+  plaintext_hex: "0000000000000000"
+  ciphertext_hex: "2d96e354e8b10874"
+  source: "RECTANGLE ePrint 2014/084 Table 10"
+  verified: true
+  notes: "REC-80 全零密钥/明文。"
+- variant: RECTANGLE-128
+  key_hex: "00000000000000000000000000000000"
+  plaintext_hex: "0000000000000000"
+  ciphertext_hex: "aee6361344a499ee"
+  source: "RECTANGLE ePrint 2014/084 Table 10"
+  verified: true
+  notes: "REC-128 全零密钥/明文。"

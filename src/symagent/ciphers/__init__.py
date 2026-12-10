@@ -5,31 +5,41 @@ from typing import Optional
 from .aes import AesCipher
 from .base import BlockCipher
 from .camellia import CamelliaCipher
+from .cham import ChamCipher
 from .des import DesCipher
 from .gift import GiftCipher
 from .hash import HashFunction
 from .hight import HightCipher
 from .lea import LeaCipher
+from .led import LedCipher
 from .present import PresentCipher
+from .prince import PrinceCipher
+from .rectangle import RectangleCipher
 from .simon import SimonCipher, simon_from_variant
 from .sm4 import Sm4Cipher
 from .speck import SpeckCipher, speck_from_variant
 from .stream import ChaCha20Cipher, Salsa20Cipher
 from .tea import TeaCipher
+from .twine import TwineCipher
 from .xtea import XteaCipher
 
 IMPLEMENTATIONS = {
     "present": PresentCipher,
+    "prince": PrinceCipher,
+    "rectangle": RectangleCipher,
     "speck": SpeckCipher,
     "simon": SimonCipher,
     "sm4": Sm4Cipher,
     "aes": AesCipher,
     "camellia": CamelliaCipher,
+    "cham": ChamCipher,
     "des": DesCipher,
     "gift": GiftCipher,
     "hight": HightCipher,
     "lea": LeaCipher,
+    "led": LedCipher,
     "tea": TeaCipher,
+    "twine": TwineCipher,
     "xtea": XteaCipher,
 }
 
@@ -59,6 +69,8 @@ def create_cipher(slug: str, key_hex: str, variant: Optional[str] = None,
         return simon_from_variant(variant, key)
     if slug not in IMPLEMENTATIONS:
         raise KeyError(f"no reference implementation for cipher '{slug}'")
+    if slug == "cham":
+        return IMPLEMENTATIONS[slug](key, variant)  # type: ignore[call-arg]
     return IMPLEMENTATIONS[slug](key)  # type: ignore[call-arg]
 
 
