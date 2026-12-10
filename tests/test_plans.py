@@ -107,6 +107,8 @@ def test_validate_plan_spec_rejects_impossible_combinations():
         {"type": "research", "cipher": "present", "max_rounds": 0},
         {"type": "research", "cipher": "gift", "method": "linear",
          "kind": "hull-lower-bound", "max_rounds": 5},
+        {"type": "research", "cipher": "gift", "method": "linear",
+         "claim_type": "hull-lower-bound", "max_rounds": 5},
         {"type": "hull", "cipher": "present", "rounds": 9},
         {"type": "sample", "cipher": "present", "rounds": 4,
          "input_diff": "00", "output_diff": "00"},

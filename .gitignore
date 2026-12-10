@@ -12,6 +12,7 @@ data/reports/*
 data/exports/*
 data/evidence/*
 data/contexts/*
+data/game-controller.json
 data/backups/*
 !data/backups/.gitkeep
 data/evidence-signing.key

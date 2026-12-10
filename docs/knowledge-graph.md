@@ -127,14 +127,14 @@ LLM 工具：`get_knowledge_graph`（见 `agent/tools.py`）。
 生成时间 2026-12-10：
 
 ```text
-nodes=686  edges=542  isolated=164  average_degree=1.58
-node_types: cipher 42, paper 230, attack 136, standard 38, experiment 57,
+nodes=691  edges=552  isolated=163  average_degree=1.598
+node_types: cipher 42, paper 230, attack 141, standard 38, experiment 57,
             plan 16, hypothesis 8, capability 18, component 15, variant 96, template 30
-edge_types: has_attack 136, reported_in 136, has_variant 96, targets 70,
+edge_types: has_attack 141, reported_in 141, has_variant 96, targets 70,
             defined_by 55, supports 18, implemented_by 11, has_component 15, produces 5
 ```
 
-164 个孤立节点主要是没有攻击出处的文献。它们仍然可以通过 FTS 检索到，只是还没有进入“provenance 图”。这本身就是一个可量化的 KB 缺口。
+163 个孤立节点主要是没有攻击出处的文献。它们仍然可以通过 FTS 检索到，只是还没有进入“provenance 图”。这本身就是一个可量化的 KB 缺口。
 
 ## 8. 局限与下一步
 

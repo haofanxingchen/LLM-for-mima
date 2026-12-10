@@ -668,12 +668,20 @@ def create_app() -> Flask:
     @app.route("/games/start", methods=["POST"])
     def game_start_page():
         try:
-            rounds = max(1, min(int(request.form.get("rounds") or 4), 12))
+            rounds = max(1, min(int(request.form.get("rounds") or 4), 32))
             budget = max(0, min(int(request.form.get("budget") or 2000), 100000))
             samples = max(1000, min(int(request.form.get("samples") or 30000), 500000))
             threshold = request.form.get("threshold")
+            key_bits = request.form.get("key_bits")
             result = game_lib.start(
-                get_db(), rounds=rounds, query_budget=budget, samples=samples,
+                get_db(),
+                game_type=request.form.get("game") or "differential",
+                cipher=request.form.get("cipher") or "gift",
+                rounds=rounds,
+                variant=request.form.get("variant") or None,
+                key_bits=int(key_bits) if key_bits else None,
+                trials=max(1, min(int(request.form.get("trials") or 20), 200)),
+                query_budget=budget, samples=samples,
                 threshold_log2=float(threshold) if threshold else None,
             )
             flash(f"挑战 #{result['id']} 已创建：GIFT-64 / {rounds} 轮，阈值 2^{result['threshold_log2']}",

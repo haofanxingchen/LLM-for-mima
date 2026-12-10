@@ -1,0 +1,88 @@
+attacks:
+- cipher_slug: aes
+  variant: null
+  attack_type: linear
+  model: single-key
+  distinguisher_rounds: 4
+  rounds_broken: null
+  total_rounds: null
+  time_log2: null
+  data_log2: null
+  memory_log2: null
+  probability_log2: null
+  source_slug: eprint-2026-1563
+  year: 2026
+  verified: true
+  notes: 'promoted from cand-20261210225254-001; quote: Notably, it enables the construction
+    of a linear distinguisher for 4-round AES, which is considered unattainable through
+    standard linear cryptanalysis.; review note: abstract-level verification 2026-12-10;
+    ePrint PDF returned 403, full-text check pending | verified at abstract level
+    2026-12-10'
+- cipher_slug: sha3
+  variant: SHA3-224
+  attack_type: near-collision
+  model: public-message
+  distinguisher_rounds: null
+  rounds_broken: 6
+  total_rounds: 24
+  time_log2: null
+  data_log2: null
+  memory_log2: null
+  probability_log2: null
+  source_slug: eprint-2026-2107
+  year: 2026
+  verified: true
+  notes: 'promoted from cand-20261210232515-002; quote: 以及 SHA3-224/256 的 6 轮近碰撞;
+    review note: abstract-level verification 2026-12-10; ePrint PDF returned 403,
+    full-text check pending | verified at abstract level 2026-12-10'
+- cipher_slug: sha3
+  variant: SHAKE256
+  attack_type: collision
+  model: public-message
+  distinguisher_rounds: null
+  rounds_broken: 4
+  total_rounds: 24
+  time_log2: null
+  data_log2: null
+  memory_log2: null
+  probability_log2: null
+  source_slug: eprint-2026-3041
+  year: 2026
+  verified: true
+  notes: 'promoted from cand-20261210232524-002; quote: 首次给出 4/5/6 轮 SHAKE256 碰撞;
+    review note: abstract-level verification 2026-12-10; ePrint PDF returned 403,
+    full-text check pending | verified at abstract level 2026-12-10'
+- cipher_slug: sha3
+  variant: SHA3-256
+  attack_type: near-collision
+  model: public-message
+  distinguisher_rounds: null
+  rounds_broken: 6
+  total_rounds: 24
+  time_log2: null
+  data_log2: null
+  memory_log2: null
+  probability_log2: null
+  source_slug: eprint-2026-2107
+  year: 2026
+  verified: true
+  notes: 'promoted from cand-20261210232540-001; quote: 以及 SHA3-224/256 的 6 轮近碰撞;
+    review note: abstract-level verification 2026-12-10; ePrint PDF returned 403,
+    full-text check pending | verified at abstract level 2026-12-10'
+- cipher_slug: sha3
+  variant: SHAKE256
+  attack_type: collision
+  model: public-message
+  distinguisher_rounds: null
+  rounds_broken: 5
+  total_rounds: 24
+  time_log2: null
+  data_log2: null
+  memory_log2: null
+  probability_log2: null
+  source_slug: eprint-2026-3041
+  year: 2026
+  verified: true
+  notes: 'promoted from cand-20261210232542-001; quote: 首次给出 4/5/6 轮 SHAKE256 碰撞;
+    review note: abstract-level verification 2026-12-10; ePrint PDF returned 403,
+    full-text check pending | verified at abstract level 2026-12-10'

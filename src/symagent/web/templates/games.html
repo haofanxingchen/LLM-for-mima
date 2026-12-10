@@ -9,7 +9,24 @@
 
 <div class="card">
   <form method="post" action="{{ url_for('game_start_page') }}" class="inline-form">
-    <label>轮数 <input name="rounds" type="number" min="1" max="12" value="4"></label>
+    <label>游戏
+      <select name="game">
+        <option value="differential">differential</option>
+        <option value="tkr">TKR（缩放 key）</option>
+        <option value="ind-cpa">IND-CPA</option>
+      </select>
+    </label>
+    <label>算法
+      <select name="cipher">
+        <option value="gift">GIFT-64</option>
+        <option value="present">PRESENT</option>
+        <option value="speck">SPECK</option>
+      </select>
+    </label>
+    <label>SPECK 变体 <input name="variant" placeholder="SPECK32/64" size="12"></label>
+    <label>轮数 <input name="rounds" type="number" min="1" max="32" value="4"></label>
+    <label>TKR key bits <input name="key_bits" type="number" min="8" max="24" placeholder="16" size="5"></label>
+    <label>IND trials <input name="trials" type="number" min="1" max="200" value="20" size="4"></label>
     <label>阈值 log2 <input name="threshold" placeholder="缺省 -4*rounds"></label>
     <label>查询预算 <input name="budget" type="number" min="0" max="100000" value="2000"></label>
     <label>验证样本 <input name="samples" type="number" min="1000" max="500000" value="30000"></label>

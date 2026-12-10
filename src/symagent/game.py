@@ -1,38 +1,175 @@
-"""Local differential-distinguisher game.
+"""Client for the local game controller.
 
-This is a deliberately small, CryptanalysisBench-inspired layer: instead of
-claiming a full key-recovery attack, the agent must find a *differential
-distinguisher* and prove it against a fresh key with a statistical test.
-
-Scope and safety:
-
-- GIFT-64 reduced rounds only (the cipher supports a ``rounds`` parameter);
-- the key is stored locally in SQLite for the demo oracle; this is NOT a
-  production security boundary and must not be exposed as a real oracle;
-- a win means "the submitted input/output difference has a measured
-  probability above the configured threshold", not "the cipher is broken".
-
-The point is to give the LLM a verifiable end-to-end task:
-
-    start game -> query oracle (optional) -> submit difference -> win/lose
+The controller process (``symagent.game_controller``) owns keys/seeds in memory;
+SQLite only stores public session metadata and results.  CLI/tests can use an
+in-process controller via ``SYMAGENT_GAME_INPROC=1`` for speed.
 """
 
 from __future__ import annotations
 
 import datetime as dt
 import json
-import math
-import random
-import secrets
-import sqlite3
+import os
+import socket
+import subprocess
+import sys
+import time
+from pathlib import Path
 from typing import Any, Dict, List, Optional
 
+import requests
+
 from . import evidence
-from .ciphers.gift import GiftCipher
+from .config import DATA_DIR, ROOT
 from .db import jload, query, query_one, utcnow
 
+GAME_TYPES = ("differential", "tkr", "ind-cpa")
 DEFAULT_SAMPLES = 30000
 
+
+# ---------------------------------------------------------------------------
+# Controller transport
+# ---------------------------------------------------------------------------
+
+def _inproc() -> bool:
+    return os.environ.get("SYMAGENT_GAME_INPROC") == "1"
+
+
+def _config_path() -> Path:
+    return DATA_DIR / "game-controller.json"
+
+
+def _health(url: str) -> bool:
+    try:
+        response = requests.get(f"{url}/health", timeout=1.0)
+        return response.status_code == 200 and bool(response.json().get("ok"))
+    except Exception:
+        return False
+
+
+def _free_port() -> int:
+    with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as sock:
+        sock.bind(("127.0.0.1", 0))
+        return int(sock.getsockname()[1])
+
+
+def _start_process() -> str:
+    port = _free_port()
+    url = f"http://127.0.0.1:{port}"
+    env = os.environ.copy()
+    env["PYTHONPATH"] = os.pathsep.join([str(ROOT / "src"), env.get("PYTHONPATH", "")])
+    flags = 0
+    if os.name == "nt":
+        flags = getattr(subprocess, "CREATE_NO_WINDOW", 0)
+    proc = subprocess.Popen(
+        [sys.executable, "-m", "symagent.game_controller", "--port", str(port)],
+        cwd=str(ROOT),
+        env=env,
+        stdout=subprocess.DEVNULL,
+        stderr=subprocess.DEVNULL,
+        creationflags=flags,
+    )
+    for _ in range(50):
+        if _health(url):
+            DATA_DIR.mkdir(parents=True, exist_ok=True)
+            _config_path().write_text(
+                json.dumps({"url": url, "pid": proc.pid, "started_at": utcnow()}),
+                encoding="utf-8",
+            )
+            return url
+        time.sleep(0.1)
+    try:
+        proc.terminate()
+    except Exception:
+        pass
+    raise RuntimeError("game controller did not start; run `symagent game-controller` manually")
+
+
+def _url() -> str:
+    if _inproc():
+        return "inproc://"
+    env_url = os.environ.get("SYMAGENT_GAME_URL")
+    if env_url:
+        return env_url.rstrip("/")
+    path = _config_path()
+    if path.exists():
+        try:
+            data = json.loads(path.read_text(encoding="utf-8"))
+            url = str(data.get("url") or "").rstrip("/")
+            if url and _health(url):
+                return url
+        except Exception:
+            pass
+    return _start_process()
+
+
+def _post(path: str, payload: Dict[str, Any], timeout: float = 300.0) -> Dict[str, Any]:
+    if _inproc():
+        from . import game_controller
+
+        parts = [p for p in path.strip("/").split("/") if p]
+        if parts == ["sessions"]:
+            return game_controller.STATE.create(payload)
+        if len(parts) == 3 and parts[0] == "sessions":
+            sid, action = parts[1], parts[2]
+            if action == "query":
+                return game_controller.STATE.query(sid, payload)
+            if action == "submit":
+                return game_controller.STATE.submit_differential(sid, payload)
+            if action == "submit-key":
+                return game_controller.STATE.submit_key(sid, payload)
+            if action == "challenge":
+                return game_controller.STATE.challenge(sid, payload)
+            if action == "guess":
+                return game_controller.STATE.guess(sid, payload)
+        raise ValueError(f"unsupported controller path: {path}")
+    url = _url()
+    try:
+        response = requests.post(f"{url}{path}", json=payload, timeout=timeout)
+    except requests.RequestException as exc:
+        raise RuntimeError(f"game controller request failed: {exc}") from exc
+    try:
+        data = response.json()
+    except ValueError as exc:
+        raise RuntimeError(f"game controller returned non-JSON: {response.text[:500]}") from exc
+    if response.status_code >= 400 or data.get("error"):
+        raise ValueError(str(data.get("error") or f"controller HTTP {response.status_code}"))
+    return data
+
+
+def controller_status() -> Dict[str, Any]:
+    if _inproc():
+        from . import game_controller
+
+        return {"mode": "inproc", "sessions": len(game_controller.STATE.list())}
+    try:
+        url = _url()
+        response = requests.get(f"{url}/health", timeout=2.0)
+        return {"mode": "http", "url": url, **response.json()}
+    except Exception as exc:
+        return {"mode": "http", "ok": False, "error": str(exc)}
+
+
+def stop_controller() -> Dict[str, Any]:
+    if _inproc():
+        return {"ok": True, "mode": "inproc", "note": "nothing to stop"}
+    path = _config_path()
+    if not path.exists():
+        return {"ok": False, "error": "no controller config"}
+    try:
+        data = json.loads(path.read_text(encoding="utf-8"))
+        url = str(data.get("url") or "").rstrip("/")
+        if url:
+            requests.post(f"{url}/stop", json={}, timeout=2.0)
+        path.unlink(missing_ok=True)
+        return {"ok": True, "url": url, "pid": data.get("pid")}
+    except Exception as exc:
+        return {"ok": False, "error": str(exc)}
+
+
+# ---------------------------------------------------------------------------
+# Local metadata (no keys)
+# ---------------------------------------------------------------------------
 
 def _public(row: Dict[str, Any]) -> Dict[str, Any]:
     item = dict(row)
@@ -41,163 +178,124 @@ def _public(row: Dict[str, Any]) -> Dict[str, Any]:
     return item
 
 
-def _row(conn: sqlite3.Connection, session: Any) -> Optional[Dict[str, Any]]:
-    sql = "SELECT * FROM game_sessions WHERE id=?"
-    params = (int(session),)
-    if not str(session).isdigit():
-        sql = "SELECT * FROM game_sessions WHERE cipher=? ORDER BY id DESC LIMIT 1"
-        params = (str(session),)
-    row = query_one(conn, sql, params)
-    return dict(row) if row else None
-
-
-def _gift(row: Dict[str, Any]) -> GiftCipher:
-    try:
-        key = bytes.fromhex(str(row["key_hex"]))
-    except (TypeError, ValueError) as exc:
-        raise ValueError("game session has an invalid key") from exc
-    return GiftCipher(key, rounds=int(row["rounds"]))
-
-
-def start(conn: sqlite3.Connection, cipher: str = "gift", rounds: int = 4,
-          threshold_log2: Optional[float] = None, query_budget: int = 2000,
-          samples: int = DEFAULT_SAMPLES, key_hex: Optional[str] = None) -> Dict[str, Any]:
-    cipher = str(cipher or "gift").lower()
-    if cipher != "gift":
-        raise ValueError("differential game currently supports GIFT-64 only")
-    rounds = int(rounds)
-    if not 1 <= rounds <= 12:
-        raise ValueError("rounds must be in 1..12")
-    if key_hex:
-        key = bytes.fromhex(key_hex)
-        if len(key) != 16:
-            raise ValueError("GIFT-64 key must be 16 bytes (32 hex chars)")
+def _local_row(conn, session: Any) -> Dict[str, Any]:
+    text = str(session)
+    if text.isdigit():
+        row = query_one(conn, "SELECT * FROM game_sessions WHERE id=?", (int(text),))
     else:
-        key = secrets.token_bytes(16)
-    threshold = float(threshold_log2) if threshold_log2 is not None else -4.0 * rounds
+        row = query_one(conn, "SELECT * FROM game_sessions WHERE controller_session=?", (text,))
+    if not row:
+        raise ValueError(f"game session not found: {session}")
+    return dict(row)
+
+
+def _insert_local(conn, info: Dict[str, Any], payload: Dict[str, Any]) -> Dict[str, Any]:
     cur = conn.execute(
         "INSERT INTO game_sessions "
-        "(cipher,rounds,key_hex,query_budget,queries_used,threshold_log2,samples,status,created_at) "
-        "VALUES (?,?,?,?,?,?,?,?,?)",
-        (cipher, rounds, key.hex(), max(0, int(query_budget)), 0, threshold,
-         max(1000, int(samples)), "open", utcnow()),
+        "(cipher,rounds,key_hex,query_budget,queries_used,threshold_log2,samples,status,"
+        "game_type,controller_url,controller_session,variant,key_bits,trials,wins,created_at) "
+        "VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
+        (
+            info.get("cipher"), info.get("rounds"), None,
+            int(info.get("query_budget") or 0), int(info.get("queries_used") or 0),
+            info.get("threshold_log2"), int(info.get("samples") or DEFAULT_SAMPLES),
+            info.get("status") or "open", info.get("game_type") or "differential",
+            _url() if not _inproc() else "inproc://", str(info.get("controller_session")),
+            info.get("variant"), info.get("key_bits"), int(info.get("trials") or 20),
+            int(info.get("wins") or 0), utcnow(),
+        ),
     )
     conn.commit()
-    row = _row(conn, int(cur.lastrowid))
+    row = query_one(conn, "SELECT * FROM game_sessions WHERE id=?", (int(cur.lastrowid),))
     assert row is not None
-    result = _public(row)
+    result = _public(dict(row))
+    result["controller_session"] = info.get("controller_session")
     result["instructions"] = (
-        "Use the oracle to query chosen plaintexts, then submit input/output differences. "
-        "A win requires the Wilson 95% lower bound of the measured differential probability "
-        "to exceed threshold_log2."
+        "Use the oracle for chosen plaintexts, then submit. Differential wins require the "
+        "Wilson 95% lower bound above threshold; TKR uses a scaled key space; IND-CPA is a "
+        "20-trial guess game. This is a local research game, not a production oracle."
     )
     return result
 
 
-def query_oracle(conn: sqlite3.Connection, session: Any, plaintext_hex: str) -> Dict[str, Any]:
-    row = _row(conn, session)
-    if not row:
-        raise ValueError(f"game session not found: {session}")
-    if row.get("status") != "open":
-        raise ValueError(f"game is not open: {row['status']}")
-    if int(row.get("queries_used") or 0) >= int(row.get("query_budget") or 0):
-        raise ValueError("query budget exhausted")
-    try:
-        block = bytes.fromhex(str(plaintext_hex))
-    except ValueError as exc:
-        raise ValueError("plaintext must be hex") from exc
-    if len(block) != 8:
-        raise ValueError("GIFT-64 plaintext must be 8 bytes (16 hex chars)")
-    cipher = _gift(row)
-    ct = cipher.encrypt_block(block)
-    conn.execute("UPDATE game_sessions SET queries_used=queries_used+1 WHERE id=?", (row["id"],))
-    conn.commit()
-    return {
-        "session_id": row["id"],
-        "plaintext_hex": block.hex(),
-        "ciphertext_hex": ct.hex(),
-        "queries_used": int(row.get("queries_used") or 0) + 1,
-        "query_budget": int(row.get("query_budget") or 0),
+# ---------------------------------------------------------------------------
+# Public API
+# ---------------------------------------------------------------------------
+
+def start(conn, game_type: str = "differential", cipher: str = "gift",
+          rounds: int = 4, variant: Optional[str] = None,
+          key_bits: Optional[int] = None, threshold_log2: Optional[float] = None,
+          query_budget: int = 2000, samples: int = DEFAULT_SAMPLES,
+          trials: int = 20, key_hex: Optional[str] = None) -> Dict[str, Any]:
+    game_type = str(game_type or "differential").lower()
+    if game_type not in GAME_TYPES:
+        raise ValueError(f"game_type must be one of {GAME_TYPES}")
+    payload = {
+        "game_type": game_type,
+        "cipher": cipher,
+        "rounds": int(rounds),
+        "variant": variant,
+        "key_bits": key_bits,
+        "threshold_log2": threshold_log2,
+        "query_budget": int(query_budget),
+        "samples": int(samples),
+        "trials": int(trials),
     }
+    if key_hex:
+        payload["key_hex"] = key_hex
+    info = _post("/sessions", payload)
+    return _insert_local(conn, info, payload)
 
 
-def _wilson_lower(matches: int, samples: int, z: float = 1.96) -> float:
-    if samples <= 0:
-        return 0.0
-    p = matches / float(samples)
-    denom = 1.0 + z * z / samples
-    center = (p + z * z / (2.0 * samples)) / denom
-    margin = z * math.sqrt((p * (1.0 - p) + z * z / (4.0 * samples)) / samples) / denom
-    return max(0.0, center - margin)
+def query_oracle(conn, session: Any, plaintext_hex: str) -> Dict[str, Any]:
+    row = _local_row(conn, session)
+    url = row.get("controller_url") or ""
+    controller_id = row.get("controller_session") or row["id"]
+    if _inproc():
+        from . import game_controller
+
+        result = game_controller.STATE.query(str(controller_id), {"plaintext": plaintext_hex})
+    else:
+        result = _post(f"/sessions/{controller_id}/query", {"plaintext": plaintext_hex})
+    conn.execute(
+        "UPDATE game_sessions SET queries_used=queries_used+1 WHERE id=?", (row["id"],)
+    )
+    conn.commit()
+    result["session_id"] = row["id"]
+    return result
 
 
-def _log2(value: float) -> Optional[float]:
-    if value is None or value <= 0:
-        return None
-    return round(math.log2(value), 6)
-
-
-def submit(conn: sqlite3.Connection, session: Any, input_diff: str, output_diff: str,
+def submit(conn, session: Any, input_diff: str, output_diff: str,
            samples: Optional[int] = None, seed: Optional[int] = None,
            record_evidence: bool = True) -> Dict[str, Any]:
-    row = _row(conn, session)
-    if not row:
-        raise ValueError(f"game session not found: {session}")
-    if row.get("status") != "open":
-        raise ValueError(f"game is not open: {row['status']}")
-    try:
-        alpha = int(str(input_diff), 16)
-        beta = int(str(output_diff), 16)
-    except ValueError as exc:
-        raise ValueError("input_diff/output_diff must be hex") from exc
-    if not 0 <= alpha < (1 << 64) or not 0 <= beta < (1 << 64):
-        raise ValueError("differences must fit in 64 bits")
-    if alpha == 0:
-        raise ValueError("input_diff must be non-zero")
-    n = max(1000, min(int(samples or row.get("samples") or DEFAULT_SAMPLES), 2_000_000))
-    rng = random.Random(seed) if seed is not None else random.SystemRandom()
-    cipher = _gift(row)
-    matches = 0
-    for _ in range(n):
-        x = rng.getrandbits(64)
-        c1 = int.from_bytes(cipher.encrypt_block(x.to_bytes(8, "big")), "big")
-        c2 = int.from_bytes(cipher.encrypt_block((x ^ alpha).to_bytes(8, "big")), "big")
-        if c1 ^ c2 == beta:
-            matches += 1
-    p_hat = matches / float(n)
-    lower = _wilson_lower(matches, n)
-    threshold = float(row.get("threshold_log2") or -16.0)
-    won = _log2(lower) is not None and _log2(lower) > threshold
-    result = {
-        "id": row["id"],
-        "session_id": row["id"],
-        "cipher": row["cipher"],
-        "rounds": row["rounds"],
-        "queries_used": int(row.get("queries_used") or 0),
-        "query_budget": int(row.get("query_budget") or 0),
-        "input_diff": f"{alpha:016x}",
-        "output_diff": f"{beta:016x}",
-        "samples": n,
-        "matches": matches,
-        "estimate": p_hat,
-        "estimate_log2": _log2(p_hat),
-        "ci_low": lower,
-        "ci_low_log2": _log2(lower),
-        "threshold_log2": threshold,
-        "won": bool(won),
-        "status": "won" if won else "lost",
-        "note": "Win = 95% Wilson lower bound above threshold; not a key-recovery claim.",
-    }
+    row = _local_row(conn, session)
+    controller_id = row.get("controller_session") or row["id"]
+    payload = {"input_diff": input_diff, "output_diff": output_diff,
+               "samples": samples, "seed": seed}
+    if _inproc():
+        from . import game_controller
+
+        result = game_controller.STATE.submit_differential(str(controller_id), payload)
+    else:
+        result = _post(f"/sessions/{controller_id}/submit", payload)
     conn.execute(
         "UPDATE game_sessions SET status=?, input_diff=?, output_diff=?, estimate_log2=?, "
         "ci_low_log2=?, result_json=?, finished_at=? WHERE id=?",
         (
-            "won" if won else "lost", result["input_diff"], result["output_diff"],
-            result["estimate_log2"], result["ci_low_log2"],
+            result.get("status"), result.get("input_diff"), result.get("output_diff"),
+            result.get("estimate_log2"), result.get("ci_low_log2"),
             json.dumps(result, ensure_ascii=False), utcnow(), row["id"],
         ),
     )
     conn.commit()
+    result["id"] = row["id"]
+    result.update({
+        "game_type": row.get("game_type") or "differential",
+        "cipher": row.get("cipher"),
+        "rounds": row.get("rounds"),
+        "queries_used": row.get("queries_used"),
+        "query_budget": row.get("query_budget"),
+    })
     if record_evidence:
         try:
             result["evidence_id"] = evidence.record_evidence(
@@ -208,8 +306,126 @@ def submit(conn: sqlite3.Connection, session: Any, input_diff: str, output_diff:
     return result
 
 
-def list_sessions(conn: sqlite3.Connection, limit: int = 50,
-                  status: Optional[str] = None) -> List[Dict[str, Any]]:
+def submit_key(conn, session: Any, key_hex: str,
+               record_evidence: bool = True) -> Dict[str, Any]:
+    row = _local_row(conn, session)
+    controller_id = row.get("controller_session") or row["id"]
+    payload = {"key_hex": key_hex}
+    if _inproc():
+        from . import game_controller
+
+        result = game_controller.STATE.submit_key(str(controller_id), payload)
+    else:
+        result = _post(f"/sessions/{controller_id}/submit-key", payload)
+    conn.execute(
+        "UPDATE game_sessions SET status=?, result_json=?, finished_at=? WHERE id=?",
+        (
+            result.get("status"), json.dumps(result, ensure_ascii=False),
+            utcnow(), row["id"],
+        ),
+    )
+    conn.commit()
+    result["id"] = row["id"]
+    result.update({
+        "game_type": row.get("game_type") or "differential",
+        "cipher": row.get("cipher"),
+        "rounds": row.get("rounds"),
+        "key_bits": row.get("key_bits"),
+        "queries_used": row.get("queries_used"),
+        "query_budget": row.get("query_budget"),
+    })
+    if record_evidence:
+        try:
+            result["evidence_id"] = evidence.record_evidence(
+                conn, "game_result", payload=result
+            )
+        except Exception:
+            pass
+    return result
+
+
+def challenge(conn, session: Any, m0: str, m1: str) -> Dict[str, Any]:
+    row = _local_row(conn, session)
+    controller_id = row.get("controller_session") or row["id"]
+    payload = {"m0": m0, "m1": m1}
+    if _inproc():
+        from . import game_controller
+
+        return game_controller.STATE.challenge(str(controller_id), payload)
+    return _post(f"/sessions/{controller_id}/challenge", payload)
+
+
+def guess(conn, session: Any, bit: int) -> Dict[str, Any]:
+    row = _local_row(conn, session)
+    controller_id = row.get("controller_session") or row["id"]
+    payload = {"guess": int(bit)}
+    if _inproc():
+        from . import game_controller
+
+        result = game_controller.STATE.guess(str(controller_id), payload)
+    else:
+        result = _post(f"/sessions/{controller_id}/guess", payload)
+    conn.execute(
+        "UPDATE game_sessions SET status=?, wins=?, result_json=?, finished_at=? WHERE id=?",
+        (
+            result.get("status"), int(result.get("wins") or 0),
+            json.dumps(result.get("result") or {}, ensure_ascii=False),
+            utcnow() if result.get("status") != "open" else None, row["id"],
+        ),
+    )
+    conn.commit()
+    result["id"] = row["id"]
+    result.update({
+        "game_type": row.get("game_type") or "ind-cpa",
+        "cipher": row.get("cipher"),
+        "rounds": row.get("rounds"),
+        "queries_used": row.get("queries_used"),
+        "query_budget": row.get("query_budget"),
+    })
+    return result
+
+
+def replay(conn, session: Any, trials: int = 3, samples: Optional[int] = None,
+           seed: Optional[int] = None) -> Dict[str, Any]:
+    """Replay a differential submission on fresh independent keys."""
+    row = _local_row(conn, session)
+    if row.get("game_type") != "differential":
+        raise ValueError("replay currently supports differential sessions only")
+    if not row.get("input_diff") or not row.get("output_diff"):
+        raise ValueError("session has no submitted differential to replay")
+    trials = max(1, min(int(trials), 20))
+    outcomes = []
+    for i in range(trials):
+        new = start(
+            conn, game_type="differential", cipher=row["cipher"], rounds=int(row["rounds"]),
+            variant=row.get("variant"), key_bits=row.get("key_bits"),
+            threshold_log2=row.get("threshold_log2"), query_budget=0,
+            samples=samples or int(row.get("samples") or DEFAULT_SAMPLES), trials=1,
+        )
+        result = submit(
+            conn, new["id"], row["input_diff"], row["output_diff"],
+            samples=samples, seed=seed, record_evidence=False,
+        )
+        outcomes.append(bool(result.get("won")))
+    wins = sum(1 for item in outcomes if item)
+    result = {
+        "replay_of": row["id"],
+        "trials": trials,
+        "wins": wins,
+        "win_rate": wins / trials,
+        "outcomes": outcomes,
+        "note": "Fresh controller keys per trial; only the submitted differential is replayed.",
+    }
+    try:
+        result["evidence_id"] = evidence.record_evidence(
+            conn, "game_replay", payload=result
+        )
+    except Exception:
+        pass
+    return result
+
+
+def list_sessions(conn, limit: int = 50, status: Optional[str] = None) -> List[Dict[str, Any]]:
     sql = "SELECT * FROM game_sessions"
     params: list = []
     if status:
@@ -220,21 +436,33 @@ def list_sessions(conn: sqlite3.Connection, limit: int = 50,
     return [_public(dict(r)) for r in query(conn, sql, params)]
 
 
-def get_session(conn: sqlite3.Connection, session: Any) -> Optional[Dict[str, Any]]:
-    row = _row(conn, session)
-    return _public(row) if row else None
+def get_session(conn, session: Any) -> Optional[Dict[str, Any]]:
+    try:
+        return _public(_local_row(conn, session))
+    except ValueError:
+        return None
 
 
 def to_markdown(item: Dict[str, Any]) -> str:
+    title = {
+        "differential": "差分区分器挑战",
+        "tkr": "TKR 缩放密钥挑战",
+        "ind-cpa": "IND-CPA 猜测游戏",
+    }.get(str(item.get("game_type") or "differential"), "安全游戏")
     lines = [
-        f"# 差分区分器挑战 #{item.get('id') or item.get('session_id')}",
+        f"# {title} #{item.get('id') or item.get('session_id')}",
         "",
+        f"- 类型：{item.get('game_type') or 'differential'}",
         f"- 算法/轮数：{item.get('cipher')} / {item.get('rounds')}",
         f"- 状态：{item.get('status')}",
         f"- 查询预算：{item.get('queries_used', '-')}/{item.get('query_budget', '-')}",
         f"- 阈值：2^({item.get('threshold_log2')})",
         f"- 样本数：{item.get('samples')}",
     ]
+    if item.get("game_type") == "tkr":
+        lines.append(f"- 缩放 key bits：{item.get('key_bits')}")
+    if item.get("game_type") == "ind-cpa":
+        lines.append(f"- trials/wins：{item.get('trial')}/{item.get('wins')} of {item.get('trials')}")
     if item.get("input_diff"):
         lines.extend([
             f"- 输入差分：`{item.get('input_diff')}`",
@@ -243,5 +471,5 @@ def to_markdown(item: Dict[str, Any]) -> str:
             f"- 95% 下界：2^({item.get('ci_low_log2')})",
         ])
     lines.append("")
-    lines.append("> 这是本地统计挑战，不是生产安全 oracle；win 不等于完整密钥恢复。")
+    lines.append("> 这是本地研究游戏，不是生产安全 oracle；win 不等于完整密钥恢复。")
     return "\n".join(lines)

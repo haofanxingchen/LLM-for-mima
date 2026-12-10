@@ -20,7 +20,7 @@ db:   D:\毕设相关\symagent\data\symagent.sqlite3
 ciphers        42
 standards      38
 papers         230
-attacks        136
+attacks        141（86 verified）
 code_templates 30
 test_vectors   112
 tasks          122
@@ -29,14 +29,15 @@ verified vectors 112
 
 backends: 5/17 available, 5 implemented
 validate: 0 errors, 2 warnings
-db-audit: integrity=ok fts=598/598 dup_titles=0 indexes=24/24
+db-audit: integrity=ok fts=603/603 dup_titles=0 indexes=24/24
 evidence: 113
 memory: 59 active / 14 retired（result/lesson/decision）
-graph: 686 nodes / 542 edges / 164 isolated
+graph: 691 nodes / 552 edges / 163 isolated
 gap flags: no_platform_experiment 37, no_capability 37, missing_probability 29
 scorecard: 68.72/100（KB 68.09 / 证据 73.21 / 广度 47.62 / LLM 核心 100）
 agent-eval: offline 8/8; live 4/4（DeepSeek deepseek-chat，2026-12-10）
-game: GIFT-64 4 轮差分挑战，已知特征 estimate=2^-11.55, lower=2^-12.43, threshold=2^-16, won
+agent-ablation: 5/5 模式 pass（baseline 31.8k / dump 45k / pack 21.5k / pack+memory 16.3k / +contract 25.9k）
+game: controller 独立进程；GIFT-64 4 轮差分已知特征 estimate=2^-11.55, lower=2^-12.43, won；支持 PRESENT/SPECK、TKR、IND-CPA
 latest experiment: #57 sm4-differential-hull-... 5 轮单 trail 下界 2^-12（hull 基础设施，非新攻击）
 ```
 
@@ -57,7 +58,7 @@ chcp 65001
 | 文献与方法论 | `kb/literature/` | 230 条；A–K 均有条目；新增 2023–2026 curated 文献、2024+ 回填草稿、重复别名表和 Crossref 元数据补全层 |
 | 算法与组件参数 | `kb/ciphers/` | 42 个算法、S 盒/变体/部分测试向量 |
 | 标准/规范 | `kb/standards/standards.yaml` | 38 条（FIPS/GB/ISO/RFC/3GPP/eSTREAM/设计规范） |
-| 最佳攻击基准 | `kb/benchmarks/collected.yaml` | 136 条；81 条已核验 |
+| 最佳攻击基准 | `kb/benchmarks/collected.yaml` + `promoted.yaml` | 141 条；86 条已核验 |
 | 自动化代码模板 | `kb/code/templates.yaml` | 30 条（新增 CASCADA/OCP/AI Scientist v2/PaperBench 等） |
 | 任务看板 | `kb/tasks.yaml` | 122 项 |
 
@@ -286,7 +287,8 @@ Best-of-N：`campaign-branch` 生成多个候选分支；失败自动尝试下�
 | 中英检索 | `kb/terms.yaml` + `kb.search` | `symagent find "差分"` | 术语别名扩展，中文查询召回英文文献 |
 | 评分卡 | `scorecard.py` | `symagent scorecard` | KB/证据/广度/LLM 核心四维就绪度 |
 | Agent 评测 | `evals.py` | `symagent agent-eval` | 8 项离线检查 + 4 个真实 LLM 任务；内存 DB 隔离 |
-| 差分挑战 | `game.py` | `symagent game-start/query/submit` | GIFT-64 hidden-key oracle + Wilson 统计验证；本地游戏 |
+| Agent 消融 | `ablation.py` | `symagent agent-ablation` | baseline/dump/pack/pack_memory/pack_memory_contract 五模式；pilot 5/5 |
+| 安全游戏 | `game.py` + `game_controller.py` | `symagent game-start/query/submit/...` | differential/TKR/IND-CPA；GIFT/PRESENT/SPECK；独立 controller，key 不落 DB |
 
 关键集成：
 
@@ -317,7 +319,7 @@ symagent/
 │  │  ├─ user.yaml               # 用户手动添加（首次添加时创建）
 │  │  ├─ inbox.yaml              # ePrint 自动采集草稿
 │  │  └─ github.yaml             # GitHub 仓库候选
-│  ├─ benchmarks/collected.yaml  # 136 条攻击记录
+│  ├─ benchmarks/collected.yaml  # 136 条攻击记录 + promoted.yaml（5 条提升）
 │  ├─ benchmarks/candidates.yaml # 待人工核验的抽取候选（不参与 ingest attacks）
 │  ├─ code/templates.yaml        # 30 个代码/工具模板
 │  ├─ terms.yaml                 # 中英术语/方法别名（检索扩展）
@@ -333,7 +335,9 @@ symagent/
 │  ├─ contracts.py               # 声明契约/证据门
 │  ├─ kb_extract.py              # 文献结构化抽取候选
 │  ├─ scorecard.py               # 研究就绪度评分卡
-│  ├─ web/                       # app, templates（含 /research）, static
+│  ├─ game.py / game_controller.py  # 安全游戏 client + 独立 controller
+│  ├─ ablation.py                # 上下文/记忆/契约消融
+│  ├─ web/                       # app, templates（/research,/candidates,/eval,/games）, static
 │  ├─ db.py / kb.py / cli.py     # 数据/知识库/CLI
 │  └─ mcp_server.py              # MCP stdio server
 ├─ data/
@@ -363,11 +367,13 @@ symagent/
 | `docs/agent-evaluation.md` | Agent 评测：离线/真实 LLM 任务、评分、实测发现与局限 |
 | `docs/agent-eval-offline.md` | 8/8 离线评测报告（生成） |
 | `docs/agent-eval-live.md` | 4/4 真实 LLM 评测报告（生成） |
-| `docs/differential-game.md` | GIFT-64 差分挑战：协议、命令、实测、安全边界、与 CryptanalysisBench 差距 |
+| `docs/agent-ablation.md` | 五模式消融：任务、指标、pilot 结果、边界 |
+| `docs/agent-ablation-pilot.md` | 消融 pilot 报告（生成） |
+| `docs/differential-game.md` | 安全游戏：differential/TKR/IND-CPA、controller、命令、实测、边界 |
 | `docs/research-gaps.md` | 缺口雷达（`symagent gaps` 生成） |
 | `docs/knowledge-graph-snapshot.md` | 图谱统计快照（`symagent graph --out` 生成） |
 | `docs/plan-coverage.md` | 老师 PDF 任务逐项覆盖对照 |
-| `docs/benchmark-report.md` | 136 条攻击记录汇总 |
+| `docs/benchmark-report.md` | 攻击记录汇总（collected + promoted，当前 141 条） |
 | `docs/verification-log.md` | 30+ 条重点攻击核验日志 |
 | `docs/standards.md` | 38 条标准/规范说明 |
 | `docs/sbox-report.md` | 9 个 S 盒逆表/DDT/LAT/DU |
@@ -418,7 +424,8 @@ chcp 65001
 .\scripts\dev.ps1 scorecard --out docs\scorecard.md
 .\scripts\dev.ps1 agent-eval --suite offline
 .\scripts\dev.ps1 agent-eval --suite live --limit 2
-.\scripts\dev.ps1 game-start --rounds 4 --threshold -16
+.\scripts\dev.ps1 agent-ablation --repeat 1 --out docs\agent-ablation-pilot.md
+.\scripts\dev.ps1 game-start --game differential --rounds 4 --threshold -16
 .\scripts\dev.ps1 game-query <id> 0000000000000000
 .\scripts\dev.ps1 game-submit <id> --input-diff ... --output-diff ... --samples 30000
 .\scripts\dev.ps1 kb-candidates --promote <id> --reason "..."
@@ -604,7 +611,7 @@ docs/related-platforms.md
   - Hash/置换：MD5、SHA-1、SHA-224/256、SHA-512/224/256、SM3、SHA3-256/384/512、Keccak-256、SHAKE128/256、Gimli、Xoodoo、PHOTON。
 - **S 盒**：9 个 S 盒的逆表/DDT/LAT/DU/非线性度/代数次数；
   - 修正 GIFT、RECTANGLE 的差分均匀性/线性偏差等 S 盒属性。
-- **攻击记录**：136 条，81 条 `verified=true`；
+- **攻击记录**：141 条，86 条 `verified=true`；
   - 重点核验见 `docs/verification-log.md`。
 - **标准**：38 条；GB/T 32907/32905/33133.1 已补官方链接。
 
@@ -636,7 +643,7 @@ docs/related-platforms.md
 - 知识图谱 164 个孤立文献节点（没有攻击出处/算法边），文献→算法边仍稀疏；
 - 上下文包是词法检索 + 结构化查询，不是向量语义检索；
 - 声明契约的文本扫描是否定感知的启发式，仍可能漏检/误检；
-- 文献抽取只做摘要级候选，未读全文；`candidates.yaml` 中 10 条候选，5 条 pending、5 条已标记为 attacks 重复（SHAKE128/SHA3-384/SHA3-512/SHAKE256 等）；
+- 文献抽取只做摘要级候选，未读全文；`candidates.yaml` 中 10 条候选，5 条已提升/核验（AES 4 轮线性、SHA3-224/256 6 轮近碰撞、SHAKE256 4/5 轮碰撞），5 条标记为 attacks 重复；
 - 尚未实现 CryptanalysisBench 式安全游戏（TKR/IND-CPA/CCA/forgery）；
 - 尚未实现 AlphaEvolve 式生成-评分-进化循环。
 
@@ -647,7 +654,7 @@ docs/related-platforms.md
 3. **文献抽取升级**：从摘要级升级到 PDF 全文分段；`kb-candidates --promote/--reject` 已可用，下一步加批量审核与去重；
 4. **ARX 精确 SAT/MILP 模型**：在现有模加差分概率 + beam search 基线上做最优搜索；
 5. **MILP 凸包 + OR-Tools**：在已有 CP-SAT 基础上补 MILP 凸包，做 PRESENT/AES 活跃 S 盒；
-6. **CryptanalysisBench 安全游戏适配**：已做 GIFT-64 差分区分器挑战（`game.py`）；下一步做 TKR/IND-CPA 的最小 game controller；
+6. **CryptanalysisBench 安全游戏适配**：已做独立 controller + differential/scaled TKR/IND-CPA（GIFT/PRESENT/SPECK）；下一步做容器化、认证与解谜策略盲测；
 7. **AlphaEvolve 式生成-评分-进化循环**：生成候选区分器程序 → 平台评分 → 保留最优；
 8. **多智能体角色分工**：literature scout / critic / writer，与现有 campaign/contract 结合；
 9. **在线智能体长任务**：DeepSeek 已接通，下一步做工具调用长任务与失败恢复；

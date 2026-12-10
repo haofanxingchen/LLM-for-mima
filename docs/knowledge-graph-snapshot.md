@@ -1,13 +1,13 @@
 # 知识图谱快照
 
-- 节点：686；边：542；孤立节点：164
-- 平均度：1.58
+- 节点：691；边：552；孤立节点：163
+- 平均度：1.598
 
 ## 节点类型
 
 | 类型 | 数量 |
 | --- | ---: |
-| attack | 136 |
+| attack | 141 |
 | capability | 18 |
 | cipher | 42 |
 | component | 15 |
@@ -24,12 +24,12 @@
 | 类型 | 数量 |
 | --- | ---: |
 | defined_by | 55 |
-| has_attack | 136 |
+| has_attack | 141 |
 | has_component | 15 |
 | has_variant | 96 |
 | implemented_by | 11 |
 | produces | 5 |
-| reported_in | 136 |
+| reported_in | 141 |
 | supports | 18 |
 | targets | 70 |
 
@@ -42,8 +42,8 @@
 | cipher:gift | cipher | 39 |
 | cipher:speck | cipher | 36 |
 | cipher:sm4 | cipher | 26 |
-| cipher:aes | cipher | 19 |
-| cipher:sha3 | cipher | 17 |
+| cipher:sha3 | cipher | 21 |
+| cipher:aes | cipher | 20 |
 | cipher:skinny | cipher | 16 |
 | cipher:trivium | cipher | 10 |
 | paper:chen2018linearhull | paper | 10 |

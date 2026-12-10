@@ -23,7 +23,10 @@ candidates:
   extraction_model: regex
   id: cand-20261210225254-001
   created_at: '2026-12-10T22:52:54'
-  review_status: pending
+  review_status: promoted
+  review_notes: abstract-level verification 2026-12-10; ePrint PDF returned 403, full-text
+    check pending
+  reviewed_at: '2026-12-10T23:54:37'
 - cipher_slug: sha3
   variant: SHAKE128
   attack_type: collision
@@ -73,7 +76,10 @@ candidates:
   extraction_model: deepseek-chat
   id: cand-20261210232515-002
   created_at: '2026-12-10T23:25:15'
-  review_status: pending
+  review_status: promoted
+  review_notes: abstract-level verification 2026-12-10; ePrint PDF returned 403, full-text
+    check pending
+  reviewed_at: '2026-12-10T23:54:37'
 - cipher_slug: sha3
   variant: SHA3-384
   attack_type: collision
@@ -123,7 +129,10 @@ candidates:
   extraction_model: deepseek-chat
   id: cand-20261210232524-002
   created_at: '2026-12-10T23:25:24'
-  review_status: pending
+  review_status: promoted
+  review_notes: abstract-level verification 2026-12-10; ePrint PDF returned 403, full-text
+    check pending
+  reviewed_at: '2026-12-10T23:54:37'
 - cipher_slug: sha3
   variant: SHAKE256
   attack_type: collision
@@ -173,7 +182,10 @@ candidates:
   extraction_model: deepseek-chat
   id: cand-20261210232540-001
   created_at: '2026-12-10T23:25:40'
-  review_status: pending
+  review_status: promoted
+  review_notes: abstract-level verification 2026-12-10; ePrint PDF returned 403, full-text
+    check pending
+  reviewed_at: '2026-12-10T23:54:37'
 - cipher_slug: sha3
   variant: SHAKE256
   attack_type: collision
@@ -196,7 +208,10 @@ candidates:
   extraction_model: deepseek-chat
   id: cand-20261210232542-001
   created_at: '2026-12-10T23:25:42'
-  review_status: pending
+  review_status: promoted
+  review_notes: abstract-level verification 2026-12-10; ePrint PDF returned 403, full-text
+    check pending
+  reviewed_at: '2026-12-10T23:54:37'
 - cipher_slug: sha3
   variant: SHA3-512
   attack_type: collision

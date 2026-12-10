@@ -6,7 +6,7 @@ import sys
 from pathlib import Path
 from typing import Any, Dict, Optional
 
-from . import autonomy, campaign, capabilities, contracts, coverage, db_audit, evals, evidence, explore, frontier, game, graph, health, kb, kb_extract, literature, memory, novelty, plans, review, scorecard, usage
+from . import ablation, autonomy, campaign, capabilities, contracts, coverage, db_audit, evals, evidence, explore, frontier, game, graph, health, kb, kb_extract, literature, memory, novelty, plans, review, scorecard, usage
 from .analysis.registry import methods, run_search
 from .ciphers import create_cipher, supported
 from .config import DB_PATH, ROOT, load_config
@@ -1142,11 +1142,12 @@ def cmd_game_start(args: argparse.Namespace) -> int:
     conn = _conn()
     try:
         result = game.start(
-            conn, cipher=args.cipher, rounds=args.rounds,
+            conn, game_type=args.game, cipher=args.cipher, rounds=args.rounds,
+            variant=args.variant, key_bits=args.key_bits,
             threshold_log2=args.threshold, query_budget=args.budget,
-            samples=args.samples, key_hex=args.key,
+            samples=args.samples, trials=args.trials, key_hex=args.key,
         )
-    except ValueError as exc:
+    except (ValueError, RuntimeError) as exc:
         print(f"error: {exc}", file=sys.stderr)
         return 1
     if args.json:
@@ -1154,7 +1155,13 @@ def cmd_game_start(args: argparse.Namespace) -> int:
     else:
         print(game.to_markdown(result))
         print(f"\nquery: symagent game-query {result['id']} <plaintext_hex>")
-        print(f"submit: symagent game-submit {result['id']} --input-diff ... --output-diff ...")
+        if args.game == "tkr":
+            print(f"submit: symagent game-submit-key {result['id']} --key <full_key_hex>")
+        elif args.game == "ind-cpa":
+            print(f"challenge: symagent game-challenge {result['id']} --m0 ... --m1 ...")
+            print(f"guess: symagent game-guess {result['id']} --bit 0/1")
+        else:
+            print(f"submit: symagent game-submit {result['id']} --input-diff ... --output-diff ...")
     return 0
 
 
@@ -1188,6 +1195,62 @@ def cmd_game_submit(args: argparse.Namespace) -> int:
     return 0 if result.get("won") else 2
 
 
+def cmd_game_submit_key(args: argparse.Namespace) -> int:
+    conn = _conn()
+    try:
+        result = game.submit_key(conn, args.session, args.key)
+    except (ValueError, RuntimeError) as exc:
+        print(f"error: {exc}", file=sys.stderr)
+        return 1
+    print(json.dumps(result, ensure_ascii=False, indent=2) if args.json else game.to_markdown(result))
+    return 0 if result.get("won") else 2
+
+
+def cmd_game_challenge(args: argparse.Namespace) -> int:
+    conn = _conn()
+    try:
+        result = game.challenge(conn, args.session, args.m0, args.m1)
+    except (ValueError, RuntimeError) as exc:
+        print(f"error: {exc}", file=sys.stderr)
+        return 1
+    print(json.dumps(result, ensure_ascii=False, indent=2))
+    return 0
+
+
+def cmd_game_guess(args: argparse.Namespace) -> int:
+    conn = _conn()
+    try:
+        result = game.guess(conn, args.session, args.bit)
+    except (ValueError, RuntimeError) as exc:
+        print(f"error: {exc}", file=sys.stderr)
+        return 1
+    print(json.dumps(result, ensure_ascii=False, indent=2))
+    return 0
+
+
+def cmd_game_replay(args: argparse.Namespace) -> int:
+    conn = _conn()
+    try:
+        result = game.replay(conn, args.session, trials=args.trials)
+    except (ValueError, RuntimeError) as exc:
+        print(f"error: {exc}", file=sys.stderr)
+        return 1
+    print(json.dumps(result, ensure_ascii=False, indent=2))
+    return 0 if result.get("wins", 0) == result.get("trials") else 2
+
+
+def cmd_game_controller(args: argparse.Namespace) -> int:
+    from .game_controller import run
+
+    run(port=args.port, host=args.host)
+    return 0
+
+
+def cmd_game_controller_stop(args: argparse.Namespace) -> int:
+    print(json.dumps(game.stop_controller(), ensure_ascii=False, indent=2))
+    return 0
+
+
 def cmd_game_list(args: argparse.Namespace) -> int:
     rows = game.list_sessions(_conn(), limit=args.limit, status=args.status)
     if args.json:
@@ -1209,6 +1272,30 @@ def cmd_game_show(args: argparse.Namespace) -> int:
         return 1
     print(json.dumps(row, ensure_ascii=False, indent=2) if args.json else game.to_markdown(row))
     return 0
+
+
+def cmd_agent_ablation(args: argparse.Namespace) -> int:
+    modes = [m.strip() for m in (args.modes or "").split(",") if m.strip()] or None
+    report = ablation.run(
+        modes=modes,
+        repeat=args.repeat,
+        max_tool_rounds=args.max_tool_rounds,
+        max_tokens=args.max_tokens,
+        max_seconds=args.max_seconds,
+    )
+    markdown = ablation.to_markdown(report)
+    if args.out:
+        Path(args.out).parent.mkdir(parents=True, exist_ok=True)
+        Path(args.out).write_text(markdown, encoding="utf-8")
+        print(f"wrote {args.out}")
+    if args.json_out:
+        Path(args.json_out).parent.mkdir(parents=True, exist_ok=True)
+        Path(args.json_out).write_text(
+            json.dumps(report, ensure_ascii=False, indent=2), encoding="utf-8"
+        )
+        print(f"wrote {args.json_out}")
+    print(markdown if not args.json else json.dumps(report, ensure_ascii=False, indent=2))
+    return 0 if all(r["status"] == "pass" for r in report["results"]) else 2
 
 
 def cmd_context(args: argparse.Namespace) -> int:
@@ -2136,14 +2223,18 @@ def build_parser() -> argparse.ArgumentParser:
     ae.add_argument("--json-out", default=None, help="写入 JSON 结果")
     ae.set_defaults(func=cmd_agent_eval)
 
-    gs = sub.add_parser("game-start", help="启动 GIFT-64 差分区分器挑战（本地 oracle）")
-    gs.add_argument("--cipher", default="gift")
+    gs = sub.add_parser("game-start", help="启动本地安全游戏（differential/TKR/IND-CPA）")
+    gs.add_argument("--game", choices=["differential", "tkr", "ind-cpa"], default="differential")
+    gs.add_argument("--cipher", choices=["gift", "present", "speck"], default="gift")
     gs.add_argument("--rounds", type=int, default=4)
+    gs.add_argument("--variant", default=None, help="SPECK 变体，例如 SPECK32/64")
+    gs.add_argument("--key-bits", type=int, default=None, help="TKR 缩放密钥空间，默认 16")
+    gs.add_argument("--trials", type=int, default=20, help="IND-CPA 轮数")
     gs.add_argument("--threshold", type=float, default=None,
                     help="胜率阈值 log2，例如 -16；缺省 -4*rounds")
     gs.add_argument("--budget", type=int, default=2000, help="oracle 查询预算")
     gs.add_argument("--samples", type=int, default=30000)
-    gs.add_argument("--key", default=None, help="仅用于可复现测试的固定 16 字节 hex key")
+    gs.add_argument("--key", default=None, help="仅用于可复现测试的固定 key hex")
     gs.add_argument("--json", action="store_true")
     gs.set_defaults(func=cmd_game_start)
 
@@ -2161,7 +2252,37 @@ def build_parser() -> argparse.ArgumentParser:
     gsubmit.add_argument("--json", action="store_true")
     gsubmit.set_defaults(func=cmd_game_submit)
 
-    gl = sub.add_parser("game-list", help="列出差分挑战会话")
+    gsk = sub.add_parser("game-submit-key", help="TKR 游戏：提交恢复的完整密钥")
+    gsk.add_argument("session")
+    gsk.add_argument("--key", required=True, help="完整密钥 hex")
+    gsk.add_argument("--json", action="store_true")
+    gsk.set_defaults(func=cmd_game_submit_key)
+
+    gc = sub.add_parser("game-challenge", help="IND-CPA 游戏：提交两个等长消息")
+    gc.add_argument("session")
+    gc.add_argument("--m0", required=True)
+    gc.add_argument("--m1", required=True)
+    gc.set_defaults(func=cmd_game_challenge)
+
+    gg = sub.add_parser("game-guess", help="IND-CPA 游戏：猜测 challenge 对应 m0/m1")
+    gg.add_argument("session")
+    gg.add_argument("--bit", type=int, choices=[0, 1], required=True)
+    gg.set_defaults(func=cmd_game_guess)
+
+    gr = sub.add_parser("game-replay", help="用新密钥重放差分提交 N 次")
+    gr.add_argument("session")
+    gr.add_argument("--trials", type=int, default=3)
+    gr.set_defaults(func=cmd_game_replay)
+
+    gctl = sub.add_parser("game-controller", help="前台运行本地游戏控制器")
+    gctl.add_argument("--port", type=int, default=0)
+    gctl.add_argument("--host", default="127.0.0.1")
+    gctl.set_defaults(func=cmd_game_controller)
+
+    gstop = sub.add_parser("game-controller-stop", help="停止自动启动的本地游戏控制器")
+    gstop.set_defaults(func=cmd_game_controller_stop)
+
+    gl = sub.add_parser("game-list", help="列出安全游戏会话")
     gl.add_argument("--status", default=None, choices=["open", "won", "lost"])
     gl.add_argument("--limit", type=int, default=20)
     gl.add_argument("--json", action="store_true")
@@ -2171,6 +2292,18 @@ def build_parser() -> argparse.ArgumentParser:
     gshow.add_argument("session")
     gshow.add_argument("--json", action="store_true")
     gshow.set_defaults(func=cmd_game_show)
+
+    ab = sub.add_parser("agent-ablation", help="上下文/记忆/契约消融（真实 LLM，独立内存 DB）")
+    ab.add_argument("--modes", default="baseline,dump,pack,pack_memory,pack_memory_contract",
+                    help="逗号分隔模式")
+    ab.add_argument("--repeat", type=int, default=1, help="每模式重复次数（1-5）")
+    ab.add_argument("--max-tool-rounds", type=int, default=8)
+    ab.add_argument("--max-tokens", type=int, default=80000)
+    ab.add_argument("--max-seconds", type=float, default=240.0)
+    ab.add_argument("--json", action="store_true")
+    ab.add_argument("--out", default=None)
+    ab.add_argument("--json-out", default=None)
+    ab.set_defaults(func=cmd_agent_ablation)
 
     ctx = sub.add_parser("context", help="为 LLM 生成预算受限的研究上下文包")
     ctx.add_argument("--cipher", default=None)

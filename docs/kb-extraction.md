@@ -143,21 +143,21 @@ LLM 工具：`extract_kb_record`（参数 `paper`/`query`/`engine`/`apply`）。
 
 ## 7. 当前示例
 
-已生成 10 条候选，其中 5 条 pending、5 条被 `--dedupe` 标记为已有 attacks 记录：
+已生成 10 条候选，其中 5 条已提升并核验（`promoted.yaml`），5 条被 `--dedupe` 标记为已有 attacks 记录：
 
 | 来源 | 内容 | 引擎 | 状态 |
 | --- | --- | --- | --- |
-| `eprint-2026-1563` | AES 4 轮线性区分器 | heuristic | pending |
+| `eprint-2026-1563` | AES 4 轮线性区分器 | heuristic | promoted / verified |
 | `eprint-2026-2107` | SHAKE128 6 轮碰撞（2^47.82） | llm | duplicate（attacks #25111） |
-| `eprint-2026-2107` | SHA3-224/256 6 轮近碰撞 | llm | pending |
+| `eprint-2026-2107` | SHA3-224/256 6 轮近碰撞 | llm | promoted / verified |
 | `eprint-2026-3041` | SHA3-384 5 轮碰撞 | llm | duplicate（attacks #25108） |
-| `eprint-2026-3041` | SHAKE256 4/6 轮碰撞 | llm | pending/duplicate |
+| `eprint-2026-3041` | SHAKE256 4/5/6 轮碰撞 | llm | 4/5 promoted / 6 duplicate |
 | `eprint-2026-3041` | SHA3-512 4 轮、SHAKE128 6 轮理论碰撞 | llm | duplicate |
 
 示例：
 
 ```text
-cand-20261210232515-001  sha3  SHAKE128  collision  6 轮  time_log2=47.82  pending
+cand-20261210232515-001  sha3  SHAKE128  collision  6 轮  time_log2=47.82  duplicate
 来源：eprint-2026-2107
 quote：给出 6 轮 SHAKE128 首个经典实用碰撞（d=160，约 2^47.82）
 ```

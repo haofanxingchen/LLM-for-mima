@@ -301,6 +301,14 @@ CREATE TABLE IF NOT EXISTS game_sessions (
     estimate_log2 REAL,
     ci_low_log2 REAL,
     result_json TEXT,
+    game_type TEXT DEFAULT 'differential',
+    controller_url TEXT,
+    controller_session TEXT,
+    variant TEXT,
+    key_bits INTEGER,
+    trials INTEGER DEFAULT 20,
+    wins INTEGER DEFAULT 0,
+    replay_of INTEGER,
     created_at TEXT DEFAULT CURRENT_TIMESTAMP,
     finished_at TEXT
 );
@@ -346,6 +354,19 @@ def _migrate(conn: sqlite3.Connection) -> None:
     vector_columns = {row[1] for row in conn.execute("PRAGMA table_info(test_vectors)")}
     if "counter" not in vector_columns:
         conn.execute("ALTER TABLE test_vectors ADD COLUMN counter INTEGER DEFAULT 0")
+    game_columns = {row[1] for row in conn.execute("PRAGMA table_info(game_sessions)")}
+    for name, ddl in (
+        ("game_type", "TEXT DEFAULT 'differential'"),
+        ("controller_url", "TEXT"),
+        ("controller_session", "TEXT"),
+        ("variant", "TEXT"),
+        ("key_bits", "INTEGER"),
+        ("trials", "INTEGER DEFAULT 20"),
+        ("wins", "INTEGER DEFAULT 0"),
+        ("replay_of", "INTEGER"),
+    ):
+        if name not in game_columns:
+            conn.execute(f"ALTER TABLE game_sessions ADD COLUMN {name} {ddl}")
     conn.commit()
 
 

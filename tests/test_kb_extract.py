@@ -121,12 +121,19 @@ def test_run_writes_candidates_but_never_verifies(tmp_path, monkeypatch):
     monkeypatch.setattr(evidence, "DATA_DIR", tmp_path / "data")
     conn = init_db(tmp_path / "extract.sqlite3")
     kb.ingest_all(conn)
+    conn.execute(
+        "INSERT INTO papers (slug,title,year,abstract,status) VALUES (?,?,?,?,?)",
+        ("test-led", "Test LED distinguisher", 2026,
+         "Notably, it enables a differential distinguisher for 4-round LED. "
+         "This sentence is only a unit-test fixture and not a paper claim.", "test"),
+    )
+    conn.commit()
     candidates = tmp_path / "candidates.yaml"
     report = tmp_path / "extract.md"
     before = conn.execute("SELECT COUNT(*) AS n FROM attacks").fetchone()["n"]
     result = kb_extract.run(
         conn,
-        paper="eprint-2026-1563",
+        paper="test-led",
         mode="heuristic",
         apply=True,
         out=str(report),

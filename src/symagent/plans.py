@@ -173,7 +173,11 @@ def validate_plan_spec(spec: Dict[str, Any]) -> Dict[str, Any]:
             raise ValueError(f"research cipher must be one of {sorted(RESEARCH_CIPHERS)}")
         if method not in RESEARCH_METHODS:
             raise ValueError(f"research method must be one of {sorted(RESEARCH_METHODS)}")
-        if "hull" in method or "hull" in str(spec.get("kind") or "").lower():
+        hull_markers = " ".join(
+            str(spec.get(key) or "")
+            for key in ("kind", "claim_type", "claim_contract", "verifier", "objective")
+        ).lower()
+        if "hull" in method or "hull" in hull_markers:
             raise ValueError(
                 "hull plans must use type=linear_hull or type=hull, not type=research"
             )

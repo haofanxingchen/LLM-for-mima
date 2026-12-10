@@ -82,26 +82,40 @@ def key_schedule(key: bytes) -> list[int]:
 class PresentCipher(BlockCipher):
     block_bytes = 8
 
-    def __init__(self, key: bytes):
+    def __init__(self, key: bytes, rounds: int | None = None):
         self.key_bytes = len(key)
         self.round_keys = key_schedule(key)
+        # ``rounds=None`` keeps the standard full cipher (31 full rounds +
+        # final key).  A positive value is a reduced-round variant used by
+        # games/teaching: exactly r addRoundKey-S-pLayer rounds, no final key.
+        self.rounds = None if rounds is None else max(1, min(int(rounds), 31))
 
     def encrypt_block(self, block: bytes) -> bytes:
         if len(block) != 8:
             raise ValueError("PRESENT block must be 8 bytes")
         state = int.from_bytes(block, "big")
-        for r in range(31):
-            state ^= self.round_keys[r]
-            state = p_layer(sbox_layer(state))
-        state ^= self.round_keys[31]
+        if self.rounds is None:
+            for r in range(31):
+                state ^= self.round_keys[r]
+                state = p_layer(sbox_layer(state))
+            state ^= self.round_keys[31]
+        else:
+            for r in range(self.rounds):
+                state ^= self.round_keys[r]
+                state = p_layer(sbox_layer(state))
         return state.to_bytes(8, "big")
 
     def decrypt_block(self, block: bytes) -> bytes:
         if len(block) != 8:
             raise ValueError("PRESENT block must be 8 bytes")
         state = int.from_bytes(block, "big")
-        state ^= self.round_keys[31]
-        for r in range(30, -1, -1):
-            state = sbox_layer_inv(p_layer_inv(state))
-            state ^= self.round_keys[r]
+        if self.rounds is None:
+            state ^= self.round_keys[31]
+            for r in range(30, -1, -1):
+                state = sbox_layer_inv(p_layer_inv(state))
+                state ^= self.round_keys[r]
+        else:
+            for r in range(self.rounds - 1, -1, -1):
+                state = sbox_layer_inv(p_layer_inv(state))
+                state ^= self.round_keys[r]
         return state.to_bytes(8, "big")

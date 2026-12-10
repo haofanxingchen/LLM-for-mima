@@ -125,6 +125,20 @@ live:    4/4 pass, 100.0, ~26s（DeepSeek deepseek-chat, 2026-12-10）
 
 live 评测还暴露并修复了两个真实平台 bug：`research + hull kind` 计划会被错误执行成单特征；`linear_hull` 计划中的 `method=linear-hull` 被校验器误拒。详见 `docs/agent-evaluation.md`。
 
+### 6.2.2 上下文消融
+
+`symagent agent-ablation` 固定模型/任务/预算，只改变初始上下文和工具：
+
+| 模式 | pass | tokens（pilot） | 初始字符 |
+| --- | ---: | ---: | ---: |
+| baseline | 1/1 | 31801 | 160 |
+| dump | 1/1 | 45000 | 14176 |
+| pack | 1/1 | 21515 | 5379 |
+| pack_memory | 1/1 | 16291 | 5551 |
+| pack_memory_contract | 1/1 | 25893 | 5625 |
+
+观察：全表 dump 的 token 约为知识包的 2 倍；记忆模式在小任务上 token 最低；契约模式多一次工具调用。该 pilot 只有 1 次/模式，不能当排行榜；正式实验应 3–5 次重复、10+ 任务。详见 `docs/agent-ablation.md`。
+
 ### 6.3 指标
 
 | 指标 | 定义 | 数据来源 |

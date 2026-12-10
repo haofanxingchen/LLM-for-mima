@@ -38,6 +38,7 @@ symagent cipher present
 | `get_research_memory(cipher, method, limit)` | 研究结果/教训/决策 |
 | `check_claim_contract(experiment, record)` | 声明契约/证据覆盖检查 |
 | `extract_kb_record(paper/query, engine, apply)` | 从论文摘要提出未核验攻击记录候选 |
+| `start_game` / `game_query` / `game_submit` / `game_submit_key` / `game_challenge` / `game_guess` / `game_replay` | 本地安全游戏（differential/TKR/IND-CPA） |
 | `finish(summary)` | 结束会话并给出总结 |
 
 配置示例（OpenCode MCP 配置，具体字段以当前版本为准）：

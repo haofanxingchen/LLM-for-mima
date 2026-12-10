@@ -13,23 +13,24 @@
 | `ciphers` | 42 |
 | `standards` | 38 |
 | `papers` | 230 |
-| `attacks` | 136 |
+| `attacks` | 141 |
 | `code_templates` | 30 |
 | `experiments` | 57 |
 | `runs` | 193 |
 | `results` | 382 |
 | `events` | 469 |
 | `plans` | 16 |
-| `evidence` | 110 |
-| `llm_usage` | 15 |
+| `evidence` | 113 |
+| `llm_usage` | 20 |
 | `research_memory` | 73 |
+| `game_sessions` | 0 |
 | `tasks` | 122 |
 | `test_vectors` | 112 |
 
 ## 健康检查
 
-- FTS：598 / 598（ok）
-- 索引：23 / 23
+- FTS：603 / 603（ok）
+- 索引：24 / 24
 - 论文别名：5 / 5 已解析
 - 论文标题重复组：0
 - 论文 URL 重复组：0

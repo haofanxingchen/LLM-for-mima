@@ -52,7 +52,7 @@ SYSTEM_PROMPT = """你是 SymAgent 的科研规划与执行智能体，服务对
 - workspace_script 计划：LLM 写 model.py，平台执行并要求 JSON 合同 `{ok, result, verification}`；
 - check_claim_contract：检查实验证据是否支撑声明；
 - extract_kb_record：从论文摘要提出未核验的攻击记录候选；
-- start_game / game_query / game_submit：GIFT-64 差分区分器挑战（本地 oracle + 统计验证）；
+- start_game / game_query / game_submit / game_submit_key：GIFT/PRESENT/SPECK 安全游戏（differential/TKR/IND-CPA）；
 - list_evidence / verify_evidence：查看和校验实验/计划的可复现证据。
 
 工作原则：
@@ -86,7 +86,10 @@ def _log(conn: sqlite3.Connection, role: str, message: str, payload: Optional[Di
 
 
 def run_agent(conn: sqlite3.Connection, goal: str, max_tool_rounds: int = 12,
-              max_tokens: int = 0, max_seconds: float = 0.0) -> Dict[str, Any]:
+              max_tokens: int = 0, max_seconds: float = 0.0,
+              system_prompt: Optional[str] = None,
+              initial_message: Optional[str] = None,
+              tools: Optional[List[Dict[str, Any]]] = None) -> Dict[str, Any]:
     cfg = load_config()
     llm_cfg = cfg["llm"]
     client = LLMClient(
@@ -95,9 +98,10 @@ def run_agent(conn: sqlite3.Connection, goal: str, max_tool_rounds: int = 12,
         model=llm_cfg.get("model", ""),
     )
     ctx = ToolContext(conn=conn)
+    tool_schemas = TOOL_SCHEMAS if tools is None else tools
     messages: List[Dict[str, Any]] = [
-        {"role": "system", "content": SYSTEM_PROMPT},
-        {"role": "user", "content": goal},
+        {"role": "system", "content": system_prompt or SYSTEM_PROMPT},
+        {"role": "user", "content": initial_message or goal},
     ]
     _log(conn, "agent", f"收到研究目标：{goal}")
     started = time.monotonic()
@@ -115,7 +119,7 @@ def run_agent(conn: sqlite3.Connection, goal: str, max_tool_rounds: int = 12,
             return {"status": "budget_exceeded", "summary": summary,
                     "tokens_used": tokens_used, "messages": messages}
         try:
-            data = client.chat(messages, tools=TOOL_SCHEMAS, temperature=float(llm_cfg.get("temperature", 0.1)))
+            data = client.chat(messages, tools=tool_schemas, temperature=float(llm_cfg.get("temperature", 0.1)))
         except LLMError as exc:
             _log(conn, "agent", f"LLM 调用失败：{exc}")
             return {"status": "llm_error", "summary": str(exc), "messages": messages}

@@ -25,6 +25,18 @@ def test_present_standard_vector():
     assert c.decrypt_hex("5579c1387b228445") == "00" * 8
 
 
+def test_present_reduced_rounds_roundtrip():
+    from symagent.ciphers.present import PresentCipher
+
+    c = PresentCipher(bytes.fromhex("00" * 10), rounds=4)
+    plaintext = "0123456789abcdef"
+    ciphertext = c.encrypt_hex(plaintext)
+    assert ciphertext != plaintext
+    assert c.decrypt_hex(ciphertext) == plaintext
+    # Full implementation remains unchanged.
+    assert create_cipher("present", "00" * 10).encrypt_hex("00" * 8) == "5579c1387b228445"
+
+
 def test_speck32_64_vector():
     c = create_cipher("speck", "1918111009080100", "SPECK32/64")
     assert c.encrypt_hex("6574694c") == "a86842f2"

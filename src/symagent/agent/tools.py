@@ -134,12 +134,16 @@ TOOL_SCHEMAS: List[Dict[str, Any]] = [
         "type": "function",
         "function": {
             "name": "start_game",
-            "description": "Start a local GIFT-64 differential-distinguisher challenge. The oracle hides the key; submit an input/output difference for statistical verification.",
+            "description": "Start a local security game (differential, scaled TKR, or IND-CPA) with a hidden-key oracle held by a separate controller process.",
             "parameters": {
                 "type": "object",
                 "properties": {
-                    "cipher": {"type": "string", "enum": ["gift"], "default": "gift"},
+                    "game_type": {"type": "string", "enum": ["differential", "tkr", "ind-cpa"], "default": "differential"},
+                    "cipher": {"type": "string", "enum": ["gift", "present", "speck"], "default": "gift"},
                     "rounds": {"type": "integer", "default": 4},
+                    "variant": {"type": "string", "description": "SPECK variant, e.g. SPECK32/64"},
+                    "key_bits": {"type": "integer", "description": "scaled TKR key space, default 16"},
+                    "trials": {"type": "integer", "default": 20},
                     "threshold_log2": {"type": "number", "description": "e.g. -16; default -4*rounds"},
                     "query_budget": {"type": "integer", "default": 2000},
                     "samples": {"type": "integer", "default": 30000},
@@ -176,6 +180,67 @@ TOOL_SCHEMAS: List[Dict[str, Any]] = [
                     "samples": {"type": "integer", "default": 30000},
                 },
                 "required": ["session", "input_diff", "output_diff"],
+            },
+        },
+    },
+    {
+        "type": "function",
+        "function": {
+            "name": "game_submit_key",
+            "description": "TKR game: submit a recovered full cipher key (scaled key space).",
+            "parameters": {
+                "type": "object",
+                "properties": {
+                    "session": {"type": "string"},
+                    "key_hex": {"type": "string"},
+                },
+                "required": ["session", "key_hex"],
+            },
+        },
+    },
+    {
+        "type": "function",
+        "function": {
+            "name": "game_challenge",
+            "description": "IND-CPA game: submit two equal-length messages and receive a challenge ciphertext.",
+            "parameters": {
+                "type": "object",
+                "properties": {
+                    "session": {"type": "string"},
+                    "m0": {"type": "string"},
+                    "m1": {"type": "string"},
+                },
+                "required": ["session", "m0", "m1"],
+            },
+        },
+    },
+    {
+        "type": "function",
+        "function": {
+            "name": "game_guess",
+            "description": "IND-CPA game: guess whether the challenge encrypts m0 (0) or m1 (1).",
+            "parameters": {
+                "type": "object",
+                "properties": {
+                    "session": {"type": "string"},
+                    "bit": {"type": "integer", "enum": [0, 1]},
+                },
+                "required": ["session", "bit"],
+            },
+        },
+    },
+    {
+        "type": "function",
+        "function": {
+            "name": "game_replay",
+            "description": "Replay a submitted differential on fresh independent keys and report the win rate.",
+            "parameters": {
+                "type": "object",
+                "properties": {
+                    "session": {"type": "string"},
+                    "trials": {"type": "integer", "default": 3},
+                },
+                "required": ["session"],
             },
         },
     },
@@ -666,14 +731,18 @@ def execute_tool(name: str, arguments: Dict[str, Any], ctx: ToolContext) -> Dict
         try:
             result = game.start(
                 ctx.conn,
+                game_type=arguments.get("game_type", "differential"),
                 cipher=arguments.get("cipher", "gift"),
                 rounds=int(arguments.get("rounds", 4)),
+                variant=arguments.get("variant"),
+                key_bits=arguments.get("key_bits"),
                 threshold_log2=arguments.get("threshold_log2"),
                 query_budget=int(arguments.get("query_budget", 2000)),
                 samples=int(arguments.get("samples", 30000)),
+                trials=int(arguments.get("trials", 20)),
             )
             return {"ok": True, "result": result}
-        except ValueError as exc:
+        except (ValueError, RuntimeError) as exc:
             return {"ok": False, "result": str(exc)}
     if name == "game_query":
         try:
@@ -692,6 +761,38 @@ def execute_tool(name: str, arguments: Dict[str, Any], ctx: ToolContext) -> Dict
             )
             return {"ok": bool(result.get("won")), "result": result}
         except ValueError as exc:
+            return {"ok": False, "result": str(exc)}
+    if name == "game_submit_key":
+        try:
+            result = game.submit_key(
+                ctx.conn, str(arguments["session"]), str(arguments["key_hex"])
+            )
+            return {"ok": bool(result.get("won")), "result": result}
+        except (ValueError, RuntimeError) as exc:
+            return {"ok": False, "result": str(exc)}
+    if name == "game_challenge":
+        try:
+            result = game.challenge(
+                ctx.conn, str(arguments["session"]),
+                str(arguments["m0"]), str(arguments["m1"]),
+            )
+            return {"ok": True, "result": result}
+        except (ValueError, RuntimeError) as exc:
+            return {"ok": False, "result": str(exc)}
+    if name == "game_guess":
+        try:
+            result = game.guess(ctx.conn, str(arguments["session"]), int(arguments["bit"]))
+            return {"ok": True, "result": result}
+        except (ValueError, RuntimeError) as exc:
+            return {"ok": False, "result": str(exc)}
+    if name == "game_replay":
+        try:
+            result = game.replay(
+                ctx.conn, str(arguments["session"]),
+                trials=int(arguments.get("trials", 3)),
+            )
+            return {"ok": bool(result.get("wins")), "result": result}
+        except (ValueError, RuntimeError) as exc:
             return {"ok": False, "result": str(exc)}
     if name == "search_differential":
         result = run_search(
