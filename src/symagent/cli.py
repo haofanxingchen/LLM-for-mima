@@ -6,7 +6,7 @@ import sys
 from pathlib import Path
 from typing import Any, Dict, Optional
 
-from . import autonomy, campaign, capabilities, coverage, db_audit, evidence, explore, frontier, kb, literature, novelty, plans, review, usage
+from . import autonomy, campaign, capabilities, coverage, db_audit, evidence, explore, frontier, health, kb, literature, novelty, plans, review, usage
 from .analysis.registry import methods, run_search
 from .ciphers import create_cipher, supported
 from .config import DB_PATH, ROOT, load_config
@@ -219,15 +219,68 @@ def cmd_inbox(args: argparse.Namespace) -> int:
 
 def cmd_validate(args: argparse.Namespace) -> int:
     conn = _conn()
-    warnings = kb.validate(conn)
-    errors = [w for w in warnings if w["level"] == "error"]
-    warns = [w for w in warnings if w["level"] == "warn"]
-    print(f"errors: {len(errors)}, warnings: {len(warns)}")
-    for w in warnings[: args.limit]:
-        print(f"[{w['level']}] {w['area']}: {w['message']}")
-    if len(warnings) > args.limit:
-        print(f"... {len(warnings) - args.limit} more")
-    return 1 if errors else 0
+    summary = health.validation_summary(conn)
+    areas = set(args.area or [])
+    items = [w for w in summary["items"] if not areas or w["area"] in areas]
+    errors = [w for w in items if w["level"] == "error"]
+    warns = [w for w in items if w["level"] == "warn"]
+    if args.json:
+        print(json.dumps({
+            "ok": not errors,
+            "errors": len(errors),
+            "warnings": len(warns),
+            "areas": sorted(areas) if areas else summary["areas"],
+            "items": items,
+            "groups": summary["groups"],
+        }, ensure_ascii=False, indent=2))
+    else:
+        print(f"errors: {len(errors)}, warnings: {len(warns)}")
+        for w in items[: args.limit]:
+            print(f"[{w['level']}] {w['area']}: {w['message']}")
+        if len(items) > args.limit:
+            print(f"... {len(items) - args.limit} more")
+    if errors:
+        return 1
+    return 1 if args.strict and warns else 0
+
+
+def cmd_doctor(args: argparse.Namespace) -> int:
+    conn = _conn()
+    audit = db_audit.audit(conn)
+    if args.fix:
+        db_audit.apply_safe_fixes(conn, fix_stale=True, fix_fts=True, optimize=True)
+        audit = db_audit.audit(conn)
+    data = health.report(conn)
+    if args.out:
+        out = Path(args.out)
+        out.parent.mkdir(parents=True, exist_ok=True)
+        out.write_text(health.to_markdown(data, audit=audit), encoding="utf-8")
+    if args.json:
+        payload = {"audit": audit, **data}
+        print(json.dumps(payload, ensure_ascii=False, indent=2))
+    else:
+        validation = data["validation"]
+        vector_data = data["vectors"]
+        vectors = vector_data["counts"]
+        print("SymAgent doctor")
+        print(f"  DB: integrity={audit['db']['integrity']} "
+              f"fts={audit['fts']['actual']}/{audit['fts']['expected']} "
+              f"indexes={audit['indexes']['present']}/{audit['indexes']['expected']}")
+        print(f"  validate: {validation['errors']} errors, {validation['warnings']} warnings")
+        print(f"  ciphers: {vectors['implemented']}/{vectors['ciphers']} implemented; "
+              f"{vectors['verified']} verified; "
+              f"{vectors['verified_vectors']}/{vectors['vectors']} vectors verified")
+        if vector_data["unimplemented"]:
+            names = ", ".join(c["slug"] for c in vector_data["unimplemented"][:12])
+            suffix = "" if len(vector_data["unimplemented"]) <= 12 else ", ..."
+            print(f"  unimplemented: {names}{suffix}")
+        for group in validation["groups"]:
+            print(f"    {group['area']}: {group['errors']} errors, {group['warnings']} warnings")
+        if args.out:
+            print(f"  wrote {args.out}")
+    if not data["ok"]:
+        return 2
+    return 1 if args.strict and data["validation"]["warnings"] else 0
 
 
 def cmd_frontier(args: argparse.Namespace) -> int:
@@ -1664,6 +1717,13 @@ def build_parser() -> argparse.ArgumentParser:
     dbk.add_argument("--out", default=None, help="备份路径；缺省 data/backups/symagent-*.sqlite3")
     dbk.set_defaults(func=cmd_db_backup)
 
+    doc = sub.add_parser("doctor", help="综合体检：DB、validate、测试向量覆盖")
+    doc.add_argument("--json", action="store_true")
+    doc.add_argument("--strict", action="store_true", help="有 warning 时返回非零")
+    doc.add_argument("--fix", action="store_true", help="执行 DB 安全维护")
+    doc.add_argument("--out", default=None, help="写入 Markdown，例如 docs/validation.md")
+    doc.set_defaults(func=cmd_doctor)
+
     sub.add_parser("backends", help="查看外部求解器/平台后端是否可用").set_defaults(func=cmd_backends)
 
     f = sub.add_parser("find", aliases=["search-kb"], help="全文检索知识库（FTS5）")
@@ -1674,6 +1734,10 @@ def build_parser() -> argparse.ArgumentParser:
 
     v = sub.add_parser("validate", help="检查知识库数据质量（缺失来源、重复、空轮数）")
     v.add_argument("--limit", type=int, default=40)
+    v.add_argument("--json", action="store_true")
+    v.add_argument("--strict", action="store_true", help="有 warning 时返回非零")
+    v.add_argument("--area", action="append", default=None,
+                   help="只看某个区域，例如 attacks/ciphers/standards；可重复")
     v.set_defaults(func=cmd_validate)
 
     ib = sub.add_parser("inbox", help="列出待分类的文献草稿")

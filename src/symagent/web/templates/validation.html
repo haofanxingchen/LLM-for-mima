@@ -1,0 +1,75 @@
+{% extends "base.html" %}
+{% block title %}{{ platform_name }} · 验证与覆盖{% endblock %}
+{% block content %}
+<h1>验证与测试向量覆盖</h1>
+<p class="muted">
+  把“知识库一致性”和“算法实现/测试向量覆盖”分开看。25 个未实现算法不再被当作数据错误。
+  <a href="{{ url_for('api_validation') }}">JSON API</a>
+</p>
+
+{% set counts = report.vectors.counts %}
+<div class="grid cols-4">
+  <div class="card stat"><div class="value">{{ report.validation.errors }}</div><div class="label">validate errors</div><div class="hint">{{ report.validation.warnings }} warnings</div></div>
+  <div class="card stat"><div class="value">{{ counts.implemented }}/{{ counts.ciphers }}</div><div class="label">已实现算法</div><div class="hint">{{ counts.unimplemented }} 个未实现</div></div>
+  <div class="card stat"><div class="value">{{ counts.verified }}</div><div class="label">已核验算法</div><div class="hint">{{ counts.vectors }} 组向量</div></div>
+  <div class="card stat"><div class="value">{{ counts.verified_vectors }}/{{ counts.vectors }}</div><div class="label">已验证向量</div><div class="hint">{{ counts.partial }} 个 partial</div></div>
+</div>
+
+<h2>validate 分组</h2>
+{% if report.validation.groups %}
+<div class="table-wrap">
+  <table>
+    <thead><tr><th>区域</th><th>errors</th><th>warnings</th></tr></thead>
+    <tbody>
+    {% for group in report.validation.groups %}
+      <tr>
+        <td><code>{{ group.area }}</code></td>
+        <td>{{ group.errors }}</td>
+        <td>{{ group.warnings }}</td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% else %}
+<div class="card"><p>没有 validate warning。</p></div>
+{% endif %}
+
+<h2>测试向量覆盖</h2>
+<div class="table-wrap">
+  <table>
+    <thead><tr><th>算法</th><th>名称</th><th>实现</th><th>向量</th><th>已验证</th><th>状态</th></tr></thead>
+    <tbody>
+    {% for cipher in report.vectors.ciphers %}
+      <tr>
+        <td><code>{{ cipher.slug }}</code></td>
+        <td>{{ cipher.name }}</td>
+        <td>{{ 'Y' if cipher.implemented else 'N' }}</td>
+        <td>{{ cipher.vectors }}</td>
+        <td>{{ cipher.verified }}</td>
+        <td>
+          <span class="badge {{ 'good' if cipher.status == 'verified' else ('warn' if cipher.status in ('partial', 'missing_vectors') else 'info') }}">{{ cipher.status }}</span>
+        </td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+
+<h2>未实现算法</h2>
+{% if report.vectors.unimplemented %}
+<p class="muted">
+  {% for cipher in report.vectors.unimplemented %}<code>{{ cipher.slug }}</code>{% if not loop.last %} · {% endif %}{% endfor %}
+</p>
+{% else %}
+<p class="muted">全部算法都有参考实现。</p>
+{% endif %}
+
+<h2>运行</h2>
+<div class="card">
+  <pre>symagent doctor
+symagent doctor --strict
+symagent validate --json --area ciphers
+symagent verify</pre>
+</div>
+{% endblock %}

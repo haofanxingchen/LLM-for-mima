@@ -1,0 +1,23 @@
+from symagent import health, kb
+from symagent.db import init_db
+
+
+def test_health_report_separates_validation_and_vectors(tmp_path):
+    conn = init_db(tmp_path / "health.sqlite3")
+    kb.ingest_all(conn)
+    data = health.report(conn)
+    assert data["validation"]["errors"] == 0
+    assert data["validation"]["warnings"] > 0
+    assert any(group["area"] == "ciphers" for group in data["validation"]["groups"])
+    counts = data["vectors"]["counts"]
+    assert counts["ciphers"] == 42
+    assert counts["implemented"] >= 15
+    assert counts["vectors"] == 50
+    assert counts["verified_vectors"] == 50
+    assert any(c["slug"] == "alzette" for c in data["vectors"]["unimplemented"])
+    present = next(c for c in data["vectors"]["ciphers"] if c["slug"] == "present")
+    assert present["status"] == "verified"
+    markdown = health.to_markdown(data)
+    assert "验证与覆盖报告" in markdown
+    assert "`present`" in markdown
+    conn.close()

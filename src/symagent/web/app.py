@@ -5,7 +5,7 @@ from typing import Any, Dict
 
 from flask import Flask, abort, flash, g, jsonify, redirect, render_template, request, url_for
 
-from .. import campaign as campaign_lib, capabilities, coverage as coverage_lib, db_audit as db_audit_lib, evidence as evidence_lib, kb, literature as literature_lib, novelty as novelty_lib, plans as plans_lib, review as review_lib, usage as usage_lib
+from .. import campaign as campaign_lib, capabilities, coverage as coverage_lib, db_audit as db_audit_lib, evidence as evidence_lib, health as health_lib, kb, literature as literature_lib, novelty as novelty_lib, plans as plans_lib, review as review_lib, usage as usage_lib
 from ..analysis.registry import methods
 from ..config import ROOT, load_config
 from ..db import connect, init_db, jload, query
@@ -513,6 +513,15 @@ def create_app() -> Flask:
         for row in rows:
             grouped.setdefault(row.get("module") or "other", []).append(row)
         return render_template("tasks.html", grouped=grouped, total=len(rows))
+
+    @app.route("/validation")
+    def validation_page():
+        report = health_lib.report(get_db())
+        return render_template("validation.html", report=report)
+
+    @app.route("/api/validation")
+    def api_validation():
+        return jsonify(health_lib.report(get_db()))
 
     @app.route("/db-audit")
     def db_audit_page():

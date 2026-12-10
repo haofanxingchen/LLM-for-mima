@@ -60,6 +60,8 @@ chcp 65001
 symagent db-audit
 symagent db-audit --fix-indexes --fix-stale --fix-fts --optimize --vacuum
 symagent db-backup
+symagent doctor --out docs/validation.md
+symagent doctor --strict
 ```
 
 审计内容：SQLite integrity/foreign_key_check、FTS 文档数、缺失索引、论文标题/URL 重复、
@@ -255,7 +257,7 @@ Best-of-N：`campaign-branch` 生成多个候选分支；失败自动尝试下�
 ### 3.5 交互层
 
 - **CLI**：`symagent`（见第 5 节）
-- **Web**：Flask 面板 `/`、`/ciphers`、`/standards`、`/literature`、`/coverage`、`/db-audit`、`/benchmarks`、`/experiments`、`/plans`、`/evidence`、`/evidence/<id>`、`/usage`、`/tasks`、`/search`、`/plan`
+- **Web**：Flask 面板 `/`、`/ciphers`、`/standards`、`/literature`、`/coverage`、`/db-audit`、`/validation`、`/benchmarks`、`/experiments`、`/plans`、`/evidence`、`/evidence/<id>`、`/usage`、`/tasks`、`/search`、`/plan`
 - **FTS5 检索**：`search_docs` 虚表，trigram + LIKE 回退
 - **Datasette**：`symagent datasette`，SQL 探索/facets/CSV
 - **MCP**：`symagent mcp`，供 OpenCode/Codex 调用
@@ -320,6 +322,7 @@ symagent/
 | `docs/kb-update.md` | 手动加论文、官方 API 自动更新、历史回填、定时任务 |
 | `docs/kb-coverage.md` | `symagent coverage` 生成的年度/方向覆盖与近年缺口报告 |
 | `docs/db-audit.md` | `symagent db-audit` 生成的数据库完整性/重复/FTS/索引审计 |
+| `docs/validation.md` | `symagent doctor` 生成的 validate 分组与测试向量覆盖报告 |
 | `docs/frontier.md` | `symagent frontier` 生成的最新方向文献雷达 |
 | `docs/frontier-notes.md` | 对 2026 前沿的解读、重复风险与差异化建议 |
 | `docs/exploration-plan.md` | 跨方向迁移假设、KB 空白、在线风险与 pilot 结果 |
@@ -350,6 +353,7 @@ chcp 65001
 .\scripts\dev.ps1 status          # 交接巡检
 .\scripts\dev.ps1 db-audit        # DB 完整性/重复/孤儿/FTS/索引审计
 .\scripts\dev.ps1 db-backup       # 在线备份 SQLite
+.\scripts\dev.ps1 doctor --out docs\validation.md  # DB + validate + 测试向量覆盖
 .\scripts\dev.ps1 init            # 初始化 DB + 导入 KB
 .\scripts\dev.ps1 verify          # 50 组测试向量
 .\scripts\dev.ps1 demo            # 导入 + 校验 + PRESENT 实验
