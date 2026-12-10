@@ -1,0 +1,96 @@
+# Bilingual / method alias table used by `symagent find` and the Web search.
+#
+# The KB is mostly English (paper titles/abstracts) while the UI and thesis are
+# Chinese.  These aliases let a Chinese query retrieve English records (and vice
+# versa) without pretending to be a semantic embedding index.
+terms:
+  - canonical: differential
+    zh: 差分
+    aliases: [differential cryptanalysis, differential attack, differential characteristic, 差分分析, 差分特征]
+  - canonical: linear
+    zh: 线性
+    aliases: [linear cryptanalysis, linear attack, linear hull, 线性分析, 线性特征]
+  - canonical: differential-linear
+    zh: 差分线性
+    aliases: [differential-linear cryptanalysis, differential linear, 差分-线性]
+  - canonical: impossible-differential
+    zh: 不可能差分
+    aliases: [impossible differential, impossible-differential cryptanalysis]
+  - canonical: integral
+    zh: 积分
+    aliases: [integral cryptanalysis, integral distinguisher, square attack, 积分分析]
+  - canonical: boomerang
+    zh: 回旋镖
+    aliases: [boomerang attack, boomerang distinguisher, 回旋镖攻击]
+  - canonical: rectangle
+    zh: 矩形
+    aliases: [rectangle attack, rectangle distinguisher]
+  - canonical: meet-in-the-middle
+    zh: 中间相遇
+    aliases: [meet in the middle, mitm, 中间相遇攻击]
+  - canonical: key-recovery
+    zh: 密钥恢复
+    aliases: [key recovery, key-recovery attack, 密钥恢复攻击]
+  - canonical: related-key
+    zh: 相关密钥
+    aliases: [related key, related-key attack, 相关密钥攻击]
+  - canonical: clustering
+    zh: 聚类
+    aliases: [hull, trail clustering, differential hull, linear hull, 聚类效应, 聚类下界]
+  - canonical: distinguisher
+    zh: 区分器
+    aliases: [distinguisher, distinguishers, 区分器]
+  - canonical: sbox
+    zh: S盒
+    aliases: [s-box, s box, substitution box, S盒, 替换盒]
+  - canonical: test-vector
+    zh: 测试向量
+    aliases: [test vector, test vectors, 测试向量]
+  - canonical: block-cipher
+    zh: 分组密码
+    aliases: [block cipher, block ciphers, 分组密码]
+  - canonical: stream-cipher
+    zh: 流密码
+    aliases: [stream cipher, stream ciphers, 流密码]
+  - canonical: hash
+    zh: 哈希
+    aliases: [hash function, hash functions, 哈希函数, 散列]
+  - canonical: collision
+    zh: 碰撞
+    aliases: [collision attack, collision resistance, 碰撞攻击]
+  - canonical: preimage
+    zh: 原像
+    aliases: [preimage attack, second preimage, 原像攻击, 第二原像]
+  - canonical: active-sbox
+    zh: 活跃S盒
+    aliases: [active s-box, active sboxes, 活跃S盒]
+  - canonical: milp
+    zh: 混合整数规划
+    aliases: [mixed integer linear programming, 混合整数线性规划]
+  - canonical: sat
+    zh: 可满足性
+    aliases: [boolean satisfiability, sat solver, 可满足性求解]
+  - canonical: smt
+    zh: 可满足性模理论
+    aliases: [satisfiability modulo theories, smt solver]
+  - canonical: cp-sat
+    zh: 约束规划
+    aliases: [constraint programming, cpsat, or-tools, 约束规划]
+  - canonical: arx
+    zh: ARX
+    aliases: [add rotate xor, arx cipher, 模加旋转异或]
+  - canonical: neural
+    zh: 神经
+    aliases: [neural distinguisher, neural cryptanalysis, deep learning, 神经区分器]
+  - canonical: side-channel
+    zh: 侧信道
+    aliases: [side channel, side-channel analysis, sca, 侧信道分析]
+  - canonical: fault
+    zh: 故障
+    aliases: [fault attack, fault injection, 故障攻击]
+  - canonical: algebraic
+    zh: 代数
+    aliases: [algebraic attack, algebraic cryptanalysis, 代数攻击]
+  - canonical: cube
+    zh: 立方
+    aliases: [cube attack, cube cryptanalysis, 立方攻击]

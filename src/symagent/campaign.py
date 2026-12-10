@@ -21,11 +21,12 @@ from typing import Any, Dict, List, Optional
 
 import yaml
 
-from . import capabilities, evidence, kb, novelty, plans, review, usage
+from . import capabilities, contracts, evidence, kb, memory, novelty, plans, review, usage
 from .agent.llm import LLMClient, LLMError
 from .ciphers import supported
 from .config import KB_DIR, load_config
 from .db import init_db, query
+from .research import context as context_lib
 from .research import pipeline
 
 STORE = KB_DIR / "exploration" / "campaigns.yaml"
@@ -34,11 +35,13 @@ CAMPAIGN_PROMPT = """你是 SymAgent 的研究主任（research director）。
 你只输出 JSON，不输出 Markdown。你要把一个研究目标拆成 2-4 个可被平台执行的步骤。
 
 硬约束：
+- 先读 context.knowledge_pack：它包含算法档案、已验证基准、缺口雷达、近期实验、研究记忆、文献/标准/模板与声明契约。不要把未核验记录当作事实。
 - 只能使用 context.capabilities 中 status=implemented/implemented-heuristic 的 cipher+method+engine 组合；不要假设未列出的模型已经实现。
 - 不得声称“首次/新颖”；novelty 只能写“需查文献确认”。
+- 不要重复 context.research_memory 中已经失败/超时/覆盖的配置，除非明确给出不同参数与理由。
 - 只能用平台已实现的能力：
   research: {type, cipher(present/gift/simon/sm4/speck), method(differential/linear), max_rounds(1..12), engine(auto/sat/cpsat/smt/milp/arx-dp-beam), timeout}
-  hull: {type, cipher(present/gift/simon), rounds(1..8), max_trails(1..50), timeout}
+  hull: {type, cipher(present/gift/simon/sm4), rounds(1..8), max_trails(1..50), timeout}
   linear_hull: {type, cipher(present/gift), rounds(1..8), max_trails(1..50), timeout}
   sample: {type, cipher:gift, rounds(1..12), input_diff, output_diff, samples}
   needs_model: {type:needs_model, model_to_build:"..."}
@@ -124,6 +127,7 @@ REFLECT_PROMPT = """你是 SymAgent 的研究主任。根据刚执行的计划�
     "stop_condition": "..."
   }
 }
+如果 claim_contract.verdict=fail，必须把它写成“证据不足/需补检查”，不能写成功。
 如果结果失败，优先判断是模型问题、参数问题还是文献已覆盖；不要为了继续而继续。"""
 
 
@@ -337,11 +341,19 @@ def _context(conn: sqlite3.Connection, goal: str) -> Dict[str, Any]:
             f"ORDER BY year DESC LIMIT 6",
             params,
         )
+    knowledge_pack = ""
+    try:
+        pack = context_lib.build(conn, goal=goal, budget_chars=10000)
+        knowledge_pack = str(pack.get("markdown") or "")
+    except Exception:
+        knowledge_pack = ""
     return {
         "goal": goal,
         "supported_ciphers": sorted(supported()),
         "capabilities": capabilities.matrix(),
         "capability_plan_types": capabilities.supported_plan_types(),
+        "knowledge_pack": knowledge_pack,
+        "research_memory": memory.list_memory(conn, limit=10),
         "paper_abstracts": [
             {"title": r["title"], "year": r["year"], "venue": r["venue"],
              "url": r["url"], "abstract": (r["abstract"] or "")[:1200]}
@@ -610,6 +622,7 @@ def _next_plan(conn: sqlite3.Connection, campaign: Dict[str, Any]) -> Optional[D
 def _reflect(conn: sqlite3.Connection, campaign: Dict[str, Any], plan: Dict[str, Any],
              result: Dict[str, Any], novelty_result: Optional[Dict[str, Any]],
              review_result: Optional[Dict[str, Any]] = None,
+             contract_result: Optional[Dict[str, Any]] = None,
              timeout: float = 120.0, budget_tokens: int = 6000) -> Optional[Dict[str, Any]]:
     cfg = load_config()
     llm = cfg.get("llm", {})
@@ -633,6 +646,7 @@ def _reflect(conn: sqlite3.Connection, campaign: Dict[str, Any], plan: Dict[str,
         "result": result,
         "novelty": novelty_result,
         "reviewer": review_result,
+        "claim_contract": contract_result,
     }
     client = LLMClient(llm.get("base_url", ""), llm.get("api_key", ""),
                        llm.get("model", ""), timeout=int(timeout))
@@ -813,6 +827,7 @@ def run_step(conn: sqlite3.Connection, ident: str, autonomous: bool = False,
         )
     novelty_result = None
     review_result = None
+    contract_result = None
     plan_after = plans.get_plan(conn, str(plan["id"])) or {}
     exp_id = plan_after.get("experiment_id")
     if exp_id:
@@ -820,6 +835,10 @@ def run_step(conn: sqlite3.Connection, ident: str, autonomous: bool = False,
             novelty_result = novelty.scan(conn, str(exp_id))
         except Exception as exc:
             novelty_result = {"ok": False, "error": str(exc)}
+        try:
+            contract_result = contracts.check_experiment(conn, str(exp_id), record=True)
+        except Exception as exc:
+            contract_result = {"ok": False, "verdict": "unknown", "error": str(exc)}
         if with_review:
             try:
                 review_result = review.review_experiment(
@@ -828,8 +847,15 @@ def run_step(conn: sqlite3.Connection, ident: str, autonomous: bool = False,
                 )
             except Exception as exc:
                 review_result = {"ok": False, "error": str(exc)}
+        # Distil the new experiment into research memory before reflection so
+        # the LLM sees the lesson even if this campaign stops here.
+        try:
+            memory.sync_experiments(conn, limit=100)
+        except Exception:
+            pass
     reflection = _reflect(conn, campaign, plan, result, novelty_result,
                           review_result=review_result,
+                          contract_result=contract_result,
                           timeout=timeout, budget_tokens=budget_tokens)
     if reflection and reflection.get("next_step"):
         try:
@@ -857,6 +883,10 @@ def run_step(conn: sqlite3.Connection, ident: str, autonomous: bool = False,
             reflection["created_plan_id"] = row["id"]
         except Exception as exc:
             reflection["rejected_next_step"] = str(exc)
+    try:
+        memory.record_campaign_decision(conn, campaign["slug"], reflection, int(plan["id"]))
+    except Exception:
+        pass
     campaign["history"].append({
         "time": dt.datetime.now().isoformat(timespec="seconds"),
         "plan_id": plan["id"],
@@ -865,6 +895,7 @@ def run_step(conn: sqlite3.Connection, ident: str, autonomous: bool = False,
         "ok": result.get("ok"),
         "novelty_risk": (novelty_result or {}).get("novelty_risk"),
         "review_verdict": (review_result or {}).get("verdict"),
+        "contract_verdict": (contract_result or {}).get("verdict"),
         "branch_group": branch_meta.get("branch_group") if branch_meta else None,
         "skipped_siblings": skipped_siblings,
         "reflection": reflection,
@@ -879,7 +910,8 @@ def run_step(conn: sqlite3.Connection, ident: str, autonomous: bool = False,
     _save([campaign if c["slug"] == campaign["slug"] else c for c in items])
     return {"ok": bool(result.get("ok")), "campaign": campaign, "plan": plan,
             "result": result, "novelty": novelty_result,
-            "review": review_result, "reflection": reflection,
+            "review": review_result, "contract": contract_result,
+            "reflection": reflection,
             "branch_group": branch_meta.get("branch_group") if branch_meta else None,
             "skipped_siblings": skipped_siblings}
 

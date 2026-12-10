@@ -5,10 +5,11 @@ from typing import Any, Dict
 
 from flask import Flask, abort, flash, g, jsonify, redirect, render_template, request, url_for
 
-from .. import campaign as campaign_lib, capabilities, coverage as coverage_lib, db_audit as db_audit_lib, evidence as evidence_lib, health as health_lib, kb, literature as literature_lib, novelty as novelty_lib, plans as plans_lib, review as review_lib, usage as usage_lib
+from .. import campaign as campaign_lib, capabilities, contracts, coverage as coverage_lib, db_audit as db_audit_lib, evidence as evidence_lib, graph as graph_lib, health as health_lib, kb, literature as literature_lib, memory as memory_lib, novelty as novelty_lib, plans as plans_lib, review as review_lib, scorecard as scorecard_lib, usage as usage_lib
 from ..analysis.registry import methods
 from ..config import ROOT, load_config
 from ..db import connect, init_db, jload, query
+from ..research import context as context_lib
 from ..research import pipeline
 
 
@@ -504,6 +505,111 @@ def create_app() -> Flask:
                 limit=int(request.args.get("limit", 20)),
             )
         )
+
+    @app.route("/research")
+    def research_page():
+        conn = get_db()
+        cipher = (request.args.get("cipher") or "").strip() or None
+        method = (request.args.get("method") or "").strip() or None
+        goal = (request.args.get("goal") or "").strip() or None
+        try:
+            budget = max(3000, min(int(request.args.get("budget") or 12000), 40000))
+        except ValueError:
+            budget = 12000
+        pack = context_lib.build(conn, cipher=cipher, method=method, goal=goal, budget_chars=budget)
+        cipher = pack.get("cipher")
+        method = pack.get("method")
+        gap_report = graph_lib.gaps(conn, cipher=cipher) if cipher else graph_lib.gaps(conn)
+        gap_item = (gap_report.get("items") or [None])[0]
+        focus = graph_lib.focus(conn, f"cipher:{cipher}", depth=1, max_nodes=60) if cipher else None
+        memories = memory_lib.relevant(conn, cipher, method, limit=12)
+        contract = contracts.contract_for(method or "differential", cipher)
+        return render_template(
+            "research.html",
+            pack=pack,
+            cipher=cipher,
+            method=method or "",
+            goal=goal or "",
+            budget=budget,
+            gap_report=gap_report,
+            gap_item=gap_item,
+            focus=focus,
+            focus_text=graph_lib.focus_text(focus) if focus else "",
+            memories=memories,
+            contract=contract,
+            memory_stats=memory_lib.stats(conn),
+        )
+
+    @app.route("/api/research/context")
+    def api_research_context():
+        conn = get_db()
+        pack = context_lib.build(
+            conn,
+            cipher=request.args.get("cipher"),
+            method=request.args.get("method"),
+            goal=request.args.get("goal"),
+            budget_chars=int(request.args.get("budget", 12000)),
+        )
+        return jsonify(pack)
+
+    @app.route("/api/graph")
+    def api_graph():
+        conn = get_db()
+        focus = request.args.get("focus")
+        if focus:
+            return jsonify(graph_lib.focus(
+                conn, focus,
+                depth=int(request.args.get("depth", 2)),
+                max_nodes=int(request.args.get("max_nodes", 100)),
+                include_evidence=request.args.get("evidence", "0") == "1",
+            ))
+        return jsonify(graph_lib.build_dict(conn, include_evidence=request.args.get("evidence", "0") == "1"))
+
+    @app.route("/api/graph/gaps")
+    def api_graph_gaps():
+        return jsonify(graph_lib.gaps(get_db(), cipher=request.args.get("cipher")))
+
+    @app.route("/api/scorecard")
+    def api_scorecard():
+        return jsonify(scorecard_lib.build(get_db()))
+
+    @app.route("/api/memory")
+    def api_memory():
+        return jsonify(memory_lib.list_memory(
+            get_db(),
+            cipher=request.args.get("cipher"),
+            method=request.args.get("method"),
+            kind=request.args.get("kind"),
+            limit=int(request.args.get("limit", 50)),
+        ))
+
+    @app.route("/api/memory/sync", methods=["POST"])
+    def api_memory_sync():
+        conn = get_db()
+        return jsonify({
+            "experiments": memory_lib.sync_experiments(conn),
+            "plans": memory_lib.sync_plans(conn),
+            "stats": memory_lib.stats(conn),
+        })
+
+    @app.route("/api/contract/<ident>")
+    def api_contract(ident: str):
+        try:
+            return jsonify(contracts.check_experiment(get_db(), ident))
+        except ValueError as exc:
+            return jsonify({"error": str(exc)}), 404
+
+    @app.route("/api/graph/mermaid")
+    def api_graph_mermaid():
+        result = graph_lib.focus(
+            get_db(),
+            request.args.get("focus", ""),
+            depth=int(request.args.get("depth", 2)),
+            max_nodes=int(request.args.get("max_nodes", 80)),
+        )
+        from flask import Response
+
+        return Response(graph_lib.to_mermaid(result), mimetype="text/plain; charset=utf-8")
 
     @app.route("/tasks")
     def tasks():

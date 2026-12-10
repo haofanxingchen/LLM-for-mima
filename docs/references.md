@@ -43,6 +43,8 @@
 | --- | --- | --- |
 | CryptanalysisBench | <https://github.com/ethz-spylab/cryptanalysis-benchmark> | NeurIPS 2026，用安全游戏评测 LLM 智能体密码分析能力 |
 | KryptoPilot | <https://arxiv.org/abs/2601.09129> | 知识增强的 LLM 密码利用智能体 |
+| DKG | <https://eprint.iacr.org/2026/2838> | 双层知识图谱 + LLM 抽取 + 闭环侧信道密钥恢复 |
+| MechCrypto | <https://eprint.iacr.org/2026/3050> | 任务契约 + 类型化 provenance + 独立验证门 |
 | AlphaEvolve | <https://deepmind.google/blog/alphaevolve-a-gemini-powered-coding-agent-for-designing-advanced-algorithms/> | LLM 进化式编码智能体；ePrint 2025/2161 用于 PHILOX/THREEFRY 区分器 |
 | ACTS | <https://arxiv.org/abs/2609.26893> | LLM 密码识别基准 |
 | The AI Scientist | <https://github.com/SakanaAI/AI-Scientist> | 端到端自动科研流水线 |

@@ -44,6 +44,8 @@ INDEX_NAMES = [
     "idx_evidence_experiment",
     "idx_evidence_plan",
     "idx_llm_usage_created",
+    "idx_memory_cipher",
+    "idx_memory_kind",
 ]
 
 COUNT_TABLES = [
@@ -59,6 +61,7 @@ COUNT_TABLES = [
     "plans",
     "evidence",
     "llm_usage",
+    "research_memory",
     "tasks",
     "test_vectors",
 ]

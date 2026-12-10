@@ -11,6 +11,7 @@ symagent review 49
 审稿输入：
 
 - 实验状态、轮数、best_result、benchmark_comparison；
+- `claim_contract` 的 verdict/checks/allowed_claims/unsupported_phrases；
 - experiment_bundle / novelty_scan / reproduction_check 等证据；
 - 本地 KB 与文献检索结果。
 
@@ -62,6 +63,7 @@ novelty = 1
 ## 3. 审稿规则
 
 - `partial`/`timeout`/`no_result` 不算成功；
+- `claim_contract.verdict=fail` 不能 accept，只能 revise/reject；
 - `low novelty risk` 不是新颖性证明；
 - 必须区分 characteristic / differential / hull / key recovery；
 - 没有独立复核/证据链不能 accept；

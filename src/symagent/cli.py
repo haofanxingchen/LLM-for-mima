@@ -6,11 +6,12 @@ import sys
 from pathlib import Path
 from typing import Any, Dict, Optional
 
-from . import autonomy, campaign, capabilities, coverage, db_audit, evidence, explore, frontier, health, kb, literature, novelty, plans, review, usage
+from . import autonomy, campaign, capabilities, contracts, coverage, db_audit, evidence, explore, frontier, graph, health, kb, kb_extract, literature, memory, novelty, plans, review, scorecard, usage
 from .analysis.registry import methods, run_search
 from .ciphers import create_cipher, supported
 from .config import DB_PATH, ROOT, load_config
 from .db import init_db, jload, query, query_one
+from .research import context as context_lib
 from .research import pipeline
 
 
@@ -1009,6 +1010,208 @@ def cmd_capabilities(args: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_graph(args: argparse.Namespace) -> int:
+    conn = _conn()
+    if args.gaps:
+        report = graph.gaps(conn, cipher=args.cipher)
+        markdown = graph.gaps_markdown(report)
+        if args.out:
+            Path(args.out).parent.mkdir(parents=True, exist_ok=True)
+            Path(args.out).write_text(markdown, encoding="utf-8")
+            print(f"wrote {args.out}")
+        if args.json:
+            print(json.dumps(report, ensure_ascii=False, indent=2))
+        else:
+            for row in report["items"][: max(1, args.limit)]:
+                flags = ", ".join(f["id"] for f in row["flags"])
+                print(f"{row['cipher']:12} score={row['score']:>2}  "
+                      f"attacks={row['verified_attacks']}/{row['total_attacks']}  "
+                      f"best_exp={(row.get('best_experiment') or {}).get('rounds', '-'):>4}  {flags}")
+        return 0
+    if args.focus:
+        result = graph.focus(conn, args.focus, depth=args.depth,
+                             max_nodes=args.max_nodes, include_evidence=args.evidence)
+        if args.json:
+            print(json.dumps(result, ensure_ascii=False, indent=2))
+        elif args.mermaid:
+            print(graph.to_mermaid(result, max_nodes=args.max_nodes))
+        else:
+            print(graph.focus_text(result))
+        if args.out:
+            text = graph.focus_text(result) + "\n\n```mermaid\n" + graph.to_mermaid(result) + "\n```\n"
+            Path(args.out).parent.mkdir(parents=True, exist_ok=True)
+            Path(args.out).write_text(text, encoding="utf-8")
+            print(f"\nwrote {args.out}")
+        return 0
+    report = graph.build_dict(conn, include_evidence=args.evidence)
+    if args.out:
+        Path(args.out).parent.mkdir(parents=True, exist_ok=True)
+        Path(args.out).write_text(graph.graph_markdown(report), encoding="utf-8")
+        print(f"wrote {args.out}")
+    if args.json:
+        print(json.dumps(report, ensure_ascii=False, indent=2))
+    else:
+        s = report["stats"]
+        print(f"nodes={s['nodes']} edges={s['edges']} isolated={s['isolated']} "
+              f"avg_degree={s['average_degree']}")
+        print("node_types:", json.dumps(s["node_types"], ensure_ascii=False))
+        print("edge_types:", json.dumps(s["edge_types"], ensure_ascii=False))
+    return 0
+
+
+def cmd_gaps(args: argparse.Namespace) -> int:
+    conn = _conn()
+    report = graph.gaps(conn, cipher=args.cipher)
+    markdown = graph.gaps_markdown(report)
+    if args.out:
+        Path(args.out).parent.mkdir(parents=True, exist_ok=True)
+        Path(args.out).write_text(markdown, encoding="utf-8")
+        print(f"wrote {args.out}")
+    if args.json:
+        print(json.dumps(report, ensure_ascii=False, indent=2))
+        return 0
+    print(f"算法数：{report['total']}；缺口分布：{json.dumps(report['summary']['flag_counts'], ensure_ascii=False)}")
+    print("")
+    print(f"{'算法':12} {'分数':>4} {'核验攻击':>8} {'公开轮':>6} {'平台轮':>6}  主要缺口")
+    print("-" * 100)
+    for item in report["items"][: args.limit]:
+        best_exp = (item.get("best_experiment") or {}).get("rounds", "-")
+        flags = ", ".join(f["id"] for f in item["flags"]) or "-"
+        print(f"{item['cipher']:12} {item['score']:>4} "
+              f"{str(item['verified_attacks']) + '/' + str(item['total_attacks']):>8} "
+              f"{str(item.get('best_known_rounds') if item.get('best_known_rounds') is not None else '-'):>6} "
+              f"{str(best_exp):>6}  {flags}")
+    return 0
+
+
+def cmd_scorecard(args: argparse.Namespace) -> int:
+    conn = _conn()
+    report = scorecard.build(conn, include_graph=not args.no_graph)
+    markdown = scorecard.to_markdown(report)
+    if args.out:
+        Path(args.out).parent.mkdir(parents=True, exist_ok=True)
+        Path(args.out).write_text(markdown, encoding="utf-8")
+        print(f"wrote {args.out}")
+    if args.json:
+        print(json.dumps(report, ensure_ascii=False, indent=2))
+    else:
+        print(markdown)
+    return 0
+
+
+def cmd_context(args: argparse.Namespace) -> int:
+    conn = _conn()
+    pack = context_lib.build(
+        conn,
+        cipher=args.cipher,
+        method=args.method,
+        goal=args.goal,
+        budget_chars=args.budget,
+    )
+    if args.out:
+        path = context_lib.write(pack, args.out)
+        print(f"wrote {path}")
+    if args.json:
+        print(json.dumps(pack, ensure_ascii=False, indent=2))
+    else:
+        print(pack["markdown"])
+    return 0
+
+
+def cmd_memory(args: argparse.Namespace) -> int:
+    conn = _conn()
+    if args.sync:
+        print(json.dumps(memory.sync_experiments(conn), ensure_ascii=False, indent=2))
+        print(json.dumps(memory.sync_plans(conn), ensure_ascii=False, indent=2))
+    if args.retire:
+        print(json.dumps(memory.retire(conn, args.retire, args.reason or ""), ensure_ascii=False, indent=2))
+        return 0
+    rows = memory.list_memory(conn, cipher=args.cipher, method=args.method,
+                              kind=args.kind, limit=args.limit)
+    if args.out:
+        Path(args.out).parent.mkdir(parents=True, exist_ok=True)
+        Path(args.out).write_text(memory.markdown(rows), encoding="utf-8")
+        print(f"wrote {args.out}")
+    if args.json:
+        print(json.dumps(rows, ensure_ascii=False, indent=2))
+    else:
+        print(memory.markdown(rows))
+    return 0
+
+
+def cmd_memory_sync(args: argparse.Namespace) -> int:
+    conn = _conn()
+    result = {
+        "experiments": memory.sync_experiments(conn, limit=args.limit),
+        "plans": memory.sync_plans(conn, limit=args.limit),
+        "stats": memory.stats(conn),
+    }
+    print(json.dumps(result, ensure_ascii=False, indent=2))
+    return 0
+
+
+def cmd_contract_check(args: argparse.Namespace) -> int:
+    conn = _conn()
+    try:
+        result = contracts.check_experiment(conn, args.experiment, record=args.record)
+    except ValueError as exc:
+        print(f"error: {exc}", file=sys.stderr)
+        return 1
+    if args.out:
+        Path(args.out).parent.mkdir(parents=True, exist_ok=True)
+        Path(args.out).write_text(contracts.to_markdown(result), encoding="utf-8")
+        print(f"wrote {args.out}")
+    if args.json:
+        print(json.dumps(result, ensure_ascii=False, indent=2))
+    else:
+        print(contracts.to_markdown(result))
+    return 0 if result.get("ok") else 1
+
+
+def cmd_kb_extract(args: argparse.Namespace) -> int:
+    conn = _conn()
+    result = kb_extract.run(
+        conn,
+        paper=args.paper,
+        limit=args.limit,
+        query_text=args.query,
+        mode=args.engine,
+        apply=args.apply,
+        out=args.out,
+        timeout=args.timeout,
+        budget_tokens=args.max_tokens,
+    )
+    if args.json:
+        print(json.dumps(result, ensure_ascii=False, indent=2))
+    elif result.get("ok"):
+        print(result.get("markdown") or "")
+        if result.get("candidates"):
+            print(json.dumps(result["candidates"], ensure_ascii=False, indent=2))
+    else:
+        print(f"error: {result.get('error')}", file=sys.stderr)
+        return 1
+    return 0
+
+
+def cmd_kb_candidates(args: argparse.Namespace) -> int:
+    rows = kb_extract.list_candidates(status=args.status)
+    if args.json:
+        print(json.dumps(rows, ensure_ascii=False, indent=2))
+        return 0
+    if not rows:
+        print("暂无候选。运行 `symagent kb-extract --paper <slug> --apply` 生成。")
+        return 0
+    print(f"{'id':38} {'算法':12} {'类型':20} {'轮':>5} {'置信':>5} {'状态':10} 出处")
+    print("-" * 120)
+    for item in rows[: args.limit]:
+        rounds = item.get("rounds_broken") or item.get("distinguisher_rounds") or "-"
+        print(f"{str(item.get('id'))[:38]:38} {str(item.get('cipher_slug'))[:12]:12} "
+              f"{str(item.get('attack_type'))[:20]:20} {str(rounds):>5} "
+              f"{str(item.get('confidence')):>5} {str(item.get('review_status')):10} "
+              f"{item.get('source_slug')}")
+    return 0
+
+
 def cmd_benchmarks(args: argparse.Namespace) -> int:
     conn = _conn()
     sql = (
@@ -1761,6 +1964,82 @@ def build_parser() -> argparse.ArgumentParser:
     cap = sub.add_parser("capabilities", help="查看统一能力矩阵（算法/方法/后端/验证器）")
     cap.add_argument("--json", action="store_true")
     cap.set_defaults(func=cmd_capabilities)
+
+    g = sub.add_parser("graph", help="知识图谱：统计、邻域、缺口雷达（可导出 Mermaid）")
+    g.add_argument("--focus", default=None, help="节点 id/slug，例如 cipher:sm4 / paper:<slug> / 37")
+    g.add_argument("--depth", type=int, default=2)
+    g.add_argument("--max-nodes", type=int, default=120)
+    g.add_argument("--evidence", action="store_true", help="把证据节点也纳入图")
+    g.add_argument("--gaps", action="store_true", help="生成缺口雷达而不是邻域图")
+    g.add_argument("--cipher", default=None, help="--gaps 时只看一个算法")
+    g.add_argument("--limit", type=int, default=20)
+    g.add_argument("--json", action="store_true")
+    g.add_argument("--mermaid", action="store_true", help="--focus 时输出 Mermaid")
+    g.add_argument("--out", default=None, help="写入 Markdown/Mermaid")
+    g.set_defaults(func=cmd_graph)
+
+    gp = sub.add_parser("gaps", help="研究缺口雷达：核验攻击/平台实验/标准/近年文献")
+    gp.add_argument("--cipher", default=None)
+    gp.add_argument("--limit", type=int, default=20)
+    gp.add_argument("--json", action="store_true")
+    gp.add_argument("--out", default=None, help="写入 Markdown，例如 docs/research-gaps.md")
+    gp.set_defaults(func=cmd_gaps)
+
+    sc = sub.add_parser("scorecard", help="研究就绪度评分卡：KB/证据/广度/LLM 核心")
+    sc.add_argument("--json", action="store_true")
+    sc.add_argument("--no-graph", action="store_true", help="跳过图谱统计（更快）")
+    sc.add_argument("--out", default=None, help="写入 Markdown，例如 docs/scorecard.md")
+    sc.set_defaults(func=cmd_scorecard)
+
+    ctx = sub.add_parser("context", help="为 LLM 生成预算受限的研究上下文包")
+    ctx.add_argument("--cipher", default=None)
+    ctx.add_argument("--method", default=None)
+    ctx.add_argument("--goal", default=None)
+    ctx.add_argument("--budget", type=int, default=12000, help="字符预算")
+    ctx.add_argument("--json", action="store_true")
+    ctx.add_argument("--out", default=None, help="写入 Markdown")
+    ctx.set_defaults(func=cmd_context)
+
+    mem = sub.add_parser("memory", help="研究记忆：结果/教训/决策")
+    mem.add_argument("--cipher", default=None)
+    mem.add_argument("--method", default=None)
+    mem.add_argument("--kind", choices=["result", "lesson", "decision", "gap", "claim"], default=None)
+    mem.add_argument("--limit", type=int, default=30)
+    mem.add_argument("--sync", action="store_true", help="先从实验/计划同步")
+    mem.add_argument("--retire", type=int, default=None, help="归档一条记忆")
+    mem.add_argument("--reason", default="")
+    mem.add_argument("--json", action="store_true")
+    mem.add_argument("--out", default=None, help="写入 Markdown")
+    mem.set_defaults(func=cmd_memory)
+
+    ms = sub.add_parser("memory-sync", help="从实验/计划提炼研究记忆")
+    ms.add_argument("--limit", type=int, default=500)
+    ms.set_defaults(func=cmd_memory_sync)
+
+    cc = sub.add_parser("contract-check", help="检查实验的声明契约与证据覆盖")
+    cc.add_argument("experiment", help="实验 id 或 slug")
+    cc.add_argument("--record", action="store_true", help="写入 claim_contract_check 证据")
+    cc.add_argument("--json", action="store_true")
+    cc.add_argument("--out", default=None, help="写入 Markdown")
+    cc.set_defaults(func=cmd_contract_check)
+
+    ke = sub.add_parser("kb-extract", help="从论文摘要抽取攻击记录候选（不自动核验）")
+    ke.add_argument("--paper", default=None, help="论文 slug 或标题片段")
+    ke.add_argument("--query", default=None, help="按标题/摘要关键词筛选")
+    ke.add_argument("--limit", type=int, default=5)
+    ke.add_argument("--engine", choices=["auto", "llm", "heuristic"], default="auto")
+    ke.add_argument("--apply", action="store_true", help="写入 kb/benchmarks/candidates.yaml")
+    ke.add_argument("--out", default=None, help="写入 Markdown 报告")
+    ke.add_argument("--timeout", type=float, default=120.0)
+    ke.add_argument("--max-tokens", type=int, default=2500)
+    ke.add_argument("--json", action="store_true")
+    ke.set_defaults(func=cmd_kb_extract)
+
+    kc = sub.add_parser("kb-candidates", help="列出待人工核验的攻击记录候选")
+    kc.add_argument("--status", default=None, help="pending/promoted/rejected")
+    kc.add_argument("--limit", type=int, default=50)
+    kc.add_argument("--json", action="store_true")
+    kc.set_defaults(func=cmd_kb_candidates)
 
     b = sub.add_parser("benchmarks", help="按算法/攻击类型查看最佳攻击基准")
     b.add_argument("--cipher", default=None)

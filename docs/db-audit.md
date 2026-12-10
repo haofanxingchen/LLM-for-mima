@@ -20,15 +20,16 @@
 | `results` | 382 |
 | `events` | 469 |
 | `plans` | 16 |
-| `evidence` | 107 |
-| `llm_usage` | 14 |
+| `evidence` | 110 |
+| `llm_usage` | 15 |
+| `research_memory` | 73 |
 | `tasks` | 122 |
-| `test_vectors` | 50 |
+| `test_vectors` | 112 |
 
 ## 健康检查
 
 - FTS：598 / 598（ok）
-- 索引：21 / 21
+- 索引：23 / 23
 - 论文别名：5 / 5 已解析
 - 论文标题重复组：0
 - 论文 URL 重复组：0

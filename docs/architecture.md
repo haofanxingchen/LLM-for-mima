@@ -16,8 +16,11 @@ SymAgent 要解决的不是“单次跑一个脚本”，而是让对称密码�
 ┌─────────────────────────────────────────────────────────────┐
 │  交互层：CLI (symagent) / Web (Flask) / LLM Agent / MCP      │
 ├─────────────────────────────────────────────────────────────┤
-│  编排层：research.pipeline                                   │
-│    Planner → Executor → Verifier → Recorder → Comparator    │
+│  编排层：research.pipeline + campaign + contracts            │
+│    Planner → Executor → Verifier → Contract → Recorder       │
+├─────────────────────────────────────────────────────────────┤
+│  研究核心：context（知识包）+ graph（图谱）+ memory（记忆）  │
+│    LLM 只读检索/规划；执行仍走 plans/workspace/evidence       │
 ├─────────────────────────────────────────────────────────────┤
 │  求解层：analysis.registry                                   │
 │    PRESENT-SAT / ARX-SAT(planned) / MILP(planned) / CP       │
@@ -25,7 +28,7 @@ SymAgent 要解决的不是“单次跑一个脚本”，而是让对称密码�
 │  算法层：ciphers (AES/SM4/SPECK/PRESENT)                     │
 │    参考实现 + 测试向量 + 组件参数                             │
 ├─────────────────────────────────────────────────────────────┤
-│  数据层：kb (YAML) → SQLite (索引 + 实验记录)                 │
+│  数据层：kb (YAML) → SQLite (索引 + 实验记录 + 研究记忆)      │
 └─────────────────────────────────────────────────────────────┘
 ```
 
@@ -44,6 +47,15 @@ SymAgent 要解决的不是“单次跑一个脚本”，而是让对称密码�
 - **文献采集**：`scripts/search_eprint.py` 直接检索 ePrint，生成 `kb/literature/inbox.yaml` 草稿，人工分类后再 `symagent ingest`。
 - **SQL 探索**：`symagent datasette --port 8001` 启动 Datasette（元数据 `configs/datasette-metadata.json`），支持 facets/CSV/JSON API。
 - **外部工具**：Datasette/Zotero MCP/arxiv-mcp-server 的接入建议见 `docs/integrations.md`。
+
+### 2.1.2 LLM 研究核心
+
+- **知识图谱**：`graph.py` 从结构化表派生 typed nodes/edges，支持邻域查询、Mermaid、缺口雷达；SQLite 仍是事实源。
+- **研究上下文包**：`research/context.py` 按目标/预算加载算法档案、已验证基准、缺口、实验、记忆、文献、标准、模板和声明契约；带 provenance，不把 RAG 当事实。
+- **研究记忆**：`memory.py` 把实验/计划/reflection 提炼为 `result/lesson/decision`，通过 `research_memory` 表检索；只做经验复用，不改实验状态。
+- **声明契约**：`contracts.py` 检查独立复核、证据 bundle、基准/novelty、复现、seed 和越界文本；campaign 每步自动记录 `claim_contract_check`。
+- **知识增长**：`kb_extract.py` 从摘要提出攻击记录候选，写 `kb/benchmarks/candidates.yaml`，人工核验后才进入 `collected.yaml`。
+- **中英检索**：`kb/terms.yaml` 为 FTS/LIKE 提供术语别名扩展，解决“中文查询、英文文献”的常见问题。
 
 ### 2.2 算法层
 
@@ -103,6 +115,7 @@ create_experiment
 | `attacks` | 最佳攻击记录 | attack_type、model、distinguisher/rounds、time/data/memory log2、source、verified |
 | `code_templates` | 建模代码与仓库 | category、language、solver、repo_url、path、tags |
 | `tasks` | 毕设任务看板 | module、category、priority、status、deliverable |
+| `research_memory` | 研究记忆（可检索、可归档） | kind、cipher/method、title/body、status、confidence、source_kind/source_id |
 
 ### 3.2 实验表
 
@@ -182,6 +195,11 @@ create_experiment
 - 基准库大量记录仍是“待补录”，不能用于新颖性结论；
 - 实验运行是同步的，长任务会阻塞 CLI/Agent；
 - 尚未接入真正的密钥恢复与复杂度自动核算；
-- Web 面板只读，不能从页面启动长任务（避免误操作与阻塞）。
+- Web 面板只读，不能从页面启动长任务（避免误操作与阻塞）；
+- 知识图谱的文献→算法边仍稀疏（只通过攻击出处连接），164 个孤立文献节点；
+- 上下文包是词法检索 + 结构化查询，不是向量语义检索；
+- 声明契约的文本扫描是否定感知的启发式，仍可能漏检/误检；
+- 文献抽取只做摘要级候选，未读全文，也未自动提升为 `verified`；
+- 尚未实现 CryptanalysisBench 式安全游戏（TKR/IND-CPA/CCA/forgery）。
 
 这些局限本身就是论文“未来工作”与答辩问答的材料。

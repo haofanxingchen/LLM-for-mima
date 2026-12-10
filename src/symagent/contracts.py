@@ -1,0 +1,456 @@
+"""Claim contracts and evidence-coverage gates for research results.
+
+A research result is only useful if the platform knows *what it is allowed to
+claim*.  This module turns the informal boundary used in the docs into an
+executable check:
+
+- characteristic vs hull lower bound vs Monte-Carlo estimate;
+- independent verification present or not;
+- evidence bundle / novelty scan / reproduction check coverage;
+- report text containing forbidden claims such as "first", "novel" or
+  "full key recovery" without the corresponding evidence.
+
+The design follows MechCrypto's "explicit task contracts + independent
+verification gate" (ePrint 2026/3050) and the tiered verification discussion in
+CryptanalysisBench, but stays intentionally small: the contract is deterministic
+and can be checked offline.
+"""
+
+from __future__ import annotations
+
+import json
+import re
+import sqlite3
+from pathlib import Path
+from typing import Any, Dict, List, Optional
+
+from . import evidence
+from .db import jload, query
+from .research import pipeline
+
+CONTRACTS: Dict[str, Dict[str, Any]] = {
+    "characteristic": {
+        "claim_type": "characteristic",
+        "label": "单差分/线性特征（characteristic）",
+        "allowed": [
+            "某个 reduced-round 差分/线性特征的轮数与概率/相关性",
+            "活跃 S 盒数量与逐轮路径",
+            "与公开基准的复现/基线对比",
+        ],
+        "forbidden": [
+            "把单特征写成 differential/hull 概率",
+            "把特征搜索写成完整密钥恢复",
+            "声称首次/新颖/最优（除非独立查新并复核）",
+        ],
+        "required_evidence": ["independent_verification", "experiment_bundle"],
+        "optional_evidence": ["benchmark_comparison", "novelty_scan", "reproduction_check", "llm_review"],
+    },
+    "linear-characteristic": {
+        "claim_type": "linear-characteristic",
+        "label": "单线性特征（linear characteristic）",
+        "allowed": [
+            "某个 reduced-round 线性特征的轮数与相关性绝对值/符号",
+            "活跃 S 盒数量与逐轮掩码路径",
+            "与公开线性基准的复现/基线对比",
+        ],
+        "forbidden": [
+            "把单条线性特征写成 linear hull 相关性",
+            "把相关性写成密钥恢复复杂度",
+            "声称首次/新颖/最优（除非独立查新并复核）",
+        ],
+        "required_evidence": ["independent_verification", "experiment_bundle"],
+        "optional_evidence": ["benchmark_comparison", "novelty_scan", "reproduction_check", "llm_review"],
+    },
+    "hull-lower-bound": {
+        "claim_type": "hull-lower-bound",
+        "label": "聚类下界（hull lower bound）",
+        "allowed": [
+            "在固定输入/输出端点下枚举到若干 trail 的 hull 概率/相关性下界",
+            "best-trail 与下界之间的 gap（bit）",
+            "trail 数量与枚举配置",
+        ],
+        "forbidden": [
+            "把固定端点下界写成完整 hull 概率",
+            "把下界写成密钥恢复或全轮攻击",
+            "声称首次/新颖/最优（除非独立查新并复核）",
+        ],
+        "required_evidence": ["independent_verification", "experiment_bundle"],
+        "optional_evidence": ["benchmark_comparison", "novelty_scan", "reproduction_check", "llm_review"],
+    },
+    "monte-carlo": {
+        "claim_type": "monte-carlo",
+        "label": "Monte-Carlo 概率估计",
+        "allowed": [
+            "给定样本数与随机种子下的固定差分概率估计",
+            "与单 trail/解析概率的偏差分析",
+            "采样设备与批量配置",
+        ],
+        "forbidden": [
+            "把采样估计写成精确概率",
+            "把估计写成密钥恢复",
+            "声称首次/新颖（除非独立查新并复核）",
+        ],
+        "required_evidence": ["experiment_bundle", "seed_recorded"],
+        "optional_evidence": ["benchmark_comparison", "reproduction_check", "llm_review"],
+    },
+    "generic": {
+        "claim_type": "generic",
+        "label": "通用实验",
+        "allowed": ["已记录、可复核的实验观察", "与本地基准的对比"],
+        "forbidden": ["超出证据范围的密钥恢复/新颖性声明", "把 partial/timeout 写成成功"],
+        "required_evidence": ["experiment_bundle"],
+        "optional_evidence": ["independent_verification", "benchmark_comparison", "reproduction_check"],
+    },
+}
+
+CLAIM_PATTERNS: Dict[str, List[str]] = {
+    "novelty": [
+        r"首次", r"最先", r"首创", r"新颖", r"新攻击",
+        r"\bfirst(?:\s+time)?\b", r"\bnovel\b", r"for the first time",
+    ],
+    "key_recovery": [
+        r"密钥恢复", r"完整密钥恢复", r"全轮攻击", r"恢复(?:主)?密钥",
+        r"key\s*recovery", r"full[- ]round\s+attack", r"recover(?:s|ed)?\s+the\s+(?:secret\s+)?key",
+    ],
+    "hull_exact": [
+        r"完整\s*hull", r"hull\s*概率", r"精确\s*hull",
+        r"exact\s+hull", r"full\s+hull\s+probability",
+    ],
+}
+
+NEGATION_MARKERS = (
+    "不", "非", "未", "无", "不能", "不是", "并非", "不构成", "不代表", "不可",
+    "not ", "no ", "cannot", "without", "isn't", "does not", "do not", "never",
+    "超出", "不能写", "不能声称", "不应",
+)
+
+
+def contract_for(method: str, cipher: Optional[str] = None,
+                 capability_kind: Optional[str] = None) -> Dict[str, Any]:
+    method = str(method or "").lower()
+    kind = str(capability_kind or "").lower()
+    if "hull" in method or kind == "hull-lower-bound":
+        key = "hull-lower-bound"
+    elif method == "sample" or kind == "monte-carlo":
+        key = "monte-carlo"
+    elif method == "linear":
+        key = "linear-characteristic"
+    elif method == "differential":
+        key = "characteristic"
+    else:
+        key = "generic"
+    contract = dict(CONTRACTS[key])
+    contract["key"] = key
+    if cipher:
+        contract["cipher"] = str(cipher).lower()
+    return contract
+
+
+def _capability_kind(cipher: Optional[str], method: Optional[str]) -> Optional[str]:
+    try:
+        from . import capabilities
+
+        for row in capabilities.matrix():
+            if row["cipher"] == str(cipher or "").lower() and row["method"] == str(method or "").lower():
+                return row.get("kind")
+    except Exception:
+        return None
+    return None
+
+
+def _negated(text: str, start: int, end: int) -> bool:
+    window = text[max(0, start - 48): min(len(text), end + 48)].lower()
+    return any(marker.lower() in window for marker in NEGATION_MARKERS)
+
+
+def scan_claims(text: str, contract: Dict[str, Any]) -> List[Dict[str, Any]]:
+    """Find potentially unsupported claims, keeping negation context."""
+    found: List[Dict[str, Any]] = []
+    if not text:
+        return found
+    for category, patterns in CLAIM_PATTERNS.items():
+        for pattern in patterns:
+            for match in re.finditer(pattern, text, re.I):
+                negated = _negated(text, match.start(), match.end())
+                found.append({
+                    "category": category,
+                    "phrase": match.group(0),
+                    "negated": negated,
+                    "context": " ".join(text[max(0, match.start() - 60): match.end() + 60].split()),
+                })
+    # De-duplicate overlapping findings from similar regexes.
+    unique: Dict[tuple, Dict[str, Any]] = {}
+    for item in found:
+        key = (item["category"], item["phrase"].lower(), item["negated"])
+        unique.setdefault(key, item)
+    return list(unique.values())
+
+
+def _text_sources(exp: Dict[str, Any]) -> Dict[str, str]:
+    out: Dict[str, str] = {}
+    if exp.get("notes"):
+        out["notes"] = str(exp["notes"])
+    best = exp.get("best_result") or {}
+    if best.get("message"):
+        out["best_message"] = str(best["message"])
+    report_path = exp.get("report_path")
+    if report_path and Path(report_path).is_file():
+        try:
+            out["report"] = Path(report_path).read_text(encoding="utf-8", errors="replace")[:200_000]
+        except OSError:
+            pass
+    return out
+
+
+def _evidence_by_kind(conn: sqlite3.Connection, experiment_id: int) -> Dict[str, List[Dict[str, Any]]]:
+    rows = query(
+        conn,
+        "SELECT * FROM evidence WHERE experiment_id=? ORDER BY id DESC",
+        (experiment_id,),
+    )
+    out: Dict[str, List[Dict[str, Any]]] = {}
+    for row in rows:
+        item = dict(row)
+        try:
+            item["payload"] = json.loads(item.pop("payload_json") or "{}")
+        except ValueError:
+            item["payload"] = {}
+        out.setdefault(str(item.get("kind")), []).append(item)
+    return out
+
+
+def check_experiment(conn: sqlite3.Connection, ident: str, record: bool = False,
+                     scan_report_text: bool = True) -> Dict[str, Any]:
+    exp = pipeline.get_experiment(conn, str(ident))
+    if not exp:
+        raise ValueError(f"experiment not found: {ident}")
+    method = str(exp.get("method") or "").lower()
+    cipher = str(exp.get("cipher_slug") or "").lower()
+    contract = contract_for(method, cipher, _capability_kind(cipher, method))
+    best = exp.get("best_result") or {}
+    benchmark = exp.get("benchmark_comparison") or {}
+    status = str(exp.get("status") or "")
+    probability = best.get("probability_log2")
+    if probability is None:
+        probability = best.get("best_log2")
+    is_hull = "hull" in method
+    verified = bool(
+        best.get("verified")
+        or (best.get("verification") or {}).get("ok")
+        or (is_hull and best.get("ok") and int(best.get("trail_count") or 0) >= 1)
+    )
+    rounds = best.get("rounds")
+    if rounds is None and best.get("rows"):
+        rounds = len(best["rows"])
+    evidence_map = _evidence_by_kind(conn, int(exp["id"]))
+    evidence_counts = {k: len(v) for k, v in evidence_map.items()}
+
+    checks: List[Dict[str, Any]] = []
+
+    def add(check_id: str, ok: bool, level: str, message: str) -> None:
+        checks.append({"id": check_id, "ok": bool(ok), "level": level, "message": message})
+
+    add(
+        "status_completed",
+        status in ("completed", "done"),
+        "error",
+        f"实验状态={status}；partial/timeout/failed 不能写成成功。",
+    )
+    required_evidence = set(contract.get("required_evidence") or [])
+    if "independent_verification" in required_evidence:
+        add(
+            "independent_verification",
+            verified,
+            "error",
+            "最佳结果缺少独立复核（verification.ok != true）。" if not verified
+            else "最佳结果有独立复核。",
+        )
+    elif best.get("all_agree"):
+        add("independent_verification", True, "info", "多后端结果一致（all_agree=true）。")
+    else:
+        add("independent_verification", True, "info", "该契约不要求独立复核（例如 Monte-Carlo 采样）。")
+    add(
+        "rounds_recorded",
+        rounds is not None,
+        "error",
+        "最佳结果没有记录轮数。" if rounds is None else f"最佳轮数={rounds}。",
+    )
+
+    bundle = (evidence_map.get("experiment_bundle") or [None])[0]
+    if bundle:
+        check = evidence.verify_evidence(conn, int(bundle["id"])) or {}
+        bundle_ok = check.get("status") in ("ok", "no_file")
+        add(
+            "evidence_bundle",
+            bundle_ok,
+            "error" if not bundle_ok else "info",
+            f"experiment_bundle 完整性={check.get('status')}，签名={check.get('signature_status')}。",
+        )
+    else:
+        add("evidence_bundle", False, "warn",
+            "没有 experiment_bundle 证据；建议重跑/重新记录实验。")
+
+    if benchmark:
+        add(
+            "benchmark_comparison",
+            True,
+            "info",
+            f"基准对比={benchmark.get('verdict')}；公开最佳={benchmark.get('best_known_rounds')} 轮。",
+        )
+        if benchmark.get("verdict") == "candidate_new":
+            add(
+                "novelty_gate",
+                bool(evidence_map.get("novelty_scan") or evidence_map.get("manual_novelty_review")),
+                "warn",
+                "结果超过本地已核验基准；必须先做 novelty 扫描/人工查新，不能直接声称新颖。",
+            )
+        if benchmark.get("verdict") == "within_benchmark":
+            add(
+                "claim_boundary",
+                True,
+                "info",
+                "结果落在已核验基准内，只能写复现/基线。",
+            )
+    else:
+        add("benchmark_comparison", False, "warn",
+            "没有基准对比；无法判断是复现还是候选新结果。")
+
+    repro = (evidence_map.get("reproduction_check") or [None])[0]
+    if repro:
+        add(
+            "reproduction_check",
+            bool((repro.get("payload") or {}).get("ok")),
+            "info" if (repro.get("payload") or {}).get("ok") else "warn",
+            "复现检查通过。" if (repro.get("payload") or {}).get("ok")
+            else "复现检查未通过或存在差异。",
+        )
+    else:
+        add("reproduction_check", False, "warn",
+            "没有 reproduction_check；若要在论文中写“可复现”，应补一次。")
+
+    if method == "sample":
+        config = jload(exp.get("config_json"), {}) or {}
+        add(
+            "seed_recorded",
+            config.get("seed") is not None,
+            "warn",
+            f"采样 seed={config.get('seed')}；随机实验必须记录 seed。",
+        )
+
+    # Forbidden-claim scan is the only place where text is treated as evidence.
+    unsupported: List[Dict[str, Any]] = []
+    if scan_report_text:
+        for source, text in _text_sources(exp).items():
+            for item in scan_claims(text, contract):
+                item["source"] = source
+                if not item["negated"]:
+                    unsupported.append(item)
+    if unsupported:
+        categories = sorted({item["category"] for item in unsupported})
+        add(
+            "claim_text_scan",
+            False,
+            "error",
+            "报告/notes 出现未加否定的越界表述：" + ", ".join(categories),
+        )
+    else:
+        add("claim_text_scan", True, "info", "未发现未加否定的越界声明。")
+
+    # Allowed claims are derived from the actual evidence, not from prose.
+    allowed: List[str] = []
+    if verified and rounds is not None:
+        if "hull" in method:
+            allowed.append(
+                f"固定端点 {cipher}/{method} {rounds} 轮 hull 下界"
+                + (f"；best=2^({probability})" if probability is not None else "")
+                + (f"；lower=2^({best.get('log2_lower_bound')})" if best.get("log2_lower_bound") is not None else "")
+                + (f"；gap={best.get('gap_log2')} bit" if best.get("gap_log2") is not None else "")
+            )
+        elif method == "linear":
+            allowed.append(
+                f"已独立复核的 {cipher} {rounds} 轮线性特征；相关性=2^({best.get('correlation_log2', probability)})"
+            )
+        elif method == "sample":
+            allowed.append(f"{cipher} {rounds} 轮固定差分 Monte-Carlo 估计")
+        else:
+            allowed.append(
+                f"已独立复核的 {cipher} {rounds} 轮差分特征；概率=2^({probability})"
+            )
+    if benchmark.get("verdict") == "within_benchmark":
+        allowed.append("平台复现/基线（不构成新攻击）")
+    if benchmark.get("verdict") == "candidate_new":
+        allowed.append("候选结果：需 novelty 扫描 + 复现 + 人工复核后才能评估贡献")
+
+    errors = [c for c in checks if not c["ok"] and c["level"] == "error"]
+    warnings = [c for c in checks if not c["ok"] and c["level"] == "warn"]
+    verdict = "fail" if errors else ("warn" if warnings else "pass")
+    result = {
+        "ok": not errors,
+        "verdict": verdict,
+        "experiment": {
+            "id": exp.get("id"), "slug": exp.get("slug"), "cipher": cipher,
+            "method": method, "status": status, "rounds": rounds,
+            "probability_log2": probability,
+            "lower_bound_log2": best.get("log2_lower_bound"),
+            "gap_log2": best.get("gap_log2"),
+            "benchmark_verdict": benchmark.get("verdict"),
+        },
+        "contract": contract,
+        "checks": checks,
+        "allowed_claims": allowed,
+        "forbidden_claims": contract.get("forbidden", []),
+        "unsupported_phrases": unsupported,
+        "evidence_coverage": evidence_counts,
+        "summary": (
+            f"{verdict}: {len(errors)} error / {len(warnings)} warning；"
+            f"可写：{allowed[0] if allowed else '暂无'}"
+        ),
+    }
+    if record:
+        eid = evidence.record_evidence(
+            conn,
+            "claim_contract_check",
+            payload={
+                "experiment_id": exp.get("id"),
+                "verdict": verdict,
+                "contract": contract.get("claim_type"),
+                "checks": checks,
+                "allowed_claims": allowed,
+                "unsupported_phrases": unsupported,
+            },
+            experiment_id=int(exp["id"]),
+        )
+        result["evidence_id"] = eid
+    return result
+
+
+def to_markdown(result: Dict[str, Any]) -> str:
+    exp = result.get("experiment") or {}
+    lines = [
+        f"# 声明契约检查：实验 #{exp.get('id')}",
+        "",
+        f"- 算法/方法：{exp.get('cipher')} / {exp.get('method')}",
+        f"- 状态：{exp.get('status')}；最佳轮数：{exp.get('rounds')}",
+        f"- 契约类型：{result.get('contract', {}).get('label')}",
+        f"- 结论：**{result.get('verdict')}**",
+        "",
+        "## 检查项",
+        "",
+        "| 检查 | 结果 | 说明 |",
+        "| --- | --- | --- |",
+    ]
+    for item in result.get("checks", []):
+        status = "✅" if item["ok"] else ("❌" if item["level"] == "error" else "⚠️")
+        lines.append(f"| {item['id']} | {status} | {item['message']} |")
+    lines.extend(["", "## 允许的声明", ""])
+    for claim in result.get("allowed_claims", []):
+        lines.append(f"- {claim}")
+    lines.extend(["", "## 禁止/需证据的声明", ""])
+    for claim in result.get("forbidden_claims", []):
+        lines.append(f"- {claim}")
+    if result.get("unsupported_phrases"):
+        lines.extend(["", "## 可疑文本片段", ""])
+        for item in result["unsupported_phrases"]:
+            lines.append(f"- [{item['category']}] `{item['phrase']}` … {item['context']}")
+    lines.append("")
+    return "\n".join(lines)

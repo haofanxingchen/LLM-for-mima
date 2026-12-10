@@ -29,7 +29,12 @@ verified vectors 112
 
 backends: 5/17 available, 5 implemented
 validate: 0 errors, 2 warnings
-db-audit: integrity=ok fts=598/598 dup_titles=0 indexes=21/21
+db-audit: integrity=ok fts=598/598 dup_titles=0 indexes=23/23
+evidence: 110
+memory: 59 active / 14 retired（result/lesson/decision）
+graph: 686 nodes / 542 edges / 164 isolated
+gap flags: no_platform_experiment 37, no_capability 37, missing_probability 29
+scorecard: 68.72/100（KB 68.09 / 证据 73.21 / 广度 47.62 / LLM 核心 100）
 latest experiment: #57 sm4-differential-hull-... 5 轮单 trail 下界 2^-12（hull 基础设施，非新攻击）
 ```
 
@@ -267,6 +272,29 @@ Best-of-N：`campaign-branch` 生成多个候选分支；失败自动尝试下�
 - **智能体**：`symagent agent`；在线已接 DeepSeek（`provider: deepseek`, `deepseek-chat`），离线模式保留
 - **LLM 检查**：`symagent llm` / `symagent llm --test`；密钥在 gitignored `.env`
 
+### 3.6 LLM 研究核心（本轮新增）
+
+| 模块 | 文件 | 命令 | 作用 |
+| --- | --- | --- | --- |
+| 知识图谱 | `graph.py` | `symagent graph` / `gaps` | 节点/边/provenance；缺口雷达 |
+| 研究上下文包 | `research/context.py` | `symagent context` | 预算受限知识包；agent/campaign 自动加载 |
+| 研究记忆 | `memory.py` | `symagent memory` / `memory-sync` | 从实验/计划/reflection 提炼 result/lesson/decision |
+| 声明契约 | `contracts.py` | `symagent contract-check` | 复核/证据/基准/novelty/复现/越界文本检查 |
+| 文献抽取 | `kb_extract.py` | `symagent kb-extract` / `kb-candidates` | 摘要→攻击记录候选→人工核验 |
+| 中英检索 | `kb/terms.yaml` + `kb.search` | `symagent find "差分"` | 术语别名扩展，中文查询召回英文文献 |
+| 评分卡 | `scorecard.py` | `symagent scorecard` | KB/证据/广度/LLM 核心四维就绪度 |
+
+关键集成：
+
+- `agent` system prompt 要求先 `get_research_context` + `get_research_memory`，下结论前 `check_claim_contract`；
+- `campaign.start` 的 context 加入 `knowledge_pack` 与 `research_memory`；
+- `campaign.run_step` 每个有实验的步骤自动 `contract-check --record`，契约结果进入 reflection；
+- `campaign` 结束把 reflection 写成 `decision` 记忆；
+- Web 新增 `/research` 页面（知识包 + 缺口 + 图谱邻域 + 记忆 + 契约）；
+- MCP 自动暴露新工具（`get_research_context` / `get_knowledge_graph` / `get_research_memory` / `check_claim_contract` / `extract_kb_record`）。
+
+详见：`docs/llm-research-core.md`、`docs/knowledge-graph.md`、`docs/research-context.md`、`docs/research-memory.md`、`docs/claim-contracts.md`、`docs/kb-extraction.md`。
+
 ## 4. 目录地图
 
 ```text
@@ -286,15 +314,22 @@ symagent/
 │  │  ├─ inbox.yaml              # ePrint 自动采集草稿
 │  │  └─ github.yaml             # GitHub 仓库候选
 │  ├─ benchmarks/collected.yaml  # 136 条攻击记录
+│  ├─ benchmarks/candidates.yaml # 待人工核验的抽取候选（不参与 ingest attacks）
 │  ├─ code/templates.yaml        # 30 个代码/工具模板
+│  ├─ terms.yaml                 # 中英术语/方法别名（检索扩展）
 │  └─ tasks.yaml                 # 122 项任务
 ├─ src/symagent/
 │  ├─ ciphers/                   # AES/DES/SM4/SPECK/SIMON/PRESENT/TEA/XTEA/Hash
 │  ├─ literature.py              # 用户加论文 + ePrint/GitHub 自动更新
 │  ├─ analysis/                  # present_diff, cpsat, milp, linear, arx
-│  ├─ research/                  # pipeline, report
+│  ├─ research/                  # pipeline, report, context（知识包）
 │  ├─ agent/                     # llm, tools, loop
-│  ├─ web/                       # app, templates, static
+│  ├─ graph.py                   # 知识图谱 + 缺口雷达
+│  ├─ memory.py                  # 研究记忆
+│  ├─ contracts.py               # 声明契约/证据门
+│  ├─ kb_extract.py              # 文献结构化抽取候选
+│  ├─ scorecard.py               # 研究就绪度评分卡
+│  ├─ web/                       # app, templates（含 /research）, static
 │  ├─ db.py / kb.py / cli.py     # 数据/知识库/CLI
 │  └─ mcp_server.py              # MCP stdio server
 ├─ data/
@@ -314,6 +349,15 @@ symagent/
 | 文档 | 用途 |
 | --- | --- |
 | `docs/architecture.md` | 分层架构、数据库模型 |
+| `docs/llm-research-core.md` | 本轮 LLM 研究核心：图谱/知识包/记忆/契约/抽取 + 论文实验设计 |
+| `docs/knowledge-graph.md` | 图谱节点/边/命令/缺口分数/局限 |
+| `docs/research-context.md` | 预算受限知识包：section、截断、API、消融建议 |
+| `docs/research-memory.md` | 研究记忆：schema、提炼规则、检索、生命周期 |
+| `docs/claim-contracts.md` | 声明契约：类型、检查项、否定扫描、实测 |
+| `docs/kb-extraction.md` | 文献抽取：候选 schema、校验、人工核验流程 |
+| `docs/scorecard.md` | 研究就绪度评分卡（`symagent scorecard` 生成） |
+| `docs/research-gaps.md` | 缺口雷达（`symagent gaps` 生成） |
+| `docs/knowledge-graph-snapshot.md` | 图谱统计快照（`symagent graph --out` 生成） |
 | `docs/plan-coverage.md` | 老师 PDF 任务逐项覆盖对照 |
 | `docs/benchmark-report.md` | 136 条攻击记录汇总 |
 | `docs/verification-log.md` | 30+ 条重点攻击核验日志 |
@@ -354,6 +398,16 @@ symagent/
 cd D:\毕设相关\symagent
 chcp 65001
 .\scripts\dev.ps1 status          # 交接巡检
+.\scripts\dev.ps1 graph --focus cipher:sm4 --depth 2   # 知识图谱邻域
+.\scripts\dev.ps1 graph --out docs\knowledge-graph-snapshot.md
+.\scripts\dev.ps1 gaps --out docs\research-gaps.md
+.\scripts\dev.ps1 context --cipher sm4 --method differential
+.\scripts\dev.ps1 memory-sync
+.\scripts\dev.ps1 memory --cipher sm4
+.\scripts\dev.ps1 contract-check 49
+.\scripts\dev.ps1 kb-extract --paper eprint-2026-1563 --engine heuristic --apply
+.\scripts\dev.ps1 kb-candidates
+.\scripts\dev.ps1 scorecard --out docs\scorecard.md
 .\scripts\dev.ps1 db-audit        # DB 完整性/重复/孤儿/FTS/索引审计
 .\scripts\dev.ps1 db-backup       # 在线备份 SQLite
 .\scripts\dev.ps1 doctor --verify --out docs\validation.md  # DB + validate + 实跑测试向量
@@ -564,18 +618,26 @@ docs/related-platforms.md
 ### 质量
 
 - `symagent validate` 当前 2 warnings，均为标准未标 verified：KS X 3246 与 eSTREAM Portfolio；
-- 部分攻击记录来自二级索引，`verified=false` 不能直接写论文结论。
+- 部分攻击记录来自二级索引，`verified=false` 不能直接写论文结论；
+- 知识图谱 164 个孤立文献节点（没有攻击出处/算法边），文献→算法边仍稀疏；
+- 上下文包是词法检索 + 结构化查询，不是向量语义检索；
+- 声明契约的文本扫描是否定感知的启发式，仍可能漏检/误检；
+- 文献抽取只做摘要级候选，未读全文；`candidates.yaml` 中 1 条演示候选待人工核验；
+- 尚未实现 CryptanalysisBench 式安全游戏（TKR/IND-CPA/CCA/forgery）；
+- 尚未实现 AlphaEvolve 式生成-评分-进化循环。
 
 ## 10. 建议的下一步（按优先级）
 
-1. **测试向量维护**：当前 112 组全部通过；后续为附加变体和独立实现补充向量；
-2. **ARX 精确 SAT/MILP 模型**：在现有模加差分概率 + beam search 基线上做最优搜索；
-3. **MILP 凸包 + OR-Tools**：在已有 CP-SAT 基础上补 MILP 凸包，做 PRESENT/AES 活跃 S 盒；
-4. **概率/相关/积分平衡比特**：至少覆盖高频算法；
-5. **CryptanalysisBench 安全游戏适配**；
-6. **AlphaEvolve 式生成-评分-进化循环**；
-7. **在线智能体扩展**：DeepSeek 已接通，下一步接工具调用长任务与自动回写实验；
-8. **论文实验章**：PRESENT/GIFT/SM4/SPECK 结果 + 平台工程评测。
+1. **论文实验章**：用 `docs/llm-research-core.md` 的 RQ1–RQ4/指标/消融，跑“无包 vs 全表 dump vs 包 vs 包+记忆+契约”的对比；
+2. **KB 数据补全**：按 `docs/research-gaps.md` 优先补 24 个无核验攻击的算法；重点补 `probability_log2`/轮数口径；
+3. **文献抽取升级**：从摘要级升级到 PDF 全文分段；给 `kb-candidates` 加 promote/reject 状态流转；
+4. **ARX 精确 SAT/MILP 模型**：在现有模加差分概率 + beam search 基线上做最优搜索；
+5. **MILP 凸包 + OR-Tools**：在已有 CP-SAT 基础上补 MILP 凸包，做 PRESENT/AES 活跃 S 盒；
+6. **CryptanalysisBench 安全游戏适配**：先做 TKR/IND-CPA 的最小 game controller；
+7. **AlphaEvolve 式生成-评分-进化循环**：生成候选区分器程序 → 平台评分 → 保留最优；
+8. **多智能体角色分工**：literature scout / critic / writer，与现有 campaign/contract 结合；
+9. **在线智能体长任务**：DeepSeek 已接通，下一步做工具调用长任务与失败恢复；
+10. **测试向量维护**：当前 112 组全部通过；后续为附加变体和独立实现补充向量。
 
 ## 11. 接手检查清单
 
@@ -758,7 +820,8 @@ chcp 65001
 
 当前最安全、收益最高的任务是：
 
-> **继续补测试向量（数据质量）+ 补 MILP 凸包 / ARX 精确模型**。
+> **先跑 LLM 核心消融（无包/全表/包/包+记忆+契约），把结果写进论文实验章**；
+> 同时按 `docs/research-gaps.md` 补 KB 的核验攻击/概率字段。
 >
 > 如果要做“平台亮点”，优先接 CryptanalysisBench 的安全游戏或 AlphaEvolve 式生成-评分循环。
 

@@ -127,16 +127,54 @@
 - 我们的 experiment/evidence 是 verifier 基础；
 - 应把“已知/未知/挑战”分层，避免把复现当创新。
 
+### DKG（ePrint 2026/2838）
+
+- 论文：<https://eprint.iacr.org/2026/2838>
+- 双层知识图谱（配置组件层 + 诊断策略层）+ LLM 三步抽取（Locate & Rewrite、Triple Extraction、Knowledge Fusion）+ 闭环攻击。
+- 166 篇文档 → 1,334 实体 / 1,813 关系；8 个数据集上 97.5% 端到端密钥恢复，显著高于 ReAct-RAG 的 68.8%。
+- 关键经验：
+  - 领域知识必须**显式组织**，而不是只做文本 RAG；
+  - 图谱可以由 LLM 从文档抽取，但需要 schema 和融合；
+  - 运行时有检索到的知识驱动闭环。
+
+对 SymAgent 的启发：
+- 新增 `graph.py`（typed nodes/edges + gap radar）和 `kb_extract.py`（摘要→候选记录）；
+- SymAgent 不做侧信道，图谱聚焦“算法/文献/攻击/标准/实验/证据”；
+- 抽取结果必须人工核验，不能自动 `verified`。
+
+### MechCrypto（ePrint 2026/3050）
+
+- 论文：<https://eprint.iacr.org/2026/3050>
+- 面向 NGCC 第一轮 119 个候选的密码分析 agent；持久图结构、显式任务契约、类型化跨工件 provenance、自适应知识包、独立验证门。
+- 关键经验：
+  - **task contract** 比“让模型自由发挥”更能防止越界；
+  - 证据门要同时检查 soundness 和 contract coverage；
+  - 知识包按任务动态加载，而不是固定 system prompt。
+
+对 SymAgent 的启发：
+- 新增 `research/context.py`、`contracts.py`；
+- `campaign.run_step` 自动跑契约检查并进入 reflection；
+- 这是本轮“LLM 研究核心”最主要的两个借鉴点。
+
 ## 3. 对 SymAgent 的具体改造
 
-优先做：
+本轮已做：
 
-1. **LLM reviewer（rubric）**：对实验给 soundness/reproducibility/novelty/claim boundary 评分，写 `llm_review` 证据。
-2. **Campaign Observer**：只读分析当前 campaign，不执行；与 Orchestrator/`campaign-run` 分离。
-3. **同权重多 trail 枚举**：借鉴 CryptoSMT，补 hull 的 blocking clause。
-4. **SMT/bit-vector 后端**：借鉴 CASCADA，为 ARX 增加 cvc5/Z3 适配。
-5. **论文摘要级 RAG**：campaign context 不只看标题，加入 abstract/结论段。
-6. **Budget/seed 记录**：所有随机实验记录 seed 和总预算。
+1. **知识图谱 + 缺口雷达**：`graph.py`，`symagent graph/gaps`，Web `/research`，agent `get_knowledge_graph`；
+2. **自适应知识包**：`research/context.py`，预算受限、带 provenance/契约，agent/campaign 自动使用；
+3. **研究记忆**：`memory.py`，从实验/计划/reflection 提炼 result/lesson/decision；
+4. **声明契约**：`contracts.py`，检查复核/证据/基准/novelty/复现/越界文本，campaign 自动调用；
+5. **文献结构化抽取**：`kb_extract.py`，LLM/保守正则 → `candidates.yaml` → 人工核验；
+6. **中英术语检索**：`kb/terms.yaml` + `kb.search` 别名扩展，中文“差分/聚类/密钥恢复”可召回英文文献。
+
+仍待做：
+
+1. **完整安全游戏**：TKR/IND-CPA/CCA/forgery 的自动 verifier（CryptanalysisBench 风格）；
+2. **AlphaEvolve 式 evolve**：生成候选区分器程序 → 评分 → 保留最优；
+3. **全文抽取**：从摘要级升级到 PDF 分段/多跳抽取；
+4. **ARX 精确 SAT/MILP** 与 **MILP 凸包**；
+5. **自动密钥恢复复杂度核算**；
+6. **多智能体角色分工**（literature scout / critic / writer）与预算路由。
 
 ## 4. 不直接照搬的地方
 

@@ -12,9 +12,10 @@ from typing import Any, Dict, List, Optional
 
 import yaml
 
-from .. import campaign, capabilities, evidence, frontier, kb, plans
+from .. import campaign, capabilities, contracts, evidence, frontier, graph, kb, kb_extract, memory, plans
 from ..analysis.registry import run_search
 from ..config import KB_DIR, WORKSPACE_DIR, sandbox_env
+from ..research import context as context_lib
 from ..research import pipeline
 
 
@@ -49,6 +50,84 @@ TOOL_SCHEMAS: List[Dict[str, Any]] = [
             "name": "get_capabilities",
             "description": "Return the platform capability matrix: cipher, method, engine, kind, verifier and status.",
             "parameters": {"type": "object", "properties": {}},
+        },
+    },
+    {
+        "type": "function",
+        "function": {
+            "name": "get_research_context",
+            "description": "Build a budgeted, provenance-aware knowledge pack for one cipher/method or an open-ended goal. Call this before planning: it includes capabilities, verified benchmarks, gap radar, recent experiments, research memory, papers, standards, templates and the claim contract.",
+            "parameters": {
+                "type": "object",
+                "properties": {
+                    "cipher": {"type": "string", "description": "e.g. present, gift, sm4; optional if goal can infer it"},
+                    "method": {"type": "string", "description": "differential/linear/differential-hull/linear-hull/sample"},
+                    "goal": {"type": "string"},
+                    "budget_chars": {"type": "integer", "default": 12000},
+                },
+            },
+        },
+    },
+    {
+        "type": "function",
+        "function": {
+            "name": "get_knowledge_graph",
+            "description": "Return a typed neighbourhood around a KB node (cipher/paper/attack/standard/experiment/plan/hypothesis) plus provenance edges; or the global graph stats when focus is omitted.",
+            "parameters": {
+                "type": "object",
+                "properties": {
+                    "focus": {"type": "string", "description": "e.g. cipher:sm4, paper:<slug>, or a numeric experiment id"},
+                    "depth": {"type": "integer", "default": 2},
+                    "max_nodes": {"type": "integer", "default": 80},
+                },
+            },
+        },
+    },
+    {
+        "type": "function",
+        "function": {
+            "name": "get_research_memory",
+            "description": "Return active research memory (results, lessons, decisions) relevant to a cipher/method so the agent does not repeat failed configurations.",
+            "parameters": {
+                "type": "object",
+                "properties": {
+                    "cipher": {"type": "string"},
+                    "method": {"type": "string"},
+                    "limit": {"type": "integer", "default": 10},
+                },
+            },
+        },
+    },
+    {
+        "type": "function",
+        "function": {
+            "name": "check_claim_contract",
+            "description": "Check whether an experiment's evidence supports its claimed result: independent verification, evidence bundle, benchmark/novelty, reproduction and forbidden phrases. Read-only unless record=true.",
+            "parameters": {
+                "type": "object",
+                "properties": {
+                    "experiment": {"type": "string", "description": "experiment id or slug"},
+                    "record": {"type": "boolean", "default": False},
+                },
+                "required": ["experiment"],
+            },
+        },
+    },
+    {
+        "type": "function",
+        "function": {
+            "name": "extract_kb_record",
+            "description": "Propose structured attack-record candidates from paper abstracts. Candidates are always unverified and never enter the attacks table automatically.",
+            "parameters": {
+                "type": "object",
+                "properties": {
+                    "paper": {"type": "string", "description": "paper slug or title fragment"},
+                    "query": {"type": "string"},
+                    "limit": {"type": "integer", "default": 3},
+                    "engine": {"type": "string", "enum": ["auto", "llm", "heuristic"], "default": "auto"},
+                    "apply": {"type": "boolean", "default": False, "description": "write candidates.yaml (still unverified)"},
+                },
+            },
         },
     },
     {
@@ -456,6 +535,82 @@ def execute_tool(name: str, arguments: Dict[str, Any], ctx: ToolContext) -> Dict
             "result": {
                 "capabilities": capabilities.matrix(),
                 "plan_types": capabilities.supported_plan_types(),
+            },
+        }
+    if name == "get_research_context":
+        pack = context_lib.build(
+            ctx.conn,
+            cipher=arguments.get("cipher"),
+            method=arguments.get("method"),
+            goal=arguments.get("goal"),
+            budget_chars=int(arguments.get("budget_chars", 12000)),
+        )
+        return {
+            "ok": True,
+            "result": {
+                "summary": pack.get("summary"),
+                "markdown": pack.get("markdown"),
+                "char_count": pack.get("char_count"),
+                "budget_chars": pack.get("budget_chars"),
+            },
+        }
+    if name == "get_knowledge_graph":
+        focus = arguments.get("focus")
+        if not focus:
+            report = graph.build_dict(ctx.conn)
+            return {"ok": True, "result": report["stats"]}
+        result = graph.focus(
+            ctx.conn, str(focus),
+            depth=int(arguments.get("depth", 2)),
+            max_nodes=int(arguments.get("max_nodes", 80)),
+        )
+        if result.get("ok"):
+            result["text"] = graph.focus_text(result)
+            result["mermaid"] = graph.to_mermaid(result, int(arguments.get("max_nodes", 80)))
+        return {"ok": bool(result.get("ok")), "result": result}
+    if name == "get_research_memory":
+        rows = memory.relevant(
+            ctx.conn,
+            cipher=arguments.get("cipher"),
+            method=arguments.get("method"),
+            limit=int(arguments.get("limit", 10)),
+        )
+        if not rows:
+            memory.sync_experiments(ctx.conn, limit=100)
+            rows = memory.relevant(
+                ctx.conn,
+                cipher=arguments.get("cipher"),
+                method=arguments.get("method"),
+                limit=int(arguments.get("limit", 10)),
+            )
+        return {"ok": True, "result": rows}
+    if name == "check_claim_contract":
+        try:
+            result = contracts.check_experiment(
+                ctx.conn, str(arguments["experiment"]),
+                record=bool(arguments.get("record", False)),
+            )
+            return {"ok": bool(result.get("ok")), "result": result}
+        except ValueError as exc:
+            return {"ok": False, "result": str(exc)}
+    if name == "extract_kb_record":
+        result = kb_extract.run(
+            ctx.conn,
+            paper=arguments.get("paper"),
+            query_text=arguments.get("query"),
+            limit=int(arguments.get("limit", 3)),
+            mode=str(arguments.get("engine", "auto")),
+            apply=bool(arguments.get("apply", False)),
+        )
+        return {
+            "ok": bool(result.get("ok")),
+            "result": {
+                "papers": result.get("papers"),
+                "records": result.get("records"),
+                "errors": result.get("errors"),
+                "engine": result.get("engine"),
+                "candidates": result.get("candidates"),
+                "markdown": (result.get("markdown") or "")[:12000],
             },
         }
     if name == "search_differential":

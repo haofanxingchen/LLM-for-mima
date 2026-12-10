@@ -23,6 +23,8 @@
 | **AlphaEvolve + ePrint 2025/2161** | LLM 进化式编码智能体 | 首次用 LLM 自动发现 PHILOX/THREEFRY 的复杂区分器 | “生成程序 → 评分 → 进化”的循环；可做区分器搜索 |
 | **KryptoPilot** (arXiv 2601.09129) | 知识增强 LLM 智能体 | 开放世界、知识增强的密码利用智能体 | 知识检索 + 工具调用 + 规划；与本平台最接近 |
 | **CryptanalysisBench** (NeurIPS 2026) | LLM 密码分析基准 | 形式化安全游戏（TKR/IND-CPA）、Harbor 任务、agent trace | 用安全游戏评测智能体；可做平台评测外部基准 |
+| **DKG** (ePrint 2026/2838) | 双层知识图谱 + LLM 智能体 | 配置组件层 + 诊断策略层；LLM 三步抽取；闭环密钥恢复 | 本平台 `graph.py`/`context.py`/`kb_extract.py` 的直接参考 |
+| **MechCrypto** (ePrint 2026/3050) | 持久图结构 + 密码分析 agent | 任务契约、类型化 provenance、自适应知识包、独立验证门 | 本平台 `contracts.py`/`memory.py`/`campaign` 的直接参考 |
 | **ACTS** (arXiv 2609.26893) | LLM 密码识别基准 | 盲测条件下识别算法 | 辅助评测“模型是否真懂算法” |
 | **The AI Scientist** | 自动科研流水线 | 想法 → 实验 → 写作 → 评审 | 研究循环、报告生成、自动评审 |
 | **Agent Laboratory** | 三阶段科研助手 | 文献 → 实验 → 报告，human-in-the-loop | 角色分工、可复现实验记录 |
@@ -32,12 +34,16 @@
 
 | 维度 | CryptoSMT/CLAASP | AlphaEvolve/KryptoPilot | CryptanalysisBench | SymAgent |
 | --- | --- | --- | --- | --- |
-| 知识库 | 无/弱 | 有检索，但非结构化 | 任务内嵌 | **结构化四大子库 + 标准库** |
+| 知识库 | 无/弱 | 有检索，但非结构化 | 任务内嵌 | **结构化四大子库 + 标准库 + 术语别名** |
+| 知识图谱 | 无 | 部分（DKG 双层图） | 任务图 | **typed graph + provenance + 缺口雷达** |
+| LLM 上下文 | 无 | 有检索 | 任务 prompt | **预算受限知识包（带 verified/出处）** |
+| 研究记忆 | 无 | 部分（persistent workspace） | trace | **result/lesson/decision + 检索** |
+| 声明契约 | 无 | 无 | 游戏胜利条件 | **证据覆盖 + 越界文本检查** |
 | 算法参数 | 需手工输入/脚本 | 依赖环境 | 任务内置 | **42 个算法档案 + 测试向量** |
-| 求解器 | 强 | 强（LLM 生成程序） | 安全游戏 | SAT + CP-SAT 已实现；MILP/ARX 精确模型待接 |
-| 实验记录 | 无 | 部分 | Harbor trace | **SQLite 实验/运行/结果/事件** |
+| 求解器 | 强 | 强（LLM 生成程序） | 安全游戏 | SAT/CP-SAT/SMT/MILP + ARX 基线；精确模型待补 |
+| 实验记录 | 无 | 部分 | Harbor trace | **SQLite 实验/运行/结果/事件/证据** |
 | 复核 | 部分 | 依赖评分器 | 游戏验证 | **DDT/pLayer/模加概率独立复核** |
-| 智能体 | 无 | 有 | 有 | 有（离线 + 在线骨架） |
+| 智能体 | 无 | 有 | 有 | 有（工具调用 + campaign + contract/memory） |
 | 标准/规范 | 无 | 无 | 无 | **38 条标准/规范** |
 | 开源 | 是 | 部分/否 | 是（MIT） | 是（本项目） |
 

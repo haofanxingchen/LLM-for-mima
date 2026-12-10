@@ -8,7 +8,7 @@
 
 | 模块 | 要求 | 当前 | 状态 |
 | --- | --- | --- | --- |
-| 子库一：文献与方法论 | A–K 类文献、综述、教材 | 190 条文献/来源，A–K 全部有条目；支持 user/inbox/github | ✅/🟡 |
+| 子库一：文献与方法论 | A–K 类文献、综述、教材 | 230 条文献/来源，A–K 全部有条目；支持 user/inbox/github | ✅/🟡 |
 | 子库二：算法与组件参数 | 四类算法规范 + S 盒/线性层/测试向量 | 42 个算法档案、38 条标准/规范 | ✅/🟡 |
 | 子库三：最佳攻击基准 | 区分器、密钥恢复、Hash 攻击表 | 136 条攻击记录、81 条已核验 | ✅/🟡 |
 | 子库四：自动化建模与代码 | MILP/SAT/SMT/CP 模板与仓库 | PRESENT SAT/CP-SAT/MILP + 线性 CP-SAT；GIFT 差分/线性；SIMON active-AND；SM4 DDT+线性层；SPECK ARX 基线 | ✅/🟡 |
@@ -17,6 +17,11 @@
 
 ### 本轮补充
 
+- 新增 LLM 研究核心：知识图谱（`graph.py`）+ 预算受限知识包（`research/context.py`）+ 研究记忆（`memory.py`）+ 声明契约（`contracts.py`）+ 文献结构化抽取（`kb_extract.py`）。
+- 新增中英术语检索：`kb/terms.yaml` 让“差分/聚类/密钥恢复”等中文查询召回英文文献。
+- 新增 Web `/research` 页面：知识包、缺口雷达、图谱邻域、研究记忆、声明契约一页展示。
+- 新增 agent 工具：`get_research_context` / `get_knowledge_graph` / `get_research_memory` / `check_claim_contract` / `extract_kb_record`；campaign 每步自动契约检查。
+- 生成 `docs/research-gaps.md` 与 `docs/knowledge-graph-snapshot.md`：把“该补什么”变成可复现报告。
 - 补齐 PDF 算法清单中的 13 个缺失算法：LED、MIDORI、PRINCE、RECTANGLE、TEA、XTEA、SPARX、Alzette、Salsa20、SHA-512、PHOTON、Gimli、Xoodoo。
 - 新增 10 条设计规范标准（38 条标准/规范总数）；补 GB/T 32907/32905/33133.1 官方链接。
 - 批量计算 9 个 S 盒的逆表/DDT/LAT/DU/非线性度/代数次数；修正 GIFT、RECTANGLE 的 DU 为 6。
@@ -148,8 +153,14 @@
 | Web 面板 | 算法/标准/文献/基准/实验/任务/搜索/添加论文 | ✅ |
 | Datasette | `symagent datasette` | ✅ |
 | MCP | `symagent mcp` | ✅ |
-| 智能体 | 工具调用骨架 + 离线模式 | ✅/🟡 在线模式需实测 |
+| 智能体 | 工具调用骨架 + 离线模式 + context/graph/memory/contract 工具 | ✅/🟡 在线模式需实测 |
 | 文献采集 | ePrint + OpenAlex/Crossref/arXiv + GitHub + user/inbox/github | ✅ |
+| 知识图谱 | `graph.py` + `symagent graph/gaps` + Web `/research` | ✅ |
+| 研究上下文 | `research/context.py`，预算受限、带 provenance/契约 | ✅ |
+| 研究记忆 | `research_memory` 表 + `memory-sync` + agent 检索 | ✅ |
+| 声明契约 | 复核/证据/基准/novelty/复现/越界文本检查 | ✅ |
+| 文献抽取 | 摘要→候选→`candidates.yaml`，人工核验后入库 | 🟡 演示候选 1 条 |
+| 研究评分卡 | `scorecard.py`：KB/证据/广度/LLM 核心四维 | ✅ 68.72/100 |
 
 ## 8. 建议补的顺序
 

@@ -227,6 +227,26 @@ CREATE TABLE IF NOT EXISTS llm_usage (
     created_at TEXT DEFAULT CURRENT_TIMESTAMP
 );
 
+-- Persistent research memory: lessons, claims and decisions distilled from
+-- experiments/campaigns.  It is deliberately separate from the immutable
+-- experiment log: memory is a retrieval layer that can be revised/retired.
+CREATE TABLE IF NOT EXISTS research_memory (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    kind TEXT NOT NULL,
+    cipher_slug TEXT,
+    method TEXT,
+    title TEXT NOT NULL,
+    body TEXT,
+    status TEXT DEFAULT 'active',
+    confidence REAL,
+    source_kind TEXT,
+    source_id TEXT,
+    tags TEXT,
+    created_at TEXT DEFAULT CURRENT_TIMESTAMP,
+    updated_at TEXT DEFAULT CURRENT_TIMESTAMP,
+    UNIQUE(kind, source_kind, source_id)
+);
+
 CREATE TABLE IF NOT EXISTS tasks (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     slug TEXT UNIQUE NOT NULL,
@@ -261,6 +281,8 @@ CREATE INDEX IF NOT EXISTS idx_plans_experiment ON plans(experiment_id);
 CREATE INDEX IF NOT EXISTS idx_evidence_experiment ON evidence(experiment_id);
 CREATE INDEX IF NOT EXISTS idx_evidence_plan ON evidence(plan_id);
 CREATE INDEX IF NOT EXISTS idx_llm_usage_created ON llm_usage(created_at);
+CREATE INDEX IF NOT EXISTS idx_memory_cipher ON research_memory(cipher_slug, method, status);
+CREATE INDEX IF NOT EXISTS idx_memory_kind ON research_memory(kind, status);
 
 -- Unified full-text index.  trigram tokenizer supports substring search and CJK
 -- (for queries of at least 3 characters); short queries fall back to LIKE.

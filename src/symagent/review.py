@@ -11,7 +11,7 @@ import json
 import sqlite3
 from typing import Any, Dict, List
 
-from . import evidence, usage
+from . import contracts, evidence, usage
 from .agent.llm import LLMClient, LLMError
 from .config import load_config
 from .db import query
@@ -25,6 +25,7 @@ REVIEW_PROMPT = """你是 SymAgent 的严格审稿人（reviewer）。
 - `partial`、`timeout`、`no_result` 不能当成成功；
 - novelty_risk=low 也不等于新颖，只是“当前检索未命中”；
 - 没有独立复核/证据链的结果不能 accept；
+- `claim_contract.verdict=fail` 时不能 accept，只能 revise/reject；
 - 不能编造论文、复杂度或攻击结果。
 
 只输出 JSON：
@@ -72,6 +73,10 @@ def review_experiment(conn: sqlite3.Connection, ident: str, timeout: float = 180
     llm = cfg.get("llm", {})
     if not (llm.get("api_key") and llm.get("model")):
         return {"ok": False, "error": "LLM not configured"}
+    try:
+        contract_check = contracts.check_experiment(conn, str(exp["id"]))
+    except Exception as exc:
+        contract_check = {"verdict": "unknown", "error": str(exc)}
     context = {
         "experiment": {
             "id": exp.get("id"),
@@ -82,6 +87,12 @@ def review_experiment(conn: sqlite3.Connection, ident: str, timeout: float = 180
             "target_rounds": exp.get("target_rounds"),
             "best_result": exp.get("best_result"),
             "benchmark_comparison": exp.get("benchmark_comparison"),
+        },
+        "claim_contract": {
+            "verdict": contract_check.get("verdict"),
+            "checks": contract_check.get("checks"),
+            "allowed_claims": contract_check.get("allowed_claims"),
+            "unsupported_phrases": contract_check.get("unsupported_phrases"),
         },
         "evidence": _latest_evidence(conn, int(exp["id"])),
     }

@@ -20,6 +20,15 @@ def test_ingest_and_query(tmp_path):
     assert found["papers"]
 
 
+def test_chinese_query_expands_to_english_canonical_term(tmp_path):
+    conn = init_db(tmp_path / "search.sqlite3")
+    kb.ingest_all(conn)
+    result = kb.search(conn, "差分", limit=5)
+    assert result["papers"]
+    assert any("differential" in str(row.get("title", "")).lower() for row in result["papers"])
+    conn.close()
+
+
 def test_stats(tmp_path):
     conn = init_db(tmp_path / "test2.sqlite3")
     kb.ingest_all(conn)

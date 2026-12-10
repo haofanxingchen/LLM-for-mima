@@ -1,0 +1,26 @@
+candidates:
+- cipher_slug: aes
+  variant: null
+  attack_type: linear
+  model: null
+  distinguisher_rounds: 4
+  rounds_broken: null
+  total_rounds: null
+  time_log2: null
+  data_log2: null
+  memory_log2: null
+  probability_log2: null
+  quote: Notably, it enables the construction of a linear distinguisher for 4-round
+    AES, which is considered unattainable through standard linear cryptanalysis.
+  confidence: 0.35
+  verified: false
+  status: pending
+  source_slug: eprint-2026-1563
+  year: 2026
+  paper_title: A Generalized Framework for Conditional Linear Cryptanalysis and Its
+    Application to AES-Like Ciphers
+  extracted_by: heuristic
+  extraction_model: regex
+  id: cand-20261210225254-001
+  created_at: '2026-12-10T22:52:54'
+  review_status: pending

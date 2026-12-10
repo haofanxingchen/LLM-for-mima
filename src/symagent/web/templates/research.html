@@ -1,0 +1,90 @@
+{% extends "base.html" %}
+{% block title %}{{ platform_name }} · 研究上下文{% endblock %}
+{% block content %}
+<h1>研究上下文包 / 知识图谱</h1>
+<p class="muted">
+  把算法档案、已验证基准、缺口、近期实验、研究记忆、文献、标准、模板和声明契约压成一个预算受限的知识包。
+  未核验记录只是线索；任何“首次/新颖/密钥恢复”结论都必须有独立证据。
+</p>
+
+<div class="card">
+  <form method="get" class="inline-form">
+    <label>算法 <input name="cipher" value="{{ cipher or '' }}" placeholder="sm4 / present / gift"></label>
+    <label>方法 <input name="method" value="{{ method }}" placeholder="differential / linear / differential-hull"></label>
+    <label>目标 <input name="goal" value="{{ goal }}" placeholder="可选：研究问题" size="40"></label>
+    <label>预算 <input name="budget" type="number" min="3000" max="40000" step="1000" value="{{ budget }}"></label>
+    <button type="submit">生成知识包</button>
+  </form>
+</div>
+
+<div class="grid cols-4" style="margin-top:14px">
+  <div class="card stat"><div class="value">{{ pack.char_count }}</div><div class="label">字符数</div><div class="hint">预算 {{ pack.budget_chars }}</div></div>
+  <div class="card stat"><div class="value">{{ pack.sections | length }}</div><div class="label">已加载 section</div><div class="hint">按优先级截断</div></div>
+  <div class="card stat"><div class="value">{{ memories | length }}</div><div class="label">相关记忆</div><div class="hint">共 {{ memory_stats.total }} 条</div></div>
+  <div class="card stat"><div class="value">{{ gap_item.score if gap_item else '-' }}</div><div class="label">缺口分数</div><div class="hint">{{ cipher or '未指定算法' }}</div></div>
+</div>
+
+<p class="muted">
+  平台工程就绪度：<code>symagent scorecard --out docs/scorecard.md</code>
+  （API：<a href="/api/scorecard">/api/scorecard</a>）。
+</p>
+
+<h2>知识包（可直接给 LLM）</h2>
+<div class="card"><pre style="white-space:pre-wrap">{{ pack.markdown }}</pre></div>
+
+<h2>缺口雷达（Top 10）</h2>
+<div class="table-wrap">
+  <table>
+    <thead><tr><th>算法</th><th>分数</th><th>核验攻击</th><th>公开轮</th><th>平台轮</th><th>主要缺口</th><th>建议</th></tr></thead>
+    <tbody>
+    {% for item in gap_report['items'][:10] %}
+      <tr>
+        <td><a href="{{ url_for('cipher_detail', slug=item.cipher) }}">{{ item.cipher }}</a></td>
+        <td>{{ item.score }}</td>
+        <td>{{ item.verified_attacks }}/{{ item.total_attacks }}</td>
+        <td>{{ item.best_known_rounds if item.best_known_rounds is not none else '-' }}</td>
+        <td>{{ (item.best_experiment or {}).get('rounds', '-') }}</td>
+        <td>{% for flag in item.flags %}<span class="badge warn">{{ flag.id }}</span> {% endfor %}</td>
+        <td>{{ item.recommendation }}</td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+
+{% if focus and focus.ok %}
+<h2>知识图谱邻域：{{ focus.center.id }}</h2>
+<div class="card"><pre>{{ focus_text }}</pre></div>
+<p class="muted">接口：<code>/api/graph?focus=cipher:{{ cipher }}&amp;depth=2</code>；Mermaid：<code>/api/graph/mermaid?focus=cipher:{{ cipher }}</code></p>
+{% endif %}
+
+<h2>研究记忆</h2>
+{% if memories %}
+<div class="table-wrap">
+  <table>
+    <thead><tr><th>#</th><th>类型</th><th>标题</th><th>置信度</th><th>来源</th></tr></thead>
+    <tbody>
+    {% for item in memories %}
+      <tr>
+        <td>{{ item.id }}</td>
+        <td><span class="badge">{{ item.kind }}</span></td>
+        <td>{{ item.title }}</td>
+        <td>{{ item.confidence }}</td>
+        <td>{{ item.source_kind }}:{{ item.source_id }}</td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% else %}
+<div class="card"><p>暂无记忆。运行 <code>symagent memory-sync</code> 或调用 <code>POST /api/memory/sync</code>。</p></div>
+{% endif %}
+
+<h2>声明契约：{{ contract.label }}</h2>
+<div class="card">
+  <p><strong>允许</strong></p>
+  <ul>{% for item in contract.allowed %}<li>{{ item }}</li>{% endfor %}</ul>
+  <p><strong>禁止 / 需证据</strong></p>
+  <ul>{% for item in contract.forbidden %}<li>{{ item }}</li>{% endfor %}</ul>
+</div>
+{% endblock %}

@@ -49,6 +49,10 @@
           "description": "规划/执行/复核/异常事件日志。",
           "facets": ["role"]
         },
+        "research_memory": {
+          "description": "研究记忆：从实验/计划/reflection 提炼的 result/lesson/decision。",
+          "facets": ["kind", "cipher_slug", "method", "status"]
+        },
         "tasks": {
           "description": "毕设任务看板。",
           "facets": ["module", "category", "priority", "status"]

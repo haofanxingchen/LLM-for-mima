@@ -696,24 +696,85 @@ def _search_like(conn: sqlite3.Connection, text: str, limit: int) -> Dict[str, L
     return out
 
 
+def _load_terms() -> List[Dict[str, Any]]:
+    path = KB_DIR / "terms.yaml"
+    if not path.exists():
+        return []
+    try:
+        doc = _load(path)
+    except Exception:
+        return []
+    return [item for item in doc.get("terms", []) if isinstance(item, dict)]
+
+
+def _query_variants(text: str) -> List[str]:
+    """Expand a Chinese/method query with canonical English terms (and vice versa).
+
+    This is intentionally lexical, not semantic: it fixes the common case where
+    the UI query is Chinese but the paper title/abstract is English.  It does
+    not claim to replace embeddings or a proper thesaurus.
+    """
+    variants = [text]
+    lower = text.lower()
+    for item in _load_terms():
+        canonical = str(item.get("canonical") or "").strip()
+        if not canonical:
+            continue
+        aliases = [canonical, str(item.get("zh") or "")]
+        aliases.extend(str(a) for a in (item.get("aliases") or []))
+        matched = any(alias and alias.lower() in lower for alias in aliases)
+        if not matched:
+            continue
+        # Do not add a broad English token when it is already in the query
+        # (e.g. "PRESENT linear" should not degrade to a bare "linear" search).
+        if canonical.lower() in lower:
+            continue
+        variants.append(canonical)
+    # Stable de-duplication.
+    seen: set = set()
+    out: List[str] = []
+    for item in variants:
+        key = item.lower().strip()
+        if key and key not in seen:
+            seen.add(key)
+            out.append(item)
+    return out
+
+
+def _merge_search_results(target: Dict[str, List[Dict[str, Any]]],
+                          extra: Dict[str, List[Dict[str, Any]]],
+                          limit: int) -> None:
+    for key, rows in extra.items():
+        target.setdefault(key, [])
+        seen = {r.get("slug") for r in target[key]}
+        for row in rows:
+            slug = row.get("slug")
+            if slug in seen:
+                continue
+            seen.add(slug)
+            target[key].append(row)
+            if len(target[key]) >= limit:
+                break
+
+
 def search(conn: sqlite3.Connection, text: str, limit: int = 20, kind: Optional[str] = None) -> Dict[str, List[Dict[str, Any]]]:
-    """Search the unified index, falling back to LIKE for short/CJK terms."""
+    """Search the unified index with bilingual/method alias expansion."""
     text = text.strip()
     if not text:
         return {v: [] for v in _KIND_MAP.values()}
-    out = _search_fts(conn, text, limit, kind=kind)
+    variants = _query_variants(text)
+    out: Dict[str, List[Dict[str, Any]]] = {v: [] for v in _KIND_MAP.values()}
+    for query_text in variants:
+        _merge_search_results(out, _search_fts(conn, query_text, limit, kind=kind), limit)
     total = sum(len(v) for v in out.values())
     if total == 0 or len(text.replace(" ", "")) < 3:
-        like_out = _search_like(conn, text, limit)
-        if kind:
-            key = _KIND_MAP.get(kind)
-            like_out = {key: like_out.get(key, [])} if key else like_out
-        # Merge, avoiding exact title duplicates.
-        for key, rows in like_out.items():
-            seen = {r.get("slug") for r in out.get(key, [])}
-            out.setdefault(key, [])
-            out[key].extend([r for r in rows if r.get("slug") not in seen])
-    return out
+        for query_text in variants:
+            like_out = _search_like(conn, query_text, limit)
+            if kind:
+                key = _KIND_MAP.get(kind)
+                like_out = {key: like_out.get(key, [])} if key else like_out
+            _merge_search_results(out, like_out, limit)
+    return {key: rows[:limit] for key, rows in out.items()}
 
 
 def validate(conn: sqlite3.Connection) -> List[Dict[str, str]]:

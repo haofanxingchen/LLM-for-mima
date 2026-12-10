@@ -33,6 +33,11 @@ symagent cipher present
 | `get_experiment(ident)` | 读取实验、运行、复核、报告 |
 | `read_file(path)` / `write_file(path, content)` | 在工作区内读写文本 |
 | `run_python(code, timeout)` | 在工作区执行短 Python 脚本 |
+| `get_research_context(cipher, method, goal, budget_chars)` | 预算受限知识包（档案/基准/缺口/记忆/文献/标准/契约） |
+| `get_knowledge_graph(focus, depth, max_nodes)` | 知识图谱邻域/出处链 |
+| `get_research_memory(cipher, method, limit)` | 研究结果/教训/决策 |
+| `check_claim_contract(experiment, record)` | 声明契约/证据覆盖检查 |
+| `extract_kb_record(paper/query, engine, apply)` | 从论文摘要提出未核验攻击记录候选 |
 | `finish(summary)` | 结束会话并给出总结 |
 
 配置示例（OpenCode MCP 配置，具体字段以当前版本为准）：
@@ -58,7 +63,7 @@ symagent cipher present
 1. **工具只返回事实**：不返回“我认为这是新攻击”之类的主观结论；
 2. **复核在工具内部完成**：`run_search` 返回 `verification` 字段；
 3. **实验落库**：每次 `run_experiment` 都有 ID、报告、事件日志；
-4. **权限最小化**：MCP 只暴露 KB 与求解器，不暴露任意文件写入；
+4. **权限最小化**：`read_file`/`write_file` 只能在 workspace 内；`run_python` 使用 sandbox_env，仍建议把不可信代码放 Docker/受限用户；
 5. **可离线**：没有 LLM 也能通过 CLI 跑完整流水线。
 
 ## 4. 与 Codex/OpenCode 的差异
@@ -75,9 +80,11 @@ symagent cipher present
 
 - 增加 `get_report(experiment_id)` 返回 Markdown；
 - 增加 `get_benchmark(cipher, method)` 与 `validate_kb()`；
-- 增加 `propose_next_experiment()`，根据失败日志给建议；
+- 增加 `propose_next_experiment()`，根据失败日志/研究记忆给建议；
 - 接入 arxiv/Zotero MCP，把文献发现结果写进 `kb/literature/inbox.yaml`；
 - 在 OpenCode 中做一次端到端演示并录屏，作为答辩材料。
+
+已可用：`get_research_context` / `get_knowledge_graph` / `get_research_memory` / `check_claim_contract` / `extract_kb_record`，见 `docs/llm-research-core.md`。
 
 ## 6. 外部文献 MCP 配置模板
 

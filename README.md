@@ -34,6 +34,13 @@
 | Web 面板 | ✅ | 算法库 / 文献库 / 基准库 / 实验 / 研究计划 / 证据 / LLM 用量 / 任务 / API |
 | 工具调用智能体 | 🟡 | OpenAI-compatible 工具调用骨架；离线模式可用，在线模式需配置 Key 实测 |
 | MCP Server | ✅ | `symagent mcp`，stdio JSON-RPC，供 OpenCode/Codex 调用 KB 与实验 |
+| 知识图谱 | ✅ | `graph.py`：算法/文献/攻击/标准/实验/计划/假设/能力节点与 provenance 边；`symagent graph`、`symagent gaps` |
+| 研究上下文包 | ✅ | `research/context.py`：预算受限的知识包（档案/基准/缺口/记忆/文献/标准/契约），agent/campaign 自动加载 |
+| 研究记忆 | ✅ | `memory.py`：从实验/计划/reflection 提炼 result/lesson/decision，支持检索/归档 |
+| 声明契约 | ✅ | `contracts.py`：独立复核/证据/基准/novelty/复现/越界文本检查，campaign 自动调用 |
+| 文献结构化抽取 | 🟡 | `kb_extract.py`：LLM/保守正则从摘要提出攻击记录候选，写 `candidates.yaml`，永不自动 verified |
+| 中英术语检索 | ✅ | `kb/terms.yaml` + FTS/LIKE 别名扩展（差分↔differential、聚类↔hull/clustering 等） |
+| 研究就绪度评分卡 | ✅ | `scorecard.py`：KB/证据/实验广度/LLM 核心四个维度，透明子分数与建议 |
 | ARX 搜索 | 🟡 | 已实现模加差分精确概率（carry DP）+ SPECK beam search；SAT/MILP 精确建模待补 |
 | 线性搜索 | ✅ | PRESENT/GIFT-64 线性特征 CP-SAT 搜索，带相关性独立复核 |
 | 聚类估计 | 🟡 | PRESENT/GIFT 差分+线性 trail 枚举；PRESENT 4 轮差分 gap≈0.34 bit、5 轮线性 gap≈0.32 bit |
@@ -46,9 +53,9 @@
 | Hash 碰撞/原像 | ⬜ | 模差分路径 + 消息修改，后续 MitM |
 | 密钥恢复自动化 | ⬜ | 区分器外围拼接与复杂度核算 |
 
-**当前知识库规模**：42 个算法档案、38 条标准/规范、230 条文献/来源、136 条结构化攻击记录、112 组测试向量（全部通过校验）、30 个代码/工具模板、122 项任务。
+**当前知识库规模**：42 个算法档案、38 条标准/规范、230 条文献/来源、136 条结构化攻击记录、112 组测试向量（全部通过校验）、30 个代码/工具模板、122 项任务；另含 59 条活跃研究记忆、1 条待核验抽取候选（演示）。
 攻击记录覆盖 AES、PRESENT、GIFT、SKINNY、SIMON、SPECK、SM4、DES、LEA、HIGHT、CHAM、TWINE、CLEFIA、Camellia、LBlock、Piccolo、WARP、CRAFT、Trivium、Grain、ZUC、ChaCha20、Salsa20、Ascon、MD5/SHA-1/SHA-256/SM3/SHA3。
-汇总报告：`docs/benchmark-report.md`；核验日志：`docs/verification-log.md`；标准清单：`docs/standards.md`；S 盒报告：`docs/sbox-report.md`；测试向量清单：`docs/test-vectors.md`；计划覆盖对照：`docs/plan-coverage.md`；求解后端对比：`docs/engine-comparison.md`；线性搜索：`docs/linear-search.md`；文献更新：`docs/kb-update.md`；文献覆盖：`docs/kb-coverage.md`；数据库审计：`docs/db-audit.md`；验证覆盖：`docs/validation.md`；最新方向雷达：`docs/frontier.md`、`docs/frontier-notes.md`；跨方向假设：`docs/exploration-plan.md`；自主循环：`docs/autonomy-log.md`、`docs/autonomy-worker.md`；GIFT 分析：`docs/gift-analysis.md`；SIMON 差分：`docs/simon-analysis.md`；SM4 差分：`docs/sm4-analysis.md`；聚类估计：`docs/clustering.md`；GPU：`docs/gpu.md`；LLM 提供商：`docs/llm-provider.md`；计划/证据：`docs/plans-evidence.md`；实验汇总：`docs/experiments-summary.md`；新颖性风险：`docs/novelty.md`；LLM campaign：`docs/campaigns.md`；审稿：`docs/review.md`；成果边界：`docs/results-summary.md`；生成脚本：`scripts/build_benchmarks.py`；原始索引：`data/external/cryptarena/`。
+汇总报告：`docs/benchmark-report.md`；核验日志：`docs/verification-log.md`；标准清单：`docs/standards.md`；S 盒报告：`docs/sbox-report.md`；测试向量清单：`docs/test-vectors.md`；计划覆盖对照：`docs/plan-coverage.md`；求解后端对比：`docs/engine-comparison.md`；线性搜索：`docs/linear-search.md`；文献更新：`docs/kb-update.md`；文献覆盖：`docs/kb-coverage.md`；数据库审计：`docs/db-audit.md`；验证覆盖：`docs/validation.md`；LLM 研究核心：`docs/llm-research-core.md`；知识图谱：`docs/knowledge-graph.md`、`docs/knowledge-graph-snapshot.md`、`docs/research-gaps.md`；研究上下文：`docs/research-context.md`；研究记忆：`docs/research-memory.md`；声明契约：`docs/claim-contracts.md`；文献抽取：`docs/kb-extraction.md`；评分卡：`docs/scorecard.md`；最新方向雷达：`docs/frontier.md`、`docs/frontier-notes.md`；跨方向假设：`docs/exploration-plan.md`；自主循环：`docs/autonomy-log.md`、`docs/autonomy-worker.md`；GIFT 分析：`docs/gift-analysis.md`；SIMON 差分：`docs/simon-analysis.md`；SM4 差分：`docs/sm4-analysis.md`；聚类估计：`docs/clustering.md`；GPU：`docs/gpu.md`；LLM 提供商：`docs/llm-provider.md`；计划/证据：`docs/plans-evidence.md`；实验汇总：`docs/experiments-summary.md`；新颖性风险：`docs/novelty.md`；LLM campaign：`docs/campaigns.md`；审稿：`docs/review.md`；成果边界：`docs/results-summary.md`；生成脚本：`scripts/build_benchmarks.py`；原始索引：`data/external/cryptarena/`。
 
 ### 最新攻击记录速览（节选）
 
@@ -93,12 +100,23 @@ symagent demo
 # 4) 启动 Web 面板
 symagent web
 # 浏览器打开 http://127.0.0.1:8000
+# 研究上下文/图谱/记忆/契约：http://127.0.0.1:8000/research
 ```
 
 常用命令：
 
 ```powershell
 symagent status                          # 交接巡检：统计/后端/最近实验/告警
+symagent graph --focus cipher:sm4 --depth 2   # 知识图谱邻域/出处链
+symagent graph --focus cipher:gift --mermaid  # 导出 Mermaid
+symagent gaps --out docs/research-gaps.md     # 缺口雷达：核验/实验/标准/文献
+symagent context --cipher sm4 --method differential  # LLM 知识包
+symagent memory-sync                     # 从实验/计划提炼研究记忆
+symagent memory --cipher sm4             # 查看相关记忆
+symagent contract-check 49               # 声明契约/证据覆盖检查
+symagent kb-extract --paper eprint-2026-1563 --engine heuristic --apply  # 抽取候选
+symagent kb-candidates                   # 查看待核验候选
+symagent scorecard --out docs/scorecard.md  # 研究就绪度评分卡
 symagent db-audit                        # 数据库完整性/重复/孤儿/FTS/索引审计
 symagent db-audit --fix-indexes --fix-stale --fix-fts --optimize --vacuum
                                           # 安全维护（不删除论文/攻击/计划/证据）
@@ -196,15 +214,21 @@ symagent/
 ├─ kb/                          # 知识库（YAML 唯一事实源）
 │  ├─ ciphers/                  # 算法、组件、测试向量
 │  ├─ literature/index.yaml     # 文献与类别 A–K
-│  ├─ benchmarks/               # 最佳攻击记录
+│  ├─ benchmarks/               # 最佳攻击记录 + candidates.yaml（待核验抽取候选）
 │  ├─ code/templates.yaml       # MILP/SAT/CP/智能体参考仓库
+│  ├─ terms.yaml                # 中英术语/方法别名（检索扩展）
 │  └─ tasks.yaml                # 毕设任务看板
 ├─ src/symagent/
 │  ├─ ciphers/                  # AES/SM4/SPECK/PRESENT 参考实现
 │  ├─ analysis/                 # SAT 差分模型、搜索注册表
-│  ├─ research/                 # 实验流水线、报告生成
+│  ├─ research/                 # 实验流水线、报告生成、context.py（知识包）
 │  ├─ agent/                    # 工具调用智能体（OpenAI-compatible）
-│  ├─ web/                      # Flask 面板
+│  ├─ graph.py                  # 知识图谱 + 缺口雷达
+│  ├─ memory.py                 # 研究记忆
+│  ├─ contracts.py              # 声明契约/证据门
+│  ├─ kb_extract.py             # 文献结构化抽取候选
+│  ├─ scorecard.py              # 研究就绪度评分卡
+│  ├─ web/                      # Flask 面板（含 /research）
 │  ├─ db.py / kb.py / cli.py
 ├─ data/                        # SQLite、路径 JSON、报告（不提交 git）
 ├─ workspace/                   # 智能体工作区
@@ -215,24 +239,50 @@ symagent/
 ## 5. 自动研究循环
 
 ```text
-┌────────────┐     ┌────────────┐     ┌────────────┐
-│  Planner   │ ──▶ │  Executor  │ ──▶ │  Verifier  │
-│ 读 KB/基准 │     │ SAT/MILP   │     │ 独立复核   │
-└────────────┘     └────────────┘     └────────────┘
-       ▲                                      │
-       │            ┌────────────┐            │
-       └────────────│  Recorder  │◀───────────┘
-                    │ DB + 报告  │
-                    └────────────┘
+┌────────────┐     ┌────────────┐     ┌────────────┐     ┌────────────┐
+│  Planner   │ ──▶ │  Executor  │ ──▶ │  Verifier  │ ──▶ │  Contract  │
+│ 知识包/图谱│     │ SAT/MILP   │     │ 独立复核   │     │ 声明/证据门│
+└────────────┘     └────────────┘     └────────────┘     └────────────┘
+       ▲                                                        │
+       │            ┌────────────┐     ┌────────────┐          │
+       └────────────│  Memory    │◀────│  Recorder  │◀─────────┘
+                    │ 经验/教训  │     │ DB + 报告  │
+                    └────────────┘     └────────────┘
 ```
 
-- **Planner**：查询算法档案、已知最佳攻击、可用建模方法，选择目标轮数与目标函数；
-- **Executor**：构建 SAT/MILP 模型并求解；
-- **Verifier**：重新计算 DDT/LAT 概率、pLayer/线性层传播，拒绝“求解器说对但其实不对”的结果；
+- **Planner**：读取知识包/图谱/记忆，选择目标轮数与目标函数；
+- **Executor**：构建 SAT/MILP/SMT/CP 模型并求解；
+- **Verifier**：重新计算 DDT/LAT 概率、pLayer/线性层传播、模加概率，拒绝“求解器说对但其实不对”；
+- **Contract**：检查复核/证据/基准/novelty/复现/越界文本，决定能写什么；
 - **Recorder**：把配置、模型、路径、概率、耗时、复核结论写入 SQLite，并生成 Markdown 报告；
-- **Comparator**：与基准库比较，明确区分“特征/区分器轮数”和“完整密钥恢复”。
+- **Memory**：从实验/计划/reflection 提炼 result/lesson/decision，供下一轮检索。
 
 详细设计见 [`docs/auto-research.md`](docs/auto-research.md)。
+
+## 5.1 LLM 研究核心（本轮新增）
+
+平台现在把 LLM 的“研究上下文”显式化为五层：
+
+| 层 | 模块 | 作用 |
+| --- | --- | --- |
+| 知识组织 | `graph.py` | 算法/文献/攻击/标准/实验/计划/假设/能力 + provenance 边；缺口雷达 |
+| 知识加载 | `research/context.py` | 预算受限知识包：档案、已验证基准、缺口、记忆、文献、标准、契约 |
+| 经验复用 | `memory.py` | 从实验/计划/reflection 提炼 result/lesson/decision |
+| 声明边界 | `contracts.py` | 独立复核、证据、基准、novelty、复现、越界文本检查 |
+| 知识增长 | `kb_extract.py` | 摘要→攻击记录候选→人工核验，永不自动 verified |
+
+工作流：
+
+```text
+用户目标 → get_research_context + get_research_memory
+        → campaign/plan → 求解器 → 独立复核 → 实验/报告
+        → contract-check → novelty/review → reflection
+        → memory-sync → 下一步
+```
+
+详见 [`docs/llm-research-core.md`](docs/llm-research-core.md)、[`docs/knowledge-graph.md`](docs/knowledge-graph.md)、[`docs/research-context.md`](docs/research-context.md)、[`docs/research-memory.md`](docs/research-memory.md)、[`docs/claim-contracts.md`](docs/claim-contracts.md)、[`docs/kb-extraction.md`](docs/kb-extraction.md)。
+
+平台工程评测：`symagent scorecard --out docs/scorecard.md`，当前总分 68.72/100（KB 68.09、证据 73.21、广度 47.62、LLM 核心 100）。这是就绪度，不是安全性指标。
 
 ## 6. 知识库怎么加
 
@@ -304,6 +354,9 @@ symagent agent --goal "先查 PRESENT 的已知差分记录，再决定是否跑
 - **CLAASP** — 自动生成 MILP/SAT/SMT/CP 模型：<https://github.com/ranea/CLAASP>
 - **YAARX** — ARX 差分分析工具箱：<https://github.com/vesselinv/yaarx>
 - **Grain of Salt** — 流密码 SAT 建模：<https://github.com/msoos/grain-of-salt>
+- **DKG** — 双层知识图谱 + LLM 抽取 + 闭环分析：<https://eprint.iacr.org/2026/2838>
+- **MechCrypto** — 任务契约 + 类型化 provenance + 独立验证门：<https://eprint.iacr.org/2026/3050>
+- **CryptanalysisBench** — 安全游戏 + 自动验证的 LLM 密码分析基准：<https://arxiv.org/abs/2607.18538>
 - **OpenCode / Codex CLI** — 工具调用型编码智能体的交互与沙箱设计参考
 - **The AI Scientist / Agent Laboratory** — 自动科研流水线与 human-in-the-loop 设计参考
 
