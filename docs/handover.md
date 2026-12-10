@@ -577,6 +577,7 @@ docs/related-platforms.md
 ## 12. Git 提交记录（最近）
 
 ```text
+e0d6321 feat(campaign): add plan tree view and parent links
 ffb9dcf feat(analysis): add Z3 SMT backend for PRESENT
 239f97e feat(kb): add historical backfill and coverage gaps
 227100b feat(campaign): add best-of-N branch plans
