@@ -300,9 +300,11 @@ def run_hull_experiment(conn: sqlite3.Connection, cipher_slug: str,
                         workers: int = 8,
                         config_extra: Optional[Dict[str, Any]] = None,
                         plan_id: Optional[int] = None,
-                        same_weight: bool = False) -> Dict[str, Any]:
+                        same_weight: bool = False,
+                        endpoint_attempts: int = 1) -> Dict[str, Any]:
     config = {"timeout": timeout, "max_trails": max_trails, "rounds": rounds,
-              "workers": workers, "same_weight": same_weight}
+              "workers": workers, "same_weight": same_weight,
+              "endpoint_attempts": endpoint_attempts}
     config.update(config_extra or {})
     exp = create_experiment(
         conn, cipher_slug, f"{method}-hull", rounds,
@@ -332,7 +334,16 @@ def run_hull_experiment(conn: sqlite3.Connection, cipher_slug: str,
             from ..analysis import gift_hull as hull_mod
     if hull_mod is not None:
         try:
-            result = hull_mod.estimate(rounds, **estimate_kwargs)
+            if endpoint_attempts > 1 and hasattr(hull_mod, "scan_endpoints"):
+                result = hull_mod.scan_endpoints(
+                    rounds,
+                    attempts=endpoint_attempts,
+                    max_trails=max_trails,
+                    timeout=timeout,
+                    workers=workers,
+                )
+            else:
+                result = hull_mod.estimate(rounds, **estimate_kwargs)
         except Exception as exc:
             result = {"ok": False, "message": str(exc)}
     ok = bool(result.get("ok"))

@@ -229,7 +229,7 @@ def test_plan_run_hull_respects_linear_method(monkeypatch, tmp_path):
 
     def fake_run_hull(conn, cipher_slug, method="differential", rounds=4,
                       max_trails=4, timeout=60.0, workers=8, config_extra=None,
-                      plan_id=None, same_weight=False):
+                      plan_id=None, same_weight=False, endpoint_attempts=1):
         captured.update({"method": method, "rounds": rounds, "max_trails": max_trails})
         return {"id": fake["id"], "slug": fake["slug"], "status": "completed",
                 "best_result": {"rounds": rounds, "probability_log2": -8.0}}

@@ -119,7 +119,25 @@ novelty_scan = medium（命中 AutoDiVer 等 2024/2025 工作），仍需人工�
 symagent hull --cipher present --method linear --rounds 5 --max-trails 20 --same-weight --record
 ```
 
-实验 #51 得到 20 条 trail；一次运行 `sum_sq=2^-15.511407`、gap≈0.4886，另一次端点 `sum_sq=2^-15.816481`、gap≈0.1835。说明**端点选择会显著影响聚类下界**，后续应做多端点扫描，而不是只取第一个最优端点。
+实验 #51 得到 20 条 trail；一次运行 `sum_sq=2^-15.511407`、gap≈0.4886，另一次端点 `sum_sq=2^-15.816481`、gap≈0.1835。说明**端点选择会显著影响聚类下界**。
+
+多端点扫描：
+
+```powershell
+symagent hull --cipher present --method linear --rounds 5 --max-trails 20 `
+  --same-weight --endpoint-attempts 5 --record
+```
+
+实验 #52：
+
+```text
+best = 2^-8
+sum_sq = 2^-15.787808
+gap ≈ 0.212192 bit
+trails = 20
+```
+
+比之前的 0.323 bit 更紧，但 novelty_scan 为 high（2024 PRESENT 线性密钥恢复、2026 clustering 工作），人工复核 covered；只能写成平台基线改进，不是新攻击。
 
 ## 3.1 SIMON 8 轮 active-AND 聚类
 

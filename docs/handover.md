@@ -23,13 +23,13 @@ papers         190
 attacks        136
 code_templates 26
 test_vectors   48
-tasks          119
+tasks          120
 verified ciphers 15
 verified vectors 48
 
 backends: 4/17 available, 4 implemented
 validate: 0 errors, 55 warnings
-latest experiment: #51 present-linear-hull-... 5 轮 20 trails，端点相关 gap≈0.18–0.49 bit
+latest experiment: #52 present-linear-hull-... 5 端点扫描，20 trails，gap≈0.2122 bit
 ```
 
 一键查看：
@@ -51,7 +51,7 @@ chcp 65001
 | 标准/规范 | `kb/standards/standards.yaml` | 38 条（FIPS/GB/ISO/RFC/3GPP/eSTREAM/设计规范） |
 | 最佳攻击基准 | `kb/benchmarks/collected.yaml` | 136 条；81 条已核验 |
 | 自动化代码模板 | `kb/code/templates.yaml` | 26 条（CryptoSMT/CLAASP/PySAT/Datasette/Zotero/AlphaEvolve/URCA 等） |
-| 任务看板 | `kb/tasks.yaml` | 119 项 |
+| 任务看板 | `kb/tasks.yaml` | 120 项 |
 
 ### 3.2 参考算法实现
 
@@ -91,7 +91,7 @@ chcp 65001
   - LAT + PermBits 的 CP-SAT 模型；
   - 1–7 轮 optimal（5 轮 2^-7，7 轮 2^-13）；
   - **独立复核**：重算 LAT 相关性与符号、PermBits、轮边界。
-- **同权重多 trail 枚举**：`present_hull.py` / `gift_hull.py` / `present_linear_hull.py` 的 `same_weight=True` 用 blocking clause 排除已找到的 S 盒转移组合；PRESENT 5 轮实验 #50 得到 20 trails，best 2^-20，lower 2^-19.0705，gap≈0.9295 bit。线性 #51 显示不同端点 gap≈0.18–0.49 bit，下一步应做多端点扫描。
+- **同权重多 trail 枚举**：`present_hull.py` / `gift_hull.py` / `present_linear_hull.py` 的 `same_weight=True` 用 blocking clause 排除已找到的 S 盒转移组合；PRESENT 5 轮实验 #50 得到 20 trails，best 2^-20，lower 2^-19.0705，gap≈0.9295 bit。线性 #51 显示不同端点 gap≈0.18–0.49 bit；#52 用 5 个端点扫描得到 gap≈0.2122 bit，比旧 0.323 bit 更紧，但 novelty high/covered，不能写成新攻击。
 - **SIMON 差分聚类**：`analysis/simon_hull.py`
   - 8 轮 fixed-endpoint distinct-weight 枚举；
   - best 2^-18，lower 2^-17.5405，gap≈0.4595 bit，4 条 trail，实验 #45；
@@ -256,7 +256,7 @@ symagent/
 │  │  └─ github.yaml             # GitHub 仓库候选
 │  ├─ benchmarks/collected.yaml  # 136 条攻击记录
 │  ├─ code/templates.yaml        # 26 个代码/工具模板
-│  └─ tasks.yaml                 # 119 项任务
+│  └─ tasks.yaml                 # 120 项任务
 ├─ src/symagent/
 │  ├─ ciphers/                   # AES/DES/SM4/SPECK/SIMON/PRESENT/TEA/XTEA/Hash
 │  ├─ literature.py              # 用户加论文 + ePrint/GitHub 自动更新

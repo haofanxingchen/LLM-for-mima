@@ -296,6 +296,7 @@ def run_plan(conn: sqlite3.Connection, ident: str, timeout: float = 60.0,
             timeout=hull_timeout,
             plan_id=int(plan["id"]),
             same_weight=bool(spec.get("same_weight", False)),
+            endpoint_attempts=int(spec.get("endpoint_attempts", 1)),
         )
         experiment_id = int(exp["id"])
         result = {"experiment": exp["slug"], "best": exp.get("best_result"), "status": exp["status"]}

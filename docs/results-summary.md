@@ -14,7 +14,7 @@
 | PRESENT 4 轮差分聚类 | best 2^-12, lower 2^-11.66, gap≈0.34 bit | 有可测聚类贡献；仍不是完整 hull/攻击改进 |
 | PRESENT 5 轮线性聚类 | best 2^-8, sum_sq 2^-15.68, gap≈0.32 bit | 线性 trail 聚类也有可测贡献 |
 | PRESENT 5 轮差分同权重聚类 | best 2^-20, lower 2^-19.0705, gap≈0.9295 bit, 20 trails | 同权重 blocking 方法有效；novelty medium，需核对 2026 clustering 工作 |
-| PRESENT 5 轮线性同权重聚类 | 实验 #51，20 trails；不同端点 gap≈0.18–0.49 bit | 端点选择显著影响下界；这是方法实验，非新攻击 |
+| PRESENT 5 轮线性同权重聚类 | 实验 #52，5 个端点扫描，20 trails，sum_sq 2^-15.7878，gap≈0.2122 bit | 比 0.323 bit 基线更紧；novelty high/covered，非新攻击 |
 | GIFT 4 轮差分/线性聚类 | 差分 2^-11.415；线性 2^-5，均 1 条不同权重 trail | 当前端点下未发现聚类 gap；不能反证无聚类 |
 | CP-SAT 扩展到 10 轮 | PRESENT 10 轮 2^-41、20 活跃 S 盒、26.65s | CP-SAT 在此实例上显著优于 SAT/MILP；属于计算/工程结果 |
 | 独立复核 | DDT/pLayer、LAT、模加概率 | 求解器输出不能单独作为结论，必须重算 |

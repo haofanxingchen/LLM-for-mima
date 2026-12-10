@@ -216,6 +216,7 @@ TOOL_SCHEMAS: List[Dict[str, Any]] = [
                     "rounds": {"type": "integer", "default": 4},
                     "max_trails": {"type": "integer", "default": 4},
                     "same_weight": {"type": "boolean", "default": False},
+                    "endpoint_attempts": {"type": "integer", "default": 1},
                     "timeout": {"type": "number", "default": 60},
                 },
                 "required": ["cipher", "rounds"],
@@ -564,6 +565,7 @@ def execute_tool(name: str, arguments: Dict[str, Any], ctx: ToolContext) -> Dict
             max_trails=int(arguments.get("max_trails", 4)),
             timeout=float(arguments.get("timeout", 60)),
             same_weight=bool(arguments.get("same_weight", False)),
+            endpoint_attempts=int(arguments.get("endpoint_attempts", 1)),
         )
         return {
             "ok": exp.get("status") == "completed",

@@ -210,6 +210,7 @@ def cmd_hull(args: argparse.Namespace) -> int:
             timeout=args.timeout,
             workers=args.workers,
             same_weight=args.same_weight,
+            endpoint_attempts=args.endpoint_attempts,
         )
         print(json.dumps(
             {"id": exp["id"], "slug": exp["slug"], "status": exp["status"],
@@ -227,13 +228,22 @@ def cmd_hull(args: argparse.Namespace) -> int:
             print("目前线性 hull 只支持 PRESENT / GIFT-64")
             return 1
 
-        result = hull_mod.estimate(
-            args.rounds,
-            max_trails=args.max_trails,
-            timeout=args.timeout,
-            workers=args.workers,
-            same_weight=args.same_weight,
-        )
+        if args.endpoint_attempts > 1 and hasattr(hull_mod, "scan_endpoints"):
+            result = hull_mod.scan_endpoints(
+                args.rounds,
+                attempts=args.endpoint_attempts,
+                max_trails=args.max_trails,
+                timeout=args.timeout,
+                workers=args.workers,
+            )
+        else:
+            result = hull_mod.estimate(
+                args.rounds,
+                max_trails=args.max_trails,
+                timeout=args.timeout,
+                workers=args.workers,
+                same_weight=args.same_weight,
+            )
         if not result.get("ok"):
             print(result)
             return 2
@@ -1544,6 +1554,8 @@ def build_parser() -> argparse.ArgumentParser:
     hl.add_argument("--workers", type=int, default=8)
     hl.add_argument("--same-weight", action="store_true",
                     help="枚举同权重多 trail（blocking clause），适用于 PRESENT/GIFT differential")
+    hl.add_argument("--endpoint-attempts", type=int, default=1,
+                    help="对多个最优端点做聚类扫描，取最小 gap（linear hull）")
     hl.add_argument("--record", action="store_true", help="写入 experiments 表并生成报告/证据")
     hl.add_argument("--json", action="store_true")
     hl.set_defaults(func=cmd_hull)
