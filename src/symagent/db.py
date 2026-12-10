@@ -77,6 +77,7 @@ CREATE TABLE IF NOT EXISTS test_vectors (
     plaintext_hex TEXT,
     ciphertext_hex TEXT,
     iv_hex TEXT,
+    counter INTEGER DEFAULT 0,
     source TEXT,
     verified INTEGER DEFAULT 0,
     notes TEXT
@@ -298,6 +299,9 @@ def _migrate(conn: sqlite3.Connection) -> None:
     ):
         if name not in columns:
             conn.execute(f"ALTER TABLE evidence ADD COLUMN {name} {ddl}")
+    vector_columns = {row[1] for row in conn.execute("PRAGMA table_info(test_vectors)")}
+    if "counter" not in vector_columns:
+        conn.execute("ALTER TABLE test_vectors ADD COLUMN counter INTEGER DEFAULT 0")
     conn.commit()
 
 

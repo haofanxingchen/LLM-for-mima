@@ -8,7 +8,7 @@ cipher:
   rounds: 20
   year: 2008
   standard: eSTREAM Portfolio
-  verified: false
+  verified: true
   description: 基于 ARX 的流密码，支持 128/256 比特密钥、64 比特 nonce，20 轮（Salsa20/20），是 ChaCha20
     的前身。
   spec:
@@ -17,6 +17,10 @@ variants:
 - name: Salsa20/20
   block_bits: 0
   key_bits: 256
+  rounds: 20
+- name: Salsa20/20-128
+  block_bits: 0
+  key_bits: 128
   rounds: 20
 - name: Salsa20/12
   block_bits: 0
@@ -27,4 +31,13 @@ variants:
   key_bits: 256
   rounds: 8
 components: []
-test_vectors: []
+test_vectors:
+- variant: Salsa20/20-128
+  key_hex: "80000000000000000000000000000000"
+  plaintext_hex: "00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+  ciphertext_hex: "4dfa5e481da23ea09a31022050859936da52fcee218005164f267cb65f5cfd7f2b4f97e0ff16924a52df269515110a07f9e460bc65ef95da58f740b7d1dbb0aa"
+  iv_hex: "0000000000000000"
+  counter: 0
+  source: "eSTREAM Salsa20 test vectors, set 1 vector 0 (128-bit key)"
+  verified: true
+  notes: "eSTREAM 64 字节零明文 keystream 向量；128 位密钥。"

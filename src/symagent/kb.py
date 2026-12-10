@@ -107,8 +107,8 @@ def ingest_ciphers(conn: sqlite3.Connection) -> int:
         for tv in doc.get("test_vectors", []):
             conn.execute(
                 "INSERT INTO test_vectors "
-                "(cipher_slug,variant,key_hex,plaintext_hex,ciphertext_hex,iv_hex,source,verified,notes) "
-                "VALUES (?,?,?,?,?,?,?,?,?)",
+                "(cipher_slug,variant,key_hex,plaintext_hex,ciphertext_hex,iv_hex,counter,"
+                "source,verified,notes) VALUES (?,?,?,?,?,?,?,?,?,?)",
                 (
                     slug,
                     tv.get("variant"),
@@ -116,6 +116,7 @@ def ingest_ciphers(conn: sqlite3.Connection) -> int:
                     tv.get("plaintext_hex"),
                     tv.get("ciphertext_hex"),
                     tv.get("iv_hex"),
+                    int(tv.get("counter", 0) or 0),
                     tv.get("source"),
                     1 if tv.get("verified", False) else 0,
                     tv.get("notes"),
@@ -334,6 +335,26 @@ def prune_papers(conn: sqlite3.Connection) -> Dict[str, Any]:
         "removed_slugs": removed,
         "skipped_slugs": skipped,
     }
+
+
+def prune_standards(conn: sqlite3.Connection) -> Dict[str, Any]:
+    """Delete standards that no longer exist in the YAML source."""
+    path = KB_DIR / "standards" / "standards.yaml"
+    current: set[str] = set()
+    if path.exists():
+        for standard in _load(path).get("standards", []):
+            if standard.get("slug"):
+                current.add(str(standard["slug"]))
+    removed: List[str] = []
+    for row in query(conn, "SELECT slug FROM standards"):
+        slug = str(row["slug"])
+        if slug not in current:
+            conn.execute("DELETE FROM standards WHERE slug=?", (slug,))
+            removed.append(slug)
+    conn.commit()
+    if removed:
+        rebuild_search_index(conn)
+    return {"removed": len(removed), "removed_slugs": removed}
 
 
 def ingest_all(conn: sqlite3.Connection) -> Dict[str, int]:

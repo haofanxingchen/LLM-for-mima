@@ -253,7 +253,7 @@ tasks:
     category: 流密码与 Hash
     priority: P1
     status: doing
-    notes: "已建 Trivium/ZUC/Grain-128AEAD/Ascon/SHA-3/MD5/SHA-1/SHA-256/SM3；其余待补。"
+    notes: "已建 Trivium/ZUC/Grain-128AEAD/Ascon/SHA-3/MD5/SHA-1/SHA-256/SM3，并新增 ChaCha20/Salsa20 参考实现与向量；其余待补。"
   - slug: cipher-components
     title: S 盒/线性层/移位常数精确表
     module: kb-ciphers
@@ -282,7 +282,7 @@ tasks:
     category: 测试
     priority: P1
     status: doing
-    notes: "已录入 38 组，38 组全部通过代码校验（含 Hash/DES/SIMON）；其余约 30 个算法待补测试向量。"
+    notes: "已录入 50 组，50 组全部通过代码校验（含 Hash/DES/SIMON/ChaCha20/Salsa20）；其余约 25 个算法待补测试向量。"
   - slug: cipher-hash-impl
     title: Hash 测试向量校验适配器
     module: kb-ciphers
@@ -500,7 +500,7 @@ tasks:
     priority: P1
     status: done
     deliverable: "src/symagent/ciphers/gift.py, kb/ciphers/gift.yaml"
-    notes: "GIFT-64 28 轮，3 组官方/URCA 测试向量；48/48 向量通过；为后续 GIFT 差分/线性模型提供目标。"
+    notes: "GIFT-64 28 轮，3 组官方/URCA 测试向量；50/50 向量通过；为后续 GIFT 差分/线性模型提供目标。"
   - slug: platform-28
     title: GIFT-64 CP-SAT 差分特征模型
     module: platform

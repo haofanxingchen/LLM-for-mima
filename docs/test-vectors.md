@@ -1,11 +1,12 @@
 # 测试向量清单（自动生成）
 
-> 共 48 组，已验证 48 组。由 `scripts/test_vector_report.py` 生成。
+> 共 50 组，已验证 50 组。由 `scripts/test_vector_report.py` 生成。
 
 | 算法 | 变体 | Key | Plaintext / Message | Ciphertext / Digest | 来源 | 状态 |
 | --- | --- | --- | --- | --- | --- | --- |
 | aes | AES-128 | `000102030405060708090a0b0c0d0e0f` | `00112233445566778899aabbccddeeff` | `69c4e0d86a7b0430d8cdb78070b4c55a` | FIPS-197 Appendix C.1 | ✅ |
 | aes | AES-128 | `00000000000000000000000000000000` | `00000000000000000000000000000000` | `66e94bd4ef8a2c3b884cfa59ca342b2e` | NIST AES known-answer test | ✅ |
+| chacha20 | ChaCha20 | `000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f` | `4c616469657320616e642047656e746c656d656e206f662074686520636c617373206f66202739393a204966204920636f756c64206f6666657220796f75206f6e6c79206f6e652074697020666f7220746865206675747572652c2073756e73637265656e20776f756c642062652069742e` | `6e2e359a2568f98041ba0728dd0d6981e97e7aec1d4360c20a27afccfd9fae0bf91b65c5524733ab8f593dabcd62b3571639d624e65152ab8f530c359f0861d807ca0dbf500d6a6156a38e088a22b65e52bc514d16ccf806818ce91ab77937365af90bbf74a35be6b40b8eedf2785e42874d` | RFC 8439 §2.4.2 | ✅ |
 | des | DES | `133457799BBCDFF1` | `0123456789ABCDEF` | `85E813540F0AB405` | 经典 DES 示例（FIPS 46-3 / 教材常用） | ✅ |
 | gift | GIFT-64 | `00000000000000000000000000000000` | `0000000000000000` | `f62bc3ef34f775ac` | GIFT official test vectors / URCA tests | ✅ |
 | gift | GIFT-64 | `fedcba9876543210fedcba9876543210` | `fedcba9876543210` | `c1b71f66160ff587` | GIFT official test vectors / URCA tests | ✅ |
@@ -13,6 +14,7 @@
 | md5 | MD5 | `-` | `-` | `d41d8cd98f00b204e9800998ecf8427e` | 标准 known-answer 向量（empty） | ✅ |
 | md5 | MD5 | `-` | `616263` | `900150983cd24fb0d6963f7d28e17f72` | 标准 known-answer 向量（abc） | ✅ |
 | present | PRESENT-80 | `00000000000000000000` | `0000000000000000` | `5579c1387b228445` | PRESENT 设计文档 / ISO/IEC 29192-2 测试向量 | ✅ |
+| salsa20 | Salsa20/20-128 | `80000000000000000000000000000000` | `00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000` | `4dfa5e481da23ea09a31022050859936da52fcee218005164f267cb65f5cfd7f2b4f97e0ff16924a52df269515110a07f9e460bc65ef95da58f740b7d1dbb0aa` | eSTREAM Salsa20 test vectors, set 1 vector 0 (128-bit key) | ✅ |
 | sha1 | SHA-1 | `-` | `-` | `da39a3ee5e6b4b0d3255bfef95601890afd80709` | 标准 known-answer 向量（empty） | ✅ |
 | sha1 | SHA-1 | `-` | `616263` | `a9993e364706816aba3e25717850c26c9cd0d89d` | 标准 known-answer 向量（abc） | ✅ |
 | sha256 | SHA-224 | `-` | `-` | `d14a028c2a3a2bc9476102bb288234c415a2b01f828ea62ac5b3e42f` | 标准 known-answer 向量（empty） | ✅ |

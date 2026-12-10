@@ -121,17 +121,17 @@ standards:
     verified: true
     notes: "3GPP LTE/5G 空口算法 128-EEA3/128-EIA3 的基础；另有第2/3部分（基于 ZUC 的机密性/完整性算法）。"
 
-  - slug: gb-t-38635
-    standard_id: GB/T 38635
+  - slug: gb-t-17964-2021
+    standard_id: GB/T 17964-2021
     title: 信息安全技术 分组密码算法的工作模式
     organization: SAC/TC260
-    year: 2020
+    year: 2021
     status: current
-    algorithms: ["SM4", "AES"]
-    scope: "分组密码工作模式（ECB/CBC/CFB/OFB/CTR 等）的国标版本。"
-    url: null
-    verified: false
-    notes: "标准号/年份需按最新国标目录复核。"
+    algorithms: ["SM4", "AES", "DES"]
+    scope: "分组密码工作模式（ECB/CBC/CFB/OFB/CTR/BC/OFBNLF 等）的国标版本。"
+    url: "https://openstd.samr.gov.cn/bzgk/std/newGbInfo?hcno=4F89D833626340B1F71068D25EAC737D"
+    verified: true
+    notes: "GB/T 17964-2021 代替 GB/T 17964-2008；此前误记为 GB/T 38635（SM9 系列），已纠正。"
 
   - slug: 3gpp-ts-35-221
     standard_id: 3GPP TS 35.221
@@ -154,8 +154,8 @@ standards:
     status: current
     algorithms: ["Camellia", "HIGHT", "SM4", "SEED", "TDEA", "MISTY1"]
     scope: "64/128 比特分组密码的规范与参数。"
-    url: "https://www.iso.org/search.html?q=ISO%2FIEC%2018033-3"
-    verified: false
+    url: "https://www.iso.org/standard/54531.html"
+    verified: true
     notes: "具体算法清单以标准目录/最新修订为准；SM4 通过后续修订纳入。"
 
   - slug: iso-iec-29192-2
@@ -166,8 +166,8 @@ standards:
     status: current
     algorithms: ["PRESENT", "CLEFIA", "LEA", "TWINE"]
     scope: "轻量级分组密码的规范与参数。"
-    url: "https://www.iso.org/search.html?q=ISO%2FIEC%2029192-2"
-    verified: false
+    url: "https://www.iso.org/standard/78477.html"
+    verified: true
     notes: "算法清单需按标准目录复核；PRESENT/CLEFIA 是核心条目。"
 
   - slug: iso-iec-10118-3
@@ -178,8 +178,8 @@ standards:
     status: current
     algorithms: ["SHA-3", "SM3", "RIPEMD-160", "Whirlpool"]
     scope: "专用 Hash 函数的规范与测试向量。"
-    url: "https://www.iso.org/search.html?q=ISO%2FIEC%2010118-3"
-    verified: false
+    url: "https://www.iso.org/standard/67116.html"
+    verified: true
     notes: "具体算法清单以标准目录为准。"
 
   - slug: iso-iec-29167-21
@@ -324,9 +324,9 @@ standards:
     status: national-standard
     algorithms: ["LEA-128", "LEA-192", "LEA-256"]
     scope: "LEA 的 128 比特分组、ARX 轮函数与密钥编排。"
-    url: null
+    url: "https://seed.kisa.or.kr/kisa/kcmvp/EgovVerification.do"
     verified: false
-    notes: "标准号/链接待按 KISA/KS 目录复核。"
+    notes: "KISA KCMVP 页面列出 KS X 3246；标准正文需另行获取，暂不标 verified。"
 
   - slug: estream-portfolio
     standard_id: eSTREAM Portfolio
@@ -348,9 +348,9 @@ standards:
     status: design-spec
     algorithms: ["LED-64", "LED-128"]
     scope: "LED 的 4 比特 S 盒、AES 类列混合、轮常数与密钥编排。"
-    url: null
-    verified: false
-    notes: "设计论文链接待补；参数据公开论文录入。"
+    url: "https://eprint.iacr.org/2012/600"
+    verified: true
+    notes: "CHES 2011 设计论文；ePrint 2012/600 为全文版本。"
 
   - slug: midori-spec
     standard_id: ASIACRYPT 2015
@@ -360,9 +360,9 @@ standards:
     status: design-spec
     algorithms: ["MIDORI-64", "MIDORI-128"]
     scope: "MIDORI 的 S 盒、线性层、轮常数与低能耗设计。"
-    url: null
-    verified: false
-    notes: "设计论文链接待补。"
+    url: "https://eprint.iacr.org/2015/1142"
+    verified: true
+    notes: "ASIACRYPT 2015 设计论文；ePrint 2015/1142 为扩展版。"
 
   - slug: prince-spec
     standard_id: ASIACRYPT 2012
@@ -372,9 +372,9 @@ standards:
     status: design-spec
     algorithms: ["PRINCE"]
     scope: "PRINCE 的 FX 构造、对合轮函数与 12 轮结构。"
-    url: null
-    verified: false
-    notes: "设计论文链接待补。"
+    url: "https://eprint.iacr.org/2012/529"
+    verified: true
+    notes: "ASIACRYPT 2012 设计论文；ePrint 2012/529 为全文版本。"
 
   - slug: rectangle-spec
     standard_id: design paper 2014
@@ -384,9 +384,9 @@ standards:
     status: design-spec
     algorithms: ["RECTANGLE-80", "RECTANGLE-128"]
     scope: "RECTANGLE 的位切片 S 盒、移位行线性层与密钥编排。"
-    url: null
-    verified: false
-    notes: "设计论文链接待补。"
+    url: "https://eprint.iacr.org/2014/084"
+    verified: true
+    notes: "ePrint 2014/084 设计论文；后续发表于 SCIENCE CHINA Information Sciences。"
 
   - slug: tea-xtea-spec
     standard_id: TEA/XTEA design notes
@@ -396,9 +396,9 @@ standards:
     status: design-spec
     algorithms: ["TEA", "XTEA"]
     scope: "TEA/XTEA 的 Feistel ARX 轮函数、密钥编排与轮常数。"
-    url: null
-    verified: false
-    notes: "原始技术报告链接待补；TEA 存在等效密钥/相关密钥弱点。"
+    url: "https://www.cl.cam.ac.uk/ftp/papers/djw-rmn/djw-rmn-tea.html"
+    verified: true
+    notes: "Cambridge 的 TEA 原始技术报告；XTEA 见 Needham/Wheeler Tea Extensions (1997)。TEA 存在等效密钥/相关密钥弱点。"
 
   - slug: sparx-spec
     standard_id: ASIACRYPT 2016
@@ -408,9 +408,9 @@ standards:
     status: design-spec
     algorithms: ["SPARX-64/128", "SPARX-128/128", "SPARX-128/256"]
     scope: "SPARX 的 ARX-box、步骤结构与参数版本。"
-    url: null
-    verified: false
-    notes: "设计论文链接待补。"
+    url: "https://eprint.iacr.org/2016/984"
+    verified: true
+    notes: "ASIACRYPT 2016 设计论文；ePrint 2016/984 为全文版本。"
 
   - slug: alzette-spec
     standard_id: CRYPTO 2020
@@ -420,9 +420,9 @@ standards:
     status: design-spec
     algorithms: ["Alzette"]
     scope: "64 比特 ARX-box 的轮函数、常数与密码学性质。"
-    url: null
-    verified: false
-    notes: "组件设计论文链接待补。"
+    url: "https://eprint.iacr.org/2019/1378"
+    verified: true
+    notes: "CRYPTO 2020 设计论文；ePrint 2019/1378 为全文版本。"
 
   - slug: photon-spec
     standard_id: CHES 2011
@@ -432,9 +432,9 @@ standards:
     status: design-spec
     algorithms: ["PHOTON-256/32/32"]
     scope: "PHOTON 的海绵结构、4 比特 S 盒与线性层。"
-    url: null
-    verified: false
-    notes: "设计论文链接待补。"
+    url: "https://eprint.iacr.org/2011/609"
+    verified: true
+    notes: "CRYPTO 2011 设计论文；ePrint 2011/609。"
 
   - slug: gimli-spec
     standard_id: CHES 2017
@@ -444,9 +444,9 @@ standards:
     status: design-spec
     algorithms: ["Gimli"]
     scope: "384 比特置换的 SP-box、线性层与 24 轮结构。"
-    url: null
-    verified: false
-    notes: "设计论文链接待补。"
+    url: "https://eprint.iacr.org/2017/630"
+    verified: true
+    notes: "CHES 2017 设计论文；ePrint 2017/630。"
 
   - slug: xoodoo-spec
     standard_id: Xoodoo Cookbook 2018
@@ -456,6 +456,6 @@ standards:
     status: design-spec
     algorithms: ["Xoodoo", "Xoodyak"]
     scope: "384 比特置换的状态布局、轮步骤与 Xoodyak 构造。"
-    url: null
-    verified: false
-    notes: "设计文档链接待补。"
+    url: "https://eprint.iacr.org/2018/767"
+    verified: true
+    notes: "Xoodoo Cookbook，ePrint 2018/767。"

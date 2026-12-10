@@ -1,7 +1,7 @@
 # SymAgent 数据库审计
 
 - 数据库：`D:\毕设相关\symagent\data\symagent.sqlite3`
-- 大小：5.98 MiB（WAL 0.0 KiB）
+- 大小：7.84 MiB（WAL 0.0 KiB）
 - integrity：`ok`
 - 外键错误：0
 - journal：`wal`
@@ -23,7 +23,7 @@
 | `evidence` | 107 |
 | `llm_usage` | 14 |
 | `tasks` | 122 |
-| `test_vectors` | 48 |
+| `test_vectors` | 50 |
 
 ## 健康检查
 

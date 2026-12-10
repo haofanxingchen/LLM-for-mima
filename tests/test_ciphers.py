@@ -59,3 +59,37 @@ def test_xtea_reference_vectors():
     assert c.decrypt_hex("dee9d4d8f7131ed9") == "00" * 8
     c2 = create_cipher("xtea", "0123456789abcdef0123456789abcdef")
     assert c2.encrypt_hex("0123456789abcdef") == "27e795e076b2b537"
+
+
+def test_chacha20_rfc8439_vector():
+    key = "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f"
+    plaintext = (
+        "4c616469657320616e642047656e746c656d656e206f662074686520636c617373206f662027"
+        "39393a204966204920636f756c64206f6666657220796f75206f6e6c79206f6e652074697020"
+        "666f7220746865206675747572652c2073756e73637265656e20776f756c642062652069742e"
+    )
+    ciphertext = (
+        "6e2e359a2568f98041ba0728dd0d6981e97e7aec1d4360c20a27afccfd9fae0b"
+        "f91b65c5524733ab8f593dabcd62b3571639d624e65152ab8f530c359f0861d8"
+        "07ca0dbf500d6a6156a38e088a22b65e52bc514d16ccf806818ce91ab7793736"
+        "5af90bbf74a35be6b40b8eedf2785e42874d"
+    )
+    c = create_cipher(
+        "chacha20", key,
+        nonce_hex="000000000000004a00000000",
+        counter=1,
+    )
+    assert c.encrypt_hex(plaintext) == ciphertext
+    assert c.decrypt_hex(ciphertext) == plaintext
+
+
+def test_salsa20_estream_vector():
+    key = "80" + "00" * 15
+    plaintext = "00" * 64
+    ciphertext = (
+        "4dfa5e481da23ea09a31022050859936da52fcee218005164f267cb65f5cfd7f"
+        "2b4f97e0ff16924a52df269515110a07f9e460bc65ef95da58f740b7d1dbb0aa"
+    )
+    c = create_cipher("salsa20", key, nonce_hex="00" * 8)
+    assert c.encrypt_hex(plaintext) == ciphertext
+    assert c.decrypt_hex(ciphertext) == plaintext

@@ -11,6 +11,7 @@ from .present import PresentCipher
 from .simon import SimonCipher, simon_from_variant
 from .sm4 import Sm4Cipher
 from .speck import SpeckCipher, speck_from_variant
+from .stream import ChaCha20Cipher, Salsa20Cipher
 from .tea import TeaCipher
 from .xtea import XteaCipher
 
@@ -27,13 +28,21 @@ IMPLEMENTATIONS = {
 }
 
 HASH_SLUGS = {"md5", "sha1", "sha256", "sha512", "sm3", "sha3"}
+STREAM_IMPLEMENTATIONS = {
+    "chacha20": ChaCha20Cipher,
+    "salsa20": Salsa20Cipher,
+}
 
 
-def create_cipher(slug: str, key_hex: str, variant: Optional[str] = None):
+def create_cipher(slug: str, key_hex: str, variant: Optional[str] = None,
+                  nonce_hex: Optional[str] = None, counter: int = 0):
     slug = slug.lower()
     if slug in HASH_SLUGS:
         return HashFunction(slug, variant)
     key = bytes.fromhex(key_hex)
+    if slug in STREAM_IMPLEMENTATIONS:
+        nonce = bytes.fromhex(nonce_hex or "")
+        return STREAM_IMPLEMENTATIONS[slug](key, nonce, counter=counter)
     if slug == "speck":
         if not variant:
             raise ValueError("SPECK requires a variant such as SPECK64/128")
@@ -48,4 +57,4 @@ def create_cipher(slug: str, key_hex: str, variant: Optional[str] = None):
 
 
 def supported() -> list[str]:
-    return sorted(set(IMPLEMENTATIONS) | HASH_SLUGS)
+    return sorted(set(IMPLEMENTATIONS) | HASH_SLUGS | set(STREAM_IMPLEMENTATIONS))

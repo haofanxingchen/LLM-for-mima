@@ -21,7 +21,7 @@
 | SAC/TC260 | GB/T 32907-2016 | SM4 |
 | SAC/TC260 | GB/T 32905-2016 | SM3 |
 | SAC/TC260 | GB/T 33133.1-2016 | ZUC（第1部分：算法描述） |
-| SAC/TC260 | GB/T 38635 | 分组密码工作模式（待核） |
+| SAC/TC260 | GB/T 17964-2021 | 分组密码工作模式（已核验） |
 | 3GPP | TS 35.221 | ZUC / 128-EEA3 / 128-EIA3 |
 | ISO/IEC | 18033-3:2010 | Camellia / HIGHT / SM4 / SEED 等 |
 | ISO/IEC | 29192-2:2019 | PRESENT / CLEFIA / LEA / TWINE 等 |
@@ -53,10 +53,10 @@
 
 ## 4. 当前缺口
 
-- **GB/T 全文链接**：SM4/SM3/ZUC 已补国家标准全文公开系统链接；GB/T 38635 仍需补。
-- **ISO/IEC 链接**：目前用 ISO 搜索页占位，具体 standard 页面/版本号需要补。
+- **GB/T 全文链接**：SM4/SM3/ZUC/GB/T 17964-2021 均已补国家标准全文公开系统链接。
+- **ISO/IEC 链接**：18033-3、29192-2、10118-3 已换成 ISO 官方 standard 页面。
 - **LEA 标准号**：KS X 3246 需要按 KISA/KS 目录复核。
-- **GB/T 38635**：标准号/年份需要复核。
+- **GB/T 17964-2021**：已按 2021 版更新，替代 GB/T 17964-2008；此前误记为 GB/T 38635（SM9 系列）。
 - **eSTREAM 最终列表**：作品集不是单一标准，需按 ECRYPT 归档核对最终版本。
 - **ISO 算法清单**：18033-3/29192-2 的算法范围需按最新目录核对，避免把修订版算法写错。
 - **设计规范链接**：LED/MIDORI/PRINCE/RECTANGLE/TEA-XTEA/SPARX/Alzette/PHOTON/Gimli/Xoodoo 的论文链接待补，当前只录入了标准号/会议/年份。

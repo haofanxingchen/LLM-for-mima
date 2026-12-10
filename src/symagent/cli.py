@@ -37,7 +37,8 @@ def cmd_ingest(args: argparse.Namespace) -> int:
     print(json.dumps(stats, ensure_ascii=False, indent=2))
     if getattr(args, "prune", False):
         pruned = kb.prune_papers(conn)
-        print(json.dumps({"prune": pruned}, ensure_ascii=False, indent=2))
+        standards = kb.prune_standards(conn)
+        print(json.dumps({"prune": pruned, "standards": standards}, ensure_ascii=False, indent=2))
     return 0
 
 
@@ -1322,7 +1323,13 @@ def cmd_verify(args: argparse.Namespace) -> int:
             print(f"SKIP {slug}/{variant}: no reference implementation")
             continue
         try:
-            cipher = create_cipher(slug, row["key_hex"], variant)
+            cipher = create_cipher(
+                slug,
+                row["key_hex"],
+                variant,
+                nonce_hex=row["iv_hex"],
+                counter=int(row["counter"] or 0),
+            )
             if hasattr(cipher, "digest_hex"):
                 got = cipher.digest_hex(row["plaintext_hex"])
                 enc_ok = got.lower() == (row["ciphertext_hex"] or "").lower()
