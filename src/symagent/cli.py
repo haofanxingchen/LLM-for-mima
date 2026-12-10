@@ -209,6 +209,7 @@ def cmd_hull(args: argparse.Namespace) -> int:
             max_trails=args.max_trails,
             timeout=args.timeout,
             workers=args.workers,
+            same_weight=args.same_weight,
         )
         print(json.dumps(
             {"id": exp["id"], "slug": exp["slug"], "status": exp["status"],
@@ -252,6 +253,7 @@ def cmd_hull(args: argparse.Namespace) -> int:
                 max_trails=args.max_trails,
                 timeout=args.timeout,
                 workers=args.workers,
+                same_weight=args.same_weight,
             )
         elif cipher == "simon":
             from .analysis import simon_hull
@@ -270,6 +272,7 @@ def cmd_hull(args: argparse.Namespace) -> int:
                 max_trails=args.max_trails,
                 timeout=args.timeout,
                 workers=args.workers,
+                same_weight=args.same_weight,
             )
         if not result.get("ok"):
             print(result)
@@ -1538,6 +1541,8 @@ def build_parser() -> argparse.ArgumentParser:
     hl.add_argument("--max-trails", type=int, default=5)
     hl.add_argument("--timeout", type=float, default=60.0)
     hl.add_argument("--workers", type=int, default=8)
+    hl.add_argument("--same-weight", action="store_true",
+                    help="枚举同权重多 trail（blocking clause），适用于 PRESENT/GIFT differential")
     hl.add_argument("--record", action="store_true", help="写入 experiments 表并生成报告/证据")
     hl.add_argument("--json", action="store_true")
     hl.set_defaults(func=cmd_hull)

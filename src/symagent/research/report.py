@@ -227,7 +227,7 @@ def hull_markdown(experiment: Dict[str, Any], result: Dict[str, Any]) -> str:
     lines.append(f"- input: `{result.get('input_diff') or result.get('input_mask')}`")
     lines.append(f"- output: `{result.get('output_diff') or result.get('output_mask')}`")
     lines.append("")
-    lines.append("> 这是 distinct-weight 枚举下界，不是完整 hull 证明。")
+    lines.append(f"> {result.get('note') or '这是聚类枚举下界，不是完整 hull 证明。'}")
     lines.append("")
     trails = result.get("trails") or []
     if trails:

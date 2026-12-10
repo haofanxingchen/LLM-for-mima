@@ -23,13 +23,13 @@ papers         190
 attacks        136
 code_templates 26
 test_vectors   48
-tasks          118
+tasks          119
 verified ciphers 15
 verified vectors 48
 
 backends: 4/17 available, 4 implemented
 validate: 0 errors, 55 warnings
-latest experiment: #49 sm4-differential-... 5 轮 2^-12（campaign 诊断完成）；#47 partial 4/8
+latest experiment: #50 present-differential-hull-... 5 轮 20 trails gap≈0.9295 bit; SM4 #49
 ```
 
 一键查看：
@@ -51,7 +51,7 @@ chcp 65001
 | 标准/规范 | `kb/standards/standards.yaml` | 38 条（FIPS/GB/ISO/RFC/3GPP/eSTREAM/设计规范） |
 | 最佳攻击基准 | `kb/benchmarks/collected.yaml` | 136 条；81 条已核验 |
 | 自动化代码模板 | `kb/code/templates.yaml` | 26 条（CryptoSMT/CLAASP/PySAT/Datasette/Zotero/AlphaEvolve/URCA 等） |
-| 任务看板 | `kb/tasks.yaml` | 118 项 |
+| 任务看板 | `kb/tasks.yaml` | 119 项 |
 
 ### 3.2 参考算法实现
 
@@ -91,6 +91,7 @@ chcp 65001
   - LAT + PermBits 的 CP-SAT 模型；
   - 1–7 轮 optimal（5 轮 2^-7，7 轮 2^-13）；
   - **独立复核**：重算 LAT 相关性与符号、PermBits、轮边界。
+- **同权重多 trail 枚举**：`present_hull.py` / `gift_hull.py` 的 `same_weight=True` 用 blocking clause 排除已找到的 S 盒转移组合；PRESENT 5 轮实验 #50 得到 20 trails，best 2^-20，lower 2^-19.0705，gap≈0.9295 bit。
 - **SIMON 差分聚类**：`analysis/simon_hull.py`
   - 8 轮 fixed-endpoint distinct-weight 枚举；
   - best 2^-18，lower 2^-17.5405，gap≈0.4595 bit，4 条 trail，实验 #45；
@@ -255,7 +256,7 @@ symagent/
 │  │  └─ github.yaml             # GitHub 仓库候选
 │  ├─ benchmarks/collected.yaml  # 136 条攻击记录
 │  ├─ code/templates.yaml        # 26 个代码/工具模板
-│  └─ tasks.yaml                 # 118 项任务
+│  └─ tasks.yaml                 # 119 项任务
 ├─ src/symagent/
 │  ├─ ciphers/                   # AES/DES/SM4/SPECK/SIMON/PRESENT/TEA/XTEA/Hash
 │  ├─ literature.py              # 用户加论文 + ePrint/GitHub 自动更新

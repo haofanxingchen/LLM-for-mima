@@ -18,7 +18,15 @@ symagent hull --cipher simon --rounds 8 --max-trails 4 --timeout 60
 4. 对概率求和，得到 hull 概率下界；
 5. 输出 `best` 与 `lower_bound` 的 gap。
 
-注意：只枚举不同权重，不枚举同权重全部 trail，所以是 **lower bound**，不是完整 hull。
+默认只枚举不同权重，不枚举同权重全部 trail，所以是 **lower bound**，不是完整 hull。
+
+可选：
+
+```powershell
+symagent hull --cipher present --rounds 5 --max-trails 20 --same-weight --record
+```
+
+`--same-weight` 用 blocking clause 排除已找到的完整 S 盒转移组合，允许枚举同权重多 trail（借鉴 CryptoSMT）。
 
 ## 2. PRESENT 4 轮
 
@@ -87,6 +95,23 @@ trails = 1
 ```
 
 同样只枚举到一条不同权重 trail。
+
+## 2.2 PRESENT 5 轮 differential 同权重枚举
+
+```powershell
+symagent hull --cipher present --rounds 5 --max-trails 20 --same-weight --record
+```
+
+```text
+实验 #50
+best = 2^-20
+lower_bound = 2^-19.070519
+gap = 0.929481 bit
+trails = 20
+```
+
+其中在 2^-36 权重附近找到 6 条同权重 trail；blocking clause 生效。  
+novelty_scan = medium（命中 AutoDiVer 等 2024/2025 工作），仍需人工核对；不能声称新结果。
 
 ## 3.1 SIMON 8 轮 active-AND 聚类
 

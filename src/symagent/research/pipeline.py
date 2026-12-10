@@ -299,8 +299,10 @@ def run_hull_experiment(conn: sqlite3.Connection, cipher_slug: str,
                         max_trails: int = 4, timeout: float = 60.0,
                         workers: int = 8,
                         config_extra: Optional[Dict[str, Any]] = None,
-                        plan_id: Optional[int] = None) -> Dict[str, Any]:
-    config = {"timeout": timeout, "max_trails": max_trails, "rounds": rounds, "workers": workers}
+                        plan_id: Optional[int] = None,
+                        same_weight: bool = False) -> Dict[str, Any]:
+    config = {"timeout": timeout, "max_trails": max_trails, "rounds": rounds,
+              "workers": workers, "same_weight": same_weight}
     config.update(config_extra or {})
     exp = create_experiment(
         conn, cipher_slug, f"{method}-hull", rounds,
@@ -322,6 +324,7 @@ def run_hull_experiment(conn: sqlite3.Connection, cipher_slug: str,
 
         estimate_kwargs["word_bits"] = 16
     else:
+        estimate_kwargs["same_weight"] = bool(same_weight)
         if cipher_slug == "present":
             from ..analysis import present_hull as hull_mod
         else:

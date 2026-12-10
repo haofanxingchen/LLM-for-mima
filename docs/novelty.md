@@ -33,6 +33,7 @@ SM4 4 轮 differential: high
 SIMON 8 轮 differential: high
 SIMON 8 轮 differential-hull: medium
 PRESENT 4 轮 linear-hull: medium
+PRESENT 5 轮 differential-hull（同权重）: medium → covered
 ```
 
 SM4 命中 2025 ePrint：

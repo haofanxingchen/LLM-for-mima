@@ -156,11 +156,29 @@ def _context(conn: sqlite3.Connection, goal: str) -> Dict[str, Any]:
         "FROM attacks WHERE verified=1 GROUP BY cipher_slug,attack_type "
         "ORDER BY cipher_slug,attack_type LIMIT 40",
     )
+    terms = [w for w in re.findall(r"[A-Za-z0-9]{3,}", goal)][:6]
+    paper_rows = []
+    if terms:
+        where = " OR ".join("(title LIKE ? OR abstract LIKE ?)" for _ in terms)
+        params = []
+        for term in terms:
+            params.extend([f"%{term}%", f"%{term}%"])
+        paper_rows = query(
+            conn,
+            f"SELECT title,abstract,year,venue,url FROM papers WHERE {where} "
+            f"ORDER BY year DESC LIMIT 6",
+            params,
+        )
     return {
         "goal": goal,
         "supported_ciphers": sorted(supported()),
         "capabilities": capabilities.matrix(),
         "capability_plan_types": capabilities.supported_plan_types(),
+        "paper_abstracts": [
+            {"title": r["title"], "year": r["year"], "venue": r["venue"],
+             "url": r["url"], "abstract": (r["abstract"] or "")[:1200]}
+            for r in paper_rows
+        ],
         "kb_search": {
             key: [
                 {"slug": r.get("slug"), "title": r.get("title") or r.get("name"),

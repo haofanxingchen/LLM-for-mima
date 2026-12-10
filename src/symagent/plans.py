@@ -295,6 +295,7 @@ def run_plan(conn: sqlite3.Connection, ident: str, timeout: float = 60.0,
             max_trails=int(spec.get("max_trails", 4)),
             timeout=hull_timeout,
             plan_id=int(plan["id"]),
+            same_weight=bool(spec.get("same_weight", False)),
         )
         experiment_id = int(exp["id"])
         result = {"experiment": exp["slug"], "best": exp.get("best_result"), "status": exp["status"]}

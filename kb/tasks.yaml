@@ -877,6 +877,14 @@ tasks:
     status: done
     deliverable: "campaign-observe, campaign_observation evidence, capabilities.py, /api/capabilities"
     notes: "借鉴 DescryptTool/CLAASP：Observer 只读不执行；能力矩阵统一 cipher/method/engine/verifier/status。实测 SM4 campaign 观察建议先做 plan #13 hull pilot。"
+  - slug: platform-75
+    title: 同权重多 trail 枚举
+    module: platform
+    category: 自动求解
+    priority: P0
+    status: done
+    deliverable: "hull --same-weight, blocking clause in present/gift hull"
+    notes: "借鉴 CryptoSMT：排除已找到的 S 盒转移组合；PRESENT 5 轮 #50 找到 20 条 trail，best 2^-20，lower 2^-19.0705，gap≈0.9295 bit。"
 
   # ---------- 论文与评测 ----------
   - slug: thesis-01
