@@ -612,6 +612,7 @@ docs/related-platforms.md
 ## 12. Git 提交记录（最近）
 
 ```text
+fda6395 feat(ciphers): complete all 42 reference implementations
 8511157 data(kb): enrich paper URLs from Crossref
 683ab26 feat(kb): add Crossref metadata enrichment overrides
 7c1b98d feat(ciphers): add Piccolo reference implementation
