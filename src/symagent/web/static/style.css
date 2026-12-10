@@ -124,4 +124,7 @@ button {
   background: var(--panel-2); border: 1px solid var(--line); border-radius: 12px; padding: 14px;
   overflow: auto;
 }
+.campaign-tree { list-style: none; padding-left: 0; }
+.campaign-tree ul { list-style: none; border-left: 1px solid var(--line); margin: 6px 0 6px 10px; padding-left: 16px; }
+.campaign-tree li { margin: 6px 0; }
 footer { border-top: 1px solid var(--line); color: #61708c; font-size: 0.8rem; padding: 18px 20px; text-align: center; }

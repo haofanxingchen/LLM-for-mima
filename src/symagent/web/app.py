@@ -352,7 +352,12 @@ def create_app() -> Flask:
             item = dict(step)
             item["plan"] = plan_map.get(int(step.get("plan_id")))
             steps.append(item)
-        return render_template("campaign_detail.html", campaign=row, steps=steps)
+        return render_template(
+            "campaign_detail.html",
+            campaign=row,
+            steps=steps,
+            tree=campaign_lib.tree(get_db(), row["slug"]),
+        )
 
     @app.route("/plans")
     def plans_page():

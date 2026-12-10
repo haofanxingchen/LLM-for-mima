@@ -225,7 +225,7 @@ symagent campaign-observe <slug>
 
 实测建议：先做 plan #13 的 SM4 hull pilot，再补 6-8 轮单 trail。Observer 只写 `campaign_observation` 证据，不执行计划。
 
-Best-of-N：`campaign-branch` 生成多个候选分支；失败自动尝试下一分支，成功则同组其他分支标 `superseded`，并写 `branch_selection` 证据。
+Best-of-N：`campaign-branch` 生成多个候选分支；失败自动尝试下一分支，成功则同组其他分支标 `superseded`，并写 `branch_selection` 证据。`campaign-tree` 显示初始步骤、reflection 派生、分支与 scaffold 子计划的树结构及最佳叶子；尚未实现自动 beam search。
 
 边界：llm 计划仍默认 proposed；`--autonomous` 需要显式开启；partial 不能写成 done。
 
@@ -348,7 +348,8 @@ chcp 65001
 .\scripts\dev.ps1 campaign-list
 .\scripts\dev.ps1 campaign-run <slug> --autonomous --steps 1 --timeout 120
 .\scripts\dev.ps1 campaign-observe <slug>
-.\scripts\dev.ps1 campaign-branch <slug> --branches 2
+.\scripts\dev.ps1 campaign-branch <slug> --branches 2 --parent 12
+.\scripts\dev.ps1 campaign-tree <slug>
 .\scripts\dev.ps1 capabilities
 # 手动 worker 可选；默认不后台跑
 .\scripts\autonomy_worker.ps1 -Hours 5 -IntervalMinutes 30

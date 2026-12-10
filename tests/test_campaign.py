@@ -141,6 +141,58 @@ def test_campaign_branch_creates_best_of_n_plans(monkeypatch, tmp_path):
     conn.close()
 
 
+def test_campaign_tree_links_branch_parent(monkeypatch, tmp_path):
+    conn = init_db(tmp_path / "test.sqlite3")
+    monkeypatch.setattr(campaign, "STORE", tmp_path / "campaigns.yaml")
+    monkeypatch.setattr(campaign, "load_config", lambda: {
+        "llm": {"provider": "fake", "base_url": "http://example.invalid",
+                "api_key": "x", "model": "fake", "max_tokens": 2048}
+    })
+
+    class FakeClient:
+        def __init__(self, *args, **kwargs):
+            pass
+
+        def chat(self, *args, **kwargs):
+            if "branches" in str(args):
+                return _fake_response({"branches": [
+                    {"title": "branch A", "why": "A", "kind": "research",
+                     "spec": {"type": "research", "cipher": "simon", "max_rounds": 2,
+                              "engine": "cpsat", "timeout": 5},
+                     "success_criteria": "ok", "stop_condition": "timeout"},
+                    {"title": "branch B", "why": "B", "kind": "research",
+                     "spec": {"type": "research", "cipher": "sm4", "max_rounds": 2,
+                              "engine": "cpsat", "timeout": 5},
+                     "success_criteria": "ok", "stop_condition": "timeout"},
+                ]})
+            return _fake_response({
+                "brief": "brief", "known": [], "gap": "gap",
+                "steps": [{"title": "root step", "why": "test", "kind": "research",
+                           "spec": {"type": "research", "cipher": "simon",
+                                    "max_rounds": 2, "engine": "cpsat", "timeout": 5},
+                           "success_criteria": "ok", "stop_condition": "timeout"}],
+            })
+
+    monkeypatch.setattr(campaign, "LLMClient", FakeClient)
+    started = campaign.start(conn, "Tree campaign", "goal")
+    root_id = int(started["plans"][0]["id"])
+    branched = campaign.suggest_branches(
+        conn, started["campaign"]["slug"], n=2, parent=root_id
+    )
+    assert branched["ok"] is True
+
+    result = campaign.tree(conn, started["campaign"]["slug"])
+    assert result["ok"] is True
+    assert len(result["roots"]) == 1
+    assert result["roots"][0]["plan_id"] == root_id
+    assert len(result["roots"][0]["children"]) == 2
+    assert result["summary"]["max_depth"] == 1
+    text = campaign.tree_text(result)
+    assert "#" + str(root_id) in text
+    assert "branch A" in text
+    conn.close()
+
+
 def test_campaign_observer_is_read_only(monkeypatch, tmp_path):
     conn = init_db(tmp_path / "test.sqlite3")
     monkeypatch.setattr(campaign, "STORE", tmp_path / "campaigns.yaml")

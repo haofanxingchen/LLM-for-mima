@@ -36,6 +36,26 @@
   </table>
 </div>
 
+<h2>计划树</h2>
+{% if tree.ok and tree.roots %}
+<p class="small muted">
+  nodes={{ tree.summary.nodes }} · max_depth={{ tree.summary.max_depth }}
+  {% if tree.summary.best_leaf %}· best=#{{ tree.summary.best_leaf.plan_id }} (score={{ tree.summary.best_leaf.score }}){% endif %}
+</p>
+{% macro render_node(node) %}
+<li>
+  <a href="{{ url_for('plan_detail', ident=node.plan_id) }}">#{{ node.plan_id }}</a>
+  <span class="badge {{ 'good' if node.status in ('done', 'completed') else 'warn' }}">{{ node.status }}</span>
+  {{ node.title }}
+  {% if node.role != 'step' %}<span class="small muted">[{{ node.role }}]</span>{% endif %}
+  {% if node.children %}<ul>{% for child in node.children %}{{ render_node(child) }}{% endfor %}</ul>{% endif %}
+</li>
+{% endmacro %}
+<ul class="campaign-tree">
+{% for root in tree.roots %}{{ render_node(root) }}{% endfor %}
+</ul>
+{% else %}<p class="muted">还没有可显示的树节点。</p>{% endif %}
+
 <h2>历史 / LLM reflection</h2>
 {% if campaign.history %}
 <div class="table-wrap">

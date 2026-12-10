@@ -133,6 +133,7 @@ symagent campaign-start --title "SM4 gap" --goal "寻找未覆盖的 clustering 
 symagent campaign-run <slug> --autonomous --steps 1 --timeout 120
 symagent campaign-observe <slug>       # 只读分析，不执行
 symagent campaign-branch <slug> --branches 2  # LLM 生成 best-of-N 分支
+symagent campaign-tree <slug>           # 查看计划树/最佳叶子
 symagent capabilities                  # 算法/方法/后端/验证器能力矩阵
 .\scripts\autonomy_worker.ps1 -Hours 5     # 手动 5 小时 worker（也可 48）
 symagent backends                        # 查看外部求解器/平台是否可用

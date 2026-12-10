@@ -93,6 +93,8 @@ LLM 规划 → 平台执行 → 结果 → LLM 发现异常 → 提出诊断步�
 
 ```powershell
 symagent campaign-branch <slug> --branches 2
+symagent campaign-branch <slug> --branches 2 --parent 12
+symagent campaign-tree <slug>
 symagent campaign-run <slug> --autonomous --steps 1
 ```
 
@@ -101,7 +103,20 @@ LLM 可以为下一步生成多个**参数/端点/方法不同**的候选计划�
 - 第一个分支失败或 partial，下一次 `campaign-run` 会尝试下一个分支；
 - 第一个分支成功时，其余同组分支自动标 `superseded`；
 - 写 `branch_selection` 证据；
-- 这不是完整 tree search，但是一个受控的 best-of-N 探索起点。
+- `campaign-tree` 把初始步骤、reflection 派生步骤、分支和 scaffold 子计划显示成树；
+- `--parent` 指定分支挂在哪个计划下，缺省挂到最近执行步骤；
+- 这只是受控 best-of-N + 树视图，尚未实现自动 beam search/UCT 选择。
+
+示例树：
+
+```text
+campaign-... [active]
+nodes=4  depth=1  best=15
+├─ #12 [partial] SM4 5-8 轮 differential 多 trail 扫描 score=0.4
+│  └─ #15 [done] 诊断 SM4 research 引擎 max_rounds 行为并重跑 5-8 轮 score=1.0
+├─ #13 [proposed] SM4 differential hull 最小模型 pilot
+└─ #14 [proposed] SM4 6-8 轮 differential hull 搜索
+```
 
 ## 5. Observer（只读）
 

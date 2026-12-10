@@ -406,6 +406,18 @@ TOOL_SCHEMAS: List[Dict[str, Any]] = [
     {
         "type": "function",
         "function": {
+            "name": "campaign_tree",
+            "description": "Return the campaign plan tree, node statuses, scores and best leaf.",
+            "parameters": {
+                "type": "object",
+                "properties": {"ident": {"type": "string"}},
+                "required": ["ident"],
+            },
+        },
+    },
+    {
+        "type": "function",
+        "function": {
             "name": "finish",
             "description": "Finish the research session and return a concise summary.",
             "parameters": {
@@ -687,6 +699,9 @@ def execute_tool(name: str, arguments: Dict[str, Any], ctx: ToolContext) -> Dict
             fill=bool(arguments.get("fill", False)),
             timeout=float(arguments.get("timeout", 90)),
         )
+        return {"ok": bool(result.get("ok")), "result": result}
+    if name == "campaign_tree":
+        result = campaign.tree(ctx.conn, str(arguments["ident"]))
         return {"ok": bool(result.get("ok")), "result": result}
     if name == "finish":
         return {"ok": True, "result": {"finished": True, "summary": arguments.get("summary", "")}}

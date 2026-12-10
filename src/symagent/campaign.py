@@ -37,7 +37,7 @@ CAMPAIGN_PROMPT = """你是 SymAgent 的研究主任（research director）。
 - 只能使用 context.capabilities 中 status=implemented/implemented-heuristic 的 cipher+method+engine 组合；不要假设未列出的模型已经实现。
 - 不得声称“首次/新颖”；novelty 只能写“需查文献确认”。
 - 只能用平台已实现的能力：
-  research: {type, cipher(present/gift/simon/sm4/speck), method(differential/linear), max_rounds(1..12), engine(auto/sat/cpsat/milp/arx-dp-beam), timeout}
+  research: {type, cipher(present/gift/simon/sm4/speck), method(differential/linear), max_rounds(1..12), engine(auto/sat/cpsat/smt/milp/arx-dp-beam), timeout}
   hull: {type, cipher(present/gift/simon), rounds(1..8), max_trails(1..50), timeout}
   linear_hull: {type, cipher(present/gift), rounds(1..8), max_trails(1..50), timeout}
   sample: {type, cipher:gift, rounds(1..12), input_diff, output_diff, samples}
@@ -170,6 +170,148 @@ def _campaign_plans(conn: sqlite3.Connection, campaign: Dict[str, Any]) -> List[
         item["spec"] = json.loads(item.get("spec_json") or "{}")
         out.append(item)
     return out
+
+
+def _parent_map(campaign: Dict[str, Any]) -> Dict[int, int]:
+    """Infer parent links from explicit fields and reflection history."""
+    parents: Dict[int, int] = {}
+    for step in campaign.get("steps", []):
+        try:
+            plan_id = int(step.get("plan_id"))
+        except (TypeError, ValueError):
+            continue
+        parent = step.get("parent_plan_id")
+        if parent is not None:
+            parents[plan_id] = int(parent)
+    for entry in campaign.get("history", []):
+        child = (entry.get("reflection") or {}).get("created_plan_id")
+        if child is None:
+            continue
+        try:
+            parents[int(child)] = int(entry.get("plan_id"))
+        except (TypeError, ValueError):
+            continue
+    return parents
+
+
+def _node_score(status: str) -> Optional[float]:
+    if status in ("done", "completed"):
+        return 1.0
+    if status == "partial":
+        return 0.4
+    if status in ("failed", "rejected", "skipped", "superseded", "blocked"):
+        return 0.0
+    return None
+
+
+def build_tree(campaign: Dict[str, Any],
+               plan_map: Dict[int, Dict[str, Any]]) -> Dict[str, Any]:
+    """Build a persistent campaign tree from steps, plans and reflection links."""
+    parents = _parent_map(campaign)
+    nodes: Dict[int, Dict[str, Any]] = {}
+    for step in campaign.get("steps", []):
+        try:
+            plan_id = int(step.get("plan_id"))
+        except (TypeError, ValueError):
+            continue
+        plan = plan_map.get(plan_id) or {}
+        status = str(plan.get("status") or step.get("status") or "unknown")
+        nodes[plan_id] = {
+            "plan_id": plan_id,
+            "title": plan.get("title") or step.get("title"),
+            "kind": plan.get("kind") or step.get("kind"),
+            "status": status,
+            "role": step.get("role") or ("branch" if step.get("branch_group") else "step"),
+            "branch_group": step.get("branch_group"),
+            "branch_index": step.get("branch_index"),
+            "experiment_id": plan.get("experiment_id"),
+            "why": step.get("why"),
+            "score": _node_score(status),
+            "parent_id": None,
+            "depth": 0,
+            "children": [],
+        }
+
+    roots: List[Dict[str, Any]] = []
+    for plan_id, node in nodes.items():
+        parent = parents.get(plan_id)
+        if parent is not None and parent in nodes and parent != plan_id:
+            node["parent_id"] = parent
+            nodes[parent]["children"].append(node)
+        else:
+            roots.append(node)
+
+    def sort_nodes(items: List[Dict[str, Any]]) -> None:
+        items.sort(key=lambda n: (n.get("branch_index") or 0, n["plan_id"]))
+        for item in items:
+            sort_nodes(item["children"])
+
+    def set_depth(node: Dict[str, Any], depth: int) -> None:
+        node["depth"] = depth
+        for child in node["children"]:
+            set_depth(child, depth + 1)
+
+    sort_nodes(roots)
+    for root in roots:
+        set_depth(root, 0)
+
+    leaves = [
+        node for node in nodes.values()
+        if not node["children"] and node["score"] is not None
+    ]
+    best = max(leaves, key=lambda n: (n["score"], n["plan_id"])) if leaves else None
+    status_counts: Dict[str, int] = {}
+    for node in nodes.values():
+        status_counts[node["status"]] = status_counts.get(node["status"], 0) + 1
+    return {
+        "roots": roots,
+        "nodes": sorted(nodes.values(), key=lambda n: n["plan_id"]),
+        "summary": {
+            "nodes": len(nodes),
+            "max_depth": max((n["depth"] for n in nodes.values()), default=0),
+            "status_counts": status_counts,
+            "best_leaf": {
+                "plan_id": best["plan_id"],
+                "title": best["title"],
+                "score": best["score"],
+            } if best else None,
+        },
+    }
+
+
+def tree(conn: sqlite3.Connection, ident: str) -> Dict[str, Any]:
+    current = get_campaign(ident)
+    if not current:
+        return {"ok": False, "error": f"campaign not found: {ident}"}
+    plan_rows = _campaign_plans(conn, current)
+    plan_map = {int(p["id"]): p for p in plan_rows}
+    return {"ok": True, "campaign": current, **build_tree(current, plan_map)}
+
+
+def tree_text(result: Dict[str, Any]) -> str:
+    if not result.get("ok"):
+        return result.get("error", "campaign tree error")
+    campaign = result["campaign"]
+    lines = [
+        f"{campaign['slug']} [{campaign.get('status', '-')}]",
+        f"nodes={result['summary']['nodes']}  depth={result['summary']['max_depth']}  "
+        f"best={ (result['summary'].get('best_leaf') or {}).get('plan_id', '-') }",
+    ]
+
+    def walk(nodes: List[Dict[str, Any]], prefix: str) -> None:
+        for index, node in enumerate(nodes):
+            last = index == len(nodes) - 1
+            connector = "└─" if last else "├─"
+            score = "" if node["score"] is None else f" score={node['score']:.1f}"
+            lines.append(
+                f"{prefix}{connector} #{node['plan_id']} [{node['status']}] "
+                f"{node['title']}{score}"
+            )
+            child_prefix = prefix + ("   " if last else "│  ")
+            walk(node["children"], child_prefix)
+
+    walk(result["roots"], "")
+    return "\n".join(lines)
 
 
 def _context(conn: sqlite3.Connection, goal: str) -> Dict[str, Any]:
@@ -330,6 +472,8 @@ def start(conn: sqlite3.Connection, title: str, goal: str, steps: int = 3,
             "why": step.get("why"),
             "success_criteria": step.get("success_criteria"),
             "stop_condition": step.get("stop_condition"),
+            "parent_plan_id": None,
+            "role": "initial",
         })
     if not created:
         return {"ok": False, "error": "no valid campaign step", "rejected": rejected, "brief": brief}
@@ -341,11 +485,20 @@ def start(conn: sqlite3.Connection, title: str, goal: str, steps: int = 3,
 
 
 def suggest_branches(conn: sqlite3.Connection, ident: str, n: int = 2,
-                     timeout: float = 120.0, budget_tokens: int = 4000) -> Dict[str, Any]:
+                     timeout: float = 120.0, budget_tokens: int = 4000,
+                     parent: Optional[int] = None) -> Dict[str, Any]:
     """Ask the LLM for alternative next plans and create best-of-N branches."""
     current = get_campaign(ident)
     if not current:
         return {"ok": False, "error": f"campaign not found: {ident}"}
+    step_ids = {int(step.get("plan_id")) for step in current.get("steps", [])
+                if str(step.get("plan_id", "")).isdigit()}
+    if parent is None and current.get("history"):
+        candidate = current["history"][-1].get("plan_id")
+        if candidate is not None:
+            parent = int(candidate)
+    if parent is not None and parent not in step_ids:
+        return {"ok": False, "error": f"parent plan not in campaign: {parent}"}
     cfg = load_config()
     llm = cfg.get("llm", {})
     if not (llm.get("api_key") and llm.get("model")):
@@ -422,6 +575,8 @@ def suggest_branches(conn: sqlite3.Connection, ident: str, n: int = 2,
             "branch_group": stamp,
             "branch_index": index,
             "expected_cost": branch.get("expected_cost"),
+            "parent_plan_id": parent,
+            "role": "branch",
         })
     if not created:
         return {"ok": False, "error": "no valid branch", "rejected": rejected}
@@ -644,6 +799,8 @@ def run_step(conn: sqlite3.Connection, ident: str, autonomous: bool = False,
                     "why": "auto-created workspace model run",
                     "success_criteria": "JSON contract ok + verification.ok",
                     "stop_condition": "failed/timeout",
+                    "parent_plan_id": plan["id"],
+                    "role": "scaffold_child",
                 })
     else:
         result = plans.run_plan(conn, str(plan["id"]), timeout=timeout,
@@ -694,6 +851,8 @@ def run_step(conn: sqlite3.Connection, ident: str, autonomous: bool = False,
                 "why": reflection["next_step"].get("why"),
                 "success_criteria": reflection["next_step"].get("success_criteria"),
                 "stop_condition": reflection["next_step"].get("stop_condition"),
+                "parent_plan_id": plan["id"],
+                "role": "follow_up",
             })
             reflection["created_plan_id"] = row["id"]
         except Exception as exc:

@@ -1116,9 +1116,20 @@ def cmd_campaign_branch(args: argparse.Namespace) -> int:
     conn = _conn()
     result = campaign.suggest_branches(
         conn, args.ident, n=args.branches, timeout=args.timeout,
-        budget_tokens=args.max_tokens,
+        budget_tokens=args.max_tokens, parent=args.parent,
     )
     print(json.dumps(result, ensure_ascii=False, indent=2))
+    return 0 if result.get("ok") else 2
+
+
+def cmd_campaign_tree(args: argparse.Namespace) -> int:
+    result = campaign.tree(_conn(), args.ident)
+    if args.json:
+        print(json.dumps(result, ensure_ascii=False, indent=2))
+    elif result.get("ok"):
+        print(campaign.tree_text(result))
+    else:
+        print(result.get("error", "campaign tree error"))
     return 0 if result.get("ok") else 2
 
 
@@ -1766,9 +1777,15 @@ def build_parser() -> argparse.ArgumentParser:
     cb = sub.add_parser("campaign-branch", help="让 LLM 生成 best-of-N 候选分支")
     cb.add_argument("ident")
     cb.add_argument("--branches", type=int, default=2)
+    cb.add_argument("--parent", type=int, default=None, help="父计划 id；缺省用最近执行步骤")
     cb.add_argument("--timeout", type=float, default=120.0)
     cb.add_argument("--max-tokens", type=int, default=4000)
     cb.set_defaults(func=cmd_campaign_branch)
+
+    ct = sub.add_parser("campaign-tree", help="查看 campaign 计划树/最佳叶子")
+    ct.add_argument("ident")
+    ct.add_argument("--json", action="store_true")
+    ct.set_defaults(func=cmd_campaign_tree)
 
     co = sub.add_parser("campaign-observe", help="只读观察 campaign，不执行任何计划")
     co.add_argument("ident")
