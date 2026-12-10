@@ -570,6 +570,7 @@ docs/related-platforms.md
 ## 12. Git 提交记录（最近）
 
 ```text
+5bfa07e feat(compare): record cross-backend failure modes
 af1d900 feat(analysis): extend endpoint scanning to differential hulls
 947934a feat(analysis): scan multiple endpoints for linear hull clustering
 b0bbbcf feat(campaign): auto-review experiment before reflection
