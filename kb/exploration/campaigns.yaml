@@ -84,4 +84,15 @@ campaigns:
           建 SM4 hull 模型并记录引擎限制。
       created_plan_id: 15
     corrected: only 4/8 rounds due 120s budget
+  - time: '2026-12-10T10:27:31'
+    plan_id: 15
+    title: diagnose SM4 research budget
+    result_status: completed
+    ok: true
+    novelty_risk: high
+    reflection:
+      assessment: 5-round SM4 run completes under 300s; plan 12 partial was budget
+        truncation, not engine failure.
+      decision: continue
+      next_step: null
   rejected_steps: []

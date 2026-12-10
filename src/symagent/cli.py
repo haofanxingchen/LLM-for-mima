@@ -480,7 +480,8 @@ def cmd_plan_show(args: argparse.Namespace) -> int:
 def cmd_plan_run(args: argparse.Namespace) -> int:
     conn = _conn()
     try:
-        result = plans.run_plan(conn, args.ident, timeout=args.timeout, force=args.force)
+        result = plans.run_plan(conn, args.ident, timeout=args.timeout,
+                                force=args.force, max_seconds=args.max_seconds)
     except ValueError as exc:
         print(str(exc))
         return 2
@@ -1612,6 +1613,8 @@ def build_parser() -> argparse.ArgumentParser:
     pr = sub.add_parser("plan-run", help="执行一个 structured plan")
     pr.add_argument("ident")
     pr.add_argument("--timeout", type=float, default=60.0)
+    pr.add_argument("--max-seconds", type=float, default=None,
+                    help="整个计划的总耗时预算；默认不额外限制")
     pr.add_argument("--force", action="store_true", help="允许执行未经审批的 LLM 计划")
     pr.set_defaults(func=cmd_plan_run)
 

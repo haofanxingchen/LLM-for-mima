@@ -29,7 +29,7 @@ verified vectors 48
 
 backends: 4/17 available, 4 implemented
 validate: 0 errors, 55 warnings
-latest experiment: #47 sm4-differential-... status=partial 4/8 rounds (campaign budget); SIMON #45
+latest experiment: #49 sm4-differential-... 5 轮 2^-12（campaign 诊断完成）；#47 partial 4/8
 ```
 
 一键查看：
@@ -203,7 +203,10 @@ campaign SM4 clustering gap search
 steps: #12 research 5-8 轮、#13 needs_model hull、#14 needs_model hull 扩展
 #12 在 120s 预算内只完成 4/8 轮
 平台标 partial，LLM 发现异常并自动提出诊断 #15
+#15 手动/审批执行：5/5 轮完成，SM4 5 轮 2^-12
 ```
+
+这说明 #12 的 failure 是预算截断，不是引擎 max_rounds 失效；`partial` 语义和 LLM reflection 都正确。
 
 边界：llm 计划仍默认 proposed；`--autonomous` 需要显式开启；partial 不能写成 done。
 
