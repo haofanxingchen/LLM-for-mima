@@ -12,6 +12,7 @@ from .hash import HashFunction
 from .hight import HightCipher
 from .lea import LeaCipher
 from .led import LedCipher
+from .piccolo import PiccoloCipher
 from .present import PresentCipher
 from .prince import PrinceCipher
 from .rectangle import RectangleCipher
@@ -24,6 +25,7 @@ from .twine import TwineCipher
 from .xtea import XteaCipher
 
 IMPLEMENTATIONS = {
+    "piccolo": PiccoloCipher,
     "present": PresentCipher,
     "prince": PrinceCipher,
     "rectangle": RectangleCipher,

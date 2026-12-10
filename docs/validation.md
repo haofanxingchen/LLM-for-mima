@@ -7,24 +7,24 @@
 | 指标 | 数值 |
 | --- | ---: |
 | validate errors | 0 |
-| validate warnings | 19 |
+| validate warnings | 18 |
 | ciphers | 42 |
-| implemented | 25 |
-| vector verified ciphers | 25 |
-| test vectors | 70 |
-| verified vectors | 70 |
-| unimplemented ciphers | 17 |
+| implemented | 26 |
+| vector verified ciphers | 26 |
+| test vectors | 72 |
+| verified vectors | 72 |
+| unimplemented ciphers | 16 |
 | DB integrity | ok |
 | FTS docs | 598/598 |
 | duplicate paper titles | 0 |
-| live vector verification | 70/70 passed |
+| live vector verification | 72/72 passed |
 | failed/skipped vectors | 0 / 0 |
 
 ## validate 分组
 
 | 区域 | errors | warnings |
 | --- | ---: | ---: |
-| `ciphers` | 0 | 17 |
+| `ciphers` | 0 | 16 |
 | `standards` | 0 | 2 |
 
 ### ciphers
@@ -39,7 +39,6 @@
 - [warn] cipher without test vectors: lblock
 - [warn] cipher without test vectors: midori
 - [warn] cipher without test vectors: photon
-- [warn] cipher without test vectors: piccolo
 - [warn] cipher without test vectors: skinny
 - [warn] cipher without test vectors: sparx
 - [warn] cipher without test vectors: trivium
@@ -76,7 +75,7 @@
 | `md5` | MD5 | Y | 2 | 2 | verified |
 | `midori` | MIDORI | N | 0 | 0 | unimplemented |
 | `photon` | PHOTON | N | 0 | 0 | unimplemented |
-| `piccolo` | Piccolo | N | 0 | 0 | unimplemented |
+| `piccolo` | Piccolo | Y | 2 | 2 | verified |
 | `present` | PRESENT | Y | 1 | 1 | verified |
 | `prince` | PRINCE | Y | 3 | 3 | verified |
 | `rectangle` | RECTANGLE | Y | 2 | 2 | verified |

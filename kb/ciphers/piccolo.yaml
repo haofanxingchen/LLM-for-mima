@@ -8,14 +8,32 @@ cipher:
   rounds: 25
   year: 2011
   standard: CHES 2011
-  verified: false
+  verified: true
   description: 超轻量级 64 比特分组密码，支持 80/128 比特密钥（25/31 轮），4 分支广义 Feistel，轮函数仅 4 比特 S 盒与简单线性层。
   spec:
     note: 包含轮密钥白化与可选的解密结构。
 variants:
-- name: Piccolo
+- name: Piccolo-80
   block_bits: 64
   key_bits: 80
   rounds: 25
+- name: Piccolo-128
+  block_bits: 64
+  key_bits: 128
+  rounds: 31
 components: []
-test_vectors: []
+test_vectors:
+- variant: Piccolo-80
+  key_hex: "00112233445566778899"
+  plaintext_hex: "0123456789abcdef"
+  ciphertext_hex: "8d2bff9935f84056"
+  source: "Piccolo CHES 2011 Appendix A"
+  verified: true
+  notes: "Piccolo-80 官方测试向量。"
+- variant: Piccolo-128
+  key_hex: "00112233445566778899aabbccddeeff"
+  plaintext_hex: "0123456789abcdef"
+  ciphertext_hex: "5ec42cea657b89ff"
+  source: "Piccolo CHES 2011 Appendix A"
+  verified: true
+  notes: "Piccolo-128 官方测试向量。"

@@ -1,6 +1,6 @@
 # 测试向量清单（自动生成）
 
-> 共 70 组，已验证 70 组。由 `scripts/test_vector_report.py` 生成。
+> 共 72 组，已验证 72 组。由 `scripts/test_vector_report.py` 生成。
 
 | 算法 | 变体 | Key | Plaintext / Message | Ciphertext / Digest | 来源 | 状态 |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -26,6 +26,8 @@
 | led | LED-64 | `0123456789abcdef` | `0123456789abcdef` | `fdd6fb9845f81456` | LED CHES 2011 reference vector | ✅ |
 | md5 | MD5 | `-` | `-` | `d41d8cd98f00b204e9800998ecf8427e` | 标准 known-answer 向量（empty） | ✅ |
 | md5 | MD5 | `-` | `616263` | `900150983cd24fb0d6963f7d28e17f72` | 标准 known-answer 向量（abc） | ✅ |
+| piccolo | Piccolo-128 | `00112233445566778899aabbccddeeff` | `0123456789abcdef` | `5ec42cea657b89ff` | Piccolo CHES 2011 Appendix A | ✅ |
+| piccolo | Piccolo-80 | `00112233445566778899` | `0123456789abcdef` | `8d2bff9935f84056` | Piccolo CHES 2011 Appendix A | ✅ |
 | present | PRESENT-80 | `00000000000000000000` | `0000000000000000` | `5579c1387b228445` | PRESENT 设计文档 / ISO/IEC 29192-2 测试向量 | ✅ |
 | prince | PRINCE | `00000000000000000000000000000000` | `0000000000000000` | `818665aa0d02dfda` | PRINCE ePrint 2012/529 Appendix A | ✅ |
 | prince | PRINCE | `0000000000000000ffffffffffffffff` | `0000000000000000` | `78a54cbe737bb7ef` | PRINCE ePrint 2012/529 Appendix A | ✅ |

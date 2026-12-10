@@ -61,6 +61,17 @@ def test_xtea_reference_vectors():
     assert c2.encrypt_hex("0123456789abcdef") == "27e795e076b2b537"
 
 
+def test_piccolo_official_vectors():
+    cases = [
+        ("00112233445566778899", "0123456789abcdef", "8d2bff9935f84056"),
+        ("00112233445566778899aabbccddeeff", "0123456789abcdef", "5ec42cea657b89ff"),
+    ]
+    for key, plaintext, ciphertext in cases:
+        c = create_cipher("piccolo", key)
+        assert c.encrypt_hex(plaintext) == ciphertext
+        assert c.decrypt_hex(ciphertext) == plaintext
+
+
 def test_cham_official_vectors():
     cases = [
         ("000102030405060708090a0b0c0d0e0f", "CHAM-64/128",
