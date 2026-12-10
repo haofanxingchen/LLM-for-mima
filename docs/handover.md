@@ -580,6 +580,7 @@ docs/related-platforms.md
 ## 12. Git 提交记录（最近）
 
 ```text
+8ae150a feat(analysis): add SM4 differential clustering bound
 e0d6321 feat(campaign): add plan tree view and parent links
 ffb9dcf feat(analysis): add Z3 SMT backend for PRESENT
 239f97e feat(kb): add historical backfill and coverage gaps
