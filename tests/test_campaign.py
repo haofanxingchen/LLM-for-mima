@@ -99,6 +99,50 @@ def test_campaign_run_step_executes_and_stops(monkeypatch, tmp_path):
     conn.close()
 
 
+def test_campaign_observer_is_read_only(monkeypatch, tmp_path):
+    conn = init_db(tmp_path / "test.sqlite3")
+    monkeypatch.setattr(campaign, "STORE", tmp_path / "campaigns.yaml")
+    monkeypatch.setattr(campaign, "load_config", lambda: {
+        "llm": {"provider": "fake", "base_url": "http://example.invalid",
+                "api_key": "x", "model": "fake", "max_tokens": 2048}
+    })
+
+    class FakeClient:
+        def __init__(self, *args, **kwargs):
+            pass
+
+        def chat(self, *args, **kwargs):
+            return _fake_response({
+                "brief": "brief", "known": [], "gap": "gap",
+                "steps": [{"title": "step", "why": "test", "kind": "research",
+                           "spec": {"type": "research", "cipher": "simon",
+                                    "max_rounds": 2, "engine": "cpsat", "timeout": 5},
+                           "success_criteria": "ok", "stop_condition": "timeout"}],
+            })
+
+    monkeypatch.setattr(campaign, "LLMClient", FakeClient)
+    started = campaign.start(conn, "Observed campaign", "goal")
+    before = [dict(p) for p in campaign._campaign_plans(conn, started["campaign"])]
+
+    class ObserverClient(FakeClient):
+        def chat(self, *args, **kwargs):
+            return _fake_response({
+                "state": "one step pending", "known": [], "gaps": ["no result"],
+                "evidence_quality": "weak", "budget_risk": "low",
+                "recommended_next": "run step", "should_stop": False,
+                "needs_human": False,
+            })
+
+    monkeypatch.setattr(campaign, "LLMClient", ObserverClient)
+    result = campaign.observe(conn, started["campaign"]["slug"])
+    assert result["ok"] is True
+    assert result["state"] == "one step pending"
+    after = [dict(p) for p in campaign._campaign_plans(conn, started["campaign"])]
+    assert [p["status"] for p in before] == [p["status"] for p in after]
+    assert result["campaign"]["observations"]
+    conn.close()
+
+
 def test_campaign_run_step_requires_autonomous_approval(monkeypatch, tmp_path):
     conn = init_db(tmp_path / "test.sqlite3")
     monkeypatch.setattr(campaign, "STORE", tmp_path / "campaigns.yaml")

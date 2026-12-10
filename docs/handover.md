@@ -23,7 +23,7 @@ papers         190
 attacks        136
 code_templates 26
 test_vectors   48
-tasks          117
+tasks          118
 verified ciphers 15
 verified vectors 48
 
@@ -51,7 +51,7 @@ chcp 65001
 | 标准/规范 | `kb/standards/standards.yaml` | 38 条（FIPS/GB/ISO/RFC/3GPP/eSTREAM/设计规范） |
 | 最佳攻击基准 | `kb/benchmarks/collected.yaml` | 136 条；81 条已核验 |
 | 自动化代码模板 | `kb/code/templates.yaml` | 26 条（CryptoSMT/CLAASP/PySAT/Datasette/Zotero/AlphaEvolve/URCA 等） |
-| 任务看板 | `kb/tasks.yaml` | 117 项 |
+| 任务看板 | `kb/tasks.yaml` | 118 项 |
 
 ### 3.2 参考算法实现
 
@@ -215,6 +215,14 @@ steps: #12 research 5-8 轮、#13 needs_model hull、#14 needs_model hull 扩展
 
 这说明 #12 的 failure 是预算截断，不是引擎 max_rounds 失效；`partial` 语义和 LLM reflection 都正确。
 
+只读 Observer：
+
+```text
+symagent campaign-observe <slug>
+```
+
+实测建议：先做 plan #13 的 SM4 hull pilot，再补 6-8 轮单 trail。Observer 只写 `campaign_observation` 证据，不执行计划。
+
 边界：llm 计划仍默认 proposed；`--autonomous` 需要显式开启；partial 不能写成 done。
 
 ### 3.5 交互层
@@ -247,7 +255,7 @@ symagent/
 │  │  └─ github.yaml             # GitHub 仓库候选
 │  ├─ benchmarks/collected.yaml  # 136 条攻击记录
 │  ├─ code/templates.yaml        # 26 个代码/工具模板
-│  └─ tasks.yaml                 # 117 项任务
+│  └─ tasks.yaml                 # 118 项任务
 ├─ src/symagent/
 │  ├─ ciphers/                   # AES/DES/SM4/SPECK/SIMON/PRESENT/TEA/XTEA/Hash
 │  ├─ literature.py              # 用户加论文 + ePrint/GitHub 自动更新
@@ -299,6 +307,7 @@ symagent/
 | `docs/novelty.md` | 多源重复风险扫描、风险标签与人工核对清单 |
 | `docs/campaigns.md` | LLM+KB campaign、reflection、partial 语义与自主执行边界 |
 | `docs/review.md` | rubric LLM 审稿、五项评分与审稿证据 |
+| `docs/related-work-2026.md` | CLAASP/CryptoSMT/CASCADA/OCP、AI Scientist/Agent Laboratory/PaperBench 等借鉴报告 |
 | `docs/results-summary.md` | 可写成果、不可声称结论、论文题目建议 |
 | `docs/related-platforms.md` | 同方向平台/成果对比 |
 | `docs/integrations.md` | Datasette/Zotero/arxiv/CLAASP 接入 |
@@ -331,6 +340,8 @@ chcp 65001
 .\scripts\dev.ps1 campaign-start --title "SM4 gap" --goal "寻找未覆盖的 clustering 结构" --steps 3
 .\scripts\dev.ps1 campaign-list
 .\scripts\dev.ps1 campaign-run <slug> --autonomous --steps 1 --timeout 120
+.\scripts\dev.ps1 campaign-observe <slug>
+.\scripts\dev.ps1 capabilities
 # 手动 worker 可选；默认不后台跑
 .\scripts\autonomy_worker.ps1 -Hours 5 -IntervalMinutes 30
 .\scripts\dev.ps1 llm

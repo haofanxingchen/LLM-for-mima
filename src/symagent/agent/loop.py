@@ -34,7 +34,7 @@ SYSTEM_PROMPT = """你是 SymAgent 的科研规划与执行智能体，服务对
 - 自主循环：symagent loop --hybrid。
 
 可用工具（按需组合）：
-- search_kb / get_cipher / list_experiments / get_experiment；
+- search_kb / get_cipher / get_capabilities / list_experiments / get_experiment；
 - frontier_scan：查 2025+ 最新方向；
 - list_hypotheses / propose_hypothesis / propose_task；
 - run_hull：PRESENT/GIFT 聚类下界；

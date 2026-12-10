@@ -1,0 +1,143 @@
+"""Capability matrix for research planning.
+
+Borrowed from CLAASP/OCP: keep algorithm/model/backend/verifier metadata in one
+place so the LLM, CLI and Web use the same "what can this platform actually do"
+view instead of guessing from prose.
+"""
+
+from __future__ import annotations
+
+from typing import Any, Dict, List, Optional
+
+CAPABILITIES: List[Dict[str, Any]] = [
+    {
+        "cipher": "present", "method": "differential", "engine": "sat",
+        "kind": "characteristic", "fixed_endpoints": True,
+        "verifier": "present_diff.verify_trail", "status": "implemented",
+        "direct_pilot": True,
+    },
+    {
+        "cipher": "present", "method": "differential", "engine": "cpsat",
+        "kind": "characteristic", "fixed_endpoints": True,
+        "verifier": "present_diff.verify_trail", "status": "implemented",
+        "direct_pilot": True,
+    },
+    {
+        "cipher": "present", "method": "differential", "engine": "milp",
+        "kind": "characteristic", "fixed_endpoints": True,
+        "verifier": "present_diff.verify_trail", "status": "implemented",
+        "direct_pilot": True,
+    },
+    {
+        "cipher": "present", "method": "linear", "engine": "cpsat",
+        "kind": "characteristic", "fixed_endpoints": False,
+        "verifier": "present_linear.verify_trail", "status": "implemented",
+        "direct_pilot": True,
+    },
+    {
+        "cipher": "present", "method": "differential-hull", "engine": "cpsat",
+        "kind": "hull-lower-bound", "fixed_endpoints": True,
+        "verifier": "present_hull.estimate", "status": "implemented",
+        "direct_pilot": True,
+    },
+    {
+        "cipher": "present", "method": "linear-hull", "engine": "cpsat",
+        "kind": "hull-lower-bound", "fixed_endpoints": True,
+        "verifier": "present_linear_hull.estimate", "status": "implemented",
+        "direct_pilot": True,
+    },
+    {
+        "cipher": "gift", "method": "differential", "engine": "cpsat",
+        "kind": "characteristic", "fixed_endpoints": True,
+        "verifier": "gift_diff.verify_trail", "status": "implemented",
+        "direct_pilot": True,
+    },
+    {
+        "cipher": "gift", "method": "linear", "engine": "cpsat",
+        "kind": "characteristic", "fixed_endpoints": False,
+        "verifier": "gift_linear.verify_trail", "status": "implemented",
+        "direct_pilot": True,
+    },
+    {
+        "cipher": "gift", "method": "differential-hull", "engine": "cpsat",
+        "kind": "hull-lower-bound", "fixed_endpoints": True,
+        "verifier": "gift_hull.estimate", "status": "implemented",
+        "direct_pilot": True,
+    },
+    {
+        "cipher": "gift", "method": "linear-hull", "engine": "cpsat",
+        "kind": "hull-lower-bound", "fixed_endpoints": True,
+        "verifier": "gift_linear_hull.estimate", "status": "implemented",
+        "direct_pilot": True,
+    },
+    {
+        "cipher": "gift", "method": "sample", "engine": "torch",
+        "kind": "monte-carlo", "fixed_endpoints": True,
+        "verifier": "gpu_gift.estimate", "status": "implemented",
+        "direct_pilot": True,
+    },
+    {
+        "cipher": "simon", "method": "differential", "engine": "cpsat",
+        "kind": "characteristic", "fixed_endpoints": True,
+        "verifier": "simon_diff.verify_trail", "status": "implemented",
+        "direct_pilot": True,
+    },
+    {
+        "cipher": "simon", "method": "differential-hull", "engine": "cpsat",
+        "kind": "hull-lower-bound", "fixed_endpoints": True,
+        "verifier": "simon_hull.estimate", "status": "implemented",
+        "direct_pilot": True,
+    },
+    {
+        "cipher": "sm4", "method": "differential", "engine": "cpsat",
+        "kind": "characteristic", "fixed_endpoints": True,
+        "verifier": "sm4_diff.verify_trail", "status": "implemented",
+        "direct_pilot": True,
+    },
+    {
+        "cipher": "speck", "method": "differential", "engine": "arx-dp-beam",
+        "kind": "characteristic", "fixed_endpoints": True,
+        "verifier": "arx.verify_speck_trail", "status": "implemented-heuristic",
+        "direct_pilot": True,
+    },
+    {
+        "cipher": "aes", "method": "differential", "engine": "planned",
+        "kind": "active-sbox", "fixed_endpoints": False,
+        "verifier": None, "status": "planned", "direct_pilot": False,
+    },
+]
+
+
+def matrix() -> List[Dict[str, Any]]:
+    return [dict(row) for row in CAPABILITIES]
+
+
+def find(cipher: str, method: str,
+         engine: Optional[str] = None) -> List[Dict[str, Any]]:
+    out = []
+    for row in CAPABILITIES:
+        if row["cipher"] == cipher.lower() and row["method"] == method.lower():
+            if engine is None or row["engine"] == engine.lower():
+                out.append(dict(row))
+    return out
+
+
+def supported_plan_types() -> Dict[str, str]:
+    return {
+        "research": "已实现算法的单 trail 特征搜索",
+        "hull": "PRESENT/GIFT/SIMON differential clustering 下界",
+        "linear_hull": "PRESENT/GIFT linear clustering 下界",
+        "sample": "GIFT-64 固定差分 Monte Carlo",
+        "workspace_script": "workspace 中的 LLM/人工模型",
+        "needs_model": "需要先实现模型的方向",
+    }
+
+
+def describe() -> str:
+    lines = []
+    for row in CAPABILITIES:
+        lines.append(
+            f"{row['cipher']:<8} {row['method']:<18} {row['engine']:<12} "
+            f"{row['kind']:<18} {row['status']}"
+        )
+    return "\n".join(lines)

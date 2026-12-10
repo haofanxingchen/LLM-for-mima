@@ -87,7 +87,33 @@ LLM 规划 → 平台执行 → 结果 → LLM 发现异常 → 提出诊断步�
 
 **partial 不等于成功。** LLM 和报告不能把 partial 写成 done。
 
-## 5. 边界
+## 5. Observer（只读）
+
+借鉴 DescryptTool 的 Observer/Orchestrator 分离：
+
+```powershell
+symagent campaign-observe <slug>
+```
+
+Observer 只能读：
+
+- campaign brief/gap/steps/history；
+- 计划状态；
+- 最近实验；
+- capability matrix。
+
+它**不能执行实验、不能创建计划、不能改代码**，输出 `state/known/gaps/evidence_quality/budget_risk/recommended_next/should_stop/needs_human`，并写 `campaign_observation` 证据。
+
+实测：
+
+```text
+state = SM4 5 轮单 trail 已可复核，6-8 轮/hull 缺失
+evidence_quality = mixed
+budget_risk = medium
+recommended_next = 先做 plan #13 的 hull pilot，再补 6-8 轮
+```
+
+## 6. 边界
 
 - 自动 novelty 扫描只能是风险提示，不是新颖性证明；
 - `--autonomous` 仍然只执行 campaign 计划，不绕过 evidence；

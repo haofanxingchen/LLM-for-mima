@@ -96,3 +96,31 @@ campaigns:
       decision: continue
       next_step: null
   rejected_steps: []
+  observations:
+  - state: SM4 5 轮 differential 单 trail 已可复核（log2=-12，2 活跃 S 盒），但 6-8 轮与 clustering/hull
+      数值仍完全缺失，hull 引擎尚未为 SM4 建立。
+    known:
+    - SM4 5 轮 differential 单 trail 已完成并验证：probability_log2=-12，weight=12，2 个活跃 S 盒，输入/输出差分可复核（sm4-differential-20261210t022543，verified=true）。
+    - 计划 12 的 partial 已诊断为 120s 预算截断而非引擎 max_rounds 失效；5 轮在 300s 内可完成（计划 15 结论）。
+    - SM4 4 轮单 trail 已有可复核结果（log2=-6，1 活跃 S 盒），与 5 轮结果不重复。
+    - 平台 SM4 仅实现 differential characteristic（cpsat），hull 仅支持 present/gift/simon；SM4
+      hull 需新建模型。
+    - 本地 KB 记录 SM4 已有 23 轮 differential、16 轮 impossible-differential、12 轮 integral、25
+      轮 linear 攻击。
+    gaps:
+    - SM4 6、7、8 轮 differential 单 trail 概率与活跃 S 盒数均无任何数值结果。
+    - SM4 5-8 轮 differential clustering/hull 概率下界与 trail 数完全缺失（无 hull 引擎、无模型）。
+    - SM4 differential hull 模型（SAT/CP-SAT 编码）尚未构建，5 轮 pilot 未运行。
+    - 缺少 SM4 5-8 轮 clustering/hull 的文献覆盖扫描（ePrint 2025/714 仅涉及 differential distinguisher，未覆盖
+      hull/clustering 数值）。
+    - 计划 12 的 8 轮 timeout 行为未单独验证（仅确认 5 轮可行，6-8 轮计算可行性未知）。
+    evidence_quality: mixed
+    budget_risk: medium
+    recommended_next: 先执行计划 13（SM4 differential hull 5 轮最小模型 pilot），验证模型正确性并与已复核的
+      5 轮单 trail（log2=-12）对齐；同时用 research 在 6-8 轮上以充足 timeout 补单 trail 基线。pilot 通过后再推进计划
+      14 的 6-8 轮 hull 搜索，并对 5-8 轮 clustering/hull 做文献 novelty 扫描。
+    should_stop: false
+    needs_human: false
+    time: '2026-12-10T10:41:10'
+    ok: true
+    evidence_id: 83

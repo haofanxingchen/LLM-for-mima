@@ -6,7 +6,7 @@ import sys
 from pathlib import Path
 from typing import Any, Dict, Optional
 
-from . import autonomy, campaign, evidence, explore, frontier, kb, literature, novelty, plans, review, usage
+from . import autonomy, campaign, capabilities, evidence, explore, frontier, kb, literature, novelty, plans, review, usage
 from .analysis.registry import methods, run_search
 from .ciphers import create_cipher, supported
 from .config import DB_PATH, ROOT, load_config
@@ -796,6 +796,17 @@ def cmd_methods(args: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_capabilities(args: argparse.Namespace) -> int:
+    if args.json:
+        print(json.dumps({
+            "capabilities": capabilities.matrix(),
+            "plan_types": capabilities.supported_plan_types(),
+        }, ensure_ascii=False, indent=2))
+    else:
+        print(capabilities.describe())
+    return 0
+
+
 def cmd_benchmarks(args: argparse.Namespace) -> int:
     conn = _conn()
     sql = (
@@ -1016,6 +1027,14 @@ def cmd_campaign_show(args: argparse.Namespace) -> int:
         return 1
     print(json.dumps(row, ensure_ascii=False, indent=2))
     return 0
+
+
+def cmd_campaign_observe(args: argparse.Namespace) -> int:
+    conn = _conn()
+    result = campaign.observe(conn, args.ident, timeout=args.timeout,
+                              budget_tokens=args.max_tokens)
+    print(json.dumps(result, ensure_ascii=False, indent=2))
+    return 0 if result.get("ok") else 2
 
 
 def cmd_campaign_run(args: argparse.Namespace) -> int:
@@ -1465,6 +1484,10 @@ def build_parser() -> argparse.ArgumentParser:
 
     sub.add_parser("methods", help="查看已实现/计划中的搜索方法").set_defaults(func=cmd_methods)
 
+    cap = sub.add_parser("capabilities", help="查看统一能力矩阵（算法/方法/后端/验证器）")
+    cap.add_argument("--json", action="store_true")
+    cap.set_defaults(func=cmd_capabilities)
+
     b = sub.add_parser("benchmarks", help="按算法/攻击类型查看最佳攻击基准")
     b.add_argument("--cipher", default=None)
     b.add_argument("--type", default=None, help="例如 differential / linear / cube / collision")
@@ -1610,6 +1633,12 @@ def build_parser() -> argparse.ArgumentParser:
     cr.add_argument("--timeout", type=float, default=90.0)
     cr.add_argument("--max-tokens", type=int, default=12000)
     cr.set_defaults(func=cmd_campaign_run)
+
+    co = sub.add_parser("campaign-observe", help="只读观察 campaign，不执行任何计划")
+    co.add_argument("ident")
+    co.add_argument("--timeout", type=float, default=120.0)
+    co.add_argument("--max-tokens", type=int, default=4000)
+    co.set_defaults(func=cmd_campaign_observe)
 
     pa = sub.add_parser("plan-add", help="人工添加一个结构化研究计划")
     pa.add_argument("--title", required=True)

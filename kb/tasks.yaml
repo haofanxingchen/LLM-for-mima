@@ -869,6 +869,14 @@ tasks:
     status: done
     deliverable: "review.py, symagent review, llm_review evidence, Web review button"
     notes: "借鉴 PaperBench/Agent Laboratory：soundness/reproducibility/novelty/significance/clarity 五项评分 + verdict；只读、不自动改状态；实测 SM4 #49 verdict=revise、novelty=1。"
+  - slug: platform-74
+    title: Campaign Observer 与能力矩阵
+    module: platform
+    category: 智能体
+    priority: P0
+    status: done
+    deliverable: "campaign-observe, campaign_observation evidence, capabilities.py, /api/capabilities"
+    notes: "借鉴 DescryptTool/CLAASP：Observer 只读不执行；能力矩阵统一 cipher/method/engine/verifier/status。实测 SM4 campaign 观察建议先做 plan #13 hull pilot。"
 
   # ---------- 论文与评测 ----------
   - slug: thesis-01

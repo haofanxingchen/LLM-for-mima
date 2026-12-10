@@ -4,6 +4,9 @@
 <p class="small muted"><a href="{{ url_for('campaigns_page') }}">Campaign</a> / {{ campaign.slug }}</p>
 <h1>{{ campaign.title }}</h1>
 <p><span class="badge {{ 'good' if campaign.status == 'done' else 'warn' }}">{{ campaign.status }}</span></p>
+<form method="post" action="{{ url_for('campaign_observe', ident=campaign.slug) }}">
+  <button type="submit">Observer 只读分析</button>
+</form>
 <p>{{ campaign.brief }}</p>
 
 <div class="card">
@@ -52,4 +55,24 @@
   </table>
 </div>
 {% else %}<p class="muted">还没有执行历史。</p>{% endif %}
+
+<h2>Observer 观察</h2>
+{% if campaign.observations %}
+<div class="table-wrap">
+  <table>
+    <thead><tr><th>时间</th><th>状态</th><th>证据质量</th><th>建议</th><th>停止</th></tr></thead>
+    <tbody>
+    {% for o in campaign.observations|reverse %}
+      <tr>
+        <td class="small">{{ o.time }}</td>
+        <td>{{ o.state }}</td>
+        <td>{{ o.evidence_quality }}</td>
+        <td class="small">{{ o.recommended_next }}</td>
+        <td>{{ o.should_stop }}</td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% else %}<p class="muted">还没有 Observer 记录。</p>{% endif %}
 {% endblock %}

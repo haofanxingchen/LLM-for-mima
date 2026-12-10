@@ -21,7 +21,7 @@ from typing import Any, Dict, List, Optional
 
 import yaml
 
-from . import kb, novelty, plans, usage
+from . import capabilities, evidence, kb, novelty, plans, usage
 from .agent.llm import LLMClient, LLMError
 from .ciphers import supported
 from .config import KB_DIR, load_config
@@ -34,6 +34,7 @@ CAMPAIGN_PROMPT = """你是 SymAgent 的研究主任（research director）。
 你只输出 JSON，不输出 Markdown。你要把一个研究目标拆成 2-4 个可被平台执行的步骤。
 
 硬约束：
+- 只能使用 context.capabilities 中 status=implemented/implemented-heuristic 的 cipher+method+engine 组合；不要假设未列出的模型已经实现。
 - 不得声称“首次/新颖”；novelty 只能写“需查文献确认”。
 - 只能用平台已实现的能力：
   research: {type, cipher(present/gift/simon/sm4/speck), method(differential/linear), max_rounds(1..12), engine(auto/sat/cpsat/milp/arx-dp-beam), timeout}
@@ -64,6 +65,23 @@ JSON:
   ],
   "risks": ["..."]
 }"""
+
+OBSERVER_PROMPT = """你是 SymAgent 的 Observer（只读观察员）。
+你不能执行实验、不能创建计划、不能修改代码。你只分析当前 campaign 的状态。
+
+请输出 JSON：
+{
+  "state": "一句话状态",
+  "known": ["已经有哪些可靠结果"],
+  "gaps": ["当前缺什么证据/参数/文献"],
+  "evidence_quality": "strong|mixed|weak",
+  "budget_risk": "low|medium|high",
+  "recommended_next": "下一步建议（只描述，不执行）",
+  "should_stop": false,
+  "needs_human": false
+}
+约束：partial/timeout 不算成功；novelty risk 不是新颖性证明；不能编造结果。"""
+
 
 REFLECT_PROMPT = """你是 SymAgent 的研究主任。根据刚执行的计划和结果，判断下一步。
 只输出 JSON：
@@ -141,6 +159,8 @@ def _context(conn: sqlite3.Connection, goal: str) -> Dict[str, Any]:
     return {
         "goal": goal,
         "supported_ciphers": sorted(supported()),
+        "capabilities": capabilities.matrix(),
+        "capability_plan_types": capabilities.supported_plan_types(),
         "kb_search": {
             key: [
                 {"slug": r.get("slug"), "title": r.get("title") or r.get("name"),
@@ -343,6 +363,77 @@ def _reflect(conn: sqlite3.Connection, campaign: Dict[str, Any], plan: Dict[str,
     except json.JSONDecodeError:
         return {"assessment": "LLM reflection was not valid JSON", "raw": text[:2000],
                 "decision": "needs_human", "next_step": None}
+
+
+def observe(conn: sqlite3.Connection, ident: str, timeout: float = 120.0,
+            budget_tokens: int = 4000) -> Dict[str, Any]:
+    """Read-only Observer: analyze campaign state without executing anything."""
+    current = get_campaign(ident)
+    if not current:
+        return {"ok": False, "error": f"campaign not found: {ident}"}
+    cfg = load_config()
+    llm = cfg.get("llm", {})
+    if not (llm.get("api_key") and llm.get("model")):
+        return {"ok": False, "error": "LLM not configured"}
+    plan_rows = _campaign_plans(conn, current)
+    recent = pipeline.list_experiments(conn, 6)
+    context = {
+        "campaign": {
+            "brief": current.get("brief"),
+            "gap": current.get("gap"),
+            "known": current.get("known"),
+            "status": current.get("status"),
+            "steps": current.get("steps"),
+            "history_tail": current.get("history", [])[-5:],
+        },
+        "plans": [
+            {"id": p.get("id"), "status": p.get("status"),
+             "kind": p.get("kind"), "spec": p.get("spec")}
+            for p in plan_rows
+        ],
+        "recent_experiments": [
+            {"slug": e.get("slug"), "status": e.get("status"),
+             "best": e.get("best_result")}
+            for e in recent
+        ],
+        "capabilities": capabilities.matrix(),
+    }
+    client = LLMClient(llm.get("base_url", ""), llm.get("api_key", ""),
+                       llm.get("model", ""), timeout=int(timeout))
+    try:
+        data = client.chat(
+            [{"role": "system", "content": OBSERVER_PROMPT},
+             {"role": "user", "content": json.dumps(context, ensure_ascii=False)}],
+            temperature=0.1,
+            max_tokens=min(int(llm.get("max_tokens", 4096)), max(512, budget_tokens)),
+        )
+    except LLMError as exc:
+        return {"ok": False, "error": str(exc)}
+    usage.record_usage(conn, llm.get("provider"), llm.get("model"), "campaign_observe", data)
+    text = ((data.get("choices") or [{}])[0].get("message") or {}).get("content", "")
+    text = text.strip()
+    if text.startswith("```"):
+        text = text.strip("`")
+        if text.startswith("json"):
+            text = text[4:].strip()
+    try:
+        observation = json.loads(text)
+    except json.JSONDecodeError:
+        observation = {"state": "observer returned non-JSON", "raw": text[:2000],
+                       "should_stop": False, "needs_human": True}
+    observation["time"] = dt.datetime.now().isoformat(timespec="seconds")
+    eid = evidence.record_evidence(
+        conn,
+        "campaign_observation",
+        payload={"campaign": current["slug"], **observation},
+    )
+    observation["ok"] = True
+    observation["evidence_id"] = eid
+    current.setdefault("observations", []).append(observation)
+    current["observations"] = current["observations"][-20:]
+    items = _load()
+    _save([current if c["slug"] == current["slug"] else c for c in items])
+    return {**observation, "campaign": current}
 
 
 def run_step(conn: sqlite3.Connection, ident: str, autonomous: bool = False,

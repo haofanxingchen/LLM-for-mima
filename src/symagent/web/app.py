@@ -5,7 +5,7 @@ from typing import Any, Dict
 
 from flask import Flask, abort, flash, g, jsonify, redirect, render_template, request, url_for
 
-from .. import campaign as campaign_lib, evidence as evidence_lib, kb, literature as literature_lib, novelty as novelty_lib, plans as plans_lib, review as review_lib, usage as usage_lib
+from .. import campaign as campaign_lib, capabilities, evidence as evidence_lib, kb, literature as literature_lib, novelty as novelty_lib, plans as plans_lib, review as review_lib, usage as usage_lib
 from ..analysis.registry import methods
 from ..config import ROOT, load_config
 from ..db import connect, init_db, jload, query
@@ -304,6 +304,15 @@ def create_app() -> Flask:
         rows = campaign_lib.list_campaigns()
         return render_template("campaigns.html", campaigns=rows)
 
+    @app.route("/campaigns/<ident>/observe", methods=["POST"])
+    def campaign_observe(ident: str):
+        result = campaign_lib.observe(get_db(), ident)
+        flash(
+            result.get("state", result.get("error", "observer failed")),
+            "good" if result.get("ok") else "warn",
+        )
+        return redirect(url_for("campaign_detail", ident=ident))
+
     @app.route("/campaigns/<ident>")
     def campaign_detail(ident: str):
         row = campaign_lib.get_campaign(ident)
@@ -476,6 +485,13 @@ def create_app() -> Flask:
     @app.route("/api/stats")
     def api_stats():
         return jsonify(kb.stats(get_db()))
+
+    @app.route("/api/capabilities")
+    def api_capabilities():
+        return jsonify({
+            "capabilities": capabilities.matrix(),
+            "plan_types": capabilities.supported_plan_types(),
+        })
 
     @app.route("/api/usage")
     def api_usage():

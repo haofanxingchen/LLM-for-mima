@@ -12,7 +12,7 @@ from typing import Any, Dict, List, Optional
 
 import yaml
 
-from .. import campaign, evidence, frontier, kb, plans
+from .. import campaign, capabilities, evidence, frontier, kb, plans
 from ..analysis.registry import run_search
 from ..config import KB_DIR, WORKSPACE_DIR, sandbox_env
 from ..research import pipeline
@@ -41,6 +41,14 @@ TOOL_SCHEMAS: List[Dict[str, Any]] = [
                 "properties": {"slug": {"type": "string", "description": "e.g. present, speck, sm4, aes"}},
                 "required": ["slug"],
             },
+        },
+    },
+    {
+        "type": "function",
+        "function": {
+            "name": "get_capabilities",
+            "description": "Return the platform capability matrix: cipher, method, engine, kind, verifier and status.",
+            "parameters": {"type": "object", "properties": {}},
         },
     },
     {
@@ -428,6 +436,14 @@ def execute_tool(name: str, arguments: Dict[str, Any], ctx: ToolContext) -> Dict
     if name == "get_cipher":
         record = kb.get_cipher(ctx.conn, arguments["slug"].lower())
         return {"ok": bool(record), "result": record}
+    if name == "get_capabilities":
+        return {
+            "ok": True,
+            "result": {
+                "capabilities": capabilities.matrix(),
+                "plan_types": capabilities.supported_plan_types(),
+            },
+        }
     if name == "search_differential":
         result = run_search(
             arguments.get("cipher", "present"),
