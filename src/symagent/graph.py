@@ -493,7 +493,13 @@ def focus_text(result: Dict[str, Any], limit_lines: int = 80) -> str:
 
 
 def _mermaid_label(text: str) -> str:
-    return str(text or "").replace('"', "'").replace("[", "(").replace("]", ")").replace("\n", " ")[:70]
+    return (
+        str(text or "")
+        .replace('"', "'")
+        .replace("[", "(").replace("]", ")")
+        .replace("|", "/").replace(">", ")").replace("<", "(")
+        .replace("\n", " ")[:70]
+    )
 
 
 def to_mermaid(result: Dict[str, Any], max_nodes: int = 80) -> str:
