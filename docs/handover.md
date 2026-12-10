@@ -674,6 +674,8 @@ docs/related-platforms.md
 ## 12. Git 提交记录（最近）
 
 ```text
+5d6d312 feat(llm): add knowledge graph, research context, memory and claim contracts
+8805c39 docs: record variant notes commit
 69a3747 docs(kb): note implemented cipher variants
 fda6395 feat(ciphers): complete all 42 reference implementations
 8511157 data(kb): enrich paper URLs from Crossref
