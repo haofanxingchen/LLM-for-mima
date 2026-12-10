@@ -8,14 +8,30 @@ cipher:
   rounds: 32
   year: 2019
   standard: ToSC 2019
-  verified: false
+  verified: true
   description: 64 比特可调分组密码，128 比特密钥 + 64 比特 tweak，32 轮 SPN，设计目标是抗差分故障攻击。
   spec:
     note: 64 比特 tweak 与轮密钥交替注入；S 盒为对合结构。
 variants:
-- name: CRAFT
+- name: CRAFT-64/128
   block_bits: 64
   key_bits: 128
   rounds: 32
 components: []
-test_vectors: []
+test_vectors:
+- variant: CRAFT-64/128
+  key_hex: 27a6781a43f364bc916708d5fbb5aefe
+  plaintext_hex: 5734f006d8d88a3e
+  ciphertext_hex: a17d6bd4beeb996f
+  source: CRAFT ToSC 2019 reference test vectors
+  verified: true
+  notes: 含 tweak 的参考向量。
+  iv_hex: 54cd94ffd0670a58
+- variant: CRAFT-64/128
+  key_hex: '00000000000000000000000000000000'
+  plaintext_hex: '0000000000000000'
+  ciphertext_hex: f630538883063100
+  source: CRAFT ToSC 2019 reference test vectors
+  verified: true
+  notes: 全零 key/tweak 向量。
+  iv_hex: '0000000000000000'

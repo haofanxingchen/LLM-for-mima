@@ -7,34 +7,102 @@ cipher:
   key_bits: 128
   rounds: 36
   year: 2016
-  standard: "CRYPTO 2016"
-  verified: false
-  description: >-
-    轻量级可调分组密码族，采用 4 比特 S 盒、轻量级线性层与可调密钥（tweak）。
-    SKINNY-64/128 常用于轻量级认证加密与 Hash 设计（如 Romulus、SKINNY-Hash）。
+  standard: CRYPTO 2016
+  verified: true
+  description: 轻量级可调分组密码族，采用 4 比特 S 盒、轻量级线性层与可调密钥（tweak）。 SKINNY-64/128 常用于轻量级认证加密与 Hash 设计（如 Romulus、SKINNY-Hash）。
   spec:
     round_function:
-      - "SubCells: 16 个并行 4 比特 S 盒"
-      - "AddConstants: 6 比特 LFSR 生成的轮常数"
-      - "AddKey: 密钥与 tweak 交替加入"
-      - "ShiftRows: 第一行不移、其余行按 1/2/3 格循环移位"
-      - "MixColumns: 每列左乘二进制矩阵"
-    key_schedule_note: "tweak 与密钥按 16 比特字交替注入；详见 CRYPTO 2016 论文"
-    rounds_note: "SKINNY-64/64=32, 64/128=36, 128/128=40, 128/256=48, 128/384=56"
+    - 'SubCells: 16 个并行 4 比特 S 盒'
+    - 'AddConstants: 6 比特 LFSR 生成的轮常数'
+    - 'AddKey: 密钥与 tweak 交替加入'
+    - 'ShiftRows: 第一行不移、其余行按 1/2/3 格循环移位'
+    - 'MixColumns: 每列左乘二进制矩阵'
+    key_schedule_note: tweak 与密钥按 16 比特字交替注入；详见 CRYPTO 2016 论文
+    rounds_note: SKINNY-64/64=32, 64/128=36, 128/128=40, 128/256=48, 128/384=56
 variants:
-  - {name: SKINNY-64/64, block_bits: 64, key_bits: 64, rounds: 32}
-  - {name: SKINNY-64/128, block_bits: 64, key_bits: 128, rounds: 36}
-  - {name: SKINNY-128/128, block_bits: 128, key_bits: 128, rounds: 40}
-  - {name: SKINNY-128/256, block_bits: 128, key_bits: 256, rounds: 48}
-  - {name: SKINNY-128/384, block_bits: 128, key_bits: 384, rounds: 56}
+- name: SKINNY-64/64
+  block_bits: 64
+  key_bits: 64
+  rounds: 32
+- name: SKINNY-64/128
+  block_bits: 64
+  key_bits: 128
+  rounds: 36
+- name: SKINNY-64/192
+  block_bits: 64
+  key_bits: 192
+  rounds: 40
+- name: SKINNY-128/128
+  block_bits: 128
+  key_bits: 128
+  rounds: 40
+- name: SKINNY-128/256
+  block_bits: 128
+  key_bits: 256
+  rounds: 48
+- name: SKINNY-128/384
+  block_bits: 128
+  key_bits: 384
+  rounds: 56
 components:
-  - kind: sbox
-    name: SKINNY S-box
-    source: "Beierle et al., CRYPTO 2016"
-    spec:
-      bits: 4
-      table: [12, 6, 9, 0, 1, 10, 2, 11, 3, 8, 5, 13, 4, 14, 7, 15]
-    properties:
-      differential_uniformity: 4
-      algebraic_degree: 3
-test_vectors: []
+- kind: sbox
+  name: SKINNY S-box
+  source: Beierle et al., CRYPTO 2016
+  spec:
+    bits: 4
+    table:
+    - 12
+    - 6
+    - 9
+    - 0
+    - 1
+    - 10
+    - 2
+    - 11
+    - 3
+    - 8
+    - 5
+    - 13
+    - 4
+    - 14
+    - 7
+    - 15
+  properties:
+    differential_uniformity: 4
+    algebraic_degree: 3
+test_vectors:
+- variant: SKINNY-64/64
+  key_hex: f5269826fc681238
+  plaintext_hex: 06034f957724d19d
+  ciphertext_hex: bb39dfb2429b8ac7
+  source: SKINNY CRYPTO 2016 Appendix B.1
+  verified: true
+  notes: SKINNY-64/64 官方向量。
+- variant: SKINNY-64/128
+  key_hex: 9eb93640d088da6376a39d1c8bea71e1
+  plaintext_hex: cf16cfe8fd0f98aa
+  ciphertext_hex: 6ceda1f43de92b9e
+  source: SKINNY CRYPTO 2016 Appendix B.1
+  verified: true
+  notes: SKINNY-64/128 官方向量。
+- variant: SKINNY-64/192
+  key_hex: ed00c85b120d68618753e24bfd908f60b2dbb41b422dfcd0
+  plaintext_hex: 530c61d35e8663c3
+  ciphertext_hex: dd2cf1a8f330303c
+  source: SKINNY CRYPTO 2016 Appendix B.1
+  verified: true
+  notes: SKINNY-64/192 官方向量。
+- variant: SKINNY-128/128
+  key_hex: 4f55cfb0520cac52fd92c15f37073e93
+  plaintext_hex: f20adb0eb08b648a3b2eeed1f0adda14
+  ciphertext_hex: 22ff30d498ea62d7e45b476e33675b74
+  source: SKINNY CRYPTO 2016 Appendix B.1
+  verified: true
+  notes: SKINNY-128/128 官方向量。
+- variant: SKINNY-128/256
+  key_hex: 009cec81605d4ac1d2ae9e3085d7a1f31ac123ebfc00fddcf01046ceeddfcab3
+  plaintext_hex: 3a0c47767a26a68dd382a695e7022e25
+  ciphertext_hex: b731d98a4bde147a7ed4a6f16b9b587f
+  source: SKINNY CRYPTO 2016 Appendix B.1
+  verified: true
+  notes: SKINNY-128/256 官方向量。

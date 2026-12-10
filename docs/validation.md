@@ -7,44 +7,24 @@
 | 指标 | 数值 |
 | --- | ---: |
 | validate errors | 0 |
-| validate warnings | 18 |
+| validate warnings | 2 |
 | ciphers | 42 |
-| implemented | 26 |
-| vector verified ciphers | 26 |
-| test vectors | 72 |
-| verified vectors | 72 |
-| unimplemented ciphers | 16 |
+| implemented | 42 |
+| vector verified ciphers | 42 |
+| test vectors | 112 |
+| verified vectors | 112 |
+| unimplemented ciphers | 0 |
 | DB integrity | ok |
 | FTS docs | 598/598 |
 | duplicate paper titles | 0 |
-| live vector verification | 72/72 passed |
+| live vector verification | 112/112 passed |
 | failed/skipped vectors | 0 / 0 |
 
 ## validate 分组
 
 | 区域 | errors | warnings |
 | --- | ---: | ---: |
-| `ciphers` | 0 | 16 |
 | `standards` | 0 | 2 |
-
-### ciphers
-
-- [warn] cipher without test vectors: alzette
-- [warn] cipher without test vectors: ascon
-- [warn] cipher without test vectors: clefia
-- [warn] cipher without test vectors: craft
-- [warn] cipher without test vectors: gimli
-- [warn] cipher without test vectors: grain-128
-- [warn] cipher without test vectors: grain-128aead
-- [warn] cipher without test vectors: lblock
-- [warn] cipher without test vectors: midori
-- [warn] cipher without test vectors: photon
-- [warn] cipher without test vectors: skinny
-- [warn] cipher without test vectors: sparx
-- [warn] cipher without test vectors: trivium
-- [warn] cipher without test vectors: warp
-- [warn] cipher without test vectors: xoodoo
-- [warn] cipher without test vectors: zuc
 
 ### standards
 
@@ -56,25 +36,25 @@
 | 算法 | 名称 | 实现 | 向量 | 已验证 | 状态 |
 | --- | --- | :---: | ---: | ---: | --- |
 | `aes` | AES (Rijndael) | Y | 2 | 2 | verified |
-| `alzette` | Alzette | N | 0 | 0 | unimplemented |
-| `ascon` | Ascon | N | 0 | 0 | unimplemented |
+| `alzette` | Alzette | Y | 2 | 2 | verified |
+| `ascon` | Ascon | Y | 5 | 5 | verified |
 | `camellia` | Camellia | Y | 3 | 3 | verified |
 | `chacha20` | ChaCha20 | Y | 1 | 1 | verified |
 | `cham` | CHAM | Y | 3 | 3 | verified |
-| `clefia` | CLEFIA | N | 0 | 0 | unimplemented |
-| `craft` | CRAFT | N | 0 | 0 | unimplemented |
+| `clefia` | CLEFIA | Y | 3 | 3 | verified |
+| `craft` | CRAFT | Y | 2 | 2 | verified |
 | `des` | DES | Y | 1 | 1 | verified |
 | `gift` | GIFT | Y | 3 | 3 | verified |
-| `gimli` | Gimli | N | 0 | 0 | unimplemented |
-| `grain-128` | Grain-128 | N | 0 | 0 | unimplemented |
-| `grain-128aead` | Grain-128AEAD | N | 0 | 0 | unimplemented |
+| `gimli` | Gimli | Y | 2 | 2 | verified |
+| `grain-128` | Grain-128 | Y | 2 | 2 | verified |
+| `grain-128aead` | Grain-128AEAD | Y | 2 | 2 | verified |
 | `hight` | HIGHT | Y | 2 | 2 | verified |
-| `lblock` | LBlock | N | 0 | 0 | unimplemented |
+| `lblock` | LBlock | Y | 2 | 2 | verified |
 | `lea` | LEA | Y | 3 | 3 | verified |
 | `led` | LED | Y | 2 | 2 | verified |
 | `md5` | MD5 | Y | 2 | 2 | verified |
-| `midori` | MIDORI | N | 0 | 0 | unimplemented |
-| `photon` | PHOTON | N | 0 | 0 | unimplemented |
+| `midori` | MIDORI | Y | 2 | 2 | verified |
+| `photon` | PHOTON | Y | 2 | 2 | verified |
 | `piccolo` | Piccolo | Y | 2 | 2 | verified |
 | `present` | PRESENT | Y | 1 | 1 | verified |
 | `prince` | PRINCE | Y | 3 | 3 | verified |
@@ -85,15 +65,15 @@
 | `sha3` | SHA-3 / Keccak | Y | 12 | 12 | verified |
 | `sha512` | SHA-512 | Y | 6 | 6 | verified |
 | `simon` | SIMON | Y | 2 | 2 | verified |
-| `skinny` | SKINNY | N | 0 | 0 | unimplemented |
+| `skinny` | SKINNY | Y | 5 | 5 | verified |
 | `sm3` | SM3 | Y | 3 | 3 | verified |
 | `sm4` | SM4 | Y | 1 | 1 | verified |
-| `sparx` | SPARX | N | 0 | 0 | unimplemented |
+| `sparx` | SPARX | Y | 3 | 3 | verified |
 | `speck` | SPECK | Y | 2 | 2 | verified |
 | `tea` | TEA | Y | 5 | 5 | verified |
-| `trivium` | Trivium | N | 0 | 0 | unimplemented |
+| `trivium` | Trivium | Y | 2 | 2 | verified |
 | `twine` | TWINE | Y | 2 | 2 | verified |
-| `warp` | WARP | N | 0 | 0 | unimplemented |
-| `xoodoo` | Xoodoo | N | 0 | 0 | unimplemented |
+| `warp` | WARP | Y | 2 | 2 | verified |
+| `xoodoo` | Xoodoo | Y | 1 | 1 | verified |
 | `xtea` | XTEA | Y | 2 | 2 | verified |
-| `zuc` | ZUC (祖冲之) | N | 0 | 0 | unimplemented |
+| `zuc` | ZUC (祖冲之) | Y | 3 | 3 | verified |

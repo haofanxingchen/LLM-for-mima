@@ -8,15 +8,43 @@ cipher:
   rounds: 18
   year: 2007
   standard: ISO/IEC 29192-2
-  verified: false
-  description: Sony 提出的 128 比特分组密码，支持 128/192/256 比特密钥（18/22/26 轮），采用 4 分支广义 Feistel
-    与扩散切换机制。
+  verified: true
+  description: Sony 提出的 128 比特分组密码，支持 128/192/256 比特密钥（18/22/26 轮），采用 4 分支广义 Feistel 与扩散切换机制。
   spec:
     note: 包含 8 比特 S 盒与 32 比特字线性层。
 variants:
-- name: CLEFIA
+- name: CLEFIA-128
   block_bits: 128
   key_bits: 128
   rounds: 18
+- name: CLEFIA-192
+  block_bits: 128
+  key_bits: 192
+  rounds: 22
+- name: CLEFIA-256
+  block_bits: 128
+  key_bits: 256
+  rounds: 26
 components: []
-test_vectors: []
+test_vectors:
+- variant: CLEFIA-128
+  key_hex: ffeeddccbbaa99887766554433221100
+  plaintext_hex: 000102030405060708090a0b0c0d0e0f
+  ciphertext_hex: de2bf2fd9b74aacdf1298555459494fd
+  source: RFC 6114 Appendix A
+  verified: true
+  notes: CLEFIA-128 官方向量。
+- variant: CLEFIA-192
+  key_hex: ffeeddccbbaa99887766554433221100f0e0d0c0b0a09080
+  plaintext_hex: 000102030405060708090a0b0c0d0e0f
+  ciphertext_hex: e2482f649f028dc480dda184fde181ad
+  source: RFC 6114 Appendix A
+  verified: true
+  notes: CLEFIA-192 官方向量。
+- variant: CLEFIA-256
+  key_hex: ffeeddccbbaa99887766554433221100f0e0d0c0b0a090807060504030201000
+  plaintext_hex: 000102030405060708090a0b0c0d0e0f
+  ciphertext_hex: a1397814289de80c10da46d1fa48b38a
+  source: RFC 6114 Appendix A
+  verified: true
+  notes: CLEFIA-256 官方向量。

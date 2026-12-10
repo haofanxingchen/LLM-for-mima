@@ -8,14 +8,28 @@ cipher:
   rounds: 0
   year: 2020
   standard: CRYPTO 2020
-  verified: false
+  verified: true
   description: 64 比特 ARX-box，设计用于 SPARKLE 等轻量级算法；作为 ARX 组件/零件库条目，不是独立分组密码。
   spec:
     note: Alzette 是组件而非完整密码；参数与实现需按论文补。
 variants:
-- name: Alzette
+- name: Alzette-A_c
   block_bits: 64
-  key_bits: 0
-  rounds: 0
+  key_bits: 32
+  rounds: 4
 components: []
-test_vectors: []
+test_vectors:
+- variant: Alzette-A_c
+  key_hex: b7e15162
+  plaintext_hex: '0000000000000000'
+  ciphertext_hex: 44dd4de9e5581f2d
+  source: SPARKLE specification Algorithm 2.4
+  verified: true
+  notes: c=B7E15162 的确定性参考向量。
+- variant: Alzette-A_c
+  key_hex: b7e15162
+  plaintext_hex: 0123456789abcdef
+  ciphertext_hex: a5b649c9334b82a5
+  source: SPARKLE specification Algorithm 2.4
+  verified: true
+  notes: 第二个确定性参考向量。

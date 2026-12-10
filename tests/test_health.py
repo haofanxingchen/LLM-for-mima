@@ -8,13 +8,16 @@ def test_health_report_separates_validation_and_vectors(tmp_path):
     data = health.report(conn)
     assert data["validation"]["errors"] == 0
     assert data["validation"]["warnings"] > 0
-    assert any(group["area"] == "ciphers" for group in data["validation"]["groups"])
+    assert not any(group["area"] == "ciphers" for group in data["validation"]["groups"])
+    assert any(group["area"] == "standards" for group in data["validation"]["groups"])
     counts = data["vectors"]["counts"]
     assert counts["ciphers"] == 42
-    assert counts["implemented"] >= 15
-    assert counts["vectors"] >= 50
+    assert counts["implemented"] == 42
+    assert counts["vectors"] >= 110
     assert counts["verified_vectors"] == counts["vectors"]
-    assert any(c["slug"] == "alzette" for c in data["vectors"]["unimplemented"])
+    assert data["vectors"]["unimplemented"] == []
+    alzette = next(c for c in data["vectors"]["ciphers"] if c["slug"] == "alzette")
+    assert alzette["status"] == "verified"
     present = next(c for c in data["vectors"]["ciphers"] if c["slug"] == "present")
     assert present["status"] == "verified"
     markdown = health.to_markdown(data)

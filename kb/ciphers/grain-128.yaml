@@ -8,9 +8,8 @@ cipher:
   rounds: 256
   year: 2006
   standard: eSTREAM
-  verified: false
-  description: Grain 系列的 128 比特密钥流密码，128 比特 LFSR + 128 比特 NFSR，256 拍初始化。Grain-128AEAD
-    的前身。
+  verified: true
+  description: Grain 系列的 128 比特密钥流密码，128 比特 LFSR + 128 比特 NFSR，256 拍初始化。Grain-128AEAD 的前身。
   spec:
     note: rounds 记录初始化拍数。
 variants:
@@ -19,4 +18,20 @@ variants:
   key_bits: 128
   rounds: 256
 components: []
-test_vectors: []
+test_vectors:
+- variant: Grain-128
+  key_hex: 0123456789abcdef123456789abcdef0
+  plaintext_hex: '00000000000000000000000000000000'
+  ciphertext_hex: afb5babfa8de896b4b9c6acaf7c4fbfd
+  source: Grain-128 eSTREAM/reference vector
+  verified: true
+  notes: 公开参考向量。
+  iv_hex: 0123456789abcdef12345678
+- variant: Grain-128
+  key_hex: '80000000000000000000000000000000'
+  plaintext_hex: '00000000000000000000000000000000'
+  ciphertext_hex: c9e02c746a64b948e103677385ca0f96
+  source: Grain-128 eSTREAM vector
+  verified: true
+  notes: eSTREAM 风格向量。
+  iv_hex: '000000000000000000000000'

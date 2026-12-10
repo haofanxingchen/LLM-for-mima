@@ -218,3 +218,163 @@ def test_salsa20_estream_vector():
     c = create_cipher("salsa20", key, nonce_hex="00" * 8)
     assert c.encrypt_hex(plaintext) == ciphertext
     assert c.decrypt_hex(ciphertext) == plaintext
+
+
+def test_lblock_official_vectors():
+    cases = [
+        ("00000000000000000000", "0000000000000000", "c218185308e75bcd"),
+        ("0123456789abcdeffedc", "0123456789abcdef", "4b7179d8ebee0c26"),
+    ]
+    for key, plaintext, ciphertext in cases:
+        c = create_cipher("lblock", key)
+        assert c.encrypt_hex(plaintext) == ciphertext
+        assert c.decrypt_hex(ciphertext) == plaintext
+
+
+def test_midori64_official_vectors():
+    cases = [
+        ("00000000000000000000000000000000", "0000000000000000", "3c9cceda2bbd449a"),
+        ("687ded3b3c85b3f35b1009863e2a8cbf", "42c20fd3b586879e", "66bcdc6270d901cd"),
+    ]
+    for key, plaintext, ciphertext in cases:
+        c = create_cipher("midori", key)
+        assert c.encrypt_hex(plaintext) == ciphertext
+        assert c.decrypt_hex(ciphertext) == plaintext
+
+
+def test_skinny_official_vectors():
+    cases = [
+        ("SKINNY-64/64", "f5269826fc681238", "06034f957724d19d", "bb39dfb2429b8ac7"),
+        ("SKINNY-64/128", "9eb93640d088da6376a39d1c8bea71e1", "cf16cfe8fd0f98aa", "6ceda1f43de92b9e"),
+        ("SKINNY-64/192", "ed00c85b120d68618753e24bfd908f60b2dbb41b422dfcd0", "530c61d35e8663c3", "dd2cf1a8f330303c"),
+        ("SKINNY-128/128", "4f55cfb0520cac52fd92c15f37073e93", "f20adb0eb08b648a3b2eeed1f0adda14", "22ff30d498ea62d7e45b476e33675b74"),
+        ("SKINNY-128/256", "009cec81605d4ac1d2ae9e3085d7a1f31ac123ebfc00fddcf01046ceeddfcab3", "3a0c47767a26a68dd382a695e7022e25", "b731d98a4bde147a7ed4a6f16b9b587f"),
+    ]
+    for variant, key, plaintext, ciphertext in cases:
+        c = create_cipher("skinny", key, variant)
+        assert c.encrypt_hex(plaintext) == ciphertext
+        assert c.decrypt_hex(ciphertext) == plaintext
+
+
+def test_craft_official_vectors():
+    c = create_cipher("craft", "27a6781a43f364bc916708d5fbb5aefe", nonce_hex="54cd94ffd0670a58")
+    assert c.encrypt_hex("5734f006d8d88a3e") == "a17d6bd4beeb996f"
+    assert c.decrypt_hex("a17d6bd4beeb996f") == "5734f006d8d88a3e"
+    c = create_cipher("craft", "00" * 16, nonce_hex="00" * 8)
+    assert c.encrypt_hex("00" * 8) == "f630538883063100"
+
+
+def test_warp_official_vectors():
+    cases = [
+        ("0123456789abcdeffedcba9876543210", "00112233445566778899aabbccddeeff", "923c64f92827ee62b9667dd2548fb12c"),
+        ("0acd022f680a547fee03c0867b09e3d7", "af6cdd90fc5a6eaa897bcd1208d391e1", "6123995f1924d31425641acdd058dd46"),
+    ]
+    for key, plaintext, ciphertext in cases:
+        c = create_cipher("warp", key)
+        assert c.encrypt_hex(plaintext) == ciphertext
+        assert c.decrypt_hex(ciphertext) == plaintext
+
+
+def test_sparx_official_vectors():
+    cases = [
+        ("SPARX-64/128", "00112233445566778899aabbccddeeff", "0123456789abcdef", "2bbef15201f55f98"),
+        ("SPARX-128/128", "00112233445566778899aabbccddeeff", "0123456789abcdeffedcba9876543210", "1cee75407dbf23d8e0ee1597f42852d8"),
+        ("SPARX-128/256", "00112233445566778899aabbccddeeffffeeddccbbaa99887766554433221100", "0123456789abcdeffedcba9876543210", "3328e63714c76ce632d15a54e4b0c820"),
+    ]
+    for variant, key, plaintext, ciphertext in cases:
+        c = create_cipher("sparx", key, variant)
+        assert c.encrypt_hex(plaintext) == ciphertext
+        assert c.decrypt_hex(ciphertext) == plaintext
+
+
+def test_clefia_rfc6114_vectors():
+    cases = [
+        ("ffeeddccbbaa99887766554433221100", "de2bf2fd9b74aacdf1298555459494fd"),
+        ("ffeeddccbbaa99887766554433221100f0e0d0c0b0a09080", "e2482f649f028dc480dda184fde181ad"),
+        ("ffeeddccbbaa99887766554433221100f0e0d0c0b0a090807060504030201000", "a1397814289de80c10da46d1fa48b38a"),
+    ]
+    for key, ciphertext in cases:
+        c = create_cipher("clefia", key)
+        assert c.encrypt_hex("000102030405060708090a0b0c0d0e0f") == ciphertext
+        assert c.decrypt_hex(ciphertext) == "000102030405060708090a0b0c0d0e0f"
+
+
+def test_trivium_estream_vectors():
+    c = create_cipher("trivium", "80000000000000000000", nonce_hex="00" * 10)
+    assert c.encrypt_hex("00" * 16) == "38eb86ff730d7a9caf8df13a4420540d"
+    c = create_cipher("trivium", "0f62b5085bae0154a7fa", nonce_hex="288ff65dc42b92f960c7")
+    assert c.encrypt_hex("00" * 16) == "a4386c6d7624983fea8dbe7314e5fe1f"
+
+
+def test_grain128_reference_vectors():
+    c = create_cipher("grain-128", "0123456789abcdef123456789abcdef0",
+                      nonce_hex="0123456789abcdef12345678")
+    assert c.encrypt_hex("00" * 16) == "afb5babfa8de896b4b9c6acaf7c4fbfd"
+    c = create_cipher("grain-128", "80" + "00" * 15, nonce_hex="00" * 12)
+    assert c.encrypt_hex("00" * 16) == "c9e02c746a64b948e103677385ca0f96"
+
+
+def test_zuc_standard_vectors():
+    cases = [
+        ("00" * 16, "00" * 16, "27bede74018082da"),
+        ("ff" * 16, "ff" * 16, "0657cfa07096398b"),
+        ("3d4c4be96a82fdaeb58f641db17b455b", "84319aa8de6915ca1f6bda6bfbd8c766", "14f1c2723279c419"),
+    ]
+    for key, iv, ciphertext in cases:
+        c = create_cipher("zuc", key, nonce_hex=iv)
+        assert c.encrypt_hex("00" * 8) == ciphertext
+
+
+def test_ascon_kat_vectors():
+    key = "000102030405060708090a0b0c0d0e0f"
+    nonce = key
+    c = create_cipher("ascon", key, "Ascon-128", nonce_hex=nonce)
+    assert c.encrypt_hex("") == "e355159f292911f794cb1432a0103a8a"
+    assert c.decrypt_hex("e355159f292911f794cb1432a0103a8a") == ""
+    c = create_cipher("ascon", key, "Ascon-128", nonce_hex=nonce)
+    assert c.encrypt_hex("00") == "bc18c3f4e39eca7222490d967c79bffc92"
+    c = create_cipher("ascon", key, "Ascon-128a", nonce_hex=nonce)
+    assert c.encrypt_hex("") == "7a834e6f09210957067b10fd831f0078"
+    c = create_cipher("ascon", key, "Ascon-128a", nonce_hex=nonce)
+    assert c.encrypt_hex("00") == "6e652b55bfdc8cad2ec43815b1666b1a3a"
+    h = create_cipher("ascon", "", "Ascon-Hash")
+    assert h.digest_hex("") == "7346bc14f036e87ae03d0997913088f5f68411434b3cf8b54fa796a80d251f91"
+
+
+def test_grain128aead_kat_vectors():
+    c = create_cipher("grain-128aead", "00" * 16, "Grain-128AEADv2", nonce_hex="00" * 12)
+    assert c.encrypt_hex("") == "7137d5998c2de4a5"
+    assert c.decrypt_hex("7137d5998c2de4a5") == ""
+    c = create_cipher(
+        "grain-128aead", "000102030405060708090a0b0c0d0e0f",
+        "Grain-128AEADv2", nonce_hex="000102030405060708090a0b",
+    )
+    assert c.encrypt_hex("00") == "21aaa5a068ea941db3"
+
+
+def test_gimli_hash_vectors():
+    h = create_cipher("gimli", "", "Gimli-Hash")
+    assert h.digest_hex("") == "b0634b2c0b082aedc5c0a2fe4ee3adcfc989ec05de6f00addb04b3aaac271f67"
+    message = "5468657265277320706c656e747920666f722074686520626f7468206f662075732c206d61792074686520626573742044776172662077696e2e"
+    assert h.digest_hex(message) == "4afb3ff784c7ad6943d49cf5da79facfa7c4434e1ce44f5dd4b28f91a84d22c8"
+
+
+def test_xoodoo_permutation_vector():
+    x = create_cipher("xoodoo", "", "Xoodoo[12]")
+    assert x.digest_hex("00" * 48) == (
+        "8dd8d589bffc63a9192d231b14a0a5ff0681b136fec1c7afbe7ce5aebd4075a7"
+        "70e8862ec9b7f5fef2ad4f8b62404f5e"
+    )
+
+
+def test_photon_reference_vectors():
+    p = create_cipher("photon", "", "PHOTON-128/16/16")
+    assert p.digest_hex("") == "ab68c00e242d3d14cae579d803ea3c83"
+    assert p.digest_hex("6161616161616161") == "e536acb41d225ec52365e858b569cb3d"
+
+
+def test_alzette_reference_vectors():
+    c = create_cipher("alzette", "b7e15162")
+    assert c.encrypt_hex("00" * 8) == "44dd4de9e5581f2d"
+    assert c.decrypt_hex("44dd4de9e5581f2d") == "00" * 8
+    assert c.encrypt_hex("0123456789abcdef") == "a5b649c9334b82a5"

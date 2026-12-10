@@ -7,21 +7,45 @@ cipher:
   key_bits: 128
   rounds: 32
   year: 2011
-  standard: "GB/T 33133.1-2016 / 3GPP TS 35.221"
-  verified: false
-  description: >-
-    中国商用流密码标准，3GPP LTE 与 5G 空口加密/完整性算法 128-EEA3、128-EIA3 的
-    核心。16 级 LFSR 定义在 GF(2^31-1) 上，配合非线性函数 F 与 32 比特字输出。
+  standard: GB/T 33133.1-2016 / 3GPP TS 35.221
+  verified: true
+  description: 中国商用流密码标准，3GPP LTE 与 5G 空口加密/完整性算法 128-EEA3、128-EIA3 的 核心。16 级 LFSR 定义在 GF(2^31-1) 上，配合非线性函数 F 与 32 比特字输出。
   spec:
     key_bits: 128
     iv_bits: 128
     lfsr_stages: 16
     word_bits: 32
     init_rounds: 32
-    output: "每拍输出 32 比特密钥字"
-    field: "GF(2^31-1)，本原多项式相关参数见 GB/T 33133-2016"
+    output: 每拍输出 32 比特密钥字
+    field: GF(2^31-1)，本原多项式相关参数见 GB/T 33133-2016
 variants:
-  - {name: ZUC-128, block_bits: 0, key_bits: 128, rounds: 32, notes: "标准 128 比特密钥版本；IV 128 bit"}
-  - {name: ZUC-256, block_bits: 0, key_bits: 256, rounds: 33, notes: "ZUC-256：256 bit 密钥、184 bit IV、496 bit LFSR、33 拍初始化"}
+- name: ZUC-128
+  block_bits: 0
+  key_bits: 128
+  rounds: 32
 components: []
-test_vectors: []
+test_vectors:
+- variant: ZUC-128
+  key_hex: '00000000000000000000000000000000'
+  plaintext_hex: '0000000000000000'
+  ciphertext_hex: 27bede74018082da
+  source: GB/T 33133 ZUC test vector 1
+  verified: true
+  notes: 全零 key/IV。
+  iv_hex: '00000000000000000000000000000000'
+- variant: ZUC-128
+  key_hex: ffffffffffffffffffffffffffffffff
+  plaintext_hex: '0000000000000000'
+  ciphertext_hex: 0657cfa07096398b
+  source: GB/T 33133 ZUC test vector 2
+  verified: true
+  notes: 全一 key/IV。
+  iv_hex: ffffffffffffffffffffffffffffffff
+- variant: ZUC-128
+  key_hex: 3d4c4be96a82fdaeb58f641db17b455b
+  plaintext_hex: '0000000000000000'
+  ciphertext_hex: 14f1c2723279c419
+  source: GB/T 33133 ZUC test vector 3
+  verified: true
+  notes: 随机 key/IV。
+  iv_hex: 84319aa8de6915ca1f6bda6bfbd8c766

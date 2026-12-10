@@ -8,9 +8,8 @@ cipher:
   rounds: 24
   year: 2016
   standard: ASIACRYPT 2016
-  verified: false
-  description: 基于 ARX 的轻量级分组密码族，SPARX-64/128 为 24 轮，SPARX-128/128 为 32 轮，SPARX-128/256
-    为 40 轮；核心是 64 比特 ARX-box。
+  verified: true
+  description: 基于 ARX 的轻量级分组密码族，SPARX-64/128 为 24 轮，SPARX-128/128 为 32 轮，SPARX-128/256 为 40 轮；核心是 64 比特 ARX-box。
   spec:
     note: 参数/轮数需按设计论文复核。
 variants:
@@ -27,4 +26,25 @@ variants:
   key_bits: 256
   rounds: 40
 components: []
-test_vectors: []
+test_vectors:
+- variant: SPARX-64/128
+  key_hex: 00112233445566778899aabbccddeeff
+  plaintext_hex: 0123456789abcdef
+  ciphertext_hex: 2bbef15201f55f98
+  source: SPARX reference implementation test vectors
+  verified: true
+  notes: SPARX-64/128 官方向量。
+- variant: SPARX-128/128
+  key_hex: 00112233445566778899aabbccddeeff
+  plaintext_hex: 0123456789abcdeffedcba9876543210
+  ciphertext_hex: 1cee75407dbf23d8e0ee1597f42852d8
+  source: SPARX reference implementation test vectors
+  verified: true
+  notes: SPARX-128/128 官方向量。
+- variant: SPARX-128/256
+  key_hex: 00112233445566778899aabbccddeeffffeeddccbbaa99887766554433221100
+  plaintext_hex: 0123456789abcdeffedcba9876543210
+  ciphertext_hex: 3328e63714c76ce632d15a54e4b0c820
+  source: SPARX reference implementation test vectors
+  verified: true
+  notes: SPARX-128/256 官方向量。

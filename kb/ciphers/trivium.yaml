@@ -7,20 +7,37 @@ cipher:
   key_bits: 80
   rounds: 1152
   year: 2005
-  standard: "eSTREAM portfolio"
-  verified: false
-  description: >-
-    面向硬件的高吞吐量流密码，288 比特内部状态由三个非线性反馈移位寄存器组成。
-    初始化阶段 1152 拍后进入密钥流生成；是立方攻击、相关攻击与 SAT 建模的经典目标。
+  standard: eSTREAM portfolio
+  verified: true
+  description: 面向硬件的高吞吐量流密码，288 比特内部状态由三个非线性反馈移位寄存器组成。 初始化阶段 1152 拍后进入密钥流生成；是立方攻击、相关攻击与 SAT 建模的经典目标。
   spec:
     state_bits: 288
-    registers: "3 个移位寄存器，长度 93/84/111"
+    registers: 3 个移位寄存器，长度 93/84/111
     key_bits: 80
     iv_bits: 80
     init_clocks: 1152
-    output: "每个时钟输出 1 比特密钥流，与明文异或"
-  spec_note: "寄存器反馈抽头与 AND 项详见 Cannière & Preneel, 2005"
+    output: 每个时钟输出 1 比特密钥流，与明文异或
+  spec_note: 寄存器反馈抽头与 AND 项详见 Cannière & Preneel, 2005
 variants:
-  - {name: Trivium, block_bits: 0, key_bits: 80, rounds: 1152, notes: "1152 拍初始化"}
+- name: Trivium
+  block_bits: 0
+  key_bits: 80
+  rounds: 1152
 components: []
-test_vectors: []
+test_vectors:
+- variant: Trivium
+  key_hex: '80000000000000000000'
+  plaintext_hex: '00000000000000000000000000000000'
+  ciphertext_hex: 38eb86ff730d7a9caf8df13a4420540d
+  source: eSTREAM Trivium test vectors
+  verified: true
+  notes: Set 1 vector 0。
+  iv_hex: '00000000000000000000'
+- variant: Trivium
+  key_hex: 0f62b5085bae0154a7fa
+  plaintext_hex: '00000000000000000000000000000000'
+  ciphertext_hex: a4386c6d7624983fea8dbe7314e5fe1f
+  source: Trivium reference example
+  verified: true
+  notes: 第二个公开参考向量。
+  iv_hex: 288ff65dc42b92f960c7

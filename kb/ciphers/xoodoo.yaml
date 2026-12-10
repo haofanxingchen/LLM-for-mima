@@ -8,14 +8,21 @@ cipher:
   rounds: 12
   year: 2018
   standard: Xoodoo Cookbook / Xoodyak
-  verified: false
+  verified: true
   description: 384 比特置换，12 轮，使用 3×4×32 状态与 χ/θ/ρ/ι 类步骤；是 Xoodyak 的核心置换。
   spec:
     note: Xoodoo 是置换组件；Xoodyak 是 NIST LWC 决赛候选。
 variants:
 - name: Xoodoo[12]
-  block_bits: 0
+  block_bits: 384
   key_bits: 0
   rounds: 12
 components: []
-test_vectors: []
+test_vectors:
+- variant: Xoodoo[12]
+  key_hex: ''
+  plaintext_hex: '000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000'
+  ciphertext_hex: 8dd8d589bffc63a9192d231b14a0a5ff0681b136fec1c7afbe7ce5aebd4075a770e8862ec9b7f5fef2ad4f8b62404f5e
+  source: Xoodoo reference test vector
+  verified: true
+  notes: 全零 48 字节状态。

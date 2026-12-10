@@ -7,11 +7,9 @@ cipher:
   key_bits: 128
   rounds: 256
   year: 2018
-  standard: "NIST LWC round-2 candidate"
-  verified: false
-  description: >-
-    基于 Grain-128 的认证加密算法，128 比特密钥、96 比特 IV，128 比特 LFSR 与
-    128 比特 NFSR 组成 256 比特状态，使用预输出函数生成密钥流并计算 64 比特认证标签。
+  standard: NIST LWC round-2 candidate
+  verified: true
+  description: 基于 Grain-128 的认证加密算法，128 比特密钥、96 比特 IV，128 比特 LFSR 与 128 比特 NFSR 组成 256 比特状态，使用预输出函数生成密钥流并计算 64 比特认证标签。
   spec:
     key_bits: 128
     iv_bits: 96
@@ -20,8 +18,27 @@ cipher:
     nfsr_bits: 128
     tag_bits: 64
     init_clocks: 256
-    output: "1 比特密钥流/拍；认证阶段复用状态"
+    output: 1 比特密钥流/拍；认证阶段复用状态
 variants:
-  - {name: Grain-128AEADv2, block_bits: 0, key_bits: 128, rounds: 256}
+- name: Grain-128AEADv2
+  block_bits: 0
+  key_bits: 128
+  rounds: 256
 components: []
-test_vectors: []
+test_vectors:
+- variant: Grain-128AEADv2
+  key_hex: '00000000000000000000000000000000'
+  plaintext_hex: ''
+  ciphertext_hex: 7137d5998c2de4a5
+  source: Grain-128AEADv2 NIST LWC final test vector
+  verified: true
+  notes: 空 AD/空明文，输出为 tag。
+  iv_hex: '000000000000000000000000'
+- variant: Grain-128AEADv2
+  key_hex: 000102030405060708090a0b0c0d0e0f
+  plaintext_hex: '00'
+  ciphertext_hex: 21aaa5a068ea941db3
+  source: Grain-128AEADv2 NIST LWC KAT
+  verified: true
+  notes: 1 字节明文/空 AD。
+  iv_hex: 000102030405060708090a0b

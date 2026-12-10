@@ -7,21 +7,66 @@ cipher:
   key_bits: 128
   rounds: 12
   year: 2014
-  standard: "NIST LWC winner (Ascon-128a family)"
-  verified: false
-  description: >-
-    轻量级认证加密与 Hash 族，基于 320 比特海绵置换 Ascon-p。初始化 12 轮、
-    处理数据 8 轮（Ascon-128a）或 6 轮（Ascon-128），终止 12 轮。是 Hash/海绵
-    结构与可分性分析的重要目标。
+  standard: NIST LWC winner (Ascon-128a family)
+  verified: true
+  description: 轻量级认证加密与 Hash 族，基于 320 比特海绵置换 Ascon-p。初始化 12 轮、 处理数据 8 轮（Ascon-128a）或 6 轮（Ascon-128），终止 12 轮。是 Hash/海绵 结构与可分性分析的重要目标。
   spec:
     state_bits: 320
-    rate_bits: "Ascon-128: 64; Ascon-128a: 128"
-    capacity_bits: "Ascon-128: 256; Ascon-128a: 192"
-    permutation: "Ascon-p[12/8/6]"
-    rounds_note: "初始化 12 轮，数据吸收 Ascon-128a 8 轮 / Ascon-128 6 轮，终结 12 轮"
+    rate_bits: 'Ascon-128: 64; Ascon-128a: 128'
+    capacity_bits: 'Ascon-128: 256; Ascon-128a: 192'
+    permutation: Ascon-p[12/8/6]
+    rounds_note: 初始化 12 轮，数据吸收 Ascon-128a 8 轮 / Ascon-128 6 轮，终结 12 轮
 variants:
-  - {name: Ascon-128, block_bits: 0, key_bits: 128, rounds: 12}
-  - {name: Ascon-128a, block_bits: 0, key_bits: 128, rounds: 12}
-  - {name: Ascon-Hash, block_bits: 0, key_bits: 0, rounds: 12}
+- name: Ascon-128
+  block_bits: 0
+  key_bits: 128
+  rounds: 12
+- name: Ascon-128a
+  block_bits: 0
+  key_bits: 128
+  rounds: 12
+- name: Ascon-Hash
+  block_bits: 0
+  key_bits: 0
+  rounds: 12
 components: []
-test_vectors: []
+test_vectors:
+- variant: Ascon-128
+  key_hex: 000102030405060708090a0b0c0d0e0f
+  plaintext_hex: ''
+  ciphertext_hex: e355159f292911f794cb1432a0103a8a
+  source: Ascon v1.2 LWC KAT
+  verified: true
+  notes: 空明文/空 AD，输出为 tag。
+  iv_hex: 000102030405060708090a0b0c0d0e0f
+- variant: Ascon-128
+  key_hex: 000102030405060708090a0b0c0d0e0f
+  plaintext_hex: '00'
+  ciphertext_hex: bc18c3f4e39eca7222490d967c79bffc92
+  source: Ascon v1.2 LWC KAT
+  verified: true
+  notes: 1 字节明文/空 AD。
+  iv_hex: 000102030405060708090a0b0c0d0e0f
+- variant: Ascon-128a
+  key_hex: 000102030405060708090a0b0c0d0e0f
+  plaintext_hex: ''
+  ciphertext_hex: 7a834e6f09210957067b10fd831f0078
+  source: Ascon v1.2 LWC KAT
+  verified: true
+  notes: Ascon-128a 空明文/空 AD。
+  iv_hex: 000102030405060708090a0b0c0d0e0f
+- variant: Ascon-128a
+  key_hex: 000102030405060708090a0b0c0d0e0f
+  plaintext_hex: '00'
+  ciphertext_hex: 6e652b55bfdc8cad2ec43815b1666b1a3a
+  source: Ascon v1.2 LWC KAT
+  verified: true
+  notes: Ascon-128a 1 字节明文/空 AD。
+  iv_hex: 000102030405060708090a0b0c0d0e0f
+- variant: Ascon-Hash
+  key_hex: ''
+  plaintext_hex: ''
+  ciphertext_hex: 7346bc14f036e87ae03d0997913088f5f68411434b3cf8b54fa796a80d251f91
+  source: Ascon v1.2 LWC KAT
+  verified: true
+  notes: Ascon-Hash 空消息。

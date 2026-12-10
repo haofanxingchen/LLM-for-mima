@@ -8,14 +8,32 @@ cipher:
   rounds: 24
   year: 2017
   standard: CHES 2017
-  verified: false
+  verified: true
   description: 384 比特跨平台置换，24 轮，使用 SP-box、小规模线性层与轮常数；可用于 Hash/AEAD 构造。
   spec:
     note: Gimli 是置换而非独立密码；作为海绵/置换组件条目。
 variants:
-- name: Gimli
+- name: Gimli-Hash
   block_bits: 0
   key_bits: 0
   rounds: 24
+- name: Gimli
+  block_bits: 384
+  key_bits: 0
+  rounds: 24
 components: []
-test_vectors: []
+test_vectors:
+- variant: Gimli-Hash
+  key_hex: ''
+  plaintext_hex: ''
+  ciphertext_hex: b0634b2c0b082aedc5c0a2fe4ee3adcfc989ec05de6f00addb04b3aaac271f67
+  source: Gimli corrected test vectors (authors)
+  verified: true
+  notes: 空消息，作者更正后的向量。
+- variant: Gimli-Hash
+  key_hex: ''
+  plaintext_hex: 5468657265277320706c656e747920666f722074686520626f7468206f662075732c206d61792074686520626573742044776172662077696e2e
+  ciphertext_hex: 4afb3ff784c7ad6943d49cf5da79facfa7c4434e1ce44f5dd4b28f91a84d22c8
+  source: Gimli corrected test vectors (authors)
+  verified: true
+  notes: 第二组作者更正向量。

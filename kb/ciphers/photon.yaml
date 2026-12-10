@@ -8,14 +8,28 @@ cipher:
   rounds: 12
   year: 2011
   standard: CHES 2011
-  verified: false
+  verified: true
   description: 轻量级海绵 Hash 族，使用 4 比特 S 盒与 AES 类线性层；常见参数 PHOTON-256/32/32 输出 256 比特。
   spec:
     note: 不同 PHOTON 变体的 state/rate/capacity/round 不同；需按设计论文补全。
 variants:
-- name: PHOTON-256/32/32
+- name: PHOTON-128/16/16
   block_bits: 0
   key_bits: 0
   rounds: 12
 components: []
-test_vectors: []
+test_vectors:
+- variant: PHOTON-128/16/16
+  key_hex: ''
+  plaintext_hex: ''
+  ciphertext_hex: ab68c00e242d3d14cae579d803ea3c83
+  source: PHOTON reference implementation (ISO/IEC 29192-5 parameters)
+  verified: true
+  notes: 空消息，确定性参考实现向量。
+- variant: PHOTON-128/16/16
+  key_hex: ''
+  plaintext_hex: '6161616161616161'
+  ciphertext_hex: e536acb41d225ec52365e858b569cb3d
+  source: PHOTON reference implementation (ISO/IEC 29192-5 parameters)
+  verified: true
+  notes: 8 字节 'aaaaaaaa' 参考向量。
