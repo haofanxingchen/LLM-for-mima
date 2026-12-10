@@ -674,6 +674,8 @@ docs/related-platforms.md
 ## 12. Git 提交记录（最近）
 
 ```text
+69277bc fix(graph): escape mermaid labels
+6bed80c docs: record LLM research core commit
 5d6d312 feat(llm): add knowledge graph, research context, memory and claim contracts
 8805c39 docs: record variant notes commit
 69a3747 docs(kb): note implemented cipher variants
