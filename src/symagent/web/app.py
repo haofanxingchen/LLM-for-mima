@@ -5,7 +5,7 @@ from typing import Any, Dict
 
 from flask import Flask, abort, flash, g, jsonify, redirect, render_template, request, url_for
 
-from .. import campaign as campaign_lib, capabilities, evidence as evidence_lib, kb, literature as literature_lib, novelty as novelty_lib, plans as plans_lib, review as review_lib, usage as usage_lib
+from .. import campaign as campaign_lib, capabilities, coverage as coverage_lib, evidence as evidence_lib, kb, literature as literature_lib, novelty as novelty_lib, plans as plans_lib, review as review_lib, usage as usage_lib
 from ..analysis.registry import methods
 from ..config import ROOT, load_config
 from ..db import connect, init_db, jload, query
@@ -114,6 +114,33 @@ def create_app() -> Flask:
             papers = query(conn, "SELECT * FROM papers ORDER BY category, subcategory, year")
         cats = query(conn, "SELECT DISTINCT category FROM papers WHERE category IS NOT NULL ORDER BY category")
         return render_template("literature.html", papers=[dict(r) for r in papers], categories=[r["category"] for r in cats], selected=category)
+
+    @app.route("/coverage")
+    def coverage_page():
+        conn = get_db()
+        start_year = request.args.get("start_year", 2024, type=int)
+        end_year = request.args.get("end_year", type=int) or None
+        include_benchmark = request.args.get("include_benchmark", "1") != "0"
+        report = coverage_lib.paper_coverage(
+            conn,
+            start_year=start_year or 2024,
+            end_year=end_year,
+            include_benchmark=include_benchmark,
+        )
+        return render_template("coverage.html", report=report, markdown=coverage_lib.to_markdown(report))
+
+    @app.route("/api/coverage")
+    def api_coverage():
+        start_year = request.args.get("start_year", 2024, type=int)
+        end_year = request.args.get("end_year", type=int) or None
+        return jsonify(
+            coverage_lib.paper_coverage(
+                get_db(),
+                start_year=start_year or 2024,
+                end_year=end_year,
+                include_benchmark=request.args.get("include_benchmark", "1") != "0",
+            )
+        )
 
     @app.route("/literature/add", methods=["GET", "POST"])
     def literature_add():

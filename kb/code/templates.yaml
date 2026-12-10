@@ -258,3 +258,43 @@ templates:
     repo_url: "https://github.com/ale-depi/urca"
     path: "candidate"
     tags: ["GIFT", "PRESENT", "SPECK", "SIMON", "reference", "NumPy"]
+
+  - slug: cascada
+    name: CASCADA
+    category: smt
+    language: Python / C++
+    solver: "bit-vector SMT"
+    description: "Characteristic Automated Search of Cryptographic Algorithms for Distinguishing Attacks；bit-vector SMT 搜索 ARX/SPN 区分器，适合作为 CP-SAT 的独立后端。"
+    repo_url: "https://github.com/ranea/CASCADA"
+    path: "candidate"
+    tags: ["SMT", "ARX", "differential", "linear", "distinguisher"]
+
+  - slug: open-cp-ocp
+    name: Open-CP / OCP
+    category: framework
+    language: Python
+    solver: "SAT / MILP / CP"
+    description: "Open Cryptanalysis Platform；variables/operators/primitives/attacks/solving/visualizations 分层，可借鉴其算子抽象和自动实现生成。"
+    repo_url: "https://github.com/Open-CP/OCP"
+    path: "candidate"
+    tags: ["framework", "SAT", "MILP", "CP", "operators"]
+
+  - slug: ai-scientist-v2
+    name: AI Scientist v2
+    category: research-agent
+    language: Python
+    solver: "LLM agentic tree search"
+    description: "端到端自动科研系统，使用 progressive agentic tree search 和 experiment manager；本平台 campaign/branch 设计的参考。"
+    repo_url: "https://github.com/SakanaAI/AI-Scientist-v2"
+    path: "candidate"
+    tags: ["LLM", "research agent", "tree search", "experiment manager"]
+
+  - slug: paperbench
+    name: PaperBench
+    category: evaluation
+    language: Python
+    solver: "rubric + container execution"
+    description: "OpenAI PaperBench：把论文复现拆成 rubric，在干净容器中重新执行并使用 LLM judge 评分；本平台 reviewer/evidence 的参考。"
+    repo_url: "https://github.com/openai/frontier-evals/tree/main/project/paperbench"
+    path: "candidate"
+    tags: ["evaluation", "rubric", "reproducibility", "LLM judge"]

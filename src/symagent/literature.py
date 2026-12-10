@@ -210,6 +210,13 @@ def _filter_since(entries: List[Dict[str, Any]], since: Optional[str]) -> List[D
     return [e for e in entries if (e.get("year") or 0) >= year]
 
 
+def _filter_until(entries: List[Dict[str, Any]], until: Optional[str]) -> List[Dict[str, Any]]:
+    year = _since_year(until)
+    if year is None:
+        return entries
+    return [e for e in entries if e.get("year") is not None and int(e["year"]) <= year]
+
+
 def search_eprint(query: str, limit: int = 10, require: Optional[List[str]] = None,
                   since: Optional[str] = None) -> List[Dict[str, Any]]:
     entries = _filter_since([_eprint_entry(p) for p in _parse_eprint_results(query, limit)], since)
@@ -672,6 +679,67 @@ def _append_drafts(path: Path, entries: List[Dict[str, Any]], dry_run: bool = Fa
     return added
 
 
+def prune_draft_duplicates(dry_run: bool = False) -> Dict[str, Any]:
+    """Remove auto-generated drafts already represented in the KB.
+
+    ``user.yaml`` and the curated/seed files are authoritative, so duplicate
+    entries in ``inbox.yaml`` / ``github.yaml`` are safe to drop by normalized
+    title, URL or slug.  Unique drafts are always kept.
+    """
+    authoritative_slugs: set[str] = set()
+    authoritative_urls: set[str] = set()
+    authoritative_titles: set[str] = set()
+    for path in sorted(LIT_DIR.glob("*.yaml")):
+        if path in (INBOX_PATH, GITHUB_PATH):
+            continue
+        try:
+            papers = _load_papers(path)
+        except Exception:
+            continue
+        for paper in papers:
+            if paper.get("slug"):
+                authoritative_slugs.add(str(paper["slug"]))
+            if paper.get("url"):
+                authoritative_urls.add(str(paper["url"]))
+            if paper.get("title"):
+                authoritative_titles.add(_norm_title(str(paper["title"])))
+
+    report: Dict[str, Any] = {"dry_run": dry_run, "removed": 0, "removed_slugs": [], "files": {}}
+    seen_slugs = set(authoritative_slugs)
+    seen_urls = set(authoritative_urls)
+    seen_titles = set(authoritative_titles)
+    for path in (INBOX_PATH, GITHUB_PATH):
+        papers = _load_papers(path)
+        kept: List[Dict[str, Any]] = []
+        removed: List[str] = []
+        for paper in papers:
+            slug = str(paper.get("slug") or "")
+            url = str(paper.get("url") or "")
+            title = _norm_title(str(paper.get("title") or ""))
+            duplicate = (
+                (slug and slug in seen_slugs)
+                or (url and url in seen_urls)
+                or (title and title in seen_titles)
+            )
+            if duplicate:
+                removed.append(slug or title or url)
+                continue
+            kept.append(paper)
+            if slug:
+                seen_slugs.add(slug)
+            if url:
+                seen_urls.add(url)
+            if title:
+                seen_titles.add(title)
+        if removed:
+            report["files"][path.name] = {"kept": len(kept), "removed": len(removed)}
+            report["removed"] += len(removed)
+            report["removed_slugs"].extend(removed)
+            if not dry_run:
+                _write_papers(path, kept)
+    return report
+
+
 SOURCE_FUNCS: Dict[str, Callable[..., List[Dict[str, Any]]]] = {
     "eprint": search_eprint,
     "github": search_github,
@@ -684,6 +752,9 @@ SOURCE_FUNCS: Dict[str, Callable[..., List[Dict[str, Any]]]] = {
 # DBLP is intentionally not in the default set: it currently returns an
 # anti-bot page ("Making sure you're not a bot!").  We do not bypass that.
 ALL_SOURCES = ["eprint", "openalex", "crossref", "arxiv", "github"]
+# Historical backfill asks every paper source explicitly, including DBLP.
+# DBLP failures are recorded in the report rather than hidden or bypassed.
+BACKFILL_SOURCES = ["eprint", "openalex", "crossref", "arxiv", "dblp"]
 
 
 def _selected_sources(sources: str) -> List[str]:
@@ -702,11 +773,12 @@ def auto_update(
     require: Optional[List[str]] = None,
     dry_run: bool = False,
     since: Optional[str] = None,
+    until: Optional[str] = None,
 ) -> Dict[str, Any]:
     """Search configured sources and append deduplicated drafts to inbox files.
 
     ``both`` keeps the original ePrint + GitHub behaviour.  ``all`` uses the
-    public OpenAlex / Crossref / arXiv / DBLP APIs as well.  These APIs are the
+    public OpenAlex / Crossref / arXiv APIs as well.  These APIs are the
     legitimate alternative to scraping pages that present human verification.
     """
     queries = [q.strip() for q in (queries or DEFAULT_QUERIES) if q and q.strip()]
@@ -717,6 +789,7 @@ def auto_update(
         "require": require or [],
         "dry_run": dry_run,
         "since": since,
+        "until": until,
         "added": {s: 0 for s in selected},
         "errors": [],
     }
@@ -737,6 +810,7 @@ def auto_update(
                     entries.extend(_query_relevance(func(q, limit=limit, since=since), q))
             except Exception as exc:  # network / rate limit / HTML change
                 report["errors"].append({"source": source, "query": q, "error": str(exc)})
+        entries = _filter_until(entries, until)
         entries = _filter_require(entries, require)
         if source not in ("eprint", "github"):
             entries = [e for e in entries if _looks_crypto(e)]
@@ -748,4 +822,42 @@ def auto_update(
 
     report["eprint_added"] = report["added"].get("eprint", 0)
     report["github_added"] = report["added"].get("github", 0)
+    return report
+
+
+def backfill(
+    start_year: int = 2024,
+    end_year: Optional[int] = None,
+    queries: Optional[List[str]] = None,
+    limit: int = 8,
+    require: Optional[List[str]] = None,
+    dry_run: bool = False,
+    prune: bool = False,
+    sources: Optional[str] = None,
+) -> Dict[str, Any]:
+    """Search ePrint/OpenAlex/Crossref/arXiv/DBLP for a historical window.
+
+    Results are deduplicated against all existing YAML files and written to the
+    draft inbox.  ``prune=True`` first removes auto-drafts that duplicate an
+    authoritative entry.  Nothing is marked verified by this function.
+    """
+    if end_year is None:
+        end_year = dt.date.today().year
+    if end_year < start_year:
+        raise ValueError("end_year must be >= start_year")
+    prune_report: Optional[Dict[str, Any]] = None
+    if prune:
+        prune_report = prune_draft_duplicates(dry_run=dry_run)
+    report = auto_update(
+        queries=queries,
+        limit=limit,
+        sources=sources or ",".join(BACKFILL_SOURCES),
+        require=require,
+        dry_run=dry_run,
+        since=f"{start_year}-01-01",
+        until=f"{end_year}-12-31",
+    )
+    report["backfill"] = {"start_year": start_year, "end_year": end_year}
+    if prune_report is not None:
+        report["prune"] = prune_report
     return report

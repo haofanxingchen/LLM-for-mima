@@ -1,0 +1,335 @@
+papers:
+- slug: eprint-2026-3105
+  title: 'Towards Asymptotically Optimal Pseudorandom Functions: Linear-Size Circuits
+    with Exponentially Small Bias'
+  authors: Itai Dinur, Yuval Ishai
+  year: 2026
+  venue: ePrint 2026/3105
+  category: inbox
+  subcategory: unclassified
+  abstract: "$\\textit{Pseudorandom functions}$ (PRFs) are a central object in cryptography\
+    \ and computational complexity theory. Can we simultaneously maximize their asymptotic\
+    \ security and efficiency, realizing exponentially secure PRFs by linear-size\
+    \ circuits?\r\n\r\nThe recent claimed refutation of the Exponential Time Hypothesis\
+    \ suggests otherwise. However, it does not seem to rule out an exponentially secure\
+    \ PRF realized by $\\textit{key-dependent}$ linear-size circuits. We make progress\
+    \ towards this goal..."
+  url: https://eprint.iacr.org/2026/3105
+  file_path: null
+  tags:
+  - eprint
+  - inbox
+  status: draft
+  notes: 由 SymAgent 自动更新生成；更新时间 2026-11-28，需人工分类与核验。
+- slug: eprint-2026-2895
+  title: Concrete Quantum Circuit Implementations and Resource Estimates for the Quantum
+    3 and 4-Sieves
+  authors: MohamadAli Khajeian
+  year: 2026
+  venue: ePrint 2026/2895
+  category: inbox
+  subcategory: unclassified
+  abstract: Chailloux and Loyer (2023) introduced quantum 3- and 4-sieve algorithms
+    for the Shortest Vector Problem (SVP) with asymptotic analyses, but concrete circuit
+    implementations remain unexplored. We present the first complete reversible circuits
+    for both algorithms, designing inner-product predicates with signed symmetric
+    squaring across three architectures (low-qubit, balanced, and low-depth). We validate
+    these circuits using exact sparse state-vector simulations that match an independent...
+  url: https://eprint.iacr.org/2026/2895
+  file_path: null
+  tags:
+  - eprint
+  - inbox
+  status: draft
+  notes: 由 SymAgent 自动更新生成；更新时间 2026-11-14，需人工分类与核验。
+- slug: eprint-2026-2458
+  title: Master-Key Recovery from Internal Activation Leakage in ReLU Realizations
+    of Camellia
+  authors: Kwangjo Kim
+  year: 2026
+  venue: ePrint 2026/2458
+  category: inbox
+  subcategory: unclassified
+  abstract: This paper investigates functional correctness and masterkey reconstruction
+    in explicitly constructed rectified linear unit (ReLU) implementations of Camellia-128,
+    Camellia-192, and Camellia-256. Exact neural realizations of Boolean gates, S-box
+    selectors, and bit permutations provide a framework for reproducing Camellia on
+    binary inputs. We present a component-wise correctness argument and report known-answer-test
+    agreement for Camellia-128. We then analyze how selected whitening and...
+  url: https://eprint.iacr.org/2026/2458
+  file_path: null
+  tags:
+  - eprint
+  - inbox
+  status: draft
+  notes: 由 SymAgent 自动更新生成；更新时间 2026-10-13，需人工分类与核验。
+- slug: eprint-2026-3168
+  title: Practical Master-Key Recovery against Blink64 in the Weak-Key Setting
+  authors: Merlin Fruchon, Florent Mazelet
+  year: 2026
+  venue: ePrint 2026/3168
+  category: inbox
+  subcategory: unclassified
+  abstract: "$\\texttt{Blink}$ is a family of tweakable block ciphers optimised for\
+    \ ultra-low latency. It was originally designed to be an instance of the Three-Hash\
+    \ Framework (THF), a beyond-birthday-bound mode of operation.  \r\nDue to its\
+    \ similarities with Midori64, the designers studied how Midori64 weaknesses would\
+    \ apply to $\\texttt{Blink}$. They added countermeasures regarding invariant subspaces\
+    \ by using adapted round constants, and provided lower bounds regarding the resistance\
+    \ to several..."
+  url: https://eprint.iacr.org/2026/3168
+  file_path: null
+  tags:
+  - eprint
+  - inbox
+  status: draft
+  notes: 由 SymAgent 自动更新生成；更新时间 2026-12-02，需人工分类与核验。
+- slug: eprint-2026-2965
+  title: Do Alice and Bob Dream of the Oracle? Wishful Cryptanalysis
+  authors: Guoxiao Liu, Keting Jia, Hongbo Yu, Zongyue Wang, Tianshuo Cong, Junfeng
+    Fan, Anyu Wang, Xiaoyun Wang
+  year: 2026
+  venue: ePrint 2026/2965
+  category: inbox
+  subcategory: unclassified
+  abstract: For two millennia, offense and defense have forged cryptographic security
+    boundaries. Tools automated calculation and search, while humans drove discovery.
+    Foundation models now mark a shift from automated computation to intelligent scientific
+    discovery. Because cryptanalysis rests on exact mathematical definitions and immediately
+    executable truth, it offers a proving ground for autonomous intelligence to move
+    past security reliant on scarce human attention and explore structures beyond...
+  url: https://eprint.iacr.org/2026/2965
+  file_path: null
+  tags:
+  - eprint
+  - inbox
+  status: draft
+  notes: 由 SymAgent 自动更新生成；更新时间 2026-11-20，需人工分类与核验。
+- slug: eprint-2026-1446
+  title: Quantum Circuit Optimization with LLMs under a Structured Guideline
+  authors: Kyungbae Jang, Hyunji Kim, Hwajeong Seo, Anupam Chattopadhyay
+  year: 2026
+  venue: ePrint 2026/1446
+  category: inbox
+  subcategory: unclassified
+  abstract: The cost of quantum cryptanalysis is dominated by the quantum circuit
+    of the target cipher. Estimating the quantum attack cost of a cipher thus requires
+    building that circuit and measuring its qubit count, Toffoli count, and Toffoli
+    depth. This is manual work that needs expert knowledge and must be redone for
+    each cipher and each cost target. Large language models handle ordinary programming
+    well, but their use in constructing quantum circuits for ciphers is still limited.
+    In this work, we...
+  url: https://eprint.iacr.org/2026/1446
+  file_path: null
+  tags:
+  - eprint
+  - inbox
+  status: draft
+  notes: 由 SymAgent 自动更新生成；更新时间 2026-08-06，需人工分类与核验。
+- slug: openalex-symmetric-cryptanalysis-beyond-primitives
+  title: Symmetric Cryptanalysis Beyond Primitives
+  authors: Gaëtan Leurent
+  year: 2024
+  venue: HAL
+  category: inbox
+  subcategory: unclassified
+  abstract: First, I must specially
+  url: https://openalex.org/W4392497802
+  file_path: null
+  tags:
+  - openalex
+  - inbox
+  - Cryptanalysis
+  - Linear cryptanalysis
+  - Computer science
+  - Boomerang attack
+  - Computer security
+  - Cryptography
+  status: draft
+  notes: OpenAlex 自动检索草稿；引用数 2；需人工分类与核验。
+- slug: openalex-symmetric-cryptanalysis-from-primitives-to-modes
+  title: Symmetric cryptanalysis ˸ from primitives to modes
+  authors: Rachelle Heim Boissier
+  year: 2024
+  venue: theses.fr (ABES)
+  category: inbox
+  subcategory: unclassified
+  abstract: Cryptanalyse symétrique ˸ des primitives aux modes Ce manuscrit présente
+    des contributions à l'analyse de la sécurité des cryptosystèmes symétriques, ou
+    cryptanalyse symétrique. La cryptographie fonde sa sécurité sur des primitives
+    cryptographiques, qui peuvent être vues comme des briques permettant de construire
+    des algorithmes plus complets grâce à leur utilisation au sein de modes. Alors
+    que la sécurité des modes peut souvent être prouvée sous l'hypothèse que la primitive
+    sous-jacente est sûre, la communauté cryptographique ne peut s'appuyer aujourd'hui
+    que sur la cryptanalyse pour garantir la sécurité des primitives. En outre, les
+    preuves de sécurité des modes ne fournissent qu'une information partielle sur
+    leur niveau de sécurité, à savoir une borne inférieure. Les attaques définissent
+    au contraire des bornes supérieures et sont donc complémentaires de la sécurité
+    prouvée. Cette thèse propose à la fois des contributions à la cryptanalyse des
+    primitives (partie I) et des modes (partie II). La partie I présente des contributions
+    à la cryptanalyse d'une variété de primitives basées sur diverses techniques de
+    cryptanalyse. Le chapitre 1 introduit les principales primitives symétriques et
+    familles de cryptanalyse. Le chapitre 2 est consacré à l'une des techniques de
+    cryptanalyse les plus largement utilisées, la cryptanalyse différentielle. Nous
+    y proposons d'abord une analyse détaillée de l'algorithme SPEEDY. Nous introduisons
+    ensuite un algorithme (et un outil associé) perme
+  url: https://doi.org/10.70675/107ee980z2beez434aza1dbz37f6474d6e9f
+  file_path: null
+  tags:
+  - openalex
+  - inbox
+  - Humanities
+  - Philosophy
+  - Object (grammar)
+  - Mathematics
+  - Computer science
+  - ESPACE
+  status: draft
+  notes: OpenAlex 自动检索草稿；引用数 3；需人工分类与核验。
+- slug: crossref-10-1007-978-3-030-71522-9-572
+  title: Differential Cryptanalysis
+  authors: Eli Biham
+  year: 2025
+  venue: Encyclopedia of Cryptography, Security and Privacy
+  category: inbox
+  subcategory: unclassified
+  abstract: ''
+  url: https://doi.org/10.1007/978-3-030-71522-9_572
+  file_path: null
+  tags:
+  - crossref
+  - inbox
+  - book-chapter
+  status: draft
+  notes: Crossref DOI 元数据草稿；需人工分类与核验。
+- slug: crossref-10-1017-9781009607872-007
+  title: Multiple linear cryptanalysis
+  authors: ''
+  year: 2025
+  venue: Linear Cryptanalysis
+  category: inbox
+  subcategory: unclassified
+  abstract: ''
+  url: https://doi.org/10.1017/9781009607872.007
+  file_path: null
+  tags:
+  - crossref
+  - inbox
+  - book-chapter
+  status: draft
+  notes: Crossref DOI 元数据草稿；需人工分类与核验。
+- slug: crossref-10-1017-9781009607872-005
+  title: Statistics of linear cryptanalysis
+  authors: ''
+  year: 2025
+  venue: Linear Cryptanalysis
+  category: inbox
+  subcategory: unclassified
+  abstract: ''
+  url: https://doi.org/10.1017/9781009607872.005
+  file_path: null
+  tags:
+  - crossref
+  - inbox
+  - book-chapter
+  status: draft
+  notes: Crossref DOI 元数据草稿；需人工分类与核验。
+- slug: arxiv-2405-04735
+  title: Cryptanalysis of the SIMON Cypher Using Neo4j
+  authors: Jonathan Cook, Sabih ur Rehman, M. Arif Khan
+  year: 2024
+  venue: arXiv
+  category: inbox
+  subcategory: unclassified
+  abstract: The exponential growth in the number of Internet of Things (IoT) devices
+    has seen the introduction of several Lightweight Encryption Algorithms (LEA).
+    While LEAs are designed to enhance the integrity, privacy and security of data
+    collected and transmitted by IoT devices, it is hazardous to assume that all LEAs
+    are secure and exhibit similar levels of protection. To improve encryption strength,
+    cryptanalysts and algorithm designers routinely probe LEAs using various cryptanalysis
+    techniques to identify vulnerabilities and limitations of LEAs. Despite recent
+    improvements in the efficiency of cryptanalysis utilising heuristic methods and
+    a Partial Difference Distribution Table (PDDT), the process remains inefficient,
+    with the random nature of the heuristic inhibiting reproducible results. However,
+    the use of a PDDT presents opportunities to identify relationships between differentials
+    utilising knowledge graphs, leading to the identification of efficient paths throughout
+    the PDDT. This paper introduces the novel use of knowledge graphs to identify
+    intricate relationships between differentials in the SIMON LEA, allowing for the
+    identification of optimal paths throughout the differentials, and increasing the
+    effectiveness of the differential security analyses of SIMON.
+  url: http://arxiv.org/abs/2405.04735v2
+  file_path: null
+  tags:
+  - arxiv
+  - inbox
+  - cs.CR
+  - cs.DS
+  - cs.IR
+  status: draft
+  notes: arXiv API 自动检索草稿；需人工分类与核验。
+- slug: arxiv-2606-10692
+  title: Do LLMs Make Neural Distinguishers Wise?
+  authors: Tatsuya Sakagami, Masashi Hisai, Naoto Yanai
+  year: 2026
+  venue: arXiv
+  category: inbox
+  subcategory: unclassified
+  abstract: Neural distinguishers are a cryptanalysis method for symmetric-key cryptography
+    that trains machine learning models on pairs of plaintexts and ciphertexts with
+    specific differences in order to recover a secret key. To the best of our knowledge,
+    no existing work has explored the use of large language models (LLMs) for neural
+    distinguishers. In this paper, we propose LLM-based neural distinguishers through
+    a prompt design and conduct extensive experiments with them on SPECK-32/64 to
+    investigate whether LLMs can strengthen neural distinguishers. We then found three
+    key insights. First, by comparing the results of LLM-based neural distinguishers
+    with ResNet in the existing work, we demonstrate that LLMs provide no observable
+    improvement in the performance of neural distinguishers. Second, we confirm that,
+    at high rounds, the choice of differences is no longer effective for LLM-based
+    neural distinguishers as well as ResNet. Third, we show that the performance of
+    LLM-based neural distinguishers can be significantly improved by incorporating
+    only the XOR operation results as a prompt design.
+  url: http://arxiv.org/abs/2606.10692v2
+  file_path: null
+  tags:
+  - arxiv
+  - inbox
+  - cs.CR
+  - cs.LG
+  status: draft
+  notes: arXiv API 自动检索草稿；需人工分类与核验。
+- slug: arxiv-2611-39688
+  title: Concrete Cryptanalysis of the Permuted Reed--Solomon Pseudorandom Code for
+    LLM Watermarking
+  authors: Shuiyin Liu, Amin Sakzad
+  year: 2026
+  venue: arXiv
+  category: inbox
+  subcategory: unclassified
+  abstract: Pseudorandom error-correcting codes (PRCs) give undetectable and robust
+    watermarks for large language models (LLMs). To our knowledge, the permuted Reed--Solomon
+    code (PRSC) is the most robust PRC against worst-case edits, and its security
+    rests on an asymptotic conjecture that has not been tested at deployable sizes.
+    We give a keyless distinguisher for PRSC that counts the symbols at which two
+    responses agree, a count that the secret permutations leave unchanged. We derive
+    the exact distribution of the agreement count and the resulting sample cost $T\approx
+    6/\sqrt{D}$, where $D$ is the information per pair of responses. The cost $T$
+    grows as $2^{Θ(k\log k)}$ in the message dimension $k$, which is superpolynomial
+    in the code length $n$, so it does not contradict the conjecture, which requires
+    $T=\mathrm{poly}(n)$. Expressed in tokens, the cost depends on the language model
+    only through its mean bit-flip probability $\bar{p}$ and its embedded bits per
+    token $κ$. Under an i.i.d. symbol model, we show that no dimension $k\geq 2$ is
+    decodable within the Guruswami--Sudan radius once $\bar{p}\geq 1-1/\sqrt{2}$.
+    With measured GPT-2 and Llama-2-7B statistics at gate $τ=0.2$, this translates
+    to the fact that a 300-word response gives a cost between $2^{29}$ and $2^{58}$
+    (extra channel noise $η=0.1$ or $0.2$), and $2^{128}$ needs about 1000--1600 words
+    for GPT-2 and 3500--4400 for Llama-2-7B. Our end-to-end experiments on both models,
+    at code length $17$, agree with the predicted cost
+  url: http://arxiv.org/abs/2611.39688v1
+  file_path: null
+  tags:
+  - arxiv
+  - inbox
+  - cs.CR
+  - cs.IT
+  status: draft
+  notes: arXiv API 自动检索草稿；需人工分类与核验。

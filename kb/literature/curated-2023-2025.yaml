@@ -1,0 +1,240 @@
+papers:
+  - slug: curated-2024-present-linear-key-recovery
+    title: "Improved Linear Key Recovery Attacks on PRESENT"
+    authors: "Wenhui Wu, Muzhou Li, Meiqin Wang"
+    year: 2024
+    venue: "IEEE Transactions on Information Theory 70(12)"
+    category: "1.1"
+    subcategory: "B"
+    abstract: >-
+      重新审视 PRESENT 的线性密钥恢复攻击，改进线性逼近/密钥恢复复杂度；
+      是当前 PRESENT 线性方向最重要的近期工作之一，应作为线性 hull/密钥恢复比较基线。
+    url: "https://eprint.iacr.org/2024/113"
+    tags: ["PRESENT", "linear", "key recovery", "linear hull"]
+    status: indexed
+    notes: "2024；与平台 PRESENT 线性路径/聚类结果比较前必须读全文。"
+
+  - slug: curated-2024-prince-qarma-mantis-differential
+    title: "Automatic Search of Differential Characteristics and Improved Differential Cryptanalysis for PRINCE, QARMA, and MANTIS"
+    authors: "see DOI"
+    year: 2024
+    venue: "IET Information Security"
+    category: "1.1"
+    subcategory: "A"
+    abstract: >-
+      用自动搜索方法寻找 PRINCE、QARMA、MANTIS 的差分特征，并改进差分攻击；
+      可作为“自动搜索 + 多目标比较”的方法参考。
+    url: "https://doi.org/10.1049/2024/5574862"
+    tags: ["PRINCE", "QARMA", "MANTIS", "automatic search", "differential"]
+    status: indexed
+    notes: "2024；作者/实验参数待从 DOI 页面核对。"
+
+  - slug: curated-2024-crax-sat-differential-linear
+    title: "SAT-Based Automatic Searching for Differential and Linear Trails: Applying to CRAX"
+    authors: "see DOI"
+    year: 2024
+    venue: "Chinese Journal of Electronics"
+    category: "1.1"
+    subcategory: "A"
+    abstract: >-
+      给出 SAT 自动搜索差分/线性 trail 的编码，并应用于 CRAX；
+      可作为跨算法 SAT 建模与 trail 搜索的参考实现。
+    url: "https://doi.org/10.23919/cje.2022.00.313"
+    tags: ["SAT", "differential", "linear", "CRAX", "automatic search"]
+    status: indexed
+    notes: "2024；具体 SAT 变量/约束需读全文。"
+
+  - slug: curated-2024-simon-dl-milp-miqcp
+    title: "MILP/MIQCP-Based Fully Automatic Method of Searching for Differential-Linear Distinguishers for SIMON-Like Ciphers"
+    authors: "see DOI"
+    year: 2024
+    venue: "IET Information Security"
+    category: "1.1"
+    subcategory: "C"
+    abstract: >-
+      用 MILP/MIQCP 自动搜索 SIMON-like 密码的差分-线性区分器；
+      与本平台的 SIMON active-AND 差分模型可形成互补。
+    url: "https://doi.org/10.1049/2024/8315115"
+    tags: ["SIMON", "differential-linear", "MILP", "MIQCP", "automatic search"]
+    status: indexed
+    notes: "2024；与单向差分特征不同，需区分 differential-linear 模型。"
+
+  - slug: curated-2024-simon-simeck-dl-iot
+    title: "Enhancing the MILP/MIQCP-Based Automatic Search for Differential-Linear Distinguishers of IoT-Friendly Block Ciphers Simon and Simeck"
+    authors: "see DOI"
+    year: 2024
+    venue: "IEEE Internet of Things Journal"
+    category: "1.1"
+    subcategory: "C"
+    abstract: >-
+      改进 SIMON/Simeck 的 MILP/MIQCP 差分-线性自动搜索，面向 IoT 轻量密码；
+      可作为 SIMON 系列区分器轮数/复杂度的对照。
+    url: "https://doi.org/10.1109/jiot.2024.3486965"
+    tags: ["SIMON", "Simeck", "differential-linear", "MILP", "IoT"]
+    status: indexed
+    notes: "2024；具体改进点待核验。"
+
+  - slug: curated-2024-cham-linear-hull
+    title: "New Linear Trails and Linear Hulls of CHAM"
+    authors: "Dongyoung Roh"
+    year: 2024
+    venue: "IEEE Access 12"
+    category: "1.1"
+    subcategory: "B"
+    abstract: >-
+      系统搜索 CHAM 的新线性 trail 与线性 hull，比较单 trail 与 hull 的相关性；
+      对“线性聚类下界”的实验设计有直接参考价值。
+    url: "https://ieeexplore.ieee.org/document/10613889"
+    tags: ["CHAM", "linear", "linear hull", "clustering"]
+    status: indexed
+    notes: "2024；可作为线性 hull 报告表格/验证口径参考。"
+
+  - slug: curated-2024-ts-hash-cryptanalysis
+    title: "Cryptanalysis of TS-Hash"
+    authors: "see DOI"
+    year: 2024
+    venue: "IACR Communications in Cryptology"
+    category: "1.2"
+    subcategory: "H"
+    abstract: >-
+      对 TS-Hash 进行密码分析，属于近年 Hash 结构/压缩函数分析工作；
+      可用于补充 Hash 碰撞/原像方向的近期方法。
+    url: "https://doi.org/10.62056/akjbhey6b"
+    tags: ["hash", "TS-Hash", "collision", "cryptanalysis"]
+    status: indexed
+    notes: "2024；攻击类型/复杂度待从论文核对。"
+
+  - slug: curated-2024-neural-differential-survey
+    title: "Survey: Six Years of Neural Differential Cryptanalysis"
+    authors: "see ePrint"
+    year: 2024
+    venue: "ePrint 2024/1300"
+    category: "4"
+    subcategory: "neural"
+    abstract: >-
+      综述 2018–2024 神经差分密码分析的代表工作、数据集、评价方法与失败模式；
+      可帮助平台区分“神经区分器”与“传统差分特征/密钥恢复”。
+    url: "https://eprint.iacr.org/2024/1300"
+    tags: ["neural cryptanalysis", "differential", "survey", "LLM"]
+    status: indexed
+    notes: "2024 综述；适合作为神经差分方向的入口。"
+
+  - slug: curated-2025-gift-dl-improved
+    title: "Improving the Differential-Linear Attack with Applications to GIFT-COFB, GIFT-64 and HyENA"
+    authors: "see DOI"
+    year: 2025
+    venue: "Springer LNCS"
+    category: "1.1"
+    subcategory: "C"
+    abstract: >-
+      改进差分-线性攻击框架，并应用于 GIFT-COFB、GIFT-64、HyENA；
+      与平台 GIFT 差分/线性 trail 结果直接相关。
+    url: "https://doi.org/10.1007/978-3-032-08124-7_1"
+    tags: ["GIFT", "GIFT-COFB", "HyENA", "differential-linear"]
+    status: indexed
+    notes: "2025；需核对区分器轮数与数据/时间复杂度。"
+
+  - slug: curated-2025-gift-tofa-fault
+    title: "ToFA: Towards Fault Analysis of GIFT and GIFT-like Ciphers Leveraging Truncated Impossible Differentials"
+    authors: "see DOI"
+    year: 2025
+    venue: "IACR TCHES 2025(3)"
+    category: "1.1"
+    subcategory: "A"
+    abstract: >-
+      用截断不可能差分构造 GIFT/GIFT-like 的故障分析；
+      说明 GIFT 的差分结构还可用于 fault attack，不应只比较单 trail 概率。
+    url: "https://doi.org/10.46586/tches.v2025.i3.614-643"
+    tags: ["GIFT", "fault attack", "impossible differential", "truncated differential"]
+    status: indexed
+    notes: "2025；属于 fault 模型，不能与纯差分区分器混用。"
+
+  - slug: curated-2025-des-ml-linear
+    title: "Improved Machine Learning-Aided Linear Cryptanalysis: Application to DES"
+    authors: "see DOI"
+    year: 2025
+    venue: "Cybersecurity"
+    category: "4"
+    subcategory: "neural"
+    abstract: >-
+      将机器学习用于线性密码分析，并在 DES 上验证；
+      可作为“LLM/ML 辅助分析”与“传统线性 hull”之间的对照。
+    url: "https://doi.org/10.1186/s42400-024-00327-4"
+    tags: ["machine learning", "linear cryptanalysis", "DES"]
+    status: indexed
+    notes: "2025；需区分 ML 区分器与传统线性逼近。"
+
+  - slug: curated-2025-datf-differential-linear
+    title: "Enhancing the DATF Technique in Differential-Linear Cryptanalysis"
+    authors: "see DOI"
+    year: 2025
+    venue: "Springer LNCS"
+    category: "1.1"
+    subcategory: "C"
+    abstract: >-
+      改进 differential-linear 分析中的 DATF（divide-and-conquer/transition）技术；
+      可作为差分-线性自动搜索的建模参考。
+    url: "https://doi.org/10.1007/978-981-95-5018-0_12"
+    tags: ["differential-linear", "DATF", "automatic search"]
+    status: indexed
+    notes: "2025；具体算法适用范围待核验。"
+
+  - slug: curated-2025-iot-hash-sat
+    title: "Lightweight Hash Function Design for the Internet of Things: Structure and SAT-Based Cryptanalysis"
+    authors: "see DOI"
+    year: 2025
+    venue: "Algorithms 18(9)"
+    category: "1.2"
+    subcategory: "H"
+    abstract: >-
+      讨论 IoT 轻量 Hash 设计与 SAT 分析；
+      可作为 Hash 结构 + SAT 建模的近期工程参考。
+    url: "https://doi.org/10.3390/a18090550"
+    tags: ["hash", "IoT", "SAT", "design"]
+    status: indexed
+    notes: "2025；具体算法/攻击结果待核验。"
+
+  - slug: curated-2025-mds-rotational-add
+    title: "MDS Diffusion Layers for Arithmetization-Oriented Symmetric Ciphers: The Rotational-Add Construction"
+    authors: "see ePrint"
+    year: 2025
+    venue: "ePrint 2025/1544"
+    category: "1.3"
+    subcategory: "K"
+    abstract: >-
+      面向 arithmetization-oriented 密码的旋转-加法 MDS 扩散层构造；
+      可作为线性层/S 盒设计空间的近期方法。
+    url: "https://eprint.iacr.org/2025/1544"
+    tags: ["MDS", "diffusion layer", "design", "arithmetization"]
+    status: indexed
+    notes: "2025；设计方案，不是攻击结果。"
+
+  - slug: curated-2023-warp-sat-linear
+    title: "SAT-Based Security Evaluation for WARP against Linear Cryptanalysis"
+    authors: "see DOI"
+    year: 2023
+    venue: "IET Information Security"
+    category: "1.1"
+    subcategory: "B"
+    abstract: >-
+      用 SAT 评估 WARP 对线性密码分析的安全性；
+      可作为轻量 SPN 线性 trail 自动搜索的参考。
+    url: "https://doi.org/10.1049/2023/5323380"
+    tags: ["WARP", "linear", "SAT", "automatic search"]
+    status: indexed
+    notes: "2023；与 PRESENT/GIFT 线性模型可对照。"
+
+  - slug: curated-2023-gift-related-key-rectangle
+    title: "Improved Related-Key Rectangle Attacks on GIFT"
+    authors: "see DOI"
+    year: 2023
+    venue: "The Computer Journal"
+    category: "1.1"
+    subcategory: "D"
+    abstract: >-
+      改进 GIFT 的相关密钥矩形攻击；
+      说明 GIFT 的 boomerang/rectangle 方向仍有持续工作，单密钥差分结果需区分模型。
+    url: "https://doi.org/10.1093/comjnl/bxad071"
+    tags: ["GIFT", "rectangle", "related-key", "boomerang"]
+    status: indexed
+    notes: "2023；相关密钥模型，不能与单密钥结果直接比较。"

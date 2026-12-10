@@ -6,7 +6,7 @@ import sys
 from pathlib import Path
 from typing import Any, Dict, Optional
 
-from . import autonomy, campaign, capabilities, evidence, explore, frontier, kb, literature, novelty, plans, review, usage
+from . import autonomy, campaign, capabilities, coverage, evidence, explore, frontier, kb, literature, novelty, plans, review, usage
 from .analysis.registry import methods, run_search
 from .ciphers import create_cipher, supported
 from .config import DB_PATH, ROOT, load_config
@@ -121,6 +121,59 @@ def cmd_update(args: argparse.Namespace) -> int:
         conn = _conn()
         stats = kb.ingest_all(conn)
         print(f"已导入：{stats.get('papers', 0)} 条文献")
+    return 0
+
+
+def cmd_literature_backfill(args: argparse.Namespace) -> int:
+    report = literature.backfill(
+        start_year=args.start_year,
+        end_year=args.end_year,
+        queries=args.query or None,
+        limit=args.limit,
+        require=args.require,
+        dry_run=args.dry_run,
+        prune=args.prune,
+        sources=args.source,
+    )
+    print(json.dumps(report, ensure_ascii=False, indent=2))
+    for err in report.get("errors", []):
+        print(f"[warn] {err['source']} / {err.get('query', '')}: {err['error']}", file=sys.stderr)
+    if args.ingest:
+        conn = _conn()
+        stats = kb.ingest_all(conn)
+        print(f"已导入：{stats.get('papers', 0)} 条文献")
+    return 0
+
+
+def cmd_coverage(args: argparse.Namespace) -> int:
+    report = coverage.paper_coverage(
+        _conn(),
+        start_year=args.start_year,
+        end_year=args.end_year,
+        include_benchmark=args.include_benchmark,
+        thin_threshold=args.thin_threshold,
+    )
+    markdown = coverage.to_markdown(report)
+    if args.out:
+        out = Path(args.out)
+        out.parent.mkdir(parents=True, exist_ok=True)
+        out.write_text(markdown, encoding="utf-8")
+    if args.json:
+        print(json.dumps(report, ensure_ascii=False, indent=2))
+    elif args.markdown:
+        print(markdown)
+    else:
+        scope = "含基准" if args.include_benchmark else "不含基准"
+        print(f"文献覆盖 {report['start_year']}–{report['end_year']}（{scope}）")
+        print(f"窗口内 {report['recent_papers']} / 全部 {report['total_papers']} 条")
+        for row in report["years"]:
+            print(f"  {row['year']}: {row['count']:>3} 条（基准 {row['benchmark']:>3}）")
+        missing = report["gaps"]["missing_subcategories"]
+        print(f"近年缺口子类：{len(missing)}")
+        for row in missing:
+            print(f"  {row['category']}-{row['subcategory']} {row['label']}（最近 {row['latest_year']}）")
+        if args.out:
+            print(f"wrote {args.out}")
     return 0
 
 
@@ -1437,6 +1490,26 @@ def build_parser() -> argparse.ArgumentParser:
     up.add_argument("--ingest", action="store_true", help="更新后立即导入数据库")
     up.set_defaults(func=cmd_update)
 
+    bf = sub.add_parser(
+        "literature-backfill",
+        aliases=["backfill"],
+        help="回填历史文献窗口（默认 2024 至今，ePrint/OpenAlex/Crossref/arXiv/DBLP）",
+    )
+    bf.add_argument("--start-year", type=int, default=2024)
+    bf.add_argument("--end-year", type=int, default=None)
+    bf.add_argument("--query", action="append", default=None, help="检索词；可重复")
+    bf.add_argument("--limit", type=int, default=8)
+    bf.add_argument(
+        "--source",
+        default=None,
+        help="逗号分隔；缺省 eprint,openalex,crossref,arxiv,dblp",
+    )
+    bf.add_argument("--require", action="append", default=None, help="只保留标题/摘要包含该词的结果；可重复")
+    bf.add_argument("--prune", action="store_true", help="先清理与权威条目重复的自动草稿")
+    bf.add_argument("--dry-run", action="store_true", help="只报告，不写 YAML、不清理")
+    bf.add_argument("--ingest", action="store_true", help="回填后立即导入数据库")
+    bf.set_defaults(func=cmd_literature_backfill)
+
     fr = sub.add_parser("frontier", help="按方向扫描最新文献，生成 docs/frontier.md")
     fr.add_argument("--since", default="2025-01-01")
     fr.add_argument("--limit", type=int, default=5)
@@ -1489,6 +1562,17 @@ def build_parser() -> argparse.ArgumentParser:
     us.set_defaults(func=cmd_usage)
 
     sub.add_parser("stats", help="查看数据库统计").set_defaults(func=cmd_stats)
+
+    cov = sub.add_parser("coverage", help="文献年度/方向覆盖与近年缺口报告")
+    cov.add_argument("--start-year", type=int, default=2024)
+    cov.add_argument("--end-year", type=int, default=None)
+    cov.add_argument("--include-benchmark", action="store_true", default=True, help="包含 benchmark-source（默认）")
+    cov.add_argument("--no-benchmark", dest="include_benchmark", action="store_false", help="排除 benchmark-source")
+    cov.add_argument("--thin-threshold", type=int, default=2)
+    cov.add_argument("--out", default=None, help="写入 Markdown 路径，例如 docs/kb-coverage.md")
+    cov.add_argument("--markdown", action="store_true")
+    cov.add_argument("--json", action="store_true")
+    cov.set_defaults(func=cmd_coverage)
 
     stt = sub.add_parser("status", help="交接/巡检：统计、后端、最近实验、告警")
     stt.add_argument("--json", action="store_true")

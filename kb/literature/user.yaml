@@ -554,3 +554,275 @@ papers:
   - cs.CR
   status: indexed
   notes: arXiv API 自动检索条目；已分类，仍需核验原文。
+- slug: eprint-2026-3050
+  title: 'MechCrypto: Agent-Assisted Cryptanalysis of the First-Round NGCC Candidates'
+  authors: Zhengyang Wang, Yichuan Cao, Kunyu Wu, Hongbo Li, Xiao-Shan Gao
+  year: 2026
+  venue: ePrint 2026/3050
+  category: '4'
+  subcategory: LLM-agent
+  abstract: 'Evaluating large batches of cryptographic submissions demands sustained
+    scrutiny across mathematical design, security proofs, concrete parameters, and
+    implementation code. Although large language model (LLM) agents have begun uncovering
+    genuine flaws in public competitions, general-purpose coding agents remain brittle
+    in cryptanalysis: they routinely miss implicit security notions and community
+    conventions, drift outside the intended parameter or threat-model scope, and lose
+    consistency...'
+  url: https://eprint.iacr.org/2026/3050
+  file_path: null
+  tags:
+  - eprint
+  status: indexed
+  notes: 由 SymAgent 自动更新生成；更新时间 2026-11-25，已分类，仍需核验原文。
+- slug: eprint-2026-1687
+  title: 'Theoretical Open Problems in Symmetric Cryptography: Verifiable LLM-Guided
+    Analysis'
+  authors: Yufei Yuan, Yaoda Hu, Yixin Zhang, Lei Zhang, Wenling Wu
+  year: 2026
+  venue: ePrint 2026/1687
+  category: '4'
+  subcategory: LLM-agent
+  abstract: "We present the Pilot--Sailor Framework, an LLM-guided system for studying\
+    \ theoretical open problems in symmetric cryptography. Pilot proposes intermediate\
+    \ statements and proof plans. Sailor attempts formal proofs, and the proof assistant\
+    \ admits only checked declarations to the verified context.\r\nWe apply this methodology\
+    \ to Boolean-function theory and symmetric cryptanalysis through fourteen mathematical\
+    \ case studies, comprising complete resolutions, corrected formulations, counterexamples,..."
+  url: https://eprint.iacr.org/2026/1687
+  file_path: null
+  tags:
+  - eprint
+  status: indexed
+  notes: 由 SymAgent 自动更新生成；更新时间 2026-08-14，已分类，仍需核验原文。
+- slug: eprint-2026-3229
+  title: A Practical Preimage Attack on the 31-Step MD5 Compression Function
+  authors: Tim Cotten
+  year: 2026
+  venue: ePrint 2026/3229
+  category: '1.2'
+  subcategory: J
+  abstract: We present a practical preimage attack on the 31-step reduced MD5 compression
+    function for any fixed chaining value, including the standard RFC 1321 initialization
+    vector (IV). In the literature, Aumasson, Meier, and Mendel (SAC 2008 slides)
+    sketched a 31-step attack exploiting the single occurrence of M₁₂ at cost ≈ 2⁹⁶
+    compressions, while their paper gave a 32-step pseudo-preimage at ≈ 2⁹⁶ trials
+    with constrained chaining values. Working in the standard chaining-register notation
+    Qₜ, we...
+  url: https://eprint.iacr.org/2026/3229
+  file_path: null
+  tags:
+  - eprint
+  status: indexed
+  notes: 由 SymAgent 自动更新生成；更新时间 2026-12-09，已分类，仍需核验原文。
+- slug: eprint-2026-3118
+  title: Differential Fault Analysis and Reduced-Round Cube Cryptanalysis of Draco
+    V1
+  authors: Akhilesh Siddhanti
+  year: 2026
+  venue: ePrint 2026/3118
+  category: '1.1'
+  subcategory: E
+  abstract: "Lightweight stream ciphers such as Draco V1 reduce volatile\r\nstorage\
+    \ by keeping the internal state small and reusing key bits dur-\r\ning keystream\
+    \ generation. This design motivates 2 questions: what alge-\r\nbraic relations\
+    \ remain after reduced initialization, and what can single-\r\nbit faults reveal\
+    \ after full initialization? We address these questions using\r\nchosen-IVqueriesanddifferentialfaultanalysis,respectively.Forreduced\r\
+    \ninitialization, exact Boolean differentiation and..."
+  url: https://eprint.iacr.org/2026/3118
+  file_path: null
+  tags:
+  - eprint
+  status: indexed
+  notes: 由 SymAgent 自动更新生成；更新时间 2026-11-29，已分类，仍需核验原文。
+- slug: eprint-2026-1563
+  title: A Generalized Framework for Conditional Linear Cryptanalysis and Its Application
+    to AES-Like Ciphers
+  authors: Cheng Che, Tian Tian, Jing Yang, Fan Yang
+  year: 2026
+  venue: ePrint 2026/1563
+  category: '1.1'
+  subcategory: B
+  abstract: Conditional linear cryptanalysis represents an extension of linear cryptanalysis
+    and has been applied to DES and AES. Notably, it enables the construction of a
+    linear distinguisher for 4-round AES, which is considered unattainable through
+    standard linear cryptanalysis. The underlying principle is that the correlation
+    of a linear approximation can be improved when the data is restricted to a specific
+    subspace or subset, thereby allowing more effective linear cryptanalysis. The
+    critical...
+  url: https://eprint.iacr.org/2026/1563
+  file_path: null
+  tags:
+  - eprint
+  status: indexed
+  notes: 由 SymAgent 自动更新生成；更新时间 2026-07-30，已分类，仍需核验原文。
+- slug: openalex-automatic-differential-cryptanalysis-of-symmetric-ciphers
+  title: Automatic differential cryptanalysis of symmetric ciphers
+  authors: Matteo Rossi
+  year: 2024
+  venue: PORTO@Iris
+  category: '1.1'
+  subcategory: A
+  abstract: 'Symmetric cryptography plays a key role in our daily lives, securing
+    the vast array of devices and applications we utilize, facilitating secure and
+    fast communications, as well as safeguarding data at rest. Motivated by the pursuit
+    of enhanced efficiency and robustness, researchers recently have worked on novel
+    designs for symmetric ciphers. A notable example is NIST''s call in 2019, which
+    introduced 56 candidates for the standardization of lightweight symmetric ciphers.
+    The evolution of these designs inevitably leads to the emergence of new attack
+    vectors, giving cryptanalysts two primary objectives: crafting specialized methods
+    to break novel designs, and developing automated frameworks for fast blackbox
+    analysis of symmetric ciphers to uncover possible weaknesses. This thesis focuses
+    on the latter aspect, drawing inspiration from Aron Gohr''s pioneering work presented
+    at CRYPTO 2019. Gohr demonstrated an attack on the SPECK cipher improving the
+    existing state of the art, employing neural networks with minimal prior knowledge
+    on the cipher structure. Expanding Gohr''s contributions, we first analyze what
+    we can expect from neural networks in symmetric cryptanalysis. Subsequently, we
+    analyze why Gohr''s approach excelled in the case of the SPECK cipher but encountered
+    limitations with other designs. This investigation results in the formulation
+    of a comprehensive framework for analyzing symmetric ciphers in the context of
+    differential cryptanalysis by means of neural networks. T'
+  url: https://openalex.org/W7217901059
+  file_path: null
+  tags:
+  - openalex
+  - Differential cryptanalysis
+  - Computer science
+  - Algorithm
+  - Block cipher
+  - Slide attack
+  - Cryptanalysis
+  status: indexed
+  notes: OpenAlex 自动检索条目；引用数 2；已分类，仍需核验原文。
+- slug: openalex-automatic-milp-based-impossible-differential-security-cryptanalysis-of-rain-64
+  title: Automatic MILP-based Impossible Differential Security Cryptanalysis of RAIN-64
+  authors: Huacheng Zhang, Yiyu Wu, Guanglun Huang
+  year: 2024
+  venue: IEEE International Conference on Frontiers Technology of Information and
+    Computer (ICFTIC)
+  category: '1.1'
+  subcategory: A
+  abstract: Impossible differential cryptanalysis is an efficient cryptanalysis method
+    in the field of block ciphers, and Mixed Integer Linear Programming (MILP) is
+    widely used in the automatic search for impossible differentials (IDs) characteristics.
+    In this paper, we study the two-dimensional binary impossible differential model
+    which proposed by Liu et al. Based on this model, we add a new state difference
+    to obtain an improved version. The new model can provide a more detailed process
+    of the changes in state differences in the impossible differential trail. At the
+    same time, in terms of applicability, our model is suitable for AES-like ciphers
+    with SPN structures in block ciphers. RAIN is a lightweight block cipher with
+    a SP-network structure that ensures security while also considering implementation
+    at both the software and hardware levels. Compared to the previous model's search
+    for impossible differential characteristics of RAIN-64, our improved model identified
+    one additional round of impossible differential characteristics. In the new model,
+    we determined the 6-round and 7-round impossible differential characteristics
+    of RAIN-64, finding a total of 23,468 characteristics for 6 rounds and 152 characteristics
+    for 7 rounds. Additionally, utilizing the key schedule and key-bridging techniques
+    of RAIN-64, We proposed a 10-round impossible differential attack (IDA) on RAIN-64,
+    where the time complexity and data complexity of the attack are 2124.07and 252.
+    Therefore, we have conclude
+  url: https://doi.org/10.1109/icftic64248.2024.10913125
+  file_path: null
+  tags:
+  - openalex
+  - Computer science
+  - Differential (mechanical device)
+  - Cryptanalysis
+  - Differential cryptanalysis
+  - Computer security
+  - Cryptography
+  status: indexed
+  notes: OpenAlex 自动检索条目；引用数 0；已分类，仍需核验原文。
+- slug: crossref-10-1109-isctrkiye-72907-2026-11779327
+  title: Truncated Differential and Differential-Linear Cryptanalysis of Gaston
+  authors: Aslı Başak Civek, Cihangir Tezcan
+  year: 2026
+  venue: 2026 19th International Conference on Information Security and Cryptology
+    (ISCTürkiye)
+  category: '1.1'
+  subcategory: C
+  abstract: ''
+  url: https://doi.org/10.1109/(isctrkiye)72907.2026.11779327
+  file_path: null
+  tags:
+  - crossref
+  - proceedings-article
+  status: indexed
+  notes: Crossref DOI 元数据草稿；已分类，仍需核验原文。
+- slug: openalex-bonc-a-framework-for-automatic-cryptanalysis-using-the-implementation-code
+  title: 'BONC: a framework for automatic cryptanalysis using the implementation code'
+  authors: Yu Gu, Meicheng Liu
+  year: 2026
+  venue: Cybersecurity
+  category: '4'
+  subcategory: tooling
+  abstract: The security analysis of symmetric ciphers is a time-consuming and labor-intensive
+    process that traditionally relies on manual derivation and mathematical modeling
+    for specific algorithms. This paper introduces a fully automated analysis software
+    framework designed to evaluate the security of any round-based symmetric cipher
+    constructed from common primitives like S-boxes, bit permutations, and XOR operations.
+    Our approach leverages the LLVM compiler infrastructure and the KLEE symbolic
+    execution engine to automatically convert C implementations of cryptographic algorithms
+    into a structured representation of state bits and update functions. By employing
+    a frontend that uses custom annotations to identify round functions, it translates
+    the algorithm into a series of Bit Expressions, and we introduce multiple modular
+    backends that process those Expressions to applicable form of performing various
+    types of analyzing methods. We demonstrate the tool’s effectiveness by implementing
+    a differential and linear cryptanalysis backend with help of SAT solver, Division
+    Property integral cryptanalysis backend with help of MILP solver, and a degree
+    estimation backend based on Numeric Mapping method. As an experimental result,
+    we apply these automated analysis techniques to several finalists from the NIST
+    Lightweight Cryptography (LWC) competition, successfully reproducing and improving
+    some existing cryptanalytic results. This work significantly lowers the barrier
+    for cryptographic researc
+  url: https://doi.org/10.1186/s42400-026-00556-9
+  file_path: null
+  tags:
+  - openalex
+  - Computer science
+  - Cryptography
+  - Compiler
+  - Cryptanalysis
+  - Block cipher
+  - Theoretical computer science
+  status: indexed
+  notes: OpenAlex 自动检索条目；引用数 1；已分类，仍需核验原文。
+- slug: eprint-2026-3157
+  title: Vectorial Boolean Functions with High Linear and Differential Branch Numbers
+  authors: Anne Canteaut, Shahram Rasoolzadeh
+  year: 2026
+  venue: ePrint 2026/3157
+  category: '1.3'
+  subcategory: K
+  abstract: The resistance of S-boxes to differential and linear cryptanalysis is
+    commonly evaluated through differential uniformity and linearity. However, for
+    ciphers with limited diffusion layers, such as bit permutations, their differential
+    and linear branch numbers (DBN and LBN) provide important complementary criteria.
+    While these quantities have been extensively studied for linear functions, especially
+    through the notion of MDS functions, this work aims at studying them in the nonlinear
+    and...
+  url: https://eprint.iacr.org/2026/3157
+  file_path: null
+  tags:
+  - eprint
+  status: indexed
+  notes: 由 SymAgent 自动更新生成；更新时间 2026-12-01，已分类，仍需核验原文。
+- slug: eprint-2026-1672
+  title: 'AFS: A Family of ARX-Based Large-State S-boxes with Exceptional Properties'
+  authors: Zhiguang Yan, Yongzhuang Wei, René Rodríguez-Aldama, Enes Pasalic
+  year: 2026
+  venue: ePrint 2026/1672
+  category: '1.3'
+  subcategory: K
+  abstract: Large-state ARX-based S-boxes have become a key component of modern lightweight
+    cryptographic designs, yet deriving tight security bounds for their differential
+    and linear properties remains challenging. In this paper, we study the security
+    of Alzette, the 64-bit ARX-based S-box used in the SPARKLE permutation, and present
+    a general framework for the analysis and design of large-state ARX S-boxes. We
+    introduce SMCS, a hybrid search strategy that combines MILP-based optimization
+    with...
+  url: https://eprint.iacr.org/2026/1672
+  file_path: null
+  tags:
+  - eprint
+  status: indexed
+  notes: 由 SymAgent 自动更新生成；更新时间 2026-08-18，已分类，仍需核验原文。

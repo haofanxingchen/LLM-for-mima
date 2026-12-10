@@ -1,0 +1,75 @@
+papers:
+  - slug: curated-2025-differential-mitm-simon-piccolo
+    title: "Improved Differential Meet-In-The-Middle Cryptanalysis on SIMON and Piccolo (Full Version)"
+    authors: "Weiqing Deng, Jianing Zhang, Haoyang Wang"
+    year: 2025
+    venue: "ACISP 2025 / ePrint 2025/741"
+    category: "1.1"
+    subcategory: "G"
+    abstract: >-
+      改进 differential MITM 的并行划分与灵活密钥恢复框架，统一处理 SPN 与 Feistel；
+      在 SIMON48/96 上达到 26 轮，在 Piccolo-128 上达到 15 轮，并提供 MILP 全攻击搜索工具。
+    url: "https://eprint.iacr.org/2025/741"
+    tags: ["meet-in-the-middle", "differential MITM", "SIMON", "Piccolo", "MILP"]
+    status: indexed
+    notes: "2025；补齐 1.1-G 近年缺口；与平台 SIMON 差分/active-AND 结果比较时需区分区分器与密钥恢复轮数。"
+
+  - slug: curated-2025-automated-differential-mitm-andrx
+    title: "An Automated Model to Search For Differential Meet-In-The-Middle Attack: Applications to AndRX Ciphers"
+    authors: "Debasmita Chakraborty, Soumya Sahoo, Phuong Hoa Nguyen, Santanu Sarkar"
+    year: 2025
+    venue: "ePrint 2025/1249"
+    category: "1.1"
+    subcategory: "G"
+    abstract: >-
+      给出面向 AndRX 的 bit-level CP 模型，自动构造差分 MITM 攻击，并结合等价子密钥、
+      选择性猜测、并行划分等优化；在 SIMON/Simeck 上改进多组轮数结果。
+    url: "https://eprint.iacr.org/2025/1249"
+    tags: ["meet-in-the-middle", "differential MITM", "CP", "AndRX", "SIMON", "Simeck"]
+    status: indexed
+    notes: "2025；与平台 CP-SAT 后端最接近的 MITM 自动化建模参考。"
+
+  - slug: curated-2026-princev2-biclique
+    title: "Cryptanalysis of PRINCEv2 using Biclique structures"
+    authors: "Himadry Sekhar Roy, Prakash Dey, Santanu Sarkar, Avishek Adhikari, Sucheta Chakrabarti"
+    year: 2026
+    venue: "Discrete Applied Mathematics 379"
+    category: "1.1"
+    subcategory: "G"
+    abstract: >-
+      对 PRINCEv2 进行 biclique 与 Sieve-in-the-Middle 密钥恢复，给出全轮单密钥攻击，
+      时间复杂度约 2^125.95 / 2^125.66，并讨论更新密钥编排与中间层的影响。
+    url: "https://doi.org/10.1016/j.dam.2025.10.013"
+    tags: ["PRINCEv2", "biclique", "meet-in-the-middle", "key recovery", "lightweight"]
+    status: indexed
+    notes: "2026；补齐 1.1-G；全轮结果属于密钥恢复，不可与 reduced-round 区分器直接比较。"
+
+  - slug: curated-2026-aes256-freestart-superbox
+    title: "Classical Free-Start Collision Attacks on Full-Round AES-256-DM and AES-256-MMO"
+    authors: "Liyuan Tang, Yanzhao Shen, Xiaoyang Dong"
+    year: 2026
+    venue: "IACR TOSC 2026 / ePrint 2026/2959"
+    category: "1.2"
+    subcategory: "I"
+    abstract: >-
+      扩展 guess-and-determine rebound 方法，用预计算解决猜测变量冲突，构造全轮
+      AES-256-DM/MMO 的经典 free-start 碰撞，时间 2^60、内存 2^24。
+    url: "https://eprint.iacr.org/2026/2959"
+    tags: ["AES-256", "free-start collision", "Super-Sbox", "rebound", "hash mode"]
+    status: indexed
+    notes: "2026；补齐 1.2-I（Super-Sbox/固定点相关）近年缺口。"
+
+  - slug: curated-2026-cnf-smt-differential-encodings
+    title: "Evaluating CNF/SMT Encodings for SAT-Based Differential Cryptanalysis of Lightweight Block Ciphers"
+    authors: "Marzieh Vahid Dastjerdi, Majid Rahimi, Iman Mirzaali Mazandarani, Sadegh Sadeghi"
+    year: 2026
+    venue: "ISCISC 2025 / ePrint 2026/2999"
+    category: "4"
+    subcategory: "SAT/SMT"
+    abstract: >-
+      系统比较 SMT(CVC)、标准 CNF 与尺寸优化 CNF 在七种轻量密码差分搜索上的表现，
+      并评测单核、多核与 Mallob 大规模并行求解器，给出编码-求解器配对准则。
+    url: "https://eprint.iacr.org/2026/2999"
+    tags: ["SAT", "SMT", "CNF", "CryptoMiniSat", "Mallob", "differential"]
+    status: indexed
+    notes: "2026；可作为平台下一阶段 SMT/bit-vector 后端与并行 SAT 评测的直接参考。"

@@ -189,3 +189,83 @@ schtasks /Create /SC DAILY /TN "SymAgent-KB-Update" /TR "powershell -NoProfile -
 4. GitHub 结果作为“项目/工具候选”，不是论文替代品，但能帮你找到代码、测试向量、论文链接和作者主页。
 
 这也是 `docs/related-platforms.md` 里“用 GitHub 项目辅助找资料”的落地方式。
+
+## 8. 历史文献回填（2023–2025）
+
+新增手工整理文件：
+
+```text
+kb/literature/curated-2023-2025.yaml
+```
+
+覆盖 2023–2025 的方法/论文，包括：
+
+- PRESENT 线性密钥恢复（2024）
+- CHAM 线性 hull（2024）
+- PRINCE/QARMA/MANTIS 自动差分搜索（2024）
+- SIMON/Simeck 差分-线性自动搜索（2024）
+- GIFT 差分-线性/故障分析（2024–2025）
+- DES 机器学习辅助线性分析（2025）
+- TS-Hash / IoT Hash / MDS 扩散层（2024–2025）
+- WARP 线性 SAT / GIFT related-key rectangle（2023）
+
+这些条目默认 `status: indexed`，作者/实验参数写“see DOI”的条目需后续补全；不能因为收录就当作已核验结论。
+
+同时补充代码/工具模板：
+
+```text
+CASCADA
+Open-CP / OCP
+AI Scientist v2
+PaperBench
+```
+
+当前文献库从 190 增至 206 条，代码/工具模板从 26 增至 30 条。
+
+## 9. 历史回填（2024 起）与覆盖报告
+
+```powershell
+symagent literature-backfill --start-year 2024 --end-year 2026 --prune --ingest
+symagent coverage --out docs/kb-coverage.md
+```
+
+`literature-backfill` 的默认源是：
+
+```text
+eprint, openalex, crossref, arxiv, dblp
+```
+
+- 结果进入 `kb/literature/inbox.yaml`，默认 `status: draft`，不会自动标记为已核验。
+- 与 `user.yaml` / curated / index 已有条目重复的草稿，可用 `--prune` 清理。
+- DBLP 当前返回反爬页面，报告会记录错误；不会绕过人机验证。
+- `--source` 可以只跑部分源，例如 `--source eprint,arxiv`。
+- `--dry-run` 只统计新增/清理数量，不写文件。
+
+`coverage` 统计年度、类别和子类分布，并报告“有历史条目、窗口内为 0”的近年缺口。当前 2024–2026 覆盖：
+
+```text
+窗口内 100 / 全部 236 条
+2024: 26（基准 8）
+2025: 23（基准 6）
+2026: 51（基准 8）
+近年缺口子类：0
+```
+
+新增的 curated 文件：
+
+```text
+kb/literature/curated-2023-2025.yaml
+kb/literature/curated-2024-2026-methods.yaml
+```
+
+重点补录方向：
+
+- PRESENT 线性密钥恢复（2024）
+- CHAM 线性 hull（2024）
+- 条件线性 / AES-like（2026）
+- SIMON / Piccolo differential MITM（2025）
+- PRINCEv2 biclique（2026）
+- MD5 31-step 原像（2026）
+- AES-256 free-start collision / Super-Sbox（2026）
+- CNF/SMT 编码对比（2026）
+- MechCrypto / verifiable LLM-guided analysis（2026）

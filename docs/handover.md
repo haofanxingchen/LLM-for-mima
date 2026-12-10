@@ -19,9 +19,9 @@ db:   D:\毕设相关\symagent\data\symagent.sqlite3
 
 ciphers        42
 standards      38
-papers         190
+papers         236
 attacks        136
-code_templates 26
+code_templates 30
 test_vectors   48
 tasks          122
 verified ciphers 15
@@ -46,11 +46,11 @@ chcp 65001
 
 | 子库 | 位置 | 当前 |
 | --- | --- | --- |
-| 文献与方法论 | `kb/literature/` | 190 条；A–K 均有条目；支持 user/inbox/github |
+| 文献与方法论 | `kb/literature/` | 236 条；A–K 均有条目；新增 2023–2026 curated 文献和 2024+ 回填草稿 |
 | 算法与组件参数 | `kb/ciphers/` | 42 个算法、S 盒/变体/部分测试向量 |
 | 标准/规范 | `kb/standards/standards.yaml` | 38 条（FIPS/GB/ISO/RFC/3GPP/eSTREAM/设计规范） |
 | 最佳攻击基准 | `kb/benchmarks/collected.yaml` | 136 条；81 条已核验 |
-| 自动化代码模板 | `kb/code/templates.yaml` | 26 条（CryptoSMT/CLAASP/PySAT/Datasette/Zotero/AlphaEvolve/URCA 等） |
+| 自动化代码模板 | `kb/code/templates.yaml` | 30 条（新增 CASCADA/OCP/AI Scientist v2/PaperBench 等） |
 | 任务看板 | `kb/tasks.yaml` | 122 项 |
 
 ### 3.2 参考算法实现
@@ -258,7 +258,7 @@ symagent/
 │  │  ├─ inbox.yaml              # ePrint 自动采集草稿
 │  │  └─ github.yaml             # GitHub 仓库候选
 │  ├─ benchmarks/collected.yaml  # 136 条攻击记录
-│  ├─ code/templates.yaml        # 26 个代码/工具模板
+│  ├─ code/templates.yaml        # 30 个代码/工具模板
 │  └─ tasks.yaml                 # 122 项任务
 ├─ src/symagent/
 │  ├─ ciphers/                   # AES/DES/SM4/SPECK/SIMON/PRESENT/TEA/XTEA/Hash
@@ -294,7 +294,8 @@ symagent/
 | `docs/test-vectors.md` | 48 组测试向量 |
 | `docs/engine-comparison.md` | SAT vs CP-SAT 交叉验证与性能对比 |
 | `docs/linear-search.md` | PRESENT 线性特征搜索方法/结果 |
-| `docs/kb-update.md` | 手动加论文、官方 API 自动更新、定时任务 |
+| `docs/kb-update.md` | 手动加论文、官方 API 自动更新、历史回填、定时任务 |
+| `docs/kb-coverage.md` | `symagent coverage` 生成的年度/方向覆盖与近年缺口报告 |
 | `docs/frontier.md` | `symagent frontier` 生成的最新方向文献雷达 |
 | `docs/frontier-notes.md` | 对 2026 前沿的解读、重复风险与差异化建议 |
 | `docs/exploration-plan.md` | 跨方向迁移假设、KB 空白、在线风险与 pilot 结果 |
@@ -337,6 +338,8 @@ chcp 65001
 .\scripts\dev.ps1 ingest --prune
 .\scripts\dev.ps1 update --limit 10 --ingest
 .\scripts\dev.ps1 update --source all --query "GIFT differential cryptanalysis" --dry-run
+.\scripts\dev.ps1 literature-backfill --start-year 2024 --end-year 2026 --prune --ingest
+.\scripts\dev.ps1 coverage --out docs/kb-coverage.md
 .\scripts\dev.ps1 frontier --since 2025-01-01 --limit 5
 .\scripts\dev.ps1 explore --live --limit 12 --run-pilot 1
 .\scripts\dev.ps1 loop --limit 20 --run-pilots 1 --hybrid

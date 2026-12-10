@@ -1,0 +1,113 @@
+{% extends "base.html" %}
+{% block title %}{{ platform_name }} · 文献覆盖{% endblock %}
+{% block content %}
+<h1>文献覆盖与近年缺口</h1>
+<p class="muted">
+  统计窗口 {{ report.start_year }}–{{ report.end_year }}，
+  {% if report.include_benchmark %}包含{% else %}不含{% endif %} <code>benchmark-source</code>。
+  这里只统计知识库条目，不代表已经读完或核验原文。
+</p>
+
+<div class="grid cols-4">
+  <div class="card stat"><div class="value">{{ report.total_papers }}</div><div class="label">文献总数</div></div>
+  <div class="card stat"><div class="value">{{ report.recent_papers }}</div><div class="label">窗口内条目</div><div class="hint">{{ (report.recent_share * 100) | round(1) }}%</div></div>
+  <div class="card stat"><div class="value">{{ report.gaps.missing_subcategories | length }}</div><div class="label">近年缺口子类</div><div class="hint">有历史条目、窗口内为 0</div></div>
+  <div class="card stat"><div class="value">{{ report.status.get('indexed', 0) }}</div><div class="label">indexed 条目</div><div class="hint">仍有草稿/种子条目</div></div>
+</div>
+
+<div class="card" style="margin-top:14px">
+  <form method="get" class="inline-form">
+    <label>起始年 <input name="start_year" type="number" min="1990" max="2100" value="{{ report.start_year }}"></label>
+    <label>结束年 <input name="end_year" type="number" min="1990" max="2100" value="{{ report.end_year }}"></label>
+    <label><input name="include_benchmark" value="1" type="checkbox" {% if report.include_benchmark %}checked{% endif %}> 包含 benchmark-source</label>
+    <button type="submit">刷新</button>
+  </form>
+</div>
+
+<h2>年度分布</h2>
+<div class="table-wrap">
+  <table>
+    <thead><tr><th>年份</th><th>全部</th><th>其中基准</th><th>非基准</th><th>判断</th></tr></thead>
+    <tbody>
+    {% set thin_years = report.gaps.thin_years | map(attribute='year') | list %}
+    {% for row in report.years %}
+      <tr>
+        <td>{{ row.year }}</td>
+        <td>{{ row.count }}</td>
+        <td>{{ row.benchmark }}</td>
+        <td>{{ row.curated }}</td>
+        <td><span class="badge {{ 'warn' if row.year in thin_years else 'good' }}">{{ '偏少' if row.year in thin_years else '正常' }}</span></td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+
+<h2>方向分布</h2>
+<div class="table-wrap">
+  <table>
+    <thead>
+      <tr>
+        <th>类别</th><th>名称</th>
+        {% for row in report.years %}<th>{{ row.year }}</th>{% endfor %}
+        <th>合计</th><th>最近年份</th>
+      </tr>
+    </thead>
+    <tbody>
+    {% for row in report.categories %}
+      <tr>
+        <td><code>{{ row.category }}</code></td>
+        <td>{{ row.label }}</td>
+        {% for year in report.years %}<td>{{ row.years.get(year.year | string, 0) }}</td>{% endfor %}
+        <td>{{ row.recent }}</td>
+        <td>{{ row.latest_year or '-' }}</td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+
+<h2>近年缺口（有历史条目、窗口内为 0）</h2>
+{% if report.gaps.missing_subcategories %}
+<div class="table-wrap">
+  <table>
+    <thead><tr><th>类别</th><th>子类</th><th>方向</th><th>历史条目</th><th>最近年份</th></tr></thead>
+    <tbody>
+    {% for row in report.gaps.missing_subcategories %}
+      <tr>
+        <td><code>{{ row.category }}</code></td>
+        <td>{{ row.subcategory }}</td>
+        <td>{{ row.label }}</td>
+        <td>{{ row.historical_count }}</td>
+        <td>{{ row.latest_year or '-' }}</td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+<p class="muted">这些方向应优先补充 2024 年以后的论文或方法记录；补录后重新运行 <code>symagent ingest --prune</code> 与 <code>symagent validate</code>。</p>
+{% else %}
+<div class="card"><p>未发现结构性缺口。</p></div>
+{% endif %}
+
+<h2>窗口内子类分布</h2>
+<div class="table-wrap">
+  <table>
+    <thead><tr><th>类别</th><th>子类</th><th>方向</th><th>条目</th><th>最近年份</th></tr></thead>
+    <tbody>
+    {% for row in report.subcategories %}
+      <tr>
+        <td><code>{{ row.category }}</code></td>
+        <td>{{ row.subcategory }}</td>
+        <td>{{ row.label }}</td>
+        <td>{{ row.count }}</td>
+        <td>{{ row.latest_year or '-' }}</td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+
+<h2>可直接引用的 Markdown</h2>
+<div class="card"><pre>{{ markdown }}</pre></div>
+{% endblock %}

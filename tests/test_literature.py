@@ -33,6 +33,7 @@ def test_crypto_domain_filter():
 def test_since_filter():
     entries = [{"year": 2024}, {"year": 2025}, {"year": 2026}, {"year": None}]
     assert [e["year"] for e in literature._filter_since(entries, "2025-01-01")] == [2025, 2026]
+    assert [e["year"] for e in literature._filter_until(entries, "2025-12-31")] == [2024, 2025]
 
 
 def test_query_relevance_drops_single_generic_word():
@@ -116,3 +117,40 @@ def test_add_paper_and_dedupe(tmp_path, monkeypatch):
 
     with pytest.raises(ValueError):
         literature.add_paper(title="Another Paper", url="https://example.org/paper")
+
+
+def test_prune_draft_duplicates_keeps_unique_drafts(tmp_path, monkeypatch):
+    monkeypatch.setattr(literature, "LIT_DIR", tmp_path)
+    monkeypatch.setattr(literature, "USER_PATH", tmp_path / "user.yaml")
+    monkeypatch.setattr(literature, "INBOX_PATH", tmp_path / "inbox.yaml")
+    monkeypatch.setattr(literature, "GITHUB_PATH", tmp_path / "github.yaml")
+
+    literature.add_paper(title="Authoritative Paper", year=2024, url="https://example.org/a")
+    literature._write_papers(
+        tmp_path / "inbox.yaml",
+        [
+            {"slug": "draft-a", "title": "Authoritative Paper", "year": 2024, "url": ""},
+            {"slug": "draft-b", "title": "Unique Draft", "year": 2025, "url": "https://example.org/b"},
+        ],
+    )
+    report = literature.prune_draft_duplicates()
+    assert report["removed"] == 1
+    assert report["removed_slugs"] == ["draft-a"]
+    kept = literature._load_papers(tmp_path / "inbox.yaml")
+    assert [p["slug"] for p in kept] == ["draft-b"]
+
+
+def test_backfill_uses_full_source_set_and_window(tmp_path, monkeypatch):
+    captured = {}
+
+    def fake_auto_update(**kwargs):
+        captured.update(kwargs)
+        return {"added": {}, "errors": []}
+
+    monkeypatch.setattr(literature, "auto_update", fake_auto_update)
+    report = literature.backfill(start_year=2024, end_year=2025, dry_run=True)
+    assert "dblp" in captured["sources"]
+    assert captured["since"] == "2024-01-01"
+    assert captured["until"] == "2025-12-31"
+    assert captured["dry_run"] is True
+    assert report["backfill"] == {"start_year": 2024, "end_year": 2025}
