@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% block title %}{{ platform_name }} · 差分挑战{% endblock %}
+{% block content %}
+<h1>差分区分器挑战</h1>
+<p class="muted">
+  当前只支持 GIFT-64 reduced rounds。挑战使用隐藏密钥 oracle，提交输入/输出差分后在新明文上采样，
+  用 Wilson 95% 下界判断是否超过阈值。它是本地教学/研究游戏，不是生产安全服务，也不等于完整密钥恢复。
+</p>
+
+<div class="card">
+  <form method="post" action="{{ url_for('game_start_page') }}" class="inline-form">
+    <label>轮数 <input name="rounds" type="number" min="1" max="12" value="4"></label>
+    <label>阈值 log2 <input name="threshold" placeholder="缺省 -4*rounds"></label>
+    <label>查询预算 <input name="budget" type="number" min="0" max="100000" value="2000"></label>
+    <label>验证样本 <input name="samples" type="number" min="1000" max="500000" value="30000"></label>
+    <button type="submit">创建挑战</button>
+  </form>
+</div>
+
+<div class="table-wrap" style="margin-top:14px">
+  <table>
+    <thead><tr><th>#</th><th>算法/轮数</th><th>状态</th><th>查询</th><th>阈值</th><th>估计</th><th>95% 下界</th><th>输入/输出差分</th></tr></thead>
+    <tbody>
+    {% for item in sessions %}
+      <tr>
+        <td>{{ item.id }}</td>
+        <td>{{ item.cipher }} / {{ item.rounds }}</td>
+        <td><span class="badge {{ 'good' if item.status == 'won' else ('warn' if item.status == 'lost' else '') }}">{{ item.status }}</span></td>
+        <td>{{ item.queries_used }}/{{ item.query_budget }}</td>
+        <td>2^({{ item.threshold_log2 }})</td>
+        <td>{{ ('2^(' ~ item.estimate_log2 ~ ')') if item.estimate_log2 is not none else '-' }}</td>
+        <td>{{ ('2^(' ~ item.ci_low_log2 ~ ')') if item.ci_low_log2 is not none else '-' }}</td>
+        <td><code>{{ item.input_diff or '-' }}</code> / <code>{{ item.output_diff or '-' }}</code></td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+
+{% if not sessions %}
+<div class="card"><p>还没有挑战。创建后使用 CLI 查询/提交：</p>
+<pre>symagent game-query &lt;id&gt; 0000000000000000
+symagent game-submit &lt;id&gt; --input-diff ... --output-diff ... --samples 30000</pre>
+</div>
+{% endif %}
+
+<h2>Agent 工具</h2>
+<pre>start_game({"rounds": 4, "threshold_log2": -16})
+game_query({"session": "1", "plaintext": "0000000000000000"})
+game_submit({"session": "1", "input_diff": "...", "output_diff": "..."})</pre>
+{% endblock %}

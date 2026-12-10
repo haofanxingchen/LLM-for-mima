@@ -284,6 +284,28 @@ CREATE INDEX IF NOT EXISTS idx_llm_usage_created ON llm_usage(created_at);
 CREATE INDEX IF NOT EXISTS idx_memory_cipher ON research_memory(cipher_slug, method, status);
 CREATE INDEX IF NOT EXISTS idx_memory_kind ON research_memory(kind, status);
 
+-- Local differential-distinguisher game sessions.  The key is stored locally
+-- for the demo oracle; this is not a production security boundary.
+CREATE TABLE IF NOT EXISTS game_sessions (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    cipher TEXT NOT NULL,
+    rounds INTEGER NOT NULL,
+    key_hex TEXT,
+    query_budget INTEGER DEFAULT 2000,
+    queries_used INTEGER DEFAULT 0,
+    threshold_log2 REAL,
+    samples INTEGER DEFAULT 30000,
+    status TEXT DEFAULT 'open',
+    input_diff TEXT,
+    output_diff TEXT,
+    estimate_log2 REAL,
+    ci_low_log2 REAL,
+    result_json TEXT,
+    created_at TEXT DEFAULT CURRENT_TIMESTAMP,
+    finished_at TEXT
+);
+CREATE INDEX IF NOT EXISTS idx_game_status ON game_sessions(status, created_at);
+
 -- Unified full-text index.  trigram tokenizer supports substring search and CJK
 -- (for queries of at least 3 characters); short queries fall back to LIKE.
 CREATE VIRTUAL TABLE IF NOT EXISTS search_docs USING fts5(

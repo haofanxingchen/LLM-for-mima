@@ -46,6 +46,7 @@ INDEX_NAMES = [
     "idx_llm_usage_created",
     "idx_memory_cipher",
     "idx_memory_kind",
+    "idx_game_status",
 ]
 
 COUNT_TABLES = [
@@ -62,6 +63,7 @@ COUNT_TABLES = [
     "evidence",
     "llm_usage",
     "research_memory",
+    "game_sessions",
     "tasks",
     "test_vectors",
 ]

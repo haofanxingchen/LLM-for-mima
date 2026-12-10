@@ -6,7 +6,7 @@ import sys
 from pathlib import Path
 from typing import Any, Dict, Optional
 
-from . import autonomy, campaign, capabilities, contracts, coverage, db_audit, evals, evidence, explore, frontier, graph, health, kb, kb_extract, literature, memory, novelty, plans, review, scorecard, usage
+from . import autonomy, campaign, capabilities, contracts, coverage, db_audit, evals, evidence, explore, frontier, game, graph, health, kb, kb_extract, literature, memory, novelty, plans, review, scorecard, usage
 from .analysis.registry import methods, run_search
 from .ciphers import create_cipher, supported
 from .config import DB_PATH, ROOT, load_config
@@ -1138,6 +1138,79 @@ def cmd_agent_eval(args: argparse.Namespace) -> int:
     return 0 if combined.get("ok") else 1
 
 
+def cmd_game_start(args: argparse.Namespace) -> int:
+    conn = _conn()
+    try:
+        result = game.start(
+            conn, cipher=args.cipher, rounds=args.rounds,
+            threshold_log2=args.threshold, query_budget=args.budget,
+            samples=args.samples, key_hex=args.key,
+        )
+    except ValueError as exc:
+        print(f"error: {exc}", file=sys.stderr)
+        return 1
+    if args.json:
+        print(json.dumps(result, ensure_ascii=False, indent=2))
+    else:
+        print(game.to_markdown(result))
+        print(f"\nquery: symagent game-query {result['id']} <plaintext_hex>")
+        print(f"submit: symagent game-submit {result['id']} --input-diff ... --output-diff ...")
+    return 0
+
+
+def cmd_game_query(args: argparse.Namespace) -> int:
+    conn = _conn()
+    try:
+        result = game.query_oracle(conn, args.session, args.plaintext)
+    except ValueError as exc:
+        print(f"error: {exc}", file=sys.stderr)
+        return 1
+    print(json.dumps(result, ensure_ascii=False, indent=2))
+    return 0
+
+
+def cmd_game_submit(args: argparse.Namespace) -> int:
+    conn = _conn()
+    try:
+        result = game.submit(
+            conn, args.session, args.input_diff, args.output_diff,
+            samples=args.samples, seed=args.seed,
+        )
+    except ValueError as exc:
+        print(f"error: {exc}", file=sys.stderr)
+        return 1
+    if args.json:
+        print(json.dumps(result, ensure_ascii=False, indent=2))
+    else:
+        print(game.to_markdown(result))
+        print(f"\nwon={result['won']} estimate=2^({result['estimate_log2']}) "
+              f"ci_low=2^({result['ci_low_log2']})")
+    return 0 if result.get("won") else 2
+
+
+def cmd_game_list(args: argparse.Namespace) -> int:
+    rows = game.list_sessions(_conn(), limit=args.limit, status=args.status)
+    if args.json:
+        print(json.dumps(rows, ensure_ascii=False, indent=2))
+        return 0
+    print(f"{'id':>4} {'cipher':8} {'rounds':>6} {'status':8} {'queries':>8} {'threshold':>10} {'estimate':>10}")
+    print("-" * 70)
+    for row in rows:
+        print(f"{row['id']:>4} {row['cipher']:8} {row['rounds']:>6} {row['status']:8} "
+              f"{str(row.get('queries_used')) + '/' + str(row.get('query_budget')):>8} "
+              f"{str(row.get('threshold_log2')):>10} {str(row.get('estimate_log2') or '-'):>10}")
+    return 0
+
+
+def cmd_game_show(args: argparse.Namespace) -> int:
+    row = game.get_session(_conn(), args.session)
+    if not row:
+        print("error: game session not found", file=sys.stderr)
+        return 1
+    print(json.dumps(row, ensure_ascii=False, indent=2) if args.json else game.to_markdown(row))
+    return 0
+
+
 def cmd_context(args: argparse.Namespace) -> int:
     conn = _conn()
     pack = context_lib.build(
@@ -2062,6 +2135,42 @@ def build_parser() -> argparse.ArgumentParser:
     ae.add_argument("--out", default=None, help="写入 Markdown 报告")
     ae.add_argument("--json-out", default=None, help="写入 JSON 结果")
     ae.set_defaults(func=cmd_agent_eval)
+
+    gs = sub.add_parser("game-start", help="启动 GIFT-64 差分区分器挑战（本地 oracle）")
+    gs.add_argument("--cipher", default="gift")
+    gs.add_argument("--rounds", type=int, default=4)
+    gs.add_argument("--threshold", type=float, default=None,
+                    help="胜率阈值 log2，例如 -16；缺省 -4*rounds")
+    gs.add_argument("--budget", type=int, default=2000, help="oracle 查询预算")
+    gs.add_argument("--samples", type=int, default=30000)
+    gs.add_argument("--key", default=None, help="仅用于可复现测试的固定 16 字节 hex key")
+    gs.add_argument("--json", action="store_true")
+    gs.set_defaults(func=cmd_game_start)
+
+    gq = sub.add_parser("game-query", help="向差分挑战 oracle 查询一个明文")
+    gq.add_argument("session")
+    gq.add_argument("plaintext")
+    gq.set_defaults(func=cmd_game_query)
+
+    gsubmit = sub.add_parser("game-submit", help="提交输入/输出差分并做统计验证")
+    gsubmit.add_argument("session")
+    gsubmit.add_argument("--input-diff", required=True)
+    gsubmit.add_argument("--output-diff", required=True)
+    gsubmit.add_argument("--samples", type=int, default=None)
+    gsubmit.add_argument("--seed", type=int, default=None)
+    gsubmit.add_argument("--json", action="store_true")
+    gsubmit.set_defaults(func=cmd_game_submit)
+
+    gl = sub.add_parser("game-list", help="列出差分挑战会话")
+    gl.add_argument("--status", default=None, choices=["open", "won", "lost"])
+    gl.add_argument("--limit", type=int, default=20)
+    gl.add_argument("--json", action="store_true")
+    gl.set_defaults(func=cmd_game_list)
+
+    gshow = sub.add_parser("game-show", help="查看差分挑战会话")
+    gshow.add_argument("session")
+    gshow.add_argument("--json", action="store_true")
+    gshow.set_defaults(func=cmd_game_show)
 
     ctx = sub.add_parser("context", help="为 LLM 生成预算受限的研究上下文包")
     ctx.add_argument("--cipher", default=None)

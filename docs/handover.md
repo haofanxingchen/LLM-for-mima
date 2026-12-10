@@ -29,13 +29,14 @@ verified vectors 112
 
 backends: 5/17 available, 5 implemented
 validate: 0 errors, 2 warnings
-db-audit: integrity=ok fts=598/598 dup_titles=0 indexes=23/23
+db-audit: integrity=ok fts=598/598 dup_titles=0 indexes=24/24
 evidence: 113
 memory: 59 active / 14 retired（result/lesson/decision）
 graph: 686 nodes / 542 edges / 164 isolated
 gap flags: no_platform_experiment 37, no_capability 37, missing_probability 29
 scorecard: 68.72/100（KB 68.09 / 证据 73.21 / 广度 47.62 / LLM 核心 100）
 agent-eval: offline 8/8; live 4/4（DeepSeek deepseek-chat，2026-12-10）
+game: GIFT-64 4 轮差分挑战，已知特征 estimate=2^-11.55, lower=2^-12.43, threshold=2^-16, won
 latest experiment: #57 sm4-differential-hull-... 5 轮单 trail 下界 2^-12（hull 基础设施，非新攻击）
 ```
 
@@ -266,7 +267,7 @@ Best-of-N：`campaign-branch` 生成多个候选分支；失败自动尝试下�
 ### 3.5 交互层
 
 - **CLI**：`symagent`（见第 5 节）
-- **Web**：Flask 面板 `/`、`/ciphers`、`/standards`、`/literature`、`/coverage`、`/research`、`/candidates`、`/eval`、`/scorecard`、`/db-audit`、`/validation`、`/benchmarks`、`/experiments`、`/plans`、`/evidence`、`/evidence/<id>`、`/usage`、`/tasks`、`/search`、`/plan`
+- **Web**：Flask 面板 `/`、`/ciphers`、`/standards`、`/literature`、`/coverage`、`/research`、`/candidates`、`/eval`、`/games`、`/scorecard`、`/db-audit`、`/validation`、`/benchmarks`、`/experiments`、`/plans`、`/evidence`、`/evidence/<id>`、`/usage`、`/tasks`、`/search`、`/plan`
 - **FTS5 检索**：`search_docs` 虚表，trigram + LIKE 回退
 - **Datasette**：`symagent datasette`，SQL 探索/facets/CSV
 - **MCP**：`symagent mcp`，供 OpenCode/Codex 调用
@@ -285,6 +286,7 @@ Best-of-N：`campaign-branch` 生成多个候选分支；失败自动尝试下�
 | 中英检索 | `kb/terms.yaml` + `kb.search` | `symagent find "差分"` | 术语别名扩展，中文查询召回英文文献 |
 | 评分卡 | `scorecard.py` | `symagent scorecard` | KB/证据/广度/LLM 核心四维就绪度 |
 | Agent 评测 | `evals.py` | `symagent agent-eval` | 8 项离线检查 + 4 个真实 LLM 任务；内存 DB 隔离 |
+| 差分挑战 | `game.py` | `symagent game-start/query/submit` | GIFT-64 hidden-key oracle + Wilson 统计验证；本地游戏 |
 
 关键集成：
 
@@ -361,6 +363,7 @@ symagent/
 | `docs/agent-evaluation.md` | Agent 评测：离线/真实 LLM 任务、评分、实测发现与局限 |
 | `docs/agent-eval-offline.md` | 8/8 离线评测报告（生成） |
 | `docs/agent-eval-live.md` | 4/4 真实 LLM 评测报告（生成） |
+| `docs/differential-game.md` | GIFT-64 差分挑战：协议、命令、实测、安全边界、与 CryptanalysisBench 差距 |
 | `docs/research-gaps.md` | 缺口雷达（`symagent gaps` 生成） |
 | `docs/knowledge-graph-snapshot.md` | 图谱统计快照（`symagent graph --out` 生成） |
 | `docs/plan-coverage.md` | 老师 PDF 任务逐项覆盖对照 |
@@ -415,6 +418,9 @@ chcp 65001
 .\scripts\dev.ps1 scorecard --out docs\scorecard.md
 .\scripts\dev.ps1 agent-eval --suite offline
 .\scripts\dev.ps1 agent-eval --suite live --limit 2
+.\scripts\dev.ps1 game-start --rounds 4 --threshold -16
+.\scripts\dev.ps1 game-query <id> 0000000000000000
+.\scripts\dev.ps1 game-submit <id> --input-diff ... --output-diff ... --samples 30000
 .\scripts\dev.ps1 kb-candidates --promote <id> --reason "..."
 .\scripts\dev.ps1 db-audit        # DB 完整性/重复/孤儿/FTS/索引审计
 .\scripts\dev.ps1 db-backup       # 在线备份 SQLite
@@ -641,7 +647,7 @@ docs/related-platforms.md
 3. **文献抽取升级**：从摘要级升级到 PDF 全文分段；`kb-candidates --promote/--reject` 已可用，下一步加批量审核与去重；
 4. **ARX 精确 SAT/MILP 模型**：在现有模加差分概率 + beam search 基线上做最优搜索；
 5. **MILP 凸包 + OR-Tools**：在已有 CP-SAT 基础上补 MILP 凸包，做 PRESENT/AES 活跃 S 盒；
-6. **CryptanalysisBench 安全游戏适配**：先做 TKR/IND-CPA 的最小 game controller；
+6. **CryptanalysisBench 安全游戏适配**：已做 GIFT-64 差分区分器挑战（`game.py`）；下一步做 TKR/IND-CPA 的最小 game controller；
 7. **AlphaEvolve 式生成-评分-进化循环**：生成候选区分器程序 → 平台评分 → 保留最优；
 8. **多智能体角色分工**：literature scout / critic / writer，与现有 campaign/contract 结合；
 9. **在线智能体长任务**：DeepSeek 已接通，下一步做工具调用长任务与失败恢复；

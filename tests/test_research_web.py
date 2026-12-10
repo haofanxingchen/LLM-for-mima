@@ -57,3 +57,7 @@ def test_candidates_and_eval_pages_render():
     scorecard = client.get("/scorecard")
     assert scorecard.status_code == 200
     assert "研究就绪度评分卡" in scorecard.get_data(as_text=True)
+
+    games = client.get("/games")
+    assert games.status_code == 200
+    assert "差分区分器挑战" in games.get_data(as_text=True)

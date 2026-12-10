@@ -5,7 +5,7 @@ from typing import Any, Dict
 
 from flask import Flask, abort, flash, g, jsonify, redirect, render_template, request, url_for
 
-from .. import campaign as campaign_lib, capabilities, contracts, coverage as coverage_lib, db_audit as db_audit_lib, evidence as evidence_lib, graph as graph_lib, health as health_lib, kb, kb_extract as kb_extract_lib, literature as literature_lib, memory as memory_lib, novelty as novelty_lib, plans as plans_lib, review as review_lib, scorecard as scorecard_lib, usage as usage_lib
+from .. import campaign as campaign_lib, capabilities, contracts, coverage as coverage_lib, db_audit as db_audit_lib, evidence as evidence_lib, game as game_lib, graph as graph_lib, health as health_lib, kb, kb_extract as kb_extract_lib, literature as literature_lib, memory as memory_lib, novelty as novelty_lib, plans as plans_lib, review as review_lib, scorecard as scorecard_lib, usage as usage_lib
 from ..analysis.registry import methods
 from ..config import ROOT, load_config
 from ..db import connect, init_db, jload, query
@@ -659,6 +659,35 @@ def create_app() -> Flask:
         if not path.exists():
             abort(404)
         return render_template("scorecard.html", markdown=path.read_text(encoding="utf-8"))
+
+    @app.route("/games")
+    def games_page():
+        rows = game_lib.list_sessions(get_db(), limit=50)
+        return render_template("games.html", sessions=rows)
+
+    @app.route("/games/start", methods=["POST"])
+    def game_start_page():
+        try:
+            rounds = max(1, min(int(request.form.get("rounds") or 4), 12))
+            budget = max(0, min(int(request.form.get("budget") or 2000), 100000))
+            samples = max(1000, min(int(request.form.get("samples") or 30000), 500000))
+            threshold = request.form.get("threshold")
+            result = game_lib.start(
+                get_db(), rounds=rounds, query_budget=budget, samples=samples,
+                threshold_log2=float(threshold) if threshold else None,
+            )
+            flash(f"挑战 #{result['id']} 已创建：GIFT-64 / {rounds} 轮，阈值 2^{result['threshold_log2']}",
+                  "good")
+        except (ValueError, TypeError) as exc:
+            flash(f"创建失败：{exc}", "warn")
+        return redirect(url_for("games_page"))
+
+    @app.route("/api/games")
+    def api_games():
+        return jsonify(game_lib.list_sessions(
+            get_db(), limit=int(request.args.get("limit", 50)),
+            status=request.args.get("status"),
+        ))
 
     @app.route("/tasks")
     def tasks():

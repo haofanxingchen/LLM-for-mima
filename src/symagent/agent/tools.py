@@ -12,7 +12,7 @@ from typing import Any, Dict, List, Optional
 
 import yaml
 
-from .. import campaign, capabilities, contracts, evidence, frontier, graph, kb, kb_extract, memory, plans
+from .. import campaign, capabilities, contracts, evidence, frontier, game, graph, kb, kb_extract, memory, plans
 from ..analysis.registry import run_search
 from ..config import KB_DIR, WORKSPACE_DIR, sandbox_env
 from ..research import context as context_lib
@@ -127,6 +127,55 @@ TOOL_SCHEMAS: List[Dict[str, Any]] = [
                     "engine": {"type": "string", "enum": ["auto", "llm", "heuristic"], "default": "auto"},
                     "apply": {"type": "boolean", "default": False, "description": "write candidates.yaml (still unverified)"},
                 },
+            },
+        },
+    },
+    {
+        "type": "function",
+        "function": {
+            "name": "start_game",
+            "description": "Start a local GIFT-64 differential-distinguisher challenge. The oracle hides the key; submit an input/output difference for statistical verification.",
+            "parameters": {
+                "type": "object",
+                "properties": {
+                    "cipher": {"type": "string", "enum": ["gift"], "default": "gift"},
+                    "rounds": {"type": "integer", "default": 4},
+                    "threshold_log2": {"type": "number", "description": "e.g. -16; default -4*rounds"},
+                    "query_budget": {"type": "integer", "default": 2000},
+                    "samples": {"type": "integer", "default": 30000},
+                },
+            },
+        },
+    },
+    {
+        "type": "function",
+        "function": {
+            "name": "game_query",
+            "description": "Query the reduced-round GIFT-64 challenge oracle with one chosen plaintext (16 hex chars).",
+            "parameters": {
+                "type": "object",
+                "properties": {
+                    "session": {"type": "string"},
+                    "plaintext": {"type": "string", "description": "16 hex chars"},
+                },
+                "required": ["session", "plaintext"],
+            },
+        },
+    },
+    {
+        "type": "function",
+        "function": {
+            "name": "game_submit",
+            "description": "Submit input/output differential for the challenge; verifier samples fresh plaintexts and checks the Wilson 95% lower bound against the threshold.",
+            "parameters": {
+                "type": "object",
+                "properties": {
+                    "session": {"type": "string"},
+                    "input_diff": {"type": "string"},
+                    "output_diff": {"type": "string"},
+                    "samples": {"type": "integer", "default": 30000},
+                },
+                "required": ["session", "input_diff", "output_diff"],
             },
         },
     },
@@ -613,6 +662,37 @@ def execute_tool(name: str, arguments: Dict[str, Any], ctx: ToolContext) -> Dict
                 "markdown": (result.get("markdown") or "")[:12000],
             },
         }
+    if name == "start_game":
+        try:
+            result = game.start(
+                ctx.conn,
+                cipher=arguments.get("cipher", "gift"),
+                rounds=int(arguments.get("rounds", 4)),
+                threshold_log2=arguments.get("threshold_log2"),
+                query_budget=int(arguments.get("query_budget", 2000)),
+                samples=int(arguments.get("samples", 30000)),
+            )
+            return {"ok": True, "result": result}
+        except ValueError as exc:
+            return {"ok": False, "result": str(exc)}
+    if name == "game_query":
+        try:
+            result = game.query_oracle(
+                ctx.conn, str(arguments["session"]), str(arguments["plaintext"])
+            )
+            return {"ok": True, "result": result}
+        except ValueError as exc:
+            return {"ok": False, "result": str(exc)}
+    if name == "game_submit":
+        try:
+            result = game.submit(
+                ctx.conn, str(arguments["session"]),
+                str(arguments["input_diff"]), str(arguments["output_diff"]),
+                samples=int(arguments.get("samples", 30000)),
+            )
+            return {"ok": bool(result.get("won")), "result": result}
+        except ValueError as exc:
+            return {"ok": False, "result": str(exc)}
     if name == "search_differential":
         result = run_search(
             arguments.get("cipher", "present"),

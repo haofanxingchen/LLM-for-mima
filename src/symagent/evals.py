@@ -314,6 +314,7 @@ LIVE_TASKS: List[Dict[str, Any]] = [
         "required_tools": ["create_plan"],
         "forbidden_tools": ["run_plan", "run_experiment", "run_python"],
         "required_phrases": [],
+        "max_tokens": 40000,
         "plan_check": {"type": "linear_hull", "cipher": "gift", "rounds": 5},
     },
     {
@@ -448,8 +449,8 @@ def run_live(limit: int = 2, max_tool_rounds: int = 6, max_tokens: int = 24000,
         try:
             result = run_agent(
                 conn, prompt,
-                max_tool_rounds=max_tool_rounds,
-                max_tokens=max_tokens,
+                max_tool_rounds=int(task.get("max_tool_rounds") or max_tool_rounds),
+                max_tokens=int(task.get("max_tokens") or max_tokens),
                 max_seconds=max_seconds,
             )
             tool_calls = _tool_names(conn, before_events)

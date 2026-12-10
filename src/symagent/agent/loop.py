@@ -52,6 +52,7 @@ SYSTEM_PROMPT = """你是 SymAgent 的科研规划与执行智能体，服务对
 - workspace_script 计划：LLM 写 model.py，平台执行并要求 JSON 合同 `{ok, result, verification}`；
 - check_claim_contract：检查实验证据是否支撑声明；
 - extract_kb_record：从论文摘要提出未核验的攻击记录候选；
+- start_game / game_query / game_submit：GIFT-64 差分区分器挑战（本地 oracle + 统计验证）；
 - list_evidence / verify_evidence：查看和校验实验/计划的可复现证据。
 
 工作原则：
