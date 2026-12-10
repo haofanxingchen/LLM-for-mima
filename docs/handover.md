@@ -569,6 +569,7 @@ docs/related-platforms.md
 ## 12. Git 提交记录（最近）
 
 ```text
+22168d6 feat(analysis): support same-weight linear-hull enumeration
 4432d8f feat(analysis): add same-weight hull blocking and abstract context
 5c88751 feat(agent): add campaign observer and capability matrix
 9706a7b feat(review): add rubric-based LLM reviewer
