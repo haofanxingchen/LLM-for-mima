@@ -6,7 +6,7 @@ import sys
 from pathlib import Path
 from typing import Any, Dict, Optional
 
-from . import autonomy, campaign, evidence, explore, frontier, kb, literature, novelty, plans, usage
+from . import autonomy, campaign, evidence, explore, frontier, kb, literature, novelty, plans, review, usage
 from .analysis.registry import methods, run_search
 from .ciphers import create_cipher, supported
 from .config import DB_PATH, ROOT, load_config
@@ -1028,6 +1028,18 @@ def cmd_campaign_run(args: argparse.Namespace) -> int:
     return 0 if result.get("ok") else 2
 
 
+def cmd_review(args: argparse.Namespace) -> int:
+    conn = _conn()
+    try:
+        result = review.review_experiment(conn, args.ident, timeout=args.timeout,
+                                          budget_tokens=args.max_tokens)
+    except ValueError as exc:
+        print(str(exc))
+        return 2
+    print(json.dumps(result, ensure_ascii=False, indent=2))
+    return 0 if result.get("ok") else 2
+
+
 def cmd_novelty(args: argparse.Namespace) -> int:
     conn = _conn()
     try:
@@ -1559,6 +1571,12 @@ def build_parser() -> argparse.ArgumentParser:
     nr.add_argument("--note", required=True)
     nr.add_argument("--reviewer", default="manual")
     nr.set_defaults(func=cmd_novelty_review)
+
+    rv = sub.add_parser("review", help="用固定 rubric 对实验做 LLM 审稿")
+    rv.add_argument("ident")
+    rv.add_argument("--timeout", type=float, default=180.0)
+    rv.add_argument("--max-tokens", type=int, default=5000)
+    rv.set_defaults(func=cmd_review)
 
     sub.add_parser("verify", help="用测试向量校验参考实现").set_defaults(func=cmd_verify)
 

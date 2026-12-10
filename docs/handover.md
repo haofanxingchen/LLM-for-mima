@@ -23,7 +23,7 @@ papers         190
 attacks        136
 code_templates 26
 test_vectors   48
-tasks          116
+tasks          117
 verified ciphers 15
 verified vectors 48
 
@@ -51,7 +51,7 @@ chcp 65001
 | 标准/规范 | `kb/standards/standards.yaml` | 38 条（FIPS/GB/ISO/RFC/3GPP/eSTREAM/设计规范） |
 | 最佳攻击基准 | `kb/benchmarks/collected.yaml` | 136 条；81 条已核验 |
 | 自动化代码模板 | `kb/code/templates.yaml` | 26 条（CryptoSMT/CLAASP/PySAT/Datasette/Zotero/AlphaEvolve/URCA 等） |
-| 任务看板 | `kb/tasks.yaml` | 116 项 |
+| 任务看板 | `kb/tasks.yaml` | 117 项 |
 
 ### 3.2 参考算法实现
 
@@ -190,6 +190,13 @@ PRESENT 4 轮 linear-hull: medium（命中 2024 PRESENT 线性密钥恢复）
 #22 PRESENT 4 轮 linear-hull: covered
 ```
 
+LLM rubric 审稿：
+
+```text
+#49 SM4 5 轮: verdict=revise, soundness=3, reproducibility=3, novelty=1
+结论：差分特征基线，非 hull/密钥恢复；不能写首次/新颖。
+```
+
 结论：当前候选只能写平台复现/基线/方法验证，不能写“新攻击/首次”。
 
 ### 3.4.1 LLM + KB Campaign
@@ -240,7 +247,7 @@ symagent/
 │  │  └─ github.yaml             # GitHub 仓库候选
 │  ├─ benchmarks/collected.yaml  # 136 条攻击记录
 │  ├─ code/templates.yaml        # 26 个代码/工具模板
-│  └─ tasks.yaml                 # 116 项任务
+│  └─ tasks.yaml                 # 117 项任务
 ├─ src/symagent/
 │  ├─ ciphers/                   # AES/DES/SM4/SPECK/SIMON/PRESENT/TEA/XTEA/Hash
 │  ├─ literature.py              # 用户加论文 + ePrint/GitHub 自动更新
@@ -291,6 +298,7 @@ symagent/
 | `docs/experiments-summary.md` | 由数据库生成的实验最佳结果汇总 |
 | `docs/novelty.md` | 多源重复风险扫描、风险标签与人工核对清单 |
 | `docs/campaigns.md` | LLM+KB campaign、reflection、partial 语义与自主执行边界 |
+| `docs/review.md` | rubric LLM 审稿、五项评分与审稿证据 |
 | `docs/results-summary.md` | 可写成果、不可声称结论、论文题目建议 |
 | `docs/related-platforms.md` | 同方向平台/成果对比 |
 | `docs/integrations.md` | Datasette/Zotero/arxiv/CLAASP 接入 |
@@ -345,6 +353,7 @@ chcp 65001
 .\scripts\dev.ps1 experiment-replay 31
 .\scripts\dev.ps1 experiment-reproduce 35
 .\scripts\dev.ps1 novelty 37 --since 2022-01-01
+.\scripts\dev.ps1 review 49
 .\scripts\dev.ps1 evidence-export --out data\exports\evidence-manifest.json
 .\scripts\dev.ps1 gpu
 .\scripts\dev.ps1 sample --cipher gift --rounds 4 --input-diff 0000f60000000000 --output-diff 4400220010000000 --samples 1000000 --record
