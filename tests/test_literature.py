@@ -140,6 +140,42 @@ def test_prune_draft_duplicates_keeps_unique_drafts(tmp_path, monkeypatch):
     assert [p["slug"] for p in kept] == ["draft-b"]
 
 
+def test_paper_enrichment_is_dry_run_then_writes_overrides(tmp_path, monkeypatch):
+    from symagent.db import init_db
+
+    conn = init_db(tmp_path / "enrich.sqlite3")
+    conn.execute(
+        "INSERT INTO papers (slug,title,year,category,status) VALUES (?,?,?,?,?)",
+        ("paper-1", "Exact Title", 2024, "1.1", "seed"),
+    )
+    conn.commit()
+    enrichment = tmp_path / "enrichment.yaml"
+    monkeypatch.setattr(literature, "ENRICHMENT_PATH", enrichment)
+    monkeypatch.setattr(
+        literature,
+        "search_crossref",
+        lambda title, limit=5: [{
+            "title": "Exact Title",
+            "url": "https://doi.org/10.1/example",
+            "abstract": "abstract text",
+            "authors": "A. Author",
+            "venue": "Venue",
+        }],
+    )
+    dry = literature.enrich_from_crossref(conn=conn, limit=5, dry_run=True)
+    assert dry["updated"] == 1
+    assert not enrichment.exists()
+    applied = literature.enrich_from_crossref(conn=conn, limit=5, dry_run=False)
+    assert applied["updated"] == 1
+    assert enrichment.exists()
+    import yaml
+
+    data = yaml.safe_load(enrichment.read_text(encoding="utf-8"))
+    assert data["overrides"][0]["slug"] == "paper-1"
+    assert data["overrides"][0]["url"] == "https://doi.org/10.1/example"
+    conn.close()
+
+
 def test_backfill_uses_full_source_set_and_window(tmp_path, monkeypatch):
     captured = {}
 

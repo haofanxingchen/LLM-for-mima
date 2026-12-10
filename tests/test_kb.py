@@ -29,6 +29,41 @@ def test_stats(tmp_path):
     assert s["tasks"] > 0
 
 
+def test_enrichment_overrides_missing_metadata(tmp_path, monkeypatch):
+    import yaml
+
+    lit = tmp_path / "literature"
+    lit.mkdir(parents=True)
+    (lit / "papers.yaml").write_text(
+        yaml.safe_dump(
+            {"papers": [
+                {"slug": "p1", "title": "Paper One", "year": 2024,
+                 "category": "1.1", "subcategory": "A", "status": "seed"},
+            ]},
+            allow_unicode=True,
+        ),
+        encoding="utf-8",
+    )
+    (lit / "enrichment.yaml").write_text(
+        yaml.safe_dump(
+            {"overrides": [
+                {"slug": "p1", "url": "https://example.org/p1",
+                 "abstract": "filled abstract", "authors": "A. Author"},
+            ]},
+            allow_unicode=True,
+        ),
+        encoding="utf-8",
+    )
+    monkeypatch.setattr(kb, "KB_DIR", tmp_path)
+    conn = init_db(tmp_path / "enrich.sqlite3")
+    kb.ingest_all(conn)
+    row = conn.execute("SELECT url,abstract,authors FROM papers WHERE slug='p1'").fetchone()
+    assert row["url"] == "https://example.org/p1"
+    assert row["abstract"] == "filled abstract"
+    assert row["authors"] == "A. Author"
+    conn.close()
+
+
 def test_alias_merges_paper_and_remaps_attack(tmp_path, monkeypatch):
     import yaml
 

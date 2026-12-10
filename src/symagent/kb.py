@@ -38,6 +38,21 @@ def _load_aliases() -> Dict[str, str]:
     }
 
 
+def _load_enrichment() -> Dict[str, Dict[str, Any]]:
+    path = KB_DIR / "literature" / "enrichment.yaml"
+    if not path.exists():
+        return {}
+    doc = _load(path)
+    raw = doc.get("overrides") or []
+    if not isinstance(raw, list):
+        return {}
+    return {
+        str(item["slug"]): dict(item)
+        for item in raw
+        if isinstance(item, dict) and item.get("slug")
+    }
+
+
 def _upsert(conn: sqlite3.Connection, table: str, key: str, row: Dict[str, Any]) -> None:
     cols = list(row.keys())
     placeholders = ", ".join(["?"] * len(cols))
@@ -178,6 +193,15 @@ def ingest_literature(conn: sqlite3.Connection) -> int:
             if tag not in tags:
                 tags.append(tag)
         target["tags"] = tags
+
+    enrichment = _load_enrichment()
+    for p in records:
+        override = enrichment.get(str(p["slug"]))
+        if not override:
+            continue
+        for field in ("authors", "year", "venue", "abstract", "url", "file_path"):
+            if not p.get(field) and override.get(field):
+                p[field] = override[field]
 
     count = 0
     for p in records:

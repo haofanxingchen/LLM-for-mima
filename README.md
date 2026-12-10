@@ -106,6 +106,9 @@ symagent db-backup                       # SQLite 在线备份到 data/backups/
 symagent doctor --verify --out docs/validation.md # DB + validate + 实跑测试向量综合体检
 symagent doctor --strict                 # warning 也返回非零，适合 CI
 symagent paper-add --title "论文标题" --authors "作者" --year 2026 --url "https://..." --ingest
+symagent paper-enrich --limit 20          # Crossref 精确标题匹配，dry-run 补 URL/摘要
+symagent paper-enrich --limit 20 --apply --ingest
+                                          # 写入 enrichment.yaml 并导入
 symagent update --limit 10 --ingest      # 自动更新官方源文献草稿
 symagent literature-backfill --start-year 2024 --end-year 2026 --prune --ingest
                                           # 回填 2024–2026 文献，去重并导入

@@ -32,6 +32,7 @@ LIT_DIR = KB_DIR / "literature"
 USER_PATH = LIT_DIR / "user.yaml"
 INBOX_PATH = LIT_DIR / "inbox.yaml"
 GITHUB_PATH = LIT_DIR / "github.yaml"
+ENRICHMENT_PATH = LIT_DIR / "enrichment.yaml"
 
 DEFAULT_QUERIES = [
     "symmetric cryptanalysis",
@@ -84,6 +85,82 @@ def _existing_index() -> Tuple[set, set, set]:
             if p.get("title"):
                 titles.add(_norm_title(str(p["title"])))
     return slugs, urls, titles
+
+
+def _load_enrichment() -> List[Dict[str, Any]]:
+    if not ENRICHMENT_PATH.exists():
+        return []
+    data = yaml.safe_load(ENRICHMENT_PATH.read_text(encoding="utf-8")) or {}
+    raw = data.get("overrides") or []
+    if not isinstance(raw, list):
+        return []
+    return [dict(item) for item in raw if isinstance(item, dict) and item.get("slug")]
+
+
+def _write_enrichment(items: List[Dict[str, Any]]) -> None:
+    ENRICHMENT_PATH.parent.mkdir(parents=True, exist_ok=True)
+    ENRICHMENT_PATH.write_text(
+        yaml.safe_dump({"overrides": items}, allow_unicode=True, sort_keys=False),
+        encoding="utf-8",
+    )
+
+
+def enrich_from_crossref(conn=None, limit: int = 20, dry_run: bool = True) -> Dict[str, Any]:
+    """Fill missing paper URLs/abstracts from an exact Crossref title match.
+
+    The result is stored in ``kb/literature/enrichment.yaml`` as an override
+    layer; the original literature YAML files are never rewritten.
+    """
+    from .db import init_db, query
+
+    owned = conn is None
+    conn = conn or init_db()
+    rows = query(
+        conn,
+        "SELECT slug,title,url,abstract,authors,venue,year FROM papers "
+        "WHERE (url IS NULL OR url='' OR abstract IS NULL OR abstract='') "
+        "AND status <> 'draft' ORDER BY CASE status WHEN 'seed' THEN 0 ELSE 1 END, slug LIMIT ?",
+        (max(1, int(limit)),),
+    )
+    existing = {str(item["slug"]): dict(item) for item in _load_enrichment()}
+    updates: List[Dict[str, Any]] = []
+    errors: List[Dict[str, str]] = []
+    skipped: List[str] = []
+    for row in rows:
+        title = str(row["title"] or "")
+        try:
+            entries = search_crossref(title, limit=5)
+        except Exception as exc:
+            errors.append({"slug": row["slug"], "error": str(exc)})
+            continue
+        wanted = _norm_title(title)
+        match = next((e for e in entries if _norm_title(str(e.get("title") or "")) == wanted), None)
+        if not match:
+            skipped.append(str(row["slug"]))
+            continue
+        item = existing.setdefault(str(row["slug"]), {"slug": str(row["slug"])})
+        changed = {}
+        for field in ("url", "abstract", "authors", "venue"):
+            if not row[field] and match.get(field):
+                item[field] = match[field]
+                changed[field] = match[field]
+        if changed:
+            updates.append({"slug": row["slug"], "fields": sorted(changed), "title": title})
+    if updates and not dry_run:
+        _write_enrichment(sorted(existing.values(), key=lambda x: str(x["slug"])))
+    if owned:
+        conn.close()
+    return {
+        "ok": not errors,
+        "dry_run": dry_run,
+        "checked": len(rows),
+        "matched": len(rows) - len(skipped) - len(errors),
+        "updated": len(updates),
+        "skipped": skipped,
+        "errors": errors,
+        "updates": updates,
+        "path": str(ENRICHMENT_PATH),
+    }
 
 
 def add_paper(

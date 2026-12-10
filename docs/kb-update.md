@@ -294,3 +294,17 @@ aliases:
 - `ingest --prune` 删除旧的重复数据库行。
 
 当前配置了 5 个别名，论文数从 235 降到 230，标题/URL 重复组均为 0。
+
+### 9.2 元数据补全（Crossref）
+
+```powershell
+symagent paper-enrich --limit 20
+symagent paper-enrich --limit 20 --apply --ingest
+```
+
+- 默认 dry-run，不写文件；
+- 只处理缺 URL 或缺摘要的非 draft 论文；
+- 用 Crossref 按标题检索，要求 normalized title 精确相等；
+- 结果写入 `kb/literature/enrichment.yaml` 的 `overrides:`，不重写原始文献 YAML；
+- `ingest` 只在原条目字段为空时应用 override，不覆盖已有 URL/摘要；
+- 不把自动补全的摘要当作“已读全文”或“已核验结论”。

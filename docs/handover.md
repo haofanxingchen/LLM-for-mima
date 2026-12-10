@@ -47,7 +47,7 @@ chcp 65001
 
 | 子库 | 位置 | 当前 |
 | --- | --- | --- |
-| 文献与方法论 | `kb/literature/` | 230 条；A–K 均有条目；新增 2023–2026 curated 文献、2024+ 回填草稿和重复别名表 |
+| 文献与方法论 | `kb/literature/` | 230 条；A–K 均有条目；新增 2023–2026 curated 文献、2024+ 回填草稿、重复别名表和 Crossref 元数据补全层 |
 | 算法与组件参数 | `kb/ciphers/` | 42 个算法、S 盒/变体/部分测试向量 |
 | 标准/规范 | `kb/standards/standards.yaml` | 38 条（FIPS/GB/ISO/RFC/3GPP/eSTREAM/设计规范） |
 | 最佳攻击基准 | `kb/benchmarks/collected.yaml` | 136 条；81 条已核验 |
@@ -364,6 +364,7 @@ chcp 65001
 .\scripts\dev.ps1 mcp             # MCP stdio server
 .\scripts\dev.ps1 arx --variant SPECK32/64 --rounds 5 --beam 20 --candidates 80
 .\scripts\dev.ps1 paper-add --title "论文标题" --authors "作者" --year 2026 --url "https://..." --ingest
+.\scripts\dev.ps1 paper-enrich --limit 20 --apply --ingest
 .\scripts\dev.ps1 inbox
 .\scripts\dev.ps1 paper-promote --slug eprint-2026-1234 --category "1.1" --subcategory "A" --ingest
 .\scripts\dev.ps1 paper-remove --slug arxiv-2402-15779 --ingest

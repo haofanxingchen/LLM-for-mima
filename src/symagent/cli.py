@@ -70,6 +70,23 @@ def cmd_paper_add(args: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_paper_enrich(args: argparse.Namespace) -> int:
+    report = literature.enrich_from_crossref(
+        limit=args.limit,
+        dry_run=not args.apply,
+    )
+    print(json.dumps(report, ensure_ascii=False, indent=2))
+    for err in report.get("errors", []):
+        print(f"[warn] {err['slug']}: {err['error']}", file=sys.stderr)
+    if args.ingest:
+        if not args.apply:
+            print("dry-run 不导入；加 --apply 后再 --ingest")
+            return 2
+        stats = kb.ingest_all(_conn())
+        print(f"已导入：{stats.get('papers', 0)} 条文献")
+    return 0 if report.get("ok") else 2
+
+
 def cmd_paper_promote(args: argparse.Namespace) -> int:
     try:
         entry = literature.promote_paper(
@@ -1564,6 +1581,12 @@ def build_parser() -> argparse.ArgumentParser:
     pa.add_argument("--status", default="user")
     pa.add_argument("--ingest", action="store_true", help="添加后立即导入数据库")
     pa.set_defaults(func=cmd_paper_add)
+
+    pe = sub.add_parser("paper-enrich", help="按标题精确匹配 Crossref，补全缺失的 URL/摘要")
+    pe.add_argument("--limit", type=int, default=20)
+    pe.add_argument("--apply", action="store_true", help="写入 enrichment.yaml；缺省只 dry-run")
+    pe.add_argument("--ingest", action="store_true", help="写入后立即导入数据库")
+    pe.set_defaults(func=cmd_paper_enrich)
 
     pp = sub.add_parser("paper-promote", help="把 inbox/github 草稿提升到 user.yaml 并分类")
     pp.add_argument("--slug", required=True)
