@@ -603,6 +603,7 @@ docs/related-platforms.md
 ## 12. Git 提交记录（最近）
 
 ```text
+21e9164 feat(ciphers): add ChaCha20/Salsa20 vectors and correct standards
 f0e29cb feat(db): add audit, safe maintenance and paper aliases
 8ae150a feat(analysis): add SM4 differential clustering bound
 e0d6321 feat(campaign): add plan tree view and parent links
