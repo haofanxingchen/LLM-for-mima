@@ -146,6 +146,8 @@ def enrich_from_crossref(conn=None, limit: int = 20, dry_run: bool = True) -> Di
                 changed[field] = match[field]
         if changed:
             updates.append({"slug": row["slug"], "fields": sorted(changed), "title": title})
+        elif len(item) == 1:
+            existing.pop(str(row["slug"]), None)
     if updates and not dry_run:
         _write_enrichment(sorted(existing.values(), key=lambda x: str(x["slug"])))
     if owned:
