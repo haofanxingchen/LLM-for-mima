@@ -7,24 +7,24 @@
 | 指标 | 数值 |
 | --- | ---: |
 | validate errors | 0 |
-| validate warnings | 26 |
+| validate warnings | 24 |
 | ciphers | 42 |
-| implemented | 18 |
-| vector verified ciphers | 18 |
-| test vectors | 53 |
-| verified vectors | 53 |
-| unimplemented ciphers | 24 |
+| implemented | 20 |
+| vector verified ciphers | 20 |
+| test vectors | 58 |
+| verified vectors | 58 |
+| unimplemented ciphers | 22 |
 | DB integrity | ok |
 | FTS docs | 598/598 |
 | duplicate paper titles | 0 |
-| live vector verification | 53/53 passed |
+| live vector verification | 58/58 passed |
 | failed/skipped vectors | 0 / 0 |
 
 ## validate 分组
 
 | 区域 | errors | warnings |
 | --- | ---: | ---: |
-| `ciphers` | 0 | 24 |
+| `ciphers` | 0 | 22 |
 | `standards` | 0 | 2 |
 
 ### ciphers
@@ -37,9 +37,7 @@
 - [warn] cipher without test vectors: gimli
 - [warn] cipher without test vectors: grain-128
 - [warn] cipher without test vectors: grain-128aead
-- [warn] cipher without test vectors: hight
 - [warn] cipher without test vectors: lblock
-- [warn] cipher without test vectors: lea
 - [warn] cipher without test vectors: led
 - [warn] cipher without test vectors: midori
 - [warn] cipher without test vectors: photon
@@ -76,9 +74,9 @@
 | `gimli` | Gimli | N | 0 | 0 | unimplemented |
 | `grain-128` | Grain-128 | N | 0 | 0 | unimplemented |
 | `grain-128aead` | Grain-128AEAD | N | 0 | 0 | unimplemented |
-| `hight` | HIGHT | N | 0 | 0 | unimplemented |
+| `hight` | HIGHT | Y | 2 | 2 | verified |
 | `lblock` | LBlock | N | 0 | 0 | unimplemented |
-| `lea` | LEA | N | 0 | 0 | unimplemented |
+| `lea` | LEA | Y | 3 | 3 | verified |
 | `led` | LED | N | 0 | 0 | unimplemented |
 | `md5` | MD5 | Y | 2 | 2 | verified |
 | `midori` | MIDORI | N | 0 | 0 | unimplemented |

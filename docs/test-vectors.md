@@ -1,6 +1,6 @@
 # 测试向量清单（自动生成）
 
-> 共 53 组，已验证 53 组。由 `scripts/test_vector_report.py` 生成。
+> 共 58 组，已验证 58 组。由 `scripts/test_vector_report.py` 生成。
 
 | 算法 | 变体 | Key | Plaintext / Message | Ciphertext / Digest | 来源 | 状态 |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -14,6 +14,11 @@
 | gift | GIFT-64 | `00000000000000000000000000000000` | `0000000000000000` | `f62bc3ef34f775ac` | GIFT official test vectors / URCA tests | ✅ |
 | gift | GIFT-64 | `fedcba9876543210fedcba9876543210` | `fedcba9876543210` | `c1b71f66160ff587` | GIFT official test vectors / URCA tests | ✅ |
 | gift | GIFT-64 | `bd91731eb6bc2713a1f9f6ffc75044e7` | `c450c7727a9b8a7d` | `e3272885fa94ba8b` | GIFT official test vectors / URCA tests | ✅ |
+| hight | HIGHT | `00112233445566778899aabbccddeeff` | `0000000000000000` | `00f418aed94f03f2` | KISA HIGHT draft 5.1 | ✅ |
+| hight | HIGHT | `ffeeddccbbaa99887766554433221100` | `0011223344556677` | `23ce9f72e543e6d8` | KISA HIGHT draft 5.2 | ✅ |
+| lea | LEA-128 | `0f1e2d3c4b5a69788796a5b4c3d2e1f0` | `101112131415161718191a1b1c1d1e1f` | `9fc84e3528c6c6185532c7a704648bfd` | LEA official test vector | ✅ |
+| lea | LEA-192 | `0f1e2d3c4b5a69788796a5b4c3d2e1f0f0e1d2c3b4a59687` | `202122232425262728292a2b2c2d2e2f` | `6fb95e325aad1b878cdcf5357674c6f2` | LEA official test vector | ✅ |
+| lea | LEA-256 | `0f1e2d3c4b5a69788796a5b4c3d2e1f0f0e1d2c3b4a5968778695a4b3c2d1e0f` | `303132333435363738393a3b3c3d3e3f` | `d651aff647b189c13a8900ca27f9e197` | LEA official test vector | ✅ |
 | md5 | MD5 | `-` | `-` | `d41d8cd98f00b204e9800998ecf8427e` | 标准 known-answer 向量（empty） | ✅ |
 | md5 | MD5 | `-` | `616263` | `900150983cd24fb0d6963f7d28e17f72` | 标准 known-answer 向量（abc） | ✅ |
 | present | PRESENT-80 | `00000000000000000000` | `0000000000000000` | `5579c1387b228445` | PRESENT 设计文档 / ISO/IEC 29192-2 测试向量 | ✅ |

@@ -8,14 +8,43 @@ cipher:
   rounds: 24
   year: 2013
   standard: ISO/IEC 29192-2
-  verified: false
+  verified: true
   description: 韩国轻量级 ARX 分组密码，128 比特分组，支持 128/192/256 比特密钥（24/28/32 轮）。轮函数由模加、循环移位和异或组成。
   spec:
     note: 轮函数使用 32 比特字；密钥编排与轮常数需按标准补全。
 variants:
-- name: LEA
+- name: LEA-128
   block_bits: 128
   key_bits: 128
   rounds: 24
+- name: LEA-192
+  block_bits: 128
+  key_bits: 192
+  rounds: 28
+- name: LEA-256
+  block_bits: 128
+  key_bits: 256
+  rounds: 32
 components: []
-test_vectors: []
+test_vectors:
+- variant: LEA-128
+  key_hex: "0f1e2d3c4b5a69788796a5b4c3d2e1f0"
+  plaintext_hex: "101112131415161718191a1b1c1d1e1f"
+  ciphertext_hex: "9fc84e3528c6c6185532c7a704648bfd"
+  source: "LEA official test vector"
+  verified: true
+  notes: "32 位字按 little-endian 打包。"
+- variant: LEA-192
+  key_hex: "0f1e2d3c4b5a69788796a5b4c3d2e1f0f0e1d2c3b4a59687"
+  plaintext_hex: "202122232425262728292a2b2c2d2e2f"
+  ciphertext_hex: "6fb95e325aad1b878cdcf5357674c6f2"
+  source: "LEA official test vector"
+  verified: true
+  notes: "32 位字按 little-endian 打包。"
+- variant: LEA-256
+  key_hex: "0f1e2d3c4b5a69788796a5b4c3d2e1f0f0e1d2c3b4a5968778695a4b3c2d1e0f"
+  plaintext_hex: "303132333435363738393a3b3c3d3e3f"
+  ciphertext_hex: "d651aff647b189c13a8900ca27f9e197"
+  source: "LEA official test vector"
+  verified: true
+  notes: "32 位字按 little-endian 打包。"

@@ -8,6 +8,8 @@ from .camellia import CamelliaCipher
 from .des import DesCipher
 from .gift import GiftCipher
 from .hash import HashFunction
+from .hight import HightCipher
+from .lea import LeaCipher
 from .present import PresentCipher
 from .simon import SimonCipher, simon_from_variant
 from .sm4 import Sm4Cipher
@@ -25,6 +27,8 @@ IMPLEMENTATIONS = {
     "camellia": CamelliaCipher,
     "des": DesCipher,
     "gift": GiftCipher,
+    "hight": HightCipher,
+    "lea": LeaCipher,
     "tea": TeaCipher,
     "xtea": XteaCipher,
 }

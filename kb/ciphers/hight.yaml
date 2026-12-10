@@ -8,7 +8,7 @@ cipher:
   rounds: 32
   year: 2006
   standard: ISO/IEC 18033-3
-  verified: false
+  verified: true
   description: 韩国轻量级分组密码，64 比特分组、128 比特密钥、32 轮广义 Feistel，仅使用模 2^8 加法、异或和循环移位。
   spec:
     note: 轮函数包含 8 比特 ARX 结构；白化密钥与子密钥需按标准补全。
@@ -18,4 +18,18 @@ variants:
   key_bits: 128
   rounds: 32
 components: []
-test_vectors: []
+test_vectors:
+- variant: HIGHT
+  key_hex: "00112233445566778899aabbccddeeff"
+  plaintext_hex: "0000000000000000"
+  ciphertext_hex: "00f418aed94f03f2"
+  source: "KISA HIGHT draft 5.1"
+  verified: true
+  notes: "官方测试向量 1。"
+- variant: HIGHT
+  key_hex: "ffeeddccbbaa99887766554433221100"
+  plaintext_hex: "0011223344556677"
+  ciphertext_hex: "23ce9f72e543e6d8"
+  source: "KISA HIGHT draft 5.2"
+  verified: true
+  notes: "官方测试向量 2。"

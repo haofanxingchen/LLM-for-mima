@@ -61,6 +61,41 @@ def test_xtea_reference_vectors():
     assert c2.encrypt_hex("0123456789abcdef") == "27e795e076b2b537"
 
 
+def test_hight_official_vectors():
+    cases = [
+        ("00112233445566778899aabbccddeeff", "00" * 8, "00f418aed94f03f2"),
+        ("ffeeddccbbaa99887766554433221100", "0011223344556677", "23ce9f72e543e6d8"),
+    ]
+    for key, plaintext, ciphertext in cases:
+        c = create_cipher("hight", key)
+        assert c.encrypt_hex(plaintext) == ciphertext
+        assert c.decrypt_hex(ciphertext) == plaintext
+
+
+def test_lea_official_vectors():
+    cases = [
+        (
+            "0f1e2d3c4b5a69788796a5b4c3d2e1f0",
+            "101112131415161718191a1b1c1d1e1f",
+            "9fc84e3528c6c6185532c7a704648bfd",
+        ),
+        (
+            "0f1e2d3c4b5a69788796a5b4c3d2e1f0f0e1d2c3b4a59687",
+            "202122232425262728292a2b2c2d2e2f",
+            "6fb95e325aad1b878cdcf5357674c6f2",
+        ),
+        (
+            "0f1e2d3c4b5a69788796a5b4c3d2e1f0f0e1d2c3b4a5968778695a4b3c2d1e0f",
+            "303132333435363738393a3b3c3d3e3f",
+            "d651aff647b189c13a8900ca27f9e197",
+        ),
+    ]
+    for key, plaintext, ciphertext in cases:
+        c = create_cipher("lea", key)
+        assert c.encrypt_hex(plaintext) == ciphertext
+        assert c.decrypt_hex(ciphertext) == plaintext
+
+
 def test_camellia_rfc3713_vectors():
     block = "0123456789abcdeffedcba9876543210"
     cases = [
