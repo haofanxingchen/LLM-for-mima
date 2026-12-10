@@ -16,9 +16,24 @@ from ortools.sat.python import cp_model
 from . import gift_linear
 
 
+def _block_trail(model, result) -> bool:
+    literals = []
+    for entry in result.get("trail") or []:
+        for sbox in entry.get("sboxes") or []:
+            selector = model.selectors.get(
+                (entry["round"] - 1, sbox.get("index"), sbox.get("din"), sbox.get("dout"))
+            )
+            if selector is not None:
+                literals.append(selector.Not())
+    if not literals:
+        return False
+    model.model.AddBoolOr(literals)
+    return True
+
+
 def enumerate_trails(rounds: int, input_mask: int, output_mask: int,
                      max_trails: int = 8, timeout: float = 60.0,
-                     workers: int = 8) -> List[Dict[str, Any]]:
+                     workers: int = 8, same_weight: bool = False) -> List[Dict[str, Any]]:
     model = gift_linear.GiftLinearCPSATModel(
         rounds=rounds,
         objective="weight",
@@ -50,13 +65,17 @@ def enumerate_trails(rounds: int, input_mask: int, output_mask: int,
         result["probability_log2"] = verification["correlation_log2"]
         result["active_sboxes"] = verification["active_sboxes"]
         trails.append(result)
-        current = int(round(solver.ObjectiveValue()))
-        model.model.Add(model.objective_expr >= current + 1)
+        if same_weight:
+            if not _block_trail(model, result):
+                break
+        else:
+            current = int(round(solver.ObjectiveValue()))
+            model.model.Add(model.objective_expr >= current + 1)
     return trails
 
 
 def estimate(rounds: int, max_trails: int = 8, timeout: float = 60.0,
-             workers: int = 8) -> Dict[str, Any]:
+             workers: int = 8, same_weight: bool = False) -> Dict[str, Any]:
     best = gift_linear.search(rounds, timeout=timeout, workers=workers)
     if not best.get("trail"):
         return {"ok": False, "message": best.get("message") or "no trail", "best": best}
@@ -67,6 +86,7 @@ def estimate(rounds: int, max_trails: int = 8, timeout: float = 60.0,
         max_trails=max_trails,
         timeout=timeout,
         workers=workers,
+        same_weight=same_weight,
     )
     if not trails:
         return {"ok": False, "message": "enumeration returned no trail", "best": best}
@@ -91,5 +111,7 @@ def estimate(rounds: int, max_trails: int = 8, timeout: float = 60.0,
         "log2_signed_sum": round(log2_signed, 6) if log2_signed is not None else None,
         "gap_sq_vs_best": round(log2_sq - 2.0 * best_corr, 6) if log2_sq is not None else None,
         "trails": trails,
-        "note": "distinct-weight enumeration; squared-correlation sum is a heuristic, not a full hull proof",
+        "note": ("same-weight blocking enumeration; squared-correlation sum is a heuristic"
+                 if same_weight else
+                 "distinct-weight enumeration; squared-correlation sum is a heuristic, not a full hull proof"),
     }

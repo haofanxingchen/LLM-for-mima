@@ -29,7 +29,7 @@ verified vectors 48
 
 backends: 4/17 available, 4 implemented
 validate: 0 errors, 55 warnings
-latest experiment: #50 present-differential-hull-... 5 轮 20 trails gap≈0.9295 bit; SM4 #49
+latest experiment: #51 present-linear-hull-... 5 轮 20 trails，端点相关 gap≈0.18–0.49 bit
 ```
 
 一键查看：
@@ -91,7 +91,7 @@ chcp 65001
   - LAT + PermBits 的 CP-SAT 模型；
   - 1–7 轮 optimal（5 轮 2^-7，7 轮 2^-13）；
   - **独立复核**：重算 LAT 相关性与符号、PermBits、轮边界。
-- **同权重多 trail 枚举**：`present_hull.py` / `gift_hull.py` 的 `same_weight=True` 用 blocking clause 排除已找到的 S 盒转移组合；PRESENT 5 轮实验 #50 得到 20 trails，best 2^-20，lower 2^-19.0705，gap≈0.9295 bit。
+- **同权重多 trail 枚举**：`present_hull.py` / `gift_hull.py` / `present_linear_hull.py` 的 `same_weight=True` 用 blocking clause 排除已找到的 S 盒转移组合；PRESENT 5 轮实验 #50 得到 20 trails，best 2^-20，lower 2^-19.0705，gap≈0.9295 bit。线性 #51 显示不同端点 gap≈0.18–0.49 bit，下一步应做多端点扫描。
 - **SIMON 差分聚类**：`analysis/simon_hull.py`
   - 8 轮 fixed-endpoint distinct-weight 枚举；
   - best 2^-18，lower 2^-17.5405，gap≈0.4595 bit，4 条 trail，实验 #45；

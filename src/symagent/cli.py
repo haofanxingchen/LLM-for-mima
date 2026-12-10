@@ -232,6 +232,7 @@ def cmd_hull(args: argparse.Namespace) -> int:
             max_trails=args.max_trails,
             timeout=args.timeout,
             workers=args.workers,
+            same_weight=args.same_weight,
         )
         if not result.get("ok"):
             print(result)

@@ -315,6 +315,7 @@ def run_hull_experiment(conn: sqlite3.Connection, cipher_slug: str,
     if method == "linear" and cipher_slug == "simon":
         result = {"ok": False, "message": "SIMON linear hull is not implemented"}
     elif method == "linear":
+        estimate_kwargs["same_weight"] = bool(same_weight)
         if cipher_slug == "present":
             from ..analysis import present_linear_hull as hull_mod
         else:

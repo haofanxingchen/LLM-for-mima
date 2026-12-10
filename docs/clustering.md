@@ -113,6 +113,14 @@ trails = 20
 其中在 2^-36 权重附近找到 6 条同权重 trail；blocking clause 生效。  
 novelty_scan = medium（命中 AutoDiVer 等 2024/2025 工作），仍需人工核对；不能声称新结果。
 
+线性 hull 也支持 `--same-weight`：
+
+```powershell
+symagent hull --cipher present --method linear --rounds 5 --max-trails 20 --same-weight --record
+```
+
+实验 #51 得到 20 条 trail；一次运行 `sum_sq=2^-15.511407`、gap≈0.4886，另一次端点 `sum_sq=2^-15.816481`、gap≈0.1835。说明**端点选择会显著影响聚类下界**，后续应做多端点扫描，而不是只取第一个最优端点。
+
 ## 3.1 SIMON 8 轮 active-AND 聚类
 
 ```powershell
