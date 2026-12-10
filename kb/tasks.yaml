@@ -282,7 +282,7 @@ tasks:
     category: 测试
     priority: P1
     status: doing
-    notes: "已录入 51 组，51 组全部通过代码校验（含 Hash/DES/SIMON/ChaCha20/Salsa20/Camellia）；其余约 24 个算法待补测试向量。"
+    notes: "已录入 53 组，53 组全部通过代码校验（含 Hash/DES/SIMON/ChaCha20/Salsa20/Camellia-128/192/256）；其余约 24 个算法待补测试向量。"
   - slug: cipher-hash-impl
     title: Hash 测试向量校验适配器
     module: kb-ciphers
@@ -500,7 +500,7 @@ tasks:
     priority: P1
     status: done
     deliverable: "src/symagent/ciphers/gift.py, kb/ciphers/gift.yaml"
-    notes: "GIFT-64 28 轮，3 组官方/URCA 测试向量；51/51 向量通过；为后续 GIFT 差分/线性模型提供目标。"
+    notes: "GIFT-64 28 轮，3 组官方/URCA 测试向量；53/53 向量通过；为后续 GIFT 差分/线性模型提供目标。"
   - slug: platform-28
     title: GIFT-64 CP-SAT 差分特征模型
     module: platform

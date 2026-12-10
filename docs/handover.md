@@ -22,7 +22,7 @@ standards      38
 papers         230
 attacks        136
 code_templates 30
-test_vectors   51
+test_vectors   53
 tasks          122
 verified ciphers 18
 verified vectors 48
@@ -90,7 +90,7 @@ symagent doctor --strict
 - **Camellia**（`cryptography` 后端；RFC 3713 向量已验证）
 - **Hash/XOF**：MD5、SHA-1、SHA-224/256、SHA-512/512-224/512-256、SM3、SHA3-256/384/512、Keccak-256、SHAKE128/256（hashlib/PyCryptodome）
 
-`symagent verify` 当前 **51/51 全部通过**。
+`symagent verify` 当前 **53/53 全部通过**。
 
 ### 3.3 自动分析
 
@@ -317,7 +317,7 @@ symagent/
 | `docs/verification-log.md` | 30+ 条重点攻击核验日志 |
 | `docs/standards.md` | 38 条标准/规范说明 |
 | `docs/sbox-report.md` | 9 个 S 盒逆表/DDT/LAT/DU |
-| `docs/test-vectors.md` | 51 组测试向量 |
+| `docs/test-vectors.md` | 53 组测试向量 |
 | `docs/engine-comparison.md` | SAT vs CP-SAT vs SMT vs MILP 交叉验证与性能对比 |
 | `docs/linear-search.md` | PRESENT 线性特征搜索方法/结果 |
 | `docs/kb-update.md` | 手动加论文、官方 API 自动更新、历史回填、定时任务 |
@@ -356,7 +356,7 @@ chcp 65001
 .\scripts\dev.ps1 db-backup       # 在线备份 SQLite
 .\scripts\dev.ps1 doctor --verify --out docs\validation.md  # DB + validate + 实跑测试向量
 .\scripts\dev.ps1 init            # 初始化 DB + 导入 KB
-.\scripts\dev.ps1 verify          # 51 组测试向量
+.\scripts\dev.ps1 verify          # 53 组测试向量
 .\scripts\dev.ps1 demo            # 导入 + 校验 + PRESENT 实验
 .\scripts\dev.ps1 web             # Flask 面板 :8000
 .\scripts\dev.ps1 datasette       # SQL 探索 :8001
@@ -527,7 +527,7 @@ docs/related-platforms.md
 
 ## 8. 已验证/已核验的内容
 
-- **51/51 测试向量通过**：
+- **53/53 测试向量通过**：
   - AES、DES、SM4、SPECK32/64、SPECK64/128、SIMON32/64、SIMON64/128、PRESENT、GIFT-64、TEA、XTEA；
   - MD5、SHA-1、SHA-224/256、SHA-512/224/256、SM3、SHA3-256/384/512、Keccak-256、SHAKE128/256。
 - **S 盒**：9 个 S 盒的逆表/DDT/LAT/DU/非线性度/代数次数；

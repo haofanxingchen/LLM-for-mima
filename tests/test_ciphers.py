@@ -61,11 +61,23 @@ def test_xtea_reference_vectors():
     assert c2.encrypt_hex("0123456789abcdef") == "27e795e076b2b537"
 
 
-def test_camellia_rfc3713_vector():
-    c = create_cipher("camellia", "0123456789abcdeffedcba9876543210")
+def test_camellia_rfc3713_vectors():
     block = "0123456789abcdeffedcba9876543210"
-    assert c.encrypt_hex(block) == "67673138549669730857065648eabe43"
-    assert c.decrypt_hex("67673138549669730857065648eabe43") == block
+    cases = [
+        ("0123456789abcdeffedcba9876543210", "67673138549669730857065648eabe43"),
+        (
+            "0123456789abcdeffedcba98765432100011223344556677",
+            "b4993401b3e996f84ee5cee7d79b09b9",
+        ),
+        (
+            "0123456789abcdeffedcba987654321000112233445566778899aabbccddeeff",
+            "9acc237dff16d76c20ef7c919e3a7509",
+        ),
+    ]
+    for key, ciphertext in cases:
+        c = create_cipher("camellia", key)
+        assert c.encrypt_hex(block) == ciphertext
+        assert c.decrypt_hex(ciphertext) == block
 
 
 def test_chacha20_rfc8439_vector():

@@ -27,3 +27,17 @@ test_vectors:
   source: "RFC 3713 Appendix A"
   verified: true
   notes: "Camellia-128 官方测试向量。"
+- variant: Camellia-192
+  key_hex: "0123456789abcdeffedcba98765432100011223344556677"
+  plaintext_hex: "0123456789abcdeffedcba9876543210"
+  ciphertext_hex: "b4993401b3e996f84ee5cee7d79b09b9"
+  source: "RFC 3713 Appendix A"
+  verified: true
+  notes: "Camellia-192 官方测试向量。"
+- variant: Camellia-256
+  key_hex: "0123456789abcdeffedcba987654321000112233445566778899aabbccddeeff"
+  plaintext_hex: "0123456789abcdeffedcba9876543210"
+  ciphertext_hex: "9acc237dff16d76c20ef7c919e3a7509"
+  source: "RFC 3713 Appendix A"
+  verified: true
+  notes: "Camellia-256 官方测试向量。"

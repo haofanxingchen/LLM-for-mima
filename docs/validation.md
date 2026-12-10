@@ -11,13 +11,13 @@
 | ciphers | 42 |
 | implemented | 18 |
 | vector verified ciphers | 18 |
-| test vectors | 51 |
-| verified vectors | 51 |
+| test vectors | 53 |
+| verified vectors | 53 |
 | unimplemented ciphers | 24 |
 | DB integrity | ok |
 | FTS docs | 598/598 |
 | duplicate paper titles | 0 |
-| live vector verification | 51/51 passed |
+| live vector verification | 53/53 passed |
 | failed/skipped vectors | 0 / 0 |
 
 ## validate 分组
@@ -66,7 +66,7 @@
 | `aes` | AES (Rijndael) | Y | 2 | 2 | verified |
 | `alzette` | Alzette | N | 0 | 0 | unimplemented |
 | `ascon` | Ascon | N | 0 | 0 | unimplemented |
-| `camellia` | Camellia | Y | 1 | 1 | verified |
+| `camellia` | Camellia | Y | 3 | 3 | verified |
 | `chacha20` | ChaCha20 | Y | 1 | 1 | verified |
 | `cham` | CHAM | N | 0 | 0 | unimplemented |
 | `clefia` | CLEFIA | N | 0 | 0 | unimplemented |
