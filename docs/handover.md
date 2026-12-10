@@ -610,6 +610,7 @@ docs/related-platforms.md
 ## 12. Git 提交记录（最近）
 
 ```text
+8511157 data(kb): enrich paper URLs from Crossref
 683ab26 feat(kb): add Crossref metadata enrichment overrides
 23069e0 feat(ciphers): add LEA and HIGHT reference implementations
 dc9d636 feat(ciphers): add Camellia-192/256 official vectors
