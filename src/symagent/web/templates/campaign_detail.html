@@ -40,7 +40,7 @@
 {% if campaign.history %}
 <div class="table-wrap">
   <table>
-    <thead><tr><th>时间</th><th>计划</th><th>结果</th><th>novelty</th><th>决定</th></tr></thead>
+    <thead><tr><th>时间</th><th>计划</th><th>结果</th><th>novelty</th><th>review</th><th>决定</th></tr></thead>
     <tbody>
     {% for h in campaign.history|reverse %}
       <tr>
@@ -48,6 +48,7 @@
         <td>#{{ h.plan_id }}</td>
         <td>{{ h.result_status }} / ok={{ h.ok }}</td>
         <td>{{ h.novelty_risk or '-' }}</td>
+        <td>{{ h.review_verdict or '-' }}</td>
         <td>{{ (h.reflection or {}).get('decision', '-') }}</td>
       </tr>
     {% endfor %}

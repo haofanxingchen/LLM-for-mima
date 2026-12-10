@@ -36,6 +36,8 @@ symagent campaign-run <slug> --autonomous --fill --steps 1
 
 `--autonomous` 是显式策略：只对 campaign 自己创建的计划自动审批；普通 LLM 计划仍然需要人工审批。
 
+每步执行后会自动跑 novelty 扫描，并调用 rubric reviewer 写 `llm_review`；结果、novelty、review 一起交给 LLM reflection 决定下一步。
+
 ## 3. 实测
 
 Campaign：

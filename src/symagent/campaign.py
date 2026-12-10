@@ -21,7 +21,7 @@ from typing import Any, Dict, List, Optional
 
 import yaml
 
-from . import capabilities, evidence, kb, novelty, plans, usage
+from . import capabilities, evidence, kb, novelty, plans, review, usage
 from .agent.llm import LLMClient, LLMError
 from .ciphers import supported
 from .config import KB_DIR, load_config
@@ -335,6 +335,7 @@ def _next_plan(conn: sqlite3.Connection, campaign: Dict[str, Any]) -> Optional[D
 
 def _reflect(conn: sqlite3.Connection, campaign: Dict[str, Any], plan: Dict[str, Any],
              result: Dict[str, Any], novelty_result: Optional[Dict[str, Any]],
+             review_result: Optional[Dict[str, Any]] = None,
              timeout: float = 120.0, budget_tokens: int = 6000) -> Optional[Dict[str, Any]]:
     cfg = load_config()
     llm = cfg.get("llm", {})
@@ -357,6 +358,7 @@ def _reflect(conn: sqlite3.Connection, campaign: Dict[str, Any], plan: Dict[str,
         },
         "result": result,
         "novelty": novelty_result,
+        "reviewer": review_result,
     }
     client = LLMClient(llm.get("base_url", ""), llm.get("api_key", ""),
                        llm.get("model", ""), timeout=int(timeout))
@@ -456,7 +458,8 @@ def observe(conn: sqlite3.Connection, ident: str, timeout: float = 120.0,
 
 def run_step(conn: sqlite3.Connection, ident: str, autonomous: bool = False,
              fill: bool = False, timeout: float = 90.0,
-             budget_tokens: int = 8000) -> Dict[str, Any]:
+             budget_tokens: int = 8000,
+             with_review: bool = True) -> Dict[str, Any]:
     campaign = get_campaign(ident)
     if not campaign:
         return {"ok": False, "error": f"campaign not found: {ident}"}
@@ -494,6 +497,7 @@ def run_step(conn: sqlite3.Connection, ident: str, autonomous: bool = False,
         result = plans.run_plan(conn, str(plan["id"]), timeout=timeout,
                                 max_seconds=timeout)
     novelty_result = None
+    review_result = None
     plan_after = plans.get_plan(conn, str(plan["id"])) or {}
     exp_id = plan_after.get("experiment_id")
     if exp_id:
@@ -501,7 +505,16 @@ def run_step(conn: sqlite3.Connection, ident: str, autonomous: bool = False,
             novelty_result = novelty.scan(conn, str(exp_id))
         except Exception as exc:
             novelty_result = {"ok": False, "error": str(exc)}
+        if with_review:
+            try:
+                review_result = review.review_experiment(
+                    conn, str(exp_id), timeout=timeout,
+                    budget_tokens=min(budget_tokens, 4000),
+                )
+            except Exception as exc:
+                review_result = {"ok": False, "error": str(exc)}
     reflection = _reflect(conn, campaign, plan, result, novelty_result,
+                          review_result=review_result,
                           timeout=timeout, budget_tokens=budget_tokens)
     if reflection and reflection.get("next_step"):
         try:
@@ -534,6 +547,7 @@ def run_step(conn: sqlite3.Connection, ident: str, autonomous: bool = False,
         "result_status": result.get("status"),
         "ok": result.get("ok"),
         "novelty_risk": (novelty_result or {}).get("novelty_risk"),
+        "review_verdict": (review_result or {}).get("verdict"),
         "reflection": reflection,
     })
     if reflection and reflection.get("decision") == "stop":
@@ -545,7 +559,8 @@ def run_step(conn: sqlite3.Connection, ident: str, autonomous: bool = False,
     items = _load()
     _save([campaign if c["slug"] == campaign["slug"] else c for c in items])
     return {"ok": bool(result.get("ok")), "campaign": campaign, "plan": plan,
-            "result": result, "novelty": novelty_result, "reflection": reflection}
+            "result": result, "novelty": novelty_result,
+            "review": review_result, "reflection": reflection}
 
 
 def run(conn: sqlite3.Connection, ident: str, steps: int = 2, autonomous: bool = False,
