@@ -1,0 +1,8 @@
+{% extends "base.html" %}
+{% block title %}{{ platform_name }} · 评分卡{% endblock %}
+{% block content %}
+<h1>研究就绪度评分卡</h1>
+<p class="muted">这是平台工程就绪度，不是密码安全性或攻击能力指标。</p>
+<div class="card"><pre style="white-space:pre-wrap">{{ markdown }}</pre></div>
+<p><a href="/api/scorecard">JSON API</a> · <code>symagent scorecard --out docs/scorecard.md</code></p>
+{% endblock %}

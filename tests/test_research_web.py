@@ -42,3 +42,18 @@ def test_scorecard_api_reports_overall():
     data = response.get_json()
     assert "overall" in data["scores"]
     assert data["kb"]["ciphers"] >= 10
+
+
+def test_candidates_and_eval_pages_render():
+    client = create_app().test_client()
+    candidates = client.get("/candidates")
+    assert candidates.status_code == 200
+    assert "文献抽取候选" in candidates.get_data(as_text=True)
+
+    evaluation = client.get("/eval")
+    assert evaluation.status_code == 200
+    assert "Agent / 平台评测" in evaluation.get_data(as_text=True)
+
+    scorecard = client.get("/scorecard")
+    assert scorecard.status_code == 200
+    assert "研究就绪度评分卡" in scorecard.get_data(as_text=True)

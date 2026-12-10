@@ -102,6 +102,8 @@ symagent demo
 symagent web
 # 浏览器打开 http://127.0.0.1:8000
 # 研究上下文/图谱/记忆/契约：http://127.0.0.1:8000/research
+# 文献抽取候选：http://127.0.0.1:8000/candidates
+# 评测/评分卡：http://127.0.0.1:8000/eval
 ```
 
 常用命令：

@@ -123,6 +123,8 @@ symagent kb-candidates --reject cand-... --reason "只是区分器，不是攻�
 
 `promote` 只表示“接受为可跟踪候选”，会写入 `kb/benchmarks/promoted.yaml`，字段仍为 `verified: false`；`symagent ingest` 后会出现在 attacks 表但不会进入已核验基准比较。只有人工回原文核对后，才能把对应记录合并到 `collected.yaml` 并改 `verified: true`。
 
+Web 页面 `/candidates` 也支持筛选、promote/reject；`/eval` 展示离线/live 评测和评分卡。
+
 LLM 工具：`extract_kb_record`（参数 `paper`/`query`/`engine`/`apply`）。
 
 ## 6. 人工核验流程

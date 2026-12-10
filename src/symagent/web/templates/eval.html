@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block title %}{{ platform_name }} · 评测{% endblock %}
+{% block content %}
+<h1>Agent / 平台评测</h1>
+<p class="muted">
+  离线套件是确定性检查；live 套件使用真实 LLM 只读任务，每个任务独立内存 DB，不污染实验库。
+  评分卡是工程就绪度，不是密码安全性指标。
+</p>
+
+<div class="grid cols-2">
+  <div class="card">
+    <h2>离线评测</h2>
+    <pre style="max-height:520px;overflow:auto">{{ docs.offline }}</pre>
+  </div>
+  <div class="card">
+    <h2>真实 LLM 评测</h2>
+    <pre style="max-height:520px;overflow:auto">{{ docs.live }}</pre>
+  </div>
+</div>
+
+<h2>研究就绪度评分卡</h2>
+<div class="card"><pre style="max-height:620px;overflow:auto">{{ docs.scorecard }}</pre></div>
+
+<h2>命令</h2>
+<pre>symagent agent-eval --suite offline
+symagent agent-eval --suite live --limit 2
+symagent scorecard --out docs/scorecard.md</pre>
+{% endblock %}

@@ -5,7 +5,7 @@ from typing import Any, Dict
 
 from flask import Flask, abort, flash, g, jsonify, redirect, render_template, request, url_for
 
-from .. import campaign as campaign_lib, capabilities, contracts, coverage as coverage_lib, db_audit as db_audit_lib, evidence as evidence_lib, graph as graph_lib, health as health_lib, kb, literature as literature_lib, memory as memory_lib, novelty as novelty_lib, plans as plans_lib, review as review_lib, scorecard as scorecard_lib, usage as usage_lib
+from .. import campaign as campaign_lib, capabilities, contracts, coverage as coverage_lib, db_audit as db_audit_lib, evidence as evidence_lib, graph as graph_lib, health as health_lib, kb, kb_extract as kb_extract_lib, literature as literature_lib, memory as memory_lib, novelty as novelty_lib, plans as plans_lib, review as review_lib, scorecard as scorecard_lib, usage as usage_lib
 from ..analysis.registry import methods
 from ..config import ROOT, load_config
 from ..db import connect, init_db, jload, query
@@ -610,6 +610,55 @@ def create_app() -> Flask:
         from flask import Response
 
         return Response(graph_lib.to_mermaid(result), mimetype="text/plain; charset=utf-8")
+
+    @app.route("/candidates")
+    def candidates_page():
+        status = (request.args.get("status") or "").strip() or None
+        rows = kb_extract_lib.list_candidates(status=status)
+        all_rows = kb_extract_lib.list_candidates()
+        counts: Dict[str, int] = {}
+        for row in all_rows:
+            key = str(row.get("review_status") or "unknown")
+            counts[key] = counts.get(key, 0) + 1
+        return render_template("candidates.html", candidates=rows, counts=counts,
+                               selected_status=status or "", total=len(all_rows))
+
+    @app.route("/candidates/<candidate_id>/<action>", methods=["POST"])
+    def candidate_review(candidate_id: str, action: str):
+        if action not in ("promote", "reject"):
+            abort(404)
+        try:
+            result = kb_extract_lib.review_candidate(
+                candidate_id, action, note=request.form.get("reason", "")
+            )
+            flash(
+                f"候选 {candidate_id} 已{'提升（仍 verified=false）' if action == 'promote' else '拒绝'}",
+                "good" if action == "promote" else "warn",
+            )
+            if action == "promote":
+                flash("已写入 kb/benchmarks/promoted.yaml；核对原文后再改 verified 并 ingest。", "warn")
+        except ValueError as exc:
+            flash(str(exc), "warn")
+        return redirect(url_for("candidates_page"))
+
+    @app.route("/eval")
+    def eval_page():
+        docs = {}
+        for key, name in (
+            ("offline", "agent-eval-offline.md"),
+            ("live", "agent-eval-live.md"),
+            ("scorecard", "scorecard.md"),
+        ):
+            path = ROOT / "docs" / name
+            docs[key] = path.read_text(encoding="utf-8") if path.exists() else "尚未生成。"
+        return render_template("eval.html", docs=docs)
+
+    @app.route("/scorecard")
+    def scorecard_page():
+        path = ROOT / "docs" / "scorecard.md"
+        if not path.exists():
+            abort(404)
+        return render_template("scorecard.html", markdown=path.read_text(encoding="utf-8"))
 
     @app.route("/tasks")
     def tasks():

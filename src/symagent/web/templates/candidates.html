@@ -1,0 +1,78 @@
+{% extends "base.html" %}
+{% block title %}{{ platform_name }} · 文献抽取候选{% endblock %}
+{% block content %}
+<h1>文献抽取候选</h1>
+<p class="muted">
+  候选全部是 <code>verified: false</code>。Promote 只写入 <code>kb/benchmarks/promoted.yaml</code>，
+  仍不代表已核验；必须回原文核对轮数/复杂度/口径后改 <code>verified: true</code> 并 <code>symagent ingest</code>。
+</p>
+
+<div class="grid cols-4">
+  <div class="card stat"><div class="value">{{ total }}</div><div class="label">候选总数</div></div>
+  <div class="card stat"><div class="value">{{ counts.get('pending', 0) }}</div><div class="label">pending</div></div>
+  <div class="card stat"><div class="value">{{ counts.get('promoted', 0) }}</div><div class="label">promoted</div></div>
+  <div class="card stat"><div class="value">{{ counts.get('rejected', 0) }}</div><div class="label">rejected</div></div>
+</div>
+
+<div class="card" style="margin-top:14px">
+  <form method="get" class="inline-form">
+    <label>状态
+      <select name="status">
+        <option value="" {% if not selected_status %}selected{% endif %}>全部</option>
+        <option value="pending" {% if selected_status == 'pending' %}selected{% endif %}>pending</option>
+        <option value="promoted" {% if selected_status == 'promoted' %}selected{% endif %}>promoted</option>
+        <option value="rejected" {% if selected_status == 'rejected' %}selected{% endif %}>rejected</option>
+      </select>
+    </label>
+    <button type="submit">筛选</button>
+  </form>
+</div>
+
+<div class="table-wrap" style="margin-top:14px">
+  <table>
+    <thead>
+      <tr>
+        <th>ID</th><th>算法</th><th>变体</th><th>类型</th><th>轮数</th>
+        <th>置信度</th><th>出处</th><th>状态</th><th>操作</th>
+      </tr>
+    </thead>
+    <tbody>
+    {% for item in candidates %}
+      <tr>
+        <td><code>{{ item.id }}</code></td>
+        <td>{{ item.cipher_slug }}</td>
+        <td>{{ item.variant or '-' }}</td>
+        <td>{{ item.attack_type }}</td>
+        <td>{{ item.rounds_broken or item.distinguisher_rounds or '-' }}</td>
+        <td>{{ item.confidence }}</td>
+        <td><code>{{ item.source_slug }}</code></td>
+        <td><span class="badge {{ 'good' if item.review_status == 'promoted' else ('warn' if item.review_status == 'pending' else '') }}">{{ item.review_status }}</span></td>
+        <td>
+          {% if item.review_status == 'pending' %}
+          <form method="post" action="{{ url_for('candidate_review', candidate_id=item.id, action='promote') }}" style="display:inline">
+            <input name="reason" placeholder="审核备注" size="18">
+            <button type="submit">Promote</button>
+          </form>
+          <form method="post" action="{{ url_for('candidate_review', candidate_id=item.id, action='reject') }}" style="display:inline">
+            <input name="reason" placeholder="拒绝原因" size="14">
+            <button type="submit">Reject</button>
+          </form>
+          {% else %}
+          <span class="muted small">{{ item.review_notes or '-' }}</span>
+          {% endif %}
+        </td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+
+{% if not candidates %}
+<div class="card"><p>当前筛选下没有候选。运行 <code>symagent kb-extract --paper &lt;slug&gt; --apply</code> 生成。</p></div>
+{% endif %}
+
+<h2>命令行</h2>
+<pre>symagent kb-extract --paper eprint-2026-2107 --engine llm --apply
+symagent kb-candidates --status pending
+symagent kb-candidates --promote &lt;id&gt; --reason "摘要核对通过，待全文核验"</pre>
+{% endblock %}
