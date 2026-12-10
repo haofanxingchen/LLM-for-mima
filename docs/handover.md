@@ -682,6 +682,8 @@ docs/related-platforms.md
 ## 12. Git 提交记录（最近）
 
 ```text
+2206153 feat(web): add candidate review and evaluation pages
+e257131 docs: record KB extraction commit
 a41fc3f data(kb): add SHA-3 extraction candidates and variant-aware dedupe
 569e185 docs: record agent eval commit
 15dbde6 feat(eval): add agent evaluation suite and candidate review workflow
