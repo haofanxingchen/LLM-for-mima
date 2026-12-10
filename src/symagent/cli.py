@@ -960,7 +960,7 @@ def cmd_compare(args: argparse.Namespace) -> int:
     if not engines:
         print("至少指定一个 engine，例如 --engines sat,cpsat,milp")
         return 1
-    labels = {"sat": "SAT", "cpsat": "CP-SAT", "milp": "MILP"}
+    labels = {"sat": "SAT", "cpsat": "CP-SAT", "smt": "SMT", "milp": "MILP"}
     if args.record:
         exp = pipeline.run_comparison(
             _conn(), args.cipher, method=args.method,
@@ -1002,6 +1002,7 @@ def cmd_compare(args: argparse.Namespace) -> int:
             and len({x.get("active_sboxes") for x in optimal}) == 1
         )
         row["agree"] = agree
+        rows.append(row)
         parts = []
         for engine in engines:
             info = row[engine]
@@ -1638,7 +1639,7 @@ def build_parser() -> argparse.ArgumentParser:
     s.add_argument("--rounds", type=int, required=True)
     s.add_argument("--objective", choices=["weight", "active"], default="weight")
     s.add_argument("--timeout", type=float, default=60.0)
-    s.add_argument("--engine", default="auto", help="auto|sat|cpsat|milp|scip|cbc|arx-dp-beam")
+    s.add_argument("--engine", default="auto", help="auto|sat|cpsat|smt|milp|scip|cbc|arx-dp-beam")
     s.add_argument("--input-diff", default=None, help="固定输入差分，十六进制；自动切 CP-SAT")
     s.add_argument("--output-diff", default=None, help="固定输出差分，十六进制；自动切 CP-SAT")
     s.add_argument("--json", action="store_true")
@@ -1650,7 +1651,7 @@ def build_parser() -> argparse.ArgumentParser:
     cmp.add_argument("--max-rounds", type=int, default=4)
     cmp.add_argument("--objective", choices=["weight", "active"], default="weight")
     cmp.add_argument("--timeout", type=float, default=60.0)
-    cmp.add_argument("--engines", default="sat,cpsat", help="逗号分隔：sat,cpsat,milp")
+    cmp.add_argument("--engines", default="sat,cpsat", help="逗号分隔：sat,cpsat,smt,milp")
     cmp.add_argument("--record", action="store_true", help="写入 experiment/报告/证据")
     cmp.add_argument("--json", action="store_true")
     cmp.set_defaults(func=cmd_compare)
@@ -1678,7 +1679,7 @@ def build_parser() -> argparse.ArgumentParser:
     r.add_argument("--timeout", type=float, default=30.0)
     r.add_argument("--variant", default=None)
     r.add_argument("--name", default=None)
-    r.add_argument("--engine", default="auto", help="auto|sat|cpsat|milp|scip|cbc|arx-dp-beam")
+    r.add_argument("--engine", default="auto", help="auto|sat|cpsat|smt|milp|scip|cbc|arx-dp-beam")
     r.set_defaults(func=cmd_research)
 
     e = sub.add_parser("experiments", help="列出实验")

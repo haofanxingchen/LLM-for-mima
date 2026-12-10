@@ -23,6 +23,12 @@ CAPABILITIES: List[Dict[str, Any]] = [
         "direct_pilot": True,
     },
     {
+        "cipher": "present", "method": "differential", "engine": "smt",
+        "kind": "characteristic", "fixed_endpoints": True,
+        "verifier": "present_diff.verify_trail", "status": "implemented",
+        "direct_pilot": True,
+    },
+    {
         "cipher": "present", "method": "differential", "engine": "milp",
         "kind": "characteristic", "fixed_endpoints": True,
         "verifier": "present_diff.verify_trail", "status": "implemented",

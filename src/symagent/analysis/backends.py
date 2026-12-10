@@ -65,8 +65,8 @@ def list_backends() -> List[Backend]:
     ))
     out.append(Backend(
         "z3", "SMT", _module("z3"),
-        "Python module z3", "planned",
-        "SMT 后端候选；适合 ARX 位向量建模。",
+        "Python module z3", "implemented",
+        "PRESENT 差分特征的 Z3 Optimize 后端已接入（`--engine smt`）；布尔选择器模型，可扩展到位向量。",
         "https://github.com/Z3Prover/z3",
     ))
     out.append(Backend(

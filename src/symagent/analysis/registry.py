@@ -33,6 +33,14 @@ def methods() -> List[Dict[str, str]]:
         },
         {
             "cipher": "present",
+            "method": "differential",
+            "engine": "smt",
+            "objective": "weight|active",
+            "status": "implemented",
+            "description": "Z3 Optimize model over the same PRESENT DDT/pLayer encoding; third independent backend for cross-checking.",
+        },
+        {
+            "cipher": "present",
             "method": "linear",
             "engine": "cpsat",
             "objective": "weight|active",
@@ -98,6 +106,22 @@ def run_search(cipher: str, method: str, rounds: int, objective: str = "weight",
     if cipher == "present" and method == "differential":
         if engine == "auto" and (kwargs.get("input_diff") or kwargs.get("output_diff")):
             engine = "cpsat"
+        if engine in ("smt", "z3"):
+            from . import present_smt
+
+            def _mask(value):
+                if value in (None, ""):
+                    return None
+                return int(value, 16) if isinstance(value, str) else int(value)
+
+            return present_smt.search(
+                rounds,
+                objective=objective,
+                timeout=timeout,
+                verbose=int(kwargs.pop("verbose", 0)),
+                input_diff=_mask(kwargs.pop("input_diff", None)),
+                output_diff=_mask(kwargs.pop("output_diff", None)),
+            ).as_dict()
         if engine in ("milp", "scip", "cbc"):
             from . import present_milp
 

@@ -27,9 +27,9 @@ tasks          122
 verified ciphers 15
 verified vectors 48
 
-backends: 4/17 available, 4 implemented
+backends: 5/17 available, 5 implemented
 validate: 0 errors, 55 warnings
-latest experiment: #55 present-differential-compare-... SAT/CP-SAT 一致（跨后端比较入库）
+latest experiment: #56 present-differential-compare-... SAT/CP-SAT/SMT 一致（跨后端比较入库）
 ```
 
 一键查看：
@@ -121,7 +121,7 @@ chcp 65001
 - **Direct pilot 扩展**：新增 `differential-characteristic` 假设，PRESENT/GIFT/SIMON/SM4/SPECK 可直接跑差分特征；SM4 也加入 fallback 轮换，减少“没有 direct pilot 就空转”。
 - **方法矩阵**：`analysis/registry.py`
 - **外部后端注册表**：`analysis/backends.py`（检测 PySAT/OR-Tools/Z3/CLAASP/CryptoSMT/zeroPlusPlus 等）
-- **跨后端比较入库**：`symagent compare --record` 把 SAT/CP-SAT/MILP 逐轮结果、用时、一致/失败模式写入 experiments/报告/证据；实验 #55。
+- **跨后端比较入库**：`symagent compare --record` 把 SAT/CP-SAT/SMT/MILP 逐轮结果、用时、一致/失败模式写入 experiments/报告/证据；实验 #55/#56。
 
 ### 3.4 实验流水线
 
@@ -232,7 +232,7 @@ Best-of-N：`campaign-branch` 生成多个候选分支；失败自动尝试下�
 ### 3.5 交互层
 
 - **CLI**：`symagent`（见第 5 节）
-- **Web**：Flask 面板 `/`、`/ciphers`、`/standards`、`/literature`、`/benchmarks`、`/experiments`、`/plans`、`/evidence`、`/evidence/<id>`、`/usage`、`/tasks`、`/search`、`/plan`
+- **Web**：Flask 面板 `/`、`/ciphers`、`/standards`、`/literature`、`/coverage`、`/benchmarks`、`/experiments`、`/plans`、`/evidence`、`/evidence/<id>`、`/usage`、`/tasks`、`/search`、`/plan`
 - **FTS5 检索**：`search_docs` 虚表，trigram + LIKE 回退
 - **Datasette**：`symagent datasette`，SQL 探索/facets/CSV
 - **MCP**：`symagent mcp`，供 OpenCode/Codex 调用
@@ -292,7 +292,7 @@ symagent/
 | `docs/standards.md` | 38 条标准/规范说明 |
 | `docs/sbox-report.md` | 9 个 S 盒逆表/DDT/LAT/DU |
 | `docs/test-vectors.md` | 48 组测试向量 |
-| `docs/engine-comparison.md` | SAT vs CP-SAT 交叉验证与性能对比 |
+| `docs/engine-comparison.md` | SAT vs CP-SAT vs SMT vs MILP 交叉验证与性能对比 |
 | `docs/linear-search.md` | PRESENT 线性特征搜索方法/结果 |
 | `docs/kb-update.md` | 手动加论文、官方 API 自动更新、历史回填、定时任务 |
 | `docs/kb-coverage.md` | `symagent coverage` 生成的年度/方向覆盖与近年缺口报告 |
@@ -440,7 +440,7 @@ python scripts\search_eprint.py "SM4 linear" --limit 8 --require SM4 --append-dr
 | OR-Tools | ✅ implemented | PRESENT CP-SAT（`--engine cpsat`）；MILP 凸包待接 |
 | Datasette | ✅ implemented | SQL 探索/CSV |
 | Python | ✅ implemented | 运行时 |
-| Z3 | ⬜ planned | SMT/ARX |
+| Z3 | ✅ implemented | PRESENT SMT（`--engine smt`）；bit-vector/ARX 待扩展 |
 | MiniZinc | ⬜ planned | CP |
 | CryptoSMT | 🟡 candidate | SAT/SMT 差分/线性 |
 | CLAASP | 🟡 candidate | 自动生成 MILP/SAT/SMT/CP 模型 |
@@ -518,7 +518,7 @@ docs/related-platforms.md
 
 ### 代码
 
-- PRESENT 差分已有 SAT + CP-SAT 双后端完整闭环；SPECK 已有“精确模加差分概率 + beam search”基线，但还没有精确 SAT/MILP 最优搜索；
+- PRESENT 差分已有 SAT + CP-SAT + SMT 三后端完整闭环；SPECK 已有“精确模加差分概率 + beam search”基线，但还没有精确 SAT/MILP 最优搜索；
 - ARX 精确 SAT/MILP、MILP 凸包、MiniZinc 模板未实现；
 - 流密码/Hash 自动分析未实现；
 - 密钥恢复自动化未实现；

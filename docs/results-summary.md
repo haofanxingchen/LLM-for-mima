@@ -8,7 +8,7 @@
 | 成果 | 证据 | 可写的结论 |
 | --- | --- | --- |
 | 知识库 + 实验数据库 | 42 算法、38 标准、190 文献、136 攻击、48 测试向量 | 结构化 KB + 实验证据链可支撑自动分析 |
-| 三后端差分搜索 | SAT/CP-SAT/MILP 对同一 PRESENT DDT/pLayer 模型 | 同一模型的多编码交叉验证；不同后端可扩展性差异明显 |
+| 四后端差分搜索 | SAT/CP-SAT/SMT/MILP 对同一 PRESENT DDT/pLayer 模型 | 同一模型的多编码交叉验证；不同后端可扩展性差异明显 |
 | GIFT-64 差分/线性模型 | CP-SAT + DDT/LAT/PermBits 独立复核；差分 1–5 轮、线性 1–7 轮 optimal | 平台可覆盖第二个 SPN 目标，支持跨算法比较 |
 | GIFT-64 差分聚类下界 | 固定端点枚举不同权重 trail，输出 best vs lower-bound gap | 可做聚类/ hull 的初步实验，但不等同完整 hull |
 | PRESENT 4 轮差分聚类 | best 2^-12, lower 2^-11.66, gap≈0.34 bit | 有可测聚类贡献；仍不是完整 hull/攻击改进 |
@@ -21,7 +21,7 @@
 | 线性搜索 | PRESENT 5 轮 2^-8 | 平台可统一差分/线性建模与报告 |
 | 文献雷达 | 10 个方向、2025+ 文献 | 可复现的“开题前防重复”流程 |
 | 官方 API 文献更新 | OpenAlex/Crossref/arXiv/ePrint/GitHub | 不依赖绕过验证的稳定更新链路 |
-| 失败模式 | SAT 5/6 轮超时；MILP 3 轮只得较差可行解；`compare --record` 写入实验 #55 | 自动密码分析的可扩展性/失败分类可复现 |
+| 失败模式 | SAT 5/6 轮超时；SMT 5 轮超时；MILP 3 轮只得较差可行解；`compare --record` 写入实验 #55/#56 | 自动密码分析的可扩展性/失败分类可复现 |
 | GPU 差分采样 | GIFT-64 位切片 CUDA；3 轮 2^-7.07，4 轮 2^-11.39 | GPU 用于 Monte Carlo 聚类估计，不替代 CP-SAT |
 | SIMON 差分特征 | CP-SAT active-AND 权重，8 轮 weight=18（2^-18），结构复核通过 | 平台覆盖 Feistel 目标；这是 reduced-round 特征，不是密钥恢复 |
 | SM4 差分特征 | 精确 DDT + 线性层 CP-SAT；4 轮 2^-6，5 轮 2^-12（实验 #49），DDT/L/x4 复核通过 | 平台覆盖 SM4；低轮存在零权重路径，不能写成高轮攻击 |
@@ -50,12 +50,12 @@
 **面向对称密码自动分析的跨求解器可复现实验平台**
 
 - 贡献：KB、实验库、三后端、独立复核、文献雷达。
-- 证据：PRESENT 1–10 轮、线性 5 轮、SAT/CP-SAT/MILP 对比。
+- 证据：PRESENT 1–10 轮、线性 5 轮、SAT/CP-SAT/SMT/MILP 对比。
 - 不要求新攻击。
 
 ### 题目 B
 
-**SAT / CP-SAT / MILP 在分组密码差分搜索中的可扩展性实证研究**
+**SAT / CP-SAT / SMT / MILP 在分组密码差分搜索中的可扩展性实证研究**
 
 - 贡献：同一 DDT/pLayer 模型的三编码比较、超时/可行解/最优解分类。
 - 风险：2026/2999 已做 CNF/SMT 编码评估，需要强调 CP-SAT/MILP + 独立复核的差异。
