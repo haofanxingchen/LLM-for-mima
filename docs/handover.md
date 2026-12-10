@@ -682,6 +682,8 @@ docs/related-platforms.md
 ## 12. Git 提交记录（最近）
 
 ```text
+110a865 feat(kb): mark extraction candidates already present in attacks
+a75cdc0 docs: record web candidate/eval commit
 2206153 feat(web): add candidate review and evaluation pages
 e257131 docs: record KB extraction commit
 a41fc3f data(kb): add SHA-3 extraction candidates and variant-aware dedupe
