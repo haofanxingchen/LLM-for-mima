@@ -420,6 +420,7 @@ def run_sample_experiment(conn: sqlite3.Connection, rounds: int, input_diff: str
         "rounds": rounds,
         "cipher": "gift",
         "method": "sample",
+        "seed": seed,
         "status": "completed" if ok else "no_result",
     }
     finished = utcnow()

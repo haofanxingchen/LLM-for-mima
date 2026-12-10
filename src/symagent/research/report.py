@@ -202,6 +202,7 @@ def sample_markdown(experiment: Dict[str, Any], result: Dict[str, Any]) -> str:
     lines.append(f"- 命中数: {_fmt(result.get('matches'))}")
     lines.append(f"- 概率: 2^({_fmt(result.get('probability_log2'))})")
     lines.append(f"- 设备: {_fmt(result.get('device'))}")
+    lines.append(f"- 随机种子: {_fmt(result.get('seed', '-'))}")
     lines.append("")
     lines.append("> 这是固定输入/输出差分的 Monte Carlo 估计，包含多 trail 聚类；")
     lines.append("> 不是单条 trail 的精确权重，也不是完整密钥恢复攻击。")

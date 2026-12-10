@@ -215,6 +215,16 @@ def record_evidence(
 def record_experiment_evidence(conn: sqlite3.Connection, exp: Dict[str, Any],
                                plan_id: Optional[int] = None) -> int:
     git = _git_state()
+    try:
+        config = json.loads(exp.get("config_json") or "{}") or {}
+    except (TypeError, ValueError):
+        config = {}
+    config_summary = {
+        key: config.get(key)
+        for key in ("seed", "samples", "batch_size", "device", "timeout",
+                    "max_rounds", "rounds", "max_trails", "workers", "engine")
+        if key in config
+    }
     payload = {
         "experiment_id": exp.get("id"),
         "slug": exp.get("slug"),
@@ -229,6 +239,7 @@ def record_experiment_evidence(conn: sqlite3.Connection, exp: Dict[str, Any],
         "git_status_sha256": git["status_sha256"],
         "source_sha256": _source_sha256(),
         "versions": _versions(),
+        "config_summary": config_summary,
         "config_sha256": hashlib.sha256((exp.get("config_json") or "").encode()).hexdigest()
         if exp.get("config_json")
         else None,

@@ -52,6 +52,24 @@ def test_evidence_signature_detects_payload_tamper(monkeypatch, tmp_path):
     conn.close()
 
 
+def test_experiment_evidence_includes_seed_and_budget(monkeypatch, tmp_path):
+    conn = init_db(tmp_path / "test.sqlite3")
+    monkeypatch.setattr(evidence, "DATA_DIR", tmp_path / "data")
+    exp = pipeline.create_experiment(
+        conn, "gift", "sample", 3,
+        config={"seed": 7, "samples": 100, "timeout": 5},
+    )
+    conn.execute("UPDATE experiments SET status='completed' WHERE id=?", (exp["id"],))
+    conn.commit()
+    row = pipeline.get_experiment(conn, str(exp["id"]))
+    eid = evidence.record_experiment_evidence(conn, row)
+    ev = evidence.get_evidence(conn, eid)
+    payload = evidence.json.loads(ev["payload_json"])
+    assert payload["config_summary"]["seed"] == 7
+    assert payload["config_summary"]["samples"] == 100
+    conn.close()
+
+
 def test_evidence_manifest_export(tmp_path):
     conn = init_db(tmp_path / "test.sqlite3")
     path = tmp_path / "artifact.txt"
