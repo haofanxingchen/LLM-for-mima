@@ -1058,6 +1058,16 @@ def cmd_campaign_show(args: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_campaign_branch(args: argparse.Namespace) -> int:
+    conn = _conn()
+    result = campaign.suggest_branches(
+        conn, args.ident, n=args.branches, timeout=args.timeout,
+        budget_tokens=args.max_tokens,
+    )
+    print(json.dumps(result, ensure_ascii=False, indent=2))
+    return 0 if result.get("ok") else 2
+
+
 def cmd_campaign_observe(args: argparse.Namespace) -> int:
     conn = _conn()
     result = campaign.observe(conn, args.ident, timeout=args.timeout,
@@ -1667,6 +1677,13 @@ def build_parser() -> argparse.ArgumentParser:
     cr.add_argument("--timeout", type=float, default=90.0)
     cr.add_argument("--max-tokens", type=int, default=12000)
     cr.set_defaults(func=cmd_campaign_run)
+
+    cb = sub.add_parser("campaign-branch", help="让 LLM 生成 best-of-N 候选分支")
+    cb.add_argument("ident")
+    cb.add_argument("--branches", type=int, default=2)
+    cb.add_argument("--timeout", type=float, default=120.0)
+    cb.add_argument("--max-tokens", type=int, default=4000)
+    cb.set_defaults(func=cmd_campaign_branch)
 
     co = sub.add_parser("campaign-observe", help="只读观察 campaign，不执行任何计划")
     co.add_argument("ident")

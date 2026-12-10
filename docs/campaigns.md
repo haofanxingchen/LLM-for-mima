@@ -89,6 +89,20 @@ LLM 规划 → 平台执行 → 结果 → LLM 发现异常 → 提出诊断步�
 
 **partial 不等于成功。** LLM 和报告不能把 partial 写成 done。
 
+## 4.1 Best-of-N 分支
+
+```powershell
+symagent campaign-branch <slug> --branches 2
+symagent campaign-run <slug> --autonomous --steps 1
+```
+
+LLM 可以为下一步生成多个**参数/端点/方法不同**的候选计划：
+
+- 第一个分支失败或 partial，下一次 `campaign-run` 会尝试下一个分支；
+- 第一个分支成功时，其余同组分支自动标 `superseded`；
+- 写 `branch_selection` 证据；
+- 这不是完整 tree search，但是一个受控的 best-of-N 探索起点。
+
 ## 5. Observer（只读）
 
 借鉴 DescryptTool 的 Observer/Orchestrator 分离：

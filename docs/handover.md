@@ -23,7 +23,7 @@ papers         190
 attacks        136
 code_templates 26
 test_vectors   48
-tasks          121
+tasks          122
 verified ciphers 15
 verified vectors 48
 
@@ -51,7 +51,7 @@ chcp 65001
 | 标准/规范 | `kb/standards/standards.yaml` | 38 条（FIPS/GB/ISO/RFC/3GPP/eSTREAM/设计规范） |
 | 最佳攻击基准 | `kb/benchmarks/collected.yaml` | 136 条；81 条已核验 |
 | 自动化代码模板 | `kb/code/templates.yaml` | 26 条（CryptoSMT/CLAASP/PySAT/Datasette/Zotero/AlphaEvolve/URCA 等） |
-| 任务看板 | `kb/tasks.yaml` | 121 项 |
+| 任务看板 | `kb/tasks.yaml` | 122 项 |
 
 ### 3.2 参考算法实现
 
@@ -225,6 +225,8 @@ symagent campaign-observe <slug>
 
 实测建议：先做 plan #13 的 SM4 hull pilot，再补 6-8 轮单 trail。Observer 只写 `campaign_observation` 证据，不执行计划。
 
+Best-of-N：`campaign-branch` 生成多个候选分支；失败自动尝试下一分支，成功则同组其他分支标 `superseded`，并写 `branch_selection` 证据。
+
 边界：llm 计划仍默认 proposed；`--autonomous` 需要显式开启；partial 不能写成 done。
 
 ### 3.5 交互层
@@ -257,7 +259,7 @@ symagent/
 │  │  └─ github.yaml             # GitHub 仓库候选
 │  ├─ benchmarks/collected.yaml  # 136 条攻击记录
 │  ├─ code/templates.yaml        # 26 个代码/工具模板
-│  └─ tasks.yaml                 # 121 项任务
+│  └─ tasks.yaml                 # 122 项任务
 ├─ src/symagent/
 │  ├─ ciphers/                   # AES/DES/SM4/SPECK/SIMON/PRESENT/TEA/XTEA/Hash
 │  ├─ literature.py              # 用户加论文 + ePrint/GitHub 自动更新
@@ -343,6 +345,7 @@ chcp 65001
 .\scripts\dev.ps1 campaign-list
 .\scripts\dev.ps1 campaign-run <slug> --autonomous --steps 1 --timeout 120
 .\scripts\dev.ps1 campaign-observe <slug>
+.\scripts\dev.ps1 campaign-branch <slug> --branches 2
 .\scripts\dev.ps1 capabilities
 # 手动 worker 可选；默认不后台跑
 .\scripts\autonomy_worker.ps1 -Hours 5 -IntervalMinutes 30

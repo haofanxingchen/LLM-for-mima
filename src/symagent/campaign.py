@@ -83,6 +83,32 @@ OBSERVER_PROMPT = """你是 SymAgent 的 Observer（只读观察员）。
 约束：partial/timeout 不算成功；novelty risk 不是新颖性证明；不能编造结果。"""
 
 
+BRANCH_PROMPT = """你是 SymAgent 的研究主任。现在需要为一个 campaign 提出若干**并行候选分支**，用于 best-of-N 探索。
+
+要求：
+- 只输出 JSON；
+- 每个分支必须是一个平台可执行的 plan spec；
+- 分支之间要在参数/端点/方法上有实质区别；
+- 分支必须有为什么、成功标准、停止条件；
+- 不得声称新颖；
+- 最多 4 个分支。
+
+JSON:
+{
+  "branches": [
+    {
+      "title": "...",
+      "why": "...",
+      "kind": "research|hull|linear_hull|sample|needs_model",
+      "spec": {"type": "..."},
+      "success_criteria": "...",
+      "stop_condition": "...",
+      "expected_cost": "low|medium|high"
+    }
+  ]
+}"""
+
+
 REFLECT_PROMPT = """你是 SymAgent 的研究主任。根据刚执行的计划和结果，判断下一步。
 只输出 JSON：
 {
@@ -314,6 +340,99 @@ def start(conn: sqlite3.Connection, title: str, goal: str, steps: int = 3,
     return {"ok": True, "campaign": campaign, "plans": created, "rejected": rejected}
 
 
+def suggest_branches(conn: sqlite3.Connection, ident: str, n: int = 2,
+                     timeout: float = 120.0, budget_tokens: int = 4000) -> Dict[str, Any]:
+    """Ask the LLM for alternative next plans and create best-of-N branches."""
+    current = get_campaign(ident)
+    if not current:
+        return {"ok": False, "error": f"campaign not found: {ident}"}
+    cfg = load_config()
+    llm = cfg.get("llm", {})
+    if not (llm.get("api_key") and llm.get("model")):
+        return {"ok": False, "error": "LLM not configured"}
+    recent = pipeline.list_experiments(conn, 6)
+    context = {
+        "campaign": {
+            "brief": current.get("brief"),
+            "gap": current.get("gap"),
+            "known": current.get("known"),
+            "status": current.get("status"),
+            "steps": current.get("steps"),
+            "history_tail": current.get("history", [])[-5:],
+        },
+        "capabilities": capabilities.matrix(),
+        "recent_experiments": [
+            {"slug": e.get("slug"), "status": e.get("status"),
+             "best": e.get("best_result")} for e in recent
+        ],
+        "requested_branches": max(1, min(int(n), 4)),
+    }
+    client = LLMClient(llm.get("base_url", ""), llm.get("api_key", ""),
+                       llm.get("model", ""), timeout=int(timeout))
+    try:
+        data = client.chat(
+            [{"role": "system", "content": BRANCH_PROMPT},
+             {"role": "user", "content": json.dumps(context, ensure_ascii=False)}],
+            temperature=0.2,
+            max_tokens=min(int(llm.get("max_tokens", 4096)), max(512, budget_tokens)),
+        )
+    except LLMError as exc:
+        return {"ok": False, "error": str(exc)}
+    usage.record_usage(conn, llm.get("provider"), llm.get("model"), "campaign_branches", data)
+    text = ((data.get("choices") or [{}])[0].get("message") or {}).get("content", "")
+    text = text.strip()
+    if text.startswith("```"):
+        text = text.strip("`")
+        if text.startswith("json"):
+            text = text[4:].strip()
+    try:
+        payload = json.loads(text)
+    except json.JSONDecodeError:
+        return {"ok": False, "error": "LLM returned non-JSON", "raw": text[:2000]}
+    branches = payload.get("branches") or []
+    stamp = dt.datetime.now().strftime("%Y%m%d%H%M%S")
+    created = []
+    rejected = []
+    for index, branch in enumerate(branches[:max(1, min(int(n), 4))], 1):
+        try:
+            spec = _validate_step(branch)
+        except ValueError as exc:
+            rejected.append({"title": branch.get("title"), "error": str(exc)})
+            continue
+        row = plans.create_plan(
+            conn,
+            f"{branch.get('title') or 'Branch'} [{stamp}-{index}]",
+            spec,
+            source="campaign",
+            hypothesis_key=current["slug"],
+            notes=(f"campaign branch {stamp}/{index}\n"
+                   f"why: {branch.get('why', '')}\n"
+                   f"success: {branch.get('success_criteria', '')}\n"
+                   f"stop: {branch.get('stop_condition', '')}"),
+            validate=True,
+        )
+        created.append(row)
+        current.setdefault("steps", []).append({
+            "plan_id": row["id"],
+            "title": row.get("title"),
+            "kind": spec.get("type"),
+            "why": branch.get("why"),
+            "success_criteria": branch.get("success_criteria"),
+            "stop_condition": branch.get("stop_condition"),
+            "branch_group": stamp,
+            "branch_index": index,
+            "expected_cost": branch.get("expected_cost"),
+        })
+    if not created:
+        return {"ok": False, "error": "no valid branch", "rejected": rejected}
+    current.setdefault("branch_groups", []).append({"group": stamp, "plan_ids": [r["id"] for r in created]})
+    current["branch_groups"] = current["branch_groups"][-20:]
+    items = _load()
+    _save([current if c["slug"] == current["slug"] else c for c in items])
+    return {"ok": True, "campaign": current, "branches": created, "rejected": rejected,
+            "group": stamp}
+
+
 def _next_plan(conn: sqlite3.Connection, campaign: Dict[str, Any]) -> Optional[Dict[str, Any]]:
     ids = [int(s["plan_id"]) for s in campaign.get("steps", [])]
     if not ids:
@@ -322,7 +441,7 @@ def _next_plan(conn: sqlite3.Connection, campaign: Dict[str, Any]) -> Optional[D
     rows = query(
         conn,
         f"SELECT * FROM plans WHERE id IN ({placeholders}) "
-        f"AND status NOT IN ('done','failed','partial','rejected','blocked','scaffolded','filled') "
+        f"AND status NOT IN ('done','failed','partial','rejected','blocked','scaffolded','filled','skipped','superseded') "
         f"ORDER BY id LIMIT 1",
         ids,
     )
@@ -456,6 +575,39 @@ def observe(conn: sqlite3.Connection, ident: str, timeout: float = 120.0,
     return {**observation, "campaign": current}
 
 
+def _branch_meta(campaign: Dict[str, Any], plan_id: int) -> Optional[Dict[str, Any]]:
+    for step in campaign.get("steps", []):
+        if int(step.get("plan_id") or -1) == int(plan_id) and step.get("branch_group"):
+            return step
+    return None
+
+
+def _skip_sibling_branches(conn: sqlite3.Connection, campaign: Dict[str, Any],
+                           plan_id: int, group: str) -> List[int]:
+    siblings = [
+        int(s["plan_id"]) for s in campaign.get("steps", [])
+        if s.get("branch_group") == group and int(s.get("plan_id", -1)) != int(plan_id)
+    ]
+    skipped = []
+    for pid in siblings:
+        row = plans.get_plan(conn, str(pid))
+        if row and row.get("status") not in ("done", "failed", "rejected", "skipped", "superseded"):
+            conn.execute(
+                "UPDATE plans SET status='superseded', updated_at=CURRENT_TIMESTAMP WHERE id=?",
+                (pid,),
+            )
+            skipped.append(pid)
+    if skipped:
+        conn.commit()
+        evidence.record_evidence(
+            conn,
+            "branch_selection",
+            payload={"campaign": campaign["slug"], "selected_plan": plan_id,
+                     "branch_group": group, "superseded": skipped},
+        )
+    return skipped
+
+
 def run_step(conn: sqlite3.Connection, ident: str, autonomous: bool = False,
              fill: bool = False, timeout: float = 90.0,
              budget_tokens: int = 8000,
@@ -496,6 +648,12 @@ def run_step(conn: sqlite3.Connection, ident: str, autonomous: bool = False,
     else:
         result = plans.run_plan(conn, str(plan["id"]), timeout=timeout,
                                 max_seconds=timeout)
+    branch_meta = _branch_meta(campaign, int(plan["id"]))
+    skipped_siblings: List[int] = []
+    if branch_meta and result.get("ok") and result.get("status") in ("done", "completed"):
+        skipped_siblings = _skip_sibling_branches(
+            conn, campaign, int(plan["id"]), branch_meta["branch_group"]
+        )
     novelty_result = None
     review_result = None
     plan_after = plans.get_plan(conn, str(plan["id"])) or {}
@@ -548,6 +706,8 @@ def run_step(conn: sqlite3.Connection, ident: str, autonomous: bool = False,
         "ok": result.get("ok"),
         "novelty_risk": (novelty_result or {}).get("novelty_risk"),
         "review_verdict": (review_result or {}).get("verdict"),
+        "branch_group": branch_meta.get("branch_group") if branch_meta else None,
+        "skipped_siblings": skipped_siblings,
         "reflection": reflection,
     })
     if reflection and reflection.get("decision") == "stop":
@@ -560,7 +720,9 @@ def run_step(conn: sqlite3.Connection, ident: str, autonomous: bool = False,
     _save([campaign if c["slug"] == campaign["slug"] else c for c in items])
     return {"ok": bool(result.get("ok")), "campaign": campaign, "plan": plan,
             "result": result, "novelty": novelty_result,
-            "review": review_result, "reflection": reflection}
+            "review": review_result, "reflection": reflection,
+            "branch_group": branch_meta.get("branch_group") if branch_meta else None,
+            "skipped_siblings": skipped_siblings}
 
 
 def run(conn: sqlite3.Connection, ident: str, steps: int = 2, autonomous: bool = False,

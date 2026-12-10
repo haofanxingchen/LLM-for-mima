@@ -901,6 +901,14 @@ tasks:
     status: done
     deliverable: "pipeline.run_comparison, compare --record, comparison report"
     notes: "SAT/CP-SAT/MILP 逐轮比较写入 experiments/报告/证据；feasible/timeout/error 保留为失败模式；实验 #55 已入库。"
+  - slug: platform-78
+    title: Campaign best-of-N 分支
+    module: platform
+    category: 智能体
+    priority: P1
+    status: done
+    deliverable: "campaign-branch, branch_group/branch_selection evidence"
+    notes: "LLM 生成 2-4 个不同参数的候选计划；失败自动尝试下一分支，成功则 supersede 同组分支；借鉴 AI Scientist v2 的树搜索思想。"
 
   # ---------- 论文与评测 ----------
   - slug: thesis-01
