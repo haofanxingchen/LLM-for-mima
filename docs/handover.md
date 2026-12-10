@@ -612,6 +612,7 @@ docs/related-platforms.md
 ## 12. Git 提交记录（最近）
 
 ```text
+69a3747 docs(kb): note implemented cipher variants
 fda6395 feat(ciphers): complete all 42 reference implementations
 8511157 data(kb): enrich paper URLs from Crossref
 683ab26 feat(kb): add Crossref metadata enrichment overrides
