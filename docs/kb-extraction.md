@@ -138,15 +138,23 @@ LLM 工具：`extract_kb_record`（参数 `paper`/`query`/`engine`/`apply`）。
 
 ## 7. 当前示例
 
-已生成 1 条演示候选：
+已生成 10 条待核验候选：
+
+| 来源 | 内容 | 引擎 |
+| --- | --- | --- |
+| `eprint-2026-1563` | AES 4 轮线性区分器 | heuristic |
+| `eprint-2026-2107` | SHAKE128 6 轮碰撞（2^47.82）；SHA3-224/256 6 轮近碰撞 | llm |
+| `eprint-2026-3041` | SHA3-384 5 轮碰撞；SHAKE256 4/5/6 轮碰撞；SHA3-512 4 轮碰撞；SHAKE128 6 轮理论碰撞 | llm |
+
+示例：
 
 ```text
-cand-20261210225254-001  aes  linear  4 轮  confidence=0.35  pending
-来源：eprint-2026-1563
-quote：... a linear distinguisher for 4-round AES ...
+cand-20261210232515-001  sha3  SHAKE128  collision  6 轮  time_log2=47.82  pending
+来源：eprint-2026-2107
+quote：给出 6 轮 SHAKE128 首个经典实用碰撞（d=160，约 2^47.82）
 ```
 
-它只表示“摘要里出现了 4 轮 AES 线性区分器”，不表示平台已经核验该记录。
+它只表示“摘要里出现了该结果”，不表示平台已经核验；必须回原文核对 d=160、时间口径、是否经典/理论碰撞、是否可推广到完整 SHA-3。
 
 ## 8. 局限
 

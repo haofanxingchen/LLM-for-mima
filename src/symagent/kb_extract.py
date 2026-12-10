@@ -41,7 +41,11 @@ ATTACK_TYPES = {
     "differential", "linear", "differential-linear", "integral", "impossible-differential",
     "boomerang", "rectangle", "meet-in-the-middle", "mitm", "algebraic", "cube",
     "rotational", "related-key", "biclique", "slide", "invariant-subspace",
-    "neural", "statistical", "other",
+    "neural", "statistical",
+    # Hash / sponge attacks
+    "collision", "near-collision", "preimage", "second-preimage",
+    "chosen-prefix-collision", "length-extension", "herding",
+    "other",
 }
 
 TYPE_ALIASES = {
@@ -51,6 +55,13 @@ TYPE_ALIASES = {
     "meet in the middle": "meet-in-the-middle",
     "diff-linear": "differential-linear",
     "differential linear": "differential-linear",
+    "near collision": "near-collision",
+    "near-collision": "near-collision",
+    "second preimage": "second-preimage",
+    "second-preimage": "second-preimage",
+    "chosen prefix collision": "chosen-prefix-collision",
+    "chosen-prefix": "chosen-prefix-collision",
+    "length extension": "length-extension",
 }
 
 EXTRACT_PROMPT = """你是 SymAgent 的文献结构化抽取器。任务：从论文标题/摘要中抽取**攻击记录候选**。
@@ -61,7 +72,7 @@ EXTRACT_PROMPT = """你是 SymAgent 的文献结构化抽取器。任务：从�
     {
       "cipher_slug": "必须使用给定算法列表中的 slug",
       "variant": "如 PRESENT-80 / SPECK32/64；未知填 null",
-      "attack_type": "differential|linear|differential-linear|integral|impossible-differential|boomerang|rectangle|meet-in-the-middle|biclique|algebraic|cube|rotational|related-key|other",
+      "attack_type": "differential|linear|differential-linear|integral|impossible-differential|boomerang|rectangle|meet-in-the-middle|biclique|algebraic|cube|rotational|related-key|collision|near-collision|preimage|second-preimage|chosen-prefix-collision|length-extension|herding|other",
       "model": "single-key|related-key|CPA|KPA|CCA|known-plaintext|...",
       "distinguisher_rounds": null,
       "rounds_broken": null,
@@ -77,10 +88,13 @@ EXTRACT_PROMPT = """你是 SymAgent 的文献结构化抽取器。任务：从�
 }
 
 硬约束：
-- 只抽取摘要明确写出的数字；“约 2^40”可写 40.0，不确定填 null；
+- 摘要可能是中文；“6 轮”要写成 6，“约 2^47.82”写成 47.82，不确定填 null；
 - 不得把总轮数、区分器轮数、密钥恢复轮数混用；
+- “2^x”若是碰撞/攻击代价，填 time_log2=x；只有明确写 data/memory/probability 才填对应字段；
 - 不得编造 cipher/variant/年份；
-- 摘要没有具体攻击结果时返回 {"records": []}；
+- SHA3-224/256/384/512、SHAKE128/256、Keccak 统一用 cipher_slug=sha3，variant 填具体名称；
+- 碰撞/近碰撞/原像/第二原像分别用 attack_type=collision/near-collision/preimage/second-preimage；
+- 只要摘要明确给出“轮数 + 攻击类型/结果”就应抽取；完全没有具体攻击结果时才返回 {"records": []}；
 - quote 必须来自输入摘要，不能改写；
 - 这是候选记录，不是已核验事实。"""
 
@@ -259,6 +273,11 @@ def heuristic_extract(paper: Dict[str, Any], ciphers: Dict[str, List[str]]) -> L
     sentences = _sentences(abstract)
     records: List[Dict[str, Any]] = []
     type_keywords = [
+        ("near-collision", ("near-collision", "near collision")),
+        ("chosen-prefix-collision", ("chosen-prefix collision", "chosen-prefix-collision")),
+        ("second-preimage", ("second preimage", "second-preimage")),
+        ("preimage", ("preimage attack", "preimage")),
+        ("collision", ("collision attack", "collision", "colliding")),
         ("impossible-differential", ("impossible differential", "impossible-differential")),
         ("differential-linear", ("differential-linear", "differential linear")),
         ("meet-in-the-middle", ("meet-in-the-middle", "meet in the middle", "mitm")),
@@ -373,16 +392,18 @@ def append_candidates(records: List[Dict[str, Any]], path: Optional[Path] = None
     items = _load_candidates(path)
     seen = {
         (
-            item.get("source_slug"), item.get("cipher_slug"), item.get("attack_type"),
-            item.get("rounds_broken"), item.get("distinguisher_rounds"),
+            item.get("source_slug"), item.get("cipher_slug"), item.get("variant"),
+            item.get("attack_type"), item.get("rounds_broken"),
+            item.get("distinguisher_rounds"),
         )
         for item in items
     }
     added = 0
     for record in records:
         key = (
-            record.get("source_slug"), record.get("cipher_slug"), record.get("attack_type"),
-            record.get("rounds_broken"), record.get("distinguisher_rounds"),
+            record.get("source_slug"), record.get("cipher_slug"), record.get("variant"),
+            record.get("attack_type"), record.get("rounds_broken"),
+            record.get("distinguisher_rounds"),
         )
         if key in seen:
             continue
@@ -467,11 +488,12 @@ def review_candidate(candidate_id: str, action: str, note: str = "",
         }
         attacks = _load_promoted(promoted_target)
         key = (
-            record.get("source_slug"), record.get("cipher_slug"), record.get("attack_type"),
-            record.get("rounds_broken"), record.get("distinguisher_rounds"),
+            record.get("source_slug"), record.get("cipher_slug"), record.get("variant"),
+            record.get("attack_type"), record.get("rounds_broken"),
+            record.get("distinguisher_rounds"),
         )
         existing = {
-            (a.get("source_slug"), a.get("cipher_slug"), a.get("attack_type"),
+            (a.get("source_slug"), a.get("cipher_slug"), a.get("variant"), a.get("attack_type"),
              a.get("rounds_broken"), a.get("distinguisher_rounds"))
             for a in attacks
         }

@@ -24,3 +24,210 @@ candidates:
   id: cand-20261210225254-001
   created_at: '2026-12-10T22:52:54'
   review_status: pending
+- cipher_slug: sha3
+  variant: SHAKE128
+  attack_type: collision
+  model: null
+  distinguisher_rounds: null
+  rounds_broken: 6
+  total_rounds: null
+  time_log2: 47.82
+  data_log2: null
+  memory_log2: null
+  probability_log2: null
+  quote: 给出 6 轮 SHAKE128 首个经典实用碰撞（d=160，约 2^47.82）
+  confidence: 0.9
+  verified: false
+  status: pending
+  source_slug: eprint-2026-2107
+  year: 2026
+  paper_title: Enhancing SAT Solving to Find (Near) Collisions in 6-Round SHA-3 Variants
+  extracted_by: llm
+  extraction_model: deepseek-chat
+  id: cand-20261210232515-001
+  created_at: '2026-12-10T23:25:15'
+  review_status: pending
+- cipher_slug: sha3
+  variant: SHA3-224
+  attack_type: near-collision
+  model: null
+  distinguisher_rounds: null
+  rounds_broken: 6
+  total_rounds: null
+  time_log2: null
+  data_log2: null
+  memory_log2: null
+  probability_log2: null
+  quote: 以及 SHA3-224/256 的 6 轮近碰撞
+  confidence: 0.85
+  verified: false
+  status: pending
+  source_slug: eprint-2026-2107
+  year: 2026
+  paper_title: Enhancing SAT Solving to Find (Near) Collisions in 6-Round SHA-3 Variants
+  extracted_by: llm
+  extraction_model: deepseek-chat
+  id: cand-20261210232515-002
+  created_at: '2026-12-10T23:25:15'
+  review_status: pending
+- cipher_slug: sha3
+  variant: SHA3-384
+  attack_type: collision
+  model: single-key
+  distinguisher_rounds: null
+  rounds_broken: 5
+  total_rounds: null
+  time_log2: null
+  data_log2: null
+  memory_log2: null
+  probability_log2: null
+  quote: 把 SHA3-384 碰撞从 4 轮推进到 5 轮
+  confidence: 0.9
+  verified: false
+  status: pending
+  source_slug: eprint-2026-3041
+  year: 2026
+  paper_title: Internal Differential Collision Attacks against Round-Reduced SHA-3
+  extracted_by: llm
+  extraction_model: deepseek-chat
+  id: cand-20261210232524-001
+  created_at: '2026-12-10T23:25:24'
+  review_status: pending
+- cipher_slug: sha3
+  variant: SHAKE256
+  attack_type: collision
+  model: single-key
+  distinguisher_rounds: null
+  rounds_broken: 4
+  total_rounds: null
+  time_log2: null
+  data_log2: null
+  memory_log2: null
+  probability_log2: null
+  quote: 首次给出 4/5/6 轮 SHAKE256 碰撞
+  confidence: 0.75
+  verified: false
+  status: pending
+  source_slug: eprint-2026-3041
+  year: 2026
+  paper_title: Internal Differential Collision Attacks against Round-Reduced SHA-3
+  extracted_by: llm
+  extraction_model: deepseek-chat
+  id: cand-20261210232524-002
+  created_at: '2026-12-10T23:25:24'
+  review_status: pending
+- cipher_slug: sha3
+  variant: SHAKE256
+  attack_type: collision
+  model: single-key
+  distinguisher_rounds: null
+  rounds_broken: 6
+  total_rounds: null
+  time_log2: null
+  data_log2: null
+  memory_log2: null
+  probability_log2: null
+  quote: 首次给出 4/5/6 轮 SHAKE256 碰撞
+  confidence: 0.75
+  verified: false
+  status: pending
+  source_slug: eprint-2026-3041
+  year: 2026
+  paper_title: Internal Differential Collision Attacks against Round-Reduced SHA-3
+  extracted_by: llm
+  extraction_model: deepseek-chat
+  id: cand-20261210232524-003
+  created_at: '2026-12-10T23:25:24'
+  review_status: pending
+- cipher_slug: sha3
+  variant: SHA3-256
+  attack_type: near-collision
+  model: null
+  distinguisher_rounds: null
+  rounds_broken: 6
+  total_rounds: null
+  time_log2: null
+  data_log2: null
+  memory_log2: null
+  probability_log2: null
+  quote: 以及 SHA3-224/256 的 6 轮近碰撞
+  confidence: 0.75
+  verified: false
+  status: pending
+  source_slug: eprint-2026-2107
+  year: 2026
+  paper_title: Enhancing SAT Solving to Find (Near) Collisions in 6-Round SHA-3 Variants
+  extracted_by: llm
+  extraction_model: deepseek-chat
+  id: cand-20261210232540-001
+  created_at: '2026-12-10T23:25:40'
+  review_status: pending
+- cipher_slug: sha3
+  variant: SHAKE256
+  attack_type: collision
+  model: single-key
+  distinguisher_rounds: null
+  rounds_broken: 5
+  total_rounds: null
+  time_log2: null
+  data_log2: null
+  memory_log2: null
+  probability_log2: null
+  quote: 首次给出 4/5/6 轮 SHAKE256 碰撞
+  confidence: 0.8
+  verified: false
+  status: pending
+  source_slug: eprint-2026-3041
+  year: 2026
+  paper_title: Internal Differential Collision Attacks against Round-Reduced SHA-3
+  extracted_by: llm
+  extraction_model: deepseek-chat
+  id: cand-20261210232542-001
+  created_at: '2026-12-10T23:25:42'
+  review_status: pending
+- cipher_slug: sha3
+  variant: SHA3-512
+  attack_type: collision
+  model: single-key
+  distinguisher_rounds: null
+  rounds_broken: 4
+  total_rounds: null
+  time_log2: null
+  data_log2: null
+  memory_log2: null
+  probability_log2: null
+  quote: 4 轮 SHA3-512 与 6 轮 SHAKE128 的理论碰撞结果
+  confidence: 0.8
+  verified: false
+  status: pending
+  source_slug: eprint-2026-3041
+  year: 2026
+  paper_title: Internal Differential Collision Attacks against Round-Reduced SHA-3
+  extracted_by: llm
+  extraction_model: deepseek-chat
+  id: cand-20261210232542-002
+  created_at: '2026-12-10T23:25:42'
+  review_status: pending
+- cipher_slug: sha3
+  variant: SHAKE128
+  attack_type: collision
+  model: single-key
+  distinguisher_rounds: null
+  rounds_broken: 6
+  total_rounds: null
+  time_log2: null
+  data_log2: null
+  memory_log2: null
+  probability_log2: null
+  quote: 4 轮 SHA3-512 与 6 轮 SHAKE128 的理论碰撞结果
+  confidence: 0.8
+  verified: false
+  status: pending
+  source_slug: eprint-2026-3041
+  year: 2026
+  paper_title: Internal Differential Collision Attacks against Round-Reduced SHA-3
+  extracted_by: llm
+  extraction_model: deepseek-chat
+  id: cand-20261210232542-003
+  created_at: '2026-12-10T23:25:42'
+  review_status: pending

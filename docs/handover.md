@@ -30,7 +30,7 @@ verified vectors 112
 backends: 5/17 available, 5 implemented
 validate: 0 errors, 2 warnings
 db-audit: integrity=ok fts=598/598 dup_titles=0 indexes=23/23
-evidence: 110
+evidence: 113
 memory: 59 active / 14 retired（result/lesson/decision）
 graph: 686 nodes / 542 edges / 164 isolated
 gap flags: no_platform_experiment 37, no_capability 37, missing_probability 29
@@ -630,7 +630,7 @@ docs/related-platforms.md
 - 知识图谱 164 个孤立文献节点（没有攻击出处/算法边），文献→算法边仍稀疏；
 - 上下文包是词法检索 + 结构化查询，不是向量语义检索；
 - 声明契约的文本扫描是否定感知的启发式，仍可能漏检/误检；
-- 文献抽取只做摘要级候选，未读全文；`candidates.yaml` 中 1 条演示候选待人工核验；
+- 文献抽取只做摘要级候选，未读全文；`candidates.yaml` 中 10 条候选待人工核验（1 条 AES 线性 + 9 条 SHA-3 碰撞/近碰撞）；
 - 尚未实现 CryptanalysisBench 式安全游戏（TKR/IND-CPA/CCA/forgery）；
 - 尚未实现 AlphaEvolve 式生成-评分-进化循环。
 
