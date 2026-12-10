@@ -144,7 +144,7 @@ def _merge_timeout(spec: Dict[str, Any], timeout: float) -> float:
 
 
 RESEARCH_CIPHERS = {"present", "gift", "speck", "simon", "sm4"}
-HULL_CIPHERS = {"present", "gift", "simon"}
+HULL_CIPHERS = {"present", "gift", "simon", "sm4"}
 RESEARCH_METHODS = {"differential", "linear"}
 RESEARCH_ENGINES = {"auto", "sat", "cpsat", "smt", "milp", "arx-dp-beam"}
 

@@ -28,7 +28,7 @@
 | 数据校验 | ✅ | `symagent validate` 检查缺失来源、重复记录、空轮数、无测试向量等 |
 | Datasette 探索 | ✅ | `symagent datasette`，SQLite Web UI/API、facets、CSV 导出 |
 | 参考实现 | ✅ | AES、DES、SM4、SPECK、SIMON、PRESENT、GIFT-64、TEA、XTEA、Hash/XOF；通过测试向量 |
-| 自动搜索 | ✅ | PRESENT 差分 SAT/CP-SAT/SMT/MILP + 线性 CP-SAT；GIFT-64 差分/线性 CP-SAT；SIMON active-AND 差分；SM4 DDT+线性层差分；SPECK 模加差分 DP + beam search |
+| 自动搜索 | ✅ | PRESENT 差分 SAT/CP-SAT/SMT/MILP + 线性 CP-SAT；GIFT-64 差分/线性 CP-SAT；SIMON active-AND 差分；SM4 DDT+线性层差分与 5 轮聚类下界；SPECK 模加差分 DP + beam search |
 | 独立复核 | ✅ | 对求解器输出重新计算 DDT/LAT 概率、pLayer 与模加概率，避免只信模型 |
 | 实验流水线 | ✅ | 逐轮搜索、路径 JSON、Markdown 报告、基准对比、事件日志；research/hull/sample 都可入库并按配置重放 |
 | Web 面板 | ✅ | 算法库 / 文献库 / 基准库 / 实验 / 研究计划 / 证据 / LLM 用量 / 任务 / API |
@@ -162,6 +162,7 @@ symagent research --cipher sm4 --max-rounds 4 --timeout 60 --engine cpsat
 symagent hull --cipher gift --rounds 4 --max-trails 5 --timeout 60
 symagent hull --cipher simon --rounds 8 --max-trails 4 --timeout 60
 symagent hull --cipher present --rounds 5 --max-trails 20 --same-weight --record
+symagent hull --cipher sm4 --rounds 5 --max-trails 4 --same-weight --record
 symagent hull --cipher present --method linear --rounds 5 --max-trails 20 --same-weight --endpoint-attempts 5 --record
 symagent gpu
 symagent sample --cipher gift --rounds 4 --input-diff 0000f60000000000 --output-diff 4400220010000000 --samples 1000000 --record

@@ -105,6 +105,12 @@ def _pack(words: List[int]) -> str:
     return "".join(f"{w & MASK32:08x}" for w in words)
 
 
+def _state_bits(value: int) -> int:
+    """Map a packed 128-bit state to the model's word/bit index order."""
+    words = _words(value)
+    return sum((words[w] & MASK32) << (32 * w) for w in range(4))
+
+
 @dataclass
 class Sm4Trail:
     rounds: int
@@ -138,7 +144,8 @@ class Sm4Trail:
 def search(rounds: int, objective: str = "weight", timeout: float = 60.0,
            workers: int = 8, input_diff: Optional[int] = None,
            output_diff: Optional[int] = None,
-           min_weight: float = 0.0) -> Sm4Trail:
+           min_weight: float = 0.0,
+           blocked_states: Optional[List[List[int]]] = None) -> Sm4Trail:
     if rounds < 1:
         raise ValueError("rounds must be positive")
     if objective not in ("weight", "active"):
@@ -150,6 +157,19 @@ def search(rounds: int, objective: str = "weight", timeout: float = 60.0,
     X = [[model.NewBoolVar(f"x{r}_{i}") for i in range(128)] for r in range(R + 1)]
     cost_terms = []
     dout_vars: List[List[Any]] = []
+
+    # Block an already-enumerated state sequence.  A trail is uniquely
+    # determined by its four 32-bit state words, so this is enough to force
+    # CP-SAT to look for a genuinely different trail.
+    for states in blocked_states or []:
+        if len(states) != R + 1:
+            continue
+        literals = []
+        for r, state in enumerate(states):
+            bits = _state_bits(int(state))
+            for i in range(128):
+                literals.append(X[r][i].Not() if (bits >> i) & 1 else X[r][i])
+        model.AddBoolOr(literals)
 
     for r in range(R):
         u = [model.NewBoolVar(f"u{r}_{i}") for i in range(32)]

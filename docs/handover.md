@@ -29,7 +29,7 @@ verified vectors 48
 
 backends: 5/17 available, 5 implemented
 validate: 0 errors, 55 warnings
-latest experiment: #56 present-differential-compare-... SAT/CP-SAT/SMT 一致（跨后端比较入库）
+latest experiment: #57 sm4-differential-hull-... 5 轮单 trail 下界 2^-12（hull 基础设施，非新攻击）
 ```
 
 一键查看：
@@ -100,6 +100,9 @@ chcp 65001
   - 4 个 8-bit S 盒精确 DDT + 32-bit 线性层；
   - CP-SAT 最小化 DDT 权重；4 轮 weight=6（实验 #37）；
   - **独立复核**：重算 DDT 概率、L 层、`x4=x0^L(y)` 和轮边界。
+- **SM4 差分聚类下界**：`analysis/sm4_hull.py`
+  - 固定 5 轮最优特征的输入/输出差分，blocking 后枚举同端点 trail；
+  - 当前实验 #57：只找到 1 条 trail，lower bound = 2^-12、gap=0；只能算单 trail 下界，不能写成完整 hull 概率。
 - **SIMON 差分特征搜索**：`analysis/simon_diff.py`
   - 逐比特 CP-SAT；AND 门用 active-AND 权重；
   - 非活跃门强制 `dx' = dy ^ (dx <<< 2)`，活跃门输出位自由；
@@ -223,7 +226,7 @@ steps: #12 research 5-8 轮、#13 needs_model hull、#14 needs_model hull 扩展
 symagent campaign-observe <slug>
 ```
 
-实测建议：先做 plan #13 的 SM4 hull pilot，再补 6-8 轮单 trail。Observer 只写 `campaign_observation` 证据，不执行计划。
+实测建议：plan #13 的模型已手工落地为 `analysis/sm4_hull.py`，实验 #57 记录 5 轮单 trail 下界 2^-12；下一步扩展同端点枚举/端点扫描，若仍只有 1 条 trail，应把 #13 标 partial，不能冒充完整 hull。Observer 只写 `campaign_observation` 证据，不执行计划。
 
 Best-of-N：`campaign-branch` 生成多个候选分支；失败自动尝试下一分支，成功则同组其他分支标 `superseded`，并写 `branch_selection` 证据。`campaign-tree` 显示初始步骤、reflection 派生、分支与 scaffold 子计划的树结构及最佳叶子；尚未实现自动 beam search。
 

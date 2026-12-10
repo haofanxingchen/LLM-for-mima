@@ -70,6 +70,10 @@ max_rounds=8，但 120s campaign budget 内只完成 4 轮
 并自动提出诊断步骤 #15。
 后续审批执行 #15（总预算 300s）得到 5/5 轮完成，SM4 5 轮 2^-12，确认 #12 是预算截断而不是引擎失效。
 
+后续手工实现了 `analysis/sm4_hull.py`，实验 #57 记录 5 轮 clustering 下界：
+`best=2^-12`、`lower=2^-12`、`gap=0`、`trail_count=1`。这只能算单 trail 下界，
+不能写成完整 hull 概率；campaign 的 #13 成功标准要求至少 2 条 trail，因此仍未达成。
+
 这说明闭环是真实的：
 
 ```text

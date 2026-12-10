@@ -250,8 +250,8 @@ def cmd_frontier(args: argparse.Namespace) -> int:
 
 def cmd_hull(args: argparse.Namespace) -> int:
     cipher = args.cipher.lower()
-    if cipher not in ("gift", "present", "simon"):
-        print("目前 hull 支持 GIFT-64 / PRESENT / SIMON")
+    if cipher not in ("gift", "present", "simon", "sm4"):
+        print("目前 hull 支持 GIFT-64 / PRESENT / SIMON / SM4")
         return 1
     if args.record:
         exp = pipeline.run_hull_experiment(
@@ -327,6 +327,16 @@ def cmd_hull(args: argparse.Namespace) -> int:
                 max_trails=args.max_trails,
                 timeout=args.timeout,
                 workers=args.workers,
+            )
+        elif cipher == "sm4":
+            from .analysis import sm4_hull
+
+            result = sm4_hull.estimate(
+                args.rounds,
+                max_trails=args.max_trails,
+                timeout=args.timeout,
+                workers=args.workers,
+                same_weight=args.same_weight,
             )
         else:
             from .analysis import gift_hull

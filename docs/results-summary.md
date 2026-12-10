@@ -25,6 +25,7 @@
 | GPU 差分采样 | GIFT-64 位切片 CUDA；3 轮 2^-7.07，4 轮 2^-11.39 | GPU 用于 Monte Carlo 聚类估计，不替代 CP-SAT |
 | SIMON 差分特征 | CP-SAT active-AND 权重，8 轮 weight=18（2^-18），结构复核通过 | 平台覆盖 Feistel 目标；这是 reduced-round 特征，不是密钥恢复 |
 | SM4 差分特征 | 精确 DDT + 线性层 CP-SAT；4 轮 2^-6，5 轮 2^-12（实验 #49），DDT/L/x4 复核通过 | 平台覆盖 SM4；低轮存在零权重路径，不能写成高轮攻击 |
+| SM4 5 轮差分聚类 | best 2^-12，lower 2^-12，gap=0，trail_count=1（实验 #57） | 只找到单 trail，不能写成 hull 概率或新攻击；定位为工具链基线 |
 | SIMON 8 轮差分聚类 | best 2^-18，lower 2^-17.5405，gap≈0.4595 bit，4 条不同权重 trail | 平台聚类基线；人工复核 covered（2021/2025 SIMON clustering），不能写新结果 |
 | 实验重放与证据快照 | `experiment-replay`、`experiment-reproduce`、`evidence-verify`、`evidence-export`、`data/evidence/` | 每个结果可按配置重跑并对比关键字段；报告/生成代码有不可变哈希，证据可导出清单 |
 | 连续自主循环 | `symagent loop --hybrid`、手动 `autonomy_worker.ps1`、fallback 轮换 | 确定性执行 + DeepSeek 规划；executable 有 direct pilot 校验；有界、可停止 |

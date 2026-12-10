@@ -326,6 +326,10 @@ def run_hull_experiment(conn: sqlite3.Connection, cipher_slug: str,
         from ..analysis import simon_hull as hull_mod
 
         estimate_kwargs["word_bits"] = 16
+    elif cipher_slug == "sm4":
+        from ..analysis import sm4_hull as hull_mod
+
+        estimate_kwargs["same_weight"] = bool(same_weight)
     else:
         estimate_kwargs["same_weight"] = bool(same_weight)
         if cipher_slug == "present":

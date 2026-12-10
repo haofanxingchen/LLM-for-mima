@@ -101,6 +101,12 @@ CAPABILITIES: List[Dict[str, Any]] = [
         "direct_pilot": True,
     },
     {
+        "cipher": "sm4", "method": "differential-hull", "engine": "cpsat",
+        "kind": "hull-lower-bound", "fixed_endpoints": True,
+        "verifier": "sm4_hull.estimate", "status": "implemented",
+        "direct_pilot": True,
+    },
+    {
         "cipher": "speck", "method": "differential", "engine": "arx-dp-beam",
         "kind": "characteristic", "fixed_endpoints": True,
         "verifier": "arx.verify_speck_trail", "status": "implemented-heuristic",
