@@ -791,6 +791,7 @@ docs/related-platforms.md
 ## 12. Git 提交记录（最近）
 
 ```text
+bf9ef6f data(kb): add WARP 21-round integral distinguisher record
 d6a7946 feat(analysis): sweep WARP-mpt integral cross-checks
 709371d feat(analysis): cross-check WARP integral properties against mpt
 42b6ffd docs: refresh scorecard after mpt validation
