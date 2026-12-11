@@ -794,6 +794,7 @@ docs/related-platforms.md
 ## 12. Git 提交记录（最近）
 
 ```text
+d5e95e0 data(kb): add WARP full-round and 33-round records
 0a87e98 feat(analysis): add SAT proof attempt for WARP cube sums
 111411e docs: refresh evidence count
 9855b0f docs: record WARP-mpt chapter commit
