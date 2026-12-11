@@ -19,12 +19,14 @@ OUT_JSON = ROOT / "data" / "sbox_properties.json"
 OUT_MD = ROOT / "docs" / "sbox-report.md"
 
 
-def parse_table(spec: Dict[str, Any]) -> List[int]:
+def parse_tables(spec: Dict[str, Any]) -> List[List[int]]:
+    if "tables" in spec:
+        return [[int(x) for x in table] for table in spec["tables"]]
     if "table" in spec:
-        return [int(x) for x in spec["table"]]
+        return [[int(x) for x in spec["table"]]]
     if "table_hex" in spec:
         h = spec["table_hex"].strip()
-        return [int(h[i : i + 2], 16) for i in range(0, len(h), 2)]
+        return [[int(h[i : i + 2], 16) for i in range(0, len(h), 2)]]
     return []
 
 
@@ -44,7 +46,7 @@ def anf_degree(sbox: List[int], n: int) -> int:
     return deg
 
 
-def analyze(name: str, sbox: List[int]) -> Dict[str, Any]:
+def analyze(name: str, sbox: List[int], cipher: str = "") -> Dict[str, Any]:
     n = len(sbox).bit_length() - 1
     if len(sbox) != 1 << n:
         raise ValueError(f"{name}: table size {len(sbox)} is not 2^n")
@@ -79,6 +81,7 @@ def analyze(name: str, sbox: List[int]) -> Dict[str, Any]:
 
     return {
         "name": name,
+        "cipher": cipher,
         "bits": n,
         "differential_uniformity": du,
         "max_lat_abs": max_abs,
@@ -89,8 +92,6 @@ def analyze(name: str, sbox: List[int]) -> Dict[str, Any]:
         "inverse_hex": "".join(f"{x:02x}" if n == 8 else f"{x:x}" for x in inv),
         "sbox": sbox,
         "inverse": inv,
-        "ddt": ddt,
-        "lat": lat,
     }
 
 
@@ -104,18 +105,21 @@ def main() -> None:
             if comp.get("kind") != "sbox":
                 continue
             spec = comp.get("spec", {})
-            table = parse_table(spec)
-            if not table:
+            tables = parse_tables(spec)
+            if not tables:
                 continue
-            name = comp.get("name") or f"{cipher.get('slug')} S-box"
-            key = (name, tuple(table))
-            if key in seen:
-                continue
-            seen.add(key)
-            try:
-                results.append(analyze(name, table))
-            except Exception as exc:
-                print(f"SKIP {name}: {exc}")
+            base_name = comp.get("name") or f"{cipher.get('slug')} S-box"
+            slug = str(cipher.get("slug") or "")
+            for index, table in enumerate(tables):
+                name = base_name if len(tables) == 1 else f"{slug.upper()} S{index}"
+                key = (name, tuple(table))
+                if key in seen:
+                    continue
+                seen.add(key)
+                try:
+                    results.append(analyze(name, table, cipher=slug))
+                except Exception as exc:
+                    print(f"SKIP {name}: {exc}")
 
     OUT_JSON.write_text(json.dumps(results, ensure_ascii=False, indent=2), encoding="utf-8")
 
@@ -124,12 +128,12 @@ def main() -> None:
         "",
         "> 由 `scripts/sbox_analysis.py` 从 `kb/ciphers/*.yaml` 的 S 盒组件计算。",
         "",
-        "| S 盒 | bits | 差分均匀度 | max\\|LAT\\| | 最大线性偏差 | 非线性度 | 代数次数 |",
-        "| --- | ---: | ---: | ---: | ---: | ---: | ---: |",
+        "| 算法 | S 盒 | bits | 差分均匀度 | max\\|LAT\\| | 最大线性偏差 | 非线性度 | 代数次数 |",
+        "| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: |",
     ]
     for r in results:
         lines.append(
-            f"| {r['name']} | {r['bits']} | {r['differential_uniformity']} | {r['max_lat_abs']} | "
+            f"| {r.get('cipher', '-')} | {r['name']} | {r['bits']} | {r['differential_uniformity']} | {r['max_lat_abs']} | "
             f"{r['max_linear_bias']:.4f} | {r['nonlinearity']} | {r['algebraic_degree']} |"
         )
     lines += ["", "## 逆 S 盒", ""]

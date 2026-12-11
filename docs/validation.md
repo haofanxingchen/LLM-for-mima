@@ -11,13 +11,13 @@
 | ciphers | 42 |
 | implemented | 42 |
 | vector verified ciphers | 42 |
-| test vectors | 112 |
-| verified vectors | 112 |
+| test vectors | 117 |
+| verified vectors | 117 |
 | unimplemented ciphers | 0 |
 | DB integrity | ok |
-| FTS docs | 653/653 |
-| duplicate paper titles | 1 |
-| live vector verification | 112/112 passed |
+| FTS docs | 673/673 |
+| duplicate paper titles | 0 |
+| live vector verification | 117/117 passed |
 | failed/skipped vectors | 0 / 0 |
 
 ## validate 分组
@@ -32,11 +32,11 @@
 | `alzette` | Alzette | Y | 2 | 2 | verified |
 | `ascon` | Ascon | Y | 5 | 5 | verified |
 | `camellia` | Camellia | Y | 3 | 3 | verified |
-| `chacha20` | ChaCha20 | Y | 1 | 1 | verified |
+| `chacha20` | ChaCha20 | Y | 2 | 2 | verified |
 | `cham` | CHAM | Y | 3 | 3 | verified |
 | `clefia` | CLEFIA | Y | 3 | 3 | verified |
 | `craft` | CRAFT | Y | 2 | 2 | verified |
-| `des` | DES | Y | 1 | 1 | verified |
+| `des` | DES | Y | 2 | 2 | verified |
 | `gift` | GIFT | Y | 3 | 3 | verified |
 | `gimli` | Gimli | Y | 2 | 2 | verified |
 | `grain-128` | Grain-128 | Y | 2 | 2 | verified |
@@ -49,7 +49,7 @@
 | `midori` | MIDORI | Y | 2 | 2 | verified |
 | `photon` | PHOTON | Y | 2 | 2 | verified |
 | `piccolo` | Piccolo | Y | 2 | 2 | verified |
-| `present` | PRESENT | Y | 1 | 1 | verified |
+| `present` | PRESENT | Y | 3 | 3 | verified |
 | `prince` | PRINCE | Y | 3 | 3 | verified |
 | `rectangle` | RECTANGLE | Y | 2 | 2 | verified |
 | `salsa20` | Salsa20 | Y | 1 | 1 | verified |
@@ -60,7 +60,7 @@
 | `simon` | SIMON | Y | 2 | 2 | verified |
 | `skinny` | SKINNY | Y | 5 | 5 | verified |
 | `sm3` | SM3 | Y | 3 | 3 | verified |
-| `sm4` | SM4 | Y | 1 | 1 | verified |
+| `sm4` | SM4 | Y | 2 | 2 | verified |
 | `sparx` | SPARX | Y | 3 | 3 | verified |
 | `speck` | SPECK | Y | 2 | 2 | verified |
 | `tea` | TEA | Y | 5 | 5 | verified |

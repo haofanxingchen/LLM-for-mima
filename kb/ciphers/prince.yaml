@@ -40,30 +40,47 @@ components:
     - 5
     - 13
     - 4
+    inverse_table:
+    - 11
+    - 7
+    - 3
+    - 2
+    - 15
+    - 13
+    - 8
+    - 9
+    - 10
+    - 6
+    - 4
+    - 0
+    - 5
+    - 14
+    - 12
+    - 1
   properties:
     differential_uniformity: 4
     max_linear_bias: 0.5
-    nonlinearity: 4
+    nonlinearity: 4.0
     algebraic_degree: 3
 test_vectors:
 - variant: PRINCE
-  key_hex: "00000000000000000000000000000000"
-  plaintext_hex: "0000000000000000"
-  ciphertext_hex: "818665aa0d02dfda"
-  source: "PRINCE ePrint 2012/529 Appendix A"
+  key_hex: '00000000000000000000000000000000'
+  plaintext_hex: '0000000000000000'
+  ciphertext_hex: 818665aa0d02dfda
+  source: PRINCE ePrint 2012/529 Appendix A
   verified: true
-  notes: "k0=k1=0。"
+  notes: k0=k1=0。
 - variant: PRINCE
-  key_hex: "0000000000000000ffffffffffffffff"
-  plaintext_hex: "0000000000000000"
-  ciphertext_hex: "78a54cbe737bb7ef"
-  source: "PRINCE ePrint 2012/529 Appendix A"
+  key_hex: 0000000000000000ffffffffffffffff
+  plaintext_hex: '0000000000000000'
+  ciphertext_hex: 78a54cbe737bb7ef
+  source: PRINCE ePrint 2012/529 Appendix A
   verified: true
-  notes: "k0=0, k1=ff..ff。"
+  notes: k0=0, k1=ff..ff。
 - variant: PRINCE
-  key_hex: "0000000000000000fedcba9876543210"
-  plaintext_hex: "0123456789abcdef"
-  ciphertext_hex: "ae25ad3ca8fa9ccf"
-  source: "PRINCE ePrint 2012/529 Appendix A"
+  key_hex: 0000000000000000fedcba9876543210
+  plaintext_hex: 0123456789abcdef
+  ciphertext_hex: ae25ad3ca8fa9ccf
+  source: PRINCE ePrint 2012/529 Appendix A
   verified: true
-  notes: "k0=0, k1=fedcba9876543210。"
+  notes: k0=0, k1=fedcba9876543210。

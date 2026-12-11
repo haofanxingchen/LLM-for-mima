@@ -44,10 +44,28 @@ components:
     - 14
     - 6
     - 4
+    inverse_table:
+    - 1
+    - 12
+    - 4
+    - 9
+    - 15
+    - 7
+    - 14
+    - 11
+    - 8
+    - 6
+    - 3
+    - 5
+    - 0
+    - 10
+    - 13
+    - 2
   properties:
     differential_uniformity: 4
-    max_linear_bias: 1.0
-    nonlinearity: 0.0
+    max_linear_bias: 0.5
+    nonlinearity: 4.0
+    algebraic_degree: 3
 - kind: permutation
   name: TWINE nibble shuffle
   source: TWINE specification

@@ -242,14 +242,17 @@ def ingest_benchmarks(conn: sqlite3.Connection) -> int:
                 source_slug = aliases.get(str(source_slug), source_slug)
             conn.execute(
                 "INSERT INTO attacks "
-                "(cipher_slug,variant,attack_type,model,distinguisher_rounds,rounds_broken,"
-                "total_rounds,time_log2,data_log2,memory_log2,probability_log2,source_slug,"
-                "year,verified,notes) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
+                "(cipher_slug,variant,attack_type,model,access_model,balanced_bits,"
+                "distinguisher_rounds,rounds_broken,total_rounds,time_log2,data_log2,"
+                "memory_log2,probability_log2,source_slug,year,verified,notes) "
+                "VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
                 (
                     a.get("cipher_slug"),
                     a.get("variant"),
                     a.get("attack_type"),
                     a.get("model"),
+                    a.get("access_model"),
+                    a.get("balanced_bits"),
                     a.get("distinguisher_rounds"),
                     a.get("rounds_broken"),
                     a.get("total_rounds"),

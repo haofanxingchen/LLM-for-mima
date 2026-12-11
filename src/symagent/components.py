@@ -27,8 +27,8 @@ def _sbox_props(table: List[int], bits: int) -> Dict[str, Any]:
     if bits <= 5:
         parity = [bin(i).count("1") & 1 for i in range(n)]
         max_bias = 0.0
-        for a in range(n):
-            for b in range(n):
+        for a in range(1, n):
+            for b in range(1, n):
                 total = 0
                 for x in range(n):
                     total += 1 if (parity[x & a] ^ parity[table[x] & b]) == 0 else -1

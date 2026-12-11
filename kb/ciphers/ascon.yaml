@@ -69,10 +69,44 @@ components:
     - 15
     - 23
     note: x0 is the MSB and x4 the LSB.
+    inverse_table:
+    - 20
+    - 26
+    - 7
+    - 13
+    - 0
+    - 9
+    - 14
+    - 18
+    - 10
+    - 6
+    - 29
+    - 1
+    - 25
+    - 21
+    - 19
+    - 30
+    - 24
+    - 22
+    - 11
+    - 17
+    - 3
+    - 5
+    - 28
+    - 31
+    - 23
+    - 27
+    - 4
+    - 8
+    - 15
+    - 12
+    - 16
+    - 2
   properties:
     differential_uniformity: 8
-    max_linear_bias: 1.0
-    nonlinearity: 0.0
+    max_linear_bias: 0.5
+    nonlinearity: 8.0
+    algebraic_degree: 2
 - kind: constant
   name: Ascon round constants
   source: Ascon v1.2 specification

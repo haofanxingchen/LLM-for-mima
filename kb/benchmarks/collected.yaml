@@ -166,6 +166,7 @@ attacks:
   year: 2024
   verified: true
   notes: Ascon-Hash256 约减至 4/12 轮的代数/猜定原像分析；完整 12 轮未被攻破。
+  access_model: public
 - cipher_slug: ascon
   variant: Ascon-p[12]
   attack_type: zero-sum
@@ -710,6 +711,7 @@ attacks:
   verified: true
   notes: Full MD5 identical-prefix collision attack. 模型=public-message; family=None; claim=record; 出处=How to Break MD5 and
     Other Hash Functions. CryptArena 索引记录，数值需按原文复核。
+  access_model: public
 - cipher_slug: md5
   variant: MD5
   attack_type: collision
@@ -726,6 +728,7 @@ attacks:
   verified: true
   notes: Short chosen-prefix collision and rogue CA certificate for MD5. 模型=public-message; family=None; claim=record; 出处=Short
     Chosen-Prefix Collisions for MD5 and the Creation of a Rogue CA Certificate. CryptArena 索引记录，数值需按原文复核。
+  access_model: public
 - cipher_slug: md5
   variant: MD5
   attack_type: preimage
@@ -742,6 +745,7 @@ attacks:
   verified: false
   notes: Meet-in-the-middle preimage attack on full MD5. 模型=public-message; family=None; claim=estimate; 出处=Finding Preimages
     in Full MD5 Faster Than Exhaustive Search. CryptArena 索引记录，数值需按原文复核。
+  access_model: public
 - cipher_slug: piccolo
   variant: Piccolo-80
   attack_type: biclique
@@ -863,6 +867,7 @@ attacks:
   verified: true
   notes: 经典差分攻击：16/31 轮，2^64 chosen plaintexts，约 2^65 次内存访问。 | 区分器指标：14 轮差分特征概率 2^-62，外围扩展为 16 轮攻击。
   probability_log2: -62.0
+  access_model: CPA
 - cipher_slug: present
   variant: PRESENT-80
   attack_type: differential-linear
@@ -1002,6 +1007,7 @@ attacks:
   verified: true
   notes: SHAttered full SHA-1 collision. 模型=public-message; family=None; claim=record; 出处=The first collision for full SHA-1.
     CryptArena 索引记录，数值需按原文复核。
+  access_model: public
 - cipher_slug: sha256
   variant: SHA-256
   attack_type: collision
@@ -1018,6 +1024,7 @@ attacks:
   verified: false
   notes: '39-step SHA-256 collision estimate below the birthday bound. 模型=public-message; family=None; claim=estimate; 出处=Collision
     Attacks on SHA-2: 39-Step SHA-256 below the Birthday Bound. CryptArena 索引记录，数值需按原文复核。'
+  access_model: public
 - cipher_slug: sha256
   variant: SHA-256
   attack_type: collision
@@ -1034,6 +1041,7 @@ attacks:
   verified: true
   notes: Practical two-block collision for 38-step SHA-256. 模型=public-message; family=None; claim=record; 出处=A Collision for
     38-Step SHA-256. CryptArena 索引记录，数值需按原文复核。
+  access_model: public
 - cipher_slug: sha256
   variant: SHA-256
   attack_type: preimage
@@ -1050,6 +1058,7 @@ attacks:
   verified: false
   notes: 'Biclique preimage attack on 45-step SHA-256. 模型=public-message; family=None; claim=estimate; 出处=Bicliques for Preimages:
     Attacks on Skein-512 and the SHA-2 Family. CryptArena 索引记录，数值需按原文复核。'
+  access_model: public
 - cipher_slug: sha256
   variant: SHA-256
   attack_type: preimage
@@ -1066,6 +1075,7 @@ attacks:
   verified: false
   notes: Meet-in-the-middle preimage attack on 42-step SHA-256. 模型=public-message; family=None; claim=estimate; 出处=Preimages
     for Step-Reduced SHA-2. CryptArena 索引记录，数值需按原文复核。
+  access_model: public
 - cipher_slug: sha3
   variant: Keccak-256
   attack_type: collision
@@ -1082,6 +1092,7 @@ attacks:
   verified: false
   notes: 6/24-round quantum collision on Keccak-256 / SHA3-256. 模型=quantum; family=None; claim=estimate; 出处=Quantum Collision
     Attacks on Keccak-256 (ASIACRYPT 2022). CryptArena 索引记录，数值需按原文复核。
+  access_model: quantum
 - cipher_slug: sha3
   variant: SHA3-256
   attack_type: collision
@@ -1098,6 +1109,7 @@ attacks:
   verified: true
   notes: Practical collision attack on 5-round SHA3-256. 模型=public-message; family=None; claim=record; 出处=Practical Collision
     Attacks against Round-Reduced SHA-3. CryptArena 索引记录，数值需按原文复核。
+  access_model: public
 - cipher_slug: sha3
   variant: SHA3-256
   attack_type: preimage
@@ -1114,6 +1126,7 @@ attacks:
   verified: true
   notes: Partial-linearization preimage attack on 4-round Keccak-256. 模型=public-message; family=None; claim=record; 出处=Improved
     Preimage Attacks on 4-Round Keccak-224/256. CryptArena 索引记录，数值需按原文复核。
+  access_model: public
 - cipher_slug: sha3
   variant: SHA3-384
   attack_type: collision
@@ -1127,6 +1140,7 @@ attacks:
   year: 2026
   verified: true
   notes: 5/24 轮 SHA3-384 理论碰撞，从 4 轮推进到 5 轮；复杂度待原文表格补全。
+  access_model: public
 - cipher_slug: sha3
   variant: SHA3-512
   attack_type: collision
@@ -1143,6 +1157,7 @@ attacks:
   verified: false
   notes: '4/24-round SHA3-512 collision. 模型=public-message; family=None; claim=estimate; 出处=Zhang, Hou, Liu: CRYPTO 2024 SHA-3
     collision (ePrint 2024/1136). CryptArena 索引记录，数值需按原文复核。'
+  access_model: public
 - cipher_slug: sha3
   variant: SHA3-512
   attack_type: collision
@@ -1156,6 +1171,7 @@ attacks:
   year: 2026
   verified: true
   notes: 4/24 轮 SHA3-512 当前最佳碰撞结果（理论）；复杂度待原文表格补全。
+  access_model: public
 - cipher_slug: sha3
   variant: SHAKE128
   attack_type: collision
@@ -1169,6 +1185,7 @@ attacks:
   year: 2026
   verified: true
   notes: 6/24 轮 SHAKE128 首个经典实用碰撞，d=160，约 2^47.82；同一论文给出 SHA3-224/256 6 轮近碰撞（4/6 位差异）。
+  access_model: public
 - cipher_slug: sha3
   variant: SHAKE256
   attack_type: collision
@@ -1182,6 +1199,7 @@ attacks:
   year: 2026
   verified: true
   notes: 4/5/6 轮 SHAKE256 首批碰撞攻击；6 轮为理论结果，复杂度待原文表格补全。
+  access_model: public
 - cipher_slug: simon
   variant: SIMON128/128
   attack_type: differential
@@ -1540,6 +1558,7 @@ attacks:
   verified: true
   notes: Practical 23-step standard collision attack on SM3. 模型=public-message; family=None; claim=record; 出处=Practical Collisions
     for 22- and 23-Step SM3. CryptArena 索引记录，数值需按原文复核。
+  access_model: public
 - cipher_slug: sm3
   variant: SM3-256
   attack_type: preimage
@@ -1556,6 +1575,7 @@ attacks:
   verified: false
   notes: 30-step padded preimage attack on SM3. 模型=public-message; family=None; claim=estimate; 出处=Improved cryptanalysis
     of step-reduced SM3. CryptArena 索引记录，数值需按原文复核。
+  access_model: public
 - cipher_slug: sm4
   variant: SM4
   attack_type: differential
@@ -2121,6 +2141,7 @@ attacks:
   verified: true
   notes: 4-round rotational differential-linear distinguisher on Alzette with correlation 2^-0.27. Abstract-level verified
     2026-12-11.
+  access_model: public
 - cipher_slug: gimli
   variant: Gimli
   attack_type: meet-in-the-middle
@@ -2185,6 +2206,7 @@ attacks:
   verified: true
   notes: Full-round (12/12) zero-sum distinguisher on the PHOTON-256 permutation; not a collision on the hash mode. Abstract-level
     verified 2026-12-11.
+  access_model: public
 - cipher_slug: prince
   variant: PRINCE
   attack_type: biclique
@@ -2248,6 +2270,7 @@ attacks:
   verified: true
   notes: Boomerang distinguisher on 48/80-step SHA-512 compression function with practical 2^51 complexity. Abstract-level
     verified 2026-12-11.
+  access_model: public
 - cipher_slug: sha512
   variant: SHA-512
   attack_type: collision
@@ -2263,6 +2286,7 @@ attacks:
   year: 2014
   verified: true
   notes: Practical semi-free-start collisions for 38/80-step SHA-512 with complexity 2^40.5. Abstract-level verified 2026-12-11.
+  access_model: public
 - cipher_slug: sparx
   variant: Sparx-64/128
   attack_type: rectangle
@@ -2278,6 +2302,7 @@ attacks:
   year: 2018
   verified: true
   notes: 16-round chosen-ciphertext rectangle attack on Sparx-64/128; time/data from abstract. Abstract-level verified 2026-12-11.
+  access_model: CCA
 - cipher_slug: tea
   variant: TEA
   attack_type: impossible-differential
@@ -2326,3 +2351,4 @@ attacks:
   verified: true
   notes: 6/12-round Xoodoo-AE key recovery in the nonce-misuse setting; time 2^43.8 from NIST IR 8454 summary of ePrint 2019/447.
     Abstract-level verified 2026-12-11.
+  access_model: nonce-misuse

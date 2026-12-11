@@ -68,3 +68,10 @@ test_vectors:
   source: 经典 DES 示例（FIPS 46-3 / 教材常用）
   verified: true
   notes: 平台 DES 适配器已通过该向量。
+- variant: DES
+  key_hex: 0E329232EA6D0D73
+  plaintext_hex: '8787878787878787'
+  ciphertext_hex: '0000000000000000'
+  source: FIPS 81 / classic DES known-answer example
+  verified: true
+  notes: Second official-style DES known-answer vector.

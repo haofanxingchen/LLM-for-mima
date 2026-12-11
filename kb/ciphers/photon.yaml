@@ -41,10 +41,28 @@ components:
     - 7
     - 1
     - 2
+    inverse_table:
+    - 5
+    - 14
+    - 15
+    - 8
+    - 12
+    - 1
+    - 2
+    - 13
+    - 11
+    - 4
+    - 6
+    - 3
+    - 0
+    - 7
+    - 9
+    - 10
   properties:
     differential_uniformity: 4
-    max_linear_bias: 1.0
-    nonlinearity: 0.0
+    max_linear_bias: 0.5
+    nonlinearity: 4.0
+    algebraic_degree: 3
 - kind: diffusion
   name: PHOTON A144 matrix
   source: PHOTON specification

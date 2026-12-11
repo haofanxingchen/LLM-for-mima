@@ -89,6 +89,8 @@ CREATE TABLE IF NOT EXISTS attacks (
     variant TEXT,
     attack_type TEXT,
     model TEXT,
+    access_model TEXT,
+    balanced_bits INTEGER,
     distinguisher_rounds INTEGER,
     rounds_broken INTEGER,
     total_rounds INTEGER,
@@ -371,6 +373,13 @@ def _migrate(conn: sqlite3.Connection) -> None:
     vector_columns = {row[1] for row in conn.execute("PRAGMA table_info(test_vectors)")}
     if "counter" not in vector_columns:
         conn.execute("ALTER TABLE test_vectors ADD COLUMN counter INTEGER DEFAULT 0")
+    attack_columns = {row[1] for row in conn.execute("PRAGMA table_info(attacks)")}
+    for name, ddl in (
+        ("access_model", "TEXT"),
+        ("balanced_bits", "INTEGER"),
+    ):
+        if name not in attack_columns:
+            conn.execute(f"ALTER TABLE attacks ADD COLUMN {name} {ddl}")
     game_columns = {row[1] for row in conn.execute("PRAGMA table_info(game_sessions)")}
     for name, ddl in (
         ("game_type", "TEXT DEFAULT 'differential'"),

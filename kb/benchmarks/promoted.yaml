@@ -36,6 +36,7 @@ attacks:
     2026-12-10; ePrint PDF returned 403, full-text check pending | verified at abstract level 2026-12-10 | 2026-12-11 abstract
     details: four differing digest bits; complexity not stated in abstract. ePrint PDF returns Cloudflare 403; abstract-only
     verification retained.'
+  access_model: public
 - cipher_slug: sha3
   variant: SHAKE256
   attack_type: collision
@@ -54,6 +55,7 @@ attacks:
     2026-12-10; ePrint PDF returned 403, full-text check pending | verified at abstract level 2026-12-10 | 2026-12-11 abstract
     details: first collision attacks on reduced 4/5/6-round SHAKE256; complexity not stated in abstract. ePrint PDF returns
     Cloudflare 403; abstract-only verification retained.'
+  access_model: public
 - cipher_slug: sha3
   variant: SHA3-256
   attack_type: near-collision
@@ -72,6 +74,7 @@ attacks:
     2026-12-10; ePrint PDF returned 403, full-text check pending | verified at abstract level 2026-12-10 | 2026-12-11 abstract
     details: six differing digest bits; complexity not stated in abstract. ePrint PDF returns Cloudflare 403; abstract-only
     verification retained.'
+  access_model: public
 - cipher_slug: sha3
   variant: SHAKE256
   attack_type: collision
@@ -90,3 +93,4 @@ attacks:
     2026-12-10; ePrint PDF returned 403, full-text check pending | verified at abstract level 2026-12-10 | 2026-12-11 abstract
     details: first collision attacks on reduced 4/5/6-round SHAKE256; complexity not stated in abstract. ePrint PDF returns
     Cloudflare 403; abstract-only verification retained.'
+  access_model: public

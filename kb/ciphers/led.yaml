@@ -9,8 +9,7 @@ cipher:
   year: 2011
   standard: CHES 2011
   verified: true
-  description: 轻量级 SPN 分组密码，64 比特分组，支持 64/128 比特密钥（32/48 轮），使用 PRESENT 类 4 比特 S 盒与
-    AES 类列混合。
+  description: 轻量级 SPN 分组密码，64 比特分组，支持 64/128 比特密钥（32/48 轮），使用 PRESENT 类 4 比特 S 盒与 AES 类列混合。
   spec:
     note: LED-64=32 轮，LED-128=48 轮；轮常数由 6 比特 LFSR 生成。
 variants:
@@ -45,23 +44,40 @@ components:
     - 7
     - 1
     - 2
+    inverse_table:
+    - 5
+    - 14
+    - 15
+    - 8
+    - 12
+    - 1
+    - 2
+    - 13
+    - 11
+    - 4
+    - 6
+    - 3
+    - 0
+    - 7
+    - 9
+    - 10
   properties:
     differential_uniformity: 4
     max_linear_bias: 0.5
-    nonlinearity: 4
+    nonlinearity: 4.0
     algebraic_degree: 3
 test_vectors:
 - variant: LED-64
-  key_hex: "0123456789abcdef"
-  plaintext_hex: "0123456789abcdef"
-  ciphertext_hex: "fdd6fb9845f81456"
-  source: "LED CHES 2011 reference vector"
+  key_hex: 0123456789abcdef
+  plaintext_hex: 0123456789abcdef
+  ciphertext_hex: fdd6fb9845f81456
+  source: LED CHES 2011 reference vector
   verified: true
-  notes: "LED-64 参考向量。"
+  notes: LED-64 参考向量。
 - variant: LED-128
-  key_hex: "0123456789abcdef0123456789abcdef"
-  plaintext_hex: "0123456789abcdef"
-  ciphertext_hex: "3131c231205c3664"
-  source: "LED CHES 2011 reference vector"
+  key_hex: 0123456789abcdef0123456789abcdef
+  plaintext_hex: 0123456789abcdef
+  ciphertext_hex: 3131c231205c3664
+  source: LED CHES 2011 reference vector
   verified: true
-  notes: "LED-128 参考向量。"
+  notes: LED-128 参考向量。

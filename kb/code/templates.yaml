@@ -298,3 +298,123 @@ templates:
     repo_url: "https://github.com/openai/frontier-evals/tree/main/project/paperbench"
     path: "candidate"
     tags: ["evaluation", "rubric", "reproducibility", "LLM judge"]
+
+  - slug: sboxu
+    name: sboxU
+    category: sbox-analysis
+    language: "SageMath / Python"
+    solver: "native"
+    description: "S 盒/向量布尔函数黑盒分析库：差分均匀度、线性度、DDT/LAT、CCZ/EA 等价、逆表与构造搜索；适合补全老师要求的 S 盒属性表。"
+    repo_url: "https://github.com/lpp-crypto/sboxU"
+    path: "candidate"
+    tags: ["S-box", "DDT", "LAT", "differential uniformity", "SageMath"]
+
+  - slug: sboxanalyzer
+    name: S-box Analyzer
+    category: sbox-analysis
+    language: Python
+    solver: "native"
+    description: "Hadipour 的 S 盒分析工具：差分、线性、差分-线性、回旋镖、积分/可分性属性与 MILP/SAT 建模辅助。"
+    repo_url: "https://github.com/hadipourh/sboxanalyzer"
+    path: "candidate"
+    tags: ["S-box", "differential", "linear", "boomerang", "integral"]
+
+  - slug: boomerang-search
+    name: Boomerang Search
+    category: boomerang
+    language: Python
+    solver: "CP/SAT"
+    description: "Hadipour 等人的回旋镖/矩形区分器自动搜索工具，配套 SKINNY/CRAFT 的 improved rectangle attacks；可作为老师模块四的回旋镖模板。"
+    repo_url: "https://github.com/hadipourh/Boomerang"
+    path: "candidate"
+    tags: ["boomerang", "rectangle", "SKINNY", "CRAFT", "distinguisher"]
+
+  - slug: automated-mitm
+    name: Automated Meet-in-the-Middle Attacks Tool
+    category: meet-in-the-middle
+    language: Python
+    solver: "MILP/CP"
+    description: "自动化 MitM 攻击工具，支持 CRAFT、Midori64 等轻量级分组密码，计算 time/data/memory 并给出匹配点；对应 ePrint 2025/1401。"
+    repo_url: "https://github.com/mohammadvaziri/Automated-Meet-in-the-Middle-Attacks-Tool"
+    path: "candidate"
+    tags: ["meet-in-the-middle", "CRAFT", "Midori", "complexity"]
+
+  - slug: impossible-key-recovery
+    name: Impossible Cryptanalysis Key-Recovery Tool
+    category: impossible-differential
+    language: Python
+    solver: "MILP"
+    description: "不可差分分析的外围密钥恢复自动优化工具，配套 ePrint 2025/158；补老师模块四“区分器→密钥恢复拼接”的缺口。"
+    repo_url: "https://github.com/ImpossibleCryptanalysis-2024/Tool"
+    path: "candidate"
+    tags: ["impossible differential", "key recovery", "MILP", "automation"]
+
+  - slug: zero-cp
+    name: zero (CP cryptanalysis tool)
+    category: integral-impossible-zero
+    language: Python
+    solver: "CP-SAT"
+    description: "Hadipour 的 CP 工具，统一搜索 integral、impossible-differential、zero-correlation 攻击并考虑 MitM 密钥恢复；与 zeroPlusPlus 互补。"
+    repo_url: "https://github.com/hadipourh/zero"
+    path: "candidate"
+    tags: ["CP", "integral", "impossible differential", "zero-correlation", "key recovery"]
+
+  - slug: sboxoptimization
+    name: sboxoptimization
+    category: sbox-design
+    language: Python
+    solver: "SAT"
+    description: "用 SAT 求解器优化小函数（S 盒）的密码学指标；适合老师模块四的组件设计与搜索。"
+    repo_url: "https://github.com/Ko-/sboxoptimization"
+    path: "candidate"
+    tags: ["S-box", "SAT", "design", "optimization"]
+
+  - slug: milp-speck
+    name: MILP-SPECK
+    category: milp
+    language: Python
+    solver: "Gurobi/CPLEX/SCIP"
+    description: "SPECK 的 MILP 差分/线性建模脚本；补 ARX 结构 MILP 模板，可与本平台 SPECK carry-DP/beam 基线交叉验证。"
+    repo_url: "https://github.com/fukai6/milp_speck"
+    path: "candidate"
+    tags: ["MILP", "SPECK", "ARX", "differential", "linear"]
+
+  - slug: cryptosmt-boomerang
+    name: CryptoSMT-Boomerang
+    category: sat-smt
+    language: Python
+    solver: "CryptoMiniSat/STP"
+    description: "CryptoSMT 的回旋镖搜索扩展模块；补 SAT/SMT 回旋镖模板。"
+    repo_url: "https://github.com/jesenteh/cryptosmt-boomerang"
+    path: "candidate"
+    tags: ["SAT", "SMT", "boomerang", "CryptoSMT"]
+
+  - slug: cryptominisat
+    name: CryptoMiniSat
+    category: solver
+    language: C++
+    solver: "CryptoMiniSat"
+    description: "支持 XOR 子句的 SAT 求解器；本平台 PRESENT SAT 后端可直接使用。"
+    repo_url: "https://github.com/msoos/cryptominisat"
+    path: "external"
+    tags: ["SAT", "solver", "XOR", "implemented"]
+
+  - slug: cadical
+    name: CaDiCaL
+    category: solver
+    language: C++
+    solver: "CaDiCaL"
+    description: "现代 CDCL SAT 求解器，PySAT 可调用；用于 CNF 级差分/线性搜索。"
+    repo_url: "https://github.com/arminbiere/cadical"
+    path: "external"
+    tags: ["SAT", "solver", "CDCL"]
+
+  - slug: kissat
+    name: Kissat
+    category: solver
+    language: C
+    solver: "Kissat"
+    description: "轻量高性能 SAT 求解器，适合批量 CNF 搜索；可作为 SAT 后端的补充。"
+    repo_url: "https://github.com/arminbiere/kissat"
+    path: "external"
+    tags: ["SAT", "solver", "CDCL"]

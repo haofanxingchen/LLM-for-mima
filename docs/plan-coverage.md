@@ -8,12 +8,12 @@
 
 | 模块 | 要求 | 当前 | 状态 |
 | --- | --- | --- | --- |
-| 子库一：文献与方法论 | A–K 类文献、综述、教材 | 257 条文献/来源，A–K 全部有条目；支持 user/inbox/github | ✅/🟡 |
-| 子库二：算法与组件参数 | 四类算法规范 + S 盒/线性层/测试向量 | 42 个算法档案、44 条标准/规范、61 个组件 | ✅ |
-| 子库三：最佳攻击基准 | 区分器、密钥恢复、Hash 攻击表 | 157 条攻击记录、113 条已核验，42/42 算法至少 1 条 | ✅ |
-| 子库四：自动化建模与代码 | MILP/SAT/SMT/CP 模板与仓库 | PRESENT SAT/CP-SAT/MILP + 线性 CP-SAT；GIFT 差分/线性；SIMON active-AND；SM4 DDT+线性层；SPECK ARX 基线 | ✅/🟡 |
+| 子库一：文献与方法论 | A–K 类文献、综述、教材 | 266 条文献/来源，A–K 全部有 4+ 条目；支持 user/inbox/github | ✅ |
+| 子库二：算法与组件参数 | 四类算法规范 + S 盒/线性层/测试向量 | 42 个算法档案、44 条标准/规范、61 个组件、117 组测试向量 | ✅/🟡 |
+| 子库三：最佳攻击基准 | 区分器、密钥恢复、Hash 攻击表 | 157 条攻击记录、113 条已核验，42/42 算法至少 1 条 | ✅/🟡 |
+| 子库四：自动化建模与代码 | MILP/SAT/SMT/CP 模板与仓库 | 42 个模板；PRESENT SAT/CP-SAT/MILP + 线性 CP-SAT；GIFT 差分/线性；SIMON active-AND；SM4 DDT+线性层；SPECK ARX 基线 | ✅/🟡 |
 | 平台工程 | 数据库、检索、实验流水线、面板、智能体 | 全部可运行 | ✅ |
-| 标准文档库 | FIPS/GB/ISO/RFC/设计规范 | 38 条，部分链接待补 | ✅/🟡 |
+| 标准文档库 | FIPS/GB/ISO/RFC/设计规范 | 44 条，部分链接待补 | ✅/🟡 |
 
 ### 本轮补充
 
@@ -27,7 +27,7 @@
 - 批量计算 9 个 S 盒的逆表/DDT/LAT/DU/非线性度/代数次数；修正 GIFT、RECTANGLE 的 DU 为 6。
 - 新增 SHAKE128/SHA3-384/SHAKE256/SHA3-512 最新碰撞记录、Trivium 852 轮弱密钥记录。
 - 新增算法详情页的“对应标准/规范”区域。
-- 批量补 Hash 测试向量（MD5/SHA-1/SHA-256/SHA-512/SM3/SHA3/SHAKE），并实现 Hash/DES/SIMON 校验适配器；补 TEA/XTEA/GIFT-64/ChaCha20/Salsa20/Camellia/LEA/HIGHT/TWINE/PRINCE/RECTANGLE/LED/CHAM/Piccolo/LBlock/MIDORI/SKINNY/CRAFT/WARP/SPARX/CLEFIA/Alzette/Trivium/Grain-128/ZUC/Ascon/Grain-128AEAD/Gimli/Xoodoo/PHOTON 向量后当前 112/112 组全部通过。
+- 批量补 Hash 测试向量（MD5/SHA-1/SHA-256/SHA-512/SM3/SHA3/SHAKE），并实现 Hash/DES/SIMON 校验适配器；补 TEA/XTEA/GIFT-64/ChaCha20/Salsa20/Camellia/LEA/HIGHT/TWINE/PRINCE/RECTANGLE/LED/CHAM/Piccolo/LBlock/MIDORI/SKINNY/CRAFT/WARP/SPARX/CLEFIA/Alzette/Trivium/Grain-128/ZUC/Ascon/Grain-128AEAD/Gimli/Xoodoo/PHOTON 向量后当前 117/117 组全部通过。
 - 新增同方向平台调研 `docs/related-platforms.md`：CryptoSMT/CLAASP/YAARX/zeroPlusPlus/AlphaEvolve/KryptoPilot/CryptanalysisBench/ACTS。
 - 新增 ARX 分析：模加 XOR 差分概率的精确 carry DP + SPECK 差分轨迹 beam search（`symagent arx`），带独立复核。
 - 新增 OR-Tools CP-SAT 后端：PRESENT 差分特征改用独立 CP 模型（`--engine cpsat`），1–4 轮与 SAT 一致，5 轮约 9s 求得 2^-20。
@@ -47,7 +47,7 @@
 - 新增 hybrid 自主循环：`symagent loop --hybrid` 用 DeepSeek 规划下一步；只有 direct pilot 可标 executable，否则自动改为 needs_model。
 - 新增 LLM 建模智能体：`agent --autonomous` 可查前沿、读假设、在 workspace 写原型、运行、记录任务；不能直接改 src/。
 - 新增计划/证据链：`plans` 与 `evidence` 表；LLM 计划需审批，`plan-scaffold` 生成 workspace 模型骨架；`plan-fill` 让 DeepSeek 自动填写并在失败后修复；`workspace_script` 执行 model.py 并要求 `{ok,result,verification}` JSON 合同；证据包含配置哈希、报告 sha256、git commit、Python/求解器版本。
-- 新增 TEA/XTEA 参考实现与 7 组公开测试向量；新增 GIFT-64 参考实现与 3 组向量；`verified_ciphers` 升到 42，测试向量升到 112/112。
+- 新增 TEA/XTEA 参考实现与 7 组公开测试向量；新增 GIFT-64 参考实现与 3 组向量；`verified_ciphers` 升到 42，测试向量升到 117/117。
 - 新增 SIMON active-AND 差分特征 CP-SAT：`analysis/simon_diff.py`；8 轮 weight=18（实验 #31），带结构复核；边界见 `docs/simon-analysis.md`。
 - 新增 SM4 差分特征：8-bit DDT + 32-bit 线性层 CP-SAT；4 轮 weight=6（实验 #37），带 DDT/L/x4 复核；边界见 `docs/sm4-analysis.md`。
 - 新增 `differential-characteristic` direct pilot：PRESENT/GIFT/SIMON/SM4/SPECK 可直接跑差分基线，减少 fallback。
@@ -63,18 +63,18 @@
 
 | 方向 | 类别 | 条数 | 状态 | 备注 |
 | --- | --- | ---: | --- | --- |
-| 1.1-A 差分及变体 | A | 6 | ✅ | 经典/不可能/截断/旋转异或 |
-| 1.1-B 线性/零相关 | B | 3 | 🟡 | 可补多维线性、线性壳 |
-| 1.1-C 差分-线性 | C | 2 | 🟡 | 可补 DLCT 应用 |
-| 1.1-D 回旋镖/矩形 | D | 5 | ✅ | 含 impossible boomerang |
-| 1.1-E 积分/可分性 | E | 3 | 🟡 | 可补单项式预测 |
-| 1.1-F 代数/立方/流密码 | F | 6 | ✅ | Trivium/Grain/ZUC 相关 |
-| 1.1-G MitM/不变子空间/相关密钥 | G | 4 | 🟡 | 可补 Biclique/不变子空间 |
-| 1.2-H Hash 模差分碰撞 | H | 6 | ✅ | MD5/SHA-1/SM3/SHA-3 |
-| 1.2-I 回弹/Super-Sbox | I | 2 | 🟡 | 可补 Keccak/Ascon |
-| 1.2-J 原像/第二原像 | J | 3 | 🟡 | 可补钻石/Her |
-| 1.3-K 设计理论 | K | 8 | ✅ | 宽轨迹/ARX/Sponge |
-| 模块四 | MILP/SAT/CP | 6 | 🟡 | 工具条目多，实际代码少 |
+| 1.1-A 差分及变体 | A | 23 | ✅ | 经典/不可能/截断/旋转异或 |
+| 1.1-B 线性/零相关 | B | 9 | ✅ | Matsui、Bogdanov-Rijmen、多维/线性壳 |
+| 1.1-C 差分-线性 | C | 8 | ✅ | Langford-Hellman、DL Revisited、DLCT |
+| 1.1-D 回旋镖/矩形 | D | 6 | ✅ | 含 impossible boomerang |
+| 1.1-E 积分/可分性 | E | 5 | ✅ | Knudsen-Wagner、Todo division property |
+| 1.1-F 代数/立方/流密码 | F | 8 | ✅ | Trivium/Grain/ZUC 相关 |
+| 1.1-G MitM/不变子空间/相关密钥 | G | 8 | ✅ | Biclique/Invariant/MitM auto-search |
+| 1.2-H Hash 模差分碰撞 | H | 14 | ✅ | MD5/SHA-1/SM3/SHA-3 |
+| 1.2-I 回弹/Super-Sbox | I | 4 | ✅ | Grøstl/Keccak/Ascon |
+| 1.2-J 原像/第二原像 | J | 7 | ✅ | Preimage/Herding/Dithered |
+| 1.3-K 设计理论 | K | 12 | ✅ | 宽轨迹/ARX/Sponge |
+| 模块四 | MILP/SAT/CP | 42 | ✅/🟡 | 模板/仓库增加，实际可执行代码仍少 |
 
 **结论**：A–K 均有条目，但 B/C/E/G/I/J 的深度不足；论文正文引用时应优先补每类 2–3 篇近五年代表工作。
 
@@ -98,26 +98,26 @@
 | 单轮函数精确表达式 | 核心算法有，桩算法为概述 | 🟡 |
 | 轮密钥加位置、轮常数 | AES/PRESENT/SM4/SPECK 有；其余部分 | 🟡 |
 | 密钥编排 | AES/SM4/PRESENT/SPECK 有代码；其余为公式概述 | 🟡 |
-| S 盒 + 逆 S 盒 | 9 个 S 盒已批量计算逆表；见 `docs/sbox-report.md` | ✅/🟡 |
-| DDT/LAT、差分均匀度、线性偏差、代数次数 | 9 个 S 盒已计算并写入报告；GIFT/RECTANGLE 的 DU 已修正为 6 | ✅/🟡 |
-| MDS 矩阵/本原多项式 | AES 有；其余部分 | 🟡 |
-| 比特置换/移位常数 | PRESENT pLayer 有；GIFT/SKINNY 部分 | 🟡 |
-| 官方测试向量 2–3 组 | 112 组向量全部通过代码校验（AES/DES/SM4/SPECK/SIMON/PRESENT/GIFT-64/TEA/XTEA/ChaCha20/Salsa20/Camellia/LEA/HIGHT/TWINE/PRINCE/RECTANGLE/LED/CHAM/Piccolo/LBlock/MIDORI/SKINNY/CRAFT/WARP/SPARX/CLEFIA/Alzette/Trivium/Grain-128/ZUC/Ascon/Grain-128AEAD/Gimli/Xoodoo/PHOTON/Hash） | ✅/🟡 |
+| S 盒 + 逆 S 盒 | 28 个 S 盒条目（21 个组件，LBlock 展开为 8 个）已计算逆表；见 `docs/sbox-report.md` | ✅ |
+| DDT/LAT、差分均匀度、线性偏差、代数次数 | 28 个 S 盒全部计算；修正了零掩码导致的线性偏差错误；AES/SM4 非线性度 112、DU 4 | ✅ |
+| MDS 矩阵/本原多项式 | AES/SM4/PHOTON/CLEFIA 等核心 SPN 有；其余部分 | ✅/🟡 |
+| 比特置换/移位常数 | PRESENT/GIFT/SKINNY/TWINE/WARP/CRAFT 已有组件表 | ✅/🟡 |
+| 官方测试向量 2–3 组 | 117 组向量全部通过代码校验；AES/DES/SM4/SPECK/SIMON/PRESENT/GIFT-64/TEA/XTEA/ChaCha20/Salsa20/Camellia/LEA/HIGHT/TWINE/PRINCE/RECTANGLE/LED/CHAM/Piccolo/LBlock/MIDORI/SKINNY/CRAFT/WARP/SPARX/CLEFIA/Alzette/Trivium/Grain-128/ZUC/Ascon/Grain-128AEAD/Gimli/Xoodoo/PHOTON/Hash | ✅/🟡 |
 
-**最明显的缺口**：测试向量和 S 盒逆表/DDT/LAT 的批量整理。下一步应优先补这两项。
+**最明显的缺口**：S 盒逆表/DDT/LAT 已补齐 28 个；仍有 Salsa20/Xoodoo 等少数算法只有 1 组官方向量，需继续补到 2–3 组。
 
 ## 4. 模块三：最佳攻击基准
 
 | 要求 | 当前 | 状态 |
 | --- | --- | --- |
 | 区分器轮数 | 157 条记录中部分有 | ✅/🟡 |
-| 概率/线性相关/积分平衡比特 | 22 条有概率/相关；积分平衡比特未填 | 🟡 |
-| 单/相关密钥、CPA/KPA/CCA | 模型字段有；CPA/KPA/CCA 细化不足 | 🟡 |
+| 概率/线性相关/积分平衡比特 | 30/157 有概率/相关（概率类 30/80）；`balanced_bits` 字段已建，0/157 | 🟡 |
+| 单/相关密钥、CPA/KPA/CCA | `model` 有单/相关密钥；新增 `access_model` 列，已填 30/157 | 🟡 |
 | 密钥恢复 Time/Data/Memory | 多数有；部分为 null | ✅/🟡 |
 | Hash 碰撞/原像/第二原像 | 碰撞/原像有；第二原像少 | 🟡 |
 | 出处 | 每條有 source_slug；部分为索引待核 | ✅/🟡 |
 
-**最明显的缺口**：`probability_log2` 只填了 30/157（概率类攻击 30/80）；积分平衡比特、第二原像、CPA/KPA/CCA 细分需要继续补。
+**最明显的缺口**：`probability_log2` 只填了 30/157（概率类攻击 30/80）；`access_model` 30/157、`balanced_bits` 0/157；第二原像记录仍少。
 
 ## 5. 模块四：自动化建模与代码
 
@@ -128,9 +128,9 @@
 | 线性分析：LAT、相关性、线性特征 | PRESENT 线性特征 CP-SAT 已实现，1–5 轮最优 + 独立复核 | ✅ |
 | CP：MiniZinc/OR-Tools、综合工具 | OR-Tools CP-SAT 已接入 PRESENT 差分/线性特征（`--engine cpsat`）；MiniZinc 待接 | ✅/🟡 |
 | Hash 模差分/消息修改/MitM | 只有文献条目 | ⬜/🟡 |
-| 代码仓库 README/commit/运行说明 | `kb/code/templates.yaml` 有仓库信息 | ✅/🟡 |
+| 代码仓库 README/commit/运行说明 | `kb/code/templates.yaml` 42 条；新增 sboxU、sboxanalyzer、Boomerang、Automated MITM、Impossible key-recovery、zero、MILP-SPECK、CryptoSMT-Boomerang、CryptoMiniSat/CaDiCaL/Kissat | ✅/🟡 |
 
-**最明显的缺口**：MILP 凸包脚本、ARX 精确 SAT/MILP 模型、MiniZinc 模板还没有可执行代码。当前有 PRESENT 差分 SAT + CP-SAT 双后端完整闭环 + SPECK 差分 DP/beam 基线。
+**最明显的缺口**：MILP 凸包脚本、ARX 精确 SAT/MILP 模型、MiniZinc 模板还没有可执行代码。当前有 PRESENT 差分 SAT + CP-SAT 双后端完整闭环 + SPECK 差分 DP/beam 基线；模板库已补到 42 条，但多数是候选/参考，不是平台内可直接运行的实现。
 
 ## 6. 标准文档库
 
@@ -168,11 +168,11 @@
 
 ## 8. 建议补的顺序
 
-1. **测试向量批量补全**：每个算法 2–3 组，先补 PDF 列出的 42 个算法；
-2. **S 盒逆表/DDT/LAT/代数次数批量计算**：写一个通用脚本，输出到 `components`；
-3. **MILP 凸包脚本 + ARX 精确 SAT/MILP 模型**：在已完成的 SAT/CP-SAT/线性搜索基础上继续扩；
-4. **概率/相关/积分平衡比特**：继续补 `probability_log2`（概率类 30/80），至少覆盖高频算法；
+1. **测试向量**：117 组已通过；继续把 Salsa20/Xoodoo 等只有 1 组的算法补到 2–3 组；
+2. **S 盒**：28 个条目已计算逆表/DDT/LAT/DU/非线性度/代数次数；后续补 8 比特 S 盒的完整 DDT/LAT JSON；
+3. **代码模板**：42 条仓库/模板已登记；下一步把 sboxU/sboxanalyzer/Boomerang/MITM/Impossible 工具实际接入 `analysis/`；
+4. **概率/相关/积分平衡比特**：继续补 `probability_log2`（概率类 30/80），并新增 `balanced_bits`/CPA-KPA-CCA 字段；
 5. **标准官方链接**：GB/ISO/LEA 的稳定 URL；
 6. **在线智能体实测**：配置 LLM Key，跑一次“查 KB → 跑实验 → 写报告”的端到端演示。
 
-> 结论：老师计划里的“算法清单”和“标准清单”已经补齐到 42 个算法、44 条标准、61 个组件；模块四已有差分 SAT/CP-SAT、线性 CP-SAT、ARX 基线。当前最大缺口是概率字段、5 个算法的平台轮数追赶、MILP 凸包/ARX 精确模型。
+> 结论：老师计划里的“算法清单”和“标准清单”已经补齐到 42 个算法、44 条标准、61 个组件、117 组向量、266 条文献、42 个代码模板；S 盒逆表/DDT/LAT/代数次数已批量补齐到 28 个条目。当前最大缺口是概率字段、5 个算法的平台轮数追赶、积分平衡比特/CPA-KPA-CCA 字段、MILP 凸包/ARX 精确模型。

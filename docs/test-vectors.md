@@ -1,6 +1,6 @@
 # 测试向量清单（自动生成）
 
-> 共 112 组，已验证 112 组。由 `scripts/test_vector_report.py` 生成。
+> 共 117 组，已验证 117 组。由 `scripts/test_vector_report.py` 生成。
 
 | 算法 | 变体 | Key | Plaintext / Message | Ciphertext / Digest | 来源 | 状态 |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -17,6 +17,7 @@
 | camellia | Camellia-192 | `0123456789abcdeffedcba98765432100011223344556677` | `0123456789abcdeffedcba9876543210` | `b4993401b3e996f84ee5cee7d79b09b9` | RFC 3713 Appendix A | ✅ |
 | camellia | Camellia-256 | `0123456789abcdeffedcba987654321000112233445566778899aabbccddeeff` | `0123456789abcdeffedcba9876543210` | `9acc237dff16d76c20ef7c919e3a7509` | RFC 3713 Appendix A | ✅ |
 | chacha20 | ChaCha20 | `000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f` | `4c616469657320616e642047656e746c656d656e206f662074686520636c617373206f66202739393a204966204920636f756c64206f6666657220796f75206f6e6c79206f6e652074697020666f7220746865206675747572652c2073756e73637265656e20776f756c642062652069742e` | `6e2e359a2568f98041ba0728dd0d6981e97e7aec1d4360c20a27afccfd9fae0bf91b65c5524733ab8f593dabcd62b3571639d624e65152ab8f530c359f0861d807ca0dbf500d6a6156a38e088a22b65e52bc514d16ccf806818ce91ab77937365af90bbf74a35be6b40b8eedf2785e42874d` | RFC 8439 §2.4.2 | ✅ |
+| chacha20 | ChaCha20 | `000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f` | `00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000` | `10f1e7e4d13b5915500fdd1fa32071c4c7d1f4c733c068030422aa9ac3d46c4ed2826446079faa0914c2d705d98b02a2b5129cd1de164eb9cbd083e8a2503c4e` | RFC 8439 §2.3.2 block-function test vector | ✅ |
 | cham | CHAM-128/128 | `000102030405060708090a0b0c0d0e0f` | `00112233445566778899aabbccddeeff` | `346074c3c50057b532ec648df7329348` | CHAM design paper / CASCADA test vector | ✅ |
 | cham | CHAM-128/256 | `000102030405060708090a0b0c0d0e0ff0f1f2f3f4f5f6f7f8f9fafbfcfdfeff` | `00112233445566778899aabbccddeeff` | `a0c899a85cd529c9380d67abc87a4f0c` | CHAM design paper / CASCADA test vector | ✅ |
 | cham | CHAM-64/128 | `000102030405060708090a0b0c0d0e0f` | `0011223344556677` | `3c45bc63fadc4ebf` | CHAM design paper / CASCADA test vector | ✅ |
@@ -26,6 +27,7 @@
 | craft | CRAFT-64/128 | `27a6781a43f364bc916708d5fbb5aefe` | `5734f006d8d88a3e` | `a17d6bd4beeb996f` | CRAFT ToSC 2019 reference test vectors | ✅ |
 | craft | CRAFT-64/128 | `00000000000000000000000000000000` | `0000000000000000` | `f630538883063100` | CRAFT ToSC 2019 reference test vectors | ✅ |
 | des | DES | `133457799BBCDFF1` | `0123456789ABCDEF` | `85E813540F0AB405` | 经典 DES 示例（FIPS 46-3 / 教材常用） | ✅ |
+| des | DES | `0E329232EA6D0D73` | `8787878787878787` | `0000000000000000` | FIPS 81 / classic DES known-answer example | ✅ |
 | gift | GIFT-64 | `00000000000000000000000000000000` | `0000000000000000` | `f62bc3ef34f775ac` | GIFT official test vectors / URCA tests | ✅ |
 | gift | GIFT-64 | `fedcba9876543210fedcba9876543210` | `fedcba9876543210` | `c1b71f66160ff587` | GIFT official test vectors / URCA tests | ✅ |
 | gift | GIFT-64 | `bd91731eb6bc2713a1f9f6ffc75044e7` | `c450c7727a9b8a7d` | `e3272885fa94ba8b` | GIFT official test vectors / URCA tests | ✅ |
@@ -53,6 +55,8 @@
 | piccolo | Piccolo-128 | `00112233445566778899aabbccddeeff` | `0123456789abcdef` | `5ec42cea657b89ff` | Piccolo CHES 2011 Appendix A | ✅ |
 | piccolo | Piccolo-80 | `00112233445566778899` | `0123456789abcdef` | `8d2bff9935f84056` | Piccolo CHES 2011 Appendix A | ✅ |
 | present | PRESENT-80 | `00000000000000000000` | `0000000000000000` | `5579c1387b228445` | PRESENT 设计文档 / ISO/IEC 29192-2 测试向量 | ✅ |
+| present | PRESENT-80 | `00000000000000000000` | `FFFFFFFFFFFFFFFF` | `a112ffc72f68417b` | PRESENT design document / ISO/IEC 29192-2 test vector | ✅ |
+| present | PRESENT-80 | `FFFFFFFFFFFFFFFFFFFF` | `0000000000000000` | `e72c46c0f5945049` | PRESENT design document / ISO/IEC 29192-2 test vector | ✅ |
 | prince | PRINCE | `00000000000000000000000000000000` | `0000000000000000` | `818665aa0d02dfda` | PRINCE ePrint 2012/529 Appendix A | ✅ |
 | prince | PRINCE | `0000000000000000ffffffffffffffff` | `0000000000000000` | `78a54cbe737bb7ef` | PRINCE ePrint 2012/529 Appendix A | ✅ |
 | prince | PRINCE | `0000000000000000fedcba9876543210` | `0123456789abcdef` | `ae25ad3ca8fa9ccf` | PRINCE ePrint 2012/529 Appendix A | ✅ |
@@ -94,6 +98,7 @@
 | sm3 | SM3-256 | `-` | `616263` | `66c7f0f462eeedd9d1f2d46bdc10e4e24167c4875cf2f7a2297da02b8f4ba8e0` | 标准 known-answer 向量（abc） | ✅ |
 | sm3 | SM3-256 | `-` | `61626364616263646162636461626364616263646162636461626364616263646162636461626364616263646162636461626364616263646162636461626364` | `debe9ff92275b8a138604889c18e5a4d6fdb70e5387e5765293dcba39c0c5732` | GB/T 32905-2016 标准示例（abcd × 16） | ✅ |
 | sm4 | SM4 | `0123456789abcdeffedcba9876543210` | `0123456789abcdeffedcba9876543210` | `681edf34d206965e86b3e94f536e4246` | GB/T 32907-2016 附录 A | ✅ |
+| sm4 | SM4 | `0123456789abcdeffedcba9876543210` | `AAAAAAAABBBBBBBBCCCCCCCCDDDDDDDD` | `5ec8143de509cff7b5179f8f474b8619` | draft-ribose-cfrg-sm4-04 Appendix A.2.1 (first block) | ✅ |
 | sparx | SPARX-128/128 | `00112233445566778899aabbccddeeff` | `0123456789abcdeffedcba9876543210` | `1cee75407dbf23d8e0ee1597f42852d8` | SPARX reference implementation test vectors | ✅ |
 | sparx | SPARX-128/256 | `00112233445566778899aabbccddeeffffeeddccbbaa99887766554433221100` | `0123456789abcdeffedcba9876543210` | `3328e63714c76ce632d15a54e4b0c820` | SPARX reference implementation test vectors | ✅ |
 | sparx | SPARX-64/128 | `00112233445566778899aabbccddeeff` | `0123456789abcdef` | `2bbef15201f55f98` | SPARX reference implementation test vectors | ✅ |

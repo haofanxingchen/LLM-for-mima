@@ -91,6 +91,8 @@ def build(conn: sqlite3.Connection) -> Dict[str, Any]:
         "with_year": query_one(conn, "SELECT COUNT(*) n FROM attacks WHERE year IS NOT NULL")["n"],
         "with_rounds": query_one(conn, "SELECT COUNT(*) n FROM attacks WHERE rounds_broken IS NOT NULL OR distinguisher_rounds IS NOT NULL")["n"],
         "with_model": query_one(conn, "SELECT COUNT(*) n FROM attacks WHERE model IS NOT NULL AND model<>''")["n"],
+        "with_access_model": query_one(conn, "SELECT COUNT(*) n FROM attacks WHERE access_model IS NOT NULL AND access_model<>''")["n"],
+        "with_balanced_bits": query_one(conn, "SELECT COUNT(*) n FROM attacks WHERE balanced_bits IS NOT NULL")["n"],
         "with_time": query_one(conn, "SELECT COUNT(*) n FROM attacks WHERE time_log2 IS NOT NULL")["n"],
         "with_data": query_one(conn, "SELECT COUNT(*) n FROM attacks WHERE data_log2 IS NOT NULL")["n"],
         "with_memory": query_one(conn, "SELECT COUNT(*) n FROM attacks WHERE memory_log2 IS NOT NULL")["n"],
@@ -162,7 +164,8 @@ def to_markdown(report: Dict[str, Any]) -> str:
     ]
     for key, label in (
         ("with_source", "source_slug"), ("with_year", "year"), ("with_rounds", "rounds"),
-        ("with_model", "model"), ("with_time", "time_log2"), ("with_data", "data_log2"),
+        ("with_model", "model"), ("with_access_model", "access_model"),
+        ("with_balanced_bits", "balanced_bits"), ("with_time", "time_log2"), ("with_data", "data_log2"),
         ("with_memory", "memory_log2"), ("with_probability", "probability_log2"),
         ("verified", "verified"),
     ):

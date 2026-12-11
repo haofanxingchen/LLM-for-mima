@@ -13,7 +13,7 @@
 
 ```text
 symagent verify
-112/112 passed
+117/117 passed
 ```
 
 ## 2. 差分特征

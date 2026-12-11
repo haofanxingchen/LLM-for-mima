@@ -9,6 +9,8 @@ def test_kb_report_builds_field_matrix(tmp_path):
     assert len(report["ciphers"]) >= 10
     assert report["attack_fields"]["total"] > 0
     assert report["attack_fields"]["with_source"] == report["attack_fields"]["total"]
+    assert "with_access_model" in report["attack_fields"]
+    assert "with_balanced_bits" in report["attack_fields"]
     assert report["paper_fields"]["total"] > 0
     markdown = kb_report.to_markdown(report)
     assert "# 知识库字段完整性报告" in markdown

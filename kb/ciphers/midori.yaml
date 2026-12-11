@@ -45,10 +45,27 @@ components:
     - 2
     - 4
     - 6
+    inverse_table:
+    - 12
+    - 10
+    - 13
+    - 3
+    - 14
+    - 11
+    - 15
+    - 7
+    - 8
+    - 9
+    - 1
+    - 5
+    - 0
+    - 2
+    - 4
+    - 6
   properties:
     differential_uniformity: 4
     max_linear_bias: 0.5
-    nonlinearity: 4
+    nonlinearity: 4.0
     algebraic_degree: 3
 test_vectors:
 - variant: MIDORI-64

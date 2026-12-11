@@ -1,6 +1,6 @@
 # 知识库字段完整性报告
 
-> 生成时间：2026-12-11T17:12:00。这是维护视图，不是完整性证明。
+> 生成时间：2026-12-11T17:37:09。这是维护视图，不是完整性证明。
 
 ## 1. 总览
 
@@ -21,6 +21,8 @@
 | year | 157 | 157 | 100.0% |
 | rounds | 157 | 157 | 100.0% |
 | model | 157 | 157 | 100.0% |
+| access_model | 30 | 157 | 19.1% |
+| balanced_bits | 0 | 157 | 0.0% |
 | time_log2 | 113 | 157 | 72.0% |
 | data_log2 | 77 | 157 | 49.0% |
 | memory_log2 | 36 | 157 | 22.9% |
@@ -34,9 +36,9 @@
 
 | 对象 | 字段 | 已填 | 总数 |
 | --- | --- | ---: | ---: |
-| papers | year | 257 | 257 |
-| papers | url | 244 | 257 |
-| papers | abstract≥80 | 125 | 257 |
+| papers | year | 266 | 266 |
+| papers | url | 253 | 266 |
+| papers | abstract≥80 | 130 | 266 |
 | standards | url | 44 | 44 |
 | standards | verified | 44 | 44 |
 
@@ -51,20 +53,20 @@
 | clefia | 3 | 2 | 3/3 | 1 | 1 | 0/0 | 0 | 1 | vector-verify, component-check |
 | craft | 1 | 3 | 2/2 | 3 | 1 | 0/3 | 0 | 1 | vector-verify, component-check |
 | camellia | 1 | 2 | 3/3 | 2 | 1 | 0/0 | 0 | 2 | vector-verify, component-check |
-| des | 1 | 1 | 1/1 | 3 | 1 | 0/3 | 0 | 3 | vector-verify, component-check |
+| des | 1 | 1 | 2/2 | 3 | 1 | 0/3 | 0 | 3 | vector-verify, component-check |
 | gift | 2 | 1 | 3/3 | 9 | 5 | 5/9 | 0 | 1 | differential, linear, differential-hull, linear-hull, sample, vector-verify, component-check |
 | hight | 1 | 1 | 2/2 | 3 | 1 | 0/0 | 0 | 1 | vector-verify, component-check |
 | lblock | 1 | 2 | 2/2 | 1 | 1 | 0/0 | 0 | 1 | vector-verify, component-check |
 | lea | 3 | 1 | 3/3 | 2 | 1 | 1/2 | 0 | 2 | vector-verify, component-check |
 | led | 2 | 1 | 2/2 | 1 | 1 | 0/1 | 0 | 1 | vector-verify, component-check |
 | midori | 2 | 1 | 2/2 | 1 | 1 | 0/0 | 0 | 1 | vector-verify, component-check |
-| present | 2 | 2 | 1/1 | 15 | 14 | 1/9 | 0 | 2 | differential, differential, differential, differential, linear, differential-hull, linear-hull, vector-verify, component-check |
+| present | 2 | 2 | 3/3 | 15 | 14 | 1/9 | 0 | 2 | differential, differential, differential, differential, linear, differential-hull, linear-hull, vector-verify, component-check |
 | prince | 1 | 1 | 3/3 | 1 | 1 | 0/0 | 0 | 1 | vector-verify, component-check |
 | piccolo | 2 | 2 | 2/2 | 3 | 1 | 0/1 | 0 | 1 | vector-verify, component-check |
 | rectangle | 2 | 1 | 2/2 | 1 | 1 | 1/1 | 0 | 1 | vector-verify, component-check |
 | simon | 10 | 1 | 2/2 | 14 | 13 | 10/13 | 0 | 2 | differential, differential-hull, vector-verify, component-check |
 | skinny | 6 | 1 | 5/5 | 8 | 4 | 0/4 | 0 | 1 | vector-verify, component-check |
-| sm4 | 1 | 2 | 1/1 | 7 | 7 | 2/5 | 0 | 4 | differential, differential-hull, vector-verify, component-check |
+| sm4 | 1 | 2 | 2/2 | 7 | 7 | 2/5 | 0 | 4 | differential, differential-hull, vector-verify, component-check |
 | sparx | 3 | 1 | 3/3 | 1 | 1 | 0/1 | 0 | 1 | vector-verify, component-check |
 | speck | 10 | 1 | 2/2 | 14 | 11 | 2/14 | 0 | 2 | differential, vector-verify, component-check |
 | tea | 1 | 1 | 5/5 | 1 | 1 | 0/0 | 0 | 1 | vector-verify, component-check |
@@ -81,7 +83,7 @@
 | sm3 | 1 | 1 | 3/3 | 3 | 1 | 0/1 | 0 | 3 | vector-verify, component-check |
 | gimli | 2 | 1 | 2/2 | 1 | 1 | 0/0 | 0 | 1 | vector-verify, component-check |
 | xoodoo | 1 | 1 | 1/1 | 1 | 1 | 0/0 | 0 | 1 | vector-verify, component-check |
-| chacha20 | 1 | 1 | 1/1 | 3 | 1 | 2/3 | 0 | 2 | vector-verify, component-check |
+| chacha20 | 1 | 1 | 2/2 | 3 | 1 | 2/3 | 0 | 2 | vector-verify, component-check |
 | grain-128 | 1 | 1 | 2/2 | 1 | 1 | 0/0 | 0 | 2 | vector-verify, component-check |
 | salsa20 | 4 | 1 | 1/1 | 1 | 1 | 0/0 | 0 | 1 | vector-verify, component-check |
 | trivium | 1 | 1 | 2/2 | 7 | 4 | 0/0 | 0 | 1 | vector-verify, component-check |
