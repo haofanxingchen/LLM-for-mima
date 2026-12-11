@@ -227,6 +227,22 @@ CREATE TABLE IF NOT EXISTS llm_usage (
     created_at TEXT DEFAULT CURRENT_TIMESTAMP
 );
 
+-- Persistent agent sessions: an auditable, resumable LLM research trace.
+CREATE TABLE IF NOT EXISTS agent_sessions (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    goal TEXT NOT NULL,
+    status TEXT DEFAULT 'running',
+    provider TEXT,
+    model TEXT,
+    summary TEXT,
+    tokens INTEGER DEFAULT 0,
+    tool_calls INTEGER DEFAULT 0,
+    messages_json TEXT,
+    created_at TEXT DEFAULT CURRENT_TIMESTAMP,
+    updated_at TEXT DEFAULT CURRENT_TIMESTAMP,
+    finished_at TEXT
+);
+
 -- Persistent research memory: lessons, claims and decisions distilled from
 -- experiments/campaigns.  It is deliberately separate from the immutable
 -- experiment log: memory is a retrieval layer that can be revised/retired.
@@ -313,6 +329,7 @@ CREATE TABLE IF NOT EXISTS game_sessions (
     finished_at TEXT
 );
 CREATE INDEX IF NOT EXISTS idx_game_status ON game_sessions(status, created_at);
+CREATE INDEX IF NOT EXISTS idx_agent_sessions_status ON agent_sessions(status, created_at);
 
 -- Unified full-text index.  trigram tokenizer supports substring search and CJK
 -- (for queries of at least 3 characters); short queries fall back to LIKE.

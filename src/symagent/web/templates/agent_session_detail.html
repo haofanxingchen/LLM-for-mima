@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block title %}{{ platform_name }} · Agent 会话 #{{ session.id }}{% endblock %}
+{% block content %}
+<h1>Agent 会话 #{{ session.id }}</h1>
+<p><a href="{{ url_for('agent_sessions_page') }}">← 返回会话列表</a></p>
+
+<div class="grid cols-4">
+  <div class="card stat"><div class="value">{{ session.status }}</div><div class="label">状态</div></div>
+  <div class="card stat"><div class="value">{{ session.tokens }}</div><div class="label">tokens</div></div>
+  <div class="card stat"><div class="value">{{ session.tool_calls }}</div><div class="label">tool calls</div></div>
+  <div class="card stat"><div class="value">{{ (session.messages | length) }}</div><div class="label">消息数</div></div>
+</div>
+
+<div class="card" style="margin-top:14px">
+  <p><strong>目标：</strong>{{ session.goal }}</p>
+  <p><strong>模型：</strong>{{ session.provider or '-' }} / {{ session.model or '-' }}</p>
+  <p><strong>创建：</strong>{{ session.created_at }}　<strong>结束：</strong>{{ session.finished_at or '-' }}</p>
+  <p><strong>总结：</strong></p>
+  <pre style="white-space:pre-wrap">{{ session.summary or '(no summary)' }}</pre>
+</div>
+
+<h2>消息轨迹</h2>
+<div class="card">
+<pre style="white-space:pre-wrap;max-height:800px;overflow:auto">{% for msg in session.messages %}[{{ msg.role }}]
+{% if msg.content %}{{ msg.content }}
+{% endif %}{% for call in msg.get('tool_calls') or [] %}  -> {{ call.get('function', {}).get('name') }}({{ call.get('function', {}).get('arguments') }})
+{% endfor %}
+{% endfor %}</pre>
+</div>
+
+<p class="muted">恢复：<code>symagent agent --session {{ session.id }} --goal "继续..."</code></p>
+{% endblock %}

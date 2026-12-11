@@ -9,6 +9,7 @@ from .. import usage
 from ..config import load_config
 from ..db import jdump
 from ..research import pipeline
+from . import sessions
 from .llm import LLMClient, LLMError
 from .tools import TOOL_SCHEMAS, ToolContext, execute_tool
 
@@ -89,7 +90,8 @@ def run_agent(conn: sqlite3.Connection, goal: str, max_tool_rounds: int = 12,
               max_tokens: int = 0, max_seconds: float = 0.0,
               system_prompt: Optional[str] = None,
               initial_message: Optional[str] = None,
-              tools: Optional[List[Dict[str, Any]]] = None) -> Dict[str, Any]:
+              tools: Optional[List[Dict[str, Any]]] = None,
+              session_id: Optional[int] = None) -> Dict[str, Any]:
     cfg = load_config()
     llm_cfg = cfg["llm"]
     client = LLMClient(
@@ -99,30 +101,65 @@ def run_agent(conn: sqlite3.Connection, goal: str, max_tool_rounds: int = 12,
     )
     ctx = ToolContext(conn=conn)
     tool_schemas = TOOL_SCHEMAS if tools is None else tools
-    messages: List[Dict[str, Any]] = [
-        {"role": "system", "content": system_prompt or SYSTEM_PROMPT},
-        {"role": "user", "content": initial_message or goal},
-    ]
+
+    if session_id is not None:
+        existing = sessions.get(conn, session_id)
+        if not existing:
+            raise ValueError(f"agent session not found: {session_id}")
+        messages: List[Dict[str, Any]] = existing.get("messages") or [
+            {"role": "system", "content": system_prompt or SYSTEM_PROMPT},
+        ]
+        messages.append({"role": "user", "content": goal})
+        base_tokens = int(existing.get("tokens") or 0)
+        base_tools = int(existing.get("tool_calls") or 0)
+        sessions.save(conn, int(session_id), messages, base_tokens, base_tools, "running")
+    else:
+        messages = [
+            {"role": "system", "content": system_prompt or SYSTEM_PROMPT},
+            {"role": "user", "content": initial_message or goal},
+        ]
+        session_id = sessions.create(
+            conn, goal, provider=llm_cfg.get("provider"), model=llm_cfg.get("model")
+        )
+        base_tokens = 0
+        base_tools = 0
+        sessions.save(conn, session_id, messages, 0, 0, "running")
+
+    def persist(status: str = "running", summary: Optional[str] = None,
+                finish: bool = False) -> None:
+        sessions.save(
+            conn, int(session_id), messages, base_tokens + tokens_used,
+            base_tools + tool_calls_used, status, summary, finish,
+        )
+
     _log(conn, "agent", f"收到研究目标：{goal}")
     started = time.monotonic()
     tokens_used = 0
+    tool_calls_used = 0
 
     for step in range(max_tool_rounds):
         if max_seconds > 0 and time.monotonic() - started >= max_seconds:
             summary = f"预算停止：达到 {max_seconds}s 时间上限"
             _log(conn, "agent", summary)
+            persist("budget_exceeded", summary, True)
             return {"status": "budget_exceeded", "summary": summary,
-                    "tokens_used": tokens_used, "messages": messages}
+                    "tokens_used": tokens_used, "messages": messages,
+                    "session_id": session_id}
         if max_tokens > 0 and tokens_used >= max_tokens:
             summary = f"预算停止：达到 {max_tokens} token 上限"
             _log(conn, "agent", summary)
+            persist("budget_exceeded", summary, True)
             return {"status": "budget_exceeded", "summary": summary,
-                    "tokens_used": tokens_used, "messages": messages}
+                    "tokens_used": tokens_used, "messages": messages,
+                    "session_id": session_id}
         try:
-            data = client.chat(messages, tools=tool_schemas, temperature=float(llm_cfg.get("temperature", 0.1)))
+            data = client.chat(messages, tools=tool_schemas,
+                               temperature=float(llm_cfg.get("temperature", 0.1)))
         except LLMError as exc:
             _log(conn, "agent", f"LLM 调用失败：{exc}")
-            return {"status": "llm_error", "summary": str(exc), "messages": messages}
+            persist("llm_error", str(exc), True)
+            return {"status": "llm_error", "summary": str(exc), "messages": messages,
+                    "session_id": session_id}
         usage.record_usage(conn, llm_cfg.get("provider"), llm_cfg.get("model"), "agent", data)
         tokens_used += int((data.get("usage") or {}).get("total_tokens") or 0)
         choice = (data.get("choices") or [{}])[0]
@@ -131,11 +168,13 @@ def run_agent(conn: sqlite3.Connection, goal: str, max_tool_rounds: int = 12,
         content = msg.get("content") or ""
         if content:
             _log(conn, "agent", content[:2000])
-        tool_calls = msg.get("tool_calls") or []
-        if not tool_calls:
-            return {"status": "completed", "summary": content, "messages": messages}
+        calls = msg.get("tool_calls") or []
+        if not calls:
+            persist("completed", content, True)
+            return {"status": "completed", "summary": content, "messages": messages,
+                    "session_id": session_id}
 
-        for tc in tool_calls:
+        for tc in calls:
             fn = tc.get("function") or {}
             name = fn.get("name", "")
             raw_args = fn.get("arguments", "{}")
@@ -145,6 +184,7 @@ def run_agent(conn: sqlite3.Connection, goal: str, max_tool_rounds: int = 12,
                 args = {}
             _log(conn, "tool_call", f"{name}({raw_args})")
             result = execute_tool(name, args, ctx)
+            tool_calls_used += 1
             payload = json.dumps(result, ensure_ascii=False)
             _log(conn, "tool_result", f"{name} -> {payload[:1500]}")
             messages.append(
@@ -154,11 +194,15 @@ def run_agent(conn: sqlite3.Connection, goal: str, max_tool_rounds: int = 12,
                     "content": payload[:20000],
                 }
             )
+            persist("running")
             if name == "finish":
+                summary = (result.get("result") or {}).get("summary", "")
+                persist("completed", summary, True)
                 return {
                     "status": "completed",
-                    "summary": (result.get("result") or {}).get("summary", ""),
+                    "summary": summary,
                     "messages": messages,
+                    "session_id": session_id,
                 }
     # Ask for a final summary without allowing more tool calls.
     try:
@@ -173,7 +217,9 @@ def run_agent(conn: sqlite3.Connection, goal: str, max_tool_rounds: int = 12,
         content = ""
     summary = content or "达到最大工具调用轮数"
     _log(conn, "agent", summary[:2000])
-    return {"status": "max_rounds", "summary": summary, "messages": messages}
+    persist("max_rounds", summary, True)
+    return {"status": "max_rounds", "summary": summary, "messages": messages,
+            "session_id": session_id}
 
 
 def run_offline(conn: sqlite3.Connection, cipher: str = "present", max_rounds: int = 4,

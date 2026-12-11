@@ -6,6 +6,7 @@ from typing import Any, Dict
 from flask import Flask, abort, flash, g, jsonify, redirect, render_template, request, url_for
 
 from .. import campaign as campaign_lib, capabilities, contracts, coverage as coverage_lib, db_audit as db_audit_lib, evidence as evidence_lib, game as game_lib, graph as graph_lib, health as health_lib, kb, kb_extract as kb_extract_lib, literature as literature_lib, memory as memory_lib, novelty as novelty_lib, plans as plans_lib, review as review_lib, scorecard as scorecard_lib, usage as usage_lib
+from ..agent import sessions as agent_session_lib
 from ..analysis.registry import methods
 from ..config import ROOT, load_config
 from ..db import connect, init_db, jload, query
@@ -693,6 +694,26 @@ def create_app() -> Flask:
     @app.route("/api/games")
     def api_games():
         return jsonify(game_lib.list_sessions(
+            get_db(), limit=int(request.args.get("limit", 50)),
+            status=request.args.get("status"),
+        ))
+
+    @app.route("/agent-sessions")
+    def agent_sessions_page():
+        status = (request.args.get("status") or "").strip() or None
+        rows = agent_session_lib.list_sessions(get_db(), limit=100, status=status)
+        return render_template("agent_sessions.html", sessions=rows, selected_status=status or "")
+
+    @app.route("/agent-sessions/<int:session_id>")
+    def agent_session_detail(session_id: int):
+        row = agent_session_lib.get(get_db(), session_id)
+        if not row:
+            abort(404)
+        return render_template("agent_session_detail.html", session=row)
+
+    @app.route("/api/agent-sessions")
+    def api_agent_sessions():
+        return jsonify(agent_session_lib.list_sessions(
             get_db(), limit=int(request.args.get("limit", 50)),
             status=request.args.get("status"),
         ))

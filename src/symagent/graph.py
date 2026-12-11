@@ -56,7 +56,7 @@ EDGE_LABELS = {
     "tests": "检验假设",
     "produces": "产出实验",
     "supported_by": "证据",
-    "mentions": "提及",
+    "mentions": "标题提及",
 }
 
 TYPE_LABELS = {
@@ -235,6 +235,22 @@ def build(conn: sqlite3.Connection, include_evidence: bool = False) -> _Graph:
             category=item.get("category"), subcategory=item.get("subcategory"),
             url=item.get("url"), status=item.get("status"),
         )
+
+    # Conservative title-based paper -> cipher edges.  Match the cipher's
+    # display name exactly (not lowercased) so a generic word like "present"
+    # in a title does not create a false link.
+    for row in query(conn, "SELECT slug,title FROM papers"):
+        title = str(row["title"] or "")
+        if not title:
+            continue
+        paper_id = _nid("paper", row["slug"])
+        for slug, names in cipher_names.items():
+            if any(
+                (len(name) >= 4 or any(ch.isdigit() for ch in name) or name.isupper())
+                and name in title
+                for name in names
+            ):
+                graph.add_edge(paper_id, _nid("cipher", slug), "mentions")
 
     for row in query(conn, "SELECT * FROM standards ORDER BY organization, year"):
         item = dict(row)

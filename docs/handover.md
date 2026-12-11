@@ -29,10 +29,10 @@ verified vectors 112
 
 backends: 5/17 available, 5 implemented
 validate: 0 errors, 2 warnings
-db-audit: integrity=ok fts=603/603 dup_titles=0 indexes=24/24
+db-audit: integrity=ok fts=603/603 dup_titles=0 indexes=25/25
 evidence: 113
 memory: 59 active / 14 retired（result/lesson/decision）
-graph: 691 nodes / 552 edges / 163 isolated
+graph: 691 nodes / 667 edges / 119 isolated（+115 mentions 边）
 gap flags: no_platform_experiment 37, no_capability 37, missing_probability 29
 scorecard: 68.72/100（KB 68.09 / 证据 73.21 / 广度 47.62 / LLM 核心 100）
 agent-eval: all 13/13（offline 8/8 + live 4/4 + blind 1/1；DeepSeek deepseek-chat，2026-12-11）
@@ -269,7 +269,7 @@ Best-of-N：`campaign-branch` 生成多个候选分支；失败自动尝试下�
 ### 3.5 交互层
 
 - **CLI**：`symagent`（见第 5 节）
-- **Web**：Flask 面板 `/`、`/ciphers`、`/standards`、`/literature`、`/coverage`、`/research`、`/candidates`、`/eval`、`/games`、`/scorecard`、`/db-audit`、`/validation`、`/benchmarks`、`/experiments`、`/plans`、`/evidence`、`/evidence/<id>`、`/usage`、`/tasks`、`/search`、`/plan`
+- **Web**：Flask 面板 `/`、`/ciphers`、`/standards`、`/literature`、`/coverage`、`/research`、`/candidates`、`/eval`、`/games`、`/agent-sessions`、`/scorecard`、`/db-audit`、`/validation`、`/benchmarks`、`/experiments`、`/plans`、`/evidence`、`/evidence/<id>`、`/usage`、`/tasks`、`/search`、`/plan`
 - **FTS5 检索**：`search_docs` 虚表，trigram + LIKE 回退
 - **Datasette**：`symagent datasette`，SQL 探索/facets/CSV
 - **MCP**：`symagent mcp`，供 OpenCode/Codex 调用
@@ -287,6 +287,7 @@ Best-of-N：`campaign-branch` 生成多个候选分支；失败自动尝试下�
 | 文献抽取 | `kb_extract.py` | `symagent kb-extract` / `kb-candidates` | 摘要→攻击记录候选→人工核验；promote 仍 verified=false |
 | 中英检索 | `kb/terms.yaml` + `kb.search` | `symagent find "差分"` | 术语别名扩展，中文查询召回英文文献 |
 | 评分卡 | `scorecard.py` | `symagent scorecard` | KB/证据/广度/LLM 核心四维就绪度 |
+| Agent 会话 | `agent/sessions.py` + `agent_sessions` | `symagent agent-sessions/agent-show/--session` | 完整消息、token/tool 统计、Web 审计、可恢复 |
 | Agent 评测 | `evals.py` | `symagent agent-eval` | 8 项离线 + 4 个 live + 1 个 blind 游戏任务；内存 DB 隔离 |
 | Agent 消融 | `ablation.py` | `symagent agent-ablation` | baseline/dump/pack/pack_memory/pack_memory_contract 五模式；pilot 5/5 |
 | 安全游戏 | `game.py` + `game_controller.py` | `symagent game-start/query/submit/...` | differential/TKR/IND-CPA；GIFT/PRESENT/SPECK；独立 controller，key 不落 DB |
@@ -365,6 +366,7 @@ symagent/
 | `docs/claim-contracts.md` | 声明契约：类型、检查项、否定扫描、实测 |
 | `docs/kb-extraction.md` | 文献抽取：候选 schema、校验、人工核验流程 |
 | `docs/scorecard.md` | 研究就绪度评分卡（`symagent scorecard` 生成） |
+| `docs/agent-sessions.md` | Agent 会话持久化：schema、恢复、Web、边界 |
 | `docs/agent-evaluation.md` | Agent 评测：离线/真实 LLM 任务、评分、实测发现与局限 |
 | `docs/agent-eval-offline.md` | 8/8 离线评测报告（生成） |
 | `docs/agent-eval-live.md` | 4/4 真实 LLM 评测报告（生成） |
@@ -428,6 +430,9 @@ chcp 65001
 .\scripts\dev.ps1 kb-extract --paper eprint-2026-1563 --engine heuristic --apply
 .\scripts\dev.ps1 kb-candidates
 .\scripts\dev.ps1 scorecard --out docs\scorecard.md
+.\scripts\dev.ps1 agent-sessions
+.\scripts\dev.ps1 agent-show <id>
+.\scripts\dev.ps1 agent --session <id> --goal "继续..."
 .\scripts\dev.ps1 agent-eval --suite offline
 .\scripts\dev.ps1 agent-eval --suite live --limit 2
 .\scripts\dev.ps1 agent-eval --suite blind

@@ -61,3 +61,7 @@ def test_candidates_and_eval_pages_render():
     games = client.get("/games")
     assert games.status_code == 200
     assert "差分区分器挑战" in games.get_data(as_text=True)
+
+    sessions = client.get("/agent-sessions")
+    assert sessions.status_code == 200
+    assert "Agent 会话" in sessions.get_data(as_text=True)

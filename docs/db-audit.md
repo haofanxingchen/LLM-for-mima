@@ -24,13 +24,14 @@
 | `llm_usage` | 20 |
 | `research_memory` | 73 |
 | `game_sessions` | 0 |
+| `agent_sessions` | 0 |
 | `tasks` | 122 |
 | `test_vectors` | 112 |
 
 ## 健康检查
 
 - FTS：603 / 603（ok）
-- 索引：24 / 24
+- 索引：25 / 25
 - 论文别名：5 / 5 已解析
 - 论文标题重复组：0
 - 论文 URL 重复组：0

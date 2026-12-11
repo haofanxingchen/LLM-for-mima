@@ -57,6 +57,10 @@
           "description": "本地安全游戏会话（公开元数据/结果；key 只在 controller 内存）。",
           "facets": ["game_type", "cipher", "status"]
         },
+        "agent_sessions": {
+          "description": "持久化 Agent 会话：goal/status/tokens/messages/summary。",
+          "facets": ["status", "provider", "model"]
+        },
         "tasks": {
           "description": "毕设任务看板。",
           "facets": ["module", "category", "priority", "status"]

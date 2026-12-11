@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% block title %}{{ platform_name }} · Agent 会话{% endblock %}
+{% block content %}
+<h1>Agent 会话</h1>
+<p class="muted">
+  每次 <code>symagent agent</code> 都会创建一条可恢复的会话；消息、token、工具调用和状态写入
+  <code>agent_sessions</code>。可用 <code>symagent agent --session &lt;id&gt; --goal "继续..."</code> 恢复。
+</p>
+
+<div class="card">
+  <form method="get" class="inline-form">
+    <label>状态
+      <select name="status">
+        <option value="" {% if not selected_status %}selected{% endif %}>全部</option>
+        <option value="running" {% if selected_status == 'running' %}selected{% endif %}>running</option>
+        <option value="completed" {% if selected_status == 'completed' %}selected{% endif %}>completed</option>
+        <option value="budget_exceeded" {% if selected_status == 'budget_exceeded' %}selected{% endif %}>budget_exceeded</option>
+        <option value="llm_error" {% if selected_status == 'llm_error' %}selected{% endif %}>llm_error</option>
+        <option value="max_rounds" {% if selected_status == 'max_rounds' %}selected{% endif %}>max_rounds</option>
+      </select>
+    </label>
+    <button type="submit">筛选</button>
+  </form>
+</div>
+
+<div class="table-wrap" style="margin-top:14px">
+  <table>
+    <thead><tr><th>#</th><th>状态</th><th>tokens</th><th>tools</th><th>goal</th><th>创建</th></tr></thead>
+    <tbody>
+    {% for row in sessions %}
+      <tr>
+        <td><a href="{{ url_for('agent_session_detail', session_id=row.id) }}">{{ row.id }}</a></td>
+        <td><span class="badge {{ 'good' if row.status == 'completed' else ('warn' if row.status != 'running' else '') }}">{{ row.status }}</span></td>
+        <td>{{ row.tokens }}</td>
+        <td>{{ row.tool_calls }}</td>
+        <td>{{ row.goal[:100] }}</td>
+        <td>{{ row.created_at }}</td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+
+{% if not sessions %}
+<div class="card"><p>还没有会话。运行 <code>symagent agent --goal "..."</code> 创建。</p></div>
+{% endif %}
+{% endblock %}

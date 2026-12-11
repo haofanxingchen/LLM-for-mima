@@ -1875,6 +1875,7 @@ def cmd_agent(args: argparse.Namespace) -> int:
             max_tool_rounds=args.max_tool_rounds,
             max_tokens=args.max_tokens,
             max_seconds=args.max_seconds,
+            session_id=args.session,
         )
     else:
         if not args.offline:
@@ -1882,7 +1883,60 @@ def cmd_agent(args: argparse.Namespace) -> int:
         result = run_offline(conn, args.cipher, args.max_rounds, args.objective, args.timeout)
     print(result.get("summary", ""))
     print(f"status={result.get('status')}")
+    if result.get("session_id") is not None:
+        print(f"session={result['session_id']}")
     return 0 if result.get("status") == "completed" else 1
+
+
+def cmd_agent_sessions(args: argparse.Namespace) -> int:
+    from .agent import sessions
+
+    conn = _conn()
+    rows = sessions.list_sessions(conn, limit=args.limit, status=args.status)
+    if args.json:
+        print(json.dumps(rows, ensure_ascii=False, indent=2))
+        return 0
+    print(f"{'id':>4} {'status':12} {'tokens':>8} {'tools':>6}  goal")
+    print("-" * 100)
+    for row in rows:
+        print(f"{row['id']:>4} {str(row['status'])[:12]:12} {row['tokens']:>8} "
+              f"{row['tool_calls']:>6}  {str(row['goal'])[:60]}")
+    return 0
+
+
+def cmd_agent_show(args: argparse.Namespace) -> int:
+    from .agent import sessions
+
+    conn = _conn()
+    row = sessions.get(conn, args.session)
+    if not row:
+        print(f"error: session not found: {args.session}", file=sys.stderr)
+        return 1
+    if args.json:
+        print(json.dumps(row, ensure_ascii=False, indent=2))
+        return 0
+    print(f"# session {row['id']} [{row['status']}]")
+    print(f"- goal: {row['goal']}")
+    print(f"- provider/model: {row.get('provider')}/{row.get('model')}")
+    print(f"- tokens={row.get('tokens')} tools={row.get('tool_calls')}")
+    print(f"- created={row.get('created_at')} finished={row.get('finished_at')}")
+    print("")
+    print(row.get("summary") or "(no summary)")
+    print("")
+    print("## messages")
+    for msg in row.get("messages") or []:
+        role = msg.get("role")
+        content = str(msg.get("content") or "")
+        if role == "tool":
+            print(f"- tool[{msg.get('tool_call_id')}]: {content[:500]}")
+        elif role == "assistant":
+            print(f"- assistant: {content[:1000]}")
+            for call in msg.get("tool_calls") or []:
+                print(f"  - call {call.get('function', {}).get('name')}"
+                      f"({str(call.get('function', {}).get('arguments'))[:300]})")
+        else:
+            print(f"- {role}: {content[:500]}")
+    return 0
 
 
 def cmd_export(args: argparse.Namespace) -> int:
@@ -2624,10 +2678,22 @@ def build_parser() -> argparse.ArgumentParser:
     a.add_argument("--timeout", type=float, default=30.0)
     a.add_argument("--offline", action="store_true")
     a.add_argument("--autonomous", action="store_true", help="使用内置自主研究目标")
+    a.add_argument("--session", type=int, default=None, help="恢复已有 agent session id")
     a.add_argument("--max-tool-rounds", type=int, default=12)
     a.add_argument("--max-tokens", type=int, default=0, help="token 预算；0 表示不限制")
     a.add_argument("--max-seconds", type=float, default=0.0, help="时间预算；0 表示不限制")
     a.set_defaults(func=cmd_agent)
+
+    asess = sub.add_parser("agent-sessions", help="列出持久化 agent 会话")
+    asess.add_argument("--status", default=None)
+    asess.add_argument("--limit", type=int, default=30)
+    asess.add_argument("--json", action="store_true")
+    asess.set_defaults(func=cmd_agent_sessions)
+
+    ashow = sub.add_parser("agent-show", help="查看 agent 会话消息/总结")
+    ashow.add_argument("session", type=int)
+    ashow.add_argument("--json", action="store_true")
+    ashow.set_defaults(func=cmd_agent_show)
 
     w = sub.add_parser("web", help="启动 Web 面板")
     w.add_argument("--host", default="127.0.0.1")

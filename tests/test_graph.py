@@ -20,6 +20,7 @@ def test_build_graph_has_typed_nodes_and_provenance(tmp_path):
         edge["type"] == "reported_in" and edge["target"].startswith("paper:")
         for edge in report["edges"]
     )
+    assert any(edge["type"] == "mentions" for edge in report["edges"])
     conn.close()
 
 
