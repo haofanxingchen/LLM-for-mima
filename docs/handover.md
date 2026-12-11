@@ -791,6 +791,8 @@ docs/related-platforms.md
 ## 12. Git 提交记录（最近）
 
 ```text
+813c002 data(kb): add 2022-2026 integral literature and tool templates
+c8a173c docs: record gap-closure commit
 fa93da3 data(kb): close probability and platform gaps
 4f6281c data(kb): add second-preimage records and balanced-bit integral record
 ef5ec80 docs: add six design-spec standards to standards report
