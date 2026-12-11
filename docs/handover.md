@@ -794,6 +794,7 @@ docs/related-platforms.md
 ## 12. Git 提交记录（最近）
 
 ```text
+0a87e98 feat(analysis): add SAT proof attempt for WARP cube sums
 111411e docs: refresh evidence count
 9855b0f docs: record WARP-mpt chapter commit
 e4ab3ac docs: add WARP-mpt experiment chapter and tool blockers
