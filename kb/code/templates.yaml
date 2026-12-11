@@ -418,3 +418,53 @@ templates:
     repo_url: "https://github.com/arminbiere/kissat"
     path: "external"
     tags: ["SAT", "solver", "CDCL"]
+
+  - slug: mpt
+    name: Monomial Prediction Tool (mpt)
+    category: integral-division
+    language: Python
+    solver: "SAT / CP / MILP"
+    description: "基于 monomial prediction 的积分区分器搜索工具，提供 SAT、CP 和 MILP 三种编码，适合 SPN/ARX/Feistel 的 integral 与 division-property 分析。"
+    repo_url: "https://github.com/hadipourh/mpt"
+    path: "external/mpt"
+    tags: ["integral", "monomial prediction", "division property", "SAT", "CP"]
+
+  - slug: milp-division-property
+    name: MILP Division Property
+    category: integral-division
+    language: Python
+    solver: "Gurobi / MILP"
+    description: "Xiang 等人的 MILP division-property 搜索代码，覆盖 SIMON、SIMECK、PRESENT 等轻量级算法的积分区分器。"
+    repo_url: "https://github.com/xiangzejun/MILP_Division_Property"
+    path: "external/milp-division-property"
+    tags: ["integral", "division property", "MILP", "SIMON", "PRESENT"]
+
+  - slug: fast-milp-division
+    name: Fast MILP Division Property
+    category: integral-division
+    language: Python
+    solver: "MILP"
+    description: "Derbez-Lambin 的快速 division-property MILP 模型，使用 lazy constraints 和简化基模型加速积分区分器搜索。"
+    repo_url: "https://github.com/FastMILPDivisionProperty/FastMILPDivision"
+    path: "external/fast-milp-division"
+    tags: ["integral", "division property", "MILP", "lazy constraints"]
+
+  - slug: xoodoosat
+    name: XoodooSat
+    category: permutation-sat
+    language: Python / C++
+    solver: "CryptoMiniSat"
+    description: "Xoodoo 的 SAT 轨迹搜索工具，穷举 3 轮 differential trail cores 并验证 4 轮轨迹；与 AlgSAT 配套。"
+    repo_url: "https://github.com/HuinaLi/XoodooSat"
+    path: "external/xoodoosat"
+    tags: ["Xoodoo", "SAT", "differential", "trail core", "permutation"]
+
+  - slug: xkcp
+    name: XKCP (eXtended Keccak Code Package)
+    category: reference-implementation
+    language: C
+    solver: "none"
+    description: "Keccak/Xoodoo/Xoodyak 的参考实现与测试向量集合，可用于置换/哈希/AEAD 的独立交叉验证。"
+    repo_url: "https://github.com/XKCP/XKCP"
+    path: "external/xkcp"
+    tags: ["Keccak", "Xoodoo", "Xoodyak", "reference", "test vectors"]

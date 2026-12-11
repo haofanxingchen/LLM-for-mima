@@ -1,22 +1,22 @@
 # 知识图谱快照
 
-- 节点：944；边：1034；孤立节点：116
-- 平均度：2.191
+- 节点：963；边：1070；孤立节点：120
+- 平均度：2.222
 
 ## 节点类型
 
 | 类型 | 数量 |
 | --- | ---: |
-| attack | 162 |
+| attack | 169 |
 | capability | 102 |
 | cipher | 42 |
 | component | 61 |
 | experiment | 103 |
 | hypothesis | 8 |
-| paper | 268 |
+| paper | 275 |
 | plan | 16 |
 | standard | 44 |
-| template | 42 |
+| template | 47 |
 | variant | 96 |
 
 ## 边类型
@@ -24,13 +24,13 @@
 | 类型 | 数量 |
 | --- | ---: |
 | defined_by | 62 |
-| has_attack | 162 |
+| has_attack | 169 |
 | has_component | 61 |
 | has_variant | 96 |
-| implemented_by | 20 |
-| mentions | 248 |
+| implemented_by | 24 |
+| mentions | 266 |
 | produces | 5 |
-| reported_in | 162 |
+| reported_in | 169 |
 | supports | 102 |
 | targets | 116 |
 
@@ -38,17 +38,17 @@
 
 | 节点 | 类型 | 度 |
 | --- | --- | ---: |
-| cipher:present | cipher | 119 |
-| cipher:gift | cipher | 63 |
-| cipher:simon | cipher | 53 |
-| cipher:speck | cipher | 50 |
-| cipher:sm4 | cipher | 33 |
-| cipher:skinny | cipher | 32 |
-| cipher:ascon | cipher | 28 |
+| cipher:present | cipher | 125 |
+| cipher:gift | cipher | 68 |
+| cipher:simon | cipher | 59 |
+| cipher:speck | cipher | 51 |
+| cipher:skinny | cipher | 34 |
+| cipher:sm4 | cipher | 34 |
+| cipher:ascon | cipher | 30 |
 | cipher:sha3 | cipher | 25 |
 | cipher:aes | cipher | 23 |
+| cipher:craft | cipher | 20 |
 | cipher:trivium | cipher | 20 |
-| cipher:craft | cipher | 19 |
 | cipher:rectangle | cipher | 19 |
 | cipher:des | cipher | 18 |
 | cipher:lea | cipher | 18 |

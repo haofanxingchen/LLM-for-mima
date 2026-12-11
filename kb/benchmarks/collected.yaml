@@ -372,6 +372,7 @@ attacks:
   notes: Full 16-round differential cryptanalysis of DES. 模型=single-key; family=None; claim=estimate; 出处=Differential Cryptanalysis
     of the Full 16-round DES. CryptArena 索引记录，数值需按原文复核。 | 16-round differential attack uses about 2^47 chosen plaintexts;
     characteristic probability commonly cited as about 2^-47.
+  access_model: CPA
 - cipher_slug: des
   variant: DES
   attack_type: linear
@@ -389,6 +390,7 @@ attacks:
   notes: Full 16-round experimental linear cryptanalysis of DES. 模型=single-key; family=None; claim=record; 出处=The First Experimental
     Cryptanalysis of the Data Encryption Standard. CryptArena 索引记录，数值需按原文复核。 | Matsui 14-round linear approximation bias about
     1.19*2^-21; full 16-round attack uses 2^47 known plaintexts.
+  access_model: KPA
 - cipher_slug: des
   variant: DES
   attack_type: linear-methodology
@@ -776,6 +778,7 @@ attacks:
   verified: false
   notes: Full 25-round Piccolo-80 biclique key recovery (2^79.34 time, 2^48 CP). 模型=single-key; family=None; claim=estimate;
     出处=Biclique cryptanalysis of full Piccolo (Song–Lee–Lee, IJCM 2013). CryptArena 索引记录，数值需按原文复核。
+  access_model: CPA
 - cipher_slug: piccolo
   variant: Piccolo-80
   attack_type: meet-in-the-middle
@@ -929,6 +932,7 @@ attacks:
   notes: 13/31 轮 improbable differential：2^62.62 memory accesses、2^63.86 CP、2^24 计数器；原文 Table 5.5。 | 10-round improbable differential
     probability p'=2^-19.29 (Tezcan thesis, Sect. 5.1); the 13-round attack adds one round with probability 2^-4, giving 2^-23.29.
   probability_log2: -23.29
+  access_model: CPA
 - cipher_slug: present
   variant: PRESENT-80
   attack_type: integral
@@ -2051,6 +2055,7 @@ attacks:
   notes: 'Full 36-round TWINE-80 biclique key recovery (2^79.10 time, 2^60 CP). 模型=single-key; family=None; claim=estimate;
     出处=Biclique Cryptanalysis of TWINE. CryptArena 索引记录，数值需按原文复核。 | abstract-level verified 2026-12-11: ePrint eprint-2012-422
     abstract confirms the attack direction/round result; exact complexity table not full-text checked.'
+  access_model: CPA
 - cipher_slug: twine
   variant: TWINE-80
   attack_type: impossible-differential
@@ -2502,3 +2507,129 @@ attacks:
   verified: true
   notes: 'Long-message second-preimage (Kelsey-Schneier row): offline 2^264, online 2^394, memory 2^236, message length 2^118
     blocks. Time stored as online complexity; data stored as message length.'
+- cipher_slug: present
+  variant: PRESENT-80
+  attack_type: integral
+  model: single-key
+  distinguisher_rounds: 9
+  rounds_broken: null
+  total_rounds: 31
+  time_log2: null
+  data_log2: 63.0
+  memory_log2: null
+  probability_log2: null
+  balanced_bits: 28
+  access_model: CPA
+  source_slug: eprint-2026-1402
+  year: 2026
+  verified: true
+  notes: 9-round integral distinguisher with 28 balanced output bits at data 2^63, reported in Table 1 of ePrint 2026/1402
+    (previous single-output-bit distinguisher, reference [13,11]).
+- cipher_slug: gift
+  variant: GIFT-64
+  attack_type: integral
+  model: single-key
+  distinguisher_rounds: 10
+  rounds_broken: null
+  total_rounds: 28
+  time_log2: null
+  data_log2: 61.0
+  memory_log2: null
+  probability_log2: null
+  balanced_bits: 5
+  access_model: CPA
+  source_slug: eprint-2026-1402
+  year: 2026
+  verified: true
+  notes: 'GIFT-64 9(10)-round integral distinguisher: core 9 rounds + 1-round input extension, data 2^61, 5 balanced output
+    bits (Table 1, ePrint 2026/1402, previous reference [14]).'
+- cipher_slug: gift
+  variant: GIFT-128
+  attack_type: integral
+  model: single-key
+  distinguisher_rounds: 12
+  rounds_broken: null
+  total_rounds: 40
+  time_log2: null
+  data_log2: 127.0
+  memory_log2: null
+  probability_log2: null
+  balanced_bits: 32
+  access_model: CPA
+  source_slug: eprint-2026-1402
+  year: 2026
+  verified: true
+  notes: 'GIFT-128 11(12)-round integral distinguisher: core 11 rounds + 1-round input extension, data 2^127, 32 balanced
+    output bits (Table 1, ePrint 2026/1402, previous reference [14]).'
+- cipher_slug: simon
+  variant: SIMON32/64
+  attack_type: integral
+  model: single-key
+  distinguisher_rounds: 15
+  rounds_broken: null
+  total_rounds: 32
+  time_log2: null
+  data_log2: 31.0
+  memory_log2: null
+  probability_log2: null
+  balanced_bits: 3
+  access_model: CPA
+  source_slug: eprint-2026-1402
+  year: 2026
+  verified: true
+  notes: 'SIMON32/64 14(15)-round integral distinguisher: core 14 rounds + 1-round input extension, data 2^31, 3 balanced
+    output bits (Table 1, ePrint 2026/1402, previous reference [4,13,11]).'
+- cipher_slug: present
+  variant: PRESENT-80
+  attack_type: integral
+  model: single-key
+  distinguisher_rounds: null
+  rounds_broken: 13
+  total_rounds: 31
+  time_log2: 75.0
+  data_log2: 63.0
+  memory_log2: null
+  probability_log2: null
+  balanced_bits: null
+  access_model: CPA
+  source_slug: eprint-2026-1897
+  year: 2026
+  verified: true
+  notes: 13-round integral key recovery on PRESENT-80, data 2^63, time 2^75 encryptions (Table 2 of ePrint 2026/1897 / ASIACRYPT
+    2026).
+- cipher_slug: simon
+  variant: SIMON32/64
+  attack_type: integral
+  model: single-key
+  distinguisher_rounds: null
+  rounds_broken: 21
+  total_rounds: 32
+  time_log2: 52.75
+  data_log2: 31.0
+  memory_log2: null
+  probability_log2: null
+  balanced_bits: null
+  access_model: CPA
+  source_slug: eprint-2026-1897
+  year: 2026
+  verified: true
+  notes: 21-round integral key recovery on SIMON32/64, data 2^31, time 2^52.75 encryptions (Table 2 of ePrint 2026/1897; optimized
+    key-recovery over [37]).
+- cipher_slug: simon
+  variant: SIMON32/64
+  attack_type: zero-correlation-linear
+  model: single-key
+  distinguisher_rounds: null
+  rounds_broken: 20
+  total_rounds: 32
+  time_log2: 51.21
+  data_log2: 32.0
+  memory_log2: null
+  probability_log2: null
+  balanced_bits: null
+  access_model: KPA
+  source_slug: eprint-2026-1897
+  year: 2026
+  verified: true
+  notes: 20-round zero-correlation key recovery on SIMON32/64, data 2^32 known plaintexts, time 2^51.21 encryptions (Table
+    2 of ePrint 2026/1897; 11-round ZC distinguisher, rounds 5-15).

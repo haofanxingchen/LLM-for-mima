@@ -1,6 +1,6 @@
 # 知识库字段完整性报告
 
-> 生成时间：2026-12-11T18:32:25。这是维护视图，不是完整性证明。
+> 生成时间：2026-12-11T22:26:36。这是维护视图，不是完整性证明。
 
 ## 1. 总览
 
@@ -17,17 +17,17 @@
 
 | 字段 | 已填 | 总数 | 覆盖率 |
 | --- | ---: | ---: | ---: |
-| source_slug | 162 | 162 | 100.0% |
-| year | 162 | 162 | 100.0% |
-| rounds | 162 | 162 | 100.0% |
-| model | 162 | 162 | 100.0% |
-| access_model | 35 | 162 | 21.6% |
-| balanced_bits | 1 | 162 | 0.6% |
-| time_log2 | 117 | 162 | 72.2% |
-| data_log2 | 81 | 162 | 50.0% |
-| memory_log2 | 40 | 162 | 24.7% |
-| probability_log2 | 73 | 162 | 45.1% |
-| verified | 118 | 162 | 72.8% |
+| source_slug | 169 | 169 | 100.0% |
+| year | 169 | 169 | 100.0% |
+| rounds | 169 | 169 | 100.0% |
+| model | 169 | 169 | 100.0% |
+| access_model | 47 | 169 | 27.8% |
+| balanced_bits | 5 | 169 | 3.0% |
+| time_log2 | 120 | 169 | 71.0% |
+| data_log2 | 88 | 169 | 52.1% |
+| memory_log2 | 40 | 169 | 23.7% |
+| probability_log2 | 73 | 169 | 43.2% |
+| verified | 125 | 169 | 74.0% |
 | probability_log2（概率类攻击） | 73 | 73 | 100.0% |
 
 > `probability_log2` 只对差分/线性/boomerang 等概率型攻击有意义；积分、立方、biclique、哈希碰撞/原像记录不要求该字段。零相关线性（相关性恒为 0）与神经差分（以准确率/优势衡量）也不在本表的概率分母内。
@@ -36,9 +36,9 @@
 
 | 对象 | 字段 | 已填 | 总数 |
 | --- | --- | ---: | ---: |
-| papers | year | 268 | 268 |
-| papers | url | 255 | 268 |
-| papers | abstract≥80 | 132 | 268 |
+| papers | year | 275 | 275 |
+| papers | url | 262 | 275 |
+| papers | abstract≥80 | 139 | 275 |
 | standards | url | 44 | 44 |
 | standards | verified | 44 | 44 |
 
@@ -54,17 +54,17 @@
 | craft | 1 | 3 | 2/2 | 3 | 1 | 2/2 | 0 | 1 | vector-verify, component-check |
 | camellia | 1 | 2 | 3/3 | 2 | 1 | 0/0 | 0 | 2 | vector-verify, component-check |
 | des | 1 | 1 | 2/2 | 3 | 1 | 2/2 | 0 | 3 | vector-verify, component-check |
-| gift | 2 | 1 | 3/3 | 9 | 5 | 9/9 | 0 | 1 | differential, linear, differential-hull, linear-hull, sample, vector-verify, component-check |
+| gift | 2 | 1 | 3/3 | 11 | 7 | 9/9 | 0 | 1 | differential, linear, differential-hull, linear-hull, sample, vector-verify, component-check |
 | hight | 1 | 1 | 2/2 | 3 | 1 | 0/0 | 0 | 1 | vector-verify, component-check |
 | lblock | 1 | 2 | 2/2 | 1 | 1 | 0/0 | 0 | 1 | vector-verify, component-check |
 | lea | 3 | 1 | 3/3 | 2 | 1 | 2/2 | 0 | 2 | vector-verify, component-check |
 | led | 2 | 1 | 2/2 | 1 | 1 | 1/1 | 0 | 1 | vector-verify, component-check |
 | midori | 2 | 1 | 2/2 | 1 | 1 | 0/0 | 0 | 1 | vector-verify, component-check |
-| present | 2 | 2 | 3/3 | 15 | 14 | 9/9 | 0 | 2 | differential, differential, differential, differential, linear, differential-hull, linear-hull, vector-verify, component-check |
+| present | 2 | 2 | 3/3 | 17 | 16 | 9/9 | 0 | 2 | differential, differential, differential, differential, linear, differential-hull, linear-hull, vector-verify, component-check |
 | prince | 1 | 1 | 3/3 | 1 | 1 | 0/0 | 0 | 1 | vector-verify, component-check |
 | piccolo | 2 | 2 | 2/2 | 3 | 1 | 1/1 | 0 | 1 | vector-verify, component-check |
 | rectangle | 2 | 1 | 2/2 | 2 | 2 | 1/1 | 0 | 1 | vector-verify, component-check |
-| simon | 10 | 1 | 2/2 | 14 | 13 | 12/12 | 0 | 2 | differential, differential-hull, vector-verify, component-check |
+| simon | 10 | 1 | 2/2 | 17 | 16 | 12/12 | 0 | 2 | differential, differential-hull, vector-verify, component-check |
 | skinny | 6 | 1 | 5/5 | 8 | 4 | 2/2 | 0 | 1 | vector-verify, component-check |
 | sm4 | 1 | 2 | 2/2 | 7 | 7 | 5/5 | 0 | 4 | differential, differential-hull, vector-verify, component-check |
 | sparx | 3 | 1 | 3/3 | 1 | 1 | 1/1 | 0 | 1 | vector-verify, component-check |
