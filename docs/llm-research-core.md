@@ -131,15 +131,15 @@ live 评测还暴露并修复了两个真实平台 bug：`research + hull kind` 
 
 `symagent agent-ablation` 固定模型/任务/预算，只改变初始上下文和工具：
 
-| 模式 | pass（10 任务） | 平均 tokens | 初始字符 |
+| 模式 | pass（10 任务 × 3 次） | 平均 tokens | 初始字符 |
 | --- | ---: | ---: | ---: |
-| baseline | 8/10 | 16560 | 70 |
-| dump | 6/10 | 25746 | 14086 |
-| pack | 9/10 | 19776 | 5198 |
-| pack_memory | 9/10 | 19884 | 5370 |
-| pack_memory_contract | 10/10 | 18900 | 5444 |
+| baseline | 22/30 | 19886 | 70 |
+| dump | 21/30 | 30132 | 14086 |
+| pack | 27/30 | 18126 | 5198 |
+| pack_memory | 27/30 | 18594 | 5370 |
+| pack_memory_contract | **30/30** | 20620 | 5444 |
 
-观察：全表 dump 初始上下文约 2.7× 知识包，平均 tokens 更高且两个计划任务超预算；契约工具是契约任务的决定性差异；`pack_memory_contract` 10/10。该矩阵只有 1 次/模式，正式实验应 3–5 次重复。详见 `docs/agent-ablation.md`、`docs/agent-ablation-matrix.md`。
+观察：全表 dump 初始上下文约 2.7× 知识包，平均 tokens 最高且计划任务易超预算；契约工具是契约任务的决定性差异；`pack_memory_contract` 30/30。详见 `docs/agent-ablation.md`、`docs/agent-ablation-full3.md`。
 
 ### 6.3 指标
 

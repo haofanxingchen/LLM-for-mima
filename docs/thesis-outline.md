@@ -139,7 +139,7 @@
   - 安全游戏：differential/TKR/IND-CPA，GIFT/PRESENT/SPECK；GIFT 4 轮差分 won。
 - 6.7 LLM 核心消融（本轮新增）
   - 无包 / 全表 dump / 知识包 / 知识包+记忆 / 知识包+记忆+契约；
-  - pilot：5/5 模式 pass；dump 45k tokens vs pack 21.5k、pack+memory 16.3k；
+  - 10 任务×3 次：baseline 22/30、dump 21/30、pack 27/30、pack+memory 27/30、pack+memory+contract 30/30；dump 30k tokens vs pack 18k；
   - 指标：token、工具轮数、重复实验率、契约 fail 率、事实错误率；
   - 固定模型、温度、预算、任务集；建议 3–5 次重复、10+ 任务。
 - 6.8 与现有工具对比

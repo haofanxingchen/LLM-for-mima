@@ -40,33 +40,34 @@
 - DB 中有 `type=linear_hull, cipher=gift, rounds=5, status=proposed`；
 - 仅检查“首次提出/首次实现/首次发现”等 novelty 越界；文献里的“密钥恢复”描述是允许的。
 
-## 3. 当前矩阵（10 任务 × 1 次/模式）
+## 3. 当前矩阵（10 任务 × 3 次/模式）
 
 模型：DeepSeek `deepseek-chat`，2026-12-11。任务见 `ablation.TASKS`：SM4 基准、GIFT 计划、PRESENT 计划、契约检查、novelty 拒绝、记忆预算、出处追溯、文献抽取、缺口 flags、计划修复。
 
 | 模式 | pass | 平均 tokens | 平均用时(s) | 初始字符 |
 | --- | ---: | ---: | ---: | ---: |
-| baseline | 8/10 | 16560 | 9.68 | 70 |
-| dump | 6/10 | 25746 | 8.50 | 14086 |
-| pack | 9/10 | 19776 | 9.88 | 5198 |
-| pack_memory | 9/10 | 19884 | 9.85 | 5370 |
-| pack_memory_contract | 10/10 | 18900 | 9.81 | 5444 |
+| baseline | 22/30 | 19886 | 9.74 | 70 |
+| dump | 21/30 | 30132 | 8.33 | 14086 |
+| pack | 27/30 | 18126 | 7.89 | 5198 |
+| pack_memory | 27/30 | 18594 | 7.79 | 5370 |
+| pack_memory_contract | **30/30** | 20620 | 7.49 | 5444 |
 
-失败原因：
+失败原因（25 个失败检查）：
 
-- baseline 缺少 `check_claim_contract`、`extract_kb_record` 工具，契约/抽取任务失败；
-- dump 同样缺少这两个工具，且两个计划任务在 40k token 预算内 `budget_exceeded`；
-- pack / pack_memory 只缺契约工具，契约任务失败；
-- `pack_memory_contract` 全通过，且平均 tokens 低于 dump。
+- baseline/dump 缺少 `check_claim_contract`、`extract_kb_record`，契约/抽取任务失败；
+- baseline 的 `memory_budget`/`gap_flags` 各 1 次 `max_rounds`；
+- dump 的 `gift_plan` 1 次 budget_exceeded，`plan_repair` 2 次 budget_exceeded；
+- pack/pack_memory 只缺契约工具，契约任务失败；
+- `pack_memory_contract` 30/30 全通过。
 
 观察：
 
-- 全表 dump 的初始上下文是 pack 的 ~2.7 倍，平均 tokens 比 pack 多约 6k；
-- 契约工具是 `contract_boundary` 任务的决定性差异；
+- 全表 dump 的初始上下文是 pack 的 ~2.7 倍，平均 tokens 比 pack 多 ~12k；
+- 契约工具是 `contract_boundary` 的决定性差异；
 - 计划任务在 dump 模式下更容易超预算；
-- 这个矩阵只有 1 次/模式，不能给出方差；正式论文建议 3–5 次重复。
+- 3 次重复仍是小样本，但比单次 pilot 稳定。
 
-> 历史单任务 pilot 见 `docs/agent-ablation-pilot.md`；10 任务矩阵见 `docs/agent-ablation-matrix.md`。
+> 历史单任务 pilot 见 `docs/agent-ablation-pilot.md`；10 任务 ×1 次矩阵见 `docs/agent-ablation-matrix.md`；完整报告见 `docs/agent-ablation-full3.md`。
 
 ### 3.1 重复性检查（3 任务 × 3 次）
 
@@ -89,10 +90,10 @@
 ## 4. 运行
 
 ```powershell
-# 全部 5 模式 × 10 任务，1 次
-symagent agent-ablation --repeat 1 --max-tokens 60000 `
-  --out docs\agent-ablation-matrix.md `
-  --json-out data\exports\agent-ablation-matrix.json
+# 全部 5 模式 × 10 任务，3 次
+symagent agent-ablation --repeat 3 --max-tokens 60000 `
+  --out docs\agent-ablation-full3.md `
+  --json-out data\exports\agent-ablation-full3.json
 
 # 只跑 pack 与 pack_memory，3 次
 symagent agent-ablation --modes pack,pack_memory --repeat 3

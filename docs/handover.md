@@ -36,7 +36,7 @@ graph: 691 nodes / 667 edges / 119 isolated（+115 mentions 边）
 gap flags: no_platform_experiment 37, no_capability 37, missing_probability 29
 scorecard: 68.72/100（KB 68.09 / 证据 73.21 / 广度 47.62 / LLM 核心 100）
 agent-eval: all 13/13（offline 8/8 + live 4/4 + blind 1/1；DeepSeek deepseek-chat，2026-12-11）
-agent-ablation: 10 任务矩阵（1 次/模式）：baseline 8/10、dump 6/10、pack 9/10、pack+memory 9/10、pack+memory+contract 10/10；3 任务 × 3 次：6/3/6/6/9 of 9
+agent-ablation: 10 任务 × 3 次：baseline 22/30、dump 21/30、pack 27/30、pack+memory 27/30、pack+memory+contract 30/30
 agent-eval blind: 1/1 pass（5.5k tokens，仅游戏工具）
 game: controller 独立进程；GIFT-64 4 轮差分已知特征 estimate=2^-11.55, lower=2^-12.43, won；支持 PRESENT/SPECK、TKR、IND-CPA
 latest experiment: #57 sm4-differential-hull-... 5 轮单 trail 下界 2^-12（hull 基础设施，非新攻击）
@@ -377,6 +377,7 @@ symagent/
 | `docs/agent-ablation-pilot.md` | 单任务消融 pilot（生成） |
 | `docs/agent-ablation-matrix.md` | 10 任务 × 5 模式矩阵（生成，1 次/模式） |
 | `docs/agent-ablation-repeat3.md` | 3 任务 × 5 模式 × 3 次重复（生成） |
+| `docs/agent-ablation-full3.md` | 10 任务 × 5 模式 × 3 次完整矩阵（生成） |
 | `docs/differential-game.md` | 安全游戏：differential/TKR/IND-CPA、controller、命令、实测、边界 |
 | `docs/research-gaps.md` | 缺口雷达（`symagent gaps` 生成） |
 | `docs/knowledge-graph-snapshot.md` | 图谱统计快照（`symagent graph --out` 生成） |
