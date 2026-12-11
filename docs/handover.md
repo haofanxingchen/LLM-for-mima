@@ -788,6 +788,7 @@ docs/related-platforms.md
 ## 12. Git 提交记录（最近）
 
 ```text
+4f6281c data(kb): add second-preimage records and balanced-bit integral record
 ef5ec80 docs: add six design-spec standards to standards report
 4a6998c docs: record teacher coverage commit
 474c5c2 feat(kb): add teacher coverage, S-box tables, templates, and attack metrics
