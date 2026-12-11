@@ -16,6 +16,7 @@ import argparse
 import hashlib
 import itertools
 import os
+import random
 import subprocess
 import sys
 from pathlib import Path
@@ -124,6 +125,9 @@ def main() -> int:
     parser.add_argument("--key-count", type=int, default=0,
                         help="generate this many deterministic keys from --key-seed instead of --keys")
     parser.add_argument("--key-seed", default="warp-crosscheck")
+    parser.add_argument("--random-keys", type=int, default=0,
+                        help="generate this many pseudo-random keys from --random-seed")
+    parser.add_argument("--random-seed", type=int, default=0)
     parser.add_argument("--solver", default="cadical195")
     args = parser.parse_args()
 
@@ -133,6 +137,10 @@ def main() -> int:
             hashlib.sha256(f"{args.key_seed}-{i}".encode()).digest()[:16].hex()
             for i in range(args.key_count)
         ]
+    if args.random_keys:
+        rng = random.Random(args.random_seed)
+        keys = [rng.randbytes(16).hex() for _ in range(args.random_keys)]
+        print("random keys seed", args.random_seed)
 
     sums = [cube_sums(args.rounds, args.active, key) for key in keys]
     platform = {i for i in range(128) if all(s[i] == sums[0][i] for s in sums[1:])}

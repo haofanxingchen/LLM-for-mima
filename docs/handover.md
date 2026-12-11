@@ -458,6 +458,7 @@ symagent/
 | `docs/test-vectors.md` | 118 组测试向量 |
 | `docs/engine-comparison.md` | SAT vs CP-SAT vs SMT vs MILP 交叉验证与性能对比 |
 | `docs/tool-integration.md` | 外部代码/工具接入清单与状态（mpt/XoodooSat/CLAASP 等） |
+| `docs/thesis-experiment-warp-mpt.md` | 论文第 6 章素材：WARP × mpt 交叉验证与证据边界 |
 | `docs/linear-search.md` | PRESENT 线性特征搜索方法/结果 |
 | `docs/kb-update.md` | 手动加论文、官方 API 自动更新、历史回填、定时任务 |
 | `docs/kb-coverage.md` | `symagent coverage` 生成的年度/方向覆盖与近年缺口报告 |
