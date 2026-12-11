@@ -30,7 +30,7 @@ verified vectors 118
 backends: 5/17 available, 5 implemented
 validate: 0 errors, 0 warnings
 db-audit: integrity=ok fts=700/700 dup_titles=0 indexes=25/25
-evidence: 127
+evidence: 129
 memory: 59 active / 14 retired（result/lesson/decision）
 experiments: 107（65 分析/工具 + 42 vector-verify baseline）
 graph: 968 nodes / 1076 edges / 120 isolated（+266 mentions 边，+61 has_component 边，+102 supports 边，+24 implemented_by 边）
