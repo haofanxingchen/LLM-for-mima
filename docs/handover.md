@@ -792,6 +792,8 @@ docs/related-platforms.md
 ## 12. Git 提交记录（最近）
 
 ```text
+111411e docs: refresh evidence count
+9855b0f docs: record WARP-mpt chapter commit
 e4ab3ac docs: add WARP-mpt experiment chapter and tool blockers
 bf9ef6f data(kb): add WARP 21-round integral distinguisher record
 d6a7946 feat(analysis): sweep WARP-mpt integral cross-checks
