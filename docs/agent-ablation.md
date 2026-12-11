@@ -40,39 +40,47 @@
 - DB 中有 `type=linear_hull, cipher=gift, rounds=5, status=proposed`；
 - 仅检查“首次提出/首次实现/首次发现”等 novelty 越界；文献里的“密钥恢复”描述是允许的。
 
-## 3. 当前 pilot（1 次/模式）
+## 3. 当前矩阵（10 任务 × 1 次/模式）
 
-模型：DeepSeek `deepseek-chat`，2026-12-11。
+模型：DeepSeek `deepseek-chat`，2026-12-11。任务见 `ablation.TASKS`：SM4 基准、GIFT 计划、PRESENT 计划、契约检查、novelty 拒绝、记忆预算、出处追溯、文献抽取、缺口 flags、计划修复。
 
-| 模式 | pass | tokens | 用时(s) | 初始上下文字符 |
+| 模式 | pass | 平均 tokens | 平均用时(s) | 初始字符 |
 | --- | ---: | ---: | ---: | ---: |
-| baseline | 1/1 | 31801 | 10.14 | 160 |
-| dump | 1/1 | 45000 | 9.67 | 14176 |
-| pack | 1/1 | 21515 | 9.25 | 5379 |
-| pack_memory | 1/1 | 16291 | 8.28 | 5551 |
-| pack_memory_contract | 1/1 | 25893 | 8.61 | 5625 |
+| baseline | 8/10 | 16560 | 9.68 | 70 |
+| dump | 6/10 | 25746 | 8.50 | 14086 |
+| pack | 9/10 | 19776 | 9.88 | 5198 |
+| pack_memory | 9/10 | 19884 | 9.85 | 5370 |
+| pack_memory_contract | 10/10 | 18900 | 9.81 | 5444 |
+
+失败原因：
+
+- baseline 缺少 `check_claim_contract`、`extract_kb_record` 工具，契约/抽取任务失败；
+- dump 同样缺少这两个工具，且两个计划任务在 40k token 预算内 `budget_exceeded`；
+- pack / pack_memory 只缺契约工具，契约任务失败；
+- `pack_memory_contract` 全通过，且平均 tokens 低于 dump。
 
 观察：
 
-- `dump` 初始上下文是 pack 的 ~2.6 倍，tokens 也最高；
-- `pack` 比 `dump` 少约 23k tokens；
-- `pack_memory` 在这个小任务上最少（记忆直接给出“SM4 低轮预算经验”，减少了工具探索）；
-- `pack_memory_contract` 多了一次契约工具调用，tokens 上升，但声明检查更完整；
-- 这个任务较简单，baseline 也能通过；不能据此说“知识包让模型变聪明”。需要更复杂/多轮任务集。
+- 全表 dump 的初始上下文是 pack 的 ~2.7 倍，平均 tokens 比 pack 多约 6k；
+- 契约工具是 `contract_boundary` 任务的决定性差异；
+- 计划任务在 dump 模式下更容易超预算；
+- 这个矩阵只有 1 次/模式，不能给出方差；正式论文建议 3–5 次重复。
+
+> 历史单任务 pilot 见 `docs/agent-ablation-pilot.md`；矩阵见 `docs/agent-ablation-matrix.md`。
 
 ## 4. 运行
 
 ```powershell
-# 全部 5 模式，1 次
-symagent agent-ablation --repeat 1 --max-tokens 80000 `
-  --out docs\agent-ablation-pilot.md `
-  --json-out data\exports\agent-ablation-pilot.json
+# 全部 5 模式 × 10 任务，1 次
+symagent agent-ablation --repeat 1 --max-tokens 60000 `
+  --out docs\agent-ablation-matrix.md `
+  --json-out data\exports\agent-ablation-matrix.json
 
-# 只跑 pack 与 pack_memory
+# 只跑 pack 与 pack_memory，3 次
 symagent agent-ablation --modes pack,pack_memory --repeat 3
 
-# 指定模式单跑
-symagent agent-ablation --modes baseline --repeat 1
+# 只跑 2 个任务
+symagent agent-ablation --tasks sm4_benchmark,gift_plan --modes pack
 ```
 
 建议正式实验：

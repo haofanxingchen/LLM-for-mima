@@ -144,6 +144,36 @@ def test_replay_uses_fresh_sessions(tmp_path, monkeypatch):
     conn.close()
 
 
+def test_http_controller_token_is_enforced(tmp_path, monkeypatch):
+    import threading
+
+    import requests
+
+    from symagent import game_controller
+
+    monkeypatch.setattr(evidence, "DATA_DIR", tmp_path / "data")
+    monkeypatch.delenv("SYMAGENT_GAME_INPROC", raising=False)
+    server = game_controller.make_server(port=0, token="secret-token")
+    thread = threading.Thread(target=server.serve_forever, daemon=True)
+    thread.start()
+    url = f"http://127.0.0.1:{server.server_address[1]}"
+    monkeypatch.setenv("SYMAGENT_GAME_URL", url)
+    monkeypatch.setenv("SYMAGENT_GAME_TOKEN", "secret-token")
+    conn = init_db(":memory:")
+    try:
+        session = _start(conn)
+        assert session["id"] == 1
+        assert requests.get(f"{url}/sessions", timeout=2).status_code == 401
+        assert requests.get(
+            f"{url}/sessions", headers={"X-Game-Token": "secret-token"}, timeout=2
+        ).status_code == 200
+    finally:
+        server.shutdown()
+        server.server_close()
+        thread.join(timeout=5)
+        conn.close()
+
+
 def test_http_controller_roundtrip(tmp_path, monkeypatch):
     import threading
 

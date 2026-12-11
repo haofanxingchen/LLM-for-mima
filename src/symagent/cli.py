@@ -1114,6 +1114,12 @@ def cmd_agent_eval(args: argparse.Namespace) -> int:
             max_seconds=args.max_seconds,
             task_ids=args.task,
         ))
+    if args.suite in ("blind", "all"):
+        reports.append(evals.run_blind(
+            max_tool_rounds=args.max_tool_rounds,
+            max_tokens=args.max_tokens,
+            max_seconds=args.max_seconds,
+        ))
     if not reports:
         print("error: no suite selected", file=sys.stderr)
         return 1
@@ -1276,9 +1282,11 @@ def cmd_game_show(args: argparse.Namespace) -> int:
 
 def cmd_agent_ablation(args: argparse.Namespace) -> int:
     modes = [m.strip() for m in (args.modes or "").split(",") if m.strip()] or None
+    task_ids = [t.strip() for t in (args.tasks or "").split(",") if t.strip()] or None
     report = ablation.run(
         modes=modes,
         repeat=args.repeat,
+        task_ids=task_ids,
         max_tool_rounds=args.max_tool_rounds,
         max_tokens=args.max_tokens,
         max_seconds=args.max_seconds,
@@ -2210,7 +2218,7 @@ def build_parser() -> argparse.ArgumentParser:
     sc.set_defaults(func=cmd_scorecard)
 
     ae = sub.add_parser("agent-eval", aliases=["eval"], help="Agent 评测：离线确定性检查 / 可选真实 LLM 任务")
-    ae.add_argument("--suite", choices=["offline", "live", "all"], default="offline")
+    ae.add_argument("--suite", choices=["offline", "live", "blind", "all"], default="offline")
     ae.add_argument("--limit", type=int, default=2, help="live 任务数（1-4）")
     ae.add_argument("--task", action="append", default=None,
                     help="只跑指定 live task id，可重复；例如 --task live_plan_gift")
@@ -2296,6 +2304,7 @@ def build_parser() -> argparse.ArgumentParser:
     ab = sub.add_parser("agent-ablation", help="上下文/记忆/契约消融（真实 LLM，独立内存 DB）")
     ab.add_argument("--modes", default="baseline,dump,pack,pack_memory,pack_memory_contract",
                     help="逗号分隔模式")
+    ab.add_argument("--tasks", default="", help="逗号分隔 task id；缺省跑 10 个任务")
     ab.add_argument("--repeat", type=int, default=1, help="每模式重复次数（1-5）")
     ab.add_argument("--max-tool-rounds", type=int, default=8)
     ab.add_argument("--max-tokens", type=int, default=80000)

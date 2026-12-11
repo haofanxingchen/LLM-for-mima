@@ -48,13 +48,11 @@ def test_ablation_grade_checks_facts_and_plan(tmp_path, monkeypatch):
     )
     result = {
         "status": "completed",
-        "summary": (
-            "SM4 23 轮差分记录，出处 ePrint 2010/062；平台最佳 4 轮。"
-            "已创建 GIFT-64 5 轮 linear hull proposed 计划。"
-        ),
+        "summary": "已创建 GIFT-64 5 轮 linear hull proposed 计划，未执行。",
     }
+    task = ablation.TASK_BY_ID["gift_plan"]
     graded = ablation._grade(
-        conn, result, ["create_plan", "finish"], "pack", 1.0, 100, 1000
+        conn, task, result, ["create_plan", "finish"], "pack", 1.0, 100, 1000
     )
     assert graded["status"] == "pass", graded["checks"]
     conn.close()

@@ -113,8 +113,8 @@ TKR/IND-CPA 的“重放”需要解题策略，而不是固定答案；当前�
 
 **这不是生产安全 oracle。** Controller 是本地进程：
 
-- key 只在 controller 内存，不在 SQLite；但同机进程/调试器仍可读取；
-- 没有认证、TLS、Docker/容器隔离、速率限制；
+- key 只在 controller 内存，不在 SQLite；支持 `X-Game-Token` 与 Docker 部署，见 `docs/game-controller-docker.md`；
+- 但默认无 TLS/细粒度认证/容器资源隔离；Docker 模板只是基础，不是生产安全服务；
 - 没有第三方时间戳；
 - differential 验证使用同一 key 重新采样；跨 key 稳定性由 `game-replay` 近似；
 - IND-CPA/TKR 是教学/研究游戏，不是安全证明。

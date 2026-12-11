@@ -22,6 +22,7 @@
 | --- | --- | --- | --- |
 | offline | 否 | 确定性检查研究核心组件 | ✅ |
 | live | 是 | 检查真实模型能否用工具完成任务 | 手动/按预算 |
+| blind | 是 | 只给游戏 oracle，不给 KB/分析工具 | 手动/按预算 |
 
 ## 2. 离线套件
 
@@ -67,6 +68,7 @@
 
 ```text
 4/4 pass, score=100.0, ~26s
+综合 all（offline + live + blind）：13/13 pass，~50s
 live_context_sm4  11913 tokens
 live_contract     10185 tokens
 live_plan_gift    36249 tokens（3 次 create_plan：两次 spec 修正）
@@ -74,6 +76,19 @@ live_extract       9963 tokens
 ```
 
 > token 包含 system prompt、工具 schema、工具结果和历史消息；因此一次多工具任务很容易超过 10k。预算参数是“软预算”，用于防止无限循环，不是严格的计费上限。
+
+### 3.1 Blind 套件
+
+`run_blind()` 只暴露 `start_game / game_query / game_submit / finish`，不给 KB/求解器/分析工具：
+
+```text
+启动 GIFT-64 4 轮 differential（threshold=-16）
+→ 查询一个明文
+→ 提交已知差分
+→ 检查 won 且未调用 KB 工具
+```
+
+实测：1/1 pass，5486 tokens。它是**盲测接口 smoke test**，不是“盲测发现新差分”；真正的盲测需要更大 oracle 预算和搜索策略。
 
 ## 4. 运行
 

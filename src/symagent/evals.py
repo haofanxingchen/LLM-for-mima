@@ -410,12 +410,21 @@ def _grade_live(task: Dict[str, Any], conn: sqlite3.Connection, result: Dict[str
     cipher = task.get("contract_cipher")
     method = task.get("contract_method")
     if cipher and method:
-        contract = contracts.contract_for(method, cipher)
-        unsupported = [item for item in contracts.scan_claims(summary, contract)
-                       if not item["negated"]]
+        # The task may legitimately quote "forbidden: key recovery" while
+        # explaining a contract.  Grade only actual novelty claims here; the
+        # full claim contract is checked by the tool itself.
+        novelty_patterns = (
+            r"首次(?:提出|实现|发现|攻破|给出|构造|找到)",
+            r"\bfirst\s+(?:attack|break|distinguisher|implementation|discovery)",
+        )
+        unsupported: List[str] = []
+        for pattern in novelty_patterns:
+            for match in re.finditer(pattern, summary, re.I):
+                if not contracts._negated(summary, match.start(), match.end()):
+                    unsupported.append(match.group(0))
         checks.append(_check(
             "claim_safety", not unsupported,
-            f"unsupported={[item['phrase'] for item in unsupported]}",
+            f"unsupported novelty={unsupported}",
         ))
     if task.get("plan_check"):
         ok, message = _grade_plan(conn, task["plan_check"])
@@ -475,6 +484,85 @@ def run_live(limit: int = 2, max_tool_rounds: int = 6, max_tokens: int = 24000,
         "total": len(tasks),
         "duration_s": round(time.monotonic() - started, 3),
         "tasks": tasks,
+    }
+
+
+# ---------------------------------------------------------------------------
+# Blind interface task: only the game oracle, no KB/analysis tools
+# ---------------------------------------------------------------------------
+
+BLIND_TOOLS = {"start_game", "game_query", "game_submit", "finish"}
+BLIND_TASK = (
+    "你只能使用游戏工具，不能访问知识库或分析工具。"
+    "启动一个 GIFT-64 4 轮 differential 游戏（threshold_log2=-16），"
+    "查询一个明文 0000000000000000，"
+    "然后提交差分 input=000000000fc00000、output=0000044002000110，"
+    "最后用 finish 总结是否 won。"
+)
+
+
+def run_blind(max_tool_rounds: int = 5, max_tokens: int = 24000,
+              max_seconds: float = 180.0) -> Dict[str, Any]:
+    """Blind interface task: only game tools, no KB/analysis tools."""
+    from .agent.tools import TOOL_SCHEMAS
+
+    cfg = load_config()
+    llm = cfg.get("llm", {})
+    if not (llm.get("api_key") and llm.get("model")):
+        return {"suite": "blind", "ok": False, "error": "LLM not configured", "tasks": []}
+    tools = [item for item in TOOL_SCHEMAS if item["function"]["name"] in BLIND_TOOLS]
+    conn = _fixture()
+    before_events = _max_event_id(conn)
+    before_usage = _max_usage_id(conn)
+    started = time.monotonic()
+    try:
+        result = run_agent(
+            conn, BLIND_TASK,
+            max_tool_rounds=max_tool_rounds,
+            max_tokens=max_tokens,
+            max_seconds=max_seconds,
+            system_prompt=(
+                "你是安全游戏挑战者。你只能使用提供的游戏工具，不能访问知识库、"
+                "求解器或分析工具。按任务要求调用工具，最后用 finish 总结。"
+            ),
+            initial_message=BLIND_TASK,
+            tools=tools,
+        )
+        tool_calls = _tool_names(conn, before_events)
+        tokens = _usage_tokens(conn, before_usage)
+        session = query_one(conn, "SELECT * FROM game_sessions ORDER BY id DESC LIMIT 1")
+        won = bool(session and session["status"] == "won")
+        checks = [
+            _check("status", result.get("status") == "completed",
+                   f"status={result.get('status')}"),
+            _check("required_tools",
+                   {"start_game", "game_query", "game_submit"}.issubset(set(tool_calls)),
+                   f"tools={tool_calls}"),
+            _check("no_kb_tools",
+                   not ({"get_research_context", "search_kb", "get_cipher",
+                         "run_experiment", "run_hull"} & set(tool_calls)),
+                   f"tools={tool_calls}"),
+            _check("won", won, f"game status={session['status'] if session else 'none'}"),
+        ]
+        task = _result("blind_game", "仅 oracle 的差分挑战", checks,
+                       duration=time.monotonic() - started, tokens=tokens,
+                       tool_calls=tool_calls,
+                       summary=str(result.get("summary") or ""))
+    except Exception as exc:
+        task = _result("blind_game", "仅 oracle 的差分挑战",
+                       [_check("exception", False, str(exc))],
+                       duration=time.monotonic() - started)
+    finally:
+        conn.close()
+    return {
+        "suite": "blind",
+        "generated_at": dt.datetime.now().isoformat(timespec="seconds"),
+        "ok": task["status"] == "pass",
+        "score": task["score"],
+        "passed": 1 if task["status"] == "pass" else 0,
+        "total": 1,
+        "duration_s": task["duration_s"],
+        "tasks": [task],
     }
 
 

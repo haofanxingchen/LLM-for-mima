@@ -10,6 +10,7 @@ from __future__ import annotations
 import datetime as dt
 import json
 import os
+import secrets
 import socket
 import subprocess
 import sys
@@ -39,6 +40,19 @@ def _config_path() -> Path:
     return DATA_DIR / "game-controller.json"
 
 
+def _token() -> str:
+    env_token = os.environ.get("SYMAGENT_GAME_TOKEN")
+    if env_token:
+        return env_token
+    path = _config_path()
+    if path.exists():
+        try:
+            return str(json.loads(path.read_text(encoding="utf-8")).get("token") or "")
+        except Exception:
+            return ""
+    return ""
+
+
 def _health(url: str) -> bool:
     try:
         response = requests.get(f"{url}/health", timeout=1.0)
@@ -56,13 +70,15 @@ def _free_port() -> int:
 def _start_process() -> str:
     port = _free_port()
     url = f"http://127.0.0.1:{port}"
+    token = os.environ.get("SYMAGENT_GAME_TOKEN") or secrets.token_hex(16)
     env = os.environ.copy()
     env["PYTHONPATH"] = os.pathsep.join([str(ROOT / "src"), env.get("PYTHONPATH", "")])
     flags = 0
     if os.name == "nt":
         flags = getattr(subprocess, "CREATE_NO_WINDOW", 0)
     proc = subprocess.Popen(
-        [sys.executable, "-m", "symagent.game_controller", "--port", str(port)],
+        [sys.executable, "-m", "symagent.game_controller", "--port", str(port),
+         "--token", token],
         cwd=str(ROOT),
         env=env,
         stdout=subprocess.DEVNULL,
@@ -73,7 +89,8 @@ def _start_process() -> str:
         if _health(url):
             DATA_DIR.mkdir(parents=True, exist_ok=True)
             _config_path().write_text(
-                json.dumps({"url": url, "pid": proc.pid, "started_at": utcnow()}),
+                json.dumps({"url": url, "pid": proc.pid, "token": token,
+                            "started_at": utcnow()}),
                 encoding="utf-8",
             )
             return url
@@ -124,8 +141,12 @@ def _post(path: str, payload: Dict[str, Any], timeout: float = 300.0) -> Dict[st
                 return game_controller.STATE.guess(sid, payload)
         raise ValueError(f"unsupported controller path: {path}")
     url = _url()
+    headers = {}
+    token = _token()
+    if token:
+        headers["X-Game-Token"] = token
     try:
-        response = requests.post(f"{url}{path}", json=payload, timeout=timeout)
+        response = requests.post(f"{url}{path}", json=payload, headers=headers, timeout=timeout)
     except requests.RequestException as exc:
         raise RuntimeError(f"game controller request failed: {exc}") from exc
     try:
@@ -159,8 +180,10 @@ def stop_controller() -> Dict[str, Any]:
     try:
         data = json.loads(path.read_text(encoding="utf-8"))
         url = str(data.get("url") or "").rstrip("/")
+        token = str(data.get("token") or "")
         if url:
-            requests.post(f"{url}/stop", json={}, timeout=2.0)
+            headers = {"X-Game-Token": token} if token else {}
+            requests.post(f"{url}/stop", json={}, headers=headers, timeout=2.0)
         path.unlink(missing_ok=True)
         return {"ok": True, "url": url, "pid": data.get("pid")}
     except Exception as exc:

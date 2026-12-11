@@ -35,8 +35,9 @@ memory: 59 active / 14 retired（result/lesson/decision）
 graph: 691 nodes / 552 edges / 163 isolated
 gap flags: no_platform_experiment 37, no_capability 37, missing_probability 29
 scorecard: 68.72/100（KB 68.09 / 证据 73.21 / 广度 47.62 / LLM 核心 100）
-agent-eval: offline 8/8; live 4/4（DeepSeek deepseek-chat，2026-12-10）
-agent-ablation: 5/5 模式 pass（baseline 31.8k / dump 45k / pack 21.5k / pack+memory 16.3k / +contract 25.9k）
+agent-eval: all 13/13（offline 8/8 + live 4/4 + blind 1/1；DeepSeek deepseek-chat，2026-12-11）
+agent-ablation: 10 任务矩阵（1 次/模式）：baseline 8/10、dump 6/10、pack 9/10、pack+memory 9/10、pack+memory+contract 10/10
+agent-eval blind: 1/1 pass（5.5k tokens，仅游戏工具）
 game: controller 独立进程；GIFT-64 4 轮差分已知特征 estimate=2^-11.55, lower=2^-12.43, won；支持 PRESENT/SPECK、TKR、IND-CPA
 latest experiment: #57 sm4-differential-hull-... 5 轮单 trail 下界 2^-12（hull 基础设施，非新攻击）
 ```
@@ -286,7 +287,7 @@ Best-of-N：`campaign-branch` 生成多个候选分支；失败自动尝试下�
 | 文献抽取 | `kb_extract.py` | `symagent kb-extract` / `kb-candidates` | 摘要→攻击记录候选→人工核验；promote 仍 verified=false |
 | 中英检索 | `kb/terms.yaml` + `kb.search` | `symagent find "差分"` | 术语别名扩展，中文查询召回英文文献 |
 | 评分卡 | `scorecard.py` | `symagent scorecard` | KB/证据/广度/LLM 核心四维就绪度 |
-| Agent 评测 | `evals.py` | `symagent agent-eval` | 8 项离线检查 + 4 个真实 LLM 任务；内存 DB 隔离 |
+| Agent 评测 | `evals.py` | `symagent agent-eval` | 8 项离线 + 4 个 live + 1 个 blind 游戏任务；内存 DB 隔离 |
 | Agent 消融 | `ablation.py` | `symagent agent-ablation` | baseline/dump/pack/pack_memory/pack_memory_contract 五模式；pilot 5/5 |
 | 安全游戏 | `game.py` + `game_controller.py` | `symagent game-start/query/submit/...` | differential/TKR/IND-CPA；GIFT/PRESENT/SPECK；独立 controller，key 不落 DB |
 
@@ -367,8 +368,12 @@ symagent/
 | `docs/agent-evaluation.md` | Agent 评测：离线/真实 LLM 任务、评分、实测发现与局限 |
 | `docs/agent-eval-offline.md` | 8/8 离线评测报告（生成） |
 | `docs/agent-eval-live.md` | 4/4 真实 LLM 评测报告（生成） |
+| `docs/agent-eval-blind.md` | 1/1 blind 游戏接口评测报告（生成） |
+| `docs/agent-eval-all.md` | 13/13 综合评测报告（生成） |
+| `docs/game-controller-docker.md` | Docker / token / 盲测边界 |
 | `docs/agent-ablation.md` | 五模式消融：任务、指标、pilot 结果、边界 |
-| `docs/agent-ablation-pilot.md` | 消融 pilot 报告（生成） |
+| `docs/agent-ablation-pilot.md` | 单任务消融 pilot（生成） |
+| `docs/agent-ablation-matrix.md` | 10 任务 × 5 模式矩阵（生成，1 次/模式） |
 | `docs/differential-game.md` | 安全游戏：differential/TKR/IND-CPA、controller、命令、实测、边界 |
 | `docs/research-gaps.md` | 缺口雷达（`symagent gaps` 生成） |
 | `docs/knowledge-graph-snapshot.md` | 图谱统计快照（`symagent graph --out` 生成） |
@@ -424,7 +429,9 @@ chcp 65001
 .\scripts\dev.ps1 scorecard --out docs\scorecard.md
 .\scripts\dev.ps1 agent-eval --suite offline
 .\scripts\dev.ps1 agent-eval --suite live --limit 2
+.\scripts\dev.ps1 agent-eval --suite blind
 .\scripts\dev.ps1 agent-ablation --repeat 1 --out docs\agent-ablation-pilot.md
+.\scripts\game_controller_docker.ps1 start   # 需要 Docker Desktop
 .\scripts\dev.ps1 game-start --game differential --rounds 4 --threshold -16
 .\scripts\dev.ps1 game-query <id> 0000000000000000
 .\scripts\dev.ps1 game-submit <id> --input-diff ... --output-diff ... --samples 30000

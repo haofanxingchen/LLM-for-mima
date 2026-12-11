@@ -15,6 +15,7 @@ from __future__ import annotations
 import argparse
 import json
 import math
+import os
 import random
 import secrets
 import threading
@@ -402,9 +403,18 @@ STATE = ControllerState()
 
 class Handler(BaseHTTPRequestHandler):
     server_version = "SymAgentGame/0.1"
+    token = ""
 
     def log_message(self, fmt: str, *args: Any) -> None:  # quiet
         return
+
+    def _authorized(self) -> bool:
+        if not self.token:
+            return True
+        return self.headers.get("X-Game-Token") == self.token
+
+    def _deny(self) -> None:
+        self._json(401, {"error": "missing or invalid X-Game-Token"})
 
     def _json(self, code: int, payload: Dict[str, Any]) -> None:
         body = json.dumps(payload, ensure_ascii=False).encode("utf-8")
@@ -427,6 +437,8 @@ class Handler(BaseHTTPRequestHandler):
         try:
             if self.path == "/health":
                 return self._json(200, {"ok": True, "sessions": len(STATE.list())})
+            if not self._authorized():
+                return self._deny()
             if self.path == "/sessions":
                 return self._json(200, {"sessions": STATE.list()})
             if self.path.startswith("/sessions/"):
@@ -440,6 +452,8 @@ class Handler(BaseHTTPRequestHandler):
 
     def do_POST(self) -> None:
         try:
+            if not self._authorized():
+                return self._deny()
             payload = self._body()
             if self.path == "/sessions":
                 return self._json(200, STATE.create(payload))
@@ -467,12 +481,14 @@ class Handler(BaseHTTPRequestHandler):
             return self._json(500, {"error": str(exc)})
 
 
-def make_server(port: int = 0, host: str = "127.0.0.1") -> ThreadingHTTPServer:
-    return ThreadingHTTPServer((host, port), Handler)
+def make_server(port: int = 0, host: str = "127.0.0.1",
+                token: str = "") -> ThreadingHTTPServer:
+    handler = type("BoundHandler", (Handler,), {"token": token})
+    return ThreadingHTTPServer((host, port), handler)
 
 
-def run(port: int = 0, host: str = "127.0.0.1") -> None:
-    server = make_server(port=port, host=host)
+def run(port: int = 0, host: str = "127.0.0.1", token: str = "") -> None:
+    server = make_server(port=port, host=host, token=token)
     actual_port = server.server_address[1]
     print(f"GAME_CONTROLLER_PORT={actual_port}", flush=True)
     server.serve_forever()
@@ -482,8 +498,10 @@ def main(argv: Optional[List[str]] = None) -> int:
     parser = argparse.ArgumentParser(description="SymAgent local game controller")
     parser.add_argument("--port", type=int, default=0)
     parser.add_argument("--host", default="127.0.0.1")
+    parser.add_argument("--token", default="", help="optional X-Game-Token")
     args = parser.parse_args(argv)
-    run(port=args.port, host=args.host)
+    token = args.token or os.environ.get("GAME_TOKEN", "")
+    run(port=args.port, host=args.host, token=token)
     return 0
 
 
