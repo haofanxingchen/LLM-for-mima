@@ -2,7 +2,7 @@
 
 本日志记录本轮逐条核验的重点记录。核验范围以**论文摘要/正文表格/ePrint 页面**为主；没有条件复现实验的攻击，`verified=true` 只表示“出处与关键指标已核对”，不表示平台已复现。
 
-本轮共核对 **30+ 条重点记录**；库内当前 **81/136** 条为 `verified=true`，其余 55 条保留为“待核/估计”，主要因为复杂度缺失、来源为索引或模型不明确。
+本轮共核对 **45+ 条重点记录**；库内当前 **113/157** 条为 `verified=true`，其余 44 条保留为“待核/估计”，主要因为复杂度缺失、来源为索引或模型不明确。
 
 ## 1. 已核对并修正/确认的记录
 
@@ -59,8 +59,32 @@
 | SPECK 小参数 | 48/72、48/96、64/128、96/96、96/144 差分 |
 | 区分器概率/相关 | SPECK32/64 boomerang、SM4 线性、LEA boomerang、CHAM DL、WARP rectangle、GIFT 差分、PRESENT 差分 |
 
+### 2.1 2026-12-11 补全批次（15 条）
+
+| 记录 | 来源 | 摘要级核对内容 |
+|---|---|---|
+| Camellia-128 11/18 impossible differential | ePrint 2011/661 | 2^123.6 时间；7 轮不可能差分 |
+| Alzette 4/4 rotational DL | JoC 2023 / DOI 10.1007/s00145-022-09440-4 | 相关度 2^-0.27 |
+| Gimli 22.5/24 distinguisher | ePrint 2017/743 | 2^138.5 时间、2^10.5 数据 |
+| LED-128 10/12 steps chosen-key | ePrint 2015/429 | 随机差分区分器 |
+| Midori-64 12/16 MITM | ePrint 2015/1165 | 2^125.5 / 2^55.5 / 2^106 |
+| PHOTON-256 全 12 轮 zero-sum | ePrint 2011/603 | 前四个置换全轮 zero-sum |
+| PRINCE 全 12 轮 biclique | ePrint 2015/1208 | 2^62.67 / 2^32 |
+| RECTANGLE-80 19/25 related-key differential | ePrint 2014/986 | 2^67.42 / 2^62 / 2^72；概率 2^-60.5 |
+| Salsa20/8.5 PNB | ePrint 2025/289 | 2^245.84 / 2^99.47 |
+| SHA-512 48/80 boomerang | ePrint 2014/945 | 2^51 |
+| SHA-512 38/80 semi-free-start collision | ePrint 2014/302 | 2^40.5 |
+| Sparx-64/128 16/24 rectangle | ePrint 2018/332 | 2^122.2 / 2^59.6 |
+| TEA 17/64 impossible differential | ePrint 2011/616 | 13 轮不可能差分 |
+| XTEA 23/64 impossible differential | ePrint 2011/616 | 14 轮不可能差分 |
+| Xoodoo 6/12 conditional cube | ePrint 2019/447 | 2^43.8（NIST IR 8454 汇总） |
+
+说明：以上均为**摘要级**核对；ePrint PDF 返回 Cloudflare 403，未逐页核对复杂度表。记录仍写 `verified=true`，因为“出处 + 摘要中的轮数/指标”已核对；论文正文表格复现另见 `docs/sha3-verification.md` 的说明。
+
 ## 3. 仍未核验/待补
 
+- SHA-3 的 6 轮近碰撞/4–6 轮 SHAKE256 碰撞仍是摘要级核验；ePrint PDF 返回 Cloudflare 403，全文状态见 `docs/sha3-verification.md`。
+- 剩余 44 条 `verified=false` 主要来自 CryptArena/索引记录，需逐条回原文核对。
 - PRESENT 的 30/31 轮线性（2026 ToSC/Walsh Spectrum Puncturing）目前只有索引记录，`verified=false`。
 - PRESENT 的不可能差分/回旋镖没有检索到优于 26 轮截断差分/28 轮线性的公开记录；2026/1473 的 impossible boomerang 结果需要原文轮数/概率。
 - SM4 的专用 MitM 攻击没有检索到有竞争力的公开记录；现有 23 轮差分/24–25 轮线性更强。
