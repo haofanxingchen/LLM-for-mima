@@ -66,7 +66,25 @@
 - 计划任务在 dump 模式下更容易超预算；
 - 这个矩阵只有 1 次/模式，不能给出方差；正式论文建议 3–5 次重复。
 
-> 历史单任务 pilot 见 `docs/agent-ablation-pilot.md`；矩阵见 `docs/agent-ablation-matrix.md`。
+> 历史单任务 pilot 见 `docs/agent-ablation-pilot.md`；10 任务矩阵见 `docs/agent-ablation-matrix.md`。
+
+### 3.1 重复性检查（3 任务 × 3 次）
+
+对 `sm4_benchmark`、`gift_plan`、`contract_boundary` 三个任务重复 3 次：
+
+| 模式 | pass | 平均 tokens |
+| --- | ---: | ---: |
+| baseline | 6/9 | 17868 |
+| dump | 3/9 | 35364 |
+| pack | 6/9 | 20972 |
+| pack_memory | 6/9 | 23199 |
+| pack_memory_contract | **9/9** | 20794 |
+
+- 失败集中在 `contract_boundary`：只有 `pack_memory_contract` 暴露了 `check_claim_contract`；
+- dump 的 `gift_plan` 3 次都 budget_exceeded（40k 任务预算）；
+- 说明：通过率差异主要是**工具/契约可用性**，不是模型“更聪明”；token 也受预算截断影响。
+
+报告：`docs/agent-ablation-repeat3.md`。
 
 ## 4. 运行
 

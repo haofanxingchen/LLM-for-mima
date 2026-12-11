@@ -147,9 +147,9 @@ LLM 工具：`extract_kb_record`（参数 `paper`/`query`/`engine`/`apply`）。
 
 | 来源 | 内容 | 引擎 | 状态 |
 | --- | --- | --- | --- |
-| `eprint-2026-1563` | AES 4 轮线性区分器 | heuristic | promoted / verified |
+| `eprint-2026-1563` | AES-128 4 轮条件线性密钥恢复（time/data 2^115.28, mem 2^61） | heuristic→full-text | promoted / full-text verified |
 | `eprint-2026-2107` | SHAKE128 6 轮碰撞（2^47.82） | llm | duplicate（attacks #25111） |
-| `eprint-2026-2107` | SHA3-224/256 6 轮近碰撞 | llm | promoted / verified |
+| `eprint-2026-2107` | SHA3-224/256 6 轮近碰撞 | llm | promoted / abstract-level verified |
 | `eprint-2026-3041` | SHA3-384 5 轮碰撞 | llm | duplicate（attacks #25108） |
 | `eprint-2026-3041` | SHAKE256 4/5/6 轮碰撞 | llm | 4/5 promoted / 6 duplicate |
 | `eprint-2026-3041` | SHA3-512 4 轮、SHAKE128 6 轮理论碰撞 | llm | duplicate |
@@ -163,6 +163,8 @@ quote：给出 6 轮 SHAKE128 首个经典实用碰撞（d=160，约 2^47.82）
 ```
 
 它只表示“摘要里出现了该结果”，不表示平台已经核验；必须回原文核对 d=160、时间口径、是否经典/理论碰撞、是否可推广到完整 SHA-3。
+
+补充：AES 记录已通过 `eprint.iacr.asia/2026/1563.pdf` 全文核对（45 页），确认 4 轮 AES 条件线性密钥恢复、time/data 2^115.28、memory 2^61；SHA-3 两条仍为摘要级核验。
 
 ## 8. 局限
 

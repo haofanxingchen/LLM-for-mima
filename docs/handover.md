@@ -36,7 +36,7 @@ graph: 691 nodes / 552 edges / 163 isolated
 gap flags: no_platform_experiment 37, no_capability 37, missing_probability 29
 scorecard: 68.72/100（KB 68.09 / 证据 73.21 / 广度 47.62 / LLM 核心 100）
 agent-eval: all 13/13（offline 8/8 + live 4/4 + blind 1/1；DeepSeek deepseek-chat，2026-12-11）
-agent-ablation: 10 任务矩阵（1 次/模式）：baseline 8/10、dump 6/10、pack 9/10、pack+memory 9/10、pack+memory+contract 10/10
+agent-ablation: 10 任务矩阵（1 次/模式）：baseline 8/10、dump 6/10、pack 9/10、pack+memory 9/10、pack+memory+contract 10/10；3 任务 × 3 次：6/3/6/6/9 of 9
 agent-eval blind: 1/1 pass（5.5k tokens，仅游戏工具）
 game: controller 独立进程；GIFT-64 4 轮差分已知特征 estimate=2^-11.55, lower=2^-12.43, won；支持 PRESENT/SPECK、TKR、IND-CPA
 latest experiment: #57 sm4-differential-hull-... 5 轮单 trail 下界 2^-12（hull 基础设施，非新攻击）
@@ -374,6 +374,7 @@ symagent/
 | `docs/agent-ablation.md` | 五模式消融：任务、指标、pilot 结果、边界 |
 | `docs/agent-ablation-pilot.md` | 单任务消融 pilot（生成） |
 | `docs/agent-ablation-matrix.md` | 10 任务 × 5 模式矩阵（生成，1 次/模式） |
+| `docs/agent-ablation-repeat3.md` | 3 任务 × 5 模式 × 3 次重复（生成） |
 | `docs/differential-game.md` | 安全游戏：differential/TKR/IND-CPA、controller、命令、实测、边界 |
 | `docs/research-gaps.md` | 缺口雷达（`symagent gaps` 生成） |
 | `docs/knowledge-graph-snapshot.md` | 图谱统计快照（`symagent graph --out` 生成） |
@@ -650,7 +651,7 @@ docs/related-platforms.md
 - 知识图谱 164 个孤立文献节点（没有攻击出处/算法边），文献→算法边仍稀疏；
 - 上下文包是词法检索 + 结构化查询，不是向量语义检索；
 - 声明契约的文本扫描是否定感知的启发式，仍可能漏检/误检；
-- 文献抽取只做摘要级候选，未读全文；`candidates.yaml` 中 10 条候选，5 条已提升/核验（AES 4 轮线性、SHA3-224/256 6 轮近碰撞、SHAKE256 4/5 轮碰撞），5 条标记为 attacks 重复；
+- 文献抽取：AES-128 4 轮条件线性密钥恢复已全文核对（ePrint 2026/1563）；SHA3-224/256 6 轮近碰撞、SHAKE256 4/5 轮碰撞仍为摘要级核验；10 条候选中 5 条提升、5 条标记 attacks 重复；
 - 尚未实现 CryptanalysisBench 式安全游戏（TKR/IND-CPA/CCA/forgery）；
 - 尚未实现 AlphaEvolve 式生成-评分-进化循环。
 

@@ -1,14 +1,14 @@
 attacks:
 - cipher_slug: aes
-  variant: null
+  variant: AES-128
   attack_type: linear
-  model: single-key
+  model: known-plaintext
   distinguisher_rounds: 4
-  rounds_broken: null
-  total_rounds: null
-  time_log2: null
-  data_log2: null
-  memory_log2: null
+  rounds_broken: 4
+  total_rounds: 10
+  time_log2: 115.28
+  data_log2: 115.28
+  memory_log2: 61.0
   probability_log2: null
   source_slug: eprint-2026-1563
   year: 2026
@@ -17,7 +17,9 @@ attacks:
     of a linear distinguisher for 4-round AES, which is considered unattainable through
     standard linear cryptanalysis.; review note: abstract-level verification 2026-12-10;
     ePrint PDF returned 403, full-text check pending | verified at abstract level
-    2026-12-10'
+    2026-12-10 | full-text verified 2026-12-11: 4-round AES conditional linear key
+    recovery, optimal trail weight 106.6 / correlation 2^-23.3, time/data 2^115.28,
+    memory 2^61 (ePrint 2026/1563).'
 - cipher_slug: sha3
   variant: SHA3-224
   attack_type: near-collision
