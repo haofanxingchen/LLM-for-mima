@@ -794,6 +794,8 @@ docs/related-platforms.md
 ## 12. Git 提交记录（最近）
 
 ```text
+9edb3a2 docs: record XoodooSat smoke test and prior-work check
+cb7ab3a docs: record WARP prior-work commit
 d5e95e0 data(kb): add WARP full-round and 33-round records
 0a87e98 feat(analysis): add SAT proof attempt for WARP cube sums
 111411e docs: refresh evidence count
