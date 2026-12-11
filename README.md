@@ -41,7 +41,7 @@
 | 文献结构化抽取 | 🟡 | `kb_extract.py`：LLM/保守正则从摘要提出攻击记录候选，写 `candidates.yaml`，永不自动 verified |
 | 中英术语检索 | ✅ | `kb/terms.yaml` + FTS/LIKE 别名扩展（差分↔differential、聚类↔hull/clustering 等） |
 | 研究就绪度评分卡 | ✅ | `scorecard.py`：KB/证据/实验广度/LLM 核心四个维度，透明子分数与建议 |
-| Agent 会话 | ✅ | `agent_sessions` + `agent --session`：完整消息轨迹、token/tool 统计、Web 审计、可恢复 |
+| Agent 会话 | ✅ | `agent_sessions` + `agent --session`：完整消息轨迹、token/tool 统计、Web 审计、可恢复、旧工具输出压缩 |
 | Agent 评测 | ✅ | `evals.py`：8 项离线检查 + 4 个 live 任务 + 1 个 blind 游戏任务；独立内存 DB，不污染实验库 |
 | 上下文消融 | ✅ | `ablation.py`：五模式 × 10 任务矩阵；通过率 8/6/9/9/10（1 次/模式） |
 | 安全游戏 | ✅ | `game.py` + `game_controller.py`：differential/TKR/IND-CPA；GIFT/PRESENT/SPECK reduced rounds；独立 controller，key 不落 SQLite |
@@ -127,6 +127,7 @@ symagent kb-candidates                   # 查看待核验候选
 symagent scorecard --out docs/scorecard.md  # 研究就绪度评分卡
 symagent agent-sessions                     # 查看持久化 Agent 会话
 symagent agent-show 3                       # 查看消息轨迹
+symagent agent-compact 3                    # 压缩旧工具输出
 symagent agent --session 3 --goal "继续..." # 恢复会话
 symagent agent-eval --suite offline         # Agent 离线评测（无需 Key）
 symagent agent-eval --suite live --limit 2  # 真实 LLM 任务（可选）

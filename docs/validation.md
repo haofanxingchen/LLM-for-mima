@@ -15,7 +15,7 @@
 | verified vectors | 112 |
 | unimplemented ciphers | 0 |
 | DB integrity | ok |
-| FTS docs | 598/598 |
+| FTS docs | 603/603 |
 | duplicate paper titles | 0 |
 | live vector verification | 112/112 passed |
 | failed/skipped vectors | 0 / 0 |

@@ -42,7 +42,7 @@ symagent game-list
 
 ### 2.1 实测（2026-12-11）
 
-在 WSL Ubuntu 26.04 / Docker 29.1.3 中实际构建并运行：
+在 WSL Ubuntu 26.04 / Docker 29.1.3 中实际构建并运行（`docker run`；该 WSL 未装 compose 插件，compose 文件未实跑）：
 
 ```text
 image: symagent-game-controller:0.1

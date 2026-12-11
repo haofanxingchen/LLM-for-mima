@@ -718,6 +718,13 @@ def create_app() -> Flask:
             status=request.args.get("status"),
         ))
 
+    @app.route("/api/agent-sessions/<int:session_id>")
+    def api_agent_session(session_id: int):
+        row = agent_session_lib.get(get_db(), session_id)
+        if not row:
+            return jsonify({"error": "agent session not found"}), 404
+        return jsonify(row)
+
     @app.route("/tasks")
     def tasks():
         conn = get_db()

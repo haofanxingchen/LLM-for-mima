@@ -65,3 +65,5 @@ def test_candidates_and_eval_pages_render():
     sessions = client.get("/agent-sessions")
     assert sessions.status_code == 200
     assert "Agent 会话" in sessions.get_data(as_text=True)
+    assert client.get("/api/agent-sessions").status_code == 200
+    assert client.get("/api/agent-sessions/999999").status_code == 404
