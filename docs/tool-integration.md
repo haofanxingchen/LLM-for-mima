@@ -7,7 +7,7 @@
 
 | 工具 | 用途 | 仓库 | 状态 | 备注 |
 | --- | --- | --- | --- | --- |
-| mpt | monomial prediction 积分区分器，SAT/CP/MILP 三种编码 | https://github.com/hadipourh/mpt | smoke-tested | 2026-12-11：5 轮 smoke test #104；21 轮核心区分器 #105；10 轮平台交叉验证 #106（64 位一致）；10–12 轮扫描 #107（10 轮完全一致，11–12 轮 mpt 是平台 64-key 经验集合的严格子集；第二个独立 64-key seed 与 256 个伪随机密钥复现同样的多出 3 位）；报告见 `data/reports/warp-mpt-crosscheck-sweep-20261211.md` |
+| mpt | monomial prediction 积分区分器，SAT/CP/MILP 三种编码 | https://github.com/hadipourh/mpt | smoke-tested | 2026-12-12：5 轮 smoke test #104；21 轮核心区分器 #105；10 轮精确匹配 #106；10–12 轮扫描 #107；8–12 轮 × 5 cube 网格 #109 发现 11/12 轮 cube-dependent 1–3 位认证差距；报告见 `data/reports/warp-mpt-gap-grid-20261212.md` |
 | MILP Division Property | Xiang 等 MILP division-property 搜索 | https://github.com/xiangzejun/MILP_Division_Property | registered | 覆盖 SIMON/SIMECK/PRESENT 等 |
 | Fast MILP Division Property | lazy-constraint 快速 division-property 模型 | https://github.com/FastMILPDivisionProperty/FastMILPDivision | registered | 对应 ToSC 2022 Fast MILP 论文 |
 | XoodooSat | Xoodoo 3/4 轮 differential trail core SAT 搜索 | https://github.com/HuinaLi/XoodooSat | smoke-tested | 2026-12-12：WSL2 Ubuntu 构建成功（g++/make/CryptoMiniSat 5.11.21/m4ri）；`./xoodoo -a 0 -r 3 -w 20 -t 4 -m 0` 找到 weight 18/19 的 3 轮 trail core；报告见 `data/reports/xoodoo-xoodoosat-3r-20261212.md`，实验 #108 |

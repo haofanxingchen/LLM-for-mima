@@ -134,7 +134,7 @@
   - 一次完整实验：从 KB 查询到报告；
   - 一次失败：超时/不可行/复核失败的原因。
 - 6.6 平台工程评测（本轮新增）
-  - scorecard：KB/证据/广度/LLM 核心，当前 91.74/100（广度含 baseline）；
+  - scorecard：KB/证据/广度/LLM 核心，当前 91.68/100（广度含 baseline）；
   - agent-eval：offline 8/8、live 4/4；
   - 安全游戏：differential/TKR/IND-CPA，GIFT/PRESENT/SPECK；GIFT 4 轮差分 won。
 - 6.7 LLM 核心消融（本轮新增）
@@ -156,6 +156,7 @@
   - 第二个独立 64-key seed 复现同样的多出 3 位，说明它们不是单组密钥的偶然相等；
   - 结论边界：mpt 给的是**认证下界**（充分条件）；平台多密钥枚举给的是**经验候选**。论文中前者可写“存在”，后者只能写“观察到”，除非补充代数/符号证明；
   - 查重：Hadipour–Eichlseder（ToSC 2022）已给出 22/24 轮 distinguisher 与 32 轮 attack；Sun–Wang–Wang（ePrint 2022/997）已给出 full-round related-key 2^44.58 和 33 轮 single-key ZC 2^97.71；本节的 21 轮 2^127/26-bit 只是 tradeoff，不是新最好结果；
+  - 本轮新经验结果：5 个 cube × 8–12 轮网格显示，mpt 的认证下界在 11/12 轮的部分 cube 会漏 1–3 位，且漏检是 cube-dependent 的；这是“平台发现工具边界”的方法学结果，不是新攻击；
   - 证据：实验 #106（10 轮精确匹配）、#107（10–12 轮扫描），报告 `data/reports/warp-mpt-crosscheck-sweep-20261211.md`。
 - 6.11 工具接入与阻塞（本轮新增）
   - `mpt`：已 smoke-tested，5 轮/21 轮/10 轮交叉验证均记录；

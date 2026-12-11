@@ -1,6 +1,6 @@
 # 知识图谱快照
 
-- 节点：972；边：1083；孤立节点：120
+- 节点：973；边：1084；孤立节点：120
 - 平均度：2.228
 
 ## 节点类型
@@ -11,7 +11,7 @@
 | capability | 102 |
 | cipher | 42 |
 | component | 61 |
-| experiment | 108 |
+| experiment | 109 |
 | hypothesis | 8 |
 | paper | 276 |
 | plan | 16 |
@@ -32,7 +32,7 @@
 | produces | 5 |
 | reported_in | 172 |
 | supports | 102 |
-| targets | 121 |
+| targets | 122 |
 
 ## 高度节点
 
@@ -45,8 +45,8 @@
 | cipher:skinny | cipher | 34 |
 | cipher:sm4 | cipher | 34 |
 | cipher:ascon | cipher | 30 |
+| cipher:warp | cipher | 25 |
 | cipher:sha3 | cipher | 25 |
-| cipher:warp | cipher | 24 |
 | cipher:aes | cipher | 23 |
 | cipher:craft | cipher | 21 |
 | cipher:trivium | cipher | 20 |

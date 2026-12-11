@@ -30,17 +30,17 @@ verified vectors 118
 backends: 5/17 available, 5 implemented
 validate: 0 errors, 0 warnings
 db-audit: integrity=ok fts=700/700 dup_titles=0 indexes=25/25
-evidence: 131
+evidence: 133
 memory: 59 active / 14 retired（result/lesson/decision）
-experiments: 108（66 分析/工具 + 42 vector-verify baseline）
-graph: 972 nodes / 1083 edges / 120 isolated（+268 mentions 边，+61 has_component 边，+102 supports 边，+24 implemented_by 边）
+experiments: 109（67 分析/工具 + 42 vector-verify baseline）
+graph: 973 nodes / 1084 edges / 120 isolated（+268 mentions 边，+61 has_component 边，+102 supports 边，+24 implemented_by 边）
 gap flags: 0（missing_probability / platform_behind_benchmark / stale_literature 全部清零）
-scorecard: 91.74/100（KB / 证据 / 广度 / LLM 核心；广度含 baseline）
+scorecard: 91.68/100（KB / 证据 / 广度 / LLM 核心；广度含 baseline）
 agent-eval: all 13/13（offline 8/8 + live 4/4 + blind 1/1；DeepSeek deepseek-chat，2026-12-11）
 agent-ablation: 10 任务 × 3 次：baseline 22/30、dump 21/30、pack 27/30、pack+memory 27/30、pack+memory+contract 30/30
 agent-eval blind: 1/1 pass（5.5k tokens，仅游戏工具）
 game: controller 独立进程；GIFT-64 4 轮差分已知特征 estimate=2^-11.55, lower=2^-12.43, won；支持 PRESENT/SPECK、TKR、IND-CPA
-latest experiment: #108 xoodoo-xoodoosat-3r-...（WSL 构建 XoodooSat，3 轮 differential trail core：weight 18/19 解）；#107 为 WARP-mpt 10–12 轮扫描，#106 为 10 轮 64 位匹配，#105 为 21 轮核心区分器，#104 为 5 轮 smoke test
+latest experiment: #109 warp-mpt-gap-grid-...（5 个 cube × 8–12 轮，发现 11/12 轮 cube-dependent 1–3 位认证差距）；#108 为 XoodooSat 3 轮 trail core，#107 为 WARP-mpt 10–12 轮扫描，#106 为 10 轮 64 位匹配
 ```
 
 一键查看：
