@@ -710,6 +710,10 @@ docs/related-platforms.md
 ## 12. Git 提交记录（最近）
 
 ```text
+3775362 docs(eval): record full 10-task x 3-repeat ablation
+8f291df docs(web): add agent session API and validation snapshot
+be2f160 feat(agent): compact long session traces
+7d4d356 docs: record docker client integration
 4d4c3b0 build(docker): verify controller image and document mirror build
 9c93eb7 docs: record session/graph commit
 0da7536 feat(agent): persist resumable sessions and link papers to ciphers
