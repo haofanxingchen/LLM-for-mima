@@ -44,7 +44,8 @@
 | Agent 会话 | ✅ | `agent_sessions` + `agent --session`：完整消息轨迹、token/tool 统计、Web 审计、可恢复 |
 | Agent 评测 | ✅ | `evals.py`：8 项离线检查 + 4 个 live 任务 + 1 个 blind 游戏任务；独立内存 DB，不污染实验库 |
 | 上下文消融 | ✅ | `ablation.py`：五模式 × 10 任务矩阵；通过率 8/6/9/9/10（1 次/模式） |
-| 安全游戏 | 🟡 | `game.py` + `game_controller.py`：differential/TKR/IND-CPA；GIFT/PRESENT/SPECK reduced rounds；独立 controller，key 不落 SQLite |
+| 安全游戏 | ✅ | `game.py` + `game_controller.py`：differential/TKR/IND-CPA；GIFT/PRESENT/SPECK reduced rounds；独立 controller，key 不落 SQLite |
+| Game 容器 | ✅ | Dockerfile + compose + token；WSL Docker 实测 health/session/query/submit won |
 | ARX 搜索 | 🟡 | 已实现模加差分精确概率（carry DP）+ SPECK beam search；SAT/MILP 精确建模待补 |
 | 线性搜索 | ✅ | PRESENT/GIFT-64 线性特征 CP-SAT 搜索，带相关性独立复核 |
 | 聚类估计 | 🟡 | PRESENT/GIFT 差分+线性 trail 枚举；PRESENT 4 轮差分 gap≈0.34 bit、5 轮线性 gap≈0.32 bit |

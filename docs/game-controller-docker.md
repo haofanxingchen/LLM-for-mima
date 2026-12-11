@@ -40,6 +40,27 @@ symagent game-list
 
 不设置 `GAME_TOKEN` 时 controller 无认证（仅限本机 demo）。
 
+### 2.1 实测（2026-12-11）
+
+在 WSL Ubuntu 26.04 / Docker 29.1.3 中实际构建并运行：
+
+```text
+image: symagent-game-controller:0.1
+health: {"ok": true, "sessions": 0}
+POST /sessions -> controller_session=1
+POST /sessions/1/query -> ciphertext
+POST /sessions/1/submit -> won=true, estimate=2^-10.97, lower=2^-11.69
+无 token GET /sessions -> 401
+```
+
+Docker Hub 在部分网络不可达时，可用镜像：
+
+```powershell
+docker pull docker.m.daocloud.io/library/python:3.12-slim
+docker build --build-arg PYTHON_IMAGE=docker.m.daocloud.io/library/python:3.12-slim `
+  -f docker/game-controller.Dockerfile -t symagent-game-controller:0.1 .
+```
+
 ## 3. 手工 docker compose
 
 ```powershell

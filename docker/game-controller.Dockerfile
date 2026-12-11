@@ -1,7 +1,12 @@
-FROM python:3.12-slim
+ARG PYTHON_IMAGE=python:3.12-slim
+FROM ${PYTHON_IMAGE}
 
 WORKDIR /app
 COPY src /app/src
+
+# The controller imports the cipher package; AES/DES/Hash adapters need
+# PyCryptodome and Camellia needs `cryptography`.
+RUN pip install --no-cache-dir pycryptodome cryptography
 
 ENV PYTHONPATH=/app/src
 ENV PYTHONUNBUFFERED=1

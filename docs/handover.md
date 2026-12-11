@@ -290,7 +290,7 @@ Best-of-N：`campaign-branch` 生成多个候选分支；失败自动尝试下�
 | Agent 会话 | `agent/sessions.py` + `agent_sessions` | `symagent agent-sessions/agent-show/--session` | 完整消息、token/tool 统计、Web 审计、可恢复 |
 | Agent 评测 | `evals.py` | `symagent agent-eval` | 8 项离线 + 4 个 live + 1 个 blind 游戏任务；内存 DB 隔离 |
 | Agent 消融 | `ablation.py` | `symagent agent-ablation` | baseline/dump/pack/pack_memory/pack_memory_contract 五模式；pilot 5/5 |
-| 安全游戏 | `game.py` + `game_controller.py` | `symagent game-start/query/submit/...` | differential/TKR/IND-CPA；GIFT/PRESENT/SPECK；独立 controller，key 不落 DB |
+| 安全游戏 | `game.py` + `game_controller.py` + `docker/` | `symagent game-start/query/submit/...` | differential/TKR/IND-CPA；GIFT/PRESENT/SPECK；独立 controller，key 不落 DB；Docker 实测 |
 
 关键集成：
 
