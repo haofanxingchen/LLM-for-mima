@@ -774,6 +774,8 @@ docs/related-platforms.md
 ## 12. Git 提交记录（最近）
 
 ```text
+904a247 data(kb): expand verified coverage, add KB completeness report
+be9fa7e docs: update handover commit log
 3775362 docs(eval): record full 10-task x 3-repeat ablation
 8f291df docs(web): add agent session API and validation snapshot
 be2f160 feat(agent): compact long session traces
