@@ -56,3 +56,20 @@
   - 本机 `make`、`g++`、`cryptominisat5` 均不可用；
 - 结论：**不伪造运行结果**。Xoodoo 的 SAT 3/4 轮 trail core 仍按 `registered/blocked` 处理。
 
+## 6. 需要用户授权的系统变更
+
+要真正跑 XoodooSat，需要在以下两种方式中选一种：
+
+1. 安装 MSYS2/MinGW（`g++`、`make`）以及 `cryptominisat5`、`m4ri` 开发库；这会改动系统环境，且 `winget` 需要交互式接受源协议；
+2. 提供一个已编译好的 `xoodoo.exe` 或 Linux/WSL 环境。
+
+在没有授权前，不自动安装系统软件，也不把 `blocked` 改成 `smoke-tested`。
+
+## 7. WARP 积分性质的 SAT 证明尝试
+
+- 新增 `scripts/warp_integral_proof.py`：把 WARP 的 `rounds` 轮、`2^k` 个 cube 输入和**符号化 128-bit key**编码成 CNF/XOR 模型，询问“是否存在 key 使某个输出位的 cube 和为 1”；
+- 5 轮、活跃 nibble `30,31`、bit 0：`UNSAT`（约 124s），与平台全平衡结果一致；
+- 10/11 轮的证明实例明显更大（约 1GB 内存、数分钟到数小时），当前仍在尝试；
+- 只有拿到 `UNSAT` 才能把 11/12 轮多出的 3 个位升级为“已证明”；否则仍只能写“经验候选”。
+
+

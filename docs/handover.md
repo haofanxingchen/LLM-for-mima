@@ -734,6 +734,8 @@ docs/related-platforms.md
 - 知识图谱 120 个孤立文献节点（无攻击出处/标题/摘要算法名）；文献→算法边仍稀疏；
 - 数据字段仍薄：probability_log2 73/170（概率类 73/73，已无算法级缺值）、access_model 48/170、balanced_bits 6/170、memory 40/170、data 81/170、papers abstract 139/275；组件、标准、平台实验与核验攻击覆盖面已补齐（0 个算法缺组件/标准/实验/能力/核验攻击）；
 - 剩余 gap：形式化缺口雷达为空（0 个算法带 flag）；仍属数据质量边界的是 Xoodoo 只有 1 组测试向量、`access_model`/`balanced_bits` 稀疏、短消息/专用第二原像记录少；
+- WARP 11/12 轮多出的 3 个位：2 个独立 64-key 集合 + 256 个伪随机密钥均复现，属于强经验证据；`scripts/warp_integral_proof.py` 的 SAT 证明尝试在 10/11 轮规模上超过 15 分钟/1GB，尚未拿到 `UNSAT`，因此仍不能写成“已证明”；
+- XoodooSat：源码已选择性 checkout，但本机缺少 `g++`/`make`/`cryptominisat5`/`m4ri`，构建阻塞；需要用户授权安装系统工具或提供预编译二进制；
 - 新增 4 条 second-preimage 记录（MD5/SHA-1/SHA-256/SHA-512，长消息攻击）；
 - 老师任务对照与剩余缺口见 `docs/teacher-kb-coverage.md`；S 盒逆表/DDT/LAT/代数次数已覆盖 28 个条目；
 - 上下文包是词法检索 + 结构化查询，不是向量语义检索；
