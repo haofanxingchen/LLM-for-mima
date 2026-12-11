@@ -787,6 +787,7 @@ docs/related-platforms.md
 ## 12. Git 提交记录（最近）
 
 ```text
+474c5c2 feat(kb): add teacher coverage, S-box tables, templates, and attack metrics
 e277ed2 feat(kb): add component checks, baseline experiments, and recent coverage
 12e55e1 docs: update handover log
 9d956a1 docs: record KB coverage commit
