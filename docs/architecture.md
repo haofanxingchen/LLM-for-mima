@@ -116,6 +116,7 @@ create_experiment
 | `code_templates` | 建模代码与仓库 | category、language、solver、repo_url、path、tags |
 | `tasks` | 毕设任务看板 | module、category、priority、status、deliverable |
 | `research_memory` | 研究记忆（可检索、可归档） | kind、cipher/method、title/body、status、confidence、source_kind/source_id |
+| `agent_sessions` | 可恢复 LLM 会话 | goal、status、provider/model、tokens、tool_calls、messages_json、summary |
 
 ### 3.2 实验表
 

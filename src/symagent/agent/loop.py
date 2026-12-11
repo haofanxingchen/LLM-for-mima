@@ -152,6 +152,7 @@ def run_agent(conn: sqlite3.Connection, goal: str, max_tool_rounds: int = 12,
             return {"status": "budget_exceeded", "summary": summary,
                     "tokens_used": tokens_used, "messages": messages,
                     "session_id": session_id}
+        messages, _ = sessions.compact_messages(messages, max_chars=200_000, keep_last=12)
         try:
             data = client.chat(messages, tools=tool_schemas,
                                temperature=float(llm_cfg.get("temperature", 0.1)))

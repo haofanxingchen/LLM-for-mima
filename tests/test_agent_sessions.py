@@ -18,6 +18,23 @@ def test_session_store_roundtrip(tmp_path):
     conn.close()
 
 
+def test_session_compaction_drops_old_tool_outputs(tmp_path):
+    conn = init_db(tmp_path / "compact.sqlite3")
+    sid = sessions.create(conn, "compact")
+    messages = [{"role": "system", "content": "s"}]
+    messages += [{"role": "tool", "content": "x" * 10000} for _ in range(10)]
+    messages.append({"role": "user", "content": "recent"})
+    compacted, changed = sessions.compact_messages(messages, max_chars=5000, keep_last=2)
+    assert changed is True
+    assert len(compacted[1]["content"]) < 1000
+    assert "[compacted tool result" in compacted[1]["content"]
+    assert compacted[-1]["content"] == "recent"
+    sessions.save(conn, sid, messages)
+    result = sessions.compact(conn, sid, max_chars=5000)
+    assert result["compacted"] is True
+    conn.close()
+
+
 def test_run_agent_persists_and_resumes(monkeypatch, tmp_path):
     conn = init_db(tmp_path / "agent.sqlite3")
     monkeypatch.setattr(loop, "load_config", lambda: {

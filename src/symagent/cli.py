@@ -1904,6 +1904,19 @@ def cmd_agent_sessions(args: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_agent_compact(args: argparse.Namespace) -> int:
+    from .agent import sessions
+
+    conn = _conn()
+    try:
+        result = sessions.compact(conn, args.session, max_chars=args.max_chars)
+    except ValueError as exc:
+        print(f"error: {exc}", file=sys.stderr)
+        return 1
+    print(json.dumps(result, ensure_ascii=False, indent=2))
+    return 0
+
+
 def cmd_agent_show(args: argparse.Namespace) -> int:
     from .agent import sessions
 
@@ -2694,6 +2707,11 @@ def build_parser() -> argparse.ArgumentParser:
     ashow.add_argument("session", type=int)
     ashow.add_argument("--json", action="store_true")
     ashow.set_defaults(func=cmd_agent_show)
+
+    acompact = sub.add_parser("agent-compact", help="压缩 agent 会话历史工具输出")
+    acompact.add_argument("session", type=int)
+    acompact.add_argument("--max-chars", type=int, default=500000)
+    acompact.set_defaults(func=cmd_agent_compact)
 
     w = sub.add_parser("web", help="启动 Web 面板")
     w.add_argument("--host", default="127.0.0.1")

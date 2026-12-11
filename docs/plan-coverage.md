@@ -154,6 +154,7 @@
 | Datasette | `symagent datasette` | ✅ |
 | MCP | `symagent mcp` | ✅ |
 | 智能体 | 工具调用骨架 + 离线模式 + context/graph/memory/contract 工具 | ✅/🟡 在线模式需实测 |
+| Agent 会话 | `agent_sessions` + `agent --session` + Web `/agent-sessions` | ✅ 完整消息/恢复/压缩 |
 | 文献采集 | ePrint + OpenAlex/Crossref/arXiv + GitHub + user/inbox/github | ✅ |
 | 知识图谱 | `graph.py` + `symagent graph/gaps` + Web `/research` | ✅ |
 | 研究上下文 | `research/context.py`，预算受限、带 provenance/契约 | ✅ |

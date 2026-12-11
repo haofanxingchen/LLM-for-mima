@@ -432,6 +432,7 @@ chcp 65001
 .\scripts\dev.ps1 scorecard --out docs\scorecard.md
 .\scripts\dev.ps1 agent-sessions
 .\scripts\dev.ps1 agent-show <id>
+.\scripts\dev.ps1 agent-compact <id> --max-chars 300000
 .\scripts\dev.ps1 agent --session <id> --goal "继续..."
 .\scripts\dev.ps1 agent-eval --suite offline
 .\scripts\dev.ps1 agent-eval --suite live --limit 2

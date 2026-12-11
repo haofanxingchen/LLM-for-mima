@@ -30,6 +30,7 @@ symagent agent --goal "查 SM4 基准并创建一个 GIFT 计划" --max-tool-rou
 
 symagent agent-sessions
 symagent agent-show 3
+symagent agent-compact 3 --max-chars 300000   # 压缩旧工具输出
 
 # 继续同一会话（追加一条 user 消息）
 symagent agent --session 3 --goal "继续：检查契约并总结" --max-tool-rounds 4
@@ -75,7 +76,7 @@ GET /api/agent-sessions?limit=50
 1. messages 可能很大（工具结果截断到 20k/条，整体 2M 字符上限）；
 2. 不保存 API key、game key、环境变量；
 3. 不是多用户权限系统；本地单用户；
-4. 没有自动压缩/摘要旧消息，长会话可能触及模型上下文上限；
+4. 有基础压缩（`agent-compact` / 保存时超过 500k 字符会截断旧 tool 输出），但没有 LLM 摘要/语义压缩；
 5. 恢复只是“继续对话”，不保证外部世界（实验/文件）没有变化；需要重新查 KB/证据。
 
 ## 6. 与评测/消融的关系
