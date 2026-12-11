@@ -48,8 +48,10 @@ PROBABILITY_ATTACK_TYPES = (
     "rectangle",
     "truncated-differential",
     "improbable-differential",
-    "zero-correlation-linear",
-    "neural-differential",
+    # "zero-correlation-linear" is deliberately absent: a zero-correlation
+    # distinguisher is defined by correlation 0, so a probability value is
+    # not meaningful.  Neural-differential attacks are likewise audited by
+    # accuracy/advantage, not by a single differential probability.
     "differential-mitm",
 )
 
@@ -640,7 +642,7 @@ def gaps(conn: sqlite3.Connection, cipher: Optional[str] = None) -> Dict[str, An
     for row in query(
         conn,
         "SELECT cipher_slug, attack_type, "
-        "MAX(CASE WHEN verified=1 THEN COALESCE(distinguisher_rounds, rounds_broken) END) AS best_distinguisher, "
+        "MAX(CASE WHEN verified=1 THEN distinguisher_rounds END) AS best_distinguisher, "
         "MAX(CASE WHEN verified=1 THEN COALESCE(rounds_broken, distinguisher_rounds) END) AS best_broken "
         "FROM attacks GROUP BY cipher_slug, attack_type",
     ):
@@ -723,8 +725,11 @@ def gaps(conn: sqlite3.Connection, cipher: Optional[str] = None) -> Dict[str, An
         total_attacks = int(attacks.get("n") or 0)
         by_type = attack_by_type.get(slug, {})
         best_known = attacks.get("best_rounds")
+        # Platform searches produce distinguishers/trails, not full key-recovery
+        # attacks.  Compare like with like: only a public *distinguisher* round
+        # count is a valid benchmark for a platform distinguisher search.
         best_known_by_type = {
-            key: value.get("best_distinguisher") or value.get("best_broken")
+            key: value.get("best_distinguisher")
             for key, value in by_type.items()
         }
         if verified == 0:

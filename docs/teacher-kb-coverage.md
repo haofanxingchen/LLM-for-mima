@@ -9,25 +9,27 @@
 | 子库 | 老师要求 | 当前 KB | 状态 |
 | --- | --- | --- | --- |
 | 子库一：文献与方法论 | 论文、综述、教材；A–K 十一类 | 268 条文献；A–K 均有 4+ 条；支持 ePrint/OpenAlex/Crossref/arXiv/GitHub 采集 | ✅ |
-| 子库二：算法与组件参数 | 42 个算法；S 盒/线性层/轮常数/密钥编排/测试向量 | 42 个算法、44 条标准、61 个组件、28 个 S 盒条目、117 组测试向量 | ✅/🟡 |
+| 子库二：算法与组件参数 | 42 个算法；S 盒/线性层/轮常数/密钥编排/测试向量 | 42 个算法、44 条标准、61 个组件、28 个 S 盒条目、118 组测试向量 | ✅/🟡 |
 | 子库三：最佳攻击记录 | 区分器、密钥恢复、Hash 碰撞/原像/第二原像 | 162 条攻击记录、118 条核验、42/42 算法至少 1 条；含 4 条 second-preimage | ✅/🟡 |
 | 子库四：自动化建模与代码 | MILP/SAT/SMT/CP、Hash 模差分、综合工具 | 42 个代码模板/仓库；PRESENT/GIFT/SIMON/SM4/SPECK 有可执行基线 | ✅/🟡 |
+
+> 2026-12-11 收口：平台自动缺口雷达已无未处理项（`gaps` 为空）。这不等于文献完备；`access_model`、`balanced_bits`、部分 Time/Data/Memory 仍只在原文明确给出时填写。
 
 ## 2. 任务模块一：文献 A–K
 
 | 类别 | 条目 | 代表内容 |
 | --- | ---: | --- |
 | A 差分及变体 | 23 | 经典差分、不可能差分、截断差分、旋转异或、模差分 |
-| B 线性/零相关 | 9 | Matsui 1994、Bogdanov–Rijmen 零相关线性壳、多维线性 |
+| B 线性/零相关 | 8 | Matsui 1994、Bogdanov–Rijmen 零相关线性壳、多维线性 |
 | C 差分-线性 | 8 | Langford–Hellman、DL Revisited、DLCT、ChaCha/GIFT 应用 |
 | D 回旋镖/矩形 | 6 | 经典回旋镖、矩形、三明治、BCT |
-| E 积分/可分性 | 5 | Knudsen–Wagner 积分、Todo 广义积分/可分性 |
+| E 积分/可分性 | 6 | Knudsen–Wagner 积分、Todo 广义积分/可分性 |
 | F 代数/立方/流密码 | 8 | Cube、条件立方、superpoly、Trivium/Grain/ZUC |
 | G MitM/不变子空间/相关密钥 | 8 | Biclique、Invariant Subspace、自动 MitM |
 | H Hash 模差分碰撞 | 14 | MD5/SHA-1/SM3/SHA-3 模差分与消息修改 |
 | I 回弹/Super-Sbox | 4 | Whirlpool/Grøstl、Super-Sbox、Keccak/Ascon |
-| J 原像/第二原像 | 7 | 41-step SHA-256、Herding、Dithered 第二原像 |
-| K 设计理论 | 12 | 宽轨迹、ARX 设计、Sponge/HAIFA、S 盒/线性层准则 |
+| J 原像/第二原像 | 8 | 41-step SHA-256、Herding、Dithered 第二原像 |
+| K 设计理论 | 13 | 宽轨迹、ARX 设计、Sponge/HAIFA、S 盒/线性层准则 |
 
 A–K 重点经典文献（含本轮补入与库内已有）：
 
@@ -62,12 +64,12 @@ A–K 重点经典文献（含本轮补入与库内已有）：
 
 ### 3.3 测试向量
 
-当前 **117 组**测试向量全部通过参考实现校验。老师要求每个算法 2–3 组；多数算法已达到，仍有少数只有 1 组：
+当前 **118 组**测试向量全部通过参考实现校验。老师要求每个算法 2–3 组；绝大多数算法已达到，仍有 Xoodoo 只有 1 组：
 
 | 算法 | 当前组数 | 说明 |
 | --- | ---: | --- |
-| Salsa20 | 1 | eSTREAM set 1 vector 0；可补 set 1 vector 1+ |
-| Xoodoo | 1 | 全零 48 字节状态；可补 cookbook 非零状态向量 |
+| Salsa20 | 2 | eSTREAM set 1 vector 0（128-bit key）与 eSTREAM 256-bit verified vector（zero key/IV） |
+| Xoodoo | 1 | 全零 48 字节状态的参考向量；非零状态向量仍待从 XKCP/cookbook 测试文件中补入 |
 
 本轮新增：ChaCha20 RFC 8439 §2.3.2 块向量、DES 第二组经典向量、PRESENT 两组官方向量、SM4 draft-ribose ECB 首块向量。
 
@@ -81,7 +83,7 @@ A–K 重点经典文献（含本轮补入与库内已有）：
 | time_log2 | 117/162 |
 | data_log2 | 81/162 |
 | memory_log2 | 40/162 |
-| probability_log2 | 30/162（概率类 30/80） |
+| probability_log2 | 73/162（概率类 73/73） |
 | access_model | 35/162 |
 | balanced_bits | 1/162 |
 | verified | 118/162 |
@@ -93,7 +95,7 @@ A–K 重点经典文献（含本轮补入与库内已有）：
 - **积分平衡比特**：`balanced_bits` 已入库 1 条（RECTANGLE 10 轮 integral，9 个平衡比特），其余积分/division 记录待补；
 - **CPA/KPA/CCA 访问模型**：列已填 35 条，其余需从原文补；
 - **Hash 第二原像**：已有 4 条长消息记录，但短消息/专用第二原像记录仍少；
-- **概率字段**：17 个算法仍有概率类记录缺值。
+- **概率字段**：已无算法级缺口（概率类 73/73）。零相关线性以“相关性恒为 0”为定义、神经差分以准确率/优势衡量，二者不计入概率分母；`improbable-differential` 按原文的 p' 记录。
 
 ## 5. 任务模块四：自动化建模与代码
 

@@ -10,18 +10,6 @@ papers:
   url: https://doi.org/10.1007/s10623-012-9697-z
   status: indexed
   notes: 老师任务分解 A–K 类补充；元数据已按 DOI/ePrint 页面核对。
-- slug: doi-10-1007-978-3-642-55220-5-10
-  title: Links between Truncated Differential and Multidimensional Linear Properties of Block Ciphers and Underlying Attack
-    Complexities
-  authors: Céline Blondeau, Kaisa Nyberg
-  year: 2014
-  venue: EUROCRYPT 2014 / LNCS 8441
-  category: '1.1'
-  subcategory: B
-  abstract: Connects truncated differential and multidimensional linear properties of block ciphers.
-  url: https://doi.org/10.1007/978-3-642-55220-5_10
-  status: indexed
-  notes: 老师任务分解 A–K 类补充；元数据已按 DOI/ePrint 页面核对。
 - slug: doi-10-1007-s00145-016-9237-5
   title: Differential-Linear Cryptanalysis Revisited
   authors: Céline Blondeau, Gregor Leander, Kaisa Nyberg
@@ -125,3 +113,16 @@ papers:
     with 9 balanced bits.
   status: indexed
   notes: 老师任务分解补充；元数据按 DOI/ePrint 页面核对。
+- slug: eprint-2024-105
+  title: 'Differential cryptanalysis with SAT, SMT, MILP, and CP: a detailed comparison for bit-oriented primitives'
+  authors: Emanuele Bellini, Alessandro De Piccoli, Mattia Formenti, David Gerault, Paul Huynh, Simone Pelizzola, Sergio Polese,
+    Andrea Visconti
+  year: 2024
+  venue: ePrint 2024/105 / CANS 2023
+  category: '1.3'
+  subcategory: K
+  abstract: A detailed comparison of SAT, SMT, MILP and CP differential-characteristic search models on over 20 bit-oriented
+    primitives, including GIFT, Gimli, Keccak, Ascon, ChaCha and Xoodoo.
+  url: https://eprint.iacr.org/2024/105
+  status: indexed
+  notes: 2024+ 文献覆盖；正文比较包含 Gimli。

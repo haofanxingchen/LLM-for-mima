@@ -1,6 +1,6 @@
 # 知识库字段完整性报告
 
-> 生成时间：2026-12-11T17:48:39。这是维护视图，不是完整性证明。
+> 生成时间：2026-12-11T18:32:25。这是维护视图，不是完整性证明。
 
 ## 1. 总览
 
@@ -26,11 +26,11 @@
 | time_log2 | 117 | 162 | 72.2% |
 | data_log2 | 81 | 162 | 50.0% |
 | memory_log2 | 40 | 162 | 24.7% |
-| probability_log2 | 30 | 162 | 18.5% |
+| probability_log2 | 73 | 162 | 45.1% |
 | verified | 118 | 162 | 72.8% |
-| probability_log2（概率类攻击） | 30 | 80 | 37.5% |
+| probability_log2（概率类攻击） | 73 | 73 | 100.0% |
 
-> `probability_log2` 只对差分/线性/boomerang 等概率型攻击有意义；积分、立方、biclique、哈希碰撞/原像记录不要求该字段。
+> `probability_log2` 只对差分/线性/boomerang 等概率型攻击有意义；积分、立方、biclique、哈希碰撞/原像记录不要求该字段。零相关线性（相关性恒为 0）与神经差分（以准确率/优势衡量）也不在本表的概率分母内。
 
 ## 3. 文献与标准字段
 
@@ -48,27 +48,27 @@
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | --- |
 | ascon | 3 | 2 | 5/5 | 5 | 2 | 0/0 | 0 | 1 | vector-verify, component-check |
 | grain-128aead | 1 | 1 | 2/2 | 2 | 2 | 0/0 | 0 | 1 | vector-verify, component-check |
-| aes | 3 | 3 | 2/2 | 8 | 6 | 1/3 | 0 | 4 | vector-verify, component-check |
-| cham | 3 | 1 | 3/3 | 2 | 1 | 1/2 | 0 | 1 | vector-verify, component-check |
+| aes | 3 | 3 | 2/2 | 8 | 6 | 3/3 | 0 | 4 | vector-verify, component-check |
+| cham | 3 | 1 | 3/3 | 2 | 1 | 2/2 | 0 | 1 | vector-verify, component-check |
 | clefia | 3 | 2 | 3/3 | 1 | 1 | 0/0 | 0 | 1 | vector-verify, component-check |
-| craft | 1 | 3 | 2/2 | 3 | 1 | 0/3 | 0 | 1 | vector-verify, component-check |
+| craft | 1 | 3 | 2/2 | 3 | 1 | 2/2 | 0 | 1 | vector-verify, component-check |
 | camellia | 1 | 2 | 3/3 | 2 | 1 | 0/0 | 0 | 2 | vector-verify, component-check |
-| des | 1 | 1 | 2/2 | 3 | 1 | 0/3 | 0 | 3 | vector-verify, component-check |
-| gift | 2 | 1 | 3/3 | 9 | 5 | 5/9 | 0 | 1 | differential, linear, differential-hull, linear-hull, sample, vector-verify, component-check |
+| des | 1 | 1 | 2/2 | 3 | 1 | 2/2 | 0 | 3 | vector-verify, component-check |
+| gift | 2 | 1 | 3/3 | 9 | 5 | 9/9 | 0 | 1 | differential, linear, differential-hull, linear-hull, sample, vector-verify, component-check |
 | hight | 1 | 1 | 2/2 | 3 | 1 | 0/0 | 0 | 1 | vector-verify, component-check |
 | lblock | 1 | 2 | 2/2 | 1 | 1 | 0/0 | 0 | 1 | vector-verify, component-check |
-| lea | 3 | 1 | 3/3 | 2 | 1 | 1/2 | 0 | 2 | vector-verify, component-check |
-| led | 2 | 1 | 2/2 | 1 | 1 | 0/1 | 0 | 1 | vector-verify, component-check |
+| lea | 3 | 1 | 3/3 | 2 | 1 | 2/2 | 0 | 2 | vector-verify, component-check |
+| led | 2 | 1 | 2/2 | 1 | 1 | 1/1 | 0 | 1 | vector-verify, component-check |
 | midori | 2 | 1 | 2/2 | 1 | 1 | 0/0 | 0 | 1 | vector-verify, component-check |
-| present | 2 | 2 | 3/3 | 15 | 14 | 1/9 | 0 | 2 | differential, differential, differential, differential, linear, differential-hull, linear-hull, vector-verify, component-check |
+| present | 2 | 2 | 3/3 | 15 | 14 | 9/9 | 0 | 2 | differential, differential, differential, differential, linear, differential-hull, linear-hull, vector-verify, component-check |
 | prince | 1 | 1 | 3/3 | 1 | 1 | 0/0 | 0 | 1 | vector-verify, component-check |
-| piccolo | 2 | 2 | 2/2 | 3 | 1 | 0/1 | 0 | 1 | vector-verify, component-check |
+| piccolo | 2 | 2 | 2/2 | 3 | 1 | 1/1 | 0 | 1 | vector-verify, component-check |
 | rectangle | 2 | 1 | 2/2 | 2 | 2 | 1/1 | 0 | 1 | vector-verify, component-check |
-| simon | 10 | 1 | 2/2 | 14 | 13 | 10/13 | 0 | 2 | differential, differential-hull, vector-verify, component-check |
-| skinny | 6 | 1 | 5/5 | 8 | 4 | 0/4 | 0 | 1 | vector-verify, component-check |
-| sm4 | 1 | 2 | 2/2 | 7 | 7 | 2/5 | 0 | 4 | differential, differential-hull, vector-verify, component-check |
-| sparx | 3 | 1 | 3/3 | 1 | 1 | 0/1 | 0 | 1 | vector-verify, component-check |
-| speck | 10 | 1 | 2/2 | 14 | 11 | 2/14 | 0 | 2 | differential, vector-verify, component-check |
+| simon | 10 | 1 | 2/2 | 14 | 13 | 12/12 | 0 | 2 | differential, differential-hull, vector-verify, component-check |
+| skinny | 6 | 1 | 5/5 | 8 | 4 | 2/2 | 0 | 1 | vector-verify, component-check |
+| sm4 | 1 | 2 | 2/2 | 7 | 7 | 5/5 | 0 | 4 | differential, differential-hull, vector-verify, component-check |
+| sparx | 3 | 1 | 3/3 | 1 | 1 | 1/1 | 0 | 1 | vector-verify, component-check |
+| speck | 10 | 1 | 2/2 | 14 | 11 | 12/12 | 0 | 2 | differential, vector-verify, component-check |
 | tea | 1 | 1 | 5/5 | 1 | 1 | 0/0 | 0 | 1 | vector-verify, component-check |
 | twine | 2 | 3 | 2/2 | 2 | 1 | 0/0 | 0 | 1 | vector-verify, component-check |
 | warp | 1 | 3 | 2/2 | 3 | 2 | 1/1 | 0 | 1 | vector-verify, component-check |
@@ -79,13 +79,13 @@
 | sha1 | 1 | 1 | 2/2 | 2 | 2 | 0/0 | 0 | 1 | vector-verify, component-check |
 | sha256 | 2 | 1 | 4/4 | 5 | 2 | 0/0 | 0 | 1 | vector-verify, component-check |
 | sha3 | 6 | 1 | 12/12 | 12 | 10 | 0/0 | 0 | 3 | vector-verify, component-check |
-| sha512 | 3 | 1 | 6/6 | 3 | 3 | 0/1 | 0 | 1 | vector-verify, component-check |
-| sm3 | 1 | 1 | 3/3 | 3 | 1 | 0/1 | 0 | 3 | vector-verify, component-check |
+| sha512 | 3 | 1 | 6/6 | 3 | 3 | 1/1 | 0 | 1 | vector-verify, component-check |
+| sm3 | 1 | 1 | 3/3 | 3 | 1 | 1/1 | 0 | 3 | vector-verify, component-check |
 | gimli | 2 | 1 | 2/2 | 1 | 1 | 0/0 | 0 | 1 | vector-verify, component-check |
 | xoodoo | 1 | 1 | 1/1 | 1 | 1 | 0/0 | 0 | 1 | vector-verify, component-check |
-| chacha20 | 1 | 1 | 2/2 | 3 | 1 | 2/3 | 0 | 2 | vector-verify, component-check |
+| chacha20 | 1 | 1 | 2/2 | 3 | 1 | 3/3 | 0 | 2 | vector-verify, component-check |
 | grain-128 | 1 | 1 | 2/2 | 1 | 1 | 0/0 | 0 | 2 | vector-verify, component-check |
-| salsa20 | 4 | 1 | 1/1 | 1 | 1 | 0/0 | 0 | 1 | vector-verify, component-check |
+| salsa20 | 4 | 1 | 2/2 | 1 | 1 | 0/0 | 0 | 1 | vector-verify, component-check |
 | trivium | 1 | 1 | 2/2 | 7 | 4 | 0/0 | 0 | 1 | vector-verify, component-check |
 | zuc | 1 | 3 | 3/3 | 2 | 2 | 2/2 | 0 | 2 | vector-verify, component-check |
 

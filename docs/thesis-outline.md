@@ -134,7 +134,7 @@
   - 一次完整实验：从 KB 查询到报告；
   - 一次失败：超时/不可行/复核失败的原因。
 - 6.6 平台工程评测（本轮新增）
-  - scorecard：KB/证据/广度/LLM 核心，当前 87.8/100（广度含 baseline）；
+  - scorecard：KB/证据/广度/LLM 核心，当前 92.07/100（广度含 baseline）；
   - agent-eval：offline 8/8、live 4/4；
   - 安全游戏：differential/TKR/IND-CPA，GIFT/PRESENT/SPECK；GIFT 4 轮差分 won。
 - 6.7 LLM 核心消融（本轮新增）

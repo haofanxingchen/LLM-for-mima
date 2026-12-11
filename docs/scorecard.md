@@ -1,13 +1,13 @@
 # SymAgent 研究就绪度评分卡
 
-> 生成时间：2026-12-11T17:48:35。这是平台工程就绪度，不是密码安全性或攻击能力指标。
+> 生成时间：2026-12-11T18:33:05。这是平台工程就绪度，不是密码安全性或攻击能力指标。
 
-## 总分：87.8 / 100
+## 总分：92.07 / 100
 
 | 维度 | 权重 | 分数 |
 | --- | ---: | ---: |
-| kb | 40% | 89.58 |
-| evidence | 30% | 73.21 |
+| kb | 40% | 100.0 |
+| evidence | 30% | 73.57 |
 | breadth | 20% | 100.0 |
 | autonomy | 10% | 100.0 |
 
@@ -19,25 +19,25 @@
 | 标准 | 44 |
 | 文献 | 268 |
 | 攻击记录 | 162 |
-| 测试向量 | 117 |
+| 测试向量 | 118 |
 | 有标准的算法 | 42 |
 | 有已核验攻击的算法 | 42 |
 | 有实现能力的算法 | 42 |
-| 概率字段（概率类） | 30/80 |
+| 概率字段（概率类） | 73/73 |
 | 待核验抽取候选 | 0 |
 
 ## 实验与证据
 
 | 指标 | 值 |
 | --- | ---: |
-| 实验总数 | 99 |
-| completed | 53 |
+| 实验总数 | 103 |
+| completed | 56 |
 | baseline completed（vector/component） | 42 |
-| 有 experiment_bundle | 35 |
-| 有独立复核 | 48 |
+| 有 experiment_bundle | 38 |
+| 有独立复核 | 51 |
 | 有复现检查 | 5 |
 | 复现通过 | 5 |
-| 契约 pass/warn | 53 |
+| 契约 pass/warn | 56 |
 | 契约 fail | 0 |
 | novelty 扫描 | 16 |
 | LLM 审稿 | 2 |
@@ -53,15 +53,15 @@
 | cipher_has_standard | 100.0 |
 | cipher_has_verified_attack | 100.0 |
 | cipher_has_capability | 100.0 |
-| probability_coverage | 37.5 |
+| probability_coverage | 100.0 |
 
 ### evidence_parts
 
 | 指标 | 分数 |
 | --- | ---: |
-| bundle_coverage | 66.04 |
-| verification_coverage | 90.57 |
-| reproduction_coverage | 9.43 |
+| bundle_coverage | 67.86 |
+| verification_coverage | 91.07 |
+| reproduction_coverage | 8.93 |
 | reproduction_ok | 100.0 |
 | contract_pass | 100.0 |
 
@@ -91,11 +91,11 @@
 
 | 算法 | 分数 | 主要缺口 |
 | --- | ---: | --- |
-| gift | 3 | platform_behind_benchmark, missing_probability |
-| present | 3 | platform_behind_benchmark, missing_probability |
-| simon | 3 | platform_behind_benchmark, missing_probability |
-| sm4 | 3 | platform_behind_benchmark, missing_probability |
-| speck | 3 | platform_behind_benchmark, missing_probability |
-| aes | 1 | missing_probability |
-| chacha20 | 1 | missing_probability |
-| cham | 1 | missing_probability |
+| aes | 0 |  |
+| alzette | 0 |  |
+| ascon | 0 |  |
+| camellia | 0 |  |
+| chacha20 | 0 |  |
+| cham | 0 |  |
+| clefia | 0 |  |
+| craft | 0 |  |

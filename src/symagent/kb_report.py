@@ -99,12 +99,12 @@ def build(conn: sqlite3.Connection) -> Dict[str, Any]:
         "with_probability": query_one(conn, "SELECT COUNT(*) n FROM attacks WHERE probability_log2 IS NOT NULL")["n"],
         "probability_relevant": query_one(
             conn,
-            "SELECT COUNT(*) n FROM attacks WHERE attack_type IN (?,?,?,?,?,?,?,?,?,?)",
+            f"SELECT COUNT(*) n FROM attacks WHERE attack_type IN ({probability_types})",
             PROBABILITY_ATTACK_TYPES,
         )["n"],
         "probability_relevant_filled": query_one(
             conn,
-            "SELECT COUNT(*) n FROM attacks WHERE probability_log2 IS NOT NULL AND attack_type IN (?,?,?,?,?,?,?,?,?,?)",
+            f"SELECT COUNT(*) n FROM attacks WHERE probability_log2 IS NOT NULL AND attack_type IN ({probability_types})",
             PROBABILITY_ATTACK_TYPES,
         )["n"],
         "verified": query_one(conn, "SELECT COUNT(*) n FROM attacks WHERE verified=1")["n"],
@@ -181,7 +181,8 @@ def to_markdown(report: Dict[str, Any]) -> str:
     lines.extend([
         "",
         "> `probability_log2` 只对差分/线性/boomerang 等概率型攻击有意义；"
-        "积分、立方、biclique、哈希碰撞/原像记录不要求该字段。",
+        "积分、立方、biclique、哈希碰撞/原像记录不要求该字段。"
+        "零相关线性（相关性恒为 0）与神经差分（以准确率/优势衡量）也不在本表的概率分母内。",
         "",
         "## 3. 文献与标准字段",
         "",

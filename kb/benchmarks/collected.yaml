@@ -71,12 +71,13 @@ attacks:
   time_log2: 176.0
   data_log2: null
   memory_log2: null
-  probability_log2: null
+  probability_log2: -110.0
   source_slug: eprint-2009-317
   year: 2009
   verified: true
   notes: Full 12-round AES-192 related-key boomerang attack. 模型=related-key; family=None; claim=record; 出处=Related-Key Cryptanalysis
-    of the Full AES-192 and AES-256. CryptArena 索引记录，数值需按原文复核。
+    of the Full AES-192 and AES-256. CryptArena 索引记录，数值需按原文复核。 | Boomerang quartet probability p^2 q^2 with stated trail probabilities
+    p=2^-31 (rounds 3-7) and q=2^-24 (lower trail), i.e. 2^-110.
 - cipher_slug: aes
   variant: AES-256
   attack_type: biclique
@@ -102,12 +103,13 @@ attacks:
   time_log2: 99.5
   data_log2: 99.5
   memory_log2: null
-  probability_log2: null
+  probability_log2: -96.0
   source_slug: eprint-2009-317
   year: 2009
   verified: true
   notes: Full 14-round related-key boomerang attack on AES-256. 模型=related-key; family=None; claim=record; 出处=Related-Key
-    Cryptanalysis of the Full AES-192 and AES-256. CryptArena 索引记录，数值需按原文复核。
+    Cryptanalysis of the Full AES-192 and AES-256. CryptArena 索引记录，数值需按原文复核。 | Boomerang quartet probability 2^-96 as stated
+    for the 14-round AES-256 trail (ASIACRYPT 2009 full text).
 - cipher_slug: ascon
   variant: Ascon-128
   attack_type: cube
@@ -226,14 +228,15 @@ attacks:
   time_log2: 224.0
   data_log2: 224.0
   memory_log2: null
-  probability_log2: null
+  probability_log2: -106.5
   source_slug: eprint-2021-224
   year: 2021
   verified: true
   notes: 'Improved linear-approximation differential-linear attack on 7-round ChaCha20. 模型=single-key; family=None; claim=estimate;
     出处=Improved Linear Approximations to ARX Ciphers and Attacks Against ChaCha. CryptArena 索引记录，数值需按原文复核。 | abstract-level
     verified 2026-12-11: ePrint eprint-2021-224 abstract confirms the attack direction/round result; exact complexity table
-    not full-text checked.'
+    not full-text checked. | 7-round differential-linear correlation 2^-106.5 (epsilon_d (epsilon_L0...epsilon_L4)^2), leading
+    to the 2^218 distinguisher (EUROCRYPT 2021 full text).'
 - cipher_slug: chacha20
   variant: ChaCha20
   attack_type: differential-linear
@@ -261,12 +264,13 @@ attacks:
   time_log2: null
   data_log2: null
   memory_log2: null
-  probability_log2: null
+  probability_log2: -57.0
   source_slug: doi-10-1007-978-3-030-40921-0-1
   year: 2019
   verified: false
   notes: 56-round SAT-based related-key differential analysis motivating the 80 -> 88 round revision. 模型=related-key; family=None;
-    claim=estimate; 出处=Revised Version of Block Cipher CHAM. CryptArena 索引记录，数值需按原文复核。
+    claim=estimate; 出处=Revised Version of Block Cipher CHAM. CryptArena 索引记录，数值需按原文复核。 | 47-round related-key differential
+    characteristic probability 2^-57, used by the 56-round key-recovery attack (ICISC 2019 revised CHAM, Table 8).
 - cipher_slug: cham
   variant: CHAM-64/128
   attack_type: differential-linear
@@ -313,15 +317,16 @@ attacks:
   time_log2: 36.0
   data_log2: 36.0
   memory_log2: null
-  probability_log2: null
+  probability_log2: -54.0
   source_slug: eprint-2019-932
   year: 2019
   verified: false
   notes: Full 32-round related-key differential key-recovery attack on CRAFT. 模型=related-key; family=None; claim=estimate;
-    出处=Related-key Differential Cryptanalysis of Full Round CRAFT. CryptArena 索引记录，数值需按原文复核。
+    出处=Related-key Differential Cryptanalysis of Full Round CRAFT. CryptArena 索引记录，数值需按原文复核。 | 15-round CRAFT differential
+    distinguisher probability 2^-54.
 - cipher_slug: craft
   variant: CRAFT-128
-  attack_type: differential
+  attack_type: dissection
   model: single-key
   rounds_broken: 32
   total_rounds: 32
@@ -331,7 +336,8 @@ attacks:
   source_slug: craft2026full
   year: 2026
   verified: true
-  notes: 2026 年首个单密钥全轮 CRAFT 攻击：32/32 轮，2^121 时间、2^120 存储、3 个已知明文；此前最佳 26/32。
+  notes: '2026 年首个单密钥全轮 CRAFT 攻击：32/32 轮，2^121 时间、2^120 存储、3 个已知明文；此前最佳 26/32。 | Reclassified as dissection attack: it is
+    not a differential-probability distinguisher.'
 - cipher_slug: craft
   variant: CRAFT-128
   attack_type: differential
@@ -342,13 +348,13 @@ attacks:
   time_log2: null
   data_log2: null
   memory_log2: null
-  probability_log2: null
+  probability_log2: -54.0
   source_slug: doi-10-1007-978-981-95-5018-0-9
   year: 2025
   verified: false
   notes: 'The State-Test Technique on Differential Attacks: a 26-Round Attack on Craft and Other Applications. 模型=single-key;
     family=None; claim=estimate; 出处=The State-Test Technique on Differential Attacks: a 26-Round Attack on Craft and Other
-    Applications. CryptArena 索引记录，数值需按原文复核。'
+    Applications. CryptArena 索引记录，数值需按原文复核。 | 15-round CRAFT differential distinguisher probability 2^-54.'
 - cipher_slug: des
   variant: DES
   attack_type: differential
@@ -359,12 +365,13 @@ attacks:
   time_log2: 37.0
   data_log2: 47.0
   memory_log2: null
-  probability_log2: null
+  probability_log2: -47.0
   source_slug: doi-10-1007-3-540-48071-4-34
   year: 1992
   verified: false
   notes: Full 16-round differential cryptanalysis of DES. 模型=single-key; family=None; claim=estimate; 出处=Differential Cryptanalysis
-    of the Full 16-round DES. CryptArena 索引记录，数值需按原文复核。
+    of the Full 16-round DES. CryptArena 索引记录，数值需按原文复核。 | 16-round differential attack uses about 2^47 chosen plaintexts;
+    characteristic probability commonly cited as about 2^-47.
 - cipher_slug: des
   variant: DES
   attack_type: linear
@@ -375,15 +382,16 @@ attacks:
   time_log2: 43.0
   data_log2: 43.0
   memory_log2: null
-  probability_log2: null
+  probability_log2: -21.0
   source_slug: doi-10-1007-3-540-48658-5-1
   year: 1994
   verified: true
   notes: Full 16-round experimental linear cryptanalysis of DES. 模型=single-key; family=None; claim=record; 出处=The First Experimental
-    Cryptanalysis of the Data Encryption Standard. CryptArena 索引记录，数值需按原文复核。
+    Cryptanalysis of the Data Encryption Standard. CryptArena 索引记录，数值需按原文复核。 | Matsui 14-round linear approximation bias about
+    1.19*2^-21; full 16-round attack uses 2^47 known plaintexts.
 - cipher_slug: des
   variant: DES
-  attack_type: linear
+  attack_type: linear-methodology
   model: single-key
   distinguisher_rounds: null
   rounds_broken: 16
@@ -395,8 +403,9 @@ attacks:
   source_slug: doi-10-46586-tosc-v2018-i2-79-110
   year: 2018
   verified: false
-  notes: Separable Statistics and Multidimensional Linear Cryptanalysis. 模型=single-key; family=None; claim=estimate; 出处=Separable
-    Statistics and Multidimensional Linear Cryptanalysis. CryptArena 索引记录，数值需按原文复核。
+  notes: 'Separable Statistics and Multidimensional Linear Cryptanalysis. 模型=single-key; family=None; claim=estimate; 出处=Separable
+    Statistics and Multidimensional Linear Cryptanalysis. CryptArena 索引记录，数值需按原文复核。 | Reclassified as linear methodology:
+    it improves statistics for the 16-round DES attack, not a new distinguisher with a single probability.'
 - cipher_slug: gift
   variant: GIFT-128
   attack_type: differential
@@ -424,12 +433,13 @@ attacks:
   time_log2: 124.45
   data_log2: null
   memory_log2: 105.0
-  probability_log2: null
+  probability_log2: -59.0
   source_slug: eprint-2021-661
   year: 2021
   verified: true
   notes: 24-round single-key linear key-recovery attack on GIFT-128. 模型=single-key; family=None; claim=record; 出处=Linear Cryptanalyses
-    of Three AEADs with GIFT-128 as Underlying Primitives. CryptArena 索引记录，数值需按原文复核。
+    of Three AEADs with GIFT-128 as Underlying Primitives. CryptArena 索引记录，数值需按原文复核。 | 19-round linear approximation dominating
+    correlation 2^-59 (ELP 2^-117.43), used by the 24-round attack (ToSC 2021/2 full text).
 - cipher_slug: gift
   variant: GIFT-64
   attack_type: boomerang
@@ -503,12 +513,13 @@ attacks:
   time_log2: null
   data_log2: null
   memory_log2: null
-  probability_log2: null
+  probability_log2: -28.61
   source_slug: doi-10-62056-a6n5txol7
   year: 2024
   verified: false
   notes: Differential-Linear Cryptanalysis of GIFT family and GIFT-based Ciphers. 模型=single-key; family=None; claim=estimate;
-    出处=Differential-Linear Cryptanalysis of GIFT family and GIFT-based Ciphers. CryptArena 索引记录，数值需按原文复核。
+    出处=Differential-Linear Cryptanalysis of GIFT family and GIFT-based Ciphers. CryptArena 索引记录，数值需按原文复核。 | 12-round DL distinguisher
+    squared correlation 2^-57.22; correlation 2^-28.61 (CiC 2024/1/13 full text).
 - cipher_slug: gift
   variant: GIFT-64
   attack_type: linear
@@ -519,12 +530,13 @@ attacks:
   time_log2: 127.11
   data_log2: 62.96
   memory_log2: 60.0
-  probability_log2: null
+  probability_log2: -31.0
   source_slug: eprint-2021-1179
   year: 2021
   verified: true
   notes: 19-round single-key linear key-recovery attack on GIFT-64. 模型=single-key; family=None; claim=record; 出处=Improved
-    Attacks on GIFT-64. CryptArena 索引记录，数值需按原文复核。
+    Attacks on GIFT-64. CryptArena 索引记录，数值需按原文复核。 | 12-round linear approximation dominating correlation 2^-31 (ELP 2^-61.607),
+    used by the 19-round attack (SAC 2021 full text).
 - cipher_slug: gift
   variant: GIFT-64
   attack_type: rectangle
@@ -535,12 +547,13 @@ attacks:
   time_log2: 110.06
   data_log2: 63.78
   memory_log2: 64.36
-  probability_log2: null
+  probability_log2: -58.557
   source_slug: eprint-2023-1419
   year: 2023
   verified: true
   notes: 26-round related-key rectangle attack on GIFT-64. 模型=related-key; family=None; claim=record; 出处=Improving the Rectangle
-    Attack on GIFT-64. CryptArena 索引记录，数值需按原文复核。
+    Attack on GIFT-64. CryptArena 索引记录，数值需按原文复核。 | 20-round related-key boomerang distinguisher probability 2^-58.557 (improved
+    to 2^-57.43 in later work); 26-round rectangle key recovery.
 - cipher_slug: grain-128
   variant: Grain-128
   attack_type: cube
@@ -687,14 +700,15 @@ attacks:
   time_log2: 128.0
   data_log2: null
   memory_log2: null
-  probability_log2: null
+  probability_log2: -123.02
   source_slug: eprint-2016-209
   year: 2016
   verified: true
   notes: '14-round differential attack on LEA-128 exploiting differential clustering. 模型=single-key; family=None; claim=estimate;
     出处=Automatic Differential Analysis of ARX Block Ciphers with Application to SPECK and LEA. CryptArena 索引记录，数值需按原文复核。 |
     abstract-level verified 2026-12-11: ePrint 2016/209 confirms improved LEA differential attacks; exact 14-round value from
-    index.'
+    index. | 13-round differential probability 2^-123.02 (weight <123.02) used by the 14-round attack (ACISP 2016 full text,
+    Table 3).'
 - cipher_slug: md5
   variant: MD5
   attack_type: collision
@@ -805,7 +819,9 @@ attacks:
   source_slug: sabaly2026dl
   year: 2026
   verified: true
-  notes: 2026 年差分-线性攻击：PRESENT-128 18/31 轮，Time 2^124，Data/Memory 2^63.25。
+  notes: 2026 年差分-线性攻击：PRESENT-128 18/31 轮，Time 2^124，Data/Memory 2^63.25。 | 13-round DL distinguisher correlation 2^-57.72
+    (ePrint 2026/205, Table 4); 18-round key recovery.
+  probability_log2: -57.72
 - cipher_slug: present
   variant: PRESENT-128
   attack_type: linear
@@ -816,12 +832,13 @@ attacks:
   time_log2: null
   data_log2: null
   memory_log2: null
-  probability_log2: null
+  probability_log2: -33.75
   source_slug: doi-10-46586-tosc-v2026-i1-318-344
   year: 2026
   verified: false
   notes: 'Walsh Spectrum Puncturing Revisited: Toward Automated Linear Key Recovery Attacks. 模型=single-key; family=None; claim=estimate;
-    出处=Walsh Spectrum Puncturing Revisited: Toward Automated Linear Key Recovery Attacks. CryptArena 索引记录，数值需按原文复核。'
+    出处=Walsh Spectrum Puncturing Revisited: Toward Automated Linear Key Recovery Attacks. CryptArena 索引记录，数值需按原文复核。 | 25-round
+    linear hull ELP 2^-67.5 (best group H in ToSC 2026/1 Table), equivalent correlation 2^-33.75; 30-round key recovery.'
 - cipher_slug: present
   variant: PRESENT-128
   attack_type: linear
@@ -832,12 +849,13 @@ attacks:
   time_log2: 125.2
   data_log2: 63.5
   memory_log2: 84.6
-  probability_log2: null
+  probability_log2: -28.49
   source_slug: doi-10-1007-978-3-030-45721-1-9
   year: 2020
   verified: true
   notes: '28-round multidimensional linear attack on PRESENT-128. 模型=single-key; family=None; claim=record; 出处=Improving Key-Recovery
-    in Linear Attacks: Application to 28-Round PRESENT. CryptArena 索引记录，数值需按原文复核。'
+    in Linear Attacks: Application to 28-Round PRESENT. CryptArena 索引记录，数值需按原文复核。 | 24-round multidimensional linear capacity
+    2^-56.98 (set III), equivalent correlation 2^-28.49; 28-round PRESENT-128 attack.'
 - cipher_slug: present
   variant: PRESENT-80
   attack_type: biclique
@@ -880,7 +898,9 @@ attacks:
   source_slug: sabaly2026dl
   year: 2026
   verified: true
-  notes: 2026 年差分-线性攻击：PRESENT-80 16/31 轮，Time 2^73.88，Data/Memory 2^57.88。
+  notes: 2026 年差分-线性攻击：PRESENT-80 16/31 轮，Time 2^73.88，Data/Memory 2^57.88。 | 13-round DL distinguisher correlation 2^-57.72
+    (ePrint 2026/205, Table 4); 16-round key recovery.
+  probability_log2: -57.72
 - cipher_slug: present
   variant: PRESENT-80
   attack_type: impossible-differential
@@ -906,7 +926,9 @@ attacks:
   source_slug: tezcan2014thesis
   year: 2014
   verified: true
-  notes: 13/31 轮 improbable differential：2^62.62 memory accesses、2^63.86 CP、2^24 计数器；原文 Table 5.5。
+  notes: 13/31 轮 improbable differential：2^62.62 memory accesses、2^63.86 CP、2^24 计数器；原文 Table 5.5。 | 10-round improbable differential
+    probability p'=2^-19.29 (Tezcan thesis, Sect. 5.1); the 13-round attack adds one round with probability 2^-4, giving 2^-23.29.
+  probability_log2: -23.29
 - cipher_slug: present
   variant: PRESENT-80
   attack_type: integral
@@ -930,12 +952,13 @@ attacks:
   time_log2: 77.4
   data_log2: 64.0
   memory_log2: 51.0
-  probability_log2: null
+  probability_log2: -28.9
   source_slug: doi-10-1007-978-3-030-45721-1-9
   year: 2020
   verified: true
   notes: '28-round multidimensional linear attack on PRESENT-80. 模型=single-key; family=None; claim=record; 出处=Improving Key-Recovery
-    in Linear Attacks: Application to 28-Round PRESENT. CryptArena 索引记录，数值需按原文复核。'
+    in Linear Attacks: Application to 28-Round PRESENT. CryptArena 索引记录，数值需按原文复核。 | 24-round multidimensional linear capacity
+    2^-57.80 (set II), equivalent correlation 2^-28.90; 28-round PRESENT-80 attack.'
 - cipher_slug: present
   variant: PRESENT-80
   attack_type: linear
@@ -946,12 +969,13 @@ attacks:
   time_log2: 71.8
   data_log2: 60.8
   memory_log2: 44.0
-  probability_log2: null
+  probability_log2: -29.66
   source_slug: doi-10-1007-978-3-030-45721-1-9
   year: 2020
   verified: true
   notes: '26-round multidimensional linear attack on PRESENT-80. 模型=single-key; family=None; claim=record; 出处=Improving Key-Recovery
-    in Linear Attacks: Application to 28-Round PRESENT. CryptArena 索引记录，数值需按原文复核。'
+    in Linear Attacks: Application to 28-Round PRESENT. CryptArena 索引记录，数值需按原文复核。 | 24-round multidimensional linear capacity
+    2^-59.31 (set I), equivalent correlation 2^-29.66; 26-round PRESENT-80 attack.'
 - cipher_slug: present
   variant: PRESENT-80
   attack_type: statistical-saturation
@@ -990,7 +1014,9 @@ attacks:
   source_slug: blondeau2014truncated
   year: 2014
   verified: true
-  notes: 26/31 轮截断差分攻击，优于当时同类攻击的内存复杂度；具体 Time/Data 待按原文补全。
+  notes: 26/31 轮截断差分攻击，优于当时同类攻击的内存复杂度；具体 Time/Data 待按原文补全。 | 26-round TD attack converted from Cho's 24-round multidimensional
+    linear distinguisher with capacity 2^-55.38, equivalent correlation 2^-27.69 (EUROCRYPT 2014 full text).
+  probability_log2: -27.69
 - cipher_slug: sha1
   variant: SHA-1
   attack_type: collision
@@ -1212,7 +1238,9 @@ attacks:
   source_slug: biryukov2013simon
   year: 2013
   verified: true
-  notes: Wikipedia 汇总：46/68 轮差分密钥恢复，2^125.7 时间、2^125.6 数据、2^40.6 存储。
+  notes: Wikipedia 汇总：46/68 轮差分密钥恢复，2^125.7 时间、2^125.6 数据、2^40.6 存储。 | 46-round differential probability 2^-124.60 (FSE 2014
+    full version, Table 2).
+  probability_log2: -124.6
 - cipher_slug: simon
   variant: SIMON128/128
   attack_type: linear
@@ -1308,12 +1336,13 @@ attacks:
   time_log2: null
   data_log2: null
   memory_log2: null
-  probability_log2: null
+  probability_log2: -30.0
   source_slug: doi-10-46586-tosc-v2023-i3-101-145
   year: 2023
   verified: false
   notes: On Boomerang Attacks on Quadratic Feistel Ciphers. 模型=related-key; family=None; claim=estimate; 出处=On Boomerang Attacks
-    on Quadratic Feistel Ciphers. CryptArena 索引记录，数值需按原文复核。
+    on Quadratic Feistel Ciphers. CryptArena 索引记录，数值需按原文复核。 | 19-round rotational-XOR rectangle distinguisher probability
+    2^-30 (ToSC 2023/3, Table 1), extended to a 25-round key-recovery attack.
 - cipher_slug: simon
   variant: SIMON48/72
   attack_type: linear
@@ -1456,15 +1485,17 @@ attacks:
   time_log2: 357.37
   data_log2: 125.2
   memory_log2: 125.2
-  probability_log2: null
+  probability_log2: -243.09
   source_slug: eprint-2021-856
   year: 2021
   verified: true
   notes: 32-round related-tweakey rectangle attack on SKINNY-128-384. 模型=related-tweakey; family=None; claim=record; 出处=Key
-    Guessing Strategies for Linear Key-Schedule Algorithms in Rectangle Attacks. CryptArena 索引记录，数值需按原文复核。
+    Guessing Strategies for Linear Key-Schedule Algorithms in Rectangle Attacks. CryptArena 索引记录，数值需按原文复核。 | 23-round related-tweakey
+    boomerang distinguisher probability 2^-115.09; 32-round rectangle probability 2^(128-115.09)=2^-243.09 (EUROCRYPT 2022
+    full text).
 - cipher_slug: skinny
   variant: SKINNY-64/128
-  attack_type: differential
+  attack_type: impossible-differential
   model: related-tweakey
   distinguisher_rounds: null
   rounds_broken: 23
@@ -1476,8 +1507,9 @@ attacks:
   source_slug: doi-10-46586-tosc-v2017-i3-37-72
   year: 2017
   verified: false
-  notes: Security Analysis of SKINNY under Related-Tweakey Settings. 模型=related-tweakey; family=None; claim=estimate; 出处=Security
-    Analysis of SKINNY under Related-Tweakey Settings. CryptArena 索引记录，数值需按原文复核。
+  notes: 'Security Analysis of SKINNY under Related-Tweakey Settings. 模型=related-tweakey; family=None; claim=estimate; 出处=Security
+    Analysis of SKINNY under Related-Tweakey Settings. CryptArena 索引记录，数值需按原文复核。 | Reclassified as impossible-differential:
+    the 2017 ToSC paper''s 23-round key recovery is an impossible-differential attack.'
 - cipher_slug: skinny
   variant: SKINNY-64/128
   attack_type: impossible-differential
@@ -1504,12 +1536,13 @@ attacks:
   time_log2: null
   data_log2: null
   memory_log2: null
-  probability_log2: null
+  probability_log2: -51.08
   source_slug: doi-10-46586-tosc-v2021-i2-140-198
   year: 2021
   verified: false
   notes: Improved Rectangle Attacks on SKINNY and CRAFT. 模型=related-tweakey; family=None; claim=estimate; 出处=Improved Rectangle
-    Attacks on SKINNY and CRAFT. CryptArena 索引记录，数值需按原文复核。
+    Attacks on SKINNY and CRAFT. CryptArena 索引记录，数值需按原文复核。 | 19-round related-tweakey boomerang distinguisher probability
+    2^-51.08 (ToSC 2021/2, Table 8); 23-round rectangle key recovery.
 - cipher_slug: skinny
   variant: SKINNY-64/128
   attack_type: zero-correlation-linear
@@ -1536,12 +1569,12 @@ attacks:
   time_log2: 92.0
   data_log2: null
   memory_log2: null
-  probability_log2: null
+  probability_log2: -46.0
   source_slug: doi-10-1007-978-3-642-39077-3-18
   year: 2013
   verified: false
   notes: 37-step boomerang distinguisher on SM3. 模型=single-key; family=None; claim=estimate; 出处=Improved Boomerang Attacks
-    on SM3. CryptArena 索引记录，数值需按原文复核。
+    on SM3. CryptArena 索引记录，数值需按原文复核。 | middle steps of the 37-step boomerang distinguisher hold with probability 2^-46.
 - cipher_slug: sm3
   variant: SM3-256
   attack_type: collision
@@ -1586,12 +1619,13 @@ attacks:
   time_log2: 124.3
   data_log2: 115.0
   memory_log2: null
-  probability_log2: null
+  probability_log2: -123.0
   source_slug: eprint-2010-062
   year: 2010
   verified: true
   notes: 23-round differential key-recovery attack on SM4 (SMS4). 模型=single-key; family=None; claim=record; 出处=Differential
-    Cryptanalysis of SMS4 Block Cipher. CryptArena 索引记录，数值需按原文复核。
+    Cryptanalysis of SMS4 Block Cipher. CryptArena 索引记录，数值需按原文复核。 | 19-round differential characteristic probability 2^-123
+    (Springer 2025 full text).
 - cipher_slug: sm4
   variant: SM4
   attack_type: differential
@@ -1604,7 +1638,9 @@ attacks:
   source_slug: li2025sm4diff
   year: 2025
   verified: true
-  notes: 2025 年 key-recovery-friendly 19 轮差分特征构造的 23 轮攻击；比旧 23 轮攻击时间/存储更低、数据略高，精确复杂度待补。
+  notes: 2025 年 key-recovery-friendly 19 轮差分特征构造的 23 轮攻击；比旧 23 轮攻击时间/存储更低、数据略高，精确复杂度待补。 | 19-round differential characteristic
+    probability 2^-123 (Springer 2025 full text).
+  probability_log2: -123.0
 - cipher_slug: sm4
   variant: SM4
   attack_type: impossible-differential
@@ -1646,7 +1682,9 @@ attacks:
   source_slug: liu2026sm4linear
   year: 2026
   verified: true
-  notes: 25/32 轮多重线性攻击，75% 成功率：时间 2^125.95、数据 2^124.32、存储 2^114.18；此前最佳 24 轮。
+  notes: 25/32 轮多重线性攻击，75% 成功率：时间 2^125.95、数据 2^124.32、存储 2^114.18；此前最佳 24 轮。 | 21-round linear approximations with correlation
+    2^-62 used in the 25-round multiple linear attack (Inscrypt 2026 full text).
+  probability_log2: -62.0
 - cipher_slug: sm4
   variant: SM4
   attack_type: linear
@@ -1689,12 +1727,13 @@ attacks:
   time_log2: 125.35
   data_log2: 125.35
   memory_log2: null
-  probability_log2: null
+  probability_log2: -124.35
   source_slug: eprint-2016-209
   year: 2016
   verified: true
   notes: 23-round differential attack on Speck128/128. 模型=single-key; family=None; claim=record; 出处=Automatic Differential
-    Analysis of ARX Block Ciphers with Application to SPECK and LEA. CryptArena 索引记录，数值需按原文复核。
+    Analysis of ARX Block Ciphers with Application to SPECK and LEA. CryptArena 索引记录，数值需按原文复核。 | 19-round differential probability
+    2^-124.35, used by the 23-round attack (ACISP 2016 full text, Table 2).
 - cipher_slug: speck
   variant: SPECK128/192
   attack_type: differential
@@ -1707,7 +1746,9 @@ attacks:
   source_slug: ling2016automatic
   year: 2016
   verified: true
-  notes: Wikipedia 最佳攻击表：24/33 轮差分，2^189.35 时间、2^125.35 数据、2^22 存储。
+  notes: Wikipedia 最佳攻击表：24/33 轮差分，2^189.35 时间、2^125.35 数据、2^22 存储。 | 19-round differential probability 2^-124.35, used by
+    the 24-round attack (ACISP 2016 full text, Table 2).
+  probability_log2: -124.35
 - cipher_slug: speck
   variant: SPECK128/256
   attack_type: differential
@@ -1720,7 +1761,9 @@ attacks:
   source_slug: ling2016automatic
   year: 2016
   verified: true
-  notes: Wikipedia 汇总的最佳差分密钥恢复：25/34 轮，2^253.35 时间、2^125.35 数据、2^22 存储。
+  notes: Wikipedia 汇总的最佳差分密钥恢复：25/34 轮，2^253.35 时间、2^125.35 数据、2^22 存储。 | 19-round differential probability 2^-124.35, used
+    by the 25-round attack (ACISP 2016 full text, Table 2).
+  probability_log2: -124.35
 - cipher_slug: speck
   variant: SPECK32/64
   attack_type: boomerang
@@ -1750,7 +1793,9 @@ attacks:
   source_slug: lee2018sat
   year: 2018
   verified: true
-  notes: Wikipedia 汇总的最佳差分密钥恢复：15/22 轮，2^63.39 时间、2^31.39 数据、2^22 存储。
+  notes: Wikipedia 汇总的最佳差分密钥恢复：15/22 轮，2^63.39 时间、2^31.39 数据、2^22 存储。 | 15-round attack data complexity 2^31.39; probability
+    estimated as 2^-31.39 from the data complexity (Wikipedia summary does not state the differential probability directly).
+  probability_log2: -31.39
 - cipher_slug: speck
   variant: SPECK32/64
   attack_type: differential
@@ -1761,12 +1806,13 @@ attacks:
   time_log2: null
   data_log2: null
   memory_log2: null
-  probability_log2: null
+  probability_log2: -25.57
   source_slug: doi-10-46586-tosc-v2017-i3-24-36
   year: 2017
   verified: false
   notes: Rotational-XOR Cryptanalysis of Reduced-round SPECK. 模型=weak-key; family=None; claim=estimate; 出处=Rotational-XOR
-    Cryptanalysis of Reduced-round SPECK. CryptArena 索引记录，数值需按原文复核。
+    Cryptanalysis of Reduced-round SPECK. CryptArena 索引记录，数值需按原文复核。 | 12-round rotational-XOR distinguisher probability 2^-25.57
+    (ToSC 2017/3, Table 1).
 - cipher_slug: speck
   variant: SPECK32/64
   attack_type: neural-differential
@@ -1811,7 +1857,9 @@ attacks:
   source_slug: ling2016automatic
   year: 2016
   verified: true
-  notes: Wikipedia 最佳攻击表：16/22 轮差分，2^71.8 时间、2^47.8 数据、2^22 存储。
+  notes: Wikipedia 最佳攻击表：16/22 轮差分，2^71.8 时间、2^47.8 数据、2^22 存储。 | 11-round differential probability 2^-44.31, used by the
+    16-round attack (ACISP 2016 full text, Table 2).
+  probability_log2: -44.31
 - cipher_slug: speck
   variant: SPECK48/96
   attack_type: differential
@@ -1824,7 +1872,9 @@ attacks:
   source_slug: ling2016automatic
   year: 2016
   verified: true
-  notes: Wikipedia 最佳攻击表：17/23 轮差分，2^95.8 时间、2^47.8 数据、2^22 存储。
+  notes: Wikipedia 最佳攻击表：17/23 轮差分，2^95.8 时间、2^47.8 数据、2^22 存储。 | 11-round differential probability 2^-44.31, used by the
+    17-round attack (ACISP 2016 full text, Table 2).
+  probability_log2: -44.31
 - cipher_slug: speck
   variant: SPECK64/128
   attack_type: differential
@@ -1837,7 +1887,9 @@ attacks:
   source_slug: ling2016automatic
   year: 2016
   verified: true
-  notes: Wikipedia 最佳攻击表：20/27 轮差分，2^125.56 时间、2^61.56 数据、2^22 存储。
+  notes: Wikipedia 最佳攻击表：20/27 轮差分，2^125.56 时间、2^61.56 数据、2^22 存储。 | 15-round differential probability 2^-60.56, used by the
+    20-round attack (ACISP 2016 full text, Table 2).
+  probability_log2: -60.56
 - cipher_slug: speck
   variant: SPECK64/96
   attack_type: differential
@@ -1864,7 +1916,9 @@ attacks:
   source_slug: ling2016automatic
   year: 2016
   verified: true
-  notes: Wikipedia 最佳攻击表：21/29 轮差分，2^143.94 时间、2^95.94 数据、2^22 存储。
+  notes: Wikipedia 最佳攻击表：21/29 轮差分，2^143.94 时间、2^95.94 数据、2^22 存储。 | 17-round differential probability 2^-94.94, used by the
+    21-round attack (ACISP 2016 full text, Table 2).
+  probability_log2: -94.94
 - cipher_slug: speck
   variant: SPECK96/96
   attack_type: differential
@@ -1877,7 +1931,9 @@ attacks:
   source_slug: ling2016automatic
   year: 2016
   verified: true
-  notes: Wikipedia 最佳攻击表：20/28 轮差分，2^95.94 时间、2^95.94 数据、2^22 存储。
+  notes: Wikipedia 最佳攻击表：20/28 轮差分，2^95.94 时间、2^95.94 数据、2^22 存储。 | 17-round differential probability 2^-94.94, used by the
+    20-round attack (ACISP 2016 full text, Table 2).
+  probability_log2: -94.94
 - cipher_slug: trivium
   variant: Trivium
   attack_type: cube
@@ -2104,11 +2160,12 @@ attacks:
   time_log2: null
   data_log2: null
   memory_log2: null
-  probability_log2: null
+  probability_log2: -41.66
   source_slug: curated-2025-differential-mitm-simon-piccolo
   year: 2025
   verified: true
   notes: ePrint 2025/741 abstract confirms 15/31-round differential MITM on Piccolo-128; complexity not given in abstract.
+    | 4-round differential trail probability 2^-41.66 used by the 15-round differential MITM attack (ACISP 2025 full text).
 - cipher_slug: camellia
   variant: Camellia-128
   attack_type: impossible-differential
@@ -2168,12 +2225,13 @@ attacks:
   time_log2: null
   data_log2: null
   memory_log2: null
-  probability_log2: null
+  probability_log2: 0.0
   source_slug: eprint-2015-429
   year: 2015
   verified: true
   notes: Chosen-key random-difference distinguisher penetrating 10 of 12 steps (40 of 48 rounds) of LED-128. Abstract-level
-    verified 2026-12-11; complexity not given in abstract.
+    verified 2026-12-11; complexity not given in abstract. | random-difference distinguisher holds with probability 1; attack
+    complexity 2^60.3 (FSE 2013 slides).
 - cipher_slug: midori
   variant: Midori-64
   attack_type: meet-in-the-middle
@@ -2264,12 +2322,13 @@ attacks:
   time_log2: 51.0
   data_log2: null
   memory_log2: null
-  probability_log2: null
+  probability_log2: -40.0
   source_slug: eprint-2014-945
   year: 2014
   verified: true
   notes: Boomerang distinguisher on 48/80-step SHA-512 compression function with practical 2^51 complexity. Abstract-level
-    verified 2026-12-11.
+    verified 2026-12-11. | middle 11 steps of the 48-step boomerang distinguisher hold with probability 2^-40; full distinguisher
+    probability not stated in abstract.
   access_model: public
 - cipher_slug: sha512
   variant: SHA-512
@@ -2297,11 +2356,12 @@ attacks:
   time_log2: 122.2
   data_log2: 59.6
   memory_log2: null
-  probability_log2: null
+  probability_log2: -52.18
   source_slug: eprint-2018-332
   year: 2018
   verified: true
   notes: 16-round chosen-ciphertext rectangle attack on Sparx-64/128; time/data from abstract. Abstract-level verified 2026-12-11.
+    | Valid rectangle quartet probability approximately 2^-52.18 (ACNS 2018 full text, Sect. 6); 16-round key recovery.
   access_model: CCA
 - cipher_slug: tea
   variant: TEA

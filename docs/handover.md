@@ -22,25 +22,25 @@ standards      44
 papers         268
 attacks        162（118 verified）
 code_templates 42
-test_vectors   117
+test_vectors   118
 tasks          122
 verified ciphers 42
-verified vectors 117
+verified vectors 118
 
 backends: 5/17 available, 5 implemented
 validate: 0 errors, 0 warnings
-db-audit: integrity=ok fts=680/680 dup_titles=0 indexes=25/25
-evidence: 113
+db-audit: integrity=ok fts=681/681 dup_titles=0 indexes=25/25
+evidence: 117
 memory: 59 active / 14 retired（result/lesson/decision）
-experiments: 99（57 密码分析 + 42 vector-verify baseline）
-graph: 940 nodes / 1026 edges / 117 isolated（+244 mentions 边，+61 has_component 边，+102 supports 边，+20 implemented_by 边）
-gap flags: stale_literature 1, missing_probability 17, platform_behind_benchmark 5；no_platform_experiment/no_capability/no_standard/no_verified_attack 均为 0
-scorecard: 87.8/100（KB 89.58 / 证据 73.21 / 广度 100 / LLM 核心 100；广度含 baseline）
+experiments: 103（61 密码分析 + 42 vector-verify baseline）
+graph: 944 nodes / 1034 edges / 116 isolated（+248 mentions 边，+61 has_component 边，+102 supports 边，+20 implemented_by 边）
+gap flags: 0（missing_probability / platform_behind_benchmark / stale_literature 全部清零）
+scorecard: 92.07/100（KB / 证据 / 广度 / LLM 核心；广度含 baseline）
 agent-eval: all 13/13（offline 8/8 + live 4/4 + blind 1/1；DeepSeek deepseek-chat，2026-12-11）
 agent-ablation: 10 任务 × 3 次：baseline 22/30、dump 21/30、pack 27/30、pack+memory 27/30、pack+memory+contract 30/30
 agent-eval blind: 1/1 pass（5.5k tokens，仅游戏工具）
 game: controller 独立进程；GIFT-64 4 轮差分已知特征 estimate=2^-11.55, lower=2^-12.43, won；支持 PRESENT/SPECK、TKR、IND-CPA
-latest experiment: #99 zuc-vector-verify-...（baseline）；最新密码分析实验 #57 sm4-differential-hull-... 5 轮单 trail 下界 2^-12（hull 基础设施，非新攻击）
+latest experiment: #103 gift-differential-hull-... 19 轮 hull 下界 2^-140（55 个活跃 S 盒，独立复核通过）
 ```
 
 一键查看：
@@ -58,7 +58,7 @@ chcp 65001
 | 子库 | 位置 | 当前 |
 | --- | --- | --- |
 | 文献与方法论 | `kb/literature/` | 268 条；A–K 均有 4+ 条；新增 2023–2026 curated 文献、2024+ 覆盖层、老师 A–K 补充文献、重复别名表和 Crossref/OpenAlex 元数据补全层 |
-| 算法与组件参数 | `kb/ciphers/` | 42 个算法、61 个组件、28 个 S 盒条目（含逆表/DDT/LAT/代数次数）、117 组测试向量 |
+| 算法与组件参数 | `kb/ciphers/` | 42 个算法、61 个组件、28 个 S 盒条目（含逆表/DDT/LAT/代数次数）、118 组测试向量 |
 | 标准/规范 | `kb/standards/standards.yaml` | 44 条（FIPS/GB/ISO/RFC/3GPP/eSTREAM/设计规范） |
 | 最佳攻击基准 | `kb/benchmarks/collected.yaml` + `promoted.yaml` | 162 条；118 条已核验；42/42 算法至少 1 条核验；含 4 条 second-preimage |
 | 自动化代码模板 | `kb/code/templates.yaml` | 42 条（新增 sboxU/S-box Analyzer/Boomerang/Automated MITM/Impossible key-recovery/zero/MILP-SPECK/CryptoSMT-Boomerang/SAT 求解器等） |
@@ -141,7 +141,7 @@ symagent kb-candidates --reject <id> --reason "..."
 | time_log2 | 117/162 |
 | data_log2 | 81/162 |
 | memory_log2 | 40/162 |
-| probability_log2 | 30/162（概率类攻击 30/80） |
+| probability_log2 | 73/162（概率类攻击 73/73） |
 | access_model | 35/162 |
 | balanced_bits | 1/162 |
 | verified | 118/162 |
@@ -150,7 +150,7 @@ symagent kb-candidates --reject <id> --reason "..."
 | algorithms without verified attack | 0/42 |
 | algorithms without components/standards/experiments/capability | 0/42 |
 
-优先补：`probability_log2`（尤其差分/线性/boomerang 类，当前 30/80）；`balanced_bits`（积分区分器平衡比特）；`access_model`（CPA/KPA/CCA）；Gimli 的近年文献；5 个平台的公开轮数追赶；SHA-3 全文核验（见 `docs/sha3-verification.md`）。
+优先补：`balanced_bits`（积分区分器平衡比特）、`access_model`（CPA/KPA/CCA）、data/memory 字段（部分记录原文未给）、Xoodoo 非零状态向量；SHA-3 全文核验见 `docs/sha3-verification.md`。算法级缺口雷达已清零。
 
 ### 3.2 参考算法实现
 
@@ -521,7 +521,7 @@ chcp 65001
 .\scripts\dev.ps1 db-backup       # 在线备份 SQLite
 .\scripts\dev.ps1 doctor --verify --out docs\validation.md  # DB + validate + 实跑测试向量
 .\scripts\dev.ps1 init            # 初始化 DB + 导入 KB
-.\scripts\dev.ps1 verify          # 117 组测试向量
+.\scripts\dev.ps1 verify          # 118 组测试向量
 .\scripts\dev.ps1 demo            # 导入 + 校验 + PRESENT 实验
 .\scripts\dev.ps1 web             # Flask 面板 :8000
 .\scripts\dev.ps1 datasette       # SQL 探索 :8001
@@ -729,9 +729,9 @@ docs/related-platforms.md
 
 - `symagent validate` 当前 0 errors / 0 warnings；KS X 3246 与 eSTREAM Portfolio 已补核对说明；
 - 部分攻击记录来自二级索引，`verified=false` 不能直接写论文结论；162 条中 118 条已核验；
-- 知识图谱 117 个孤立文献节点（无攻击出处/标题/摘要算法名）；文献→算法边仍稀疏；
-- 数据字段仍薄：probability_log2 30/162（概率类 30/80）、access_model 35/162、balanced_bits 1/162、memory 40/162、data 81/162、papers abstract 132/268；组件、标准、平台实验与核验攻击覆盖面已补齐（0 个算法缺组件/标准/实验/能力/核验攻击）；
-- 剩余 gap：Gimli 近年文献 1 个；17 个算法仍有概率类记录缺值；5 个算法（PRESENT/GIFT/SM4/SPECK/SIMON）平台搜索轮数仍落后公开结果；积分平衡比特目前只入库 1 条；
+- 知识图谱 116 个孤立文献节点（无攻击出处/标题/摘要算法名）；文献→算法边仍稀疏；
+- 数据字段仍薄：probability_log2 73/162（概率类 73/73，已无算法级缺值）、access_model 35/162、balanced_bits 1/162、memory 40/162、data 81/162、papers abstract 132/268；组件、标准、平台实验与核验攻击覆盖面已补齐（0 个算法缺组件/标准/实验/能力/核验攻击）；
+- 剩余 gap：形式化缺口雷达为空（0 个算法带 flag）；仍属数据质量边界的是 Xoodoo 只有 1 组测试向量、`access_model`/`balanced_bits` 稀疏、短消息/专用第二原像记录少；
 - 新增 4 条 second-preimage 记录（MD5/SHA-1/SHA-256/SHA-512，长消息攻击）；
 - 老师任务对照与剩余缺口见 `docs/teacher-kb-coverage.md`；S 盒逆表/DDT/LAT/代数次数已覆盖 28 个条目；
 - 上下文包是词法检索 + 结构化查询，不是向量语义检索；
@@ -743,7 +743,7 @@ docs/related-platforms.md
 ## 10. 建议的下一步（按优先级）
 
 1. **论文实验章**：用 `docs/llm-research-core.md` 的 RQ1–RQ4/指标/消融，跑“无包 vs 全表 dump vs 包 vs 包+记忆+契约”的对比；agent-eval 作为工程评测，任务重复 3 次报告均值/方差；
-2. **KB 数据补全**：`no_verified_attack`、组件、标准、平台基线实验已清零；下一步重点补 `probability_log2`（概率类 30/80）、`balanced_bits`（当前 1/162）、`access_model`（35/162）、data/memory 字段、论文摘要（132/268）和 Gimli 近年文献；
+2. **KB 数据补全**：算法级 gap 已清零；下一步重点补 `balanced_bits`（当前 1/162）、`access_model`（35/162）、data/memory 字段、论文摘要（132/268）和 Xoodoo 非零状态向量；
 3. **文献抽取升级**：从摘要级升级到 PDF 全文分段；`kb-candidates --promote/--reject` 已可用，下一步加批量审核与去重；
 4. **ARX 精确 SAT/MILP 模型**：在现有模加差分概率 + beam search 基线上做最优搜索；
 5. **MILP 凸包 + OR-Tools**：在已有 CP-SAT 基础上补 MILP 凸包，做 PRESENT/AES 活跃 S 盒；
@@ -751,7 +751,7 @@ docs/related-platforms.md
 7. **AlphaEvolve 式生成-评分-进化循环**：生成候选区分器程序 → 平台评分 → 保留最优；
 8. **多智能体角色分工**：literature scout / critic / writer，与现有 campaign/contract 结合；
 9. **在线智能体长任务**：DeepSeek 已接通，下一步做工具调用长任务与失败恢复；
-10. **测试向量维护**：当前 117 组全部通过；Salsa20/Xoodoo 仍只有 1 组，后续补到 2–3 组。
+10. **测试向量维护**：当前 118 组全部通过；Salsa20 已补到 2 组，Xoodoo 仍只有 1 组全零状态向量，后续补非零状态向量到 2 组。
 
 ## 11. 接手检查清单
 
