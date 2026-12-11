@@ -81,17 +81,13 @@
 - “mpt 的结果是完整的 key-independent 位集合。”
 - “本实验给出了新的 WARP 攻击。”
 
-## 7. XoodooSat 的工具接入阻塞
+## 7. XoodooSat 的工具接入
 
 - 已选择性 checkout `XoodooSat` 源码，绕过 Windows 下 `#`/`<` 文件名导致的 checkout 失败；
-- 本机缺少 `make`、`g++`、`cryptominisat5`、`m4ri`，无法构建；
-- 因此没有 XoodooSat 的运行结果，也没有把“未运行”写成“已复现”。
-
-这可以作为“工具接入的三个层次”的例子：
-
-1. 代码可获取；
-2. 依赖可构建；
-3. 结果可复核。
+- 在 WSL2 Ubuntu 中安装 `g++`/`make`/`cryptominisat`/`libm4ri-dev`/`python-sat`，`make` 构建成功；
+- 运行 `./xoodoo -a 0 -r 3 -w 20 -t 4 -m 0`，找到 weight 18/19 的 3 轮 differential trail core；
+- 结果写入实验 #108、报告 `data/reports/xoodoo-xoodoosat-3r-20261212.md`；
+- 这是工具复现，不是新的 Xoodoo 攻击；XoodooSat 的搜索结果已在 AlgSAT（ePrint 2022/1641）中报告。
 
 ## 8. 复现命令
 

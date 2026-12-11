@@ -1,13 +1,13 @@
 # SymAgent 研究就绪度评分卡
 
-> 生成时间：2026-12-12T00:06:43。这是平台工程就绪度，不是密码安全性或攻击能力指标。
+> 生成时间：2026-12-12T00:11:13。这是平台工程就绪度，不是密码安全性或攻击能力指标。
 
-## 总分：91.8 / 100
+## 总分：91.74 / 100
 
 | 维度 | 权重 | 分数 |
 | --- | ---: | ---: |
 | kb | 40% | 100.0 |
-| evidence | 30% | 72.67 |
+| evidence | 30% | 72.46 |
 | breadth | 20% | 100.0 |
 | autonomy | 10% | 100.0 |
 
@@ -30,14 +30,14 @@
 
 | 指标 | 值 |
 | --- | ---: |
-| 实验总数 | 107 |
-| completed | 60 |
+| 实验总数 | 108 |
+| completed | 61 |
 | baseline completed（vector/component） | 42 |
-| 有 experiment_bundle | 42 |
+| 有 experiment_bundle | 43 |
 | 有独立复核 | 51 |
 | 有复现检查 | 5 |
 | 复现通过 | 5 |
-| 契约 pass/warn | 60 |
+| 契约 pass/warn | 61 |
 | 契约 fail | 0 |
 | novelty 扫描 | 16 |
 | LLM 审稿 | 2 |
@@ -59,9 +59,9 @@
 
 | 指标 | 分数 |
 | --- | ---: |
-| bundle_coverage | 70.0 |
-| verification_coverage | 85.0 |
-| reproduction_coverage | 8.33 |
+| bundle_coverage | 70.49 |
+| verification_coverage | 83.61 |
+| reproduction_coverage | 8.2 |
 | reproduction_ok | 100.0 |
 | contract_pass | 100.0 |
 

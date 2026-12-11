@@ -30,17 +30,17 @@ verified vectors 118
 backends: 5/17 available, 5 implemented
 validate: 0 errors, 0 warnings
 db-audit: integrity=ok fts=700/700 dup_titles=0 indexes=25/25
-evidence: 129
+evidence: 131
 memory: 59 active / 14 retired（result/lesson/decision）
-experiments: 107（65 分析/工具 + 42 vector-verify baseline）
-graph: 971 nodes / 1082 edges / 120 isolated（+268 mentions 边，+61 has_component 边，+102 supports 边，+24 implemented_by 边）
+experiments: 108（66 分析/工具 + 42 vector-verify baseline）
+graph: 972 nodes / 1083 edges / 120 isolated（+268 mentions 边，+61 has_component 边，+102 supports 边，+24 implemented_by 边）
 gap flags: 0（missing_probability / platform_behind_benchmark / stale_literature 全部清零）
-scorecard: 91.8/100（KB / 证据 / 广度 / LLM 核心；广度含 baseline）
+scorecard: 91.74/100（KB / 证据 / 广度 / LLM 核心；广度含 baseline）
 agent-eval: all 13/13（offline 8/8 + live 4/4 + blind 1/1；DeepSeek deepseek-chat，2026-12-11）
 agent-ablation: 10 任务 × 3 次：baseline 22/30、dump 21/30、pack 27/30、pack+memory 27/30、pack+memory+contract 30/30
 agent-eval blind: 1/1 pass（5.5k tokens，仅游戏工具）
 game: controller 独立进程；GIFT-64 4 轮差分已知特征 estimate=2^-11.55, lower=2^-12.43, won；支持 PRESENT/SPECK、TKR、IND-CPA
-latest experiment: #107 warp-mpt-crosscheck-sweep-...（10 轮完全一致；11–12 轮 mpt 集合是平台 64-key 经验集合的严格子集，第二个独立 64-key seed 复现同样的多出 3 位）；#106 为 10 轮 64 位匹配，#105 为 21 轮核心区分器，#104 为 5 轮 smoke test
+latest experiment: #108 xoodoo-xoodoosat-3r-...（WSL 构建 XoodooSat，3 轮 differential trail core：weight 18/19 解）；#107 为 WARP-mpt 10–12 轮扫描，#106 为 10 轮 64 位匹配，#105 为 21 轮核心区分器，#104 为 5 轮 smoke test
 ```
 
 一键查看：
@@ -735,7 +735,7 @@ docs/related-platforms.md
 - 数据字段仍薄：probability_log2 74/172（概率类 74/74，已无算法级缺值）、access_model 50/172、balanced_bits 6/172、memory 41/172、data 91/172、papers abstract 140/276；组件、标准、平台实验与核验攻击覆盖面已补齐（0 个算法缺组件/标准/实验/能力/核验攻击）；
 - 剩余 gap：形式化缺口雷达为空（0 个算法带 flag）；仍属数据质量边界的是 Xoodoo 只有 1 组测试向量、`access_model`/`balanced_bits` 稀疏、短消息/专用第二原像记录少；
 - WARP 11/12 轮多出的 3 个位：2 个独立 64-key 集合 + 256 个伪随机密钥均复现，属于强经验证据；`scripts/warp_integral_proof.py` 的 SAT 证明尝试在 10/11 轮规模上超过 15 分钟/1GB，尚未拿到 `UNSAT`，因此仍不能写成“已证明”；
-- XoodooSat：源码已选择性 checkout，但本机缺少 `g++`/`make`/`cryptominisat5`/`m4ri`，构建阻塞；需要用户授权安装系统工具或提供预编译二进制；
+- XoodooSat：已在 WSL2 Ubuntu 中安装 `g++`/`make`/`cryptominisat`/`libm4ri-dev`/`python-sat` 并构建成功；`./xoodoo -a 0 -r 3 -w 20 -t 4 -m 0` 找到 weight 18/19 的 3 轮 trail core（实验 #108）；这是工具复现，不是新攻击；
 - 新增 4 条 second-preimage 记录（MD5/SHA-1/SHA-256/SHA-512，长消息攻击）；
 - 老师任务对照与剩余缺口见 `docs/teacher-kb-coverage.md`；S 盒逆表/DDT/LAT/代数次数已覆盖 28 个条目；
 - 上下文包是词法检索 + 结构化查询，不是向量语义检索；

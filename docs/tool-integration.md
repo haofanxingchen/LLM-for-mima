@@ -10,7 +10,7 @@
 | mpt | monomial prediction 积分区分器，SAT/CP/MILP 三种编码 | https://github.com/hadipourh/mpt | smoke-tested | 2026-12-11：5 轮 smoke test #104；21 轮核心区分器 #105；10 轮平台交叉验证 #106（64 位一致）；10–12 轮扫描 #107（10 轮完全一致，11–12 轮 mpt 是平台 64-key 经验集合的严格子集；第二个独立 64-key seed 与 256 个伪随机密钥复现同样的多出 3 位）；报告见 `data/reports/warp-mpt-crosscheck-sweep-20261211.md` |
 | MILP Division Property | Xiang 等 MILP division-property 搜索 | https://github.com/xiangzejun/MILP_Division_Property | registered | 覆盖 SIMON/SIMECK/PRESENT 等 |
 | Fast MILP Division Property | lazy-constraint 快速 division-property 模型 | https://github.com/FastMILPDivisionProperty/FastMILPDivision | registered | 对应 ToSC 2022 Fast MILP 论文 |
-| XoodooSat | Xoodoo 3/4 轮 differential trail core SAT 搜索 | https://github.com/HuinaLi/XoodooSat | blocked | 已选择性 checkout 源码；本机缺少 `make`/`g++`/`cryptominisat5`/`m4ri`，无法构建。Windows 文件名 `#`/`<` 问题已通过只 checkout 安全文件绕过；依赖问题见 `docs/tool-integration.md` 第 4 节 |
+| XoodooSat | Xoodoo 3/4 轮 differential trail core SAT 搜索 | https://github.com/HuinaLi/XoodooSat | smoke-tested | 2026-12-12：WSL2 Ubuntu 构建成功（g++/make/CryptoMiniSat 5.11.21/m4ri）；`./xoodoo -a 0 -r 3 -w 20 -t 4 -m 0` 找到 weight 18/19 的 3 轮 trail core；报告见 `data/reports/xoodoo-xoodoosat-3r-20261212.md`，实验 #108 |
 | XKCP | Keccak/Xoodoo/Xoodyak 参考实现与测试向量 | https://github.com/XKCP/XKCP | registered | 可用于 Xoodoo 第二组向量与独立交叉验证 |
 
 ## 2. 原有重点工具
@@ -46,24 +46,22 @@
 4. 若工具输出与平台已有结果不一致，优先检查轮函数/位序约定，而不是直接修改 KB 数值；
 5. 接入后再把状态从 `registered` 改为 `smoke-tested`/`integrated`，并在 `docs/handover.md` 记录依赖与运行命令。
 
-## 5. 阻塞记录：XoodooSat
+## 5. XoodooSat 构建与运行记录
 
 - 仓库：`external/xoodoosat`
 - Windows 文件名问题：仓库包含 `xoodoo_dc_result_3R_#AS<=25.txt` 等非法路径；已通过 `git checkout HEAD -- <安全文件>` 只取源码，绕过 checkout 失败；
-- 构建依赖：
-  - `Makefile` 需要 `g++`、`make`；
-  - 链接需要 `-lcryptominisat5 -lm4ri`；
-  - 本机 `make`、`g++`、`cryptominisat5` 均不可用；
-- 结论：**不伪造运行结果**。Xoodoo 的 SAT 3/4 轮 trail core 仍按 `registered/blocked` 处理。
+- WSL2 Ubuntu 依赖安装：
+  - `libcryptominisat5-dev`、`libm4ri-dev`、`cryptominisat`、`python3-pip`；
+  - `python3 -m pip install --user --break-system-packages python-sat`；
+  - `sed -i 's/\r$//' Makefile *.cpp *.h` 后 `make` 成功；
+- 运行：`./xoodoo -a 0 -r 3 -w 20 -t 4 -m 0`；
+- 结果：3 轮 differential trail core，weight 18/19 解，报告 `data/reports/xoodoo-xoodoosat-3r-20261212.md`，实验 #108。
 
-## 6. 需要用户授权的系统变更
+## 6. 系统变更记录
 
-要真正跑 XoodooSat，需要在以下两种方式中选一种：
-
-1. 安装 MSYS2/MinGW（`g++`、`make`）以及 `cryptominisat5`、`m4ri` 开发库；这会改动系统环境，且 `winget` 需要交互式接受源协议；
-2. 提供一个已编译好的 `xoodoo.exe` 或 Linux/WSL 环境。
-
-在没有授权前，不自动安装系统软件，也不把 `blocked` 改成 `smoke-tested`。
+- 在 WSL2 Ubuntu 中安装了 `libcryptominisat5-dev`、`libm4ri-dev`、`cryptominisat`、`python3-pip`、`python-sat`；
+- 这些是用户明确授权后在 WSL 内完成的，不涉及 Windows 主机全局安装；
+- 没有把外部工具仓库提交进主仓库，`external/` 仍在 `.gitignore` 中。
 
 ## 7. WARP 积分性质的 SAT 证明尝试
 

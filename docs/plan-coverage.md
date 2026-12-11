@@ -164,7 +164,7 @@
 | 研究记忆 | `research_memory` 表 + `memory-sync` + agent 检索 | ✅ |
 | 声明契约 | 复核/证据/基准/novelty/复现/越界文本检查 | ✅ |
 | 文献抽取 | 摘要→候选→`candidates.yaml`，人工核验后入库；自动标记 attacks 重复 | ✅ 10 条（5 promoted/verified / 5 duplicate） |
-| 研究评分卡 | `scorecard.py`：KB/证据/广度/LLM 核心四维 | ✅ 91.8/100 |
+| 研究评分卡 | `scorecard.py`：KB/证据/广度/LLM 核心四维 | ✅ 91.74/100 |
 | 差分挑战 | `game.py` + `game_controller.py`：differential/TKR/IND-CPA，GIFT/PRESENT/SPECK | ✅ 4 轮已知特征 won；controller 独立进程 |
 | 上下文消融 | `ablation.py`：baseline/dump/pack/pack_memory/pack_memory_contract | ✅ 10 任务×3 次：22/21/27/27/30 of 30 |
 

@@ -1,7 +1,7 @@
 # 知识图谱快照
 
-- 节点：971；边：1082；孤立节点：120
-- 平均度：2.229
+- 节点：972；边：1083；孤立节点：120
+- 平均度：2.228
 
 ## 节点类型
 
@@ -11,7 +11,7 @@
 | capability | 102 |
 | cipher | 42 |
 | component | 61 |
-| experiment | 107 |
+| experiment | 108 |
 | hypothesis | 8 |
 | paper | 276 |
 | plan | 16 |
@@ -32,7 +32,7 @@
 | produces | 5 |
 | reported_in | 172 |
 | supports | 102 |
-| targets | 120 |
+| targets | 121 |
 
 ## 高度节点
 
