@@ -51,6 +51,8 @@ POST /sessions -> controller_session=1
 POST /sessions/1/query -> ciphertext
 POST /sessions/1/submit -> won=true, estimate=2^-10.97, lower=2^-11.69
 无 token GET /sessions -> 401
+Windows SymAgent client -> Docker controller:
+  start/query/submit -> won=true, estimate=2^-11.55, lower=2^-12.43
 ```
 
 Docker Hub 在部分网络不可达时，可用镜像：
