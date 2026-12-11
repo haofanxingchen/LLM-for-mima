@@ -703,6 +703,8 @@ docs/related-platforms.md
 ## 12. Git 提交记录（最近）
 
 ```text
+b84cacc data(kb): full-text verify AES record and add repeat-3 ablation
+7ef1f22 docs: update handover commit log
 1aa1954 docs: update README ablation summary
 a9be512 docs: record container/blind/ablation commit
 cb67437 feat(research): containerized game controller, blind eval, and 10-task ablation
