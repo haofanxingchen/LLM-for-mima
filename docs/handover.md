@@ -783,6 +783,9 @@ docs/related-platforms.md
 ## 12. Git 提交记录（最近）
 
 ```text
+e277ed2 feat(kb): add component checks, baseline experiments, and recent coverage
+12e55e1 docs: update handover log
+9d956a1 docs: record KB coverage commit
 cc602c9 docs: log 15 new abstract-level verifications
 7f08e94 data(kb): cover all ciphers with verified attacks and components
 c7e3208 docs: refresh KB completeness report
