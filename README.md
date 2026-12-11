@@ -42,7 +42,7 @@
 | 中英术语检索 | ✅ | `kb/terms.yaml` + FTS/LIKE 别名扩展（差分↔differential、聚类↔hull/clustering 等） |
 | 研究就绪度评分卡 | ✅ | `scorecard.py`：KB/证据/实验广度/LLM 核心四个维度，透明子分数与建议 |
 | Agent 评测 | ✅ | `evals.py`：8 项离线检查 + 4 个 live 任务 + 1 个 blind 游戏任务；独立内存 DB，不污染实验库 |
-| 上下文消融 | ✅ | `ablation.py`：baseline/dump/pack/pack_memory/pack_memory_contract 五模式；真实 LLM pilot 5/5 |
+| 上下文消融 | ✅ | `ablation.py`：五模式 × 10 任务矩阵；通过率 8/6/9/9/10（1 次/模式） |
 | 安全游戏 | 🟡 | `game.py` + `game_controller.py`：differential/TKR/IND-CPA；GIFT/PRESENT/SPECK reduced rounds；独立 controller，key 不落 SQLite |
 | ARX 搜索 | 🟡 | 已实现模加差分精确概率（carry DP）+ SPECK beam search；SAT/MILP 精确建模待补 |
 | 线性搜索 | ✅ | PRESENT/GIFT-64 线性特征 CP-SAT 搜索，带相关性独立复核 |
