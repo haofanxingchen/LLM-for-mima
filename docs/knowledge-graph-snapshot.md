@@ -1,19 +1,19 @@
 # 知识图谱快照
 
-- 节点：968；边：1076；孤立节点：120
-- 平均度：2.223
+- 节点：971；边：1082；孤立节点：120
+- 平均度：2.229
 
 ## 节点类型
 
 | 类型 | 数量 |
 | --- | ---: |
-| attack | 170 |
+| attack | 172 |
 | capability | 102 |
 | cipher | 42 |
 | component | 61 |
 | experiment | 107 |
 | hypothesis | 8 |
-| paper | 275 |
+| paper | 276 |
 | plan | 16 |
 | standard | 44 |
 | template | 47 |
@@ -24,13 +24,13 @@
 | 类型 | 数量 |
 | --- | ---: |
 | defined_by | 62 |
-| has_attack | 170 |
+| has_attack | 172 |
 | has_component | 61 |
 | has_variant | 96 |
 | implemented_by | 24 |
-| mentions | 266 |
+| mentions | 268 |
 | produces | 5 |
-| reported_in | 170 |
+| reported_in | 172 |
 | supports | 102 |
 | targets | 120 |
 
@@ -46,9 +46,9 @@
 | cipher:sm4 | cipher | 34 |
 | cipher:ascon | cipher | 30 |
 | cipher:sha3 | cipher | 25 |
+| cipher:warp | cipher | 24 |
 | cipher:aes | cipher | 23 |
-| cipher:warp | cipher | 21 |
-| cipher:craft | cipher | 20 |
+| cipher:craft | cipher | 21 |
 | cipher:trivium | cipher | 20 |
 | cipher:rectangle | cipher | 19 |
 | cipher:des | cipher | 18 |

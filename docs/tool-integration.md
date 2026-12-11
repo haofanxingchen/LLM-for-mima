@@ -72,4 +72,12 @@
 - 10/11 轮的证明实例明显更大（约 1GB 内存、数分钟到数小时），当前仍在尝试；
 - 只有拿到 `UNSAT` 才能把 11/12 轮多出的 3 个位升级为“已证明”；否则仍只能写“经验候选”。
 
+## 8. 查重结论（2026-12-12）
+
+- WARP 的 bit-level integral 分析不是新问题：Hadipour–Eichlseder（ToSC 2022）已给出 22/24 轮 distinguisher 和 32 轮 attack；
+- Sun–Wang–Wang（ePrint 2022/997）已给出 full-round related-key WARP（time/data 2^44.58）和 33 轮 single-key ZC（time 2^97.71、data 2^127.01、memory 2^100）；
+- 本项目的 21 轮/2^127/26-bit 记录只是该框架下的 data/bit tradeoff，不是新的最好结果；11/12 轮多出的 3 位也未在已查文献的 reported tables 中找到同样组合，不能据此声称新攻击；
+- XoodooSat 的结果同样是复现性质，不是新结果。
+
+
 

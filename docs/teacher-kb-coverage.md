@@ -8,9 +8,9 @@
 
 | 子库 | 老师要求 | 当前 KB | 状态 |
 | --- | --- | --- | --- |
-| 子库一：文献与方法论 | 论文、综述、教材；A–K 十一类 | 275 条文献；A–K 均有 4+ 条；支持 ePrint/OpenAlex/Crossref/arXiv/GitHub 采集 | ✅ |
+| 子库一：文献与方法论 | 论文、综述、教材；A–K 十一类 | 276 条文献；A–K 均有 4+ 条；支持 ePrint/OpenAlex/Crossref/arXiv/GitHub 采集 | ✅ |
 | 子库二：算法与组件参数 | 42 个算法；S 盒/线性层/轮常数/密钥编排/测试向量 | 42 个算法、44 条标准、61 个组件、28 个 S 盒条目、118 组测试向量 | ✅/🟡 |
-| 子库三：最佳攻击记录 | 区分器、密钥恢复、Hash 碰撞/原像/第二原像 | 170 条攻击记录、126 条核验、42/42 算法至少 1 条；含 4 条 second-preimage | ✅/🟡 |
+| 子库三：最佳攻击记录 | 区分器、密钥恢复、Hash 碰撞/原像/第二原像 | 172 条攻击记录、128 条核验、42/42 算法至少 1 条；含 4 条 second-preimage | ✅/🟡 |
 | 子库四：自动化建模与代码 | MILP/SAT/SMT/CP、Hash 模差分、综合工具 | 47 个代码模板/仓库；PRESENT/GIFT/SIMON/SM4/SPECK 有可执行基线 | ✅/🟡 |
 
 > 2026-12-11 收口：平台自动缺口雷达已无未处理项（`gaps` 为空）。这不等于文献完备；`access_model`、`balanced_bits`、部分 Time/Data/Memory 仍只在原文明确给出时填写。
@@ -20,10 +20,10 @@
 | 类别 | 条目 | 代表内容 |
 | --- | ---: | --- |
 | A 差分及变体 | 23 | 经典差分、不可能差分、截断差分、旋转异或、模差分 |
-| B 线性/零相关 | 8 | Matsui 1994、Bogdanov–Rijmen 零相关线性壳、多维线性 |
+| B 线性/零相关 | 9 | Matsui 1994、Bogdanov–Rijmen 零相关线性壳、多维线性 |
 | C 差分-线性 | 8 | Langford–Hellman、DL Revisited、DLCT、ChaCha/GIFT 应用 |
 | D 回旋镖/矩形 | 6 | 经典回旋镖、矩形、三明治、BCT |
-| E 积分/可分性 | 11 | Knudsen–Wagner 积分、Todo 广义积分/可分性、division-property 工具 |
+| E 积分/可分性 | 10 | Knudsen–Wagner 积分、Todo 广义积分/可分性、division-property 工具 |
 | F 代数/立方/流密码 | 8 | Cube、条件立方、superpoly、Trivium/Grain/ZUC |
 | G MitM/不变子空间/相关密钥 | 8 | Biclique、Invariant Subspace、自动 MitM |
 | H Hash 模差分碰撞 | 14 | MD5/SHA-1/SM3/SHA-3 模差分与消息修改 |
@@ -81,14 +81,14 @@ A–K 重点经典文献（含本轮补入与库内已有）：
 
 | 字段 | 覆盖 |
 | --- | ---: |
-| source_slug / year / rounds / model | 170/170 |
-| time_log2 | 117/170 |
-| data_log2 | 81/170 |
-| memory_log2 | 40/170 |
-| probability_log2 | 73/170（概率类 73/73） |
-| access_model | 48/170 |
-| balanced_bits | 6/170 |
-| verified | 126/170 |
+| source_slug / year / rounds / model | 172/172 |
+| time_log2 | 122/172 |
+| data_log2 | 91/172 |
+| memory_log2 | 41/172 |
+| probability_log2 | 74/172（概率类 74/74） |
+| access_model | 50/172 |
+| balanced_bits | 6/172 |
+| verified | 128/172 |
 
 已有：区分器轮数、攻破轮数/总轮数、攻击类型、单/相关密钥模型、CPA/KPA/CCA 访问模型（44 条已填）、Time/Data/Memory、概率/相关值、出处论文；新增 MD5/SHA-1/SHA-256/SHA-512 长消息 second-preimage 记录。
 
@@ -97,7 +97,7 @@ A–K 重点经典文献（含本轮补入与库内已有）：
 - **积分平衡比特**：`balanced_bits` 已入库 6 条（RECTANGLE 10 轮 integral 9 个；PRESENT 9 轮 28 个；GIFT-64 10 轮 5 个；GIFT-128 12 轮 32 个；SIMON32/64 15 轮 3 个；WARP 21 轮 26 个），其余积分/division 记录待补；
 - **CPA/KPA/CCA 访问模型**：列已填 47 条，其余需从原文补；
 - **Hash 第二原像**：已有 4 条长消息记录，但短消息/专用第二原像记录仍少；
-- **概率字段**：已无算法级缺口（概率类 73/73）。零相关线性以“相关性恒为 0”为定义、神经差分以准确率/优势衡量，二者不计入概率分母；`improbable-differential` 按原文的 p' 记录。
+- **概率字段**：已无算法级缺口（概率类 74/74）。零相关线性以“相关性恒为 0”为定义、神经差分以准确率/优势衡量，二者不计入概率分母；`improbable-differential` 按原文的 p' 记录。
 
 ## 5. 任务模块四：自动化建模与代码
 
@@ -125,7 +125,7 @@ A–K 重点经典文献（含本轮补入与库内已有）：
 
 ## 6. 仍建议优先补的 6 项
 
-1. **积分平衡比特 + CPA/KPA/CCA 字段**：`balanced_bits` 已从 1 扩到 6 条，`access_model` 从 35 扩到 48 条；继续按原文补；
+1. **积分平衡比特 + CPA/KPA/CCA 字段**：`balanced_bits` 已从 1 扩到 6 条，`access_model` 从 35 扩到 50 条；继续按原文补；
 2. **新文献转结构化记录**：本轮已加入 7 篇 2022–2026 积分/工具论文，下一步把其中的 2026 结果转成更多 attack 记录；
 3. **第二原像记录**：把 Herding/Dithered 等文献转成结构化攻击记录；
 4. **Xoodoo 第二组向量**：Salsa20 已补到 2 组，Xoodoo 仍只有全零状态 1 组；

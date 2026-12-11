@@ -2651,4 +2651,42 @@ attacks:
   verified: true
   notes: '21-round baseline integral distinguisher of WARP (previous best, paper''s improved distinguisher covers 23/25 rounds).
     Reproduced with mpt checkcube: fixed input bit 0, 26 key-independent output bits, data 2^127. Tool output, not a new attack
-    claim.'
+    claim. | Clarification: the paper''s optimal 21-round distinguisher uses data 2^124 and 1 balanced bit; this 2^127/26-bit
+    variant is a different data/bit tradeoff, not a new best distinguisher.'
+- cipher_slug: warp
+  variant: WARP
+  attack_type: differential
+  model: related-key
+  distinguisher_rounds: null
+  rounds_broken: 41
+  total_rounds: 41
+  time_log2: 44.58
+  data_log2: 44.58
+  memory_log2: null
+  probability_log2: -40.0
+  balanced_bits: null
+  access_model: CPA
+  source_slug: eprint-2022-997
+  year: 2022
+  verified: true
+  notes: Full-round WARP related-key differential key recovery, time/data 2^44.58, memory negligible, success 100% (Table
+    1 / Section 4 of ePrint 2022/997). | Full-round related-key characteristic probability 2^-40 (ePrint 2022/997, Section
+    4).
+- cipher_slug: warp
+  variant: WARP
+  attack_type: zero-correlation-linear
+  model: single-key
+  distinguisher_rounds: null
+  rounds_broken: 33
+  total_rounds: 41
+  time_log2: 97.71
+  data_log2: 127.01
+  memory_log2: 100.0
+  probability_log2: null
+  balanced_bits: null
+  access_model: KPA
+  source_slug: eprint-2022-997
+  year: 2022
+  verified: true
+  notes: 33-round multiple zero-correlation linear key recovery, time 2^97.71, data 2^127.01, memory 2^100, success 50%; longest
+    single-key attack on WARP at the time (Table 1 / Section 5 of ePrint 2022/997).

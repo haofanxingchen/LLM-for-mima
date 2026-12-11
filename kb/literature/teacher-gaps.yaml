@@ -126,3 +126,15 @@ papers:
   url: https://eprint.iacr.org/2024/105
   status: indexed
   notes: 2024+ 文献覆盖；正文比较包含 Gimli。
+- slug: eprint-2022-997
+  title: Key-Recovery Attacks on CRAFT and WARP (Full Version)
+  authors: Ling Sun, Wei Wang, Meiqin Wang
+  year: 2022
+  venue: ePrint 2022/997
+  category: '1.1'
+  subcategory: B
+  abstract: Presents a full-round related-key key-recovery attack on WARP with time/data 2^44.58, and a 33-round multiple
+    zero-correlation linear attack on WARP (the longest single-key attack known at the time), plus practical CRAFT attacks.
+  url: https://eprint.iacr.org/2022/997
+  status: indexed
+  notes: WARP 全轮 related-key 攻击与 33 轮 single-key ZC 攻击；比 32 轮 integral 更长。

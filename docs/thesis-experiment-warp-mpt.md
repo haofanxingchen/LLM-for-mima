@@ -110,3 +110,31 @@ python scripts\warp_mpt_crosscheck.py --rounds 12 --active 30 31 --random-keys 2
 
 - `data/reports/warp-mpt-crosscheck-10r-20261211.md`
 - `data/reports/warp-mpt-crosscheck-sweep-20261211.md`
+
+## 9. 与已有工作的关系（查重结论）
+
+- **WARP 的 bit-level 积分分析已有先例**：Hadipour–Eichlseder, *Integral Cryptanalysis of WARP based on Monomial Prediction*（ToSC 2022）已经用 monomial prediction 找到 20/21/22 轮 integral distinguisher，并把 22 轮区分器扩展为 32 轮 key recovery。本文的 21 轮、2^127 数据、26 个平衡比特只是该框架下的一个 **data/bit tradeoff**；论文中 21 轮的最优数据复杂度是 2^124（1 个平衡比特），22 轮最好结果是 2^127 数据、9 个平衡比特。因此不能写成“新的 21 轮最好区分器”。
+- **更长的 WARP 攻击已经存在**：Sun–Wang–Wang, *Key-Recovery Attacks on CRAFT and WARP*（ePrint 2022/997）给出：
+  - full-round WARP related-key key recovery，time/data 2^44.58；
+  - 33-round single-key multiple zero-correlation linear attack，time 2^97.71、data 2^127.01、memory 2^100。
+  所以 KB 中原先的 32 轮 integral 不是最长攻击；本轮已把这两条记录补进 KB。
+- **11/12 轮多出的 3 个位**：没有在 WARP monomial prediction 论文的 reported tables 中找到同样的 cube/bit 组合；但由于数据复杂度是 2^127，即使成立也更像是“未被报告的低价值 tradeoff”，不足以支撑“新攻击”声明。mpt 的 monomial prediction 是充分条件，不是必要条件，漏检并不等于新性质。
+- **XoodooSat**：AlgSAT/XoodooSat（ePrint 2022/1641）已经报告 3 轮 trail core 的搜索结果；本项目只是工具复现，不是新结果。
+
+结论：本轮工作的定位是 **平台验证、KB 补全和证据边界**，不是新的 WARP 密码分析结果。
+
+```powershell
+python scripts\warp_mpt_crosscheck.py --rounds 10 --active 30 31 --key-count 64 --key-seed warp-crosscheck
+python scripts\warp_mpt_crosscheck.py --rounds 11 --active 30 31 --random-keys 256 --random-seed 1
+python scripts\warp_mpt_crosscheck.py --rounds 12 --active 30 31 --random-keys 256 --random-seed 1
+```
+
+实验记录：
+
+- `#106 warp-mpt-crosscheck-10r-20261211`
+- `#107 warp-mpt-crosscheck-sweep-20261211`
+
+报告：
+
+- `data/reports/warp-mpt-crosscheck-10r-20261211.md`
+- `data/reports/warp-mpt-crosscheck-sweep-20261211.md`
