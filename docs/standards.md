@@ -34,6 +34,12 @@
 | NSA | ePrint 2013/404 | SIMON / SPECK |
 | academic | PRESENT / GIFT / SKINNY 设计规范 | PRESENT / GIFT / SKINNY |
 | academic | LED / MIDORI / PRINCE / RECTANGLE / TEA-XTEA / SPARX / Alzette / PHOTON / Gimli / Xoodoo | 对应轻量级算法/组件 |
+| academic | CHAM 设计规范（ICISC 2017） | CHAM-64/128、CHAM-128/128、CHAM-128/256 |
+| academic | CRAFT 设计规范（ToSC 2019） | CRAFT-128 |
+| NIST/academic | Grain-128AEADv2 规范（NIST LWC） | Grain-128AEAD |
+| academic | LBlock 设计规范（ACISP 2011） | LBlock-80/128 |
+| academic | Piccolo 设计规范（CHES 2011） | Piccolo-80/128 |
+| academic | WARP 设计规范（SAC 2020） | WARP-128 |
 | ECRYPT | eSTREAM Portfolio | Trivium / Grain / MICKEY 等 |
 
 ## 3. 字段
@@ -59,7 +65,7 @@
 - **GB/T 17964-2021**：已按 2021 版更新，替代 GB/T 17964-2008；此前误记为 GB/T 38635（SM9 系列）。
 - **eSTREAM 最终列表**：作品集不是单一标准，需按 ECRYPT 归档核对最终版本。
 - **ISO 算法清单**：18033-3/29192-2 的算法范围需按最新目录核对，避免把修订版算法写错。
-- **设计规范链接**：LED/MIDORI/PRINCE/RECTANGLE/TEA-XTEA/SPARX/Alzette/PHOTON/Gimli/Xoodoo 的论文链接待补，当前只录入了标准号/会议/年份。
+- **设计规范链接**：LED/MIDORI/PRINCE/RECTANGLE/TEA-XTEA/SPARX/Alzette/PHOTON/Gimli/Xoodoo 的论文链接待补；CHAM/CRAFT/Grain-128AEAD/LBlock/Piccolo/WARP 已补 DOI/NIST 链接。
 
 ## 5. 使用方式
 
