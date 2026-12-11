@@ -313,7 +313,7 @@ symagent/
 
 详见 [`docs/llm-research-core.md`](docs/llm-research-core.md)、[`docs/knowledge-graph.md`](docs/knowledge-graph.md)、[`docs/research-context.md`](docs/research-context.md)、[`docs/research-memory.md`](docs/research-memory.md)、[`docs/claim-contracts.md`](docs/claim-contracts.md)、[`docs/kb-extraction.md`](docs/kb-extraction.md)。
 
-平台工程评测：`symagent scorecard --out docs/scorecard.md`，当前总分 91.86/100（KB、证据、广度、LLM 核心四维；具体分项见报告）。这是就绪度，不是安全性指标；广度含 vector-verify 基线，证据维度只统计密码分析实验。
+平台工程评测：`symagent scorecard --out docs/scorecard.md`，当前总分 91.8/100（KB、证据、广度、LLM 核心四维；具体分项见报告）。这是就绪度，不是安全性指标；广度含 vector-verify 基线，证据维度只统计密码分析实验。
 
 ## 6. 知识库怎么加
 

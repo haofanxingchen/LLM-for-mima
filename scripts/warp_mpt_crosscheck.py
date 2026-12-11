@@ -13,6 +13,7 @@ same for both keys.  The same cube can be checked with
 from __future__ import annotations
 
 import argparse
+import hashlib
 import itertools
 import os
 import subprocess
@@ -120,14 +121,24 @@ def main() -> int:
     parser.add_argument("--rounds", type=int, default=5)
     parser.add_argument("--active", type=int, nargs="+", required=True)
     parser.add_argument("--keys", nargs="+", default=["00" * 16, "11" * 16])
+    parser.add_argument("--key-count", type=int, default=0,
+                        help="generate this many deterministic keys from --key-seed instead of --keys")
+    parser.add_argument("--key-seed", default="warp-crosscheck")
     parser.add_argument("--solver", default="cadical195")
     args = parser.parse_args()
 
-    sums = [cube_sums(args.rounds, args.active, key) for key in args.keys]
+    keys = args.keys
+    if args.key_count:
+        keys = [
+            hashlib.sha256(f"{args.key_seed}-{i}".encode()).digest()[:16].hex()
+            for i in range(args.key_count)
+        ]
+
+    sums = [cube_sums(args.rounds, args.active, key) for key in keys]
     platform = {i for i in range(128) if all(s[i] == sums[0][i] for s in sums[1:])}
     mpt, text = run_mpt(args.rounds, args.active, args.solver)
 
-    print("rounds", args.rounds, "active nibbles", args.active)
+    print("rounds", args.rounds, "active nibbles", args.active, "keys", len(keys))
     print("platform key-independent bits", len(platform), sorted(platform))
     print("mpt key-independent bits     ", len(mpt), sorted(mpt))
     print("match", platform == mpt)
