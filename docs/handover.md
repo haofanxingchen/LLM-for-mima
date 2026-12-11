@@ -708,6 +708,8 @@ docs/related-platforms.md
 ## 12. Git 提交记录（最近）
 
 ```text
+0da7536 feat(agent): persist resumable sessions and link papers to ciphers
+6b9b5b4 docs: record full-text/repeat3 commit
 b84cacc data(kb): full-text verify AES record and add repeat-3 ablation
 7ef1f22 docs: update handover commit log
 1aa1954 docs: update README ablation summary
