@@ -1,13 +1,13 @@
 # 知识图谱快照
 
-- 节点：967；边：1074；孤立节点：120
-- 平均度：2.221
+- 节点：968；边：1076；孤立节点：120
+- 平均度：2.223
 
 ## 节点类型
 
 | 类型 | 数量 |
 | --- | ---: |
-| attack | 169 |
+| attack | 170 |
 | capability | 102 |
 | cipher | 42 |
 | component | 61 |
@@ -24,13 +24,13 @@
 | 类型 | 数量 |
 | --- | ---: |
 | defined_by | 62 |
-| has_attack | 169 |
+| has_attack | 170 |
 | has_component | 61 |
 | has_variant | 96 |
 | implemented_by | 24 |
 | mentions | 266 |
 | produces | 5 |
-| reported_in | 169 |
+| reported_in | 170 |
 | supports | 102 |
 | targets | 120 |
 
@@ -47,8 +47,8 @@
 | cipher:ascon | cipher | 30 |
 | cipher:sha3 | cipher | 25 |
 | cipher:aes | cipher | 23 |
+| cipher:warp | cipher | 21 |
 | cipher:craft | cipher | 20 |
-| cipher:warp | cipher | 20 |
 | cipher:trivium | cipher | 20 |
 | cipher:rectangle | cipher | 19 |
 | cipher:des | cipher | 18 |

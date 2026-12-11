@@ -3,7 +3,7 @@
 > 数据来源：CryptArena 公开索引 + Wikipedia 汇总 + 原论文摘要；由 `scripts/build_benchmarks.py` 生成。
 > `verified=true` 表示“出处与指标已记录并交叉核对”，不等于本平台已复现该攻击。
 > 本轮重点核验记录见 `docs/verification-log.md`。
-> 2026-12-11 注：本文件表格仍是 `build_benchmarks.py` 的 curated 快照；SQLite 当前共 **169 条攻击记录、125 条 verified**（含 promoted 表与 2026 新增记录）。完整字段视图见 `docs/kb-report.md`，按算法查询用 `symagent benchmarks`。
+> 2026-12-11 注：本文件表格仍是 `build_benchmarks.py` 的 curated 快照；SQLite 当前共 **170 条攻击记录、126 条 verified**（含 promoted 表与 2026 新增记录）。完整字段视图见 `docs/kb-report.md`，按算法查询用 `symagent benchmarks`。
 
 ## 口径
 

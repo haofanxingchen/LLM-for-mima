@@ -35,6 +35,7 @@
 | GIFT 差分/线性 | CP-SAT + DDT/LAT/PermBits 复核 | 1–7 轮基线 |
 | SIMON 差分 | active-AND CP-SAT | 8 轮 weight=18 |
 | SM4 差分 | DDT + 线性层 CP-SAT | 4 轮 weight=6 |
+| WARP 积分 | 平台 WARP 实现 + 外部 mpt | 10 轮 64 位精确匹配；21 轮 26 位已入库 `balanced_bits` |
 | SPECK 差分 | 精确模加 carry-DP + beam search | ARX 基线 |
 
 ## 4. 下一步

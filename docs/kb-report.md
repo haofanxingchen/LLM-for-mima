@@ -1,6 +1,6 @@
 # 知识库字段完整性报告
 
-> 生成时间：2026-12-11T22:26:36。这是维护视图，不是完整性证明。
+> 生成时间：2026-12-11T23:13:38。这是维护视图，不是完整性证明。
 
 ## 1. 总览
 
@@ -17,17 +17,17 @@
 
 | 字段 | 已填 | 总数 | 覆盖率 |
 | --- | ---: | ---: | ---: |
-| source_slug | 169 | 169 | 100.0% |
-| year | 169 | 169 | 100.0% |
-| rounds | 169 | 169 | 100.0% |
-| model | 169 | 169 | 100.0% |
-| access_model | 47 | 169 | 27.8% |
-| balanced_bits | 5 | 169 | 3.0% |
-| time_log2 | 120 | 169 | 71.0% |
-| data_log2 | 88 | 169 | 52.1% |
-| memory_log2 | 40 | 169 | 23.7% |
-| probability_log2 | 73 | 169 | 43.2% |
-| verified | 125 | 169 | 74.0% |
+| source_slug | 170 | 170 | 100.0% |
+| year | 170 | 170 | 100.0% |
+| rounds | 170 | 170 | 100.0% |
+| model | 170 | 170 | 100.0% |
+| access_model | 48 | 170 | 28.2% |
+| balanced_bits | 6 | 170 | 3.5% |
+| time_log2 | 120 | 170 | 70.6% |
+| data_log2 | 89 | 170 | 52.4% |
+| memory_log2 | 40 | 170 | 23.5% |
+| probability_log2 | 73 | 170 | 42.9% |
+| verified | 126 | 170 | 74.1% |
 | probability_log2（概率类攻击） | 73 | 73 | 100.0% |
 
 > `probability_log2` 只对差分/线性/boomerang 等概率型攻击有意义；积分、立方、biclique、哈希碰撞/原像记录不要求该字段。零相关线性（相关性恒为 0）与神经差分（以准确率/优势衡量）也不在本表的概率分母内。
@@ -71,7 +71,7 @@
 | speck | 10 | 1 | 2/2 | 14 | 11 | 12/12 | 0 | 2 | differential, vector-verify, component-check |
 | tea | 1 | 1 | 5/5 | 1 | 1 | 0/0 | 0 | 1 | vector-verify, component-check |
 | twine | 2 | 3 | 2/2 | 2 | 1 | 0/0 | 0 | 1 | vector-verify, component-check |
-| warp | 1 | 3 | 2/2 | 3 | 2 | 1/1 | 0 | 1 | vector-verify, component-check |
+| warp | 1 | 3 | 2/2 | 4 | 3 | 1/1 | 0 | 1 | vector-verify, component-check |
 | xtea | 1 | 1 | 2/2 | 1 | 1 | 0/0 | 0 | 1 | vector-verify, component-check |
 | alzette | 1 | 1 | 2/2 | 1 | 1 | 1/1 | 0 | 1 | vector-verify, component-check |
 | md5 | 1 | 1 | 2/2 | 4 | 3 | 0/0 | 0 | 1 | vector-verify, component-check |

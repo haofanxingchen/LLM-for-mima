@@ -2633,3 +2633,22 @@ attacks:
   verified: true
   notes: 20-round zero-correlation key recovery on SIMON32/64, data 2^32 known plaintexts, time 2^51.21 encryptions (Table
     2 of ePrint 2026/1897; 11-round ZC distinguisher, rounds 5-15).
+- cipher_slug: warp
+  variant: WARP
+  attack_type: integral
+  model: single-key
+  distinguisher_rounds: 21
+  rounds_broken: null
+  total_rounds: 41
+  time_log2: null
+  data_log2: 127.0
+  memory_log2: null
+  probability_log2: null
+  balanced_bits: 26
+  access_model: CPA
+  source_slug: doi-10-46586-tosc-v2022-i2-92-112
+  year: 2022
+  verified: true
+  notes: '21-round baseline integral distinguisher of WARP (previous best, paper''s improved distinguisher covers 23/25 rounds).
+    Reproduced with mpt checkcube: fixed input bit 0, 26 key-independent output bits, data 2^127. Tool output, not a new attack
+    claim.'
