@@ -778,6 +778,7 @@ docs/related-platforms.md
 ## 12. Git 提交记录（最近）
 
 ```text
+7f08e94 data(kb): cover all ciphers with verified attacks and components
 c7e3208 docs: refresh KB completeness report
 3864b50 docs: record KB expansion commit
 904a247 data(kb): expand verified coverage, add KB completeness report
