@@ -1,6 +1,6 @@
 # 知识库字段完整性报告
 
-> 生成时间：2026-12-11T17:37:09。这是维护视图，不是完整性证明。
+> 生成时间：2026-12-11T17:48:39。这是维护视图，不是完整性证明。
 
 ## 1. 总览
 
@@ -17,17 +17,17 @@
 
 | 字段 | 已填 | 总数 | 覆盖率 |
 | --- | ---: | ---: | ---: |
-| source_slug | 157 | 157 | 100.0% |
-| year | 157 | 157 | 100.0% |
-| rounds | 157 | 157 | 100.0% |
-| model | 157 | 157 | 100.0% |
-| access_model | 30 | 157 | 19.1% |
-| balanced_bits | 0 | 157 | 0.0% |
-| time_log2 | 113 | 157 | 72.0% |
-| data_log2 | 77 | 157 | 49.0% |
-| memory_log2 | 36 | 157 | 22.9% |
-| probability_log2 | 30 | 157 | 19.1% |
-| verified | 113 | 157 | 72.0% |
+| source_slug | 162 | 162 | 100.0% |
+| year | 162 | 162 | 100.0% |
+| rounds | 162 | 162 | 100.0% |
+| model | 162 | 162 | 100.0% |
+| access_model | 35 | 162 | 21.6% |
+| balanced_bits | 1 | 162 | 0.6% |
+| time_log2 | 117 | 162 | 72.2% |
+| data_log2 | 81 | 162 | 50.0% |
+| memory_log2 | 40 | 162 | 24.7% |
+| probability_log2 | 30 | 162 | 18.5% |
+| verified | 118 | 162 | 72.8% |
 | probability_log2（概率类攻击） | 30 | 80 | 37.5% |
 
 > `probability_log2` 只对差分/线性/boomerang 等概率型攻击有意义；积分、立方、biclique、哈希碰撞/原像记录不要求该字段。
@@ -36,9 +36,9 @@
 
 | 对象 | 字段 | 已填 | 总数 |
 | --- | --- | ---: | ---: |
-| papers | year | 266 | 266 |
-| papers | url | 253 | 266 |
-| papers | abstract≥80 | 130 | 266 |
+| papers | year | 268 | 268 |
+| papers | url | 255 | 268 |
+| papers | abstract≥80 | 132 | 268 |
 | standards | url | 44 | 44 |
 | standards | verified | 44 | 44 |
 
@@ -63,7 +63,7 @@
 | present | 2 | 2 | 3/3 | 15 | 14 | 1/9 | 0 | 2 | differential, differential, differential, differential, linear, differential-hull, linear-hull, vector-verify, component-check |
 | prince | 1 | 1 | 3/3 | 1 | 1 | 0/0 | 0 | 1 | vector-verify, component-check |
 | piccolo | 2 | 2 | 2/2 | 3 | 1 | 0/1 | 0 | 1 | vector-verify, component-check |
-| rectangle | 2 | 1 | 2/2 | 1 | 1 | 1/1 | 0 | 1 | vector-verify, component-check |
+| rectangle | 2 | 1 | 2/2 | 2 | 2 | 1/1 | 0 | 1 | vector-verify, component-check |
 | simon | 10 | 1 | 2/2 | 14 | 13 | 10/13 | 0 | 2 | differential, differential-hull, vector-verify, component-check |
 | skinny | 6 | 1 | 5/5 | 8 | 4 | 0/4 | 0 | 1 | vector-verify, component-check |
 | sm4 | 1 | 2 | 2/2 | 7 | 7 | 2/5 | 0 | 4 | differential, differential-hull, vector-verify, component-check |
@@ -74,12 +74,12 @@
 | warp | 1 | 3 | 2/2 | 3 | 2 | 1/1 | 0 | 1 | vector-verify, component-check |
 | xtea | 1 | 1 | 2/2 | 1 | 1 | 0/0 | 0 | 1 | vector-verify, component-check |
 | alzette | 1 | 1 | 2/2 | 1 | 1 | 1/1 | 0 | 1 | vector-verify, component-check |
-| md5 | 1 | 1 | 2/2 | 3 | 2 | 0/0 | 0 | 1 | vector-verify, component-check |
+| md5 | 1 | 1 | 2/2 | 4 | 3 | 0/0 | 0 | 1 | vector-verify, component-check |
 | photon | 1 | 3 | 2/2 | 1 | 1 | 0/0 | 0 | 1 | vector-verify, component-check |
-| sha1 | 1 | 1 | 2/2 | 1 | 1 | 0/0 | 0 | 1 | vector-verify, component-check |
-| sha256 | 2 | 1 | 4/4 | 4 | 1 | 0/0 | 0 | 1 | vector-verify, component-check |
+| sha1 | 1 | 1 | 2/2 | 2 | 2 | 0/0 | 0 | 1 | vector-verify, component-check |
+| sha256 | 2 | 1 | 4/4 | 5 | 2 | 0/0 | 0 | 1 | vector-verify, component-check |
 | sha3 | 6 | 1 | 12/12 | 12 | 10 | 0/0 | 0 | 3 | vector-verify, component-check |
-| sha512 | 3 | 1 | 6/6 | 2 | 2 | 0/1 | 0 | 1 | vector-verify, component-check |
+| sha512 | 3 | 1 | 6/6 | 3 | 3 | 0/1 | 0 | 1 | vector-verify, component-check |
 | sm3 | 1 | 1 | 3/3 | 3 | 1 | 0/1 | 0 | 3 | vector-verify, component-check |
 | gimli | 2 | 1 | 2/2 | 1 | 1 | 0/0 | 0 | 1 | vector-verify, component-check |
 | xoodoo | 1 | 1 | 1/1 | 1 | 1 | 0/0 | 0 | 1 | vector-verify, component-check |

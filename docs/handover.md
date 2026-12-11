@@ -19,8 +19,8 @@ db:   D:\毕设相关\symagent\data\symagent.sqlite3
 
 ciphers        42
 standards      44
-papers         266
-attacks        157（113 verified）
+papers         268
+attacks        162（118 verified）
 code_templates 42
 test_vectors   117
 tasks          122
@@ -29,11 +29,11 @@ verified vectors 117
 
 backends: 5/17 available, 5 implemented
 validate: 0 errors, 0 warnings
-db-audit: integrity=ok fts=673/673 dup_titles=0 indexes=25/25
+db-audit: integrity=ok fts=680/680 dup_titles=0 indexes=25/25
 evidence: 113
 memory: 59 active / 14 retired（result/lesson/decision）
 experiments: 99（57 密码分析 + 42 vector-verify baseline）
-graph: 933 nodes / 1011 edges / 117 isolated（+239 mentions 边，+61 has_component 边，+102 supports 边，+20 implemented_by 边）
+graph: 940 nodes / 1026 edges / 117 isolated（+244 mentions 边，+61 has_component 边，+102 supports 边，+20 implemented_by 边）
 gap flags: stale_literature 1, missing_probability 17, platform_behind_benchmark 5；no_platform_experiment/no_capability/no_standard/no_verified_attack 均为 0
 scorecard: 87.8/100（KB 89.58 / 证据 73.21 / 广度 100 / LLM 核心 100；广度含 baseline）
 agent-eval: all 13/13（offline 8/8 + live 4/4 + blind 1/1；DeepSeek deepseek-chat，2026-12-11）
@@ -57,10 +57,10 @@ chcp 65001
 
 | 子库 | 位置 | 当前 |
 | --- | --- | --- |
-| 文献与方法论 | `kb/literature/` | 266 条；A–K 均有 4+ 条；新增 2023–2026 curated 文献、2024+ 覆盖层、老师 A–K 补充文献、重复别名表和 Crossref/OpenAlex 元数据补全层 |
+| 文献与方法论 | `kb/literature/` | 268 条；A–K 均有 4+ 条；新增 2023–2026 curated 文献、2024+ 覆盖层、老师 A–K 补充文献、重复别名表和 Crossref/OpenAlex 元数据补全层 |
 | 算法与组件参数 | `kb/ciphers/` | 42 个算法、61 个组件、28 个 S 盒条目（含逆表/DDT/LAT/代数次数）、117 组测试向量 |
 | 标准/规范 | `kb/standards/standards.yaml` | 44 条（FIPS/GB/ISO/RFC/3GPP/eSTREAM/设计规范） |
-| 最佳攻击基准 | `kb/benchmarks/collected.yaml` + `promoted.yaml` | 157 条；113 条已核验；42/42 算法至少 1 条核验 |
+| 最佳攻击基准 | `kb/benchmarks/collected.yaml` + `promoted.yaml` | 162 条；118 条已核验；42/42 算法至少 1 条核验；含 4 条 second-preimage |
 | 自动化代码模板 | `kb/code/templates.yaml` | 42 条（新增 sboxU/S-box Analyzer/Boomerang/Automated MITM/Impossible key-recovery/zero/MILP-SPECK/CryptoSMT-Boomerang/SAT 求解器等） |
 | 任务看板 | `kb/tasks.yaml` | 122 项 |
 
@@ -137,16 +137,16 @@ symagent kb-candidates --reject <id> --reason "..."
 
 | 字段 | 覆盖 |
 | --- | ---: |
-| source/year/rounds/model | 157/157 |
-| time_log2 | 113/157 |
-| data_log2 | 77/157 |
-| memory_log2 | 36/157 |
-| probability_log2 | 30/157（概率类攻击 30/80） |
-| access_model | 30/157 |
-| balanced_bits | 0/157 |
-| verified | 113/157 |
-| papers with URL | 253/266 |
-| papers with abstract≥80 | 130/266 |
+| source/year/rounds/model | 162/162 |
+| time_log2 | 117/162 |
+| data_log2 | 81/162 |
+| memory_log2 | 40/162 |
+| probability_log2 | 30/162（概率类攻击 30/80） |
+| access_model | 35/162 |
+| balanced_bits | 1/162 |
+| verified | 118/162 |
+| papers with URL | 255/268 |
+| papers with abstract≥80 | 132/268 |
 | algorithms without verified attack | 0/42 |
 | algorithms without components/standards/experiments/capability | 0/42 |
 
@@ -451,7 +451,7 @@ symagent/
 | `docs/research-gaps.md` | 缺口雷达（`symagent gaps` 生成） |
 | `docs/knowledge-graph-snapshot.md` | 图谱统计快照（`symagent graph --out` 生成） |
 | `docs/plan-coverage.md` | 老师 PDF 任务逐项覆盖对照 |
-| `docs/benchmark-report.md` | 攻击记录汇总（collected + promoted，当前 157 条） |
+| `docs/benchmark-report.md` | 攻击记录汇总（collected + promoted，当前 162 条） |
 | `docs/verification-log.md` | 30+ 条重点攻击核验日志 |
 | `docs/standards.md` | 44 条标准/规范说明 |
 | `docs/sbox-report.md` | 28 个 S 盒逆表/DDT/LAT/DU/非线性度/代数次数 |
@@ -700,7 +700,7 @@ docs/related-platforms.md
   - Hash/置换：MD5、SHA-1、SHA-224/256、SHA-512/224/256、SM3、SHA3-256/384/512、Keccak-256、SHAKE128/256、Gimli、Xoodoo、PHOTON。
 - **S 盒**：9 个 S 盒的逆表/DDT/LAT/DU/非线性度/代数次数；
   - 修正 GIFT、RECTANGLE 的差分均匀性/线性偏差等 S 盒属性。
-- **攻击记录**：157 条，113 条 `verified=true`；42/42 算法至少 1 条核验；
+- **攻击记录**：162 条，118 条 `verified=true`；42/42 算法至少 1 条核验；含 4 条长消息 second-preimage；
   - 重点核验见 `docs/verification-log.md`。
 - **标准**：44 条；GB/T 32907/32905/33133.1 已补官方链接。
 
@@ -728,10 +728,11 @@ docs/related-platforms.md
 ### 质量
 
 - `symagent validate` 当前 0 errors / 0 warnings；KS X 3246 与 eSTREAM Portfolio 已补核对说明；
-- 部分攻击记录来自二级索引，`verified=false` 不能直接写论文结论；157 条中 113 条已核验；
+- 部分攻击记录来自二级索引，`verified=false` 不能直接写论文结论；162 条中 118 条已核验；
 - 知识图谱 117 个孤立文献节点（无攻击出处/标题/摘要算法名）；文献→算法边仍稀疏；
-- 数据字段仍薄：probability_log2 30/157（概率类 30/80）、access_model 30/157、balanced_bits 0/157、memory 36/157、data 77/157、papers abstract 130/266；组件、标准、平台实验与核验攻击覆盖面已补齐（0 个算法缺组件/标准/实验/能力/核验攻击）；
-- 剩余 gap：Gimli 近年文献 1 个；17 个算法仍有概率类记录缺值；5 个算法（PRESENT/GIFT/SM4/SPECK/SIMON）平台搜索轮数仍落后公开结果；积分平衡比特尚未入库；
+- 数据字段仍薄：probability_log2 30/162（概率类 30/80）、access_model 35/162、balanced_bits 1/162、memory 40/162、data 81/162、papers abstract 132/268；组件、标准、平台实验与核验攻击覆盖面已补齐（0 个算法缺组件/标准/实验/能力/核验攻击）；
+- 剩余 gap：Gimli 近年文献 1 个；17 个算法仍有概率类记录缺值；5 个算法（PRESENT/GIFT/SM4/SPECK/SIMON）平台搜索轮数仍落后公开结果；积分平衡比特目前只入库 1 条；
+- 新增 4 条 second-preimage 记录（MD5/SHA-1/SHA-256/SHA-512，长消息攻击）；
 - 老师任务对照与剩余缺口见 `docs/teacher-kb-coverage.md`；S 盒逆表/DDT/LAT/代数次数已覆盖 28 个条目；
 - 上下文包是词法检索 + 结构化查询，不是向量语义检索；
 - 声明契约的文本扫描是否定感知的启发式，仍可能漏检/误检；
@@ -742,7 +743,7 @@ docs/related-platforms.md
 ## 10. 建议的下一步（按优先级）
 
 1. **论文实验章**：用 `docs/llm-research-core.md` 的 RQ1–RQ4/指标/消融，跑“无包 vs 全表 dump vs 包 vs 包+记忆+契约”的对比；agent-eval 作为工程评测，任务重复 3 次报告均值/方差；
-2. **KB 数据补全**：`no_verified_attack`、组件、标准、平台基线实验已清零；下一步重点补 `probability_log2`（概率类 30/80）、`balanced_bits`、`access_model`、data/memory 字段、论文摘要（130/266）和 Gimli 近年文献；
+2. **KB 数据补全**：`no_verified_attack`、组件、标准、平台基线实验已清零；下一步重点补 `probability_log2`（概率类 30/80）、`balanced_bits`（当前 1/162）、`access_model`（35/162）、data/memory 字段、论文摘要（132/268）和 Gimli 近年文献；
 3. **文献抽取升级**：从摘要级升级到 PDF 全文分段；`kb-candidates --promote/--reject` 已可用，下一步加批量审核与去重；
 4. **ARX 精确 SAT/MILP 模型**：在现有模加差分概率 + beam search 基线上做最优搜索；
 5. **MILP 凸包 + OR-Tools**：在已有 CP-SAT 基础上补 MILP 凸包，做 PRESENT/AES 活跃 S 盒；

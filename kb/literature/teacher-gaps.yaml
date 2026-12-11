@@ -100,3 +100,28 @@ papers:
   url: https://doi.org/10.1007/978-3-540-78967-3_16
   status: indexed
   notes: 老师任务分解 A–K 类补充；元数据已按 DOI/ePrint 页面核对。
+- slug: doi-10-1007-s00145-015-9206-4
+  title: New Second-Preimage Attacks on Hash Functions
+  authors: Elena Andreeva, Charles Bouillaguet, Orr Dunkelman, Pierre-Alain Fouque, Jonathan J. Hoch, John Kelsey, Adi Shamir,
+    Sebastien Zimmer
+  year: 2016
+  venue: Journal of Cryptology
+  url: https://doi.org/10.1007/s00145-015-9206-4
+  category: '1.2'
+  subcategory: J
+  abstract: Long-message second-preimage attacks on MD5, SHA-1, SHA-256 and SHA-512 using diamond/herding structures, with
+    offline/online time, memory and message-length tradeoffs.
+  status: indexed
+  notes: 老师任务分解补充；元数据按 DOI/ePrint 页面核对。
+- slug: eprint-2022-720
+  title: A Model Set Method to Search Integral Distinguishers Based on Division Property for Block Ciphers
+  authors: Liu Zhang, Huawei Liu, Zilong Wang
+  year: 2022
+  venue: ePrint 2022/720
+  url: https://eprint.iacr.org/2022/720
+  category: '1.1'
+  subcategory: E
+  abstract: Automatic division-property based integral distinguisher search; finds a 10-round RECTANGLE integral distinguisher
+    with 9 balanced bits.
+  status: indexed
+  notes: 老师任务分解补充；元数据按 DOI/ePrint 页面核对。

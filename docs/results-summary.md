@@ -7,8 +7,8 @@
 
 | 成果 | 证据 | 可写的结论 |
 | --- | --- | --- |
-| 知识库 + 实验数据库 | 42 算法、44 标准、266 文献、157 攻击（113 verified）、61 组件、28 S 盒条目、117 测试向量、42 代码模板、99 实验（42 baseline） | 结构化 KB + 实验证据链可支撑自动分析 |
-| KB 字段核验/维护 | 157/157 source/year/rounds/model；113 verified；probability 30/157（概率类 30/80）；access_model 30/157；balanced_bits 0/157；无核验攻击/无组件/无标准/无实验/无能力算法均为 0 | 可写“KB 可作为可审计研究基础设施”；字段覆盖仍不均，5 个算法平台轮数落后 |
+| 知识库 + 实验数据库 | 42 算法、44 标准、268 文献、162 攻击（118 verified）、61 组件、28 S 盒条目、117 测试向量、42 代码模板、99 实验（42 baseline） | 结构化 KB + 实验证据链可支撑自动分析 |
+| KB 字段核验/维护 | 162/162 source/year/rounds/model；118 verified；probability 30/162（概率类 30/80）；access_model 35/162；balanced_bits 1/162；4 条 second-preimage；无核验攻击/无组件/无标准/无实验/无能力算法均为 0 | 可写“KB 可作为可审计研究基础设施”；字段覆盖仍不均，5 个算法平台轮数落后 |
 | 四后端差分搜索 | SAT/CP-SAT/SMT/MILP 对同一 PRESENT DDT/pLayer 模型 | 同一模型的多编码交叉验证；不同后端可扩展性差异明显 |
 | GIFT-64 差分/线性模型 | CP-SAT + DDT/LAT/PermBits 独立复核；差分 1–5 轮、线性 1–7 轮 optimal | 平台可覆盖第二个 SPN 目标，支持跨算法比较 |
 | GIFT-64 差分聚类下界 | 固定端点枚举不同权重 trail，输出 best vs lower-bound gap | 可做聚类/ hull 的初步实验，但不等同完整 hull |

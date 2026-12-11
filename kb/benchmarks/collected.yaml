@@ -2352,3 +2352,93 @@ attacks:
   notes: 6/12-round Xoodoo-AE key recovery in the nonce-misuse setting; time 2^43.8 from NIST IR 8454 summary of ePrint 2019/447.
     Abstract-level verified 2026-12-11.
   access_model: nonce-misuse
+- cipher_slug: rectangle
+  variant: RECTANGLE-80
+  attack_type: integral
+  model: single-key
+  access_model: CPA
+  balanced_bits: 9
+  distinguisher_rounds: 10
+  rounds_broken: null
+  total_rounds: 25
+  time_log2: null
+  data_log2: null
+  memory_log2: null
+  probability_log2: null
+  source_slug: eprint-2022-720
+  year: 2022
+  verified: true
+  notes: 10-round RECTANGLE-80 integral distinguisher with 9 balanced bits (ePrint 2022/720 abstract). Abstract-level verified
+    2026-12-11.
+- cipher_slug: md5
+  variant: MD5
+  attack_type: second-preimage
+  model: public-message
+  access_model: public
+  balanced_bits: null
+  distinguisher_rounds: null
+  rounds_broken: 64
+  total_rounds: 64
+  time_log2: 73.0
+  data_log2: 55.0
+  memory_log2: 110.0
+  probability_log2: null
+  source_slug: doi-10-1007-s00145-015-9206-4
+  year: 2016
+  verified: true
+  notes: 'Long-message second-preimage (Kelsey-Schneier row): offline 2^71, online 2^73, memory 2^110, message length 2^55
+    blocks. Time stored as online complexity; data stored as message length.'
+- cipher_slug: sha1
+  variant: SHA-1
+  attack_type: second-preimage
+  model: public-message
+  access_model: public
+  balanced_bits: null
+  distinguisher_rounds: null
+  rounds_broken: 80
+  total_rounds: 80
+  time_log2: 105.0
+  data_log2: 55.0
+  memory_log2: 110.0
+  probability_log2: null
+  source_slug: doi-10-1007-s00145-015-9206-4
+  year: 2016
+  verified: true
+  notes: 'Long-message second-preimage (Kelsey-Schneier row): offline 2^87, online 2^105, memory 2^110, message length 2^55
+    blocks. Time stored as online complexity; data stored as message length.'
+- cipher_slug: sha256
+  variant: SHA-256
+  attack_type: second-preimage
+  model: public-message
+  access_model: public
+  balanced_bits: null
+  distinguisher_rounds: null
+  rounds_broken: 64
+  total_rounds: 64
+  time_log2: 138.0
+  data_log2: 118.0
+  memory_log2: 236.0
+  probability_log2: null
+  source_slug: doi-10-1007-s00145-015-9206-4
+  year: 2016
+  verified: true
+  notes: 'Long-message second-preimage (Kelsey-Schneier row): offline 2^136, online 2^138, memory 2^236, message length 2^118
+    blocks. Time stored as online complexity; data stored as message length.'
+- cipher_slug: sha512
+  variant: SHA-512
+  attack_type: second-preimage
+  model: public-message
+  access_model: public
+  balanced_bits: null
+  distinguisher_rounds: null
+  rounds_broken: 80
+  total_rounds: 80
+  time_log2: 394.0
+  data_log2: 118.0
+  memory_log2: 236.0
+  probability_log2: null
+  source_slug: doi-10-1007-s00145-015-9206-4
+  year: 2016
+  verified: true
+  notes: 'Long-message second-preimage (Kelsey-Schneier row): offline 2^264, online 2^394, memory 2^236, message length 2^118
+    blocks. Time stored as online complexity; data stored as message length.'

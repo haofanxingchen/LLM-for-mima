@@ -12,8 +12,8 @@
 | --- | ---: |
 | `ciphers` | 42 |
 | `standards` | 44 |
-| `papers` | 266 |
-| `attacks` | 157 |
+| `papers` | 268 |
+| `attacks` | 162 |
 | `code_templates` | 42 |
 | `experiments` | 99 |
 | `runs` | 193 |
@@ -30,7 +30,7 @@
 
 ## 健康检查
 
-- FTS：673 / 673（ok）
+- FTS：680 / 680（ok）
 - 索引：25 / 25
 - 论文别名：5 / 5 已解析
 - 论文标题重复组：0

@@ -8,9 +8,9 @@
 
 | 子库 | 老师要求 | 当前 KB | 状态 |
 | --- | --- | --- | --- |
-| 子库一：文献与方法论 | 论文、综述、教材；A–K 十一类 | 266 条文献；A–K 均有 4+ 条；支持 ePrint/OpenAlex/Crossref/arXiv/GitHub 采集 | ✅ |
+| 子库一：文献与方法论 | 论文、综述、教材；A–K 十一类 | 268 条文献；A–K 均有 4+ 条；支持 ePrint/OpenAlex/Crossref/arXiv/GitHub 采集 | ✅ |
 | 子库二：算法与组件参数 | 42 个算法；S 盒/线性层/轮常数/密钥编排/测试向量 | 42 个算法、44 条标准、61 个组件、28 个 S 盒条目、117 组测试向量 | ✅/🟡 |
-| 子库三：最佳攻击记录 | 区分器、密钥恢复、Hash 碰撞/原像/第二原像 | 157 条攻击记录、113 条核验、42/42 算法至少 1 条 | ✅/🟡 |
+| 子库三：最佳攻击记录 | 区分器、密钥恢复、Hash 碰撞/原像/第二原像 | 162 条攻击记录、118 条核验、42/42 算法至少 1 条；含 4 条 second-preimage | ✅/🟡 |
 | 子库四：自动化建模与代码 | MILP/SAT/SMT/CP、Hash 模差分、综合工具 | 42 个代码模板/仓库；PRESENT/GIFT/SIMON/SM4/SPECK 有可执行基线 | ✅/🟡 |
 
 ## 2. 任务模块一：文献 A–K
@@ -77,22 +77,22 @@ A–K 重点经典文献（含本轮补入与库内已有）：
 
 | 字段 | 覆盖 |
 | --- | ---: |
-| source_slug / year / rounds / model | 157/157 |
-| time_log2 | 113/157 |
-| data_log2 | 77/157 |
-| memory_log2 | 36/157 |
-| probability_log2 | 30/157（概率类 30/80） |
-| access_model | 30/157 |
-| balanced_bits | 0/157 |
-| verified | 113/157 |
+| source_slug / year / rounds / model | 162/162 |
+| time_log2 | 117/162 |
+| data_log2 | 81/162 |
+| memory_log2 | 40/162 |
+| probability_log2 | 30/162（概率类 30/80） |
+| access_model | 35/162 |
+| balanced_bits | 1/162 |
+| verified | 118/162 |
 
-已有：区分器轮数、攻破轮数/总轮数、攻击类型、单/相关密钥模型、CPA/KPA/CCA 访问模型（30 条已填）、Time/Data/Memory、概率/相关值、出处论文。
+已有：区分器轮数、攻破轮数/总轮数、攻击类型、单/相关密钥模型、CPA/KPA/CCA 访问模型（35 条已填）、Time/Data/Memory、概率/相关值、出处论文；新增 MD5/SHA-1/SHA-256/SHA-512 长消息 second-preimage 记录。
 
 仍缺：
 
-- **积分平衡比特**：`balanced_bits` 列已建立，但尚无可靠的平衡比特数值入库；
-- **CPA/KPA/CCA 访问模型**：列已建立并填了 30 条，其余需从原文补；
-- **Hash 第二原像**：已有 Herding/Dithered 等文献和部分记录，但攻击表覆盖仍少于碰撞/原像；
+- **积分平衡比特**：`balanced_bits` 已入库 1 条（RECTANGLE 10 轮 integral，9 个平衡比特），其余积分/division 记录待补；
+- **CPA/KPA/CCA 访问模型**：列已填 35 条，其余需从原文补；
+- **Hash 第二原像**：已有 4 条长消息记录，但短消息/专用第二原像记录仍少；
 - **概率字段**：17 个算法仍有概率类记录缺值。
 
 ## 5. 任务模块四：自动化建模与代码
