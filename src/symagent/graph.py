@@ -29,6 +29,22 @@ import yaml
 from .config import KB_DIR
 from .db import jload, query
 
+# A probability/correlation field is only meaningful for differential-like
+# distinguishers.  Requiring it on integral, cube, biclique or hash-collision
+# records would manufacture missing data rather than measure it.
+PROBABILITY_ATTACK_TYPES = (
+    "differential",
+    "linear",
+    "differential-linear",
+    "boomerang",
+    "rectangle",
+    "truncated-differential",
+    "improbable-differential",
+    "zero-correlation-linear",
+    "neural-differential",
+    "differential-mitm",
+)
+
 NODE_TYPES = (
     "cipher",
     "variant",
@@ -593,6 +609,7 @@ def gaps(conn: sqlite3.Connection, cipher: Optional[str] = None) -> Dict[str, An
     if cipher:
         cipher_rows = [r for r in cipher_rows if str(r["slug"]).lower() == str(cipher).lower()]
 
+    probability_types = ",".join("?" for _ in PROBABILITY_ATTACK_TYPES)
     attack_stats = {
         str(r["cipher_slug"]): dict(r)
         for r in query(
@@ -602,8 +619,11 @@ def gaps(conn: sqlite3.Connection, cipher: Optional[str] = None) -> Dict[str, An
             "MAX(CASE WHEN verified=1 THEN COALESCE(rounds_broken, distinguisher_rounds) END) AS best_rounds, "
             "MAX(CASE WHEN verified=1 THEN year END) AS latest_year, "
             "SUM(CASE WHEN probability_log2 IS NOT NULL THEN 1 ELSE 0 END) AS probability_filled, "
+            f"SUM(CASE WHEN attack_type IN ({probability_types}) THEN 1 ELSE 0 END) AS probability_expected, "
+            f"SUM(CASE WHEN attack_type IN ({probability_types}) AND probability_log2 IS NOT NULL THEN 1 ELSE 0 END) AS probability_relevant_filled, "
             "SUM(CASE WHEN rounds_broken IS NULL AND distinguisher_rounds IS NULL THEN 1 ELSE 0 END) AS missing_rounds "
             "FROM attacks GROUP BY cipher_slug",
+            PROBABILITY_ATTACK_TYPES * 2,
         )
     }
     attack_by_type: Dict[str, Dict[str, Dict[str, Any]]] = defaultdict(dict)
@@ -703,10 +723,12 @@ def gaps(conn: sqlite3.Connection, cipher: Optional[str] = None) -> Dict[str, An
                 continue
         if experiments and last_exp and last_exp < recent_cutoff:
             flags.append({"id": "stale_experiment", "weight": 1, "message": "最近 180 天没有新实验"})
-        if total_attacks and int(attacks.get("probability_filled") or 0) < total_attacks:
+        probability_expected = int(attacks.get("probability_expected") or 0)
+        probability_filled = int(attacks.get("probability_relevant_filled") or 0)
+        if probability_expected and probability_filled < probability_expected:
             flags.append({
                 "id": "missing_probability", "weight": 1,
-                "message": f"概率/相关字段仅 {int(attacks.get('probability_filled') or 0)}/{total_attacks}",
+                "message": f"概率/相关字段仅 {probability_filled}/{probability_expected}（概率类攻击）",
             })
         if int(attacks.get("missing_rounds") or 0) > 0:
             flags.append({"id": "missing_rounds", "weight": 1, "message": "有攻击记录缺少轮数"})

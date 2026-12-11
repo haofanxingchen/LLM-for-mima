@@ -25,7 +25,15 @@ variants:
   block_bits: 128
   key_bits: 256
   rounds: 40
-components: []
+components:
+- kind: arx-round
+  name: SPARX A-step and linear layers
+  source: SPARX specification (ASIACRYPT 2016)
+  spec:
+    word_bits: 16
+    a_step: left=rol(left,9)+right; right=rol(right,2)^left
+    l2: tmp=rol(s0^s1,8); s2^=s0^tmp; s3^=s1^tmp; swap(s0,s2); swap(s1,s3)
+    l4: tmp=rol(s0^s1^s2^s3,8); s4^=s2^tmp; s5^=s1^tmp; s6^=s0^tmp; s7^=s3^tmp; swap halves
 test_vectors:
 - variant: SPARX-64/128
   key_hex: 00112233445566778899aabbccddeeff

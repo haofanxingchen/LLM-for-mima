@@ -9,8 +9,7 @@ cipher:
   year: 1995
   standard: FIPS-180-4
   verified: true
-  description: 160 比特摘要的 Hash 函数，80 步压缩函数。2017 年 SHAttered 给出首个公开的 完整 SHA-1 碰撞，时间约
-    2^63.1，是 Hash 碰撞攻击的重要里程碑。
+  description: 160 比特摘要的 Hash 函数，80 步压缩函数。2017 年 SHAttered 给出首个公开的 完整 SHA-1 碰撞，时间约 2^63.1，是 Hash 碰撞攻击的重要里程碑。
   spec:
     digest_bits: 160
     block_bits: 512
@@ -22,7 +21,29 @@ variants:
   block_bits: 512
   key_bits: 0
   rounds: 80
-components: []
+components:
+- kind: compression
+  name: SHA-1 compression function
+  source: FIPS 180-4
+  spec:
+    steps: 80
+    word_bits: 32
+    iv:
+    - 1732584193
+    - 4023233417
+    - 2562383102
+    - 271733878
+    - 3285377520
+    constants:
+    - 1518500249
+    - 1859775393
+    - 2400959708
+    - 3395469782
+    functions:
+    - Ch(x,y,z)
+    - Parity(x,y,z)
+    - Maj(x,y,z)
+    - Ch(x,y,z)
 test_vectors:
 - variant: SHA-1
   key_hex: ''

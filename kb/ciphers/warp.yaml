@@ -17,7 +17,160 @@ variants:
   block_bits: 128
   key_bits: 128
   rounds: 41
-components: []
+components:
+- kind: sbox
+  name: WARP S-box
+  source: WARP specification (SAC 2020)
+  spec:
+    bits: 4
+    table:
+    - 12
+    - 10
+    - 13
+    - 3
+    - 14
+    - 11
+    - 15
+    - 7
+    - 8
+    - 9
+    - 1
+    - 5
+    - 0
+    - 2
+    - 4
+    - 6
+  properties:
+    differential_uniformity: 4
+    max_linear_bias: 1.0
+    nonlinearity: 0.0
+- kind: permutation
+  name: WARP bit permutation
+  source: WARP specification
+  spec:
+    bits: 128
+    table:
+    - 31
+    - 6
+    - 29
+    - 14
+    - 1
+    - 12
+    - 21
+    - 8
+    - 27
+    - 2
+    - 3
+    - 0
+    - 25
+    - 4
+    - 23
+    - 10
+    - 15
+    - 22
+    - 13
+    - 30
+    - 17
+    - 28
+    - 5
+    - 24
+    - 11
+    - 18
+    - 19
+    - 16
+    - 9
+    - 20
+    - 7
+    - 26
+- kind: constant
+  name: WARP round constants
+  source: WARP specification
+  spec:
+    RC0:
+    - 0
+    - 0
+    - 1
+    - 3
+    - 7
+    - 15
+    - 15
+    - 15
+    - 14
+    - 13
+    - 10
+    - 5
+    - 10
+    - 5
+    - 11
+    - 6
+    - 12
+    - 9
+    - 3
+    - 6
+    - 13
+    - 11
+    - 7
+    - 14
+    - 13
+    - 11
+    - 6
+    - 13
+    - 10
+    - 4
+    - 9
+    - 2
+    - 4
+    - 9
+    - 3
+    - 7
+    - 14
+    - 12
+    - 8
+    - 1
+    - 2
+    RC1:
+    - 4
+    - 12
+    - 12
+    - 12
+    - 12
+    - 12
+    - 8
+    - 4
+    - 8
+    - 4
+    - 8
+    - 4
+    - 12
+    - 8
+    - 0
+    - 4
+    - 12
+    - 8
+    - 4
+    - 12
+    - 12
+    - 8
+    - 4
+    - 12
+    - 8
+    - 4
+    - 8
+    - 0
+    - 4
+    - 8
+    - 0
+    - 4
+    - 12
+    - 12
+    - 8
+    - 0
+    - 0
+    - 4
+    - 8
+    - 4
+    - 12
+    rounds: 41
 test_vectors:
 - variant: WARP-128
   key_hex: 0123456789abcdeffedcba9876543210

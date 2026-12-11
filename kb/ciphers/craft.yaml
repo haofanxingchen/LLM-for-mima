@@ -17,7 +17,126 @@ variants:
   block_bits: 64
   key_bits: 128
   rounds: 32
-components: []
+components:
+- kind: sbox
+  name: CRAFT S-box
+  source: CRAFT specification (Beierle et al., ToSC 2019)
+  spec:
+    bits: 4
+    table:
+    - 12
+    - 10
+    - 13
+    - 3
+    - 14
+    - 11
+    - 15
+    - 7
+    - 8
+    - 9
+    - 1
+    - 5
+    - 0
+    - 2
+    - 4
+    - 6
+  properties:
+    differential_uniformity: 4
+    max_linear_bias: 1.0
+    nonlinearity: 0.0
+- kind: permutation
+  name: CRAFT nibble permutation P
+  source: CRAFT specification
+  spec:
+    bits: 64
+    nibbles: 16
+    table:
+    - 15
+    - 12
+    - 13
+    - 14
+    - 10
+    - 9
+    - 8
+    - 11
+    - 6
+    - 5
+    - 4
+    - 7
+    - 1
+    - 2
+    - 3
+    - 0
+- kind: constant
+  name: CRAFT round constants
+  source: CRAFT specification
+  spec:
+    RC3:
+    - 1
+    - 4
+    - 2
+    - 5
+    - 6
+    - 7
+    - 3
+    - 1
+    - 4
+    - 2
+    - 5
+    - 6
+    - 7
+    - 3
+    - 1
+    - 4
+    - 2
+    - 5
+    - 6
+    - 7
+    - 3
+    - 1
+    - 4
+    - 2
+    - 5
+    - 6
+    - 7
+    - 3
+    - 1
+    - 4
+    - 2
+    - 5
+    RC4:
+    - 1
+    - 8
+    - 4
+    - 2
+    - 9
+    - 12
+    - 6
+    - 11
+    - 5
+    - 10
+    - 13
+    - 14
+    - 15
+    - 7
+    - 3
+    - 1
+    - 8
+    - 4
+    - 2
+    - 9
+    - 12
+    - 6
+    - 11
+    - 5
+    - 10
+    - 13
+    - 14
+    - 15
+    - 7
+    - 3
+    - 1
+    - 8
 test_vectors:
 - variant: CRAFT-64/128
   key_hex: 27a6781a43f364bc916708d5fbb5aefe

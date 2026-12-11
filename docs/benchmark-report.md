@@ -3,7 +3,7 @@
 > 数据来源：CryptArena 公开索引 + Wikipedia 汇总 + 原论文摘要；由 `scripts/build_benchmarks.py` 生成。
 > `verified=true` 表示“出处与指标已记录并交叉核对”，不等于本平台已复现该攻击。
 > 本轮重点核验记录见 `docs/verification-log.md`。
-> 2026-12-11 注：新增 `kb/benchmarks/promoted.yaml` 与摘要级核验记录，数据库当前共 142 条攻击记录、98 条 verified；本报告表格仍以原始 `build_benchmarks.py` 输入为主，尚未合并 promoted 表。
+> 2026-12-11 注：新增 `kb/benchmarks/promoted.yaml`、摘要级核验记录与 15 条新核验攻击，数据库当前共 157 条攻击记录、113 条 verified；本报告表格仍以原始 `build_benchmarks.py` 输入为主，尚未合并 promoted 表。
 
 ## 口径
 

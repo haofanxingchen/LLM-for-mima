@@ -8,9 +8,9 @@
 
 | 模块 | 要求 | 当前 | 状态 |
 | --- | --- | --- | --- |
-| 子库一：文献与方法论 | A–K 类文献、综述、教材 | 230 条文献/来源，A–K 全部有条目；支持 user/inbox/github | ✅/🟡 |
+| 子库一：文献与方法论 | A–K 类文献、综述、教材 | 243 条文献/来源，A–K 全部有条目；支持 user/inbox/github | ✅/🟡 |
 | 子库二：算法与组件参数 | 四类算法规范 + S 盒/线性层/测试向量 | 42 个算法档案、38 条标准/规范 | ✅/🟡 |
-| 子库三：最佳攻击基准 | 区分器、密钥恢复、Hash 攻击表 | 142 条攻击记录、98 条已核验 | ✅/🟡 |
+| 子库三：最佳攻击基准 | 区分器、密钥恢复、Hash 攻击表 | 157 条攻击记录、113 条已核验，42/42 算法至少 1 条 | ✅ |
 | 子库四：自动化建模与代码 | MILP/SAT/SMT/CP 模板与仓库 | PRESENT SAT/CP-SAT/MILP + 线性 CP-SAT；GIFT 差分/线性；SIMON active-AND；SM4 DDT+线性层；SPECK ARX 基线 | ✅/🟡 |
 | 平台工程 | 数据库、检索、实验流水线、面板、智能体 | 全部可运行 | ✅ |
 | 标准文档库 | FIPS/GB/ISO/RFC/设计规范 | 38 条，部分链接待补 | ✅/🟡 |
@@ -110,14 +110,14 @@
 
 | 要求 | 当前 | 状态 |
 | --- | --- | --- |
-| 区分器轮数 | 142 条记录中部分有 | ✅/🟡 |
+| 区分器轮数 | 157 条记录中部分有 | ✅/🟡 |
 | 概率/线性相关/积分平衡比特 | 22 条有概率/相关；积分平衡比特未填 | 🟡 |
 | 单/相关密钥、CPA/KPA/CCA | 模型字段有；CPA/KPA/CCA 细化不足 | 🟡 |
 | 密钥恢复 Time/Data/Memory | 多数有；部分为 null | ✅/🟡 |
 | Hash 碰撞/原像/第二原像 | 碰撞/原像有；第二原像少 | 🟡 |
 | 出处 | 每條有 source_slug；部分为索引待核 | ✅/🟡 |
 
-**最明显的缺口**：`probability_log2` 只填了 22/136；积分平衡比特、第二原像、CPA/KPA/CCA 细分需要继续补。
+**最明显的缺口**：`probability_log2` 只填了 25/157（概率类攻击 25/80）；积分平衡比特、第二原像、CPA/KPA/CCA 细分需要继续补。
 
 ## 5. 模块四：自动化建模与代码
 
@@ -162,7 +162,7 @@
 | 研究记忆 | `research_memory` 表 + `memory-sync` + agent 检索 | ✅ |
 | 声明契约 | 复核/证据/基准/novelty/复现/越界文本检查 | ✅ |
 | 文献抽取 | 摘要→候选→`candidates.yaml`，人工核验后入库；自动标记 attacks 重复 | ✅ 10 条（5 promoted/verified / 5 duplicate） |
-| 研究评分卡 | `scorecard.py`：KB/证据/广度/LLM 核心四维 | ✅ 70.63/100 |
+| 研究评分卡 | `scorecard.py`：KB/证据/广度/LLM 核心四维 | ✅ 73.3/100 |
 | 差分挑战 | `game.py` + `game_controller.py`：differential/TKR/IND-CPA，GIFT/PRESENT/SPECK | ✅ 4 轮已知特征 won；controller 独立进程 |
 | 上下文消融 | `ablation.py`：baseline/dump/pack/pack_memory/pack_memory_contract | ✅ 10 任务×3 次：22/21/27/27/30 of 30 |
 
@@ -171,7 +171,7 @@
 1. **测试向量批量补全**：每个算法 2–3 组，先补 PDF 列出的 42 个算法；
 2. **S 盒逆表/DDT/LAT/代数次数批量计算**：写一个通用脚本，输出到 `components`；
 3. **MILP 凸包脚本 + ARX 精确 SAT/MILP 模型**：在已完成的 SAT/CP-SAT/线性搜索基础上继续扩；
-4. **概率/相关/积分平衡比特**：继续补 `probability_log2`，至少覆盖高频算法；
+4. **概率/相关/积分平衡比特**：继续补 `probability_log2`（概率类 25/80），至少覆盖高频算法；
 5. **标准官方链接**：GB/ISO/LEA 的稳定 URL；
 6. **在线智能体实测**：配置 LLM Key，跑一次“查 KB → 跑实验 → 写报告”的端到端演示。
 

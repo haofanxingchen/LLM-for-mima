@@ -165,6 +165,90 @@ def enrich_from_crossref(conn=None, limit: int = 20, dry_run: bool = True) -> Di
     }
 
 
+def _openalex_abstract_for_row(row: Dict[str, Any]) -> str:
+    """Return an OpenAlex abstract for one DB row, or an empty string."""
+    url = str(row.get("url") or "")
+    if "doi.org/" in url:
+        doi = url.split("doi.org/", 1)[1].strip()
+        try:
+            resp = requests.get(
+                f"https://api.openalex.org/works/https://doi.org/{doi}",
+                params={"mailto": os.environ.get("OPENALEX_MAILTO", "symagent@example.org")},
+                headers=HEADERS,
+                timeout=40,
+            )
+            if resp.status_code == 200:
+                abstract = _openalex_abstract(resp.json().get("abstract_inverted_index"))
+                if len(abstract) >= 80:
+                    return abstract
+        except Exception:
+            pass
+    title = str(row.get("title") or "")
+    wanted = _norm_title(title)
+    try:
+        entries = search_openalex(title, limit=5)
+    except Exception:
+        return ""
+    for entry in entries:
+        if _norm_title(str(entry.get("title") or "")) != wanted:
+            continue
+        abstract = str(entry.get("abstract") or "")
+        if len(abstract) >= 80:
+            return abstract
+    return ""
+
+
+def enrich_from_openalex(conn=None, limit: int = 50, dry_run: bool = True) -> Dict[str, Any]:
+    """Fill missing paper abstracts from OpenAlex (DOI first, then exact title).
+
+    Like the Crossref pass, this writes only ``enrichment.yaml``; the primary
+    literature YAML files stay untouched.  OpenAlex abstracts are metadata,
+    not a claim that the paper's numbers have been reproduced.
+    """
+    from .db import init_db, query
+
+    owned = conn is None
+    conn = conn or init_db()
+    rows = query(
+        conn,
+        "SELECT slug,title,url,abstract,authors,venue,year FROM papers "
+        "WHERE (abstract IS NULL OR abstract='') AND status <> 'draft' "
+        "ORDER BY CASE status WHEN 'seed' THEN 0 ELSE 1 END, slug LIMIT ?",
+        (max(1, int(limit)),),
+    )
+    existing = {str(item["slug"]): dict(item) for item in _load_enrichment()}
+    updates: List[Dict[str, Any]] = []
+    errors: List[Dict[str, str]] = []
+    skipped: List[str] = []
+    for row in rows:
+        try:
+            abstract = _openalex_abstract_for_row(dict(row))
+        except Exception as exc:
+            errors.append({"slug": str(row["slug"]), "error": str(exc)})
+            continue
+        if not abstract:
+            skipped.append(str(row["slug"]))
+            continue
+        item = existing.setdefault(str(row["slug"]), {"slug": str(row["slug"])})
+        item["abstract"] = abstract[:1500]
+        updates.append({"slug": row["slug"], "fields": ["abstract"], "title": row["title"]})
+    if updates and not dry_run:
+        _write_enrichment(sorted(existing.values(), key=lambda x: str(x["slug"])))
+    if owned:
+        conn.close()
+    return {
+        "ok": not errors,
+        "dry_run": dry_run,
+        "checked": len(rows),
+        "matched": len(rows) - len(skipped) - len(errors),
+        "updated": len(updates),
+        "skipped": skipped,
+        "errors": errors,
+        "updates": updates,
+        "path": str(ENRICHMENT_PATH),
+    }
+
+
 def add_paper(
     title: str,
     authors: str = "",

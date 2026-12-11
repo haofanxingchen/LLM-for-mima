@@ -88,6 +88,23 @@ def cmd_paper_enrich(args: argparse.Namespace) -> int:
     return 0 if report.get("ok") else 2
 
 
+def cmd_paper_abstracts(args: argparse.Namespace) -> int:
+    report = literature.enrich_from_openalex(
+        limit=args.limit,
+        dry_run=not args.apply,
+    )
+    print(json.dumps(report, ensure_ascii=False, indent=2))
+    for err in report.get("errors", []):
+        print(f"[warn] {err['slug']}: {err['error']}", file=sys.stderr)
+    if args.ingest:
+        if not args.apply:
+            print("dry-run 不导入；加 --apply 后再 --ingest")
+            return 2
+        stats = kb.ingest_all(_conn())
+        print(f"已导入：{stats.get('papers', 0)} 条文献")
+    return 0 if report.get("ok") else 2
+
+
 def cmd_paper_promote(args: argparse.Namespace) -> int:
     try:
         entry = literature.promote_paper(
@@ -2098,6 +2115,12 @@ def build_parser() -> argparse.ArgumentParser:
     pe.add_argument("--apply", action="store_true", help="写入 enrichment.yaml；缺省只 dry-run")
     pe.add_argument("--ingest", action="store_true", help="写入后立即导入数据库")
     pe.set_defaults(func=cmd_paper_enrich)
+
+    pab = sub.add_parser("paper-abstracts", help="从 OpenAlex 补全缺失的论文摘要")
+    pab.add_argument("--limit", type=int, default=50)
+    pab.add_argument("--apply", action="store_true", help="写入 enrichment.yaml；缺省只 dry-run")
+    pab.add_argument("--ingest", action="store_true", help="写入后立即导入数据库")
+    pab.set_defaults(func=cmd_paper_abstracts)
 
     pp = sub.add_parser("paper-promote", help="把 inbox/github 草稿提升到 user.yaml 并分类")
     pp.add_argument("--slug", required=True)

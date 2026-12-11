@@ -24,7 +24,44 @@ variants:
   block_bits: 0
   key_bits: 128
   rounds: 256
-components: []
+components:
+- kind: lfsr
+  name: Grain-128AEADv2 LFSR/NFSR feedback
+  source: Grain-128AEADv2 specification
+  spec:
+    lfsr_bits: 128
+    nfsr_bits: 128
+    lfsr_taps:
+    - 0
+    - 7
+    - 38
+    - 70
+    - 81
+    - 96
+    nfsr_taps:
+    - 0
+    - 26
+    - 56
+    - 91
+    - 96
+    nfsr_quadratic_taps:
+    - - 84
+      - 68
+    - - 67
+      - 3
+    - - 65
+      - 61
+    - - 59
+      - 27
+    - - 48
+      - 40
+    - - 18
+      - 17
+    - - 13
+      - 11
+    init_clocks: 320
+    tag_bits: 64
+    note: AEADv2 uses 320 initialization clocks and a 64-bit authentication accumulator.
 test_vectors:
 - variant: Grain-128AEADv2
   key_hex: '00000000000000000000000000000000'

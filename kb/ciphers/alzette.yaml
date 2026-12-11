@@ -17,7 +17,26 @@ variants:
   block_bits: 64
   key_bits: 32
   rounds: 4
-components: []
+components:
+- kind: arx-box
+  name: Alzette 4-round ARX box
+  source: Beierle et al., Alzette (ePrint 2019/1378), Algorithm 2.4
+  spec:
+    block_bits: 64
+    words: 2
+    word_bits: 32
+    rounds: 4
+    rotation_pairs:
+    - - 31
+      - 24
+    - - 17
+      - 17
+    - - 0
+      - 31
+    - - 24
+      - 16
+    round: x = x + ror(y, r_y); y = y xor ror(x, r_x); x = x xor c
+    constant_bits: 32
 test_vectors:
 - variant: Alzette-A_c
   key_hex: b7e15162

@@ -1,12 +1,12 @@
 # SymAgent 研究就绪度评分卡
 
-> 生成时间：2026-12-11T15:49:18。这是平台工程就绪度，不是密码安全性或攻击能力指标。
+> 生成时间：2026-12-11T16:37:54。这是平台工程就绪度，不是密码安全性或攻击能力指标。
 
-## 总分：70.63 / 100
+## 总分：73.3 / 100
 
 | 维度 | 权重 | 分数 |
 | --- | ---: | ---: |
-| kb | 40% | 72.86 |
+| kb | 40% | 79.52 |
 | evidence | 30% | 73.21 |
 | breadth | 20% | 47.62 |
 | autonomy | 10% | 100.0 |
@@ -17,11 +17,11 @@
 | --- | ---: |
 | 算法 | 42 |
 | 标准 | 38 |
-| 文献 | 230 |
-| 攻击记录 | 142 |
+| 文献 | 243 |
+| 攻击记录 | 157 |
 | 测试向量 | 112 |
 | 有标准的算法 | 36 |
-| 有已核验攻击的算法 | 28 |
+| 有已核验攻击的算法 | 42 |
 | 有实现能力的算法 | 5 |
 | 待核验抽取候选 | 0 |
 
@@ -49,7 +49,7 @@
 | vector_verified | 100.0 |
 | cipher_has_vector | 100.0 |
 | cipher_has_standard | 85.71 |
-| cipher_has_verified_attack | 66.67 |
+| cipher_has_verified_attack | 100.0 |
 | cipher_has_capability | 11.9 |
 
 ### evidence_parts
@@ -88,11 +88,11 @@
 
 | 算法 | 分数 | 主要缺口 |
 | --- | ---: | --- |
-| camellia | 9 | no_verified_attack, no_platform_experiment, missing_probability, stale_literature, no_capability |
-| alzette | 8 | no_verified_attack, no_platform_experiment, stale_literature, no_capability |
-| gimli | 8 | no_verified_attack, no_platform_experiment, stale_literature, no_capability |
-| led | 8 | no_verified_attack, no_platform_experiment, stale_literature, no_capability |
-| midori | 8 | no_verified_attack, no_platform_experiment, stale_literature, no_capability |
-| photon | 8 | no_verified_attack, no_platform_experiment, stale_literature, no_capability |
-| prince | 8 | no_verified_attack, no_platform_experiment, stale_literature, no_capability |
-| rectangle | 8 | no_verified_attack, no_platform_experiment, stale_literature, no_capability |
+| chacha20 | 6 | no_platform_experiment, missing_probability, stale_literature, no_capability |
+| cham | 6 | no_platform_experiment, missing_probability, no_standard, no_capability |
+| craft | 6 | no_platform_experiment, missing_probability, no_standard, no_capability |
+| des | 6 | no_platform_experiment, missing_probability, stale_literature, no_capability |
+| grain-128aead | 6 | no_platform_experiment, no_standard, stale_literature, no_capability |
+| lblock | 6 | no_platform_experiment, no_standard, stale_literature, no_capability |
+| lea | 6 | no_platform_experiment, missing_probability, stale_literature, no_capability |
+| led | 6 | no_platform_experiment, missing_probability, stale_literature, no_capability |

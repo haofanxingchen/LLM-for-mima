@@ -25,26 +25,36 @@ variants:
   block_bits: 128
   key_bits: 256
   rounds: 96
-components: []
+components:
+- kind: arx-round
+  name: CHAM 4-branch ARX round
+  source: CHAM specification (Kwon et al., WISA 2014)
+  spec:
+    words: 4
+    word_bits: 16 (64-bit block) / 32 (128-bit block)
+    rotations:
+    - 1
+    - 8
+    round: 'even i: rol(((x0^i)+(rol(x1,1)^rk)) mod 2^w, 8); odd i: rol(((x0^i)+(rol(x1,8)^rk)) mod 2^w, 1)'
 test_vectors:
 - variant: CHAM-64/128
-  key_hex: "000102030405060708090a0b0c0d0e0f"
-  plaintext_hex: "0011223344556677"
-  ciphertext_hex: "3c45bc63fadc4ebf"
-  source: "CHAM design paper / CASCADA test vector"
+  key_hex: 000102030405060708090a0b0c0d0e0f
+  plaintext_hex: '0011223344556677'
+  ciphertext_hex: 3c45bc63fadc4ebf
+  source: CHAM design paper / CASCADA test vector
   verified: true
-  notes: "原始 80 轮版本；字按 little-endian 打包。"
+  notes: 原始 80 轮版本；字按 little-endian 打包。
 - variant: CHAM-128/128
-  key_hex: "000102030405060708090a0b0c0d0e0f"
-  plaintext_hex: "00112233445566778899aabbccddeeff"
-  ciphertext_hex: "346074c3c50057b532ec648df7329348"
-  source: "CHAM design paper / CASCADA test vector"
+  key_hex: 000102030405060708090a0b0c0d0e0f
+  plaintext_hex: 00112233445566778899aabbccddeeff
+  ciphertext_hex: 346074c3c50057b532ec648df7329348
+  source: CHAM design paper / CASCADA test vector
   verified: true
-  notes: "原始 80 轮版本。"
+  notes: 原始 80 轮版本。
 - variant: CHAM-128/256
-  key_hex: "000102030405060708090a0b0c0d0e0ff0f1f2f3f4f5f6f7f8f9fafbfcfdfeff"
-  plaintext_hex: "00112233445566778899aabbccddeeff"
-  ciphertext_hex: "a0c899a85cd529c9380d67abc87a4f0c"
-  source: "CHAM design paper / CASCADA test vector"
+  key_hex: 000102030405060708090a0b0c0d0e0ff0f1f2f3f4f5f6f7f8f9fafbfcfdfeff
+  plaintext_hex: 00112233445566778899aabbccddeeff
+  ciphertext_hex: a0c899a85cd529c9380d67abc87a4f0c
+  source: CHAM design paper / CASCADA test vector
   verified: true
-  notes: "原始 96 轮版本。"
+  notes: 原始 96 轮版本。

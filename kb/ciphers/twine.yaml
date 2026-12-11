@@ -21,19 +21,110 @@ variants:
   block_bits: 64
   key_bits: 128
   rounds: 36
-components: []
+components:
+- kind: sbox
+  name: TWINE S-box
+  source: TWINE specification (SAC 2012)
+  spec:
+    bits: 4
+    table:
+    - 12
+    - 0
+    - 15
+    - 10
+    - 2
+    - 11
+    - 9
+    - 5
+    - 8
+    - 3
+    - 13
+    - 7
+    - 1
+    - 14
+    - 6
+    - 4
+  properties:
+    differential_uniformity: 4
+    max_linear_bias: 1.0
+    nonlinearity: 0.0
+- kind: permutation
+  name: TWINE nibble shuffle
+  source: TWINE specification
+  spec:
+    bits: 64
+    nibbles: 16
+    table:
+    - 5
+    - 0
+    - 1
+    - 4
+    - 7
+    - 12
+    - 3
+    - 8
+    - 13
+    - 6
+    - 9
+    - 2
+    - 15
+    - 10
+    - 11
+    - 14
+- kind: constant
+  name: TWINE round constants
+  source: TWINE specification
+  spec:
+    round_constants:
+    - 1
+    - 2
+    - 4
+    - 8
+    - 16
+    - 32
+    - 3
+    - 6
+    - 12
+    - 24
+    - 48
+    - 35
+    - 5
+    - 10
+    - 20
+    - 40
+    - 19
+    - 38
+    - 15
+    - 30
+    - 60
+    - 59
+    - 53
+    - 41
+    - 17
+    - 34
+    - 7
+    - 14
+    - 28
+    - 56
+    - 51
+    - 37
+    - 9
+    - 18
+    - 36
+    - 11
+    rounds: 36
 test_vectors:
 - variant: TWINE-80
-  key_hex: "00112233445566778899"
-  plaintext_hex: "0123456789abcdef"
-  ciphertext_hex: "7c1f0f80b1df9c28"
-  source: "TWINE SAC 2012 Table 11"
+  key_hex: 00112233445566778899
+  plaintext_hex: 0123456789abcdef
+  ciphertext_hex: 7c1f0f80b1df9c28
+  source: TWINE SAC 2012 Table 11
   verified: true
-  notes: "TWINE-80 官方测试向量。"
+  notes: TWINE-80 官方测试向量。
 - variant: TWINE-128
-  key_hex: "00112233445566778899aabbccddeeff"
-  plaintext_hex: "0123456789abcdef"
-  ciphertext_hex: "979ff9b379b5a9b8"
-  source: "TWINE SAC 2012 Table 11"
+  key_hex: 00112233445566778899aabbccddeeff
+  plaintext_hex: 0123456789abcdef
+  ciphertext_hex: 979ff9b379b5a9b8
+  source: TWINE SAC 2012 Table 11
   verified: true
-  notes: "TWINE-128 官方测试向量。"
+  notes: TWINE-128 官方测试向量。

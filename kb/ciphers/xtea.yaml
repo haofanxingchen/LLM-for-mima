@@ -17,17 +17,25 @@ variants:
   block_bits: 64
   key_bits: 128
   rounds: 64
-components: []
+components:
+- kind: arx-round
+  name: XTEA round function
+  source: XTEA specification (Wheeler and Needham, 1997)
+  spec:
+    delta: 2654435769
+    rounds: 64
+    word_bits: 32
+    round: v0 += (((v1<<4)^(v1>>5))+v1) ^ (sum+k[sum&3]); sum+=delta; v1 += (((v0<<4)^(v0>>5))+v0) ^ (sum+k[(sum>>11)&3])
 test_vectors:
-  - variant: XTEA
-    key_hex: "00000000000000000000000000000000"
-    plaintext_hex: "0000000000000000"
-    ciphertext_hex: "dee9d4d8f7131ed9"
-    source: "published reference vector (Crypto++ tea.txt / Klockstone)"
-    verified: true
-  - variant: XTEA
-    key_hex: "0123456789abcdef0123456789abcdef"
-    plaintext_hex: "0123456789abcdef"
-    ciphertext_hex: "27e795e076b2b537"
-    source: "published pattern vector (Hawkynt Cipher test suite)"
-    verified: true
+- variant: XTEA
+  key_hex: '00000000000000000000000000000000'
+  plaintext_hex: '0000000000000000'
+  ciphertext_hex: dee9d4d8f7131ed9
+  source: published reference vector (Crypto++ tea.txt / Klockstone)
+  verified: true
+- variant: XTEA
+  key_hex: 0123456789abcdef0123456789abcdef
+  plaintext_hex: 0123456789abcdef
+  ciphertext_hex: 27e795e076b2b537
+  source: published pattern vector (Hawkynt Cipher test suite)
+  verified: true

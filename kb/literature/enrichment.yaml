@@ -11,9 +11,591 @@ overrides:
   url: https://doi.org/10.1007/3-540-48519-8_18
 - slug: cannire2005trivium
   url: https://doi.org/10.1007/11836810_13
+- slug: chu2018integral
+  abstract: Dynamic key-guessing techniques, which exploit the property of AND operation,
+    could improve the differential and linear cryptanalytic results by reducing the
+    number of guessed subkey bits and lead to good cryptanalytic results for SIMON.
+    They have only been applied in differential and linear attacks as far as we know.
+    In this paper, dynamic key-guessing techniques are first introduced in integral
+    cryptanalysis. According to the features of integral cryptanalysis, we extend
+    dynamic key-guessing techniques and get better integral cryptanalysis results
+    than before. As a result, we present integral attacks on 24-round SIMON32, 24-round
+    SIMON48/72, and 25-round SIMON48/96. In terms of the number of attacked rounds,
+    our attack on SIMON32 is better than any previously known attacks, and our attacks
+    on SIMON48 are the same as the best attacks.
 - slug: cid2018bct
   url: https://doi.org/10.1007/978-3-319-78375-8_22
 - slug: courtois2000xl
   url: https://doi.org/10.1007/3-540-45539-6_27
+- slug: crossref-10-1109-isctrkiye-72907-2026-11779327
+  abstract: 'Gaston is a proof-of-concept lightweight cryptographic permutation designed
+    to demonstrate the effectiveness of the circulant twin column parity mixer (TCPM),
+    a novel mixing layer. Its stronger differential properties may make it competitive
+    with Ascon in certain applications. Since it has no fixed mode of operation, the
+    number of rounds is left to cryptanalysts to determine for different constructions.
+    In this study, we investigate Gaston''s truncated differential (TD) and differential-linear
+    (DL) distinguishers to provide insight into selecting a suitable number of rounds.
+    We identify the first 2.25- and 3.25-round TD distinguishers with probabilities
+    of 1 and 2−1. 67, respectively, with the latter being higher than the 2−2probability
+    expected for a random permutation. As for DL cryptanalysis, we identify the first
+    3- and 4-round DL distinguishers with biases of 2−10and 2−25, respectively, with
+    the former detected experimentally and the latter obtained theoretically. Moreover,
+    to enable large-scale verification of existing theoretical results and the search
+    for DL distinguishers, we optimize Gaston for GPUs using CUDA, achieving a processing
+    rate of 234.7812-round permutations per second on an RTX 4090 GPU. This optimization
+    not only helps us experimentally determine suitable distinguishers for Gaston
+    but also allows us to verify some reported differential and linear trails, for
+    which we observe close agreement with their theoretical estimates. Overall, our
+    results indicate '
+- slug: crossref-10-5121-ijcis-2012-2404
+  abstract: In this paper, we have suggested rectifications in differential cryptanalysis
+    of ultra-lightweight block cipher PRESENT reduced to 16 rounds. We have shown
+    that proposed differential attack by Wang [3] on 16 round PRESENT can recover
+    at the most 30 subkey bits, although the author has claimed to recover 32 bits
+    of subkey for last two rounds. We have also computed data complexity and success
+    probability for recovering 30 subkey bits accordingly by the differential attack
+    on 16 round PRESENT.
+- slug: doi-10-1002-dac-3382
+  abstract: Summary HIGHT is a lightweight block cipher introduced in CHES 2006 by
+    Hong et al as a block cipher suitable for low‐resource applications. In this paper,
+    we propose improved impossible differential and biclique attacks on HIGHT block
+    cipher both exploiting the permutation‐based property of the cipher's key schedule
+    algorithm as well as its low diffusion. For impossible differential attack, we
+    found a new 17‐round impossible differential characteristic that enables us to
+    propose a new 27‐round impossible differential attack. The total time complexity
+    of the attack is 2120.4 where an amount of 259.3 chosen plaintext‐ciphertext pairs
+    and 2107.4 memory are required. We also instantiate a new biclique cryptanalysis
+    of HIGHT, which is based on the new idea of splitting each of the forward and
+    backward keys into 2 parts where the computations associated to each one are performed
+    independently. The time complexity and data complexity of this attack are 2125.7
+    and 242, respectively. To the best of our knowledge, this is the fastest biclique
+    attack on full‐round HIGHT.
+- slug: doi-10-1007-s10623-024-01527-2
+  abstract: GIFT-64 is a block cipher that has received a lot of attention from the
+    community since its proposal in 2017. The attack on the highest number of rounds
+    is a differential related-key attack on 26 rounds. We studied this attack, in
+    particular with respect to some recent generic frameworks for improving key recovery,
+    and we realised that this framework, combined with an efficient parallel key guessing
+    of interesting subsets of the key and a consequent list merging applied to the
+    partial solutions, can improve the complexity of the attack. We propose two different
+    trade-offs, as a result of the improved key-recovery. We believe that the techniques
+    are quite generic and that it is possible to apply them to improve other differential
+    attacks.
+- slug: doi-10-1049-iet-ifs-2016-0488
+  abstract: SKINNY is a family of lightweight block ciphers proposed at CRYPTO 2016,
+    which follows the TWEAKEY framework and takes a tweakey input. It is shown that
+    SKINNY family not only has good hardware/software performances, but also provides
+    strong security guarantees against differential/linear cryptanalysis. In this
+    study, the authors study the security of SKINNY against the impossible differential
+    attack. First, they get some properties of the subkeys of SKINNY by analysing
+    its key schedule. Then, combining with the early‐abort technique and the greedy
+    strategy, they present impossible differential attacks on SKINNY based on an 11‐round
+    impossible differential. Let SKINNY‐ n ‐ k be the SKINNY cipher with n ‐bit block
+    size and k ‐bit tweakey size. On the basis of their method, 17‐round SKINNY‐64‐64
+    (resp. SKINNY‐128‐128) can be broken in (resp.) 17‐round encryptions, 19‐round
+    SKINNY‐64‐128 (resp. SKINNY‐128‐256) can be broken in (resp.) 19‐round encryptions
+    and 21‐round SKINNY‐64‐192 (resp. SKINNY‐128‐384) can be broken in (resp.) 21‐round
+    encryptions. To the best of their knowledge, these results are currently the best
+    results with respect to the attacked rounds.
+- slug: doi-10-1080-00207160-2013-767445
+  abstract: Biclique cryptanalysis is an attack that improves the computational complexity
+    by finding a biclique which is a kind of bipartite graph. We present a single-key
+    full-round attack of lightweight block ciphers, HIGHT and Piccolo by using biclique
+    cryptanalysis. In this paper, a 9-round biclique is constructed for HIGHT and
+    a 4-round biclique for Piccolo. These new bicliques are used to recover secret
+    keys for the full rounds of HIGHT, Piccolo-80 and Piccolo-128, the computational
+    complexity of 2125.93, 279.34 and 2127.36, respectively. The computational complexity
+    of attacking HIGHT by a biclique cryptanalysis is reduced from 2126.4. This is
+    the first full-round attack on both Piccolo-80 and Piccolo-128.
+- slug: doi-10-1155-2017-1461520
+  abstract: SM4 is a Chinese commercial block cipher standard used for wireless communication
+    in China. In this paper, we use the partial linear approximation table of S-box
+    to search for three rounds of iterative linear approximations of SM4, based on
+    which the linear approximation for 20-round SM4 has been constructed. However,
+    the best previous identified linear approximation only covers 19 rounds. At the
+    same time, a linear approximation for 19-round SM4 is obtained, which is better
+    than the known results. Furthermore, we show the key recovery attack on 24-round
+    SM4 which is the best attack according to the number of rounds.
+- slug: doi-10-1587-transfun-2019eap1083
+  abstract: The boomerang connectivity table (BCT) was introduced by C. Cid et al.
+    Using the BCT, for SPN block cipher, the dependency between sub-ciphers in boomerang
+    structure can be computed more precisely. However, the existing method to generate
+    BCT is difficult to be applied to the ARX-based cipher, because of the huge domain
+    size. In this paper, we show a method to compute the dependency between sub-ciphers
+    in boomerang structure for modular addition. Using bit relation in modular addition,
+    we compute the dependency sequentially in bitwise. And using this method, we find
+    boomerang characteristics and amplified boomerang characteristics for the ARX-based
+    ciphers LEA and SPECK. For LEA-128, we find a reduced 15-round boomerang characteristic
+    and reduced 16-round amplified boomerang characteristic which is two rounds longer
+    than previous boomerang characteristic. Also for SPECK64/128, we find a reduced
+    13-round amplified boomerang characteristic which is one round longer than previous
+    rectangle characteristic.
+- slug: doi-10-1587-transfun-e102-a-1259
+  abstract: HIGHT is a 64-bit block lightweight cipher, which adopts the ARX-based
+    generalized Feistel network, and it accepts a 128-bit key. It is a standard encryption
+    algorithm in South Korea and also is internationally standardized by ISO/IEC 18033-3.
+    Therefore, many third-party cryptanalyses have been proposed against HIGHT. Impossible
+    differential and integral attacks are applied to reduced-round HIGHT, and especially,
+    the impossible differential attack causes the 27-round attack, which is the current
+    best attack under the single-key setting. In this paper, we propose some improved
+    integral attacks against HIGHT. We first apply the division property to HIGHT
+    and find new 19-round integral characteristics, which are improved by two rounds
+    compared with the previous best ones. We append 9-round key recovery to these
+    characteristics and it enables us to attack 28-round HIGHT. Its time complexity
+    is 2127.02 where 263 chosen plaintexts and 2117 memory are required. Moreover,
+    we can attack 29-round HIGHT if the full codebook is used, where its time and
+    memory complexities are 2126.07 and 2118, respectively. It improves by two rounds
+    compared with the previous best attack.
+- slug: doi-10-23919-cje-2022-00-132
+  abstract: Type-II generalized Feistel network (GFN) has attracted a lot of attention
+    for its simplicity and high parallelism. Impossible differential attack is one
+    of the powerful cryptanalytic approaches for word-oriented block ciphers such
+    as Feistel-like ciphers. We deduce the impossible differential of Type-II GFN
+    by analyzing the Boolean function in the middle round. The main idea is to investigate
+    the expression with the variable representing the plain-text (ciphertext) difference
+    words for the internal state words. By adopting the miss-in-the-middle approach,
+    we can construct the impossible differential of Type-II GFN. As an illustration,
+    we apply this approach to WARP, a lightweight 128-bit block cipher with a 128-bit
+    key which was presented by Banik et al. at SAC 2020. The structure of WARP is
+    a 32-branch Type-II GFN. Therefore, we find two 21-round truncated impossible
+    differentials and implement a 32-round key recovery attack on WARP. For the 32-round
+    key recovery attack on WARP, some observations are used to mount an effective
+    attack. Taking the advantage of the early abort technique, the data, time, and
+    memory complexities are 2125.69chosen plaintexts, 2126.6832-round encryptions,
+    and 2100-bit, repectively. To the best of our knowledge, this is the best attack
+    on WARP in the single-key scenario.
+- slug: doi-10-3390-electronics13163141
+  abstract: CHAM is a family of lightweight block ciphers designed for resource-constrained
+    environments like IoT devices and embedded systems, which require low power consumption
+    and high performance. Despite numerous cryptanalytic evaluations, the security
+    of CHAM remains robust. Differential–linear cryptanalysis, a method that combines
+    two of the strongest attack methods on block ciphers—differential cryptanalysis
+    and linear cryptanalysis—has been successfully applied to many block ciphers.
+    This study introduces the first concrete differential–linear approximations of
+    CHAM, marking a significant advancement in the cryptanalysis of this cipher family.
+    Utilizing a Boolean satisfiability problem framework, we present a 46-round differential–linear
+    approximation of CHAM-64/128 with a correlation of 2−31.08 and a 58-round approximation
+    for CHAM-128/128 and CHAM-128/256 with correlations of 2−58.86 and 2−59.08, respectively.
+    These findings significantly exceed the designers’ expectations for differential–linear
+    approximations using CHAM. Furthermore, the 46-round differential–linear approximation
+    of CHAM-64/128 is the best distinguisher of CHAM-64/128 to date in a single-key
+    attack model. Notably, our findings do not threaten the security of CHAM but provide
+    deeper insights into its cryptanalytic resistance.
+- slug: doi-10-46586-tosc-v2017-i3-24-36
+  abstract: In this paper we formulate a SAT/SMT model for Rotational-XOR (RX) cryptanalysis
+    in ARX primitives for the first time. The model is successfully applied to the
+    block cipher family Speck, and distinguishers covering more rounds than previously
+    are found, as well as RX-characteristics requiring less data to detect. In particular,
+    we present distinguishers for 10, 11 and 12 rounds for Speck32/64 which have better
+    probabilities than the previously known 9-round differential characteristic, for
+    a certain weak key class. For versions of Speck48, we present several distinguishers,
+    among which the longest one covering 15 rounds, while the previously best differential
+    characteristic only covered 11.
+- slug: doi-10-46586-tosc-v2017-i3-37-72
+  abstract: In CRYPTO’16, a new family of tweakable lightweight block ciphers - SKINNY
+    was introduced. Denoting the variants of SKINNY as SKINNY-n-t, where n represents
+    the block size and t represents the tweakey length, the design specifies t ∈ {n,
+    2n, 3n}. In this work, we evaluate the security of SKINNY against differential
+    cryptanalysis in the related-tweakey model. First, we investigate truncated related-tweakey
+    differential trails of SKINNY and search for the longest impossible and rectangle
+    distinguishers where there is only one active cell in the input and the output.
+    Based on the distinguishers obtained, 19, 23 and 27 rounds of SKINNY-n-n, SKINNY-n-2n
+    and SKINNY-n-3n can be attacked respectively. Next, actual differential trails
+    for SKINNY under related-tweakey model are explored and optimal differential trails
+    of SKINNY-64 within certain number of rounds are searched with an indirect searching
+    method based on Mixed-Integer Linear Programming. The results show a trend that
+    as the number of rounds increases, the probability of optimal differential trails
+    is much lower than the probability derived from the lower bounds of active Sboxes
+    in SKINNY.
+- slug: doi-10-46586-tosc-v2018-i2-79-110
+  abstract: Multidimensional linear cryptanalysis of block ciphers is improved in
+    this work by introducing a number of new ideas. Firstly, formulae is given to
+    compute approximate multidimensional distributions of the encryption algorithm
+    internal bits. Conventional statistics like LLR (Logarithmic Likelihood Ratio)
+    do not fit to work in Matsui’s Algorithm 2 for large dimension data, as the observation
+    may depend on too many cipher key bits. So, secondly, a new statistic which reflects
+    the structure of the cipher round is constructed instead. Thirdly, computing the
+    statistic values that will fall into a critical region is presented as an optimisation
+    problem for which an efficient algorithm is suggested. The algorithm works much
+    faster than brute forcing all relevant key bits to compute the statistic. An attack
+    for 16-round DES was implemented. We got an improvement over Matsui’s attack on
+    DES in data and time complexity keeping success probability the same. With 241.81
+    plaintext blocks and success rate 0.83 (computed theoretically) we found 241.46
+    (which is close to the theoretically predicted number 241.81) key-candidates to
+    56-bit DES key. Search tree to compute the statistic values which fall into the
+    critical region incorporated 245.45 nodes in the experiment and that is at least
+    theoretically inferior in comparison with the final brute force. To get success
+    probability 0.85, which is a fairer comparison to Matsui’s results, we would need
+    241.85 data and to brute force 241.85 key-ca
+- slug: doi-10-46586-tosc-v2018-i3-124-162
+  abstract: SKINNY is a family of lightweight tweakable block ciphers designed to
+    have the smallest hardware footprint. In this paper, we present zero-correlation
+    linear approximations and the related-tweakey impossible differential characteristics
+    for different versions of SKINNY .We utilize Mixed Integer Linear Programming
+    (MILP) to search all zero-correlation linear distinguishers for all variants of
+    SKINNY, where the longest distinguisher found reaches 10 rounds. Using a 9-round
+    characteristic, we present 14 and 18-round zero correlation attacks on SKINNY-64-64
+    and SKINNY- 64-128, respectively. Also, for SKINNY-n-n and SKINNY-n-2n, we construct
+    13 and 15-round related-tweakey impossible differential characteristics, respectively.
+    Utilizing these characteristics, we propose 23-round related-tweakey impossible
+    differential cryptanalysis by applying the key recovery attack for SKINNY-n-2n
+    and 19-round attack for SKINNY-n-n. To the best of our knowledge, the presented
+    zero-correlation characteristics in this paper are the first attempt to investigate
+    the security of SKINNY against this attack and the results on the related-tweakey
+    impossible differential attack are the best reported ones.
+- slug: doi-10-46586-tosc-v2021-i1-217-238
+  abstract: This paper provides an improved preimage attack method on standard 4-round
+    Keccak-224/256. The method is based on the work pioneered by Li and Sun, who design
+    a linear structure of 2-round Keccak-224/256 with 194 degrees of freedom left.
+    By partially linearizing 17 output bits through the last 2 rounds, they finally
+    reach a complexity of 2207/2239 for searching a 4-round preimage. Yet under their
+    strategy, those 17 bits are regarded as independent bits and the linearization
+    costs a great amount of freedom. Inspired by their thoughts, we improve the partial
+    linearization method where multiple output bits can reuse some common degrees
+    of freedom. As a result, the complexity of preimage attack on 4-round Keccak-224/256
+    can be decreased to 2192/2218, which are both the best known theoretical preimage
+    cryptanalysis so far. To support the theoretical analysis, we apply our strategy
+    to a 64-bit partial preimage attack within practical complexity. It is remarkable
+    that this partial linearization method can be directly applied if a better linear
+    structure with more freedom left is proposed.
+- slug: doi-10-46586-tosc-v2021-i2-140-198
+  abstract: The boomerang and rectangle attacks are adaptions of differential cryptanalysis
+    that regard the target cipher E as a composition of two sub-ciphers, i.e., E =
+    E1 ∘ E0, to construct a distinguisher for E with probability p2q2 by concatenating
+    two short differential trails for E0 and E1 with probability p and q respectively.
+    According to the previous research, the dependency between these two differential
+    characteristics has a great impact on the probability of boomerang and rectangle
+    distinguishers. Dunkelman et al. proposed the sandwich attack to formalise such
+    dependency that regards E as three parts, i.e., E = E1 ∘ Em ∘ E0, where Em contains
+    the dependency between two differential trails, satisfying some differential propagation
+    with probability r. Accordingly, the entire probability is p2q2r. Recently, Song
+    et al. have proposed a general framework to identify the actual boundaries of
+    Em and systematically evaluate the probability of Em with any number of rounds,
+    and applied their method to accurately evaluate the probabilities of the best
+    SKINNY’s boomerang distinguishers. In this paper, using a more advanced method
+    to search for boomerang distinguishers, we show that the best previous boomerang
+    distinguishers for SKINNY can be significantly improved in terms of probability
+    and number of rounds. More precisely, we propose related-tweakey boomerang distinguishers
+    for up to 19, 21, 23, and 25 rounds of SKINNY-64-128, SKINNY-128-256, SKINNY-64-192
+    and SKINNY-128-384 respectiv
+- slug: doi-10-46586-tosc-v2022-i2-113-140
+  abstract: In this paper we present a boomerang analysis of WARP, a recently proposed
+    Generalized Feistel Network with extremely compact hardware implementations. We
+    start by looking for boomerang characteristics that directly take into account
+    the boomerang switch effects by showing how to adapt Delaune et al. automated
+    tool to the case of Feistel ciphers, and discuss several improvements to keep
+    the execution time reasonable. This technique returns a 23-round distinguisher
+    of probability 2−124, which becomes the best distinguisher presented on WARP so
+    far. We then look for an attack by adding the key recovery phase to our model
+    and we obtain a 26-round rectangle attack with time and data complexities of 2115.9
+    and 2120.6 respectively, again resulting in the best result presented so far.
+    Incidentally, our analysis discloses how an attacker can take advantage of the
+    position of the key addition (put after the S-box application to avoid complementation
+    properties), which in our case offers an improvement of a factor of 275 of the
+    time complexity in comparison to a variant with the key addition positioned before.
+    Note that our findings do not threaten the security of the cipher which iterates
+    41 rounds.
+- slug: doi-10-46586-tosc-v2022-i2-92-112
+  abstract: WARP is a 128-bit block cipher published by Banik et al. at SAC 2020 as
+    a lightweight alternative to AES. It is based on a generalized Feistel network
+    and achieves the smallest area footprint among 128-bit block ciphers in many settings.
+    Previous analysis results include integral key-recovery attacks on 21 out of 41
+    rounds. In this paper, we propose integral key-recovery attacks on up to 32 rounds
+    by improving both the integral distinguisher and the key-recovery approach substantially.
+    For the distinguisher, we show how to model the monomial prediction technique
+    proposed by Hu et al. at ASIACRYPT 2020 as a SAT problem and thus create a bit-oriented
+    model of WARP taking the key schedule into account. Together with two additional
+    observations on the properties of WARP’s construction, we extend the best previous
+    distinguisher by 2 rounds (as a classical integral distinguisher) or 4 rounds
+    (for a generalized integral distinguisher). For the key recovery, we create a
+    graph-based model of the round function and demonstrate how to manipulate the
+    graph to obtain a cipher representation amenable to FFT-based key recovery.
+- slug: doi-10-46586-tosc-v2023-i1-152-191
+  abstract: In Addition-Rotation-Xor (ARX) ciphers, the large domain size obstructs
+    the application of the boomerang connectivity table. In this paper, we explore
+    the problem of computing this table for a modular addition and the automatic search
+    of boomerang characteristics for ARX ciphers. We provide dynamic programming algorithms
+    to efficiently compute this table and its variants. These algorithms are the most
+    efficient up to now. For the boomerang connectivity table, the execution time
+    is 42(n − 1) simple operations while the previous algorithm costs 82(n − 1) simple
+    operations, which generates a smaller model in the searching phase. After rewriting
+    these algorithms with boolean expressions, we construct the corresponding Boolean
+    Satisfiability Problem models. Two automatic search frameworks are also proposed
+    based on these models. This is the first time bringing the SAT-aided automatic
+    search techniques into finding boomerang attacks on ARX ciphers. Finally, under
+    these frameworks, we find out the first verifiable 10-round boomerang trail for
+    SPECK32/64 with probability 2−29.15 and a 12-round trail for SPECK48/72 with probability
+    2−44.15. These are the best distinguishers for them so far. We also perceive that
+    the previous boomerang attacks on LEA are constructed with an incorrect computation
+    of the boomerang connection probability. The result is then fixed by our frameworks.
+- slug: doi-10-46586-tosc-v2023-i1-89-110
+  abstract: In this paper we present several analyses on ChaCha, a software stream
+    cipher. First, we consider a divide-and-conquer approach on the secret key bits
+    by partitioning them. The partitions are based on multiple input-output differentials
+    to obtain a significantly improved attack on 6-round ChaCha256 with a complexity
+    of 299.48. It is 240 times faster than the currently best known attack. This is
+    the first time an attack on a round reduced ChaCha with a complexity smaller than
+    2k/2, where the secret key is of k bits, has been successful. Further, all the
+    attack complexities related to ChaCha are theoretically estimated in general and
+    there are several questions in this regard as pointed out by Dey, Garai, Sarkar
+    and Sharma in Eurocrypt 2022. In this regard, we propose a toy version of ChaCha,
+    with a 32-bit secret key, on which the attacks can be implemented completely to
+    verify whether the theoretical estimates are justified. This idea is implemented
+    for our proposed attack on 6 rounds. Finally, we show that it is possible to estimate
+    the success probabilities of these kinds of PNB-based differential attacks more
+    accurately. Our methodology explains how different cryptanalytic results can be
+    evaluated with better accuracy rather than claiming that the success probability
+    is significantly better than 50%.
+- slug: doi-10-46586-tosc-v2023-i2-189-223
+  abstract: 'In this paper, we present an improved differential-linear cryptanalysis
+    of the ChaCha stream cipher. Our main contributions are new differential-linear
+    distinguishers that we were able to build thanks to the following improvements:
+    a) we considered a larger search space, including 2-bit differences (besides 1-bit
+    differences) for the difference at the beginning of the differential part of the
+    differential-linear trail; b) a better choice of mask between the differential
+    and linear parts; c) a carefully crafted MILP tool that finds linear trails with
+    higher correlation for the linear part. We eventually obtain a new distinguisher
+    for ChaCha reduced to 7 rounds that requires 2166.89 computations, improving the
+    previous record (ASIACRYPT 2022) by a factor of 247. Also, we obtain a distinguisher
+    for ChaCha reduced to 7.5 rounds that requires 2251.4 computations, being the
+    first time of a distinguisher against ChaCha reduced to 7.5 rounds. Using our
+    MILP tool, we also found a 5-round differential-linear distinguisher. When combined
+    with the probabilistic neutral bits (PNB) framework, we obtain a key-recovery
+    attack on ChaCha reduced to 7 rounds with a computational complexity of 2206.8,
+    improving by a factor 214.2 upon the recent result published at EUROCRYPT 2022.'
+- slug: doi-10-46586-tosc-v2023-i3-101-145
+  abstract: 'The recent introduction of the Boomerang Connectivity Table (BCT) at
+    Eurocrypt 2018 revived interest in boomerang cryptanalysis and in the need to
+    correctly build boomerang distinguishers. Several important advances have been
+    made on this matter, with in particular the study of the extension of the BCT
+    theory to multiple rounds and to different types of ciphers. In this paper, we
+    pursue these investigations by studying the specific case of quadratic Feistel
+    ciphers, motivated by the need to look at two particularly lightweight ciphers,
+    KATAN and Simon. Our analysis shows that their light round function leads to an
+    extreme case, as a one-round boomerang can only have a probability of 0 or 1.
+    We identify six papers presenting boomerang analyses of KATAN or Simon and all
+    use the naive approach to compute the distinguisher’s probability. We are able
+    to prove that several results are theoretically incorrect and we run experiments
+    to check the probability of the others. Many do not have the claimed probability:
+    it fails distinguishing in some cases, but we also identify instances where the
+    experimental probability turns out to be better than the claimed one. To address
+    this shortfall, we propose an SMT model taking into account the boomerang constraints.
+    We present several experimentally-verified related-key distinguishers obtained
+    with our new technique: on KATAN32 a 151-round boomerang and on Simon-32/64 a
+    17-round boomerang, a 19-round rotational-xor boomerang and a 15-round rot'
+- slug: doi-10-46586-tosc-v2025-i3-693-728
+  abstract: Differential cryptanalysis relies on assumptions like Markov ciphers and
+    hypothesis of stochastic equivalence. The probability of a differential characteristic
+    estimated by classical methods is the key-averaged probability under the two assumptions.
+    However, the real probability can vary significantly between keys. Hence, tools
+    for differential cryptanalysis in the fixed-key model are desirable. Recently,
+    Beyne and Rijmen applied the geometric approach to differential cryptanalysis
+    and proposed a systematic framework called quasi-differential (CRYPTO 2022). As
+    a variant of differential cryptanalysis, boomerang attacks rely on similar assumptions,
+    so it is important to study their probability in the fixed-key model as well.
+    A direct extension of the quasi-differential for boomerang attacks leads to the
+    quasi-3- differential framework (IEEE-IT 2024). However, such a straightforward
+    approach is difficult in practical applications as there are too many quasi-3-differential
+    trails. We tackle this problem by applying the mix-basis style geometric approach
+    (CRYPTO 2025) to the boomerang attacks and construct the quasi-boomerang framework.
+    By choosing a suitable pair of bases, the boomerang probability can be computed
+    by summing correlations of quasi-boomerang characteristics. The transition matrix
+    of the key-XOR operation is also a diagonal matrix; thus, the influence of keys
+    can be analyzed in a similar way to the quasi-differential framework. We apply
+    the quasi-boomerang framework
+- slug: doi-10-46586-tosc-v2025-i4-284-307
+  abstract: In this paper, we propose new differential attacks against the block cipher
+    GIFT-64. First we demonstrate how the parallel matching algorithm proposed by
+    Naya-Plasencia at CRYPTO’11 as an advanced list-merging algorithm can be leveraged
+    to enhance differential attacks, overcoming a previously assumed bottleneck. By
+    reducing the complexity of the pairs generation process whenever a non-linear
+    filter is available, this approach enabled us to mount a new differential attack
+    against 25-round GIFT-64 in the related-key setting. Then we use the differential
+    Meet-in-the-Middle cryptanalysis technique introduced by Boura et al. at CRYPTO’23
+    to improve the differential attacks recently proposed by Chang et al. at CT-RSA’25,
+    leading to the best known attacks against GIFT-64 in the single-key setting, both
+    in term of number of rounds and of complexity.
+- slug: doi-10-46586-tosc-v2026-i1-318-344
+  abstract: Linear cryptanalysis has long served as a cornerstone in the security
+    analysis of symmetric-key cryptanalytic primitives. Through more than 30 years
+    of community efforts, it has become routine to use automated tools to search for
+    the optimal linear approximations. In stark contrast, the key recovery part is
+    still far from automation and optimization. The situation became even more challenging
+    after the work of Flórez-Gutiérrez and Todo [FT24], where the newly introduced
+    Walsh Spectrum Puncturing (WSP) technique brought a large number of candidate
+    key recovery map approximations. In this paper, we formally prove that the approximate
+    key recovery map proposed by [FT24] is the optimal strategy for Bit Puncturing
+    and LAT Subspace Puncturing. We then propose an MILP model to automatically search
+    for the optimal approximate key recovery map for WSP. The automated model is used
+    to improve the linear key recovery attack on the AES finalist Serpent and the
+    ISO standard PRESENT. We reduce the time complexity of the 12-round Serpent key
+    recovery attack to 2184.8 (from 2189.7) for Serpent-192 and to 2200.4 (from 2210.4)
+    for Serpent-256. For PRESENT-128, we update the key recovery attack on its 29-round
+    variant, and extend the attack to 30 rounds for the first time.
+- slug: doi-10-62056-a6n5txol7
+  abstract: At CHES 2017, Banik et al. proposed a lightweight block cipher GIFT consisting
+    of two versions GIFT-64 and GIFT-128. Recently, there are lots of authenticated
+    encryption schemes that adopt GIFT-128 as their underlying primitive, such as
+    GIFT-COFB and HyENA. To promote a comprehensive perception of the soundness of
+    the designs, we evaluate their security against differential-linear cryptanalysis.
+    For this, automatic tools have been developed to search differential-linear approximation
+    for the ciphers based on S-boxes. With the assistance of the automatic tools,
+    we find 13-round differential-linear approximations for GIFT-COFB and HyENA. Based
+    on the distinguishers, 18-round key-recovery attacks are given for the message
+    processing phase and initialization phase of both ciphers. Moreover, the resistance
+    of GIFT-64/128 against differential-linear cryptanalysis is also evaluated. The
+    12-round and 17-round differential-linear approximations are found for GIFT-64
+    and GIFT-128 respectively, which lead to 18-round and 19-round key-recovery attacks
+    respectively. Here, we stress that our attacks do not threaten the security of
+    these ciphers.
+- slug: doi-10-62056-ay11wa3y6
+  abstract: Our first objective is to enhance the capabilities of differential-neural
+    distinguishers by applying more deep-learning techniques, focusing on handling
+    more rounds and improving accuracy. Inspired by the Inception Block in GoogLeNet,
+    we adopted a design that uses multiple parallel convolutional layers with varying
+    kernel sizes before the residual block to capture multi-dimensional information.
+    Additionally, we expanded the convolutional kernels in the residual blocks, enlarging
+    the network's receptive field. In the case of Speck32/64, our efforts yield accuracy
+    improvements in rounds 6, 7, and 8, enabling the successful training of a 9-round
+    differential-neural distinguisher. As for Simon32/64, we developed a differential-neural
+    distinguisher capable of effectively handling 12 rounds while achieving noteworthy
+    accuracy enhancements in rounds 9, 10, and 11. Additionally, we utilized neutral
+    bits to ensure the required data distribution for launching a successful key recovery
+    attack when using multiple-ciphertext pairs as input for the neural network. Meanwhile,
+    we redefined the formula for time complexity based on the differences in prediction
+    speeds of the distinguisher between a single-core CPU and a GPU. Combining these
+    various advancements allows us to considerably reduce the time and data complexity
+    of key recovery attacks on 13-round Speck32/64. Furthermore, we used knowledge
+    distillation techniques to reduce the model size, accelerating the distinguisher's
+    prediction s
 - slug: dunkelman2005rectangle
   url: https://doi.org/10.1007/11502760_25
+- slug: eprint-2017-160
+  abstract: This paper evaluates the secure level of authenticated encryption Ascon
+    against cube-like method. Ascon submitted by Dobraunig et al. is one of 16 survivors
+    of the 3rd round CAESAR competition. The cube-like method is first used by Dinur
+    et al. to analyze Keccak keyed modes. At CT-RSA 2015, Dobraunig et al. applied
+    this method to 5/6-round reduced Ascon, whose structure is similar to Keccak keyed
+    modes. However, for Ascon the non-linear layer is more complex and state is much
+    smaller, which make it hard for the attackers to select enough cube variables
+    that do not multiply with each other after the first round. This seems to be the
+    reason why the best previous key-recovery attack is on 6-round Ascon, while for
+    Keccak keyed modes (Keccak-MAC and Keyak) the attacked round is no less than 7-round.
+    In this paper, we generalize the conditional cube attack proposed by Huang et
+    al., and find new cubes depending on some key bit conditions for 5/6-round reduced
+    Ascon, and translate the previous theoretic 6-round attack with 266 time complexity
+    to a practical one with 240 time complexity. Moreover, we propose the first 7-round
+    key-recovery attack on Ascon. By introducing the cube-like key-subset technique,
+    we divide the full key space into many subsets according to different key conditions.
+    For each key subset, we launch the cube tester to determine if the key falls into
+    it. Finally, we recover the full key space by testing all the key subsets. The
+    total time complexity is about 2103.9
+- slug: eprint-2019-1352
+  abstract: In this paper we develop a number of generic techniques and algorithms
+    in spectral analysis of large linear approximations for use in cryptanalysis.
+    We apply the developed tools for cryptanalysis of ZUC-256 and give a distinguishing
+    attack with complexity around 2236. Although the attack is only 220 times faster
+    than exhaustive key search, the result indicates that ZUC-256 does not provide
+    a source with full 256-bit entropy in the generated keystream, which would be
+    expected from a 256-bit key. To the best of our knowledge, this is the first known
+    academic attack on full ZUC-256 with a computational complexity that is below
+    exhaustive key search.
+- slug: eprint-2020-1242
+  abstract: When analyzing a block cipher, the first step is to search for some valid
+    distinguishers, for example, the differential trails in the differential cryptanalysis
+    and the linear trails in the linear cryptanalysis. A distinguisher is advantageous
+    if it can be utilized to attack more rounds and the amount of the involved key
+    bits during the key-recovery process is small, as this leads to a long attack
+    with a low complexity. In this article, we propose a two-step strategy to search
+    for such advantageous distinguishers. This strategy is inspired by the intuition
+    that if a differential is advantageous only when some properties are satisfied,
+    then we can predefine some constraints describing these properties and search
+    for the differentials in the small set.As applications, our strategy is used to
+    analyze GIFT-128, which was proposed in CHES 2017. Based on some 20-round differentials,
+    we give the first 27-round differential attack on GIFT-128, which covers one more
+    round than the best previous result. Also, based on two 17-round linear trails,
+    we give the first linear hull attack on GIFT-128, which covers 22 rounds. In addition,
+    we also give some results on two GIFT-128 based AEADs GIFT-COFB and SUNDAE-GIFT.
+- slug: gilbert2010supersbox
+  url: https://doi.org/10.1007/978-3-642-13858-4_21
+- slug: khovratovich2010rotational
+  url: https://doi.org/10.1007/978-3-642-13858-4_19
+- slug: knudsen1994truncated
+  url: https://doi.org/10.1007/3-540-60590-8_16
+- slug: lee2018sat
+  abstract: 본 논문에서는 SAT 솔버를 이용하여 디퍼렌셜 확률의 근사값을 구하는 방법에 대해서 설명한다. SAT 솔버를 이용해서 이미 알려진
+    차분특성을 디퍼렌셜로 구성하여 확률을 높일 수 있다. 본 논문에서 제안하는 방법으로 SPECK32와 SPECK48의 디퍼렌셜을 구성하였다.
+    SPECK32는 2^-30.39의 확률을 가지는 10-라운드 디퍼렌셜을 찾아냈고, SPECK48은 2^-46.8의 확률을 가지는 12-라운드
+    디퍼렌셜을 찾아냈다. 두 특성 모두 가장 길고 높은 확률을 가지는 새로운 디퍼렌셜이다. 본 논문에서 발견한 디퍼렌셜을 이용해서 SPECK32/64의
+    15 라운드 차분공격, SPECK48/72의 16 라운드 차분공격, SPECK48/96의 17 라운드 차분공격을 하여 이전 공격보다 각각 1
+    라운드 씩 개선하였다.
+- slug: li2024ascon
+  abstract: The best-known distinguisher on 7-round Ascon-128 and Ascon-128a AEAD
+    uses a 60-dimensional cube where the nonce bits are set to be equal in the third
+    and fourth rows of the Ascon state during initialization (Rohit et al. ToSC 2021/1).
+    It was not known how to use this distinguisher to mount key-recovery attacks.
+    In this paper, we investigate this problem using a new strategy called break-fix
+    for the conditional cube attack. The idea is to introduce slightly-modified cubes
+    which increase the degrees of 7-round output bits to be more than 59 (break phase)
+    and then find key conditions which can bring the degree back to 59 (fix phase).
+    Using this idea, key-recovery attacks on 7-round Ascon-128, Ascon-128a and Ascon-80pq
+    are proposed. The attacks have better time/memory complexities than the existing
+    attacks, and in some cases improve the weak-key attacks as well.
+- slug: li2025trivium
+  abstract: In this paper, we present a novel framework for cube attacks named cube
+    attacks with elimination strategy. The core idea is to find specific key conditions
+    and cubes such that their superpolies under these key conditions can be efficiently
+    computed. By recovering these conditional superpolies, we can solve the corresponding
+    equation system and thereby retrieve key information. If a sufficient number of
+    such key conditions can be found, the attack can be extended to a larger key space.
+    To apply this framework in practical attacks, we propose the following techniques.
+    First, we propose a nested coefficient solver that combines variable substitution
+    and symbolic computation to efficiently recover superpolies, and present the conditional
+    monomial prediction technique to rapidly recover conditional superpolies. Second,
+    by combining numeric mapping with monomial prediction techniques, we propose an
+    automated cube search algorithm that is capable of generating a large number of
+    good cubes for attacks. Finally, we develop two kinds of testing methods, which
+    are used to efficiently extract substantial key information from large-scale equation
+    systems. To illustrate the power of our techniques, we apply them to Trivium.
+    As a result, for 840 rounds of Trivium, a practical key recovery attack is mounted
+    with complexity below 255 and a success rate 77.8%. For 845 rounds, we present
+    a practical key recovery attack with complexity below 256 and a success rate 98.1%
+    for 280 x 59.1% keys. For
+- slug: lipmaa2001addition
+  url: https://doi.org/10.1007/3-540-45473-x_28
+- slug: matsui1993linear
+  url: https://doi.org/10.1007/3-540-48285-7_33
+- slug: mendel2009rebound
+  url: https://doi.org/10.1007/978-3-642-03317-9_16
+- slug: mouha2011milp
+  url: https://doi.org/10.1007/978-3-642-34704-7_5
+- slug: nyberg1994linear
+  url: https://doi.org/10.1007/bfb0053460
+- slug: stevens2007chosenprefix
+  url: https://doi.org/10.1007/978-3-540-72540-4_1
+- slug: sun2026giftdiff
+  abstract: 'Related-key differential cryptanalysis of GIFT-64 has thus far been driven
+    largely by a single 18-round related-key differential trail of probability 2-58.
+    Recent results, however, suggest that this trail is strongly key-dependent: it
+    holds for only a 2-8 fraction of keys, while its probability conditioned on this
+    right-key subset is about 2-50. Motivated by the fact that differential attacks
+    are governed by the right-key space and the aggregate probability of the underlying
+    differential, rather than by the probability of an individual trail, we re-examine
+    the related-key differential behavior of GIFT-64 from a differential-level perspective.
+    Our study focuses on the 8.25-round self-canceling core that determines the practical
+    validity of the known 18-round trail. Using SAT-based search, we prove that the
+    previously identified core achieves the optimal trail probability 2-50 and uncover
+    31 additional optimal self-canceling trails. These 32 trails naturally fall into
+    eight classes, each consisting of four distinct trails that realize the same 8.25-round
+    differential. We then assess their dependencies via value restrictions using a
+    three-stage pipeline. We show that, within each class, the right-key spaces of
+    the four dominant trails are pairwise disjoint, so aggregating dominant trails
+    does not increase the differential probability. We further enumerate and analyze
+    minor trails, cast their coexistence as a Max-PoSSo instance, and demonstrate
+    that cumulative gains beyond the do'
+- slug: todo2015division
+  url: https://doi.org/10.1007/978-3-662-46800-5_12
+- slug: todo2016bitdivision
+  url: https://doi.org/10.1007/978-3-662-52993-5_18
+- slug: wang2005sha1
+  url: https://doi.org/10.1007/11535218_2

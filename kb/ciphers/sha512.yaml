@@ -25,7 +25,28 @@ variants:
   block_bits: 1024
   key_bits: 0
   rounds: 80
-components: []
+components:
+- kind: compression
+  name: SHA-512 compression function
+  source: FIPS 180-4
+  spec:
+    steps: 80
+    word_bits: 64
+    block_bits: 1024
+    iv:
+    - 7640891576956012808
+    - 13503953896175478587
+    - 4354685564936845355
+    - 11912009170470909681
+    - 5840696475078001361
+    - 11170449401992604703
+    - 2270897969802886507
+    - 6620516959819538809
+    functions:
+    - Ch(x,y,z)=(x&y)^(~x&z)
+    - Maj(x,y,z)=(x&y)^(x&z)^(y&z)
+    - Sigma0=rotr(x,28)^rotr(x,34)^rotr(x,39)
+    - Sigma1=rotr(x,14)^rotr(x,18)^rotr(x,41)
 test_vectors:
 - variant: SHA-512
   key_hex: ''

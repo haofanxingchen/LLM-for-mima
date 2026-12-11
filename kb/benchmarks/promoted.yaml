@@ -9,16 +9,14 @@ attacks:
   time_log2: 115.28
   data_log2: 115.28
   memory_log2: 61.0
-  probability_log2: null
+  probability_log2: -23.3
   source_slug: eprint-2026-1563
   year: 2026
   verified: true
-  notes: 'promoted from cand-20261210225254-001; quote: Notably, it enables the construction
-    of a linear distinguisher for 4-round AES, which is considered unattainable through
-    standard linear cryptanalysis.; review note: abstract-level verification 2026-12-10;
-    ePrint PDF returned 403, full-text check pending | verified at abstract level
-    2026-12-10 | full-text verified 2026-12-11: 4-round AES conditional linear key
-    recovery, optimal trail weight 106.6 / correlation 2^-23.3, time/data 2^115.28,
+  notes: 'promoted from cand-20261210225254-001; quote: Notably, it enables the construction of a linear distinguisher for
+    4-round AES, which is considered unattainable through standard linear cryptanalysis.; review note: abstract-level verification
+    2026-12-10; ePrint PDF returned 403, full-text check pending | verified at abstract level 2026-12-10 | full-text verified
+    2026-12-11: 4-round AES conditional linear key recovery, optimal trail weight 106.6 / correlation 2^-23.3, time/data 2^115.28,
     memory 2^61 (ePrint 2026/1563).'
 - cipher_slug: sha3
   variant: SHA3-224
@@ -34,9 +32,10 @@ attacks:
   source_slug: eprint-2026-2107
   year: 2026
   verified: true
-  notes: 'promoted from cand-20261210232515-002; quote: 以及 SHA3-224/256 的 6 轮近碰撞;
-    review note: abstract-level verification 2026-12-10; ePrint PDF returned 403,
-    full-text check pending | verified at abstract level 2026-12-10'
+  notes: 'promoted from cand-20261210232515-002; quote: 以及 SHA3-224/256 的 6 轮近碰撞; review note: abstract-level verification
+    2026-12-10; ePrint PDF returned 403, full-text check pending | verified at abstract level 2026-12-10 | 2026-12-11 abstract
+    details: four differing digest bits; complexity not stated in abstract. ePrint PDF returns Cloudflare 403; abstract-only
+    verification retained.'
 - cipher_slug: sha3
   variant: SHAKE256
   attack_type: collision
@@ -51,9 +50,10 @@ attacks:
   source_slug: eprint-2026-3041
   year: 2026
   verified: true
-  notes: 'promoted from cand-20261210232524-002; quote: 首次给出 4/5/6 轮 SHAKE256 碰撞;
-    review note: abstract-level verification 2026-12-10; ePrint PDF returned 403,
-    full-text check pending | verified at abstract level 2026-12-10'
+  notes: 'promoted from cand-20261210232524-002; quote: 首次给出 4/5/6 轮 SHAKE256 碰撞; review note: abstract-level verification
+    2026-12-10; ePrint PDF returned 403, full-text check pending | verified at abstract level 2026-12-10 | 2026-12-11 abstract
+    details: first collision attacks on reduced 4/5/6-round SHAKE256; complexity not stated in abstract. ePrint PDF returns
+    Cloudflare 403; abstract-only verification retained.'
 - cipher_slug: sha3
   variant: SHA3-256
   attack_type: near-collision
@@ -68,9 +68,10 @@ attacks:
   source_slug: eprint-2026-2107
   year: 2026
   verified: true
-  notes: 'promoted from cand-20261210232540-001; quote: 以及 SHA3-224/256 的 6 轮近碰撞;
-    review note: abstract-level verification 2026-12-10; ePrint PDF returned 403,
-    full-text check pending | verified at abstract level 2026-12-10'
+  notes: 'promoted from cand-20261210232540-001; quote: 以及 SHA3-224/256 的 6 轮近碰撞; review note: abstract-level verification
+    2026-12-10; ePrint PDF returned 403, full-text check pending | verified at abstract level 2026-12-10 | 2026-12-11 abstract
+    details: six differing digest bits; complexity not stated in abstract. ePrint PDF returns Cloudflare 403; abstract-only
+    verification retained.'
 - cipher_slug: sha3
   variant: SHAKE256
   attack_type: collision
@@ -85,6 +86,7 @@ attacks:
   source_slug: eprint-2026-3041
   year: 2026
   verified: true
-  notes: 'promoted from cand-20261210232542-001; quote: 首次给出 4/5/6 轮 SHAKE256 碰撞;
-    review note: abstract-level verification 2026-12-10; ePrint PDF returned 403,
-    full-text check pending | verified at abstract level 2026-12-10'
+  notes: 'promoted from cand-20261210232542-001; quote: 首次给出 4/5/6 轮 SHAKE256 碰撞; review note: abstract-level verification
+    2026-12-10; ePrint PDF returned 403, full-text check pending | verified at abstract level 2026-12-10 | 2026-12-11 abstract
+    details: first collision attacks on reduced 4/5/6-round SHAKE256; complexity not stated in abstract. ePrint PDF returns
+    Cloudflare 403; abstract-only verification retained.'

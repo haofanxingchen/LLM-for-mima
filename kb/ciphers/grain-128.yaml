@@ -17,7 +17,50 @@ variants:
   block_bits: 0
   key_bits: 128
   rounds: 256
-components: []
+components:
+- kind: lfsr
+  name: Grain-128 LFSR/NFSR feedback
+  source: Grain-128 specification
+  spec:
+    lfsr_bits: 128
+    nfsr_bits: 128
+    lfsr_taps:
+    - 0
+    - 7
+    - 38
+    - 70
+    - 81
+    - 96
+    nfsr_taps:
+    - 0
+    - 26
+    - 56
+    - 91
+    - 96
+    nfsr_quadratic_taps:
+    - - 84
+      - 68
+    - - 67
+      - 3
+    - - 65
+      - 61
+    - - 59
+      - 27
+    - - 48
+      - 40
+    - - 18
+      - 17
+    - - 13
+      - 11
+    init_clocks: 256
+    output_taps:
+    - 2
+    - 15
+    - 36
+    - 45
+    - 64
+    - 73
+    - 89
 test_vectors:
 - variant: Grain-128
   key_hex: 0123456789abcdef123456789abcdef0

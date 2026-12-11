@@ -21,7 +21,89 @@ variants:
   block_bits: 512
   key_bits: 0
   rounds: 64
-components: []
+components:
+- kind: compression
+  name: MD5 compression function
+  source: RFC 1321
+  spec:
+    steps: 64
+    rounds: 4
+    word_bits: 32
+    iv:
+    - 1732584193
+    - 4023233417
+    - 2562383102
+    - 271733878
+    shift_amounts:
+    - 7
+    - 12
+    - 17
+    - 22
+    - 7
+    - 12
+    - 17
+    - 22
+    - 7
+    - 12
+    - 17
+    - 22
+    - 7
+    - 12
+    - 17
+    - 22
+    - 5
+    - 9
+    - 14
+    - 20
+    - 5
+    - 9
+    - 14
+    - 20
+    - 5
+    - 9
+    - 14
+    - 20
+    - 5
+    - 9
+    - 14
+    - 20
+    - 4
+    - 11
+    - 16
+    - 23
+    - 4
+    - 11
+    - 16
+    - 23
+    - 4
+    - 11
+    - 16
+    - 23
+    - 4
+    - 11
+    - 16
+    - 23
+    - 6
+    - 10
+    - 15
+    - 21
+    - 6
+    - 10
+    - 15
+    - 21
+    - 6
+    - 10
+    - 15
+    - 21
+    - 6
+    - 10
+    - 15
+    - 21
+    functions:
+    - F=(b&c)|(~b&d)
+    - G=(d&b)|(~d&c)
+    - H=b^c^d
+    - I=c^(b|~d)
 test_vectors:
 - variant: MD5
   key_hex: ''

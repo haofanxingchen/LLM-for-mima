@@ -9,8 +9,7 @@ cipher:
   year: 1994
   standard: Wheeler & Needham, 1994
   verified: true
-  description: Tiny Encryption Algorithm：64 比特分组、128 比特密钥、64 轮 Feistel ARX，使用模 2^32
-    加法、移位与异或。
+  description: Tiny Encryption Algorithm：64 比特分组、128 比特密钥、64 轮 Feistel ARX，使用模 2^32 加法、移位与异或。
   spec:
     note: TEA 存在等效密钥与相关密钥弱点；作为 ARX 教学基线。
 variants:
@@ -18,35 +17,43 @@ variants:
   block_bits: 64
   key_bits: 128
   rounds: 64
-components: []
+components:
+- kind: arx-round
+  name: TEA round function
+  source: TEA specification (Wheeler and Needham, 1994)
+  spec:
+    delta: 2654435769
+    rounds: 64
+    word_bits: 32
+    round: v0 += ((v1<<4)+k0) ^ (v1+sum) ^ ((v1>>5)+k1); v1 += ((v0<<4)+k2) ^ (v0+sum) ^ ((v0>>5)+k3)
 test_vectors:
-  - variant: TEA
-    key_hex: "00000000000000000000000000000000"
-    plaintext_hex: "0000000000000000"
-    ciphertext_hex: "41ea3a0a94baa940"
-    source: "published reference vector (Crypto++ tea.txt / Klockstone)"
-    verified: true
-  - variant: TEA
-    key_hex: "ffffffffffffffffffffffffffffffff"
-    plaintext_hex: "ffffffffffffffff"
-    ciphertext_hex: "319bbefb016abdb2"
-    source: "published reference vector (Hawkynt Cipher test suite)"
-    verified: true
-  - variant: TEA
-    key_hex: "0123456789abcdeffedcba9876543210"
-    plaintext_hex: "0123456789abcdef"
-    ciphertext_hex: "17b5ba5198581091"
-    source: "published reference vector (Hawkynt Cipher test suite)"
-    verified: true
-  - variant: TEA
-    key_hex: "59454c4c4f57205355424d4152494e45"
-    plaintext_hex: "48454c4c4f313233"
-    ciphertext_hex: "7adc06304f85383e"
-    source: "published ASCII test vector (Hawkynt Cipher test suite)"
-    verified: true
-  - variant: TEA
-    key_hex: "00000000000000000000000000000001"
-    plaintext_hex: "0000000000000000"
-    ciphertext_hex: "0c6d2a1d930c3fab"
-    source: "published single-bit key test vector (Hawkynt Cipher test suite)"
-    verified: true
+- variant: TEA
+  key_hex: '00000000000000000000000000000000'
+  plaintext_hex: '0000000000000000'
+  ciphertext_hex: 41ea3a0a94baa940
+  source: published reference vector (Crypto++ tea.txt / Klockstone)
+  verified: true
+- variant: TEA
+  key_hex: ffffffffffffffffffffffffffffffff
+  plaintext_hex: ffffffffffffffff
+  ciphertext_hex: 319bbefb016abdb2
+  source: published reference vector (Hawkynt Cipher test suite)
+  verified: true
+- variant: TEA
+  key_hex: 0123456789abcdeffedcba9876543210
+  plaintext_hex: 0123456789abcdef
+  ciphertext_hex: 17b5ba5198581091
+  source: published reference vector (Hawkynt Cipher test suite)
+  verified: true
+- variant: TEA
+  key_hex: 59454c4c4f57205355424d4152494e45
+  plaintext_hex: 48454c4c4f313233
+  ciphertext_hex: 7adc06304f85383e
+  source: published ASCII test vector (Hawkynt Cipher test suite)
+  verified: true
+- variant: TEA
+  key_hex: '00000000000000000000000000000001'
+  plaintext_hex: '0000000000000000'
+  ciphertext_hex: 0c6d2a1d930c3fab
+  source: published single-bit key test vector (Hawkynt Cipher test suite)
+  verified: true

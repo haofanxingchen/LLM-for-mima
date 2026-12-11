@@ -9,8 +9,8 @@ cipher:
   year: 2015
   standard: FIPS-202
   verified: true
-  description: 基于 Keccak-f[1600] 海绵置换的 Hash 标准族。SHA3-256 的 rate=1088、capacity=512，
-    输出 256 比特；吸收与挤出阶段共享同一个 1600 比特状态。海绵结构也是 Ascon 等 轻量级算法的基础。
+  description: 基于 Keccak-f[1600] 海绵置换的 Hash 标准族。SHA3-256 的 rate=1088、capacity=512， 输出 256 比特；吸收与挤出阶段共享同一个 1600 比特状态。海绵结构也是
+    Ascon 等 轻量级算法的基础。
   spec:
     state_bits: 1600
     permutation: Keccak-f[1600]
@@ -51,7 +51,70 @@ variants:
   key_bits: 0
   rounds: 24
   notes: XOF，rate=1088, capacity=512
-components: []
+components:
+- kind: permutation
+  name: Keccak-f[1600] round constants
+  source: FIPS 202
+  spec:
+    state_bits: 1600
+    rounds: 24
+    round_constants:
+    - 1
+    - 32898
+    - 9223372036854808714
+    - 9223372039002292224
+    - 32907
+    - 2147483649
+    - 9223372039002292353
+    - 9223372036854808585
+    - 138
+    - 136
+    - 2147516425
+    - 2147483658
+    - 2147516555
+    - 9223372036854775947
+    - 9223372036854808713
+    - 9223372036854808579
+    - 9223372036854808578
+    - 9223372036854775936
+    - 32778
+    - 9223372039002259466
+    - 9223372039002292353
+    - 9223372036854808704
+    - 2147483649
+    - 9223372039002292232
+    rho_offsets:
+    - - 0
+      - 36
+      - 3
+      - 41
+      - 18
+    - - 1
+      - 44
+      - 10
+      - 45
+      - 2
+    - - 62
+      - 6
+      - 43
+      - 15
+      - 61
+    - - 28
+      - 55
+      - 25
+      - 21
+      - 56
+    - - 27
+      - 20
+      - 39
+      - 8
+      - 14
+    steps:
+    - theta
+    - rho
+    - pi
+    - chi
+    - iota
 test_vectors:
 - variant: SHA3-256
   key_hex: ''

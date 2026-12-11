@@ -23,7 +23,36 @@ variants:
   block_bits: 0
   key_bits: 80
   rounds: 1152
-components: []
+components:
+- kind: lfsr
+  name: Trivium feedback taps
+  source: Trivium specification (eSTREAM)
+  spec:
+    state_bits: 288
+    registers:
+    - 93
+    - 84
+    - 111
+    taps:
+      t1:
+      - 65
+      - 92
+      - 90
+      - 91
+      - 170
+      t2:
+      - 161
+      - 176
+      - 174
+      - 175
+      - 263
+      t3:
+      - 242
+      - 287
+      - 285
+      - 286
+      - 68
+    init_clocks: 1152
 test_vectors:
 - variant: Trivium
   key_hex: '80000000000000000000'

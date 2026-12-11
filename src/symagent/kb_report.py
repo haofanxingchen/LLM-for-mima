@@ -13,6 +13,7 @@ from typing import Any, Dict, List
 
 from . import capabilities, kb
 from .db import query, query_one
+from .graph import PROBABILITY_ATTACK_TYPES
 
 
 def build(conn: sqlite3.Connection) -> Dict[str, Any]:
@@ -28,14 +29,18 @@ def build(conn: sqlite3.Connection) -> Dict[str, Any]:
         str(r["cipher_slug"]): int(r["n"])
         for r in query(conn, "SELECT cipher_slug, COUNT(*) n FROM components GROUP BY cipher_slug")
     }
+    probability_types = ",".join("?" for _ in PROBABILITY_ATTACK_TYPES)
     attacks = {
         str(r["cipher_slug"]): dict(r)
         for r in query(
             conn,
             "SELECT cipher_slug, COUNT(*) n, SUM(verified) v, "
             "SUM(CASE WHEN probability_log2 IS NOT NULL THEN 1 ELSE 0 END) probability, "
+            f"SUM(CASE WHEN attack_type IN ({probability_types}) THEN 1 ELSE 0 END) probability_expected, "
+            f"SUM(CASE WHEN attack_type IN ({probability_types}) AND probability_log2 IS NOT NULL THEN 1 ELSE 0 END) probability_relevant_filled, "
             "SUM(CASE WHEN rounds_broken IS NULL AND distinguisher_rounds IS NULL THEN 1 ELSE 0 END) missing_rounds, "
             "MAX(year) latest_year FROM attacks GROUP BY cipher_slug",
+            PROBABILITY_ATTACK_TYPES * 2,
         )
     }
     papers_by_source = {
@@ -71,6 +76,8 @@ def build(conn: sqlite3.Connection) -> Dict[str, Any]:
             "attacks": int(a.get("n") or 0),
             "verified_attacks": int(a.get("v") or 0),
             "probability_filled": int(a.get("probability") or 0),
+            "probability_expected": int(a.get("probability_expected") or 0),
+            "probability_relevant_filled": int(a.get("probability_relevant_filled") or 0),
             "missing_rounds": int(a.get("missing_rounds") or 0),
             "latest_attack_year": a.get("latest_year"),
             "linked_papers": papers_by_source.get(slug, 0),
@@ -88,6 +95,16 @@ def build(conn: sqlite3.Connection) -> Dict[str, Any]:
         "with_data": query_one(conn, "SELECT COUNT(*) n FROM attacks WHERE data_log2 IS NOT NULL")["n"],
         "with_memory": query_one(conn, "SELECT COUNT(*) n FROM attacks WHERE memory_log2 IS NOT NULL")["n"],
         "with_probability": query_one(conn, "SELECT COUNT(*) n FROM attacks WHERE probability_log2 IS NOT NULL")["n"],
+        "probability_relevant": query_one(
+            conn,
+            "SELECT COUNT(*) n FROM attacks WHERE attack_type IN (?,?,?,?,?,?,?,?,?,?)",
+            PROBABILITY_ATTACK_TYPES,
+        )["n"],
+        "probability_relevant_filled": query_one(
+            conn,
+            "SELECT COUNT(*) n FROM attacks WHERE probability_log2 IS NOT NULL AND attack_type IN (?,?,?,?,?,?,?,?,?,?)",
+            PROBABILITY_ATTACK_TYPES,
+        )["n"],
         "verified": query_one(conn, "SELECT COUNT(*) n FROM attacks WHERE verified=1")["n"],
     }
     paper_fields = {
@@ -152,7 +169,16 @@ def to_markdown(report: Dict[str, Any]) -> str:
         value = a[key]
         total = a["total"]
         lines.append(f"| {label} | {value} | {total} | {(100.0*value/total if total else 0):.1f}% |")
+    relevant = a["probability_relevant"]
+    relevant_filled = a["probability_relevant_filled"]
+    lines.append(
+        f"| probability_log2（概率类攻击） | {relevant_filled} | {relevant} | "
+        f"{(100.0*relevant_filled/relevant if relevant else 0):.1f}% |"
+    )
     lines.extend([
+        "",
+        "> `probability_log2` 只对差分/线性/boomerang 等概率型攻击有意义；"
+        "积分、立方、biclique、哈希碰撞/原像记录不要求该字段。",
         "",
         "## 3. 文献与标准字段",
         "",
@@ -166,14 +192,14 @@ def to_markdown(report: Dict[str, Any]) -> str:
         "",
         "## 4. 按算法",
         "",
-        "| 算法 | 变体 | 组件 | 向量 | 攻击 | 核验攻击 | 概率 | 缺轮数 | 标准 | 方法 |",
+        "| 算法 | 变体 | 组件 | 向量 | 攻击 | 核验攻击 | 概率(类/预期) | 缺轮数 | 标准 | 方法 |",
         "| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | --- |",
     ])
     for row in report["ciphers"]:
         lines.append(
             f"| {row['cipher']} | {row['variants']} | {row['components']} | "
             f"{row['verified_vectors']}/{row['vectors']} | {row['attacks']} | "
-            f"{row['verified_attacks']} | {row['probability_filled']} | "
+            f"{row['verified_attacks']} | {row['probability_relevant_filled']}/{row['probability_expected']} | "
             f"{row['missing_rounds']} | {row['standards']} | "
             f"{', '.join(row['methods']) or '-'} |"
         )

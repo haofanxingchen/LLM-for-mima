@@ -1,7 +1,7 @@
 # SymAgent 数据库审计
 
 - 数据库：`D:\毕设相关\symagent\data\symagent.sqlite3`
-- 大小：7.91 MiB（WAL 0.0 KiB）
+- 大小：8.44 MiB（WAL 0.0 KiB）
 - integrity：`ok`
 - 外键错误：0
 - journal：`wal`
@@ -12,8 +12,8 @@
 | --- | ---: |
 | `ciphers` | 42 |
 | `standards` | 38 |
-| `papers` | 230 |
-| `attacks` | 142 |
+| `papers` | 243 |
+| `attacks` | 157 |
 | `code_templates` | 30 |
 | `experiments` | 57 |
 | `runs` | 193 |
@@ -30,12 +30,12 @@
 
 ## 健康检查
 
-- FTS：604 / 604（ok）
+- FTS：632 / 632（ok）
 - 索引：25 / 25
 - 论文别名：5 / 5 已解析
 - 论文标题重复组：0
 - 论文 URL 重复组：0
-- 攻击结果重叠组：6
+- 攻击结果重叠组：7
 - 完全重复攻击组：0
 - 陈旧 running 实验：0
 - 未签名证据：0
@@ -44,5 +44,5 @@
 
 | 级别 | 代码 | 说明 |
 | --- | --- | --- |
-| info | `attack_overlap` | 6 attack groups share cipher/type/rounds but are not exact duplicates; review models/sources |
+| info | `attack_overlap` | 7 attack groups share cipher/type/rounds but are not exact duplicates; review models/sources |
 | info | `missing_report` | 3 experiments have no report path |

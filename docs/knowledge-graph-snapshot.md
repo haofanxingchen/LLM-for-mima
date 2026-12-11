@@ -1,19 +1,19 @@
 # 知识图谱快照
 
-- 节点：692；边：669；孤立节点：119
-- 平均度：1.934
+- 节点：766；边：755；孤立节点：119
+- 平均度：1.971
 
 ## 节点类型
 
 | 类型 | 数量 |
 | --- | ---: |
-| attack | 142 |
+| attack | 157 |
 | capability | 18 |
 | cipher | 42 |
-| component | 15 |
+| component | 61 |
 | experiment | 57 |
 | hypothesis | 8 |
-| paper | 230 |
+| paper | 243 |
 | plan | 16 |
 | standard | 38 |
 | template | 30 |
@@ -24,13 +24,13 @@
 | 类型 | 数量 |
 | --- | ---: |
 | defined_by | 55 |
-| has_attack | 142 |
-| has_component | 15 |
+| has_attack | 157 |
+| has_component | 61 |
 | has_variant | 96 |
 | implemented_by | 11 |
-| mentions | 115 |
+| mentions | 125 |
 | produces | 5 |
-| reported_in | 142 |
+| reported_in | 157 |
 | supports | 18 |
 | targets | 70 |
 
@@ -44,12 +44,12 @@
 | cipher:speck | cipher | 40 |
 | cipher:sm4 | cipher | 30 |
 | cipher:skinny | cipher | 25 |
-| cipher:sha3 | cipher | 21 |
+| cipher:sha3 | cipher | 22 |
 | cipher:aes | cipher | 20 |
-| cipher:ascon | cipher | 16 |
-| cipher:trivium | cipher | 15 |
+| cipher:ascon | cipher | 18 |
+| cipher:trivium | cipher | 16 |
+| cipher:des | cipher | 12 |
+| cipher:md5 | cipher | 12 |
+| cipher:sm3 | cipher | 12 |
 | paper:ling2016automatic | paper | 12 |
-| cipher:des | cipher | 11 |
-| cipher:md5 | cipher | 11 |
-| cipher:sm3 | cipher | 11 |
-| paper:chen2018linearhull | paper | 11 |
+| cipher:craft | cipher | 11 |

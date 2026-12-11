@@ -25,7 +25,27 @@ variants:
   block_bits: 512
   key_bits: 0
   rounds: 64
-components: []
+components:
+- kind: compression
+  name: SHA-256 compression function
+  source: FIPS 180-4
+  spec:
+    steps: 64
+    word_bits: 32
+    iv:
+    - 1779033703
+    - 3144134277
+    - 1013904242
+    - 2773480762
+    - 1359893119
+    - 2600822924
+    - 528734635
+    - 1541459225
+    functions:
+    - Ch(x,y,z)=(x&y)^(~x&z)
+    - Maj(x,y,z)=(x&y)^(x&z)^(y&z)
+    - Sigma0=rotr(x,2)^rotr(x,13)^rotr(x,22)
+    - Sigma1=rotr(x,6)^rotr(x,11)^rotr(x,25)
 test_vectors:
 - variant: SHA-256
   key_hex: ''

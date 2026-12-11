@@ -17,7 +17,34 @@ variants:
   block_bits: 384
   key_bits: 0
   rounds: 12
-components: []
+components:
+- kind: permutation
+  name: Xoodoo[12] round function
+  source: Xoodoo cookbook / NIST LWC
+  spec:
+    state_bits: 384
+    lanes: 12
+    lane_bits: 32
+    rounds: 12
+    round_constants:
+    - 88
+    - 56
+    - 960
+    - 208
+    - 288
+    - 20
+    - 96
+    - 44
+    - 896
+    - 240
+    - 416
+    - 18
+    steps:
+    - theta
+    - rho-west
+    - iota
+    - chi
+    - rho-east
 test_vectors:
 - variant: Xoodoo[12]
   key_hex: ''

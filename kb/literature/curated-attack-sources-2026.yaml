@@ -1,0 +1,172 @@
+papers:
+- slug: eprint-2011-661
+  title: New Impossible Differential Attacks on Camellia
+  authors: Dongxia Bai, Leibo Li
+  year: 2011
+  venue: ePrint 2011/661
+  category: benchmark-source
+  subcategory: null
+  abstract: We propose several new 7-round impossible differentials of Camellia with 2 FL/FL^-1 layers, which turn out to
+    be the first 7-round impossible differentials with 2 FL/FL^-1 layers. Combined with early abort and key-schedule considerations,
+    we achieve impossible differential attacks on 11-round Camellia-128, 11-round Camellia-192, 12-round Camellia-192, and
+    14-round Camellia-256, with time complexity 2^123.6, 2^121.7, 2^171.4 and 2^238.2 respectively.
+  url: https://eprint.iacr.org/2011/661
+  status: indexed
+  notes: 摘要级核验 2026-12-11；Camellia-128 11 轮与 2^123.6 时间来自摘要。
+- slug: eprint-2017-743
+  title: Cryptanalysis of 22 1/2 rounds of Gimli
+  authors: Mike Hamburg
+  year: 2017
+  venue: ePrint 2017/743
+  category: benchmark-source
+  subcategory: null
+  abstract: We present a distinguisher for reduced-round Gimli. Against 15.5 rounds it uses two known plaintexts and about
+    2^64 time and memory; against 19.5 rounds, three non-adaptively chosen plaintexts and about 2^128 time; against 22.5 rounds,
+    about 2^138.5 work, 2^129 bits of memory and 2^10.5 non-adaptively chosen plaintexts.
+  url: https://eprint.iacr.org/2017/743
+  status: indexed
+  notes: 摘要级核验 2026-12-11；22.5 轮时间/数据来自摘要。
+- slug: eprint-2015-429
+  title: Cryptanalysis of Round-Reduced LED
+  authors: Ivica Nikolić, Lei Wang, Shuang Wu
+  year: 2015
+  venue: ePrint 2015/429
+  category: benchmark-source
+  subcategory: null
+  abstract: We present known-plaintext single-key and chosen-key attacks on round-reduced LED-64 and LED-128. We improve the
+    previous single-key 4-step attack on LED-128, show single-key attacks on 6 steps of LED-128, and obtain chosen-key differential
+    distinguishers for 5-step LED-64 and 8/9-step LED-128. A random-difference distinguisher penetrates 10 of the total 12
+    steps of LED-128.
+  url: https://eprint.iacr.org/2015/429
+  status: indexed
+  notes: 摘要级核验 2026-12-11；10/12 steps（40/48 轮）chosen-key distinguisher。
+- slug: eprint-2015-1165
+  title: Meet-in-the-Middle Attacks on Reduced-Round Midori-64
+  authors: Li Lin, Wenling Wu
+  year: 2015
+  venue: ePrint 2015/1165
+  category: benchmark-source
+  subcategory: null
+  abstract: We propose a 6-round distinguisher and achieve a 10-round attack with time 2^99.5, data 2^61.5 and memory 2^92.7.
+    Adding one round gives an 11-round attack with time 2^122, data 2^53 and memory 2^89.2. With a 7-round distinguisher we
+    obtain a 12-round attack with time 2^125.5, data 2^55.5 and memory 2^106.
+  url: https://eprint.iacr.org/2015/1165
+  status: indexed
+  notes: 摘要级核验 2026-12-11；12 轮时间/数据/存储来自摘要。
+- slug: eprint-2011-603
+  title: Advanced Zero-Sum Distinguishers for the Permutations of the PHOTON Family
+  authors: Le Dong, Wenling Wu, Shuang Wu, Jian Zou
+  year: 2011
+  venue: ePrint 2011/603
+  category: benchmark-source
+  subcategory: null
+  abstract: We estimate upper bounds on the algebraic degrees of round-reduced PHOTON permutations and construct zero-sum
+    distinguishers. Using integral properties and the super-sbox technique we extend one or two rounds in the middle. Based
+    on new degree bounds, full-round zero-sum distinguishers for the first four permutations can be constructed; the results
+    do not threaten the security of the hash family.
+  url: https://eprint.iacr.org/2011/603
+  status: indexed
+  notes: 摘要级核验 2026-12-11；前四个 PHOTON 置换存在全轮 zero-sum 区分器。
+- slug: eprint-2015-1208
+  title: Two Kinds of Biclique Attacks on Lightweight Block Cipher PRINCE
+  authors: Zheng Yuan, Zhen Peng, Haiwen Ou
+  year: 2015
+  venue: ePrint 2015/1208
+  category: benchmark-source
+  subcategory: null
+  abstract: We give a balanced biclique attack on full-round PRINCE with 2^62.67 computational complexity and 2^32 data complexity.
+    We also illustrate a star-based biclique attack on full-round PRINCE with complexity 2^63.02 and a single plaintext-ciphertext
+    pair.
+  url: https://eprint.iacr.org/2015/1208
+  status: indexed
+  notes: 摘要级核验 2026-12-11；全 12 轮 balanced biclique，时间/数据来自摘要。
+- slug: eprint-2014-986
+  title: Related-Key Differential Attack on Round Reduced RECTANGLE-80
+  authors: Jinyong Shan, Lei Hu, Ling Song, Siwei Sun, Xiaoshuang Ma
+  year: 2014
+  venue: ePrint 2014/986
+  category: benchmark-source
+  subcategory: null
+  abstract: We find all 15-round differential characteristics with 26-30 active S-boxes for given input, output and round
+    subkey differences, with total probability 2^-60.5. Extending the distinguisher two rounds backward and forward gives
+    an attack on 19-round RECTANGLE-80 with data 2^62, time about 2^67.42 and memory 2^72.
+  url: https://eprint.iacr.org/2014/986
+  status: indexed
+  notes: 摘要级核验 2026-12-11；19/25 轮，概率/时间/数据/存储来自摘要。
+- slug: eprint-2025-289
+  title: Significantly Improved Cryptanalysis of Salsa20 With Two-Round Criteria
+  authors: Sabyasachi Dey, Subhamoy Maitra, Santanu Sarkar, Nitin Kumar Sharma
+  year: 2025
+  venue: ePrint 2025/289
+  category: benchmark-source
+  subcategory: null
+  abstract: We introduce the first cryptanalysis of Salsa20 exceeding 8 rounds. Salsa20/8.5 with 256 secret key bits can be
+    cryptanalyzed with time 2^245.84 and data 2^99.47. Salsa20/8 can be broken with time 2^186.01 and data 2^99.73, improving
+    the best previous result.
+  url: https://eprint.iacr.org/2025/289
+  status: indexed
+  notes: 摘要级核验 2026-12-11；8.5 轮时间/数据来自摘要，按 8 轮整数入库。
+- slug: eprint-2014-945
+  title: Boomerang Attack on Step-Reduced SHA-512
+  authors: Hongbo Yu, Dongxia Bai
+  year: 2014
+  venue: ePrint 2014/945
+  category: benchmark-source
+  subcategory: null
+  abstract: We analyze SHA-512 with respect to boomerang attack. A boomerang distinguisher on the SHA-512 compression function
+    reduced to 48 steps is proposed, with practical complexity 2^51. A practical example of the 48-step distinguisher is also
+    given.
+  url: https://eprint.iacr.org/2014/945
+  status: indexed
+  notes: 摘要级核验 2026-12-11；48/80 steps，2^51 来自摘要。
+- slug: eprint-2014-302
+  title: Branching Heuristics in Differential Collision Search with Applications to SHA-512
+  authors: Maria Eichlseder, Florian Mendel, Martin Schläffer
+  year: 2014
+  venue: ePrint 2014/302
+  category: benchmark-source
+  subcategory: null
+  abstract: We present practical semi-free-start collisions for SHA-512 on up to 38 (out of 80) steps with complexity 2^40.5.
+    The attack extends local collisions and improves the branching heuristic of the guess-and-determine approach.
+  url: https://eprint.iacr.org/2014/302
+  status: indexed
+  notes: 摘要级核验 2026-12-11；38/80 steps 半自由起始碰撞，2^40.5 来自摘要。
+- slug: eprint-2018-332
+  title: Differential Cryptanalysis of Round-Reduced Sparx-64/128
+  authors: Ralph Ankele, Eik List
+  year: 2018
+  venue: ePrint 2018/332
+  category: benchmark-source
+  subcategory: null
+  abstract: We present chosen-ciphertext differential attacks on 16 rounds of Sparx-64/128. A truncated differential analysis
+    requires 2^32 chosen ciphertexts and about 2^93 encryptions; a rectangle attack requires about 2^59.6 chosen ciphertexts
+    and 2^122.2 encryption equivalents.
+  url: https://eprint.iacr.org/2018/332
+  status: indexed
+  notes: 摘要级核验 2026-12-11；16/24 轮 rectangle，时间/数据来自摘要。
+- slug: eprint-2019-447
+  title: Practical Key-recovery Attacks on Round-Reduced Ketje Jr, Xoodoo-AE and Xoodyak
+  authors: Haibo Zhou, Zheng Li, Xiaoyang Dong, Keting Jia, Willi Meier
+  year: 2019
+  venue: ePrint 2019/447
+  category: benchmark-source
+  subcategory: null
+  abstract: We modify the conditional cube attack for lightweight encryption algorithms using an 8-2-2 pattern and apply it
+    to 5-round Ketje Jr, 6-round Xoodoo-AE and Xoodyak. All results have practical time complexity with negligible memory
+    cost.
+  url: https://eprint.iacr.org/2019/447
+  status: indexed
+  notes: 摘要级核验 2026-12-11；6/12 轮 Xoodoo-AE 密钥恢复；2^43.8 时间引自 NIST IR 8454 汇总。
+- slug: doi-10-1007-s00145-022-09440-4
+  title: Rotational Differential-Linear Cryptanalysis Revisited
+  authors: Yunwen Liu, Zhongfeng Niu, Siwei Sun, Chao Li, Lei Hu
+  year: 2023
+  venue: Journal of Cryptology 2023 / DOI 10.1007/s00145-022-09440-4
+  category: benchmark-source
+  subcategory: null
+  abstract: We extend the differential-linear framework by replacing the differential part with rotational-XOR differentials,
+    derive a closed formula for the bias of rotational differential-linear distinguishers, and apply the technique to FRIET,
+    Xoodoo, Alzette and SipHash. For Alzette we find a 4-round differential-linear distinguisher with correlation 2^-0.27.
+  url: https://doi.org/10.1007/s00145-022-09440-4
+  status: indexed
+  notes: 摘要级核验 2026-12-11；Alzette 4 轮相关度 2^-0.27 来自摘要。

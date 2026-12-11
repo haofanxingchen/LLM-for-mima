@@ -21,7 +21,19 @@ variants:
   block_bits: 384
   key_bits: 0
   rounds: 24
-components: []
+components:
+- kind: permutation
+  name: Gimli SP-box
+  source: Gimli specification (CHES 2017)
+  spec:
+    state_bits: 384
+    rounds: 24
+    word_bits: 32
+    rotations:
+    - 24
+    - 9
+    constants: 0x9E377900 xor round_number every 4 rounds
+    sp_box: x=rol(x,24); y=rol(y,9); z=z; new_z=x^(z<<1)^((y&z)<<2); new_y=y^x^((x|z)<<1); new_x=z^y^((x&y)<<3)
 test_vectors:
 - variant: Gimli-Hash
   key_hex: ''

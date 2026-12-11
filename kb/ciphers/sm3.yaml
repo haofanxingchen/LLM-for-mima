@@ -21,7 +21,28 @@ variants:
   block_bits: 512
   key_bits: 0
   rounds: 64
-components: []
+components:
+- kind: compression
+  name: SM3 compression function
+  source: GB/T 32905-2016
+  spec:
+    steps: 64
+    word_bits: 32
+    iv:
+    - 1937774191
+    - 1226093241
+    - 388252375
+    - 3666478592
+    - 2842636476
+    - 372324522
+    - 3817729613
+    - 2969243214
+    T_j: 0x79cc4519 (0<=j<=15), 0x7a879d8a (16<=j<=63)
+    functions:
+    - FF_j(X,Y,Z)=X^Y^Z (j<16), (X&Y)|(X&Z)|(Y&Z) (j>=16)
+    - GG_j(X,Y,Z)=X^Y^Z (j<16), (X&Y)|(~X&Z) (j>=16)
+    - P0(X)=X^rol(X,9)^rol(X,17)
+    - P1(X)=X^rol(X,15)^rol(X,23)
 test_vectors:
 - variant: SM3-256
   key_hex: ''
