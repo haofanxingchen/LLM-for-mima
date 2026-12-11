@@ -702,6 +702,8 @@ docs/related-platforms.md
 ## 12. Git 提交记录（最近）
 
 ```text
+1aa1954 docs: update README ablation summary
+a9be512 docs: record container/blind/ablation commit
 cb67437 feat(research): containerized game controller, blind eval, and 10-task ablation
 0f8780d feat(research): add multi-game controller, ablation harness, and promote KB candidates
 6a639ef feat(game): add GIFT-64 differential challenge and web page
