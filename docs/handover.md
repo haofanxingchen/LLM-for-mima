@@ -708,6 +708,8 @@ docs/related-platforms.md
 ## 12. Git 提交记录（最近）
 
 ```text
+4d4c3b0 build(docker): verify controller image and document mirror build
+9c93eb7 docs: record session/graph commit
 0da7536 feat(agent): persist resumable sessions and link papers to ciphers
 6b9b5b4 docs: record full-text/repeat3 commit
 b84cacc data(kb): full-text verify AES record and add repeat-3 ablation
