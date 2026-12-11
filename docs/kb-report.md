@@ -1,6 +1,6 @@
 # 知识库字段完整性报告
 
-> 生成时间：2026-12-11T16:35:55。这是维护视图，不是完整性证明。
+> 生成时间：2026-12-11T17:12:00。这是维护视图，不是完整性证明。
 
 ## 1. 总览
 
@@ -10,8 +10,8 @@
 | 无已核验攻击的算法 | 0 |
 | 无测试向量的算法 | 0 |
 | 无组件的算法 | 0 |
-| 无标准的算法 | 6 |
-| 无实现能力的算法 | 37 |
+| 无标准的算法 | 0 |
+| 无实现能力的算法 | 0 |
 
 ## 2. 攻击记录字段
 
@@ -24,9 +24,9 @@
 | time_log2 | 113 | 157 | 72.0% |
 | data_log2 | 77 | 157 | 49.0% |
 | memory_log2 | 36 | 157 | 22.9% |
-| probability_log2 | 25 | 157 | 15.9% |
+| probability_log2 | 30 | 157 | 19.1% |
 | verified | 113 | 157 | 72.0% |
-| probability_log2（概率类攻击） | 25 | 80 | 31.2% |
+| probability_log2（概率类攻击） | 30 | 80 | 37.5% |
 
 > `probability_log2` 只对差分/线性/boomerang 等概率型攻击有意义；积分、立方、biclique、哈希碰撞/原像记录不要求该字段。
 
@@ -34,58 +34,58 @@
 
 | 对象 | 字段 | 已填 | 总数 |
 | --- | --- | ---: | ---: |
-| papers | year | 243 | 243 |
-| papers | url | 230 | 243 |
-| papers | abstract≥80 | 115 | 243 |
-| standards | url | 38 | 38 |
-| standards | verified | 38 | 38 |
+| papers | year | 257 | 257 |
+| papers | url | 244 | 257 |
+| papers | abstract≥80 | 125 | 257 |
+| standards | url | 44 | 44 |
+| standards | verified | 44 | 44 |
 
 ## 4. 按算法
 
 | 算法 | 变体 | 组件 | 向量 | 攻击 | 核验攻击 | 概率(类/预期) | 缺轮数 | 标准 | 方法 |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | --- |
-| ascon | 3 | 2 | 5/5 | 5 | 2 | 0/0 | 0 | 1 | - |
-| grain-128aead | 1 | 1 | 2/2 | 2 | 2 | 0/0 | 0 | 0 | - |
-| aes | 3 | 3 | 2/2 | 8 | 6 | 1/3 | 0 | 4 | - |
-| cham | 3 | 1 | 3/3 | 2 | 1 | 1/2 | 0 | 0 | - |
-| clefia | 3 | 2 | 3/3 | 1 | 1 | 0/0 | 0 | 1 | - |
-| craft | 1 | 3 | 2/2 | 3 | 1 | 0/3 | 0 | 0 | - |
-| camellia | 1 | 2 | 3/3 | 2 | 1 | 0/0 | 0 | 2 | - |
-| des | 1 | 1 | 1/1 | 3 | 1 | 0/3 | 0 | 3 | - |
-| gift | 2 | 1 | 3/3 | 9 | 5 | 3/9 | 0 | 1 | differential, linear, differential-hull, linear-hull, sample |
-| hight | 1 | 1 | 2/2 | 3 | 1 | 0/0 | 0 | 1 | - |
-| lblock | 1 | 2 | 2/2 | 1 | 1 | 0/0 | 0 | 0 | - |
-| lea | 3 | 1 | 3/3 | 2 | 1 | 1/2 | 0 | 2 | - |
-| led | 2 | 1 | 2/2 | 1 | 1 | 0/1 | 0 | 1 | - |
-| midori | 2 | 1 | 2/2 | 1 | 1 | 0/0 | 0 | 1 | - |
-| present | 2 | 2 | 1/1 | 15 | 14 | 1/9 | 0 | 2 | differential, differential, differential, differential, linear, differential-hull, linear-hull |
-| prince | 1 | 1 | 3/3 | 1 | 1 | 0/0 | 0 | 1 | - |
-| piccolo | 2 | 2 | 2/2 | 3 | 1 | 0/1 | 0 | 0 | - |
-| rectangle | 2 | 1 | 2/2 | 1 | 1 | 1/1 | 0 | 1 | - |
-| simon | 10 | 1 | 2/2 | 14 | 13 | 10/13 | 0 | 2 | differential, differential-hull |
-| skinny | 6 | 1 | 5/5 | 8 | 4 | 0/4 | 0 | 1 | - |
-| sm4 | 1 | 2 | 1/1 | 7 | 7 | 2/5 | 0 | 4 | differential, differential-hull |
-| sparx | 3 | 1 | 3/3 | 1 | 1 | 0/1 | 0 | 1 | - |
-| speck | 10 | 1 | 2/2 | 14 | 11 | 2/14 | 0 | 2 | differential |
-| tea | 1 | 1 | 5/5 | 1 | 1 | 0/0 | 0 | 1 | - |
-| twine | 2 | 3 | 2/2 | 2 | 1 | 0/0 | 0 | 1 | - |
-| warp | 1 | 3 | 2/2 | 3 | 2 | 1/1 | 0 | 0 | - |
-| xtea | 1 | 1 | 2/2 | 1 | 1 | 0/0 | 0 | 1 | - |
-| alzette | 1 | 1 | 2/2 | 1 | 1 | 1/1 | 0 | 1 | - |
-| md5 | 1 | 1 | 2/2 | 3 | 2 | 0/0 | 0 | 1 | - |
-| photon | 1 | 3 | 2/2 | 1 | 1 | 0/0 | 0 | 1 | - |
-| sha1 | 1 | 1 | 2/2 | 1 | 1 | 0/0 | 0 | 1 | - |
-| sha256 | 2 | 1 | 4/4 | 4 | 1 | 0/0 | 0 | 1 | - |
-| sha3 | 6 | 1 | 12/12 | 12 | 10 | 0/0 | 0 | 3 | - |
-| sha512 | 3 | 1 | 6/6 | 2 | 2 | 0/1 | 0 | 1 | - |
-| sm3 | 1 | 1 | 3/3 | 3 | 1 | 0/1 | 0 | 3 | - |
-| gimli | 2 | 1 | 2/2 | 1 | 1 | 0/0 | 0 | 1 | - |
-| xoodoo | 1 | 1 | 1/1 | 1 | 1 | 0/0 | 0 | 1 | - |
-| chacha20 | 1 | 1 | 1/1 | 3 | 1 | 0/3 | 0 | 2 | - |
-| grain-128 | 1 | 1 | 2/2 | 1 | 1 | 0/0 | 0 | 1 | - |
-| salsa20 | 4 | 1 | 1/1 | 1 | 1 | 0/0 | 0 | 1 | - |
-| trivium | 1 | 1 | 2/2 | 7 | 4 | 0/0 | 0 | 1 | - |
-| zuc | 1 | 3 | 3/3 | 2 | 2 | 1/2 | 0 | 2 | - |
+| ascon | 3 | 2 | 5/5 | 5 | 2 | 0/0 | 0 | 1 | vector-verify, component-check |
+| grain-128aead | 1 | 1 | 2/2 | 2 | 2 | 0/0 | 0 | 1 | vector-verify, component-check |
+| aes | 3 | 3 | 2/2 | 8 | 6 | 1/3 | 0 | 4 | vector-verify, component-check |
+| cham | 3 | 1 | 3/3 | 2 | 1 | 1/2 | 0 | 1 | vector-verify, component-check |
+| clefia | 3 | 2 | 3/3 | 1 | 1 | 0/0 | 0 | 1 | vector-verify, component-check |
+| craft | 1 | 3 | 2/2 | 3 | 1 | 0/3 | 0 | 1 | vector-verify, component-check |
+| camellia | 1 | 2 | 3/3 | 2 | 1 | 0/0 | 0 | 2 | vector-verify, component-check |
+| des | 1 | 1 | 1/1 | 3 | 1 | 0/3 | 0 | 3 | vector-verify, component-check |
+| gift | 2 | 1 | 3/3 | 9 | 5 | 5/9 | 0 | 1 | differential, linear, differential-hull, linear-hull, sample, vector-verify, component-check |
+| hight | 1 | 1 | 2/2 | 3 | 1 | 0/0 | 0 | 1 | vector-verify, component-check |
+| lblock | 1 | 2 | 2/2 | 1 | 1 | 0/0 | 0 | 1 | vector-verify, component-check |
+| lea | 3 | 1 | 3/3 | 2 | 1 | 1/2 | 0 | 2 | vector-verify, component-check |
+| led | 2 | 1 | 2/2 | 1 | 1 | 0/1 | 0 | 1 | vector-verify, component-check |
+| midori | 2 | 1 | 2/2 | 1 | 1 | 0/0 | 0 | 1 | vector-verify, component-check |
+| present | 2 | 2 | 1/1 | 15 | 14 | 1/9 | 0 | 2 | differential, differential, differential, differential, linear, differential-hull, linear-hull, vector-verify, component-check |
+| prince | 1 | 1 | 3/3 | 1 | 1 | 0/0 | 0 | 1 | vector-verify, component-check |
+| piccolo | 2 | 2 | 2/2 | 3 | 1 | 0/1 | 0 | 1 | vector-verify, component-check |
+| rectangle | 2 | 1 | 2/2 | 1 | 1 | 1/1 | 0 | 1 | vector-verify, component-check |
+| simon | 10 | 1 | 2/2 | 14 | 13 | 10/13 | 0 | 2 | differential, differential-hull, vector-verify, component-check |
+| skinny | 6 | 1 | 5/5 | 8 | 4 | 0/4 | 0 | 1 | vector-verify, component-check |
+| sm4 | 1 | 2 | 1/1 | 7 | 7 | 2/5 | 0 | 4 | differential, differential-hull, vector-verify, component-check |
+| sparx | 3 | 1 | 3/3 | 1 | 1 | 0/1 | 0 | 1 | vector-verify, component-check |
+| speck | 10 | 1 | 2/2 | 14 | 11 | 2/14 | 0 | 2 | differential, vector-verify, component-check |
+| tea | 1 | 1 | 5/5 | 1 | 1 | 0/0 | 0 | 1 | vector-verify, component-check |
+| twine | 2 | 3 | 2/2 | 2 | 1 | 0/0 | 0 | 1 | vector-verify, component-check |
+| warp | 1 | 3 | 2/2 | 3 | 2 | 1/1 | 0 | 1 | vector-verify, component-check |
+| xtea | 1 | 1 | 2/2 | 1 | 1 | 0/0 | 0 | 1 | vector-verify, component-check |
+| alzette | 1 | 1 | 2/2 | 1 | 1 | 1/1 | 0 | 1 | vector-verify, component-check |
+| md5 | 1 | 1 | 2/2 | 3 | 2 | 0/0 | 0 | 1 | vector-verify, component-check |
+| photon | 1 | 3 | 2/2 | 1 | 1 | 0/0 | 0 | 1 | vector-verify, component-check |
+| sha1 | 1 | 1 | 2/2 | 1 | 1 | 0/0 | 0 | 1 | vector-verify, component-check |
+| sha256 | 2 | 1 | 4/4 | 4 | 1 | 0/0 | 0 | 1 | vector-verify, component-check |
+| sha3 | 6 | 1 | 12/12 | 12 | 10 | 0/0 | 0 | 3 | vector-verify, component-check |
+| sha512 | 3 | 1 | 6/6 | 2 | 2 | 0/1 | 0 | 1 | vector-verify, component-check |
+| sm3 | 1 | 1 | 3/3 | 3 | 1 | 0/1 | 0 | 3 | vector-verify, component-check |
+| gimli | 2 | 1 | 2/2 | 1 | 1 | 0/0 | 0 | 1 | vector-verify, component-check |
+| xoodoo | 1 | 1 | 1/1 | 1 | 1 | 0/0 | 0 | 1 | vector-verify, component-check |
+| chacha20 | 1 | 1 | 1/1 | 3 | 1 | 2/3 | 0 | 2 | vector-verify, component-check |
+| grain-128 | 1 | 1 | 2/2 | 1 | 1 | 0/0 | 0 | 2 | vector-verify, component-check |
+| salsa20 | 4 | 1 | 1/1 | 1 | 1 | 0/0 | 0 | 1 | vector-verify, component-check |
+| trivium | 1 | 1 | 2/2 | 7 | 4 | 0/0 | 0 | 1 | vector-verify, component-check |
+| zuc | 1 | 3 | 3/3 | 2 | 2 | 2/2 | 0 | 2 | vector-verify, component-check |
 
 ## 5. 维护建议
 

@@ -120,6 +120,42 @@ CAPABILITIES: List[Dict[str, Any]] = [
 ]
 
 
+def _all_cipher_slugs() -> List[str]:
+    """Return every cipher/permutation slug present in the YAML KB."""
+    from .config import KB_DIR
+
+    import yaml
+
+    slugs = []
+    for path in sorted((KB_DIR / "ciphers").glob("*.yaml")):
+        try:
+            doc = yaml.safe_load(path.read_text(encoding="utf-8")) or {}
+        except Exception:
+            continue
+        slug = str((doc.get("cipher") or {}).get("slug") or "").strip()
+        if slug:
+            slugs.append(slug)
+    return slugs
+
+
+# Every cipher can at least run the reference-vector check and the structural
+# component check.  These are verification capabilities, not claims of a
+# differential/linear search for that cipher.
+for _slug in _all_cipher_slugs():
+    CAPABILITIES.append({
+        "cipher": _slug, "method": "vector-verify", "engine": "reference-impl",
+        "kind": "known-answer", "fixed_endpoints": True,
+        "verifier": "health.verify_vectors", "status": "implemented",
+        "direct_pilot": False,
+    })
+    CAPABILITIES.append({
+        "cipher": _slug, "method": "component-check", "engine": "python",
+        "kind": "sbox-ddt-lat", "fixed_endpoints": True,
+        "verifier": "components.check_cipher", "status": "implemented",
+        "direct_pilot": False,
+    })
+
+
 def matrix() -> List[Dict[str, Any]]:
     return [dict(row) for row in CAPABILITIES]
 

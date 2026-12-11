@@ -208,12 +208,13 @@ attacks:
   time_log2: 99.48
   data_log2: null
   memory_log2: null
-  probability_log2: null
+  probability_log2: -10.97
   source_slug: doi-10-46586-tosc-v2023-i1-89-110
   year: 2023
   verified: false
   notes: Cryptanalysis of Reduced Round ChaCha – New Attack & Deeper Analysis. 模型=single-key; family=None; claim=estimate;
-    出处=Cryptanalysis of Reduced Round ChaCha – New Attack & Deeper Analysis. CryptArena 索引记录，数值需按原文复核。
+    出处=Cryptanalysis of Reduced Round ChaCha – New Attack & Deeper Analysis. CryptArena 索引记录，数值需按原文复核。 | 6-round key recovery
+    uses 3.5-round distinguishers with bias 0.0005 ~ 2^-10.97 (ToSC 2023/1 full text).
 - cipher_slug: chacha20
   variant: ChaCha20
   attack_type: differential-linear
@@ -242,12 +243,13 @@ attacks:
   time_log2: 166.89
   data_log2: null
   memory_log2: null
-  probability_log2: null
+  probability_log2: -83.45
   source_slug: doi-10-46586-tosc-v2023-i2-189-223
   year: 2023
   verified: false
   notes: Boosting Differential-Linear Cryptanalysis of ChaCha7 with MILP. 模型=single-key; family=None; claim=estimate; 出处=Boosting
-    Differential-Linear Cryptanalysis of ChaCha7 with MILP. CryptArena 索引记录，数值需按原文复核。
+    Differential-Linear Cryptanalysis of ChaCha7 with MILP. CryptArena 索引记录，数值需按原文复核。 | 7-round DL distinguisher correlation
+    2^-83.45 (ToSC 2023/2 full text).
 - cipher_slug: cham
   variant: CHAM-64/128
   attack_type: differential
@@ -437,12 +439,13 @@ attacks:
   time_log2: null
   data_log2: null
   memory_log2: null
-  probability_log2: null
+  probability_log2: -54.19
   source_slug: doi-10-46586-tosc-v2025-i3-693-728
   year: 2025
   verified: false
   notes: Mix-Basis Geometric Approach to Boomerang Distinguishers. 模型=single-key; family=None; claim=estimate; 出处=Mix-Basis
-    Geometric Approach to Boomerang Distinguishers. CryptArena 索引记录，数值需按原文复核。
+    Geometric Approach to Boomerang Distinguishers. CryptArena 索引记录，数值需按原文复核。 | probability 2^-54.19 from ToSC 2025/3 Table
+    1 (19-round boomerang).
 - cipher_slug: gift
   variant: GIFT-64
   attack_type: differential
@@ -469,12 +472,12 @@ attacks:
   time_log2: null
   data_log2: null
   memory_log2: null
-  probability_log2: null
+  probability_log2: -58.0
   source_slug: doi-10-46586-tosc-v2025-i4-284-307
   year: 2025
   verified: false
   notes: Improved Cryptanalysis of GIFT-64. 模型=related-key; family=None; claim=estimate; 出处=Improved Cryptanalysis of GIFT-64.
-    CryptArena 索引记录，数值需按原文复核。
+    CryptArena 索引记录，数值需按原文复核。 | 25-round attack uses the 18-round related-key distinguisher with probability 2^-58 (ToSC 2025/4).
 - cipher_slug: gift
   variant: GIFT-64
   attack_type: differential
@@ -2046,13 +2049,14 @@ attacks:
   time_log2: 29.0
   data_log2: 29.0
   memory_log2: null
-  probability_log2: null
+  probability_log2: -13.5
   source_slug: eprint-2021-1104
   year: 2021
   verified: true
   notes: 'Related-key weak-key modular-differential distinguisher on 31-round ZUC-256. 模型=related-key; family=None; claim=estimate;
     出处=New Cryptanalysis of ZUC-256 Initialization Using Modular Differences. CryptArena 索引记录，数值需按原文复核。 | abstract-level verified
-    2026-12-11: ePrint 2021/1104 confirms 31/33-round related-key weak-key distinguishing attack on ZUC-256.'
+    2026-12-11: ePrint 2021/1104 confirms 31/33-round related-key weak-key distinguishing attack on ZUC-256. | bias 2^-13.5
+    for the 31-round distinguishing relation (ToSC 2022/3 full text).'
 - cipher_slug: zuc
   variant: ZUC-256
   attack_type: linear

@@ -127,14 +127,14 @@ LLM 工具：`get_knowledge_graph`（见 `agent/tools.py`）。
 生成时间 2026-12-11：
 
 ```text
-nodes=766  edges=755  isolated=119  average_degree=1.971
-node_types: cipher 42, paper 243, attack 157, standard 38, experiment 57,
-            plan 16, hypothesis 8, capability 18, component 61, variant 96, template 30
-edge_types: has_attack 157, reported_in 157, mentions 125, has_variant 96, targets 70,
-            defined_by 55, supports 18, implemented_by 11, has_component 61, produces 5
+nodes=912  edges=1002  isolated=101  average_degree=2.197
+node_types: cipher 42, paper 257, attack 157, standard 44, experiment 99,
+            plan 16, hypothesis 8, capability 102, component 61, variant 96, template 30
+edge_types: has_attack 157, reported_in 157, mentions 237, has_variant 96, targets 112,
+            defined_by 62, supports 102, implemented_by 13, has_component 61, produces 5
 ```
 
-119 个孤立节点主要是没有攻击出处/标题算法名的文献。`mentions` 只匹配标题中的算法显示名，避免把普通英文词“present”误连成 PRESENT。它们仍然可以通过 FTS 检索到，只是还没有进入“provenance 图”。这本身就是一个可量化的 KB 缺口。
+101 个孤立节点主要是没有攻击出处/标题/摘要算法名的文献。`mentions` 用保守的大小写敏感名称匹配标题与摘要，避免把普通英文词“present”误连成 PRESENT。它们仍然可以通过 FTS 检索到，只是还没有进入“provenance 图”。这本身就是一个可量化的 KB 缺口。
 
 ## 8. 局限与下一步
 

@@ -1,0 +1,161 @@
+papers:
+- slug: eprint-2025-222
+  title: A Robust Variant of ChaCha20-Poly1305
+  authors: Tim Beyne, Yu Long Chen, Michiel Verbauwhede
+  year: 2025
+  venue: ePrint 2025/222
+  category: recent-coverage
+  subcategory: null
+  abstract: We propose a robust variant of ChaCha20-Poly1305 and analyze its security.
+  url: https://eprint.iacr.org/2025/222
+  status: indexed
+  notes: 2024+ 文献覆盖条目；仅用于近年文献覆盖，不代表新增攻击记录。
+- slug: eprint-2024-1982
+  title: 'New Results in Quantum Analysis of LED: Featuring One and Two Oracle Attacks'
+  authors: Siyi Wang, Kyungbae Jang, Anubhab Baksi, Sumanta Chakraborty, Bryan Lee, Anupam Chattopadhyay, Hwajeong Seo
+  year: 2024
+  venue: ePrint 2024/1982
+  category: recent-coverage
+  subcategory: null
+  abstract: We present quantum analysis of the LED block cipher, including one- and two-oracle attacks.
+  url: https://eprint.iacr.org/2024/1982
+  status: indexed
+  notes: 2024+ 文献覆盖条目；仅用于近年文献覆盖，不代表新增攻击记录。
+- slug: eprint-2026-3005
+  title: Time–Memory Tradeoffs for Message Modification in Step-Reduced SHA-512
+  authors: Sitong Yuan, Hongbo Yu
+  year: 2026
+  venue: ePrint 2026/3005
+  category: recent-coverage
+  subcategory: null
+  abstract: We study time-memory tradeoffs for message modification in step-reduced SHA-512 collision search.
+  url: https://eprint.iacr.org/2026/3005
+  status: indexed
+  notes: 2024+ 文献覆盖条目；仅用于近年文献覆盖，不代表新增攻击记录。
+- slug: eprint-2024-255
+  title: Revisiting Differential-Linear Attacks via a Boomerang Perspective With Application to AES, Ascon, CLEFIA, SKINNY,
+    PRESENT, KNOT, TWINE, WARP, LBlock, Simeck, and SERPENT
+  authors: Hosein Hadipour, Patrick Derbez, Maria Eichlseder
+  year: 2024
+  venue: ePrint 2024/255
+  category: recent-coverage
+  subcategory: null
+  abstract: We revisit differential-linear attacks via a boomerang perspective and apply the framework to AES, Ascon, CLEFIA,
+    SKINNY, PRESENT, KNOT, TWINE, WARP, LBlock, Simeck and SERPENT.
+  url: https://eprint.iacr.org/2024/255
+  status: indexed
+  notes: 2024+ 文献覆盖条目；仅用于近年文献覆盖，不代表新增攻击记录。
+- slug: eprint-2026-961
+  title: Delving Deep into Security Guarantees against Integral Distinguishers with Applications to PRESENT, TWINE and LBLOCK
+  authors: Shuo Peng, Jiahui He, Kai Hu, Meiqin Wang
+  year: 2026
+  venue: ePrint 2026/961
+  category: recent-coverage
+  subcategory: null
+  abstract: We study security guarantees against integral distinguishers with applications to PRESENT, TWINE and LBLOCK.
+  url: https://eprint.iacr.org/2026/961
+  status: indexed
+  notes: 2024+ 文献覆盖条目；仅用于近年文献覆盖，不代表新增攻击记录。
+- slug: eprint-2024-1221
+  title: Depth Optimized Quantum Circuits for HIGHT and LEA
+  authors: Kyungbae Jang, Yujin Oh, Minwoo Lee, Dukyoung Kim, Hwajeong Seo
+  year: 2024
+  venue: ePrint 2024/1221
+  category: recent-coverage
+  subcategory: null
+  abstract: We design depth-optimized quantum circuits for the HIGHT and LEA block ciphers.
+  url: https://eprint.iacr.org/2024/1221
+  status: indexed
+  notes: 2024+ 文献覆盖条目；仅用于近年文献覆盖，不代表新增攻击记录。
+- slug: eprint-2025-1415
+  title: Quantum Implementation of SHA-1
+  authors: Seyoung Yoon, Gyeongju Song, Kyungbae Jang, Sangmin Cha, Hwajeong Seo
+  year: 2025
+  venue: ePrint 2025/1415
+  category: recent-coverage
+  subcategory: null
+  abstract: We present a quantum implementation of SHA-1 and resource estimates.
+  url: https://eprint.iacr.org/2025/1415
+  status: indexed
+  notes: 2024+ 文献覆盖条目；仅用于近年文献覆盖，不代表新增攻击记录。
+- slug: eprint-2025-1832
+  title: Can Quantum Break ZUC? Only with a Million Qubits and a Billion Years to Spare
+  authors: Anik Basu Bhaumik, Suman Dutta, Siyi Wang, Anubhab Baksi, Kyungbae Jang, Amit Saha, Hwajeong Seo, Anupam Chattopadhyay
+  year: 2025
+  venue: ePrint 2025/1832
+  category: recent-coverage
+  subcategory: null
+  abstract: We estimate the quantum resources needed to break ZUC.
+  url: https://eprint.iacr.org/2025/1832
+  status: indexed
+  notes: 2024+ 文献覆盖条目；仅用于近年文献覆盖，不代表新增攻击记录。
+- slug: eprint-2026-624
+  title: Weak-key cryptanalysis of Blink
+  authors: Tim Beyne
+  year: 2026
+  venue: ePrint 2026/624
+  category: recent-coverage
+  subcategory: null
+  abstract: We describe a weak-key attack on Blink; the attack is based on the same strategy as our attack on Midori-64 from
+    Asiacrypt 2018.
+  url: https://eprint.iacr.org/2026/624
+  status: indexed
+  notes: 2024+ 文献覆盖条目；仅用于近年文献覆盖，不代表新增攻击记录。
+- slug: eprint-2024-604
+  title: Generic MitM Attack Frameworks on Sponge Constructions
+  authors: Xiaoyang Dong, Boxin Zhao, Lingyue Qin, Qingliang Hou, Shun Zhang, Xiaoyun Wang
+  year: 2024
+  venue: ePrint 2024/604
+  category: recent-coverage
+  subcategory: null
+  abstract: We propose generic meet-in-the-middle frameworks for preimage and collision attacks on sponge-based hash functions,
+    including Ascon-Hash and PHOTON.
+  url: https://eprint.iacr.org/2024/604
+  status: indexed
+  notes: 2024+ 文献覆盖条目；仅用于近年文献覆盖，不代表新增攻击记录。
+- slug: eprint-2024-288
+  title: A generic algorithm for efficient key recovery in differential attacks – and its associated tool
+  authors: Christina Boura, Nicolas David, Patrick Derbez, Rachelle Heim Boissier, María Naya-Plasencia
+  year: 2024
+  venue: ePrint 2024/288
+  category: recent-coverage
+  subcategory: null
+  abstract: We apply a generic key-recovery algorithm to RECTANGLE, PRESENT-80, SPEEDY-7-192 and GIFT-64, improving attacks
+    on RECTANGLE-128, RECTANGLE-80 and PRESENT-80.
+  url: https://eprint.iacr.org/2024/288
+  status: indexed
+  notes: 2024+ 文献覆盖条目；仅用于近年文献覆盖，不代表新增攻击记录。
+- slug: eprint-2026-328
+  title: 'NeuralCPA: A Deep Learning Perspective on Chosen-Plaintext Attacks'
+  authors: Xuanya Zhu, Liqun Chen, Yangguang Tian, Gaofei Wu, Xiatian Zhu
+  year: 2026
+  venue: ePrint 2026/328
+  category: recent-coverage
+  subcategory: null
+  abstract: We evaluate NeuralCPA on SIMON, SPECK, LEA, HIGHT, XTEA, TEA, PRESENT, AES and KATAN.
+  url: https://eprint.iacr.org/2026/328
+  status: indexed
+  notes: 2024+ 文献覆盖条目；仅用于近年文献覆盖，不代表新增攻击记录。
+- slug: eprint-2026-009
+  title: 'SIR: A Sparse-Interaction Keystream Generator with a Hardware-Oriented Architecture'
+  authors: W.A. Susantha Wijesinghe
+  year: 2026
+  venue: ePrint 2026/009
+  category: recent-coverage
+  subcategory: null
+  abstract: We compare SIR with Grain-128, Trivium and Espresso under identical implementation conditions.
+  url: https://eprint.iacr.org/2026/009
+  status: indexed
+  notes: 2024+ 文献覆盖条目；仅用于近年文献覆盖，不代表新增攻击记录。
+- slug: eprint-2025-1430
+  title: Practical Collision Attacks on Reduced-Round Xoodyak Hash Mode
+  authors: Huina Li, Le He, Weidong Qiu
+  year: 2025
+  venue: ePrint 2025/1430
+  category: recent-coverage
+  subcategory: null
+  abstract: We present practical collisions for reduced-round Xoodyak hash mode, exploiting properties of the Xoodoo round
+    function.
+  url: https://eprint.iacr.org/2025/1430
+  status: indexed
+  notes: 2024+ 文献覆盖条目；仅用于近年文献覆盖，不代表新增攻击记录。

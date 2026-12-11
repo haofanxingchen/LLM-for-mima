@@ -459,3 +459,75 @@ standards:
     url: "https://eprint.iacr.org/2018/767"
     verified: true
     notes: "Xoodoo Cookbook，ePrint 2018/767。"
+
+  - slug: cham-spec
+    standard_id: ICISC 2017
+    title: "CHAM: A Family of Lightweight Block Ciphers for Resource-Constrained Devices"
+    organization: academic
+    year: 2017
+    status: design-spec
+    algorithms: ["CHAM-64/128", "CHAM-128/128", "CHAM-128/256"]
+    scope: "CHAM 的 4 分支 ARX 广义 Feistel 结构、轮函数与密钥编排。"
+    url: "https://doi.org/10.1007/978-3-319-78556-1_1"
+    verified: true
+    notes: "原始设计；2019 修订版把轮数提高到 88/112/120，DOI 10.1007/978-3-030-40921-0_1。"
+
+  - slug: craft-spec
+    standard_id: ToSC 2019
+    title: "CRAFT: Lightweight Tweakable Block Cipher with Efficient Protection Against DFA Attacks"
+    organization: academic
+    year: 2019
+    status: design-spec
+    algorithms: ["CRAFT-128"]
+    scope: "CRAFT 的 64 比特可调分组结构、轮函数、tweak 注入与轮常数。"
+    url: "https://doi.org/10.46586/tosc.v2019.i1.5-45"
+    verified: true
+    notes: "ToSC 2019 设计论文。"
+
+  - slug: grain-128aead-spec
+    standard_id: NIST LWC Finalist
+    title: "Grain-128AEADv2 Specification"
+    organization: NIST / academic
+    year: 2021
+    status: design-spec
+    algorithms: ["Grain-128AEAD"]
+    scope: "Grain-128AEADv2 的 128 比特 LFSR/NFSR、初始化、认证累加器与标签生成。"
+    url: "https://csrc.nist.gov/CSRC/media/Projects/lightweight-cryptography/documents/finalist-round/updated-spec-doc/grain-128aead-spec-final.pdf"
+    verified: true
+    notes: "NIST LWC 决赛轮规范 PDF。"
+
+  - slug: lblock-spec
+    standard_id: ACISP 2011
+    title: "LBlock: A Lightweight Block Cipher"
+    organization: academic
+    year: 2011
+    status: design-spec
+    algorithms: ["LBlock-80", "LBlock-128"]
+    scope: "LBlock 的 32 轮广义 Feistel 结构、8 个 4 比特 S 盒与半字节置换。"
+    url: "https://doi.org/10.1007/978-3-642-21554-4_19"
+    verified: true
+    notes: "ACISP 2011 设计论文。"
+
+  - slug: piccolo-spec
+    standard_id: CHES 2011
+    title: "Piccolo: An Ultra-Lightweight Blockcipher"
+    organization: academic
+    year: 2011
+    status: design-spec
+    algorithms: ["Piccolo-80", "Piccolo-128"]
+    scope: "Piccolo 的 4 分支广义 Feistel、4 比特 S 盒与 M 矩阵。"
+    url: "https://doi.org/10.1007/978-3-642-23951-9_23"
+    verified: true
+    notes: "CHES 2011 设计论文。"
+
+  - slug: warp-spec
+    standard_id: SAC 2020
+    title: "WARP: Revisiting GFN for Lightweight 128-Bit Block Cipher"
+    organization: academic
+    year: 2020
+    status: design-spec
+    algorithms: ["WARP-128"]
+    scope: "WARP 的 32 分支 Type-2 GFN、4 比特 S 盒、半字节置换与轮常数。"
+    url: "https://doi.org/10.1007/978-3-030-81652-0_21"
+    verified: true
+    notes: "SAC 2020 设计论文。"

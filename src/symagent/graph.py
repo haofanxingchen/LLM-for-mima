@@ -32,6 +32,14 @@ from .db import jload, query
 # A probability/correlation field is only meaningful for differential-like
 # distinguishers.  Requiring it on integral, cube, biclique or hash-collision
 # records would manufacture missing data rather than measure it.
+CIPHER_ALIASES = {
+    "grain-128aead": ["Grain-128", "Grain"],
+    "xoodoo": ["Xoodyak"],
+    "alzette": ["SPARKLE"],
+    "zuc": ["ZUC"],
+    "midori": ["Midori", "Midori-64"],
+}
+
 PROBABILITY_ATTACK_TYPES = (
     "differential",
     "linear",
@@ -219,7 +227,7 @@ def build(conn: sqlite3.Connection, include_evidence: bool = False) -> _Graph:
             rounds=row.get("rounds"), year=row.get("year"), standard=row.get("standard"),
             verified=bool(row.get("verified")),
         )
-        cipher_names[slug] = [str(row.get("name") or slug), slug]
+        cipher_names[slug] = [str(row.get("name") or slug), slug, *CIPHER_ALIASES.get(slug, [])]
 
     for row in query(conn, "SELECT * FROM cipher_variants ORDER BY cipher_slug, key_bits"):
         item = dict(row)
@@ -255,15 +263,15 @@ def build(conn: sqlite3.Connection, include_evidence: bool = False) -> _Graph:
     # Conservative title-based paper -> cipher edges.  Match the cipher's
     # display name exactly (not lowercased) so a generic word like "present"
     # in a title does not create a false link.
-    for row in query(conn, "SELECT slug,title FROM papers"):
-        title = str(row["title"] or "")
-        if not title:
+    for row in query(conn, "SELECT slug,title,abstract FROM papers"):
+        haystack = f"{row['title'] or ''} {row['abstract'] or ''}"
+        if not haystack.strip():
             continue
         paper_id = _nid("paper", row["slug"])
         for slug, names in cipher_names.items():
             if any(
                 (len(name) >= 4 or any(ch.isdigit() for ch in name) or name.isupper())
-                and name in title
+                and name in haystack
                 for name in names
             ):
                 graph.add_edge(paper_id, _nid("cipher", slug), "mentions")
@@ -571,6 +579,8 @@ def _best_experiment(experiments: Iterable[Dict[str, Any]], method: Optional[str
     for item in experiments:
         if completed_only and str(item.get("status") or "") not in ("completed", "done"):
             continue
+        if str(item.get("method") or "").lower() in ("vector-verify", "component-check"):
+            continue
         if method and str(item.get("method") or "").lower() != method.lower():
             continue
         data = jload(item.get("best_result_json"), {}) or {}
@@ -659,6 +669,26 @@ def gaps(conn: sqlite3.Connection, cipher: Optional[str] = None) -> Dict[str, An
         "WHERE p.year IS NOT NULL",
     ):
         paper_years[str(row["cipher_slug"])].append(int(row["year"]))
+    # Recent literature coverage should not depend only on attack-source papers.
+    # Use the same conservative title match as the paper -> cipher mention edge.
+    cipher_names = {
+        str(row["slug"]): [
+            str(row.get("name") or row["slug"]),
+            str(row["slug"]),
+            *CIPHER_ALIASES.get(str(row["slug"]), []),
+        ]
+        for row in cipher_rows
+    }
+    for row in query(conn, "SELECT title,abstract,year FROM papers WHERE year IS NOT NULL"):
+        haystack = f"{row['title'] or ''} {row['abstract'] or ''}"
+        year = int(row["year"])
+        for slug, names in cipher_names.items():
+            if any(
+                (len(name) >= 4 or any(ch.isdigit() for ch in name) or name.isupper())
+                and name in haystack
+                for name in names
+            ):
+                paper_years[slug].append(year)
 
     capability_map: Dict[str, List[Dict[str, Any]]] = defaultdict(list)
     for row in capabilities.matrix():

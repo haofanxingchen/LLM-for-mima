@@ -1,14 +1,14 @@
 # SymAgent 研究就绪度评分卡
 
-> 生成时间：2026-12-11T16:37:54。这是平台工程就绪度，不是密码安全性或攻击能力指标。
+> 生成时间：2026-12-11T17:11:58。这是平台工程就绪度，不是密码安全性或攻击能力指标。
 
-## 总分：73.3 / 100
+## 总分：87.8 / 100
 
 | 维度 | 权重 | 分数 |
 | --- | ---: | ---: |
-| kb | 40% | 79.52 |
+| kb | 40% | 89.58 |
 | evidence | 30% | 73.21 |
-| breadth | 20% | 47.62 |
+| breadth | 20% | 100.0 |
 | autonomy | 10% | 100.0 |
 
 ## 知识库
@@ -16,21 +16,23 @@
 | 指标 | 值 |
 | --- | ---: |
 | 算法 | 42 |
-| 标准 | 38 |
-| 文献 | 243 |
+| 标准 | 44 |
+| 文献 | 257 |
 | 攻击记录 | 157 |
 | 测试向量 | 112 |
-| 有标准的算法 | 36 |
+| 有标准的算法 | 42 |
 | 有已核验攻击的算法 | 42 |
-| 有实现能力的算法 | 5 |
+| 有实现能力的算法 | 42 |
+| 概率字段（概率类） | 30/80 |
 | 待核验抽取候选 | 0 |
 
 ## 实验与证据
 
 | 指标 | 值 |
 | --- | ---: |
-| 实验总数 | 57 |
+| 实验总数 | 99 |
 | completed | 53 |
+| baseline completed（vector/component） | 42 |
 | 有 experiment_bundle | 35 |
 | 有独立复核 | 48 |
 | 有复现检查 | 5 |
@@ -48,9 +50,10 @@
 | --- | ---: |
 | vector_verified | 100.0 |
 | cipher_has_vector | 100.0 |
-| cipher_has_standard | 85.71 |
+| cipher_has_standard | 100.0 |
 | cipher_has_verified_attack | 100.0 |
-| cipher_has_capability | 11.9 |
+| cipher_has_capability | 100.0 |
+| probability_coverage | 37.5 |
 
 ### evidence_parts
 
@@ -66,8 +69,8 @@
 
 | 指标 | 分数 |
 | --- | ---: |
-| cipher_experiment_coverage | 11.9 |
-| method_coverage | 83.33 |
+| cipher_experiment_coverage | 100.0 |
+| method_coverage | 100.0 |
 
 ### autonomy_parts
 
@@ -88,11 +91,11 @@
 
 | 算法 | 分数 | 主要缺口 |
 | --- | ---: | --- |
-| chacha20 | 6 | no_platform_experiment, missing_probability, stale_literature, no_capability |
-| cham | 6 | no_platform_experiment, missing_probability, no_standard, no_capability |
-| craft | 6 | no_platform_experiment, missing_probability, no_standard, no_capability |
-| des | 6 | no_platform_experiment, missing_probability, stale_literature, no_capability |
-| grain-128aead | 6 | no_platform_experiment, no_standard, stale_literature, no_capability |
-| lblock | 6 | no_platform_experiment, no_standard, stale_literature, no_capability |
-| lea | 6 | no_platform_experiment, missing_probability, stale_literature, no_capability |
-| led | 6 | no_platform_experiment, missing_probability, stale_literature, no_capability |
+| gift | 3 | platform_behind_benchmark, missing_probability |
+| present | 3 | platform_behind_benchmark, missing_probability |
+| simon | 3 | platform_behind_benchmark, missing_probability |
+| sm4 | 3 | platform_behind_benchmark, missing_probability |
+| speck | 3 | platform_behind_benchmark, missing_probability |
+| aes | 1 | missing_probability |
+| chacha20 | 1 | missing_probability |
+| cham | 1 | missing_probability |

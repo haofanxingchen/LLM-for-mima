@@ -1,65 +1,62 @@
 # 研究缺口雷达（Knowledge-Graph Gap Report）
 
-> 生成时间：2026-12-11T16:37:52；算法数：42。
+> 生成时间：2026-12-11T17:14:02；算法数：42。
 > 这是平台根据本地 KB/实验记录自动计算的“该补什么”，不是对文献完整性的证明。
 
 ## 1. 缺口分布
 
 | 缺口 | 算法数 |
 | --- | ---: |
-| no_platform_experiment | 37 |
-| no_capability | 37 |
-| stale_literature | 26 |
-| missing_probability | 18 |
-| no_standard | 6 |
+| missing_probability | 17 |
 | platform_behind_benchmark | 5 |
+| stale_literature | 1 |
 
 ## 2. 优先队列
 
 | 算法 | 分数 | 已核验攻击 | 公开最佳（所有类型） | 平台最佳轮数 | 最近实验 | 主要缺口 | 建议 |
 | --- | ---: | ---: | ---: | ---: | --- | --- | --- |
-| chacha20 | 6 | 1/3 | 7 | - | - | no_platform_experiment, missing_probability, stale_literature, no_capability | 先实现该算法的搜索与独立复核，再接基准。 |
-| cham | 6 | 1/2 | 46 | - | - | no_platform_experiment, missing_probability, no_standard, no_capability | 先实现该算法的搜索与独立复核，再接基准。 |
-| craft | 6 | 1/3 | 32 | - | - | no_platform_experiment, missing_probability, no_standard, no_capability | 先实现该算法的搜索与独立复核，再接基准。 |
-| des | 6 | 1/3 | 16 | - | - | no_platform_experiment, missing_probability, stale_literature, no_capability | 先实现该算法的搜索与独立复核，再接基准。 |
-| grain-128aead | 6 | 2/2 | 191 | - | - | no_platform_experiment, no_standard, stale_literature, no_capability | 先实现该算法的搜索与独立复核，再接基准。 |
-| lblock | 6 | 1/1 | 23 | - | - | no_platform_experiment, no_standard, stale_literature, no_capability | 先实现该算法的搜索与独立复核，再接基准。 |
-| lea | 6 | 1/2 | 14 | - | - | no_platform_experiment, missing_probability, stale_literature, no_capability | 先实现该算法的搜索与独立复核，再接基准。 |
-| led | 6 | 1/1 | 40 | - | - | no_platform_experiment, missing_probability, stale_literature, no_capability | 先实现该算法的搜索与独立复核，再接基准。 |
-| piccolo | 6 | 1/3 | 15 | - | - | no_platform_experiment, missing_probability, no_standard, no_capability | 先实现该算法的搜索与独立复核，再接基准。 |
-| sha512 | 6 | 2/2 | 48 | - | - | no_platform_experiment, missing_probability, stale_literature, no_capability | 先实现该算法的搜索与独立复核，再接基准。 |
-| sparx | 6 | 1/1 | 16 | - | - | no_platform_experiment, missing_probability, stale_literature, no_capability | 先实现该算法的搜索与独立复核，再接基准。 |
-| zuc | 6 | 2/2 | 33 | - | - | no_platform_experiment, missing_probability, stale_literature, no_capability | 先实现该算法的搜索与独立复核，再接基准。 |
-| aes | 5 | 6/8 | 14 | - | - | no_platform_experiment, missing_probability, no_capability | 先实现该算法的搜索与独立复核，再接基准。 |
-| alzette | 5 | 1/1 | 4 | - | - | no_platform_experiment, stale_literature, no_capability | 先实现该算法的搜索与独立复核，再接基准。 |
-| camellia | 5 | 1/2 | 11 | - | - | no_platform_experiment, stale_literature, no_capability | 先实现该算法的搜索与独立复核，再接基准。 |
-| clefia | 5 | 1/1 | 13 | - | - | no_platform_experiment, stale_literature, no_capability | 先实现该算法的搜索与独立复核，再接基准。 |
-| gimli | 5 | 1/1 | 22 | - | - | no_platform_experiment, stale_literature, no_capability | 先实现该算法的搜索与独立复核，再接基准。 |
-| grain-128 | 5 | 1/1 | 256 | - | - | no_platform_experiment, stale_literature, no_capability | 先实现该算法的搜索与独立复核，再接基准。 |
-| hight | 5 | 1/3 | 27 | - | - | no_platform_experiment, stale_literature, no_capability | 先实现该算法的搜索与独立复核，再接基准。 |
-| md5 | 5 | 2/3 | 64 | - | - | no_platform_experiment, stale_literature, no_capability | 先实现该算法的搜索与独立复核，再接基准。 |
-| midori | 5 | 1/1 | 12 | - | - | no_platform_experiment, stale_literature, no_capability | 先实现该算法的搜索与独立复核，再接基准。 |
-| photon | 5 | 1/1 | 12 | - | - | no_platform_experiment, stale_literature, no_capability | 先实现该算法的搜索与独立复核，再接基准。 |
-| prince | 5 | 1/1 | 12 | - | - | no_platform_experiment, stale_literature, no_capability | 先实现该算法的搜索与独立复核，再接基准。 |
-| rectangle | 5 | 1/1 | 19 | - | - | no_platform_experiment, stale_literature, no_capability | 先实现该算法的搜索与独立复核，再接基准。 |
-| sha1 | 5 | 1/1 | 80 | - | - | no_platform_experiment, stale_literature, no_capability | 先实现该算法的搜索与独立复核，再接基准。 |
-| skinny | 5 | 4/8 | 32 | - | - | no_platform_experiment, missing_probability, no_capability | 先实现该算法的搜索与独立复核，再接基准。 |
-| sm3 | 5 | 1/3 | 23 | - | - | no_platform_experiment, missing_probability, no_capability | 先实现该算法的搜索与独立复核，再接基准。 |
-| tea | 5 | 1/1 | 17 | - | - | no_platform_experiment, stale_literature, no_capability | 先实现该算法的搜索与独立复核，再接基准。 |
-| twine | 5 | 1/2 | 36 | - | - | no_platform_experiment, stale_literature, no_capability | 先实现该算法的搜索与独立复核，再接基准。 |
-| warp | 5 | 2/3 | 32 | - | - | no_platform_experiment, no_standard, no_capability | 先实现该算法的搜索与独立复核，再接基准。 |
-| xoodoo | 5 | 1/1 | 6 | - | - | no_platform_experiment, stale_literature, no_capability | 先实现该算法的搜索与独立复核，再接基准。 |
-| xtea | 5 | 1/1 | 23 | - | - | no_platform_experiment, stale_literature, no_capability | 先实现该算法的搜索与独立复核，再接基准。 |
-| ascon | 4 | 2/5 | 7 | - | - | no_platform_experiment, no_capability | 先实现该算法的搜索与独立复核，再接基准。 |
-| salsa20 | 4 | 1/1 | 8 | - | - | no_platform_experiment, no_capability | 先实现该算法的搜索与独立复核，再接基准。 |
-| sha256 | 4 | 1/4 | 38 | - | - | no_platform_experiment, no_capability | 先实现该算法的搜索与独立复核，再接基准。 |
-| sha3 | 4 | 10/12 | 6 | - | - | no_platform_experiment, no_capability | 先实现该算法的搜索与独立复核，再接基准。 |
-| simon | 4 | 13/14 | 53 | 8 | 2026-12-09 | platform_behind_benchmark, missing_probability, stale_literature | 用已实现方法复现到公开记录的轮数，再考虑端点扫描/聚类扩展。 |
-| trivium | 4 | 4/7 | 855 | - | - | no_platform_experiment, no_capability | 先实现该算法的搜索与独立复核，再接基准。 |
-| gift | 3 | 5/9 | 27 | 7 | 2026-12-09 | platform_behind_benchmark, missing_probability | 用已实现方法复现到公开记录的轮数，再考虑端点扫描/聚类扩展。 |
-| present | 3 | 14/15 | 31 | 10 | 2026-12-10 | platform_behind_benchmark, missing_probability | 用已实现方法复现到公开记录的轮数，再考虑端点扫描/聚类扩展。 |
-| sm4 | 3 | 7/7 | 25 | 5 | 2026-12-10 | platform_behind_benchmark, missing_probability | 用已实现方法复现到公开记录的轮数，再考虑端点扫描/聚类扩展。 |
-| speck | 3 | 11/14 | 25 | 3 | 2026-12-08 | platform_behind_benchmark, missing_probability | 用已实现方法复现到公开记录的轮数，再考虑端点扫描/聚类扩展。 |
+| gift | 3 | 5/9 | 27 | 7 | 2026-12-11 | platform_behind_benchmark, missing_probability | 用已实现方法复现到公开记录的轮数，再考虑端点扫描/聚类扩展。 |
+| present | 3 | 14/15 | 31 | 10 | 2026-12-11 | platform_behind_benchmark, missing_probability | 用已实现方法复现到公开记录的轮数，再考虑端点扫描/聚类扩展。 |
+| simon | 3 | 13/14 | 53 | 8 | 2026-12-11 | platform_behind_benchmark, missing_probability | 用已实现方法复现到公开记录的轮数，再考虑端点扫描/聚类扩展。 |
+| sm4 | 3 | 7/7 | 25 | 5 | 2026-12-11 | platform_behind_benchmark, missing_probability | 用已实现方法复现到公开记录的轮数，再考虑端点扫描/聚类扩展。 |
+| speck | 3 | 11/14 | 25 | 3 | 2026-12-11 | platform_behind_benchmark, missing_probability | 用已实现方法复现到公开记录的轮数，再考虑端点扫描/聚类扩展。 |
+| aes | 1 | 6/8 | 14 | - | 2026-12-11 | missing_probability | 边界较完整，可作为扩展候选：尝试更多端点、聚类下界或密钥恢复。 |
+| chacha20 | 1 | 1/3 | 7 | - | 2026-12-11 | missing_probability | 边界较完整，可作为扩展候选：尝试更多端点、聚类下界或密钥恢复。 |
+| cham | 1 | 1/2 | 46 | - | 2026-12-11 | missing_probability | 边界较完整，可作为扩展候选：尝试更多端点、聚类下界或密钥恢复。 |
+| craft | 1 | 1/3 | 32 | - | 2026-12-11 | missing_probability | 边界较完整，可作为扩展候选：尝试更多端点、聚类下界或密钥恢复。 |
+| des | 1 | 1/3 | 16 | - | 2026-12-11 | missing_probability | 边界较完整，可作为扩展候选：尝试更多端点、聚类下界或密钥恢复。 |
+| gimli | 1 | 1/1 | 22 | - | 2026-12-11 | stale_literature | 回填 2024+ 文献，并做一次 novelty 扫描。 |
+| lea | 1 | 1/2 | 14 | - | 2026-12-11 | missing_probability | 边界较完整，可作为扩展候选：尝试更多端点、聚类下界或密钥恢复。 |
+| led | 1 | 1/1 | 40 | - | 2026-12-11 | missing_probability | 边界较完整，可作为扩展候选：尝试更多端点、聚类下界或密钥恢复。 |
+| piccolo | 1 | 1/3 | 15 | - | 2026-12-11 | missing_probability | 边界较完整，可作为扩展候选：尝试更多端点、聚类下界或密钥恢复。 |
+| sha512 | 1 | 2/2 | 48 | - | 2026-12-11 | missing_probability | 边界较完整，可作为扩展候选：尝试更多端点、聚类下界或密钥恢复。 |
+| skinny | 1 | 4/8 | 32 | - | 2026-12-11 | missing_probability | 边界较完整，可作为扩展候选：尝试更多端点、聚类下界或密钥恢复。 |
+| sm3 | 1 | 1/3 | 23 | - | 2026-12-11 | missing_probability | 边界较完整，可作为扩展候选：尝试更多端点、聚类下界或密钥恢复。 |
+| sparx | 1 | 1/1 | 16 | - | 2026-12-11 | missing_probability | 边界较完整，可作为扩展候选：尝试更多端点、聚类下界或密钥恢复。 |
+| alzette | 0 | 1/1 | 4 | - | 2026-12-11 | - | 边界较完整，可作为扩展候选：尝试更多端点、聚类下界或密钥恢复。 |
+| ascon | 0 | 2/5 | 7 | - | 2026-12-11 | - | 边界较完整，可作为扩展候选：尝试更多端点、聚类下界或密钥恢复。 |
+| camellia | 0 | 1/2 | 11 | - | 2026-12-11 | - | 边界较完整，可作为扩展候选：尝试更多端点、聚类下界或密钥恢复。 |
+| clefia | 0 | 1/1 | 13 | - | 2026-12-11 | - | 边界较完整，可作为扩展候选：尝试更多端点、聚类下界或密钥恢复。 |
+| grain-128 | 0 | 1/1 | 256 | - | 2026-12-11 | - | 边界较完整，可作为扩展候选：尝试更多端点、聚类下界或密钥恢复。 |
+| grain-128aead | 0 | 2/2 | 191 | - | 2026-12-11 | - | 边界较完整，可作为扩展候选：尝试更多端点、聚类下界或密钥恢复。 |
+| hight | 0 | 1/3 | 27 | - | 2026-12-11 | - | 边界较完整，可作为扩展候选：尝试更多端点、聚类下界或密钥恢复。 |
+| lblock | 0 | 1/1 | 23 | - | 2026-12-11 | - | 边界较完整，可作为扩展候选：尝试更多端点、聚类下界或密钥恢复。 |
+| md5 | 0 | 2/3 | 64 | - | 2026-12-11 | - | 边界较完整，可作为扩展候选：尝试更多端点、聚类下界或密钥恢复。 |
+| midori | 0 | 1/1 | 12 | - | 2026-12-11 | - | 边界较完整，可作为扩展候选：尝试更多端点、聚类下界或密钥恢复。 |
+| photon | 0 | 1/1 | 12 | - | 2026-12-11 | - | 边界较完整，可作为扩展候选：尝试更多端点、聚类下界或密钥恢复。 |
+| prince | 0 | 1/1 | 12 | - | 2026-12-11 | - | 边界较完整，可作为扩展候选：尝试更多端点、聚类下界或密钥恢复。 |
+| rectangle | 0 | 1/1 | 19 | - | 2026-12-11 | - | 边界较完整，可作为扩展候选：尝试更多端点、聚类下界或密钥恢复。 |
+| salsa20 | 0 | 1/1 | 8 | - | 2026-12-11 | - | 边界较完整，可作为扩展候选：尝试更多端点、聚类下界或密钥恢复。 |
+| sha1 | 0 | 1/1 | 80 | - | 2026-12-11 | - | 边界较完整，可作为扩展候选：尝试更多端点、聚类下界或密钥恢复。 |
+| sha256 | 0 | 1/4 | 38 | - | 2026-12-11 | - | 边界较完整，可作为扩展候选：尝试更多端点、聚类下界或密钥恢复。 |
+| sha3 | 0 | 10/12 | 6 | - | 2026-12-11 | - | 边界较完整，可作为扩展候选：尝试更多端点、聚类下界或密钥恢复。 |
+| tea | 0 | 1/1 | 17 | - | 2026-12-11 | - | 边界较完整，可作为扩展候选：尝试更多端点、聚类下界或密钥恢复。 |
+| trivium | 0 | 4/7 | 855 | - | 2026-12-11 | - | 边界较完整，可作为扩展候选：尝试更多端点、聚类下界或密钥恢复。 |
+| twine | 0 | 1/2 | 36 | - | 2026-12-11 | - | 边界较完整，可作为扩展候选：尝试更多端点、聚类下界或密钥恢复。 |
+| warp | 0 | 2/3 | 32 | - | 2026-12-11 | - | 边界较完整，可作为扩展候选：尝试更多端点、聚类下界或密钥恢复。 |
+| xoodoo | 0 | 1/1 | 6 | - | 2026-12-11 | - | 边界较完整，可作为扩展候选：尝试更多端点、聚类下界或密钥恢复。 |
+| xtea | 0 | 1/1 | 23 | - | 2026-12-11 | - | 边界较完整，可作为扩展候选：尝试更多端点、聚类下界或密钥恢复。 |
+| zuc | 0 | 2/2 | 33 | - | 2026-12-11 | - | 边界较完整，可作为扩展候选：尝试更多端点、聚类下界或密钥恢复。 |
 
 ## 3. 使用方式
 

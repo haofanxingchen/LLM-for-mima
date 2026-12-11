@@ -797,7 +797,11 @@ papers:
     of Alzette, the 64-bit ARX-based S-box used in the SPARKLE permutation, and present
     a general framework for the analysis and design of large-state ARX S-boxes. We
     introduce SMCS, a hybrid search strategy that combines MILP-based optimization
-    with...
+    with SMT-based model checking, enabling tight bounds on maximum expected differential
+    probabilities and linear correlations. We refine existing bounds for Alzette and
+    establish tight linear bounds (resp. differential bounds) for up to 15 rounds
+    (resp. 14 rounds). We also present the first bit-based SMT model for optimal long-trail
+    decomposition and apply it to derive more accurate bounds for SPARX-128 and SPARKLE.
   url: https://eprint.iacr.org/2026/1672
   file_path: null
   tags:

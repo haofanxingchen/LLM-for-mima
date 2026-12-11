@@ -7,7 +7,7 @@ from pathlib import Path
 from typing import Any, Dict, List, Optional
 
 from ..config import DATA_DIR, load_config
-from .. import evidence
+from .. import evidence, health
 from ..db import jdump, jload, query, query_one, utcnow
 from ..analysis import present_diff
 from ..analysis.registry import run_search
@@ -721,6 +721,82 @@ def experiment_summary(conn: sqlite3.Connection) -> List[Dict[str, Any]]:
         item.pop("_score", None)
         out.append(item)
     out.sort(key=lambda x: (x["cipher"], x["method"]))
+    return out
+
+
+def run_vector_experiment(conn: sqlite3.Connection, cipher_slug: str,
+                          plan_id: Optional[int] = None) -> Dict[str, Any]:
+    """Record a reference-vector check as an experiment.
+
+    This is intentionally not a cryptanalytic search: it proves that the
+    platform can execute the cipher's known-answer vectors, and its result is
+    labelled ``vector-verify`` so gap reports do not confuse it with a
+    differential/linear distinguisher.
+    """
+    exp = create_experiment(
+        conn, cipher_slug, "vector-verify", 0,
+        objective="known-answer",
+        name=f"{cipher_slug.upper()} reference-vector check",
+        config={"scope": "known-answer vectors"},
+    )
+    exp_id = int(exp["id"])
+    result = health.verify_vectors(conn)
+    items = [item for item in result["items"] if item["cipher"] == cipher_slug]
+    passed = sum(1 for item in items if item["status"] == "pass")
+    failed = sum(1 for item in items if item["status"] == "fail")
+    skipped = sum(1 for item in items if item["status"] == "skipped")
+    status = "completed" if items and failed == 0 and skipped == 0 else "failed"
+    best = {
+        "rounds": 0,
+        "vectors": len(items),
+        "passed": passed,
+        "failed": failed,
+        "skipped": skipped,
+        "status": status,
+    }
+    report_path = DATA_DIR / "reports" / f"{exp['slug']}.md"
+    report_path.parent.mkdir(parents=True, exist_ok=True)
+    report_path.write_text(
+        "\n".join([
+            f"# {cipher_slug} reference-vector check",
+            "",
+            f"- experiment: `{exp['slug']}`",
+            f"- vectors: {len(items)}",
+            f"- passed: {passed}",
+            f"- failed: {failed}",
+            f"- skipped: {skipped}",
+            f"- status: {status}",
+            "",
+            "This experiment verifies known-answer vectors only; it is not a new cryptanalytic search.",
+            "",
+        ]),
+        encoding="utf-8",
+    )
+    conn.execute(
+        "UPDATE experiments SET status=?, best_result_json=?, report_path=?, finished_at=? WHERE id=?",
+        (status, jdump(best), str(report_path), utcnow(), exp_id),
+    )
+    record_event(conn, exp_id, "verifier",
+                 f"known-answer vectors: {passed}/{len(items)} passed, {failed} failed, {skipped} skipped")
+    conn.commit()
+    exp = query_one(conn, "SELECT * FROM experiments WHERE id=?", (exp_id,))
+    assert exp is not None
+    return get_experiment(conn, str(exp_id)) or dict(exp)
+
+
+def run_vector_experiments(conn: sqlite3.Connection) -> List[Dict[str, Any]]:
+    """Record one reference-vector experiment per cipher that lacks one."""
+    ciphers = [str(row["slug"]) for row in query(conn, "SELECT slug FROM ciphers ORDER BY slug")]
+    out = []
+    for slug in ciphers:
+        exists = query_one(
+            conn,
+            "SELECT 1 FROM experiments WHERE cipher_slug=? AND method='vector-verify' LIMIT 1",
+            (slug,),
+        )
+        if exists:
+            continue
+        out.append(run_vector_experiment(conn, slug))
     return out
 
 

@@ -21,7 +21,9 @@ from .db import jload, query, query_one
 
 
 def _pct(numerator: float, denominator: float) -> float:
-    return 0.0 if not denominator else round(100.0 * float(numerator) / float(denominator), 2)
+    if not denominator:
+        return 0.0
+    return min(100.0, round(100.0 * float(numerator) / float(denominator), 2))
 
 
 def _mean(values: List[float]) -> float:
@@ -39,6 +41,17 @@ def build(conn: sqlite3.Connection, include_graph: bool = True) -> Dict[str, Any
     vectors = int(stats.get("test_vectors") or 0)
     verified_vectors = int(stats.get("verified_vectors") or 0)
     attacks = int(stats.get("attacks") or 0)
+    probability_row = query_one(
+        conn,
+        "SELECT COUNT(*) AS n, "
+        "SUM(CASE WHEN probability_log2 IS NOT NULL THEN 1 ELSE 0 END) AS filled "
+        "FROM attacks WHERE attack_type IN ("
+        + ",".join("?" for _ in graph.PROBABILITY_ATTACK_TYPES)
+        + ")",
+        graph.PROBABILITY_ATTACK_TYPES,
+    )
+    probability_total = int(probability_row["n"] or 0) if probability_row else 0
+    probability_filled = int(probability_row["filled"] or 0) if probability_row else 0
 
     ciphers_with_standard = 0
     for row in query(conn, "SELECT slug,name FROM ciphers"):
@@ -71,7 +84,17 @@ def build(conn: sqlite3.Connection, include_graph: bool = True) -> Dict[str, Any
     for row in experiment_rows:
         key = str(row.get("status") or "unknown")
         status_counts[key] = status_counts.get(key, 0) + 1
-    completed = [row for row in experiment_rows if str(row.get("status")) in ("completed", "done")]
+    baseline_methods = {"vector-verify", "component-check"}
+    completed = [
+        row for row in experiment_rows
+        if str(row.get("status")) in ("completed", "done")
+        and str(row.get("method") or "").lower() not in baseline_methods
+    ]
+    baseline_completed = [
+        row for row in experiment_rows
+        if str(row.get("status")) in ("completed", "done")
+        and str(row.get("method") or "").lower() in baseline_methods
+    ]
 
     def evidence_kinds(exp_id: int) -> set:
         return {
@@ -145,6 +168,7 @@ def build(conn: sqlite3.Connection, include_graph: bool = True) -> Dict[str, Any
         "cipher_has_standard": _pct(ciphers_with_standard, ciphers),
         "cipher_has_verified_attack": _pct(ciphers_with_attack, ciphers),
         "cipher_has_capability": _pct(ciphers_with_capability, ciphers),
+        "probability_coverage": _pct(probability_filled, probability_total),
     }
     evidence_parts = {
         "bundle_coverage": _pct(with_bundle, len(completed)),
@@ -214,12 +238,15 @@ def build(conn: sqlite3.Connection, include_graph: bool = True) -> Dict[str, Any
             "ciphers_with_verified_vector": ciphers_with_verified_vector,
             "ciphers_with_verified_attack": ciphers_with_attack,
             "ciphers_with_capability": ciphers_with_capability,
+            "probability_filled": probability_filled,
+            "probability_total": probability_total,
             "candidates_pending": candidates,
         },
         "experiments": {
             "total": len(experiment_rows),
             "status": status_counts,
             "completed": len(completed),
+            "baseline_completed": len(baseline_completed),
             "with_bundle": with_bundle,
             "with_verification": with_verification,
             "with_reproduction": with_reproduction,
@@ -276,6 +303,7 @@ def to_markdown(report: Dict[str, Any]) -> str:
         f"| 有标准的算法 | {kb.get('ciphers_with_standard')} |",
         f"| 有已核验攻击的算法 | {kb.get('ciphers_with_verified_attack')} |",
         f"| 有实现能力的算法 | {kb.get('ciphers_with_capability')} |",
+        f"| 概率字段（概率类） | {kb.get('probability_filled')}/{kb.get('probability_total')} |",
         f"| 待核验抽取候选 | {kb.get('candidates_pending')} |",
         "",
         "## 实验与证据",
@@ -284,6 +312,7 @@ def to_markdown(report: Dict[str, Any]) -> str:
         "| --- | ---: |",
         f"| 实验总数 | {ex.get('total')} |",
         f"| completed | {ex.get('completed')} |",
+        f"| baseline completed（vector/component） | {ex.get('baseline_completed')} |",
         f"| 有 experiment_bundle | {ex.get('with_bundle')} |",
         f"| 有独立复核 | {ex.get('with_verification')} |",
         f"| 有复现检查 | {ex.get('with_reproduction')} |",

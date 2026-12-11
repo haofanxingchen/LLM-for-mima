@@ -6,7 +6,7 @@ import sys
 from pathlib import Path
 from typing import Any, Dict, Optional
 
-from . import ablation, autonomy, campaign, capabilities, contracts, coverage, db_audit, evals, evidence, explore, frontier, game, graph, health, kb, kb_extract, kb_report, literature, memory, novelty, plans, review, scorecard, usage
+from . import ablation, autonomy, campaign, capabilities, components, contracts, coverage, db_audit, evals, evidence, explore, frontier, game, graph, health, kb, kb_extract, kb_report, literature, memory, novelty, plans, review, scorecard, usage
 from .analysis.registry import methods, run_search
 from .ciphers import create_cipher, supported
 from .config import DB_PATH, ROOT, load_config
@@ -850,6 +850,33 @@ def cmd_sbox(args: argparse.Namespace) -> int:
         )
     print(f"\n共 {len(data)} 个 S 盒；完整逆表见 docs/sbox-report.md")
     return 0
+
+
+def cmd_component_check(args: argparse.Namespace) -> int:
+    conn = _conn()
+    if args.cipher:
+        report = components.check_cipher(conn, args.cipher)
+    else:
+        report = components.check_all(conn)
+    if args.out:
+        out = Path(args.out)
+        out.parent.mkdir(parents=True, exist_ok=True)
+        out.write_text(components.to_markdown(report), encoding="utf-8")
+        print(f"wrote {args.out}")
+    if args.json:
+        print(json.dumps(report, ensure_ascii=False, indent=2))
+    else:
+        if "items" in report:
+            print(f"ciphers={report['ciphers']} components={report['components']} "
+                  f"ok={report['ok']}")
+            for item in report["items"]:
+                if not item["ok"]:
+                    print(f"FAIL {item['cipher']}: {item['components']} components")
+        else:
+            print(f"{report['cipher']}: components={report['components']} ok={report['ok']}")
+            for item in report["results"]:
+                print(f"  {item['status']:<12} {item['kind']:<12} {item['name']}")
+    return 0 if report.get("ok") else 2
 
 
 def cmd_standards(args: argparse.Namespace) -> int:
@@ -1850,7 +1877,8 @@ def cmd_experiment(args: argparse.Namespace) -> int:
 
 
 def cmd_verify(args: argparse.Namespace) -> int:
-    result = health.verify_vectors(_conn())
+    conn = _conn()
+    result = health.verify_vectors(conn)
     if args.json:
         print(json.dumps(result, ensure_ascii=False, indent=2))
     else:
@@ -1860,6 +1888,9 @@ def cmd_verify(args: argparse.Namespace) -> int:
             print(f"{status} {item['cipher']}/{item['variant'] or ''}{suffix}")
         print(f"\n{result['passed']}/{result['total']} passed, "
               f"{result['failed']} failed, {result['skipped']} skipped")
+    if args.record:
+        recorded = pipeline.run_vector_experiments(conn)
+        print(f"recorded {len(recorded)} reference-vector experiments")
     return 0 if result["ok"] else 1
 
 
@@ -2290,6 +2321,12 @@ def build_parser() -> argparse.ArgumentParser:
     sb.add_argument("--json", action="store_true")
     sb.set_defaults(func=cmd_sbox)
 
+    cc = sub.add_parser("component-check", help="检查 S 盒/置换/常数组件结构")
+    cc.add_argument("--cipher", default=None)
+    cc.add_argument("--json", action="store_true")
+    cc.add_argument("--out", default=None)
+    cc.set_defaults(func=cmd_component_check)
+
     sub.add_parser("methods", help="查看已实现/计划中的搜索方法").set_defaults(func=cmd_methods)
 
     cap = sub.add_parser("capabilities", help="查看统一能力矩阵（算法/方法/后端/验证器）")
@@ -2598,6 +2635,7 @@ def build_parser() -> argparse.ArgumentParser:
 
     ver = sub.add_parser("verify", help="用测试向量校验参考实现")
     ver.add_argument("--json", action="store_true")
+    ver.add_argument("--record", action="store_true", help="把每个算法的向量检查记录为 vector-verify 实验")
     ver.set_defaults(func=cmd_verify)
 
     pl = sub.add_parser("plans", help="列出 LLM/人工研究计划")

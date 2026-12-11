@@ -8,8 +8,8 @@
 
 | 模块 | 要求 | 当前 | 状态 |
 | --- | --- | --- | --- |
-| 子库一：文献与方法论 | A–K 类文献、综述、教材 | 243 条文献/来源，A–K 全部有条目；支持 user/inbox/github | ✅/🟡 |
-| 子库二：算法与组件参数 | 四类算法规范 + S 盒/线性层/测试向量 | 42 个算法档案、38 条标准/规范 | ✅/🟡 |
+| 子库一：文献与方法论 | A–K 类文献、综述、教材 | 257 条文献/来源，A–K 全部有条目；支持 user/inbox/github | ✅/🟡 |
+| 子库二：算法与组件参数 | 四类算法规范 + S 盒/线性层/测试向量 | 42 个算法档案、44 条标准/规范、61 个组件 | ✅ |
 | 子库三：最佳攻击基准 | 区分器、密钥恢复、Hash 攻击表 | 157 条攻击记录、113 条已核验，42/42 算法至少 1 条 | ✅ |
 | 子库四：自动化建模与代码 | MILP/SAT/SMT/CP 模板与仓库 | PRESENT SAT/CP-SAT/MILP + 线性 CP-SAT；GIFT 差分/线性；SIMON active-AND；SM4 DDT+线性层；SPECK ARX 基线 | ✅/🟡 |
 | 平台工程 | 数据库、检索、实验流水线、面板、智能体 | 全部可运行 | ✅ |
@@ -23,7 +23,7 @@
 - 新增 agent 工具：`get_research_context` / `get_knowledge_graph` / `get_research_memory` / `check_claim_contract` / `extract_kb_record`；campaign 每步自动契约检查。
 - 生成 `docs/research-gaps.md` 与 `docs/knowledge-graph-snapshot.md`：把“该补什么”变成可复现报告。
 - 补齐 PDF 算法清单中的 13 个缺失算法：LED、MIDORI、PRINCE、RECTANGLE、TEA、XTEA、SPARX、Alzette、Salsa20、SHA-512、PHOTON、Gimli、Xoodoo。
-- 新增 10 条设计规范标准（38 条标准/规范总数）；补 GB/T 32907/32905/33133.1 官方链接。
+- 新增 16 条设计规范标准（44 条标准/规范总数）；补 GB/T 32907/32905/33133.1 官方链接。
 - 批量计算 9 个 S 盒的逆表/DDT/LAT/DU/非线性度/代数次数；修正 GIFT、RECTANGLE 的 DU 为 6。
 - 新增 SHAKE128/SHA3-384/SHAKE256/SHA3-512 最新碰撞记录、Trivium 852 轮弱密钥记录。
 - 新增算法详情页的“对应标准/规范”区域。
@@ -117,7 +117,7 @@
 | Hash 碰撞/原像/第二原像 | 碰撞/原像有；第二原像少 | 🟡 |
 | 出处 | 每條有 source_slug；部分为索引待核 | ✅/🟡 |
 
-**最明显的缺口**：`probability_log2` 只填了 25/157（概率类攻击 25/80）；积分平衡比特、第二原像、CPA/KPA/CCA 细分需要继续补。
+**最明显的缺口**：`probability_log2` 只填了 30/157（概率类攻击 30/80）；积分平衡比特、第二原像、CPA/KPA/CCA 细分需要继续补。
 
 ## 5. 模块四：自动化建模与代码
 
@@ -162,7 +162,7 @@
 | 研究记忆 | `research_memory` 表 + `memory-sync` + agent 检索 | ✅ |
 | 声明契约 | 复核/证据/基准/novelty/复现/越界文本检查 | ✅ |
 | 文献抽取 | 摘要→候选→`candidates.yaml`，人工核验后入库；自动标记 attacks 重复 | ✅ 10 条（5 promoted/verified / 5 duplicate） |
-| 研究评分卡 | `scorecard.py`：KB/证据/广度/LLM 核心四维 | ✅ 73.3/100 |
+| 研究评分卡 | `scorecard.py`：KB/证据/广度/LLM 核心四维 | ✅ 87.8/100 |
 | 差分挑战 | `game.py` + `game_controller.py`：differential/TKR/IND-CPA，GIFT/PRESENT/SPECK | ✅ 4 轮已知特征 won；controller 独立进程 |
 | 上下文消融 | `ablation.py`：baseline/dump/pack/pack_memory/pack_memory_contract | ✅ 10 任务×3 次：22/21/27/27/30 of 30 |
 
@@ -171,8 +171,8 @@
 1. **测试向量批量补全**：每个算法 2–3 组，先补 PDF 列出的 42 个算法；
 2. **S 盒逆表/DDT/LAT/代数次数批量计算**：写一个通用脚本，输出到 `components`；
 3. **MILP 凸包脚本 + ARX 精确 SAT/MILP 模型**：在已完成的 SAT/CP-SAT/线性搜索基础上继续扩；
-4. **概率/相关/积分平衡比特**：继续补 `probability_log2`（概率类 25/80），至少覆盖高频算法；
+4. **概率/相关/积分平衡比特**：继续补 `probability_log2`（概率类 30/80），至少覆盖高频算法；
 5. **标准官方链接**：GB/ISO/LEA 的稳定 URL；
 6. **在线智能体实测**：配置 LLM Key，跑一次“查 KB → 跑实验 → 写报告”的端到端演示。
 
-> 结论：老师计划里的“算法清单”和“标准清单”已经补齐到 42 个算法、38 条标准；模块四已有差分 SAT/CP-SAT、线性 CP-SAT、ARX 基线。当前最大缺口是测试向量、组件属性、MILP 凸包/ARX 精确模型和概率字段。
+> 结论：老师计划里的“算法清单”和“标准清单”已经补齐到 42 个算法、44 条标准、61 个组件；模块四已有差分 SAT/CP-SAT、线性 CP-SAT、ARX 基线。当前最大缺口是概率字段、5 个算法的平台轮数追赶、MILP 凸包/ARX 精确模型。
