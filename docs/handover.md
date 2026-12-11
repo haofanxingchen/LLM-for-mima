@@ -774,6 +774,8 @@ docs/related-platforms.md
 ## 12. Git 提交记录（最近）
 
 ```text
+c7e3208 docs: refresh KB completeness report
+3864b50 docs: record KB expansion commit
 904a247 data(kb): expand verified coverage, add KB completeness report
 be9fa7e docs: update handover commit log
 3775362 docs(eval): record full 10-task x 3-repeat ablation
