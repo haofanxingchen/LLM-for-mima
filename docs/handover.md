@@ -791,6 +791,9 @@ docs/related-platforms.md
 ## 12. Git 提交记录（最近）
 
 ```text
+709371d feat(analysis): cross-check WARP integral properties against mpt
+42b6ffd docs: refresh scorecard after mpt validation
+588ec96 docs: record mpt validation commit
 89dafbd docs: record mpt smoke test and 21-round WARP validation
 813c002 data(kb): add 2022-2026 integral literature and tool templates
 c8a173c docs: record gap-closure commit
