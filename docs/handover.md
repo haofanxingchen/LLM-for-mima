@@ -787,6 +787,8 @@ docs/related-platforms.md
 ## 12. Git 提交记录（最近）
 
 ```text
+ef5ec80 docs: add six design-spec standards to standards report
+4a6998c docs: record teacher coverage commit
 474c5c2 feat(kb): add teacher coverage, S-box tables, templates, and attack metrics
 e277ed2 feat(kb): add component checks, baseline experiments, and recent coverage
 12e55e1 docs: update handover log
