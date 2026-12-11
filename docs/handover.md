@@ -794,6 +794,7 @@ docs/related-platforms.md
 ## 12. Git 提交记录（最近）
 
 ```text
+b4e5649 feat(analysis): quantify WARP mpt certification gap across cubes
 9edb3a2 docs: record XoodooSat smoke test and prior-work check
 cb7ab3a docs: record WARP prior-work commit
 d5e95e0 data(kb): add WARP full-round and 33-round records
