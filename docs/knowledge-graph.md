@@ -127,10 +127,10 @@ LLM 工具：`get_knowledge_graph`（见 `agent/tools.py`）。
 生成时间 2026-12-10：
 
 ```text
-nodes=691  edges=667  isolated=119  average_degree=1.931
-node_types: cipher 42, paper 230, attack 141, standard 38, experiment 57,
+nodes=692  edges=669  isolated=119  average_degree=1.934
+node_types: cipher 42, paper 230, attack 142, standard 38, experiment 57,
             plan 16, hypothesis 8, capability 18, component 15, variant 96, template 30
-edge_types: has_attack 141, reported_in 141, mentions 115, has_variant 96, targets 70,
+edge_types: has_attack 142, reported_in 142, mentions 115, has_variant 96, targets 70,
             defined_by 55, supports 18, implemented_by 11, has_component 15, produces 5
 ```
 

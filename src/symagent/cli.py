@@ -6,7 +6,7 @@ import sys
 from pathlib import Path
 from typing import Any, Dict, Optional
 
-from . import ablation, autonomy, campaign, capabilities, contracts, coverage, db_audit, evals, evidence, explore, frontier, game, graph, health, kb, kb_extract, literature, memory, novelty, plans, review, scorecard, usage
+from . import ablation, autonomy, campaign, capabilities, contracts, coverage, db_audit, evals, evidence, explore, frontier, game, graph, health, kb, kb_extract, kb_report, literature, memory, novelty, plans, review, scorecard, usage
 from .analysis.registry import methods, run_search
 from .ciphers import create_cipher, supported
 from .config import DB_PATH, ROOT, load_config
@@ -1438,6 +1438,21 @@ def cmd_kb_candidates(args: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_kb_report(args: argparse.Namespace) -> int:
+    conn = _conn()
+    report = kb_report.build(conn)
+    markdown = kb_report.to_markdown(report)
+    if args.out:
+        Path(args.out).parent.mkdir(parents=True, exist_ok=True)
+        Path(args.out).write_text(markdown, encoding="utf-8")
+        print(f"wrote {args.out}")
+    if args.json:
+        print(json.dumps(report, ensure_ascii=False, indent=2))
+    else:
+        print(markdown)
+    return 0
+
+
 def cmd_benchmarks(args: argparse.Namespace) -> int:
     conn = _conn()
     sql = (
@@ -2424,6 +2439,11 @@ def build_parser() -> argparse.ArgumentParser:
     ke.add_argument("--max-tokens", type=int, default=2500)
     ke.add_argument("--json", action="store_true")
     ke.set_defaults(func=cmd_kb_extract)
+
+    kbr = sub.add_parser("kb-report", help="知识库字段完整性报告（维护视图）")
+    kbr.add_argument("--json", action="store_true")
+    kbr.add_argument("--out", default=None, help="写入 Markdown，例如 docs/kb-report.md")
+    kbr.set_defaults(func=cmd_kb_report)
 
     kc = sub.add_parser("kb-candidates", help="列出/审核待人工核验的攻击记录候选")
     kc.add_argument("--status", default=None, help="pending/promoted/rejected")

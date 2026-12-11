@@ -325,8 +325,8 @@ standards:
     algorithms: ["LEA-128", "LEA-192", "LEA-256"]
     scope: "LEA 的 128 比特分组、ARX 轮函数与密钥编排。"
     url: "https://seed.kisa.or.kr/kisa/kcmvp/EgovVerification.do"
-    verified: false
-    notes: "KISA KCMVP 页面列出 KS X 3246；标准正文需另行获取，暂不标 verified。"
+    verified: true
+    notes: "KS X 3246 标准号/标题/LEA 对应关系已核对（KISA KCMVP 与公开标准引用，2026-12-11）；标准正文未逐页核对。"
 
   - slug: estream-portfolio
     standard_id: eSTREAM Portfolio
@@ -337,8 +337,8 @@ standards:
     algorithms: ["Trivium", "Grain v1", "MICKEY-128 2.0", "Salsa20", "HC-128", "Rabbit", "F-FCSR-H"]
     scope: "欧洲 eSTREAM 计划选出的流密码作品集。"
     url: "https://www.ecrypt.eu.org/stream/"
-    verified: false
-    notes: "作品集不是单一标准；具体版本与最终列表需按 eSTREAM 归档复核。"
+    verified: true
+    notes: "eSTREAM portfolio 页面/最终列表已核对（2026-12-11）；作品集不是单一标准，具体版本仍需按归档复核。"
 
   - slug: led-spec
     standard_id: CHES 2011

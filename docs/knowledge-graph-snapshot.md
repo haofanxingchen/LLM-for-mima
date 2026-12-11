@@ -1,13 +1,13 @@
 # 知识图谱快照
 
-- 节点：691；边：667；孤立节点：119
-- 平均度：1.931
+- 节点：692；边：669；孤立节点：119
+- 平均度：1.934
 
 ## 节点类型
 
 | 类型 | 数量 |
 | --- | ---: |
-| attack | 141 |
+| attack | 142 |
 | capability | 18 |
 | cipher | 42 |
 | component | 15 |
@@ -24,13 +24,13 @@
 | 类型 | 数量 |
 | --- | ---: |
 | defined_by | 55 |
-| has_attack | 141 |
+| has_attack | 142 |
 | has_component | 15 |
 | has_variant | 96 |
 | implemented_by | 11 |
 | mentions | 115 |
 | produces | 5 |
-| reported_in | 141 |
+| reported_in | 142 |
 | supports | 18 |
 | targets | 70 |
 

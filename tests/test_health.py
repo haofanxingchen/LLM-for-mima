@@ -7,9 +7,9 @@ def test_health_report_separates_validation_and_vectors(tmp_path):
     kb.ingest_all(conn)
     data = health.report(conn)
     assert data["validation"]["errors"] == 0
-    assert data["validation"]["warnings"] > 0
+    assert data["validation"]["warnings"] == 0
     assert not any(group["area"] == "ciphers" for group in data["validation"]["groups"])
-    assert any(group["area"] == "standards" for group in data["validation"]["groups"])
+    assert not data["validation"]["groups"]
     counts = data["vectors"]["counts"]
     assert counts["ciphers"] == 42
     assert counts["implemented"] == 42

@@ -7,7 +7,7 @@
 | 指标 | 数值 |
 | --- | ---: |
 | validate errors | 0 |
-| validate warnings | 2 |
+| validate warnings | 0 |
 | ciphers | 42 |
 | implemented | 42 |
 | vector verified ciphers | 42 |
@@ -15,21 +15,14 @@
 | verified vectors | 112 |
 | unimplemented ciphers | 0 |
 | DB integrity | ok |
-| FTS docs | 603/603 |
+| FTS docs | 604/604 |
 | duplicate paper titles | 0 |
 | live vector verification | 112/112 passed |
 | failed/skipped vectors | 0 / 0 |
 
 ## validate 分组
 
-| 区域 | errors | warnings |
-| --- | ---: | ---: |
-| `standards` | 0 | 2 |
-
-### standards
-
-- [warn] standard not verified: KS X 3246
-- [warn] standard not verified: eSTREAM Portfolio
+没有 validate warning。
 
 ## 测试向量覆盖
 

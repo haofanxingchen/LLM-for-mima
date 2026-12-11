@@ -1,6 +1,6 @@
 # 研究缺口雷达（Knowledge-Graph Gap Report）
 
-> 生成时间：2026-12-11T14:35:16；算法数：42。
+> 生成时间：2026-12-11T15:49:18；算法数：42。
 > 这是平台根据本地 KB/实验记录自动计算的“该补什么”，不是对文献完整性的证明。
 
 ## 1. 缺口分布
@@ -10,8 +10,8 @@
 | no_platform_experiment | 37 |
 | no_capability | 37 |
 | missing_probability | 29 |
-| stale_literature | 28 |
-| no_verified_attack | 24 |
+| stale_literature | 27 |
+| no_verified_attack | 14 |
 | no_standard | 6 |
 | platform_behind_benchmark | 5 |
 
@@ -19,17 +19,7 @@
 
 | 算法 | 分数 | 已核验攻击 | 公开最佳（所有类型） | 平台最佳轮数 | 最近实验 | 主要缺口 | 建议 |
 | --- | ---: | ---: | ---: | ---: | --- | --- | --- |
-| grain-128aead | 10 | 0/2 | - | - | - | no_verified_attack, no_platform_experiment, missing_probability, no_standard, stale_literature, no_capability | 先补核验攻击记录：读原文，填轮数/复杂度/概率，保持 verified=false 直到核对完毕。 |
-| lblock | 10 | 0/1 | - | - | - | no_verified_attack, no_platform_experiment, missing_probability, no_standard, stale_literature, no_capability | 先补核验攻击记录：读原文，填轮数/复杂度/概率，保持 verified=false 直到核对完毕。 |
-| piccolo | 10 | 0/2 | - | - | - | no_verified_attack, no_platform_experiment, missing_probability, no_standard, stale_literature, no_capability | 先补核验攻击记录：读原文，填轮数/复杂度/概率，保持 verified=false 直到核对完毕。 |
 | camellia | 9 | 0/1 | - | - | - | no_verified_attack, no_platform_experiment, missing_probability, stale_literature, no_capability | 先补核验攻击记录：读原文，填轮数/复杂度/概率，保持 verified=false 直到核对完毕。 |
-| chacha20 | 9 | 0/3 | - | - | - | no_verified_attack, no_platform_experiment, missing_probability, stale_literature, no_capability | 先补核验攻击记录：读原文，填轮数/复杂度/概率，保持 verified=false 直到核对完毕。 |
-| cham | 9 | 0/2 | - | - | - | no_verified_attack, no_platform_experiment, missing_probability, no_standard, no_capability | 先补核验攻击记录：读原文，填轮数/复杂度/概率，保持 verified=false 直到核对完毕。 |
-| clefia | 9 | 0/1 | - | - | - | no_verified_attack, no_platform_experiment, missing_probability, stale_literature, no_capability | 先补核验攻击记录：读原文，填轮数/复杂度/概率，保持 verified=false 直到核对完毕。 |
-| hight | 9 | 0/3 | - | - | - | no_verified_attack, no_platform_experiment, missing_probability, stale_literature, no_capability | 先补核验攻击记录：读原文，填轮数/复杂度/概率，保持 verified=false 直到核对完毕。 |
-| lea | 9 | 0/2 | - | - | - | no_verified_attack, no_platform_experiment, missing_probability, stale_literature, no_capability | 先补核验攻击记录：读原文，填轮数/复杂度/概率，保持 verified=false 直到核对完毕。 |
-| twine | 9 | 0/2 | - | - | - | no_verified_attack, no_platform_experiment, missing_probability, stale_literature, no_capability | 先补核验攻击记录：读原文，填轮数/复杂度/概率，保持 verified=false 直到核对完毕。 |
-| zuc | 9 | 0/2 | - | - | - | no_verified_attack, no_platform_experiment, missing_probability, stale_literature, no_capability | 先补核验攻击记录：读原文，填轮数/复杂度/概率，保持 verified=false 直到核对完毕。 |
 | alzette | 8 | 0/0 | - | - | - | no_verified_attack, no_platform_experiment, stale_literature, no_capability | 先补核验攻击记录：读原文，填轮数/复杂度/概率，保持 verified=false 直到核对完毕。 |
 | gimli | 8 | 0/0 | - | - | - | no_verified_attack, no_platform_experiment, stale_literature, no_capability | 先补核验攻击记录：读原文，填轮数/复杂度/概率，保持 verified=false 直到核对完毕。 |
 | led | 8 | 0/0 | - | - | - | no_verified_attack, no_platform_experiment, stale_literature, no_capability | 先补核验攻击记录：读原文，填轮数/复杂度/概率，保持 verified=false 直到核对完毕。 |
@@ -43,12 +33,22 @@
 | tea | 8 | 0/0 | - | - | - | no_verified_attack, no_platform_experiment, stale_literature, no_capability | 先补核验攻击记录：读原文，填轮数/复杂度/概率，保持 verified=false 直到核对完毕。 |
 | xoodoo | 8 | 0/0 | - | - | - | no_verified_attack, no_platform_experiment, stale_literature, no_capability | 先补核验攻击记录：读原文，填轮数/复杂度/概率，保持 verified=false 直到核对完毕。 |
 | xtea | 8 | 0/0 | - | - | - | no_verified_attack, no_platform_experiment, stale_literature, no_capability | 先补核验攻击记录：读原文，填轮数/复杂度/概率，保持 verified=false 直到核对完毕。 |
+| grain-128aead | 7 | 2/2 | 191 | - | - | no_platform_experiment, missing_probability, no_standard, stale_literature, no_capability | 先实现该算法的搜索与独立复核，再接基准。 |
+| lblock | 7 | 1/1 | 23 | - | - | no_platform_experiment, missing_probability, no_standard, stale_literature, no_capability | 先实现该算法的搜索与独立复核，再接基准。 |
+| chacha20 | 6 | 1/3 | 7 | - | - | no_platform_experiment, missing_probability, stale_literature, no_capability | 先实现该算法的搜索与独立复核，再接基准。 |
+| cham | 6 | 1/2 | 46 | - | - | no_platform_experiment, missing_probability, no_standard, no_capability | 先实现该算法的搜索与独立复核，再接基准。 |
+| clefia | 6 | 1/1 | 13 | - | - | no_platform_experiment, missing_probability, stale_literature, no_capability | 先实现该算法的搜索与独立复核，再接基准。 |
 | craft | 6 | 1/3 | 32 | - | - | no_platform_experiment, missing_probability, no_standard, no_capability | 先实现该算法的搜索与独立复核，再接基准。 |
 | des | 6 | 1/3 | 16 | - | - | no_platform_experiment, missing_probability, stale_literature, no_capability | 先实现该算法的搜索与独立复核，再接基准。 |
 | grain-128 | 6 | 1/1 | 256 | - | - | no_platform_experiment, missing_probability, stale_literature, no_capability | 先实现该算法的搜索与独立复核，再接基准。 |
+| hight | 6 | 1/3 | 27 | - | - | no_platform_experiment, missing_probability, stale_literature, no_capability | 先实现该算法的搜索与独立复核，再接基准。 |
+| lea | 6 | 1/2 | 14 | - | - | no_platform_experiment, missing_probability, stale_literature, no_capability | 先实现该算法的搜索与独立复核，再接基准。 |
 | md5 | 6 | 2/3 | 64 | - | - | no_platform_experiment, missing_probability, stale_literature, no_capability | 先实现该算法的搜索与独立复核，再接基准。 |
+| piccolo | 6 | 1/3 | 15 | - | - | no_platform_experiment, missing_probability, no_standard, no_capability | 先实现该算法的搜索与独立复核，再接基准。 |
 | sha1 | 6 | 1/1 | 80 | - | - | no_platform_experiment, missing_probability, stale_literature, no_capability | 先实现该算法的搜索与独立复核，再接基准。 |
+| twine | 6 | 1/2 | 36 | - | - | no_platform_experiment, missing_probability, stale_literature, no_capability | 先实现该算法的搜索与独立复核，再接基准。 |
 | warp | 6 | 2/3 | 32 | - | - | no_platform_experiment, missing_probability, no_standard, no_capability | 先实现该算法的搜索与独立复核，再接基准。 |
+| zuc | 6 | 2/2 | 33 | - | - | no_platform_experiment, missing_probability, stale_literature, no_capability | 先实现该算法的搜索与独立复核，再接基准。 |
 | aes | 5 | 6/8 | 14 | - | - | no_platform_experiment, missing_probability, no_capability | 先实现该算法的搜索与独立复核，再接基准。 |
 | ascon | 5 | 2/5 | 7 | - | - | no_platform_experiment, missing_probability, no_capability | 先实现该算法的搜索与独立复核，再接基准。 |
 | sha256 | 5 | 1/4 | 38 | - | - | no_platform_experiment, missing_probability, no_capability | 先实现该算法的搜索与独立复核，再接基准。 |

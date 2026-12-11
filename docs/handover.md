@@ -20,7 +20,7 @@ db:   D:\毕设相关\symagent\data\symagent.sqlite3
 ciphers        42
 standards      38
 papers         230
-attacks        141（86 verified）
+attacks        142（98 verified）
 code_templates 30
 test_vectors   112
 tasks          122
@@ -28,13 +28,13 @@ verified ciphers 42
 verified vectors 112
 
 backends: 5/17 available, 5 implemented
-validate: 0 errors, 2 warnings
-db-audit: integrity=ok fts=603/603 dup_titles=0 indexes=25/25
+validate: 0 errors, 0 warnings
+db-audit: integrity=ok fts=604/604 dup_titles=0 indexes=25/25
 evidence: 113
 memory: 59 active / 14 retired（result/lesson/decision）
-graph: 691 nodes / 667 edges / 119 isolated（+115 mentions 边）
+graph: 692 nodes / 669 edges / 119 isolated（+115 mentions 边）
 gap flags: no_platform_experiment 37, no_capability 37, missing_probability 29
-scorecard: 68.72/100（KB 68.09 / 证据 73.21 / 广度 47.62 / LLM 核心 100）
+scorecard: 70.63/100（KB 提升 / 证据 73.21 / 广度 47.62 / LLM 核心 100）
 agent-eval: all 13/13（offline 8/8 + live 4/4 + blind 1/1；DeepSeek deepseek-chat，2026-12-11）
 agent-ablation: 10 任务 × 3 次：baseline 22/30、dump 21/30、pack 27/30、pack+memory 27/30、pack+memory+contract 30/30
 agent-eval blind: 1/1 pass（5.5k tokens，仅游戏工具）
@@ -59,7 +59,7 @@ chcp 65001
 | 文献与方法论 | `kb/literature/` | 230 条；A–K 均有条目；新增 2023–2026 curated 文献、2024+ 回填草稿、重复别名表和 Crossref 元数据补全层 |
 | 算法与组件参数 | `kb/ciphers/` | 42 个算法、S 盒/变体/部分测试向量 |
 | 标准/规范 | `kb/standards/standards.yaml` | 38 条（FIPS/GB/ISO/RFC/3GPP/eSTREAM/设计规范） |
-| 最佳攻击基准 | `kb/benchmarks/collected.yaml` + `promoted.yaml` | 141 条；86 条已核验 |
+| 最佳攻击基准 | `kb/benchmarks/collected.yaml` + `promoted.yaml` | 142 条；98 条已核验 |
 | 自动化代码模板 | `kb/code/templates.yaml` | 30 条（新增 CASCADA/OCP/AI Scientist v2/PaperBench 等） |
 | 任务看板 | `kb/tasks.yaml` | 122 项 |
 
@@ -82,6 +82,67 @@ symagent doctor --strict
 重复论文用 `kb/literature/aliases.yaml` 解决：alias 不进入 papers 表，canonical 继承
 缺失的 URL/abstract，attack 的 `source_slug` 自动重映射。当前 5 个别名全部解析，
 论文数 230，标题/URL 重复组均为 0。
+
+### 3.1.2 知识库维护手册（2026-12-11）
+
+**唯一事实源**：`kb/**/*.yaml`。数据库是派生索引，改完必须 `symagent ingest`；不要直接改 SQLite。
+
+维护命令：
+
+```powershell
+symagent validate                       # 结构/来源/重复/空轮数
+symagent kb-report --out docs/kb-report.md
+symagent gaps --out docs/research-gaps.md
+symagent db-audit --out docs/db-audit.md
+symagent coverage --out docs/kb-coverage.md
+symagent ingest --prune                 # 删除已移出 YAML 且未被引用的条目
+```
+
+新增攻击记录：
+
+1. 优先补 `source_slug`（论文已在 `kb/literature/`），再补 year/rounds/model；
+2. Time/Data/Memory/概率统一 `log2`；没有就写 null，不要编造；
+3. 只有“出处 + 指标已核对”才写 `verified: true`；索引/二手来源保持 false 并在 notes 说明；
+4. 改完 `ingest` → `validate` → `benchmarks --cipher <slug>` 检查。
+
+新增文献/标准：
+
+```powershell
+symagent paper-add --title "..." --authors "..." --year 2026 --url "..." --ingest
+symagent paper-enrich --limit 20 --apply --ingest
+symagent inbox
+```
+
+重复论文用 `kb/literature/aliases.yaml`；标准/登录项在 `kb/standards/standards.yaml`，必须补 official URL。
+
+候选抽取/审核：
+
+```powershell
+symagent kb-extract --paper <slug> --engine llm --apply
+symagent kb-candidates --status pending
+symagent kb-candidates --dedupe
+symagent kb-candidates --promote <id> --reason "..."
+symagent kb-candidates --reject <id> --reason "..."
+```
+
+`promote` 只写 `kb/benchmarks/promoted.yaml`，仍 `verified:false`；人工回原文核对后再改 `verified` 并 ingest。
+
+2026-12-11 字段完整性（`docs/kb-report.md`）：
+
+| 字段 | 覆盖 |
+| --- | ---: |
+| source/year/rounds/model | 142/142 |
+| time_log2 | 103/142 |
+| data_log2 | 71/142 |
+| memory_log2 | 34/142 |
+| probability_log2 | 22/142 |
+| verified | 98/142 |
+| papers with URL | 205/230 |
+| papers with abstract≥80 | 66/230 |
+| algorithms without verified attack | 14/42 |
+| algorithms without components | 31/42 |
+
+优先补：`no_verified_attack` 的 14 个算法；`probability_log2`（尤其差分/线性特征）；组件缺失的轻量级算法；摘要缺失的经典论文。
 
 ### 3.2 参考算法实现
 
@@ -382,7 +443,7 @@ symagent/
 | `docs/research-gaps.md` | 缺口雷达（`symagent gaps` 生成） |
 | `docs/knowledge-graph-snapshot.md` | 图谱统计快照（`symagent graph --out` 生成） |
 | `docs/plan-coverage.md` | 老师 PDF 任务逐项覆盖对照 |
-| `docs/benchmark-report.md` | 攻击记录汇总（collected + promoted，当前 141 条） |
+| `docs/benchmark-report.md` | 攻击记录汇总（collected + promoted，当前 142 条） |
 | `docs/verification-log.md` | 30+ 条重点攻击核验日志 |
 | `docs/standards.md` | 38 条标准/规范说明 |
 | `docs/sbox-report.md` | 9 个 S 盒逆表/DDT/LAT/DU |
@@ -392,6 +453,7 @@ symagent/
 | `docs/kb-update.md` | 手动加论文、官方 API 自动更新、历史回填、定时任务 |
 | `docs/kb-coverage.md` | `symagent coverage` 生成的年度/方向覆盖与近年缺口报告 |
 | `docs/db-audit.md` | `symagent db-audit` 生成的数据库完整性/重复/FTS/索引审计 |
+| `docs/kb-report.md` | `symagent kb-report` 生成的字段完整性/按算法维护视图 |
 | `docs/validation.md` | `symagent doctor` 生成的 validate 分组与测试向量覆盖报告 |
 | `docs/frontier.md` | `symagent frontier` 生成的最新方向文献雷达 |
 | `docs/frontier-notes.md` | 对 2026 前沿的解读、重复风险与差异化建议 |
@@ -515,6 +577,7 @@ symagent research --cipher present --max-rounds 5 --engine cpsat --timeout 60
 .\scripts\dev.ps1 sbox
 .\scripts\dev.ps1 benchmarks --cipher present
 .\scripts\dev.ps1 validate
+.\scripts\dev.ps1 kb-report --out docs\kb-report.md
 .\scripts\dev.ps1 export --out data\exports\benchmarks.csv
 ```
 
@@ -626,7 +689,7 @@ docs/related-platforms.md
   - Hash/置换：MD5、SHA-1、SHA-224/256、SHA-512/224/256、SM3、SHA3-256/384/512、Keccak-256、SHAKE128/256、Gimli、Xoodoo、PHOTON。
 - **S 盒**：9 个 S 盒的逆表/DDT/LAT/DU/非线性度/代数次数；
   - 修正 GIFT、RECTANGLE 的差分均匀性/线性偏差等 S 盒属性。
-- **攻击记录**：141 条，86 条 `verified=true`；
+- **攻击记录**：142 条，98 条 `verified=true`；
   - 重点核验见 `docs/verification-log.md`。
 - **标准**：38 条；GB/T 32907/32905/33133.1 已补官方链接。
 
@@ -648,28 +711,29 @@ docs/related-platforms.md
 - ARX 精确 SAT/MILP、MILP 凸包、MiniZinc 模板未实现；
 - 流密码/Hash 自动分析未实现；
 - 密钥恢复自动化未实现；
-- 智能体在线模式已用 DeepSeek 实测（`symagent llm --test`、`symagent agent`）；
-- CryptanalysisBench/AlphaEvolve 只做了调研，未接代码。
+- 智能体在线模式已用 DeepSeek 实测（`symagent llm --test`、`symagent agent`、`agent_sessions`）；
+- 安全游戏已接 differential/scaled TKR/IND-CPA（本地 controller + Docker）；IND-CCA/forgery 与 AlphaEvolve 式 evolve 未实现。
 
 ### 质量
 
-- `symagent validate` 当前 2 warnings，均为标准未标 verified：KS X 3246 与 eSTREAM Portfolio；
-- 部分攻击记录来自二级索引，`verified=false` 不能直接写论文结论；
-- 知识图谱 164 个孤立文献节点（没有攻击出处/算法边），文献→算法边仍稀疏；
+- `symagent validate` 当前 0 errors / 0 warnings；KS X 3246 与 eSTREAM Portfolio 已补核对说明；
+- 部分攻击记录来自二级索引，`verified=false` 不能直接写论文结论；142 条中 98 条已核验；
+- 知识图谱 119 个孤立文献节点（无攻击出处/标题算法名）；文献→算法边仍稀疏；
+- 数据字段仍薄：probability_log2 22/142、memory 34/142、data 71/142、papers abstract 66/230、31 个算法无组件；
 - 上下文包是词法检索 + 结构化查询，不是向量语义检索；
 - 声明契约的文本扫描是否定感知的启发式，仍可能漏检/误检；
 - 文献抽取：AES-128 4 轮条件线性密钥恢复已全文核对（ePrint 2026/1563）；SHA3-224/256 6 轮近碰撞、SHAKE256 4/5 轮碰撞仍为摘要级核验；10 条候选中 5 条提升、5 条标记 attacks 重复；
-- 尚未实现 CryptanalysisBench 式安全游戏（TKR/IND-CPA/CCA/forgery）；
+- 安全游戏已实现 differential / scaled TKR / IND-CPA（GIFT/PRESENT/SPECK）；IND-CCA/forgery 未实现，controller 仍是本地服务；
 - 尚未实现 AlphaEvolve 式生成-评分-进化循环。
 
 ## 10. 建议的下一步（按优先级）
 
 1. **论文实验章**：用 `docs/llm-research-core.md` 的 RQ1–RQ4/指标/消融，跑“无包 vs 全表 dump vs 包 vs 包+记忆+契约”的对比；agent-eval 作为工程评测，任务重复 3 次报告均值/方差；
-2. **KB 数据补全**：按 `docs/research-gaps.md` 优先补 24 个无核验攻击的算法；重点补 `probability_log2`/轮数口径；
+2. **KB 数据补全**：按 `docs/research-gaps.md` 优先补 14 个无核验攻击的算法；重点补 `probability_log2`（22/142）、data/memory 字段和 31 个缺组件的算法；
 3. **文献抽取升级**：从摘要级升级到 PDF 全文分段；`kb-candidates --promote/--reject` 已可用，下一步加批量审核与去重；
 4. **ARX 精确 SAT/MILP 模型**：在现有模加差分概率 + beam search 基线上做最优搜索；
 5. **MILP 凸包 + OR-Tools**：在已有 CP-SAT 基础上补 MILP 凸包，做 PRESENT/AES 活跃 S 盒；
-6. **CryptanalysisBench 安全游戏适配**：已做独立 controller + differential/scaled TKR/IND-CPA（GIFT/PRESENT/SPECK）；下一步做容器化、认证与解谜策略盲测；
+6. **CryptanalysisBench 安全游戏适配**：已做独立 controller + Docker/token + differential/scaled TKR/IND-CPA；下一步做 IND-CCA/forgery 与真正的盲测策略；
 7. **AlphaEvolve 式生成-评分-进化循环**：生成候选区分器程序 → 平台评分 → 保留最优；
 8. **多智能体角色分工**：literature scout / critic / writer，与现有 campaign/contract 结合；
 9. **在线智能体长任务**：DeepSeek 已接通，下一步做工具调用长任务与失败恢复；

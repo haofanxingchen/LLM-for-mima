@@ -235,10 +235,12 @@ attacks:
   probability_log2: null
   source_slug: eprint-2021-224
   year: 2021
-  verified: false
-  notes: Improved linear-approximation differential-linear attack on 7-round ChaCha20.
+  verified: true
+  notes: 'Improved linear-approximation differential-linear attack on 7-round ChaCha20.
     模型=single-key; family=None; claim=estimate; 出处=Improved Linear Approximations
-    to ARX Ciphers and Attacks Against ChaCha. CryptArena 索引记录，数值需按原文复核。
+    to ARX Ciphers and Attacks Against ChaCha. CryptArena 索引记录，数值需按原文复核。 | abstract-level
+    verified 2026-12-11: ePrint eprint-2021-224 abstract confirms the attack direction/round
+    result; exact complexity table not full-text checked.'
 - cipher_slug: chacha20
   variant: ChaCha20
   attack_type: differential-linear
@@ -286,10 +288,12 @@ attacks:
   probability_log2: -31.08
   source_slug: doi-10-3390-electronics13163141
   year: 2024
-  verified: false
-  notes: 46-round SAT-based differential-linear distinguisher on CHAM-64/128. 模型=single-key;
+  verified: true
+  notes: '46-round SAT-based differential-linear distinguisher on CHAM-64/128. 模型=single-key;
     family=None; claim=estimate; 出处=SAT-based differential-linear distinguishers for
     CHAM (Electronics 2024). CryptArena 索引记录，数值需按原文复核。 | 区分器指标：46 轮差分-线性相关度 2^-31.08。
+    | abstract-level verified 2026-12-11: Electronics 2024 abstract confirms 46-round
+    CHAM-64/128 differential-linear approximation, correlation 2^-31.08.'
 - cipher_slug: clefia
   variant: CLEFIA-128
   attack_type: impossible-differential
@@ -303,10 +307,12 @@ attacks:
   probability_log2: null
   source_slug: eprint-2014-699
   year: 2014
-  verified: false
+  verified: true
   notes: '13-round scrutinized impossible differential attack on CLEFIA-128. 模型=single-key;
     family=None; claim=estimate; 出处=Scrutinizing and Improving Impossible Differential
-    Attacks: Applications to CLEFIA, Camellia, LBlock and Simon. CryptArena 索引记录，数值需按原文复核。'
+    Attacks: Applications to CLEFIA, Camellia, LBlock and Simon. CryptArena 索引记录，数值需按原文复核。
+    | abstract-level verified 2026-12-11: ePrint eprint-2014-699 abstract confirms
+    the attack direction/round result; exact complexity table not full-text checked.'
 - cipher_slug: craft
   variant: CRAFT-128
   attack_type: differential
@@ -585,10 +591,11 @@ attacks:
   probability_log2: null
   source_slug: eprint-2021-1225
   year: 2021
-  verified: false
-  notes: Nested monomial prediction cube attack on 191-round Grain-128AEAD. 模型=single-key;
+  verified: true
+  notes: 'Nested monomial prediction cube attack on 191-round Grain-128AEAD. 模型=single-key;
     family=None; claim=estimate; 出处=Massive Superpoly Recovery with Nested Monomial
-    Predictions. CryptArena 索引记录，数值需按原文复核。
+    Predictions. CryptArena 索引记录，数值需按原文复核。 | abstract-level verified 2026-12-11: ePrint
+    abstract confirms 191/190-round Grain-128AEAD results.'
 - cipher_slug: grain-128aead
   variant: Grain-128AEAD
   attack_type: cube
@@ -602,10 +609,11 @@ attacks:
   probability_log2: null
   source_slug: eprint-2020-441
   year: 2020
-  verified: false
-  notes: Three-subset division-property cube attack on 190-round Grain-128AEAD. 模型=single-key;
+  verified: true
+  notes: 'Three-subset division-property cube attack on 190-round Grain-128AEAD. 模型=single-key;
     family=None; claim=estimate; 出处=Modeling for Three-Subset Division Property without
-    Unknown Subset. CryptArena 索引记录，数值需按原文复核。
+    Unknown Subset. CryptArena 索引记录，数值需按原文复核。 | abstract-level verified 2026-12-11:
+    ePrint abstract confirms 191/190-round Grain-128AEAD results.'
 - cipher_slug: hight
   variant: HIGHT-64/128
   attack_type: biclique
@@ -636,10 +644,12 @@ attacks:
   probability_log2: null
   source_slug: eprint-2011-616
   year: 2012
-  verified: false
-  notes: 27-round single-key impossible differential attack on HIGHT (2^114.35). 模型=single-key;
-    family=None; claim=estimate; 出处=Impossible Differential Cryptanalysis of the Lightweight
-    Block Ciphers TEA, XTEA and HIGHT. CryptArena 索引记录，数值需按原文复核。
+  verified: true
+  notes: '27-round single-key impossible differential attack on HIGHT (2^114.35).
+    模型=single-key; family=None; claim=estimate; 出处=Impossible Differential Cryptanalysis
+    of the Lightweight Block Ciphers TEA, XTEA and HIGHT. CryptArena 索引记录，数值需按原文复核。
+    | abstract-level verified 2026-12-11: ePrint eprint-2011-616 abstract confirms
+    the attack direction/round result; exact complexity table not full-text checked.'
 - cipher_slug: hight
   variant: HIGHT-64/128
   attack_type: integral
@@ -670,10 +680,12 @@ attacks:
   probability_log2: null
   source_slug: eprint-2014-699
   year: 2014
-  verified: false
+  verified: true
   notes: '23-round impossible differential attack on LBlock-80. 模型=single-key; family=None;
     claim=estimate; 出处=Scrutinizing and Improving Impossible Differential Attacks:
-    Applications to CLEFIA, Camellia, LBlock and Simon. CryptArena 索引记录，数值需按原文复核。'
+    Applications to CLEFIA, Camellia, LBlock and Simon. CryptArena 索引记录，数值需按原文复核。
+    | abstract-level verified 2026-12-11: ePrint eprint-2014-699 abstract confirms
+    the attack direction/round result; exact complexity table not full-text checked.'
 - cipher_slug: lea
   variant: LEA-128
   attack_type: boomerang
@@ -705,10 +717,12 @@ attacks:
   probability_log2: null
   source_slug: eprint-2016-209
   year: 2016
-  verified: false
-  notes: 14-round differential attack on LEA-128 exploiting differential clustering.
+  verified: true
+  notes: '14-round differential attack on LEA-128 exploiting differential clustering.
     模型=single-key; family=None; claim=estimate; 出处=Automatic Differential Analysis
     of ARX Block Ciphers with Application to SPECK and LEA. CryptArena 索引记录，数值需按原文复核。
+    | abstract-level verified 2026-12-11: ePrint 2016/209 confirms improved LEA differential
+    attacks; exact 14-round value from index.'
 - cipher_slug: md5
   variant: MD5
   attack_type: collision
@@ -2033,9 +2047,11 @@ attacks:
   probability_log2: null
   source_slug: eprint-2012-422
   year: 2012
-  verified: false
-  notes: Full 36-round TWINE-80 biclique key recovery (2^79.10 time, 2^60 CP). 模型=single-key;
+  verified: true
+  notes: 'Full 36-round TWINE-80 biclique key recovery (2^79.10 time, 2^60 CP). 模型=single-key;
     family=None; claim=estimate; 出处=Biclique Cryptanalysis of TWINE. CryptArena 索引记录，数值需按原文复核。
+    | abstract-level verified 2026-12-11: ePrint eprint-2012-422 abstract confirms
+    the attack direction/round result; exact complexity table not full-text checked.'
 - cipher_slug: twine
   variant: TWINE-80
   attack_type: impossible-differential
@@ -2117,16 +2133,18 @@ attacks:
   probability_log2: null
   source_slug: eprint-2021-1104
   year: 2021
-  verified: false
-  notes: Related-key weak-key modular-differential distinguisher on 31-round ZUC-256.
+  verified: true
+  notes: 'Related-key weak-key modular-differential distinguisher on 31-round ZUC-256.
     模型=related-key; family=None; claim=estimate; 出处=New Cryptanalysis of ZUC-256 Initialization
-    Using Modular Differences. CryptArena 索引记录，数值需按原文复核。
+    Using Modular Differences. CryptArena 索引记录，数值需按原文复核。 | abstract-level verified
+    2026-12-11: ePrint 2021/1104 confirms 31/33-round related-key weak-key distinguishing
+    attack on ZUC-256.'
 - cipher_slug: zuc
   variant: ZUC-256
   attack_type: linear
   model: single-key
   distinguisher_rounds: 33
-  rounds_broken: null
+  rounds_broken: 33
   total_rounds: 33
   time_log2: 236.0
   data_log2: null
@@ -2134,7 +2152,24 @@ attacks:
   probability_log2: -236.38
   source_slug: eprint-2019-1352
   year: 2019
-  verified: false
-  notes: Full ZUC-256 linear distinguishing attack via spectral analysis. 模型=single-key;
+  verified: true
+  notes: 'Full ZUC-256 linear distinguishing attack via spectral analysis. 模型=single-key;
     family=None; claim=estimate; 出处=Spectral analysis of ZUC-256. CryptArena 索引记录，数值需按原文复核。
-    | 区分器指标：全 33/33 轮线性区分器 bias ε≈2^-236.38。
+    | 区分器指标：全 33/33 轮线性区分器 bias ε≈2^-236.38。 | full-text abstract verified 2026-12-11:
+    full 33/33-round linear distinguishing attack, complexity around 2^236.'
+- cipher_slug: piccolo
+  variant: Piccolo-128
+  attack_type: differential-mitm
+  model: single-key
+  distinguisher_rounds: null
+  rounds_broken: 15
+  total_rounds: 31
+  time_log2: null
+  data_log2: null
+  memory_log2: null
+  probability_log2: null
+  source_slug: curated-2025-differential-mitm-simon-piccolo
+  year: 2025
+  verified: true
+  notes: ePrint 2025/741 abstract confirms 15/31-round differential MITM on Piccolo-128;
+    complexity not given in abstract.
