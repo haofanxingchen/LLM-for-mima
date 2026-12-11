@@ -30,17 +30,17 @@ verified vectors 118
 backends: 5/17 available, 5 implemented
 validate: 0 errors, 0 warnings
 db-audit: integrity=ok fts=699/699 dup_titles=0 indexes=25/25
-evidence: 117
+evidence: 121
 memory: 59 active / 14 retired（result/lesson/decision）
-experiments: 103（61 密码分析 + 42 vector-verify baseline）
-graph: 963 nodes / 1070 edges / 120 isolated（+266 mentions 边，+61 has_component 边，+102 supports 边，+24 implemented_by 边）
+experiments: 105（63 分析/工具 + 42 vector-verify baseline）
+graph: 965 nodes / 1072 edges / 120 isolated（+266 mentions 边，+61 has_component 边，+102 supports 边，+24 implemented_by 边）
 gap flags: 0（missing_probability / platform_behind_benchmark / stale_literature 全部清零）
-scorecard: 92.07/100（KB / 证据 / 广度 / LLM 核心；广度含 baseline）
+scorecard: 91.93/100（KB / 证据 / 广度 / LLM 核心；广度含 baseline）
 agent-eval: all 13/13（offline 8/8 + live 4/4 + blind 1/1；DeepSeek deepseek-chat，2026-12-11）
 agent-ablation: 10 任务 × 3 次：baseline 22/30、dump 21/30、pack 27/30、pack+memory 27/30、pack+memory+contract 30/30
 agent-eval blind: 1/1 pass（5.5k tokens，仅游戏工具）
 game: controller 独立进程；GIFT-64 4 轮差分已知特征 estimate=2^-11.55, lower=2^-12.43, won；支持 PRESENT/SPECK、TKR、IND-CPA
-latest experiment: #103 gift-differential-hull-... 19 轮 hull 下界 2^-140（55 个活跃 S 盒，独立复核通过）
+latest experiment: #105 warp-mpt-21r-...（外部工具 mpt 21 轮 WARP 核心区分器，26 个 key-independent 位）；#104 为 5 轮 smoke test；最新密码分析实验 #103 gift-differential-hull-... 19 轮 hull 下界 2^-140（55 个活跃 S 盒，独立复核通过）
 ```
 
 一键查看：

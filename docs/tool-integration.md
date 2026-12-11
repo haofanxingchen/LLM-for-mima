@@ -7,7 +7,7 @@
 
 | 工具 | 用途 | 仓库 | 状态 | 备注 |
 | --- | --- | --- | --- | --- |
-| mpt | monomial prediction 积分区分器，SAT/CP/MILP 三种编码 | https://github.com/hadipourh/mpt | registered | 与 ePrint 2026/1402 的 Split-and-Cancel 思路互补 |
+| mpt | monomial prediction 积分区分器，SAT/CP/MILP 三种编码 | https://github.com/hadipourh/mpt | smoke-tested | 2026-12-11：5 轮 smoke test #104（0.36s，128 位）；21 轮 WARP 核心区分器 #105（16.58s，26 个 key-independent 位）；报告见 `data/reports/warp-mpt-21r-20261211.md` |
 | MILP Division Property | Xiang 等 MILP division-property 搜索 | https://github.com/xiangzejun/MILP_Division_Property | registered | 覆盖 SIMON/SIMECK/PRESENT 等 |
 | Fast MILP Division Property | lazy-constraint 快速 division-property 模型 | https://github.com/FastMILPDivisionProperty/FastMILPDivision | registered | 对应 ToSC 2022 Fast MILP 论文 |
 | XoodooSat | Xoodoo 3/4 轮 differential trail core SAT 搜索 | https://github.com/HuinaLi/XoodooSat | registered | 对应 AlgSAT ePrint 2022/1641 |
@@ -39,7 +39,8 @@
 
 ## 4. 下一步
 
-1. 选一个工具做 smoke test：优先 `mpt`（纯 Python，依赖轻）或 `XoodooSat`（已有 Xoodoo 参考实现）；
-2. 把 smoke test 结果写入 `data/reports/` 与 `experiments`，形成可复现证据；
-3. 若工具输出与平台已有结果不一致，优先检查轮函数/位序约定，而不是直接修改 KB 数值；
-4. 接入后再把状态从 `registered` 改为 `smoke-tested`/`integrated`，并在 `docs/handover.md` 记录依赖与运行命令。
+1. `mpt` 已完成 5 轮 smoke test（#104）与 21 轮 WARP 核心区分器验证（#105）；下一步把 21 轮输出与平台 WARP 组件模型逐位对照，再评估 32 轮密钥恢复；
+2. 或选 `XoodooSat` 做 smoke test（需先解决 Windows 文件名中的 `#`/`<` checkout 问题，或用 `git -c core.protectNTFS=false checkout`）；
+3. 把 smoke test 结果写入 `data/reports/` 与 `experiments`，形成可复现证据；
+4. 若工具输出与平台已有结果不一致，优先检查轮函数/位序约定，而不是直接修改 KB 数值；
+5. 接入后再把状态从 `registered` 改为 `smoke-tested`/`integrated`，并在 `docs/handover.md` 记录依赖与运行命令。
