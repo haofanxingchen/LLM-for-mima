@@ -1,6 +1,6 @@
 # 知识库字段完整性报告
 
-> 生成时间：2026-12-12T11:21:47。这是维护视图，不是完整性证明。
+> 生成时间：2026-12-12T11:56:59。这是维护视图，不是完整性证明。
 
 ## 1. 总览
 
@@ -17,18 +17,18 @@
 
 | 字段 | 已填 | 总数 | 覆盖率 |
 | --- | ---: | ---: | ---: |
-| source_slug | 174 | 174 | 100.0% |
-| year | 174 | 174 | 100.0% |
-| rounds | 174 | 174 | 100.0% |
-| model | 174 | 174 | 100.0% |
-| access_model | 52 | 174 | 29.9% |
-| balanced_bits | 8 | 174 | 4.6% |
-| time_log2 | 124 | 174 | 71.3% |
-| data_log2 | 93 | 174 | 53.4% |
-| memory_log2 | 41 | 174 | 23.6% |
-| probability_log2 | 74 | 174 | 42.5% |
-| verified | 130 | 174 | 74.7% |
-| probability_log2（概率类攻击） | 74 | 74 | 100.0% |
+| source_slug | 177 | 177 | 100.0% |
+| year | 177 | 177 | 100.0% |
+| rounds | 177 | 177 | 100.0% |
+| model | 177 | 177 | 100.0% |
+| access_model | 55 | 177 | 31.1% |
+| balanced_bits | 8 | 177 | 4.5% |
+| time_log2 | 126 | 177 | 71.2% |
+| data_log2 | 95 | 177 | 53.7% |
+| memory_log2 | 42 | 177 | 23.7% |
+| probability_log2 | 75 | 177 | 42.4% |
+| verified | 132 | 177 | 74.6% |
+| probability_log2（概率类攻击） | 75 | 75 | 100.0% |
 
 > `probability_log2` 只对差分/线性/boomerang 等概率型攻击有意义；积分、立方、biclique、哈希碰撞/原像记录不要求该字段。零相关线性（相关性恒为 0）与神经差分（以准确率/优势衡量）也不在本表的概率分母内。
 
@@ -36,9 +36,9 @@
 
 | 对象 | 字段 | 已填 | 总数 |
 | --- | --- | ---: | ---: |
-| papers | year | 278 | 278 |
-| papers | url | 265 | 278 |
-| papers | abstract≥80 | 142 | 278 |
+| papers | year | 281 | 281 |
+| papers | url | 268 | 281 |
+| papers | abstract≥80 | 145 | 281 |
 | standards | url | 45 | 45 |
 | standards | verified | 45 | 45 |
 
@@ -49,7 +49,7 @@
 | ascon | 3 | 2 | 5/5 | 5 | 2 | 0/0 | 0 | 1 | vector-verify, component-check |
 | grain-128aead | 1 | 1 | 2/2 | 2 | 2 | 0/0 | 0 | 1 | vector-verify, component-check |
 | aes | 3 | 3 | 2/2 | 8 | 6 | 3/3 | 0 | 4 | vector-verify, component-check |
-| belt | 3 | 1 | 1/1 | 2 | 2 | 0/0 | 0 | 1 | vector-verify, component-check |
+| belt | 3 | 1 | 1/1 | 5 | 4 | 1/1 | 0 | 1 | vector-verify, component-check |
 | cham | 3 | 1 | 3/3 | 2 | 1 | 2/2 | 0 | 1 | vector-verify, component-check |
 | clefia | 3 | 2 | 3/3 | 1 | 1 | 0/0 | 0 | 1 | vector-verify, component-check |
 | craft | 1 | 3 | 2/2 | 3 | 1 | 2/2 | 0 | 1 | vector-verify, component-check |

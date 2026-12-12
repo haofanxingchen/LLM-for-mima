@@ -21,3 +21,36 @@ papers:
   url: https://arxiv.org/abs/2610.31178
   status: indexed
   notes: 用于 Bel-T 参考实现与测试向量核对；属于规范译本，不是新的密码分析结果。
+- slug: eprint-2019-476
+  title: On MILP-Based Automatic Search for Differential Trails Through Modular Additions with Application to Bel-T
+  authors: Muhammad ElSheikh, Ahmed Abdelkhalek, Amr M. Youssef
+  year: 2019
+  venue: AFRICACRYPT 2019 / ePrint 2019/476
+  category: '1.1'
+  subcategory: B
+  abstract: Proposes a more accurate MILP model for differential propagation through consecutive modular additions; applies it to Bel-T-256 and gives a 4+1/7-round differential attack using a 3-round characteristic of probability 2^-111.
+  url: https://eprint.iacr.org/2019/476
+  status: indexed
+  notes: 该文同时指出 2018 年相关密钥差分特征因模加依赖而无效；攻击记录中 related-key 条目保持 verified=false。
+- slug: doi-10-1587-transfun-e101-a-859
+  title: Related-Key Differential Attack on Round-Reduced Bel-T-256
+  authors: Ahmed Abdelkhalek, Mohamed Tolba, Amr M. Youssef
+  year: 2018
+  venue: IEICE Transactions on Fundamentals of Electronics, Communications and Computer Sciences
+  category: '1.1'
+  subcategory: B
+  abstract: Presents a 4+5/7-round related-key differential characteristic and a 5+6/7-round key-recovery attack on Bel-T-256.
+  url: https://doi.org/10.1587/transfun.E101.A.859
+  status: indexed
+  notes: 2019 年 ElSheikh 等指出该相关密钥特征涉及两个共享输入的模加，条件冲突，攻击无效；因此本条目仅作历史记录，verified=false。
+- slug: doi-10-7873-date-2015-0046
+  title: Fault-based Attacks on the Bel-T Block Cipher Family
+  authors: Petr Jovanovic, Ilia Polian
+  year: 2015
+  venue: DATE 2015
+  category: '1.1'
+  subcategory: H
+  abstract: Presents fault-based key-recovery attacks on Bel-T-128/192/256 using 4/7/10 fault injections, respectively.
+  url: https://doi.org/10.7873/DATE.2015.0046
+  status: indexed
+  notes: 故障攻击模型，不计入单密钥选择明文攻击对比；用于补全 Bel-T 的公开分析谱系。

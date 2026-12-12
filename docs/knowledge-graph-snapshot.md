@@ -1,19 +1,19 @@
 # 知识图谱快照
 
-- 节点：988；边：1100；孤立节点：120
-- 平均度：2.227
+- 节点：994；边：1109；孤立节点：120
+- 平均度：2.231
 
 ## 节点类型
 
 | 类型 | 数量 |
 | --- | ---: |
-| attack | 174 |
+| attack | 177 |
 | capability | 104 |
 | cipher | 43 |
 | component | 62 |
 | experiment | 111 |
 | hypothesis | 8 |
-| paper | 278 |
+| paper | 281 |
 | plan | 16 |
 | standard | 45 |
 | template | 48 |
@@ -24,13 +24,13 @@
 | 类型 | 数量 |
 | --- | ---: |
 | defined_by | 63 |
-| has_attack | 174 |
+| has_attack | 177 |
 | has_component | 62 |
 | has_variant | 99 |
 | implemented_by | 25 |
-| mentions | 270 |
+| mentions | 273 |
 | produces | 5 |
-| reported_in | 174 |
+| reported_in | 177 |
 | supports | 104 |
 | targets | 124 |
 
@@ -49,7 +49,7 @@
 | cipher:sha3 | cipher | 25 |
 | cipher:aes | cipher | 23 |
 | cipher:craft | cipher | 21 |
+| cipher:belt | cipher | 20 |
 | cipher:trivium | cipher | 20 |
 | cipher:rectangle | cipher | 19 |
 | cipher:des | cipher | 18 |
-| cipher:lea | cipher | 18 |

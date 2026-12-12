@@ -2726,3 +2726,55 @@ attacks:
   verified: true
   notes: 3+6/7-round integral attack using IC2; time 2^254.61, data 2^33, 5 least-significant balanced bits used in key recovery
     (SAC 2018, Sect. 3.4). rounds_broken is stored as 3; the paper writes 3+6/7.
+- cipher_slug: belt
+  variant: Bel-T-256
+  attack_type: differential
+  model: single-key
+  distinguisher_rounds: 3
+  rounds_broken: 4
+  total_rounds: 8
+  time_log2: 237.14
+  data_log2: 114.0
+  memory_log2: 224.0
+  probability_log2: -111.0
+  access_model: CPA
+  source_slug: eprint-2019-476
+  year: 2019
+  verified: true
+  notes: 4+1/7-round differential key recovery; 3-round characteristic probability 2^-111; data 2^114, time 2^237.14, memory 2^224
+    (AfricaCrypt 2019). rounds_broken stored as 4; paper writes 4+1/7.
+- cipher_slug: belt
+  variant: Bel-T-256
+  attack_type: related-key-differential
+  model: related-key
+  distinguisher_rounds: 4
+  rounds_broken: 5
+  total_rounds: 8
+  time_log2: 228.4
+  data_log2: 123.28
+  memory_log2: null
+  probability_log2: null
+  access_model: CPA
+  source_slug: doi-10-1587-transfun-e101-a-859
+  year: 2018
+  verified: false
+  notes: 5+6/7-round related-key differential attack, data 2^123.28, time 2^228.4. Later work (ePrint 2019/476) found the
+    underlying characteristic invalid due to conflicting conditions in consecutive modular additions; kept as historical,
+    not a valid best attack.
+- cipher_slug: belt
+  variant: Bel-T-256
+  attack_type: fault
+  model: fault
+  distinguisher_rounds: null
+  rounds_broken: 8
+  total_rounds: 8
+  time_log2: null
+  data_log2: null
+  memory_log2: null
+  probability_log2: null
+  access_model: fault
+  source_slug: doi-10-7873-date-2015-0046
+  year: 2015
+  verified: true
+  notes: Full Bel-T-256 key recovery with 10 fault injections; fault model is not single-key chosen-plaintext, kept for
+    completeness of the public analysis lineage.
