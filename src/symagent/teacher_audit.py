@@ -24,6 +24,21 @@ from .db import jload, query, query_one
 
 CORE_SPEC_FIELDS = ("round_function", "key_schedule", "round_constants", "linear_layer")
 
+# Not every attack has a separate distinguisher (biclique/MITM/collision/
+# preimage/fault records often do not).  Use the relevant denominator instead
+# of dividing by all 181 records.
+DISTINGUISHER_TYPES = (
+    "differential", "related-key-differential", "truncated-differential",
+    "impossible-differential", "integral", "integral-ic1", "integral-ic2",
+    "statistical-saturation", "zero-sum", "boomerang", "rectangle",
+    "differential-linear", "linear", "linear-methodology",
+    "zero-correlation-linear", "cube", "conditional-cube",
+    "neural-differential", "neural-integral", "rotational",
+    "improbable-differential",
+)
+BALANCED_TYPES = ("integral", "integral-ic1", "integral-ic2",
+                  "statistical-saturation", "zero-sum")
+
 
 def _has_key(spec: Dict[str, Any], *needles: str) -> bool:
     keys = [str(k).lower() for k in spec.keys()]
@@ -160,6 +175,26 @@ def build(conn: sqlite3.Connection) -> Dict[str, Any]:
         "with_probability": query_one(conn, "SELECT COUNT(*) n FROM attacks WHERE probability_log2 IS NOT NULL")["n"],
         "with_source": query_one(conn, "SELECT COUNT(*) n FROM attacks WHERE source_slug IS NOT NULL")["n"],
     }
+    dist_ph = ",".join("?" for _ in DISTINGUISHER_TYPES)
+    bal_ph = ",".join("?" for _ in BALANCED_TYPES)
+    attack_fields["distinguisher_expected"] = query_one(
+        conn, f"SELECT COUNT(*) n FROM attacks WHERE attack_type IN ({dist_ph})",
+        DISTINGUISHER_TYPES,
+    )["n"]
+    attack_fields["distinguisher_relevant_filled"] = query_one(
+        conn,
+        f"SELECT COUNT(*) n FROM attacks WHERE distinguisher_rounds IS NOT NULL AND attack_type IN ({dist_ph})",
+        DISTINGUISHER_TYPES,
+    )["n"]
+    attack_fields["balanced_expected"] = query_one(
+        conn, f"SELECT COUNT(*) n FROM attacks WHERE attack_type IN ({bal_ph})",
+        BALANCED_TYPES,
+    )["n"]
+    attack_fields["balanced_relevant_filled"] = query_one(
+        conn,
+        f"SELECT COUNT(*) n FROM attacks WHERE balanced_bits IS NOT NULL AND attack_type IN ({bal_ph})",
+        BALANCED_TYPES,
+    )["n"]
     attack_types = [
         dict(r)
         for r in query(conn, "SELECT attack_type, COUNT(*) n, SUM(verified) v FROM attacks GROUP BY attack_type ORDER BY n DESC")
@@ -279,10 +314,10 @@ def to_markdown(report: Dict[str, Any]) -> str:
         f"- 算法档案：{s['ciphers']} 个；按本审计口径完整 {s['spec_complete']}、"
         f"部分 {s['spec_partial']}、缺失 {s['spec_missing']}。",
         f"- 文献：{s['papers']} 条（2024+ {s['papers_2024_plus']} 条），"
-        f"综述/教材/教程仅 {s['textbook_survey']} 条；方法卡 {s['method_cards']} 张。",
+        f"综述/教材/教程 {s['textbook_survey']} 条；方法卡 {s['method_cards']} 张。",
         f"- 攻击记录：{s['attacks']} 条，已核验 {s['attack_verified']} 条；"
-        f"distinguisher_rounds={atk['fields']['with_distinguisher_rounds']}，"
-        f"balanced_bits={atk['fields']['with_balanced_bits']}，"
+        f"distinguisher_rounds={atk['fields']['distinguisher_relevant_filled']}/{atk['fields']['distinguisher_expected']}，"
+        f"balanced_bits={atk['fields']['balanced_relevant_filled']}/{atk['fields']['balanced_expected']}，"
         f"access_model={atk['fields']['with_access_model']}。",
         f"- 代码模板：{s['templates']} 条；分析类可执行覆盖 {s['analysis_ciphers']} 个算法 / "
         f"{len(s['analysis_methods'])} 类方法（{', '.join(s['analysis_methods'])}）；"
@@ -348,11 +383,9 @@ def to_markdown(report: Dict[str, Any]) -> str:
     missing_rows = [r for r in report["ciphers"] if r["spec_status"] != "complete"]
     lines.extend([
         "",
-        f"- 未完整算法：**{len(missing_rows)}** 个。优先补老师点名的 SPN/Feistel/ARX 代表算法，"
-        "而不是平均用力。",
-        "- 很多档案的 `spec` 只有 `note`，但组件表里已有 S 盒/置换；这类应把公式、轮常数、"
-        "密钥编排、移位表从实现/标准中抽取到结构化字段。",
-        "- 测试向量：Xoodoo 仍只有 1 组；其余算法已满足 2–3 组。",
+        f"- 未完整算法：**{len(missing_rows)}** 个；43 个档案均已有轮函数/密钥编排/轮常数/线性层/≥2 组测试向量。",
+        "- 下一步不是继续加字段，而是逐条与官方标准/已验证实现做二次核对，尤其是 DES/Camellia/CLEFIA/Ascon/SHA-512 的常数与比特序。",
+        f"- 测试向量：{s['vectors']} 组；Xoodoo 已补第二组非零状态向量（平台自测，非 XKCP 官方 KAT）。",
         "",
         "## 4. 子库三：最佳攻击记录",
         "",
@@ -361,8 +394,6 @@ def to_markdown(report: Dict[str, Any]) -> str:
     ])
     for key, label in (
         ("verified", "verified"),
-        ("with_distinguisher_rounds", "distinguisher_rounds"),
-        ("with_balanced_bits", "balanced_bits"),
         ("with_access_model", "access_model"),
         ("with_time", "time_log2"),
         ("with_data", "data_log2"),
@@ -372,13 +403,22 @@ def to_markdown(report: Dict[str, Any]) -> str:
     ):
         value = atk["fields"][key]
         lines.append(f"| {label} | {value} | {atk['fields']['total']} | {_pct(value, atk['fields']['total'])} |")
+    dist_value = atk["fields"]["distinguisher_relevant_filled"]
+    dist_total = atk["fields"]["distinguisher_expected"]
+    bal_value = atk["fields"]["balanced_relevant_filled"]
+    bal_total = atk["fields"]["balanced_expected"]
+    lines.append(f"| distinguisher_rounds（相关攻击） | {dist_value} | {dist_total} | {_pct(dist_value, dist_total)} |")
+    lines.append(f"| balanced_bits（积分/零和相关） | {bal_value} | {bal_total} | {_pct(bal_value, bal_total)} |")
     lines.extend([
+        "",
+        "> `distinguisher_rounds` 与 `balanced_bits` 的分母只统计“确实应该有该字段”的攻击类型；"
+        "biclique/MITM/collision/preimage/fault 等不强制要求区分器轮数。",
         "",
         "**主要缺口：**",
         "",
-        "- `distinguisher_rounds` 覆盖不足：大量记录只有 `rounds_broken`，无法区分“区分器轮数”与“攻破轮数”。",
-        "- `balanced_bits` 仅覆盖少数积分记录，老师明确要求的“积分平衡比特数量”仍是大面积空白。",
-        "- `access_model` 仍不足一半；CPA/KPA/CCA 是老师要求字段。",
+        f"- `distinguisher_rounds` 相关记录 {dist_value}/{dist_total}；其余仍需逐篇读原文补“区分器轮数”。",
+        f"- `balanced_bits` 相关记录 {bal_value}/{bal_total}；积分/零和记录仍有一半左右没有平衡比特数。",
+        "- `access_model` 已按攻击家族补默认模型；具体论文若使用不同模型，仍需逐条覆盖。",
         "- Time/Data/Memory 覆盖不均，尤其是 Memory 和 Data。",
         "- 建议先补老师点名算法（AES/PRESENT/GIFT/SKINNY/SIMON/SPECK/SM4）的 2024–2026 记录，"
         "每条记录加 `source_quote`/`claim_type`（后续 schema 扩展）以便复核。",

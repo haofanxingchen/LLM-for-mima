@@ -289,11 +289,19 @@ def ingest_benchmarks(conn: sqlite3.Connection) -> int:
             sets = {k: v for k, v in changes.items() if k in allowed}
             if not sets:
                 continue
-            where = " AND ".join(f"{k}=?" for k in match)
+            where_parts: List[str] = []
+            where_params: List[Any] = []
+            for key, value in match.items():
+                if value is None:
+                    where_parts.append(f"{key} IS NULL")
+                else:
+                    where_parts.append(f"{key}=?")
+                    where_params.append(value)
+            where = " AND ".join(where_parts)
             assignments = ", ".join(f"{k}=?" for k in sets)
             conn.execute(
                 f"UPDATE attacks SET {assignments} WHERE {where}",
-                list(sets.values()) + list(match.values()),
+                list(sets.values()) + where_params,
             )
     return count
 

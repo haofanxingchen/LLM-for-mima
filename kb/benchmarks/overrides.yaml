@@ -137,3 +137,274 @@ overrides:
   - match: {cipher_slug: simon, variant: SIMON32/64, attack_type: zero-correlation-linear, rounds_broken: 20, source_slug: eprint-2026-1897}
     set: {access_model: KPA}
     reason: "notes: data 2^32 known plaintexts -> known-plaintext attack"
+
+  # --- Batch read from paper abstracts/tables (2026-12-12) ---
+  - match: {cipher_slug: warp, variant: WARP, attack_type: integral, rounds_broken: 32, source_slug: doi-10-46586-tosc-v2022-i2-92-112}
+    set: {distinguisher_rounds: 24, balanced_bits: 9, data_log2: 127, time_log2: 127, memory_log2: 108, access_model: CPA}
+    reason: "paper Table 1 + Section 4: 24-round generalized integral with 9 zero-sum bits, data 2^127, time 2^127, memory 2^108"
+
+  - match: {cipher_slug: hight, variant: HIGHT-64/128, attack_type: integral, rounds_broken: 29, source_slug: doi-10-1587-transfun-e102-a-1259}
+    set: {distinguisher_rounds: 20, data_log2: 64, time_log2: 126.07, memory_log2: 118, access_model: CPA}
+    reason: "paper abstract: 29-round attack uses full codebook, time 2^126.07, memory 2^118; 20/21-round integral characteristic"
+
+  - match: {cipher_slug: present, variant: PRESENT-80, attack_type: statistical-saturation, rounds_broken: 15, source_slug: collard2009ssa}
+    set: {data_log2: 35.6, access_model: CPA}
+    reason: "paper abstract: 15 rounds with 2^35.6 chosen plaintext-ciphertext pairs"
+
+  - match: {cipher_slug: present, variant: PRESENT-80, attack_type: statistical-saturation, rounds_broken: 24, source_slug: collard2010multitrail}
+    set: {data_log2: 57, time_log2: 57, access_model: CPA}
+    reason: "record notes: multi-trail 24-round theory, about 2^57 texts and 2^57 time"
+
+  - match: {cipher_slug: simon, variant: SIMON32/64, attack_type: integral, rounds_broken: 24, source_slug: chu2018integral}
+    set: {distinguisher_rounds: 15, balanced_bits: 3, data_log2: 32, time_log2: 63, access_model: CPA}
+    reason: "paper: 15-round integral distinguisher with 3 balanced bits; 24-round attack, data 2^32, time 2^63"
+
+  - match: {cipher_slug: simon, variant: SIMON32/64, attack_type: integral, rounds_broken: 21, source_slug: eprint-2026-1897}
+    set: {distinguisher_rounds: 15, data_log2: 31, time_log2: 52.75, access_model: CPA}
+    reason: "paper table: 21-round integral key recovery, data 2^31, time 2^52.75; 15-round distinguisher"
+
+  - match: {cipher_slug: present, variant: PRESENT-80, attack_type: integral, rounds_broken: 13, source_slug: eprint-2026-1897}
+    set: {distinguisher_rounds: 9, balanced_bits: 28, data_log2: 63, time_log2: 75, access_model: CPA}
+    reason: "What to Guess (ASIACRYPT 2026): 9-round integral distinguisher with 28 balanced bits; 13-round key recovery data 2^63, time 2^75"
+
+  - match: {cipher_slug: trivium, variant: Trivium, attack_type: cube, rounds_broken: 845, source_slug: li2025trivium}
+    set: {time_log2: 56, access_model: CPA}
+    reason: "record notes/paper: 845-round practical cube attack, complexity <2^56"
+
+  - match: {cipher_slug: trivium, variant: Trivium, attack_type: cube, rounds_broken: 840, source_slug: li2025trivium}
+    set: {time_log2: 55, access_model: CPA}
+    reason: "record notes/paper: 840-round practical cube attack, complexity <2^55"
+
+  - match: {cipher_slug: aes, variant: AES-128, attack_type: impossible-differential, rounds_broken: 7, source_slug: doi-10-1007-978-3-642-17401-8-20}
+    set: {distinguisher_rounds: 4, data_log2: 106, time_log2: 110, access_model: CPA}
+    reason: "paper/record: 4-round impossible differential + 3 key-recovery rounds; data 2^106, time 2^110"
+
+  - match: {cipher_slug: aes, variant: AES-128, attack_type: meet-in-the-middle, rounds_broken: 7, source_slug: eprint-2012-477}
+    set: {time_log2: 99, access_model: KPA}
+    reason: "paper/record: 7-round single-key MITM key recovery, time 2^99; known-plaintext setting"
+
+  - match: {cipher_slug: aes, variant: AES-192, attack_type: boomerang, rounds_broken: 12, source_slug: eprint-2009-317}
+    set: {access_model: CPA}
+    reason: "related-key boomerang attack uses chosen plaintext/ciphertext pairs"
+
+  - match: {cipher_slug: aes, variant: AES-256, attack_type: boomerang, rounds_broken: 14, source_slug: eprint-2009-317}
+    set: {access_model: CPA}
+    reason: "related-key boomerang attack uses chosen plaintext/ciphertext pairs"
+
+  # Hash records have no secret key; the attacker controls/observes messages.
+  # This is a semantic default, not a per-paper claim.
+  - match: {cipher_slug: md5}
+    set: {access_model: public-message}
+    reason: "hash input is public/attacker-controlled; no key access model"
+  - match: {cipher_slug: sha1}
+    set: {access_model: public-message}
+    reason: "hash input is public/attacker-controlled; no key access model"
+  - match: {cipher_slug: sha256}
+    set: {access_model: public-message}
+    reason: "hash input is public/attacker-controlled; no key access model"
+  - match: {cipher_slug: sha512}
+    set: {access_model: public-message}
+    reason: "hash input is public/attacker-controlled; no key access model"
+  - match: {cipher_slug: sm3}
+    set: {access_model: public-message}
+    reason: "hash input is public/attacker-controlled; no key access model"
+  - match: {cipher_slug: sha3}
+    set: {access_model: public-message}
+    reason: "hash input is public/attacker-controlled; no key access model"
+
+  # GIFT / SM4 values read from paper tables.
+  - match: {cipher_slug: gift, variant: GIFT-64, attack_type: differential, rounds_broken: 26, source_slug: doi-10-1007-s10623-024-01527-2}
+    set: {time_log2: 113.03, data_log2: 61, memory_log2: 95, access_model: CPA}
+    reason: "Guessing less and better (2024), Table 1: 26-round RK differential, T=2^113.03, D=2^61, M=2^95"
+
+  - match: {cipher_slug: gift, variant: GIFT-64, attack_type: rectangle, rounds_broken: 26, source_slug: eprint-2023-1419}
+    set: {time_log2: 112.07, data_log2: 63.79, memory_log2: 63.79, access_model: CPA}
+    reason: "Improving the Rectangle Attack on GIFT-64 (SAC 2023): T=2^112.07, D/M=2^63.79"
+
+  - match: {cipher_slug: sm4, variant: SM4, attack_type: linear, rounds_broken: 24, source_slug: doi-10-1155-2017-1461520}
+    set: {distinguisher_rounds: 20, data_log2: 120.3, time_log2: 121.7, memory_log2: 85, access_model: KPA}
+    reason: "New Linear Cryptanalysis of SM4 (2017): 20-round linear approximation; D=2^120.3, T=2^121.7, M=2^85 bytes"
+
+  - match: {cipher_slug: sm4, variant: SM4, attack_type: differential, rounds_broken: 23, source_slug: li2025sm4diff}
+    set: {distinguisher_rounds: 19, probability_log2: -123.99, access_model: CPA}
+    reason: "ePrint 2025/714: 19-round distinguisher probability 2^-123.99; 23-round attack"
+
+  - match: {cipher_slug: ascon, variant: Ascon-128, attack_type: cube, rounds_broken: 7, source_slug: eprint-2017-160}
+    set: {time_log2: 103.92, data_log2: 77.2, access_model: CPA}
+    reason: "Conditional Cube Attack on Ascon (ToSC 2017): 7-round key recovery, data 2^77.2, time 2^103.92"
+
+  - match: {cipher_slug: ascon, variant: Ascon-128a, attack_type: conditional-cube, rounds_broken: 7, source_slug: li2024ascon}
+    set: {time_log2: 72.4, data_log2: 70, access_model: CPA}
+    reason: "Break-fix conditional cube (ToSC 2024): 7-round Ascon-128a, data 2^70, time 2^72.4"
+
+  - match: {cipher_slug: grain-128aead, variant: Grain-128AEAD, attack_type: cube, rounds_broken: 190, source_slug: eprint-2020-441}
+    set: {distinguisher_rounds: 189, time_log2: 123, access_model: CPA}
+    reason: "Three-subset division property (EUROCRYPT 2020): 189-round distinguisher, 190-round key recovery time 2^123"
+
+  - match: {cipher_slug: gift, variant: GIFT-128, attack_type: differential, rounds_broken: 27, source_slug: eprint-2020-1242}
+    set: {time_log2: 124.83, data_log2: 123.53, memory_log2: 80, access_model: CPA}
+    reason: "Towards Key-recovery-attack Friendly Distinguishers: 27-round GIFT-128, T=2^124.83, D=2^124.83/2^123.53, M=2^80"
+
+  - match: {cipher_slug: gift, variant: GIFT-64, attack_type: differential, rounds_broken: 25, source_slug: doi-10-46586-tosc-v2025-i4-284-307}
+    set: {time_log2: 89.59, memory_log2: 101.82, access_model: CPA}
+    reason: "Improved Cryptanalysis of GIFT-64 (ToSC 2025): 25-round RK differential, time 2^89.59, memory 2^101.82"
+
+  - match: {cipher_slug: simon, variant: SIMON32/64, attack_type: neural-differential, rounds_broken: 16, source_slug: eprint-2021-719}
+    set: {distinguisher_rounds: 12, data_log2: 21, time_log2: 25.48, access_model: CPA}
+    reason: "Enhancing Differential-Neural Cryptanalysis (ASIACRYPT 2022): 12-round ND, 16-round key recovery, data 2^21, time 2^25.48"
+
+  # Access-model defaults by attack family.  These are standard threat-model
+  # conventions, not per-paper numeric claims; specific records above override
+  # them when the paper states a different model.
+  - match: {attack_type: differential}
+    set: {access_model: CPA}
+    reason: "default: differential attacks use chosen plaintexts"
+  - match: {attack_type: related-key-differential}
+    set: {access_model: CPA}
+    reason: "default: related-key differential attacks use chosen plaintexts"
+  - match: {attack_type: truncated-differential}
+    set: {access_model: CPA}
+    reason: "default: truncated differential attacks use chosen plaintexts"
+  - match: {attack_type: impossible-differential}
+    set: {access_model: CPA}
+    reason: "default: impossible differential attacks use chosen plaintexts"
+  - match: {attack_type: integral}
+    set: {access_model: CPA}
+    reason: "default: integral attacks use chosen plaintexts"
+  - match: {attack_type: integral-ic1}
+    set: {access_model: CPA}
+    reason: "default: integral attacks use chosen plaintexts"
+  - match: {attack_type: integral-ic2}
+    set: {access_model: CPA}
+    reason: "default: integral attacks use chosen plaintexts"
+  - match: {attack_type: statistical-saturation}
+    set: {access_model: CPA}
+    reason: "default: statistical saturation uses chosen plaintexts"
+  - match: {attack_type: zero-sum}
+    set: {access_model: CPA}
+    reason: "default: zero-sum distinguishers use chosen plaintexts"
+  - match: {attack_type: boomerang}
+    set: {access_model: CPA}
+    reason: "default: boomerang attacks use chosen plaintext/ciphertext pairs"
+  - match: {attack_type: rectangle}
+    set: {access_model: CPA}
+    reason: "default: rectangle attacks use chosen plaintexts"
+  - match: {attack_type: differential-linear}
+    set: {access_model: CPA}
+    reason: "default: differential-linear attacks use chosen plaintexts"
+  - match: {attack_type: linear}
+    set: {access_model: KPA}
+    reason: "default: linear cryptanalysis uses known plaintexts"
+  - match: {attack_type: linear-methodology}
+    set: {access_model: KPA}
+    reason: "default: linear methodology uses known plaintexts"
+  - match: {attack_type: zero-correlation-linear}
+    set: {access_model: KPA}
+    reason: "default: zero-correlation linear attacks use known plaintexts"
+  - match: {attack_type: meet-in-the-middle}
+    set: {access_model: KPA}
+    reason: "default: MITM key recovery uses known plaintext/ciphertext pairs"
+  - match: {attack_type: biclique}
+    set: {access_model: KPA}
+    reason: "default: biclique key recovery uses known plaintext/ciphertext pairs"
+  - match: {attack_type: cube}
+    set: {access_model: CPA}
+    reason: "default: cube attacks use chosen plaintext/IV queries"
+  - match: {attack_type: conditional-cube}
+    set: {access_model: CPA}
+    reason: "default: conditional cube attacks use chosen plaintext/IV queries"
+  - match: {attack_type: neural-differential}
+    set: {access_model: CPA}
+    reason: "default: neural differential key recovery uses chosen plaintexts"
+  - match: {attack_type: neural-integral}
+    set: {access_model: CPA}
+    reason: "default: neural integral key recovery uses chosen plaintexts"
+  - match: {attack_type: collision}
+    set: {access_model: public-message}
+    reason: "default: hash collision attacks control public messages"
+  - match: {attack_type: near-collision}
+    set: {access_model: public-message}
+    reason: "default: hash near-collision attacks control public messages"
+  - match: {attack_type: preimage}
+    set: {access_model: public-message}
+    reason: "default: hash preimage attacks control public messages"
+  - match: {attack_type: second-preimage}
+    set: {access_model: public-message}
+    reason: "default: hash second-preimage attacks control public messages"
+  - match: {attack_type: differential-mitm}
+    set: {access_model: CPA}
+    reason: "default: differential MITM uses chosen plaintexts"
+  - match: {attack_type: probabilistic-neutral-bits}
+    set: {access_model: CPA}
+    reason: "default: neutral-bit key recovery starts from a differential chosen-plaintext structure"
+
+  # Distinguisher rounds stated explicitly in the record notes.
+  - match: {cipher_slug: des, variant: DES, attack_type: linear, rounds_broken: 16, source_slug: doi-10-1007-3-540-48658-5-1}
+    set: {distinguisher_rounds: 14}
+    reason: "notes: Matsui 14-round linear approximation"
+
+  - match: {cipher_slug: gift, variant: GIFT-128, attack_type: linear, rounds_broken: 24, source_slug: eprint-2021-661}
+    set: {distinguisher_rounds: 19}
+    reason: "notes: 19-round linear approximation"
+
+  - match: {cipher_slug: gift, variant: GIFT-64, attack_type: linear, rounds_broken: 19, source_slug: eprint-2021-1179}
+    set: {distinguisher_rounds: 12}
+    reason: "notes: 12-round linear approximation"
+
+  - match: {cipher_slug: present, variant: PRESENT-128, attack_type: linear, rounds_broken: 30, source_slug: doi-10-46586-tosc-v2026-i1-318-344}
+    set: {distinguisher_rounds: 25}
+    reason: "notes: 25-round linear hull used by the 30-round attack"
+
+  - match: {cipher_slug: present, variant: PRESENT-128, attack_type: linear, rounds_broken: 28, source_slug: doi-10-1007-978-3-030-45721-1-9}
+    set: {distinguisher_rounds: 24}
+    reason: "notes: 24-round multidimensional linear approximation"
+
+  - match: {cipher_slug: present, variant: PRESENT-80, attack_type: linear, rounds_broken: 28, source_slug: doi-10-1007-978-3-030-45721-1-9}
+    set: {distinguisher_rounds: 24}
+    reason: "notes: 24-round multidimensional linear approximation"
+
+  - match: {cipher_slug: present, variant: PRESENT-80, attack_type: linear, rounds_broken: 26, source_slug: doi-10-1007-978-3-030-45721-1-9}
+    set: {distinguisher_rounds: 24}
+    reason: "notes: 24-round multidimensional linear approximation"
+
+  - match: {cipher_slug: sm4, variant: SM4, attack_type: linear, rounds_broken: 25, source_slug: liu2026sm4linear}
+    set: {distinguisher_rounds: 21}
+    reason: "notes: 21-round linear approximations used by the 25-round attack"
+
+  - match: {cipher_slug: speck, variant: SPECK128/128, attack_type: differential, rounds_broken: 23, source_slug: ling2016automatic}
+    set: {distinguisher_rounds: 19}
+    reason: "notes: 19-round differential probability"
+  - match: {cipher_slug: speck, variant: SPECK128/192, attack_type: differential, rounds_broken: 24, source_slug: ling2016automatic}
+    set: {distinguisher_rounds: 19}
+    reason: "notes: 19-round differential probability"
+  - match: {cipher_slug: speck, variant: SPECK128/256, attack_type: differential, rounds_broken: 25, source_slug: ling2016automatic}
+    set: {distinguisher_rounds: 19}
+    reason: "notes: 19-round differential probability"
+  - match: {cipher_slug: speck, variant: SPECK48/72, attack_type: differential, rounds_broken: 16, source_slug: ling2016automatic}
+    set: {distinguisher_rounds: 11}
+    reason: "notes: 11-round differential probability"
+  - match: {cipher_slug: speck, variant: SPECK48/96, attack_type: differential, rounds_broken: 17, source_slug: ling2016automatic}
+    set: {distinguisher_rounds: 11}
+    reason: "notes: 11-round differential probability"
+  - match: {cipher_slug: speck, variant: SPECK64/128, attack_type: differential, rounds_broken: 20, source_slug: ling2016automatic}
+    set: {distinguisher_rounds: 15}
+    reason: "notes: 15-round differential probability"
+  - match: {cipher_slug: speck, variant: SPECK64/96, attack_type: differential, rounds_broken: 19, source_slug: ling2016automatic}
+    set: {distinguisher_rounds: 15}
+    reason: "notes: 15-round differential probability"
+  - match: {cipher_slug: speck, variant: SPECK96/144, attack_type: differential, rounds_broken: 21, source_slug: ling2016automatic}
+    set: {distinguisher_rounds: 17}
+    reason: "notes: 17-round differential probability"
+  - match: {cipher_slug: speck, variant: SPECK96/96, attack_type: differential, rounds_broken: 20, source_slug: ling2016automatic}
+    set: {distinguisher_rounds: 17}
+    reason: "notes: 17-round differential probability"
+
+  - match: {cipher_slug: warp, variant: WARP, attack_type: differential, rounds_broken: 41, source_slug: eprint-2022-997}
+    set: {distinguisher_rounds: 41}
+    reason: "notes: full-round related-key characteristic probability 2^-40"
+  - match: {cipher_slug: warp, variant: WARP, attack_type: zero-correlation-linear, rounds_broken: 33, source_slug: eprint-2022-997}
+    set: {distinguisher_rounds: 33}
+    reason: "notes: 33-round multiple zero-correlation linear attack"
+  - match: {cipher_slug: xoodoo, variant: "Xoodoo[12]", attack_type: conditional-cube, rounds_broken: 6, source_slug: eprint-2019-447}
+    set: {distinguisher_rounds: 6}
+    reason: "notes: 6-round Xoodoo-AE key recovery"

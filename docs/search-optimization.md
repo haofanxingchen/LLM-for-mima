@@ -2,7 +2,7 @@
 
 > 目标：在继续扩大 KB 的同时，让 `symagent find`、Web 搜索、MCP/agent 的 `search_kb` 更快、更准。
 >
-> 基准脚本：`scripts/bench_search.py`；实测环境：Windows / Python 3.10 / SQLite FTS5 / 776 条索引文档（2026-12-12）。
+> 基准脚本：`scripts/bench_search.py`；实测环境：Windows / Python 3.10 / SQLite FTS5 / 783 条索引文档（2026-12-12）。
 
 ## 1. 原来的问题
 
@@ -64,16 +64,16 @@ SPECK 差分 -> ciphers 结果补上 SPECK
 
 | 查询 | 优化前 median | 优化后 median | 提速 |
 | --- | ---: | ---: | ---: |
-| `SM4 线性` | 20.00 ms | 8.36 ms | 2.4× |
-| `PRESENT differential` | 21.49 ms | 4.50 ms | 4.8× |
-| `差分`（2 字） | 29.56 ms | 12.26 ms | 2.4× |
-| `SHA-256 collision` | 13.46 ms | 3.48 ms | 3.9× |
-| `GIFT rectangle` | 13.47 ms | 2.35 ms | 5.7× |
-| `linear hull` | 16.06 ms | 3.09 ms | 5.2× |
-| `AES` | 12.29 ms | 2.74 ms | 4.5× |
-| `方法卡` | 10.15 ms | 1.29 ms | 7.9× |
-| `impossible differential` | 34.46 ms | 6.60 ms | 5.2× |
-| `SPECK 差分` | 25.40 ms | 10.37 ms | 2.4× |
+| `SM4 线性` | 20.00 ms | 8.09 ms | 2.5× |
+| `PRESENT differential` | 21.49 ms | 4.12 ms | 5.2× |
+| `差分`（2 字） | 29.56 ms | 12.05 ms | 2.5× |
+| `SHA-256 collision` | 13.46 ms | 3.25 ms | 4.1× |
+| `GIFT rectangle` | 13.47 ms | 2.31 ms | 5.8× |
+| `linear hull` | 16.06 ms | 3.03 ms | 5.3× |
+| `AES` | 12.29 ms | 2.69 ms | 4.6× |
+| `方法卡` | 10.15 ms | 1.22 ms | 8.3× |
+| `impossible differential` | 34.46 ms | 6.27 ms | 5.5× |
+| `SPECK 差分` | 25.40 ms | 9.98 ms | 2.5× |
 
 > 数据会随 KB 增长和机器状态变化；用 `scripts/bench_search.py` 复测。
 

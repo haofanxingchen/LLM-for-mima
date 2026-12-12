@@ -1,0 +1,110 @@
+# Extra integral-distinguisher records read directly from paper tables.
+# These are distinguishers, not key-recovery attacks; keep rounds_broken null.
+attacks:
+  - cipher_slug: ascon
+    variant: Ascon-p[12]
+    attack_type: integral
+    model: single-key
+    access_model: CPA
+    distinguisher_rounds: 5
+    rounds_broken: null
+    total_rounds: 12
+    balanced_bits: 320
+    time_log2: null
+    data_log2: null
+    memory_log2: null
+    probability_log2: null
+    source_slug: eskandari2018integral
+    year: 2018
+    verified: true
+    notes: "SAC 2018 Table 6: 5-round integral distinguisher of Ascon with 320 balanced output bits (active bits=16). Paper-table record, not platform-reproduced; distinguisher only."
+
+  - cipher_slug: hight
+    variant: HIGHT-64/128
+    attack_type: integral
+    model: single-key
+    access_model: CPA
+    distinguisher_rounds: 18
+    rounds_broken: null
+    total_rounds: 32
+    balanced_bits: 2
+    data_log2: 63
+    source_slug: eskandari2018integral
+    year: 2018
+    verified: true
+    notes: "SAC 2018 Table 3: 18-round HIGHT integral distinguisher, 63 active bits, 2 balanced bits. Distinguisher only."
+
+  - cipher_slug: lea
+    variant: LEA-128
+    attack_type: integral
+    model: single-key
+    access_model: CPA
+    distinguisher_rounds: 8
+    rounds_broken: null
+    total_rounds: 24
+    balanced_bits: 16
+    data_log2: 126
+    source_slug: eskandari2018integral
+    year: 2018
+    verified: true
+    notes: "SAC 2018 Table 3: 8-round LEA integral distinguisher, 126 active bits, 16 balanced bits. Distinguisher only."
+
+  - cipher_slug: chacha20
+    variant: ChaCha20
+    attack_type: integral
+    model: single-key
+    access_model: CPA
+    distinguisher_rounds: 6
+    rounds_broken: null
+    total_rounds: 20
+    balanced_bits: 138
+    data_log2: 511
+    source_slug: eskandari2018integral
+    year: 2018
+    verified: true
+    notes: "SAC 2018 Table 3: 6-round ChaCha integral distinguisher, 511 active bits, 138 balanced bits. Distinguisher only."
+
+  - cipher_slug: salsa20
+    variant: Salsa20
+    attack_type: integral
+    model: single-key
+    access_model: CPA
+    distinguisher_rounds: 6
+    rounds_broken: null
+    total_rounds: 20
+    balanced_bits: 129
+    data_log2: 480
+    source_slug: eskandari2018integral
+    year: 2018
+    verified: true
+    notes: "SAC 2018 Table 3: 6-round Salsa integral distinguisher, 480 active bits, 129 balanced bits. Distinguisher only."
+
+  - cipher_slug: speck
+    variant: SPECK32/64
+    attack_type: integral
+    model: single-key
+    access_model: CPA
+    distinguisher_rounds: 6
+    rounds_broken: null
+    total_rounds: 22
+    balanced_bits: 1
+    data_log2: 31
+    source_slug: eskandari2018integral
+    year: 2018
+    verified: true
+    notes: "SAC 2018 Table 3: 6-round SPECK32 integral distinguisher, 31 active bits, 1 balanced bit. Distinguisher only."
+
+  - cipher_slug: sparx
+    variant: SPARX-64/128
+    attack_type: integral
+    model: single-key
+    access_model: CPA
+    distinguisher_rounds: 3
+    rounds_broken: null
+    total_rounds: 24
+    balanced_bits: 32
+    data_log2: 32
+    source_slug: eskandari2018integral
+    year: 2018
+    verified: true
+    notes: "SAC 2018 Table 3: 3-round SPARX-64 integral distinguisher, 32 active bits, 32 balanced bits. Distinguisher only."

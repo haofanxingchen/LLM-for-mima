@@ -12,7 +12,7 @@
 
 ### 0.1 已经具备的基础
 
-- 43 个算法档案、303 篇文献、181 条攻击记录（136 条已核验）、56 个代码/工具模板、121 组测试向量。
+- 43 个算法档案、303 篇文献、188 条攻击记录（143 条已核验）、56 个代码/工具模板、121 组测试向量。
 - YAML 唯一事实源 → SQLite 索引；实验、运行、结果、事件、证据、声明契约完整落库。
 - 已有 PRESENT/GIFT/SIMON/SM4/SPECK 的差分/线性/聚类搜索器，以及独立的 DDT/LAT/pLayer/模加概率复核。
 - 已有 LLM 工具调用、MCP、campaign、research memory、novelty、agent eval、安全游戏和 Docker 控制器。
@@ -31,7 +31,7 @@
 | --- | --- | --- |
 | 一：文献与方法论 | A–K 均有条目；303 篇；2024+ 132 篇；方法卡 26 张；教材/综述/教程 10 条 | I/J 类文献仍偏少；每类方法卡已达 2+ |
 | 二：算法与组件参数 | 43 个档案；按本轮口径完整 43、部分 0、缺失 0 | 字段已补齐；下一步是逐条与标准/实现做二次核验 |
-| 三：最佳攻击记录 | 181 条；136 条 verified；source 100% | distinguisher_rounds 38.1%、balanced_bits 5.0%、access_model 33.1%、memory 23.2% |
+| 三：最佳攻击记录 | 188 条；143 条 verified；source 100% | distinguisher_rounds 105/142、balanced_bits 19/29、access_model 188/188、memory 46/188 |
 | 四：自动化建模与代码 | 56 个模板；参考实现/组件校验 43 个算法；分析类仅 5 个算法 | Hash 模差分、自动 MitM、自动密钥恢复、BCT/回旋镖、division property 未产品化 |
 
 > 详细逐项报告：`docs/teacher-kb-gaps.md`（由 `symagent teacher-audit` 生成）。
@@ -45,8 +45,8 @@
 | 算法档案 | 43 |
 | 文献/来源 | 303 |
 | 2024+ 文献 | 132 |
-| 攻击记录 | 181 |
-| 已核验攻击 | 136 |
+| 攻击记录 | 188 |
+| 已核验攻击 | 143 |
 | 方法卡 | 26 |
 | 标准/规范 | 45 |
 | 测试向量 | 121 |
@@ -102,22 +102,22 @@
 
 | 字段 | 已填 | 覆盖率 |
 | --- | ---: | ---: |
-| verified | 136/181 | 75.1% |
-| distinguisher_rounds | 69/181 | 38.1% |
-| balanced_bits | 9/181 | 5.0% |
-| access_model | 60/181 | 33.1% |
-| time_log2 | 127/181 | 70.2% |
-| data_log2 | 98/181 | 54.1% |
-| memory_log2 | 42/181 | 23.2% |
-| probability_log2 | 75/181 | 41.4% |
-| source_slug | 181/181 | 100% |
+| verified | 143/188 | 76.1% |
+| distinguisher_rounds（相关攻击） | 105/142 | 73.9% |
+| balanced_bits（积分/零和相关） | 19/29 | 65.5% |
+| access_model | 188/188 | 100% |
+| time_log2 | 132/188 | 70.2% |
+| data_log2 | 109/188 | 58.0% |
+| memory_log2 | 45/188 | 23.9% |
+| probability_log2 | 75/188 | 39.9% |
+| source_slug | 188/188 | 100% |
 
 **结论：**
 
 - `source_slug` 100% 是很好的基础；问题在“同一篇论文里的关键字段没有被结构化”。
-- `distinguisher_rounds` 已从 41 条提升到 69 条（38.1%），但仍有一批记录只有 `rounds_broken`，需要逐条读原文补“区分器轮数”。
-- `balanced_bits` 只有 9 条，老师明确要求积分平衡比特数；这是当前最明显的字段缺口。
-- `access_model` 只有 33.1%，CPA/KPA/CCA 无法支撑统一比较。
+- `distinguisher_rounds` 已从 41 条提升到 105 条（相关攻击 105/142，73.9%），但仍有 37 条只有 `rounds_broken`，需要逐条读原文补“区分器轮数”。
+- `balanced_bits` 已从 9 条提升到 19 条（积分/零和相关 19/29，65.5%）；剩余 10 条需要读论文表格。
+- `access_model` 已按攻击家族补齐到 188/188；具体论文若使用不同模型，仍应逐条覆盖。
 - 建议新增字段：`source_quote`（原文定位）、`claim_type`（record/estimate/reproduction）、`distinguisher`（类型/输入/输出/概率/平衡位）、`verification`（独立复核/统计复核）、`confidence`。
 - 建议对 2024–2026 的 AES/PRESENT/GIFT/SKINNY/SIMON/SPECK/SM4 记录先做 20–30 条“带原文定位”的深度补录，而不是全库平均用力。
 
