@@ -31,7 +31,7 @@
 | --- | --- | --- |
 | 一：文献与方法论 | A–K 均有条目；306 篇；2024+ 134 篇；方法卡 26 张；教材/综述/教程 10 条 | I/J 类文献仍偏少；每类方法卡已达 2+ |
 | 二：算法与组件参数 | 43 个档案；按本轮口径完整 43、部分 0、缺失 0 | 字段已补齐；下一步是逐条与标准/实现做二次核验 |
-| 三：最佳攻击记录 | 188 条；143 条 verified；source 100% | distinguisher_rounds 120/142、balanced_bits 22/23（积分相关）、access_model 188/188、memory 48/188 |
+| 三：最佳攻击记录 | 188 条；143 条 verified；source 100% | distinguisher_rounds 120/142、balanced_bits 22/23（积分相关）、access_model 188/188、memory 49/188 |
 | 四：自动化建模与代码 | 56 个模板；参考实现/组件校验 43 个算法；分析类仅 5 个算法 | Hash 模差分、自动 MitM、自动密钥恢复、BCT/回旋镖、division property 未产品化 |
 
 > 详细逐项报告：`docs/teacher-kb-gaps.md`（由 `symagent teacher-audit` 生成）。
@@ -107,8 +107,8 @@
 | balanced_bits（积分相关） | 22/23 | 95.7% |
 | access_model | 188/188 | 100% |
 | time_log2 | 132/188 | 70.2% |
-| data_log2 | 109/188 | 58.0% |
-| memory_log2 | 45/188 | 23.9% |
+| data_log2 | 112/188 | 59.6% |
+| memory_log2 | 49/188 | 26.1% |
 | probability_log2 | 75/188 | 39.9% |
 | source_slug | 188/188 | 100% |
 
@@ -128,12 +128,33 @@
 - **真正能跑分析搜索的只有 5 个算法**：PRESENT、GIFT、SIMON、SM4、SPECK；方法为 differential/linear/differential-hull/linear-hull/sample。
 - 关键缺口：
   - Hash 模差分/消息修改没有闭环；
-  - 自动 MitM/密钥恢复拼接没有闭环；
+  - 自动 MitM/密钥恢复拼接没有闭环（只有单点成本估算）；
   - BCT/回旋镖、division property/monomial prediction 只有外部模板；
   - `analysis/` 按算法分文件，缺统一算法 IR/约束编译器；
-  - 没有“区分器 → 外围密钥恢复 → Time/Data/Memory”统一核算。
+  - 区分器到外围密钥恢复的“自动拼接/密钥排序”仍未实现。
 
 **结论：** 老师四子库的第四库最容易“看起来很多、实际不可执行”。下一阶段应把“模板数量”指标换成“可执行能力矩阵 + smoke test + 证据”指标。
+
+### 2.5 平台层审计（本轮新增）
+
+新增两个命令：
+
+```powershell
+symagent platform-gaps --out docs/platform-gaps.md   # 从 live capability registry 派生
+symagent attack-cost --attack <id>                   # 攻击记录 → Data/Time/Memory 估算
+```
+
+当前审计结果：
+
+| 项 | 现状 | 缺口 |
+| --- | --- | --- |
+| 分析搜索 | 5/43 算法（PRESENT/GIFT/SIMON/SM4/SPECK） | 38 个算法只有参考实现/组件校验 |
+| 方法家族 | differential 5/43、linear 2/43 | integral、impossible、boomerang、DL 均为 0 |
+| 外部后端 | 5/17 可用（PySAT/OR-Tools/Z3/datasette/python） | zeroplus、CryptoMiniSat、Kissat、CaDiCaL、Sage 未接 |
+| 攻击成本 | 已支持差分/线性公式、实验记录、KB 攻击记录 | 积分/不可能差分/回旋镖公式、自动密钥排序未做 |
+| 记录一致性 | 188 条检查，0 条算术异常 | 变体名精确匹配 157/188，长尾需名字归一 |
+
+平台审计还发现并修正了 1 条 LEA-128 记录：原记录 `time_log2=128`（等于密钥空间），按 ACISP 2016 Table 1 改为 `time/data=124.79`、`memory=22`，并补 `distinguisher_rounds=13`。
 
 ---
 

@@ -31,9 +31,10 @@ verified vectors 121
 backends: 5/17 available, 5 implemented
 validate: 0 errors, 0 warnings
 db-audit: integrity=ok fts=767/767 dup_titles=0 indexes=25/25
-evidence: 140+
+evidence: 141
 memory: 73 active / 14 retired（result/lesson/decision）
-experiments: 114（含 43 vector-verify baseline + 统计复核）
+experiments: 115（含 43 vector-verify baseline + 统计复核）
+platform: analysis 5/43（PRESENT/GIFT/SIMON/SM4/SPECK）；attack-cost 已接；记录一致性 188/188 无算术异常
 graph: 1029 nodes / 1136 edges / 136 isolated（+268 mentions 边，+61 has_component 边，+102 supports 边，+24 implemented_by 边）
 gap flags: 0（missing_probability / platform_behind_benchmark / stale_literature 全部清零）
 scorecard: 91.67/100（KB / 证据 / 广度 / LLM 核心；广度含 baseline）
@@ -41,7 +42,7 @@ agent-eval: all 13/13（offline 8/8 + live 4/4 + blind 1/1；DeepSeek deepseek-c
 agent-ablation: 10 任务 × 3 次：baseline 22/30、dump 21/30、pack 27/30、pack+memory 27/30、pack+memory+contract 30/30
 agent-eval blind: 1/1 pass（5.5k tokens，仅游戏工具）
 game: controller 独立进程；GIFT-64 4 轮差分已知特征 estimate=2^-11.55, lower=2^-12.43, won；支持 PRESENT/SPECK、TKR、IND-CPA
-latest experiment: #114 present-differential-stat-...（PRESENT 统计复核）；#113 为 PRESENT 差分搜索，#112 为 PRESENT 统计复核，#111 为 Bel-T-256 3 轮经验搜索，#110 为 Bel-T-256 2 轮复现
+latest experiment: #115 present-differential-...（partial）；#114/#112 为 PRESENT 统计复核，#113 为 PRESENT 差分搜索，#111 为 Bel-T-256 3 轮经验搜索，#110 为 Bel-T-256 2 轮复现
 ```
 
 一键查看：
@@ -159,6 +160,8 @@ symagent kb-candidates --reject <id> --reason "..."
 - **统计复核**：`src/symagent/distinguisher.py` + `symagent distinguisher-eval`；差分/线性 fresh-key 两半验证，输出 `distinguisher_confirmed` / `candidate_only` / `inconclusive_low_data` / `no_signal`；`--record` 写入实验/证据。
 - **闭环命令**：`symagent discover --cipher present --method differential --max-rounds 2`，串起“搜索 trail → 独立模型复核 → 统计确认”，生成两份关联实验和 discovery 报告。
 - **老师四子库审计**：`src/symagent/teacher_audit.py` + `symagent teacher-audit`，生成 `docs/teacher-kb-gaps.md`（当前 43 complete / 0 partial / 0 missing）。
+- **平台能力审计**：`src/symagent/platform_audit.py` + `symagent platform-gaps`，生成 `docs/platform-gaps.md`（5/43 有分析搜索、5/17 后端可用、188 条攻击记录算术一致性 0 异常）。
+- **攻击成本估算**：`src/symagent/attack.py` + `symagent attack-cost`，支持差分/线性公式、实验记录、KB 攻击记录三种入口；明确记录假设与 `data_bound`/`no_gain`/`better_than_bruteforce` 结论。
 - **KB 补全**：新增 5 本教材/教程、8 篇 LLM/自动密码分析文献、8 个代码模板；补齐 PRESENT/GIFT/SKINNY/SIMON/SPECK/RECTANGLE/TWINE/LEA/TEA/XTEA/HIGHT/CHAM 的 spec 字段。
 - **测试**：新增 `tests/test_distinguisher.py`、`tests/test_method_cards.py`、`tests/test_teacher_audit.py`；全量 `pytest` 通过。
 
@@ -560,6 +563,9 @@ chcp 65001
 .\scripts\dev.ps1 campaign-branch <slug> --branches 2 --parent 12
 .\scripts\dev.ps1 campaign-tree <slug>
 .\scripts\dev.ps1 capabilities
+.\scripts\dev.ps1 platform-gaps --out docs\platform-gaps.md
+.\scripts\dev.ps1 attack-cost --attack <id>
+.\scripts\dev.ps1 attack-cost --cipher present --probability-log2 -62 --key-bits 80 --block-bits 64 --guessed-key-bits 4 --distinguisher-rounds 14
 # 手动 worker 可选；默认不后台跑
 .\scripts\autonomy_worker.ps1 -Hours 5 -IntervalMinutes 30
 .\scripts\dev.ps1 llm

@@ -6,7 +6,7 @@ import sys
 from pathlib import Path
 from typing import Any, Dict, Optional
 
-from . import ablation, autonomy, campaign, capabilities, components, contracts, coverage, db_audit, discovery, distinguisher, evals, evidence, explore, frontier, game, graph, health, kb, kb_extract, kb_report, literature, memory, novelty, plans, review, scorecard, teacher_audit, usage
+from . import ablation, attack, autonomy, campaign, capabilities, components, contracts, coverage, db_audit, discovery, distinguisher, evals, evidence, explore, frontier, game, graph, health, kb, kb_extract, kb_report, literature, memory, novelty, plans, platform_audit, review, scorecard, teacher_audit, usage
 from .analysis.registry import methods, run_search
 from .ciphers import create_cipher, supported
 from .config import DB_PATH, ROOT, load_config
@@ -1591,6 +1591,82 @@ def cmd_kb_report(args: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_attack_cost(args: argparse.Namespace) -> int:
+    try:
+        if args.experiment:
+            result = attack.from_experiment(
+                _conn(), str(args.experiment),
+                key_bits=args.key_bits, block_bits=args.block_bits,
+                guessed_key_bits=args.guessed_key_bits,
+                key_recovery_rounds=args.key_recovery_rounds,
+                target_pairs=args.target_pairs,
+                filter_bits=args.filter_bits,
+                partial_cost_log2=args.partial_cost_log2,
+                memory_bytes_per_candidate=args.memory_bytes,
+            )
+        elif args.attack:
+            result = attack.from_attack_record(
+                _conn(), str(args.attack),
+                key_bits=args.key_bits, block_bits=args.block_bits,
+                guessed_key_bits=args.guessed_key_bits,
+                target_pairs=args.target_pairs,
+                filter_bits=args.filter_bits,
+                partial_cost_log2=args.partial_cost_log2,
+                memory_bytes_per_candidate=args.memory_bytes,
+            )
+        elif args.method == "linear":
+            result = attack.estimate_linear(
+                args.cipher, args.correlation_log2,
+                key_bits=args.key_bits or 128, block_bits=args.block_bits or 128,
+                guessed_key_bits=args.guessed_key_bits,
+                distinguisher_rounds=args.distinguisher_rounds,
+                key_recovery_rounds=args.key_recovery_rounds,
+                target_pairs=args.target_pairs,
+                filter_bits=args.filter_bits,
+                partial_cost_log2=args.partial_cost_log2,
+                memory_bytes_per_candidate=args.memory_bytes,
+            )
+        else:
+            result = attack.estimate_differential(
+                args.cipher, args.probability_log2,
+                key_bits=args.key_bits or 128, block_bits=args.block_bits or 128,
+                guessed_key_bits=args.guessed_key_bits,
+                distinguisher_rounds=args.distinguisher_rounds,
+                key_recovery_rounds=args.key_recovery_rounds,
+                target_pairs=args.target_pairs,
+                filter_bits=args.filter_bits,
+                partial_cost_log2=args.partial_cost_log2,
+                memory_bytes_per_candidate=args.memory_bytes,
+            )
+    except Exception as exc:
+        print(f"attack cost failed: {exc}")
+        return 2
+    markdown = attack.to_markdown(result)
+    if args.out:
+        Path(args.out).parent.mkdir(parents=True, exist_ok=True)
+        Path(args.out).write_text(markdown, encoding="utf-8")
+        print(f"wrote {args.out}")
+    if args.json:
+        print(json.dumps(result.as_dict(), ensure_ascii=False, indent=2))
+    else:
+        print(markdown)
+    return 0
+
+
+def cmd_platform_gaps(args: argparse.Namespace) -> int:
+    report = platform_audit.build(_conn())
+    markdown = platform_audit.to_markdown(report)
+    if args.out:
+        Path(args.out).parent.mkdir(parents=True, exist_ok=True)
+        Path(args.out).write_text(markdown, encoding="utf-8")
+        print(f"wrote {args.out}")
+    if args.json:
+        print(json.dumps(report, ensure_ascii=False, indent=2))
+    else:
+        print(markdown)
+    return 0
+
+
 def cmd_teacher_audit(args: argparse.Namespace) -> int:
     conn = _conn()
     report = teacher_audit.build(conn)
@@ -2382,6 +2458,26 @@ def build_parser() -> argparse.ArgumentParser:
     dv.add_argument("--seed", type=int, default=None)
     dv.set_defaults(func=cmd_discover)
 
+    ac = sub.add_parser("attack-cost", help="估算区分器到密钥恢复的 Data/Time/Memory 与暴力搜索差距")
+    ac.add_argument("--cipher", default="present")
+    ac.add_argument("--method", choices=["differential", "linear"], default="differential")
+    ac.add_argument("--probability-log2", type=float, default=None)
+    ac.add_argument("--correlation-log2", type=float, default=None)
+    ac.add_argument("--key-bits", type=int, default=None, help="默认 128；--attack 时从密文变体读取")
+    ac.add_argument("--block-bits", type=int, default=None, help="默认 128；--attack 时从密文变体读取")
+    ac.add_argument("--guessed-key-bits", type=int, default=0)
+    ac.add_argument("--distinguisher-rounds", type=int, default=None)
+    ac.add_argument("--key-recovery-rounds", type=int, default=0)
+    ac.add_argument("--target-pairs", type=int, default=2)
+    ac.add_argument("--filter-bits", type=float, default=0.0)
+    ac.add_argument("--partial-cost-log2", type=float, default=0.0)
+    ac.add_argument("--memory-bytes", type=float, default=1.0)
+    ac.add_argument("--experiment", default=None, help="从已记录实验读取概率/相关性和轮数")
+    ac.add_argument("--attack", default=None, help="从知识库攻击记录 id 读取概率/轮数/变体规模")
+    ac.add_argument("--out", default=None)
+    ac.add_argument("--json", action="store_true")
+    ac.set_defaults(func=cmd_attack_cost)
+
     us = sub.add_parser("usage", help="查看 LLM token 使用统计")
     us.add_argument("--since", default=None, help="例如 2026-12-09")
     us.add_argument("--recent", type=int, default=0, help="同时列出最近 N 条调用")
@@ -2652,6 +2748,11 @@ def build_parser() -> argparse.ArgumentParser:
     ta.add_argument("--json", action="store_true")
     ta.add_argument("--out", default=None, help="写入 Markdown，例如 docs/teacher-kb-gaps.md")
     ta.set_defaults(func=cmd_teacher_audit)
+
+    pg = sub.add_parser("platform-gaps", help="平台能力/方法覆盖/求解层缺口审计")
+    pg.add_argument("--json", action="store_true")
+    pg.add_argument("--out", default=None, help="写入 Markdown，例如 docs/platform-gaps.md")
+    pg.set_defaults(func=cmd_platform_gaps)
 
     kc = sub.add_parser("kb-candidates", help="列出/审核待人工核验的攻击记录候选")
     kc.add_argument("--status", default=None, help="pending/promoted/rejected")
