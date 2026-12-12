@@ -297,6 +297,12 @@ components:
     - 108
     - 218
     - 29
+  properties:
+    differential_uniformity: 8
+    max_linear_bias: 0.203125
+    nonlinearity: 102.0
+    algebraic_degree: 7
+    note: computed from the 256-entry table; max Walsh transform 52
 test_vectors:
 - variant: Bel-T-256
   key_hex: 454E4352595054494F4E2F44454352595054494F4E204B455933324259544553
