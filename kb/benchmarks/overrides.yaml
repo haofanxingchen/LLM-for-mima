@@ -408,3 +408,18 @@ overrides:
   - match: {cipher_slug: xoodoo, variant: "Xoodoo[12]", attack_type: conditional-cube, rounds_broken: 6, source_slug: eprint-2019-447}
     set: {distinguisher_rounds: 6}
     reason: "notes: 6-round Xoodoo-AE key recovery"
+
+  - match: {cipher_slug: warp, variant: WARP, attack_type: impossible-differential, rounds_broken: 32, source_slug: doi-10-23919-cje-2022-00-132}
+    set: {distinguisher_rounds: 21}
+    reason: "paper/notes: 21-round impossible differential + 11 key-recovery rounds -> 32"
+
+  - match: {cipher_slug: sm4, variant: SM4, attack_type: differential, rounds_broken: 23, source_slug: eprint-2010-062}
+    set: {distinguisher_rounds: 19, probability_log2: -123.0, access_model: CPA}
+    reason: "notes/paper: 19-round differential characteristic probability 2^-123, used by 23-round attack"
+
+  - match: {cipher_slug: skinny, variant: SKINNY-128/128, attack_type: neural-integral, rounds_broken: 15, source_slug: eprint-2025-852}
+    set: {distinguisher_rounds: 7, access_model: CPA}
+    reason: "paper: 7-round key-independent integral distinguisher enables 15/16-round key recovery"
+  - match: {cipher_slug: skinny, variant: SKINNY-128/384, attack_type: neural-integral, rounds_broken: 20, source_slug: eprint-2025-852}
+    set: {distinguisher_rounds: 8, access_model: CPA}
+    reason: "paper: 8-round key-dependent integral distinguisher for the 20-round n-3n attack"
