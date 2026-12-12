@@ -320,6 +320,14 @@ def methods() -> List[Dict[str, str]]:
             "description": "LBlock-80 linear characteristic search over the 8 S-box LATs, Feistel XOR and word rotation.",
         },
         {
+            "cipher": "alzette",
+            "method": "differential",
+            "engine": "arx-dp-beam",
+            "objective": "probability",
+            "status": "implemented-heuristic",
+            "description": "Alzette ARX-box differential beam search with exact 32-bit modular-addition probabilities.",
+        },
+        {
             "cipher": "xoodoo",
             "method": "differential",
             "engine": "cpsat",
@@ -587,6 +595,17 @@ def run_search(cipher: str, method: str, rounds: int, objective: str = "weight",
                 output_diff=_mask(kwargs.pop("output_diff", None)),
             )
         return result.as_dict()
+    if cipher == "alzette" and method == "differential":
+        if engine not in ("auto", "arx-dp-beam", "beam"):
+            raise NotImplementedError(f"unsupported Alzette engine: {engine}")
+        from . import alzette_trail
+
+        return alzette_trail.search(
+            rounds,
+            beam_width=int(kwargs.pop("beam_width", 20)),
+            candidates=int(kwargs.pop("candidates", 8)),
+            seed=int(kwargs.pop("seed", 0)),
+        ).as_dict()
     if cipher == "xoodoo" and method == "differential":
         if engine not in ("auto", "cpsat", "cp-sat", "ortools"):
             raise NotImplementedError(f"unsupported Xoodoo engine: {engine}")

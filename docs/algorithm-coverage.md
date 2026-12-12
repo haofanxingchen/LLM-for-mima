@@ -8,9 +8,9 @@
 | 指标 | 当前 |
 | --- | ---: |
 | 算法档案 | 43 |
-| 有可执行分析 | **43/43**（结构 28 + 经验 15） |
+| 有可执行分析 | **43/43**（结构 29 + 经验 14） |
 | 只有参考实现/组件校验 | 0 |
-| differential 结构覆盖 | 23/43（含 DES/Ascon/PRINCE/PHOTON/XOODOO/CRAFT/Piccolo/LEA/CHAM/SPARX） |
+| differential 结构覆盖 | 24/43（含 DES/Ascon/PRINCE/PHOTON/XOODOO/ALZETTE/CRAFT/Piccolo/LEA/CHAM/SPARX） |
 | linear 覆盖 | 9/43 |
 | integral 覆盖 | **3/43**（PRESENT/GIFT/RECTANGLE division property） |
 | impossible-differential | **3/43**（PRESENT/GIFT/RECTANGLE 证明器） |
@@ -20,19 +20,19 @@
 | Hash 差分 | MD5/SHA-1/SHA-256/SM3 全摘要采样 |
 | 消息修改 | MD5 单步原语 |
 
-28 个结构模型算法：
+29 个结构模型算法：
 
 ```text
-aes, ascon, cham, craft, des, gift, lblock, lea, led, md5, midori,
+aes, alzette, ascon, cham, craft, des, gift, lblock, lea, led, md5, midori,
 photon, piccolo, present, prince, rectangle, sha1, sha256, sha512, simon, skinny, sm3, sm4,
 sparx, speck, twine, warp, xoodoo
 ```
 
-另有 15 个经验采样算法：
+另有 14 个经验采样算法：
 
 ```text
 belt, camellia, chacha20, clefia, gimli, grain-128, grain-128aead,
-hight, salsa20, sha3, tea, trivium, xtea, zuc, alzette
+hight, salsa20, sha3, tea, trivium, xtea, zuc
 ```
 
 其中 MD5/SHA-1/SHA-256/SM3 有全摘要差分采样；MD5/SHA-1/SHA-256 另有单步消息修改原语。
@@ -61,6 +61,7 @@ hight, salsa20, sha3, tea, trivium, xtea, zuc, alzette
 | PRINCE | ✅ CP-SAT layered | - | - | - | - | `prince_trail`，forward 1-5 轮 + 完整 12-step core |
 | PHOTON | ✅ CP-SAT | - | - | - | - | `photon_trail`，144-bit 4-bit S-box + 旋转/MDS |
 | Xoodoo | ✅ CP-SAT | - | - | - | - | `xoodoo_trail`，384-bit 3-bit chi + theta/rho |
+| Alzette | ✅ ARX beam | - | - | - | - | `alzette_trail`，32-bit 模加概率精确复核 |
 | LEA | ✅ ARX beam | - | - | - | - | `arx_ciphers`，32-bit 模加概率精确复核 |
 | CHAM-128 | ✅ ARX beam | - | - | - | - | `arx_ciphers`，4 分支 GFN + 模加概率 |
 | SPARX | ✅ ARX beam | - | - | - | - | `arx_ciphers`，16-bit ARX box + L2/L4 |
@@ -231,6 +232,12 @@ hight, salsa20, sha3, tea, trivium, xtea, zuc, alzette
 - iota/轮常数在差分中消去；1 轮约 7s。
 - 线性层做随机 GF(2) 线性性测试。
 
+### 3.21 Alzette
+
+- `analysis/alzette_trail.py`：64-bit ARX box，4 轮，每轮一个 32-bit 模加 + 旋转。
+- 使用精确 carry DP 计算模加差分概率；trail 用 beam search。
+- 1/2/4 轮均通过独立复核；标记 heuristic。
+
 ## 4. 复现命令
 
 ```powershell
@@ -257,6 +264,7 @@ symagent search --cipher ascon --method differential --rounds 1
 symagent search --cipher prince --method differential --rounds 2
 symagent search --cipher photon --method differential --rounds 1
 symagent search --cipher xoodoo --method differential --rounds 1
+symagent search --cipher alzette --method differential --rounds 4
 symagent search --cipher prince --method differential --rounds 12 --engine cpsat --timeout 180
 symagent hash-diff --algorithm md5 --message 00 --diff 00 --samples 100
 symagent key-recovery-plan --cipher present --rounds 4 --recovery-rounds 1 --key-bits 80
@@ -277,6 +285,6 @@ symagent platform-gaps --out docs/platform-gaps.md
 - 所有新模型都是**特征/下界搜索**，不是密钥恢复，也不是完整 differential/hull 概率。
 - `verified` 表示平台独立复核了结构、DDT/LAT 和线性层，不等于复现了论文中的完整攻击。
 - AES 只覆盖 active-byte 下界；完整 8-bit DDT 特征搜索仍未实现。
-- 剩余 16 个算法目前只有**经验差分采样**，还没有结构模型：CLEFIA/Camellia/BELT/HIGHT/TEA/XTEA/Alzette、SHA-3/Gimli/Xoodoo、ChaCha/Salsa/Grain/Trivium/ZUC。
+- 剩余 14 个算法目前只有**经验差分采样**，还没有结构模型：CLEFIA/Camellia/BELT/HIGHT/TEA/XTEA、SHA-3/Gimli、ChaCha/Salsa/Grain/Trivium/ZUC。
 - 当前 Hash 做到全摘要差分采样与 MD5/SHA-1/SHA-256 单步消息修改；SM3 的 compression-level 修改仍未实现。
 - division property 目前只支持 bit permutation 线性层（PRESENT/GIFT/RECTANGLE）；SKINNY/LED/MIDORI 的 XOR/MDS 层需要通用 BDP 编码。
