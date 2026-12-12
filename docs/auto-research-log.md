@@ -125,6 +125,12 @@ A+B 是另一个 2 轮积分区分器，但平衡位数少于 IC2，且未在 SA
 ## 04:10 96-active 与平台收口
 
 - 3 轮 BDP：分别固定 A/B/C/D 一个分支、其余 96 位活跃：均无平衡位。
+- 3 轮 BDP：127 活跃（分别固定 bit 0,16,31,32,48,63,64,80,96,112,127）：均无平衡位。
+- 平台：
+  - BelT 参考实现、测试向量、KB 数据、两条攻击记录、code template 已入库；
+  - 实验 #110/#111 的 `contract-check` 已 pass（补了 `reproduction_check`，payload 含 `ok=true`）；
+  - `kb-report` 更新：43 算法、174 攻击、8/174 balanced_bits、52/174 access_model；
+  - `validate` 0/0，`gaps {}`，`pytest` exit 0，FTS 710/710，scorecard 91.75/100。
 - 平台：
   - BelT 参考实现、测试向量、KB 数据、两条攻击记录、code template 已入库；
   - 实验 #110/#111 的 `contract-check` 已 pass（补了 `reproduction_check`，payload 含 `ok=true`）；
