@@ -293,6 +293,33 @@ def ingest_code_templates(conn: sqlite3.Connection) -> int:
     return count
 
 
+def ingest_methods(conn: sqlite3.Connection) -> int:
+    """Ingest executable method cards (teacher sub-library 1)."""
+    count = 0
+    for path in sorted((KB_DIR / "methods").glob("*.yaml")):
+        doc = _load(path)
+        for item in doc.get("methods", []):
+            slug = str(item.get("slug") or "").strip()
+            name = str(item.get("name_zh") or item.get("name_en") or slug).strip()
+            if not slug or not name:
+                continue
+            row = {
+                "slug": slug,
+                "name": name,
+                "name_zh": item.get("name_zh"),
+                "name_en": item.get("name_en"),
+                "category": item.get("teacher_category") or item.get("category"),
+                "attack_type": item.get("attack_type"),
+                "status": item.get("status", "reference-only"),
+                "summary": item.get("idea"),
+                "spec_json": jdump(item),
+                "source": path.name,
+            }
+            _upsert(conn, "method_cards", "slug", row)
+            count += 1
+    return count
+
+
 def ingest_tasks(conn: sqlite3.Connection) -> int:
     path = KB_DIR / "tasks.yaml"
     if not path.exists():
@@ -392,6 +419,7 @@ def ingest_all(conn: sqlite3.Connection) -> Dict[str, int]:
             "papers": ingest_literature(conn),
             "attacks": ingest_benchmarks(conn),
             "code_templates": ingest_code_templates(conn),
+            "method_cards": ingest_methods(conn),
             "tasks": ingest_tasks(conn),
         }
         rebuild_search_index(conn)
@@ -430,6 +458,34 @@ def get_cipher(conn: sqlite3.Connection, slug: str) -> Optional[Dict[str, Any]]:
 
 def list_ciphers(conn: sqlite3.Connection) -> List[Dict[str, Any]]:
     return [dict(r) for r in query(conn, "SELECT * FROM ciphers ORDER BY family, name")]
+
+
+def get_method(conn: sqlite3.Connection, slug: str) -> Optional[Dict[str, Any]]:
+    row = query_one(conn, "SELECT * FROM method_cards WHERE slug=?", (slug,))
+    if not row:
+        return None
+    method = dict(row)
+    method["spec"] = jload(method.pop("spec_json"), {})
+    return method
+
+
+def list_methods(conn: sqlite3.Connection, category: Optional[str] = None,
+                 status: Optional[str] = None) -> List[Dict[str, Any]]:
+    sql = "SELECT * FROM method_cards WHERE 1=1"
+    params: List[Any] = []
+    if category:
+        sql += " AND category=?"
+        params.append(category)
+    if status:
+        sql += " AND status=?"
+        params.append(status)
+    sql += " ORDER BY category, slug"
+    out = []
+    for row in query(conn, sql, params):
+        item = dict(row)
+        item["spec"] = jload(item.pop("spec_json"), {})
+        out.append(item)
+    return out
 
 
 def list_standards(conn: sqlite3.Connection, organization: Optional[str] = None,
@@ -543,6 +599,14 @@ def rebuild_search_index(conn: sqlite3.Connection) -> None:
             "INSERT INTO search_docs (kind,slug,title,body,tags) VALUES (?,?,?,?,?)",
             ("task", r["slug"], r["title"], body, f"{r['module']} {r['status']} {r['priority']}"),
         )
+    for r in query(conn, "SELECT * FROM method_cards"):
+        body = " ".join(
+            str(x or "") for x in (r["summary"], r["spec_json"], r["name_en"], r["attack_type"])
+        )
+        conn.execute(
+            "INSERT INTO search_docs (kind,slug,title,body,tags) VALUES (?,?,?,?,?)",
+            ("method", r["slug"], r["name"], body, f"{r['category']} {r['status']} {r['attack_type']}"),
+        )
     conn.commit()
 
 
@@ -553,6 +617,7 @@ _KIND_MAP = {
     "attack": "attacks",
     "template": "templates",
     "task": "tasks",
+    "method": "methods",
 }
 
 
@@ -680,6 +745,16 @@ def _search_like(conn: sqlite3.Connection, text: str, limit: int) -> Dict[str, L
             "SELECT slug,name AS title,category,language,solver,repo_url FROM code_templates "
             f"WHERE {where} LIMIT ?",
             params,
+        )
+    ]
+
+    out["methods"] = [
+        dict(r)
+        for r in query(
+            conn,
+            "SELECT slug,name AS title,category,status,attack_type FROM method_cards "
+            "WHERE " + " AND ".join("(name LIKE ? OR name_en LIKE ? OR summary LIKE ? OR spec_json LIKE ?)" for _ in terms) + " LIMIT ?",
+            sum(([lt, lt, lt, lt] for lt in like_terms), []) + [limit],
         )
     ]
 
@@ -819,7 +894,7 @@ def validate(conn: sqlite3.Connection) -> List[Dict[str, str]]:
 
 
 def stats(conn: sqlite3.Connection) -> Dict[str, int]:
-    tables = ["ciphers", "standards", "papers", "attacks", "code_templates", "experiments", "runs", "tasks", "test_vectors"]
+    tables = ["ciphers", "standards", "papers", "attacks", "code_templates", "method_cards", "experiments", "runs", "tasks", "test_vectors"]
     out: Dict[str, int] = {}
     for t in tables:
         row = conn.execute(f"SELECT COUNT(*) AS n FROM {t}").fetchone()

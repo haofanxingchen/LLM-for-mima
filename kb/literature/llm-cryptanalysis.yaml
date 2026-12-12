@@ -1,0 +1,106 @@
+# LLM/agent 用于密码分析与自动科研的代表性工作。
+# 该文件服务于平台“LLM 研究核心”的方法论与评测，不替代老师 A–K 类文献。
+papers:
+  - slug: arxiv-2607-18538-cryptanalysisbench
+    title: "CryptanalysisBench: Can LLMs do Cryptanalysis?"
+    authors: "Lukas Fluri, Avital Shafran, Nicholas Carlini, Matthew Jagielski, Milad Nasr, Orr Dunkelman, Eyal Ronen, Florian Tramèr"
+    year: 2026
+    venue: "arXiv 2607.18538 / NeurIPS 2026 Evaluations & Datasets"
+    category: "4"
+    subcategory: "LLM-benchmark"
+    abstract: "191 个真实密码分析任务，基于形式化安全游戏自动验证；前沿模型在 Tier 1 上解决 65%–86%，并在 Tier 2/缩放版本上发现实现缺陷、设计缺陷与新攻击。"
+    url: "https://arxiv.org/abs/2607.18538"
+    tags: ["LLM", "benchmark", "security game", "cryptanalysis", "agent"]
+    status: indexed
+    notes: "平台评测与安全游戏设计的主要参照；重点借鉴其“自动 verifier + 分层任务 + 记忆污染控制”。"
+
+  - slug: arxiv-2601-09129-kryptopilot
+    title: "KryptoPilot: An Open-World Knowledge-Augmented LLM Agent for Automated Cryptographic Exploitation"
+    authors: "KryptoPilot authors"
+    year: 2026
+    venue: "arXiv 2601.09129"
+    category: "4"
+    subcategory: "LLM-agent"
+    abstract: "面向密码 CTF/利用的知识增强智能体，强调细粒度外部知识、持久工作区、专用 SageMath 环境和治理/成本路由；在 InterCode-CTF、NYU-CTF 与真实比赛中评估。"
+    url: "https://arxiv.org/abs/2601.09129"
+    tags: ["LLM", "agent", "knowledge augmentation", "CTF", "tool use"]
+    status: indexed
+    notes: "核心启示：知识粒度比模型规模更关键；SymAgent 的方法卡/知识包是对应的结构化实现。"
+
+  - slug: eprint-2026-3050-mechcrypto
+    title: "MechCrypto: Agent-Assisted Cryptanalysis of the First-Round NGCC Candidates"
+    authors: "Zhengyang Wang, Yichuan Cao, Kunyu Wu, Hongbo Li, Xiao-Shan Gao"
+    year: 2026
+    venue: "IACR ePrint 2026/3050"
+    category: "4"
+    subcategory: "LLM-agent"
+    abstract: "以任务契约、类型化 provenance、自适应知识包和独立验证门为核心，对 NGCC 首轮 119 个候选做 agent 辅助密码分析；报告 115 项可比结果与 23 项 Critical。"
+    url: "https://eprint.iacr.org/2026/3050"
+    tags: ["LLM", "agent", "task contract", "provenance", "NGCC", "cryptanalysis"]
+    status: indexed
+    notes: "与本平台 contracts/context/evidence 设计最接近；可作为论文相关工作与架构对照。"
+
+  - slug: eprint-2026-2838-dkg
+    title: "DKG: A Dual-Layer Knowledge Graph and LLM Co-Driven Framework for Fully Automated Side-Channel Analysis of Cryptosystems"
+    authors: "Wenquan Zhou, An Wang, Yaoling Ding, Jiakun Li, Jingqi Zhang, Liehuang Zhu"
+    year: 2026
+    venue: "IACR ePrint 2026/2838"
+    category: "4"
+    subcategory: "LLM-agent"
+    abstract: "双层知识图谱 + LLM 三步抽取 + 闭环攻击；166 篇文档构建 1,334 实体/1,813 关系，在 AES/DES/SM4 的 8 个数据集上达到 97.5% 端到端密钥恢复。"
+    url: "https://eprint.iacr.org/2026/2838"
+    tags: ["LLM", "knowledge graph", "side-channel", "key recovery", "agent"]
+    status: indexed
+    notes: "侧信道方向，但“领域知识显式组织 + 运行时检索驱动闭环”对本平台 KB/图谱设计有直接借鉴。"
+
+  - slug: eprint-2026-1687-pilot-sailor
+    title: "Theoretical Open Problems in Symmetric Cryptography: Verifiable LLM-Guided Analysis"
+    authors: "Yufei Yuan, Yaoda Hu, Yixin Zhang, Lei Zhang, Wenling Wu"
+    year: 2026
+    venue: "IACR ePrint 2026/1687"
+    category: "4"
+    subcategory: "LLM-agent"
+    abstract: "Pilot–Sailor 框架：Pilot 提出中间命题与证明计划，Sailor 尝试形式证明，证明助手只把已检查声明加入已验证上下文；用于布尔函数与对称密码的 14 个数学案例。"
+    url: "https://eprint.iacr.org/2026/1687"
+    tags: ["LLM", "theorem proving", "formal verification", "Boolean function", "symmetric cryptography"]
+    status: indexed
+    notes: "为“LLM 提出假设 + 形式化验证门”提供直接范式；平台可把 proof assistant 作为 verifier 后端之一。"
+
+  - slug: arxiv-2606-10692-llm-neural-distinguishers
+    title: "Do LLMs Make Neural Distinguishers Wise?"
+    authors: "arXiv authors"
+    year: 2026
+    venue: "arXiv 2606.10692"
+    category: "4"
+    subcategory: "LLM-agent"
+    abstract: "评估 LLM 在神经区分器设计/分析中的作用，讨论 LLM 生成网络与经典神经区分器的差异、数据泄漏与评估陷阱。"
+    url: "https://arxiv.org/abs/2606.10692"
+    tags: ["LLM", "neural distinguisher", "differential cryptanalysis", "evaluation"]
+    status: indexed
+    notes: "提醒：神经区分器必须用未见密钥/样本复核；平台 distinguisher-eval 的 fresh-key 两半验证正是针对此类风险。"
+
+  - slug: eprint-2025-2161-philox-threefry
+    title: "Attacks and Remedies for Randomness in AI (and with AI): Cryptanalysis of PHILOX and THREEFRY"
+    authors: "Jens Alich, Thomas Eisenbarth, Hosein Hadipour, Stefan Kölbl, Gregor Leander, Felix Mächtle, Yevhen Perehuda, Shahram Rasoolzadeh, Jonas Sander, Cihangir Tezcan"
+    year: 2025
+    venue: "IACR ePrint 2025/2161"
+    category: "1.1"
+    subcategory: "F"
+    abstract: "对 AI 栈常用 PRNG PHILOX/THREEFRY 给出实用/低成本攻击，并首次部分使用 AlphaEvolve 自动发现复杂区分器；同时给出安全替代方案。"
+    url: "https://eprint.iacr.org/2025/2161"
+    tags: ["AlphaEvolve", "LLM", "distinguisher", "PHILOX", "THREEFRY", "PRNG"]
+    status: indexed
+    notes: "LLM 进化式区分器发现的标志性案例；平台可借鉴“生成候选程序 → 统计评分 → 保留/变异”的循环。"
+
+  - slug: arxiv-2505-24621-llm-cryptanalysis-benchmark
+    title: "Benchmarking Large Language Models for Cryptanalysis and Mismatched-Generalization"
+    authors: "Utsav Maskey et al."
+    year: 2025
+    venue: "arXiv 2505.24621"
+    category: "4"
+    subcategory: "LLM-benchmark"
+    abstract: "用多领域明文/密文对评估 LLM 的解密准确率、语义理解与失配泛化，覆盖零样本/少样本/CoT 设置。"
+    url: "https://arxiv.org/abs/2505.24621"
+    tags: ["LLM", "benchmark", "cryptanalysis", "generalization"]
+    status: indexed
+    notes: "与 CryptanalysisBench 互补：更偏文本解密/侧信息，不是形式化安全游戏。"

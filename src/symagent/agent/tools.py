@@ -12,7 +12,7 @@ from typing import Any, Dict, List, Optional
 
 import yaml
 
-from .. import campaign, capabilities, contracts, evidence, frontier, game, graph, kb, kb_extract, memory, plans
+from .. import campaign, capabilities, contracts, distinguisher, evidence, frontier, game, graph, kb, kb_extract, memory, plans
 from ..analysis.registry import run_search
 from ..config import KB_DIR, WORKSPACE_DIR, sandbox_env
 from ..research import context as context_lib
@@ -41,6 +41,34 @@ TOOL_SCHEMAS: List[Dict[str, Any]] = [
                 "type": "object",
                 "properties": {"slug": {"type": "string", "description": "e.g. present, speck, sm4, aes"}},
                 "required": ["slug"],
+            },
+        },
+    },
+    {
+        "type": "function",
+        "function": {
+            "name": "get_method_card",
+            "description": "Get an executable methodology card (applicability, workflow, complexity model, modeling recipe, verifier, pitfalls, tools, papers). Use this before choosing a search method.",
+            "parameters": {
+                "type": "object",
+                "properties": {
+                    "slug": {"type": "string", "description": "e.g. differential, linear, impossible-differential, integral-division-property, key-recovery-stitching"},
+                },
+                "required": ["slug"],
+            },
+        },
+    },
+    {
+        "type": "function",
+        "function": {
+            "name": "list_method_cards",
+            "description": "List method cards, optionally filtered by teacher category A-K or implementation status.",
+            "parameters": {
+                "type": "object",
+                "properties": {
+                    "category": {"type": "string", "description": "A..K"},
+                    "status": {"type": "string", "description": "implemented/partial/reference-only/planned"},
+                },
             },
         },
     },
@@ -258,6 +286,31 @@ TOOL_SCHEMAS: List[Dict[str, Any]] = [
                     "timeout": {"type": "number", "default": 60},
                 },
                 "required": ["rounds"],
+            },
+        },
+    },
+    {
+        "type": "function",
+        "function": {
+            "name": "evaluate_distinguisher",
+            "description": "Statistically evaluate a differential or linear distinguisher with fresh keys and held-out samples. Returns confirmed/candidate_only/no_signal/inconclusive_low_data; use it before claiming a distinguisher works.",
+            "parameters": {
+                "type": "object",
+                "properties": {
+                    "cipher": {"type": "string", "description": "e.g. present, gift, speck, simon"},
+                    "variant": {"type": "string", "description": "e.g. SPECK32/64, SIMON32/64"},
+                    "rounds": {"type": "integer"},
+                    "method": {"type": "string", "enum": ["differential", "linear"], "default": "differential"},
+                    "input_diff": {"type": "string"},
+                    "output_diff": {"type": "string"},
+                    "input_mask": {"type": "string"},
+                    "output_mask": {"type": "string"},
+                    "samples": {"type": "integer", "default": 20000},
+                    "seed": {"type": "integer"},
+                    "key": {"type": "string", "description": "optional fixed key hex"},
+                    "record": {"type": "boolean", "default": False, "description": "record experiment + evidence"},
+                },
+                "required": ["cipher", "method"],
             },
         },
     },
@@ -643,6 +696,16 @@ def execute_tool(name: str, arguments: Dict[str, Any], ctx: ToolContext) -> Dict
     if name == "get_cipher":
         record = kb.get_cipher(ctx.conn, arguments["slug"].lower())
         return {"ok": bool(record), "result": record}
+    if name == "get_method_card":
+        record = kb.get_method(ctx.conn, arguments["slug"].lower())
+        return {"ok": bool(record), "result": record}
+    if name == "list_method_cards":
+        rows = kb.list_methods(
+            ctx.conn,
+            category=arguments.get("category"),
+            status=arguments.get("status"),
+        )
+        return {"ok": True, "result": rows}
     if name == "get_capabilities":
         return {
             "ok": True,
@@ -803,6 +866,46 @@ def execute_tool(name: str, arguments: Dict[str, Any], ctx: ToolContext) -> Dict
             timeout=float(arguments.get("timeout", 60)),
         )
         return {"ok": result.get("status") in ("optimal", "feasible"), "result": result}
+    if name == "evaluate_distinguisher":
+        method = str(arguments.get("method") or "differential").lower()
+        kwargs = {
+            "variant": arguments.get("variant"),
+            "rounds": arguments.get("rounds"),
+            "samples": int(arguments.get("samples", 20000)),
+            "seed": arguments.get("seed"),
+            "key_hex": arguments.get("key"),
+        }
+        if arguments.get("record"):
+            exp = pipeline.run_distinguisher_experiment(
+                ctx.conn, str(arguments["cipher"]), method=method,
+                rounds=arguments.get("rounds"),
+                input_diff=arguments.get("input_diff"),
+                output_diff=arguments.get("output_diff"),
+                input_mask=arguments.get("input_mask"),
+                output_mask=arguments.get("output_mask"),
+                variant=arguments.get("variant"),
+                samples=int(arguments.get("samples", 20000)),
+                seed=arguments.get("seed"),
+                key_hex=arguments.get("key"),
+            )
+            return {"ok": True, "result": {"experiment": exp, "evaluation": exp.get("best_result")}}
+        if method == "differential":
+            result = distinguisher.evaluate_differential(
+                str(arguments["cipher"]),
+                input_diff=str(arguments["input_diff"]),
+                output_diff=str(arguments["output_diff"]),
+                **kwargs,
+            )
+        elif method == "linear":
+            result = distinguisher.evaluate_linear(
+                str(arguments["cipher"]),
+                input_mask=str(arguments["input_mask"]),
+                output_mask=str(arguments["output_mask"]),
+                **kwargs,
+            )
+        else:
+            raise ValueError("method must be differential or linear")
+        return {"ok": True, "result": result}
     if name == "run_experiment":
         exp = pipeline.run_experiment(
             ctx.conn,

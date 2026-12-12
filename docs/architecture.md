@@ -1,5 +1,7 @@
 # 平台架构设计
 
+> 2026-12 更新：本文件保留分层设计说明，但“已实现/计划”清单已落后于当前代码。最新能力、方法卡、统计复核与老师四子库审计见 `README.md`、`docs/platform-optimization-2026-12.md`、`docs/teacher-kb-gaps.md`。
+
 ## 1. 设计目标
 
 SymAgent 要解决的不是“单次跑一个脚本”，而是让对称密码的自动研究**可积累、可复核、可复现**：
@@ -114,6 +116,7 @@ create_experiment
 | `test_vectors` | 官方测试向量 | key/pt/ct、variant、source、verified |
 | `attacks` | 最佳攻击记录 | attack_type、model、distinguisher/rounds、time/data/memory log2、source、verified |
 | `code_templates` | 建模代码与仓库 | category、language、solver、repo_url、path、tags |
+| `method_cards` | 可执行方法论（A–K） | category、attack_type、status、summary、spec_json |
 | `tasks` | 毕设任务看板 | module、category、priority、status、deliverable |
 | `research_memory` | 研究记忆（可检索、可归档） | kind、cipher/method、title/body、status、confidence、source_kind/source_id |
 | `agent_sessions` | 可恢复 LLM 会话 | goal、status、provider/model、tokens、tool_calls、messages_json、summary |

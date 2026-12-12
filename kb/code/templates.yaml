@@ -477,3 +477,83 @@ templates:
     repo_url: "https://github.com/mhgharieb/Bel-T-256"
     path: "scripts/highs_lp_balanced.py"
     tags: ["MILP", "integral", "Bel-T", "HiGHS", "implemented"]
+
+  - slug: autoguess
+    name: Autoguess
+    category: guess-and-determine
+    language: Python
+    solver: "SAT / SMT / MILP / Groebner"
+    description: "自动求最小猜测基（guess-and-determine）与密钥桥接（key bridging），可用于流密码状态恢复和分组密码外围密钥恢复。"
+    repo_url: "https://github.com/hadipourh/autoguess"
+    path: "external/autoguess"
+    tags: ["guess-and-determine", "key bridging", "SAT", "MILP", "SMT", "CP"]
+
+  - slug: splitandcancel
+    name: splitandcancel
+    category: integral
+    language: Python
+    solver: "SAT + ANF kernel"
+    description: "基于 monomial prediction 的 p+q 拆分积分区分器搜索，后缀精确枚举、前缀 SAT 存在性查询，适合长轮数积分。"
+    repo_url: "https://github.com/hadipourh/splitandcancel"
+    path: "external/splitandcancel"
+    tags: ["integral", "monomial prediction", "SAT", "ANF"]
+
+  - slug: universalattacks
+    name: Universal Attacks
+    category: differential-linear
+    language: Python / C++ / CUDA
+    solver: "CP-MILP"
+    description: "把差分-线性区分器搜索与密钥恢复统一建模，含 DLCT 传播、多维区分器和 GPU 密钥恢复实现。"
+    repo_url: "https://github.com/hadipourh/universalattacks"
+    path: "external/universalattacks"
+    tags: ["differential-linear", "DLCT", "key recovery", "CP", "MILP", "GPU"]
+
+  - slug: generic-key-recovery
+    name: Generic key-recovery stitching (ePrint 2024/288)
+    category: key-recovery
+    language: C++
+    solver: "custom graph search"
+    description: "输入算法描述与差分特征，自动选择预猜测密钥/过滤顺序并输出 Time/Data/Memory 复杂度；可把区分器接到外围密钥恢复轮。"
+    repo_url: "https://eprint.iacr.org/2024/288"
+    path: "external/generic-key-recovery"
+    tags: ["key recovery", "differential", "complexity", "automatic stitching"]
+
+  - slug: neural-speck-simon
+    name: Differential-neural cryptanalysis (SPECK/SIMON)
+    category: neural-distinguisher
+    language: Python / PyTorch
+    solver: "GPU"
+    description: "Gohr 风格差分神经区分器与 SPECK32/64、SIMON32/64 密钥恢复的补充代码，含 DDT 对比与密钥排序。"
+    repo_url: "https://github.com/differential-neural-cryptanalysis/speck32_simon32"
+    path: "external/neural-speck-simon"
+    tags: ["neural distinguisher", "SPECK", "SIMON", "key recovery", "PyTorch"]
+
+  - slug: neural-distinguishers-tinyjambu-gift
+    name: Neural Distinguishers on TinyJAMBU/GIFT-64
+    category: neural-distinguisher
+    language: Python / PyTorch
+    solver: "GPU"
+    description: "TinyJAMBU-128 与 GIFT-64 的神经区分器训练/评估代码，可作为轻量级 AEAD 的神经分析基线。"
+    repo_url: "https://github.com/ASC8384/Neural-Distinguishers"
+    path: "external/neural-distinguishers"
+    tags: ["neural distinguisher", "TinyJAMBU", "GIFT-64", "AEAD"]
+
+  - slug: hashclash
+    name: HashClash
+    category: hash-collision
+    language: C++ / Python
+    solver: "custom"
+    description: "MD5/SHA-1 等 Hash 的碰撞、chosen-prefix collision 与差分路径搜索工具，适合做模差分/消息修改闭环。"
+    repo_url: "https://github.com/cr-marcstevens/hashclash"
+    path: "external/hashclash"
+    tags: ["hash", "collision", "MD5", "SHA-1", "message modification"]
+
+  - slug: keccaktools
+    name: KeccakTools
+    category: permutation-analysis
+    language: C++
+    solver: "custom"
+    description: "Keccak/SHA-3 置换的差分、线性、积分与代数分析工具集合，适合海绵结构区分器实验。"
+    repo_url: "https://github.com/KeccakTeam/KeccakTools"
+    path: "external/keccaktools"
+    tags: ["Keccak", "SHA-3", "permutation", "sponge", "distinguisher"]

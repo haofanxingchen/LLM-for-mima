@@ -5,9 +5,19 @@
 | 项目 | 链接 | 用途 |
 | --- | --- | --- |
 | CryptoSMT | <https://github.com/kste/cryptosmt> | SAT/SMT 差分/线性/原像搜索 |
-| CLAASP | <https://github.com/ranea/CLAASP> | 自动生成 MILP/SAT/SMT/CP 模型 |
+| CLAASP | <https://github.com/Crypto-TII/claasp> | 从 DAG 自动生成 MILP/SAT/SMT/CP 模型 |
 | YAARX | <https://github.com/vesselinv/yaarx> | ARX 模加差分分析 |
 | Grain of Salt | <https://github.com/msoos/grain-of-salt> | 流密码 SAT 建模 |
+| sboxU | <https://github.com/lpp-crypto/sboxU> | S 盒/向量布尔函数黑盒分析 |
+| sboxanalyzer | <https://github.com/hadipourh/sboxanalyzer> | DDT/LAT/DLCT/BCT/MPT 约束生成 |
+| zero | <https://github.com/hadipourh/zero> | 不可能差分/零相关/积分 + 密钥恢复 |
+| mpt | <https://github.com/hadipourh/mpt> | monomial prediction 积分区分器 |
+| splitandcancel | <https://github.com/hadipourh/splitandcancel> | p+q 拆分积分区分器 |
+| Boomerang | <https://github.com/hadipourh/Boomerang> | 截断回旋镖 MILP + BCT |
+| Autoguess | <https://github.com/hadipourh/autoguess> | 猜测基/key bridging |
+| Universal Attacks | <https://github.com/hadipourh/universalattacks> | 差分-线性 + 密钥恢复 |
+| Generic key recovery | <https://eprint.iacr.org/2024/288> | 差分特征到外围密钥恢复的自动拼接 |
+| HashClash | <https://github.com/cr-marcstevens/hashclash> | MD5/SHA-1 碰撞与消息修改 |
 | Tools-for-Cryptanalysis | <https://github.com/Deadlyelder/Tools-for-Cryptanalysis> | 工具索引 |
 | PySAT | <https://github.com/pysathq/pysat> | Python SAT/MaxSAT |
 | OR-Tools | <https://github.com/google/or-tools> | MILP/CP |
@@ -45,6 +55,7 @@
 | KryptoPilot | <https://arxiv.org/abs/2601.09129> | 知识增强的 LLM 密码利用智能体 |
 | DKG | <https://eprint.iacr.org/2026/2838> | 双层知识图谱 + LLM 抽取 + 闭环侧信道密钥恢复 |
 | MechCrypto | <https://eprint.iacr.org/2026/3050> | 任务契约 + 类型化 provenance + 独立验证门 |
+| Pilot–Sailor | <https://eprint.iacr.org/2026/1687> | LLM 提命题/证明计划，proof assistant 做验证门 |
 | AlphaEvolve | <https://deepmind.google/blog/alphaevolve-a-gemini-powered-coding-agent-for-designing-advanced-algorithms/> | LLM 进化式编码智能体；ePrint 2025/2161 用于 PHILOX/THREEFRY 区分器 |
 | ACTS | <https://arxiv.org/abs/2609.26893> | LLM 密码识别基准 |
 | The AI Scientist | <https://github.com/SakanaAI/AI-Scientist> | 端到端自动科研流水线 |

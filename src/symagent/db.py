@@ -133,6 +133,24 @@ CREATE TABLE IF NOT EXISTS code_templates (
     tags TEXT
 );
 
+-- Method cards: executable methodology knowledge (teacher sub-library 1).
+-- The full card is kept in spec_json so the schema can evolve without a
+-- migration for every new field.
+CREATE TABLE IF NOT EXISTS method_cards (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    slug TEXT UNIQUE NOT NULL,
+    name TEXT NOT NULL,
+    name_zh TEXT,
+    name_en TEXT,
+    category TEXT,
+    attack_type TEXT,
+    status TEXT,
+    summary TEXT,
+    spec_json TEXT,
+    source TEXT,
+    created_at TEXT DEFAULT CURRENT_TIMESTAMP
+);
+
 CREATE TABLE IF NOT EXISTS experiments (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     slug TEXT UNIQUE NOT NULL,
@@ -284,6 +302,7 @@ CREATE INDEX IF NOT EXISTS idx_attacks_year ON attacks(year);
 CREATE INDEX IF NOT EXISTS idx_cipher_variants_cipher ON cipher_variants(cipher_slug);
 CREATE INDEX IF NOT EXISTS idx_components_cipher ON components(cipher_slug);
 CREATE INDEX IF NOT EXISTS idx_test_vectors_cipher ON test_vectors(cipher_slug);
+CREATE INDEX IF NOT EXISTS idx_method_cards_category ON method_cards(category, status);
 CREATE INDEX IF NOT EXISTS idx_papers_category ON papers(category, subcategory);
 CREATE INDEX IF NOT EXISTS idx_papers_year ON papers(year);
 CREATE INDEX IF NOT EXISTS idx_papers_url ON papers(url);

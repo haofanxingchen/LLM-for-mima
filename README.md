@@ -31,7 +31,11 @@
 | 组件结构检查 | ✅ | `symagent component-check`：检查 S 盒/置换/常数表，计算 DDT/LAT/非线性度，输出 `docs/component-check.md` |
 | 参考实现基线实验 | ✅ | `symagent verify --record`：为每个算法记录 `vector-verify` 实验，与密码分析实验区分 |
 | Datasette 探索 | ✅ | `symagent datasette`，SQLite Web UI/API、facets、CSV 导出 |
-| 参考实现 | ✅ | 42/43 算法、119 组测试向量全部通过；AES、DES、SM4、SPECK、SIMON、PRESENT、GIFT-64、TEA、XTEA、Hash/XOF 及全部轻量级目标 |
+| 参考实现 | ✅ | 43/43 算法、119 组测试向量全部通过；AES、DES、SM4、SPECK、SIMON、PRESENT、GIFT-64、TEA、XTEA、Hash/XOF 及全部轻量级目标 |
+| 方法卡知识层 | ✅ | `kb/methods/method-cards.yaml`：19 张 A–K 方法卡；接入 SQLite/FTS、`context`、agent、Web 与 `symagent method-cards` |
+| 统计区分器复核 | ✅ | `symagent distinguisher-eval`：差分/线性 fresh-key 两半验证、置信区间/p 值/数据复杂度；`--record` 写入实验/证据 |
+| 闭环发现 | ✅ | `symagent discover`：搜索 trail → 独立模型复核 → 统计确认，生成两份关联实验与 discovery 报告 |
+| 老师四子库审计 | ✅ | `symagent teacher-audit`：A–K、算法字段、攻击字段、可执行覆盖，生成 `docs/teacher-kb-gaps.md` |
 | 自动搜索 | ✅ | PRESENT 差分 SAT/CP-SAT/SMT/MILP + 线性 CP-SAT；GIFT-64 差分/线性 CP-SAT；SIMON active-AND 差分；SM4 DDT+线性层差分与 5 轮聚类下界；SPECK 模加差分 DP + beam search |
 | 独立复核 | ✅ | 对求解器输出重新计算 DDT/LAT 概率、pLayer 与模加概率，避免只信模型 |
 | 实验流水线 | ✅ | 逐轮搜索、路径 JSON、Markdown 报告、基准对比、事件日志；research/hull/sample 都可入库并按配置重放 |
@@ -62,9 +66,9 @@
 | Hash 碰撞/原像 | ⬜ | 模差分路径 + 消息修改，后续 MitM |
 | 密钥恢复自动化 | ⬜ | 区分器外围拼接与复杂度核算 |
 
-**当前知识库规模**：42 个算法档案、44 条标准/规范、276 条文献/来源、181 条结构化攻击记录（128 条已核验，42/43 算法至少 1 条）、61 个算法组件、28 个 S 盒条目、119 组测试向量（全部通过校验）、47 个代码/工具模板、122 项任务、103 个实验（含 42 个 vector-verify 基线）；另含 59 条活跃研究记忆、5 条抽取提升记录（1 条全文本核验 + 4 条摘要级）、5 条已标记为 attacks 重复的候选。
+**当前知识库规模**：43 个算法档案、45 条标准/规范、301 条文献/来源（2024+ 130 条）、181 条结构化攻击记录（136 条已核验，43/43 算法至少 1 条）、62 个算法组件、28 个 S 盒条目、119 组测试向量（全部通过校验）、56 个代码/工具模板、19 张方法卡、122 项任务、114 个实验（含 43 个 vector-verify 基线与统计复核实验）；另含 73 条活跃研究记忆、5 条抽取提升记录（1 条全文本核验 + 4 条摘要级）、5 条已标记为 attacks 重复的候选。
 攻击记录覆盖 AES、PRESENT、GIFT、SKINNY、SIMON、SPECK、SM4、DES、LEA、HIGHT、CHAM、TWINE、CLEFIA、Camellia、LBlock、Piccolo、WARP、CRAFT、Trivium、Grain、ZUC、ChaCha20、Salsa20、Ascon、MD5/SHA-1/SHA-256/SM3/SHA3。
-汇总报告：`docs/benchmark-report.md`；核验日志：`docs/verification-log.md`；标准清单：`docs/standards.md`；S 盒报告：`docs/sbox-report.md`；测试向量清单：`docs/test-vectors.md`；计划覆盖对照：`docs/plan-coverage.md`；求解后端对比：`docs/engine-comparison.md`；线性搜索：`docs/linear-search.md`；文献更新：`docs/kb-update.md`；文献覆盖：`docs/kb-coverage.md`；数据库审计：`docs/db-audit.md`；验证覆盖：`docs/validation.md`；KB 完整性：`docs/kb-report.md`；组件检查：`docs/component-check.md`；老师任务覆盖：`docs/teacher-kb-coverage.md`；SHA-3 全文状态：`docs/sha3-verification.md`；LLM 研究核心：`docs/llm-research-core.md`；知识图谱：`docs/knowledge-graph.md`、`docs/knowledge-graph-snapshot.md`、`docs/research-gaps.md`；研究上下文：`docs/research-context.md`；研究记忆：`docs/research-memory.md`；声明契约：`docs/claim-contracts.md`；文献抽取：`docs/kb-extraction.md`；评分卡：`docs/scorecard.md`；Agent 会话：`docs/agent-sessions.md`；Agent 评测：`docs/agent-evaluation.md`、`docs/agent-eval-offline.md`、`docs/agent-eval-live.md`、`docs/agent-eval-blind.md`、`docs/agent-eval-all.md`；Agent 消融：`docs/agent-ablation.md`、`docs/agent-ablation-pilot.md`、`docs/agent-ablation-matrix.md`、`docs/agent-ablation-repeat3.md`、`docs/agent-ablation-full3.md`；安全游戏：`docs/differential-game.md`、`docs/game-controller-docker.md`；最新方向雷达：`docs/frontier.md`、`docs/frontier-notes.md`；跨方向假设：`docs/exploration-plan.md`；自主循环：`docs/autonomy-log.md`、`docs/autonomy-worker.md`；GIFT 分析：`docs/gift-analysis.md`；SIMON 差分：`docs/simon-analysis.md`；SM4 差分：`docs/sm4-analysis.md`；聚类估计：`docs/clustering.md`；GPU：`docs/gpu.md`；LLM 提供商：`docs/llm-provider.md`；计划/证据：`docs/plans-evidence.md`；实验汇总：`docs/experiments-summary.md`；新颖性风险：`docs/novelty.md`；LLM campaign：`docs/campaigns.md`；审稿：`docs/review.md`；成果边界：`docs/results-summary.md`；生成脚本：`scripts/build_benchmarks.py`；原始索引：`data/external/cryptarena/`。
+汇总报告：`docs/benchmark-report.md`；核验日志：`docs/verification-log.md`；标准清单：`docs/standards.md`；S 盒报告：`docs/sbox-report.md`；测试向量清单：`docs/test-vectors.md`；计划覆盖对照：`docs/plan-coverage.md`；求解后端对比：`docs/engine-comparison.md`；线性搜索：`docs/linear-search.md`；文献更新：`docs/kb-update.md`；文献覆盖：`docs/kb-coverage.md`；数据库审计：`docs/db-audit.md`；验证覆盖：`docs/validation.md`；KB 完整性：`docs/kb-report.md`；组件检查：`docs/component-check.md`；老师任务覆盖：`docs/teacher-kb-coverage.md`；SHA-3 全文状态：`docs/sha3-verification.md`；LLM 研究核心：`docs/llm-research-core.md`；知识图谱：`docs/knowledge-graph.md`、`docs/knowledge-graph-snapshot.md`、`docs/research-gaps.md`；研究上下文：`docs/research-context.md`；研究记忆：`docs/research-memory.md`；声明契约：`docs/claim-contracts.md`；文献抽取：`docs/kb-extraction.md`；评分卡：`docs/scorecard.md`；Agent 会话：`docs/agent-sessions.md`；Agent 评测：`docs/agent-evaluation.md`、`docs/agent-eval-offline.md`、`docs/agent-eval-live.md`、`docs/agent-eval-blind.md`、`docs/agent-eval-all.md`；Agent 消融：`docs/agent-ablation.md`、`docs/agent-ablation-pilot.md`、`docs/agent-ablation-matrix.md`、`docs/agent-ablation-repeat3.md`、`docs/agent-ablation-full3.md`；安全游戏：`docs/differential-game.md`、`docs/game-controller-docker.md`；最新方向雷达：`docs/frontier.md`、`docs/frontier-notes.md`；跨方向假设：`docs/exploration-plan.md`；自主循环：`docs/autonomy-log.md`、`docs/autonomy-worker.md`；GIFT 分析：`docs/gift-analysis.md`；SIMON 差分：`docs/simon-analysis.md`；SM4 差分：`docs/sm4-analysis.md`；聚类估计：`docs/clustering.md`；GPU：`docs/gpu.md`；LLM 提供商：`docs/llm-provider.md`；计划/证据：`docs/plans-evidence.md`；实验汇总：`docs/experiments-summary.md`；新颖性风险：`docs/novelty.md`；LLM campaign：`docs/campaigns.md`；审稿：`docs/review.md`；成果边界：`docs/results-summary.md`；生成脚本：`scripts/build_benchmarks.py`；原始索引：`data/external/cryptarena/`；平台优化方案：`docs/platform-optimization-2026-12.md`；老师四子库严格审计：`docs/teacher-kb-gaps.md`；方法卡说明：`docs/method-cards.md`。
 
 ### 最新攻击记录速览（节选）
 
@@ -193,6 +197,15 @@ symagent standards --algorithm SM4       # 查看算法对应的标准/规范
 symagent sbox                            # 查看 S 盒 DU/LAT/逆表属性
 symagent cipher present                  # 查看一个算法的结构化档案
 symagent benchmarks --cipher present     # 查看某算法的最佳攻击基准
+symagent method-cards                    # 列出 19 张 A–K 方法卡
+symagent method-cards --slug differential --json
+symagent teacher-audit --out docs/teacher-kb-gaps.md  # 老师四子库严格覆盖审计
+symagent distinguisher-eval --cipher present --rounds 1 --method differential \
+  --input-diff 0b00000000000000 --output-diff 4000000000000000 --samples 20000
+symagent distinguisher-eval --cipher present --rounds 1 --method linear \
+  --input-mask 00b0000000000000 --output-mask 2000000000000000 --samples 20000 --record
+symagent discover --cipher present --method differential --max-rounds 2 --samples 20000
+                                          # 搜索 trail → 独立复核 → fresh-key 统计确认
 symagent find "PRESENT linear"           # FTS5 全文检索知识库
 symagent validate                        # 检查知识库数据质量
 symagent kb-report --out docs/kb-report.md  # 字段完整性/维护视图
@@ -296,7 +309,9 @@ symagent/
 | 层 | 模块 | 作用 |
 | --- | --- | --- |
 | 知识组织 | `graph.py` | 算法/文献/攻击/标准/实验/计划/假设/能力 + provenance 边；缺口雷达 |
-| 知识加载 | `research/context.py` | 预算受限知识包：档案、已验证基准、缺口、记忆、文献、标准、契约 |
+| 方法知识 | `kb/methods/` + `method_cards` | 19 张可执行方法卡：适用条件、复杂度、建模、复核、陷阱、工具、论文 |
+| 知识加载 | `research/context.py` | 预算受限知识包：档案、方法卡、已验证基准、缺口、记忆、文献、标准、契约 |
+| 统计复核 | `distinguisher.py` | 差分/线性 fresh-key 两半验证；confirmed/candidate/inconclusive；可写入实验/证据 |
 | 经验复用 | `memory.py` | 从实验/计划/reflection 提炼 result/lesson/decision |
 | 声明边界 | `contracts.py` | 独立复核、证据、基准、novelty、复现、越界文本检查 |
 | 知识增长 | `kb_extract.py` | 摘要→攻击记录候选→人工核验，永不自动 verified |
@@ -305,15 +320,15 @@ symagent/
 工作流：
 
 ```text
-用户目标 → get_research_context + get_research_memory
-        → campaign/plan → 求解器 → 独立复核 → 实验/报告
-        → contract-check → novelty/review → reflection
+用户目标 → get_research_context + get_method_card + get_research_memory
+        → campaign/plan → 求解器 → 独立模型复核 → 统计复核（fresh-key）
+        → 实验/报告 → contract-check → novelty/review → reflection
         → memory-sync → 下一步
 ```
 
 详见 [`docs/llm-research-core.md`](docs/llm-research-core.md)、[`docs/knowledge-graph.md`](docs/knowledge-graph.md)、[`docs/research-context.md`](docs/research-context.md)、[`docs/research-memory.md`](docs/research-memory.md)、[`docs/claim-contracts.md`](docs/claim-contracts.md)、[`docs/kb-extraction.md`](docs/kb-extraction.md)。
 
-平台工程评测：`symagent scorecard --out docs/scorecard.md`，当前总分 91.75/100（KB、证据、广度、LLM 核心四维；具体分项见报告）。这是就绪度，不是安全性指标；广度含 vector-verify 基线，证据维度只统计密码分析实验。
+平台工程评测：`symagent scorecard --out docs/scorecard.md`，当前总分 91.67/100（KB、证据、广度、LLM 核心四维；具体分项见报告）。这是就绪度，不是安全性指标；广度含 vector-verify 基线，证据维度只统计密码分析实验。
 
 ## 6. 知识库怎么加
 
@@ -388,6 +403,11 @@ symagent agent --goal "先查 PRESENT 的已知差分记录，再决定是否跑
 - **DKG** — 双层知识图谱 + LLM 抽取 + 闭环分析：<https://eprint.iacr.org/2026/2838>
 - **MechCrypto** — 任务契约 + 类型化 provenance + 独立验证门：<https://eprint.iacr.org/2026/3050>
 - **CryptanalysisBench** — 安全游戏 + 自动验证的 LLM 密码分析基准：<https://arxiv.org/abs/2607.18538>
+- **KryptoPilot** — 细粒度知识增强 + 持久 workspace + 成本路由：<https://arxiv.org/abs/2601.09129>
+- **Pilot–Sailor** — LLM 提命题/证明计划 + proof assistant 验证门：<https://eprint.iacr.org/2026/1687>
+- **AlphaEvolve / PHILOX–THREEFRY** — LLM 进化式区分器发现：<https://eprint.iacr.org/2025/2161>
+- **zero / mpt / splitandcancel / Boomerang / Autoguess** — 积分、回旋镖、MitM/猜测基自动化工具
+- **Generic key recovery (ePrint 2024/288)** — 区分器到外围密钥恢复的自动拼接与复杂度核算
 - **OpenCode / Codex CLI** — 工具调用型编码智能体的交互与沙箱设计参考
 - **The AI Scientist / Agent Laboratory** — 自动科研流水线与 human-in-the-loop 设计参考
 

@@ -11,7 +11,15 @@ cipher:
   verified: true
   description: 韩国轻量级 ARX 分组密码，64/128 比特参数版本。当前参考实现验证原始 80/80/96 轮版本；2019 修订版轮数提高到 88/112/120，测试向量不同。
   spec:
-    note: 原始轮数 CHAM-64/128=80、CHAM-128/128=80、CHAM-128/256=96；2019 修订版为 88/112/120。当前向量对应原始版。
+    state: 4 个 w 比特字（w=16 对应 64 比特块，w=32 对应 128 比特块）；小端序打包
+    round_function:
+    - even i: new = rol_w(((x0 ^ i) + (rol_w(x1,1) ^ rk[i mod 2n])) mod 2^w, 8)
+    - odd i: new = rol_w(((x0 ^ i) + (rol_w(x1,8) ^ rk[i mod 2n])) mod 2^w, 1)
+    - 分支旋转：[x0,x1,x2,x3] ← [x1,x2,x3,new]
+    key_schedule: n 个密钥字；rk[i] = k[i] ^ rol_w(k[i],1) ^ rol_w(k[i],8)；rk[(i+n) ^ 1] = k[i] ^ rol_w(k[i],1) ^ rol_w(k[i],11)
+    round_constants: 轮常数 i 直接异或到 x0；无独立 RC 表
+    rounds_note: 原始 CHAM-64/128=80、CHAM-128/128=80、CHAM-128/256=96；2019 修订版 88/112/120。当前向量对应原始版。
+    implementation_note: 参考实现同时保留原始轮数与 2019 修订版说明，避免把两版测试向量混用。
 variants:
 - name: CHAM-64/128
   block_bits: 64

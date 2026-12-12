@@ -18,6 +18,8 @@ cipher:
     - 'ShiftRows: 第一行不移、其余行按 1/2/3 格循环移位'
     - 'MixColumns: 每列左乘二进制矩阵'
     key_schedule_note: tweak 与密钥按 16 比特字交替注入；详见 CRYPTO 2016 论文
+    round_constants: 6 比特 LFSR 生成轮常数，按 AddConstants 规则注入到状态前两行/列；具体表见 CRYPTO 2016 论文
+    linear_layer: ShiftRows（第 0 行不移，第 1/2/3 行循环移 1/2/3 格）+ MixColumns（每列左乘二进制矩阵）
     rounds_note: SKINNY-64/64=32, 64/128=36, 128/128=40, 128/256=48, 128/384=56
     implementation_note: 当前参考实现覆盖 64/64、64/128、64/192、128/128、128/256；128/384 仅登记设计参数。
 variants:

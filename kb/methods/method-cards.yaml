@@ -1,0 +1,809 @@
+# 对称密码分析方法卡（Method Cards）
+#
+# 目的：把老师任务分解中的 A–K 类方法，从“论文标题列表”提升为智能体可直接
+# 执行的“方法知识”：适用条件、复杂度口径、建模变量、独立复核、常见陷阱、
+# 代码工具和代表论文。
+#
+# 约定：
+# - 这里只写方法层面的通用知识，不写未经核验的具体攻击数值；
+# - 具体算法的最佳轮数/复杂度仍以 kb/benchmarks/*.yaml 的 verified 记录为准；
+# - status 表示平台实现程度，不代表该方法在某个算法上一定有效。
+methods:
+  - slug: differential
+    name_zh: 经典差分分析
+    name_en: Differential cryptanalysis
+    teacher_category: A
+    attack_type: differential
+    status: implemented
+    applicable:
+      primitives: [block-cipher, permutation, compression-function]
+      structures: [SPN, Feistel, ARX, sponge-permutation]
+      key_models: [single-key, related-key]
+      access_models: [CPA, KPA]
+    idea: >-
+      寻找输入差分 Δin 经过 r 轮后以显著高于随机置换的概率传播到输出差分 Δout。
+      单条特征的概率是各轮转移概率的乘积；区分器质量通常用概率 p、数据量约 c/p、
+      以及有效密钥比特数衡量。差分特征是后续密钥恢复、聚类和回旋镖的基础。
+    workflow:
+      - 选择活跃 S 盒/字的位置与目标轮数，固定或半固定输入输出端点。
+      - 用 DDT 或模加差分概率为每个非线性组件建立转移约束。
+      - 用线性层/比特置换传播等式连接各轮状态。
+      - 以概率对数（或活跃 S 盒数）为目标函数求最优/可行特征。
+      - 独立重算每轮 DDT 概率、线性层映射和总概率，再做统计抽样确认。
+    complexity: >-
+      特征概率 p = ∏ p_i，通常记录 log2(p)。区分器数据量约为 c/p（c 取决于
+      期望的正确对数量与信噪比）；密钥恢复还要乘以猜测密钥空间和过滤概率。
+      不要把“找到一条高概率特征”直接等同于“完成密钥恢复”。
+    modeling:
+      variables: [每轮状态差分, 每个 S 盒的输入/输出差分, 活跃标记]
+      constraints: [DDT 允许转移, 线性层比特/字映射, 轮密钥加不改变差分]
+      objective: [最小化 -log2(p), 最小化活跃 S 盒数, 固定端点可行性]
+      engines: [SAT, MaxSAT, SMT, MILP, CP-SAT]
+    verification:
+      independent: 逐轮检查 DDT 表项、线性层映射、总概率乘积和活跃组件计数。
+      statistical: 用独立密钥和新鲜明文对估计命中率，给出置信区间与随机基线对比。
+      pitfalls:
+        - 把单条特征概率当成差分（differential）概率，忽略聚类效应。
+        - 轮数/端点定义与文献不一致，导致“多一轮”的假突破。
+        - 只信求解器目标值，不重算 DDT 和线性层。
+        - 用训练数据调参后又用同一批数据宣称区分成功。
+    tools: [cryptosmt, claasp, cascada, sand-trail-search, pysat, ortools]
+    papers:
+      - Biham–Shamir, Differential Cryptanalysis of DES-like Cryptosystems, CRYPTO 1990
+      - Knudsen, Truncated and Higher Order Differentials, FSE 1994
+      - Biryukov–Nikolić, Rotational Cryptanalysis of ARX, FSE 2010
+    related: [truncated-differential, impossible-differential, rotational-xor, differential-linear, boomerang-rectangle]
+    platform_gap: PRESENT/GIFT/SIMON/SM4 已可执行；AES/ARX 的精确 SAT/MILP 模型仍待补。
+
+  - slug: truncated-differential
+    name_zh: 截断差分分析
+    name_en: Truncated differential cryptanalysis
+    category_note: A 类的变体
+    teacher_category: A
+    attack_type: truncated-differential
+    status: partial
+    applicable:
+      primitives: [block-cipher, permutation]
+      structures: [SPN, Feistel, ARX]
+      key_models: [single-key]
+      access_models: [CPA]
+    idea: >-
+      不固定完整的输出差分，只约束哪些比特/字必须为零、哪些可以为任意非零值。
+      截断差分可以覆盖大量具体差分，适合搜索长轮数结构；代价是概率/数据量估计
+      更复杂，必须用聚类或抽样验证。
+    workflow:
+      - 定义“零/非零/任意”的截断模式，而不是单个位串。
+      - 用 SAT/MILP/CP 建模截断传播，目标是最小活跃组件或最大轮数。
+      - 对得到的模式枚举/抽样具体差分，估计实际差分概率。
+      - 与完整差分特征比较，确认截断没有把不可达分支算进去。
+    complexity: >-
+      单个截断模式对应一族具体差分；其概率不是简单乘积，需要聚类下界或
+      Monte Carlo 估计。数据复杂度通常按族内最强具体差分或聚类概率计算。
+    modeling:
+      variables: [每个比特/字的截断状态, 活跃标记]
+      constraints: [零值传播, 非线性组件的截断转移, 线性层映射]
+      objective: [最小活跃组件, 最大轮数, 固定端点]
+      engines: [SAT, MILP, CP-SAT]
+    verification:
+      independent: 从截断模式中抽取具体差分，重算概率并检查是否可达。
+      statistical: 对具体差分做抽样，确认命中率与估计同阶。
+      pitfalls:
+        - 把“存在非零分支”误当成“高概率分支”。
+        - 截断模式过于宽松，导致数据复杂度被低估。
+    tools: [cryptosmt, claasp, sand-trail-search]
+    papers:
+      - Knudsen, Truncated and Higher Order Differentials, FSE 1994
+    related: [differential, integral-division-property]
+    platform_gap: 目前只有单条差分特征，截断模式搜索尚未产品化。
+
+  - slug: impossible-differential
+    name_zh: 不可能差分分析
+    name_en: Impossible differential cryptanalysis
+    teacher_category: A
+    attack_type: impossible-differential
+    status: partial
+    applicable:
+      primitives: [block-cipher]
+      structures: [SPN, Feistel, ARX]
+      key_models: [single-key, related-key]
+      access_models: [CPA]
+    idea: >-
+      寻找概率严格为 0 的差分传播（Δin 不可能到 Δout）。把不可能差分放在中间，
+      在外围猜密钥并过滤候选对；正确密钥不会产生该差分，错误密钥会以一定概率
+      被淘汰。核心是“缺失的差分”而不是高概率差分。
+    workflow:
+      - 用 miss-in-the-middle 或约束求解构造上下两段必然矛盾的特征。
+      - 记录区分器轮数、输入/输出差分、矛盾位置。
+      - 在外围添加密钥恢复轮，计算预猜测密钥、过滤概率和候选密钥数。
+      - 用独立实现验证该差分确实不可达（小规模穷举或 SAT 证明）。
+    complexity: >-
+      数据量取决于区分器概率为 0 的结构数量与外围过滤；时间复杂度约为
+      候选对数量 × 2^{|k_guess|} × 过滤轮代价。记忆复杂度常由候选对表决定。
+    modeling:
+      variables: [上下两段状态差分, 矛盾约束]
+      constraints: [DDT 零转移, 线性层映射, 中间状态矛盾]
+      objective: [最大化区分器轮数, 最小化外围猜测]
+      engines: [SAT, SMT, MILP, CP-SAT]
+    verification:
+      independent: 用 SAT/穷举证明中间差分不可达；重算外围过滤概率。
+      statistical: 不可能差分不适合用“命中率”验证，应验证零可达性和密钥排序。
+      pitfalls:
+        - 把“求解器未找到”当成“证明不存在”。
+        - 忽略密钥编排导致的额外约束。
+        - 外围密钥恢复的过滤概率算错，导致复杂度虚低。
+    tools: [zero-cp, claasp, impossible-key-recovery, cryptosmt]
+    papers:
+      - Biham–Biryukov–Shamir, Miss in the Middle Attacks on IDEA and Khufu, FSE 1999
+      - Derbez–Fouque, Automatic Search of Meet-in-the-Middle and Impossible Differential Attacks, CRYPTO 2016
+    related: [differential, meet-in-the-middle, key-recovery-stitching]
+    platform_gap: 有模板与基准记录，但平台内尚无 impossible-differential 搜索器。
+
+  - slug: rotational-xor
+    name_zh: 旋转异或差分分析
+    name_en: Rotational-XOR cryptanalysis
+    teacher_category: A
+    attack_type: rotational-xor
+    status: reference-only
+    applicable:
+      primitives: [block-cipher, hash, stream-cipher]
+      structures: [ARX]
+      key_models: [single-key, related-key]
+      access_models: [CPA, KPA]
+    idea: >-
+      利用 ARX 结构在循环移位下的兼容性：若 (P, P') 满足 P' = rot(P, r)，
+      则经过若干轮后密文也倾向于保持旋转关系。模加会以一定概率破坏该关系，
+      需要计算旋转差分概率并用实验确认。
+    workflow:
+      - 选择旋转量 r 和输入对构造方式。
+      - 逐轮计算模加、异或、移位的旋转传播概率。
+      - 用 SAT/SMT 或精确 DP 搜索高概率旋转特征。
+      - 在真实实现上抽样验证旋转对的偏差。
+    complexity: >-
+      概率通常按每轮模加破坏概率相乘；数据量约为 1/p。相关密钥版本还要
+      把密钥旋转关系纳入模型。
+    modeling:
+      variables: [旋转量, 每轮状态, 模加进位]
+      constraints: [旋转等变, 模加差分概率, 密钥旋转关系]
+      objective: [最大化轮数, 最小化概率损失]
+      engines: [SMT, CP-SAT, custom DP]
+    verification:
+      independent: 重算每轮旋转关系与模加概率；检查密钥/常数是否破坏对称性。
+      statistical: 抽样估计旋转对命中率，并与随机基线比较。
+      pitfalls:
+        - 忽略轮常数对旋转对称性的破坏。
+        - 把旋转差分概率与普通异或差分概率混用。
+    tools: [yaarx, claasp, cascada]
+    papers:
+      - Khovratovich–Nikolić, Rotational Cryptanalysis of ARX, FSE 2010
+      - Alich et al., Cryptanalysis of PHILOX and THREEFRY, ePrint 2025/2161
+    related: [differential, neural-distinguisher]
+    platform_gap: 目前只有思路与文献，尚无旋转差分搜索器。
+
+  - slug: linear
+    name_zh: 线性分析
+    name_en: Linear cryptanalysis
+    teacher_category: B
+    attack_type: linear
+    status: implemented
+    applicable:
+      primitives: [block-cipher, permutation, compression-function]
+      structures: [SPN, Feistel, ARX, sponge-permutation]
+      key_models: [single-key, related-key]
+      access_models: [KPA, CPA]
+    idea: >-
+      寻找输入掩码 α、输出掩码 β，使得明文/密文的线性组合与随机猜测相比具有
+      非零相关性。单条线性特征的相关性 c 是各轮 LAT 相关性的乘积；数据量约
+      1/c^2。线性壳/多维线性把多条特征合并，通常比单条特征更强。
+    workflow:
+      - 选择输入/输出掩码和轮数，用 LAT 建立 S 盒线性转移约束。
+      - 用线性层转置映射连接各轮掩码。
+      - 以最大化 |c|（或最小化重量）为目标求解。
+      - 独立重算 LAT 符号与相关性乘积，并用抽样估计偏差。
+    complexity: >-
+      相关性 c = ∏ c_i，偏差 ε = c/2；数据量约为 1/c^2。密钥恢复还要考虑
+      掩码中涉及的密钥比特与部分解密代价。
+    modeling:
+      variables: [每轮状态掩码, S 盒输入/输出掩码, 活跃标记]
+      constraints: [LAT 允许转移, 线性层转置映射, 轮密钥加影响]
+      objective: [最大化 |相关性|, 最小化活跃 S 盒, 固定端点]
+      engines: [SAT, SMT, MILP, CP-SAT]
+    verification:
+      independent: 重算 LAT 表项、符号、相关性乘积和线性层映射。
+      statistical: 抽样计算线性组合的偏差/相关性，给出置信区间和随机基线。
+      pitfalls:
+        - 把偏差 ε 当成相关性 c。
+        - 忽略 LAT 符号，导致相关性方向错误。
+        - 单特征相关性与线性壳聚类混淆。
+    tools: [cryptosmt, claasp, sand-trail-search, ortools]
+    papers:
+      - Matsui, Linear Cryptanalysis Method for DES Cipher, EUROCRYPT 1993
+      - Nyberg, Linear Approximation of Block Ciphers, EUROCRYPT 1994
+      - Bogdanov–Rijmen, Zero-Correlation Linear Cryptanalysis, ePrint 2011/123
+    related: [zero-correlation-linear, differential-linear, linear-hull]
+    platform_gap: PRESENT/GIFT 已实现；更多 SPN/ARX 算法的线性模型待接。
+
+  - slug: zero-correlation-linear
+    name_zh: 零相关线性分析
+    name_en: Zero-correlation linear cryptanalysis
+    teacher_category: B
+    attack_type: zero-correlation-linear
+    status: reference-only
+    applicable:
+      primitives: [block-cipher, permutation]
+      structures: [SPN, Feistel, ARX]
+      key_models: [single-key, related-key]
+      access_models: [KPA]
+    idea: >-
+      寻找相关性严格为 0 的线性掩码对。与不可能差分类似，零相关区分器利用
+      “缺失的相关性”，在外围做密钥恢复时用零相关性质过滤错误密钥。
+    workflow:
+      - 用线性层与 S 盒的零相关传播规则搜索长轮数零相关掩码。
+      - 记录掩码、轮数和零相关证明/约束。
+      - 在外围拼接密钥恢复轮，计算过滤概率与候选密钥。
+      - 用独立实现验证零相关性质。
+    complexity: >-
+      数据量取决于零相关空间维数与外围过滤；时间由候选密钥和部分解密代价
+      决定。零相关本身不提供“偏差大小”，不能套用 1/c^2 公式。
+    modeling:
+      variables: [每轮掩码, 零相关约束]
+      constraints: [LAT 零转移, 线性层映射, 中间矛盾]
+      objective: [最大化零相关轮数, 最小化外围猜测]
+      engines: [SAT, MILP, CP-SAT]
+    verification:
+      independent: 用 SAT/穷举验证零相关；重算外围过滤。
+      statistical: 零相关不宜用偏差显著性验证，应验证零空间/密钥排序。
+      pitfalls:
+        - 把“小相关性”当成“零相关”。
+        - 忽略密钥编排对零相关空间的影响。
+    tools: [zero-cp, claasp, cryptosmt]
+    papers:
+      - Bogdanov–Rijmen, Linear Hulls with Correlation Zero, DCC 2014
+      - Sun–Wang–Wang, Key-Recovery Attacks on CRAFT and WARP, ePrint 2022/997
+    related: [linear, impossible-differential, key-recovery-stitching]
+    platform_gap: 尚无零相关搜索器；KB 有攻击记录与论文。
+
+  - slug: differential-linear
+    name_zh: 差分-线性分析
+    name_en: Differential-linear cryptanalysis
+    teacher_category: C
+    attack_type: differential-linear
+    status: partial
+    applicable:
+      primitives: [block-cipher, permutation, stream-cipher]
+      structures: [SPN, Feistel, ARX]
+      key_models: [single-key, related-key]
+      access_models: [CPA, KPA]
+    idea: >-
+      把轮数拆成前后两段：前段用高概率差分把状态限制到一个子空间，后段用
+      线性掩码利用该子空间上的偏差。关键是 DLCT（差分-线性连接表）精确计算
+      差分输入到线性输出的相关性。
+    workflow:
+      - 选择分段点、前段差分和后段线性掩码。
+      - 用 DLCT 或实验估计连接层相关性。
+      - 组合前段差分概率与后段线性偏差，估计总区分器优势。
+      - 在外围拼接密钥恢复并独立复核。
+    complexity: >-
+      总偏差不是简单的差分概率乘线性相关性；DLCT 给出条件相关性，需对差分
+      分布加权。数据量通常按总优势的平方倒数估计。
+    modeling:
+      variables: [前段差分状态, 后段线性掩码, 连接层差分]
+      constraints: [DDT, LAT, DLCT, 线性层映射]
+      objective: [最大化总优势, 最大化轮数]
+      engines: [SAT, SMT, MILP, CP-SAT]
+    verification:
+      independent: 重算 DLCT 条件相关性、差分分布权重和线性层映射。
+      statistical: 抽样估计差分条件下的线性偏差，并与随机基线比较。
+      pitfalls:
+        - 直接把差分概率与线性相关性相乘。
+        - 忽略差分分布中多个输出差分的贡献。
+        - 分段点选择导致连接层不可计算。
+    tools: [claasp, cryptosmt, sboxanalyzer]
+    papers:
+      - Langford–Hellman, Differential-Linear Cryptanalysis, CRYPTO 1994
+      - Bar-On et al., The DLCT and Its Applications, CRYPTO 2019
+      - Blondeau–Leander–Nyberg, Differential-Linear Cryptanalysis Revisited, JoC 2017
+    related: [differential, linear, neural-distinguisher]
+    platform_gap: 平台有基准记录，但无 DLCT 搜索器。
+
+  - slug: boomerang-rectangle
+    name_zh: 回旋镖与矩形攻击
+    name_en: Boomerang and rectangle attacks
+    teacher_category: D
+    attack_type: boomerang
+    status: partial
+    applicable:
+      primitives: [block-cipher, tweakable-block-cipher]
+      structures: [SPN, Feistel, ARX]
+      key_models: [single-key, related-key]
+      access_models: [CPA, CCA]
+    idea: >-
+      把密码分成上下两段，用两条短差分路径构造四元组：上段差分在下段以
+      回旋镖方式返回。矩形攻击用多条差分/明文结构放大回旋镖区分器。
+      BCT（回旋镖连接表）精确刻画 S 盒的回旋镖兼容性。
+    workflow:
+      - 选择上下分段、上差分 α→β、下差分 γ→δ。
+      - 用 BCT/DDT 计算切换概率，构造四元组。
+      - 用矩形结构增加有效四元组数量并估计信噪比。
+      - 在外围拼接密钥恢复，独立复核四元组概率。
+    complexity: >-
+      回旋镖概率约为 p^2 q^2（四元组），矩形攻击用结构数量与正确四元组
+      数量折算数据/时间。BCT 非零项决定切换是否可行。
+    modeling:
+      variables: [上下段差分, 切换中间差分, 四元组结构]
+      constraints: [DDT, BCT, 线性层映射, 结构过滤]
+      objective: [最大化区分器轮数, 最大化正确四元组数]
+      engines: [MILP, SAT, CP-SAT]
+    verification:
+      independent: 重算 BCT 切换概率、四元组概率和结构计数。
+      statistical: 抽样验证四元组命中率与随机基线。
+      pitfalls:
+        - 把两条单密钥差分概率直接相乘而忽略 BCT。
+        - 四元组/结构计数与数据复杂度口径不一致。
+        - 相关密钥模型下密钥差异未纳入路径。
+    tools: [boomerang-search, cryptosmt-boomerang, claasp]
+    papers:
+      - Wagner, The Boomerang Attack, FSE 1999
+      - Cid et al., Boomerang Connectivity Table, ToSC 2018
+    related: [differential, rectangle, key-recovery-stitching]
+    platform_gap: 有模板与文献，平台内尚无 BCT/回旋镖搜索器。
+
+  - slug: integral-division-property
+    name_zh: 积分与可分性分析
+    name_en: Integral and division-property cryptanalysis
+    teacher_category: E
+    attack_type: integral
+    status: partial
+    applicable:
+      primitives: [block-cipher, permutation, hash, stream-cipher]
+      structures: [SPN, Feistel, ARX, sponge-permutation]
+      key_models: [single-key]
+      access_models: [CPA]
+    idea: >-
+      选择明文集合（如一个活跃字节取遍所有值），经过若干轮后某些比特的异或和
+      恒为零（平衡/积分性质）。Division property 与 monomial prediction 把
+      平衡性传播变成可判定的代数/约束问题，能系统搜索长轮数积分区分器。
+    workflow:
+      - 选择活跃位集合与集合大小（数据复杂度）。
+      - 用 bit-based/word-based division property 传播。
+      - 用 MILP/SAT/CP 搜索最大轮数或最小数据复杂度。
+      - 对候选平衡位做实验抽样/全枚举验证。
+    complexity: >-
+      数据复杂度由活跃位集合大小决定（如 2^a 个明文）；时间还包括部分和/
+      FFT 密钥恢复代价。平衡比特数是区分器强度指标。
+    modeling:
+      variables: [每个比特/字的 division property 状态, 活跃集合]
+      constraints: [S 盒 division property 转移, 线性层传播, 密钥加]
+      objective: [最大化轮数, 最小化数据复杂度, 最大化平衡比特]
+      engines: [MILP, SAT, CP-SAT]
+    verification:
+      independent: 用 monomial prediction/ANF 或小规模穷举验证平衡性。
+      statistical: 对每个声称平衡的比特做多样本异或和检验。
+      pitfalls:
+        - 把“经验上多为零”当成“恒为零”。
+        - 活跃集合选择与数据复杂度不一致。
+        - 忽略密钥编排对平衡性的影响。
+    tools: [mpt, zero-cp, milp-division-property, fast-milp-division, splitandcancel]
+    papers:
+      - Knudsen–Wagner, Integral Cryptanalysis, FSE 2002
+      - Todo, Structural Evaluation by Generalized Integral Property, EUROCRYPT 2015
+      - Hu et al., Monomial Prediction, ePrint 2020/1583
+    related: [monomial-prediction, cube, truncated-differential]
+    platform_gap: WARP/PHOTON/Bel-T 有实验与外部工具；平台内无通用 division-property 模型。
+
+  - slug: monomial-prediction
+    name_zh: 单项式预测
+    name_en: Monomial prediction
+    teacher_category: E
+    attack_type: integral
+    status: reference-only
+    applicable:
+      primitives: [block-cipher, permutation]
+      structures: [SPN, Feistel, ARX]
+      key_models: [single-key]
+      access_models: [CPA]
+    idea: >-
+      用 ANF 中单项式是否能到达输出、以及系数是否与密钥无关，来判定积分/
+      零和性质。相比传统 division property，monomial prediction 更适合
+      比特级、带密钥编排的积分区分器搜索。
+    workflow:
+      - 把轮函数展开为 ANF/布尔网络。
+      - 为每个单项式建立“可达/不可达/密钥相关”约束。
+      - 用 SAT/CP 搜索能到达输出的最大次数单项式。
+      - 用实验或代数验证候选零和/平衡位。
+    complexity: >-
+      数据复杂度由单项式次数和活跃变量数决定；搜索复杂度主要取决于 ANF
+      规模和 SAT/CP 求解难度。
+    modeling:
+      variables: [单项式支持集, 可达标记, 密钥相关性]
+      constraints: [ANF 乘法/异或传播, S 盒单项式表, 线性层映射]
+      objective: [最大化轮数, 最小化数据复杂度]
+      engines: [SAT, CP-SAT]
+    verification:
+      independent: 用独立 ANF 展开或小规模穷举验证系数。
+      statistical: 对候选平衡位做抽样异或和检验。
+      pitfalls:
+        - 把“系数非零”误当成“平衡性被破坏”。
+        - 忽略密钥相关项。
+    tools: [mpt, splitandcancel, sboxanalyzer]
+    papers:
+      - Hu et al., Monomial Prediction, ePrint 2020/1583
+      - Hadipour–Eichlseder, Integral Cryptanalysis of WARP, FSE 2023
+    related: [integral-division-property, cube]
+    platform_gap: 只有外部 mpt/splitandcancel 模板，未接入平台。
+
+  - slug: cube
+    name_zh: 立方攻击与代数攻击
+    name_en: Cube and algebraic cryptanalysis
+    teacher_category: F
+    attack_type: cube
+    status: partial
+    applicable:
+      primitives: [stream-cipher, block-cipher, AEAD]
+      structures: [LFSR/NFSR, SPN, ARX]
+      key_models: [single-key, related-key]
+      access_models: [CPA, KPA]
+    idea: >-
+      把密码视为多元多项式，选择一组“立方”变量求和，把高次项消去，得到
+      关于密钥的线性/低次 superpoly。条件立方、动态立方和代数消元可进一步
+      提升轮数。流密码初始化阶段尤其常见。
+    workflow:
+      - 选择立方变量集合与输出比特。
+      - 用 ANF/单项式预测/SAT 判断 superpoly 是否线性或可恢复。
+      - 采样足够多的立方取值，解线性方程组恢复密钥。
+      - 用独立实现验证 superpoly 与密钥恢复。
+    complexity: >-
+      数据量约为 2^{|cube|} 次查询；时间还包括解方程/代数消元。立方大小
+      与 superpoly 次数之间存在权衡。
+    modeling:
+      variables: [立方变量, 输出比特, superpoly 系数]
+      constraints: [ANF 传播, 单项式可达性, 线性方程组]
+      objective: [最大化轮数, 最小化立方大小]
+      engines: [SAT, custom ANF, linear algebra]
+    verification:
+      independent: 用不同立方/密钥重复恢复，检查 superpoly 稳定性。
+      statistical: 检查线性方程组的秩与解的唯一性。
+      pitfalls:
+        - 把经验零和当成代数恒等式。
+        - 立方选择过拟合到特定密钥/IV。
+        - 忽略初始化轮数与输出函数定义。
+    tools: [grain-of-salt, mpt, sboxanalyzer]
+    papers:
+      - Dinur–Shamir, Cube Attacks on Tweakable Black Box Polynomials, EUROCRYPT 2009
+      - Todo et al., Conditional Cube Attack on Round-Reduced Ascon, ToSC 2017
+    related: [integral-division-property, monomial-prediction, preimage-second-preimage]
+    platform_gap: Trivium/Grain/ZUC/Ascon 有基准与部分实验；无通用立方搜索器。
+
+  - slug: meet-in-the-middle
+    name_zh: 中间相遇攻击
+    name_en: Meet-in-the-middle cryptanalysis
+    teacher_category: G
+    attack_type: meet-in-the-middle
+    status: partial
+    applicable:
+      primitives: [block-cipher, hash, compression-function]
+      structures: [Feistel, SPN, ARX]
+      key_models: [single-key, related-key]
+      access_models: [KPA, CPA]
+    idea: >-
+      把密钥/状态空间拆成前后两段，分别从明文和密文方向计算并匹配中间状态，
+      用时间-记忆权衡替代穷举。MITM 也用于原像攻击和不可能差分自动搜索。
+    workflow:
+      - 选择拆分点与匹配比特/部分状态。
+      - 枚举前向/后向候选并建立哈希表或排序匹配。
+      - 用部分匹配、初始结构、biclique 等技巧降低复杂度。
+      - 独立实现验证匹配候选和密钥排序。
+    complexity: >-
+      时间约为 2^{k1} + 2^{k2} + 匹配代价，记忆约为较小一侧的候选数；
+      部分匹配会把匹配代价乘以过滤概率的倒数。
+    modeling:
+      variables: [前后段密钥/状态, 匹配比特]
+      constraints: [轮函数正向/反向计算, 密钥编排, 匹配等式]
+      objective: [最小化时间/记忆, 最大化轮数]
+      engines: [CP-SAT, MILP, custom search]
+    verification:
+      independent: 用独立实现重算匹配候选并做密钥排序。
+      statistical: 用已知密钥测试恢复率；检查误报候选。
+      pitfalls:
+        - 忽略匹配阶段的过滤概率和存储开销。
+        - 把部分匹配当成完整匹配。
+        - 密钥编排约束未纳入猜测空间。
+    tools: [automated-mitm, claasp, autoguess]
+    papers:
+      - Derbez–Fouque, Automatic Search of Meet-in-the-Middle and Impossible Differential Attacks, CRYPTO 2016
+      - Boura et al., A Generic Algorithm for Efficient Key Recovery in Differential Attacks, ePrint 2024/288
+    related: [impossible-differential, biclique, preimage-second-preimage, key-recovery-stitching]
+    platform_gap: 有模板和计划骨架，但无端到端 MITM 搜索/密钥恢复。
+
+  - slug: biclique
+    name_zh: Biclique 攻击
+    name_en: Biclique cryptanalysis
+    teacher_category: G
+    attack_type: biclique
+    status: reference-only
+    applicable:
+      primitives: [block-cipher, hash]
+      structures: [SPN, Feistel, ARX]
+      key_models: [single-key, related-key]
+      access_models: [KPA, CPA]
+    idea: >-
+      构造一个完整的二分图结构，把密钥空间分成小组，用 biclique 覆盖多轮，
+      从而降低密钥恢复的时间/数据复杂度。常用于全轮 AES/PRESENT 等记录。
+    workflow:
+      - 选择 biclique 维度、基密钥和差分轨迹。
+      - 构造正向/反向差分，使它们在中轮独立兼容。
+      - 用独立相关度/概率验证 biclique 关系。
+      - 计算密钥分组、测试次数和全轮复杂度。
+    complexity: >-
+      时间约为 2^{k-d} 次测试（d 为 biclique 维度），数据/记忆取决于
+      构造和过滤；必须与穷举基线比较。
+    modeling:
+      variables: [基密钥, 差分轨迹, biclique 维度]
+      constraints: [中轮独立性, 差分传播, 密钥编排]
+      objective: [最大化维度, 最小化总时间]
+      engines: [SAT, MILP, custom]
+    verification:
+      independent: 用独立实现验证 biclique 的每条边和密钥分组。
+      statistical: 检查测试覆盖与候选密钥排序。
+      pitfalls:
+        - 把理论 biclique 维度当成实际加速。
+        - 忽略构造/预计算开销。
+    tools: [claasp, cryptosmt]
+    papers:
+      - Bogdanov–Khovratovich–Rechberger, Biclique Cryptanalysis of the Full AES, ASIACRYPT 2011
+    related: [meet-in-the-middle, key-recovery-stitching]
+    platform_gap: 只有基准记录与文献，无 biclique 构造器。
+
+  - slug: modular-differential-collision
+    name_zh: 模差分碰撞与消息修改
+    name_en: Modular differential collision and message modification
+    teacher_category: H
+    attack_type: collision
+    status: reference-only
+    applicable:
+      primitives: [hash, compression-function]
+      structures: [Merkle-Damgård, HAIFA]
+      key_models: [public-message]
+      access_models: [chosen-message]
+    idea: >-
+      对 MD/SHA/SM3 等混合使用模加与布尔函数的 Hash，联合使用模差分和有符号
+      比特差分构造局部碰撞路径；利用消息自由度做消息修改，使前若干步条件
+      以概率 1 满足，从而把碰撞攻击推进到更多步。
+    workflow:
+      - 构造压缩函数的模差分/比特差分路径。
+      - 列出每步差分条件与消息字自由度。
+      - 用消息修改/中立比特满足前若干步条件。
+      - 用独立实现验证碰撞并统计复杂度。
+    complexity: >-
+      时间由路径概率、消息修改成功率和剩余搜索空间决定；数据/消息长度
+      影响自由度。碰撞复杂度应与生日界 2^{n/2} 比较。
+    modeling:
+      variables: [消息字, 内部状态差分, 条件位]
+      constraints: [模加差分, 布尔函数差分, 消息扩展]
+      objective: [最大化步数, 最小化搜索复杂度]
+      engines: [custom DP, SAT, MILP]
+    verification:
+      independent: 用独立 Hash 实现验证 H(M)=H(M') 且 M≠M'。
+      statistical: 多次随机化消息修改，统计成功率。
+      pitfalls:
+        - 只验证压缩函数碰撞而忽略填充/链接变量。
+        - 把局部碰撞当成完整 Hash 碰撞。
+        - 消息修改条件与实现比特序不一致。
+    tools: [hashclash, cryptosmt, claasp]
+    papers:
+      - Wang et al., Collisions for Hash Functions MD4, MD5, HAVAL-128 and RIPEMD, ePrint 2004/199
+      - Stevens et al., Chosen-Prefix Collisions for MD5, CRYPTO 2007
+    related: [rebound-superbox, preimage-second-preimage]
+    platform_gap: 有 MD5/SHA/SM3 基准记录，但无模差分/消息修改搜索器。
+
+  - slug: rebound-superbox
+    name_zh: 回弹攻击与 Super-Sbox
+    name_en: Rebound attack and Super-Sbox
+    teacher_category: I
+    attack_type: rebound
+    status: reference-only
+    applicable:
+      primitives: [hash, permutation, block-cipher]
+      structures: [AES-like SPN, sponge-permutation]
+      key_models: [public-message]
+      access_models: [chosen-message]
+    idea: >-
+      把差分路径分成 inbound（中间若干轮，用自由度确定性满足）、outbound
+      （两端概率扩散）和 Super-Sbox（把多轮 S 盒合并成更大的表）。适合
+      AES-like Hash/置换的碰撞与近碰撞。
+    workflow:
+      - 选择 inbound/outbound 分界与活跃字节模式。
+      - 在 inbound 用消息自由度满足差分条件。
+      - 计算 outbound 概率并做消息修改/中性比特优化。
+      - 用独立实现验证碰撞/近碰撞。
+    complexity: >-
+      时间由 inbound 自由度、outbound 概率和 Super-Sbox 表大小决定；
+      记忆可能由表/候选结构主导。
+    modeling:
+      variables: [活跃字节, inbound 状态, 消息自由度]
+      constraints: [MixColumns/线性层, S 盒差分, Super-Sbox 表]
+      objective: [最大化 inbound 轮数, 最小化 outbound 概率损失]
+      engines: [custom search, MILP, SAT]
+    verification:
+      independent: 用独立实现验证差分路径和最终碰撞。
+      statistical: 多次随机化自由度，统计成功率。
+      pitfalls:
+        - inbound 自由度不足却假设可满足。
+        - 把近碰撞写成碰撞。
+        - 忽略链接变量/填充。
+    tools: [claasp, cryptosmt]
+    papers:
+      - Mendel et al., The Rebound Attack: Cryptanalysis of Reduced Whirlpool and Grøstl, FSE 2009
+      - Lamberger et al., Super-Sbox Cryptanalysis, FSE 2010
+    related: [modular-differential-collision, integral-division-property]
+    platform_gap: 有 SHA-3/Ascon/Grøstl 文献与基准，无 rebound 搜索器。
+
+  - slug: preimage-second-preimage
+    name_zh: 原像与第二原像攻击
+    name_en: Preimage and second-preimage attacks
+    teacher_category: J
+    attack_type: preimage
+    status: reference-only
+    applicable:
+      primitives: [hash, compression-function, sponge]
+      structures: [Merkle-Damgård, HAIFA, Sponge]
+      key_models: [public-message]
+      access_models: [chosen-message]
+    idea: >-
+      针对单向性：用 splice-and-cut MITM、部分匹配、biclique、代数消元或
+      钻石/herding 结构，把原像/第二原像搜索降到 2^n 以下。长消息第二原像
+      还利用多块消息自由度。
+    workflow:
+      - 选择目标摘要、消息长度和拆分点。
+      - 构造前向/后向可计算片段与匹配条件。
+      - 用初始结构/部分匹配/biclique 降低复杂度。
+      - 用独立实现验证 H(M)=Y 或 H(M')=H(M)。
+    complexity: >-
+      原像复杂度与 2^n 比较；第二原像与 2^n 比较；长消息攻击还受消息长度
+      和离线/在线阶段权衡影响。
+    modeling:
+      variables: [消息块, 链接变量, 匹配比特]
+      constraints: [压缩函数正向/反向, 填充, 匹配等式]
+      objective: [最小化时间/记忆, 最大化步数]
+      engines: [CP-SAT, SAT, custom MITM]
+    verification:
+      independent: 用独立 Hash 实现验证摘要等式和消息长度。
+      statistical: 多次随机目标/消息，统计成功率。
+      pitfalls:
+        - 把压缩函数原像当成完整 Hash 原像。
+        - 忽略填充和消息长度约束。
+        - 把离线预计算成本漏算。
+    tools: [automated-mitm, cryptosmt, autoguess]
+    papers:
+      - Kelsey–Kohno, Herding Hash Functions and the Nostradamus Attack, EUROCRYPT 2006
+      - Sasaki–Wang–Aoki, Preimage Attacks on 41-Step SHA-256 and 46-Step SHA-512, ePrint 2009/479
+      - Andreeva et al., New Second-Preimage Attacks on Hash Functions, JoC 2016
+    related: [meet-in-the-middle, biclique, modular-differential-collision]
+    platform_gap: 有 Hash 基准记录，无原像/第二原像搜索器。
+
+  - slug: wide-trail-design
+    name_zh: 宽轨迹策略与组件设计
+    name_en: Wide trail strategy and component design
+    teacher_category: K
+    attack_type: design
+    status: partial
+    applicable:
+      primitives: [block-cipher, permutation, hash]
+      structures: [SPN, Feistel, ARX, sponge]
+      key_models: [design]
+      access_models: [design]
+    idea: >-
+      通过 S 盒差分/线性性质、MDS/近 MDS 线性层、轮常数和密钥编排的协同设计，
+      证明差分/线性活跃 S 盒下界，从而给出可证明安全边界。ARX 设计则关注
+      模加/旋转/异或的差分与线性传播、Long Trail 策略和移位常数筛选。
+    workflow:
+      - 选择结构（SPN/Feistel/ARX/Sponge）与安全目标。
+      - 选择 S 盒（DU、非线性度、代数次数）和线性层（分支数、MDS）。
+      - 用 MILP/SAT 证明活跃 S 盒下界或搜索最优 trail。
+      - 评估实现开销（面积、延迟、吞吐）与安全边界的权衡。
+    complexity: >-
+      设计阶段没有单一“复杂度”；核心指标是活跃 S 盒下界、差分/线性概率上界、
+      实现面积/延迟和密钥编排成本。
+    modeling:
+      variables: [S 盒参数, 线性层矩阵, 轮常数, 密钥编排]
+      constraints: [MDS/分支数, 活跃 S 盒下界, 实现约束]
+      objective: [最大化安全边界, 最小化实现开销]
+      engines: [MILP, SAT, CP-SAT, custom search]
+    verification:
+      independent: 用独立工具重算 DDT/LAT、分支数和活跃 S 盒下界。
+      statistical: 对设计做差分/线性/积分/回旋镖评估。
+      pitfalls:
+        - 只优化单一指标而忽略整体安全边界。
+        - 线性层分支数高但实现代价过大。
+        - 密钥编排引入新的相关密钥弱点。
+    tools: [sboxu, sboxanalyzer, sboxoptimization, claasp, cryptosmt]
+    papers:
+      - Daemen–Rijmen, The Wide Trail Design Strategy, IMACC 2001
+      - Daemen–Rijmen, The Design of Rijndael, Springer 2002
+      - Beierle et al., The SKINNY Family of Block Ciphers, CRYPTO 2016
+    related: [differential, linear, integral-division-property]
+    platform_gap: 有组件属性与设计文献，但无“设计-评估”闭环。
+
+  - slug: key-recovery-stitching
+    name_zh: 密钥恢复拼接与复杂度核算
+    name_en: Key-recovery stitching and complexity accounting
+    teacher_category: G
+    attack_type: key-recovery
+    status: reference-only
+    applicable:
+      primitives: [block-cipher, stream-cipher]
+      structures: [SPN, Feistel, ARX]
+      key_models: [single-key, related-key]
+      access_models: [CPA, KPA, CCA]
+    idea: >-
+      把区分器变成完整攻击：在外围添加密钥恢复轮，选择预猜测密钥、过滤条件、
+      候选对结构和密钥排序策略，并统一核算 Time/Data/Memory。缺失这一层，
+      平台只能声称“找到特征”，不能声称“攻破轮数”。
+    workflow:
+      - 输入区分器（差分/线性/积分/回旋镖）和外围轮数。
+      - 建立密钥猜测依赖图，选择最小猜测集合/过滤顺序。
+      - 计算数据量、过滤概率、候选密钥数和时间/记忆。
+      - 用独立实现做小规模密钥恢复实验，验证排序正确。
+    complexity: >-
+      时间 ≈ 数据对数量 × 2^{|k_guess|} × 每对过滤代价；记忆由候选表/
+      计数器决定。必须与穷举 2^k 比较，并明确攻击模型。
+    modeling:
+      variables: [预猜测密钥比特, 过滤条件, 候选对结构]
+      constraints: [区分器端点, 轮函数部分计算, 密钥编排]
+      objective: [最小化时间, 最小化数据, 最小化记忆]
+      engines: [MILP, CP-SAT, custom graph search]
+    verification:
+      independent: 用独立实现重算过滤概率、候选密钥排序和总复杂度。
+      statistical: 小规模密钥恢复实验，检查正确密钥排名。
+      pitfalls:
+        - 把区分器轮数当成攻破轮数。
+        - 漏算预计算/存储/候选对构造成本。
+        - 过滤概率与密钥猜测不独立。
+    tools: [impossible-key-recovery, zero-cp, autoguess]
+    papers:
+      - Boura et al., A Generic Algorithm for Efficient Key Recovery in Differential Attacks, ePrint 2024/288
+      - Sun–Wang–Wang, Key-Recovery Attacks on CRAFT and WARP, ePrint 2022/997
+    related: [differential, linear, integral-division-property, meet-in-the-middle]
+    platform_gap: 平台明确区分 distinguisher/key-recovery，但尚无自动拼接器。
+
+  - slug: neural-distinguisher
+    name_zh: 神经区分器
+    name_en: Neural distinguishers
+    teacher_category: A
+    attack_type: neural-differential
+    status: reference-only
+    applicable:
+      primitives: [block-cipher, permutation, AEAD]
+      structures: [SPN, Feistel, ARX]
+      key_models: [single-key, related-key]
+      access_models: [CPA, KPA]
+    idea: >-
+      用神经网络从密文对/密文中学习“真实密码 vs 随机置换”的统计差异。
+      常见做法是固定输入差分、训练二分类器，再把高准确率网络用于密钥恢复。
+      关键不是网络结构本身，而是避免把训练集记忆/数据泄漏当成区分能力。
+    workflow:
+      - 选择输入差分、轮数、数据规模和随机基线。
+      - 生成训练/验证/测试集，确保密钥/数据划分独立。
+      - 训练分类器并报告准确率、AUC、置信区间。
+      - 用新鲜密钥和独立样本复核；再做密钥恢复评估。
+    complexity: >-
+      数据复杂度由训练样本数和所需准确率决定；时间包括训练与推理。
+      必须与经典差分区分器、随机基线比较，而不是只看准确率 >50%。
+    modeling:
+      variables: [网络参数, 输入差分, 样本标签]
+      constraints: [训练/测试划分, 随机基线, 密钥独立性]
+      objective: [最大化测试准确率/AUC, 最小化样本数]
+      engines: [PyTorch, GPU]
+    verification:
+      independent: 用未见密钥/样本复测；与经典 DDT 区分器对比。
+      statistical: 报告置信区间、p 值、数据复杂度；检查过拟合。
+      pitfalls:
+        - 训练集和测试集共享密钥/样本。
+        - 只报告训练准确率。
+        - 把实现缺陷/数据泄漏当成密码学区分器。
+    tools: [deep-speck, neural-distinguishers, claasp]
+    papers:
+      - Gohr, Improving Attacks on Round-Reduced Speck32/64 Using Deep Learning, CRYPTO 2019
+      - Benamira et al., A Deeper Look at Machine Learning-Based Cryptanalysis, EUROCRYPT 2021
+      - Survey: Six Years of Neural Differential Cryptanalysis, ePrint 2024/1300
+    related: [differential, differential-linear, rotational-xor]
+    platform_gap: 有 GIFT GPU 采样，无神经区分器训练/复核流水线。

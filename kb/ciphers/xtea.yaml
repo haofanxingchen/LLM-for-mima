@@ -11,7 +11,16 @@ cipher:
   verified: true
   description: TEA 的改进版：64 比特分组、128 比特密钥、64 轮 Feistel ARX，使用更复杂的密钥编排与轮常数。
   spec:
-    note: 修复 TEA 的部分相关密钥弱点。
+    state: 2 个 32 比特字（大端序）
+    round_function:
+    - 32 个 cycle，每个 cycle 含两次 Feistel 更新，共 64 轮
+    - v0 += (((v1<<4) ^ (v1>>5)) + v1) ^ (sum + k[sum & 3])
+    - sum = (sum + DELTA) mod 2^32
+    - v1 += (((v0<<4) ^ (v0>>5)) + v0) ^ (sum + k[(sum>>11) & 3])
+    key_schedule: 128 比特密钥拆为 4 个 32 比特字；子密钥索引由 sum 的低 2 位/第 11-12 位决定
+    round_constants: DELTA = 0x9E3779B9；sum 从 0 开始递增
+    rounds_note: 32 cycles = 64 Feistel rounds
+    weakness_note: 修复 TEA 的部分相关密钥弱点，但仍建议仅作教学/基线。
 variants:
 - name: XTEA
   block_bits: 64

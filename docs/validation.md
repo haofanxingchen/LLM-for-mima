@@ -8,16 +8,16 @@
 | --- | ---: |
 | validate errors | 0 |
 | validate warnings | 0 |
-| ciphers | 42 |
-| implemented | 42 |
-| vector verified ciphers | 42 |
-| test vectors | 117 |
-| verified vectors | 117 |
+| ciphers | 43 |
+| implemented | 43 |
+| vector verified ciphers | 43 |
+| test vectors | 119 |
+| verified vectors | 119 |
 | unimplemented ciphers | 0 |
 | DB integrity | ok |
-| FTS docs | 680/680 |
-| duplicate paper titles | 0 |
-| live vector verification | 117/117 passed |
+| FTS docs | 767/767 |
+| duplicate paper titles | 6 |
+| live vector verification | 119/119 passed |
 | failed/skipped vectors | 0 / 0 |
 
 ## validate 分组
@@ -31,6 +31,7 @@
 | `aes` | AES (Rijndael) | Y | 2 | 2 | verified |
 | `alzette` | Alzette | Y | 2 | 2 | verified |
 | `ascon` | Ascon | Y | 5 | 5 | verified |
+| `belt` | Bel-T | Y | 1 | 1 | verified |
 | `camellia` | Camellia | Y | 3 | 3 | verified |
 | `chacha20` | ChaCha20 | Y | 2 | 2 | verified |
 | `cham` | CHAM | Y | 3 | 3 | verified |
@@ -52,7 +53,7 @@
 | `present` | PRESENT | Y | 3 | 3 | verified |
 | `prince` | PRINCE | Y | 3 | 3 | verified |
 | `rectangle` | RECTANGLE | Y | 2 | 2 | verified |
-| `salsa20` | Salsa20 | Y | 1 | 1 | verified |
+| `salsa20` | Salsa20 | Y | 2 | 2 | verified |
 | `sha1` | SHA-1 | Y | 2 | 2 | verified |
 | `sha256` | SHA-256 | Y | 4 | 4 | verified |
 | `sha3` | SHA-3 / Keccak | Y | 12 | 12 | verified |

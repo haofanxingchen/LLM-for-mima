@@ -16,6 +16,8 @@ cipher:
     - 'PermBits: 固定比特置换'
     - 'AddRoundKey: 每轮 32 比特轮密钥（GIFT-64）'
     key_schedule_note: GIFT-64 使用 128 比特主密钥，按 16 比特字与 6 比特轮常数扩展；详见 CHES 2017 论文
+    round_constants: 6 比特轮计数器写入状态位置 {0,40,44,48,52,56,60}（GIFT-64）；GIFT-128 使用对应 7 个位置
+    linear_layer: GIFT 比特置换 PermBits；GIFT-64 由 4×16 半字节的固定比特置换生成，GIFT-128 为 8×16
     rounds_note: GIFT-64=28 轮，GIFT-128=40 轮
 variants:
 - name: GIFT-64

@@ -156,6 +156,41 @@
 - `campaign.run_step` 自动跑契约检查并进入 reflection；
 - 这是本轮“LLM 研究核心”最主要的两个借鉴点。
 
+### Pilot–Sailor（ePrint 2026/1687）
+
+- 论文：<https://eprint.iacr.org/2026/1687>
+- 关键经验：
+  - Pilot 负责提出中间命题与证明计划，Sailor 尝试形式证明；
+  - proof assistant 只把“已检查声明”加入已验证上下文；
+  - 在布尔函数与对称密码的 14 个数学案例上产出新结果。
+- 对 SymAgent 的启发：为“零相关/不可能差分/证明型结论”增加形式化验证门；LLM 可以提出命题，但不能自己宣布证明通过。
+
+### AlphaEvolve 与 PHILOX/THREEFRY（ePrint 2025/2161）
+
+- 论文：<https://eprint.iacr.org/2025/2161>
+- 关键经验：
+  - 用 LLM 进化式编码智能体自动搜索复杂区分器；
+  - 候选程序需要可执行评分器，而不是 LLM 自评；
+  - 与人工分析结合，仍保留密码学解释。
+- 对 SymAgent 的启发：在 `analysis/` 增加“候选区分器程序 → 统计评分 → 保留/变异”的循环；评分器直接复用 `distinguisher-eval`。
+
+### Do LLMs Make Neural Distinguishers Wise?（arXiv 2606.10692）
+
+- 论文：<https://arxiv.org/abs/2606.10692>
+- 关键经验：
+  - 神经区分器必须用未见密钥/样本复测；
+  - 训练集/测试集共享密钥或数据会导致“虚假区分”；
+  - 与经典 DDT 区分器对比，而不是只看准确率。
+- 对 SymAgent 的启发：统计复核的 fresh-key 两半验证是神经区分器的必要门；未来接 PyTorch 时沿用同一评分器。
+
+### Benchmarking LLMs for Cryptanalysis（arXiv 2505.24621）
+
+- 论文：<https://arxiv.org/abs/2505.24621>
+- 关键经验：
+  - 用多领域明文/密文对评估解密准确率、语义理解与失配泛化；
+  - 与形式化安全游戏互补。
+- 对 SymAgent 的启发：agent eval 除“能否跑工具”外，还应测“是否理解算法/攻击模型”；可加入轻量概念题与盲测。
+
 ## 3. 对 SymAgent 的具体改造
 
 本轮已做：
@@ -166,6 +201,12 @@
 4. **声明契约**：`contracts.py`，检查复核/证据/基准/novelty/复现/越界文本，campaign 自动调用；
 5. **文献结构化抽取**：`kb_extract.py`，LLM/保守正则 → `candidates.yaml` → 人工核验；
 6. **中英术语检索**：`kb/terms.yaml` + `kb.search` 别名扩展，中文“差分/聚类/密钥恢复”可召回英文文献。
+
+本轮追加（2026-12-12）：
+
+7. **方法卡**：19 张 A–K 方法卡，接入 FTS/context/agent/Web；
+8. **统计区分器复核**：`distinguisher-eval`，fresh-key 两半验证，可写入实验/证据；
+9. **老师四子库严格审计**：`teacher-audit` + `docs/teacher-kb-gaps.md`。
 
 仍待做：
 

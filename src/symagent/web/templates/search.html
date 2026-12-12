@@ -2,7 +2,7 @@
 {% block title %}搜索 · {{ platform_name }}{% endblock %}
 {% block content %}
 <h1>知识库全文检索</h1>
-<p>统一检索算法、文献、攻击基准、代码模板和任务；中文/短词会自动回退到 LIKE 检索。</p>
+<p>统一检索算法、方法卡、文献、攻击基准、代码模板和任务；中文/短词会自动回退到 LIKE 检索。</p>
 
 <form class="toolbar" method="get" action="{{ url_for('search_page') }}">
   <input name="q" value="{{ q }}" placeholder="例如：PRESENT 线性 / SPECK 差分 / SHA-256 collision" style="min-width:360px">
@@ -11,6 +11,7 @@
     <option value="cipher" {{ 'selected' if kind == 'cipher' else '' }}>算法</option>
     <option value="standard" {{ 'selected' if kind == 'standard' else '' }}>标准</option>
     <option value="paper" {{ 'selected' if kind == 'paper' else '' }}>文献</option>
+    <option value="method" {{ 'selected' if kind == 'method' else '' }}>方法卡</option>
     <option value="attack" {{ 'selected' if kind == 'attack' else '' }}>攻击基准</option>
     <option value="template" {{ 'selected' if kind == 'template' else '' }}>代码模板</option>
     <option value="task" {{ 'selected' if kind == 'task' else '' }}>任务</option>

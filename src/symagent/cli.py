@@ -6,7 +6,7 @@ import sys
 from pathlib import Path
 from typing import Any, Dict, Optional
 
-from . import ablation, autonomy, campaign, capabilities, components, contracts, coverage, db_audit, evals, evidence, explore, frontier, game, graph, health, kb, kb_extract, kb_report, literature, memory, novelty, plans, review, scorecard, usage
+from . import ablation, autonomy, campaign, capabilities, components, contracts, coverage, db_audit, discovery, distinguisher, evals, evidence, explore, frontier, game, graph, health, kb, kb_extract, kb_report, literature, memory, novelty, plans, review, scorecard, teacher_audit, usage
 from .analysis.registry import methods, run_search
 from .ciphers import create_cipher, supported
 from .config import DB_PATH, ROOT, load_config
@@ -592,6 +592,80 @@ def cmd_sample(args: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_distinguisher_eval(args: argparse.Namespace) -> int:
+    method = args.method.lower()
+    try:
+        if args.record:
+            exp = pipeline.run_distinguisher_experiment(
+                _conn(), args.cipher, method=method, rounds=args.rounds,
+                input_diff=args.input_diff, output_diff=args.output_diff,
+                input_mask=args.input_mask, output_mask=args.output_mask,
+                variant=args.variant, samples=args.samples, seed=args.seed,
+                key_hex=args.key,
+            )
+            result = exp["best_result"]
+            if args.json:
+                print(json.dumps({"experiment": exp, "result": result}, ensure_ascii=False, indent=2))
+            else:
+                print(f"recorded experiment {exp['slug']} -> {exp['report_path']}")
+                print(distinguisher.to_markdown(result))
+            return 0 if result.get("ok") else 2
+        if method == "differential":
+            result = distinguisher.evaluate_differential(
+                args.cipher,
+                input_diff=args.input_diff,
+                output_diff=args.output_diff,
+                variant=args.variant,
+                rounds=args.rounds,
+                samples=args.samples,
+                seed=args.seed,
+                key_hex=args.key,
+            )
+        elif method == "linear":
+            result = distinguisher.evaluate_linear(
+                args.cipher,
+                input_mask=args.input_mask,
+                output_mask=args.output_mask,
+                variant=args.variant,
+                rounds=args.rounds,
+                samples=args.samples,
+                seed=args.seed,
+                key_hex=args.key,
+            )
+        else:
+            print("method must be differential or linear")
+            return 1
+    except Exception as exc:
+        print(f"distinguisher evaluation failed: {exc}")
+        return 2
+    markdown = distinguisher.to_markdown(result)
+    if args.out:
+        Path(args.out).parent.mkdir(parents=True, exist_ok=True)
+        Path(args.out).write_text(markdown, encoding="utf-8")
+        print(f"wrote {args.out}")
+    if args.json:
+        print(json.dumps(result, ensure_ascii=False, indent=2))
+    else:
+        print(markdown)
+    return 0 if result.get("ok") else 2
+
+
+def cmd_discover(args: argparse.Namespace) -> int:
+    try:
+        result = discovery.run(
+            _conn(), args.cipher, method=args.method,
+            max_rounds=args.max_rounds, samples=args.samples,
+            timeout=args.timeout, seed=args.seed, variant=args.variant,
+        )
+    except Exception as exc:
+        print(f"discovery failed: {exc}")
+        return 2
+    print(json.dumps(result, ensure_ascii=False, indent=2))
+    if result.get("verdict") == "distinguisher_confirmed":
+        return 0
+    return 0 if result.get("ok") else 2
+
+
 def cmd_loop(args: argparse.Namespace) -> int:
     report = autonomy.run_loop(
         since=args.since,
@@ -1043,6 +1117,26 @@ def cmd_methods(args: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_method_cards(args: argparse.Namespace) -> int:
+    conn = _conn()
+    if args.slug:
+        record = kb.get_method(conn, args.slug.lower())
+        if not record:
+            print(f"method card not found: {args.slug}")
+            return 1
+        print(json.dumps(record, ensure_ascii=False, indent=2))
+        return 0
+    rows = kb.list_methods(conn, category=args.category, status=args.status)
+    if args.json:
+        print(json.dumps(rows, ensure_ascii=False, indent=2))
+        return 0
+    print(f"{'slug':<30} {'cat':<4} {'status':<14} name")
+    for row in rows:
+        print(f"{row['slug']:<30} {str(row.get('category') or '-'):<4} "
+              f"{str(row.get('status') or '-'):<14} {row.get('name')}")
+    return 0
+
+
 def cmd_capabilities(args: argparse.Namespace) -> int:
     if args.json:
         print(json.dumps({
@@ -1486,6 +1580,21 @@ def cmd_kb_report(args: argparse.Namespace) -> int:
     conn = _conn()
     report = kb_report.build(conn)
     markdown = kb_report.to_markdown(report)
+    if args.out:
+        Path(args.out).parent.mkdir(parents=True, exist_ok=True)
+        Path(args.out).write_text(markdown, encoding="utf-8")
+        print(f"wrote {args.out}")
+    if args.json:
+        print(json.dumps(report, ensure_ascii=False, indent=2))
+    else:
+        print(markdown)
+    return 0
+
+
+def cmd_teacher_audit(args: argparse.Namespace) -> int:
+    conn = _conn()
+    report = teacher_audit.build(conn)
+    markdown = teacher_audit.to_markdown(report)
     if args.out:
         Path(args.out).parent.mkdir(parents=True, exist_ok=True)
         Path(args.out).write_text(markdown, encoding="utf-8")
@@ -2246,6 +2355,33 @@ def build_parser() -> argparse.ArgumentParser:
     sp.add_argument("--record", action="store_true", help="写入 experiments 并生成报告/证据")
     sp.set_defaults(func=cmd_sample)
 
+    de = sub.add_parser("distinguisher-eval", help="用新鲜密钥/样本统计复核差分或线性区分器")
+    de.add_argument("--cipher", required=True)
+    de.add_argument("--variant", default=None, help="例如 SPECK32/64、SIMON32/64、PRESENT-128")
+    de.add_argument("--rounds", type=int, default=None, help="约减轮数；省略则跑完整算法")
+    de.add_argument("--method", choices=["differential", "linear"], default="differential")
+    de.add_argument("--input-diff", default=None)
+    de.add_argument("--output-diff", default=None)
+    de.add_argument("--input-mask", default=None)
+    de.add_argument("--output-mask", default=None)
+    de.add_argument("--samples", type=int, default=20000)
+    de.add_argument("--seed", type=int, default=None)
+    de.add_argument("--key", default=None, help="可选：固定密钥 hex；默认由 seed 派生")
+    de.add_argument("--record", action="store_true", help="写入 experiments/runs/results/evidence")
+    de.add_argument("--out", default=None, help="写入 Markdown 报告")
+    de.add_argument("--json", action="store_true")
+    de.set_defaults(func=cmd_distinguisher_eval)
+
+    dv = sub.add_parser("discover", help="跑一条完整闭环：搜索 trail → 独立复核 → fresh-key 统计确认")
+    dv.add_argument("--cipher", default="present")
+    dv.add_argument("--method", choices=["differential", "linear"], default="differential")
+    dv.add_argument("--variant", default=None)
+    dv.add_argument("--max-rounds", type=int, default=3)
+    dv.add_argument("--samples", type=int, default=20000)
+    dv.add_argument("--timeout", type=float, default=60.0)
+    dv.add_argument("--seed", type=int, default=None)
+    dv.set_defaults(func=cmd_discover)
+
     us = sub.add_parser("usage", help="查看 LLM token 使用统计")
     us.add_argument("--since", default=None, help="例如 2026-12-09")
     us.add_argument("--recent", type=int, default=0, help="同时列出最近 N 条调用")
@@ -2328,6 +2464,13 @@ def build_parser() -> argparse.ArgumentParser:
     cc.set_defaults(func=cmd_component_check)
 
     sub.add_parser("methods", help="查看已实现/计划中的搜索方法").set_defaults(func=cmd_methods)
+
+    mc = sub.add_parser("method-cards", help="查看/检索可执行方法卡（老师 A–K 类）")
+    mc.add_argument("--slug", default=None, help="查看单个方法卡，例如 differential")
+    mc.add_argument("--category", default=None, help="A..K")
+    mc.add_argument("--status", default=None, help="implemented/partial/reference-only/planned")
+    mc.add_argument("--json", action="store_true")
+    mc.set_defaults(func=cmd_method_cards)
 
     cap = sub.add_parser("capabilities", help="查看统一能力矩阵（算法/方法/后端/验证器）")
     cap.add_argument("--json", action="store_true")
@@ -2504,6 +2647,11 @@ def build_parser() -> argparse.ArgumentParser:
     kbr.add_argument("--json", action="store_true")
     kbr.add_argument("--out", default=None, help="写入 Markdown，例如 docs/kb-report.md")
     kbr.set_defaults(func=cmd_kb_report)
+
+    ta = sub.add_parser("teacher-audit", help="按老师四子库要求做严格覆盖审计")
+    ta.add_argument("--json", action="store_true")
+    ta.add_argument("--out", default=None, help="写入 Markdown，例如 docs/teacher-kb-gaps.md")
+    ta.set_defaults(func=cmd_teacher_audit)
 
     kc = sub.add_parser("kb-candidates", help="列出/审核待人工核验的攻击记录候选")
     kc.add_argument("--status", default=None, help="pending/promoted/rejected")
@@ -2820,6 +2968,14 @@ def build_parser() -> argparse.ArgumentParser:
 
 
 def main(argv: Optional[list[str]] = None) -> int:
+    # Windows consoles often default to GBK; reports legitimately contain
+    # Chinese punctuation and emoji.  Prefer UTF-8 and never crash on a
+    # display-only encoding error.
+    for stream in (sys.stdout, sys.stderr):
+        try:
+            stream.reconfigure(encoding="utf-8", errors="replace")
+        except Exception:
+            pass
     parser = build_parser()
     args = parser.parse_args(argv)
     return int(args.func(args))

@@ -27,6 +27,8 @@ cipher:
       "32": [8, 3]
       "48": [8, 3]
       "64": [8, 3]
+    round_constants: "无独立轮常数表；每轮密钥由密钥编排产生，轮数 i 只出现在 l[i+m-1] 的异或中"
+    linear_layer: "ARX 轮：x=(ROR(x,alpha)+y) XOR k_i; y=ROL(y,beta) XOR x；扩散由模加与旋转提供"
     rounds_note: "轮数由 (n,m) 决定，见 variants"
 variants:
   - {name: SPECK32/64, block_bits: 32, key_bits: 64, rounds: 22}

@@ -182,6 +182,44 @@ def _template_rows(conn: sqlite3.Connection, cipher: Optional[str],
     return [item for _, item in scored[:limit]]
 
 
+def _method_rows(conn: sqlite3.Connection, cipher: Optional[str],
+                 method: Optional[str], limit: int = 4) -> List[Dict[str, Any]]:
+    if not cipher and not method:
+        # Open-ended goals should not spend the whole context budget on a
+        # generic method-card dump; the gap radar and papers are more useful.
+        return []
+    try:
+        rows = kb.list_methods(conn)
+    except Exception:
+        return []
+    scored: List[tuple] = []
+    for item in rows:
+        spec = item.get("spec") or {}
+        haystack = " ".join(
+            str(x or "") for x in (
+                item.get("slug"), item.get("name"), item.get("name_en"),
+                item.get("attack_type"), item.get("category"),
+                spec.get("idea"), spec.get("applicable"), spec.get("related"),
+            )
+        ).lower()
+        score = 0
+        if method and method.lower() in haystack:
+            score += 4
+        if item.get("slug") == (method or "").lower():
+            score += 3
+        if cipher:
+            cipher_row = kb.get_cipher(conn, cipher)
+            structure = str((cipher_row or {}).get("structure") or "").lower()
+            if structure and structure in haystack:
+                score += 1
+        if item.get("status") in ("implemented", "partial"):
+            score += 1
+        if score:
+            scored.append((score, item))
+    scored.sort(key=lambda pair: (-pair[0], str(pair[1].get("slug"))))
+    return [item for _, item in scored[:limit]]
+
+
 def _experiment_rows(conn: sqlite3.Connection, cipher: Optional[str],
                      method: Optional[str], limit: int = 8) -> List[Dict[str, Any]]:
     return pipeline.list_experiments(conn, limit=limit, cipher=cipher, method=method)
@@ -257,6 +295,31 @@ def _cipher_section(record: Optional[Dict[str, Any]]) -> str:
         elif props:
             extra = f"；properties={_clip(str(props), 160)}"
         lines.append(f"- {item.get('kind')}: {item.get('name')}{extra}")
+    return "\n".join(lines)
+
+
+def _method_section(rows: List[Dict[str, Any]]) -> str:
+    lines = ["## 3. 方法卡（可执行方法论）", ""]
+    if not rows:
+        lines.append("暂无匹配方法卡；见 `kb/methods/method-cards.yaml`。")
+        return "\n".join(lines)
+    for item in rows:
+        spec = item.get("spec") or {}
+        lines.append(
+            f"- **{item.get('name')}** (`{item.get('slug')}`, {item.get('category') or '-'}, "
+            f"{item.get('status') or '-'})"
+        )
+        if spec.get("idea"):
+            lines.append(f"  - 核心：{_clip(str(spec.get('idea')), 220)}")
+        workflow = spec.get("workflow") or []
+        if workflow:
+            lines.append("  - 流程：" + " → ".join(_clip(str(x), 80) for x in workflow[:4]))
+        pitfalls = (spec.get("verification") or {}).get("pitfalls") or []
+        if pitfalls:
+            lines.append("  - 常见陷阱：" + "；".join(_clip(str(x), 90) for x in pitfalls[:3]))
+        tools = spec.get("tools") or []
+        if tools:
+            lines.append("  - 工具：" + ", ".join(str(x) for x in tools[:6]))
     return "\n".join(lines)
 
 
@@ -419,8 +482,8 @@ def _provenance_section(conn: sqlite3.Connection, cipher: Optional[str]) -> str:
         "## 12. 数据来源与完整性",
         "",
         f"- KB：{stats.get('ciphers', 0)} 算法、{stats.get('papers', 0)} 文献、"
-        f"{stats.get('attacks', 0)} 攻击记录、{stats.get('standards', 0)} 标准、"
-        f"{stats.get('test_vectors', 0)} 测试向量。",
+        f"{stats.get('attacks', 0)} 攻击记录、{stats.get('method_cards', 0)} 方法卡、"
+        f"{stats.get('standards', 0)} 标准、{stats.get('test_vectors', 0)} 测试向量。",
     ]
     warnings = kb.validate(conn)
     related = [w for w in warnings if cipher and cipher in str(w.get("message", "")).lower()]
@@ -438,6 +501,7 @@ def _provenance_section(conn: sqlite3.Connection, cipher: Optional[str]) -> str:
 SECTION_BUILDERS = (
     ("task", 2600),
     ("cipher", 3400),
+    ("methods", 2600),
     ("benchmarks", 3000),
     ("gap", 1800),
     ("contract", 1600),
@@ -468,6 +532,7 @@ def build(conn: sqlite3.Connection, cipher: Optional[str] = None,
     values: Dict[str, str] = {
         "task": _task_section(cipher, method, goal, cap_rows),
         "cipher": _cipher_section(cipher_record),
+        "methods": _method_section(_method_rows(conn, cipher, method)),
         "benchmarks": _benchmark_section(_attack_rows(conn, cipher, method, limit=10)),
         "gap": _gap_section(_gap_item(conn, cipher)),
         "experiments": _experiment_section(_experiment_rows(conn, cipher, method, limit=8)),

@@ -18,6 +18,8 @@ cipher:
     - pLayer: 比特置换 P(i)=16*i mod 63 (i=0..62), P(63)=63（MSB 索引）
     key_schedule_80: 80 比特密钥寄存器循环左移 61 位；最高 4 比特过 S 盒；第 19..15 比特异或轮计数 r； 每轮取高 64 比特作为轮密钥。
     key_schedule_128: 128 比特密钥寄存器循环左移 61 位；最高 4 比特过 S 盒；第 66..62 比特异或轮计数 r； 每轮取高 64 比特作为轮密钥。
+    round_constants: 轮计数 r=1..31 异或到密钥寄存器第 19..15 位（PRESENT-80）或第 66..62 位（PRESENT-128）；无独立轮常数表
+    linear_layer: pLayer 比特置换 P(i)=16*i mod 63（i=0..62），P(63)=63；MSB-first 索引
     rounds_note: 31 轮加密 + 最后一次 addRoundKey（共 32 个轮密钥）
 variants:
 - name: PRESENT-80

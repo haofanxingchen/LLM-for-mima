@@ -1,0 +1,68 @@
+# 教材、综述与教程：补齐老师任务模块一中的“论文、综述、教材”三类。
+# 元数据优先使用 DOI/出版社页面；没有 DOI 的条目保留 ISBN/出版社 URL。
+papers:
+  - slug: knudsen2011block-cipher-companion
+    title: "The Block Cipher Companion"
+    authors: "Lars R. Knudsen, Matthew J. B. Robshaw"
+    year: 2011
+    venue: "Springer"
+    category: "1.3"
+    subcategory: "K"
+    abstract: "系统介绍分组密码的设计、结构与分析方法，覆盖 Feistel/SPN、差分/线性、密钥编排和实现权衡，适合作为平台设计理论的总览教材。"
+    url: "https://doi.org/10.1007/978-3-642-17342-4"
+    tags: ["textbook", "design", "block cipher", "cryptanalysis"]
+    status: indexed
+    notes: "老师模块一教材类补充；DOI 指向 Springer 专著。"
+
+  - slug: heys2002tutorial-linear-differential
+    title: "A Tutorial on Linear and Differential Cryptanalysis"
+    authors: "Howard M. Heys"
+    year: 2002
+    venue: "Cryptologia 26(3)"
+    category: "1.1"
+    subcategory: "A"
+    abstract: "以 SPN 为例逐步讲解差分与线性密码分析的直觉、概率/偏差计算和密钥恢复，是入门与教学实验的经典教程。"
+    url: "https://doi.org/10.1080/0161-110291890885"
+    tags: ["tutorial", "differential", "linear", "SPN"]
+    status: indexed
+    notes: "老师模块一综述/教程类补充；DOI 已核对。"
+
+  - slug: carlet2020boolean-functions
+    title: "Boolean Functions for Cryptography and Coding Theory"
+    authors: "Claude Carlet"
+    year: 2020
+    venue: "Cambridge University Press"
+    category: "1.3"
+    subcategory: "K"
+    abstract: "系统论述布尔/向量布尔函数的密码学性质：非线性度、差分均匀度、代数免疫、Walsh 谱与构造方法，是 S 盒设计与分析的理论基础。"
+    url: "https://doi.org/10.1017/9781108606806"
+    tags: ["textbook", "boolean function", "S-box", "design"]
+    status: indexed
+    notes: "老师模块一教材类补充；DOI 已核对。"
+
+  - slug: katz2020introduction-modern-cryptography
+    title: "Introduction to Modern Cryptography (3rd Edition)"
+    authors: "Jonathan Katz, Yehuda Lindell"
+    year: 2020
+    venue: "CRC Press"
+    category: "1.3"
+    subcategory: "K"
+    abstract: "现代密码学标准教材，提供可证明安全、伪随机性、CPA/CCA 等安全模型，可作为平台“攻击模型/安全目标”术语的统一参照。"
+    url: "https://www.routledge.com/Introduction-to-Modern-Cryptography/Katz-Lindell/p/book/9780815354369"
+    tags: ["textbook", "provable security", "security model"]
+    status: indexed
+    notes: "老师模块一教材类补充；ISBN 978-0815354369。"
+
+  - slug: paar2010understanding-cryptography
+    title: "Understanding Cryptography: A Textbook for Students and Practitioners"
+    authors: "Christof Paar, Jan Pelzl"
+    year: 2010
+    venue: "Springer"
+    category: "1.3"
+    subcategory: "K"
+    abstract: "面向工程读者的密码学教材，覆盖 AES/DES/RSA/ECC/Hash 等，适合作为平台算法档案与教学材料的背景参考。"
+    url: "https://doi.org/10.1007/978-3-642-04101-3"
+    tags: ["textbook", "engineering", "block cipher", "hash"]
+    status: indexed
+    notes: "老师模块一教材类补充；DOI 指向 Springer 教材。"
+

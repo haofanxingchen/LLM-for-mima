@@ -465,6 +465,134 @@ def run_sample_experiment(conn: sqlite3.Connection, rounds: int, input_diff: str
     return exp_dict
 
 
+def run_distinguisher_experiment(
+    conn: sqlite3.Connection,
+    cipher_slug: str,
+    method: str = "differential",
+    rounds: Optional[int] = None,
+    *,
+    input_diff: Optional[str] = None,
+    output_diff: Optional[str] = None,
+    input_mask: Optional[str] = None,
+    output_mask: Optional[str] = None,
+    variant: Optional[str] = None,
+    samples: int = 20000,
+    seed: Optional[int] = None,
+    key_hex: Optional[str] = None,
+    plan_id: Optional[int] = None,
+) -> Dict[str, Any]:
+    """Run and record a fresh-key statistical distinguisher test.
+
+    This is deliberately a separate experiment method (``differential-stat`` /
+    ``linear-stat``) from trail search: it answers "is the model-verified
+    trail observable?" rather than "does a trail exist?".
+    """
+    from .. import distinguisher
+
+    method = method.lower()
+    method_slug = f"{method}-stat"
+    config = {
+        "kind": method_slug,
+        "cipher": cipher_slug,
+        "variant": variant,
+        "rounds": rounds,
+        "samples": samples,
+        "seed": seed,
+        "input_diff": input_diff,
+        "output_diff": output_diff,
+        "input_mask": input_mask,
+        "output_mask": output_mask,
+        "key_source": "provided" if key_hex else "derived_from_seed",
+    }
+    exp = create_experiment(
+        conn, cipher_slug, method_slug, int(rounds or 0), objective="statistical",
+        variant=variant, config=config,
+        name=f"{cipher_slug.upper()} {method} distinguisher statistical test",
+    )
+    exp_id = int(exp["id"])
+    try:
+        if method == "differential":
+            result = distinguisher.evaluate_differential(
+                cipher_slug, input_diff=str(input_diff), output_diff=str(output_diff),
+                variant=variant, rounds=rounds, samples=samples, seed=seed,
+                key_hex=key_hex,
+            )
+        elif method == "linear":
+            result = distinguisher.evaluate_linear(
+                cipher_slug, input_mask=str(input_mask), output_mask=str(output_mask),
+                variant=variant, rounds=rounds, samples=samples, seed=seed,
+                key_hex=key_hex,
+            )
+        else:
+            raise ValueError("method must be differential or linear")
+    except Exception as exc:
+        result = {"ok": False, "verdict": "error", "message": str(exc)}
+
+    ok = bool(result.get("ok"))
+    confirmed = bool(result.get("confirmed"))
+    status = "completed" if ok else "no_result"
+    artifact_dir = DATA_DIR / "artifacts" / str(exp["slug"])
+    artifact_dir.mkdir(parents=True, exist_ok=True)
+    artifact_path = artifact_dir / "distinguisher.json"
+    artifact_path.write_text(json.dumps(result, ensure_ascii=False, indent=2), encoding="utf-8")
+
+    best = {
+        **result,
+        "rounds": rounds,
+        "cipher": cipher_slug,
+        "method": method_slug,
+        "status": status,
+    }
+    finished = utcnow()
+    report_dir = DATA_DIR / "reports"
+    report_dir.mkdir(parents=True, exist_ok=True)
+    report_path = report_dir / f"{exp['slug']}.md"
+    header = (
+        f"# {cipher_slug.upper()} {method} 区分器统计复核\n\n"
+        f"- 实验：`{exp['slug']}`\n"
+        f"- 配置：`{json.dumps(config, ensure_ascii=False)}`\n\n"
+    )
+    report_path.write_text(header + distinguisher.to_markdown(result), encoding="utf-8")
+
+    cur = conn.execute(
+        "INSERT INTO runs (experiment_id,round_index,status,objective_value,result_json,artifact_path,log,created_at) "
+        "VALUES (?,?,?,?,?,?,?,?)",
+        (
+            exp_id, rounds, status,
+            result.get("probability_log2") if method == "differential" else result.get("correlation_log2"),
+            jdump(result), str(artifact_path), None, finished,
+        ),
+    )
+    run_id = int(cur.lastrowid)
+    for metric, value, unit, verified in (
+        ("confirmed", 1.0 if confirmed else 0.0, "bool", 1 if confirmed else 0),
+        ("samples", float(samples), "samples", 1),
+        ("hits", float(result.get("hits") or 0), "pairs", 1 if ok else 0),
+        ("probability_log2", result.get("probability_log2"), "log2", 1 if confirmed else 0),
+        ("correlation_log2", result.get("correlation_log2"), "log2", 1 if confirmed else 0),
+        ("p_value", result.get("p_value"), "p", 1 if ok else 0),
+    ):
+        if value is None:
+            continue
+        conn.execute(
+            "INSERT INTO results (experiment_id,run_id,metric,value,unit,verified,details_json) "
+            "VALUES (?,?,?,?,?,?,?)",
+            (exp_id, run_id, metric, float(value), unit, verified, jdump({"verdict": result.get("verdict")})),
+        )
+    benchmark = _benchmark_comparison(conn, cipher_slug, method, rounds, variant)
+    conn.execute(
+        "UPDATE experiments SET status=?, finished_at=?, best_result_json=?, benchmark_json=?, report_path=? WHERE id=?",
+        (status, finished, jdump(best), jdump(benchmark), str(report_path), exp_id),
+    )
+    conn.commit()
+    exp_dict = dict(query_one(conn, "SELECT * FROM experiments WHERE id=?", (exp_id,)))
+    exp_dict["best_result"] = best
+    exp_dict["benchmark"] = benchmark
+    exp_dict["report_path"] = str(report_path)
+    evidence.record_experiment_evidence(conn, exp_dict, plan_id=plan_id)
+    return exp_dict
+
+
 def replay_experiment(conn: sqlite3.Connection, ident: str) -> Dict[str, Any]:
     """Re-run an experiment from its stored configuration.
 

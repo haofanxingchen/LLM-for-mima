@@ -11,7 +11,15 @@ cipher:
   verified: true
   description: 韩国轻量级分组密码，64 比特分组、128 比特密钥、32 轮广义 Feistel，仅使用模 2^8 加法、异或和循环移位。
   spec:
-    note: 轮函数包含 8 比特 ARX 结构；白化密钥与子密钥需按标准补全。
+    state: 8 个 8 比特字；输入/输出按规范字节序反转
+    round_function:
+    - f0(x) = rol8(x,1) ^ rol8(x,2) ^ rol8(x,7)
+    - f1(x) = rol8(x,3) ^ rol8(x,4) ^ rol8(x,6)
+    - 32 轮广义 Feistel：交替使用模 2^8 加法与异或，更新 x7/x1/x3/x5
+    key_schedule: 128 比特密钥；8 字节白化密钥；128 个 8 比特子密钥由 7 比特 LFSR 序列 d 与密钥字节按 (j-i) mod 8 组合
+    round_constants: 7 比特序列 s 初值 [0,1,0,1,1,0,1]；按规范递推生成 d_i = sum_{j=0..6} s_{i+j} 2^j，共 128 个
+    rounds_note: 32 轮（31 个完整轮 + 最后轮）
+    implementation_note: 参考实现按 ISO/IEC 18033-3 测试向量；注意 K15..K0 的字节序。
 variants:
 - name: HIGHT
   block_bits: 64

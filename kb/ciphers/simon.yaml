@@ -22,6 +22,8 @@ cipher:
       - "m=3: tmp=ROR(k[i+2],3); tmp=tmp XOR k[i]; k[i+3]=c XOR z_j[i] XOR k[i] XOR tmp XOR ROR(tmp,1)"
       - "m=4: tmp=ROR(k[i+3],3); tmp=tmp XOR k[i+1]; k[i+4]=c XOR z_j[i] XOR k[i] XOR tmp XOR ROR(tmp,1)"
     z_sequences_note: "5 条 62 比特 z 序列，按 (n,m) 选择；详见 ePrint 2013/404 Table 2"
+    round_constants: "轮函数中的 c = 2^n - 4；密钥编排异或 z_j[i]；z 序列见 components/boolean 或 ePrint 2013/404 Table 2"
+    linear_layer: "Feistel 结构：每轮 (x,y) -> (y XOR f(x) XOR k_i, x)；f 由 AND/ROL/XOR 组成，无独立线性层"
     rounds_note: "不同 (n,m) 的轮数见 variants"
 variants:
   - {name: SIMON32/64, block_bits: 32, key_bits: 64, rounds: 32}

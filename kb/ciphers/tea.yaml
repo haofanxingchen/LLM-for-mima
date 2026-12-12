@@ -11,7 +11,16 @@ cipher:
   verified: true
   description: Tiny Encryption Algorithm：64 比特分组、128 比特密钥、64 轮 Feistel ARX，使用模 2^32 加法、移位与异或。
   spec:
-    note: TEA 存在等效密钥与相关密钥弱点；作为 ARX 教学基线。
+    state: 2 个 32 比特字（大端序）
+    round_function:
+    - 32 个 cycle，每个 cycle 含两次 Feistel 更新，共 64 轮
+    - sum = (sum + DELTA) mod 2^32
+    - v0 += ((v1<<4)+k0) ^ (v1+sum) ^ ((v1>>5)+k1)
+    - v1 += ((v0<<4)+k2) ^ (v0+sum) ^ ((v0>>5)+k3)
+    key_schedule: 128 比特密钥直接拆为 k0..k3，无密钥扩展
+    round_constants: DELTA = 0x9E3779B9；第 i 个 cycle 的 sum = i*DELTA mod 2^32
+    rounds_note: 32 cycles = 64 Feistel rounds
+    weakness_note: TEA 存在等效密钥与相关密钥弱点；作为 ARX 教学基线，不作为新设计推荐。
 variants:
 - name: TEA
   block_bits: 64

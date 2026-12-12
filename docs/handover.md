@@ -17,25 +17,26 @@ SymAgent 0.1.0
 root: D:\毕设相关\symagent
 db:   D:\毕设相关\symagent\data\symagent.sqlite3
 
-ciphers        42
-standards      44
-papers         288
+ciphers        43
+standards      45
+papers         301（2024+ 130）
 attacks        181（136 verified）
-code_templates 47
-test_vectors   118
+code_templates 56
+method_cards   19
+test_vectors   119
 tasks          122
-verified ciphers 42
-verified vectors 118
+verified ciphers 43
+verified vectors 119
 
 backends: 5/17 available, 5 implemented
 validate: 0 errors, 0 warnings
-db-audit: integrity=ok fts=700/700 dup_titles=0 indexes=25/25
-evidence: 137
-memory: 59 active / 14 retired（result/lesson/decision）
-experiments: 111（69 分析/工具 + 42 vector-verify baseline）
+db-audit: integrity=ok fts=767/767 dup_titles=0 indexes=25/25
+evidence: 140+
+memory: 73 active / 14 retired（result/lesson/decision）
+experiments: 114（含 43 vector-verify baseline + 统计复核）
 graph: 986 nodes / 1098 edges / 120 isolated（+268 mentions 边，+61 has_component 边，+102 supports 边，+24 implemented_by 边）
 gap flags: 0（missing_probability / platform_behind_benchmark / stale_literature 全部清零）
-scorecard: 91.75/100（KB / 证据 / 广度 / LLM 核心；广度含 baseline）
+scorecard: 91.67/100（KB / 证据 / 广度 / LLM 核心；广度含 baseline）
 agent-eval: all 13/13（offline 8/8 + live 4/4 + blind 1/1；DeepSeek deepseek-chat，2026-12-11）
 agent-ablation: 10 任务 × 3 次：baseline 22/30、dump 21/30、pack 27/30、pack+memory 27/30、pack+memory+contract 30/30
 agent-eval blind: 1/1 pass（5.5k tokens，仅游戏工具）
@@ -151,6 +152,15 @@ symagent kb-candidates --reject <id> --reason "..."
 | algorithms without components/standards/experiments/capability | 0/42 |
 
 优先补：`balanced_bits`（积分区分器平衡比特）、`access_model`（CPA/KPA/CCA）、data/memory 字段（部分记录原文未给）、Xoodoo 非零状态向量；SHA-3 全文核验见 `docs/sha3-verification.md`。算法级缺口雷达已清零。
+
+### 3.1.3 2026-12-12 新增：方法卡 / 统计复核 / 四子库审计
+
+- **方法卡**：`kb/methods/method-cards.yaml`，19 张 A–K 方法卡；`method_cards` 表 + FTS + `context` + agent 工具 + `symagent method-cards`。
+- **统计复核**：`src/symagent/distinguisher.py` + `symagent distinguisher-eval`；差分/线性 fresh-key 两半验证，输出 `distinguisher_confirmed` / `candidate_only` / `inconclusive_low_data` / `no_signal`；`--record` 写入实验/证据。
+- **闭环命令**：`symagent discover --cipher present --method differential --max-rounds 2`，串起“搜索 trail → 独立模型复核 → 统计确认”，生成两份关联实验和 discovery 报告。
+- **老师四子库审计**：`src/symagent/teacher_audit.py` + `symagent teacher-audit`，生成 `docs/teacher-kb-gaps.md`（当前 22 complete / 21 partial / 0 missing）。
+- **KB 补全**：新增 5 本教材/教程、8 篇 LLM/自动密码分析文献、8 个代码模板；补齐 PRESENT/GIFT/SKINNY/SIMON/SPECK/RECTANGLE/TWINE/LEA/TEA/XTEA/HIGHT/CHAM 的 spec 字段。
+- **测试**：新增 `tests/test_distinguisher.py`、`tests/test_method_cards.py`、`tests/test_teacher_audit.py`；全量 `pytest` 通过。
 
 ### 3.2 参考算法实现
 
