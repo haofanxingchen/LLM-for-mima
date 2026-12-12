@@ -8,9 +8,9 @@
 | 指标 | 当前 |
 | --- | ---: |
 | 算法档案 | 43 |
-| 有分析搜索 | **25** |
-| 只有参考实现/组件校验 | 18 |
-| differential 覆盖 | 21/43（含 DES/Ascon/PRINCE/CRAFT/Piccolo/LEA/CHAM/SPARX） |
+| 有分析搜索 | **26** |
+| 只有参考实现/组件校验 | 17 |
+| differential 覆盖 | 22/43（含 DES/Ascon/PRINCE/PHOTON/CRAFT/Piccolo/LEA/CHAM/SPARX） |
 | linear 覆盖 | 9/43 |
 | integral 覆盖 | **3/43**（PRESENT/GIFT/RECTANGLE division property） |
 | impossible-differential | **3/43**（PRESENT/GIFT/RECTANGLE 证明器） |
@@ -24,7 +24,7 @@
 
 ```text
 aes, ascon, cham, craft, des, gift, lblock, lea, led, md5, midori,
-piccolo, present, prince, rectangle, sha1, sha256, simon, skinny, sm3, sm4,
+photon, piccolo, present, prince, rectangle, sha1, sha256, simon, skinny, sm3, sm4,
 sparx, speck, twine, warp
 ```
 
@@ -52,6 +52,7 @@ sparx, speck, twine, warp
 | DES | ✅ DDT beam | - | - | - | - | `des_trail`，6-bit S-box DDT + E/P + IP/FP 端点 |
 | Ascon | ✅ CP-SAT | - | - | - | - | `ascon_trail`，320-bit 5-bit S-box groups + 线性层 |
 | PRINCE | ✅ CP-SAT layered | - | - | - | - | `prince_trail`，forward 1-5 轮 + 完整 12-step core |
+| PHOTON | ✅ CP-SAT | - | - | - | - | `photon_trail`，144-bit 4-bit S-box + 旋转/MDS |
 | LEA | ✅ ARX beam | - | - | - | - | `arx_ciphers`，32-bit 模加概率精确复核 |
 | CHAM-128 | ✅ ARX beam | - | - | - | - | `arx_ciphers`，4 分支 GFN + 模加概率 |
 | SPARX | ✅ ARX beam | - | - | - | - | `arx_ciphers`，16-bit ARX box + L2/L4 |
@@ -207,6 +208,13 @@ sparx, speck, twine, warp
 - 完整 12-step 搜索实测：`feasible`, p=2^-180, 88 个活跃 S 盒，约 122s。
 - 1/2 轮 forward trail 独立复核；完整模式是 feasible trail，不是全局最优证明。
 
+### 3.19 PHOTON
+
+- `analysis/photon_trail.py`：144-bit 状态（18 字节 / 36 nibbles）。
+- 4-bit S-box + 行旋转 + 6×6 MDS over GF(2^4)；常量和轮常数在差分中消去。
+- 1 轮搜索约 16s；线性层做 GF(2) 线性性随机测试。
+- 这是 PHOTON permutation 的差分特征搜索，不是完整 Hash 碰撞路径。
+
 ## 4. 复现命令
 
 ```powershell
@@ -231,6 +239,7 @@ symagent search --cipher craft --method differential --rounds 2
 symagent search --cipher des --method differential --rounds 2
 symagent search --cipher ascon --method differential --rounds 1
 symagent search --cipher prince --method differential --rounds 2
+symagent search --cipher photon --method differential --rounds 1
 symagent search --cipher prince --method differential --rounds 12 --engine cpsat --timeout 180
 symagent hash-diff --algorithm md5 --message 00 --diff 00 --samples 100
 symagent key-recovery-plan --cipher present --rounds 4 --recovery-rounds 1 --key-bits 80
@@ -251,6 +260,6 @@ symagent platform-gaps --out docs/platform-gaps.md
 - 所有新模型都是**特征/下界搜索**，不是密钥恢复，也不是完整 differential/hull 概率。
 - `verified` 表示平台独立复核了结构、DDT/LAT 和线性层，不等于复现了论文中的完整攻击。
 - AES 只覆盖 active-byte 下界；完整 8-bit DDT 特征搜索仍未实现。
-- 剩余 19 个算法里，CLEFIA 等 Feistel、Trivium/Grain/ZUC 等流密码、以及完整 Hash 碰撞路径仍需专用模型。
+- 剩余 17 个算法里，CLEFIA 等 Feistel、Trivium/Grain/ZUC 等流密码、以及完整 Hash 碰撞路径仍需专用模型。
 - 当前 Hash 做到全摘要差分采样与 MD5/SHA-1/SHA-256 单步消息修改；SM3 的 compression-level 修改仍未实现。
 - division property 目前只支持 bit permutation 线性层（PRESENT/GIFT/RECTANGLE）；SKINNY/LED/MIDORI 的 XOR/MDS 层需要通用 BDP 编码。
