@@ -444,6 +444,24 @@ for _slug in _all_cipher_slugs():
         "direct_pilot": False,
     })
 
+# Last-resort analysis tier: every reference implementation can be sampled for
+# differential behaviour.  This is explicitly empirical and is not counted as a
+# structural DDT/linear/CP-SAT model by the platform audit.
+_STRUCTURAL = {
+    row["cipher"] for row in CAPABILITIES
+    if str(row.get("status", "")).startswith("implemented")
+    and row.get("method") not in ("vector-verify", "component-check")
+}
+for _slug in _all_cipher_slugs():
+    if _slug in _STRUCTURAL:
+        continue
+    CAPABILITIES.append({
+        "cipher": _slug, "method": "sample", "engine": "reference-sampler",
+        "kind": "monte-carlo", "fixed_endpoints": False,
+        "verifier": "empirical.sample", "status": "implemented-empirical",
+        "direct_pilot": False,
+    })
+
 
 def matrix() -> List[Dict[str, Any]]:
     return [dict(row) for row in CAPABILITIES]

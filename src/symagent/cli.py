@@ -1890,6 +1890,36 @@ def cmd_key_recovery_plan(args: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_empirical_diff(args: argparse.Namespace) -> int:
+    from .analysis import empirical
+
+    try:
+        input_diff = int(str(args.input_diff), 16)
+        target = bytes.fromhex(args.target) if args.target else None
+        result = empirical.sample(
+            args.cipher, variant=args.variant,
+            input_diff=input_diff, samples=args.samples,
+            target=target, seed=args.seed,
+        ).as_dict()
+    except Exception as exc:
+        print(f"empirical diff failed: {exc}")
+        return 2
+    if args.json:
+        print(json.dumps(result, ensure_ascii=False, indent=2))
+    else:
+        print(f"算法: {result['cipher']}  样本: {result['samples']}  "
+              f"输出位数: {result['output_bits']}")
+        print(f"输入差: {result['input_diff']}")
+        if result["target_diff"]:
+            print(f"目标差: {result['target_diff']}  命中: {result['target_hits']}  "
+                  f"概率: {result['probability']}")
+        print("高频输出差:")
+        for item in result["top_differences"]:
+            print(f"  {item['diff']}  x{item['count']}")
+        print(result.get("message") or "")
+    return 0
+
+
 def cmd_hash_diff(args: argparse.Namespace) -> int:
     from .analysis import hash_diff
 
@@ -3178,6 +3208,16 @@ def build_parser() -> argparse.ArgumentParser:
     kr.add_argument("--out", default=None)
     kr.add_argument("--json", action="store_true")
     kr.set_defaults(func=cmd_key_recovery_plan)
+
+    ed = sub.add_parser("empirical-diff", help="任意参考实现的经验差分采样")
+    ed.add_argument("--cipher", required=True)
+    ed.add_argument("--variant", default=None)
+    ed.add_argument("--input-diff", default="01", help="十六进制输入差")
+    ed.add_argument("--samples", type=int, default=200)
+    ed.add_argument("--target", default=None, help="目标输出差（十六进制）")
+    ed.add_argument("--seed", type=int, default=0)
+    ed.add_argument("--json", action="store_true")
+    ed.set_defaults(func=cmd_empirical_diff)
 
     hd = sub.add_parser("hash-diff", help="Hash 全摘要差分采样（MD5/SHA-1/SM3）")
     hd.add_argument("--algorithm", default="md5", choices=["md5", "sha1", "sm3"])

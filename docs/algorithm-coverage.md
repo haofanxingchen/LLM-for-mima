@@ -8,9 +8,9 @@
 | 指标 | 当前 |
 | --- | ---: |
 | 算法档案 | 43 |
-| 有分析搜索 | **27** |
-| 只有参考实现/组件校验 | 16 |
-| differential 覆盖 | 22/43（含 DES/Ascon/PRINCE/PHOTON/CRAFT/Piccolo/LEA/CHAM/SPARX） |
+| 有可执行分析 | **43/43**（结构 27 + 经验 16） |
+| 只有参考实现/组件校验 | 0 |
+| differential 结构覆盖 | 22/43（含 DES/Ascon/PRINCE/PHOTON/CRAFT/Piccolo/LEA/CHAM/SPARX） |
 | linear 覆盖 | 9/43 |
 | integral 覆盖 | **3/43**（PRESENT/GIFT/RECTANGLE division property） |
 | impossible-differential | **3/43**（PRESENT/GIFT/RECTANGLE 证明器） |
@@ -20,12 +20,19 @@
 | Hash 差分 | MD5/SHA-1/SHA-256/SM3 全摘要采样 |
 | 消息修改 | MD5 单步原语 |
 
-23 个可分析算法：
+27 个结构模型算法：
 
 ```text
 aes, ascon, cham, craft, des, gift, lblock, lea, led, md5, midori,
 photon, piccolo, present, prince, rectangle, sha1, sha256, sha512, simon, skinny, sm3, sm4,
 sparx, speck, twine, warp
+```
+
+另有 16 个经验采样算法：
+
+```text
+belt, camellia, chacha20, clefia, gimli, grain-128, grain-128aead,
+hight, salsa20, sha3, tea, trivium, xoodoo, xtea, zuc, alzette
 ```
 
 其中 MD5/SHA-1/SHA-256/SM3 有全摘要差分采样；MD5/SHA-1/SHA-256 另有单步消息修改原语。
@@ -261,6 +268,6 @@ symagent platform-gaps --out docs/platform-gaps.md
 - 所有新模型都是**特征/下界搜索**，不是密钥恢复，也不是完整 differential/hull 概率。
 - `verified` 表示平台独立复核了结构、DDT/LAT 和线性层，不等于复现了论文中的完整攻击。
 - AES 只覆盖 active-byte 下界；完整 8-bit DDT 特征搜索仍未实现。
-- 剩余 16 个算法里，CLEFIA 等 Feistel、Trivium/Grain/ZUC 等流密码、以及完整 Hash 碰撞路径仍需专用模型。
+- 剩余 16 个算法目前只有**经验差分采样**，还没有结构模型：CLEFIA/Camellia/BELT/HIGHT/TEA/XTEA/Alzette、SHA-3/Gimli/Xoodoo、ChaCha/Salsa/Grain/Trivium/ZUC。
 - 当前 Hash 做到全摘要差分采样与 MD5/SHA-1/SHA-256 单步消息修改；SM3 的 compression-level 修改仍未实现。
 - division property 目前只支持 bit permutation 线性层（PRESENT/GIFT/RECTANGLE）；SKINNY/LED/MIDORI 的 XOR/MDS 层需要通用 BDP 编码。

@@ -8,7 +8,7 @@
 
 SymAgent 是一个面向**分组密码 / 流密码 / Hash** 的自动研究平台：用结构化知识库 + 参考算法动物园 + SAT/MILP/SMT/CP 求解器 + 实验数据库 + 独立复核 + Web 面板 + MCP/智能体，把“查资料 → 建模 → 求解 → 复核 → 记录 → 报告”串成可复现的流水线。
 
-当前阶段：**平台 MVP 已完成，知识库已初具规模；27 个算法（PRESENT/GIFT/AES/SKINNY/SM4/SIMON/SPECK/RECTANGLE/TWINE/LED/MIDORI/LBLOCK/WARP/PICCOLO/CRAFT/DES/ASCON/PRINCE/PHOTON/LEA/CHAM/SPARX/MD5/SHA-1/SHA-256/SHA-512/SM3）均有可复核分析闭环，计划→执行→证据→重放/复现已打通。**
+当前阶段：**平台 MVP 已完成，知识库已初具规模；43/43 个算法有可执行分析（27 个结构模型 + 16 个经验采样），计划→执行→证据→重放/复现已打通。**
 
 ## 2. 当前状态快照
 
@@ -34,7 +34,7 @@ db-audit: integrity=ok fts=787/787 dup_titles=6 indexes=25/25
 evidence: 141
 memory: 73 active / 14 retired（result/lesson/decision）
 experiments: 115（含 43 vector-verify baseline + 统计复核）
-platform: analysis 27/43（12 个分组/流密码 + WARP/Piccolo/CRAFT/DES/Ascon/PRINCE/PHOTON + LEA/CHAM/SPARX + MD5/SHA-1/SHA-256/SHA-512/SM3）；attack-cost 已接；记录一致性 188/188 无算术异常
+platform: analysis 43/43（结构 27 + 经验 16）；attack-cost 已接；记录一致性 188/188 无算术异常
 graph: 1029 nodes / 1136 edges / 136 isolated（+268 mentions 边，+61 has_component 边，+102 supports 边，+24 implemented_by 边）
 gap flags: 0（missing_probability / platform_behind_benchmark / stale_literature 全部清零）
 scorecard: 91.67/100（KB / 证据 / 广度 / LLM 核心；广度含 baseline）
@@ -160,7 +160,7 @@ symagent kb-candidates --reject <id> --reason "..."
 - **统计复核**：`src/symagent/distinguisher.py` + `symagent distinguisher-eval`；差分/线性 fresh-key 两半验证，输出 `distinguisher_confirmed` / `candidate_only` / `inconclusive_low_data` / `no_signal`；`--record` 写入实验/证据。
 - **闭环命令**：`symagent discover --cipher present --method differential --max-rounds 2`，串起“搜索 trail → 独立模型复核 → 统计确认”，生成两份关联实验和 discovery 报告。
 - **老师四子库审计**：`src/symagent/teacher_audit.py` + `symagent teacher-audit`，生成 `docs/teacher-kb-gaps.md`（当前 43 complete / 0 partial / 0 missing）。
-- **平台能力审计**：`src/symagent/platform_audit.py` + `symagent platform-gaps`，生成 `docs/platform-gaps.md`（27/43 有分析搜索、5/17 后端可用、188 条攻击记录算术一致性 0 异常）。
+- **平台能力审计**：`src/symagent/platform_audit.py` + `symagent platform-gaps`，生成 `docs/platform-gaps.md`（43/43 有可执行分析：结构 27 + 经验 16；5/17 后端可用；188 条攻击记录算术一致性 0 异常）。
 - **攻击成本估算**：`src/symagent/attack.py` + `symagent attack-cost`，支持差分/线性公式、实验记录、KB 攻击记录三种入口；明确记录假设与 `data_bound`/`no_gain`/`better_than_bruteforce` 结论。
 - **密钥恢复规划**：`src/symagent/analysis/key_recovery.py` + `symagent key-recovery-plan`，从 PRESENT/GIFT/RECTANGLE 差分 trail 推活跃恢复 S 盒、猜测密钥位数和 Data/Time/Memory。
 - **Boomerang / 差分-线性**：`analysis/boomerang.py`、`analysis/differential_linear.py`，上下 trail 共享中间差/掩码，输出 p²q² 与 p·c 估计（heuristic）。
@@ -172,6 +172,7 @@ symagent kb-candidates --reject <id> --reason "..."
 - **Hash 层**：`src/symagent/analysis/hash_diff.py`，MD5/SHA-1/SHA-256/SHA-512/SM3 全摘要差分采样；MD5/SHA-1/SHA-256/SHA-512 单步消息修改；SM3 compression trace + steps 0-15 TT1 单步求解。
 - **PRINCE 分层模型**：`analysis/prince_trail.py` 覆盖 forward 1-5 轮和完整 12-step core；完整模式实测 feasible p=2^-180，88 个活跃 S 盒。
 - **PHOTON 模型**：`analysis/photon_trail.py`，144-bit permutation，4-bit S-box + 旋转/MDS，1 轮约 16s。
+- **经验采样兜底**：`analysis/empirical.py` + `symagent empirical-diff`，为剩余 16 个没有结构模型的算法提供 block/plaintext、stream/nonce、hash/digest 差分采样；明确标记 empirical。
 - **KB 补全**：新增 5 本教材/教程、8 篇 LLM/自动密码分析文献、8 个代码模板；补齐 PRESENT/GIFT/SKINNY/SIMON/SPECK/RECTANGLE/TWINE/LEA/TEA/XTEA/HIGHT/CHAM 的 spec 字段。
 - **测试**：新增 `tests/test_distinguisher.py`、`tests/test_method_cards.py`、`tests/test_teacher_audit.py`；全量 `pytest` 通过。
 

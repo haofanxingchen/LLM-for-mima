@@ -32,7 +32,7 @@
 | 一：文献与方法论 | A–K 均有条目；307 篇；2024+ 135 篇；方法卡 26 张；教材/综述/教程 10 条 | I/J 类文献仍偏少；每类方法卡已达 2+ |
 | 二：算法与组件参数 | 43 个档案；按本轮口径完整 43、部分 0、缺失 0 | 字段已补齐；下一步是逐条与标准/实现做二次核验 |
 | 三：最佳攻击记录 | 188 条；143 条 verified；source 100% | distinguisher_rounds 120/142、balanced_bits 22/23（积分相关）、access_model 188/188、memory 49/188 |
-| 四：自动化建模与代码 | 56 个模板；参考实现/组件校验 43 个算法；分析类 27 个算法 | Hash 完整碰撞路径、自动 MitM、自动密钥恢复、BCT 未产品化 |
+| 四：自动化建模与代码 | 56 个模板；参考实现/组件校验 43 个算法；可执行分析 43（结构 27 + 经验 16） | Hash 完整碰撞路径、自动 MitM、自动密钥恢复、BCT 未产品化 |
 
 > 详细逐项报告：`docs/teacher-kb-gaps.md`（由 `symagent teacher-audit` 生成）。
 
@@ -156,7 +156,7 @@ symagent attack-cost --attack <id>                   # 攻击记录 → Data/Tim
 
 平台审计还发现并修正了 1 条 LEA-128 记录：原记录 `time_log2=128`（等于密钥空间），按 ACISP 2016 Table 1 改为 `time/data=124.79`、`memory=22`，并补 `distinguisher_rounds=13`。
 
-### 2.6 本轮算法扩展：5 → 27 个可分析算法
+### 2.6 本轮算法扩展：5 → 43 个可执行分析（27 结构 + 16 经验）
 
 | 算法 | 新能力 | 模型位置 | 关键验证 |
 | --- | --- | --- | --- |
@@ -173,6 +173,7 @@ symagent attack-cost --attack <id>                   # 攻击记录 → Data/Tim
 | DES | differential（heuristic） | `analysis/des_trail.py` | 6-bit S-box DDT、E/P、IP/FP 端点复核 |
 | PRINCE | differential（layered） | `analysis/prince_trail.py` | forward 1-5 轮 + 完整 12-step core；feasible p=2^-180 |
 | PHOTON | differential | `analysis/photon_trail.py` | 144-bit 4-bit S-box + 旋转/MDS；线性性测试 |
+| 剩余 16 个 | empirical sample | `analysis/empirical.py` | block/plaintext、stream/nonce、hash/digest 统一采样；明确 empirical |
 | PRESENT/GIFT/RECTANGLE | key-recovery plan | `analysis/key_recovery.py` | 活跃恢复 S 盒、猜测位数、Data/Time/Memory 公式可复核 |
 | PRESENT/GIFT/RECTANGLE | boomerang estimate | `analysis/boomerang.py` | 上下 trail 共享中间差；p²q² 估计 |
 | PRESENT/GIFT/RECTANGLE | differential-linear estimate | `analysis/differential_linear.py` | 差分+线性共享中间掩码；p·c 估计 |

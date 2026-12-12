@@ -36,12 +36,23 @@ def _implemented_analysis() -> Dict[str, List[str]]:
         method = str(row.get("method") or "")
         if not status.startswith("implemented"):
             continue
-        if method in ("vector-verify", "component-check"):
+        if method in ("vector-verify", "component-check", "sample"):
+            continue
+        if status.endswith("empirical"):
             continue
         out.setdefault(str(row["cipher"]), []).append(method)
     for slug in out:
         out[slug] = sorted(set(out[slug]))
     return out
+
+
+def _empirical_ciphers() -> set:
+    return {
+        str(row["cipher"])
+        for row in capabilities.matrix()
+        if str(row.get("method") or "") == "sample"
+        and "empirical" in str(row.get("status") or "")
+    }
 
 
 def _target_status(methods: List[str]) -> Dict[str, bool]:
@@ -122,6 +133,7 @@ def _attack_consistency(conn: sqlite3.Connection) -> Dict[str, Any]:
 def build(conn: sqlite3.Connection) -> Dict[str, Any]:
     ciphers = [dict(r) for r in kb.list_ciphers(conn)]
     implemented = _implemented_analysis()
+    empirical = _empirical_ciphers()
     rows: List[Dict[str, Any]] = []
     for cipher in ciphers:
         slug = str(cipher["slug"])
@@ -132,6 +144,7 @@ def build(conn: sqlite3.Connection) -> Dict[str, Any]:
             "name": cipher.get("name"),
             "family": cipher.get("family"),
             "methods": methods,
+            "empirical": slug in empirical,
             "targets": status,
             "missing": [k for k, v in status.items() if not v],
         })
@@ -155,10 +168,14 @@ def build(conn: sqlite3.Connection) -> Dict[str, Any]:
 
     web_templates = len(list((ROOT / "src" / "symagent" / "web" / "templates").glob("*.html")))
     backend_summary = backends.backend_summary()
+    structural = [r for r in rows if r["methods"]]
+    empirical_only = [r for r in rows if r["empirical"] and not r["methods"]]
     counts = {
         "ciphers": len(ciphers),
-        "analysis_ciphers": len([r for r in rows if r["methods"]]),
-        "no_analysis": len([r for r in rows if not r["methods"]]),
+        "analysis_ciphers": len(structural) + len(empirical_only),
+        "structural_ciphers": len(structural),
+        "empirical_ciphers": len(empirical_only),
+        "no_analysis": len(ciphers) - len(structural) - len(empirical_only),
         "templates": query_one(conn, "SELECT COUNT(*) n FROM code_templates")["n"],
         "experiments": query_one(conn, "SELECT COUNT(*) n FROM experiments")["n"],
         "evidence": query_one(conn, "SELECT COUNT(*) n FROM evidence")["n"],
@@ -194,8 +211,9 @@ def to_markdown(report: Dict[str, Any]) -> str:
         "",
         "## 0. 结论",
         "",
-        f"- 算法档案 {c['ciphers']} 个；有分析搜索能力的 **{c['analysis_ciphers']} 个**，"
-        f"只能做参考实现/组件校验的 **{c['no_analysis']} 个**。",
+        f"- 算法档案 {c['ciphers']} 个；有可执行分析能力的 **{c['analysis_ciphers']} 个**"
+        f"（结构模型 {c['structural_ciphers']} + 经验采样 {c['empirical_ciphers']}），"
+        f"完全无分析的 **{c['no_analysis']} 个**。",
         "- 已实现搜索：differential / linear / hull / sample / integral / division-property / "
         "impossible-differential / hash-differential / message-modification；"
         "本轮新增通用 SPN、TWINE/LBlock、AES active-byte、LEA/CHAM/SPARX ARX、"
@@ -206,19 +224,22 @@ def to_markdown(report: Dict[str, Any]) -> str:
         f"{c['backends_available']}/{c['backends_total']} 个外部后端可用、"
         f"{c['web_templates']} 个 Web 页面。",
         "",
-        f"**判断：知识库已较完整，求解层已从 5 个算法扩到 {c['analysis_ciphers']} 个，"
+        f"**判断：知识库已较完整，求解层已从 5 个算法扩到 {c['structural_ciphers']} 个结构模型，"
         "但仍集中在 differential/linear；真正限制平台产出新攻击/新区分器的是"
         "积分/不可能/回旋镖、Hash 模差分和自动密钥恢复层。**",
         "",
         "## 1. 算法级能力矩阵",
         "",
-        "| 算法 | 家族 | 已实现搜索 | 缺口 |",
-        "| --- | --- | --- | --- |",
+        "| 算法 | 家族 | 结构搜索 | 经验采样 | 缺口 |",
+        "| --- | --- | --- | --- | --- |",
     ]
     for row in report["ciphers"]:
         methods = ", ".join(row["methods"]) or "-"
+        empirical = "sample" if row.get("empirical") else "-"
         missing = ", ".join(row["missing"]) or "-"
-        lines.append(f"| {row['cipher']} | {row['family'] or '-'} | {methods} | {missing} |")
+        lines.append(
+            f"| {row['cipher']} | {row['family'] or '-'} | {methods} | {empirical} | {missing} |"
+        )
     lines.extend([
         "",
         "## 2. 方法家族覆盖",

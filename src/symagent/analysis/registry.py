@@ -487,6 +487,25 @@ def run_search(cipher: str, method: str, rounds: int, objective: str = "weight",
     cipher = cipher.lower()
     method = method.lower()
     engine = str(kwargs.pop("engine", "auto")).lower()
+    if method == "sample":
+        from . import empirical
+
+        def _int(value):
+            if value in (None, ""):
+                return 1
+            return int(value, 16) if isinstance(value, str) else int(value)
+
+        target = kwargs.pop("target", None)
+        if isinstance(target, str):
+            target = bytes.fromhex(target)
+        return empirical.sample(
+            cipher,
+            variant=kwargs.pop("variant", None),
+            input_diff=_int(kwargs.pop("input_diff", 1)),
+            samples=int(kwargs.pop("samples", 200)),
+            target=target,
+            seed=int(kwargs.pop("seed", 0)),
+        ).as_dict()
     if cipher in ("rectangle", "skinny", "led", "midori") and method == "differential":
         if engine not in ("auto", "cpsat", "cp-sat", "ortools"):
             raise NotImplementedError(f"unsupported {cipher} engine: {engine}")
