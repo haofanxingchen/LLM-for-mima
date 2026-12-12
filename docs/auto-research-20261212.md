@@ -4,36 +4,38 @@
 > 目标：继续向“新攻击/新区分器”推进，同时允许改进平台与数据库。  
 > 原则：不伪造结果；失败就记录负结果并换下一条；每轮至少留下一个可复现产物或明确结论。
 
-## 当前起点
+## 已完成
 
-- 已复现 Bel-T-256 的 2 轮 IC1（5 个平衡位）和 IC2（37 个平衡位）。
-- 已确认：在测试的输入模式下，3 轮 BDP 没有平衡位。
-- 文档：`docs/belt-256-integral-notes.md`
-- 求解脚本：`scripts/highs_lp_balanced.py`
+- Bel-T-256 参考加密实现与官方测试向量验证（`scripts/belt_ref.py`、`src/symagent/ciphers/belt.py`）。
+- 2 轮 IC1/IC2 逐位复现（IC1 5 位、IC2 37 位）。
+- 3 轮 BDP 负结果：IC1、IC2、64-active、随机 8/9-active、单分支/分支对。
+- 3 轮经验搜索：IC2 全 2^32 立方、6 个 key/base，无共同零位；16 位 C/D 子立方无。
+- 2 轮结构化搜索：C bit 17/18 + D byte 0 给 5 位；10-active 变体仍 5 位；没有更好 tradeoff。
+- Bel-T 入 KB：cipher/standard/literature/2 attacks/experiment #110/#111，平台实现，code template。
+- `validate` 0/0，`gaps {}`，`pytest` exit 0，FTS 710/710。
 
-## 优先级 A：Bel-T 新区分器
+## 下一轮优先级
 
-1. **实现 Bel-T-256 参考加密**
-   - 从 `external/belt256/Bel-T.py` 的轮函数和 `G_r` 定义还原加密；
-   - 找到官方测试向量并验证；
-   - 若没有测试向量，至少用 MILP 模型的 2 轮传播结果做一致性检查。
-2. **经验 3 轮积分搜索**
-   - 对 16/20/24 活跃位的输入集合，枚举 2^16–2^24 个明文，随机多密钥求输出 XOR；
-   - 记录在多个密钥下都为 0 的位（经验候选）；
-   - 用 BDP/BDPT 尝试证明候选；证不了就标“经验候选”，不能写成定理。
-3. **BDPT / inside-out**
-   - 若找到经验候选，优先为它构造 BDPT 或 inside-out 证明；
-   - 若找不到候选，尝试从 IC1/IC2 的 2 轮模式做结构化变形（翻转常数位、移动活跃 nibble）。
-4. **4 轮攻击可行性**
-   - 若拿到 3 轮区分器，按 SAC 2018 的密钥恢复框架估算 4 轮攻击的数据/时间；
-   - 只记录可验证的复杂度，不硬编数字。
+### A. 3 轮/4 轮新结果（高风险）
 
-## 优先级 B：平台/数据库
+1. **BDPT 或 inside-out**
+   - 这是唯一可能突破 2 轮 BDP 的方向；
+   - 先查 `external/bdpt` 是否能表达 Bel-T 的模加/模减；若不能，记录“不可直接复用”；
+   - 不要在没有证明的情况下把经验候选写成积分。
+2. **24 位窗口经验扫描**
+   - 用 C 工具扫描 128 个连续 24 位窗口，4–8 个 key；
+   - 只记录“多 key 共同零位”≥10 的候选；否则记录负结果。
+3. **2 轮 10/12-active 结构化搜索**
+   - 在 IC1 周围扩展 1–3 个活跃位，找比 5 位更多的平衡位；
+   - 用 BDP 精确判定，不靠经验。
 
-1. 把 Bel-T 加入 KB（cipher / standard / literature / attack / experiment），跑 `symagent ingest`、`validate`、`db-audit`；
-2. 把 Bel-T 复现记录为实验（如果 cipher_slug 能合法关联）；
-3. 补 `balanced_bits` / `access_model` 字段（仅在有出处时）；
-4. 更新 `docs/handover.md`、`docs/scorecard.md`、`docs/knowledge-graph-snapshot.md`。
+### B. 平台/数据库（低风险）
+
+1. 把 `scripts/belt_split.sh` 和 C 工具整理成可复现命令；
+2. 为 Bel-T 实验补 `reproduction_check` 证据（contract 目前只是 warn）；
+3. 更新 `docs/handover.md`、`docs/scorecard.md`、`docs/knowledge-graph-snapshot.md`；
+4. 如果新增 KB 数据，跑 `symagent ingest`、`validate`、`gaps`、`pytest`；
+5. 不再为了“清零缺口”而伪造字段。
 
 ## 每轮循环
 
