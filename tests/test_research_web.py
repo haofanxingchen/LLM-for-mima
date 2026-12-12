@@ -27,8 +27,19 @@ def test_graph_and_context_apis_are_json():
 
 
 def test_contract_api_reports_verdict():
+    from symagent.db import init_db, query_one
+    from symagent.research import pipeline
+
+    conn = init_db()
+    row = query_one(conn, "SELECT id FROM experiments ORDER BY id LIMIT 1")
+    if row is None:
+        from symagent import kb
+
+        kb.ingest_all(conn)
+        pipeline.run_vector_experiments(conn)
+        row = query_one(conn, "SELECT id FROM experiments ORDER BY id LIMIT 1")
     client = create_app().test_client()
-    response = client.get("/api/contract/49")
+    response = client.get(f"/api/contract/{row['id']}")
     assert response.status_code == 200
     data = response.get_json()
     assert "verdict" in data

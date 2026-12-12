@@ -8,9 +8,9 @@
 | 指标 | 当前 |
 | --- | ---: |
 | 算法档案 | 43 |
-| 有可执行分析 | **43/43**（结构 29 + 经验 14） |
+| 有可执行分析 | **43/43**（结构 43 + 经验 0） |
 | 只有参考实现/组件校验 | 0 |
-| differential 结构覆盖 | 24/43（含 DES/Ascon/PRINCE/PHOTON/XOODOO/ALZETTE/CRAFT/Piccolo/LEA/CHAM/SPARX） |
+| differential 结构覆盖 | 38/43（新增 TEA/XTEA/HIGHT/CLEFIA/Camellia/BELT/Gimli/SHA-3/ZUC/ChaCha/Salsa/Grain/Trivium） |
 | linear 覆盖 | 9/43 |
 | integral 覆盖 | **3/43**（PRESENT/GIFT/RECTANGLE division property） |
 | impossible-differential | **3/43**（PRESENT/GIFT/RECTANGLE 证明器） |
@@ -20,19 +20,14 @@
 | Hash 差分 | MD5/SHA-1/SHA-256/SM3 全摘要采样 |
 | 消息修改 | MD5 单步原语 |
 
-29 个结构模型算法：
+43 个结构模型算法：
 
 ```text
-aes, alzette, ascon, cham, craft, des, gift, lblock, lea, led, md5, midori,
-photon, piccolo, present, prince, rectangle, sha1, sha256, sha512, simon, skinny, sm3, sm4,
-sparx, speck, twine, warp, xoodoo
-```
-
-另有 14 个经验采样算法：
-
-```text
-belt, camellia, chacha20, clefia, gimli, grain-128, grain-128aead,
-hight, salsa20, sha3, tea, trivium, xtea, zuc
+aes, alzette, ascon, belt, camellia, cham, chacha20, clefia, craft, des,
+gift, gimli, grain-128, grain-128aead, hight, lblock, lea, led, md5,
+midori, photon, piccolo, present, prince, rectangle, salsa20, sha1,
+sha256, sha3, sha512, simon, skinny, sm3, sm4, sparx, speck, tea,
+trivium, twine, warp, xoodoo, xtea, zuc
 ```
 
 其中 MD5/SHA-1/SHA-256/SM3 有全摘要差分采样；MD5/SHA-1/SHA-256 另有单步消息修改原语。
@@ -62,6 +57,20 @@ hight, salsa20, sha3, tea, trivium, xtea, zuc
 | PHOTON | ✅ CP-SAT | - | - | - | - | `photon_trail`，144-bit 4-bit S-box + 旋转/MDS |
 | Xoodoo | ✅ CP-SAT | - | - | - | - | `xoodoo_trail`，384-bit 3-bit chi + theta/rho |
 | Alzette | ✅ ARX beam | - | - | - | - | `alzette_trail`，32-bit 模加概率精确复核 |
+| TEA | ✅ CP-SAT carry | - | - | - | - | `arx_trails`，首 N cycles，固定参考密钥，逐位 carry 复核 |
+| XTEA | ✅ CP-SAT carry | - | - | - | - | `arx_trails`，首 N cycles，固定参考密钥，逐位 carry 复核 |
+| HIGHT | ✅ CP-SAT carry | - | - | - | - | `arx_trails`，首 N regular rounds，8-bit carry + f0/f1 复核 |
+| CLEFIA | ✅ CP-SAT byte-DDT | - | - | - | - | `clefia_trail`，GFN4 首 N 轮，M0/M1 GF(2^8) 线性层复核 |
+| Camellia | ✅ CP-SAT byte-DDT | - | - | - | - | `camellia_trail`，首 N Feistel 轮，S1-S4/P 层复核，FL 省略 |
+| BELT | ✅ CP-SAT ARX+DDT | - | - | - | - | `belt_trail`，首 N 轮，H S-box + 32-bit add/sub 自动机，固定密钥 |
+| Gimli | ✅ CP-SAT Boolean | - | - | - | - | `gimli_trail`，首 N 轮 SP-box AND/OR 门级差分 |
+| SHA-3 | ✅ CP-SAT 5-bit | - | - | - | - | `sha3_trail`，Keccak-f 首 N 轮，320 个 5-bit chi S-box + theta/rho/pi |
+| ZUC | ✅ CP-SAT ARX+S-box | - | - | - | - | `zuc_trail`，单次 F 函数，32-bit add + S0/S1 DDT |
+| ChaCha20 | ✅ ARX DP beam | - | - | - | - | `stream_qr`，单 quarter-round，精确模加 DP |
+| Salsa20 | ✅ ARX DP beam | - | - | - | - | `stream_qr`，单 quarter-round，精确模加 DP |
+| Grain-128 | ✅ CP-SAT Boolean | - | - | - | - | `boolean_trails`，首 N 初始化拍，AND 门级差分 |
+| Grain-128AEAD | ✅ CP-SAT Boolean | - | - | - | - | `boolean_trails`，Grain-128 core；AEAD 封装未建模 |
+| Trivium | ✅ CP-SAT Boolean | - | - | - | - | `boolean_trails`，首 N 初始化拍，AND 门级差分 |
 | LEA | ✅ ARX beam | - | - | - | - | `arx_ciphers`，32-bit 模加概率精确复核 |
 | CHAM-128 | ✅ ARX beam | - | - | - | - | `arx_ciphers`，4 分支 GFN + 模加概率 |
 | SPARX | ✅ ARX beam | - | - | - | - | `arx_ciphers`，16-bit ARX box + L2/L4 |
@@ -238,6 +247,42 @@ hight, salsa20, sha3, tea, trivium, xtea, zuc
 - 使用精确 carry DP 计算模加差分概率；trail 用 beam search。
 - 1/2/4 轮均通过独立复核；标记 heuristic。
 
+### 3.22 本轮新增的 14 个结构模型
+
+- **TEA / XTEA**：`analysis/arx_trails.py`；首 N cycles（每 cycle 2 个 Feistel 半轮），固定参考密钥；模加使用精确 carry 自动机，报告中对所有 carry 路径求和得到差分概率。
+- **HIGHT**：首 N 个 regular round（默认 2），8-bit carry 自动机；`x1 + f1(x0)` 采用标准 ARX 加数独立假设。
+- **CLEFIA**：`analysis/clefia_trail.py`；首 N 个 GFN4 轮，S0/S1 的 8-bit DDT + M0/M1 的 GF(2^8) 扩散；密钥调度/白化在 XOR 差分中消去。
+- **Camellia**：`analysis/camellia_trail.py`；首 N 个 Feistel 轮，SBOX1-SBOX4 的 8-bit DDT + P 层；FL/FL^-1 与白化未建模。
+- **BELT**：`analysis/belt_trail.py`；首 N 轮（默认 1），H S-box DDT + 32-bit 加/减自动机；使用固定 256-bit 参考密钥，加数独立假设。
+- **Gimli**：`analysis/gimli_trail.py`；首 N 个 permutation 轮（24 轮中），SP-box 的 AND/OR 门级差分权重，XOR/旋转/移位线性。
+- **SHA-3**：`analysis/sha3_trail.py`；Keccak-f[1600] 首 N 轮，320 个 5-bit chi S-box + theta/rho/pi 线性层；1 轮约 3–4 分钟，默认只跑 1 轮。
+- **ZUC**：`analysis/zuc_trail.py`；单次 F 函数，两个 32-bit 模加 + L1/L2 + S0/S1；LFSR 与初始化未建模。
+- **ChaCha20 / Salsa20**：`analysis/stream_qr.py`；单 quarter-round 的 ARX 差分 trail，精确模加 DP；不是完整 20 轮流密码模型。
+- **Grain-128 / Grain-128AEAD**：`analysis/boolean_trails.py`；首 N 个初始化拍（默认 16/256），布尔 AND 门级差分；AEAD 封装未建模。
+- **Trivium**：首 N 个初始化拍（默认 70/1152），布尔 AND 门级差分。
+
+所有模型都带 `model_boundary` 字段；`verified` 只表示模型内部一致/独立复核通过，不等于复现论文的完整攻击。
+
+### 3.23 本轮可复现的实验结果（节选）
+
+下表是平台在本机跑出的**模型内特征概率**，用于展示深度，不代表完整 cipher 攻击：
+
+| 模型 | 轮数/拍数 | 特征概率 | 独立复核 |
+| --- | ---: | ---: | --- |
+| TEA | 1 cycle (2 半轮) | 2^-10.98 | ✅ |
+| XTEA | 1 cycle | 2^-9.00 | ✅ |
+| HIGHT | 2 regular rounds | 2^-11.00 | ✅ |
+| CLEFIA | 1 / 2 / 3 GFN4 rounds | 2^-5.42 / 2^-27.68 / 2^-41.25 | ✅ |
+| Camellia | 1 / 2 Feistel rounds | 2^-6.00 / 2^-36.00 | ✅ |
+| Gimli | 2 / 4 / 8 rounds | 2^-6 / 2^-28 / 2^-212 | ✅ |
+| BELT | 1 round | 2^-57.87 | ✅ |
+| Grain-128 | 16 / 256 init clocks | 2^-3.00 | ✅ |
+| Trivium | 70 / 1152 init clocks | 2^-2.00 | ✅ |
+| ZUC F | 1 F call | 2^-23.42 | ✅ |
+| ChaCha20 QR | 1 quarter-round | 2^-4.00 | ✅ |
+| Salsa20 QR | 1 quarter-round | 2^-3.00 | ✅ |
+| SHA-3 | 1 / 24 rounds | 2^-2.00（约 4 分钟） | ✅ |
+
 ## 4. 复现命令
 
 ```powershell
@@ -265,6 +310,19 @@ symagent search --cipher prince --method differential --rounds 2
 symagent search --cipher photon --method differential --rounds 1
 symagent search --cipher xoodoo --method differential --rounds 1
 symagent search --cipher alzette --method differential --rounds 4
+symagent search --cipher tea --method differential --rounds 1
+symagent search --cipher xtea --method differential --rounds 1
+symagent search --cipher hight --method differential --rounds 2
+symagent search --cipher clefia --method differential --rounds 1
+symagent search --cipher camellia --method differential --rounds 1
+symagent search --cipher belt --method differential --rounds 1
+symagent search --cipher gimli --method differential --rounds 4
+symagent search --cipher sha3 --method differential --rounds 1
+symagent search --cipher zuc --method differential --rounds 1
+symagent search --cipher chacha20 --method differential --rounds 1
+symagent search --cipher salsa20 --method differential --rounds 1
+symagent search --cipher grain-128 --method differential --rounds 16
+symagent search --cipher trivium --method differential --rounds 70
 symagent search --cipher prince --method differential --rounds 12 --engine cpsat --timeout 180
 symagent hash-diff --algorithm md5 --message 00 --diff 00 --samples 100
 symagent key-recovery-plan --cipher present --rounds 4 --recovery-rounds 1 --key-bits 80
@@ -285,6 +343,6 @@ symagent platform-gaps --out docs/platform-gaps.md
 - 所有新模型都是**特征/下界搜索**，不是密钥恢复，也不是完整 differential/hull 概率。
 - `verified` 表示平台独立复核了结构、DDT/LAT 和线性层，不等于复现了论文中的完整攻击。
 - AES 只覆盖 active-byte 下界；完整 8-bit DDT 特征搜索仍未实现。
-- 剩余 14 个算法目前只有**经验差分采样**，还没有结构模型：CLEFIA/Camellia/BELT/HIGHT/TEA/XTEA、SHA-3/Gimli、ChaCha/Salsa/Grain/Trivium/ZUC。
+- 43/43 现在都有结构模型，但其中 14 个是**reduced-round 或 component 模型**，不是完整 cipher 概率模型：SHA-3（1 轮）、Grain（16/256 拍）、Trivium（70/1152 拍）、ZUC（单次 F）、ChaCha/Salsa（单 quarter-round）、BELT（首轮）等；具体边界见每节和结果的 `model_boundary`。
 - 当前 Hash 做到全摘要差分采样与 MD5/SHA-1/SHA-256 单步消息修改；SM3 的 compression-level 修改仍未实现。
 - division property 目前只支持 bit permutation 线性层（PRESENT/GIFT/RECTANGLE）；SKINNY/LED/MIDORI 的 XOR/MDS 层需要通用 BDP 编码。

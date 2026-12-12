@@ -522,6 +522,111 @@ def run_search(cipher: str, method: str, rounds: int, objective: str = "weight",
             target=target,
             seed=int(kwargs.pop("seed", 0)),
         ).as_dict()
+
+    if method == "differential" and cipher in {
+        "tea", "xtea", "hight", "clefia", "camellia", "belt", "gimli",
+        "sha3", "zuc", "chacha20", "salsa20", "grain-128", "grain-128aead",
+        "trivium",
+    }:
+        def _diff(value, default):
+            if value in (None, ""):
+                return default
+            return int(value, 16) if isinstance(value, str) else int(value)
+
+        workers = int(kwargs.pop("workers", 8))
+        if cipher in ("tea", "xtea"):
+            from . import arx_trails
+
+            fn = arx_trails.tea_search if cipher == "tea" else arx_trails.xtea_search
+            data = fn(
+                cycles=rounds or 1,
+                input_diff=_diff(kwargs.pop("input_diff", 1), 1),
+                timeout=timeout, workers=workers,
+            ).as_dict()
+        elif cipher == "hight":
+            from . import arx_trails
+
+            data = arx_trails.hight_search(
+                rounds=rounds or 1,
+                input_diff=_diff(kwargs.pop("input_diff", 1), 1),
+                timeout=timeout, workers=workers,
+            ).as_dict()
+        elif cipher == "clefia":
+            from . import clefia_trail
+
+            data = clefia_trail.search(
+                rounds=rounds or 1,
+                input_diff=_diff(kwargs.pop("input_diff", 1), 1),
+                timeout=timeout, workers=workers,
+            ).as_dict()
+        elif cipher == "camellia":
+            from . import camellia_trail
+
+            data = camellia_trail.search(
+                rounds=rounds or 1,
+                input_diff=_diff(kwargs.pop("input_diff", 1 << 64), 1 << 64),
+                timeout=timeout, workers=workers,
+            ).as_dict()
+        elif cipher == "belt":
+            from . import belt_trail
+
+            data = belt_trail.search(
+                rounds=rounds or 1,
+                input_diff=_diff(kwargs.pop("input_diff", 1), 1),
+                timeout=timeout, workers=workers,
+            ).as_dict()
+        elif cipher == "gimli":
+            from . import gimli_trail
+
+            data = gimli_trail.search(
+                rounds=rounds or 1,
+                input_diff=_diff(kwargs.pop("input_diff", 1), 1),
+                timeout=timeout, workers=workers,
+            ).as_dict()
+        elif cipher == "sha3":
+            from . import sha3_trail
+
+            result = sha3_trail.search(
+                rounds=rounds or 1, objective=objective, timeout=timeout,
+                workers=workers,
+                input_diff=_diff(kwargs.pop("input_diff", None), None),
+            )
+            data = sha3_trail.as_dict(result)
+        elif cipher == "zuc":
+            from . import zuc_trail
+
+            data = zuc_trail.search(
+                input_diff=_diff(kwargs.pop("input_diff", 1), 1),
+                timeout=timeout, workers=workers,
+            ).as_dict()
+        elif cipher in ("chacha20", "salsa20"):
+            from . import stream_qr
+
+            data = stream_qr.search(
+                cipher,
+                beam_width=int(kwargs.pop("beam_width", 20)),
+                candidates=int(kwargs.pop("candidates", 6)),
+                seed=int(kwargs.pop("seed", 0)),
+            ).as_dict()
+        elif cipher in ("grain-128", "grain-128aead"):
+            from . import boolean_trails
+
+            data = boolean_trails.grain_search(
+                rounds=rounds or 16,
+                input_diff=_diff(kwargs.pop("input_diff", None), None),
+                timeout=timeout, workers=workers, cipher_name=cipher,
+            ).as_dict()
+        else:  # trivium
+            from . import boolean_trails
+
+            data = boolean_trails.trivium_search(
+                rounds=rounds or 70,
+                input_diff=_diff(kwargs.pop("input_diff", None), None),
+                timeout=timeout, workers=workers,
+            ).as_dict()
+        data["method"] = "differential"
+        return data
+
     if cipher in ("rectangle", "skinny", "led", "midori") and method == "differential":
         if engine not in ("auto", "cpsat", "cp-sat", "ortools"):
             raise NotImplementedError(f"unsupported {cipher} engine: {engine}")

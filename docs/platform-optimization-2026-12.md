@@ -32,7 +32,7 @@
 | 一：文献与方法论 | A–K 均有条目；307 篇；2024+ 135 篇；方法卡 26 张；教材/综述/教程 10 条 | I/J 类文献仍偏少；每类方法卡已达 2+ |
 | 二：算法与组件参数 | 43 个档案；按本轮口径完整 43、部分 0、缺失 0 | 字段已补齐；下一步是逐条与标准/实现做二次核验 |
 | 三：最佳攻击记录 | 188 条；143 条 verified；source 100% | distinguisher_rounds 120/142、balanced_bits 22/23（积分相关）、access_model 188/188、memory 49/188 |
-| 四：自动化建模与代码 | 56 个模板；参考实现/组件校验 43 个算法；可执行分析 43（结构 29 + 经验 14） | Hash 完整碰撞路径、自动 MitM、自动密钥恢复、BCT 未产品化 |
+| 四：自动化建模与代码 | 56 个模板；参考实现/组件校验 43 个算法；可执行分析 43（结构 43 + 经验 0） | 14 个结构模型仍是 reduced-round/component；Hash 完整碰撞路径、自动 MitM、BCT 未产品化 |
 
 > 详细逐项报告：`docs/teacher-kb-gaps.md`（由 `symagent teacher-audit` 生成）。
 
@@ -149,14 +149,14 @@ symagent attack-cost --attack <id>                   # 攻击记录 → Data/Tim
 | 项 | 现状 | 缺口 |
 | --- | --- | --- |
 | 分析搜索 | 12/43 算法（PRESENT/GIFT/AES/SKINNY/SM4/SIMON/SPECK/RECTANGLE/TWINE/LED/MIDORI/LBLOCK） | 31 个算法只有参考实现/组件校验 |
-| 方法家族 | differential 24/43、linear 9/43、integral 3/43、impossible 3/43、boomerang 3/43、DL 3/43、key-recovery 3/43 | 无 0 覆盖的方法族 |
+| 方法家族 | differential 38/43、linear 9/43、integral 3/43、impossible 3/43、boomerang 3/43、DL 3/43、key-recovery 3/43 | 无 0 覆盖的方法族 |
 | 外部后端 | 5/17 可用（PySAT/OR-Tools/Z3/datasette/python） | zeroplus、CryptoMiniSat、Kissat、CaDiCaL、Sage 未接 |
 | 攻击成本 | 已支持差分/线性公式、实验记录、KB 攻击记录 | 积分/不可能差分/回旋镖公式、自动密钥排序未做 |
 | 记录一致性 | 188 条检查，0 条算术异常 | 变体名精确匹配 157/188，长尾需名字归一 |
 
 平台审计还发现并修正了 1 条 LEA-128 记录：原记录 `time_log2=128`（等于密钥空间），按 ACISP 2016 Table 1 改为 `time/data=124.79`、`memory=22`，并补 `distinguisher_rounds=13`。
 
-### 2.6 本轮算法扩展：5 → 43 个可执行分析（27 结构 + 16 经验）
+### 2.6 本轮算法扩展：5 → 43 个可执行结构模型（0 经验兜底）
 
 | 算法 | 新能力 | 模型位置 | 关键验证 |
 | --- | --- | --- | --- |
@@ -175,7 +175,14 @@ symagent attack-cost --attack <id>                   # 攻击记录 → Data/Tim
 | PHOTON | differential | `analysis/photon_trail.py` | 144-bit 4-bit S-box + 旋转/MDS；线性性测试 |
 | Xoodoo | differential | `analysis/xoodoo_trail.py` | 384-bit 3-bit chi + theta/rho；线性性测试 |
 | Alzette | differential（heuristic） | `analysis/alzette_trail.py` | 32-bit 模加精确 DP + ARX beam |
-| 剩余 14 个 | empirical sample | `analysis/empirical.py` | block/plaintext、stream/nonce、hash/digest 统一采样；明确 empirical |
+| TEA / XTEA / HIGHT | differential | `analysis/arx_trails.py` | 首 N cycles/rounds；32-bit/8-bit carry 自动机 |
+| CLEFIA / Camellia | differential | `analysis/clefia_trail.py` / `camellia_trail.py` | 8-bit S-box DDT + GFN4/Feistel 线性层 |
+| BELT | differential | `analysis/belt_trail.py` | H S-box + 32-bit add/sub 自动机；固定密钥 |
+| SHA-3 | differential | `analysis/sha3_trail.py` | Keccak-f chi 5-bit + theta/rho/pi |
+| Gimli | differential | `analysis/gimli_trail.py` | SP-box AND/OR 门级差分 |
+| ZUC | differential | `analysis/zuc_trail.py` | 单次 F 函数；S0/S1 + 32-bit add |
+| ChaCha20 / Salsa20 | differential | `analysis/stream_qr.py` | 单 quarter-round；精确模加 DP |
+| Grain-128 / Trivium | differential | `analysis/boolean_trails.py` | 首 N 初始化拍；Boolean AND 门级 |
 | PRESENT/GIFT/RECTANGLE | key-recovery plan | `analysis/key_recovery.py` | 活跃恢复 S 盒、猜测位数、Data/Time/Memory 公式可复核 |
 | PRESENT/GIFT/RECTANGLE | boomerang estimate | `analysis/boomerang.py` | 上下 trail 共享中间差；p²q² 估计 |
 | PRESENT/GIFT/RECTANGLE | differential-linear estimate | `analysis/differential_linear.py` | 差分+线性共享中间掩码；p·c 估计 |

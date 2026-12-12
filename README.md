@@ -78,7 +78,9 @@
 | Hash 碰撞/原像 | ⬜ | 模差分路径 + 消息修改，后续 MitM |
 | 密钥恢复自动化 | ⬜ | 区分器外围拼接与复杂度核算 |
 
-**当前知识库规模**：43 个算法档案（按老师五字段口径 43/43 完整）、45 条标准/规范、307 条文献/来源（2024+ 135 条，教材/综述/教程 10 条）、188 条结构化攻击记录（143 条已核验，43/43 算法至少 1 条；distinguisher_rounds 120/142（相关攻击），balanced_bits 22/23（积分相关），access_model 188/188；可执行分析覆盖 43/43 个算法：结构模型 29 个（PRESENT/GIFT/AES/SKINNY/SM4/SIMON/SPECK/RECTANGLE/TWINE/LED/MIDORI/LBLOCK/WARP/PICCOLO/CRAFT/DES/ASCON/PRINCE/PHOTON/XOODOO/ALZETTE/LEA/CHAM/SPARX/MD5/SHA-1/SHA-256/SHA-512/SM3）+ 经验采样 14 个（BELT/CLEFIA/CAMELLIA/HIGHT/TEA/XTEA/SHA3/GIMLI/CHACHA20/GRAIN-128/GRAIN-128AEAD/SALSA20/TRIVIUM/ZUC）；方法含 differential/linear/integral/division-property/impossible-differential/boomerang/differential-linear/key-recovery/hash-differential/message-modification）、62 个算法组件、28 个 S 盒条目、121 组测试向量（全部通过校验）、56 个代码/工具模板、26 张方法卡（A–K 每类 ≥2）、122 项任务、115 个实验（含 43 个 vector-verify 基线与统计复核实验）；另含 73 条活跃研究记忆、5 条抽取提升记录（1 条全文本核验 + 4 条摘要级）、5 条已标记为 attacks 重复的候选。
+**当前知识库规模**：43 个算法档案（按老师五字段口径 43/43 完整）、45 条标准/规范、307 条文献/来源（2024+ 135 条，教材/综述/教程 10 条）、188 条结构化攻击记录（143 条已核验，43/43 算法至少 1 条；distinguisher_rounds 120/142（相关攻击），balanced_bits 22/23（积分相关），access_model 188/188；可执行分析覆盖 43/43 个算法：43 个结构模型（分组/ARX/SPN/布尔/Hash；含 reduced-round 与 component 边界，详见 `docs/algorithm-coverage.md`）；方法含 differential/linear/integral/division-property/impossible-differential/boomerang/differential-linear/key-recovery/hash-differential/message-modification）、62 个算法组件、28 个 S 盒条目、121 组测试向量（全部通过校验）、56 个代码/工具模板、26 张方法卡（A–K 每类 ≥2）、122 项任务、115 个实验（含 43 个 vector-verify 基线与统计复核实验）；另含 73 条活跃研究记忆、5 条抽取提升记录（1 条全文本核验 + 4 条摘要级）、5 条已标记为 attacks 重复的候选。
+
+> **模型边界**：43 个结构模型里有完整分组/Hash compression 模型，也有 reduced-round 或 component 模型（SHA-3 1 轮、Grain 16 拍、Trivium 70 拍、ZUC 单次 F、ChaCha/Salsa 单 quarter-round、BELT 首轮等）。每个结果都带 `model_boundary` 字段，平台不会把 reduced-round/component 结果写成完整 cipher 结论。
 攻击记录覆盖 AES、PRESENT、GIFT、SKINNY、SIMON、SPECK、SM4、DES、LEA、HIGHT、CHAM、TWINE、CLEFIA、Camellia、LBlock、Piccolo、WARP、CRAFT、Trivium、Grain、ZUC、ChaCha20、Salsa20、Ascon、MD5/SHA-1/SHA-256/SM3/SHA3。
 汇总报告：`docs/benchmark-report.md`；核验日志：`docs/verification-log.md`；标准清单：`docs/standards.md`；S 盒报告：`docs/sbox-report.md`；测试向量清单：`docs/test-vectors.md`；计划覆盖对照：`docs/plan-coverage.md`；求解后端对比：`docs/engine-comparison.md`；线性搜索：`docs/linear-search.md`；文献更新：`docs/kb-update.md`；文献覆盖：`docs/kb-coverage.md`；数据库审计：`docs/db-audit.md`；验证覆盖：`docs/validation.md`；KB 完整性：`docs/kb-report.md`；组件检查：`docs/component-check.md`；老师任务覆盖：`docs/teacher-kb-coverage.md`；SHA-3 全文状态：`docs/sha3-verification.md`；LLM 研究核心：`docs/llm-research-core.md`；知识图谱：`docs/knowledge-graph.md`、`docs/knowledge-graph-snapshot.md`、`docs/research-gaps.md`；研究上下文：`docs/research-context.md`；研究记忆：`docs/research-memory.md`；声明契约：`docs/claim-contracts.md`；文献抽取：`docs/kb-extraction.md`；评分卡：`docs/scorecard.md`；Agent 会话：`docs/agent-sessions.md`；Agent 评测：`docs/agent-evaluation.md`、`docs/agent-eval-offline.md`、`docs/agent-eval-live.md`、`docs/agent-eval-blind.md`、`docs/agent-eval-all.md`；Agent 消融：`docs/agent-ablation.md`、`docs/agent-ablation-pilot.md`、`docs/agent-ablation-matrix.md`、`docs/agent-ablation-repeat3.md`、`docs/agent-ablation-full3.md`；安全游戏：`docs/differential-game.md`、`docs/game-controller-docker.md`；最新方向雷达：`docs/frontier.md`、`docs/frontier-notes.md`；跨方向假设：`docs/exploration-plan.md`；自主循环：`docs/autonomy-log.md`、`docs/autonomy-worker.md`；GIFT 分析：`docs/gift-analysis.md`；SIMON 差分：`docs/simon-analysis.md`；SM4 差分：`docs/sm4-analysis.md`；聚类估计：`docs/clustering.md`；GPU：`docs/gpu.md`；LLM 提供商：`docs/llm-provider.md`；计划/证据：`docs/plans-evidence.md`；实验汇总：`docs/experiments-summary.md`；新颖性风险：`docs/novelty.md`；LLM campaign：`docs/campaigns.md`；审稿：`docs/review.md`；成果边界：`docs/results-summary.md`；生成脚本：`scripts/build_benchmarks.py`；原始索引：`data/external/cryptarena/`；平台优化方案：`docs/platform-optimization-2026-12.md`；老师四子库严格审计：`docs/teacher-kb-gaps.md`；平台能力与缺口：`docs/platform-gaps.md`；算法分析覆盖：`docs/algorithm-coverage.md`；文献自动更新：`docs/literature-auto.md`、`docs/literature-auto-plan.md`、`docs/literature-auto-report.md`；方法卡说明：`docs/method-cards.md`；检索优化：`docs/search-optimization.md`。
 
@@ -235,6 +237,15 @@ symagent impossible-check --cipher present --rounds 3 --search-single-bit
                                           # 搜索/证明不可能差分
 symagent search --cipher lea --method differential --rounds 3
                                           # LEA/CHAM/SPARX ARX beam search
+symagent search --cipher tea --method differential --rounds 1
+symagent search --cipher clefia --method differential --rounds 2
+symagent search --cipher camellia --method differential --rounds 2
+symagent search --cipher gimli --method differential --rounds 4
+symagent search --cipher grain-128 --method differential --rounds 16
+symagent search --cipher trivium --method differential --rounds 70
+symagent search --cipher zuc --method differential --rounds 1
+symagent search --cipher sha3 --method differential --rounds 1
+                                          # 结构/reduced-round 模型；结果带 model_boundary
 symagent empirical-diff --cipher clefia --samples 200
 symagent empirical-diff --cipher chacha20 --samples 200
 symagent empirical-diff --cipher sha3 --variant SHA3-256 --samples 200

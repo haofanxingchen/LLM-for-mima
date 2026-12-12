@@ -1769,24 +1769,26 @@ def _print_search(result: Dict[str, Any]) -> None:
     if result.get("message"):
         print(f"消息: {result['message']}")
     for entry in result.get("trail", []):
+        round_no = entry.get("round", entry.get("cycle", entry.get("step", "?")))
         if "dx_in" in entry:
             print(
-                f"  round {entry['round']}: in=({entry.get('dx_in')},{entry.get('dy_in')}) "
+                f"  round {round_no}: in=({entry.get('dx_in')},{entry.get('dy_in')}) "
                 f"out=({entry.get('dx_out')},{entry.get('dy_out')}) log2p={entry.get('probability_log2')}"
             )
             continue
         if "active" in entry and "columns" in entry:
             print(
-                f"  round {entry['round']}: active={entry.get('active')} "
+                f"  round {round_no}: active={entry.get('active')} "
                 f"sboxes={entry.get('active_sboxes')} columns={entry.get('columns')}"
             )
             continue
-        active = entry.get("active_sboxes")
+        active = entry.get("active_sboxes", entry.get("active_gates"))
         if active is None:
             active = sum(1 for s in entry.get("sboxes", []) if s.get("din") or s.get("u"))
-        source = entry.get("input_mask", entry.get("input_diff"))
-        after = entry.get("after_linear", entry.get("after_p", entry.get("after_perm")))
-        print(f"  round {entry['round']}: in={source} out={after} active={active}")
+        source = entry.get("input_mask", entry.get("input_diff", entry.get("in")))
+        after = entry.get("after_linear", entry.get("after_p", entry.get("after_perm",
+                 entry.get("state", entry.get("out")))))
+        print(f"  round {round_no}: in={source} out={after} active={active}")
 
 
 def cmd_integral_eval(args: argparse.Namespace) -> int:
