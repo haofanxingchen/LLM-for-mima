@@ -6,7 +6,7 @@ import sys
 from pathlib import Path
 from typing import Any, Dict, Optional
 
-from . import ablation, attack, autonomy, campaign, capabilities, components, contracts, coverage, db_audit, discovery, distinguisher, evals, evidence, explore, frontier, game, graph, health, kb, kb_extract, kb_report, literature, memory, novelty, plans, platform_audit, review, scorecard, teacher_audit, usage
+from . import ablation, attack, autonomy, campaign, capabilities, components, contracts, coverage, db_audit, discovery, distinguisher, evals, evidence, explore, frontier, game, graph, health, kb, kb_extract, kb_report, literature, literature_auto, memory, novelty, plans, platform_audit, review, scorecard, teacher_audit, usage
 from .analysis.registry import methods, run_search
 from .ciphers import create_cipher, supported
 from .config import DB_PATH, ROOT, load_config
@@ -157,6 +157,43 @@ def cmd_update(args: argparse.Namespace) -> int:
         conn = _conn()
         stats = kb.ingest_all(conn)
         print(f"已导入：{stats.get('papers', 0)} 条文献")
+    return 0
+
+
+def cmd_literature_auto(args: argparse.Namespace) -> int:
+    conn = _conn()
+    if args.plan:
+        plan = literature_auto.gap_plan(
+            conn, max_queries=args.max_queries, since=args.since
+        )
+        if args.out:
+            path = Path(args.out)
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_text(literature_auto.plan_markdown(plan), encoding="utf-8")
+            print(f"wrote {args.out}")
+        print(json.dumps(plan, ensure_ascii=False, indent=2) if args.json
+              else literature_auto.plan_markdown(plan))
+        return 0
+    report = literature_auto.auto_cycle(
+        conn,
+        queries=args.query or None,
+        sources=args.sources,
+        limit=args.limit,
+        since=args.since,
+        max_queries=args.max_queries,
+        promote=not args.no_promote,
+        promote_existing=args.promote_existing,
+        ingest=not args.no_ingest,
+        dry_run=args.dry_run,
+        out=args.out,
+    )
+    if args.out:
+        print(f"wrote {args.out}")
+    print(json.dumps(report, ensure_ascii=False, indent=2) if args.json
+          else literature_auto.to_markdown(report))
+    for err in (report.get("update") or {}).get("errors") or []:
+        print(f"[warn] {err.get('source')} / {err.get('query', '')}: {err.get('error')}",
+              file=sys.stderr)
     return 0
 
 
@@ -2373,6 +2410,29 @@ def build_parser() -> argparse.ArgumentParser:
     up.add_argument("--since", default=None, help="只要该日期之后的条目，例如 2025-01-01")
     up.add_argument("--ingest", action="store_true", help="更新后立即导入数据库")
     up.set_defaults(func=cmd_update)
+
+    la = sub.add_parser(
+        "literature-auto",
+        help="按知识库缺口自动检索、启发式分类并入库文献",
+    )
+    la.add_argument("--query", action="append", default=None, help="覆盖缺口查询；可重复")
+    la.add_argument("--max-queries", type=int, default=8)
+    la.add_argument("--limit", type=int, default=8, help="每个源每个查询返回数")
+    la.add_argument(
+        "--sources",
+        default="openalex,crossref,arxiv,eprint",
+        help="逗号分隔；默认 openalex,crossref,arxiv,eprint",
+    )
+    la.add_argument("--since", default=None, help="起始日期，默认当前年份-2 的 1 月 1 日")
+    la.add_argument("--dry-run", action="store_true", help="只检索/分类，不写 YAML、不 ingest")
+    la.add_argument("--no-promote", action="store_true", help="只写 inbox，不自动分类到 auto.yaml")
+    la.add_argument("--promote-existing", action="store_true",
+                    help="也处理本轮之前已在 inbox 的草稿（默认只处理本轮新增）")
+    la.add_argument("--no-ingest", action="store_true", help="不刷新数据库")
+    la.add_argument("--plan", action="store_true", help="只输出缺口查询计划")
+    la.add_argument("--out", default=None, help="写入 Markdown，例如 docs/literature-auto.md")
+    la.add_argument("--json", action="store_true")
+    la.set_defaults(func=cmd_literature_auto)
 
     bf = sub.add_parser(
         "literature-backfill",

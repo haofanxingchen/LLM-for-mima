@@ -25,6 +25,8 @@ from urllib.parse import quote_plus
 import requests
 import yaml
 from bs4 import BeautifulSoup
+from requests.adapters import HTTPAdapter
+from urllib3.util.retry import Retry
 
 from .config import KB_DIR
 
@@ -42,6 +44,26 @@ DEFAULT_QUERIES = [
     "LLM cryptanalysis",
 ]
 HEADERS = {"User-Agent": "Mozilla/5.0 (SymAgent literature updater)"}
+
+
+def _http_session() -> requests.Session:
+    session = requests.Session()
+    retry = Retry(
+        total=3,
+        connect=3,
+        read=3,
+        status=3,
+        backoff_factor=1.0,
+        status_forcelist=(429, 500, 502, 503, 504),
+        allowed_methods=frozenset({"GET"}),
+    )
+    adapter = HTTPAdapter(max_retries=retry)
+    session.mount("https://", adapter)
+    session.mount("http://", adapter)
+    return session
+
+
+SESSION = _http_session()
 
 
 def _slugify(text: str, limit: int = 60) -> str:
@@ -171,7 +193,7 @@ def _openalex_abstract_for_row(row: Dict[str, Any]) -> str:
     if "doi.org/" in url:
         doi = url.split("doi.org/", 1)[1].strip()
         try:
-            resp = requests.get(
+            resp = SESSION.get(
                 f"https://api.openalex.org/works/https://doi.org/{doi}",
                 params={"mailto": os.environ.get("OPENALEX_MAILTO", "symagent@example.org")},
                 headers=HEADERS,
@@ -308,7 +330,7 @@ def add_paper(
 
 def _parse_eprint_results(query: str, limit: int) -> List[Dict[str, Any]]:
     url = f"https://eprint.iacr.org/search?q={quote_plus(query)}"
-    resp = requests.get(url, headers=HEADERS, timeout=40)
+    resp = SESSION.get(url, headers=HEADERS, timeout=40)
     resp.raise_for_status()
     soup = BeautifulSoup(resp.text, "html.parser")
     out: List[Dict[str, Any]] = []
@@ -507,7 +529,7 @@ def search_openalex(query: str, limit: int = 10, since: Optional[str] = None) ->
     }
     if since:
         params["filter"] = f"from_publication_date:{since}"
-    resp = requests.get(url, params=params, headers=HEADERS, timeout=40)
+    resp = SESSION.get(url, params=params, headers=HEADERS, timeout=40)
     resp.raise_for_status()
     out: List[Dict[str, Any]] = []
     for work in resp.json().get("results", []):
@@ -558,7 +580,7 @@ def search_crossref(query: str, limit: int = 10, since: Optional[str] = None) ->
     }
     if since:
         params["filter"] = f"from-pub-date:{since}"
-    resp = requests.get(url, params=params, headers=HEADERS, timeout=40)
+    resp = SESSION.get(url, params=params, headers=HEADERS, timeout=40)
     resp.raise_for_status()
     out: List[Dict[str, Any]] = []
     for item in (resp.json().get("message") or {}).get("items", []):
@@ -614,7 +636,7 @@ def search_arxiv(query: str, limit: int = 10, since: Optional[str] = None) -> Li
         "max_results": max(1, min(limit, 50)),
         "sortBy": "relevance",
     }
-    resp = requests.get(url, params=params, headers=HEADERS, timeout=40)
+    resp = SESSION.get(url, params=params, headers=HEADERS, timeout=40)
     resp.raise_for_status()
     ns = {"a": "http://www.w3.org/2005/Atom"}
     root = ET.fromstring(resp.text)
@@ -658,7 +680,7 @@ def search_dblp(query: str, limit: int = 10, since: Optional[str] = None) -> Lis
     """
     url = "https://dblp.org/search/publ/api"
     params = {"q": query, "format": "json", "h": max(1, min(limit, 50))}
-    resp = requests.get(url, params=params, headers=HEADERS, timeout=40)
+    resp = SESSION.get(url, params=params, headers=HEADERS, timeout=40)
     resp.raise_for_status()
     hits = (((resp.json().get("result") or {}).get("hits") or {}).get("hit") or [])
     out: List[Dict[str, Any]] = []
@@ -706,7 +728,7 @@ def search_github(query: str, limit: int = 10, since: Optional[str] = None) -> L
     if since:
         q = f"{query} pushed:>={since}"
     params = {"q": q, "sort": "stars", "order": "desc", "per_page": max(1, min(limit, 30))}
-    resp = requests.get(url, headers=headers, params=params, timeout=40)
+    resp = SESSION.get(url, headers=headers, params=params, timeout=40)
     if resp.status_code == 403:
         raise RuntimeError(
             "GitHub API rate limit or access denied; set GITHUB_TOKEN to raise the limit"

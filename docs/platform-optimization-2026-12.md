@@ -12,7 +12,7 @@
 
 ### 0.1 已经具备的基础
 
-- 43 个算法档案、306 篇文献、188 条攻击记录（143 条已核验）、56 个代码/工具模板、121 组测试向量。
+- 43 个算法档案、307 篇文献、188 条攻击记录（143 条已核验）、56 个代码/工具模板、121 组测试向量。
 - YAML 唯一事实源 → SQLite 索引；实验、运行、结果、事件、证据、声明契约完整落库。
 - 已有 PRESENT/GIFT/AES/SKINNY/SM4/SIMON/SPECK/RECTANGLE/TWINE/LED/MIDORI/LBLOCK 的差分/线性/active-byte/聚类搜索器，以及独立的 DDT/LAT/pLayer/模加概率复核。
 - 已有 LLM 工具调用、MCP、campaign、research memory、novelty、agent eval、安全游戏和 Docker 控制器。
@@ -29,7 +29,7 @@
 
 | 子库 | 当前状态 | 最大缺口 |
 | --- | --- | --- |
-| 一：文献与方法论 | A–K 均有条目；306 篇；2024+ 134 篇；方法卡 26 张；教材/综述/教程 10 条 | I/J 类文献仍偏少；每类方法卡已达 2+ |
+| 一：文献与方法论 | A–K 均有条目；307 篇；2024+ 135 篇；方法卡 26 张；教材/综述/教程 10 条 | I/J 类文献仍偏少；每类方法卡已达 2+ |
 | 二：算法与组件参数 | 43 个档案；按本轮口径完整 43、部分 0、缺失 0 | 字段已补齐；下一步是逐条与标准/实现做二次核验 |
 | 三：最佳攻击记录 | 188 条；143 条 verified；source 100% | distinguisher_rounds 120/142、balanced_bits 22/23（积分相关）、access_model 188/188、memory 49/188 |
 | 四：自动化建模与代码 | 56 个模板；参考实现/组件校验 43 个算法；分析类 12 个算法 | Hash 模差分、自动 MitM、自动密钥恢复、BCT/回旋镖、division property 未产品化 |
@@ -43,7 +43,7 @@
 | 指标 | 数值 |
 | --- | ---: |
 | 算法档案 | 43 |
-| 文献/来源 | 306 |
+| 文献/来源 | 307 |
 | 2024+ 文献 | 134 |
 | 攻击记录 | 188 |
 | 已核验攻击 | 143 |
@@ -169,6 +169,26 @@ symagent attack-cost --attack <id>                   # 攻击记录 → Data/Tim
 | LBlock-80 | differential + linear | `analysis/lblock_trail.py` | 8 个 S-box 的 DDT/LAT、Feistel XOR、32-bit 字旋转逐轮独立复核 |
 
 统一的 SPN 描述只要求：块大小、S 盒表、GF(2) 线性层（置换或函数）。因此 RECTANGLE/SKINNY/LED/MIDORI 共用同一套 CP-SAT 模型与验证器；TWINE 作为 GFN 单独建模。AES 的 8-bit S 盒不适合直接套 DDT-selector 模型，先实现 wide-trail 活跃字节下界，并在输出中明确 `kind=active-sbox`、`probability_log2=null`。
+
+### 2.7 文献自动更新（gap-driven）
+
+新增 `src/symagent/literature_auto.py` 与 `symagent literature-auto`：
+
+1. `gap_plan()` 从 DB 生成查询：近三年文献过少的算法、integral/impossible/boomerang/DL/key-recovery 等方法族、I/J Hash 子类、LLM/自动研究；
+2. 调用现有 `literature.auto_update` 的 OpenAlex/Crossref/arXiv/ePrint 源；
+3. 按标题/摘要关键词启发式分到老师 A–K，并计算置信度；
+4. 只把本轮新增、高置信度草稿写入 `kb/literature/auto.yaml`，低置信度留在 inbox；
+5. 刷新 SQLite，报告写入 `data/literature_auto/last.json` 与 `docs/literature-auto-report.md`。
+
+默认不会把旧 inbox 一次性全部重分类；需要时用 `--promote-existing`。`status: auto` 明确不是 `verified`。
+
+定时运行：
+
+```powershell
+powershell -ExecutionPolicy Bypass -File scripts\install_literature_task.ps1
+```
+
+详情见 [`literature-auto.md`](literature-auto.md)。
 
 ---
 

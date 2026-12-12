@@ -19,7 +19,7 @@ db:   D:\毕设相关\symagent\data\symagent.sqlite3
 
 ciphers        43
 standards      45
-papers         306（2024+ 134；教材/综述/教程 10；I 5 / J 10）
+papers         307（2024+ 135；教材/综述/教程 10；I 5 / J 10）
 attacks        188（143 verified；distinguisher_rounds 120/142；balanced_bits 22/23；access_model 188/188）
 code_templates 56
 method_cards   26（A–K 每类 ≥2）
@@ -30,7 +30,7 @@ verified vectors 121
 
 backends: 5/17 available, 5 implemented
 validate: 0 errors, 0 warnings
-db-audit: integrity=ok fts=767/767 dup_titles=0 indexes=25/25
+db-audit: integrity=ok fts=787/787 dup_titles=6 indexes=25/25
 evidence: 141
 memory: 73 active / 14 retired（result/lesson/decision）
 experiments: 115（含 43 vector-verify baseline + 统计复核）
@@ -147,8 +147,8 @@ symagent kb-candidates --reject <id> --reason "..."
 | access_model | 59/181 |
 | balanced_bits | 9/181 |
 | verified | 143/188 |
-| papers with URL | 293/306 |
-| papers with abstract≥80 | 161/306 |
+| papers with URL | 294/307 |
+| papers with abstract≥80 | 162/307 |
 | algorithms without verified attack | 0/42 |
 | algorithms without components/standards/experiments/capability | 0/43 |
 
@@ -162,6 +162,7 @@ symagent kb-candidates --reject <id> --reason "..."
 - **老师四子库审计**：`src/symagent/teacher_audit.py` + `symagent teacher-audit`，生成 `docs/teacher-kb-gaps.md`（当前 43 complete / 0 partial / 0 missing）。
 - **平台能力审计**：`src/symagent/platform_audit.py` + `symagent platform-gaps`，生成 `docs/platform-gaps.md`（12/43 有分析搜索、5/17 后端可用、188 条攻击记录算术一致性 0 异常）。
 - **攻击成本估算**：`src/symagent/attack.py` + `symagent attack-cost`，支持差分/线性公式、实验记录、KB 攻击记录三种入口；明确记录假设与 `data_bound`/`no_gain`/`better_than_bruteforce` 结论。
+- **文献自动更新**：`src/symagent/literature_auto.py` + `symagent literature-auto`，从 DB 缺口生成查询，调用 OpenAlex/Crossref/arXiv/ePrint，启发式分到 A–K 并写入 `kb/literature/auto.yaml`；`scripts/install_literature_task.ps1` 注册每日计划任务。
 - **KB 补全**：新增 5 本教材/教程、8 篇 LLM/自动密码分析文献、8 个代码模板；补齐 PRESENT/GIFT/SKINNY/SIMON/SPECK/RECTANGLE/TWINE/LEA/TEA/XTEA/HIGHT/CHAM 的 spec 字段。
 - **测试**：新增 `tests/test_distinguisher.py`、`tests/test_method_cards.py`、`tests/test_teacher_audit.py`；全量 `pytest` 通过。
 
@@ -447,6 +448,7 @@ symagent/
 | `docs/research-memory.md` | 研究记忆：schema、提炼规则、检索、生命周期 |
 | `docs/claim-contracts.md` | 声明契约：类型、检查项、否定扫描、实测 |
 | `docs/kb-extraction.md` | 文献抽取：候选 schema、校验、人工核验流程 |
+| `docs/literature-auto.md` | 文献自动更新：缺口查询、A–K 分类、auto.yaml、计划任务 |
 | `docs/scorecard.md` | 研究就绪度评分卡（`symagent scorecard` 生成） |
 | `docs/agent-sessions.md` | Agent 会话持久化：schema、恢复、Web、边界 |
 | `docs/agent-evaluation.md` | Agent 评测：离线/真实 LLM 任务、评分、实测发现与局限 |
@@ -550,6 +552,9 @@ chcp 65001
 .\scripts\dev.ps1 ingest --prune
 .\scripts\dev.ps1 update --limit 10 --ingest
 .\scripts\dev.ps1 update --source all --query "GIFT differential cryptanalysis" --dry-run
+.\scripts\dev.ps1 literature-auto --plan
+.\scripts\dev.ps1 literature-auto --sources openalex,crossref,arxiv --out docs\literature-auto.md
+.\scripts\install_literature_task.ps1   # 注册每日 03:30 自动更新
 .\scripts\dev.ps1 literature-backfill --start-year 2024 --end-year 2026 --prune --ingest
 .\scripts\dev.ps1 coverage --out docs/kb-coverage.md
 .\scripts\dev.ps1 frontier --since 2025-01-01 --limit 5

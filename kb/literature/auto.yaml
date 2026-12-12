@@ -1,0 +1,36 @@
+papers:
+- slug: crossref-10-1186-s42400-024-00302-z
+  title: Integral cryptanalysis on reduce-round SAILFISH-I
+  authors: Yanjun Li, Lixian Zhang, Yiping Lin, Jian Liu, Yani Sun
+  year: 2025
+  venue: Cybersecurity
+  category: '1.1'
+  subcategory: E
+  abstract: 'Abstract SAILFISH-I, first proposed by Agarwal et al. in 2022, is a lightweight
+    block cipher with a typical Feistel structure, which is evaluated for the first
+    time in this paper for its resistance to integral cryptanalysis. Firstly, the
+    S-box and the overall structure are modeled based on the MILP method. We can find
+    11-round integral distinguishers for SAILFISH-I, which further reduces the number
+    of active bits to find 10-round integral distinguishers with 57 active bits. Secondly,
+    one round is added in front of the distinguisher and three rounds are added at
+    the back, while the partial sum technique is used for the first time to recover
+    the key of SAILFISH-I for 14-round. In the whole process of integral attack, the
+    required data complexity is adding one round in front of the distinguisher and
+    three rounds at the same time, using the partial sum technique. For the key recovery
+    of SAILFISH-I for the first time, the required data complexity is $$2^{59}$$ 2
+    59 chosen plaintexts, the time complexity is $$2^{59.42}$$ 2 59.42 times 14-round
+    of encryption, and the memory complexity is $$2^{57}$$ 2 57 . Finally, based on
+    the 14-round key recovery attack, the guessing order of key bits is optimized,
+    and the 18-round key recovery attack on SAILFISH-I is completed for the first
+    time. Throughout the integral attack process, we recover 97 bits of key with $$2^{61.64}$$
+    2 61.64 chosen plaintexts and $$2^{147.06}$$ 2 147.06 time complexity of the 18-round
+    encryption. Moreover, if we can '
+  url: https://doi.org/10.1186/s42400-024-00302-z
+  file_path: null
+  tags:
+  - crossref
+  - journal-article
+  - auto
+  - auto-classified
+  status: auto
+  notes: SymAgent auto-updated 2026-12-12；分类为启发式，需人工复核。
