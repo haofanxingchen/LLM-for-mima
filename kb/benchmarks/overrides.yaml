@@ -348,8 +348,8 @@ overrides:
     reason: "notes: 19-round linear approximation"
 
   - match: {cipher_slug: gift, variant: GIFT-64, attack_type: linear, rounds_broken: 19, source_slug: eprint-2021-1179}
-    set: {distinguisher_rounds: 12}
-    reason: "notes: 12-round linear approximation"
+    set: {distinguisher_rounds: 12, data_log2: 62.96, time_log2: 127.11, memory_log2: 60, access_model: KPA}
+    reason: "Improved Attacks on GIFT-64: 12-round linear approximation; 19-round attack data 2^62.96, time 2^127.11, memory 2^60"
 
   - match: {cipher_slug: present, variant: PRESENT-128, attack_type: linear, rounds_broken: 30, source_slug: doi-10-46586-tosc-v2026-i1-318-344}
     set: {distinguisher_rounds: 25}
