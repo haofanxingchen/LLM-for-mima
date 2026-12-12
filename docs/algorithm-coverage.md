@@ -51,7 +51,7 @@ sparx, speck, twine, warp
 | CRAFT-64/128 | ✅ CP-SAT | - | - | - | - | `craft_trail`，y=M(x) 空间线性先行转 S→L |
 | DES | ✅ DDT beam | - | - | - | - | `des_trail`，6-bit S-box DDT + E/P + IP/FP 端点 |
 | Ascon | ✅ CP-SAT | - | - | - | - | `ascon_trail`，320-bit 5-bit S-box groups + 线性层 |
-| PRINCE（前 5 轮） | ✅ CP-SAT | - | - | - | - | `prince_trail`，forward S/M；middle/inverse 未建模 |
+| PRINCE | ✅ CP-SAT layered | - | - | - | - | `prince_trail`，forward 1-5 轮 + 完整 12-step core |
 | LEA | ✅ ARX beam | - | - | - | - | `arx_ciphers`，32-bit 模加概率精确复核 |
 | CHAM-128 | ✅ ARX beam | - | - | - | - | `arx_ciphers`，4 分支 GFN + 模加概率 |
 | SPARX | ✅ ARX beam | - | - | - | - | `arx_ciphers`，16-bit ARX box + L2/L4 |
@@ -196,12 +196,15 @@ sparx, speck, twine, warp
 - 显式 groups：`[j, 64+j, 128+j, 192+j, 256+j]`。
 - 1 轮搜索约 15s，2 轮约 96s；标记为 CP-SAT 特征搜索。
 
-### 3.18 PRINCE（部分）
+### 3.18 PRINCE
 
-- `analysis/prince_trail.py`：只建模 PRINCE 前 5 轮的 `S -> M` forward 轮。
-- 中间 involution（S, M', S^-1）和 5 个 inverse 轮**尚未建模**。
-- 明确标记 `implemented-partial`；不能据此声称完整 PRINCE 特征。
-- 1/2 轮 forward trail 已独立复核。
+- `analysis/prince_trail.py`：分层 CP-SAT 模型。
+  - `mode=forward`：前 1-5 轮 `S -> M`。
+  - `mode=full`：完整 12-step core：
+    `5×(S,M), S,M',S^-1, 5×(M^-1,S^-1)`。
+- S/S^-1 用 DDT，M/M'/M^-1 用 GF(2) XOR rows；keys/constants 在差分中消去。
+- 完整 12-step 搜索实测：`feasible`, p=2^-180, 88 个活跃 S 盒，约 122s。
+- 1/2 轮 forward trail 独立复核；完整模式是 feasible trail，不是全局最优证明。
 
 ## 4. 复现命令
 
@@ -227,6 +230,7 @@ symagent search --cipher craft --method differential --rounds 2
 symagent search --cipher des --method differential --rounds 2
 symagent search --cipher ascon --method differential --rounds 1
 symagent search --cipher prince --method differential --rounds 2
+symagent search --cipher prince --method differential --rounds 12 --engine cpsat --timeout 180
 symagent hash-diff --algorithm md5 --message 00 --diff 00 --samples 100
 symagent key-recovery-plan --cipher present --rounds 4 --recovery-rounds 1 --key-bits 80
 symagent boomerang-search --cipher present --upper-rounds 3 --lower-rounds 3

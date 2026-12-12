@@ -47,7 +47,7 @@
 | 攻击成本估算 | ✅ | `symagent attack-cost`：差分/线性区分器或 KB 攻击记录 → Data/Time/Memory、成功率与暴力搜索差距；明确记录公式假设 |
 | 密钥恢复规划 | ✅ | `symagent key-recovery-plan`：从 PRESENT/GIFT/RECTANGLE 差分 trail 推活跃恢复 S 盒、猜测密钥位数、Data/Time/Memory 与暴力搜索差距 |
 | Boomerang / DL | ✅ | `symagent boomerang-search` / `dl-search`：上/下差分共享中间差，或差分+线性共享中间掩码，输出 p²q² / p·c 估计 |
-| 自动搜索 | ✅ | PRESENT 差分 SAT/CP-SAT/SMT/MILP + 线性 CP-SAT；GIFT-64 差分/线性 CP-SAT；SIMON active-AND 差分；SM4 DDT+线性层差分与 5 轮聚类下界；SPECK 模加差分 DP + beam search；AES active-byte/wide-trail 下界；RECTANGLE/SKINNY/LED/MIDORI 通用 SPN 差分/线性；TWINE GFN 差分/线性；LBlock Feistel 差分/线性；WARP 32-nibble GFN 差分/线性；Piccolo-64 Feistel F-DDT beam；CRAFT 线性先行 SPN 差分；DES 6-bit S-box DDT + Feistel beam；Ascon 320-bit 5-bit S-box 差分；PRINCE 前 5 轮 forward S/M 差分；LEA/CHAM/SPARX ARX 模加概率 + beam search |
+| 自动搜索 | ✅ | PRESENT 差分 SAT/CP-SAT/SMT/MILP + 线性 CP-SAT；GIFT-64 差分/线性 CP-SAT；SIMON active-AND 差分；SM4 DDT+线性层差分与 5 轮聚类下界；SPECK 模加差分 DP + beam search；AES active-byte/wide-trail 下界；RECTANGLE/SKINNY/LED/MIDORI 通用 SPN 差分/线性；TWINE GFN 差分/线性；LBlock Feistel 差分/线性；WARP 32-nibble GFN 差分/线性；Piccolo-64 Feistel F-DDT beam；CRAFT 线性先行 SPN 差分；DES 6-bit S-box DDT + Feistel beam；Ascon 320-bit 5-bit S-box 差分；PRINCE forward 1-5 轮 + 完整 12-step core 差分；LEA/CHAM/SPARX ARX 模加概率 + beam search |
 | 独立复核 | ✅ | 对求解器输出重新计算 DDT/LAT 概率、pLayer 与模加概率，避免只信模型 |
 | 实验流水线 | ✅ | 逐轮搜索、路径 JSON、Markdown 报告、基准对比、事件日志；research/hull/sample 都可入库并按配置重放 |
 | Web 面板 | ✅ | 算法库 / 文献库 / 基准库 / 实验 / 研究计划 / 证据 / LLM 用量 / 任务 / API |

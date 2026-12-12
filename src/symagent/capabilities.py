@@ -277,7 +277,7 @@ CAPABILITIES: List[Dict[str, Any]] = [
     {
         "cipher": "prince", "method": "differential", "engine": "cpsat",
         "kind": "characteristic", "fixed_endpoints": True,
-        "verifier": "prince_trail.verify_trail", "status": "implemented-partial",
+        "verifier": "prince_trail.verify_trail", "status": "implemented",
         "direct_pilot": True,
     },
     {

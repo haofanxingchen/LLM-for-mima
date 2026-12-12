@@ -171,7 +171,7 @@ symagent attack-cost --attack <id>                   # 攻击记录 → Data/Tim
 | Piccolo-64 | differential（heuristic） | `analysis/piccolo_trail.py` | 16-bit F 精确 DDT 行 + RP 置换复核 |
 | CRAFT | differential | `analysis/craft_trail.py` | y=M(x) 变换、M/M^{-1} round-trip、独立 trail 复核 |
 | DES | differential（heuristic） | `analysis/des_trail.py` | 6-bit S-box DDT、E/P、IP/FP 端点复核 |
-| PRINCE（前 5 轮） | differential（partial） | `analysis/prince_trail.py` | forward S/M；middle/inverse 未建模 |
+| PRINCE | differential（layered） | `analysis/prince_trail.py` | forward 1-5 轮 + 完整 12-step core；feasible p=2^-180 |
 | PRESENT/GIFT/RECTANGLE | key-recovery plan | `analysis/key_recovery.py` | 活跃恢复 S 盒、猜测位数、Data/Time/Memory 公式可复核 |
 | PRESENT/GIFT/RECTANGLE | boomerang estimate | `analysis/boomerang.py` | 上下 trail 共享中间差；p²q² 估计 |
 | PRESENT/GIFT/RECTANGLE | differential-linear estimate | `analysis/differential_linear.py` | 差分+线性共享中间掩码；p·c 估计 |

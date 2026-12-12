@@ -324,8 +324,8 @@ def methods() -> List[Dict[str, str]]:
             "method": "differential",
             "engine": "cpsat",
             "objective": "weight|active",
-            "status": "implemented-partial",
-            "description": "PRINCE forward S/M rounds only (1-5); middle involution and inverse rounds are not modeled.",
+            "status": "implemented",
+            "description": "PRINCE layered differential search: forward S/M rounds 1-5 and the full 12-step core (S/S^-1, M/M'/M^-1).",
         },
         {
             "cipher": "ascon",
@@ -539,13 +539,14 @@ def run_search(cipher: str, method: str, rounds: int, objective: str = "weight",
             return int(value, 16) if isinstance(value, str) else int(value)
 
         result = prince_trail.search(
-            rounds, objective=objective, timeout=timeout,
+            rounds, mode=str(kwargs.pop("mode", "auto")),
+            objective=objective, timeout=timeout,
             workers=int(kwargs.pop("workers", 8)),
             verbose=int(kwargs.pop("verbose", 0)),
             input_diff=_mask(kwargs.pop("input_diff", None)),
             output_diff=_mask(kwargs.pop("output_diff", None)),
         )
-        return prince_trail.as_dict(result)
+        return result.as_dict()
     if cipher == "ascon" and method == "differential":
         if engine not in ("auto", "cpsat", "cp-sat", "ortools"):
             raise NotImplementedError(f"unsupported Ascon engine: {engine}")

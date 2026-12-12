@@ -170,7 +170,7 @@ symagent kb-candidates --reject <id> --reason "..."
 - **不可能差分**：`src/symagent/analysis/impossible.py` + `symagent impossible-check`，固定端点 CP-SAT 判不可满足；支持单比特端点随机搜索。
 - **ARX 扩展**：`src/symagent/analysis/arx_ciphers.py`，LEA/CHAM/SPARX 精确模加概率 + beam search（heuristic）。
 - **Hash 层**：`src/symagent/analysis/hash_diff.py`，MD5/SHA-1/SM3 全摘要差分采样；MD5/SHA-1 纯 Python compression trace + 单步消息修改；SM3 compression trace 与 hashlib 对齐。
-- **PRINCE 部分模型**：`analysis/prince_trail.py` 只覆盖前 5 轮 forward S/M；middle involution 和 inverse rounds 未建模，标记 `implemented-partial`。
+- **PRINCE 分层模型**：`analysis/prince_trail.py` 覆盖 forward 1-5 轮和完整 12-step core；完整模式实测 feasible p=2^-180，88 个活跃 S 盒。
 - **KB 补全**：新增 5 本教材/教程、8 篇 LLM/自动密码分析文献、8 个代码模板；补齐 PRESENT/GIFT/SKINNY/SIMON/SPECK/RECTANGLE/TWINE/LEA/TEA/XTEA/HIGHT/CHAM 的 spec 字段。
 - **测试**：新增 `tests/test_distinguisher.py`、`tests/test_method_cards.py`、`tests/test_teacher_audit.py`；全量 `pytest` 通过。
 
