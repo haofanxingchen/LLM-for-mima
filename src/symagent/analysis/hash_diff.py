@@ -157,6 +157,174 @@ class HashDiffResult:
         }
 
 
+# ---------------------------------------------------------------------------
+# SHA-1 compression trace and single-step word solver
+# ---------------------------------------------------------------------------
+
+SHA1_IV = (0x67452301, 0xEFCDAB89, 0x98BADCFE, 0x10325476, 0xC3D2E1F0)
+
+
+def _sha1_f(t: int, b: int, c: int, d: int) -> int:
+    if t < 20:
+        return (b & c) | ((~b & MASK32) & d)
+    if t < 40:
+        return b ^ c ^ d
+    if t < 60:
+        return (b & c) | (b & d) | (c & d)
+    return b ^ c ^ d
+
+
+def sha1_schedule(block: bytes) -> List[int]:
+    if len(block) != 64:
+        raise ValueError("SHA-1 block must be 64 bytes")
+    w = list(struct.unpack(">16I", block))
+    for t in range(16, 80):
+        w.append(_rol(w[t - 3] ^ w[t - 8] ^ w[t - 14] ^ w[t - 16], 1))
+    return w
+
+
+def sha1_trace(block: bytes, state: Sequence[int] = SHA1_IV) -> List[Tuple[int, int, int, int, int]]:
+    w = sha1_schedule(block)
+    a, b, c, d, e = state
+    trace = []
+    for t in range(80):
+        k = (0x5A827999 if t < 20 else 0x6ED9EBA1 if t < 40
+             else 0x8F1BBCDC if t < 60 else 0xCA62C1D6)
+        temp = (_rol(a, 5) + _sha1_f(t, b, c, d) + e + k + w[t]) & MASK32
+        e, d, c, b, a = d, c, _rol(b, 30), a, temp
+        trace.append((a, b, c, d, e))
+    return trace
+
+
+def sha1_compress(block: bytes, state: Sequence[int] = SHA1_IV) -> Tuple[int, ...]:
+    w = sha1_schedule(block)
+    a, b, c, d, e = state
+    for t in range(80):
+        k = (0x5A827999 if t < 20 else 0x6ED9EBA1 if t < 40
+             else 0x8F1BBCDC if t < 60 else 0xCA62C1D6)
+        temp = (_rol(a, 5) + _sha1_f(t, b, c, d) + e + k + w[t]) & MASK32
+        e, d, c, b, a = d, c, _rol(b, 30), a, temp
+    return tuple((x + y) & MASK32 for x, y in zip((a, b, c, d, e), state))
+
+
+def _sha1_pad(data: bytes) -> bytes:
+    bit_len = (len(data) * 8) & 0xFFFFFFFFFFFFFFFF
+    data = data + b"\x80"
+    while len(data) % 64 != 56:
+        data += b"\x00"
+    return data + struct.pack(">Q", bit_len)
+
+
+def sha1_digest(data: bytes) -> str:
+    state = SHA1_IV
+    padded = _sha1_pad(data)
+    for offset in range(0, len(padded), 64):
+        state = sha1_compress(padded[offset:offset + 64], state)
+    return b"".join(struct.pack(">I", word) for word in state).hex()
+
+
+def modify_sha1_word(block: bytes, step: int, target_a: int,
+                     state: Sequence[int] = SHA1_IV) -> Dict[str, Any]:
+    if not 0 <= step < 80:
+        raise ValueError("step must be in 0..79")
+    if len(block) != 64:
+        raise ValueError("SHA-1 block must be 64 bytes")
+    w = sha1_schedule(block)
+    a, b, c, d, e = state
+    for t in range(step):
+        k = (0x5A827999 if t < 20 else 0x6ED9EBA1 if t < 40
+             else 0x8F1BBCDC if t < 60 else 0xCA62C1D6)
+        temp = (_rol(a, 5) + _sha1_f(t, b, c, d) + e + k + w[t]) & MASK32
+        e, d, c, b, a = d, c, _rol(b, 30), a, temp
+    k = (0x5A827999 if step < 20 else 0x6ED9EBA1 if step < 40
+         else 0x8F1BBCDC if step < 60 else 0xCA62C1D6)
+    base = (_rol(a, 5) + _sha1_f(step, b, c, d) + e + k) & MASK32
+    w[step] = (target_a - base) & MASK32
+    if step < 16:
+        new_block = struct.pack(">16I", *w[:16])
+    else:
+        # A schedule word above 15 is not a direct message word; report the
+        # modified schedule value and keep the original block.
+        new_block = block
+    trace = sha1_trace(block, state) if step >= 16 else sha1_trace(new_block, state)
+    return {
+        "ok": trace[step][0] == (target_a & MASK32),
+        "word_index": step,
+        "word_value": f"{w[step]:08x}",
+        "target_a": f"{target_a & MASK32:08x}",
+        "actual_a": f"{trace[step][0]:08x}",
+        "block_hex": new_block.hex(),
+        "direct_message_word": step < 16,
+    }
+
+
+# ---------------------------------------------------------------------------
+# SM3 compression trace
+# ---------------------------------------------------------------------------
+
+SM3_IV = (0x7380166F, 0x4914B2B9, 0x172442D7, 0xDA8A0600,
+          0xA96F30BC, 0x163138AA, 0xE38DEE4D, 0xB0FB0E4E)
+
+
+def _sm3_p0(x: int) -> int:
+    return x ^ _rol(x, 9) ^ _rol(x, 17)
+
+
+def _sm3_p1(x: int) -> int:
+    return x ^ _rol(x, 15) ^ _rol(x, 23)
+
+
+def sm3_schedule(block: bytes) -> Tuple[List[int], List[int]]:
+    if len(block) != 64:
+        raise ValueError("SM3 block must be 64 bytes")
+    w = list(struct.unpack(">16I", block))
+    for j in range(16, 68):
+        w.append(_sm3_p1(w[j - 16] ^ w[j - 9] ^ _rol(w[j - 3], 15))
+                 ^ _rol(w[j - 13], 7) ^ w[j - 6])
+    w1 = [w[j] ^ w[j + 4] for j in range(64)]
+    return w, w1
+
+
+def sm3_trace(block: bytes, state: Sequence[int] = SM3_IV) -> List[Tuple[int, ...]]:
+    w, w1 = sm3_schedule(block)
+    a, b, c, d, e, f, g, h = state
+    trace = []
+    for j in range(64):
+        t = 0x79CC4519 if j < 16 else 0x7A879D8A
+        ss1 = _rol((_rol(a, 12) + e + _rol(t, j)) & MASK32, 7)
+        ss2 = ss1 ^ _rol(a, 12)
+        ff = (a ^ b ^ c) if j < 16 else ((a & b) | (a & c) | (b & c))
+        gg = (e ^ f ^ g) if j < 16 else ((e & f) | ((~e & MASK32) & g))
+        tt1 = (ff + d + ss2 + w1[j]) & MASK32
+        tt2 = (gg + h + ss1 + w[j]) & MASK32
+        d, c, b, a = c, _rol(b, 9), a, tt1
+        h, g, f, e = g, _rol(f, 19), e, _sm3_p0(tt2)
+        trace.append((a, b, c, d, e, f, g, h))
+    return trace
+
+
+def sm3_compress(block: bytes, state: Sequence[int] = SM3_IV) -> Tuple[int, ...]:
+    trace = sm3_trace(block, state)
+    final = trace[-1]
+    return tuple((x ^ y) & MASK32 for x, y in zip(final, state))
+
+
+def _sm3_pad(data: bytes) -> bytes:
+    bit_len = (len(data) * 8) & 0xFFFFFFFFFFFFFFFF
+    data = data + b"\x80"
+    while len(data) % 64 != 56:
+        data += b"\x00"
+    return data + struct.pack(">Q", bit_len)
+
+
+def sm3_digest(data: bytes) -> str:
+    state = SM3_IV
+    padded = _sm3_pad(data)
+    for offset in range(0, len(padded), 64):
+        state = sm3_compress(padded[offset:offset + 64], state)
+    return b"".join(struct.pack(">I", word) for word in state).hex()
+
+
 def sample_hash_differential(algorithm: str, message: bytes, xor_diff: bytes,
                              samples: int = 1000, target: Optional[bytes] = None,
                              seed: int = 0, top_n: int = 5) -> HashDiffResult:

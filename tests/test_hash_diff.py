@@ -16,6 +16,20 @@ def test_md5_single_step_modification():
     assert result["actual_b"] == f"{target:08x}"
 
 
+def test_sha1_and_sm3_compression_match_hashlib():
+    for message in (b"", b"abc", b"The quick brown fox jumps over the lazy dog"):
+        assert hash_diff.sha1_digest(message) == hashlib.sha1(message).hexdigest()
+        assert hash_diff.sm3_digest(message) == hashlib.new("sm3", message).hexdigest()
+
+
+def test_sha1_single_step_modification():
+    block = bytes(64)
+    target = 0x12345678
+    result = hash_diff.modify_sha1_word(block, 0, target)
+    assert result["ok"]
+    assert result["actual_a"] == f"{target:08x}"
+
+
 def test_hash_differential_zero_diff_is_deterministic():
     result = hash_diff.sample_hash_differential(
         "md5", bytes(8), bytes(8), samples=4, target=bytes(16), seed=1

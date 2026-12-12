@@ -256,8 +256,9 @@ def to_markdown(report: Dict[str, Any]) -> str:
         "",
         "### P1：决定研究吞吐",
         "",
-        "4. **Hash 模差分 / 消息修改**：已有 MD5/SHA-1/SM3 全摘要差分采样和 MD5 单步消息修改，"
-        "但完整碰撞路径、SHA-1/SM3 compression-level 修改仍未实现。",
+        "4. **Hash 模差分 / 消息修改**：已有 MD5/SHA-1/SM3 全摘要差分采样，"
+        "MD5/SHA-1 单步消息修改，以及 SM3 compression trace；"
+        "但完整碰撞路径和 SHA-1/SM3 全轮 message modification 仍未实现。",
         "5. **盲测发现 benchmark**：现有 safety game 能验证攻击，但缺少“隐藏答案、按轮数/数据/时间评分”的 suite。",
         "6. **并行任务队列**：长求解器任务仍同步阻塞；缺少队列、超时预算、失败重试。",
         "",

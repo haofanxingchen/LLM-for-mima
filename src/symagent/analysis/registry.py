@@ -393,6 +393,14 @@ def methods() -> List[Dict[str, str]]:
         },
         {
             "cipher": "sha1",
+            "method": "message-modification",
+            "engine": "python-sha1-trace",
+            "objective": "step-condition",
+            "status": "implemented",
+            "description": "SHA-1 single-step message-schedule word solver over a pure-Python compression trace.",
+        },
+        {
+            "cipher": "sha1",
             "method": "hash-differential",
             "engine": "hashlib-sampling",
             "objective": "empirical",

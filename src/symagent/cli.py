@@ -1924,13 +1924,26 @@ def cmd_hash_modify(args: argparse.Namespace) -> int:
 
     try:
         block = bytes.fromhex(args.block)
-        result = hash_diff.modify_md5_word(block, args.step, int(args.target_b, 16))
+        if args.algorithm == "md5":
+            if args.target_b is None:
+                raise ValueError("MD5 requires --target-b")
+            result = hash_diff.modify_md5_word(block, args.step, int(args.target_b, 16))
+            actual = result["actual_b"]
+        elif args.algorithm == "sha1":
+            if args.target_a is None:
+                raise ValueError("SHA-1 requires --target-a")
+            result = hash_diff.modify_sha1_word(block, args.step, int(args.target_a, 16))
+            actual = result["actual_a"]
+        else:
+            raise ValueError("hash-modify currently supports md5 and sha1")
     except Exception as exc:
         print(f"hash modify failed: {exc}")
         return 2
-    print(json.dumps(result, ensure_ascii=False, indent=2) if args.json else
-          f"ok={result['ok']} word[{result['word_index']}]={result['word_value']} "
-          f"actual_b={result['actual_b']}")
+    if args.json:
+        print(json.dumps(result, ensure_ascii=False, indent=2))
+    else:
+        print(f"ok={result['ok']} word[{result['word_index']}]={result['word_value']} "
+              f"actual={actual}")
     return 0 if result["ok"] else 2
 
 
@@ -3161,10 +3174,12 @@ def build_parser() -> argparse.ArgumentParser:
     hd.add_argument("--json", action="store_true")
     hd.set_defaults(func=cmd_hash_diff)
 
-    hm = sub.add_parser("hash-modify", help="MD5 单步消息修改")
+    hm = sub.add_parser("hash-modify", help="MD5/SHA-1 单步消息修改")
+    hm.add_argument("--algorithm", default="md5", choices=["md5", "sha1"])
     hm.add_argument("--block", required=True, help="64 字节块，十六进制")
-    hm.add_argument("--step", type=int, required=True, help="0..63")
-    hm.add_argument("--target-b", required=True, help="目标 b 状态，十六进制")
+    hm.add_argument("--step", type=int, required=True, help="MD5 0..63；SHA-1 0..79")
+    hm.add_argument("--target-b", default=None, help="MD5 目标 b 状态，十六进制")
+    hm.add_argument("--target-a", default=None, help="SHA-1 目标 a 状态，十六进制")
     hm.add_argument("--json", action="store_true")
     hm.set_defaults(func=cmd_hash_modify)
 

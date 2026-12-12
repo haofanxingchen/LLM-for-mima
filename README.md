@@ -40,7 +40,7 @@
 | division property | ✅ | `symagent division-search`：PRESENT/GIFT/RECTANGLE 的 bit-based division property；PRESENT 6 轮低 5 位平衡、7 轮 bit0 不再由 BDP 证明 |
 | 不可能差分证明 | ✅ | `symagent impossible-check`：固定端点差分用 CP-SAT 判不可满足；支持单比特端点随机搜索 |
 | ARX 差分 | ✅ | `symagent search`：LEA/CHAM/SPARX 模加概率精确 + beam search（heuristic） |
-| Hash 差分 | ✅ | `symagent hash-diff`：MD5/SHA-1/SM3 全摘要 XOR 差分采样；`symagent hash-modify`：MD5 单步消息修改 |
+| Hash 差分 | ✅ | `symagent hash-diff`：MD5/SHA-1/SM3 全摘要 XOR 差分采样；`symagent hash-modify`：MD5/SHA-1 单步消息修改；三者的 compression trace 均与 hashlib 对齐 |
 | 闭环发现 | ✅ | `symagent discover`：搜索 trail → 独立模型复核 → 统计确认，生成两份关联实验与 discovery 报告 |
 | 老师四子库审计 | ✅ | `symagent teacher-audit`：A–K、算法字段、攻击字段、可执行覆盖，生成 `docs/teacher-kb-gaps.md` |
 | 平台能力审计 | ✅ | `symagent platform-gaps`：从 live capability registry 统计分析搜索/方法家族/后端/记录一致性，生成 `docs/platform-gaps.md` |

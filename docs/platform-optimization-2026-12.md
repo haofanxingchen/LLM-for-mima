@@ -127,7 +127,7 @@
 - 参考实现/组件校验覆盖 43 个算法。
 - **能跑分析搜索的算法已扩到 12 个**：PRESENT、GIFT、AES、SKINNY、SM4、SIMON、SPECK、RECTANGLE、TWINE、LED、MIDORI、LBLOCK；方法为 differential/linear/differential-hull/linear-hull/sample/active-sbox。
 - 关键缺口：
-  - Hash 模差分/消息修改已有全摘要采样和 MD5 单步原语，但完整碰撞路径仍未闭环；
+  - Hash 模差分/消息修改已有全摘要采样、MD5/SHA-1 单步原语和 SM3 compression trace，但完整碰撞路径仍未闭环；
   - 自动 MitM/密钥恢复拼接没有闭环（只有单点成本估算）；
   - BCT/回旋镖、division property/monomial prediction 只有外部模板；
   - `analysis/` 按算法分文件，缺统一算法 IR/约束编译器；

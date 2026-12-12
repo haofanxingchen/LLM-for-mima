@@ -130,8 +130,9 @@ sparx, speck, twine, warp
 
 - `analysis/hash_diff.py`：
   - `hash-diff`：全摘要 XOR 差分采样（MD5/SHA-1/SM3），输出高频输出差与目标命中率；
-  - `hash-modify`：纯 Python MD5 compression trace + 单步消息词求解，可强制某一步的 `b` 状态。
-- 边界：这不是完整碰撞路径搜索，也没有 SHA-1/SM3 的 compression-level 消息修改；目前是可复现的基线/原语。
+  - `hash-modify`：纯 Python MD5/SHA-1 compression trace + 单步消息词求解；MD5 强制 `b`，SHA-1 强制 `a`；
+  - SM3 compression trace 也已实现并与 `hashlib` 对齐，但暂未提供单步消息修改。
+- 边界：这不是完整碰撞路径搜索；SHA-1/SM3 的完整 compression-level 消息修改仍未闭环。
 
 ### 3.10 WARP
 
