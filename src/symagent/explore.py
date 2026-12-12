@@ -220,6 +220,7 @@ def _pilot(idea: Idea, target: Target) -> Optional[Dict[str, Any]]:
             "twine": ("twine", "cpsat", 6, 60.0),
             "lblock": ("lblock", "cpsat", 5, 60.0),
             "warp": ("warp", "cpsat", 4, 60.0),
+            "piccolo": ("piccolo", "ddt-beam", 2, 60.0),
             "lea": ("lea", "arx-dp-beam", 4, 60.0),
             "cham": ("cham", "arx-dp-beam", 4, 60.0),
             "sparx": ("sparx", "arx-dp-beam", 4, 60.0),

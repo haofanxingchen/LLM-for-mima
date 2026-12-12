@@ -246,8 +246,9 @@ def to_markdown(report: Dict[str, Any]) -> str:
         "",
         "### P0：没有它就只能做样板",
         "",
-        "1. **通用算法 IR / 约束编译器**：`spn.py` 已覆盖 RECTANGLE/SKINNY/LED/MIDORI，"
-        "`twine_trail.py`/`lblock_trail.py` 覆盖 GFN/Feistel，但 AES/ARX 仍各自为政；"
+        "1. **通用算法 IR / 约束编译器**：`spn.py` 覆盖 RECTANGLE/SKINNY/LED/MIDORI，"
+        "`twine_trail.py`/`warp_trail.py`/`lblock_trail.py`/`piccolo_trail.py` 覆盖 GFN/Feistel，"
+        "但 AES/ARX/stream/Hash 仍各自为政；"
         "下一步应统一为 `算法描述 -> DDT/LAT/比特置换或 GF(2) 线性层 -> SAT/SMT/MILP/CP`。",
         "2. **积分 / 不可能差分 / 回旋镖 / 差分-线性搜索**：已有 PRESENT/GIFT/RECTANGLE "
         "的 division property 与 impossible 证明器，但覆盖仍窄；回旋镖/差分-线性仍为 0。",

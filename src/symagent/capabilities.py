@@ -221,6 +221,12 @@ CAPABILITIES: List[Dict[str, Any]] = [
         "direct_pilot": True,
     },
     {
+        "cipher": "piccolo", "method": "differential", "engine": "ddt-beam",
+        "kind": "characteristic", "fixed_endpoints": False,
+        "verifier": "piccolo_trail.verify_trail", "status": "implemented-heuristic",
+        "direct_pilot": True,
+    },
+    {
         "cipher": "warp", "method": "differential", "engine": "cpsat",
         "kind": "characteristic", "fixed_endpoints": True,
         "verifier": "warp_trail.verify_trail", "status": "implemented",

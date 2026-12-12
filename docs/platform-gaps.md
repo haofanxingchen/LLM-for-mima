@@ -1,15 +1,15 @@
 # 平台能力与缺口审计
 
-> 生成时间：2026-12-12T19:34:20。本报告从 live capability registry 派生，不是功能宣传；`analysis` 只统计真正能跑的搜索方法（不含 vector/component 校验）。
+> 生成时间：2026-12-12T19:38:29。本报告从 live capability registry 派生，不是功能宣传；`analysis` 只统计真正能跑的搜索方法（不含 vector/component 校验）。
 
 ## 0. 结论
 
-- 算法档案 43 个；有分析搜索能力的 **19 个**，只能做参考实现/组件校验的 **24 个**。
+- 算法档案 43 个；有分析搜索能力的 **20 个**，只能做参考实现/组件校验的 **23 个**。
 - 已实现搜索：differential / linear / hull / sample / integral / division-property / impossible-differential / hash-differential / message-modification；本轮新增通用 SPN、TWINE/LBlock、AES active-byte、LEA/CHAM/SPARX ARX、PRESENT/GIFT/RECTANGLE 的 division property 与不可能差分、MD5 单步消息修改。
-- 方法家族覆盖：differential 16/43、linear 9/43、integral 3/43、impossible-differential 3/43、boomerang-rectangle 0/43、differential-linear 0/43、key-recovery 0/43
+- 方法家族覆盖：differential 17/43、linear 9/43、integral 3/43、impossible-differential 3/43、boomerang-rectangle 0/43、differential-linear 0/43、key-recovery 0/43
 - 平台层：45 个 agent 工具、6 类声明契约、5/17 个外部后端可用、32 个 Web 页面。
 
-**判断：知识库已较完整，求解层已从 5 个算法扩到 19 个，但仍集中在 differential/linear；真正限制平台产出新攻击/新区分器的是积分/不可能/回旋镖、Hash 模差分和自动密钥恢复层。**
+**判断：知识库已较完整，求解层已从 5 个算法扩到 20 个，但仍集中在 differential/linear；真正限制平台产出新攻击/新区分器的是积分/不可能/回旋镖、Hash 模差分和自动密钥恢复层。**
 
 ## 1. 算法级能力矩阵
 
@@ -32,7 +32,7 @@
 | midori | block | differential, linear | integral, impossible-differential, boomerang-rectangle, differential-linear, key-recovery |
 | present | block | differential, differential-hull, impossible-differential, integral, linear, linear-hull | boomerang-rectangle, differential-linear, key-recovery |
 | prince | block | - | differential, linear, integral, impossible-differential, boomerang-rectangle, differential-linear, key-recovery |
-| piccolo | block | - | differential, linear, integral, impossible-differential, boomerang-rectangle, differential-linear, key-recovery |
+| piccolo | block | differential | linear, integral, impossible-differential, boomerang-rectangle, differential-linear, key-recovery |
 | rectangle | block | differential, impossible-differential, integral, linear | boomerang-rectangle, differential-linear, key-recovery |
 | simon | block | differential, differential-hull | linear, integral, impossible-differential, boomerang-rectangle, differential-linear, key-recovery |
 | skinny | block | differential, linear | integral, impossible-differential, boomerang-rectangle, differential-linear, key-recovery |
@@ -63,7 +63,7 @@
 
 | 方法家族 | 有实现的算法数 | 目标算法数 | 缺口 |
 | --- | ---: | ---: | --- |
-| differential | 16 | 43 | 27 |
+| differential | 17 | 43 | 26 |
 | linear | 9 | 43 | 34 |
 | integral | 3 | 43 | 40 |
 | impossible-differential | 3 | 43 | 40 |
@@ -86,7 +86,7 @@
 
 ### P0：没有它就只能做样板
 
-1. **通用算法 IR / 约束编译器**：`spn.py` 已覆盖 RECTANGLE/SKINNY/LED/MIDORI，`twine_trail.py`/`lblock_trail.py` 覆盖 GFN/Feistel，但 AES/ARX 仍各自为政；下一步应统一为 `算法描述 -> DDT/LAT/比特置换或 GF(2) 线性层 -> SAT/SMT/MILP/CP`。
+1. **通用算法 IR / 约束编译器**：`spn.py` 覆盖 RECTANGLE/SKINNY/LED/MIDORI，`twine_trail.py`/`warp_trail.py`/`lblock_trail.py`/`piccolo_trail.py` 覆盖 GFN/Feistel，但 AES/ARX/stream/Hash 仍各自为政；下一步应统一为 `算法描述 -> DDT/LAT/比特置换或 GF(2) 线性层 -> SAT/SMT/MILP/CP`。
 2. **积分 / 不可能差分 / 回旋镖 / 差分-线性搜索**：已有 PRESENT/GIFT/RECTANGLE 的 division property 与 impossible 证明器，但覆盖仍窄；回旋镖/差分-线性仍为 0。
 3. **密钥恢复层**：已有 `attack-cost` 计算器，但还没有“区分器 -> 外围轮 -> 预猜测密钥 -> 密钥排序”的自动拼接。
 

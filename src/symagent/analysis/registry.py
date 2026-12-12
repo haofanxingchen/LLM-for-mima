@@ -248,6 +248,14 @@ def methods() -> List[Dict[str, str]]:
             "description": "LBlock-80 linear characteristic search over the 8 S-box LATs, Feistel XOR and word rotation.",
         },
         {
+            "cipher": "piccolo",
+            "method": "differential",
+            "engine": "ddt-beam",
+            "objective": "probability",
+            "status": "implemented-heuristic",
+            "description": "Piccolo-64 differential trail beam search with exact on-demand 16-bit F differential rows.",
+        },
+        {
             "cipher": "warp",
             "method": "differential",
             "engine": "cpsat",
@@ -407,6 +415,18 @@ def run_search(cipher: str, method: str, rounds: int, objective: str = "weight",
                 input_diff=_mask(kwargs.pop("input_diff", None)),
                 output_diff=_mask(kwargs.pop("output_diff", None)),
             )
+        return result.as_dict()
+    if cipher == "piccolo" and method == "differential":
+        if engine not in ("auto", "ddt-beam", "beam"):
+            raise NotImplementedError(f"unsupported Piccolo engine: {engine}")
+        from . import piccolo_trail
+
+        result = piccolo_trail.search(
+            rounds,
+            beam_width=int(kwargs.pop("beam_width", 12)),
+            candidates=int(kwargs.pop("candidates", 4)),
+            seed=int(kwargs.pop("seed", 0)),
+        )
         return result.as_dict()
     if cipher == "warp" and method in ("differential", "linear"):
         if engine not in ("auto", "cpsat", "cp-sat", "ortools"):
