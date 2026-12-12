@@ -160,8 +160,8 @@ overrides:
     reason: "paper: 15-round integral distinguisher with 3 balanced bits; 24-round attack, data 2^32, time 2^63"
 
   - match: {cipher_slug: simon, variant: SIMON32/64, attack_type: integral, rounds_broken: 21, source_slug: eprint-2026-1897}
-    set: {distinguisher_rounds: 15, data_log2: 31, time_log2: 52.75, access_model: CPA}
-    reason: "paper table: 21-round integral key recovery, data 2^31, time 2^52.75; 15-round distinguisher"
+    set: {distinguisher_rounds: 15, balanced_bits: 3, data_log2: 31, time_log2: 52.75, access_model: CPA}
+    reason: "paper table: 21-round integral key recovery, data 2^31, time 2^52.75; 15-round distinguisher with 3 balanced bits"
 
   - match: {cipher_slug: present, variant: PRESENT-80, attack_type: integral, rounds_broken: 13, source_slug: eprint-2026-1897}
     set: {distinguisher_rounds: 9, balanced_bits: 28, data_log2: 63, time_log2: 75, access_model: CPA}
