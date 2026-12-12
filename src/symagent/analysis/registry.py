@@ -424,6 +424,14 @@ def methods() -> List[Dict[str, str]]:
             "description": "MD5 single-step message-word solver over a pure-Python compression trace.",
         },
         {
+            "cipher": "sha512",
+            "method": "message-modification",
+            "engine": "python-sha512-trace",
+            "objective": "step-condition",
+            "status": "implemented",
+            "description": "SHA-512 single-step message-schedule word solver over a pure-Python compression trace.",
+        },
+        {
             "cipher": "sha256",
             "method": "message-modification",
             "engine": "python-sha256-trace",

@@ -374,6 +374,147 @@ def modify_sha256_word(block: bytes, step: int, target_e: int,
 
 
 # ---------------------------------------------------------------------------
+# SHA-512 compression trace and single-step word solver
+# ---------------------------------------------------------------------------
+
+MASK64 = (1 << 64) - 1
+SHA512_IV = (
+    0x6A09E667F3BCC908, 0xBB67AE8584CAA73B, 0x3C6EF372FE94F82B,
+    0xA54FF53A5F1D36F1, 0x510E527FADE682D1, 0x9B05688C2B3E6C1F,
+    0x1F83D9ABFB41BD6B, 0x5BE0CD19137E2179,
+)
+
+
+def _ror64(x: int, n: int) -> int:
+    n %= 64
+    return ((x >> n) | (x << (64 - n))) & MASK64
+
+
+def _rol64(x: int, n: int) -> int:
+    n %= 64
+    return ((x << n) | (x >> (64 - n))) & MASK64
+
+
+def _sha512_sigma0(x: int) -> int:
+    return _ror64(x, 28) ^ _ror64(x, 34) ^ _ror64(x, 39)
+
+
+def _sha512_sigma1(x: int) -> int:
+    return _ror64(x, 14) ^ _ror64(x, 18) ^ _ror64(x, 41)
+
+
+def _sha512_lsigma0(x: int) -> int:
+    return _ror64(x, 1) ^ _ror64(x, 8) ^ (x >> 7)
+
+
+def _sha512_lsigma1(x: int) -> int:
+    return _ror64(x, 19) ^ _ror64(x, 61) ^ (x >> 6)
+
+
+def _icbrt(n: int) -> int:
+    lo, hi = 0, 1
+    while hi ** 3 <= n:
+        hi *= 2
+    while lo < hi:
+        mid = (lo + hi + 1) // 2
+        if mid ** 3 <= n:
+            lo = mid
+        else:
+            hi = mid - 1
+    return lo
+
+
+def _sha512_constants() -> List[int]:
+    # First 80 primes and the first 64 bits of their cube-root fractions.
+    primes: List[int] = []
+    candidate = 2
+    while len(primes) < 80:
+        if all(candidate % p for p in primes if p * p <= candidate):
+            primes.append(candidate)
+        candidate += 1
+    return [(_icbrt(p << 192) & MASK64) for p in primes]
+
+
+SHA512_K = _sha512_constants()
+
+
+def sha512_schedule(block: bytes) -> List[int]:
+    if len(block) != 128:
+        raise ValueError("SHA-512 block must be 128 bytes")
+    w = list(struct.unpack(">16Q", block))
+    for t in range(16, 80):
+        w.append((_sha512_lsigma1(w[t - 2]) + w[t - 7] +
+                  _sha512_lsigma0(w[t - 15]) + w[t - 16]) & MASK64)
+    return w
+
+
+def sha512_trace(block: bytes, state: Sequence[int] = SHA512_IV) -> List[Tuple[int, ...]]:
+    w = sha512_schedule(block)
+    a, b, c, d, e, f, g, h = state
+    trace = []
+    for t in range(80):
+        t1 = (h + _sha512_sigma1(e) + ((e & f) ^ ((~e & MASK64) & g)) +
+              SHA512_K[t] + w[t]) & MASK64
+        t2 = (_sha512_sigma0(a) + ((a & b) ^ (a & c) ^ (b & c))) & MASK64
+        h, g, f, e, d, c, b, a = g, f, e, (d + t1) & MASK64, c, b, a, (t1 + t2) & MASK64
+        trace.append((a, b, c, d, e, f, g, h))
+    return trace
+
+
+def sha512_compress(block: bytes, state: Sequence[int] = SHA512_IV) -> Tuple[int, ...]:
+    final = sha512_trace(block, state)[-1]
+    return tuple((x + y) & MASK64 for x, y in zip(final, state))
+
+
+def _sha512_pad(data: bytes) -> bytes:
+    bit_len = (len(data) * 8) & ((1 << 128) - 1)
+    data = data + b"\x80"
+    while len(data) % 128 != 112:
+        data += b"\x00"
+    return data + bit_len.to_bytes(16, "big")
+
+
+def sha512_digest(data: bytes) -> str:
+    state = SHA512_IV
+    padded = _sha512_pad(data)
+    for offset in range(0, len(padded), 128):
+        state = sha512_compress(padded[offset:offset + 128], state)
+    return b"".join(struct.pack(">Q", word) for word in state).hex()
+
+
+def modify_sha512_word(block: bytes, step: int, target_e: int,
+                       state: Sequence[int] = SHA512_IV) -> Dict[str, Any]:
+    if not 0 <= step < 80:
+        raise ValueError("step must be in 0..79")
+    if len(block) != 128:
+        raise ValueError("SHA-512 block must be 128 bytes")
+    w = sha512_schedule(block)
+    a, b, c, d, e, f, g, h = state
+    for t in range(step):
+        t1 = (h + _sha512_sigma1(e) + ((e & f) ^ ((~e & MASK64) & g)) +
+              SHA512_K[t] + w[t]) & MASK64
+        t2 = (_sha512_sigma0(a) + ((a & b) ^ (a & c) ^ (b & c))) & MASK64
+        h, g, f, e, d, c, b, a = g, f, e, (d + t1) & MASK64, c, b, a, (t1 + t2) & MASK64
+    t1_target = (target_e - d) & MASK64
+    w[step] = (t1_target - h - _sha512_sigma1(e) -
+               ((e & f) ^ ((~e & MASK64) & g)) - SHA512_K[step]) & MASK64
+    if step < 16:
+        new_block = struct.pack(">16Q", *w[:16])
+    else:
+        new_block = block
+    trace = sha512_trace(new_block, state) if step < 16 else sha512_trace(block, state)
+    return {
+        "ok": trace[step][4] == (target_e & MASK64),
+        "word_index": step,
+        "word_value": f"{w[step]:016x}",
+        "target_e": f"{target_e & MASK64:016x}",
+        "actual_e": f"{trace[step][4]:016x}",
+        "block_hex": new_block.hex(),
+        "direct_message_word": step < 16,
+    }
+
+
+# ---------------------------------------------------------------------------
 # SM3 compression trace
 # ---------------------------------------------------------------------------
 

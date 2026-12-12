@@ -35,6 +35,19 @@ def test_sha256_single_step_modification():
     assert result["actual_e"] == f"{target:08x}"
 
 
+def test_sha512_compression_matches_hashlib():
+    for message in (b"", b"abc", b"The quick brown fox jumps over the lazy dog"):
+        assert hash_diff.sha512_digest(message) == hashlib.sha512(message).hexdigest()
+
+
+def test_sha512_single_step_modification():
+    block = bytes(128)
+    target = 0x12345678
+    result = hash_diff.modify_sha512_word(block, 0, target)
+    assert result["ok"]
+    assert result["actual_e"] == f"{target:016x}"
+
+
 def test_sm3_single_step_modification():
     block = bytes(64)
     target = 0x12345678

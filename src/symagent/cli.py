@@ -1939,13 +1939,18 @@ def cmd_hash_modify(args: argparse.Namespace) -> int:
                 raise ValueError("SHA-256 requires --target-e")
             result = hash_diff.modify_sha256_word(block, args.step, int(args.target_e, 16))
             actual = result["actual_e"]
+        elif args.algorithm == "sha512":
+            if args.target_e is None:
+                raise ValueError("SHA-512 requires --target-e")
+            result = hash_diff.modify_sha512_word(block, args.step, int(args.target_e, 16))
+            actual = result["actual_e"]
         elif args.algorithm == "sm3":
             if args.target_tt1 is None:
                 raise ValueError("SM3 requires --target-tt1")
             result = hash_diff.modify_sm3_word(block, args.step, int(args.target_tt1, 16))
             actual = result["actual_tt1"]
         else:
-            raise ValueError("hash-modify currently supports md5, sha1, sha256 and sm3")
+            raise ValueError("hash-modify currently supports md5, sha1, sha256, sha512 and sm3")
     except Exception as exc:
         print(f"hash modify failed: {exc}")
         return 2
@@ -3185,7 +3190,7 @@ def build_parser() -> argparse.ArgumentParser:
     hd.set_defaults(func=cmd_hash_diff)
 
     hm = sub.add_parser("hash-modify", help="MD5/SHA-1 单步消息修改")
-    hm.add_argument("--algorithm", default="md5", choices=["md5", "sha1", "sha256", "sm3"])
+    hm.add_argument("--algorithm", default="md5", choices=["md5", "sha1", "sha256", "sha512", "sm3"])
     hm.add_argument("--block", required=True, help="64 字节块，十六进制")
     hm.add_argument("--step", type=int, required=True, help="MD5 0..63；SHA-1 0..79")
     hm.add_argument("--target-b", default=None, help="MD5 目标 b 状态，十六进制")

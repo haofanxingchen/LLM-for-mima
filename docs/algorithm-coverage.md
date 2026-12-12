@@ -8,8 +8,8 @@
 | 指标 | 当前 |
 | --- | ---: |
 | 算法档案 | 43 |
-| 有分析搜索 | **26** |
-| 只有参考实现/组件校验 | 17 |
+| 有分析搜索 | **27** |
+| 只有参考实现/组件校验 | 16 |
 | differential 覆盖 | 22/43（含 DES/Ascon/PRINCE/PHOTON/CRAFT/Piccolo/LEA/CHAM/SPARX） |
 | linear 覆盖 | 9/43 |
 | integral 覆盖 | **3/43**（PRESENT/GIFT/RECTANGLE division property） |
@@ -24,7 +24,7 @@
 
 ```text
 aes, ascon, cham, craft, des, gift, lblock, lea, led, md5, midori,
-photon, piccolo, present, prince, rectangle, sha1, sha256, simon, skinny, sm3, sm4,
+photon, piccolo, present, prince, rectangle, sha1, sha256, sha512, simon, skinny, sm3, sm4,
 sparx, speck, twine, warp
 ```
 
@@ -59,6 +59,7 @@ sparx, speck, twine, warp
 | MD5 | hash-diff | - | - | - | - | `hash_diff`，全摘要采样 + 单步消息修改 |
 | SHA-1 | hash-diff | - | - | - | - | `hash_diff`，全摘要采样 + 单步消息修改 |
 | SHA-256 | hash-diff | - | - | - | - | `hash_diff`，全摘要采样 + 单步消息修改 |
+| SHA-512 | hash-diff | - | - | - | - | `hash_diff`，全摘要采样 + 单步消息修改 |
 | SM3 | hash-diff | - | - | - | - | `hash_diff`，全摘要采样 + compression trace + steps 0-15 单步修改 |
 
 ## 3. 新增模型的验证点
@@ -131,11 +132,11 @@ sparx, speck, twine, warp
 - SPARX：16-bit ARX box（Speck 型）+ L2/L4 线性层。
 - 所有 trail 都独立重算每轮概率与状态。
 
-### 3.9 Hash：MD5 / SHA-1 / SHA-256 / SM3
+### 3.9 Hash：MD5 / SHA-1 / SHA-256 / SHA-512 / SM3
 
 - `analysis/hash_diff.py`：
-  - `hash-diff`：全摘要 XOR 差分采样（MD5/SHA-1/SHA-256/SM3），输出高频输出差与目标命中率；
-  - `hash-modify`：纯 Python MD5/SHA-1/SHA-256 compression trace + 单步消息词求解；MD5 强制 `b`，SHA-1 强制 `a`，SHA-256 强制 `e`；
+  - `hash-diff`：全摘要 XOR 差分采样（MD5/SHA-1/SHA-256/SHA-512/SM3），输出高频输出差与目标命中率；
+  - `hash-modify`：纯 Python MD5/SHA-1/SHA-256/SHA-512 compression trace + 单步消息词求解；MD5 强制 `b`，SHA-1 强制 `a`，SHA-256/SHA-512 强制 `e`；
   - SM3 compression trace 与 `hashlib` 对齐；新增 steps 0-15 的 TT1 单步求解（直接消息字）。
 - 边界：这不是完整碰撞路径搜索；SM3 的 steps 16-63 和完整多步 message modification 仍未闭环。
 
@@ -260,6 +261,6 @@ symagent platform-gaps --out docs/platform-gaps.md
 - 所有新模型都是**特征/下界搜索**，不是密钥恢复，也不是完整 differential/hull 概率。
 - `verified` 表示平台独立复核了结构、DDT/LAT 和线性层，不等于复现了论文中的完整攻击。
 - AES 只覆盖 active-byte 下界；完整 8-bit DDT 特征搜索仍未实现。
-- 剩余 17 个算法里，CLEFIA 等 Feistel、Trivium/Grain/ZUC 等流密码、以及完整 Hash 碰撞路径仍需专用模型。
+- 剩余 16 个算法里，CLEFIA 等 Feistel、Trivium/Grain/ZUC 等流密码、以及完整 Hash 碰撞路径仍需专用模型。
 - 当前 Hash 做到全摘要差分采样与 MD5/SHA-1/SHA-256 单步消息修改；SM3 的 compression-level 修改仍未实现。
 - division property 目前只支持 bit permutation 线性层（PRESENT/GIFT/RECTANGLE）；SKINNY/LED/MIDORI 的 XOR/MDS 层需要通用 BDP 编码。
