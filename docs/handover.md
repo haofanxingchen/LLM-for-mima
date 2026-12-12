@@ -30,12 +30,12 @@ verified vectors 118
 backends: 5/17 available, 5 implemented
 validate: 0 errors, 0 warnings
 db-audit: integrity=ok fts=700/700 dup_titles=0 indexes=25/25
-evidence: 135
+evidence: 137
 memory: 59 active / 14 retired（result/lesson/decision）
 experiments: 111（69 分析/工具 + 42 vector-verify baseline）
 graph: 986 nodes / 1098 edges / 120 isolated（+268 mentions 边，+61 has_component 边，+102 supports 边，+24 implemented_by 边）
 gap flags: 0（missing_probability / platform_behind_benchmark / stale_literature 全部清零）
-scorecard: 91.38/100（KB / 证据 / 广度 / LLM 核心；广度含 baseline）
+scorecard: 91.75/100（KB / 证据 / 广度 / LLM 核心；广度含 baseline）
 agent-eval: all 13/13（offline 8/8 + live 4/4 + blind 1/1；DeepSeek deepseek-chat，2026-12-11）
 agent-ablation: 10 任务 × 3 次：baseline 22/30、dump 21/30、pack 27/30、pack+memory 27/30、pack+memory+contract 30/30
 agent-eval blind: 1/1 pass（5.5k tokens，仅游戏工具）
