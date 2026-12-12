@@ -20,6 +20,24 @@ def test_ingest_and_query(tmp_path):
     assert found["papers"]
 
 
+def test_search_prefers_obvious_cipher_anchor(tmp_path):
+    conn = init_db(tmp_path / "anchor.sqlite3")
+    kb.ingest_all(conn)
+    result = kb.search(conn, "SM4 线性", limit=5)
+    assert result["ciphers"]
+    assert result["ciphers"][0]["slug"] == "sm4"
+    assert "SM4 linear" in kb._query_variants("SM4 线性")
+    conn.close()
+
+
+def test_short_chinese_query_falls_back_and_returns_results(tmp_path):
+    conn = init_db(tmp_path / "short.sqlite3")
+    kb.ingest_all(conn)
+    result = kb.search(conn, "差分", limit=5)
+    assert result["papers"] or result["methods"]
+    conn.close()
+
+
 def test_chinese_query_expands_to_english_canonical_term(tmp_path):
     conn = init_db(tmp_path / "search.sqlite3")
     kb.ingest_all(conn)

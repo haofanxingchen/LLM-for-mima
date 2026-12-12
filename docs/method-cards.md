@@ -15,21 +15,21 @@
 
 方法卡就是把这些“可执行细节”结构化，供 `get_research_context`、agent、campaign 和 Web 搜索共同使用。
 
-## 2. 当前覆盖（19 张）
+## 2. 当前覆盖（26 张，A–K 每类至少 2 张）
 
 | 类别 | 方法卡 |
 | --- | --- |
 | A 差分 | differential、truncated-differential、impossible-differential、rotational-xor、neural-distinguisher |
 | B 线性 | linear、zero-correlation-linear |
-| C 差分-线性 | differential-linear |
-| D 回旋镖 | boomerang-rectangle |
+| C 差分-线性 | differential-linear、differential-linear-dlct |
+| D 回旋镖 | boomerang-rectangle、boomerang-bct |
 | E 积分/可分性 | integral-division-property、monomial-prediction |
-| F 代数/立方 | cube |
+| F 代数/立方 | cube、conditional-cube |
 | G MitM/密钥恢复 | meet-in-the-middle、biclique、key-recovery-stitching |
-| H Hash 模差分 | modular-differential-collision |
-| I 回弹 | rebound-superbox |
-| J 原像/第二原像 | preimage-second-preimage |
-| K 设计 | wide-trail-design |
+| H Hash 模差分 | modular-differential-collision、message-modification |
+| I 回弹 | rebound-superbox、super-sbox |
+| J 原像/第二原像 | preimage-second-preimage、herding-second-preimage |
+| K 设计 | wide-trail-design、sbox-design |
 
 ## 3. 卡片字段
 

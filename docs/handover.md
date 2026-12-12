@@ -19,14 +19,14 @@ db:   D:\毕设相关\symagent\data\symagent.sqlite3
 
 ciphers        43
 standards      45
-papers         301（2024+ 130）
-attacks        181（136 verified）
+papers         303（2024+ 132；教材/综述/教程 10）
+attacks        181（136 verified；distinguisher_rounds 69）
 code_templates 56
-method_cards   19
-test_vectors   119
+method_cards   26（A–K 每类 ≥2）
+test_vectors   121
 tasks          122
 verified ciphers 43
-verified vectors 119
+verified vectors 121
 
 backends: 5/17 available, 5 implemented
 validate: 0 errors, 0 warnings

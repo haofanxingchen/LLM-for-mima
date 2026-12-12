@@ -12,7 +12,7 @@
 
 ### 0.1 已经具备的基础
 
-- 43 个算法档案、301 篇文献、181 条攻击记录（136 条已核验）、56 个代码/工具模板、119 组测试向量。
+- 43 个算法档案、303 篇文献、181 条攻击记录（136 条已核验）、56 个代码/工具模板、121 组测试向量。
 - YAML 唯一事实源 → SQLite 索引；实验、运行、结果、事件、证据、声明契约完整落库。
 - 已有 PRESENT/GIFT/SIMON/SM4/SPECK 的差分/线性/聚类搜索器，以及独立的 DDT/LAT/pLayer/模加概率复核。
 - 已有 LLM 工具调用、MCP、campaign、research memory、novelty、agent eval、安全游戏和 Docker 控制器。
@@ -21,7 +21,7 @@
 ### 0.2 最关键的四个判断
 
 1. **“模型说有一条 trail”不等于“真实密码可区分”**。必须增加 fresh-key、held-out 样本的统计复核；本轮已实现 `distinguisher-eval`。
-2. **“有论文列表”不等于“方法可执行”**。A–K 类需要方法卡（适用条件、复杂度、建模、陷阱、工具）；本轮已补 19 张。
+2. **“有论文列表”不等于“方法可执行”**。A–K 类需要方法卡（适用条件、复杂度、建模、陷阱、工具）；本轮已补 26 张，A–K 每类至少 2 张。
 3. **“有攻击记录”不等于“能比较”**。`distinguisher_rounds`、`balanced_bits`、`access_model`、Time/Data/Memory 仍大量缺失，无法支撑“新记录”判断。
 4. **“能搜一条 trail”不等于“能自动产生新攻击”**。还缺通用算法 IR、Hash 模差分、自动密钥恢复拼接、回旋镖/BCT、division property/monomial prediction 等可组合能力。
 
@@ -29,9 +29,9 @@
 
 | 子库 | 当前状态 | 最大缺口 |
 | --- | --- | --- |
-| 一：文献与方法论 | A–K 均有条目；301 篇；2024+ 130 篇；方法卡 19 张；教材/综述/教程 8 条 | 每个类别的方法卡不均衡（C/D/F/H/I/J 仅 1 张）；教材仍偏少 |
-| 二：算法与组件参数 | 43 个档案；按本轮口径完整 22、部分 21、缺失 0 | 21 个算法仍缺轮函数/密钥编排/轮常数/线性层的结构化字段 |
-| 三：最佳攻击记录 | 181 条；136 条 verified；source 100% | distinguisher_rounds 22.7%、balanced_bits 5.0%、access_model 32.6%、memory 23.2% |
+| 一：文献与方法论 | A–K 均有条目；303 篇；2024+ 132 篇；方法卡 26 张；教材/综述/教程 10 条 | I/J 类文献仍偏少；每类方法卡已达 2+ |
+| 二：算法与组件参数 | 43 个档案；按本轮口径完整 43、部分 0、缺失 0 | 字段已补齐；下一步是逐条与标准/实现做二次核验 |
+| 三：最佳攻击记录 | 181 条；136 条 verified；source 100% | distinguisher_rounds 38.1%、balanced_bits 5.0%、access_model 33.1%、memory 23.2% |
 | 四：自动化建模与代码 | 56 个模板；参考实现/组件校验 43 个算法；分析类仅 5 个算法 | Hash 模差分、自动 MitM、自动密钥恢复、BCT/回旋镖、division property 未产品化 |
 
 > 详细逐项报告：`docs/teacher-kb-gaps.md`（由 `symagent teacher-audit` 生成）。
@@ -43,13 +43,13 @@
 | 指标 | 数值 |
 | --- | ---: |
 | 算法档案 | 43 |
-| 文献/来源 | 301 |
-| 2024+ 文献 | 130 |
+| 文献/来源 | 303 |
+| 2024+ 文献 | 132 |
 | 攻击记录 | 181 |
 | 已核验攻击 | 136 |
-| 方法卡 | 19 |
+| 方法卡 | 26 |
 | 标准/规范 | 45 |
-| 测试向量 | 119 |
+| 测试向量 | 121 |
 | 代码/工具模板 | 56 |
 | 实验 | 114 |
 | 证据 | 140+ |
@@ -66,41 +66,34 @@
 | 类别 | 论文数 | 2024+ | 方法卡 | 判断 |
 | --- | ---: | ---: | ---: | --- |
 | A 差分及变体 | 25 | 11 | 5 | 充足 |
-| B 线性/零相关 | 12 | 3 | 2 | 可用，零相关方法卡偏薄 |
-| C 差分-线性 | 8 | 5 | 1 | 论文够，方法卡太少 |
-| D 回旋镖/矩形 | 6 | 2 | 1 | 缺 BCT/矩形自动搜索 |
-| E 积分/可分性 | 17 | 6 | 2 | 论文够，缺通用模型 |
-| F 代数/立方/流密码 | 9 | 5 | 1 | 缺流密码初始化/条件立方细节 |
+| B 线性/零相关 | 12 | 3 | 2 | 方法卡齐全，近年文献偏少 |
+| C 差分-线性 | 8 | 5 | 2 | 方法卡齐全，缺 DLCT 工具 |
+| D 回旋镖/矩形 | 6 | 2 | 2 | 方法卡齐全，缺 BCT 工具 |
+| E 积分/可分性 | 17 | 6 | 2 | 方法卡齐全，缺通用模型 |
+| F 代数/立方/流密码 | 9 | 5 | 2 | 方法卡齐全，缺流密码初始化细节 |
 | G MitM/不变子空间/相关密钥 | 8 | 3 | 3 | 方法卡较全，缺可执行工具 |
-| H Hash 模差分碰撞 | 15 | 10 | 1 | 缺消息修改/模差分方法卡 |
-| I 回弹/Super-Sbox | 4 | 1 | 1 | 仅 4 篇，明显偏少 |
-| J 原像/第二原像 | 8 | 1 | 1 | 缺 2024+ 原像进展 |
-| K 设计理论 | 20 | 7 | 1 | 缺 S 盒/线性层设计方法卡 |
+| H Hash 模差分碰撞 | 15 | 10 | 2 | 方法卡齐全，缺消息修改工具 |
+| I 回弹/Super-Sbox | 4 | 1 | 2 | 方法卡齐全，但论文仅 4 篇 |
+| J 原像/第二原像 | 8 | 1 | 2 | 方法卡齐全，缺 2024+ 原像进展 |
+| K 设计理论 | 22 | 7 | 2 | 教材/方法卡齐全，缺设计-评估闭环 |
 
 **结论：**
 
-- A–K 的“论文骨架”已经齐全，但 **C/D/F/H/I/J 每类只有 1 张方法卡**，不满足“方法论库”定位。
-- 综述/教材/教程只有 8 条；老师明确要求“论文、综述、教材”三类。本轮补了 Knudsen–Robshaw、Carlet、Katz–Lindell、Paar–Pelzl、Heys 教程。
-- 建议每个类别至少 **2 张方法卡**（主方法 + 变体/失败模式），并给 H/I/J 各补 2–3 篇 2024+ 文献。
+- A–K 的“论文骨架 + 方法卡”已经齐全，当前 **A–K 每类至少 2 张方法卡**。
+- 综述/教材/教程 10 条（新增 Boura–Naya-Plasencia 两卷本），已达老师“论文、综述、教材”三类的骨架要求。
+- I/J 类文献仍偏少（4/8 篇），下一步应补 2024+ 回弹/原像结果，而不是继续增加方法卡。
 
 ### 2.2 子库二：算法与组件参数
 
 按“轮函数 / 密钥编排 / 轮常数 / 线性层 / ≥2 组测试向量”五项检查：
 
-- **完整 22 个**：AES、PRESENT、GIFT、SKINNY、SIMON、SPECK、SM4、RECTANGLE、TWINE、LEA、TEA、XTEA、HIGHT、CHAM、CRAFT、WARP、ZUC、MD5、SHA-1、SHA-256、SHA-3、SM3 等。
-- **部分 21 个**：Ascon、Grain-128AEAD、Bel-T、CLEFIA、Camellia、DES、LBlock、LED、MIDORI、PRINCE、Piccolo、SPARX、Alzette、PHOTON、SHA-512、Gimli、Xoodoo、ChaCha20、Grain-128、Salsa20、Trivium。
-
-**典型缺口：**
-
-- `DES`：只有 `note`，缺轮函数、密钥编排、轮常数、线性层字段。
-- `Camellia/CLEFIA/LED/MIDORI/PRINCE/Piccolo/SPARX`：缺密钥编排/轮常数/线性层的结构化描述。
-- `Ascon/PHOTON/SHA-512/Gimli/Xoodoo`：Hash/置换的 `round_function`/`key_schedule`/`round_constants` 字段不完整。
-- `ChaCha20/Salsa20/Grain-128/Trivium`：流密码的密钥编排/轮常数/线性层字段弱。
-- `Xoodoo` 仍只有 1 组测试向量；老师要求 2–3 组。
+- **完整 43/43**：所有算法档案都已补齐核心字段；其中 DES、Camellia、CLEFIA、Ascon、SHA-512、Gimli、Xoodoo、ChaCha20、Salsa20、Trivium 等此前的 `note` 条目已结构化。
+- **测试向量 121 组**：Bel-T 与 Xoodoo 各补了第二组回归向量；Xoodoo 的非零状态向量已通过实现校验。
+- 仍需注意：字段“存在”不等于“逐条与标准原文核验”；下一阶段应优先对 9 个高频算法做二次人工核对（测试向量 + 轮常数 + 密钥编排）。
 
 **建议优先级：**
 
-1. 老师点名的 9 个高频算法：AES、PRESENT、GIFT、SKINNY、SM4、SIMON、SPECK、RECTANGLE、TWINE（本轮已补齐后 2 个及 GIFT/SIMON/SPECK/SKINNY/PRESENT）。
+1. 老师点名的 9 个高频算法：AES、PRESENT、GIFT、SKINNY、SM4、SIMON、SPECK、RECTANGLE、TWINE。
 2. 其余 SPN/Feistel：CLEFIA、Camellia、Piccolo、SPARX、LBlock、WARP。
 3. Hash/流：Ascon、PHOTON、SHA-512、Gimli、Xoodoo、ChaCha20/Salsa20、Grain、Trivium。
 4. 所有补全必须从官方标准/设计论文/已验证实现抽取，不能凭记忆填表。
@@ -110,9 +103,9 @@
 | 字段 | 已填 | 覆盖率 |
 | --- | ---: | ---: |
 | verified | 136/181 | 75.1% |
-| distinguisher_rounds | 41/181 | 22.7% |
+| distinguisher_rounds | 69/181 | 38.1% |
 | balanced_bits | 9/181 | 5.0% |
-| access_model | 59/181 | 32.6% |
+| access_model | 60/181 | 33.1% |
 | time_log2 | 127/181 | 70.2% |
 | data_log2 | 98/181 | 54.1% |
 | memory_log2 | 42/181 | 23.2% |
@@ -122,9 +115,9 @@
 **结论：**
 
 - `source_slug` 100% 是很好的基础；问题在“同一篇论文里的关键字段没有被结构化”。
-- `distinguisher_rounds` 缺失导致无法区分“区分器轮数”和“攻破轮数”，这会直接影响“新记录”判断。
+- `distinguisher_rounds` 已从 41 条提升到 69 条（38.1%），但仍有一批记录只有 `rounds_broken`，需要逐条读原文补“区分器轮数”。
 - `balanced_bits` 只有 9 条，老师明确要求积分平衡比特数；这是当前最明显的字段缺口。
-- `access_model` 只有 32.6%，CPA/KPA/CCA 无法支撑统一比较。
+- `access_model` 只有 33.1%，CPA/KPA/CCA 无法支撑统一比较。
 - 建议新增字段：`source_quote`（原文定位）、`claim_type`（record/estimate/reproduction）、`distinguisher`（类型/输入/输出/概率/平衡位）、`verification`（独立复核/统计复核）、`confidence`。
 - 建议对 2024–2026 的 AES/PRESENT/GIFT/SKINNY/SIMON/SPECK/SM4 记录先做 20–30 条“带原文定位”的深度补录，而不是全库平均用力。
 
@@ -189,7 +182,7 @@
 ### P0：把“可复核”做成产品能力（1–2 周）
 
 1. **方法卡知识层**（已完成）
-   - `kb/methods/method-cards.yaml`：19 张，覆盖 A–K + 密钥恢复/神经区分器。
+   - `kb/methods/method-cards.yaml`：26 张，覆盖 A–K + 密钥恢复/神经区分器，A–K 每类至少 2 张。
    - 接入 SQLite/FTS/`context`/agent 工具/CLI/Web 搜索。
 2. **统计区分器复核**（已完成）
    - `symagent distinguisher-eval`：差分/线性，fresh-key 两半验证，输出 confirmed/candidate/inconclusive/no_signal。
@@ -330,7 +323,7 @@ Gap/Observation
 ## 7. 本轮已实施（可直接展示/答辩）
 
 1. **方法卡知识层**
-   - `kb/methods/method-cards.yaml`：19 张，覆盖 A–K、密钥恢复、神经区分器。
+   - `kb/methods/method-cards.yaml`：26 张，覆盖 A–K、密钥恢复、神经区分器。
    - `method_cards` 表 + FTS + LIKE 检索 + `context` 知识包 + agent 工具 + CLI `method-cards` + Web 搜索。
 2. **统计区分器复核**
    - `src/symagent/distinguisher.py`：差分/线性，fresh-key 两半，Wilson CI、p 值、随机基线、数据复杂度。
@@ -341,7 +334,7 @@ Gap/Observation
 4. **KB 补全**
    - 5 本教材/教程 + 8 篇 LLM/自动密码分析文献；
    - 8 个新代码模板（Autoguess、splitandcancel、Universal Attacks、generic key recovery、神经区分器、HashClash、KeccakTools 等）；
-   - 10 个高频算法 spec 补全（PRESENT/GIFT/SKINNY/SIMON/SPECK/RECTANGLE/TWINE/LEA/TEA/XTEA/HIGHT/CHAM 等）。
+   - 21 个算法 spec 补全（PRESENT/GIFT/SKINNY/SIMON/SPECK/RECTANGLE/TWINE/LEA/TEA/XTEA/HIGHT/CHAM/CLEFIA/Camellia/DES/Ascon/SHA-512/Gimli/Xoodoo/ChaCha20/Salsa20/Grain/Trivium 等），审计口径达到 43/43 complete。
 5. **测试**
    - 新增 `tests/test_distinguisher.py`、`tests/test_method_cards.py`、`tests/test_teacher_audit.py`。
    - 现有测试保持通过（见 `pytest` 结果）。

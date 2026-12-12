@@ -31,8 +31,9 @@
 | 组件结构检查 | ✅ | `symagent component-check`：检查 S 盒/置换/常数表，计算 DDT/LAT/非线性度，输出 `docs/component-check.md` |
 | 参考实现基线实验 | ✅ | `symagent verify --record`：为每个算法记录 `vector-verify` 实验，与密码分析实验区分 |
 | Datasette 探索 | ✅ | `symagent datasette`，SQLite Web UI/API、facets、CSV 导出 |
-| 参考实现 | ✅ | 43/43 算法、119 组测试向量全部通过；AES、DES、SM4、SPECK、SIMON、PRESENT、GIFT-64、TEA、XTEA、Hash/XOF 及全部轻量级目标 |
-| 方法卡知识层 | ✅ | `kb/methods/method-cards.yaml`：19 张 A–K 方法卡；接入 SQLite/FTS、`context`、agent、Web 与 `symagent method-cards` |
+| 参考实现 | ✅ | 43/43 算法、121 组测试向量全部通过；AES、DES、SM4、SPECK、SIMON、PRESENT、GIFT-64、TEA、XTEA、Hash/XOF 及全部轻量级目标 |
+| 方法卡知识层 | ✅ | `kb/methods/method-cards.yaml`：26 张 A–K 方法卡，A–K 每类至少 2 张；接入 SQLite/FTS、`context`、agent、Web 与 `symagent method-cards` |
+| 检索优化 | ✅ | 一次 FTS 查询 + BM25 字段权重 + 中文规范化 + 标题锚点 + 统一短查询 LIKE；基准中位延迟 1–12ms |
 | 统计区分器复核 | ✅ | `symagent distinguisher-eval`：差分/线性 fresh-key 两半验证、置信区间/p 值/数据复杂度；`--record` 写入实验/证据 |
 | 闭环发现 | ✅ | `symagent discover`：搜索 trail → 独立模型复核 → 统计确认，生成两份关联实验与 discovery 报告 |
 | 老师四子库审计 | ✅ | `symagent teacher-audit`：A–K、算法字段、攻击字段、可执行覆盖，生成 `docs/teacher-kb-gaps.md` |
@@ -66,9 +67,9 @@
 | Hash 碰撞/原像 | ⬜ | 模差分路径 + 消息修改，后续 MitM |
 | 密钥恢复自动化 | ⬜ | 区分器外围拼接与复杂度核算 |
 
-**当前知识库规模**：43 个算法档案、45 条标准/规范、301 条文献/来源（2024+ 130 条）、181 条结构化攻击记录（136 条已核验，43/43 算法至少 1 条）、62 个算法组件、28 个 S 盒条目、119 组测试向量（全部通过校验）、56 个代码/工具模板、19 张方法卡、122 项任务、114 个实验（含 43 个 vector-verify 基线与统计复核实验）；另含 73 条活跃研究记忆、5 条抽取提升记录（1 条全文本核验 + 4 条摘要级）、5 条已标记为 attacks 重复的候选。
+**当前知识库规模**：43 个算法档案（按老师五字段口径 43/43 完整）、45 条标准/规范、303 条文献/来源（2024+ 132 条，教材/综述/教程 10 条）、181 条结构化攻击记录（136 条已核验，43/43 算法至少 1 条；distinguisher_rounds 69 条）、62 个算法组件、28 个 S 盒条目、121 组测试向量（全部通过校验）、56 个代码/工具模板、26 张方法卡（A–K 每类 ≥2）、122 项任务、114 个实验（含 43 个 vector-verify 基线与统计复核实验）；另含 73 条活跃研究记忆、5 条抽取提升记录（1 条全文本核验 + 4 条摘要级）、5 条已标记为 attacks 重复的候选。
 攻击记录覆盖 AES、PRESENT、GIFT、SKINNY、SIMON、SPECK、SM4、DES、LEA、HIGHT、CHAM、TWINE、CLEFIA、Camellia、LBlock、Piccolo、WARP、CRAFT、Trivium、Grain、ZUC、ChaCha20、Salsa20、Ascon、MD5/SHA-1/SHA-256/SM3/SHA3。
-汇总报告：`docs/benchmark-report.md`；核验日志：`docs/verification-log.md`；标准清单：`docs/standards.md`；S 盒报告：`docs/sbox-report.md`；测试向量清单：`docs/test-vectors.md`；计划覆盖对照：`docs/plan-coverage.md`；求解后端对比：`docs/engine-comparison.md`；线性搜索：`docs/linear-search.md`；文献更新：`docs/kb-update.md`；文献覆盖：`docs/kb-coverage.md`；数据库审计：`docs/db-audit.md`；验证覆盖：`docs/validation.md`；KB 完整性：`docs/kb-report.md`；组件检查：`docs/component-check.md`；老师任务覆盖：`docs/teacher-kb-coverage.md`；SHA-3 全文状态：`docs/sha3-verification.md`；LLM 研究核心：`docs/llm-research-core.md`；知识图谱：`docs/knowledge-graph.md`、`docs/knowledge-graph-snapshot.md`、`docs/research-gaps.md`；研究上下文：`docs/research-context.md`；研究记忆：`docs/research-memory.md`；声明契约：`docs/claim-contracts.md`；文献抽取：`docs/kb-extraction.md`；评分卡：`docs/scorecard.md`；Agent 会话：`docs/agent-sessions.md`；Agent 评测：`docs/agent-evaluation.md`、`docs/agent-eval-offline.md`、`docs/agent-eval-live.md`、`docs/agent-eval-blind.md`、`docs/agent-eval-all.md`；Agent 消融：`docs/agent-ablation.md`、`docs/agent-ablation-pilot.md`、`docs/agent-ablation-matrix.md`、`docs/agent-ablation-repeat3.md`、`docs/agent-ablation-full3.md`；安全游戏：`docs/differential-game.md`、`docs/game-controller-docker.md`；最新方向雷达：`docs/frontier.md`、`docs/frontier-notes.md`；跨方向假设：`docs/exploration-plan.md`；自主循环：`docs/autonomy-log.md`、`docs/autonomy-worker.md`；GIFT 分析：`docs/gift-analysis.md`；SIMON 差分：`docs/simon-analysis.md`；SM4 差分：`docs/sm4-analysis.md`；聚类估计：`docs/clustering.md`；GPU：`docs/gpu.md`；LLM 提供商：`docs/llm-provider.md`；计划/证据：`docs/plans-evidence.md`；实验汇总：`docs/experiments-summary.md`；新颖性风险：`docs/novelty.md`；LLM campaign：`docs/campaigns.md`；审稿：`docs/review.md`；成果边界：`docs/results-summary.md`；生成脚本：`scripts/build_benchmarks.py`；原始索引：`data/external/cryptarena/`；平台优化方案：`docs/platform-optimization-2026-12.md`；老师四子库严格审计：`docs/teacher-kb-gaps.md`；方法卡说明：`docs/method-cards.md`。
+汇总报告：`docs/benchmark-report.md`；核验日志：`docs/verification-log.md`；标准清单：`docs/standards.md`；S 盒报告：`docs/sbox-report.md`；测试向量清单：`docs/test-vectors.md`；计划覆盖对照：`docs/plan-coverage.md`；求解后端对比：`docs/engine-comparison.md`；线性搜索：`docs/linear-search.md`；文献更新：`docs/kb-update.md`；文献覆盖：`docs/kb-coverage.md`；数据库审计：`docs/db-audit.md`；验证覆盖：`docs/validation.md`；KB 完整性：`docs/kb-report.md`；组件检查：`docs/component-check.md`；老师任务覆盖：`docs/teacher-kb-coverage.md`；SHA-3 全文状态：`docs/sha3-verification.md`；LLM 研究核心：`docs/llm-research-core.md`；知识图谱：`docs/knowledge-graph.md`、`docs/knowledge-graph-snapshot.md`、`docs/research-gaps.md`；研究上下文：`docs/research-context.md`；研究记忆：`docs/research-memory.md`；声明契约：`docs/claim-contracts.md`；文献抽取：`docs/kb-extraction.md`；评分卡：`docs/scorecard.md`；Agent 会话：`docs/agent-sessions.md`；Agent 评测：`docs/agent-evaluation.md`、`docs/agent-eval-offline.md`、`docs/agent-eval-live.md`、`docs/agent-eval-blind.md`、`docs/agent-eval-all.md`；Agent 消融：`docs/agent-ablation.md`、`docs/agent-ablation-pilot.md`、`docs/agent-ablation-matrix.md`、`docs/agent-ablation-repeat3.md`、`docs/agent-ablation-full3.md`；安全游戏：`docs/differential-game.md`、`docs/game-controller-docker.md`；最新方向雷达：`docs/frontier.md`、`docs/frontier-notes.md`；跨方向假设：`docs/exploration-plan.md`；自主循环：`docs/autonomy-log.md`、`docs/autonomy-worker.md`；GIFT 分析：`docs/gift-analysis.md`；SIMON 差分：`docs/simon-analysis.md`；SM4 差分：`docs/sm4-analysis.md`；聚类估计：`docs/clustering.md`；GPU：`docs/gpu.md`；LLM 提供商：`docs/llm-provider.md`；计划/证据：`docs/plans-evidence.md`；实验汇总：`docs/experiments-summary.md`；新颖性风险：`docs/novelty.md`；LLM campaign：`docs/campaigns.md`；审稿：`docs/review.md`；成果边界：`docs/results-summary.md`；生成脚本：`scripts/build_benchmarks.py`；原始索引：`data/external/cryptarena/`；平台优化方案：`docs/platform-optimization-2026-12.md`；老师四子库严格审计：`docs/teacher-kb-gaps.md`；方法卡说明：`docs/method-cards.md`；检索优化：`docs/search-optimization.md`。
 
 ### 最新攻击记录速览（节选）
 
@@ -197,8 +198,9 @@ symagent standards --algorithm SM4       # 查看算法对应的标准/规范
 symagent sbox                            # 查看 S 盒 DU/LAT/逆表属性
 symagent cipher present                  # 查看一个算法的结构化档案
 symagent benchmarks --cipher present     # 查看某算法的最佳攻击基准
-symagent method-cards                    # 列出 19 张 A–K 方法卡
+symagent method-cards                    # 列出 26 张 A–K 方法卡
 symagent method-cards --slug differential --json
+python scripts\bench_search.py --repeat 20  # 检索延迟基准（median/p95）
 symagent teacher-audit --out docs/teacher-kb-gaps.md  # 老师四子库严格覆盖审计
 symagent distinguisher-eval --cipher present --rounds 1 --method differential \
   --input-diff 0b00000000000000 --output-diff 4000000000000000 --samples 20000
@@ -309,7 +311,7 @@ symagent/
 | 层 | 模块 | 作用 |
 | --- | --- | --- |
 | 知识组织 | `graph.py` | 算法/文献/攻击/标准/实验/计划/假设/能力 + provenance 边；缺口雷达 |
-| 方法知识 | `kb/methods/` + `method_cards` | 19 张可执行方法卡：适用条件、复杂度、建模、复核、陷阱、工具、论文 |
+| 方法知识 | `kb/methods/` + `method_cards` | 26 张可执行方法卡：适用条件、复杂度、建模、复核、陷阱、工具、论文 |
 | 知识加载 | `research/context.py` | 预算受限知识包：档案、方法卡、已验证基准、缺口、记忆、文献、标准、契约 |
 | 统计复核 | `distinguisher.py` | 差分/线性 fresh-key 两半验证；confirmed/candidate/inconclusive；可写入实验/证据 |
 | 经验复用 | `memory.py` | 从实验/计划/reflection 提炼 result/lesson/decision |

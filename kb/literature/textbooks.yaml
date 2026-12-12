@@ -53,6 +53,32 @@ papers:
     status: indexed
     notes: "老师模块一教材类补充；ISBN 978-0815354369。"
 
+  - slug: boura2024symmetric-cryptography-1
+    title: "Symmetric Cryptography, Volume 1: Design and Security Proofs"
+    authors: "Christina Boura (Editor), María Naya-Plasencia (Editor)"
+    year: 2024
+    venue: "Wiley-ISTE"
+    category: "1.3"
+    subcategory: "K"
+    abstract: "两卷本对称密码教材的第一卷：系统讲解分组/流密码、可调密码、置换、Hash 与核心组件的设计原则，以及可证明安全技术；适合作为平台设计理论的总览。"
+    url: "https://www.wiley.com/en-us/9781789451467"
+    tags: ["textbook", "design", "security proof", "symmetric cryptography"]
+    status: indexed
+    notes: "ISBN 978-1-789-45146-7；2023 年 11 月/2024 年 1 月 Wiley-ISTE。"
+
+  - slug: boura2024symmetric-cryptography-2
+    title: "Symmetric Cryptography, Volume 2: Cryptanalysis and Future Directions"
+    authors: "Christina Boura (Editor), María Naya-Plasencia (Editor)"
+    year: 2024
+    venue: "Wiley-ISTE"
+    category: "1.3"
+    subcategory: "K"
+    abstract: "两卷本对称密码教材的第二卷：覆盖差分、线性、不可能差分、零相关、积分、回旋镖、MitM、代数等分析技术，以及后量子安全等未来方向；可作为方法卡的总览教材。"
+    url: "https://www.wiley.com/en-us/9781789451474"
+    tags: ["textbook", "cryptanalysis", "symmetric cryptography", "survey"]
+    status: indexed
+    notes: "ISBN 978-1-789-45147-4；2024 年 1 月 Wiley-ISTE。"
+
   - slug: paar2010understanding-cryptography
     title: "Understanding Cryptography: A Textbook for Students and Practitioners"
     authors: "Christof Paar, Jan Pelzl"

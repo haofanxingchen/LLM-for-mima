@@ -11,13 +11,13 @@
 | ciphers | 43 |
 | implemented | 43 |
 | vector verified ciphers | 43 |
-| test vectors | 119 |
-| verified vectors | 119 |
+| test vectors | 121 |
+| verified vectors | 121 |
 | unimplemented ciphers | 0 |
 | DB integrity | ok |
-| FTS docs | 767/767 |
+| FTS docs | 776/776 |
 | duplicate paper titles | 6 |
-| live vector verification | 119/119 passed |
+| live vector verification | 121/121 passed |
 | failed/skipped vectors | 0 / 0 |
 
 ## validate 分组
@@ -31,7 +31,7 @@
 | `aes` | AES (Rijndael) | Y | 2 | 2 | verified |
 | `alzette` | Alzette | Y | 2 | 2 | verified |
 | `ascon` | Ascon | Y | 5 | 5 | verified |
-| `belt` | Bel-T | Y | 1 | 1 | verified |
+| `belt` | Bel-T | Y | 2 | 2 | verified |
 | `camellia` | Camellia | Y | 3 | 3 | verified |
 | `chacha20` | ChaCha20 | Y | 2 | 2 | verified |
 | `cham` | CHAM | Y | 3 | 3 | verified |
@@ -68,6 +68,6 @@
 | `trivium` | Trivium | Y | 2 | 2 | verified |
 | `twine` | TWINE | Y | 2 | 2 | verified |
 | `warp` | WARP | Y | 2 | 2 | verified |
-| `xoodoo` | Xoodoo | Y | 1 | 1 | verified |
+| `xoodoo` | Xoodoo | Y | 2 | 2 | verified |
 | `xtea` | XTEA | Y | 2 | 2 | verified |
 | `zuc` | ZUC (祖冲之) | Y | 3 | 3 | verified |
