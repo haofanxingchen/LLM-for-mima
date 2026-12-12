@@ -1,6 +1,6 @@
 # 知识库字段完整性报告
 
-> 生成时间：2026-12-12T11:59:55。这是维护视图，不是完整性证明。
+> 生成时间：2026-12-12T12:02:39。这是维护视图，不是完整性证明。
 
 ## 1. 总览
 
@@ -17,17 +17,17 @@
 
 | 字段 | 已填 | 总数 | 覆盖率 |
 | --- | ---: | ---: | ---: |
-| source_slug | 177 | 177 | 100.0% |
-| year | 177 | 177 | 100.0% |
-| rounds | 177 | 177 | 100.0% |
-| model | 177 | 177 | 100.0% |
-| access_model | 55 | 177 | 31.1% |
-| balanced_bits | 8 | 177 | 4.5% |
-| time_log2 | 126 | 177 | 71.2% |
-| data_log2 | 95 | 177 | 53.7% |
-| memory_log2 | 42 | 177 | 23.7% |
-| probability_log2 | 75 | 177 | 42.4% |
-| verified | 132 | 177 | 74.6% |
+| source_slug | 179 | 179 | 100.0% |
+| year | 179 | 179 | 100.0% |
+| rounds | 179 | 179 | 100.0% |
+| model | 179 | 179 | 100.0% |
+| access_model | 57 | 179 | 31.8% |
+| balanced_bits | 9 | 179 | 5.0% |
+| time_log2 | 126 | 179 | 70.4% |
+| data_log2 | 97 | 179 | 54.2% |
+| memory_log2 | 42 | 179 | 23.5% |
+| probability_log2 | 75 | 179 | 41.9% |
+| verified | 134 | 179 | 74.9% |
 | probability_log2（概率类攻击） | 75 | 75 | 100.0% |
 
 > `probability_log2` 只对差分/线性/boomerang 等概率型攻击有意义；积分、立方、biclique、哈希碰撞/原像记录不要求该字段。零相关线性（相关性恒为 0）与神经差分（以准确率/优势衡量）也不在本表的概率分母内。
@@ -36,9 +36,9 @@
 
 | 对象 | 字段 | 已填 | 总数 |
 | --- | --- | ---: | ---: |
-| papers | year | 282 | 282 |
-| papers | url | 269 | 282 |
-| papers | abstract≥80 | 146 | 282 |
+| papers | year | 285 | 285 |
+| papers | url | 272 | 285 |
+| papers | abstract≥80 | 149 | 285 |
 | standards | url | 45 | 45 |
 | standards | verified | 45 | 45 |
 
@@ -76,7 +76,7 @@
 | xtea | 1 | 1 | 2/2 | 1 | 1 | 0/0 | 0 | 1 | vector-verify, component-check |
 | alzette | 1 | 1 | 2/2 | 1 | 1 | 1/1 | 0 | 1 | vector-verify, component-check |
 | md5 | 1 | 1 | 2/2 | 4 | 3 | 0/0 | 0 | 1 | vector-verify, component-check |
-| photon | 1 | 3 | 2/2 | 1 | 1 | 0/0 | 0 | 1 | vector-verify, component-check |
+| photon | 1 | 3 | 2/2 | 3 | 3 | 0/0 | 0 | 1 | vector-verify, component-check |
 | sha1 | 1 | 1 | 2/2 | 2 | 2 | 0/0 | 0 | 1 | vector-verify, component-check |
 | sha256 | 2 | 1 | 4/4 | 5 | 2 | 0/0 | 0 | 1 | vector-verify, component-check |
 | sha3 | 6 | 1 | 12/12 | 12 | 10 | 0/0 | 0 | 3 | vector-verify, component-check |

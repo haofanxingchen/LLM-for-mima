@@ -2778,3 +2778,39 @@ attacks:
   verified: true
   notes: Full Bel-T-256 key recovery with 10 fault injections; fault model is not single-key chosen-plaintext, kept for
     completeness of the public analysis lineage.
+- cipher_slug: photon
+  variant: PHOTON-256/32/32 (P288)
+  attack_type: integral
+  model: single-key
+  distinguisher_rounds: 5
+  rounds_broken: 5
+  total_rounds: 12
+  time_log2: null
+  data_log2: 280.0
+  memory_log2: null
+  probability_log2: null
+  balanced_bits: 288
+  access_model: CPA
+  source_slug: eprint-2021-643
+  year: 2021
+  verified: true
+  notes: First 5-round integral distinguisher for PHOTON P288, 2^280 data, all 288 output bits balanced; distinguisher
+    only, no key recovery (permutation).
+- cipher_slug: photon
+  variant: PHOTON-128/16/16 (P144)
+  attack_type: zero-sum
+  model: single-key
+  distinguisher_rounds: 12
+  rounds_broken: 12
+  total_rounds: 12
+  time_log2: null
+  data_log2: 127.0
+  memory_log2: null
+  probability_log2: null
+  balanced_bits: null
+  access_model: CPA
+  source_slug: doi-10-1007-978-3-319-76953-0-15
+  year: 2018
+  verified: true
+  notes: Full 12-round zero-sum partition for P144 (4-bit S-box PHOTON-128/16/16), size 2^127, partial balance; from
+    CT-RSA 2018 Table 1. Not a key-recovery attack.

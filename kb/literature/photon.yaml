@@ -1,0 +1,34 @@
+papers:
+- slug: eprint-2021-643
+  title: On MILP-Based Automatic Search for Bit-Based Division Property for Ciphers with (Large) Linear Layers
+  authors: Muhammad ElSheikh, Amr M. Youssef
+  year: 2021
+  venue: ACISP 2021 / ePrint 2021/643
+  category: '1.1'
+  subcategory: E
+  abstract: Proposes an accurate MILP model for division-property propagation through large linear layers; reports the first 5-round integral distinguisher for PHOTON's P288 permutation with 2^280 data.
+  url: https://eprint.iacr.org/2021/643
+  status: indexed
+  notes: PHOTON P288 的 5 轮积分覆盖 2^280 数据；此前 KB 只有 2011 设计文档，属于文献缺口。
+- slug: doi-10-1007-978-3-319-76953-0-15
+  title: Zero-Sum Partitions of PHOTON Permutations
+  authors: Qingju Wang, Lorenzo Grassi, Christian Rechberger
+  year: 2018
+  venue: CT-RSA 2018 / LNCS 10808
+  category: '1.1'
+  subcategory: E
+  abstract: Uses division property and inside-out/subspace trails to construct zero-sum partitions for full 12-round PHOTON permutations with 4-bit S-boxes, and 6-round zero-sums for those variants.
+  url: https://doi.org/10.1007/978-3-319-76953-0-15
+  status: indexed
+  notes: 说明 PHOTON 4-bit S-box 变体的全轮 zero-sum 已存在，不能把 6 轮 zero-sum 当成新结果。
+- slug: doi-10-1049-iet-ifs-2018-5283
+  title: MILP-aided bit-based division property for primitives with non-bit-permutation linear layers
+  authors: Ling Sun, Wei Wang, Meiqin Wang
+  year: 2020
+  venue: IET Information Security
+  category: '1.1'
+  subcategory: E
+  abstract: Models bit-based division property through non-bit-permutation linear layers; improves data complexities of PHOTON integral distinguishers and gives an 18-round SPONGENT-88 zero-sum.
+  url: https://doi.org/10.1049/iet-ifs.2018.5283
+  status: indexed
+  notes: PHOTON 数据复杂度改进与 SPONGENT 结果的来源之一。
