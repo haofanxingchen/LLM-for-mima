@@ -320,6 +320,14 @@ def methods() -> List[Dict[str, str]]:
             "description": "LBlock-80 linear characteristic search over the 8 S-box LATs, Feistel XOR and word rotation.",
         },
         {
+            "cipher": "prince",
+            "method": "differential",
+            "engine": "cpsat",
+            "objective": "weight|active",
+            "status": "implemented-partial",
+            "description": "PRINCE forward S/M rounds only (1-5); middle involution and inverse rounds are not modeled.",
+        },
+        {
             "cipher": "ascon",
             "method": "differential",
             "engine": "cpsat",
@@ -520,6 +528,24 @@ def run_search(cipher: str, method: str, rounds: int, objective: str = "weight",
                 output_diff=_mask(kwargs.pop("output_diff", None)),
             )
         return result.as_dict()
+    if cipher == "prince" and method == "differential":
+        if engine not in ("auto", "cpsat", "cp-sat", "ortools"):
+            raise NotImplementedError(f"unsupported PRINCE engine: {engine}")
+        from . import prince_trail
+
+        def _mask(value):
+            if value in (None, ""):
+                return None
+            return int(value, 16) if isinstance(value, str) else int(value)
+
+        result = prince_trail.search(
+            rounds, objective=objective, timeout=timeout,
+            workers=int(kwargs.pop("workers", 8)),
+            verbose=int(kwargs.pop("verbose", 0)),
+            input_diff=_mask(kwargs.pop("input_diff", None)),
+            output_diff=_mask(kwargs.pop("output_diff", None)),
+        )
+        return prince_trail.as_dict(result)
     if cipher == "ascon" and method == "differential":
         if engine not in ("auto", "cpsat", "cp-sat", "ortools"):
             raise NotImplementedError(f"unsupported Ascon engine: {engine}")
