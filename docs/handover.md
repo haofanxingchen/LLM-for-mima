@@ -34,7 +34,7 @@ db-audit: integrity=ok fts=787/787 dup_titles=6 indexes=25/25
 evidence: 141
 memory: 73 active / 14 retired（result/lesson/decision）
 experiments: 115（含 43 vector-verify baseline + 统计复核）
-platform: analysis 12/43（PRESENT/GIFT/AES/SKINNY/SM4/SIMON/SPECK/RECTANGLE/TWINE/LED/MIDORI/LBLOCK）；attack-cost 已接；记录一致性 188/188 无算术异常
+platform: analysis 18/43（12 个分组/流密码 + LEA/CHAM/SPARX + MD5/SHA-1/SM3）；attack-cost 已接；记录一致性 188/188 无算术异常
 graph: 1029 nodes / 1136 edges / 136 isolated（+268 mentions 边，+61 has_component 边，+102 supports 边，+24 implemented_by 边）
 gap flags: 0（missing_probability / platform_behind_benchmark / stale_literature 全部清零）
 scorecard: 91.67/100（KB / 证据 / 广度 / LLM 核心；广度含 baseline）
@@ -160,10 +160,14 @@ symagent kb-candidates --reject <id> --reason "..."
 - **统计复核**：`src/symagent/distinguisher.py` + `symagent distinguisher-eval`；差分/线性 fresh-key 两半验证，输出 `distinguisher_confirmed` / `candidate_only` / `inconclusive_low_data` / `no_signal`；`--record` 写入实验/证据。
 - **闭环命令**：`symagent discover --cipher present --method differential --max-rounds 2`，串起“搜索 trail → 独立模型复核 → 统计确认”，生成两份关联实验和 discovery 报告。
 - **老师四子库审计**：`src/symagent/teacher_audit.py` + `symagent teacher-audit`，生成 `docs/teacher-kb-gaps.md`（当前 43 complete / 0 partial / 0 missing）。
-- **平台能力审计**：`src/symagent/platform_audit.py` + `symagent platform-gaps`，生成 `docs/platform-gaps.md`（12/43 有分析搜索、5/17 后端可用、188 条攻击记录算术一致性 0 异常）。
+- **平台能力审计**：`src/symagent/platform_audit.py` + `symagent platform-gaps`，生成 `docs/platform-gaps.md`（18/43 有分析搜索、5/17 后端可用、188 条攻击记录算术一致性 0 异常）。
 - **攻击成本估算**：`src/symagent/attack.py` + `symagent attack-cost`，支持差分/线性公式、实验记录、KB 攻击记录三种入口；明确记录假设与 `data_bound`/`no_gain`/`better_than_bruteforce` 结论。
 - **文献自动更新**：`src/symagent/literature_auto.py` + `symagent literature-auto`，从 DB 缺口生成查询，调用 OpenAlex/Crossref/arXiv/ePrint，启发式分到 A–K 并写入 `kb/literature/auto.yaml`；`scripts/install_literature_task.ps1` 注册每日计划任务；`symagent loop --literature` 在自治循环开始前自动更新。
 - **积分经验评估**：`src/symagent/analysis/integral_eval.py` + `symagent integral-eval`，PRESENT/GIFT 枚举活跃位集合，跨密钥/基值取平衡位交集；验证 PRESENT 5 轮 4 阶与 7 轮 16 阶 rightmost-bit 零和。
+- **division property**：`src/symagent/analysis/division.py` + `symagent division-search`，PRESENT/GIFT/RECTANGLE 的 bit-based 搜索；PRESENT 6 轮低 5 位平衡，7 轮 bit0 不再由 BDP 证明。
+- **不可能差分**：`src/symagent/analysis/impossible.py` + `symagent impossible-check`，固定端点 CP-SAT 判不可满足；支持单比特端点随机搜索。
+- **ARX 扩展**：`src/symagent/analysis/arx_ciphers.py`，LEA/CHAM/SPARX 精确模加概率 + beam search（heuristic）。
+- **Hash 层**：`src/symagent/analysis/hash_diff.py`，MD5/SHA-1/SM3 全摘要差分采样；MD5 纯 Python compression trace + 单步消息修改。
 - **KB 补全**：新增 5 本教材/教程、8 篇 LLM/自动密码分析文献、8 个代码模板；补齐 PRESENT/GIFT/SKINNY/SIMON/SPECK/RECTANGLE/TWINE/LEA/TEA/XTEA/HIGHT/CHAM 的 spec 字段。
 - **测试**：新增 `tests/test_distinguisher.py`、`tests/test_method_cards.py`、`tests/test_teacher_audit.py`；全量 `pytest` 通过。
 
@@ -450,6 +454,7 @@ symagent/
 | `docs/claim-contracts.md` | 声明契约：类型、检查项、否定扫描、实测 |
 | `docs/kb-extraction.md` | 文献抽取：候选 schema、校验、人工核验流程 |
 | `docs/literature-auto.md` | 文献自动更新：缺口查询、A–K 分类、auto.yaml、计划任务 |
+| `docs/algorithm-coverage.md` | 18 个可分析算法、division/impossible/ARX/hash 边界与复现命令 |
 | `docs/scorecard.md` | 研究就绪度评分卡（`symagent scorecard` 生成） |
 | `docs/agent-sessions.md` | Agent 会话持久化：schema、恢复、Web、边界 |
 | `docs/agent-evaluation.md` | Agent 评测：离线/真实 LLM 任务、评分、实测发现与局限 |
@@ -554,8 +559,12 @@ chcp 65001
 .\scripts\dev.ps1 update --limit 10 --ingest
 .\scripts\dev.ps1 update --source all --query "GIFT differential cryptanalysis" --dry-run
 .\scripts\dev.ps1 literature-auto --plan
-.\scripts\dev.ps1 literature-auto --sources openalex,crossref,arxiv --out docs\literature-auto-report.md
+.\scripts\dev.ps1 literature-auto --sources crossref,arxiv,openalex --out docs\literature-auto-report.md
 .\scripts\dev.ps1 integral-eval --cipher present --rounds 7 --active-bits 0-15 --keys 2
+.\scripts\dev.ps1 division-search --cipher present --rounds 6 --active-bits 0-15 --bits 0-7
+.\scripts\dev.ps1 impossible-check --cipher present --rounds 3 --search-single-bit
+.\scripts\dev.ps1 hash-diff --algorithm md5 --message 00 --diff 00 --samples 100
+.\scripts\dev.ps1 hash-modify --block <128 hex> --step 0 --target-b 12345678
 .\scripts\install_literature_task.ps1   # 注册每日 03:30 自动更新
 .\scripts\dev.ps1 literature-backfill --start-year 2024 --end-year 2026 --prune --ingest
 .\scripts\dev.ps1 coverage --out docs/kb-coverage.md

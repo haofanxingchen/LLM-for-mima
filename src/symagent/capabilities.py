@@ -35,10 +35,22 @@ CAPABILITIES: List[Dict[str, Any]] = [
         "direct_pilot": True,
     },
     {
+        "cipher": "present", "method": "impossible-differential", "engine": "cpsat-proof",
+        "kind": "impossible-proof", "fixed_endpoints": True,
+        "verifier": "impossible.check_for", "status": "implemented",
+        "direct_pilot": False,
+    },
+    {
         "cipher": "present", "method": "linear", "engine": "cpsat",
         "kind": "characteristic", "fixed_endpoints": False,
         "verifier": "present_linear.verify_trail", "status": "implemented",
         "direct_pilot": True,
+    },
+    {
+        "cipher": "present", "method": "integral", "engine": "division-property",
+        "kind": "division-property", "fixed_endpoints": True,
+        "verifier": "division.search_for", "status": "implemented",
+        "direct_pilot": False,
     },
     {
         "cipher": "present", "method": "integral", "engine": "empirical",
@@ -65,10 +77,22 @@ CAPABILITIES: List[Dict[str, Any]] = [
         "direct_pilot": True,
     },
     {
+        "cipher": "gift", "method": "impossible-differential", "engine": "cpsat-proof",
+        "kind": "impossible-proof", "fixed_endpoints": True,
+        "verifier": "impossible.check_for", "status": "implemented",
+        "direct_pilot": False,
+    },
+    {
         "cipher": "gift", "method": "linear", "engine": "cpsat",
         "kind": "characteristic", "fixed_endpoints": False,
         "verifier": "gift_linear.verify_trail", "status": "implemented",
         "direct_pilot": True,
+    },
+    {
+        "cipher": "gift", "method": "integral", "engine": "division-property",
+        "kind": "division-property", "fixed_endpoints": True,
+        "verifier": "division.search_for", "status": "implemented",
+        "direct_pilot": False,
     },
     {
         "cipher": "gift", "method": "integral", "engine": "empirical",
@@ -155,6 +179,18 @@ CAPABILITIES: List[Dict[str, Any]] = [
         "direct_pilot": True,
     },
     {
+        "cipher": "rectangle", "method": "integral", "engine": "division-property",
+        "kind": "division-property", "fixed_endpoints": True,
+        "verifier": "division.search_for", "status": "implemented",
+        "direct_pilot": False,
+    },
+    {
+        "cipher": "rectangle", "method": "impossible-differential", "engine": "cpsat-proof",
+        "kind": "impossible-proof", "fixed_endpoints": True,
+        "verifier": "impossible.check_for", "status": "implemented",
+        "direct_pilot": False,
+    },
+    {
         "cipher": "skinny", "method": "linear", "engine": "cpsat",
         "kind": "linear-characteristic", "fixed_endpoints": True,
         "verifier": "spn_ciphers.verify_linear_trail", "status": "implemented",
@@ -195,6 +231,48 @@ CAPABILITIES: List[Dict[str, Any]] = [
         "kind": "linear-characteristic", "fixed_endpoints": True,
         "verifier": "lblock_trail.verify_trail", "status": "implemented",
         "direct_pilot": True,
+    },
+    {
+        "cipher": "lea", "method": "differential", "engine": "arx-dp-beam",
+        "kind": "characteristic", "fixed_endpoints": False,
+        "verifier": "arx_ciphers.verify_lea_trail", "status": "implemented-heuristic",
+        "direct_pilot": True,
+    },
+    {
+        "cipher": "cham", "method": "differential", "engine": "arx-dp-beam",
+        "kind": "characteristic", "fixed_endpoints": False,
+        "verifier": "arx_ciphers.verify_cham_trail", "status": "implemented-heuristic",
+        "direct_pilot": True,
+    },
+    {
+        "cipher": "sparx", "method": "differential", "engine": "arx-dp-beam",
+        "kind": "characteristic", "fixed_endpoints": False,
+        "verifier": "arx_ciphers.verify_sparx_trail", "status": "implemented-heuristic",
+        "direct_pilot": True,
+    },
+    {
+        "cipher": "md5", "method": "hash-differential", "engine": "hashlib-sampling",
+        "kind": "hash-differential-empirical", "fixed_endpoints": False,
+        "verifier": "hash_diff.sample_hash_differential", "status": "implemented-empirical",
+        "direct_pilot": False,
+    },
+    {
+        "cipher": "md5", "method": "message-modification", "engine": "python-md5-trace",
+        "kind": "message-modification", "fixed_endpoints": True,
+        "verifier": "hash_diff.modify_md5_word", "status": "implemented",
+        "direct_pilot": False,
+    },
+    {
+        "cipher": "sha1", "method": "hash-differential", "engine": "hashlib-sampling",
+        "kind": "hash-differential-empirical", "fixed_endpoints": False,
+        "verifier": "hash_diff.sample_hash_differential", "status": "implemented-empirical",
+        "direct_pilot": False,
+    },
+    {
+        "cipher": "sm3", "method": "hash-differential", "engine": "hashlib-sampling",
+        "kind": "hash-differential-empirical", "fixed_endpoints": False,
+        "verifier": "hash_diff.sample_hash_differential", "status": "implemented-empirical",
+        "direct_pilot": False,
     },
     {
         "cipher": "aes", "method": "differential", "engine": "cpsat-active",

@@ -1821,6 +1821,113 @@ def cmd_integral_eval(args: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_hash_diff(args: argparse.Namespace) -> int:
+    from .analysis import hash_diff
+
+    try:
+        message = bytes.fromhex(args.message)
+        diff = bytes.fromhex(args.diff)
+        target = bytes.fromhex(args.target) if args.target else None
+        result = hash_diff.sample_hash_differential(
+            args.algorithm, message, diff,
+            samples=args.samples, target=target, seed=args.seed,
+        ).as_dict()
+    except Exception as exc:
+        print(f"hash diff failed: {exc}")
+        return 2
+    if args.json:
+        print(json.dumps(result, ensure_ascii=False, indent=2))
+    else:
+        print(f"算法: {result['algorithm']}  样本: {result['samples']}")
+        print(f"输入差: {result['message_diff']}")
+        if result["target_diff"]:
+            print(f"目标差: {result['target_diff']}  命中: {result['target_hits']}  "
+                  f"概率: {result['probability']}")
+        print("高频输出差:")
+        for item in result["top_differences"]:
+            print(f"  {item['diff']}  x{item['count']}")
+        print(result.get("message") or "")
+    return 0
+
+
+def cmd_hash_modify(args: argparse.Namespace) -> int:
+    from .analysis import hash_diff
+
+    try:
+        block = bytes.fromhex(args.block)
+        result = hash_diff.modify_md5_word(block, args.step, int(args.target_b, 16))
+    except Exception as exc:
+        print(f"hash modify failed: {exc}")
+        return 2
+    print(json.dumps(result, ensure_ascii=False, indent=2) if args.json else
+          f"ok={result['ok']} word[{result['word_index']}]={result['word_value']} "
+          f"actual_b={result['actual_b']}")
+    return 0 if result["ok"] else 2
+
+
+def cmd_impossible_check(args: argparse.Namespace) -> int:
+    from .analysis import impossible
+
+    try:
+        if args.search_single_bit:
+            result = impossible.search_single_bit(
+                args.cipher, args.rounds, max_pairs=args.max_pairs,
+                seed=args.seed, timeout=min(args.timeout, 5.0),
+                workers=args.workers,
+            )
+        else:
+            if args.input_diff is None or args.output_diff is None:
+                raise ValueError("provide --input-diff and --output-diff, or use --search-single-bit")
+            result = impossible.check_for(
+                args.cipher, args.rounds,
+                int(args.input_diff, 16), int(args.output_diff, 16),
+                timeout=args.timeout, workers=args.workers,
+            ).as_dict()
+    except Exception as exc:
+        print(f"impossible check failed: {exc}")
+        return 2
+    if args.json:
+        print(json.dumps(result, ensure_ascii=False, indent=2))
+    else:
+        print(f"算法: {result['cipher']}  轮数: {result['rounds']}  "
+              f"状态: {result['status']}  impossible={result.get('impossible')}")
+        print(f"输入: {result.get('input_diff')}  输出: {result.get('output_diff')}")
+        print(f"用时: {result.get('solve_seconds', '-')}s")
+        print(result.get("message") or "")
+        if result.get("checked_pairs") is not None:
+            print(f"检查对数: {result['checked_pairs']}")
+    return 0
+
+
+def cmd_division_search(args: argparse.Namespace) -> int:
+    from .analysis import division, integral_eval
+
+    try:
+        active = integral_eval.parse_bits(args.active_bits)
+        bits = integral_eval.parse_bits(args.bits) if args.bits else None
+        result = division.search_for(
+            args.cipher,
+            args.rounds,
+            active,
+            timeout=args.timeout,
+            workers=args.workers,
+            bits=bits,
+        ).as_dict()
+    except Exception as exc:
+        print(f"division search failed: {exc}")
+        return 2
+    if args.json:
+        print(json.dumps(result, ensure_ascii=False, indent=2))
+    else:
+        print(f"算法: {result['cipher']}  轮数: {result['rounds']}  "
+              f"活跃位: {len(result['active_bits'])}  检查位: {result['checked_bits']}")
+        print(f"平衡位: {result['balanced_bits_count']}  mask={result['balanced_mask']}")
+        print(f"位列表: {result['balanced_bits']}")
+        print(f"用时: {result['solve_seconds']}s  状态: {result['status']}")
+        print(result.get("message") or "")
+    return 0
+
+
 def cmd_search(args: argparse.Namespace) -> int:
     result = run_search(
         args.cipher,
@@ -2455,8 +2562,8 @@ def build_parser() -> argparse.ArgumentParser:
     la.add_argument("--limit", type=int, default=8, help="每个源每个查询返回数")
     la.add_argument(
         "--sources",
-        default="openalex,crossref,arxiv,eprint",
-        help="逗号分隔；默认 openalex,crossref,arxiv,eprint",
+        default="crossref,arxiv,openalex,eprint",
+        help="逗号分隔；默认 crossref,arxiv,openalex,eprint",
     )
     la.add_argument("--since", default=None, help="起始日期，默认当前年份-2 的 1 月 1 日")
     la.add_argument("--dry-run", action="store_true", help="只检索/分类，不写 YAML、不 ingest")
@@ -2916,6 +3023,46 @@ def build_parser() -> argparse.ArgumentParser:
     ie.add_argument("--timeout", type=float, default=120.0)
     ie.add_argument("--json", action="store_true")
     ie.set_defaults(func=cmd_integral_eval)
+
+    ds = sub.add_parser("division-search", help="bit-based division property 积分搜索")
+    ds.add_argument("--cipher", default="present", choices=["present", "gift", "rectangle"])
+    ds.add_argument("--rounds", type=int, required=True)
+    ds.add_argument("--active-bits", default="0-15", help="活跃输入位，例如 0-15")
+    ds.add_argument("--bits", default=None, help="只检查这些输出位，例如 0-7；缺省检查全部 64 位")
+    ds.add_argument("--timeout", type=float, default=30.0, help="每个输出位的求解预算")
+    ds.add_argument("--workers", type=int, default=4)
+    ds.add_argument("--json", action="store_true")
+    ds.set_defaults(func=cmd_division_search)
+
+    ic = sub.add_parser("impossible-check", help="证明给定差分不可能 / 搜索单比特不可能差分")
+    ic.add_argument("--cipher", default="present", choices=["present", "gift", "rectangle"])
+    ic.add_argument("--rounds", type=int, required=True)
+    ic.add_argument("--input-diff", default=None, help="十六进制输入差分")
+    ic.add_argument("--output-diff", default=None, help="十六进制输出差分")
+    ic.add_argument("--search-single-bit", action="store_true", help="随机采样单比特端点对")
+    ic.add_argument("--max-pairs", type=int, default=64)
+    ic.add_argument("--seed", type=int, default=0)
+    ic.add_argument("--timeout", type=float, default=30.0)
+    ic.add_argument("--workers", type=int, default=4)
+    ic.add_argument("--json", action="store_true")
+    ic.set_defaults(func=cmd_impossible_check)
+
+    hd = sub.add_parser("hash-diff", help="Hash 全摘要差分采样（MD5/SHA-1/SM3）")
+    hd.add_argument("--algorithm", default="md5", choices=["md5", "sha1", "sm3"])
+    hd.add_argument("--message", required=True, help="十六进制消息")
+    hd.add_argument("--diff", required=True, help="十六进制 XOR 输入差")
+    hd.add_argument("--samples", type=int, default=1000)
+    hd.add_argument("--target", default=None, help="目标输出差（十六进制）")
+    hd.add_argument("--seed", type=int, default=0)
+    hd.add_argument("--json", action="store_true")
+    hd.set_defaults(func=cmd_hash_diff)
+
+    hm = sub.add_parser("hash-modify", help="MD5 单步消息修改")
+    hm.add_argument("--block", required=True, help="64 字节块，十六进制")
+    hm.add_argument("--step", type=int, required=True, help="0..63")
+    hm.add_argument("--target-b", required=True, help="目标 b 状态，十六进制")
+    hm.add_argument("--json", action="store_true")
+    hm.set_defaults(func=cmd_hash_modify)
 
     cmp = sub.add_parser("compare", help="SAT 与 CP-SAT 交叉验证（PRESENT）")
     cmp.add_argument("--cipher", default="present")

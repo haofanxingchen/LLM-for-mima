@@ -227,31 +227,57 @@ AI_TERMS = ("llm", "large language model", "language model", "agent", "automated
             "neural", "machine learning", "deep learning")
 
 
+def _confidence(score: int) -> float:
+    return round(min(0.95, 0.45 + 0.10 * score), 2)
+
+
+def _band(confidence: float) -> str:
+    if confidence >= 0.75:
+        return "high"
+    if confidence >= 0.60:
+        return "medium"
+    return "low"
+
+
 def classify_entry(entry: Dict[str, Any]) -> Dict[str, Any]:
-    """Return category/subcategory/confidence with matched keywords."""
-    text = " ".join(
+    """Return category/subcategory/confidence with title-weighted keywords."""
+    title = str(entry.get("title") or "").lower()
+    body = " ".join(
         str(entry.get(key) or "")
-        for key in ("title", "abstract", "venue", "tags")
+        for key in ("abstract", "venue", "tags")
     ).lower()
+    text = title + " " + body
     matched: List[str] = []
     if any(term in text for term in AI_TERMS):
         matched.append("ai")
         # Solver/automation papers stay in F; application papers go to K.
         sub = "F" if any(term in text for term in ("solver", "sat", "milp", "constraint")) else "K"
+        confidence = _confidence(3)
         return {"category": "4", "subcategory": sub,
-                "confidence": min(0.95, 0.6 + 0.1 * len(matched)), "matched": matched}
+                "confidence": confidence, "confidence_band": _band(confidence),
+                "needs_review": confidence < 0.75, "matched": matched}
     for category, subcategory, needles in CLASSIFY_RULES:
-        hits = [needle for needle in needles if needle in text]
+        hits: List[str] = []
+        score = 0
+        for needle in needles:
+            if needle in title:
+                hits.append(needle)
+                score += 2
+            elif needle in body:
+                hits.append(needle)
+                score += 1
         if hits:
             matched.extend(hits)
-            confidence = min(0.95, 0.55 + 0.12 * len(hits))
+            confidence = _confidence(score)
             return {"category": category, "subcategory": subcategory,
-                    "confidence": confidence, "matched": matched}
+                    "confidence": confidence, "confidence_band": _band(confidence),
+                    "needs_review": confidence < 0.75, "matched": matched}
     if literature._looks_crypto(entry):
         return {"category": "1.1", "subcategory": "K", "confidence": 0.35,
-                "matched": []}
+                "confidence_band": "low", "needs_review": True, "matched": []}
     return {"category": "inbox", "subcategory": "unclassified",
-            "confidence": 0.0, "matched": []}
+            "confidence": 0.0, "confidence_band": "low", "needs_review": True,
+            "matched": []}
 
 
 # ---------------------------------------------------------------------------
@@ -273,7 +299,7 @@ def _authoritative_index(auto_path: Path) -> tuple[set, set, set]:
             if paper.get("slug"):
                 slugs.add(str(paper["slug"]))
             if paper.get("url"):
-                urls.add(str(paper["url"]))
+                urls.add(literature._norm_url(str(paper["url"])))
             if paper.get("title"):
                 titles.add(literature._norm_title(str(paper["title"])))
     return slugs, urls, titles
@@ -291,7 +317,7 @@ def promote_drafts(dry_run: bool = False, min_confidence: float = 0.55,
         if paper.get("slug"):
             slugs.add(str(paper["slug"]))
         if paper.get("url"):
-            urls.add(str(paper["url"]))
+            urls.add(literature._norm_url(str(paper["url"])))
         if paper.get("title"):
             titles.add(literature._norm_title(str(paper["title"])))
 
@@ -324,7 +350,7 @@ def promote_drafts(dry_run: bool = False, min_confidence: float = 0.55,
             if only_slugs is not None and slug not in only_slugs:
                 kept.append(paper)
                 continue
-            url = str(paper.get("url") or "")
+            url = literature._norm_url(str(paper.get("url") or ""))
             title = literature._norm_title(str(paper.get("title") or ""))
             if (slug and slug in slugs) or (url and url in urls) or (title and title in titles):
                 continue  # exact duplicate: drop safely
@@ -357,6 +383,8 @@ def promote_drafts(dry_run: bool = False, min_confidence: float = 0.55,
                 "category": classified["category"],
                 "subcategory": classified["subcategory"],
                 "confidence": round(classified["confidence"], 2),
+                "confidence_band": classified.get("confidence_band"),
+                "needs_review": classified.get("needs_review"),
                 "matched": classified["matched"],
             })
             report["promoted"] += 1
@@ -378,7 +406,7 @@ def promote_drafts(dry_run: bool = False, min_confidence: float = 0.55,
 
 def auto_cycle(conn: sqlite3.Connection,
                queries: Optional[List[str]] = None,
-               sources: str = "openalex,crossref,arxiv,eprint",
+               sources: str = "crossref,arxiv,openalex,eprint",
                limit: int = 8,
                since: Optional[str] = None,
                max_queries: int = 8,

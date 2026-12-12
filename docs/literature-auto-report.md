@@ -23,7 +23,7 @@
 
 | slug | 标题 | 分类 | 置信度 | 命中词 |
 | --- | --- | --- | ---: | --- |
-| crossref-10-1186-s42400-024-00302-z | Integral cryptanalysis on reduce-round SAILFISH-I | 1.1-E | 0.67 | integral |
+| crossref-10-1186-s42400-024-00302-z | Integral cryptanalysis on reduce-round SAILFISH-I | 1.1-E | 0.65 | integral |
 
 ## 4. 边界
 

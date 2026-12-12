@@ -1,15 +1,15 @@
 # 平台能力与缺口审计
 
-> 生成时间：2026-12-12T18:28:21。本报告从 live capability registry 派生，不是功能宣传；`analysis` 只统计真正能跑的搜索方法（不含 vector/component 校验）。
+> 生成时间：2026-12-12T18:56:25。本报告从 live capability registry 派生，不是功能宣传；`analysis` 只统计真正能跑的搜索方法（不含 vector/component 校验）。
 
 ## 0. 结论
 
-- 算法档案 43 个；有分析搜索能力的 **12 个**，只能做参考实现/组件校验的 **31 个**。
-- 已实现搜索：differential / linear / differential-hull / linear-hull / sample；本轮新增 AES active-byte 下界、RECTANGLE/SKINNY/LED/MIDORI 的通用 SPN、TWINE GFN 与 LBlock Feistel 模型。
-- 方法家族覆盖：differential 12/43、linear 8/43、integral 2/43、impossible-differential 0/43、boomerang-rectangle 0/43、differential-linear 0/43、key-recovery 0/43
+- 算法档案 43 个；有分析搜索能力的 **18 个**，只能做参考实现/组件校验的 **25 个**。
+- 已实现搜索：differential / linear / hull / sample / integral / division-property / impossible-differential / hash-differential / message-modification；本轮新增通用 SPN、TWINE/LBlock、AES active-byte、LEA/CHAM/SPARX ARX、PRESENT/GIFT/RECTANGLE 的 division property 与不可能差分、MD5 单步消息修改。
+- 方法家族覆盖：differential 15/43、linear 8/43、integral 3/43、impossible-differential 3/43、boomerang-rectangle 0/43、differential-linear 0/43、key-recovery 0/43
 - 平台层：45 个 agent 工具、6 类声明契约、5/17 个外部后端可用、32 个 Web 页面。
 
-**判断：知识库已较完整，求解层已从 5 个算法扩到 12 个，但仍集中在 differential/linear；真正限制平台产出新攻击/新区分器的是积分/不可能/回旋镖、Hash 模差分和自动密钥恢复层。**
+**判断：知识库已较完整，求解层已从 5 个算法扩到 18 个，但仍集中在 differential/linear；真正限制平台产出新攻击/新区分器的是积分/不可能/回旋镖、Hash 模差分和自动密钥恢复层。**
 
 ## 1. 算法级能力矩阵
 
@@ -19,38 +19,38 @@
 | grain-128aead | aead | - | differential, linear, integral, impossible-differential, boomerang-rectangle, differential-linear, key-recovery |
 | aes | block | differential | linear, integral, impossible-differential, boomerang-rectangle, differential-linear, key-recovery |
 | belt | block | - | differential, linear, integral, impossible-differential, boomerang-rectangle, differential-linear, key-recovery |
-| cham | block | - | differential, linear, integral, impossible-differential, boomerang-rectangle, differential-linear, key-recovery |
+| cham | block | differential | linear, integral, impossible-differential, boomerang-rectangle, differential-linear, key-recovery |
 | clefia | block | - | differential, linear, integral, impossible-differential, boomerang-rectangle, differential-linear, key-recovery |
 | craft | block | - | differential, linear, integral, impossible-differential, boomerang-rectangle, differential-linear, key-recovery |
 | camellia | block | - | differential, linear, integral, impossible-differential, boomerang-rectangle, differential-linear, key-recovery |
 | des | block | - | differential, linear, integral, impossible-differential, boomerang-rectangle, differential-linear, key-recovery |
-| gift | block | differential, differential-hull, integral, linear, linear-hull, sample | impossible-differential, boomerang-rectangle, differential-linear, key-recovery |
+| gift | block | differential, differential-hull, impossible-differential, integral, linear, linear-hull, sample | boomerang-rectangle, differential-linear, key-recovery |
 | hight | block | - | differential, linear, integral, impossible-differential, boomerang-rectangle, differential-linear, key-recovery |
 | lblock | block | differential, linear | integral, impossible-differential, boomerang-rectangle, differential-linear, key-recovery |
-| lea | block | - | differential, linear, integral, impossible-differential, boomerang-rectangle, differential-linear, key-recovery |
+| lea | block | differential | linear, integral, impossible-differential, boomerang-rectangle, differential-linear, key-recovery |
 | led | block | differential, linear | integral, impossible-differential, boomerang-rectangle, differential-linear, key-recovery |
 | midori | block | differential, linear | integral, impossible-differential, boomerang-rectangle, differential-linear, key-recovery |
-| present | block | differential, differential-hull, integral, linear, linear-hull | impossible-differential, boomerang-rectangle, differential-linear, key-recovery |
+| present | block | differential, differential-hull, impossible-differential, integral, linear, linear-hull | boomerang-rectangle, differential-linear, key-recovery |
 | prince | block | - | differential, linear, integral, impossible-differential, boomerang-rectangle, differential-linear, key-recovery |
 | piccolo | block | - | differential, linear, integral, impossible-differential, boomerang-rectangle, differential-linear, key-recovery |
-| rectangle | block | differential, linear | integral, impossible-differential, boomerang-rectangle, differential-linear, key-recovery |
+| rectangle | block | differential, impossible-differential, integral, linear | boomerang-rectangle, differential-linear, key-recovery |
 | simon | block | differential, differential-hull | linear, integral, impossible-differential, boomerang-rectangle, differential-linear, key-recovery |
 | skinny | block | differential, linear | integral, impossible-differential, boomerang-rectangle, differential-linear, key-recovery |
 | sm4 | block | differential, differential-hull | linear, integral, impossible-differential, boomerang-rectangle, differential-linear, key-recovery |
-| sparx | block | - | differential, linear, integral, impossible-differential, boomerang-rectangle, differential-linear, key-recovery |
+| sparx | block | differential | linear, integral, impossible-differential, boomerang-rectangle, differential-linear, key-recovery |
 | speck | block | differential | linear, integral, impossible-differential, boomerang-rectangle, differential-linear, key-recovery |
 | tea | block | - | differential, linear, integral, impossible-differential, boomerang-rectangle, differential-linear, key-recovery |
 | twine | block | differential, linear | integral, impossible-differential, boomerang-rectangle, differential-linear, key-recovery |
 | warp | block | - | differential, linear, integral, impossible-differential, boomerang-rectangle, differential-linear, key-recovery |
 | xtea | block | - | differential, linear, integral, impossible-differential, boomerang-rectangle, differential-linear, key-recovery |
 | alzette | component | - | differential, linear, integral, impossible-differential, boomerang-rectangle, differential-linear, key-recovery |
-| md5 | hash | - | differential, linear, integral, impossible-differential, boomerang-rectangle, differential-linear, key-recovery |
+| md5 | hash | hash-differential, message-modification | differential, linear, integral, impossible-differential, boomerang-rectangle, differential-linear, key-recovery |
 | photon | hash | - | differential, linear, integral, impossible-differential, boomerang-rectangle, differential-linear, key-recovery |
-| sha1 | hash | - | differential, linear, integral, impossible-differential, boomerang-rectangle, differential-linear, key-recovery |
+| sha1 | hash | hash-differential | differential, linear, integral, impossible-differential, boomerang-rectangle, differential-linear, key-recovery |
 | sha256 | hash | - | differential, linear, integral, impossible-differential, boomerang-rectangle, differential-linear, key-recovery |
 | sha3 | hash | - | differential, linear, integral, impossible-differential, boomerang-rectangle, differential-linear, key-recovery |
 | sha512 | hash | - | differential, linear, integral, impossible-differential, boomerang-rectangle, differential-linear, key-recovery |
-| sm3 | hash | - | differential, linear, integral, impossible-differential, boomerang-rectangle, differential-linear, key-recovery |
+| sm3 | hash | hash-differential | differential, linear, integral, impossible-differential, boomerang-rectangle, differential-linear, key-recovery |
 | gimli | permutation | - | differential, linear, integral, impossible-differential, boomerang-rectangle, differential-linear, key-recovery |
 | xoodoo | permutation | - | differential, linear, integral, impossible-differential, boomerang-rectangle, differential-linear, key-recovery |
 | chacha20 | stream | - | differential, linear, integral, impossible-differential, boomerang-rectangle, differential-linear, key-recovery |
@@ -63,10 +63,10 @@
 
 | 方法家族 | 有实现的算法数 | 目标算法数 | 缺口 |
 | --- | ---: | ---: | --- |
-| differential | 12 | 43 | 31 |
+| differential | 15 | 43 | 28 |
 | linear | 8 | 43 | 35 |
-| integral | 2 | 43 | 41 |
-| impossible-differential | 0 | 43 | 43 |
+| integral | 3 | 43 | 40 |
+| impossible-differential | 3 | 43 | 40 |
 | boomerang-rectangle | 0 | 43 | 43 |
 | differential-linear | 0 | 43 | 43 |
 | key-recovery | 0 | 43 | 43 |
@@ -87,12 +87,12 @@
 ### P0：没有它就只能做样板
 
 1. **通用算法 IR / 约束编译器**：`spn.py` 已覆盖 RECTANGLE/SKINNY/LED/MIDORI，`twine_trail.py`/`lblock_trail.py` 覆盖 GFN/Feistel，但 AES/ARX 仍各自为政；下一步应统一为 `算法描述 -> DDT/LAT/比特置换或 GF(2) 线性层 -> SAT/SMT/MILP/CP`。
-2. **积分 / 不可能差分 / 回旋镖 / 差分-线性搜索**：目前只有差分/线性/hull；这四类方法仍是文献里的主流新结果来源。
+2. **积分 / 不可能差分 / 回旋镖 / 差分-线性搜索**：已有 PRESENT/GIFT/RECTANGLE 的 division property 与 impossible 证明器，但覆盖仍窄；回旋镖/差分-线性仍为 0。
 3. **密钥恢复层**：已有 `attack-cost` 计算器，但还没有“区分器 -> 外围轮 -> 预猜测密钥 -> 密钥排序”的自动拼接。
 
 ### P1：决定研究吞吐
 
-4. **Hash 模差分 / 消息修改**：MD5/SHA-1/SM3 仍只有基准记录，没有可执行的碰撞路径搜索。
+4. **Hash 模差分 / 消息修改**：已有 MD5/SHA-1/SM3 全摘要差分采样和 MD5 单步消息修改，但完整碰撞路径、SHA-1/SM3 compression-level 修改仍未实现。
 5. **盲测发现 benchmark**：现有 safety game 能验证攻击，但缺少“隐藏答案、按轮数/数据/时间评分”的 suite。
 6. **并行任务队列**：长求解器任务仍同步阻塞；缺少队列、超时预算、失败重试。
 

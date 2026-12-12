@@ -9,7 +9,7 @@ $exe = Join-Path $root ".venv\Scripts\python.exe"
 $since = (Get-Date).AddYears(-2).ToString("yyyy-MM-dd")
 $out = Join-Path $root "docs\literature-auto-report.md"
 & $exe -m symagent literature-auto `
-    --sources "openalex,crossref,arxiv,eprint" `
+    --sources "crossref,arxiv,openalex,eprint" `
     --since $since `
     --max-queries 8 `
     --limit 8 `

@@ -32,7 +32,7 @@
 | 一：文献与方法论 | A–K 均有条目；307 篇；2024+ 135 篇；方法卡 26 张；教材/综述/教程 10 条 | I/J 类文献仍偏少；每类方法卡已达 2+ |
 | 二：算法与组件参数 | 43 个档案；按本轮口径完整 43、部分 0、缺失 0 | 字段已补齐；下一步是逐条与标准/实现做二次核验 |
 | 三：最佳攻击记录 | 188 条；143 条 verified；source 100% | distinguisher_rounds 120/142、balanced_bits 22/23（积分相关）、access_model 188/188、memory 49/188 |
-| 四：自动化建模与代码 | 56 个模板；参考实现/组件校验 43 个算法；分析类 12 个算法 | Hash 模差分、自动 MitM、自动密钥恢复、BCT/回旋镖、division property 未产品化 |
+| 四：自动化建模与代码 | 56 个模板；参考实现/组件校验 43 个算法；分析类 18 个算法 | Hash 完整碰撞路径、自动 MitM、自动密钥恢复、BCT/回旋镖未产品化 |
 
 > 详细逐项报告：`docs/teacher-kb-gaps.md`（由 `symagent teacher-audit` 生成）。
 
@@ -127,7 +127,7 @@
 - 参考实现/组件校验覆盖 43 个算法。
 - **能跑分析搜索的算法已扩到 12 个**：PRESENT、GIFT、AES、SKINNY、SM4、SIMON、SPECK、RECTANGLE、TWINE、LED、MIDORI、LBLOCK；方法为 differential/linear/differential-hull/linear-hull/sample/active-sbox。
 - 关键缺口：
-  - Hash 模差分/消息修改没有闭环；
+  - Hash 模差分/消息修改已有全摘要采样和 MD5 单步原语，但完整碰撞路径仍未闭环；
   - 自动 MitM/密钥恢复拼接没有闭环（只有单点成本估算）；
   - BCT/回旋镖、division property/monomial prediction 只有外部模板；
   - `analysis/` 按算法分文件，缺统一算法 IR/约束编译器；
@@ -149,14 +149,14 @@ symagent attack-cost --attack <id>                   # 攻击记录 → Data/Tim
 | 项 | 现状 | 缺口 |
 | --- | --- | --- |
 | 分析搜索 | 12/43 算法（PRESENT/GIFT/AES/SKINNY/SM4/SIMON/SPECK/RECTANGLE/TWINE/LED/MIDORI/LBLOCK） | 31 个算法只有参考实现/组件校验 |
-| 方法家族 | differential 12/43、linear 8/43、integral 2/43（经验） | impossible、boomerang、DL 均为 0 |
+| 方法家族 | differential 15/43、linear 8/43、integral 3/43、impossible 3/43 | boomerang、DL 仍为 0 |
 | 外部后端 | 5/17 可用（PySAT/OR-Tools/Z3/datasette/python） | zeroplus、CryptoMiniSat、Kissat、CaDiCaL、Sage 未接 |
 | 攻击成本 | 已支持差分/线性公式、实验记录、KB 攻击记录 | 积分/不可能差分/回旋镖公式、自动密钥排序未做 |
 | 记录一致性 | 188 条检查，0 条算术异常 | 变体名精确匹配 157/188，长尾需名字归一 |
 
 平台审计还发现并修正了 1 条 LEA-128 记录：原记录 `time_log2=128`（等于密钥空间），按 ACISP 2016 Table 1 改为 `time/data=124.79`、`memory=22`，并补 `distinguisher_rounds=13`。
 
-### 2.6 本轮算法扩展：5 → 12 个可分析算法
+### 2.6 本轮算法扩展：5 → 18 个可分析算法
 
 | 算法 | 新能力 | 模型位置 | 关键验证 |
 | --- | --- | --- | --- |
@@ -167,6 +167,11 @@ symagent attack-cost --attack <id>                   # 攻击记录 → Data/Tim
 | MIDORI-64 | differential + linear | `analysis/spn.py` + `analysis/spn_ciphers.py` | Shuffle + MixColumns 线性层逐位一致；支持最后 S-box-only 轮 |
 | TWINE-80/128 | differential + linear | `analysis/twine_trail.py` | nibble GFN、DDT/LAT、置换逐轮独立复核 |
 | LBlock-80 | differential + linear | `analysis/lblock_trail.py` | 8 个 S-box 的 DDT/LAT、Feistel XOR、32-bit 字旋转逐轮独立复核 |
+| LEA | differential（heuristic） | `analysis/arx_ciphers.py` | 精确 32-bit 模加概率；每轮输出独立复核 |
+| CHAM-128 | differential（heuristic） | `analysis/arx_ciphers.py` | 4 分支 GFN；奇偶轮旋转逐轮复核 |
+| SPARX | differential（heuristic） | `analysis/arx_ciphers.py` | 16-bit ARX box + L2/L4；每轮概率复核 |
+| MD5 | hash-diff + 单步消息修改 | `analysis/hash_diff.py` | compression trace 与 hashlib 对齐；单步目标可强制 |
+| SHA-1 / SM3 | hash-diff（empirical） | `analysis/hash_diff.py` | 全摘要 XOR 差分采样 |
 
 统一的 SPN 描述只要求：块大小、S 盒表、GF(2) 线性层（置换或函数）。因此 RECTANGLE/SKINNY/LED/MIDORI 共用同一套 CP-SAT 模型与验证器；TWINE 作为 GFN 单独建模。AES 的 8-bit S 盒不适合直接套 DDT-selector 模型，先实现 wide-trail 活跃字节下界，并在输出中明确 `kind=active-sbox`、`probability_log2=null`。
 

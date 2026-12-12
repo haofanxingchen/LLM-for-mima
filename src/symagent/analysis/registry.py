@@ -64,6 +64,54 @@ def methods() -> List[Dict[str, str]]:
             "description": "Empirical integral distinguisher evaluation for GIFT-64 with caller-specified active bits.",
         },
         {
+            "cipher": "present",
+            "method": "integral",
+            "engine": "division-property",
+            "objective": "balanced",
+            "status": "implemented",
+            "description": "Bit-based division-property search over PRESENT's 4-bit S-box and pLayer; reports output bits with no unit-vector division trail.",
+        },
+        {
+            "cipher": "gift",
+            "method": "integral",
+            "engine": "division-property",
+            "objective": "balanced",
+            "status": "implemented",
+            "description": "Bit-based division-property search over GIFT-64's 4-bit S-box and PermBits.",
+        },
+        {
+            "cipher": "rectangle",
+            "method": "integral",
+            "engine": "division-property",
+            "objective": "balanced",
+            "status": "implemented",
+            "description": "Bit-based division-property search over RECTANGLE's 4-bit S-box and ShiftRows.",
+        },
+        {
+            "cipher": "present",
+            "method": "impossible-differential",
+            "engine": "cpsat-proof",
+            "objective": "feasibility",
+            "status": "implemented",
+            "description": "Prove a fixed PRESENT input/output differential impossible via DDT/linear-layer CP-SAT infeasibility.",
+        },
+        {
+            "cipher": "gift",
+            "method": "impossible-differential",
+            "engine": "cpsat-proof",
+            "objective": "feasibility",
+            "status": "implemented",
+            "description": "Prove a fixed GIFT-64 input/output differential impossible via DDT/PermBits CP-SAT infeasibility.",
+        },
+        {
+            "cipher": "rectangle",
+            "method": "impossible-differential",
+            "engine": "cpsat-proof",
+            "objective": "feasibility",
+            "status": "implemented",
+            "description": "Prove a fixed RECTANGLE input/output differential impossible via DDT/ShiftRows CP-SAT infeasibility.",
+        },
+        {
             "cipher": "gift",
             "method": "differential",
             "engine": "cpsat",
@@ -200,6 +248,62 @@ def methods() -> List[Dict[str, str]]:
             "description": "LBlock-80 linear characteristic search over the 8 S-box LATs, Feistel XOR and word rotation.",
         },
         {
+            "cipher": "lea",
+            "method": "differential",
+            "engine": "arx-dp-beam",
+            "objective": "probability",
+            "status": "implemented-heuristic",
+            "description": "LEA differential trail beam search with exact 32-bit modular-addition probabilities.",
+        },
+        {
+            "cipher": "cham",
+            "method": "differential",
+            "engine": "arx-dp-beam",
+            "objective": "probability",
+            "status": "implemented-heuristic",
+            "description": "CHAM-128 differential trail beam search with exact 32-bit modular-addition probabilities.",
+        },
+        {
+            "cipher": "sparx",
+            "method": "differential",
+            "engine": "arx-dp-beam",
+            "objective": "probability",
+            "status": "implemented-heuristic",
+            "description": "SPARX differential trail beam search over 16-bit ARX boxes and L2/L4 linear layers.",
+        },
+        {
+            "cipher": "md5",
+            "method": "hash-differential",
+            "engine": "hashlib-sampling",
+            "objective": "empirical",
+            "status": "implemented-empirical",
+            "description": "Full-hash XOR-difference sampling for MD5; empirical baseline, not a compression-path collision search.",
+        },
+        {
+            "cipher": "md5",
+            "method": "message-modification",
+            "engine": "python-md5-trace",
+            "objective": "step-condition",
+            "status": "implemented",
+            "description": "MD5 single-step message-word solver over a pure-Python compression trace.",
+        },
+        {
+            "cipher": "sha1",
+            "method": "hash-differential",
+            "engine": "hashlib-sampling",
+            "objective": "empirical",
+            "status": "implemented-empirical",
+            "description": "Full-hash XOR-difference sampling for SHA-1; empirical baseline.",
+        },
+        {
+            "cipher": "sm3",
+            "method": "hash-differential",
+            "engine": "hashlib-sampling",
+            "objective": "empirical",
+            "status": "implemented-empirical",
+            "description": "Full-hash XOR-difference sampling for SM3; empirical baseline.",
+        },
+        {
             "cipher": "aes",
             "method": "differential",
             "engine": "cpsat-active",
@@ -319,6 +423,37 @@ def run_search(cipher: str, method: str, rounds: int, objective: str = "weight",
                 output_diff=_mask(kwargs.pop("output_diff", None)),
             )
         return result.as_dict()
+    if cipher in ("lea", "cham", "sparx") and method == "differential":
+        if engine not in ("auto", "arx-dp-beam", "beam"):
+            raise NotImplementedError(f"unsupported {cipher} ARX engine: {engine}")
+        from . import arx_ciphers
+
+        if cipher == "lea":
+            result = arx_ciphers.search_lea(
+                rounds,
+                beam_width=int(kwargs.pop("beam_width", 16)),
+                candidates=int(kwargs.pop("candidates", 5)),
+                seed=int(kwargs.pop("seed", 0)),
+            )
+        elif cipher == "cham":
+            result = arx_ciphers.search_cham(
+                rounds,
+                bits=int(kwargs.pop("bits", 32)),
+                beam_width=int(kwargs.pop("beam_width", 16)),
+                candidates=int(kwargs.pop("candidates", 6)),
+                seed=int(kwargs.pop("seed", 0)),
+            )
+        else:
+            variant = str(kwargs.pop("variant", "SPARX-64/128"))
+            words = 8 if "128" in variant.split("/")[0] else 4
+            result = arx_ciphers.search_sparx(
+                rounds,
+                words=words,
+                beam_width=int(kwargs.pop("beam_width", 12)),
+                candidates=int(kwargs.pop("candidates", 4)),
+                seed=int(kwargs.pop("seed", 0)),
+            )
+        return result.as_dict()
     if cipher == "aes" and method == "differential":
         if engine not in ("auto", "cpsat", "cp-sat", "ortools", "active", "cpsat-active"):
             raise NotImplementedError(f"unsupported AES active model engine: {engine}")
@@ -338,24 +473,64 @@ def run_search(cipher: str, method: str, rounds: int, objective: str = "weight",
             output_diff=_mask(kwargs.pop("output_diff", None)),
         )
         return result.as_dict()
-    if cipher in ("present", "gift") and method == "integral":
-        if engine not in ("auto", "empirical"):
-            raise NotImplementedError(f"unsupported integral engine: {engine}")
-        from . import integral_eval
+    if cipher in ("present", "gift", "rectangle") and method == "impossible-differential":
+        if engine not in ("auto", "cpsat", "cp-sat", "ortools", "cpsat-proof"):
+            raise NotImplementedError(f"unsupported impossible-differential engine: {engine}")
+        from . import impossible
 
-        active = kwargs.pop("active_bits", list(range(16)))
-        if isinstance(active, str):
-            active = integral_eval.parse_bits(active)
-        return integral_eval.evaluate(
-            cipher,
-            rounds,
-            active,
-            keys=int(kwargs.pop("keys", 2)),
-            bases=int(kwargs.pop("bases", 1)),
-            seed=int(kwargs.pop("seed", 0)),
-            max_active_bits=int(kwargs.pop("max_active_bits", 16)),
-            timeout=timeout,
+        def _mask(value):
+            if value in (None, ""):
+                return None
+            return int(value, 16) if isinstance(value, str) else int(value)
+
+        input_diff = _mask(kwargs.pop("input_diff", None))
+        output_diff = _mask(kwargs.pop("output_diff", None))
+        if input_diff is None or output_diff is None:
+            return impossible.search_single_bit(
+                cipher,
+                rounds,
+                max_pairs=int(kwargs.pop("max_pairs", 64)),
+                seed=int(kwargs.pop("seed", 0)),
+                timeout=min(float(timeout), 5.0),
+                workers=int(kwargs.pop("workers", 4)),
+            )
+        return impossible.check_for(
+            cipher, rounds, input_diff, output_diff,
+            timeout=timeout, workers=int(kwargs.pop("workers", 4)),
         ).as_dict()
+    if cipher in ("present", "gift", "rectangle") and method == "integral":
+        if engine in ("division", "division-property", "auto"):
+            from . import division, integral_eval
+
+            active = kwargs.pop("active_bits", list(range(16)))
+            if isinstance(active, str):
+                active = integral_eval.parse_bits(active)
+            bits = kwargs.pop("bits", None)
+            if isinstance(bits, str):
+                bits = integral_eval.parse_bits(bits)
+            return division.search_for(
+                cipher, rounds, active,
+                timeout=timeout,
+                workers=int(kwargs.pop("workers", 4)),
+                bits=bits,
+            ).as_dict()
+        if engine == "empirical" and cipher in ("present", "gift"):
+            from . import integral_eval
+
+            active = kwargs.pop("active_bits", list(range(16)))
+            if isinstance(active, str):
+                active = integral_eval.parse_bits(active)
+            return integral_eval.evaluate(
+                cipher,
+                rounds,
+                active,
+                keys=int(kwargs.pop("keys", 2)),
+                bases=int(kwargs.pop("bases", 1)),
+                seed=int(kwargs.pop("seed", 0)),
+                max_active_bits=int(kwargs.pop("max_active_bits", 16)),
+                timeout=timeout,
+            ).as_dict()
+        raise NotImplementedError(f"unsupported integral engine: {engine}")
     if cipher == "present" and method == "differential":
         if engine == "auto" and (kwargs.get("input_diff") or kwargs.get("output_diff")):
             engine = "cpsat"

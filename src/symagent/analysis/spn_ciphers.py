@@ -9,10 +9,24 @@ from __future__ import annotations
 from typing import Any, Dict, Optional
 
 from . import spn
+from .gift_diff import P_TABLE_LSB as _GIFT_FORWARD
+from ..ciphers import gift as _gift
 from ..ciphers import led as _led
 from ..ciphers import midori as _midori
+from ..ciphers import present as _present
 from ..ciphers import rectangle as _rectangle
 from ..ciphers import skinny as _skinny
+
+
+def _inverse_perm(forward: tuple[int, ...]) -> tuple[int, ...]:
+    inverse = [0] * len(forward)
+    for i, j in enumerate(forward):
+        inverse[j] = i
+    return tuple(inverse)
+
+
+def _present_forward() -> tuple[int, ...]:
+    return tuple(63 - _present.P_TABLE[63 - i] for i in range(64))
 
 
 def _rectangle_groups() -> tuple[tuple[int, ...], ...]:
@@ -53,6 +67,22 @@ def _skinny_linear(value: int) -> int:
         out |= cell << (4 * (15 - i))
     return out
 
+
+PRESENT = spn.SpnSpec(
+    name="PRESENT",
+    block_bits=64,
+    sbox=tuple(_present.SBOX),
+    sbox_bits=4,
+    perm=_inverse_perm(_present_forward()),
+)
+
+GIFT = spn.SpnSpec(
+    name="GIFT-64",
+    block_bits=64,
+    sbox=tuple(_gift.SBOX),
+    sbox_bits=4,
+    perm=_inverse_perm(tuple(_GIFT_FORWARD)),
+)
 
 SKINNY64 = spn.SpnSpec(
     name="SKINNY-64",
@@ -105,6 +135,12 @@ SPECS = {
     "skinny": SKINNY64,
     "led": LED,
     "midori": MIDORI,
+}
+
+DIVISION_SPECS = {
+    "present": PRESENT,
+    "gift": GIFT,
+    "rectangle": RECTANGLE,
 }
 
 

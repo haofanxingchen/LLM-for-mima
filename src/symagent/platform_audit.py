@@ -196,9 +196,10 @@ def to_markdown(report: Dict[str, Any]) -> str:
         "",
         f"- 算法档案 {c['ciphers']} 个；有分析搜索能力的 **{c['analysis_ciphers']} 个**，"
         f"只能做参考实现/组件校验的 **{c['no_analysis']} 个**。",
-        "- 已实现搜索：differential / linear / differential-hull / linear-hull / sample；"
-        "本轮新增 AES active-byte 下界、RECTANGLE/SKINNY/LED/MIDORI 的通用 SPN、"
-        "TWINE GFN 与 LBlock Feistel 模型。",
+        "- 已实现搜索：differential / linear / hull / sample / integral / division-property / "
+        "impossible-differential / hash-differential / message-modification；"
+        "本轮新增通用 SPN、TWINE/LBlock、AES active-byte、LEA/CHAM/SPARX ARX、"
+        "PRESENT/GIFT/RECTANGLE 的 division property 与不可能差分、MD5 单步消息修改。",
         f"- 方法家族覆盖："
         + "、".join(f"{k} {cover.get(k, 0)}/{c['ciphers']}" for k in report["targets"]),
         f"- 平台层：{c['tools']} 个 agent 工具、{c['contracts']} 类声明契约、"
@@ -248,13 +249,14 @@ def to_markdown(report: Dict[str, Any]) -> str:
         "1. **通用算法 IR / 约束编译器**：`spn.py` 已覆盖 RECTANGLE/SKINNY/LED/MIDORI，"
         "`twine_trail.py`/`lblock_trail.py` 覆盖 GFN/Feistel，但 AES/ARX 仍各自为政；"
         "下一步应统一为 `算法描述 -> DDT/LAT/比特置换或 GF(2) 线性层 -> SAT/SMT/MILP/CP`。",
-        "2. **积分 / 不可能差分 / 回旋镖 / 差分-线性搜索**：目前只有差分/线性/hull；"
-        "这四类方法仍是文献里的主流新结果来源。",
+        "2. **积分 / 不可能差分 / 回旋镖 / 差分-线性搜索**：已有 PRESENT/GIFT/RECTANGLE "
+        "的 division property 与 impossible 证明器，但覆盖仍窄；回旋镖/差分-线性仍为 0。",
         "3. **密钥恢复层**：已有 `attack-cost` 计算器，但还没有“区分器 -> 外围轮 -> 预猜测密钥 -> 密钥排序”的自动拼接。",
         "",
         "### P1：决定研究吞吐",
         "",
-        "4. **Hash 模差分 / 消息修改**：MD5/SHA-1/SM3 仍只有基准记录，没有可执行的碰撞路径搜索。",
+        "4. **Hash 模差分 / 消息修改**：已有 MD5/SHA-1/SM3 全摘要差分采样和 MD5 单步消息修改，"
+        "但完整碰撞路径、SHA-1/SM3 compression-level 修改仍未实现。",
         "5. **盲测发现 benchmark**：现有 safety game 能验证攻击，但缺少“隐藏答案、按轮数/数据/时间评分”的 suite。",
         "6. **并行任务队列**：长求解器任务仍同步阻塞；缺少队列、超时预算、失败重试。",
         "",

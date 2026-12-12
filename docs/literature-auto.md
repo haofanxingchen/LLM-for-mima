@@ -16,7 +16,7 @@ chcp 65001
 symagent literature-auto --plan
 
 # 完整一轮：检索 → 去重 → 启发式分类 → auto.yaml → ingest
-symagent literature-auto --sources openalex,crossref,arxiv,eprint --out docs/literature-auto-report.md
+symagent literature-auto --sources crossref,arxiv,openalex,eprint --out docs/literature-auto-report.md
 
 # 只演练，不写 YAML / 不 ingest
 symagent literature-auto --dry-run --sources openalex,crossref
@@ -60,8 +60,9 @@ symagent literature-auto --promote-existing
 | LLM / neural / agent | `4-K` 或 `4-F` |
 | 其余对称密码 | `1.1-K` |
 
-只有 `confidence >= 0.55` 且通过 crypto 过滤的草稿才会进入 `auto.yaml`；
-低置信度条目继续留在 inbox，等待人工/agent 复核。
+分类置信度按标题/摘要加权：标题命中权重 2，摘要命中权重 1；输出 `confidence_band`
+（high/medium/low）和 `needs_review`。只有 `confidence >= 0.55` 且通过 crypto 过滤的草稿
+才会进入 `auto.yaml`；低置信度条目继续留在 inbox，等待人工/agent 复核。
 
 ## 4. 自动更新后的状态
 
@@ -94,7 +95,7 @@ powershell -ExecutionPolicy Bypass -File scripts\install_literature_task.ps1 -Ti
 ```text
 scripts\literature_auto.ps1
   -> symagent literature-auto
-     --sources openalex,crossref,arxiv,eprint
+     --sources crossref,arxiv,openalex,eprint
      --since <两年前>-01-01
      --out docs\literature-auto-report.md
 ```
@@ -122,14 +123,15 @@ symagent loop --limit 20 --run-pilots 1 --literature
 单独运行：
 
 ```powershell
-symagent literature-auto --sources openalex,crossref,arxiv --out docs\literature-auto-report.md
+symagent literature-auto --sources crossref,arxiv,openalex --out docs\literature-auto-report.md
 ```
 
 ## 6. 失败与去重
 
+- 默认源顺序：`crossref, arxiv, openalex, eprint`，把更稳定的 Crossref/arXiv 放在前面。
 - 每个源独立 try/except；某个源 403/限流不会阻塞其他源，错误写入 `update.errors`。
 - HTTP GET 带 3 次重试（429/5xx，指数退避），但不会绕过 Cloudflare/Anubis 等人工验证页。
-- 去重键：slug、URL、规范化标题；已有权威条目优先，重复草稿会被安全丢弃。
+- 去重键：slug、规范化 URL（http→https、去尾斜杠）、规范化标题（去标点/HTML）；已有权威条目优先。
 - 默认只把**本轮新增**的高置信度草稿移入 `auto.yaml`，避免第一次运行把旧 inbox 全部改分类。
 - 每轮报告写入：
   - `data/literature_auto/last.json`

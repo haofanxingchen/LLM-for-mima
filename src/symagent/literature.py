@@ -72,7 +72,17 @@ def _slugify(text: str, limit: int = 60) -> str:
 
 
 def _norm_title(title: str) -> str:
-    return re.sub(r"\s+", " ", title or "").strip().lower()
+    text = (title or "").lower()
+    text = re.sub(r"<[^>]+>", " ", text)
+    text = re.sub(r"[^0-9a-z\u4e00-\u9fff]+", " ", text)
+    return " ".join(text.split())
+
+
+def _norm_url(url: str) -> str:
+    text = (url or "").strip().lower().rstrip("/")
+    if text.startswith("http://"):
+        text = "https://" + text[len("http://"):]
+    return text
 
 
 def _load_papers(path: Path) -> List[Dict[str, Any]]:
@@ -103,7 +113,7 @@ def _existing_index() -> Tuple[set, set, set]:
             if p.get("slug"):
                 slugs.add(str(p["slug"]))
             if p.get("url"):
-                urls.add(str(p["url"]))
+                urls.add(_norm_url(str(p["url"])))
             if p.get("title"):
                 titles.add(_norm_title(str(p["title"])))
     return slugs, urls, titles
@@ -303,7 +313,7 @@ def add_paper(
         candidate = f"{base_slug}-{n}"
         n += 1
 
-    if url and url in urls:
+    if url and _norm_url(url) in urls:
         raise ValueError(f"paper with this URL already exists: {url}")
     if _norm_title(title) in titles:
         raise ValueError(f"paper with this title already exists: {title}")
@@ -848,14 +858,15 @@ def _append_drafts(path: Path, entries: List[Dict[str, Any]], dry_run: bool = Fa
     for entry in entries:
         slug = str(entry.get("slug") or "")
         url = str(entry.get("url") or "")
+        norm_url = _norm_url(url)
         title = _norm_title(str(entry.get("title") or ""))
-        if (slug and slug in slugs) or (url and url in urls) or (title and title in titles):
+        if (slug and slug in slugs) or (norm_url and norm_url in urls) or (title and title in titles):
             continue
         papers.append(entry)
         if slug:
             slugs.add(slug)
-        if url:
-            urls.add(url)
+        if norm_url:
+            urls.add(norm_url)
         if title:
             titles.add(title)
         added += 1
@@ -885,7 +896,7 @@ def prune_draft_duplicates(dry_run: bool = False) -> Dict[str, Any]:
             if paper.get("slug"):
                 authoritative_slugs.add(str(paper["slug"]))
             if paper.get("url"):
-                authoritative_urls.add(str(paper["url"]))
+                authoritative_urls.add(_norm_url(str(paper["url"])))
             if paper.get("title"):
                 authoritative_titles.add(_norm_title(str(paper["title"])))
 
@@ -899,7 +910,7 @@ def prune_draft_duplicates(dry_run: bool = False) -> Dict[str, Any]:
         removed: List[str] = []
         for paper in papers:
             slug = str(paper.get("slug") or "")
-            url = str(paper.get("url") or "")
+            url = _norm_url(str(paper.get("url") or ""))
             title = _norm_title(str(paper.get("title") or ""))
             duplicate = (
                 (slug and slug in seen_slugs)

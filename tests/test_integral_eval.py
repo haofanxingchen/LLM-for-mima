@@ -28,7 +28,8 @@ def test_present_7r_16th_order_rightmost_bit_is_balanced():
 
 
 def test_integral_registry_integration():
-    data = run_search("present", "integral", 5, active_bits=list(range(4)), keys=2, bases=1)
+    data = run_search("present", "integral", 5, engine="empirical",
+                      active_bits=list(range(4)), keys=2, bases=1)
     assert data["status"] == "empirical"
     assert data["kind"] == "integral-empirical"
     assert data["balanced_bits_count"] >= 1
