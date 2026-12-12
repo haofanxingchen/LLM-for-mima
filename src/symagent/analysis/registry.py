@@ -48,6 +48,22 @@ def methods() -> List[Dict[str, str]]:
             "description": "Linear characteristic search using the LAT and pLayer; CP-SAT with independent correlation verification.",
         },
         {
+            "cipher": "present",
+            "method": "integral",
+            "engine": "empirical",
+            "objective": "balanced",
+            "status": "implemented-empirical",
+            "description": "Empirical integral distinguisher evaluation with caller-specified active bits; validates the 5-round 4th-order and 7-round 16th-order PRESENT properties.",
+        },
+        {
+            "cipher": "gift",
+            "method": "integral",
+            "engine": "empirical",
+            "objective": "balanced",
+            "status": "implemented-empirical",
+            "description": "Empirical integral distinguisher evaluation for GIFT-64 with caller-specified active bits.",
+        },
+        {
             "cipher": "gift",
             "method": "differential",
             "engine": "cpsat",
@@ -322,6 +338,24 @@ def run_search(cipher: str, method: str, rounds: int, objective: str = "weight",
             output_diff=_mask(kwargs.pop("output_diff", None)),
         )
         return result.as_dict()
+    if cipher in ("present", "gift") and method == "integral":
+        if engine not in ("auto", "empirical"):
+            raise NotImplementedError(f"unsupported integral engine: {engine}")
+        from . import integral_eval
+
+        active = kwargs.pop("active_bits", list(range(16)))
+        if isinstance(active, str):
+            active = integral_eval.parse_bits(active)
+        return integral_eval.evaluate(
+            cipher,
+            rounds,
+            active,
+            keys=int(kwargs.pop("keys", 2)),
+            bases=int(kwargs.pop("bases", 1)),
+            seed=int(kwargs.pop("seed", 0)),
+            max_active_bits=int(kwargs.pop("max_active_bits", 16)),
+            timeout=timeout,
+        ).as_dict()
     if cipher == "present" and method == "differential":
         if engine == "auto" and (kwargs.get("input_diff") or kwargs.get("output_diff")):
             engine = "cpsat"

@@ -367,6 +367,23 @@ def run_pilot(conn, hypothesis: Dict[str, Any], timeout: float = 60.0) -> Dict[s
     }
 
 
+def run_literature_cycle(conn, sources: str = "openalex,crossref,arxiv,eprint",
+                         max_queries: int = 8,
+                         out: Optional[str] = "docs/literature-auto-report.md") -> Dict[str, Any]:
+    """Run one gap-driven literature cycle without letting network errors stop research."""
+    try:
+        from . import literature_auto
+
+        return literature_auto.auto_cycle(
+            conn,
+            sources=sources,
+            max_queries=max_queries,
+            out=out,
+        )
+    except Exception as exc:  # network / API / YAML errors must not abort the loop
+        return {"error": str(exc)}
+
+
 def run_loop(
     since: str = "2025-01-01",
     limit: int = 20,
@@ -377,8 +394,18 @@ def run_loop(
     fallback: bool = True,
     hybrid: bool = False,
     run_approved: int = 0,
+    literature: bool = False,
+    literature_sources: str = "openalex,crossref,arxiv,eprint",
+    literature_max_queries: int = 8,
 ) -> Dict[str, Any]:
     conn = init_db()
+    literature_report = None
+    if literature:
+        literature_report = run_literature_cycle(
+            conn,
+            sources=literature_sources,
+            max_queries=literature_max_queries,
+        )
     hypotheses = explore.generate(conn, since=since, limit=limit)
     stored = _load()
     for h in hypotheses:
@@ -423,18 +450,28 @@ def run_loop(
 
         approved_result = plans_mod.run_approved(conn, limit=run_approved, timeout=timeout)
 
-    lines = [
+    lines = []
+    if literature_report:
+        lines.extend([
+            "## 文献自动更新",
+            "",
+            f"- error: {literature_report.get('error')}" if literature_report.get("error")
+            else f"- 新增/提升：{((literature_report.get('promotion') or {}).get('promoted', 0))} 条",
+            "",
+        ])
+    lines.extend([
         "# 自主探索循环日志",
         "",
         f"- time: `{dt.datetime.now().isoformat(timespec='seconds')}`",
         f"- since: `{since}`",
         f"- hypotheses: {len(hypotheses)}",
+        f"- literature: {bool(literature_report)}",
         f"- pilots_run: {len(ran)}",
         f"- fallback_run: {bool(fallback_result)}",
         "",
         "| 状态 | 分数 | 假设 | 风险 | 结果 |",
         "| --- | ---: | --- | --- | --- |",
-    ]
+    ])
     for h in hypotheses:
         r = h.get("pilot_result") or {}
         best = r.get("best") or {}
@@ -500,4 +537,5 @@ def run_loop(
         "fallback": fallback_result,
         "llm_plan": llm_plan,
         "approved": approved_result,
+        "literature": literature_report,
     }

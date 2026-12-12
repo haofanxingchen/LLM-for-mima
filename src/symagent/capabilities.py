@@ -41,6 +41,12 @@ CAPABILITIES: List[Dict[str, Any]] = [
         "direct_pilot": True,
     },
     {
+        "cipher": "present", "method": "integral", "engine": "empirical",
+        "kind": "integral-empirical", "fixed_endpoints": True,
+        "verifier": "integral_eval.evaluate", "status": "implemented-empirical",
+        "direct_pilot": False,
+    },
+    {
         "cipher": "present", "method": "differential-hull", "engine": "cpsat",
         "kind": "hull-lower-bound", "fixed_endpoints": True,
         "verifier": "present_hull.estimate", "status": "implemented",
@@ -63,6 +69,12 @@ CAPABILITIES: List[Dict[str, Any]] = [
         "kind": "characteristic", "fixed_endpoints": False,
         "verifier": "gift_linear.verify_trail", "status": "implemented",
         "direct_pilot": True,
+    },
+    {
+        "cipher": "gift", "method": "integral", "engine": "empirical",
+        "kind": "integral-empirical", "fixed_endpoints": True,
+        "verifier": "integral_eval.evaluate", "status": "implemented-empirical",
+        "direct_pilot": False,
     },
     {
         "cipher": "gift", "method": "differential-hull", "engine": "cpsat",

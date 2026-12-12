@@ -112,6 +112,16 @@ Unregister-ScheduledTask -TaskName "SymAgent Literature Auto" -Confirm:$false
 如果不使用计划任务，也可以把它放进现有的自治循环：
 
 ```powershell
+# 每一轮 loop 开始前先更新文献，再生成假设/跑 pilot
+symagent loop --limit 20 --run-pilots 1 --literature
+
+# 后台 worker 同样支持
+.\scripts\autonomy_worker.ps1 -Hours 5 -IntervalMinutes 30 -Literature
+```
+
+单独运行：
+
+```powershell
 symagent literature-auto --sources openalex,crossref,arxiv --out docs\literature-auto-report.md
 ```
 

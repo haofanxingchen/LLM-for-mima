@@ -149,7 +149,7 @@ symagent attack-cost --attack <id>                   # 攻击记录 → Data/Tim
 | 项 | 现状 | 缺口 |
 | --- | --- | --- |
 | 分析搜索 | 12/43 算法（PRESENT/GIFT/AES/SKINNY/SM4/SIMON/SPECK/RECTANGLE/TWINE/LED/MIDORI/LBLOCK） | 31 个算法只有参考实现/组件校验 |
-| 方法家族 | differential 12/43、linear 8/43 | integral、impossible、boomerang、DL 均为 0 |
+| 方法家族 | differential 12/43、linear 8/43、integral 2/43（经验） | impossible、boomerang、DL 均为 0 |
 | 外部后端 | 5/17 可用（PySAT/OR-Tools/Z3/datasette/python） | zeroplus、CryptoMiniSat、Kissat、CaDiCaL、Sage 未接 |
 | 攻击成本 | 已支持差分/线性公式、实验记录、KB 攻击记录 | 积分/不可能差分/回旋镖公式、自动密钥排序未做 |
 | 记录一致性 | 188 条检查，0 条算术异常 | 变体名精确匹配 157/188，长尾需名字归一 |
@@ -181,6 +181,7 @@ symagent attack-cost --attack <id>                   # 攻击记录 → Data/Tim
 5. 刷新 SQLite，报告写入 `data/literature_auto/last.json` 与 `docs/literature-auto-report.md`。
 
 默认不会把旧 inbox 一次性全部重分类；需要时用 `--promote-existing`。`status: auto` 明确不是 `verified`。
+也可以接入自治循环：`symagent loop --limit 20 --run-pilots 1 --literature`，每轮先生成/提升文献，再生成假设和跑 pilot。
 
 定时运行：
 

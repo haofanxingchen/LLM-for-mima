@@ -12,7 +12,8 @@
 | 只有参考实现/组件校验 | 31 |
 | differential 覆盖 | 12/43 |
 | linear 覆盖 | 8/43 |
-| integral / impossible / boomerang / DL / key-recovery | 0/43 |
+| integral 覆盖 | **2/43**（PRESENT/GIFT 经验评估） |
+| impossible / boomerang / DL / key-recovery | 0/43 |
 
 12 个可分析算法：
 
@@ -74,6 +75,15 @@ aes, gift, lblock, led, midori, present, rectangle, simon, skinny, sm4, speck, t
   - 5 轮：26 个
 - 输出明确标记 `kind=active-sbox`、`probability_log2=null`，不能写成差分概率。
 
+### 3.5 积分经验评估（PRESENT / GIFT）
+
+- 调用方给定活跃输入位集合，枚举 `2^k` 个明文，跨多个随机密钥/基值取“平衡位交集”。
+- 已验证 PRESENT：
+  - 5 轮、4 阶（低 4 位活跃）：rightmost bit 零和；
+  - 7 轮、16 阶（低 16 位活跃）：rightmost bit 零和。
+- GIFT-64 5 轮、低 16 位活跃：64 个输出位在 4 次试验中全部平衡（经验）。
+- 这是**经验评估**，不是 division-property 证明；输出标记 `kind=integral-empirical`。
+
 ## 4. 复现命令
 
 ```powershell
@@ -86,6 +96,7 @@ symagent search --cipher skinny --method linear --rounds 5
 symagent search --cipher twine --method differential --rounds 6
 symagent search --cipher lblock --method differential --rounds 5
 symagent search --cipher aes --method differential --rounds 4 --engine cpsat-active
+symagent integral-eval --cipher present --rounds 7 --active-bits 0-15 --keys 2
 
 # 走完整实验流水线（搜索 → 独立复核 → 入库）
 symagent discover --cipher rectangle --method differential --max-rounds 4

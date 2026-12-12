@@ -1,12 +1,12 @@
 # 平台能力与缺口审计
 
-> 生成时间：2026-12-12T18:08:15。本报告从 live capability registry 派生，不是功能宣传；`analysis` 只统计真正能跑的搜索方法（不含 vector/component 校验）。
+> 生成时间：2026-12-12T18:28:21。本报告从 live capability registry 派生，不是功能宣传；`analysis` 只统计真正能跑的搜索方法（不含 vector/component 校验）。
 
 ## 0. 结论
 
 - 算法档案 43 个；有分析搜索能力的 **12 个**，只能做参考实现/组件校验的 **31 个**。
 - 已实现搜索：differential / linear / differential-hull / linear-hull / sample；本轮新增 AES active-byte 下界、RECTANGLE/SKINNY/LED/MIDORI 的通用 SPN、TWINE GFN 与 LBlock Feistel 模型。
-- 方法家族覆盖：differential 12/43、linear 8/43、integral 0/43、impossible-differential 0/43、boomerang-rectangle 0/43、differential-linear 0/43、key-recovery 0/43
+- 方法家族覆盖：differential 12/43、linear 8/43、integral 2/43、impossible-differential 0/43、boomerang-rectangle 0/43、differential-linear 0/43、key-recovery 0/43
 - 平台层：45 个 agent 工具、6 类声明契约、5/17 个外部后端可用、32 个 Web 页面。
 
 **判断：知识库已较完整，求解层已从 5 个算法扩到 12 个，但仍集中在 differential/linear；真正限制平台产出新攻击/新区分器的是积分/不可能/回旋镖、Hash 模差分和自动密钥恢复层。**
@@ -24,13 +24,13 @@
 | craft | block | - | differential, linear, integral, impossible-differential, boomerang-rectangle, differential-linear, key-recovery |
 | camellia | block | - | differential, linear, integral, impossible-differential, boomerang-rectangle, differential-linear, key-recovery |
 | des | block | - | differential, linear, integral, impossible-differential, boomerang-rectangle, differential-linear, key-recovery |
-| gift | block | differential, differential-hull, linear, linear-hull, sample | integral, impossible-differential, boomerang-rectangle, differential-linear, key-recovery |
+| gift | block | differential, differential-hull, integral, linear, linear-hull, sample | impossible-differential, boomerang-rectangle, differential-linear, key-recovery |
 | hight | block | - | differential, linear, integral, impossible-differential, boomerang-rectangle, differential-linear, key-recovery |
 | lblock | block | differential, linear | integral, impossible-differential, boomerang-rectangle, differential-linear, key-recovery |
 | lea | block | - | differential, linear, integral, impossible-differential, boomerang-rectangle, differential-linear, key-recovery |
 | led | block | differential, linear | integral, impossible-differential, boomerang-rectangle, differential-linear, key-recovery |
 | midori | block | differential, linear | integral, impossible-differential, boomerang-rectangle, differential-linear, key-recovery |
-| present | block | differential, differential-hull, linear, linear-hull | integral, impossible-differential, boomerang-rectangle, differential-linear, key-recovery |
+| present | block | differential, differential-hull, integral, linear, linear-hull | impossible-differential, boomerang-rectangle, differential-linear, key-recovery |
 | prince | block | - | differential, linear, integral, impossible-differential, boomerang-rectangle, differential-linear, key-recovery |
 | piccolo | block | - | differential, linear, integral, impossible-differential, boomerang-rectangle, differential-linear, key-recovery |
 | rectangle | block | differential, linear | integral, impossible-differential, boomerang-rectangle, differential-linear, key-recovery |
@@ -65,7 +65,7 @@
 | --- | ---: | ---: | --- |
 | differential | 12 | 43 | 31 |
 | linear | 8 | 43 | 35 |
-| integral | 0 | 43 | 43 |
+| integral | 2 | 43 | 41 |
 | impossible-differential | 0 | 43 | 43 |
 | boomerang-rectangle | 0 | 43 | 43 |
 | differential-linear | 0 | 43 | 43 |

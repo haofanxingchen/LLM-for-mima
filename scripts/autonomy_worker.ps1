@@ -13,7 +13,8 @@ param(
     [int]$Limit = 20,
     [double]$Timeout = 90,
     [switch]$Hybrid,
-    [switch]$RunApproved
+    [switch]$RunApproved,
+    [switch]$Literature
 )
 
 chcp 65001 > $null
@@ -40,6 +41,7 @@ while ((Get-Date) -lt $deadline) {
         $loopArgs = @("loop", "--limit", "$Limit", "--run-pilots", "1", "--timeout", "$Timeout")
         if ($Hybrid) { $loopArgs += "--hybrid" }
         if ($RunApproved) { $loopArgs += @("--run-approved", "1") }
+        if ($Literature) { $loopArgs += "--literature" }
         & $exe @loopArgs 2>&1 | Tee-Object -FilePath $log -Append
     } catch {
         "[$stamp] error: $_" | Add-Content -Path $log

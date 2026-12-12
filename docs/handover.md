@@ -162,7 +162,8 @@ symagent kb-candidates --reject <id> --reason "..."
 - **老师四子库审计**：`src/symagent/teacher_audit.py` + `symagent teacher-audit`，生成 `docs/teacher-kb-gaps.md`（当前 43 complete / 0 partial / 0 missing）。
 - **平台能力审计**：`src/symagent/platform_audit.py` + `symagent platform-gaps`，生成 `docs/platform-gaps.md`（12/43 有分析搜索、5/17 后端可用、188 条攻击记录算术一致性 0 异常）。
 - **攻击成本估算**：`src/symagent/attack.py` + `symagent attack-cost`，支持差分/线性公式、实验记录、KB 攻击记录三种入口；明确记录假设与 `data_bound`/`no_gain`/`better_than_bruteforce` 结论。
-- **文献自动更新**：`src/symagent/literature_auto.py` + `symagent literature-auto`，从 DB 缺口生成查询，调用 OpenAlex/Crossref/arXiv/ePrint，启发式分到 A–K 并写入 `kb/literature/auto.yaml`；`scripts/install_literature_task.ps1` 注册每日计划任务。
+- **文献自动更新**：`src/symagent/literature_auto.py` + `symagent literature-auto`，从 DB 缺口生成查询，调用 OpenAlex/Crossref/arXiv/ePrint，启发式分到 A–K 并写入 `kb/literature/auto.yaml`；`scripts/install_literature_task.ps1` 注册每日计划任务；`symagent loop --literature` 在自治循环开始前自动更新。
+- **积分经验评估**：`src/symagent/analysis/integral_eval.py` + `symagent integral-eval`，PRESENT/GIFT 枚举活跃位集合，跨密钥/基值取平衡位交集；验证 PRESENT 5 轮 4 阶与 7 轮 16 阶 rightmost-bit 零和。
 - **KB 补全**：新增 5 本教材/教程、8 篇 LLM/自动密码分析文献、8 个代码模板；补齐 PRESENT/GIFT/SKINNY/SIMON/SPECK/RECTANGLE/TWINE/LEA/TEA/XTEA/HIGHT/CHAM 的 spec 字段。
 - **测试**：新增 `tests/test_distinguisher.py`、`tests/test_method_cards.py`、`tests/test_teacher_audit.py`；全量 `pytest` 通过。
 
@@ -553,7 +554,8 @@ chcp 65001
 .\scripts\dev.ps1 update --limit 10 --ingest
 .\scripts\dev.ps1 update --source all --query "GIFT differential cryptanalysis" --dry-run
 .\scripts\dev.ps1 literature-auto --plan
-.\scripts\dev.ps1 literature-auto --sources openalex,crossref,arxiv --out docs\literature-auto.md
+.\scripts\dev.ps1 literature-auto --sources openalex,crossref,arxiv --out docs\literature-auto-report.md
+.\scripts\dev.ps1 integral-eval --cipher present --rounds 7 --active-bits 0-15 --keys 2
 .\scripts\install_literature_task.ps1   # 注册每日 03:30 自动更新
 .\scripts\dev.ps1 literature-backfill --start-year 2024 --end-year 2026 --prune --ingest
 .\scripts\dev.ps1 coverage --out docs/kb-coverage.md
@@ -572,7 +574,7 @@ chcp 65001
 .\scripts\dev.ps1 attack-cost --attack <id>
 .\scripts\dev.ps1 attack-cost --cipher present --probability-log2 -62 --key-bits 80 --block-bits 64 --guessed-key-bits 4 --distinguisher-rounds 14
 # 手动 worker 可选；默认不后台跑
-.\scripts\autonomy_worker.ps1 -Hours 5 -IntervalMinutes 30
+.\scripts\autonomy_worker.ps1 -Hours 5 -IntervalMinutes 30 -Literature
 .\scripts\dev.ps1 llm
 .\scripts\dev.ps1 llm --test
 .\scripts\dev.ps1 usage

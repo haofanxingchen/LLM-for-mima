@@ -4,6 +4,27 @@ from symagent import autonomy, explore, plans
 from symagent.db import init_db
 
 
+def test_run_literature_cycle_handles_errors(monkeypatch):
+    from symagent import literature_auto
+
+    monkeypatch.setattr(
+        literature_auto, "auto_cycle",
+        lambda *args, **kwargs: (_ for _ in ()).throw(RuntimeError("offline")),
+    )
+    report = autonomy.run_literature_cycle(None)
+    assert report["error"] == "offline"
+
+
+def test_run_literature_cycle_success(monkeypatch):
+    from symagent import literature_auto
+
+    monkeypatch.setattr(
+        literature_auto, "auto_cycle",
+        lambda *args, **kwargs: {"promotion": {"promoted": 2}},
+    )
+    assert autonomy.run_literature_cycle(None)["promotion"]["promoted"] == 2
+
+
 def test_serialize_hypothesis():
     idea = explore.Idea("differential-clustering", "Clustering", "block", "differential", ("SPN",), "differential", "desc", ("clustering",))
     target = explore.Target("gift", "GIFT-64", "SPN", ("gift",))

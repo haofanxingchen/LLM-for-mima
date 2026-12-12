@@ -714,6 +714,9 @@ def cmd_loop(args: argparse.Namespace) -> int:
         fallback=not args.no_fallback,
         hybrid=args.hybrid,
         run_approved=args.run_approved,
+        literature=args.literature,
+        literature_sources=args.literature_sources,
+        literature_max_queries=args.literature_max_queries,
     )
     print(json.dumps(report, ensure_ascii=False, indent=2))
     return 0
@@ -1786,6 +1789,38 @@ def _print_search(result: Dict[str, Any]) -> None:
         print(f"  round {entry['round']}: in={source} out={after} active={active}")
 
 
+def cmd_integral_eval(args: argparse.Namespace) -> int:
+    from .analysis import integral_eval
+
+    try:
+        bits = integral_eval.parse_bits(args.active_bits)
+        result = integral_eval.evaluate(
+            args.cipher,
+            args.rounds,
+            bits,
+            keys=args.keys,
+            bases=args.bases,
+            seed=args.seed,
+            max_active_bits=args.max_active_bits,
+            timeout=args.timeout,
+        ).as_dict()
+    except Exception as exc:
+        print(f"integral eval failed: {exc}")
+        return 2
+    if args.json:
+        print(json.dumps(result, ensure_ascii=False, indent=2))
+    else:
+        print(f"算法: {result['cipher']}  轮数: {result['rounds']}  "
+              f"活跃位: {len(result['active_bits'])}  Data: 2^{result['data_log2']}")
+        print(f"状态: {result['status']}  trials={result['trials']}  "
+              f"用时: {result['solve_seconds']}s")
+        print(f"平衡位: {result['balanced_bits_count']}  mask={result['balanced_mask']}")
+        print(f"位列表: {result['balanced_bits']}")
+        if result.get("message"):
+            print(f"说明: {result['message']}")
+    return 0
+
+
 def cmd_search(args: argparse.Namespace) -> int:
     result = run_search(
         args.cipher,
@@ -2483,6 +2518,10 @@ def build_parser() -> argparse.ArgumentParser:
     lp.add_argument("--no-fallback", action="store_true", help="没有可跑 direct pilot 时不做轮换实验")
     lp.add_argument("--hybrid", action="store_true", help="用当前 LLM 对 needs_model/proxy_only 做下一轮规划")
     lp.add_argument("--run-approved", type=int, default=0, help="本轮最多执行 N 个已审批计划")
+    lp.add_argument("--literature", action="store_true",
+                    help="循环开始前先跑一轮 gap-driven 文献自动更新")
+    lp.add_argument("--literature-sources", default="openalex,crossref,arxiv,eprint")
+    lp.add_argument("--literature-max-queries", type=int, default=8)
     lp.set_defaults(func=cmd_loop)
 
     gp = sub.add_parser("gpu", help="检查 GPU / PyTorch CUDA 可用性")
@@ -2865,6 +2904,18 @@ def build_parser() -> argparse.ArgumentParser:
     s.add_argument("--output-diff", default=None, help="固定输出差分，十六进制；自动切 CP-SAT")
     s.add_argument("--json", action="store_true")
     s.set_defaults(func=cmd_search)
+
+    ie = sub.add_parser("integral-eval", help="经验积分区分器评估（PRESENT/GIFT）")
+    ie.add_argument("--cipher", default="present", choices=["present", "gift"])
+    ie.add_argument("--rounds", type=int, default=7)
+    ie.add_argument("--active-bits", default="0-15", help="活跃输入位，例如 0-15 或 0,1,2,3")
+    ie.add_argument("--keys", type=int, default=2, help="随机密钥数")
+    ie.add_argument("--bases", type=int, default=1, help="每个密钥的随机基值数")
+    ie.add_argument("--seed", type=int, default=0)
+    ie.add_argument("--max-active-bits", type=int, default=16)
+    ie.add_argument("--timeout", type=float, default=120.0)
+    ie.add_argument("--json", action="store_true")
+    ie.set_defaults(func=cmd_integral_eval)
 
     cmp = sub.add_parser("compare", help="SAT 与 CP-SAT 交叉验证（PRESENT）")
     cmp.add_argument("--cipher", default="present")
