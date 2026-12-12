@@ -41,7 +41,7 @@ agent-eval: all 13/13（offline 8/8 + live 4/4 + blind 1/1；DeepSeek deepseek-c
 agent-ablation: 10 任务 × 3 次：baseline 22/30、dump 21/30、pack 27/30、pack+memory 27/30、pack+memory+contract 30/30
 agent-eval blind: 1/1 pass（5.5k tokens，仅游戏工具）
 game: controller 独立进程；GIFT-64 4 轮差分已知特征 estimate=2^-11.55, lower=2^-12.43, won；支持 PRESENT/SPECK、TKR、IND-CPA
-latest experiment: #114 present-differential-stat-...（3 轮 IC2 2^32 立方经验搜索，6 keys 无共同零位）；#110 为 Bel-T-256 2 轮 IC1/IC2 复现，#109 为 WARP-mpt gap grid
+latest experiment: #114 present-differential-stat-...（PRESENT 统计复核）；#113 为 PRESENT 差分搜索，#112 为 PRESENT 统计复核，#111 为 Bel-T-256 3 轮经验搜索，#110 为 Bel-T-256 2 轮复现
 ```
 
 一键查看：
