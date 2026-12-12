@@ -109,6 +109,54 @@ CONTRACTS: Dict[str, Dict[str, Any]] = {
         "required_evidence": ["independent_verification", "experiment_bundle"],
         "optional_evidence": ["benchmark_comparison", "reproduction_check", "llm_review"],
     },
+    "recovery-plan": {
+        "claim_type": "recovery-plan",
+        "label": "密钥恢复成本规划",
+        "allowed": [
+            "从差分 trail 推导的活跃恢复 S 盒、猜测密钥位数与 Data/Time/Memory 估算",
+            "保守假设下的暴力搜索差距",
+            "作为后续攻击实验的规划输入",
+        ],
+        "forbidden": [
+            "声称已经执行密钥恢复或恢复出密钥",
+            "把规划成本写成实测攻击时间",
+            "忽略 key schedule 共享却声称精确",
+        ],
+        "required_evidence": ["independent_verification", "experiment_bundle"],
+        "optional_evidence": ["benchmark_comparison", "reproduction_check", "llm_review"],
+    },
+    "boomerang-characteristic": {
+        "claim_type": "boomerang-characteristic",
+        "label": "Boomerang 特征估计",
+        "allowed": [
+            "上下两条差分 trail 及共享中间差",
+            "p²q² 特征级估计与数据复杂度",
+            "作为 quartet 采样的候选",
+        ],
+        "forbidden": [
+            "把特征估计写成已采样的 quartet 概率",
+            "声称已证明 switching property",
+            "声称完整密钥恢复",
+        ],
+        "required_evidence": ["independent_verification", "experiment_bundle"],
+        "optional_evidence": ["benchmark_comparison", "reproduction_check", "llm_review"],
+    },
+    "differential-linear-characteristic": {
+        "claim_type": "differential-linear-characteristic",
+        "label": "差分-线性特征估计",
+        "allowed": [
+            "上部差分概率 p、下部线性相关 c 与共享中间掩码",
+            "p·c 特征级估计与数据复杂度",
+            "作为 DL 采样的候选",
+        ],
+        "forbidden": [
+            "把 p·c 估计写成已采样相关系数",
+            "声称已证明独立性/切换假设",
+            "声称完整密钥恢复",
+        ],
+        "required_evidence": ["independent_verification", "experiment_bundle"],
+        "optional_evidence": ["benchmark_comparison", "reproduction_check", "llm_review"],
+    },
     "generic": {
         "claim_type": "generic",
         "label": "通用实验",
@@ -145,8 +193,9 @@ def contract_for(method: str, cipher: Optional[str] = None,
                  capability_kind: Optional[str] = None) -> Dict[str, Any]:
     method = str(method or "").lower()
     kind = str(capability_kind or "").lower()
-    if kind == "active-sbox":
-        key = "active-sbox"
+    if kind in ("active-sbox", "recovery-plan", "boomerang-characteristic",
+                "differential-linear-characteristic"):
+        key = kind
     elif "hull" in method or kind == "hull-lower-bound":
         key = "hull-lower-bound"
     elif method == "sample" or kind == "monte-carlo":

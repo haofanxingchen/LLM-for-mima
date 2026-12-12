@@ -26,6 +26,9 @@
 | `hull-lower-bound` | `method=*hull` | 固定端点下界、trail 数、gap | 写成完整 hull、密钥恢复、首次/新颖 |
 | `monte-carlo` | `method=sample` | 样本数/seed 下的估计、与解析值偏差 | 写成精确概率、密钥恢复 |
 | `active-sbox` | `kind=active-sbox`（AES wide-trail） | 最小活跃 S 盒/字节下界、逐轮活跃位置、分支数检查 | 写成具体差分/线性概率、密钥恢复 |
+| `recovery-plan` | `kind=recovery-plan` | 活跃恢复 S 盒、猜测位数、Data/Time/Memory 估算 | 声称已执行密钥恢复 |
+| `boomerang-characteristic` | `kind=boomerang-characteristic` | 上下 trail、共享中间差、p²q² 估计 | 写成已采样 quartet 概率/已证明 switching |
+| `differential-linear-characteristic` | `kind=differential-linear-characteristic` | 差分 p + 线性 c、共享中间掩码、p·c 估计 | 写成已采样 DL 相关系数 |
 | `generic` | 其它/compare | 已记录观察、基准对比 | 超出证据范围的结论 |
 
 ## 3. 检查项
