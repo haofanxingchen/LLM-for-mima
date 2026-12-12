@@ -248,6 +248,22 @@ def methods() -> List[Dict[str, str]]:
             "description": "LBlock-80 linear characteristic search over the 8 S-box LATs, Feistel XOR and word rotation.",
         },
         {
+            "cipher": "warp",
+            "method": "differential",
+            "engine": "cpsat",
+            "objective": "weight|active",
+            "status": "implemented",
+            "description": "WARP-128 differential characteristic search over its 32-nibble GFN, DDT and nibble permutation.",
+        },
+        {
+            "cipher": "warp",
+            "method": "linear",
+            "engine": "cpsat",
+            "objective": "weight|active",
+            "status": "implemented",
+            "description": "WARP-128 linear characteristic search over its 32-nibble GFN, LAT and nibble permutation.",
+        },
+        {
             "cipher": "lea",
             "method": "differential",
             "engine": "arx-dp-beam",
@@ -383,6 +399,37 @@ def run_search(cipher: str, method: str, rounds: int, objective: str = "weight",
             )
         else:
             result = twine_trail.search(
+                rounds,
+                objective=objective,
+                timeout=timeout,
+                workers=int(kwargs.pop("workers", 8)),
+                verbose=int(kwargs.pop("verbose", 0)),
+                input_diff=_mask(kwargs.pop("input_diff", None)),
+                output_diff=_mask(kwargs.pop("output_diff", None)),
+            )
+        return result.as_dict()
+    if cipher == "warp" and method in ("differential", "linear"):
+        if engine not in ("auto", "cpsat", "cp-sat", "ortools"):
+            raise NotImplementedError(f"unsupported WARP engine: {engine}")
+        from . import warp_trail
+
+        def _mask(value):
+            if value in (None, ""):
+                return None
+            return int(value, 16) if isinstance(value, str) else int(value)
+
+        if method == "linear":
+            result = warp_trail.search_linear(
+                rounds,
+                objective=objective,
+                timeout=timeout,
+                workers=int(kwargs.pop("workers", 8)),
+                verbose=int(kwargs.pop("verbose", 0)),
+                input_mask=_mask(kwargs.pop("input_mask", kwargs.pop("input_diff", None))),
+                output_mask=_mask(kwargs.pop("output_mask", kwargs.pop("output_diff", None))),
+            )
+        else:
+            result = warp_trail.search(
                 rounds,
                 objective=objective,
                 timeout=timeout,

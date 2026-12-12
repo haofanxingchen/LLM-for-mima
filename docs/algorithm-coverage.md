@@ -8,10 +8,10 @@
 | 指标 | 当前 |
 | --- | ---: |
 | 算法档案 | 43 |
-| 有分析搜索 | **18** |
-| 只有参考实现/组件校验 | 25 |
-| differential 覆盖 | 15/43（含 LEA/CHAM/SPARX beam） |
-| linear 覆盖 | 8/43 |
+| 有分析搜索 | **19** |
+| 只有参考实现/组件校验 | 24 |
+| differential 覆盖 | 16/43（含 LEA/CHAM/SPARX beam） |
+| linear 覆盖 | 9/43 |
 | integral 覆盖 | **3/43**（PRESENT/GIFT/RECTANGLE division property） |
 | impossible-differential | **3/43**（PRESENT/GIFT/RECTANGLE 证明器） |
 | Hash 差分 | MD5/SHA-1/SM3 全摘要采样 |
@@ -22,7 +22,7 @@
 ```text
 aes, cham, gift, lblock, lea, led, md5, midori,
 present, rectangle, sha1, simon, skinny, sm3, sm4,
-sparx, speck, twine
+sparx, speck, twine, warp
 ```
 
 其中 MD5/SHA-1/SM3 目前只有全摘要差分采样；MD5 另有单步消息修改原语。
@@ -43,6 +43,7 @@ sparx, speck, twine
 | MIDORI-64 | ✅ CP-SAT | ✅ CP-SAT | - | - | - | `spn` + `spn_ciphers`，最后 S-box-only 轮支持 |
 | TWINE-80/128 | ✅ CP-SAT | ✅ CP-SAT | - | - | - | `twine_trail`，nibble GFN/DDT/LAT 复核 |
 | LBlock-80 | ✅ CP-SAT | ✅ CP-SAT | - | - | - | `lblock_trail`，8 个 S-box/Feistel/字旋转复核 |
+| WARP-128 | ✅ CP-SAT | ✅ CP-SAT | - | - | - | `warp_trail`，32-nibble GFN/DDT/LAT/置换复核 |
 | LEA | ✅ ARX beam | - | - | - | - | `arx_ciphers`，32-bit 模加概率精确复核 |
 | CHAM-128 | ✅ ARX beam | - | - | - | - | `arx_ciphers`，4 分支 GFN + 模加概率 |
 | SPARX | ✅ ARX beam | - | - | - | - | `arx_ciphers`，16-bit ARX box + L2/L4 |
@@ -127,6 +128,12 @@ sparx, speck, twine
   - `hash-modify`：纯 Python MD5 compression trace + 单步消息词求解，可强制某一步的 `b` 状态。
 - 边界：这不是完整碰撞路径搜索，也没有 SHA-1/SM3 的 compression-level 消息修改；目前是可复现的基线/原语。
 
+### 3.10 WARP
+
+- `analysis/warp_trail.py`：32-nibble type-2 GFN，`odd ^= S(even)` + 32-nibble permutation。
+- 差分/线性均支持；1 轮最优匹配 DDT/LAT，2 轮 trail 独立复核。
+- 与 TWINE 共用 GFN 建模思路，但状态和置换不同。
+
 ## 4. 复现命令
 
 ```powershell
@@ -145,6 +152,7 @@ symagent impossible-check --cipher present --rounds 3 --search-single-bit
 symagent search --cipher lea --method differential --rounds 3
 symagent search --cipher cham --method differential --rounds 3
 symagent search --cipher sparx --method differential --rounds 3
+symagent search --cipher warp --method differential --rounds 3
 symagent hash-diff --algorithm md5 --message 00 --diff 00 --samples 100
 
 # 走完整实验流水线（搜索 → 独立复核 → 入库）
@@ -161,6 +169,6 @@ symagent platform-gaps --out docs/platform-gaps.md
 - 所有新模型都是**特征/下界搜索**，不是密钥恢复，也不是完整 differential/hull 概率。
 - `verified` 表示平台独立复核了结构、DDT/LAT 和线性层，不等于复现了论文中的完整攻击。
 - AES 只覆盖 active-byte 下界；完整 8-bit DDT 特征搜索仍未实现。
-- 剩余 25 个算法里，Piccolo/CLEFIA/WARP 等 Feistel、Trivium/Grain/ZUC 等流密码、以及完整 Hash 碰撞路径仍需专用模型。
+- 剩余 24 个算法里，Piccolo/CLEFIA 等 Feistel、Trivium/Grain/ZUC 等流密码、以及完整 Hash 碰撞路径仍需专用模型。
 - 当前 Hash 只做到全摘要差分采样与 MD5 单步消息修改；SHA-1/SM3 的 compression-level 修改仍未实现。
 - division property 目前只支持 bit permutation 线性层（PRESENT/GIFT/RECTANGLE）；SKINNY/LED/MIDORI 的 XOR/MDS 层需要通用 BDP 编码。
