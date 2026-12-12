@@ -259,6 +259,121 @@ def modify_sha1_word(block: bytes, step: int, target_a: int,
 
 
 # ---------------------------------------------------------------------------
+# SHA-256 compression trace and single-step word solver
+# ---------------------------------------------------------------------------
+
+SHA256_IV = (
+    0x6A09E667, 0xBB67AE85, 0x3C6EF372, 0xA54FF53A,
+    0x510E527F, 0x9B05688C, 0x1F83D9AB, 0x5BE0CD19,
+)
+SHA256_K = [
+    0x428A2F98, 0x71374491, 0xB5C0FBCF, 0xE9B5DBA5, 0x3956C25B, 0x59F111F1,
+    0x923F82A4, 0xAB1C5ED5, 0xD807AA98, 0x12835B01, 0x243185BE, 0x550C7DC3,
+    0x72BE5D74, 0x80DEB1FE, 0x9BDC06A7, 0xC19BF174, 0xE49B69C1, 0xEFBE4786,
+    0x0FC19DC6, 0x240CA1CC, 0x2DE92C6F, 0x4A7484AA, 0x5CB0A9DC, 0x76F988DA,
+    0x983E5152, 0xA831C66D, 0xB00327C8, 0xBF597FC7, 0xC6E00BF3, 0xD5A79147,
+    0x06CA6351, 0x14292967, 0x27B70A85, 0x2E1B2138, 0x4D2C6DFC, 0x53380D13,
+    0x650A7354, 0x766A0ABB, 0x81C2C92E, 0x92722C85, 0xA2BFE8A1, 0xA81A664B,
+    0xC24B8B70, 0xC76C51A3, 0xD192E819, 0xD6990624, 0xF40E3585, 0x106AA070,
+    0x19A4C116, 0x1E376C08, 0x2748774C, 0x34B0BCB5, 0x391C0CB3, 0x4ED8AA4A,
+    0x5B9CCA4F, 0x682E6FF3, 0x748F82EE, 0x78A5636F, 0x84C87814, 0x8CC70208,
+    0x90BEFFFA, 0xA4506CEB, 0xBEF9A3F7, 0xC67178F2,
+]
+
+
+def _sha256_sigma0(x: int) -> int:
+    return _ror(x, 2) ^ _ror(x, 13) ^ _ror(x, 22)
+
+
+def _sha256_sigma1(x: int) -> int:
+    return _ror(x, 6) ^ _ror(x, 11) ^ _ror(x, 25)
+
+
+def _sha256_lsigma0(x: int) -> int:
+    return _ror(x, 7) ^ _ror(x, 18) ^ (x >> 3)
+
+
+def _sha256_lsigma1(x: int) -> int:
+    return _ror(x, 17) ^ _ror(x, 19) ^ (x >> 10)
+
+
+def sha256_schedule(block: bytes) -> List[int]:
+    if len(block) != 64:
+        raise ValueError("SHA-256 block must be 64 bytes")
+    w = list(struct.unpack(">16I", block))
+    for t in range(16, 64):
+        w.append((_sha256_lsigma1(w[t - 2]) + w[t - 7] +
+                  _sha256_lsigma0(w[t - 15]) + w[t - 16]) & MASK32)
+    return w
+
+
+def sha256_trace(block: bytes, state: Sequence[int] = SHA256_IV) -> List[Tuple[int, ...]]:
+    w = sha256_schedule(block)
+    a, b, c, d, e, f, g, h = state
+    trace = []
+    for t in range(64):
+        t1 = (h + _sha256_sigma1(e) + ((e & f) ^ ((~e & MASK32) & g)) +
+              SHA256_K[t] + w[t]) & MASK32
+        t2 = (_sha256_sigma0(a) + ((a & b) ^ (a & c) ^ (b & c))) & MASK32
+        h, g, f, e, d, c, b, a = g, f, e, (d + t1) & MASK32, c, b, a, (t1 + t2) & MASK32
+        trace.append((a, b, c, d, e, f, g, h))
+    return trace
+
+
+def sha256_compress(block: bytes, state: Sequence[int] = SHA256_IV) -> Tuple[int, ...]:
+    final = sha256_trace(block, state)[-1]
+    return tuple((x + y) & MASK32 for x, y in zip(final, state))
+
+
+def _sha256_pad(data: bytes) -> bytes:
+    bit_len = (len(data) * 8) & 0xFFFFFFFFFFFFFFFF
+    data = data + b"\x80"
+    while len(data) % 64 != 56:
+        data += b"\x00"
+    return data + struct.pack(">Q", bit_len)
+
+
+def sha256_digest(data: bytes) -> str:
+    state = SHA256_IV
+    padded = _sha256_pad(data)
+    for offset in range(0, len(padded), 64):
+        state = sha256_compress(padded[offset:offset + 64], state)
+    return b"".join(struct.pack(">I", word) for word in state).hex()
+
+
+def modify_sha256_word(block: bytes, step: int, target_e: int,
+                       state: Sequence[int] = SHA256_IV) -> Dict[str, Any]:
+    if not 0 <= step < 64:
+        raise ValueError("step must be in 0..63")
+    if len(block) != 64:
+        raise ValueError("SHA-256 block must be 64 bytes")
+    w = sha256_schedule(block)
+    a, b, c, d, e, f, g, h = state
+    for t in range(step):
+        t1 = (h + _sha256_sigma1(e) + ((e & f) ^ ((~e & MASK32) & g)) +
+              SHA256_K[t] + w[t]) & MASK32
+        t2 = (_sha256_sigma0(a) + ((a & b) ^ (a & c) ^ (b & c))) & MASK32
+        h, g, f, e, d, c, b, a = g, f, e, (d + t1) & MASK32, c, b, a, (t1 + t2) & MASK32
+    t1_target = (target_e - d) & MASK32
+    w[step] = (t1_target - h - _sha256_sigma1(e) -
+               ((e & f) ^ ((~e & MASK32) & g)) - SHA256_K[step]) & MASK32
+    if step < 16:
+        new_block = struct.pack(">16I", *w[:16])
+    else:
+        new_block = block
+    trace = sha256_trace(new_block, state) if step < 16 else sha256_trace(block, state)
+    return {
+        "ok": trace[step][4] == (target_e & MASK32),
+        "word_index": step,
+        "word_value": f"{w[step]:08x}",
+        "target_e": f"{target_e & MASK32:08x}",
+        "actual_e": f"{trace[step][4]:08x}",
+        "block_hex": new_block.hex(),
+        "direct_message_word": step < 16,
+    }
+
+
+# ---------------------------------------------------------------------------
 # SM3 compression trace
 # ---------------------------------------------------------------------------
 

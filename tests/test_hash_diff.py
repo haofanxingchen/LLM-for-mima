@@ -22,6 +22,19 @@ def test_sha1_and_sm3_compression_match_hashlib():
         assert hash_diff.sm3_digest(message) == hashlib.new("sm3", message).hexdigest()
 
 
+def test_sha256_compression_matches_hashlib():
+    for message in (b"", b"abc", b"The quick brown fox jumps over the lazy dog"):
+        assert hash_diff.sha256_digest(message) == hashlib.sha256(message).hexdigest()
+
+
+def test_sha256_single_step_modification():
+    block = bytes(64)
+    target = 0x12345678
+    result = hash_diff.modify_sha256_word(block, 0, target)
+    assert result["ok"]
+    assert result["actual_e"] == f"{target:08x}"
+
+
 def test_sha1_single_step_modification():
     block = bytes(64)
     target = 0x12345678

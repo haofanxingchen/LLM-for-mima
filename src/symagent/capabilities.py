@@ -359,6 +359,12 @@ CAPABILITIES: List[Dict[str, Any]] = [
         "direct_pilot": False,
     },
     {
+        "cipher": "sha256", "method": "message-modification", "engine": "python-sha256-trace",
+        "kind": "message-modification", "fixed_endpoints": True,
+        "verifier": "hash_diff.modify_sha256_word", "status": "implemented",
+        "direct_pilot": False,
+    },
+    {
         "cipher": "sha1", "method": "message-modification", "engine": "python-sha1-trace",
         "kind": "message-modification", "fixed_endpoints": True,
         "verifier": "hash_diff.modify_sha1_word", "status": "implemented",

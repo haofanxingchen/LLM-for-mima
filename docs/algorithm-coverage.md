@@ -8,8 +8,8 @@
 | 指标 | 当前 |
 | --- | ---: |
 | 算法档案 | 43 |
-| 有分析搜索 | **24** |
-| 只有参考实现/组件校验 | 19 |
+| 有分析搜索 | **25** |
+| 只有参考实现/组件校验 | 18 |
 | differential 覆盖 | 21/43（含 DES/Ascon/PRINCE/CRAFT/Piccolo/LEA/CHAM/SPARX） |
 | linear 覆盖 | 9/43 |
 | integral 覆盖 | **3/43**（PRESENT/GIFT/RECTANGLE division property） |
@@ -17,18 +17,18 @@
 | boomerang | **3/43**（PRESENT/GIFT/RECTANGLE 特征估计） |
 | differential-linear | **3/43**（PRESENT/GIFT/RECTANGLE 特征估计） |
 | key-recovery | **3/43**（PRESENT/GIFT/RECTANGLE 成本规划） |
-| Hash 差分 | MD5/SHA-1/SM3 全摘要采样 |
+| Hash 差分 | MD5/SHA-1/SHA-256/SM3 全摘要采样 |
 | 消息修改 | MD5 单步原语 |
 
 23 个可分析算法：
 
 ```text
 aes, ascon, cham, craft, des, gift, lblock, lea, led, md5, midori,
-piccolo, present, prince, rectangle, sha1, simon, skinny, sm3, sm4,
+piccolo, present, prince, rectangle, sha1, sha256, simon, skinny, sm3, sm4,
 sparx, speck, twine, warp
 ```
 
-其中 MD5/SHA-1/SM3 目前只有全摘要差分采样；MD5 另有单步消息修改原语。
+其中 MD5/SHA-1/SHA-256/SM3 有全摘要差分采样；MD5/SHA-1/SHA-256 另有单步消息修改原语。
 
 ## 2. 算法矩阵
 
@@ -56,8 +56,9 @@ sparx, speck, twine, warp
 | CHAM-128 | ✅ ARX beam | - | - | - | - | `arx_ciphers`，4 分支 GFN + 模加概率 |
 | SPARX | ✅ ARX beam | - | - | - | - | `arx_ciphers`，16-bit ARX box + L2/L4 |
 | MD5 | hash-diff | - | - | - | - | `hash_diff`，全摘要采样 + 单步消息修改 |
-| SHA-1 | hash-diff | - | - | - | - | `hash_diff`，全摘要采样 |
-| SM3 | hash-diff | - | - | - | - | `hash_diff`，全摘要采样 |
+| SHA-1 | hash-diff | - | - | - | - | `hash_diff`，全摘要采样 + 单步消息修改 |
+| SHA-256 | hash-diff | - | - | - | - | `hash_diff`，全摘要采样 + 单步消息修改 |
+| SM3 | hash-diff | - | - | - | - | `hash_diff`，全摘要采样 + compression trace |
 
 ## 3. 新增模型的验证点
 
@@ -129,13 +130,13 @@ sparx, speck, twine, warp
 - SPARX：16-bit ARX box（Speck 型）+ L2/L4 线性层。
 - 所有 trail 都独立重算每轮概率与状态。
 
-### 3.9 Hash：MD5 / SHA-1 / SM3
+### 3.9 Hash：MD5 / SHA-1 / SHA-256 / SM3
 
 - `analysis/hash_diff.py`：
-  - `hash-diff`：全摘要 XOR 差分采样（MD5/SHA-1/SM3），输出高频输出差与目标命中率；
-  - `hash-modify`：纯 Python MD5/SHA-1 compression trace + 单步消息词求解；MD5 强制 `b`，SHA-1 强制 `a`；
+  - `hash-diff`：全摘要 XOR 差分采样（MD5/SHA-1/SHA-256/SM3），输出高频输出差与目标命中率；
+  - `hash-modify`：纯 Python MD5/SHA-1/SHA-256 compression trace + 单步消息词求解；MD5 强制 `b`，SHA-1 强制 `a`，SHA-256 强制 `e`；
   - SM3 compression trace 也已实现并与 `hashlib` 对齐，但暂未提供单步消息修改。
-- 边界：这不是完整碰撞路径搜索；SHA-1/SM3 的完整 compression-level 消息修改仍未闭环。
+- 边界：这不是完整碰撞路径搜索；SHA-1/SHA-256/SM3 的完整多步 message modification 仍未闭环。
 
 ### 3.10 WARP
 
@@ -251,5 +252,5 @@ symagent platform-gaps --out docs/platform-gaps.md
 - `verified` 表示平台独立复核了结构、DDT/LAT 和线性层，不等于复现了论文中的完整攻击。
 - AES 只覆盖 active-byte 下界；完整 8-bit DDT 特征搜索仍未实现。
 - 剩余 19 个算法里，CLEFIA 等 Feistel、Trivium/Grain/ZUC 等流密码、以及完整 Hash 碰撞路径仍需专用模型。
-- 当前 Hash 只做到全摘要差分采样与 MD5 单步消息修改；SHA-1/SM3 的 compression-level 修改仍未实现。
+- 当前 Hash 做到全摘要差分采样与 MD5/SHA-1/SHA-256 单步消息修改；SM3 的 compression-level 修改仍未实现。
 - division property 目前只支持 bit permutation 线性层（PRESENT/GIFT/RECTANGLE）；SKINNY/LED/MIDORI 的 XOR/MDS 层需要通用 BDP 编码。
