@@ -36,8 +36,7 @@ DISTINGUISHER_TYPES = (
     "neural-differential", "neural-integral", "rotational",
     "improbable-differential",
 )
-BALANCED_TYPES = ("integral", "integral-ic1", "integral-ic2",
-                  "statistical-saturation", "zero-sum")
+BALANCED_TYPES = ("integral", "integral-ic1", "integral-ic2")
 
 
 def _has_key(spec: Dict[str, Any], *needles: str) -> bool:
@@ -408,7 +407,7 @@ def to_markdown(report: Dict[str, Any]) -> str:
     bal_value = atk["fields"]["balanced_relevant_filled"]
     bal_total = atk["fields"]["balanced_expected"]
     lines.append(f"| distinguisher_rounds（相关攻击） | {dist_value} | {dist_total} | {_pct(dist_value, dist_total)} |")
-    lines.append(f"| balanced_bits（积分/零和相关） | {bal_value} | {bal_total} | {_pct(bal_value, bal_total)} |")
+    lines.append(f"| balanced_bits（积分相关） | {bal_value} | {bal_total} | {_pct(bal_value, bal_total)} |")
     lines.extend([
         "",
         "> `distinguisher_rounds` 与 `balanced_bits` 的分母只统计“确实应该有该字段”的攻击类型；"
@@ -417,7 +416,7 @@ def to_markdown(report: Dict[str, Any]) -> str:
         "**主要缺口：**",
         "",
         f"- `distinguisher_rounds` 相关记录 {dist_value}/{dist_total}；其余仍需逐篇读原文补“区分器轮数”。",
-        f"- `balanced_bits` 相关记录 {bal_value}/{bal_total}；积分/零和记录仍有一半左右没有平衡比特数。",
+        f"- `balanced_bits` 积分相关记录 {bal_value}/{bal_total}；剩余 {bal_total - bal_value} 条需读论文表格（当前主要是 HIGHT 29 轮）。",
         "- `access_model` 已按攻击家族补默认模型；具体论文若使用不同模型，仍需逐条覆盖。",
         "- Time/Data/Memory 覆盖不均，尤其是 Memory 和 Data。",
         "- 建议先补老师点名算法（AES/PRESENT/GIFT/SKINNY/SIMON/SPECK/SM4）的 2024–2026 记录，"

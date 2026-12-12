@@ -31,7 +31,7 @@
 | --- | --- | --- |
 | 一：文献与方法论 | A–K 均有条目；306 篇；2024+ 134 篇；方法卡 26 张；教材/综述/教程 10 条 | I/J 类文献仍偏少；每类方法卡已达 2+ |
 | 二：算法与组件参数 | 43 个档案；按本轮口径完整 43、部分 0、缺失 0 | 字段已补齐；下一步是逐条与标准/实现做二次核验 |
-| 三：最佳攻击记录 | 188 条；143 条 verified；source 100% | distinguisher_rounds 118/142、balanced_bits 21/29、access_model 188/188、memory 46/188 |
+| 三：最佳攻击记录 | 188 条；143 条 verified；source 100% | distinguisher_rounds 118/142、balanced_bits 22/23（积分相关）、access_model 188/188、memory 46/188 |
 | 四：自动化建模与代码 | 56 个模板；参考实现/组件校验 43 个算法；分析类仅 5 个算法 | Hash 模差分、自动 MitM、自动密钥恢复、BCT/回旋镖、division property 未产品化 |
 
 > 详细逐项报告：`docs/teacher-kb-gaps.md`（由 `symagent teacher-audit` 生成）。
@@ -104,7 +104,7 @@
 | --- | ---: | ---: |
 | verified | 143/188 | 76.1% |
 | distinguisher_rounds（相关攻击） | 118/142 | 83.1% |
-| balanced_bits（积分/零和相关） | 21/29 | 72.4% |
+| balanced_bits（积分相关） | 22/23 | 95.7% |
 | access_model | 188/188 | 100% |
 | time_log2 | 132/188 | 70.2% |
 | data_log2 | 109/188 | 58.0% |
@@ -116,7 +116,7 @@
 
 - `source_slug` 100% 是很好的基础；问题在“同一篇论文里的关键字段没有被结构化”。
 - `distinguisher_rounds` 已从 41 条提升到 118 条（相关攻击 118/142，83.1%），但仍有 24 条只有 `rounds_broken`，需要逐条读原文补“区分器轮数”。
-- `balanced_bits` 已从 9 条提升到 21 条（积分/零和相关 21/29，72.4%）；剩余 8 条需要读论文表格。
+- `balanced_bits` 已从 9 条提升到 22 条（积分相关 22/23，95.7%）；仅剩 HIGHT 29 轮 1 条需要读论文表格。
 - `access_model` 已按攻击家族补齐到 188/188；具体论文若使用不同模型，仍应逐条覆盖。
 - 建议新增字段：`source_quote`（原文定位）、`claim_type`（record/estimate/reproduction）、`distinguisher`（类型/输入/输出/概率/平衡位）、`verification`（独立复核/统计复核）、`confidence`。
 - 建议对 2024–2026 的 AES/PRESENT/GIFT/SKINNY/SIMON/SPECK/SM4 记录先做 20–30 条“带原文定位”的深度补录，而不是全库平均用力。

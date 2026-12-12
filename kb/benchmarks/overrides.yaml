@@ -480,3 +480,7 @@ overrides:
   - match: {cipher_slug: warp, variant: WARP, attack_type: differential, rounds_broken: 41, source_slug: eprint-2022-997}
     set: {memory_log2: 0}
     reason: "paper: full-round WARP related-key differential key recovery, memory negligible (log2 0 = one unit)"
+
+  - match: {cipher_slug: sm4, variant: SM4, attack_type: integral, source_slug: eskandari2018integral}
+    set: {balanced_bits: 32, data_log2: 126}
+    reason: "SAC 2018 Table 4: 12-round SM4 integral distinguisher, 126 active bits, 32 balanced bits"
