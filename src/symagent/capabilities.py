@@ -35,6 +35,12 @@ CAPABILITIES: List[Dict[str, Any]] = [
         "direct_pilot": True,
     },
     {
+        "cipher": "present", "method": "key-recovery", "engine": "planner",
+        "kind": "recovery-plan", "fixed_endpoints": True,
+        "verifier": "key_recovery.plan_from_trail", "status": "implemented-planner",
+        "direct_pilot": False,
+    },
+    {
         "cipher": "present", "method": "impossible-differential", "engine": "cpsat-proof",
         "kind": "impossible-proof", "fixed_endpoints": True,
         "verifier": "impossible.check_for", "status": "implemented",
@@ -75,6 +81,12 @@ CAPABILITIES: List[Dict[str, Any]] = [
         "kind": "characteristic", "fixed_endpoints": True,
         "verifier": "gift_diff.verify_trail", "status": "implemented",
         "direct_pilot": True,
+    },
+    {
+        "cipher": "gift", "method": "key-recovery", "engine": "planner",
+        "kind": "recovery-plan", "fixed_endpoints": True,
+        "verifier": "key_recovery.plan_from_trail", "status": "implemented-planner",
+        "direct_pilot": False,
     },
     {
         "cipher": "gift", "method": "impossible-differential", "engine": "cpsat-proof",
@@ -182,6 +194,12 @@ CAPABILITIES: List[Dict[str, Any]] = [
         "cipher": "rectangle", "method": "integral", "engine": "division-property",
         "kind": "division-property", "fixed_endpoints": True,
         "verifier": "division.search_for", "status": "implemented",
+        "direct_pilot": False,
+    },
+    {
+        "cipher": "rectangle", "method": "key-recovery", "engine": "planner",
+        "kind": "recovery-plan", "fixed_endpoints": True,
+        "verifier": "key_recovery.plan_from_trail", "status": "implemented-planner",
         "direct_pilot": False,
     },
     {

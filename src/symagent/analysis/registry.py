@@ -89,6 +89,30 @@ def methods() -> List[Dict[str, str]]:
         },
         {
             "cipher": "present",
+            "method": "key-recovery",
+            "engine": "planner",
+            "objective": "cost",
+            "status": "implemented-planner",
+            "description": "Conservative key-recovery cost plan from a PRESENT differential trail: active recovery S-boxes, guessed bits, data/time/memory.",
+        },
+        {
+            "cipher": "gift",
+            "method": "key-recovery",
+            "engine": "planner",
+            "objective": "cost",
+            "status": "implemented-planner",
+            "description": "Conservative key-recovery cost plan from a GIFT-64 differential trail.",
+        },
+        {
+            "cipher": "rectangle",
+            "method": "key-recovery",
+            "engine": "planner",
+            "objective": "cost",
+            "status": "implemented-planner",
+            "description": "Conservative key-recovery cost plan from a RECTANGLE differential trail.",
+        },
+        {
+            "cipher": "present",
             "method": "impossible-differential",
             "engine": "cpsat-proof",
             "objective": "feasibility",
@@ -540,6 +564,21 @@ def run_search(cipher: str, method: str, rounds: int, objective: str = "weight",
             output_diff=_mask(kwargs.pop("output_diff", None)),
         )
         return result.as_dict()
+    if cipher in ("present", "gift", "rectangle") and method == "key-recovery":
+        if engine not in ("auto", "planner"):
+            raise NotImplementedError(f"unsupported key-recovery engine: {engine}")
+        from . import key_recovery
+
+        key_bits = int(kwargs.pop("key_bits", 80 if cipher == "present" else 128))
+        return key_recovery.plan_from_search(
+            cipher, rounds,
+            key_bits=key_bits,
+            recovery_rounds=int(kwargs.pop("recovery_rounds", 1)),
+            objective=objective,
+            timeout=timeout,
+            workers=int(kwargs.pop("workers", 8)),
+            target_pairs=int(kwargs.pop("target_pairs", 2)),
+        ).as_dict()
     if cipher in ("present", "gift", "rectangle") and method == "impossible-differential":
         if engine not in ("auto", "cpsat", "cp-sat", "ortools", "cpsat-proof"):
             raise NotImplementedError(f"unsupported impossible-differential engine: {engine}")

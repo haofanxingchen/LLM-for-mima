@@ -14,6 +14,7 @@
 | linear 覆盖 | 9/43 |
 | integral 覆盖 | **3/43**（PRESENT/GIFT/RECTANGLE division property） |
 | impossible-differential | **3/43**（PRESENT/GIFT/RECTANGLE 证明器） |
+| key-recovery | **3/43**（PRESENT/GIFT/RECTANGLE 成本规划） |
 | Hash 差分 | MD5/SHA-1/SM3 全摘要采样 |
 | 消息修改 | MD5 单步原语 |
 
@@ -143,6 +144,16 @@ sparx, speck, twine, warp
 - 1/2 轮 trail 均独立复核；由于 F 分布计算成本高，默认只适合短轮数。
 - 这是 heuristic 搜索，不是全轮 Piccolo 攻击。
 
+### 3.12 密钥恢复成本规划
+
+- `analysis/key_recovery.py`：从 SPN 差分 trail 推：
+  - 区分器输出活跃 S 盒
+  - 恢复轮数、活跃恢复 S 盒、猜测密钥位数
+  - Data / Time / Memory / 成功率 / 暴力搜索差距
+- 支持 PRESENT/GIFT/RECTANGLE。
+- 多恢复轮采用保守假设：额外轮所有 S 盒都活跃；key schedule 共享暂不建模。
+- 输出明确标记 `implemented-planner`，不是已经执行的密钥恢复攻击。
+
 ## 4. 复现命令
 
 ```powershell
@@ -164,6 +175,7 @@ symagent search --cipher sparx --method differential --rounds 3
 symagent search --cipher warp --method differential --rounds 3
 symagent search --cipher piccolo --method differential --rounds 2
 symagent hash-diff --algorithm md5 --message 00 --diff 00 --samples 100
+symagent key-recovery-plan --cipher present --rounds 4 --recovery-rounds 1 --key-bits 80
 
 # 走完整实验流水线（搜索 → 独立复核 → 入库）
 symagent discover --cipher rectangle --method differential --max-rounds 4

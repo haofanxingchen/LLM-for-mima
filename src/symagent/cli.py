@@ -1821,6 +1821,33 @@ def cmd_integral_eval(args: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_key_recovery_plan(args: argparse.Namespace) -> int:
+    from .analysis import key_recovery
+
+    try:
+        plan = key_recovery.plan_from_search(
+            args.cipher,
+            args.rounds,
+            key_bits=args.key_bits,
+            recovery_rounds=args.recovery_rounds,
+            objective=args.objective,
+            timeout=args.timeout,
+            workers=args.workers,
+            target_pairs=args.target_pairs,
+        )
+    except Exception as exc:
+        print(f"key recovery plan failed: {exc}")
+        return 2
+    markdown = key_recovery.to_markdown(plan)
+    if args.out:
+        path = Path(args.out)
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(markdown, encoding="utf-8")
+        print(f"wrote {args.out}")
+    print(json.dumps(plan.as_dict(), ensure_ascii=False, indent=2) if args.json else markdown)
+    return 0
+
+
 def cmd_hash_diff(args: argparse.Namespace) -> int:
     from .analysis import hash_diff
 
@@ -3046,6 +3073,19 @@ def build_parser() -> argparse.ArgumentParser:
     ic.add_argument("--workers", type=int, default=4)
     ic.add_argument("--json", action="store_true")
     ic.set_defaults(func=cmd_impossible_check)
+
+    kr = sub.add_parser("key-recovery-plan", help="从 SPN 差分 trail 生成密钥恢复成本规划")
+    kr.add_argument("--cipher", default="present", choices=["present", "gift", "rectangle"])
+    kr.add_argument("--rounds", type=int, required=True)
+    kr.add_argument("--recovery-rounds", type=int, default=1)
+    kr.add_argument("--key-bits", type=int, default=80)
+    kr.add_argument("--objective", choices=["weight", "active"], default="weight")
+    kr.add_argument("--target-pairs", type=int, default=2)
+    kr.add_argument("--timeout", type=float, default=60.0)
+    kr.add_argument("--workers", type=int, default=8)
+    kr.add_argument("--out", default=None)
+    kr.add_argument("--json", action="store_true")
+    kr.set_defaults(func=cmd_key_recovery_plan)
 
     hd = sub.add_parser("hash-diff", help="Hash 全摘要差分采样（MD5/SHA-1/SM3）")
     hd.add_argument("--algorithm", default="md5", choices=["md5", "sha1", "sm3"])

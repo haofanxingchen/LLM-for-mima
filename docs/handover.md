@@ -162,6 +162,7 @@ symagent kb-candidates --reject <id> --reason "..."
 - **老师四子库审计**：`src/symagent/teacher_audit.py` + `symagent teacher-audit`，生成 `docs/teacher-kb-gaps.md`（当前 43 complete / 0 partial / 0 missing）。
 - **平台能力审计**：`src/symagent/platform_audit.py` + `symagent platform-gaps`，生成 `docs/platform-gaps.md`（20/43 有分析搜索、5/17 后端可用、188 条攻击记录算术一致性 0 异常）。
 - **攻击成本估算**：`src/symagent/attack.py` + `symagent attack-cost`，支持差分/线性公式、实验记录、KB 攻击记录三种入口；明确记录假设与 `data_bound`/`no_gain`/`better_than_bruteforce` 结论。
+- **密钥恢复规划**：`src/symagent/analysis/key_recovery.py` + `symagent key-recovery-plan`，从 PRESENT/GIFT/RECTANGLE 差分 trail 推活跃恢复 S 盒、猜测密钥位数和 Data/Time/Memory。
 - **文献自动更新**：`src/symagent/literature_auto.py` + `symagent literature-auto`，从 DB 缺口生成查询，调用 OpenAlex/Crossref/arXiv/ePrint，启发式分到 A–K 并写入 `kb/literature/auto.yaml`；`scripts/install_literature_task.ps1` 注册每日计划任务；`symagent loop --literature` 在自治循环开始前自动更新。
 - **积分经验评估**：`src/symagent/analysis/integral_eval.py` + `symagent integral-eval`，PRESENT/GIFT 枚举活跃位集合，跨密钥/基值取平衡位交集；验证 PRESENT 5 轮 4 阶与 7 轮 16 阶 rightmost-bit 零和。
 - **division property**：`src/symagent/analysis/division.py` + `symagent division-search`，PRESENT/GIFT/RECTANGLE 的 bit-based 搜索；PRESENT 6 轮低 5 位平衡，7 轮 bit0 不再由 BDP 证明。
@@ -565,6 +566,7 @@ chcp 65001
 .\scripts\dev.ps1 impossible-check --cipher present --rounds 3 --search-single-bit
 .\scripts\dev.ps1 hash-diff --algorithm md5 --message 00 --diff 00 --samples 100
 .\scripts\dev.ps1 hash-modify --block <128 hex> --step 0 --target-b 12345678
+.\scripts\dev.ps1 key-recovery-plan --cipher present --rounds 4 --recovery-rounds 1 --key-bits 80
 .\scripts\install_literature_task.ps1   # 注册每日 03:30 自动更新
 .\scripts\dev.ps1 literature-backfill --start-year 2024 --end-year 2026 --prune --ingest
 .\scripts\dev.ps1 coverage --out docs/kb-coverage.md
