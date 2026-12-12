@@ -11,7 +11,14 @@ cipher:
   verified: true
   description: 基于 ARX 的流密码，支持 128/256 比特密钥、64 比特 nonce，20 轮（Salsa20/20），是 ChaCha20 的前身。
   spec:
-    note: Salsa20/20 为完整版本；Salsa20/12、Salsa20/8 为约减轮版本。
+    state: 4×4 个 32 比特字；常量 "expand 32-byte k" / "expand 16-byte k"、密钥、64 比特 nonce、64 比特计数器
+    round_function:
+    - 20 轮 = 10 次双轮；每双轮对 4 列和 4 条对角线做 quarter-round
+    - QR(a,b,c,d)：b^=rol(a+d,7); c^=rol(b+a,9); d^=rol(c+b,13); a^=rol(d+c,18)
+    key_schedule: 密钥/nonce/counter 直接装入状态字；无密钥扩展
+    round_constants: 状态常量 "expand 32-byte k"（或 16 字节密钥版本）；无轮常数表
+    linear_layer: quarter-round 的 7/9/13/18 位循环移位与模 2^32 加法
+    rounds_note: Salsa20/20 为完整版本；Salsa20/12、Salsa20/8 为约减轮版本
 variants:
 - name: Salsa20/20
   block_bits: 0

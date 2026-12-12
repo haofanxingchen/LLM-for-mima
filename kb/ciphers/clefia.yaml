@@ -11,7 +11,15 @@ cipher:
   verified: true
   description: Sony 提出的 128 比特分组密码，支持 128/192/256 比特密钥（18/22/26 轮），采用 4 分支广义 Feistel 与扩散切换机制。
   spec:
-    note: 包含 8 比特 S 盒与 32 比特字线性层。
+    state: 128 比特，分为 4 个 32 比特分支
+    round_function:
+    - 4 分支广义 Feistel（GFN4）：每轮两个 F 函数分别作用于分支 0/2 与 1/3，结果异或到相邻分支
+    - F0/F1 由 8 比特 S 盒 S0/S1、32 比特字线性层 M0/M1 和轮密钥组成
+    - 每 6 轮插入 FL/FL^-1 扩散切换层
+    key_schedule: 128/192/256 比特密钥；用 4/6/8 个 32 比特字生成 LK，再经 DoubleSwap 与 CON 常数扩展为轮密钥
+    round_constants: CON 生成器以 0x428A 为初值，每步用 0xB7/0xE1 异或与位移生成 32 比特常数；FL 层使用固定常数
+    linear_layer: F0/F1 的 32 比特字线性层 M0/M1（字节旋转与异或）；FL/FL^-1 使用 32 比特循环移位
+    rounds_note: CLEFIA-128/192/256 分别为 18/22/26 轮
 variants:
 - name: CLEFIA-128
   block_bits: 128

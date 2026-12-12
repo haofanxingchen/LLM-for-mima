@@ -11,7 +11,14 @@ cipher:
   verified: true
   description: 基于 ARX 的轻量级分组密码族，SPARX-64/128 为 24 轮，SPARX-128/128 为 32 轮，SPARX-128/256 为 40 轮；核心是 64 比特 ARX-box。
   spec:
-    note: 参数/轮数需按设计论文复核。
+    state: SPARX-64 为 4 个 16 比特字；SPARX-128 为 8 个 16 比特字
+    round_function:
+    - 每步使用 ARX-box A：left=rol(left,9)+right; right=rol(right,2)^left
+    - SPARX-64 使用 L2 线性层，SPARX-128 使用 L4 线性层；每步重复若干轮
+    key_schedule: 密钥字按变体做 A 变换、模加与常数（step counter）注入；轮密钥由 key permutation 生成
+    round_constants: 每步注入 step counter 常数；具体值见 ASIACRYPT 2016
+    linear_layer: L2（4 字）或 L4（8 字）线性层，使用异或与 8 位旋转
+    rounds_note: SPARX-64/128=24 轮，SPARX-128/128=32 轮，SPARX-128/256=40 轮
 variants:
 - name: SPARX-64/128
   block_bits: 64

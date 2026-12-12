@@ -11,7 +11,14 @@ cipher:
   verified: true
   description: Grain 系列的 128 比特密钥流密码，128 比特 LFSR + 128 比特 NFSR，256 拍初始化。Grain-128AEAD 的前身。
   spec:
-    note: rounds 记录初始化拍数。
+    state: 256 比特：128 比特 LFSR + 128 比特 NFSR
+    round_function:
+    - 每拍更新 LFSR/NFSR 反馈；预输出函数 h 选择状态位并做 AND/XOR 组合
+    - 密钥/IV 装入后初始化 256 拍，再进入密钥流生成
+    key_schedule: 128 比特密钥装入 NFSR，IV 装入 LFSR；无传统密钥扩展
+    round_constants: 初始化填充 IV || 1...；无独立轮常数表
+    linear_layer: LFSR 线性反馈（抽头由特征多项式定义）；NFSR 非线性反馈 + h 函数
+    rounds_note: 初始化 256 拍；之后每拍输出 1 比特
 variants:
 - name: Grain-128
   block_bits: 0

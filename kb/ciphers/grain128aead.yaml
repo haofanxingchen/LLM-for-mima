@@ -19,6 +19,12 @@ cipher:
     tag_bits: 64
     init_clocks: 256
     output: 1 比特密钥流/拍；认证阶段复用状态
+    round_function:
+    - 256 比特状态：128 比特 LFSR + 128 比特 NFSR
+    - 每拍更新 LFSR/NFSR 反馈，预输出函数 h(x) 选择状态位并做非线性组合
+    - 初始化 256 拍；ADDKEY 阶段再注入 128 比特密钥；认证阶段复用状态生成标签
+    round_constants: 初始化填充 LFSR = nonce || 1^31 || 0，NFSR = key；无独立轮常数表
+    linear_layer: LFSR 线性反馈抽头 {96,81,70,38,7,0}；NFSR 非线性反馈 + h 函数（AND/XOR）
 variants:
 - name: Grain-128AEADv2
   block_bits: 0

@@ -11,7 +11,14 @@ cipher:
   verified: true
   description: 日本 NTT/Mitsubishi 设计的 128 比特分组密码，支持 128/192/256 比特密钥（18/24/24 轮），含 FL/FL^-1 层。
   spec:
-    note: 轮函数使用 8 比特 S 盒与 64 比特字操作。
+    state: 128 比特，分为左右 64 比特
+    round_function:
+    - 18/24 轮 Feistel：F 函数对 64 比特输入做 8 个并行 8 比特 S 盒（S1）代换，再经 P 函数线性层
+    - 每 6 轮插入 FL/FL^-1 层，使用 32 比特循环移位与 AND/OR
+    key_schedule: 128/192/256 比特密钥；用 4/6/8 个 64 比特字生成 KA/KB，按旋转与 Sigma 常数扩展轮密钥
+    round_constants: 使用标准 Sigma 常数（6 个 64 比特值）生成 KA/KB；轮函数内无独立轮常数
+    linear_layer: F 函数的 P 函数（字节旋转/异或）；FL/FL^-1 的 32 比特循环移位
+    rounds_note: Camellia-128=18 轮，Camellia-192/256=24 轮
 variants:
 - name: Camellia
   block_bits: 128

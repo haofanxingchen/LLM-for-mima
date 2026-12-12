@@ -17,6 +17,13 @@ cipher:
     iv_bits: 80
     init_clocks: 1152
     output: 每个时钟输出 1 比特密钥流，与明文异或
+    round_function:
+    - 每拍更新三个 NFSR/LFSR；按实现的 0-based 索引：t1 = s65 ^ s92; t2 = s161 ^ s176; t3 = s242 ^ s287
+    - 反馈项加入 AND 项（s90&s91、s174&s175、s285&s286）与密钥/IV 注入
+    - 初始化 1152 拍后进入正常输出
+    key_schedule: 80 比特密钥与 80 比特 IV 装入 288 比特状态；无传统密钥扩展
+    round_constants: 初始化常数 0/1 填充固定位置；无轮常数表
+    linear_layer: 三个移位寄存器的线性反馈抽头 + AND 非线性项；无独立矩阵
   spec_note: 寄存器反馈抽头与 AND 项详见 Cannière & Preneel, 2005
 variants:
 - name: Trivium

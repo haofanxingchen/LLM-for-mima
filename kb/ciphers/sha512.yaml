@@ -11,7 +11,15 @@ cipher:
   verified: true
   description: SHA-2 家族的 512 比特摘要版本，1024 比特消息块、80 步压缩函数，使用 64 比特字。
   spec:
-    note: SHA-512/224、SHA-512/256 是截断变体。
+    state: 512 比特链接变量 H0..H7（8 个 64 比特字）
+    round_function:
+    - 1024 比特消息块扩展为 80 个 64 比特字 W[0..79]
+    - 80 步压缩：T1 = h + Σ1(e) + Ch(e,f,g) + K[t] + W[t]; T2 = Σ0(a) + Maj(a,b,c)
+    - 更新 a..h；每块结束后链接变量相加
+    key_schedule: 无密钥；使用固定 IV H0..H7；消息填充为 1024 比特块（含 128 比特长度）
+    round_constants: 80 个 64 比特常数 K[0..79]（前 64 位素数的立方根小数部分）
+    linear_layer: 消息扩展 σ0/σ1 与压缩函数 Σ0/Σ1（循环移位/异或）；无独立线性层
+    rounds_note: 80 步；SHA-512/224、SHA-512/256 是截断变体
 variants:
 - name: SHA-512
   block_bits: 1024

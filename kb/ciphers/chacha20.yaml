@@ -11,7 +11,14 @@ cipher:
   verified: true
   description: 基于 ARX 的流密码，256 比特密钥、96 比特 nonce、32 比特计数器，20 轮（10 次双轮）。TLS/SSH 等广泛部署。
   spec:
-    note: 轮函数为 4 个 quarter-round；20 轮为完整版本。
+    state: 4×4 个 32 比特字；常量 "expand 32-byte k"、256 比特密钥、32 比特计数器、96 比特 nonce
+    round_function:
+    - 20 轮 = 10 次双轮；每双轮对 4 列和 4 条对角线做 quarter-round
+    - QR(a,b,c,d)：a+=b; d^=a; d=rol(d,16); c+=d; b^=c; b=rol(b,12); a+=b; d^=a; d=rol(d,8); c+=d; b^=c; b=rol(b,7)
+    key_schedule: 密钥/nonce/counter 直接装入状态字；无密钥扩展
+    round_constants: 状态常量 "expand 32-byte k"（4 个 32 比特字）；无轮常数表
+    linear_layer: quarter-round 的 16/12/8/7 位循环移位与模 2^32 加法
+    rounds_note: 20 轮为完整版本；ChaCha12/ChaCha8 为约减轮版本
 variants:
 - name: ChaCha20
   block_bits: 0

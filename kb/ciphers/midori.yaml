@@ -11,7 +11,16 @@ cipher:
   verified: true
   description: 低能耗轻量级分组密码，MIDORI-64 为 64 比特分组、16 轮；MIDORI-128 为 128 比特分组、16 轮，使用 4 比特 S 盒与轻量线性层。
   spec:
-    note: MIDORI-64/128 与 MIDORI-128/128 的线性层不同；轮常数由 LFSR 生成。
+    state: MIDORI-64 为 64 比特（16 个半字节）；MIDORI-128 为 128 比特
+    round_function:
+    - SubCells: 16 个并行 4 比特 S 盒
+    - ShuffleCells: 固定半字节置换 SHUFFLE
+    - MixColumns: 每列与二进制矩阵相乘
+    - AddRoundKey: 交替使用 K0/K1，并异或 16 比特轮常数 BETA
+    key_schedule: 128 比特密钥拆为 K0/K1；白化密钥 WK=K0⊕K1；无密钥扩展
+    round_constants: BETA[16] 个 16 比特常数，按轮注入；具体表见 ASIACRYPT 2015
+    linear_layer: ShuffleCells + MixColumns（MIDORI-64 与 MIDORI-128 矩阵不同）
+    rounds_note: MIDORI-64 与 MIDORI-128 均为 16 轮
     implementation_note: 当前参考实现覆盖 MIDORI-64/128；MIDORI-128 仅登记设计参数。
 variants:
 - name: MIDORI-64

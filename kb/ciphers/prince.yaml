@@ -11,7 +11,15 @@ cipher:
   verified: true
   description: 低延迟分组密码，64 比特分组、128 比特密钥、12 轮；采用 FX 构造与对合结构，加解密共享大部分电路。
   spec:
-    note: PRINCE 的 128 比特密钥中 64 比特用于 FX 白化；有效安全强度约 64 比特。
+    state: 64 比特，4×4 半字节
+    round_function:
+    - 12 轮 SPN：SubCells（4 比特 S 盒）→ M' 线性层 → ShiftRows
+    - 中间使用对合结构；前后各 5 轮正/逆轮，核心 1 轮 S 盒
+    - FX 构造：输入异或 K0，核心使用 K1，输出异或 K0'
+    key_schedule: 128 比特密钥拆为 K0/K1；K0' = (K0 >> 1 | K0 << 63) ^ (K0 >> 63)；无扩展
+    round_constants: 12 个 64 比特 RC 常数（RC[0..11]），核心每轮异或
+    linear_layer: M' = ShiftRows ∘ M，M 由 16 个 4 比特 MDS 块组成；alpha = 0xC0AC29B7C97C50DD
+    rounds_note: 12 轮；128 比特密钥中 64 比特用于 FX 白化，有效安全强度约 64 比特
 variants:
 - name: PRINCE
   block_bits: 64

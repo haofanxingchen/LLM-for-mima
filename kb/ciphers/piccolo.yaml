@@ -11,7 +11,14 @@ cipher:
   verified: true
   description: 超轻量级 64 比特分组密码，支持 80/128 比特密钥（25/31 轮），4 分支广义 Feistel，轮函数仅 4 比特 S 盒与简单线性层。
   spec:
-    note: 包含轮密钥白化与可选的解密结构。
+    state: 64 比特，分为 4 个 16 比特分支
+    round_function:
+    - 4 分支广义 Feistel：F 函数由 4 个 4 比特 S 盒和 4×4 M 矩阵组成
+    - 每轮后应用 RP 半字节置换；首尾各有白化密钥
+    key_schedule: Piccolo-80/128 分别使用 80/128 比特密钥；生成 2/4 个 16 比特白化密钥与 25/31 个轮密钥；含 C80/C128 常数
+    round_constants: C80/C128 轮常数表；具体值见 CHES 2011
+    linear_layer: F 函数的 4×4 M 矩阵（GF(2^4)）；轮间 RP 半字节置换
+    rounds_note: Piccolo-80=25 轮，Piccolo-128=31 轮
 variants:
 - name: Piccolo-80
   block_bits: 64

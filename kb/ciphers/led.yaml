@@ -11,7 +11,16 @@ cipher:
   verified: true
   description: 轻量级 SPN 分组密码，64 比特分组，支持 64/128 比特密钥（32/48 轮），使用 PRESENT 类 4 比特 S 盒与 AES 类列混合。
   spec:
-    note: LED-64=32 轮，LED-128=48 轮；轮常数由 6 比特 LFSR 生成。
+    state: 64 比特，4×4 半字节
+    round_function:
+    - SubCells: 16 个并行 4 比特 S 盒（PRESENT 类）
+    - ShiftRows: 第 i 行循环左移 i 个半字节
+    - MixColumnsSerial: 每列左乘 4×4 MDS 矩阵
+    - AddRoundKey: 每 4 轮加一次轮密钥
+    key_schedule: LED-64 使用 64 比特密钥直接重复；LED-128 交替使用两个 64 比特半密钥；无密钥扩展
+    round_constants: 6 比特 LFSR 生成 32/48 个轮常数，按 AddConstants 注入状态
+    linear_layer: ShiftRows + MixColumnsSerial（MDS 矩阵，GF(2^4) 乘法）
+    rounds_note: LED-64=32 轮，LED-128=48 轮
 variants:
 - name: LED-64
   block_bits: 64

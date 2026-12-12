@@ -11,7 +11,14 @@ cipher:
   verified: true
   description: 轻量级 64 比特分组密码，80 比特密钥，32 轮 32 分支广义 Feistel，使用 4 比特 S 盒。
   spec:
-    note: 轮函数包含 8 个 4 比特 S 盒与半字节置换。
+    state: 64 比特，分为左右 32 比特
+    round_function:
+    - 32 轮 Feistel：左半进入 F 函数，与轮密钥异或后过 8 个并行 4 比特 S 盒
+    - 过半字节置换 P=[1,3,0,2,5,7,4,6]，结果异或到右半并交换
+    key_schedule: 80 比特密钥寄存器；循环左移 29 位；最高两个半字节分别过 S9/S8；异或轮计数 i<<46；每轮取高 32 比特
+    round_constants: 轮计数 i 异或到密钥寄存器第 46 位附近；无独立轮常数表
+    linear_layer: 半字节置换 P=[1,3,0,2,5,7,4,6]；无矩阵线性层
+    rounds_note: 32 轮
 variants:
 - name: LBlock-80
   block_bits: 64

@@ -1,11 +1,11 @@
 # 老师四子库覆盖审计（严格口径）
 
-> 生成时间：2026-12-12T15:31:32。本报告按老师任务分解的“字段/可执行性”检查，不是文献完整性证明；`partial` 表示有数据但缺核心字段。
+> 生成时间：2026-12-12T15:35:57。本报告按老师任务分解的“字段/可执行性”检查，不是文献完整性证明；`partial` 表示有数据但缺核心字段。
 
 ## 0. 结论
 
-- 算法档案：43 个；按本审计口径完整 24、部分 19、缺失 0。
-- 文献：301 条（2024+ 130 条），综述/教材/教程仅 8 条；方法卡 19 张。
+- 算法档案：43 个；按本审计口径完整 43、部分 0、缺失 0。
+- 文献：301 条（2024+ 130 条），综述/教材/教程仅 8 条；方法卡 26 张。
 - 攻击记录：181 条，已核验 136 条；distinguisher_rounds=41，balanced_bits=9，access_model=59。
 - 代码模板：56 条；分析类可执行覆盖 5 个算法 / 5 类方法（differential, differential-hull, linear, linear-hull, sample）；参考实现/组件校验覆盖 43 个算法。
 
@@ -15,8 +15,8 @@
 
 | 子库 | 老师要求 | 当前证据 | 状态 |
 | --- | --- | --- | --- |
-| 一：文献与方法论 | 论文/综述/教材；A–K 十一类 | 301 篇；A–K 均有条目；方法卡 19 张 | 部分 |
-| 二：算法与组件参数 | 43 算法；轮函数/密钥编排/常数/线性层/测试向量 | 43 档案；完整 24；测试向量 119 组 | 部分 |
+| 一：文献与方法论 | 论文/综述/教材；A–K 十一类 | 301 篇；A–K 均有条目；方法卡 26 张 | 部分 |
+| 二：算法与组件参数 | 43 算法；轮函数/密钥编排/常数/线性层/测试向量 | 43 档案；完整 43；测试向量 119 组 | 部分 |
 | 三：最佳攻击记录 | 区分器/密钥恢复/Hash 三类；Time/Data/Memory/模型/出处 | 181 条；字段覆盖见 §3 | 部分 |
 | 四：自动化建模与代码 | MILP/SAT/SMT/CP；Hash 模差分；MITM；可执行 | 56 模板；分析类 5 算法可执行 | 部分 |
 
@@ -26,68 +26,68 @@
 | --- | ---: | ---: | ---: | --- |
 | A 差分及变体 | 25 | 11 | 5 | 可用 |
 | B 线性/零相关 | 12 | 3 | 2 | 可用 |
-| C 差分-线性 | 8 | 5 | 1 | 方法卡偏少（<2） |
-| D 回旋镖/矩形 | 6 | 2 | 1 | 方法卡偏少（<2） |
+| C 差分-线性 | 8 | 5 | 2 | 可用 |
+| D 回旋镖/矩形 | 6 | 2 | 2 | 可用 |
 | E 积分/可分性 | 17 | 6 | 2 | 可用 |
-| F 代数/立方/流密码 | 9 | 5 | 1 | 方法卡偏少（<2） |
+| F 代数/立方/流密码 | 9 | 5 | 2 | 可用 |
 | G MitM/不变子空间/相关密钥 | 8 | 3 | 3 | 可用 |
-| H Hash 模差分碰撞 | 15 | 10 | 1 | 方法卡偏少（<2） |
-| I 回弹/Super-Sbox | 4 | 1 | 1 | 方法卡偏少（<2） |
-| J 原像/第二原像 | 8 | 1 | 1 | 方法卡偏少（<2） |
-| K 设计理论 | 20 | 7 | 1 | 方法卡偏少（<2） |
+| H Hash 模差分碰撞 | 15 | 10 | 2 | 可用 |
+| I 回弹/Super-Sbox | 4 | 1 | 2 | 可用 |
+| J 原像/第二原像 | 8 | 1 | 2 | 可用 |
+| K 设计理论 | 20 | 7 | 2 | 可用 |
 
 - 综述/教材/教程：**8 条**，明显少于老师要求的“论文、综述、教材”三类。
-- 建议：每个类别至少 1 张方法卡（当前 19 张），A–K 每类至少 2 篇 2024+ 文献；教材类补 Knudsen–Robshaw、Carlet、Katz–Lindell 等。
+- 建议：每个类别至少 1 张方法卡（当前 26 张），A–K 每类至少 2 篇 2024+ 文献；教材类补 Knudsen–Robshaw、Carlet、Katz–Lindell 等。
 
 ## 3. 子库二：算法与组件参数
 
 | 算法 | 家族 | 轮函数 | 密钥编排 | 常数 | 线性层 | 向量≥2 | 组件 | 判定 | 缺失字段 |
 | --- | --- | :---: | :---: | :---: | :---: | :---: | ---: | --- | --- |
 | ascon | aead | 是 | 是 | 是 | 是 | 是 | 2 | complete | - |
-| grain-128aead | aead | - | 是 | - | - | 是 | 1 | partial | round_function, round_constants, linear_layer |
+| grain-128aead | aead | 是 | 是 | 是 | 是 | 是 | 1 | complete | - |
 | aes | block | 是 | 是 | 是 | 是 | 是 | 3 | complete | - |
-| belt | block | 是 | 是 | 是 | 是 | - | 1 | partial | test_vectors_2 |
+| belt | block | 是 | 是 | 是 | 是 | 是 | 1 | complete | - |
 | cham | block | 是 | 是 | 是 | 是 | 是 | 1 | complete | - |
-| clefia | block | 是 | - | - | - | 是 | 2 | partial | key_schedule, round_constants, linear_layer |
+| clefia | block | 是 | 是 | 是 | 是 | 是 | 2 | complete | - |
 | craft | block | 是 | 是 | 是 | 是 | 是 | 3 | complete | - |
-| camellia | block | 是 | - | - | 是 | 是 | 2 | partial | key_schedule, round_constants |
-| des | block | - | - | - | - | 是 | 1 | partial | round_function, key_schedule, round_constants, linear_layer |
+| camellia | block | 是 | 是 | 是 | 是 | 是 | 2 | complete | - |
+| des | block | 是 | 是 | 是 | 是 | 是 | 1 | complete | - |
 | gift | block | 是 | 是 | 是 | 是 | 是 | 1 | complete | - |
 | hight | block | 是 | 是 | 是 | 是 | 是 | 1 | complete | - |
-| lblock | block | 是 | 是 | - | 是 | 是 | 2 | partial | round_constants |
+| lblock | block | 是 | 是 | 是 | 是 | 是 | 2 | complete | - |
 | lea | block | 是 | 是 | 是 | 是 | 是 | 1 | complete | - |
-| led | block | 是 | - | - | - | 是 | 1 | partial | key_schedule, round_constants, linear_layer |
-| midori | block | 是 | - | - | - | 是 | 1 | partial | key_schedule, round_constants, linear_layer |
+| led | block | 是 | 是 | 是 | 是 | 是 | 1 | complete | - |
+| midori | block | 是 | 是 | 是 | 是 | 是 | 1 | complete | - |
 | present | block | 是 | 是 | 是 | 是 | 是 | 2 | complete | - |
-| prince | block | 是 | - | - | - | 是 | 1 | partial | key_schedule, round_constants, linear_layer |
-| piccolo | block | 是 | - | - | 是 | 是 | 2 | partial | key_schedule, round_constants |
+| prince | block | 是 | 是 | 是 | 是 | 是 | 1 | complete | - |
+| piccolo | block | 是 | 是 | 是 | 是 | 是 | 2 | complete | - |
 | rectangle | block | 是 | 是 | 是 | 是 | 是 | 1 | complete | - |
 | simon | block | 是 | 是 | 是 | 是 | 是 | 1 | complete | - |
 | skinny | block | 是 | 是 | 是 | 是 | 是 | 1 | complete | - |
 | sm4 | block | 是 | 是 | 是 | 是 | 是 | 2 | complete | - |
-| sparx | block | 是 | - | - | 是 | 是 | 1 | partial | key_schedule, round_constants |
+| sparx | block | 是 | 是 | 是 | 是 | 是 | 1 | complete | - |
 | speck | block | 是 | 是 | 是 | 是 | 是 | 1 | complete | - |
 | tea | block | 是 | 是 | 是 | 是 | 是 | 1 | complete | - |
 | twine | block | 是 | 是 | 是 | 是 | 是 | 3 | complete | - |
 | warp | block | 是 | 是 | 是 | 是 | 是 | 3 | complete | - |
 | xtea | block | 是 | 是 | 是 | 是 | 是 | 1 | complete | - |
-| alzette | component | - | - | - | - | 是 | 1 | partial | round_function, key_schedule, round_constants, linear_layer |
+| alzette | component | 是 | 是 | 是 | 是 | 是 | 1 | complete | - |
 | md5 | hash | 是 | 是 | 是 | 是 | 是 | 1 | complete | - |
 | photon | hash | 是 | 是 | 是 | 是 | 是 | 3 | complete | - |
 | sha1 | hash | 是 | 是 | 是 | 是 | 是 | 1 | complete | - |
 | sha256 | hash | 是 | 是 | 是 | 是 | 是 | 1 | complete | - |
 | sha3 | hash | 是 | 是 | 是 | 是 | 是 | 1 | complete | - |
-| sha512 | hash | - | - | 是 | 是 | 是 | 1 | partial | round_function, key_schedule |
+| sha512 | hash | 是 | 是 | 是 | 是 | 是 | 1 | complete | - |
 | sm3 | hash | 是 | 是 | 是 | 是 | 是 | 1 | complete | - |
-| gimli | permutation | - | 是 | - | 是 | 是 | 1 | partial | round_function, round_constants |
-| xoodoo | permutation | - | 是 | - | 是 | - | 1 | partial | round_function, round_constants, test_vectors_2 |
-| chacha20 | stream | 是 | - | - | - | 是 | 1 | partial | key_schedule, round_constants, linear_layer |
-| grain-128 | stream | 是 | 是 | - | 是 | 是 | 1 | partial | round_constants |
-| salsa20 | stream | 是 | - | - | - | 是 | 1 | partial | key_schedule, round_constants, linear_layer |
-| trivium | stream | 是 | 是 | - | 是 | 是 | 1 | partial | round_constants |
+| gimli | permutation | 是 | 是 | 是 | 是 | 是 | 1 | complete | - |
+| xoodoo | permutation | 是 | 是 | 是 | 是 | 是 | 1 | complete | - |
+| chacha20 | stream | 是 | 是 | 是 | 是 | 是 | 1 | complete | - |
+| grain-128 | stream | 是 | 是 | 是 | 是 | 是 | 1 | complete | - |
+| salsa20 | stream | 是 | 是 | 是 | 是 | 是 | 1 | complete | - |
+| trivium | stream | 是 | 是 | 是 | 是 | 是 | 1 | complete | - |
 | zuc | stream | 是 | 是 | 是 | 是 | 是 | 3 | complete | - |
 
-- 未完整算法：**19** 个。优先补老师点名的 SPN/Feistel/ARX 代表算法，而不是平均用力。
+- 未完整算法：**0** 个。优先补老师点名的 SPN/Feistel/ARX 代表算法，而不是平均用力。
 - 很多档案的 `spec` 只有 `note`，但组件表里已有 S 盒/置换；这类应把公式、轮常数、密钥编排、移位表从实现/标准中抽取到结构化字段。
 - 测试向量：Xoodoo 仍只有 1 组；其余算法已满足 2–3 组。
 

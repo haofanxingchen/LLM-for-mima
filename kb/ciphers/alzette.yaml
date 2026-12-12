@@ -11,7 +11,14 @@ cipher:
   verified: true
   description: 64 比特 ARX-box，设计用于 SPARKLE 等轻量级算法；作为 ARX 组件/零件库条目，不是独立分组密码。
   spec:
-    note: Alzette 是组件而非完整密码；参数与实现需按论文补。
+    state: 64 比特，分为两个 32 比特字 x/y
+    round_function:
+    - 4 个 ARX 轮，旋转对 [(31,24),(17,17),(0,31),(24,16)]
+    - 每轮：x = x + ror(y, ry); y ^= ror(x, rx); x ^= c
+    key_schedule: 无密钥编排；32 比特常数 c 是组件参数，不是秘密密钥
+    round_constants: 每轮异或同一个 32 比特常数 c（Alzette-A_c 的 c）
+    linear_layer: 无独立线性层；扩散由模加、循环移位和异或提供
+    rounds_note: 4 个 ARX 轮；作为 SPARKLE 的 ARX-box 组件
 variants:
 - name: Alzette-A_c
   block_bits: 64

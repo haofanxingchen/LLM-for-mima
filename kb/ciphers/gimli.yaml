@@ -11,7 +11,15 @@ cipher:
   verified: true
   description: 384 比特跨平台置换，24 轮，使用 SP-box、小规模线性层与轮常数；可用于 Hash/AEAD 构造。
   spec:
-    note: Gimli 是置换而非独立密码；作为海绵/置换组件条目。
+    state: 384 比特，12 个 32 比特字（3 行 × 4 列）
+    round_function:
+    - SP-box：对每列 (x,y,z) 做 x=rol(x,24), y=rol(y,9)，更新 z/y/x（含 AND/OR/XOR 与移位）
+    - 线性层：round%4==0 交换列 0/1、2/3；round%4==2 交换列 0/2、1/3
+    - 每 4 轮异或轮常数 0x9E377900 ^ round
+    key_schedule: 无密钥编排；Gimli 是公开置换，Hash/AEAD 通过海绵模式使用
+    round_constants: 轮常数 0x9E377900 ^ round_no，在 round%4==0 时注入
+    linear_layer: SP-box 内的移位/异或 + 列交换；无独立矩阵
+    rounds_note: 24 轮；Gimli-Hash 使用 16 字节 rate
 variants:
 - name: Gimli-Hash
   block_bits: 0
