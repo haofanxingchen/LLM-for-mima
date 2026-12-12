@@ -13,6 +13,14 @@ cipher:
   spec:
     note: 不同 PHOTON 变体的 state/rate/capacity/round 不同；当前实现覆盖 PHOTON-128/16/16。
     implementation_note: 当前参考实现为 PHOTON-128/16/16；PHOTON-256/32/32 仅登记设计参数。
+    round_function:
+    - AddConstants: XOR round constants into the first column
+    - SubCells: apply the 4-bit or 8-bit S-box to every cell
+    - ShiftRows: rotate row i left by i cells
+    - MixColumnsSerial: multiply each column by the MDS matrix
+    key_schedule: "unkeyed permutation: PHOTON is a sponge/hash permutation, no key schedule"
+    permutation: "P_t round function: AddConstants, SubCells, ShiftRows, MixColumnsSerial; t in {100,144,196,256,288}"
+    message_schedule: "sponge rate/capacity; message blocks are absorbed into the rate part, no key schedule"
 variants:
 - name: PHOTON-128/16/16
   block_bits: 0

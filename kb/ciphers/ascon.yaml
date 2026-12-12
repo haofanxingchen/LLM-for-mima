@@ -15,6 +15,7 @@ cipher:
     rate_bits: 'Ascon-128: 64; Ascon-128a: 128'
     capacity_bits: 'Ascon-128: 256; Ascon-128a: 192'
     permutation: Ascon-p[12/8/6]
+    key_schedule: "AEAD: 128-bit key is used directly with nonce/AD; initialization absorbs key||nonce and applies p^a; no separate key schedule"
     rounds_note: 初始化 12 轮，数据吸收 Ascon-128a 8 轮 / Ascon-128 6 轮，终结 12 轮
 variants:
 - name: Ascon-128

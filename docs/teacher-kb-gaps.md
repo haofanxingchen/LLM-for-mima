@@ -1,10 +1,10 @@
 # 老师四子库覆盖审计（严格口径）
 
-> 生成时间：2026-12-12T15:28:56。本报告按老师任务分解的“字段/可执行性”检查，不是文献完整性证明；`partial` 表示有数据但缺核心字段。
+> 生成时间：2026-12-12T15:31:32。本报告按老师任务分解的“字段/可执行性”检查，不是文献完整性证明；`partial` 表示有数据但缺核心字段。
 
 ## 0. 结论
 
-- 算法档案：43 个；按本审计口径完整 22、部分 21、缺失 0。
+- 算法档案：43 个；按本审计口径完整 24、部分 19、缺失 0。
 - 文献：301 条（2024+ 130 条），综述/教材/教程仅 8 条；方法卡 19 张。
 - 攻击记录：181 条，已核验 136 条；distinguisher_rounds=41，balanced_bits=9，access_model=59。
 - 代码模板：56 条；分析类可执行覆盖 5 个算法 / 5 类方法（differential, differential-hull, linear, linear-hull, sample）；参考实现/组件校验覆盖 43 个算法。
@@ -16,7 +16,7 @@
 | 子库 | 老师要求 | 当前证据 | 状态 |
 | --- | --- | --- | --- |
 | 一：文献与方法论 | 论文/综述/教材；A–K 十一类 | 301 篇；A–K 均有条目；方法卡 19 张 | 部分 |
-| 二：算法与组件参数 | 43 算法；轮函数/密钥编排/常数/线性层/测试向量 | 43 档案；完整 22；测试向量 119 组 | 部分 |
+| 二：算法与组件参数 | 43 算法；轮函数/密钥编排/常数/线性层/测试向量 | 43 档案；完整 24；测试向量 119 组 | 部分 |
 | 三：最佳攻击记录 | 区分器/密钥恢复/Hash 三类；Time/Data/Memory/模型/出处 | 181 条；字段覆盖见 §3 | 部分 |
 | 四：自动化建模与代码 | MILP/SAT/SMT/CP；Hash 模差分；MITM；可执行 | 56 模板；分析类 5 算法可执行 | 部分 |
 
@@ -43,10 +43,10 @@
 
 | 算法 | 家族 | 轮函数 | 密钥编排 | 常数 | 线性层 | 向量≥2 | 组件 | 判定 | 缺失字段 |
 | --- | --- | :---: | :---: | :---: | :---: | :---: | ---: | --- | --- |
-| ascon | aead | 是 | - | 是 | 是 | 是 | 2 | partial | key_schedule |
+| ascon | aead | 是 | 是 | 是 | 是 | 是 | 2 | complete | - |
 | grain-128aead | aead | - | 是 | - | - | 是 | 1 | partial | round_function, round_constants, linear_layer |
 | aes | block | 是 | 是 | 是 | 是 | 是 | 3 | complete | - |
-| belt | block | 是 | 是 | - | - | - | 1 | partial | round_constants, linear_layer, test_vectors_2 |
+| belt | block | 是 | 是 | 是 | 是 | - | 1 | partial | test_vectors_2 |
 | cham | block | 是 | 是 | 是 | 是 | 是 | 1 | complete | - |
 | clefia | block | 是 | - | - | - | 是 | 2 | partial | key_schedule, round_constants, linear_layer |
 | craft | block | 是 | 是 | 是 | 是 | 是 | 3 | complete | - |
@@ -73,7 +73,7 @@
 | xtea | block | 是 | 是 | 是 | 是 | 是 | 1 | complete | - |
 | alzette | component | - | - | - | - | 是 | 1 | partial | round_function, key_schedule, round_constants, linear_layer |
 | md5 | hash | 是 | 是 | 是 | 是 | 是 | 1 | complete | - |
-| photon | hash | - | - | 是 | 是 | 是 | 3 | partial | round_function, key_schedule |
+| photon | hash | 是 | 是 | 是 | 是 | 是 | 3 | complete | - |
 | sha1 | hash | 是 | 是 | 是 | 是 | 是 | 1 | complete | - |
 | sha256 | hash | 是 | 是 | 是 | 是 | 是 | 1 | complete | - |
 | sha3 | hash | 是 | 是 | 是 | 是 | 是 | 1 | complete | - |
@@ -87,7 +87,7 @@
 | trivium | stream | 是 | 是 | - | 是 | 是 | 1 | partial | round_constants |
 | zuc | stream | 是 | 是 | 是 | 是 | 是 | 3 | complete | - |
 
-- 未完整算法：**21** 个。优先补老师点名的 SPN/Feistel/ARX 代表算法，而不是平均用力。
+- 未完整算法：**19** 个。优先补老师点名的 SPN/Feistel/ARX 代表算法，而不是平均用力。
 - 很多档案的 `spec` 只有 `note`，但组件表里已有 S 盒/置换；这类应把公式、轮常数、密钥编排、移位表从实现/标准中抽取到结构化字段。
 - 测试向量：Xoodoo 仍只有 1 组；其余算法已满足 2–3 组。
 
