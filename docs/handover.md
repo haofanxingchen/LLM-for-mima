@@ -19,8 +19,8 @@ db:   D:\毕设相关\symagent\data\symagent.sqlite3
 
 ciphers        43
 standards      45
-papers         307（2024+ 135；教材/综述/教程 10；I 5 / J 10）
-attacks        188（143 verified；distinguisher_rounds 120/142；balanced_bits 22/23；access_model 188/188）
+papers         302（2024+ 130；教材/综述/教程 10；I 5 / J 10；6 组重复论文已用 aliases 合并）
+attacks        189（144 verified；distinguisher_rounds 120/142；balanced_bits 22/23；access_model 189/189）
 code_templates 56
 method_cards   26（A–K 每类 ≥2）
 test_vectors   121
@@ -28,16 +28,15 @@ tasks          122
 verified ciphers 43
 verified vectors 121
 
-backends: 5/17 available, 5 implemented
+backends: 6/17 available, 6 implemented
 validate: 0 errors, 0 warnings
-db-audit: integrity=ok fts=787/787 dup_titles=6 indexes=25/25
-evidence: 141
-memory: 73 active / 14 retired（result/lesson/decision）
-experiments: 115（含 43 vector-verify baseline + 统计复核）
-platform: analysis 43/43（结构 43 + 经验 0）；attack-cost 已接；记录一致性 188/188 无算术异常
-graph: 1029 nodes / 1136 edges / 136 isolated（+268 mentions 边，+61 has_component 边，+102 supports 边，+24 implemented_by 边）
-gap flags: 0（missing_probability / platform_behind_benchmark / stale_literature 全部清零）
-scorecard: 91.67/100（KB / 证据 / 广度 / LLM 核心；广度含 baseline）
+db-audit: integrity=ok fts=783/783 dup_titles=0 indexes=25/25
+evidence: 25
+memory: 59 active / 0 retired（result/lesson/decision）
+experiments: 59（43 vector-verify baseline + 16 结构模型/复现实验）
+platform: analysis 43/43（结构 43 + 经验 0）；attack-cost 已接；记录一致性 189/189 无算术异常
+gap flags: method_gap 40 / baseline_only 35 / reduced_round_boundary 8（其余缺口清零）
+scorecard: 93.75/100（KB / 证据 / 广度 / LLM 核心；广度含 baseline）
 agent-eval: all 13/13（offline 8/8 + live 4/4 + blind 1/1；DeepSeek deepseek-chat，2026-12-11）
 agent-ablation: 10 任务 × 3 次：baseline 22/30、dump 21/30、pack 27/30、pack+memory 27/30、pack+memory+contract 30/30
 agent-eval blind: 1/1 pass（5.5k tokens，仅游戏工具）
@@ -146,9 +145,9 @@ symagent kb-candidates --reject <id> --reason "..."
 | probability_log2 | 75/181（概率类攻击 74/74） |
 | access_model | 59/181 |
 | balanced_bits | 9/181 |
-| verified | 143/188 |
-| papers with URL | 294/307 |
-| papers with abstract≥80 | 162/307 |
+| verified | 144/189 |
+| papers with URL | 289/302 |
+| papers with abstract≥80 | 158/302 |
 | algorithms without verified attack | 0/42 |
 | algorithms without components/standards/experiments/capability | 0/43 |
 
@@ -160,7 +159,7 @@ symagent kb-candidates --reject <id> --reason "..."
 - **统计复核**：`src/symagent/distinguisher.py` + `symagent distinguisher-eval`；差分/线性 fresh-key 两半验证，输出 `distinguisher_confirmed` / `candidate_only` / `inconclusive_low_data` / `no_signal`；`--record` 写入实验/证据。
 - **闭环命令**：`symagent discover --cipher present --method differential --max-rounds 2`，串起“搜索 trail → 独立模型复核 → 统计确认”，生成两份关联实验和 discovery 报告。
 - **老师四子库审计**：`src/symagent/teacher_audit.py` + `symagent teacher-audit`，生成 `docs/teacher-kb-gaps.md`（当前 43 complete / 0 partial / 0 missing）。
-- **平台能力审计**：`src/symagent/platform_audit.py` + `symagent platform-gaps`，生成 `docs/platform-gaps.md`（43/43 有可执行结构模型；5/17 后端可用；188 条攻击记录算术一致性 0 异常）。
+- **平台能力审计**：`src/symagent/platform_audit.py` + `symagent platform-gaps`，生成 `docs/platform-gaps.md`（43/43 有可执行结构模型；6/17 后端可用；189 条攻击记录算术一致性 0 异常）。
 - **攻击成本估算**：`src/symagent/attack.py` + `symagent attack-cost`，支持差分/线性公式、实验记录、KB 攻击记录三种入口；明确记录假设与 `data_bound`/`no_gain`/`better_than_bruteforce` 结论。
 - **密钥恢复规划**：`src/symagent/analysis/key_recovery.py` + `symagent key-recovery-plan`，从 PRESENT/GIFT/RECTANGLE 差分 trail 推活跃恢复 S 盒、猜测密钥位数和 Data/Time/Memory。
 - **Boomerang / 差分-线性**：`analysis/boomerang.py`、`analysis/differential_linear.py`，上下 trail 共享中间差/掩码，输出 p²q² 与 p·c 估计（heuristic）。

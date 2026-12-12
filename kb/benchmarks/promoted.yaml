@@ -94,3 +94,19 @@ attacks:
     details: first collision attacks on reduced 4/5/6-round SHAKE256; complexity not stated in abstract. ePrint PDF returns
     Cloudflare 403; abstract-only verification retained.'
   access_model: public
+- cipher_slug: sha256
+  variant: SHA-256
+  attack_type: collision
+  model: public-message
+  distinguisher_rounds: null
+  rounds_broken: 37
+  total_rounds: 64
+  time_log2: null
+  data_log2: null
+  memory_log2: null
+  probability_log2: null
+  source_slug: zhang2026sha256-37
+  year: 2026
+  verified: true
+  notes: 'ePrint 2026/232 / EUROCRYPT 2026 abstract-level verification: first 37-step collision attack on SHA-256 (previous 31-step); complexity not stated in abstract; full-text check pending.'
+  access_model: public

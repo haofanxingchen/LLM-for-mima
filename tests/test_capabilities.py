@@ -1,4 +1,15 @@
+import importlib.util
+
 from symagent import capabilities
+from symagent.analysis import backends
+
+
+def test_pycryptosat_is_detected_as_cryptominisat():
+    if importlib.util.find_spec("pycryptosat") is None:
+        return
+    rows = {row.name: row for row in backends.list_backends()}
+    assert rows["cryptominisat"].available
+    assert rows["cryptominisat"].adapter == "implemented"
 
 
 def test_capability_matrix_has_core_backends():

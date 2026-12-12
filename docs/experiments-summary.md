@@ -1,22 +1,59 @@
 # 实验最佳结果汇总
 
-> generated_at: `2026-12-10T04:13:22+00:00`
+> generated_at: `2026-12-12T16:04:19+00:00`
 
 | 算法 | 方法 | 实验数 | 最远轮数 | 值 log2 | 下界 log2 | 活跃盒 | 代表实验 |
 | --- | --- | ---: | ---: | ---: | ---: | ---: | --- |
-| gift | differential | 3 | 6 | -22.4150 | - | 10 | #18 `gift-differential-20261209t071941` |
-| gift | differential-hull | 3 | 4 | -11.4150 | -11.4150 | 6 | #25 `gift-differential-hull-20261209t113845` |
-| gift | linear | 1 | 7 | -13.0000 | - | 12 | #15 `gift-linear-20261209t065927` |
-| gift | linear-hull | 1 | 4 | -5.0000 | -10.0000 | 5 | #24 `gift-linear-hull-20261209t113845` |
-| gift | sample | 3 | 3 | -6.8885 | - | - | #27 `gift-sample-20261209t121615` |
-| present | differential | 6 | 10 | -41.0000 | - | 20 | #10 `present-differential-20261208t155019` |
-| present | differential-compare | 1 | 2 | - | - | - | #55 `present-differential-compare-20261210t035621` |
-| present | differential-hull | 2 | 5 | -20.0000 | -19.0705 | 10 | #50 `present-differential-hull-20261210t025014` |
-| present | linear | 1 | 6 | -8.0000 | - | 5 | #34 `present-linear-20261209t123558` |
-| present | linear-hull | 3 | 5 | -8.0000 | -15.5114 | 6 | #51 `present-linear-hull-20261210t030215` |
-| simon | differential | 5 | 8 | -18.0000 | - | 18 | #31 `simon-differential-20261209t122313` |
-| simon | differential-hull | 1 | 8 | -18.0000 | -17.5405 | 18 | #45 `simon-differential-hull-20261209t154305` |
-| sm4 | differential | 1 | 5 | -12.0000 | - | 2 | #49 `sm4-differential-20261210t022543` |
-| speck | differential | 2 | 3 | -3.0000 | - | - | #3 `speck-differential-20261208t122408` |
+| aes | vector-verify | 1 | 0 | - | - | - | #1 `aes-vector-verify-20261212t151324` |
+| alzette | vector-verify | 1 | 0 | - | - | - | #2 `alzette-vector-verify-20261212t151324` |
+| ascon | vector-verify | 1 | 0 | - | - | - | #3 `ascon-vector-verify-20261212t151324` |
+| belt | vector-verify | 1 | 0 | - | - | - | #4 `belt-vector-verify-20261212t151324` |
+| camellia | differential | 2 | 2 | -36.0000 | - | 6 | #47 `camellia-differential-20261212t155345` |
+| camellia | vector-verify | 1 | 0 | - | - | - | #5 `camellia-vector-verify-20261212t151325` |
+| chacha20 | differential | 2 | 1 | -4.0000 | - | - | #50 `chacha20-differential-20261212t155419` |
+| chacha20 | vector-verify | 1 | 0 | - | - | - | #6 `chacha20-vector-verify-20261212t151325` |
+| cham | vector-verify | 1 | 0 | - | - | - | #7 `cham-vector-verify-20261212t151325` |
+| clefia | differential | 2 | 2 | -27.6781 | - | 5 | #46 `clefia-differential-20261212t155338` |
+| clefia | vector-verify | 1 | 0 | - | - | - | #8 `clefia-vector-verify-20261212t151325` |
+| craft | vector-verify | 1 | 0 | - | - | - | #9 `craft-vector-verify-20261212t151325` |
+| des | vector-verify | 1 | 0 | - | - | - | #10 `des-vector-verify-20261212t151325` |
+| gift | vector-verify | 1 | 0 | - | - | - | #11 `gift-vector-verify-20261212t151325` |
+| gimli | differential | 2 | 2 | -6.0000 | - | 6 | #44 `gimli-differential-20261212t155252` |
+| gimli | vector-verify | 1 | 0 | - | - | - | #12 `gimli-vector-verify-20261212t151325` |
+| grain-128 | differential | 2 | 16 | -3.0000 | - | 3 | #45 `grain-128-differential-20261212t155333` |
+| grain-128 | vector-verify | 1 | 0 | - | - | - | #13 `grain-128-vector-verify-20261212t151325` |
+| grain-128aead | vector-verify | 1 | 0 | - | - | - | #14 `grain-128aead-vector-verify-20261212t151326` |
+| hight | vector-verify | 1 | 0 | - | - | - | #15 `hight-vector-verify-20261212t151326` |
+| lblock | vector-verify | 1 | 0 | - | - | - | #16 `lblock-vector-verify-20261212t151326` |
+| lea | vector-verify | 1 | 0 | - | - | - | #17 `lea-vector-verify-20261212t151326` |
+| led | vector-verify | 1 | 0 | - | - | - | #18 `led-vector-verify-20261212t151326` |
+| md5 | vector-verify | 1 | 0 | - | - | - | #19 `md5-vector-verify-20261212t151326` |
+| midori | vector-verify | 1 | 0 | - | - | - | #20 `midori-vector-verify-20261212t151326` |
+| photon | vector-verify | 1 | 0 | - | - | - | #21 `photon-vector-verify-20261212t151326` |
+| piccolo | vector-verify | 1 | 0 | - | - | - | #22 `piccolo-vector-verify-20261212t151326` |
+| present | vector-verify | 1 | 0 | - | - | - | #23 `present-vector-verify-20261212t151327` |
+| prince | vector-verify | 1 | 0 | - | - | - | #24 `prince-vector-verify-20261212t151327` |
+| rectangle | vector-verify | 1 | 0 | - | - | - | #25 `rectangle-vector-verify-20261212t151327` |
+| salsa20 | vector-verify | 1 | 0 | - | - | - | #26 `salsa20-vector-verify-20261212t151327` |
+| sha1 | vector-verify | 1 | 0 | - | - | - | #27 `sha1-vector-verify-20261212t151327` |
+| sha256 | vector-verify | 1 | 0 | - | - | - | #28 `sha256-vector-verify-20261212t151327` |
+| sha3 | vector-verify | 1 | 0 | - | - | - | #29 `sha3-vector-verify-20261212t151327` |
+| sha512 | vector-verify | 1 | 0 | - | - | - | #30 `sha512-vector-verify-20261212t151327` |
+| simon | vector-verify | 1 | 0 | - | - | - | #31 `simon-vector-verify-20261212t151328` |
+| skinny | vector-verify | 1 | 0 | - | - | - | #32 `skinny-vector-verify-20261212t151328` |
+| sm3 | vector-verify | 1 | 0 | - | - | - | #33 `sm3-vector-verify-20261212t151328` |
+| sm4 | vector-verify | 1 | 0 | - | - | - | #34 `sm4-vector-verify-20261212t151328` |
+| sparx | vector-verify | 1 | 0 | - | - | - | #35 `sparx-vector-verify-20261212t151328` |
+| speck | vector-verify | 1 | 0 | - | - | - | #36 `speck-vector-verify-20261212t151328` |
+| tea | differential | 1 | 2 | -22.6557 | - | 10 | #56 `tea-differential-20261212t160250` |
+| tea | vector-verify | 1 | 0 | - | - | - | #37 `tea-vector-verify-20261212t151328` |
+| trivium | differential | 2 | 70 | -2.0000 | - | 2 | #51 `trivium-differential-20261212t155420` |
+| trivium | vector-verify | 1 | 0 | - | - | - | #38 `trivium-vector-verify-20261212t151328` |
+| twine | vector-verify | 1 | 0 | - | - | - | #39 `twine-vector-verify-20261212t151328` |
+| warp | vector-verify | 1 | 0 | - | - | - | #40 `warp-vector-verify-20261212t151329` |
+| xoodoo | vector-verify | 1 | 0 | - | - | - | #41 `xoodoo-vector-verify-20261212t151329` |
+| xtea | vector-verify | 1 | 0 | - | - | - | #42 `xtea-vector-verify-20261212t151329` |
+| zuc | differential | 2 | 1 | -23.4150 | - | 5 | #49 `zuc-differential-20261212t155411` |
+| zuc | vector-verify | 1 | 0 | - | - | - | #43 `zuc-vector-verify-20261212t151329` |
 
 > 该表由平台数据库生成；同一算法/方法选择轮数最远的已完成实验。

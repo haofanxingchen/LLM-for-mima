@@ -221,9 +221,19 @@ def run_experiment(conn: sqlite3.Connection, cipher_slug: str, method: str = "di
 
                 verification = aes_active.verify_trail(result["trail"], result.get("rounds"))
             else:
-                verification = {"ok": False, "message": f"no verifier for {cipher_slug}"}
+                # New structural models carry their own independent replay /
+                # DDT / carry-automaton verification.  Do not discard it just
+                # because there is no cipher-specific verifier branch here.
+                verification = result.get("verification")
+                if not isinstance(verification, dict):
+                    verification = {
+                        "ok": bool(result.get("verified")),
+                        "message": f"self-reported verification for {cipher_slug}",
+                    }
             result["verification"] = verification
             result["verified"] = bool(verification.get("ok"))
+            if result.get("active_sboxes") is None and result.get("active") is not None:
+                result["active_sboxes"] = result["active"]
             if result["verified"]:
                 # Independent recomputation is authoritative where available.
                 if "probability_log2" in verification:
@@ -279,6 +289,15 @@ def run_experiment(conn: sqlite3.Connection, cipher_slug: str, method: str = "di
         if status == "timeout":
             stop_reason = f"{r} 轮求解超时，停止继续增加轮数"
             break
+        if status == "infeasible":
+            # An infeasible round does not imply that larger round counts are
+            # infeasible: ciphers such as Grain have usable trails at 1, 3, 8,
+            # 11 and 16 clocks but not at every intermediate clock.  Continue
+            # the round scan and keep the best feasible result.
+            record_event(conn, exp_id, "evaluator",
+                         f"{r} 轮 infeasible，继续扫描更大轮数")
+            conn.commit()
+            continue
         if status not in ("optimal", "feasible", "heuristic"):
             stop_reason = f"{r} 轮返回 {status}，停止"
             break

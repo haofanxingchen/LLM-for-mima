@@ -276,3 +276,16 @@ papers:
     tags: ["LLM", "cipher identification", "benchmark"]
     status: indexed
     notes: "arXiv 预印本；待核实验设置。"
+
+  - slug: zhang2026sha256-37
+    title: "Collision Attacks on SHA-256 up to 37 Steps with Improved Trail Search"
+    authors: "Zhuolong Zhang, Muzhou Li, Lei Gao, Meiqin Wang"
+    year: 2026
+    venue: "EUROCRYPT 2026"
+    category: "1.1"
+    subcategory: "H"
+    abstract: "通过自动搜索高质量 local collision、并精确建模布尔函数的 bit conditions，把 SHA-256 碰撞攻击从 31 步推进到 37 步；这是 12 年来首次将 SHA-256 碰撞步数提高 6 步。"
+    url: "https://eprint.iacr.org/2026/232"
+    tags: ["SHA-256", "collision", "differential", "SAT/SMT", "local collision"]
+    status: indexed
+    notes: "ePrint 2026/232 / EUROCRYPT 2026；摘要页已核对：first 37-step collision attack on SHA-256；复杂度未在摘要给出，benchmark 以 rounds=37、time=null 记录。"

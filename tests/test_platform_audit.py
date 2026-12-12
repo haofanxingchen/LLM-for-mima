@@ -11,7 +11,7 @@ def test_platform_audit_reports_live_capabilities(tmp_path):
     assert report["counts"]["structural_ciphers"] == 43
     assert report["counts"]["empirical_ciphers"] == 0
     assert report["counts"]["no_analysis"] == 0
-    assert report["attack_consistency"]["checked"] == 188
+    assert report["attack_consistency"]["checked"] == 189
     assert report["attack_consistency"]["issues"] == []
     markdown = platform_audit.to_markdown(report)
     assert "平台能力与缺口审计" in markdown

@@ -1,15 +1,15 @@
 # SymAgent 研究就绪度评分卡
 
-> 生成时间：2026-12-12T16:16:23。这是平台工程就绪度，不是密码安全性或攻击能力指标。
+> 生成时间：2026-12-13T00:04:15。这是平台工程就绪度，不是密码安全性或攻击能力指标。
 
-## 总分：91.67 / 100
+## 总分：93.75 / 100
 
 | 维度 | 权重 | 分数 |
 | --- | ---: | ---: |
 | kb | 40% | 100.0 |
-| evidence | 30% | 72.24 |
+| evidence | 30% | 87.5 |
 | breadth | 20% | 100.0 |
-| autonomy | 10% | 100.0 |
+| autonomy | 10% | 75.0 |
 
 ## 知识库
 
@@ -17,8 +17,8 @@
 | --- | ---: |
 | 算法 | 43 |
 | 标准 | 45 |
-| 文献 | 306 |
-| 攻击记录 | 188 |
+| 文献 | 302 |
+| 攻击记录 | 189 |
 | 测试向量 | 121 |
 | 有标准的算法 | 43 |
 | 有已核验攻击的算法 | 43 |
@@ -30,17 +30,17 @@
 
 | 指标 | 值 |
 | --- | ---: |
-| 实验总数 | 115 |
-| completed | 67 |
-| baseline completed（vector/component） | 42 |
-| 有 experiment_bundle | 49 |
-| 有独立复核 | 52 |
-| 有复现检查 | 7 |
+| 实验总数 | 59 |
+| completed | 16 |
+| baseline completed（vector/component） | 43 |
+| 有 experiment_bundle | 16 |
+| 有独立复核 | 16 |
+| 有复现检查 | 8 |
 | 复现通过 | 7 |
-| 契约 pass/warn | 67 |
+| 契约 pass/warn | 16 |
 | 契约 fail | 0 |
-| novelty 扫描 | 16 |
-| LLM 审稿 | 2 |
+| novelty 扫描 | 1 |
+| LLM 审稿 | 0 |
 
 ## 子分数明细
 
@@ -59,10 +59,10 @@
 
 | 指标 | 分数 |
 | --- | ---: |
-| bundle_coverage | 73.13 |
-| verification_coverage | 77.61 |
-| reproduction_coverage | 10.45 |
-| reproduction_ok | 100.0 |
+| bundle_coverage | 100.0 |
+| verification_coverage | 100.0 |
+| reproduction_coverage | 50.0 |
+| reproduction_ok | 87.5 |
 | contract_pass | 100.0 |
 
 ### breadth_parts
@@ -79,23 +79,22 @@
 | memory_active | 100.0 |
 | context_available | 100.0 |
 | novelty_scan_present | 100.0 |
-| review_present | 100.0 |
+| review_present | 0.0 |
 
 ## 建议
 
-- 有 completed 实验缺少 experiment_bundle：重跑/重记证据。
-- 复现覆盖低：对论文要引用的实验至少做一次 `experiment-reproduce`。
+- 还没有 llm_review 证据：对代表性实验跑一次 rubric 审稿。
 - 抽取候选为空：可用 `symagent kb-extract --engine heuristic` 走通流程。
 
 ## 缺口 Top
 
 | 算法 | 分数 | 主要缺口 |
 | --- | ---: | --- |
-| gift | 2 | platform_behind_benchmark |
-| present | 2 | platform_behind_benchmark |
-| sm4 | 2 | platform_behind_benchmark |
-| aes | 0 |  |
-| alzette | 0 |  |
-| ascon | 0 |  |
-| belt | 0 |  |
-| camellia | 0 |  |
+| aes | 5 | method_gap, baseline_only |
+| alzette | 5 | method_gap, baseline_only |
+| ascon | 5 | method_gap, baseline_only |
+| belt | 5 | method_gap, baseline_only |
+| cham | 5 | method_gap, baseline_only |
+| craft | 5 | method_gap, baseline_only |
+| des | 5 | method_gap, baseline_only |
+| grain-128aead | 5 | method_gap, baseline_only |

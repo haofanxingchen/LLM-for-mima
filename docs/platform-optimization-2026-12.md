@@ -12,7 +12,7 @@
 
 ### 0.1 已经具备的基础
 
-- 43 个算法档案、307 篇文献、188 条攻击记录（143 条已核验）、56 个代码/工具模板、121 组测试向量。
+- 43 个算法档案、302 篇文献（6 组重复已用 aliases 合并）、189 条攻击记录（144 条已核验）、56 个代码/工具模板、121 组测试向量。
 - YAML 唯一事实源 → SQLite 索引；实验、运行、结果、事件、证据、声明契约完整落库。
 - 已有 PRESENT/GIFT/AES/SKINNY/SM4/SIMON/SPECK/RECTANGLE/TWINE/LED/MIDORI/LBLOCK 的差分/线性/active-byte/聚类搜索器，以及独立的 DDT/LAT/pLayer/模加概率复核。
 - 已有 LLM 工具调用、MCP、campaign、research memory、novelty、agent eval、安全游戏和 Docker 控制器。
@@ -29,9 +29,9 @@
 
 | 子库 | 当前状态 | 最大缺口 |
 | --- | --- | --- |
-| 一：文献与方法论 | A–K 均有条目；307 篇；2024+ 135 篇；方法卡 26 张；教材/综述/教程 10 条 | I/J 类文献仍偏少；每类方法卡已达 2+ |
+| 一：文献与方法论 | A–K 均有条目；302 篇；2024+ 130 篇；方法卡 26 张；教材/综述/教程 10 条 | I/J 类文献仍偏少；每类方法卡已达 2+ |
 | 二：算法与组件参数 | 43 个档案；按本轮口径完整 43、部分 0、缺失 0 | 字段已补齐；下一步是逐条与标准/实现做二次核验 |
-| 三：最佳攻击记录 | 188 条；143 条 verified；source 100% | distinguisher_rounds 120/142、balanced_bits 22/23（积分相关）、access_model 188/188、memory 49/188 |
+| 三：最佳攻击记录 | 189 条；144 条 verified；source 100% | distinguisher_rounds 120/142、balanced_bits 22/23（积分相关）、access_model 189/189、memory 49/189 |
 | 四：自动化建模与代码 | 56 个模板；参考实现/组件校验 43 个算法；可执行分析 43（结构 43 + 经验 0） | 14 个结构模型仍是 reduced-round/component；Hash 完整碰撞路径、自动 MitM、BCT 未产品化 |
 
 > 详细逐项报告：`docs/teacher-kb-gaps.md`（由 `symagent teacher-audit` 生成）。
@@ -43,10 +43,10 @@
 | 指标 | 数值 |
 | --- | ---: |
 | 算法档案 | 43 |
-| 文献/来源 | 307 |
-| 2024+ 文献 | 134 |
-| 攻击记录 | 188 |
-| 已核验攻击 | 143 |
+| 文献/来源 | 302 |
+| 2024+ 文献 | 130 |
+| 攻击记录 | 189 |
+| 已核验攻击 | 144 |
 | 方法卡 | 26 |
 | 标准/规范 | 45 |
 | 测试向量 | 121 |
@@ -102,22 +102,22 @@
 
 | 字段 | 已填 | 覆盖率 |
 | --- | ---: | ---: |
-| verified | 143/188 | 76.1% |
+| verified | 144/189 | 76.2% |
 | distinguisher_rounds（相关攻击） | 120/142 | 84.5% |
 | balanced_bits（积分相关） | 22/23 | 95.7% |
-| access_model | 188/188 | 100% |
-| time_log2 | 132/188 | 70.2% |
-| data_log2 | 112/188 | 59.6% |
-| memory_log2 | 49/188 | 26.1% |
-| probability_log2 | 75/188 | 39.9% |
-| source_slug | 188/188 | 100% |
+| access_model | 189/189 | 100% |
+| time_log2 | 132/189 | 69.8% |
+| data_log2 | 112/189 | 59.3% |
+| memory_log2 | 49/189 | 25.9% |
+| probability_log2 | 75/189 | 39.7% |
+| source_slug | 189/189 | 100% |
 
 **结论：**
 
 - `source_slug` 100% 是很好的基础；问题在“同一篇论文里的关键字段没有被结构化”。
 - `distinguisher_rounds` 已从 41 条提升到 120 条（相关攻击 120/142，84.5%），但仍有 22 条只有 `rounds_broken`，需要逐条读原文补“区分器轮数”。
 - `balanced_bits` 已从 9 条提升到 22 条（积分相关 22/23，95.7%）；仅剩 HIGHT 29 轮 1 条需要读论文表格。
-- `access_model` 已按攻击家族补齐到 188/188；具体论文若使用不同模型，仍应逐条覆盖。
+- `access_model` 已按攻击家族补齐到 189/189；具体论文若使用不同模型，仍应逐条覆盖。
 - 建议新增字段：`source_quote`（原文定位）、`claim_type`（record/estimate/reproduction）、`distinguisher`（类型/输入/输出/概率/平衡位）、`verification`（独立复核/统计复核）、`confidence`。
 - 建议对 2024–2026 的 AES/PRESENT/GIFT/SKINNY/SIMON/SPECK/SM4 记录先做 20–30 条“带原文定位”的深度补录，而不是全库平均用力。
 
@@ -150,9 +150,9 @@ symagent attack-cost --attack <id>                   # 攻击记录 → Data/Tim
 | --- | --- | --- |
 | 分析搜索 | 12/43 算法（PRESENT/GIFT/AES/SKINNY/SM4/SIMON/SPECK/RECTANGLE/TWINE/LED/MIDORI/LBLOCK） | 31 个算法只有参考实现/组件校验 |
 | 方法家族 | differential 38/43、linear 9/43、integral 3/43、impossible 3/43、boomerang 3/43、DL 3/43、key-recovery 3/43 | 无 0 覆盖的方法族 |
-| 外部后端 | 5/17 可用（PySAT/OR-Tools/Z3/datasette/python） | zeroplus、CryptoMiniSat、Kissat、CaDiCaL、Sage 未接 |
+| 外部后端 | 6/17 可用（PySAT/OR-Tools/Z3/PyCryptoSAT/datasette/python） | zeroplus、Kissat、CaDiCaL、Sage 未接 |
 | 攻击成本 | 已支持差分/线性公式、实验记录、KB 攻击记录 | 积分/不可能差分/回旋镖公式、自动密钥排序未做 |
-| 记录一致性 | 188 条检查，0 条算术异常 | 变体名精确匹配 157/188，长尾需名字归一 |
+| 记录一致性 | 189 条检查，0 条算术异常 | 变体名精确匹配 158/189，长尾需名字归一 |
 
 平台审计还发现并修正了 1 条 LEA-128 记录：原记录 `time_log2=128`（等于密钥空间），按 ACISP 2016 Table 1 改为 `time/data=124.79`、`memory=22`，并补 `distinguisher_rounds=13`。
 
@@ -217,6 +217,15 @@ powershell -ExecutionPolicy Bypass -File scripts\install_literature_task.ps1
 ```
 
 详情见 [`literature-auto.md`](literature-auto.md)。
+
+### 2.8 本轮平台与知识库改进（2026-12-13）
+
+1. **Gap radar 现在报告方法族缺口**：`symagent gaps` 新增 `method_gap`、`baseline_only`、`no_completed_model`、`reduced_round_boundary`，并把“只有 vector-verify baseline”与“结构模型实验”区分开；reduced-round/component 模型不会被误报成 full-cipher 落后基准。
+2. **新结构模型接入实验流水线**：`pipeline.run_experiment` 不再对没有专用 verifier 分支的算法直接判失败，而是保留模型自身的 `verification`；`discover` 遇到 `model_boundary` 时自动进入 `model_only`，记录实验/证据但不伪造 fresh-key 统计确认。
+3. **实验扫描允许跳过 infeasible 轮**：Grain 这类“1/3/8/11/16 拍可行、中间轮不可行”的模型现在能继续扫到更深轮数；已记录 Gimli/CLEFIA/Camellia/TEA/Grain/Trivium/ChaCha/ZUC 的结构模型实验与复现检查。
+4. **后端检测补齐 PyCryptoSAT**：`cryptominisat` 通过 Python `pycryptosat` 绑定识别为 implemented，外部后端可用数从 5/17 提升到 6/17。
+5. **知识库去重与近年 Hash 文献**：6 组重复论文用 `aliases.yaml` 合并（论文 308→302），新增 EUROCRYPT 2026 SHA-256 37-step collision（ePrint 2026/232）与 benchmark 记录；`coverage` 的“1.1-H Hash 模函数/差分”近年缺口清零。
+6. **评分卡与证据**：recorded 16 个非 baseline 实验均带 experiment_bundle/独立复核，8 个完成 reproduce；`memory-sync` 写入 59 条研究记忆，scorecard 从 62.5 提升到 93.75/100。
 
 ---
 

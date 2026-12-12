@@ -600,6 +600,7 @@ def _best_experiment(experiments: Iterable[Dict[str, Any]], method: Optional[str
                 "rounds": rounds, "probability_log2": probability,
                 "lower_bound_log2": data.get("log2_lower_bound"),
                 "gap_log2": data.get("gap_log2"),
+                "model_boundary": data.get("model_boundary"),
                 "target_rounds": item.get("target_rounds"),
                 "report_path": item.get("report_path"),
                 "_score": score,
@@ -695,6 +696,10 @@ def gaps(conn: sqlite3.Connection, cipher: Optional[str] = None) -> Dict[str, An
     capability_map: Dict[str, List[Dict[str, Any]]] = defaultdict(list)
     for row in capabilities.matrix():
         capability_map[row["cipher"]].append(row)
+    try:
+        from .platform_audit import TARGET_METHODS
+    except Exception:  # pragma: no cover - defensive for partial installs
+        TARGET_METHODS = {}
 
     standard_counts: Dict[str, int] = {}
     for row in cipher_rows:
@@ -746,6 +751,10 @@ def gaps(conn: sqlite3.Connection, cipher: Optional[str] = None) -> Dict[str, An
             best_for_method = _best_experiment(experiments, method, completed_only=True)
             if known is None or not best_for_method or best_for_method.get("rounds") is None:
                 continue
+            if best_for_method.get("model_boundary"):
+                # Comparing a reduced-round/component model with a full-cipher
+                # literature distinguisher is not like-for-like.
+                continue
             try:
                 if int(best_for_method["rounds"]) < int(known):
                     flags.append({
@@ -774,11 +783,58 @@ def gaps(conn: sqlite3.Connection, cipher: Optional[str] = None) -> Dict[str, An
         if not implemented:
             flags.append({"id": "no_capability", "weight": 2, "message": "没有可执行的搜索/验证能力"})
 
+        implemented_methods = {str(c.get("method") or "") for c in implemented}
+        missing_methods = [
+            target for target, variants in TARGET_METHODS.items()
+            if not any(variant in implemented_methods for variant in variants)
+        ]
+        baseline_methods = {"vector-verify", "component-check"}
+        model_experiments = [
+            e for e in experiments
+            if str(e.get("method") or "").lower() not in baseline_methods
+        ]
+        completed_model = [
+            e for e in model_experiments
+            if str(e.get("status") or "").lower() in ("completed", "done")
+        ]
+        if missing_methods:
+            flags.append({
+                "id": "method_gap",
+                "weight": min(3, len(missing_methods)),
+                "message": "方法族缺口: " + ", ".join(missing_methods),
+            })
+        if not model_experiments:
+            flags.append({
+                "id": "baseline_only", "weight": 2,
+                "message": "只有 reference-vector/component baseline，没有结构模型实验",
+            })
+        elif not completed_model:
+            flags.append({
+                "id": "no_completed_model", "weight": 2,
+                "message": "有结构模型实验，但没有 completed 的结构模型结果",
+            })
+        boundary = False
+        for exp in completed_model:
+            if (jload(exp.get("best_result_json"), {}) or {}).get("model_boundary"):
+                boundary = True
+                break
+        if boundary:
+            flags.append({
+                "id": "reduced_round_boundary", "weight": 1,
+                "message": "当前结构模型实验是 reduced-round/component 边界",
+            })
+
         score = sum(int(f["weight"]) for f in flags)
         if any(f["id"] == "no_verified_attack" for f in flags):
             recommendation = "先补核验攻击记录：读原文，填轮数/复杂度/概率，保持 verified=false 直到核对完毕。"
         elif any(f["id"] == "no_capability" for f in flags):
             recommendation = "先实现该算法的搜索与独立复核，再接基准。"
+        elif any(f["id"] == "no_completed_model" for f in flags):
+            recommendation = "先跑一个非 baseline 结构模型实验，并确认状态为 completed。"
+        elif any(f["id"] == "baseline_only" for f in flags):
+            recommendation = "补结构模型实验（discover / search --record），不要只停留在 vector-verify baseline。"
+        elif any(f["id"] == "method_gap" for f in flags):
+            recommendation = "按方法族缺口排优先级：先补 linear/integral/impossible/boomerang 等尚未覆盖的搜索层。"
         elif any(f["id"] == "platform_behind_benchmark" for f in flags):
             recommendation = "用已实现方法复现到公开记录的轮数，再考虑端点扫描/聚类扩展。"
         elif any(f["id"] == "no_platform_experiment" for f in flags):
@@ -807,6 +863,10 @@ def gaps(conn: sqlite3.Connection, cipher: Optional[str] = None) -> Dict[str, An
                 {"method": c["method"], "engine": c["engine"], "status": c["status"]}
                 for c in caps
             ],
+            "implemented_methods": sorted(implemented_methods),
+            "missing_methods": missing_methods,
+            "model_experiments": len(model_experiments),
+            "completed_model_experiments": len(completed_model),
             "flags": flags,
             "score": score,
             "recommendation": recommendation,
@@ -870,7 +930,8 @@ def gaps_markdown(report: Dict[str, Any]) -> str:
         "```",
         "",
         "缺口分数只用于排序：`no_verified_attack`(3)、`no_capability`/`no_platform_experiment`/"
-        "`platform_behind_benchmark`(2)、其余(1)。不要把分数当成论文指标。",
+        "`baseline_only`/`no_completed_model`/`platform_behind_benchmark`(2)、`method_gap`(1-3)、"
+        "`reduced_round_boundary` 及其余(1)。不要把分数当成论文指标。",
         "",
     ])
     return "\n".join(lines)
