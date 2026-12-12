@@ -93,6 +93,22 @@ CONTRACTS: Dict[str, Dict[str, Any]] = {
         "required_evidence": ["experiment_bundle", "seed_recorded"],
         "optional_evidence": ["benchmark_comparison", "reproduction_check", "llm_review"],
     },
+    "active-sbox": {
+        "claim_type": "active-sbox",
+        "label": "活跃 S 盒下界（wide-trail）",
+        "allowed": [
+            "给定轮数下的最小活跃 S 盒/字节数下界",
+            "逐轮活跃位置与 MixColumns 分支数检查",
+            "与 wide-trail 理论值或公开下界的对比",
+        ],
+        "forbidden": [
+            "把活跃 S 盒下界写成具体差分/线性概率",
+            "把下界写成完整差分特征或密钥恢复",
+            "声称首次/新颖/最优（除非独立查新并复核）",
+        ],
+        "required_evidence": ["independent_verification", "experiment_bundle"],
+        "optional_evidence": ["benchmark_comparison", "reproduction_check", "llm_review"],
+    },
     "generic": {
         "claim_type": "generic",
         "label": "通用实验",
@@ -129,7 +145,9 @@ def contract_for(method: str, cipher: Optional[str] = None,
                  capability_kind: Optional[str] = None) -> Dict[str, Any]:
     method = str(method or "").lower()
     kind = str(capability_kind or "").lower()
-    if "hull" in method or kind == "hull-lower-bound":
+    if kind == "active-sbox":
+        key = "active-sbox"
+    elif "hull" in method or kind == "hull-lower-bound":
         key = "hull-lower-bound"
     elif method == "sample" or kind == "monte-carlo":
         key = "monte-carlo"
@@ -359,7 +377,12 @@ def check_experiment(conn: sqlite3.Connection, ident: str, record: bool = False,
     # Allowed claims are derived from the actual evidence, not from prose.
     allowed: List[str] = []
     if verified and rounds is not None:
-        if "hull" in method:
+        if contract.get("claim_type") == "active-sbox":
+            allowed.append(
+                f"已独立复核的 {cipher} {rounds} 轮 active-byte 下界；"
+                f"活跃 S 盒={best.get('active_sboxes')}（不是差分概率）"
+            )
+        elif "hull" in method:
             allowed.append(
                 f"固定端点 {cipher}/{method} {rounds} 轮 hull 下界"
                 + (f"；best=2^({probability})" if probability is not None else "")

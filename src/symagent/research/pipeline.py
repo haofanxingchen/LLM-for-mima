@@ -195,13 +195,41 @@ def run_experiment(conn: sqlite3.Connection, cipher_slug: str, method: str = "di
                 from ..analysis import arx
 
                 verification = arx.verify_speck_trail(result["trail"], int(result.get("word_bits") or 16))
+            elif cipher_slug in ("rectangle", "skinny", "led", "midori"):
+                from ..analysis import spn_ciphers
+
+                verifier = (
+                    spn_ciphers.verify_linear_trail
+                    if method == "linear"
+                    else spn_ciphers.verify_trail
+                )
+                verification = verifier(cipher_slug, result["trail"], result.get("rounds"))
+            elif cipher_slug == "twine":
+                from ..analysis import twine_trail
+
+                verification = twine_trail.verify_trail(
+                    method, result["trail"], result.get("rounds")
+                )
+            elif cipher_slug == "lblock":
+                from ..analysis import lblock_trail
+
+                verification = lblock_trail.verify_trail(
+                    method, result["trail"], result.get("rounds")
+                )
+            elif cipher_slug == "aes":
+                from ..analysis import aes_active
+
+                verification = aes_active.verify_trail(result["trail"], result.get("rounds"))
             else:
                 verification = {"ok": False, "message": f"no verifier for {cipher_slug}"}
             result["verification"] = verification
             result["verified"] = bool(verification.get("ok"))
             if result["verified"]:
-                # Independent recomputation is the authoritative probability.
-                result["probability_log2"] = verification["probability_log2"]
+                # Independent recomputation is authoritative where available.
+                if "probability_log2" in verification:
+                    result["probability_log2"] = verification["probability_log2"]
+                if "correlation_log2" in verification:
+                    result["correlation_log2"] = verification["correlation_log2"]
                 if "active_sboxes" in verification:
                     result["active_sboxes"] = verification["active_sboxes"]
                 elif "active_and" in verification:

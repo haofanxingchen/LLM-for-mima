@@ -213,6 +213,13 @@ def _pilot(idea: Idea, target: Target) -> Optional[Dict[str, Any]]:
             "simon": ("simon", "cpsat", 8, 60.0),
             "sm4": ("sm4", "cpsat", 4, 60.0),
             "speck": ("speck", "arx-dp-beam", 5, 60.0),
+            "rectangle": ("rectangle", "cpsat", 6, 60.0),
+            "skinny": ("skinny", "cpsat", 5, 60.0),
+            "led": ("led", "cpsat", 4, 60.0),
+            "midori": ("midori", "cpsat", 4, 60.0),
+            "twine": ("twine", "cpsat", 6, 60.0),
+            "lblock": ("lblock", "cpsat", 5, 60.0),
+            "aes": ("aes", "cpsat-active", 4, 60.0),
         }.get(target.slug)
         if direct:
             cipher, engine, rounds, timeout = direct

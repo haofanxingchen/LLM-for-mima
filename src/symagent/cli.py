@@ -1735,9 +1735,18 @@ def _print_search(result: Dict[str, Any]) -> None:
                 f"out=({entry.get('dx_out')},{entry.get('dy_out')}) log2p={entry.get('probability_log2')}"
             )
             continue
-        active = sum(1 for s in entry.get("sboxes", []) if s.get("din"))
+        if "active" in entry and "columns" in entry:
+            print(
+                f"  round {entry['round']}: active={entry.get('active')} "
+                f"sboxes={entry.get('active_sboxes')} columns={entry.get('columns')}"
+            )
+            continue
+        active = entry.get("active_sboxes")
+        if active is None:
+            active = sum(1 for s in entry.get("sboxes", []) if s.get("din") or s.get("u"))
         source = entry.get("input_mask", entry.get("input_diff"))
-        print(f"  round {entry['round']}: in={source} p={entry.get('after_p')} active={active}")
+        after = entry.get("after_linear", entry.get("after_p", entry.get("after_perm")))
+        print(f"  round {entry['round']}: in={source} out={after} active={active}")
 
 
 def cmd_search(args: argparse.Namespace) -> int:

@@ -436,7 +436,8 @@ def to_markdown(report: Dict[str, Any]) -> str:
         f"- 分析类已实现方法：{', '.join(code['analysis_methods'])}。",
         "- **关键缺口**：Hash 模差分/消息修改、自动 MitM、自动密钥恢复拼接、BCT/回旋镖、"
         "division property/monomial prediction、统一的算法的 DAG/IR 模型。",
-        "- 现有 `analysis/` 按算法分文件，扩展成本高；应借鉴 CLAASP/OCP 的 operator/DAG 抽象，"
+        "- `analysis/spn.py` 已把 RECTANGLE/SKINNY/LED/MIDORI 收敛到统一 SPN 描述；"
+        "但 AES/ARX/Feistel 仍按算法分文件，下一步应借鉴 CLAASP/OCP 的 operator/DAG 抽象，"
         "把“算法描述 → 约束模型 → 求解器 → 复核”做成通用流水线。",
         "",
         "## 6. 建议补齐顺序",

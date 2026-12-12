@@ -88,12 +88,108 @@ def methods() -> List[Dict[str, str]]:
             "description": "Exact modular-addition differential probability (carry DP) + stochastic beam search for SPECK trails.",
         },
         {
+            "cipher": "rectangle",
+            "method": "differential",
+            "engine": "cpsat",
+            "objective": "weight|active",
+            "status": "implemented",
+            "description": "RECTANGLE differential characteristic search over its 4-bit DDT and ShiftRows bit permutation; generic SPN IR.",
+        },
+        {
+            "cipher": "skinny",
+            "method": "differential",
+            "engine": "cpsat",
+            "objective": "weight|active",
+            "status": "implemented",
+            "description": "SKINNY-64 differential characteristic search over SBOX4, ShiftRows and MixColumns; generic SPN IR.",
+        },
+        {
+            "cipher": "led",
+            "method": "differential",
+            "engine": "cpsat",
+            "objective": "weight|active",
+            "status": "implemented",
+            "description": "LED differential characteristic search over SBOX4, ShiftRows and the MDS matrix; generic SPN IR.",
+        },
+        {
+            "cipher": "midori",
+            "method": "differential",
+            "engine": "cpsat",
+            "objective": "weight|active",
+            "status": "implemented",
+            "description": "MIDORI-64 differential characteristic search over SBOX4, Shuffle and MixColumns; generic SPN IR with a final S-box-only round.",
+        },
+        {
+            "cipher": "rectangle",
+            "method": "linear",
+            "engine": "cpsat",
+            "objective": "weight|active",
+            "status": "implemented",
+            "description": "RECTANGLE linear characteristic search over its LAT and ShiftRows transpose; generic SPN IR.",
+        },
+        {
+            "cipher": "skinny",
+            "method": "linear",
+            "engine": "cpsat",
+            "objective": "weight|active",
+            "status": "implemented",
+            "description": "SKINNY-64 linear characteristic search over SBOX4 LAT, ShiftRows and MixColumns transpose; generic SPN IR.",
+        },
+        {
+            "cipher": "led",
+            "method": "linear",
+            "engine": "cpsat",
+            "objective": "weight|active",
+            "status": "implemented",
+            "description": "LED linear characteristic search over SBOX4 LAT and the MDS transpose; generic SPN IR.",
+        },
+        {
+            "cipher": "midori",
+            "method": "linear",
+            "engine": "cpsat",
+            "objective": "weight|active",
+            "status": "implemented",
+            "description": "MIDORI-64 linear characteristic search over SBOX4 LAT, Shuffle and MixColumns transpose; final S-box-only round supported.",
+        },
+        {
+            "cipher": "twine",
+            "method": "differential",
+            "engine": "cpsat",
+            "objective": "weight|active",
+            "status": "implemented",
+            "description": "TWINE-80/128 differential characteristic search over the nibble GFN, S-box DDT and nibble permutation.",
+        },
+        {
+            "cipher": "twine",
+            "method": "linear",
+            "engine": "cpsat",
+            "objective": "weight|active",
+            "status": "implemented",
+            "description": "TWINE-80/128 linear characteristic search over the nibble GFN, S-box LAT and nibble permutation.",
+        },
+        {
+            "cipher": "lblock",
+            "method": "differential",
+            "engine": "cpsat",
+            "objective": "weight|active",
+            "status": "implemented",
+            "description": "LBlock-80 differential characteristic search over the 8 S-box DDTs, Feistel XOR and word rotation.",
+        },
+        {
+            "cipher": "lblock",
+            "method": "linear",
+            "engine": "cpsat",
+            "objective": "weight|active",
+            "status": "implemented",
+            "description": "LBlock-80 linear characteristic search over the 8 S-box LATs, Feistel XOR and word rotation.",
+        },
+        {
             "cipher": "aes",
             "method": "differential",
-            "engine": "planned",
+            "engine": "cpsat-active",
             "objective": "active",
-            "status": "planned",
-            "description": "AES active S-box / wide-trail search.",
+            "status": "implemented",
+            "description": "AES active-byte / wide-trail lower bound over SubBytes, ShiftRows and the MixColumns branch number; not a probability trail.",
         },
     ]
 
@@ -103,6 +199,129 @@ def run_search(cipher: str, method: str, rounds: int, objective: str = "weight",
     cipher = cipher.lower()
     method = method.lower()
     engine = str(kwargs.pop("engine", "auto")).lower()
+    if cipher in ("rectangle", "skinny", "led", "midori") and method == "differential":
+        if engine not in ("auto", "cpsat", "cp-sat", "ortools"):
+            raise NotImplementedError(f"unsupported {cipher} engine: {engine}")
+        from . import spn_ciphers
+
+        def _mask(value):
+            if value in (None, ""):
+                return None
+            return int(value, 16) if isinstance(value, str) else int(value)
+
+        result = spn_ciphers.search(
+            cipher,
+            rounds,
+            objective=objective,
+            timeout=timeout,
+            workers=int(kwargs.pop("workers", 8)),
+            verbose=int(kwargs.pop("verbose", 0)),
+            input_diff=_mask(kwargs.pop("input_diff", None)),
+            output_diff=_mask(kwargs.pop("output_diff", None)),
+        )
+        return result.as_dict()
+    if cipher in ("rectangle", "skinny", "led", "midori") and method == "linear":
+        if engine not in ("auto", "cpsat", "cp-sat", "ortools"):
+            raise NotImplementedError(f"unsupported {cipher} linear engine: {engine}")
+        from . import spn_ciphers
+
+        def _mask(value):
+            if value in (None, ""):
+                return None
+            return int(value, 16) if isinstance(value, str) else int(value)
+
+        result = spn_ciphers.search_linear(
+            cipher,
+            rounds,
+            objective=objective,
+            timeout=timeout,
+            workers=int(kwargs.pop("workers", 8)),
+            verbose=int(kwargs.pop("verbose", 0)),
+            input_mask=_mask(kwargs.pop("input_mask", kwargs.pop("input_diff", None))),
+            output_mask=_mask(kwargs.pop("output_mask", kwargs.pop("output_diff", None))),
+        )
+        return result.as_dict()
+    if cipher == "twine" and method in ("differential", "linear"):
+        if engine not in ("auto", "cpsat", "cp-sat", "ortools"):
+            raise NotImplementedError(f"unsupported TWINE engine: {engine}")
+        from . import twine_trail
+
+        def _mask(value):
+            if value in (None, ""):
+                return None
+            return int(value, 16) if isinstance(value, str) else int(value)
+
+        if method == "linear":
+            result = twine_trail.search_linear(
+                rounds,
+                objective=objective,
+                timeout=timeout,
+                workers=int(kwargs.pop("workers", 8)),
+                verbose=int(kwargs.pop("verbose", 0)),
+                input_mask=_mask(kwargs.pop("input_mask", kwargs.pop("input_diff", None))),
+                output_mask=_mask(kwargs.pop("output_mask", kwargs.pop("output_diff", None))),
+            )
+        else:
+            result = twine_trail.search(
+                rounds,
+                objective=objective,
+                timeout=timeout,
+                workers=int(kwargs.pop("workers", 8)),
+                verbose=int(kwargs.pop("verbose", 0)),
+                input_diff=_mask(kwargs.pop("input_diff", None)),
+                output_diff=_mask(kwargs.pop("output_diff", None)),
+            )
+        return result.as_dict()
+    if cipher == "lblock" and method in ("differential", "linear"):
+        if engine not in ("auto", "cpsat", "cp-sat", "ortools"):
+            raise NotImplementedError(f"unsupported LBlock engine: {engine}")
+        from . import lblock_trail
+
+        def _mask(value):
+            if value in (None, ""):
+                return None
+            return int(value, 16) if isinstance(value, str) else int(value)
+
+        if method == "linear":
+            result = lblock_trail.search_linear(
+                rounds,
+                objective=objective,
+                timeout=timeout,
+                workers=int(kwargs.pop("workers", 8)),
+                verbose=int(kwargs.pop("verbose", 0)),
+                input_mask=_mask(kwargs.pop("input_mask", kwargs.pop("input_diff", None))),
+                output_mask=_mask(kwargs.pop("output_mask", kwargs.pop("output_diff", None))),
+            )
+        else:
+            result = lblock_trail.search(
+                rounds,
+                objective=objective,
+                timeout=timeout,
+                workers=int(kwargs.pop("workers", 8)),
+                verbose=int(kwargs.pop("verbose", 0)),
+                input_diff=_mask(kwargs.pop("input_diff", None)),
+                output_diff=_mask(kwargs.pop("output_diff", None)),
+            )
+        return result.as_dict()
+    if cipher == "aes" and method == "differential":
+        if engine not in ("auto", "cpsat", "cp-sat", "ortools", "active", "cpsat-active"):
+            raise NotImplementedError(f"unsupported AES active model engine: {engine}")
+        from . import aes_active
+
+        def _mask(value):
+            if value in (None, ""):
+                return None
+            return int(value, 16) if isinstance(value, str) else int(value)
+
+        result = aes_active.search(
+            rounds,
+            timeout=timeout,
+            workers=int(kwargs.pop("workers", 8)),
+            verbose=int(kwargs.pop("verbose", 0)),
+            input_diff=_mask(kwargs.pop("input_diff", None)),
+            output_diff=_mask(kwargs.pop("output_diff", None)),
+        )
+        return result.as_dict()
     if cipher == "present" and method == "differential":
         if engine == "auto" and (kwargs.get("input_diff") or kwargs.get("output_diff")):
             engine = "cpsat"

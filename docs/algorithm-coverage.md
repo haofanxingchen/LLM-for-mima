@@ -1,0 +1,104 @@
+# 算法分析覆盖（2026-12-12）
+
+> 本页只记录**平台真正能跑的分析搜索**，不把代码模板、参考实现或文献记录算作“可分析”。
+> 数据源：`analysis/registry.py` + `capabilities.py`；审计命令：`symagent platform-gaps`。
+
+## 1. 总览
+
+| 指标 | 当前 |
+| --- | ---: |
+| 算法档案 | 43 |
+| 有分析搜索 | **12** |
+| 只有参考实现/组件校验 | 31 |
+| differential 覆盖 | 12/43 |
+| linear 覆盖 | 8/43 |
+| integral / impossible / boomerang / DL / key-recovery | 0/43 |
+
+12 个可分析算法：
+
+```text
+aes, gift, lblock, led, midori, present, rectangle, simon, skinny, sm4, speck, twine
+```
+
+## 2. 算法矩阵
+
+| 算法 | differential | linear | hull | sample | active-sbox | 模型/验证 |
+| --- | --- | --- | --- | --- | --- | --- |
+| PRESENT | ✅ SAT/CP-SAT/SMT/MILP | ✅ CP-SAT | ✅ | - | - | `present_*`，独立 pLayer/DDT/LAT 复核 |
+| GIFT-64 | ✅ CP-SAT | ✅ CP-SAT | ✅ | ✅ | - | `gift_*`，独立 PermBits/DDT/LAT 复核 |
+| SIMON | ✅ CP-SAT | - | ✅ | - | - | `simon_diff`，active-AND 结构复核 |
+| SM4 | ✅ CP-SAT | - | ✅ | - | - | `sm4_diff`，DDT + 32-bit 线性层复核 |
+| SPECK | ✅ ARX DP + beam | - | - | - | - | `arx`，模加概率 DP 复核 |
+| AES | - | - | - | - | ✅ | `aes_active`，wide-trail 分支数复核 |
+| RECTANGLE | ✅ CP-SAT | ✅ CP-SAT | - | - | - | `spn` + `spn_ciphers`，ShiftRows 逐位复核 |
+| SKINNY-64 | ✅ CP-SAT | ✅ CP-SAT | - | - | - | `spn` + `spn_ciphers`，SBOX4/ShiftRows/MixColumns 复核 |
+| LED | ✅ CP-SAT | ✅ CP-SAT | - | - | - | `spn` + `spn_ciphers`，MDS 线性层复核 |
+| MIDORI-64 | ✅ CP-SAT | ✅ CP-SAT | - | - | - | `spn` + `spn_ciphers`，最后 S-box-only 轮支持 |
+| TWINE-80/128 | ✅ CP-SAT | ✅ CP-SAT | - | - | - | `twine_trail`，nibble GFN/DDT/LAT 复核 |
+| LBlock-80 | ✅ CP-SAT | ✅ CP-SAT | - | - | - | `lblock_trail`，8 个 S-box/Feistel/字旋转复核 |
+
+## 3. 新增模型的验证点
+
+### 3.1 通用 SPN（RECTANGLE / SKINNY / LED / MIDORI）
+
+- 统一描述：块大小、S 盒、GF(2) 线性层（置换或整数函数）。
+- 线性层不是“照抄论文”：从参考实现的线性函数逐位导出矩阵，并做 GF(2) 线性性检查。
+- 验证器不信任求解器：重新读取 DDT/LAT、重新应用线性层、检查轮边界。
+- 1 轮最优结果与 DDT/LAT 的理论最优逐项比对；RECTANGLE 使用标准 row-major 状态，
+  并用参考实现的 `SubColumn/ShiftRows` 做了 8000 次经验概率抽查。
+
+### 3.2 TWINE GFN
+
+- 轮函数：`odd ^= S(even)`，再做 nibble 置换。
+- 关键陷阱：只改 odd nibble 的差分不经过 S 盒，会得到概率 1 的平凡轨迹。
+  模型显式要求 `sum(cost) >= 1`，排除这类轨迹。
+- 验证器逐轮重算 DDT/LAT、XOR 和置换；1 轮差分经验概率约 0.246（理论 0.25）。
+
+### 3.3 LBlock Feistel
+
+- 轮函数：`(L,R) -> (F(L) ^ ROL32(R,8), L)`，`F` 使用 8 个不同 4-bit S-box。
+- 模型按 nibble 建立 DDT/LAT 表约束、XOR 和字旋转；验证器逐轮重算 F、旋转和 Feistel 交换。
+- 1 轮最优：差分 `2^-2`、线性相关 `2^-1`，分别匹配 DDT/LAT 最大值；
+  用参考 `_f`/`_rol32` 做了 8000 次经验概率抽查（约 0.253，理论 0.25）。
+
+### 3.4 AES active-byte
+
+- 不是 8-bit DDT 特征搜索，而是 wide-trail 下界：
+  `SubBytes` 保持活跃性，`ShiftRows` 置换，`MixColumns` 满足
+  `active_in + active_out >= 5`。
+- 验证结果：
+  - 1 轮：1 个活跃 S 盒
+  - 2 轮：5 个
+  - 3 轮：9 个
+  - 4 轮：25 个
+  - 5 轮：26 个
+- 输出明确标记 `kind=active-sbox`、`probability_log2=null`，不能写成差分概率。
+
+## 4. 复现命令
+
+```powershell
+cd D:\毕设相关\symagent
+chcp 65001
+
+# 单个算法
+symagent search --cipher rectangle --method differential --rounds 6
+symagent search --cipher skinny --method linear --rounds 5
+symagent search --cipher twine --method differential --rounds 6
+symagent search --cipher lblock --method differential --rounds 5
+symagent search --cipher aes --method differential --rounds 4 --engine cpsat-active
+
+# 走完整实验流水线（搜索 → 独立复核 → 入库）
+symagent discover --cipher rectangle --method differential --max-rounds 4
+symagent discover --cipher twine --method linear --max-rounds 3
+
+# 能力矩阵与缺口
+symagent capabilities
+symagent platform-gaps --out docs/platform-gaps.md
+```
+
+## 5. 边界
+
+- 所有新模型都是**特征/下界搜索**，不是密钥恢复，也不是完整 differential/hull 概率。
+- `verified` 表示平台独立复核了结构、DDT/LAT 和线性层，不等于复现了论文中的完整攻击。
+- AES 只覆盖 active-byte 下界；完整 8-bit DDT 特征搜索仍未实现。
+- 剩余 31 个算法里，ARX/流密码/Hash 需要各自的专用模型，不能直接套 SPN/Feistel。

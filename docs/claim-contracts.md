@@ -25,6 +25,7 @@
 | `linear-characteristic` | `method=linear` | 线性特征相关性绝对值/符号、路径 | 写成 hull、密钥恢复、首次/新颖 |
 | `hull-lower-bound` | `method=*hull` | 固定端点下界、trail 数、gap | 写成完整 hull、密钥恢复、首次/新颖 |
 | `monte-carlo` | `method=sample` | 样本数/seed 下的估计、与解析值偏差 | 写成精确概率、密钥恢复 |
+| `active-sbox` | `kind=active-sbox`（AES wide-trail） | 最小活跃 S 盒/字节下界、逐轮活跃位置、分支数检查 | 写成具体差分/线性概率、密钥恢复 |
 | `generic` | 其它/compare | 已记录观察、基准对比 | 超出证据范围的结论 |
 
 ## 3. 检查项

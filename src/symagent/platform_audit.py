@@ -196,15 +196,18 @@ def to_markdown(report: Dict[str, Any]) -> str:
         "",
         f"- 算法档案 {c['ciphers']} 个；有分析搜索能力的 **{c['analysis_ciphers']} 个**，"
         f"只能做参考实现/组件校验的 **{c['no_analysis']} 个**。",
-        f"- 已实现搜索仍集中在：differential / linear / differential-hull / linear-hull / sample。",
+        "- 已实现搜索：differential / linear / differential-hull / linear-hull / sample；"
+        "本轮新增 AES active-byte 下界、RECTANGLE/SKINNY/LED/MIDORI 的通用 SPN、"
+        "TWINE GFN 与 LBlock Feistel 模型。",
         f"- 方法家族覆盖："
         + "、".join(f"{k} {cover.get(k, 0)}/{c['ciphers']}" for k in report["targets"]),
         f"- 平台层：{c['tools']} 个 agent 工具、{c['contracts']} 类声明契约、"
         f"{c['backends_available']}/{c['backends_total']} 个外部后端可用、"
         f"{c['web_templates']} 个 Web 页面。",
         "",
-        "**判断：知识库已较完整，但求解层仍是“5 个算法 × 少数方法”的样板；"
-        "真正限制平台产出新攻击/新区分器的是通用模型层、Hash 层和密钥恢复层。**",
+        f"**判断：知识库已较完整，求解层已从 5 个算法扩到 {c['analysis_ciphers']} 个，"
+        "但仍集中在 differential/linear；真正限制平台产出新攻击/新区分器的是"
+        "积分/不可能/回旋镖、Hash 模差分和自动密钥恢复层。**",
         "",
         "## 1. 算法级能力矩阵",
         "",
@@ -242,8 +245,9 @@ def to_markdown(report: Dict[str, Any]) -> str:
         "",
         "### P0：没有它就只能做样板",
         "",
-        "1. **通用算法 IR / 约束编译器**：现在每个算法一个 `analysis/*.py`，"
-        "新增一个算法要重写模型；应统一为 `算法描述 -> DDT/LAT/比特置换 -> SAT/SMT/MILP/CP`。",
+        "1. **通用算法 IR / 约束编译器**：`spn.py` 已覆盖 RECTANGLE/SKINNY/LED/MIDORI，"
+        "`twine_trail.py`/`lblock_trail.py` 覆盖 GFN/Feistel，但 AES/ARX 仍各自为政；"
+        "下一步应统一为 `算法描述 -> DDT/LAT/比特置换或 GF(2) 线性层 -> SAT/SMT/MILP/CP`。",
         "2. **积分 / 不可能差分 / 回旋镖 / 差分-线性搜索**：目前只有差分/线性/hull；"
         "这四类方法仍是文献里的主流新结果来源。",
         "3. **密钥恢复层**：已有 `attack-cost` 计算器，但还没有“区分器 -> 外围轮 -> 预猜测密钥 -> 密钥排序”的自动拼接。",

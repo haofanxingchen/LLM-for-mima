@@ -7,8 +7,8 @@ def test_platform_audit_reports_live_capabilities(tmp_path):
     kb.ingest_all(conn)
     report = platform_audit.build(conn)
     assert report["counts"]["ciphers"] == 43
-    assert report["counts"]["analysis_ciphers"] == 5
-    assert report["counts"]["no_analysis"] == 38
+    assert report["counts"]["analysis_ciphers"] == 12
+    assert report["counts"]["no_analysis"] == 31
     assert report["attack_consistency"]["checked"] == 188
     assert report["attack_consistency"]["issues"] == []
     markdown = platform_audit.to_markdown(report)
