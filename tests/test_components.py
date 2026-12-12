@@ -18,7 +18,7 @@ def test_component_check_all_covers_every_cipher(tmp_path):
     conn = init_db(tmp_path / "components-all.sqlite3")
     kb.ingest_all(conn)
     report = components.check_all(conn)
-    assert report["ciphers"] == 42
+    assert report["ciphers"] == 43
     assert report["components"] >= 61
     assert report["ok"] is True
     conn.close()

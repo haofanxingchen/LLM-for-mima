@@ -2690,3 +2690,39 @@ attacks:
   verified: true
   notes: 33-round multiple zero-correlation linear key recovery, time 2^97.71, data 2^127.01, memory 2^100, success 50%; longest
     single-key attack on WARP at the time (Table 1 / Section 5 of ePrint 2022/997).
+- cipher_slug: belt
+  variant: Bel-T-256
+  attack_type: integral-ic1
+  model: single-key
+  distinguisher_rounds: 2
+  rounds_broken: 3
+  total_rounds: 8
+  time_log2: 199.33
+  data_log2: 13.0
+  memory_log2: null
+  probability_log2: null
+  balanced_bits: 5
+  access_model: CPA
+  source_slug: doi-10-1007-978-3-030-10970-7-4
+  year: 2019
+  verified: true
+  notes: 3+2/7-round integral attack using IC1; time 2^199.33, data 2^13, 5 balanced bits (SAC 2018, Sect. 3.3). rounds_broken
+    is stored as 3; the paper writes 3+2/7.
+- cipher_slug: belt
+  variant: Bel-T-256
+  attack_type: integral-ic2
+  model: single-key
+  distinguisher_rounds: 2
+  rounds_broken: 3
+  total_rounds: 8
+  time_log2: 254.61
+  data_log2: 33.0
+  memory_log2: null
+  probability_log2: null
+  balanced_bits: 5
+  access_model: CPA
+  source_slug: doi-10-1007-978-3-030-10970-7-4
+  year: 2019
+  verified: true
+  notes: 3+6/7-round integral attack using IC2; time 2^254.61, data 2^33, 5 least-significant balanced bits used in key recovery
+    (SAC 2018, Sect. 3.4). rounds_broken is stored as 3; the paper writes 3+6/7.

@@ -7,8 +7,8 @@
 
 | 成果 | 证据 | 可写的结论 |
 | --- | --- | --- |
-| 知识库 + 实验数据库 | 42 算法、44 标准、276 文献、172 攻击（128 verified）、61 组件、28 S 盒条目、118 测试向量、47 代码模板、107 实验（42 baseline） | 结构化 KB + 实验证据链可支撑自动分析 |
-| KB 字段核验/维护 | 172/172 source/year/rounds/model；128 verified；probability 74/172（概率类 74/74）；access_model 50/172；balanced_bits 6/172；4 条 second-preimage；无核验攻击/无组件/无标准/无实验/无能力算法均为 0；算法级缺口雷达为空 | 可写“KB 可作为可审计研究基础设施”；字段覆盖仍不均，`balanced_bits`/`access_model` 仍稀疏 |
+| 知识库 + 实验数据库 | 43 算法、45 标准、278 文献、174 攻击（130 verified）、61 组件、28 S 盒条目、118 测试向量、47 代码模板、110 实验（42 baseline） | 结构化 KB + 实验证据链可支撑自动分析 |
+| KB 字段核验/维护 | 174/174 source/year/rounds/model；130 verified；probability 74/174（概率类 74/74）；access_model 52/174；balanced_bits 8/174；4 条 second-preimage；无核验攻击/无组件/无标准/无实验/无能力算法均为 0；算法级缺口雷达为空 | 可写“KB 可作为可审计研究基础设施”；字段覆盖仍不均，`balanced_bits`/`access_model` 仍稀疏 |
 | 四后端差分搜索 | SAT/CP-SAT/SMT/MILP 对同一 PRESENT DDT/pLayer 模型 | 同一模型的多编码交叉验证；不同后端可扩展性差异明显 |
 | GIFT-64 差分/线性模型 | CP-SAT + DDT/LAT/PermBits 独立复核；差分 1–5 轮、线性 1–7 轮 optimal | 平台可覆盖第二个 SPN 目标，支持跨算法比较 |
 | GIFT-64 差分聚类下界 | 固定端点枚举不同权重 trail，输出 best vs lower-bound gap | 可做聚类/ hull 的初步实验，但不等同完整 hull |
@@ -37,8 +37,8 @@
 | LLM+KB research campaign | LLM 生成 2-4 步、平台执行、novelty 扫描、reflection 决定下一步 | 平台从“跑实验”升级为“带记忆的 research director”；partial 不会伪装 done |
 | LLM 研究核心（v2） | 知识图谱 686 节点/542 边、知识包、59 条活跃记忆、声明契约、文献抽取 | 可写“面向对称密码的 LLM 研究上下文/记忆/证据门”工程贡献；不声称新攻击 |
 | 声明契约检查 | #49 warn（可写复现/基线）、#57 warn（只能写固定端点 hull 下界）、partial/failed 直接 fail | 把“能写什么”变成可执行检查；越界文本是否定感知扫描 |
-| 缺口雷达 | 42 算法排序；0 个无核验攻击/无组件/无标准/无实验/无能力、17 个缺概率字段、5 个平台落后同方法公开轮数、1 个近年文献不足 | 可写“可量化的 KB 缺口发现与优先级” |
-| 研究就绪度评分卡 | 总分 91.68/100（KB、证据、广度、LLM 核心四维；广度含 baseline） | 可写平台工程评测；必须注明不是安全性指标 |
+| 缺口雷达 | 43 算法排序；0 个无核验攻击/无组件/无标准/无实验/无能力、17 个缺概率字段、5 个平台落后同方法公开轮数、1 个近年文献不足 | 可写“可量化的 KB 缺口发现与优先级” |
+| 研究就绪度评分卡 | 总分 91.53/100（KB、证据、广度、LLM 核心四维；广度含 baseline） | 可写平台工程评测；必须注明不是安全性指标 |
 | 差分挑战游戏 | GIFT-64 4 轮，已知特征 estimate 2^-11.55、Wilson 下界 2^-12.43、阈值 2^-16，won | 可写“安全游戏自动验证最小层”；不等于完整密钥恢复 |
 | 上下文消融矩阵 | 10 任务 × 5 模式 × 3 次：baseline 22/30、dump 21/30、pack 27/30、pack+memory 27/30、pack+memory+contract 30/30；dump 平均 30.1k tokens vs pack 18.1k | 可写“契约工具显著提升任务通过率、全表 dump 更贵”；3 次重复 |
 

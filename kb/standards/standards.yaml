@@ -531,3 +531,15 @@ standards:
     url: "https://doi.org/10.1007/978-3-030-81652-0_21"
     verified: true
     notes: "SAC 2020 设计论文。"
+
+  - slug: stb-34-101-31
+    standard_id: STB 34.101.31-2011
+    title: "Bel-T block cipher (Belarus national standard)"
+    organization: STB
+    year: 2011
+    status: current
+    algorithms: ["Bel-T-128", "Bel-T-192", "Bel-T-256"]
+    scope: "Bel-T 分组密码的 128 比特分组、128/192/256 比特密钥、8 轮 Feistel/Lai-Massey 轮函数与密钥编排。"
+    url: "http://apmi.bsu.by/assets/files/std/belt-spec27.pdf"
+    verified: true
+    notes: "白俄罗斯国家标准；英文说明见 SAC 2018 积分攻击论文与 2026 年 arXiv 译本。"

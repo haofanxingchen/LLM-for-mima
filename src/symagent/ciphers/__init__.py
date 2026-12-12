@@ -6,6 +6,7 @@ from .aes import AesCipher
 from .alzette import AlzetteCipher
 from .ascon import AsconAeadCipher, AsconHash
 from .base import BlockCipher
+from .belt import BeltCipher
 from .camellia import CamelliaCipher
 from .cham import ChamCipher
 from .clefia import ClefiaCipher
@@ -50,6 +51,7 @@ IMPLEMENTATIONS = {
     "sm4": Sm4Cipher,
     "aes": AesCipher,
     "alzette": AlzetteCipher,
+    "belt": BeltCipher,
     "camellia": CamelliaCipher,
     "cham": ChamCipher,
     "clefia": ClefiaCipher,

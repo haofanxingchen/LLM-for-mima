@@ -1,38 +1,38 @@
 # 知识图谱快照
 
-- 节点：973；边：1084；孤立节点：120
-- 平均度：2.228
+- 节点：986；边：1098；孤立节点：120
+- 平均度：2.227
 
 ## 节点类型
 
 | 类型 | 数量 |
 | --- | ---: |
-| attack | 172 |
-| capability | 102 |
-| cipher | 42 |
-| component | 61 |
-| experiment | 109 |
+| attack | 174 |
+| capability | 104 |
+| cipher | 43 |
+| component | 62 |
+| experiment | 110 |
 | hypothesis | 8 |
-| paper | 276 |
+| paper | 278 |
 | plan | 16 |
-| standard | 44 |
+| standard | 45 |
 | template | 47 |
-| variant | 96 |
+| variant | 99 |
 
 ## 边类型
 
 | 类型 | 数量 |
 | --- | ---: |
-| defined_by | 62 |
-| has_attack | 172 |
-| has_component | 61 |
-| has_variant | 96 |
+| defined_by | 63 |
+| has_attack | 174 |
+| has_component | 62 |
+| has_variant | 99 |
 | implemented_by | 24 |
-| mentions | 268 |
+| mentions | 270 |
 | produces | 5 |
-| reported_in | 172 |
-| supports | 102 |
-| targets | 122 |
+| reported_in | 174 |
+| supports | 104 |
+| targets | 123 |
 
 ## 高度节点
 

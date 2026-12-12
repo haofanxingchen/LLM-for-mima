@@ -57,3 +57,26 @@ ciphertext BD7611FF2EC7545C0734381E30CBB2DD
 
 - 经验搜索只覆盖有限 key/base；不能把“没找到”写成“不存在”。
 - 没有证明的候选不能写成“积分区分器”，只能写“经验候选”。
+
+## 01:45 平台侧：Bel-T 入 KB
+
+- 新增 `kb/ciphers/belt.yaml`：
+  - Bel-T-128/192/256 变体；
+  - H S-box 256 项表；
+  - 官方测试向量（明文/密钥/密文）。
+- 新增 `kb/literature/belt.yaml`：
+  - SAC 2018 积分攻击论文（`doi-10-1007-978-3-030-10970-7-4`）；
+  - 2026 arXiv 规范译本（用于测试向量与实现核对）。
+- `kb/benchmarks/collected.yaml` 增加 IC1、IC2 两条攻击记录。
+- `kb/standards/standards.yaml` 增加 `stb-34-101-31`。
+- 新增平台实现 `src/symagent/ciphers/belt.py`，支持 Bel-T-256 加/解密和 reduced rounds。
+- 新增实验 #110 `belt-256-integral-repro-20261212`，证据 #134。
+- `symagent ingest`：43 ciphers / 45 standards / 278 papers / 174 attacks / 110 experiments / 134 evidence。
+- `validate` 0 errors / 0 warnings；`gaps` `{}`；`pytest` exit 0；FTS 709/709。
+- scorecard 91.53/100。
+
+## 01:55 未完成/失败记录
+
+- 32 位分支 A 的 3 轮经验搜索第一次运行时 C 二进制被删，后 3 个 seed 未跑；已有 3 个 seed 的交集为 16 位，和随机期望一致，不构成候选。
+- 下一步仍应优先做 BDPT/inside-out，而不是继续随机立方搜索。
+

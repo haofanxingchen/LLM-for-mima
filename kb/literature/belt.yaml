@@ -1,0 +1,23 @@
+papers:
+- slug: doi-10-1007-978-3-030-10970-7-4
+  title: Integral Attacks on Round-Reduced Bel-T-256
+  authors: Muhammad ElSheikh, Mohamed Tolba, Amr M. Youssef
+  year: 2019
+  venue: SAC 2018 / LNCS 11349
+  category: '1.1'
+  subcategory: E
+  abstract: Presents the first single-key integral attacks on Bel-T-256, using two 2-round bit-based division-property distinguishers and key recovery on 3+2/7 and 3+6/7 rounds.
+  url: https://doi.org/10.1007/978-3-030-10970-7_4
+  status: indexed
+  notes: 元数据与摘要已按 Springer 页面核对；攻击复杂度见 benchmarks/collected.yaml。
+- slug: arxiv-2610-31178
+  title: Bel-T (BelT) Block Cipher
+  authors: Sergey Agievich, Victor Galinskij, Nikolai Mikulich, Yuriy Kharin
+  year: 2026
+  venue: arXiv
+  category: '1.1'
+  subcategory: A
+  abstract: English translation of the Bel-T (BelT) block-cipher specification, including the S-box, G transformations, key schedule and official test vectors.
+  url: https://arxiv.org/abs/2610.31178
+  status: indexed
+  notes: 用于 Bel-T 参考实现与测试向量核对；属于规范译本，不是新的密码分析结果。
