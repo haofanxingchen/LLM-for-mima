@@ -1821,6 +1821,48 @@ def cmd_integral_eval(args: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_dl_search(args: argparse.Namespace) -> int:
+    from .analysis import differential_linear
+
+    try:
+        result = differential_linear.plan_for(
+            args.cipher, args.differential_rounds, args.linear_rounds,
+            timeout=args.timeout, workers=args.workers, objective=args.objective,
+        )
+    except Exception as exc:
+        print(f"differential-linear search failed: {exc}")
+        return 2
+    markdown = differential_linear.to_markdown(result)
+    if args.out:
+        path = Path(args.out)
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(markdown, encoding="utf-8")
+        print(f"wrote {args.out}")
+    print(json.dumps(result.as_dict(), ensure_ascii=False, indent=2) if args.json else markdown)
+    return 0
+
+
+def cmd_boomerang_search(args: argparse.Namespace) -> int:
+    from .analysis import boomerang
+
+    try:
+        result = boomerang.plan_for(
+            args.cipher, args.upper_rounds, args.lower_rounds,
+            timeout=args.timeout, workers=args.workers, objective=args.objective,
+        )
+    except Exception as exc:
+        print(f"boomerang search failed: {exc}")
+        return 2
+    markdown = boomerang.to_markdown(result)
+    if args.out:
+        path = Path(args.out)
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(markdown, encoding="utf-8")
+        print(f"wrote {args.out}")
+    print(json.dumps(result.as_dict(), ensure_ascii=False, indent=2) if args.json else markdown)
+    return 0
+
+
 def cmd_key_recovery_plan(args: argparse.Namespace) -> int:
     from .analysis import key_recovery
 
@@ -3073,6 +3115,28 @@ def build_parser() -> argparse.ArgumentParser:
     ic.add_argument("--workers", type=int, default=4)
     ic.add_argument("--json", action="store_true")
     ic.set_defaults(func=cmd_impossible_check)
+
+    dl = sub.add_parser("dl-search", help="SPN 差分-线性特征估计")
+    dl.add_argument("--cipher", default="present", choices=["present", "gift", "rectangle"])
+    dl.add_argument("--differential-rounds", type=int, required=True)
+    dl.add_argument("--linear-rounds", type=int, required=True)
+    dl.add_argument("--objective", choices=["weight", "active"], default="weight")
+    dl.add_argument("--timeout", type=float, default=60.0)
+    dl.add_argument("--workers", type=int, default=8)
+    dl.add_argument("--out", default=None)
+    dl.add_argument("--json", action="store_true")
+    dl.set_defaults(func=cmd_dl_search)
+
+    bs = sub.add_parser("boomerang-search", help="SPN boomerang 特征估计")
+    bs.add_argument("--cipher", default="present", choices=["present", "gift", "rectangle"])
+    bs.add_argument("--upper-rounds", type=int, required=True)
+    bs.add_argument("--lower-rounds", type=int, required=True)
+    bs.add_argument("--objective", choices=["weight", "active"], default="weight")
+    bs.add_argument("--timeout", type=float, default=60.0)
+    bs.add_argument("--workers", type=int, default=8)
+    bs.add_argument("--out", default=None)
+    bs.add_argument("--json", action="store_true")
+    bs.set_defaults(func=cmd_boomerang_search)
 
     kr = sub.add_parser("key-recovery-plan", help="从 SPN 差分 trail 生成密钥恢复成本规划")
     kr.add_argument("--cipher", default="present", choices=["present", "gift", "rectangle"])

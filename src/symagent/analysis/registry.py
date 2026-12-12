@@ -89,6 +89,54 @@ def methods() -> List[Dict[str, str]]:
         },
         {
             "cipher": "present",
+            "method": "differential-linear",
+            "engine": "spn-beam",
+            "objective": "correlation",
+            "status": "implemented-heuristic",
+            "description": "Differential-linear characteristic estimate from a PRESENT differential trail and a linear trail sharing a middle mask.",
+        },
+        {
+            "cipher": "gift",
+            "method": "differential-linear",
+            "engine": "spn-beam",
+            "objective": "correlation",
+            "status": "implemented-heuristic",
+            "description": "Differential-linear characteristic estimate for GIFT-64.",
+        },
+        {
+            "cipher": "rectangle",
+            "method": "differential-linear",
+            "engine": "spn-beam",
+            "objective": "correlation",
+            "status": "implemented-heuristic",
+            "description": "Differential-linear characteristic estimate for RECTANGLE.",
+        },
+        {
+            "cipher": "present",
+            "method": "boomerang",
+            "engine": "spn-beam",
+            "objective": "probability",
+            "status": "implemented-heuristic",
+            "description": "Boomerang characteristic estimate from PRESENT upper/lower differential trails sharing a middle difference.",
+        },
+        {
+            "cipher": "gift",
+            "method": "boomerang",
+            "engine": "spn-beam",
+            "objective": "probability",
+            "status": "implemented-heuristic",
+            "description": "Boomerang characteristic estimate for GIFT-64.",
+        },
+        {
+            "cipher": "rectangle",
+            "method": "boomerang",
+            "engine": "spn-beam",
+            "objective": "probability",
+            "status": "implemented-heuristic",
+            "description": "Boomerang characteristic estimate for RECTANGLE.",
+        },
+        {
+            "cipher": "present",
             "method": "key-recovery",
             "engine": "planner",
             "objective": "cost",
@@ -564,6 +612,28 @@ def run_search(cipher: str, method: str, rounds: int, objective: str = "weight",
             output_diff=_mask(kwargs.pop("output_diff", None)),
         )
         return result.as_dict()
+    if cipher in ("present", "gift", "rectangle") and method == "differential-linear":
+        if engine not in ("auto", "spn-beam", "beam"):
+            raise NotImplementedError(f"unsupported differential-linear engine: {engine}")
+        from . import differential_linear
+
+        diff_rounds = int(kwargs.pop("differential_rounds", max(1, rounds // 2)))
+        lin_rounds = int(kwargs.pop("linear_rounds", max(1, rounds - diff_rounds)))
+        return differential_linear.plan_for(
+            cipher, diff_rounds, lin_rounds, timeout=timeout,
+            workers=int(kwargs.pop("workers", 8)), objective=objective,
+        ).as_dict()
+    if cipher in ("present", "gift", "rectangle") and method == "boomerang":
+        if engine not in ("auto", "spn-beam", "beam"):
+            raise NotImplementedError(f"unsupported boomerang engine: {engine}")
+        from . import boomerang
+
+        upper = int(kwargs.pop("upper_rounds", max(1, rounds // 2)))
+        lower = int(kwargs.pop("lower_rounds", max(1, rounds - upper)))
+        return boomerang.plan_for(
+            cipher, upper, lower, timeout=timeout,
+            workers=int(kwargs.pop("workers", 8)), objective=objective,
+        ).as_dict()
     if cipher in ("present", "gift", "rectangle") and method == "key-recovery":
         if engine not in ("auto", "planner"):
             raise NotImplementedError(f"unsupported key-recovery engine: {engine}")

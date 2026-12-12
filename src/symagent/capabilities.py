@@ -35,6 +35,18 @@ CAPABILITIES: List[Dict[str, Any]] = [
         "direct_pilot": True,
     },
     {
+        "cipher": "present", "method": "differential-linear", "engine": "spn-beam",
+        "kind": "differential-linear-characteristic", "fixed_endpoints": True,
+        "verifier": "differential_linear.plan", "status": "implemented-heuristic",
+        "direct_pilot": False,
+    },
+    {
+        "cipher": "present", "method": "boomerang", "engine": "spn-beam",
+        "kind": "boomerang-characteristic", "fixed_endpoints": True,
+        "verifier": "boomerang.plan", "status": "implemented-heuristic",
+        "direct_pilot": False,
+    },
+    {
         "cipher": "present", "method": "key-recovery", "engine": "planner",
         "kind": "recovery-plan", "fixed_endpoints": True,
         "verifier": "key_recovery.plan_from_trail", "status": "implemented-planner",
@@ -81,6 +93,18 @@ CAPABILITIES: List[Dict[str, Any]] = [
         "kind": "characteristic", "fixed_endpoints": True,
         "verifier": "gift_diff.verify_trail", "status": "implemented",
         "direct_pilot": True,
+    },
+    {
+        "cipher": "gift", "method": "differential-linear", "engine": "spn-beam",
+        "kind": "differential-linear-characteristic", "fixed_endpoints": True,
+        "verifier": "differential_linear.plan", "status": "implemented-heuristic",
+        "direct_pilot": False,
+    },
+    {
+        "cipher": "gift", "method": "boomerang", "engine": "spn-beam",
+        "kind": "boomerang-characteristic", "fixed_endpoints": True,
+        "verifier": "boomerang.plan", "status": "implemented-heuristic",
+        "direct_pilot": False,
     },
     {
         "cipher": "gift", "method": "key-recovery", "engine": "planner",
@@ -194,6 +218,18 @@ CAPABILITIES: List[Dict[str, Any]] = [
         "cipher": "rectangle", "method": "integral", "engine": "division-property",
         "kind": "division-property", "fixed_endpoints": True,
         "verifier": "division.search_for", "status": "implemented",
+        "direct_pilot": False,
+    },
+    {
+        "cipher": "rectangle", "method": "differential-linear", "engine": "spn-beam",
+        "kind": "differential-linear-characteristic", "fixed_endpoints": True,
+        "verifier": "differential_linear.plan", "status": "implemented-heuristic",
+        "direct_pilot": False,
+    },
+    {
+        "cipher": "rectangle", "method": "boomerang", "engine": "spn-beam",
+        "kind": "boomerang-characteristic", "fixed_endpoints": True,
+        "verifier": "boomerang.plan", "status": "implemented-heuristic",
         "direct_pilot": False,
     },
     {

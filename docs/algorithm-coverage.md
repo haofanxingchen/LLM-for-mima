@@ -14,6 +14,8 @@
 | linear 覆盖 | 9/43 |
 | integral 覆盖 | **3/43**（PRESENT/GIFT/RECTANGLE division property） |
 | impossible-differential | **3/43**（PRESENT/GIFT/RECTANGLE 证明器） |
+| boomerang | **3/43**（PRESENT/GIFT/RECTANGLE 特征估计） |
+| differential-linear | **3/43**（PRESENT/GIFT/RECTANGLE 特征估计） |
 | key-recovery | **3/43**（PRESENT/GIFT/RECTANGLE 成本规划） |
 | Hash 差分 | MD5/SHA-1/SM3 全摘要采样 |
 | 消息修改 | MD5 单步原语 |
@@ -154,6 +156,19 @@ sparx, speck, twine, warp
 - 多恢复轮采用保守假设：额外轮所有 S 盒都活跃；key schedule 共享暂不建模。
 - 输出明确标记 `implemented-planner`，不是已经执行的密钥恢复攻击。
 
+### 3.13 Boomerang 特征估计
+
+- `analysis/boomerang.py`：先搜索上部差分 `α -> β`，再以 β 为固定输入搜索下部差分 `β -> δ`。
+- 四元组概率按基本 boomerang 公式 `p²q²` 估计；data 加 `log2(4)=2`。
+- 验证器独立复核上下两条 trail；明确标记 `heuristic`，不声称已证明 switching property。
+
+### 3.14 差分-线性特征估计
+
+- `analysis/differential_linear.py`：上部差分概率 p + 下部线性相关 c，估计
+  `DL correlation ≈ p·c`、`bias ≈ p·c/2`、`data ≈ 1/(p·c)²`。
+- 中间差分 β 直接作为下部线性 trail 的输入掩码。
+- 验证器独立复核差分 trail 和线性 trail；明确标记 `heuristic`。
+
 ## 4. 复现命令
 
 ```powershell
@@ -176,6 +191,8 @@ symagent search --cipher warp --method differential --rounds 3
 symagent search --cipher piccolo --method differential --rounds 2
 symagent hash-diff --algorithm md5 --message 00 --diff 00 --samples 100
 symagent key-recovery-plan --cipher present --rounds 4 --recovery-rounds 1 --key-bits 80
+symagent boomerang-search --cipher present --upper-rounds 3 --lower-rounds 3
+symagent dl-search --cipher present --differential-rounds 2 --linear-rounds 2
 
 # 走完整实验流水线（搜索 → 独立复核 → 入库）
 symagent discover --cipher rectangle --method differential --max-rounds 4

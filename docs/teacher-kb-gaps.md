@@ -1,13 +1,13 @@
 # 老师四子库覆盖审计（严格口径）
 
-> 生成时间：2026-12-12T21:05:29。本报告按老师任务分解的“字段/可执行性”检查，不是文献完整性证明；`partial` 表示有数据但缺核心字段。
+> 生成时间：2026-12-12T21:07:49。本报告按老师任务分解的“字段/可执行性”检查，不是文献完整性证明；`partial` 表示有数据但缺核心字段。
 
 ## 0. 结论
 
 - 算法档案：43 个；按本审计口径完整 43、部分 0、缺失 0。
 - 文献：307 条（2024+ 135 条），综述/教材/教程 10 条；方法卡 26 张。
 - 攻击记录：188 条，已核验 143 条；distinguisher_rounds=120/142，balanced_bits=22/23，access_model=188。
-- 代码模板：56 条；分析类可执行覆盖 20 个算法 / 10 类方法（differential, differential-hull, hash-differential, impossible-differential, integral, key-recovery, linear, linear-hull, message-modification, sample）；参考实现/组件校验覆盖 43 个算法。
+- 代码模板：56 条；分析类可执行覆盖 20 个算法 / 12 类方法（boomerang, differential, differential-hull, differential-linear, hash-differential, impossible-differential, integral, key-recovery, linear, linear-hull, message-modification, sample）；参考实现/组件校验覆盖 43 个算法。
 
 **判断：四大子库的“条目骨架”已经齐全，当前短板是字段深度、方法可执行化、Hash/密钥恢复自动化，以及综述/教材类文献。**
 
@@ -162,7 +162,7 @@
 
 - 参考实现/组件校验覆盖：aes, alzette, ascon, belt, camellia, chacha20, cham, clefia, craft, des, gift, gimli, grain-128, grain-128aead, hight, lblock, lea, led, md5, midori, photon, piccolo, present, prince, rectangle, salsa20, sha1, sha256, sha3, sha512, simon, skinny, sm3, sm4, sparx, speck, tea, trivium, twine, warp, xoodoo, xtea, zuc。
 - 分析类可执行算法：aes, cham, gift, lblock, lea, led, md5, midori, piccolo, present, rectangle, sha1, simon, skinny, sm3, sm4, sparx, speck, twine, warp。
-- 分析类已实现方法：differential, differential-hull, hash-differential, impossible-differential, integral, key-recovery, linear, linear-hull, message-modification, sample。
+- 分析类已实现方法：boomerang, differential, differential-hull, differential-linear, hash-differential, impossible-differential, integral, key-recovery, linear, linear-hull, message-modification, sample。
 - **关键缺口**：Hash 模差分/消息修改、自动 MitM、自动密钥恢复拼接、BCT/回旋镖、division property/monomial prediction、统一的算法的 DAG/IR 模型。
 - `analysis/spn.py` 已把 RECTANGLE/SKINNY/LED/MIDORI 收敛到统一 SPN 描述；但 AES/ARX/Feistel 仍按算法分文件，下一步应借鉴 CLAASP/OCP 的 operator/DAG 抽象，把“算法描述 → 约束模型 → 求解器 → 复核”做成通用流水线。
 
