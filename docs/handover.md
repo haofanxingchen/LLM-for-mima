@@ -59,7 +59,7 @@ chcp 65001
 | 子库 | 位置 | 当前 |
 | --- | --- | --- |
 | 文献与方法论 | `kb/literature/` | 276 条；A–K 均有 4+ 条；新增 2023–2026 curated 文献、2024+ 覆盖层、老师 A–K 补充文献、重复别名表和 Crossref/OpenAlex 元数据补全层 |
-| 算法与组件参数 | `kb/ciphers/` | 43 个算法、62 个组件、28 个 S 盒条目（含逆表/DDT/LAT/代数次数）、119 组测试向量 |
+| 算法与组件参数 | `kb/ciphers/` | 43 个算法（按老师五字段口径 43/43 完整）、62 个组件、28 个 S 盒条目（含逆表/DDT/LAT/代数次数）、121 组测试向量 |
 | 标准/规范 | `kb/standards/standards.yaml` | 44 条（FIPS/GB/ISO/RFC/3GPP/eSTREAM/设计规范） |
 | 最佳攻击基准 | `kb/benchmarks/collected.yaml` + `promoted.yaml` | 181 条；128 条已核验；43/43 算法至少 1 条核验；含 4 条 second-preimage |
 | 自动化代码模板 | `kb/code/templates.yaml` | 47 条（新增 mpt、MILP Division Property、Fast MILP Division、XoodooSat、XKCP；原有 sboxU/S-box Analyzer/Boomerang/Automated MITM/Impossible key-recovery/zero/MILP-SPECK/CryptoSMT-Boomerang/SAT 求解器等） |
@@ -146,8 +146,8 @@ symagent kb-candidates --reject <id> --reason "..."
 | access_model | 59/181 |
 | balanced_bits | 9/181 |
 | verified | 132/177 |
-| papers with URL | 288/301 |
-| papers with abstract≥80 | 140/276 |
+| papers with URL | 290/303 |
+| papers with abstract≥80 | 158/303 |
 | algorithms without verified attack | 0/42 |
 | algorithms without components/standards/experiments/capability | 0/43 |
 
@@ -155,7 +155,7 @@ symagent kb-candidates --reject <id> --reason "..."
 
 ### 3.1.3 2026-12-12 新增：方法卡 / 统计复核 / 四子库审计
 
-- **方法卡**：`kb/methods/method-cards.yaml`，19 张 A–K 方法卡；`method_cards` 表 + FTS + `context` + agent 工具 + `symagent method-cards`。
+- **方法卡**：`kb/methods/method-cards.yaml`，26 张 A–K 方法卡（每类 ≥2）；`method_cards` 表 + FTS + `context` + agent 工具 + `symagent method-cards`。
 - **统计复核**：`src/symagent/distinguisher.py` + `symagent distinguisher-eval`；差分/线性 fresh-key 两半验证，输出 `distinguisher_confirmed` / `candidate_only` / `inconclusive_low_data` / `no_signal`；`--record` 写入实验/证据。
 - **闭环命令**：`symagent discover --cipher present --method differential --max-rounds 2`，串起“搜索 trail → 独立模型复核 → 统计确认”，生成两份关联实验和 discovery 报告。
 - **老师四子库审计**：`src/symagent/teacher_audit.py` + `symagent teacher-audit`，生成 `docs/teacher-kb-gaps.md`（当前 43 complete / 0 partial / 0 missing）。
@@ -465,7 +465,7 @@ symagent/
 | `docs/verification-log.md` | 30+ 条重点攻击核验日志 |
 | `docs/standards.md` | 44 条标准/规范说明 |
 | `docs/sbox-report.md` | 28 个 S 盒逆表/DDT/LAT/DU/非线性度/代数次数 |
-| `docs/test-vectors.md` | 119 组测试向量 |
+| `docs/test-vectors.md` | 121 组测试向量 |
 | `docs/engine-comparison.md` | SAT vs CP-SAT vs SMT vs MILP 交叉验证与性能对比 |
 | `docs/tool-integration.md` | 外部代码/工具接入清单与状态（mpt/XoodooSat/CLAASP 等） |
 | `docs/thesis-experiment-warp-mpt.md` | 论文第 6 章素材：WARP × mpt 交叉验证与证据边界 |
@@ -533,7 +533,7 @@ chcp 65001
 .\scripts\dev.ps1 db-backup       # 在线备份 SQLite
 .\scripts\dev.ps1 doctor --verify --out docs\validation.md  # DB + validate + 实跑测试向量
 .\scripts\dev.ps1 init            # 初始化 DB + 导入 KB
-.\scripts\dev.ps1 verify          # 119 组测试向量
+.\scripts\dev.ps1 verify          # 121 组测试向量
 .\scripts\dev.ps1 demo            # 导入 + 校验 + PRESENT 实验
 .\scripts\dev.ps1 web             # Flask 面板 :8000
 .\scripts\dev.ps1 datasette       # SQL 探索 :8001

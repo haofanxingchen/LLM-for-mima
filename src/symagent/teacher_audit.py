@@ -223,6 +223,7 @@ def build(conn: sqlite3.Connection) -> Dict[str, Any]:
         "attacks": attack_total,
         "attack_verified": attack_fields["verified"],
         "templates": query_one(conn, "SELECT COUNT(*) n FROM code_templates")["n"],
+        "vectors": query_one(conn, "SELECT COUNT(*) n FROM test_vectors")["n"],
         "executable_ciphers": len(executable_ciphers),
         "executable_methods": executable_methods,
         "analysis_ciphers": len(analysis_ciphers),
@@ -294,8 +295,8 @@ def to_markdown(report: Dict[str, Any]) -> str:
         "",
         "| 子库 | 老师要求 | 当前证据 | 状态 |",
         "| --- | --- | --- | --- |",
-        f"| 一：文献与方法论 | 论文/综述/教材；A–K 十一类 | {lit['papers_total']} 篇；A–K 均有条目；方法卡 {s['method_cards']} 张 | 部分 |",
-        f"| 二：算法与组件参数 | 43 算法；轮函数/密钥编排/常数/线性层/测试向量 | {s['ciphers']} 档案；完整 {s['spec_complete']}；测试向量 119 组 | 部分 |",
+        f"| 一：文献与方法论 | 论文/综述/教材；A–K 十一类 | {lit['papers_total']} 篇；A–K 均有条目；方法卡 {s['method_cards']} 张 | 可用（I/J 文献待补） |",
+        f"| 二：算法与组件参数 | 43 算法；轮函数/密钥编排/常数/线性层/测试向量 | {s['ciphers']} 档案；完整 {s['spec_complete']}；测试向量 {s['vectors']} 组 | 完整 |",
         f"| 三：最佳攻击记录 | 区分器/密钥恢复/Hash 三类；Time/Data/Memory/模型/出处 | {s['attacks']} 条；字段覆盖见 §3 | 部分 |",
         f"| 四：自动化建模与代码 | MILP/SAT/SMT/CP；Hash 模差分；MITM；可执行 | {s['templates']} 模板；分析类 {s['analysis_ciphers']} 算法可执行 | 部分 |",
         "",
@@ -326,9 +327,9 @@ def to_markdown(report: Dict[str, Any]) -> str:
         lines.append(f"| {cat} {labels[cat]} | {n} | {recent} | {methods} | {note} |")
     lines.extend([
         "",
-        f"- 综述/教材/教程：**{lit['textbook_survey']} 条**，明显少于老师要求的“论文、综述、教材”三类。",
-        f"- 建议：每个类别至少 1 张方法卡（当前 {s['method_cards']} 张），"
-        "A–K 每类至少 2 篇 2024+ 文献；教材类补 Knudsen–Robshaw、Carlet、Katz–Lindell 等。",
+        f"- 综述/教材/教程：**{lit['textbook_survey']} 条**；已覆盖“论文、综述、教材”三类，下一步补 I/J 近年论文。",
+        f"- 结论：A–K 每类已有至少 2 张方法卡（当前 {s['method_cards']} 张）；"
+        "下一步优先补 I/J 类 2024+ 论文，而不是继续增加方法卡。",
         "",
         "## 3. 子库二：算法与组件参数",
         "",

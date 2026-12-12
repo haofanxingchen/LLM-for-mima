@@ -1,6 +1,6 @@
 # 知识库字段完整性报告
 
-> 生成时间：2026-12-12T15:27:44。这是维护视图，不是完整性证明。
+> 生成时间：2026-12-12T15:43:45。这是维护视图，不是完整性证明。
 
 ## 1. 总览
 
@@ -21,7 +21,7 @@
 | year | 181 | 181 | 100.0% |
 | rounds | 181 | 181 | 100.0% |
 | model | 181 | 181 | 100.0% |
-| access_model | 59 | 181 | 32.6% |
+| access_model | 60 | 181 | 33.1% |
 | balanced_bits | 9 | 181 | 5.0% |
 | time_log2 | 127 | 181 | 70.2% |
 | data_log2 | 98 | 181 | 54.1% |
@@ -36,9 +36,9 @@
 
 | 对象 | 字段 | 已填 | 总数 |
 | --- | --- | ---: | ---: |
-| papers | year | 301 | 301 |
-| papers | url | 288 | 301 |
-| papers | abstract≥80 | 158 | 301 |
+| papers | year | 303 | 303 |
+| papers | url | 290 | 303 |
+| papers | abstract≥80 | 158 | 303 |
 | standards | url | 45 | 45 |
 | standards | verified | 45 | 45 |
 
@@ -49,7 +49,7 @@
 | ascon | 3 | 2 | 5/5 | 5 | 2 | 0/0 | 0 | 1 | vector-verify, component-check |
 | grain-128aead | 1 | 1 | 2/2 | 2 | 2 | 0/0 | 0 | 1 | vector-verify, component-check |
 | aes | 3 | 3 | 2/2 | 8 | 6 | 3/3 | 0 | 4 | vector-verify, component-check |
-| belt | 3 | 1 | 1/1 | 5 | 4 | 1/1 | 0 | 1 | vector-verify, component-check |
+| belt | 3 | 1 | 2/2 | 5 | 4 | 1/1 | 0 | 1 | vector-verify, component-check |
 | cham | 3 | 1 | 3/3 | 2 | 1 | 2/2 | 0 | 1 | vector-verify, component-check |
 | clefia | 3 | 2 | 3/3 | 1 | 1 | 0/0 | 0 | 1 | vector-verify, component-check |
 | craft | 1 | 3 | 2/2 | 3 | 1 | 2/2 | 0 | 1 | vector-verify, component-check |
@@ -83,7 +83,7 @@
 | sha512 | 3 | 1 | 6/6 | 3 | 3 | 1/1 | 0 | 1 | vector-verify, component-check |
 | sm3 | 1 | 1 | 3/3 | 3 | 1 | 1/1 | 0 | 3 | vector-verify, component-check |
 | gimli | 2 | 1 | 2/2 | 2 | 2 | 0/0 | 0 | 1 | vector-verify, component-check |
-| xoodoo | 1 | 1 | 1/1 | 2 | 2 | 0/0 | 0 | 1 | vector-verify, component-check |
+| xoodoo | 1 | 1 | 2/2 | 2 | 2 | 0/0 | 0 | 1 | vector-verify, component-check |
 | chacha20 | 1 | 1 | 2/2 | 3 | 1 | 3/3 | 0 | 2 | vector-verify, component-check |
 | grain-128 | 1 | 1 | 2/2 | 1 | 1 | 0/0 | 0 | 2 | vector-verify, component-check |
 | salsa20 | 4 | 1 | 2/2 | 1 | 1 | 0/0 | 0 | 1 | vector-verify, component-check |
