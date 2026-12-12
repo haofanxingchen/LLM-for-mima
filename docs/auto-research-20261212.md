@@ -11,6 +11,8 @@
 - 3 轮 BDP 负结果：IC1、IC2、64-active、随机 8/9-active、单分支/分支对。
 - 3 轮经验搜索：IC2 全 2^32 立方、6 个 key/base，无共同零位；16 位 C/D 子立方无。
 - 2 轮结构化搜索：C bit 17/18 + D byte 0 给 5 位；10-active 变体仍 5 位；没有更好 tradeoff。
+- 24 位窗口扫描：105 个窗口，4-key 最多 10 个共同零位；95/103 追加到 20 keys 后为 0。
+- A+B 2 轮：C 分支 32 位平衡；3 轮 12-key 交集为空，不能升级为 3 轮。
 - Bel-T 入 KB：cipher/standard/literature/2 attacks/experiment #110/#111，平台实现，code template。
 - `validate` 0/0，`gaps {}`，`pytest` exit 0，FTS 710/710。
 
