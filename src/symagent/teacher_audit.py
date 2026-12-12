@@ -38,8 +38,8 @@ def _spec_flags(spec: Dict[str, Any], family: str, component_kinds: set[str],
                 vectors: int) -> Dict[str, bool]:
     family = (family or "").lower()
     if family == "hash":
-        round_function = _has_key(spec, "compression", "round_steps", "permutation", "steps")
-        key_schedule = _has_key(spec, "padding", "message_schedule", "compression")
+        round_function = _has_key(spec, "round_function", "compression", "round_steps", "permutation", "steps")
+        key_schedule = _has_key(spec, "key_schedule", "padding", "message_schedule", "compression")
         constants = _has_key(spec, "constant", "round_steps", "steps") or bool(
             component_kinds & {"constants", "constant", "compression"}
         )
@@ -54,7 +54,7 @@ def _spec_flags(spec: Dict[str, Any], family: str, component_kinds: set[str],
         constants = _has_key(spec, "constant", "field", "init_rounds") or bool(
             component_kinds & {"constants", "constant"}
         )
-        linear_layer = _has_key(spec, "output", "registers", "field", "lfsr_stages") or bool(
+        linear_layer = _has_key(spec, "linear_layer", "output", "registers", "field", "lfsr_stages") or bool(
             component_kinds & {"lfsr", "nfsr", "permutation"}
         )
     else:

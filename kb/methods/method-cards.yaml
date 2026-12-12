@@ -807,3 +807,287 @@ methods:
       - Survey: Six Years of Neural Differential Cryptanalysis, ePrint 2024/1300
     related: [differential, differential-linear, rotational-xor]
     platform_gap: 有 GIFT GPU 采样，无神经区分器训练/复核流水线。
+
+  - slug: differential-linear-dlct
+    name_zh: 差分-线性连接表（DLCT）方法
+    name_en: Differential-linear connectivity table (DLCT)
+    teacher_category: C
+    attack_type: differential-linear
+    status: reference-only
+    applicable:
+      primitives: [block-cipher, permutation]
+      structures: [SPN, Feistel, ARX]
+      key_models: [single-key, related-key]
+      access_models: [CPA, KPA]
+    idea: >-
+      DLCT 精确给出“输入差分 → 输出线性掩码”的条件相关性，避免把差分概率
+      与线性相关性简单相乘。它是差分-线性区分器从“经验拼接”走向“可计算”
+      的关键表。
+    workflow:
+      - 为每个 S 盒计算 DLCT（输入差分、输出掩码、条件相关性）。
+      - 选择前段差分与后段线性掩码，沿轮函数传播条件相关性。
+      - 对差分分布加权，估计总偏差和数据复杂度。
+      - 用统计复核验证候选差分-线性区分器。
+    complexity: >-
+      总偏差由 DLCT 条件相关性对差分分布加权得到；数据量约为总优势平方的
+      倒数。不能只用单条差分概率 × 单条线性相关性。
+    modeling:
+      variables: [前段差分, 后段掩码, DLCT 表项]
+      constraints: [DDT/LAT, DLCT 传播, 线性层映射]
+      objective: [最大化总优势, 最大化轮数]
+      engines: [SAT, MILP, CP-SAT, custom table]
+    verification:
+      independent: 重算 DLCT 表项与加权和；检查掩码/差分端点。
+      statistical: fresh-key 抽样估计条件偏差。
+      pitfalls:
+        - 直接用 p × c 代替 DLCT 加权。
+        - 忽略多个输出差分对线性偏差的贡献。
+    tools: [sboxanalyzer, claasp, cryptosmt]
+    papers:
+      - Bar-On et al., The DLCT and Its Applications, CRYPTO 2019
+      - Blondeau–Leander–Nyberg, Differential-Linear Cryptanalysis Revisited, JoC 2017
+    related: [differential-linear, linear, differential]
+    platform_gap: 无 DLCT 表生成/传播器；方法卡先固化口径。
+
+  - slug: boomerang-bct
+    name_zh: 回旋镖连接表（BCT）方法
+    name_en: Boomerang connectivity table (BCT)
+    teacher_category: D
+    attack_type: boomerang
+    status: reference-only
+    applicable:
+      primitives: [block-cipher, tweakable-block-cipher]
+      structures: [SPN, Feistel, ARX]
+      key_models: [single-key, related-key]
+      access_models: [CPA, CCA]
+    idea: >-
+      BCT 刻画 S 盒在“上段差分 α→β、下段差分 γ→δ”之间的切换概率。
+      回旋镖/矩形攻击的四元组概率不是两条差分概率的简单乘积，必须用 BCT
+      计算中间切换是否兼容。
+    workflow:
+      - 构造上下两段差分路径，确定中间差分 β/γ。
+      - 为每个 S 盒计算 BCT[β][γ] 或查表。
+      - 计算四元组概率、结构数量和信噪比。
+      - 抽样验证四元组命中率。
+    complexity: >-
+      四元组概率约 p^2 q^2（含 BCT 切换项）；矩形攻击还要乘结构数量与
+      正确四元组数。数据/时间口径必须与结构构造一致。
+    modeling:
+      variables: [上段差分, 下段差分, 切换中间差分]
+      constraints: [DDT, BCT, 线性层映射, 结构过滤]
+      objective: [最大化轮数, 最大化正确四元组数]
+      engines: [MILP, SAT, CP-SAT]
+    verification:
+      independent: 重算 BCT 项、四元组概率和结构计数。
+      statistical: 抽样验证四元组偏差。
+      pitfalls:
+        - 把两条差分概率直接相乘而忽略 BCT。
+        - 结构计数与数据复杂度口径不一致。
+    tools: [boomerang-search, cryptosmt-boomerang, sboxanalyzer]
+    papers:
+      - Cid et al., Boomerang Connectivity Table, ToSC 2018
+      - Hadipour et al., Improved Rectangle Attacks on SKINNY and CRAFT, ToSC 2021
+    related: [boomerang-rectangle, differential, key-recovery-stitching]
+    platform_gap: 有 Boomerang 模板，无 BCT 表/四元组验证器。
+
+  - slug: conditional-cube
+    name_zh: 条件立方攻击
+    name_en: Conditional cube attack
+    teacher_category: F
+    attack_type: conditional-cube
+    status: partial
+    applicable:
+      primitives: [stream-cipher, AEAD, permutation]
+      structures: [LFSR/NFSR, sponge]
+      key_models: [single-key, related-key]
+      access_models: [CPA, KPA]
+    idea: >-
+      在普通立方攻击的基础上，对部分立方变量加条件（如固定某些位），使
+      superpoly 的次数/项数降低，从而恢复更多轮数的密钥。常用于 Ascon、
+      Keccak 等海绵/AEAD 初始化阶段。
+    workflow:
+      - 选择立方变量集合与条件位。
+      - 用 ANF/单项式预测/SAT 检查 superpoly 是否线性或低次。
+      - 采样立方取值，解线性方程组恢复密钥。
+      - 用独立实现验证 superpoly 和密钥恢复。
+    complexity: >-
+      数据量约 2^{|cube|}；条件位增加会降低数据但可能引入额外猜测。
+      总时间还包括解方程和密钥排序。
+    modeling:
+      variables: [立方变量, 条件位, superpoly 系数]
+      constraints: [ANF 传播, 单项式可达性, 线性方程]
+      objective: [最大化轮数, 最小化立方/条件数]
+      engines: [SAT, custom ANF, linear algebra]
+    verification:
+      independent: 用不同立方/密钥复测 superpoly 稳定性。
+      statistical: 检查线性方程组秩与解唯一性。
+      pitfalls:
+        - 把经验零和当成代数恒等式。
+        - 条件位过拟合到特定密钥/IV。
+    tools: [grain-of-salt, mpt, sboxanalyzer]
+    papers:
+      - Todo et al., Conditional Cube Attack on Round-Reduced Ascon, ToSC 2017
+      - Hu et al., Monomial Prediction, ePrint 2020/1583
+    related: [cube, monomial-prediction, integral-division-property]
+    platform_gap: Ascon/Trivium 有基准与部分实验；无通用条件立方搜索器。
+
+  - slug: message-modification
+    name_zh: 消息修改与中立比特
+    name_en: Message modification and neutral bits
+    teacher_category: H
+    attack_type: collision
+    status: reference-only
+    applicable:
+      primitives: [hash, compression-function]
+      structures: [Merkle-Damgård, HAIFA]
+      key_models: [public-message]
+      access_models: [chosen-message]
+    idea: >-
+      在模差分碰撞路径中，利用消息字自由度直接令前若干步差分条件以概率 1
+      满足；中立比特提供额外自由度，用于加速碰撞搜索或减少重试。
+    workflow:
+      - 从模差分路径列出每步条件与消息字依赖。
+      - 用基本/高级消息修改满足早期条件。
+      - 识别中立比特，构造多消息候选。
+      - 用独立 Hash 实现验证碰撞并统计成功率。
+    complexity: >-
+      时间由路径概率、消息修改成功率、中立比特数决定；记忆由候选表决定。
+      必须与生日界 2^{n/2} 比较。
+    modeling:
+      variables: [消息字, 条件位, 中立比特]
+      constraints: [模加差分, 布尔函数差分, 消息扩展]
+      objective: [最大化满足条件数, 最小化搜索代价]
+      engines: [custom DP, SAT, MILP]
+    verification:
+      independent: 独立 Hash 实现验证 H(M)=H(M') 且 M≠M'。
+      statistical: 多次随机化消息修改，统计成功率。
+      pitfalls:
+        - 只验证压缩函数碰撞而忽略填充/链接变量。
+        - 消息修改条件与实现比特序不一致。
+    tools: [hashclash, cryptosmt, claasp]
+    papers:
+      - Wang et al., Collisions for MD4/MD5/HAVAL-128/RIPEMD, ePrint 2004/199
+      - Stevens et al., Chosen-Prefix Collisions for MD5, CRYPTO 2007
+    related: [modular-differential-collision, rebound-superbox]
+    platform_gap: 有 Hash 基准，无消息修改/中立比特搜索器。
+
+  - slug: super-sbox
+    name_zh: Super-Sbox 技术
+    name_en: Super-Sbox technique
+    teacher_category: I
+    attack_type: rebound
+    status: reference-only
+    applicable:
+      primitives: [hash, permutation, block-cipher]
+      structures: [AES-like SPN, sponge-permutation]
+      key_models: [public-message]
+      access_models: [chosen-message]
+    idea: >-
+      把连续多轮的 S 盒 + 线性层合并成更大的“Super-Sbox”，在 inbound 阶段
+      用查表/枚举满足中间差分条件；可显著增加回弹攻击覆盖的轮数。
+    workflow:
+      - 选择 Super-Sbox 覆盖的轮数（通常 2 轮）。
+      - 构造大表：输入差分/输出差分 → 中间状态。
+      - 在 inbound 用表项匹配，outbound 计算概率。
+      - 用独立实现验证差分路径。
+    complexity: >-
+      时间/记忆由 Super-Sbox 表大小（2^{4n} 或 2^{8n}）和 inbound 自由度决定；
+      需要与普通回弹攻击比较总代价。
+    modeling:
+      variables: [Super-Sbox 输入/输出差分, 中间状态]
+      constraints: [S 盒差分, 线性层, 表项匹配]
+      objective: [最大化 inbound 轮数, 最小化表大小]
+      engines: [custom table, MILP, SAT]
+    verification:
+      independent: 独立实现验证表项和最终路径。
+      statistical: 多次随机化 inbound 自由度，统计成功率。
+      pitfalls:
+        - 表过大导致实际不可行。
+        - 把表项存在当成路径可达。
+    tools: [claasp, cryptosmt]
+    papers:
+      - Lamberger et al., Super-Sbox Cryptanalysis, FSE 2010
+      - Mendel et al., The Rebound Attack, FSE 2009
+    related: [rebound-superbox, modular-differential-collision]
+    platform_gap: 有方法卡与文献，无 Super-Sbox 表生成器。
+
+  - slug: herding-second-preimage
+    name_zh: Herding/钻石结构第二原像
+    name_en: Herding and diamond-structure second preimage
+    teacher_category: J
+    attack_type: second-preimage
+    status: reference-only
+    applicable:
+      primitives: [hash]
+      structures: [Merkle-Damgård, HAIFA]
+      key_models: [public-message]
+      access_models: [chosen-message]
+    idea: >-
+      用钻石/herding 结构预计算多条碰撞路径，把长消息第二原像的在线阶段
+      降到远低于 2^n；适用于 MD5/SHA-1/SHA-256 等迭代 Hash。
+    workflow:
+      - 选择消息长度和钻石结构宽度。
+      - 离线构造多条碰撞路径/承诺。
+      - 在线阶段把目标消息嵌入钻石结构，输出第二原像。
+      - 用独立实现验证 H(M')=H(M) 且 M'≠M。
+    complexity: >-
+      离线时间/记忆由钻石宽度决定；在线时间远小于 2^n。总代价需把离线
+      预计算算入，不能只报在线阶段。
+    modeling:
+      variables: [钻石层数, 碰撞路径, 消息块]
+      constraints: [压缩函数碰撞, 消息长度, 填充]
+      objective: [最小化在线时间, 最小化总代价]
+      engines: [custom search, SAT]
+    verification:
+      independent: 独立 Hash 实现验证第二原像。
+      statistical: 多次随机目标消息，统计成功率。
+      pitfalls:
+        - 只报在线阶段，漏算离线预计算。
+        - 忽略消息长度/填充约束。
+    tools: [hashclash, cryptosmt]
+    papers:
+      - Kelsey–Kohno, Herding Hash Functions and the Nostradamus Attack, EUROCRYPT 2006
+      - Andreeva et al., Second Preimage Attacks on Dithered Hash Functions, EUROCRYPT 2008
+    related: [preimage-second-preimage, modular-differential-collision]
+    platform_gap: 有 Hash 第二原像记录，无钻石/herding 构造器。
+
+  - slug: sbox-design
+    name_zh: S 盒设计与评估
+    name_en: S-box design and evaluation
+    teacher_category: K
+    attack_type: design
+    status: partial
+    applicable:
+      primitives: [block-cipher, permutation, hash]
+      structures: [SPN, Feistel, sponge]
+      key_models: [design]
+      access_models: [design]
+    idea: >-
+      设计低差分均匀度、高非线性度、低代数次数/高代数免疫、低实现面积的
+      S 盒；并评估其 DDT/LAT/BCT/DLCT/MPT 性质。S 盒是 SPN 安全边界与
+      实现开销的核心权衡点。
+    workflow:
+      - 选择比特数、差分均匀度、非线性度、代数次数目标。
+      - 用数学构造/搜索/优化生成候选 S 盒。
+      - 计算 DDT/LAT/BCT/DLCT/MPT 与实现代价。
+      - 用 MILP/SAT 评估其在目标结构中的活跃 S 盒下界。
+    complexity: >-
+      设计阶段指标：DU、非线性度、代数次数、分支数、门电路面积/延迟；
+      没有单一“时间复杂度”。
+    modeling:
+      variables: [S 盒真值表, 线性层矩阵, 轮常数]
+      constraints: [DU 上界, 非线性度下界, 代数次数, 实现约束]
+      objective: [最大化安全指标, 最小化面积]
+      engines: [SAT, MILP, CP-SAT, custom search]
+    verification:
+      independent: 用独立工具重算 DDT/LAT/BCT/DLCT/MPT。
+      statistical: 在目标密码中做差分/线性/积分/回旋镖评估。
+      pitfalls:
+        - 只优化 DU 而忽略非线性度/代数次数。
+        - 忽略 S 盒在具体线性层下的活跃下界。
+    tools: [sboxu, sboxanalyzer, sboxoptimization]
+    papers:
+      - Carlet, Boolean Functions for Cryptography and Coding Theory, CUP 2020
+      - Daemen–Rijmen, The Design of Rijndael, Springer 2002
+    related: [wide-trail-design, differential, linear]
+    platform_gap: 有 S 盒属性检查，无 S 盒搜索/优化闭环。

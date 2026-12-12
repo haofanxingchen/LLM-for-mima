@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import re
 import sqlite3
+from functools import lru_cache
 from pathlib import Path
 from typing import Any, Dict, Iterable, List, Optional
 
@@ -267,6 +268,33 @@ def ingest_benchmarks(conn: sqlite3.Connection) -> int:
                 ),
             )
             count += 1
+    # Derived-field overlays: keep collected.yaml untouched and record only
+    # high-confidence fields extracted from the existing notes (e.g. a note
+    # that explicitly says "15-round CRAFT differential distinguisher").
+    # This avoids hand-editing a 100KB generated file while preserving the
+    # original record and its provenance.
+    overrides_path = KB_DIR / "benchmarks" / "overrides.yaml"
+    if overrides_path.exists():
+        doc = _load(overrides_path)
+        allowed = {
+            "distinguisher_rounds", "balanced_bits", "access_model",
+            "time_log2", "data_log2", "memory_log2", "probability_log2",
+            "verified", "notes",
+        }
+        for item in doc.get("overrides", []):
+            match = item.get("match") or {}
+            changes = item.get("set") or {}
+            if not match or not changes:
+                continue
+            sets = {k: v for k, v in changes.items() if k in allowed}
+            if not sets:
+                continue
+            where = " AND ".join(f"{k}=?" for k in match)
+            assignments = ", ".join(f"{k}=?" for k in sets)
+            conn.execute(
+                f"UPDATE attacks SET {assignments} WHERE {where}",
+                list(sets.values()) + list(match.values()),
+            )
     return count
 
 
@@ -607,6 +635,12 @@ def rebuild_search_index(conn: sqlite3.Connection) -> None:
             "INSERT INTO search_docs (kind,slug,title,body,tags) VALUES (?,?,?,?,?)",
             ("method", r["slug"], r["name"], body, f"{r['category']} {r['status']} {r['attack_type']}"),
         )
+    # Merge FTS5 segments after a full rebuild so query latency stays stable
+    # as the KB grows.  This is a no-op on a fresh/empty index.
+    try:
+        conn.execute("INSERT INTO search_docs(search_docs) VALUES('optimize')")
+    except sqlite3.OperationalError:
+        pass
     conn.commit()
 
 
@@ -621,38 +655,54 @@ _KIND_MAP = {
 }
 
 
-def _fts_query(text: str) -> str:
+def _fts_query(text: str, mode: str = "and") -> str:
     tokens = re.findall(r"[0-9A-Za-z_\u4e00-\u9fff]+", text)
     if not tokens:
         return ""
-    return " AND ".join(f'"{t}"' for t in tokens)
+    joiner = " OR " if mode == "or" else " AND "
+    return joiner.join(f'"{t}"' for t in tokens)
 
 
-def _search_fts(conn: sqlite3.Connection, text: str, limit: int, kind: Optional[str] = None) -> Dict[str, List[Dict[str, Any]]]:
+def _search_fts(conn: sqlite3.Connection, text: str, limit: int,
+                kind: Optional[str] = None, mode: str = "and") -> Dict[str, List[Dict[str, Any]]]:
+    """One FTS query, then group by kind in Python.
+
+    The old implementation issued one query per kind (7+ per expansion).  A
+    single query with a bounded candidate set is both faster and fairer when
+    one category has many matches.
+    """
     out: Dict[str, List[Dict[str, Any]]] = {v: [] for v in _KIND_MAP.values()}
-    match = _fts_query(text)
+    match = _fts_query(text, mode=mode)
     if not match:
         return out
     base_sql = (
         "SELECT kind, slug, title, "
         "snippet(search_docs, 3, '<mark>', '</mark>', '…', 24) AS snippet, "
-        "bm25(search_docs) AS rank "
+        "bm25(search_docs, 0.0, 0.0, 10.0, 1.0, 3.0) AS rank, "
+        "CASE WHEN lower(title)=lower(?) THEN 0 ELSE 1 END AS exact_miss "
         "FROM search_docs WHERE search_docs MATCH ?"
     )
+    params: List[Any] = [text, match]
+    if kind:
+        base_sql += " AND kind=?"
+        params.append(kind)
+        fetch = max(limit, 1)
+    else:
+        # Fetch enough rows to give every kind a chance without doing seven
+        # separate queries.  The app-level cap below restores per-kind limits.
+        fetch = max(limit * max(1, len(_KIND_MAP)) * 3, limit)
+    base_sql += " ORDER BY exact_miss, rank LIMIT ?"
+    params.append(fetch)
     try:
-        if kind:
-            rows = query(conn, base_sql + " AND kind=? ORDER BY rank LIMIT ?", [match, kind, limit])
-            key = _KIND_MAP.get(kind)
-            if key:
-                out[key].extend(dict(r) for r in rows)
-        else:
-            # Query each kind separately so a high-scoring category cannot
-            # crowd all other categories out of a single global LIMIT.
-            for k, key in _KIND_MAP.items():
-                rows = query(conn, base_sql + " AND kind=? ORDER BY rank LIMIT ?", [match, k, limit])
-                out[key].extend(dict(r) for r in rows)
+        rows = query(conn, base_sql, params)
     except sqlite3.OperationalError:
         return out
+    for row in rows:
+        key = _KIND_MAP.get(str(row["kind"]))
+        if not key:
+            continue
+        if len(out[key]) < limit:
+            out[key].append(dict(row))
     return out
 
 
@@ -669,120 +719,124 @@ def _like_terms(text: str) -> List[str]:
     return terms or [text]
 
 
-def _search_like(conn: sqlite3.Connection, text: str, limit: int) -> Dict[str, List[Dict[str, Any]]]:
+def _search_like(conn: sqlite3.Connection, text: str, limit: int,
+                 kind: Optional[str] = None) -> Dict[str, List[Dict[str, Any]]]:
+    """Fast substring fallback over the unified FTS table.
+
+    Trigram FTS needs at least three characters, so 1–2 character Chinese
+    queries (e.g. “差分”) still need a substring scan.  Scanning the 700-ish
+    rows of ``search_docs`` once is much cheaper than scanning seven base
+    tables separately, and it keeps results in the same shape as FTS hits.
+    """
     terms = _like_terms(text)
     like_terms = [f"%{t}%" for t in terms]
-    out: Dict[str, List[Dict[str, Any]]] = {}
-
-    where = " AND ".join("(name LIKE ? OR slug LIKE ? OR description LIKE ?)" for _ in terms)
+    where = " AND ".join("(title LIKE ? OR body LIKE ? OR tags LIKE ?)" for _ in terms)
     params: List[Any] = []
     for lt in like_terms:
         params.extend([lt, lt, lt])
-    params.append(limit)
-    out["ciphers"] = [
-        dict(r)
-        for r in query(
-            conn,
-            "SELECT slug,name AS title,family,structure,block_bits,key_bits,rounds FROM ciphers "
-            f"WHERE {where} LIMIT ?",
-            params,
-        )
-    ]
+    sql = "SELECT kind, slug, title, body FROM search_docs WHERE " + where
+    if kind:
+        sql += " AND kind=?"
+        params.append(kind)
+    sql += " LIMIT ?"
+    params.append(max(limit * max(1, len(_KIND_MAP)), limit))
+    out: Dict[str, List[Dict[str, Any]]] = {v: [] for v in _KIND_MAP.values()}
+    for row in query(conn, sql, params):
+        key = _KIND_MAP.get(str(row["kind"]))
+        if not key or len(out[key]) >= limit:
+            continue
+        out[key].append({
+            "kind": row["kind"],
+            "slug": row["slug"],
+            "title": row["title"],
+            "snippet": str(row["body"] or "")[:180],
+            "rank": None,
+        })
+    return out
 
-    where_s = " AND ".join("(title LIKE ? OR standard_id LIKE ? OR organization LIKE ? OR algorithms LIKE ? OR scope LIKE ?)" for _ in terms)
-    params_s = []
-    for lt in like_terms:
-        params_s.extend([lt, lt, lt, lt, lt])
-    params_s.append(limit)
-    out["standards"] = [
-        dict(r)
-        for r in query(
-            conn,
-            "SELECT slug,title,standard_id,organization,year,status,url FROM standards "
-            f"WHERE {where_s} LIMIT ?",
-            params_s,
-        )
-    ]
 
-    where = " AND ".join("(title LIKE ? OR authors LIKE ? OR tags LIKE ? OR category LIKE ?)" for _ in terms)
-    params = []
-    for lt in like_terms:
-        params.extend([lt, lt, lt, lt])
-    params.append(limit)
-    out["papers"] = [
-        dict(r)
-        for r in query(
-            conn,
-            "SELECT slug,title,authors,year,venue,category,subcategory FROM papers "
-            f"WHERE {where} LIMIT ?",
-            params,
-        )
-    ]
+@lru_cache(maxsize=8)
+def _load_terms_cached(kb_dir: str) -> tuple:
+    path = Path(kb_dir) / "terms.yaml"
+    if not path.exists():
+        return ()
+    try:
+        doc = _load(path)
+    except Exception:
+        return ()
+    return tuple(item for item in doc.get("terms", []) if isinstance(item, dict))
 
-    where = " AND ".join("(title LIKE ? OR body LIKE ?)" for _ in terms)
-    params = []
-    for lt in like_terms:
-        params.extend([lt, lt])
-    params.append(limit)
-    out["attacks"] = [
-        dict(r)
-        for r in query(
-            conn,
-            "SELECT slug,title FROM search_docs WHERE kind='attack' AND " + where + " LIMIT ?",
-            params,
-        )
-    ]
 
-    where = " AND ".join("(name LIKE ? OR description LIKE ? OR tags LIKE ?)" for _ in terms)
-    params = []
-    for lt in like_terms:
-        params.extend([lt, lt, lt])
-    params.append(limit)
-    out["templates"] = [
-        dict(r)
-        for r in query(
-            conn,
-            "SELECT slug,name AS title,category,language,solver,repo_url FROM code_templates "
-            f"WHERE {where} LIMIT ?",
-            params,
-        )
-    ]
+def _title_anchor(conn: sqlite3.Connection, text: str, limit: int = 2) -> Dict[str, List[Dict[str, Any]]]:
+    """Prepend exact/prefix title matches for algorithm names.
 
-    out["methods"] = [
-        dict(r)
-        for r in query(
+    FTS AND semantics can drop the target algorithm when the query also
+    contains a method word (``SM4 线性`` -> ``SM4 linear``), because the
+    cipher's own profile may use the Chinese word ``线性``.  A tiny title
+    prefix probe restores the obvious hit without a full second search.
+    """
+    tokens = re.findall(r"[0-9A-Za-z_\u4e00-\u9fff]+", text)
+    out: Dict[str, List[Dict[str, Any]]] = {v: [] for v in _KIND_MAP.values()}
+    seen: set = set()
+    for token in tokens[:4]:
+        if len(token) < 2:
+            continue
+        rows = query(
             conn,
-            "SELECT slug,name AS title,category,status,attack_type FROM method_cards "
-            "WHERE " + " AND ".join("(name LIKE ? OR name_en LIKE ? OR summary LIKE ? OR spec_json LIKE ?)" for _ in terms) + " LIMIT ?",
-            sum(([lt, lt, lt, lt] for lt in like_terms), []) + [limit],
+            "SELECT kind,slug,title,snippet(search_docs,3,'<mark>','</mark>','…',20) AS snippet "
+            "FROM search_docs WHERE lower(title) LIKE lower(?) "
+            "ORDER BY LENGTH(title) LIMIT ?",
+            (f"{token}%", max(limit, 1)),
         )
-    ]
-
-    where = " AND ".join("(title LIKE ? OR notes LIKE ?)" for _ in terms)
-    params = []
-    for lt in like_terms:
-        params.extend([lt, lt])
-    params.append(limit)
-    out["tasks"] = [
-        dict(r)
-        for r in query(
-            conn,
-            "SELECT slug,title,module,status,priority FROM tasks WHERE " + where + " LIMIT ?",
-            params,
-        )
-    ]
+        for row in rows:
+            key = _KIND_MAP.get(str(row["kind"]))
+            if not key:
+                continue
+            slug = row["slug"]
+            if (key, slug) in seen or len(out[key]) >= limit:
+                continue
+            seen.add((key, slug))
+            item = dict(row)
+            item["rank"] = None
+            out[key].append(item)
     return out
 
 
 def _load_terms() -> List[Dict[str, Any]]:
-    path = KB_DIR / "terms.yaml"
-    if not path.exists():
-        return []
-    try:
-        doc = _load(path)
-    except Exception:
-        return []
-    return [item for item in doc.get("terms", []) if isinstance(item, dict)]
+    # Cache by KB_DIR so tests that monkeypatch KB_DIR do not see stale terms.
+    return [dict(item) for item in _load_terms_cached(str(KB_DIR))]
+
+
+def _canonicalize_query(text: str) -> str:
+    """Replace known Chinese/alias terms in-place with their canonical token.
+
+    Example: ``SM4 线性`` -> ``SM4 linear``; ``PRESENT 差分 聚类`` ->
+    ``PRESENT differential clustering``.  This keeps the algorithm/endpoint
+    constraint in the same query instead of degrading to a bare
+    ``linear`` search.
+    """
+    out = text
+    replacements: List[tuple[str, str]] = []
+    lower = text.lower()
+    for item in _load_terms():
+        canonical = str(item.get("canonical") or "").strip()
+        if not canonical:
+            continue
+        aliases = [str(item.get("zh") or "")]
+        aliases.extend(str(a) for a in (item.get("aliases") or []))
+        for alias in aliases:
+            alias = alias.strip()
+            if not alias or alias.lower() not in lower or alias.lower() == canonical.lower():
+                continue
+            # Only canonicalize CJK aliases in-place.  Replacing English
+            # aliases such as "linear hull" -> "clustering" would destroy the
+            # user's intended method.
+            if not any("\u4e00" <= ch <= "\u9fff" for ch in alias):
+                continue
+            replacements.append((alias, canonical))
+    for alias, canonical in sorted(replacements, key=lambda pair: -len(pair[0])):
+        out = re.sub(re.escape(alias), canonical, out, flags=re.IGNORECASE)
+    return out
 
 
 def _query_variants(text: str) -> List[str]:
@@ -792,7 +846,8 @@ def _query_variants(text: str) -> List[str]:
     the UI query is Chinese but the paper title/abstract is English.  It does
     not claim to replace embeddings or a proper thesaurus.
     """
-    variants = [text]
+    canonical_text = _canonicalize_query(text)
+    variants = [canonical_text, text]
     lower = text.lower()
     for item in _load_terms():
         canonical = str(item.get("canonical") or "").strip()
@@ -836,7 +891,13 @@ def _merge_search_results(target: Dict[str, List[Dict[str, Any]]],
 
 
 def search(conn: sqlite3.Connection, text: str, limit: int = 20, kind: Optional[str] = None) -> Dict[str, List[Dict[str, Any]]]:
-    """Search the unified index with bilingual/method alias expansion."""
+    """Search the unified index with bilingual/method alias expansion.
+
+    Strategy (cheap to expensive):
+    1. strict AND query on the canonicalized + original variants;
+    2. relaxed OR query only when the strict pass found little/nothing;
+    3. substring fallback for 1–2 character queries or zero results.
+    """
     text = text.strip()
     if not text:
         return {v: [] for v in _KIND_MAP.values()}
@@ -845,12 +906,27 @@ def search(conn: sqlite3.Connection, text: str, limit: int = 20, kind: Optional[
     for query_text in variants:
         _merge_search_results(out, _search_fts(conn, query_text, limit, kind=kind), limit)
     total = sum(len(v) for v in out.values())
+    if total == 0:
+        for query_text in variants:
+            _merge_search_results(
+                out, _search_fts(conn, query_text, limit, kind=kind, mode="or"), limit
+            )
+        total = sum(len(v) for v in out.values())
+    anchors = _title_anchor(conn, text, limit=2)
+    for key, rows in anchors.items():
+        if kind and key != _KIND_MAP.get(kind):
+            continue
+        existing = {row.get("slug") for row in out.get(key, [])}
+        # Only fill a category that FTS missed, or force the obvious cipher
+        # hit to the front.  Do not reorder categories that already matched.
+        if out.get(key) and key != "ciphers":
+            continue
+        prepend = [row for row in rows if row.get("slug") not in existing]
+        if prepend:
+            out[key] = (prepend + out.get(key, []))[:limit]
     if total == 0 or len(text.replace(" ", "")) < 3:
         for query_text in variants:
-            like_out = _search_like(conn, query_text, limit)
-            if kind:
-                key = _KIND_MAP.get(kind)
-                like_out = {key: like_out.get(key, [])} if key else like_out
+            like_out = _search_like(conn, query_text, limit, kind=kind)
             _merge_search_results(out, like_out, limit)
     return {key: rows[:limit] for key, rows in out.items()}
 

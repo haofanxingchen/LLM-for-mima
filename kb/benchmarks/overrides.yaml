@@ -1,0 +1,139 @@
+# Derived-field overlays for attack records.
+#
+# Each entry only fills a field that is explicitly stated in the existing
+# `notes` of the matched record (e.g. "15-round CRAFT differential
+# distinguisher").  It does not change rounds_broken, source, or verified.
+# Matching by (cipher, variant, attack_type, rounds_broken, source_slug) keeps
+# the overlay stable across re-ingest without relying on auto-increment ids.
+overrides:
+  - match: {cipher_slug: craft, variant: CRAFT-128, attack_type: differential, rounds_broken: 32, source_slug: eprint-2019-932}
+    set: {distinguisher_rounds: 15}
+    reason: "notes: 15-round CRAFT differential distinguisher"
+
+  - match: {cipher_slug: craft, variant: CRAFT-128, attack_type: differential, rounds_broken: 26, source_slug: doi-10-1007-978-981-95-5018-0-9}
+    set: {distinguisher_rounds: 15}
+    reason: "notes: 15-round CRAFT distinguisher"
+
+  - match: {cipher_slug: gift, variant: GIFT-128, attack_type: differential, rounds_broken: 27, source_slug: eprint-2020-1242}
+    set: {distinguisher_rounds: 20}
+    reason: "notes: 20 轮 key-recovery-friendly 差分特征"
+
+  - match: {cipher_slug: gift, variant: GIFT-64, attack_type: differential, rounds_broken: 26, source_slug: doi-10-1007-s10623-024-01527-2}
+    set: {distinguisher_rounds: 18}
+    reason: "notes: 18 轮相关密钥差分区分器"
+
+  - match: {cipher_slug: gift, variant: GIFT-64, attack_type: differential, rounds_broken: 25, source_slug: doi-10-46586-tosc-v2025-i4-284-307}
+    set: {distinguisher_rounds: 18}
+    reason: "notes: 18-round related-key distinguisher"
+
+  - match: {cipher_slug: gift, variant: GIFT-64, attack_type: differential-linear, rounds_broken: 18, source_slug: doi-10-62056-a6n5txol7}
+    set: {distinguisher_rounds: 12}
+    reason: "notes: 12-round DL distinguisher"
+
+  - match: {cipher_slug: gift, variant: GIFT-64, attack_type: rectangle, rounds_broken: 26, source_slug: eprint-2023-1419}
+    set: {distinguisher_rounds: 20}
+    reason: "notes: 20-round related-key boomerang distinguisher"
+
+  - match: {cipher_slug: present, variant: PRESENT-128, attack_type: differential-linear, rounds_broken: 18, source_slug: sabaly2026dl}
+    set: {distinguisher_rounds: 13}
+    reason: "notes: 13-round DL distinguisher"
+
+  - match: {cipher_slug: present, variant: PRESENT-80, attack_type: differential, rounds_broken: 16, source_slug: wang2007present}
+    set: {distinguisher_rounds: 14}
+    reason: "notes: 14 轮差分特征，外围扩展为 16 轮"
+
+  - match: {cipher_slug: present, variant: PRESENT-80, attack_type: differential-linear, rounds_broken: 16, source_slug: sabaly2026dl}
+    set: {distinguisher_rounds: 13}
+    reason: "notes: 13-round DL distinguisher"
+
+  - match: {cipher_slug: present, variant: PRESENT-80, attack_type: integral, rounds_broken: 10, source_slug: wu2013integral}
+    set: {distinguisher_rounds: 7}
+    reason: "notes: 5 轮 4 阶 + 7 轮 16 阶积分区分器"
+
+  - match: {cipher_slug: present, variant: PRESENT-80, attack_type: truncated-differential, rounds_broken: 26, source_slug: blondeau2014truncated}
+    set: {distinguisher_rounds: 24}
+    reason: "notes: converted from 24-round multidimensional linear distinguisher"
+
+  - match: {cipher_slug: simon, variant: SIMON128/128, attack_type: linear, rounds_broken: 49, source_slug: chen2018linearhull}
+    set: {distinguisher_rounds: 41}
+    reason: "notes: 41 轮线性壳 potential"
+
+  - match: {cipher_slug: simon, variant: SIMON128/192, attack_type: linear, rounds_broken: 51, source_slug: chen2018linearhull}
+    set: {distinguisher_rounds: 41}
+    reason: "notes: 41 轮线性壳 potential"
+
+  - match: {cipher_slug: simon, variant: SIMON128/256, attack_type: linear, rounds_broken: 53, source_slug: chen2018linearhull}
+    set: {distinguisher_rounds: 41}
+    reason: "notes: 41 轮线性壳 potential"
+
+  - match: {cipher_slug: simon, variant: SIMON32/64, attack_type: linear, rounds_broken: 23, source_slug: chen2018linearhull}
+    set: {distinguisher_rounds: 13}
+    reason: "notes: 13 轮线性壳 potential"
+
+  - match: {cipher_slug: simon, variant: SIMON48/72, attack_type: linear, rounds_broken: 24, source_slug: chen2018linearhull}
+    set: {distinguisher_rounds: 15}
+    reason: "notes: 15 轮线性壳 potential"
+
+  - match: {cipher_slug: simon, variant: SIMON48/96, attack_type: linear, rounds_broken: 25, source_slug: chen2018linearhull}
+    set: {distinguisher_rounds: 16}
+    reason: "notes: 16 轮线性壳 potential"
+
+  - match: {cipher_slug: simon, variant: SIMON64/128, attack_type: linear, rounds_broken: 31, source_slug: chen2018linearhull}
+    set: {distinguisher_rounds: 21}
+    reason: "notes: 21 轮线性壳 potential"
+
+  - match: {cipher_slug: simon, variant: SIMON64/96, attack_type: linear, rounds_broken: 30, source_slug: chen2018linearhull}
+    set: {distinguisher_rounds: 21}
+    reason: "notes: 21 轮线性壳 potential"
+
+  - match: {cipher_slug: simon, variant: SIMON96/144, attack_type: linear, rounds_broken: 38, source_slug: chen2018linearhull}
+    set: {distinguisher_rounds: 30}
+    reason: "notes: 30 轮线性壳 potential"
+
+  - match: {cipher_slug: simon, variant: SIMON96/96, attack_type: linear, rounds_broken: 37, source_slug: chen2018linearhull}
+    set: {distinguisher_rounds: 30}
+    reason: "notes: 30 轮线性壳 potential"
+
+  - match: {cipher_slug: simon, variant: SIMON32/64, attack_type: zero-correlation-linear, rounds_broken: 20, source_slug: eprint-2026-1897}
+    set: {distinguisher_rounds: 11}
+    reason: "notes: 11-round ZC distinguisher (rounds 5-15)"
+
+  - match: {cipher_slug: skinny, variant: SKINNY-128/384, attack_type: rectangle, rounds_broken: 32, source_slug: eprint-2021-856}
+    set: {distinguisher_rounds: 23}
+    reason: "notes: 23-round related-tweakey boomerang distinguisher"
+
+  - match: {cipher_slug: skinny, variant: SKINNY-64/128, attack_type: rectangle, rounds_broken: 23, source_slug: doi-10-46586-tosc-v2021-i2-140-198}
+    set: {distinguisher_rounds: 19}
+    reason: "notes: 19-round related-tweakey boomerang distinguisher"
+
+  - match: {cipher_slug: sm4, variant: SM4, attack_type: linear, rounds_broken: 24, source_slug: doi-10-1155-2017-1461520}
+    set: {distinguisher_rounds: 20}
+    reason: "notes: 20 轮线性逼近相关度"
+
+  - match: {cipher_slug: sm4, variant: SM4, attack_type: linear, rounds_broken: 23, source_slug: eprint-2013-626}
+    set: {distinguisher_rounds: 19}
+    reason: "notes: 19 轮一维线性逼近"
+
+  - match: {cipher_slug: warp, variant: WARP, attack_type: rectangle, rounds_broken: 26, source_slug: doi-10-46586-tosc-v2022-i2-113-140}
+    set: {distinguisher_rounds: 23}
+    reason: "notes: 23 轮 boomerang 区分器"
+
+  - match: {cipher_slug: warp, variant: WARP, attack_type: integral, rounds_broken: null, source_slug: doi-10-46586-tosc-v2022-i2-92-112}
+    set: {balanced_bits: 26}
+    reason: "notes: 21-round baseline integral distinguisher, 26 key-independent output bits"
+
+  - match: {cipher_slug: craft, variant: CRAFT-128, attack_type: dissection, rounds_broken: 32, source_slug: craft2026full}
+    set: {access_model: KPA}
+    reason: "notes: 3 个已知明文 -> known-plaintext attack"
+
+  - match: {cipher_slug: present, variant: PRESENT-80, attack_type: differential, rounds_broken: 16, source_slug: wang2007present}
+    set: {access_model: CPA}
+    reason: "notes: 2^64 chosen plaintexts -> chosen-plaintext attack"
+
+  - match: {cipher_slug: des, variant: DES, attack_type: linear, rounds_broken: 16, source_slug: doi-10-1007-3-540-48658-5-1}
+    set: {access_model: KPA}
+    reason: "notes: known plaintexts -> known-plaintext attack"
+
+  - match: {cipher_slug: simon, variant: SIMON32/64, attack_type: zero-correlation-linear, rounds_broken: 20, source_slug: eprint-2026-1897}
+    set: {access_model: KPA}
+    reason: "notes: data 2^32 known plaintexts -> known-plaintext attack"
