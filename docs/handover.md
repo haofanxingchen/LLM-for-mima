@@ -20,7 +20,7 @@ db:   D:\毕设相关\symagent\data\symagent.sqlite3
 ciphers        43
 standards      45
 papers         303（2024+ 132；教材/综述/教程 10）
-attacks        188（143 verified；distinguisher_rounds 105/142；balanced_bits 20/29；access_model 188/188）
+attacks        188（143 verified；distinguisher_rounds 118/142；balanced_bits 21/29；access_model 188/188）
 code_templates 56
 method_cards   26（A–K 每类 ≥2）
 test_vectors   121

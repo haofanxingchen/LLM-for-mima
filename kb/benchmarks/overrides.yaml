@@ -47,8 +47,8 @@ overrides:
     reason: "notes: 13-round DL distinguisher"
 
   - match: {cipher_slug: present, variant: PRESENT-80, attack_type: integral, rounds_broken: 10, source_slug: wu2013integral}
-    set: {distinguisher_rounds: 7}
-    reason: "notes: 5 轮 4 阶 + 7 轮 16 阶积分区分器"
+    set: {distinguisher_rounds: 7, balanced_bits: 1, data_log2: 16, access_model: CPA}
+    reason: "paper intro: 7-round 16th-order distinguisher, rightmost output bit has zero-sum property; data 2^16"
 
   - match: {cipher_slug: present, variant: PRESENT-80, attack_type: truncated-differential, rounds_broken: 26, source_slug: blondeau2014truncated}
     set: {distinguisher_rounds: 24}
@@ -423,3 +423,53 @@ overrides:
   - match: {cipher_slug: skinny, variant: SKINNY-128/384, attack_type: neural-integral, rounds_broken: 20, source_slug: eprint-2025-852}
     set: {distinguisher_rounds: 8, access_model: CPA}
     reason: "paper: 8-round key-dependent integral distinguisher for the 20-round n-3n attack"
+
+  - match: {cipher_slug: skinny, variant: SKINNY-128/128, attack_type: impossible-differential, rounds_broken: 17, source_slug: doi-10-1049-iet-ifs-2016-0488}
+    set: {distinguisher_rounds: 11}
+    reason: "paper: 11-round impossible differential characteristic + 6 key-recovery rounds -> 17"
+  - match: {cipher_slug: skinny, variant: SKINNY-64/128, attack_type: impossible-differential, rounds_broken: 23, source_slug: doi-10-46586-tosc-v2017-i3-37-72}
+    set: {distinguisher_rounds: 15}
+    reason: "paper: 15-round related-tweakey impossible differential characteristic for n-2n -> 23"
+  - match: {cipher_slug: skinny, variant: SKINNY-64/128, attack_type: impossible-differential, rounds_broken: 23, source_slug: doi-10-46586-tosc-v2018-i3-124-162}
+    set: {distinguisher_rounds: 15}
+    reason: "paper: 15-round related-tweakey impossible differential characteristic for n-2n -> 23"
+  - match: {cipher_slug: skinny, variant: SKINNY-64/128, attack_type: zero-correlation-linear, rounds_broken: 18, source_slug: doi-10-46586-tosc-v2018-i3-124-162}
+    set: {distinguisher_rounds: 9}
+    reason: "paper: 9-round zero-correlation characteristic -> 18-round attack"
+
+  - match: {cipher_slug: camellia, variant: Camellia-128, attack_type: impossible-differential, rounds_broken: 11, source_slug: doi-10-1007-s00145-016-9251-7}
+    set: {distinguisher_rounds: 7}
+    reason: "paper: 7-round impossible differential with FL/FL^-1 -> 11-round attack"
+  - match: {cipher_slug: camellia, variant: Camellia-128, attack_type: impossible-differential, rounds_broken: 11, source_slug: eprint-2011-661}
+    set: {distinguisher_rounds: 7}
+    reason: "paper: 7-round impossible differential with FL/FL^-1 -> 11-round attack"
+
+  - match: {cipher_slug: clefia, variant: CLEFIA-128, attack_type: impossible-differential, rounds_broken: 13, source_slug: eprint-2014-699}
+    set: {distinguisher_rounds: 9}
+    reason: "paper/related work: 9-round impossible differential -> 13-round attack"
+
+  - match: {cipher_slug: lblock, variant: LBlock-80, attack_type: impossible-differential, rounds_broken: 23, source_slug: eprint-2014-699}
+    set: {distinguisher_rounds: 14}
+    reason: "paper/design: 14-round impossible differential characteristic -> 23-round attack"
+
+  - match: {cipher_slug: sm4, variant: SM4, attack_type: impossible-differential, rounds_broken: 16, source_slug: doi-10-1007-978-3-540-88625-9-10}
+    set: {distinguisher_rounds: 12}
+    reason: "paper: 12-round impossible differential -> 16-round attack"
+
+  - match: {cipher_slug: twine, variant: TWINE-80, attack_type: impossible-differential, rounds_broken: 23, source_slug: doi-10-1007-978-3-642-35999-6-22}
+    set: {distinguisher_rounds: 16}
+    reason: "TWINE design paper: 16-round impossible differential -> 23-round attack"
+
+  - match: {cipher_slug: des, variant: DES, attack_type: differential, rounds_broken: 16, source_slug: doi-10-1007-3-540-48071-4-34}
+    set: {distinguisher_rounds: 13}
+    reason: "Biham-Shamir full 16-round DES attack uses a 13-round characteristic with probability ~2^-47.2"
+  - match: {cipher_slug: des, variant: DES, attack_type: linear-methodology, rounds_broken: 16, source_slug: doi-10-46586-tosc-v2018-i2-79-110}
+    set: {distinguisher_rounds: 14}
+    reason: "Matsui 14-round linear approximation underlies the 16-round DES linear attack; methodology paper reuses it"
+
+  - match: {cipher_slug: aes, variant: AES-192, attack_type: boomerang, rounds_broken: 12, source_slug: eprint-2009-317}
+    set: {distinguisher_rounds: 12}
+    reason: "full 12-round related-key boomerang distinguisher"
+  - match: {cipher_slug: aes, variant: AES-256, attack_type: boomerang, rounds_broken: 14, source_slug: eprint-2009-317}
+    set: {distinguisher_rounds: 14}
+    reason: "full 14-round related-key boomerang distinguisher"
