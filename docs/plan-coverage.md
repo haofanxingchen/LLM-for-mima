@@ -9,7 +9,7 @@
 | 模块 | 要求 | 当前 | 状态 |
 | --- | --- | --- | --- |
 | 子库一：文献与方法论 | A–K 类文献、综述、教材 | 276 条文献/来源，A–K 全部有 4+ 条目；支持 user/inbox/github | ✅ |
-| 子库二：算法与组件参数 | 四类算法规范 + S 盒/线性层/测试向量 | 42 个算法档案、44 条标准/规范、61 个组件、119 组测试向量 | ✅/🟡 |
+| 子库二：算法与组件参数 | 四类算法规范 + S 盒/线性层/测试向量 | 42 个算法档案、44 条标准/规范、62 个组件、119 组测试向量 | ✅/🟡 |
 | 子库三：最佳攻击基准 | 区分器、密钥恢复、Hash 攻击表 | 181 条攻击记录、128 条已核验，42/43 算法至少 1 条；含 4 条 second-preimage | ✅/🟡 |
 | 子库四：自动化建模与代码 | MILP/SAT/SMT/CP 模板与仓库 | 47 个模板；PRESENT SAT/CP-SAT/MILP + 线性 CP-SAT；GIFT 差分/线性；SIMON active-AND；SM4 DDT+线性层；SPECK ARX 基线 | ✅/🟡 |
 | 平台工程 | 数据库、检索、实验流水线、面板、智能体 | 全部可运行 | ✅ |
@@ -164,7 +164,7 @@
 | 研究记忆 | `research_memory` 表 + `memory-sync` + agent 检索 | ✅ |
 | 声明契约 | 复核/证据/基准/novelty/复现/越界文本检查 | ✅ |
 | 文献抽取 | 摘要→候选→`candidates.yaml`，人工核验后入库；自动标记 attacks 重复 | ✅ 10 条（5 promoted/verified / 5 duplicate） |
-| 研究评分卡 | `scorecard.py`：KB/证据/广度/LLM 核心四维 | ✅ 91.75/100 |
+| 研究评分卡 | `scorecard.py`：KB/证据/广度/LLM 核心四维 | ✅ 91.67/100 |
 | 差分挑战 | `game.py` + `game_controller.py`：differential/TKR/IND-CPA，GIFT/PRESENT/SPECK | ✅ 4 轮已知特征 won；controller 独立进程 |
 | 上下文消融 | `ablation.py`：baseline/dump/pack/pack_memory/pack_memory_contract | ✅ 10 任务×3 次：22/21/27/27/30 of 30 |
 
@@ -177,4 +177,4 @@
 5. **标准官方链接**：GB/ISO/LEA 的稳定 URL；
 6. **在线智能体实测**：配置 LLM Key，跑一次“查 KB → 跑实验 → 写报告”的端到端演示。
 
-> 结论：老师计划里的“算法清单”和“标准清单”已经补齐到 42 个算法、44 条标准、61 个组件、119 组向量、275 条文献、47 个代码模板；S 盒逆表/DDT/LAT/代数次数已批量补齐到 28 个条目。算法级缺口雷达已清零；当前主要数据质量边界是 `balanced_bits`/`access_model` 稀疏、Xoodoo 仍只有 1 组向量、MILP 凸包/ARX 精确模型。
+> 结论：老师计划里的“算法清单”和“标准清单”已经补齐到 42 个算法、44 条标准、62 个组件、119 组向量、275 条文献、56 个代码模板；S 盒逆表/DDT/LAT/代数次数已批量补齐到 28 个条目。算法级缺口雷达已清零；当前主要数据质量边界是 `balanced_bits`/`access_model` 稀疏、Xoodoo 仍只有 1 组向量、MILP 凸包/ARX 精确模型。

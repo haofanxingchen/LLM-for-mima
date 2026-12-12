@@ -34,14 +34,14 @@ db-audit: integrity=ok fts=767/767 dup_titles=0 indexes=25/25
 evidence: 140+
 memory: 73 active / 14 retired（result/lesson/decision）
 experiments: 114（含 43 vector-verify baseline + 统计复核）
-graph: 986 nodes / 1098 edges / 120 isolated（+268 mentions 边，+61 has_component 边，+102 supports 边，+24 implemented_by 边）
+graph: 1029 nodes / 1136 edges / 136 isolated（+268 mentions 边，+61 has_component 边，+102 supports 边，+24 implemented_by 边）
 gap flags: 0（missing_probability / platform_behind_benchmark / stale_literature 全部清零）
 scorecard: 91.67/100（KB / 证据 / 广度 / LLM 核心；广度含 baseline）
 agent-eval: all 13/13（offline 8/8 + live 4/4 + blind 1/1；DeepSeek deepseek-chat，2026-12-11）
 agent-ablation: 10 任务 × 3 次：baseline 22/30、dump 21/30、pack 27/30、pack+memory 27/30、pack+memory+contract 30/30
 agent-eval blind: 1/1 pass（5.5k tokens，仅游戏工具）
 game: controller 独立进程；GIFT-64 4 轮差分已知特征 estimate=2^-11.55, lower=2^-12.43, won；支持 PRESENT/SPECK、TKR、IND-CPA
-latest experiment: #111 belt-256-3r-empirical-...（3 轮 IC2 2^32 立方经验搜索，6 keys 无共同零位）；#110 为 Bel-T-256 2 轮 IC1/IC2 复现，#109 为 WARP-mpt gap grid
+latest experiment: #114 present-differential-stat-...（3 轮 IC2 2^32 立方经验搜索，6 keys 无共同零位）；#110 为 Bel-T-256 2 轮 IC1/IC2 复现，#109 为 WARP-mpt gap grid
 ```
 
 一键查看：
@@ -146,10 +146,10 @@ symagent kb-candidates --reject <id> --reason "..."
 | access_model | 59/181 |
 | balanced_bits | 9/181 |
 | verified | 132/177 |
-| papers with URL | 263/276 |
+| papers with URL | 288/301 |
 | papers with abstract≥80 | 140/276 |
 | algorithms without verified attack | 0/42 |
-| algorithms without components/standards/experiments/capability | 0/42 |
+| algorithms without components/standards/experiments/capability | 0/43 |
 
 优先补：`balanced_bits`（积分区分器平衡比特）、`access_model`（CPA/KPA/CCA）、data/memory 字段（部分记录原文未给）、Xoodoo 非零状态向量；SHA-3 全文核验见 `docs/sha3-verification.md`。算法级缺口雷达已清零。
 
