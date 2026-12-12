@@ -8,7 +8,7 @@
 
 SymAgent 是一个面向**分组密码 / 流密码 / Hash** 的自动研究平台：用结构化知识库 + 参考算法动物园 + SAT/MILP/SMT/CP 求解器 + 实验数据库 + 独立复核 + Web 面板 + MCP/智能体，把“查资料 → 建模 → 求解 → 复核 → 记录 → 报告”串成可复现的流水线。
 
-当前阶段：**平台 MVP 已完成，知识库已初具规模；43/43 个算法有可执行分析（27 个结构模型 + 16 个经验采样），计划→执行→证据→重放/复现已打通。**
+当前阶段：**平台 MVP 已完成，知识库已初具规模；43/43 个算法有可执行分析（28 个结构模型 + 15 个经验采样），计划→执行→证据→重放/复现已打通。**
 
 ## 2. 当前状态快照
 
@@ -34,7 +34,7 @@ db-audit: integrity=ok fts=787/787 dup_titles=6 indexes=25/25
 evidence: 141
 memory: 73 active / 14 retired（result/lesson/decision）
 experiments: 115（含 43 vector-verify baseline + 统计复核）
-platform: analysis 43/43（结构 27 + 经验 16）；attack-cost 已接；记录一致性 188/188 无算术异常
+platform: analysis 43/43（结构 28 + 经验 15）；attack-cost 已接；记录一致性 188/188 无算术异常
 graph: 1029 nodes / 1136 edges / 136 isolated（+268 mentions 边，+61 has_component 边，+102 supports 边，+24 implemented_by 边）
 gap flags: 0（missing_probability / platform_behind_benchmark / stale_literature 全部清零）
 scorecard: 91.67/100（KB / 证据 / 广度 / LLM 核心；广度含 baseline）
@@ -172,7 +172,8 @@ symagent kb-candidates --reject <id> --reason "..."
 - **Hash 层**：`src/symagent/analysis/hash_diff.py`，MD5/SHA-1/SHA-256/SHA-512/SM3 全摘要差分采样；MD5/SHA-1/SHA-256/SHA-512 单步消息修改；SM3 compression trace + steps 0-15 TT1 单步求解。
 - **PRINCE 分层模型**：`analysis/prince_trail.py` 覆盖 forward 1-5 轮和完整 12-step core；完整模式实测 feasible p=2^-180，88 个活跃 S 盒。
 - **PHOTON 模型**：`analysis/photon_trail.py`，144-bit permutation，4-bit S-box + 旋转/MDS，1 轮约 16s。
-- **经验采样兜底**：`analysis/empirical.py` + `symagent empirical-diff`，为剩余 16 个没有结构模型的算法提供 block/plaintext、stream/nonce、hash/digest 差分采样；明确标记 empirical。
+- **经验采样兜底**：`analysis/empirical.py` + `symagent empirical-diff`，为剩余 15 个没有结构模型的算法提供 block/plaintext、stream/nonce、hash/digest 差分采样；明确标记 empirical。
+- **Xoodoo 结构模型**：`analysis/xoodoo_trail.py`，384-bit 3-bit chi + theta/rho；1 轮约 7s。
 - **KB 补全**：新增 5 本教材/教程、8 篇 LLM/自动密码分析文献、8 个代码模板；补齐 PRESENT/GIFT/SKINNY/SIMON/SPECK/RECTANGLE/TWINE/LEA/TEA/XTEA/HIGHT/CHAM 的 spec 字段。
 - **测试**：新增 `tests/test_distinguisher.py`、`tests/test_method_cards.py`、`tests/test_teacher_audit.py`；全量 `pytest` 通过。
 

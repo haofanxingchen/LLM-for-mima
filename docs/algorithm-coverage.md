@@ -8,9 +8,9 @@
 | 指标 | 当前 |
 | --- | ---: |
 | 算法档案 | 43 |
-| 有可执行分析 | **43/43**（结构 27 + 经验 16） |
+| 有可执行分析 | **43/43**（结构 28 + 经验 15） |
 | 只有参考实现/组件校验 | 0 |
-| differential 结构覆盖 | 22/43（含 DES/Ascon/PRINCE/PHOTON/CRAFT/Piccolo/LEA/CHAM/SPARX） |
+| differential 结构覆盖 | 23/43（含 DES/Ascon/PRINCE/PHOTON/XOODOO/CRAFT/Piccolo/LEA/CHAM/SPARX） |
 | linear 覆盖 | 9/43 |
 | integral 覆盖 | **3/43**（PRESENT/GIFT/RECTANGLE division property） |
 | impossible-differential | **3/43**（PRESENT/GIFT/RECTANGLE 证明器） |
@@ -20,19 +20,19 @@
 | Hash 差分 | MD5/SHA-1/SHA-256/SM3 全摘要采样 |
 | 消息修改 | MD5 单步原语 |
 
-27 个结构模型算法：
+28 个结构模型算法：
 
 ```text
 aes, ascon, cham, craft, des, gift, lblock, lea, led, md5, midori,
 photon, piccolo, present, prince, rectangle, sha1, sha256, sha512, simon, skinny, sm3, sm4,
-sparx, speck, twine, warp
+sparx, speck, twine, warp, xoodoo
 ```
 
-另有 16 个经验采样算法：
+另有 15 个经验采样算法：
 
 ```text
 belt, camellia, chacha20, clefia, gimli, grain-128, grain-128aead,
-hight, salsa20, sha3, tea, trivium, xoodoo, xtea, zuc, alzette
+hight, salsa20, sha3, tea, trivium, xtea, zuc, alzette
 ```
 
 其中 MD5/SHA-1/SHA-256/SM3 有全摘要差分采样；MD5/SHA-1/SHA-256 另有单步消息修改原语。
@@ -60,6 +60,7 @@ hight, salsa20, sha3, tea, trivium, xoodoo, xtea, zuc, alzette
 | Ascon | ✅ CP-SAT | - | - | - | - | `ascon_trail`，320-bit 5-bit S-box groups + 线性层 |
 | PRINCE | ✅ CP-SAT layered | - | - | - | - | `prince_trail`，forward 1-5 轮 + 完整 12-step core |
 | PHOTON | ✅ CP-SAT | - | - | - | - | `photon_trail`，144-bit 4-bit S-box + 旋转/MDS |
+| Xoodoo | ✅ CP-SAT | - | - | - | - | `xoodoo_trail`，384-bit 3-bit chi + theta/rho |
 | LEA | ✅ ARX beam | - | - | - | - | `arx_ciphers`，32-bit 模加概率精确复核 |
 | CHAM-128 | ✅ ARX beam | - | - | - | - | `arx_ciphers`，4 分支 GFN + 模加概率 |
 | SPARX | ✅ ARX beam | - | - | - | - | `arx_ciphers`，16-bit ARX box + L2/L4 |
@@ -223,6 +224,13 @@ hight, salsa20, sha3, tea, trivium, xoodoo, xtea, zuc, alzette
 - 1 轮搜索约 16s；线性层做 GF(2) 线性性随机测试。
 - 这是 PHOTON permutation 的差分特征搜索，不是完整 Hash 碰撞路径。
 
+### 3.20 Xoodoo
+
+- `analysis/xoodoo_trail.py`：384-bit 状态，12 个 32-bit lane。
+- chi 是 3-bit S-box，按 x 位置的 3 个 y-lane 分组；theta/rho 为 GF(2) 线性层。
+- iota/轮常数在差分中消去；1 轮约 7s。
+- 线性层做随机 GF(2) 线性性测试。
+
 ## 4. 复现命令
 
 ```powershell
@@ -248,6 +256,7 @@ symagent search --cipher des --method differential --rounds 2
 symagent search --cipher ascon --method differential --rounds 1
 symagent search --cipher prince --method differential --rounds 2
 symagent search --cipher photon --method differential --rounds 1
+symagent search --cipher xoodoo --method differential --rounds 1
 symagent search --cipher prince --method differential --rounds 12 --engine cpsat --timeout 180
 symagent hash-diff --algorithm md5 --message 00 --diff 00 --samples 100
 symagent key-recovery-plan --cipher present --rounds 4 --recovery-rounds 1 --key-bits 80

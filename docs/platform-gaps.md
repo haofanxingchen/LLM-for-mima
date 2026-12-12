@@ -1,15 +1,15 @@
 # 平台能力与缺口审计
 
-> 生成时间：2026-12-12T22:11:06。本报告从 live capability registry 派生，不是功能宣传；`analysis` 只统计真正能跑的搜索方法（不含 vector/component 校验）。
+> 生成时间：2026-12-12T22:26:11。本报告从 live capability registry 派生，不是功能宣传；`analysis` 只统计真正能跑的搜索方法（不含 vector/component 校验）。
 
 ## 0. 结论
 
-- 算法档案 43 个；有可执行分析能力的 **43 个**（结构模型 27 + 经验采样 16），完全无分析的 **0 个**。
+- 算法档案 43 个；有可执行分析能力的 **43 个**（结构模型 28 + 经验采样 15），完全无分析的 **0 个**。
 - 已实现搜索：differential / linear / hull / sample / integral / division-property / impossible-differential / hash-differential / message-modification；本轮新增通用 SPN、TWINE/LBlock、AES active-byte、LEA/CHAM/SPARX ARX、PRESENT/GIFT/RECTANGLE 的 division property 与不可能差分、MD5 单步消息修改。
-- 方法家族覆盖：differential 22/43、linear 9/43、integral 3/43、impossible-differential 3/43、boomerang-rectangle 3/43、differential-linear 3/43、key-recovery 3/43
+- 方法家族覆盖：differential 23/43、linear 9/43、integral 3/43、impossible-differential 3/43、boomerang-rectangle 3/43、differential-linear 3/43、key-recovery 3/43
 - 平台层：45 个 agent 工具、9 类声明契约、5/17 个外部后端可用、32 个 Web 页面。
 
-**判断：知识库已较完整，求解层已从 5 个算法扩到 27 个结构模型，但仍集中在 differential/linear；真正限制平台产出新攻击/新区分器的是积分/不可能/回旋镖、Hash 模差分和自动密钥恢复层。**
+**判断：知识库已较完整，求解层已从 5 个算法扩到 28 个结构模型，但仍集中在 differential/linear；真正限制平台产出新攻击/新区分器的是积分/不可能/回旋镖、Hash 模差分和自动密钥恢复层。**
 
 ## 1. 算法级能力矩阵
 
@@ -52,7 +52,7 @@
 | sha512 | hash | message-modification | - | differential, linear, integral, impossible-differential, boomerang-rectangle, differential-linear, key-recovery |
 | sm3 | hash | message-modification | - | differential, linear, integral, impossible-differential, boomerang-rectangle, differential-linear, key-recovery |
 | gimli | permutation | - | sample | differential, linear, integral, impossible-differential, boomerang-rectangle, differential-linear, key-recovery |
-| xoodoo | permutation | - | sample | differential, linear, integral, impossible-differential, boomerang-rectangle, differential-linear, key-recovery |
+| xoodoo | permutation | differential | - | linear, integral, impossible-differential, boomerang-rectangle, differential-linear, key-recovery |
 | chacha20 | stream | - | sample | differential, linear, integral, impossible-differential, boomerang-rectangle, differential-linear, key-recovery |
 | grain-128 | stream | - | sample | differential, linear, integral, impossible-differential, boomerang-rectangle, differential-linear, key-recovery |
 | salsa20 | stream | - | sample | differential, linear, integral, impossible-differential, boomerang-rectangle, differential-linear, key-recovery |
@@ -63,7 +63,7 @@
 
 | 方法家族 | 有实现的算法数 | 目标算法数 | 缺口 |
 | --- | ---: | ---: | --- |
-| differential | 22 | 43 | 21 |
+| differential | 23 | 43 | 20 |
 | linear | 9 | 43 | 34 |
 | integral | 3 | 43 | 40 |
 | impossible-differential | 3 | 43 | 40 |

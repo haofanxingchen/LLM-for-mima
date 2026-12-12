@@ -275,6 +275,12 @@ CAPABILITIES: List[Dict[str, Any]] = [
         "direct_pilot": True,
     },
     {
+        "cipher": "xoodoo", "method": "differential", "engine": "cpsat",
+        "kind": "characteristic", "fixed_endpoints": True,
+        "verifier": "xoodoo_trail.verify_trail", "status": "implemented",
+        "direct_pilot": True,
+    },
+    {
         "cipher": "photon", "method": "differential", "engine": "cpsat",
         "kind": "characteristic", "fixed_endpoints": True,
         "verifier": "photon_trail.verify_trail", "status": "implemented",

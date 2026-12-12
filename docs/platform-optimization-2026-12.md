@@ -32,7 +32,7 @@
 | 一：文献与方法论 | A–K 均有条目；307 篇；2024+ 135 篇；方法卡 26 张；教材/综述/教程 10 条 | I/J 类文献仍偏少；每类方法卡已达 2+ |
 | 二：算法与组件参数 | 43 个档案；按本轮口径完整 43、部分 0、缺失 0 | 字段已补齐；下一步是逐条与标准/实现做二次核验 |
 | 三：最佳攻击记录 | 188 条；143 条 verified；source 100% | distinguisher_rounds 120/142、balanced_bits 22/23（积分相关）、access_model 188/188、memory 49/188 |
-| 四：自动化建模与代码 | 56 个模板；参考实现/组件校验 43 个算法；可执行分析 43（结构 27 + 经验 16） | Hash 完整碰撞路径、自动 MitM、自动密钥恢复、BCT 未产品化 |
+| 四：自动化建模与代码 | 56 个模板；参考实现/组件校验 43 个算法；可执行分析 43（结构 28 + 经验 15） | Hash 完整碰撞路径、自动 MitM、自动密钥恢复、BCT 未产品化 |
 
 > 详细逐项报告：`docs/teacher-kb-gaps.md`（由 `symagent teacher-audit` 生成）。
 
@@ -149,7 +149,7 @@ symagent attack-cost --attack <id>                   # 攻击记录 → Data/Tim
 | 项 | 现状 | 缺口 |
 | --- | --- | --- |
 | 分析搜索 | 12/43 算法（PRESENT/GIFT/AES/SKINNY/SM4/SIMON/SPECK/RECTANGLE/TWINE/LED/MIDORI/LBLOCK） | 31 个算法只有参考实现/组件校验 |
-| 方法家族 | differential 22/43、linear 9/43、integral 3/43、impossible 3/43、boomerang 3/43、DL 3/43、key-recovery 3/43 | 无 0 覆盖的方法族 |
+| 方法家族 | differential 23/43、linear 9/43、integral 3/43、impossible 3/43、boomerang 3/43、DL 3/43、key-recovery 3/43 | 无 0 覆盖的方法族 |
 | 外部后端 | 5/17 可用（PySAT/OR-Tools/Z3/datasette/python） | zeroplus、CryptoMiniSat、Kissat、CaDiCaL、Sage 未接 |
 | 攻击成本 | 已支持差分/线性公式、实验记录、KB 攻击记录 | 积分/不可能差分/回旋镖公式、自动密钥排序未做 |
 | 记录一致性 | 188 条检查，0 条算术异常 | 变体名精确匹配 157/188，长尾需名字归一 |
@@ -173,7 +173,8 @@ symagent attack-cost --attack <id>                   # 攻击记录 → Data/Tim
 | DES | differential（heuristic） | `analysis/des_trail.py` | 6-bit S-box DDT、E/P、IP/FP 端点复核 |
 | PRINCE | differential（layered） | `analysis/prince_trail.py` | forward 1-5 轮 + 完整 12-step core；feasible p=2^-180 |
 | PHOTON | differential | `analysis/photon_trail.py` | 144-bit 4-bit S-box + 旋转/MDS；线性性测试 |
-| 剩余 16 个 | empirical sample | `analysis/empirical.py` | block/plaintext、stream/nonce、hash/digest 统一采样；明确 empirical |
+| Xoodoo | differential | `analysis/xoodoo_trail.py` | 384-bit 3-bit chi + theta/rho；线性性测试 |
+| 剩余 15 个 | empirical sample | `analysis/empirical.py` | block/plaintext、stream/nonce、hash/digest 统一采样；明确 empirical |
 | PRESENT/GIFT/RECTANGLE | key-recovery plan | `analysis/key_recovery.py` | 活跃恢复 S 盒、猜测位数、Data/Time/Memory 公式可复核 |
 | PRESENT/GIFT/RECTANGLE | boomerang estimate | `analysis/boomerang.py` | 上下 trail 共享中间差；p²q² 估计 |
 | PRESENT/GIFT/RECTANGLE | differential-linear estimate | `analysis/differential_linear.py` | 差分+线性共享中间掩码；p·c 估计 |
