@@ -1,0 +1,40 @@
+# Additional Hash analysis papers read for the I/J categories.
+papers:
+  - slug: eprint-2014-305-grostl5
+    title: "Collision Attack on 5 Rounds of Grøstl"
+    authors: "Florian Mendel, Vincent Rijmen, Martin Schläffer"
+    year: 2014
+    venue: "FSE 2014 / ePrint 2014/305"
+    category: "1.2"
+    subcategory: "I"
+    abstract: "Constructs collisions for 4 and 5 rounds of Grøstl with complexity 2^67 and 2^120, using a new multi-block differential trail and 2^64 memory; also gives chosen-prefix collisions."
+    url: "https://eprint.iacr.org/2014/305"
+    tags: ["Grøstl", "rebound", "collision", "SHA-3", "multi-block"]
+    status: indexed
+    notes: "I 类回弹/碰撞补充；ePrint 摘要已核对。"
+
+  - slug: eprint-2025-439-sha3-preimage
+    title: "Preimage Attacks on up to 5 Rounds of SHA-3 Using Internal Differentials"
+    authors: "Zhongyi Zhang, Chengan Hou, Meicheng Liu"
+    year: 2025
+    venue: "EUROCRYPT 2025 / ePrint 2025/439"
+    category: "1.2"
+    subcategory: "J"
+    abstract: "Introduces squeeze meet-in-the-middle preimage attacks using internal differentials and a value-difference distribution table; obtains 5-round preimages for SHAKE128, SHA3-224, SHA3-256 and SHAKE256."
+    url: "https://eprint.iacr.org/2025/439"
+    tags: ["SHA-3", "preimage", "internal differential", "meet-in-the-middle", "sponge"]
+    status: indexed
+    notes: "J 类 2025 原像进展；ePrint 摘要已核对。"
+
+  - slug: eprint-2025-1259-ascon-preimage
+    title: "Preimage-type Attacks for Reduced Ascon-Hash: Application to Ed25519"
+    authors: "Marcel Nageler, Lorenz Schmid, Maria Eichlseder"
+    year: 2025
+    venue: "SAC 2025 / ePrint 2025/1259"
+    category: "1.2"
+    subcategory: "J"
+    abstract: "Gives a second-preimage attack on 1-round Ascon-Hash256 with 2^64 Gaussian eliminations and a random-prefix-preimage/Nostradamus attack with 2^29.7 Gaussian eliminations in the Ed25519 setting."
+    url: "https://eprint.iacr.org/2025/1259"
+    tags: ["Ascon-Hash", "preimage", "second-preimage", "Ed25519", "Gaussian elimination"]
+    status: indexed
+    notes: "J 类 Ascon 原像/第二原像补充；ePrint 摘要已核对。"

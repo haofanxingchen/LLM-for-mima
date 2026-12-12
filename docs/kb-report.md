@@ -1,6 +1,6 @@
 # 知识库字段完整性报告
 
-> 生成时间：2026-12-12T16:03:36。这是维护视图，不是完整性证明。
+> 生成时间：2026-12-12T16:16:21。这是维护视图，不是完整性证明。
 
 ## 1. 总览
 
@@ -22,10 +22,10 @@
 | rounds | 188 | 188 | 100.0% |
 | model | 188 | 188 | 100.0% |
 | access_model | 188 | 188 | 100.0% |
-| balanced_bits | 19 | 188 | 10.1% |
+| balanced_bits | 21 | 188 | 11.2% |
 | time_log2 | 132 | 188 | 70.2% |
-| data_log2 | 109 | 188 | 58.0% |
-| memory_log2 | 46 | 188 | 24.5% |
+| data_log2 | 110 | 188 | 58.5% |
+| memory_log2 | 48 | 188 | 25.5% |
 | probability_log2 | 75 | 188 | 39.9% |
 | verified | 143 | 188 | 76.1% |
 | probability_log2（概率类攻击） | 75 | 75 | 100.0% |
@@ -36,9 +36,9 @@
 
 | 对象 | 字段 | 已填 | 总数 |
 | --- | --- | ---: | ---: |
-| papers | year | 303 | 303 |
-| papers | url | 290 | 303 |
-| papers | abstract≥80 | 158 | 303 |
+| papers | year | 306 | 306 |
+| papers | url | 293 | 306 |
+| papers | abstract≥80 | 161 | 306 |
 | standards | url | 45 | 45 |
 | standards | verified | 45 | 45 |
 

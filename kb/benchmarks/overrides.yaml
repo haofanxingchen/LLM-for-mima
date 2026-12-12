@@ -473,3 +473,10 @@ overrides:
   - match: {cipher_slug: aes, variant: AES-256, attack_type: boomerang, rounds_broken: 14, source_slug: eprint-2009-317}
     set: {distinguisher_rounds: 14}
     reason: "full 14-round related-key boomerang distinguisher"
+
+  - match: {cipher_slug: gimli, attack_type: meet-in-the-middle, rounds_broken: 22}
+    set: {memory_log2: 129}
+    reason: "notes: 2^129 bits memory for the 22.5-round Gimli MITM distinguisher"
+  - match: {cipher_slug: warp, variant: WARP, attack_type: differential, rounds_broken: 41, source_slug: eprint-2022-997}
+    set: {memory_log2: 0}
+    reason: "paper: full-round WARP related-key differential key recovery, memory negligible (log2 0 = one unit)"
