@@ -484,3 +484,10 @@ overrides:
   - match: {cipher_slug: sm4, variant: SM4, attack_type: integral, source_slug: eskandari2018integral}
     set: {balanced_bits: 32, data_log2: 126}
     reason: "SAC 2018 Table 4: 12-round SM4 integral distinguisher, 126 active bits, 32 balanced bits"
+
+  - match: {cipher_slug: lea, variant: LEA-128, attack_type: differential, rounds_broken: 14, source_slug: ling2016automatic}
+    set: {distinguisher_rounds: 13}
+    reason: "paper: 13-round differential characteristic / clustering used by the 14-round LEA-128 attack"
+  - match: {cipher_slug: chacha20, variant: ChaCha20, attack_type: differential-linear, rounds_broken: 7, source_slug: eprint-2021-224}
+    set: {distinguisher_rounds: 4}
+    reason: "paper/related work: four-round differential-linear distinguisher extended to a 7-round attack"

@@ -1,12 +1,12 @@
 # 老师四子库覆盖审计（严格口径）
 
-> 生成时间：2026-12-12T16:20:15。本报告按老师任务分解的“字段/可执行性”检查，不是文献完整性证明；`partial` 表示有数据但缺核心字段。
+> 生成时间：2026-12-12T16:37:34。本报告按老师任务分解的“字段/可执行性”检查，不是文献完整性证明；`partial` 表示有数据但缺核心字段。
 
 ## 0. 结论
 
 - 算法档案：43 个；按本审计口径完整 43、部分 0、缺失 0。
 - 文献：306 条（2024+ 134 条），综述/教材/教程 10 条；方法卡 26 张。
-- 攻击记录：188 条，已核验 143 条；distinguisher_rounds=118/142，balanced_bits=22/23，access_model=188。
+- 攻击记录：188 条，已核验 143 条；distinguisher_rounds=120/142，balanced_bits=22/23，access_model=188。
 - 代码模板：56 条；分析类可执行覆盖 5 个算法 / 5 类方法（differential, differential-hull, linear, linear-hull, sample）；参考实现/组件校验覆盖 43 个算法。
 
 **判断：四大子库的“条目骨架”已经齐全，当前短板是字段深度、方法可执行化、Hash/密钥恢复自动化，以及综述/教材类文献。**
@@ -102,14 +102,14 @@
 | memory_log2 | 48 | 188 | 25.5% |
 | probability_log2 | 75 | 188 | 39.9% |
 | source_slug | 188 | 188 | 100.0% |
-| distinguisher_rounds（相关攻击） | 118 | 142 | 83.1% |
+| distinguisher_rounds（相关攻击） | 120 | 142 | 84.5% |
 | balanced_bits（积分相关） | 22 | 23 | 95.7% |
 
 > `distinguisher_rounds` 与 `balanced_bits` 的分母只统计“确实应该有该字段”的攻击类型；biclique/MITM/collision/preimage/fault 等不强制要求区分器轮数。
 
 **主要缺口：**
 
-- `distinguisher_rounds` 相关记录 118/142；其余仍需逐篇读原文补“区分器轮数”。
+- `distinguisher_rounds` 相关记录 120/142；其余仍需逐篇读原文补“区分器轮数”。
 - `balanced_bits` 积分相关记录 22/23；剩余 1 条需读论文表格（当前主要是 HIGHT 29 轮）。
 - `access_model` 已按攻击家族补默认模型；具体论文若使用不同模型，仍需逐条覆盖。
 - Time/Data/Memory 覆盖不均，尤其是 Memory 和 Data。
