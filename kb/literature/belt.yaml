@@ -54,3 +54,14 @@ papers:
   url: https://doi.org/10.7873/DATE.2015.0046
   status: indexed
   notes: 故障攻击模型，不计入单密钥选择明文攻击对比；用于补全 Bel-T 的公开分析谱系。
+- slug: handle-2021-elsheikh-thesis
+  title: MILP-aided Cryptanalysis of Some Block Ciphers
+  authors: Muhammad ElSheikh
+  year: 2021
+  venue: PhD thesis, Concordia University
+  category: '1.1'
+  subcategory: B
+  abstract: PhD thesis covering MILP models for differential trails through modular additions and bit-based division property; includes the Bel-T-256 differential and integral attack chapters.
+  url: https://spectrum.library.concordia.ca/id/eprint/988518/
+  status: indexed
+  notes: 与 AfricaCrypt 2019 / SAC 2018 两篇论文内容重叠；作为 Bel-T 分析的完整长文来源保留。

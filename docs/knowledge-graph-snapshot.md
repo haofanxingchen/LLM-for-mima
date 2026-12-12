@@ -1,6 +1,6 @@
 # 知识图谱快照
 
-- 节点：994；边：1109；孤立节点：120
+- 节点：995；边：1110；孤立节点：120
 - 平均度：2.231
 
 ## 节点类型
@@ -13,7 +13,7 @@
 | component | 62 |
 | experiment | 111 |
 | hypothesis | 8 |
-| paper | 281 |
+| paper | 282 |
 | plan | 16 |
 | standard | 45 |
 | template | 48 |
@@ -28,7 +28,7 @@
 | has_component | 62 |
 | has_variant | 99 |
 | implemented_by | 25 |
-| mentions | 273 |
+| mentions | 274 |
 | produces | 5 |
 | reported_in | 177 |
 | supports | 104 |
@@ -48,8 +48,8 @@
 | cipher:warp | cipher | 25 |
 | cipher:sha3 | cipher | 25 |
 | cipher:aes | cipher | 23 |
+| cipher:belt | cipher | 21 |
 | cipher:craft | cipher | 21 |
-| cipher:belt | cipher | 20 |
 | cipher:trivium | cipher | 20 |
 | cipher:rectangle | cipher | 19 |
 | cipher:des | cipher | 18 |
