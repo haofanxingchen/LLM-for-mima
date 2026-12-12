@@ -1,6 +1,6 @@
 # 平台能力与缺口审计
 
-> 生成时间：2026-12-12T21:52:35。本报告从 live capability registry 派生，不是功能宣传；`analysis` 只统计真正能跑的搜索方法（不含 vector/component 校验）。
+> 生成时间：2026-12-12T21:55:29。本报告从 live capability registry 派生，不是功能宣传；`analysis` 只统计真正能跑的搜索方法（不含 vector/component 校验）。
 
 ## 0. 结论
 
@@ -50,7 +50,7 @@
 | sha256 | hash | message-modification | differential, linear, integral, impossible-differential, boomerang-rectangle, differential-linear, key-recovery |
 | sha3 | hash | - | differential, linear, integral, impossible-differential, boomerang-rectangle, differential-linear, key-recovery |
 | sha512 | hash | - | differential, linear, integral, impossible-differential, boomerang-rectangle, differential-linear, key-recovery |
-| sm3 | hash | hash-differential | differential, linear, integral, impossible-differential, boomerang-rectangle, differential-linear, key-recovery |
+| sm3 | hash | hash-differential, message-modification | differential, linear, integral, impossible-differential, boomerang-rectangle, differential-linear, key-recovery |
 | gimli | permutation | - | differential, linear, integral, impossible-differential, boomerang-rectangle, differential-linear, key-recovery |
 | xoodoo | permutation | - | differential, linear, integral, impossible-differential, boomerang-rectangle, differential-linear, key-recovery |
 | chacha20 | stream | - | differential, linear, integral, impossible-differential, boomerang-rectangle, differential-linear, key-recovery |

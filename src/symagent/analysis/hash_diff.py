@@ -440,6 +440,71 @@ def sm3_digest(data: bytes) -> str:
     return b"".join(struct.pack(">I", word) for word in state).hex()
 
 
+def sm3_step_tt1(block: bytes, step: int, state: Sequence[int] = SM3_IV) -> int:
+    """Return TT1 for one SM3 step (for message-modification checks)."""
+    w, w1 = sm3_schedule(block)
+    a, b, c, d, e, f, g, h = state
+    for j in range(step):
+        t = 0x79CC4519 if j < 16 else 0x7A879D8A
+        ss1 = _rol((_rol(a, 12) + e + _rol(t, j)) & MASK32, 7)
+        ss2 = ss1 ^ _rol(a, 12)
+        ff = (a ^ b ^ c) if j < 16 else ((a & b) | (a & c) | (b & c))
+        gg = (e ^ f ^ g) if j < 16 else ((e & f) | ((~e & MASK32) & g))
+        tt1 = (ff + d + ss2 + w1[j]) & MASK32
+        tt2 = (gg + h + ss1 + w[j]) & MASK32
+        d, c, b, a = c, _rol(b, 9), a, tt1
+        h, g, f, e = g, _rol(f, 19), e, _sm3_p0(tt2)
+    t = 0x79CC4519 if step < 16 else 0x7A879D8A
+    ss1 = _rol((_rol(a, 12) + e + _rol(t, step)) & MASK32, 7)
+    ss2 = ss1 ^ _rol(a, 12)
+    ff = (a ^ b ^ c) if step < 16 else ((a & b) | (a & c) | (b & c))
+    return (ff + d + ss2 + w1[step]) & MASK32
+
+
+def modify_sm3_word(block: bytes, step: int, target_tt1: int,
+                    state: Sequence[int] = SM3_IV) -> Dict[str, Any]:
+    """Force TT1 at an early SM3 step by changing a direct message word.
+
+    Only steps 0..15 are supported: for these steps the schedule word
+    ``W'[step] = W[step] ^ W[step+4]`` can be controlled through the direct
+    message word W[step] without changing W[step+4].
+    """
+    if not 0 <= step < 16:
+        raise ValueError("SM3 step modification currently supports steps 0..15")
+    if len(block) != 64:
+        raise ValueError("SM3 block must be 64 bytes")
+    w, w1 = sm3_schedule(block)
+    a, b, c, d, e, f, g, h = state
+    for j in range(step):
+        t = 0x79CC4519 if j < 16 else 0x7A879D8A
+        ss1 = _rol((_rol(a, 12) + e + _rol(t, j)) & MASK32, 7)
+        ss2 = ss1 ^ _rol(a, 12)
+        ff = (a ^ b ^ c) if j < 16 else ((a & b) | (a & c) | (b & c))
+        gg = (e ^ f ^ g) if j < 16 else ((e & f) | ((~e & MASK32) & g))
+        tt1 = (ff + d + ss2 + w1[j]) & MASK32
+        tt2 = (gg + h + ss1 + w[j]) & MASK32
+        d, c, b, a = c, _rol(b, 9), a, tt1
+        h, g, f, e = g, _rol(f, 19), e, _sm3_p0(tt2)
+    t = 0x79CC4519 if step < 16 else 0x7A879D8A
+    ss1 = _rol((_rol(a, 12) + e + _rol(t, step)) & MASK32, 7)
+    ss2 = ss1 ^ _rol(a, 12)
+    ff = (a ^ b ^ c) if step < 16 else ((a & b) | (a & c) | (b & c))
+    desired_w1 = (target_tt1 - (ff + d + ss2)) & MASK32
+    words = list(w[:16])
+    words[step] = (desired_w1 ^ w[step + 4]) & MASK32
+    new_block = struct.pack(">16I", *words)
+    actual = sm3_step_tt1(new_block, step, state)
+    return {
+        "ok": actual == (target_tt1 & MASK32),
+        "word_index": step,
+        "word_value": f"{words[step]:08x}",
+        "target_tt1": f"{target_tt1 & MASK32:08x}",
+        "actual_tt1": f"{actual:08x}",
+        "block_hex": new_block.hex(),
+        "direct_message_word": True,
+    }
+
+
 def sample_hash_differential(algorithm: str, message: bytes, xor_diff: bytes,
                              samples: int = 1000, target: Optional[bytes] = None,
                              seed: int = 0, top_n: int = 5) -> HashDiffResult:

@@ -58,7 +58,7 @@ sparx, speck, twine, warp
 | MD5 | hash-diff | - | - | - | - | `hash_diff`，全摘要采样 + 单步消息修改 |
 | SHA-1 | hash-diff | - | - | - | - | `hash_diff`，全摘要采样 + 单步消息修改 |
 | SHA-256 | hash-diff | - | - | - | - | `hash_diff`，全摘要采样 + 单步消息修改 |
-| SM3 | hash-diff | - | - | - | - | `hash_diff`，全摘要采样 + compression trace |
+| SM3 | hash-diff | - | - | - | - | `hash_diff`，全摘要采样 + compression trace + steps 0-15 单步修改 |
 
 ## 3. 新增模型的验证点
 
@@ -135,8 +135,8 @@ sparx, speck, twine, warp
 - `analysis/hash_diff.py`：
   - `hash-diff`：全摘要 XOR 差分采样（MD5/SHA-1/SHA-256/SM3），输出高频输出差与目标命中率；
   - `hash-modify`：纯 Python MD5/SHA-1/SHA-256 compression trace + 单步消息词求解；MD5 强制 `b`，SHA-1 强制 `a`，SHA-256 强制 `e`；
-  - SM3 compression trace 也已实现并与 `hashlib` 对齐，但暂未提供单步消息修改。
-- 边界：这不是完整碰撞路径搜索；SHA-1/SHA-256/SM3 的完整多步 message modification 仍未闭环。
+  - SM3 compression trace 与 `hashlib` 对齐；新增 steps 0-15 的 TT1 单步求解（直接消息字）。
+- 边界：这不是完整碰撞路径搜索；SM3 的 steps 16-63 和完整多步 message modification 仍未闭环。
 
 ### 3.10 WARP
 

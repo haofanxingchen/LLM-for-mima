@@ -377,6 +377,12 @@ CAPABILITIES: List[Dict[str, Any]] = [
         "direct_pilot": False,
     },
     {
+        "cipher": "sm3", "method": "message-modification", "engine": "python-sm3-trace",
+        "kind": "message-modification", "fixed_endpoints": True,
+        "verifier": "hash_diff.modify_sm3_word", "status": "implemented-partial",
+        "direct_pilot": False,
+    },
+    {
         "cipher": "sm3", "method": "hash-differential", "engine": "hashlib-sampling",
         "kind": "hash-differential-empirical", "fixed_endpoints": False,
         "verifier": "hash_diff.sample_hash_differential", "status": "implemented-empirical",

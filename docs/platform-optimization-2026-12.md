@@ -181,7 +181,7 @@ symagent attack-cost --attack <id>                   # 攻击记录 → Data/Tim
 | MD5 | hash-diff + 单步消息修改 | `analysis/hash_diff.py` | compression trace 与 hashlib 对齐；单步目标可强制 |
 | SHA-1 | hash-diff + 单步消息修改 | `analysis/hash_diff.py` | compression trace + 强制 `a` |
 | SHA-256 | hash-diff + 单步消息修改 | `analysis/hash_diff.py` | compression trace + 强制 `e` |
-| SM3 | hash-diff（empirical） | `analysis/hash_diff.py` | 全摘要采样 + compression trace |
+| SM3 | hash-diff + steps 0-15 单步修改 | `analysis/hash_diff.py` | 全摘要采样 + compression trace + TT1 求解 |
 
 统一的 SPN 描述只要求：块大小、S 盒表、GF(2) 线性层（置换或函数）。因此 RECTANGLE/SKINNY/LED/MIDORI 共用同一套 CP-SAT 模型与验证器；TWINE 作为 GFN 单独建模。AES 的 8-bit S 盒不适合直接套 DDT-selector 模型，先实现 wide-trail 活跃字节下界，并在输出中明确 `kind=active-sbox`、`probability_log2=null`。
 

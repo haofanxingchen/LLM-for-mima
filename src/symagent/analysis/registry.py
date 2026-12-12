@@ -441,6 +441,14 @@ def methods() -> List[Dict[str, str]]:
         },
         {
             "cipher": "sm3",
+            "method": "message-modification",
+            "engine": "python-sm3-trace",
+            "objective": "step-condition",
+            "status": "implemented-partial",
+            "description": "SM3 TT1 step solver for direct message words (steps 0..15); later schedule words are not yet supported.",
+        },
+        {
+            "cipher": "sm3",
             "method": "hash-differential",
             "engine": "hashlib-sampling",
             "objective": "empirical",

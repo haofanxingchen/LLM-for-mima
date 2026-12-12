@@ -35,6 +35,14 @@ def test_sha256_single_step_modification():
     assert result["actual_e"] == f"{target:08x}"
 
 
+def test_sm3_single_step_modification():
+    block = bytes(64)
+    target = 0x12345678
+    result = hash_diff.modify_sm3_word(block, 0, target)
+    assert result["ok"]
+    assert result["actual_tt1"] == f"{target:08x}"
+
+
 def test_sha1_single_step_modification():
     block = bytes(64)
     target = 0x12345678
