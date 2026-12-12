@@ -320,6 +320,22 @@ def methods() -> List[Dict[str, str]]:
             "description": "LBlock-80 linear characteristic search over the 8 S-box LATs, Feistel XOR and word rotation.",
         },
         {
+            "cipher": "ascon",
+            "method": "differential",
+            "engine": "cpsat",
+            "objective": "weight|active",
+            "status": "implemented",
+            "description": "Ascon 320-bit permutation differential search via explicit 5-bit S-box groups and GF(2) linear layer.",
+        },
+        {
+            "cipher": "des",
+            "method": "differential",
+            "engine": "ddt-beam",
+            "objective": "probability",
+            "status": "implemented-heuristic",
+            "description": "DES differential trail beam search with exact 6-bit S-box DDT, E expansion and P permutation.",
+        },
+        {
             "cipher": "craft",
             "method": "differential",
             "engine": "cpsat",
@@ -504,6 +520,35 @@ def run_search(cipher: str, method: str, rounds: int, objective: str = "weight",
                 output_diff=_mask(kwargs.pop("output_diff", None)),
             )
         return result.as_dict()
+    if cipher == "ascon" and method == "differential":
+        if engine not in ("auto", "cpsat", "cp-sat", "ortools"):
+            raise NotImplementedError(f"unsupported Ascon engine: {engine}")
+        from . import ascon_trail
+
+        def _mask(value):
+            if value in (None, ""):
+                return None
+            return int(value, 16) if isinstance(value, str) else int(value)
+
+        result = ascon_trail.search(
+            rounds, objective=objective, timeout=timeout,
+            workers=int(kwargs.pop("workers", 8)),
+            verbose=int(kwargs.pop("verbose", 0)),
+            input_diff=_mask(kwargs.pop("input_diff", None)),
+            output_diff=_mask(kwargs.pop("output_diff", None)),
+        )
+        return ascon_trail.as_dict(result)
+    if cipher == "des" and method == "differential":
+        if engine not in ("auto", "ddt-beam", "beam"):
+            raise NotImplementedError(f"unsupported DES engine: {engine}")
+        from . import des_trail
+
+        return des_trail.search(
+            rounds,
+            beam_width=int(kwargs.pop("beam_width", 20)),
+            candidates=int(kwargs.pop("candidates", 12)),
+            seed=int(kwargs.pop("seed", 0)),
+        ).as_dict()
     if cipher == "craft" and method == "differential":
         if engine not in ("auto", "cpsat", "cp-sat", "ortools"):
             raise NotImplementedError(f"unsupported CRAFT engine: {engine}")

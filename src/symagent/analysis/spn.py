@@ -116,8 +116,8 @@ class SpnSpec:
     special_final: bool = False
 
     def __post_init__(self) -> None:
-        if self.block_bits <= 0 or not _is_power_of_two(self.block_bits):
-            raise ValueError("block_bits must be a positive power of two")
+        if self.block_bits <= 0:
+            raise ValueError("block_bits must be positive")
         if not _is_power_of_two(len(self.sbox)):
             raise ValueError("S-box length must be a power of two")
         if self.sbox_bits != int(math.log2(len(self.sbox))):

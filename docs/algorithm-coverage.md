@@ -8,9 +8,9 @@
 | 指标 | 当前 |
 | --- | ---: |
 | 算法档案 | 43 |
-| 有分析搜索 | **21** |
-| 只有参考实现/组件校验 | 22 |
-| differential 覆盖 | 18/43（含 CRAFT/Piccolo/LEA/CHAM/SPARX） |
+| 有分析搜索 | **23** |
+| 只有参考实现/组件校验 | 20 |
+| differential 覆盖 | 20/43（含 DES/Ascon/CRAFT/Piccolo/LEA/CHAM/SPARX） |
 | linear 覆盖 | 9/43 |
 | integral 覆盖 | **3/43**（PRESENT/GIFT/RECTANGLE division property） |
 | impossible-differential | **3/43**（PRESENT/GIFT/RECTANGLE 证明器） |
@@ -20,10 +20,10 @@
 | Hash 差分 | MD5/SHA-1/SM3 全摘要采样 |
 | 消息修改 | MD5 单步原语 |
 
-21 个可分析算法：
+23 个可分析算法：
 
 ```text
-aes, cham, craft, gift, lblock, lea, led, md5, midori,
+aes, ascon, cham, craft, des, gift, lblock, lea, led, md5, midori,
 piccolo, present, rectangle, sha1, simon, skinny, sm3, sm4,
 sparx, speck, twine, warp
 ```
@@ -49,6 +49,8 @@ sparx, speck, twine, warp
 | WARP-128 | ✅ CP-SAT | ✅ CP-SAT | - | - | - | `warp_trail`，32-nibble GFN/DDT/LAT/置换复核 |
 | Piccolo-64 | ✅ F-DDT beam | - | - | - | - | `piccolo_trail`，16-bit F 精确 DDT + RP 置换复核 |
 | CRAFT-64/128 | ✅ CP-SAT | - | - | - | - | `craft_trail`，y=M(x) 空间线性先行转 S→L |
+| DES | ✅ DDT beam | - | - | - | - | `des_trail`，6-bit S-box DDT + E/P + IP/FP 端点 |
+| Ascon | ✅ CP-SAT | - | - | - | - | `ascon_trail`，320-bit 5-bit S-box groups + 线性层 |
 | LEA | ✅ ARX beam | - | - | - | - | `arx_ciphers`，32-bit 模加概率精确复核 |
 | CHAM-128 | ✅ ARX beam | - | - | - | - | `arx_ciphers`，4 分支 GFN + 模加概率 |
 | SPARX | ✅ ARX beam | - | - | - | - | `arx_ciphers`，16-bit ARX box + L2/L4 |
@@ -178,6 +180,21 @@ sparx, speck, twine, warp
 - 结果端点从 y-space 用 `M^{-1}` 转回 cipher x-space。
 - 1/2 轮 trail 独立复核；`M`/`M^{-1}` 做随机 round-trip 测试。
 
+### 3.16 DES
+
+- `analysis/des_trail.py`：标准 DES 的 E 扩展、8 个 6-bit S-box、P 置换、IP/FP。
+- S-box DDT 精确计算；F 输出差用 8 个 S-box 的 beam 组合。
+- Feistel 差分 beam search，端点转回 plaintext/ciphertext 空间。
+- 1/2 轮 trail 独立复核；标记 `heuristic`。
+- 表来源：pyDes（MIT）/ FIPS 46-3。
+
+### 3.17 Ascon
+
+- `analysis/ascon_trail.py`：320-bit 状态，5 个 64-bit lane；5-bit S-box 作用在同一 bit 位置的 5 个 lane。
+- S-box 由位运算定义生成 5-bit 真值表；线性层用 lane 旋转/XOR 函数。
+- 显式 groups：`[j, 64+j, 128+j, 192+j, 256+j]`。
+- 1 轮搜索约 15s，2 轮约 96s；标记为 CP-SAT 特征搜索。
+
 ## 4. 复现命令
 
 ```powershell
@@ -199,6 +216,8 @@ symagent search --cipher sparx --method differential --rounds 3
 symagent search --cipher warp --method differential --rounds 3
 symagent search --cipher piccolo --method differential --rounds 2
 symagent search --cipher craft --method differential --rounds 2
+symagent search --cipher des --method differential --rounds 2
+symagent search --cipher ascon --method differential --rounds 1
 symagent hash-diff --algorithm md5 --message 00 --diff 00 --samples 100
 symagent key-recovery-plan --cipher present --rounds 4 --recovery-rounds 1 --key-bits 80
 symagent boomerang-search --cipher present --upper-rounds 3 --lower-rounds 3
@@ -218,6 +237,6 @@ symagent platform-gaps --out docs/platform-gaps.md
 - 所有新模型都是**特征/下界搜索**，不是密钥恢复，也不是完整 differential/hull 概率。
 - `verified` 表示平台独立复核了结构、DDT/LAT 和线性层，不等于复现了论文中的完整攻击。
 - AES 只覆盖 active-byte 下界；完整 8-bit DDT 特征搜索仍未实现。
-- 剩余 22 个算法里，CLEFIA 等 Feistel、Trivium/Grain/ZUC 等流密码、以及完整 Hash 碰撞路径仍需专用模型。
+- 剩余 20 个算法里，CLEFIA 等 Feistel、Trivium/Grain/ZUC 等流密码、以及完整 Hash 碰撞路径仍需专用模型。
 - 当前 Hash 只做到全摘要差分采样与 MD5 单步消息修改；SHA-1/SM3 的 compression-level 修改仍未实现。
 - division property 目前只支持 bit permutation 线性层（PRESENT/GIFT/RECTANGLE）；SKINNY/LED/MIDORI 的 XOR/MDS 层需要通用 BDP 编码。

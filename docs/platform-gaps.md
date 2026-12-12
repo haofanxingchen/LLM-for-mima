@@ -1,21 +1,21 @@
 # 平台能力与缺口审计
 
-> 生成时间：2026-12-12T21:16:14。本报告从 live capability registry 派生，不是功能宣传；`analysis` 只统计真正能跑的搜索方法（不含 vector/component 校验）。
+> 生成时间：2026-12-12T21:40:51。本报告从 live capability registry 派生，不是功能宣传；`analysis` 只统计真正能跑的搜索方法（不含 vector/component 校验）。
 
 ## 0. 结论
 
-- 算法档案 43 个；有分析搜索能力的 **21 个**，只能做参考实现/组件校验的 **22 个**。
+- 算法档案 43 个；有分析搜索能力的 **23 个**，只能做参考实现/组件校验的 **20 个**。
 - 已实现搜索：differential / linear / hull / sample / integral / division-property / impossible-differential / hash-differential / message-modification；本轮新增通用 SPN、TWINE/LBlock、AES active-byte、LEA/CHAM/SPARX ARX、PRESENT/GIFT/RECTANGLE 的 division property 与不可能差分、MD5 单步消息修改。
-- 方法家族覆盖：differential 18/43、linear 9/43、integral 3/43、impossible-differential 3/43、boomerang-rectangle 3/43、differential-linear 3/43、key-recovery 3/43
+- 方法家族覆盖：differential 20/43、linear 9/43、integral 3/43、impossible-differential 3/43、boomerang-rectangle 3/43、differential-linear 3/43、key-recovery 3/43
 - 平台层：45 个 agent 工具、9 类声明契约、5/17 个外部后端可用、32 个 Web 页面。
 
-**判断：知识库已较完整，求解层已从 5 个算法扩到 21 个，但仍集中在 differential/linear；真正限制平台产出新攻击/新区分器的是积分/不可能/回旋镖、Hash 模差分和自动密钥恢复层。**
+**判断：知识库已较完整，求解层已从 5 个算法扩到 23 个，但仍集中在 differential/linear；真正限制平台产出新攻击/新区分器的是积分/不可能/回旋镖、Hash 模差分和自动密钥恢复层。**
 
 ## 1. 算法级能力矩阵
 
 | 算法 | 家族 | 已实现搜索 | 缺口 |
 | --- | --- | --- | --- |
-| ascon | aead | - | differential, linear, integral, impossible-differential, boomerang-rectangle, differential-linear, key-recovery |
+| ascon | aead | differential | linear, integral, impossible-differential, boomerang-rectangle, differential-linear, key-recovery |
 | grain-128aead | aead | - | differential, linear, integral, impossible-differential, boomerang-rectangle, differential-linear, key-recovery |
 | aes | block | differential | linear, integral, impossible-differential, boomerang-rectangle, differential-linear, key-recovery |
 | belt | block | - | differential, linear, integral, impossible-differential, boomerang-rectangle, differential-linear, key-recovery |
@@ -23,7 +23,7 @@
 | clefia | block | - | differential, linear, integral, impossible-differential, boomerang-rectangle, differential-linear, key-recovery |
 | craft | block | differential | linear, integral, impossible-differential, boomerang-rectangle, differential-linear, key-recovery |
 | camellia | block | - | differential, linear, integral, impossible-differential, boomerang-rectangle, differential-linear, key-recovery |
-| des | block | - | differential, linear, integral, impossible-differential, boomerang-rectangle, differential-linear, key-recovery |
+| des | block | differential | linear, integral, impossible-differential, boomerang-rectangle, differential-linear, key-recovery |
 | gift | block | boomerang, differential, differential-hull, differential-linear, impossible-differential, integral, key-recovery, linear, linear-hull, sample | - |
 | hight | block | - | differential, linear, integral, impossible-differential, boomerang-rectangle, differential-linear, key-recovery |
 | lblock | block | differential, linear | integral, impossible-differential, boomerang-rectangle, differential-linear, key-recovery |
@@ -46,7 +46,7 @@
 | alzette | component | - | differential, linear, integral, impossible-differential, boomerang-rectangle, differential-linear, key-recovery |
 | md5 | hash | hash-differential, message-modification | differential, linear, integral, impossible-differential, boomerang-rectangle, differential-linear, key-recovery |
 | photon | hash | - | differential, linear, integral, impossible-differential, boomerang-rectangle, differential-linear, key-recovery |
-| sha1 | hash | hash-differential | differential, linear, integral, impossible-differential, boomerang-rectangle, differential-linear, key-recovery |
+| sha1 | hash | hash-differential, message-modification | differential, linear, integral, impossible-differential, boomerang-rectangle, differential-linear, key-recovery |
 | sha256 | hash | - | differential, linear, integral, impossible-differential, boomerang-rectangle, differential-linear, key-recovery |
 | sha3 | hash | - | differential, linear, integral, impossible-differential, boomerang-rectangle, differential-linear, key-recovery |
 | sha512 | hash | - | differential, linear, integral, impossible-differential, boomerang-rectangle, differential-linear, key-recovery |
@@ -63,7 +63,7 @@
 
 | 方法家族 | 有实现的算法数 | 目标算法数 | 缺口 |
 | --- | ---: | ---: | --- |
-| differential | 18 | 43 | 25 |
+| differential | 20 | 43 | 23 |
 | linear | 9 | 43 | 34 |
 | integral | 3 | 43 | 40 |
 | impossible-differential | 3 | 43 | 40 |
@@ -92,7 +92,7 @@
 
 ### P1：决定研究吞吐
 
-4. **Hash 模差分 / 消息修改**：已有 MD5/SHA-1/SM3 全摘要差分采样和 MD5 单步消息修改，但完整碰撞路径、SHA-1/SM3 compression-level 修改仍未实现。
+4. **Hash 模差分 / 消息修改**：已有 MD5/SHA-1/SM3 全摘要差分采样，MD5/SHA-1 单步消息修改，以及 SM3 compression trace；但完整碰撞路径和 SHA-1/SM3 全轮 message modification 仍未实现。
 5. **盲测发现 benchmark**：现有 safety game 能验证攻击，但缺少“隐藏答案、按轮数/数据/时间评分”的 suite。
 6. **并行任务队列**：长求解器任务仍同步阻塞；缺少队列、超时预算、失败重试。
 

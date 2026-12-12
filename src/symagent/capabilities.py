@@ -275,6 +275,18 @@ CAPABILITIES: List[Dict[str, Any]] = [
         "direct_pilot": True,
     },
     {
+        "cipher": "ascon", "method": "differential", "engine": "cpsat",
+        "kind": "characteristic", "fixed_endpoints": True,
+        "verifier": "ascon_trail.verify_trail", "status": "implemented",
+        "direct_pilot": True,
+    },
+    {
+        "cipher": "des", "method": "differential", "engine": "ddt-beam",
+        "kind": "characteristic", "fixed_endpoints": False,
+        "verifier": "des_trail.verify_trail", "status": "implemented-heuristic",
+        "direct_pilot": True,
+    },
+    {
         "cipher": "craft", "method": "differential", "engine": "cpsat",
         "kind": "characteristic", "fixed_endpoints": True,
         "verifier": "craft_trail.verify_trail", "status": "implemented",
