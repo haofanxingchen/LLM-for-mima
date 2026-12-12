@@ -1,6 +1,6 @@
 # 知识图谱快照
 
-- 节点：986；边：1098；孤立节点：120
+- 节点：987；边：1099；孤立节点：120
 - 平均度：2.227
 
 ## 节点类型
@@ -16,7 +16,7 @@
 | paper | 278 |
 | plan | 16 |
 | standard | 45 |
-| template | 47 |
+| template | 48 |
 | variant | 99 |
 
 ## 边类型
@@ -27,7 +27,7 @@
 | has_attack | 174 |
 | has_component | 62 |
 | has_variant | 99 |
-| implemented_by | 24 |
+| implemented_by | 25 |
 | mentions | 270 |
 | produces | 5 |
 | reported_in | 174 |

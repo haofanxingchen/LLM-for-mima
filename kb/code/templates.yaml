@@ -468,3 +468,12 @@ templates:
     repo_url: "https://github.com/XKCP/XKCP"
     path: "external/xkcp"
     tags: ["Keccak", "Xoodoo", "Xoodyak", "reference", "test vectors"]
+  - slug: belt-highs-integral
+    name: Bel-T integral LP + HiGHS
+    category: milp
+    language: Python / LP
+    solver: "HiGHS"
+    description: "Bel-T-256 2/3 轮 bit-based division property LP 生成与 HiGHS 平衡位搜索；含官方测试向量与 3 轮负结果记录。"
+    repo_url: "https://github.com/mhgharieb/Bel-T-256"
+    path: "scripts/highs_lp_balanced.py"
+    tags: ["MILP", "integral", "Bel-T", "HiGHS", "implemented"]
