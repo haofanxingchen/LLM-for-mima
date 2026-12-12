@@ -145,6 +145,14 @@ A+B 是另一个 2 轮积分区分器，但平衡位数少于 IC2，且未在 SA
   2. 差分/线性/密钥编排方向的专门搜索；
   3. 把 BelT 的“2 轮前沿 + 3 轮负结果”写成论文的验证章节。
 
+## 04:40 BDPT 工具可行性
+
+- 查 `external/bdpt`：它是 Python2 + Gurobi，且只针对 KLEIN/PRIDE/MANTIS/PRINCE 等 4 比特 S 盒 + 固定线性层；没有 BelT 的 8 比特 H S-box，也没有模加/模减的 BDPT 约束。
+- 查 `external/mpt`：WARP 专用；`external/xoodoosat`：Xoodoo 专用。
+- 结论：不能直接复用这些工具做 BelT BDPT/inside-out；需要自己生成 8 比特 S-box 的三子集传播表并写模加/模减约束，工作量和风险都明显高于前面的复现。
+- 因此本轮不伪造 BDPT 结果；把“2 轮前沿 + 3 轮 BDP 负结果”作为可复现结论保留。
+
+
 
 
 
