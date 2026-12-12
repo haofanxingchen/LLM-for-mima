@@ -58,9 +58,9 @@ chcp 65001
 | 子库 | 位置 | 当前 |
 | --- | --- | --- |
 | 文献与方法论 | `kb/literature/` | 276 条；A–K 均有 4+ 条；新增 2023–2026 curated 文献、2024+ 覆盖层、老师 A–K 补充文献、重复别名表和 Crossref/OpenAlex 元数据补全层 |
-| 算法与组件参数 | `kb/ciphers/` | 42 个算法、61 个组件、28 个 S 盒条目（含逆表/DDT/LAT/代数次数）、118 组测试向量 |
+| 算法与组件参数 | `kb/ciphers/` | 43 个算法、62 个组件、28 个 S 盒条目（含逆表/DDT/LAT/代数次数）、119 组测试向量 |
 | 标准/规范 | `kb/standards/standards.yaml` | 44 条（FIPS/GB/ISO/RFC/3GPP/eSTREAM/设计规范） |
-| 最佳攻击基准 | `kb/benchmarks/collected.yaml` + `promoted.yaml` | 174 条；128 条已核验；42/42 算法至少 1 条核验；含 4 条 second-preimage |
+| 最佳攻击基准 | `kb/benchmarks/collected.yaml` + `promoted.yaml` | 174 条；128 条已核验；43/43 算法至少 1 条核验；含 4 条 second-preimage |
 | 自动化代码模板 | `kb/code/templates.yaml` | 47 条（新增 mpt、MILP Division Property、Fast MILP Division、XoodooSat、XKCP；原有 sboxU/S-box Analyzer/Boomerang/Automated MITM/Impossible key-recovery/zero/MILP-SPECK/CryptoSMT-Boomerang/SAT 求解器等） |
 | 任务看板 | `kb/tasks.yaml` | 122 项 |
 
@@ -119,7 +119,7 @@ symagent inbox
 
 重复论文用 `kb/literature/aliases.yaml`；标准/登录项在 `kb/standards/standards.yaml`，必须补 official URL。
 
-组件写在 `kb/ciphers/*.yaml` 的 `components:` 下，类型包括 `sbox`、`permutation`、`constant`、`lfsr`、`compression`、`arx-box`；当前 61 个组件，42/42 算法至少 1 个。表格/S 盒来自设计规范或已通过测试向量的参考实现，新增时写清 `source`。
+组件写在 `kb/ciphers/*.yaml` 的 `components:` 下，类型包括 `sbox`、`permutation`、`constant`、`lfsr`、`compression`、`arx-box`；当前 62 个组件，43/43 算法至少 1 个。表格/S 盒来自设计规范或已通过测试向量的参考实现，新增时写清 `source`。
 
 候选抽取/审核：
 
@@ -381,7 +381,7 @@ symagent/
 │  ├─ providers.yaml             # DeepSeek/OpenAI/... provider 模板
 │  └─ datasette-metadata.json    # Datasette 表说明/facets
 ├─ kb/
-│  ├─ ciphers/                   # 42 个算法 YAML
+│  ├─ ciphers/                   # 43 个算法 YAML
 │  ├─ standards/standards.yaml   # 44 条标准/规范
 │  ├─ literature/
 │  │  ├─ index.yaml              # A–K 种子文献
@@ -455,7 +455,7 @@ symagent/
 | `docs/verification-log.md` | 30+ 条重点攻击核验日志 |
 | `docs/standards.md` | 44 条标准/规范说明 |
 | `docs/sbox-report.md` | 28 个 S 盒逆表/DDT/LAT/DU/非线性度/代数次数 |
-| `docs/test-vectors.md` | 118 组测试向量 |
+| `docs/test-vectors.md` | 119 组测试向量 |
 | `docs/engine-comparison.md` | SAT vs CP-SAT vs SMT vs MILP 交叉验证与性能对比 |
 | `docs/tool-integration.md` | 外部代码/工具接入清单与状态（mpt/XoodooSat/CLAASP 等） |
 | `docs/thesis-experiment-warp-mpt.md` | 论文第 6 章素材：WARP × mpt 交叉验证与证据边界 |
@@ -523,7 +523,7 @@ chcp 65001
 .\scripts\dev.ps1 db-backup       # 在线备份 SQLite
 .\scripts\dev.ps1 doctor --verify --out docs\validation.md  # DB + validate + 实跑测试向量
 .\scripts\dev.ps1 init            # 初始化 DB + 导入 KB
-.\scripts\dev.ps1 verify          # 118 组测试向量
+.\scripts\dev.ps1 verify          # 119 组测试向量
 .\scripts\dev.ps1 demo            # 导入 + 校验 + PRESENT 实验
 .\scripts\dev.ps1 web             # Flask 面板 :8000
 .\scripts\dev.ps1 datasette       # SQL 探索 :8001
@@ -702,7 +702,7 @@ docs/related-platforms.md
   - Hash/置换：MD5、SHA-1、SHA-224/256、SHA-512/224/256、SM3、SHA3-256/384/512、Keccak-256、SHAKE128/256、Gimli、Xoodoo、PHOTON。
 - **S 盒**：9 个 S 盒的逆表/DDT/LAT/DU/非线性度/代数次数；
   - 修正 GIFT、RECTANGLE 的差分均匀性/线性偏差等 S 盒属性。
-- **攻击记录**：174 条，128 条 `verified=true`；42/42 算法至少 1 条核验；含 4 条长消息 second-preimage；
+- **攻击记录**：174 条，128 条 `verified=true`；43/43 算法至少 1 条核验；含 4 条长消息 second-preimage；
   - 重点核验见 `docs/verification-log.md`。
 - **标准**：44 条；GB/T 32907/32905/33133.1 已补官方链接。
 
@@ -710,7 +710,7 @@ docs/related-platforms.md
 
 ### 数据
 
-- 所有 42 个算法均已录入测试向量；个别档案中的附加变体（如 MIDORI-128、SKINNY-128/384）仍只有设计参数；
+- 所有 43 个算法均已录入测试向量；个别档案中的附加变体（如 MIDORI-128、SKINNY-128/384）仍只有设计参数；
 - MDS 矩阵/比特置换/轮常数表不完整；
 - 攻击记录中只有 22 条有概率/相关值；积分平衡比特未填；
 - 标准库中 ISO 具体页面、GB/T 38635、部分设计规范链接待补；
