@@ -152,6 +152,27 @@ A+B 是另一个 2 轮积分区分器，但平衡位数少于 IC2，且未在 SA
 - 结论：不能直接复用这些工具做 BelT BDPT/inside-out；需要自己生成 8 比特 S-box 的三子集传播表并写模加/模减约束，工作量和风险都明显高于前面的复现。
 - 因此本轮不伪造 BDPT 结果；把“2 轮前沿 + 3 轮 BDP 负结果”作为可复现结论保留。
 
+## 05:10 平台大更新（自动化轮次）
+
+- 新增 `distinguisher-eval`：差分/线性区分器的 fresh-key 统计复核，带 p 值/置信区间，可 `--record` 落实验/证据。
+- 新增 `discover`：搜索 → 模型复核 → 统计复核 → 报告的两段式 discovery loop。
+- 新增 `method-cards`：A–K 方法卡从 19 张扩到 26 张，补 DLCT/BCT 等。
+- 新增 `teacher-audit`：四子库字段/可执行性审计；当前 43 个算法 spec **全部 complete**。
+- 新增 `kb/benchmarks/overrides.yaml`：只从 notes 抽 distinguisher_rounds，不改 rounds/source/verified。
+- 文献：301 篇（2024+ 130），教材/综述 8 条；代码模板 56；实验 114；证据 140。
+- `gaps` 现在不是空：PRESENT/GIFT 有 `platform_behind_benchmark`，这是真实的平台能力差距（差分搜索 10/19 轮 vs 公开 distinguisher 14/20 轮），不是数据缺失。
+- 新增 `docs/literature-coverage-audit.md` 与 `docs/teacher-kb-gaps.md`，以后先查覆盖再判断“没人做过”。
+
+## 05:20 当前判断
+
+- 平台侧已经足够支撑“平台工程”主贡献：KB、证据、契约、统计复核、方法卡、教师审计、discovery。
+- 新攻击/新区分器仍没有可证明结果；Bel-T 的 3 轮积分边界已反复验证。
+- 下一步优先级：
+  1. 把 PRESENT/GIFT 的 `platform_behind_benchmark` 作为真实 gap 记录，不强行清零；
+  2. 继续补 A–K 方法卡/教材；
+  3. 若还要冲新结果，换目标或实现 BDPT/inside-out，不再重复 Bel-T 随机立方。
+
+
 
 
 
