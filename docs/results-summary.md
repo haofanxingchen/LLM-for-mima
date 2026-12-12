@@ -7,7 +7,7 @@
 
 | 成果 | 证据 | 可写的结论 |
 | --- | --- | --- |
-| 知识库 + 实验数据库 | 43 算法、45 标准、287 文献、181 攻击（136 verified）、61 组件、28 S 盒条目、118 测试向量、47 代码模板、111 实验（42 baseline） | 结构化 KB + 实验证据链可支撑自动分析 |
+| 知识库 + 实验数据库 | 43 算法、45 标准、288 文献、181 攻击（136 verified）、61 组件、28 S 盒条目、118 测试向量、47 代码模板、111 实验（42 baseline） | 结构化 KB + 实验证据链可支撑自动分析 |
 | KB 字段核验/维护 | 175/181 source/year/rounds/model；136 verified；probability 75/181（概率类 74/74）；access_model 59/181；balanced_bits 9/181；4 条 second-preimage；无核验攻击/无组件/无标准/无实验/无能力算法均为 0；算法级缺口雷达为空 | 可写“KB 可作为可审计研究基础设施”；字段覆盖仍不均，`balanced_bits`/`access_model` 仍稀疏 |
 | 四后端差分搜索 | SAT/CP-SAT/SMT/MILP 对同一 PRESENT DDT/pLayer 模型 | 同一模型的多编码交叉验证；不同后端可扩展性差异明显 |
 | GIFT-64 差分/线性模型 | CP-SAT + DDT/LAT/PermBits 独立复核；差分 1–5 轮、线性 1–7 轮 optimal | 平台可覆盖第二个 SPN 目标，支持跨算法比较 |

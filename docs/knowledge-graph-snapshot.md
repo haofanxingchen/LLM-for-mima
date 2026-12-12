@@ -1,7 +1,7 @@
 # 知识图谱快照
 
-- 节点：1004；边：1123；孤立节点：120
-- 平均度：2.237
+- 节点：1005；边：1125；孤立节点：120
+- 平均度：2.239
 
 ## 节点类型
 
@@ -13,7 +13,7 @@
 | component | 62 |
 | experiment | 111 |
 | hypothesis | 8 |
-| paper | 287 |
+| paper | 288 |
 | plan | 16 |
 | standard | 45 |
 | template | 48 |
@@ -28,7 +28,7 @@
 | has_component | 62 |
 | has_variant | 99 |
 | implemented_by | 25 |
-| mentions | 279 |
+| mentions | 281 |
 | produces | 5 |
 | reported_in | 181 |
 | supports | 104 |
@@ -38,8 +38,8 @@
 
 | 节点 | 类型 | 度 |
 | --- | --- | ---: |
-| cipher:present | cipher | 125 |
-| cipher:gift | cipher | 68 |
+| cipher:present | cipher | 126 |
+| cipher:gift | cipher | 69 |
 | cipher:simon | cipher | 59 |
 | cipher:speck | cipher | 51 |
 | cipher:skinny | cipher | 34 |

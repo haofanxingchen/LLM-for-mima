@@ -19,7 +19,7 @@ db:   D:\毕设相关\symagent\data\symagent.sqlite3
 
 ciphers        42
 standards      44
-papers         287
+papers         288
 attacks        181（136 verified）
 code_templates 47
 test_vectors   118

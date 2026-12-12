@@ -91,3 +91,14 @@ papers:
   url: https://easychair.org/publications/paper/RPLD
   status: indexed
   notes: 2025 年 Piccolo 积分分析；补充 KB 中 Piccolo 仅 1 条攻击记录的覆盖。
+- slug: eprint-2026-2602
+  title: "A Probabilistic Extension of the Division Property: Integral Distinguishers with Key-Independent Bounds"
+  authors: "Jules Baudrin, Christina Boura, Patrick Derbez, Gregor Leander, Yevhen Perehuda"
+  year: 2026
+  venue: ePrint 2026/2602
+  category: '1.1'
+  subcategory: E
+  abstract: Extends division property to probabilistic integral distinguishers with key-independent bounds; applies the tool to PRESENT, GIFT and ASCON, including low-data probabilistic distinguishers.
+  url: https://eprint.iacr.org/2026/2602
+  status: indexed
+  notes: 2026 年概率积分方向的新工具；作者列表需从 ePrint 页面补全，当前先登记标题/摘要/URL，避免漏检。
