@@ -2814,3 +2814,36 @@ attacks:
   verified: true
   notes: Full 12-round zero-sum partition for P144 (4-bit S-box PHOTON-128/16/16), size 2^127, partial balance; from
     CT-RSA 2018 Table 1. Not a key-recovery attack.
+- cipher_slug: gimli
+  variant: Gimli
+  attack_type: full-permutation-distinguisher
+  model: single-key
+  distinguisher_rounds: 24
+  rounds_broken: 24
+  total_rounds: 24
+  time_log2: 64.0
+  data_log2: 64.0
+  memory_log2: null
+  probability_log2: null
+  access_model: KP
+  source_slug: doi-10-1007-s00145-021-09413-z
+  year: 2021
+  verified: true
+  notes: Full 24-round Gimli distinguisher via internal symmetries/linear properties, complexity 2^64; also practical 23-round
+    distinguisher (J. Cryptology 2021).
+- cipher_slug: xoodoo
+  variant: Xoodoo[12]
+  attack_type: zero-sum
+  model: single-key
+  distinguisher_rounds: 12
+  rounds_broken: 12
+  total_rounds: 12
+  time_log2: null
+  data_log2: null
+  memory_log2: null
+  probability_log2: null
+  access_model: KP
+  source_slug: eprint-2020-346
+  year: 2020
+  verified: true
+  notes: Practical 12-round zero-sum distinguisher for Xoodoo (ePrint 2020/346); full 12/12 rounds, no key recovery.

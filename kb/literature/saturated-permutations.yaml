@@ -1,0 +1,23 @@
+papers:
+- slug: doi-10-1007-s00145-021-09413-z
+  title: "Internal Symmetries and Linear Properties: Full-permutation Distinguishers and Improved Collisions on Gimli"
+  authors: Antonio Flórez-Gutiérrez, Gaëtan Leurent, María Naya-Plasencia, Léo Perrin, André Schrottenloher, Ferdinand Sibleyras
+  year: 2021
+  venue: Journal of Cryptology
+  category: '1.1'
+  subcategory: E
+  abstract: Exploits internal symmetries and linear properties of Gimli to obtain full 24-round distinguishers with complexity 2^64 and practical 23-round distinguishers, plus improved collisions.
+  url: https://doi.org/10.1007/s00145-021-09413-z
+  status: indexed
+  notes: 说明 Gimli 全 24 轮已有 distinguisher；KB 之前只有 22 轮 meet-in-the-middle 记录，属于文献缺口。
+- slug: eprint-2020-346
+  title: Algebraic Attacks on Round-Reduced Keccak/Xoodoo
+  authors: Fukang Liu, Takanori Isobe, Willi Meier, Zhonghao Yang
+  year: 2020
+  venue: ePrint 2020/346
+  category: '1.1'
+  subcategory: E
+  abstract: Constructs a practical zero-sum distinguisher for 12-round Xoodoo and algebraic preimage attacks on reduced-round Keccak.
+  url: https://eprint.iacr.org/2020/346
+  status: indexed
+  notes: Xoodoo 全 12 轮 zero-sum 已存在；不能把 6/7 轮积分或条件立方当成全轮新结果。

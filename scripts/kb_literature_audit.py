@@ -94,6 +94,12 @@ def main() -> int:
         "belt": "BelT: 2015 fault, 2018 integral + related-key (related-key later invalidated by 2019 differential paper), "
                 "2019 differential, 2021 PhD thesis, 2026 specification translation. Searches on 2026-12-12 found no "
                 "2024+ attack paper; the stale flag is expected, not a missing collection.",
+        "photon": "PHOTON: 2018 full 12-round zero-sum for 4-bit variants, 2021 P288 5-round integral. The 2021 paper is "
+                   "the latest attack source in the KB; no 2024+ PHOTON attack paper was found in the 2026-12-12 search.",
+        "gimli": "Gimli: 2021 J. Cryptology paper gives full 24-round distinguisher (2^64); the stale flag only means the "
+                 "latest *attack source* is 2021, not that full-round analysis is missing.",
+        "xoodoo": "Xoodoo: 2020 ePrint 2020/346 gives practical 12-round zero-sum; later 2024 SymSum papers are indexed "
+                  "separately but not as attack rows, so the stale flag is a classification artifact.",
     }
     if notes:
         lines += ["## Checked notes", ""]
