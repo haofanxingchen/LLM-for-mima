@@ -20,7 +20,7 @@
 | Hash 差分 | MD5/SHA-1/SM3 全摘要采样 |
 | 消息修改 | MD5 单步原语 |
 
-20 个可分析算法：
+21 个可分析算法：
 
 ```text
 aes, cham, craft, gift, lblock, lea, led, md5, midori,

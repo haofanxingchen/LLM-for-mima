@@ -456,7 +456,7 @@ symagent/
 | `docs/claim-contracts.md` | 声明契约：类型、检查项、否定扫描、实测 |
 | `docs/kb-extraction.md` | 文献抽取：候选 schema、校验、人工核验流程 |
 | `docs/literature-auto.md` | 文献自动更新：缺口查询、A–K 分类、auto.yaml、计划任务 |
-| `docs/algorithm-coverage.md` | 20 个可分析算法、division/impossible/ARX/hash 边界与复现命令 |
+| `docs/algorithm-coverage.md` | 21 个可分析算法、division/impossible/ARX/hash 边界与复现命令 |
 | `docs/scorecard.md` | 研究就绪度评分卡（`symagent scorecard` 生成） |
 | `docs/agent-sessions.md` | Agent 会话持久化：schema、恢复、Web、边界 |
 | `docs/agent-evaluation.md` | Agent 评测：离线/真实 LLM 任务、评分、实测发现与局限 |
