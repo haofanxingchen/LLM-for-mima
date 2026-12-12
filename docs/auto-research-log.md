@@ -122,6 +122,24 @@ A+B 是另一个 2 轮积分区分器，但平衡位数少于 IC2，且未在 SA
   - 12 个 key 的总交集为空（bit 42 在后 6 个 key 中消失，31/77 在前 6 个 key 中不存在）。
 - 结论：bit 42 和 31/77 都是 6-key 随机交集的噪声；没有 3 轮 A+B 积分候选。
 
+## 04:10 96-active 与平台收口
+
+- 3 轮 BDP：分别固定 A/B/C/D 一个分支、其余 96 位活跃：均无平衡位。
+- 平台：
+  - BelT 参考实现、测试向量、KB 数据、两条攻击记录、code template 已入库；
+  - 实验 #110/#111 的 `contract-check` 已 pass（补了 `reproduction_check`，payload 含 `ok=true`）；
+  - `kb-report` 更新：43 算法、174 攻击、8/174 balanced_bits、52/174 access_model；
+  - `validate` 0/0，`gaps {}`，`pytest` exit 0，FTS 710/710，scorecard 91.75/100。
+
+## 下一步
+
+- 不再做随机低数据立方；3 轮 BDP/经验都没有候选。
+- 若继续冲新攻击，只剩：
+  1. BDPT/inside-out（需要处理 BelT 的模加/模减，工作量大）；
+  2. 差分/线性/密钥编排方向的专门搜索；
+  3. 把 BelT 的“2 轮前沿 + 3 轮负结果”写成论文的验证章节。
+
+
 
 
 
