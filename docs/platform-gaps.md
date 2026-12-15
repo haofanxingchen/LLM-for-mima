@@ -1,12 +1,12 @@
 # 平台能力与缺口审计
 
-> 生成时间：2026-12-15T21:00:47。本报告从 live capability registry 派生，不是功能宣传；`analysis` 只统计真正能跑的搜索方法（不含 vector/component 校验）。
+> 生成时间：2026-12-15T21:18:26。本报告从 live capability registry 派生，不是功能宣传；`analysis` 只统计真正能跑的搜索方法（不含 vector/component 校验）。
 
 ## 0. 结论
 
-- 算法档案 43 个；有可执行分析能力的 **43 个**（结构模型 43：完整/未标注 25 + reduced-round 14 + component 4；经验采样 0），完全无分析的 **0 个**。
+- 算法档案 43 个；有可执行分析能力的 **43 个**（结构模型 43：完整/未标注 24 + reduced-round 15 + component 4；经验采样 0），完全无分析的 **0 个**。
 - 已实现搜索：differential / linear / hull / sample / integral / division-property / impossible-differential / hash-differential / message-modification；本轮新增通用 SPN、TWINE/LBlock、AES active-byte、LEA/CHAM/SPARX ARX、PRESENT/GIFT/RECTANGLE 的 division property 与不可能差分、MD5 单步消息修改。
-- 方法家族覆盖：differential 38/43、linear 14/43、integral 3/43、impossible-differential 3/43、boomerang-rectangle 3/43、differential-linear 3/43、key-recovery 3/43
+- 方法家族覆盖：differential 38/43、linear 16/43、integral 3/43、impossible-differential 3/43、boomerang-rectangle 3/43、differential-linear 3/43、key-recovery 3/43
 - 平台层：45 个 agent 工具、9 类声明契约、6/17 个外部后端可用、32 个 Web 页面。
 
 **判断：知识库已较完整，求解层已从 5 个算法扩到 43 个结构模型，但仍集中在 differential/linear；真正限制平台产出新攻击/新区分器的是积分/不可能/回旋镖、Hash 模差分和自动密钥恢复层。**
@@ -19,7 +19,7 @@
 | grain-128aead | aead | differential | - | linear, integral, impossible-differential, boomerang-rectangle, differential-linear, key-recovery |
 | aes | block | differential, linear | - | integral, impossible-differential, boomerang-rectangle, differential-linear, key-recovery |
 | belt | block | differential | - | linear, integral, impossible-differential, boomerang-rectangle, differential-linear, key-recovery |
-| cham | block | differential | - | linear, integral, impossible-differential, boomerang-rectangle, differential-linear, key-recovery |
+| cham | block | differential, linear | - | integral, impossible-differential, boomerang-rectangle, differential-linear, key-recovery |
 | clefia | block | differential | - | linear, integral, impossible-differential, boomerang-rectangle, differential-linear, key-recovery |
 | craft | block | differential | - | linear, integral, impossible-differential, boomerang-rectangle, differential-linear, key-recovery |
 | camellia | block | differential | - | linear, integral, impossible-differential, boomerang-rectangle, differential-linear, key-recovery |
@@ -43,7 +43,7 @@
 | twine | block | differential, linear | - | integral, impossible-differential, boomerang-rectangle, differential-linear, key-recovery |
 | warp | block | differential, linear | - | integral, impossible-differential, boomerang-rectangle, differential-linear, key-recovery |
 | xtea | block | differential | - | linear, integral, impossible-differential, boomerang-rectangle, differential-linear, key-recovery |
-| alzette | component | differential | - | linear, integral, impossible-differential, boomerang-rectangle, differential-linear, key-recovery |
+| alzette | component | differential, linear | - | integral, impossible-differential, boomerang-rectangle, differential-linear, key-recovery |
 | md5 | hash | message-modification | - | differential, linear, integral, impossible-differential, boomerang-rectangle, differential-linear, key-recovery |
 | photon | hash | differential, linear | - | integral, impossible-differential, boomerang-rectangle, differential-linear, key-recovery |
 | sha1 | hash | message-modification | - | differential, linear, integral, impossible-differential, boomerang-rectangle, differential-linear, key-recovery |
@@ -64,7 +64,7 @@
 | 方法家族 | 有实现的算法数 | 目标算法数 | 缺口 |
 | --- | ---: | ---: | --- |
 | differential | 38 | 43 | 5 |
-| linear | 14 | 43 | 29 |
+| linear | 16 | 43 | 27 |
 | integral | 3 | 43 | 40 |
 | impossible-differential | 3 | 43 | 40 |
 | boomerang-rectangle | 3 | 43 | 40 |
@@ -77,7 +77,7 @@
 | --- | --- | --- |
 | 数据层 | SQLite + FTS5 + 26 方法卡 + 56 模板 | 向量/语义检索、全文表格抽取 |
 | 求解层 | 6 个已接后端（PySAT/CP-SAT/Z3/MILP） | 通用算法 IR、积分/不可能/回旋镖、ARX 精确模型 |
-| 执行层 | 109 实验、85 证据、10 计划 | 任务队列、并行实验、失败预算调度 |
+| 执行层 | 111 实验、87 证据、10 计划 | 任务队列、并行实验、失败预算调度 |
 | 智能体层 | 45 工具、0 会话 | 研究主任多角色、树搜索、自动评审/写作 |
 | 评测层 | agent eval / ablation / 安全游戏 | 盲测区分器 benchmark、LLM 新发现 benchmark |
 | 展示层 | 32 个页面 | 能力矩阵/缺口/队列可视化 |

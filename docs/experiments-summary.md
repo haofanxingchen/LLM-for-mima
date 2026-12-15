@@ -1,6 +1,6 @@
 # 实验最佳结果汇总
 
-> generated_at: `2026-12-15T13:00:53+00:00`
+> generated_at: `2026-12-15T13:18:33+00:00`
 
 | 算法 | 方法 | 实验数 | 最远轮数 | 值 log2 | 下界 log2 | 活跃盒 | 代表实验 |
 | --- | --- | ---: | ---: | ---: | ---: | ---: | --- |
@@ -8,6 +8,7 @@
 | aes | linear | 1 | 4 | - | - | 25 | #105 `aes-linear-20261215t125349` |
 | aes | vector-verify | 1 | 0 | - | - | - | #1 `aes-vector-verify-20261212t151324` |
 | alzette | differential | 1 | 1 | -1.0000 | - | - | #76 `alzette-differential-20261215t123735` |
+| alzette | linear | 1 | 4 | -12.0000 | - | 4 | #110 `alzette-linear-20261215t131648` |
 | alzette | vector-verify | 1 | 0 | - | - | - | #2 `alzette-vector-verify-20261212t151324` |
 | ascon | differential | 1 | 1 | -2.0000 | - | 1 | #79 `ascon-differential-20261215t123743` |
 | ascon | linear | 1 | 1 | -1.0000 | - | 1 | #106 `ascon-linear-20261215t125350` |
@@ -19,6 +20,7 @@
 | chacha20 | differential | 2 | 1 | -4.0000 | - | - | #50 `chacha20-differential-20261212t155419` |
 | chacha20 | vector-verify | 1 | 0 | - | - | - | #6 `chacha20-vector-verify-20261212t151325` |
 | cham | differential | 1 | 1 | 0.0000 | - | - | #80 `cham-differential-20261215t123752` |
+| cham | linear | 1 | 12 | -7.0000 | - | 12 | #111 `cham-linear-20261215t131649` |
 | cham | vector-verify | 1 | 0 | - | - | - | #7 `cham-vector-verify-20261212t151325` |
 | clefia | differential | 3 | 2 | -27.6781 | - | 5 | #46 `clefia-differential-20261212t155338` |
 | clefia | vector-verify | 1 | 0 | - | - | - | #8 `clefia-vector-verify-20261212t151325` |

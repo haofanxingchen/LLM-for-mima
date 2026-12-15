@@ -11,7 +11,7 @@
 | 有可执行分析 | **43/43**（结构 43 + 经验 0） |
 | 只有参考实现/组件校验 | 0 |
 | differential 结构覆盖 | 38/43（新增 TEA/XTEA/HIGHT/CLEFIA/Camellia/BELT/Gimli/SHA-3/ZUC/ChaCha/Salsa/Grain/Trivium） |
-| linear 覆盖 | 14/43（新增 AES active-byte bound、Ascon/PHOTON/Xoodoo/SHA-3 LAT） |
+| linear 覆盖 | 16/43（新增 AES active-byte bound、Ascon/PHOTON/Xoodoo/SHA-3 LAT、Alzette/CHAM ARX linear） |
 | integral 覆盖 | **3/43**（PRESENT/GIFT/RECTANGLE division property） |
 | impossible-differential | **3/43**（PRESENT/GIFT/RECTANGLE 证明器） |
 | boomerang | **3/43**（PRESENT/GIFT/RECTANGLE 特征估计） |
@@ -56,7 +56,7 @@ trivium, twine, warp, xoodoo, xtea, zuc
 | PRINCE | ✅ CP-SAT layered | - | - | - | - | `prince_trail`，forward 1-5 轮 + 完整 12-step core |
 | PHOTON | ✅ CP-SAT | ✅ CP-SAT-linear | - | - | - | `photon_trail`，144-bit 4-bit S-box + 旋转/MDS（DDT/LAT） |
 | Xoodoo | ✅ CP-SAT | ✅ CP-SAT-linear | - | - | - | `xoodoo_trail`，384-bit 3-bit chi + theta/rho（DDT/LAT） |
-| Alzette | ✅ ARX beam | - | - | - | - | `alzette_trail`，32-bit 模加概率精确复核 |
+| Alzette | ✅ ARX beam | ✅ ARX linear CP-SAT | - | - | - | `alzette_trail` / `arx_linear`，模加差分/线性相关自动机 |
 | TEA | ✅ CP-SAT carry | - | - | - | - | `arx_trails`，首 N cycles，固定参考密钥，逐位 carry 复核 |
 | XTEA | ✅ CP-SAT carry | - | - | - | - | `arx_trails`，首 N cycles，固定参考密钥，逐位 carry 复核 |
 | HIGHT | ✅ CP-SAT carry | - | - | - | - | `arx_trails`，首 N regular rounds，8-bit carry + f0/f1 复核 |
@@ -72,7 +72,7 @@ trivium, twine, warp, xoodoo, xtea, zuc
 | Grain-128AEAD | ✅ CP-SAT Boolean | - | - | - | - | `boolean_trails`，Grain-128 core；AEAD 封装未建模 |
 | Trivium | ✅ CP-SAT Boolean | - | - | - | - | `boolean_trails`，首 N 初始化拍，AND 门级差分 |
 | LEA | ✅ ARX beam | - | - | - | - | `arx_ciphers`，32-bit 模加概率精确复核 |
-| CHAM-128 | ✅ ARX beam | - | - | - | - | `arx_ciphers`，4 分支 GFN + 模加概率 |
+| CHAM-128 | ✅ ARX beam | ✅ ARX linear CP-SAT | - | - | - | `arx_ciphers` / `arx_linear`，4 分支 GFN + 模加差分/线性自动机 |
 | SPARX | ✅ ARX beam | - | - | - | - | `arx_ciphers`，16-bit ARX box + L2/L4 |
 | MD5 | hash-diff | - | - | - | - | `hash_diff`，全摘要采样 + 单步消息修改 |
 | SHA-1 | hash-diff | - | - | - | - | `hash_diff`，全摘要采样 + 单步消息修改 |
@@ -288,7 +288,8 @@ trivium, twine, warp, xoodoo, xtea, zuc
 - **AES**：`analysis/aes_active.py` 增加 `linear` 模式，复用 wide-trail 分支数下界；4 轮给出 25 个活跃 S 盒下界，标记 `active-sbox-linear-bound`，不是完整 8-bit LAT 特征。
 - **Ascon / PHOTON / Xoodoo**：复用 `spn.search_linear`，用 S 盒 LAT 与线性层转置；1 轮实测均 2^-1 相关、独立复核通过。
 - **SHA-3**：`sha3_trail.search_linear`，5-bit chi LAT + theta/rho/pi；1 轮约 4 分钟。
-- `symagent search --cipher <cipher> --method linear --rounds 1` 可直接运行；平台线性覆盖从 9/43 提升到 14/43。
+- **Alzette / CHAM**：`analysis/arx_linear.py`，模加线性相关 carry 自动机 + 精确 DP 复核；Alzette 4 轮相关 2^-12，CHAM 12 轮相关 2^-7（均为 reduced-round/component 边界）。
+- `symagent search --cipher <cipher> --method linear --rounds 1` 可直接运行；平台线性覆盖从 9/43 提升到 16/43。
 
 ## 4. 复现命令
 
@@ -321,6 +322,8 @@ symagent search --cipher ascon --method linear --rounds 1
 symagent search --cipher photon --method linear --rounds 1
 symagent search --cipher sha3 --method linear --rounds 1
 symagent search --cipher aes --method linear --rounds 4
+symagent search --cipher alzette --method linear --rounds 4
+symagent search --cipher cham --method linear --rounds 12
 symagent search --cipher alzette --method differential --rounds 4
 symagent search --cipher tea --method differential --rounds 1
 symagent search --cipher xtea --method differential --rounds 1

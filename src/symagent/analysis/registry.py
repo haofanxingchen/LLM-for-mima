@@ -551,6 +551,22 @@ def run_search(cipher: str, method: str, rounds: int, objective: str = "weight",
         data["method"] = "linear"
         return data
 
+    if method == "linear" and cipher in {"alzette", "cham"}:
+        from . import arx_linear
+
+        workers = int(kwargs.pop("workers", 8))
+        if cipher == "alzette":
+            result = arx_linear.alzette_search(
+                rounds=rounds or 4, timeout=timeout, workers=workers,
+            )
+        else:
+            result = arx_linear.cham_search(
+                rounds=rounds or 12, timeout=timeout, workers=workers,
+            )
+        data = result.as_dict()
+        data["method"] = "linear"
+        return data
+
     if method == "message-modification":
         from . import hash_diff
 

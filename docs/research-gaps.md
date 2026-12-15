@@ -1,6 +1,6 @@
 # 研究缺口雷达（Knowledge-Graph Gap Report）
 
-> 生成时间：2026-12-15T21:00:51；算法数：43。
+> 生成时间：2026-12-15T21:18:31；算法数：43。
 > 这是平台根据本地 KB/实验记录自动计算的“该补什么”，不是对文献完整性的证明。
 
 ## 1. 缺口分布
@@ -8,7 +8,7 @@
 | 缺口 | 算法数 |
 | --- | ---: |
 | method_gap | 40 |
-| reduced_round_boundary | 24 |
+| reduced_round_boundary | 25 |
 | platform_behind_benchmark | 8 |
 
 ## 2. 优先队列
@@ -20,11 +20,12 @@
 | sm4 | 5 | 7/7 | 25 | 1 | 2026-12-15 | platform_behind_benchmark, method_gap | 按方法族缺口排优先级：先补 linear/integral/impossible/boomerang 等尚未覆盖的搜索层。 |
 | speck | 5 | 12/15 | 25 | 1 | 2026-12-15 | platform_behind_benchmark, method_gap | 按方法族缺口排优先级：先补 linear/integral/impossible/boomerang 等尚未覆盖的搜索层。 |
 | warp | 5 | 5/6 | 41 | 1 | 2026-12-15 | platform_behind_benchmark, method_gap | 按方法族缺口排优先级：先补 linear/integral/impossible/boomerang 等尚未覆盖的搜索层。 |
-| alzette | 4 | 1/1 | 4 | 1 | 2026-12-15 | method_gap, reduced_round_boundary | 按方法族缺口排优先级：先补 linear/integral/impossible/boomerang 等尚未覆盖的搜索层。 |
+| alzette | 4 | 1/1 | 4 | 4 | 2026-12-15 | method_gap, reduced_round_boundary | 按方法族缺口排优先级：先补 linear/integral/impossible/boomerang 等尚未覆盖的搜索层。 |
 | ascon | 4 | 3/6 | 7 | 1 | 2026-12-15 | method_gap, reduced_round_boundary | 按方法族缺口排优先级：先补 linear/integral/impossible/boomerang 等尚未覆盖的搜索层。 |
 | belt | 4 | 4/5 | 8 | 1 | 2026-12-15 | method_gap, reduced_round_boundary | 按方法族缺口排优先级：先补 linear/integral/impossible/boomerang 等尚未覆盖的搜索层。 |
 | camellia | 4 | 1/2 | 11 | 2 | 2026-12-15 | method_gap, reduced_round_boundary | 按方法族缺口排优先级：先补 linear/integral/impossible/boomerang 等尚未覆盖的搜索层。 |
 | chacha20 | 4 | 2/4 | 7 | 1 | 2026-12-12 | method_gap, reduced_round_boundary | 按方法族缺口排优先级：先补 linear/integral/impossible/boomerang 等尚未覆盖的搜索层。 |
+| cham | 4 | 1/2 | 46 | 12 | 2026-12-15 | method_gap, reduced_round_boundary | 按方法族缺口排优先级：先补 linear/integral/impossible/boomerang 等尚未覆盖的搜索层。 |
 | clefia | 4 | 1/1 | 13 | 2 | 2026-12-15 | method_gap, reduced_round_boundary | 按方法族缺口排优先级：先补 linear/integral/impossible/boomerang 等尚未覆盖的搜索层。 |
 | gimli | 4 | 2/2 | 24 | 4 | 2026-12-15 | method_gap, reduced_round_boundary | 按方法族缺口排优先级：先补 linear/integral/impossible/boomerang 等尚未覆盖的搜索层。 |
 | grain-128 | 4 | 1/1 | 256 | 16 | 2026-12-12 | method_gap, reduced_round_boundary | 按方法族缺口排优先级：先补 linear/integral/impossible/boomerang 等尚未覆盖的搜索层。 |
@@ -45,7 +46,6 @@
 | xtea | 4 | 1/1 | 23 | 1 | 2026-12-15 | method_gap, reduced_round_boundary | 按方法族缺口排优先级：先补 linear/integral/impossible/boomerang 等尚未覆盖的搜索层。 |
 | zuc | 4 | 2/2 | 33 | 1 | 2026-12-12 | method_gap, reduced_round_boundary | 按方法族缺口排优先级：先补 linear/integral/impossible/boomerang 等尚未覆盖的搜索层。 |
 | aes | 3 | 6/8 | 14 | 4 | 2026-12-15 | method_gap | 按方法族缺口排优先级：先补 linear/integral/impossible/boomerang 等尚未覆盖的搜索层。 |
-| cham | 3 | 1/2 | 46 | 1 | 2026-12-15 | method_gap | 按方法族缺口排优先级：先补 linear/integral/impossible/boomerang 等尚未覆盖的搜索层。 |
 | craft | 3 | 1/3 | 32 | 1 | 2026-12-15 | method_gap | 按方法族缺口排优先级：先补 linear/integral/impossible/boomerang 等尚未覆盖的搜索层。 |
 | des | 3 | 1/3 | 16 | 1 | 2026-12-15 | method_gap | 按方法族缺口排优先级：先补 linear/integral/impossible/boomerang 等尚未覆盖的搜索层。 |
 | lblock | 3 | 1/1 | 23 | 1 | 2026-12-15 | method_gap | 按方法族缺口排优先级：先补 linear/integral/impossible/boomerang 等尚未覆盖的搜索层。 |

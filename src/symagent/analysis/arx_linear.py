@@ -1,0 +1,534 @@
+"""Linear-trail search for ARX primitives (Alzette and CHAM).
+
+The module models modular addition with an exact linear-correlation carry
+automaton: for fixed input/output masks and carry transition, the Walsh sum
+over one bit is in {-4,-2,0,2,4}; |S|=4 contributes weight 0, |S|=2 contributes
+weight 1, and S=0 is forbidden.  Linear operations (XOR, rotations, constants)
+are modeled by linear mask-wire constraints.
+
+The CP-SAT objective minimizes the selected carry-path weight.  The reported
+correlation is then recomputed from the selected masks with an exact dynamic
+program over all carry paths for each addition.  This is a characteristic model
+(standard ARX linear-trail independence), not a full linear-hull sum.
+"""
+
+from __future__ import annotations
+
+import math
+import time
+from dataclasses import dataclass, field
+from typing import Any, Dict, List, Optional, Sequence, Tuple
+
+from ortools.sat.python import cp_model
+
+MASK32 = 0xFFFFFFFF
+
+
+def add_linear_corr(a: int, b: int, c: int, bits: int) -> float:
+    """Exact signed correlation of the bit masks (a,b,c) for x+y mod 2^bits."""
+    dp = [1, 0]  # signed sums indexed by carry-in
+    for i in range(bits):
+        ai = (a >> i) & 1
+        bi = (b >> i) & 1
+        ci = (c >> i) & 1
+        ndp = [0, 0]
+        for carry in (0, 1):
+            val = dp[carry]
+            if val == 0:
+                continue
+            for x in (0, 1):
+                for y in (0, 1):
+                    z = x ^ y ^ carry
+                    nc = (x + y + carry) >> 1
+                    sign = -1 if ((ai & x) ^ (bi & y) ^ (ci & z)) else 1
+                    ndp[nc] += val * sign
+        dp = ndp
+    return (dp[0] + dp[1]) / float(1 << (2 * bits))
+
+
+def _add_rows() -> List[Tuple[int, int, int, int, int, int]]:
+    rows: List[Tuple[int, int, int, int, int, int]] = []
+    for carry in (0, 1):
+        for a in (0, 1):
+            for b in (0, 1):
+                for c in (0, 1):
+                    sums: Dict[int, int] = {0: 0, 1: 0}
+                    for x in (0, 1):
+                        for y in (0, 1):
+                            z = x ^ y ^ carry
+                            nc = (x + y + carry) >> 1
+                            sign = -1 if ((a & x) ^ (b & y) ^ (c & z)) else 1
+                            sums[nc] += sign
+                    for nc, value in sums.items():
+                        if value:
+                            weight = int(round((2.0 - math.log2(abs(value))) * 1000))
+                            rows.append((carry, a, b, c, nc, weight))
+    return rows
+
+
+ADD_ROWS = _add_rows()
+
+
+def pull_rol(mask: int, amount: int, bits: int) -> int:
+    """Mask on the input x induced by ``mask`` on rol(x, amount)."""
+    amount %= bits
+    out = 0
+    for j in range(bits):
+        if (mask >> ((j + amount) % bits)) & 1:
+            out |= 1 << j
+    return out
+
+
+def pull_ror(mask: int, amount: int, bits: int) -> int:
+    return pull_rol(mask, (bits - amount) % bits, bits)
+
+
+def _int_from_bits(solver: cp_model.CpSolver, bits: Sequence[Any]) -> int:
+    value = 0
+    for i, bit in enumerate(bits):
+        if isinstance(bit, int):
+            if bit & 1:
+                value |= 1 << i
+        elif solver.Value(bit):
+            value |= 1 << i
+    return value
+
+
+@dataclass
+class ArxLinearResult:
+    cipher: str
+    rounds: int
+    status: str
+    correlation_log2: float
+    input_mask: str
+    output_mask: str
+    trail: List[Dict[str, Any]]
+    seconds: float
+    active: int = 0
+    verified: bool = False
+    verification: Dict[str, Any] = field(default_factory=dict)
+    model_boundary: str = ""
+    message: str = ""
+
+    def as_dict(self) -> Dict[str, Any]:
+        return {
+            "cipher": self.cipher,
+            "method": "linear",
+            "kind": "linear-characteristic",
+            "status": self.status,
+            "rounds": self.rounds,
+            "objective": "weight",
+            "correlation_log2": round(self.correlation_log2, 6),
+            "probability_log2": round(self.correlation_log2, 6),
+            "input_mask": self.input_mask,
+            "output_mask": self.output_mask,
+            "trail": self.trail,
+            "seconds": round(self.seconds, 3),
+            "solve_seconds": round(self.seconds, 3),
+            "active": self.active,
+            "verified": self.verified,
+            "verification": self.verification,
+            "model_boundary": self.model_boundary,
+            "message": self.message,
+        }
+
+
+class _Wire:
+    def __init__(self, mask: List[Any]):
+        self.mask = mask
+        self.uses: List[List[Any]] = []
+
+
+class LinearTrail:
+    def __init__(self, bits: int):
+        self.bits = bits
+        self.model = cp_model.CpModel()
+        self.terms: List[Any] = []
+        self.wires: List[_Wire] = []
+        self.add_records: List[Dict[str, Any]] = []
+        self._serial = 0
+
+    def _mask(self, label: str) -> List[Any]:
+        out = []
+        for i in range(self.bits):
+            self._serial += 1
+            out.append(self.model.NewBoolVar(f"{label}_{i}"))
+        return out
+
+    def new_input(self, label: str) -> _Wire:
+        wire = _Wire(self._mask(label))
+        self.wires.append(wire)
+        return wire
+
+    def _append_use(self, wire: _Wire, source: Sequence[Any]) -> List[Any]:
+        use = self._mask("use")
+        for i in range(self.bits):
+            self.model.Add(use[i] == source[i])
+        wire.uses.append(use)
+        return use
+
+    def rot(self, wire: _Wire, amount: int, label: str, direction: str = "rol") -> _Wire:
+        out = _Wire(self._mask(label))
+        self.wires.append(out)
+        if direction == "rol":
+            req = [out.mask[(j + amount) % self.bits] for j in range(self.bits)]
+        else:
+            req = [out.mask[(j - amount) % self.bits] for j in range(self.bits)]
+        self._append_use(wire, req)
+        return out
+
+    def identity(self, wire: _Wire, label: str) -> _Wire:
+        out = _Wire(self._mask(label))
+        self.wires.append(out)
+        self._append_use(wire, out.mask)
+        return out
+
+    def xor(self, left: _Wire, right: Optional[_Wire], label: str) -> _Wire:
+        out = _Wire(self._mask(label))
+        self.wires.append(out)
+        self._append_use(left, out.mask)
+        if right is not None:
+            self._append_use(right, out.mask)
+        return out
+
+    def add(self, left: _Wire, right: _Wire, label: str) -> _Wire:
+        out = _Wire(self._mask(label))
+        self.wires.append(out)
+        ux = self._mask(f"{label}_ux")
+        uy = self._mask(f"{label}_uy")
+        left.uses.append(ux)
+        right.uses.append(uy)
+        prev = self.model.NewBoolVar(f"{label}_carry0")
+        self.model.Add(prev == 0)
+        for i in range(self.bits):
+            nxt = self.model.NewBoolVar(f"{label}_carry{i + 1}")
+            w = self.model.NewIntVar(0, 2000, f"{label}_w{i}")
+            self.model.AddAllowedAssignments(
+                [prev, ux[i], uy[i], out.mask[i], nxt, w], ADD_ROWS
+            )
+            self.terms.append(w)
+            prev = nxt
+        self.add_records.append({
+            "label": label, "a": ux, "b": uy, "c": out.mask,
+        })
+        return out
+
+    def terminal(self, wire: _Wire, label: str) -> List[Any]:
+        out = self._mask(label)
+        wire.uses.append(out)
+        return out
+
+    def finalize(self, input_wires: Sequence[_Wire], output_masks: Sequence[Sequence[Any]]) -> None:
+        for wire in self.wires:
+            for i in range(self.bits):
+                uses = [use[i] for use in wire.uses]
+                if not uses:
+                    self.model.Add(wire.mask[i] == 0)
+                elif len(uses) == 1:
+                    self.model.Add(wire.mask[i] == uses[0])
+                else:
+                    self.model.AddBoolXOr(uses + [wire.mask[i].Not()])
+        self.model.AddBoolOr([bit for wire in input_wires for bit in wire.mask])
+        self.model.AddBoolOr([bit for mask in output_masks for bit in mask])
+
+    def solve(self, timeout: float, workers: int = 8) -> Tuple[str, cp_model.CpSolver]:
+        if self.terms:
+            self.model.Minimize(sum(self.terms))
+        else:
+            self.model.Minimize(0)
+        solver = cp_model.CpSolver()
+        solver.parameters.max_time_in_seconds = float(timeout)
+        solver.parameters.num_search_workers = int(workers)
+        status = solver.Solve(self.model)
+        names = {
+            cp_model.OPTIMAL: "optimal",
+            cp_model.FEASIBLE: "feasible",
+            cp_model.INFEASIBLE: "infeasible",
+            cp_model.MODEL_INVALID: "invalid",
+            cp_model.UNKNOWN: "unknown",
+        }
+        return names.get(status, "unknown"), solver
+
+    def exact_correlation_log2(
+        self, solver: cp_model.CpSolver
+    ) -> Tuple[float, int, bool, List[Dict[str, Any]]]:
+        total = 0.0
+        ok = True
+        records = []
+        for rec in self.add_records:
+            a = _int_from_bits(solver, rec["a"])
+            b = _int_from_bits(solver, rec["b"])
+            c = _int_from_bits(solver, rec["c"])
+            corr = add_linear_corr(a, b, c, self.bits)
+            if corr == 0:
+                ok = False
+            else:
+                total += math.log2(abs(corr))
+            records.append({
+                "label": rec["label"],
+                "a_mask": f"{a:0{self.bits // 4}x}",
+                "b_mask": f"{b:0{self.bits // 4}x}",
+                "c_mask": f"{c:0{self.bits // 4}x}",
+                "correlation": corr,
+                "correlation_log2": None if corr == 0 else round(math.log2(abs(corr)), 6),
+            })
+        return total, len(records), ok, records
+
+
+# ---------------------------------------------------------------------------
+# Alzette
+# ---------------------------------------------------------------------------
+ALZETTE_ROUNDS = ((31, 24), (17, 17), (0, 31), (24, 16))
+
+
+def _verify_alzette(
+    rounds: int,
+    round_state_masks: List[List[int]],
+    output_masks: List[int],
+    adds: List[Dict[str, int]],
+) -> Tuple[bool, float]:
+    """Verify linear mask propagation and addition correlations for Alzette.
+
+    State masks are [x_mask, y_mask] at the start of each round; ``adds``
+    stores per-round A (x operand), B (ror(y) operand), C (x+y result).  The
+    y_new mask is the y_mask of the next round (or output_masks[1] for the
+    last round).
+    """
+    total = 0.0
+    ok = True
+    for r in range(rounds):
+        x_mask, y_mask = round_state_masks[r]
+        a, b, c = adds[r]["a"], adds[r]["b"], adds[r]["c"]
+        y_new = round_state_masks[r + 1][1] if r + 1 < rounds else output_masks[1]
+        ry, rx = ALZETTE_ROUNDS[r]
+        # x before round is only used in this addition for r=0; for r>0 the
+        # wire is the previous x_add and its uses are split between the
+        # previous y_new XOR (pull_ror) and this addition operand A_r.
+        if r == 0:
+            if x_mask != a:
+                ok = False
+        else:
+            prev_c = adds[r - 1]["c"]
+            if x_mask != prev_c:
+                ok = False
+        # y_new = y_old ^ ror(x_add, rx): the x_add use is pull_ror(y_new);
+        # the remaining x_add use is next round's addition operand (or the
+        # terminal output mask on the last round).
+        next_x_use = adds[r + 1]["a"] if r + 1 < rounds else output_masks[0]
+        req_xadd = pull_ror(y_new, rx, 32)
+        if (req_xadd ^ next_x_use) != c:
+            ok = False
+        # y_old total mask = (mask on ror(y_old,ry)) pulled back XOR y_new use.
+        if (pull_ror(b, ry, 32) ^ y_new) != y_mask:
+            ok = False
+        corr = add_linear_corr(a, b, c, 32)
+        if corr == 0:
+            ok = False
+        else:
+            total += math.log2(abs(corr))
+    return ok, total
+
+
+def alzette_search(rounds: int = 4, timeout: float = 120.0,
+                   workers: int = 8) -> ArxLinearResult:
+    t0 = time.time()
+    rounds = max(1, min(int(rounds), 4))
+    trail = LinearTrail(32)
+    x = trail.new_input("x")
+    y = trail.new_input("y")
+    inputs = [x, y]
+    entries = []
+    for r in range(rounds):
+        x_before, y_before = x, y
+        ry, rx = ALZETTE_ROUNDS[r]
+        y_rot = trail.rot(y, ry, f"r{r}_yrot", "ror")
+        x_add = trail.add(x, y_rot, f"r{r}_xadd")
+        y_rot_x = trail.rot(x_add, rx, f"r{r}_xrot", "ror")
+        y_new = trail.xor(y, y_rot_x, f"r{r}_ynew")
+        entries.append({
+            "round": r + 1,
+            "x_before": x_before, "y_before": y_before,
+            "x_add": x_add, "y_new": y_new,
+            "add_record": trail.add_records[-1],
+        })
+        x, y = x_add, y_new
+    out_x = trail.terminal(x, "out_x")
+    out_y = trail.terminal(y, "out_y")
+    trail.finalize(inputs, [out_x, out_y])
+    status, solver = trail.solve(timeout=timeout, workers=workers)
+    if status not in ("optimal", "feasible"):
+        return ArxLinearResult(
+            cipher="alzette", rounds=rounds, status=status,
+            correlation_log2=0.0, input_mask="", output_mask="",
+            trail=[], seconds=time.time() - t0, verified=False,
+            verification={"ok": False, "reason": status},
+            model_boundary="first N rounds of the 4-round Alzette ARX box",
+            message="no linear trail found",
+        )
+    logp, _, corr_ok, add_records = trail.exact_correlation_log2(solver)
+    output_masks = [_int_from_bits(solver, out_x), _int_from_bits(solver, out_y)]
+    input_masks = [_int_from_bits(solver, inputs[0].mask), _int_from_bits(solver, inputs[1].mask)]
+    round_states = []
+    adds = []
+    per_round = []
+    for entry in entries:
+        round_states.append([
+            _int_from_bits(solver, entry["x_before"].mask),
+            _int_from_bits(solver, entry["y_before"].mask),
+        ])
+        rec = entry["add_record"]
+        add = {
+            "a": _int_from_bits(solver, rec["a"]),
+            "b": _int_from_bits(solver, rec["b"]),
+            "c": _int_from_bits(solver, rec["c"]),
+        }
+        adds.append(add)
+        per_round.append({
+            "round": entry["round"],
+            "x_mask": f"{round_states[-1][0]:08x}",
+            "y_mask": f"{round_states[-1][1]:08x}",
+            "x_add_mask": f"{add['c']:08x}",
+            "y_new_mask": f"{_int_from_bits(solver, entry['y_new'].mask):08x}",
+        })
+    ok, vtotal = _verify_alzette(rounds, round_states, output_masks, adds)
+    verification = {
+        "ok": bool(ok and corr_ok and abs(vtotal - logp) < 1e-6),
+        "correlation_log2": round(vtotal, 6),
+        "rounds": rounds,
+        "additions": add_records,
+    }
+    return ArxLinearResult(
+        cipher="alzette", rounds=rounds, status=status,
+        correlation_log2=logp,
+        input_mask=f"{input_masks[0]:08x}{input_masks[1]:08x}",
+        output_mask=f"{output_masks[0]:08x}{output_masks[1]:08x}",
+        trail=per_round, seconds=time.time() - t0,
+        active=len(add_records),
+        verified=verification["ok"],
+        verification=verification,
+        model_boundary="first N rounds of the 4-round Alzette ARX box; characteristic linear trail",
+        message="exact addition linear-correlation carry automaton; correlation recomputed from selected masks",
+    )
+
+
+# ---------------------------------------------------------------------------
+# CHAM
+# ---------------------------------------------------------------------------
+def _verify_cham(
+    rounds: int,
+    state_masks: List[List[int]],
+    output_masks: List[int],
+    adds: List[Dict[str, int]],
+    rot_in: List[int],
+    rot_out: List[int],
+) -> Tuple[bool, float]:
+    total = 0.0
+    ok = True
+    for r in range(rounds):
+        s = state_masks[r]
+        a, b, c = adds[r]["a"], adds[r]["b"], adds[r]["c"]
+        new_mask = state_masks[r + 1][3] if r + 1 < rounds else output_masks[3]
+        # x0 at this round may also be used by the previous round's shifted
+        # x1; relation across rounds is checked through the x1 equation below.
+        if c != pull_rol(new_mask, rot_out[r], 32):
+            ok = False
+        if r == 0:
+            if s[0] != a:
+                ok = False
+        else:
+            prev = adds[r - 1]
+            if s[0] != (pull_rol(prev["b"], rot_in[r - 1], 32) ^ a):
+                ok = False
+        next_use = adds[r + 1]["a"] if r + 1 < rounds else output_masks[0]
+        if s[1] != (pull_rol(b, rot_in[r], 32) ^ next_use):
+            ok = False
+        corr = add_linear_corr(a, b, c, 32)
+        if corr == 0:
+            ok = False
+        else:
+            total += math.log2(abs(corr))
+    # Final shift slots: x2 and x3 are not consumed by the last round's ops.
+    last = state_masks[rounds - 1]
+    if last[2] != output_masks[1] or last[3] != output_masks[2]:
+        ok = False
+    return ok, total
+
+
+def cham_search(rounds: int = 2, timeout: float = 120.0,
+                workers: int = 8) -> ArxLinearResult:
+    t0 = time.time()
+    rounds = max(1, min(int(rounds), 12))
+    trail = LinearTrail(32)
+    state = [trail.new_input(f"x{i}") for i in range(4)]
+    inputs = list(state)
+    entries = []
+    rot_in: List[int] = []
+    rot_out: List[int] = []
+    for r in range(rounds):
+        before = list(state)
+        r_in = 1 if r % 2 == 0 else 8
+        r_out = 8 if r % 2 == 0 else 1
+        rot_in.append(r_in)
+        rot_out.append(r_out)
+        x1_rot = trail.rot(state[1], r_in, f"r{r}_x1rot", "rol")
+        t = trail.add(state[0], x1_rot, f"r{r}_add")
+        new = trail.rot(t, r_out, f"r{r}_new", "rol")
+        entries.append({
+            "round": r + 1,
+            "state": before,
+            "t": t,
+            "new": new,
+            "add_record": trail.add_records[-1],
+        })
+        state = [state[1], state[2], state[3], new]
+    out_masks = [trail.terminal(wire, f"out{i}") for i, wire in enumerate(state)]
+    trail.finalize(inputs, out_masks)
+    status, solver = trail.solve(timeout=timeout, workers=workers)
+    if status not in ("optimal", "feasible"):
+        return ArxLinearResult(
+            cipher="cham", rounds=rounds, status=status,
+            correlation_log2=0.0, input_mask="", output_mask="",
+            trail=[], seconds=time.time() - t0, verified=False,
+            verification={"ok": False, "reason": status},
+            model_boundary="first N CHAM-128/128 rounds; characteristic linear trail",
+            message="no linear trail found",
+        )
+    logp, _, corr_ok, add_records = trail.exact_correlation_log2(solver)
+    input_masks = [_int_from_bits(solver, wire.mask) for wire in inputs]
+    output_masks_int = [_int_from_bits(solver, mask) for mask in out_masks]
+    state_masks = []
+    adds = []
+    per_round = []
+    for entry in entries:
+        state_masks.append([_int_from_bits(solver, wire.mask) for wire in entry["state"]])
+        rec = entry["add_record"]
+        add = {
+            "a": _int_from_bits(solver, rec["a"]),
+            "b": _int_from_bits(solver, rec["b"]),
+            "c": _int_from_bits(solver, rec["c"]),
+        }
+        adds.append(add)
+        per_round.append({
+            "round": entry["round"],
+            "state_mask": "".join(f"{m:08x}" for m in state_masks[-1]),
+            "new_mask": f"{_int_from_bits(solver, entry['new'].mask):08x}",
+        })
+    ok, vtotal = _verify_cham(rounds, state_masks, output_masks_int, adds, rot_in, rot_out)
+    verification = {
+        "ok": bool(ok and corr_ok and abs(vtotal - logp) < 1e-6),
+        "correlation_log2": round(vtotal, 6),
+        "rounds": rounds,
+        "additions": add_records,
+    }
+    return ArxLinearResult(
+        cipher="cham", rounds=rounds, status=status,
+        correlation_log2=logp,
+        input_mask="".join(f"{m:08x}" for m in input_masks),
+        output_mask="".join(f"{m:08x}" for m in output_masks_int),
+        trail=per_round, seconds=time.time() - t0,
+        active=len(add_records),
+        verified=verification["ok"],
+        verification=verification,
+        model_boundary="first N CHAM-128/128 rounds; characteristic linear trail",
+        message="exact addition linear-correlation carry automaton; correlation recomputed from selected masks",
+    )

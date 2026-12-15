@@ -77,6 +77,15 @@ def test_sha3_spec_and_linear_layer():
         assert sha3_trail.linear(a ^ b) == (sha3_trail.linear(a) ^ sha3_trail.linear(b))
 
 
+def test_arx_linear_models_for_alzette_and_cham():
+    alzette = run_search("alzette", "linear", 4, timeout=60)
+    assert alzette["verified"] is True
+    assert alzette["correlation_log2"] < 0
+    cham = run_search("cham", "linear", 12, timeout=60)
+    assert cham["verified"] is True
+    assert cham["correlation_log2"] < 0
+
+
 def test_aes_linear_wide_trail_bound():
     data = run_search("aes", "linear", 4, timeout=30)
     assert data["method"] == "linear"

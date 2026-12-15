@@ -281,6 +281,14 @@ CAPABILITIES: List[Dict[str, Any]] = [
         "direct_pilot": True,
     },
     {
+        "cipher": "alzette", "method": "linear", "engine": "cpsat-arx-linear",
+        "kind": "linear-characteristic", "fixed_endpoints": False,
+        "verifier": "arx_linear.alzette_search", "status": "implemented",
+        "scope": "component",
+        "model_boundary": "first N of 4 Alzette ARX-box rounds; characteristic linear trail",
+        "direct_pilot": True,
+    },
+    {
         "cipher": "xoodoo", "method": "differential", "engine": "cpsat",
         "kind": "characteristic", "fixed_endpoints": True,
         "verifier": "xoodoo_trail.verify_trail", "status": "implemented",
@@ -472,6 +480,14 @@ CAPABILITIES: List[Dict[str, Any]] = [
         "cipher": "cham", "method": "differential", "engine": "arx-dp-beam",
         "kind": "characteristic", "fixed_endpoints": False,
         "verifier": "arx_ciphers.verify_cham_trail", "status": "implemented-heuristic",
+        "direct_pilot": True,
+    },
+    {
+        "cipher": "cham", "method": "linear", "engine": "cpsat-arx-linear",
+        "kind": "linear-characteristic", "fixed_endpoints": False,
+        "verifier": "arx_linear.cham_search", "status": "implemented",
+        "scope": "reduced-round",
+        "model_boundary": "first N CHAM-128/128 rounds; characteristic linear trail",
         "direct_pilot": True,
     },
     {
