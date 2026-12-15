@@ -521,6 +521,18 @@ CAPABILITIES: List[Dict[str, Any]] = [
         "direct_pilot": False,
     },
     {
+        "cipher": "sha256", "method": "hash-differential", "engine": "hashlib-sampling",
+        "kind": "hash-differential-empirical", "fixed_endpoints": False,
+        "verifier": "hash_diff.sample_hash_differential", "status": "implemented-empirical",
+        "direct_pilot": False,
+    },
+    {
+        "cipher": "sha512", "method": "hash-differential", "engine": "hashlib-sampling",
+        "kind": "hash-differential-empirical", "fixed_endpoints": False,
+        "verifier": "hash_diff.sample_hash_differential", "status": "implemented-empirical",
+        "direct_pilot": False,
+    },
+    {
         "cipher": "sha1", "method": "message-modification", "engine": "python-sha1-trace",
         "kind": "message-modification", "fixed_endpoints": True,
         "verifier": "hash_diff.modify_sha1_word", "status": "implemented",
@@ -559,22 +571,31 @@ CAPABILITIES: List[Dict[str, Any]] = [
 ]
 
 
-def _all_cipher_slugs() -> List[str]:
-    """Return every cipher/permutation slug present in the YAML KB."""
+def _all_cipher_meta() -> Dict[str, Dict[str, Any]]:
+    """Return slug -> {family, structure} from the YAML cipher KB."""
     from .config import KB_DIR
 
     import yaml
 
-    slugs = []
+    out: Dict[str, Dict[str, Any]] = {}
     for path in sorted((KB_DIR / "ciphers").glob("*.yaml")):
         try:
             doc = yaml.safe_load(path.read_text(encoding="utf-8")) or {}
         except Exception:
             continue
-        slug = str((doc.get("cipher") or {}).get("slug") or "").strip()
+        row = doc.get("cipher") or {}
+        slug = str(row.get("slug") or "").strip()
         if slug:
-            slugs.append(slug)
-    return slugs
+            out[slug] = {
+                "family": str(row.get("family") or ""),
+                "structure": str(row.get("structure") or ""),
+            }
+    return out
+
+
+def _all_cipher_slugs() -> List[str]:
+    """Return every cipher/permutation slug present in the YAML KB."""
+    return list(_all_cipher_meta().keys())
 
 
 # Every cipher can at least run the reference-vector check and the structural
@@ -638,6 +659,35 @@ for _slug in _all_cipher_slugs():
         "verifier": "empirical.sample", "status": "implemented-empirical",
         "direct_pilot": False,
     })
+
+# Generic method-family planners fill the remaining target families with an
+# explicit planning layer (status=implemented-planner, kind=method-plan).  They
+# are not characteristic searches or proofs and are reported separately.
+from .coverage_targets import required_targets as _required_targets
+
+_meta = _all_cipher_meta()
+_covered: Dict[str, set] = {}
+for _row in CAPABILITIES:
+    if not str(_row.get("status", "")).startswith("implemented"):
+        continue
+    if _row.get("method") in ("sample", "vector-verify", "component-check"):
+        continue
+    _covered.setdefault(str(_row["cipher"]), set()).add(str(_row["method"]))
+for _slug in _all_cipher_slugs():
+    _info = _meta.get(_slug, {})
+    _req = _required_targets(_slug, _info.get("family"), _info.get("structure"))
+    for _target, _variants in _req.items():
+        if any(v in _covered.get(_slug, set()) for v in _variants):
+            continue
+        _method = _variants[0]
+        CAPABILITIES.append({
+            "cipher": _slug, "method": _method, "engine": "method-planner",
+            "kind": "method-plan", "fixed_endpoints": False,
+            "verifier": "method_plans.plan", "status": "implemented-planner",
+            "model_boundary": "generic planning layer only; no cipher-specific characteristic/proof",
+            "direct_pilot": False,
+        })
+        _covered.setdefault(_slug, set()).add(_method)
 
 
 def matrix() -> List[Dict[str, Any]]:

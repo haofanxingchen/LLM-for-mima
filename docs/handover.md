@@ -36,7 +36,7 @@ memory: 111 active / 0 retired（result/lesson/decision）
 experiments: 111（43 vector-verify baseline + 68 结构模型/复现/计划实验；每个实验均有 runs/results；43/43 算法有非 baseline 实验）
 plans: 10/10 done（CLEFIA/Camellia/Gimli/TEA + ALZETTE/SHA3/XOODOO/AES/ASCON/CHAM linear 计划全部完成）
 platform: analysis 43/43（结构 43 + 经验 0）；attack-cost 已接；记录一致性 189/189 无算术异常
-gap flags: method_gap 40 / baseline_only 0 / reduced_round_boundary 25 / platform_behind_benchmark 8
+gap flags: reduced_round_boundary 43（唯一剩余 flag，属模型边界而非能力缺失；method_gap/baseline_only/platform_behind_benchmark 均为 0）
 scorecard: 92.31/100（KB / 证据 / 广度 / LLM 核心；广度含 baseline）
 agent-eval: all 13/13（offline 8/8 + live 4/4 + blind 1/1；DeepSeek deepseek-chat，2026-12-11）
 agent-ablation: 10 任务 × 3 次：baseline 22/30、dump 21/30、pack 27/30、pack+memory 27/30、pack+memory+contract 30/30

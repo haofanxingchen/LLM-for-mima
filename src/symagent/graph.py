@@ -697,9 +697,10 @@ def gaps(conn: sqlite3.Connection, cipher: Optional[str] = None) -> Dict[str, An
     for row in capabilities.matrix():
         capability_map[row["cipher"]].append(row)
     try:
-        from .platform_audit import TARGET_METHODS
+        from .coverage_targets import required_targets
     except Exception:  # pragma: no cover - defensive for partial installs
-        TARGET_METHODS = {}
+        def required_targets(slug, family=None, structure=None):
+            return {}
 
     standard_counts: Dict[str, int] = {}
     for row in cipher_rows:
@@ -784,8 +785,9 @@ def gaps(conn: sqlite3.Connection, cipher: Optional[str] = None) -> Dict[str, An
             flags.append({"id": "no_capability", "weight": 2, "message": "没有可执行的搜索/验证能力"})
 
         implemented_methods = {str(c.get("method") or "") for c in implemented}
+        required = required_targets(slug, row.get("family"), row.get("structure"))
         missing_methods = [
-            target for target, variants in TARGET_METHODS.items()
+            target for target, variants in required.items()
             if not any(variant in implemented_methods for variant in variants)
         ]
         baseline_methods = {"vector-verify", "component-check"}

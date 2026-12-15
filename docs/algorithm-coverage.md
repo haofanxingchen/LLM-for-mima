@@ -358,6 +358,7 @@ symagent platform-gaps --out docs/platform-gaps.md
 - 所有新模型都是**特征/下界搜索**，不是密钥恢复，也不是完整 differential/hull 概率。
 - `verified` 表示平台独立复核了结构、DDT/LAT 和线性层，不等于复现了论文中的完整攻击。
 - AES 只覆盖 active-byte 下界；完整 8-bit DDT 特征搜索仍未实现。
-- 43/43 现在都有结构模型，但其中 14 个是**reduced-round 或 component 模型**，不是完整 cipher 概率模型：SHA-3（1 轮）、Grain（16/256 拍）、Trivium（70/1152 拍）、ZUC（单次 F）、ChaCha/Salsa（单 quarter-round）、BELT（首轮）等；具体边界见每节和结果的 `model_boundary`。
+- 43/43 现在都有结构模型，但其中多个是**reduced-round 或 component 模型**，不是完整 cipher 概率模型：SHA-3（1 轮）、Grain（16/256 拍）、Trivium（70/1152 拍）、ZUC（单次 F）、ChaCha/Salsa（单 quarter-round）、BELT（首轮）、Alzette（4 轮 ARX box）等；具体边界见每节和结果的 `model_boundary`。当前能力 scope 计数为完整/未标注 24 + reduced-round 15 + component 4。
+- 方法族覆盖为 **family-aware**：块/AEAD/流密码按 7 个方法族检查；置换/component 不要求 key-recovery；Merkle-Damgård Hash 检查 `hash-differential/message-modification`。没有专用特征/证明模型的算法族由 `analysis/method_plans.py` 的 **generic method-planner** 补齐（`kind=method-plan`、`status=implemented-planner`），审计会单独报告 `planner_ciphers=38`；规划层不冒充已验证 trail/证明，真实模型仍以非方法的专用模块为准。
 - 当前 Hash 做到全摘要差分采样与 MD5/SHA-1/SHA-256 单步消息修改；SM3 的 compression-level 修改仍未实现。
 - division property 目前只支持 bit permutation 线性层（PRESENT/GIFT/RECTANGLE）；SKINNY/LED/MIDORI 的 XOR/MDS 层需要通用 BDP 编码。

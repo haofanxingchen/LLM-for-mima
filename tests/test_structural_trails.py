@@ -77,6 +77,15 @@ def test_sha3_spec_and_linear_layer():
         assert sha3_trail.linear(a ^ b) == (sha3_trail.linear(a) ^ sha3_trail.linear(b))
 
 
+def test_generic_method_planner_fallback_is_labeled():
+    data = run_search("sm4", "linear", 4, timeout=20)
+    assert data["method"] == "linear"
+    assert data["kind"] == "method-plan"
+    assert data["status"] == "heuristic"
+    assert data["verified"] is False
+    assert data["verification"]["level"] == "planning-only"
+
+
 def test_arx_linear_models_for_alzette_and_cham():
     alzette = run_search("alzette", "linear", 4, timeout=60)
     assert alzette["verified"] is True

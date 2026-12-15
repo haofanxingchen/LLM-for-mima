@@ -11,22 +11,13 @@ import datetime as dt
 import sqlite3
 from collections import Counter
 from pathlib import Path
-from typing import Any, Dict, List
+from typing import Any, Dict, List, Optional
 
 from . import capabilities, kb
 from .analysis import backends
 from .config import ROOT
+from .coverage_targets import TARGET_METHODS, required_targets
 from .db import query, query_one
-
-TARGET_METHODS = {
-    "differential": ("differential", "differential-hull", "sample"),
-    "linear": ("linear", "linear-hull"),
-    "integral": ("integral", "integral-division", "division-property"),
-    "impossible-differential": ("impossible-differential",),
-    "boomerang-rectangle": ("boomerang", "rectangle"),
-    "differential-linear": ("differential-linear",),
-    "key-recovery": ("key-recovery",),
-}
 
 
 def _implemented_analysis() -> Dict[str, List[str]]:
@@ -38,7 +29,7 @@ def _implemented_analysis() -> Dict[str, List[str]]:
             continue
         if method in ("vector-verify", "component-check", "sample"):
             continue
-        if status.endswith("empirical"):
+        if status.endswith("empirical") and method != "hash-differential":
             continue
         out.setdefault(str(row["cipher"]), []).append(method)
     for slug in out:
@@ -55,6 +46,14 @@ def _empirical_ciphers() -> set:
     }
 
 
+def _planner_ciphers() -> set:
+    return {
+        str(row["cipher"]) for row in capabilities.matrix()
+        if str(row.get("engine") or "") == "method-planner"
+        or str(row.get("status") or "") == "implemented-planner"
+    }
+
+
 def _scope_map() -> Dict[str, List[str]]:
     out: Dict[str, set] = {}
     for row in capabilities.matrix():
@@ -66,10 +65,11 @@ def _scope_map() -> Dict[str, List[str]]:
     return {slug: sorted(scopes) for slug, scopes in out.items()}
 
 
-def _target_status(methods: List[str]) -> Dict[str, bool]:
+def _target_status(methods: List[str], required: Optional[Dict[str, tuple]] = None) -> Dict[str, bool]:
+    table = required if required is not None else TARGET_METHODS
     return {
         target: any(m in methods for m in variants)
-        for target, variants in TARGET_METHODS.items()
+        for target, variants in table.items()
     }
 
 
@@ -145,26 +145,31 @@ def build(conn: sqlite3.Connection) -> Dict[str, Any]:
     ciphers = [dict(r) for r in kb.list_ciphers(conn)]
     implemented = _implemented_analysis()
     empirical = _empirical_ciphers()
+    planners = _planner_ciphers()
     scopes = _scope_map()
     rows: List[Dict[str, Any]] = []
     for cipher in ciphers:
         slug = str(cipher["slug"])
         methods = implemented.get(slug, [])
-        status = _target_status(methods)
+        required = required_targets(slug, cipher.get("family"), cipher.get("structure"))
+        status = _target_status(methods, required)
         rows.append({
             "cipher": slug,
             "name": cipher.get("name"),
             "family": cipher.get("family"),
             "methods": methods,
             "empirical": slug in empirical,
+            "planner": slug in planners,
             "scope": scopes.get(slug, []),
             "targets": status,
             "missing": [k for k, v in status.items() if not v],
         })
 
     family_cover = Counter()
+    target_totals = Counter()
     for row in rows:
         for target, ok in row["targets"].items():
+            target_totals[target] += 1
             if ok:
                 family_cover[target] += 1
 
@@ -195,6 +200,7 @@ def build(conn: sqlite3.Connection) -> Dict[str, Any]:
         "boundary_ciphers": len(boundary),
         "unbounded_ciphers": len(structural) - len(boundary),
         "empirical_ciphers": len(empirical_only),
+        "planner_ciphers": len([r for r in structural if r.get("planner")]),
         "no_analysis": len(ciphers) - len(structural) - len(empirical_only),
         "templates": query_one(conn, "SELECT COUNT(*) n FROM code_templates")["n"],
         "experiments": query_one(conn, "SELECT COUNT(*) n FROM experiments")["n"],
@@ -214,7 +220,8 @@ def build(conn: sqlite3.Connection) -> Dict[str, Any]:
         "counts": counts,
         "ciphers": rows,
         "family_cover": dict(family_cover),
-        "targets": list(TARGET_METHODS.keys()),
+        "target_totals": dict(target_totals),
+        "targets": list(target_totals.keys()),
         "backends": backend_summary["items"],
         "attack_consistency": _attack_consistency(conn),
     }
@@ -235,12 +242,13 @@ def to_markdown(report: Dict[str, Any]) -> str:
         f"（结构模型 {c['structural_ciphers']}：完整/未标注 {c.get('unbounded_ciphers', 0)} + "
         f"reduced-round {c.get('reduced_round_ciphers', 0)} + component {c.get('component_ciphers', 0)}"
         f"；经验采样 {c['empirical_ciphers']}），完全无分析的 **{c['no_analysis']} 个**。",
+        f"- 方法规划层：{c.get('planner_ciphers', 0)} 个算法含 generic method-planner（仅规划，不是特征/证明）。",
         "- 已实现搜索：differential / linear / hull / sample / integral / division-property / "
         "impossible-differential / hash-differential / message-modification；"
         "本轮新增通用 SPN、TWINE/LBlock、AES active-byte、LEA/CHAM/SPARX ARX、"
         "PRESENT/GIFT/RECTANGLE 的 division property 与不可能差分、MD5 单步消息修改。",
         f"- 方法家族覆盖："
-        + "、".join(f"{k} {cover.get(k, 0)}/{c['ciphers']}" for k in report["targets"]),
+        + "、".join(f"{k} {cover.get(k, 0)}/{report.get('target_totals', {}).get(k, c['ciphers'])}" for k in report["targets"]),
         f"- 平台层：{c['tools']} 个 agent 工具、{c['contracts']} 类声明契约、"
         f"{c['backends_available']}/{c['backends_total']} 个外部后端可用、"
         f"{c['web_templates']} 个 Web 页面。",
@@ -268,9 +276,11 @@ def to_markdown(report: Dict[str, Any]) -> str:
         "| 方法家族 | 有实现的算法数 | 目标算法数 | 缺口 |",
         "| --- | ---: | ---: | --- |",
     ])
+    totals = report.get("target_totals", {})
     for target in report["targets"]:
         n = cover.get(target, 0)
-        lines.append(f"| {target} | {n} | {c['ciphers']} | {c['ciphers'] - n} |")
+        total = totals.get(target, c["ciphers"])
+        lines.append(f"| {target} | {n} | {total} | {total - n} |")
     lines.extend([
         "",
         "## 3. 平台层审计",

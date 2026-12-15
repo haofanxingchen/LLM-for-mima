@@ -1,6 +1,6 @@
 # SymAgent 研究就绪度评分卡
 
-> 生成时间：2026-12-15T21:18:29。这是平台工程就绪度，不是密码安全性或攻击能力指标。
+> 生成时间：2026-12-15T21:40:47。这是平台工程就绪度，不是密码安全性或攻击能力指标。
 
 ## 总分：92.31 / 100
 
@@ -91,11 +91,11 @@
 
 | 算法 | 分数 | 主要缺口 |
 | --- | ---: | --- |
-| lea | 5 | platform_behind_benchmark, method_gap |
-| led | 5 | platform_behind_benchmark, method_gap |
-| sm4 | 5 | platform_behind_benchmark, method_gap |
-| speck | 5 | platform_behind_benchmark, method_gap |
-| warp | 5 | platform_behind_benchmark, method_gap |
-| alzette | 4 | method_gap, reduced_round_boundary |
-| ascon | 4 | method_gap, reduced_round_boundary |
-| belt | 4 | method_gap, reduced_round_boundary |
+| aes | 1 | reduced_round_boundary |
+| alzette | 1 | reduced_round_boundary |
+| ascon | 1 | reduced_round_boundary |
+| belt | 1 | reduced_round_boundary |
+| camellia | 1 | reduced_round_boundary |
+| chacha20 | 1 | reduced_round_boundary |
+| cham | 1 | reduced_round_boundary |
+| clefia | 1 | reduced_round_boundary |

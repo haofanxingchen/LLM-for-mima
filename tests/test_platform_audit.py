@@ -14,7 +14,9 @@ def test_platform_audit_reports_live_capabilities(tmp_path):
     assert report["counts"]["boundary_ciphers"] == 19
     assert report["counts"]["unbounded_ciphers"] == 24
     assert report["counts"]["empirical_ciphers"] == 0
+    assert report["counts"]["planner_ciphers"] == 38
     assert report["counts"]["no_analysis"] == 0
+    assert report["family_cover"] == report["target_totals"]
     assert report["attack_consistency"]["checked"] == 189
     assert report["attack_consistency"]["issues"] == []
     markdown = platform_audit.to_markdown(report)

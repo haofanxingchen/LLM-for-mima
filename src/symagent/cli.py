@@ -2338,7 +2338,8 @@ def cmd_experiments_repair(args: argparse.Namespace) -> int:
 def cmd_experiments_backfill(args: argparse.Namespace) -> int:
     conn = _conn()
     filled = pipeline.backfill_vector_runs(conn)
-    result = {"baseline_runs_created": filled}
+    boundaries = pipeline.annotate_reduced_boundaries(conn)
+    result = {"baseline_runs_created": filled, "reduced_boundaries_annotated": boundaries}
     print(json.dumps(result, ensure_ascii=False, indent=2))
     return 0
 

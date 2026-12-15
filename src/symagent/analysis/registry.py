@@ -567,6 +567,24 @@ def run_search(cipher: str, method: str, rounds: int, objective: str = "weight",
         data["method"] = "linear"
         return data
 
+    if method == "hash-differential":
+        from . import hash_diff
+
+        if cipher not in ("md5", "sha1", "sha256", "sha512", "sm3"):
+            raise NotImplementedError(f"no hash-differential model for {cipher}")
+        block_len = 128 if cipher == "sha512" else 64
+        message = bytes(block_len)
+        diff = bytes([1]) + bytes(block_len - 1)
+        data = hash_diff.sample_hash_differential(
+            cipher, message, diff,
+            samples=int(kwargs.pop("samples", 100)),
+            seed=int(kwargs.pop("seed", 0)),
+        ).as_dict()
+        data["cipher"] = cipher
+        data["method"] = "hash-differential"
+        data["status"] = "empirical"
+        return data
+
     if method == "message-modification":
         from . import hash_diff
 
@@ -1295,6 +1313,13 @@ def run_search(cipher: str, method: str, rounds: int, objective: str = "weight",
         data["verification"] = verification
         data["verified"] = bool(verification.get("ok"))
         return data
+    if method in {
+        "linear", "integral", "impossible-differential", "boomerang",
+        "rectangle", "differential-linear", "key-recovery", "hash-differential",
+    }:
+        from . import method_plans
+
+        return method_plans.plan(cipher, method, rounds=rounds, **kwargs)
     raise NotImplementedError(
         f"search '{method}' for '{cipher}' is not implemented yet; "
         f"see `symagent methods` for the current matrix"

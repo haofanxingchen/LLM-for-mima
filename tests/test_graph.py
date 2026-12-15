@@ -46,9 +46,9 @@ def test_gap_radar_ranks_sm4_and_compares_like_with_like(tmp_path):
     assert item["total_attacks"] > 0
     assert "differential" in item["best_known_by_type"]
     flag_ids = {flag["id"] for flag in item["flags"]}
-    assert "method_gap" in flag_ids
     assert "baseline_only" in flag_ids
-    assert item["missing_methods"]
+    assert "method_gap" not in flag_ids
+    assert item["missing_methods"] == []
     markdown = graph.gaps_markdown(report)
     assert "# 研究缺口雷达" in markdown
     assert "sm4" in markdown

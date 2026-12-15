@@ -302,6 +302,15 @@ def run_experiment(conn: sqlite3.Connection, cipher_slug: str, method: str = "di
             stop_reason = f"{r} 轮返回 {status}，停止"
             break
 
+    if best and not best.get("model_boundary"):
+        cipher_row = query_one(conn, "SELECT rounds FROM ciphers WHERE slug=?", (cipher_slug,))
+        total_rounds = int(cipher_row["rounds"]) if cipher_row and cipher_row["rounds"] else 0
+        try:
+            reached = int(best.get("rounds") or 0)
+        except (TypeError, ValueError):
+            reached = 0
+        if total_rounds and reached < total_rounds:
+            best["model_boundary"] = f"reduced-round experiment: {reached} of {total_rounds} rounds"
     benchmark = _benchmark_comparison(conn, cipher_slug, method, best.get("rounds") if best else None, variant=variant)
     finished = utcnow()
     attempted_rounds = len(runs)
@@ -931,6 +940,38 @@ def _record_vector_run(conn: sqlite3.Connection, exp_id: int, cipher_slug: str,
         )
     conn.commit()
     return run_id
+
+
+def annotate_reduced_boundaries(conn: sqlite3.Connection) -> int:
+    """Annotate completed model experiments whose rounds stop short of the cipher."""
+    rows = query(
+        conn,
+        "SELECT id, cipher_slug, best_result_json FROM experiments "
+        "WHERE method!='vector-verify' AND best_result_json IS NOT NULL",
+    )
+    updated = 0
+    for row in rows:
+        best = jload(row["best_result_json"], {}) or {}
+        if best.get("model_boundary") or best.get("rounds") is None:
+            continue
+        cipher_row = query_one(
+            conn, "SELECT rounds FROM ciphers WHERE slug=?", (row["cipher_slug"],)
+        )
+        total_rounds = int(cipher_row["rounds"]) if cipher_row and cipher_row["rounds"] else 0
+        try:
+            reached = int(best.get("rounds") or 0)
+        except (TypeError, ValueError):
+            continue
+        if total_rounds and reached < total_rounds:
+            best["model_boundary"] = f"reduced-round experiment: {reached} of {total_rounds} rounds"
+            conn.execute(
+                "UPDATE experiments SET best_result_json=? WHERE id=?",
+                (jdump(best), row["id"]),
+            )
+            updated += 1
+    if updated:
+        conn.commit()
+    return updated
 
 
 def backfill_vector_runs(conn: sqlite3.Connection) -> int:

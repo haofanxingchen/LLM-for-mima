@@ -653,8 +653,8 @@ def sample_hash_differential(algorithm: str, message: bytes, xor_diff: bytes,
 
     t0 = time.time()
     algorithm = algorithm.lower()
-    if algorithm not in ("md5", "sha1", "sm3"):
-        raise ValueError("hash sampler currently supports md5, sha1, sm3")
+    if algorithm not in ("md5", "sha1", "sha256", "sha512", "sm3"):
+        raise ValueError("hash sampler currently supports md5, sha1, sha256, sha512, sm3")
     if len(message) != len(xor_diff):
         raise ValueError("message and xor_diff must have the same length")
     rng = random.Random(seed)

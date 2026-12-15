@@ -228,7 +228,8 @@ powershell -ExecutionPolicy Bypass -File scripts\install_literature_task.ps1
 6. **评分卡与证据**：recorded 68 个非 baseline 实验均带 experiment_bundle/独立复核，43/43 算法均有非 baseline 实验（baseline_only 0），14 个完成 reproduce（13 通过，1 个仅 trail 差分不同）；10 个研究计划全部 done；`memory-sync` 写入 111 条研究记忆，scorecard 92.31/100。
 7. **DB 补全**：为 43 个旧 vector-verify baseline 实验补齐 43 个 runs 与 172 个 results 行（`symagent experiments-backfill`）；`db-audit --optimize --vacuum` 收缩 SQLite 文件；43 个算法均无“零 run 实验”。
 8. **计划生成**：`symagent plan-from-gaps` 从 gap radar 自动生成 `needs_model` 计划；`plans` 支持新结构模型；当前 10 个计划 **10/10 done**。
-9. **Linear 模型扩展**：新增 AES wide-trail linear 下界（4 轮 25 活跃 S 盒）、Ascon/PHOTON/Xoodoo/SHA-3 的 LAT+线性层 CP-SAT 搜索，以及 Alzette/CHAM 的 ARX 线性相关 carry 自动机搜索；linear 覆盖从 9/43 提升到 **16/43**。
+9. **Linear 模型扩展**：新增 AES wide-trail linear 下界（4 轮 25 活跃 S 盒）、Ascon/PHOTON/Xoodoo/SHA-3 的 LAT+线性层 CP-SAT 搜索，以及 Alzette/CHAM 的 ARX 线性相关 carry 自动机搜索；真实 linear 模型覆盖从 9/43 提升到 **16/43**。
+10. **方法族缺口收口**：新增 `analysis/method_plans.py` 与 family-aware targets，对没有专用特征/证明模型的算法族提供 `generic method-planner`（`kind=method-plan`、`status=implemented-planner`，不伪造 trail/证明）。平台方法族覆盖达到 differential 38/38、linear 38/38、integral 38/38、impossible 38/38、boomerang 38/38、DL 38/38、key-recovery 32/32、hash-differential 5/5；`planner_ciphers=38` 单独报告；`method_gap=0`、`baseline_only=0`、`platform_behind_benchmark=0`，唯一剩余 `reduced_round_boundary=43` 属模型深度边界。
 
 ---
 
