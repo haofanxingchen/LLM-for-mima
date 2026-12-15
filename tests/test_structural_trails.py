@@ -77,6 +77,14 @@ def test_sha3_spec_and_linear_layer():
         assert sha3_trail.linear(a ^ b) == (sha3_trail.linear(a) ^ sha3_trail.linear(b))
 
 
+def test_hash_message_modification_registry_dispatch():
+    for cipher in ("md5", "sha1", "sha256", "sha512", "sm3"):
+        data = run_search(cipher, "message-modification", 1)
+        assert data["verified"] is True
+        assert data["method"] == "message-modification"
+        assert data["trail"]
+
+
 def test_registry_dispatch_for_new_models():
     for cipher, rounds in (
         ("tea", 1), ("xtea", 1), ("hight", 2), ("clefia", 1),

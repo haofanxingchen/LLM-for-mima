@@ -523,6 +523,46 @@ def run_search(cipher: str, method: str, rounds: int, objective: str = "weight",
             seed=int(kwargs.pop("seed", 0)),
         ).as_dict()
 
+    if method == "message-modification":
+        from . import hash_diff
+
+        if cipher not in ("md5", "sha1", "sha256", "sha512", "sm3"):
+            raise NotImplementedError(f"no message-modification model for {cipher}")
+        block_len = 128 if cipher == "sha512" else 64
+        block = bytes(range(block_len))
+        step = int(kwargs.pop("step", 0))
+        target = kwargs.pop("target", 0x12345678)
+        if isinstance(target, str):
+            target = int(target, 16)
+        target = int(target)
+        if cipher == "md5":
+            res = hash_diff.modify_md5_word(block, step, target)
+        elif cipher == "sha1":
+            res = hash_diff.modify_sha1_word(block, step, target)
+        elif cipher == "sha256":
+            res = hash_diff.modify_sha256_word(block, step, target)
+        elif cipher == "sha512":
+            res = hash_diff.modify_sha512_word(block, step, target)
+        else:
+            res = hash_diff.modify_sm3_word(block, step, target)
+        ok = bool(res.get("ok"))
+        return {
+            "cipher": cipher,
+            "algorithm": cipher,
+            "method": "message-modification",
+            "kind": "single-step-message-modification",
+            "status": "optimal" if ok else "infeasible",
+            "rounds": 1,
+            "verified": ok,
+            "verification": {"ok": ok, "step": step, "target": target},
+            "trail": [{"round": 1, "step": step, "result": res}],
+            "probability_log2": None,
+            "input_diff": block.hex(),
+            "output_diff": str(res.get("word_value", res.get("block_hex", ""))),
+            "model_boundary": "single compression-function step; not a full collision attack",
+            "message": "single-step message-word modification verified by direct trace",
+        }
+
     if method == "differential" and cipher in {
         "tea", "xtea", "hight", "clefia", "camellia", "belt", "gimli",
         "sha3", "zuc", "chacha20", "salsa20", "grain-128", "grain-128aead",

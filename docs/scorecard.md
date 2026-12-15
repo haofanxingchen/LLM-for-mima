@@ -1,13 +1,13 @@
 # SymAgent 研究就绪度评分卡
 
-> 生成时间：2026-12-15T20:20:12。这是平台工程就绪度，不是密码安全性或攻击能力指标。
+> 生成时间：2026-12-15T20:39:14。这是平台工程就绪度，不是密码安全性或攻击能力指标。
 
-## 总分：93.7 / 100
+## 总分：92.45 / 100
 
 | 维度 | 权重 | 分数 |
 | --- | ---: | ---: |
 | kb | 40% | 100.0 |
-| evidence | 30% | 87.32 |
+| evidence | 30% | 83.16 |
 | breadth | 20% | 100.0 |
 | autonomy | 10% | 75.0 |
 
@@ -30,14 +30,14 @@
 
 | 指标 | 值 |
 | --- | ---: |
-| 实验总数 | 75 |
-| completed | 32 |
+| 实验总数 | 104 |
+| completed | 61 |
 | baseline completed（vector/component） | 43 |
-| 有 experiment_bundle | 32 |
-| 有独立复核 | 32 |
+| 有 experiment_bundle | 61 |
+| 有独立复核 | 61 |
 | 有复现检查 | 14 |
 | 复现通过 | 13 |
-| 契约 pass/warn | 32 |
+| 契约 pass/warn | 61 |
 | 契约 fail | 0 |
 | novelty 扫描 | 1 |
 | LLM 审稿 | 0 |
@@ -61,7 +61,7 @@
 | --- | ---: |
 | bundle_coverage | 100.0 |
 | verification_coverage | 100.0 |
-| reproduction_coverage | 43.75 |
+| reproduction_coverage | 22.95 |
 | reproduction_ok | 92.86 |
 | contract_pass | 100.0 |
 
@@ -83,6 +83,7 @@
 
 ## 建议
 
+- 复现覆盖低：对论文要引用的实验至少做一次 `experiment-reproduce`。
 - 还没有 llm_review 证据：对代表性实验跑一次 rubric 审稿。
 - 抽取候选为空：可用 `symagent kb-extract --engine heuristic` 走通流程。
 
@@ -90,11 +91,11 @@
 
 | 算法 | 分数 | 主要缺口 |
 | --- | ---: | --- |
-| alzette | 6 | method_gap, baseline_only, reduced_round_boundary |
-| xoodoo | 6 | method_gap, baseline_only, reduced_round_boundary |
-| aes | 5 | method_gap, baseline_only |
-| ascon | 5 | method_gap, baseline_only |
-| cham | 5 | method_gap, baseline_only |
-| craft | 5 | method_gap, baseline_only |
-| des | 5 | method_gap, baseline_only |
-| lblock | 5 | method_gap, baseline_only |
+| lea | 5 | platform_behind_benchmark, method_gap |
+| led | 5 | platform_behind_benchmark, method_gap |
+| sm4 | 5 | platform_behind_benchmark, method_gap |
+| speck | 5 | platform_behind_benchmark, method_gap |
+| warp | 5 | platform_behind_benchmark, method_gap |
+| alzette | 4 | method_gap, reduced_round_boundary |
+| belt | 4 | method_gap, reduced_round_boundary |
+| camellia | 4 | method_gap, reduced_round_boundary |

@@ -225,7 +225,7 @@ powershell -ExecutionPolicy Bypass -File scripts\install_literature_task.ps1
 3. **实验扫描允许跳过 infeasible 轮**：Grain 这类“1/3/8/11/16 拍可行、中间轮不可行”的模型现在能继续扫到更深轮数；已记录 Gimli/CLEFIA/Camellia/TEA/Grain/Trivium/ChaCha/ZUC 的结构模型实验与复现检查。
 4. **后端检测补齐 PyCryptoSAT**：`cryptominisat` 通过 Python `pycryptosat` 绑定识别为 implemented，外部后端可用数从 5/17 提升到 6/17。
 5. **知识库去重与近年 Hash 文献**：6 组重复论文用 `aliases.yaml` 合并（论文 308→302），新增 EUROCRYPT 2026 SHA-256 37-step collision（ePrint 2026/232）与 benchmark 记录；`coverage` 的“1.1-H Hash 模函数/差分”近年缺口清零。
-6. **评分卡与证据**：recorded 32 个非 baseline 实验均带 experiment_bundle/独立复核，14 个完成 reproduce（13 通过，1 个仅 trail 差分不同）；10 个研究计划（CLEFIA/Camellia/Gimli/TEA 4 个 done + 6 个 gap-radar `needs_model` proposed）；`memory-sync` 写入 75 条研究记忆，scorecard 从 62.5 提升到 93.7/100。
+6. **评分卡与证据**：recorded 61 个非 baseline 实验均带 experiment_bundle/独立复核，43/43 算法均有非 baseline 实验（baseline_only 0），14 个完成 reproduce（13 通过，1 个仅 trail 差分不同）；10 个研究计划（4 done + 6 proposed）；`memory-sync` 写入 104 条研究记忆，scorecard 92.45/100。
 7. **DB 补全**：为 43 个旧 vector-verify baseline 实验补齐 43 个 runs 与 172 个 results 行（`symagent experiments-backfill`）；`db-audit --optimize --vacuum` 收缩 SQLite 文件；43 个算法均无“零 run 实验”。
 8. **计划生成**：`symagent plan-from-gaps` 从 gap radar 自动生成 `needs_model` 计划；`plans` 支持新结构模型；当前 10 个计划（4 done / 6 proposed）。
 
