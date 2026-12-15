@@ -1,14 +1,16 @@
 # 实验最佳结果汇总
 
-> generated_at: `2026-12-15T12:39:18+00:00`
+> generated_at: `2026-12-15T13:00:53+00:00`
 
 | 算法 | 方法 | 实验数 | 最远轮数 | 值 log2 | 下界 log2 | 活跃盒 | 代表实验 |
 | --- | --- | ---: | ---: | ---: | ---: | ---: | --- |
 | aes | differential | 1 | 1 | - | - | 1 | #78 `aes-differential-20261215t123742` |
+| aes | linear | 1 | 4 | - | - | 25 | #105 `aes-linear-20261215t125349` |
 | aes | vector-verify | 1 | 0 | - | - | - | #1 `aes-vector-verify-20261212t151324` |
 | alzette | differential | 1 | 1 | -1.0000 | - | - | #76 `alzette-differential-20261215t123735` |
 | alzette | vector-verify | 1 | 0 | - | - | - | #2 `alzette-vector-verify-20261212t151324` |
 | ascon | differential | 1 | 1 | -2.0000 | - | 1 | #79 `ascon-differential-20261215t123743` |
+| ascon | linear | 1 | 1 | -1.0000 | - | 1 | #106 `ascon-linear-20261215t125350` |
 | ascon | vector-verify | 1 | 0 | - | - | - | #3 `ascon-vector-verify-20261212t151324` |
 | belt | differential | 2 | 1 | -57.8659 | - | 17 | #68 `belt-differential-20261215t120714` |
 | belt | vector-verify | 1 | 0 | - | - | - | #4 `belt-vector-verify-20261212t151324` |
@@ -45,6 +47,7 @@
 | midori | differential | 1 | 1 | -2.0000 | - | 1 | #86 `midori-differential-20261215t123755` |
 | midori | vector-verify | 1 | 0 | - | - | - | #20 `midori-vector-verify-20261212t151326` |
 | photon | differential | 1 | 1 | -2.0000 | - | 1 | #87 `photon-differential-20261215t123755` |
+| photon | linear | 1 | 1 | -1.0000 | - | 1 | #107 `photon-linear-20261215t125402` |
 | photon | vector-verify | 1 | 0 | - | - | - | #21 `photon-vector-verify-20261212t151326` |
 | piccolo | differential | 1 | 1 | 0.0000 | - | - | #88 `piccolo-differential-20261215t123810` |
 | piccolo | vector-verify | 1 | 0 | - | - | - | #22 `piccolo-vector-verify-20261212t151326` |
@@ -61,6 +64,7 @@
 | sha256 | message-modification | 1 | 1 | - | - | - | #102 `sha256-message-modification-20261215t123858` |
 | sha256 | vector-verify | 1 | 0 | - | - | - | #28 `sha256-vector-verify-20261212t151327` |
 | sha3 | differential | 2 | 1 | -2.0000 | - | 1 | #69 `sha3-differential-20261215t120749` |
+| sha3 | linear | 1 | 1 | -1.0000 | - | 1 | #109 `sha3-linear-20261215t125427` |
 | sha3 | vector-verify | 1 | 0 | - | - | - | #29 `sha3-vector-verify-20261212t151327` |
 | sha512 | message-modification | 1 | 1 | - | - | - | #103 `sha512-message-modification-20261215t123858` |
 | sha512 | vector-verify | 1 | 0 | - | - | - | #30 `sha512-vector-verify-20261212t151327` |
@@ -85,6 +89,7 @@
 | warp | differential | 1 | 1 | -2.0000 | - | 1 | #96 `warp-differential-20261215t123823` |
 | warp | vector-verify | 1 | 0 | - | - | - | #40 `warp-vector-verify-20261212t151329` |
 | xoodoo | differential | 1 | 1 | -2.0000 | - | 1 | #77 `xoodoo-differential-20261215t123735` |
+| xoodoo | linear | 1 | 1 | -1.0000 | - | 1 | #108 `xoodoo-linear-20261215t125417` |
 | xoodoo | vector-verify | 1 | 0 | - | - | - | #41 `xoodoo-vector-verify-20261212t151329` |
 | xtea | differential | 2 | 1 | -9.0000 | - | 4 | #65 `xtea-differential-20261215t120708` |
 | xtea | vector-verify | 1 | 0 | - | - | - | #42 `xtea-vector-verify-20261212t151329` |

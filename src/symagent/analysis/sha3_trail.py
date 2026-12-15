@@ -11,7 +11,13 @@ from __future__ import annotations
 
 from typing import Any, Dict, List, Optional
 
-from .spn import SpnSpec, search as spn_search, verify_trail as spn_verify
+from .spn import (
+    SpnSpec,
+    search as spn_search,
+    search_linear as spn_search_linear,
+    verify_linear_trail as spn_verify_linear,
+    verify_trail as spn_verify,
+)
 
 MASK64 = (1 << 64) - 1
 BITS = 1600
@@ -96,13 +102,34 @@ def search(rounds: int = 1, objective: str = "weight", timeout: float = 300.0,
     return result
 
 
-def verify_trail(trail: List[Dict[str, Any]], rounds: Optional[int] = None) -> Dict[str, Any]:
-    return spn_verify(SPEC, trail, rounds)
+def search_linear(rounds: int = 1, objective: str = "weight", timeout: float = 300.0,
+                  workers: int = 8, verbose: int = 0,
+                  input_mask: Optional[int] = None,
+                  output_mask: Optional[int] = None):
+    if rounds < 1 or rounds > 24:
+        raise ValueError("SHA-3 rounds must be in 1..24")
+    result = spn_search_linear(
+        SPEC, rounds, objective=objective, timeout=timeout,
+        workers=workers, verbose=verbose,
+        input_mask=input_mask, output_mask=output_mask,
+    )
+    result.verification = verify_linear_trail(result.trail, rounds)
+    result.verified = bool(result.verification.get("ok"))
+    return result
+
+
+def verify_linear_trail(trail: List[Dict[str, Any]], rounds: Optional[int] = None) -> Dict[str, Any]:
+    return spn_verify_linear(SPEC, trail, rounds)
 
 
 def as_dict(result) -> Dict[str, Any]:
     data = result.as_dict()
     data["cipher"] = "sha3"
-    data["model_boundary"] = "Keccak-f[1600] reduced rounds; chi 5-bit DDT + theta/rho/pi; iota omitted"
+    linear = str(data.get("method") or "") == "linear"
+    data["model_boundary"] = (
+        "Keccak-f[1600] reduced rounds; chi 5-bit LAT + theta/rho/pi; iota omitted"
+        if linear else
+        "Keccak-f[1600] reduced rounds; chi 5-bit DDT + theta/rho/pi; iota omitted"
+    )
     data["kind"] = "sbox-linear-characteristic"
     return data

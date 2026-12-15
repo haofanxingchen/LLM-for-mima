@@ -11,7 +11,7 @@
 | 有可执行分析 | **43/43**（结构 43 + 经验 0） |
 | 只有参考实现/组件校验 | 0 |
 | differential 结构覆盖 | 38/43（新增 TEA/XTEA/HIGHT/CLEFIA/Camellia/BELT/Gimli/SHA-3/ZUC/ChaCha/Salsa/Grain/Trivium） |
-| linear 覆盖 | 9/43 |
+| linear 覆盖 | 14/43（新增 AES active-byte bound、Ascon/PHOTON/Xoodoo/SHA-3 LAT） |
 | integral 覆盖 | **3/43**（PRESENT/GIFT/RECTANGLE division property） |
 | impossible-differential | **3/43**（PRESENT/GIFT/RECTANGLE 证明器） |
 | boomerang | **3/43**（PRESENT/GIFT/RECTANGLE 特征估计） |
@@ -41,7 +41,7 @@ trivium, twine, warp, xoodoo, xtea, zuc
 | SIMON | ✅ CP-SAT | - | ✅ | - | - | `simon_diff`，active-AND 结构复核 |
 | SM4 | ✅ CP-SAT | - | ✅ | - | - | `sm4_diff`，DDT + 32-bit 线性层复核 |
 | SPECK | ✅ ARX DP + beam | - | - | - | - | `arx`，模加概率 DP 复核 |
-| AES | - | - | - | - | ✅ | `aes_active`，wide-trail 分支数复核 |
+| AES | - | ✅ active-sbox bound | - | - | ✅ | `aes_active`，wide-trail 分支数复核（差分/线性下界） |
 | RECTANGLE | ✅ CP-SAT | ✅ CP-SAT | - | - | - | `spn` + `spn_ciphers`，ShiftRows 逐位复核 |
 | SKINNY-64 | ✅ CP-SAT | ✅ CP-SAT | - | - | - | `spn` + `spn_ciphers`，SBOX4/ShiftRows/MixColumns 复核 |
 | LED | ✅ CP-SAT | ✅ CP-SAT | - | - | - | `spn` + `spn_ciphers`，MDS 线性层复核 |
@@ -52,10 +52,10 @@ trivium, twine, warp, xoodoo, xtea, zuc
 | Piccolo-64 | ✅ F-DDT beam | - | - | - | - | `piccolo_trail`，16-bit F 精确 DDT + RP 置换复核 |
 | CRAFT-64/128 | ✅ CP-SAT | - | - | - | - | `craft_trail`，y=M(x) 空间线性先行转 S→L |
 | DES | ✅ DDT beam | - | - | - | - | `des_trail`，6-bit S-box DDT + E/P + IP/FP 端点 |
-| Ascon | ✅ CP-SAT | - | - | - | - | `ascon_trail`，320-bit 5-bit S-box groups + 线性层 |
+| Ascon | ✅ CP-SAT | ✅ CP-SAT-linear | - | - | - | `ascon_trail`，320-bit 5-bit S-box groups + 线性层（DDT/LAT） |
 | PRINCE | ✅ CP-SAT layered | - | - | - | - | `prince_trail`，forward 1-5 轮 + 完整 12-step core |
-| PHOTON | ✅ CP-SAT | - | - | - | - | `photon_trail`，144-bit 4-bit S-box + 旋转/MDS |
-| Xoodoo | ✅ CP-SAT | - | - | - | - | `xoodoo_trail`，384-bit 3-bit chi + theta/rho |
+| PHOTON | ✅ CP-SAT | ✅ CP-SAT-linear | - | - | - | `photon_trail`，144-bit 4-bit S-box + 旋转/MDS（DDT/LAT） |
+| Xoodoo | ✅ CP-SAT | ✅ CP-SAT-linear | - | - | - | `xoodoo_trail`，384-bit 3-bit chi + theta/rho（DDT/LAT） |
 | Alzette | ✅ ARX beam | - | - | - | - | `alzette_trail`，32-bit 模加概率精确复核 |
 | TEA | ✅ CP-SAT carry | - | - | - | - | `arx_trails`，首 N cycles，固定参考密钥，逐位 carry 复核 |
 | XTEA | ✅ CP-SAT carry | - | - | - | - | `arx_trails`，首 N cycles，固定参考密钥，逐位 carry 复核 |
@@ -64,7 +64,7 @@ trivium, twine, warp, xoodoo, xtea, zuc
 | Camellia | ✅ CP-SAT byte-DDT | - | - | - | - | `camellia_trail`，首 N Feistel 轮，S1-S4/P 层复核，FL 省略 |
 | BELT | ✅ CP-SAT ARX+DDT | - | - | - | - | `belt_trail`，首 N 轮，H S-box + 32-bit add/sub 自动机，固定密钥 |
 | Gimli | ✅ CP-SAT Boolean | - | - | - | - | `gimli_trail`，首 N 轮 SP-box AND/OR 门级差分 |
-| SHA-3 | ✅ CP-SAT 5-bit | - | - | - | - | `sha3_trail`，Keccak-f 首 N 轮，320 个 5-bit chi S-box + theta/rho/pi |
+| SHA-3 | ✅ CP-SAT 5-bit | ✅ CP-SAT-linear | - | - | - | `sha3_trail`，Keccak-f 首 N 轮，320 个 5-bit chi S-box（DDT/LAT）+ theta/rho/pi |
 | ZUC | ✅ CP-SAT ARX+S-box | - | - | - | - | `zuc_trail`，单次 F 函数，32-bit add + S0/S1 DDT |
 | ChaCha20 | ✅ ARX DP beam | - | - | - | - | `stream_qr`，单 quarter-round，精确模加 DP |
 | Salsa20 | ✅ ARX DP beam | - | - | - | - | `stream_qr`，单 quarter-round，精确模加 DP |
@@ -283,6 +283,13 @@ trivium, twine, warp, xoodoo, xtea, zuc
 | Salsa20 QR | 1 quarter-round | 2^-3.00 | ✅ |
 | SHA-3 | 1 / 24 rounds | 2^-2.00（约 4 分钟） | ✅ |
 
+### 3.24 本轮新增 linear 模型
+
+- **AES**：`analysis/aes_active.py` 增加 `linear` 模式，复用 wide-trail 分支数下界；4 轮给出 25 个活跃 S 盒下界，标记 `active-sbox-linear-bound`，不是完整 8-bit LAT 特征。
+- **Ascon / PHOTON / Xoodoo**：复用 `spn.search_linear`，用 S 盒 LAT 与线性层转置；1 轮实测均 2^-1 相关、独立复核通过。
+- **SHA-3**：`sha3_trail.search_linear`，5-bit chi LAT + theta/rho/pi；1 轮约 4 分钟。
+- `symagent search --cipher <cipher> --method linear --rounds 1` 可直接运行；平台线性覆盖从 9/43 提升到 14/43。
+
 ## 4. 复现命令
 
 ```powershell
@@ -309,6 +316,11 @@ symagent search --cipher ascon --method differential --rounds 1
 symagent search --cipher prince --method differential --rounds 2
 symagent search --cipher photon --method differential --rounds 1
 symagent search --cipher xoodoo --method differential --rounds 1
+symagent search --cipher xoodoo --method linear --rounds 1
+symagent search --cipher ascon --method linear --rounds 1
+symagent search --cipher photon --method linear --rounds 1
+symagent search --cipher sha3 --method linear --rounds 1
+symagent search --cipher aes --method linear --rounds 4
 symagent search --cipher alzette --method differential --rounds 4
 symagent search --cipher tea --method differential --rounds 1
 symagent search --cipher xtea --method differential --rounds 1

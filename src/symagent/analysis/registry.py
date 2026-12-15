@@ -523,6 +523,34 @@ def run_search(cipher: str, method: str, rounds: int, objective: str = "weight",
             seed=int(kwargs.pop("seed", 0)),
         ).as_dict()
 
+    if method == "linear" and cipher in {"ascon", "photon", "xoodoo", "sha3"}:
+        from . import ascon_trail, photon_trail, sha3_trail, xoodoo_trail
+
+        def _mask(value):
+            if value in (None, ""):
+                return None
+            return int(value, 16) if isinstance(value, str) else int(value)
+
+        workers = int(kwargs.pop("workers", 8))
+        input_mask = _mask(kwargs.pop("input_mask", kwargs.pop("input_diff", None)))
+        output_mask = _mask(kwargs.pop("output_mask", kwargs.pop("output_diff", None)))
+        if cipher == "ascon":
+            mod = ascon_trail
+        elif cipher == "photon":
+            mod = photon_trail
+        elif cipher == "xoodoo":
+            mod = xoodoo_trail
+        else:
+            mod = sha3_trail
+        result = mod.search_linear(
+            rounds or 1, objective=objective, timeout=timeout,
+            workers=workers, verbose=int(kwargs.pop("verbose", 0)),
+            input_mask=input_mask, output_mask=output_mask,
+        )
+        data = mod.as_dict(result)
+        data["method"] = "linear"
+        return data
+
     if method == "message-modification":
         from . import hash_diff
 
@@ -960,7 +988,7 @@ def run_search(cipher: str, method: str, rounds: int, objective: str = "weight",
                 seed=int(kwargs.pop("seed", 0)),
             )
         return result.as_dict()
-    if cipher == "aes" and method == "differential":
+    if cipher == "aes" and method in ("differential", "linear"):
         if engine not in ("auto", "cpsat", "cp-sat", "ortools", "active", "cpsat-active"):
             raise NotImplementedError(f"unsupported AES active model engine: {engine}")
         from . import aes_active
@@ -977,6 +1005,7 @@ def run_search(cipher: str, method: str, rounds: int, objective: str = "weight",
             verbose=int(kwargs.pop("verbose", 0)),
             input_diff=_mask(kwargs.pop("input_diff", None)),
             output_diff=_mask(kwargs.pop("output_diff", None)),
+            method=method,
         )
         return result.as_dict()
     if cipher in ("present", "gift", "rectangle") and method == "differential-linear":

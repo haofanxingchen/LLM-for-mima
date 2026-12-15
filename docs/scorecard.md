@@ -1,13 +1,13 @@
 # SymAgent 研究就绪度评分卡
 
-> 生成时间：2026-12-15T20:39:14。这是平台工程就绪度，不是密码安全性或攻击能力指标。
+> 生成时间：2026-12-15T21:00:49。这是平台工程就绪度，不是密码安全性或攻击能力指标。
 
-## 总分：92.45 / 100
+## 总分：92.34 / 100
 
 | 维度 | 权重 | 分数 |
 | --- | ---: | ---: |
 | kb | 40% | 100.0 |
-| evidence | 30% | 83.16 |
+| evidence | 30% | 82.81 |
 | breadth | 20% | 100.0 |
 | autonomy | 10% | 75.0 |
 
@@ -30,14 +30,14 @@
 
 | 指标 | 值 |
 | --- | ---: |
-| 实验总数 | 104 |
-| completed | 61 |
+| 实验总数 | 109 |
+| completed | 66 |
 | baseline completed（vector/component） | 43 |
-| 有 experiment_bundle | 61 |
-| 有独立复核 | 61 |
+| 有 experiment_bundle | 66 |
+| 有独立复核 | 66 |
 | 有复现检查 | 14 |
 | 复现通过 | 13 |
-| 契约 pass/warn | 61 |
+| 契约 pass/warn | 66 |
 | 契约 fail | 0 |
 | novelty 扫描 | 1 |
 | LLM 审稿 | 0 |
@@ -61,7 +61,7 @@
 | --- | ---: |
 | bundle_coverage | 100.0 |
 | verification_coverage | 100.0 |
-| reproduction_coverage | 22.95 |
+| reproduction_coverage | 21.21 |
 | reproduction_ok | 92.86 |
 | contract_pass | 100.0 |
 
@@ -97,5 +97,5 @@
 | speck | 5 | platform_behind_benchmark, method_gap |
 | warp | 5 | platform_behind_benchmark, method_gap |
 | alzette | 4 | method_gap, reduced_round_boundary |
+| ascon | 4 | method_gap, reduced_round_boundary |
 | belt | 4 | method_gap, reduced_round_boundary |
-| camellia | 4 | method_gap, reduced_round_boundary |

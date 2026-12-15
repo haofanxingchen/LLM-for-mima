@@ -10,7 +10,13 @@ from __future__ import annotations
 
 from typing import Any, Dict, List, Optional
 
-from .spn import SpnSpec, search as spn_search, verify_trail as spn_verify
+from .spn import (
+    SpnSpec,
+    search as spn_search,
+    search_linear as spn_search_linear,
+    verify_linear_trail as spn_verify_linear,
+    verify_trail as spn_verify,
+)
 
 MASK32 = 0xFFFFFFFF
 BITS = 384
@@ -94,7 +100,26 @@ def verify_trail(trail: List[Dict[str, Any]], rounds: Optional[int] = None) -> D
     return spn_verify(SPEC, trail, rounds)
 
 
+def search_linear(rounds: int, objective: str = "weight", timeout: float = 60.0,
+                  workers: int = 8, verbose: int = 0,
+                  input_mask: Optional[int] = None,
+                  output_mask: Optional[int] = None):
+    result = spn_search_linear(
+        SPEC, rounds, objective=objective, timeout=timeout,
+        workers=workers, verbose=verbose,
+        input_mask=input_mask, output_mask=output_mask,
+    )
+    result.verification = verify_linear_trail(result.trail, rounds)
+    result.verified = bool(result.verification.get("ok"))
+    return result
+
+
+def verify_linear_trail(trail: List[Dict[str, Any]], rounds: Optional[int] = None) -> Dict[str, Any]:
+    return spn_verify_linear(SPEC, trail, rounds)
+
+
 def as_dict(result) -> Dict[str, Any]:
     data = result.as_dict()
     data["cipher"] = "xoodoo"
+    data.setdefault("model_boundary", "first N of 12 Xoodoo rounds; chi LAT + theta/rho")
     return data

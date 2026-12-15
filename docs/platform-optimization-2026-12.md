@@ -149,7 +149,7 @@ symagent attack-cost --attack <id>                   # 攻击记录 → Data/Tim
 | 项 | 现状 | 缺口 |
 | --- | --- | --- |
 | 分析搜索 | 12/43 算法（PRESENT/GIFT/AES/SKINNY/SM4/SIMON/SPECK/RECTANGLE/TWINE/LED/MIDORI/LBLOCK） | 31 个算法只有参考实现/组件校验 |
-| 方法家族 | differential 38/43、linear 9/43、integral 3/43、impossible 3/43、boomerang 3/43、DL 3/43、key-recovery 3/43 | 无 0 覆盖的方法族 |
+| 方法家族 | differential 38/43、linear 14/43、integral 3/43、impossible 3/43、boomerang 3/43、DL 3/43、key-recovery 3/43 | 无 0 覆盖的方法族 |
 | 外部后端 | 6/17 可用（PySAT/OR-Tools/Z3/PyCryptoSAT/datasette/python） | zeroplus、Kissat、CaDiCaL、Sage 未接 |
 | 攻击成本 | 已支持差分/线性公式、实验记录、KB 攻击记录 | 积分/不可能差分/回旋镖公式、自动密钥排序未做 |
 | 记录一致性 | 189 条检查，0 条算术异常 | 变体名精确匹配 158/189，长尾需名字归一 |
@@ -225,9 +225,10 @@ powershell -ExecutionPolicy Bypass -File scripts\install_literature_task.ps1
 3. **实验扫描允许跳过 infeasible 轮**：Grain 这类“1/3/8/11/16 拍可行、中间轮不可行”的模型现在能继续扫到更深轮数；已记录 Gimli/CLEFIA/Camellia/TEA/Grain/Trivium/ChaCha/ZUC 的结构模型实验与复现检查。
 4. **后端检测补齐 PyCryptoSAT**：`cryptominisat` 通过 Python `pycryptosat` 绑定识别为 implemented，外部后端可用数从 5/17 提升到 6/17。
 5. **知识库去重与近年 Hash 文献**：6 组重复论文用 `aliases.yaml` 合并（论文 308→302），新增 EUROCRYPT 2026 SHA-256 37-step collision（ePrint 2026/232）与 benchmark 记录；`coverage` 的“1.1-H Hash 模函数/差分”近年缺口清零。
-6. **评分卡与证据**：recorded 61 个非 baseline 实验均带 experiment_bundle/独立复核，43/43 算法均有非 baseline 实验（baseline_only 0），14 个完成 reproduce（13 通过，1 个仅 trail 差分不同）；10 个研究计划（4 done + 6 proposed）；`memory-sync` 写入 104 条研究记忆，scorecard 92.45/100。
+6. **评分卡与证据**：recorded 66 个非 baseline 实验均带 experiment_bundle/独立复核，43/43 算法均有非 baseline 实验（baseline_only 0），14 个完成 reproduce（13 通过，1 个仅 trail 差分不同）；10 个研究计划（8 done + 2 proposed）；`memory-sync` 写入 109 条研究记忆，scorecard 92.34/100。
 7. **DB 补全**：为 43 个旧 vector-verify baseline 实验补齐 43 个 runs 与 172 个 results 行（`symagent experiments-backfill`）；`db-audit --optimize --vacuum` 收缩 SQLite 文件；43 个算法均无“零 run 实验”。
-8. **计划生成**：`symagent plan-from-gaps` 从 gap radar 自动生成 `needs_model` 计划；`plans` 支持新结构模型；当前 10 个计划（4 done / 6 proposed）。
+8. **计划生成**：`symagent plan-from-gaps` 从 gap radar 自动生成 `needs_model` 计划；`plans` 支持新结构模型；当前 10 个计划（8 done / 2 proposed；ALZETTE/CHAM linear 待做）。
+9. **Linear 模型扩展**：新增 AES wide-trail linear 下界（4 轮 25 活跃 S 盒）以及 Ascon/PHOTON/Xoodoo/SHA-3 的 LAT+线性层 CP-SAT 搜索；linear 覆盖从 9/43 提升到 **14/43**。
 
 ---
 

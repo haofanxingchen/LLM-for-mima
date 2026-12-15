@@ -48,12 +48,13 @@ class AesActiveResult:
     message: str = ""
     verification: Dict[str, Any] = field(default_factory=dict)
     verified: bool = False
+    method: str = "differential"
 
     def as_dict(self) -> Dict[str, Any]:
         return {
             "cipher": "aes",
-            "method": "differential",
-            "kind": "active-sbox",
+            "method": self.method,
+            "kind": "active-sbox" if self.method == "differential" else "active-sbox-linear-bound",
             "rounds": self.rounds,
             "objective": "active",
             "status": self.status,
@@ -82,10 +83,13 @@ def _pack_active(bits: List[int]) -> str:
 
 def search(rounds: int, timeout: float = 60.0, workers: int = 8,
            verbose: int = 0, input_diff: Optional[int] = None,
-           output_diff: Optional[int] = None) -> AesActiveResult:
+           output_diff: Optional[int] = None,
+           method: str = "differential") -> AesActiveResult:
     t0 = time.time()
     if rounds < 1:
         raise ValueError("rounds must be >= 1")
+    if method not in ("differential", "linear"):
+        raise ValueError("method must be differential or linear")
     model = cp_model.CpModel()
     x: Dict[tuple, Any] = {}
     for r in range(rounds + 1):
@@ -121,7 +125,7 @@ def search(rounds: int, timeout: float = 60.0, workers: int = 8,
     elapsed = time.time() - t0
     if code not in (cp_model.OPTIMAL, cp_model.FEASIBLE):
         return AesActiveResult(rounds, status, None, None, None, [], elapsed,
-                               "no active-byte pattern found")
+                               "no active-byte pattern found", method=method)
     trail = []
     active = 0
     for r in range(rounds):
@@ -149,11 +153,21 @@ def search(rounds: int, timeout: float = 60.0, workers: int = 8,
         output_diff=_pack_active(out_bits),
         trail=trail,
         solve_seconds=elapsed,
+        method=method,
     )
     verification = verify_trail(result.trail, rounds)
     result.verification = verification
     result.verified = bool(verification.get("ok"))
     return result
+
+
+def search_linear(rounds: int, timeout: float = 60.0, workers: int = 8,
+                  verbose: int = 0, input_mask: Optional[int] = None,
+                  output_mask: Optional[int] = None) -> AesActiveResult:
+    return search(
+        rounds, timeout=timeout, workers=workers, verbose=verbose,
+        input_diff=input_mask, output_diff=output_mask, method="linear",
+    )
 
 
 def verify_trail(trail: List[Dict[str, Any]], rounds: Optional[int] = None) -> Dict[str, Any]:

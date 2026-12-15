@@ -77,6 +77,21 @@ def test_sha3_spec_and_linear_layer():
         assert sha3_trail.linear(a ^ b) == (sha3_trail.linear(a) ^ sha3_trail.linear(b))
 
 
+def test_aes_linear_wide_trail_bound():
+    data = run_search("aes", "linear", 4, timeout=30)
+    assert data["method"] == "linear"
+    assert data["verified"] is True
+    assert data["active_sboxes"] == 25
+
+
+def test_spn_linear_models_for_ascon_photon_xoodoo():
+    for cipher in ("ascon", "photon", "xoodoo"):
+        data = run_search(cipher, "linear", 1, timeout=60)
+        assert data["method"] == "linear"
+        assert data["verified"] is True
+        assert data["probability_log2"] <= 0
+
+
 def test_hash_message_modification_registry_dispatch():
     for cipher in ("md5", "sha1", "sha256", "sha512", "sm3"):
         data = run_search(cipher, "message-modification", 1)
