@@ -238,3 +238,30 @@ papers:
     tags: ["GIFT", "rectangle", "related-key", "boomerang"]
     status: indexed
     notes: "2023；相关密钥模型，不能与单密钥结果直接比较。"
+
+
+  - slug: liu2016arxlinear
+    title: "Automatic Search of Linear Trails in ARX with Applications to SPECK and Chaskey"
+    authors: "Yunwen Liu, Qingju Wang, Vincent Rijmen"
+    year: 2016
+    venue: "ACNS 2016 (LNCS 9696, pp. 485-499)"
+    category: "1.1"
+    subcategory: "B"
+    abstract: "把 ARX 模加的线性相关性质写成可自动搜索的模型，用于寻找 SPECK/Chaskey 等 ARX 密码的最优线性 trail；是平台 arx_linear.py 的直接方法来源。"
+    url: "https://lirias.kuleuven.be/retrieve/eaf867d9-1db4-410b-98b3-f39d6e7ee5c0"
+    tags: ["ARX", "linear trail", "SPECK", "Chaskey", "modular addition", "automatic search"]
+    status: indexed
+    notes: "平台 arx_linear.py 采用模加线性相关 carry 自动机并重算 exact DP；当前覆盖 Alzette/CHAM/SPECK 的线性 trail。"
+
+  - slug: hallandersen2018cryptagraph
+    title: "Generating Graphs Packed with Paths"
+    authors: "Mathias Hall-Andersen, Philip S. Vejre"
+    year: 2018
+    venue: "FSE 2019 / ePrint 2018/764"
+    category: "1.1"
+    subcategory: "B"
+    abstract: "把线性/差分 trail 搜索表示为多阶段图中的长路径枚举，可同时聚合大量 trail 并估计线性近似的密钥相关分布；对应开源工具 cryptagraph。"
+    url: "https://eprint.iacr.org/2018/764"
+    tags: ["linear cryptanalysis", "differential cryptanalysis", "trail clustering", "graph search", "cryptagraph"]
+    status: indexed
+    notes: "平台后续可用 cryptagraph 作为外部 trail 聚类/相关分布对照；当前平台已记录其论文与工具链接。"

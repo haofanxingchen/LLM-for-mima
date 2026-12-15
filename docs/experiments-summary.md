@@ -1,6 +1,6 @@
 # 实验最佳结果汇总
 
-> generated_at: `2026-12-15T13:40:53+00:00`
+> generated_at: `2026-12-15T14:03:26+00:00`
 
 | 算法 | 方法 | 实验数 | 最远轮数 | 值 log2 | 下界 log2 | 活跃盒 | 代表实验 |
 | --- | --- | ---: | ---: | ---: | ---: | ---: | --- |
@@ -81,6 +81,7 @@
 | sparx | differential | 1 | 1 | -1.0000 | - | - | #93 `sparx-differential-20261215t123822` |
 | sparx | vector-verify | 1 | 0 | - | - | - | #35 `sparx-vector-verify-20261212t151328` |
 | speck | differential | 1 | 1 | 0.0000 | - | - | #94 `speck-differential-20261215t123822` |
+| speck | linear | 1 | 6 | -58.0000 | - | 6 | #112 `speck-linear-20261215t140138` |
 | speck | vector-verify | 1 | 0 | - | - | - | #36 `speck-vector-verify-20261212t151328` |
 | tea | differential | 2 | 2 | -22.6557 | - | 10 | #56 `tea-differential-20261212t160250` |
 | tea | vector-verify | 1 | 0 | - | - | - | #37 `tea-vector-verify-20261212t151328` |

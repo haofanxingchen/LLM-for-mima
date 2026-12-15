@@ -191,6 +191,10 @@ def run_experiment(conn: sqlite3.Connection, cipher_slug: str, method: str = "di
                 from ..analysis import simon_diff
 
                 verification = simon_diff.verify_trail(result["trail"], int(result.get("word_bits") or 16))
+            elif cipher_slug == "speck" and method == "linear":
+                verification = result.get("verification") or {
+                    "ok": False, "message": "no verification returned by linear model",
+                }
             elif cipher_slug == "speck":
                 from ..analysis import arx
 

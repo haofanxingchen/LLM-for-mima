@@ -185,6 +185,14 @@ CAPABILITIES: List[Dict[str, Any]] = [
         "direct_pilot": True,
     },
     {
+        "cipher": "speck", "method": "linear", "engine": "cpsat-arx-linear",
+        "kind": "linear-characteristic", "fixed_endpoints": False,
+        "verifier": "arx_linear.speck_search", "status": "implemented",
+        "scope": "reduced-round",
+        "model_boundary": "first N of 27 SPECK64/128 (or 22 SPECK32/64) rounds; characteristic linear trail",
+        "direct_pilot": True,
+    },
+    {
         "cipher": "rectangle", "method": "differential", "engine": "cpsat",
         "kind": "characteristic", "fixed_endpoints": True,
         "verifier": "spn_ciphers.verify_trail", "status": "implemented",

@@ -551,7 +551,7 @@ def run_search(cipher: str, method: str, rounds: int, objective: str = "weight",
         data["method"] = "linear"
         return data
 
-    if method == "linear" and cipher in {"alzette", "cham"}:
+    if method == "linear" and cipher in {"alzette", "cham", "speck"}:
         from . import arx_linear
 
         workers = int(kwargs.pop("workers", 8))
@@ -559,9 +559,14 @@ def run_search(cipher: str, method: str, rounds: int, objective: str = "weight",
             result = arx_linear.alzette_search(
                 rounds=rounds or 4, timeout=timeout, workers=workers,
             )
-        else:
+        elif cipher == "cham":
             result = arx_linear.cham_search(
                 rounds=rounds or 12, timeout=timeout, workers=workers,
+            )
+        else:
+            result = arx_linear.speck_search(
+                rounds=rounds or 6, word_bits=int(kwargs.pop("word_bits", 32)),
+                timeout=timeout, workers=workers,
             )
         data = result.as_dict()
         data["method"] = "linear"

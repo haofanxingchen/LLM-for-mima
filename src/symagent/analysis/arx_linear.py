@@ -412,6 +412,135 @@ def alzette_search(rounds: int = 4, timeout: float = 120.0,
 
 
 # ---------------------------------------------------------------------------
+# SPECK
+# ---------------------------------------------------------------------------
+SPECK_ROT = {16: (7, 2), 32: (8, 3)}
+
+
+def _verify_speck(
+    rounds: int,
+    word_bits: int,
+    state_masks: List[List[int]],
+    output_masks: List[int],
+    adds: List[Dict[str, int]],
+) -> Tuple[bool, float]:
+    alpha, beta = SPECK_ROT[word_bits]
+    total = 0.0
+    ok = True
+    for r in range(rounds):
+        x_mask, y_mask = state_masks[r]
+        a, b, c = adds[r]["a"], adds[r]["b"], adds[r]["c"]
+        y_next = state_masks[r + 1][1] if r + 1 < rounds else output_masks[1]
+        if r == 0:
+            if x_mask != pull_ror(a, alpha, word_bits):
+                ok = False
+        else:
+            # x_r is the previous x_add wire: its uses are the previous
+            # y_new XOR (mask Y_r) and this round's add operand pulled
+            # through ror(x, alpha).
+            if x_mask != (pull_ror(a, alpha, word_bits) ^ y_mask):
+                ok = False
+        # y_old uses: current add operand B and rol(y,beta) for y_new.
+        if y_mask != (b ^ pull_rol(y_next, beta, word_bits)):
+            ok = False
+        next_x_use = adds[r + 1]["a"] if r + 1 < rounds else None
+        next_use = pull_ror(next_x_use, alpha, word_bits) if next_x_use is not None else output_masks[0]
+        if c != (y_next ^ next_use):
+            ok = False
+        corr = add_linear_corr(a, b, c, word_bits)
+        if corr == 0:
+            ok = False
+        else:
+            total += math.log2(abs(corr))
+    return ok, total
+
+
+def speck_search(rounds: int = 6, word_bits: int = 32,
+                 timeout: float = 120.0, workers: int = 8) -> ArxLinearResult:
+    t0 = time.time()
+    word_bits = int(word_bits)
+    if word_bits not in SPECK_ROT:
+        raise ValueError("SPECK linear model supports word sizes 16 and 32")
+    alpha, beta = SPECK_ROT[word_bits]
+    max_rounds = 22 if word_bits == 16 else 27
+    rounds = max(1, min(int(rounds), max_rounds))
+    trail = LinearTrail(word_bits)
+    x = trail.new_input("x")
+    y = trail.new_input("y")
+    inputs = [x, y]
+    entries = []
+    for r in range(rounds):
+        x_before, y_before = x, y
+        x_rot = trail.rot(x, alpha, f"r{r}_xrot", "ror")
+        x_add = trail.add(x_rot, y, f"r{r}_xadd")
+        y_rot = trail.rot(y, beta, f"r{r}_yrot", "rol")
+        y_new = trail.xor(y_rot, x_add, f"r{r}_ynew")
+        entries.append({
+            "round": r + 1, "x_before": x_before, "y_before": y_before,
+            "x_add": x_add, "y_new": y_new, "add_record": trail.add_records[-1],
+        })
+        x, y = x_add, y_new
+    out_x = trail.terminal(x, "out_x")
+    out_y = trail.terminal(y, "out_y")
+    trail.finalize(inputs, [out_x, out_y])
+    status, solver = trail.solve(timeout=timeout, workers=workers)
+    if status not in ("optimal", "feasible"):
+        return ArxLinearResult(
+            cipher="speck", rounds=rounds, status=status,
+            correlation_log2=0.0, input_mask="", output_mask="",
+            trail=[], seconds=time.time() - t0, verified=False,
+            verification={"ok": False, "reason": status},
+            model_boundary=f"first N of {max_rounds} SPECK rounds; characteristic linear trail",
+            message="no linear trail found",
+        )
+    logp, _, corr_ok, add_records = trail.exact_correlation_log2(solver)
+    input_masks = [_int_from_bits(solver, inputs[0].mask), _int_from_bits(solver, inputs[1].mask)]
+    output_masks = [_int_from_bits(solver, out_x), _int_from_bits(solver, out_y)]
+    state_masks = []
+    adds = []
+    per_round = []
+    for entry in entries:
+        state_masks.append([
+            _int_from_bits(solver, entry["x_before"].mask),
+            _int_from_bits(solver, entry["y_before"].mask),
+        ])
+        rec = entry["add_record"]
+        add = {
+            "a": _int_from_bits(solver, rec["a"]),
+            "b": _int_from_bits(solver, rec["b"]),
+            "c": _int_from_bits(solver, rec["c"]),
+        }
+        adds.append(add)
+        per_round.append({
+            "round": entry["round"],
+            "x_mask": f"{state_masks[-1][0]:0{word_bits // 4}x}",
+            "y_mask": f"{state_masks[-1][1]:0{word_bits // 4}x}",
+            "x_add_mask": f"{add['c']:0{word_bits // 4}x}",
+        })
+    ok, vtotal = _verify_speck(rounds, word_bits, state_masks, output_masks, adds)
+    verification = {
+        "ok": bool(ok and corr_ok and abs(vtotal - logp) < 1e-6),
+        "correlation_log2": round(vtotal, 6),
+        "rounds": rounds,
+        "word_bits": word_bits,
+        "additions": add_records,
+    }
+    width = word_bits // 4
+    return ArxLinearResult(
+        cipher="speck", rounds=rounds, status=status,
+        correlation_log2=logp,
+        input_mask=f"{input_masks[0]:0{width}x}{input_masks[1]:0{width}x}",
+        output_mask=f"{output_masks[0]:0{width}x}{output_masks[1]:0{width}x}",
+        trail=per_round, seconds=time.time() - t0,
+        active=len(add_records),
+        verified=verification["ok"],
+        verification=verification,
+        model_boundary=f"first N of {max_rounds} SPECK rounds; characteristic linear trail",
+        message="exact addition linear-correlation carry automaton; correlation recomputed from selected masks",
+    )
+
+
+# ---------------------------------------------------------------------------
 # CHAM
 # ---------------------------------------------------------------------------
 def _verify_cham(

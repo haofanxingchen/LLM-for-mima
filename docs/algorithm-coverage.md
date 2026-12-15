@@ -11,7 +11,7 @@
 | 有可执行分析 | **43/43**（结构 43 + 经验 0） |
 | 只有参考实现/组件校验 | 0 |
 | differential 结构覆盖 | 38/43（新增 TEA/XTEA/HIGHT/CLEFIA/Camellia/BELT/Gimli/SHA-3/ZUC/ChaCha/Salsa/Grain/Trivium） |
-| linear 覆盖 | 16/43（新增 AES active-byte bound、Ascon/PHOTON/Xoodoo/SHA-3 LAT、Alzette/CHAM ARX linear） |
+| linear 覆盖 | 17/43（新增 AES active-byte bound、Ascon/PHOTON/Xoodoo/SHA-3 LAT、Alzette/CHAM/SPECK ARX linear） |
 | integral 覆盖 | **3/43**（PRESENT/GIFT/RECTANGLE division property） |
 | impossible-differential | **3/43**（PRESENT/GIFT/RECTANGLE 证明器） |
 | boomerang | **3/43**（PRESENT/GIFT/RECTANGLE 特征估计） |
@@ -40,7 +40,7 @@ trivium, twine, warp, xoodoo, xtea, zuc
 | GIFT-64 | ✅ CP-SAT | ✅ CP-SAT | ✅ | ✅ | - | `gift_*`，独立 PermBits/DDT/LAT 复核 |
 | SIMON | ✅ CP-SAT | - | ✅ | - | - | `simon_diff`，active-AND 结构复核 |
 | SM4 | ✅ CP-SAT | - | ✅ | - | - | `sm4_diff`，DDT + 32-bit 线性层复核 |
-| SPECK | ✅ ARX DP + beam | - | - | - | - | `arx`，模加概率 DP 复核 |
+| SPECK | ✅ ARX DP + beam | ✅ ARX linear CP-SAT | - | - | - | `arx` / `arx_linear`，模加差分/线性相关 DP 复核 |
 | AES | - | ✅ active-sbox bound | - | - | ✅ | `aes_active`，wide-trail 分支数复核（差分/线性下界） |
 | RECTANGLE | ✅ CP-SAT | ✅ CP-SAT | - | - | - | `spn` + `spn_ciphers`，ShiftRows 逐位复核 |
 | SKINNY-64 | ✅ CP-SAT | ✅ CP-SAT | - | - | - | `spn` + `spn_ciphers`，SBOX4/ShiftRows/MixColumns 复核 |
@@ -288,8 +288,8 @@ trivium, twine, warp, xoodoo, xtea, zuc
 - **AES**：`analysis/aes_active.py` 增加 `linear` 模式，复用 wide-trail 分支数下界；4 轮给出 25 个活跃 S 盒下界，标记 `active-sbox-linear-bound`，不是完整 8-bit LAT 特征。
 - **Ascon / PHOTON / Xoodoo**：复用 `spn.search_linear`，用 S 盒 LAT 与线性层转置；1 轮实测均 2^-1 相关、独立复核通过。
 - **SHA-3**：`sha3_trail.search_linear`，5-bit chi LAT + theta/rho/pi；1 轮约 4 分钟。
-- **Alzette / CHAM**：`analysis/arx_linear.py`，模加线性相关 carry 自动机 + 精确 DP 复核；Alzette 4 轮相关 2^-12，CHAM 12 轮相关 2^-7（均为 reduced-round/component 边界）。
-- `symagent search --cipher <cipher> --method linear --rounds 1` 可直接运行；平台线性覆盖从 9/43 提升到 16/43。
+- **Alzette / CHAM / SPECK**：`analysis/arx_linear.py`，模加线性相关 carry 自动机 + 精确 DP 复核；Alzette 4 轮相关 2^-12，CHAM 12 轮相关 2^-7，SPECK 6 轮相关 2^-58（均为 reduced-round/component 边界）。
+- `symagent search --cipher <cipher> --method linear --rounds 1` 可直接运行；平台真实线性模型覆盖从 9/43 提升到 17/43（其余方法族由 generic method-planner 规划层覆盖，单独审计）。
 
 ## 4. 复现命令
 
@@ -324,6 +324,7 @@ symagent search --cipher sha3 --method linear --rounds 1
 symagent search --cipher aes --method linear --rounds 4
 symagent search --cipher alzette --method linear --rounds 4
 symagent search --cipher cham --method linear --rounds 12
+symagent search --cipher speck --method linear --rounds 6
 symagent search --cipher alzette --method differential --rounds 4
 symagent search --cipher tea --method differential --rounds 1
 symagent search --cipher xtea --method differential --rounds 1

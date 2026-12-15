@@ -19,7 +19,7 @@ db:   D:\毕设相关\symagent\data\symagent.sqlite3
 
 ciphers        43
 standards      45
-papers         302（2024+ 130；教材/综述/教程 10；I 5 / J 10；6 组重复论文已用 aliases 合并）
+papers         304（2024+ 130；教材/综述/教程 10；I 5 / J 10；6 组重复论文已用 aliases 合并）
 attacks        189（144 verified；distinguisher_rounds 120/142；balanced_bits 22/23；access_model 189/189）
 code_templates 56
 method_cards   26（A–K 每类 ≥2）
@@ -31,13 +31,13 @@ verified vectors 121
 backends: 6/17 available, 6 implemented
 validate: 0 errors, 0 warnings
 db-audit: integrity=ok fts=783/783 dup_titles=0 indexes=25/25
-evidence: 87
-memory: 111 active / 0 retired（result/lesson/decision）
-experiments: 111（43 vector-verify baseline + 68 结构模型/复现/计划实验；每个实验均有 runs/results；43/43 算法有非 baseline 实验）
+evidence: 88
+memory: 112 active / 0 retired（result/lesson/decision）
+experiments: 112（43 vector-verify baseline + 69 结构模型/复现/计划实验；每个实验均有 runs/results；43/43 算法有非 baseline 实验）
 plans: 10/10 done（CLEFIA/Camellia/Gimli/TEA + ALZETTE/SHA3/XOODOO/AES/ASCON/CHAM linear 计划全部完成）
 platform: analysis 43/43（结构 43 + 经验 0）；attack-cost 已接；记录一致性 189/189 无算术异常
 gap flags: reduced_round_boundary 43（唯一剩余 flag，属模型边界而非能力缺失；method_gap/baseline_only/platform_behind_benchmark 均为 0）
-scorecard: 92.31/100（KB / 证据 / 广度 / LLM 核心；广度含 baseline）
+scorecard: 92.29/100（KB / 证据 / 广度 / LLM 核心；广度含 baseline）
 agent-eval: all 13/13（offline 8/8 + live 4/4 + blind 1/1；DeepSeek deepseek-chat，2026-12-11）
 agent-ablation: 10 任务 × 3 次：baseline 22/30、dump 21/30、pack 27/30、pack+memory 27/30、pack+memory+contract 30/30
 agent-eval blind: 1/1 pass（5.5k tokens，仅游戏工具）

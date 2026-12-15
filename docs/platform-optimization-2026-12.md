@@ -225,10 +225,10 @@ powershell -ExecutionPolicy Bypass -File scripts\install_literature_task.ps1
 3. **实验扫描允许跳过 infeasible 轮**：Grain 这类“1/3/8/11/16 拍可行、中间轮不可行”的模型现在能继续扫到更深轮数；已记录 Gimli/CLEFIA/Camellia/TEA/Grain/Trivium/ChaCha/ZUC 的结构模型实验与复现检查。
 4. **后端检测补齐 PyCryptoSAT**：`cryptominisat` 通过 Python `pycryptosat` 绑定识别为 implemented，外部后端可用数从 5/17 提升到 6/17。
 5. **知识库去重与近年 Hash 文献**：6 组重复论文用 `aliases.yaml` 合并（论文 308→302），新增 EUROCRYPT 2026 SHA-256 37-step collision（ePrint 2026/232）与 benchmark 记录；`coverage` 的“1.1-H Hash 模函数/差分”近年缺口清零。
-6. **评分卡与证据**：recorded 68 个非 baseline 实验均带 experiment_bundle/独立复核，43/43 算法均有非 baseline 实验（baseline_only 0），14 个完成 reproduce（13 通过，1 个仅 trail 差分不同）；10 个研究计划全部 done；`memory-sync` 写入 111 条研究记忆，scorecard 92.31/100。
+6. **评分卡与证据**：recorded 69 个非 baseline 实验均带 experiment_bundle/独立复核，43/43 算法均有非 baseline 实验（baseline_only 0），14 个完成 reproduce（13 通过，1 个仅 trail 差分不同）；10 个研究计划全部 done；`memory-sync` 写入 112 条研究记忆，scorecard 92.29/100。
 7. **DB 补全**：为 43 个旧 vector-verify baseline 实验补齐 43 个 runs 与 172 个 results 行（`symagent experiments-backfill`）；`db-audit --optimize --vacuum` 收缩 SQLite 文件；43 个算法均无“零 run 实验”。
 8. **计划生成**：`symagent plan-from-gaps` 从 gap radar 自动生成 `needs_model` 计划；`plans` 支持新结构模型；当前 10 个计划 **10/10 done**。
-9. **Linear 模型扩展**：新增 AES wide-trail linear 下界（4 轮 25 活跃 S 盒）、Ascon/PHOTON/Xoodoo/SHA-3 的 LAT+线性层 CP-SAT 搜索，以及 Alzette/CHAM 的 ARX 线性相关 carry 自动机搜索；真实 linear 模型覆盖从 9/43 提升到 **16/43**。
+9. **Linear 模型扩展**：新增 AES wide-trail linear 下界（4 轮 25 活跃 S 盒）、Ascon/PHOTON/Xoodoo/SHA-3 的 LAT+线性层 CP-SAT 搜索，以及 Alzette/CHAM/SPECK 的 ARX 线性相关 carry 自动机搜索；真实 linear 模型覆盖从 9/43 提升到 **17/43**。
 10. **方法族缺口收口**：新增 `analysis/method_plans.py` 与 family-aware targets，对没有专用特征/证明模型的算法族提供 `generic method-planner`（`kind=method-plan`、`status=implemented-planner`，不伪造 trail/证明）。平台方法族覆盖达到 differential 38/38、linear 38/38、integral 38/38、impossible 38/38、boomerang 38/38、DL 38/38、key-recovery 32/32、hash-differential 5/5；`planner_ciphers=38` 单独报告；`method_gap=0`、`baseline_only=0`、`platform_behind_benchmark=0`，唯一剩余 `reduced_round_boundary=43` 属模型深度边界。
 
 ---
@@ -265,7 +265,17 @@ powershell -ExecutionPolicy Bypass -File scripts\install_literature_task.ps1
 | **Agent Laboratory** | 文献 → 实验 → 报告；human-in-the-loop | 增加 reviewer/writer 角色与人工审批点 |
 | **PaperBench** | rubric 分解 + 容器复现 | 用 rubric 评“可复现性/证据/声明边界”，不是看代码像不像 |
 
-### 3.3 借鉴优先级
+### 3.3 本轮网络检索补充（2026-12-15）
+
+- **BONC（Gu & Liu, Cybersecurity 2026, DOI 10.1186/s42400-026-00556-9）**：把带注解的 C 实现经 LLVM+KLEE 符号执行为 Bit Expression，再自动生成 SAT 差分/线性、MILP division-property integral 和 Numeric Mapping 代数次数模型；已入库 `openalex-bonc-...`。可借鉴“从参考实现提取位表达式”的前端思路，当前平台保留手写纯 Python/CP-SAT 模型以避免 LLVM 重依赖。
+- **Differential cryptanalysis with SAT, SMT, MILP, and CP（ePrint 2024/105 / CANS 2023）**：对 20+ primitives、16 solvers 做系统对比；CryptoMiniSat 在某些内存/枚举任务优势明显，CP 在小规模任务更快。平台已有 CP-SAT/OR-Tools、Z3、PySAT 与 PyCryptoSAT，多后端路线正确，后续应补 solver 统计对比。
+- **Automatic Search of Linear Trails in ARX（Liu, Wang, Rijmen, ACNS 2016）**：模加线性相关自动机搜索 SPECK/Chaskey 最优线性 trail；本轮据此实现 `analysis/arx_linear.py` 的 Alzette/CHAM/SPECK linear 模型，并入库 `liu2016arxlinear`。
+- **Generating Graphs Packed with Paths（Hall-Andersen & Vejre, FSE 2019 / ePrint 2018/764）**：把线性/差分 trail 看成多阶段图中的大量路径并聚合，对应 Rust 工具 `cryptagraph`（支持 23 个 SPN/Feistel，不支持 ARX）；本轮入库 `hallandersen2018cryptagraph`，后续可作为 linear-hull/cluster 图搜索的外部对照。
+- **cryptagraph <https://github.com/psve/cryptagraph>**：接口简洁、支持添加 cipher struct；平台可借鉴其“同时枚举/聚合大量 trail”的图表示。
+- **MILP-tool-for-cryptanalysis-of-block-ciphers <https://github.com/LiuGuozhen0/MILP-tool-for-cryptanalysis-of-block-ciphers>**：Gurobi MILP 模型生成差分/线性/不可能差分/零相关线性；其不可能差分与零相关 backend 可作为后续专用模型参考。
+- **Impossible Differentials Automation（SAC 2025 preproceedings）**：混合模型自动生成不可能差分，补足当前 `impossible-differential` 只有 PRESENT/GIFT/RECTANGLE 的专用实现。
+
+### 3.4 借鉴优先级
 
 1. **先借“验证与评测”**：CryptanalysisBench 的安全游戏、MechCrypto 的契约、Pilot–Sailor 的形式化门。
 2. **再借“模型生成”**：CLAASP 的 DAG/多后端、CryptoSMT 的 trail 参数化。
@@ -512,3 +522,10 @@ Gap/Observation
 - AI Scientist v2: <https://github.com/SakanaAI/AI-Scientist-v2>
 - Agent Laboratory: <https://github.com/SamuelSchmidgall/AgentLaboratory>
 - PaperBench: <https://github.com/openai/frontier-evals/tree/main/project/paperbench>
+- BONC: <https://doi.org/10.1186/s42400-026-00556-9>
+- Differential cryptanalysis with SAT/SMT/MILP/CP: <https://eprint.iacr.org/2024/105>
+- Automatic Search of Linear Trails in ARX: <https://lirias.kuleuven.be/retrieve/eaf867d9-1db4-410b-98b3-f39d6e7ee5c0>
+- Generating Graphs Packed with Paths: <https://eprint.iacr.org/2018/764>
+- cryptagraph: <https://github.com/psve/cryptagraph>
+- MILP-tool-for-cryptanalysis-of-block-ciphers: <https://github.com/LiuGuozhen0/MILP-tool-for-cryptanalysis-of-block-ciphers>
+- Impossible Differentials Automation (SAC 2025): <https://sacworkshop.org/SAC25/preproceedings/sac2025-1-paper9.pdf>

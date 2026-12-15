@@ -86,6 +86,13 @@ def test_generic_method_planner_fallback_is_labeled():
     assert data["verification"]["level"] == "planning-only"
 
 
+def test_speck_linear_model():
+    data = run_search("speck", "linear", 6, timeout=60)
+    assert data["verified"] is True
+    assert data["correlation_log2"] < 0
+    assert data["model_boundary"]
+
+
 def test_arx_linear_models_for_alzette_and_cham():
     alzette = run_search("alzette", "linear", 4, timeout=60)
     assert alzette["verified"] is True

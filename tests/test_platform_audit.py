@@ -9,10 +9,10 @@ def test_platform_audit_reports_live_capabilities(tmp_path):
     assert report["counts"]["ciphers"] == 43
     assert report["counts"]["analysis_ciphers"] == 43
     assert report["counts"]["structural_ciphers"] == 43
-    assert report["counts"]["reduced_round_ciphers"] == 15
+    assert report["counts"]["reduced_round_ciphers"] == 16
     assert report["counts"]["component_ciphers"] == 4
-    assert report["counts"]["boundary_ciphers"] == 19
-    assert report["counts"]["unbounded_ciphers"] == 24
+    assert report["counts"]["boundary_ciphers"] == 20
+    assert report["counts"]["unbounded_ciphers"] == 23
     assert report["counts"]["empirical_ciphers"] == 0
     assert report["counts"]["planner_ciphers"] == 38
     assert report["counts"]["no_analysis"] == 0
