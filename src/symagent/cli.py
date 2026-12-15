@@ -2328,6 +2328,14 @@ def cmd_experiments_repair(args: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_experiments_backfill(args: argparse.Namespace) -> int:
+    conn = _conn()
+    filled = pipeline.backfill_vector_runs(conn)
+    result = {"baseline_runs_created": filled}
+    print(json.dumps(result, ensure_ascii=False, indent=2))
+    return 0
+
+
 def cmd_experiments_summary(args: argparse.Namespace) -> int:
     conn = _conn()
     rows = pipeline.experiment_summary(conn)
@@ -3292,6 +3300,9 @@ def build_parser() -> argparse.ArgumentParser:
     er = sub.add_parser("experiments-repair", help="把长时间 running 的实验标记为 abandoned")
     er.add_argument("--minutes", type=int, default=30)
     er.set_defaults(func=cmd_experiments_repair)
+
+    eb = sub.add_parser("experiments-backfill", help="为旧 vector-verify 实验补 runs/results 行")
+    eb.set_defaults(func=cmd_experiments_backfill)
 
     e2 = sub.add_parser("experiment", help="查看实验详情")
     e2.add_argument("ident")

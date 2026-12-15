@@ -899,6 +899,59 @@ def experiment_summary(conn: sqlite3.Connection) -> List[Dict[str, Any]]:
     return out
 
 
+def _record_vector_run(conn: sqlite3.Connection, exp_id: int, cipher_slug: str,
+                       best: Dict[str, Any], report_path: Optional[str]) -> Optional[int]:
+    """Attach one run + metric rows to a reference-vector experiment.
+
+    Older databases only stored the experiment row; the audit expects every
+    completed experiment to have at least one run and result row.
+    """
+    existing = query_one(conn, "SELECT id FROM runs WHERE experiment_id=? LIMIT 1", (exp_id,))
+    if existing:
+        return int(existing["id"])
+    status = str(best.get("status") or "completed")
+    cur = conn.execute(
+        "INSERT INTO runs (experiment_id,round_index,status,objective_value,result_json,artifact_path,log,created_at) "
+        "VALUES (?,?,?,?,?,?,?,?)",
+        (
+            exp_id, 0, status, None, jdump(best), str(report_path) if report_path else None,
+            "known-answer vectors", utcnow(),
+        ),
+    )
+    run_id = int(cur.lastrowid)
+    ok = 1 if status == "completed" and not best.get("failed") and not best.get("skipped") else 0
+    for metric in ("vectors", "passed", "failed", "skipped"):
+        value = best.get(metric)
+        if value is None:
+            continue
+        conn.execute(
+            "INSERT INTO results (experiment_id,run_id,metric,value,unit,verified,details_json) "
+            "VALUES (?,?,?,?,?,?,?)",
+            (exp_id, run_id, metric, float(value), "count", ok, jdump({"cipher": cipher_slug})),
+        )
+    conn.commit()
+    return run_id
+
+
+def backfill_vector_runs(conn: sqlite3.Connection) -> int:
+    """Create missing run/result rows for existing vector-verify experiments."""
+    rows = query(
+        conn,
+        "SELECT e.id, e.cipher_slug, e.best_result_json, e.report_path "
+        "FROM experiments e WHERE e.method='vector-verify' "
+        "AND NOT EXISTS (SELECT 1 FROM runs r WHERE r.experiment_id=e.id)",
+    )
+    count = 0
+    for row in rows:
+        _record_vector_run(
+            conn, int(row["id"]), str(row["cipher_slug"]),
+            jload(row["best_result_json"], {}) or {},
+            row["report_path"],
+        )
+        count += 1
+    return count
+
+
 def run_vector_experiment(conn: sqlite3.Connection, cipher_slug: str,
                           plan_id: Optional[int] = None) -> Dict[str, Any]:
     """Record a reference-vector check as an experiment.
@@ -953,6 +1006,7 @@ def run_vector_experiment(conn: sqlite3.Connection, cipher_slug: str,
     )
     record_event(conn, exp_id, "verifier",
                  f"known-answer vectors: {passed}/{len(items)} passed, {failed} failed, {skipped} skipped")
+    _record_vector_run(conn, exp_id, cipher_slug, best, str(report_path))
     conn.commit()
     exp = query_one(conn, "SELECT * FROM experiments WHERE id=?", (exp_id,))
     assert exp is not None
@@ -972,6 +1026,7 @@ def run_vector_experiments(conn: sqlite3.Connection) -> List[Dict[str, Any]]:
         if exists:
             continue
         out.append(run_vector_experiment(conn, slug))
+    backfill_vector_runs(conn)
     return out
 
 

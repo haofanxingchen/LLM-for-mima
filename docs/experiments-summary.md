@@ -1,6 +1,6 @@
 # 实验最佳结果汇总
 
-> generated_at: `2026-12-12T16:04:19+00:00`
+> generated_at: `2026-12-15T11:57:33+00:00`
 
 | 算法 | 方法 | 实验数 | 最远轮数 | 值 log2 | 下界 log2 | 活跃盒 | 代表实验 |
 | --- | --- | ---: | ---: | ---: | ---: | ---: | --- |
@@ -18,7 +18,7 @@
 | craft | vector-verify | 1 | 0 | - | - | - | #9 `craft-vector-verify-20261212t151325` |
 | des | vector-verify | 1 | 0 | - | - | - | #10 `des-vector-verify-20261212t151325` |
 | gift | vector-verify | 1 | 0 | - | - | - | #11 `gift-vector-verify-20261212t151325` |
-| gimli | differential | 2 | 2 | -6.0000 | - | 6 | #44 `gimli-differential-20261212t155252` |
+| gimli | differential | 1 | 4 | -28.0000 | - | 28 | #60 `gimli-differential-20261215t115603` |
 | gimli | vector-verify | 1 | 0 | - | - | - | #12 `gimli-vector-verify-20261212t151325` |
 | grain-128 | differential | 2 | 16 | -3.0000 | - | 3 | #45 `grain-128-differential-20261212t155333` |
 | grain-128 | vector-verify | 1 | 0 | - | - | - | #13 `grain-128-vector-verify-20261212t151325` |

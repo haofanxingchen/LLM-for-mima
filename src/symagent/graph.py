@@ -813,7 +813,10 @@ def gaps(conn: sqlite3.Connection, cipher: Optional[str] = None) -> Dict[str, An
                 "id": "no_completed_model", "weight": 2,
                 "message": "有结构模型实验，但没有 completed 的结构模型结果",
             })
-        boundary = False
+        boundary = any(
+            str(cap.get("scope") or "") in ("reduced-round", "component")
+            for cap in caps
+        )
         for exp in completed_model:
             if (jload(exp.get("best_result_json"), {}) or {}).get("model_boundary"):
                 boundary = True
@@ -821,7 +824,7 @@ def gaps(conn: sqlite3.Connection, cipher: Optional[str] = None) -> Dict[str, An
         if boundary:
             flags.append({
                 "id": "reduced_round_boundary", "weight": 1,
-                "message": "当前结构模型实验是 reduced-round/component 边界",
+                "message": "当前结构模型能力/实验是 reduced-round/component 边界",
             })
 
         score = sum(int(f["weight"]) for f in flags)

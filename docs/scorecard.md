@@ -1,13 +1,13 @@
 # SymAgent 研究就绪度评分卡
 
-> 生成时间：2026-12-13T00:04:15。这是平台工程就绪度，不是密码安全性或攻击能力指标。
+> 生成时间：2026-12-15T19:57:29。这是平台工程就绪度，不是密码安全性或攻击能力指标。
 
-## 总分：93.75 / 100
+## 总分：93.57 / 100
 
 | 维度 | 权重 | 分数 |
 | --- | ---: | ---: |
 | kb | 40% | 100.0 |
-| evidence | 30% | 87.5 |
+| evidence | 30% | 86.91 |
 | breadth | 20% | 100.0 |
 | autonomy | 10% | 75.0 |
 
@@ -30,14 +30,14 @@
 
 | 指标 | 值 |
 | --- | ---: |
-| 实验总数 | 59 |
-| completed | 16 |
+| 实验总数 | 60 |
+| completed | 17 |
 | baseline completed（vector/component） | 43 |
-| 有 experiment_bundle | 16 |
-| 有独立复核 | 16 |
+| 有 experiment_bundle | 17 |
+| 有独立复核 | 17 |
 | 有复现检查 | 8 |
 | 复现通过 | 7 |
-| 契约 pass/warn | 16 |
+| 契约 pass/warn | 17 |
 | 契约 fail | 0 |
 | novelty 扫描 | 1 |
 | LLM 审稿 | 0 |
@@ -61,7 +61,7 @@
 | --- | ---: |
 | bundle_coverage | 100.0 |
 | verification_coverage | 100.0 |
-| reproduction_coverage | 50.0 |
+| reproduction_coverage | 47.06 |
 | reproduction_ok | 87.5 |
 | contract_pass | 100.0 |
 
@@ -90,11 +90,11 @@
 
 | 算法 | 分数 | 主要缺口 |
 | --- | ---: | --- |
-| aes | 5 | method_gap, baseline_only |
-| alzette | 5 | method_gap, baseline_only |
-| ascon | 5 | method_gap, baseline_only |
-| belt | 5 | method_gap, baseline_only |
-| cham | 5 | method_gap, baseline_only |
-| craft | 5 | method_gap, baseline_only |
-| des | 5 | method_gap, baseline_only |
-| grain-128aead | 5 | method_gap, baseline_only |
+| alzette | 6 | method_gap, baseline_only, reduced_round_boundary |
+| belt | 6 | method_gap, baseline_only, reduced_round_boundary |
+| grain-128aead | 6 | method_gap, baseline_only, reduced_round_boundary |
+| hight | 6 | method_gap, baseline_only, reduced_round_boundary |
+| salsa20 | 6 | method_gap, baseline_only, reduced_round_boundary |
+| sha3 | 6 | method_gap, baseline_only, reduced_round_boundary |
+| xoodoo | 6 | method_gap, baseline_only, reduced_round_boundary |
+| xtea | 6 | method_gap, baseline_only, reduced_round_boundary |

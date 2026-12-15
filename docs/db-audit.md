@@ -1,7 +1,7 @@
 # SymAgent 数据库审计
 
 - 数据库：`D:\毕设相关\symagent-github\data\symagent.sqlite3`
-- 大小：6.75 MiB（WAL 0.0 KiB）
+- 大小：3.38 MiB（WAL 0.0 KiB）
 - integrity：`ok`
 - 外键错误：0
 - journal：`wal`
@@ -16,14 +16,14 @@
 | `attacks` | 189 |
 | `code_templates` | 56 |
 | `method_cards` | 26 |
-| `experiments` | 59 |
-| `runs` | 192 |
-| `results` | 76 |
-| `events` | 597 |
-| `plans` | 0 |
-| `evidence` | 25 |
+| `experiments` | 60 |
+| `runs` | 239 |
+| `results` | 256 |
+| `events` | 606 |
+| `plans` | 4 |
+| `evidence` | 27 |
 | `llm_usage` | 0 |
-| `research_memory` | 59 |
+| `research_memory` | 60 |
 | `game_sessions` | 0 |
 | `agent_sessions` | 0 |
 | `tasks` | 122 |

@@ -55,6 +55,17 @@ def _empirical_ciphers() -> set:
     }
 
 
+def _scope_map() -> Dict[str, List[str]]:
+    out: Dict[str, set] = {}
+    for row in capabilities.matrix():
+        if not str(row.get("status") or "").startswith("implemented"):
+            continue
+        scope = str(row.get("scope") or "").strip()
+        if scope:
+            out.setdefault(str(row["cipher"]), set()).add(scope)
+    return {slug: sorted(scopes) for slug, scopes in out.items()}
+
+
 def _target_status(methods: List[str]) -> Dict[str, bool]:
     return {
         target: any(m in methods for m in variants)
@@ -134,6 +145,7 @@ def build(conn: sqlite3.Connection) -> Dict[str, Any]:
     ciphers = [dict(r) for r in kb.list_ciphers(conn)]
     implemented = _implemented_analysis()
     empirical = _empirical_ciphers()
+    scopes = _scope_map()
     rows: List[Dict[str, Any]] = []
     for cipher in ciphers:
         slug = str(cipher["slug"])
@@ -145,6 +157,7 @@ def build(conn: sqlite3.Connection) -> Dict[str, Any]:
             "family": cipher.get("family"),
             "methods": methods,
             "empirical": slug in empirical,
+            "scope": scopes.get(slug, []),
             "targets": status,
             "missing": [k for k, v in status.items() if not v],
         })
@@ -170,10 +183,17 @@ def build(conn: sqlite3.Connection) -> Dict[str, Any]:
     backend_summary = backends.backend_summary()
     structural = [r for r in rows if r["methods"]]
     empirical_only = [r for r in rows if r["empirical"] and not r["methods"]]
+    reduced_round = [r for r in structural if "reduced-round" in r.get("scope", [])]
+    component = [r for r in structural if "component" in r.get("scope", [])]
+    boundary = [r for r in structural if r.get("scope")]
     counts = {
         "ciphers": len(ciphers),
         "analysis_ciphers": len(structural) + len(empirical_only),
         "structural_ciphers": len(structural),
+        "reduced_round_ciphers": len(reduced_round),
+        "component_ciphers": len(component),
+        "boundary_ciphers": len(boundary),
+        "unbounded_ciphers": len(structural) - len(boundary),
         "empirical_ciphers": len(empirical_only),
         "no_analysis": len(ciphers) - len(structural) - len(empirical_only),
         "templates": query_one(conn, "SELECT COUNT(*) n FROM code_templates")["n"],
@@ -212,8 +232,9 @@ def to_markdown(report: Dict[str, Any]) -> str:
         "## 0. 结论",
         "",
         f"- 算法档案 {c['ciphers']} 个；有可执行分析能力的 **{c['analysis_ciphers']} 个**"
-        f"（结构模型 {c['structural_ciphers']} + 经验采样 {c['empirical_ciphers']}），"
-        f"完全无分析的 **{c['no_analysis']} 个**。",
+        f"（结构模型 {c['structural_ciphers']}：完整/未标注 {c.get('unbounded_ciphers', 0)} + "
+        f"reduced-round {c.get('reduced_round_ciphers', 0)} + component {c.get('component_ciphers', 0)}"
+        f"；经验采样 {c['empirical_ciphers']}），完全无分析的 **{c['no_analysis']} 个**。",
         "- 已实现搜索：differential / linear / hull / sample / integral / division-property / "
         "impossible-differential / hash-differential / message-modification；"
         "本轮新增通用 SPN、TWINE/LBlock、AES active-byte、LEA/CHAM/SPARX ARX、"

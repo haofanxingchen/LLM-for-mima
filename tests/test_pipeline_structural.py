@@ -1,5 +1,5 @@
 from symagent import discovery, kb
-from symagent.db import init_db
+from symagent.db import init_db, query
 from symagent.research import pipeline
 
 
@@ -18,6 +18,20 @@ def test_pipeline_keeps_model_verification_for_new_structural_models(tmp_path):
     assert exp["status"] == "completed"
     assert best["verified"] is True
     assert best.get("model_boundary")
+
+
+def test_vector_experiment_records_run_and_metric_rows(tmp_path):
+    conn = _conn(tmp_path)
+    exp = pipeline.run_vector_experiment(conn, "aes")
+    runs = query(conn, "SELECT * FROM runs WHERE experiment_id=?", (exp["id"],))
+    assert len(runs) == 1
+    metrics = {
+        r["metric"] for r in query(
+            conn, "SELECT metric FROM results WHERE experiment_id=?", (exp["id"],)
+        )
+    }
+    assert {"vectors", "passed", "failed", "skipped"} <= metrics
+    assert pipeline.backfill_vector_runs(conn) == 0
 
 
 def test_discovery_stops_at_model_boundary_without_overclaiming(tmp_path):

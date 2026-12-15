@@ -540,6 +540,33 @@ for _slug in _all_cipher_slugs():
         "direct_pilot": False,
     })
 
+# Explicit scope metadata for structural models whose executable boundary is
+# reduced-round or component-level.  This keeps the platform audit honest:
+# "43 structural models" does not mean 43 full-cipher characteristic models.
+_MODEL_SCOPES = {
+    "tea": ("reduced-round", "first N cycles (2N Feistel rounds)"),
+    "xtea": ("reduced-round", "first N cycles (2N Feistel rounds)"),
+    "hight": ("reduced-round", "first N of 31 regular rounds after whitening"),
+    "clefia": ("reduced-round", "first N GFN4 rounds; key schedule/whitening omitted"),
+    "camellia": ("reduced-round", "first N Feistel rounds; FL/FL^-1 layers omitted"),
+    "belt": ("reduced-round", "first N of 8 rounds; fixed reference key"),
+    "gimli": ("reduced-round", "first N of 24 Gimli rounds"),
+    "sha3": ("reduced-round", "first N of 24 Keccak-f[1600] rounds"),
+    "grain-128": ("reduced-round", "first N of 256 initialization clocks"),
+    "grain-128aead": ("reduced-round", "first N of 256 Grain-128 initialization clocks; AEAD framing not modelled"),
+    "trivium": ("reduced-round", "first N of 1152 initialization clocks"),
+    "xoodoo": ("reduced-round", "first N of 12 Xoodoo rounds"),
+    "zuc": ("component", "single F-function call; LFSR not modelled"),
+    "chacha20": ("component", "single quarter-round; not full 20-round stream cipher"),
+    "salsa20": ("component", "single quarter-round; not full 20-round stream cipher"),
+    "alzette": ("component", "4-round ARX box component"),
+}
+for _row in CAPABILITIES:
+    _scope = _MODEL_SCOPES.get(str(_row.get("cipher")))
+    if _scope and _row.get("method") == "differential" and str(_row.get("status", "")).startswith("implemented"):
+        _row["scope"] = _scope[0]
+        _row["model_boundary"] = _scope[1]
+
 # Last-resort analysis tier: every reference implementation can be sampled for
 # differential behaviour.  This is explicitly empirical and is not counted as a
 # structural DDT/linear/CP-SAT model by the platform audit.

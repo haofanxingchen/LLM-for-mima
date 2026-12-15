@@ -143,7 +143,13 @@ def _merge_timeout(spec: Dict[str, Any], timeout: float) -> float:
     return min(float(spec.get("timeout", timeout)), float(timeout))
 
 
-RESEARCH_CIPHERS = {"present", "gift", "speck", "simon", "sm4"}
+RESEARCH_CIPHERS = {
+    "present", "gift", "speck", "simon", "sm4",
+    # Structural models added for the remaining target ciphers.
+    "tea", "xtea", "hight", "clefia", "camellia", "belt", "gimli", "sha3",
+    "zuc", "chacha20", "salsa20", "grain-128", "grain-128aead", "trivium",
+    "alzette", "xoodoo",
+}
 HULL_CIPHERS = {"present", "gift", "simon", "sm4"}
 RESEARCH_METHODS = {"differential", "linear"}
 RESEARCH_ENGINES = {"auto", "sat", "cpsat", "smt", "milp", "arx-dp-beam"}

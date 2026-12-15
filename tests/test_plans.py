@@ -102,6 +102,9 @@ def test_validate_plan_spec_rejects_impossible_combinations():
     assert plans.validate_plan_spec(
         {"type": "hull", "cipher": "gift", "rounds": 5, "method": "differential-hull"}
     )["method"] == "differential"
+    assert plans.validate_plan_spec(
+        {"type": "research", "cipher": "clefia", "method": "differential", "max_rounds": 2}
+    )["cipher"] == "clefia"
     for spec in (
         {"type": "research", "cipher": "aes", "max_rounds": 4},
         {"type": "research", "cipher": "present", "max_rounds": 0},
