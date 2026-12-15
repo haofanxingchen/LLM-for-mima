@@ -1,13 +1,13 @@
 # SymAgent 研究就绪度评分卡
 
-> 生成时间：2026-12-15T19:57:29。这是平台工程就绪度，不是密码安全性或攻击能力指标。
+> 生成时间：2026-12-15T20:20:12。这是平台工程就绪度，不是密码安全性或攻击能力指标。
 
-## 总分：93.57 / 100
+## 总分：93.7 / 100
 
 | 维度 | 权重 | 分数 |
 | --- | ---: | ---: |
 | kb | 40% | 100.0 |
-| evidence | 30% | 86.91 |
+| evidence | 30% | 87.32 |
 | breadth | 20% | 100.0 |
 | autonomy | 10% | 75.0 |
 
@@ -30,14 +30,14 @@
 
 | 指标 | 值 |
 | --- | ---: |
-| 实验总数 | 60 |
-| completed | 17 |
+| 实验总数 | 75 |
+| completed | 32 |
 | baseline completed（vector/component） | 43 |
-| 有 experiment_bundle | 17 |
-| 有独立复核 | 17 |
-| 有复现检查 | 8 |
-| 复现通过 | 7 |
-| 契约 pass/warn | 17 |
+| 有 experiment_bundle | 32 |
+| 有独立复核 | 32 |
+| 有复现检查 | 14 |
+| 复现通过 | 13 |
+| 契约 pass/warn | 32 |
 | 契约 fail | 0 |
 | novelty 扫描 | 1 |
 | LLM 审稿 | 0 |
@@ -61,8 +61,8 @@
 | --- | ---: |
 | bundle_coverage | 100.0 |
 | verification_coverage | 100.0 |
-| reproduction_coverage | 47.06 |
-| reproduction_ok | 87.5 |
+| reproduction_coverage | 43.75 |
+| reproduction_ok | 92.86 |
 | contract_pass | 100.0 |
 
 ### breadth_parts
@@ -91,10 +91,10 @@
 | 算法 | 分数 | 主要缺口 |
 | --- | ---: | --- |
 | alzette | 6 | method_gap, baseline_only, reduced_round_boundary |
-| belt | 6 | method_gap, baseline_only, reduced_round_boundary |
-| grain-128aead | 6 | method_gap, baseline_only, reduced_round_boundary |
-| hight | 6 | method_gap, baseline_only, reduced_round_boundary |
-| salsa20 | 6 | method_gap, baseline_only, reduced_round_boundary |
-| sha3 | 6 | method_gap, baseline_only, reduced_round_boundary |
 | xoodoo | 6 | method_gap, baseline_only, reduced_round_boundary |
-| xtea | 6 | method_gap, baseline_only, reduced_round_boundary |
+| aes | 5 | method_gap, baseline_only |
+| ascon | 5 | method_gap, baseline_only |
+| cham | 5 | method_gap, baseline_only |
+| craft | 5 | method_gap, baseline_only |
+| des | 5 | method_gap, baseline_only |
+| lblock | 5 | method_gap, baseline_only |

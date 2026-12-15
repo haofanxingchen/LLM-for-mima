@@ -755,6 +755,13 @@ def cmd_plan_add(args: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_plan_from_gaps(args: argparse.Namespace) -> int:
+    conn = _conn()
+    created = plans.create_gap_plans(conn, limit=args.limit)
+    print(json.dumps({"created": len(created), "plans": created}, ensure_ascii=False, indent=2))
+    return 0
+
+
 def cmd_plan_show(args: argparse.Namespace) -> int:
     conn = _conn()
     plan = plans.get_plan(conn, args.ident)
@@ -3400,6 +3407,10 @@ def build_parser() -> argparse.ArgumentParser:
     pa.add_argument("--notes", default=None)
     pa.add_argument("--no-validate", action="store_true", help="跳过 spec 字段/范围检查")
     pa.set_defaults(func=cmd_plan_add)
+
+    pg = sub.add_parser("plan-from-gaps", help="按 gap radar 自动生成 needs_model 计划")
+    pg.add_argument("--limit", type=int, default=5)
+    pg.set_defaults(func=cmd_plan_from_gaps)
 
     pra = sub.add_parser("plan-run-approved", help="批量执行已审批的计划")
     pra.add_argument("--limit", type=int, default=5)

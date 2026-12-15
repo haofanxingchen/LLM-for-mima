@@ -52,6 +52,42 @@ def create_plan(conn: sqlite3.Connection, title: str, spec: Dict[str, Any],
     return dict(row)
 
 
+def create_gap_plans(conn: sqlite3.Connection, limit: int = 5) -> List[Dict[str, Any]]:
+    """Turn the top gap-radar entries into `needs_model` backlog plans."""
+    from . import graph
+
+    report = graph.gaps(conn)
+    created: List[Dict[str, Any]] = []
+    for item in report.get("items", []):
+        if len(created) >= limit:
+            break
+        missing = item.get("missing_methods") or []
+        if not missing:
+            continue
+        method = str(missing[0])
+        tag = f"gap:{item['cipher']}:{method}"
+        if query_one(conn, "SELECT id FROM plans WHERE hypothesis_key=?", (tag,)):
+            continue
+        spec = {
+            "type": "needs_model",
+            "model_to_build": f"{item['cipher']} {method} structural search model and independent verifier",
+        }
+        tpl = create_plan(
+            conn,
+            f"{item['cipher'].upper()} {method} search model",
+            spec,
+            source="gap-radar",
+            hypothesis_key=tag,
+            notes="generated from symagent gaps; missing: " + ", ".join(missing),
+            validate=True,
+        )
+        created.append({
+            "id": tpl["id"], "slug": tpl["slug"], "cipher": item["cipher"],
+            "method": method, "status": tpl["status"], "spec": spec,
+        })
+    return created
+
+
 def list_plans(conn: sqlite3.Connection, status: Optional[str] = None,
                limit: int = 50) -> List[Dict[str, Any]]:
     sql = "SELECT * FROM plans"

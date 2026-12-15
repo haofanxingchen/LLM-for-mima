@@ -31,13 +31,13 @@ verified vectors 121
 backends: 6/17 available, 6 implemented
 validate: 0 errors, 0 warnings
 db-audit: integrity=ok fts=783/783 dup_titles=0 indexes=25/25
-evidence: 27
-memory: 60 active / 0 retired（result/lesson/decision）
-experiments: 60（43 vector-verify baseline + 17 结构模型/复现/计划实验；每个实验均有 runs/results）
-plans: 4（1 done / 3 proposed，覆盖 CLEFIA/Camellia/Gimli/TEA）
+evidence: 51
+memory: 75 active / 0 retired（result/lesson/decision）
+experiments: 75（43 vector-verify baseline + 32 结构模型/复现/计划实验；每个实验均有 runs/results）
+plans: 10（4 done / 6 proposed；含 CLEFIA/Camellia/Gimli/TEA 及 6 个 gap-radar needs_model 计划）
 platform: analysis 43/43（结构 43 + 经验 0）；attack-cost 已接；记录一致性 189/189 无算术异常
 gap flags: method_gap 40 / baseline_only 35 / reduced_round_boundary 8（其余缺口清零）
-scorecard: 93.57/100（KB / 证据 / 广度 / LLM 核心；广度含 baseline）
+scorecard: 93.7/100（KB / 证据 / 广度 / LLM 核心；广度含 baseline）
 agent-eval: all 13/13（offline 8/8 + live 4/4 + blind 1/1；DeepSeek deepseek-chat，2026-12-11）
 agent-ablation: 10 任务 × 3 次：baseline 22/30、dump 21/30、pack 27/30、pack+memory 27/30、pack+memory+contract 30/30
 agent-eval blind: 1/1 pass（5.5k tokens，仅游戏工具）

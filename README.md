@@ -78,7 +78,7 @@
 | Hash 碰撞/原像 | ⬜ | 模差分路径 + 消息修改，后续 MitM |
 | 密钥恢复自动化 | ⬜ | 区分器外围拼接与复杂度核算 |
 
-**当前知识库规模**：43 个算法档案（按老师五字段口径 43/43 完整）、45 条标准/规范、302 条文献/来源（2024+ 130 条，教材/综述/教程 10 条）、189 条结构化攻击记录（144 条已核验，43/43 算法至少 1 条；distinguisher_rounds 120/142（相关攻击），balanced_bits 22/23（积分相关），access_model 189/189；可执行分析覆盖 43/43 个算法：43 个结构模型（分组/ARX/SPN/布尔/Hash；含 reduced-round 与 component 边界，详见 `docs/algorithm-coverage.md`）；方法含 differential/linear/integral/division-property/impossible-differential/boomerang/differential-linear/key-recovery/hash-differential/message-modification）、62 个算法组件、28 个 S 盒条目、121 组测试向量（全部通过校验）、56 个代码/工具模板、26 张方法卡（A–K 每类 ≥2）、122 项任务、60 个实验（43 个 vector-verify baseline + 17 个结构模型/复现/计划实验）、4 个研究计划；另含 60 条活跃研究记忆、5 条抽取提升记录（1 条全文本核验 + 4 条摘要级）、5 条已标记为 attacks 重复的候选。
+**当前知识库规模**：43 个算法档案（按老师五字段口径 43/43 完整）、45 条标准/规范、302 条文献/来源（2024+ 130 条，教材/综述/教程 10 条）、189 条结构化攻击记录（144 条已核验，43/43 算法至少 1 条；distinguisher_rounds 120/142（相关攻击），balanced_bits 22/23（积分相关），access_model 189/189；可执行分析覆盖 43/43 个算法：43 个结构模型（分组/ARX/SPN/布尔/Hash；含 reduced-round 与 component 边界，详见 `docs/algorithm-coverage.md`）；方法含 differential/linear/integral/division-property/impossible-differential/boomerang/differential-linear/key-recovery/hash-differential/message-modification）、62 个算法组件、28 个 S 盒条目、121 组测试向量（全部通过校验）、56 个代码/工具模板、26 张方法卡（A–K 每类 ≥2）、122 项任务、75 个实验（43 个 vector-verify baseline + 32 个结构模型/复现/计划实验）、10 个研究计划；另含 75 条活跃研究记忆、5 条抽取提升记录（1 条全文本核验 + 4 条摘要级）、5 条已标记为 attacks 重复的候选。
 
 > **模型边界**：43 个结构模型里有完整分组/Hash compression 模型，也有 reduced-round 或 component 模型（SHA-3 1 轮、Grain 16 拍、Trivium 70 拍、ZUC 单次 F、ChaCha/Salsa 单 quarter-round、BELT 首轮等）。每个结果都带 `model_boundary` 字段，平台不会把 reduced-round/component 结果写成完整 cipher 结论。
 攻击记录覆盖 AES、PRESENT、GIFT、SKINNY、SIMON、SPECK、SM4、DES、LEA、HIGHT、CHAM、TWINE、CLEFIA、Camellia、LBlock、Piccolo、WARP、CRAFT、Trivium、Grain、ZUC、ChaCha20、Salsa20、Ascon、MD5/SHA-1/SHA-256/SM3/SHA3。
@@ -162,6 +162,7 @@ symagent game-list                          # 查看挑战会话
 symagent db-audit                        # 数据库完整性/重复/孤儿/FTS/索引审计
 symagent db-audit --fix-indexes --fix-stale --fix-fts --optimize --vacuum
                                           # 安全维护（不删除论文/攻击/计划/证据）
+symagent experiments-backfill             # 为旧 vector-verify 实验补 runs/results 行
 symagent db-backup                       # SQLite 在线备份到 data/backups/
 symagent doctor --verify --out docs/validation.md # DB + validate + 实跑测试向量综合体检
 symagent doctor --strict                 # warning 也返回非零，适合 CI
@@ -186,6 +187,7 @@ symagent plan-run <id>                    # 执行结构化计划并写证据
 symagent plan-scaffold <id>               # 为 needs_model 计划生成模型骨架
 symagent plan-fill <id> --run --attempts 2 # LLM 填写骨架并执行/修复（有时间/token 预算）
 symagent plan-run-approved --limit 5   # 批量执行已审批计划
+symagent plan-from-gaps --limit 6      # 按 gap radar 生成 needs_model 计划
 symagent evidence-verify --all         # 校验证据文件 sha256/不可变快照/本地签名
 symagent evidence-sign --all           # 为历史证据补本地 HMAC 签名
 symagent experiments-summary           # 按算法/方法汇总最佳实验
