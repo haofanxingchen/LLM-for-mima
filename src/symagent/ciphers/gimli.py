@@ -14,9 +14,11 @@ def _rol(value: int, amount: int) -> int:
     return ((value << amount) | (value >> (32 - amount))) & MASK32
 
 
-def _permutation(state: bytearray) -> None:
-    words = [int.from_bytes(state[4 * i:4 * i + 4], "little") for i in range(12)]
-    for round_no in range(24, 0, -1):
+def _permutation_words(words, rounds: int = 24):
+    """Gimli permutation core on 12 32-bit words (supports bit-expression words)."""
+    words = list(words)
+    rounds = max(0, min(int(rounds), 24))
+    for round_no in range(24, 24 - rounds, -1):
         for column in range(4):
             x = _rol(words[column], 24)
             y = _rol(words[4 + column], 9)
@@ -32,6 +34,12 @@ def _permutation(state: bytearray) -> None:
         elif round_no % 4 == 2:
             words[0], words[2] = words[2], words[0]
             words[1], words[3] = words[3], words[1]
+    return words
+
+
+def _permutation(state: bytearray) -> None:
+    words = [int.from_bytes(state[4 * i:4 * i + 4], "little") for i in range(12)]
+    words = _permutation_words(words, 24)
     for i, word in enumerate(words):
         state[4 * i:4 * i + 4] = word.to_bytes(4, "little")
 

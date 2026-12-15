@@ -137,7 +137,7 @@ methods:
       - Derbez–Fouque, Automatic Search of Meet-in-the-Middle and Impossible Differential Attacks, CRYPTO 2016
       - "Bellini et al., Impossible Differentials Automation: Model Generation and New Techniques, SAC 2025"
     related: [differential, meet-in-the-middle, key-recovery-stitching]
-    platform_gap: 已实现固定差分对 CP-SAT 不可行性证明（PRESENT/GIFT/RECTANGLE/SKINNY/LED/MIDORI）与 ternary miss-in-the-middle 自动搜索（PRESENT/GIFT/RECTANGLE/SKINNY，含 CP-SAT 二次认证）；自动搜索结果候选空间为单 bit/nibble 差分。
+    platform_gap: 已实现固定差分对 CP-SAT 不可行性证明（PRESENT/GIFT/RECTANGLE/SKINNY/LED/MIDORI）与自动搜索：先做 ternary miss-in-the-middle 模式传播，矛盾时直接给出证明；无矛盾时用有界精确 CP-SAT 单 bit/nibble 端点扫描兜底并认证。已覆盖 PRESENT/GIFT/RECTANGLE/SKINNY/LED/MIDORI；候选空间仍限于单 bit/nibble 差分。
 
   - slug: rotational-xor
     name_zh: 旋转异或差分分析
@@ -224,7 +224,7 @@ methods:
       - "Hall-Andersen–Vejre, Generating Graphs Packed with Paths, FSE 2019 / ePrint 2018/764"
       - "Gu–Liu, BONC: A Framework for Automatic Cryptanalysis Using the Implementation Code, Cybersecurity 2026"
     related: [zero-correlation-linear, differential-linear, linear-hull]
-    platform_gap: AES/Ascon/PHOTON/Xoodoo/SHA-3/SM4/SIMON 与 Alzette/CHAM/SPECK/LEA/SPARX 已有线性模型；bit_expr 前端可从参考实现抽取 SIMON/SPECK/LEA/SPARX 的 bit-expression DAG 并编译为 CP-SAT 线性模型；trail_graph 提供线性 hull 分层图聚类/路径搜索；其余算法为 generic method-planner 覆盖。
+    platform_gap: AES/Ascon/PHOTON/Xoodoo/SHA-3/SM4/SIMON 与 Alzette/CHAM/SPECK/LEA/SPARX/TEA/XTEA/Gimli 已有线性模型（ChaCha20/Salsa20 为单 quarter-round component）；bit_expr 前端可从参考实现抽取 SIMON/SPECK/LEA/SPARX/TEA/XTEA/ChaCha20/Salsa20/CHAM/Gimli 的 bit-expression DAG 并编译为 CP-SAT 线性模型；trail_graph 提供线性 hull 分层图聚类/路径搜索；其余算法为 generic method-planner 覆盖。
 
   - slug: zero-correlation-linear
     name_zh: 零相关线性分析

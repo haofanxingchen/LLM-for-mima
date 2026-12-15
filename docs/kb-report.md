@@ -1,6 +1,6 @@
 # 知识库字段完整性报告
 
-> 生成时间：2026-12-15T22:40:07。这是维护视图，不是完整性证明。
+> 生成时间：2026-12-15T23:12:53。这是维护视图，不是完整性证明。
 
 ## 1. 总览
 
@@ -59,8 +59,8 @@
 | hight | 1 | 1 | 2/2 | 4 | 2 | 0/0 | 0 | 1 | differential, vector-verify, component-check, linear, integral, impossible-differential, boomerang, differential-linear, key-recovery |
 | lblock | 1 | 2 | 2/2 | 1 | 1 | 0/0 | 0 | 1 | differential, linear, vector-verify, component-check, integral, impossible-differential, boomerang, differential-linear, key-recovery |
 | lea | 3 | 1 | 3/3 | 3 | 2 | 2/2 | 0 | 2 | differential, linear, linear, vector-verify, component-check, integral, impossible-differential, boomerang, differential-linear, key-recovery |
-| led | 2 | 1 | 2/2 | 1 | 1 | 1/1 | 0 | 1 | differential, impossible-differential, linear, vector-verify, component-check, integral, boomerang, differential-linear, key-recovery |
-| midori | 2 | 1 | 2/2 | 1 | 1 | 0/0 | 0 | 1 | differential, impossible-differential, linear, vector-verify, component-check, integral, boomerang, differential-linear, key-recovery |
+| led | 2 | 1 | 2/2 | 1 | 1 | 1/1 | 0 | 1 | differential, impossible-differential, impossible-differential, linear, vector-verify, component-check, integral, boomerang, differential-linear, key-recovery |
+| midori | 2 | 1 | 2/2 | 1 | 1 | 0/0 | 0 | 1 | differential, impossible-differential, impossible-differential, linear, vector-verify, component-check, integral, boomerang, differential-linear, key-recovery |
 | present | 2 | 2 | 3/3 | 17 | 16 | 9/9 | 0 | 2 | differential, differential, differential, differential, differential-linear, boomerang, key-recovery, impossible-differential, linear, integral, integral, differential-hull, linear-hull, linear-hull, impossible-differential, vector-verify, component-check |
 | prince | 1 | 1 | 3/3 | 1 | 1 | 0/0 | 0 | 1 | differential, vector-verify, component-check, linear, integral, impossible-differential, boomerang, differential-linear, key-recovery |
 | piccolo | 2 | 2 | 2/2 | 3 | 1 | 1/1 | 0 | 1 | differential, vector-verify, component-check, linear, integral, impossible-differential, boomerang, differential-linear, key-recovery |
@@ -70,10 +70,10 @@
 | sm4 | 1 | 2 | 2/2 | 7 | 7 | 5/5 | 0 | 4 | differential, differential-hull, linear, vector-verify, component-check, integral, impossible-differential, boomerang, differential-linear, key-recovery |
 | sparx | 3 | 1 | 3/3 | 2 | 2 | 1/1 | 0 | 1 | differential, linear, linear, vector-verify, component-check, integral, impossible-differential, boomerang, differential-linear, key-recovery |
 | speck | 10 | 1 | 2/2 | 15 | 12 | 12/12 | 0 | 2 | differential, linear, linear, vector-verify, component-check, integral, impossible-differential, boomerang, differential-linear, key-recovery |
-| tea | 1 | 1 | 5/5 | 1 | 1 | 0/0 | 0 | 1 | differential, vector-verify, component-check, linear, integral, impossible-differential, boomerang, differential-linear, key-recovery |
+| tea | 1 | 1 | 5/5 | 1 | 1 | 0/0 | 0 | 1 | differential, linear, vector-verify, component-check, integral, impossible-differential, boomerang, differential-linear, key-recovery |
 | twine | 2 | 3 | 2/2 | 2 | 1 | 0/0 | 0 | 1 | differential, linear, vector-verify, component-check, integral, impossible-differential, boomerang, differential-linear, key-recovery |
 | warp | 1 | 3 | 2/2 | 6 | 5 | 2/2 | 0 | 1 | differential, linear, vector-verify, component-check, integral, impossible-differential, boomerang, differential-linear, key-recovery |
-| xtea | 1 | 1 | 2/2 | 1 | 1 | 0/0 | 0 | 1 | differential, vector-verify, component-check, linear, integral, impossible-differential, boomerang, differential-linear, key-recovery |
+| xtea | 1 | 1 | 2/2 | 1 | 1 | 0/0 | 0 | 1 | differential, linear, vector-verify, component-check, integral, impossible-differential, boomerang, differential-linear, key-recovery |
 | alzette | 1 | 1 | 2/2 | 1 | 1 | 1/1 | 0 | 1 | differential, linear, vector-verify, component-check, integral, impossible-differential, boomerang, differential-linear |
 | md5 | 1 | 1 | 2/2 | 4 | 3 | 0/0 | 0 | 1 | hash-differential, message-modification, vector-verify, component-check |
 | photon | 1 | 3 | 2/2 | 3 | 3 | 0/0 | 0 | 1 | linear, differential, vector-verify, component-check, integral, impossible-differential, boomerang, differential-linear |
@@ -82,11 +82,11 @@
 | sha3 | 6 | 1 | 12/12 | 12 | 10 | 0/0 | 0 | 3 | differential, linear, vector-verify, component-check, integral, impossible-differential, boomerang, differential-linear |
 | sha512 | 3 | 1 | 6/6 | 3 | 3 | 1/1 | 0 | 1 | message-modification, hash-differential, vector-verify, component-check |
 | sm3 | 1 | 1 | 3/3 | 3 | 1 | 1/1 | 0 | 3 | message-modification, hash-differential, vector-verify, component-check |
-| gimli | 2 | 1 | 2/2 | 2 | 2 | 0/0 | 0 | 1 | differential, vector-verify, component-check, linear, integral, impossible-differential, boomerang, differential-linear |
+| gimli | 2 | 1 | 2/2 | 2 | 2 | 0/0 | 0 | 1 | differential, linear, vector-verify, component-check, integral, impossible-differential, boomerang, differential-linear |
 | xoodoo | 1 | 1 | 2/2 | 2 | 2 | 0/0 | 0 | 1 | differential, linear, vector-verify, component-check, integral, impossible-differential, boomerang, differential-linear |
-| chacha20 | 1 | 1 | 2/2 | 4 | 2 | 3/3 | 0 | 2 | differential, vector-verify, component-check, linear, integral, impossible-differential, boomerang, differential-linear, key-recovery |
+| chacha20 | 1 | 1 | 2/2 | 4 | 2 | 3/3 | 0 | 2 | differential, linear, vector-verify, component-check, integral, impossible-differential, boomerang, differential-linear, key-recovery |
 | grain-128 | 1 | 1 | 2/2 | 1 | 1 | 0/0 | 0 | 2 | differential, vector-verify, component-check, linear, integral, impossible-differential, boomerang, differential-linear, key-recovery |
-| salsa20 | 4 | 1 | 2/2 | 2 | 2 | 0/0 | 0 | 1 | differential, vector-verify, component-check, linear, integral, impossible-differential, boomerang, differential-linear, key-recovery |
+| salsa20 | 4 | 1 | 2/2 | 2 | 2 | 0/0 | 0 | 1 | differential, linear, vector-verify, component-check, integral, impossible-differential, boomerang, differential-linear, key-recovery |
 | trivium | 1 | 1 | 2/2 | 7 | 4 | 0/0 | 0 | 1 | differential, vector-verify, component-check, linear, integral, impossible-differential, boomerang, differential-linear, key-recovery |
 | zuc | 1 | 3 | 3/3 | 2 | 2 | 2/2 | 0 | 2 | differential, vector-verify, component-check, linear, integral, impossible-differential, boomerang, differential-linear, key-recovery |
 

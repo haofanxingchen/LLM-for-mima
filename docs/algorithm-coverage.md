@@ -11,9 +11,9 @@
 | 有可执行分析 | **43/43**（结构 43 + 经验 0） |
 | 只有参考实现/组件校验 | 0 |
 | differential 结构覆盖 | 38/43（新增 TEA/XTEA/HIGHT/CLEFIA/Camellia/BELT/Gimli/SHA-3/ZUC/ChaCha/Salsa/Grain/Trivium） |
-| linear 覆盖 | 21/43（AES active-byte bound、Ascon/PHOTON/Xoodoo/SHA-3 LAT、Alzette/CHAM/SPECK/LEA/SPARX ARX linear、SM4 LAT、SIMON active-AND） |
+| linear 覆盖 | 26/43（AES active-byte bound、Ascon/PHOTON/Xoodoo/SHA-3 LAT、Alzette/CHAM/SPECK/LEA/SPARX/TEA/XTEA ARX linear、SM4 LAT、SIMON active-AND、Gimli bit-expr、ChaCha20/Salsa20 单 quarter-round component） |
 | integral 覆盖 | **3/43**（PRESENT/GIFT/RECTANGLE division property） |
-| impossible-differential | **6/43** 固定差分对 CP-SAT 证明（PRESENT/GIFT/RECTANGLE/SKINNY/LED/MIDORI）+ **4/43** 自动 ternary MITM 搜索（PRESENT/GIFT/RECTANGLE/SKINNY） |
+| impossible-differential | **6/43** 固定差分对 CP-SAT 证明（PRESENT/GIFT/RECTANGLE/SKINNY/LED/MIDORI）+ **6/43** 自动搜索（PRESENT/GIFT/RECTANGLE/SKINNY/LED/MIDORI：ternary MITM + 有界 CP-SAT 端点扫描兜底） |
 | boomerang | **3/43**（PRESENT/GIFT/RECTANGLE 特征估计） |
 | differential-linear | **3/43**（PRESENT/GIFT/RECTANGLE 特征估计） |
 | key-recovery | **3/43**（PRESENT/GIFT/RECTANGLE 成本规划） |
@@ -57,22 +57,22 @@ trivium, twine, warp, xoodoo, xtea, zuc
 | PHOTON | ✅ CP-SAT | ✅ CP-SAT-linear | - | - | - | `photon_trail`，144-bit 4-bit S-box + 旋转/MDS（DDT/LAT） |
 | Xoodoo | ✅ CP-SAT | ✅ CP-SAT-linear | - | - | - | `xoodoo_trail`，384-bit 3-bit chi + theta/rho（DDT/LAT） |
 | Alzette | ✅ ARX beam | ✅ ARX linear CP-SAT | - | - | - | `alzette_trail` / `arx_linear`，模加差分/线性相关自动机 |
-| TEA | ✅ CP-SAT carry | - | - | - | - | `arx_trails`，首 N cycles，固定参考密钥，逐位 carry 复核 |
-| XTEA | ✅ CP-SAT carry | - | - | - | - | `arx_trails`，首 N cycles，固定参考密钥，逐位 carry 复核 |
+| TEA | ✅ CP-SAT carry | ✅ bit-expr CP-SAT | - | - | - | `arx_trails` 差分；`bit_expr` 线性（门级 Kogge-Stone 加法） |
+| XTEA | ✅ CP-SAT carry | ✅ bit-expr CP-SAT | - | - | - | `arx_trails` 差分；`bit_expr` 线性（shift/add 电路） |
 | HIGHT | ✅ CP-SAT carry | - | - | - | - | `arx_trails`，首 N regular rounds，8-bit carry + f0/f1 复核 |
 | CLEFIA | ✅ CP-SAT byte-DDT | - | - | - | - | `clefia_trail`，GFN4 首 N 轮，M0/M1 GF(2^8) 线性层复核 |
 | Camellia | ✅ CP-SAT byte-DDT | - | - | - | - | `camellia_trail`，首 N Feistel 轮，S1-S4/P 层复核，FL 省略 |
 | BELT | ✅ CP-SAT ARX+DDT | - | - | - | - | `belt_trail`，首 N 轮，H S-box + 32-bit add/sub 自动机，固定密钥 |
-| Gimli | ✅ CP-SAT Boolean | - | - | - | - | `gimli_trail`，首 N 轮 SP-box AND/OR 门级差分 |
+| Gimli | ✅ CP-SAT Boolean | ✅ bit-expr CP-SAT | - | - | - | `gimli_trail` 差分；`bit_expr` 线性（AND 门 + OR 降级 XOR/AND） |
 | SHA-3 | ✅ CP-SAT 5-bit | ✅ CP-SAT-linear | - | - | - | `sha3_trail`，Keccak-f 首 N 轮，320 个 5-bit chi S-box（DDT/LAT）+ theta/rho/pi |
 | ZUC | ✅ CP-SAT ARX+S-box | - | - | - | - | `zuc_trail`，单次 F 函数，32-bit add + S0/S1 DDT |
-| ChaCha20 | ✅ ARX DP beam | - | - | - | - | `stream_qr`，单 quarter-round，精确模加 DP |
-| Salsa20 | ✅ ARX DP beam | - | - | - | - | `stream_qr`，单 quarter-round，精确模加 DP |
+| ChaCha20 | ✅ ARX DP beam | ✅ bit-expr CP-SAT | - | - | - | `stream_qr` 差分；`bit_expr` 单 quarter-round 线性（component） |
+| Salsa20 | ✅ ARX DP beam | ✅ bit-expr CP-SAT | - | - | - | `stream_qr` 差分；`bit_expr` 单 quarter-round 线性（component） |
 | Grain-128 | ✅ CP-SAT Boolean | - | - | - | - | `boolean_trails`，首 N 初始化拍，AND 门级差分 |
 | Grain-128AEAD | ✅ CP-SAT Boolean | - | - | - | - | `boolean_trails`，Grain-128 core；AEAD 封装未建模 |
 | Trivium | ✅ CP-SAT Boolean | - | - | - | - | `boolean_trails`，首 N 初始化拍，AND 门级差分 |
 | LEA | ✅ ARX beam | ✅ CP-SAT-linear | - | - | - | `arx_ciphers` / `arx_linear` / `bit_expr`，32-bit 模加概率与线性相关自动机复核 |
-| CHAM-128 | ✅ ARX beam | ✅ ARX linear CP-SAT | - | - | - | `arx_ciphers` / `arx_linear`，4 分支 GFN + 模加差分/线性自动机 |
+| CHAM-128 | ✅ ARX beam | ✅ ARX linear CP-SAT | - | - | - | `arx_ciphers` / `arx_linear` / `bit_expr`，4 分支 GFN + 模加差分/线性自动机 |
 | SPARX | ✅ ARX beam | ✅ CP-SAT-linear | - | - | - | `arx_ciphers` / `arx_linear` / `bit_expr`，16-bit ARX box + L2/L4 线性层复核 |
 | MD5 | hash-diff | - | - | - | - | `hash_diff`，全摘要采样 + 单步消息修改 |
 | SHA-1 | hash-diff | - | - | - | - | `hash_diff`，全摘要采样 + 单步消息修改 |
@@ -139,9 +139,9 @@ trivium, twine, warp, xoodoo, xtea, zuc
 
 - `analysis/impossible.py`：固定输入/输出差分，用 SPN DDT/线性层 CP-SAT 判可满足性；`INFEASIBLE` => `impossible`，`FEASIBLE` => 返回一条 witness trail。
 - 固定差分对证明覆盖 PRESENT/GIFT/RECTANGLE/SKINNY/LED/MIDORI（6/43）。
-- `auto_search`：自研 ternary miss-in-the-middle 自动搜索（`0/1/*` 模式过近似传播；中间位冲突即证明不可能），再用精确 CP-SAT 做二次不可行性认证；默认从单 bit 与 nibble 差分候选空间搜索，覆盖 PRESENT/GIFT/RECTANGLE/SKINNY（4/43）。
-- 实测 PRESENT/GIFT/RECTANGLE/SKINNY 4–5 轮均自动找到并认证 `impossible` 对（例如 PRESENT 4 轮 `...10 -> ...01`）；`search_single_bit` 保留为随机采样基线。
-- 边界：自动搜索的候选空间是单 bit/nibble 差分，不声称覆盖所有不可能差分；ternary 模式传播是过近似，因此“找到冲突”是可靠证明，“未找到冲突”不等于不存在。
+- `auto_search`：自研 ternary miss-in-the-middle 自动搜索（`0/1/*` 模式过近似传播；中间位冲突即证明不可能），再用精确 CP-SAT 做二次不可行性认证；若 ternary 模式无冲突，则在剩余时间预算内启动有界精确 CP-SAT 单 bit/nibble 端点扫描兜底；默认覆盖 PRESENT/GIFT/RECTANGLE/SKINNY/LED/MIDORI（6/43）。
+- 实测 PRESENT/GIFT/RECTANGLE/SKINNY 2–5 轮、LED 2–3 轮、MIDORI 2–4 轮均自动找到并认证 `impossible` 对（例如 PRESENT 4 轮 `...10 -> ...01`）；`search_single_bit` 保留为随机采样基线。
+- 边界：自动搜索的候选空间是单 bit/nibble 差分，不声称覆盖所有不可能差分；ternary 模式传播是过近似，因此“找到冲突”是可靠证明，“未找到冲突”不等于不存在；LED/MIDORI 部分轮数依赖有界 CP-SAT 扫描，超时可能返回 `not_found`。
 
 ### 3.8 ARX：LEA / CHAM / SPARX
 
@@ -296,11 +296,12 @@ trivium, twine, warp, xoodoo, xtea, zuc
 - **SM4 linear**：`analysis/sm4_linear.py`，精确 8-bit S 盒 LAT（60946 个非零 LAT 转移）+ 32-bit `L` 线性层转置/线使用 parity；4 轮最优相关 2^-3（1 个活跃 S 盒）；1–3 轮存在因 Feistel 字移位产生的 weight-0 线性 trail，已在 `model_boundary` 标注，属于真值而非 bug。
 - **SIMON linear**：`analysis/simon_linear.py`，active-AND 线性特征（每个活跃 AND 权重 1，符号由 `a&b` 奇偶决定），6 轮权重 6 → 2^-6，独立 wire-use parity 复核；结构签名忽略 round-key parity。
 - **LEA / SPARX linear**：`analysis/arx_linear.py` 新增 `lea_search`、`sparx_search`；SPARX 用 16-bit ARX box + 每 3/4 个 ARX 轮后的 L2/L4 线性层；所有模加相关均用精确 DP 重算。
-- **BONC 风格 Bit Expression 前端**：`analysis/bit_expr.py` 用纯 Python 符号位向量 `SymWord` 符号执行 SIMON/SPECK/LEA/SPARX 的参考实现代码（调用真实 `_f`、`_encrypt_words`、`_a/_l2/_l4` 等），抽取哈希一致的 bit-expression DAG；支持与参考加密随机样本精确比对，并自动编译为 CP-SAT 线性模型（`engine=bit-expr`）；4 个算法的 bit-expr 结果与专用模型最优值一致（SIMON 4 轮 2^-3、LEA 3 轮 2^-55、SPARX 3 轮 2^-4、SPECK 4 轮 2^-8）。
+- **BONC 风格 Bit Expression 前端**：`analysis/bit_expr.py` 用纯 Python 符号位向量 `SymWord` 符号执行参考实现代码（调用真实 `_f`、`_encrypt_words`、`_a/_l2/_l4` 等），抽取哈希一致的 bit-expression DAG；支持与参考加密随机样本精确比对，并自动编译为 CP-SAT 线性模型（`engine=bit-expr`）。**扩展至 10 个算法**：SIMON/SPECK/LEA/SPARX/TEA/XTEA/ChaCha20/Salsa20/CHAM/Gimli；新增 shift/AND-const 线性 mask 传播、OR 降级为 XOR+AND、常量加法用 Kogge-Stone XOR/AND/shift 电路降级（TEA 门级模型避免 word-level add 的零相关掩码问题）。SIMON 4 轮 2^-3、SPECK 4 轮 2^-8、LEA 3 轮 2^-55、SPARX 3 轮 2^-4、SPECK/LEA/SPARX 与专用模型最优值一致；CHAM 2 轮 2^-1 与专用模型一致。
+- **新增 bit-expr linear 覆盖**：TEA 2 cycles 2^-11（1 cycle 存在相关 1 的 LSB 线性关系）、XTEA 3 cycles 2^-82、ChaCha20/Salsa20 单 quarter-round 2^-1（component）、Gimli 3/4 轮 2^-1/2^-3、CHAM 2 轮交叉验证 2^-1；真实 linear 覆盖从 21/43 提升到 **26/43**。
 - **cryptagraph 风格 Trail Graph**：`analysis/trail_graph.py` 把 CP-SAT 枚举的 linear trail 建成分层 mask-state 多重图（节点=轮边界 mask，边=单轮局部相关与符号），做 k-best 路径搜索（可重组未单独枚举的路径）与中间层状态聚类；接入 PRESENT/GIFT `linear-hull` 的 `engine=trail-graph`，并记录 PRESENT 4 轮 graph hull 实验（4 条 trail、分层图与 dominant cluster 输出）。
-- **impossible-differential 自动搜索**：见 3.7；`auto_search` 采用 ternary miss-in-the-middle 模式传播 + CP-SAT 认证；注册表在未给固定差分对时默认走自动搜索。
-- 平台真实 linear 模型覆盖从 17/43 提升到 **21/43**；capability scope 计数更新为完整/未标注 19 + reduced-round 20 + component 4（新增 SM4/SIMON/LEA/SPARX 标注 reduced-round）；方法族覆盖仍全部达标，`planner_ciphers=38`（规划层单独报告）。
-- 本轮新增 6 个实验（#113–#118）：SIMON/LEA/SPARX/SM4 linear、SIMON bit-expr、PRESENT trail-graph linear hull。
+- **impossible-differential 自动搜索**：见 3.7；`auto_search` 采用 ternary miss-in-the-middle 模式传播 + 有界精确 CP-SAT 端点扫描兜底 + CP-SAT 认证；覆盖扩展到全部 6 个 SpnSpec（新增 LED/MIDORI，缓存 DDT/线性层矩阵后模式传播显著加速）；注册表在未给固定差分对时默认走自动搜索。
+- 平台真实 linear 模型覆盖从 17/43 提升到 **26/43**；capability scope 计数保持完整/未标注 19 + reduced-round 20 + component 4；方法族覆盖仍全部达标，`planner_ciphers=38`（规划层单独报告）。
+- 本轮新增 11 个实验（#113–#123）：SIMON/LEA/SPARX/SM4/TEA/XTEA/ChaCha20/Salsa20/Gimli linear、SIMON bit-expr、PRESENT trail-graph linear hull。
 
 ## 4. 复现命令
 
@@ -341,6 +342,11 @@ symagent search --cipher sm4 --method linear --rounds 4
 symagent search --cipher lea --method linear --rounds 6
 symagent search --cipher sparx --method linear --rounds 6
 symagent search --cipher simon --method linear --rounds 4 --engine bit-expr
+symagent search --cipher tea --method linear --rounds 2
+symagent search --cipher xtea --method linear --rounds 3
+symagent search --cipher chacha20 --method linear --rounds 1
+symagent search --cipher salsa20 --method linear --rounds 1
+symagent search --cipher gimli --method linear --rounds 3
 symagent search --cipher present --method impossible-differential --rounds 4
 symagent hull --cipher present --method linear --rounds 4 --engine trail-graph --max-trails 4
 symagent search --cipher alzette --method differential --rounds 4

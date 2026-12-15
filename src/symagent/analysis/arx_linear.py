@@ -236,6 +236,37 @@ class LinearTrail:
         })
         return out
 
+    def shift(self, wire: _Wire, amount: int, label: str, direction: str = "shl") -> _Wire:
+        """Linear mask propagation through a logical left/right shift."""
+        amount = int(amount)
+        out = self._wire(label, "shift")
+        if direction == "shl":
+            req = [out.mask[j + amount] if j + amount < self.bits else 0 for j in range(self.bits)]
+        else:
+            req = [out.mask[j - amount] if j >= amount else 0 for j in range(self.bits)]
+        self._append_use(wire, req)
+        self.events.append({
+            "op": "shift", "input": wire.id, "output": out.id,
+            "amount": amount, "direction": direction, "label": label,
+        })
+        return out
+
+    def and_const(self, left: _Wire, constant: int, label: str) -> _Wire:
+        """Bitwise AND with a known constant word (mask propagation is linear).
+
+        Output bits with constant bit 0 are constant zero (their output mask
+        bit imposes no input constraint); constant bit 1 copies the input mask.
+        """
+        out = self._wire(label, "and_const")
+        value = int(constant) & ((1 << self.bits) - 1)
+        req = [out.mask[j] if ((value >> j) & 1) else 0 for j in range(self.bits)]
+        self._append_use(left, req)
+        self.events.append({
+            "op": "and_const", "input": left.id, "output": out.id,
+            "value": value, "label": label,
+        })
+        return out
+
     def and_linear(self, left: _Wire, right: _Wire, label: str) -> _Wire:
         """Linear approximation of a bitwise AND gate.
 
@@ -353,6 +384,23 @@ class LinearTrail:
                     "correlation": corr,
                     "correlation_log2": None if corr == 0 else round(math.log2(abs(corr)), 6),
                 })
+            elif op == "shift":
+                out_mask = wire_masks[event["output"]]
+                amount = int(event["amount"])
+                if event["direction"] == "shl":
+                    req_bits = [
+                        (out_mask >> (j + amount)) & 1 if j + amount < self.bits else 0
+                        for j in range(self.bits)
+                    ]
+                else:
+                    req_bits = [
+                        (out_mask >> (j - amount)) & 1 if j >= amount else 0
+                        for j in range(self.bits)
+                    ]
+                uses[event["input"]] ^= sum(bit << j for j, bit in enumerate(req_bits))
+            elif op == "and_const":
+                out_mask = wire_masks[event["output"]]
+                uses[event["input"]] ^= out_mask & int(event["value"])
             elif op == "and":
                 rec = and_values[event["record"]]
                 c = rec["c"]
@@ -408,11 +456,18 @@ class LinearTrail:
                 uses[in_wire] ^= in_mask
             elif op == "terminal":
                 uses[event["wire"]] ^= terminal_values[event["mask_index"]]
+        bad_wires = []
         for wid, (wire, used) in enumerate(zip(self.wires, uses)):
             if wire_masks[wid] != used:
                 ok = False
+                if len(bad_wires) < 12:
+                    bad_wires.append({
+                        "id": wid, "label": wire.label, "kind": wire.kind,
+                        "mask": wire_masks[wid], "uses": used,
+                    })
         return {
             "ok": bool(ok),
+            "wire_mismatches": bad_wires,
             "correlation_log2": round(total_log2, 6),
             "correlation_sign": sign,
             "weight_units": weight_units,

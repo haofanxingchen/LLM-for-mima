@@ -22,9 +22,9 @@ class XteaCipher(BlockCipher):
             raise ValueError("XTEA requires a 16-byte key")
         self.k = [int.from_bytes(key[i:i + 4], "big") for i in range(0, 16, 4)]
 
-    def _encrypt_words(self, v0: int, v1: int) -> tuple[int, int]:
+    def _encrypt_words(self, v0: int, v1: int, cycles: int = 32) -> tuple[int, int]:
         total = 0
-        for _ in range(32):
+        for _ in range(max(0, min(int(cycles), 32))):
             v0 = (v0 + ((((((v1 << 4) & MASK32) ^ (v1 >> 5)) + v1) & MASK32) ^ ((total + self.k[total & 3]) & MASK32))) & MASK32
             total = (total + DELTA) & MASK32
             v1 = (v1 + ((((((v0 << 4) & MASK32) ^ (v0 >> 5)) + v0) & MASK32) ^ ((total + self.k[(total >> 11) & 3]) & MASK32))) & MASK32

@@ -143,6 +143,30 @@ def test_bit_expr_frontend_extracts_reference_circuits():
     assert via_circuit["correlation_log2"] == dedicated["correlation_log2"]
 
 
+def test_bit_expr_extended_linear_models():
+    from symagent.analysis import bit_expr
+
+    for cipher, rounds, kwargs in (
+        ("tea", 2, {}),
+        ("xtea", 2, {}),
+        ("chacha20", 1, {}),
+        ("salsa20", 1, {}),
+        ("cham", 2, {}),
+        ("gimli", 3, {}),
+    ):
+        circuit = bit_expr.extract_circuit(cipher, rounds, **kwargs)
+        assert circuit.stats()["nodes"] > 0
+        ref = circuit.reference_check(samples=2)
+        assert ref["ok"] is True, cipher
+        result = bit_expr.search_linear(cipher, rounds, timeout=60, **kwargs)
+        assert result["verified"] is True, cipher
+        assert result["correlation_log2"] < 0, cipher
+        assert result["reference_equivalence"]["ok"] is True, cipher
+        data = run_search(cipher, "linear", rounds, timeout=60)
+        assert data["verified"] is True, cipher
+        assert data["model_boundary"], cipher
+
+
 def test_arx_linear_models_for_alzette_and_cham():
     alzette = run_search("alzette", "linear", 4, timeout=60)
     assert alzette["verified"] is True

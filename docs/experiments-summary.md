@@ -1,6 +1,6 @@
 # 实验最佳结果汇总
 
-> generated_at: `2026-12-15T14:41:30+00:00`
+> generated_at: `2026-12-15T15:12:01+00:00`
 
 | 算法 | 方法 | 实验数 | 最远轮数 | 值 log2 | 下界 log2 | 活跃盒 | 代表实验 |
 | --- | --- | ---: | ---: | ---: | ---: | ---: | --- |
@@ -18,6 +18,7 @@
 | camellia | differential | 3 | 2 | -36.0000 | - | 6 | #47 `camellia-differential-20261212t155345` |
 | camellia | vector-verify | 1 | 0 | - | - | - | #5 `camellia-vector-verify-20261212t151325` |
 | chacha20 | differential | 2 | 1 | -4.0000 | - | - | #50 `chacha20-differential-20261212t155419` |
+| chacha20 | linear | 1 | 1 | -1.0000 | - | 4 | #121 `chacha20-linear-20261215t151117` |
 | chacha20 | vector-verify | 1 | 0 | - | - | - | #6 `chacha20-vector-verify-20261212t151325` |
 | cham | differential | 1 | 1 | 0.0000 | - | - | #80 `cham-differential-20261215t123752` |
 | cham | linear | 1 | 12 | -7.0000 | - | 12 | #111 `cham-linear-20261215t131649` |
@@ -31,6 +32,7 @@
 | gift | differential | 1 | 1 | -1.4150 | - | 1 | #97 `gift-differential-20261215t123824` |
 | gift | vector-verify | 1 | 0 | - | - | - | #11 `gift-vector-verify-20261212t151325` |
 | gimli | differential | 1 | 4 | -28.0000 | - | 28 | #60 `gimli-differential-20261215t115603` |
+| gimli | linear | 1 | 4 | -3.0000 | - | 48 | #123 `gimli-linear-20261215t151118` |
 | gimli | vector-verify | 1 | 0 | - | - | - | #12 `gimli-vector-verify-20261212t151325` |
 | grain-128 | differential | 2 | 16 | -3.0000 | - | 3 | #45 `grain-128-differential-20261212t155333` |
 | grain-128 | vector-verify | 1 | 0 | - | - | - | #13 `grain-128-vector-verify-20261212t151325` |
@@ -62,6 +64,7 @@
 | rectangle | differential | 1 | 1 | -2.0000 | - | 1 | #99 `rectangle-differential-20261215t123825` |
 | rectangle | vector-verify | 1 | 0 | - | - | - | #25 `rectangle-vector-verify-20261212t151327` |
 | salsa20 | differential | 2 | 1 | -3.0000 | - | - | #67 `salsa20-differential-20261215t120712` |
+| salsa20 | linear | 1 | 1 | -1.0000 | - | 4 | #122 `salsa20-linear-20261215t151117` |
 | salsa20 | vector-verify | 1 | 0 | - | - | - | #26 `salsa20-vector-verify-20261212t151327` |
 | sha1 | message-modification | 1 | 1 | - | - | - | #101 `sha1-message-modification-20261215t123857` |
 | sha1 | vector-verify | 1 | 0 | - | - | - | #27 `sha1-vector-verify-20261212t151327` |
@@ -89,6 +92,7 @@
 | speck | linear | 1 | 6 | -58.0000 | - | 6 | #112 `speck-linear-20261215t140138` |
 | speck | vector-verify | 1 | 0 | - | - | - | #36 `speck-vector-verify-20261212t151328` |
 | tea | differential | 2 | 2 | -22.6557 | - | 10 | #56 `tea-differential-20261212t160250` |
+| tea | linear | 1 | 2 | -11.0000 | - | 84 | #119 `tea-linear-20261215t151112` |
 | tea | vector-verify | 1 | 0 | - | - | - | #37 `tea-vector-verify-20261212t151328` |
 | trivium | differential | 2 | 70 | -2.0000 | - | 2 | #51 `trivium-differential-20261212t155420` |
 | trivium | vector-verify | 1 | 0 | - | - | - | #38 `trivium-vector-verify-20261212t151328` |
@@ -100,6 +104,7 @@
 | xoodoo | linear | 1 | 1 | -1.0000 | - | 1 | #108 `xoodoo-linear-20261215t125417` |
 | xoodoo | vector-verify | 1 | 0 | - | - | - | #41 `xoodoo-vector-verify-20261212t151329` |
 | xtea | differential | 2 | 1 | -9.0000 | - | 4 | #65 `xtea-differential-20261215t120708` |
+| xtea | linear | 1 | 3 | -82.0000 | - | 12 | #120 `xtea-linear-20261215t151115` |
 | xtea | vector-verify | 1 | 0 | - | - | - | #42 `xtea-vector-verify-20261212t151329` |
 | zuc | differential | 2 | 1 | -23.4150 | - | 5 | #49 `zuc-differential-20261212t155411` |
 | zuc | vector-verify | 1 | 0 | - | - | - | #43 `zuc-vector-verify-20261212t151329` |

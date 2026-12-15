@@ -31,18 +31,18 @@ verified vectors 121
 backends: 6/17 available, 6 implemented
 validate: 0 errors, 0 warnings
 db-audit: integrity=ok fts=787/787 dup_titles=0 indexes=25/25
-evidence: 94
-memory: 118 active / 0 retired（result/lesson/decision）
-experiments: 118（43 vector-verify baseline + 75 结构模型/复现/计划实验；每个实验均有 runs/results；43/43 算法有非 baseline 实验）
+evidence: 99
+memory: 123 active / 0 retired（result/lesson/decision）
+experiments: 123（43 vector-verify baseline + 80 结构模型/复现/计划实验；每个实验均有 runs/results；43/43 算法有非 baseline 实验）
 plans: 10/10 done（CLEFIA/Camellia/Gimli/TEA + ALZETTE/SHA3/XOODOO/AES/ASCON/CHAM linear 计划全部完成）
 platform: analysis 43/43（结构 43 + 经验 0）；attack-cost 已接；记录一致性 189/189 无算术异常
 gap flags: reduced_round_boundary 43（唯一剩余 flag，属模型边界而非能力缺失；method_gap/baseline_only/platform_behind_benchmark 均为 0）
-scorecard: 92.19/100（KB / 证据 / 广度 / LLM 核心；广度含 baseline）
+scorecard: 92.12/100（KB / 证据 / 广度 / LLM 核心；广度含 baseline）
 agent-eval: all 13/13（offline 8/8 + live 4/4 + blind 1/1；DeepSeek deepseek-chat，2026-12-11）
 agent-ablation: 10 任务 × 3 次：baseline 22/30、dump 21/30、pack 27/30、pack+memory 27/30、pack+memory+contract 30/30
 agent-eval blind: 1/1 pass（5.5k tokens，仅游戏工具）
 game: controller 独立进程；GIFT-64 4 轮差分已知特征 estimate=2^-11.55, lower=2^-12.43, won；支持 PRESENT/SPECK、TKR、IND-CPA
-latest experiment: #118 present-linear-hull trail-graph（completed，#113–#116 为 SIMON/LEA/SPARX/SM4 linear，#117 为 SIMON bit-expr；真实 linear 覆盖 21/43）
+latest experiment: #123 gimli-linear（completed；#113–#122 为 SIMON/LEA/SPARX/SM4/TEA/XTEA/ChaCha20/Salsa20 linear、SIMON bit-expr、PRESENT trail-graph linear hull；真实 linear 覆盖 26/43）
 ```
 
 一键查看：
@@ -167,9 +167,9 @@ symagent kb-candidates --reject <id> --reason "..."
 - **文献自动更新**：`src/symagent/literature_auto.py` + `symagent literature-auto`，从 DB 缺口生成查询，调用 OpenAlex/Crossref/arXiv/ePrint，启发式分到 A–K 并写入 `kb/literature/auto.yaml`；`scripts/install_literature_task.ps1` 注册每日计划任务；`symagent loop --literature` 在自治循环开始前自动更新。
 - **积分经验评估**：`src/symagent/analysis/integral_eval.py` + `symagent integral-eval`，PRESENT/GIFT 枚举活跃位集合，跨密钥/基值取平衡位交集；验证 PRESENT 5 轮 4 阶与 7 轮 16 阶 rightmost-bit 零和。
 - **division property**：`src/symagent/analysis/division.py` + `symagent division-search`，PRESENT/GIFT/RECTANGLE 的 bit-based 搜索；PRESENT 6 轮低 5 位平衡，7 轮 bit0 不再由 BDP 证明。
-- **不可能差分 / 自动搜索**：`src/symagent/analysis/impossible.py` + `symagent impossible-check`；固定端点 CP-SAT 判不可满足覆盖 PRESENT/GIFT/RECTANGLE/SKINNY/LED/MIDORI；`auto_search` 用 ternary miss-in-the-middle 模式传播找候选并 CP-SAT 认证（PRESENT/GIFT/RECTANGLE/SKINNY）；未给固定端点时注册表默认走自动搜索。
-- **ARX 扩展**：`src/symagent/analysis/arx_ciphers.py`，LEA/CHAM/SPARX 精确模加概率 + beam search（heuristic）；`arx_linear.py` 另有 Alzette/CHAM/SPECK/LEA/SPARX 线性相关自动机；`simon_linear.py`、`sm4_linear.py` 提供 SIMON active-AND / SM4 8-bit LAT 线性模型（真实 linear 覆盖 21/43）。
-- **Bit Expression 前端 / Trail Graph**：`analysis/bit_expr.py` 符号执行参考实现抽取 bit-expression DAG 并编译 CP-SAT 线性模型（`engine=bit-expr`，SIMON/SPECK/LEA/SPARX）；`analysis/trail_graph.py` 分层 mask 图聚类与 k-best 路径搜索（`linear-hull --engine trail-graph`）。
+- **不可能差分 / 自动搜索**：`src/symagent/analysis/impossible.py` + `symagent impossible-check`；固定端点 CP-SAT 判不可满足覆盖 PRESENT/GIFT/RECTANGLE/SKINNY/LED/MIDORI；`auto_search` 用 ternary miss-in-the-middle 模式传播找候选（冲突即证明），无冲突时用有界精确 CP-SAT 单 bit/nibble 端点扫描兜底并二次认证，覆盖全部 6 个 SPN 算法；未给固定端点时注册表默认走自动搜索。
+- **ARX 扩展**：`src/symagent/analysis/arx_ciphers.py`，LEA/CHAM/SPARX 精确模加概率 + beam search（heuristic）；`arx_linear.py` 另有 Alzette/CHAM/SPECK/LEA/SPARX 线性相关自动机；`simon_linear.py`、`sm4_linear.py` 提供 SIMON active-AND / SM4 8-bit LAT 线性模型；`bit_expr` 另覆盖 TEA/XTEA/Gimli/ChaCha20/Salsa20/CHAM（真实 linear 覆盖 26/43）。
+- **Bit Expression 前端 / Trail Graph**：`analysis/bit_expr.py` 符号执行参考实现抽取 bit-expression DAG 并编译 CP-SAT 线性模型（`engine=bit-expr`，SIMON/SPECK/LEA/SPARX/TEA/XTEA/ChaCha20/Salsa20/CHAM/Gimli）；支持 shift/AND-const、OR 降级 XOR+AND、常量/二元加法 Kogge-Stone 门级电路降级；`analysis/trail_graph.py` 分层 mask 图聚类与 k-best 路径搜索（`linear-hull --engine trail-graph`）。
 - **Hash 层**：`src/symagent/analysis/hash_diff.py`，MD5/SHA-1/SHA-256/SHA-512/SM3 全摘要差分采样；MD5/SHA-1/SHA-256/SHA-512 单步消息修改；SM3 compression trace + steps 0-15 TT1 单步求解。
 - **PRINCE 分层模型**：`analysis/prince_trail.py` 覆盖 forward 1-5 轮和完整 12-step core；完整模式实测 feasible p=2^-180，88 个活跃 S 盒。
 - **PHOTON 模型**：`analysis/photon_trail.py`，144-bit permutation，4-bit S-box + 旋转/MDS，1 轮约 16s。
@@ -803,7 +803,7 @@ docs/related-platforms.md
 7. **AlphaEvolve 式生成-评分-进化循环**：生成候选区分器程序 → 平台评分 → 保留最优；
 8. **多智能体角色分工**：literature scout / critic / writer，与现有 campaign/contract 结合；
 9. **在线智能体长任务**：DeepSeek 已接通，下一步做工具调用长任务与失败恢复；
-10. **测试向量维护**：当前 118 组全部通过；Salsa20 已补到 2 组，Xoodoo 仍只有 1 组全零状态向量，后续补非零状态向量到 2 组。
+10. **测试向量维护**：当前 121 组全部通过；Salsa20 已补到 2 组，Xoodoo 仍只有 1 组全零状态向量，后续补非零状态向量到 2 组。
 
 ## 11. 接手检查清单
 

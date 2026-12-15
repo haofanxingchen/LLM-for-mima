@@ -295,6 +295,7 @@ class BitCircuit:
         pack_fn: Optional[Any] = None,
         unpack_fn: Optional[Any] = None,
         boundary: str = "",
+        gate_adds: bool = False,
     ):
         self.cipher = cipher
         self.rounds = int(rounds)
@@ -307,6 +308,7 @@ class BitCircuit:
         self.pack_fn = pack_fn
         self.unpack_fn = unpack_fn
         self.boundary = boundary
+        self.gate_adds = bool(gate_adds)
 
     def reachable_nodes(self) -> List[int]:
         """Nodes reachable from the circuit outputs, in creation order."""
@@ -606,6 +608,148 @@ def _trace_sparx(rounds: int, words: int = 4, **_: Any) -> BitCircuit:
     )
 
 
+def _trace_tea(rounds: int, **_: Any) -> BitCircuit:
+    from ..ciphers import tea as tea_mod
+
+    cycles = max(1, min(int(rounds), 32))
+    cipher = tea_mod.TeaCipher(bytes(16))
+    builder = BitCircuitBuilder(32)
+    v0 = builder.var("v0")
+    v1 = builder.var("v1")
+    y0, y1 = cipher._encrypt_words(v0, v1, cycles=cycles)
+
+    def pack(words: Sequence[int]) -> bytes:
+        return b"".join(int(v).to_bytes(4, "big") for v in words)
+
+    def unpack(block: bytes) -> List[int]:
+        return [int.from_bytes(block[:4], "big"), int.from_bytes(block[4:], "big")]
+
+    def ref(block: bytes) -> bytes:
+        a = int.from_bytes(block[:4], "big")
+        b = int.from_bytes(block[4:], "big")
+        a, b = cipher._encrypt_words(a, b, cycles=cycles)
+        return a.to_bytes(4, "big") + b.to_bytes(4, "big")
+
+    return BitCircuit(
+        "tea", cycles, 32, [v0, v1], [y0, y1], variant="TEA",
+        reference_fn=ref, pack_fn=pack, unpack_fn=unpack,
+        boundary=(
+            "first N of 32 TEA cycles (2N Feistel half-rounds); characteristic linear circuit "
+            "(constant/binary additions lowered to Kogge-Stone XOR/AND/shift gates)"
+        ),
+        gate_adds=True,
+    )
+
+
+def _trace_xtea(rounds: int, **_: Any) -> BitCircuit:
+    from ..ciphers import xtea as xtea_mod
+
+    cycles = max(1, min(int(rounds), 32))
+    cipher = xtea_mod.XteaCipher(bytes(16))
+    builder = BitCircuitBuilder(32)
+    v0 = builder.var("v0")
+    v1 = builder.var("v1")
+    y0, y1 = cipher._encrypt_words(v0, v1, cycles=cycles)
+
+    def pack(words: Sequence[int]) -> bytes:
+        return b"".join(int(v).to_bytes(4, "big") for v in words)
+
+    def unpack(block: bytes) -> List[int]:
+        return [int.from_bytes(block[:4], "big"), int.from_bytes(block[4:], "big")]
+
+    def ref(block: bytes) -> bytes:
+        a = int.from_bytes(block[:4], "big")
+        b = int.from_bytes(block[4:], "big")
+        a, b = cipher._encrypt_words(a, b, cycles=cycles)
+        return a.to_bytes(4, "big") + b.to_bytes(4, "big")
+
+    return BitCircuit(
+        "xtea", cycles, 32, [v0, v1], [y0, y1], variant="XTEA",
+        reference_fn=ref, pack_fn=pack, unpack_fn=unpack,
+        boundary=f"first N of 32 XTEA cycles (2N Feistel half-rounds); characteristic linear circuit",
+    )
+
+
+def _trace_stream_qr(cipher: str, rounds: int = 1, **_: Any) -> BitCircuit:
+    from ..ciphers import stream as stream_mod
+
+    kind = cipher.lower()
+    qr = (stream_mod.chacha20_quarter_round if kind == "chacha20"
+          else stream_mod.salsa20_quarter_round)
+    builder = BitCircuitBuilder(32)
+    ws = [builder.var(f"w{i}") for i in range(4)]
+    outs = list(qr(*ws))
+
+    def pack(words: Sequence[int]) -> bytes:
+        return b"".join(int(v).to_bytes(4, "little") for v in words)
+
+    def unpack(block: bytes) -> List[int]:
+        return [int.from_bytes(block[i:i + 4], "little") for i in range(0, 16, 4)]
+
+    def ref(block: bytes) -> bytes:
+        words = unpack(block)
+        res = qr(*words)
+        return pack(res)
+
+    return BitCircuit(
+        kind, 1, 32, ws, outs, variant=f"{kind}-quarter-round",
+        reference_fn=ref, pack_fn=pack, unpack_fn=unpack,
+        boundary="one quarter-round (component); characteristic linear circuit; not the full stream cipher",
+    )
+
+
+def _trace_cham(rounds: int, **_: Any) -> BitCircuit:
+    from ..ciphers import cham as cham_mod
+
+    rounds = max(1, min(int(rounds), 80))
+    cipher = cham_mod.ChamCipher(bytes(16))
+    builder = BitCircuitBuilder(32)
+    xs = [builder.var(f"x{i}") for i in range(4)]
+    ys = cham_mod._encrypt_words(xs, cipher.round_keys, rounds, cipher.w)
+
+    def pack(words: Sequence[int]) -> bytes:
+        return b"".join(int(v).to_bytes(4, "little") for v in words)
+
+    def unpack(block: bytes) -> List[int]:
+        return [int.from_bytes(block[i:i + 4], "little") for i in range(0, 16, 4)]
+
+    def ref(block: bytes) -> bytes:
+        words = unpack(block)
+        res = cham_mod._encrypt_words(words, cipher.round_keys, rounds, cipher.w)
+        return pack(res)
+
+    return BitCircuit(
+        "cham", rounds, 32, xs, ys, variant="CHAM-128/128",
+        reference_fn=ref, pack_fn=pack, unpack_fn=unpack,
+        boundary=f"first N of 80 CHAM-128/128 rounds; characteristic linear circuit",
+    )
+
+
+def _trace_gimli(rounds: int, **_: Any) -> BitCircuit:
+    from ..ciphers import gimli as gimli_mod
+
+    rounds = max(1, min(int(rounds), 24))
+    builder = BitCircuitBuilder(32)
+    words = [builder.var(f"w{i}") for i in range(12)]
+    outs = gimli_mod._permutation_words(words, rounds)
+
+    def pack(values: Sequence[int]) -> bytes:
+        return b"".join(int(v).to_bytes(4, "little") for v in values)
+
+    def unpack(block: bytes) -> List[int]:
+        return [int.from_bytes(block[i:i + 4], "little") for i in range(0, 48, 4)]
+
+    def ref(block: bytes) -> bytes:
+        res = gimli_mod._permutation_words(unpack(block), rounds)
+        return pack(res)
+
+    return BitCircuit(
+        "gimli", rounds, 32, words, outs, variant="Gimli",
+        reference_fn=ref, pack_fn=pack, unpack_fn=unpack,
+        boundary=f"first N of 24 Gimli permutation rounds; characteristic linear circuit",
+    )
+
+
 def extract_circuit(cipher: str, rounds: int, **kwargs: Any) -> BitCircuit:
     cipher = cipher.lower()
     if cipher == "simon":
@@ -616,15 +760,67 @@ def extract_circuit(cipher: str, rounds: int, **kwargs: Any) -> BitCircuit:
         return _trace_speck(rounds, **kwargs)
     if cipher == "sparx":
         return _trace_sparx(rounds, **kwargs)
+    if cipher == "tea":
+        return _trace_tea(rounds, **kwargs)
+    if cipher == "xtea":
+        return _trace_xtea(rounds, **kwargs)
+    if cipher in ("chacha20", "salsa20"):
+        return _trace_stream_qr(cipher, rounds, **kwargs)
+    if cipher == "cham":
+        return _trace_cham(rounds, **kwargs)
+    if cipher == "gimli":
+        return _trace_gimli(rounds, **kwargs)
     raise ValueError(
-        "bit-expression frontend supports simon, speck, lea, sparx; "
-        f"not {cipher!r}"
+        "bit-expression frontend supports simon, speck, lea, sparx, tea, xtea, "
+        f"chacha20, salsa20, cham, gimli; not {cipher!r}"
     )
 
 
 # ---------------------------------------------------------------------------
 # Automatic CP-SAT linear-model compilation
 # ---------------------------------------------------------------------------
+
+def _emit_add_const_circuit(trail: LinearTrail, x_wire, constant: int,
+                            mask: int, prefix: str):
+    """Bitwise Kogge-Stone circuit for z = x + constant (XOR/AND/shift only)."""
+    value = int(constant) & mask
+    if value == 0:
+        return x_wire
+    g = trail.and_const(x_wire, value, f"{prefix}_g0")
+    p = x_wire  # x XOR constant is mask-identical to x (constant sign ignored)
+    p0 = p
+    width = trail.bits
+    d = 1
+    while d < width:
+        g_shift = trail.shift(g, d, f"{prefix}_gs{d}", "shl")
+        g_term = trail.and_linear(p, g_shift, f"{prefix}_gtand{d}")
+        g_new = trail.xor(g, g_term, f"{prefix}_gx{d}")
+        p_shift = trail.shift(p, d, f"{prefix}_ps{d}", "shl")
+        p_new = trail.and_linear(p, p_shift, f"{prefix}_pand{d}")
+        g, p = g_new, p_new
+        d <<= 1
+    carry = trail.shift(g, 1, f"{prefix}_carry", "shl")
+    return trail.xor(p0, carry, f"{prefix}_sum")
+
+
+def _emit_add_circuit(trail: LinearTrail, left, right, prefix: str):
+    """Bitwise Kogge-Stone adder circuit using XOR/AND/shift gates only."""
+    width = trail.bits
+    g = trail.and_linear(left, right, f"{prefix}_g0")
+    p0 = trail.xor(left, right, f"{prefix}_p0")
+    p = p0
+    d = 1
+    while d < width:
+        g_shift = trail.shift(g, d, f"{prefix}_gs{d}", "shl")
+        g_term = trail.and_linear(p, g_shift, f"{prefix}_gtand{d}")
+        g_new = trail.xor(g, g_term, f"{prefix}_gx{d}")
+        p_shift = trail.shift(p, d, f"{prefix}_ps{d}", "shl")
+        p_new = trail.and_linear(p, p_shift, f"{prefix}_pand{d}")
+        g, p = g_new, p_new
+        d <<= 1
+    carry = trail.shift(g, 1, f"{prefix}_carry", "shl")
+    return trail.xor(p0, carry, f"{prefix}_sum")
+
 
 def compile_linear_model(circuit: BitCircuit, timeout: float = 120.0,
                          workers: int = 8) -> Dict[str, Any]:
@@ -705,9 +901,53 @@ def compile_linear_model(circuit: BitCircuit, timeout: float = 120.0,
                 if const_val == 0:
                     node_map[nid] = other
                 else:
-                    raise NotImplementedError("bit-expression linear compiler: ADD with non-zero constant")
+                    node_map[nid] = _emit_add_const_circuit(
+                        trail, other, const_val, builder.mask, f"addc{nid}"
+                    )
+            elif getattr(circuit, "gate_adds", False):
+                node_map[nid] = _emit_add_circuit(trail, ma, mb, f"add{nid}")
             else:
                 node_map[nid] = trail.add(ma, mb, f"add{nid}")
+        elif op == "shl" or op == "shr":
+            a = node["args"][0]
+            amount = int(node["extra_amount"])
+            ma = node_map[a]
+            if is_const(ma):
+                v = ma[1]
+                if op == "shl":
+                    v = (v << amount) & builder.mask
+                else:
+                    v = v >> amount
+                node_map[nid] = ("const", v)
+            elif amount <= 0:
+                node_map[nid] = ma
+            elif amount >= width:
+                node_map[nid] = ("const", 0)
+            else:
+                node_map[nid] = trail.shift(
+                    ma, amount, f"sh{nid}", "shl" if op == "shl" else "shr"
+                )
+        elif op == "or":
+            a, b = node["args"]
+            ma, mb = node_map[a], node_map[b]
+            ca, cb = is_const(ma), is_const(mb)
+            if ca and cb:
+                node_map[nid] = ("const", ma[1] | mb[1])
+            elif ca and ma[1] == 0:
+                node_map[nid] = mb
+            elif cb and mb[1] == 0:
+                node_map[nid] = ma
+            elif ca and ma[1] == builder.mask:
+                node_map[nid] = ("const", builder.mask)
+            elif cb and mb[1] == builder.mask:
+                node_map[nid] = ("const", builder.mask)
+            elif ca or cb:
+                raise NotImplementedError("bit-expression linear compiler: OR with non-trivial constant")
+            else:
+                # z = x | y = x ^ y ^ (x & y)
+                x_y = trail.xor(ma, mb, f"or{nid}_xor")
+                x_and_y = trail.and_linear(ma, mb, f"or{nid}_and")
+                node_map[nid] = trail.xor(x_y, x_and_y, f"or{nid}_out")
         elif op == "not":
             a = node["args"][0]
             ma = node_map[a]
@@ -756,6 +996,7 @@ def compile_linear_model(circuit: BitCircuit, timeout: float = 120.0,
             "active": row["active"],
             "weight": row["active"],
         })
+    add_count = len(verif.get("additions", []))
     return {
         "status": status,
         "ok": True,
@@ -765,7 +1006,7 @@ def compile_linear_model(circuit: BitCircuit, timeout: float = 120.0,
         "input_mask": "".join(f"{m:0{width_hex}x}" for m in input_masks),
         "output_mask": "".join(f"{m:0{width_hex}x}" for m in output_masks),
         "active": len(gates),
-        "add_gates": len(verif.get("additions", [])),
+        "add_gates": add_count,
         "and_gates": len(verif.get("and_gates", [])),
         "wire_count": len(trail.wires),
         "trail": gates,
@@ -774,7 +1015,7 @@ def compile_linear_model(circuit: BitCircuit, timeout: float = 120.0,
             "correlation_log2": verif.get("correlation_log2"),
             "correlation_sign": verif.get("correlation_sign"),
             "probability_log2": verif.get("correlation_log2"),
-            "add_gates": len(verif.get("additions", [])),
+            "add_gates": add_count,
             "and_gates": len(verif.get("and_gates", [])),
             "wire_count": len(trail.wires),
             "note": "generic wire-use replay; key/round-constant parity ignored in masks",
@@ -815,5 +1056,11 @@ def search_linear(cipher: str, rounds: int, timeout: float = 120.0,
         "message": "bit-expression frontend: reference code -> symbolic DAG -> CP-SAT linear model",
     }
     if not data["verified"]:
-        data["verification"] = {"ok": False, "reason": compiled.get("message", data["status"])}
+        detail = compiled.get("verification")
+        if not isinstance(detail, dict):
+            detail = {}
+        detail = dict(detail)
+        detail["ok"] = False
+        detail.setdefault("reason", compiled.get("message", data["status"]))
+        data["verification"] = detail
     return data

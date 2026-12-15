@@ -53,3 +53,13 @@ def test_auto_impossible_differential_search():
     data2 = run_search("skinny", "impossible-differential", 3, timeout=20)
     assert data2["method"] == "impossible-differential"
     assert data2["status"] == "impossible" and data2["verified"]
+    # LED/MIDORI use the hybrid ternary MITM + bounded CP-SAT endpoint scan.
+    for cipher, rounds in (("led", 3), ("midori", 2)):
+        data3 = impossible.auto_search(
+            cipher, rounds, timeout=15, workers=4, verify=True,
+        )
+        assert data3["status"] == "impossible", cipher
+        assert data3["verified"] is True, cipher
+        assert data3["proof"]["type"] in (
+            "ternary-miss-in-the-middle", "bounded-cpsat-candidate-scan",
+        )

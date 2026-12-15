@@ -38,7 +38,7 @@
 | 统计区分器复核 | ✅ | `symagent distinguisher-eval`：差分/线性 fresh-key 两半验证、置信区间/p 值/数据复杂度；`--record` 写入实验/证据 |
 | 积分区分器评估 | ✅ | `symagent integral-eval`：PRESENT/GIFT 枚举活跃位集合，跨密钥/基值取平衡位交集；已验证 PRESENT 7 轮 16 阶 rightmost-bit 零和 |
 | division property | ✅ | `symagent division-search`：PRESENT/GIFT/RECTANGLE 的 bit-based division property；PRESENT 6 轮低 5 位平衡、7 轮 bit0 不再由 BDP 证明 |
-| 不可能差分证明与自动搜索 | ✅ | `symagent impossible-check`：固定端点差分用 CP-SAT 判不可满足；`auto_search` ternary miss-in-the-middle 自动搜索 + CP-SAT 认证（PRESENT/GIFT/RECTANGLE/SKINNY） |
+| 不可能差分证明与自动搜索 | ✅ | `symagent impossible-check`：固定端点差分用 CP-SAT 判不可满足；`auto_search` ternary miss-in-the-middle + 有界 CP-SAT 端点扫描兜底 + 认证（PRESENT/GIFT/RECTANGLE/SKINNY/LED/MIDORI） |
 | ARX 差分 | ✅ | `symagent search`：LEA/CHAM/SPARX 模加概率精确 + beam search（heuristic） |
 | 经验差分采样 | ✅ | `symagent empirical-diff`：任意参考实现；block 用 plaintext 差分，stream/AEAD 用 nonce-keystream 差分，hash 用摘要差分；明确标记 empirical |
 | Hash 差分 | ✅ | `symagent hash-diff`：MD5/SHA-1/SM3 全摘要 XOR 差分采样；`symagent hash-modify`：MD5/SHA-1/SHA-256/SHA-512/SM3 单步消息修改（SM3 仅 steps 0-15）；五者 compression trace 均与 hashlib 对齐 |
@@ -48,7 +48,7 @@
 | 攻击成本估算 | ✅ | `symagent attack-cost`：差分/线性区分器或 KB 攻击记录 → Data/Time/Memory、成功率与暴力搜索差距；明确记录公式假设 |
 | 密钥恢复规划 | ✅ | `symagent key-recovery-plan`：从 PRESENT/GIFT/RECTANGLE 差分 trail 推活跃恢复 S 盒、猜测密钥位数、Data/Time/Memory 与暴力搜索差距 |
 | Boomerang / DL | ✅ | `symagent boomerang-search` / `dl-search`：上/下差分共享中间差，或差分+线性共享中间掩码，输出 p²q² / p·c 估计 |
-| 自动搜索 | ✅ | PRESENT 差分 SAT/CP-SAT/SMT/MILP + 线性 CP-SAT；GIFT-64 差分/线性 CP-SAT；SIMON active-AND 差分/线性；SM4 DDT/LAT + 线性层差分/线性与 5 轮聚类下界；SPECK 模加差分 DP + beam search + linear；AES active-byte/wide-trail 下界；RECTANGLE/SKINNY/LED/MIDORI 通用 SPN 差分/线性；TWINE GFN 差分/线性；LBlock Feistel 差分/线性；WARP 32-nibble GFN 差分/线性；Piccolo-64 Feistel F-DDT beam；CRAFT 线性先行 SPN 差分；DES 6-bit S-box DDT + Feistel beam；Ascon 320-bit 5-bit S-box 差分/线性；PRINCE forward 1-5 轮 + 完整 12-step core 差分；PHOTON 144-bit 4-bit S-box 差分/线性；LEA/CHAM/SPARX ARX 模加概率 + beam search + linear；bit_expr 参考实现→bit-expression DAG→CP-SAT 线性模型；trail_graph 分层 mask 图 linear-hull 聚类 |
+| 自动搜索 | ✅ | PRESENT 差分 SAT/CP-SAT/SMT/MILP + 线性 CP-SAT；GIFT-64 差分/线性 CP-SAT；SIMON active-AND 差分/线性；SM4 DDT/LAT + 线性层差分/线性与 5 轮聚类下界；SPECK 模加差分 DP + beam search + linear；AES active-byte/wide-trail 下界；RECTANGLE/SKINNY/LED/MIDORI 通用 SPN 差分/线性；TWINE GFN 差分/线性；LBlock Feistel 差分/线性；WARP 32-nibble GFN 差分/线性；Piccolo-64 Feistel F-DDT beam；CRAFT 线性先行 SPN 差分；DES 6-bit S-box DDT + Feistel beam；Ascon 320-bit 5-bit S-box 差分/线性；PRINCE forward 1-5 轮 + 完整 12-step core 差分；PHOTON 144-bit 4-bit S-box 差分/线性；LEA/CHAM/SPARX ARX 模加概率 + beam search + linear；TEA/XTEA/Gimli bit-expr linear；ChaCha20/Salsa20 quarter-round linear；bit_expr 参考实现→bit-expression DAG→CP-SAT 线性模型；trail_graph 分层 mask 图 linear-hull 聚类 |
 | 独立复核 | ✅ | 对求解器输出重新计算 DDT/LAT 概率、pLayer 与模加概率，避免只信模型 |
 | 实验流水线 | ✅ | 逐轮搜索、路径 JSON、Markdown 报告、基准对比、事件日志；research/hull/sample 都可入库并按配置重放 |
 | Web 面板 | ✅ | 算法库 / 文献库 / 基准库 / 实验 / 研究计划 / 证据 / LLM 用量 / 任务 / API |
@@ -78,7 +78,7 @@
 | Hash 碰撞/原像 | ⬜ | 模差分路径 + 消息修改，后续 MitM |
 | 密钥恢复自动化 | ⬜ | 区分器外围拼接与复杂度核算 |
 
-**当前知识库规模**：43 个算法档案（按老师五字段口径 43/43 完整）、45 条标准/规范、306 条文献/来源（2024+ 132 条，教材/综述/教程 10 条）、189 条结构化攻击记录（144 条已核验，43/43 算法至少 1 条；distinguisher_rounds 120/142（相关攻击），balanced_bits 22/23（积分相关），access_model 189/189；可执行分析覆盖 43/43 个算法：43 个结构模型（分组/ARX/SPN/布尔/Hash；含 reduced-round 与 component 边界，详见 `docs/algorithm-coverage.md`）；方法含 differential/linear/integral/division-property/impossible-differential/boomerang/differential-linear/key-recovery/hash-differential/message-modification）、62 个算法组件、28 个 S 盒条目、121 组测试向量（全部通过校验）、56 个代码/工具模板、26 张方法卡（A–K 每类 ≥2）、122 项任务、118 个实验（43 个 vector-verify baseline + 75 个结构模型/复现/计划实验；所有 43 个算法均有非 baseline 实验）、10 个研究计划（全部 done）；另含 118 条活跃研究记忆、5 条抽取提升记录（1 条全文本核验 + 4 条摘要级）、5 条已标记为 attacks 重复的候选。
+**当前知识库规模**：43 个算法档案（按老师五字段口径 43/43 完整）、45 条标准/规范、306 条文献/来源（2024+ 132 条，教材/综述/教程 10 条）、189 条结构化攻击记录（144 条已核验，43/43 算法至少 1 条；distinguisher_rounds 120/142（相关攻击），balanced_bits 22/23（积分相关），access_model 189/189；可执行分析覆盖 43/43 个算法：43 个结构模型（分组/ARX/SPN/布尔/Hash；含 reduced-round 与 component 边界，详见 `docs/algorithm-coverage.md`）；方法含 differential/linear/integral/division-property/impossible-differential/boomerang/differential-linear/key-recovery/hash-differential/message-modification）、62 个算法组件、28 个 S 盒条目、121 组测试向量（全部通过校验）、56 个代码/工具模板、26 张方法卡（A–K 每类 ≥2）、122 项任务、123 个实验（43 个 vector-verify baseline + 80 个结构模型/复现/计划实验；所有 43 个算法均有非 baseline 实验）、10 个研究计划（全部 done）；另含 123 条活跃研究记忆、5 条抽取提升记录（1 条全文本核验 + 4 条摘要级）、5 条已标记为 attacks 重复的候选。
 
 > **模型边界**：43 个结构模型里有完整分组/Hash compression 模型，也有 reduced-round 或 component 模型（SHA-3 1 轮、Grain 16 拍、Trivium 70 拍、ZUC 单次 F、ChaCha/Salsa 单 quarter-round、BELT 首轮等）。每个结果都带 `model_boundary` 字段，平台不会把 reduced-round/component 结果写成完整 cipher 结论。
 >

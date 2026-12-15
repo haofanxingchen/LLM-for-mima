@@ -191,8 +191,9 @@ def _group_store(positions: Tuple[int, ...], known: int, value: int,
     return out_known, out_value
 
 
-def _sbox_forward_pattern(spec, known: int, value: int) -> Tuple[int, int]:
-    ddt = spec.ddt
+def _sbox_forward_pattern(spec, known: int, value: int, ddt=None) -> Tuple[int, int]:
+    if ddt is None:
+        ddt = spec.ddt
     n = 1 << spec.sbox_bits
     out_known = 0
     out_value = 0
@@ -219,8 +220,9 @@ def _sbox_forward_pattern(spec, known: int, value: int) -> Tuple[int, int]:
     return out_known, out_value & out_known
 
 
-def _sbox_backward_pattern(spec, known: int, value: int) -> Tuple[int, int]:
-    ddt = spec.ddt
+def _sbox_backward_pattern(spec, known: int, value: int, ddt=None) -> Tuple[int, int]:
+    if ddt is None:
+        ddt = spec.ddt
     n = 1 << spec.sbox_bits
     out_known = 0
     out_value = 0
@@ -262,30 +264,46 @@ def _linear_backward_pattern(inv_rows: Tuple[int, ...], known: int, value: int) 
     return _linear_forward_pattern(inv_rows, known, value)
 
 
-def _round_forward_pattern(spec, known: int, value: int, inv_rows=None) -> Tuple[int, int]:
-    k1, v1 = _sbox_forward_pattern(spec, known, value)
-    return _linear_forward_pattern(spec.linear_rows, k1, v1)
+def _round_forward_pattern(spec, known: int, value: int, inv_rows=None,
+                           ddt=None, rows=None) -> Tuple[int, int]:
+    k1, v1 = _sbox_forward_pattern(spec, known, value, ddt=ddt)
+    return _linear_forward_pattern(rows if rows is not None else spec.linear_rows, k1, v1)
 
 
-def _round_backward_pattern(spec, known: int, value: int, inv_rows=None) -> Tuple[int, int]:
+def _round_backward_pattern(spec, known: int, value: int, inv_rows=None,
+                            ddt=None, rows=None) -> Tuple[int, int]:
+    if rows is None:
+        rows = spec.linear_rows
     if inv_rows is None:
-        inv_rows = _inverse_linear_rows(spec.linear_rows, spec.block_bits)
+        inv_rows = _inverse_linear_rows(rows, spec.block_bits)
     k1, v1 = _linear_backward_pattern(inv_rows, known, value)
-    return _sbox_backward_pattern(spec, k1, v1)
+    return _sbox_backward_pattern(spec, k1, v1, ddt=ddt)
 
 
-def _propagate_forward(spec, diff: int, rounds: int) -> Tuple[int, int]:
+def _propagate_forward(spec, diff: int, rounds: int, *, ddt=None, rows=None) -> Tuple[int, int]:
     known, value = _exact_pattern(diff, spec.block_bits)
+    if ddt is None:
+        ddt = spec.ddt
+    if rows is None:
+        rows = spec.linear_rows
     for _ in range(rounds):
-        known, value = _round_forward_pattern(spec, known, value)
+        known, value = _round_forward_pattern(spec, known, value, ddt=ddt, rows=rows)
     return known, value
 
 
-def _propagate_backward(spec, diff: int, rounds: int) -> Tuple[int, int]:
-    inv_rows = _inverse_linear_rows(spec.linear_rows, spec.block_bits)
+def _propagate_backward(spec, diff: int, rounds: int, *, ddt=None, rows=None,
+                        inv_rows=None) -> Tuple[int, int]:
+    if rows is None:
+        rows = spec.linear_rows
+    if inv_rows is None:
+        inv_rows = _inverse_linear_rows(rows, spec.block_bits)
+    if ddt is None:
+        ddt = spec.ddt
     known, value = _exact_pattern(diff, spec.block_bits)
     for _ in range(rounds):
-        known, value = _round_backward_pattern(spec, known, value, inv_rows)
+        known, value = _round_backward_pattern(
+            spec, known, value, inv_rows=inv_rows, ddt=ddt, rows=rows
+        )
     return known, value
 
 
@@ -310,6 +328,9 @@ def mitm_proof(cipher: str, rounds: int, input_diff: int, output_diff: int,
                split: Optional[int] = None) -> Dict[str, Any]:
     """Search for a ternary miss-in-the-middle conflict for a fixed pair."""
     spec = _resolve_spec(cipher)
+    ddt = spec.ddt
+    rows = spec.linear_rows
+    inv_rows = _inverse_linear_rows(rows, spec.block_bits)
     conflicts = []
     splits = [int(split)] if split is not None else list(range(1, rounds))
     for split_rounds in splits:
@@ -317,8 +338,10 @@ def mitm_proof(cipher: str, rounds: int, input_diff: int, output_diff: int,
             continue
         r1 = split_rounds
         r2 = rounds - split_rounds
-        fk, fv = _propagate_forward(spec, input_diff, r1)
-        bk, bv = _propagate_backward(spec, output_diff, r2)
+        fk, fv = _propagate_forward(spec, input_diff, r1, ddt=ddt, rows=rows)
+        bk, bv = _propagate_backward(
+            spec, output_diff, r2, ddt=ddt, rows=rows, inv_rows=inv_rows
+        )
         diff_mask = _conflict_mask(fk, fv, bk, bv)
         if diff_mask:
             bit = (diff_mask & -diff_mask).bit_length() - 1
@@ -356,7 +379,8 @@ def _pattern_text(bits: int, known: int, value: int) -> str:
 
 def auto_search(cipher: str, rounds: int, timeout: float = 30.0,
                 workers: int = 4, include_nibbles: bool = True,
-                verify: bool = True, max_candidates: Optional[int] = None) -> Dict[str, Any]:
+                verify: bool = True, max_candidates: Optional[int] = None,
+                scan_fallback: bool = True, scan_pairs: Optional[int] = None) -> Dict[str, Any]:
     """Automated miss-in-the-middle impossible-differential search.
 
     Stage 1 propagates over-approximating ternary patterns (0/1/*) forward
@@ -377,6 +401,9 @@ def auto_search(cipher: str, rounds: int, timeout: float = 30.0,
             "message": "miss-in-the-middle needs at least 2 rounds",
         }
     deadline = t0 + max(0.5, float(timeout))
+    ddt = spec.ddt
+    rows = spec.linear_rows
+    inv_rows = _inverse_linear_rows(rows, bits)
     candidate_sets = [("single-bit", [1 << i for i in range(bits)])]
     if include_nibbles:
         single = set(candidate_sets[0][1])
@@ -400,18 +427,21 @@ def auto_search(cipher: str, rounds: int, timeout: float = 30.0,
             if found is not None or time.time() > deadline:
                 break
             r1, r2 = split, rounds - split
-            inv_rows = _inverse_linear_rows(spec.linear_rows, bits)
             f_patterns = []
             for diff in input_diffs:
                 kn, val = _exact_pattern(diff, bits)
                 for _ in range(r1):
-                    kn, val = _round_forward_pattern(spec, kn, val)
+                    kn, val = _round_forward_pattern(
+                        spec, kn, val, ddt=ddt, rows=rows
+                    )
                 f_patterns.append((kn, val))
             b_patterns = []
             for diff in output_diffs:
                 kn, val = _exact_pattern(diff, bits)
                 for _ in range(r2):
-                    kn, val = _round_backward_pattern(spec, kn, val, inv_rows)
+                    kn, val = _round_backward_pattern(
+                        spec, kn, val, inv_rows=inv_rows, ddt=ddt, rows=rows
+                    )
                 b_patterns.append((kn, val))
             timed_out = False
             for a_idx, (fk, fv) in enumerate(f_patterns):
@@ -441,6 +471,43 @@ def auto_search(cipher: str, rounds: int, timeout: float = 30.0,
             if timed_out:
                 break
             # Check time only per split; the inner pair scan is pure integer ops.
+    scan_checked = 0
+    if found is None and scan_fallback and time.time() < deadline:
+        scan_base = [1 << i for i in range(bits)]
+        if include_nibbles:
+            scan_base = sorted(set(scan_base + _nibble_candidates(spec)))
+        if max_candidates:
+            scan_base = scan_base[: max(1, int(max_candidates))]
+        if scan_pairs:
+            scan_base_in = scan_base[: max(1, int(scan_pairs))]
+            scan_base_out = scan_base[: max(1, int(scan_pairs))]
+        else:
+            scan_base_in = scan_base
+            scan_base_out = scan_base
+        for a in scan_base_in:
+            if found is not None or time.time() >= deadline:
+                break
+            for b in scan_base_out:
+                if time.time() >= deadline:
+                    break
+                remaining = deadline - time.time()
+                if remaining <= 0.05:
+                    break
+                cp = check(
+                    spec, rounds, a, b,
+                    timeout=min(1.5, max(0.15, remaining)),
+                    workers=workers,
+                )
+                scan_checked += 1
+                if cp.impossible:
+                    found = {
+                        "stage": "cpsat-scan",
+                        "input_diff": a,
+                        "output_diff": b,
+                        "split_rounds": [],
+                        "cp_sat_result": cp,
+                    }
+                    break
     if found is None:
         return {
             "cipher": spec.name.lower(),
@@ -450,11 +517,37 @@ def auto_search(cipher: str, rounds: int, timeout: float = 30.0,
             "impossible": False,
             "verified": False,
             "checked_candidates": checked_pairs,
+            "scan_checked": scan_checked,
             "seconds": round(time.time() - t0, 3),
-            "message": "ternary miss-in-the-middle found no conflicting pair",
+            "message": "ternary miss-in-the-middle found no conflicting pair"
+                       + (" and bounded CP-SAT scan found no proof" if scan_fallback else ""),
         }
     a = int(found["input_diff"])
     b = int(found["output_diff"])
+    if found.get("stage") == "cpsat-scan":
+        cp = found["cp_sat_result"]
+        data = {
+            "cipher": spec.name.lower(),
+            "method": "impossible-differential",
+            "rounds": rounds,
+            "input_diff": f"{a:0{width}x}",
+            "output_diff": f"{b:0{width}x}",
+            "status": "impossible",
+            "impossible": True,
+            "verified": True,
+            "stage": "cpsat-scan",
+            "checked_candidates": checked_pairs,
+            "scan_checked": scan_checked,
+            "proof": {
+                "type": "bounded-cpsat-candidate-scan",
+                "candidate_space": "single-bit/nibble differences",
+                "note": "ternary MITM was inconclusive; bounded deterministic CP-SAT endpoint scan found an infeasible pair",
+            },
+            "cp_sat": cp.as_dict(),
+            "seconds": round(time.time() - t0, 3),
+            "message": "bounded CP-SAT candidate scan found and certified an impossible differential pair",
+        }
+        return data
     fk, fv = found["forward_known"], found["forward_value"]
     bk, bv = found["backward_known"], found["backward_value"]
     diff_mask = int(found["conflict_mask"])

@@ -552,12 +552,27 @@ def run_search(cipher: str, method: str, rounds: int, objective: str = "weight",
         return data
 
     if method == "linear" and engine in ("bit-expr", "bit-expression", "circuit") and cipher in {
-        "simon", "speck", "lea", "sparx",
+        "simon", "speck", "lea", "sparx", "tea", "xtea", "chacha20", "salsa20", "cham", "gimli",
     }:
         from . import bit_expr
 
         workers = int(kwargs.pop("workers", 8))
-        defaults = {"simon": 6, "speck": 6, "lea": 6, "sparx": 3}
+        defaults = {
+            "simon": 6, "speck": 6, "lea": 6, "sparx": 3,
+            "tea": 2, "xtea": 2, "chacha20": 1, "salsa20": 1, "cham": 2, "gimli": 1,
+        }
+        kwargs.pop("verbose", None)
+        return bit_expr.search_linear(
+            cipher, rounds or defaults[cipher], timeout=timeout, workers=workers, **kwargs,
+        )
+
+    if method == "linear" and cipher in {"tea", "xtea", "chacha20", "salsa20", "gimli"}:
+        if engine not in ("auto", "bit-expr", "bit-expression", "circuit", "cpsat", "cp-sat", "ortools"):
+            raise NotImplementedError(f"unsupported {cipher} linear engine: {engine}")
+        from . import bit_expr
+
+        workers = int(kwargs.pop("workers", 8))
+        defaults = {"tea": 2, "xtea": 2, "chacha20": 1, "salsa20": 1, "gimli": 1}
         kwargs.pop("verbose", None)
         return bit_expr.search_linear(
             cipher, rounds or defaults[cipher], timeout=timeout, workers=workers, **kwargs,
