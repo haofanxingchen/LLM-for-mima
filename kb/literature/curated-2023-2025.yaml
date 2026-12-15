@@ -265,3 +265,35 @@ papers:
     tags: ["linear cryptanalysis", "differential cryptanalysis", "trail clustering", "graph search", "cryptagraph"]
     status: indexed
     notes: "平台后续可用 cryptagraph 作为外部 trail 聚类/相关分布对照；当前平台已记录其论文与工具链接。"
+
+  - slug: bellini2025impossibleautomation
+    title: "Impossible Differentials Automation: Model Generation and New Techniques"
+    authors: "Emanuele Bellini, Alessandro De Piccoli, David Gérault, Paul Huynh, Simone Pelizzola, Andrea Visconti"
+    year: 2025
+    venue: "Selected Areas in Cryptography (SAC) 2025"
+    category: "1.1"
+    subcategory: "B"
+    abstract: >-
+      面向不可能差分分析自动化的模型生成与新技术；把 constraints/model generation
+      系统化，用于搜索/证明不可能的差分特征。对应平台 impossible.py 的自动
+      miss-in-the-middle 候选搜索 + 精确 DDT/CP-SAT 不可行性证明。
+    url: "https://sacworkshop.org/SAC25/preproceedings/sac2025-1-paper9.pdf"
+    tags: ["impossible differential", "automation", "SAT", "CP-SAT", "model generation"]
+    status: indexed
+    notes: "平台 analysis/impossible.py 的 auto_search 参考其自动模型生成/不可能差分搜索思路；当前实现为 ternary MITM 模式 + CP-SAT 认证。"
+
+  - slug: wang2025aicrypto
+    title: "AICrypto: Evaluating Cryptography Capabilities of Large Language Models"
+    authors: "Yu Wang, Yijian Liu, Liheng Ji, Han Luo, Wenjie Li, Xiaofei Zhou, Chiyun Feng, Puji Wang, Yuhan Cao, Geyuan Zhang, Xiaojian Li, Rongwu Xu, Yilei Chen, Tianxing He"
+    year: 2025
+    venue: "arXiv:2507.09580 (cs.CR); OpenReview QZ0npjpleP"
+    category: "1.1"
+    subcategory: "D"
+    abstract: >-
+      AICrypto 是面向 LLM 密码学能力的综合基准：135 道选择题、150 道 CTF
+      挑战和 30 道证明题，覆盖密码学知识、漏洞利用与形式推理；可作为平台
+      LLM 自动密码分析评测的参考基准。
+    url: "https://arxiv.org/abs/2507.09580"
+    tags: ["benchmark", "LLM", "cryptography", "evaluation", "proof problems"]
+    status: indexed
+    notes: "评测基准参考；平台尚未接入其题目/评分脚本，仅作为后续 LLM 评测设计参考。"

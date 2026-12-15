@@ -131,12 +131,13 @@ methods:
         - 把“求解器未找到”当成“证明不存在”。
         - 忽略密钥编排导致的额外约束。
         - 外围密钥恢复的过滤概率算错，导致复杂度虚低。
-    tools: [zero-cp, claasp, impossible-key-recovery, cryptosmt]
+    tools: [zero-cp, claasp, impossible-key-recovery, cryptosmt, impossible.auto_search, ortools]
     papers:
       - Biham–Biryukov–Shamir, Miss in the Middle Attacks on IDEA and Khufu, FSE 1999
       - Derbez–Fouque, Automatic Search of Meet-in-the-Middle and Impossible Differential Attacks, CRYPTO 2016
+      - "Bellini et al., Impossible Differentials Automation: Model Generation and New Techniques, SAC 2025"
     related: [differential, meet-in-the-middle, key-recovery-stitching]
-    platform_gap: 有模板与基准记录，但平台内尚无 impossible-differential 搜索器。
+    platform_gap: 已实现固定差分对 CP-SAT 不可行性证明（PRESENT/GIFT/RECTANGLE/SKINNY/LED/MIDORI）与 ternary miss-in-the-middle 自动搜索（PRESENT/GIFT/RECTANGLE/SKINNY，含 CP-SAT 二次认证）；自动搜索结果候选空间为单 bit/nibble 差分。
 
   - slug: rotational-xor
     name_zh: 旋转异或差分分析
@@ -214,7 +215,7 @@ methods:
         - 把偏差 ε 当成相关性 c。
         - 忽略 LAT 符号，导致相关性方向错误。
         - 单特征相关性与线性壳聚类混淆。
-    tools: [cryptosmt, claasp, cryptagraph, arx_linear, ortools]
+    tools: [cryptosmt, claasp, cryptagraph, arx_linear, bit_expr, trail_graph, ortools]
     papers:
       - Matsui, Linear Cryptanalysis Method for DES Cipher, EUROCRYPT 1993
       - Nyberg, Linear Approximation of Block Ciphers, EUROCRYPT 1994
@@ -223,7 +224,7 @@ methods:
       - "Hall-Andersen–Vejre, Generating Graphs Packed with Paths, FSE 2019 / ePrint 2018/764"
       - "Gu–Liu, BONC: A Framework for Automatic Cryptanalysis Using the Implementation Code, Cybersecurity 2026"
     related: [zero-correlation-linear, differential-linear, linear-hull]
-    platform_gap: AES/Ascon/PHOTON/Xoodoo/SHA-3 与 Alzette/CHAM/SPECK 已有线性模型；其余算法为 generic method-planner 覆盖，专用 LAT/ARX-linear 模型待补。
+    platform_gap: AES/Ascon/PHOTON/Xoodoo/SHA-3/SM4/SIMON 与 Alzette/CHAM/SPECK/LEA/SPARX 已有线性模型；bit_expr 前端可从参考实现抽取 SIMON/SPECK/LEA/SPARX 的 bit-expression DAG 并编译为 CP-SAT 线性模型；trail_graph 提供线性 hull 分层图聚类/路径搜索；其余算法为 generic method-planner 覆盖。
 
   - slug: zero-correlation-linear
     name_zh: 零相关线性分析

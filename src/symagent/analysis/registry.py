@@ -551,6 +551,18 @@ def run_search(cipher: str, method: str, rounds: int, objective: str = "weight",
         data["method"] = "linear"
         return data
 
+    if method == "linear" and engine in ("bit-expr", "bit-expression", "circuit") and cipher in {
+        "simon", "speck", "lea", "sparx",
+    }:
+        from . import bit_expr
+
+        workers = int(kwargs.pop("workers", 8))
+        defaults = {"simon": 6, "speck": 6, "lea": 6, "sparx": 3}
+        kwargs.pop("verbose", None)
+        return bit_expr.search_linear(
+            cipher, rounds or defaults[cipher], timeout=timeout, workers=workers, **kwargs,
+        )
+
     if method == "linear" and cipher in {"alzette", "cham", "speck"}:
         from . import arx_linear
 
@@ -568,6 +580,49 @@ def run_search(cipher: str, method: str, rounds: int, objective: str = "weight",
                 rounds=rounds or 6, word_bits=int(kwargs.pop("word_bits", 32)),
                 timeout=timeout, workers=workers,
             )
+        data = result.as_dict()
+        data["method"] = "linear"
+        return data
+
+    if method == "linear" and cipher in {"simon", "lea", "sparx"}:
+        if engine not in ("auto", "cpsat", "cp-sat", "ortools", "cpsat-linear", "cpsat-arx-linear"):
+            raise NotImplementedError(f"unsupported {cipher} linear engine: {engine}")
+        from . import simon_linear
+
+        workers = int(kwargs.pop("workers", 8))
+        if cipher == "simon":
+            result = simon_linear.simon_search(
+                rounds=rounds or 6,
+                word_bits=int(kwargs.pop("word_bits", 16)),
+                timeout=timeout, workers=workers,
+            )
+        elif cipher == "lea":
+            from . import arx_linear
+
+            result = arx_linear.lea_search(
+                rounds=rounds or 6, timeout=timeout, workers=workers,
+            )
+        else:
+            from . import arx_linear
+
+            result = arx_linear.sparx_search(
+                rounds=rounds or 3,
+                words=int(kwargs.pop("words", 4)),
+                timeout=timeout, workers=workers,
+            )
+        data = result.as_dict()
+        data["method"] = "linear"
+        return data
+
+    if method == "linear" and cipher == "sm4":
+        if engine not in ("auto", "cpsat", "cp-sat", "ortools", "cpsat-linear"):
+            raise NotImplementedError(f"unsupported sm4 linear engine: {engine}")
+        from . import sm4_linear
+
+        workers = int(kwargs.pop("workers", 8))
+        result = sm4_linear.sm4_search(
+            rounds=rounds or 4, timeout=timeout, workers=workers,
+        )
         data = result.as_dict()
         data["method"] = "linear"
         return data
@@ -1084,8 +1139,8 @@ def run_search(cipher: str, method: str, rounds: int, objective: str = "weight",
             workers=int(kwargs.pop("workers", 8)),
             target_pairs=int(kwargs.pop("target_pairs", 2)),
         ).as_dict()
-    if cipher in ("present", "gift", "rectangle") and method == "impossible-differential":
-        if engine not in ("auto", "cpsat", "cp-sat", "ortools", "cpsat-proof"):
+    if cipher in ("present", "gift", "rectangle", "skinny", "led", "midori") and method == "impossible-differential":
+        if engine not in ("auto", "cpsat", "cp-sat", "ortools", "cpsat-proof", "mitm", "auto-mitm"):
             raise NotImplementedError(f"unsupported impossible-differential engine: {engine}")
         from . import impossible
 
@@ -1097,18 +1152,31 @@ def run_search(cipher: str, method: str, rounds: int, objective: str = "weight",
         input_diff = _mask(kwargs.pop("input_diff", None))
         output_diff = _mask(kwargs.pop("output_diff", None))
         if input_diff is None or output_diff is None:
-            return impossible.search_single_bit(
+            return impossible.auto_search(
                 cipher,
                 rounds,
-                max_pairs=int(kwargs.pop("max_pairs", 64)),
-                seed=int(kwargs.pop("seed", 0)),
-                timeout=min(float(timeout), 5.0),
+                timeout=float(timeout),
                 workers=int(kwargs.pop("workers", 4)),
+                include_nibbles=bool(kwargs.pop("include_nibbles", True)),
+                verify=bool(kwargs.pop("verify", True)),
+                max_candidates=kwargs.pop("max_candidates", None),
             )
         return impossible.check_for(
             cipher, rounds, input_diff, output_diff,
             timeout=timeout, workers=int(kwargs.pop("workers", 4)),
         ).as_dict()
+    if method == "linear-hull" and cipher in ("present", "gift") and engine in (
+        "auto", "trail-graph", "graph", "cryptagraph",
+    ):
+        from . import trail_graph
+
+        workers = int(kwargs.pop("workers", 8))
+        return trail_graph.analyze(
+            cipher, rounds,
+            max_trails=int(kwargs.pop("max_trails", 8)),
+            timeout=timeout, workers=workers,
+            same_weight=bool(kwargs.pop("same_weight", False)),
+        )
     if cipher in ("present", "gift", "rectangle") and method == "integral":
         if engine in ("division", "division-property", "auto"):
             from . import division, integral_eval

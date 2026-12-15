@@ -134,9 +134,12 @@ class ArxLinearResult:
 
 
 class _Wire:
-    def __init__(self, mask: List[Any]):
+    def __init__(self, mask: List[Any], wire_id: int = -1, label: str = "", kind: str = ""):
         self.mask = mask
         self.uses: List[List[Any]] = []
+        self.id = wire_id
+        self.label = label
+        self.kind = kind
 
 
 class LinearTrail:
@@ -146,6 +149,9 @@ class LinearTrail:
         self.terms: List[Any] = []
         self.wires: List[_Wire] = []
         self.add_records: List[Dict[str, Any]] = []
+        self.and_records: List[Dict[str, Any]] = []
+        self.events: List[Dict[str, Any]] = []
+        self.terminal_masks: List[List[Any]] = []
         self._serial = 0
 
     def _mask(self, label: str) -> List[Any]:
@@ -155,9 +161,14 @@ class LinearTrail:
             out.append(self.model.NewBoolVar(f"{label}_{i}"))
         return out
 
-    def new_input(self, label: str) -> _Wire:
-        wire = _Wire(self._mask(label))
+    def _wire(self, label: str, kind: str) -> _Wire:
+        wire = _Wire(self._mask(label), len(self.wires), label, kind)
         self.wires.append(wire)
+        return wire
+
+    def new_input(self, label: str) -> _Wire:
+        wire = self._wire(label, "input")
+        self.events.append({"op": "input", "wire": wire.id, "label": label})
         return wire
 
     def _append_use(self, wire: _Wire, source: Sequence[Any]) -> List[Any]:
@@ -168,32 +179,39 @@ class LinearTrail:
         return use
 
     def rot(self, wire: _Wire, amount: int, label: str, direction: str = "rol") -> _Wire:
-        out = _Wire(self._mask(label))
-        self.wires.append(out)
+        out = self._wire(label, "rot")
         if direction == "rol":
             req = [out.mask[(j + amount) % self.bits] for j in range(self.bits)]
         else:
             req = [out.mask[(j - amount) % self.bits] for j in range(self.bits)]
         self._append_use(wire, req)
+        self.events.append({
+            "op": "rot", "input": wire.id, "output": out.id,
+            "amount": int(amount), "direction": direction, "label": label,
+        })
         return out
 
     def identity(self, wire: _Wire, label: str) -> _Wire:
-        out = _Wire(self._mask(label))
-        self.wires.append(out)
+        out = self._wire(label, "identity")
         self._append_use(wire, out.mask)
+        self.events.append({
+            "op": "identity", "input": wire.id, "output": out.id, "label": label,
+        })
         return out
 
     def xor(self, left: _Wire, right: Optional[_Wire], label: str) -> _Wire:
-        out = _Wire(self._mask(label))
-        self.wires.append(out)
+        out = self._wire(label, "xor")
         self._append_use(left, out.mask)
         if right is not None:
             self._append_use(right, out.mask)
+        self.events.append({
+            "op": "xor", "inputs": [left.id] + ([right.id] if right is not None else []),
+            "output": out.id, "label": label,
+        })
         return out
 
     def add(self, left: _Wire, right: _Wire, label: str) -> _Wire:
-        out = _Wire(self._mask(label))
-        self.wires.append(out)
+        out = self._wire(label, "add")
         ux = self._mask(f"{label}_ux")
         uy = self._mask(f"{label}_uy")
         left.uses.append(ux)
@@ -210,13 +228,200 @@ class LinearTrail:
             prev = nxt
         self.add_records.append({
             "label": label, "a": ux, "b": uy, "c": out.mask,
+            "left": left.id, "right": right.id, "out": out.id,
+        })
+        self.events.append({
+            "op": "add", "left": left.id, "right": right.id, "output": out.id,
+            "record": len(self.add_records) - 1, "label": label,
+        })
+        return out
+
+    def and_linear(self, left: _Wire, right: _Wire, label: str) -> _Wire:
+        """Linear approximation of a bitwise AND gate.
+
+        For z = x & y, an output mask bit c=1 has correlation +-1/2 and
+        allows independent input masks a,b on x,y (sign = -1 when a=b=1).
+        With c=0 the only nonzero approximation has a=b=0 (correlation 1).
+        The objective weight is 1 per active AND gate (scaled by 1000 to
+        share the same integer objective units as modular-addition rows).
+        """
+        out = self._wire(label, "and")
+        ua = self._mask(f"{label}_a")
+        ub = self._mask(f"{label}_b")
+        left.uses.append(ua)
+        right.uses.append(ub)
+        for i in range(self.bits):
+            self.model.Add(ua[i] <= out.mask[i])
+            self.model.Add(ub[i] <= out.mask[i])
+            self.terms.append(1000 * out.mask[i])
+        self.and_records.append({
+            "label": label, "a": ua, "b": ub, "c": out.mask,
+            "left": left.id, "right": right.id, "out": out.id,
+        })
+        self.events.append({
+            "op": "and", "left": left.id, "right": right.id, "output": out.id,
+            "record": len(self.and_records) - 1, "label": label,
         })
         return out
 
     def terminal(self, wire: _Wire, label: str) -> List[Any]:
         out = self._mask(label)
         wire.uses.append(out)
+        idx = len(self.terminal_masks)
+        self.terminal_masks.append(out)
+        self.events.append({
+            "op": "terminal", "wire": wire.id, "mask_index": idx, "label": label,
+        })
         return out
+
+    def verify_extracted(self, solver: "cp_model.CpSolver") -> Dict[str, Any]:
+        """Independent wire-use / gate replay over solver-extracted masks.
+
+        This does not trust the solver objective: it re-checks every wire's
+        mask-parity equation, every modular-addition correlation and every
+        linear-AND approximation from the extracted bit masks.
+        """
+        wire_masks = [_int_from_bits(solver, wire.mask) for wire in self.wires]
+        add_values = []
+        for rec in self.add_records:
+            add_values.append({
+                "label": rec["label"],
+                "left": rec["left"], "right": rec["right"], "out": rec["out"],
+                "a": _int_from_bits(solver, rec["a"]),
+                "b": _int_from_bits(solver, rec["b"]),
+                "c": _int_from_bits(solver, rec["c"]),
+            })
+        and_values = []
+        for rec in self.and_records:
+            and_values.append({
+                "label": rec["label"],
+                "left": rec["left"], "right": rec["right"], "out": rec["out"],
+                "a": _int_from_bits(solver, rec["a"]),
+                "b": _int_from_bits(solver, rec["b"]),
+                "c": _int_from_bits(solver, rec["c"]),
+            })
+        terminal_values = [
+            _int_from_bits(solver, mask) for mask in self.terminal_masks
+        ]
+        uses = [0] * len(self.wires)
+        ok = True
+        total_log2 = 0.0
+        sign = 1
+        weight_units = 0
+        details_add = []
+        details_and = []
+        details_sboxes = []
+        for event in self.events:
+            op = event["op"]
+            if op == "input":
+                continue
+            if op == "rot":
+                out_mask = wire_masks[event["output"]]
+                amount = event["amount"] % self.bits
+                if event["direction"] == "rol":
+                    req_bits = [out_mask >> ((j + amount) % self.bits) & 1 for j in range(self.bits)]
+                else:
+                    req_bits = [out_mask >> ((j - amount) % self.bits) & 1 for j in range(self.bits)]
+                req = sum(bit << j for j, bit in enumerate(req_bits))
+                uses[event["input"]] ^= req
+            elif op == "identity":
+                uses[event["input"]] ^= wire_masks[event["output"]]
+            elif op == "xor":
+                out_mask = wire_masks[event["output"]]
+                for wid in event["inputs"]:
+                    uses[wid] ^= out_mask
+            elif op == "add":
+                rec = add_values[event["record"]]
+                c = rec["c"]
+                if c != wire_masks[event["output"]]:
+                    ok = False
+                uses[event["left"]] ^= rec["a"]
+                uses[event["right"]] ^= rec["b"]
+                corr = add_linear_corr(rec["a"], rec["b"], c, self.bits)
+                if corr == 0:
+                    ok = False
+                else:
+                    total_log2 += math.log2(abs(corr))
+                    if corr < 0:
+                        sign = -sign
+                    weight_units += int(round(-math.log2(abs(corr)) * 1000))
+                details_add.append({
+                    "label": rec["label"],
+                    "a_mask": f"{rec['a']:0{(self.bits + 3) // 4}x}",
+                    "b_mask": f"{rec['b']:0{(self.bits + 3) // 4}x}",
+                    "c_mask": f"{c:0{(self.bits + 3) // 4}x}",
+                    "correlation": corr,
+                    "correlation_log2": None if corr == 0 else round(math.log2(abs(corr)), 6),
+                })
+            elif op == "and":
+                rec = and_values[event["record"]]
+                c = rec["c"]
+                if c != wire_masks[event["output"]]:
+                    ok = False
+                if (rec["a"] & ~c) or (rec["b"] & ~c):
+                    ok = False
+                uses[event["left"]] ^= rec["a"]
+                uses[event["right"]] ^= rec["b"]
+                active = c.bit_count()
+                neg = (rec["a"] & rec["b"]).bit_count() & 1
+                total_log2 -= active
+                weight_units += active * 1000
+                if neg:
+                    sign = -sign
+                details_and.append({
+                    "label": rec["label"],
+                    "a_mask": f"{rec['a']:0{(self.bits + 3) // 4}x}",
+                    "b_mask": f"{rec['b']:0{(self.bits + 3) // 4}x}",
+                    "c_mask": f"{c:0{(self.bits + 3) // 4}x}",
+                    "active": active,
+                    "sign": -1 if neg else 1,
+                })
+            elif op == "sbox":
+                in_wire = event["input"]
+                out_mask = wire_masks[event["output"]]
+                byte_bits = int(event.get("byte_bits", 8))
+                byte_mask = (1 << byte_bits) - 1
+                lat = event.get("lat")
+                in_mask = 0
+                for rec in event["records"]:
+                    a = _int_from_bits(solver, rec["a_bits"])
+                    byte_index = int(rec["byte"])
+                    b = (out_mask >> (byte_bits * byte_index)) & byte_mask
+                    in_mask |= a << (byte_bits * byte_index)
+                    val = int(lat[a][b]) if lat is not None else 0
+                    if not val:
+                        ok = False
+                    else:
+                        total_log2 += math.log2(abs(val) / float(1 << byte_bits))
+                        if val < 0:
+                            sign = -sign
+                    details_sboxes.append({
+                        "label": rec.get("label", ""),
+                        "byte": byte_index,
+                        "din": a,
+                        "dout": b,
+                        "lat": val,
+                        "correlation_log2": None if not val else round(
+                            math.log2(abs(val) / float(1 << byte_bits)), 6
+                        ),
+                    })
+                uses[in_wire] ^= in_mask
+            elif op == "terminal":
+                uses[event["wire"]] ^= terminal_values[event["mask_index"]]
+        for wid, (wire, used) in enumerate(zip(self.wires, uses)):
+            if wire_masks[wid] != used:
+                ok = False
+        return {
+            "ok": bool(ok),
+            "correlation_log2": round(total_log2, 6),
+            "correlation_sign": sign,
+            "weight_units": weight_units,
+            "wire_masks": [f"{m:0{(self.bits + 3) // 4}x}" for m in wire_masks],
+            "terminals": [f"{m:0{(self.bits + 3) // 4}x}" for m in terminal_values],
+            "additions": details_add,
+            "and_gates": details_and,
+            "sboxes": details_sboxes,
+        }
 
     def finalize(self, input_wires: Sequence[_Wire], output_masks: Sequence[Sequence[Any]]) -> None:
         for wire in self.wires:
@@ -660,4 +865,216 @@ def cham_search(rounds: int = 2, timeout: float = 120.0,
         verification=verification,
         model_boundary="first N CHAM-128/128 rounds; characteristic linear trail",
         message="exact addition linear-correlation carry automaton; correlation recomputed from selected masks",
+    )
+# ---------------------------------------------------------------------------
+# LEA
+# ---------------------------------------------------------------------------
+def lea_search(rounds: int = 6, timeout: float = 120.0,
+               workers: int = 8) -> ArxLinearResult:
+    t0 = time.time()
+    max_rounds = 24  # LEA-128; LEA-192/256 share the same round function prefix
+    rounds = max(1, min(int(rounds), max_rounds))
+    trail = LinearTrail(32)
+    state = [trail.new_input(f"x{i}") for i in range(4)]
+    inputs = list(state)
+    entries = []
+    for r in range(rounds):
+        before = list(state)
+        t0_wire = trail.add(state[0], state[1], f"r{r}_add0")
+        new0 = trail.rot(t0_wire, 9, f"r{r}_rot0", "rol")
+        t1_wire = trail.add(state[1], state[2], f"r{r}_add1")
+        new1 = trail.rot(t1_wire, 5, f"r{r}_rot1", "ror")
+        t2_wire = trail.add(state[2], state[3], f"r{r}_add2")
+        new2 = trail.rot(t2_wire, 3, f"r{r}_rot2", "ror")
+        entries.append({
+            "round": r + 1, "before": before, "after": [new0, new1, new2, state[0]],
+            "adds": trail.add_records[-3:],
+        })
+        state = [new0, new1, new2, state[0]]
+    out_masks = [trail.terminal(wire, f"out{i}") for i, wire in enumerate(state)]
+    trail.finalize(inputs, out_masks)
+    status, solver = trail.solve(timeout=timeout, workers=workers)
+    if status not in ("optimal", "feasible"):
+        return ArxLinearResult(
+            cipher="lea", rounds=rounds, status=status,
+            correlation_log2=0.0, input_mask="", output_mask="",
+            trail=[], seconds=time.time() - t0, verified=False,
+            verification={"ok": False, "reason": status},
+            model_boundary=f"first N of {max_rounds} LEA rounds; characteristic linear trail",
+            message="no linear trail found",
+        )
+    verif = trail.verify_extracted(solver)
+    input_masks = [_int_from_bits(solver, w.mask) for w in inputs]
+    output_masks = [_int_from_bits(solver, m) for m in out_masks]
+    per_round = []
+    add_by_label = {item["label"]: item for item in verif.get("additions", [])}
+    for entry in entries:
+        before_vals = [_int_from_bits(solver, w.mask) for w in entry["before"]]
+        add_rows = []
+        for rec in entry["adds"]:
+            row = add_by_label.get(rec["label"])
+            if row:
+                add_rows.append({
+                    "label": rec["label"],
+                    "a_mask": row["a_mask"], "b_mask": row["b_mask"],
+                    "c_mask": row["c_mask"],
+                    "correlation": row["correlation"],
+                    "correlation_log2": row["correlation_log2"],
+                })
+        per_round.append({
+            "round": entry["round"],
+            "state_mask": "".join(f"{m:08x}" for m in before_vals),
+            "adds": add_rows,
+        })
+    per_round_log2 = round(
+        sum(float(r["correlation_log2"]) for e in per_round for r in e["adds"]), 6
+    )
+    verification = {
+        "ok": bool(verif.get("ok") and verif.get("correlation_log2") == per_round_log2),
+        "correlation_log2": verif.get("correlation_log2"),
+        "correlation_sign": verif.get("correlation_sign"),
+        "rounds": rounds,
+        "additions": verif.get("additions", []),
+        "wire_count": len(trail.wires),
+    }
+    return ArxLinearResult(
+        cipher="lea", rounds=rounds, status=status,
+        correlation_log2=float(verif.get("correlation_log2") or 0.0),
+        input_mask="".join(f"{m:08x}" for m in input_masks),
+        output_mask="".join(f"{m:08x}" for m in output_masks),
+        trail=per_round, seconds=time.time() - t0,
+        active=len(trail.add_records),
+        verified=verification["ok"],
+        verification=verification,
+        model_boundary=f"first N of {max_rounds} LEA rounds; characteristic linear trail",
+        message="exact addition linear-correlation carry automaton; generic wire-use replay verification",
+    )
+
+
+# ---------------------------------------------------------------------------
+# SPARX
+# ---------------------------------------------------------------------------
+def _sparx_apply_linear(trail: LinearTrail, state: List[_Wire], words: int, r: int) -> List[_Wire]:
+    if words == 4:
+        s0, s1, s2, s3 = state
+        t01 = trail.xor(s0, s1, f"r{r}_l2_x01")
+        tmp = trail.rot(t01, 8, f"r{r}_l2_rot", "rol")
+        x2 = trail.xor(s2, s0, f"r{r}_l2_x20")
+        s2n = trail.xor(x2, tmp, f"r{r}_l2_s2")
+        x3 = trail.xor(s3, s1, f"r{r}_l2_x31")
+        s3n = trail.xor(x3, tmp, f"r{r}_l2_s3")
+        return [s2n, s3n, s0, s1]
+    s0, s1, s2, s3, s4, s5, s6, s7 = state
+    acc = trail.xor(s0, s1, f"r{r}_l4_x01")
+    acc = trail.xor(acc, s2, f"r{r}_l4_x012")
+    acc = trail.xor(acc, s3, f"r{r}_l4_x0123")
+    tmp = trail.rot(acc, 8, f"r{r}_l4_rot", "rol")
+    s4n = trail.xor(trail.xor(s4, s2, f"r{r}_l4_s4a"), tmp, f"r{r}_l4_s4")
+    s5n = trail.xor(trail.xor(s5, s1, f"r{r}_l4_s5a"), tmp, f"r{r}_l4_s5")
+    s6n = trail.xor(trail.xor(s6, s0, f"r{r}_l4_s6a"), tmp, f"r{r}_l4_s6")
+    s7n = trail.xor(trail.xor(s7, s3, f"r{r}_l4_s7a"), tmp, f"r{r}_l4_s7")
+    return [s4n, s5n, s6n, s7n, s0, s1, s2, s3]
+
+
+def sparx_search(rounds: int = 3, words: int = 4, timeout: float = 120.0,
+                 workers: int = 8) -> ArxLinearResult:
+    t0 = time.time()
+    words = int(words)
+    if words not in (4, 8):
+        raise ValueError("SPARX linear model supports words=4 (SPARX-64/128) or 8 (SPARX-128/128)")
+    branches = words // 2
+    rps = 3 if words == 4 else 4
+    max_rounds = 8 * rps  # SPARX-64/128: 24; SPARX-128/128: 32 (128/256 adds 2 steps)
+    rounds = max(1, min(int(rounds), max_rounds))
+    trail = LinearTrail(16)
+    state = [trail.new_input(f"x{i}") for i in range(words)]
+    inputs = list(state)
+    entries = []
+    for r in range(rounds):
+        before = list(state)
+        new_state = list(state)
+        adds = []
+        for b in range(branches):
+            left = state[2 * b]
+            right = state[2 * b + 1]
+            left_rot = trail.rot(left, 9, f"r{r}_b{b}_lrot", "rol")
+            left_new = trail.add(left_rot, right, f"r{r}_b{b}_add")
+            adds.append(trail.add_records[-1])
+            right_rot = trail.rot(right, 2, f"r{r}_b{b}_rrot", "rol")
+            right_new = trail.xor(right_rot, left_new, f"r{r}_b{b}_rxor")
+            new_state[2 * b] = left_new
+            new_state[2 * b + 1] = right_new
+        state = new_state
+        linear_applied = False
+        if (r + 1) % rps == 0:
+            state = _sparx_apply_linear(trail, state, words, r)
+            linear_applied = True
+        entries.append({
+            "round": r + 1, "before": before, "after": state,
+            "adds": adds, "linear_applied": linear_applied,
+        })
+    out_masks = [trail.terminal(wire, f"out{i}") for i, wire in enumerate(state)]
+    trail.finalize(inputs, out_masks)
+    status, solver = trail.solve(timeout=timeout, workers=workers)
+    boundary = (
+        f"first N of {max_rounds} ARX rounds (SPARX-64/128, 3 ARX rounds per step + L2); characteristic linear trail"
+        if words == 4 else
+        f"first N of {max_rounds} ARX rounds (SPARX-128/128; SPARX-128/256 prefix, 4 ARX rounds per step + L4); characteristic linear trail"
+    )
+    if status not in ("optimal", "feasible"):
+        return ArxLinearResult(
+            cipher="sparx", rounds=rounds, status=status,
+            correlation_log2=0.0, input_mask="", output_mask="",
+            trail=[], seconds=time.time() - t0, verified=False,
+            verification={"ok": False, "reason": status},
+            model_boundary=boundary, message="no linear trail found",
+        )
+    verif = trail.verify_extracted(solver)
+    input_masks = [_int_from_bits(solver, w.mask) for w in inputs]
+    output_masks = [_int_from_bits(solver, m) for m in out_masks]
+    width = 4
+    per_round = []
+    add_by_label = {item["label"]: item for item in verif.get("additions", [])}
+    for entry in entries:
+        before_vals = [_int_from_bits(solver, w.mask) for w in entry["before"]]
+        add_rows = []
+        for rec in entry["adds"]:
+            row = add_by_label.get(rec["label"])
+            if row:
+                add_rows.append({
+                    "label": rec["label"],
+                    "a_mask": row["a_mask"], "b_mask": row["b_mask"],
+                    "c_mask": row["c_mask"],
+                    "correlation": row["correlation"],
+                    "correlation_log2": row["correlation_log2"],
+                })
+        per_round.append({
+            "round": entry["round"],
+            "state_mask": "".join(f"{m:0{width}x}" for m in before_vals),
+            "adds": add_rows,
+            "linear_applied": entry["linear_applied"],
+        })
+    per_round_log2 = round(
+        sum(float(r["correlation_log2"]) for e in per_round for r in e["adds"]), 6
+    )
+    verification = {
+        "ok": bool(verif.get("ok") and verif.get("correlation_log2") == per_round_log2),
+        "correlation_log2": verif.get("correlation_log2"),
+        "correlation_sign": verif.get("correlation_sign"),
+        "rounds": rounds,
+        "words": words,
+        "additions": verif.get("additions", []),
+        "wire_count": len(trail.wires),
+    }
+    return ArxLinearResult(
+        cipher="sparx", rounds=rounds, status=status,
+        correlation_log2=float(verif.get("correlation_log2") or 0.0),
+        input_mask="".join(f"{m:0{width}x}" for m in input_masks),
+        output_mask="".join(f"{m:0{width}x}" for m in output_masks),
+        trail=per_round, seconds=time.time() - t0,
+        active=len(trail.add_records),
+        verified=verification["ok"],
+        verification=verification,
+        model_boundary=boundary,
+        message="exact addition linear-correlation carry automaton; generic wire-use replay verification",
     )

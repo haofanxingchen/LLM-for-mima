@@ -1,6 +1,6 @@
 # 实验最佳结果汇总
 
-> generated_at: `2026-12-15T14:03:26+00:00`
+> generated_at: `2026-12-15T14:41:30+00:00`
 
 | 算法 | 方法 | 实验数 | 最远轮数 | 值 log2 | 下界 log2 | 活跃盒 | 代表实验 |
 | --- | --- | ---: | ---: | ---: | ---: | ---: | --- |
@@ -41,6 +41,7 @@
 | lblock | differential | 1 | 1 | -2.0000 | - | 1 | #83 `lblock-differential-20261215t123753` |
 | lblock | vector-verify | 1 | 0 | - | - | - | #16 `lblock-vector-verify-20261212t151326` |
 | lea | differential | 1 | 1 | -1.0000 | - | - | #84 `lea-differential-20261215t123753` |
+| lea | linear | 1 | 6 | -174.0000 | - | 18 | #114 `lea-linear-20261215t143523` |
 | lea | vector-verify | 1 | 0 | - | - | - | #17 `lea-vector-verify-20261212t151326` |
 | led | differential | 1 | 1 | -2.0000 | - | 1 | #85 `led-differential-20261215t123753` |
 | led | vector-verify | 1 | 0 | - | - | - | #18 `led-vector-verify-20261212t151326` |
@@ -54,6 +55,7 @@
 | piccolo | differential | 1 | 1 | 0.0000 | - | - | #88 `piccolo-differential-20261215t123810` |
 | piccolo | vector-verify | 1 | 0 | - | - | - | #22 `piccolo-vector-verify-20261212t151326` |
 | present | differential | 1 | 1 | -2.0000 | - | 1 | #98 `present-differential-20261215t123824` |
+| present | linear-hull | 1 | 4 | -6.0000 | -11.6769 | 4 | #118 `present-linear-hull-20261215t143610` |
 | present | vector-verify | 1 | 0 | - | - | - | #23 `present-vector-verify-20261212t151327` |
 | prince | differential | 1 | 1 | -2.0000 | - | 1 | #89 `prince-differential-20261215t123818` |
 | prince | vector-verify | 1 | 0 | - | - | - | #24 `prince-vector-verify-20261212t151327` |
@@ -71,14 +73,17 @@
 | sha512 | message-modification | 1 | 1 | - | - | - | #103 `sha512-message-modification-20261215t123858` |
 | sha512 | vector-verify | 1 | 0 | - | - | - | #30 `sha512-vector-verify-20261212t151327` |
 | simon | differential | 1 | 1 | -0.0000 | - | 0 | #90 `simon-differential-20261215t123819` |
+| simon | linear | 2 | 8 | -9.0000 | - | 9 | #113 `simon-linear-20261215t143521` |
 | simon | vector-verify | 1 | 0 | - | - | - | #31 `simon-vector-verify-20261212t151328` |
 | skinny | differential | 1 | 1 | -2.0000 | - | 1 | #91 `skinny-differential-20261215t123819` |
 | skinny | vector-verify | 1 | 0 | - | - | - | #32 `skinny-vector-verify-20261212t151328` |
 | sm3 | message-modification | 1 | 1 | - | - | - | #104 `sm3-message-modification-20261215t123858` |
 | sm3 | vector-verify | 1 | 0 | - | - | - | #33 `sm3-vector-verify-20261212t151328` |
 | sm4 | differential | 1 | 1 | 0.0000 | - | 0 | #92 `sm4-differential-20261215t123820` |
+| sm4 | linear | 1 | 4 | -3.0000 | - | 1 | #116 `sm4-linear-20261215t143527` |
 | sm4 | vector-verify | 1 | 0 | - | - | - | #34 `sm4-vector-verify-20261212t151328` |
 | sparx | differential | 1 | 1 | -1.0000 | - | - | #93 `sparx-differential-20261215t123822` |
+| sparx | linear | 1 | 6 | -42.0000 | - | 12 | #115 `sparx-linear-20261215t143526` |
 | sparx | vector-verify | 1 | 0 | - | - | - | #35 `sparx-vector-verify-20261212t151328` |
 | speck | differential | 1 | 1 | 0.0000 | - | - | #94 `speck-differential-20261215t123822` |
 | speck | linear | 1 | 6 | -58.0000 | - | 6 | #112 `speck-linear-20261215t140138` |

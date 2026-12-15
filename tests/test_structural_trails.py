@@ -78,8 +78,8 @@ def test_sha3_spec_and_linear_layer():
 
 
 def test_generic_method_planner_fallback_is_labeled():
-    data = run_search("sm4", "linear", 4, timeout=20)
-    assert data["method"] == "linear"
+    data = run_search("sm4", "integral", 4, timeout=20)
+    assert data["method"] == "integral"
     assert data["kind"] == "method-plan"
     assert data["status"] == "heuristic"
     assert data["verified"] is False
@@ -91,6 +91,56 @@ def test_speck_linear_model():
     assert data["verified"] is True
     assert data["correlation_log2"] < 0
     assert data["model_boundary"]
+
+
+def test_simon_lea_sparx_linear_models():
+    simon = run_search("simon", "linear", 6, timeout=60)
+    assert simon["verified"] is True
+    assert simon["correlation_log2"] < 0
+    assert simon["model_boundary"]
+    lea = run_search("lea", "linear", 4, timeout=60)
+    assert lea["verified"] is True
+    assert lea["correlation_log2"] < 0
+    assert lea["model_boundary"]
+    sparx = run_search("sparx", "linear", 3, timeout=60)
+    assert sparx["verified"] is True
+    assert sparx["correlation_log2"] < 0
+    assert sparx["model_boundary"]
+
+
+def test_sm4_linear_model():
+    data = run_search("sm4", "linear", 4, timeout=90)
+    assert data["verified"] is True
+    assert data["correlation_log2"] < 0
+    assert data["active"] >= 1
+    assert data["verification"]["active_sboxes"] >= 1
+    assert data["model_boundary"]
+
+
+def test_bit_expr_frontend_extracts_reference_circuits():
+    from symagent.analysis import bit_expr
+
+    for cipher, rounds, kwargs in (
+        ("simon", 4, {"word_bits": 16}),
+        ("speck", 4, {"word_bits": 16}),
+        ("lea", 3, {}),
+        ("sparx", 3, {"words": 4}),
+    ):
+        circuit = bit_expr.extract_circuit(cipher, rounds, **kwargs)
+        stats = circuit.stats()
+        assert stats["nodes"] > 0
+        assert stats["inputs"] >= 2
+        ref = circuit.reference_check(samples=2)
+        assert ref["ok"] is True, cipher
+        result = bit_expr.search_linear(cipher, rounds, timeout=60, **kwargs)
+        assert result["verified"] is True, cipher
+        assert result["correlation_log2"] < 0, cipher
+        assert result["reference_equivalence"]["ok"] is True, cipher
+        assert result["circuit"]["hash"]
+    # Cross-check the bit-expression compiler against the dedicated SIMON model.
+    dedicated = run_search("simon", "linear", 4, timeout=60)
+    via_circuit = run_search("simon", "linear", 4, timeout=60, engine="bit-expr")
+    assert via_circuit["correlation_log2"] == dedicated["correlation_log2"]
 
 
 def test_arx_linear_models_for_alzette_and_cham():

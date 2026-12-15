@@ -11,9 +11,9 @@
 | 有可执行分析 | **43/43**（结构 43 + 经验 0） |
 | 只有参考实现/组件校验 | 0 |
 | differential 结构覆盖 | 38/43（新增 TEA/XTEA/HIGHT/CLEFIA/Camellia/BELT/Gimli/SHA-3/ZUC/ChaCha/Salsa/Grain/Trivium） |
-| linear 覆盖 | 17/43（新增 AES active-byte bound、Ascon/PHOTON/Xoodoo/SHA-3 LAT、Alzette/CHAM/SPECK ARX linear） |
+| linear 覆盖 | 21/43（AES active-byte bound、Ascon/PHOTON/Xoodoo/SHA-3 LAT、Alzette/CHAM/SPECK/LEA/SPARX ARX linear、SM4 LAT、SIMON active-AND） |
 | integral 覆盖 | **3/43**（PRESENT/GIFT/RECTANGLE division property） |
-| impossible-differential | **3/43**（PRESENT/GIFT/RECTANGLE 证明器） |
+| impossible-differential | **6/43** 固定差分对 CP-SAT 证明（PRESENT/GIFT/RECTANGLE/SKINNY/LED/MIDORI）+ **4/43** 自动 ternary MITM 搜索（PRESENT/GIFT/RECTANGLE/SKINNY） |
 | boomerang | **3/43**（PRESENT/GIFT/RECTANGLE 特征估计） |
 | differential-linear | **3/43**（PRESENT/GIFT/RECTANGLE 特征估计） |
 | key-recovery | **3/43**（PRESENT/GIFT/RECTANGLE 成本规划） |
@@ -30,7 +30,7 @@ sha256, sha3, sha512, simon, skinny, sm3, sm4, sparx, speck, tea,
 trivium, twine, warp, xoodoo, xtea, zuc
 ```
 
-其中 MD5/SHA-1/SHA-256/SM3 有全摘要差分采样；MD5/SHA-1/SHA-256 另有单步消息修改原语。
+其中 MD5/SHA-1/SHA-256/SHA-512/SM3 有全摘要差分采样；MD5/SHA-1/SHA-256/SHA-512 另有单步消息修改原语，SM3 有 compression trace 与 steps 0-15 单步求解。
 
 ## 2. 算法矩阵
 
@@ -38,9 +38,9 @@ trivium, twine, warp, xoodoo, xtea, zuc
 | --- | --- | --- | --- | --- | --- | --- |
 | PRESENT | ✅ SAT/CP-SAT/SMT/MILP | ✅ CP-SAT | ✅ | - | - | `present_*`，独立 pLayer/DDT/LAT 复核 |
 | GIFT-64 | ✅ CP-SAT | ✅ CP-SAT | ✅ | ✅ | - | `gift_*`，独立 PermBits/DDT/LAT 复核 |
-| SIMON | ✅ CP-SAT | - | ✅ | - | - | `simon_diff`，active-AND 结构复核 |
-| SM4 | ✅ CP-SAT | - | ✅ | - | - | `sm4_diff`，DDT + 32-bit 线性层复核 |
-| SPECK | ✅ ARX DP + beam | ✅ ARX linear CP-SAT | - | - | - | `arx` / `arx_linear`，模加差分/线性相关 DP 复核 |
+| SIMON | ✅ CP-SAT | ✅ CP-SAT-linear | ✅ | - | - | `simon_diff` / `simon_linear` / `bit_expr`，active-AND 结构复核 |
+| SM4 | ✅ CP-SAT | ✅ CP-SAT-linear | ✅ | - | - | `sm4_diff` / `sm4_linear`，DDT/LAT + 32-bit 线性层复核；4 轮 linear 约 2^-3 |
+| SPECK | ✅ ARX DP + beam | ✅ ARX linear CP-SAT | - | - | - | `arx` / `arx_linear` / `bit_expr`，模加差分/线性相关 DP 复核 |
 | AES | - | ✅ active-sbox bound | - | - | ✅ | `aes_active`，wide-trail 分支数复核（差分/线性下界） |
 | RECTANGLE | ✅ CP-SAT | ✅ CP-SAT | - | - | - | `spn` + `spn_ciphers`，ShiftRows 逐位复核 |
 | SKINNY-64 | ✅ CP-SAT | ✅ CP-SAT | - | - | - | `spn` + `spn_ciphers`，SBOX4/ShiftRows/MixColumns 复核 |
@@ -71,9 +71,9 @@ trivium, twine, warp, xoodoo, xtea, zuc
 | Grain-128 | ✅ CP-SAT Boolean | - | - | - | - | `boolean_trails`，首 N 初始化拍，AND 门级差分 |
 | Grain-128AEAD | ✅ CP-SAT Boolean | - | - | - | - | `boolean_trails`，Grain-128 core；AEAD 封装未建模 |
 | Trivium | ✅ CP-SAT Boolean | - | - | - | - | `boolean_trails`，首 N 初始化拍，AND 门级差分 |
-| LEA | ✅ ARX beam | - | - | - | - | `arx_ciphers`，32-bit 模加概率精确复核 |
+| LEA | ✅ ARX beam | ✅ CP-SAT-linear | - | - | - | `arx_ciphers` / `arx_linear` / `bit_expr`，32-bit 模加概率与线性相关自动机复核 |
 | CHAM-128 | ✅ ARX beam | ✅ ARX linear CP-SAT | - | - | - | `arx_ciphers` / `arx_linear`，4 分支 GFN + 模加差分/线性自动机 |
-| SPARX | ✅ ARX beam | - | - | - | - | `arx_ciphers`，16-bit ARX box + L2/L4 |
+| SPARX | ✅ ARX beam | ✅ CP-SAT-linear | - | - | - | `arx_ciphers` / `arx_linear` / `bit_expr`，16-bit ARX box + L2/L4 线性层复核 |
 | MD5 | hash-diff | - | - | - | - | `hash_diff`，全摘要采样 + 单步消息修改 |
 | SHA-1 | hash-diff | - | - | - | - | `hash_diff`，全摘要采样 + 单步消息修改 |
 | SHA-256 | hash-diff | - | - | - | - | `hash_diff`，全摘要采样 + 单步消息修改 |
@@ -135,12 +135,13 @@ trivium, twine, warp, xoodoo, xtea, zuc
   - PRESENT 7 轮：bit 0 不再由标准 BDP 证明（与文献中 7 轮需要额外代数性质一致）；
   - GIFT/RECTANGLE 同样接入。
 
-### 3.7 不可能差分证明
+### 3.7 不可能差分证明与自动搜索
 
-- `analysis/impossible.py`：固定输入/输出差分，用 SPN DDT/线性层 CP-SAT 判可满足性。
-- `INFEASIBLE` => `impossible`；`FEASIBLE` => 返回一条 witness trail。
-- `search_single_bit` 随机采样单比特端点对，用于找教学/复现样例。
-- 已验证 PRESENT 3 轮存在单比特不可能差分（例如 `0x...20000 -> 0x...100`），并用 20 万随机样本做了经验支持。
+- `analysis/impossible.py`：固定输入/输出差分，用 SPN DDT/线性层 CP-SAT 判可满足性；`INFEASIBLE` => `impossible`，`FEASIBLE` => 返回一条 witness trail。
+- 固定差分对证明覆盖 PRESENT/GIFT/RECTANGLE/SKINNY/LED/MIDORI（6/43）。
+- `auto_search`：自研 ternary miss-in-the-middle 自动搜索（`0/1/*` 模式过近似传播；中间位冲突即证明不可能），再用精确 CP-SAT 做二次不可行性认证；默认从单 bit 与 nibble 差分候选空间搜索，覆盖 PRESENT/GIFT/RECTANGLE/SKINNY（4/43）。
+- 实测 PRESENT/GIFT/RECTANGLE/SKINNY 4–5 轮均自动找到并认证 `impossible` 对（例如 PRESENT 4 轮 `...10 -> ...01`）；`search_single_bit` 保留为随机采样基线。
+- 边界：自动搜索的候选空间是单 bit/nibble 差分，不声称覆盖所有不可能差分；ternary 模式传播是过近似，因此“找到冲突”是可靠证明，“未找到冲突”不等于不存在。
 
 ### 3.8 ARX：LEA / CHAM / SPARX
 
@@ -288,8 +289,18 @@ trivium, twine, warp, xoodoo, xtea, zuc
 - **AES**：`analysis/aes_active.py` 增加 `linear` 模式，复用 wide-trail 分支数下界；4 轮给出 25 个活跃 S 盒下界，标记 `active-sbox-linear-bound`，不是完整 8-bit LAT 特征。
 - **Ascon / PHOTON / Xoodoo**：复用 `spn.search_linear`，用 S 盒 LAT 与线性层转置；1 轮实测均 2^-1 相关、独立复核通过。
 - **SHA-3**：`sha3_trail.search_linear`，5-bit chi LAT + theta/rho/pi；1 轮约 4 分钟。
-- **Alzette / CHAM / SPECK**：`analysis/arx_linear.py`，模加线性相关 carry 自动机 + 精确 DP 复核；Alzette 4 轮相关 2^-12，CHAM 12 轮相关 2^-7，SPECK 6 轮相关 2^-58（均为 reduced-round/component 边界）。
-- `symagent search --cipher <cipher> --method linear --rounds 1` 可直接运行；平台真实线性模型覆盖从 9/43 提升到 17/43（其余方法族由 generic method-planner 规划层覆盖，单独审计）。
+- **Alzette / CHAM / SPECK / LEA / SPARX**：`analysis/arx_linear.py`，模加线性相关 carry 自动机 + 精确 DP/线使用 parity 复核；SPECK 6 轮相关 2^-58、LEA 6 轮 2^-174、SPARX 6 轮 2^-42（均为 reduced-round/component 边界）。
+
+### 3.25 2026-12-15 新增：专用 linear、Bit Expression 前端、Trail Graph 与不可能差分自动搜索
+
+- **SM4 linear**：`analysis/sm4_linear.py`，精确 8-bit S 盒 LAT（60946 个非零 LAT 转移）+ 32-bit `L` 线性层转置/线使用 parity；4 轮最优相关 2^-3（1 个活跃 S 盒）；1–3 轮存在因 Feistel 字移位产生的 weight-0 线性 trail，已在 `model_boundary` 标注，属于真值而非 bug。
+- **SIMON linear**：`analysis/simon_linear.py`，active-AND 线性特征（每个活跃 AND 权重 1，符号由 `a&b` 奇偶决定），6 轮权重 6 → 2^-6，独立 wire-use parity 复核；结构签名忽略 round-key parity。
+- **LEA / SPARX linear**：`analysis/arx_linear.py` 新增 `lea_search`、`sparx_search`；SPARX 用 16-bit ARX box + 每 3/4 个 ARX 轮后的 L2/L4 线性层；所有模加相关均用精确 DP 重算。
+- **BONC 风格 Bit Expression 前端**：`analysis/bit_expr.py` 用纯 Python 符号位向量 `SymWord` 符号执行 SIMON/SPECK/LEA/SPARX 的参考实现代码（调用真实 `_f`、`_encrypt_words`、`_a/_l2/_l4` 等），抽取哈希一致的 bit-expression DAG；支持与参考加密随机样本精确比对，并自动编译为 CP-SAT 线性模型（`engine=bit-expr`）；4 个算法的 bit-expr 结果与专用模型最优值一致（SIMON 4 轮 2^-3、LEA 3 轮 2^-55、SPARX 3 轮 2^-4、SPECK 4 轮 2^-8）。
+- **cryptagraph 风格 Trail Graph**：`analysis/trail_graph.py` 把 CP-SAT 枚举的 linear trail 建成分层 mask-state 多重图（节点=轮边界 mask，边=单轮局部相关与符号），做 k-best 路径搜索（可重组未单独枚举的路径）与中间层状态聚类；接入 PRESENT/GIFT `linear-hull` 的 `engine=trail-graph`，并记录 PRESENT 4 轮 graph hull 实验（4 条 trail、分层图与 dominant cluster 输出）。
+- **impossible-differential 自动搜索**：见 3.7；`auto_search` 采用 ternary miss-in-the-middle 模式传播 + CP-SAT 认证；注册表在未给固定差分对时默认走自动搜索。
+- 平台真实 linear 模型覆盖从 17/43 提升到 **21/43**；capability scope 计数更新为完整/未标注 19 + reduced-round 20 + component 4（新增 SM4/SIMON/LEA/SPARX 标注 reduced-round）；方法族覆盖仍全部达标，`planner_ciphers=38`（规划层单独报告）。
+- 本轮新增 6 个实验（#113–#118）：SIMON/LEA/SPARX/SM4 linear、SIMON bit-expr、PRESENT trail-graph linear hull。
 
 ## 4. 复现命令
 
@@ -325,6 +336,13 @@ symagent search --cipher aes --method linear --rounds 4
 symagent search --cipher alzette --method linear --rounds 4
 symagent search --cipher cham --method linear --rounds 12
 symagent search --cipher speck --method linear --rounds 6
+symagent search --cipher simon --method linear --rounds 6
+symagent search --cipher sm4 --method linear --rounds 4
+symagent search --cipher lea --method linear --rounds 6
+symagent search --cipher sparx --method linear --rounds 6
+symagent search --cipher simon --method linear --rounds 4 --engine bit-expr
+symagent search --cipher present --method impossible-differential --rounds 4
+symagent hull --cipher present --method linear --rounds 4 --engine trail-graph --max-trails 4
 symagent search --cipher alzette --method differential --rounds 4
 symagent search --cipher tea --method differential --rounds 1
 symagent search --cipher xtea --method differential --rounds 1
@@ -359,7 +377,7 @@ symagent platform-gaps --out docs/platform-gaps.md
 - 所有新模型都是**特征/下界搜索**，不是密钥恢复，也不是完整 differential/hull 概率。
 - `verified` 表示平台独立复核了结构、DDT/LAT 和线性层，不等于复现了论文中的完整攻击。
 - AES 只覆盖 active-byte 下界；完整 8-bit DDT 特征搜索仍未实现。
-- 43/43 现在都有结构模型，但其中多个是**reduced-round 或 component 模型**，不是完整 cipher 概率模型：SHA-3（1 轮）、Grain（16/256 拍）、Trivium（70/1152 拍）、ZUC（单次 F）、ChaCha/Salsa（单 quarter-round）、BELT（首轮）、Alzette（4 轮 ARX box）等；具体边界见每节和结果的 `model_boundary`。当前能力 scope 计数为完整/未标注 24 + reduced-round 15 + component 4。
+- 43/43 现在都有结构模型，但其中多个是**reduced-round 或 component 模型**，不是完整 cipher 概率模型：SHA-3（1 轮）、Grain（16/256 拍）、Trivium（70/1152 拍）、ZUC（单次 F）、ChaCha/Salsa（单 quarter-round）、BELT（首轮）、Alzette（4 轮 ARX box）、SM4/SIMON/LEA/SPARX/SM4 linear 等；具体边界见每节和结果的 `model_boundary`。当前能力 scope 计数为完整/未标注 19 + reduced-round 20 + component 4。
 - 方法族覆盖为 **family-aware**：块/AEAD/流密码按 7 个方法族检查；置换/component 不要求 key-recovery；Merkle-Damgård Hash 检查 `hash-differential/message-modification`。没有专用特征/证明模型的算法族由 `analysis/method_plans.py` 的 **generic method-planner** 补齐（`kind=method-plan`、`status=implemented-planner`），审计会单独报告 `planner_ciphers=38`；规划层不冒充已验证 trail/证明，真实模型仍以非方法的专用模块为准。
 - 当前 Hash 做到全摘要差分采样与 MD5/SHA-1/SHA-256 单步消息修改；SM3 的 compression-level 修改仍未实现。
 - division property 目前只支持 bit permutation 线性层（PRESENT/GIFT/RECTANGLE）；SKINNY/LED/MIDORI 的 XOR/MDS 层需要通用 BDP 编码。

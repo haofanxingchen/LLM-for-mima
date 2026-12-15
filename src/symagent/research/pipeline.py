@@ -183,6 +183,14 @@ def run_experiment(conn: sqlite3.Connection, cipher_slug: str, method: str = "di
                 from ..analysis import gift_diff
 
                 verification = gift_diff.verify_trail(result["trail"])
+            elif cipher_slug == "sm4" and method == "linear":
+                verification = result.get("verification") or {
+                    "ok": False, "message": "no verification returned by linear model",
+                }
+            elif cipher_slug == "simon" and method == "linear":
+                verification = result.get("verification") or {
+                    "ok": False, "message": "no verification returned by linear model",
+                }
             elif cipher_slug == "sm4":
                 from ..analysis import sm4_diff
 
@@ -361,10 +369,11 @@ def run_hull_experiment(conn: sqlite3.Connection, cipher_slug: str,
                         config_extra: Optional[Dict[str, Any]] = None,
                         plan_id: Optional[int] = None,
                         same_weight: bool = False,
-                        endpoint_attempts: int = 1) -> Dict[str, Any]:
+                        endpoint_attempts: int = 1,
+                        engine: str = "cpsat") -> Dict[str, Any]:
     config = {"timeout": timeout, "max_trails": max_trails, "rounds": rounds,
               "workers": workers, "same_weight": same_weight,
-              "endpoint_attempts": endpoint_attempts}
+              "endpoint_attempts": endpoint_attempts, "engine": engine}
     config.update(config_extra or {})
     exp = create_experiment(
         conn, cipher_slug, f"{method}-hull", rounds,
@@ -374,7 +383,13 @@ def run_hull_experiment(conn: sqlite3.Connection, cipher_slug: str,
     exp_id = int(exp["id"])
     estimate_kwargs = {"max_trails": max_trails, "timeout": timeout, "workers": workers}
     hull_mod = None
-    if method == "linear" and cipher_slug == "simon":
+    if method == "linear" and engine in ("trail-graph", "graph", "cryptagraph") and cipher_slug in ("present", "gift"):
+        from ..analysis import trail_graph
+        result = trail_graph.analyze(
+            cipher_slug, rounds, max_trails=max_trails,
+            timeout=timeout, workers=workers, same_weight=bool(same_weight),
+        )
+    elif method == "linear" and cipher_slug == "simon":
         result = {"ok": False, "message": "SIMON linear hull is not implemented"}
     elif method == "linear":
         estimate_kwargs["same_weight"] = bool(same_weight)
@@ -425,6 +440,10 @@ def run_hull_experiment(conn: sqlite3.Connection, cipher_slug: str,
         best["probability_log2"] = result.get("best_correlation_log2")
         best["log2_lower_bound"] = result.get("log2_sum_squares")
         best["gap_log2"] = result.get("gap_sq_vs_best")
+        best.setdefault(
+            "model_boundary",
+            "linear-hull lower bound over CP-SAT-enumerated trails; not a full-cipher distinguisher",
+        )
     else:
         best["probability_log2"] = result.get("best_log2")
         best["log2_lower_bound"] = result.get("log2_lower_bound")

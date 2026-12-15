@@ -8,7 +8,7 @@
 
 SymAgent 是一个面向**分组密码 / 流密码 / Hash** 的自动研究平台：用结构化知识库 + 参考算法动物园 + SAT/MILP/SMT/CP 求解器 + 实验数据库 + 独立复核 + Web 面板 + MCP/智能体，把“查资料 → 建模 → 求解 → 复核 → 记录 → 报告”串成可复现的流水线。
 
-当前阶段：**平台 MVP 已完成，知识库已初具规模；43/43 个算法有可执行结构模型（其中 14 个是 reduced-round/component 边界），计划→执行→证据→重放/复现已打通。**
+当前阶段：**平台 MVP 已完成，知识库已初具规模；43/43 个算法有可执行结构模型（其中 24 个有 reduced-round/component 边界标注：20 reduced-round + 4 component），计划→执行→证据→重放/复现已打通。**
 
 ## 2. 当前状态快照
 
@@ -19,7 +19,7 @@ db:   D:\毕设相关\symagent\data\symagent.sqlite3
 
 ciphers        43
 standards      45
-papers         304（2024+ 130；教材/综述/教程 10；I 5 / J 10；6 组重复论文已用 aliases 合并）
+papers         306（2024+ 132；教材/综述/教程 10；I 5 / J 10；6 组重复论文已用 aliases 合并）
 attacks        189（144 verified；distinguisher_rounds 120/142；balanced_bits 22/23；access_model 189/189）
 code_templates 56
 method_cards   26（A–K 每类 ≥2）
@@ -30,19 +30,19 @@ verified vectors 121
 
 backends: 6/17 available, 6 implemented
 validate: 0 errors, 0 warnings
-db-audit: integrity=ok fts=783/783 dup_titles=0 indexes=25/25
-evidence: 88
-memory: 112 active / 0 retired（result/lesson/decision）
-experiments: 112（43 vector-verify baseline + 69 结构模型/复现/计划实验；每个实验均有 runs/results；43/43 算法有非 baseline 实验）
+db-audit: integrity=ok fts=787/787 dup_titles=0 indexes=25/25
+evidence: 94
+memory: 118 active / 0 retired（result/lesson/decision）
+experiments: 118（43 vector-verify baseline + 75 结构模型/复现/计划实验；每个实验均有 runs/results；43/43 算法有非 baseline 实验）
 plans: 10/10 done（CLEFIA/Camellia/Gimli/TEA + ALZETTE/SHA3/XOODOO/AES/ASCON/CHAM linear 计划全部完成）
 platform: analysis 43/43（结构 43 + 经验 0）；attack-cost 已接；记录一致性 189/189 无算术异常
 gap flags: reduced_round_boundary 43（唯一剩余 flag，属模型边界而非能力缺失；method_gap/baseline_only/platform_behind_benchmark 均为 0）
-scorecard: 92.29/100（KB / 证据 / 广度 / LLM 核心；广度含 baseline）
+scorecard: 92.19/100（KB / 证据 / 广度 / LLM 核心；广度含 baseline）
 agent-eval: all 13/13（offline 8/8 + live 4/4 + blind 1/1；DeepSeek deepseek-chat，2026-12-11）
 agent-ablation: 10 任务 × 3 次：baseline 22/30、dump 21/30、pack 27/30、pack+memory 27/30、pack+memory+contract 30/30
 agent-eval blind: 1/1 pass（5.5k tokens，仅游戏工具）
 game: controller 独立进程；GIFT-64 4 轮差分已知特征 estimate=2^-11.55, lower=2^-12.43, won；支持 PRESENT/SPECK、TKR、IND-CPA
-latest experiment: #115 present-differential-...（partial）；#114/#112 为 PRESENT 统计复核，#113 为 PRESENT 差分搜索，#111 为 Bel-T-256 3 轮经验搜索，#110 为 Bel-T-256 2 轮复现
+latest experiment: #118 present-linear-hull trail-graph（completed，#113–#116 为 SIMON/LEA/SPARX/SM4 linear，#117 为 SIMON bit-expr；真实 linear 覆盖 21/43）
 ```
 
 一键查看：
@@ -147,8 +147,8 @@ symagent kb-candidates --reject <id> --reason "..."
 | access_model | 59/181 |
 | balanced_bits | 9/181 |
 | verified | 144/189 |
-| papers with URL | 289/302 |
-| papers with abstract≥80 | 158/302 |
+| papers with URL | 293/306 |
+| papers with abstract≥80 | 161/306 |
 | algorithms without verified attack | 0/42 |
 | algorithms without components/standards/experiments/capability | 0/43 |
 
@@ -167,8 +167,9 @@ symagent kb-candidates --reject <id> --reason "..."
 - **文献自动更新**：`src/symagent/literature_auto.py` + `symagent literature-auto`，从 DB 缺口生成查询，调用 OpenAlex/Crossref/arXiv/ePrint，启发式分到 A–K 并写入 `kb/literature/auto.yaml`；`scripts/install_literature_task.ps1` 注册每日计划任务；`symagent loop --literature` 在自治循环开始前自动更新。
 - **积分经验评估**：`src/symagent/analysis/integral_eval.py` + `symagent integral-eval`，PRESENT/GIFT 枚举活跃位集合，跨密钥/基值取平衡位交集；验证 PRESENT 5 轮 4 阶与 7 轮 16 阶 rightmost-bit 零和。
 - **division property**：`src/symagent/analysis/division.py` + `symagent division-search`，PRESENT/GIFT/RECTANGLE 的 bit-based 搜索；PRESENT 6 轮低 5 位平衡，7 轮 bit0 不再由 BDP 证明。
-- **不可能差分**：`src/symagent/analysis/impossible.py` + `symagent impossible-check`，固定端点 CP-SAT 判不可满足；支持单比特端点随机搜索。
-- **ARX 扩展**：`src/symagent/analysis/arx_ciphers.py`，LEA/CHAM/SPARX 精确模加概率 + beam search（heuristic）。
+- **不可能差分 / 自动搜索**：`src/symagent/analysis/impossible.py` + `symagent impossible-check`；固定端点 CP-SAT 判不可满足覆盖 PRESENT/GIFT/RECTANGLE/SKINNY/LED/MIDORI；`auto_search` 用 ternary miss-in-the-middle 模式传播找候选并 CP-SAT 认证（PRESENT/GIFT/RECTANGLE/SKINNY）；未给固定端点时注册表默认走自动搜索。
+- **ARX 扩展**：`src/symagent/analysis/arx_ciphers.py`，LEA/CHAM/SPARX 精确模加概率 + beam search（heuristic）；`arx_linear.py` 另有 Alzette/CHAM/SPECK/LEA/SPARX 线性相关自动机；`simon_linear.py`、`sm4_linear.py` 提供 SIMON active-AND / SM4 8-bit LAT 线性模型（真实 linear 覆盖 21/43）。
+- **Bit Expression 前端 / Trail Graph**：`analysis/bit_expr.py` 符号执行参考实现抽取 bit-expression DAG 并编译 CP-SAT 线性模型（`engine=bit-expr`，SIMON/SPECK/LEA/SPARX）；`analysis/trail_graph.py` 分层 mask 图聚类与 k-best 路径搜索（`linear-hull --engine trail-graph`）。
 - **Hash 层**：`src/symagent/analysis/hash_diff.py`，MD5/SHA-1/SHA-256/SHA-512/SM3 全摘要差分采样；MD5/SHA-1/SHA-256/SHA-512 单步消息修改；SM3 compression trace + steps 0-15 TT1 单步求解。
 - **PRINCE 分层模型**：`analysis/prince_trail.py` 覆盖 forward 1-5 轮和完整 12-step core；完整模式实测 feasible p=2^-180，88 个活跃 S 盒。
 - **PHOTON 模型**：`analysis/photon_trail.py`，144-bit permutation，4-bit S-box + 旋转/MDS，1 轮约 16s。

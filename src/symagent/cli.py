@@ -398,6 +398,7 @@ def cmd_hull(args: argparse.Namespace) -> int:
             workers=args.workers,
             same_weight=args.same_weight,
             endpoint_attempts=args.endpoint_attempts,
+            engine=getattr(args, "engine", "cpsat"),
         )
         print(json.dumps(
             {"id": exp["id"], "slug": exp["slug"], "status": exp["status"],
@@ -407,6 +408,34 @@ def cmd_hull(args: argparse.Namespace) -> int:
         ))
         return 0 if exp.get("status") == "completed" else 2
     if args.method == "linear":
+        if getattr(args, "engine", "cpsat") == "trail-graph":
+            if cipher not in ("present", "gift"):
+                print("trail-graph 线性 hull 目前只支持 PRESENT / GIFT-64")
+                return 1
+            from .analysis import trail_graph
+
+            result = trail_graph.analyze(
+                cipher, args.rounds,
+                max_trails=args.max_trails,
+                timeout=args.timeout,
+                workers=args.workers,
+                same_weight=args.same_weight,
+            )
+            if not result.get("ok"):
+                print(result)
+                return 2
+            print(
+                f"{cipher.upper()} {args.rounds} 轮 trail-graph linear: "
+                f"best=2^{result['best_correlation_log2']} "
+                f"sum_sq=2^{result['log2_sum_squares']} gap={result['gap_sq_vs_best']} "
+                f"trails={result['trail_count']} nodes={result['graph']['node_count']} "
+                f"edges={result['graph']['edge_count']} "
+                f"dominant_cluster={result['dominant_cluster_share']}"
+            )
+            print(f"input={result['input_mask']} output={result['output_mask']}")
+            if args.json:
+                print(json.dumps(result, ensure_ascii=False, indent=2))
+            return 0
         if cipher == "present":
             from .analysis import present_linear_hull as hull_mod
         elif cipher == "gift":
@@ -3280,6 +3309,8 @@ def build_parser() -> argparse.ArgumentParser:
                     help="枚举同权重多 trail（blocking clause），适用于 PRESENT/GIFT differential")
     hl.add_argument("--endpoint-attempts", type=int, default=1,
                     help="对多个最优端点做聚类扫描，取最小 gap（linear hull）")
+    hl.add_argument("--engine", choices=["cpsat", "trail-graph"], default="cpsat",
+                    help="linear hull 引擎：CP-SAT 枚举（cpsat）或分层图聚类/路径搜索（trail-graph）")
     hl.add_argument("--record", action="store_true", help="写入 experiments 表并生成报告/证据")
     hl.add_argument("--json", action="store_true")
     hl.set_defaults(func=cmd_hull)

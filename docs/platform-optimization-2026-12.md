@@ -225,11 +225,16 @@ powershell -ExecutionPolicy Bypass -File scripts\install_literature_task.ps1
 3. **实验扫描允许跳过 infeasible 轮**：Grain 这类“1/3/8/11/16 拍可行、中间轮不可行”的模型现在能继续扫到更深轮数；已记录 Gimli/CLEFIA/Camellia/TEA/Grain/Trivium/ChaCha/ZUC 的结构模型实验与复现检查。
 4. **后端检测补齐 PyCryptoSAT**：`cryptominisat` 通过 Python `pycryptosat` 绑定识别为 implemented，外部后端可用数从 5/17 提升到 6/17。
 5. **知识库去重与近年 Hash 文献**：6 组重复论文用 `aliases.yaml` 合并（论文 308→302），新增 EUROCRYPT 2026 SHA-256 37-step collision（ePrint 2026/232）与 benchmark 记录；`coverage` 的“1.1-H Hash 模函数/差分”近年缺口清零。
-6. **评分卡与证据**：recorded 69 个非 baseline 实验均带 experiment_bundle/独立复核，43/43 算法均有非 baseline 实验（baseline_only 0），14 个完成 reproduce（13 通过，1 个仅 trail 差分不同）；10 个研究计划全部 done；`memory-sync` 写入 112 条研究记忆，scorecard 92.29/100。
+6. **评分卡与证据**：recorded 75 个非 baseline 实验均带 experiment_bundle/独立复核，43/43 算法均有非 baseline 实验（baseline_only 0），14 个完成 reproduce（13 通过，1 个仅 trail 差分不同）；10 个研究计划全部 done；`memory-sync` 写入 118 条研究记忆，scorecard 92.19/100。
 7. **DB 补全**：为 43 个旧 vector-verify baseline 实验补齐 43 个 runs 与 172 个 results 行（`symagent experiments-backfill`）；`db-audit --optimize --vacuum` 收缩 SQLite 文件；43 个算法均无“零 run 实验”。
 8. **计划生成**：`symagent plan-from-gaps` 从 gap radar 自动生成 `needs_model` 计划；`plans` 支持新结构模型；当前 10 个计划 **10/10 done**。
-9. **Linear 模型扩展**：新增 AES wide-trail linear 下界（4 轮 25 活跃 S 盒）、Ascon/PHOTON/Xoodoo/SHA-3 的 LAT+线性层 CP-SAT 搜索，以及 Alzette/CHAM/SPECK 的 ARX 线性相关 carry 自动机搜索；真实 linear 模型覆盖从 9/43 提升到 **17/43**。
+9. **Linear 模型扩展**：新增 AES wide-trail linear 下界（4 轮 25 活跃 S 盒）、Ascon/PHOTON/Xoodoo/SHA-3 的 LAT+线性层 CP-SAT 搜索，以及 Alzette/CHAM/SPECK/LEA/SPARX 的 ARX 线性相关 carry 自动机搜索、SM4 8-bit LAT 线性模型（4 轮 2^-3）和 SIMON active-AND 线性模型；真实 linear 模型覆盖从 9/43 提升到 **21/43**。
 10. **方法族缺口收口**：新增 `analysis/method_plans.py` 与 family-aware targets，对没有专用特征/证明模型的算法族提供 `generic method-planner`（`kind=method-plan`、`status=implemented-planner`，不伪造 trail/证明）。平台方法族覆盖达到 differential 38/38、linear 38/38、integral 38/38、impossible 38/38、boomerang 38/38、DL 38/38、key-recovery 32/32、hash-differential 5/5；`planner_ciphers=38` 单独报告；`method_gap=0`、`baseline_only=0`、`platform_behind_benchmark=0`，唯一剩余 `reduced_round_boundary=43` 属模型深度边界。
+11. **2026-12-15 下一轮落地（BONC / cryptagraph / SAC 2025 思路）**：
+    - `analysis/bit_expr.py`：BONC 风格纯 Python bit-expression 前端，符号执行参考实现抽取 DAG（含与参考加密随机样本精确等价比对），并自动编译为 CP-SAT 线性模型（`engine=bit-expr`，覆盖 SIMON/SPECK/LEA/SPARX）；
+    - `analysis/trail_graph.py`：cryptagraph 风格分层 mask-state 图，k-best 路径搜索可重组跨 trail 路径，并按中间层 mask 聚类；接入 `linear-hull` 的 `engine=trail-graph`；
+    - `analysis/impossible.py`：ternary miss-in-the-middle 自动搜索 + 精确 CP-SAT 不可行性二次认证（PRESENT/GIFT/RECTANGLE/SKINNY 自动搜索；固定差分对证明扩展到 SKINNY/LED/MIDORI）；
+    - 新线性模型 SM4/SIMON/LEA/SPARX + 6 个实验（#113–#118）；真实 linear 覆盖 21/43；scope 计数 19 完整/未标注 + 20 reduced-round + 4 component。
 
 ---
 
@@ -267,13 +272,14 @@ powershell -ExecutionPolicy Bypass -File scripts\install_literature_task.ps1
 
 ### 3.3 本轮网络检索补充（2026-12-15）
 
-- **BONC（Gu & Liu, Cybersecurity 2026, DOI 10.1186/s42400-026-00556-9）**：把带注解的 C 实现经 LLVM+KLEE 符号执行为 Bit Expression，再自动生成 SAT 差分/线性、MILP division-property integral 和 Numeric Mapping 代数次数模型；已入库 `openalex-bonc-...`。可借鉴“从参考实现提取位表达式”的前端思路，当前平台保留手写纯 Python/CP-SAT 模型以避免 LLVM 重依赖。
+- **BONC（Gu & Liu, Cybersecurity 2026, DOI 10.1186/s42400-026-00556-9）**：把带注解的 C 实现经 LLVM+KLEE 符号执行为 Bit Expression，再自动生成 SAT 差分/线性、MILP division-property integral 和 Numeric Mapping 代数次数模型；已入库 `openalex-bonc-...`。**已落地**：`analysis/bit_expr.py` 用纯 Python `SymWord` 符号执行参考实现并抽取 bit-expression DAG，验证与参考加密等价后编译为 CP-SAT 线性模型；避免 LLVM 重依赖。
 - **Differential cryptanalysis with SAT, SMT, MILP, and CP（ePrint 2024/105 / CANS 2023）**：对 20+ primitives、16 solvers 做系统对比；CryptoMiniSat 在某些内存/枚举任务优势明显，CP 在小规模任务更快。平台已有 CP-SAT/OR-Tools、Z3、PySAT 与 PyCryptoSAT，多后端路线正确，后续应补 solver 统计对比。
-- **Automatic Search of Linear Trails in ARX（Liu, Wang, Rijmen, ACNS 2016）**：模加线性相关自动机搜索 SPECK/Chaskey 最优线性 trail；本轮据此实现 `analysis/arx_linear.py` 的 Alzette/CHAM/SPECK linear 模型，并入库 `liu2016arxlinear`。
-- **Generating Graphs Packed with Paths（Hall-Andersen & Vejre, FSE 2019 / ePrint 2018/764）**：把线性/差分 trail 看成多阶段图中的大量路径并聚合，对应 Rust 工具 `cryptagraph`（支持 23 个 SPN/Feistel，不支持 ARX）；本轮入库 `hallandersen2018cryptagraph`，后续可作为 linear-hull/cluster 图搜索的外部对照。
-- **cryptagraph <https://github.com/psve/cryptagraph>**：接口简洁、支持添加 cipher struct；平台可借鉴其“同时枚举/聚合大量 trail”的图表示。
+- **Automatic Search of Linear Trails in ARX（Liu, Wang, Rijmen, ACNS 2016）**：模加线性相关自动机搜索 SPECK/Chaskey 最优线性 trail；已据此实现 `analysis/arx_linear.py` 的 Alzette/CHAM/SPECK/LEA/SPARX linear 模型，并入库 `liu2016arxlinear`。
+- **Generating Graphs Packed with Paths（Hall-Andersen & Vejre, FSE 2019 / ePrint 2018/764）**：把线性/差分 trail 看成多阶段图中的大量路径并聚合，对应 Rust 工具 `cryptagraph`（支持 23 个 SPN/Feistel，不支持 ARX）；已入库 `hallandersen2018cryptagraph`。**已落地**：`analysis/trail_graph.py` 实现分层 mask-state 图、k-best 路径搜索与按中间层 mask 聚类，并接入 `linear-hull` 的 `engine=trail-graph`。
+- **cryptagraph <https://github.com/psve/cryptagraph>**：接口简洁、支持添加 cipher struct；平台借鉴其“同时枚举/聚合大量 trail”的图表示，当前实现为平台内 CP-SAT trail 集合的分层图分析。
 - **MILP-tool-for-cryptanalysis-of-block-ciphers <https://github.com/LiuGuozhen0/MILP-tool-for-cryptanalysis-of-block-ciphers>**：Gurobi MILP 模型生成差分/线性/不可能差分/零相关线性；其不可能差分与零相关 backend 可作为后续专用模型参考。
-- **Impossible Differentials Automation（SAC 2025 preproceedings）**：混合模型自动生成不可能差分，补足当前 `impossible-differential` 只有 PRESENT/GIFT/RECTANGLE 的专用实现。
+- **Impossible Differentials Automation（Bellini et al., SAC 2025，已入库 `bellini2025impossibleautomation`）**：把 impossible differential 的模型生成系统化；**已落地** `impossible.auto_search` 的 ternary miss-in-the-middle 模式搜索 + 精确 DDT/CP-SAT 认证，固定差分对证明扩展到 6 个 SPN 算法、自动搜索覆盖 4 个。
+- **AICrypto（Wang et al., arXiv:2507.09580，已入库 `wang2025aicrypto`）**：135 选择题 + 150 CTF + 30 证明题的 LLM 密码学基准；作为后续 LLM 自动密码分析评测设计参考，平台尚未接入其评分脚本。
 
 ### 3.4 借鉴优先级
 
@@ -529,3 +535,6 @@ Gap/Observation
 - cryptagraph: <https://github.com/psve/cryptagraph>
 - MILP-tool-for-cryptanalysis-of-block-ciphers: <https://github.com/LiuGuozhen0/MILP-tool-for-cryptanalysis-of-block-ciphers>
 - Impossible Differentials Automation (SAC 2025): <https://sacworkshop.org/SAC25/preproceedings/sac2025-1-paper9.pdf>
+- AICrypto: <https://arxiv.org/abs/2507.09580>；<https://openreview.net/pdf?id=QZ0npjpleP>
+- YAARX: <https://github.com/vesselinux/yaarx>
+- Tools-for-Cryptanalysis: <https://github.com/Deadlyelder/Tools-for-Cryptanalysis>
