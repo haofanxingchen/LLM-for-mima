@@ -566,6 +566,38 @@ def aes_method_transfer_markdown(experiment: Dict[str, Any], result: Dict[str, A
                  f"ratio≈{alg_eq.get('equation_to_monomial_ratio_estimate')}")
     lines.append(f"- 边界：{alg_eq.get('boundary')}")
     lines.append("")
+    idi = probes.get("internal_differential") or {}
+    idi_ks = idi.get("key_schedule_symmetry_break") or {}
+    idi_std = idi.get("standard_key_symmetry_break") or {}
+    idi_weak = idi.get("weak_key_symmetry_demo") or {}
+    idi_rot = idi.get("rotational_cryptanalysis") or {}
+    lines.append("### 4.4f 内部差分（并行分量对称）与旋转对称迁移审计（Keccak/Grøstl/ECHO/PAEQ/ARX 方向）")
+    lines.append("")
+    lines.append(f"- 与 AES 线性层交换的字节置换：{idi.get('commuting_byte_permutations')}；"
+                 f"不交换的自然置换：{idi.get('noncommuting_natural_byte_permutations')}")
+    lines.append(f"- 对称子空间：{[(x.get('name'), x.get('dimension_bits'), x.get('linear_layer_invariant'), x.get('subbytes_invariant')) for x in idi.get('internal_symmetry_subspaces') or []]}")
+    lines.append(f"- 对称主密钥的轮密钥对称计数（period1/period2，轮 0..10）：{idi_ks.get('round_keys_symmetric_by_round')}；"
+                 f"round0 后是否全部破坏={idi_ks.get('symmetric_round_keys_after_round0')}")
+    lines.append(f"- 标准密钥：初始明文对称 {idi_std.get('initial_plaintext_symmetric_count')}/{idi_std.get('trials')}，"
+                 f"初始 AddRoundKey 后对称存活 {idi_std.get('after_initial_addroundkey_symmetric_count')}/{idi_std.get('trials')}，"
+                 f"内部差分零值计数 initial/r1/r10={idi_std.get('internal_difference_zero_after_initial_ark_count')}/"
+                 f"{idi_std.get('internal_difference_zero_after_round1_count')}/"
+                 f"{idi_std.get('internal_difference_zero_after_round10_count')}，"
+                 f"内部差分平均活跃字节 initial/r1/r10="
+                 f"{idi_std.get('internal_difference_avg_active_bytes_initial_ark')}/"
+                 f"{idi_std.get('internal_difference_avg_active_bytes_round1')}/"
+                 f"{idi_std.get('internal_difference_avg_active_bytes_round10')}（随机基线 {idi_std.get('random_baseline_avg_active_bytes_8')}/8）")
+    lines.append(f"- 弱密钥对称示例：K0 对称={idi_weak.get('round_key_0_symmetric')}，K1 对称={idi_weak.get('round_key_1_symmetric')}，"
+                 f"初始 ARK 后对称={idi_weak.get('state_symmetric_after_initial_ark')}，"
+                 f"第 1 轮函数后（加 K1 前）对称={idi_weak.get('state_symmetric_after_round1_functions_before_k1')}，"
+                 f"第 1 轮 AddRoundKey 后对称={idi_weak.get('state_symmetric_after_round1_addroundkey')}，"
+                 f"10 轮后对称={idi_weak.get('state_symmetric_after_full_10_rounds')}")
+    lines.append(f"- 旋转密码分析迁移：S-box 字节比特旋转匹配数={idi_rot.get('sbox_rotation_match_counts_out_of_256')}，"
+                 f"exact symmetries={idi_rot.get('sbox_exact_rotation_symmetries_r')}，"
+                 f"MixColumns commuting rotations={idi_rot.get('mixcolumns_bit_rotation_commuting_r')}；"
+                 f"结论：{idi_rot.get('outcome')}")
+    lines.append(f"- 边界：{idi.get('boundary')}")
+    lines.append("")
     ext = probes.get("round_extension") or {}
     kd = ext.get("known_final_key_demo") or {}
     lines.append("### 4.4c 6–10 轮扩展 / 末轮剥离审计（从 5 轮 retracing 向上推进）")

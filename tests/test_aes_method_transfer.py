@@ -36,6 +36,31 @@ def test_method_transfer_lab_reports_expected_limited_round_probes():
     assert subspace["D0_to_M0_round2"] is True
     assert subspace["extends_beyond_2_rounds"] is False
     assert subspace["next_round_difference_rank"] > 32
+    idi = probes["internal_differential"]
+    assert idi["verified"] is True
+    assert "colrot1" in idi["commuting_byte_permutations"]
+    assert "colrot2" in idi["commuting_byte_permutations"]
+    assert "transpose" in idi["noncommuting_natural_byte_permutations"]
+    dims = sorted(row["dimension_bits"] for row in idi["internal_symmetry_subspaces"])
+    assert dims == [32, 64]
+    assert idi["key_schedule_symmetry_break"]["symmetric_round_keys_after_round0"] is True
+    assert idi["key_schedule_symmetry_break"]["round_keys_symmetric_by_round"]["period2"][0] == 48
+    assert all(c == 0 for c in idi["key_schedule_symmetry_break"]["round_keys_symmetric_by_round"]["period2"][1:])
+    std = idi["standard_key_symmetry_break"]
+    assert std["initial_plaintext_symmetric_count"] == std["trials"]
+    assert std["after_initial_addroundkey_symmetric_count"] == 0
+    assert std["internal_difference_zero_after_initial_ark_count"] == 0
+    assert std["internal_difference_avg_active_bytes_initial_ark"] > 7.0
+    weak = idi["weak_key_symmetry_demo"]
+    assert weak["round_key_0_symmetric"] is True
+    assert weak["round_key_1_symmetric"] is False
+    assert weak["state_symmetric_after_initial_ark"] is True
+    assert weak["state_symmetric_after_round1_functions_before_k1"] is True
+    assert weak["state_symmetric_after_round1_addroundkey"] is False
+    rot = idi["rotational_cryptanalysis"]
+    assert rot["sbox_exact_rotation_symmetries_r"] == []
+    assert rot["mixcolumns_bit_rotation_commuting_r"] == []
+    assert max(rot["sbox_rotation_match_counts_out_of_256"].values()) <= 2
     dep = probes["dependency_mitm"]
     assert dep["diffusion_round_all16"] == 2
     assert dep["disjoint_value_mitm_boundary_found"] is False
@@ -147,7 +172,7 @@ def test_method_transfer_pipeline_replay_and_contract(tmp_path):
         conn, "SELECT metric,value FROM results WHERE experiment_id=?", (exp["id"],),
     )}
     assert metrics["practical_blackbox_break"] == 0.0
-    assert metrics["transfer_probes"] == 9.0
+    assert metrics["transfer_probes"] == 10.0
     evidence_rows = query(conn, "SELECT * FROM evidence WHERE experiment_id=?", (exp["id"],))
     assert evidence_rows and evidence_rows[0]["kind"] == "experiment_bundle"
     replay = pipeline.replay_experiment(conn, str(exp["id"]))

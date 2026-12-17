@@ -1045,6 +1045,27 @@ def transfer_matrix() -> List[Dict[str, Any]]:
             "max_rounds_observed": "AES S-box degree 7, 39 quadratic relations; 10-round key-schedule+cipher ~7800 quadratic equations vs ~1.28M degree<=2 monomials (ratio ~0.006), far from overdefined",
             "outcome": "no practical XL/linearization path; negative for 10 rounds",
         },
+        {
+            "method": "internal differential / parallel-component symmetry (Keccak/Grøstl/ECHO/PAEQ)",
+            "source_domain": "internal differentials (parallel-component symmetry) and rotational symmetry (ARX)",
+            "aes_probe": "internal_differential",
+            "max_rounds_observed": "AES linear layer commutes with column rotations (period-1 32-bit, period-2 64-bit symmetric subspaces); key schedule breaks both after K0 (symmetric round keys only at round 0 for sampled symmetric master keys); with standard keys symmetry dies at initial AddRoundKey (0 survive) and internal-difference projection is full-weight (~7.98/8 bytes); no byte-bit rotational symmetry in S-box (<=2/256 matches) or MixColumns",
+            "outcome": "internal-differential/rotational transfer fails at key addition/key schedule; negative for 10 rounds",
+        },
+        {
+            "method": "bit-based division property / MILP integral (PRESENT/GIFT/RECTANGLE/SKINNY)",
+            "source_domain": "lightweight SPN integral and division-property cryptanalysis",
+            "aes_probe": "not_implemented; covered by cube_attack + wide_trail_bounds assessments",
+            "max_rounds_observed": "bit-based MILP/SAT over 128-bit state is much heavier than existing AES integral/cube probes; literature and prior local probes show classical integral/square stops at 4 rounds and all tested 10-round cubes have no zero sum",
+            "outcome": "assessed not transferable toward practical 10-round key recovery without a new structural invariant",
+        },
+        {
+            "method": "reflection cryptanalysis (PRINCE-like identical forward/backward rounds)",
+            "source_domain": "reflection / EM-like attacks on ciphers with identical round functions and key schedule",
+            "aes_probe": "not_applicable",
+            "max_rounds_observed": "AES forward/backward rounds are not identical (different round keys, final round omits MixColumns, no secret involution key symmetry)",
+            "outcome": "not transferable to standard AES-128",
+        },
     ]
 
 
@@ -1169,6 +1190,23 @@ def verify_transfer_lab(result: Dict[str, Any]) -> Dict[str, Any]:
             and alg_eq.get("total_quadratic_equations_10_rounds") == 7800
             and alg_eq.get("verified") is True
         )
+        idi = probes.get("internal_differential") or {}
+        idi_ks = idi.get("key_schedule_symmetry_break") or {}
+        idi_std = idi.get("standard_key_symmetry_break") or {}
+        idi_weak = idi.get("weak_key_symmetry_demo") or {}
+        idi_rot = idi.get("rotational_cryptanalysis") or {}
+        checks["internal_differential_audit"] = bool(
+            idi.get("verified") is True
+            and "colrot1" in (idi.get("commuting_byte_permutations") or [])
+            and "colrot2" in (idi.get("commuting_byte_permutations") or [])
+            and idi_ks.get("symmetric_round_keys_after_round0") is True
+            and idi_std.get("after_initial_addroundkey_symmetric_count") == 0
+            and idi_std.get("internal_difference_zero_after_initial_ark_count") == 0
+            and idi_weak.get("round_key_0_symmetric") is True
+            and idi_weak.get("round_key_1_symmetric") is False
+            and idi_rot.get("sbox_exact_rotation_symmetries_r") == []
+            and idi_rot.get("mixcolumns_bit_rotation_commuting_r") == []
+        )
         struct = probes.get("structure_search") or {}
         imp = struct.get("impossible_differential") or {}
         ks = struct.get("key_schedule_bridge") or {}
@@ -1265,6 +1303,8 @@ def run_transfer_lab(
     structured_cubes: int = 3,
     yoyo_trials: int = 12,
     subspace_samples: int = 64,
+    internal_trials: int = 48,
+    internal_key_samples: int = 48,
     sat_rounds: Sequence[int] = (1, 10),
     sat_timeout: float = 8.0,
     sat_partial_tests: Sequence[int] = (8, 16),
@@ -1272,7 +1312,12 @@ def run_transfer_lab(
     if int(rounds) != FULL_ROUNDS:
         raise ValueError("method-transfer lab targets full 10-round AES-128 only")
     t0 = time.time()
-    from . import aes_algebraic_structure, aes_round_extension, aes_structure_search
+    from . import (
+        aes_algebraic_structure,
+        aes_internal_differential,
+        aes_round_extension,
+        aes_structure_search,
+    )
     probes = {
         "cube_attack": cube_attack_probe(
             cubes_8=cube_dim8, cubes_12=cube_dim12,
@@ -1281,6 +1326,9 @@ def run_transfer_lab(
         ),
         "yoyo_game": yoyo_game_probe(trials=yoyo_trials, seed=seed),
         "subspace_trail": subspace_trail_probe(samples=subspace_samples, seed=seed),
+        "internal_differential": aes_internal_differential.internal_differential_probe(
+            trials=internal_trials, key_samples=internal_key_samples, seed=seed,
+        ),
         "dependency_mitm": dependency_mitm_probe(),
         "wide_trail_bounds": wide_trail_bounds_probe(),
         "round_extension": aes_round_extension.round_extension_probe(seed=seed),
@@ -1320,16 +1368,17 @@ def run_transfer_lab(
         ),
         "conclusion": (
             "Transferred cube/higher-order differential (including structured 16-bit "
-            "and 20-bit cubes), yoyo game, subspace-trail, value-MITM dependency, "
-            "classical wide-trail differential/linear bounds and bounded SAT methods "
-            "were tested and combined with prior integral/local-inversion ideas. Each "
-            "probe reproduces only its known limited-round behavior or negative bound "
-            "(3-round integral control, 4-round yoyo, 2-round subspace trail, no "
-            "value-MITM split after round 2, wide-trail single-trail data >=2^150 at "
-            "4 rounds and 2^330 at 10 rounds, 10-round SAT timeout and 16-unknown-bit "
-            "partial-key timeout). No practical black-box 10-round AES-128 key recovery "
-            "was found; the best published full-round single-key result remains biclique "
-            "at ~2^126."
+            "and 20-bit cubes), yoyo game, subspace-trail, internal-differential column "
+            "symmetry, rotational symmetry, value-MITM dependency, classical wide-trail "
+            "differential/linear bounds and bounded SAT methods were tested and combined "
+            "with prior integral/local-inversion ideas. Each probe reproduces only its "
+            "known limited-round behavior or negative bound (3-round integral control, "
+            "4-round yoyo, 2-round subspace trail, column symmetry broken by key "
+            "schedule/AddRoundKey, no rotational S-box/MixColumns symmetry, no value-MITM "
+            "split after round 2, wide-trail single-trail data >=2^150 at 4 rounds and "
+            "2^330 at 10 rounds, 10-round SAT timeout and 16-unknown-bit partial-key "
+            "timeout). No practical black-box 10-round AES-128 key recovery was found; "
+            "the best published full-round single-key result remains biclique at ~2^126."
         ),
         "error": None,
         "probability_log2": None,
@@ -1383,6 +1432,19 @@ def to_markdown(result: Dict[str, Any]) -> str:
         f"- Subspace trail：D0→C0={subspace.get('D0_to_C0_round1')}，"
         f"C0→M0={subspace.get('C0_to_M0_round1')}，D0→M0(2轮)={subspace.get('D0_to_M0_round2')}，"
         f"下一轮差分秩={subspace.get('next_round_difference_rank')}（M0 维数 32，扩展={subspace.get('extends_beyond_2_rounds')}）"
+    )
+    idi = probes.get("internal_differential") or {}
+    idi_ks = idi.get("key_schedule_symmetry_break") or {}
+    idi_std = idi.get("standard_key_symmetry_break") or {}
+    idi_rot = idi.get("rotational_cryptanalysis") or {}
+    lines.append(
+        f"- 内部差分/旋转对称迁移：与线性层交换的字节置换={idi.get('commuting_byte_permutations')}；"
+        f"对称子空间={[(x.get('column_period'), x.get('dimension_bits')) for x in idi.get('internal_symmetry_subspaces') or []]}；"
+        f"symmetric master key 的轮密钥对称计数={idi_ks.get('round_keys_symmetric_by_round')}；"
+        f"standard key 初始 ARK 后对称存活={idi_std.get('after_initial_addroundkey_symmetric_count')}/{idi_std.get('trials')}，"
+        f"internal-difference 平均活跃字节={idi_std.get('internal_difference_avg_active_bytes_initial_ark')}/8；"
+        f"rotational S-box exact symmetries={idi_rot.get('sbox_exact_rotation_symmetries_r')}，"
+        f"MixColumns commuting rotations={idi_rot.get('mixcolumns_bit_rotation_commuting_r')}"
     )
     dep = probes.get("dependency_mitm") or {}
     lines.append(

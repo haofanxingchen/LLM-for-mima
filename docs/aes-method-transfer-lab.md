@@ -240,6 +240,42 @@ symagent contract-check 132 --record
 - 边界：这是**单 trail related-key 差分**负界，不排除 boomerang/clustering 或其他密钥差分，更不是标准单密钥黑盒 AES-128 破解或 10 轮密钥恢复。
 - 记录：实验 **#146** `aes-method-transfer-20261217t141402`（快速配置，约 10.2s，completed/verified）、重放 **#147** `aes-method-transfer-20261217t141419`；`reproduction_check` 通过；`contract-check 146 --record` **pass**（证据 #149）；`memory-sync` 后 147 条 active memory。当前统计：337 篇文献、214 条攻击记录（168 verified）、147 个实验、149 条证据、147 条活跃记忆、14 类声明契约、scorecard 91.97/100。
 
+## 6f. 第九阶段：内部差分 / 旋转对称迁移与其他密码方法补充评估（2026-12-17 追加，实验 #148/#149）
+
+新增模块 `src/symagent/analysis/aes_internal_differential.py` 并接入 method-transfer 新探针 `internal_differential`，对应其他密码家族的两类典型方法：
+
+1. **内部差分（internal differential：Keccak / Grøstl / ECHO / PAEQ 等并行分量结构）**
+   - 概念：内部差分不是比较两个明文的差，而是追踪**同一状态内部并行分量之间**的差（例如 Keccak 的 z 轴周期对称、PAEQ 并行 AES 分支间的 Hamming 差），依赖状态在轮函数下保持周期/对称。
+   - AES 对应测试：AES 线性层 `L = MixColumns ∘ ShiftRows` 与哪些自然字节置换交换？
+     - 交换：`colrot1`, `colrot2`, `colrot3`（列循环旋转）；因此存在两个非平凡列周期子空间：
+       - 周期 1（4 列完全相同）：**32-bit** 子空间；
+       - 周期 2（列 0=2，列 1=3）：**64-bit** 子空间。
+     - 不交换：`rowrot1/2/3`、`transpose`、`reverse_columns`、`reverse_rows`。
+     - 两个列周期子空间在**无密钥轮**下与 SubBytes、线性层兼容（`linear_layer_invariant=true`、`subbytes_invariant=true`）。
+   - **密钥编排破坏对称**：对周期 1 和周期 2 各采样 48 个对称主密钥，展开 11 个轮密钥：
+     - round 0：`48/48` 轮密钥对称（因为主密钥本身对称）；
+     - rounds 1–10：**全部 `0/48`** 对称。Rcon 与 SubWord 在首轮扩展后即破坏列对称，与 Keccak 非周期轮常数破坏周期对称类似，但 AES 在更早的轮密钥扩展处断裂。
+   - **标准密钥下立即破坏**：48 组随机标准密钥 + 周期 2 对称明文：
+     - 初始明文对称：`48/48`；
+     - 初始 AddRoundKey 后对称：**`0/48`**；
+     - 第 1 轮 / 第 10 轮后对称：`0/48`；
+     - 内部差分投影 `Δ_int = (col0⊕col2, col1⊕col3)` 为全零的次数：initial/r1/r10 全为 `0`；
+     - 内部差分平均活跃字节（8 字节投影）：initial/r1/r10 = `7.9792 / 7.9792 / 7.9792`（随机基线 `7.9688`），即初始密钥加法后立即满权重、无稀疏尾部。
+   - **弱密钥示例**：对称主密钥 `597337203bede9b3597337203bede9b3`、对称明文 `c746545528543470c746545528543470`：K0 对称=true，K1 对称=false；初始 ARK 后状态对称=true；第 1 轮 SubBytes/ShiftRows/MixColumns 后（加 K1 前）对称=true；加 K1 后对称=false；10 轮后=false。即对称性最多维持一个无密钥轮变换，无法形成 10 轮内部差分特征。
+
+2. **旋转密码分析（rotational cryptanalysis：ARX 密码方向）**
+   - ARX 方法依赖比特旋转与模加/异或的交换性；在 AES 上直接检验字节内比特旋转 `ROTL_r`：
+     - S-box 对 r=1..7 的满足 `S(ROTL_r(x)) = ROTL_r(S(x))` 的 x 数量分别为 `1, 1, 0, 2, 0, 1, 1`（最多 2/256），无任何精确旋转对称；
+     - MixColumns 与所有 r=1..7 的逐字节比特旋转均不交换。
+   - 结论：ARX 旋转密码分析不能直接迁移到 AES。
+
+3. **其他密码方法的补充评估（transfer matrix 新增行）**
+   - **Bit-based division property / MILP integral（PRESENT/GIFT/RECTANGLE/SKINNY 方向）**：对 128-bit AES 做 bit-based MILP/SAT 搜索代价远高于现有 integral/cube 探针；已有的 3/4 轮 Square 对照、10 轮 cube 无零和与文献结论一致，未发现可迁移到 10 轮密钥恢复的路径。
+   - **Reflection cryptanalysis（PRINCE 类正反向相同轮函数）**：AES 正反轮函数不相同（各轮密钥不同、末轮无 MixColumns、无对合密钥对称），不适用。
+   - 至此 method-transfer 顶层探针为 **10 个**（`internal_differential` 新增），transfer matrix 增加内部差分、division property 评估与 reflection 评估行。
+
+4. **记录**：实验 **#148** `aes-method-transfer-20261217t143204`（快速配置，约 10.2s，completed/verified）、重放 **#149** `aes-method-transfer-20261217t143220`；`reproduction_check` 通过；`contract-check 148 --record` **pass**（证据 #153）；`memory-sync` 后 149 条 active memory。当前统计：337 篇文献、214 条攻击记录（168 verified）、149 个实验、153 条证据、149 条活跃记忆、14 类声明契约、scorecard 91.57/100。
+
 ## 7. 追加文献观察（2026-08，ePrint 2026/1759）
 
 检索到 *Revisiting the Transferability of Chosen- to Known-plaintext Attacks and Applications to Round-reduced AES*（ePrint 2026/1759）。该方向研究如何把 chosen-plaintext 攻击迁移到 known-plaintext 模型，报告了 7 轮 AES-128 的 DS-MITM 等结果（约 2^125 时间 / 2^124 数据量级），但仍未威胁完整 10 轮 AES，也不是本平台可直接本地复现的实用攻击。该文献可作为后续“CP→KP 迁移”理论研究的方向，不改变本轮负结果。
