@@ -1032,6 +1032,13 @@ def transfer_matrix() -> List[Dict[str, Any]]:
             "outcome": "related-key/chosen-key structural result only; no single-key 10-round black-box key recovery",
         },
         {
+            "method": "related-key cipher differential extension bound",
+            "source_domain": "related-key differential cryptanalysis / full 10-round cipher propagation",
+            "aes_probe": "structure_search (related_key_cipher_differential)",
+            "max_rounds_observed": "exact byte-XOR cipher activity relaxation with the DDT trail's fixed round-key differences proves >=22 active cipher S-boxes (observed dual bound ~30-38), bounding any compatible single related-key differential trail by DP <=2^-132 (typically ~2^-180..2^-228) and data >=2^132, far above 2^128",
+            "outcome": "related-key single-trail differential negative bound; no practical related-key trail and not a single-key black-box attack",
+        },
+        {
             "method": "nonlinear algebraic S-box/key-schedule bridge audit",
             "source_domain": "algebraic cryptanalysis / XL linearization",
             "aes_probe": "algebraic_structure",
@@ -1168,6 +1175,7 @@ def verify_transfer_lab(result: Dict[str, Any]) -> Dict[str, Any]:
         kd = struct.get("key_schedule_differential") or {}
         kex = struct.get("key_schedule_differential_exact") or {}
         kex_witness = kex.get("witness") or {}
+        rkc = struct.get("related_key_cipher_differential") or {}
         checks["structure_search_audit"] = bool(
             struct.get("verified") is True
             and imp.get("verified") is True
@@ -1186,6 +1194,11 @@ def verify_transfer_lab(result: Dict[str, Any]) -> Dict[str, Any]:
             and kex.get("trail_probability_log2") == -24.0
             and kex.get("global_probability_optimal") is True
             and kex_witness.get("verified") is True
+            and rkc.get("verified") is True
+            and rkc.get("mixcolumns_linear_terms_verified") is True
+            and (rkc.get("active_cipher_sboxes_lower_bound") or 0) >= 22
+            and rkc.get("beats_bruteforce_2_128") is False
+            and (rkc.get("single_trail_data_lower_bound_log2") or 0) > 128.0
         )
         ext = probes.get("round_extension") or {}
         checks["round_extension_audit"] = bool(
@@ -1409,6 +1422,16 @@ def to_markdown(result: Dict[str, Any]) -> str:
         f"{kex.get('exact_min_active_subword_sboxes')}，DDT-valid active={kex.get('active_sbox_count')}，"
         f"ddt_counts={kex.get('ddt_counts')}，DDT-product trail weight=2^{kex.get('trail_probability_log2')}"
         f"（optimal={kex.get('global_probability_optimal')}），concrete witness verified={kex_witness.get('verified')}"
+    )
+    rkc = struct.get("related_key_cipher_differential") or {}
+    lines.append(
+        f"- Related-key cipher 差分延伸界：status={rkc.get('status')}，"
+        f"active cipher S-boxes lower bound={rkc.get('active_cipher_sboxes_lower_bound')}"
+        f"（best found={rkc.get('best_active_cipher_sboxes_found')}），"
+        f"single-trail DP<=2^{rkc.get('min_single_trail_dp_log2_upper_bound')}，"
+        f"data>=2^{rkc.get('single_trail_data_lower_bound_log2')}，"
+        f"beats_bruteforce_2_128={rkc.get('beats_bruteforce_2_128')}；"
+        f"边界：related-key 单 trail 负界，非单密钥黑盒密钥恢复"
     )
     alg = probes.get("algebraic_structure") or {}
     alg_sbox = alg.get("sbox") or {}

@@ -543,6 +543,14 @@ def aes_method_transfer_markdown(experiment: Dict[str, Any], result: Dict[str, A
                  f"witness verified={kex_wit.get('verified')}，"
                  f"witness base key={kex_wit.get('base_key_hex')}；"
                  f"边界：{kex.get('boundary')}")
+    rkc = struct.get("related_key_cipher_differential") or {}
+    lines.append(f"- Related-key cipher 差分延伸界（固定 key-schedule trail 轮密钥差分的精确 byte-XOR activity 松弛）："
+                 f"status={rkc.get('status')}，best active={rkc.get('best_active_cipher_sboxes_found')}，"
+                 f"proven active cipher S-boxes lower bound={rkc.get('active_cipher_sboxes_lower_bound')}，"
+                 f"single-trail DP<=2^{rkc.get('min_single_trail_dp_log2_upper_bound')}，"
+                 f"data>=2^{rkc.get('single_trail_data_lower_bound_log2')}，"
+                 f"beats_bruteforce_2_128={rkc.get('beats_bruteforce_2_128')}；"
+                 f"边界：{rkc.get('boundary')}")
     lines.append("")
     alg = probes.get("algebraic_structure") or {}
     alg_sbox = alg.get("sbox") or {}

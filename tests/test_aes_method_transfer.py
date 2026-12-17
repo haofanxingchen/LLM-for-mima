@@ -74,6 +74,14 @@ def test_method_transfer_lab_reports_expected_limited_round_probes():
     assert kex["witness"]["verified"] is True
     assert kex["witness"]["round_key_differences_match"] is True
     assert kex["practical_10_round_blackbox_break"] is False
+    rkc = struct["related_key_cipher_differential"]
+    assert rkc["verified"] is True
+    assert rkc["mixcolumns_linear_terms_verified"] is True
+    assert rkc["active_cipher_sboxes_lower_bound"] >= 22
+    assert rkc["beats_bruteforce_2_128"] is False
+    assert rkc["single_trail_data_lower_bound_log2"] > 128.0
+    assert rkc["min_single_trail_dp_log2_upper_bound"] <= -132.0
+    assert rkc["best_active_cipher_sboxes_found"] >= rkc["active_cipher_sboxes_lower_bound"]
     ext = probes["round_extension"]
     assert ext["verified"] is True
     assert ext["stripping_equivalence_verified"] is True

@@ -670,6 +670,220 @@ def key_schedule_differential_exact_probe(
     }
 
 
+# GF(2^8) multiplication by 2 (AES xtime): output bit k is the XOR of the
+# listed input bits for the byte.  Verified against aes.xtime at runtime.
+_XTIME_BIT_TERMS: Tuple[Tuple[int, ...], ...] = (
+    (7,), (0, 7), (1,), (2, 7), (3, 7), (4,), (5,), (6,),
+)
+_MUL3_BIT_TERMS: Tuple[Tuple[int, ...], ...] = tuple(
+    terms + (k,) for k, terms in enumerate(_XTIME_BIT_TERMS)
+)
+
+
+def _eval_bit_terms(value: int, terms_by_bit: Sequence[Sequence[int]]) -> int:
+    out = 0
+    for k, terms in enumerate(terms_by_bit):
+        parity = 0
+        for idx in terms:
+            parity ^= (int(value) >> idx) & 1
+        out |= parity << k
+    return out
+
+
+def _verify_mixcolumns_terms() -> bool:
+    xtime_ok = all(_eval_bit_terms(x, _XTIME_BIT_TERMS) == aes.xtime(x) for x in range(256))
+    mul3_ok = all(_eval_bit_terms(x, _MUL3_BIT_TERMS) == aes.gf_mul(x, 3) for x in range(256))
+    return bool(xtime_ok and mul3_ok)
+
+
+def related_key_cipher_differential_probe(
+    round_key_differences_hex: Sequence[str] | None = None,
+    *,
+    timeout: float = 4.0,
+    key_schedule_weight_log2: float | None = None,
+) -> Dict[str, Any]:
+    """Lower-bound active cipher S-boxes for a related-key differential trail.
+
+    Given the fixed round-key differences of the DDT-valid key-schedule trail,
+    solve an exact byte-XOR bit relaxation of the full 10-round AES-128 cipher
+    propagation.  The plaintext difference (hence the state difference entering
+    round 1) is free, matching a related-key attacker; S-box output differences
+    are free nonzero bytes whenever the input difference is active (DDT
+    ignored), so the optimum is a valid lower bound for every DDT-valid
+    related-key differential characteristic compatible with these round-key
+    differences.  This probe is a related-key single-trail differential
+    feasibility bound, not a single-key black-box key-recovery attack.
+    """
+    t0 = time.time()
+    if not round_key_differences_hex:
+        exact = key_schedule_differential_exact_probe()
+        round_key_differences_hex = (
+            (exact.get("ddt_realization") or {}).get("round_key_differences_hex") or []
+        )
+        if key_schedule_weight_log2 is None:
+            key_schedule_weight_log2 = exact.get("trail_probability_log2")
+    rkd = [bytes.fromhex(str(h)) for h in round_key_differences_hex]
+    if len(rkd) < 10 or any(len(b) != 16 for b in rkd):
+        return {
+            "probe": "related_key_cipher_differential_activity_lower_bound",
+            "status": "invalid_input",
+            "verified": False,
+            "elapsed_seconds": round(time.time() - t0, 3),
+            "boundary": "Need 10 or 11 16-byte round-key differences (rounds 1..10).",
+        }
+    terms_ok = _verify_mixcolumns_terms()
+    from ortools.sat.python import cp_model
+
+    model = cp_model.CpModel()
+    one = model.NewConstant(1)
+
+    def new_byte(name: str) -> Tuple[List[Any], Any]:
+        bits = [model.NewBoolVar(f"{name}_{k}") for k in range(8)]
+        active = model.NewBoolVar(f"{name}_act")
+        model.AddMaxEquality(active, bits)
+        return bits, active
+
+    def xor_eq_zero(literals: Sequence[Any]) -> None:
+        model.AddBoolXOr(list(literals) + [one])
+
+    # x_state[r][i]: state difference entering round r+1 (rounds 1..10).
+    x_bits: List[List[List[Any]]] = []
+    x_act: List[List[Any]] = []
+    for r in range(10):
+        row_bits: List[List[Any]] = []
+        row_act: List[Any] = []
+        for i in range(16):
+            bits, act = new_byte(f"rk_x_{r}_{i}")
+            row_bits.append(bits)
+            row_act.append(act)
+        x_bits.append(row_bits)
+        x_act.append(row_act)
+
+    # sbox output differences: active iff corresponding input difference active.
+    s_bits: List[List[List[Any]]] = []
+    s_act: List[List[Any]] = []
+    for r in range(10):
+        row_bits = []
+        row_act = []
+        for i in range(16):
+            bits, act = new_byte(f"rk_s_{r}_{i}")
+            model.Add(act == x_act[r][i])
+            row_bits.append(bits)
+            row_act.append(act)
+        s_bits.append(row_bits)
+        s_act.append(row_act)
+
+    for r in range(9):
+        # ShiftRows: out[4*c + row] = in[4*((c+row)%4) + row]
+        sr = [None] * 16
+        for c in range(4):
+            for row in range(4):
+                sr[4 * c + row] = s_bits[r][4 * ((c + row) % 4) + row]
+        # MixColumns: AES matrix circulant first row [2,3,1,1].
+        mc: List[Optional[List[Any]]] = [None] * 16
+        for c in range(4):
+            col = [sr[4 * c + row] for row in range(4)]
+            for row in range(4):
+                coeffs = ((2), (3), (1), (1))
+                out_bits: List[Any] = []
+                for k in range(8):
+                    lits: List[Any] = []
+                    for off, coeff in enumerate(coeffs):
+                        src = col[(row + off) % 4]
+                        if coeff == 1:
+                            lits.append(src[k])
+                        elif coeff == 2:
+                            lits.extend(src[idx] for idx in _XTIME_BIT_TERMS[k])
+                        else:
+                            lits.extend(src[idx] for idx in _MUL3_BIT_TERMS[k])
+                    v = model.NewBoolVar(f"rk_mc_{r}_{c}_{row}_{k}")
+                    xor_eq_zero([v] + lits)
+                    out_bits.append(v)
+                mc[4 * c + row] = out_bits
+        # AddRoundKey with fixed round-key difference rk[r + 1].
+        key_diff = rkd[r + 1]
+        for i in range(16):
+            cbyte = key_diff[i]
+            for k in range(8):
+                lits = [x_bits[r + 1][i][k], mc[i][k]]
+                if (cbyte >> k) & 1:
+                    lits.append(one)
+                xor_eq_zero(lits)
+    total_active = sum(s_act[r][i] for r in range(10) for i in range(16))
+    model.Minimize(total_active)
+    solver = cp_model.CpSolver()
+    solver.parameters.max_time_in_seconds = float(timeout)
+    solver.parameters.num_search_workers = 4
+    code = solver.Solve(model)
+    status = solver.StatusName(code).lower()
+    feasible = code in (cp_model.OPTIMAL, cp_model.FEASIBLE)
+    best_solution = int(round(solver.ObjectiveValue())) if feasible else None
+    lower_bound = int(math.ceil(solver.BestObjectiveBound())) if feasible else None
+    pattern: List[str] = []
+    if feasible:
+        for r in range(10):
+            pattern.append("".join(
+                "1" if solver.Value(s_act[r][i]) else "." for i in range(16)
+            ))
+    # Each active AES S-box differential has probability <= 4/256 = 2^-6.
+    dp_log2_upper = -6.0 * lower_bound if lower_bound is not None else None
+    data_log2_lower = 6.0 * lower_bound if lower_bound is not None else None
+    beats_bruteforce = (
+        bool(data_log2_lower is not None and data_log2_lower < 128.0)
+        if lower_bound is not None else None
+    )
+    combined_log2 = (
+        float(key_schedule_weight_log2) + dp_log2_upper
+        if key_schedule_weight_log2 is not None and dp_log2_upper is not None
+        else None
+    )
+    verified = bool(
+        terms_ok
+        and feasible
+        and lower_bound is not None
+        and lower_bound >= 22
+        and beats_bruteforce is False
+    )
+    return {
+        "probe": "related_key_cipher_differential_activity_lower_bound",
+        "source_domain": "related-key differential cryptanalysis / full 10-round AES-128 cipher propagation",
+        "rounds": 10,
+        "round_key_differences_hex": [b.hex() for b in rkd],
+        "mixcolumns_linear_terms_verified": bool(terms_ok),
+        "model": (
+            "Exact byte-XOR bit relaxation of 10-round AES-128 cipher propagation "
+            "with fixed round-key differences from the DDT-valid key-schedule trail; "
+            "initial state difference is free (plaintext difference free in the "
+            "related-key model); S-box output differences are free nonzero bytes when "
+            "input difference is active (DDT ignored), giving a valid lower bound."
+        ),
+        "status": status,
+        "timed_out_before_optimality_proof": status == "feasible",
+        "best_active_cipher_sboxes_found": best_solution,
+        "active_cipher_sboxes_lower_bound": lower_bound,
+        "min_single_trail_dp_log2_upper_bound": dp_log2_upper,
+        "single_trail_data_lower_bound_log2": data_log2_lower,
+        "key_schedule_trail_weight_log2": key_schedule_weight_log2,
+        "combined_characteristic_log2_upper_bound": combined_log2,
+        "beats_bruteforce_2_128": beats_bruteforce,
+        "best_solution_round_activity": pattern,
+        "verified": verified,
+        "elapsed_seconds": round(time.time() - t0, 3),
+        "boundary": (
+            "Relaxed exact-XOR bit model over the full 10-round AES-128 cipher with "
+            "the DDT-valid key-schedule round-key differences. Even after ignoring "
+            "S-box DDT (only active/nonzero), the CP-SAT dual bound proves at least "
+            f"{lower_bound} active cipher S-boxes; with S-box differential uniformity "
+            "4 this bounds any single related-key differential characteristic by "
+            f"DP <= 2^({dp_log2_upper}) and data >= 2^({data_log2_lower}), far above "
+            "2^128. This is a single-trail related-key differential negative bound "
+            "(key-difference freedom); it does not rule out boomerang/clustering or "
+            "other key differences and is NOT a standard single-key black-box attack "
+            "or a 10-round key recovery."
+        ),
+    }
+
+
 def structure_summary() -> List[Dict[str, Any]]:
     return [
         {
@@ -697,6 +911,12 @@ def structure_summary() -> List[Dict[str, Any]]:
             "outcome": "explicit 4-active SubWord S-box trail with base-key witness; 2^-24 DDT-product weight is optimal given differential uniformity 4 and the 4-active lower bound; related-key/chosen-key structural property only",
         },
         {
+            "method": "related-key cipher differential extension bound",
+            "local_max_rounds": 10,
+            "key_recovery": False,
+            "outcome": "exact byte-XOR cipher activity relaxation with fixed trail round-key differences proves >=22 active cipher S-boxes (observed dual bound ~30-38); single-trail DP <=2^-132..2^-228 and data >=2^132..2^228, far above 2^128; related-key single-trail negative only",
+        },
+        {
             "method": "truncated/mixture/yoyo structural combinations",
             "local_max_rounds": 5,
             "key_recovery": True,
@@ -705,15 +925,24 @@ def structure_summary() -> List[Dict[str, Any]]:
     ]
 
 
-def structure_search_probe(*, trials: int = 64, samples: int = 1410, seed: int = 0) -> Dict[str, Any]:
+def structure_search_probe(
+    *, trials: int = 64, samples: int = 1410, seed: int = 0,
+    related_key_timeout: float = 4.0,
+) -> Dict[str, Any]:
     t0 = time.time()
     imp = impossible_differential_probe(trials=trials, seed=seed)
     ks = key_schedule_bridge_probe(samples=samples, seed=seed)
     ks_diff = key_schedule_differential_probe()
     ks_exact = key_schedule_differential_exact_probe()
+    rkd = (ks_exact.get("ddt_realization") or {}).get("round_key_differences_hex") or []
+    rk_cipher = related_key_cipher_differential_probe(
+        rkd, timeout=related_key_timeout,
+        key_schedule_weight_log2=ks_exact.get("trail_probability_log2"),
+    )
     verified = bool(
         imp.get("verified") and ks.get("verified")
         and ks_diff.get("verified") and ks_exact.get("verified")
+        and rk_cipher.get("verified")
     )
     return {
         "probe": "structure_search_impossible_and_key_schedule",
@@ -721,6 +950,7 @@ def structure_search_probe(*, trials: int = 64, samples: int = 1410, seed: int =
         "key_schedule_bridge": ks,
         "key_schedule_differential": ks_diff,
         "key_schedule_differential_exact": ks_exact,
+        "related_key_cipher_differential": rk_cipher,
         "summary": structure_summary(),
         "verified": verified,
         "practical_10_round_blackbox_break": False,
@@ -733,6 +963,8 @@ def structure_search_probe(*, trials: int = 64, samples: int = 1410, seed: int =
             "key-schedule search gives 4 active SubWord S-boxes and a DDT-valid "
             "trail attains the 2^-24 DDT-product weight with a verified base-key "
             "witness (requires key-difference freedom, not single-key recovery); "
-            "no 10-round black-box key recovery."
+            "a related-key cipher differential activity relaxation with these fixed "
+            "round-key differences proves >=22 active cipher S-boxes (DP <=2^-132 "
+            "single-trail), far above 2^128; no 10-round black-box key recovery."
         ),
     }

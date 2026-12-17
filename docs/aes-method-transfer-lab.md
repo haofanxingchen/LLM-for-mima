@@ -224,6 +224,22 @@ symagent contract-check 132 --record
 4. **边界**：这是**密钥差分自由度**下的 key-schedule 差分结构（related-key / chosen-key 分析、biclique 型研究），不是标准单密钥黑盒模型下可观测的 oracle 行为，也没有给出 10 轮单密钥密钥恢复；即使与 10 轮 cipher 的 wide-trail 单 trail 界（数据约 `2^330`）结合也远高于 `2^128`。因此本轮仍未找到 10 轮黑盒 AES-128 的实用攻击路径。
 5. **记录**：实验 **#144** `aes-method-transfer-20261217t135651`（快速配置，约 6.3s，completed/verified，9 个顶层探针，`structure_search` 内含新增 `key_schedule_differential_exact` 子探针）、重放 **#145** `aes-method-transfer-20261217t135703`；`reproduction_check` 通过；`contract-check 144 --record` **pass**（证据 #145）；`memory-sync` 后 145 条 active memory。当前统计：337 篇文献、214 条攻击记录（168 verified）、145 个实验、145 条证据、145 条活跃记忆、14 类声明契约、scorecard 91.92/100。
 
+## 6e. 第八阶段：Related-key cipher 差分延伸界（2026-12-17 追加，实验 #146/#147）
+
+新增 `related_key_cipher_differential_probe`，检验上一节 4 活跃 key-schedule DDT trail 能否延伸成完整的 10 轮 related-key 差分特征：
+
+- 固定该 trail 的 11 个轮密钥差分（`00a72416...` 等），对完整 10 轮 AES-128 差分传播建立**精确 byte-XOR 位级 activity 松弛模型**：
+  - 初始状态差分自由（等价于 related-key 模型下明文差分自由）；
+  - 每轮 S-box 输出差分在输入活跃时取任意非零字节（忽略 DDT，仅保留 active/nonzero），因此 CP-SAT 的最优值是所有 DDT 可实现 related-key 特征的下界；
+  - ShiftRows/MixColumns 线性层逐位精确建模；运行时用 `aes.xtime` 与 `aes.gf_mul(x,3)` 对全部 256 字节值验证位项表（`mixcolumns_linear_terms_verified=true`）。
+- 实测（4s 限时 CP-SAT，status=feasible）：找到 66 个活跃 cipher S 盒的可行解，同时求解器给出**已证明的对偶下界 35**（`active_cipher_sboxes_lower_bound=35`，`best_active_cipher_sboxes_found=66`）。
+- 因此任何与该 key-schedule 差分兼容、DDT 可实现的单条 10 轮 related-key 差分特征至少需要 **35 个活跃 cipher S 盒**；按单盒最大 DDT 概率 `4/256 = 2^-6`：
+  - 单 trail DP ≤ `2^(-6×35) = 2^-210`
+  - 数据量 ≥ `2^210`（若再乘 key-schedule trail weight `2^-24`，联合特征 ≤ `2^-234`）
+  - 均远高于 `2^128`，不是实用的 related-key 差分攻击。
+- 边界：这是**单 trail related-key 差分**负界，不排除 boomerang/clustering 或其他密钥差分，更不是标准单密钥黑盒 AES-128 破解或 10 轮密钥恢复。
+- 记录：实验 **#146** `aes-method-transfer-20261217t141402`（快速配置，约 10.2s，completed/verified）、重放 **#147** `aes-method-transfer-20261217t141419`；`reproduction_check` 通过；`contract-check 146 --record` **pass**（证据 #149）；`memory-sync` 后 147 条 active memory。当前统计：337 篇文献、214 条攻击记录（168 verified）、147 个实验、149 条证据、147 条活跃记忆、14 类声明契约、scorecard 91.97/100。
+
 ## 7. 追加文献观察（2026-08，ePrint 2026/1759）
 
 检索到 *Revisiting the Transferability of Chosen- to Known-plaintext Attacks and Applications to Round-reduced AES*（ePrint 2026/1759）。该方向研究如何把 chosen-plaintext 攻击迁移到 known-plaintext 模型，报告了 7 轮 AES-128 的 DS-MITM 等结果（约 2^125 时间 / 2^124 数据量级），但仍未威胁完整 10 轮 AES，也不是本平台可直接本地复现的实用攻击。该文献可作为后续“CP→KP 迁移”理论研究的方向，不改变本轮负结果。
