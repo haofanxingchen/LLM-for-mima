@@ -772,6 +772,18 @@ CAPABILITIES: List[Dict[str, Any]] = [
         ),
         "direct_pilot": True,
     },
+    {
+        "cipher": "aes", "method": "fault-analysis", "engine": "single-bit-dfa",
+        "kind": "dfa-key-recovery", "fixed_endpoints": True,
+        "verifier": "aes_fault.verify_fault_attack", "status": "implemented",
+        "scope": "fault-model",
+        "model_boundary": (
+            "Full 10-round AES-128 key recovery under an explicit single-bit fault "
+            "model at the input to the final round SubBytes layer (after round-9 "
+            "AddRoundKey); NOT a black-box break of standard AES"
+        ),
+        "direct_pilot": True,
+    },
 ]
 
 

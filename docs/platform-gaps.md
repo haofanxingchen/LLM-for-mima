@@ -1,6 +1,6 @@
 # 平台能力与缺口审计
 
-> 生成时间：2026-12-17T18:33:36。本报告从 live capability registry 派生，不是功能宣传；`analysis` 只统计真正能跑的搜索方法（不含 vector/component 校验）。
+> 生成时间：2026-12-17T18:54:38。本报告从 live capability registry 派生，不是功能宣传；`analysis` 只统计真正能跑的搜索方法（不含 vector/component 校验）。
 
 ## 0. 结论
 
@@ -8,7 +8,7 @@
 - 方法规划层：38 个算法含 generic method-planner（仅规划，不是特征/证明）。
 - 已实现搜索：differential / linear / hull / sample / integral / division-property / impossible-differential / hash-differential / message-modification；AES 已加入 3 轮积分区分器与 4 轮 Square 积分密钥恢复（真实 reduced-round 密钥恢复，非 generic planner）；另有通用 SPN、TWINE/LBlock、AES active-byte、LEA/CHAM/SPARX ARX、PRESENT/GIFT/RECTANGLE 的 division property 与不可能差分、MD5 单步消息修改。
 - 方法家族覆盖：differential 38/38、linear 38/38、integral 38/38、impossible-differential 38/38、boomerang-rectangle 38/38、differential-linear 38/38、key-recovery 32/32、hash-differential 5/5
-- 平台层：75 个 agent 工具、10 类声明契约、6/17 个外部后端可用、32 个 Web 页面。
+- 平台层：75 个 agent 工具、11 类声明契约、6/17 个外部后端可用、32 个 Web 页面。
 
 **判断：知识库已较完整，求解层已覆盖 43 个结构模型，但真正可运行的密钥恢复目前只有 AES 4 轮 Square 等少数专用模型；限制平台产出新攻击/新区分器的仍是通用算法 IR、5+ 轮积分/不可能/回旋镖/差分-线性自动搜索、Hash 模差分和通用自动密钥恢复拼接层。**
 
@@ -18,7 +18,7 @@
 | --- | --- | --- | --- | --- |
 | ascon | aead | boomerang, differential, differential-linear, impossible-differential, integral, linear | - | - |
 | grain-128aead | aead | boomerang, differential, differential-linear, impossible-differential, integral, key-recovery, linear | - | - |
-| aes | block | boomerang, differential, differential-linear, impossible-differential, integral, key-recovery, linear | - | - |
+| aes | block | boomerang, differential, differential-linear, fault-analysis, impossible-differential, integral, key-recovery, linear | - | - |
 | belt | block | boomerang, differential, differential-linear, impossible-differential, integral, key-recovery, linear | - | - |
 | cham | block | boomerang, differential, differential-linear, impossible-differential, integral, key-recovery, linear | - | - |
 | clefia | block | boomerang, differential, differential-linear, impossible-differential, integral, key-recovery, linear | - | - |
@@ -79,7 +79,7 @@
 | --- | --- | --- |
 | 数据层 | SQLite + FTS5 + 26 方法卡 + 56 模板 | 向量/语义检索、全文表格抽取 |
 | 求解层 | 6 个已接后端（PySAT/CP-SAT/Z3/MILP）+ AES Square/wide-trail | 通用算法 IR、5+ 轮积分/不可能/回旋镖、ARX 精确模型 |
-| 执行层 | 125 实验、104 证据、10 计划 | 任务队列、并行实验、失败预算调度 |
+| 执行层 | 127 实验、108 证据、10 计划 | 任务队列、并行实验、失败预算调度 |
 | 智能体层 | 75 工具、0 会话 | 研究主任多角色、树搜索、自动评审/写作 |
 | 评测层 | agent eval / ablation / 安全游戏 | 盲测区分器 benchmark、LLM 新发现 benchmark |
 | 展示层 | 32 个页面 | 能力矩阵/缺口/队列可视化 |
@@ -106,7 +106,7 @@
 
 ## 5. 攻击记录一致性抽查
 
-- 检查 209 条攻击记录；变体名精确匹配 178 条；发现 **0** 条需要人工复核。
+- 检查 212 条攻击记录；变体名精确匹配 181 条；发现 **0** 条需要人工复核。
 - 口径：`time_log2 >= 变体密钥位数` 视为没有密钥搜索收益；`data_log2 > 分组位数` 视为超过全码本；轮数/概率只做区间检查。
 
 本轮未发现算术不一致；`--attack` 可把任一记录转成成本估算。

@@ -586,16 +586,16 @@ LITERATURE_BEST_KNOWN: Dict[int, List[Dict[str, Any]]] = {
     ],
     9: [
         {
-            "name": "MITM", "variant": "AES-256",
+            "name": "MITM (DS-MitM 5-round distinguisher + 4 recovery rounds)", "variant": "AES-256",
             "data_log2": 120.0, "time_log2": 203.0, "memory_log2": 203.0,
-            "time_units": "encryptions / blocks", "source": "Derbez-Fouque-Jean, EUROCRYPT 2013",
-            "boundary": "9/14 rounds; not practical",
+            "time_units": "encryptions / blocks", "source": "Derbez-Fouque-Jean, EUROCRYPT 2013 (ePrint 2012/477)",
+            "boundary": "9/14 rounds single-key; not practical",
         },
         {
-            "name": "MITM", "variant": "AES-192",
+            "name": "MITM + key-dependent sieve", "variant": "AES-192",
             "data_log2": 121.0, "time_log2": 187.5, "memory_log2": 185.0,
-            "time_units": "encryptions / blocks", "source": "Li-Jia-Wang, FSE 2014",
-            "boundary": "9/12 rounds; not practical",
+            "time_units": "encryptions / blocks", "source": "Li-Jia-Wang, FSE 2014 (DOI 10.1007/978-3-662-46706-0_7)",
+            "boundary": "9/12 rounds; start-from-round-3 variant 2^117 data / 2^182.4 time / 2^181 memory; streaming weak-key attacks cut memory by 2^8 (AES-192) / 2^32 (AES-256); not practical",
         },
     ],
     10: [
@@ -604,6 +604,12 @@ LITERATURE_BEST_KNOWN: Dict[int, List[Dict[str, Any]]] = {
             "data_log2": 88.0, "time_log2": 126.18, "memory_log2": 8.0,
             "time_units": "encryptions / blocks", "source": "Bogdanov-Khovratovich-Rechberger, ePrint 2011/449",
             "boundary": "full 10/10 rounds; marginal speed-up over 2^128 brute force; not practical",
+        },
+        {
+            "name": "MITM (6-round distinguisher + 4 recovery rounds)", "variant": "AES-256",
+            "data_log2": 105.0, "time_log2": 253.2, "memory_log2": 189.0,
+            "time_units": "10-round AES-256 encryptions; memory in bytes", "source": "Lu-Zhou, Designs Codes and Cryptography 92:957-973 (2024)",
+            "boundary": "10/14 rounds single-key; data 2^105 CP, memory 2^189 bytes, time 2^253.2; earlier Li-Jin 2016 needed data 2^111, memory ~2^217.4 bytes, time 2^253; not practical",
         },
     ],
     12: [
@@ -651,7 +657,9 @@ def plan(rounds: int = 4, variant: str = "AES-128") -> Dict[str, Any]:
             "latest_literature_note": (
                 "Polytopic Sieving (ePrint 2026/1865) lowers data to 3-4 chosen plaintexts "
                 "at 2^34-2^40 time; the platform's Square attack remains the practical-time "
-                "baseline (768 CP, 2^21.6 balance checks). Neither is a full AES break."
+                "baseline (768 CP, 2^21.6 balance checks). For 9-10 round black-box benchmarks "
+                "see `aes_attack(mode='plan', rounds=9/10)` and the 10-round single-bit fault DFA "
+                "(mode='fault', explicit fault model only). Neither is a black-box full AES break."
             ),
         }
     return {

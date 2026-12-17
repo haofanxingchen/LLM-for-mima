@@ -19,8 +19,8 @@ db:   D:\毕设相关\symagent\data\symagent.sqlite3
 
 ciphers        43
 standards      45
-papers         328（2026-12 新增 21 篇 2023–2026 AES 最新文献；2024+ 132；教材/综述/教程 10；I 5 / J 10；6 组重复论文已用 aliases 合并）
-attacks        209（163 verified；AES 28 条；新增 2026 最新文献景观与 AES 平台复现记录；distinguisher_rounds 126；balanced_bits 23；access_model 209/209）
+papers         334（2026-12 新增 2024–2026 AES 最新文献 + 9–10 轮/DFA 文献；2024+ 132；教材/综述/教程 10；I 5 / J 10；6 组重复论文已用 aliases 合并）
+attacks        212（166 verified；AES 31 条/28 verified；新增 2026 最新文献景观、9–10 轮 MITM 与 AES 平台复现记录；支持 4–14 轮文献成本规划；access_model 212/212）
 code_templates 56
 method_cards   26（A–K 每类 ≥2）
 test_vectors   123（AES 增补 FIPS-197 C.2/C.3）
@@ -31,14 +31,14 @@ verified vectors 123
 backends: 6/17 available, 6 implemented
 validate: 0 errors, 0 warnings
 db-audit: integrity=ok fts=787/787 dup_titles=0 indexes=25/25
-evidence: 104（含 AES 实验 bundle、reproduction_check、claim_contract_check）
-memory: 125 active / 0 retired（result/lesson/decision；含 #124/#125 AES integral 结果、恢复密钥与模型边界）
-experiments: 125（43 vector-verify baseline + 82 结构模型/复现/计划实验；含 AES 4 轮 Square 实验 #124 与重放 #125；每个实验均有 runs/results；43/43 算法有非 baseline 实验）
+evidence: 108（含 AES 实验 bundle、reproduction_check、claim_contract_check）
+memory: 127 active / 0 retired（result/lesson/decision；含 #124/#125 AES integral、#126/#127 AES 10 轮 fault-model DFA 恢复密钥与模型边界）
+experiments: 127（43 vector-verify baseline + 84 结构模型/复现/计划实验；含 AES 4 轮 Square 实验 #124/重放 #125、AES 10 轮 fault-model DFA 实验 #126/重放 #127；每个实验均有 runs/results；43/43 算法有非 baseline 实验）
 plans: 10/10 done（CLEFIA/Camellia/Gimli/TEA + ALZETTE/SHA3/XOODOO/AES/ASCON/CHAM linear 计划全部完成）
-platform: analysis 43/43（结构 43 + 经验 0）；attack-cost 已接；记录一致性 209/209 无算术异常；75 个 agent 工具；10 类声明契约（含 AES reduced-round `integral-key-recovery`）；沙箱/异步计算/多角色隔离/活记忆/PDF 全文/知识卡审批/pinned oracle/checkpoints/模型网关容错/过程技能包（7 套）/统一上下文文件系统/会话归档记忆抽取/ AES 3 轮积分区分器（AES-128/192/256）+ 4 轮 AES-128 Square 密钥恢复 + `aes-attack --mode plan` 最新文献景观已接入
-agent-runtime: `sandbox.py` + `async_compute.py` + `roles.py` + `live_memory.py` + `library.py` + `oracle.py` + `checkpoints.py` + `agent/llm.py` + `skills.py` + `context_fs.py` + `session_memory.py` + `analysis/aes_integral.py` + `ciphers/aes.py`（reduced-round 纯 Python 模型）；CLI `live-memory/compute-job/library/challenge/checkpoint/skills/context-fs/agent-commit/aes-attack`；Web API `/api/live-memory`、`/api/library/*`、`/api/challenges/*`、`/api/compute-jobs*`、`/api/context/*`、`/api/skills*`、`/api/agent-sessions/<id>/commit`；便携体检 `scripts/verify_portable_env.py`
+platform: analysis 43/43（结构 43 + 经验 0）；attack-cost 已接；记录一致性 212/212 无算术异常；75 个 agent 工具；11 类声明契约（含 AES reduced-round `integral-key-recovery` 与 fault-model 10 轮 `fault-key-recovery`）；沙箱/异步计算/多角色隔离/活记忆/PDF 全文/知识卡审批/pinned oracle/checkpoints/模型网关容错/过程技能包（7 套）/统一上下文文件系统/会话归档记忆抽取/ AES 3 轮积分区分器（AES-128/192/256）+ 4 轮 AES-128 Square + 10 轮 fault-model DFA + `aes-attack --mode plan` 4–14 轮文献景观已接入
+agent-runtime: `sandbox.py` + `async_compute.py` + `roles.py` + `live_memory.py` + `library.py` + `oracle.py` + `checkpoints.py` + `agent/llm.py` + `skills.py` + `context_fs.py` + `session_memory.py` + `analysis/aes_integral.py` + `analysis/aes_fault.py` + `ciphers/aes.py`（reduced-round 纯 Python AES-128/192/256 模型）；CLI `live-memory/compute-job/library/challenge/checkpoint/skills/context-fs/agent-commit/aes-attack`；Web API `/api/live-memory`、`/api/library/*`、`/api/challenges/*`、`/api/compute-jobs*`、`/api/context/*`、`/api/skills*`、`/api/agent-sessions/<id>/commit`；便携体检 `scripts/verify_portable_env.py`（AES Square + 10 轮 DFA 冒烟）
 gap flags: reduced_round_boundary 43（唯一剩余 flag，属模型边界而非能力缺失；method_gap/baseline_only/platform_behind_benchmark 均为 0）
-scorecard: 91.86/100（KB / 证据 / 广度 / LLM 核心；广度含 baseline；契约 fail=0；概率字段 75/79，2024–2026 新文献中 boomerang/truncated-differential 行未给出单一特征概率，未编造）
+scorecard: 91.93/100（KB / 证据 / 广度 / LLM 核心；广度含 baseline；契约 fail=0；概率字段 75/79，2024–2026 新文献中 boomerang/truncated-differential 行未给出单一特征概率，未编造）
 agent-eval: all 13/13（offline 8/8 + live 4/4 + blind 1/1；DeepSeek deepseek-chat，2026-12-11）
 agent-ablation: 10 任务 × 3 次：baseline 22/30、dump 21/30、pack 27/30、pack+memory 27/30、pack+memory+contract 30/30
 agent-eval blind: 1/1 pass（5.5k tokens，仅游戏工具）
@@ -204,6 +204,15 @@ symagent kb-candidates --reject <id> --reason "..."
 - **关键结论**：IET 2025 证明 5 轮及以上无经典积分区分器；5 轮最佳 CP 密钥恢复为 Bar-On et al. mixture differential（2^21.5）；6 轮最佳为 Square+partial sums+FFT（2^33 CP / 2^46.4 additions, EUROCRYPT 2024）；7 轮 AES-128 DS-MitM 最新 cross-ratio（data 2^97, online 2^92.4 enc, mem 2^92, ePrint 2026/1549）；4 轮低数据 Polytopic Sieving（3 CP / 2^40 time, ePrint 2026/1865）；AES-192/256 low-data impossible polytopic（7 轮 AES-192 2^16 CP / 2^176 / 2^152.39；8 轮 AES-256 2^24 CP / 2^232 / 2^241.04，ePrint 2026/1963）；Nasr–Carlini 7 轮 Möbius bridge 预印本（2^105 CP, time 2^89.3–91.4）非同行评审、完整攻击未运行，KB 中标 verified=false。
 - **AES-192/256 reduced-round 纯 Python 参考模型**：`ciphers/aes.py` 扩展为通用 `expand_key`/`encrypt_block`/`decrypt_block`/`AesReducedCipher`（Nk=4/6/8，full rounds 10/12/14，含 AES-256 额外 SubWord）；完整轮与 FIPS-197 C.1/C.2/C.3 一致，任意 reduced-round roundtrip 通过；`aes_integral.distinguish` 支持 `variant=AES-128/192/256`（3 完整轮积分性质对三种变体均验证通过）；4 轮 Square 密钥恢复仍严格限制 AES-128（AES-192/256 无法从 4 轮末轮密钥直接反推主密钥）。
 - **最新文献景观规划**：`aes_integral.plan(rounds, variant)` 增加 4–14 轮 `literature_best_known`（数据/时间/内存/时间单位/来源/边界），CLI `aes-attack --mode plan --rounds N [--variant ...]` 与 agent `aes_attack(mode="plan")` 可查询；所有文献值标注非本地复现，完整 AES-128 仍未被实用破解。
+
+### 3.1.6 2026-12-17 9–10 轮攻关（黑盒成本模型 + 10 轮故障模型 DFA）
+
+- **黑盒 9–10 轮**：新增 `kb/literature/aes-high-round.yaml`、`kb/benchmarks/aes-high-round.yaml`（Li–Jia–Wang FSE 2014 9 轮 AES-192 `2^121/187.5/185`；Derbez et al. 9 轮 AES-256 `2^120/203/203`；Lu–Zhou DCC 2024 10 轮 AES-256 MITM `2^105/253.2/189`；Piret–Quisquater/Giraud–Thillard DFA 背景、ePrint 2025/2213 等）。`aes-attack --mode plan --rounds 9/10` 可见；均为文献成本规划，不声称本地复现。
+- **全 10 轮结构下界**：`analysis/aes_active.py` 的 CP-SAT 模型支持 10 轮；30s 内找到满足 wide-trail 约束的 55 活跃 S 盒候选轨迹（status=feasible, verified=true；与文献已证明的 10 轮下界 55 一致，30s 内未完成最优性证明）；`symagent search --cipher aes --method differential --rounds 10 --engine cpsat-active`。
+- **10 轮故障模型 DFA（真实密钥恢复，但仅故障模型）**：新增 `src/symagent/analysis/aes_fault.py`：单比特故障注入第 10 轮 SubBytes 输入（第 9 轮 AddRoundKey 之后），默认每字节 5 次（共 80 个故障密文），恢复 16 字节末轮密钥并反向 AES-128 密钥编排得到主密钥；`verify_fault_attack` 独立复核 re-encryption/密钥编排/故障重放。约 0.02–0.03s 完成；**明确不是标准黑盒 AES 破解**。
+- **契约与证据链**：第 11 类契约 `fault-key-recovery` 强制 `model_boundary` 说明故障模型并拦截“标准黑盒 AES 破解”越界声明；`pipeline.run_aes_fault_experiment` 写实验/runs/results/报告/证据/重放复现；CLI `aes-attack --mode fault --rounds 10 [--record]`、agent `aes_attack(mode="fault")`；`verify_portable_env.py` 增加 10 轮 DFA 冒烟检查。
+- **实际库记录**：实验 #126 `aes-fault-analysis-20261217t105412`（10/10 轮，80 故障密文，recovered/verified，恢复主密钥 `390c8c7d7247342cd8100f2f6f770d65`、末轮密钥 `a7527ec805a3a746434d80dafa2632b9`）；重放实验 #127 的 `reproduction_check` 通过；专用契约 `fault-key-recovery` 检查 pass（0 error / 0 warning），证据 #108；`memory-sync` 已写入 2 条 fault-analysis 结果记忆。
+- **文档**：`docs/aes-9-10-rounds.md` 汇总黑盒 9–10 轮成本、10 轮 wide-trail 下界、DFA 模型/实测/边界，以及条件线性、不可能多面体、相关密钥、DNN/white-box 等其他方向的评估与未采用原因。
 
 ### 3.2 参考算法实现
 

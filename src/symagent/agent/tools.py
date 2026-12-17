@@ -344,6 +344,7 @@ TOOL_SCHEMAS: List[Dict[str, Any]] = [
                     "engine": {"type": "string", "default": "auto"},
                     "sets": {"type": "integer", "default": 3},
                     "active_byte": {"type": "integer", "default": 0},
+                    "faults_per_byte": {"type": "integer", "default": 5},
                     "seed": {"type": "integer", "default": 0},
                 },
                 "required": ["cipher", "max_rounds"],
@@ -1056,15 +1057,16 @@ TOOL_SCHEMAS: List[Dict[str, Any]] = [
         "type": "function",
         "function": {
             "name": "aes_attack",
-            "description": "Run the built-in 4-round AES-128 Square/integral key-recovery attack (recovers the 16-byte last-round key and the AES-128 master key) or the 3-full-round integral distinguisher; NOT an attack on full 10-round AES. Use record=true to store experiment/report/evidence.",
+            "description": "AES attacks: mode=attack runs 4-round AES-128 Square integral key recovery; mode=distinguish checks the 3-full-round integral distinguisher (AES-128/192/256); mode=plan returns the 4-14 round literature landscape; mode=fault runs full 10-round AES-128 key recovery ONLY under an explicit single-bit fault-injection model at the final-round input (NOT a black-box break). Use record=true to store experiment/report/evidence, and faults_per_byte for fault mode.",
             "parameters": {
                 "type": "object",
                 "properties": {
-                    "mode": {"type": "string", "enum": ["attack", "distinguish", "plan"], "default": "attack"},
+                    "mode": {"type": "string", "enum": ["attack", "distinguish", "plan", "fault"], "default": "attack"},
                     "variant": {"type": "string", "enum": ["AES-128", "AES-192", "AES-256"], "default": "AES-128"},
-                    "rounds": {"type": "integer", "default": 4, "description": "attack: 4; distinguish: e.g. 3; plan: any"},
+                    "rounds": {"type": "integer", "description": "attack: 4; distinguish: 3; fault: 10; plan: any (defaults depend on mode)"},
                     "sets": {"type": "integer", "default": 3, "description": "number of 256-text integral sets"},
                     "active_byte": {"type": "integer", "default": 0},
+                    "faults_per_byte": {"type": "integer", "default": 5, "description": "fault mode: single-bit faults per byte position"},
                     "seed": {"type": "integer", "default": 0},
                     "key": {"type": "string", "description": "optional fixed 16-byte key hex"},
                     "trials": {"type": "integer", "default": 3},
@@ -1329,7 +1331,7 @@ def execute_tool(name: str, arguments: Dict[str, Any], ctx: ToolContext) -> Dict
         return {"ok": True, "result": result}
     if name == "run_experiment":
         extra: Dict[str, Any] = {}
-        for key in ("sets", "active_byte", "seed"):
+        for key in ("sets", "active_byte", "faults_per_byte", "seed"):
             if key in arguments and arguments.get(key) is not None:
                 extra[key] = int(arguments[key])
         exp = pipeline.run_experiment(
@@ -1763,11 +1765,13 @@ def execute_tool(name: str, arguments: Dict[str, Any], ctx: ToolContext) -> Dict
         )
         return {"ok": bool(result.get("ok")), "result": result}
     if name == "aes_attack":
-        from ..analysis import aes_integral
+        from ..analysis import aes_fault, aes_integral
 
         mode = str(arguments.get("mode") or "attack").lower()
         variant = str(arguments.get("variant") or "AES-128")
-        rounds = int(arguments.get("rounds", 4))
+        default_rounds = 10 if mode == "fault" else 3 if mode == "distinguish" else 4
+        rounds_arg = arguments.get("rounds")
+        rounds = default_rounds if rounds_arg is None else int(rounds_arg)
         seed = int(arguments.get("seed", 0))
         active_byte = int(arguments.get("active_byte", 0))
         key_hex = arguments.get("key")
@@ -1785,14 +1789,41 @@ def execute_tool(name: str, arguments: Dict[str, Any], ctx: ToolContext) -> Dict
             except Exception as exc:
                 return {"ok": False, "result": str(exc)}
             return {"ok": result.get("error") is None, "result": result}
-        if mode != "attack":
+        if mode not in ("attack", "fault"):
             return {"ok": False, "result": f"unknown aes_attack mode: {mode}"}
         if variant.upper().replace("_", "-") not in ("AES-128", "AES128"):
             return {
                 "ok": False,
-                "result": "AES Square key recovery currently supports AES-128 only; "
+                "result": "AES Square/fault key recovery currently supports AES-128 only; "
                           "use mode='distinguish' for AES-192/256",
             }
+        if mode == "fault":
+            faults_per_byte = int(arguments.get("faults_per_byte", 5) or 5)
+            try:
+                if arguments.get("record"):
+                    exp = pipeline.run_aes_fault_experiment(
+                        ctx.conn, rounds=rounds, faults_per_byte=faults_per_byte,
+                        seed=seed, key_hex=key_hex,
+                    )
+                    best = exp.get("best_result") or {}
+                    return {
+                        "ok": bool(best.get("verified")),
+                        "result": {
+                            "experiment_id": exp.get("id"),
+                            "slug": exp.get("slug"),
+                            "status": exp.get("status"),
+                            "report_path": exp.get("report_path"),
+                            "benchmark_comparison": exp.get("benchmark_comparison"),
+                            "best_result": best,
+                        },
+                    }
+                result = aes_fault.fault_attack(
+                    rounds=rounds, faults_per_byte=faults_per_byte,
+                    key_hex=key_hex, seed=seed,
+                )
+            except Exception as exc:
+                return {"ok": False, "result": str(exc)}
+            return {"ok": bool(result.get("verified")), "result": result}
         try:
             if arguments.get("record"):
                 exp = pipeline.run_aes_attack_experiment(

@@ -221,6 +221,63 @@ def aes_attack_markdown(experiment: Dict[str, Any], result: Dict[str, Any],
     return "\n".join(lines) + "\n"
 
 
+def aes_fault_markdown(experiment: Dict[str, Any], result: Dict[str, Any],
+                       events: Optional[List[Dict[str, Any]]] = None) -> str:
+    lines: List[str] = [
+        f"# 实验报告：{experiment.get('name') or experiment.get('slug')}",
+        "",
+        "## 1. 基本信息",
+        "",
+        "| 字段 | 值 |",
+        "| --- | --- |",
+    ]
+    for key in ("slug", "cipher_slug", "variant", "method", "objective", "target_rounds",
+                "status", "started_at", "finished_at"):
+        lines.append(f"| {key} | {_fmt(experiment.get(key))} |")
+    try:
+        config = json.loads(experiment.get("config_json") or "{}")
+    except (TypeError, ValueError):
+        config = {}
+    lines.append(f"| engine | {_fmt(config.get('engine', 'single-bit-dfa'))} |")
+    lines.append(f"| faults_per_byte | {_fmt(config.get('faults_per_byte'))} |")
+    lines.append(f"| seed | {_fmt(config.get('seed'))} |")
+    lines.append("")
+    lines.append("## 2. 攻击结果")
+    lines.append("")
+    lines.append(f"- 状态：**{result.get('status')}**（verified={result.get('verified')}）")
+    lines.append(f"- 轮数：{result.get('rounds')}/{result.get('total_rounds')} 轮")
+    lines.append(f"- 故障密文数：{result.get('faults_total')}（每字节位置 {result.get('faults_per_byte')} 次单比特故障）")
+    lines.append(f"- 恢复主密钥：`{result.get('recovered_key_hex')}`")
+    lines.append(f"- 恢复末轮密钥：`{result.get('last_round_key_hex')}`")
+    lines.append(f"- 独立复核：`{json.dumps(result.get('verification'), ensure_ascii=False)}`")
+    if result.get("error"):
+        lines.append(f"- 错误：{result.get('error')}")
+    lines.append("")
+    lines.append("## 3. 故障模型与边界")
+    lines.append("")
+    lines.append(f"- 故障模型：{result.get('fault_model')}")
+    lines.append(f"- 边界：{result.get('model_boundary')}")
+    lines.append("- 结论：只在**单比特末轮输入故障注入模型**下恢复了完整 10 轮 AES-128 主密钥；"
+                 "不是标准黑盒 AES 破解，无故障访问时 AES-128 仍安全。")
+    lines.append("")
+    if experiment.get("benchmark_comparison"):
+        bc = experiment["benchmark_comparison"]
+        lines.append("## 4. 与基准库对比")
+        lines.append("")
+        lines.append(f"- 已知最佳轮数：{_fmt(bc.get('best_known_rounds'))}")
+        lines.append(f"- 本次轮数：{_fmt(bc.get('ours_rounds'))}")
+        lines.append(f"- 结论：{bc.get('verdict')}")
+        lines.append(f"- 说明：{bc.get('note')}")
+        lines.append("")
+    if events:
+        lines.append("## 5. 事件日志")
+        lines.append("")
+        for ev in events:
+            lines.append(f"- `{ev.get('created_at')}` **{ev.get('role')}**：{ev.get('message')}")
+        lines.append("")
+    return "\n".join(lines) + "\n"
+
+
 def summary_markdown(rows: List[Dict[str, Any]], generated_at: str = "") -> str:
     lines = ["# 实验最佳结果汇总", ""]
     if generated_at:

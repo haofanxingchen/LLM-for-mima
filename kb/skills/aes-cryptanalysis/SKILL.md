@@ -29,6 +29,10 @@ Use `aes_attack(mode="attack", rounds=4, sets=3)` (or CLI `symagent aes-attack -
 - `aes_attack(mode="distinguish", rounds=3)` checks the classic 3-full-round integral property: 1 active input byte -> all 16 output bytes balanced.
 - For rounds 1..3 with the standard final round, the byte-wise balance filter is degenerate (wrong key guesses can also pass); do not present that as a key-recovery attack.
 
+## Step 3.5: 10-round fault-model key recovery (restricted model only)
+- `aes_attack(mode="fault", rounds=10, faults_per_byte=5)` / `symagent aes-attack --mode fault --rounds 10` runs a **single-bit fault DFA** at the input to the final round SubBytes layer: 80 faulty ciphertexts recover the full 10-round AES-128 last-round key and master key, verified by re-encryption, key-schedule consistency and fault replay.
+- This is a **fault-injection model result**, NOT a black-box break of standard AES-128. Always state the fault model, injection location, and that no-fault black-box AES-128 remains unbroken. Do not let `fault-model` results be recorded as generic black-box key-recovery without an explicit boundary.
+
 ## Step 4: beyond 4 rounds (latest literature, checked 2026-12)
 - **Do not chase a 5-round classical integral distinguisher**: IET Information Security 2025 (Zeng-Tian) proves no integral distinguisher exists for 5-round AES and higher under independent round keys; the 4-round bound is tight.
 - 5+ rounds need other models: low-data Polytopic Sieving (ePrint 2026/1865: 4-round 3 CP at 2^40 time; 5-round 10 CP at 2^61.7-2^62 time), mixture differential (5-round 2^21.5 data/time/memory baseline, Bar-On et al. CRYPTO 2018; 6-round AES-128 2^22.88 data / 2^70.74 time, DCC 2026), partial sums + FFT (6-round 2^33 CP / 2^46.4 additions, EUROCRYPT 2024), boomerang (6-round 2^57 data / 2^61 time / 2^33 memory, ePrint 2024/977), DS-MitM + cross-ratio (7-round AES-128 online 2^92.4 enc, data 2^97, memory 2^92, ePrint 2026/1549).
@@ -36,5 +40,6 @@ Use `aes_attack(mode="attack", rounds=4, sets=3)` (or CLI `symagent aes-attack -
 - 7-round secret-key distinguishers (ePrint 2026/1039 data 2^125.6; ePrint 2026/980 data/time/memory 2^126.2) are **distinguishers, not key recovery**; the Nasr-Carlini Mobius-bridge report (2026-07-28, preprint, not peer-reviewed) claims 7-round AES-128 time 2^89.3-2^91.4 but still requires 2^105 CP and has not been peer-reviewed—treat as unverified.
 - Implementation-specific results (DNN-based AES ePrint 2026/1919, neural realizations ePrint 2026/734, white-box WBSLT ePrint 2026/2729) do NOT threaten standard Boolean AES; keep them out of standard AES claims.
 - Use `aes_attack(mode="plan", rounds=N)` to inspect the latest literature landscape and boundary; distinguish `literature_best_known` from platform-reproduced results.
+- 9–10 round black-box benchmarks: `aes_attack(mode="plan", rounds=9/10)` shows 9-round AES-192/256 MITM (2^121/187.5/185; 2^120/203/203) and 10-round AES-256 MITM (Lu-Zhou DCC 2024: 2^105 data / 2^189 memory / 2^253.2 time) plus 10-round AES-128 biclique (2^126.18 time, full round but only marginal over brute force). These are literature cost plans only, not locally reproduced.
 - Check `get_research_context(cipher="aes", method="integral")` and KB benchmark records before claiming novelty; `eprint-2026-1563` records a 4-round conditional linear key-recovery result (time/data 2^115.28, memory 2^61).
 - When recording claims, run `check_claim_contract`, attach evidence, and keep failures/negative results with exact parameters.

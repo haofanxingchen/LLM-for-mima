@@ -1,13 +1,13 @@
 # SymAgent 研究就绪度评分卡
 
-> 生成时间：2026-12-17T18:33:34。这是平台工程就绪度，不是密码安全性或攻击能力指标。
+> 生成时间：2026-12-17T18:54:41。这是平台工程就绪度，不是密码安全性或攻击能力指标。
 
-## 总分：91.86 / 100
+## 总分：91.93 / 100
 
 | 维度 | 权重 | 分数 |
 | --- | ---: | ---: |
 | kb | 40% | 99.16 |
-| evidence | 30% | 82.32 |
+| evidence | 30% | 82.56 |
 | breadth | 20% | 100.0 |
 | autonomy | 10% | 75.0 |
 
@@ -17,8 +17,8 @@
 | --- | ---: |
 | 算法 | 43 |
 | 标准 | 45 |
-| 文献 | 328 |
-| 攻击记录 | 209 |
+| 文献 | 334 |
+| 攻击记录 | 212 |
 | 测试向量 | 123 |
 | 有标准的算法 | 43 |
 | 有已核验攻击的算法 | 43 |
@@ -30,14 +30,14 @@
 
 | 指标 | 值 |
 | --- | ---: |
-| 实验总数 | 125 |
-| completed | 82 |
+| 实验总数 | 127 |
+| completed | 84 |
 | baseline completed（vector/component） | 43 |
-| 有 experiment_bundle | 82 |
-| 有独立复核 | 82 |
-| 有复现检查 | 15 |
-| 复现通过 | 14 |
-| 契约 pass/warn | 82 |
+| 有 experiment_bundle | 84 |
+| 有独立复核 | 84 |
+| 有复现检查 | 16 |
+| 复现通过 | 15 |
+| 契约 pass/warn | 84 |
 | 契约 fail | 0 |
 | novelty 扫描 | 1 |
 | LLM 审稿 | 0 |
@@ -61,8 +61,8 @@
 | --- | ---: |
 | bundle_coverage | 100.0 |
 | verification_coverage | 100.0 |
-| reproduction_coverage | 18.29 |
-| reproduction_ok | 93.33 |
+| reproduction_coverage | 19.05 |
+| reproduction_ok | 93.75 |
 | contract_pass | 100.0 |
 
 ### breadth_parts

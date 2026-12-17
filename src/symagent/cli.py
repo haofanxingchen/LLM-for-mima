@@ -1834,16 +1834,18 @@ def _print_search(result: Dict[str, Any]) -> None:
 
 
 def cmd_aes_attack(args: argparse.Namespace) -> int:
-    from .analysis import aes_integral
+    from .analysis import aes_fault, aes_integral
 
     mode = getattr(args, "mode", "attack") or "attack"
     variant = getattr(args, "variant", "AES-128") or "AES-128"
+    rounds_arg = getattr(args, "rounds", None)
+    rounds = (10 if mode == "fault" else 3 if mode == "distinguish" else 4) if rounds_arg is None else int(rounds_arg)
     if mode == "plan":
-        result = aes_integral.plan(args.rounds, variant=variant)
+        result = aes_integral.plan(rounds, variant=variant)
         if args.json:
             print(json.dumps(result, ensure_ascii=False, indent=2))
         else:
-            print(f"AES plan: variant={variant} rounds={args.rounds} status={result.get('status')}")
+            print(f"AES plan: variant={variant} rounds={rounds} status={result.get('status')}")
             print(result.get("model_boundary"))
             for item in result.get("literature_best_known") or []:
                 print(f"- [{item.get('variant', variant)}] {item.get('name')}: "
@@ -1855,7 +1857,7 @@ def cmd_aes_attack(args: argparse.Namespace) -> int:
     if mode == "distinguish":
         try:
             result = aes_integral.distinguish(
-                args.rounds, trials=args.trials, active_byte=args.active_byte,
+                rounds, trials=args.trials, active_byte=args.active_byte,
                 seed=args.seed, key_hex=args.key,
                 full_rounds=not bool(args.no_final_mixcolumns),
                 variant=variant,
@@ -1871,13 +1873,50 @@ def cmd_aes_attack(args: argparse.Namespace) -> int:
             print(result.get("model_boundary"))
         return 0 if result.get("verified") or result.get("status") == "partial_balance" else 2
     if variant not in ("AES-128", "AES128", "aes-128"):
-        print("AES Square key recovery currently supports AES-128 only; use --mode distinguish for AES-192/256")
+        print("AES Square/fault key recovery currently supports AES-128 only; use --mode distinguish for AES-192/256")
         return 2
+    if mode == "fault":
+        faults_per_byte = int(getattr(args, "faults_per_byte", 5) or 5)
+        if args.record:
+            conn = _conn()
+            try:
+                exp = pipeline.run_aes_fault_experiment(
+                    conn, rounds=rounds, faults_per_byte=faults_per_byte,
+                    seed=args.seed, key_hex=args.key,
+                )
+            except Exception as exc:
+                print(f"AES fault attack failed: {exc}")
+                return 2
+            result = exp.get("best_result") or {}
+            if args.json:
+                print(json.dumps({"experiment": {
+                    "id": exp.get("id"), "slug": exp.get("slug"), "status": exp.get("status"),
+                    "report_path": exp.get("report_path"),
+                    "benchmark_comparison": exp.get("benchmark_comparison"),
+                }, "result": result}, ensure_ascii=False, indent=2))
+            else:
+                print(f"实验 #{exp.get('id')} {exp.get('slug')} 状态={exp.get('status')}")
+                print(f"报告: {exp.get('report_path')}")
+                print(aes_fault.to_markdown(result))
+            return 0 if result.get("verified") else 2
+        try:
+            result = aes_fault.fault_attack(
+                rounds=rounds, faults_per_byte=faults_per_byte,
+                key_hex=args.key, seed=args.seed,
+            )
+        except Exception as exc:
+            print(f"AES fault attack failed: {exc}")
+            return 2
+        if args.json:
+            print(json.dumps(result, ensure_ascii=False, indent=2))
+        else:
+            print(aes_fault.to_markdown(result))
+        return 0 if result.get("verified") else 2
     if args.record:
         conn = _conn()
         try:
             exp = pipeline.run_aes_attack_experiment(
-                conn, rounds=args.rounds, sets=args.sets,
+                conn, rounds=rounds, sets=args.sets,
                 active_byte=args.active_byte, seed=args.seed, key_hex=args.key,
             )
         except Exception as exc:
@@ -1897,7 +1936,7 @@ def cmd_aes_attack(args: argparse.Namespace) -> int:
         return 0 if result.get("verified") else 2
     try:
         result = aes_integral.square_attack(
-            args.rounds, sets=args.sets, active_byte=args.active_byte,
+            rounds, sets=args.sets, active_byte=args.active_byte,
             key_hex=args.key, seed=args.seed,
         )
     except Exception as exc:
@@ -3511,11 +3550,15 @@ def build_parser() -> argparse.ArgumentParser:
     s.add_argument("--json", action="store_true")
     s.set_defaults(func=cmd_search)
 
-    aa = sub.add_parser("aes-attack", help="AES Square 积分攻击/区分器/最新文献规划（4 轮密钥恢复限 AES-128）")
-    aa.add_argument("--mode", choices=["attack", "distinguish", "plan"], default="attack")
+    aa = sub.add_parser("aes-attack", help="AES 攻击/区分器/10 轮故障模型 DFA/最新文献规划")
+    aa.add_argument("--mode", choices=["attack", "distinguish", "plan", "fault"], default="attack",
+                    help="attack=4轮Square；distinguish=积分区分器；plan=文献景观；fault=10轮故障模型DFA")
     aa.add_argument("--variant", choices=["AES-128", "AES-192", "AES-256"], default="AES-128",
-                    help="AES 变体（distinguish 支持全部；attack 仅 AES-128；plan 可查文献景观）")
-    aa.add_argument("--rounds", type=int, default=4, help="attack 仅支持 4；distinguish 经典值为 3；plan 可给任意轮数")
+                    help="AES 变体（distinguish 支持全部；attack/fault 仅 AES-128；plan 可查文献景观）")
+    aa.add_argument("--rounds", type=int, default=None,
+                    help="attack=4；distinguish=3；plan 任意；fault=10（缺省按模式自动选择）")
+    aa.add_argument("--faults-per-byte", type=int, default=5,
+                    help="fault 模式：每个字节位置注入的单比特故障数（默认 5，共 80 个故障密文）")
     aa.add_argument("--sets", type=int, default=3, help="独立积分集数量（每个 256 个选择明文）")
     aa.add_argument("--active-byte", type=int, default=0, help="活跃输入字节位置 0..15")
     aa.add_argument("--trials", type=int, default=3, help="distinguish 模式的随机密钥/集合试验数")

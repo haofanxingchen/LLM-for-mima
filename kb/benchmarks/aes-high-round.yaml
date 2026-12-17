@@ -1,0 +1,53 @@
+# 9-10 round black-box AES benchmark records, curated 2026-12.
+# verified=true means source + metrics were checked; none are reproduced locally.
+attacks:
+  - cipher_slug: aes
+    variant: AES-192
+    attack_type: meet-in-the-middle
+    model: single-key
+    access_model: CPA
+    distinguisher_rounds: null
+    rounds_broken: 9
+    total_rounds: 12
+    time_log2: 187.5
+    data_log2: 121
+    memory_log2: 185
+    probability_log2: null
+    source_slug: li2014nine
+    year: 2014
+    verified: true
+    notes: "9-round AES-192 single-key MitM with key-dependent sieve: 2^121 CP, 2^187.5 9-round encryptions, 2^185 memory (blocks). Start-from-round-3 variant: 2^117 data, 2^182.4 time, 2^181 memory; weak-key streaming reduces memory by factor 2^8 (AES-192) / 2^32 (AES-256). Not practical and not reproduced locally."
+
+  - cipher_slug: aes
+    variant: AES-256
+    attack_type: meet-in-the-middle
+    model: single-key
+    access_model: CPA
+    distinguisher_rounds: null
+    rounds_broken: 9
+    total_rounds: 14
+    time_log2: 203
+    data_log2: 120
+    memory_log2: 203
+    probability_log2: null
+    source_slug: eprint-2012-477
+    year: 2013
+    verified: true
+    notes: "9-round AES-256 single-key DS-MitM: 2^120 CP, 2^203 time and memory (Derbez-Fouque-Jean, EUROCRYPT 2013 / ePrint 2012/477). 9/14 rounds only; not practical."
+
+  - cipher_slug: aes
+    variant: AES-256
+    attack_type: meet-in-the-middle
+    model: single-key
+    access_model: CPA
+    distinguisher_rounds: null
+    rounds_broken: 10
+    total_rounds: 14
+    time_log2: 253.2
+    data_log2: 105
+    memory_log2: 189
+    probability_log2: null
+    source_slug: lu2024aes256
+    year: 2024
+    verified: true
+    notes: "10-round AES-256 single-key MitM attack (Lu-Zhou, DCC 92:957-973, 2024): data 2^105 chosen plaintexts, memory 2^189 bytes, time 2^253.2 ten-round AES-256 encryptions. Earlier variant in this paper: 2^255 time / 2^189 memory; Li-Jin 2016 corrected memory 2^217.4 bytes. 10/14 rounds only; not practical and not reproduced locally."

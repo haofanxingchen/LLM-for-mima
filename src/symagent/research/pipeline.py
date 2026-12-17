@@ -11,7 +11,8 @@ from .. import evidence, health
 from ..db import jdump, jload, query, query_one, utcnow
 from ..analysis import present_diff
 from ..analysis.registry import run_search
-from .report import aes_attack_markdown, comparison_markdown, experiment_markdown, hull_markdown, sample_markdown
+from .report import (aes_attack_markdown, aes_fault_markdown, comparison_markdown,
+                     experiment_markdown, hull_markdown, sample_markdown)
 
 
 def _safe_slug(text: str) -> str:
@@ -112,6 +113,17 @@ def run_experiment(conn: sqlite3.Connection, cipher_slug: str, method: str = "di
                    plan_id: Optional[int] = None,
                    deadline: Optional[float] = None) -> Dict[str, Any]:
     cfg = load_config()
+    if cipher_slug.lower() == "aes" and method.lower() in ("fault-analysis", "fault", "dfa"):
+        extra = dict(config_extra or {})
+        return run_aes_fault_experiment(
+            conn,
+            rounds=int(max_rounds),
+            faults_per_byte=int(extra.get("faults_per_byte", 5)),
+            seed=int(extra.get("seed", 0)),
+            key_hex=extra.get("key_hex"),
+            plan_id=plan_id,
+            config_extra=extra,
+        )
     if cipher_slug.lower() == "aes" and method.lower() in ("integral", "key-recovery"):
         if int(max_rounds) != 4:
             raise ValueError(
@@ -516,6 +528,129 @@ def run_aes_attack_experiment(conn: sqlite3.Connection, rounds: int = 4,
     return exp_dict
 
 
+def run_aes_fault_experiment(conn: sqlite3.Connection, rounds: int = 10,
+                             faults_per_byte: int = 5, seed: int = 0,
+                             key_hex: Optional[str] = None,
+                             plan_id: Optional[int] = None,
+                             config_extra: Optional[Dict[str, Any]] = None) -> Dict[str, Any]:
+    """Run and record full 10-round AES-128 DFA under the single-bit fault model."""
+    if not 1 <= int(rounds) <= 10:
+        raise ValueError("run_aes_fault_experiment requires rounds in 1..10")
+    method_slug = "fault-analysis"
+    config: Dict[str, Any] = {
+        "rounds": int(rounds),
+        "faults_per_byte": int(faults_per_byte),
+        "seed": int(seed),
+        "engine": "single-bit-dfa",
+        "timeout": None,
+        "objective": "key-recovery",
+        "max_rounds": int(rounds),
+    }
+    if key_hex:
+        config["key_hex"] = str(key_hex)
+    config.update(config_extra or {})
+    exp = create_experiment(
+        conn, "aes", method_slug, int(rounds), objective="key-recovery",
+        name=f"AES-128 {rounds}-round single-bit fault DFA key recovery (faults/byte={faults_per_byte})",
+        config=config,
+    )
+    exp_id = int(exp["id"])
+    artifact_dir = DATA_DIR / "artifacts" / exp["slug"]
+    artifact_dir.mkdir(parents=True, exist_ok=True)
+    record_event(conn, exp_id, "planner",
+                 f"目标：AES-128 {rounds} 轮 single-bit DFA（故障注入模型；非黑盒攻击）")
+    conn.commit()
+    record_event(conn, exp_id, "executor",
+                 f"注入每字节 {faults_per_byte} 次末轮输入单比特故障并恢复末轮密钥/主密钥")
+    conn.commit()
+    from ..analysis import aes_fault
+
+    try:
+        result = aes_fault.fault_attack(
+            rounds=int(rounds), faults_per_byte=int(faults_per_byte),
+            key_hex=key_hex, seed=int(seed),
+        )
+    except Exception as exc:
+        result = {
+            "cipher": "aes", "variant": "AES-128", "method": method_slug,
+            "kind": "dfa-key-recovery", "objective": "key-recovery",
+            "rounds": int(rounds), "total_rounds": 10, "status": "error",
+            "verified": False, "error": str(exc), "message": str(exc),
+            "model_boundary": (
+                "Fault-injection model key recovery only; NOT a black-box break of standard AES."
+            ),
+        }
+    finished = utcnow()
+    artifact_path = artifact_dir / f"round-{int(rounds)}.json"
+    artifact_path.write_text(json.dumps(result, ensure_ascii=False, indent=2), encoding="utf-8")
+    status = "completed" if result.get("verified") and result.get("status") == "recovered" else "no_result"
+    best = dict(result)
+    best.setdefault("rounds", int(rounds))
+    best["attempted_rounds"] = 1
+    record_event(conn, exp_id, "evaluator",
+                 f"DFA 状态={result.get('status')} verified={result.get('verified')} "
+                 f"faults={result.get('faults_total')} rounds={rounds}/10")
+    conn.commit()
+    cur = conn.execute(
+        "INSERT INTO runs (experiment_id,round_index,status,objective_value,result_json,artifact_path,log) "
+        "VALUES (?,?,?,?,?,?,?)",
+        (
+            exp_id, int(rounds), str(result.get("status") or "error"),
+            None, jdump(result), str(artifact_path),
+            result.get("message") or result.get("error") or "",
+        ),
+    )
+    run_id = int(cur.lastrowid)
+    if result.get("verified"):
+        details = {
+            "recovered_key_hex": result.get("recovered_key_hex"),
+            "last_round_key_hex": result.get("last_round_key_hex"),
+            "fault_model": result.get("fault_model"),
+            "model_boundary": result.get("model_boundary"),
+        }
+        for metric, value, unit in (
+            ("faults_total", result.get("faults_total"), "faulty_ciphertexts"),
+            ("recovered_key_bytes", len(result.get("recovered_key_hex") or "") // 2, "bytes"),
+            ("rounds", int(rounds), "rounds"),
+        ):
+            if value is not None:
+                conn.execute(
+                    "INSERT INTO results (experiment_id,run_id,metric,value,unit,verified,details_json) "
+                    "VALUES (?,?,?,?,?,?,?)",
+                    (exp_id, run_id, metric, float(value), unit, 1, jdump(details)),
+                )
+    conn.commit()
+    benchmark = _benchmark_comparison(conn, "aes", method_slug, int(rounds))
+    exp_for_report = dict(exp)
+    exp_for_report.update({
+        "status": status, "finished_at": finished,
+        "best_result": best, "best_result_json": jdump(best),
+        "benchmark_comparison": benchmark,
+    })
+    events = [dict(r) for r in query(conn, "SELECT * FROM events WHERE experiment_id=? ORDER BY id", (exp_id,))]
+    report_dir = DATA_DIR / "reports"
+    report_dir.mkdir(parents=True, exist_ok=True)
+    report_path = report_dir / f"{exp['slug']}.md"
+    report_path.write_text(aes_fault_markdown(exp_for_report, result, events), encoding="utf-8")
+    conn.execute(
+        "UPDATE experiments SET status=?, finished_at=?, best_result_json=?, benchmark_json=?, "
+        "report_path=?, notes=? WHERE id=?",
+        (status, finished, jdump(best), jdump(benchmark), str(report_path),
+         result.get("error") or "", exp_id),
+    )
+    conn.commit()
+    row = query_one(conn, "SELECT * FROM experiments WHERE id=?", (exp_id,))
+    assert row is not None
+    exp_dict = dict(row)
+    exp_dict["best_result"] = jload(exp_dict.get("best_result_json"), {})
+    exp_dict["benchmark_comparison"] = benchmark
+    exp_dict["report_path"] = str(report_path)
+    exp_dict["runs"] = [{"round_index": int(rounds), "status": result.get("status"), "result": result}]
+    exp_dict["events"] = events
+    evidence.record_experiment_evidence(conn, exp_dict, plan_id=plan_id)
+    return exp_dict
+
+
 def run_hull_experiment(conn: sqlite3.Connection, cipher_slug: str,
                         method: str = "differential", rounds: int = 4,
                         max_trails: int = 4, timeout: float = 60.0,
@@ -878,6 +1013,16 @@ def replay_experiment(conn: sqlite3.Connection, ident: str) -> Dict[str, Any]:
             method=method,
             config_extra=common,
         )
+    if (str(original.get("cipher_slug") or "").lower() == "aes"
+            and method in ("fault-analysis", "fault", "dfa")):
+        return run_aes_fault_experiment(
+            conn,
+            rounds=rounds,
+            faults_per_byte=int(cfg.get("faults_per_byte", 5)),
+            seed=int(cfg.get("seed", 0)),
+            key_hex=cfg.get("key_hex"),
+            config_extra=common,
+        )
     return run_experiment(
         conn,
         str(original.get("cipher_slug") or "present"),
@@ -1005,7 +1150,8 @@ def _reproduction_fields(best: Dict[str, Any]) -> Dict[str, Any]:
         "rounds", "probability_log2", "active_sboxes", "log2_lower_bound",
         "gap_log2", "trail_count", "input_diff", "output_diff",
         "input_mask", "output_mask", "verified", "recovered_key_hex",
-        "last_round_key_hex", "data_log2", "time_log2",
+        "last_round_key_hex", "data_log2", "time_log2", "faults_total",
+        "faults_per_byte",
     )
     return {key: best.get(key) for key in keys if key in best}
 

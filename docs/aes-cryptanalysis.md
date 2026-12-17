@@ -3,6 +3,8 @@
 > 目标：围绕“用 SymAgent 完成 AES 的破解”这一需求，补齐平台真正能跑、能复核、能写进论文的 AES 能力，同时把**不能声称的部分**写清楚。
 >
 > **最新文献补充（2026-12-17）**：继续实现前已调研 2024–2026 最新 AES 文献，详细摘要与按轮数对比见 `docs/aes-latest-literature-2026-12.md`；本轮新增文献记录见 `kb/literature/aes-recent.yaml` 和 `kb/benchmarks/aes-recent.yaml`。要点：IET 2025 已证明 5 轮及以上无经典积分区分器；5 轮最佳 CP 密钥恢复仍是 mixture differential（约 2^21.5）；6 轮最佳为 Square+partial sums+FFT（2^33 CP / 2^46.4 additions, EUROCRYPT 2024）；7 轮 AES-128 DS-MitM 最新为 cross-ratio（2^97 data / 2^92.4 online enc / 2^92 mem, ePrint 2026/1549）；4 轮低数据新纪录为 Polytopic Sieving（3 CP / 2^40 time, ePrint 2026/1865）；AES-192/256 低数据新结果为 impossible polytopic（ePrint 2026/1963）；完整 AES 仍未被实用破解。
+>
+> **9–10 轮攻关补充**：新增 `docs/aes-9-10-rounds.md`。黑盒 9–10 轮按论文成本建模（9 轮 AES-192/256 MITM、10 轮 AES-256 MITM、10 轮 AES-128 biclique）；结构层面 10 轮 wide-trail 活跃 S 盒下界 55；**故障注入模型**下新增 `analysis/aes_fault.py`，用第 10 轮输入单比特故障 80 个故障密文端到端恢复完整 10 轮 AES-128 主密钥（独立复核；不是黑盒破解，详见该文档）。
 
 ## 1. 先说结论：完整 AES 没有被实用破解
 
@@ -21,7 +23,8 @@
 | 3 轮积分区分器 | `src/symagent/analysis/aes_integral.py` | 1 个活跃输入字节、256 个明文的集合，经 3 个完整 AES 轮后 16 个输出字节异或和均为 0（经典 Square 性质，AES-128/192/256 均适用）；跨随机密钥/基值试验并返回 `model_boundary` |
 | 4 轮 Square 积分密钥恢复 | `src/symagent/analysis/aes_integral.py` | 3 个完整轮 + 标准末轮（SubBytes/ShiftRows/AddRoundKey，无 MixColumns）：逐字节猜末轮密钥、InvSubBytes 后做平衡过滤、多集合求交；恢复 16 字节末轮密钥后反向展开 AES-128 密钥编排得到主密钥；独立 re-encryption + key-schedule 一致性复核 |
 | 注册表 / 流水线 | `analysis/registry.py`、`research/pipeline.py` | `run_search("aes", "integral"/"key-recovery", 4, ...)`；`run_experiment("aes", "integral", max_rounds=4)` 走专用实验记录；AES-192/256 仅积分区分器（`variant`）；报告/运行/结果指标/证据/重放/复现检查全部打通 |
-| CLI | `cli.py` | `symagent aes-attack --mode attack/distinguish/plan`（新增 `--variant AES-128/192/256`；plan 输出 4–14 轮最新文献景观 `literature_best_known`）；`--record` 写实验/报告/证据；`symagent search --cipher aes --method integral --rounds 4 --engine square-integral` |
+| CLI | `cli.py` | `symagent aes-attack --mode attack/distinguish/plan/fault`（`--variant AES-128/192/256`；plan 输出 4–14 轮最新文献景观 `literature_best_known`；fault 为 10 轮单比特故障模型 DFA，支持 `--faults-per-byte`）；`--record` 写实验/报告/证据；`symagent search --cipher aes --method integral --rounds 4 --engine square-integral` |
+| 10 轮故障模型 DFA | `analysis/aes_fault.py` | 单比特故障注入末轮 SubBytes 输入（第 9 轮 AddRoundKey 后）；每字节 5 次故障（共 80 个故障密文）恢复末轮密钥并用 `invert_key_schedule_128` 恢复主密钥；独立 re-encryption/密钥编排/故障重放复核；契约 `fault-key-recovery`；**不是黑盒 AES 破解**，详见 `docs/aes-9-10-rounds.md` |
 | Agent 工具与技能 | `agent/tools.py`、`kb/skills/aes-cryptanalysis/SKILL.md` | 新工具 `aes_attack`（attack/distinguish/plan，可选 record）；`run_experiment` 支持 AES integral 路由；技能包写入 FIPS 边界、4 轮攻击流程和 5+ 轮路线图 |
 | 能力矩阵 | `capabilities.py` | AES 的 `integral` 与 `key-recovery` 现在由真实引擎 `square-integral` 实现（`status=implemented`、`scope=reduced-round`），不再依赖 generic method-planner；平台缺口审计中 AES 由“无边界”变为 reduced-round 边界 |
 | 知识库 | `kb/benchmarks/aes-integral.yaml`、`kb/literature/aes-square.yaml`、`kb/ciphers/aes.yaml`、`kb/methods/method-cards.yaml` | 新增 3 轮积分区分器与 4 轮 Square 密钥恢复 2 条攻击记录（source = Daemen–Knudsen–Rijmen 1997，verified，平台复现）；补充 AES-192/AES-256 FIPS-197 Appendix C.2/C.3 向量；AES/SM4 S-box 的 `table_hex` 现在被组件检查解析并算出 DU=4、max_linear_bias=0.125、nonlinearity=112；积分方法卡补充 Square 文献与平台现状 |

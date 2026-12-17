@@ -1,13 +1,13 @@
 # 老师四子库覆盖审计（严格口径）
 
-> 生成时间：2026-12-17T18:33:40。本报告按老师任务分解的“字段/可执行性”检查，不是文献完整性证明；`partial` 表示有数据但缺核心字段。
+> 生成时间：2026-12-17T18:54:47。本报告按老师任务分解的“字段/可执行性”检查，不是文献完整性证明；`partial` 表示有数据但缺核心字段。
 
 ## 0. 结论
 
 - 算法档案：43 个；按本审计口径完整 43、部分 0、缺失 0。
-- 文献：328 条（2024+ 151 条），综述/教材/教程 10 条；方法卡 26 张。
-- 攻击记录：209 条，已核验 163 条；distinguisher_rounds=125/149，balanced_bits=23/26，access_model=209。
-- 代码模板：56 条；分析类可执行覆盖 43 个算法（结构模型 43 + 经验采样 0） / 12 类方法（boomerang, differential, differential-hull, differential-linear, hash-differential, impossible-differential, integral, key-recovery, linear, linear-hull, message-modification, sample）；参考实现/组件校验覆盖 43 个算法。
+- 文献：334 条（2024+ 154 条），综述/教材/教程 10 条；方法卡 26 张。
+- 攻击记录：212 条，已核验 166 条；distinguisher_rounds=125/149，balanced_bits=23/26，access_model=212。
+- 代码模板：56 条；分析类可执行覆盖 43 个算法（结构模型 43 + 经验采样 0） / 13 类方法（boomerang, differential, differential-hull, differential-linear, fault-analysis, hash-differential, impossible-differential, integral, key-recovery, linear, linear-hull, message-modification, sample）；参考实现/组件校验覆盖 43 个算法。
 
 **判断：四大子库的“条目骨架”已经齐全，当前短板是字段深度、方法可执行化、Hash/密钥恢复自动化，以及综述/教材类文献。**
 
@@ -15,9 +15,9 @@
 
 | 子库 | 老师要求 | 当前证据 | 状态 |
 | --- | --- | --- | --- |
-| 一：文献与方法论 | 论文/综述/教材；A–K 十一类 | 328 篇；A–K 均有条目；方法卡 26 张 | 可用（I/J 文献待补） |
+| 一：文献与方法论 | 论文/综述/教材；A–K 十一类 | 334 篇；A–K 均有条目；方法卡 26 张 | 可用（I/J 文献待补） |
 | 二：算法与组件参数 | 43 算法；轮函数/密钥编排/常数/线性层/测试向量 | 43 档案；完整 43；测试向量 123 组 | 完整 |
-| 三：最佳攻击记录 | 区分器/密钥恢复/Hash 三类；Time/Data/Memory/模型/出处 | 209 条；字段覆盖见 §3 | 部分 |
+| 三：最佳攻击记录 | 区分器/密钥恢复/Hash 三类；Time/Data/Memory/模型/出处 | 212 条；字段覆盖见 §3 | 部分 |
 | 四：自动化建模与代码 | MILP/SAT/SMT/CP；Hash 模差分；MITM；可执行 | 56 模板；分析类 43 算法（结构 43 + 经验 0） | 部分 |
 
 ## 2. 子库一：文献与方法论 A–K
@@ -30,10 +30,10 @@
 | D 回旋镖/矩形 | 7 | 3 | 2 | 可用 |
 | E 积分/可分性 | 23 | 11 | 2 | 可用 |
 | F 代数/立方/流密码 | 8 | 4 | 2 | 可用 |
-| G MitM/不变子空间/相关密钥 | 14 | 9 | 3 | 可用 |
+| G MitM/不变子空间/相关密钥 | 18 | 12 | 3 | 可用 |
 | H Hash 模差分碰撞 | 16 | 11 | 2 | 可用 |
 | I 回弹/Super-Sbox | 5 | 1 | 2 | 可用 |
-| J 原像/第二原像 | 13 | 6 | 2 | 可用 |
+| J 原像/第二原像 | 15 | 6 | 2 | 可用 |
 | K 设计理论 | 22 | 9 | 2 | 可用 |
 
 - 综述/教材/教程：**10 条**；已覆盖“论文、综述、教材”三类，下一步补 I/J 近年论文。
@@ -95,13 +95,13 @@
 
 | 字段 | 已填 | 总数 | 覆盖率 |
 | --- | ---: | ---: | ---: |
-| verified | 163 | 209 | 78.0% |
-| access_model | 209 | 209 | 100.0% |
-| time_log2 | 151 | 209 | 72.2% |
-| data_log2 | 132 | 209 | 63.2% |
-| memory_log2 | 63 | 209 | 30.1% |
-| probability_log2 | 75 | 209 | 35.9% |
-| source_slug | 209 | 209 | 100.0% |
+| verified | 166 | 212 | 78.3% |
+| access_model | 212 | 212 | 100.0% |
+| time_log2 | 154 | 212 | 72.6% |
+| data_log2 | 135 | 212 | 63.7% |
+| memory_log2 | 66 | 212 | 31.1% |
+| probability_log2 | 75 | 212 | 35.4% |
+| source_slug | 212 | 212 | 100.0% |
 | distinguisher_rounds（相关攻击） | 125 | 149 | 83.9% |
 | balanced_bits（积分相关） | 23 | 26 | 88.5% |
 
@@ -162,7 +162,7 @@
 
 - 参考实现/组件校验覆盖：aes, alzette, ascon, belt, camellia, chacha20, cham, clefia, craft, des, gift, gimli, grain-128, grain-128aead, hight, lblock, lea, led, md5, midori, photon, piccolo, present, prince, rectangle, salsa20, sha1, sha256, sha3, sha512, simon, skinny, sm3, sm4, sparx, speck, tea, trivium, twine, warp, xoodoo, xtea, zuc。
 - 分析类可执行算法：aes, alzette, ascon, belt, camellia, chacha20, cham, clefia, craft, des, gift, gimli, grain-128, grain-128aead, hight, lblock, lea, led, md5, midori, photon, piccolo, present, prince, rectangle, salsa20, sha1, sha256, sha3, sha512, simon, skinny, sm3, sm4, sparx, speck, tea, trivium, twine, warp, xoodoo, xtea, zuc。
-- 分析类已实现方法：boomerang, differential, differential-hull, differential-linear, hash-differential, impossible-differential, integral, key-recovery, linear, linear-hull, message-modification, sample。
+- 分析类已实现方法：boomerang, differential, differential-hull, differential-linear, fault-analysis, hash-differential, impossible-differential, integral, key-recovery, linear, linear-hull, message-modification, sample。
 - **关键缺口**：Hash 模差分/消息修改、自动 MitM、自动密钥恢复拼接、BCT/回旋镖、division property/monomial prediction、统一的算法的 DAG/IR 模型。
 - `analysis/spn.py` 已把 RECTANGLE/SKINNY/LED/MIDORI 收敛到统一 SPN 描述；但 AES/ARX/Feistel 仍按算法分文件，下一步应借鉴 CLAASP/OCP 的 operator/DAG 抽象，把“算法描述 → 约束模型 → 求解器 → 复核”做成通用流水线。
 

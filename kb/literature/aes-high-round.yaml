@@ -1,0 +1,89 @@
+# 9-10 round black-box AES attacks and fault-model DFA background (curated 2026-12).
+papers:
+- slug: piret2003dfa
+  title: "A Differential Fault Attack Technique against SPN Structures, with Application to the AES and Khazad"
+  authors: "Gilles Piret, Jean-Jacques Quisquater"
+  year: 2003
+  venue: "CHES 2003 / LNCS 2779"
+  category: "1.1"
+  subcategory: "J"
+  abstract: >-
+    Introduces a differential fault attack on SPN structures; with a byte fault
+    between the antepenultimate and penultimate MixColumns, AES-128 is broken with
+    two faulty ciphertexts and a practical computational effort.
+  url: "https://doi.org/10.1007/3-540-45238-6_7"
+  status: indexed
+  notes: "2026-12 curated; abstract checked. Background for SymAgent's 10-round single-bit final-round-input fault-model DFA (the platform variant uses a stronger/simpler single-bit fault placement, not the original Piret-Quisquater placement)."
+- slug: giraud2010dfa
+  title: "Piret and Quisquater's DFA on AES Revisited"
+  authors: "Christophe Giraud, Adrian Thillard"
+  year: 2010
+  venue: "ePrint 2010/440"
+  category: "1.1"
+  subcategory: "J"
+  abstract: >-
+    Revisits Piret-Quisquater DFA on AES, clarifying the candidate count and
+    showing that two (resp. three) faulty ciphertexts suffice for AES-128/192/256
+    under a byte-fault model between the last MixColumns layers.
+  url: "https://eprint.iacr.org/2010/440"
+  status: indexed
+  notes: "2026-12 curated; ePrint abstract/full-text excerpt checked."
+- slug: li2014nine
+  title: "Improved Single-Key Attacks on 9-Round AES-192/256"
+  authors: "Leibo Li, Keting Jia, Xiaoyun Wang"
+  year: 2014
+  venue: "FSE 2014 / LNCS 8540, pp. 127-146"
+  category: "1.1"
+  subcategory: "G"
+  abstract: >-
+    Introduces a key-dependent sieve for meet-in-the-middle attacks and obtains
+    9-round AES-192 key recovery with 2^121 chosen plaintexts, 2^187.5
+    encryptions and 2^185 memory; the start-from-round-3 variant uses 2^117 data,
+    2^182.4 time and 2^181 memory; weak-key streaming reduces memory for
+    9-round AES-192/256.
+  url: "https://doi.org/10.1007/978-3-662-46706-0_7"
+  status: indexed
+  notes: "2026-12 curated; abstract and conclusion checked. 9/12 and 9/14 rounds only; not practical and not reproduced locally."
+- slug: lu2024aes256
+  title: "Improved meet-in-the-middle attack on 10 rounds of the AES-256 block cipher"
+  authors: "Jiqiang Lu, Wenchang Zhou"
+  year: 2024
+  venue: "Designs, Codes and Cryptography 92, 957-973 (2024)"
+  category: "1.1"
+  subcategory: "G"
+  abstract: >-
+    Corrects Li-Jin's memory estimate, decomposes the precomputation table using
+    key relations, and gives a 10-round AES-256 single-key MitM attack with data
+    2^105 chosen plaintexts, memory 2^189 bytes and time 2^253.2 ten-round
+    AES-256 encryptions; earlier variant uses time 2^255 and memory 2^189.
+  url: "https://doi.org/10.1007/s10623-023-01323-4"
+  status: indexed
+  notes: "2026-12 curated; Springer abstract checked. 10/14 rounds only; not practical and not reproduced locally."
+- slug: lu2024aes192
+  title: "Improved Meet-in-the-Middle Attacks on Nine Rounds of the AES-192 Block Cipher"
+  authors: "Jiqiang Lu, Wenchang Zhou"
+  year: 2024
+  venue: "CT-RSA 2024 / LNCS 14643, pp. 136-159"
+  category: "1.1"
+  subcategory: "G"
+  abstract: >-
+    Improves meet-in-the-middle attacks on nine rounds of AES-192 in the
+    single-key setting.
+  url: "https://doi.org/10.1007/978-3-031-58868-6_6"
+  status: indexed
+  notes: "2026-12 curated; bibliographic metadata checked; exact complexity table not yet extracted (paper behind paywall), so no benchmark row is added."
+- slug: eprint-2025-2213
+  title: "Simplified Meet-in-the-middle Preimage Attacks on AES-based Hashing"
+  authors: "Mathieu Degré, Patrick Derbez, André Schrottenloher"
+  year: 2025
+  venue: "ePrint 2025/2213"
+  category: "1.1"
+  subcategory: "G"
+  abstract: >-
+    Proposes a unified MILP model for MITM preimage attacks on AES-based
+    compression functions; recovers known attacks and finds 9-round AES-192 and
+    10-round AES-256 preimage attacks with lower memory (e.g. 10-round AES-256
+    with time 2^120 and memory 2^48), plus new quantum attacks.
+  url: "https://eprint.iacr.org/2025/2213"
+  status: indexed
+  notes: "2026-12 curated; abstract/full-text Table 1 checked. Cross-direction inspiration for automated MITM modeling; preimage/hashing model is separate from black-box block-cipher key recovery."
