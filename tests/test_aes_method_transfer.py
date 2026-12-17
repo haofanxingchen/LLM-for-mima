@@ -60,6 +60,9 @@ def test_method_transfer_lab_reports_expected_limited_round_probes():
     assert ks["linear_rank"] == 448 and ks["affine_rank"] == 449
     assert ks["linear_relations_count"] == 960
     assert ks["extra_hidden_linear_bridge_found"] is False
+    kd = struct["key_schedule_differential"]
+    assert kd["verified"] is True
+    assert kd["min_active_subword_sboxes"] == 4
     ext = probes["round_extension"]
     assert ext["verified"] is True
     assert ext["stripping_equivalence_verified"] is True

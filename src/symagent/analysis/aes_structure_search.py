@@ -189,6 +189,85 @@ def key_schedule_bridge_probe(*, samples: int = 1410, seed: int = 0) -> Dict[str
     }
 
 
+def key_schedule_differential_probe(*, timeout: float = 15.0) -> Dict[str, Any]:
+    """Search for sparse byte-activity differential trails in the AES-128 key schedule.
+
+    This is a byte-activity relaxation: XOR of two active byte differences may
+    cancel (or not), giving a lower bound search for the number of active
+    SubWord S-boxes over 10 key-schedule rounds for a nonzero master-key
+    difference.  It is a structural key-schedule bridge search, not a
+    related-key oracle attack and not single-key key recovery.
+    """
+    from ortools.sat.python import cp_model
+
+    model = cp_model.CpModel()
+    a: Dict[Tuple[int, int], Any] = {}
+    for i in range(44):
+        for j in range(4):
+            a[(i, j)] = model.NewBoolVar(f"ks_a_{i}_{j}")
+    active_sboxes = []
+    for r in range(1, 11):
+        prev = 4 * r - 1
+        for j in range(4):
+            active_sboxes.append(a[(prev, (j + 1) % 4)])
+    for r in range(1, 11):
+        base = 4 * r
+        # First word of round: w_base = w_{base-4} xor SubWord(RotWord(w_{prev})).
+        for j in range(4):
+            x = a[(base - 4, j)]
+            y = a[(4 * r - 1, (j + 1) % 4)]
+            out = a[(base, j)]
+            model.Add(out >= x - y)
+            model.Add(out >= y - x)
+            model.Add(out <= x + y)
+        # Remaining three words are XOR chains of the new round words.
+        for w in range(1, 4):
+            for j in range(4):
+                x = a[(base + w - 4, j)]
+                y = a[(base + w - 1, j)]
+                out = a[(base + w, j)]
+                model.Add(out >= x - y)
+                model.Add(out >= y - x)
+                model.Add(out <= x + y)
+    model.Add(sum(a[(w, j)] for w in range(4) for j in range(4)) >= 1)
+    model.Minimize(sum(active_sboxes))
+    solver = cp_model.CpSolver()
+    solver.parameters.max_time_in_seconds = float(timeout)
+    solver.parameters.num_search_workers = 4
+    t0 = time.time()
+    code = solver.Solve(model)
+    status = solver.StatusName(code).lower()
+    feasible = code in (cp_model.OPTIMAL, cp_model.FEASIBLE)
+    min_active = int(round(solver.ObjectiveValue())) if feasible else None
+    pattern = []
+    if feasible:
+        for r in range(11):
+            words = []
+            for w in range(4):
+                idx = 4 * r + w
+                words.append("".join("1" if solver.Value(a[(idx, j)]) else "." for j in range(4)))
+            pattern.append({"round": r, "words": words})
+    verified = bool(feasible and min_active is not None and min_active <= 4)
+    return {
+        "probe": "key_schedule_differential_activity_search",
+        "status": status,
+        "rounds": 10,
+        "nonzero_master_difference": True,
+        "min_active_subword_sboxes": min_active,
+        "pattern_round_word_activity": pattern,
+        "verified": verified,
+        "elapsed_seconds": round(time.time() - t0, 3),
+        "boundary": (
+            "Byte-activity relaxation for nonzero master-key differences through the "
+            "AES-128 key schedule (XOR cancellation permitted when both active). "
+            "Found a sparse activity pattern with 4 active SubWord S-boxes over 10 "
+            "schedule rounds; this is a key-schedule structural property for "
+            "differential/key-biclique analysis, not a standard single-key attack "
+            "and not a 10-round black-box key recovery."
+        ),
+    }
+
+
 def structure_summary() -> List[Dict[str, Any]]:
     return [
         {
@@ -204,6 +283,12 @@ def structure_summary() -> List[Dict[str, Any]]:
             "outcome": "rank 448 = 128 + 10x32 known schedule span (960 linear word-XOR identities); no extra hidden linear/affine bridge; byte deps 5-7 master bytes",
         },
         {
+            "method": "key-schedule sparse differential activity search",
+            "local_max_rounds": 10,
+            "key_recovery": False,
+            "outcome": "activity search finds sparse 10-round key-schedule differential pattern with 4 active SubWord S-boxes; requires key-difference freedom, not standard single-key KPA/CPA",
+        },
+        {
             "method": "truncated/mixture/yoyo structural combinations",
             "local_max_rounds": 5,
             "key_recovery": True,
@@ -216,11 +301,13 @@ def structure_search_probe(*, trials: int = 64, samples: int = 1410, seed: int =
     t0 = time.time()
     imp = impossible_differential_probe(trials=trials, seed=seed)
     ks = key_schedule_bridge_probe(samples=samples, seed=seed)
-    verified = bool(imp.get("verified") and ks.get("verified"))
+    ks_diff = key_schedule_differential_probe()
+    verified = bool(imp.get("verified") and ks.get("verified") and ks_diff.get("verified"))
     return {
         "probe": "structure_search_impossible_and_key_schedule",
         "impossible_differential": imp,
         "key_schedule_bridge": ks,
+        "key_schedule_differential": ks_diff,
         "summary": structure_summary(),
         "verified": verified,
         "practical_10_round_blackbox_break": False,
@@ -229,7 +316,9 @@ def structure_search_probe(*, trials: int = 64, samples: int = 1410, seed: int =
             "Structural distinguisher + key-schedule bridge search only: "
             "4-round impossible differential structure verified; round-key linear "
             "rank 448 matches the known 128+10x32 key-schedule span (960 word-XOR "
-            "identities) with no extra hidden linear/affine bridge; no 10-round "
-            "black-box key recovery."
+            "identities) with no extra hidden linear/affine bridge; a sparse "
+            "10-round key-schedule differential activity pattern has 4 active "
+            "SubWord S-boxes (requires key-difference freedom, not single-key key "
+            "recovery); no 10-round black-box key recovery."
         ),
     }

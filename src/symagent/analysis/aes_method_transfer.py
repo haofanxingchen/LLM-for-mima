@@ -1167,6 +1167,8 @@ def verify_transfer_lab(result: Dict[str, Any]) -> Dict[str, Any]:
             and ks.get("affine_rank") == 449
             and ks.get("linear_relations_count") == 960
             and ks.get("extra_hidden_linear_bridge_found") is False
+            and (struct.get("key_schedule_differential") or {}).get("verified") is True
+            and (struct.get("key_schedule_differential") or {}).get("min_active_subword_sboxes") == 4
         )
         ext = probes.get("round_extension") or {}
         checks["round_extension_audit"] = bool(
@@ -1374,12 +1376,14 @@ def to_markdown(result: Dict[str, Any]) -> str:
     struct = probes.get("structure_search") or {}
     imp = struct.get("impossible_differential") or {}
     ks = struct.get("key_schedule_bridge") or {}
+    kd = struct.get("key_schedule_differential") or {}
     lines.append(
         f"- 结构区分器/密钥编排桥接：4 轮 impossible differential zero hits={imp.get('zero_diagonal_hits')}/"
         f"{imp.get('pairs_tested_4_round')}；round-key linear rank={ks.get('linear_rank')}/"
         f"{ks.get('round_key_bits')}，affine rank={ks.get('affine_rank')}，"
         f"linear relations={ks.get('linear_relations_count')}（匹配已知 128+10x32 调度结构），"
-        f"extra hidden linear bridge={ks.get('extra_hidden_linear_bridge_found')}"
+        f"extra hidden linear bridge={ks.get('extra_hidden_linear_bridge_found')}；"
+        f"key-schedule sparse differential activity min active SubWord S-boxes={kd.get('min_active_subword_sboxes')}"
     )
     alg = probes.get("algebraic_structure") or {}
     alg_sbox = alg.get("sbox") or {}

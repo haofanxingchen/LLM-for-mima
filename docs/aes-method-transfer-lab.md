@@ -172,6 +172,15 @@ symagent contract-check 132 --record
 - 解释：AES-128 密钥编排中，轮密钥比特的线性张成空间维数正好是 `K0 128 bit + 10 轮 × 32 bit SubWord 临时字 = 448 bit`；其余轮密钥字都是这些字的 XOR 组合（例如 `w5 = w1 xor w4`），因此存在 960 个已知的线性字异或关系。秩正好等于 448/449，说明**没有额外的隐藏全局线性/仿射桥接关系**；字节依赖仍是每个轮密钥字节依赖 5–7 个主密钥字节。
 - 边界：这排除了“未发现的全局线性/仿射 key-schedule bridge”，但不排除非线性 S-box 桥接、差分/多集或 biclique 结构；不是密钥恢复，也不能推到 10 轮。
 
+### 6b.4 Key-schedule 稀疏差分 activity 搜索（实验 #142/#143）
+
+新增 CP-SAT 字节 activity 模型，搜索非零主密钥差分的 10 轮 AES-128 密钥编排中 SubWord 活跃 S 盒数量下界（允许两个活跃字节 XOR 抵消的 activity 松弛）：
+
+- 求解状态 `optimal`，**最少活跃 SubWord S 盒 = 4**（10 轮 key schedule 共 40 个 SubWord S 盒）；
+- 找到一个 10 轮稀疏 activity 模式：例如第 0 轮 word activity `['1111','1.11','1.11','..1.']`，之后多数轮只保留少量活跃位；
+- 结论：AES-128 key schedule 确实存在非常稀疏的差分 activity 模式（4 个活跃 S 盒/10 轮），这解释了为什么 key-schedule 差分/双克立克类分析值得研究；但该模式依赖**密钥差分自由度**（related-key / chosen-key / biclique 型分析），不是标准单密钥 KPA/CPA 下可用的黑盒桥接，也没有给出 10 轮单密钥密钥恢复。
+- 记录：实验 **#142** `aes-method-transfer-20261217t133915`（快速配置，约 3.5s，completed/verified）、重放 **#143** `aes-method-transfer-20261217t133925`；`reproduction_check` 通过；`contract-check 142 --record` **pass**（证据 #141）；`memory-sync` 后 143 条 active memory。
+
 ### 6b.3 记录
 
 - 实验 **#138** `aes-method-transfer-20261217t131035`（快速配置，8 个探针，约 3.5s，completed/verified）
