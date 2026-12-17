@@ -37,6 +37,30 @@ def test_pure_python_aes_matches_fips_and_roundtrips():
             assert cipher.decrypt_block(ct) == block
 
 
+def test_pure_python_aes192_aes256_fips_and_roundtrips():
+    cases = [
+        ("000102030405060708090a0b0c0d0e0f1011121314151617",
+         "dda97ca4864cdfe06eaf70a0ec0d7191"),
+        ("000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f",
+         "8ea2b7ca516745bfeafc49904b496089"),
+    ]
+    pt = bytes.fromhex("00112233445566778899aabbccddeeff")
+    for key_hex, expected in cases:
+        key = bytes.fromhex(key_hex)
+        ct = aes.encrypt_block(pt, key)
+        assert ct.hex() == expected
+        assert aes.decrypt_block(ct, key) == pt
+        rng = random.Random(len(key))
+        for rounds in range(1, aes.default_rounds(len(key)) + 1):
+            block = bytes(rng.randrange(256) for _ in range(16))
+            for final_mixcolumns in (False, True):
+                c = aes.encrypt_block(block, key, rounds, final_mixcolumns=final_mixcolumns)
+                assert aes.decrypt_block(c, key, rounds, final_mixcolumns=final_mixcolumns) == block
+                cipher = AesReducedCipher(key, rounds, final_mixcolumns=final_mixcolumns)
+                assert cipher.encrypt_block(block) == c
+                assert cipher.decrypt_block(c) == block
+
+
 def test_aes_sbox_component_now_checks_table_hex(tmp_path):
     conn = init_db(tmp_path / "components.sqlite3")
     kb.ingest_all(conn)
@@ -60,6 +84,19 @@ def test_aes_three_full_round_integral_distinguisher():
     assert result["full_rounds"] is True
     assert result["data_log2"] == 8.0
     assert "not a full-round distinguisher" in result["model_boundary"]
+    for variant, key_hex, total in (
+        ("AES-192", "000102030405060708090a0b0c0d0e0f1011121314151617", 12),
+        ("AES-256", "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f", 14),
+    ):
+        other = aes_integral.distinguish(
+            3, trials=1, seed=3, key_hex=key_hex, variant=variant,
+        )
+        assert other["status"] == "balanced"
+        assert other["verified"] is True
+        assert other["variant"] == variant
+        assert other["key_bits"] == len(bytes.fromhex(key_hex)) * 8
+        assert other["total_rounds"] == total
+        assert other["balanced_bytes_count"] == 16
 
 
 def test_aes_square_attack_recovers_master_key_with_fixed_key():
@@ -103,11 +140,24 @@ def test_aes_square_attack_boundaries_and_plan():
     with pytest.raises(ValueError):
         aes_integral.square_attack(5)
     assert aes_integral.plan(4)["status"] == "implemented"
+    assert any("Polytopic Sieving" in item["name"] for item in aes_integral.plan(4)["literature_best_known"])
+    assert aes_integral.plan(4, variant="AES-192")["status"] == "not_implemented"
     assert aes_integral.plan(3)["status"] == "not_implemented"
     plan5 = aes_integral.plan(5)
     assert plan5["status"] == "not_implemented"
     assert "not broken" in plan5["model_boundary"]
     assert plan5["known_full_round_reference"]["time_log2"] == 126.18
+    names = " ".join(item["name"] for item in plan5["literature_best_known"])
+    assert "Polytopic Sieving" in names
+    assert "Mixture differential" in names
+    assert any("integral distinguisher" in item.get("boundary", "")
+               for item in plan5["literature_best_known"])
+    plan7 = aes_integral.plan(7)
+    assert any("cross-ratio" in item["name"].lower() for item in plan7["literature_best_known"])
+    assert any(item.get("variant") == "AES-192" for item in plan7["literature_best_known"])
+    plan10 = aes_integral.plan(10)
+    assert plan10["known_full_round_reference"]["time_log2"] == 126.18
+    assert plan10["literature_best_known"][0]["time_log2"] == 126.18
 
 
 def test_aes_registry_integration():
@@ -136,7 +186,7 @@ def test_aes_attack_experiment_pipeline_and_replay(tmp_path):
     best = exp["best_result"]
     assert best["verified"] is True and best["status"] == "recovered"
     assert exp["benchmark_comparison"]["verdict"] == "within_benchmark"
-    assert exp["benchmark_comparison"]["best_known_rounds"] == 4
+    assert exp["benchmark_comparison"]["best_known_rounds"] >= 4
     runs = query(conn, "SELECT * FROM runs WHERE experiment_id=?", (exp["id"],))
     assert len(runs) == 1 and runs[0]["round_index"] == 4
     metrics = {r["metric"]: r["value"] for r in query(
@@ -194,6 +244,16 @@ def test_aes_attack_tool_skill_and_kb_records(tmp_path):
     assert attack["ok"] and attack["result"]["verified"] is True
     dist = execute_tool("aes_attack", {"mode": "distinguish", "rounds": 3, "trials": 1}, ctx)
     assert dist["ok"] and dist["result"]["status"] == "balanced"
+    dist256 = execute_tool(
+        "aes_attack", {"mode": "distinguish", "variant": "AES-256", "rounds": 3, "trials": 1}, ctx,
+    )
+    assert dist256["ok"] and dist256["result"]["variant"] == "AES-256"
+    blocked = execute_tool(
+        "aes_attack", {"mode": "attack", "variant": "AES-192", "rounds": 4, "sets": 3}, ctx,
+    )
+    assert blocked["ok"] is False
+    plan5 = execute_tool("aes_attack", {"mode": "plan", "rounds": 5}, ctx)
+    assert plan5["ok"] and plan5["result"]["literature_best_known"]
     recorded = execute_tool(
         "aes_attack", {"mode": "attack", "rounds": 4, "sets": 3, "seed": 6, "record": True}, ctx,
     )

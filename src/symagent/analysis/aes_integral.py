@@ -34,9 +34,27 @@ from ..ciphers import aes
 
 BLOCK_BYTES = 16
 FULL_ROUNDS = 10
+VARIANT_SPECS = {
+    "AES-128": (16, 10),
+    "AES-192": (24, 12),
+    "AES-256": (32, 14),
+}
 
 
-def _coerce_key(key: Any, key_hex: Optional[str]) -> Optional[bytes]:
+def _normalize_variant(value: Optional[str]) -> str:
+    name = str(value or "AES-128").strip().upper().replace("_", "-")
+    if name in ("AES128", "AES-128"):
+        return "AES-128"
+    if name in ("AES192", "AES-192"):
+        return "AES-192"
+    if name in ("AES256", "AES-256"):
+        return "AES-256"
+    raise ValueError("variant must be AES-128, AES-192 or AES-256")
+
+
+def _coerce_key(key: Any, key_hex: Optional[str], *,
+                allow_all_sizes: bool = False,
+                variant: Optional[str] = None) -> Optional[bytes]:
     raw = key if key is not None else key_hex
     if raw is None:
         return None
@@ -44,9 +62,20 @@ def _coerce_key(key: Any, key_hex: Optional[str]) -> Optional[bytes]:
         value = raw
     else:
         value = bytes.fromhex(str(raw).strip())
-    if len(value) != 16:
+    if allow_all_sizes:
+        if len(value) not in (16, 24, 32):
+            raise ValueError("AES key must be 16, 24 or 32 bytes")
+        if variant:
+            expected = VARIANT_SPECS[_normalize_variant(variant)][0]
+            if len(value) != expected:
+                raise ValueError(f"key length does not match variant {variant}")
+    elif len(value) != 16:
         raise ValueError("AES-128 key must be 16 bytes (32 hex characters)")
     return value
+
+
+def _variant_from_key(key: bytes) -> str:
+    return {16: "AES-128", 24: "AES-192", 32: "AES-256"}.get(len(key), "AES-128")
 
 
 def _log2(value: float) -> float:
@@ -90,27 +119,36 @@ def integral_sets(active_byte: int = 0, *, sets: int = 1, seed: int = 0,
 
 def distinguish(rounds: int = 3, *, trials: int = 3, active_byte: int = 0,
                 seed: int = 0, key_hex: Optional[str] = None,
-                full_rounds: bool = True) -> Dict[str, Any]:
+                full_rounds: bool = True,
+                variant: Optional[str] = None) -> Dict[str, Any]:
     """Evaluate the byte-wise integral (balanced XOR) property for AES.
 
     For ``rounds=3, full_rounds=True`` the classic Square property predicts all
-    16 output bytes have XOR sum zero for every key and every input set.  For
-    other round counts the result is an empirical observation only.
+    16 output bytes have XOR sum zero for every key and every input set, for
+    AES-128/192/256 alike (the property is independent of key schedule and key
+    size).  For other round counts the result is an empirical observation only.
     """
     rounds = int(rounds)
-    if not 1 <= rounds <= FULL_ROUNDS:
-        raise ValueError("rounds must be between 1 and 10")
+    key_len, max_rounds = VARIANT_SPECS[_normalize_variant(variant)]
+    fixed_key = _coerce_key(None, key_hex, allow_all_sizes=True,
+                            variant=variant if key_hex else None) if key_hex else None
+    if fixed_key is not None and variant is None:
+        variant = _variant_from_key(fixed_key)
+        key_len, max_rounds = VARIANT_SPECS[variant]
+    variant = _normalize_variant(variant)
+    key_len, max_rounds = VARIANT_SPECS[variant]
+    if not 1 <= rounds <= max_rounds:
+        raise ValueError(f"rounds must be between 1 and {max_rounds} for {variant}")
     trials = max(1, int(trials))
     active_byte = int(active_byte)
     if not 0 <= active_byte < BLOCK_BYTES:
         raise ValueError("active_byte must be in 0..15")
     rng = random.Random(int(seed))
-    fixed_key = _coerce_key(None, key_hex)
     t0 = time.time()
     evidence: List[Dict[str, Any]] = []
     common_balanced: Optional[set] = None
     for trial in range(trials):
-        key = fixed_key or bytes(rng.randrange(256) for _ in range(BLOCK_BYTES))
+        key = fixed_key or bytes(rng.randrange(256) for _ in range(key_len))
         base = bytes(rng.randrange(256) for _ in range(BLOCK_BYTES))
         base = bytes(base[:active_byte] + b"\x00" + base[active_byte + 1:])
         acc = bytearray(BLOCK_BYTES)
@@ -138,26 +176,27 @@ def distinguish(rounds: int = 3, *, trials: int = 3, active_byte: int = 0,
     all_balanced = len(balanced_bytes) == BLOCK_BYTES
     if exact_theory:
         boundary = (
-            "3 full AES rounds (MixColumns also in round 3); 1 active input byte "
+            f"3 full {variant} rounds (MixColumns also in round 3); 1 active input byte "
             "-> every one of the 16 output bytes has XOR sum 0 over the 256-text set. "
             "Classic Square integral distinguisher; not a full-round distinguisher."
         )
     else:
         boundary = (
-            f"empirical byte-wise XOR balance for {rounds} AES round(s), "
+            f"empirical byte-wise XOR balance for {rounds} {variant} round(s), "
             f"full_rounds={bool(full_rounds)}; observed on {trials} sampled key/set "
             "trials, not a proof unless rounds=3 with full_rounds=True."
         )
     return {
         "cipher": "aes",
-        "variant": "AES-128",
+        "variant": variant,
         "method": "integral",
         "kind": "integral-distinguisher",
         "objective": "balanced",
         "rounds": rounds,
         "full_rounds": bool(full_rounds),
         "distinguisher_rounds": rounds,
-        "total_rounds": FULL_ROUNDS,
+        "total_rounds": max_rounds,
+        "key_bits": key_len * 8,
         "active_byte": active_byte,
         "data": 256,
         "data_log2": 8.0,
@@ -419,12 +458,182 @@ def verify_attack(result: Dict[str, Any]) -> Dict[str, Any]:
     }
 
 
-def plan(rounds: int = 4) -> Dict[str, Any]:
-    """Transparent complexity/boundary description for AES integral attacks."""
+LITERATURE_BEST_KNOWN: Dict[int, List[Dict[str, Any]]] = {
+    4: [
+        {
+            "name": "Polytopic Sieving", "variant": "AES-128",
+            "config": "3 chosen plaintexts", "data_log2": 1.585,
+            "time_log2": 40.0, "memory_log2": 32.0,
+            "time_units": "4-round AES encryptions", "source": "ePrint 2026/1865",
+            "boundary": "single-key; full implementation by the author on a workstation; not reproduced locally",
+        },
+        {
+            "name": "Polytopic Sieving", "variant": "AES-128",
+            "config": "4 chosen plaintexts", "data_log2": 2.0,
+            "time_log2": 34.0, "memory_log2": 24.0,
+            "time_units": "4-round AES encryptions (<2^34 per abstract)", "source": "ePrint 2026/1865",
+            "boundary": "single-key; not reproduced locally",
+        },
+    ],
+    5: [
+        {
+            "name": "Mixture differential key recovery", "variant": "AES-128",
+            "data_log2": 21.5, "time_log2": 21.5, "memory_log2": 21.5,
+            "time_units": "encryptions / 128-bit blocks", "source": "Bar-On et al., CRYPTO 2018 (ePrint 2018/527)",
+            "boundary": "2^21.5 recovers 24 key bits; full key <2^25; best known 5-round chosen-plaintext key recovery; not implemented locally",
+        },
+        {
+            "name": "Polytopic Sieving", "variant": "AES-128",
+            "config": "10 chosen plaintexts", "data_log2": 3.322,
+            "time_log2": 62.0, "memory_log2": 41.0,
+            "time_units": "5-round AES encryptions (table 2^62; text 2^61.7)", "source": "ePrint 2026/1865",
+            "boundary": "low-data, high-time; not reproduced locally",
+        },
+        {
+            "name": "Multiple-of-8 key recovery", "variant": "AES-128",
+            "data_log2": 32.6, "time_log2": 32.6, "memory_log2": 31.0,
+            "time_units": "5-round AES encryptions / 128-bit blocks", "source": "Shin et al., IEICE Trans. Fundamentals 2025/2026",
+            "boundary": "recovers a 32-bit subkey with 50.5% success; first key recovery using multiple-of-8; not the best 5-round attack",
+        },
+        {
+            "name": "Classical 5-round integral distinguisher boundary", "variant": "AES-128",
+            "source": "Zeng-Tian, IET Information Security 2025 (DOI 10.1049/ise2/3447652)",
+            "boundary": "proves no integral distinguisher for 5-round AES and higher under independent round keys; 4-round is tight for classical integral distinguishers",
+        },
+    ],
+    6: [
+        {
+            "name": "Square + partial sums + FFT", "variant": "AES-128",
+            "data_log2": 33.0, "time_log2": 46.4, "memory_log2": None,
+            "time_units": "additions", "source": "Dunkelman et al., EUROCRYPT 2024 (ePrint 2023/1659)",
+            "boundary": "best known 6-round attack; fully implemented experimentally by the authors, not reproduced locally",
+        },
+        {
+            "name": "Mixture differential (extended distinguisher)", "variant": "AES-128",
+            "data_log2": 22.88, "time_log2": 70.74, "memory_log2": None,
+            "time_units": "6-round AES encryptions", "source": "Yang-Tian, Designs Codes and Cryptography 2026 (DOI 10.1007/s10623-026-01868-0)",
+            "boundary": "also gives 7-round AES-192/256 attacks (2^23.25 CP, 2^137.36 enc); not reproduced locally",
+        },
+        {
+            "name": "Improved boomerang (retracing + truncated)", "variant": "AES-128",
+            "data_log2": 57.0, "time_log2": 61.0, "memory_log2": 33.0,
+            "time_units": "encryptions / 128-bit blocks", "source": "Bariant et al., ePrint 2024/977",
+            "boundary": "second-best 6-round attack after Square; not reproduced locally",
+        },
+        {
+            "name": "Ciphertext-only truncated differential", "variant": "AES-128",
+            "data_log2": 99.2, "time_log2": 113.4, "memory_log2": 106.4,
+            "time_units": "additions (AES-128); AES-256 time 2^131 encryptions",
+            "access_model": "ciphertext-only under ASCII-encoded English plaintext distribution",
+            "source": "Kara-Balikci, ePrint 2026/1637",
+            "boundary": "requires plaintext distribution assumption; not a generic ciphertext-only attack",
+        },
+    ],
+    7: [
+        {
+            "name": "DS-MitM + cross-ratio", "variant": "AES-128",
+            "data_log2": 97.0, "time_log2": 92.4, "memory_log2": 92.0,
+            "time_units": "online 7-round AES encryptions (+2^88.3 table MAs online; offline 2^96.6 enc)",
+            "source": "Bao et al., ePrint 2026/1549",
+            "boundary": "improves online time/memory of the 7-round AES-128 DS-MitM over Derbez et al. 2013; not reproduced locally",
+        },
+        {
+            "name": "Mobius bridge (preprint)", "variant": "AES-128",
+            "data_log2": 105.0, "time_log2": 89.3, "memory_log2": None,
+            "time_units": "7-round AES encryptions (range 2^89.3-2^91.4; rebalanced 2^96.3)",
+            "source": "Nasr-Carlini, Anthropic technical report 2026-07-28 (not peer-reviewed)",
+            "boundary": "data 2^105 dominates; full attack not run, only components tested; treat as candidate preprint",
+        },
+        {
+            "name": "Impossible polytopic", "variant": "AES-192",
+            "data_log2": 16.0, "time_log2": 176.0, "memory_log2": 152.39,
+            "time_units": "encryptions / blocks", "source": "Jiao et al., ePrint 2026/1963",
+            "boundary": "7/12 rounds; lowest data among known 7-round AES-192 single-key attacks; not reproduced locally",
+        },
+        {
+            "name": "Mixture differential", "variant": "AES-192/256",
+            "data_log2": 23.25, "time_log2": 137.36, "memory_log2": None,
+            "time_units": "encryptions", "source": "Yang-Tian, DCC 2026",
+            "boundary": "7-round AES-192 and AES-256; lower data/time than prior mixture-differential; not reproduced locally",
+        },
+        {
+            "name": "Related-differential distinguisher", "variant": "AES-128",
+            "data_log2": 125.6, "time_log2": 127.18, "memory_log2": 129.4,
+            "time_units": "encryptions / blocks", "source": "Yan et al., ePrint 2026/1039 (ASIACRYPT 2026)",
+            "boundary": "secret-key distinguisher only, not key recovery",
+        },
+        {
+            "name": "Key-independent zero-difference distinguisher", "variant": "AES-128",
+            "data_log2": 126.2, "time_log2": 126.2, "memory_log2": 126.2,
+            "time_units": "encryptions / blocks", "source": "Shin et al., ePrint 2026/980 (ASIACRYPT 2026)",
+            "boundary": "distinguisher only (77.8% success); not key recovery",
+        },
+    ],
+    8: [
+        {
+            "name": "MITM (Demirci-Selcuk)", "variant": "AES-192/256",
+            "data_log2": 107.0, "time_log2": 172.0, "memory_log2": 96.0,
+            "time_units": "encryptions / blocks (AES-192 time 2^172; AES-256 time 2^196)",
+            "source": "Derbez-Fouque-Jean, EUROCRYPT 2013 (ePrint 2012/477)",
+            "boundary": "8-round AES-192/256 single-key; not practical",
+        },
+        {
+            "name": "Impossible polytopic", "variant": "AES-256",
+            "data_log2": 24.0, "time_log2": 232.0, "memory_log2": 241.04,
+            "time_units": "encryptions / blocks", "source": "Jiao et al., ePrint 2026/1963",
+            "boundary": "8-round AES-256 low-data variant; LC variant 2^32 CP / 2^195.20 time / 2^201.04 memory; not reproduced locally",
+        },
+    ],
+    9: [
+        {
+            "name": "MITM", "variant": "AES-256",
+            "data_log2": 120.0, "time_log2": 203.0, "memory_log2": 203.0,
+            "time_units": "encryptions / blocks", "source": "Derbez-Fouque-Jean, EUROCRYPT 2013",
+            "boundary": "9/14 rounds; not practical",
+        },
+        {
+            "name": "MITM", "variant": "AES-192",
+            "data_log2": 121.0, "time_log2": 187.5, "memory_log2": 185.0,
+            "time_units": "encryptions / blocks", "source": "Li-Jia-Wang, FSE 2014",
+            "boundary": "9/12 rounds; not practical",
+        },
+    ],
+    10: [
+        {
+            "name": "Biclique", "variant": "AES-128",
+            "data_log2": 88.0, "time_log2": 126.18, "memory_log2": 8.0,
+            "time_units": "encryptions / blocks", "source": "Bogdanov-Khovratovich-Rechberger, ePrint 2011/449",
+            "boundary": "full 10/10 rounds; marginal speed-up over 2^128 brute force; not practical",
+        },
+    ],
+    12: [
+        {
+            "name": "Biclique", "variant": "AES-192",
+            "data_log2": 80.0, "time_log2": 189.74, "memory_log2": 8.0,
+            "time_units": "encryptions / blocks", "source": "Bogdanov-Khovratovich-Rechberger, ePrint 2011/449",
+            "boundary": "full 12/12 rounds; not practical",
+        },
+    ],
+    14: [
+        {
+            "name": "Biclique", "variant": "AES-256",
+            "data_log2": 40.0, "time_log2": 254.42, "memory_log2": 8.0,
+            "time_units": "encryptions / blocks", "source": "Bogdanov-Khovratovich-Rechberger, ePrint 2011/449",
+            "boundary": "full 14/14 rounds; not practical",
+        },
+    ],
+}
+
+
+def plan(rounds: int = 4, variant: str = "AES-128") -> Dict[str, Any]:
+    """Transparent complexity/boundary description and latest literature landscape."""
     rounds = int(rounds)
-    if rounds == 4:
+    variant = _normalize_variant(variant)
+    literature = [dict(item) for item in LITERATURE_BEST_KNOWN.get(rounds, [])]
+    if variant == "AES-128" and rounds == 4:
         return {
             "cipher": "aes",
+            "variant": variant,
             "method": "integral",
             "rounds": rounds,
             "status": "implemented",
@@ -438,19 +647,29 @@ def plan(rounds: int = 4) -> Dict[str, Any]:
                 "Runnable Square integral key recovery for 4-round AES-128 "
                 "(3 full rounds + final round without MixColumns); not full 10-round AES."
             ),
+            "literature_best_known": literature,
+            "latest_literature_note": (
+                "Polytopic Sieving (ePrint 2026/1865) lowers data to 3-4 chosen plaintexts "
+                "at 2^34-2^40 time; the platform's Square attack remains the practical-time "
+                "baseline (768 CP, 2^21.6 balance checks). Neither is a full AES break."
+            ),
         }
     return {
         "cipher": "aes",
+        "variant": variant,
         "method": "integral",
         "rounds": rounds,
         "status": "not_implemented",
         "engine": "none",
         "model_boundary": (
-            "Byte-oriented Square integral key recovery is implemented only for 4-round "
-            "AES-128. Rounds 1..3 have a degenerate balance filter (constant or bijective "
-            "bytes let wrong key guesses pass); 5..10 rounds need larger-data integral/"
-            "partial-sum or other attacks and are not implemented; full AES-128 is not broken."
+            f"Runnable platform key recovery is implemented only for 4-round AES-128 "
+            f"Square (3 full rounds + final round without MixColumns); requested {variant} "
+            f"{rounds} rounds is not implemented and is literature-only/planning. "
+            "Rounds 1..3 of AES-128 have a degenerate balance filter; 5+ rounds need "
+            "partial-sum/FFT, mixture differential, impossible polytopic, MITM or related-key "
+            "models depending on the target; full AES-128 is not broken."
         ),
+        "literature_best_known": literature,
         "known_full_round_reference": {
             "variant": "AES-128",
             "attack_type": "biclique",

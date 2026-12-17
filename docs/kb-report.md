@@ -1,6 +1,6 @@
 # 知识库字段完整性报告
 
-> 生成时间：2026-12-17T18:13:12。这是维护视图，不是完整性证明。
+> 生成时间：2026-12-17T18:33:38。这是维护视图，不是完整性证明。
 
 ## 1. 总览
 
@@ -17,18 +17,18 @@
 
 | 字段 | 已填 | 总数 | 覆盖率 |
 | --- | ---: | ---: | ---: |
-| source_slug | 191 | 191 | 100.0% |
-| year | 191 | 191 | 100.0% |
-| rounds | 191 | 191 | 100.0% |
-| model | 191 | 191 | 100.0% |
-| access_model | 191 | 191 | 100.0% |
-| balanced_bits | 23 | 191 | 12.0% |
-| time_log2 | 133 | 191 | 69.6% |
-| data_log2 | 114 | 191 | 59.7% |
-| memory_log2 | 50 | 191 | 26.2% |
-| probability_log2 | 75 | 191 | 39.3% |
-| verified | 146 | 191 | 76.4% |
-| probability_log2（概率类攻击） | 75 | 75 | 100.0% |
+| source_slug | 209 | 209 | 100.0% |
+| year | 209 | 209 | 100.0% |
+| rounds | 209 | 209 | 100.0% |
+| model | 209 | 209 | 100.0% |
+| access_model | 209 | 209 | 100.0% |
+| balanced_bits | 23 | 209 | 11.0% |
+| time_log2 | 151 | 209 | 72.2% |
+| data_log2 | 132 | 209 | 63.2% |
+| memory_log2 | 63 | 209 | 30.1% |
+| probability_log2 | 75 | 209 | 35.9% |
+| verified | 163 | 209 | 78.0% |
+| probability_log2（概率类攻击） | 75 | 79 | 94.9% |
 
 > `probability_log2` 只对差分/线性/boomerang 等概率型攻击有意义；积分、立方、biclique、哈希碰撞/原像记录不要求该字段。零相关线性（相关性恒为 0）与神经差分（以准确率/优势衡量）也不在本表的概率分母内。
 
@@ -36,9 +36,9 @@
 
 | 对象 | 字段 | 已填 | 总数 |
 | --- | --- | ---: | ---: |
-| papers | year | 307 | 307 |
-| papers | url | 293 | 307 |
-| papers | abstract≥80 | 162 | 307 |
+| papers | year | 328 | 328 |
+| papers | url | 314 | 328 |
+| papers | abstract≥80 | 183 | 328 |
 | standards | url | 45 | 45 |
 | standards | verified | 45 | 45 |
 
@@ -48,7 +48,7 @@
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | --- |
 | ascon | 3 | 2 | 5/5 | 6 | 3 | 0/0 | 0 | 1 | linear, differential, vector-verify, component-check, integral, impossible-differential, boomerang, differential-linear |
 | grain-128aead | 1 | 1 | 2/2 | 2 | 2 | 0/0 | 0 | 1 | differential, vector-verify, component-check, linear, integral, impossible-differential, boomerang, differential-linear, key-recovery |
-| aes | 3 | 3 | 4/4 | 10 | 8 | 3/3 | 0 | 4 | differential, linear, integral, key-recovery, vector-verify, component-check, impossible-differential, boomerang, differential-linear |
+| aes | 3 | 3 | 4/4 | 28 | 25 | 3/7 | 0 | 4 | differential, linear, integral, key-recovery, vector-verify, component-check, impossible-differential, boomerang, differential-linear |
 | belt | 3 | 1 | 2/2 | 5 | 4 | 1/1 | 0 | 1 | differential, vector-verify, component-check, linear, integral, impossible-differential, boomerang, differential-linear, key-recovery |
 | cham | 3 | 1 | 3/3 | 2 | 1 | 2/2 | 0 | 1 | differential, linear, vector-verify, component-check, integral, impossible-differential, boomerang, differential-linear, key-recovery |
 | clefia | 3 | 2 | 3/3 | 1 | 1 | 0/0 | 0 | 1 | differential, vector-verify, component-check, linear, integral, impossible-differential, boomerang, differential-linear, key-recovery |

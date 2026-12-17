@@ -1,12 +1,12 @@
 # SymAgent 研究就绪度评分卡
 
-> 生成时间：2026-12-17T18:13:08。这是平台工程就绪度，不是密码安全性或攻击能力指标。
+> 生成时间：2026-12-17T18:33:34。这是平台工程就绪度，不是密码安全性或攻击能力指标。
 
-## 总分：92.2 / 100
+## 总分：91.86 / 100
 
 | 维度 | 权重 | 分数 |
 | --- | ---: | ---: |
-| kb | 40% | 100.0 |
+| kb | 40% | 99.16 |
 | evidence | 30% | 82.32 |
 | breadth | 20% | 100.0 |
 | autonomy | 10% | 75.0 |
@@ -17,13 +17,13 @@
 | --- | ---: |
 | 算法 | 43 |
 | 标准 | 45 |
-| 文献 | 307 |
-| 攻击记录 | 191 |
+| 文献 | 328 |
+| 攻击记录 | 209 |
 | 测试向量 | 123 |
 | 有标准的算法 | 43 |
 | 有已核验攻击的算法 | 43 |
 | 有实现能力的算法 | 43 |
-| 概率字段（概率类） | 75/75 |
+| 概率字段（概率类） | 75/79 |
 | 待核验抽取候选 | 0 |
 
 ## 实验与证据
@@ -53,7 +53,7 @@
 | cipher_has_standard | 100.0 |
 | cipher_has_verified_attack | 100.0 |
 | cipher_has_capability | 100.0 |
-| probability_coverage | 100.0 |
+| probability_coverage | 94.94 |
 
 ### evidence_parts
 
@@ -91,7 +91,7 @@
 
 | 算法 | 分数 | 主要缺口 |
 | --- | ---: | --- |
-| aes | 1 | reduced_round_boundary |
+| aes | 2 | missing_probability, reduced_round_boundary |
 | alzette | 1 | reduced_round_boundary |
 | ascon | 1 | reduced_round_boundary |
 | belt | 1 | reduced_round_boundary |

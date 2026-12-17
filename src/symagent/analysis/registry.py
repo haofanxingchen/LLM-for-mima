@@ -1138,9 +1138,23 @@ def run_search(cipher: str, method: str, rounds: int, objective: str = "weight",
             return value
 
         key_value = kwargs.pop("key", None) or _hex_or_none(kwargs.pop("key_hex", None))
+        variant = kwargs.pop("variant", None)
+        key_hex_value = key_value.decode() if isinstance(key_value, bytes) else key_value
+
+        def _require_aes128():
+            if variant is not None and str(variant).upper().replace("_", "-") not in (
+                "AES-128", "AES128",
+            ):
+                raise NotImplementedError(
+                    "AES Square key recovery currently supports AES-128 only "
+                    "(key-schedule inversion from the 4-round last-round key); "
+                    "use AES-192/256 only for the integral distinguisher"
+                )
+
         if method == "key-recovery" or engine in ("square", "square-integral", "square-key-recovery"):
             if engine not in ("auto", "square", "square-integral", "square-key-recovery"):
                 raise NotImplementedError(f"unsupported AES key-recovery engine: {engine}")
+            _require_aes128()
             return aes_integral.square_attack(
                 rounds,
                 sets=int(kwargs.pop("sets", 3)),
@@ -1156,13 +1170,16 @@ def run_search(cipher: str, method: str, rounds: int, objective: str = "weight",
                 trials=int(kwargs.pop("trials", 3)),
                 active_byte=int(kwargs.pop("active_byte", 0)),
                 seed=int(kwargs.pop("seed", 0)),
-                key_hex=key_value.decode() if isinstance(key_value, bytes) else key_value,
+                key_hex=key_hex_value,
                 full_rounds=bool(kwargs.pop("full_rounds", True)),
+                variant=variant,
             )
         if engine in ("auto", "square-integral"):
             # Auto: 4 rounds means the runnable Square key-recovery attack;
             # other round counts select the empirical/exact distinguisher view.
-            if rounds == 4:
+            if rounds == 4 and (variant is None or str(variant).upper().replace("_", "-") in (
+                "AES-128", "AES128",
+            )):
                 return aes_integral.square_attack(
                     rounds,
                     sets=int(kwargs.pop("sets", 3)),
@@ -1177,8 +1194,9 @@ def run_search(cipher: str, method: str, rounds: int, objective: str = "weight",
                 trials=int(kwargs.pop("trials", 3)),
                 active_byte=int(kwargs.pop("active_byte", 0)),
                 seed=int(kwargs.pop("seed", 0)),
-                key_hex=key_value.decode() if isinstance(key_value, bytes) else key_value,
+                key_hex=key_hex_value,
                 full_rounds=bool(kwargs.pop("full_rounds", True)),
+                variant=variant,
             )
         raise NotImplementedError(f"unsupported AES integral engine: {engine}")
     if cipher == "aes" and method in ("differential", "linear"):

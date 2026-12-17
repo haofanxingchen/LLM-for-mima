@@ -1,6 +1,8 @@
 # AES 改进与可执行攻击路线（2026-12-17）
 
 > 目标：围绕“用 SymAgent 完成 AES 的破解”这一需求，补齐平台真正能跑、能复核、能写进论文的 AES 能力，同时把**不能声称的部分**写清楚。
+>
+> **最新文献补充（2026-12-17）**：继续实现前已调研 2024–2026 最新 AES 文献，详细摘要与按轮数对比见 `docs/aes-latest-literature-2026-12.md`；本轮新增文献记录见 `kb/literature/aes-recent.yaml` 和 `kb/benchmarks/aes-recent.yaml`。要点：IET 2025 已证明 5 轮及以上无经典积分区分器；5 轮最佳 CP 密钥恢复仍是 mixture differential（约 2^21.5）；6 轮最佳为 Square+partial sums+FFT（2^33 CP / 2^46.4 additions, EUROCRYPT 2024）；7 轮 AES-128 DS-MitM 最新为 cross-ratio（2^97 data / 2^92.4 online enc / 2^92 mem, ePrint 2026/1549）；4 轮低数据新纪录为 Polytopic Sieving（3 CP / 2^40 time, ePrint 2026/1865）；AES-192/256 低数据新结果为 impossible polytopic（ePrint 2026/1963）；完整 AES 仍未被实用破解。
 
 ## 1. 先说结论：完整 AES 没有被实用破解
 
@@ -15,11 +17,11 @@
 
 | 能力 | 位置 | 说明 |
 | --- | --- | --- |
-| 纯 Python AES-128 参考模型 | `src/symagent/ciphers/aes.py` | 支持减少轮数 `rounds=1..10`、标准末轮省略 MixColumns，或 `final_mixcolumns=True` 强制每轮 MixColumns；含 `expand_key_128`、`invert_key_schedule_128`、加密/解密和 `AesReducedCipher`；完整 10 轮与 FIPS-197 Appendix C.1 一致 |
-| 3 轮积分区分器 | `src/symagent/analysis/aes_integral.py` | 1 个活跃输入字节、256 个明文的集合，经 3 个完整 AES 轮后 16 个输出字节异或和均为 0（经典 Square 性质）；跨随机密钥/基值试验并返回 `model_boundary` |
+| 纯 Python AES-128/192/256 参考模型 | `src/symagent/ciphers/aes.py` | 支持减少轮数 `rounds=1..max`（AES-128=10/AES-192=12/AES-256=14）、标准末轮省略 MixColumns，或 `final_mixcolumns=True` 强制每轮 MixColumns；含通用 `expand_key`、`invert_key_schedule_128`、`rounds` 默认为完整轮数、加密/解密和 `AesReducedCipher`；完整 10/12/14 轮与 FIPS-197 C.1/C.2/C.3 一致 |
+| 3 轮积分区分器 | `src/symagent/analysis/aes_integral.py` | 1 个活跃输入字节、256 个明文的集合，经 3 个完整 AES 轮后 16 个输出字节异或和均为 0（经典 Square 性质，AES-128/192/256 均适用）；跨随机密钥/基值试验并返回 `model_boundary` |
 | 4 轮 Square 积分密钥恢复 | `src/symagent/analysis/aes_integral.py` | 3 个完整轮 + 标准末轮（SubBytes/ShiftRows/AddRoundKey，无 MixColumns）：逐字节猜末轮密钥、InvSubBytes 后做平衡过滤、多集合求交；恢复 16 字节末轮密钥后反向展开 AES-128 密钥编排得到主密钥；独立 re-encryption + key-schedule 一致性复核 |
-| 注册表 / 流水线 | `analysis/registry.py`、`research/pipeline.py` | `run_search("aes", "integral"/"key-recovery", 4, ...)`；`run_experiment("aes", "integral", max_rounds=4)` 走专用实验记录；报告/运行/结果指标/证据/重放/复现检查全部打通 |
-| CLI | `cli.py` | `symagent aes-attack --mode attack/distinguish/plan`；`--record` 写实验/报告/证据；`symagent search --cipher aes --method integral --rounds 4 --engine square-integral` |
+| 注册表 / 流水线 | `analysis/registry.py`、`research/pipeline.py` | `run_search("aes", "integral"/"key-recovery", 4, ...)`；`run_experiment("aes", "integral", max_rounds=4)` 走专用实验记录；AES-192/256 仅积分区分器（`variant`）；报告/运行/结果指标/证据/重放/复现检查全部打通 |
+| CLI | `cli.py` | `symagent aes-attack --mode attack/distinguish/plan`（新增 `--variant AES-128/192/256`；plan 输出 4–14 轮最新文献景观 `literature_best_known`）；`--record` 写实验/报告/证据；`symagent search --cipher aes --method integral --rounds 4 --engine square-integral` |
 | Agent 工具与技能 | `agent/tools.py`、`kb/skills/aes-cryptanalysis/SKILL.md` | 新工具 `aes_attack`（attack/distinguish/plan，可选 record）；`run_experiment` 支持 AES integral 路由；技能包写入 FIPS 边界、4 轮攻击流程和 5+ 轮路线图 |
 | 能力矩阵 | `capabilities.py` | AES 的 `integral` 与 `key-recovery` 现在由真实引擎 `square-integral` 实现（`status=implemented`、`scope=reduced-round`），不再依赖 generic method-planner；平台缺口审计中 AES 由“无边界”变为 reduced-round 边界 |
 | 知识库 | `kb/benchmarks/aes-integral.yaml`、`kb/literature/aes-square.yaml`、`kb/ciphers/aes.yaml`、`kb/methods/method-cards.yaml` | 新增 3 轮积分区分器与 4 轮 Square 密钥恢复 2 条攻击记录（source = Daemen–Knudsen–Rijmen 1997，verified，平台复现）；补充 AES-192/AES-256 FIPS-197 Appendix C.2/C.3 向量；AES/SM4 S-box 的 `table_hex` 现在被组件检查解析并算出 DU=4、max_linear_bias=0.125、nonlinearity=112；积分方法卡补充 Square 文献与平台现状 |
@@ -93,22 +95,24 @@ symagent research --cipher aes --method integral --max-rounds 4 --engine square-
 - **官方 KAT**：AES-128 Appendix C.1、AES-192 C.2、AES-256 C.3 与零密钥向量全部可验证；`health.verify_vectors` 可重新运行。
 - **Agent 工具**：`aes_attack` 可直接跑 attack/distinguish/plan，支持 `record=true` 写实验证据；`run_experiment(cipher="aes", method="integral", max_rounds=4)` 自动走 Square 攻击流水线；技能 `aes-cryptanalysis` 约束智能体先 KAT、再区分器、再密钥恢复，并禁止把 4 轮结果写成“破解 AES”。
 
-## 6. 下一步：把 AES 研究推进到 5–10 轮（按可行性排序）
+## 6. 下一步：把 AES 研究推进到 5–10 轮（结合 2026-12 最新文献）
 
-1. **4 轮条件线性密钥恢复模型**：KB 已有 ePrint 2026/1563 记录（4 轮、time/data `2^115.28`、memory `2^61`）。当前平台只有 wide-trail 下界，下一步可把 AES 的条件线性/掩码传播建模为 CP-SAT 或迹枚举，并对方差/数据复杂度做透明核算——这是可复现的 4 轮单密钥密钥恢复而非线性壳宣称。
-2. **5–6 轮积分/部分和扩展**：在 3 轮积分区分器基础上增加部分和、密钥猜测顺序与数据-时间权衡模型；5 轮经典 Square 攻击需要 `2^32` 数据量级，适合先做**成本规划器/复杂度模型**，而不是本机全跑。需要明确数据量超过本机可执行范围时只输出 `plan` 与边界。
-3. **7 轮不可能差分/MITM（KB 已有记录）**：把 AES 的 4/5 轮不可能差分证明（截断/活动字节或 CP-SAT 端点不可行性）做成可执行证明器，再结合 7 轮密钥恢复复杂度结果做 attack-cost 对照；当前 `aes_integral` 不处理这部分。
-4. **8-bit S-box 通用 division property / monomial prediction**：将现有 PRESENT/GIFT/RECTANGLE 的 bit-based division-property 搜索推广到 AES 的 8-bit S-box；需要 ANF/单项式传播约束，适合 SAT/CP-SAT。这是 5+ 轮积分区分器自动搜索的必要基础。
-5. **AES-192/256 与相关密钥模型**：把 key schedule 变体纳入 `aes_integral`/规划器；相关密钥 boomerang 记录只能作为单独模型边界，不能混入单密钥攻击结论。
-6. **自动“区分器 -> 外围轮 -> 猜测密钥 -> 复杂度”拼接**：当前 `aes_integral` 的 4 轮攻击是手工构造的专用模型；下一步把 `attack.py`/`key_recovery.py` 通用化，使 5–7 轮攻击可以把区分器与部分和/预猜测层组合起来。
+1. **先区分“可运行基线”与“文献成本规划”**：已新增 `aes_attack(mode="plan", rounds=N)` / `symagent aes-attack --mode plan --rounds N`，输出 4–14 轮最新文献景观（数据/时间/内存/来源/边界），并把可运行 Square 攻击与文献值严格分开。5 轮及以上当前均标记 `not_implemented`，不伪装成本机复现。
+2. **5 轮最现实的可运行方向**：最新文献指出 5 轮 CP 密钥恢复最佳是 mixture differential（Bar-On et al., CRYPTO 2018，约 `2^21.5` 数据/时间/内存恢复 24 key bits，完整密钥 <2^25），而非经典积分。平台下一步可实现 **mixture differential 的 4 轮区分器/密钥恢复成本模型**（先用小规模参数验证区分器性质，再决定是否接受 `2^21+` 数据量级）；同时记录 Polytopic Sieving 5 轮 10 CP / `2^62` 时间作为对照。
+3. **6 轮成本模型**：Square+partial sums+FFT（EUROCRYPT 2024，`2^33` CP / `2^46.4` additions）与 mixture differential（DCC 2026，`2^22.88` CP / `2^70.74` enc）已进 KB；可做透明的 partial-sum 分层/FFT 成本规划器，但 `2^33` 数据量超出本机，不应假称全量复现。
+4. **7 轮建模方向**：参考 ePrint 2026/1549 的 cross-ratio DS-MitM（7 轮 AES-128：data `2^97`、在线 `2^92.4` enc、mem `2^92`）与 ePrint 2025/1552 的正向 MILP 不可能差分模型（对 AES 可恢复 7 轮最佳 ID 攻击），先把它们做成可审计的规划/自动搜索模型，而不是本机全量跑；Nasr–Carlini 2026-07 预印本（Möbius bridge，7 轮、`2^105` CP、时间 `2^89.3–91.4`）**非同行评审且完整攻击未运行**，只作候选记录。
+5. **4 轮条件线性**：KB 已有 ePrint 2026/1563 记录（4 轮、time/data `2^115.28`、memory `2^61`）与 2023/398 的 4 轮线性区分器（`2^125.72` KP，直接恢复 32 key bits）；可用 CLAT/条件线性权重的 MILP 思路做模型研究，但数据复杂度仍远超本机。
+6. **AES-192/256 与 oversized-key 模型**：纯 Python reduced-round 模型与积分区分器已支持 AES-192/256；最新 impossible polytopic（ePrint 2026/1963：7 轮 AES-192 `2^16` CP，8 轮 AES-256 `2^24` CP）与 mixture differential（DCC 2026：7 轮 AES-192/256 `2^23.25` CP / `2^137.36`）适合做成本对比与规划。相关密钥 boomerang 只能作为独立模型边界，不能混入单密钥结论。
+7. **不要做的事**：不要尝试“5 轮经典积分区分器”（IET 2025 已证明不存在）；不要把 7 轮区分器/预印本/实现特定 DNN/white-box 攻击写成完整 AES 破解。
 
 ## 7. 复现命令
 
 ```powershell
-# 3 轮积分区分器
+# 3 轮积分区分器（支持 --variant AES-128/AES-192/AES-256）
 symagent aes-attack --mode distinguish --rounds 3 --trials 3 --seed 1
+symagent aes-attack --mode distinguish --variant AES-256 --rounds 3 --trials 1
 
-# 4 轮 Square 密钥恢复（直接运行）
+# 4 轮 Square 密钥恢复（直接运行，仅 AES-128）
 symagent aes-attack --rounds 4 --sets 3 --seed 42
 
 # 4 轮 Square 密钥恢复（写实验/报告/证据）
@@ -118,8 +122,9 @@ symagent aes-attack --rounds 4 --sets 3 --seed 42 --record
 symagent search --cipher aes --method integral --rounds 4 --engine square-integral --json
 symagent research --cipher aes --method integral --max-rounds 4 --engine square-integral
 
-# 边界与复杂度规划
+# 最新文献景观与边界/复杂度规划（4–14 轮）
 symagent aes-attack --mode plan --rounds 5
+symagent aes-attack --mode plan --rounds 7 --json
 
 # 测试
 pytest tests/test_aes_integral.py tests/test_aes_active.py tests/test_platform_audit.py -q

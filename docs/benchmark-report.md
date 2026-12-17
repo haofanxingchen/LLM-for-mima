@@ -3,7 +3,7 @@
 > 数据来源：CryptArena 公开索引 + Wikipedia 汇总 + 原论文摘要；由 `scripts/build_benchmarks.py` 生成。
 > `verified=true` 表示“出处与指标已记录并交叉核对”，不等于本平台已复现该攻击。
 > 本轮重点核验记录见 `docs/verification-log.md`。
-> 2026-12-17 注：本文件表格仍是 `build_benchmarks.py` 的 curated 快照（下表 AES 分表已手动补入平台复现的 Square 积分记录）；SQLite 当前共 **191 条攻击记录、146 条 verified**（含 promoted、aes-integral 表与 2026 新增记录）。完整字段视图见 `docs/kb-report.md`，按算法查询用 `symagent benchmarks`。AES 完整可执行攻击与边界见 `docs/aes-cryptanalysis.md`。
+> 2026-12-17 注：本文件表格仍是 `build_benchmarks.py` 的 curated 快照（下表 AES 分表已手动补入平台复现的 Square 积分记录）；SQLite 当前共 **209 条攻击记录、163 条 verified**（含 promoted、aes-integral、aes-recent 表与 2026 最新 AES 文献记录）。最新 2024–2026 AES 文献按轮数对比见 `docs/aes-latest-literature-2026-12.md`；完整字段视图见 `docs/kb-report.md`，按算法查询用 `symagent benchmarks`。AES 完整可执行攻击与边界见 `docs/aes-cryptanalysis.md`。
 
 ## 口径
 

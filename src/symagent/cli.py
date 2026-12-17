@@ -1837,13 +1837,20 @@ def cmd_aes_attack(args: argparse.Namespace) -> int:
     from .analysis import aes_integral
 
     mode = getattr(args, "mode", "attack") or "attack"
+    variant = getattr(args, "variant", "AES-128") or "AES-128"
     if mode == "plan":
-        result = aes_integral.plan(args.rounds)
+        result = aes_integral.plan(args.rounds, variant=variant)
         if args.json:
             print(json.dumps(result, ensure_ascii=False, indent=2))
         else:
-            print(f"AES integral plan: rounds={args.rounds} status={result.get('status')}")
+            print(f"AES plan: variant={variant} rounds={args.rounds} status={result.get('status')}")
             print(result.get("model_boundary"))
+            for item in result.get("literature_best_known") or []:
+                print(f"- [{item.get('variant', variant)}] {item.get('name')}: "
+                      f"data=2^({item.get('data_log2')}) time=2^({item.get('time_log2')}) "
+                      f"mem=2^({item.get('memory_log2')}) source={item.get('source')}")
+                if item.get("boundary"):
+                    print(f"  boundary: {item.get('boundary')}")
         return 0
     if mode == "distinguish":
         try:
@@ -1851,6 +1858,7 @@ def cmd_aes_attack(args: argparse.Namespace) -> int:
                 args.rounds, trials=args.trials, active_byte=args.active_byte,
                 seed=args.seed, key_hex=args.key,
                 full_rounds=not bool(args.no_final_mixcolumns),
+                variant=variant,
             )
         except Exception as exc:
             print(f"AES integral distinguisher failed: {exc}")
@@ -1862,6 +1870,9 @@ def cmd_aes_attack(args: argparse.Namespace) -> int:
                   f"balanced={result['balanced_bytes_count']}/16 mask={result['balanced_byte_mask']}")
             print(result.get("model_boundary"))
         return 0 if result.get("verified") or result.get("status") == "partial_balance" else 2
+    if variant not in ("AES-128", "AES128", "aes-128"):
+        print("AES Square key recovery currently supports AES-128 only; use --mode distinguish for AES-192/256")
+        return 2
     if args.record:
         conn = _conn()
         try:
@@ -3500,8 +3511,10 @@ def build_parser() -> argparse.ArgumentParser:
     s.add_argument("--json", action="store_true")
     s.set_defaults(func=cmd_search)
 
-    aa = sub.add_parser("aes-attack", help="AES-128 Square 积分攻击：4 轮 reduced-round 密钥恢复 / 3 轮积分区分器")
+    aa = sub.add_parser("aes-attack", help="AES Square 积分攻击/区分器/最新文献规划（4 轮密钥恢复限 AES-128）")
     aa.add_argument("--mode", choices=["attack", "distinguish", "plan"], default="attack")
+    aa.add_argument("--variant", choices=["AES-128", "AES-192", "AES-256"], default="AES-128",
+                    help="AES 变体（distinguish 支持全部；attack 仅 AES-128；plan 可查文献景观）")
     aa.add_argument("--rounds", type=int, default=4, help="attack 仅支持 4；distinguish 经典值为 3；plan 可给任意轮数")
     aa.add_argument("--sets", type=int, default=3, help="独立积分集数量（每个 256 个选择明文）")
     aa.add_argument("--active-byte", type=int, default=0, help="活跃输入字节位置 0..15")

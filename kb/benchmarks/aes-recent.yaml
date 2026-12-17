@@ -1,0 +1,321 @@
+# Recent AES cryptanalysis benchmark records (2023-2026), curated 2026-12.
+# "verified: true" means source and listed metrics were cross-checked against
+# the ePrint/DOI abstract and available full-text tables; it does NOT mean the
+# SymAgent platform reproduced the attack locally.
+attacks:
+  # --- Polytopic Sieving (ePrint 2026/1865) ---
+  - cipher_slug: aes
+    variant: AES-128
+    attack_type: polytopic
+    model: single-key
+    access_model: CPA
+    distinguisher_rounds: null
+    rounds_broken: 4
+    total_rounds: 10
+    time_log2: 40
+    data_log2: 1.585
+    memory_log2: 32
+    probability_log2: null
+    source_slug: eprint-2026-1865
+    year: 2026
+    verified: true
+    notes: "Polytopic Sieving 4-round AES-128 key recovery with 3 chosen plaintexts: time 2^40, memory 2^32; paper also gives a 4-chosen-plaintext variant in less than 2^34 time and 2^24 memory. Author reports full workstation implementation; not reproduced locally. 4/10 rounds only, not full AES."
+
+  - cipher_slug: aes
+    variant: AES-128
+    attack_type: polytopic
+    model: single-key
+    access_model: CPA
+    distinguisher_rounds: null
+    rounds_broken: 5
+    total_rounds: 10
+    time_log2: 62
+    data_log2: 3.322
+    memory_log2: 41
+    probability_log2: null
+    source_slug: eprint-2026-1865
+    year: 2026
+    verified: true
+    notes: "Polytopic Sieving 5-round AES-128 with 10 chosen plaintexts: 2^61.7-2^62 time and 2^41 memory in the paper (table lists 2^62). Low-data but high-time; not reproduced locally."
+
+  # --- Cross-ratio 7-round AES-128 DS-MitM (ePrint 2026/1549) ---
+  - cipher_slug: aes
+    variant: AES-128
+    attack_type: meet-in-the-middle
+    model: single-key
+    access_model: CPA
+    distinguisher_rounds: null
+    rounds_broken: 7
+    total_rounds: 10
+    time_log2: 92.4
+    data_log2: 97
+    memory_log2: 92
+    probability_log2: null
+    source_slug: eprint-2026-1549
+    year: 2026
+    verified: true
+    notes: "7-round AES-128 DS-MitM with cross-ratio property (full-text Table 3): online 2^92.4 encryption equivalents / 2^88.3 table MAs, offline 2^96.6 enc / 2^92.8 MAs, data 2^97, memory 2^92 states. Improves prior 2^99 time; not reproduced locally."
+
+  # --- Multi-diagonal truncated differentials, ciphertext-only ASCII (ePrint 2026/1637) ---
+  - cipher_slug: aes
+    variant: AES-128
+    attack_type: truncated-differential
+    model: single-key
+    access_model: CO
+    distinguisher_rounds: 5
+    rounds_broken: 6
+    total_rounds: 10
+    time_log2: 113.4
+    data_log2: 99.2
+    memory_log2: 106.4
+    probability_log2: null
+    source_slug: eprint-2026-1637
+    year: 2026
+    verified: true
+    notes: "6-round AES-128 ciphertext-only key recovery under ASCII-encoded English plaintext distribution: 2^99.2 ciphertexts, time 2^113.4 additions, memory 2^106.4 bytes. Not a generic ciphertext-only attack; not reproduced locally."
+
+  - cipher_slug: aes
+    variant: AES-192
+    attack_type: truncated-differential
+    model: single-key
+    access_model: CO
+    distinguisher_rounds: 5
+    rounds_broken: 6
+    total_rounds: 12
+    time_log2: 113.4
+    data_log2: 99.2
+    memory_log2: 106.4
+    probability_log2: null
+    source_slug: eprint-2026-1637
+    year: 2026
+    verified: true
+    notes: "6-round AES-192 ciphertext-only key recovery under ASCII-encoded English plaintext distribution: 2^99.2 ciphertexts, 2^113.4 additions, 2^106.4 bytes memory (full-text Section 6.2)."
+
+  - cipher_slug: aes
+    variant: AES-256
+    attack_type: truncated-differential
+    model: single-key
+    access_model: CO
+    distinguisher_rounds: 5
+    rounds_broken: 6
+    total_rounds: 14
+    time_log2: 131
+    data_log2: 99.2
+    memory_log2: 106.4
+    probability_log2: null
+    source_slug: eprint-2026-1637
+    year: 2026
+    verified: true
+    notes: "6-round AES-256 ciphertext-only key recovery under ASCII-encoded English plaintext distribution: 2^99.2 ciphertexts, time 2^131 encryptions, memory 2^106.4 bytes; English-ASCII plaintext assumption required."
+
+  # --- Related-differential distinguishers up to 7 rounds (ePrint 2026/1039) ---
+  - cipher_slug: aes
+    variant: AES-128
+    attack_type: related-differential
+    model: single-key
+    access_model: CPA
+    distinguisher_rounds: 5
+    rounds_broken: null
+    total_rounds: 10
+    time_log2: 28.05
+    data_log2: 27.2
+    memory_log2: 15.6
+    probability_log2: null
+    source_slug: eprint-2026-1039
+    year: 2026
+    verified: true
+    notes: "5-round AES-128 related-differential + zero-difference chosen-plaintext distinguisher: 2^27.2 data, 2^28.05 time, 2^15.6 memory, 63% success. Distinguisher only, not key recovery."
+
+  - cipher_slug: aes
+    variant: AES-128
+    attack_type: related-differential
+    model: single-key
+    access_model: CPA
+    distinguisher_rounds: 7
+    rounds_broken: null
+    total_rounds: 10
+    time_log2: 127.18
+    data_log2: 125.6
+    memory_log2: 129.4
+    probability_log2: null
+    source_slug: eprint-2026-1039
+    year: 2026
+    verified: true
+    notes: "First secret-key distinguisher for 7-round AES with data below full codebook: data 2^125.6 CP, time 2^127.18 encryptions, memory 2^129.4 (ASIACRYPT 2026 minor revision). Distinguisher only, not key recovery."
+
+  # --- Key-independent 7-round distinguisher (ePrint 2026/980) ---
+  - cipher_slug: aes
+    variant: AES-128
+    attack_type: zero-difference
+    model: single-key
+    access_model: CPA
+    distinguisher_rounds: 7
+    rounds_broken: null
+    total_rounds: 10
+    time_log2: 126.2
+    data_log2: 126.2
+    memory_log2: 126.2
+    probability_log2: null
+    source_slug: eprint-2026-980
+    year: 2026
+    verified: true
+    notes: "First key-independent secret-key distinguisher for 7-round AES based on joint generalized zero-difference property: data/time/memory 2^126.2, success ~77.8%; small-scale AES verification in paper. Distinguisher only."
+
+  # --- Impossible polytopic on AES-192/256 (ePrint 2026/1963) ---
+  - cipher_slug: aes
+    variant: AES-192
+    attack_type: impossible-polytopic
+    model: single-key
+    access_model: CPA
+    distinguisher_rounds: null
+    rounds_broken: 7
+    total_rounds: 12
+    time_log2: 176
+    data_log2: 16
+    memory_log2: 152.39
+    probability_log2: null
+    source_slug: eprint-2026-1963
+    year: 2026
+    verified: true
+    notes: "7-round AES-192 impossible polytopic key recovery with 2^16 CP, 2^176 time, 2^152.39 memory (full-text Table I); lowest data among known 7-round single-key AES-192 attacks in paper. Not reproduced locally."
+
+  - cipher_slug: aes
+    variant: AES-256
+    attack_type: impossible-polytopic
+    model: single-key
+    access_model: CPA
+    distinguisher_rounds: null
+    rounds_broken: 8
+    total_rounds: 14
+    time_log2: 232
+    data_log2: 24
+    memory_log2: 241.04
+    probability_log2: null
+    source_slug: eprint-2026-1963
+    year: 2026
+    verified: true
+    notes: "8-round AES-256 impossible polytopic key recovery, low-data variant: 2^24 CP, 2^232 time, 2^241.04 memory (Table I); paper also lists a low-complexity variant with 2^32 CP, 2^195.20 time, 2^201.04 memory. Not reproduced locally."
+
+  # --- Improved 6-round boomerang (ePrint 2024/977) ---
+  - cipher_slug: aes
+    variant: AES-128
+    attack_type: boomerang
+    model: single-key
+    access_model: CPA
+    distinguisher_rounds: null
+    rounds_broken: 6
+    total_rounds: 10
+    time_log2: 61
+    data_log2: 57
+    memory_log2: 33
+    probability_log2: null
+    source_slug: eprint-2024-977
+    year: 2024
+    verified: true
+    notes: "6-round AES boomerang combining retracing and truncated boomerang: data 2^57, memory 2^33, time 2^61; second-best 6-round attack after Square. Not reproduced locally."
+
+  # --- Partial sums + FFT 6-round Square attack (ePrint 2023/1659, EUROCRYPT 2024) ---
+  - cipher_slug: aes
+    variant: AES-128
+    attack_type: integral
+    model: single-key
+    access_model: CPA
+    distinguisher_rounds: null
+    rounds_broken: 6
+    total_rounds: 10
+    time_log2: 46.4
+    data_log2: 33
+    memory_log2: null
+    probability_log2: null
+    source_slug: eprint-2023-1659
+    year: 2023
+    verified: true
+    notes: "6-round AES Square + partial sums + FFT: data 2^33 chosen plaintexts, time about 2^46.4 additions (units are additions, not encryptions); full experimental implementation by authors, not reproduced locally."
+
+  # --- Revisited mixture-differential (DCC 2026) ---
+  - cipher_slug: aes
+    variant: AES-128
+    attack_type: mixture-differential
+    model: single-key
+    access_model: CPA
+    distinguisher_rounds: null
+    rounds_broken: 6
+    total_rounds: 10
+    time_log2: 70.74
+    data_log2: 22.88
+    memory_log2: null
+    probability_log2: null
+    source_slug: dcc-2026-mixture-differential
+    year: 2026
+    verified: true
+    notes: "6-round AES-128 mixture-differential key recovery: data 2^22.88, time 2^70.74 encryptions (Yang-Tian, DCC 94:147, 2026). 2^8 time improvement over prior mixture-differential attacks; not reproduced locally."
+
+  - cipher_slug: aes
+    variant: AES-192
+    attack_type: mixture-differential
+    model: single-key
+    access_model: CPA
+    distinguisher_rounds: null
+    rounds_broken: 7
+    total_rounds: 12
+    time_log2: 137.36
+    data_log2: 23.25
+    memory_log2: null
+    probability_log2: null
+    source_slug: dcc-2026-mixture-differential
+    year: 2026
+    verified: true
+    notes: "7-round AES-192 mixture-differential attack: data 2^23.25, time 2^137.36 encryptions; improves prior mixture-differential attacks by factor 2^8. Not reproduced locally."
+
+  - cipher_slug: aes
+    variant: AES-256
+    attack_type: mixture-differential
+    model: single-key
+    access_model: CPA
+    distinguisher_rounds: null
+    rounds_broken: 7
+    total_rounds: 14
+    time_log2: 137.36
+    data_log2: 23.25
+    memory_log2: null
+    probability_log2: null
+    source_slug: dcc-2026-mixture-differential
+    year: 2026
+    verified: true
+    notes: "7-round AES-256 mixture-differential attack: data 2^23.25, time 2^137.36 encryptions; improves prior mixture-differential attacks by factor 2^8. Not reproduced locally."
+
+  # --- Mobius bridge 7-round preprint (not peer-reviewed) ---
+  - cipher_slug: aes
+    variant: AES-128
+    attack_type: meet-in-the-middle
+    model: single-key
+    access_model: CPA
+    distinguisher_rounds: null
+    rounds_broken: 7
+    total_rounds: 10
+    time_log2: 89.3
+    data_log2: 105
+    memory_log2: null
+    probability_log2: null
+    source_slug: nasr2026mobius
+    year: 2026
+    verified: false
+    notes: "NASR-CARLINI 2026-07-28 Anthropic technical report (preprint, not peer-reviewed): Mobius bridge eliminates one guessed byte of the 7-round AES-128 DS-MitM; data 2^105 CP, time 2^89.3-2^91.4 (rebalanced 2^96.3), memory not listed. Data dominates; full attack not run, only components tested. Marked unverified pending peer review."
+
+  # --- 5-round mixture-differential baseline (CRYPTO 2018) ---
+  - cipher_slug: aes
+    variant: AES-128
+    attack_type: mixture-differential
+    model: single-key
+    access_model: CPA
+    distinguisher_rounds: null
+    rounds_broken: 5
+    total_rounds: 10
+    time_log2: 21.5
+    data_log2: 21.5
+    memory_log2: 21.5
+    probability_log2: null
+    source_slug: eprint-2018-527
+    year: 2018
+    verified: true
+    notes: "Bar-On et al. CRYPTO 2018 mixture-differential attack on 5-round AES: 2^21.5 data/memory/time recovers 24 key bits; full key recovery <2^25. Historical baseline cited by 2026 literature; not locally reproduced."

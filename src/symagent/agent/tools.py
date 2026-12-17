@@ -1061,6 +1061,7 @@ TOOL_SCHEMAS: List[Dict[str, Any]] = [
                 "type": "object",
                 "properties": {
                     "mode": {"type": "string", "enum": ["attack", "distinguish", "plan"], "default": "attack"},
+                    "variant": {"type": "string", "enum": ["AES-128", "AES-192", "AES-256"], "default": "AES-128"},
                     "rounds": {"type": "integer", "default": 4, "description": "attack: 4; distinguish: e.g. 3; plan: any"},
                     "sets": {"type": "integer", "default": 3, "description": "number of 256-text integral sets"},
                     "active_byte": {"type": "integer", "default": 0},
@@ -1765,12 +1766,13 @@ def execute_tool(name: str, arguments: Dict[str, Any], ctx: ToolContext) -> Dict
         from ..analysis import aes_integral
 
         mode = str(arguments.get("mode") or "attack").lower()
+        variant = str(arguments.get("variant") or "AES-128")
         rounds = int(arguments.get("rounds", 4))
         seed = int(arguments.get("seed", 0))
         active_byte = int(arguments.get("active_byte", 0))
         key_hex = arguments.get("key")
         if mode == "plan":
-            result = aes_integral.plan(rounds)
+            result = aes_integral.plan(rounds, variant=variant)
             return {"ok": True, "result": result}
         if mode == "distinguish":
             try:
@@ -1778,12 +1780,19 @@ def execute_tool(name: str, arguments: Dict[str, Any], ctx: ToolContext) -> Dict
                     rounds, trials=int(arguments.get("trials", 3)),
                     active_byte=active_byte, seed=seed, key_hex=key_hex,
                     full_rounds=bool(arguments.get("full_rounds", True)),
+                    variant=variant,
                 )
             except Exception as exc:
                 return {"ok": False, "result": str(exc)}
             return {"ok": result.get("error") is None, "result": result}
         if mode != "attack":
             return {"ok": False, "result": f"unknown aes_attack mode: {mode}"}
+        if variant.upper().replace("_", "-") not in ("AES-128", "AES128"):
+            return {
+                "ok": False,
+                "result": "AES Square key recovery currently supports AES-128 only; "
+                          "use mode='distinguish' for AES-192/256",
+            }
         try:
             if arguments.get("record"):
                 exp = pipeline.run_aes_attack_experiment(

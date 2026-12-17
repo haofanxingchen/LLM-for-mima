@@ -19,8 +19,8 @@ db:   D:\毕设相关\symagent\data\symagent.sqlite3
 
 ciphers        43
 standards      45
-papers         307（2024+ 132；教材/综述/教程 10；I 5 / J 10；6 组重复论文已用 aliases 合并）
-attacks        191（146 verified；distinguisher_rounds 126；balanced_bits 23；access_model 191/191；新增 AES 3 轮积分区分器与 4 轮 Square 密钥恢复）
+papers         328（2026-12 新增 21 篇 2023–2026 AES 最新文献；2024+ 132；教材/综述/教程 10；I 5 / J 10；6 组重复论文已用 aliases 合并）
+attacks        209（163 verified；AES 28 条；新增 2026 最新文献景观与 AES 平台复现记录；distinguisher_rounds 126；balanced_bits 23；access_model 209/209）
 code_templates 56
 method_cards   26（A–K 每类 ≥2）
 test_vectors   123（AES 增补 FIPS-197 C.2/C.3）
@@ -35,10 +35,10 @@ evidence: 104（含 AES 实验 bundle、reproduction_check、claim_contract_chec
 memory: 125 active / 0 retired（result/lesson/decision；含 #124/#125 AES integral 结果、恢复密钥与模型边界）
 experiments: 125（43 vector-verify baseline + 82 结构模型/复现/计划实验；含 AES 4 轮 Square 实验 #124 与重放 #125；每个实验均有 runs/results；43/43 算法有非 baseline 实验）
 plans: 10/10 done（CLEFIA/Camellia/Gimli/TEA + ALZETTE/SHA3/XOODOO/AES/ASCON/CHAM linear 计划全部完成）
-platform: analysis 43/43（结构 43 + 经验 0）；attack-cost 已接；记录一致性 191/191 无算术异常；75 个 agent 工具；10 类声明契约（含 AES reduced-round `integral-key-recovery`）；沙箱/异步计算/多角色隔离/活记忆/PDF 全文/知识卡审批/pinned oracle/checkpoints/模型网关容错/过程技能包（7 套）/统一上下文文件系统/会话归档记忆抽取/ AES 3 轮积分区分器 + 4 轮 Square 密钥恢复已接入
+platform: analysis 43/43（结构 43 + 经验 0）；attack-cost 已接；记录一致性 209/209 无算术异常；75 个 agent 工具；10 类声明契约（含 AES reduced-round `integral-key-recovery`）；沙箱/异步计算/多角色隔离/活记忆/PDF 全文/知识卡审批/pinned oracle/checkpoints/模型网关容错/过程技能包（7 套）/统一上下文文件系统/会话归档记忆抽取/ AES 3 轮积分区分器（AES-128/192/256）+ 4 轮 AES-128 Square 密钥恢复 + `aes-attack --mode plan` 最新文献景观已接入
 agent-runtime: `sandbox.py` + `async_compute.py` + `roles.py` + `live_memory.py` + `library.py` + `oracle.py` + `checkpoints.py` + `agent/llm.py` + `skills.py` + `context_fs.py` + `session_memory.py` + `analysis/aes_integral.py` + `ciphers/aes.py`（reduced-round 纯 Python 模型）；CLI `live-memory/compute-job/library/challenge/checkpoint/skills/context-fs/agent-commit/aes-attack`；Web API `/api/live-memory`、`/api/library/*`、`/api/challenges/*`、`/api/compute-jobs*`、`/api/context/*`、`/api/skills*`、`/api/agent-sessions/<id>/commit`；便携体检 `scripts/verify_portable_env.py`
 gap flags: reduced_round_boundary 43（唯一剩余 flag，属模型边界而非能力缺失；method_gap/baseline_only/platform_behind_benchmark 均为 0）
-scorecard: 92.2/100（KB / 证据 / 广度 / LLM 核心；广度含 baseline；契约 fail=0）
+scorecard: 91.86/100（KB / 证据 / 广度 / LLM 核心；广度含 baseline；契约 fail=0；概率字段 75/79，2024–2026 新文献中 boomerang/truncated-differential 行未给出单一特征概率，未编造）
 agent-eval: all 13/13（offline 8/8 + live 4/4 + blind 1/1；DeepSeek deepseek-chat，2026-12-11）
 agent-ablation: 10 任务 × 3 次：baseline 22/30、dump 21/30、pack 27/30、pack+memory 27/30、pack+memory+contract 30/30
 agent-eval blind: 1/1 pass（5.5k tokens，仅游戏工具）
@@ -60,10 +60,10 @@ chcp 65001
 
 | 子库 | 位置 | 当前 |
 | --- | --- | --- |
-| 文献与方法论 | `kb/literature/` | 276 条；A–K 均有 4+ 条；新增 2023–2026 curated 文献、2024+ 覆盖层、老师 A–K 补充文献、重复别名表和 Crossref/OpenAlex 元数据补全层 |
+| 文献与方法论 | `kb/literature/` | 328 条（含 2026-12 新增 21 篇 AES 最新文献）；A–K 均有 4+ 条；新增 2023–2026 curated 文献、2024+ 覆盖层、老师 A–K 补充文献、重复别名表和 Crossref/OpenAlex 元数据补全层 |
 | 算法与组件参数 | `kb/ciphers/` | 43 个算法（按老师五字段口径 43/43 完整）、62 个组件、28 个 S 盒条目（含逆表/DDT/LAT/代数次数）、123 组测试向量（AES 增补 FIPS-197 C.2/C.3） |
 | 标准/规范 | `kb/standards/standards.yaml` | 44 条（FIPS/GB/ISO/RFC/3GPP/eSTREAM/设计规范） |
-| 最佳攻击基准 | `kb/benchmarks/collected.yaml` + `promoted.yaml` | 181 条；128 条已核验；43/43 算法至少 1 条核验；含 4 条 second-preimage |
+| 最佳攻击基准 | `kb/benchmarks/collected.yaml` + `promoted.yaml` + `aes-integral.yaml` + `aes-recent.yaml` | 209 条；163 条已核验；43/43 算法至少 1 条核验；含 4 条 second-preimage、2 条平台复现 AES Square 与 2024–2026 AES 最新文献记录 |
 | 自动化代码模板 | `kb/code/templates.yaml` | 47 条（新增 mpt、MILP Division Property、Fast MILP Division、XoodooSat、XKCP；原有 sboxU/S-box Analyzer/Boomerang/Automated MITM/Impossible key-recovery/zero/MILP-SPECK/CryptoSMT-Boomerang/SAT 求解器等） |
 | 任务看板 | `kb/tasks.yaml` | 122 项 |
 
@@ -161,7 +161,7 @@ symagent kb-candidates --reject <id> --reason "..."
 - **统计复核**：`src/symagent/distinguisher.py` + `symagent distinguisher-eval`；差分/线性 fresh-key 两半验证，输出 `distinguisher_confirmed` / `candidate_only` / `inconclusive_low_data` / `no_signal`；`--record` 写入实验/证据。
 - **闭环命令**：`symagent discover --cipher present --method differential --max-rounds 2`，串起“搜索 trail → 独立模型复核 → 统计确认”，生成两份关联实验和 discovery 报告。
 - **老师四子库审计**：`src/symagent/teacher_audit.py` + `symagent teacher-audit`，生成 `docs/teacher-kb-gaps.md`（当前 43 complete / 0 partial / 0 missing）。
-- **平台能力审计**：`src/symagent/platform_audit.py` + `symagent platform-gaps`，生成 `docs/platform-gaps.md`（43/43 有可执行结构模型；reduced-round 21 + component 4；6/17 后端可用；191 条攻击记录算术一致性 0 异常）。
+- **平台能力审计**：`src/symagent/platform_audit.py` + `symagent platform-gaps`，生成 `docs/platform-gaps.md`（43/43 有可执行结构模型；reduced-round 21 + component 4；6/17 后端可用；209 条攻击记录算术一致性 0 异常）。
 - **攻击成本估算**：`src/symagent/attack.py` + `symagent attack-cost`，支持差分/线性公式、实验记录、KB 攻击记录三种入口；明确记录假设与 `data_bound`/`no_gain`/`better_than_bruteforce` 结论。
 - **密钥恢复规划**：`src/symagent/analysis/key_recovery.py` + `symagent key-recovery-plan`，从 PRESENT/GIFT/RECTANGLE 差分 trail 推活跃恢复 S 盒、猜测密钥位数和 Data/Time/Memory。
 - **Boomerang / 差分-线性**：`analysis/boomerang.py`、`analysis/differential_linear.py`，上下 trail 共享中间差/掩码，输出 p²q² 与 p·c 估计（heuristic）。
@@ -196,7 +196,14 @@ symagent kb-candidates --reject <id> --reason "..."
 - **知识库**：`kb/benchmarks/aes-integral.yaml`（3 轮积分区分器 + 4 轮 Square 密钥恢复，`verified=true`，平台复现）；`kb/literature/aes-square.yaml`（Daemen–Knudsen–Rijmen, The Block Cipher Square, FSE 1997）；`kb/ciphers/aes.yaml` 增补 FIPS-197 C.2/C.3（AES-192/256）向量并将零密钥向量标为 verified；`kb/methods/method-cards.yaml` 积分卡补充 Square 文献与平台现状。组件检查 `components.py` 现在解析 `table_hex`，AES/SM4 S-box 实测 `DU=4, max_linear_bias=0.125, nonlinearity=112.0`。
 - **能力矩阵与契约**：`capabilities.py` 为 AES 增加真实 `square-integral` 能力（`integral` + `key-recovery`，`scope=reduced-round`），平台边界统计变为 reduced-round 21 / component 4 / 未标注 18；`contracts.py` 新增第 10 类契约 `integral-key-recovery`，强制 reduced-round 边界、恢复密钥独立复核，并阻止“完整 10 轮 AES 破解/5+ 轮外推/首次/新颖”等越界声明；`contract-check 124` 实测 pass。
 - **实际库记录**：实验 #124（seed=42, sets=3）completed/verified；#125 为重放实验，`reproduction_check` 通过（recovered_key_hex、last_round_key_hex、data/time 等全部一致）；`claim_contract_check` 证据已记录。
-- **文档**：`docs/aes-cryptanalysis.md` 说明“完整 AES 未被实用破解”的文献结论、可执行 4 轮攻击、边界与 5–10 轮研究路线（5–6 轮积分部分和、7 轮不可能差分/MITM、4 轮条件线性、8-bit S-box division property）。
+- **文档**：`docs/aes-cryptanalysis.md` 说明“完整 AES 未被实用破解”的文献结论、可执行 4 轮攻击、边界与 5–10 轮研究路线（5–6 轮积分部分和、7 轮不可能差分/MITM、4 轮条件线性、8-bit S-box division property）；`docs/aes-latest-literature-2026-12.md` 汇总 2024–2026 最新文献（Polytopic Sieving、Cross-ratio、Related-Differential、Impossible Polytopic、Partial Sums+FFT、Mixture Differential 等）与按轮数复杂度景观。
+
+### 3.1.5 2026-12-17 文献调研后的补强
+
+- **最新文献入 KB**：`kb/literature/aes-recent.yaml` 新增 21 篇（ePrint 2023–2026 + DCC/IET/CiC/预印本），`kb/benchmarks/aes-recent.yaml` 新增 18 条 AES reduced-round 攻击/区分器记录（总计 papers 328、attacks 209/verified 163、AES 28 条；`validate` 0 errors/0 warnings）。
+- **关键结论**：IET 2025 证明 5 轮及以上无经典积分区分器；5 轮最佳 CP 密钥恢复为 Bar-On et al. mixture differential（2^21.5）；6 轮最佳为 Square+partial sums+FFT（2^33 CP / 2^46.4 additions, EUROCRYPT 2024）；7 轮 AES-128 DS-MitM 最新 cross-ratio（data 2^97, online 2^92.4 enc, mem 2^92, ePrint 2026/1549）；4 轮低数据 Polytopic Sieving（3 CP / 2^40 time, ePrint 2026/1865）；AES-192/256 low-data impossible polytopic（7 轮 AES-192 2^16 CP / 2^176 / 2^152.39；8 轮 AES-256 2^24 CP / 2^232 / 2^241.04，ePrint 2026/1963）；Nasr–Carlini 7 轮 Möbius bridge 预印本（2^105 CP, time 2^89.3–91.4）非同行评审、完整攻击未运行，KB 中标 verified=false。
+- **AES-192/256 reduced-round 纯 Python 参考模型**：`ciphers/aes.py` 扩展为通用 `expand_key`/`encrypt_block`/`decrypt_block`/`AesReducedCipher`（Nk=4/6/8，full rounds 10/12/14，含 AES-256 额外 SubWord）；完整轮与 FIPS-197 C.1/C.2/C.3 一致，任意 reduced-round roundtrip 通过；`aes_integral.distinguish` 支持 `variant=AES-128/192/256`（3 完整轮积分性质对三种变体均验证通过）；4 轮 Square 密钥恢复仍严格限制 AES-128（AES-192/256 无法从 4 轮末轮密钥直接反推主密钥）。
+- **最新文献景观规划**：`aes_integral.plan(rounds, variant)` 增加 4–14 轮 `literature_best_known`（数据/时间/内存/时间单位/来源/边界），CLI `aes-attack --mode plan --rounds N [--variant ...]` 与 agent `aes_attack(mode="plan")` 可查询；所有文献值标注非本地复现，完整 AES-128 仍未被实用破解。
 
 ### 3.2 参考算法实现
 

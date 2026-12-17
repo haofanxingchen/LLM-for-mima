@@ -119,11 +119,11 @@ trivium, twine, warp, xoodoo, xtea, zuc
 
 ### 3.4.1 AES 积分区分器与 4 轮 Square 密钥恢复
 
-- `analysis/aes_integral.py` + 纯 Python reduced-round AES-128（`ciphers/aes.py`）：
-  - **3 个完整轮积分区分器**：1 个活跃输入字节（256 明文）→ 16 个输出字节异或和均为 0（`full_rounds=True`，经典 Square 性质）。
-  - **4 轮 Square 密钥恢复**：3 个完整轮 + 标准末轮（SubBytes/ShiftRows/AddRoundKey，无 MixColumns）；逐字节猜末轮密钥，InvSubBytes 后做平衡过滤，多集合求交；恢复 16 字节末轮密钥后用 `invert_key_schedule_128` 反推主密钥；独立 re-encryption 与密钥编排一致性复核。
+- `analysis/aes_integral.py` + 纯 Python reduced-round AES-128/192/256（`ciphers/aes.py`；通用 `expand_key`，完整轮 10/12/14，AES-256 含额外 SubWord）：
+  - **3 个完整轮积分区分器**：1 个活跃输入字节（256 明文）→ 16 个输出字节异或和均为 0（`full_rounds=True`，经典 Square 性质；`variant=AES-128/192/256` 均验证通过）。
+  - **4 轮 Square 密钥恢复（仅 AES-128）**：3 个完整轮 + 标准末轮（SubBytes/ShiftRows/AddRoundKey，无 MixColumns）；逐字节猜末轮密钥，InvSubBytes 后做平衡过滤，多集合求交；恢复 16 字节末轮密钥后用 `invert_key_schedule_128` 反推主密钥；独立 re-encryption 与密钥编排一致性复核。AES-192/256 无法从 4 轮末轮密钥直接反推主密钥，平台显式拒绝并提示只用 distinguish。
   - 默认 `sets=3`：768 选择明文，`16*256*256*3 = 3,145,728` 次平衡检查（`2^21.585`）；纯 Python 实测约 0.36s。
-  - **边界**：只覆盖 4/10 轮 reduced-round AES-128；1–3 轮标准末轮的平衡过滤退化，被显式拒绝；5+ 轮需要部分和/更大数据扩展，当前返回 `not_implemented` 规划；完整 10 轮 AES-128 未被实用破解（KB 中最佳单密钥 biclique 时间 `2^126.18`）。详见 `docs/aes-cryptanalysis.md`。
+  - **边界与最新文献**：只覆盖 4/10 轮 reduced-round AES-128；1–3 轮标准末轮的平衡过滤退化，被显式拒绝；5+ 轮需要 partial-sum/FFT、mixture differential、impossible polytopic、MITM 等模型，`plan(rounds)` 输出 4–14 轮最新文献景观。IET 2025 已证明 5 轮及以上无经典积分区分器；完整 10 轮 AES-128 未被实用破解（最佳单密钥 biclique 时间 `2^126.18`）。详见 `docs/aes-cryptanalysis.md` 与 `docs/aes-latest-literature-2026-12.md`。
 
 ### 3.5 积分经验评估（PRESENT / GIFT）
 

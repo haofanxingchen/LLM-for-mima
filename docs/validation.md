@@ -15,7 +15,7 @@
 | verified vectors | 123 |
 | unimplemented ciphers | 0 |
 | DB integrity | ok |
-| FTS docs | 790/790 |
+| FTS docs | 829/829 |
 | duplicate paper titles | 0 |
 
 ## validate 分组
