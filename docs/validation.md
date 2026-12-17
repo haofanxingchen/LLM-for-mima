@@ -15,8 +15,10 @@
 | verified vectors | 123 |
 | unimplemented ciphers | 0 |
 | DB integrity | ok |
-| FTS docs | 838/838 |
+| FTS docs | 841/841 |
 | duplicate paper titles | 0 |
+| live vector verification | 123/123 passed |
+| failed/skipped vectors | 0 / 0 |
 
 ## validate 分组
 

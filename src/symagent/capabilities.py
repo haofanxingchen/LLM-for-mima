@@ -784,6 +784,19 @@ CAPABILITIES: List[Dict[str, Any]] = [
         ),
         "direct_pilot": True,
     },
+    {
+        "cipher": "aes", "method": "blackbox-campaign", "engine": "campaign-audit",
+        "kind": "blackbox-campaign", "fixed_endpoints": False,
+        "verifier": "aes_blackbox_campaign.verify_campaign", "status": "implemented",
+        "scope": "black-box-campaign",
+        "model_boundary": (
+            "Single-key black-box 10-round AES-128 method-combination exploration; "
+            "runs 10-round integral/wide-trail probes and local-inversion audit; "
+            "finds no practical black-box key recovery, recovers no key, and is "
+            "NOT a full AES break"
+        ),
+        "direct_pilot": True,
+    },
 ]
 
 

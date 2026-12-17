@@ -1834,12 +1834,53 @@ def _print_search(result: Dict[str, Any]) -> None:
 
 
 def cmd_aes_attack(args: argparse.Namespace) -> int:
-    from .analysis import aes_fault, aes_integral
+    from .analysis import aes_blackbox_campaign, aes_fault, aes_integral
 
     mode = getattr(args, "mode", "attack") or "attack"
     variant = getattr(args, "variant", "AES-128") or "AES-128"
     rounds_arg = getattr(args, "rounds", None)
-    rounds = (10 if mode == "fault" else 3 if mode == "distinguish" else 4) if rounds_arg is None else int(rounds_arg)
+    rounds = (10 if mode in ("fault", "campaign") else 3 if mode == "distinguish" else 4) if rounds_arg is None else int(rounds_arg)
+    if mode == "campaign":
+        if variant.upper().replace("_", "-") not in ("AES-128", "AES128"):
+            print("AES black-box campaign currently targets AES-128 only")
+            return 2
+        try:
+            if args.record:
+                conn = _conn()
+                exp = pipeline.run_aes_blackbox_campaign_experiment(
+                    conn, rounds=rounds, seed=args.seed,
+                    active_timeout=float(getattr(args, "active_timeout", 3.0) or 3.0),
+                    active_workers=2,
+                    integral_trials=max(1, int(getattr(args, "trials", 2) or 2)),
+                    local_inversion_trials=max(1, int(getattr(args, "local_inversion_trials", 30) or 30)),
+                )
+                result = exp.get("best_result") or {}
+                if args.json:
+                    print(json.dumps({"experiment": {
+                        "id": exp.get("id"), "slug": exp.get("slug"), "status": exp.get("status"),
+                        "report_path": exp.get("report_path"),
+                        "benchmark_comparison": exp.get("benchmark_comparison"),
+                    }, "result": result}, ensure_ascii=False, indent=2))
+                else:
+                    print(f"实验 #{exp.get('id')} {exp.get('slug')} 状态={exp.get('status')}")
+                    print(f"报告: {exp.get('report_path')}")
+                    print(aes_blackbox_campaign.to_markdown(result))
+                return 0 if result.get("verified") else 2
+            result = aes_blackbox_campaign.run_campaign(
+                rounds=rounds, seed=args.seed,
+                active_timeout=float(getattr(args, "active_timeout", 3.0) or 3.0),
+                active_workers=2,
+                integral_trials=max(1, int(getattr(args, "trials", 2) or 2)),
+                local_inversion_trials=max(1, int(getattr(args, "local_inversion_trials", 30) or 30)),
+            )
+        except Exception as exc:
+            print(f"AES black-box campaign failed: {exc}")
+            return 2
+        if args.json:
+            print(json.dumps(result, ensure_ascii=False, indent=2))
+        else:
+            print(aes_blackbox_campaign.to_markdown(result))
+        return 0 if result.get("verified") else 2
     if mode == "plan":
         result = aes_integral.plan(rounds, variant=variant)
         if args.json:
@@ -3550,18 +3591,20 @@ def build_parser() -> argparse.ArgumentParser:
     s.add_argument("--json", action="store_true")
     s.set_defaults(func=cmd_search)
 
-    aa = sub.add_parser("aes-attack", help="AES 攻击/区分器/10 轮故障模型 DFA/最新文献规划")
-    aa.add_argument("--mode", choices=["attack", "distinguish", "plan", "fault"], default="attack",
-                    help="attack=4轮Square；distinguish=积分区分器；plan=文献景观；fault=10轮故障模型DFA")
+    aa = sub.add_parser("aes-attack", help="AES 攻击/区分器/10 轮故障模型 DFA/黑盒 10 轮负结果审计/最新文献规划")
+    aa.add_argument("--mode", choices=["attack", "distinguish", "plan", "fault", "campaign"], default="attack",
+                    help="attack=4轮Square；distinguish=积分区分器；plan=文献景观；fault=10轮故障模型DFA；campaign=黑盒10轮方法组合负结果探索")
     aa.add_argument("--variant", choices=["AES-128", "AES-192", "AES-256"], default="AES-128",
                     help="AES 变体（distinguish 支持全部；attack/fault 仅 AES-128；plan 可查文献景观）")
     aa.add_argument("--rounds", type=int, default=None,
-                    help="attack=4；distinguish=3；plan 任意；fault=10（缺省按模式自动选择）")
+                    help="attack=4；distinguish=3；plan 任意；fault=10；campaign=10（缺省按模式自动选择）")
     aa.add_argument("--faults-per-byte", type=int, default=5,
                     help="fault 模式：每个字节位置注入的单比特故障数（默认 5，共 80 个故障密文）")
     aa.add_argument("--sets", type=int, default=3, help="独立积分集数量（每个 256 个选择明文）")
     aa.add_argument("--active-byte", type=int, default=0, help="活跃输入字节位置 0..15")
-    aa.add_argument("--trials", type=int, default=3, help="distinguish 模式的随机密钥/集合试验数")
+    aa.add_argument("--trials", type=int, default=3, help="distinguish/campaign 的试验数（campaign 为 10 轮积分平衡 trial 数）")
+    aa.add_argument("--active-timeout", type=float, default=3.0, help="campaign 模式：10 轮 wide-trail CP-SAT 超时秒数")
+    aa.add_argument("--local-inversion-trials", type=int, default=30, help="campaign 模式：每个局部反演未知位数的小规模试验数")
     aa.add_argument("--no-final-mixcolumns", action="store_true", help="distinguish 模式：末轮不含 MixColumns（AES 标准末轮）")
     aa.add_argument("--key", default=None, help="可选固定 16 字节 AES-128 密钥（十六进制）")
     aa.add_argument("--seed", type=int, default=0)

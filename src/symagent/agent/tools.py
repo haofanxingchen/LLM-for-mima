@@ -332,7 +332,7 @@ TOOL_SCHEMAS: List[Dict[str, Any]] = [
         "type": "function",
         "function": {
             "name": "run_experiment",
-            "description": "Run a full recorded experiment (plan -> search -> verify -> database -> report) for a range of rounds. For cipher='aes' with method='integral' or 'key-recovery', max_rounds must be 4 and this runs the 4-round Square integral key-recovery attack.",
+            "description": "Run a full recorded experiment (plan -> search -> verify -> database -> report) for a range of rounds. For cipher='aes' with method='integral' or 'key-recovery', max_rounds must be 4 and this runs the 4-round Square integral key-recovery attack. For cipher='aes' with method='fault-analysis' or 'blackbox-campaign', max_rounds must be 10 (fault-model DFA or negative-result black-box campaign respectively; neither is a black-box AES break).",
             "parameters": {
                 "type": "object",
                 "properties": {
@@ -1057,13 +1057,13 @@ TOOL_SCHEMAS: List[Dict[str, Any]] = [
         "type": "function",
         "function": {
             "name": "aes_attack",
-            "description": "AES attacks: mode=attack runs 4-round AES-128 Square integral key recovery; mode=distinguish checks the 3-full-round integral distinguisher (AES-128/192/256); mode=plan returns the 4-14 round literature landscape; mode=fault runs full 10-round AES-128 key recovery ONLY under an explicit single-bit fault-injection model at the final-round input (NOT a black-box break). Use record=true to store experiment/report/evidence, and faults_per_byte for fault mode.",
+            "description": "AES attacks: mode=attack runs 4-round AES-128 Square integral key recovery; mode=distinguish checks the 3-full-round integral distinguisher (AES-128/192/256); mode=plan returns the 4-14 round literature landscape; mode=fault runs full 10-round AES-128 key recovery ONLY under an explicit single-bit fault-injection model at the final-round input (NOT a black-box break); mode=campaign runs the bounded single-key black-box 10-round AES-128 method-combination negative-result audit (local probes + literature combinations; recovers NO key and finds no practical break). Use record=true to store experiment/report/evidence.",
             "parameters": {
                 "type": "object",
                 "properties": {
-                    "mode": {"type": "string", "enum": ["attack", "distinguish", "plan", "fault"], "default": "attack"},
+                    "mode": {"type": "string", "enum": ["attack", "distinguish", "plan", "fault", "campaign"], "default": "attack"},
                     "variant": {"type": "string", "enum": ["AES-128", "AES-192", "AES-256"], "default": "AES-128"},
-                    "rounds": {"type": "integer", "description": "attack: 4; distinguish: 3; fault: 10; plan: any (defaults depend on mode)"},
+                    "rounds": {"type": "integer", "description": "attack: 4; distinguish: 3; fault: 10; campaign: 10; plan: any (defaults depend on mode)"},
                     "sets": {"type": "integer", "default": 3, "description": "number of 256-text integral sets"},
                     "active_byte": {"type": "integer", "default": 0},
                     "faults_per_byte": {"type": "integer", "default": 5, "description": "fault mode: single-bit faults per byte position"},
@@ -1765,16 +1765,50 @@ def execute_tool(name: str, arguments: Dict[str, Any], ctx: ToolContext) -> Dict
         )
         return {"ok": bool(result.get("ok")), "result": result}
     if name == "aes_attack":
-        from ..analysis import aes_fault, aes_integral
+        from ..analysis import aes_blackbox_campaign, aes_fault, aes_integral
 
         mode = str(arguments.get("mode") or "attack").lower()
         variant = str(arguments.get("variant") or "AES-128")
-        default_rounds = 10 if mode == "fault" else 3 if mode == "distinguish" else 4
+        default_rounds = 10 if mode in ("fault", "campaign") else 3 if mode == "distinguish" else 4
         rounds_arg = arguments.get("rounds")
         rounds = default_rounds if rounds_arg is None else int(rounds_arg)
         seed = int(arguments.get("seed", 0))
         active_byte = int(arguments.get("active_byte", 0))
         key_hex = arguments.get("key")
+        if mode == "campaign":
+            if variant.upper().replace("_", "-") not in ("AES-128", "AES128"):
+                return {"ok": False, "result": "AES black-box campaign currently targets AES-128 only"}
+            try:
+                if arguments.get("record"):
+                    exp = pipeline.run_aes_blackbox_campaign_experiment(
+                        ctx.conn, rounds=rounds, seed=seed,
+                        active_timeout=float(arguments.get("active_timeout", 3.0)),
+                        active_workers=2,
+                        integral_trials=max(1, int(arguments.get("trials", 2) or 2)),
+                        local_inversion_trials=max(1, int(arguments.get("local_inversion_trials", 30) or 30)),
+                    )
+                    best = exp.get("best_result") or {}
+                    return {
+                        "ok": bool(best.get("verified")),
+                        "result": {
+                            "experiment_id": exp.get("id"),
+                            "slug": exp.get("slug"),
+                            "status": exp.get("status"),
+                            "report_path": exp.get("report_path"),
+                            "benchmark_comparison": exp.get("benchmark_comparison"),
+                            "best_result": best,
+                        },
+                    }
+                result = aes_blackbox_campaign.run_campaign(
+                    rounds=rounds, seed=seed,
+                    active_timeout=float(arguments.get("active_timeout", 3.0)),
+                    active_workers=2,
+                    integral_trials=max(1, int(arguments.get("trials", 2) or 2)),
+                    local_inversion_trials=max(1, int(arguments.get("local_inversion_trials", 30) or 30)),
+                )
+            except Exception as exc:
+                return {"ok": False, "result": str(exc)}
+            return {"ok": bool(result.get("verified")), "result": result}
         if mode == "plan":
             result = aes_integral.plan(rounds, variant=variant)
             return {"ok": True, "result": result}

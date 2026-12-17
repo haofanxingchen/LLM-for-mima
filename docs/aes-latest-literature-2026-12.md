@@ -13,6 +13,8 @@
 2. 5–6 轮更有希望的是 **mixture-differential、partial sums + FFT、低数据 polytopic sieving**；7 轮是 **DS-MitM + cross-ratio / Möbius bridge、impossible polytopic、related-differential 区分器**。
 3. 低数据攻击的代价通常是指数级时间；平台应先把它们做成**透明的成本/边界规划**，而不是在本机假装复现 `2^34~2^105` 数据/时间攻击。
 4. 2026 年出现了若干**实现特定**的攻击（DNN AES、neural realization、white-box WBSLT），它们不威胁标准 Boolean AES，不能混入标准 AES 的安全结论。
+5. **2026-08 局部反演预印本（arXiv:2608.22904）**声称用 cycle finding + fast powering 做完整 AES-128 黑盒密钥恢复；平台审计见 `docs/aes-blackbox-10-round-campaign.md` 第 4.3 节：partial-key 实验需要已知 48–64 位密钥，小规模复现几乎全为准周期，n=128 预期约 `2^64` 次顺序黑盒调用、起点循环概率约 `2^-63.67`，fast powering 仍需要 `2^k` 次叶子调用。**不构成完整黑盒 10 轮破解**，KB 只登记文献信息、不登记为已验证攻击。
+6. 2026-12 平台黑盒 10 轮方法组合探索（`aes-blackbox-campaign`，实验 #128/#129，契约 #113 pass）未找到实用黑盒 10 轮 AES-128 密钥恢复；公开最佳 full-round 仍为 biclique（原论文 `2^126.18`，Tao–Wu 2015 `2^126.01`/`2^72` 数据，全码本类 `2^125.56`）。
 
 ## 2. 按轮数的最新最佳结果（精选）
 

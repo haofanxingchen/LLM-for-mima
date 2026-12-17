@@ -11,7 +11,8 @@ from .. import evidence, health
 from ..db import jdump, jload, query, query_one, utcnow
 from ..analysis import present_diff
 from ..analysis.registry import run_search
-from .report import (aes_attack_markdown, aes_fault_markdown, comparison_markdown,
+from .report import (aes_attack_markdown, aes_blackbox_campaign_markdown,
+                     aes_fault_markdown, comparison_markdown,
                      experiment_markdown, hull_markdown, sample_markdown)
 
 
@@ -113,6 +114,22 @@ def run_experiment(conn: sqlite3.Connection, cipher_slug: str, method: str = "di
                    plan_id: Optional[int] = None,
                    deadline: Optional[float] = None) -> Dict[str, Any]:
     cfg = load_config()
+    if cipher_slug.lower() == "aes" and method.lower() in (
+        "blackbox-campaign", "blackbox",
+    ):
+        extra = dict(config_extra or {})
+        return run_aes_blackbox_campaign_experiment(
+            conn,
+            rounds=int(max_rounds),
+            seed=int(extra.get("seed", 0)),
+            active_timeout=float(extra.get("active_timeout", 3.0)),
+            active_workers=int(extra.get("active_workers", 2)),
+            integral_trials=int(extra.get("integral_trials", 2)),
+            local_inversion_bits=tuple(extra.get("local_inversion_bits", (8, 12, 16, 20, 24))),
+            local_inversion_trials=int(extra.get("local_inversion_trials", 30)),
+            plan_id=plan_id,
+            config_extra=extra,
+        )
     if cipher_slug.lower() == "aes" and method.lower() in ("fault-analysis", "fault", "dfa"):
         extra = dict(config_extra or {})
         return run_aes_fault_experiment(
@@ -651,6 +668,169 @@ def run_aes_fault_experiment(conn: sqlite3.Connection, rounds: int = 10,
     return exp_dict
 
 
+def run_aes_blackbox_campaign_experiment(
+    conn: sqlite3.Connection,
+    rounds: int = 10,
+    *,
+    seed: int = 0,
+    active_timeout: float = 3.0,
+    active_workers: int = 2,
+    integral_trials: int = 2,
+    local_inversion_bits: tuple = (8, 12, 16, 20, 24),
+    local_inversion_trials: int = 30,
+    plan_id: Optional[int] = None,
+    config_extra: Optional[Dict[str, Any]] = None,
+) -> Dict[str, Any]:
+    """Run and record the black-box 10-round AES-128 method-combination campaign.
+
+    This is a negative-result audit: it explores and records why no practical
+    single-key black-box 10-round AES-128 key recovery is found. It does not
+    recover a key and must never be presented as a black-box AES break.
+    """
+    if int(rounds) != 10:
+        raise ValueError("run_aes_blackbox_campaign_experiment requires rounds=10")
+    method_slug = "blackbox-campaign"
+    config: Dict[str, Any] = {
+        "rounds": 10,
+        "seed": int(seed),
+        "engine": "campaign-audit",
+        "timeout": float(active_timeout),
+        "objective": "key-recovery",
+        "max_rounds": 10,
+        "active_timeout": float(active_timeout),
+        "active_workers": int(active_workers),
+        "integral_trials": int(integral_trials),
+        "local_inversion_bits": [int(n) for n in local_inversion_bits],
+        "local_inversion_trials": int(local_inversion_trials),
+    }
+    config.update(config_extra or {})
+    exp = create_experiment(
+        conn, "aes", method_slug, 10, objective="key-recovery",
+        name="AES-128 10-round black-box method-combination campaign (negative result; no practical break)",
+        config=config,
+    )
+    exp_id = int(exp["id"])
+    artifact_dir = DATA_DIR / "artifacts" / exp["slug"]
+    artifact_dir.mkdir(parents=True, exist_ok=True)
+    record_event(conn, exp_id, "planner",
+                 "目标：尝试方法组合，检验标准单密钥黑盒 10 轮 AES-128 是否存在实用密钥恢复；"
+                 "不依赖故障注入、相关密钥、侧信道、白盒或特定实现 oracle。")
+    conn.commit()
+    record_event(conn, exp_id, "executor",
+                 "运行 10 轮积分平衡探针、wide-trail CP-SAT 探针、局部反演小规模复现与全 128-bit "
+                 "黑盒成本审计；并汇总公开方法组合的复杂度边界。")
+    conn.commit()
+    from ..analysis import aes_blackbox_campaign
+
+    try:
+        result = aes_blackbox_campaign.run_campaign(
+            rounds=10,
+            seed=int(seed),
+            active_timeout=float(active_timeout),
+            active_workers=int(active_workers),
+            integral_trials=int(integral_trials),
+            local_inversion_bits=tuple(int(n) for n in local_inversion_bits),
+            local_inversion_trials=int(local_inversion_trials),
+        )
+    except Exception as exc:
+        result = {
+            "cipher": "aes", "variant": "AES-128", "method": method_slug,
+            "kind": "blackbox-campaign", "objective": "key-recovery",
+            "rounds": 10, "total_rounds": 10, "status": "error",
+            "verified": False, "practical_blackbox_break": False,
+            "blackbox_key_recovered": False, "recovered_key_hex": None,
+            "combination_attempts": [], "methods_considered": [],
+            "error": str(exc), "message": str(exc),
+            "model_boundary": (
+                "Single-key black-box AES-128 campaign error; no practical break found; "
+                "no key recovered; not a break."
+            ),
+        }
+    finished = utcnow()
+    artifact_path = artifact_dir / "campaign.json"
+    artifact_path.write_text(json.dumps(result, ensure_ascii=False, indent=2), encoding="utf-8")
+    status = "completed" if result.get("verified") else "no_result"
+    best = dict(result)
+    best.setdefault("rounds", 10)
+    best["attempted_rounds"] = 1
+    combos = result.get("combination_attempts") or []
+    probes = result.get("local_probes") or {}
+    active_probe = probes.get("wide_trail") or {}
+    integral_probe = probes.get("full_round_integral") or {}
+    record_event(
+        conn, exp_id, "evaluator",
+        f"探索状态={result.get('status')} verified={result.get('verified')} "
+        f"practical_blackbox_break={result.get('practical_blackbox_break')} "
+        f"combinations={len(combos)} active_sboxes={active_probe.get('active_sboxes')} "
+        f"balanced_bytes={integral_probe.get('balanced_bytes_count')}",
+    )
+    conn.commit()
+    cur = conn.execute(
+        "INSERT INTO runs (experiment_id,round_index,status,objective_value,result_json,artifact_path,log) "
+        "VALUES (?,?,?,?,?,?,?)",
+        (
+            exp_id, 10, str(result.get("status") or "error"),
+            None, jdump(result), str(artifact_path),
+            result.get("conclusion") or result.get("error") or "",
+        ),
+    )
+    run_id = int(cur.lastrowid)
+    if result.get("verified"):
+        details = {
+            "model_boundary": result.get("model_boundary"),
+            "practical_blackbox_break": result.get("practical_blackbox_break"),
+            "best_known_blackbox": result.get("best_known_blackbox"),
+        }
+        best_known = result.get("best_known_blackbox") or {}
+        for metric, value, unit in (
+            ("practical_blackbox_break", 0.0, "boolean"),
+            ("methods_considered", float(len(result.get("methods_considered") or [])), "methods"),
+            ("combination_attempts", float(len(combos)), "combinations"),
+            ("best_known_time_log2", best_known.get("time_log2"), "log2"),
+            ("best_known_data_log2", best_known.get("data_log2"), "log2"),
+            ("active_sboxes_10_round", active_probe.get("active_sboxes"), "sboxes"),
+            ("integral_balanced_bytes_10_round", integral_probe.get("balanced_bytes_count"), "bytes"),
+        ):
+            if value is not None:
+                conn.execute(
+                    "INSERT INTO results (experiment_id,run_id,metric,value,unit,verified,details_json) "
+                    "VALUES (?,?,?,?,?,?,?)",
+                    (exp_id, run_id, metric, float(value), unit, 1, jdump(details)),
+                )
+    conn.commit()
+    benchmark = _benchmark_comparison(conn, "aes", method_slug, 10)
+    exp_for_report = dict(exp)
+    exp_for_report.update({
+        "status": status, "finished_at": finished,
+        "best_result": best, "best_result_json": jdump(best),
+        "benchmark_comparison": benchmark,
+    })
+    events = [dict(r) for r in query(conn, "SELECT * FROM events WHERE experiment_id=? ORDER BY id", (exp_id,))]
+    report_dir = DATA_DIR / "reports"
+    report_dir.mkdir(parents=True, exist_ok=True)
+    report_path = report_dir / f"{exp['slug']}.md"
+    report_path.write_text(
+        aes_blackbox_campaign_markdown(exp_for_report, result, events), encoding="utf-8",
+    )
+    conn.execute(
+        "UPDATE experiments SET status=?, finished_at=?, best_result_json=?, benchmark_json=?, "
+        "report_path=?, notes=? WHERE id=?",
+        (status, finished, jdump(best), jdump(benchmark), str(report_path),
+         None, exp_id),
+    )
+    conn.commit()
+    row = query_one(conn, "SELECT * FROM experiments WHERE id=?", (exp_id,))
+    assert row is not None
+    exp_dict = dict(row)
+    exp_dict["best_result"] = jload(exp_dict.get("best_result_json"), {})
+    exp_dict["benchmark_comparison"] = benchmark
+    exp_dict["report_path"] = str(report_path)
+    exp_dict["runs"] = [{"round_index": 10, "status": result.get("status"), "result": result}]
+    exp_dict["events"] = events
+    evidence.record_experiment_evidence(conn, exp_dict, plan_id=plan_id)
+    return exp_dict
+
+
 def run_hull_experiment(conn: sqlite3.Connection, cipher_slug: str,
                         method: str = "differential", rounds: int = 4,
                         max_trails: int = 4, timeout: float = 60.0,
@@ -1023,6 +1203,19 @@ def replay_experiment(conn: sqlite3.Connection, ident: str) -> Dict[str, Any]:
             key_hex=cfg.get("key_hex"),
             config_extra=common,
         )
+    if (str(original.get("cipher_slug") or "").lower() == "aes"
+            and method in ("blackbox-campaign", "blackbox")):
+        return run_aes_blackbox_campaign_experiment(
+            conn,
+            rounds=rounds,
+            seed=int(cfg.get("seed", 0)),
+            active_timeout=float(cfg.get("active_timeout", cfg.get("timeout", 3.0))),
+            active_workers=int(cfg.get("active_workers", 2)),
+            integral_trials=int(cfg.get("integral_trials", 2)),
+            local_inversion_bits=tuple(cfg.get("local_inversion_bits", (8, 12, 16, 20, 24))),
+            local_inversion_trials=int(cfg.get("local_inversion_trials", 30)),
+            config_extra=common,
+        )
     return run_experiment(
         conn,
         str(original.get("cipher_slug") or "present"),
@@ -1151,7 +1344,7 @@ def _reproduction_fields(best: Dict[str, Any]) -> Dict[str, Any]:
         "gap_log2", "trail_count", "input_diff", "output_diff",
         "input_mask", "output_mask", "verified", "recovered_key_hex",
         "last_round_key_hex", "data_log2", "time_log2", "faults_total",
-        "faults_per_byte",
+        "faults_per_byte", "practical_blackbox_break", "blackbox_key_recovered",
     )
     return {key: best.get(key) for key in keys if key in best}
 

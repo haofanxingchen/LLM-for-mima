@@ -10,12 +10,12 @@
 | 9/12 | AES-192 | DS-MITM + key-dependent sieve | 2^121 CP（round-3 变体 2^117） | 2^187.5（变体 2^182.4） | 2^185（变体 2^181） | Li–Jia–Wang, FSE 2014 | 否 |
 | 9/14 | AES-256 | DS-MITM | 2^120 CP | 2^203 | 2^203 | Derbez–Fouque–Jean, EUROCRYPT 2013（ePrint 2012/477） | 否 |
 | 10/14 | AES-256 | MITM（6-round distinguisher + 4 recovery rounds） | 2^105 CP | 2^253.2 | 2^189 bytes | Lu–Zhou, DCC 92:957–973 (2024) | 否 |
-| 10/10 | AES-128 | Biclique | 2^88 | 2^126.18 | 2^8 | Bogdanov–Khovratovich–Rechberger, ePrint 2011/449 | 否（仅比 2^128 穷举快约 3.8 bit） |
+| 10/10 | AES-128 | Biclique | 2^88 | 2^126.18 | 2^8 | Bogdanov–Khovratovich–Rechberger, ePrint 2011/449 | 否（仅比 2^128 穷举快约 1.8 bit；Tao–Wu 2015 为 2^126.01 / 2^72 数据） |
 | 12/12 | AES-192 | Biclique | 2^80 | 2^189.74 | 2^8 | 同上 | 否 |
 | 14/14 | AES-256 | Biclique | 2^40 | 2^254.42 | 2^8 | 同上 | 否 |
 
 结论：
-- **黑盒 9–10 轮不存在现实可行的全密钥恢复**。对 AES-128，完整 10 轮已知最好结果仍是 biclique（`2^126.18` 时间、`2^88` 数据），不是实用破解。
+- **黑盒 9–10 轮不存在现实可行的全密钥恢复**。对 AES-128，完整 10 轮已知最好结果仍是 biclique 家族（原论文 `2^126.18` 时间、`2^88` 数据；Tao–Wu 2015 改进到 `2^126.01` 时间、`2^72` 数据；ePrint 2014/932 全码本 biclique 类到 `2^125.56`），相对 `2^128` 仅快约 1.8–2.4 bit，不是实用破解。2026-12 新增的黑盒 10 轮方法组合负结果审计见 `docs/aes-blackbox-10-round-campaign.md`。
 - AES-192/256 的 9–10 轮 MITM 数据/时间/内存仍达到 `2^105–2^253`，只能作为成本模型与文献对照，不能在本机重放。
 - 这些结果已加入 KB：`kb/literature/aes-high-round.yaml`、`kb/benchmarks/aes-high-round.yaml`，并反映在 `aes_integral.plan(9/10)` / `symagent aes-attack --mode plan --rounds 9/10`。
 
@@ -84,3 +84,9 @@ symagent aes-attack --mode fault --rounds 10 --faults-per-byte 5 --seed 42 --rec
 1. **更强故障模型**：实现 Piret–Quisquater 的原始位置（第 8/9 轮之间的字节故障、2 个故障密文）或 Giraud–Thillard 版本，扩展到 AES-192/256；这仍是故障模型，不是黑盒。
 2. **9–10 轮黑盒自动攻击搜索**：参考 ePrint 2025/2213 / 2021/427 的 MILP 模型，建立 AES-192/256 9–10 轮 MITM 配置搜索器；目标是在模型层面复现或改进 `2^121/187.5/185`、`2^105/253.2/189` 等成本，而不是声称本机跑出密钥。
 3. **10 轮 wide-trail CP-SAT 最优性证明**：当前 30s 内返回 feasible 55；可加对称破缺/固定端点把“找到 55”提升为“证明最优 55”，作为完整 10 轮结构下界证书。
+
+## 6. 黑盒 10 轮方法组合负结果（2026-12-17 更新）
+
+- 已新增 `docs/aes-blackbox-10-round-campaign.md` 与 `analysis/aes_blackbox_campaign.py`：在标准单密钥黑盒模型下枚举 8 类方法组合（积分+partial sums/FFT、mixture differential、boomerang、impossible polytopic、DS-MITM、biclique、局部反演 cycle finding、代数/SAT），并运行 10 轮积分探针、10 轮 wide-trail 探针与局部反演小规模复现。
+- 实际库负结果实验 **#128**（`aes-blackbox-campaign-20261217t111721`，verified，`status=no_practical_blackbox_break`，`practical_blackbox_break=false`，未恢复密钥）；重放 **#129** 与 `reproduction_check` 通过；第 12 类契约 `blackbox-campaign` 检查 **pass**（证据 #113）。
+- 局部反演预印本 arXiv:2608.22904 的审计见该文档第 4.3 节：partial-key 实验依赖 48–64 位已知密钥；n=128 预期 ~`2^64` 次顺序黑盒调用、起点循环概率 ~`2^-63.67`；“fast powering”仍为 `2^k` 次叶子调用。**未发现真正意义上的黑盒 10 轮 AES 破解。**

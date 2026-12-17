@@ -1,7 +1,7 @@
 # SymAgent 数据库审计
 
 - 数据库：`D:\毕设相关\symagent-github\data\symagent.sqlite3`
-- 大小：8.58 MiB（WAL 0.0 KiB）
+- 大小：8.66 MiB（WAL 0.0 KiB）
 - integrity：`ok`
 - 外键错误：0
 - journal：`wal`
@@ -12,18 +12,18 @@
 | --- | ---: |
 | `ciphers` | 43 |
 | `standards` | 45 |
-| `papers` | 334 |
-| `attacks` | 212 |
+| `papers` | 336 |
+| `attacks` | 213 |
 | `code_templates` | 56 |
 | `method_cards` | 26 |
-| `experiments` | 127 |
-| `runs` | 391 |
-| `results` | 520 |
-| `events` | 998 |
+| `experiments` | 129 |
+| `runs` | 393 |
+| `results` | 534 |
+| `events` | 1004 |
 | `plans` | 10 |
-| `evidence` | 108 |
+| `evidence` | 113 |
 | `llm_usage` | 0 |
-| `research_memory` | 127 |
+| `research_memory` | 129 |
 | `game_sessions` | 0 |
 | `agent_sessions` | 0 |
 | `tasks` | 122 |
@@ -31,12 +31,12 @@
 
 ## 健康检查
 
-- FTS：838 / 838（ok）
+- FTS：841 / 841（ok）
 - 索引：25 / 25
 - 论文别名：11 / 11 已解析
 - 论文标题重复组：0
 - 论文 URL 重复组：0
-- 攻击结果重叠组：8
+- 攻击结果重叠组：9
 - 完全重复攻击组：0
 - 陈旧 running 实验：0
 - 未签名证据：0
@@ -45,4 +45,4 @@
 
 | 级别 | 代码 | 说明 |
 | --- | --- | --- |
-| info | `attack_overlap` | 8 attack groups share cipher/type/rounds but are not exact duplicates; review models/sources |
+| info | `attack_overlap` | 9 attack groups share cipher/type/rounds but are not exact duplicates; review models/sources |

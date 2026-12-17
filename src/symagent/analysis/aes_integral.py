@@ -606,6 +606,12 @@ LITERATURE_BEST_KNOWN: Dict[int, List[Dict[str, Any]]] = {
             "boundary": "full 10/10 rounds; marginal speed-up over 2^128 brute force; not practical",
         },
         {
+            "name": "Biclique (improved, unbalanced 2^16 x 2^8)", "variant": "AES-128",
+            "data_log2": 72.0, "time_log2": 126.01, "memory_log2": None,
+            "time_units": "encryptions / blocks", "source": "Tao-Wu, ACISP 2015 (DOI 10.1007/978-3-319-19962-7_3)",
+            "boundary": "full 10/10 rounds; best published time with data below full codebook; still ~2 bit below 2^128 brute force and not practical",
+        },
+        {
             "name": "MITM (6-round distinguisher + 4 recovery rounds)", "variant": "AES-256",
             "data_log2": 105.0, "time_log2": 253.2, "memory_log2": 189.0,
             "time_units": "10-round AES-256 encryptions; memory in bytes", "source": "Lu-Zhou, Designs Codes and Cryptography 92:957-973 (2024)",

@@ -278,6 +278,140 @@ def aes_fault_markdown(experiment: Dict[str, Any], result: Dict[str, Any],
     return "\n".join(lines) + "\n"
 
 
+def aes_blackbox_campaign_markdown(experiment: Dict[str, Any], result: Dict[str, Any],
+                                   events: Optional[List[Dict[str, Any]]] = None) -> str:
+    lines: List[str] = [
+        f"# 实验报告：{experiment.get('name') or experiment.get('slug')}",
+        "",
+        "## 1. 基本信息",
+        "",
+        "| 字段 | 值 |",
+        "| --- | --- |",
+    ]
+    for key in ("slug", "cipher_slug", "variant", "method", "objective", "target_rounds",
+                "status", "started_at", "finished_at"):
+        lines.append(f"| {key} | {_fmt(experiment.get(key))} |")
+    try:
+        config = json.loads(experiment.get("config_json") or "{}")
+    except (TypeError, ValueError):
+        config = {}
+    lines.append(f"| engine | {_fmt(config.get('engine', 'campaign-audit'))} |")
+    lines.append(f"| seed | {_fmt(config.get('seed'))} |")
+    lines.append("")
+    lines.append("## 2. 探索结论（负结果）")
+    lines.append("")
+    lines.append(f"- 结果状态：**{result.get('status')}**（verified={result.get('verified')}）")
+    lines.append(f"- 是否找到实用黑盒 10 轮攻击：**{result.get('practical_blackbox_break')}**")
+    lines.append("- 是否恢复黑盒 10 轮密钥：**否**（未恢复任何密钥，`recovered_key_hex=null`）")
+    lines.append(f"- 模型边界：{result.get('model_boundary')}")
+    lines.append(f"- 结论摘要：{result.get('conclusion')}")
+    lines.append("")
+    best = result.get("best_known_blackbox") or {}
+    lines.append("## 3. 公开最佳单密钥 10 轮参照")
+    lines.append("")
+    lines.append(f"- 方法：{best.get('attack')}")
+    lines.append(f"- 轮数：{best.get('rounds')}/{best.get('total_rounds')} 轮；"
+                 f"时间 = 2^({best.get('time_log2')}) {best.get('time_units')}；"
+                 f"数据 = 2^({best.get('data_log2')})；内存 = 2^({best.get('memory_log2')})")
+    lines.append(f"- 相对 2^128 穷举的加速：约 {best.get('speedup_over_bruteforce_bits')} bit（不实用）")
+    lines.append(f"- 边界：{best.get('boundary')}")
+    for item in best.get("improved_variants") or []:
+        lines.append(f"- 改进变体：{item.get('source')}：time=2^({item.get('time_log2')})，"
+                     f"data=2^({item.get('data_log2')})；{item.get('note')}")
+    lines.append("")
+    lines.append("## 4. 考虑的方法族与本地/文献状态")
+    lines.append("")
+    lines.append("| 方法族 | 黑盒单密钥 | 最佳 AES-128 轮数 | 时间 log2 | 数据 log2 | 是否达 10 轮 AES-128 | 是否实用 |")
+    lines.append("| --- | --- | ---: | ---: | ---: | --- | --- |")
+    for m in result.get("methods_considered") or []:
+        b = m.get("best_aes128") or {}
+        lines.append(
+            f"| {m.get('name')} | {m.get('blackbox_single_key')} | "
+            f"{_fmt(m.get('best_aes128_rounds'))} | {_fmt(b.get('time_log2'))} | "
+            f"{_fmt(b.get('data_log2'))} | {m.get('reaches_full_10_aes128')} | "
+            f"{m.get('practical_full_10_aes128')} |"
+        )
+    lines.append("")
+    lines.append("## 5. 尝试的方法组合与结果")
+    lines.append("")
+    lines.append("| 组合 | 覆盖 AES-128 轮数 | 时间 log2 | 数据 log2 | 预算差距 bit | 是否实用 10 轮 | 结果说明 |")
+    lines.append("| --- | ---: | ---: | ---: | ---: | --- | --- |")
+    for item in result.get("combination_attempts") or []:
+        lines.append(
+            f"| {item.get('name')} | {_fmt(item.get('rounds_reached_aes128'))} | "
+            f"{_fmt(item.get('time_log2'))} | {_fmt(item.get('data_log2'))} | "
+            f"{_fmt(item.get('budget_gap_bits'))} | {item.get('practical_full_10_aes128')} | "
+            f"{item.get('outcome')} |"
+        )
+    lines.append("")
+    lines.append(f"注：预算差距按显式的启发式阈值 2^({result.get('practical_budget_log2_heuristic')}) 时间/数据估算，"
+                 "不同时间单位（encryptions/additions）不能直接等同；它只用于展示与实用预算的差距，不是安全性下界证明。")
+    lines.append("")
+    probes = result.get("local_probes") or {}
+    lines.append("## 6. 本地可复核探针")
+    lines.append("")
+    integral = probes.get("full_round_integral") or {}
+    lines.append(f"### 6.1 10 轮积分平衡探针")
+    lines.append("")
+    lines.append(f"- status={integral.get('status')}，balanced_bytes={integral.get('balanced_bytes_count')}/16，"
+                 f"trials={integral.get('trials')}，data_per_trial={integral.get('data_per_trial')}")
+    lines.append(f"- 边界：{integral.get('model_boundary')}")
+    lines.append("")
+    active = probes.get("wide_trail") or {}
+    lines.append(f"### 6.2 10 轮 wide-trail 活跃 S 盒探针（CP-SAT）")
+    lines.append("")
+    lines.append(f"- status={active.get('status')}，active_sboxes={active.get('active_sboxes')}，"
+                 f"verified={active.get('verified')}，optimality_proved={active.get('optimality_proved')}，"
+                 f"solve_seconds={active.get('solve_seconds')}")
+    lines.append(f"- 边界：{active.get('model_boundary')}")
+    lines.append("")
+    local = probes.get("local_inversion") or {}
+    lines.append(f"### 6.3 局部反演 / cycle finding 小规模复现与成本审计")
+    lines.append("")
+    lines.append(f"- 论文：{local.get('paper')}")
+    for run in local.get("runs") or []:
+        lines.append(
+            f"- n={run.get('unknown_bits')} unknown bits（{run.get('n_known_key_bits')} bits known）："
+            f"trials={run.get('trials')}，periodic={run.get('periodic_trials')}，"
+            f"quasi-periodic={run.get('quasi_periodic_trials')}，timed_out={run.get('timed_out_trials')}，"
+            f"recovered_key_matches={run.get('recovered_key_matches')}，median_period={run.get('median_period')}"
+        )
+    cost = local.get("cost_audit") or {}
+    lines.append(f"- 全 128-bit 成本审计：预期顺序黑盒调用 ~2^({cost.get('full_128_expected_sequential_aes_calls_log2')})；"
+                 f"起始点位于周期上的概率 ~2^({cost.get('full_128_cyclic_start_probability_log2')})；"
+                 f"1024 个候选周期检查约 2^({cost.get('full_128_period_search_total_calls_log2_with_1024_candidates')}) 次调用。")
+    lines.append(f"- fast powering 审计：{cost.get('fast_power_leaf_calls_2_pow_k')}；"
+                 "平方代码树不减少黑盒叶子调用，因此不是多项式时间验证。")
+    lines.append(f"- 边界：{local.get('model_boundary')}")
+    lines.append("")
+    lines.append("## 7. 被排除的非黑盒模型")
+    lines.append("")
+    for item in result.get("excluded_methods") or []:
+        lines.append(f"- **{item.get('name')}**（blackbox_single_key={item.get('blackbox_single_key')}）：{item.get('reason')}")
+    lines.append("")
+    if experiment.get("benchmark_comparison"):
+        bc = experiment["benchmark_comparison"]
+        lines.append("## 8. 基准库对比")
+        lines.append("")
+        lines.append(f"- 已知最佳轮数：{_fmt(bc.get('best_known_rounds'))}；本次轮数：{_fmt(bc.get('ours_rounds'))}；"
+                     f"结论：{bc.get('verdict')}")
+        lines.append(f"- 说明：{bc.get('note')}")
+        lines.append("")
+    lines.append("## 9. 最终判断")
+    lines.append("")
+    lines.append("- 本探索没有找到任何实用的单密钥黑盒 10 轮 AES-128 密钥恢复方法，也没有恢复密钥。")
+    lines.append("- 不能把本探索、fault-model DFA、related-key 或实现特定结果说成“标准黑盒 AES 已被破解”；这类表述是越界的。")
+    lines.append("- 当前唯一到达 10/10 轮的单密钥黑盒路径仍是 biclique，时间约 2^126（相对 2^128 仅快 1.8–2.4 bit），不构成实用威胁。")
+    lines.append("")
+    if events:
+        lines.append("## 10. 事件日志")
+        lines.append("")
+        for ev in events:
+            lines.append(f"- `{ev.get('created_at')}` **{ev.get('role')}**：{ev.get('message')}")
+        lines.append("")
+    return "\n".join(lines) + "\n"
+
+
 def summary_markdown(rows: List[Dict[str, Any]], generated_at: str = "") -> str:
     lines = ["# 实验最佳结果汇总", ""]
     if generated_at:

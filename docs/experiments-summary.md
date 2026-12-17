@@ -1,9 +1,10 @@
 # 实验最佳结果汇总
 
-> generated_at: `2026-12-17T10:54:49+00:00`
+> generated_at: `2026-12-17T11:20:09+00:00`
 
 | 算法 | 方法 | 实验数 | 最远轮数 | 值 log2 | 下界 log2 | 活跃盒 | 代表实验 |
 | --- | --- | ---: | ---: | ---: | ---: | ---: | --- |
+| aes | blackbox-campaign | 2 | 10 | - | - | - | #128 `aes-blackbox-campaign-20261217t111721` |
 | aes | differential | 1 | 1 | - | - | 1 | #78 `aes-differential-20261215t123742` |
 | aes | fault-analysis | 2 | 10 | - | - | - | #126 `aes-fault-analysis-20261217t105412` |
 | aes | integral | 2 | 4 | - | - | - | #124 `aes-integral-20261217t100953` |

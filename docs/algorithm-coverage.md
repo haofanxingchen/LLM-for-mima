@@ -123,8 +123,9 @@ trivium, twine, warp, xoodoo, xtea, zuc
   - **3 个完整轮积分区分器**：1 个活跃输入字节（256 明文）→ 16 个输出字节异或和均为 0（`full_rounds=True`，经典 Square 性质；`variant=AES-128/192/256` 均验证通过）。
   - **4 轮 Square 密钥恢复（仅 AES-128）**：3 个完整轮 + 标准末轮（SubBytes/ShiftRows/AddRoundKey，无 MixColumns）；逐字节猜末轮密钥，InvSubBytes 后做平衡过滤，多集合求交；恢复 16 字节末轮密钥后用 `invert_key_schedule_128` 反推主密钥；独立 re-encryption 与密钥编排一致性复核。AES-192/256 无法从 4 轮末轮密钥直接反推主密钥，平台显式拒绝并提示只用 distinguish。
   - 默认 `sets=3`：768 选择明文，`16*256*256*3 = 3,145,728` 次平衡检查（`2^21.585`）；纯 Python 实测约 0.36s。
-  - **边界与最新文献**：只覆盖 4/10 轮 reduced-round AES-128；1–3 轮标准末轮的平衡过滤退化，被显式拒绝；5+ 轮需要 partial-sum/FFT、mixture differential、impossible polytopic、MITM 等模型，`plan(rounds)` 输出 4–14 轮最新文献景观。IET 2025 已证明 5 轮及以上无经典积分区分器；完整 10 轮 AES-128 未被实用破解（最佳单密钥 biclique 时间 `2^126.18`）。
-  - **10 轮故障模型 DFA**：`analysis/aes_fault.py` 在单比特末轮输入故障模型下（80 个故障密文）端到端恢复完整 10 轮 AES-128 主密钥，独立复核通过，第 11 类契约 `fault-key-recovery` 强制标注非黑盒边界；9–10 轮黑盒 MITM/biclique 仅作文献成本规划。详见 `docs/aes-cryptanalysis.md`、`docs/aes-latest-literature-2026-12.md` 与 `docs/aes-9-10-rounds.md`。
+  - **边界与最新文献**：只覆盖 4/10 轮 reduced-round AES-128；1–3 轮标准末轮的平衡过滤退化，被显式拒绝；5+ 轮需要 partial-sum/FFT、mixture differential、impossible polytopic、MITM 等模型，`plan(rounds)` 输出 4–14 轮最新文献景观。IET 2025 已证明 5 轮及以上无经典积分区分器；完整 10 轮 AES-128 未被实用破解（biclique 原论文 `2^126.18`，Tao–Wu 2015 改进到 `2^126.01` 时间/`2^72` 数据，全码本 biclique 类 `2^125.56`，均非实用）。
+  - **10 轮故障模型 DFA**：`analysis/aes_fault.py` 在单比特末轮输入故障模型下（80 个故障密文）端到端恢复完整 10 轮 AES-128 主密钥，独立复核通过，第 11 类契约 `fault-key-recovery` 强制标注非黑盒边界；9–10 轮黑盒 MITM/biclique 仅作文献成本规划。
+  - **黑盒 10 轮方法组合负结果**：`analysis/aes_blackbox_campaign.py` 枚举 8 类单密钥黑盒方法组合并运行 10 轮积分/wide-trail 探针、局部反演预印本审计；结论 `no_practical_blackbox_break`、未恢复密钥，第 12 类契约 `blackbox-campaign` 强制负结果边界（实验 #128/#129，契约 #113 pass）。详见 `docs/aes-cryptanalysis.md`、`docs/aes-latest-literature-2026-12.md`、`docs/aes-9-10-rounds.md` 与 `docs/aes-blackbox-10-round-campaign.md`。
 
 ### 3.5 积分经验评估（PRESENT / GIFT）
 
@@ -391,7 +392,7 @@ symagent platform-gaps --out docs/platform-gaps.md
 
 - 除 AES 4 轮 Square 专用密钥恢复外，新模型主要是**特征/下界搜索**，不是密钥恢复，也不是完整 differential/hull 概率。
 - `verified` 表示平台独立复核了结构、DDT/LAT 和线性层（或 AES 的 re-encryption/密钥编排一致性），不等于复现了论文中的完整攻击。
-- AES 的 wide-trail 仍只覆盖 active-byte 下界，完整 8-bit DDT 特征搜索仍未实现；AES 密钥恢复仅覆盖 4/10 轮 Square，不构成完整 AES 破解。
+- AES 的 wide-trail 仍只覆盖 active-byte 下界，完整 8-bit DDT 特征搜索仍未实现；AES 可运行条件密钥恢复为 4/10 轮 Square，另在明确故障模型下有 10 轮单比特 DFA（非黑盒）；黑盒 10 轮方法组合审计为负结果（未找到实用黑盒密钥恢复），均不构成完整黑盒 AES 破解。
 - 43/43 现在都有结构模型，但其中多个是**reduced-round 或 component 模型**，不是完整 cipher 概率模型：SHA-3（1 轮）、Grain（16/256 拍）、Trivium（70/1152 拍）、ZUC（单次 F）、ChaCha/Salsa（单 quarter-round）、BELT（首轮）、Alzette（4 轮 ARX box）、SM4/SIMON/LEA/SPARX/SM4 linear、AES 4 轮 Square 等；具体边界见每节和结果的 `model_boundary`。当前能力 scope 计数为完整/未标注 18 + reduced-round 21 + component 4。
 - 方法族覆盖为 **family-aware**：块/AEAD/流密码按 7 个方法族检查；置换/component 不要求 key-recovery；Merkle-Damgård Hash 检查 `hash-differential/message-modification`。没有专用特征/证明模型的算法族由 `analysis/method_plans.py` 的 **generic method-planner** 补齐（`kind=method-plan`、`status=implemented-planner`），审计会单独报告 `planner_ciphers=38`；规划层不冒充已验证 trail/证明，真实模型仍以非方法的专用模块为准。
 - 当前 Hash 做到全摘要差分采样与 MD5/SHA-1/SHA-256 单步消息修改；SM3 的 compression-level 修改仍未实现。

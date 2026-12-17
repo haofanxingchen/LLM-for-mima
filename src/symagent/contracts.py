@@ -189,6 +189,23 @@ CONTRACTS: Dict[str, Dict[str, Any]] = {
         "required_evidence": ["independent_verification", "experiment_bundle"],
         "optional_evidence": ["benchmark_comparison", "reproduction_check", "novelty_scan", "llm_review"],
     },
+    "blackbox-campaign": {
+        "claim_type": "blackbox-campaign",
+        "label": "黑盒 10 轮 AES 方法组合探索（负结果审计）",
+        "allowed": [
+            "单密钥黑盒模型下 10 轮 AES-128 方法组合探索记录与未找到实用破解的结论",
+            "最佳公开单密钥 full-round biclique 约 2^126 时间（非实用）的文献对照",
+            "10 轮积分/wide-trail 探针、局部反演小规模复现与成本审计的可复核结果",
+        ],
+        "forbidden": [
+            "把本探索写成完整/实用黑盒 10 轮 AES 破解",
+            "把 fault-model、related-key、white-box、侧信道或神经网络实现结果计入黑盒破解",
+            "把局部反演 partial-key 实验外推为完整 AES-128 密钥恢复",
+            "声称首次/新攻击/最优（除非独立查新并人工复核）",
+        ],
+        "required_evidence": ["independent_verification", "experiment_bundle"],
+        "optional_evidence": ["benchmark_comparison", "reproduction_check", "novelty_scan", "llm_review"],
+    },
     "generic": {
         "claim_type": "generic",
         "label": "通用实验",
@@ -234,8 +251,10 @@ def contract_for(method: str, cipher: Optional[str] = None,
     kind = str(capability_kind or "").lower()
     if kind in ("active-sbox", "recovery-plan", "boomerang-characteristic",
                 "differential-linear-characteristic", "integral-key-recovery",
-                "dfa-key-recovery"):
+                "dfa-key-recovery", "blackbox-campaign"):
         key = "fault-key-recovery" if kind == "dfa-key-recovery" else kind
+    elif method == "blackbox-campaign":
+        key = "blackbox-campaign"
     elif "hull" in method or kind == "hull-lower-bound":
         key = "hull-lower-bound"
     elif method == "sample" or kind == "monte-carlo":
@@ -495,6 +514,42 @@ def check_experiment(conn: sqlite3.Connection, ident: str, record: bool = False,
             f"{'通过' if verified else '缺失'}。",
         )
 
+    if contract.get("claim_type") == "blackbox-campaign":
+        boundary_text = str(best.get("model_boundary") or "").lower()
+        boundary_ok = (
+            "black-box" in boundary_text
+            and ("no practical" in boundary_text or "not a break" in boundary_text)
+            and "no key" in boundary_text
+        )
+        add(
+            "blackbox_campaign_boundary",
+            boundary_ok,
+            "error",
+            "model_boundary 明确 single-key black-box 模型、未找到实用破解且未恢复密钥。"
+            if boundary_ok else
+            "缺少黑盒 10 轮探索边界：必须说明单密钥黑盒模型、未找到实用破解、没有恢复密钥。",
+        )
+        no_break_ok = (
+            best.get("practical_blackbox_break") is False
+            and best.get("blackbox_key_recovered") is False
+            and not best.get("recovered_key_hex")
+        )
+        add(
+            "no_practical_blackbox_break_claim",
+            no_break_ok,
+            "error",
+            "结果明确标为负结果：practical_blackbox_break=false、未恢复密钥。"
+            if no_break_ok else
+            "探索结果缺少负结果标记或声称恢复密钥；黑盒 10 轮破解声明必须另行独立验证并更新契约。",
+        )
+        combos = best.get("combination_attempts") or []
+        add(
+            "combination_attempts_recorded",
+            len(combos) >= 7,
+            "error",
+            f"已记录 {len(combos)} 个方法组合尝试。",
+        )
+
     # Forbidden-claim scan is the only place where text is treated as evidence.
     unsupported: List[Dict[str, Any]] = []
     if scan_report_text:
@@ -515,6 +570,22 @@ def check_experiment(conn: sqlite3.Connection, ident: str, record: bool = False,
                     context_text = str(item.get("context") or "")
                     if not re.search(
                         r"完整(?:密钥恢复|AES)|全轮|full[- ]round|full\s+AES|break\s+(?:the\s+)?full",
+                        context_text, re.I,
+                    ):
+                        continue
+                if contract.get("claim_type") == "blackbox-campaign" and item.get("category") == "key_recovery":
+                    # Negative-result reports legitimately discuss published
+                    # key-recovery attacks and explain why they do not work.
+                    # Only flag wording that presents a positive self-claim or
+                    # a practical black-box break.
+                    context_text = str(item.get("context") or "")
+                    if not re.search(
+                        r"(?:本(?:实验|探索|campaign|工作)|我们).{0,30}(?:恢复|破解|完成|实现)"
+                        r"|we\s+(?:recovered|achieved|broke|break|implemented)"
+                        r"|this\s+campaign\s+(?:recovered|achieves?|achieved|breaks?|broke)"
+                        r"|achiev(?:e|ed|es).{0,24}(?:break|key\s*recovery)"
+                        r"|成功.{0,8}(?:恢复|破解)"
+                        r"|practical\s+black[- ]box.{0,16}(?:key[- ]recovery|break)",
                         context_text, re.I,
                     ):
                         continue
@@ -550,6 +621,12 @@ def check_experiment(conn: sqlite3.Connection, ident: str, record: bool = False,
                 f"已独立复核的 {cipher} {rounds}/{best.get('total_rounds')} 轮 fault-model "
                 f"AES-128 密钥恢复；故障密文={best.get('faults_total')}；"
                 f"恢复主密钥={best.get('recovered_key_hex')}；这是故障注入模型结果，不是黑盒 AES 破解"
+            )
+        elif contract.get("claim_type") == "blackbox-campaign":
+            allowed.append(
+                f"单密钥黑盒模型下 {cipher} {rounds}/{best.get('total_rounds')} 轮方法组合探索"
+                f"（负结果）：未找到实用黑盒密钥恢复；最佳公开 biclique 约 2^126 时间"
+                f"（非实用）；不声称完整 AES 破解"
             )
         elif "hull" in method:
             allowed.append(

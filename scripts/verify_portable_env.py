@@ -156,6 +156,31 @@ def main(argv=None) -> int:
         checks["aes_fault"] = {"ok": False, "error": str(exc)}
         failures += 1
 
+    checks["aes_blackbox_campaign"] = {"ok": False}
+    try:
+        from symagent.analysis import aes_blackbox_campaign
+        camp = aes_blackbox_campaign.run_campaign(
+            10, seed=1, active_timeout=1.0, active_workers=2,
+            integral_trials=1, local_inversion_bits=(8, 12), local_inversion_trials=6,
+        )
+        checks["aes_blackbox_campaign"] = {
+            "ok": bool(
+                camp.get("verified")
+                and camp.get("practical_blackbox_break") is False
+                and camp.get("blackbox_key_recovered") is False
+                and camp.get("status") == "no_practical_blackbox_break"
+            ),
+            "status": camp.get("status"),
+            "practical_blackbox_break": camp.get("practical_blackbox_break"),
+            "combinations": len(camp.get("combination_attempts") or []),
+            "boundary": "single-key black-box 10-round AES-128 negative-result audit; no key recovered",
+        }
+        if not checks["aes_blackbox_campaign"]["ok"]:
+            failures += 1
+    except Exception as exc:
+        checks["aes_blackbox_campaign"] = {"ok": False, "error": str(exc)}
+        failures += 1
+
     test_result = None
     if args.run_tests:
         env = os.environ.copy()
@@ -200,6 +225,8 @@ def main(argv=None) -> int:
               f" (rounds={checks['aes_square'].get('rounds')}, 4/10 reduced-round)")
         print(f"  aes 10-round fault DFA: {'OK' if checks['aes_fault'].get('ok') else 'FAIL'}"
               f" (rounds={checks['aes_fault'].get('rounds')}/10, single-bit fault model only)")
+        print(f"  aes 10-round black-box campaign: {'OK' if checks['aes_blackbox_campaign'].get('ok') else 'FAIL'}"
+              f" (status={checks['aes_blackbox_campaign'].get('status')}, negative result; no key recovered)")
         if test_result is not None:
             print(f"  smoke tests: {'OK' if test_result['ok'] else 'FAIL'}")
         print(f"Summary: failures={failures} warnings={warnings}")

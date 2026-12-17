@@ -87,3 +87,34 @@ papers:
   url: "https://eprint.iacr.org/2025/2213"
   status: indexed
   notes: "2026-12 curated; abstract/full-text Table 1 checked. Cross-direction inspiration for automated MITM modeling; preimage/hashing model is separate from black-box block-cipher key recovery."
+- slug: tao2015biclique
+  title: "Improving the Biclique Cryptanalysis of AES"
+  authors: "Biaoshuai Tao, Hongjun Wu"
+  year: 2015
+  venue: "ACISP 2015 / LNCS 9144, pp. 39-56"
+  category: "1.1"
+  subcategory: "G"
+  abstract: >-
+    Increases biclique dimensions to 2^16 x 2^8 and 2^16 x 2^16 and reduces
+    matching-phase S-box computations, giving full-round single-key biclique
+    attacks on AES-128 with time 2^126.13 / data 2^56 and time 2^126.01 /
+    data 2^72, AES-192 with 2^189.91 time / 2^48 data, and AES-256 with
+    2^254.27 time / 2^40 data.
+  url: "https://doi.org/10.1007/978-3-319-19962-7_3"
+  status: indexed
+  notes: "2026-12 curated; Springer abstract checked. Full-round but purely theoretical: time is only ~1.8-2 bits below brute force; not a practical break."
+- slug: sule2026localinversion
+  title: "Black Box Cryptanalysis of AES128"
+  authors: "Virendra Sule, Kunal Telangi"
+  year: 2026
+  venue: "arXiv:2608.22904v2"
+  category: "1.1"
+  subcategory: "G"
+  abstract: >-
+    Proposes local inversion / cycle finding on F(x)=AES_x(P) for known-plaintext
+    key recovery, reports partial-key experiments with 64, 72 and 80 unknown key
+    bits (remaining 48-64 bits known), and extrapolates to full 128-bit key
+    recovery using a 10-bit period search and 'fast powering' of the forward map.
+  url: "https://arxiv.org/abs/2608.22904"
+  status: indexed
+  notes: "2026-12 curated; arXiv HTML v2 checked. NOT validated as a full AES-128 break: partial-key experiments assume 48-64 key bits already known; small-scale audit in src/symagent/analysis/aes_local_inversion.py and docs/aes-blackbox-10-round-campaign.md shows mostly quasi-periodic orbits, ~2^64 sequential calls expected for 128 unknown bits, and fast-powering still costs 2^k leaf black-box calls. No benchmark row claimed."

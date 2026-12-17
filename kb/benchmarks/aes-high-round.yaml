@@ -51,3 +51,20 @@ attacks:
     year: 2024
     verified: true
     notes: "10-round AES-256 single-key MitM attack (Lu-Zhou, DCC 92:957-973, 2024): data 2^105 chosen plaintexts, memory 2^189 bytes, time 2^253.2 ten-round AES-256 encryptions. Earlier variant in this paper: 2^255 time / 2^189 memory; Li-Jin 2016 corrected memory 2^217.4 bytes. 10/14 rounds only; not practical and not reproduced locally."
+
+  - cipher_slug: aes
+    variant: AES-128
+    attack_type: biclique
+    model: single-key
+    access_model: CPA
+    distinguisher_rounds: null
+    rounds_broken: 10
+    total_rounds: 10
+    time_log2: 126.01
+    data_log2: 72
+    memory_log2: null
+    probability_log2: null
+    source_slug: tao2015biclique
+    year: 2015
+    verified: true
+    notes: "Tao-Wu ACISP 2015 full 10-round AES-128 biclique: time 2^126.01, data 2^72 (also 2^126.13 time / 2^56 data with unbalanced biclique dimensions). Memory not extracted from the abstract; left null rather than guessed. Only ~1.8-2.0 bits faster than brute force; not practical and not reproduced locally."

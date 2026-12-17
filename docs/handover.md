@@ -19,8 +19,8 @@ db:   D:\毕设相关\symagent\data\symagent.sqlite3
 
 ciphers        43
 standards      45
-papers         334（2026-12 新增 2024–2026 AES 最新文献 + 9–10 轮/DFA 文献；2024+ 132；教材/综述/教程 10；I 5 / J 10；6 组重复论文已用 aliases 合并）
-attacks        212（166 verified；AES 31 条/28 verified；新增 2026 最新文献景观、9–10 轮 MITM 与 AES 平台复现记录；支持 4–14 轮文献成本规划；access_model 212/212）
+papers         336（2026-12 新增 2024–2026 AES 最新文献 + 9–10 轮/DFA 文献 + Tao–Wu 2015 biclique + arXiv:2608.22904 局部反演文献记录；2024+ 132；教材/综述/教程 10；I 5 / J 10；6 组重复论文已用 aliases 合并）
+attacks        213（167 verified；AES 32 条/29 verified；新增 2026 最新文献景观、9–10 轮 MITM、Tao–Wu biclique 改进与 AES 平台复现记录；支持 4–14 轮文献成本规划；access_model 213/213）
 code_templates 56
 method_cards   26（A–K 每类 ≥2）
 test_vectors   123（AES 增补 FIPS-197 C.2/C.3）
@@ -31,14 +31,14 @@ verified vectors 123
 backends: 6/17 available, 6 implemented
 validate: 0 errors, 0 warnings
 db-audit: integrity=ok fts=787/787 dup_titles=0 indexes=25/25
-evidence: 108（含 AES 实验 bundle、reproduction_check、claim_contract_check）
-memory: 127 active / 0 retired（result/lesson/decision；含 #124/#125 AES integral、#126/#127 AES 10 轮 fault-model DFA 恢复密钥与模型边界）
-experiments: 127（43 vector-verify baseline + 84 结构模型/复现/计划实验；含 AES 4 轮 Square 实验 #124/重放 #125、AES 10 轮 fault-model DFA 实验 #126/重放 #127；每个实验均有 runs/results；43/43 算法有非 baseline 实验）
+evidence: 113（含 AES 实验 bundle、reproduction_check、claim_contract_check）
+memory: 129 active / 0 retired（result/lesson/decision；含 #124/#125 AES integral、#126/#127 AES 10 轮 fault-model DFA 恢复密钥与模型边界、#128/#129 AES 黑盒 10 轮方法组合负结果审计）
+experiments: 129（43 vector-verify baseline + 86 结构模型/复现/计划实验；含 AES 4 轮 Square 实验 #124/重放 #125、AES 10 轮 fault-model DFA 实验 #126/重放 #127、AES 黑盒 10 轮方法组合负结果实验 #128/重放 #129；每个实验均有 runs/results；43/43 算法有非 baseline 实验）
 plans: 10/10 done（CLEFIA/Camellia/Gimli/TEA + ALZETTE/SHA3/XOODOO/AES/ASCON/CHAM linear 计划全部完成）
-platform: analysis 43/43（结构 43 + 经验 0）；attack-cost 已接；记录一致性 212/212 无算术异常；75 个 agent 工具；11 类声明契约（含 AES reduced-round `integral-key-recovery` 与 fault-model 10 轮 `fault-key-recovery`）；沙箱/异步计算/多角色隔离/活记忆/PDF 全文/知识卡审批/pinned oracle/checkpoints/模型网关容错/过程技能包（7 套）/统一上下文文件系统/会话归档记忆抽取/ AES 3 轮积分区分器（AES-128/192/256）+ 4 轮 AES-128 Square + 10 轮 fault-model DFA + `aes-attack --mode plan` 4–14 轮文献景观已接入
-agent-runtime: `sandbox.py` + `async_compute.py` + `roles.py` + `live_memory.py` + `library.py` + `oracle.py` + `checkpoints.py` + `agent/llm.py` + `skills.py` + `context_fs.py` + `session_memory.py` + `analysis/aes_integral.py` + `analysis/aes_fault.py` + `ciphers/aes.py`（reduced-round 纯 Python AES-128/192/256 模型）；CLI `live-memory/compute-job/library/challenge/checkpoint/skills/context-fs/agent-commit/aes-attack`；Web API `/api/live-memory`、`/api/library/*`、`/api/challenges/*`、`/api/compute-jobs*`、`/api/context/*`、`/api/skills*`、`/api/agent-sessions/<id>/commit`；便携体检 `scripts/verify_portable_env.py`（AES Square + 10 轮 DFA 冒烟）
+platform: analysis 43/43（结构 43 + 经验 0）；attack-cost 已接；记录一致性 213/213 无算术异常；75 个 agent 工具；12 类声明契约（含 AES reduced-round `integral-key-recovery`、fault-model 10 轮 `fault-key-recovery` 与黑盒 10 轮负结果 `blackbox-campaign`）；沙箱/异步计算/多角色隔离/活记忆/PDF 全文/知识卡审批/pinned oracle/checkpoints/模型网关容错/过程技能包（7 套）/统一上下文文件系统/会话归档记忆抽取/ AES 3 轮积分区分器（AES-128/192/256）+ 4 轮 AES-128 Square + 10 轮 fault-model DFA + 黑盒 10 轮方法组合负结果审计 + `aes-attack --mode plan` 4–14 轮文献景观已接入
+agent-runtime: `sandbox.py` + `async_compute.py` + `roles.py` + `live_memory.py` + `library.py` + `oracle.py` + `checkpoints.py` + `agent/llm.py` + `skills.py` + `context_fs.py` + `session_memory.py` + `analysis/aes_integral.py` + `analysis/aes_fault.py` + `analysis/aes_blackbox_campaign.py` + `analysis/aes_local_inversion.py` + `ciphers/aes.py`（reduced-round 纯 Python AES-128/192/256 模型）；CLI `live-memory/compute-job/library/challenge/checkpoint/skills/context-fs/agent-commit/aes-attack`；Web API `/api/live-memory`、`/api/library/*`、`/api/challenges/*`、`/api/compute-jobs*`、`/api/context/*`、`/api/skills*`、`/api/agent-sessions/<id>/commit`；便携体检 `scripts/verify_portable_env.py`（AES Square + 10 轮 DFA + 黑盒 10 轮 campaign 冒烟）
 gap flags: reduced_round_boundary 43（唯一剩余 flag，属模型边界而非能力缺失；method_gap/baseline_only/platform_behind_benchmark 均为 0）
-scorecard: 91.93/100（KB / 证据 / 广度 / LLM 核心；广度含 baseline；契约 fail=0；概率字段 75/79，2024–2026 新文献中 boomerang/truncated-differential 行未给出单一特征概率，未编造）
+scorecard: 92.00/100（KB / 证据 / 广度 / LLM 核心；广度含 baseline；契约 fail=0；概率字段 75/79，2024–2026 新文献中 boomerang/truncated-differential 行未给出单一特征概率，未编造）
 agent-eval: all 13/13（offline 8/8 + live 4/4 + blind 1/1；DeepSeek deepseek-chat，2026-12-11）
 agent-ablation: 10 任务 × 3 次：baseline 22/30、dump 21/30、pack 27/30、pack+memory 27/30、pack+memory+contract 30/30
 agent-eval blind: 1/1 pass（5.5k tokens，仅游戏工具）
@@ -213,6 +213,15 @@ symagent kb-candidates --reject <id> --reason "..."
 - **契约与证据链**：第 11 类契约 `fault-key-recovery` 强制 `model_boundary` 说明故障模型并拦截“标准黑盒 AES 破解”越界声明；`pipeline.run_aes_fault_experiment` 写实验/runs/results/报告/证据/重放复现；CLI `aes-attack --mode fault --rounds 10 [--record]`、agent `aes_attack(mode="fault")`；`verify_portable_env.py` 增加 10 轮 DFA 冒烟检查。
 - **实际库记录**：实验 #126 `aes-fault-analysis-20261217t105412`（10/10 轮，80 故障密文，recovered/verified，恢复主密钥 `390c8c7d7247342cd8100f2f6f770d65`、末轮密钥 `a7527ec805a3a746434d80dafa2632b9`）；重放实验 #127 的 `reproduction_check` 通过；专用契约 `fault-key-recovery` 检查 pass（0 error / 0 warning），证据 #108；`memory-sync` 已写入 2 条 fault-analysis 结果记忆。
 - **文档**：`docs/aes-9-10-rounds.md` 汇总黑盒 9–10 轮成本、10 轮 wide-trail 下界、DFA 模型/实测/边界，以及条件线性、不可能多面体、相关密钥、DNN/white-box 等其他方向的评估与未采用原因。
+
+### 3.1.7 2026-12-17 黑盒 10 轮方法组合攻关（负结果审计）
+
+- **目标与结论**：按“使用平台尝试不同方法组合、发现真正意义上的黑盒 10 轮 AES 破解”的要求，新增 `analysis/aes_blackbox_campaign.py` 与 `analysis/aes_local_inversion.py`；在标准单密钥黑盒模型下枚举 8 类方法组合并运行本地探针，**未找到任何实用黑盒 10 轮 AES-128 密钥恢复，未恢复密钥**（`status=no_practical_blackbox_break`，`practical_blackbox_break=false`，`blackbox_key_recovered=false`）。标准黑盒 AES-128 仍未被实用破解。
+- **方法组合**：Square/积分+partial sums/FFT（6 轮）、mixture differential（6 轮 AES-128）、boomerang（6 轮）、impossible polytopic（7 轮 AES-192/8 轮 AES-256）、DS-MITM+cross-ratio（7 轮 AES-128）、biclique（唯一 10/10 轮，原论文 `2^126.18`，Tao–Wu 2015 `2^126.01`/`2^72` 数据，全码本 biclique 类 `2^125.56`，均非实用）、局部反演 cycle finding（不构成完整密钥恢复）、代数/SAT（仅规划）。fault-model DFA、related-key、white-box/侧信道/神经实现、ASCII 分布 ciphertext-only 方法被显式排除，不计入黑盒结论。
+- **本地探针（实验 #128，seed=42）**：10 轮积分平衡 0/16（`no_balance`）；10 轮 wide-trail CP-SAT `status=feasible`, `active_sboxes=55`, `verified=true`（5s 超时，未完成最优性证明；结构模型非密钥恢复）；局部反演 n=8/12/16/20/24 各 30 trials：n=8 时 2 次周期成功并恢复密钥，其余均准周期，n=12–24 各 0 次周期成功；全 128-bit 成本审计 ~`2^64` 次顺序黑盒 AES 调用、起点循环概率 ~`2^-63.67`、1024 候选周期约 `2^74` 次调用，`fast powering` 仍为 `2^k` 次叶子调用。
+- **契约与证据**：第 12 类契约 `blackbox-campaign` 强制 `model_boundary` 与负结果标记，拦截“本实验完成黑盒 AES 破解/密钥恢复”等越界文本；实际库实验 **#128** `aes-blackbox-campaign-20261217t111721`（completed/verified）、重放 **#129**、`reproduction_check` 通过、`contract-check 128` 最终 **pass**（0 error / 0 warning，证据 #113）；`memory-sync` 后 129 条 active memory。
+- **KB 更新**：`kb/literature/aes-high-round.yaml` 新增 `tao2015biclique`（含基准记录：10/10 轮，`2^126.01` 时间/`2^72` 数据，memory 未从摘要提取故为 null）与 `sule2026localinversion`（仅文献记录，不登记为已验证攻击）；`docs/aes-blackbox-10-round-campaign.md` 记录完整审计与边界；`docs/aes-9-10-rounds.md`、`docs/aes-cryptanalysis.md`、`docs/algorithm-coverage.md`、`kb/skills/aes-cryptanalysis/SKILL.md` 已同步。
+- **测试**：新增 `tests/test_aes_blackbox_campaign.py`、`tests/test_aes_local_inversion.py`；`tests/test_platform_audit.py` 攻击一致性检查更新为 213 条；全量 pytest、`symagent validate`、`scripts/verify_portable_env.py` 待最终复跑确认后随提交推送。
 
 ### 3.2 参考算法实现
 
