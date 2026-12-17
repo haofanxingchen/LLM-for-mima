@@ -309,6 +309,28 @@ symagent contract-check 132 --record
 
 4. **记录**：实验 **#150** `aes-method-transfer-20261217t144949`（快速配置，约 21.4s，completed/verified，11 个顶层探针）、重放 **#151** `aes-method-transfer-20261217t145016`；`reproduction_check` 通过；`contract-check 150 --record` **pass**（证据 #157）；`memory-sync` 后 151 条 active memory。当前统计：337 篇文献、214 条攻击记录（168 verified）、151 个实验、157 条证据、151 条活跃记忆、14 类声明契约、scorecard 91.51/100。
 
+## 6h. 第十一阶段：Related-key boomerang 分拆界（2026-12-17 追加，实验 #152/#153）
+
+在 `aes_structure_search.py` 新增 `related_key_boomerang_split_probe`，把上一阶段 4 活跃 key-schedule DDT trail 固定轮密钥差分后用于 related-key boomerang 分拆审计：
+
+- 对分拆 `3+7`、`5+5`、`7+3`（总 10 轮），分别对上半段和下半段建立部分轮精确 byte-XOR 位级 activity 松弛模型：
+  - 每段输入状态差分自由（段首可视为任意的中间/明文/密文差分）；
+  - 段内逐轮经过 SubBytes（忽略 DDT，仅 active/nonzero）、ShiftRows、MixColumns 和固定轮密钥差分 AddRoundKey；
+  - 每段限时 1s，取求解器**对偶下界**作为活跃 cipher S 盒下界。
+- 实测结果（实验 #152）：
+
+| 分拆 | 上半段下界 | 下半段下界 | 合计下界 | 标准 boomerang 数据下界 |
+| --- | ---: | ---: | ---: | ---: |
+| 3+7 | 11（optimal） | 25（feasible dual） | 36 | `2^432` |
+| 5+5 | 21（optimal） | 17（feasible dual） | 38 | `2^456` |
+| 7+3 | 28（feasible dual） | 7（optimal） | 35 | `2^420` |
+
+- 计算方式：单活跃 S 盒最大 DP `2^-6`，标准 boomerang 概率 `p^2 q^2` 给出数据下界 `2^(12*(LB_upper+LB_lower))`；三个分拆最小数据下界为 **`2^420`**，远高于 `2^128`。
+- BCT 最大 switch 概率因子仅 `1.5`（`6/256` vs `4/256`），无法跨越 420 bit 以上的差距；5 轮 retracing 基线也无法由此扩展到 6–10 轮。
+- 边界：这是固定 key-schedule trail 的 **related-key boomerang 单特征负界**（密钥差分自由度），不排除多特征/聚类 boomerang 或其他密钥差分，也不是标准单密钥黑盒 10 轮密钥恢复。
+
+**记录**：实验 **#152** `aes-method-transfer-20261217t150447`（快速配置，约 25.3s，completed/verified）、重放 **#153** `aes-method-transfer-20261217t150518`；`reproduction_check` 通过；`contract-check 152 --record` **pass**（证据 #161）；`memory-sync` 后 153 条 active memory。当前统计：337 篇文献、214 条攻击记录（168 verified）、153 个实验、161 条证据、153 条活跃记忆、14 类声明契约、scorecard 91.56/100。
+
 ## 7. 追加文献观察（2026-08，ePrint 2026/1759）
 
 检索到 *Revisiting the Transferability of Chosen- to Known-plaintext Attacks and Applications to Round-reduced AES*（ePrint 2026/1759）。该方向研究如何把 chosen-plaintext 攻击迁移到 known-plaintext 模型，报告了 7 轮 AES-128 的 DS-MITM 等结果（约 2^125 时间 / 2^124 数据量级），但仍未威胁完整 10 轮 AES，也不是本平台可直接本地复现的实用攻击。该文献可作为后续“CP→KP 迁移”理论研究的方向，不改变本轮负结果。

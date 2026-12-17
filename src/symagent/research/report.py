@@ -551,6 +551,12 @@ def aes_method_transfer_markdown(experiment: Dict[str, Any], result: Dict[str, A
                  f"data>=2^{rkc.get('single_trail_data_lower_bound_log2')}，"
                  f"beats_bruteforce_2_128={rkc.get('beats_bruteforce_2_128')}；"
                  f"边界：{rkc.get('boundary')}")
+    rkb = struct.get("related_key_boomerang_split") or {}
+    lines.append(f"- Related-key boomerang 分拆界（3+7/5+5/7+3）："
+                 f"min total active lower bound={rkb.get('min_total_active_sboxes_lower_bound')}，"
+                 f"min standard boomerang data log2 lower bound={rkb.get('min_standard_boomerang_data_log2_lower_bound')}；"
+                 f"splits={[(sp.get('upper_rounds'), sp.get('lower_rounds'), sp.get('total_active_sboxes_lower_bound'), sp.get('standard_boomerang_data_log2_lower_bound'), sp.get('verified')) for sp in rkb.get('splits') or []]}；"
+                 f"边界：{rkb.get('boundary')}")
     lines.append("")
     alg = probes.get("algebraic_structure") or {}
     alg_sbox = alg.get("sbox") or {}

@@ -884,6 +884,195 @@ def related_key_cipher_differential_probe(
     }
 
 
+def _partial_related_key_activity_solve(
+    rkd: Sequence[bytes], start_round: int, end_round: int, *, timeout: float,
+) -> Dict[str, Any]:
+    """Exact byte-XOR activity bound for rounds start..end with fixed key diffs."""
+    from ortools.sat.python import cp_model
+
+    model = cp_model.CpModel()
+    one = model.NewConstant(1)
+
+    def new_byte(name: str) -> Tuple[List[Any], Any]:
+        bits = [model.NewBoolVar(f"{name}_{k}") for k in range(8)]
+        active = model.NewBoolVar(f"{name}_act")
+        model.AddMaxEquality(active, bits)
+        return bits, active
+
+    def xor_eq_zero(literals: Sequence[Any]) -> None:
+        model.AddBoolXOr(list(literals) + [one])
+
+    x_bits: List[List[Any]] = []
+    x_act: List[Any] = []
+    total_active: List[Any] = []
+    for r in range(int(start_round), int(end_round) + 1):
+        if not x_bits:
+            for i in range(16):
+                bits, act = new_byte(f"bk_x_{r}_{i}")
+                x_bits.append(bits)
+                x_act.append(act)
+        s_bits: List[List[Any]] = []
+        s_act: List[Any] = []
+        for i in range(16):
+            bits, act = new_byte(f"bk_s_{r}_{i}")
+            model.Add(act == x_act[i])
+            s_bits.append(bits)
+            s_act.append(act)
+        total_active.extend(s_act)
+        if r == int(end_round):
+            break
+        # Full-round linear layer (r < 10 here because end <= 10).
+        sr = [None] * 16
+        for c in range(4):
+            for row in range(4):
+                sr[4 * c + row] = s_bits[4 * ((c + row) % 4) + row]
+        mc: List[Optional[List[Any]]] = [None] * 16
+        for c in range(4):
+            col = [sr[4 * c + row] for row in range(4)]
+            for row in range(4):
+                out_bits: List[Any] = []
+                for k in range(8):
+                    lits: List[Any] = []
+                    for off, coeff in enumerate((2, 3, 1, 1)):
+                        src = col[(row + off) % 4]
+                        if coeff == 1:
+                            lits.append(src[k])
+                        elif coeff == 2:
+                            lits.extend(src[idx] for idx in _XTIME_BIT_TERMS[k])
+                        else:
+                            lits.extend(src[idx] for idx in _MUL3_BIT_TERMS[k])
+                    v = model.NewBoolVar(f"bk_mc_{r}_{c}_{row}_{k}")
+                    xor_eq_zero([v] + lits)
+                    out_bits.append(v)
+                mc[4 * c + row] = out_bits
+        key_diff = rkd[r]
+        next_bits: List[List[Any]] = []
+        next_act: List[Any] = []
+        for i in range(16):
+            bits_i: List[Any] = []
+            for k in range(8):
+                v = model.NewBoolVar(f"bk_x_{r}_{i}_to_{r + 1}_{k}")
+                lits = [v, mc[i][k]]
+                if (key_diff[i] >> k) & 1:
+                    lits.append(one)
+                xor_eq_zero(lits)
+                bits_i.append(v)
+            act_i = model.NewBoolVar(f"bk_xa_{r}_{i}_to_{r + 1}")
+            model.AddMaxEquality(act_i, bits_i)
+            next_bits.append(bits_i)
+            next_act.append(act_i)
+        x_bits = next_bits
+        x_act = next_act
+    model.Minimize(sum(total_active))
+    solver = cp_model.CpSolver()
+    solver.parameters.max_time_in_seconds = float(timeout)
+    solver.parameters.num_search_workers = 4
+    t0 = time.time()
+    code = solver.Solve(model)
+    feasible = code in (cp_model.OPTIMAL, cp_model.FEASIBLE)
+    return {
+        "start_round": int(start_round),
+        "end_round": int(end_round),
+        "rounds_covered": int(end_round) - int(start_round) + 1,
+        "status": solver.StatusName(code).lower(),
+        "best_active_sboxes_found": int(round(solver.ObjectiveValue())) if feasible else None,
+        "active_sboxes_lower_bound": (
+            int(math.ceil(solver.BestObjectiveBound())) if feasible else None
+        ),
+        "elapsed_seconds": round(time.time() - t0, 3),
+    }
+
+
+def related_key_boomerang_split_probe(
+    round_key_differences_hex: Sequence[str],
+    *,
+    timeout: float = 1.0,
+    key_schedule_weight_log2: float | None = None,
+) -> Dict[str, Any]:
+    """Boomerang split bounds with the fixed related-key DDT trail differences."""
+    t0 = time.time()
+    rkd = [bytes.fromhex(str(h)) for h in round_key_differences_hex]
+    if len(rkd) < 10 or any(len(b) != 16 for b in rkd):
+        return {
+            "probe": "related_key_boomerang_split_bounds",
+            "status": "invalid_input",
+            "verified": False,
+            "elapsed_seconds": round(time.time() - t0, 3),
+            "boundary": "Need 10 or 11 16-byte round-key differences.",
+        }
+    splits_to_check = ((3, 7), (5, 5), (7, 3))
+    splits: List[Dict[str, Any]] = []
+    all_ok = True
+    for upper_rounds, lower_rounds in splits_to_check:
+        upper = _partial_related_key_activity_solve(
+            rkd, 1, upper_rounds, timeout=timeout,
+        )
+        lower = _partial_related_key_activity_solve(
+            rkd, upper_rounds + 1, 10, timeout=timeout,
+        )
+        ub = upper.get("active_sboxes_lower_bound")
+        lb = lower.get("active_sboxes_lower_bound")
+        feasible = ub is not None and lb is not None
+        sum_lb = int(ub + lb) if feasible else None
+        data_log2 = 12.0 * sum_lb if sum_lb is not None else None
+        split_ok = bool(
+            feasible and sum_lb is not None and sum_lb >= 22
+            and data_log2 is not None and data_log2 > 128.0
+        )
+        all_ok = all_ok and split_ok
+        splits.append({
+            "upper_rounds": int(upper_rounds),
+            "lower_rounds": int(lower_rounds),
+            "upper": upper,
+            "lower": lower,
+            "total_active_sboxes_lower_bound": sum_lb,
+            "standard_boomerang_data_log2_lower_bound": data_log2,
+            "beats_bruteforce_2_128": (
+                bool(data_log2 < 128.0) if data_log2 is not None else None
+            ),
+            "verified": split_ok,
+        })
+    terms_ok = _verify_mixcolumns_terms()
+    min_data_log2 = min(
+        (row["standard_boomerang_data_log2_lower_bound"]
+         for row in splits if row["standard_boomerang_data_log2_lower_bound"] is not None),
+        default=None,
+    )
+    min_total_lb = min(
+        (row["total_active_sboxes_lower_bound"]
+         for row in splits if row["total_active_sboxes_lower_bound"] is not None),
+        default=None,
+    )
+    verified = bool(terms_ok and all_ok and splits)
+    return {
+        "probe": "related_key_boomerang_split_bounds",
+        "source_domain": "related-key boomerang / split-trail activity lower bounds",
+        "rounds": 10,
+        "round_key_differences_hex": [b.hex() for b in rkd],
+        "mixcolumns_linear_terms_verified": bool(terms_ok),
+        "splits_checked": [[a, b] for a, b in splits_to_check],
+        "splits": splits,
+        "min_total_active_sboxes_lower_bound": min_total_lb,
+        "min_standard_boomerang_data_log2_lower_bound": min_data_log2,
+        "key_schedule_trail_weight_log2": key_schedule_weight_log2,
+        "beats_bruteforce_2_128": False if verified else None,
+        "verified": verified,
+        "elapsed_seconds": round(time.time() - t0, 3),
+        "boundary": (
+            "Related-key boomerang split audit: for splits 3+7, 5+5, 7+3 the "
+            "upper and lower partial-round related-key differential activities "
+            "are bounded by exact byte-XOR bit relaxations with the fixed DDT "
+            "key-schedule round-key differences. With S-box DP <=2^-6 the "
+            "standard boomerang data lower bounds are 2^(12*(LB_upper+LB_lower)); "
+            f"minimum observed proven lower bound is 2^({min_data_log2}) (far above "
+            "2^128) even using only the solver dual bounds. BCT switching factor "
+            "1.5 cannot bridge this gap. This is a related-key boomerang "
+            "single-characteristic negative bound, not a single-key black-box "
+            "10-round key recovery."
+        ),
+    }
+
+
 def structure_summary() -> List[Dict[str, Any]]:
     return [
         {
@@ -917,6 +1106,12 @@ def structure_summary() -> List[Dict[str, Any]]:
             "outcome": "exact byte-XOR cipher activity relaxation with fixed trail round-key differences proves >=22 active cipher S-boxes (observed dual bound ~30-38); single-trail DP <=2^-132..2^-228 and data >=2^132..2^228, far above 2^128; related-key single-trail negative only",
         },
         {
+            "method": "related-key boomerang split bound",
+            "local_max_rounds": 10,
+            "key_recovery": False,
+            "outcome": "splits 3+7, 5+5, 7+3 with fixed key-schedule trail round-key differences give partial activity lower bounds summing to >=35 active S-boxes; standard boomerang data lower bounds >=2^420 (observed), far above 2^128; related-key boomerang negative only",
+        },
+        {
             "method": "truncated/mixture/yoyo structural combinations",
             "local_max_rounds": 5,
             "key_recovery": True,
@@ -927,7 +1122,7 @@ def structure_summary() -> List[Dict[str, Any]]:
 
 def structure_search_probe(
     *, trials: int = 64, samples: int = 1410, seed: int = 0,
-    related_key_timeout: float = 4.0,
+    related_key_timeout: float = 4.0, boomerang_timeout: float = 1.0,
 ) -> Dict[str, Any]:
     t0 = time.time()
     imp = impossible_differential_probe(trials=trials, seed=seed)
@@ -935,14 +1130,19 @@ def structure_search_probe(
     ks_diff = key_schedule_differential_probe()
     ks_exact = key_schedule_differential_exact_probe()
     rkd = (ks_exact.get("ddt_realization") or {}).get("round_key_differences_hex") or []
+    ks_weight = ks_exact.get("trail_probability_log2")
     rk_cipher = related_key_cipher_differential_probe(
         rkd, timeout=related_key_timeout,
-        key_schedule_weight_log2=ks_exact.get("trail_probability_log2"),
+        key_schedule_weight_log2=ks_weight,
+    )
+    rk_boom = related_key_boomerang_split_probe(
+        rkd, timeout=boomerang_timeout,
+        key_schedule_weight_log2=ks_weight,
     )
     verified = bool(
         imp.get("verified") and ks.get("verified")
         and ks_diff.get("verified") and ks_exact.get("verified")
-        and rk_cipher.get("verified")
+        and rk_cipher.get("verified") and rk_boom.get("verified")
     )
     return {
         "probe": "structure_search_impossible_and_key_schedule",
@@ -951,6 +1151,7 @@ def structure_search_probe(
         "key_schedule_differential": ks_diff,
         "key_schedule_differential_exact": ks_exact,
         "related_key_cipher_differential": rk_cipher,
+        "related_key_boomerang_split": rk_boom,
         "summary": structure_summary(),
         "verified": verified,
         "practical_10_round_blackbox_break": False,
@@ -965,6 +1166,8 @@ def structure_search_probe(
             "witness (requires key-difference freedom, not single-key recovery); "
             "a related-key cipher differential activity relaxation with these fixed "
             "round-key differences proves >=22 active cipher S-boxes (DP <=2^-132 "
-            "single-trail), far above 2^128; no 10-round black-box key recovery."
+            "single-trail), and related-key boomerang splits 3+7/5+5/7+3 give "
+            "standard boomerang data lower bounds >=2^420, far above 2^128; no "
+            "10-round black-box key recovery."
         ),
     }

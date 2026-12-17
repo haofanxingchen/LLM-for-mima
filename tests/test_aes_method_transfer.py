@@ -126,6 +126,16 @@ def test_method_transfer_lab_reports_expected_limited_round_probes():
     assert rkc["single_trail_data_lower_bound_log2"] > 128.0
     assert rkc["min_single_trail_dp_log2_upper_bound"] <= -132.0
     assert rkc["best_active_cipher_sboxes_found"] >= rkc["active_cipher_sboxes_lower_bound"]
+    rkb = struct["related_key_boomerang_split"]
+    assert rkb["verified"] is True
+    assert rkb["mixcolumns_linear_terms_verified"] is True
+    assert rkb["min_total_active_sboxes_lower_bound"] >= 22
+    assert rkb["min_standard_boomerang_data_log2_lower_bound"] > 128.0
+    assert rkb["beats_bruteforce_2_128"] is False
+    assert [(sp["upper_rounds"], sp["lower_rounds"]) for sp in rkb["splits"]] == [(3, 7), (5, 5), (7, 3)]
+    assert all(sp["verified"] is True for sp in rkb["splits"])
+    assert all(sp["standard_boomerang_data_log2_lower_bound"] >= 12 * sp["total_active_sboxes_lower_bound"] - 1e-9
+               for sp in rkb["splits"])
     ext = probes["round_extension"]
     assert ext["verified"] is True
     assert ext["stripping_equivalence_verified"] is True

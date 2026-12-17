@@ -1039,6 +1039,13 @@ def transfer_matrix() -> List[Dict[str, Any]]:
             "outcome": "related-key single-trail differential negative bound; no practical related-key trail and not a single-key black-box attack",
         },
         {
+            "method": "related-key boomerang split bound of sparse key-schedule trail",
+            "source_domain": "related-key boomerang / split-trail activity lower bounds",
+            "aes_probe": "structure_search (related_key_boomerang_split)",
+            "max_rounds_observed": "splits 3+7, 5+5, 7+3 with fixed key-schedule trail round-key differences give partial activity lower bounds summing to >=35 active S-boxes (observed dual bounds: 11+25=36, 21+17=38, 28+7=35), so standard boomerang data lower bounds are 2^432 / 2^456 / 2^420 using 12*(LB_upper+LB_lower), all far above 2^128",
+            "outcome": "related-key boomerang single-characteristic negative bound; no practical 10-round boomerang and not single-key black-box key recovery",
+        },
+        {
             "method": "nonlinear algebraic S-box/key-schedule bridge audit",
             "source_domain": "algebraic cryptanalysis / XL linearization",
             "aes_probe": "algebraic_structure",
@@ -1240,6 +1247,7 @@ def verify_transfer_lab(result: Dict[str, Any]) -> Dict[str, Any]:
         kex = struct.get("key_schedule_differential_exact") or {}
         kex_witness = kex.get("witness") or {}
         rkc = struct.get("related_key_cipher_differential") or {}
+        rkb = struct.get("related_key_boomerang_split") or {}
         checks["structure_search_audit"] = bool(
             struct.get("verified") is True
             and imp.get("verified") is True
@@ -1263,6 +1271,13 @@ def verify_transfer_lab(result: Dict[str, Any]) -> Dict[str, Any]:
             and (rkc.get("active_cipher_sboxes_lower_bound") or 0) >= 22
             and rkc.get("beats_bruteforce_2_128") is False
             and (rkc.get("single_trail_data_lower_bound_log2") or 0) > 128.0
+            and rkb.get("verified") is True
+            and rkb.get("mixcolumns_linear_terms_verified") is True
+            and (rkb.get("min_total_active_sboxes_lower_bound") or 0) >= 22
+            and (rkb.get("min_standard_boomerang_data_log2_lower_bound") or 0) > 128.0
+            and rkb.get("beats_bruteforce_2_128") is False
+            and bool(rkb.get("splits"))
+            and all(sp.get("verified") is True for sp in rkb.get("splits") or [])
         )
         ext = probes.get("round_extension") or {}
         checks["round_extension_audit"] = bool(
@@ -1539,6 +1554,17 @@ def to_markdown(result: Dict[str, Any]) -> str:
         f"data>=2^{rkc.get('single_trail_data_lower_bound_log2')}，"
         f"beats_bruteforce_2_128={rkc.get('beats_bruteforce_2_128')}；"
         f"边界：related-key 单 trail 负界，非单密钥黑盒密钥恢复"
+    )
+    rkb = struct.get("related_key_boomerang_split") or {}
+    split_desc = "; ".join(
+        f"{sp.get('upper_rounds')}+{sp.get('lower_rounds')}: LB_sum={sp.get('total_active_sboxes_lower_bound')}"
+        f", data>=2^{sp.get('standard_boomerang_data_log2_lower_bound')}"
+        for sp in rkb.get("splits") or []
+    )
+    lines.append(
+        f"- Related-key boomerang 分拆界：{split_desc}；"
+        f"min data log2={rkb.get('min_standard_boomerang_data_log2_lower_bound')}，"
+        f"beats_bruteforce_2_128={rkb.get('beats_bruteforce_2_128')}"
     )
     alg = probes.get("algebraic_structure") or {}
     alg_sbox = alg.get("sbox") or {}
