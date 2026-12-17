@@ -1,13 +1,13 @@
 # SymAgent 研究就绪度评分卡
 
-> 生成时间：2026-12-17T19:42:42。这是平台工程就绪度，不是密码安全性或攻击能力指标。
+> 生成时间：2026-12-17T20:05:25。这是平台工程就绪度，不是密码安全性或攻击能力指标。
 
-## 总分：92.06 / 100
+## 总分：91.98 / 100
 
 | 维度 | 权重 | 分数 |
 | --- | ---: | ---: |
 | kb | 40% | 99.16 |
-| evidence | 30% | 82.98 |
+| evidence | 30% | 82.73 |
 | breadth | 20% | 100.0 |
 | autonomy | 10% | 75.0 |
 
@@ -30,15 +30,15 @@
 
 | 指标 | 值 |
 | --- | ---: |
-| 实验总数 | 131 |
-| completed | 88 |
+| 实验总数 | 133 |
+| completed | 90 |
 | baseline completed（vector/component） | 43 |
-| 有 experiment_bundle | 88 |
-| 有独立复核 | 88 |
-| 有复现检查 | 18 |
-| 复现通过 | 17 |
+| 有 experiment_bundle | 90 |
+| 有独立复核 | 90 |
+| 有复现检查 | 19 |
+| 复现通过 | 18 |
 | 契约 pass/warn | 88 |
-| 契约 fail | 0 |
+| 契约 fail | 2 |
 | novelty 扫描 | 1 |
 | LLM 审稿 | 0 |
 
@@ -61,9 +61,9 @@
 | --- | ---: |
 | bundle_coverage | 100.0 |
 | verification_coverage | 100.0 |
-| reproduction_coverage | 20.45 |
-| reproduction_ok | 94.44 |
-| contract_pass | 100.0 |
+| reproduction_coverage | 21.11 |
+| reproduction_ok | 94.74 |
+| contract_pass | 97.78 |
 
 ### breadth_parts
 
@@ -84,6 +84,7 @@
 ## 建议
 
 - 复现覆盖低：对论文要引用的实验至少做一次 `experiment-reproduce`。
+- 有 2 个 completed 实验契约 fail：先补复核/证据，或把结论降级为 partial。
 - 还没有 llm_review 证据：对代表性实验跑一次 rubric 审稿。
 - 抽取候选为空：可用 `symagent kb-extract --engine heuristic` 走通流程。
 

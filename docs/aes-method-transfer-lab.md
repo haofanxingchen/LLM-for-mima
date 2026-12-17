@@ -17,19 +17,20 @@
 
 | 项目 | 值 |
 | --- | --- |
-| 主实验 | **#130** `aes-method-transfer-20261217t114130`（completed，verified，`status=no_practical_blackbox_break`） |
-| 重放实验 | **#131** `aes-method-transfer-20261217t114149` |
+| 第一阶段实验 | **#130** / 重放 **#131**（初版 5 类探针；已完成并入档） |
+| 第二阶段增强实验 | **#132** `aes-method-transfer-20261217t120351`（completed，verified，`status=no_practical_blackbox_break`；新增 structured/large cube、wide-trail 差分/线性界、SAT 部分密钥缩放） |
+| 第二阶段重放实验 | **#133** `aes-method-transfer-20261217t120429` |
 | 复现检查 | `reproduction_check` 通过 |
-| 契约检查 | `contract-check 130` **pass**（0 error / 0 warning，证据 #117） |
-| 运行用时 | 约 14.6 秒（含 8 秒 SAT 超时） |
-| 研究记忆 | `memory-sync` 后 131 条 active memory |
+| 契约检查 | `contract-check 132 --record` **pass**（0 error / 0 warning，证据 #121） |
+| 运行用时 | 约 33 秒（含 cube 20-bit、LAT 扫描和多个 8 秒 SAT 超时） |
+| 研究记忆 | `memory-sync` 后 133 条 active memory |
 
 复现：
 
 ```powershell
 symagent aes-attack --mode transfer --rounds 10 --seed 42 --record --json
-symagent experiment-reproduce 130
-symagent contract-check 130 --record
+symagent experiment-reproduce 132
+symagent contract-check 132 --record
 ```
 
 ## 2. 迁移的方法与本地结果
@@ -39,8 +40,8 @@ symagent contract-check 130 --record
 - 来源思路：Dinur–Shamir cube attack；把公开明文/IV 位当作 cube，对 2^d 个输入求输出异或，寻找低次/零 superpoly。
 - 平台探针：
   - **3 轮 Square 对照**：取一个活跃输入字节的 8 个 bit 作为 cube，`final_mixcolumns=True`；输出异或为全零，`zero_output_bytes=16/16`，复现经典积分性质。
-  - **10 轮随机 cube**：4 个 8-bit cube + 1 个 12-bit cube（标准 10 轮 AES-128，最终轮无 MixColumns）；每个 cube 的输出异或均无零字节（5 个 cube 全部 `zero_output_bytes=0/16`）。
-- 结论：3 轮积分对照成立，但 10 轮随机 cube 呈现随机分布，没有找到全零 superpoly；**不构成 10 轮区分器或密钥恢复**。
+  - **第二阶段增强（实验 #132）**：10 轮共测试 **13 个 cube**：4 个随机 8-bit、1 个随机 12-bit、4 个随机 16-bit、1 个随机 20-bit，以及 3 个结构化 16-bit cube（同一列字节对 (0,1)、对角字节对 (0,5)、同一行字节对 (0,4)）；使用 PyCryptodome 全轮 AES + Gray-code 枚举。13 个 cube 全部 `zero_output_bytes=0/16`（`full_10_all_zero_cube_found=false`）。
+- 结论：3 轮积分对照成立，但 10 轮随机/结构化/大尺寸 cube 均呈现随机分布，没有找到全零 superpoly；**不构成 10 轮区分器或密钥恢复**。
 
 ### 2.2 Yoyo game（Skipjack / Feistel / 通用 SPN 方向）
 
@@ -78,7 +79,20 @@ symagent contract-check 130 --record
 - 实测：
   - **1 轮**：800 个变量、42,752 个子句；编码 0.017s，求解 **3.763s → sat**（验证编码可用）。
   - **10 轮**：10,016 个变量、442,496 个子句；编码 0.246s，子进程限时 8s **timeout**，未恢复任何密钥。
-- 结论：朴素 CNF 的 1 轮实例已经需要数秒，10 轮实例在 8 秒内完全无解；加密 S-box 的直接表编码并非实用 10 轮攻击路径。**超时是限时负结果，不是不可能性证明，也不构成密钥恢复**。
+- **第二阶段部分密钥缩放（实验 #132）**：固定其余位、仅留最低 n 位主密钥未知的 10 轮 CNF：
+  - n=8（已知 120 位）：**sat，0.008s**；
+  - n=16（已知 112 位）：**timeout，8.026s**。
+  即使已经给出 120 位密钥，SAT 才能轻松解出；n=16 已超时，距完整 128 位恢复更远。
+- 结论：朴素 CNF 的 1 轮实例已经需要数秒，10 轮完整实例在 8 秒内无解，16-bit 未知密钥在 8 秒内也无解；加密 S-box 的直接表编码并非实用 10 轮攻击路径。**超时是限时负结果，不是不可能性证明，也不构成密钥恢复**。
+
+### 2.6 经典差分/线性 wide-trail 上下界审计（第二阶段新增）
+
+- 平台直接从 AES S-box 计算：最大 DDT = 4（单 S 盒最大差分概率 `2^-6`）；最大非零 LAT 绝对值 = 32（单 S 盒最大线性相关 `2^-3`）。
+- 使用 wide-trail 活跃 S 盒下界（4 轮 25、6 轮 30、10 轮 55）：
+  - 4 轮：单 trail 差分数据约 `2^150`，线性数据约 `2^150`；
+  - 6 轮：约 `2^180`（差分/线性均）；
+  - 10 轮：约 `2^330`（差分/线性均）。
+- 这些单 trail 界远高于 `2^128` 穷举；虽然聚类/boomerang/积分/DS-MITM 可能优于单 trail 界，但经典差分/线性方向本身没有 10 轮黑盒实用路径。该结果只是成本/结构审计，不是密钥恢复。
 
 ## 3. 其他密码方法迁移评估
 
@@ -88,7 +102,8 @@ symagent contract-check 130 --record
 | Yoyo game | Skipjack / Feistel / 通用 SPN | 已在 AES 上实测：4 轮精确成立，5/10 轮失败 |
 | Subspace trail / invariant subspace | AES-like / PRINCE-like | 已在 AES 上实测：D0→C0→M0 精确 2 轮，下一轮秩 64 塌缩 |
 | Value-MITM / 依赖分裂 | hash preimage MITM | 已计算：第 2 轮后状态字节依赖全 16 主密钥字节，无 disjoint split |
-| SAT / 代数方程 | 代数密码分析 | 已实测：1 轮 sat，10 轮 8s 超时；朴素编码不可扩展 |
+| 经典差分/线性 wide-trail 界 | 差分/线性密码分析 | 已实测/计算：S-box DDT=4、LAT=32；4/6/10 轮单 trail 数据界 2^150/2^180/2^330，远高于 2^128 |
+| SAT / 代数方程 | 代数密码分析 | 已实测：1 轮 sat，10 轮 8s 超时；部分密钥缩放 n=8 sat（0.008s）、n=16 超时（8.026s）；朴素编码不可扩展 |
 | Guess-and-Determine Rebound / free-start collision | AES-256-DM/MMO 哈希碰撞（ePrint 2026/2959，全 14 轮 2^60 time / 2^24 memory） | **不能直接迁移**：该攻击利用 free-start IV/消息自由度与哈希模式结构；标准单密钥 KPA 下没有这些自由度，不能把哈希碰撞复杂度当成 AES-128 密钥恢复 |
 
 ## 4. 本轮构思的杂糅算法尝试
@@ -101,6 +116,7 @@ symagent contract-check 130 --record
 | Local inversion + cube/MITM 过滤 | 局部反演仅 partial-key 周期起点有效，全 128 位仍 ~2^64 顺序黑盒调用；过滤没有补上缺失原像；失败 |
 | SAT + 猜测-确定字节约束 | 10 轮 CNF 超时；字节约束没有改变密钥编排扩散屏障；失败 |
 | Biclique + SAT/matching 加速 | 公开 full-round 仍为 biclique 家族 ~2^126（改进 2^126.01 / 全码本 2^125.56）；SAT/matching 未提供靠拢实用 2^40 的加速；失败 |
+| 结构化/大尺寸 cube + wide-trail 差分/线性过滤 | 13 个 10 轮 cube（含 16/20-bit 随机与结构化）全无零和；wide-trail 10 轮单 trail 数据界 `2^330`，远高于 2^128；失败 |
 
 ## 5. 边界与结论
 
@@ -109,3 +125,7 @@ symagent contract-check 130 --record
 - 10 轮 wide-trail 结构下界 55 仍只是结构约束；fault-model DFA 的 10 轮密钥恢复（实验 #126）仍是故障注入模型结果，不是黑盒破解。
 - 当前公开最佳单密钥 full-round AES-128 仍是 biclique 家族，约 `2^126`，相对 `2^128` 仅快约 1.8–2.4 bit，不构成实用破解。
 - 相关文件：`docs/aes-blackbox-10-round-campaign.md`、`docs/aes-9-10-rounds.md`、`docs/aes-cryptanalysis.md`、`src/symagent/analysis/aes_method_transfer.py`、`tests/test_aes_method_transfer.py`。
+
+## 6. 追加文献观察（2026-08，ePrint 2026/1759）
+
+检索到 *Revisiting the Transferability of Chosen- to Known-plaintext Attacks and Applications to Round-reduced AES*（ePrint 2026/1759）。该方向研究如何把 chosen-plaintext 攻击迁移到 known-plaintext 模型，报告了 7 轮 AES-128 的 DS-MITM 等结果（约 2^125 时间 / 2^124 数据量级），但仍未威胁完整 10 轮 AES，也不是本平台可直接本地复现的实用攻击。该文献可作为后续“CP→KP 迁移”理论研究的方向，不改变本轮负结果。

@@ -185,8 +185,9 @@ def main(argv=None) -> int:
     try:
         from symagent.analysis import aes_method_transfer
         lab = aes_method_transfer.run_transfer_lab(
-            10, seed=1, cube_dim8=1, cube_dim12=0, yoyo_trials=3,
-            subspace_samples=36, sat_rounds=(10,), sat_timeout=0.5,
+            10, seed=1, cube_dim8=1, cube_dim12=0, cube_dim16=0, cube_dim20=0,
+            structured_cubes=0, yoyo_trials=3, subspace_samples=36,
+            sat_rounds=(10,), sat_timeout=0.5, sat_partial_tests=(),
         )
         checks["aes_method_transfer"] = {
             "ok": bool(

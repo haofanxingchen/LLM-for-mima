@@ -497,6 +497,21 @@ def aes_method_transfer_markdown(experiment: Dict[str, Any], result: Dict[str, A
                  f"存在 disjoint value-MITM split：{dep.get('disjoint_value_mitm_boundary_found')}")
     lines.append(f"- 边界：{dep.get('boundary')}")
     lines.append("")
+    wide = probes.get("wide_trail_bounds") or {}
+    lines.append("### 4.4b Wide-trail 差分/线性界（经典差分/线性迁移）")
+    lines.append("")
+    sbox = wide.get("sbox_bounds") or {}
+    lines.append(f"- AES S-box 最大 DDT={sbox.get('ddt_max')}（DP=2^{wide.get('dp_log2_per_active_sbox')}），"
+                 f"最大非零 LAT={sbox.get('lat_max_abs_nonzero')}（corr=2^{wide.get('correlation_log2_per_active_sbox')}）")
+    for row in wide.get("rounds") or []:
+        lines.append(f"- {row.get('rounds')} 轮：活跃 S 盒下界={row.get('active_sbox_lower_bound')}，"
+                     f"单 trail DP log2={row.get('single_trail_dp_log2')}，"
+                     f"corr log2={row.get('single_trail_correlation_log2')}，"
+                     f"差分数据 log2={row.get('single_trail_differential_data_log2')}，"
+                     f"线性数据 log2={row.get('single_trail_linear_data_log2')}，"
+                     f"beats_bruteforce={row.get('beats_bruteforce_2_128')}")
+    lines.append(f"- 边界：{wide.get('boundary')}")
+    lines.append("")
     sat = probes.get("sat_bounded") or {}
     lines.append("### 4.5 限时 SAT / 代数方程（代数密码分析迁移）")
     lines.append("")
@@ -505,6 +520,9 @@ def aes_method_transfer_markdown(experiment: Dict[str, Any], result: Dict[str, A
                      f"vars={entry.get('num_vars')}，clauses={entry.get('num_clauses')}，"
                      f"encode={entry.get('encode_seconds')}s，solve={entry.get('solve_seconds')}s，"
                      f"timeout={entry.get('timeout_seconds')}s")
+    for entry in sat.get("partial_key_scaling") or []:
+        lines.append(f"- 10 轮部分密钥缩放：未知位数={entry.get('unknown_bits')}（已知 {entry.get('known_bits')} 位），"
+                     f"status={entry.get('status')}，solve={entry.get('solve_seconds')}s")
     lines.append(f"- 10 轮是否被 SAT 解出：{sat.get('full_10_solved')}；边界：{sat.get('boundary')}")
     lines.append("")
     lines.append("## 5. 构思的杂糅算法尝试")

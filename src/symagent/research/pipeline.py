@@ -141,10 +141,14 @@ def run_experiment(conn: sqlite3.Connection, cipher_slug: str, method: str = "di
             seed=int(extra.get("seed", 0)),
             cube_dim8=int(extra.get("cube_dim8", 4)),
             cube_dim12=int(extra.get("cube_dim12", 1)),
+            cube_dim16=int(extra.get("cube_dim16", 4)),
+            cube_dim20=int(extra.get("cube_dim20", 1)),
+            structured_cubes=int(extra.get("structured_cubes", 3)),
             yoyo_trials=int(extra.get("yoyo_trials", 12)),
             subspace_samples=int(extra.get("subspace_samples", 64)),
             sat_rounds=tuple(extra.get("sat_rounds", (1, 10))),
             sat_timeout=float(extra.get("sat_timeout", 8.0)),
+            sat_partial_tests=tuple(extra.get("sat_partial_tests", (8, 16))),
             plan_id=plan_id,
             config_extra=extra,
         )
@@ -856,10 +860,14 @@ def run_aes_method_transfer_experiment(
     seed: int = 0,
     cube_dim8: int = 4,
     cube_dim12: int = 1,
+    cube_dim16: int = 4,
+    cube_dim20: int = 1,
+    structured_cubes: int = 3,
     yoyo_trials: int = 12,
     subspace_samples: int = 64,
     sat_rounds: tuple = (1, 10),
     sat_timeout: float = 8.0,
+    sat_partial_tests: tuple = (8, 16),
     plan_id: Optional[int] = None,
     config_extra: Optional[Dict[str, Any]] = None,
 ) -> Dict[str, Any]:
@@ -876,10 +884,14 @@ def run_aes_method_transfer_experiment(
         "max_rounds": 10,
         "cube_dim8": int(cube_dim8),
         "cube_dim12": int(cube_dim12),
+        "cube_dim16": int(cube_dim16),
+        "cube_dim20": int(cube_dim20),
+        "structured_cubes": int(structured_cubes),
         "yoyo_trials": int(yoyo_trials),
         "subspace_samples": int(subspace_samples),
         "sat_rounds": [int(r) for r in sat_rounds],
         "sat_timeout": float(sat_timeout),
+        "sat_partial_tests": [int(n) for n in sat_partial_tests],
     }
     config.update(config_extra or {})
     exp = create_experiment(
@@ -906,10 +918,14 @@ def run_aes_method_transfer_experiment(
             seed=int(seed),
             cube_dim8=int(cube_dim8),
             cube_dim12=int(cube_dim12),
+            cube_dim16=int(cube_dim16),
+            cube_dim20=int(cube_dim20),
+            structured_cubes=int(structured_cubes),
             yoyo_trials=int(yoyo_trials),
             subspace_samples=int(subspace_samples),
             sat_rounds=tuple(int(r) for r in sat_rounds),
             sat_timeout=float(sat_timeout),
+            sat_partial_tests=tuple(int(n) for n in sat_partial_tests),
         )
     except Exception as exc:
         result = {
@@ -1392,10 +1408,14 @@ def replay_experiment(conn: sqlite3.Connection, ident: str) -> Dict[str, Any]:
             seed=int(cfg.get("seed", 0)),
             cube_dim8=int(cfg.get("cube_dim8", 4)),
             cube_dim12=int(cfg.get("cube_dim12", 1)),
+            cube_dim16=int(cfg.get("cube_dim16", 4)),
+            cube_dim20=int(cfg.get("cube_dim20", 1)),
+            structured_cubes=int(cfg.get("structured_cubes", 3)),
             yoyo_trials=int(cfg.get("yoyo_trials", 12)),
             subspace_samples=int(cfg.get("subspace_samples", 64)),
             sat_rounds=tuple(cfg.get("sat_rounds", (1, 10))),
             sat_timeout=float(cfg.get("sat_timeout", cfg.get("timeout", 8.0))),
+            sat_partial_tests=tuple(cfg.get("sat_partial_tests", (8, 16))),
             config_extra=common,
         )
     return run_experiment(

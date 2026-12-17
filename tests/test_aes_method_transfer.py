@@ -8,8 +8,9 @@ from symagent.research import pipeline
 
 
 FAST = dict(
-    cube_dim8=2, cube_dim12=0, yoyo_trials=5, subspace_samples=40,
-    sat_rounds=(10,), sat_timeout=0.5,
+    cube_dim8=2, cube_dim12=0, cube_dim16=0, cube_dim20=0, structured_cubes=0,
+    yoyo_trials=5, subspace_samples=40,
+    sat_rounds=(10,), sat_timeout=0.5, sat_partial_tests=(),
 )
 
 
@@ -40,6 +41,10 @@ def test_method_transfer_lab_reports_expected_limited_round_probes():
     assert dep["disjoint_value_mitm_boundary_found"] is False
     assert all(row["forward_minus_backward_disjoint_pairs"] == 0
                for row in dep["boundary_table"])
+    wide = probes["wide_trail_bounds"]
+    assert wide["sbox_bounds"]["ddt_max"] == 4
+    assert wide["sbox_bounds"]["lat_max_abs_nonzero"] == 32
+    assert all(row["beats_bruteforce_2_128"] is False for row in wide["rounds"])
     sat = probes["sat_bounded"]
     assert sat["full_10_solved"] is False
     assert sat["entries"][0]["rounds"] == 10
@@ -95,7 +100,7 @@ def test_method_transfer_pipeline_replay_and_contract(tmp_path):
         conn, "SELECT metric,value FROM results WHERE experiment_id=?", (exp["id"],),
     )}
     assert metrics["practical_blackbox_break"] == 0.0
-    assert metrics["transfer_probes"] == 5.0
+    assert metrics["transfer_probes"] == 6.0
     evidence_rows = query(conn, "SELECT * FROM evidence WHERE experiment_id=?", (exp["id"],))
     assert evidence_rows and evidence_rows[0]["kind"] == "experiment_bundle"
     replay = pipeline.replay_experiment(conn, str(exp["id"]))
@@ -126,7 +131,9 @@ def test_method_transfer_agent_tool_non_record_path():
     result = execute_tool(
         "aes_attack",
         {"mode": "transfer", "rounds": 10, "seed": 3,
-         "yoyo_trials": 4, "sat_timeout": 0.5},
+         "cube_dim8": 1, "cube_dim12": 0, "cube_dim16": 0, "cube_dim20": 0,
+         "structured_cubes": 0, "yoyo_trials": 4, "subspace_samples": 36,
+         "sat_timeout": 0.5, "sat_partial_tests": []},
         ctx,
     )
     assert result["ok"] is True

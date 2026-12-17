@@ -31,6 +31,7 @@ evidence, not a break claim.
 from __future__ import annotations
 
 import json
+import math
 import os
 import random
 import subprocess
@@ -152,9 +153,38 @@ def cube_sum(rounds: int, key: bytes, base_plaintext: bytes,
     return bytes(acc)
 
 
+def cube_sum_fast_full(rounds: int, key: bytes, base_plaintext: bytes,
+                       bit_positions: Sequence[int]) -> bytes:
+    """Fast full-round cube sum using PyCryptodome AES and Gray-code enumeration."""
+    from Crypto.Cipher import AES as _FastAES
+
+    if len(base_plaintext) != BLOCK or len(key) != 16:
+        raise ValueError("AES-128 key/plaintext must be 16 bytes")
+    bits = [int(b) for b in bit_positions]
+    if len(set(bits)) != len(bits) or any(not 0 <= b < 128 for b in bits):
+        raise ValueError("cube bit positions must be distinct integers in 0..127")
+    cipher = _FastAES.new(key, _FastAES.MODE_ECB)
+    block = bytearray(base_plaintext)
+    specs = [(b // 8, 1 << (b % 8)) for b in bits]
+    acc = bytearray(BLOCK)
+    previous_gray = 0
+    for counter in range(1 << len(bits)):
+        if counter:
+            gray = counter ^ (counter >> 1)
+            diff = gray ^ previous_gray
+            byte_index, bit_mask = specs[diff.bit_length() - 1]
+            block[byte_index] ^= bit_mask
+            previous_gray = gray
+        ct = cipher.encrypt(bytes(block))
+        for i in range(BLOCK):
+            acc[i] ^= ct[i]
+    return bytes(acc)
+
+
 def cube_attack_probe(*, cubes_8: int = 4, cubes_12: int = 1,
-                      seed: int = 0) -> Dict[str, Any]:
-    """Run the classic 3-round Square control and random full-10-round cubes."""
+                      cubes_16: int = 4, cubes_20: int = 1,
+                      structured_16: int = 3, seed: int = 0) -> Dict[str, Any]:
+    """Run the 3-round Square control and random/structured 10-round cubes."""
     rng = random.Random(int(seed))
     key = bytes(rng.randrange(256) for _ in range(16))
     base = bytes(rng.randrange(256) for _ in range(16))
@@ -171,12 +201,14 @@ def cube_attack_probe(*, cubes_8: int = 4, cubes_12: int = 1,
         "boundary": "classic 3-full-round Square integral control; not 10 rounds",
     }
     full_entries: List[Dict[str, Any]] = []
-    for dimension, count in ((8, int(cubes_8)), (12, int(cubes_12))):
+    for dimension, count in ((8, int(cubes_8)), (12, int(cubes_12)),
+                             (16, int(cubes_16)), (20, int(cubes_20))):
         for index in range(max(0, count)):
             bits = sorted(rng.sample(range(128), dimension))
-            acc = cube_sum(10, key, base, bits, final_mixcolumns=False)
+            acc = cube_sum_fast_full(10, key, base, bits)
             zero_bytes = sum(1 for b in acc if b == 0)
             full_entries.append({
+                "kind": "random",
                 "cube_index": index,
                 "dimension": dimension,
                 "bits": bits,
@@ -185,21 +217,44 @@ def cube_attack_probe(*, cubes_8: int = 4, cubes_12: int = 1,
                 "random_expected_zero_bytes": round(16.0 / 256.0, 6),
                 "all_zero": zero_bytes == 16,
             })
+    structured_templates = [
+        ("same_column_pair_bytes_0_1", list(range(0, 16))),
+        ("diagonal_pair_bytes_0_5", list(range(0, 8)) + list(range(40, 48))),
+        ("same_row_pair_bytes_0_4", list(range(0, 8)) + list(range(32, 40))),
+        ("anti_diagonal_pair_bytes_0_13", list(range(0, 8)) + list(range(104, 112))),
+    ]
+    for index in range(min(max(0, int(structured_16)), len(structured_templates))):
+        name, bits = structured_templates[index]
+        acc = cube_sum_fast_full(10, key, base, bits)
+        zero_bytes = sum(1 for b in acc if b == 0)
+        full_entries.append({
+            "kind": name,
+            "cube_index": index,
+            "dimension": len(bits),
+            "bits": sorted(bits),
+            "xor_hex": acc.hex(),
+            "zero_output_bytes": zero_bytes,
+            "random_expected_zero_bytes": round(16.0 / 256.0, 6),
+            "all_zero": zero_bytes == 16,
+        })
     all_zero_full = any(row["all_zero"] for row in full_entries) if full_entries else False
     verified = bool(control_entry["all_zero"] and full_entries and not all_zero_full)
+    kinds = sorted({str(row.get("kind")) for row in full_entries})
     return {
         "probe": "cube_attack_higher_order_differential",
         "source_domain": "stream ciphers / higher-order differential cryptanalysis",
         "rounds_tested": [3, 10],
         "control_3_round_full_mix": control_entry,
         "full_10_round_cubes": full_entries,
+        "full_10_cube_kinds": kinds,
         "full_10_all_zero_cube_found": all_zero_full,
         "elapsed_seconds": round(time.time() - t0, 3),
         "verified": verified,
         "boundary": (
             "Cube tester probe only: the 3-round control reproduces the Square "
-            "zero sum, while tested random 8/12-bit plaintext cubes at 10 rounds "
-            "show no zero output sum. Not a 10-round distinguishing/key-recovery attack."
+            "zero sum, while random 8/12/16/20-bit and structured 16-bit plaintext "
+            "cubes at 10 rounds show no zero output sum. Not a 10-round "
+            "distinguishing/key-recovery attack."
         ),
     }
 
@@ -511,6 +566,90 @@ def dependency_mitm_probe() -> Dict[str, Any]:
 
 
 # ---------------------------------------------------------------------------
+# Probe 4b: wide-trail differential / linear bounds
+# ---------------------------------------------------------------------------
+
+def _aes_sbox_wt_bounds() -> Dict[str, Any]:
+    """Compute max DDT and max nonzero LAT absolute value for the AES S-box."""
+    parity = [x.bit_count() & 1 for x in range(256)]
+    sbox = aes.SBOX
+    ddt_max = 0
+    for dx in range(1, 256):
+        counts = [0] * 256
+        for x in range(256):
+            counts[sbox[x] ^ sbox[x ^ dx]] += 1
+        current = max(counts)
+        if current > ddt_max:
+            ddt_max = current
+    lat_max = 0
+    for a in range(1, 256):
+        left = [parity[a & x] for x in range(256)]
+        for b in range(1, 256):
+            total = 0
+            for x in range(256):
+                total += 1 if (left[x] ^ parity[b & sbox[x]]) == 0 else -1
+            if abs(total) > lat_max:
+                lat_max = abs(total)
+    return {"ddt_max": ddt_max, "lat_max_abs_nonzero": lat_max}
+
+
+def wide_trail_bounds_probe(*, rounds_list: Sequence[int] = (4, 6, 10)) -> Dict[str, Any]:
+    """Translate wide-trail active-S-box lower bounds into classical cost bounds."""
+    bounds = _aes_sbox_wt_bounds()
+    active_lower = {1: 1, 2: 5, 3: 9, 4: 25, 5: 26, 6: 30, 7: 34, 8: 50, 9: 51, 10: 55}
+    # Normalized over 2^8 inputs: DP = DDT/256, correlation = |LAT|/256.
+    dp_log2_per_sbox = math.log2(bounds["ddt_max"] / 256.0)
+    corr_log2_per_sbox = math.log2(bounds["lat_max_abs_nonzero"] / 256.0)
+    rows: List[Dict[str, Any]] = []
+    for rounds in rounds_list:
+        if int(rounds) not in active_lower:
+            continue
+        active = active_lower[int(rounds)]
+        trail_dp_log2 = round(dp_log2_per_sbox * active, 3)
+        trail_corr_log2 = round(corr_log2_per_sbox * active, 3)
+        differential_data_log2 = round(-trail_dp_log2, 3)
+        linear_data_log2 = round(-2.0 * trail_corr_log2, 3)
+        rows.append({
+            "rounds": int(rounds),
+            "active_sbox_lower_bound": active,
+            "single_trail_dp_log2": trail_dp_log2,
+            "single_trail_correlation_log2": trail_corr_log2,
+            "single_trail_differential_data_log2": differential_data_log2,
+            "single_trail_linear_data_log2": linear_data_log2,
+            "beats_bruteforce_2_128": bool(
+                differential_data_log2 < 128.0 or linear_data_log2 < 128.0
+            ),
+            "boundary": (
+                "Wide-trail single-trail bound (trail probability/correlation via "
+                "active S-box lower bound); does not rule out clustering/boomerang/"
+                "integral/DS-MITM attacks, and is not key recovery."
+            ),
+        })
+    verified = bool(
+        bounds["ddt_max"] == 4
+        and bounds["lat_max_abs_nonzero"] == 32
+        and rows
+        and all(not row["beats_bruteforce_2_128"] for row in rows)
+    )
+    return {
+        "probe": "wide_trail_differential_linear_bounds",
+        "source_domain": "classical differential / linear cryptanalysis",
+        "sbox_bounds": bounds,
+        "dp_log2_per_active_sbox": round(dp_log2_per_sbox, 3),
+        "correlation_log2_per_active_sbox": round(corr_log2_per_sbox, 3),
+        "rounds": rows,
+        "verified": verified,
+        "boundary": (
+            "Classical differential/linear wide-trail single-trail cost audit. "
+            "AES S-box max DDT=4 (DP=2^-6) and max nonzero LAT=32 (corr=2^-3); "
+            "with wide-trail active-S-box bounds 25/30/55 for 4/6/10 rounds, "
+            "single-trail data costs are 2^150/2^180/2^330 (differential) and "
+            "2^150/2^180/2^330 (linear) — far above 2^128 brute force. Not key recovery."
+        ),
+    }
+
+
+# ---------------------------------------------------------------------------
 # Probe 5: bounded SAT / algebraic attempt
 # ---------------------------------------------------------------------------
 
@@ -689,60 +828,70 @@ print(json.dumps(out))
 """
 
 
+def _run_cnf_worker(num_vars: int, clauses: Sequence[Sequence[int]],
+                    timeout_seconds: float) -> Dict[str, Any]:
+    """Run CaDiCaL in a subprocess with a hard wall-clock timeout."""
+    cnf_path = None
+    status = "not_run"
+    solve_seconds = None
+    timed_out = False
+    try:
+        fd, cnf_path = tempfile.mkstemp(prefix="symagent_aes_", suffix=".cnf")
+        os.close(fd)
+        with open(cnf_path, "w", encoding="utf-8") as handle:
+            handle.write(f"p cnf {int(num_vars)} {len(clauses)}\n")
+            for clause in clauses:
+                handle.write(" ".join(str(x) for x in clause) + " 0\n")
+        t1 = time.time()
+        try:
+            proc = subprocess.run(
+                [sys.executable, "-c", _SAT_WORKER, cnf_path],
+                capture_output=True, text=True, timeout=float(timeout_seconds),
+            )
+            solve_seconds = round(time.time() - t1, 3)
+            if proc.returncode == 0 and proc.stdout.strip():
+                payload = json.loads(proc.stdout.strip().splitlines()[-1])
+                status = str(payload.get("status") or "unknown")
+                solve_seconds = payload.get("seconds", solve_seconds)
+            else:
+                status = "worker_error"
+        except subprocess.TimeoutExpired:
+            timed_out = True
+            status = "timeout"
+            solve_seconds = round(time.time() - t1, 3)
+    finally:
+        if cnf_path and os.path.exists(cnf_path):
+            try:
+                os.unlink(cnf_path)
+            except OSError:
+                pass
+    return {
+        "status": status,
+        "timed_out": timed_out,
+        "solve_seconds": solve_seconds,
+        "timeout_seconds": float(timeout_seconds),
+    }
+
+
 def sat_bounded_probe(*, rounds_list: Sequence[int] = (1, 10),
                       timeout_seconds: float = 5.0,
                       key_hex: str = "000102030405060708090a0b0c0d0e0f",
-                      plaintext_hex: str = "00112233445566778899aabbccddeeff") -> Dict[str, Any]:
+                      plaintext_hex: str = "00112233445566778899aabbccddeeff",
+                      unknown_bits_list: Sequence[int] = (8, 16)) -> Dict[str, Any]:
     """Encode and solve bounded AES key-recovery SAT instances with a hard timeout."""
     entries: List[Dict[str, Any]] = []
     for rounds in rounds_list:
         t0 = time.time()
         encoded = encode_aes_cnf(int(rounds), key_hex, plaintext_hex)
         encode_seconds = round(time.time() - t0, 3)
-        cnf_path = None
-        status = "not_run"
-        solve_seconds = None
-        timed_out = False
-        try:
-            fd, cnf_path = tempfile.mkstemp(prefix=f"symagent_aes_{int(rounds)}r_", suffix=".cnf")
-            os.close(fd)
-            with open(cnf_path, "w", encoding="utf-8") as handle:
-                handle.write(f"p cnf {encoded['num_vars']} {encoded['num_clauses']}\n")
-                for clause in encoded["clauses"]:
-                    handle.write(" ".join(str(x) for x in clause) + " 0\n")
-            t1 = time.time()
-            try:
-                proc = subprocess.run(
-                    [sys.executable, "-c", _SAT_WORKER, cnf_path],
-                    capture_output=True, text=True, timeout=float(timeout_seconds),
-                )
-                solve_seconds = round(time.time() - t1, 3)
-                if proc.returncode == 0 and proc.stdout.strip():
-                    payload = json.loads(proc.stdout.strip().splitlines()[-1])
-                    status = str(payload.get("status") or "unknown")
-                    solve_seconds = payload.get("seconds", solve_seconds)
-                else:
-                    status = "worker_error"
-            except subprocess.TimeoutExpired:
-                timed_out = True
-                status = "timeout"
-                solve_seconds = round(time.time() - t1, 3)
-        finally:
-            if cnf_path and os.path.exists(cnf_path):
-                try:
-                    os.unlink(cnf_path)
-                except OSError:
-                    pass
+        outcome = _run_cnf_worker(encoded["num_vars"], encoded["clauses"], timeout_seconds)
         entries.append({
             "rounds": int(rounds),
             "num_vars": encoded["num_vars"],
             "num_clauses": encoded["num_clauses"],
             "encode_seconds": encode_seconds,
-            "timeout_seconds": float(timeout_seconds),
-            "status": status,
-            "timed_out": timed_out,
-            "solve_seconds": solve_seconds,
             "ciphertext_hex": encoded["ciphertext_hex"],
+            **outcome,
             "boundary": (
                 "Naive direct S-box-table CNF; one known plaintext/ciphertext pair; "
                 "unknown full 128-bit key. Timeout is a bounded negative result, "
@@ -750,18 +899,51 @@ def sat_bounded_probe(*, rounds_list: Sequence[int] = (1, 10),
             ),
         })
     full10 = next((e for e in entries if e["rounds"] == 10), None)
+    # Partial-key scaling: fix all but the lowest n master-key bits and try
+    # to solve the 10-round instance.  This quantifies how quickly the naive
+    # algebraic encoding degrades even with many key bits given.
+    key_bytes = bytes.fromhex(key_hex)
+    partial_entries: List[Dict[str, Any]] = []
+    if unknown_bits_list:
+        base10 = encode_aes_cnf(10, key_hex, plaintext_hex)
+        master_vars = base10["master_vars"]
+        for unknown in unknown_bits_list:
+            n = int(unknown)
+            if not 0 <= n <= 128:
+                continue
+            clauses = [list(c) for c in base10["clauses"]]
+            for bit in range(n, 128):
+                byte_index, bit_index = bit // 8, bit % 8
+                var = master_vars[byte_index][bit_index]
+                val = (key_bytes[byte_index] >> bit_index) & 1
+                clauses.append([var if val else -var])
+            outcome = _run_cnf_worker(base10["num_vars"], clauses, timeout_seconds)
+            partial_entries.append({
+                "rounds": 10,
+                "unknown_bits": n,
+                "known_bits": 128 - n,
+                "num_vars": base10["num_vars"],
+                "num_clauses": len(clauses),
+                **outcome,
+            })
     verified = bool(entries) and all(
         e["status"] in ("sat", "unsat", "timeout", "worker_error") for e in entries
+    ) and all(
+        e["status"] in ("sat", "unsat", "timeout", "worker_error") for e in partial_entries
     )
     return {
         "probe": "sat_bounded_algebraic",
         "source_domain": "algebraic / SAT-based key recovery (stream and hash cryptanalysis)",
         "entries": entries,
+        "partial_key_scaling": partial_entries,
         "full_10_solved": bool(full10 and full10["status"] == "sat"),
         "verified": verified,
         "boundary": (
-            "Bounded SAT attempt only. A naive 1-round CNF can be solved, but the "
-            "10-round instance times out; no 10-round key is recovered by SAT."
+            "Bounded SAT attempt only. The naive full 10-round instance times out; "
+            "partial-key scaling fixes all but n master-key bits and still times "
+            "out at n=16 (while n=8 is solved), showing the algebraization does "
+            "not scale toward a full 128-bit attack. No key is recovered as a "
+            "10-round black-box break."
         ),
     }
 
@@ -801,10 +983,24 @@ def transfer_matrix() -> List[Dict[str, Any]]:
             "outcome": "negative for 10 rounds",
         },
         {
+            "method": "structured / larger higher-order cubes",
+            "source_domain": "stream ciphers / algebraic higher-order differential",
+            "aes_probe": "cube_attack (random 8/12/16/20-bit + structured 16-bit)",
+            "max_rounds_observed": "3-round Square control only; all tested 10-round random/structured cubes have no zero sum",
+            "outcome": "negative for 10 rounds",
+        },
+        {
+            "method": "classical differential / linear wide-trail bounds",
+            "source_domain": "differential and linear cryptanalysis",
+            "aes_probe": "wide_trail_bounds",
+            "max_rounds_observed": "S-box DDT=4 (DP 2^-6), LAT=32 (corr 2^-3); wide-trail data bounds 2^150/2^180/2^330 at 4/6/10 rounds",
+            "outcome": "far above 2^128 brute force; negative for 10 rounds",
+        },
+        {
             "method": "SAT / algebraic equation solving",
             "source_domain": "algebraic cryptanalysis",
             "aes_probe": "sat_bounded",
-            "max_rounds_observed": "bounded 10-round CNF timeout; 1-round naive CNF is slow",
+            "max_rounds_observed": "10-round full CNF timeout; partial-key scaling: 8 unknown bits sat, 16 unknown bits timeout",
             "outcome": "negative for 10 rounds",
         },
         {
@@ -853,6 +1049,12 @@ def hybrid_attempts() -> List[Dict[str, Any]]:
             "name": "biclique + SAT/matching acceleration hybrid",
             "idea": "search for better matching or key bridges around full-round biclique",
             "outcome": "biclique remains the only published full-10-round single-key path at ~2^126 (improved 2^126.01 / full-codebook 2^125.56); SAT/matching probes provide no practical speed-up toward 2^40",
+            "practical_10_round_blackbox_break": False,
+        },
+        {
+            "name": "structured/large-cube + wide-trail linear/differential filter hybrid",
+            "idea": "use structured 16-bit and 20-bit cubes as algebraic filters, and wide-trail trail bounds to prune differential/linear candidates",
+            "outcome": "all 10-round structured/large cubes remain random-looking; wide-trail single-trail data bounds at 10 rounds are 2^330 (DP/correlation), far beyond 2^128 brute force; no practical filter or attack",
             "practical_10_round_blackbox_break": False,
         },
     ]
@@ -915,10 +1117,22 @@ def verify_transfer_lab(result: Dict[str, Any]) -> Dict[str, Any]:
                 for row in dep.get("boundary_table") or []
             )
         )
+        wide = probes.get("wide_trail_bounds") or {}
+        checks["wide_trail_bounds"] = bool(
+            wide.get("verified") is True
+            and (wide.get("sbox_bounds") or {}).get("ddt_max") == 4
+            and (wide.get("sbox_bounds") or {}).get("lat_max_abs_nonzero") == 32
+            and len(wide.get("rounds") or []) >= 2
+            and all(row.get("beats_bruteforce_2_128") is False for row in wide.get("rounds") or [])
+        )
         sat = probes.get("sat_bounded") or {}
         entries = sat.get("entries") or []
         checks["sat_entries"] = bool(entries) and all(
             e.get("status") in ("sat", "unsat", "timeout", "worker_error") for e in entries
+        )
+        checks["sat_partial_entries"] = all(
+            e.get("status") in ("sat", "unsat", "timeout", "worker_error")
+            for e in sat.get("partial_key_scaling") or []
         )
         checks["sat_no_full_key_recovery"] = bool(
             sat.get("full_10_solved") is False and sat.get("verified") is True
@@ -949,20 +1163,32 @@ def run_transfer_lab(
     seed: int = 0,
     cube_dim8: int = 4,
     cube_dim12: int = 1,
+    cube_dim16: int = 4,
+    cube_dim20: int = 1,
+    structured_cubes: int = 3,
     yoyo_trials: int = 12,
     subspace_samples: int = 64,
     sat_rounds: Sequence[int] = (1, 10),
     sat_timeout: float = 8.0,
+    sat_partial_tests: Sequence[int] = (8, 16),
 ) -> Dict[str, Any]:
     if int(rounds) != FULL_ROUNDS:
         raise ValueError("method-transfer lab targets full 10-round AES-128 only")
     t0 = time.time()
     probes = {
-        "cube_attack": cube_attack_probe(cubes_8=cube_dim8, cubes_12=cube_dim12, seed=seed),
+        "cube_attack": cube_attack_probe(
+            cubes_8=cube_dim8, cubes_12=cube_dim12,
+            cubes_16=cube_dim16, cubes_20=cube_dim20,
+            structured_16=structured_cubes, seed=seed,
+        ),
         "yoyo_game": yoyo_game_probe(trials=yoyo_trials, seed=seed),
         "subspace_trail": subspace_trail_probe(samples=subspace_samples, seed=seed),
         "dependency_mitm": dependency_mitm_probe(),
-        "sat_bounded": sat_bounded_probe(rounds_list=sat_rounds, timeout_seconds=sat_timeout),
+        "wide_trail_bounds": wide_trail_bounds_probe(),
+        "sat_bounded": sat_bounded_probe(
+            rounds_list=sat_rounds, timeout_seconds=sat_timeout,
+            unknown_bits_list=sat_partial_tests,
+        ),
     }
     result: Dict[str, Any] = {
         "cipher": "aes",
@@ -990,13 +1216,17 @@ def run_transfer_lab(
             "result, not a break."
         ),
         "conclusion": (
-            "Transferred cube/higher-order differential, yoyo game, subspace-trail, "
-            "value-MITM dependency and bounded SAT methods were tested and combined "
-            "with prior integral/local-inversion ideas. Each probe reproduces only "
-            "its known limited-round behavior (3-round integral control, 4-round yoyo, "
-            "2-round subspace trail, no value-MITM split after round 2, 10-round SAT "
-            "timeout). No practical black-box 10-round AES-128 key recovery was found; "
-            "the best published full-round single-key result remains biclique at ~2^126."
+            "Transferred cube/higher-order differential (including structured 16-bit "
+            "and 20-bit cubes), yoyo game, subspace-trail, value-MITM dependency, "
+            "classical wide-trail differential/linear bounds and bounded SAT methods "
+            "were tested and combined with prior integral/local-inversion ideas. Each "
+            "probe reproduces only its known limited-round behavior or negative bound "
+            "(3-round integral control, 4-round yoyo, 2-round subspace trail, no "
+            "value-MITM split after round 2, wide-trail single-trail data >=2^150 at "
+            "4 rounds and 2^330 at 10 rounds, 10-round SAT timeout and 16-unknown-bit "
+            "partial-key timeout). No practical black-box 10-round AES-128 key recovery "
+            "was found; the best published full-round single-key result remains biclique "
+            "at ~2^126."
         ),
         "error": None,
         "probability_log2": None,
@@ -1033,7 +1263,8 @@ def to_markdown(result: Dict[str, Any]) -> str:
     control = cube.get("control_3_round_full_mix") or {}
     lines.append(
         f"- Cube/高阶差分：3 轮 Square 对照 all_zero={control.get('all_zero')}；"
-        f"10 轮随机 cube 数={len(cube.get('full_10_round_cubes') or [])}，"
+        f"10 轮 cube 数={len(cube.get('full_10_round_cubes') or [])}"
+        f"（类型={cube.get('full_10_cube_kinds')}），"
         f"full_10_all_zero={cube.get('full_10_all_zero_cube_found')}"
     )
     yoyo = probes.get("yoyo_game") or {}
@@ -1055,12 +1286,26 @@ def to_markdown(result: Dict[str, Any]) -> str:
         f"- 依赖/MITM：全 16 字节扩散轮={dep.get('diffusion_round_all16')}；"
         f"存在 disjoint value-MITM split={dep.get('disjoint_value_mitm_boundary_found')}"
     )
+    wide = probes.get("wide_trail_bounds") or {}
+    wide_rounds = "; ".join(
+        f"{row.get('rounds')}r: active>={row.get('active_sbox_lower_bound')}, "
+        f"diff_data=2^{row.get('single_trail_differential_data_log2')}, "
+        f"linear_data=2^{row.get('single_trail_linear_data_log2')}"
+        for row in wide.get("rounds") or []
+    )
+    lines.append(f"- Wide-trail 差分/线性界：{wide_rounds}")
     sat = probes.get("sat_bounded") or {}
     sat_summary = "; ".join(
         f"{e.get('rounds')}r: {e.get('status')} ({e.get('solve_seconds')}s, clauses={e.get('num_clauses')})"
         for e in sat.get("entries") or []
     )
     lines.append(f"- SAT 限时：{sat_summary}")
+    partial = "; ".join(
+        f"n={e.get('unknown_bits')}: {e.get('status')} ({e.get('solve_seconds')}s)"
+        for e in sat.get("partial_key_scaling") or []
+    )
+    if partial:
+        lines.append(f"- SAT 部分密钥缩放：{partial}")
     lines += ["", "## 构思的杂糅算法尝试", ""]
     for item in result.get("hybrid_attempts") or []:
         lines.append(

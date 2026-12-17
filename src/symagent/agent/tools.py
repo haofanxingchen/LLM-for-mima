@@ -1782,8 +1782,16 @@ def execute_tool(name: str, arguments: Dict[str, Any], ctx: ToolContext) -> Dict
                 return {"ok": False, "result": "AES method-transfer lab currently targets AES-128 only"}
             kwargs = {
                 "rounds": rounds, "seed": seed,
+                "cube_dim8": int(arguments.get("cube_dim8", 4)),
+                "cube_dim12": int(arguments.get("cube_dim12", 1)),
+                "cube_dim16": int(arguments.get("cube_dim16", 4)),
+                "cube_dim20": int(arguments.get("cube_dim20", 1)),
+                "structured_cubes": int(arguments.get("structured_cubes", 3)),
                 "yoyo_trials": int(arguments.get("yoyo_trials", 12) or 12),
                 "sat_timeout": float(arguments.get("sat_timeout", 8.0) or 8.0),
+                "sat_partial_tests": tuple(
+                    int(x) for x in arguments.get("sat_partial_tests", (8, 16))
+                ),
             }
             try:
                 if arguments.get("record"):

@@ -596,7 +596,10 @@ def check_experiment(conn: sqlite3.Connection, ident: str, record: bool = False,
             "跨方法迁移结果缺少负结果标记或声称恢复密钥。",
         )
         probes = best.get("probes") or {}
-        required_probes = ("cube_attack", "yoyo_game", "subspace_trail", "dependency_mitm", "sat_bounded")
+        required_probes = (
+            "cube_attack", "yoyo_game", "subspace_trail",
+            "dependency_mitm", "wide_trail_bounds", "sat_bounded",
+        )
         add(
             "transfer_probes_present",
             all(name in probes for name in required_probes),
