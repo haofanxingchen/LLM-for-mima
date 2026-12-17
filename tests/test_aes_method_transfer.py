@@ -63,6 +63,17 @@ def test_method_transfer_lab_reports_expected_limited_round_probes():
     kd = struct["key_schedule_differential"]
     assert kd["verified"] is True
     assert kd["min_active_subword_sboxes"] == 4
+    kex = struct["key_schedule_differential_exact"]
+    assert kex["verified"] is True
+    assert kex["exact_min_active_subword_sboxes"] == 4
+    assert kex["active_sbox_count"] == 4
+    assert kex["ddt_counts"] == [4, 4, 4, 4]
+    assert kex["trail_probability_log2"] == -24.0
+    assert kex["probability_upper_bound_log2"] == -24.0
+    assert kex["global_probability_optimal"] is True
+    assert kex["witness"]["verified"] is True
+    assert kex["witness"]["round_key_differences_match"] is True
+    assert kex["practical_10_round_blackbox_break"] is False
     ext = probes["round_extension"]
     assert ext["verified"] is True
     assert ext["stripping_equivalence_verified"] is True

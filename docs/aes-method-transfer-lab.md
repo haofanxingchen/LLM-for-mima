@@ -180,6 +180,7 @@ symagent contract-check 132 --record
 - 找到一个 10 轮稀疏 activity 模式：例如第 0 轮 word activity `['1111','1.11','1.11','..1.']`，之后多数轮只保留少量活跃位；
 - 结论：AES-128 key schedule 确实存在非常稀疏的差分 activity 模式（4 个活跃 S 盒/10 轮），这解释了为什么 key-schedule 差分/双克立克类分析值得研究；但该模式依赖**密钥差分自由度**（related-key / chosen-key / biclique 型分析），不是标准单密钥 KPA/CPA 下可用的黑盒桥接，也没有给出 10 轮单密钥密钥恢复。
 - 记录：实验 **#142** `aes-method-transfer-20261217t133915`（快速配置，约 3.5s，completed/verified）、重放 **#143** `aes-method-transfer-20261217t133925`；`reproduction_check` 通过；`contract-check 142 --record` **pass**（证据 #141）；`memory-sync` 后 143 条 active memory。
+- 后续修正：activity 松弛允许 XOR 抵消时把活跃字节记为活跃，其具体 pattern 不一定是实际 byte-XOR/DDT 可实现的；精确模型与 DDT 可实现 trail 见 6d（实验 #144/#145）。
 
 ### 6b.3 记录
 
@@ -204,6 +205,24 @@ symagent contract-check 132 --record
   - key schedule 单独有 1560 个二次方程、448-bit 线性基（10 万级二次单项式），但仍允许 2^128 个密钥，不能单独恢复密钥。
 - 结论：S-box 确实存在大量二次关系（39 个）和非线性 key-schedule 桥接，但把它们代入完整 10 轮系统后方程数相对线性化单项式严重不足；不构成实用的 10 轮黑盒破解路径。非线性 S-box/差分/多集/biclique 结构仍需其他方法，本轮没有找到 10 轮攻击。
 - 记录：实验 **#140** `aes-method-transfer-20261217t132440`（快速配置，9 个探针，约 3.6s，completed/verified）、重放 **#141** `aes-method-transfer-20261217t132450`；`reproduction_check` 通过；`contract-check 140 --record` **pass**（证据 #137）；`memory-sync` 后 141 条 active memory。
+
+## 6d. 第七阶段：Key-schedule 差分 DDT 可实现性与最优 trail（2026-12-17 追加，实验 #144/#145）
+
+在 #142/#143 的字节 activity 松弛基础上，新增 `key_schedule_differential_exact_probe` 并接入 `structure_search`：
+
+1. **精确 byte-XOR 位模型**：不再允许 activity 松弛中“两个活跃字节 XOR 抵消后仍记活跃”的虚假模式，而是用 8-bit 布尔变量逐位建模异或并统计活跃 SubWord S 盒。CP-SAT 求得 `status=optimal`，**最少活跃 SubWord S 盒仍为 4**（10 轮 key schedule 共 40 个）。注意：松弛模型给出的某个具体 activity pattern 未必可按实际字节异或实现；精确模型给出的最优 pattern 为例如第 0 轮词 activity `['.111','.1.1','...1','...1']`。
+2. **AES S-box DDT 可实现 trail**：对精确最优 pattern 加入 AES S-box DDT 约束（`DDT[a][b] > 0`），CP-SAT 找到 4 个活跃 SubWord S 盒全部取 DDT 计数 4 的 trail：
+   - 主密钥差分：`00a7241600a700160000001600000016`
+   - 活跃 SubWord S 盒（轮次、S-box 列、输入差分→输出差分、DDT 计数）：
+     - 第 1 轮，j=2：`0x16 → 0x24`，DDT=4
+     - 第 3 轮，j=0：`0xa7 → 0x3f`，DDT=4
+     - 第 4 轮，j=3：`0x3f → 0x16`，DDT=4
+     - 第 7 轮，j=0：`0xa7 → 0x3f`，DDT=4
+   - 每盒差分概率 `4/256 = 2^-6`，DDT 乘积 trail weight = `(2^-6)^4 = 2^-24`。
+   - **最优性**：精确模型已证明任意非零主密钥差分 trail 活跃 SubWord S 盒数 ≥ 4，且 AES S-box 差分均匀度最大为 4（单盒概率 ≤ `2^-6`），故 DDT 乘积权重上界为 `2^-24`；上述 trail 达到该上界（`global_probability_optimal=true`）。
+3. **具体密钥见证**：Z3 求解具体 AES-128 密钥编排，找到 base key `ea26c4ffd62ef1f4e55d6eed8a07a986`；用平台 `aes.expand_key` 验证 `K` 与 `K ⊕ ΔK` 的全部 11 个轮密钥差分与 trail 预测完全一致（`round_key_differences_match=true`）。
+4. **边界**：这是**密钥差分自由度**下的 key-schedule 差分结构（related-key / chosen-key 分析、biclique 型研究），不是标准单密钥黑盒模型下可观测的 oracle 行为，也没有给出 10 轮单密钥密钥恢复；即使与 10 轮 cipher 的 wide-trail 单 trail 界（数据约 `2^330`）结合也远高于 `2^128`。因此本轮仍未找到 10 轮黑盒 AES-128 的实用攻击路径。
+5. **记录**：实验 **#144** `aes-method-transfer-20261217t135651`（快速配置，约 6.3s，completed/verified，10 个探针）、重放 **#145** `aes-method-transfer-20261217t135703`；`reproduction_check` 通过；`contract-check 144 --record` **pass**（证据 #145）；`memory-sync` 后 145 条 active memory。当前统计：337 篇文献、214 条攻击记录（168 verified）、145 个实验、145 条证据、145 条活跃记忆、14 类声明契约、scorecard 91.92/100。
 
 ## 7. 追加文献观察（2026-08，ePrint 2026/1759）
 

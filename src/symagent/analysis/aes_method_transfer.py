@@ -1025,6 +1025,13 @@ def transfer_matrix() -> List[Dict[str, Any]]:
             "outcome": "structural barriers confirmed; no 10-round key recovery",
         },
         {
+            "method": "key-schedule DDT-valid sparse differential trail",
+            "source_domain": "key-schedule differential / AES S-box DDT realizability",
+            "aes_probe": "structure_search (key_schedule_differential_exact)",
+            "max_rounds_observed": "exact byte-XOR bit model still gives 4 active SubWord S-boxes; a DDT-valid 4-active trail has DDT-product weight 2^-24 (optimal given S-box differential uniformity 4 and the 4-active lower bound), with verified concrete base-key witness",
+            "outcome": "related-key/chosen-key structural result only; no single-key 10-round black-box key recovery",
+        },
+        {
             "method": "nonlinear algebraic S-box/key-schedule bridge audit",
             "source_domain": "algebraic cryptanalysis / XL linearization",
             "aes_probe": "algebraic_structure",
@@ -1158,6 +1165,9 @@ def verify_transfer_lab(result: Dict[str, Any]) -> Dict[str, Any]:
         struct = probes.get("structure_search") or {}
         imp = struct.get("impossible_differential") or {}
         ks = struct.get("key_schedule_bridge") or {}
+        kd = struct.get("key_schedule_differential") or {}
+        kex = struct.get("key_schedule_differential_exact") or {}
+        kex_witness = kex.get("witness") or {}
         checks["structure_search_audit"] = bool(
             struct.get("verified") is True
             and imp.get("verified") is True
@@ -1167,8 +1177,15 @@ def verify_transfer_lab(result: Dict[str, Any]) -> Dict[str, Any]:
             and ks.get("affine_rank") == 449
             and ks.get("linear_relations_count") == 960
             and ks.get("extra_hidden_linear_bridge_found") is False
-            and (struct.get("key_schedule_differential") or {}).get("verified") is True
-            and (struct.get("key_schedule_differential") or {}).get("min_active_subword_sboxes") == 4
+            and kd.get("verified") is True
+            and kd.get("min_active_subword_sboxes") == 4
+            and kex.get("verified") is True
+            and kex.get("exact_min_active_subword_sboxes") == 4
+            and kex.get("active_sbox_count") == 4
+            and kex.get("ddt_counts") == [4, 4, 4, 4]
+            and kex.get("trail_probability_log2") == -24.0
+            and kex.get("global_probability_optimal") is True
+            and kex_witness.get("verified") is True
         )
         ext = probes.get("round_extension") or {}
         checks["round_extension_audit"] = bool(
@@ -1384,6 +1401,14 @@ def to_markdown(result: Dict[str, Any]) -> str:
         f"linear relations={ks.get('linear_relations_count')}（匹配已知 128+10x32 调度结构），"
         f"extra hidden linear bridge={ks.get('extra_hidden_linear_bridge_found')}；"
         f"key-schedule sparse differential activity min active SubWord S-boxes={kd.get('min_active_subword_sboxes')}"
+    )
+    kex = struct.get("key_schedule_differential_exact") or {}
+    kex_witness = kex.get("witness") or {}
+    lines.append(
+        f"- Key-schedule DDT 可实现性：exact bit-model min active SubWord S-boxes="
+        f"{kex.get('exact_min_active_subword_sboxes')}，DDT-valid active={kex.get('active_sbox_count')}，"
+        f"ddt_counts={kex.get('ddt_counts')}，DDT-product trail weight=2^{kex.get('trail_probability_log2')}"
+        f"（optimal={kex.get('global_probability_optimal')}），concrete witness verified={kex_witness.get('verified')}"
     )
     alg = probes.get("algebraic_structure") or {}
     alg_sbox = alg.get("sbox") or {}

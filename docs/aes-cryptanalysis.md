@@ -11,6 +11,8 @@
 > **跨密码方法迁移实验（2026-12-17 追加）**：新增 `docs/aes-method-transfer-lab.md` 与 `analysis/aes_method_transfer.py`：迁移并实测 cube/高阶差分（3 轮积分对照成立、10 轮随机 cube 无零和）、yoyo game（4 轮精确、5/10 轮失败）、subspace trail（D0→C0→M0 精确 2 轮、下一轮秩 64 塌缩）、value-MITM 字节依赖（第 2 轮后全 16 主密钥字节依赖、无 disjoint split）、限时 SAT（1 轮 sat ~3.8s、10 轮 8s 超时）。实际库实验 #130/#131，契约 #117 pass，仍未恢复 10 轮密钥。
 >
 > **5 轮 retracing boomerang / yoyo 全密钥恢复（2026-12-17 最新进展）**：新增 `analysis/aes_retracing_boomerang.py` 与 `docs/aes-5-round-retracing-boomerang.md`，复现公开 5/10 轮 AES-128 全密钥恢复（ACC 模型；数据 2^15、时间 2^16.5、内存 2^9；Dunkelman–Keller–Ronen–Shamir, EUROCRYPT 2020 / J. Cryptol. 2024）。实际库实验 **#134**（`aes-retracing-boomerang-20261217t123959`，recovered/verified，恢复 FIPS 测试密钥 `000102030405060708090a0b0c0d0e0f`）、重放 **#135**；`reproduction_check` 通过；第 14 类契约 `reduced-round-key-recovery` 检查 **pass**（证据 #125）；基准对比 `within_benchmark`。**这是 5/10 轮公共基线复现，不是 10 轮完整 AES 破解，也不比公开更强。**
+>
+> **结构/代数/key-schedule 桥接持续审计（2026-12-17，实验 #138–#145）**：method-transfer 探针扩展至 10 个：4 轮 impossible differential 结构、轮密钥 1408 bit 线性/仿射秩 448/449 与 960 个已知字 XOR 关系、AES S-box 代数次数 7/二次关系 39/10 轮约 7800 二次方程相对 128 万线性化单项式、key-schedule activity 松弛与精确 byte-XOR 模型均得最少 4 个活跃 SubWord S 盒，并找到 DDT 可实现 4 活跃 S 盒差分 trail（4 个转移 DDT 计数均 4，DDT 乘积 weight 2^-24，最优性成立；base key `ea26c4ffd62ef1f4e55d6eed8a07a986` 验证 11 个轮密钥差分）。该 trail 仅依赖密钥差分自由度（related-key/chosen-key），**不是标准单密钥黑盒 10 轮密钥恢复**。实验 #144/#145，契约 #145 pass；详见 `docs/aes-method-transfer-lab.md` 第 6 节。
 
 ## 1. 先说结论：完整 AES 没有被实用破解
 

@@ -530,6 +530,19 @@ def aes_method_transfer_markdown(experiment: Dict[str, Any], result: Dict[str, A
     lines.append(f"- Key-schedule 稀疏差分 activity 搜索：status={kd.get('status')}，"
                  f"min_active_subword_sboxes={kd.get('min_active_subword_sboxes')}，"
                  f"verified={kd.get('verified')}；边界：{kd.get('boundary')}")
+    kex = struct.get("key_schedule_differential_exact") or {}
+    kex_ddt = kex.get("ddt_realization") or {}
+    kex_wit = kex.get("witness") or {}
+    lines.append(f"- Key-schedule DDT 可实现性（精确 byte-XOR 模型 + AES S-box DDT）："
+                 f"exact min active SubWord S-boxes={kex.get('exact_min_active_subword_sboxes')}，"
+                 f"DDT-valid active={kex.get('active_sbox_count')}，ddt_counts={kex.get('ddt_counts')}，"
+                 f"trail probability=2^{kex.get('trail_probability_log2')}"
+                 f"（upper bound=2^{kex.get('probability_upper_bound_log2')}，"
+                 f"global_optimal={kex.get('global_probability_optimal')}），"
+                 f"master-key diff={kex_ddt.get('master_key_difference_hex')}，"
+                 f"witness verified={kex_wit.get('verified')}，"
+                 f"witness base key={kex_wit.get('base_key_hex')}；"
+                 f"边界：{kex.get('boundary')}")
     lines.append("")
     alg = probes.get("algebraic_structure") or {}
     alg_sbox = alg.get("sbox") or {}
