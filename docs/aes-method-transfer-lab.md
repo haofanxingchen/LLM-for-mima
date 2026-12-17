@@ -276,6 +276,39 @@ symagent contract-check 132 --record
 
 4. **记录**：实验 **#148** `aes-method-transfer-20261217t143204`（快速配置，约 10.2s，completed/verified）、重放 **#149** `aes-method-transfer-20261217t143220`；`reproduction_check` 通过；`contract-check 148 --record` **pass**（证据 #153）；`memory-sync` 后 149 条 active memory。当前统计：337 篇文献、214 条攻击记录（168 verified）、149 个实验、153 条证据、149 条活跃记忆、14 类声明契约、scorecard 91.57/100。
 
+## 6g. 第十阶段：BCT boomerang 连通性、弱密钥对称轮密钥连续串与结构拼接（2026-12-17 追加，实验 #150/#151）
+
+新增模块 `src/symagent/analysis/aes_hybrid_splices.py` 并接入 method-transfer 顶层探针 `hybrid_splices`，尝试了几种新的结构拼接与自己的构思：
+
+1. **Boomerang Connectivity Table（BCT）完整计算**
+   - 对 AES S-box 全部 255×255 非零 `(a,b)` 对计算 BCT：
+     - `bct_max = boomerang_uniformity = 6`；
+     - 非零 BCT 对数量 `32385 = 255×127`；
+     - 计数直方图 `{2: 31620, 4: 255, 6: 510}`；
+     - 示例最大对 `(a,b) = (0x01,0x06)`，BCT=6；
+     - 最大 switch 概率 `6/256 = 2^-5.415`（对比 DDT 最大 `4/256 = 2^-6`，仅 1.5 倍）。
+   - 拼接评估：BCT 的 1.5 倍因子无法抵消 10 轮 wide-trail 活跃 S 盒爆炸；已有 10 轮 boomerang/retracing 单 trail 数据界 `2^516 / 2^312` 仍远高于 `2^128`；5 轮 retracing 基线也无法靠 BCT 修复 6 轮以上 `2^128` 外轮密钥猜测屏障。
+
+2. **自己的构思：弱密钥列对称轮密钥连续串搜索**
+   - 周期 2 列对称（列 0=2、列 1=3）轮密钥最多能连续出现几轮？用 Z3 对全部 8 个 4 连续窗口（rounds 0–3 到 7–10）检查：
+     - **全部 8 个窗口均 UNSAT**，不存在 4 个连续周期 2 对称轮密钥；
+     - 存在 3 连续对称轮密钥的弱密钥见证：
+       - 全零密钥 `00000000000000000000000000000000`：对称轮密钥为 rounds `[0,1,2]`（K0/K1 还是周期 1，K2 周期 2）；
+       - 密钥 `62636363000000000000000000000000`：对称轮密钥为 rounds `[1,2,3]`（周期 2）。
+     - 因此最长连续对称轮密钥数 = **3**，内部对称状态最多维持 **2 个完整轮**。
+   - 具体零密钥持久性验证（周期 2 对称明文 `00112233445566770011223344556677`）：
+     - 轮密钥对称（period2）：`[True, True, True, False, ...]`；
+     - 状态对称：初始 ARK 后 True，round 1 后 True，round 2 后 True，**round 3 后 False**，round 10 后 False。
+   - 结论：即使考虑弱密钥，列对称内部差分也只能存活 2 个完整轮，无法形成 10 轮内部差分特征或密钥恢复。
+
+3. **其他拼接评估**
+   - **稀疏 key-schedule DDT trail + boomerang/BCT**：相关密钥 cipher 单 trail 活跃 S 盒下界 ≥35（单 trail DP ≤2^-210，实验 #146）仍然成立；BCT 因子 1.5 不改变高阶复杂度，负结果。
+   - **弱密钥内部对称连续串 + 内部差分**：最长 3 连续对称轮密钥/2 完整轮，负结果。
+   - **列对称子空间 + 单密钥差分**：周期 1（32-bit）/周期 2（64-bit）子空间虽在无密钥轮保持，但标准密钥初始 AddRoundKey 即破坏（实验 #148：0/48 存活），负结果。
+   - **BCT-aware 5 轮 retracing boomerang 扩展**：5 轮 ACC 基线仍无法扩展到 6–10 轮，负结果。
+
+4. **记录**：实验 **#150** `aes-method-transfer-20261217t144949`（快速配置，约 21.4s，completed/verified，11 个顶层探针）、重放 **#151** `aes-method-transfer-20261217t145016`；`reproduction_check` 通过；`contract-check 150 --record` **pass**（证据 #157）；`memory-sync` 后 151 条 active memory。当前统计：337 篇文献、214 条攻击记录（168 verified）、151 个实验、157 条证据、151 条活跃记忆、14 类声明契约、scorecard 91.51/100。
+
 ## 7. 追加文献观察（2026-08，ePrint 2026/1759）
 
 检索到 *Revisiting the Transferability of Chosen- to Known-plaintext Attacks and Applications to Round-reduced AES*（ePrint 2026/1759）。该方向研究如何把 chosen-plaintext 攻击迁移到 known-plaintext 模型，报告了 7 轮 AES-128 的 DS-MITM 等结果（约 2^125 时间 / 2^124 数据量级），但仍未威胁完整 10 轮 AES，也不是本平台可直接本地复现的实用攻击。该文献可作为后续“CP→KP 迁移”理论研究的方向，不改变本轮负结果。

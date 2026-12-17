@@ -61,6 +61,25 @@ def test_method_transfer_lab_reports_expected_limited_round_probes():
     assert rot["sbox_exact_rotation_symmetries_r"] == []
     assert rot["mixcolumns_bit_rotation_commuting_r"] == []
     assert max(rot["sbox_rotation_match_counts_out_of_256"].values()) <= 2
+    hs = probes["hybrid_splices"]
+    assert hs["verified"] is True
+    bct = hs["bct_boomerang_connectivity"]
+    assert bct["bct_max"] == 6 and bct["boomerang_uniformity"] == 6
+    assert bct["nonzero_bct_pairs"] == 255 * 127
+    assert bct["bct_histogram_counts"] == {"2": 31620, "4": 255, "6": 510}
+    weak = hs["weak_key_symmetry_run"]
+    assert weak["verified"] is True
+    assert weak["all_four_consecutive_windows_unsat"] is True
+    assert weak["any_four_consecutive_symmetric_round_keys"] is False
+    assert weak["max_consecutive_symmetric_round_keys"] == 3
+    assert all(x["verified"] for x in weak["three_consecutive_examples"])
+    persist = weak["zero_key_symmetry_persistence"]
+    assert persist["state_symmetric_after_round1"] is True
+    assert persist["state_symmetric_after_round2"] is True
+    assert persist["state_symmetric_after_round3"] is False
+    assert persist["state_symmetric_after_round10"] is False
+    assert len(hs["splice_assessments"]) >= 3
+    assert all(x["practical_10_round_blackbox_break"] is False for x in hs["splice_assessments"])
     dep = probes["dependency_mitm"]
     assert dep["diffusion_round_all16"] == 2
     assert dep["disjoint_value_mitm_boundary_found"] is False
@@ -172,7 +191,7 @@ def test_method_transfer_pipeline_replay_and_contract(tmp_path):
         conn, "SELECT metric,value FROM results WHERE experiment_id=?", (exp["id"],),
     )}
     assert metrics["practical_blackbox_break"] == 0.0
-    assert metrics["transfer_probes"] == 10.0
+    assert metrics["transfer_probes"] == 11.0
     evidence_rows = query(conn, "SELECT * FROM evidence WHERE experiment_id=?", (exp["id"],))
     assert evidence_rows and evidence_rows[0]["kind"] == "experiment_bundle"
     replay = pipeline.replay_experiment(conn, str(exp["id"]))

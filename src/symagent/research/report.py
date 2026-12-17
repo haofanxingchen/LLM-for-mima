@@ -598,6 +598,30 @@ def aes_method_transfer_markdown(experiment: Dict[str, Any], result: Dict[str, A
                  f"结论：{idi_rot.get('outcome')}")
     lines.append(f"- 边界：{idi.get('boundary')}")
     lines.append("")
+    hs = probes.get("hybrid_splices") or {}
+    hs_bct = hs.get("bct_boomerang_connectivity") or {}
+    hs_weak = hs.get("weak_key_symmetry_run") or {}
+    hs_persist = hs_weak.get("zero_key_symmetry_persistence") or {}
+    lines.append("### 4.4g BCT boomerang 连通性、弱密钥对称轮密钥连续串与结构拼接")
+    lines.append("")
+    lines.append(f"- S-box BCT：bct_max={hs_bct.get('bct_max')}，boomerang_uniformity={hs_bct.get('boomerang_uniformity')}，"
+                 f"nonzero_bct_pairs={hs_bct.get('nonzero_bct_pairs')}（期望 {hs_bct.get('expected_nonzero_pairs')}），"
+                 f"histogram={hs_bct.get('bct_histogram_counts')}，example_max_pair={hs_bct.get('example_max_pair')}，"
+                 f"switch prob log2={hs_bct.get('bct_max_probability_log2')} vs DDT max log2={hs_bct.get('ddt_max_probability_log2')}")
+    lines.append(f"- 弱密钥列对称轮密钥连续串（周期 2）：all_four_consecutive_windows_unsat="
+                 f"{hs_weak.get('all_four_consecutive_windows_unsat')}，"
+                 f"max_consecutive_symmetric_round_keys={hs_weak.get('max_consecutive_symmetric_round_keys')}，"
+                 f"三连续示例={[(x.get('key_hex'), x.get('symmetric_rounds_period2')) for x in hs_weak.get('three_consecutive_examples') or []]}")
+    lines.append(f"- zero-key 对称持久性：轮密钥对称={hs_persist.get('round_keys_symmetric_period2')}，"
+                 f"状态对称 initial/r1/r2/r3/r10="
+                 f"{hs_persist.get('state_symmetric_after_initial_ark')}/"
+                 f"{hs_persist.get('state_symmetric_after_round1')}/"
+                 f"{hs_persist.get('state_symmetric_after_round2')}/"
+                 f"{hs_persist.get('state_symmetric_after_round3')}/"
+                 f"{hs_persist.get('state_symmetric_after_round10')}")
+    lines.append(f"- 拼接评估：{[(x.get('name'), x.get('practical_10_round_blackbox_break')) for x in hs.get('splice_assessments') or []]}")
+    lines.append(f"- 边界：{hs.get('boundary')}")
+    lines.append("")
     ext = probes.get("round_extension") or {}
     kd = ext.get("known_final_key_demo") or {}
     lines.append("### 4.4c 6–10 轮扩展 / 末轮剥离审计（从 5 轮 retracing 向上推进）")

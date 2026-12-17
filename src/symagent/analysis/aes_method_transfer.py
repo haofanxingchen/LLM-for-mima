@@ -1066,6 +1066,13 @@ def transfer_matrix() -> List[Dict[str, Any]]:
             "max_rounds_observed": "AES forward/backward rounds are not identical (different round keys, final round omits MixColumns, no secret involution key symmetry)",
             "outcome": "not transferable to standard AES-128",
         },
+        {
+            "method": "BCT boomerang switching + weak-key symmetric round-key runs + structural splices",
+            "source_domain": "boomerang connectivity table (BCT), weak-key internal symmetry, hybrid splice audit",
+            "aes_probe": "hybrid_splices",
+            "max_rounds_observed": "AES S-box BCT max=6 (boomerang uniformity 6, max switch prob 6/256=2^-5.415 vs DDT 2^-6; histogram 2:31620,4:255,6:510); Z3 proves all eight 4-consecutive column-period-2 symmetric round-key windows UNSAT; witnesses exist for 3 consecutive symmetric round keys (zero key rounds 0-2, key 62636363... rounds 1-3), state symmetry survives at most 2 complete rounds then breaks at round3/10; sparse key-schedule DDT+boomerang/BCT splice still >=35 active cipher S-boxes (DP<=2^-210), BCT factor 1.5 cannot overcome wide-trail 10-round boomerang data bounds 2^516/2^312",
+            "outcome": "all structural splices negative for practical 10-round black-box attack",
+        },
     ]
 
 
@@ -1207,6 +1214,25 @@ def verify_transfer_lab(result: Dict[str, Any]) -> Dict[str, Any]:
             and idi_rot.get("sbox_exact_rotation_symmetries_r") == []
             and idi_rot.get("mixcolumns_bit_rotation_commuting_r") == []
         )
+        hs = probes.get("hybrid_splices") or {}
+        hs_bct = hs.get("bct_boomerang_connectivity") or {}
+        hs_weak = hs.get("weak_key_symmetry_run") or {}
+        hs_persist = hs_weak.get("zero_key_symmetry_persistence") or {}
+        hs_splices = hs.get("splice_assessments") or []
+        checks["hybrid_splices_audit"] = bool(
+            hs.get("verified") is True
+            and hs_bct.get("bct_max") == 6
+            and hs_bct.get("boomerang_uniformity") == 6
+            and hs_bct.get("nonzero_bct_pairs") == 255 * 127
+            and hs_weak.get("all_four_consecutive_windows_unsat") is True
+            and hs_weak.get("max_consecutive_symmetric_round_keys") == 3
+            and hs_persist.get("state_symmetric_after_round2") is True
+            and hs_persist.get("state_symmetric_after_round3") is False
+            and hs_persist.get("state_symmetric_after_round10") is False
+            and bool(hs_splices)
+            and all(item.get("practical_10_round_blackbox_break") is False
+                    for item in hs_splices)
+        )
         struct = probes.get("structure_search") or {}
         imp = struct.get("impossible_differential") or {}
         ks = struct.get("key_schedule_bridge") or {}
@@ -1314,6 +1340,7 @@ def run_transfer_lab(
     t0 = time.time()
     from . import (
         aes_algebraic_structure,
+        aes_hybrid_splices,
         aes_internal_differential,
         aes_round_extension,
         aes_structure_search,
@@ -1329,6 +1356,7 @@ def run_transfer_lab(
         "internal_differential": aes_internal_differential.internal_differential_probe(
             trials=internal_trials, key_samples=internal_key_samples, seed=seed,
         ),
+        "hybrid_splices": aes_hybrid_splices.hybrid_splices_probe(),
         "dependency_mitm": dependency_mitm_probe(),
         "wide_trail_bounds": wide_trail_bounds_probe(),
         "round_extension": aes_round_extension.round_extension_probe(seed=seed),
@@ -1445,6 +1473,23 @@ def to_markdown(result: Dict[str, Any]) -> str:
         f"internal-difference 平均活跃字节={idi_std.get('internal_difference_avg_active_bytes_initial_ark')}/8；"
         f"rotational S-box exact symmetries={idi_rot.get('sbox_exact_rotation_symmetries_r')}，"
         f"MixColumns commuting rotations={idi_rot.get('mixcolumns_bit_rotation_commuting_r')}"
+    )
+    hs = probes.get("hybrid_splices") or {}
+    hs_bct = hs.get("bct_boomerang_connectivity") or {}
+    hs_weak = hs.get("weak_key_symmetry_run") or {}
+    hs_persist = hs_weak.get("zero_key_symmetry_persistence") or {}
+    lines.append(
+        f"- BCT/弱密钥对称与结构拼接：S-box BCT max={hs_bct.get('bct_max')}"
+        f"（boomerang uniformity={hs_bct.get('boomerang_uniformity')}，hist={hs_bct.get('bct_histogram_counts')}，"
+        f"switch prob log2={hs_bct.get('bct_max_probability_log2')}）；"
+        f"4 连续对称轮密钥窗口全 UNSAT={hs_weak.get('all_four_consecutive_windows_unsat')}，"
+        f"最长连续对称轮密钥数={hs_weak.get('max_consecutive_symmetric_round_keys')}；"
+        f"zero-key 3 连续对称轮密钥示例下状态对称存活 r1/r2/r3/r10="
+        f"{hs_persist.get('state_symmetric_after_round1')}/"
+        f"{hs_persist.get('state_symmetric_after_round2')}/"
+        f"{hs_persist.get('state_symmetric_after_round3')}/"
+        f"{hs_persist.get('state_symmetric_after_round10')}；"
+        f"拼接评估数={len(hs.get('splice_assessments') or [])}"
     )
     dep = probes.get("dependency_mitm") or {}
     lines.append(
