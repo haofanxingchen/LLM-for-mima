@@ -3,7 +3,7 @@
 > 数据来源：CryptArena 公开索引 + Wikipedia 汇总 + 原论文摘要；由 `scripts/build_benchmarks.py` 生成。
 > `verified=true` 表示“出处与指标已记录并交叉核对”，不等于本平台已复现该攻击。
 > 本轮重点核验记录见 `docs/verification-log.md`。
-> 2026-12-11 注：本文件表格仍是 `build_benchmarks.py` 的 curated 快照；SQLite 当前共 **172 条攻击记录、128 条 verified**（含 promoted 表与 2026 新增记录）。完整字段视图见 `docs/kb-report.md`，按算法查询用 `symagent benchmarks`。
+> 2026-12-17 注：本文件表格仍是 `build_benchmarks.py` 的 curated 快照（下表 AES 分表已手动补入平台复现的 Square 积分记录）；SQLite 当前共 **191 条攻击记录、146 条 verified**（含 promoted、aes-integral 表与 2026 新增记录）。完整字段视图见 `docs/kb-report.md`，按算法查询用 `symagent benchmarks`。AES 完整可执行攻击与边界见 `docs/aes-cryptanalysis.md`。
 
 ## 口径
 
@@ -59,6 +59,10 @@
 | AES-192 | boomerang | related-key | - | 12/12 | 2^176.0 | - | - | - | 2009 | ✅ | eprint-2009-317 |
 | AES-256 | biclique | single-key | - | 14/14 | 2^254.42 | 2^40.0 | 2^8.0 | - | 2011 | ✅ | eprint-2011-449 |
 | AES-256 | boomerang | related-key | - | 14/14 | 2^99.5 | 2^99.5 | - | - | 2009 | ✅ | eprint-2009-317 |
+| AES-128 | integral distinguisher | single-key | 3 | - | - | 2^8.0 | - | - | 1997 | ✅（平台复现） | daemen1997square |
+| AES-128 | integral key recovery (Square) | single-key | 3 | 4/10 | 2^20.0（每集合基准；sets=3 为 3×2^20） | 2^8.0（每集合；sets=3 为 768 明文） | 2^8.0 | - | 1997 | ✅（平台复现） | daemen1997square |
+
+> AES 两条 `integral` 记录来自 `kb/benchmarks/aes-integral.yaml`：3 轮积分区分器（1 活跃字节 → 16 输出字节平衡）与 4 轮 Square 密钥恢复（3 完整轮 + 末轮密钥猜测 + 反向密钥编排）。仅 4/10 轮 reduced-round，**不是完整 AES 破解**；biclique 10 轮 2^126.18 也不是实用破解。
 
 ## ascon
 

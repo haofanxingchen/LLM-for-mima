@@ -41,7 +41,7 @@ trivium, twine, warp, xoodoo, xtea, zuc
 | SIMON | ✅ CP-SAT | ✅ CP-SAT-linear | ✅ | - | - | `simon_diff` / `simon_linear` / `bit_expr`，active-AND 结构复核 |
 | SM4 | ✅ CP-SAT | ✅ CP-SAT-linear | ✅ | - | - | `sm4_diff` / `sm4_linear`，DDT/LAT + 32-bit 线性层复核；4 轮 linear 约 2^-3 |
 | SPECK | ✅ ARX DP + beam | ✅ ARX linear CP-SAT | - | - | - | `arx` / `arx_linear` / `bit_expr`，模加差分/线性相关 DP 复核 |
-| AES | - | ✅ active-sbox bound | - | - | ✅ | `aes_active`，wide-trail 分支数复核（差分/线性下界） |
+| AES | ✅ active-sbox bound | ✅ active-sbox bound | - | - | ✅ | `aes_active` wide-trail 下界；另 `aes_integral` 3 轮积分区分器 + 4 轮 Square 密钥恢复（reduced-round，独立复核） |
 | RECTANGLE | ✅ CP-SAT | ✅ CP-SAT | - | - | - | `spn` + `spn_ciphers`，ShiftRows 逐位复核 |
 | SKINNY-64 | ✅ CP-SAT | ✅ CP-SAT | - | - | - | `spn` + `spn_ciphers`，SBOX4/ShiftRows/MixColumns 复核 |
 | LED | ✅ CP-SAT | ✅ CP-SAT | - | - | - | `spn` + `spn_ciphers`，MDS 线性层复核 |
@@ -116,6 +116,14 @@ trivium, twine, warp, xoodoo, xtea, zuc
   - 4 轮：25 个
   - 5 轮：26 个
 - 输出明确标记 `kind=active-sbox`、`probability_log2=null`，不能写成差分概率。
+
+### 3.4.1 AES 积分区分器与 4 轮 Square 密钥恢复
+
+- `analysis/aes_integral.py` + 纯 Python reduced-round AES-128（`ciphers/aes.py`）：
+  - **3 个完整轮积分区分器**：1 个活跃输入字节（256 明文）→ 16 个输出字节异或和均为 0（`full_rounds=True`，经典 Square 性质）。
+  - **4 轮 Square 密钥恢复**：3 个完整轮 + 标准末轮（SubBytes/ShiftRows/AddRoundKey，无 MixColumns）；逐字节猜末轮密钥，InvSubBytes 后做平衡过滤，多集合求交；恢复 16 字节末轮密钥后用 `invert_key_schedule_128` 反推主密钥；独立 re-encryption 与密钥编排一致性复核。
+  - 默认 `sets=3`：768 选择明文，`16*256*256*3 = 3,145,728` 次平衡检查（`2^21.585`）；纯 Python 实测约 0.36s。
+  - **边界**：只覆盖 4/10 轮 reduced-round AES-128；1–3 轮标准末轮的平衡过滤退化，被显式拒绝；5+ 轮需要部分和/更大数据扩展，当前返回 `not_implemented` 规划；完整 10 轮 AES-128 未被实用破解（KB 中最佳单密钥 biclique 时间 `2^126.18`）。详见 `docs/aes-cryptanalysis.md`。
 
 ### 3.5 积分经验评估（PRESENT / GIFT）
 
@@ -380,10 +388,10 @@ symagent platform-gaps --out docs/platform-gaps.md
 
 ## 5. 边界
 
-- 所有新模型都是**特征/下界搜索**，不是密钥恢复，也不是完整 differential/hull 概率。
-- `verified` 表示平台独立复核了结构、DDT/LAT 和线性层，不等于复现了论文中的完整攻击。
-- AES 只覆盖 active-byte 下界；完整 8-bit DDT 特征搜索仍未实现。
-- 43/43 现在都有结构模型，但其中多个是**reduced-round 或 component 模型**，不是完整 cipher 概率模型：SHA-3（1 轮）、Grain（16/256 拍）、Trivium（70/1152 拍）、ZUC（单次 F）、ChaCha/Salsa（单 quarter-round）、BELT（首轮）、Alzette（4 轮 ARX box）、SM4/SIMON/LEA/SPARX/SM4 linear 等；具体边界见每节和结果的 `model_boundary`。当前能力 scope 计数为完整/未标注 19 + reduced-round 20 + component 4。
+- 除 AES 4 轮 Square 专用密钥恢复外，新模型主要是**特征/下界搜索**，不是密钥恢复，也不是完整 differential/hull 概率。
+- `verified` 表示平台独立复核了结构、DDT/LAT 和线性层（或 AES 的 re-encryption/密钥编排一致性），不等于复现了论文中的完整攻击。
+- AES 的 wide-trail 仍只覆盖 active-byte 下界，完整 8-bit DDT 特征搜索仍未实现；AES 密钥恢复仅覆盖 4/10 轮 Square，不构成完整 AES 破解。
+- 43/43 现在都有结构模型，但其中多个是**reduced-round 或 component 模型**，不是完整 cipher 概率模型：SHA-3（1 轮）、Grain（16/256 拍）、Trivium（70/1152 拍）、ZUC（单次 F）、ChaCha/Salsa（单 quarter-round）、BELT（首轮）、Alzette（4 轮 ARX box）、SM4/SIMON/LEA/SPARX/SM4 linear、AES 4 轮 Square 等；具体边界见每节和结果的 `model_boundary`。当前能力 scope 计数为完整/未标注 18 + reduced-round 21 + component 4。
 - 方法族覆盖为 **family-aware**：块/AEAD/流密码按 7 个方法族检查；置换/component 不要求 key-recovery；Merkle-Damgård Hash 检查 `hash-differential/message-modification`。没有专用特征/证明模型的算法族由 `analysis/method_plans.py` 的 **generic method-planner** 补齐（`kind=method-plan`、`status=implemented-planner`），审计会单独报告 `planner_ciphers=38`；规划层不冒充已验证 trail/证明，真实模型仍以非方法的专用模块为准。
 - 当前 Hash 做到全摘要差分采样与 MD5/SHA-1/SHA-256 单步消息修改；SM3 的 compression-level 修改仍未实现。
 - division property 目前只支持 bit permutation 线性层（PRESENT/GIFT/RECTANGLE）；SKINNY/LED/MIDORI 的 XOR/MDS 层需要通用 BDP 编码。

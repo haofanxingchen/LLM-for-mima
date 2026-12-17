@@ -79,3 +79,30 @@ def test_retire_hides_memory(tmp_path):
     memory.retire(conn, item["id"], "obsolete")
     assert memory.list_memory(conn, cipher=None) == []
     conn.close()
+
+
+def test_sync_records_recovered_key_and_model_boundary(tmp_path):
+    conn = init_db(tmp_path / "memory5.sqlite3")
+    exp = pipeline.create_experiment(conn, "aes", "integral", 4)
+    best = {
+        "rounds": 4, "total_rounds": 10, "verified": True,
+        "verification": {"ok": True},
+        "recovered_key_hex": "00112233445566778899aabbccddeeff",
+        "last_round_key_hex": "ffeeddccbbaa99887766554433221100",
+        "data_log2": 9.585, "time_log2": 21.585,
+        "model_boundary": "4-round reduced AES-128; not full 10-round AES",
+    }
+    conn.execute(
+        "UPDATE experiments SET status='completed', best_result_json=?, benchmark_json=? WHERE id=?",
+        (json.dumps(best), json.dumps({"verdict": "within_benchmark", "best_known_rounds": 4}), exp["id"]),
+    )
+    conn.commit()
+    memory.sync_experiments(conn)
+    rows = memory.list_memory(conn, cipher="aes", method="integral")
+    assert len(rows) == 1
+    item = rows[0]
+    assert item["kind"] == "result"
+    assert "密钥已恢复" in item["title"]
+    assert "00112233445566778899aabbccddeeff" in item["body"]
+    assert "4-round reduced AES-128" in item["body"]
+    conn.close()

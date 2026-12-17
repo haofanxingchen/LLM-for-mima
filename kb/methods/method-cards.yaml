@@ -388,11 +388,12 @@ methods:
         - 忽略密钥编排对平衡性的影响。
     tools: [mpt, zero-cp, milp-division-property, fast-milp-division, splitandcancel]
     papers:
+      - Daemen–Knudsen–Rijmen, The Block Cipher Square, FSE 1997
       - Knudsen–Wagner, Integral Cryptanalysis, FSE 2002
       - Todo, Structural Evaluation by Generalized Integral Property, EUROCRYPT 2015
       - Hu et al., Monomial Prediction, ePrint 2020/1583
     related: [monomial-prediction, cube, truncated-differential]
-    platform_gap: WARP/PHOTON/Bel-T 有实验与外部工具；平台内无通用 division-property 模型。
+    platform_gap: PRESENT/GIFT/RECTANGLE 已有 bit-based division property；AES 已实现 3 个完整轮的积分区分器与 4 轮 Square 积分密钥恢复（aes_integral.py，明确 reduced-round 边界，不覆盖 10 轮完整 AES）；仍缺 AES 等 8-bit S-box 的通用 bit-based division property/monomial prediction 搜索器、5+ 轮部分和与自动密钥恢复拼接。
 
   - slug: monomial-prediction
     name_zh: 单项式预测

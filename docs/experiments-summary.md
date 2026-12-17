@@ -1,10 +1,11 @@
 # 实验最佳结果汇总
 
-> generated_at: `2026-12-15T15:12:01+00:00`
+> generated_at: `2026-12-17T10:13:16+00:00`
 
 | 算法 | 方法 | 实验数 | 最远轮数 | 值 log2 | 下界 log2 | 活跃盒 | 代表实验 |
 | --- | --- | ---: | ---: | ---: | ---: | ---: | --- |
 | aes | differential | 1 | 1 | - | - | 1 | #78 `aes-differential-20261215t123742` |
+| aes | integral | 2 | 4 | - | - | - | #124 `aes-integral-20261217t100953` |
 | aes | linear | 1 | 4 | - | - | 25 | #105 `aes-linear-20261215t125349` |
 | aes | vector-verify | 1 | 0 | - | - | - | #1 `aes-vector-verify-20261212t151324` |
 | alzette | differential | 1 | 1 | -1.0000 | - | - | #76 `alzette-differential-20261215t123735` |

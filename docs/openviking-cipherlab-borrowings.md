@@ -87,7 +87,7 @@ OpenViking 是火山引擎开源的“AI Agent 上下文数据库”，核心不
 **已加入**：
 - `skills.py` 支持 `SKILL.md` 解析、校验（name 格式、description 长度、body 行数）、frontmatter `allowed-tools`/`roles`/`tags`；
 - `integrity_manifest` 生成文件清单、单文件 SHA-256、包 revision，限制 512 条目/16MiB 单文件/64MiB 总量；
-- 6 套角色技能包 + `load_skill` 工具 + CLI/Web API。
+- 角色技能包（原 6 套；后续新增 AES 攻击技能 `aes-cryptanalysis`，当前共 7 套）+ `load_skill` 工具 + CLI/Web API。
 
 ### 6. 多格式解析与文档切分
 

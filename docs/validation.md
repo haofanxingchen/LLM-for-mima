@@ -11,14 +11,12 @@
 | ciphers | 43 |
 | implemented | 43 |
 | vector verified ciphers | 43 |
-| test vectors | 121 |
-| verified vectors | 121 |
+| test vectors | 123 |
+| verified vectors | 123 |
 | unimplemented ciphers | 0 |
 | DB integrity | ok |
-| FTS docs | 787/787 |
-| duplicate paper titles | 6 |
-| live vector verification | 121/121 passed |
-| failed/skipped vectors | 0 / 0 |
+| FTS docs | 790/790 |
+| duplicate paper titles | 0 |
 
 ## validate 分组
 
@@ -28,7 +26,7 @@
 
 | 算法 | 名称 | 实现 | 向量 | 已验证 | 状态 |
 | --- | --- | :---: | ---: | ---: | --- |
-| `aes` | AES (Rijndael) | Y | 2 | 2 | verified |
+| `aes` | AES (Rijndael) | Y | 4 | 4 | verified |
 | `alzette` | Alzette | Y | 2 | 2 | verified |
 | `ascon` | Ascon | Y | 5 | 5 | verified |
 | `belt` | Bel-T | Y | 2 | 2 | verified |

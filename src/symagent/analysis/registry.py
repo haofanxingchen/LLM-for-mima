@@ -495,6 +495,38 @@ def methods() -> List[Dict[str, str]]:
             "status": "implemented",
             "description": "AES active-byte / wide-trail lower bound over SubBytes, ShiftRows and the MixColumns branch number; not a probability trail.",
         },
+        {
+            "cipher": "aes",
+            "method": "linear",
+            "engine": "cpsat-active",
+            "objective": "active",
+            "status": "implemented",
+            "description": "AES linear active-byte wide-trail lower bound; not a full 8-bit LAT characteristic.",
+        },
+        {
+            "cipher": "aes",
+            "method": "integral",
+            "engine": "square-integral",
+            "objective": "key-recovery",
+            "status": "implemented",
+            "description": "Runnable 4-round AES-128 Square/integral attack: 3 full rounds (1 active byte, 256 texts per set) are balanced; guess the last-round key bytes, then invert the AES-128 key schedule. Clearly bounded to 4 of 10 rounds.",
+        },
+        {
+            "cipher": "aes",
+            "method": "integral",
+            "engine": "square-distinguisher",
+            "objective": "balanced",
+            "status": "implemented",
+            "description": "Classic 3-full-round AES-128 integral distinguisher: 1 active input byte, all 16 output bytes XOR to zero over the 256-text set.",
+        },
+        {
+            "cipher": "aes",
+            "method": "key-recovery",
+            "engine": "square-integral",
+            "objective": "key-recovery",
+            "status": "implemented",
+            "description": "Key-recovery view of the 4-round AES-128 Square integral attack (recovers last-round key bytes and master key; bounded to 4 of 10 rounds).",
+        },
     ]
 
 
@@ -1097,6 +1129,58 @@ def run_search(cipher: str, method: str, rounds: int, objective: str = "weight",
                 seed=int(kwargs.pop("seed", 0)),
             )
         return result.as_dict()
+    if cipher == "aes" and method in ("integral", "key-recovery"):
+        from . import aes_integral
+
+        def _hex_or_none(value):
+            if value in (None, ""):
+                return None
+            return value
+
+        key_value = kwargs.pop("key", None) or _hex_or_none(kwargs.pop("key_hex", None))
+        if method == "key-recovery" or engine in ("square", "square-integral", "square-key-recovery"):
+            if engine not in ("auto", "square", "square-integral", "square-key-recovery"):
+                raise NotImplementedError(f"unsupported AES key-recovery engine: {engine}")
+            return aes_integral.square_attack(
+                rounds,
+                sets=int(kwargs.pop("sets", 3)),
+                active_byte=int(kwargs.pop("active_byte", 0)),
+                key=key_value,
+                seed=int(kwargs.pop("seed", 0)),
+                max_combinations=int(kwargs.pop("max_combinations", 512)),
+                method=method,
+            )
+        if engine in ("distinguisher", "square-distinguisher", "integral-distinguisher"):
+            return aes_integral.distinguish(
+                rounds,
+                trials=int(kwargs.pop("trials", 3)),
+                active_byte=int(kwargs.pop("active_byte", 0)),
+                seed=int(kwargs.pop("seed", 0)),
+                key_hex=key_value.decode() if isinstance(key_value, bytes) else key_value,
+                full_rounds=bool(kwargs.pop("full_rounds", True)),
+            )
+        if engine in ("auto", "square-integral"):
+            # Auto: 4 rounds means the runnable Square key-recovery attack;
+            # other round counts select the empirical/exact distinguisher view.
+            if rounds == 4:
+                return aes_integral.square_attack(
+                    rounds,
+                    sets=int(kwargs.pop("sets", 3)),
+                    active_byte=int(kwargs.pop("active_byte", 0)),
+                    key=key_value,
+                    seed=int(kwargs.pop("seed", 0)),
+                    max_combinations=int(kwargs.pop("max_combinations", 512)),
+                    method=method,
+                )
+            return aes_integral.distinguish(
+                rounds,
+                trials=int(kwargs.pop("trials", 3)),
+                active_byte=int(kwargs.pop("active_byte", 0)),
+                seed=int(kwargs.pop("seed", 0)),
+                key_hex=key_value.decode() if isinstance(key_value, bytes) else key_value,
+                full_rounds=bool(kwargs.pop("full_rounds", True)),
+            )
+        raise NotImplementedError(f"unsupported AES integral engine: {engine}")
     if cipher == "aes" and method in ("differential", "linear"):
         if engine not in ("auto", "cpsat", "cp-sat", "ortools", "active", "cpsat-active"):
             raise NotImplementedError(f"unsupported AES active model engine: {engine}")

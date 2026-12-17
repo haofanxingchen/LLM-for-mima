@@ -80,11 +80,19 @@ symagent agent --goal "..." --role steward --worker-name steward-1
 
 在首轮基础上继续补充：
 
-- `src/symagent/skills.py` + `kb/skills/*/SKILL.md`：6 套过程技能（cryptanalytic-hypothesis / zero-import-verification / knowledge-steward / paradigm-shift / compute-engineering / context-librarian），支持 roles、allowed-tools、name/description 校验、content_sha256、逐文件 manifest 与 revision；agent 工具 `list_skills`/`load_skill`；CLI `symagent skills`。
+- `src/symagent/skills.py` + `kb/skills/*/SKILL.md`：7 套过程技能（cryptanalytic-hypothesis / zero-import-verification / knowledge-steward / paradigm-shift / compute-engineering / context-librarian / aes-cryptanalysis），支持 roles、allowed-tools、name/description 校验、content_sha256、逐文件 manifest 与 revision；agent 工具 `list_skills`/`load_skill`；CLI `symagent skills`。
 - `library.py` 知识卡扩展：`kind=general/K1/K2/K3`、`depends_on`、`revoke_card` 依赖追踪标记 `needs_recheck`、修订历史保留；文档入库从 PDF 扩展到 Markdown/text/HTML/代码并支持标题/2000 字符分段。
 - `src/symagent/context_fs.py`：OpenViking 风格 `symagent://` 统一上下文文件系统，覆盖 ciphers/methods/papers/standards/pdf/cards/experiments、memories/research、skills；每项支持 L0（≤256）/L1（≤4000）/L2 分层读取，目录生成聚合摘要，`find` 目录感知检索并写入 `retrieval_traces`；工具 `context_ls/context_tree/context_read/context_find/context_traces`，CLI `symagent context-fs`，Web API `/api/context/*` 与 `/api/retrieval-traces`。
 - `src/symagent/session_memory.py`：`agent-commit` 归档会话 `messages.jsonl/overview.md/abstract.md/memory_diff.json/meta.json/.done`，确定性抽取 experiment/oracle/review/outcome/lesson 到 `research_memory`，重复提交幂等；工具 `commit_session`、CLI `agent-commit`、Web API `/api/agent-sessions/<id>/commit`。
 - 详见 `docs/openviking-cipherlab-borrowings.md`。
+
+## 4.2 第三轮补充（AES 可执行攻击、契约与知识库）
+
+- `src/symagent/ciphers/aes.py`：纯 Python reduced-round AES-128（`rounds=1..10`、`final_mixcolumns` 可选）、`expand_key_128`、`invert_key_schedule_128`、`AesReducedCipher`；完整 10 轮匹配 FIPS-197，作为 reduced-round 攻击与复核的参考实现。
+- `src/symagent/analysis/aes_integral.py`：经典 3 完整轮积分区分器（1 活跃字节 -> 16 输出字节平衡）与可运行的 4 轮 Square 积分密钥恢复（3 完整轮 + 标准末轮；逐字节末轮密钥平衡过滤 + 反向密钥编排；独立 re-encryption/密钥编排一致性复核；明确 4/10 轮边界，5+ 轮/1-3 轮显式拒绝/规划）。
+- `research/pipeline.py`、`cli.py`、`agent/tools.py`：`run_aes_attack_experiment` 打通实验/运行/指标/报告/证据/重放/复现；CLI `symagent aes-attack`；agent 工具 `aes_attack`；`run_experiment(cipher=aes, method=integral, max_rounds=4)` 自动路由；新增第 7 套技能 `aes-cryptanalysis`。
+- `capabilities.py` + `contracts.py` + `components.py` + 知识库：AES `integral`/`key-recovery` 由真实 `square-integral` 引擎实现（`scope=reduced-round`）；新增第 10 类契约 `integral-key-recovery`（强制轮数边界/复核并拦截完整 AES 越界声明）；组件检查支持 `table_hex` 后 AES/SM4 S-box 直接算出 DU=4、bias=0.125、nonlinearity=112；KB 增补 AES-192/256 FIPS 向量、Square 来源论文、2 条平台复现基准、方法卡更新。
+- 结果与边界详见 `docs/aes-cryptanalysis.md`；实际库记录实验 #124（completed/verified）与重放 #125（reproduction_check 通过），contract-check #124 pass。
 
 ## 5. 当前边界与后续
 

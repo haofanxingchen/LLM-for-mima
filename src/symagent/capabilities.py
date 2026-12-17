@@ -748,6 +748,30 @@ CAPABILITIES: List[Dict[str, Any]] = [
         "verifier": "aes_active.verify_trail", "status": "implemented",
         "direct_pilot": True,
     },
+    {
+        "cipher": "aes", "method": "integral", "engine": "square-integral",
+        "kind": "integral-key-recovery", "fixed_endpoints": True,
+        "verifier": "aes_integral.verify_attack", "status": "implemented",
+        "scope": "reduced-round",
+        "model_boundary": (
+            "4-round AES-128 (3 full rounds + final round without MixColumns): "
+            "classic Square/integral key recovery recovers the last-round key and "
+            "inverts the AES-128 key schedule; not 5..10 or full 10-round AES"
+        ),
+        "direct_pilot": True,
+    },
+    {
+        "cipher": "aes", "method": "key-recovery", "engine": "square-integral",
+        "kind": "integral-key-recovery", "fixed_endpoints": True,
+        "verifier": "aes_integral.verify_attack", "status": "implemented",
+        "scope": "reduced-round",
+        "model_boundary": (
+            "4-round AES-128 (3 full rounds + final round without MixColumns): "
+            "runnable key-recovery view of the classic Square/integral attack; "
+            "not 5..10 or full 10-round AES"
+        ),
+        "direct_pilot": True,
+    },
 ]
 
 

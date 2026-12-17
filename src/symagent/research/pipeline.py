@@ -11,7 +11,7 @@ from .. import evidence, health
 from ..db import jdump, jload, query, query_one, utcnow
 from ..analysis import present_diff
 from ..analysis.registry import run_search
-from .report import comparison_markdown, experiment_markdown, hull_markdown, sample_markdown
+from .report import aes_attack_markdown, comparison_markdown, experiment_markdown, hull_markdown, sample_markdown
 
 
 def _safe_slug(text: str) -> str:
@@ -70,7 +70,7 @@ def create_experiment(conn: sqlite3.Connection, cipher_slug: str, method: str,
 def _benchmark_comparison(conn: sqlite3.Connection, cipher_slug: str, method: str,
                           ours_rounds: Optional[int], variant: Optional[str] = None) -> Dict[str, Any]:
     sql = (
-        "SELECT MAX(COALESCE(distinguisher_rounds, rounds_broken)) AS best, "
+        "SELECT MAX(COALESCE(rounds_broken, distinguisher_rounds)) AS best, "
         "COUNT(*) AS n FROM attacks WHERE cipher_slug=? AND attack_type=? AND verified=1"
     )
     params: list = [cipher_slug, method]
@@ -112,6 +112,24 @@ def run_experiment(conn: sqlite3.Connection, cipher_slug: str, method: str = "di
                    plan_id: Optional[int] = None,
                    deadline: Optional[float] = None) -> Dict[str, Any]:
     cfg = load_config()
+    if cipher_slug.lower() == "aes" and method.lower() in ("integral", "key-recovery"):
+        if int(max_rounds) != 4:
+            raise ValueError(
+                "AES Square integral/key-recovery experiments require max_rounds=4 "
+                "(3-full-round distinguisher + final-round key recovery)"
+            )
+        extra = dict(config_extra or {})
+        return run_aes_attack_experiment(
+            conn,
+            rounds=4,
+            sets=int(extra.get("sets", 3)),
+            active_byte=int(extra.get("active_byte", 0)),
+            seed=int(extra.get("seed", 0)),
+            key_hex=extra.get("key_hex"),
+            plan_id=plan_id,
+            config_extra=extra,
+            method=method.lower(),
+        )
     if not variant and cipher_slug.lower() == "speck":
         variant = "SPECK32/64"
     if engine in ("auto", "", None):
@@ -358,6 +376,142 @@ def run_experiment(conn: sqlite3.Connection, cipher_slug: str, method: str = "di
     exp_dict["report_path"] = str(report_path)
     exp_dict["runs"] = runs
     exp_dict["events"] = event_rows
+    evidence.record_experiment_evidence(conn, exp_dict, plan_id=plan_id)
+    return exp_dict
+
+
+def run_aes_attack_experiment(conn: sqlite3.Connection, rounds: int = 4,
+                              sets: int = 3, active_byte: int = 0,
+                              seed: int = 0, key_hex: Optional[str] = None,
+                              objective: str = "key-recovery",
+                              plan_id: Optional[int] = None,
+                              config_extra: Optional[Dict[str, Any]] = None,
+                              method: str = "integral") -> Dict[str, Any]:
+    """Run and record the runnable 4-round AES-128 Square integral attack.
+
+    The experiment records a report, artifact, run row, result metrics and an
+    evidence bundle, and clearly marks the boundary as reduced-round AES-128.
+    """
+    if int(rounds) != 4:
+        raise ValueError("run_aes_attack_experiment requires rounds=4")
+    method_slug = "key-recovery" if str(method).lower() == "key-recovery" else "integral"
+    config: Dict[str, Any] = {
+        "rounds": int(rounds),
+        "sets": int(sets),
+        "active_byte": int(active_byte),
+        "seed": int(seed),
+        "engine": "square-integral",
+        "timeout": None,
+        "objective": objective,
+        "max_rounds": int(rounds),
+        "method_view": method_slug,
+    }
+    if key_hex:
+        config["key_hex"] = str(key_hex)
+    config.update(config_extra or {})
+    exp = create_experiment(
+        conn, "aes", method_slug, int(rounds), objective=objective,
+        name=f"AES-128 4-round Square integral key recovery (sets={sets})",
+        config=config,
+    )
+    exp_id = int(exp["id"])
+    artifact_dir = DATA_DIR / "artifacts" / exp["slug"]
+    artifact_dir.mkdir(parents=True, exist_ok=True)
+    record_event(conn, exp_id, "planner",
+                 "目标：AES-128 4 轮 Square 积分密钥恢复（3 个完整轮 + 末轮省略 MixColumns；非 10 轮完整 AES）")
+    conn.commit()
+    record_event(conn, exp_id, "executor",
+                 f"开始生成 {sets} 个积分集（每个 256 明文，active_byte={active_byte}）并恢复末轮密钥/主密钥")
+    conn.commit()
+    from ..analysis import aes_integral
+
+    try:
+        result = aes_integral.square_attack(
+            int(rounds), sets=int(sets), active_byte=int(active_byte),
+            key_hex=key_hex, seed=int(seed), method=method_slug,
+        )
+    except Exception as exc:
+        result = {
+            "cipher": "aes", "variant": "AES-128", "method": method_slug,
+            "attack_type": "integral", "kind": "integral-key-recovery",
+            "rounds": int(rounds), "distinguisher_rounds": 3, "total_rounds": 10,
+            "status": "error", "verified": False,
+            "error": str(exc), "message": str(exc),
+            "model_boundary": (
+                "AES Square integral key recovery: 4-round reduced AES-128 only; "
+                "full 10-round AES-128 is not broken."
+            ),
+        }
+    finished = utcnow()
+    artifact_path = artifact_dir / f"round-{int(rounds)}.json"
+    artifact_path.write_text(json.dumps(result, ensure_ascii=False, indent=2), encoding="utf-8")
+    status = "completed" if result.get("verified") and result.get("status") == "recovered" else "no_result"
+    best = dict(result)
+    best.setdefault("rounds", int(rounds))
+    best["attempted_rounds"] = 1
+    record_event(conn, exp_id, "evaluator",
+                 f"攻击状态={result.get('status')} verified={result.get('verified')} "
+                 f"data=2^({result.get('data_log2')}) time_ops={result.get('time_ops')}")
+    conn.commit()
+    cur = conn.execute(
+        "INSERT INTO runs (experiment_id,round_index,status,objective_value,result_json,artifact_path,log) "
+        "VALUES (?,?,?,?,?,?,?)",
+        (
+            exp_id, int(rounds), str(result.get("status") or "error"),
+            result.get("time_log2"), jdump(result), str(artifact_path),
+            result.get("message") or result.get("error") or "",
+        ),
+    )
+    run_id = int(cur.lastrowid)
+    if result.get("verified"):
+        details = {
+            "recovered_key_hex": result.get("recovered_key_hex"),
+            "last_round_key_hex": result.get("last_round_key_hex"),
+            "model_boundary": result.get("model_boundary"),
+            "sets": result.get("sets"),
+            "active_byte": result.get("active_byte"),
+        }
+        for metric, value, unit in (
+            ("data_log2", result.get("data_log2"), "log2"),
+            ("time_log2", result.get("time_log2"), "log2"),
+            ("recovered_key_bytes", len(result.get("recovered_key_hex") or "") // 2, "bytes"),
+        ):
+            if value is not None:
+                conn.execute(
+                    "INSERT INTO results (experiment_id,run_id,metric,value,unit,verified,details_json) "
+                    "VALUES (?,?,?,?,?,?,?)",
+                    (exp_id, run_id, metric, float(value), unit, 1, jdump(details)),
+                )
+    conn.commit()
+    benchmark = _benchmark_comparison(
+        conn, "aes", "integral" if method_slug == "key-recovery" else method_slug, int(rounds),
+    )
+    exp_for_report = dict(exp)
+    exp_for_report.update({
+        "status": status, "finished_at": finished,
+        "best_result": best, "best_result_json": jdump(best),
+        "benchmark_comparison": benchmark,
+    })
+    events = [dict(r) for r in query(conn, "SELECT * FROM events WHERE experiment_id=? ORDER BY id", (exp_id,))]
+    report_dir = DATA_DIR / "reports"
+    report_dir.mkdir(parents=True, exist_ok=True)
+    report_path = report_dir / f"{exp['slug']}.md"
+    report_path.write_text(aes_attack_markdown(exp_for_report, result, events), encoding="utf-8")
+    conn.execute(
+        "UPDATE experiments SET status=?, finished_at=?, best_result_json=?, benchmark_json=?, "
+        "report_path=?, notes=? WHERE id=?",
+        (status, finished, jdump(best), jdump(benchmark), str(report_path),
+         result.get("error") or "", exp_id),
+    )
+    conn.commit()
+    row = query_one(conn, "SELECT * FROM experiments WHERE id=?", (exp_id,))
+    assert row is not None
+    exp_dict = dict(row)
+    exp_dict["best_result"] = jload(exp_dict.get("best_result_json"), {})
+    exp_dict["benchmark_comparison"] = benchmark
+    exp_dict["report_path"] = str(report_path)
+    exp_dict["runs"] = [{"round_index": int(rounds), "status": result.get("status"), "result": result}]
+    exp_dict["events"] = events
     evidence.record_experiment_evidence(conn, exp_dict, plan_id=plan_id)
     return exp_dict
 
@@ -712,6 +866,18 @@ def replay_experiment(conn: sqlite3.Connection, ident: str) -> Dict[str, Any]:
             seed=int(cfg.get("seed", 0)),
             config_extra=common,
         )
+    if (str(original.get("cipher_slug") or "").lower() == "aes"
+            and method in ("integral", "key-recovery")):
+        return run_aes_attack_experiment(
+            conn,
+            rounds=rounds,
+            sets=int(cfg.get("sets", 3)),
+            active_byte=int(cfg.get("active_byte", 0)),
+            seed=int(cfg.get("seed", 0)),
+            key_hex=cfg.get("key_hex"),
+            method=method,
+            config_extra=common,
+        )
     return run_experiment(
         conn,
         str(original.get("cipher_slug") or "present"),
@@ -838,7 +1004,8 @@ def _reproduction_fields(best: Dict[str, Any]) -> Dict[str, Any]:
     keys = (
         "rounds", "probability_log2", "active_sboxes", "log2_lower_bound",
         "gap_log2", "trail_count", "input_diff", "output_diff",
-        "input_mask", "output_mask", "verified",
+        "input_mask", "output_mask", "verified", "recovered_key_hex",
+        "last_round_key_hex", "data_log2", "time_log2",
     )
     return {key: best.get(key) for key in keys if key in best}
 

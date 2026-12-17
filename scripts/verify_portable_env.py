@@ -122,6 +122,23 @@ def main(argv=None) -> int:
         checks["oracles"] = {"ok": False, "error": str(exc)}
         failures += 1
 
+    checks["aes_square"] = {"ok": False}
+    try:
+        from symagent.analysis import aes_integral
+        attack = aes_integral.square_attack(4, sets=3, seed=42)
+        checks["aes_square"] = {
+            "ok": bool(attack.get("verified") and attack.get("key_matched")),
+            "status": attack.get("status"),
+            "rounds": attack.get("rounds"),
+            "boundary": "4/10 reduced-round AES-128; not full AES",
+            "data_log2": attack.get("data_log2"),
+        }
+        if not checks["aes_square"]["ok"]:
+            failures += 1
+    except Exception as exc:
+        checks["aes_square"] = {"ok": False, "error": str(exc)}
+        failures += 1
+
     test_result = None
     if args.run_tests:
         env = os.environ.copy()
@@ -162,6 +179,8 @@ def main(argv=None) -> int:
               f" (integrity={checks['database'].get('integrity')})")
         print(f"  oracles: {'OK' if checks['oracles'].get('ok') else 'FAIL'}"
               f" ({len(checks['oracles'].get('items', []))} challenges)")
+        print(f"  aes square attack: {'OK' if checks['aes_square'].get('ok') else 'FAIL'}"
+              f" (rounds={checks['aes_square'].get('rounds')}, 4/10 reduced-round)")
         if test_result is not None:
             print(f"  smoke tests: {'OK' if test_result['ok'] else 'FAIL'}")
         print(f"Summary: failures={failures} warnings={warnings}")

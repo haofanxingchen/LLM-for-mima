@@ -1800,6 +1800,12 @@ def _print_search(result: Dict[str, Any]) -> None:
     print(f"活跃 S 盒: {result.get('active_sboxes')}  {metric}: {_log2(value)}")
     print(f"输入{'掩码' if is_linear else '差分'}: {result.get('input_diff')}")
     print(f"输出{'掩码' if is_linear else '差分'}: {result.get('output_diff')}")
+    if result.get("recovered_key_hex"):
+        print(f"恢复主密钥: {result.get('recovered_key_hex')}")
+        print(f"恢复末轮密钥: {result.get('last_round_key_hex')}")
+        print(f"数据: {result.get('data')}  时间模型: 2^({result.get('time_log2')})")
+    if result.get("balanced_bytes_count") is not None:
+        print(f"平衡字节: {result.get('balanced_bytes_count')}/16  mask={result.get('balanced_byte_mask')}")
     if result.get("verification"):
         print(f"独立复核: {result['verification']}")
     if result.get("message"):
@@ -1825,6 +1831,72 @@ def _print_search(result: Dict[str, Any]) -> None:
         after = entry.get("after_linear", entry.get("after_p", entry.get("after_perm",
                  entry.get("state", entry.get("out")))))
         print(f"  round {round_no}: in={source} out={after} active={active}")
+
+
+def cmd_aes_attack(args: argparse.Namespace) -> int:
+    from .analysis import aes_integral
+
+    mode = getattr(args, "mode", "attack") or "attack"
+    if mode == "plan":
+        result = aes_integral.plan(args.rounds)
+        if args.json:
+            print(json.dumps(result, ensure_ascii=False, indent=2))
+        else:
+            print(f"AES integral plan: rounds={args.rounds} status={result.get('status')}")
+            print(result.get("model_boundary"))
+        return 0
+    if mode == "distinguish":
+        try:
+            result = aes_integral.distinguish(
+                args.rounds, trials=args.trials, active_byte=args.active_byte,
+                seed=args.seed, key_hex=args.key,
+                full_rounds=not bool(args.no_final_mixcolumns),
+            )
+        except Exception as exc:
+            print(f"AES integral distinguisher failed: {exc}")
+            return 2
+        if args.json:
+            print(json.dumps(result, ensure_ascii=False, indent=2))
+        else:
+            print(f"AES integral distinguisher: rounds={result['rounds']} status={result['status']} "
+                  f"balanced={result['balanced_bytes_count']}/16 mask={result['balanced_byte_mask']}")
+            print(result.get("model_boundary"))
+        return 0 if result.get("verified") or result.get("status") == "partial_balance" else 2
+    if args.record:
+        conn = _conn()
+        try:
+            exp = pipeline.run_aes_attack_experiment(
+                conn, rounds=args.rounds, sets=args.sets,
+                active_byte=args.active_byte, seed=args.seed, key_hex=args.key,
+            )
+        except Exception as exc:
+            print(f"AES attack failed: {exc}")
+            return 2
+        result = exp.get("best_result") or {}
+        if args.json:
+            print(json.dumps({"experiment": {
+                "id": exp.get("id"), "slug": exp.get("slug"), "status": exp.get("status"),
+                "report_path": exp.get("report_path"),
+                "benchmark_comparison": exp.get("benchmark_comparison"),
+            }, "result": result}, ensure_ascii=False, indent=2))
+        else:
+            print(f"实验 #{exp.get('id')} {exp.get('slug')} 状态={exp.get('status')}")
+            print(f"报告: {exp.get('report_path')}")
+            print(aes_integral.to_markdown(result))
+        return 0 if result.get("verified") else 2
+    try:
+        result = aes_integral.square_attack(
+            args.rounds, sets=args.sets, active_byte=args.active_byte,
+            key_hex=args.key, seed=args.seed,
+        )
+    except Exception as exc:
+        print(f"AES attack failed: {exc}")
+        return 2
+    if args.json:
+        print(json.dumps(result, ensure_ascii=False, indent=2))
+    else:
+        print(aes_integral.to_markdown(result))
+    return 0 if result.get("verified") else 2
 
 
 def cmd_integral_eval(args: argparse.Namespace) -> int:
@@ -2107,7 +2179,9 @@ def cmd_search(args: argparse.Namespace) -> int:
     _print_search(result)
     if args.json:
         print(json.dumps(result, ensure_ascii=False, indent=2))
-    return 0 if result.get("status") in ("optimal", "feasible", "heuristic") else 2
+    return 0 if result.get("status") in (
+        "optimal", "feasible", "heuristic", "recovered", "balanced",
+    ) else 2
 
 
 def cmd_compare(args: argparse.Namespace) -> int:
@@ -3425,6 +3499,19 @@ def build_parser() -> argparse.ArgumentParser:
     s.add_argument("--output-diff", default=None, help="固定输出差分，十六进制；自动切 CP-SAT")
     s.add_argument("--json", action="store_true")
     s.set_defaults(func=cmd_search)
+
+    aa = sub.add_parser("aes-attack", help="AES-128 Square 积分攻击：4 轮 reduced-round 密钥恢复 / 3 轮积分区分器")
+    aa.add_argument("--mode", choices=["attack", "distinguish", "plan"], default="attack")
+    aa.add_argument("--rounds", type=int, default=4, help="attack 仅支持 4；distinguish 经典值为 3；plan 可给任意轮数")
+    aa.add_argument("--sets", type=int, default=3, help="独立积分集数量（每个 256 个选择明文）")
+    aa.add_argument("--active-byte", type=int, default=0, help="活跃输入字节位置 0..15")
+    aa.add_argument("--trials", type=int, default=3, help="distinguish 模式的随机密钥/集合试验数")
+    aa.add_argument("--no-final-mixcolumns", action="store_true", help="distinguish 模式：末轮不含 MixColumns（AES 标准末轮）")
+    aa.add_argument("--key", default=None, help="可选固定 16 字节 AES-128 密钥（十六进制）")
+    aa.add_argument("--seed", type=int, default=0)
+    aa.add_argument("--record", action="store_true", help="写入实验/报告/证据数据库")
+    aa.add_argument("--json", action="store_true")
+    aa.set_defaults(func=cmd_aes_attack)
 
     ie = sub.add_parser("integral-eval", help="经验积分区分器评估（PRESENT/GIFT）")
     ie.add_argument("--cipher", default="present", choices=["present", "gift"])

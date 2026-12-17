@@ -332,7 +332,7 @@ TOOL_SCHEMAS: List[Dict[str, Any]] = [
         "type": "function",
         "function": {
             "name": "run_experiment",
-            "description": "Run a full recorded experiment (plan -> search -> verify -> database -> report) for a range of rounds.",
+            "description": "Run a full recorded experiment (plan -> search -> verify -> database -> report) for a range of rounds. For cipher='aes' with method='integral' or 'key-recovery', max_rounds must be 4 and this runs the 4-round Square integral key-recovery attack.",
             "parameters": {
                 "type": "object",
                 "properties": {
@@ -341,6 +341,10 @@ TOOL_SCHEMAS: List[Dict[str, Any]] = [
                     "max_rounds": {"type": "integer", "default": 4},
                     "objective": {"type": "string", "enum": ["weight", "active"], "default": "weight"},
                     "timeout": {"type": "number", "default": 30},
+                    "engine": {"type": "string", "default": "auto"},
+                    "sets": {"type": "integer", "default": 3},
+                    "active_byte": {"type": "integer", "default": 0},
+                    "seed": {"type": "integer", "default": 0},
                 },
                 "required": ["cipher", "max_rounds"],
             },
@@ -1051,6 +1055,27 @@ TOOL_SCHEMAS: List[Dict[str, Any]] = [
     {
         "type": "function",
         "function": {
+            "name": "aes_attack",
+            "description": "Run the built-in 4-round AES-128 Square/integral key-recovery attack (recovers the 16-byte last-round key and the AES-128 master key) or the 3-full-round integral distinguisher; NOT an attack on full 10-round AES. Use record=true to store experiment/report/evidence.",
+            "parameters": {
+                "type": "object",
+                "properties": {
+                    "mode": {"type": "string", "enum": ["attack", "distinguish", "plan"], "default": "attack"},
+                    "rounds": {"type": "integer", "default": 4, "description": "attack: 4; distinguish: e.g. 3; plan: any"},
+                    "sets": {"type": "integer", "default": 3, "description": "number of 256-text integral sets"},
+                    "active_byte": {"type": "integer", "default": 0},
+                    "seed": {"type": "integer", "default": 0},
+                    "key": {"type": "string", "description": "optional fixed 16-byte key hex"},
+                    "trials": {"type": "integer", "default": 3},
+                    "full_rounds": {"type": "boolean", "default": True},
+                    "record": {"type": "boolean", "default": False},
+                },
+            },
+        },
+    },
+    {
+        "type": "function",
+        "function": {
             "name": "finish",
             "description": "Finish the research session and return a concise summary.",
             "parameters": {
@@ -1302,6 +1327,10 @@ def execute_tool(name: str, arguments: Dict[str, Any], ctx: ToolContext) -> Dict
             raise ValueError("method must be differential or linear")
         return {"ok": True, "result": result}
     if name == "run_experiment":
+        extra: Dict[str, Any] = {}
+        for key in ("sets", "active_byte", "seed"):
+            if key in arguments and arguments.get(key) is not None:
+                extra[key] = int(arguments[key])
         exp = pipeline.run_experiment(
             ctx.conn,
             arguments.get("cipher", "present"),
@@ -1309,6 +1338,8 @@ def execute_tool(name: str, arguments: Dict[str, Any], ctx: ToolContext) -> Dict
             int(arguments["max_rounds"]),
             objective=arguments.get("objective", "weight"),
             timeout=float(arguments.get("timeout", 30)),
+            engine=str(arguments.get("engine") or "auto"),
+            config_extra=extra or None,
         )
         return {
             "ok": True,
@@ -1730,6 +1761,54 @@ def execute_tool(name: str, arguments: Dict[str, Any], ctx: ToolContext) -> Dict
             reviewer=str(arguments.get("reviewer", "steward")),
         )
         return {"ok": bool(result.get("ok")), "result": result}
+    if name == "aes_attack":
+        from ..analysis import aes_integral
+
+        mode = str(arguments.get("mode") or "attack").lower()
+        rounds = int(arguments.get("rounds", 4))
+        seed = int(arguments.get("seed", 0))
+        active_byte = int(arguments.get("active_byte", 0))
+        key_hex = arguments.get("key")
+        if mode == "plan":
+            result = aes_integral.plan(rounds)
+            return {"ok": True, "result": result}
+        if mode == "distinguish":
+            try:
+                result = aes_integral.distinguish(
+                    rounds, trials=int(arguments.get("trials", 3)),
+                    active_byte=active_byte, seed=seed, key_hex=key_hex,
+                    full_rounds=bool(arguments.get("full_rounds", True)),
+                )
+            except Exception as exc:
+                return {"ok": False, "result": str(exc)}
+            return {"ok": result.get("error") is None, "result": result}
+        if mode != "attack":
+            return {"ok": False, "result": f"unknown aes_attack mode: {mode}"}
+        try:
+            if arguments.get("record"):
+                exp = pipeline.run_aes_attack_experiment(
+                    ctx.conn, rounds=rounds, sets=int(arguments.get("sets", 3)),
+                    active_byte=active_byte, seed=seed, key_hex=key_hex,
+                )
+                best = exp.get("best_result") or {}
+                return {
+                    "ok": bool(best.get("verified")),
+                    "result": {
+                        "experiment_id": exp.get("id"),
+                        "slug": exp.get("slug"),
+                        "status": exp.get("status"),
+                        "report_path": exp.get("report_path"),
+                        "benchmark_comparison": exp.get("benchmark_comparison"),
+                        "best_result": best,
+                    },
+                }
+            result = aes_integral.square_attack(
+                rounds, sets=int(arguments.get("sets", 3)), active_byte=active_byte,
+                key_hex=key_hex, seed=seed,
+            )
+        except Exception as exc:
+            return {"ok": False, "result": str(exc)}
+        return {"ok": bool(result.get("verified")), "result": result}
     if name == "finish":
         return {"ok": True, "result": {"finished": True, "summary": arguments.get("summary", "")}}
     return {"ok": False, "result": f"unknown tool: {name}"}

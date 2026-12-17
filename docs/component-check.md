@@ -2,15 +2,16 @@
 
 > 这是结构/表属性检查，不是新的密码分析结果。
 
-- 算法数：42
-- 组件数：61
+- 算法数：43
+- 组件数：62
 - 总体：ok
 
 | 算法 | 组件 | 状态 | 说明 |
 | --- | ---: | --- | --- |
-| aes | 3 | ok | AES S-box: metadata-only |
+| aes | 3 | ok | - |
 | alzette | 1 | ok | - |
 | ascon | 2 | ok | - |
+| belt | 1 | ok | - |
 | camellia | 2 | ok | - |
 | chacha20 | 1 | ok | - |
 | cham | 1 | ok | - |
@@ -40,7 +41,7 @@
 | simon | 1 | ok | - |
 | skinny | 1 | ok | - |
 | sm3 | 1 | ok | - |
-| sm4 | 2 | ok | SM4 S-box: metadata-only |
+| sm4 | 2 | ok | - |
 | sparx | 1 | ok | - |
 | speck | 1 | ok | - |
 | tea | 1 | ok | - |

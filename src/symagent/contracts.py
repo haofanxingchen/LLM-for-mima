@@ -157,6 +157,22 @@ CONTRACTS: Dict[str, Dict[str, Any]] = {
         "required_evidence": ["independent_verification", "experiment_bundle"],
         "optional_evidence": ["benchmark_comparison", "reproduction_check", "llm_review"],
     },
+    "integral-key-recovery": {
+        "claim_type": "integral-key-recovery",
+        "label": "积分密钥恢复（reduced-round）",
+        "allowed": [
+            "在明确轮数边界内的 reduced-round Square/积分密钥恢复实验结果",
+            "恢复出的末轮密钥/主密钥、数据复杂度和独立 re-encryption 复核",
+            "与公开 reduced-round 基准的复现/基线对比",
+        ],
+        "forbidden": [
+            "把 reduced-round 密钥恢复写成完整 10 轮 AES 破解",
+            "把 4 轮 Square 攻击外推到 5..10 轮",
+            "声称首次/新颖/最优（除非独立查新并复核）",
+        ],
+        "required_evidence": ["independent_verification", "experiment_bundle"],
+        "optional_evidence": ["benchmark_comparison", "reproduction_check", "novelty_scan", "llm_review"],
+    },
     "generic": {
         "claim_type": "generic",
         "label": "通用实验",
@@ -176,6 +192,12 @@ CLAIM_PATTERNS: Dict[str, List[str]] = {
         r"密钥恢复", r"完整密钥恢复", r"全轮攻击", r"恢复(?:主)?密钥",
         r"key\s*recovery", r"full[- ]round\s+attack", r"recover(?:s|ed)?\s+the\s+(?:secret\s+)?key",
     ],
+    "full_round_break": [
+        r"完整\s*10\s*轮\s*AES[^。；\n]{0,12}破解", r"完整\s*AES[^。；\n]{0,12}破解",
+        r"破解\s*完整\s*(?:10\s*轮\s*)?AES", r"全轮\s*AES[^。；\n]{0,12}破解",
+        r"break(?:s|ing)?\s+(?:the\s+)?full\s+(?:10[- ]round\s+)?AES",
+        r"full\s+10[- ]round\s+AES[^.\n]{0,20}broken",
+    ],
     "hull_exact": [
         r"完整\s*hull", r"hull\s*概率", r"精确\s*hull",
         r"exact\s+hull", r"full\s+hull\s+probability",
@@ -194,7 +216,7 @@ def contract_for(method: str, cipher: Optional[str] = None,
     method = str(method or "").lower()
     kind = str(capability_kind or "").lower()
     if kind in ("active-sbox", "recovery-plan", "boomerang-characteristic",
-                "differential-linear-characteristic"):
+                "differential-linear-characteristic", "integral-key-recovery"):
         key = kind
     elif "hull" in method or kind == "hull-lower-bound":
         key = "hull-lower-bound"
@@ -404,12 +426,45 @@ def check_experiment(conn: sqlite3.Connection, ident: str, record: bool = False,
             f"采样 seed={config.get('seed')}；随机实验必须记录 seed。",
         )
 
+    if contract.get("claim_type") == "integral-key-recovery":
+        total_rounds = best.get("total_rounds")
+        boundary_text = str(best.get("model_boundary") or "")
+        reduced_ok = (
+            total_rounds is not None and rounds is not None
+            and int(rounds) < int(total_rounds) and bool(boundary_text)
+        )
+        add(
+            "reduced_round_boundary",
+            reduced_ok,
+            "error",
+            f"轮数边界={rounds}/{total_rounds}，model_boundary={'已记录' if boundary_text else '缺失'}；"
+            "reduced-round 结果不得写成完整密码破解。",
+        )
+        recovered_ok = bool(best.get("recovered_key_hex")) and verified
+        add(
+            "key_recovery_verified",
+            recovered_ok,
+            "error",
+            "已恢复密钥且通过独立 re-encryption/密钥编排复核。" if recovered_ok
+            else "缺少恢复密钥或独立复核。",
+        )
+
     # Forbidden-claim scan is the only place where text is treated as evidence.
     unsupported: List[Dict[str, Any]] = []
     if scan_report_text:
         for source, text in _text_sources(exp).items():
             for item in scan_claims(text, contract):
                 item["source"] = source
+                if contract.get("claim_type") == "integral-key-recovery" and item.get("category") == "key_recovery":
+                    # This contract explicitly allows verified reduced-round
+                    # key recovery; only full-round/complete-break wording is
+                    # out of scope.
+                    context_text = str(item.get("context") or "")
+                    if not re.search(
+                        r"完整(?:密钥恢复|AES)|全轮|full[- ]round|full\s+AES|break\s+(?:the\s+)?full",
+                        context_text, re.I,
+                    ):
+                        continue
                 if not item["negated"]:
                     unsupported.append(item)
     if unsupported:
@@ -430,6 +485,12 @@ def check_experiment(conn: sqlite3.Connection, ident: str, record: bool = False,
             allowed.append(
                 f"已独立复核的 {cipher} {rounds} 轮 active-byte 下界；"
                 f"活跃 S 盒={best.get('active_sboxes')}（不是差分概率）"
+            )
+        elif contract.get("claim_type") == "integral-key-recovery":
+            allowed.append(
+                f"已独立复核的 {cipher} {rounds}/{best.get('total_rounds')} 轮 reduced-round "
+                f"Square/积分密钥恢复；恢复主密钥={best.get('recovered_key_hex')}；"
+                f"数据=2^({best.get('data_log2')})；不能写成完整 10 轮 AES 破解"
             )
         elif "hull" in method:
             allowed.append(

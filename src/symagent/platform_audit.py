@@ -245,7 +245,8 @@ def to_markdown(report: Dict[str, Any]) -> str:
         f"- 方法规划层：{c.get('planner_ciphers', 0)} 个算法含 generic method-planner（仅规划，不是特征/证明）。",
         "- 已实现搜索：differential / linear / hull / sample / integral / division-property / "
         "impossible-differential / hash-differential / message-modification；"
-        "本轮新增通用 SPN、TWINE/LBlock、AES active-byte、LEA/CHAM/SPARX ARX、"
+        "AES 已加入 3 轮积分区分器与 4 轮 Square 积分密钥恢复（真实 reduced-round 密钥恢复，非 generic planner）；"
+        "另有通用 SPN、TWINE/LBlock、AES active-byte、LEA/CHAM/SPARX ARX、"
         "PRESENT/GIFT/RECTANGLE 的 division property 与不可能差分、MD5 单步消息修改。",
         f"- 方法家族覆盖："
         + "、".join(f"{k} {cover.get(k, 0)}/{report.get('target_totals', {}).get(k, c['ciphers'])}" for k in report["targets"]),
@@ -253,9 +254,10 @@ def to_markdown(report: Dict[str, Any]) -> str:
         f"{c['backends_available']}/{c['backends_total']} 个外部后端可用、"
         f"{c['web_templates']} 个 Web 页面。",
         "",
-        f"**判断：知识库已较完整，求解层已从 5 个算法扩到 {c['structural_ciphers']} 个结构模型，"
-        "但仍集中在 differential/linear；真正限制平台产出新攻击/新区分器的是"
-        "积分/不可能/回旋镖、Hash 模差分和自动密钥恢复层。**",
+        f"**判断：知识库已较完整，求解层已覆盖 {c['structural_ciphers']} 个结构模型，"
+        "但真正可运行的密钥恢复目前只有 AES 4 轮 Square 等少数专用模型；"
+        "限制平台产出新攻击/新区分器的仍是通用算法 IR、5+ 轮积分/不可能/回旋镖/差分-线性自动搜索、"
+        "Hash 模差分和通用自动密钥恢复拼接层。**",
         "",
         "## 1. 算法级能力矩阵",
         "",
@@ -288,7 +290,7 @@ def to_markdown(report: Dict[str, Any]) -> str:
         "| 层 | 现有 | 缺口 |",
         "| --- | --- | --- |",
         f"| 数据层 | SQLite + FTS5 + {c['method_cards']} 方法卡 + {c['templates']} 模板 | 向量/语义检索、全文表格抽取 |",
-        f"| 求解层 | {c['backends_implemented']} 个已接后端（PySAT/CP-SAT/Z3/MILP） | 通用算法 IR、积分/不可能/回旋镖、ARX 精确模型 |",
+        f"| 求解层 | {c['backends_implemented']} 个已接后端（PySAT/CP-SAT/Z3/MILP）+ AES Square/wide-trail | 通用算法 IR、5+ 轮积分/不可能/回旋镖、ARX 精确模型 |",
         f"| 执行层 | {c['experiments']} 实验、{c['evidence']} 证据、{c['plans']} 计划 | 任务队列、并行实验、失败预算调度 |",
         f"| 智能体层 | {c['tools']} 工具、{c['agent_sessions']} 会话 | 研究主任多角色、树搜索、自动评审/写作 |",
         f"| 评测层 | agent eval / ablation / 安全游戏 | 盲测区分器 benchmark、LLM 新发现 benchmark |",
@@ -303,8 +305,10 @@ def to_markdown(report: Dict[str, Any]) -> str:
         "但 AES/ARX/stream/Hash 仍各自为政；"
         "下一步应统一为 `算法描述 -> DDT/LAT/比特置换或 GF(2) 线性层 -> SAT/SMT/MILP/CP`。",
         "2. **积分 / 不可能差分 / 回旋镖 / 差分-线性搜索**：已有 PRESENT/GIFT/RECTANGLE "
-        "的 division property 与 impossible 证明器，但覆盖仍窄；回旋镖/差分-线性仍为 0。",
-        "3. **密钥恢复层**：已有 `attack-cost` 计算器，但还没有“区分器 -> 外围轮 -> 预猜测密钥 -> 密钥排序”的自动拼接。",
+        "的 division property 与 impossible 证明器、AES 的 3 轮积分区分器与 4 轮 Square 密钥恢复；"
+        "但 5+ 轮积分部分和、AES 8-bit S-box 通用 division property、真实回旋镖/差分-线性搜索仍缺。",
+        "3. **密钥恢复层**：已有 `attack-cost` 计算器和 AES 4 轮 Square 端到端密钥恢复（含独立复核与专用 claim contract）；"
+        "但还没有通用的“区分器 -> 外围轮 -> 预猜测密钥 -> 密钥排序”自动拼接。",
         "",
         "### P1：决定研究吞吐",
         "",
@@ -319,7 +323,7 @@ def to_markdown(report: Dict[str, Any]) -> str:
         "7. **多角色研究主任**：scout/theorist/modeler/experimenter/verifier/critic/writer；"
         "目前 agent 是单循环 + campaign。",
         "8. **全文/表格抽取**：摘要级候选已可用，但 Time/Data/Memory/balanced bits 仍靠人工读表。",
-        "9. **证据/契约扩展**：给密钥恢复和统计区分器增加专门的 claim contract。",
+        "9. **证据/契约扩展**：已为 reduced-round 积分密钥恢复增加专门 claim contract（integral-key-recovery，`contracts.py`，共 10 类）；统计区分器和其他专用攻击仍需补充契约。",
         "",
         "## 5. 攻击记录一致性抽查",
         "",
@@ -349,11 +353,11 @@ def to_markdown(report: Dict[str, Any]) -> str:
         "",
         "## 6. 建议的下一步",
         "",
-        "1. 先实现 `attack-cost` 与 `platform-gaps`（本轮已做），让“区分器 -> 攻击成本”可计算；",
-        "2. 再做一个通用 SPN IR（PRESENT/GIFT/RECTANGLE/SKINNY）并接 CP-SAT；",
+        "1. 把 AES 4 轮 Square 攻击扩展为 5–6 轮积分部分和/密钥猜测顺序规划（先做成本模型与边界）；",
+        "2. 做一个通用 SPN/ARX IR 并接 CP-SAT；把 AES 8-bit S-box 的 division property / monomial prediction 纳入积分搜索；",
         "3. 把 `zero`/`mpt` 作为外部进程接成 integral/impossible 后端；",
         "4. 用 `attack-cost` + `distinguisher-eval` 把已有 trail 升级为 attack candidate；",
-        "5. 最后做 blind discovery benchmark 和多角色 campaign。",
+        "5. 补盲测 discovery benchmark、多角色 campaign 与更多专用 claim contract。",
         "",
     ])
     return "\n".join(lines)

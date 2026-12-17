@@ -210,12 +210,22 @@ def _experiment_memory(item: Dict[str, Any]) -> Optional[Dict[str, Any]]:
             title += f"：2^({probability})"
         elif lower is not None:
             title += f"：下界 2^({lower})"
+        if best.get("recovered_key_hex"):
+            title += "（密钥已恢复）"
         body_parts = [
             f"实验 #{exp_id}（{item.get('slug')}）状态={status}。",
             f"最佳轮数={rounds}，活跃 S 盒/AND={active}，"
             f"probability_log2={probability}，lower_bound={lower}，gap={gap}。",
             f"独立复核={'通过' if verified else '未通过/缺失'}。",
         ]
+        if best.get("recovered_key_hex"):
+            body_parts.append(
+                f"恢复主密钥={best.get('recovered_key_hex')}，"
+                f"末轮密钥={best.get('last_round_key_hex')}，"
+                f"数据=2^({best.get('data_log2')})，时间模型=2^({best.get('time_log2')})。"
+            )
+            if best.get("model_boundary"):
+                body_parts.append(f"模型边界：{best.get('model_boundary')}")
         if verdict:
             body_parts.append(
                 f"基准对比：{verdict}（公开最佳 {benchmark.get('best_known_rounds')} 轮）。"

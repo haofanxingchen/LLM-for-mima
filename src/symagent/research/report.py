@@ -158,6 +158,69 @@ def experiment_markdown(experiment: Dict[str, Any], runs: List[Dict[str, Any]],
     return "\n".join(lines) + "\n"
 
 
+def aes_attack_markdown(experiment: Dict[str, Any], result: Dict[str, Any],
+                        events: Optional[List[Dict[str, Any]]] = None) -> str:
+    lines: List[str] = [
+        f"# 实验报告：{experiment.get('name') or experiment.get('slug')}",
+        "",
+        "## 1. 基本信息",
+        "",
+        "| 字段 | 值 |",
+        "| --- | --- |",
+    ]
+    for key in ("slug", "cipher_slug", "variant", "method", "objective", "target_rounds",
+                "status", "started_at", "finished_at"):
+        lines.append(f"| {key} | {_fmt(experiment.get(key))} |")
+    try:
+        config = json.loads(experiment.get("config_json") or "{}")
+    except (TypeError, ValueError):
+        config = {}
+    lines.append(f"| engine | {_fmt(config.get('engine', 'square-integral'))} |")
+    lines.append(f"| sets | {_fmt(config.get('sets'))} |")
+    lines.append(f"| active_byte | {_fmt(config.get('active_byte'))} |")
+    lines.append(f"| seed | {_fmt(config.get('seed'))} |")
+    lines.append("")
+    lines.append("## 2. 攻击结果")
+    lines.append("")
+    lines.append(f"- 状态：**{result.get('status')}**（verified={result.get('verified')}）")
+    lines.append(f"- 轮数边界：{result.get('rounds')}/{result.get('total_rounds')} 轮")
+    lines.append(f"- 区分器轮数：{result.get('distinguisher_rounds')} 轮（经典 3 轮 Square 积分性质）")
+    lines.append(f"- 数据复杂度：{result.get('data')} 个选择明文（2^{result.get('data_log2')}），sets={result.get('sets')}")
+    lines.append(f"- 时间模型：{result.get('time_ops')} 次平衡检查（2^{result.get('time_log2')}），实际用时 {result.get('solve_seconds')}s")
+    if result.get("recovered_key_hex"):
+        lines.append(f"- 恢复的主密钥：`{result.get('recovered_key_hex')}`")
+        lines.append(f"- 恢复的末轮密钥：`{result.get('last_round_key_hex')}`")
+    if result.get("error"):
+        lines.append(f"- 错误：{result.get('error')}")
+    lines.append(f"- 独立复核：`{json.dumps(result.get('verification'), ensure_ascii=False)}`")
+    lines.append("")
+    lines.append("## 3. 方法说明与边界")
+    lines.append("")
+    lines.append(f"- {result.get('model_boundary')}")
+    lines.append("- 模型：纯 Python AES-128（FIPS-197 轮函数；前 3 轮完整，末轮省略 MixColumns）。")
+    lines.append("- 积分性质：1 个活跃输入字节（256 个明文）经 3 个完整 AES 轮后，16 个输出字节的异或和均为 0。")
+    lines.append("- 密钥恢复：对密文逐字节猜测末轮密钥，InvSubBytes 后做平衡和过滤，多集合求交集；恢复末轮密钥后反向展开 AES-128 密钥编排得到主密钥。")
+    lines.append("- 复核：用恢复的主密钥重新加密样本明文并比对密文，同时检查主密钥展开的末轮密钥与恢复值一致。")
+    lines.append("- 结论边界：**只破解 4 轮 reduced-round AES-128，不构成对 10 轮完整 AES-128 的破解**；AES-128 全轮最佳公开单密钥攻击为 biclique（2^126.18 时间，ePrint 2011/449），只有边际加速且不实用。")
+    lines.append("")
+    if experiment.get("benchmark_comparison"):
+        bc = experiment["benchmark_comparison"]
+        lines.append("## 4. 与基准库对比")
+        lines.append("")
+        lines.append(f"- 已知最佳轮数：{_fmt(bc.get('best_known_rounds'))}")
+        lines.append(f"- 本次轮数：{_fmt(bc.get('ours_rounds'))}")
+        lines.append(f"- 结论：{bc.get('verdict')}")
+        lines.append(f"- 说明：{bc.get('note')}")
+        lines.append("")
+    if events:
+        lines.append("## 5. 事件日志")
+        lines.append("")
+        for ev in events:
+            lines.append(f"- `{ev.get('created_at')}` **{ev.get('role')}**：{ev.get('message')}")
+        lines.append("")
+    return "\n".join(lines) + "\n"
+
+
 def summary_markdown(rows: List[Dict[str, Any]], generated_at: str = "") -> str:
     lines = ["# 实验最佳结果汇总", ""]
     if generated_at:

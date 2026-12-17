@@ -11,7 +11,7 @@ def test_skill_packages_validate_and_role_filter():
     rows = skills.list_skills()
     names = {r["name"] for r in rows}
     assert {"zero-import-verification", "knowledge-steward", "paradigm-shift",
-            "compute-engineering", "context-librarian"} <= names
+            "compute-engineering", "context-librarian", "aes-cryptanalysis"} <= names
     blind = skills.list_skills(role="zero_import")
     assert "zero-import-verification" in {r["name"] for r in blind}
     assert "compute-engineering" not in {r["name"] for r in blind}

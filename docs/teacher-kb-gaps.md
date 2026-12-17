@@ -1,12 +1,12 @@
 # 老师四子库覆盖审计（严格口径）
 
-> 生成时间：2026-12-15T23:12:51。本报告按老师任务分解的“字段/可执行性”检查，不是文献完整性证明；`partial` 表示有数据但缺核心字段。
+> 生成时间：2026-12-17T18:13:14。本报告按老师任务分解的“字段/可执行性”检查，不是文献完整性证明；`partial` 表示有数据但缺核心字段。
 
 ## 0. 结论
 
 - 算法档案：43 个；按本审计口径完整 43、部分 0、缺失 0。
-- 文献：306 条（2024+ 132 条），综述/教材/教程 10 条；方法卡 26 张。
-- 攻击记录：189 条，已核验 144 条；distinguisher_rounds=120/142，balanced_bits=22/23，access_model=189。
+- 文献：307 条（2024+ 132 条），综述/教材/教程 10 条；方法卡 26 张。
+- 攻击记录：191 条，已核验 146 条；distinguisher_rounds=122/144，balanced_bits=23/25，access_model=191。
 - 代码模板：56 条；分析类可执行覆盖 43 个算法（结构模型 43 + 经验采样 0） / 12 类方法（boomerang, differential, differential-hull, differential-linear, hash-differential, impossible-differential, integral, key-recovery, linear, linear-hull, message-modification, sample）；参考实现/组件校验覆盖 43 个算法。
 
 **判断：四大子库的“条目骨架”已经齐全，当前短板是字段深度、方法可执行化、Hash/密钥恢复自动化，以及综述/教材类文献。**
@@ -15,9 +15,9 @@
 
 | 子库 | 老师要求 | 当前证据 | 状态 |
 | --- | --- | --- | --- |
-| 一：文献与方法论 | 论文/综述/教材；A–K 十一类 | 306 篇；A–K 均有条目；方法卡 26 张 | 可用（I/J 文献待补） |
-| 二：算法与组件参数 | 43 算法；轮函数/密钥编排/常数/线性层/测试向量 | 43 档案；完整 43；测试向量 121 组 | 完整 |
-| 三：最佳攻击记录 | 区分器/密钥恢复/Hash 三类；Time/Data/Memory/模型/出处 | 189 条；字段覆盖见 §3 | 部分 |
+| 一：文献与方法论 | 论文/综述/教材；A–K 十一类 | 307 篇；A–K 均有条目；方法卡 26 张 | 可用（I/J 文献待补） |
+| 二：算法与组件参数 | 43 算法；轮函数/密钥编排/常数/线性层/测试向量 | 43 档案；完整 43；测试向量 123 组 | 完整 |
+| 三：最佳攻击记录 | 区分器/密钥恢复/Hash 三类；Time/Data/Memory/模型/出处 | 191 条；字段覆盖见 §3 | 部分 |
 | 四：自动化建模与代码 | MILP/SAT/SMT/CP；Hash 模差分；MITM；可执行 | 56 模板；分析类 43 算法（结构 43 + 经验 0） | 部分 |
 
 ## 2. 子库一：文献与方法论 A–K
@@ -89,28 +89,28 @@
 
 - 未完整算法：**0** 个；43 个档案均已有轮函数/密钥编排/轮常数/线性层/≥2 组测试向量。
 - 下一步不是继续加字段，而是逐条与官方标准/已验证实现做二次核对，尤其是 DES/Camellia/CLEFIA/Ascon/SHA-512 的常数与比特序。
-- 测试向量：121 组；Xoodoo 已补第二组非零状态向量（平台自测，非 XKCP 官方 KAT）。
+- 测试向量：123 组；Xoodoo 已补第二组非零状态向量（平台自测，非 XKCP 官方 KAT）。
 
 ## 4. 子库三：最佳攻击记录
 
 | 字段 | 已填 | 总数 | 覆盖率 |
 | --- | ---: | ---: | ---: |
-| verified | 144 | 189 | 76.2% |
-| access_model | 189 | 189 | 100.0% |
-| time_log2 | 132 | 189 | 69.8% |
-| data_log2 | 112 | 189 | 59.3% |
-| memory_log2 | 49 | 189 | 25.9% |
-| probability_log2 | 75 | 189 | 39.7% |
-| source_slug | 189 | 189 | 100.0% |
-| distinguisher_rounds（相关攻击） | 120 | 142 | 84.5% |
-| balanced_bits（积分相关） | 22 | 23 | 95.7% |
+| verified | 146 | 191 | 76.4% |
+| access_model | 191 | 191 | 100.0% |
+| time_log2 | 133 | 191 | 69.6% |
+| data_log2 | 114 | 191 | 59.7% |
+| memory_log2 | 50 | 191 | 26.2% |
+| probability_log2 | 75 | 191 | 39.3% |
+| source_slug | 191 | 191 | 100.0% |
+| distinguisher_rounds（相关攻击） | 122 | 144 | 84.7% |
+| balanced_bits（积分相关） | 23 | 25 | 92.0% |
 
 > `distinguisher_rounds` 与 `balanced_bits` 的分母只统计“确实应该有该字段”的攻击类型；biclique/MITM/collision/preimage/fault 等不强制要求区分器轮数。
 
 **主要缺口：**
 
-- `distinguisher_rounds` 相关记录 120/142；其余仍需逐篇读原文补“区分器轮数”。
-- `balanced_bits` 积分相关记录 22/23；剩余 1 条需读论文表格（当前主要是 HIGHT 29 轮）。
+- `distinguisher_rounds` 相关记录 122/144；其余仍需逐篇读原文补“区分器轮数”。
+- `balanced_bits` 积分相关记录 23/25；剩余 2 条需读论文表格（当前主要是 HIGHT 29 轮）。
 - `access_model` 已按攻击家族补默认模型；具体论文若使用不同模型，仍需逐条覆盖。
 - Time/Data/Memory 覆盖不均，尤其是 Memory 和 Data。
 - 建议先补老师点名算法（AES/PRESENT/GIFT/SKINNY/SIMON/SPECK/SM4）的 2024–2026 记录，每条记录加 `source_quote`/`claim_type`（后续 schema 扩展）以便复核。

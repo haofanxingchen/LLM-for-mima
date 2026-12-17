@@ -8,7 +8,7 @@
 
 SymAgent 是一个面向**分组密码 / 流密码 / Hash** 的自动研究平台：用结构化知识库 + 参考算法动物园 + SAT/MILP/SMT/CP 求解器 + 实验数据库 + 独立复核 + Web 面板 + MCP/智能体，把“查资料 → 建模 → 求解 → 复核 → 记录 → 报告”串成可复现的流水线。
 
-当前阶段：**平台 MVP 已完成，知识库已初具规模；43/43 个算法有可执行结构模型（其中 24 个有 reduced-round/component 边界标注：20 reduced-round + 4 component），计划→执行→证据→重放/复现已打通。**
+当前阶段：**平台 MVP 已完成，知识库已初具规模；43/43 个算法有可执行结构模型（其中 25 个有 reduced-round/component 边界标注：21 reduced-round + 4 component），计划→执行→证据→重放/复现已打通；AES 已具备可运行的 4 轮 Square 积分密钥恢复（明确 reduced-round 边界）。**
 
 ## 2. 当前状态快照
 
@@ -19,31 +19,31 @@ db:   D:\毕设相关\symagent\data\symagent.sqlite3
 
 ciphers        43
 standards      45
-papers         306（2024+ 132；教材/综述/教程 10；I 5 / J 10；6 组重复论文已用 aliases 合并）
-attacks        189（144 verified；distinguisher_rounds 120/142；balanced_bits 22/23；access_model 189/189）
+papers         307（2024+ 132；教材/综述/教程 10；I 5 / J 10；6 组重复论文已用 aliases 合并）
+attacks        191（146 verified；distinguisher_rounds 126；balanced_bits 23；access_model 191/191；新增 AES 3 轮积分区分器与 4 轮 Square 密钥恢复）
 code_templates 56
 method_cards   26（A–K 每类 ≥2）
-test_vectors   121
+test_vectors   123（AES 增补 FIPS-197 C.2/C.3）
 tasks          122
 verified ciphers 43
-verified vectors 121
+verified vectors 123
 
 backends: 6/17 available, 6 implemented
 validate: 0 errors, 0 warnings
 db-audit: integrity=ok fts=787/787 dup_titles=0 indexes=25/25
-evidence: 99
-memory: 123 active / 0 retired（result/lesson/decision）
-experiments: 123（43 vector-verify baseline + 80 结构模型/复现/计划实验；每个实验均有 runs/results；43/43 算法有非 baseline 实验）
+evidence: 104（含 AES 实验 bundle、reproduction_check、claim_contract_check）
+memory: 125 active / 0 retired（result/lesson/decision；含 #124/#125 AES integral 结果、恢复密钥与模型边界）
+experiments: 125（43 vector-verify baseline + 82 结构模型/复现/计划实验；含 AES 4 轮 Square 实验 #124 与重放 #125；每个实验均有 runs/results；43/43 算法有非 baseline 实验）
 plans: 10/10 done（CLEFIA/Camellia/Gimli/TEA + ALZETTE/SHA3/XOODOO/AES/ASCON/CHAM linear 计划全部完成）
-platform: analysis 43/43（结构 43 + 经验 0）；attack-cost 已接；记录一致性 189/189 无算术异常；74 个 agent 工具；沙箱/异步计算/多角色隔离/活记忆/PDF 全文/知识卡审批/pinned oracle/checkpoints/模型网关容错/过程技能包/统一上下文文件系统/会话归档记忆抽取已接入
-agent-runtime: `sandbox.py` + `async_compute.py` + `roles.py` + `live_memory.py` + `library.py` + `oracle.py` + `checkpoints.py` + `agent/llm.py` + `skills.py` + `context_fs.py` + `session_memory.py`；CLI `live-memory/compute-job/library/challenge/checkpoint/skills/context-fs/agent-commit`；Web API `/api/live-memory`、`/api/library/*`、`/api/challenges/*`、`/api/compute-jobs*`、`/api/context/*`、`/api/skills*`、`/api/agent-sessions/<id>/commit`；便携体检 `scripts/verify_portable_env.py`
+platform: analysis 43/43（结构 43 + 经验 0）；attack-cost 已接；记录一致性 191/191 无算术异常；75 个 agent 工具；10 类声明契约（含 AES reduced-round `integral-key-recovery`）；沙箱/异步计算/多角色隔离/活记忆/PDF 全文/知识卡审批/pinned oracle/checkpoints/模型网关容错/过程技能包（7 套）/统一上下文文件系统/会话归档记忆抽取/ AES 3 轮积分区分器 + 4 轮 Square 密钥恢复已接入
+agent-runtime: `sandbox.py` + `async_compute.py` + `roles.py` + `live_memory.py` + `library.py` + `oracle.py` + `checkpoints.py` + `agent/llm.py` + `skills.py` + `context_fs.py` + `session_memory.py` + `analysis/aes_integral.py` + `ciphers/aes.py`（reduced-round 纯 Python 模型）；CLI `live-memory/compute-job/library/challenge/checkpoint/skills/context-fs/agent-commit/aes-attack`；Web API `/api/live-memory`、`/api/library/*`、`/api/challenges/*`、`/api/compute-jobs*`、`/api/context/*`、`/api/skills*`、`/api/agent-sessions/<id>/commit`；便携体检 `scripts/verify_portable_env.py`
 gap flags: reduced_round_boundary 43（唯一剩余 flag，属模型边界而非能力缺失；method_gap/baseline_only/platform_behind_benchmark 均为 0）
-scorecard: 92.12/100（KB / 证据 / 广度 / LLM 核心；广度含 baseline）
+scorecard: 92.2/100（KB / 证据 / 广度 / LLM 核心；广度含 baseline；契约 fail=0）
 agent-eval: all 13/13（offline 8/8 + live 4/4 + blind 1/1；DeepSeek deepseek-chat，2026-12-11）
 agent-ablation: 10 任务 × 3 次：baseline 22/30、dump 21/30、pack 27/30、pack+memory 27/30、pack+memory+contract 30/30
 agent-eval blind: 1/1 pass（5.5k tokens，仅游戏工具）
 game: controller 独立进程；GIFT-64 4 轮差分已知特征 estimate=2^-11.55, lower=2^-12.43, won；支持 PRESENT/SPECK、TKR、IND-CPA
-latest experiment: #123 gimli-linear（completed；#113–#122 为 SIMON/LEA/SPARX/SM4/TEA/XTEA/ChaCha20/Salsa20 linear、SIMON bit-expr、PRESENT trail-graph linear hull；真实 linear 覆盖 26/43）
+latest experiment: #124 aes-integral（completed，verified，4 轮 Square 密钥恢复：恢复末轮密钥 `061ed71ad7a294291ebd74d0c7fac050` 与主密钥 `390c8c7d7247342cd8100f2f6f770d65`，768 选择明文，3,145,728 次平衡检查，独立复核通过）；#125 为 experiment-reproduce 重放，复现通过；#123 为 gimli-linear
 ```
 
 一键查看：
@@ -61,7 +61,7 @@ chcp 65001
 | 子库 | 位置 | 当前 |
 | --- | --- | --- |
 | 文献与方法论 | `kb/literature/` | 276 条；A–K 均有 4+ 条；新增 2023–2026 curated 文献、2024+ 覆盖层、老师 A–K 补充文献、重复别名表和 Crossref/OpenAlex 元数据补全层 |
-| 算法与组件参数 | `kb/ciphers/` | 43 个算法（按老师五字段口径 43/43 完整）、62 个组件、28 个 S 盒条目（含逆表/DDT/LAT/代数次数）、121 组测试向量 |
+| 算法与组件参数 | `kb/ciphers/` | 43 个算法（按老师五字段口径 43/43 完整）、62 个组件、28 个 S 盒条目（含逆表/DDT/LAT/代数次数）、123 组测试向量（AES 增补 FIPS-197 C.2/C.3） |
 | 标准/规范 | `kb/standards/standards.yaml` | 44 条（FIPS/GB/ISO/RFC/3GPP/eSTREAM/设计规范） |
 | 最佳攻击基准 | `kb/benchmarks/collected.yaml` + `promoted.yaml` | 181 条；128 条已核验；43/43 算法至少 1 条核验；含 4 条 second-preimage |
 | 自动化代码模板 | `kb/code/templates.yaml` | 47 条（新增 mpt、MILP Division Property、Fast MILP Division、XoodooSat、XKCP；原有 sboxU/S-box Analyzer/Boomerang/Automated MITM/Impossible key-recovery/zero/MILP-SPECK/CryptoSMT-Boomerang/SAT 求解器等） |
@@ -161,7 +161,7 @@ symagent kb-candidates --reject <id> --reason "..."
 - **统计复核**：`src/symagent/distinguisher.py` + `symagent distinguisher-eval`；差分/线性 fresh-key 两半验证，输出 `distinguisher_confirmed` / `candidate_only` / `inconclusive_low_data` / `no_signal`；`--record` 写入实验/证据。
 - **闭环命令**：`symagent discover --cipher present --method differential --max-rounds 2`，串起“搜索 trail → 独立模型复核 → 统计确认”，生成两份关联实验和 discovery 报告。
 - **老师四子库审计**：`src/symagent/teacher_audit.py` + `symagent teacher-audit`，生成 `docs/teacher-kb-gaps.md`（当前 43 complete / 0 partial / 0 missing）。
-- **平台能力审计**：`src/symagent/platform_audit.py` + `symagent platform-gaps`，生成 `docs/platform-gaps.md`（43/43 有可执行结构模型；6/17 后端可用；189 条攻击记录算术一致性 0 异常）。
+- **平台能力审计**：`src/symagent/platform_audit.py` + `symagent platform-gaps`，生成 `docs/platform-gaps.md`（43/43 有可执行结构模型；reduced-round 21 + component 4；6/17 后端可用；191 条攻击记录算术一致性 0 异常）。
 - **攻击成本估算**：`src/symagent/attack.py` + `symagent attack-cost`，支持差分/线性公式、实验记录、KB 攻击记录三种入口；明确记录假设与 `data_bound`/`no_gain`/`better_than_bruteforce` 结论。
 - **密钥恢复规划**：`src/symagent/analysis/key_recovery.py` + `symagent key-recovery-plan`，从 PRESENT/GIFT/RECTANGLE 差分 trail 推活跃恢复 S 盒、猜测密钥位数和 Data/Time/Memory。
 - **Boomerang / 差分-线性**：`analysis/boomerang.py`、`analysis/differential_linear.py`，上下 trail 共享中间差/掩码，输出 p²q² 与 p·c 估计（heuristic）。
@@ -185,11 +185,24 @@ symagent kb-candidates --reject <id> --reason "..."
 - **KB 补全**：新增 5 本教材/教程、8 篇 LLM/自动密码分析文献、8 个代码模板；补齐 PRESENT/GIFT/SKINNY/SIMON/SPECK/RECTANGLE/TWINE/LEA/TEA/XTEA/HIGHT/CHAM 的 spec 字段。
 - **测试**：新增 `tests/test_distinguisher.py`、`tests/test_method_cards.py`、`tests/test_teacher_audit.py`；全量 `pytest` 通过。
 
+### 3.1.4 2026-12-17 新增：AES 可执行攻击与知识库补强
+
+- **纯 Python reduced-round AES-128**：`src/symagent/ciphers/aes.py` 增加 `encrypt_block/decrypt_block(rounds=1..10, final_mixcolumns=...)`、`expand_key_128`、`invert_key_schedule_128`、`AesReducedCipher`；完整 10 轮与 FIPS-197 C.1 一致，支持任意 reduced-round 与密钥编排反向恢复。
+- **AES Square/积分攻击**：`src/symagent/analysis/aes_integral.py`
+  - `distinguish(rounds=3, full_rounds=True)`：1 个活跃输入字节（256 明文）经 3 个完整 AES 轮后 16 个输出字节异或和为 0（经典 Square 积分性质），跨密钥/基值验证。
+  - `square_attack(rounds=4, sets=3)`：3 完整轮 + 标准末轮（无 MixColumns）；逐字节猜末轮密钥、InvSubBytes 平衡过滤、多集合求交；恢复 16 字节末轮密钥并用反向密钥编排恢复主密钥；独立 re-encryption + key-schedule 一致性复核；明确边界 **4/10 轮，不破解完整 AES**；1–3 轮因平衡过滤退化被拒绝，5+ 轮返回 `not_implemented` 规划。
+  - 实测 seed=42/sets=3：768 选择明文（`data_log2=9.585`）、`3*2^20=3,145,728` 次平衡检查、约 0.36s、恢复主密钥 `390c8c7d7247342cd8100f2f6f770d65`、末轮密钥 `061ed71ad7a294291ebd74d0c7fac050`、`verified=true`。
+- **注册表/流水线/CLI/工具/技能**：`run_search("aes","integral"/"key-recovery",4)`、`pipeline.run_aes_attack_experiment`（写实验/运行/结果指标/报告/证据/重放复现）；CLI `symagent aes-attack --mode attack/distinguish/plan`（`--record` 入库）；agent 工具 `aes_attack`（attack/distinguish/plan/record）；`run_experiment(cipher=aes, method=integral, max_rounds=4)` 自动路由；新技能 `kb/skills/aes-cryptanalysis/SKILL.md`（第 7 套，约束 KAT→区分器→4 轮攻击→禁止全轮宣称）。
+- **知识库**：`kb/benchmarks/aes-integral.yaml`（3 轮积分区分器 + 4 轮 Square 密钥恢复，`verified=true`，平台复现）；`kb/literature/aes-square.yaml`（Daemen–Knudsen–Rijmen, The Block Cipher Square, FSE 1997）；`kb/ciphers/aes.yaml` 增补 FIPS-197 C.2/C.3（AES-192/256）向量并将零密钥向量标为 verified；`kb/methods/method-cards.yaml` 积分卡补充 Square 文献与平台现状。组件检查 `components.py` 现在解析 `table_hex`，AES/SM4 S-box 实测 `DU=4, max_linear_bias=0.125, nonlinearity=112.0`。
+- **能力矩阵与契约**：`capabilities.py` 为 AES 增加真实 `square-integral` 能力（`integral` + `key-recovery`，`scope=reduced-round`），平台边界统计变为 reduced-round 21 / component 4 / 未标注 18；`contracts.py` 新增第 10 类契约 `integral-key-recovery`，强制 reduced-round 边界、恢复密钥独立复核，并阻止“完整 10 轮 AES 破解/5+ 轮外推/首次/新颖”等越界声明；`contract-check 124` 实测 pass。
+- **实际库记录**：实验 #124（seed=42, sets=3）completed/verified；#125 为重放实验，`reproduction_check` 通过（recovered_key_hex、last_round_key_hex、data/time 等全部一致）；`claim_contract_check` 证据已记录。
+- **文档**：`docs/aes-cryptanalysis.md` 说明“完整 AES 未被实用破解”的文献结论、可执行 4 轮攻击、边界与 5–10 轮研究路线（5–6 轮积分部分和、7 轮不可能差分/MITM、4 轮条件线性、8-bit S-box division property）。
+
 ### 3.2 参考算法实现
 
 已实现并通过测试向量：
 
-- **AES**（PyCryptodome）
+- **AES**（PyCryptodome 完整 128/192/256；纯 Python reduced-round AES-128 用于密码分析）
 - **DES**（PyCryptodome）
 - **SM4**（纯 Python）
 - **SPECK**（纯 Python，全家族参数）
@@ -490,7 +503,7 @@ symagent/
 | `docs/verification-log.md` | 30+ 条重点攻击核验日志 |
 | `docs/standards.md` | 44 条标准/规范说明 |
 | `docs/sbox-report.md` | 28 个 S 盒逆表/DDT/LAT/DU/非线性度/代数次数 |
-| `docs/test-vectors.md` | 121 组测试向量 |
+| `docs/test-vectors.md` | 123 组测试向量 |
 | `docs/engine-comparison.md` | SAT vs CP-SAT vs SMT vs MILP 交叉验证与性能对比 |
 | `docs/tool-integration.md` | 外部代码/工具接入清单与状态（mpt/XoodooSat/CLAASP 等） |
 | `docs/thesis-experiment-warp-mpt.md` | 论文第 6 章素材：WARP × mpt 交叉验证与证据边界 |
@@ -558,7 +571,7 @@ chcp 65001
 .\scripts\dev.ps1 db-backup       # 在线备份 SQLite
 .\scripts\dev.ps1 doctor --verify --out docs\validation.md  # DB + validate + 实跑测试向量
 .\scripts\dev.ps1 init            # 初始化 DB + 导入 KB
-.\scripts\dev.ps1 verify          # 121 组测试向量
+.\scripts\dev.ps1 verify          # 123 组测试向量
 .\scripts\dev.ps1 demo            # 导入 + 校验 + PRESENT 实验
 .\scripts\dev.ps1 web             # Flask 面板 :8000
 .\scripts\dev.ps1 datasette       # SQL 探索 :8001
@@ -804,7 +817,7 @@ docs/related-platforms.md
 7. **AlphaEvolve 式生成-评分-进化循环**：生成候选区分器程序 → 平台评分 → 保留最优；
 8. **多智能体角色分工**：literature scout / critic / writer，与现有 campaign/contract 结合；
 9. **在线智能体长任务**：DeepSeek 已接通，下一步做工具调用长任务与失败恢复；
-10. **测试向量维护**：当前 121 组全部通过；Salsa20 已补到 2 组，Xoodoo 仍只有 1 组全零状态向量，后续补非零状态向量到 2 组。
+10. **测试向量维护**：当前 123 组全部通过（AES 已补到 4 组，含 AES-192/256 FIPS-197 C.2/C.3）；Xoodoo 仍只有 1 组全零状态向量，后续补非零状态向量到 2 组。
 
 ## 11. 接手检查清单
 

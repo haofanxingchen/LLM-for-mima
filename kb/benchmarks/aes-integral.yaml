@@ -1,0 +1,39 @@
+# AES Square/integral benchmark records (platform-reproduced reduced-round baseline).
+# Square appeared first for the Square cipher (Daemen-Knudsen-Rijmen 1997); the
+# same 3-round integral property applies to Rijndael/AES.  These rows are kept
+# separate from collected.yaml so their provenance and boundary stay explicit.
+attacks:
+  - cipher_slug: aes
+    variant: AES-128
+    attack_type: integral
+    model: single-key
+    access_model: CPA
+    distinguisher_rounds: 3
+    rounds_broken: null
+    total_rounds: 10
+    balanced_bits: 128
+    data_log2: 8
+    time_log2: null
+    memory_log2: null
+    probability_log2: null
+    source_slug: daemen1997square
+    year: 1997
+    verified: true
+    notes: "Classic 3-full-round AES-128 Square/integral distinguisher: 1 active input byte (256 chosen plaintexts) -> all 16 output bytes have XOR sum zero. Platform-reproduced by analysis/aes_integral.py distinguish(rounds=3, full_rounds=True); distinguisher only, not key recovery and not a full-round distinguisher."
+
+  - cipher_slug: aes
+    variant: AES-128
+    attack_type: integral
+    model: single-key
+    access_model: CPA
+    distinguisher_rounds: 3
+    rounds_broken: 4
+    total_rounds: 10
+    data_log2: 8
+    time_log2: 20
+    memory_log2: 8
+    probability_log2: null
+    source_slug: daemen1997square
+    year: 1997
+    verified: true
+    notes: "4-round AES-128 Square/integral key recovery: 3-full-round distinguisher + guess final-round key bytes + invert AES-128 key schedule. Platform-reproduced by analysis/aes_integral.py square_attack(rounds=4): sets=3 (768 chosen plaintexts) recovers all 16 last-round key bytes and the master key with 3*2^20 balance checks; boundary 4/10 rounds, NOT full AES."
