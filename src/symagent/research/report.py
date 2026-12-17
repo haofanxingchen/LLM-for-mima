@@ -527,6 +527,20 @@ def aes_method_transfer_markdown(experiment: Dict[str, Any], result: Dict[str, A
                  f"extra_hidden_linear_bridge={ks.get('extra_hidden_linear_bridge_found')}")
     lines.append(f"- 边界：{ks.get('boundary')}")
     lines.append("")
+    alg = probes.get("algebraic_structure") or {}
+    alg_sbox = alg.get("sbox") or {}
+    alg_eq = alg.get("equation_system") or {}
+    lines.append("### 4.4e 非线性代数结构 / S-box 二次关系与方程规模")
+    lines.append("")
+    lines.append(f"- S-box 坐标次数：{alg_sbox.get('sbox_coordinate_degrees')}，"
+                 f"degree={alg_sbox.get('sbox_degree')}；线性关系={alg_sbox.get('linear_relations')}，"
+                 f"二次关系={alg_sbox.get('quadratic_relations')}（{alg_sbox.get('quadratic_monomial_count')} 个单项式，秩 {alg_sbox.get('quadratic_rank')}）")
+    lines.append(f"- 10 轮 key-schedule + cipher：S-box={alg_eq.get('total_sboxes')} 个，"
+                 f"二次方程≈{alg_eq.get('total_quadratic_equations_10_rounds')}，"
+                 f"degree<=2 线性化单项式≈{alg_eq.get('cipher_degree_le2_monomials_estimate')}，"
+                 f"ratio≈{alg_eq.get('equation_to_monomial_ratio_estimate')}")
+    lines.append(f"- 边界：{alg_eq.get('boundary')}")
+    lines.append("")
     ext = probes.get("round_extension") or {}
     kd = ext.get("known_final_key_demo") or {}
     lines.append("### 4.4c 6–10 轮扩展 / 末轮剥离审计（从 5 轮 retracing 向上推进）")

@@ -180,6 +180,22 @@ symagent contract-check 132 --record
 - `memory-sync` 后 139 条 active memory
 - 结论：结构区分器与密钥编排桥接搜索均未发现通往 10 轮黑盒 AES-128 的可用路径；完整 10 轮黑盒 AES-128 仍未破解。
 
+## 6c. 第五阶段：S-box 非线性代数关系与方程规模审计（2026-12-17 追加，实验 #140/#141）
+
+新增 `src/symagent/analysis/aes_algebraic_structure.py`，并接入 method-transfer 探针 `algebraic_structure`：
+
+- 直接对 AES S-box 的 16 个输入/输出坐标位做 GF(2) 线性代数：
+  - 8 个输出坐标的 ANF 次数均为 **7**（`sbox_degree=7`）；
+  - 线性单项式 17 个，线性关系 **0**；
+  - 二次单项式 137 个（`1 + 16 + 120`），秩 98，**二次关系 39 个**。
+- 方程规模审计：
+  - 10 轮 AES-128 key schedule 有 40 个 SubWord S-box；10 轮加密有 160 个 S-box；总计 **200 个 S-box**；
+  - 每个 S-box 39 个二次关系 → 全 10 轮 key-schedule + cipher 约 **7800 个二次方程**；
+  - 保守估计单对明密文下密码变量约 1600 bit，degree≤2 单项式约 **1,282,401** 个（含常数/二次项），方程/单项式比约 **0.006**；简单 XL/线性化远未达到 overdefined 条件；
+  - key schedule 单独有 1560 个二次方程、448-bit 线性基（10 万级二次单项式），但仍允许 2^128 个密钥，不能单独恢复密钥。
+- 结论：S-box 确实存在大量二次关系（39 个）和非线性 key-schedule 桥接，但把它们代入完整 10 轮系统后方程数相对线性化单项式严重不足；不构成实用的 10 轮黑盒破解路径。非线性 S-box/差分/多集/biclique 结构仍需其他方法，本轮没有找到 10 轮攻击。
+- 记录：实验 **#140** `aes-method-transfer-20261217t132440`（快速配置，9 个探针，约 3.6s，completed/verified）、重放 **#141** `aes-method-transfer-20261217t132450`；`reproduction_check` 通过；`contract-check 140 --record` **pass**（证据 #137）；`memory-sync` 后 141 条 active memory。
+
 ## 7. 追加文献观察（2026-08，ePrint 2026/1759）
 
 检索到 *Revisiting the Transferability of Chosen- to Known-plaintext Attacks and Applications to Round-reduced AES*（ePrint 2026/1759）。该方向研究如何把 chosen-plaintext 攻击迁移到 known-plaintext 模型，报告了 7 轮 AES-128 的 DS-MITM 等结果（约 2^125 时间 / 2^124 数据量级），但仍未威胁完整 10 轮 AES，也不是本平台可直接本地复现的实用攻击。该文献可作为后续“CP→KP 迁移”理论研究的方向，不改变本轮负结果。

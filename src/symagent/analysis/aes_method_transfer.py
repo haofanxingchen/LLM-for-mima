@@ -1024,6 +1024,13 @@ def transfer_matrix() -> List[Dict[str, Any]]:
             "max_rounds_observed": "4-round impossible differential structure verified; round-key linear rank 448 = known 128+10x32 schedule span (960 word-XOR identities); no extra hidden linear/affine bridge",
             "outcome": "structural barriers confirmed; no 10-round key recovery",
         },
+        {
+            "method": "nonlinear algebraic S-box/key-schedule bridge audit",
+            "source_domain": "algebraic cryptanalysis / XL linearization",
+            "aes_probe": "algebraic_structure",
+            "max_rounds_observed": "AES S-box degree 7, 39 quadratic relations; 10-round key-schedule+cipher ~7800 quadratic equations vs ~1.28M degree<=2 monomials (ratio ~0.006), far from overdefined",
+            "outcome": "no practical XL/linearization path; negative for 10 rounds",
+        },
     ]
 
 
@@ -1137,6 +1144,17 @@ def verify_transfer_lab(result: Dict[str, Any]) -> Dict[str, Any]:
                 for row in dep.get("boundary_table") or []
             )
         )
+        alg = probes.get("algebraic_structure") or {}
+        alg_sbox = alg.get("sbox") or {}
+        alg_eq = alg.get("equation_system") or {}
+        checks["algebraic_structure_audit"] = bool(
+            alg.get("verified") is True
+            and alg_sbox.get("sbox_degree") == 7
+            and alg_sbox.get("quadratic_relations") == 39
+            and alg_eq.get("total_sboxes") == 200
+            and alg_eq.get("total_quadratic_equations_10_rounds") == 7800
+            and alg_eq.get("verified") is True
+        )
         struct = probes.get("structure_search") or {}
         imp = struct.get("impossible_differential") or {}
         ks = struct.get("key_schedule_bridge") or {}
@@ -1222,7 +1240,7 @@ def run_transfer_lab(
     if int(rounds) != FULL_ROUNDS:
         raise ValueError("method-transfer lab targets full 10-round AES-128 only")
     t0 = time.time()
-    from . import aes_round_extension, aes_structure_search
+    from . import aes_algebraic_structure, aes_round_extension, aes_structure_search
     probes = {
         "cube_attack": cube_attack_probe(
             cubes_8=cube_dim8, cubes_12=cube_dim12,
@@ -1237,6 +1255,7 @@ def run_transfer_lab(
         "structure_search": aes_structure_search.structure_search_probe(
             trials=16, samples=1410, seed=seed,
         ),
+        "algebraic_structure": aes_algebraic_structure.algebraic_structure_probe(),
         "sat_bounded": sat_bounded_probe(
             rounds_list=sat_rounds, timeout_seconds=sat_timeout,
             unknown_bits_list=sat_partial_tests,
@@ -1361,6 +1380,17 @@ def to_markdown(result: Dict[str, Any]) -> str:
         f"{ks.get('round_key_bits')}，affine rank={ks.get('affine_rank')}，"
         f"linear relations={ks.get('linear_relations_count')}（匹配已知 128+10x32 调度结构），"
         f"extra hidden linear bridge={ks.get('extra_hidden_linear_bridge_found')}"
+    )
+    alg = probes.get("algebraic_structure") or {}
+    alg_sbox = alg.get("sbox") or {}
+    alg_eq = alg.get("equation_system") or {}
+    lines.append(
+        f"- 非线性代数结构：S-box degree={alg_sbox.get('sbox_degree')}，"
+        f"quadratic relations={alg_sbox.get('quadratic_relations')}；"
+        f"10 轮 S-box 总数={alg_eq.get('total_sboxes')}，"
+        f"quadratic equations={alg_eq.get('total_quadratic_equations_10_rounds')}，"
+        f"degree<=2 monomials≈{alg_eq.get('cipher_degree_le2_monomials_estimate')}，"
+        f"ratio≈{alg_eq.get('equation_to_monomial_ratio_estimate')}"
     )
     ext = probes.get("round_extension") or {}
     kd = ext.get("known_final_key_demo") or {}

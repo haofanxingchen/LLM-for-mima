@@ -45,6 +45,12 @@ def test_method_transfer_lab_reports_expected_limited_round_probes():
     assert wide["sbox_bounds"]["ddt_max"] == 4
     assert wide["sbox_bounds"]["lat_max_abs_nonzero"] == 32
     assert all(row["beats_bruteforce_2_128"] is False for row in wide["rounds"])
+    alg = probes["algebraic_structure"]
+    assert alg["verified"] is True
+    assert alg["sbox"]["sbox_degree"] == 7
+    assert alg["sbox"]["quadratic_relations"] == 39
+    assert alg["equation_system"]["total_sboxes"] == 200
+    assert alg["equation_system"]["total_quadratic_equations_10_rounds"] == 7800
     struct = probes["structure_search"]
     assert struct["verified"] is True
     imp = struct["impossible_differential"]
@@ -119,7 +125,7 @@ def test_method_transfer_pipeline_replay_and_contract(tmp_path):
         conn, "SELECT metric,value FROM results WHERE experiment_id=?", (exp["id"],),
     )}
     assert metrics["practical_blackbox_break"] == 0.0
-    assert metrics["transfer_probes"] == 8.0
+    assert metrics["transfer_probes"] == 9.0
     evidence_rows = query(conn, "SELECT * FROM evidence WHERE experiment_id=?", (exp["id"],))
     assert evidence_rows and evidence_rows[0]["kind"] == "experiment_bundle"
     replay = pipeline.replay_experiment(conn, str(exp["id"]))
