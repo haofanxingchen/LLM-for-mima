@@ -13,8 +13,8 @@ from ..analysis import present_diff
 from ..analysis.registry import run_search
 from .report import (aes_attack_markdown, aes_blackbox_campaign_markdown,
                      aes_fault_markdown, aes_method_transfer_markdown,
-                     comparison_markdown, experiment_markdown, hull_markdown,
-                     sample_markdown)
+                     aes_retracing_boomerang_markdown, comparison_markdown,
+                     experiment_markdown, hull_markdown, sample_markdown)
 
 
 def _safe_slug(text: str) -> str:
@@ -115,6 +115,22 @@ def run_experiment(conn: sqlite3.Connection, cipher_slug: str, method: str = "di
                    plan_id: Optional[int] = None,
                    deadline: Optional[float] = None) -> Dict[str, Any]:
     cfg = load_config()
+    if cipher_slug.lower() == "aes" and method.lower() in (
+        "retracing-boomerang", "retracing", "boomerang-5",
+    ):
+        extra = dict(config_extra or {})
+        return run_aes_retracing_boomerang_experiment(
+            conn,
+            rounds=int(max_rounds),
+            seed=int(extra.get("seed", 42)),
+            max_base_pairs=int(extra.get("max_base_pairs", 512)),
+            max_friend_pairs=int(extra.get("max_friend_pairs", 256)),
+            key_hex=extra.get("key_hex"),
+            rotation_seeds=extra.get("rotation_seeds"),
+            check_plaintext_hex=extra.get("check_plaintext_hex"),
+            plan_id=plan_id,
+            config_extra=extra,
+        )
     if cipher_slug.lower() == "aes" and method.lower() in (
         "blackbox-campaign", "blackbox",
     ):
@@ -562,6 +578,156 @@ def run_aes_attack_experiment(conn: sqlite3.Connection, rounds: int = 4,
     exp_dict["benchmark_comparison"] = benchmark
     exp_dict["report_path"] = str(report_path)
     exp_dict["runs"] = [{"round_index": int(rounds), "status": result.get("status"), "result": result}]
+    exp_dict["events"] = events
+    evidence.record_experiment_evidence(conn, exp_dict, plan_id=plan_id)
+    return exp_dict
+
+
+def run_aes_retracing_boomerang_experiment(
+    conn: sqlite3.Connection,
+    rounds: int = 5,
+    *,
+    seed: int = 42,
+    max_base_pairs: int = 512,
+    max_friend_pairs: int = 256,
+    key_hex: Optional[str] = None,
+    rotation_seeds: Optional[Any] = None,
+    check_plaintext_hex: Optional[str] = None,
+    plan_id: Optional[int] = None,
+    config_extra: Optional[Dict[str, Any]] = None,
+) -> Dict[str, Any]:
+    """Run and record the 5-round AES-128 retracing-boomerang full key recovery."""
+    if int(rounds) != 5:
+        raise ValueError("run_aes_retracing_boomerang_experiment requires rounds=5")
+    method_slug = "retracing-boomerang"
+    config: Dict[str, Any] = {
+        "rounds": 5,
+        "seed": int(seed),
+        "engine": "retracing-boomerang-yoyo",
+        "timeout": None,
+        "objective": "key-recovery",
+        "max_rounds": 5,
+        "max_base_pairs": int(max_base_pairs),
+        "max_friend_pairs": int(max_friend_pairs),
+    }
+    if key_hex:
+        config["key_hex"] = str(key_hex)
+    if rotation_seeds is not None:
+        config["rotation_seeds"] = [int(s) for s in rotation_seeds]
+    if check_plaintext_hex:
+        config["check_plaintext_hex"] = str(check_plaintext_hex)
+    config.update(config_extra or {})
+    exp = create_experiment(
+        conn, "aes", method_slug, 5, objective="key-recovery",
+        name="AES-128 5-round retracing boomerang / yoyo full key recovery (public baseline reproduction)",
+        config=config,
+    )
+    exp_id = int(exp["id"])
+    artifact_dir = DATA_DIR / "artifacts" / exp["slug"]
+    artifact_dir.mkdir(parents=True, exist_ok=True)
+    record_event(conn, exp_id, "planner",
+                 "目标：复现公开 5/10 轮 AES-128 retracing boomerang / yoyo 全密钥恢复（自适应选择明文/密文模型）；"
+                 "明确不是 10 轮完整 AES 破解。")
+    conn.commit()
+    record_event(conn, exp_id, "executor",
+                 "运行 5 轮 yoyo 混合交换 + friend pairs + DDT/MITM 恢复四个逆移位列，再列旋转覆盖全 16 字节主密钥。")
+    conn.commit()
+    from ..analysis import aes_retracing_boomerang
+
+    try:
+        result = aes_retracing_boomerang.retracing_boomerang_attack(
+            rounds=5, key_hex=key_hex, seed=int(seed),
+            max_base_pairs=int(max_base_pairs),
+            max_friend_pairs=int(max_friend_pairs),
+            rotation_seeds=tuple(rotation_seeds) if rotation_seeds is not None else None,
+            check_plaintext_hex=check_plaintext_hex,
+        )
+        result["verification"] = aes_retracing_boomerang.verify_attack(
+            result, expected_key_hex=key_hex,
+        )
+        result["verified"] = bool(result["verification"].get("ok") and result.get("key_matched", True))
+    except Exception as exc:
+        result = {
+            "cipher": "aes", "variant": "AES-128", "method": method_slug,
+            "kind": "reduced-round-key-recovery", "objective": "key-recovery",
+            "rounds": 5, "total_rounds": 10, "status": "error",
+            "verified": False, "key_matched": False, "recovered_key_hex": None,
+            "error": str(exc), "message": str(exc),
+            "model_boundary": (
+                "5/10 reduced-round AES-128 retracing boomerang; NOT 10-round/full AES."
+            ),
+            "verification": {"ok": False, "message": str(exc)},
+        }
+    finished = utcnow()
+    artifact_path = artifact_dir / "round-5.json"
+    artifact_path.write_text(json.dumps(result, ensure_ascii=False, indent=2), encoding="utf-8")
+    status = "completed" if result.get("verified") else "no_result"
+    best = dict(result)
+    best.setdefault("rounds", 5)
+    best["attempted_rounds"] = 1
+    record_event(
+        conn, exp_id, "evaluator",
+        f"retracing-boomerang 状态={result.get('status')} verified={result.get('verified')} "
+        f"key_matched={result.get('key_matched')} rounds=5/10 observed={result.get('observed_seconds')}s",
+    )
+    conn.commit()
+    cur = conn.execute(
+        "INSERT INTO runs (experiment_id,round_index,status,objective_value,result_json,artifact_path,log) "
+        "VALUES (?,?,?,?,?,?,?)",
+        (
+            exp_id, 5, str(result.get("status") or "error"),
+            None, jdump(result), str(artifact_path),
+            result.get("message") or result.get("error") or "",
+        ),
+    )
+    run_id = int(cur.lastrowid)
+    if result.get("verified"):
+        details = {
+            "recovered_key_hex": result.get("recovered_key_hex"),
+            "model_boundary": result.get("model_boundary"),
+            "attack_source": result.get("attack_source"),
+        }
+        for metric, value, unit in (
+            ("rounds", 5.0, "rounds"),
+            ("recovered_key_bytes", 16.0, "bytes"),
+            ("data_complexity_log2", result.get("data_complexity_log2"), "log2"),
+            ("time_complexity_log2", result.get("time_complexity_log2"), "log2"),
+            ("memory_complexity_log2", result.get("memory_complexity_log2"), "log2"),
+        ):
+            if value is not None:
+                conn.execute(
+                    "INSERT INTO results (experiment_id,run_id,metric,value,unit,verified,details_json) "
+                    "VALUES (?,?,?,?,?,?,?)",
+                    (exp_id, run_id, metric, float(value), unit, 1, jdump(details)),
+                )
+    conn.commit()
+    benchmark = _benchmark_comparison(conn, "aes", method_slug, 5)
+    exp_for_report = dict(exp)
+    exp_for_report.update({
+        "status": status, "finished_at": finished,
+        "best_result": best, "best_result_json": jdump(best),
+        "benchmark_comparison": benchmark,
+    })
+    events = [dict(r) for r in query(conn, "SELECT * FROM events WHERE experiment_id=? ORDER BY id", (exp_id,))]
+    report_dir = DATA_DIR / "reports"
+    report_dir.mkdir(parents=True, exist_ok=True)
+    report_path = report_dir / f"{exp['slug']}.md"
+    report_path.write_text(
+        aes_retracing_boomerang_markdown(exp_for_report, result, events), encoding="utf-8",
+    )
+    conn.execute(
+        "UPDATE experiments SET status=?, finished_at=?, best_result_json=?, benchmark_json=?, "
+        "report_path=?, notes=? WHERE id=?",
+        (status, finished, jdump(best), jdump(benchmark), str(report_path), None, exp_id),
+    )
+    conn.commit()
+    row = query_one(conn, "SELECT * FROM experiments WHERE id=?", (exp_id,))
+    assert row is not None
+    exp_dict = dict(row)
+    exp_dict["best_result"] = jload(exp_dict.get("best_result_json"), {})
+    exp_dict["benchmark_comparison"] = benchmark
+    exp_dict["report_path"] = str(report_path)
+    exp_dict["runs"] = [{"round_index": 5, "status": result.get("status"), "result": result}]
     exp_dict["events"] = events
     evidence.record_experiment_evidence(conn, exp_dict, plan_id=plan_id)
     return exp_dict
@@ -1416,6 +1582,19 @@ def replay_experiment(conn: sqlite3.Connection, ident: str) -> Dict[str, Any]:
             sat_rounds=tuple(cfg.get("sat_rounds", (1, 10))),
             sat_timeout=float(cfg.get("sat_timeout", cfg.get("timeout", 8.0))),
             sat_partial_tests=tuple(cfg.get("sat_partial_tests", (8, 16))),
+            config_extra=common,
+        )
+    if (str(original.get("cipher_slug") or "").lower() == "aes"
+            and method in ("retracing-boomerang", "retracing", "boomerang-5")):
+        return run_aes_retracing_boomerang_experiment(
+            conn,
+            rounds=rounds,
+            seed=int(cfg.get("seed", 42)),
+            max_base_pairs=int(cfg.get("max_base_pairs", 512)),
+            max_friend_pairs=int(cfg.get("max_friend_pairs", 256)),
+            key_hex=cfg.get("key_hex"),
+            rotation_seeds=cfg.get("rotation_seeds"),
+            check_plaintext_hex=cfg.get("check_plaintext_hex"),
             config_extra=common,
         )
     return run_experiment(

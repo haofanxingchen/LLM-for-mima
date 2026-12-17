@@ -222,6 +222,22 @@ CONTRACTS: Dict[str, Dict[str, Any]] = {
         "required_evidence": ["independent_verification", "experiment_bundle"],
         "optional_evidence": ["benchmark_comparison", "reproduction_check", "novelty_scan", "llm_review"],
     },
+    "reduced-round-key-recovery": {
+        "claim_type": "reduced-round-key-recovery",
+        "label": "Reduced-round 密钥恢复（公共攻击复现）",
+        "allowed": [
+            "在明确轮数边界内独立复核的 reduced-round AES 密钥恢复（如 5/10 轮 retracing boomerang）",
+            "恢复的主密钥、独立 re-encryption 复核、数据/时间/内存模型",
+            "与公开文献基准的复现/基线对比，以及明确标注非 10 轮完整 AES 破解",
+        ],
+        "forbidden": [
+            "把 reduced-round 密钥恢复写成完整 10 轮 AES 破解",
+            "把 5 轮攻击外推到 6..10 轮或声称对完整 AES 有效",
+            "声称首次/新颖/比公开更强（除非独立查新并复核）",
+        ],
+        "required_evidence": ["independent_verification", "experiment_bundle"],
+        "optional_evidence": ["benchmark_comparison", "reproduction_check", "novelty_scan", "llm_review"],
+    },
     "generic": {
         "claim_type": "generic",
         "label": "通用实验",
@@ -267,12 +283,15 @@ def contract_for(method: str, cipher: Optional[str] = None,
     kind = str(capability_kind or "").lower()
     if kind in ("active-sbox", "recovery-plan", "boomerang-characteristic",
                 "differential-linear-characteristic", "integral-key-recovery",
-                "dfa-key-recovery", "blackbox-campaign", "method-transfer"):
+                "dfa-key-recovery", "blackbox-campaign", "method-transfer",
+                "reduced-round-key-recovery"):
         key = "fault-key-recovery" if kind == "dfa-key-recovery" else kind
     elif method == "blackbox-campaign":
         key = "blackbox-campaign"
     elif method == "method-transfer":
         key = "method-transfer"
+    elif method == "retracing-boomerang":
+        key = "reduced-round-key-recovery"
     elif "hull" in method or kind == "hull-lower-bound":
         key = "hull-lower-bound"
     elif method == "sample" or kind == "monte-carlo":
@@ -568,6 +587,32 @@ def check_experiment(conn: sqlite3.Connection, ident: str, record: bool = False,
             f"已记录 {len(combos)} 个方法组合尝试。",
         )
 
+    if contract.get("claim_type") == "reduced-round-key-recovery":
+        total_rounds = best.get("total_rounds")
+        boundary_text = str(best.get("model_boundary") or "").lower()
+        reduced_ok = (
+            rounds is not None and total_rounds is not None
+            and int(rounds) < int(total_rounds)
+            and bool(boundary_text)
+            and ("not 10-round" in boundary_text or "full 10-round" in boundary_text
+                 or "not full" in boundary_text)
+        )
+        add(
+            "reduced_round_boundary",
+            reduced_ok,
+            "error",
+            f"轮数边界={rounds}/{total_rounds}，边界={'已记录' if boundary_text else '缺失'}；"
+            "reduced-round 不得写成完整 AES 破解。",
+        )
+        recovered_ok = bool(best.get("recovered_key_hex")) and verified
+        add(
+            "key_recovery_verified",
+            recovered_ok,
+            "error",
+            "已恢复密钥且通过独立 re-encryption 复核。" if recovered_ok
+            else "缺少恢复密钥或独立复核。",
+        )
+
     if contract.get("claim_type") == "method-transfer":
         boundary_text = str(best.get("model_boundary") or "").lower()
         boundary_ok = (
@@ -622,7 +667,7 @@ def check_experiment(conn: sqlite3.Connection, ident: str, record: bool = False,
                         context_text, re.I,
                     ):
                         continue
-                if contract.get("claim_type") == "integral-key-recovery" and item.get("category") == "key_recovery":
+                if contract.get("claim_type") in ("integral-key-recovery", "reduced-round-key-recovery") and item.get("category") == "key_recovery":
                     # This contract explicitly allows verified reduced-round
                     # key recovery; only full-round/complete-break wording is
                     # out of scope.
@@ -686,6 +731,12 @@ def check_experiment(conn: sqlite3.Connection, ident: str, record: bool = False,
                 f"单密钥黑盒模型下 {cipher} {rounds}/{best.get('total_rounds')} 轮方法组合探索"
                 f"（负结果）：未找到实用黑盒密钥恢复；最佳公开 biclique 约 2^126 时间"
                 f"（非实用）；不声称完整 AES 破解"
+            )
+        elif contract.get("claim_type") == "reduced-round-key-recovery":
+            allowed.append(
+                f"已独立复核的 {cipher} {rounds}/{best.get('total_rounds')} 轮 reduced-round "
+                f"密钥恢复（公共攻击复现）；恢复主密钥={best.get('recovered_key_hex')}；"
+                f"不能写成完整 10 轮 AES 破解，也不代表比公开更强"
             )
         elif contract.get("claim_type") == "method-transfer":
             allowed.append(

@@ -207,6 +207,28 @@ def main(argv=None) -> int:
         checks["aes_method_transfer"] = {"ok": False, "error": str(exc)}
         failures += 1
 
+    checks["aes_retracing_boomerang"] = {"ok": False}
+    try:
+        from symagent.analysis import aes_retracing_boomerang
+        rb = aes_retracing_boomerang.retracing_boomerang_attack(
+            rounds=5, key_hex="000102030405060708090a0b0c0d0e0f", seed=42,
+            max_base_pairs=1, max_friend_pairs=256, rotation_seeds=(42, 21, 33, 152),
+        )
+        rb["verification"] = aes_retracing_boomerang.verify_attack(
+            rb, expected_key_hex="000102030405060708090a0b0c0d0e0f",
+        )
+        checks["aes_retracing_boomerang"] = {
+            "ok": bool(rb.get("verification", {}).get("ok") and rb.get("key_matched")),
+            "status": rb.get("status"),
+            "rounds": rb.get("rounds"),
+            "boundary": "5/10 reduced-round AES-128 retracing boomerang (ACC); NOT 10-round AES",
+        }
+        if not checks["aes_retracing_boomerang"]["ok"]:
+            failures += 1
+    except Exception as exc:
+        checks["aes_retracing_boomerang"] = {"ok": False, "error": str(exc)}
+        failures += 1
+
     test_result = None
     if args.run_tests:
         env = os.environ.copy()
@@ -255,6 +277,8 @@ def main(argv=None) -> int:
               f" (status={checks['aes_blackbox_campaign'].get('status')}, negative result; no key recovered)")
         print(f"  aes cross-cipher method-transfer lab: {'OK' if checks['aes_method_transfer'].get('ok') else 'FAIL'}"
               f" (status={checks['aes_method_transfer'].get('status')}, probes={checks['aes_method_transfer'].get('probes')}, negative result)")
+        print(f"  aes 5-round retracing boomerang: {'OK' if checks['aes_retracing_boomerang'].get('ok') else 'FAIL'}"
+              f" (rounds={checks['aes_retracing_boomerang'].get('rounds')}/10, public reduced-round baseline)")
         if test_result is not None:
             print(f"  smoke tests: {'OK' if test_result['ok'] else 'FAIL'}")
         print(f"Summary: failures={failures} warnings={warnings}")

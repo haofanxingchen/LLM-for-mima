@@ -1057,13 +1057,13 @@ TOOL_SCHEMAS: List[Dict[str, Any]] = [
         "type": "function",
         "function": {
             "name": "aes_attack",
-            "description": "AES attacks: mode=attack runs 4-round AES-128 Square integral key recovery; mode=distinguish checks the 3-full-round integral distinguisher (AES-128/192/256); mode=plan returns the 4-14 round literature landscape; mode=fault runs full 10-round AES-128 key recovery ONLY under an explicit single-bit fault-injection model at the final-round input (NOT a black-box break); mode=campaign runs the bounded single-key black-box 10-round AES-128 method-combination negative-result audit; mode=transfer runs the cross-cipher method-transfer lab (cube/yoyo/subspace/value-MITM/bounded SAT; negative result, recovers NO key). Use record=true to store experiment/report/evidence.",
+            "description": "AES attacks: mode=attack runs 4-round AES-128 Square integral key recovery; mode=distinguish checks the 3-full-round integral distinguisher (AES-128/192/256); mode=plan returns the 4-14 round literature landscape; mode=fault runs full 10-round AES-128 key recovery ONLY under an explicit single-bit fault-injection model at the final-round input (NOT a black-box break); mode=campaign runs the bounded single-key black-box 10-round AES-128 method-combination negative-result audit; mode=transfer runs the cross-cipher method-transfer lab (negative result, recovers NO key); mode=retracing runs the public 5-round AES-128 retracing boomerang/yoyo full key recovery in the adaptive chosen-plaintext/ciphertext model (5/10 rounds, NOT full AES). Use record=true to store experiment/report/evidence.",
             "parameters": {
                 "type": "object",
                 "properties": {
-                    "mode": {"type": "string", "enum": ["attack", "distinguish", "plan", "fault", "campaign", "transfer"], "default": "attack"},
+                    "mode": {"type": "string", "enum": ["attack", "distinguish", "plan", "fault", "campaign", "transfer", "retracing"], "default": "attack"},
                     "variant": {"type": "string", "enum": ["AES-128", "AES-192", "AES-256"], "default": "AES-128"},
-                    "rounds": {"type": "integer", "description": "attack: 4; distinguish: 3; fault: 10; campaign: 10; transfer: 10; plan: any (defaults depend on mode)"},
+                    "rounds": {"type": "integer", "description": "attack: 4; distinguish: 3; fault: 10; campaign: 10; transfer: 10; retracing: 5; plan: any (defaults depend on mode)"},
                     "sets": {"type": "integer", "default": 3, "description": "number of 256-text integral sets"},
                     "active_byte": {"type": "integer", "default": 0},
                     "faults_per_byte": {"type": "integer", "default": 5, "description": "fault mode: single-bit faults per byte position"},
@@ -1073,6 +1073,7 @@ TOOL_SCHEMAS: List[Dict[str, Any]] = [
                     "full_rounds": {"type": "boolean", "default": True},
                     "yoyo_trials": {"type": "integer", "default": 12, "description": "transfer mode: yoyo trials per round count"},
                     "sat_timeout": {"type": "number", "default": 8.0, "description": "transfer mode: SAT subprocess timeout seconds"},
+                    "rotation_seeds": {"type": "array", "items": {"type": "integer"}, "description": "retracing mode: optional four RNG seeds for column rotations"},
                     "record": {"type": "boolean", "default": False},
                 },
             },
@@ -1767,16 +1768,52 @@ def execute_tool(name: str, arguments: Dict[str, Any], ctx: ToolContext) -> Dict
         )
         return {"ok": bool(result.get("ok")), "result": result}
     if name == "aes_attack":
-        from ..analysis import aes_blackbox_campaign, aes_fault, aes_integral, aes_method_transfer
+        from ..analysis import (aes_blackbox_campaign, aes_fault, aes_integral,
+                                aes_method_transfer, aes_retracing_boomerang)
 
         mode = str(arguments.get("mode") or "attack").lower()
         variant = str(arguments.get("variant") or "AES-128")
-        default_rounds = 10 if mode in ("fault", "campaign", "transfer") else 3 if mode == "distinguish" else 4
+        default_rounds = (10 if mode in ("fault", "campaign", "transfer")
+                          else 5 if mode == "retracing"
+                          else 3 if mode == "distinguish" else 4)
         rounds_arg = arguments.get("rounds")
         rounds = default_rounds if rounds_arg is None else int(rounds_arg)
         seed = int(arguments.get("seed", 0))
         active_byte = int(arguments.get("active_byte", 0))
         key_hex = arguments.get("key")
+        if mode == "retracing":
+            if variant.upper().replace("_", "-") not in ("AES-128", "AES128"):
+                return {"ok": False, "result": "AES retracing-boomerang attack currently targets AES-128 only"}
+            try:
+                if arguments.get("record"):
+                    exp = pipeline.run_aes_retracing_boomerang_experiment(
+                        ctx.conn, rounds=rounds, seed=seed, key_hex=key_hex,
+                        max_base_pairs=int(arguments.get("max_base_pairs", 512)),
+                        max_friend_pairs=int(arguments.get("max_friend_pairs", 256)),
+                        rotation_seeds=arguments.get("rotation_seeds"),
+                    )
+                    best = exp.get("best_result") or {}
+                    return {
+                        "ok": bool(best.get("verified")),
+                        "result": {
+                            "experiment_id": exp.get("id"), "slug": exp.get("slug"),
+                            "status": exp.get("status"), "report_path": exp.get("report_path"),
+                            "benchmark_comparison": exp.get("benchmark_comparison"),
+                            "best_result": best,
+                        },
+                    }
+                result = aes_retracing_boomerang.retracing_boomerang_attack(
+                    rounds=rounds, seed=seed, key_hex=key_hex,
+                    max_base_pairs=int(arguments.get("max_base_pairs", 512)),
+                    max_friend_pairs=int(arguments.get("max_friend_pairs", 256)),
+                    rotation_seeds=arguments.get("rotation_seeds"),
+                )
+                result["verification"] = aes_retracing_boomerang.verify_attack(
+                    result, expected_key_hex=key_hex,
+                )
+            except Exception as exc:
+                return {"ok": False, "result": str(exc)}
+            return {"ok": bool(result.get("verified")), "result": result}
         if mode == "transfer":
             if variant.upper().replace("_", "-") not in ("AES-128", "AES128"):
                 return {"ok": False, "result": "AES method-transfer lab currently targets AES-128 only"}

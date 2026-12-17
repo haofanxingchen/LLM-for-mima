@@ -33,6 +33,7 @@
 | `fault-key-recovery` | `kind=dfa-key-recovery` | 明确故障模型下的 full-round AES-128 密钥恢复与复核 | 写成标准黑盒 AES 破解、省略故障模型 |
 | `blackbox-campaign` | `kind=blackbox-campaign` | 单密钥黑盒 10 轮方法组合探索的负结果、探针与文献边界 | 写成完整/实用黑盒 AES 破解、把 fault/related-key/white-box 计入黑盒、外推 partial-key 局部反演 |
 | `method-transfer` | `kind=method-transfer` | 单密钥黑盒 10 轮 AES-128 的 cube/yoyo/subspace/value-MITM/SAT 方法迁移探针与负结果 | 写成完整/实用黑盒 10 轮破解、把 3/4/2 轮探针或 SAT 超时外推到 10 轮、把 SAT 超时写成已解决 |
+| `reduced-round-key-recovery` | `kind=reduced-round-key-recovery`（如 5 轮 retracing boomerang） | 已独立复核的 reduced-round 密钥恢复、恢复密钥、数据/时间/内存模型、公开基准对比 | 写成完整 10 轮 AES 破解、外推 6–10 轮、声称首次/新颖/比公开更强 |
 | `generic` | 其它/compare | 已记录观察、基准对比 | 超出证据范围的结论 |
 
 ## 3. 检查项
@@ -123,7 +124,7 @@ benchmark_comparison ⚠️ hull 暂无基准对比
 2. **不验证数学正确性**：独立复核负责数值，契约负责“声明-证据匹配”；
 3. **hull estimator 的复核语义**：当前把 `ok+trail_count` 视为估计器成功，仍建议对关键结果做复现；
 4. **没有第三方时间戳**：证据签名仍是本地 HMAC，不是公证；
-5. **契约类型有限**：当前 13 类契约已含 `integral-key-recovery`、`fault-key-recovery`、`blackbox-campaign`、`method-transfer` 等；如需新模型，应扩展 `CONTRACTS` 并补测试，不能放宽已有边界。
+5. **契约类型有限**：当前 14 类契约已含 `integral-key-recovery`、`fault-key-recovery`、`blackbox-campaign`、`method-transfer`、`reduced-round-key-recovery` 等；如需新模型，应扩展 `CONTRACTS` 并补测试，不能放宽已有边界。
 
 ## 9. 参考
 

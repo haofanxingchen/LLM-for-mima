@@ -1,0 +1,19 @@
+# 5-round retracing boomerang / yoyo benchmark (curated 2026-12).
+# verified=true means source + metrics checked; it does not imply a new attack.
+attacks:
+  - cipher_slug: aes
+    variant: AES-128
+    attack_type: retracing-boomerang
+    model: single-key
+    access_model: ACC
+    distinguisher_rounds: null
+    rounds_broken: 5
+    total_rounds: 10
+    time_log2: 16.5
+    data_log2: 15
+    memory_log2: 9
+    probability_log2: null
+    source_slug: eprint-2019-1154
+    year: 2020
+    verified: true
+    notes: "Public 5/10-round AES-128 full key recovery via retracing boomerang/yoyo (Dunkelman-Keller-Ronen-Shamir, EUROCRYPT 2020 / J. Cryptol. 2024): adaptive chosen plaintext and ciphertext, data 2^15 ACC, time 2^16.5, memory 2^9, success probability >50%. Platform has a pure-Python reproduction (analysis/aes_retracing_boomerang.py); this is not a 10-round/full AES break."

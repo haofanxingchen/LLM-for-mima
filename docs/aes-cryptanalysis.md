@@ -9,6 +9,8 @@
 > **黑盒 10 轮方法组合负结果（2026-12-17）**：新增 `docs/aes-blackbox-10-round-campaign.md`、`analysis/aes_blackbox_campaign.py` 与 `analysis/aes_local_inversion.py`。平台在单密钥黑盒模型下枚举 8 类方法组合并运行 10 轮探针，结论是**没有找到实用黑盒 10 轮 AES-128 密钥恢复**（实验 #128/#129，契约 #113 pass，未恢复密钥）；2026-08 局部反演预印本 arXiv:2608.22904 的 partial-key 实验不能外推为完整 AES 破解。
 >
 > **跨密码方法迁移实验（2026-12-17 追加）**：新增 `docs/aes-method-transfer-lab.md` 与 `analysis/aes_method_transfer.py`：迁移并实测 cube/高阶差分（3 轮积分对照成立、10 轮随机 cube 无零和）、yoyo game（4 轮精确、5/10 轮失败）、subspace trail（D0→C0→M0 精确 2 轮、下一轮秩 64 塌缩）、value-MITM 字节依赖（第 2 轮后全 16 主密钥字节依赖、无 disjoint split）、限时 SAT（1 轮 sat ~3.8s、10 轮 8s 超时）。实际库实验 #130/#131，契约 #117 pass，仍未恢复 10 轮密钥。
+>
+> **5 轮 retracing boomerang / yoyo 全密钥恢复（2026-12-17 最新进展）**：新增 `analysis/aes_retracing_boomerang.py` 与 `docs/aes-5-round-retracing-boomerang.md`，复现公开 5/10 轮 AES-128 全密钥恢复（ACC 模型；数据 2^15、时间 2^16.5、内存 2^9；Dunkelman–Keller–Ronen–Shamir, EUROCRYPT 2020 / J. Cryptol. 2024）。实际库实验 **#134**（`aes-retracing-boomerang-20261217t123959`，recovered/verified，恢复 FIPS 测试密钥 `000102030405060708090a0b0c0d0e0f`）、重放 **#135**；`reproduction_check` 通过；第 14 类契约 `reduced-round-key-recovery` 检查 **pass**（证据 #125）；基准对比 `within_benchmark`。**这是 5/10 轮公共基线复现，不是 10 轮完整 AES 破解，也不比公开更强。**
 
 ## 1. 先说结论：完整 AES 没有被实用破解
 
@@ -31,6 +33,7 @@
 | 10 轮故障模型 DFA | `analysis/aes_fault.py` | 单比特故障注入末轮 SubBytes 输入（第 9 轮 AddRoundKey 后）；每字节 5 次故障（共 80 个故障密文）恢复末轮密钥并用 `invert_key_schedule_128` 恢复主密钥；独立 re-encryption/密钥编排/故障重放复核；契约 `fault-key-recovery`；**不是黑盒 AES 破解**，详见 `docs/aes-9-10-rounds.md` |
 | 黑盒 10 轮方法组合负结果审计 | `analysis/aes_blackbox_campaign.py`、`analysis/aes_local_inversion.py` | 枚举 8 类黑盒单密钥方法与组合；运行 10 轮积分平衡探针（0/16 balanced）、10 轮 wide-trail CP-SAT 探针（feasible 55，verified）、局部反演小规模复现与全 128-bit 成本审计；结论 `no_practical_blackbox_break`、未恢复密钥；详见 `docs/aes-blackbox-10-round-campaign.md` |
 | 跨密码方法迁移与杂糅算法实验 | `analysis/aes_method_transfer.py` | 实测 cube/高阶差分（3 轮对照零和、10 轮随机 cube 无零和）、yoyo game（4 轮精确、5/10 失败）、subspace trail（2 轮精确、下一轮秩 64 塌缩）、value-MITM 字节依赖（第 2 轮全 16 字节依赖、无 disjoint split）、限时 SAT（1 轮 sat 3.8s、10 轮 8s 超时）；结论 `no_practical_blackbox_break`；详见 `docs/aes-method-transfer-lab.md` |
+| 5 轮 retracing boomerang / yoyo 全密钥恢复 | `analysis/aes_retracing_boomerang.py` | 复现公开 5/10 轮 AES-128 全密钥恢复（ACC 模型；数据 2^15 / 时间 2^16.5 / 内存 2^9；EUROCRYPT 2020 / J. Cryptol. 2024）；4 个列旋转恢复全部 16 字节主密钥，独立 5 轮 re-encryption 复核；**公共 5 轮基线复现，不是 10 轮完整 AES 破解**；实验 #134/#135，契约 #125 pass；详见 `docs/aes-5-round-retracing-boomerang.md` |
 | Agent 工具与技能 | `agent/tools.py`、`kb/skills/aes-cryptanalysis/SKILL.md` | 工具 `aes_attack` 支持 attack/distinguish/plan/fault/campaign；`run_experiment` 支持 AES integral/fault-analysis/blackbox-campaign 路由；技能包写入 FIPS 边界、4 轮攻击、10 轮 fault-model、黑盒负结果与局部反演警告 |
 | 能力矩阵 | `capabilities.py` | AES 的 `integral`/`key-recovery` 由 `square-integral` 实现，`fault-analysis` 由 `single-bit-dfa` 实现（fault-model），`blackbox-campaign` 由 `campaign-audit` 实现（黑盒负结果审计）；三者边界均在能力行中注明 |
 | 知识库 | `kb/benchmarks/aes-integral.yaml`、`kb/literature/aes-square.yaml`、`kb/literature/aes-high-round.yaml`、`kb/benchmarks/aes-high-round.yaml`、`kb/ciphers/aes.yaml`、`kb/methods/method-cards.yaml` | 3 轮积分/4 轮 Square 平台复现记录；9–10 轮 MITM 与 biclique 文献；新增 Tao–Wu 2015 biclique 基准（2^126.01 / 2^72）与 arXiv:2608.22904 文献记录（不登记为已验证攻击）；补充 FIPS-197 C.2/C.3 向量与 S-box 组件检查 |

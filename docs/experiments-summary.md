@@ -1,6 +1,6 @@
 # 实验最佳结果汇总
 
-> generated_at: `2026-12-17T12:05:35+00:00`
+> generated_at: `2026-12-17T12:41:12+00:00`
 
 | 算法 | 方法 | 实验数 | 最远轮数 | 值 log2 | 下界 log2 | 活跃盒 | 代表实验 |
 | --- | --- | ---: | ---: | ---: | ---: | ---: | --- |
@@ -10,6 +10,7 @@
 | aes | integral | 2 | 4 | - | - | - | #124 `aes-integral-20261217t100953` |
 | aes | linear | 1 | 4 | - | - | 25 | #105 `aes-linear-20261215t125349` |
 | aes | method-transfer | 4 | 10 | - | - | - | #130 `aes-method-transfer-20261217t114130` |
+| aes | retracing-boomerang | 2 | 5 | - | - | - | #134 `aes-retracing-boomerang-20261217t123959` |
 | aes | vector-verify | 1 | 0 | - | - | - | #1 `aes-vector-verify-20261212t151324` |
 | alzette | differential | 1 | 1 | -1.0000 | - | - | #76 `alzette-differential-20261215t123735` |
 | alzette | linear | 1 | 4 | -12.0000 | - | 4 | #110 `alzette-linear-20261215t131648` |

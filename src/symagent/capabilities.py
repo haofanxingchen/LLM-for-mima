@@ -809,6 +809,18 @@ CAPABILITIES: List[Dict[str, Any]] = [
         ),
         "direct_pilot": True,
     },
+    {
+        "cipher": "aes", "method": "retracing-boomerang", "engine": "retracing-boomerang-yoyo",
+        "kind": "reduced-round-key-recovery", "fixed_endpoints": True,
+        "verifier": "aes_retracing_boomerang.verify_attack", "status": "implemented",
+        "scope": "reduced-round",
+        "model_boundary": (
+            "5/10-round AES-128 retracing boomerang / yoyo key recovery in the "
+            "adaptive chosen-plaintext/ciphertext model (public EUROCRYPT 2020 / "
+            "J. Cryptol. 2024 baseline reproduction); NOT 10-round/full AES"
+        ),
+        "direct_pilot": True,
+    },
 ]
 
 

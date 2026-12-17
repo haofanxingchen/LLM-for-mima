@@ -1,0 +1,19 @@
+# Retracing boomerang / 5-round AES literature (curated 2026-12).
+papers:
+- slug: eprint-2019-1154
+  title: "The Retracing Boomerang Attack"
+  authors: "Orr Dunkelman, Nathan Keller, Eyal Ronen, Adi Shamir"
+  year: 2019
+  venue: "ePrint 2019/1154; EUROCRYPT 2020; Journal of Cryptology 37(3), 2024"
+  category: "1.1"
+  subcategory: "E"
+  abstract: >-
+    Introduces retracing boomerang attacks (shifting and mixing variants) and
+    applies them to 5-round AES. The improved 5-round AES-128 full key-recovery
+    attack uses about 2^15 adaptively chosen plaintexts and ciphertexts, 2^16.5
+    time and 2^9 memory with success probability above 50%, based on yoyo/boomerang
+    mixture counterparts, friend pairs and a meet-in-the-middle filtering of the
+    initial subkey bytes.
+  url: "https://eprint.iacr.org/2019/1154"
+  status: indexed
+  notes: "2026-12 curated; full text checked (Sect. 4.3-4.5). Public 5/10-round ACC attack; platform has a runnable pure-Python reproduction in analysis/aes_retracing_boomerang.py (not a 10-round/full AES break)."

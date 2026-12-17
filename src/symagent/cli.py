@@ -1834,12 +1834,54 @@ def _print_search(result: Dict[str, Any]) -> None:
 
 
 def cmd_aes_attack(args: argparse.Namespace) -> int:
-    from .analysis import aes_blackbox_campaign, aes_fault, aes_integral, aes_method_transfer
+    from .analysis import (aes_blackbox_campaign, aes_fault, aes_integral,
+                           aes_method_transfer, aes_retracing_boomerang)
 
     mode = getattr(args, "mode", "attack") or "attack"
     variant = getattr(args, "variant", "AES-128") or "AES-128"
     rounds_arg = getattr(args, "rounds", None)
-    rounds = (10 if mode in ("fault", "campaign", "transfer") else 3 if mode == "distinguish" else 4) if rounds_arg is None else int(rounds_arg)
+    rounds = (10 if mode in ("fault", "campaign", "transfer")
+              else 5 if mode == "retracing"
+              else 3 if mode == "distinguish" else 4) if rounds_arg is None else int(rounds_arg)
+    if mode == "retracing":
+        if variant.upper().replace("_", "-") not in ("AES-128", "AES128"):
+            print("AES retracing-boomerang attack currently targets AES-128 only")
+            return 2
+        try:
+            if args.record:
+                conn = _conn()
+                exp = pipeline.run_aes_retracing_boomerang_experiment(
+                    conn, rounds=rounds, seed=args.seed,
+                    max_base_pairs=int(getattr(args, "max_base_pairs", 512) or 512),
+                    max_friend_pairs=int(getattr(args, "max_friend_pairs", 256) or 256),
+                    key_hex=args.key,
+                )
+                result = exp.get("best_result") or {}
+                if args.json:
+                    print(json.dumps({"experiment": {
+                        "id": exp.get("id"), "slug": exp.get("slug"), "status": exp.get("status"),
+                        "report_path": exp.get("report_path"),
+                        "benchmark_comparison": exp.get("benchmark_comparison"),
+                    }, "result": result}, ensure_ascii=False, indent=2))
+                else:
+                    print(f"实验 #{exp.get('id')} {exp.get('slug')} 状态={exp.get('status')}")
+                    print(f"报告: {exp.get('report_path')}")
+                    print(aes_retracing_boomerang.to_markdown(result))
+                return 0 if result.get("verified") else 2
+            result = aes_retracing_boomerang.retracing_boomerang_attack(
+                rounds=rounds, key_hex=args.key, seed=args.seed,
+                max_base_pairs=int(getattr(args, "max_base_pairs", 512) or 512),
+                max_friend_pairs=int(getattr(args, "max_friend_pairs", 256) or 256),
+            )
+            result["verification"] = aes_retracing_boomerang.verify_attack(result, expected_key_hex=args.key)
+        except Exception as exc:
+            print(f"AES retracing-boomerang attack failed: {exc}")
+            return 2
+        if args.json:
+            print(json.dumps(result, ensure_ascii=False, indent=2))
+        else:
+            print(aes_retracing_boomerang.to_markdown(result))
+        return 0 if result.get("verified") else 2
     if mode == "transfer":
         if variant.upper().replace("_", "-") not in ("AES-128", "AES128"):
             print("AES method-transfer lab currently targets AES-128 only")
@@ -3632,8 +3674,8 @@ def build_parser() -> argparse.ArgumentParser:
     s.set_defaults(func=cmd_search)
 
     aa = sub.add_parser("aes-attack", help="AES 攻击/区分器/10 轮故障模型 DFA/黑盒 10 轮负结果审计/跨密码方法迁移实验/最新文献规划")
-    aa.add_argument("--mode", choices=["attack", "distinguish", "plan", "fault", "campaign", "transfer"], default="attack",
-                    help="attack=4轮Square；distinguish=积分区分器；plan=文献景观；fault=10轮故障模型DFA；campaign=黑盒10轮方法组合负结果探索；transfer=跨密码方法迁移实验")
+    aa.add_argument("--mode", choices=["attack", "distinguish", "plan", "fault", "campaign", "transfer", "retracing"], default="attack",
+                    help="attack=4轮Square；distinguish=积分区分器；plan=文献景观；fault=10轮故障模型DFA；campaign=黑盒10轮方法组合负结果探索；transfer=跨密码方法迁移实验；retracing=5轮retracing boomerang/yoyo密钥恢复（公共5轮复现）")
     aa.add_argument("--variant", choices=["AES-128", "AES-192", "AES-256"], default="AES-128",
                     help="AES 变体（distinguish 支持全部；attack/fault 仅 AES-128；plan 可查文献景观）")
     aa.add_argument("--rounds", type=int, default=None,
@@ -3650,6 +3692,8 @@ def build_parser() -> argparse.ArgumentParser:
     aa.add_argument("--yoyo-trials", type=int, default=12, help="transfer 模式：每个轮数的 yoyo 试验数")
     aa.add_argument("--subspace-samples", type=int, default=64, help="transfer 模式：subspace trail 采样数")
     aa.add_argument("--sat-timeout", type=float, default=8.0, help="transfer 模式：每个 SAT 实例的子进程超时秒数")
+    aa.add_argument("--max-base-pairs", type=int, default=512, help="retracing 模式：每个列旋转的最大 base pairs 数")
+    aa.add_argument("--max-friend-pairs", type=int, default=256, help="retracing 模式：每个 base pair 的最大 friend pairs 数")
     aa.add_argument("--no-final-mixcolumns", action="store_true", help="distinguish 模式：末轮不含 MixColumns（AES 标准末轮）")
     aa.add_argument("--key", default=None, help="可选固定 16 字节 AES-128 密钥（十六进制）")
     aa.add_argument("--seed", type=int, default=0)
