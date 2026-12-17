@@ -1010,6 +1010,13 @@ def transfer_matrix() -> List[Dict[str, Any]]:
             "max_rounds_observed": "requires free-start IV/message freedom; no direct single-key KPA transfer",
             "outcome": "assessed not transferable without additional freedom",
         },
+        {
+            "method": "6-10 round extension of 5-round retracing boomerang",
+            "source_domain": "round extension / final-round stripping / wide-trail boomerang bounds",
+            "aes_probe": "round_extension",
+            "max_rounds_observed": "6-round extension requires full 2^128 final-round key guess; wide-trail single-trail retracing bounds 2^162-2^312 for 6-10 rounds",
+            "outcome": "no practical 6-round or 10-round extension",
+        },
     ]
 
 
@@ -1055,6 +1062,12 @@ def hybrid_attempts() -> List[Dict[str, Any]]:
             "name": "structured/large-cube + wide-trail linear/differential filter hybrid",
             "idea": "use structured 16-bit and 20-bit cubes as algebraic filters, and wide-trail trail bounds to prune differential/linear candidates",
             "outcome": "all 10-round structured/large cubes remain random-looking; wide-trail single-trail data bounds at 10 rounds are 2^330 (DP/correlation), far beyond 2^128 brute force; no practical filter or attack",
+            "practical_10_round_blackbox_break": False,
+        },
+        {
+            "name": "5-round retracing boomerang + final-round stripping/key guessing hybrid",
+            "idea": "strip the final round of 6-round AES to reuse the 5-round retracing-boomerang attack, then guess key schedule relations",
+            "outcome": "stripping equivalence verified, and with true 16-byte K6 supplied the 5-round attack recovers the master key from a 6-round oracle; without K6 all 128 bits must be guessed, so the naive extension costs >=2^128 and is not practical; 7-10 round extension is worse",
             "practical_10_round_blackbox_break": False,
         },
     ]
@@ -1117,6 +1130,20 @@ def verify_transfer_lab(result: Dict[str, Any]) -> Dict[str, Any]:
                 for row in dep.get("boundary_table") or []
             )
         )
+        ext = probes.get("round_extension") or {}
+        checks["round_extension_audit"] = bool(
+            ext.get("verified") is True
+            and ext.get("stripping_equivalence_verified") is True
+            and (ext.get("known_final_key_demo") or {}).get("verified") is True
+            and ext.get("final_round_key_bytes_needed") == 16
+            and ext.get("final_round_key_bits_needed") == 128
+            and ext.get("practical_6_round_blackbox_break") is False
+            and ext.get("practical_10_round_blackbox_break") is False
+            and all(
+                row.get("below_bruteforce_2_128") is False
+                for row in ext.get("boomerang_single_trail_bounds") or []
+            )
+        )
         wide = probes.get("wide_trail_bounds") or {}
         checks["wide_trail_bounds"] = bool(
             wide.get("verified") is True
@@ -1175,6 +1202,7 @@ def run_transfer_lab(
     if int(rounds) != FULL_ROUNDS:
         raise ValueError("method-transfer lab targets full 10-round AES-128 only")
     t0 = time.time()
+    from . import aes_round_extension
     probes = {
         "cube_attack": cube_attack_probe(
             cubes_8=cube_dim8, cubes_12=cube_dim12,
@@ -1185,6 +1213,7 @@ def run_transfer_lab(
         "subspace_trail": subspace_trail_probe(samples=subspace_samples, seed=seed),
         "dependency_mitm": dependency_mitm_probe(),
         "wide_trail_bounds": wide_trail_bounds_probe(),
+        "round_extension": aes_round_extension.round_extension_probe(seed=seed),
         "sat_bounded": sat_bounded_probe(
             rounds_list=sat_rounds, timeout_seconds=sat_timeout,
             unknown_bits_list=sat_partial_tests,
@@ -1300,6 +1329,18 @@ def to_markdown(result: Dict[str, Any]) -> str:
         for e in sat.get("entries") or []
     )
     lines.append(f"- SAT 限时：{sat_summary}")
+    ext = probes.get("round_extension") or {}
+    kd = ext.get("known_final_key_demo") or {}
+    lines.append(
+        f"- 6–10 轮扩展审计：末轮剥离等价={ext.get('stripping_equivalence_verified')}，"
+        f"需要猜测 K6 字节数={ext.get('final_round_key_bytes_needed')}（"
+        f"{ext.get('final_round_key_bits_needed')} bit），"
+        f"已知真实 K6 时 5 轮攻击可从 6 轮 oracle 恢复主密钥={kd.get('verified')}（"
+        f"demo elapsed={kd.get('elapsed_seconds')}s，非无密钥攻击）；"
+        f"6–10 轮 single-trail retracing 数据界："
+        + "; ".join(f"{r.get('rounds')}r=2^{r.get('retracing_single_trail_data_log2')}"
+                    for r in ext.get("boomerang_single_trail_bounds") or [])
+    )
     partial = "; ".join(
         f"n={e.get('unknown_bits')}: {e.get('status')} ({e.get('solve_seconds')}s)"
         for e in sat.get("partial_key_scaling") or []

@@ -643,7 +643,8 @@ def check_experiment(conn: sqlite3.Connection, ident: str, record: bool = False,
         probes = best.get("probes") or {}
         required_probes = (
             "cube_attack", "yoyo_game", "subspace_trail",
-            "dependency_mitm", "wide_trail_bounds", "sat_bounded",
+            "dependency_mitm", "wide_trail_bounds", "round_extension",
+            "sat_bounded",
         )
         add(
             "transfer_probes_present",

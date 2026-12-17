@@ -126,6 +126,32 @@ symagent contract-check 132 --record
 - 当前公开最佳单密钥 full-round AES-128 仍是 biclique 家族，约 `2^126`，相对 `2^128` 仅快约 1.8–2.4 bit，不构成实用破解。
 - 相关文件：`docs/aes-blackbox-10-round-campaign.md`、`docs/aes-9-10-rounds.md`、`docs/aes-cryptanalysis.md`、`src/symagent/analysis/aes_method_transfer.py`、`tests/test_aes_method_transfer.py`。
 
-## 6. 追加文献观察（2026-08，ePrint 2026/1759）
+## 6. 第三阶段：6–10 轮扩展尝试（2026-12-17 追加，实验 #136/#137）
+
+**目标**：把已实现的 5 轮 retracing boomerang / yoyo 全密钥恢复向上推一轮以上，尝试扩展到 6–10 轮。
+
+### 6.1 末轮剥离（5 轮攻击 → 6 轮 oracle）
+
+- 6 轮标准 AES 可写成 `E6 = FinalRound ∘ E5_full`；若剥离末轮，再对输出应用 `InvMixColumns`，就得到标准 5 轮形式的 oracle（最后轮密钥变为 `InvMixColumns(K5)`）。平台已验证该等价关系在随机明文/4 个列旋转下成立（`stripping_equivalence_verified=true`）。
+- **条件演示**：如果完整 16 字节末轮密钥 `K6` 已知/猜中（实验中使用真实 `K6`），则剥离后的 oracle 可以直接套用 5 轮 retracing-boomerang 攻击，0.131 秒恢复主密钥 `000102030405060708090a0b0c0d0e0f`（`known_final_key_demo.verified=true`）。
+- **关键障碍**：末轮没有 MixColumns，16 个密文字节分别对应 16 个 `K6` 字节；单字节 K6 翻转就会改变 inner 状态（16/16 字节都受影响）。没有 `K6` 时必须猜完整 **16 字节 / 128 bit** 末轮密钥，朴素扩展代价至少 `2^128` 次密钥猜测（再加 5 轮攻击开销），比穷举更差，**不是实用的 6 轮攻击**；7–10 轮更无从谈起。
+
+### 6.2 Wide-trail boomerang / retracing 单 trail 界（6–10 轮）
+
+使用已证明的活跃 S 盒下界 1..10 轮（`[1,5,9,25,26,30,34,50,51,55]`）和 S-box 单盒最大 DP `2^-6`（线性相关同理 `2^-3`，平台 `wide_trail_bounds` 已复核）：
+
+| 轮数 | best split | 标准 boomerang 单 trail 数据界 | retracing 单 trail 数据界 | 低于 2^128？ |
+| ---: | --- | ---: | ---: | --- |
+| 6 | 3+3 | 2^216 | 2^162 | 否 |
+| 7 | 1+6 | 2^372 | 2^192 | 否 |
+| 8 | 1+7 | 2^420 | 2^216 | 否 |
+| 9 | 2+7 | 2^468 | 2^264 | 否 |
+| 10 | 3+7 | 2^516 | 2^312 | 否 |
+
+- 说明：这是**单 trail 宽 trail 界的粗界**，对 truncated/mixture boomerang 结构不紧（例如公开 6 轮 truncated boomerang 数据界为 2^59，远低于表中 2^162），因此不能用来证明所有 boomerang 变体都不行；但它说明单 trail 的 retracing/boomerang 路径在 6–10 轮均远高于 2^128，无法直接推向 10 轮。
+- 本轮实际库记录：实验 **#136** `aes-method-transfer-20261217t125522`（completed/verified，7 个探针，约 33.6s）、重放 **#137** `aes-method-transfer-20261217t125600`；`reproduction_check` 通过；`contract-check 136 --record` **pass**（证据 #129）；`memory-sync` 后 137 条 active memory。
+- 结论：**没有找到实用的 6 轮或 10 轮黑盒 AES-128 攻击**；当前平台可运行的最强 reduced-round 密钥恢复仍是 **5/10 轮 retracing boomerang（ACC）**（实验 #134/#135）。
+
+## 7. 追加文献观察（2026-08，ePrint 2026/1759）
 
 检索到 *Revisiting the Transferability of Chosen- to Known-plaintext Attacks and Applications to Round-reduced AES*（ePrint 2026/1759）。该方向研究如何把 chosen-plaintext 攻击迁移到 known-plaintext 模型，报告了 7 轮 AES-128 的 DS-MITM 等结果（约 2^125 时间 / 2^124 数据量级），但仍未威胁完整 10 轮 AES，也不是本平台可直接本地复现的实用攻击。该文献可作为后续“CP→KP 迁移”理论研究的方向，不改变本轮负结果。

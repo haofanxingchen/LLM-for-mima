@@ -512,6 +512,25 @@ def aes_method_transfer_markdown(experiment: Dict[str, Any], result: Dict[str, A
                      f"beats_bruteforce={row.get('beats_bruteforce_2_128')}")
     lines.append(f"- 边界：{wide.get('boundary')}")
     lines.append("")
+    ext = probes.get("round_extension") or {}
+    kd = ext.get("known_final_key_demo") or {}
+    lines.append("### 4.4c 6–10 轮扩展 / 末轮剥离审计（从 5 轮 retracing 向上推进）")
+    lines.append("")
+    lines.append(f"- 6→5 轮末轮剥离等价校验：{ext.get('stripping_equivalence_verified')}")
+    lines.append(f"- 需要猜测的末轮密钥字节/位数：{ext.get('final_round_key_bytes_needed')} 字节 / "
+                 f"{ext.get('final_round_key_bits_needed')} bit；单字节 K6 翻转影响 inner 状态数="
+                 f"{ext.get('single_byte_k6_flips_changing_inner_state')}/16")
+    lines.append(f"- 已知真实 K6 的扩展演示：verified={kd.get('verified')}，"
+                 f"recovered_key={kd.get('recovered_key_hex')}，key_matched={kd.get('key_matched')}，"
+                 f"elapsed={kd.get('elapsed_seconds')}s（需要已知 K6，不是 6 轮无密钥攻击）")
+    lines.append(f"- 边界：{kd.get('boundary')}")
+    for row in ext.get("boomerang_single_trail_bounds") or []:
+        lines.append(f"- {row.get('rounds')} 轮 single-trail：best_split={row.get('best_split')}，"
+                     f"standard boomerang data=2^{row.get('standard_boomerang_single_trail_data_log2')}，"
+                     f"retracing data=2^{row.get('retracing_single_trail_data_log2')}，"
+                     f"below_2^128={row.get('below_bruteforce_2_128')}")
+    lines.append(f"- 审计边界：{ext.get('boundary')}")
+    lines.append("")
     sat = probes.get("sat_bounded") or {}
     lines.append("### 4.5 限时 SAT / 代数方程（代数密码分析迁移）")
     lines.append("")
