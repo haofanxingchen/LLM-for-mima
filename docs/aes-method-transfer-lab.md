@@ -222,7 +222,7 @@ symagent contract-check 132 --record
    - **最优性**：精确模型已证明任意非零主密钥差分 trail 活跃 SubWord S 盒数 ≥ 4，且 AES S-box 差分均匀度最大为 4（单盒概率 ≤ `2^-6`），故 DDT 乘积权重上界为 `2^-24`；上述 trail 达到该上界（`global_probability_optimal=true`）。
 3. **具体密钥见证**：Z3 求解具体 AES-128 密钥编排，找到 base key `ea26c4ffd62ef1f4e55d6eed8a07a986`；用平台 `aes.expand_key` 验证 `K` 与 `K ⊕ ΔK` 的全部 11 个轮密钥差分与 trail 预测完全一致（`round_key_differences_match=true`）。
 4. **边界**：这是**密钥差分自由度**下的 key-schedule 差分结构（related-key / chosen-key 分析、biclique 型研究），不是标准单密钥黑盒模型下可观测的 oracle 行为，也没有给出 10 轮单密钥密钥恢复；即使与 10 轮 cipher 的 wide-trail 单 trail 界（数据约 `2^330`）结合也远高于 `2^128`。因此本轮仍未找到 10 轮黑盒 AES-128 的实用攻击路径。
-5. **记录**：实验 **#144** `aes-method-transfer-20261217t135651`（快速配置，约 6.3s，completed/verified，10 个探针）、重放 **#145** `aes-method-transfer-20261217t135703`；`reproduction_check` 通过；`contract-check 144 --record` **pass**（证据 #145）；`memory-sync` 后 145 条 active memory。当前统计：337 篇文献、214 条攻击记录（168 verified）、145 个实验、145 条证据、145 条活跃记忆、14 类声明契约、scorecard 91.92/100。
+5. **记录**：实验 **#144** `aes-method-transfer-20261217t135651`（快速配置，约 6.3s，completed/verified，9 个顶层探针，`structure_search` 内含新增 `key_schedule_differential_exact` 子探针）、重放 **#145** `aes-method-transfer-20261217t135703`；`reproduction_check` 通过；`contract-check 144 --record` **pass**（证据 #145）；`memory-sync` 后 145 条 active memory。当前统计：337 篇文献、214 条攻击记录（168 verified）、145 个实验、145 条证据、145 条活跃记忆、14 类声明契约、scorecard 91.92/100。
 
 ## 7. 追加文献观察（2026-08，ePrint 2026/1759）
 
