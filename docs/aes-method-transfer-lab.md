@@ -152,6 +152,34 @@ symagent contract-check 132 --record
 - 本轮实际库记录：实验 **#136** `aes-method-transfer-20261217t125522`（completed/verified，7 个探针，约 33.6s）、重放 **#137** `aes-method-transfer-20261217t125600`；`reproduction_check` 通过；`contract-check 136 --record` **pass**（证据 #129）；`memory-sync` 后 137 条 active memory。
 - 结论：**没有找到实用的 6 轮或 10 轮黑盒 AES-128 攻击**；当前平台可运行的最强 reduced-round 密钥恢复仍是 **5/10 轮 retracing boomerang（ACC）**（实验 #134/#135）。
 
+## 6b. 第四阶段：结构性区分器与密钥编排桥接搜索（2026-12-17 追加，实验 #138/#139）
+
+新增模块 `src/symagent/analysis/aes_structure_search.py`，并接入 method-transfer 探针 `structure_search`：
+
+### 6b.1 Impossible differential 结构
+
+- 字节级截断传播模型：单活跃字节输入 → 第 1 轮后仅 1 列活跃（4 字节）→ 第 2 轮后全部 16 字节活跃（[4,16]）。
+- 结合 Biham–Keller 4 轮 impossible differential：若密文侧某个 shifted-column 对角集合（`SR(Col(c))`，平台列出四组 `{0,7,10,13}`, `{1,4,11,14}`, `{2,5,8,15}`, `{3,6,9,12}`）差分为零，则与中间全活跃状态矛盾。
+- 实际 4 轮 AES 随机单字节差分对测试（实验 #138 快速配置 16 对，默认探针 64 对）：`zero_diagonal_hits=0`，与结构模型一致。
+- 边界：这是 4 轮不可能差分结构验证；截断 impossible differential 在独立轮密钥模型下上界为 4 轮，公开 5 轮 ID 攻击已需约 2^29.5 数据 / 2^31 时间，不能推到 10 轮。
+
+### 6b.2 密钥编排线性/仿射桥接搜索
+
+- 收集 1410 组随机主密钥的全部 11 个 AES-128 轮密钥（11×16×8 = **1408 bit**），计算 GF(2) 线性秩与仿射秩：
+  - `linear_rank = 448`
+  - `affine_rank = 449`
+  - `linear_relations_count = 960 = 1408 - 448`
+- 解释：AES-128 密钥编排中，轮密钥比特的线性张成空间维数正好是 `K0 128 bit + 10 轮 × 32 bit SubWord 临时字 = 448 bit`；其余轮密钥字都是这些字的 XOR 组合（例如 `w5 = w1 xor w4`），因此存在 960 个已知的线性字异或关系。秩正好等于 448/449，说明**没有额外的隐藏全局线性/仿射桥接关系**；字节依赖仍是每个轮密钥字节依赖 5–7 个主密钥字节。
+- 边界：这排除了“未发现的全局线性/仿射 key-schedule bridge”，但不排除非线性 S-box 桥接、差分/多集或 biclique 结构；不是密钥恢复，也不能推到 10 轮。
+
+### 6b.3 记录
+
+- 实验 **#138** `aes-method-transfer-20261217t131035`（快速配置，8 个探针，约 3.5s，completed/verified）
+- 重放 **#139** `aes-method-transfer-20261217t131044`；`reproduction_check` 通过
+- `contract-check 138 --record` **pass**（证据 #133）
+- `memory-sync` 后 139 条 active memory
+- 结论：结构区分器与密钥编排桥接搜索均未发现通往 10 轮黑盒 AES-128 的可用路径；完整 10 轮黑盒 AES-128 仍未破解。
+
 ## 7. 追加文献观察（2026-08，ePrint 2026/1759）
 
 检索到 *Revisiting the Transferability of Chosen- to Known-plaintext Attacks and Applications to Round-reduced AES*（ePrint 2026/1759）。该方向研究如何把 chosen-plaintext 攻击迁移到 known-plaintext 模型，报告了 7 轮 AES-128 的 DS-MITM 等结果（约 2^125 时间 / 2^124 数据量级），但仍未威胁完整 10 轮 AES，也不是本平台可直接本地复现的实用攻击。该文献可作为后续“CP→KP 迁移”理论研究的方向，不改变本轮负结果。

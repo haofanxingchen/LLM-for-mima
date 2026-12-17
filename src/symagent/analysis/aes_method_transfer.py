@@ -1017,6 +1017,13 @@ def transfer_matrix() -> List[Dict[str, Any]]:
             "max_rounds_observed": "6-round extension requires full 2^128 final-round key guess; wide-trail single-trail retracing bounds 2^162-2^312 for 6-10 rounds",
             "outcome": "no practical 6-round or 10-round extension",
         },
+        {
+            "method": "structural distinguisher + key-schedule bridge search",
+            "source_domain": "impossible differential / key-schedule linear algebra",
+            "aes_probe": "structure_search",
+            "max_rounds_observed": "4-round impossible differential structure verified; round-key linear rank 448 = known 128+10x32 schedule span (960 word-XOR identities); no extra hidden linear/affine bridge",
+            "outcome": "structural barriers confirmed; no 10-round key recovery",
+        },
     ]
 
 
@@ -1130,6 +1137,19 @@ def verify_transfer_lab(result: Dict[str, Any]) -> Dict[str, Any]:
                 for row in dep.get("boundary_table") or []
             )
         )
+        struct = probes.get("structure_search") or {}
+        imp = struct.get("impossible_differential") or {}
+        ks = struct.get("key_schedule_bridge") or {}
+        checks["structure_search_audit"] = bool(
+            struct.get("verified") is True
+            and imp.get("verified") is True
+            and imp.get("zero_diagonal_hits") == 0
+            and ks.get("verified") is True
+            and ks.get("linear_rank") == 448
+            and ks.get("affine_rank") == 449
+            and ks.get("linear_relations_count") == 960
+            and ks.get("extra_hidden_linear_bridge_found") is False
+        )
         ext = probes.get("round_extension") or {}
         checks["round_extension_audit"] = bool(
             ext.get("verified") is True
@@ -1202,7 +1222,7 @@ def run_transfer_lab(
     if int(rounds) != FULL_ROUNDS:
         raise ValueError("method-transfer lab targets full 10-round AES-128 only")
     t0 = time.time()
-    from . import aes_round_extension
+    from . import aes_round_extension, aes_structure_search
     probes = {
         "cube_attack": cube_attack_probe(
             cubes_8=cube_dim8, cubes_12=cube_dim12,
@@ -1214,6 +1234,9 @@ def run_transfer_lab(
         "dependency_mitm": dependency_mitm_probe(),
         "wide_trail_bounds": wide_trail_bounds_probe(),
         "round_extension": aes_round_extension.round_extension_probe(seed=seed),
+        "structure_search": aes_structure_search.structure_search_probe(
+            trials=16, samples=1410, seed=seed,
+        ),
         "sat_bounded": sat_bounded_probe(
             rounds_list=sat_rounds, timeout_seconds=sat_timeout,
             unknown_bits_list=sat_partial_tests,
@@ -1329,6 +1352,16 @@ def to_markdown(result: Dict[str, Any]) -> str:
         for e in sat.get("entries") or []
     )
     lines.append(f"- SAT 限时：{sat_summary}")
+    struct = probes.get("structure_search") or {}
+    imp = struct.get("impossible_differential") or {}
+    ks = struct.get("key_schedule_bridge") or {}
+    lines.append(
+        f"- 结构区分器/密钥编排桥接：4 轮 impossible differential zero hits={imp.get('zero_diagonal_hits')}/"
+        f"{imp.get('pairs_tested_4_round')}；round-key linear rank={ks.get('linear_rank')}/"
+        f"{ks.get('round_key_bits')}，affine rank={ks.get('affine_rank')}，"
+        f"linear relations={ks.get('linear_relations_count')}（匹配已知 128+10x32 调度结构），"
+        f"extra hidden linear bridge={ks.get('extra_hidden_linear_bridge_found')}"
+    )
     ext = probes.get("round_extension") or {}
     kd = ext.get("known_final_key_demo") or {}
     lines.append(

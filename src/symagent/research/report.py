@@ -512,6 +512,21 @@ def aes_method_transfer_markdown(experiment: Dict[str, Any], result: Dict[str, A
                      f"beats_bruteforce={row.get('beats_bruteforce_2_128')}")
     lines.append(f"- 边界：{wide.get('boundary')}")
     lines.append("")
+    struct = probes.get("structure_search") or {}
+    imp = struct.get("impossible_differential") or {}
+    ks = struct.get("key_schedule_bridge") or {}
+    lines.append("### 4.4d 结构区分器与密钥编排桥接搜索")
+    lines.append("")
+    lines.append(f"- 4 轮 impossible differential：forward active counts={imp.get('forward_active_counts')}，"
+                 f"试测对={imp.get('pairs_tested_4_round')}，zero diagonal hits={imp.get('zero_diagonal_hits')}，"
+                 f"verified={imp.get('verified')}")
+    lines.append(f"- 密钥编排桥接：samples={ks.get('samples')}，round_key_bits={ks.get('round_key_bits')}，"
+                 f"linear_rank={ks.get('linear_rank')}，affine_rank={ks.get('affine_rank')}，"
+                 f"linear_relations={ks.get('linear_relations_count')}，"
+                 f"expected_rank={ks.get('expected_schedule_linear_rank')}，"
+                 f"extra_hidden_linear_bridge={ks.get('extra_hidden_linear_bridge_found')}")
+    lines.append(f"- 边界：{ks.get('boundary')}")
+    lines.append("")
     ext = probes.get("round_extension") or {}
     kd = ext.get("known_final_key_demo") or {}
     lines.append("### 4.4c 6–10 轮扩展 / 末轮剥离审计（从 5 轮 retracing 向上推进）")
