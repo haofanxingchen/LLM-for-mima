@@ -2,3 +2,4 @@
 datasette>=0.65
 sqlite-utils>=3.36
 torch>=2.0
+pypdf>=7.3

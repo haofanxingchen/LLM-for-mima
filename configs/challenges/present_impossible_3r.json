@@ -1,0 +1,16 @@
+{
+  "challenge_id": "present_impossible_3r",
+  "title": "Find an impossible differential pair for 3-round PRESENT",
+  "specification_markdown": "Using the platform impossible-differential prover, find nonzero input and output 64-bit differences such that no differential characteristic connects them through 3 rounds of PRESENT. Return {\"input_diff\":\"16hex\",\"output_diff\":\"16hex\"}.",
+  "oracle_script": "oracles/present_impossible.py",
+  "oracle_sha256": "402b1c8ccd7d484ffb87942f42eab542d4f0cacea6939cb5553162386085dd24",
+  "oracle_parameters": {
+    "cipher": "present",
+    "rounds": 3
+  },
+  "require_independent_review": true,
+  "witness_schema": {
+    "input_diff": "string",
+    "output_diff": "string"
+  }
+}

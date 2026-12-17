@@ -16,11 +16,14 @@ from ..db import jdump, jload, query, query_one, utcnow
 
 
 def create(conn: sqlite3.Connection, goal: str, provider: Optional[str] = None,
-           model: Optional[str] = None) -> int:
+           model: Optional[str] = None, role: str = "researcher",
+           isolation_mode: str = "standard", worker_name: Optional[str] = None,
+           workspace: Optional[str] = None) -> int:
     cur = conn.execute(
-        "INSERT INTO agent_sessions (goal,status,provider,model,created_at,updated_at) "
-        "VALUES (?,?,?,?,?,?)",
-        (str(goal), "running", provider, model, utcnow(), utcnow()),
+        "INSERT INTO agent_sessions (goal,status,provider,model,role,isolation_mode,worker_name,workspace,created_at,updated_at) "
+        "VALUES (?,?,?,?,?,?,?,?,?,?)",
+        (str(goal), "running", provider, model, role, isolation_mode, worker_name, workspace,
+         utcnow(), utcnow()),
     )
     conn.commit()
     return int(cur.lastrowid)
@@ -109,8 +112,8 @@ def messages(conn: sqlite3.Connection, session_id: Any) -> List[Dict[str, Any]]:
 def list_sessions(conn: sqlite3.Connection, limit: int = 30,
                   status: Optional[str] = None) -> List[Dict[str, Any]]:
     sql = (
-        "SELECT id,goal,status,provider,model,summary,tokens,tool_calls,"
-        "created_at,updated_at,finished_at FROM agent_sessions"
+        "SELECT id,goal,status,provider,model,role,isolation_mode,worker_name,workspace,"
+        "summary,tokens,tool_calls,created_at,updated_at,finished_at FROM agent_sessions"
     )
     params: list = []
     if status:

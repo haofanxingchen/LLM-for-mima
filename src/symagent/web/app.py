@@ -807,6 +807,140 @@ def create_app() -> Flask:
     def health():
         return jsonify({"ok": True, "platform": cfg["platform"]["name"]})
 
+    @app.route("/api/live-memory")
+    def api_live_memory():
+        from .. import live_memory
+        from ..config import WORKSPACE_DIR
+        workspace = request.args.get("workspace") or str(WORKSPACE_DIR)
+        isolation = request.args.get("isolation") or "standard"
+        return jsonify({
+            "status": live_memory.memory_status(workspace),
+            "injection": live_memory.memory_injection(workspace, isolation_mode=isolation),
+        })
+
+    @app.route("/api/library/documents")
+    def api_library_documents():
+        from .. import library as pdf_library
+        return jsonify({"documents": pdf_library.list_documents(
+            get_db(), topic=request.args.get("topic") or None,
+            limit=int(request.args.get("limit", 100)),
+        )})
+
+    @app.route("/api/library/search")
+    def api_library_search():
+        from .. import library as pdf_library
+        q = request.args.get("q", "").strip()
+        if not q:
+            return jsonify({"error": "missing q"}), 400
+        doc_id = request.args.get("doc_id")
+        return jsonify({"hits": pdf_library.search_pages(
+            get_db(), q, doc_id=int(doc_id) if doc_id else None,
+            limit=int(request.args.get("limit", 20)),
+            approved_only=request.args.get("approved_only") in ("1", "true", "yes"),
+        )})
+
+    @app.route("/api/library/read")
+    def api_library_read():
+        from .. import library as pdf_library
+        doc_id = request.args.get("doc_id")
+        if not doc_id:
+            return jsonify({"error": "missing doc_id"}), 400
+        return jsonify(pdf_library.read_pages(
+            get_db(), int(doc_id),
+            page_start=int(request.args.get("page_start", 1)),
+            page_end=int(request.args["page_end"]) if request.args.get("page_end") else None,
+            max_chars=int(request.args.get("max_chars", 12000)),
+        ))
+
+    @app.route("/api/knowledge-cards")
+    def api_knowledge_cards():
+        from .. import library as pdf_library
+        return jsonify({"cards": pdf_library.list_cards(
+            get_db(), status=request.args.get("status") or None,
+            topic=request.args.get("topic") or None,
+            limit=int(request.args.get("limit", 50)),
+        )})
+
+    @app.route("/api/library/cards/review", methods=["POST"])
+    def api_review_card():
+        from .. import library as pdf_library
+        body = request.get_json(silent=True) or {}
+        try:
+            result = pdf_library.review_card(
+                get_db(), str(body.get("card_key") or ""), str(body.get("decision") or ""),
+                reviewer=str(body.get("reviewer") or "web"), note=str(body.get("note") or ""),
+            )
+        except ValueError as exc:
+            return jsonify({"ok": False, "error": str(exc)}), 400
+        return jsonify(result), (200 if result.get("ok") else 404)
+
+    @app.route("/api/challenges")
+    def api_challenges():
+        from .. import oracle as oracle_lib
+        rows = []
+        for item in oracle_lib.list_challenges():
+            status = oracle_lib.challenge_status(item)
+            rows.append({
+                "challenge_id": item.get("challenge_id"),
+                "title": item.get("title"),
+                "specification_markdown": item.get("specification_markdown"),
+                "require_independent_review": bool(item.get("require_independent_review", False)),
+                "oracle_valid": status["ok"],
+            })
+        return jsonify({"challenges": rows})
+
+    @app.route("/api/challenges/verify", methods=["POST"])
+    def api_challenge_verify():
+        from .. import oracle as oracle_lib
+        body = request.get_json(silent=True) or {}
+        return jsonify(oracle_lib.verify_oracle(
+            get_db(), str(body.get("challenge_id") or ""), body.get("witness") or {},
+            author=str(body.get("author") or "web"),
+        ))
+
+    @app.route("/api/challenges/review", methods=["POST"])
+    def api_challenge_review():
+        from .. import oracle as oracle_lib
+        body = request.get_json(silent=True) or {}
+        return jsonify(oracle_lib.submit_review(
+            get_db(), str(body.get("challenge_id") or ""), body.get("witness") or {},
+            str(body.get("reasoning") or ""), reviewer=str(body.get("reviewer") or "web"),
+        ))
+
+    @app.route("/api/challenges/gate")
+    def api_challenge_gate():
+        from .. import oracle as oracle_lib
+        cid = request.args.get("challenge_id") or ""
+        return jsonify(oracle_lib.gate_status(get_db(), cid))
+
+    @app.route("/api/compute-jobs")
+    def api_compute_jobs():
+        from ..agent.tools import get_compute_manager
+        manager = get_compute_manager()
+        return jsonify({"jobs": manager.list(
+            get_db(), limit=int(request.args.get("limit", 20)),
+            status=request.args.get("status") or None,
+        )})
+
+    @app.route("/api/compute-jobs/submit", methods=["POST"])
+    def api_compute_submit():
+        from ..agent.tools import get_compute_manager
+        body = request.get_json(silent=True) or {}
+        try:
+            job = get_compute_manager().submit(
+                get_db(), str(body.get("code") or ""),
+                timeout_seconds=float(body.get("timeout_seconds", 120)),
+                requested_by="web",
+            )
+        except ValueError as exc:
+            return jsonify({"ok": False, "error": str(exc)}), 400
+        return jsonify({"ok": True, "job": job})
+
+    @app.route("/api/compute-jobs/<int:job_id>/cancel", methods=["POST"])
+    def api_compute_cancel(job_id: int):
+        from ..agent.tools import get_compute_manager
+        return jsonify(get_compute_manager().cancel(get_db(), job_id))
+
     return app
 
 

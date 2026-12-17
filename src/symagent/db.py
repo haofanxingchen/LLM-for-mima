@@ -352,6 +352,138 @@ CREATE TABLE IF NOT EXISTS game_sessions (
 CREATE INDEX IF NOT EXISTS idx_game_status ON game_sessions(status, created_at);
 CREATE INDEX IF NOT EXISTS idx_agent_sessions_status ON agent_sessions(status, created_at);
 
+-- Durable asynchronous compute jobs (sandboxed Python/SAT-like raw code).
+CREATE TABLE IF NOT EXISTS compute_jobs (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    kind TEXT NOT NULL DEFAULT 'python',
+    code TEXT NOT NULL,
+    status TEXT NOT NULL DEFAULT 'queued',
+    timeout_seconds REAL NOT NULL DEFAULT 120,
+    requested_by TEXT,
+    session_id INTEGER,
+    workspace TEXT,
+    pid INTEGER,
+    stdout TEXT,
+    stderr TEXT,
+    returncode INTEGER,
+    timed_out INTEGER DEFAULT 0,
+    error TEXT,
+    result_json TEXT,
+    created_at TEXT DEFAULT CURRENT_TIMESTAMP,
+    started_at TEXT,
+    finished_at TEXT
+);
+CREATE INDEX IF NOT EXISTS idx_compute_jobs_status ON compute_jobs(status, id);
+
+-- Full-text PDF library: document metadata, extracted pages, and approved
+-- knowledge cards with revision history (page-level retrieval).
+CREATE TABLE IF NOT EXISTS pdf_documents (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    sha256 TEXT UNIQUE NOT NULL,
+    filename TEXT,
+    title TEXT,
+    authors TEXT,
+    topic TEXT,
+    year INTEGER,
+    page_count INTEGER DEFAULT 0,
+    storage_path TEXT,
+    created_at TEXT DEFAULT CURRENT_TIMESTAMP
+);
+CREATE TABLE IF NOT EXISTS pdf_pages (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    doc_id INTEGER NOT NULL,
+    page_no INTEGER NOT NULL,
+    text TEXT,
+    UNIQUE(doc_id, page_no),
+    FOREIGN KEY(doc_id) REFERENCES pdf_documents(id) ON DELETE CASCADE
+);
+CREATE TABLE IF NOT EXISTS knowledge_cards (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    card_key TEXT UNIQUE NOT NULL,
+    doc_id INTEGER,
+    paper_slug TEXT,
+    title TEXT NOT NULL,
+    body TEXT NOT NULL,
+    pages TEXT,
+    topic TEXT,
+    status TEXT NOT NULL DEFAULT 'pending',
+    version INTEGER NOT NULL DEFAULT 1,
+    reviewer TEXT,
+    review_note TEXT,
+    digest TEXT,
+    created_at TEXT DEFAULT CURRENT_TIMESTAMP,
+    updated_at TEXT DEFAULT CURRENT_TIMESTAMP
+);
+CREATE TABLE IF NOT EXISTS knowledge_card_revisions (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    card_key TEXT NOT NULL,
+    version INTEGER NOT NULL,
+    title TEXT,
+    body TEXT,
+    pages TEXT,
+    status TEXT,
+    reviewer TEXT,
+    review_note TEXT,
+    digest TEXT,
+    created_at TEXT DEFAULT CURRENT_TIMESTAMP,
+    UNIQUE(card_key, version)
+);
+
+-- Pinned-oracle receipts and independent review gate for fixed challenges.
+CREATE TABLE IF NOT EXISTS oracle_receipts (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    challenge_id TEXT NOT NULL,
+    session_id INTEGER,
+    author TEXT,
+    witness_json TEXT NOT NULL,
+    witness_hash TEXT NOT NULL,
+    oracle_sha256 TEXT,
+    status TEXT NOT NULL,
+    result_json TEXT,
+    receipt_hash TEXT NOT NULL,
+    created_at TEXT DEFAULT CURRENT_TIMESTAMP
+);
+CREATE TABLE IF NOT EXISTS independent_reviews (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    challenge_id TEXT NOT NULL,
+    session_id INTEGER,
+    reviewer TEXT,
+    witness_json TEXT,
+    witness_hash TEXT,
+    status TEXT NOT NULL,
+    reasoning TEXT,
+    created_at TEXT DEFAULT CURRENT_TIMESTAMP
+);
+CREATE INDEX IF NOT EXISTS idx_oracle_receipts_challenge ON oracle_receipts(challenge_id, id);
+CREATE INDEX IF NOT EXISTS idx_independent_reviews_challenge ON independent_reviews(challenge_id, id);
+
+-- Agent session checkpoints (bounded; latest 64 retained per session).
+CREATE TABLE IF NOT EXISTS agent_checkpoints (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    session_id INTEGER NOT NULL,
+    kind TEXT DEFAULT 'auto',
+    status TEXT,
+    state_json TEXT,
+    message_count INTEGER,
+    tokens INTEGER,
+    tool_calls INTEGER,
+    digest TEXT,
+    created_at TEXT DEFAULT CURRENT_TIMESTAMP
+);
+CREATE INDEX IF NOT EXISTS idx_agent_checkpoints_session ON agent_checkpoints(session_id, id);
+
+-- Multi-agent shared board (role-isolated workers post/read updates here).
+CREATE TABLE IF NOT EXISTS agent_board (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    session_id INTEGER,
+    author TEXT,
+    role TEXT,
+    kind TEXT DEFAULT 'update',
+    body TEXT NOT NULL,
+    created_at TEXT DEFAULT CURRENT_TIMESTAMP
+);
+CREATE INDEX IF NOT EXISTS idx_agent_board_session ON agent_board(session_id, id);
+
 -- Unified full-text index.  trigram tokenizer supports substring search and CJK
 -- (for queries of at least 3 characters); short queries fall back to LIKE.
 CREATE VIRTUAL TABLE IF NOT EXISTS search_docs USING fts5(
@@ -412,6 +544,16 @@ def _migrate(conn: sqlite3.Connection) -> None:
     ):
         if name not in game_columns:
             conn.execute(f"ALTER TABLE game_sessions ADD COLUMN {name} {ddl}")
+    agent_columns = {row[1] for row in conn.execute("PRAGMA table_info(agent_sessions)")}
+    for name, ddl in (
+        ("role", "TEXT DEFAULT 'researcher'"),
+        ("isolation_mode", "TEXT DEFAULT 'standard'"),
+        ("worker_name", "TEXT"),
+        ("workspace", "TEXT"),
+        ("memory_hashes", "TEXT"),
+    ):
+        if name not in agent_columns:
+            conn.execute(f"ALTER TABLE agent_sessions ADD COLUMN {name} {ddl}")
     conn.commit()
 
 

@@ -3,10 +3,11 @@ from __future__ import annotations
 import json
 import sqlite3
 import time
+from pathlib import Path
 from typing import Any, Dict, List, Optional
 
-from .. import usage
-from ..config import load_config
+from .. import checkpoints, live_memory, roles, usage
+from ..config import WORKSPACE_DIR, load_config
 from ..db import jdump
 from ..research import pipeline
 from . import sessions
@@ -92,23 +93,61 @@ def run_agent(conn: sqlite3.Connection, goal: str, max_tool_rounds: int = 12,
               system_prompt: Optional[str] = None,
               initial_message: Optional[str] = None,
               tools: Optional[List[Dict[str, Any]]] = None,
-              session_id: Optional[int] = None) -> Dict[str, Any]:
+              session_id: Optional[int] = None,
+              role: str = "researcher", isolation_mode: Optional[str] = None,
+              worker_name: Optional[str] = None,
+              workspace: Optional[str] = None,
+              inject_live_memory: bool = True) -> Dict[str, Any]:
     cfg = load_config()
     llm_cfg = cfg["llm"]
     client = LLMClient(
         base_url=llm_cfg.get("base_url", ""),
         api_key=llm_cfg.get("api_key", ""),
         model=llm_cfg.get("model", ""),
+        timeout=int(llm_cfg.get("timeout", 120)),
+        max_retries=int(llm_cfg.get("max_retries", 3)),
+        backoff_base=float(llm_cfg.get("backoff_base", 1.0)),
     )
-    ctx = ToolContext(conn=conn)
-    tool_schemas = TOOL_SCHEMAS if tools is None else tools
-
+    existing: Optional[Dict[str, Any]] = None
     if session_id is not None:
         existing = sessions.get(conn, session_id)
         if not existing:
             raise ValueError(f"agent session not found: {session_id}")
+        role = role if role != "researcher" else str(existing.get("role") or "researcher")
+        isolation_mode = isolation_mode or str(existing.get("isolation_mode") or "standard")
+        worker_name = worker_name or existing.get("worker_name")
+        workspace = workspace or existing.get("workspace")
+    policy = roles.role_policy(role, isolation_mode)
+    role = policy["role"]
+    iso = policy["isolation_mode"]
+    ws = Path(workspace).resolve() if workspace else WORKSPACE_DIR
+    ws.mkdir(parents=True, exist_ok=True)
+    ctx = ToolContext(conn=conn, workspace=ws, role=role, isolation_mode=iso,
+                      worker_name=worker_name, session_id=session_id)
+    tool_schemas = TOOL_SCHEMAS if tools is None else tools
+    tool_schemas = roles.filter_tool_schemas(tool_schemas, role, iso)
+    effective_system = system_prompt or SYSTEM_PROMPT
+    prev_memory_hashes = None
+    if existing is not None:
+        raw_hashes = existing.get("memory_hashes")
+        if raw_hashes:
+            try:
+                import json as _json
+                prev_memory_hashes = _json.loads(raw_hashes)
+            except Exception:
+                prev_memory_hashes = None
+    if inject_live_memory:
+        live_memory.init_memory(ws)
+        memory_pack = live_memory.memory_injection(
+            ws, isolation_mode=iso, prev_hashes=prev_memory_hashes,
+        )
+        if memory_pack.get("content"):
+            effective_system += "\n\n" + memory_pack["content"]
+    effective_system += roles.prompt_suffix(role, iso, worker_name)
+
+    if existing is not None:
         messages: List[Dict[str, Any]] = existing.get("messages") or [
-            {"role": "system", "content": system_prompt or SYSTEM_PROMPT},
+            {"role": "system", "content": effective_system},
         ]
         messages.append({"role": "user", "content": goal})
         base_tokens = int(existing.get("tokens") or 0)
@@ -116,15 +155,27 @@ def run_agent(conn: sqlite3.Connection, goal: str, max_tool_rounds: int = 12,
         sessions.save(conn, int(session_id), messages, base_tokens, base_tools, "running")
     else:
         messages = [
-            {"role": "system", "content": system_prompt or SYSTEM_PROMPT},
+            {"role": "system", "content": effective_system},
             {"role": "user", "content": initial_message or goal},
         ]
         session_id = sessions.create(
-            conn, goal, provider=llm_cfg.get("provider"), model=llm_cfg.get("model")
+            conn, goal, provider=llm_cfg.get("provider"), model=llm_cfg.get("model"),
+            role=role, isolation_mode=iso, worker_name=worker_name, workspace=str(ws),
         )
+        ctx.session_id = int(session_id)
         base_tokens = 0
         base_tools = 0
         sessions.save(conn, session_id, messages, 0, 0, "running")
+    if inject_live_memory:
+        try:
+            import json as _json
+            conn.execute(
+                "UPDATE agent_sessions SET memory_hashes=? WHERE id=?",
+                (_json.dumps(memory_pack.get("hashes") or {}, ensure_ascii=False), int(session_id)),
+            )
+            conn.commit()
+        except Exception:
+            pass
 
     def persist(status: str = "running", summary: Optional[str] = None,
                 finish: bool = False) -> None:
@@ -132,6 +183,11 @@ def run_agent(conn: sqlite3.Connection, goal: str, max_tool_rounds: int = 12,
             conn, int(session_id), messages, base_tokens + tokens_used,
             base_tools + tool_calls_used, status, summary, finish,
         )
+        if status in ("completed", "budget_exceeded", "llm_error", "max_rounds"):
+            try:
+                checkpoints.save_checkpoint(conn, int(session_id), kind="auto", status=status)
+            except Exception:
+                pass
 
     _log(conn, "agent", f"收到研究目标：{goal}")
     started = time.monotonic()
@@ -185,7 +241,10 @@ def run_agent(conn: sqlite3.Connection, goal: str, max_tool_rounds: int = 12,
             except json.JSONDecodeError:
                 args = {}
             _log(conn, "tool_call", f"{name}({raw_args})")
-            result = execute_tool(name, args, ctx)
+            try:
+                result = execute_tool(name, args, ctx)
+            except Exception as exc:
+                result = {"ok": False, "result": {"error": f"{type(exc).__name__}: {exc}"}}
             tool_calls_used += 1
             payload = json.dumps(result, ensure_ascii=False)
             _log(conn, "tool_result", f"{name} -> {payload[:1500]}")

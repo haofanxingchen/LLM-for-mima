@@ -1,0 +1,35 @@
+{
+  "challenge_id": "sbox_compare_3bit",
+  "title": "Compare two 3-bit S-boxes by differential uniformity and absolute Walsh maximum",
+  "specification_markdown": "Compute D( max over a!=0,b of |{x: S(x)^S(x^a)=b}| ) and W( max over u,v!=0 of |sum_x (-1)^((u·x)^(v·S(x)))| ) for S-boxes A=[0,1,2,4,5,7,6,3] and B=[0,1,2,5,4,7,6,3]. Return {\"A\":{\"D\":int,\"W\":int},\"B\":{\"D\":int,\"W\":int},\"better\":\"A\"|\"B\"|\"none\"}, where better is the box strictly smaller on both D and W.",
+  "oracle_script": "oracles/sbox_compare.py",
+  "oracle_sha256": "51b9647db58715e8c9ec54c2bb28780c96a6baa6ef13cb9e0eb5c98135493ca9",
+  "oracle_parameters": {
+    "A": [
+      0,
+      1,
+      2,
+      4,
+      5,
+      7,
+      6,
+      3
+    ],
+    "B": [
+      0,
+      1,
+      2,
+      5,
+      4,
+      7,
+      6,
+      3
+    ]
+  },
+  "require_independent_review": true,
+  "witness_schema": {
+    "A": "object",
+    "B": "object",
+    "better": "string"
+  }
+}

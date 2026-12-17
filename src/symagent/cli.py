@@ -2441,6 +2441,179 @@ def cmd_verify(args: argparse.Namespace) -> int:
     return 0 if result["ok"] else 1
 
 
+def _cli_json_arg(value: Optional[str], path: Optional[str] = None):
+    if path:
+        return json.loads(Path(path).read_text(encoding="utf-8"))
+    if value:
+        return json.loads(value)
+    return {}
+
+
+def cmd_live_memory(args: argparse.Namespace) -> int:
+    from . import live_memory
+    from .config import WORKSPACE_DIR
+
+    ws = Path(args.workspace).resolve() if args.workspace else WORKSPACE_DIR
+    if args.action == "init":
+        result = live_memory.init_memory(ws)
+    elif args.action == "status":
+        result = live_memory.memory_status(ws)
+    elif args.action == "show":
+        if not args.name:
+            result = live_memory.memory_injection(ws, isolation_mode=args.isolation)
+        else:
+            result = live_memory.read_memory(ws, args.name, isolation_mode=args.isolation)
+    elif args.action == "write":
+        if not args.name or args.content is None:
+            raise SystemExit("--name and --content are required for write")
+        try:
+            result = live_memory.write_memory(
+                ws, args.name, args.content, mode=args.mode,
+                isolation_mode=args.isolation, archive_overflow=bool(args.archive_overflow),
+            )
+        except Exception as exc:
+            result = {"ok": False, "error": str(exc)}
+    else:
+        raise SystemExit(f"unknown live-memory action: {args.action}")
+    print(json.dumps(result, ensure_ascii=False, indent=2))
+    return 0 if result.get("ok") else 2
+
+
+def cmd_compute_job(args: argparse.Namespace) -> int:
+    from .async_compute import AsyncComputeManager, recover_stale_jobs
+
+    conn = _conn()
+    manager = AsyncComputeManager(max_workers=2)
+    try:
+        if args.action == "submit":
+            code = args.code or ""
+            if args.file:
+                code = Path(args.file).read_text(encoding="utf-8")
+            if not code.strip():
+                raise SystemExit("--code or --file is required")
+            job = manager.submit(
+                conn, code, timeout_seconds=args.timeout,
+                requested_by="cli", workspace=args.workspace,
+            )
+            if args.wait:
+                job = manager.wait(conn, int(job["id"]), timeout=args.timeout + 5)
+            result = {"ok": True, "job": job}
+        elif args.action == "list":
+            result = {"ok": True, "jobs": manager.list(conn, limit=args.limit, status=args.status)}
+        elif args.action == "get":
+            job = manager.get(conn, int(args.job))
+            result = {"ok": bool(job), "job": job}
+        elif args.action == "cancel":
+            result = manager.cancel(conn, int(args.job))
+        elif args.action == "recover":
+            result = {"ok": True, "recovered": recover_stale_jobs(conn)}
+        else:
+            raise SystemExit(f"unknown compute-job action: {args.action}")
+    finally:
+        manager.shutdown(wait=False)
+    print(json.dumps(result, ensure_ascii=False, indent=2))
+    return 0 if result.get("ok") else 2
+
+
+def cmd_library(args: argparse.Namespace) -> int:
+    from . import library
+
+    conn = _conn()
+    if args.action == "add":
+        result = library.ingest_pdf(
+            conn, args.path, title=args.title, authors=args.authors,
+            topic=args.topic, year=args.year,
+        )
+    elif args.action == "list":
+        result = {"ok": True, "documents": library.list_documents(conn, topic=args.topic, limit=args.limit)}
+    elif args.action == "search":
+        result = {"ok": True, "hits": library.search_pages(
+            conn, args.query or "", doc_id=args.doc, limit=args.limit,
+            approved_only=bool(args.approved_only),
+        )}
+    elif args.action == "read":
+        result = library.read_pages(
+            conn, int(args.doc), page_start=args.page_start,
+            page_end=args.page_end, max_chars=args.max_chars,
+        )
+    elif args.action == "card-add":
+        pages = [int(x) for x in str(args.pages or "").replace(",", " ").split() if x.strip()]
+        result = library.add_card(
+            conn, args.card_key, args.title or "", args.body or "",
+            doc_id=args.doc, topic=args.topic, pages=pages,
+            status=args.status or "pending",
+        )
+    elif args.action == "card-list":
+        result = {"ok": True, "cards": library.list_cards(
+            conn, status=args.status, topic=args.topic, limit=args.limit,
+        )}
+    elif args.action == "card-show":
+        card = library.get_card(conn, args.card_key)
+        result = {"ok": bool(card), "card": card}
+    elif args.action == "card-review":
+        result = library.review_card(
+            conn, args.card_key, args.status or "", reviewer=args.reviewer or "human",
+            note=args.note or "",
+        )
+    else:
+        raise SystemExit(f"unknown library action: {args.action}")
+    print(json.dumps(result, ensure_ascii=False, indent=2))
+    return 0 if result.get("ok") else 2
+
+
+def cmd_challenge(args: argparse.Namespace) -> int:
+    from . import oracle
+
+    conn = _conn()
+    if args.action == "list":
+        rows = []
+        for item in oracle.list_challenges():
+            status = oracle.challenge_status(item)
+            rows.append({**{k: v for k, v in item.items() if not k.startswith("_")},
+                         "oracle_valid": status["ok"]})
+        result = {"ok": True, "challenges": rows}
+    elif args.action == "verify":
+        witness = _cli_json_arg(args.witness, args.witness_file)
+        result = oracle.verify_oracle(conn, args.challenge_id, witness, author="cli")
+    elif args.action == "review":
+        witness = _cli_json_arg(args.witness, args.witness_file)
+        result = oracle.submit_review(
+            conn, args.challenge_id, witness, args.reasoning or "",
+            reviewer=args.reviewer or "blind",
+        )
+    elif args.action == "gate":
+        result = oracle.gate_status(conn, args.challenge_id)
+    elif args.action == "archive":
+        result = oracle.archive_report(conn, args.challenge_id, args.out)
+    else:
+        raise SystemExit(f"unknown challenge action: {args.action}")
+    print(json.dumps(result, ensure_ascii=False, indent=2))
+    return 0 if result.get("ok") else 2
+
+
+def cmd_checkpoint(args: argparse.Namespace) -> int:
+    from . import checkpoints as checkpoints_lib
+
+    conn = _conn()
+    if args.action == "save":
+        result = checkpoints_lib.save_checkpoint(
+            conn, int(args.session), kind=args.kind or "manual", status=args.status,
+        )
+    elif args.action == "list":
+        result = {"ok": True, "checkpoints": checkpoints_lib.list_checkpoints(
+            conn, session_id=args.session, limit=args.limit,
+        )}
+    elif args.action == "get":
+        cp = checkpoints_lib.get_checkpoint(conn, int(args.checkpoint))
+        result = {"ok": bool(cp), "checkpoint": cp}
+    elif args.action == "restore":
+        result = checkpoints_lib.restore_checkpoint(conn, int(args.checkpoint))
+    else:
+        raise SystemExit(f"unknown checkpoint action: {args.action}")
+    print(json.dumps(result, ensure_ascii=False, indent=2))
+    return 0 if result.get("ok") else 2
+
+
 def cmd_llm(args: argparse.Namespace) -> int:
     cfg = load_config()
     llm = cfg.get("llm", {})
@@ -2451,6 +2624,8 @@ def cmd_llm(args: argparse.Namespace) -> int:
         "api_key_env": llm.get("api_key_env"),
         "key_present": bool(llm.get("api_key")),
     }
+    from .config import provider_diagnostics
+    info["diagnostics"] = provider_diagnostics(llm)
     print(json.dumps(info, ensure_ascii=False, indent=2))
     if not args.test:
         return 0
@@ -2486,6 +2661,11 @@ def cmd_agent(args: argparse.Namespace) -> int:
             max_tokens=args.max_tokens,
             max_seconds=args.max_seconds,
             session_id=args.session,
+            role=getattr(args, "role", "researcher"),
+            isolation_mode=getattr(args, "isolation", None),
+            worker_name=getattr(args, "worker_name", None),
+            workspace=getattr(args, "workspace", None),
+            inject_live_memory=not bool(getattr(args, "no_live_memory", False)),
         )
     else:
         if not args.offline:
@@ -3510,6 +3690,7 @@ def build_parser() -> argparse.ArgumentParser:
 
     lm = sub.add_parser("llm", help="查看当前 LLM 提供商/模型，并可做连通性测试")
     lm.add_argument("--test", action="store_true", help="发一条最小 chat 请求验证 key/model")
+    lm.add_argument("--diagnose", action="store_true", help="输出脱敏 provider 诊断信息")
     lm.set_defaults(func=cmd_llm)
 
     a = sub.add_parser("agent", help="运行工具调用型研究智能体")
@@ -3521,6 +3702,11 @@ def build_parser() -> argparse.ArgumentParser:
     a.add_argument("--offline", action="store_true")
     a.add_argument("--autonomous", action="store_true", help="使用内置自主研究目标")
     a.add_argument("--session", type=int, default=None, help="恢复已有 agent session id")
+    a.add_argument("--role", default="researcher", choices=["lead", "coordinator", "researcher", "steward", "clean_room", "zero_import"])
+    a.add_argument("--isolation", default=None, choices=["standard", "clean_room", "zero_import"])
+    a.add_argument("--worker-name", default=None)
+    a.add_argument("--workspace", default=None)
+    a.add_argument("--no-live-memory", action="store_true")
     a.add_argument("--max-tool-rounds", type=int, default=12)
     a.add_argument("--max-tokens", type=int, default=0, help="token 预算；0 表示不限制")
     a.add_argument("--max-seconds", type=float, default=0.0, help="时间预算；0 表示不限制")
@@ -3563,6 +3749,69 @@ def build_parser() -> argparse.ArgumentParser:
     d.add_argument("--max-rounds", type=int, default=4)
     d.add_argument("--timeout", type=float, default=30.0)
     d.set_defaults(func=cmd_demo)
+
+    lm2 = sub.add_parser("live-memory", help="有界活记忆文件（PRIMITIVES/SYMBOLIC_CARDS/GRAVEYARD/ASSUMPTIONS/ACTIVE_LEDGER）")
+    lm2.add_argument("--action", choices=["init", "status", "show", "write"], default="status")
+    lm2.add_argument("--name", default=None)
+    lm2.add_argument("--content", default=None)
+    lm2.add_argument("--mode", choices=["replace", "append"], default="replace")
+    lm2.add_argument("--isolation", choices=["standard", "clean_room", "zero_import"], default="standard")
+    lm2.add_argument("--archive-overflow", action="store_true")
+    lm2.add_argument("--workspace", default=None)
+    lm2.set_defaults(func=cmd_live_memory)
+
+    cj = sub.add_parser("compute-job", help="异步沙箱计算作业：submit/list/get/cancel/recover")
+    cj.add_argument("--action", choices=["submit", "list", "get", "cancel", "recover"], default="list")
+    cj.add_argument("--code", default=None)
+    cj.add_argument("--file", default=None)
+    cj.add_argument("--timeout", type=float, default=120.0)
+    cj.add_argument("--wait", action="store_true")
+    cj.add_argument("--job", type=int, default=0)
+    cj.add_argument("--status", default=None)
+    cj.add_argument("--limit", type=int, default=20)
+    cj.add_argument("--workspace", default=None)
+    cj.set_defaults(func=cmd_compute_job)
+
+    lb = sub.add_parser("library", help="PDF 全文页级检索与知识卡审批（add/list/search/read/card-*）")
+    lb.add_argument("--action", choices=["add", "list", "search", "read", "card-add", "card-list", "card-show", "card-review"], default="list")
+    lb.add_argument("--path", default=None)
+    lb.add_argument("--title", default=None)
+    lb.add_argument("--authors", default=None)
+    lb.add_argument("--topic", default=None)
+    lb.add_argument("--year", type=int, default=None)
+    lb.add_argument("--doc", type=int, default=None)
+    lb.add_argument("--query", default=None)
+    lb.add_argument("--approved-only", action="store_true")
+    lb.add_argument("--page-start", type=int, default=1)
+    lb.add_argument("--page-end", type=int, default=None)
+    lb.add_argument("--max-chars", type=int, default=12000)
+    lb.add_argument("--card-key", default=None)
+    lb.add_argument("--body", default=None)
+    lb.add_argument("--pages", default="")
+    lb.add_argument("--status", default=None)
+    lb.add_argument("--reviewer", default="human")
+    lb.add_argument("--note", default="")
+    lb.add_argument("--limit", type=int, default=30)
+    lb.set_defaults(func=cmd_library)
+
+    ch = sub.add_parser("challenge", help="固定挑战 pinned oracle：list/verify/review/gate/archive")
+    ch.add_argument("--action", choices=["list", "verify", "review", "gate", "archive"], default="list")
+    ch.add_argument("--challenge-id", default=None)
+    ch.add_argument("--witness", default=None)
+    ch.add_argument("--witness-file", default=None)
+    ch.add_argument("--reasoning", default="")
+    ch.add_argument("--reviewer", default="blind")
+    ch.add_argument("--out", default=None)
+    ch.set_defaults(func=cmd_challenge)
+
+    cp = sub.add_parser("checkpoint", help="agent session 检查点：save/list/get/restore")
+    cp.add_argument("--action", choices=["save", "list", "get", "restore"], default="list")
+    cp.add_argument("--session", type=int, default=None)
+    cp.add_argument("--checkpoint", type=int, default=0)
+    cp.add_argument("--kind", default="manual")
+    cp.add_argument("--status", default=None)
+    cp.add_argument("--limit", type=int, default=20)
+    cp.set_defaults(func=cmd_checkpoint)
 
     return p
 

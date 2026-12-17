@@ -12,11 +12,25 @@ from typing import Any, Dict, List, Optional
 
 import yaml
 
-from .. import campaign, capabilities, contracts, distinguisher, evidence, frontier, game, graph, kb, kb_extract, memory, plans
+from .. import (campaign, capabilities, checkpoints as checkpoints_lib, contracts,
+                distinguisher, evidence, frontier, game, graph, kb, kb_extract,
+                library as pdf_library, live_memory, memory, oracle as oracle_lib,
+                plans, roles)
 from ..analysis.registry import run_search
+from ..async_compute import AsyncComputeManager
 from ..config import KB_DIR, WORKSPACE_DIR, sandbox_env
 from ..research import context as context_lib
 from ..research import pipeline
+from ..sandbox import run_python_code, safe_workspace_path
+
+_COMPUTE_MANAGER: Optional[AsyncComputeManager] = None
+
+
+def get_compute_manager() -> AsyncComputeManager:
+    global _COMPUTE_MANAGER
+    if _COMPUTE_MANAGER is None:
+        _COMPUTE_MANAGER = AsyncComputeManager(max_workers=2)
+    return _COMPUTE_MANAGER
 
 
 TOOL_SCHEMAS: List[Dict[str, Any]] = [
@@ -664,6 +678,260 @@ TOOL_SCHEMAS: List[Dict[str, Any]] = [
     {
         "type": "function",
         "function": {
+            "name": "memory_status",
+            "description": "Return bounded live-memory files, byte budgets and hashes.",
+            "parameters": {"type": "object", "properties": {}},
+        },
+    },
+    {
+        "type": "function",
+        "function": {
+            "name": "read_live_memory",
+            "description": "Read one bounded live-memory file visible under the current isolation mode.",
+            "parameters": {
+                "type": "object",
+                "properties": {"name": {"type": "string", "description": "e.g. PRIMITIVES.md, GRAVEYARD.md, ASSUMPTIONS.md"}},
+                "required": ["name"],
+            },
+        },
+    },
+    {
+        "type": "function",
+        "function": {
+            "name": "write_live_memory",
+            "description": "Write or append a bounded live-memory file. Rejects writes over the hard byte budget unless archive_overflow=true.",
+            "parameters": {
+                "type": "object",
+                "properties": {
+                    "name": {"type": "string"},
+                    "content": {"type": "string"},
+                    "mode": {"type": "string", "enum": ["replace", "append"], "default": "replace"},
+                    "archive_overflow": {"type": "boolean", "default": False},
+                },
+                "required": ["name", "content"],
+            },
+        },
+    },
+    {
+        "type": "function",
+        "function": {
+            "name": "list_challenges",
+            "description": "List pinned-oracle challenges and whether their oracle script hashes match the pinned SHA-256.",
+            "parameters": {"type": "object", "properties": {}},
+        },
+    },
+    {
+        "type": "function",
+        "function": {
+            "name": "verify_oracle",
+            "description": "Verify a challenge witness with the pinned oracle script and record a receipt.",
+            "parameters": {
+                "type": "object",
+                "properties": {
+                    "challenge_id": {"type": "string"},
+                    "witness": {"type": "object"},
+                },
+                "required": ["challenge_id", "witness"],
+            },
+        },
+    },
+    {
+        "type": "function",
+        "function": {
+            "name": "submit_review",
+            "description": "Submit an independent review verdict/witness for a challenge after a passed oracle receipt.",
+            "parameters": {
+                "type": "object",
+                "properties": {
+                    "challenge_id": {"type": "string"},
+                    "witness": {"type": "object"},
+                    "reasoning": {"type": "string"},
+                },
+                "required": ["challenge_id", "witness", "reasoning"],
+            },
+        },
+    },
+    {
+        "type": "function",
+        "function": {
+            "name": "archive_challenge_report",
+            "description": "Archive a final verified report for a challenge after the oracle receipt and independent-review gate pass.",
+            "parameters": {
+                "type": "object",
+                "properties": {"challenge_id": {"type": "string"}, "out_path": {"type": "string"}},
+                "required": ["challenge_id"],
+            },
+        },
+    },
+    {
+        "type": "function",
+        "function": {
+            "name": "search_library_paper",
+            "description": "Search full-text pages of ingested PDF papers (optionally only documents with approved knowledge cards).",
+            "parameters": {
+                "type": "object",
+                "properties": {
+                    "query": {"type": "string"},
+                    "doc_id": {"type": "integer"},
+                    "approved_only": {"type": "boolean", "default": False},
+                    "limit": {"type": "integer", "default": 10},
+                },
+                "required": ["query"],
+            },
+        },
+    },
+    {
+        "type": "function",
+        "function": {
+            "name": "read_library_paper",
+            "description": "Read a page range from an ingested PDF document.",
+            "parameters": {
+                "type": "object",
+                "properties": {
+                    "doc_id": {"type": "integer"},
+                    "page_start": {"type": "integer", "default": 1},
+                    "page_end": {"type": "integer"},
+                    "max_chars": {"type": "integer", "default": 12000},
+                },
+                "required": ["doc_id"],
+            },
+        },
+    },
+    {
+        "type": "function",
+        "function": {
+            "name": "list_knowledge_cards",
+            "description": "List knowledge cards filtered by status (pending/approved/rejected) or topic.",
+            "parameters": {
+                "type": "object",
+                "properties": {
+                    "status": {"type": "string"},
+                    "topic": {"type": "string"},
+                    "limit": {"type": "integer", "default": 30},
+                },
+            },
+        },
+    },
+    {
+        "type": "function",
+        "function": {
+            "name": "get_knowledge_card",
+            "description": "Get one knowledge card and its revision history.",
+            "parameters": {
+                "type": "object",
+                "properties": {"card_key": {"type": "string"}},
+                "required": ["card_key"],
+            },
+        },
+    },
+    {
+        "type": "function",
+        "function": {
+            "name": "submit_compute_job",
+            "description": "Submit a sandboxed Python compute job in the background; returns a durable job id.",
+            "parameters": {
+                "type": "object",
+                "properties": {
+                    "code": {"type": "string"},
+                    "timeout_seconds": {"type": "number", "default": 120},
+                    "wait_seconds": {"type": "number", "default": 0},
+                },
+                "required": ["code"],
+            },
+        },
+    },
+    {
+        "type": "function",
+        "function": {
+            "name": "get_compute_job",
+            "description": "Get status/stdout/stderr of a background compute job.",
+            "parameters": {
+                "type": "object",
+                "properties": {"job_id": {"type": "integer"}},
+                "required": ["job_id"],
+            },
+        },
+    },
+    {
+        "type": "function",
+        "function": {
+            "name": "list_compute_jobs",
+            "description": "List recent background compute jobs.",
+            "parameters": {
+                "type": "object",
+                "properties": {"status": {"type": "string"}, "limit": {"type": "integer", "default": 20}},
+            },
+        },
+    },
+    {
+        "type": "function",
+        "function": {
+            "name": "cancel_compute_job",
+            "description": "Cancel a queued or running background compute job.",
+            "parameters": {
+                "type": "object",
+                "properties": {"job_id": {"type": "integer"}},
+                "required": ["job_id"],
+            },
+        },
+    },
+    {
+        "type": "function",
+        "function": {
+            "name": "post_board",
+            "description": "Post a short update/request to the shared multi-agent board.",
+            "parameters": {
+                "type": "object",
+                "properties": {
+                    "body": {"type": "string"},
+                    "kind": {"type": "string", "default": "update"},
+                },
+                "required": ["body"],
+            },
+        },
+    },
+    {
+        "type": "function",
+        "function": {
+            "name": "read_board",
+            "description": "Read recent shared board messages for this session.",
+            "parameters": {"type": "object", "properties": {"limit": {"type": "integer", "default": 50}}},
+        },
+    },
+    {
+        "type": "function",
+        "function": {
+            "name": "save_checkpoint",
+            "description": "Save a resumable checkpoint for the current agent session.",
+            "parameters": {
+                "type": "object",
+                "properties": {"kind": {"type": "string", "default": "manual"}},
+            },
+        },
+    },
+    {
+        "type": "function",
+        "function": {
+            "name": "list_checkpoints",
+            "description": "List checkpoints for the current agent session.",
+            "parameters": {"type": "object", "properties": {"limit": {"type": "integer", "default": 20}}},
+        },
+    },
+    {
+        "type": "function",
+        "function": {
+            "name": "restore_checkpoint",
+            "description": "Restore a previous checkpoint into its agent session.",
+            "parameters": {
+                "type": "object",
+                "properties": {"checkpoint_id": {"type": "integer"}},
+                "required": ["checkpoint_id"],
+            },
+        },
+    },
+    {
+        "type": "function",
+        "function": {
             "name": "finish",
             "description": "Finish the research session and return a concise summary.",
             "parameters": {
@@ -680,17 +948,25 @@ TOOL_SCHEMAS: List[Dict[str, Any]] = [
 class ToolContext:
     conn: sqlite3.Connection
     workspace: Path = WORKSPACE_DIR
+    role: str = "researcher"
+    isolation_mode: str = "standard"
+    worker_name: Optional[str] = None
+    session_id: Optional[int] = None
 
     def _safe(self, path: str) -> Path:
-        root = self.workspace.resolve()
-        target = (root / path).resolve()
-        if root != target and root not in target.parents:
-            raise ValueError("path escapes the agent workspace")
-        target.parent.mkdir(parents=True, exist_ok=True)
-        return target
+        if not roles.path_allowed(path, self.isolation_mode, self.worker_name):
+            raise ValueError(f"path not visible under isolation_mode={self.isolation_mode}")
+        return safe_workspace_path(self.workspace, path, create_parent=True)
 
 
 def execute_tool(name: str, arguments: Dict[str, Any], ctx: ToolContext) -> Dict[str, Any]:
+    if not roles.tool_allowed(name, ctx.role, ctx.isolation_mode):
+        return {
+            "ok": False,
+            "result": {
+                "error": f"tool '{name}' is not allowed for role={ctx.role} isolation={ctx.isolation_mode}"
+            },
+        }
     if name == "search_kb":
         return {"ok": True, "result": kb.search(ctx.conn, arguments["query"], int(arguments.get("limit", 10)))}
     if name == "get_cipher":
@@ -941,23 +1217,17 @@ def execute_tool(name: str, arguments: Dict[str, Any], ctx: ToolContext) -> Dict
     if name == "run_python":
         code = arguments["code"]
         timeout = float(arguments.get("timeout", 120))
-        path = ctx._safe(f"agent_snippet_{int(time.time())}.py")
-        path.write_text(code, encoding="utf-8")
-        env = sandbox_env()
-        try:
-            proc = subprocess.run(
-                [sys.executable, str(path)],
-                cwd=str(ctx.workspace.resolve()),
-                env=env,
-                capture_output=True,
-                text=True,
-                timeout=timeout,
-            )
-        except subprocess.TimeoutExpired:
-            return {"ok": False, "result": {"stdout": "", "stderr": f"timeout after {timeout}s"}}
+        result = run_python_code(code, workspace=ctx.workspace, timeout=timeout)
         return {
-            "ok": proc.returncode == 0,
-            "result": {"returncode": proc.returncode, "stdout": proc.stdout[-12000:], "stderr": proc.stderr[-8000:]},
+            "ok": bool(result.get("ok")),
+            "result": {
+                "returncode": result.get("returncode"),
+                "status": result.get("status"),
+                "timed_out": bool(result.get("timed_out")),
+                "duration_ms": result.get("duration_ms"),
+                "stdout": (result.get("stdout") or "")[-12000:],
+                "stderr": (result.get("stderr") or "")[-8000:],
+            },
         }
     if name == "frontier_scan":
         query = arguments.get("query")
@@ -1145,6 +1415,141 @@ def execute_tool(name: str, arguments: Dict[str, Any], ctx: ToolContext) -> Dict
         return {"ok": bool(result.get("ok")), "result": result}
     if name == "campaign_tree":
         result = campaign.tree(ctx.conn, str(arguments["ident"]))
+        return {"ok": bool(result.get("ok")), "result": result}
+    if name == "memory_status":
+        return {"ok": True, "result": live_memory.memory_status(ctx.workspace)}
+    if name == "read_live_memory":
+        try:
+            result = live_memory.read_memory(ctx.workspace, arguments["name"],
+                                             isolation_mode=ctx.isolation_mode)
+        except ValueError as exc:
+            return {"ok": False, "result": str(exc)}
+        return {"ok": bool(result.get("ok")), "result": result}
+    if name == "write_live_memory":
+        try:
+            result = live_memory.write_memory(
+                ctx.workspace, arguments["name"], arguments["content"],
+                mode=arguments.get("mode", "replace"),
+                isolation_mode=ctx.isolation_mode,
+                archive_overflow=bool(arguments.get("archive_overflow", False)),
+            )
+        except (ValueError, live_memory.MemoryBudgetError) as exc:
+            return {"ok": False, "result": str(exc)}
+        return {"ok": bool(result.get("ok")), "result": result}
+    if name == "list_challenges":
+        rows = []
+        for item in oracle_lib.list_challenges():
+            status = oracle_lib.challenge_status(item)
+            rows.append({
+                "challenge_id": item.get("challenge_id"),
+                "title": item.get("title"),
+                "require_independent_review": bool(item.get("require_independent_review", False)),
+                "oracle_valid": status["ok"],
+                "oracle_sha256": status.get("expected_sha256"),
+                "specification_markdown": item.get("specification_markdown"),
+            })
+        return {"ok": True, "result": rows}
+    if name == "verify_oracle":
+        result = oracle_lib.verify_oracle(
+            ctx.conn, str(arguments["challenge_id"]), arguments.get("witness") or {},
+            session_id=ctx.session_id, author=ctx.worker_name or ctx.role,
+        )
+        return {"ok": bool(result.get("ok")), "result": result}
+    if name == "submit_review":
+        result = oracle_lib.submit_review(
+            ctx.conn, str(arguments["challenge_id"]), arguments.get("witness") or {},
+            str(arguments.get("reasoning", "")), session_id=ctx.session_id,
+            reviewer=ctx.worker_name or ctx.role,
+        )
+        return {"ok": bool(result.get("ok")), "result": result}
+    if name == "archive_challenge_report":
+        result = oracle_lib.archive_report(
+            ctx.conn, str(arguments["challenge_id"]), arguments.get("out_path"),
+        )
+        return {"ok": bool(result.get("ok")), "result": result}
+    if name == "search_library_paper":
+        hits = pdf_library.search_pages(
+            ctx.conn, str(arguments.get("query", "")),
+            doc_id=arguments.get("doc_id"),
+            limit=int(arguments.get("limit", 10)),
+            approved_only=bool(arguments.get("approved_only", False)),
+        )
+        return {"ok": True, "result": hits}
+    if name == "read_library_paper":
+        result = pdf_library.read_pages(
+            ctx.conn, int(arguments["doc_id"]),
+            page_start=int(arguments.get("page_start", 1)),
+            page_end=arguments.get("page_end"),
+            max_chars=int(arguments.get("max_chars", 12000)),
+        )
+        return {"ok": bool(result.get("ok")), "result": result}
+    if name == "list_knowledge_cards":
+        rows = pdf_library.list_cards(
+            ctx.conn, status=arguments.get("status"),
+            topic=arguments.get("topic"), limit=int(arguments.get("limit", 30)),
+        )
+        return {"ok": True, "result": rows}
+    if name == "get_knowledge_card":
+        card = pdf_library.get_card(ctx.conn, str(arguments["card_key"]))
+        return {"ok": bool(card), "result": card}
+    if name == "submit_compute_job":
+        try:
+            job = get_compute_manager().submit(
+                ctx.conn, str(arguments["code"]),
+                timeout_seconds=float(arguments.get("timeout_seconds", 120)),
+                requested_by=ctx.worker_name or ctx.role,
+                session_id=ctx.session_id,
+                workspace=str(ctx.workspace),
+            )
+            wait_seconds = float(arguments.get("wait_seconds", 0) or 0)
+            if wait_seconds > 0:
+                job = get_compute_manager().wait(ctx.conn, int(job["id"]), timeout=wait_seconds)
+        except ValueError as exc:
+            return {"ok": False, "result": str(exc)}
+        return {"ok": True, "result": job}
+    if name == "get_compute_job":
+        job = get_compute_manager().get(ctx.conn, int(arguments["job_id"]))
+        return {"ok": bool(job), "result": job}
+    if name == "list_compute_jobs":
+        rows = get_compute_manager().list(
+            ctx.conn, limit=int(arguments.get("limit", 20)), status=arguments.get("status"),
+        )
+        return {"ok": True, "result": rows}
+    if name == "cancel_compute_job":
+        result = get_compute_manager().cancel(ctx.conn, int(arguments["job_id"]))
+        return {"ok": bool(result.get("ok")), "result": result}
+    if name == "post_board":
+        try:
+            result = roles.post_board(
+                ctx.conn, str(arguments["body"]),
+                author=ctx.worker_name or ctx.role, role=ctx.role,
+                kind=str(arguments.get("kind", "update")), session_id=ctx.session_id,
+            )
+        except ValueError as exc:
+            return {"ok": False, "result": str(exc)}
+        return {"ok": bool(result.get("ok")), "result": result}
+    if name == "read_board":
+        rows = roles.read_board(
+            ctx.conn, session_id=ctx.session_id, limit=int(arguments.get("limit", 50)),
+        )
+        return {"ok": True, "result": rows}
+    if name == "save_checkpoint":
+        if ctx.session_id is None:
+            return {"ok": False, "result": "no active session_id for checkpoint"}
+        try:
+            result = checkpoints_lib.save_checkpoint(
+                ctx.conn, int(ctx.session_id), kind=str(arguments.get("kind", "manual")),
+            )
+        except ValueError as exc:
+            return {"ok": False, "result": str(exc)}
+        return {"ok": bool(result.get("ok")), "result": result}
+    if name == "list_checkpoints":
+        rows = checkpoints_lib.list_checkpoints(
+            ctx.conn, session_id=ctx.session_id, limit=int(arguments.get("limit", 20)),
+        )
+        return {"ok": True, "result": rows}
+    if name == "restore_checkpoint":
+        result = checkpoints_lib.restore_checkpoint(ctx.conn, int(arguments["checkpoint_id"]))
         return {"ok": bool(result.get("ok")), "result": result}
     if name == "finish":
         return {"ok": True, "result": {"finished": True, "summary": arguments.get("summary", "")}}

@@ -20,6 +20,9 @@ dependencies = [
   "pycryptodome>=3.20",
 ]
 
+[project.optional-dependencies]
+literature = ["pypdf>=7.3"]
+
 [project.scripts]
 symagent = "symagent.cli:main"
 

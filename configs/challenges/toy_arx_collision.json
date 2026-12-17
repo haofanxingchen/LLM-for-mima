@@ -1,0 +1,15 @@
+{
+  "challenge_id": "toy_arx_collision",
+  "title": "Find a collision for the 32-bit 4-round toy Davies-Meyer ARX compression function",
+  "specification_markdown": "Compression function H(M): iv=(0x6A09,0xE667); M splits into m0=(M>>16)&0xFFFF, m1=M&0xFFFF; for r=0..3 mk=m0 if r even else m1; a=(a+b+mk) mod 2^16; b=ROTL16(b^a, 5 if r even else 9); H=((a^iv_l)<<16)|(b^iv_r). Find two distinct 32-bit messages m1 != m2 with H(m1)==H(m2). Return {\"m1\":\"8hex\",\"m2\":\"8hex\"}.",
+  "oracle_script": "oracles/toy_arx_collision.py",
+  "oracle_sha256": "a30c31e15df81032de0e53b2b88256ed42224ca0268a3a1fcb7bac2b3d7565f3",
+  "oracle_parameters": {
+    "rounds": 4
+  },
+  "require_independent_review": false,
+  "witness_schema": {
+    "m1": "string",
+    "m2": "string"
+  }
+}
