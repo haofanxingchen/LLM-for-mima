@@ -76,6 +76,16 @@ symagent agent --goal "..." --role steward --worker-name steward-1
 | 断点与恢复 | `checkpoints.py` 会话快照/恢复 + agent 终态自动 checkpoint |
 | 便携环境体检 | `scripts/verify_portable_env.py` |
 
+## 4.1 第二轮补充（CipherLab 技能包 + OpenViking 上下文数据库）
+
+在首轮基础上继续补充：
+
+- `src/symagent/skills.py` + `kb/skills/*/SKILL.md`：6 套过程技能（cryptanalytic-hypothesis / zero-import-verification / knowledge-steward / paradigm-shift / compute-engineering / context-librarian），支持 roles、allowed-tools、name/description 校验、content_sha256、逐文件 manifest 与 revision；agent 工具 `list_skills`/`load_skill`；CLI `symagent skills`。
+- `library.py` 知识卡扩展：`kind=general/K1/K2/K3`、`depends_on`、`revoke_card` 依赖追踪标记 `needs_recheck`、修订历史保留；文档入库从 PDF 扩展到 Markdown/text/HTML/代码并支持标题/2000 字符分段。
+- `src/symagent/context_fs.py`：OpenViking 风格 `symagent://` 统一上下文文件系统，覆盖 ciphers/methods/papers/standards/pdf/cards/experiments、memories/research、skills；每项支持 L0（≤256）/L1（≤4000）/L2 分层读取，目录生成聚合摘要，`find` 目录感知检索并写入 `retrieval_traces`；工具 `context_ls/context_tree/context_read/context_find/context_traces`，CLI `symagent context-fs`，Web API `/api/context/*` 与 `/api/retrieval-traces`。
+- `src/symagent/session_memory.py`：`agent-commit` 归档会话 `messages.jsonl/overview.md/abstract.md/memory_diff.json/meta.json/.done`，确定性抽取 experiment/oracle/review/outcome/lesson 到 `research_memory`，重复提交幂等；工具 `commit_session`、CLI `agent-commit`、Web API `/api/agent-sessions/<id>/commit`。
+- 详见 `docs/openviking-cipherlab-borrowings.md`。
+
 ## 5. 当前边界与后续
 
 - 暂未实现完整的多进程多模型调度器（lead/coordinator 并发唤醒队列）；当前通过角色会话、共享 board、checkpoint 和异步计算作业提供基础能力。

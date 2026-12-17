@@ -941,6 +941,79 @@ def create_app() -> Flask:
         from ..agent.tools import get_compute_manager
         return jsonify(get_compute_manager().cancel(get_db(), job_id))
 
+    @app.route("/api/context/ls")
+    def api_context_ls():
+        from .. import context_fs
+        return jsonify(context_fs.list_dir(
+            get_db(), request.args.get("uri") or "",
+            limit=int(request.args.get("limit", 200)),
+        ))
+
+    @app.route("/api/context/tree")
+    def api_context_tree():
+        from .. import context_fs
+        return jsonify(context_fs.tree(
+            get_db(), request.args.get("uri") or "",
+            depth=int(request.args.get("depth", 2)),
+            limit=int(request.args.get("limit", 200)),
+        ))
+
+    @app.route("/api/context/read")
+    def api_context_read():
+        from .. import context_fs
+        uri = request.args.get("uri") or ""
+        if not uri:
+            return jsonify({"error": "missing uri"}), 400
+        return jsonify(context_fs.read(
+            get_db(), uri, level=int(request.args.get("level", 2)),
+            max_chars=int(request.args.get("max_chars", 12000)),
+            page_start=int(request.args["page_start"]) if request.args.get("page_start") else None,
+            page_end=int(request.args["page_end"]) if request.args.get("page_end") else None,
+        ))
+
+    @app.route("/api/context/find")
+    def api_context_find():
+        from .. import context_fs
+        q = request.args.get("q", "").strip()
+        if not q:
+            return jsonify({"error": "missing q"}), 400
+        level = request.args.get("level")
+        return jsonify(context_fs.find(
+            get_db(), q, target_uri=request.args.get("target_uri") or "",
+            level=int(level) if level not in (None, "") else None,
+            limit=int(request.args.get("limit", 10)),
+        ))
+
+    @app.route("/api/retrieval-traces")
+    def api_retrieval_traces():
+        from .. import context_fs
+        return jsonify({"traces": context_fs.list_traces(
+            get_db(), limit=int(request.args.get("limit", 20)),
+        )})
+
+    @app.route("/api/skills")
+    def api_skills():
+        from .. import skills as skills_lib
+        q = request.args.get("q")
+        rows = (skills_lib.find_skills(q, role=request.args.get("role") or None)
+                if q else skills_lib.list_skills(role=request.args.get("role") or None))
+        return jsonify({"skills": rows})
+
+    @app.route("/api/skills/<name>")
+    def api_skill_detail(name: str):
+        from .. import skills as skills_lib
+        skill = skills_lib.get_skill(name, role=request.args.get("role") or None)
+        return (jsonify(skill), 200) if skill else (jsonify({"error": "not found"}), 404)
+
+    @app.route("/api/agent-sessions/<int:session_id>/commit", methods=["POST"])
+    def api_commit_agent_session(session_id: int):
+        from .. import session_memory
+        body = request.get_json(silent=True) or {}
+        return jsonify(session_memory.commit_session(
+            get_db(), session_id, keep_last=int(body.get("keep_last", 0)),
+            reason=str(body.get("reason") or "web"),
+        ))
+
     return app
 
 

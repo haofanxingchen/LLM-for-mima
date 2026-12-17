@@ -2538,10 +2538,12 @@ def cmd_library(args: argparse.Namespace) -> int:
         )
     elif args.action == "card-add":
         pages = [int(x) for x in str(args.pages or "").replace(",", " ").split() if x.strip()]
+        deps = [x.strip() for x in str(getattr(args, "depends_on", "") or "").replace(",", " ").split() if x.strip()]
         result = library.add_card(
             conn, args.card_key, args.title or "", args.body or "",
             doc_id=args.doc, topic=args.topic, pages=pages,
-            status=args.status or "pending",
+            kind=getattr(args, "kind", None) or "general",
+            depends_on=deps, status=args.status or "pending",
         )
     elif args.action == "card-list":
         result = {"ok": True, "cards": library.list_cards(
@@ -2610,6 +2612,64 @@ def cmd_checkpoint(args: argparse.Namespace) -> int:
         result = checkpoints_lib.restore_checkpoint(conn, int(args.checkpoint))
     else:
         raise SystemExit(f"unknown checkpoint action: {args.action}")
+    print(json.dumps(result, ensure_ascii=False, indent=2))
+    return 0 if result.get("ok") else 2
+
+
+def cmd_skills(args: argparse.Namespace) -> int:
+    from . import skills
+
+    if args.action == "list":
+        result = {"ok": True, "skills": skills.list_skills(role=args.role)}
+    elif args.action == "find":
+        result = {"ok": True, "skills": skills.find_skills(args.query or "", role=args.role, limit=args.limit)}
+    elif args.action == "show" or args.action == "load":
+        skill = skills.get_skill(args.name or "", role=args.role)
+        result = {"ok": bool(skill), "skill": skill}
+    elif args.action == "validate":
+        text = Path(args.name).read_text(encoding="utf-8") if args.name and Path(args.name).is_file() else (args.query or "")
+        result = skills.validate_skill_text(text, strict=bool(args.strict))
+        result["ok"] = bool(result.get("valid"))
+    else:
+        raise SystemExit(f"unknown skills action: {args.action}")
+    print(json.dumps(result, ensure_ascii=False, indent=2))
+    return 0 if result.get("ok") else 2
+
+
+def cmd_context_fs(args: argparse.Namespace) -> int:
+    from . import context_fs
+
+    conn = _conn()
+    if args.action == "ls":
+        result = context_fs.list_dir(conn, args.uri or "", limit=args.limit)
+    elif args.action == "tree":
+        result = context_fs.tree(conn, args.uri or "", depth=args.depth, limit=args.limit)
+    elif args.action == "read":
+        result = context_fs.read(
+            conn, args.uri or "", level=args.level, max_chars=args.max_chars,
+            page_start=args.page_start, page_end=args.page_end,
+        )
+    elif args.action == "find":
+        result = context_fs.find(
+            conn, args.query or "", target_uri=args.uri or "", level=args.match_level,
+            limit=args.limit, record_trace=True,
+        )
+    elif args.action == "traces":
+        result = {"ok": True, "traces": context_fs.list_traces(conn, limit=args.limit)}
+    else:
+        raise SystemExit(f"unknown context-fs action: {args.action}")
+    print(json.dumps(result, ensure_ascii=False, indent=2))
+    return 0 if result.get("ok") else 2
+
+
+def cmd_agent_commit(args: argparse.Namespace) -> int:
+    from . import session_memory
+
+    conn = _conn()
+    result = session_memory.commit_session(
+        conn, int(args.session), keep_last=int(args.keep_last),
+        reason=args.reason or "manual",
+    )
     print(json.dumps(result, ensure_ascii=False, indent=2))
     return 0 if result.get("ok") else 2
 
@@ -3788,6 +3848,8 @@ def build_parser() -> argparse.ArgumentParser:
     lb.add_argument("--card-key", default=None)
     lb.add_argument("--body", default=None)
     lb.add_argument("--pages", default="")
+    lb.add_argument("--kind", choices=["general", "K1", "K2", "K3"], default="general")
+    lb.add_argument("--depends-on", default="")
     lb.add_argument("--status", default=None)
     lb.add_argument("--reviewer", default="human")
     lb.add_argument("--note", default="")
@@ -3812,6 +3874,34 @@ def build_parser() -> argparse.ArgumentParser:
     cp.add_argument("--status", default=None)
     cp.add_argument("--limit", type=int, default=20)
     cp.set_defaults(func=cmd_checkpoint)
+
+    sk = sub.add_parser("skills", help="Agent procedural skills: list/find/show/load/validate")
+    sk.add_argument("--action", choices=["list", "find", "show", "load", "validate"], default="list")
+    sk.add_argument("--name", default=None)
+    sk.add_argument("--query", default=None)
+    sk.add_argument("--role", default=None)
+    sk.add_argument("--strict", action="store_true")
+    sk.add_argument("--limit", type=int, default=10)
+    sk.set_defaults(func=cmd_skills)
+
+    cfs = sub.add_parser("context-fs", help="symagent:// 统一上下文文件系统：ls/tree/read/find/traces（L0/L1/L2）")
+    cfs.add_argument("--action", choices=["ls", "tree", "read", "find", "traces"], default="ls")
+    cfs.add_argument("--uri", default="")
+    cfs.add_argument("--query", default=None)
+    cfs.add_argument("--level", type=int, default=2)
+    cfs.add_argument("--match-level", type=int, default=None)
+    cfs.add_argument("--depth", type=int, default=2)
+    cfs.add_argument("--limit", type=int, default=20)
+    cfs.add_argument("--max-chars", type=int, default=12000)
+    cfs.add_argument("--page-start", type=int, default=None)
+    cfs.add_argument("--page-end", type=int, default=None)
+    cfs.set_defaults(func=cmd_context_fs)
+
+    ac = sub.add_parser("agent-commit", help="归档 agent session、生成摘要并抽取长期研究记忆")
+    ac.add_argument("session", type=int)
+    ac.add_argument("--keep-last", type=int, default=0)
+    ac.add_argument("--reason", default="manual")
+    ac.set_defaults(func=cmd_agent_commit)
 
     return p
 

@@ -117,7 +117,8 @@ def test_roles_tool_filtering_board_and_tool_guard(tmp_path):
     assert "run_experiment" not in names and "search_kb" not in names
     blind = roles.filter_tool_schemas(TOOL_SCHEMAS, "zero_import")
     assert {s["function"]["name"] for s in blind} <= {
-        "read_file", "write_file", "run_python", "submit_review", "finish",
+        "read_file", "write_file", "run_python", "submit_review",
+        "list_skills", "load_skill", "finish",
     }
     assert roles.path_allowed("memory/PRIMITIVES.md", "clean_room")
     assert not roles.path_allowed("results/secret.md", "clean_room")

@@ -143,6 +143,16 @@ def run_agent(conn: sqlite3.Connection, goal: str, max_tool_rounds: int = 12,
         )
         if memory_pack.get("content"):
             effective_system += "\n\n" + memory_pack["content"]
+    try:
+        from .. import skills as skills_lib
+        available_skills = skills_lib.list_skills(role=role)
+        if available_skills:
+            lines = ["", "## Procedural skills available via `load_skill`"]
+            for item in available_skills:
+                lines.append(f"- `{item['name']}`: {item['description']}")
+            effective_system += "\n".join(lines) + "\n"
+    except Exception:
+        pass
     effective_system += roles.prompt_suffix(role, iso, worker_name)
 
     if existing is not None:

@@ -12,10 +12,10 @@ from typing import Any, Dict, List, Optional
 
 import yaml
 
-from .. import (campaign, capabilities, checkpoints as checkpoints_lib, contracts,
-                distinguisher, evidence, frontier, game, graph, kb, kb_extract,
-                library as pdf_library, live_memory, memory, oracle as oracle_lib,
-                plans, roles)
+from .. import (campaign, capabilities, checkpoints as checkpoints_lib, context_fs,
+                contracts, distinguisher, evidence, frontier, game, graph, kb,
+                kb_extract, library as pdf_library, live_memory, memory,
+                oracle as oracle_lib, plans, roles, session_memory, skills as skills_lib)
 from ..analysis.registry import run_search
 from ..async_compute import AsyncComputeManager
 from ..config import KB_DIR, WORKSPACE_DIR, sandbox_env
@@ -932,6 +932,125 @@ TOOL_SCHEMAS: List[Dict[str, Any]] = [
     {
         "type": "function",
         "function": {
+            "name": "list_skills",
+            "description": "List procedural SKILL.md playbooks available to the current role.",
+            "parameters": {
+                "type": "object",
+                "properties": {"query": {"type": "string"}},
+            },
+        },
+    },
+    {
+        "type": "function",
+        "function": {
+            "name": "load_skill",
+            "description": "Load a procedural SKILL.md playbook with metadata, revision, allowed-tools and full instructions.",
+            "parameters": {
+                "type": "object",
+                "properties": {"name": {"type": "string"}},
+                "required": ["name"],
+            },
+        },
+    },
+    {
+        "type": "function",
+        "function": {
+            "name": "context_ls",
+            "description": "List a directory in the unified symagent:// context filesystem (resources/memories/skills) with L0 abstracts.",
+            "parameters": {
+                "type": "object",
+                "properties": {"uri": {"type": "string", "default": ""}, "limit": {"type": "integer", "default": 200}},
+            },
+        },
+    },
+    {
+        "type": "function",
+        "function": {
+            "name": "context_tree",
+            "description": "Show a depth-limited tree of a symagent:// context directory with L0 abstracts.",
+            "parameters": {
+                "type": "object",
+                "properties": {"uri": {"type": "string", "default": ""}, "depth": {"type": "integer", "default": 2}, "limit": {"type": "integer", "default": 200}},
+            },
+        },
+    },
+    {
+        "type": "function",
+        "function": {
+            "name": "context_read",
+            "description": "Read a symagent:// context entry at level 0 (abstract), 1 (overview) or 2 (detail).",
+            "parameters": {
+                "type": "object",
+                "properties": {
+                    "uri": {"type": "string"},
+                    "level": {"type": "integer", "default": 2},
+                    "max_chars": {"type": "integer", "default": 12000},
+                    "page_start": {"type": "integer"},
+                    "page_end": {"type": "integer"},
+                },
+                "required": ["uri"],
+            },
+        },
+    },
+    {
+        "type": "function",
+        "function": {
+            "name": "context_find",
+            "description": "Directory-aware retrieval over symagent:// resources/memories/skills with L0/L1 previews and a recorded retrieval trace.",
+            "parameters": {
+                "type": "object",
+                "properties": {
+                    "query": {"type": "string"},
+                    "target_uri": {"type": "string", "default": ""},
+                    "level": {"type": "integer"},
+                    "limit": {"type": "integer", "default": 10},
+                },
+                "required": ["query"],
+            },
+        },
+    },
+    {
+        "type": "function",
+        "function": {
+            "name": "context_traces",
+            "description": "List recent retrieval traces (query, scope, results, level).",
+            "parameters": {"type": "object", "properties": {"limit": {"type": "integer", "default": 20}}},
+        },
+    },
+    {
+        "type": "function",
+        "function": {
+            "name": "commit_session",
+            "description": "Archive the current (or given) agent session, summarize it, extract durable research memories and write memory_diff.json.",
+            "parameters": {
+                "type": "object",
+                "properties": {
+                    "session_id": {"type": "integer"},
+                    "keep_last": {"type": "integer", "default": 0},
+                    "reason": {"type": "string", "default": "manual"},
+                },
+            },
+        },
+    },
+    {
+        "type": "function",
+        "function": {
+            "name": "revoke_knowledge_card",
+            "description": "Revoke a knowledge card with reason and mark dependent cards as needs_recheck (dependency-tracked revocation).",
+            "parameters": {
+                "type": "object",
+                "properties": {
+                    "card_key": {"type": "string"},
+                    "reason": {"type": "string"},
+                    "reviewer": {"type": "string", "default": "steward"},
+                },
+                "required": ["card_key", "reason"],
+            },
+        },
+    },
+    {
+        "type": "function",
+        "function": {
             "name": "finish",
             "description": "Finish the research session and return a concise summary.",
             "parameters": {
@@ -1550,6 +1669,66 @@ def execute_tool(name: str, arguments: Dict[str, Any], ctx: ToolContext) -> Dict
         return {"ok": True, "result": rows}
     if name == "restore_checkpoint":
         result = checkpoints_lib.restore_checkpoint(ctx.conn, int(arguments["checkpoint_id"]))
+        return {"ok": bool(result.get("ok")), "result": result}
+    if name == "list_skills":
+        query_text = arguments.get("query")
+        rows = (skills_lib.find_skills(str(query_text), role=ctx.role)
+                if query_text else skills_lib.list_skills(role=ctx.role))
+        return {"ok": True, "result": rows}
+    if name == "load_skill":
+        skill = skills_lib.get_skill(str(arguments["name"]), role=ctx.role)
+        if not skill:
+            return {"ok": False, "result": {"error": "skill not found or invalid"}}
+        if not skill.get("role_allowed"):
+            return {"ok": False, "result": {"error": f"skill not available for role={ctx.role}"}}
+        return {"ok": True, "result": skill}
+    if name == "context_ls":
+        return {"ok": True, "result": context_fs.list_dir(
+            ctx.conn, str(arguments.get("uri", "")), limit=int(arguments.get("limit", 200)),
+        )}
+    if name == "context_tree":
+        return {"ok": True, "result": context_fs.tree(
+            ctx.conn, str(arguments.get("uri", "")), depth=int(arguments.get("depth", 2)),
+            limit=int(arguments.get("limit", 200)),
+        )}
+    if name == "context_read":
+        try:
+            result = context_fs.read(
+                ctx.conn, str(arguments["uri"]), level=int(arguments.get("level", 2)),
+                max_chars=int(arguments.get("max_chars", 12000)),
+                page_start=arguments.get("page_start"), page_end=arguments.get("page_end"),
+            )
+        except ValueError as exc:
+            return {"ok": False, "result": str(exc)}
+        return {"ok": bool(result.get("ok")), "result": result}
+    if name == "context_find":
+        try:
+            result = context_fs.find(
+                ctx.conn, str(arguments.get("query", "")),
+                target_uri=str(arguments.get("target_uri", "")),
+                level=arguments.get("level"),
+                limit=int(arguments.get("limit", 10)),
+                session_id=ctx.session_id,
+            )
+        except ValueError as exc:
+            return {"ok": False, "result": str(exc)}
+        return {"ok": bool(result.get("ok")), "result": result}
+    if name == "context_traces":
+        return {"ok": True, "result": context_fs.list_traces(ctx.conn, limit=int(arguments.get("limit", 20)))}
+    if name == "commit_session":
+        sid = arguments.get("session_id", ctx.session_id)
+        if sid is None:
+            return {"ok": False, "result": "no session_id available"}
+        result = session_memory.commit_session(
+            ctx.conn, int(sid), keep_last=int(arguments.get("keep_last", 0)),
+            reason=str(arguments.get("reason", "manual")),
+        )
+        return {"ok": bool(result.get("ok")), "result": result}
+    if name == "revoke_knowledge_card":
+        result = pdf_library.revoke_card(
+            ctx.conn, str(arguments["card_key"]), str(arguments.get("reason", "")),
+            reviewer=str(arguments.get("reviewer", "steward")),
+        )
         return {"ok": bool(result.get("ok")), "result": result}
     if name == "finish":
         return {"ok": True, "result": {"finished": True, "summary": arguments.get("summary", "")}}

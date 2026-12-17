@@ -406,6 +406,8 @@ CREATE TABLE IF NOT EXISTS knowledge_cards (
     body TEXT NOT NULL,
     pages TEXT,
     topic TEXT,
+    kind TEXT DEFAULT 'general',
+    depends_on TEXT DEFAULT '[]',
     status TEXT NOT NULL DEFAULT 'pending',
     version INTEGER NOT NULL DEFAULT 1,
     reviewer TEXT,
@@ -421,6 +423,8 @@ CREATE TABLE IF NOT EXISTS knowledge_card_revisions (
     title TEXT,
     body TEXT,
     pages TEXT,
+    kind TEXT DEFAULT 'general',
+    depends_on TEXT DEFAULT '[]',
     status TEXT,
     reviewer TEXT,
     review_note TEXT,
@@ -483,6 +487,19 @@ CREATE TABLE IF NOT EXISTS agent_board (
     created_at TEXT DEFAULT CURRENT_TIMESTAMP
 );
 CREATE INDEX IF NOT EXISTS idx_agent_board_session ON agent_board(session_id, id);
+
+-- Retrieval traces for the virtual context filesystem (OpenViking-inspired).
+CREATE TABLE IF NOT EXISTS retrieval_traces (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    session_id INTEGER,
+    query TEXT NOT NULL,
+    target_uri TEXT,
+    level INTEGER,
+    results_json TEXT,
+    result_count INTEGER DEFAULT 0,
+    created_at TEXT DEFAULT CURRENT_TIMESTAMP
+);
+CREATE INDEX IF NOT EXISTS idx_retrieval_traces_created ON retrieval_traces(created_at, id);
 
 -- Unified full-text index.  trigram tokenizer supports substring search and CJK
 -- (for queries of at least 3 characters); short queries fall back to LIKE.
@@ -554,6 +571,20 @@ def _migrate(conn: sqlite3.Connection) -> None:
     ):
         if name not in agent_columns:
             conn.execute(f"ALTER TABLE agent_sessions ADD COLUMN {name} {ddl}")
+    card_columns = {row[1] for row in conn.execute("PRAGMA table_info(knowledge_cards)")}
+    for name, ddl in (
+        ("kind", "TEXT DEFAULT 'general'"),
+        ("depends_on", "TEXT DEFAULT '[]'"),
+    ):
+        if name not in card_columns:
+            conn.execute(f"ALTER TABLE knowledge_cards ADD COLUMN {name} {ddl}")
+    rev_columns = {row[1] for row in conn.execute("PRAGMA table_info(knowledge_card_revisions)")}
+    for name, ddl in (
+        ("kind", "TEXT DEFAULT 'general'"),
+        ("depends_on", "TEXT DEFAULT '[]'"),
+    ):
+        if name not in rev_columns:
+            conn.execute(f"ALTER TABLE knowledge_card_revisions ADD COLUMN {name} {ddl}")
     conn.commit()
 
 

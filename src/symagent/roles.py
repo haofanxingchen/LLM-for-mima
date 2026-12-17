@@ -33,8 +33,10 @@ ROLES: Dict[str, Dict[str, Any]] = {
             "get_cipher", "get_method_card", "list_method_cards",
             "get_research_context", "get_research_memory", "list_evidence",
             "verify_evidence", "search_library_paper", "read_library_paper",
-            "list_knowledge_cards", "get_knowledge_card", "post_board",
-            "read_board", "finish",
+            "list_knowledge_cards", "get_knowledge_card", "revoke_knowledge_card",
+            "list_skills", "load_skill", "context_ls", "context_tree",
+            "context_read", "context_find", "context_traces",
+            "commit_session", "post_board", "read_board", "finish",
         ],
     },
     "clean_room": {
@@ -42,15 +44,16 @@ ROLES: Dict[str, Dict[str, Any]] = {
         "description": "Clean-room explorer: sees only textbook primitives, graveyard and assumptions; must invert shared assumptions.",
         "allow_tools": [
             "read_live_memory", "write_live_memory", "memory_status",
-            "read_file", "write_file", "run_python", "post_board",
-            "read_board", "finish",
+            "read_file", "write_file", "run_python", "list_skills", "load_skill",
+            "post_board", "read_board", "finish",
         ],
     },
     "zero_import": {
         "isolation": "zero_import",
         "description": "Independent blind verifier: writes a first-pass verification without reading team results.",
         "allow_tools": [
-            "read_file", "write_file", "run_python", "submit_review", "finish",
+            "read_file", "write_file", "run_python", "list_skills", "load_skill",
+            "submit_review", "finish",
         ],
     },
 }
