@@ -87,6 +87,8 @@ symagent aes-attack --mode fault --rounds 10 --faults-per-byte 5 --seed 42 --rec
 
 ## 6. 黑盒 10 轮方法组合负结果（2026-12-17 更新）
 
+> 追加：黑盒 10 轮之后又做了跨密码方法迁移实验（cube/yoyo/subspace/value-MITM/SAT），见 `docs/aes-method-transfer-lab.md`；实验 #130/#131，契约 #117 pass，仍未恢复 10 轮密钥。
+
 - 已新增 `docs/aes-blackbox-10-round-campaign.md` 与 `analysis/aes_blackbox_campaign.py`：在标准单密钥黑盒模型下枚举 8 类方法组合（积分+partial sums/FFT、mixture differential、boomerang、impossible polytopic、DS-MITM、biclique、局部反演 cycle finding、代数/SAT），并运行 10 轮积分探针、10 轮 wide-trail 探针与局部反演小规模复现。
 - 实际库负结果实验 **#128**（`aes-blackbox-campaign-20261217t111721`，verified，`status=no_practical_blackbox_break`，`practical_blackbox_break=false`，未恢复密钥）；重放 **#129** 与 `reproduction_check` 通过；第 12 类契约 `blackbox-campaign` 检查 **pass**（证据 #113）。
 - 局部反演预印本 arXiv:2608.22904 的审计见该文档第 4.3 节：partial-key 实验依赖 48–64 位已知密钥；n=128 预期 ~`2^64` 次顺序黑盒调用、起点循环概率 ~`2^-63.67`；“fast powering”仍为 `2^k` 次叶子调用。**未发现真正意义上的黑盒 10 轮 AES 破解。**

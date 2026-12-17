@@ -1,0 +1,138 @@
+from pathlib import Path
+
+from symagent import capabilities, contracts, kb
+from symagent.agent.tools import ToolContext, execute_tool
+from symagent.analysis import aes_method_transfer as transfer
+from symagent.db import init_db, query
+from symagent.research import pipeline
+
+
+FAST = dict(
+    cube_dim8=2, cube_dim12=0, yoyo_trials=5, subspace_samples=40,
+    sat_rounds=(10,), sat_timeout=0.5,
+)
+
+
+def test_method_transfer_lab_reports_expected_limited_round_probes():
+    result = transfer.run_transfer_lab(10, seed=42, **FAST)
+    assert result["status"] == "no_practical_blackbox_break"
+    assert result["verified"] is True
+    assert result["practical_blackbox_break"] is False
+    assert result["blackbox_key_recovered"] is False
+    assert result["recovered_key_hex"] is None
+    probes = result["probes"]
+    cube = probes["cube_attack"]
+    assert cube["control_3_round_full_mix"]["all_zero"] is True
+    assert cube["full_10_all_zero_cube_found"] is False
+    assert len(cube["full_10_round_cubes"]) >= 2
+    yoyo = probes["yoyo_game"]["rounds_tested"]
+    assert yoyo["4"]["all_match"] is True
+    assert yoyo["5"]["all_match"] is False
+    assert yoyo["10"]["all_match"] is False
+    subspace = probes["subspace_trail"]
+    assert subspace["D0_to_C0_round1"] is True
+    assert subspace["C0_to_M0_round1"] is True
+    assert subspace["D0_to_M0_round2"] is True
+    assert subspace["extends_beyond_2_rounds"] is False
+    assert subspace["next_round_difference_rank"] > 32
+    dep = probes["dependency_mitm"]
+    assert dep["diffusion_round_all16"] == 2
+    assert dep["disjoint_value_mitm_boundary_found"] is False
+    assert all(row["forward_minus_backward_disjoint_pairs"] == 0
+               for row in dep["boundary_table"])
+    sat = probes["sat_bounded"]
+    assert sat["full_10_solved"] is False
+    assert sat["entries"][0]["rounds"] == 10
+    assert sat["entries"][0]["status"] == "timeout"
+    assert all(item["practical_10_round_blackbox_break"] is False
+               for item in result["hybrid_attempts"])
+    assert "negative" in result["model_boundary"].lower() or "no practical" in result["model_boundary"].lower()
+    markdown = transfer.to_markdown(result)
+    assert "跨密码方法迁移" in markdown and "no_practical_blackbox_break" in markdown
+
+
+def test_method_transfer_tamper_detection():
+    result = transfer.run_transfer_lab(10, seed=1, **FAST)
+    tampered = dict(result)
+    tampered["practical_blackbox_break"] = True
+    assert transfer.verify_transfer_lab(tampered)["ok"] is False
+    tampered2 = dict(result)
+    tampered2["probes"] = dict(result["probes"])
+    tampered2["probes"]["subspace_trail"] = dict(result["probes"]["subspace_trail"])
+    tampered2["probes"]["subspace_trail"]["extends_beyond_2_rounds"] = True
+    assert transfer.verify_transfer_lab(tampered2)["ok"] is False
+
+
+def test_method_transfer_encoder_shapes():
+    one = transfer.encode_aes_cnf(1, "000102030405060708090a0b0c0d0e0f",
+                                  "00112233445566778899aabbccddeeff")
+    ten = transfer.encode_aes_cnf(10, "000102030405060708090a0b0c0d0e0f",
+                                  "00112233445566778899aabbccddeeff")
+    assert one["num_vars"] < ten["num_vars"]
+    assert one["num_clauses"] < ten["num_clauses"]
+    assert ten["num_clauses"] > 400000
+    assert one["ciphertext_hex"] == "b5f99471dbcf93fe17d6cfa06c61a619"
+
+
+def test_method_transfer_pipeline_replay_and_contract(tmp_path):
+    conn = init_db(tmp_path / "aes_transfer.sqlite3")
+    kb.ingest_all(conn)
+    assert capabilities.find("aes", "method-transfer", "transfer-lab")
+    exp = pipeline.run_experiment(
+        conn, "aes", "method-transfer", max_rounds=10,
+        config_extra={"seed": 42, **FAST},
+    )
+    assert exp["status"] == "completed"
+    best = exp["best_result"]
+    assert best["verified"] is True
+    assert best["status"] == "no_practical_blackbox_break"
+    assert best["practical_blackbox_break"] is False
+    assert best["blackbox_key_recovered"] is False
+    assert best["recovered_key_hex"] is None
+    runs = query(conn, "SELECT * FROM runs WHERE experiment_id=?", (exp["id"],))
+    assert len(runs) == 1 and runs[0]["round_index"] == 10
+    metrics = {r["metric"]: r["value"] for r in query(
+        conn, "SELECT metric,value FROM results WHERE experiment_id=?", (exp["id"],),
+    )}
+    assert metrics["practical_blackbox_break"] == 0.0
+    assert metrics["transfer_probes"] == 5.0
+    evidence_rows = query(conn, "SELECT * FROM evidence WHERE experiment_id=?", (exp["id"],))
+    assert evidence_rows and evidence_rows[0]["kind"] == "experiment_bundle"
+    replay = pipeline.replay_experiment(conn, str(exp["id"]))
+    assert replay["status"] == "completed"
+    assert replay["best_result"]["status"] == best["status"]
+    repro = pipeline.reproduction_check(conn, str(exp["id"]))
+    assert repro["ok"] is True and repro["mismatches"] == []
+    check = contracts.check_experiment(conn, str(exp["id"]))
+    assert check["contract"]["claim_type"] == "method-transfer"
+    assert check["ok"] is True
+    assert check["verdict"] == "pass"
+    assert check["unsupported_phrases"] == []
+    assert any("跨密码方法迁移" in claim and "负结果" in claim
+               for claim in check["allowed_claims"])
+    report = Path(exp["report_path"])
+    report.write_text(
+        report.read_text(encoding="utf-8") + "\n本实验完成了标准黑盒 AES 破解。\n",
+        encoding="utf-8",
+    )
+    bad = contracts.check_experiment(conn, str(exp["id"]))
+    assert bad["ok"] is False
+    assert bad["unsupported_phrases"]
+    conn.close()
+
+
+def test_method_transfer_agent_tool_non_record_path():
+    ctx = ToolContext(conn=None, workspace=Path("."))
+    result = execute_tool(
+        "aes_attack",
+        {"mode": "transfer", "rounds": 10, "seed": 3,
+         "yoyo_trials": 4, "sat_timeout": 0.5},
+        ctx,
+    )
+    assert result["ok"] is True
+    assert result["result"]["status"] == "no_practical_blackbox_break"
+    assert result["result"]["practical_blackbox_break"] is False
+    blocked = execute_tool(
+        "aes_attack", {"mode": "transfer", "variant": "AES-256", "rounds": 10}, ctx,
+    )
+    assert blocked["ok"] is False

@@ -31,14 +31,14 @@ verified vectors 123
 backends: 6/17 available, 6 implemented
 validate: 0 errors, 0 warnings
 db-audit: integrity=ok fts=787/787 dup_titles=0 indexes=25/25
-evidence: 113（含 AES 实验 bundle、reproduction_check、claim_contract_check）
-memory: 129 active / 0 retired（result/lesson/decision；含 #124/#125 AES integral、#126/#127 AES 10 轮 fault-model DFA 恢复密钥与模型边界、#128/#129 AES 黑盒 10 轮方法组合负结果审计）
-experiments: 129（43 vector-verify baseline + 86 结构模型/复现/计划实验；含 AES 4 轮 Square 实验 #124/重放 #125、AES 10 轮 fault-model DFA 实验 #126/重放 #127、AES 黑盒 10 轮方法组合负结果实验 #128/重放 #129；每个实验均有 runs/results；43/43 算法有非 baseline 实验）
+evidence: 117（含 AES 实验 bundle、reproduction_check、claim_contract_check）
+memory: 131 active / 0 retired（result/lesson/decision；含 #124/#125 AES integral、#126/#127 AES 10 轮 fault-model DFA 恢复密钥与模型边界、#128/#129 AES 黑盒 10 轮方法组合负结果审计、#130/#131 跨密码方法迁移负结果）
+experiments: 131（43 vector-verify baseline + 88 结构模型/复现/计划实验；含 AES 4 轮 Square 实验 #124/重放 #125、AES 10 轮 fault-model DFA 实验 #126/重放 #127、AES 黑盒 10 轮方法组合负结果实验 #128/重放 #129、AES 跨密码方法迁移实验 #130/重放 #131；每个实验均有 runs/results；43/43 算法有非 baseline 实验）
 plans: 10/10 done（CLEFIA/Camellia/Gimli/TEA + ALZETTE/SHA3/XOODOO/AES/ASCON/CHAM linear 计划全部完成）
-platform: analysis 43/43（结构 43 + 经验 0）；attack-cost 已接；记录一致性 213/213 无算术异常；75 个 agent 工具；12 类声明契约（含 AES reduced-round `integral-key-recovery`、fault-model 10 轮 `fault-key-recovery` 与黑盒 10 轮负结果 `blackbox-campaign`）；沙箱/异步计算/多角色隔离/活记忆/PDF 全文/知识卡审批/pinned oracle/checkpoints/模型网关容错/过程技能包（7 套）/统一上下文文件系统/会话归档记忆抽取/ AES 3 轮积分区分器（AES-128/192/256）+ 4 轮 AES-128 Square + 10 轮 fault-model DFA + 黑盒 10 轮方法组合负结果审计 + `aes-attack --mode plan` 4–14 轮文献景观已接入
-agent-runtime: `sandbox.py` + `async_compute.py` + `roles.py` + `live_memory.py` + `library.py` + `oracle.py` + `checkpoints.py` + `agent/llm.py` + `skills.py` + `context_fs.py` + `session_memory.py` + `analysis/aes_integral.py` + `analysis/aes_fault.py` + `analysis/aes_blackbox_campaign.py` + `analysis/aes_local_inversion.py` + `ciphers/aes.py`（reduced-round 纯 Python AES-128/192/256 模型）；CLI `live-memory/compute-job/library/challenge/checkpoint/skills/context-fs/agent-commit/aes-attack`；Web API `/api/live-memory`、`/api/library/*`、`/api/challenges/*`、`/api/compute-jobs*`、`/api/context/*`、`/api/skills*`、`/api/agent-sessions/<id>/commit`；便携体检 `scripts/verify_portable_env.py`（AES Square + 10 轮 DFA + 黑盒 10 轮 campaign 冒烟）
+platform: analysis 43/43（结构 43 + 经验 0）；attack-cost 已接；记录一致性 213/213 无算术异常；75 个 agent 工具；13 类声明契约（含 AES reduced-round `integral-key-recovery`、fault-model 10 轮 `fault-key-recovery`、黑盒 10 轮负结果 `blackbox-campaign` 与跨密码方法迁移负结果 `method-transfer`）；沙箱/异步计算/多角色隔离/活记忆/PDF 全文/知识卡审批/pinned oracle/checkpoints/模型网关容错/过程技能包（7 套）/统一上下文文件系统/会话归档记忆抽取/ AES 3 轮积分区分器（AES-128/192/256）+ 4 轮 AES-128 Square + 10 轮 fault-model DFA + 黑盒 10 轮方法组合负结果审计 + 跨密码方法迁移实验 + `aes-attack --mode plan` 4–14 轮文献景观已接入
+agent-runtime: `sandbox.py` + `async_compute.py` + `roles.py` + `live_memory.py` + `library.py` + `oracle.py` + `checkpoints.py` + `agent/llm.py` + `skills.py` + `context_fs.py` + `session_memory.py` + `analysis/aes_integral.py` + `analysis/aes_fault.py` + `analysis/aes_blackbox_campaign.py` + `analysis/aes_local_inversion.py` + `analysis/aes_method_transfer.py` + `ciphers/aes.py`（reduced-round 纯 Python AES-128/192/256 模型）；CLI `live-memory/compute-job/library/challenge/checkpoint/skills/context-fs/agent-commit/aes-attack`；Web API `/api/live-memory`、`/api/library/*`、`/api/challenges/*`、`/api/compute-jobs*`、`/api/context/*`、`/api/skills*`、`/api/agent-sessions/<id>/commit`；便携体检 `scripts/verify_portable_env.py`（AES Square + 10 轮 DFA + 黑盒 campaign + 跨方法迁移冒烟）
 gap flags: reduced_round_boundary 43（唯一剩余 flag，属模型边界而非能力缺失；method_gap/baseline_only/platform_behind_benchmark 均为 0）
-scorecard: 92.00/100（KB / 证据 / 广度 / LLM 核心；广度含 baseline；契约 fail=0；概率字段 75/79，2024–2026 新文献中 boomerang/truncated-differential 行未给出单一特征概率，未编造）
+scorecard: 92.06/100（KB / 证据 / 广度 / LLM 核心；广度含 baseline；契约 fail=0；概率字段 75/79，2024–2026 新文献中 boomerang/truncated-differential 行未给出单一特征概率，未编造）
 agent-eval: all 13/13（offline 8/8 + live 4/4 + blind 1/1；DeepSeek deepseek-chat，2026-12-11）
 agent-ablation: 10 任务 × 3 次：baseline 22/30、dump 21/30、pack 27/30、pack+memory 27/30、pack+memory+contract 30/30
 agent-eval blind: 1/1 pass（5.5k tokens，仅游戏工具）
@@ -222,6 +222,17 @@ symagent kb-candidates --reject <id> --reason "..."
 - **契约与证据**：第 12 类契约 `blackbox-campaign` 强制 `model_boundary` 与负结果标记，拦截“本实验完成黑盒 AES 破解/密钥恢复”等越界文本；实际库实验 **#128** `aes-blackbox-campaign-20261217t111721`（completed/verified）、重放 **#129**、`reproduction_check` 通过、`contract-check 128` 最终 **pass**（0 error / 0 warning，证据 #113）；`memory-sync` 后 129 条 active memory。
 - **KB 更新**：`kb/literature/aes-high-round.yaml` 新增 `tao2015biclique`（含基准记录：10/10 轮，`2^126.01` 时间/`2^72` 数据，memory 未从摘要提取故为 null）与 `sule2026localinversion`（仅文献记录，不登记为已验证攻击）；`docs/aes-blackbox-10-round-campaign.md` 记录完整审计与边界；`docs/aes-9-10-rounds.md`、`docs/aes-cryptanalysis.md`、`docs/algorithm-coverage.md`、`kb/skills/aes-cryptanalysis/SKILL.md` 已同步。
 - **测试**：新增 `tests/test_aes_blackbox_campaign.py`、`tests/test_aes_local_inversion.py`；`tests/test_platform_audit.py` 攻击一致性检查更新为 213 条；全量 pytest、`symagent validate`、`scripts/verify_portable_env.py` 待最终复跑确认后随提交推送。
+
+### 3.1.8 2026-12-17 跨密码方法迁移与杂糅算法实验（负结果）
+
+- **目标**：回应用户“尝试不同方法、不局限于已有结果、迁移其他密码破解方法、构思杂糅算法完成 10 轮破解”的要求。新增 `analysis/aes_method_transfer.py`，在标准单密钥黑盒 AES-128 模型下实际运行 5 类跨密码方法迁移探针和 6 种杂糅算法设想；结论仍为负结果（`status=no_practical_blackbox_break`，`practical_blackbox_break=false`，`blackbox_key_recovered=false`，未恢复密钥）。
+- **Cube/高阶差分（流密码迁移）**：3 轮 Square 对照（8-bit 活跃字节 cube，`final_mixcolumns=True`）输出异或全零 16/16；10 轮随机 4 个 8-bit + 1 个 12-bit cube 全部 `zero_output_bytes=0/16`，无全零 superpoly，不构成区分器/密钥恢复。
+- **Yoyo game（Skipjack/Feistel/通用 SPN 迁移）**：在 final MixColumns 的 AES 变体上 4 轮精确 yoyo 性质 12/12 次零列模式匹配；5 轮 1/12、10 轮 1/12（偶然匹配，`all_match=false`）。只到 4 轮，不能到 10 轮。
+- **Subspace trail / invariant subspace**：验证 `D0={0,5,10,15} → C0={0,1,2,3} → M0=MC(ID0)` 的 1 轮/2 轮仿射含入（64 次采样全通过）；从 32-bit 子空间 M0 再走 1 轮，64 个差分向量生成秩 64（>32），`extends_beyond_2_rounds=false`，轨迹塌缩。
+- **Value-MITM 字节依赖**：轮密钥单字节依赖主密钥字节数 `[1,2,5,...]`；状态字节最小依赖数轮 1..10 为 `[6,16,16,...]`；第 2 轮后每个状态字节依赖全部 16 个主密钥字节，边界 1..9 的前向/后向可计算字节对均无 disjoint master-key 子集（0 对），value-MITM 分裂不存在。
+- **限时 SAT/代数尝试**：朴素 S-box 表 CNF；1 轮 800 vars / 42,752 clauses，0.017s 编码 + 3.763s 求解 → sat（验证编码）；10 轮 10,016 vars / 442,496 clauses，0.246s 编码 + 8s 子进程限时 → timeout，未解出密钥。
+- **杂糅设想**：dependency-MITM+积分、cube+yoyo、subspace+外层猜测、local inversion+cube/MITM、SAT+猜测确定、biclique+SAT/matching 六种均未形成实用 10 轮黑盒攻击；另评估 ePrint 2026/2959 的 guess-and-determine rebound/free-start collision 依赖哈希 free-start 自由度，不能直接迁移到单密钥 KPA。
+- **契约与库记录**：第 13 类契约 `method-transfer`（强制负结果边界，拦截 3/4/2 轮探针与 SAT 超时的越界外推）；实际库实验 **#130** `aes-method-transfer-20261217t114130`（completed/verified，约 14.6s）、重放 **#131**，`reproduction_check` 通过，`contract-check 130 --record` **pass**（证据 #117）；`memory-sync` 后 131 条 active memory。文档：`docs/aes-method-transfer-lab.md`。
 
 ### 3.2 参考算法实现
 

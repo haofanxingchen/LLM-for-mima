@@ -1,0 +1,111 @@
+# AES-128 跨密码方法迁移与杂糅算法实验（10 轮黑盒负结果，2026-12-17）
+
+> 要求：继续尝试不同方法，不局限于已有 AES 结果；把其他密码的破解方法迁移到 AES 上，或自行构思杂糅算法，看能否完成 10 轮破解。
+>
+> **结论**：本轮新增并实际运行了 5 类跨密码方法迁移探针和 6 种杂糅算法设想。它们都只复现了各自已知的有限轮数性质或在 10 轮处失败，**没有发现、没有实现、也没有恢复任何实用黑盒 10 轮 AES-128 密钥**。标准单密钥黑盒 10 轮 AES-128 仍未被实用破解。
+
+## 1. 平台记录
+
+- 新增模块：`src/symagent/analysis/aes_method_transfer.py`
+- CLI：`symagent aes-attack --mode transfer --rounds 10 --seed 42 --record --json`
+- Agent 工具：`aes_attack(mode="transfer", ...)`
+- 流水线：`run_experiment(cipher="aes", method="method-transfer", max_rounds=10)`
+- 第 13 类契约：`method-transfer`（强制负结果边界；拦截把 3 轮积分、4 轮 yoyo、2 轮 subspace trail 或 SAT 超时外推为 10 轮破解）
+- 能力矩阵：AES `method-transfer`（engine `transfer-lab`，verifier `aes_method_transfer.verify_transfer_lab`）
+
+实际库记录（seed=42）：
+
+| 项目 | 值 |
+| --- | --- |
+| 主实验 | **#130** `aes-method-transfer-20261217t114130`（completed，verified，`status=no_practical_blackbox_break`） |
+| 重放实验 | **#131** `aes-method-transfer-20261217t114149` |
+| 复现检查 | `reproduction_check` 通过 |
+| 契约检查 | `contract-check 130` **pass**（0 error / 0 warning，证据 #117） |
+| 运行用时 | 约 14.6 秒（含 8 秒 SAT 超时） |
+| 研究记忆 | `memory-sync` 后 131 条 active memory |
+
+复现：
+
+```powershell
+symagent aes-attack --mode transfer --rounds 10 --seed 42 --record --json
+symagent experiment-reproduce 130
+symagent contract-check 130 --record
+```
+
+## 2. 迁移的方法与本地结果
+
+### 2.1 Cube attack / 高阶差分（流密码方向）
+
+- 来源思路：Dinur–Shamir cube attack；把公开明文/IV 位当作 cube，对 2^d 个输入求输出异或，寻找低次/零 superpoly。
+- 平台探针：
+  - **3 轮 Square 对照**：取一个活跃输入字节的 8 个 bit 作为 cube，`final_mixcolumns=True`；输出异或为全零，`zero_output_bytes=16/16`，复现经典积分性质。
+  - **10 轮随机 cube**：4 个 8-bit cube + 1 个 12-bit cube（标准 10 轮 AES-128，最终轮无 MixColumns）；每个 cube 的输出异或均无零字节（5 个 cube 全部 `zero_output_bytes=0/16`）。
+- 结论：3 轮积分对照成立，但 10 轮随机 cube 呈现随机分布，没有找到全零 superpoly；**不构成 10 轮区分器或密钥恢复**。
+
+### 2.2 Yoyo game（Skipjack / Feistel / 通用 SPN 方向）
+
+- 来源思路：Rønjom–Bardeh–Helleseth, *Yoyo Tricks with AES*, ASIACRYPT 2017（ePrint 2017/980）；yoyo 通过交换两个密文的 32-bit 列并在加解密之间往返，保持明文/密文差分的零模式。
+- 平台探针（对 final MixColumns 的 AES 变体）：
+  - 4 轮：12/12 次试验的零列模式与原始明文差分一致（`all_match=true`），验证 4 轮精确 yoyo 性质。
+  - 5 轮：仅 1/12 次偶然一致（`all_match=false`）。
+  - 10 轮：仅 1/12 次偶然一致（`all_match=false`）。
+- 结论：yoyo 迁移在 AES 上确实有效，但只到 4 轮精确性质；**5 轮和 10 轮均失败**。这与 yoyo 文献中 5 轮需额外 key guessing/2^11+ 数据、6 轮仅不可行区分器的边界一致。
+
+### 2.3 Subspace trail / invariant subspace（AES-like / PRINCE 类方向）
+
+- 来源思路：Grassi–Rechberger–Rønjom, *Subspace Trail Cryptanalysis and its Applications to AES*（ePrint 2016/592）。
+- 平台验证（列优先状态索引）：
+  - `C0 = {0,1,2,3}`（第 0 列），`D0 = {0,5,10,15}`（ShiftRows 映到第 0 列的对角线），`ID0 = {0,7,10,13}`，`M0 = MC(ID0)` 是 32-bit 线性子空间。
+  - **D0 → C0**（1 轮）：64 次随机陪集采样全部落在 C0 仿射子空间内（true）。
+  - **C0 → M0**（1 轮）：64 次采样全部落在 M0 内（true）。
+  - **D0 → M0**（2 轮）：64 次采样全部落在 M0 内（true）。
+  - **第 3 轮**：从 M0 陪集出发的 64 个差分向量生成秩为 **64**（> 32），不再被任何 32 维子空间包含（`extends_beyond_2_rounds=false`）。
+- 结论：AES 的精确 subspace trail 只延长到 2 轮；再加一轮即塌缩。后续轮数只能靠外层 key guessing 形成有限轮区分器，**不能直接到 10 轮，也不是密钥恢复**。
+
+### 2.4 Value-MITM / 字节依赖分析（hash preimage MITM 方向）
+
+- 来源思路：MITM 预像/分组密码攻击，把主密钥字节分给前向和后向两个独立计算侧，在中间状态匹配。
+- 平台计算（AES-128 密钥编排 + 标准加密的字节级依赖，已知明文/密文）：
+  - 轮密钥单字节依赖主密钥字节数（轮 0..10 首字节）：`[1, 2, 5, 5, 5, 5, 5, 5, 5, 5, 5]`。
+  - 状态字节最小依赖主密钥字节数（轮 1..10）：`[6, 16, 16, 16, 16, 16, 16, 16, 16, 16]`。
+  - **第 2 轮后每个状态字节都依赖全部 16 个主密钥字节**（`diffusion_round_all16=2`）。
+  - 对每个中间边界 r=1..9，检查前向可计算字节集合与后向可计算字节集合是否存在**互不相交的主密钥字节子集**：所有边界均为 **0 个 disjoint pair**（`disjoint_value_mitm_boundary_found=false`）。
+- 结论：在这种 value-computation 的字节依赖模型下，AES-128 没有可把 128-bit 密钥分成两个独立子集的标准 MITM 分裂；这也是为什么达到 7–10 轮的是依赖差分/多集的 DS-MITM/biclique，而不是简单的 value-MITM。**不是 10 轮攻击**。
+
+### 2.5 限时 SAT / 代数方程尝试（代数密码分析方向）
+
+- 平台实现：把 AES-128 的 S-box 直接编码为 256×8 个表约束，XOR/MixColumns 编码成 CNF；对一个已知明文-密文对、未知 128-bit 主密钥，用 `Cadical195` 在独立子进程中限时求解。
+- 实测：
+  - **1 轮**：800 个变量、42,752 个子句；编码 0.017s，求解 **3.763s → sat**（验证编码可用）。
+  - **10 轮**：10,016 个变量、442,496 个子句；编码 0.246s，子进程限时 8s **timeout**，未恢复任何密钥。
+- 结论：朴素 CNF 的 1 轮实例已经需要数秒，10 轮实例在 8 秒内完全无解；加密 S-box 的直接表编码并非实用 10 轮攻击路径。**超时是限时负结果，不是不可能性证明，也不构成密钥恢复**。
+
+## 3. 其他密码方法迁移评估
+
+| 方法 | 来源 | 迁移评估 |
+| --- | --- | --- |
+| Cube / 高阶差分 | 流密码（Trivium/Grain/Ascon 等） | 已在 AES 上实测：仅 3 轮积分对照成立，10 轮随机 cube 无零和；不构成 10 轮攻击 |
+| Yoyo game | Skipjack / Feistel / 通用 SPN | 已在 AES 上实测：4 轮精确成立，5/10 轮失败 |
+| Subspace trail / invariant subspace | AES-like / PRINCE-like | 已在 AES 上实测：D0→C0→M0 精确 2 轮，下一轮秩 64 塌缩 |
+| Value-MITM / 依赖分裂 | hash preimage MITM | 已计算：第 2 轮后状态字节依赖全 16 主密钥字节，无 disjoint split |
+| SAT / 代数方程 | 代数密码分析 | 已实测：1 轮 sat，10 轮 8s 超时；朴素编码不可扩展 |
+| Guess-and-Determine Rebound / free-start collision | AES-256-DM/MMO 哈希碰撞（ePrint 2026/2959，全 14 轮 2^60 time / 2^24 memory） | **不能直接迁移**：该攻击利用 free-start IV/消息自由度与哈希模式结构；标准单密钥 KPA 下没有这些自由度，不能把哈希碰撞复杂度当成 AES-128 密钥恢复 |
+
+## 4. 本轮构思的杂糅算法尝试
+
+| 杂糅设想 | 结果 |
+| --- | --- |
+| Dependency-MITM + 积分过滤 | 依赖表显示第 2 轮后无 disjoint value split；积分过滤最多到 6 轮；失败 |
+| Cube + yoyo 过滤 | 10 轮随机 cube 呈随机分布；yoyo 仅 4 轮精确；失败 |
+| Subspace trail + 外层 key guessing | 2 轮 trail 后第 3 轮即塌缩，外层猜测无法恢复 10 轮 key-independent 结构；失败 |
+| Local inversion + cube/MITM 过滤 | 局部反演仅 partial-key 周期起点有效，全 128 位仍 ~2^64 顺序黑盒调用；过滤没有补上缺失原像；失败 |
+| SAT + 猜测-确定字节约束 | 10 轮 CNF 超时；字节约束没有改变密钥编排扩散屏障；失败 |
+| Biclique + SAT/matching 加速 | 公开 full-round 仍为 biclique 家族 ~2^126（改进 2^126.01 / 全码本 2^125.56）；SAT/matching 未提供靠拢实用 2^40 的加速；失败 |
+
+## 5. 边界与结论
+
+- 本轮所有探针都是**标准单密钥黑盒 AES-128**（chosen/known plaintext，无故障、无相关密钥、无侧信道、无白盒/神经实现 oracle）下的负结果；没有恢复任何 10 轮黑盒密钥。
+- 迁移方法确实在 AES 上复现了它们的**有限轮数**性质（3 轮积分、4 轮 yoyo、2 轮 subspace trail），但这些性质都不延伸到 10 轮，且都不是密钥恢复。
+- 10 轮 wide-trail 结构下界 55 仍只是结构约束；fault-model DFA 的 10 轮密钥恢复（实验 #126）仍是故障注入模型结果，不是黑盒破解。
+- 当前公开最佳单密钥 full-round AES-128 仍是 biclique 家族，约 `2^126`，相对 `2^128` 仅快约 1.8–2.4 bit，不构成实用破解。
+- 相关文件：`docs/aes-blackbox-10-round-campaign.md`、`docs/aes-9-10-rounds.md`、`docs/aes-cryptanalysis.md`、`src/symagent/analysis/aes_method_transfer.py`、`tests/test_aes_method_transfer.py`。

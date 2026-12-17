@@ -12,8 +12,9 @@ from ..db import jdump, jload, query, query_one, utcnow
 from ..analysis import present_diff
 from ..analysis.registry import run_search
 from .report import (aes_attack_markdown, aes_blackbox_campaign_markdown,
-                     aes_fault_markdown, comparison_markdown,
-                     experiment_markdown, hull_markdown, sample_markdown)
+                     aes_fault_markdown, aes_method_transfer_markdown,
+                     comparison_markdown, experiment_markdown, hull_markdown,
+                     sample_markdown)
 
 
 def _safe_slug(text: str) -> str:
@@ -127,6 +128,23 @@ def run_experiment(conn: sqlite3.Connection, cipher_slug: str, method: str = "di
             integral_trials=int(extra.get("integral_trials", 2)),
             local_inversion_bits=tuple(extra.get("local_inversion_bits", (8, 12, 16, 20, 24))),
             local_inversion_trials=int(extra.get("local_inversion_trials", 30)),
+            plan_id=plan_id,
+            config_extra=extra,
+        )
+    if cipher_slug.lower() == "aes" and method.lower() in (
+        "method-transfer", "method-transfer-lab", "transfer-lab",
+    ):
+        extra = dict(config_extra or {})
+        return run_aes_method_transfer_experiment(
+            conn,
+            rounds=int(max_rounds),
+            seed=int(extra.get("seed", 0)),
+            cube_dim8=int(extra.get("cube_dim8", 4)),
+            cube_dim12=int(extra.get("cube_dim12", 1)),
+            yoyo_trials=int(extra.get("yoyo_trials", 12)),
+            subspace_samples=int(extra.get("subspace_samples", 64)),
+            sat_rounds=tuple(extra.get("sat_rounds", (1, 10))),
+            sat_timeout=float(extra.get("sat_timeout", 8.0)),
             plan_id=plan_id,
             config_extra=extra,
         )
@@ -831,6 +849,156 @@ def run_aes_blackbox_campaign_experiment(
     return exp_dict
 
 
+def run_aes_method_transfer_experiment(
+    conn: sqlite3.Connection,
+    rounds: int = 10,
+    *,
+    seed: int = 0,
+    cube_dim8: int = 4,
+    cube_dim12: int = 1,
+    yoyo_trials: int = 12,
+    subspace_samples: int = 64,
+    sat_rounds: tuple = (1, 10),
+    sat_timeout: float = 8.0,
+    plan_id: Optional[int] = None,
+    config_extra: Optional[Dict[str, Any]] = None,
+) -> Dict[str, Any]:
+    """Run and record the cross-cipher method-transfer lab (negative result)."""
+    if int(rounds) != 10:
+        raise ValueError("run_aes_method_transfer_experiment requires rounds=10")
+    method_slug = "method-transfer"
+    config: Dict[str, Any] = {
+        "rounds": 10,
+        "seed": int(seed),
+        "engine": "transfer-lab",
+        "timeout": float(sat_timeout),
+        "objective": "key-recovery",
+        "max_rounds": 10,
+        "cube_dim8": int(cube_dim8),
+        "cube_dim12": int(cube_dim12),
+        "yoyo_trials": int(yoyo_trials),
+        "subspace_samples": int(subspace_samples),
+        "sat_rounds": [int(r) for r in sat_rounds],
+        "sat_timeout": float(sat_timeout),
+    }
+    config.update(config_extra or {})
+    exp = create_experiment(
+        conn, "aes", method_slug, 10, objective="key-recovery",
+        name="AES-128 cross-cipher method-transfer lab (cube/yoyo/subspace/MITM/SAT; negative result)",
+        config=config,
+    )
+    exp_id = int(exp["id"])
+    artifact_dir = DATA_DIR / "artifacts" / exp["slug"]
+    artifact_dir.mkdir(parents=True, exist_ok=True)
+    record_event(conn, exp_id, "planner",
+                 "目标：把流密码 cube/高阶差分、Skipjack/SPN yoyo、子空间轨迹、value-MITM 依赖分析、"
+                 "SAT/代数方法迁移到标准单密钥黑盒 10 轮 AES-128，检验是否有效。")
+    conn.commit()
+    record_event(conn, exp_id, "executor",
+                 "运行 3 轮积分对照与 10 轮随机 cube；4/5/10 轮 yoyo 交换；D0→C0→M0 子空间轨迹；"
+                 "AES-128 字节依赖/MITM 分裂检查；1 轮与 10 轮 CNF 限时 SAT。")
+    conn.commit()
+    from ..analysis import aes_method_transfer
+
+    try:
+        result = aes_method_transfer.run_transfer_lab(
+            rounds=10,
+            seed=int(seed),
+            cube_dim8=int(cube_dim8),
+            cube_dim12=int(cube_dim12),
+            yoyo_trials=int(yoyo_trials),
+            subspace_samples=int(subspace_samples),
+            sat_rounds=tuple(int(r) for r in sat_rounds),
+            sat_timeout=float(sat_timeout),
+        )
+    except Exception as exc:
+        result = {
+            "cipher": "aes", "variant": "AES-128", "method": method_slug,
+            "kind": "method-transfer", "objective": "key-recovery",
+            "rounds": 10, "total_rounds": 10, "status": "error",
+            "verified": False, "practical_blackbox_break": False,
+            "blackbox_key_recovered": False, "recovered_key_hex": None,
+            "probes": {}, "transfer_matrix": [], "hybrid_attempts": [],
+            "error": str(exc), "message": str(exc),
+            "model_boundary": (
+                "Single-key black-box AES-128 method-transfer lab error; no practical "
+                "break found; no key recovered; not a break."
+            ),
+        }
+    finished = utcnow()
+    artifact_path = artifact_dir / "transfer-lab.json"
+    artifact_path.write_text(json.dumps(result, ensure_ascii=False, indent=2), encoding="utf-8")
+    status = "completed" if result.get("verified") else "no_result"
+    best = dict(result)
+    best.setdefault("rounds", 10)
+    best["attempted_rounds"] = 1
+    probes = result.get("probes") or {}
+    sat_entries = (probes.get("sat_bounded") or {}).get("entries") or []
+    record_event(
+        conn, exp_id, "evaluator",
+        f"迁移实验状态={result.get('status')} verified={result.get('verified')} "
+        f"practical_blackbox_break={result.get('practical_blackbox_break')} "
+        f"probes={len(probes)} sat={[(e.get('rounds'), e.get('status')) for e in sat_entries]}",
+    )
+    conn.commit()
+    cur = conn.execute(
+        "INSERT INTO runs (experiment_id,round_index,status,objective_value,result_json,artifact_path,log) "
+        "VALUES (?,?,?,?,?,?,?)",
+        (
+            exp_id, 10, str(result.get("status") or "error"),
+            None, jdump(result), str(artifact_path),
+            result.get("conclusion") or result.get("error") or "",
+        ),
+    )
+    run_id = int(cur.lastrowid)
+    if result.get("verified"):
+        details = {
+            "model_boundary": result.get("model_boundary"),
+            "practical_blackbox_break": result.get("practical_blackbox_break"),
+        }
+        for metric, value, unit in (
+            ("practical_blackbox_break", 0.0, "boolean"),
+            ("transfer_probes", float(len(probes)), "probes"),
+            ("hybrid_attempts", float(len(result.get("hybrid_attempts") or [])), "hybrids"),
+        ):
+            conn.execute(
+                "INSERT INTO results (experiment_id,run_id,metric,value,unit,verified,details_json) "
+                "VALUES (?,?,?,?,?,?,?)",
+                (exp_id, run_id, metric, float(value), unit, 1, jdump(details)),
+            )
+    conn.commit()
+    benchmark = _benchmark_comparison(conn, "aes", method_slug, 10)
+    exp_for_report = dict(exp)
+    exp_for_report.update({
+        "status": status, "finished_at": finished,
+        "best_result": best, "best_result_json": jdump(best),
+        "benchmark_comparison": benchmark,
+    })
+    events = [dict(r) for r in query(conn, "SELECT * FROM events WHERE experiment_id=? ORDER BY id", (exp_id,))]
+    report_dir = DATA_DIR / "reports"
+    report_dir.mkdir(parents=True, exist_ok=True)
+    report_path = report_dir / f"{exp['slug']}.md"
+    report_path.write_text(
+        aes_method_transfer_markdown(exp_for_report, result, events), encoding="utf-8",
+    )
+    conn.execute(
+        "UPDATE experiments SET status=?, finished_at=?, best_result_json=?, benchmark_json=?, "
+        "report_path=?, notes=? WHERE id=?",
+        (status, finished, jdump(best), jdump(benchmark), str(report_path), None, exp_id),
+    )
+    conn.commit()
+    row = query_one(conn, "SELECT * FROM experiments WHERE id=?", (exp_id,))
+    assert row is not None
+    exp_dict = dict(row)
+    exp_dict["best_result"] = jload(exp_dict.get("best_result_json"), {})
+    exp_dict["benchmark_comparison"] = benchmark
+    exp_dict["report_path"] = str(report_path)
+    exp_dict["runs"] = [{"round_index": 10, "status": result.get("status"), "result": result}]
+    exp_dict["events"] = events
+    evidence.record_experiment_evidence(conn, exp_dict, plan_id=plan_id)
+    return exp_dict
+
+
 def run_hull_experiment(conn: sqlite3.Connection, cipher_slug: str,
                         method: str = "differential", rounds: int = 4,
                         max_trails: int = 4, timeout: float = 60.0,
@@ -1214,6 +1382,20 @@ def replay_experiment(conn: sqlite3.Connection, ident: str) -> Dict[str, Any]:
             integral_trials=int(cfg.get("integral_trials", 2)),
             local_inversion_bits=tuple(cfg.get("local_inversion_bits", (8, 12, 16, 20, 24))),
             local_inversion_trials=int(cfg.get("local_inversion_trials", 30)),
+            config_extra=common,
+        )
+    if (str(original.get("cipher_slug") or "").lower() == "aes"
+            and method in ("method-transfer", "method-transfer-lab", "transfer-lab")):
+        return run_aes_method_transfer_experiment(
+            conn,
+            rounds=rounds,
+            seed=int(cfg.get("seed", 0)),
+            cube_dim8=int(cfg.get("cube_dim8", 4)),
+            cube_dim12=int(cfg.get("cube_dim12", 1)),
+            yoyo_trials=int(cfg.get("yoyo_trials", 12)),
+            subspace_samples=int(cfg.get("subspace_samples", 64)),
+            sat_rounds=tuple(cfg.get("sat_rounds", (1, 10))),
+            sat_timeout=float(cfg.get("sat_timeout", cfg.get("timeout", 8.0))),
             config_extra=common,
         )
     return run_experiment(

@@ -412,6 +412,116 @@ def aes_blackbox_campaign_markdown(experiment: Dict[str, Any], result: Dict[str,
     return "\n".join(lines) + "\n"
 
 
+def aes_method_transfer_markdown(experiment: Dict[str, Any], result: Dict[str, Any],
+                                 events: Optional[List[Dict[str, Any]]] = None) -> str:
+    lines: List[str] = [
+        f"# 实验报告：{experiment.get('name') or experiment.get('slug')}",
+        "",
+        "## 1. 基本信息",
+        "",
+        "| 字段 | 值 |",
+        "| --- | --- |",
+    ]
+    for key in ("slug", "cipher_slug", "variant", "method", "objective", "target_rounds",
+                "status", "started_at", "finished_at"):
+        lines.append(f"| {key} | {_fmt(experiment.get(key))} |")
+    try:
+        config = json.loads(experiment.get("config_json") or "{}")
+    except (TypeError, ValueError):
+        config = {}
+    lines.append(f"| engine | {_fmt(config.get('engine', 'transfer-lab'))} |")
+    lines.append(f"| seed | {_fmt(config.get('seed'))} |")
+    lines.append(f"| sat_timeout | {_fmt(config.get('sat_timeout'))} |")
+    lines.append("")
+    lines.append("## 2. 迁移实验结论（负结果）")
+    lines.append("")
+    lines.append(f"- 结果状态：**{result.get('status')}**（verified={result.get('verified')}）")
+    lines.append(f"- 是否找到实用黑盒 10 轮攻击：**{result.get('practical_blackbox_break')}**")
+    lines.append("- 是否恢复黑盒 10 轮密钥：**否**（`recovered_key_hex=null`）")
+    lines.append(f"- 模型边界：{result.get('model_boundary')}")
+    lines.append(f"- 结论摘要：{result.get('conclusion')}")
+    lines.append("")
+    lines.append("## 3. 跨密码方法迁移矩阵")
+    lines.append("")
+    lines.append("| 方法 | 来源领域 | AES 探针 | 观察 | 结果 |")
+    lines.append("| --- | --- | --- | --- | --- |")
+    for row in result.get("transfer_matrix") or []:
+        lines.append(
+            f"| {row.get('method')} | {row.get('source_domain')} | {row.get('aes_probe')} | "
+            f"{row.get('max_rounds_observed')} | {row.get('outcome')} |"
+        )
+    lines.append("")
+    probes = result.get("probes") or {}
+    lines.append("## 4. 本地探针结果")
+    lines.append("")
+    cube = probes.get("cube_attack") or {}
+    control = cube.get("control_3_round_full_mix") or {}
+    lines.append("### 4.1 Cube attack / 高阶差分（流密码迁移）")
+    lines.append("")
+    lines.append(f"- 3 轮 Square 对照：all_zero={control.get('all_zero')}，"
+                 f"zero_output_bytes={control.get('zero_output_bytes')}/16")
+    for row in cube.get("full_10_round_cubes") or []:
+        lines.append(f"- 10 轮随机 cube dim={row.get('dimension')}：zero_output_bytes="
+                     f"{row.get('zero_output_bytes')}/16，all_zero={row.get('all_zero')}")
+    lines.append(f"- 是否找到 10 轮全零 cube：{cube.get('full_10_all_zero_cube_found')}；"
+                 f"边界：{cube.get('boundary')}")
+    lines.append("")
+    yoyo = probes.get("yoyo_game") or {}
+    lines.append("### 4.2 Yoyo game（Skipjack/Feistel/通用 SPN 迁移）")
+    lines.append("")
+    for key in ("4", "5", "10"):
+        row = (yoyo.get("rounds_tested") or {}).get(key) or {}
+        lines.append(f"- {key} 轮：zero_pattern_matches={row.get('zero_pattern_matches')}/"
+                     f"{row.get('trials')}，all_match={row.get('all_match')}")
+    lines.append(f"- 边界：{yoyo.get('boundary')}")
+    lines.append("")
+    subspace = probes.get("subspace_trail") or {}
+    lines.append("### 4.3 Subspace trail / invariant subspace（AES-like/PRINCE 类迁移）")
+    lines.append("")
+    spaces = subspace.get("spaces") or {}
+    lines.append(f"- C0={spaces.get('C0_positions')}，D0={spaces.get('D0_positions')}，"
+                 f"ID0={spaces.get('ID0_positions')}，M0 维数={spaces.get('M0_dimension_bits')} bit")
+    lines.append(f"- D0→C0(1轮)={subspace.get('D0_to_C0_round1')}，"
+                 f"C0→M0(1轮)={subspace.get('C0_to_M0_round1')}，"
+                 f"D0→M0(2轮)={subspace.get('D0_to_M0_round2')}")
+    lines.append(f"- 下一轮差分生成秩={subspace.get('next_round_difference_rank')}，"
+                 f"是否仍为 32 维子空间轨迹={subspace.get('extends_beyond_2_rounds')}")
+    lines.append(f"- 边界：{subspace.get('boundary')}")
+    lines.append("")
+    dep = probes.get("dependency_mitm") or {}
+    lines.append("### 4.4 Value-MITM / 字节依赖分析（hash preimage MITM 迁移）")
+    lines.append("")
+    lines.append(f"- 每轮轮密钥字节依赖主密钥字节数（首字节）：{dep.get('round_key_byte_dependency_sizes')}")
+    lines.append(f"- 状态字节最小依赖主密钥字节数（1..10 轮）：{dep.get('forward_min_key_bytes_by_round')}")
+    lines.append(f"- 全 16 字节扩散轮：{dep.get('diffusion_round_all16')}；"
+                 f"存在 disjoint value-MITM split：{dep.get('disjoint_value_mitm_boundary_found')}")
+    lines.append(f"- 边界：{dep.get('boundary')}")
+    lines.append("")
+    sat = probes.get("sat_bounded") or {}
+    lines.append("### 4.5 限时 SAT / 代数方程（代数密码分析迁移）")
+    lines.append("")
+    for entry in sat.get("entries") or []:
+        lines.append(f"- {entry.get('rounds')} 轮：status={entry.get('status')}，"
+                     f"vars={entry.get('num_vars')}，clauses={entry.get('num_clauses')}，"
+                     f"encode={entry.get('encode_seconds')}s，solve={entry.get('solve_seconds')}s，"
+                     f"timeout={entry.get('timeout_seconds')}s")
+    lines.append(f"- 10 轮是否被 SAT 解出：{sat.get('full_10_solved')}；边界：{sat.get('boundary')}")
+    lines.append("")
+    lines.append("## 5. 构思的杂糅算法尝试")
+    lines.append("")
+    for item in result.get("hybrid_attempts") or []:
+        lines.append(f"- **{item.get('name')}**：{item.get('idea')} → {item.get('outcome')} "
+                     f"（practical_10_round_blackbox_break={item.get('practical_10_round_blackbox_break')}）")
+    lines.append("")
+    if events:
+        lines.append("## 6. 事件日志")
+        lines.append("")
+        for ev in events:
+            lines.append(f"- `{ev.get('created_at')}` **{ev.get('role')}**：{ev.get('message')}")
+        lines.append("")
+    return "\n".join(lines) + "\n"
+
+
 def summary_markdown(rows: List[Dict[str, Any]], generated_at: str = "") -> str:
     lines = ["# 实验最佳结果汇总", ""]
     if generated_at:

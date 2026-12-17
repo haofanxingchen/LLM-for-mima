@@ -181,6 +181,31 @@ def main(argv=None) -> int:
         checks["aes_blackbox_campaign"] = {"ok": False, "error": str(exc)}
         failures += 1
 
+    checks["aes_method_transfer"] = {"ok": False}
+    try:
+        from symagent.analysis import aes_method_transfer
+        lab = aes_method_transfer.run_transfer_lab(
+            10, seed=1, cube_dim8=1, cube_dim12=0, yoyo_trials=3,
+            subspace_samples=36, sat_rounds=(10,), sat_timeout=0.5,
+        )
+        checks["aes_method_transfer"] = {
+            "ok": bool(
+                lab.get("verified")
+                and lab.get("practical_blackbox_break") is False
+                and lab.get("blackbox_key_recovered") is False
+                and lab.get("status") == "no_practical_blackbox_break"
+            ),
+            "status": lab.get("status"),
+            "probes": len(lab.get("probes") or {}),
+            "hybrids": len(lab.get("hybrid_attempts") or []),
+            "boundary": "cross-cipher method-transfer probes; negative result, no key recovered",
+        }
+        if not checks["aes_method_transfer"]["ok"]:
+            failures += 1
+    except Exception as exc:
+        checks["aes_method_transfer"] = {"ok": False, "error": str(exc)}
+        failures += 1
+
     test_result = None
     if args.run_tests:
         env = os.environ.copy()
@@ -227,6 +252,8 @@ def main(argv=None) -> int:
               f" (rounds={checks['aes_fault'].get('rounds')}/10, single-bit fault model only)")
         print(f"  aes 10-round black-box campaign: {'OK' if checks['aes_blackbox_campaign'].get('ok') else 'FAIL'}"
               f" (status={checks['aes_blackbox_campaign'].get('status')}, negative result; no key recovered)")
+        print(f"  aes cross-cipher method-transfer lab: {'OK' if checks['aes_method_transfer'].get('ok') else 'FAIL'}"
+              f" (status={checks['aes_method_transfer'].get('status')}, probes={checks['aes_method_transfer'].get('probes')}, negative result)")
         if test_result is not None:
             print(f"  smoke tests: {'OK' if test_result['ok'] else 'FAIL'}")
         print(f"Summary: failures={failures} warnings={warnings}")

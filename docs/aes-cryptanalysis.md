@@ -7,10 +7,12 @@
 > **9–10 轮攻关补充**：新增 `docs/aes-9-10-rounds.md`。黑盒 9–10 轮按论文成本建模（9 轮 AES-192/256 MITM、10 轮 AES-256 MITM、10 轮 AES-128 biclique）；结构层面 10 轮 wide-trail 活跃 S 盒下界 55；**故障注入模型**下新增 `analysis/aes_fault.py`，用第 10 轮输入单比特故障 80 个故障密文端到端恢复完整 10 轮 AES-128 主密钥（独立复核；不是黑盒破解，详见该文档）。
 >
 > **黑盒 10 轮方法组合负结果（2026-12-17）**：新增 `docs/aes-blackbox-10-round-campaign.md`、`analysis/aes_blackbox_campaign.py` 与 `analysis/aes_local_inversion.py`。平台在单密钥黑盒模型下枚举 8 类方法组合并运行 10 轮探针，结论是**没有找到实用黑盒 10 轮 AES-128 密钥恢复**（实验 #128/#129，契约 #113 pass，未恢复密钥）；2026-08 局部反演预印本 arXiv:2608.22904 的 partial-key 实验不能外推为完整 AES 破解。
+>
+> **跨密码方法迁移实验（2026-12-17 追加）**：新增 `docs/aes-method-transfer-lab.md` 与 `analysis/aes_method_transfer.py`：迁移并实测 cube/高阶差分（3 轮积分对照成立、10 轮随机 cube 无零和）、yoyo game（4 轮精确、5/10 轮失败）、subspace trail（D0→C0→M0 精确 2 轮、下一轮秩 64 塌缩）、value-MITM 字节依赖（第 2 轮后全 16 主密钥字节依赖、无 disjoint split）、限时 SAT（1 轮 sat ~3.8s、10 轮 8s 超时）。实际库实验 #130/#131，契约 #117 pass，仍未恢复 10 轮密钥。
 
 ## 1. 先说结论：完整 AES 没有被实用破解
 
-- **AES-128 完整 10 轮**：目前公开最好的单密钥攻击是 biclique 家族：Bogdanov–Khovratovich–Rechberger（ePrint 2011/449）时间 `2^126.18`、数据 `2^88`、存储 `2^8`；Tao–Wu（ACISP 2015）改进到时间 `2^126.01`、数据 `2^72`；ePrint 2014/932 的全码本 biclique 类到 `2^125.56`；相对 `2^128` 暴力搜索只有约 1.8–2.4 bit 的边际加速，**不是实用破解**。2026-12 的黑盒 10 轮方法组合负结果审计见 `docs/aes-blackbox-10-round-campaign.md`（实验 #128/#129，契约 #113 pass，未恢复黑盒密钥）。
+- **AES-128 完整 10 轮**：目前公开最好的单密钥攻击是 biclique 家族：Bogdanov–Khovratovich–Rechberger（ePrint 2011/449）时间 `2^126.18`、数据 `2^88`、存储 `2^8`；Tao–Wu（ACISP 2015）改进到时间 `2^126.01`、数据 `2^72`；ePrint 2014/932 的全码本 biclique 类到 `2^125.56`；相对 `2^128` 暴力搜索只有约 1.8–2.4 bit 的边际加速，**不是实用破解**。2026-12 的黑盒 10 轮方法组合负结果审计见 `docs/aes-blackbox-10-round-campaign.md`（实验 #128/#129，契约 #113 pass，未恢复黑盒密钥）；跨密码方法迁移实验见 `docs/aes-method-transfer-lab.md`（实验 #130/#131，契约 #117 pass，仍未恢复 10 轮密钥）。
 - **AES-192 / AES-256 完整轮**：公开的显著结果（AES-192 12 轮 time `2^176`、AES-256 14 轮 time `2^99.5`）是 **related-key boomerang**（Biryukov–Khovratovich，ePrint 2009/317），需要攻击者控制相关密钥，**不能当成单密钥 AES 被破解**。
 - 因此“完成 AES 的破解”在平台上应被拆成可验证的研究目标：
   1. 复现 reduced-round AES 的确定性攻击与区分器；
@@ -25,14 +27,15 @@
 | 3 轮积分区分器 | `src/symagent/analysis/aes_integral.py` | 1 个活跃输入字节、256 个明文的集合，经 3 个完整 AES 轮后 16 个输出字节异或和均为 0（经典 Square 性质，AES-128/192/256 均适用）；跨随机密钥/基值试验并返回 `model_boundary` |
 | 4 轮 Square 积分密钥恢复 | `src/symagent/analysis/aes_integral.py` | 3 个完整轮 + 标准末轮（SubBytes/ShiftRows/AddRoundKey，无 MixColumns）：逐字节猜末轮密钥、InvSubBytes 后做平衡过滤、多集合求交；恢复 16 字节末轮密钥后反向展开 AES-128 密钥编排得到主密钥；独立 re-encryption + key-schedule 一致性复核 |
 | 注册表 / 流水线 | `analysis/registry.py`、`research/pipeline.py` | `run_search("aes", "integral"/"key-recovery", 4, ...)`；`run_experiment("aes", "integral", max_rounds=4)` 走专用实验记录；AES-192/256 仅积分区分器（`variant`）；报告/运行/结果指标/证据/重放/复现检查全部打通 |
-| CLI | `cli.py` | `symagent aes-attack --mode attack/distinguish/plan/fault/campaign`（`--variant AES-128/192/256`；plan 输出 4–14 轮最新文献景观；fault 为 10 轮单比特故障模型 DFA；campaign 为黑盒 10 轮方法组合负结果审计）；`--record` 写实验/报告/证据；`symagent search --cipher aes --method integral --rounds 4 --engine square-integral` |
+| CLI | `cli.py` | `symagent aes-attack --mode attack/distinguish/plan/fault/campaign/transfer`（`--variant AES-128/192/256`；plan 输出 4–14 轮最新文献景观；fault 为 10 轮单比特故障模型 DFA；campaign 为黑盒 10 轮方法组合负结果审计；transfer 为跨密码方法迁移实验）；`--record` 写实验/报告/证据；`symagent search --cipher aes --method integral --rounds 4 --engine square-integral` |
 | 10 轮故障模型 DFA | `analysis/aes_fault.py` | 单比特故障注入末轮 SubBytes 输入（第 9 轮 AddRoundKey 后）；每字节 5 次故障（共 80 个故障密文）恢复末轮密钥并用 `invert_key_schedule_128` 恢复主密钥；独立 re-encryption/密钥编排/故障重放复核；契约 `fault-key-recovery`；**不是黑盒 AES 破解**，详见 `docs/aes-9-10-rounds.md` |
 | 黑盒 10 轮方法组合负结果审计 | `analysis/aes_blackbox_campaign.py`、`analysis/aes_local_inversion.py` | 枚举 8 类黑盒单密钥方法与组合；运行 10 轮积分平衡探针（0/16 balanced）、10 轮 wide-trail CP-SAT 探针（feasible 55，verified）、局部反演小规模复现与全 128-bit 成本审计；结论 `no_practical_blackbox_break`、未恢复密钥；详见 `docs/aes-blackbox-10-round-campaign.md` |
+| 跨密码方法迁移与杂糅算法实验 | `analysis/aes_method_transfer.py` | 实测 cube/高阶差分（3 轮对照零和、10 轮随机 cube 无零和）、yoyo game（4 轮精确、5/10 失败）、subspace trail（2 轮精确、下一轮秩 64 塌缩）、value-MITM 字节依赖（第 2 轮全 16 字节依赖、无 disjoint split）、限时 SAT（1 轮 sat 3.8s、10 轮 8s 超时）；结论 `no_practical_blackbox_break`；详见 `docs/aes-method-transfer-lab.md` |
 | Agent 工具与技能 | `agent/tools.py`、`kb/skills/aes-cryptanalysis/SKILL.md` | 工具 `aes_attack` 支持 attack/distinguish/plan/fault/campaign；`run_experiment` 支持 AES integral/fault-analysis/blackbox-campaign 路由；技能包写入 FIPS 边界、4 轮攻击、10 轮 fault-model、黑盒负结果与局部反演警告 |
 | 能力矩阵 | `capabilities.py` | AES 的 `integral`/`key-recovery` 由 `square-integral` 实现，`fault-analysis` 由 `single-bit-dfa` 实现（fault-model），`blackbox-campaign` 由 `campaign-audit` 实现（黑盒负结果审计）；三者边界均在能力行中注明 |
 | 知识库 | `kb/benchmarks/aes-integral.yaml`、`kb/literature/aes-square.yaml`、`kb/literature/aes-high-round.yaml`、`kb/benchmarks/aes-high-round.yaml`、`kb/ciphers/aes.yaml`、`kb/methods/method-cards.yaml` | 3 轮积分/4 轮 Square 平台复现记录；9–10 轮 MITM 与 biclique 文献；新增 Tao–Wu 2015 biclique 基准（2^126.01 / 2^72）与 arXiv:2608.22904 文献记录（不登记为已验证攻击）；补充 FIPS-197 C.2/C.3 向量与 S-box 组件检查 |
 | 文档 | `docs/aes-cryptanalysis.md`（本文件）、`docs/aes-9-10-rounds.md`、`docs/aes-blackbox-10-round-campaign.md` | 结论、复现结果、黑盒负结果审计、边界和下一步路线 |
-| 声明契约 | `src/symagent/contracts.py` | 12 类声明契约：含第 10 类 `integral-key-recovery`、第 11 类 `fault-key-recovery`、第 12 类 `blackbox-campaign`（强制负结果边界并拦截“本探索完成黑盒 AES 破解”等越界表述） |
+| 声明契约 | `src/symagent/contracts.py` | 13 类声明契约：含第 10 类 `integral-key-recovery`、第 11 类 `fault-key-recovery`、第 12 类 `blackbox-campaign`、第 13 类 `method-transfer`（均强制负结果/模型边界并拦截越界表述） |
 
 ## 3. 可直接复现的实验
 

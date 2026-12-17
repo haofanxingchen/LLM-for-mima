@@ -797,6 +797,18 @@ CAPABILITIES: List[Dict[str, Any]] = [
         ),
         "direct_pilot": True,
     },
+    {
+        "cipher": "aes", "method": "method-transfer", "engine": "transfer-lab",
+        "kind": "method-transfer", "fixed_endpoints": False,
+        "verifier": "aes_method_transfer.verify_transfer_lab", "status": "implemented",
+        "scope": "black-box-negative",
+        "model_boundary": (
+            "Cross-cipher method-transfer probes on AES-128 (cube, yoyo, subspace "
+            "trail, value-MITM dependency, bounded SAT); all probes reproduce only "
+            "limited-round behavior, recover no 10-round key, and are NOT a black-box AES break"
+        ),
+        "direct_pilot": True,
+    },
 ]
 
 

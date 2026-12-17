@@ -206,6 +206,22 @@ CONTRACTS: Dict[str, Dict[str, Any]] = {
         "required_evidence": ["independent_verification", "experiment_bundle"],
         "optional_evidence": ["benchmark_comparison", "reproduction_check", "novelty_scan", "llm_review"],
     },
+    "method-transfer": {
+        "claim_type": "method-transfer",
+        "label": "跨密码方法迁移实验（黑盒 10 轮 AES 负结果）",
+        "allowed": [
+            "单密钥黑盒模型下 AES-128 的 cube/yoyo/subspace-trail/value-MITM/SAT 方法迁移探针结果",
+            "上述探针只复现各自有限轮数性质（3 轮积分对照、4 轮 yoyo、2 轮 subspace trail、轮 2 后无 value-MITM 分裂、10 轮 SAT 超时）",
+            "未找到实用黑盒 10 轮密钥恢复、未恢复密钥的负结果结论",
+        ],
+        "forbidden": [
+            "把方法迁移探针写成完整/实用黑盒 10 轮 AES 破解",
+            "把 4 轮 yoyo、2 轮 subspace trail 或 3 轮积分对照外推到 10 轮",
+            "把 SAT 超时/失败写成已解决或声称 partial-key 局部反演是完整密钥恢复",
+        ],
+        "required_evidence": ["independent_verification", "experiment_bundle"],
+        "optional_evidence": ["benchmark_comparison", "reproduction_check", "novelty_scan", "llm_review"],
+    },
     "generic": {
         "claim_type": "generic",
         "label": "通用实验",
@@ -251,10 +267,12 @@ def contract_for(method: str, cipher: Optional[str] = None,
     kind = str(capability_kind or "").lower()
     if kind in ("active-sbox", "recovery-plan", "boomerang-characteristic",
                 "differential-linear-characteristic", "integral-key-recovery",
-                "dfa-key-recovery", "blackbox-campaign"):
+                "dfa-key-recovery", "blackbox-campaign", "method-transfer"):
         key = "fault-key-recovery" if kind == "dfa-key-recovery" else kind
     elif method == "blackbox-campaign":
         key = "blackbox-campaign"
+    elif method == "method-transfer":
+        key = "method-transfer"
     elif "hull" in method or kind == "hull-lower-bound":
         key = "hull-lower-bound"
     elif method == "sample" or kind == "monte-carlo":
@@ -550,6 +568,44 @@ def check_experiment(conn: sqlite3.Connection, ident: str, record: bool = False,
             f"已记录 {len(combos)} 个方法组合尝试。",
         )
 
+    if contract.get("claim_type") == "method-transfer":
+        boundary_text = str(best.get("model_boundary") or "").lower()
+        boundary_ok = (
+            "black-box" in boundary_text
+            and ("no practical" in boundary_text or "not a break" in boundary_text)
+        )
+        add(
+            "method_transfer_boundary",
+            boundary_ok,
+            "error",
+            "model_boundary 明确 single-key black-box、未找到实用攻击且不是破解。"
+            if boundary_ok else
+            "缺少跨方法迁移边界：必须说明单密钥黑盒模型、未找到实用攻击、不是破解。",
+        )
+        no_break_ok = (
+            best.get("practical_blackbox_break") is False
+            and best.get("blackbox_key_recovered") is False
+            and not best.get("recovered_key_hex")
+        )
+        add(
+            "no_practical_break_claim",
+            no_break_ok,
+            "error",
+            "负结果标记完整：practical_blackbox_break=false、未恢复密钥。"
+            if no_break_ok else
+            "跨方法迁移结果缺少负结果标记或声称恢复密钥。",
+        )
+        probes = best.get("probes") or {}
+        required_probes = ("cube_attack", "yoyo_game", "subspace_trail", "dependency_mitm", "sat_bounded")
+        add(
+            "transfer_probes_present",
+            all(name in probes for name in required_probes),
+            "error",
+            "已记录 cube/yoyo/subspace/MITM/SAT 探针。"
+            if all(name in probes for name in required_probes) else
+            "缺少一个或多个跨方法迁移探针。",
+        )
+
     # Forbidden-claim scan is the only place where text is treated as evidence.
     unsupported: List[Dict[str, Any]] = []
     if scan_report_text:
@@ -573,7 +629,7 @@ def check_experiment(conn: sqlite3.Connection, ident: str, record: bool = False,
                         context_text, re.I,
                     ):
                         continue
-                if contract.get("claim_type") == "blackbox-campaign" and item.get("category") == "key_recovery":
+                if contract.get("claim_type") in ("blackbox-campaign", "method-transfer") and item.get("category") == "key_recovery":
                     # Negative-result reports legitimately discuss published
                     # key-recovery attacks and explain why they do not work.
                     # Only flag wording that presents a positive self-claim or
@@ -627,6 +683,12 @@ def check_experiment(conn: sqlite3.Connection, ident: str, record: bool = False,
                 f"单密钥黑盒模型下 {cipher} {rounds}/{best.get('total_rounds')} 轮方法组合探索"
                 f"（负结果）：未找到实用黑盒密钥恢复；最佳公开 biclique 约 2^126 时间"
                 f"（非实用）；不声称完整 AES 破解"
+            )
+        elif contract.get("claim_type") == "method-transfer":
+            allowed.append(
+                f"单密钥黑盒模型下 {cipher} {rounds}/{best.get('total_rounds')} 轮跨密码方法迁移探针"
+                f"（负结果）：cube/yoyo/subspace/MITM/SAT 均未恢复 10 轮密钥；"
+                f"未找到实用黑盒攻击，不声称 AES 破解"
             )
         elif "hull" in method:
             allowed.append(

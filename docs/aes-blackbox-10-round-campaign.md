@@ -127,6 +127,8 @@ symagent contract-check 128 --record
   3. 用平台继续实现 5 轮 mixture differential / 6 轮 partial sums 的可运行子组件与成本模型，明确其轮数上限；
   4. 对新预印本（包括 2026 年的各种“完整轮”宣称）先做局部复现与复杂度审计，再决定是否提升为攻击记录。
 
+> 追加：下一轮跨密码方法迁移实验（cube/yoyo/subspace/value-MITM/SAT）见 `docs/aes-method-transfer-lab.md`；实验 #130/#131，契约 #117 pass，仍未找到实用黑盒 10 轮破解。
+
 ## 7. 相关文件
 
 - `src/symagent/analysis/aes_blackbox_campaign.py`：方法组合、探针、成本审计、内部复核
