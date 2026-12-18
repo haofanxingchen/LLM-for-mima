@@ -656,6 +656,18 @@ def aes_method_transfer_markdown(experiment: Dict[str, Any], result: Dict[str, A
                  f"LAT max={dl_t.get('lat_max_abs_nonzero')}，DDT max={dl_t.get('ddt_max_nontrivial')}")
     lines.append(f"- 边界：{dl.get('boundary')}")
     lines.append("")
+    mx = probes.get("mixture_exchange") or {}
+    lines.append("### 4.4j Mixture differential / exchange 交换恒等式与 4 轮交换-差分关系审计")
+    lines.append("")
+    lines.append(f"- trials={mx.get('trials')}，"
+                 f"lemma1_1r_diag_to_col={mx.get('lemma1_one_round_diagonal_to_column_matches')}，"
+                 f"lemma2_1r_col_to_mixed={mx.get('lemma2_one_round_column_to_mixed_matches')}，"
+                 f"theorem1_2r_diag_to_mixed={mx.get('theorem1_two_round_diagonal_to_mixed_matches')}，"
+                 f"4r_exchange_difference={mx.get('four_round_exchange_difference_relation_matches')}，"
+                 f"nontrivial_zero_column_events={mx.get('four_round_nontrivial_zero_column_events_sampled')}，"
+                 f"all_identities_hold={mx.get('all_identities_hold')}")
+    lines.append(f"- 边界：{mx.get('boundary')}")
+    lines.append("")
     ext = probes.get("round_extension") or {}
     kd = ext.get("known_final_key_demo") or {}
     lines.append("### 4.4c 6–10 轮扩展 / 末轮剥离审计（从 5 轮 retracing 向上推进）")

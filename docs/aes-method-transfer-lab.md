@@ -372,6 +372,24 @@ symagent contract-check 132 --record
 - 结论：在 S-box 层 DLCT 是紧的（最大偏差 2^-3），没有比现有线性/差分界更优的异常结构；AES 的 wide-trail 扩散仍主导 10 轮复杂度（10 轮线性/差分单 trail 数据界约 2^330，related-key/boomerang 负界仍远高于 2^128）。DLCT 差分-线性方向不构成实用 10 轮黑盒密钥恢复路径。
 - **记录**：实验 **#156** `aes-method-transfer-20261218t155832`（快速配置，约 91.9s，completed/verified，13 个顶层探针）、重放 **#157** `aes-method-transfer-20261218t160021`；`reproduction_check` 通过；`contract-check 156 --record` **pass**（证据 #169）；`memory-sync` 后 157 条 active memory。当前统计：337 篇文献、214 条攻击记录（168 verified）、157 个实验、169 条证据、157 条活跃记忆、14 类声明契约、scorecard 91.34/100。
 
+## 6k. 第十四阶段：Mixture differential / exchange 交换恒等式与 4 轮交换-差分关系审计（2026-12-18 追加，实验 #158/#159）
+
+新增模块 `src/symagent/analysis/aes_mixture_exchange.py` 并接入 method-transfer 顶层探针 `mixture_exchange`，实际实现并验证 ToSC 2018 mixture differential / Asiacrypt 2019 exchange attack 的底层交换恒等式：
+
+- 定义交换算子：
+  - **对角交换** `ρ_d^v(a,b)`：在 `SR(a), SR(b)` 中交换被选列（对应原状态的对角），再 `SR^{-1}`；
+  - **列交换** `ρ_c^v(a,b)`：直接交换被选列；
+  - **混合交换** `ρ_m^v(a,b) = a ⊕ L(select_columns(L^{-1}(a)⊕L^{-1}(b), v))`，其中 `L = MixColumns ∘ ShiftRows`。
+- 对 48 组随机密钥/状态/交换掩码验证：
+  - **Lemma 1**（1 轮 full round 对角交换→列交换）：`R(ρ_d^v(a,b)) = ρ_c^v(R(a),R(b))`，匹配 **48/48**；
+  - **Lemma 2**（1 轮列交换→混合交换）：`R(ρ_c^v(a,b)) = ρ_m^v(R(a),R(b))`，匹配 **48/48**；
+  - **Theorem 1**（2 轮对角交换→混合交换）：`R^2(ρ_d^v(a,b)) = ρ_m^v(R^2(a),R^2(b))`，匹配 **48/48**；
+  - **4 轮交换-差分关系**：`ν(R^4(a)⊕R^4(b)) = ν(R^4(ρ_d(a,b))⊕R^4(ρ_d(b,a)))`（`ν(s)` 为 `L^{-1}(s)` 的非零列指示向量），匹配 **48/48**。
+- 说明：4 轮交换关系是 4 轮 mixture/exchange 区分器的结构基础；随机状态下出现“非平凡零列”事件的概率约 `2^-32`，48 次抽样中为 0 次（关系本身是精确恒等式，不依赖抽样事件）。公开 5 轮 exchange attack 需要额外 `2^-24..2^-32` 概率，6 轮结果仍为区分器而非 10 轮密钥恢复；已有的 4 轮 yoyo、5 轮 retracing 基线与 10 轮负结果已覆盖该族边界。
+- 结论：mixture/exchange 的精确结构只延伸到 4 轮，不能迁移为 10 轮标准单密钥黑盒攻击。
+
+**记录**：实验 **#158** `aes-method-transfer-20261218t161306`（快速配置，约 89.7s，completed/verified，14 个顶层探针）、重放 **#159** `aes-method-transfer-20261218t161453`；`reproduction_check` 通过；`contract-check 158 --record` **pass**（证据 #173）；`memory-sync` 后 159 条 active memory。当前统计：337 篇文献、214 条攻击记录（168 verified）、159 个实验、173 条证据、159 条活跃记忆、14 类声明契约、scorecard 91.29/100。
+
 ## 7. 追加文献观察（2026-08，ePrint 2026/1759）
 
 检索到 *Revisiting the Transferability of Chosen- to Known-plaintext Attacks and Applications to Round-reduced AES*（ePrint 2026/1759）。该方向研究如何把 chosen-plaintext 攻击迁移到 known-plaintext 模型，报告了 7 轮 AES-128 的 DS-MITM 等结果（约 2^125 时间 / 2^124 数据量级），但仍未威胁完整 10 轮 AES，也不是本平台可直接本地复现的实用攻击。该文献可作为后续“CP→KP 迁移”理论研究的方向，不改变本轮负结果。

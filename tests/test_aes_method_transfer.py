@@ -103,6 +103,15 @@ def test_method_transfer_lab_reports_expected_limited_round_probes():
     assert dl_t["nonzero_b_dlct_pairs"] == 56865
     assert dl_t["zero_b_dlct_pairs"] == 8160
     assert dl_t["total_nontrivial_pairs"] == 65025
+    mx = probes["mixture_exchange"]
+    assert mx["verified"] is True
+    assert mx["all_identities_hold"] is True
+    assert mx["trials"] == 48
+    assert mx["lemma1_one_round_diagonal_to_column_matches"] == 48
+    assert mx["lemma2_one_round_column_to_mixed_matches"] == 48
+    assert mx["theorem1_two_round_diagonal_to_mixed_matches"] == 48
+    assert mx["four_round_exchange_difference_relation_matches"] == 48
+    assert mx["practical_10_round_blackbox_break"] is False
     dep = probes["dependency_mitm"]
     assert dep["diffusion_round_all16"] == 2
     assert dep["disjoint_value_mitm_boundary_found"] is False
@@ -224,7 +233,7 @@ def test_method_transfer_pipeline_replay_and_contract(tmp_path):
         conn, "SELECT metric,value FROM results WHERE experiment_id=?", (exp["id"],),
     )}
     assert metrics["practical_blackbox_break"] == 0.0
-    assert metrics["transfer_probes"] == 13.0
+    assert metrics["transfer_probes"] == 14.0
     evidence_rows = query(conn, "SELECT * FROM evidence WHERE experiment_id=?", (exp["id"],))
     assert evidence_rows and evidence_rows[0]["kind"] == "experiment_bundle"
     replay = pipeline.replay_experiment(conn, str(exp["id"]))

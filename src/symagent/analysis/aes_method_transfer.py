@@ -1089,10 +1089,10 @@ def transfer_matrix() -> List[Dict[str, Any]]:
         },
         {
             "method": "mixture differential / exchange attack (AES-like)",
-            "source_domain": "mixture differential cryptanalysis (Bar-On et al., AES-like SPNs)",
-            "aes_probe": "not_implemented; covered by yoyo_game + retracing baselines",
-            "max_rounds_observed": "public mixture-differential results cover 5-6 rounds (e.g. 6-round AES 2^22.88 data / 2^70.74 time); local 4-round yoyo exact property, 5-round retracing full-key baseline and 10-round cube negative results already bracket this family",
-            "outcome": "no practical 10-round key recovery; mixture/exchange family does not extend to 10 rounds",
+            "source_domain": "mixture differential cryptanalysis (ToSC 2018) and exchange attack (Asiacrypt 2019)",
+            "aes_probe": "mixture_exchange",
+            "max_rounds_observed": "exact exchange identities verified on 48 random keys/states each: 1-round diagonal->column exchange 48/48, 1-round column->mixed exchange 48/48, 2-round diagonal->mixed identity 48/48, 4-full-round exchange-difference relation 48/48 (nontrivial zero-column events ~2^-32 not sampled); public 5-round exchange attack needs extra ~2^-24..2^-32 probabilities and 6-round distinguishers remain distinguishers",
+            "outcome": "4-round exact exchange/mixture structure only; no practical 10-round key recovery",
         },
         {
             "method": "differential-linear DLCT + zero-correlation linear (block ciphers)",
@@ -1286,6 +1286,16 @@ def verify_transfer_lab(result: Dict[str, Any]) -> Dict[str, Any]:
             and dl_table.get("zero_b_dlct_pairs") == 8160
             and dl_table.get("dlct_max_normalized_bias_log2") == -3.0
         )
+        mx = probes.get("mixture_exchange") or {}
+        mx_trials = mx.get("trials")
+        checks["mixture_exchange_audit"] = bool(
+            mx.get("verified") is True
+            and mx.get("all_identities_hold") is True
+            and mx.get("lemma1_one_round_diagonal_to_column_matches") == mx_trials
+            and mx.get("lemma2_one_round_column_to_mixed_matches") == mx_trials
+            and mx.get("theorem1_two_round_diagonal_to_mixed_matches") == mx_trials
+            and mx.get("four_round_exchange_difference_relation_matches") == mx_trials
+        )
         struct = probes.get("structure_search") or {}
         imp = struct.get("impossible_differential") or {}
         ks = struct.get("key_schedule_bridge") or {}
@@ -1404,6 +1414,7 @@ def run_transfer_lab(
         aes_differential_linear,
         aes_hybrid_splices,
         aes_internal_differential,
+        aes_mixture_exchange,
         aes_round_extension,
         aes_self_similarity,
         aes_structure_search,
@@ -1422,6 +1433,9 @@ def run_transfer_lab(
         "hybrid_splices": aes_hybrid_splices.hybrid_splices_probe(),
         "self_similarity": aes_self_similarity.self_similarity_probe(),
         "differential_linear": aes_differential_linear.dlct_probe(),
+        "mixture_exchange": aes_mixture_exchange.mixture_exchange_probe(
+            trials=internal_trials, seed=seed,
+        ),
         "dependency_mitm": dependency_mitm_probe(),
         "wide_trail_bounds": wide_trail_bounds_probe(),
         "round_extension": aes_round_extension.round_extension_probe(seed=seed),
@@ -1577,6 +1591,16 @@ def to_markdown(result: Dict[str, Any]) -> str:
         f"nonzero/zero/total pairs={dl_table.get('nonzero_b_dlct_pairs')}/"
         f"{dl_table.get('zero_b_dlct_pairs')}/{dl_table.get('total_nontrivial_pairs')}，"
         f"LAT max={dl_table.get('lat_max_abs_nonzero')}，DDT max={dl_table.get('ddt_max_nontrivial')}"
+    )
+    mx = probes.get("mixture_exchange") or {}
+    lines.append(
+        f"- Mixture differential / exchange：trials={mx.get('trials')}，"
+        f"lemma1(1r diag→col)={mx.get('lemma1_one_round_diagonal_to_column_matches')}，"
+        f"lemma2(1r col→mixed)={mx.get('lemma2_one_round_column_to_mixed_matches')}，"
+        f"theorem1(2r diag→mixed)={mx.get('theorem1_two_round_diagonal_to_mixed_matches')}，"
+        f"4-round exchange-difference relation={mx.get('four_round_exchange_difference_relation_matches')}，"
+        f"nontrivial zero-column events sampled={mx.get('four_round_nontrivial_zero_column_events_sampled')}，"
+        f"all_identities_hold={mx.get('all_identities_hold')}"
     )
     dep = probes.get("dependency_mitm") or {}
     lines.append(

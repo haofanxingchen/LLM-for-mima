@@ -644,7 +644,7 @@ def check_experiment(conn: sqlite3.Connection, ident: str, record: bool = False,
         required_probes = (
             "cube_attack", "yoyo_game", "subspace_trail",
             "internal_differential", "hybrid_splices", "self_similarity",
-            "differential_linear", "dependency_mitm",
+            "differential_linear", "mixture_exchange", "dependency_mitm",
             "wide_trail_bounds", "round_extension",
             "structure_search", "algebraic_structure", "sat_bounded",
         )
