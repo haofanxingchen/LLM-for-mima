@@ -886,6 +886,7 @@ def related_key_cipher_differential_probe(
 
 def _partial_related_key_activity_solve(
     rkd: Sequence[bytes], start_round: int, end_round: int, *, timeout: float,
+    require_nonzero_initial: bool = False,
 ) -> Dict[str, Any]:
     """Exact byte-XOR activity bound for rounds start..end with fixed key diffs."""
     from ortools.sat.python import cp_model
@@ -905,12 +906,14 @@ def _partial_related_key_activity_solve(
     x_bits: List[List[Any]] = []
     x_act: List[Any] = []
     total_active: List[Any] = []
+    initial_active: Any = None
     for r in range(int(start_round), int(end_round) + 1):
         if not x_bits:
             for i in range(16):
                 bits, act = new_byte(f"bk_x_{r}_{i}")
                 x_bits.append(bits)
                 x_act.append(act)
+            initial_active = list(x_act)
         s_bits: List[List[Any]] = []
         s_act: List[Any] = []
         for i in range(16):
@@ -963,6 +966,8 @@ def _partial_related_key_activity_solve(
             next_act.append(act_i)
         x_bits = next_bits
         x_act = next_act
+    if require_nonzero_initial and initial_active:
+        model.Add(sum(initial_active) >= 1)
     model.Minimize(sum(total_active))
     solver = cp_model.CpSolver()
     solver.parameters.max_time_in_seconds = float(timeout)

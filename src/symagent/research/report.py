@@ -628,6 +628,20 @@ def aes_method_transfer_markdown(experiment: Dict[str, Any], result: Dict[str, A
     lines.append(f"- 拼接评估：{[(x.get('name'), x.get('practical_10_round_blackbox_break')) for x in hs.get('splice_assessments') or []]}")
     lines.append(f"- 边界：{hs.get('boundary')}")
     lines.append("")
+    ss = probes.get("self_similarity") or {}
+    lines.append("### 4.4h Key-schedule 不动点与 slide / 自相似攻击审计")
+    lines.append("")
+    lines.append(f"- weak_key_count={ss.get('weak_key_count')}，"
+                 f"distinct_fixed_round_key_states={ss.get('distinct_fixed_round_key_states')}，"
+                 f"distinct_weak_master_keys={ss.get('distinct_weak_master_keys')}，"
+                 f"max_consecutive_equal_round_keys={ss.get('max_consecutive_equal_round_keys')}，"
+                 f"no_three_equal_round_keys={ss.get('no_three_equal_round_keys')}，"
+                 f"weak_key_class_fraction_log2={ss.get('weak_key_class_fraction_log2')}，"
+                 f"periodic_key_schedule_for_10_rounds={ss.get('periodic_key_schedule_for_10_rounds')}，"
+                 f"slide_attack_transferable={ss.get('slide_attack_transferable')}")
+    lines.append(f"- 不动点弱密钥表：{[(e.get('expansion_round'), e.get('rcon_hex'), e.get('master_key_hex'), e.get('round_keys_equal_pair_indices'), e.get('verified')) for e in ss.get('fixed_point_entries') or []]}")
+    lines.append(f"- 边界：{ss.get('boundary')}")
+    lines.append("")
     ext = probes.get("round_extension") or {}
     kd = ext.get("known_final_key_demo") or {}
     lines.append("### 4.4c 6–10 轮扩展 / 末轮剥离审计（从 5 轮 retracing 向上推进）")

@@ -1080,6 +1080,27 @@ def transfer_matrix() -> List[Dict[str, Any]]:
             "max_rounds_observed": "AES S-box BCT max=6 (boomerang uniformity 6, max switch prob 6/256=2^-5.415 vs DDT 2^-6; histogram 2:31620,4:255,6:510); Z3 proves all eight 4-consecutive column-period-2 symmetric round-key windows UNSAT; witnesses exist for 3 consecutive symmetric round keys (zero key rounds 0-2, key 62636363... rounds 1-3), state symmetry survives at most 2 complete rounds then breaks at round3/10; sparse key-schedule DDT+boomerang/BCT splice still >=35 active cipher S-boxes (DP<=2^-210), BCT factor 1.5 cannot overcome wide-trail 10-round boomerang data bounds 2^516/2^312",
             "outcome": "all structural splices negative for practical 10-round black-box attack",
         },
+        {
+            "method": "slide attack / self-similarity (repeated round keys)",
+            "source_domain": "slide attacks and self-similarity cryptanalysis",
+            "aes_probe": "self_similarity",
+            "max_rounds_observed": "AES-128 key-schedule fixed points: exactly 10 weak master keys (one per expansion round r=1..10) have a single equal consecutive round-key pair K_{r-1}=K_r; the 10 fixed round-key states are distinct because Rcon differs, so max consecutive equal round keys=2 and no key has 3 consecutive equal round keys; weak-key class size 10/2^128 (fraction 2^-124.68); key schedule is not periodic over 10 rounds and final round omits MixColumns",
+            "outcome": "weak-key class negligible and no periodic slide structure; slide attack not transferable to standard 10-round AES-128",
+        },
+        {
+            "method": "mixture differential / exchange attack (AES-like)",
+            "source_domain": "mixture differential cryptanalysis (Bar-On et al., AES-like SPNs)",
+            "aes_probe": "not_implemented; covered by yoyo_game + retracing baselines",
+            "max_rounds_observed": "public mixture-differential results cover 5-6 rounds (e.g. 6-round AES 2^22.88 data / 2^70.74 time); local 4-round yoyo exact property, 5-round retracing full-key baseline and 10-round cube negative results already bracket this family",
+            "outcome": "no practical 10-round key recovery; mixture/exchange family does not extend to 10 rounds",
+        },
+        {
+            "method": "zero-correlation linear / differential-linear (block ciphers)",
+            "source_domain": "zero-correlation linear and differential-linear cryptanalysis",
+            "aes_probe": "not_implemented; covered by wide_trail_bounds + structure_search",
+            "max_rounds_observed": "wide-trail single-trail linear data bound at 10 rounds is 2^330 (DDT=4, LAT=32); impossible-differential structure stops at 4 rounds; no practical 10-round zero-correlation/differential-linear path",
+            "outcome": "negative structural assessment for 10-round AES-128",
+        },
     ]
 
 
@@ -1240,6 +1261,18 @@ def verify_transfer_lab(result: Dict[str, Any]) -> Dict[str, Any]:
             and all(item.get("practical_10_round_blackbox_break") is False
                     for item in hs_splices)
         )
+        ss = probes.get("self_similarity") or {}
+        checks["self_similarity_audit"] = bool(
+            ss.get("verified") is True
+            and ss.get("weak_key_count") == 10
+            and ss.get("distinct_fixed_round_key_states") == 10
+            and ss.get("distinct_weak_master_keys") == 10
+            and ss.get("max_consecutive_equal_round_keys") == 2
+            and ss.get("no_three_equal_round_keys") is True
+            and ss.get("periodic_key_schedule_for_10_rounds") is False
+            and ss.get("slide_attack_transferable") is False
+            and (ss.get("weak_key_class_fraction_log2") or 0) < -120.0
+        )
         struct = probes.get("structure_search") or {}
         imp = struct.get("impossible_differential") or {}
         ks = struct.get("key_schedule_bridge") or {}
@@ -1358,6 +1391,7 @@ def run_transfer_lab(
         aes_hybrid_splices,
         aes_internal_differential,
         aes_round_extension,
+        aes_self_similarity,
         aes_structure_search,
     )
     probes = {
@@ -1372,6 +1406,7 @@ def run_transfer_lab(
             trials=internal_trials, key_samples=internal_key_samples, seed=seed,
         ),
         "hybrid_splices": aes_hybrid_splices.hybrid_splices_probe(),
+        "self_similarity": aes_self_similarity.self_similarity_probe(),
         "dependency_mitm": dependency_mitm_probe(),
         "wide_trail_bounds": wide_trail_bounds_probe(),
         "round_extension": aes_round_extension.round_extension_probe(seed=seed),
@@ -1505,6 +1540,18 @@ def to_markdown(result: Dict[str, Any]) -> str:
         f"{hs_persist.get('state_symmetric_after_round3')}/"
         f"{hs_persist.get('state_symmetric_after_round10')}；"
         f"拼接评估数={len(hs.get('splice_assessments') or [])}"
+    )
+    ss = probes.get("self_similarity") or {}
+    ss_entries = ss.get("fixed_point_entries") or []
+    lines.append(
+        f"- Slide/自相似（重复轮密钥）：weak_key_count={ss.get('weak_key_count')}，"
+        f"distinct fixed states={ss.get('distinct_fixed_round_key_states')}，"
+        f"max consecutive equal round keys={ss.get('max_consecutive_equal_round_keys')}，"
+        f"no_three_equal={ss.get('no_three_equal_round_keys')}，"
+        f"weak class fraction log2={ss.get('weak_key_class_fraction_log2')}，"
+        f"periodic key schedule={ss.get('periodic_key_schedule_for_10_rounds')}，"
+        f"slide transferable={ss.get('slide_attack_transferable')}；"
+        f"equal-pair rounds={[(e.get('expansion_round'), e.get('round_keys_equal_pair_indices')) for e in ss_entries]}"
     )
     dep = probes.get("dependency_mitm") or {}
     lines.append(

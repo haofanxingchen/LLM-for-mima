@@ -80,6 +80,19 @@ def test_method_transfer_lab_reports_expected_limited_round_probes():
     assert persist["state_symmetric_after_round10"] is False
     assert len(hs["splice_assessments"]) >= 3
     assert all(x["practical_10_round_blackbox_break"] is False for x in hs["splice_assessments"])
+    ss = probes["self_similarity"]
+    assert ss["verified"] is True
+    assert ss["weak_key_count"] == 10
+    assert ss["distinct_fixed_round_key_states"] == 10
+    assert ss["distinct_weak_master_keys"] == 10
+    assert ss["max_consecutive_equal_round_keys"] == 2
+    assert ss["no_three_equal_round_keys"] is True
+    assert ss["weak_key_class_fraction_log2"] < -120.0
+    assert ss["periodic_key_schedule_for_10_rounds"] is False
+    assert ss["slide_attack_transferable"] is False
+    assert len(ss["fixed_point_entries"]) == 10
+    assert all(e["verified"] is True and e["round_keys_equal_pair_indices"] == [e["expansion_round"] - 1]
+               for e in ss["fixed_point_entries"])
     dep = probes["dependency_mitm"]
     assert dep["diffusion_round_all16"] == 2
     assert dep["disjoint_value_mitm_boundary_found"] is False
@@ -201,7 +214,7 @@ def test_method_transfer_pipeline_replay_and_contract(tmp_path):
         conn, "SELECT metric,value FROM results WHERE experiment_id=?", (exp["id"],),
     )}
     assert metrics["practical_blackbox_break"] == 0.0
-    assert metrics["transfer_probes"] == 11.0
+    assert metrics["transfer_probes"] == 12.0
     evidence_rows = query(conn, "SELECT * FROM evidence WHERE experiment_id=?", (exp["id"],))
     assert evidence_rows and evidence_rows[0]["kind"] == "experiment_bundle"
     replay = pipeline.replay_experiment(conn, str(exp["id"]))

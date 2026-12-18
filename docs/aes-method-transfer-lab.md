@@ -331,6 +331,32 @@ symagent contract-check 132 --record
 
 **记录**：实验 **#152** `aes-method-transfer-20261217t150447`（快速配置，约 25.3s，completed/verified）、重放 **#153** `aes-method-transfer-20261217t150518`；`reproduction_check` 通过；`contract-check 152 --record` **pass**（证据 #161）；`memory-sync` 后 153 条 active memory。当前统计：337 篇文献、214 条攻击记录（168 verified）、153 个实验、161 条证据、153 条活跃记忆、14 类声明契约、scorecard 91.56/100。
 
+## 6i. 第十二阶段：Key-schedule 不动点 / Slide 自相似审计与新增方法评估（2026-12-18 追加，实验 #154/#155）
+
+新增模块 `src/symagent/analysis/aes_self_similarity.py` 并接入 method-transfer 顶层探针 `self_similarity`，测试来自“重复轮密钥/自相似密码”的 **slide attack** 思路能否迁移到 AES-128：
+
+- Slide attack 需要轮函数在相同密钥下重复（钥匙编排短周期/相同轮密钥）。AES-128 的 10 个轮密钥通常不同且钥匙编排含逐轮变化的 Rcon。
+- 精确求解单轮 key-schedule 更新的不动点 `F_r(K)=K`（即 `K_{r-1}=K_r`）：
+  - 固定点方程强制 `w0=w1=w2=0`，`w3=[0x52, InvSBox[Rcon_r], 0x52, 0x52]`；
+  - 对每个扩展轮 r=1..10，恰好存在 1 个固定轮密钥状态和 1 个对应主密钥；
+  - 共 **10 个弱密钥**，每个只有**一对相邻相等轮密钥** `K_{r-1}=K_r`；
+  - 10 个固定轮密钥状态因 Rcon 不同而互异（distinct states=10），所以**不存在 3 个连续相等轮密钥**，最大连续相等轮密钥数 = **2**；
+  - 弱密钥类大小 10 / 2^128，占比 log2 ≈ **-124.678**，可忽略；且 AES 末轮没有 MixColumns，不满足 slide 自相似条件。
+- 10 个弱密钥示例（扩展轮 r、Rcon、主密钥、相等轮密钥对）：
+  - r=1, Rcon=0x01, master `00000000000000000000000052095252`, equal pair `[0]`
+  - r=2, Rcon=0x02, master `030000000000000000000000526a5252`, equal pair `[1]`
+  - r=3, Rcon=0x04, master `03000000060000000000000052305252`, equal pair `[2]`
+  - r=4, Rcon=0x08, master `0f0000000a0000000c00000052bf5252`, equal pair `[3]`
+  - r=5, Rcon=0x10, master `0f0000d60a0000000c0000004a7c5252`, equal pair `[4]`
+  - r=6..10 对应 Rcon `20/40/80/1b/36`，见实验报告；全部经 `aes.expand_key` 复核。
+- 结论：slide/自相似攻击对标准 10 轮 AES-128 不可迁移；少量弱密钥无法构成实用攻击。
+
+**其他方法补充评估（transfer matrix 新增行）**：
+- **Mixture differential / exchange attack（AES-like 方向）**：公开结果集中在 5–6 轮（如 6 轮 AES 2^22.88 数据 / 2^70.74 时间）；已有 4 轮 yoyo 精确性质、5 轮 retracing 全密钥基线和 10 轮 cube 负结果已覆盖该家族的迁移边界，未找到 10 轮密钥恢复路径。
+- **Zero-correlation linear / differential-linear（一般分组密码方向）**：现有 wide-trail 10 轮线性单 trail 数据界 2^330（DDT=4、LAT=32）、impossible differential 结构止步 4 轮，未发现可实用 10 轮的零相关/差分-线性路径。
+
+**记录**：实验 **#154** `aes-method-transfer-20261218t143656`（快速配置，约 41.3s，completed/verified，12 个顶层探针）、重放 **#155** `aes-method-transfer-20261218t143747`；`reproduction_check` 通过；`contract-check 154 --record` **pass**（证据 #165）；`memory-sync` 后 155 条 active memory。当前统计：337 篇文献、214 条攻击记录（168 verified）、155 个实验、165 条证据、155 条活跃记忆、14 类声明契约、scorecard 91.39/100。
+
 ## 7. 追加文献观察（2026-08，ePrint 2026/1759）
 
 检索到 *Revisiting the Transferability of Chosen- to Known-plaintext Attacks and Applications to Round-reduced AES*（ePrint 2026/1759）。该方向研究如何把 chosen-plaintext 攻击迁移到 known-plaintext 模型，报告了 7 轮 AES-128 的 DS-MITM 等结果（约 2^125 时间 / 2^124 数据量级），但仍未威胁完整 10 轮 AES，也不是本平台可直接本地复现的实用攻击。该文献可作为后续“CP→KP 迁移”理论研究的方向，不改变本轮负结果。
