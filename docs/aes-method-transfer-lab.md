@@ -357,6 +357,21 @@ symagent contract-check 132 --record
 
 **记录**：实验 **#154** `aes-method-transfer-20261218t143656`（快速配置，约 41.3s，completed/verified，12 个顶层探针）、重放 **#155** `aes-method-transfer-20261218t143747`；`reproduction_check` 通过；`contract-check 154 --record` **pass**（证据 #165）；`memory-sync` 后 155 条 active memory。当前统计：337 篇文献、214 条攻击记录（168 verified）、155 个实验、165 条证据、155 条活跃记忆、14 类声明契约、scorecard 91.39/100。
 
+## 6j. 第十三阶段：AES S-box 差分-线性连通表（DLCT）审计（2026-12-18 追加，实验 #156/#157）
+
+新增模块 `src/symagent/analysis/aes_differential_linear.py` 并接入 method-transfer 顶层探针 `differential_linear`，测试来自差分-线性密码分析（Bar-On–Dunkelman–Keller–Weizman, ToSC 2019）的 DLCT 方法：
+
+- 定义：`DLCT[a][b] = Σ_x (-1)^{<b, S(x)⊕S(x⊕a)>}`；对 b=0 恒为 256（平凡零掩码）；对 a,b≠0 的最大绝对值给出 S-box 差分-线性均匀度。
+- 对每个非零 a，用 FWHT 对导数分布 `cnt_a[d] = #{x : S(x)⊕S(x⊕a)=d}` 做 Walsh-Hadamard 变换精确计算全部 65025 个非零 (a,b) 对：
+  - `dlct_max_abs_nontrivial = dlct_uniformity_nontrivial = 32`；
+  - 归一化偏差 `32/256 = 2^-3`（`dlct_max_normalized_bias_log2 = -3.0`）；
+  - 直方图：`{8: 21420, 16: 18870, 24: 13260, 32: 3315}`；
+  - 非零值对 `56865`，零值对 `8160`，总 `65025 = 255×255`；
+  - 最大示例对 `(a,b) = (0x01, 0x07)`，带符号值 `-32`；
+  - 与 LAT 最大值 32、DDT 最大值 4 对比：DLCT 最大幅值与 LAT 最大幅值相同（2^-3）。
+- 结论：在 S-box 层 DLCT 是紧的（最大偏差 2^-3），没有比现有线性/差分界更优的异常结构；AES 的 wide-trail 扩散仍主导 10 轮复杂度（10 轮线性/差分单 trail 数据界约 2^330，related-key/boomerang 负界仍远高于 2^128）。DLCT 差分-线性方向不构成实用 10 轮黑盒密钥恢复路径。
+- **记录**：实验 **#156** `aes-method-transfer-20261218t155832`（快速配置，约 91.9s，completed/verified，13 个顶层探针）、重放 **#157** `aes-method-transfer-20261218t160021`；`reproduction_check` 通过；`contract-check 156 --record` **pass**（证据 #169）；`memory-sync` 后 157 条 active memory。当前统计：337 篇文献、214 条攻击记录（168 verified）、157 个实验、169 条证据、157 条活跃记忆、14 类声明契约、scorecard 91.34/100。
+
 ## 7. 追加文献观察（2026-08，ePrint 2026/1759）
 
 检索到 *Revisiting the Transferability of Chosen- to Known-plaintext Attacks and Applications to Round-reduced AES*（ePrint 2026/1759）。该方向研究如何把 chosen-plaintext 攻击迁移到 known-plaintext 模型，报告了 7 轮 AES-128 的 DS-MITM 等结果（约 2^125 时间 / 2^124 数据量级），但仍未威胁完整 10 轮 AES，也不是本平台可直接本地复现的实用攻击。该文献可作为后续“CP→KP 迁移”理论研究的方向，不改变本轮负结果。

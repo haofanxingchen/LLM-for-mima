@@ -93,6 +93,16 @@ def test_method_transfer_lab_reports_expected_limited_round_probes():
     assert len(ss["fixed_point_entries"]) == 10
     assert all(e["verified"] is True and e["round_keys_equal_pair_indices"] == [e["expansion_round"] - 1]
                for e in ss["fixed_point_entries"])
+    dl = probes["differential_linear"]
+    assert dl["verified"] is True
+    dl_t = dl["dlct"]
+    assert dl_t["dlct_max_abs_nontrivial"] == 32
+    assert dl_t["dlct_uniformity_nontrivial"] == 32
+    assert dl_t["dlct_max_normalized_bias_log2"] == -3.0
+    assert dl_t["dlct_histogram_nontrivial"] == {"8": 21420, "16": 18870, "24": 13260, "32": 3315}
+    assert dl_t["nonzero_b_dlct_pairs"] == 56865
+    assert dl_t["zero_b_dlct_pairs"] == 8160
+    assert dl_t["total_nontrivial_pairs"] == 65025
     dep = probes["dependency_mitm"]
     assert dep["diffusion_round_all16"] == 2
     assert dep["disjoint_value_mitm_boundary_found"] is False
@@ -214,7 +224,7 @@ def test_method_transfer_pipeline_replay_and_contract(tmp_path):
         conn, "SELECT metric,value FROM results WHERE experiment_id=?", (exp["id"],),
     )}
     assert metrics["practical_blackbox_break"] == 0.0
-    assert metrics["transfer_probes"] == 12.0
+    assert metrics["transfer_probes"] == 13.0
     evidence_rows = query(conn, "SELECT * FROM evidence WHERE experiment_id=?", (exp["id"],))
     assert evidence_rows and evidence_rows[0]["kind"] == "experiment_bundle"
     replay = pipeline.replay_experiment(conn, str(exp["id"]))

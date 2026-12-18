@@ -1095,11 +1095,11 @@ def transfer_matrix() -> List[Dict[str, Any]]:
             "outcome": "no practical 10-round key recovery; mixture/exchange family does not extend to 10 rounds",
         },
         {
-            "method": "zero-correlation linear / differential-linear (block ciphers)",
-            "source_domain": "zero-correlation linear and differential-linear cryptanalysis",
-            "aes_probe": "not_implemented; covered by wide_trail_bounds + structure_search",
-            "max_rounds_observed": "wide-trail single-trail linear data bound at 10 rounds is 2^330 (DDT=4, LAT=32); impossible-differential structure stops at 4 rounds; no practical 10-round zero-correlation/differential-linear path",
-            "outcome": "negative structural assessment for 10-round AES-128",
+            "method": "differential-linear DLCT + zero-correlation linear (block ciphers)",
+            "source_domain": "differential-linear and zero-correlation linear cryptanalysis",
+            "aes_probe": "differential_linear + wide_trail_bounds",
+            "max_rounds_observed": "exact AES S-box DLCT via FWHT: nonzero a,b histogram {8:21420,16:18870,24:13260,32:3315}, max |DLCT|=32 (normalized bias 2^-3, same magnitude as LAT max 32) over 65025 pairs (56865 nonzero, 8160 zero); wide-trail single-trail linear data bound at 10 rounds is 2^330 (DDT=4, LAT=32), impossible-differential stops at 4 rounds",
+            "outcome": "DLCT/zero-correlation structural assessment negative for practical 10-round AES-128 key recovery",
         },
     ]
 
@@ -1273,6 +1273,19 @@ def verify_transfer_lab(result: Dict[str, Any]) -> Dict[str, Any]:
             and ss.get("slide_attack_transferable") is False
             and (ss.get("weak_key_class_fraction_log2") or 0) < -120.0
         )
+        dl = probes.get("differential_linear") or {}
+        dl_table = dl.get("dlct") or {}
+        checks["differential_linear_audit"] = bool(
+            dl.get("verified") is True
+            and dl_table.get("dlct_max_abs_nontrivial") == 32
+            and dl_table.get("dlct_uniformity_nontrivial") == 32
+            and dl_table.get("dlct_histogram_nontrivial") == {
+                "8": 21420, "16": 18870, "24": 13260, "32": 3315,
+            }
+            and dl_table.get("nonzero_b_dlct_pairs") == 56865
+            and dl_table.get("zero_b_dlct_pairs") == 8160
+            and dl_table.get("dlct_max_normalized_bias_log2") == -3.0
+        )
         struct = probes.get("structure_search") or {}
         imp = struct.get("impossible_differential") or {}
         ks = struct.get("key_schedule_bridge") or {}
@@ -1388,6 +1401,7 @@ def run_transfer_lab(
     t0 = time.time()
     from . import (
         aes_algebraic_structure,
+        aes_differential_linear,
         aes_hybrid_splices,
         aes_internal_differential,
         aes_round_extension,
@@ -1407,6 +1421,7 @@ def run_transfer_lab(
         ),
         "hybrid_splices": aes_hybrid_splices.hybrid_splices_probe(),
         "self_similarity": aes_self_similarity.self_similarity_probe(),
+        "differential_linear": aes_differential_linear.dlct_probe(),
         "dependency_mitm": dependency_mitm_probe(),
         "wide_trail_bounds": wide_trail_bounds_probe(),
         "round_extension": aes_round_extension.round_extension_probe(seed=seed),
@@ -1552,6 +1567,16 @@ def to_markdown(result: Dict[str, Any]) -> str:
         f"periodic key schedule={ss.get('periodic_key_schedule_for_10_rounds')}，"
         f"slide transferable={ss.get('slide_attack_transferable')}；"
         f"equal-pair rounds={[(e.get('expansion_round'), e.get('round_keys_equal_pair_indices')) for e in ss_entries]}"
+    )
+    dl = probes.get("differential_linear") or {}
+    dl_table = dl.get("dlct") or {}
+    lines.append(
+        f"- Differential-linear DLCT：max|DLCT|(a,b≠0)={dl_table.get('dlct_max_abs_nontrivial')}，"
+        f"normalized bias log2={dl_table.get('dlct_max_normalized_bias_log2')}，"
+        f"histogram={dl_table.get('dlct_histogram_nontrivial')}，"
+        f"nonzero/zero/total pairs={dl_table.get('nonzero_b_dlct_pairs')}/"
+        f"{dl_table.get('zero_b_dlct_pairs')}/{dl_table.get('total_nontrivial_pairs')}，"
+        f"LAT max={dl_table.get('lat_max_abs_nonzero')}，DDT max={dl_table.get('ddt_max_nontrivial')}"
     )
     dep = probes.get("dependency_mitm") or {}
     lines.append(

@@ -642,6 +642,20 @@ def aes_method_transfer_markdown(experiment: Dict[str, Any], result: Dict[str, A
     lines.append(f"- 不动点弱密钥表：{[(e.get('expansion_round'), e.get('rcon_hex'), e.get('master_key_hex'), e.get('round_keys_equal_pair_indices'), e.get('verified')) for e in ss.get('fixed_point_entries') or []]}")
     lines.append(f"- 边界：{ss.get('boundary')}")
     lines.append("")
+    dl = probes.get("differential_linear") or {}
+    dl_t = dl.get("dlct") or {}
+    lines.append("### 4.4i AES S-box 差分-线性连通表（DLCT）审计")
+    lines.append("")
+    lines.append(f"- dlct_max_abs_nontrivial={dl_t.get('dlct_max_abs_nontrivial')}，"
+                 f"dlct_uniformity_nontrivial={dl_t.get('dlct_uniformity_nontrivial')}，"
+                 f"normalized bias log2={dl_t.get('dlct_max_normalized_bias_log2')}，"
+                 f"histogram={dl_t.get('dlct_histogram_nontrivial')}，"
+                 f"nonzero/zero/total pairs={dl_t.get('nonzero_b_dlct_pairs')}/"
+                 f"{dl_t.get('zero_b_dlct_pairs')}/{dl_t.get('total_nontrivial_pairs')}，"
+                 f"example_max_pair={dl_t.get('example_max_pair')}，"
+                 f"LAT max={dl_t.get('lat_max_abs_nonzero')}，DDT max={dl_t.get('ddt_max_nontrivial')}")
+    lines.append(f"- 边界：{dl.get('boundary')}")
+    lines.append("")
     ext = probes.get("round_extension") or {}
     kd = ext.get("known_final_key_demo") or {}
     lines.append("### 4.4c 6–10 轮扩展 / 末轮剥离审计（从 5 轮 retracing 向上推进）")
