@@ -1053,6 +1053,13 @@ def transfer_matrix() -> List[Dict[str, Any]]:
             "outcome": "no practical XL/linearization path; negative for 10 rounds",
         },
         {
+            "method": "algebraic immunity / low-degree annihilator attack",
+            "source_domain": "algebraic attacks on stream and block ciphers",
+            "aes_probe": "algebraic_immunity",
+            "max_rounds_observed": "AES S-box all 8 output coordinates and all 255 nonzero output linear combinations have algebraic immunity AI=4; no degree<=3 annihilator exists (histogram {4:255})",
+            "outcome": "no low-degree annihilator algebraic attack; negative for 10 rounds",
+        },
+        {
             "method": "internal differential / parallel-component symmetry (Keccak/Grøstl/ECHO/PAEQ)",
             "source_domain": "internal differentials (parallel-component symmetry) and rotational symmetry (ARX)",
             "aes_probe": "internal_differential",
@@ -1296,6 +1303,15 @@ def verify_transfer_lab(result: Dict[str, Any]) -> Dict[str, Any]:
             and mx.get("theorem1_two_round_diagonal_to_mixed_matches") == mx_trials
             and mx.get("four_round_exchange_difference_relation_matches") == mx_trials
         )
+        aim = probes.get("algebraic_immunity") or {}
+        checks["algebraic_immunity_audit"] = bool(
+            aim.get("verified") is True
+            and aim.get("coordinate_ai_degrees") == [4] * 8
+            and aim.get("min_ai_nonzero_combinations") == 4
+            and aim.get("max_ai_nonzero_combinations") == 4
+            and aim.get("ai_histogram_nonzero_combinations") == {"4": 255}
+            and aim.get("degree_le3_annihilator_exists") is False
+        )
         struct = probes.get("structure_search") or {}
         imp = struct.get("impossible_differential") or {}
         ks = struct.get("key_schedule_bridge") or {}
@@ -1410,6 +1426,7 @@ def run_transfer_lab(
         raise ValueError("method-transfer lab targets full 10-round AES-128 only")
     t0 = time.time()
     from . import (
+        aes_algebraic_immunity,
         aes_algebraic_structure,
         aes_differential_linear,
         aes_hybrid_splices,
@@ -1443,6 +1460,7 @@ def run_transfer_lab(
             trials=16, samples=1410, seed=seed,
         ),
         "algebraic_structure": aes_algebraic_structure.algebraic_structure_probe(),
+        "algebraic_immunity": aes_algebraic_immunity.algebraic_immunity_probe(),
         "sat_bounded": sat_bounded_probe(
             rounds_list=sat_rounds, timeout_seconds=sat_timeout,
             unknown_bits_list=sat_partial_tests,
@@ -1601,6 +1619,13 @@ def to_markdown(result: Dict[str, Any]) -> str:
         f"4-round exchange-difference relation={mx.get('four_round_exchange_difference_relation_matches')}，"
         f"nontrivial zero-column events sampled={mx.get('four_round_nontrivial_zero_column_events_sampled')}，"
         f"all_identities_hold={mx.get('all_identities_hold')}"
+    )
+    aim = probes.get("algebraic_immunity") or {}
+    lines.append(
+        f"- 代数免疫/零化子：coordinate_ai_degrees={aim.get('coordinate_ai_degrees')}，"
+        f"nonzero linear combos histogram={aim.get('ai_histogram_nonzero_combinations')}，"
+        f"min/max AI={aim.get('min_ai_nonzero_combinations')}/{aim.get('max_ai_nonzero_combinations')}，"
+        f"degree<=3 annihilator exists={aim.get('degree_le3_annihilator_exists')}"
     )
     dep = probes.get("dependency_mitm") or {}
     lines.append(

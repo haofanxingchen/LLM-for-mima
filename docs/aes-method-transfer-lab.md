@@ -390,6 +390,19 @@ symagent contract-check 132 --record
 
 **记录**：实验 **#158** `aes-method-transfer-20261218t161306`（快速配置，约 89.7s，completed/verified，14 个顶层探针）、重放 **#159** `aes-method-transfer-20261218t161453`；`reproduction_check` 通过；`contract-check 158 --record` **pass**（证据 #173）；`memory-sync` 后 159 条 active memory。当前统计：337 篇文献、214 条攻击记录（168 verified）、159 个实验、173 条证据、159 条活跃记忆、14 类声明契约、scorecard 91.29/100。
 
+## 6l. 第十五阶段：S-box 代数免疫 / 低次零化子审计（2026-12-20 追加，实验 #160/#161）
+
+新增模块 `src/symagent/analysis/aes_algebraic_immunity.py` 并接入 method-transfer 顶层探针 `algebraic_immunity`，实现来自流密码/代数攻击的 algebraic immunity（AI）计算：
+
+- 对 8 变量布尔函数 `f`（S-box 输出坐标或其非零线性组合），精确计算 `AI(f)`：存在非零 `g` 满足 `g·f=0` 或 `g·(1+f)=0` 的最小次数 `d`；通过 GF(2) 上次数 ≤d 单项式在 `f=1` 与 `f=0` 支撑上的求值矩阵秩判定。
+- 结果：
+  - 8 个输出坐标函数 `AI = 4`（全部 8/8）；
+  - 全部 `255` 个非零输出坐标线性组合的 AI 直方图 `{4: 255}`，`min AI = max AI = 4`；
+  - 不存在次数 ≤3 的零化子（`degree_le3_annihilator_exists=false`）。
+- 结论：AES S-box 不存在低次（≤3）零化子；结合已有二次关系/方程规模审计（每 S-box 39 个二次关系、10 轮共约 7800 个二次方程 vs 度≤2 线性化约 128 万单项式，ratio≈0.006），基于低次零化子的代数攻击不构成实用 10 轮黑盒密钥恢复路径。
+
+**记录**：实验 **#160** `aes-method-transfer-20261220t053941`（快速配置，约 92.5s，completed/verified，15 个顶层探针）、重放 **#161** `aes-method-transfer-20261220t054131`；`reproduction_check` 通过；`contract-check 160 --record` **pass**（证据 #177）；`memory-sync` 后 161 条 active memory。当前统计：337 篇文献、214 条攻击记录（168 verified）、161 个实验、177 条证据、161 条活跃记忆、14 类声明契约、scorecard 91.24/100。
+
 ## 7. 追加文献观察（2026-08，ePrint 2026/1759）
 
 检索到 *Revisiting the Transferability of Chosen- to Known-plaintext Attacks and Applications to Round-reduced AES*（ePrint 2026/1759）。该方向研究如何把 chosen-plaintext 攻击迁移到 known-plaintext 模型，报告了 7 轮 AES-128 的 DS-MITM 等结果（约 2^125 时间 / 2^124 数据量级），但仍未威胁完整 10 轮 AES，也不是本平台可直接本地复现的实用攻击。该文献可作为后续“CP→KP 迁移”理论研究的方向，不改变本轮负结果。

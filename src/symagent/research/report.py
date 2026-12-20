@@ -668,6 +668,16 @@ def aes_method_transfer_markdown(experiment: Dict[str, Any], result: Dict[str, A
                  f"all_identities_hold={mx.get('all_identities_hold')}")
     lines.append(f"- 边界：{mx.get('boundary')}")
     lines.append("")
+    aim = probes.get("algebraic_immunity") or {}
+    lines.append("### 4.4k S-box 代数免疫 / 低次零化子审计")
+    lines.append("")
+    lines.append(f"- coordinate_ai_degrees={aim.get('coordinate_ai_degrees')}，"
+                 f"all_nonzero_output_combinations={aim.get('all_nonzero_output_combinations')}，"
+                 f"ai_histogram_nonzero_combinations={aim.get('ai_histogram_nonzero_combinations')}，"
+                 f"min/max AI={aim.get('min_ai_nonzero_combinations')}/{aim.get('max_ai_nonzero_combinations')}，"
+                 f"degree_le3_annihilator_exists={aim.get('degree_le3_annihilator_exists')}")
+    lines.append(f"- 边界：{aim.get('boundary')}")
+    lines.append("")
     ext = probes.get("round_extension") or {}
     kd = ext.get("known_final_key_demo") or {}
     lines.append("### 4.4c 6–10 轮扩展 / 末轮剥离审计（从 5 轮 retracing 向上推进）")

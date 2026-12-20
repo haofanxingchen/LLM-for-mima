@@ -112,6 +112,14 @@ def test_method_transfer_lab_reports_expected_limited_round_probes():
     assert mx["theorem1_two_round_diagonal_to_mixed_matches"] == 48
     assert mx["four_round_exchange_difference_relation_matches"] == 48
     assert mx["practical_10_round_blackbox_break"] is False
+    aim = probes["algebraic_immunity"]
+    assert aim["verified"] is True
+    assert aim["coordinate_ai_degrees"] == [4] * 8
+    assert aim["all_nonzero_output_combinations"] == 255
+    assert aim["ai_histogram_nonzero_combinations"] == {"4": 255}
+    assert aim["min_ai_nonzero_combinations"] == 4
+    assert aim["max_ai_nonzero_combinations"] == 4
+    assert aim["degree_le3_annihilator_exists"] is False
     dep = probes["dependency_mitm"]
     assert dep["diffusion_round_all16"] == 2
     assert dep["disjoint_value_mitm_boundary_found"] is False
@@ -233,7 +241,7 @@ def test_method_transfer_pipeline_replay_and_contract(tmp_path):
         conn, "SELECT metric,value FROM results WHERE experiment_id=?", (exp["id"],),
     )}
     assert metrics["practical_blackbox_break"] == 0.0
-    assert metrics["transfer_probes"] == 14.0
+    assert metrics["transfer_probes"] == 15.0
     evidence_rows = query(conn, "SELECT * FROM evidence WHERE experiment_id=?", (exp["id"],))
     assert evidence_rows and evidence_rows[0]["kind"] == "experiment_bundle"
     replay = pipeline.replay_experiment(conn, str(exp["id"]))

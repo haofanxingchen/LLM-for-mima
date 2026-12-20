@@ -646,7 +646,8 @@ def check_experiment(conn: sqlite3.Connection, ident: str, record: bool = False,
             "internal_differential", "hybrid_splices", "self_similarity",
             "differential_linear", "mixture_exchange", "dependency_mitm",
             "wide_trail_bounds", "round_extension",
-            "structure_search", "algebraic_structure", "sat_bounded",
+            "structure_search", "algebraic_structure", "algebraic_immunity",
+            "sat_bounded",
         )
         add(
             "transfer_probes_present",
