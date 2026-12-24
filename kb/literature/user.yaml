@@ -898,3 +898,26 @@ papers:
   status: indexed
   notes: 2026-12 curated; ePrint page checked (ASIACRYPT 2026). Preimage/collision/herding
     attacks on AES-like constructions, not a full-round AES-128 block-cipher key recovery.
+- slug: eprint-2024-064
+  title: Extreme Algebraic Attacks
+  authors: Pierrick Méaux, Qingju Wang
+  year: 2024
+  venue: ePrint 2024/064
+  category: '1.1'
+  subcategory: F
+  abstract: Generalizes Courtois-Meier algebraic attacks to stream ciphers applying
+    a Boolean filter function to an updated state, introduces Extreme Algebraic Immunity
+    (EAI) and studies its bounds/relations; shows functions with optimal AI but EAI
+    only n/4 and applies EAI to filter functions of existing stream ciphers. The generalized
+    attacks do not improve complexity over Courtois-Meier on existing stream ciphers.
+  url: https://eprint.iacr.org/2024/064
+  file_path: null
+  tags:
+  - algebraic attack
+  - algebraic immunity
+  - annihilator
+  - stream cipher
+  - EAI
+  status: indexed
+  notes: 2026-12 curated; ePrint page checked. Relevant to algebraic-immunity / annihilator
+    audits; no AES-128 break.

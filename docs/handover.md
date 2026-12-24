@@ -19,7 +19,7 @@ db:   D:\毕设相关\symagent\data\symagent.sqlite3
 
 ciphers        43
 standards      45
-papers         341（2026-12 新增 2024–2026 AES 最新文献 + 9–10 轮/DFA 文献 + Tao–Wu 2015 biclique + arXiv:2608.22904 局部反演 + retracing boomerang 5 轮文献 + 2025/462、2026/1050、2025/1542、2026/1999 等 I/J 与 Hash 碰撞新文献；2024+ 159；教材/综述/教程 10；I 7 / J 17；6 组重复论文已用 aliases 合并）
+papers         342（2026-12 新增 2024–2026 AES 最新文献 + 9–10 轮/DFA 文献 + Tao–Wu 2015 biclique + arXiv:2608.22904 局部反演 + retracing boomerang 5 轮文献 + 2025/462、2026/1050、2025/1542、2026/1999、2024/064 等 I/J/F 与 Hash 碰撞/代数新文献；2024+ 160；教材/综述/教程 10；I 7 / J 17；6 组重复论文已用 aliases 合并）
 attacks        214（168 verified；AES 33 条/30 verified；新增 2026 最新文献景观、9–10 轮 MITM、Tao–Wu biclique 改进、5 轮 retracing boomerang 与 AES 平台复现记录；支持 4–14 轮文献成本规划；access_model 214/214）
 code_templates 56
 method_cards   26（A–K 每类 ≥2）
