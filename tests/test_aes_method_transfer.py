@@ -134,6 +134,29 @@ def test_method_transfer_lab_reports_expected_limited_round_probes():
         assert abs(row["hamming_z_score"]) < 4.0
         assert row["cube_10round_all_zero"] is False
         assert len(row["cube_16bit_bits"]) == 16
+    yy = probes["yin_yang_heuristics"]
+    assert yy["verified"] is True
+    assert yy["method_count"] >= 5
+    assert set(yy["methods"]) >= {
+        "yinyang_complement", "taiji_sixiang", "wuxing_shengke",
+        "luoshu_duigong", "bagua_cuogua_zonggua",
+    }
+    for row in yy["methods"].values():
+        assert row["reproducible"] is True
+        assert row["different_context_varies"] is True
+        assert abs(row["key_byte_rank_z_score"]) < 4.0
+        assert abs(row["complement_pair_rank_z_score"]) < 4.0
+        assert abs(row["hamming_z_score"]) < 4.0
+        assert row["cube_10round_all_zero"] is False
+        assert len(row["cube_16bit_bits"]) == 16
+    sbox_audit = yy["sbox_opposition_audit"]
+    assert sbox_audit["verified_no_opposition_symmetry"] is True
+    assert sbox_audit["sbox_complement_equal_count"] == 2
+    assert sbox_audit["sbox_bit_reverse_equal_count"] == 0
+    assert sbox_audit["sbox_nibble_swap_equal_count"] == 2
+    cipher_audit = yy["cipher_complement_audit"]
+    assert cipher_audit["verified_no_complement_relation"] is True
+    assert cipher_audit["key_schedule_complement_matches_excluding_round0"] == 0
     dep = probes["dependency_mitm"]
     assert dep["diffusion_round_all16"] == 2
     assert dep["disjoint_value_mitm_boundary_found"] is False
@@ -255,7 +278,7 @@ def test_method_transfer_pipeline_replay_and_contract(tmp_path):
         conn, "SELECT metric,value FROM results WHERE experiment_id=?", (exp["id"],),
     )}
     assert metrics["practical_blackbox_break"] == 0.0
-    assert metrics["transfer_probes"] == 16.0
+    assert metrics["transfer_probes"] == 17.0
     evidence_rows = query(conn, "SELECT * FROM evidence WHERE experiment_id=?", (exp["id"],))
     assert evidence_rows and evidence_rows[0]["kind"] == "experiment_bundle"
     replay = pipeline.replay_experiment(conn, str(exp["id"]))

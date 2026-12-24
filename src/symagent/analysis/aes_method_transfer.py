@@ -1063,8 +1063,15 @@ def transfer_matrix() -> List[Dict[str, Any]]:
             "method": "Chinese divination / metaphysical heuristics (Meihua Yishu, Liu Yao, Qimen Dunjia, Ganzhi/Wuxing, Bagua)",
             "source_domain": "traditional Chinese divination systems used as deterministic candidate-ordering heuristics",
             "aes_probe": "divination_heuristics",
-            "max_rounds_observed": "5 deterministic encodings tested on 256 trials each: key-byte candidate rank mean within 118.65-130.54 vs uniform 127.5/256 (all |z|<2.0), 128-bit candidate-key Hamming distance 63.32-65.03 vs uniform 64/128 (all |z|<3.0), all 5 divination-selected 16-bit 10-round cube sums non-zero (zero output bytes=0)",
+            "max_rounds_observed": "5 deterministic encodings tested on 48 trials each: key-byte candidate rank mean 104.69-144.13 vs uniform 127.5/256 (all |z|<=2.14), 128-bit candidate-key Hamming distance 63.10-65.58 vs uniform 64/128 (all |z|<=1.94), all 5 divination-selected 16-bit 10-round cube sums non-zero (zero output bytes=0)",
             "outcome": "statistically indistinguishable from random guessing; no measured speed-up for AES key search or 10-round cube analysis",
+        },
+        {
+            "method": "yin-yang/Taiji/five-element/Luoshu/Bagua opposition heuristics",
+            "source_domain": "yin-yang complement pairs, Taiji/Thue-Morse, five-element generation/overcoming cycles, Luoshu opposite palaces, Bagua error/reversal hexagrams",
+            "aes_probe": "yin_yang_heuristics",
+            "max_rounds_observed": "5 deterministic opposition encodings on 48 trials each: key-byte rank mean 104.69-138.27 (all |z|<2.2), complement-pair ordering rank mean 114.35-135.23 (all |z|<1.3), Hamming distance 63.75-65.25/128 (all |z|<1.6), all 5 16-bit 10-round cubes zero output bytes=0; S-box opposition commutation counts complement=2/256, bit-reverse=0/256, nibble-swap=2/256; key-schedule complement matches excluding K0=0; ciphertext complement Hamming 62.81/128 (z=-1.45)",
+            "outcome": "no complement symmetry or search speed-up; statistically random; negative heuristic audit",
         },
         {
             "method": "internal differential / parallel-component symmetry (Keccak/Grøstl/ECHO/PAEQ)",
@@ -1334,6 +1341,30 @@ def verify_transfer_lab(result: Dict[str, Any]) -> Dict[str, Any]:
                 for row in dv_methods.values()
             )
         )
+        yy = probes.get("yin_yang_heuristics") or {}
+        yy_methods = yy.get("methods") or {}
+        yy_sbox = yy.get("sbox_opposition_audit") or {}
+        yy_cipher = yy.get("cipher_complement_audit") or {}
+        checks["yin_yang_heuristics_audit"] = bool(
+            yy.get("verified") is True
+            and yy.get("method_count", 0) >= 5
+            and len(yy_methods) >= 5
+            and all(
+                row.get("reproducible") is True
+                and row.get("different_context_varies") is True
+                and abs(float(row.get("key_byte_rank_z_score", 99))) < 4.0
+                and abs(float(row.get("complement_pair_rank_z_score", 99))) < 4.0
+                and abs(float(row.get("hamming_z_score", 99))) < 4.0
+                and row.get("cube_10round_all_zero") is False
+                for row in yy_methods.values()
+            )
+            and yy_sbox.get("verified_no_opposition_symmetry") is True
+            and yy_sbox.get("sbox_complement_equal_count") == 2
+            and yy_sbox.get("sbox_bit_reverse_equal_count") == 0
+            and yy_sbox.get("sbox_nibble_swap_equal_count") == 2
+            and yy_cipher.get("verified_no_complement_relation") is True
+            and yy_cipher.get("key_schedule_complement_matches_excluding_round0") == 0
+        )
         struct = probes.get("structure_search") or {}
         imp = struct.get("impossible_differential") or {}
         ks = struct.get("key_schedule_bridge") or {}
@@ -1458,6 +1489,7 @@ def run_transfer_lab(
         aes_round_extension,
         aes_self_similarity,
         aes_structure_search,
+        aes_yin_yang_heuristics,
     )
     probes = {
         "cube_attack": cube_attack_probe(
@@ -1485,6 +1517,9 @@ def run_transfer_lab(
         "algebraic_structure": aes_algebraic_structure.algebraic_structure_probe(),
         "algebraic_immunity": aes_algebraic_immunity.algebraic_immunity_probe(),
         "divination_heuristics": aes_divination_heuristics.divination_heuristics_probe(
+            trials=internal_trials, seed=seed,
+        ),
+        "yin_yang_heuristics": aes_yin_yang_heuristics.yin_yang_heuristics_probe(
             trials=internal_trials, seed=seed,
         ),
         "sat_bounded": sat_bounded_probe(
@@ -1667,6 +1702,23 @@ def to_markdown(result: Dict[str, Any]) -> str:
     lines.append(
         f"- 中国玄学启发式审计（{dv.get('method_count')} 种，每法 {dv.get('trials_per_method')} 次）："
         + "；".join(dv_rows)
+    )
+    yy = probes.get("yin_yang_heuristics") or {}
+    yy_rows = []
+    for name, row in (yy.get("methods") or {}).items():
+        yy_rows.append(
+            f"{name}: rank={row.get('key_byte_rank_mean_out_of_256')}"
+            f"(z={row.get('key_byte_rank_z_score')}), "
+            f"yin_yang_pair_rank={row.get('complement_pair_rank_mean_out_of_256')}"
+            f"(z={row.get('complement_pair_rank_z_score')}), "
+            f"hamming={row.get('candidate_key_hamming_mean_out_of_128')}"
+            f"(z={row.get('hamming_z_score')}), cube_zero={row.get('cube_10round_zero_output_bytes')}"
+        )
+    lines.append(
+        f"- 阴阳/太极/五行生克/洛书对宫/卦变启发式（{yy.get('method_count')} 种，每法 {yy.get('trials_per_method')} 次）："
+        + "；".join(yy_rows)
+        + f"；S-box 对立对称计数={yy.get('sbox_opposition_audit')}；"
+        + f"cipher 互补审计={yy.get('cipher_complement_audit')}"
     )
     dep = probes.get("dependency_mitm") or {}
     lines.append(

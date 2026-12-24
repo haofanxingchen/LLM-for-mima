@@ -697,6 +697,28 @@ def aes_method_transfer_markdown(experiment: Dict[str, Any], result: Dict[str, A
         )
     lines.append(f"- 边界：{dv.get('boundary')}")
     lines.append("")
+    yy = probes.get("yin_yang_heuristics") or {}
+    lines.append("### 4.4m 阴阳/太极/五行生克/洛书对宫/卦变启发式对照审计")
+    lines.append("")
+    for name, row in (yy.get("methods") or {}).items():
+        lines.append(
+            f"- {name} ({row.get('label')})：reproducible={row.get('reproducible')}，"
+            f"different_context_varies={row.get('different_context_varies')}，"
+            f"key_byte_rank_mean={row.get('key_byte_rank_mean_out_of_256')}/256"
+            f"（z={row.get('key_byte_rank_z_score')}），"
+            f"complement_pair_rank_mean={row.get('complement_pair_rank_mean_out_of_256')}/256"
+            f"（z={row.get('complement_pair_rank_z_score')}），"
+            f"hamming_mean={row.get('candidate_key_hamming_mean_out_of_128')}/128"
+            f"（z={row.get('hamming_z_score')}），"
+            f"16-bit cube bits={row.get('cube_16bit_bits')}，"
+            f"10-round cube zero bytes={row.get('cube_10round_zero_output_bytes')}，"
+            f"all_zero={row.get('cube_10round_all_zero')}，"
+            f"stream bit mean={row.get('stream_64_byte_bit_mean')}"
+        )
+    lines.append(f"- S-box 对立对称审计：{yy.get('sbox_opposition_audit')}")
+    lines.append(f"- cipher 互补审计：{yy.get('cipher_complement_audit')}")
+    lines.append(f"- 边界：{yy.get('boundary')}")
+    lines.append("")
     ext = probes.get("round_extension") or {}
     kd = ext.get("known_final_key_demo") or {}
     lines.append("### 4.4c 6–10 轮扩展 / 末轮剥离审计（从 5 轮 retracing 向上推进）")

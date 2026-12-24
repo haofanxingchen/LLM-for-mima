@@ -647,7 +647,7 @@ def check_experiment(conn: sqlite3.Connection, ident: str, record: bool = False,
             "differential_linear", "mixture_exchange", "dependency_mitm",
             "wide_trail_bounds", "round_extension",
             "structure_search", "algebraic_structure", "algebraic_immunity",
-            "divination_heuristics", "sat_bounded",
+            "divination_heuristics", "yin_yang_heuristics", "sat_bounded",
         )
         add(
             "transfer_probes_present",
