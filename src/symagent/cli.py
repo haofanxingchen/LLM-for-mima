@@ -2565,7 +2565,8 @@ def cmd_review(args: argparse.Namespace) -> int:
     conn = _conn()
     try:
         result = review.review_experiment(conn, args.ident, timeout=args.timeout,
-                                          budget_tokens=args.max_tokens)
+                                          budget_tokens=args.max_tokens,
+                                          offline=bool(getattr(args, "offline", False)))
     except ValueError as exc:
         print(str(exc))
         return 2
@@ -3892,10 +3893,11 @@ def build_parser() -> argparse.ArgumentParser:
     nr.add_argument("--reviewer", default="manual")
     nr.set_defaults(func=cmd_novelty_review)
 
-    rv = sub.add_parser("review", help="用固定 rubric 对实验做 LLM 审稿")
+    rv = sub.add_parser("review", help="用固定 rubric 对实验做审稿（支持在线 LLM 与离线确定性模式）")
     rv.add_argument("ident")
     rv.add_argument("--timeout", type=float, default=180.0)
     rv.add_argument("--max-tokens", type=int, default=5000)
+    rv.add_argument("--offline", action="store_true", help="无需 LLM API，基于契约/复核/复现证据执行确定性 rubric 审稿")
     rv.set_defaults(func=cmd_review)
 
     ver = sub.add_parser("verify", help="用测试向量校验参考实现")

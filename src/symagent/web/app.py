@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+import os
+import secrets
 from pathlib import Path
 from typing import Any, Dict
 
@@ -17,11 +19,15 @@ from ..research import pipeline
 def create_app() -> Flask:
     app = Flask(__name__, template_folder="templates", static_folder="static")
     cfg = load_config()
-    app.secret_key = str(cfg.get("web", {}).get("secret_key") or "symagent-local")
+    configured_secret = os.environ.get("SYMAGENT_WEB_SECRET_KEY") or cfg.get("web", {}).get("secret_key")
+    app.secret_key = str(configured_secret or secrets.token_hex(32))
+
+    # Initialize schema once on startup instead of running DDL on every request.
+    init_db().close()
 
     def get_db():
         if "db" not in g:
-            g.db = init_db()
+            g.db = connect()
         return g.db
 
     @app.teardown_appcontext
