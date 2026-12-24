@@ -2631,6 +2631,29 @@ def cmd_aes_10r_frontier(args: argparse.Namespace) -> int:
     return 0 if res.get("verified") else 2
 
 
+def cmd_aes_blackbox_frontier(args: argparse.Namespace) -> int:
+    from .analysis import aes_blackbox_frontier
+
+    if args.mode == "optimal10":
+        res = aes_blackbox_frontier.prove_10r_wide_trail_optimal(timeout=args.timeout)
+    elif args.mode == "yoyo5":
+        res = aes_blackbox_frontier.blackbox_5r_aes_yoyo_distinguisher(trials=args.trials, seed=args.seed)
+    elif args.mode == "sr5":
+        res = aes_blackbox_frontier.blackbox_5r_small_scale_aes_integral_attack(seed=args.seed)
+    else:
+        r_opt = aes_blackbox_frontier.prove_10r_wide_trail_optimal(timeout=args.timeout)
+        r_yoyo = aes_blackbox_frontier.blackbox_5r_aes_yoyo_distinguisher(trials=args.trials, seed=args.seed)
+        r_sr5 = aes_blackbox_frontier.blackbox_5r_small_scale_aes_integral_attack(seed=args.seed)
+        res = {
+            "optimal10": r_opt,
+            "yoyo5": r_yoyo,
+            "sr5": r_sr5,
+            "verified": bool(r_opt.get("verified") and r_yoyo.get("verified") and r_sr5.get("verified")),
+        }
+    print(json.dumps(res, ensure_ascii=False, indent=2))
+    return 0 if res.get("verified") else 2
+
+
 def cmd_novelty(args: argparse.Namespace) -> int:
     conn = _conn()
     try:
@@ -3977,6 +4000,13 @@ def build_parser() -> argparse.ArgumentParser:
     a10.add_argument("--key", default=None, help="16 字节十六进制测试密钥（默认随机）")
     a10.add_argument("--seed", type=int, default=42)
     a10.set_defaults(func=cmd_aes_10r_frontier)
+
+    abb = sub.add_parser("aes-blackbox-frontier", help="黑盒 AES 前沿：10 轮 wide-trail OPTIMAL=55 形式化证明 / 5 轮 yoyo / SR(5,4,4,4) 100% 黑盒 5 轮 CPA 全密钥恢复")
+    abb.add_argument("--mode", choices=["all", "optimal10", "yoyo5", "sr5"], default="all")
+    abb.add_argument("--timeout", type=float, default=30.0)
+    abb.add_argument("--trials", type=int, default=512)
+    abb.add_argument("--seed", type=int, default=42)
+    abb.set_defaults(func=cmd_aes_blackbox_frontier)
 
     ver = sub.add_parser("verify", help="用测试向量校验参考实现")
     ver.add_argument("--json", action="store_true")
