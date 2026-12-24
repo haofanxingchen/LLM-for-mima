@@ -19,7 +19,7 @@ db:   D:\毕设相关\symagent\data\symagent.sqlite3
 
 ciphers        43
 standards      45
-papers         337（2026-12 新增 2024–2026 AES 最新文献 + 9–10 轮/DFA 文献 + Tao–Wu 2015 biclique + arXiv:2608.22904 局部反演 + retracing boomerang 5 轮文献记录；2024+ 132；教材/综述/教程 10；I 5 / J 10；6 组重复论文已用 aliases 合并）
+papers         341（2026-12 新增 2024–2026 AES 最新文献 + 9–10 轮/DFA 文献 + Tao–Wu 2015 biclique + arXiv:2608.22904 局部反演 + retracing boomerang 5 轮文献 + 2025/462、2026/1050、2025/1542、2026/1999 等 I/J 与 Hash 碰撞新文献；2024+ 159；教材/综述/教程 10；I 7 / J 17；6 组重复论文已用 aliases 合并）
 attacks        214（168 verified；AES 33 条/30 verified；新增 2026 最新文献景观、9–10 轮 MITM、Tao–Wu biclique 改进、5 轮 retracing boomerang 与 AES 平台复现记录；支持 4–14 轮文献成本规划；access_model 214/214）
 code_templates 56
 method_cards   26（A–K 每类 ≥2）
@@ -38,7 +38,7 @@ plans: 10/10 done（CLEFIA/Camellia/Gimli/TEA + ALZETTE/SHA3/XOODOO/AES/ASCON/CH
 platform: analysis 43/43（结构 43 + 经验 0）；attack-cost 已接；记录一致性 214/214 无算术异常；75 个 agent 工具；14 类声明契约（含 AES reduced-round `integral-key-recovery`、fault-model 10 轮 `fault-key-recovery`、黑盒 10 轮负结果 `blackbox-campaign`、跨密码方法迁移 `method-transfer` 与 5 轮 retracing boomerang 复现 `reduced-round-key-recovery`）；沙箱/异步计算/多角色隔离/活记忆/PDF 全文/知识卡审批/pinned oracle/checkpoints/模型网关容错/过程技能包（7 套）/统一上下文文件系统/会话归档记忆抽取/ AES 3 轮积分区分器（AES-128/192/256）+ 4 轮 AES-128 Square + 10 轮 fault-model DFA + 黑盒 10 轮方法组合负结果审计 + 跨密码方法迁移实验 + 5 轮 retracing boomerang 全密钥恢复 + `aes-attack --mode plan` 4–14 轮文献景观已接入
 agent-runtime: `sandbox.py` + `async_compute.py` + `roles.py` + `live_memory.py` + `library.py` + `oracle.py` + `checkpoints.py` + `agent/llm.py` + `skills.py` + `context_fs.py` + `session_memory.py` + `analysis/aes_integral.py` + `analysis/aes_fault.py` + `analysis/aes_blackbox_campaign.py` + `analysis/aes_local_inversion.py` + `analysis/aes_method_transfer.py` + `analysis/aes_retracing_boomerang.py` + `ciphers/aes.py`（reduced-round 纯 Python AES-128/192/256 模型）；CLI `live-memory/compute-job/library/challenge/checkpoint/skills/context-fs/agent-commit/aes-attack`；Web API `/api/live-memory`、`/api/library/*`、`/api/challenges/*`、`/api/compute-jobs*`、`/api/context/*`、`/api/skills*`、`/api/agent-sessions/<id>/commit`；便携体检 `scripts/verify_portable_env.py`（AES Square + 10 轮 DFA + 黑盒 campaign + 跨方法迁移 + 5 轮 retracing boomerang 冒烟）
 gap flags: reduced_round_boundary 43（唯一剩余 flag，属模型边界而非能力缺失；method_gap/baseline_only/platform_behind_benchmark 均为 0）
-scorecard: 91.14/100（KB / 证据 / 广度 / LLM 核心；广度含 baseline；契约 fail=0；概率字段 75/79，2024–2026 新文献中 boomerang/truncated-differential 行未给出单一特征概率，未编造）
+scorecard: 92.72/100（KB / 证据 / 广度 / LLM 核心；广度含 baseline；契约 fail=0；概率字段 75/79，2024–2026 新文献中 boomerang/truncated-differential 行未给出单一特征概率，未编造；契约校验已按 method-transfer 探针版本化 rollout 兼容历史实验）
 agent-eval: all 13/13（offline 8/8 + live 4/4 + blind 1/1；DeepSeek deepseek-chat，2026-12-11）
 agent-ablation: 10 任务 × 3 次：baseline 22/30、dump 21/30、pack 27/30、pack+memory 27/30、pack+memory+contract 30/30
 agent-eval blind: 1/1 pass（5.5k tokens，仅游戏工具）

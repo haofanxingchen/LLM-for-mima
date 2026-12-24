@@ -808,3 +808,93 @@ papers:
   - eprint
   status: indexed
   notes: 由 SymAgent 自动更新生成；更新时间 2026-08-18，已分类，仍需核验原文。
+- slug: eprint-2025-462
+  title: Practical Key Collision on AES and Kiasu-BC
+  authors: Jianqiang Ni, Yingxin Li, Fukang Liu, Gaoli Wang
+  year: 2025
+  venue: ePrint 2025/462
+  category: '1.2'
+  subcategory: I
+  abstract: Introduces a new rebound attack framework with a time-memory tradeoff
+    and an improved automatic method for rebound-friendly differential characteristics;
+    gives practical fixed-TPKC key-collision attacks on 2-round AES-128, 5-round AES-192,
+    3-round Kiasu-BC and free-TPKC on 6-round Kiasu-BC, and improves complexity for
+    other AES variants.
+  url: https://eprint.iacr.org/2025/462
+  file_path: null
+  tags:
+  - rebound
+  - super-sbox
+  - AES
+  - key-collision
+  - Kiasu-BC
+  status: indexed
+  notes: 2026-12 curated; ePrint page checked. Key-collision/rebound results target
+    reduced-round AES/Kiasu-BC, not full 10-round AES black-box key recovery.
+- slug: eprint-2026-1050
+  title: 'Guess-and-Determine Rebound Revisited: Full Quantum Collision Attack on
+    AES-256 in DM Hash Mode'
+  authors: Liyuan Tang, Lingyue Qin, Shiqi Hou, Xiaoyang Dong
+  year: 2026
+  venue: ePrint 2026/1050 (CRYPTO 2026 revision)
+  category: '1.2'
+  subcategory: I
+  abstract: Uses guess-and-determine rebound as a building block and introduces classical
+    and quantum models converting semi-free-start/free-start collisions into collision
+    attacks on AES-DM hashing; gives the first full quantum collision attack on AES-256-DM
+    and improved results on AES-128/192-DM.
+  url: https://eprint.iacr.org/2026/1050
+  file_path: null
+  tags:
+  - rebound
+  - guess-and-determine
+  - AES-DM
+  - quantum collision
+  status: indexed
+  notes: 2026-12 curated; ePrint page checked. Full attack is quantum collision on
+    AES-256-DM hashing, not classical single-key black-box AES-128 encryption key
+    recovery.
+- slug: eprint-2025-1542
+  title: SAT-Based Space Partitioning and Applications to Ascon-Hash256
+  authors: Guozhen Liu, Shun Li, Huina Li, Weidong Qiu, Siwei Sun
+  year: 2025
+  venue: IACR TOSC 2025 / ePrint 2025/1542
+  category: '1.2'
+  subcategory: J
+  abstract: Introduces SAT-based space partitioning with combinatorial necklace generation
+    and applies it to Ascon-Hash256, improving differential collision/preimage and
+    meet-in-the-middle attack complexities (e.g. preimage 2^162.80 -> 2^160.75 with
+    memory 2^160).
+  url: https://eprint.iacr.org/2025/1542
+  file_path: null
+  tags:
+  - SAT
+  - preimage
+  - Ascon-Hash
+  - space-partitioning
+  - meet-in-the-middle
+  status: indexed
+  notes: 2026-12 curated; ePrint page checked (TOSC 2025). Reduced-round Ascon-Hash
+    attacks; no full AES-128 encryption break.
+- slug: eprint-2026-1999
+  title: Revisiting Single-Color Initial Structures in Meet-In-The-Middle Attacks
+  authors: Shiyao Chen, Jian Guo, Wenjie Nan, Danping Shi, Tianyu Zhang
+  year: 2026
+  venue: ASIACRYPT 2026 / ePrint 2026/1999
+  category: '1.2'
+  subcategory: J
+  abstract: Revisits single-color initial structures in meet-in-the-middle attacks,
+    exploits constant-space degrees of freedom and extends partial-target-preimage-to-collision
+    conversion to chosen-prefix collisions and diamond structures; reports improved
+    (pseudo-)preimage, collision and herding attacks on AES-like constructions.
+  url: https://eprint.iacr.org/2026/1999
+  file_path: null
+  tags:
+  - MITM
+  - preimage
+  - single-color initial structure
+  - AES-like
+  - herding
+  status: indexed
+  notes: 2026-12 curated; ePrint page checked (ASIACRYPT 2026). Preimage/collision/herding
+    attacks on AES-like constructions, not a full-round AES-128 block-cipher key recovery.
