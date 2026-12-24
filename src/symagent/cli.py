@@ -2787,6 +2787,29 @@ def cmd_aes_rk_192_256(args: argparse.Namespace) -> int:
     return 0 if res.get("verified") else 2
 
 
+def cmd_aes_hybrid_blackbox(args: argparse.Namespace) -> int:
+    from .analysis import aes_128_hybrid_blackbox
+
+    if args.mode == "sr6-hybrid":
+        res = aes_128_hybrid_blackbox.hybrid_6r_partial_sums_keyschedule_attack(num_sets=args.sets, seed=args.seed)
+    elif args.mode == "boom-barrier":
+        res = aes_128_hybrid_blackbox.prove_aes128_boomerang_sandwich_barrier(timeout=args.timeout)
+    elif args.mode == "phase-sweep":
+        res = aes_128_hybrid_blackbox.sweep_aes128_1r_to_10r_blackbox_phase_transition(seed=args.seed)
+    else:
+        r1 = aes_128_hybrid_blackbox.hybrid_6r_partial_sums_keyschedule_attack(num_sets=args.sets, seed=args.seed)
+        r2 = aes_128_hybrid_blackbox.prove_aes128_boomerang_sandwich_barrier(timeout=args.timeout)
+        r3 = aes_128_hybrid_blackbox.sweep_aes128_1r_to_10r_blackbox_phase_transition(seed=args.seed)
+        res = {
+            "sr6_hybrid": r1,
+            "boomerang_barrier": r2,
+            "phase_sweep": r3,
+            "verified": bool(r1.get("verified") and r2.get("verified") and r3.get("verified")),
+        }
+    print(json.dumps(res, ensure_ascii=False, indent=2))
+    return 0 if res.get("verified") else 2
+
+
 def cmd_novelty(args: argparse.Namespace) -> int:
     conn = _conn()
     try:
@@ -4148,6 +4171,13 @@ def build_parser() -> argparse.ArgumentParser:
     ark.add_argument("--timeout", type=float, default=15.0)
     ark.add_argument("--seed", type=int, default=42)
     ark.set_defaults(func=cmd_aes_rk_192_256)
+
+    ahb = sub.add_parser("aes-hybrid-blackbox", help="混合算法纯黑盒 AES 探索：6 轮 Partial-Sums+密钥扩展耦合(-33% CP) / Boomerang 6r-10r 边界 / 1r-10r 相变扫描")
+    ahb.add_argument("--mode", choices=["all", "sr6-hybrid", "boom-barrier", "phase-sweep"], default="all")
+    ahb.add_argument("--sets", type=int, default=4)
+    ahb.add_argument("--timeout", type=float, default=15.0)
+    ahb.add_argument("--seed", type=int, default=42)
+    ahb.set_defaults(func=cmd_aes_hybrid_blackbox)
 
     abb = sub.add_parser("aes-blackbox-frontier", help="黑盒 AES 前沿全套件（4r-10r）：optimal10 / yoyo5 / sr5 / sr6 / mixture / mult8 / id-barrier / id5 / mitm / divprop / exchange / retracing-bench / diff-enum")
     abb.add_argument("--mode", choices=["all", "optimal10", "yoyo5", "sr5", "sr6", "mixture", "mult8", "id-barrier", "id5", "mitm", "divprop", "exchange", "retracing-bench", "diff-enum"], default="all")
