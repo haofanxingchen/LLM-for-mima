@@ -2771,6 +2771,22 @@ def cmd_aes_blackbox_frontier(args: argparse.Namespace) -> int:
     return 0 if res.get("verified") else 2
 
 
+def cmd_aes_ablation(args: argparse.Namespace) -> int:
+    from .analysis import aes_10r_ablation
+
+    res = aes_10r_ablation.run_all_10r_ablations(seed=args.seed)
+    print(json.dumps(res, ensure_ascii=False, indent=2))
+    return 0 if res.get("verified") else 2
+
+
+def cmd_aes_rk_192_256(args: argparse.Namespace) -> int:
+    from .analysis import aes_rk_192_256
+
+    res = aes_rk_192_256.reproduce_rk_9_10r_aes192_256(timeout=args.timeout, seed=args.seed)
+    print(json.dumps(res, ensure_ascii=False, indent=2))
+    return 0 if res.get("verified") else 2
+
+
 def cmd_novelty(args: argparse.Namespace) -> int:
     conn = _conn()
     try:
@@ -4123,6 +4139,15 @@ def build_parser() -> argparse.ArgumentParser:
     af.add_argument("--key", default=None, help="可选 32 hex 字符 128-bit 密钥")
     af.add_argument("--seed", type=int, default=42)
     af.set_defaults(func=cmd_aes_8to10r_feasible)
+
+    aab = sub.add_parser("aes-ablation", help="完整 10 轮 AES-128 四维结构消融实验（去 S-box 非线性 / 去 MC / 去 SR / 同轮密钥 Slide）")
+    aab.add_argument("--seed", type=int, default=42)
+    aab.set_defaults(func=cmd_aes_ablation)
+
+    ark = sub.add_parser("aes-rk-192-256", help="相关密钥 9-10 轮 AES-192 / AES-256 密码分析复现（FIPS-197 向量 + 局部碰撞 + CP-SAT）")
+    ark.add_argument("--timeout", type=float, default=15.0)
+    ark.add_argument("--seed", type=int, default=42)
+    ark.set_defaults(func=cmd_aes_rk_192_256)
 
     abb = sub.add_parser("aes-blackbox-frontier", help="黑盒 AES 前沿全套件（4r-10r）：optimal10 / yoyo5 / sr5 / sr6 / mixture / mult8 / id-barrier / id5 / mitm / divprop / exchange / retracing-bench / diff-enum")
     abb.add_argument("--mode", choices=["all", "optimal10", "yoyo5", "sr5", "sr6", "mixture", "mult8", "id-barrier", "id5", "mitm", "divprop", "exchange", "retracing-bench", "diff-enum"], default="all")
