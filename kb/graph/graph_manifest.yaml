@@ -1,0 +1,156 @@
+generated_at: '2026-12-24 21:23:59'
+source: SQLite + kb/exploration/*.yaml (derived view; SQLite is source of truth)
+include_evidence: true
+stats:
+  nodes: 1651
+  edges: 2650
+  node_types:
+    attack: 216
+    capability: 383
+    category: 11
+    cipher: 43
+    component: 62
+    evidence: 185
+    experiment: 165
+    hypothesis: 8
+    method_card: 26
+    paper: 342
+    plan: 10
+    standard: 45
+    template: 56
+    variant: 99
+  edge_types:
+    classified_as: 237
+    defined_by: 63
+    has_attack: 216
+    has_component: 62
+    has_variant: 99
+    implemented_by: 30
+    in_category: 203
+    mentions: 288
+    produces: 10
+    related_method: 71
+    reported_in: 216
+    supported_by: 193
+    supports: 383
+    targets: 177
+    uses_method_card: 402
+  isolated: 64
+  isolated_ids:
+  - paper:acts2026
+  - paper:arxiv-2611-39688
+  - paper:arxiv-2607-18538-cryptanalysisbench
+  - paper:eprint-2026-2965
+  - paper:curated-2026-cnf-smt-differential-encodings
+  - paper:kryptopilot2026
+  - paper:eprint-2026-1997
+  - paper:eprint-2026-3050
+  - paper:eprint-2026-1446
+  - paper:eprint-2026-3105
+  - paper:arxiv-2505-24621-llm-cryptanalysis-benchmark
+  - paper:crossref-10-1007-978-3-030-71522-9-572
+  - paper:crossref-10-1017-9781009607872-007
+  - paper:crossref-10-1017-9781009607872-005
+  - paper:curated-2024-neural-differential-survey
+  - paper:openalex-symmetric-cryptanalysis-beyond-primitives
+  - paper:openalex-symmetric-cryptanalysis-from-primitives-to-modes
+  - paper:github-hadipourh-dl
+  - paper:bellini2023claasp
+  - paper:cryptool2021
+  - paper:github-cryptolu-sparkle
+  - paper:sun2014milp
+  - paper:github-kste-cryptosmt
+  - paper:mouha2011milp
+  - paper:lipmaa2001addition
+  - template:codex-cli
+  - template:opencode
+  - template:yaarx
+  - template:alphaevolve
+  - template:kryptopilot
+  - template:cryptanalysisbench
+  - template:minizinc
+  - template:zeroplusplus
+  - template:sand-trail-search
+  - template:universalattacks
+  - template:paperbench
+  - template:open-cp-ocp
+  - template:autoguess
+  - template:impossible-key-recovery
+  - template:splitandcancel
+  - template:fast-milp-division
+  - template:mpt
+  - template:zero-cp
+  - template:datasette
+  - template:sqlite-utils
+  - template:generic-key-recovery
+  - template:arxiv-mcp-server
+  - template:paper-search-mcp
+  - template:ortools
+  - template:keccaktools
+  average_degree: 3.21
+  top_nodes:
+  - id: method_card:differential
+    type: method_card
+    label: 经典差分分析
+    degree: 144
+  - id: cipher:present
+    type: cipher
+    label: PRESENT
+    degree: 111
+  - id: cipher:aes
+    type: cipher
+    label: AES (Rijndael)
+    degree: 102
+  - id: method_card:linear
+    type: method_card
+    label: 线性分析
+    degree: 91
+  - id: method_card:integral-division-property
+    type: method_card
+    label: 积分与可分性分析
+    degree: 77
+  - id: method_card:monomial-prediction
+    type: method_card
+    label: 单项式预测
+    degree: 72
+  - id: method_card:impossible-differential
+    type: method_card
+    label: 不可能差分分析
+    degree: 65
+  - id: cipher:simon
+    type: cipher
+    label: SIMON
+    degree: 62
+  - id: cipher:speck
+    type: cipher
+    label: SPECK
+    degree: 60
+  - id: cipher:gift
+    type: cipher
+    label: GIFT
+    degree: 58
+  - id: method_card:boomerang-rectangle
+    type: method_card
+    label: 回旋镖与矩形攻击
+    degree: 57
+  - id: method_card:differential-linear
+    type: method_card
+    label: 差分-线性分析
+    degree: 53
+  - id: cipher:ascon
+    type: cipher
+    label: Ascon
+    degree: 43
+  - id: method_card:key-recovery-stitching
+    type: method_card
+    label: 密钥恢复拼接与复杂度核算
+    degree: 43
+  - id: cipher:skinny
+    type: cipher
+    label: SKINNY
+    degree: 42
+artifacts:
+  json: kb/graph/knowledge_graph.json
+  manifest: kb/graph/graph_manifest.yaml
+  methods_overview: kb/graph/methods_overview.mmd
+  snapshot_doc: docs/knowledge-graph-snapshot.md

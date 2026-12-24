@@ -68,7 +68,23 @@ NODE_TYPES = (
     "plan",
     "hypothesis",
     "evidence",
+    "method_card",
+    "category",
 )
+
+TEACHER_CATEGORIES = {
+    "A": "A 差分及变体",
+    "B": "B 线性/零相关",
+    "C": "C 差分-线性",
+    "D": "D 回旋镖/矩形",
+    "E": "E 积分/可分性",
+    "F": "F 代数/立方/流密码",
+    "G": "G MitM/不变子空间/相关密钥",
+    "H": "H Hash 模差分碰撞",
+    "I": "I 回弹/Super-Sbox",
+    "J": "J 原像/第二原像",
+    "K": "K 设计理论",
+}
 
 EDGE_LABELS = {
     "has_variant": "有变体",
@@ -83,6 +99,10 @@ EDGE_LABELS = {
     "produces": "产出实验",
     "supported_by": "证据",
     "mentions": "标题提及",
+    "in_category": "属于方法类别",
+    "related_method": "相关方法",
+    "classified_as": "方法分类",
+    "uses_method_card": "使用方法卡",
 }
 
 TYPE_LABELS = {
@@ -98,22 +118,26 @@ TYPE_LABELS = {
     "plan": "计划",
     "hypothesis": "假设",
     "evidence": "证据",
+    "method_card": "方法卡",
+    "category": "方法类别",
 }
 
 # Order used when a focused subgraph has to be cut to max_nodes.
 TYPE_PRIORITY = {
     "cipher": 0,
     "capability": 1,
-    "attack": 2,
-    "paper": 3,
-    "standard": 4,
-    "hypothesis": 5,
-    "plan": 6,
-    "experiment": 7,
-    "template": 8,
-    "component": 9,
-    "variant": 10,
-    "evidence": 11,
+    "method_card": 2,
+    "category": 3,
+    "attack": 4,
+    "paper": 5,
+    "standard": 6,
+    "hypothesis": 7,
+    "plan": 8,
+    "experiment": 9,
+    "template": 10,
+    "component": 11,
+    "variant": 12,
+    "evidence": 13,
 }
 
 
@@ -278,6 +302,21 @@ def build(conn: sqlite3.Connection, include_evidence: bool = False) -> _Graph:
             ):
                 graph.add_edge(paper_id, _nid("cipher", slug), "mentions")
 
+    # Teacher A-K method categories, connected to papers that carry the
+    # corresponding subcategory and to executable method cards below.
+    for code, label in TEACHER_CATEGORIES.items():
+        graph.add_node(
+            _nid("category", code), "category", label, code=code,
+        )
+    for row in query(conn, "SELECT slug, subcategory FROM papers"):
+        sub = str(row["subcategory"] or "").strip().upper()
+        if sub in TEACHER_CATEGORIES:
+            graph.add_edge(
+                _nid("paper", row["slug"]),
+                _nid("category", sub),
+                "in_category",
+            )
+
     for row in query(conn, "SELECT * FROM standards ORDER BY organization, year"):
         item = dict(row)
         standard_id = _nid("standard", item["slug"])
@@ -288,6 +327,61 @@ def build(conn: sqlite3.Connection, include_evidence: bool = False) -> _Graph:
             status=item.get("status"), url=item.get("url"),
             verified=bool(item.get("verified")),
         )
+
+    # Executable method cards (teacher A-K methodology layer) and their
+    # relationships to A-K categories and to each other.
+    method_card_rows = [
+        dict(r) for r in query(conn, "SELECT * FROM method_cards ORDER BY category, slug")
+    ]
+    method_card_by_slug: Dict[str, str] = {}
+    attack_type_cards: Dict[str, List[str]] = defaultdict(list)
+    for item in method_card_rows:
+        slug = str(item.get("slug") or "")
+        if not slug:
+            continue
+        card_id = _nid("method_card", slug)
+        method_card_by_slug[slug] = card_id
+        graph.add_node(
+            card_id, "method_card", item.get("name_zh") or item.get("name") or slug,
+            slug=slug, name_en=item.get("name_en"),
+            category=item.get("category"), attack_type=item.get("attack_type"),
+            status=item.get("status"), summary=_clean(item.get("summary"), 320),
+        )
+        category = str(item.get("category") or "").strip().upper()
+        if category in TEACHER_CATEGORIES:
+            graph.add_edge(card_id, _nid("category", category), "in_category")
+        attack_type_cards[str(item.get("attack_type") or "").lower()].append(card_id)
+    # A few cards share or refine attack_type; make the link aliases explicit
+    # without inventing support that is not in the method-card registry.
+    for alias, slugs in {
+        "rectangle": ("boomerang-rectangle",),
+        "boomerang": ("boomerang-rectangle",),
+        "rebound": ("rebound-superbox", "super-sbox"),
+        "integral": ("integral-division-property", "monomial-prediction"),
+        "differential-linear": ("differential-linear", "differential-linear-dlct"),
+        "collision": ("message-modification", "modular-differential-collision"),
+        "preimage": ("preimage-second-preimage",),
+        "second-preimage": ("herding-second-preimage", "preimage-second-preimage"),
+    }.items():
+        cards = [method_card_by_slug[s] for s in slugs if s in method_card_by_slug]
+        if cards:
+            attack_type_cards[alias] = cards
+    for item in method_card_rows:
+        slug = str(item.get("slug") or "")
+        card_id = method_card_by_slug.get(slug)
+        if not card_id:
+            continue
+        spec = jload(item.get("spec_json"), {}) or {}
+        for rel in spec.get("related") or []:
+            target = method_card_by_slug.get(str(rel))
+            if target:
+                graph.add_edge(card_id, target, "related_method")
+    # Capabilities/experiments use lab method names (mostly attack_type/slug).
+    def _cards_for_method(method: Any) -> List[str]:
+        key = str(method or "").lower()
+        if key in method_card_by_slug:
+            return [method_card_by_slug[key]]
+        return list(attack_type_cards.get(key, []))
 
     for row in query(conn, "SELECT * FROM attacks ORDER BY cipher_slug, id"):
         item = dict(row)
@@ -313,6 +407,8 @@ def build(conn: sqlite3.Connection, include_evidence: bool = False) -> _Graph:
         graph.add_edge(_nid("cipher", item["cipher_slug"]), attack_id, "has_attack")
         if item.get("source_slug"):
             graph.add_edge(attack_id, _nid("paper", item["source_slug"]), "reported_in")
+        for card_id in attack_type_cards.get(str(item.get("attack_type") or "").lower(), []):
+            graph.add_edge(attack_id, card_id, "classified_as")
 
     for row in query(conn, "SELECT * FROM code_templates ORDER BY category, name"):
         item = dict(row)
@@ -347,6 +443,8 @@ def build(conn: sqlite3.Connection, include_evidence: bool = False) -> _Graph:
             report_path=item.get("report_path"), started_at=item.get("started_at"),
         )
         graph.add_edge(_nid("cipher", item["cipher_slug"]), experiment_id, "targets")
+        for card_id in _cards_for_method(item.get("method")):
+            graph.add_edge(experiment_id, card_id, "uses_method_card")
 
     plan_rows = [dict(r) for r in query(conn, "SELECT * FROM plans ORDER BY id")]
     for item in plan_rows:
@@ -393,6 +491,8 @@ def build(conn: sqlite3.Connection, include_evidence: bool = False) -> _Graph:
             verifier=row.get("verifier"), direct_pilot=bool(row.get("direct_pilot")),
         )
         graph.add_edge(_nid("cipher", row["cipher"]), cap_id, "supports")
+        for card_id in _cards_for_method(row.get("method")):
+            graph.add_edge(cap_id, card_id, "uses_method_card")
 
     # Standards -> cipher edges via the same alias-aware matcher used by the UI.
     try:
@@ -440,6 +540,8 @@ def _resolve(graph: _Graph, ident: str) -> Optional[str]:
         f"standard:{lowered}",
         f"template:{lowered}",
         f"hypothesis:{lowered}",
+        f"method_card:{lowered}",
+        f"category:{lowered}",
     ]
     for candidate in candidates:
         if candidate in graph.nodes:

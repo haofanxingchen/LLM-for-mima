@@ -1262,6 +1262,11 @@ def cmd_graph(args: argparse.Namespace) -> int:
         Path(args.out).parent.mkdir(parents=True, exist_ok=True)
         Path(args.out).write_text(graph.graph_markdown(report), encoding="utf-8")
         print(f"wrote {args.out}")
+    if getattr(args, "json_out", None):
+        out_path = Path(args.json_out)
+        out_path.parent.mkdir(parents=True, exist_ok=True)
+        out_path.write_text(json.dumps(report, ensure_ascii=False, indent=2), encoding="utf-8")
+        print(f"wrote {args.json_out}")
     if args.json:
         print(json.dumps(report, ensure_ascii=False, indent=2))
     else:
@@ -3459,6 +3464,7 @@ def build_parser() -> argparse.ArgumentParser:
     g.add_argument("--json", action="store_true")
     g.add_argument("--mermaid", action="store_true", help="--focus 时输出 Mermaid")
     g.add_argument("--out", default=None, help="写入 Markdown/Mermaid")
+    g.add_argument("--json-out", default=None, help="写入 JSON 图数据，例如 kb/graph/knowledge_graph.json")
     g.set_defaults(func=cmd_graph)
 
     gp = sub.add_parser("gaps", help="研究缺口雷达：核验攻击/平台实验/标准/近年文献")
