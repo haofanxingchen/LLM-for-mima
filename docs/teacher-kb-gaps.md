@@ -1,12 +1,12 @@
 # 老师四子库覆盖审计（严格口径）
 
-> 生成时间：2026-12-24T20:01:55。本报告按老师任务分解的“字段/可执行性”检查，不是文献完整性证明；`partial` 表示有数据但缺核心字段。
+> 生成时间：2026-12-24T20:09:44。本报告按老师任务分解的“字段/可执行性”检查，不是文献完整性证明；`partial` 表示有数据但缺核心字段。
 
 ## 0. 结论
 
 - 算法档案：43 个；按本审计口径完整 43、部分 0、缺失 0。
 - 文献：342 条（2024+ 160 条），综述/教材/教程 10 条；方法卡 26 张。
-- 攻击记录：214 条，已核验 168 条；distinguisher_rounds=125/149，balanced_bits=23/26，access_model=214。
+- 攻击记录：216 条，已核验 170 条；distinguisher_rounds=125/149，balanced_bits=23/26，access_model=216。
 - 代码模板：56 条；分析类可执行覆盖 43 个算法（结构模型 43 + 经验采样 0） / 16 类方法（blackbox-campaign, boomerang, differential, differential-hull, differential-linear, fault-analysis, hash-differential, impossible-differential, integral, key-recovery, linear, linear-hull, message-modification, method-transfer, retracing-boomerang, sample）；参考实现/组件校验覆盖 43 个算法。
 
 **判断：四大子库的“条目骨架”已经齐全，当前短板是字段深度、方法可执行化、Hash/密钥恢复自动化，以及综述/教材类文献。**
@@ -17,7 +17,7 @@
 | --- | --- | --- | --- |
 | 一：文献与方法论 | 论文/综述/教材；A–K 十一类 | 342 篇；A–K 均有条目；方法卡 26 张 | 可用（I/J 文献待补） |
 | 二：算法与组件参数 | 43 算法；轮函数/密钥编排/常数/线性层/测试向量 | 43 档案；完整 43；测试向量 123 组 | 完整 |
-| 三：最佳攻击记录 | 区分器/密钥恢复/Hash 三类；Time/Data/Memory/模型/出处 | 214 条；字段覆盖见 §3 | 部分 |
+| 三：最佳攻击记录 | 区分器/密钥恢复/Hash 三类；Time/Data/Memory/模型/出处 | 216 条；字段覆盖见 §3 | 部分 |
 | 四：自动化建模与代码 | MILP/SAT/SMT/CP；Hash 模差分；MITM；可执行 | 56 模板；分析类 43 算法（结构 43 + 经验 0） | 部分 |
 
 ## 2. 子库一：文献与方法论 A–K
@@ -95,13 +95,13 @@
 
 | 字段 | 已填 | 总数 | 覆盖率 |
 | --- | ---: | ---: | ---: |
-| verified | 168 | 214 | 78.5% |
-| access_model | 214 | 214 | 100.0% |
-| time_log2 | 156 | 214 | 72.9% |
-| data_log2 | 137 | 214 | 64.0% |
-| memory_log2 | 67 | 214 | 31.3% |
-| probability_log2 | 75 | 214 | 35.0% |
-| source_slug | 214 | 214 | 100.0% |
+| verified | 170 | 216 | 78.7% |
+| access_model | 216 | 216 | 100.0% |
+| time_log2 | 158 | 216 | 73.1% |
+| data_log2 | 137 | 216 | 63.4% |
+| memory_log2 | 69 | 216 | 31.9% |
+| probability_log2 | 75 | 216 | 34.7% |
+| source_slug | 216 | 216 | 100.0% |
 | distinguisher_rounds（相关攻击） | 125 | 149 | 83.9% |
 | balanced_bits（积分相关） | 23 | 26 | 88.5% |
 

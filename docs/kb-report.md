@@ -1,6 +1,6 @@
 # 知识库字段完整性报告
 
-> 生成时间：2026-12-24T20:01:45。这是维护视图，不是完整性证明。
+> 生成时间：2026-12-24T20:09:34。这是维护视图，不是完整性证明。
 
 ## 1. 总览
 
@@ -17,17 +17,17 @@
 
 | 字段 | 已填 | 总数 | 覆盖率 |
 | --- | ---: | ---: | ---: |
-| source_slug | 214 | 214 | 100.0% |
-| year | 214 | 214 | 100.0% |
-| rounds | 214 | 214 | 100.0% |
-| model | 214 | 214 | 100.0% |
-| access_model | 214 | 214 | 100.0% |
-| balanced_bits | 23 | 214 | 10.7% |
-| time_log2 | 156 | 214 | 72.9% |
-| data_log2 | 137 | 214 | 64.0% |
-| memory_log2 | 67 | 214 | 31.3% |
-| probability_log2 | 75 | 214 | 35.0% |
-| verified | 168 | 214 | 78.5% |
+| source_slug | 216 | 216 | 100.0% |
+| year | 216 | 216 | 100.0% |
+| rounds | 216 | 216 | 100.0% |
+| model | 216 | 216 | 100.0% |
+| access_model | 216 | 216 | 100.0% |
+| balanced_bits | 23 | 216 | 10.6% |
+| time_log2 | 158 | 216 | 73.1% |
+| data_log2 | 137 | 216 | 63.4% |
+| memory_log2 | 69 | 216 | 31.9% |
+| probability_log2 | 75 | 216 | 34.7% |
+| verified | 170 | 216 | 78.7% |
 | probability_log2（概率类攻击） | 75 | 79 | 94.9% |
 
 > `probability_log2` 只对差分/线性/boomerang 等概率型攻击有意义；积分、立方、biclique、哈希碰撞/原像记录不要求该字段。零相关线性（相关性恒为 0）与神经差分（以准确率/优势衡量）也不在本表的概率分母内。
@@ -46,7 +46,7 @@
 
 | 算法 | 变体 | 组件 | 向量 | 攻击 | 核验攻击 | 概率(类/预期) | 缺轮数 | 标准 | 方法 |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | --- |
-| ascon | 3 | 2 | 5/5 | 6 | 3 | 0/0 | 0 | 1 | linear, differential, vector-verify, component-check, integral, impossible-differential, boomerang, differential-linear |
+| ascon | 3 | 2 | 5/5 | 8 | 5 | 0/0 | 0 | 1 | linear, differential, vector-verify, component-check, integral, impossible-differential, boomerang, differential-linear |
 | grain-128aead | 1 | 1 | 2/2 | 2 | 2 | 0/0 | 0 | 1 | differential, vector-verify, component-check, linear, integral, impossible-differential, boomerang, differential-linear, key-recovery |
 | aes | 3 | 3 | 4/4 | 33 | 30 | 3/7 | 0 | 4 | differential, linear, integral, key-recovery, fault-analysis, blackbox-campaign, method-transfer, retracing-boomerang, vector-verify, component-check, impossible-differential, boomerang, differential-linear |
 | belt | 3 | 1 | 2/2 | 5 | 4 | 1/1 | 0 | 1 | differential, vector-verify, component-check, linear, integral, impossible-differential, boomerang, differential-linear, key-recovery |
