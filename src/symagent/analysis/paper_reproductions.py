@@ -810,6 +810,10 @@ REPRODUCTIONS: Dict[str, Callable[[], Dict[str, Any]]] = {
     "sun2014milp": repro_sun2014_milp,
 }
 
+from .paper_reproductions_batch2 import BATCH2_REPRODUCTIONS  # noqa: E402
+
+REPRODUCTIONS.update(BATCH2_REPRODUCTIONS)
+
 
 def list_reproductions() -> List[str]:
     return list(REPRODUCTIONS.keys())
