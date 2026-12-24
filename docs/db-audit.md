@@ -1,7 +1,7 @@
 # SymAgent 数据库审计
 
 - 数据库：`D:\毕设相关\symagent-github\data\symagent.sqlite3`
-- 大小：12.80 MiB（WAL 0.0 KiB）
+- 大小：12.91 MiB（WAL 0.0 KiB）
 - integrity：`ok`
 - 外键错误：0
 - journal：`wal`
@@ -12,16 +12,16 @@
 | --- | ---: |
 | `ciphers` | 43 |
 | `standards` | 45 |
-| `papers` | 342 |
+| `papers` | 352 |
 | `attacks` | 216 |
 | `code_templates` | 56 |
 | `method_cards` | 26 |
-| `experiments` | 165 |
-| `runs` | 429 |
-| `results` | 646 |
-| `events` | 1112 |
+| `experiments` | 180 |
+| `runs` | 444 |
+| `results` | 676 |
+| `events` | 1157 |
 | `plans` | 10 |
-| `evidence` | 185 |
+| `evidence` | 218 |
 | `llm_usage` | 0 |
 | `research_memory` | 165 |
 | `game_sessions` | 0 |
@@ -31,7 +31,7 @@
 
 ## 健康检查
 
-- FTS：850 / 850（ok）
+- FTS：860 / 860（ok）
 - 索引：25 / 25
 - 论文别名：11 / 11 已解析
 - 论文标题重复组：0

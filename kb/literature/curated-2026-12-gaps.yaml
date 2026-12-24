@@ -1,0 +1,125 @@
+papers:
+  - slug: eprint-2026-1891
+    title: "Improved Related-Key Boomerang Distinguisher for Full-Round FUTURE"
+    authors: "Guoqiang Liu, Suping Liu, Wuyou Zhang"
+    year: 2026
+    venue: "ePrint 2026/1891"
+    category: "1.1"
+    subcategory: "D"
+    abstract: >-
+      针对轻量级分组密码 FUTURE 的相关密钥回旋镖攻击，构建比特级约束模型以精确刻画
+      Boomerang Connectivity Table (BCT) 项与差分分布权重，给出改进的全轮相关密钥
+      回旋镖区分器与密钥恢复分析。
+    url: "https://eprint.iacr.org/2026/1891"
+    tags: ["boomerang", "BCT", "related-key", "FUTURE", "automated search", "lightweight"]
+    status: indexed
+    notes: "2026-12 补录；补强 D 类（回旋镖/矩形）2024+ 文献。摘要级元数据已按 ePrint 核对，具体复杂度待读原文补入基准库。"
+
+  - slug: eprint-2025-248
+    title: "New Exchanged Boomerang Distinguishers for 5-Round AES"
+    authors: "Hanbeom Shin, Seonkyu Kim, Byoungjin Seok, Dongjae Lee, Deukjo Hong, Jaechul Sung, Seokhie Hong"
+    year: 2025
+    venue: "ePrint 2025/248"
+    category: "1.1"
+    subcategory: "D"
+    abstract: >-
+      针对 5 轮 AES 提出 massive exchanged boomerang 与 multiple exchanged boomerang
+      两类新型交换回旋镖区分器，利用 friend-pair 技巧显著降低数据与时间复杂度并提升
+      成功概率；属 reduced-round 区分器，而非完整 10 轮 AES 破解。
+    url: "https://eprint.iacr.org/2025/248"
+    tags: ["boomerang", "AES", "reduced-round", "exchanged boomerang", "distinguisher"]
+    status: indexed
+    notes: "2026-12 补录；补强 D 类（回旋镖/矩形）2024+ 文献，可与平台现有 AES 5 轮 retracing boomerang 实验对照。"
+
+  - slug: eprint-2025-1925
+    title: "Improved Modeling for Substitution Boxes with Negative Samples and Beyond (Extended Version)"
+    authors: "Debranjan Pal, Anubhab Baksi, Surajit Mandal, Santanu Sarkar"
+    year: 2025
+    venue: "ePrint 2025/1925"
+    category: "1.1"
+    subcategory: "D"
+    abstract: >-
+      提出利用负样本（negative samples）改进 S 盒混合整数线性规划（MILP）建模的方法，
+      统一应用于 DDT、LAT、BCT（Boomerang Connectivity Table）等多种密码分析表，
+      为自动化差分/线性/回旋镖约束生成提供更紧的线性不等式表示。
+    url: "https://eprint.iacr.org/2025/1925"
+    tags: ["MILP", "S-box", "BCT", "DDT", "LAT", "boomerang", "automated modeling"]
+    status: indexed
+    notes: "2026-12 补录；补强 D 类与自动化建模交集，可指导平台后续 S 盒 BCT/DLCT 约束生成。"
+
+  - slug: eprint-2025-2209
+    title: "A New Practical Cube Attack via Recovering Numerous Superpolys"
+    authors: "Min Zhang, Yao Sun"
+    year: 2025
+    venue: "IACR ToSC 2024 / ePrint 2025/2209"
+    category: "1.1"
+    subcategory: "F"
+    abstract: >-
+      突破传统实用立方攻击只寻找易解线性/低次 superpoly 的限制，在离线阶段恢复大量非线性
+      superpoly，并在在线阶段利用其稀疏性与不对称性进行高效测试求解；在 820 轮与 832 轮
+      Trivium 上实现实用密钥恢复（时间复杂度分别界定为 2^46 与 2^50）。
+    url: "https://eprint.iacr.org/2025/2209"
+    tags: ["cube attack", "superpoly", "Trivium", "stream cipher", "algebraic attack"]
+    status: indexed
+    notes: "2026-12 补录；补强 F 类（代数/立方/流密码）近年文献；属 reduced-round Trivium 结果。"
+
+  - slug: qin2025gd-rebound
+    title: "Guess-and-Determine Rebound: Applications to Key Collisions on AES"
+    authors: "Lingyue Qin, Wenquan Bi, Xiaoyang Dong"
+    year: 2025
+    venue: "CRYPTO 2025"
+    category: "1.2"
+    subcategory: "I"
+    abstract: >-
+      将 guess-and-determine 思想与经典 rebound/Super-Sbox 框架结合，提出 guess-and-determine
+      rebound 攻击，缓解高轮数 inbound 阶段的非线性环路与回溯开销问题，并应用于 AES 变体的
+      密钥碰撞分析；亦为后续 CRYPTO 2026 / ePrint 2026/1050 量子碰撞攻击的前驱工作。
+    url: "https://github.com/biwenquan/Guess-and-determine-Rebound"
+    tags: ["rebound", "Super-Sbox", "guess-and-determine", "AES", "key collision"]
+    status: indexed
+    notes: "2026-12 补录；补强 I 类（回弹/Super-Sbox）2024+ 文献；代码开源于 GitHub；非完整黑盒 AES 密钥恢复。"
+
+  - slug: eprint-2025-2128
+    title: "Refined Linear Approximations for ARX Ciphers and Their Application to ChaCha"
+    authors: "Yurie Okada, Atsuki Nagai, Atsuko Miyaji"
+    year: 2025
+    venue: "ePrint 2025/2128"
+    category: "1.1"
+    subcategory: "B"
+    abstract: >-
+      针对 ChaCha/Salsa20 等 ARX 密码研究线性与差分-线性分析，提出面向连续模加的新型
+      基础线性逼近，消除独立性假设导致的系统偏差，并缩小理论相关性与实验偏差之间的差距。
+    url: "https://eprint.iacr.org/2025/2128"
+    tags: ["linear", "ARX", "ChaCha", "Salsa20", "modular addition", "differential-linear"]
+    status: indexed
+    notes: "2026-12 补录；补强 B 类（线性/零相关）2024+ 文献，可直接对照平台 arx_linear/stream_qr 模块。"
+
+  - slug: eprint-2025-1443
+    title: "Generic Partial Decryption as Feature Engineering for Neural Distinguishers"
+    authors: "Emanuele Bellini, Rocco Brunelli, David Gérault, Anna Hambitzer, Marco Pedicini"
+    year: 2025
+    venue: "ePrint 2025/1443"
+    category: "4"
+    subcategory: "AI"
+    abstract: >-
+      将通用部分解密（Generic Partial Decryption）系统化为神经区分器的自动化特征工程流水线，
+      在 SIMON、Simeck 等轻量级密码上达到与人工定制方法相当的效果，并在 Aradi 上实现实用神经辅助密钥恢复。
+    url: "https://eprint.iacr.org/2025/1443"
+    tags: ["neural distinguisher", "AI", "machine learning", "SIMON", "Simeck", "key recovery"]
+    status: indexed
+    notes: "2026-12 补录；补强 AI/神经区分器与自动化特征工程方向。"
+
+  - slug: eprint-2025-288
+    title: "Deep Neural Cryptography"
+    authors: "David Gérault, Anna Hambitzer, Eyal Ronen, Adi Shamir"
+    year: 2026
+    venue: "EUROCRYPT 2026 / ePrint 2025/288"
+    category: "4"
+    subcategory: "AI"
+    abstract: >-
+      系统研究深度神经网络与标准对称密码（如以深度神经网络实现 AES）的结合与结构分析，
+      评估自然实现与净化实现下的脆弱性模式及神经辅助密钥恢复场景。
+    url: "https://eprint.iacr.org/2025/288"
+    tags: ["neural", "AI", "AES", "deep learning", "cryptanalysis"]
+    status: indexed
+    notes: "2026-12 补录；补强 AI 与对称密码交叉方向（EUROCRYPT 2026）。"
