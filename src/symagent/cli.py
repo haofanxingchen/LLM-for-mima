@@ -2591,6 +2591,28 @@ def cmd_bct_analyze(args: argparse.Namespace) -> int:
     return 0 if ok else 2
 
 
+def cmd_paper_repro(args: argparse.Namespace) -> int:
+    from .analysis import paper_reproductions
+
+    if args.list:
+        print(json.dumps({"papers": paper_reproductions.list_reproductions()}, ensure_ascii=False, indent=2))
+        return 0
+    if args.all:
+        res = paper_reproductions.run_all_reproductions()
+        print(json.dumps(res, ensure_ascii=False, indent=2))
+        return 0 if res.get("all_verified") else 2
+    if not args.paper:
+        print("Specify --paper <slug>, --all, or --list")
+        return 2
+    try:
+        res = paper_reproductions.run_reproduction(args.paper)
+    except ValueError as exc:
+        print(str(exc))
+        return 2
+    print(json.dumps(res, ensure_ascii=False, indent=2))
+    return 0 if res.get("verified") else 2
+
+
 def cmd_novelty(args: argparse.Namespace) -> int:
     conn = _conn()
     try:
@@ -3924,6 +3946,12 @@ def build_parser() -> argparse.ArgumentParser:
     bct.add_argument("--samples-3r", type=int, default=8192)
     bct.add_argument("--seed", type=int, default=42)
     bct.set_defaults(func=cmd_bct_analyze)
+
+    pr = sub.add_parser("paper-repro", help="运行 20 篇经典/前沿对称密码论文的独立可复现实验")
+    pr.add_argument("--paper", default=None, help="论文 slug（使用 --list 查看全部 20 篇）")
+    pr.add_argument("--all", action="store_true", help="运行全部 20 篇论文复现并汇总验证状态")
+    pr.add_argument("--list", action="store_true", help="列出全部可复现论文 slug")
+    pr.set_defaults(func=cmd_paper_repro)
 
     ver = sub.add_parser("verify", help="用测试向量校验参考实现")
     ver.add_argument("--json", action="store_true")
