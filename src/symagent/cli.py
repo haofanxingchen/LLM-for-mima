@@ -2632,7 +2632,13 @@ def cmd_aes_10r_frontier(args: argparse.Namespace) -> int:
 
 
 def cmd_aes_blackbox_frontier(args: argparse.Namespace) -> int:
-    from .analysis import aes_blackbox_6r, aes_blackbox_frontier, aes_blackbox_id
+    from .analysis import (
+        aes_blackbox_6r,
+        aes_blackbox_frontier,
+        aes_blackbox_id,
+        aes_blackbox_mitm,
+        aes_division_property,
+    )
 
     if args.mode == "optimal10":
         res = aes_blackbox_frontier.prove_10r_wide_trail_optimal(timeout=args.timeout)
@@ -2660,6 +2666,14 @@ def cmd_aes_blackbox_frontier(args: argparse.Namespace) -> int:
         res["verified"] = bool(res["cpsat_barrier"]["verified"] and res["empirical_4r"]["verified"])
     elif args.mode == "id5":
         res = aes_blackbox_id.blackbox_5r_small_scale_aes_impossible_diff_attack(seed=args.seed)
+    elif args.mode == "mitm":
+        res = {
+            "aes128_3r_param": aes_blackbox_mitm.verify_aes128_3r_ds_mitm_parameterization(seed=args.seed),
+            "sr4_16cp_attack": aes_blackbox_mitm.blackbox_4r_sr_ds_mitm_16cp_attack(seed=args.seed),
+        }
+        res["verified"] = bool(res["aes128_3r_param"]["verified"] and res["sr4_16cp_attack"]["verified"])
+    elif args.mode == "divprop":
+        res = aes_division_property.prove_aes128_division_property_integral_barrier(timeout=args.timeout)
     else:
         r_opt = aes_blackbox_frontier.prove_10r_wide_trail_optimal(timeout=args.timeout)
         r_yoyo = aes_blackbox_frontier.blackbox_5r_aes_yoyo_distinguisher(trials=args.trials, seed=args.seed)
@@ -2675,6 +2689,9 @@ def cmd_aes_blackbox_frontier(args: argparse.Namespace) -> int:
         )
         r_idb = aes_blackbox_id.prove_aes128_impossible_differential_barrier(timeout=args.timeout)
         r_id5 = aes_blackbox_id.blackbox_5r_small_scale_aes_impossible_diff_attack(seed=args.seed)
+        r_m_p = aes_blackbox_mitm.verify_aes128_3r_ds_mitm_parameterization(seed=args.seed)
+        r_m_4 = aes_blackbox_mitm.blackbox_4r_sr_ds_mitm_16cp_attack(seed=args.seed)
+        r_dp = aes_division_property.prove_aes128_division_property_integral_barrier(timeout=args.timeout)
         res = {
             "optimal10": r_opt,
             "yoyo5": r_yoyo,
@@ -2684,6 +2701,9 @@ def cmd_aes_blackbox_frontier(args: argparse.Namespace) -> int:
             "mult8": r_m8,
             "id_barrier": r_idb,
             "id5": r_id5,
+            "mitm_aes128_3r": r_m_p,
+            "mitm_sr4_16cp": r_m_4,
+            "divprop": r_dp,
             "verified": bool(
                 r_opt.get("verified")
                 and r_yoyo.get("verified")
@@ -2693,6 +2713,9 @@ def cmd_aes_blackbox_frontier(args: argparse.Namespace) -> int:
                 and r_m8.get("verified")
                 and r_idb.get("verified")
                 and r_id5.get("verified")
+                and r_m_p.get("verified")
+                and r_m_4.get("verified")
+                and r_dp.get("verified")
             ),
         }
     print(json.dumps(res, ensure_ascii=False, indent=2))
@@ -4046,8 +4069,8 @@ def build_parser() -> argparse.ArgumentParser:
     a10.add_argument("--seed", type=int, default=42)
     a10.set_defaults(func=cmd_aes_10r_frontier)
 
-    abb = sub.add_parser("aes-blackbox-frontier", help="黑盒 AES 前沿：10 轮 wide-trail / 5 轮 yoyo / SR 5-6 轮积分 & Multiple-of-8 / Mixture / Impossible Differential")
-    abb.add_argument("--mode", choices=["all", "optimal10", "yoyo5", "sr5", "sr6", "mixture", "mult8", "id-barrier", "id5"], default="all")
+    abb = sub.add_parser("aes-blackbox-frontier", help="黑盒 AES 前沿：10 轮 wide-trail / 5 轮 yoyo / SR 5-6 轮积分 & Multiple-of-8 / Mixture / Impossible Diff / DS-MITM / Division Property")
+    abb.add_argument("--mode", choices=["all", "optimal10", "yoyo5", "sr5", "sr6", "mixture", "mult8", "id-barrier", "id5", "mitm", "divprop"], default="all")
     abb.add_argument("--timeout", type=float, default=30.0)
     abb.add_argument("--trials", type=int, default=512)
     abb.add_argument("--max-sets", type=int, default=8)
