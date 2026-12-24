@@ -2631,6 +2631,39 @@ def cmd_aes_10r_frontier(args: argparse.Namespace) -> int:
     return 0 if res.get("verified") else 2
 
 
+def cmd_aes_8to10r_feasible(args: argparse.Namespace) -> int:
+    from .analysis import aes_8to10r_feasible
+
+    key = bytes.fromhex(args.key) if args.key else None
+    if args.mode == "dfa1":
+        res = aes_8to10r_feasible.dfa_10r_aes128_single_fault(key, seed=args.seed)
+    elif args.mode == "cache":
+        res = aes_8to10r_feasible.cache_timing_10r_aes128_attack(key, seed=args.seed)
+    elif args.mode == "cpa":
+        res = aes_8to10r_feasible.cpa_power_10r_aes128_attack(key, seed=args.seed)
+    elif args.mode == "rebound8":
+        res = aes_8to10r_feasible.rebound_8r_aes128_known_key_inbound(seed=args.seed)
+    else:
+        r_d1 = aes_8to10r_feasible.dfa_10r_aes128_single_fault(key, seed=args.seed)
+        r_ca = aes_8to10r_feasible.cache_timing_10r_aes128_attack(key, seed=args.seed)
+        r_cp = aes_8to10r_feasible.cpa_power_10r_aes128_attack(key, seed=args.seed)
+        r_rb = aes_8to10r_feasible.rebound_8r_aes128_known_key_inbound(seed=args.seed)
+        res = {
+            "dfa1_10r": r_d1,
+            "cache_10r": r_ca,
+            "cpa_10r": r_cp,
+            "rebound_8r": r_rb,
+            "verified": bool(
+                r_d1.get("verified")
+                and r_ca.get("verified")
+                and r_cp.get("verified")
+                and r_rb.get("verified")
+            ),
+        }
+    print(json.dumps(res, ensure_ascii=False, indent=2))
+    return 0 if res.get("verified") else 2
+
+
 def cmd_aes_blackbox_frontier(args: argparse.Namespace) -> int:
     from .analysis import (
         aes_7r_diff_enum,
@@ -4084,6 +4117,12 @@ def build_parser() -> argparse.ArgumentParser:
     a10.add_argument("--key", default=None, help="16 字节十六进制测试密钥（默认随机）")
     a10.add_argument("--seed", type=int, default=42)
     a10.set_defaults(func=cmd_aes_10r_frontier)
+
+    af = sub.add_parser("aes-8to10r-feasible", help="8-10 轮 AES-128 低复杂度可行方案套件：1-Fault DFA / Cache-Timing / CPA Power / Known-Key 8r Rebound")
+    af.add_argument("--mode", choices=["all", "dfa1", "cache", "cpa", "rebound8"], default="all")
+    af.add_argument("--key", default=None, help="可选 32 hex 字符 128-bit 密钥")
+    af.add_argument("--seed", type=int, default=42)
+    af.set_defaults(func=cmd_aes_8to10r_feasible)
 
     abb = sub.add_parser("aes-blackbox-frontier", help="黑盒 AES 前沿全套件（4r-10r）：optimal10 / yoyo5 / sr5 / sr6 / mixture / mult8 / id-barrier / id5 / mitm / divprop / exchange / retracing-bench / diff-enum")
     abb.add_argument("--mode", choices=["all", "optimal10", "yoyo5", "sr5", "sr6", "mixture", "mult8", "id-barrier", "id5", "mitm", "divprop", "exchange", "retracing-bench", "diff-enum"], default="all")
