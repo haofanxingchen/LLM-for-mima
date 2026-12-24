@@ -2613,6 +2613,24 @@ def cmd_paper_repro(args: argparse.Namespace) -> int:
     return 0 if res.get("verified") else 2
 
 
+def cmd_aes_10r_frontier(args: argparse.Namespace) -> int:
+    from .analysis import aes_10r_frontier
+
+    key = bytes.fromhex(args.key) if args.key else None
+    if args.mode == "dfa2":
+        res = aes_10r_frontier.piret_quisquater_r8_dfa(key, num_faults=args.faults, seed=args.seed)
+    elif args.mode == "biclique":
+        res = aes_10r_frontier.biclique_10r_subspace_verification(key, seed=args.seed)
+    else:
+        res = {
+            "dfa2": aes_10r_frontier.piret_quisquater_r8_dfa(key, num_faults=args.faults, seed=args.seed),
+            "biclique": aes_10r_frontier.biclique_10r_subspace_verification(key, seed=args.seed),
+        }
+        res["verified"] = bool(res["dfa2"]["verified"] and res["biclique"]["verified"])
+    print(json.dumps(res, ensure_ascii=False, indent=2))
+    return 0 if res.get("verified") else 2
+
+
 def cmd_novelty(args: argparse.Namespace) -> int:
     conn = _conn()
     try:
@@ -3952,6 +3970,13 @@ def build_parser() -> argparse.ArgumentParser:
     pr.add_argument("--all", action="store_true", help="运行全部 20 篇论文复现并汇总验证状态")
     pr.add_argument("--list", action="store_true", help="列出全部可复现论文 slug")
     pr.set_defaults(func=cmd_paper_repro)
+
+    a10 = sub.add_parser("aes-10r-frontier", help="完整 10 轮 AES-128 前沿实验：2 故障 R8-DFA 全密钥恢复 & Biclique 子空间验证")
+    a10.add_argument("--mode", choices=["both", "dfa2", "biclique"], default="both")
+    a10.add_argument("--faults", type=int, default=2, help="R8 MixColumns 前单字节故障密文数（默认仅 2 个）")
+    a10.add_argument("--key", default=None, help="16 字节十六进制测试密钥（默认随机）")
+    a10.add_argument("--seed", type=int, default=42)
+    a10.set_defaults(func=cmd_aes_10r_frontier)
 
     ver = sub.add_parser("verify", help="用测试向量校验参考实现")
     ver.add_argument("--json", action="store_true")
