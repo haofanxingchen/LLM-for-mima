@@ -811,8 +811,10 @@ REPRODUCTIONS: Dict[str, Callable[[], Dict[str, Any]]] = {
 }
 
 from .paper_reproductions_batch2 import BATCH2_REPRODUCTIONS  # noqa: E402
+from .paper_reproductions_batch3 import BATCH3_REPRODUCTIONS  # noqa: E402
 
 REPRODUCTIONS.update(BATCH2_REPRODUCTIONS)
+REPRODUCTIONS.update(BATCH3_REPRODUCTIONS)
 
 
 def list_reproductions() -> List[str]:

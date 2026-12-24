@@ -28,21 +28,28 @@ FAST_SMOKE_SLUGS = (
     "lipmaa2001addition",
     "eprint-2026-1997",
     "eprint-2025-1443",
+    # Batch 3 stream & block cipher smoke coverage
+    "eprint-2019-1352",
+    "eprint-2025-222",
+    "eprint-2025-1330",
+    "eprint-2024-1230",
+    "sule2026localinversion",
+    "eprint-2026-1865",
 )
 
 
-def test_60_paper_reproductions_registered_and_smoke_verified():
+def test_100_paper_reproductions_registered_and_smoke_verified():
     slugs = pr.list_reproductions()
-    assert len(slugs) == 60
+    assert len(slugs) == 100
     for slug in FAST_SMOKE_SLUGS:
         res = pr.run_reproduction(slug)
         assert res.get("verified") is True, f"reproduction failed: {slug} -> {res}"
 
 
-def test_all_65_paper_skill_playbooks_strictly_valid():
+def test_all_105_paper_skill_playbooks_strictly_valid():
     rows = skills.list_skills()
     paper_rows = [r for r in rows if r["name"].startswith("paper-")]
-    assert len(paper_rows) >= 65
+    assert len(paper_rows) >= 105
     for row in paper_rows:
         text = Path(row["path"]).read_text(encoding="utf-8")
         check = skills.validate_skill_text(text, strict=True)
