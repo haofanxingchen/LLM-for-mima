@@ -2633,7 +2633,9 @@ def cmd_aes_10r_frontier(args: argparse.Namespace) -> int:
 
 def cmd_aes_blackbox_frontier(args: argparse.Namespace) -> int:
     from .analysis import (
+        aes_7r_diff_enum,
         aes_blackbox_6r,
+        aes_blackbox_exchange,
         aes_blackbox_frontier,
         aes_blackbox_id,
         aes_blackbox_mitm,
@@ -2674,6 +2676,14 @@ def cmd_aes_blackbox_frontier(args: argparse.Namespace) -> int:
         res["verified"] = bool(res["aes128_3r_param"]["verified"] and res["sr4_16cp_attack"]["verified"])
     elif args.mode == "divprop":
         res = aes_division_property.prove_aes128_division_property_integral_barrier(timeout=args.timeout)
+    elif args.mode == "exchange":
+        res = aes_blackbox_exchange.blackbox_exchange_attack_verification(aes_trials=64, sr_cosets=4, seed=args.seed)
+    elif args.mode == "retracing-bench":
+        res = aes_blackbox_exchange.benchmark_5r_aes128_retracing_boomerang(
+            num_keys=args.bench_keys, max_attempts_per_key=3, seed=args.seed
+        )
+    elif args.mode == "diff-enum":
+        res = aes_7r_diff_enum.verify_aes128_7r_differential_enumeration_compression(trials=256, seed=args.seed)
     else:
         r_opt = aes_blackbox_frontier.prove_10r_wide_trail_optimal(timeout=args.timeout)
         r_yoyo = aes_blackbox_frontier.blackbox_5r_aes_yoyo_distinguisher(trials=args.trials, seed=args.seed)
@@ -2692,6 +2702,8 @@ def cmd_aes_blackbox_frontier(args: argparse.Namespace) -> int:
         r_m_p = aes_blackbox_mitm.verify_aes128_3r_ds_mitm_parameterization(seed=args.seed)
         r_m_4 = aes_blackbox_mitm.blackbox_4r_sr_ds_mitm_16cp_attack(seed=args.seed)
         r_dp = aes_division_property.prove_aes128_division_property_integral_barrier(timeout=args.timeout)
+        r_ex = aes_blackbox_exchange.blackbox_exchange_attack_verification(aes_trials=64, sr_cosets=4, seed=args.seed)
+        r_de = aes_7r_diff_enum.verify_aes128_7r_differential_enumeration_compression(trials=256, seed=args.seed)
         res = {
             "optimal10": r_opt,
             "yoyo5": r_yoyo,
@@ -2704,6 +2716,8 @@ def cmd_aes_blackbox_frontier(args: argparse.Namespace) -> int:
             "mitm_aes128_3r": r_m_p,
             "mitm_sr4_16cp": r_m_4,
             "divprop": r_dp,
+            "exchange": r_ex,
+            "diff_enum_7r": r_de,
             "verified": bool(
                 r_opt.get("verified")
                 and r_yoyo.get("verified")
@@ -2716,6 +2730,8 @@ def cmd_aes_blackbox_frontier(args: argparse.Namespace) -> int:
                 and r_m_p.get("verified")
                 and r_m_4.get("verified")
                 and r_dp.get("verified")
+                and r_ex.get("verified")
+                and r_de.get("verified")
             ),
         }
     print(json.dumps(res, ensure_ascii=False, indent=2))
@@ -4069,11 +4085,12 @@ def build_parser() -> argparse.ArgumentParser:
     a10.add_argument("--seed", type=int, default=42)
     a10.set_defaults(func=cmd_aes_10r_frontier)
 
-    abb = sub.add_parser("aes-blackbox-frontier", help="黑盒 AES 前沿：10 轮 wide-trail / 5 轮 yoyo / SR 5-6 轮积分 & Multiple-of-8 / Mixture / Impossible Diff / DS-MITM / Division Property")
-    abb.add_argument("--mode", choices=["all", "optimal10", "yoyo5", "sr5", "sr6", "mixture", "mult8", "id-barrier", "id5", "mitm", "divprop"], default="all")
+    abb = sub.add_parser("aes-blackbox-frontier", help="黑盒 AES 前沿全套件（4r-10r）：optimal10 / yoyo5 / sr5 / sr6 / mixture / mult8 / id-barrier / id5 / mitm / divprop / exchange / retracing-bench / diff-enum")
+    abb.add_argument("--mode", choices=["all", "optimal10", "yoyo5", "sr5", "sr6", "mixture", "mult8", "id-barrier", "id5", "mitm", "divprop", "exchange", "retracing-bench", "diff-enum"], default="all")
     abb.add_argument("--timeout", type=float, default=30.0)
     abb.add_argument("--trials", type=int, default=512)
     abb.add_argument("--max-sets", type=int, default=8)
+    abb.add_argument("--bench-keys", type=int, default=2)
     abb.add_argument("--seed", type=int, default=42)
     abb.set_defaults(func=cmd_aes_blackbox_frontier)
 
