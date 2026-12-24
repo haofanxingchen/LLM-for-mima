@@ -2632,7 +2632,7 @@ def cmd_aes_10r_frontier(args: argparse.Namespace) -> int:
 
 
 def cmd_aes_blackbox_frontier(args: argparse.Namespace) -> int:
-    from .analysis import aes_blackbox_frontier
+    from .analysis import aes_blackbox_6r, aes_blackbox_frontier
 
     if args.mode == "optimal10":
         res = aes_blackbox_frontier.prove_10r_wide_trail_optimal(timeout=args.timeout)
@@ -2640,15 +2640,46 @@ def cmd_aes_blackbox_frontier(args: argparse.Namespace) -> int:
         res = aes_blackbox_frontier.blackbox_5r_aes_yoyo_distinguisher(trials=args.trials, seed=args.seed)
     elif args.mode == "sr5":
         res = aes_blackbox_frontier.blackbox_5r_small_scale_aes_integral_attack(seed=args.seed)
+    elif args.mode == "sr6":
+        res = aes_blackbox_6r.blackbox_6r_small_scale_aes_partial_sums_attack(
+            max_sets=args.max_sets, seed=args.seed
+        )
+    elif args.mode == "mixture":
+        res = aes_blackbox_6r.blackbox_mixture_differential_distinguisher(
+            aes_trials=64, sr_pairs=130000, seed=args.seed
+        )
+    elif args.mode == "mult8":
+        res = aes_blackbox_6r.blackbox_5r_multiple_of_8_distinguisher(
+            num_cosets=4, seed=args.seed
+        )
     else:
         r_opt = aes_blackbox_frontier.prove_10r_wide_trail_optimal(timeout=args.timeout)
         r_yoyo = aes_blackbox_frontier.blackbox_5r_aes_yoyo_distinguisher(trials=args.trials, seed=args.seed)
         r_sr5 = aes_blackbox_frontier.blackbox_5r_small_scale_aes_integral_attack(seed=args.seed)
+        r_sr6 = aes_blackbox_6r.blackbox_6r_small_scale_aes_partial_sums_attack(
+            max_sets=args.max_sets, seed=args.seed
+        )
+        r_mix = aes_blackbox_6r.blackbox_mixture_differential_distinguisher(
+            aes_trials=64, sr_pairs=130000, seed=args.seed
+        )
+        r_m8 = aes_blackbox_6r.blackbox_5r_multiple_of_8_distinguisher(
+            num_cosets=4, seed=args.seed
+        )
         res = {
             "optimal10": r_opt,
             "yoyo5": r_yoyo,
             "sr5": r_sr5,
-            "verified": bool(r_opt.get("verified") and r_yoyo.get("verified") and r_sr5.get("verified")),
+            "sr6": r_sr6,
+            "mixture": r_mix,
+            "mult8": r_m8,
+            "verified": bool(
+                r_opt.get("verified")
+                and r_yoyo.get("verified")
+                and r_sr5.get("verified")
+                and r_sr6.get("verified")
+                and r_mix.get("verified")
+                and r_m8.get("verified")
+            ),
         }
     print(json.dumps(res, ensure_ascii=False, indent=2))
     return 0 if res.get("verified") else 2
@@ -4001,10 +4032,11 @@ def build_parser() -> argparse.ArgumentParser:
     a10.add_argument("--seed", type=int, default=42)
     a10.set_defaults(func=cmd_aes_10r_frontier)
 
-    abb = sub.add_parser("aes-blackbox-frontier", help="黑盒 AES 前沿：10 轮 wide-trail OPTIMAL=55 形式化证明 / 5 轮 yoyo / SR(5,4,4,4) 100% 黑盒 5 轮 CPA 全密钥恢复")
-    abb.add_argument("--mode", choices=["all", "optimal10", "yoyo5", "sr5"], default="all")
+    abb = sub.add_parser("aes-blackbox-frontier", help="黑盒 AES 前沿：10 轮 wide-trail OPTIMAL=55 形式化证明 / 5 轮 yoyo / SR(5,4,4,4) 5 轮 CPA & Multiple-of-8 / SR(6,4,4,4) 6 轮 Partial-Sums CPA / Mixture Differential")
+    abb.add_argument("--mode", choices=["all", "optimal10", "yoyo5", "sr5", "sr6", "mixture", "mult8"], default="all")
     abb.add_argument("--timeout", type=float, default=30.0)
     abb.add_argument("--trials", type=int, default=512)
+    abb.add_argument("--max-sets", type=int, default=8)
     abb.add_argument("--seed", type=int, default=42)
     abb.set_defaults(func=cmd_aes_blackbox_frontier)
 
