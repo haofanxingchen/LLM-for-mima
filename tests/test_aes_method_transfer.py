@@ -120,6 +120,20 @@ def test_method_transfer_lab_reports_expected_limited_round_probes():
     assert aim["min_ai_nonzero_combinations"] == 4
     assert aim["max_ai_nonzero_combinations"] == 4
     assert aim["degree_le3_annihilator_exists"] is False
+    dv = probes["divination_heuristics"]
+    assert dv["verified"] is True
+    assert dv["method_count"] >= 5
+    assert set(dv["methods"]) >= {
+        "meihua_yishu", "liuyao_najia", "qimen_dunjia",
+        "ganzhi_wuxing", "xiantian_houtian_bagua",
+    }
+    for row in dv["methods"].values():
+        assert row["reproducible"] is True
+        assert row["different_context_varies"] is True
+        assert abs(row["key_byte_rank_z_score"]) < 4.0
+        assert abs(row["hamming_z_score"]) < 4.0
+        assert row["cube_10round_all_zero"] is False
+        assert len(row["cube_16bit_bits"]) == 16
     dep = probes["dependency_mitm"]
     assert dep["diffusion_round_all16"] == 2
     assert dep["disjoint_value_mitm_boundary_found"] is False
@@ -241,7 +255,7 @@ def test_method_transfer_pipeline_replay_and_contract(tmp_path):
         conn, "SELECT metric,value FROM results WHERE experiment_id=?", (exp["id"],),
     )}
     assert metrics["practical_blackbox_break"] == 0.0
-    assert metrics["transfer_probes"] == 15.0
+    assert metrics["transfer_probes"] == 16.0
     evidence_rows = query(conn, "SELECT * FROM evidence WHERE experiment_id=?", (exp["id"],))
     assert evidence_rows and evidence_rows[0]["kind"] == "experiment_bundle"
     replay = pipeline.replay_experiment(conn, str(exp["id"]))

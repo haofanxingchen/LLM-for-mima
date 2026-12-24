@@ -1060,6 +1060,13 @@ def transfer_matrix() -> List[Dict[str, Any]]:
             "outcome": "no low-degree annihilator algebraic attack; negative for 10 rounds",
         },
         {
+            "method": "Chinese divination / metaphysical heuristics (Meihua Yishu, Liu Yao, Qimen Dunjia, Ganzhi/Wuxing, Bagua)",
+            "source_domain": "traditional Chinese divination systems used as deterministic candidate-ordering heuristics",
+            "aes_probe": "divination_heuristics",
+            "max_rounds_observed": "5 deterministic encodings tested on 256 trials each: key-byte candidate rank mean within 118.65-130.54 vs uniform 127.5/256 (all |z|<2.0), 128-bit candidate-key Hamming distance 63.32-65.03 vs uniform 64/128 (all |z|<3.0), all 5 divination-selected 16-bit 10-round cube sums non-zero (zero output bytes=0)",
+            "outcome": "statistically indistinguishable from random guessing; no measured speed-up for AES key search or 10-round cube analysis",
+        },
+        {
             "method": "internal differential / parallel-component symmetry (Keccak/Grøstl/ECHO/PAEQ)",
             "source_domain": "internal differentials (parallel-component symmetry) and rotational symmetry (ARX)",
             "aes_probe": "internal_differential",
@@ -1312,6 +1319,21 @@ def verify_transfer_lab(result: Dict[str, Any]) -> Dict[str, Any]:
             and aim.get("ai_histogram_nonzero_combinations") == {"4": 255}
             and aim.get("degree_le3_annihilator_exists") is False
         )
+        dv = probes.get("divination_heuristics") or {}
+        dv_methods = dv.get("methods") or {}
+        checks["divination_heuristics_audit"] = bool(
+            dv.get("verified") is True
+            and dv.get("method_count", 0) >= 5
+            and len(dv_methods) >= 5
+            and all(
+                row.get("reproducible") is True
+                and row.get("different_context_varies") is True
+                and abs(float(row.get("key_byte_rank_z_score", 99))) < 4.0
+                and abs(float(row.get("hamming_z_score", 99))) < 4.0
+                and row.get("cube_10round_all_zero") is False
+                for row in dv_methods.values()
+            )
+        )
         struct = probes.get("structure_search") or {}
         imp = struct.get("impossible_differential") or {}
         ks = struct.get("key_schedule_bridge") or {}
@@ -1429,6 +1451,7 @@ def run_transfer_lab(
         aes_algebraic_immunity,
         aes_algebraic_structure,
         aes_differential_linear,
+        aes_divination_heuristics,
         aes_hybrid_splices,
         aes_internal_differential,
         aes_mixture_exchange,
@@ -1461,6 +1484,9 @@ def run_transfer_lab(
         ),
         "algebraic_structure": aes_algebraic_structure.algebraic_structure_probe(),
         "algebraic_immunity": aes_algebraic_immunity.algebraic_immunity_probe(),
+        "divination_heuristics": aes_divination_heuristics.divination_heuristics_probe(
+            trials=internal_trials, seed=seed,
+        ),
         "sat_bounded": sat_bounded_probe(
             rounds_list=sat_rounds, timeout_seconds=sat_timeout,
             unknown_bits_list=sat_partial_tests,
@@ -1626,6 +1652,21 @@ def to_markdown(result: Dict[str, Any]) -> str:
         f"nonzero linear combos histogram={aim.get('ai_histogram_nonzero_combinations')}，"
         f"min/max AI={aim.get('min_ai_nonzero_combinations')}/{aim.get('max_ai_nonzero_combinations')}，"
         f"degree<=3 annihilator exists={aim.get('degree_le3_annihilator_exists')}"
+    )
+    dv = probes.get("divination_heuristics") or {}
+    dv_rows = []
+    for name, row in (dv.get("methods") or {}).items():
+        dv_rows.append(
+            f"{name}: rank_mean={row.get('key_byte_rank_mean_out_of_256')}"
+            f"(z={row.get('key_byte_rank_z_score')}), "
+            f"hamming={row.get('candidate_key_hamming_mean_out_of_128')}"
+            f"(z={row.get('hamming_z_score')}), "
+            f"cube_zero={row.get('cube_10round_zero_output_bytes')}, "
+            f"cube_all_zero={row.get('cube_10round_all_zero')}"
+        )
+    lines.append(
+        f"- 中国玄学启发式审计（{dv.get('method_count')} 种，每法 {dv.get('trials_per_method')} 次）："
+        + "；".join(dv_rows)
     )
     dep = probes.get("dependency_mitm") or {}
     lines.append(

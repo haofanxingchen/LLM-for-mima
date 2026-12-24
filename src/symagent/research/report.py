@@ -678,6 +678,25 @@ def aes_method_transfer_markdown(experiment: Dict[str, Any], result: Dict[str, A
                  f"degree_le3_annihilator_exists={aim.get('degree_le3_annihilator_exists')}")
     lines.append(f"- 边界：{aim.get('boundary')}")
     lines.append("")
+    dv = probes.get("divination_heuristics") or {}
+    lines.append("### 4.4l 中国玄学/术数启发式对照审计（梅花易数/六爻/奇门/干支五行/先后天八卦）")
+    lines.append("")
+    for name, row in (dv.get("methods") or {}).items():
+        lines.append(
+            f"- {name} ({row.get('label')})：reproducible={row.get('reproducible')}，"
+            f"different_context_varies={row.get('different_context_varies')}，"
+            f"key_byte_rank_mean={row.get('key_byte_rank_mean_out_of_256')}/256"
+            f"（uniform 127.5，z={row.get('key_byte_rank_z_score')}，"
+            f"first16_hits={row.get('key_byte_rank_first16_hits')}），"
+            f"hamming_mean={row.get('candidate_key_hamming_mean_out_of_128')}/128"
+            f"（uniform 64，z={row.get('hamming_z_score')}），"
+            f"16-bit cube bits={row.get('cube_16bit_bits')}，"
+            f"10-round cube zero bytes={row.get('cube_10round_zero_output_bytes')}，"
+            f"all_zero={row.get('cube_10round_all_zero')}，"
+            f"stream bit mean={row.get('stream_64_byte_bit_mean')}"
+        )
+    lines.append(f"- 边界：{dv.get('boundary')}")
+    lines.append("")
     ext = probes.get("round_extension") or {}
     kd = ext.get("known_final_key_demo") or {}
     lines.append("### 4.4c 6–10 轮扩展 / 末轮剥离审计（从 5 轮 retracing 向上推进）")
