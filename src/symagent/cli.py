@@ -2574,6 +2574,23 @@ def cmd_review(args: argparse.Namespace) -> int:
     return 0 if result.get("ok") else 2
 
 
+def cmd_bct_analyze(args: argparse.Namespace) -> int:
+    from .analysis import bct_boomerang
+
+    if args.mode == "sboxes":
+        names = [s.strip() for s in args.sboxes.split(",") if s.strip()] if args.sboxes else None
+        result = bct_boomerang.benchmark_known_sboxes(names)
+    else:
+        result = bct_boomerang.reproduce_present_bct_paper(
+            samples_1r=args.samples_1r,
+            samples_3r=args.samples_3r,
+            seed=args.seed,
+        )
+    print(json.dumps(result, ensure_ascii=False, indent=2))
+    ok = result.get("verified") if "verified" in result else result.get("all_invariants_ok")
+    return 0 if ok else 2
+
+
 def cmd_novelty(args: argparse.Namespace) -> int:
     conn = _conn()
     try:
@@ -3899,6 +3916,14 @@ def build_parser() -> argparse.ArgumentParser:
     rv.add_argument("--max-tokens", type=int, default=5000)
     rv.add_argument("--offline", action="store_true", help="无需 LLM API，基于契约/复核/复现证据执行确定性 rubric 审稿")
     rv.set_defaults(func=cmd_review)
+
+    bct = sub.add_parser("bct-analyze", help="复现 EUROCRYPT 2018 BCT：S 盒回旋镖均匀度与 PRESENT 实测四元组验证")
+    bct.add_argument("--mode", choices=["reproduce", "sboxes"], default="reproduce")
+    bct.add_argument("--sboxes", default="", help="逗号分隔的 S 盒名称（默认全部 11 个）")
+    bct.add_argument("--samples-1r", type=int, default=512)
+    bct.add_argument("--samples-3r", type=int, default=8192)
+    bct.add_argument("--seed", type=int, default=42)
+    bct.set_defaults(func=cmd_bct_analyze)
 
     ver = sub.add_parser("verify", help="用测试向量校验参考实现")
     ver.add_argument("--json", action="store_true")

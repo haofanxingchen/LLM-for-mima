@@ -30,6 +30,7 @@ def test_skill_packages_validate_and_role_filter():
         "paper-square-integral-aes4",
         "paper-cryptagraph-trail-graph",
         "paper-impossible-automation-sac2025",
+        "paper-bct-boomerang-eurocrypt2018",
     } <= names
     for row in rows:
         loaded = skills.get_skill(row["name"])
