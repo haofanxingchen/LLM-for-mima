@@ -24,6 +24,18 @@ def test_skill_packages_validate_and_role_filter():
     bad = skills.validate_skill_text("---\nname: Bad Name\ndescription: ''\n---\nbody\n")
     assert bad["valid"] is False
     assert {e["rule"] for e in bad["errors"]} >= {"name_format", "description_required"}
+    # Every packaged SKILL.md (including paper-reproduction playbooks) must pass strict validation.
+    assert {
+        "paper-retracing-boomerang-aes5",
+        "paper-square-integral-aes4",
+        "paper-cryptagraph-trail-graph",
+        "paper-impossible-automation-sac2025",
+    } <= names
+    for row in rows:
+        loaded = skills.get_skill(row["name"])
+        assert loaded and loaded["content_sha256"] and loaded["revision"], f"skill {row['name']} failed load"
+        strict = skills.validate_skill_text(Path(row["path"]).read_text(encoding="utf-8"), strict=True)
+        assert strict["valid"], f"skill {row['name']} failed strict validation: {strict}"
 
 
 def test_knowledge_cards_kinds_dependencies_and_revocation(tmp_path):
