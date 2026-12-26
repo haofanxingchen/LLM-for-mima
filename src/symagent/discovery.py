@@ -49,50 +49,6 @@ def run(
             "search_experiment": search_exp,
         }
 
-    boundary = str(best.get("model_boundary") or "").strip()
-    if boundary:
-        # Reduced-round / component models cannot be statistically confirmed
-        # against a full-cipher reference implementation.  Record the model
-        # experiment and stop before the fresh-key stage instead of failing
-        # or pretending the boundary is a full-cipher distinguisher.
-        report_dir = DATA_DIR / "reports"
-        report_dir.mkdir(parents=True, exist_ok=True)
-        stamp = dt.datetime.now().strftime("%Y%m%d-%H%M%S")
-        report_path = report_dir / f"discovery-{cipher}-{method}-{stamp}.md"
-        report_path.write_text(
-            "\n".join([
-                f"# Discovery loop: {cipher} / {method} (model-only)",
-                "",
-                f"- 搜索实验：`{search_exp.get('slug')}`（{search_exp.get('report_path')}）",
-                f"- 轮数：{rounds}",
-                f"- 模型边界：{boundary}",
-                f"- 概率：2^({best.get('probability_log2')})",
-                f"- 输入差：`{best.get('input_diff')}`",
-                f"- 输出差：`{best.get('output_diff')}`",
-                "",
-                "> 该模型是 reduced-round / component 模型，未做 fresh-key 统计确认；",
-                "> 结论标记为 model_verified_only，不写成完整 cipher 区分器。",
-                "",
-            ]),
-            encoding="utf-8",
-        )
-        return {
-            "ok": True,
-            "stage": "model_only",
-            "cipher": cipher,
-            "method": method,
-            "rounds": rounds,
-            "verdict": "model_verified_only",
-            "model_boundary": boundary,
-            "search_experiment": {
-                "id": search_exp.get("id"),
-                "slug": search_exp.get("slug"),
-                "report_path": search_exp.get("report_path"),
-                "benchmark": search_exp.get("benchmark_comparison"),
-            },
-            "report_path": str(report_path),
-        }
-
     if method == "differential":
         stat_exp = pipeline.run_distinguisher_experiment(
             conn, cipher, method="differential", rounds=int(rounds),

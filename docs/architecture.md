@@ -1,6 +1,6 @@
 # 平台架构设计
 
-> 2026-12 修订：本文件已按当前代码状态更新。最新能力矩阵、统计指标与缺口审计见 `README.md`、`docs/platform-gaps.md`、`docs/scorecard.md` 与 `docs/teacher-kb-gaps.md`。
+> 2026-12 更新：本文件保留分层设计说明，但“已实现/计划”清单已落后于当前代码。最新能力、方法卡、统计复核与老师四子库审计见 `README.md`、`docs/platform-optimization-2026-12.md`、`docs/teacher-kb-gaps.md`。
 
 ## 1. 设计目标
 
@@ -18,19 +18,19 @@ SymAgent 要解决的不是“单次跑一个脚本”，而是让对称密码�
 ┌─────────────────────────────────────────────────────────────┐
 │  交互层：CLI (symagent) / Web (Flask) / LLM Agent / MCP      │
 ├─────────────────────────────────────────────────────────────┤
-│  编排层：research.pipeline + campaign + contracts + oracle   │
+│  编排层：research.pipeline + campaign + contracts            │
 │    Planner → Executor → Verifier → Contract → Recorder       │
 ├─────────────────────────────────────────────────────────────┤
-│  研究核心：context_fs + graph + live_memory + skills         │
-│    LLM 只读检索/规划；执行走 plans/sandbox/workspace/evidence │
+│  研究核心：context（知识包）+ graph（图谱）+ memory（记忆）  │
+│    LLM 只读检索/规划；执行仍走 plans/workspace/evidence       │
 ├─────────────────────────────────────────────────────────────┤
-│  求解层：analysis.registry（6/17 后端可用）                   │
-│    PySAT / OR-Tools CP-SAT / Z3 / MILP / bit_expr / trail    │
+│  求解层：analysis.registry                                   │
+│    PRESENT-SAT / ARX-SAT(planned) / MILP(planned) / CP       │
 ├─────────────────────────────────────────────────────────────┤
-│  算法层：ciphers（43 个参考实现 + 123 组测试向量）            │
-│    SPN / Feistel / GFN / ARX / Hash / Stream / AEAD          │
+│  算法层：ciphers (AES/SM4/SPECK/PRESENT)                     │
+│    参考实现 + 测试向量 + 组件参数                             │
 ├─────────────────────────────────────────────────────────────┤
-│  数据层：kb (YAML) → SQLite + FTS5（实验/证据/记忆/会话）     │
+│  数据层：kb (YAML) → SQLite (索引 + 实验记录 + 研究记忆)      │
 └─────────────────────────────────────────────────────────────┘
 ```
 
@@ -68,10 +68,9 @@ SymAgent 要解决的不是“单次跑一个脚本”，而是让对称密码�
 ### 2.3 求解层
 
 - `analysis/registry.py` 是方法矩阵：`(cipher, method) -> engine`；
-- 已接入 6/17 个外部后端（PySAT、OR-Tools CP-SAT、Z3、PyCryptoSAT 等），覆盖 43 个结构模型（18 个完整/未标注 + 21 个 reduced-round + 4 个 component）；
-- 已实现能力包括：SPN/GFN/Feistel 差分与线性搜索（含 `spn.py`、`bit_expr.py`、`trail_graph.py`）、PRESENT/GIFT/RECTANGLE 的 division property 与不可能差分证明、ARX 模加精确概率与 beam search、Hash 压缩 trace 与单步消息修改，以及 AES 3 轮积分 / 4 轮 Square / 5 轮 retracing boomerang / 10 轮 fault-model DFA 等专用模型；
-- 对尚无专用特征/证明模型的算法族由 `analysis/method_plans.py` 提供 `generic method-planner`（仅规划，明确标注 `planner_ciphers`，不冒充已验证特征或证明）；
-- 每个搜索返回统一结构：轮数、状态、活跃 S 盒、概率、输入/输出差分、逐轮路径、耗时、`model_boundary` 与复核状态。
+- 已实现：`present/differential`（SAT + MaxSAT，`--engine sat`）、`present/differential`（OR-Tools CP-SAT，`--engine cpsat`）、`present/linear`（LAT + CP-SAT）、`speck/differential`（精确模加差分概率 + beam search）；
+- 计划：`present/integral`、`aes/differential`、Hash 模差分；
+- 每个搜索返回统一结构：轮数、状态、活跃 S 盒、概率、输入/输出差分、逐轮路径、耗时、消息。
 
 ### 2.4 编排层
 
@@ -101,7 +100,7 @@ create_experiment
 - **CLI**：适合批处理与服务器；
 - **Web**：适合答辩展示与日常浏览；
 - **Agent**：LLM 通过工具调用完成“查 KB → 选方法 → 跑实验 → 读报告”；
-- **MCP**：已实现 `symagent mcp`（stdio JSON-RPC），将 KB 与实验能力暴露给 OpenCode/Codex 等外部智能体。
+- **MCP（计划）**：把 KB 与实验能力暴露给 OpenCode/Codex，避免重复造聊天界面。
 
 ## 3. 数据库模型
 
@@ -193,13 +192,18 @@ create_experiment
 - 只需改 `base_url` / `model` / `api_key`；
 - 工具 schema 在 `agent/tools.py`，新增工具后同步 system prompt。
 
-## 6. 已知局限（2026-12 更新）
+## 6. 已知局限
 
-- **通用 IR 与自动密钥恢复仍未打通**：目前 38 个算法依赖 `generic method-planner`，真正端到端可运行的密钥恢复仍集中在 AES reduced-round / fault-model 等少数专用模型；
-- **求解深度边界**：43 个结构模型中有 21 个为 reduced-round、4 个为 component，5+ 轮积分部分和、通用回旋镖/差分-线性自动搜索、Hash 完整碰撞路径仍待加强；
-- **证据与评测覆盖不均衡**：核心实验的 `reproduction_coverage` 仍较低（约 29%），`llm_review`（rubric 审稿）与真实 Agent 会话沉淀不足；
-- **代码模块化待重构**：`cli.py`、`agent/tools.py`、`research/pipeline.py` 等文件已超过 1,900–3,700 行，后续应按域拆分；
-- **检索与抽取边界**：上下文包目前仍以 FTS5/LIKE 词法检索与结构化查询为主，文献抽取以摘要级候选为主，需人工核验后入库；
-- **Web 与安全边界**：Web 面板定位为本地只读浏览与轻量管理，不适合直接暴露公网；长求解任务仍以 CLI / 异步作业队列为主。
+- 目前只实现 PRESENT 差分 SAT，方法覆盖不足；
+- ARX 模加约束、线性/积分/回旋镖、Hash 模块尚未实现；
+- 基准库大量记录仍是“待补录”，不能用于新颖性结论；
+- 实验运行是同步的，长任务会阻塞 CLI/Agent；
+- 尚未接入真正的密钥恢复与复杂度自动核算；
+- Web 面板只读，不能从页面启动长任务（避免误操作与阻塞）；
+- 知识图谱的文献→算法边仍稀疏（只通过攻击出处连接），164 个孤立文献节点；
+- 上下文包是词法检索 + 结构化查询，不是向量语义检索；
+- 声明契约的文本扫描是否定感知的启发式，仍可能漏检/误检；
+- 文献抽取只做摘要级候选，未读全文，也未自动提升为 `verified`；
+- 尚未实现 CryptanalysisBench 式安全游戏（TKR/IND-CPA/CCA/forgery）。
 
 这些局限本身就是论文“未来工作”与答辩问答的材料。

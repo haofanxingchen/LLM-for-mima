@@ -1,0 +1,63 @@
+# 缺失 URL 补全层（scripts/fill_missing_urls.py 或人工核对生成）
+# 仅记录经过标题匹配（ePrint 官方页面）或人工核对官方页面标题后确认的链接。
+overrides:
+- slug: guo2011photon
+  url: https://eprint.iacr.org/2011/609
+  source: eprint-title-search
+  matched_title: The PHOTON Family of Lightweight Hash Functions
+  title_similarity: 1.0
+- slug: kelsey2005secondpreimage
+  url: https://eprint.iacr.org/2004/304
+  source: eprint-title-search
+  matched_title: Second Preimages on n-bit Hash Functions for Much Less than 2^n Work
+  title_similarity: 1.0
+- slug: sun2014milp
+  url: https://eprint.iacr.org/2013/676
+  source: eprint-title-search
+  matched_title: 'Automatic Security Evaluation and (Related-key) Differential Characteristic Search: Application to SIMON, PRESENT, LBlock, DES(L) and Other Bit-oriented Block Ciphers'
+  title_similarity: 1.0
+- slug: banik2017gift
+  url: https://eprint.iacr.org/2017/622
+  source: manual-official
+  matched_title: 'GIFT: A Small Present'
+  title_similarity: 1.0
+- slug: daemen2002rijndael
+  url: https://doi.org/10.1007/978-3-662-04722-4
+  source: manual-official
+  matched_title: 'The Design of Rijndael: AES - The Advanced Encryption Standard (Springer)'
+- slug: bertoni2013keccak
+  url: https://keccak.team/keccak.html
+  source: manual-official
+  matched_title: 'Keccak Team (official)'
+- slug: dobraunig2019ascon
+  url: https://ascon.isec.tugraz.at/
+  source: manual-official
+  matched_title: 'Ascon – Lightweight Cryptography (official)'
+- slug: hu2020monomial
+  url: https://eprint.iacr.org/2020/1048
+  source: manual-official
+  matched_title: 'An Algebraic Formulation of the Division Property: Revisiting Degree Evaluations, Cube Attacks, and Key-Independent Sums (ASIACRYPT 2020)'
+- slug: baron2019dlct
+  url: https://eprint.iacr.org/2019/256
+  source: manual-official
+  matched_title: 'DLCT: A New Tool for Differential-Linear Cryptanalysis (EUROCRYPT 2019)'
+- slug: bogdanov2011zero
+  url: https://eprint.iacr.org/2011/123
+  source: manual-official
+  matched_title: 'Linear Hulls with Correlation Zero and Linear Cryptanalysis of Block Ciphers (ASIACRYPT 2011)'
+- slug: leander2011invariant
+  url: https://doi.org/10.1007/978-3-642-22792-9_12
+  source: manual-official
+  matched_title: 'A Cryptanalysis of PRINTcipher: The Invariant Subspace Attack (CRYPTO 2011)'
+- slug: bogdanov2007present
+  url: https://doi.org/10.1007/978-3-540-74735-2_31
+  source: manual-official
+  matched_title: 'PRESENT: An Ultra-Lightweight Block Cipher (CHES 2007)'
+- slug: wagner1999boomerang
+  url: https://doi.org/10.1007/3-540-48519-8_12
+  source: manual-official
+  matched_title: 'The Boomerang Attack (FSE 1999)'
+- slug: langford1994differential-linear
+  url: https://doi.org/10.1007/3-540-48658-5_3
+  source: manual-official
+  matched_title: 'Differential-Linear Cryptanalysis (CRYPTO 1994)'

@@ -1,0 +1,762 @@
+# ePrint 流密码方向近期文献自动补充（scripts/supplement_eprint.py 生成）
+# 元数据与摘要来自 ePrint 官方搜索/摘要页；status=indexed，数值字段待人工核验。
+papers:
+- slug: eprint-2026-3407
+  title: Quantum Cryptanalysis on Grain-128 Stream Cipher
+  authors: Avijit Maity, Ranjit Haldar, SK Hafizul Islam, Debasis Giri, Ambrish Awasthi, Sumanta Chakraborty
+  year: 2026
+  venue: ePrint 2026/3407
+  category: '1.1'
+  subcategory: K
+  abstract: In this paper, we investigate the complexity of applying Grover's search algorithm to the Grain-128
+    stream cipher. We first present a reversible quantum implementation of the full Grain-128 cipher, covering key
+    and IV loading, all 256 initialization rounds with output feedback, and keystream generation. The circuit is
+    checked against the classical keystream, and its forward and reverse circuits are verified for every candidate
+    key. Using this implementation, we propose a Grover-based key recovery attack in which part of the key is unknown.
+    Simulations on Qiskit Aer recover 3, 4, 5, and 6 unknown key bits with 256 initialization rounds, with success
+    probabilities of 0.9492, 0.9502, 1.000, and 0.9941, respectively. For 7 unknown key bits, the success probabilities
+    are 0.9951 and 0.9883 for 50 and 100 Grover iterations, respectively. We estimate the quantum resources of the
+    attack for each instance, and extend the resource estimation to the full 128-bit key. Under the NIST MAXDEPTH
+    model, the estimated cost of the full 128-bit key search lies below the threshold for NIST Level 1 security.
+  url: https://eprint.iacr.org/2026/3407
+  tags:
+  - stream-cipher
+  - Grain
+  - quantum
+  status: indexed
+  notes: ePrint 搜索自动采集（2026-12-16，keyword=quantum implementation/resource evaluation/medium）；轮数/复杂度等数值待按原文人工核验。
+- slug: eprint-2026-3406
+  title: 'Fast Correlation Cube Attacks: Applications to Grain-128 , Grain-128AEAD and Trivium'
+  authors: Haoran Li, Meicheng Liu, Shichang Wang, Willi Meier, Xiaobin Yu, Dongdai Lin
+  year: 2026
+  venue: ePrint 2026/3406
+  category: '1.1'
+  subcategory: F
+  abstract: In this paper, we introduce the \textit{Fast Correlation Cube Attack} (FCCA), which generalizes the
+    correlation cube attack proposed by Liu et al. at EUROCRYPT 2018. The traditional correlation cube attack exploits
+    the statistical relationship between a superpoly and a small set of low-degree key polynomials (the basis) to
+    extract probabilistic equations for key recovery. However, existing extensions of this methodology suffer from
+    severe key information loss, alongside prohibitive computational overheads when dealing with highly dense superpolys.
+    Theoretically, we maximize key-information extraction by establishing an optimal Log-Likelihood Ratio (LLR)
+    metric. Computationally, we introduce a \textit{double-correlation} strategy that evaluates low-degree polynomials
+    against approximate superpolys; this bypasses intractable exact recovery while precisely capturing the core
+    statistical correlations with the actual superpolys. Additionally, we present \textit{Batched Monomial Prediction},
+    which enables the rapid, simultaneous recovery of superpolys across multiple candidate cubes. We demonstrate
+    the effectiveness of FCCA against three stream ciphers, including \textsf{Grain-128}, \textsf{Grain-128AEAD},
+    and \textsf{Trivium}. Most notably, our framework achieves the first assumption-free key recovery attack on
+    full-round \textsf{Grain-128}, successfully abandoning the unverified heuristic assumptions required by prior
+    dynamic cube attacks. Additionally, FCCA requires negligible memory and eliminates the massive table-lookup
+    overheads of traditional cube attacks, achieving highly efficient key recovery attack for both \textsf{Grain-128AEAD}
+    and \textsf{Trivium}.
+  url: https://eprint.iacr.org/2026/3406
+  tags:
+  - stream-cipher
+  - Trivium
+  - Grain
+  - cube
+  - correlation
+  status: indexed
+  notes: ePrint 搜索自动采集（2026-12-16，keyword=stream+stream-specific attack/high）；轮数/复杂度等数值待按原文人工核验。
+- slug: eprint-2025-1830
+  title: A New Approach to Improved PNB-based Attacks on Reduced-round ChaCha and Salsa
+  authors: Goutam Paul, Anup Kumar Kundu, Sucheta Chakrabarti
+  year: 2025
+  venue: ePrint 2025/1830
+  category: '1.1'
+  subcategory: F
+  abstract: ChaCha and Salsa are two ARX based stream ciphers which are widely used in data encryption including
+    TLS v1.3 standard, VPN software etc. Exploiting Probabilistic Neutral Bits (PNB) is one of the most significant
+    cryptanalysis strategies for reduced-round versions of these ciphers. The seminal work using PNB by Aumasson
+    et al. (FSE 2008) claims that the PNB set mostly depends on the output bit difference occurring in the intermediate
+    round. The subsequent works mainly relied on the differential or differential-linear cryptanalysis, or multiple
+    distinct input-output differentials for which the bias is higher than a threshold in the intermediate round.
+    In this paper, we propose a new PNB set construction based on multiple output bit differences with respect to
+    a single input bit difference only. We exploit the differentials to mount key recovery attacks using a multi-step
+    procedure depending on our new PNB set. Our attack achieves a time complexity of $2^{167.90}$ for ChaCha20/7
+    and $2^{183.54}$ for Salsa20/8 in 256-bit versions, beating all the existing PNB-based attacks on ChaCha20/7
+    and Salsa20/8 by a significant margin. Further, both our time and data complexities for ChaCha20/7.5 are better
+    than the latest published works by Flórez-Gutiérrez and Todo (Eurocrypt 2025 and Asiacrypt 2025). For 128-bit
+    versions, our attack procedure results in a time complexity of $2^{115.24}$ for ChaCha20/6.5 and $2^{98.40}$
+    for Salsa20/7.5 respectively. We have experimentally validated the underlying independence assumptions across
+    all ciphers, alongside our attack procedure on different reduced-round toy versions of ChaCha.
+  url: https://eprint.iacr.org/2025/1830
+  tags:
+  - stream-cipher
+  - ChaCha
+  - Salsa20
+  - differential
+  - linear
+  status: indexed
+  notes: ePrint 搜索自动采集（2026-11-04，keyword=stream+stream-specific attack/high）；轮数/复杂度等数值待按原文人工核验。
+- slug: eprint-2026-2382
+  title: Differential-Neural Cryptanalysis of ChaCha and Related ARX Stream Ciphers
+  authors: Nimai Parsa, Nitin Kumar Sharma
+  year: 2026
+  venue: ePrint 2026/2382
+  category: '1.1'
+  subcategory: A
+  abstract: 'The paper presents the first-ever differential neural cryptanalysis of the Latin Dances family of Salsa,
+    ChaCha, and Forró. First, we provide a systematic differential-neural study of the ARX stream cipher ChaCha.
+    We train and compare six neural architectures, viz.: Gohr''s residual network, DBitNet, an Inception network,
+    an MLP-ResNet, an SE-ResNet, and a self-attention network on a 3-round reduced version of ChaCha. We train in
+    both the classical single-pair setting and a multi-pair setting that combines up to sixteen ciphertext pairs
+    through a log-odds rule. We extend the study for breadth to other ARX ciphers, Salsa, *ChaCha, and Forró. We
+    provide the first-ever distinguisher for 4.5 rounds of Salsa with accuracy of 0.53 for one pair and 0.60 for
+    16 pairs. Also, for Forró the first-ever distinguisher for 1.25 rounds of Salsa with accuracy of 1 for single
+    and multiple pairs. We also introduce a family of experimental round-1-XOR variants (\emph{XOR-1}) that isolate
+    the contribution of the first round''s diffusion to distinguishability. Finally, we investigate the trained
+    3-round ChaCha distinguisher with four explainability experiments and show that, although the output difference
+    is its dominant feature, it is not a pure differential distinguisher: its decision is interpretable as a learned
+    mixture of round-1 truncated differentials, five of which already account for $99\%$ of the high-confidence
+    ciphertext pairs.'
+  url: https://eprint.iacr.org/2026/2382
+  tags:
+  - stream-cipher
+  - ChaCha
+  - Salsa20
+  - neural
+  - differential
+  status: indexed
+  notes: ePrint 搜索自动采集（2026-10-06，keyword=neural distinguisher/attack/medium）；轮数/复杂度等数值待按原文人工核验。
+- slug: eprint-2026-1837
+  title: Enhanced Differential-Linear Cryptanalysis of ChaCha Based on Bit Puncturing
+  authors: Xinhai Wang, Lin Ding, Zhengting Li, Honglei Wang, Jiang Wan, Bin Hu
+  year: 2026
+  venue: ePrint 2026/1837
+  category: '1.1'
+  subcategory: C
+  abstract: ChaCha is one of the most extensively deployed symmetric ciphers. The security margin of ChaCha is directly
+    related to the safety of many widely used lightweight security protocols and operating systems for constrained
+    devices, such as TLS 1.3, SSH, Noise, WireGuard, S/MIME 4.0, Linux, Android, Chromium/Chrome, Firefox and Safari.
+    This paper introduces a novel \textit{guessed key covering technique}. The objective of this technique is to
+    identify partitioning-based functions whose required key bits are covered by those guessed for bit puncturing-based
+    functions, enabling them to be processed jointly. Building on this, we propose a refined framework for differential-linear
+    cryptanalysis of ChaCha called \texttt{ReBitP}, which combines the ideas of the bit puncturing technique, the
+    partitioning technique and a two-phase distillation strategy. The key insight of \texttt{ReBitP} is to incorporate
+    a carefully selected set of functions that are evaluated using the partitioning technique with different tail
+    lengths into the first phase, without requiring additional key bits to be guessed. This early filtering via
+    parity checks simultaneously lowers the time cost of the first phase and the time complexity of constructing
+    the distillation table in the second phase. As applications, enhanced key recovery attacks on 7- and 7.5-round
+    ChaCha256 are presented, achieving time complexities of $2^{142.08}$ and $2^{242.02}$, respectively. The cryptanalytic
+    results are $2^{6.12}$ and $2^{1.58}$ times faster than the existing attacks, respectively. So far as we know,
+    these are the best known key recovery attacks on 7- and 7.5-round ChaCha256. This definitely demonstrates the
+    superiority of the refined framework \texttt{ReBitP}.
+  url: https://eprint.iacr.org/2026/1837
+  tags:
+  - stream-cipher
+  - ChaCha
+  - differential
+  - linear
+  status: indexed
+  notes: ePrint 搜索自动采集（2026-08-30，keyword=differential-linear/medium）；轮数/复杂度等数值待按原文人工核验。
+- slug: eprint-2026-1788
+  title: Cryptanalysis of the DIZY Stream Cipher with Provable Security
+  authors: Zhengting Li, Lin Ding, Xinhai Wang, Zheng Wu
+  year: 2026
+  venue: ePrint 2026/1788
+  category: '1.1'
+  subcategory: G
+  abstract: With the increasing deployment of resource-constrained devices in daily life, ultra-lightweight ciphers
+    become a necessity to tackle the security and privacy concerns in resource-constrained devices. In 2023, G\"{u}l
+    and Kara studied the question of how to design a secure ultra-lightweight stream cipher with a small internal
+    state, and introduced a new small-state stream cipher called DIZY. The cipher utilizes Truncated Pseudorandom
+    Permutations (TPP) and has a provable security in the indistinguishability model. It consists of two versions,
+    called DIZY-128 with a 128-bit key and DIZY-80 with an 80-bit key, respectively. In this paper, effective key
+    recovery attacks on DIZY-80 and DIZY-128 are proposed. Both attacks leverage the weakness of DIZY that the attacker
+    can easily reach a weak state in the middle of the initialization using chosen IVs. Based on constructing Hellman
+    tables, the key recovery attacks on DIZY-80 and DIZY-128 are further improved. The cryptanalytic results show
+    that DIZY-80/DIZY-128 can only provide a 65/86-bit security level against the key recovery attack, while it
+    is claimed to provide an 80/112-bit security level by the designers. Finally, an improved variant of DIZY, called
+    DIZYa, is proposed. The analysis on DIZYa shows that the improved variant can provide better security resistance
+    against all known attacks including our attacks on DIZY, while maintaining the commendable characteristics of
+    DIZY. This makes DIZYa a more suitable small-state stream cipher choice for resource-constrained devices like
+    RFID tags.
+  url: https://eprint.iacr.org/2026/1788
+  tags:
+  - stream-cipher
+  status: indexed
+  notes: ePrint 搜索自动采集（2026-08-24，keyword=key recovery/medium）；轮数/复杂度等数值待按原文人工核验。
+- slug: eprint-2025-1180
+  title: Cryptanalysis of the Authenticated Stream Cipher HiAE
+  authors: Alexander Bille, Elmar Tischhauser
+  year: 2025
+  venue: ePrint 2025/1180
+  category: '1.1'
+  subcategory: F
+  abstract: We describe key-recovery attacks on the authenticated stream cipher HiAE, which was recently proposed
+    by Huawei for future high-throughput communication networks such as 6G, setting a new throughput performance
+    record. HiAE uses a 2048-bit state, a 256-bit key and produces 128-bit tags, targeting 256-bit security against
+    key and state recovery. As a nonce-based scheme for authenticated encryption with associated data (AEAD), it
+    relies on the uniqueness of the nonce per key for these security claims. Our analysis indicates that a complete
+    recovery of the 256-bit key of HiAE is possible with a complexity of $2^{128}$ data and at most $2^{129}$ time.
+    This key-recovery attack goes beyond the known distinguishability results for online AEAD with longer keys than
+    tags (Khairallah, CiC 2024). Our attack model is nonce-respecting and uses decryption queries, similar to the
+    previous cryptanalysis of the AEAD schemes COFB (Khairallah, ToSC 2022) and particularly Rocca (Hosoyamada et
+    al., ToSC 2022). Since the security claims for HiAE exclude repeated tag guessing for key recovery, our attack
+    allows an arbitrary trade-off in the number of queries $1\leq q \leq 2^{128}$ such that the ratio of total cost
+    to success probability is always at most $2^{129}$. Our results also imply that the key-dependent initialization
+    countermeasure proposed for Rocca and employed in HiAE to achieve 256-bit security against key-recovery attacks
+    is not sufficient by itself for this design strategy. We describe further complete key-recovery attacks in the
+    nonce-misuse and release of unverified plaintext (RUP) settings which require only a small constant number of
+    repeated nonces or unverified decryption queries, respectively. We furthermore discuss the applicability of
+    our attack to other NFSR-based AEAD schemes using the AES round function and suggest possible countermeasures.
+  url: https://eprint.iacr.org/2025/1180
+  tags:
+  - stream-cipher
+  status: indexed
+  notes: ePrint 搜索自动采集（2026-06-16，keyword=stream+stream-specific attack/high）；轮数/复杂度等数值待按原文人工核验。
+- slug: eprint-2025-160
+  title: The Nonlinear Filter Model of Stream Cipher Redivivus
+  authors: Claude Carlet, Palash Sarkar
+  year: 2025
+  venue: ePrint 2025/160
+  category: '1.1'
+  subcategory: B
+  abstract: The nonlinear filter model is an old and well understood approach to the design of secure stream ciphers.
+    Extensive research over several decades has shown how to attack stream ciphers based on this model and has identified
+    the required security properties of the Boolean function used as the filtering function to resist such attacks.
+    This led to the problem of constructing Boolean functions which provide adequate security and at the same time
+    are efficient to implement. Unfortunately, over the last two decades no fully satisfactory solutions to this
+    problem appeared in the literature. The lack of good solutions has effectively led to the nonlinear filter model
+    becoming more or less obsolete. This is a big loss to the cryptographic design toolkit, since the great advantages
+    of the nonlinear filter model are its simplicity, well understood security and the potential to provide low
+    cost solutions for hardware oriented stream ciphers. In this paper, we revive the nonlinear filter model by
+    constructing appropriate Boolean functions which provide required security and are also efficient to implement.
+    We put forward concrete suggestions of stream ciphers which are $\kappa$-bit secure against known types of attacks
+    for $\kappa=80$, 128, 160, 192, 224 and 256. For the 80-bit and the 128-bit security levels, the gate count
+    estimates of our proposals compare quite well to the famous ciphers Trivium and Grain-128a respectively, while
+    for the 256-bit security level, we do not know of any other stream cipher design which has such a low gate count.
+  url: https://eprint.iacr.org/2025/160
+  tags:
+  - stream-cipher
+  - Trivium
+  - Grain
+  - linear
+  status: indexed
+  notes: ePrint 搜索自动采集（2026-06-04，keyword=linear/medium）；轮数/复杂度等数值待按原文人工核验。
+- slug: eprint-2026-601
+  title: Cryptanalysis of the Lightweight Stream Cipher RRSC
+  authors: Shivarama K. N., Susil Kumar Bishoi
+  year: 2026
+  venue: ePrint 2026/601
+  category: '1.1'
+  subcategory: G
+  abstract: This paper presents a security evaluation of the RRSC lightweight stream cipher in its 64-bit and 128-bit
+    variants. The analysis examines the key update process, internal component interactions, and diffusion behavior
+    during initialization, supported by an avalanche study. Based on these observations, several cryptanalytic scenarios
+    are explored, including time-memory-data trade-off attacks, full key-recovery attacks in the known-plaintext
+    setting, and partial key-recovery attacks targeting the linear feedback shift register and nonlinear feedback
+    shift register components. It is shown that the effective key space is reduced from \(2^{128}\) to \(2^{96}\)
+    for the 128-bit variant and from \(2^{64}\) to \(2^{48}\) for the 64-bit variant.
+  url: https://eprint.iacr.org/2026/601
+  tags:
+  - stream-cipher
+  - linear
+  status: indexed
+  notes: ePrint 搜索自动采集（2026-03-26，keyword=key recovery/medium）；轮数/复杂度等数值待按原文人工核验。
+- slug: eprint-2025-2334
+  title: Moving a Step of ChaCha in Syncopated Rhythm (Extended Version)
+  authors: Shichang Wang, Meicheng Liu, Shiqi Hou, Chengan Hou, Dongdai Lin
+  year: 2025
+  venue: ePrint 2025/2334
+  category: '1.1'
+  subcategory: F
+  abstract: The stream cipher ChaCha is one of the most widely used ciphers in the real world, such as in TLS, SSH
+    and so on. In this paper, we study the security of ChaCha via differential cryptanalysis based on probabilistic
+    neutral bits (PNBs). We introduce the syncopation technique for the PNB-based approximation in the backward
+    direction, which significantly amplifies its correlation by utilizing the property of ARX structure. In virtue
+    of this technique, we present a new and efficient method for finding a good set of PNBs, and then a refined
+    framework of key-recovery attack is formalized for round-reduced ChaCha. Further, we generalize the PNB-based
+    approximation by a concept called probabilistic neutral expressions (PNEs). In the PNE-based framework, a new
+    key guessing strategy is presented along with the carry-preserving technique. The new techniques allow us to
+    break 7.5 rounds of 256-bit ChaCha, as well as to bring faster attacks on 7 rounds of 256-bit ChaCha. In addition,
+    to the best of our knowledge, we present the first related-key attack on 256-bit ChaCha8 which is one out of
+    three original ciphers in the ChaCha family. Regarding 128-bit ChaCha, our techniques permit us to defeat 7
+    rounds when excluding the last rotation.
+  url: https://eprint.iacr.org/2025/2334
+  tags:
+  - stream-cipher
+  - ChaCha
+  - correlation
+  - differential
+  status: indexed
+  notes: ePrint 搜索自动采集（2025-12-29，keyword=stream+stream-specific attack/high）；轮数/复杂度等数值待按原文人工核验。
+- slug: eprint-2025-2140
+  title: 'Nostalgia Cipher: Can Filtered LFSRs Be Secure Again? An Application to Hybrid Homomorphic Encryption
+    with Sub-50 ms Latency'
+  authors: Nabil Chacal, Antonio Guimarães, Ange Martinelli, Pierrick Méaux, Romain Poussier
+  year: 2025
+  venue: ePrint 2025/2140
+  category: '1.1'
+  subcategory: F
+  abstract: Linear Feedback Shift Registers (LFSRs) combined with non linear filtering functions have long been
+    a fundamental design for stream ciphers, offering a well-understood structure that remains easy to analyze.
+    However, the introduction of algebraic attacks in 2003 shifted the focus toward more complex designs, as filtered
+    LFSRs required larger registers to maintain security. While this was seen as a drawback at the time, it is no
+    longer a limiting factor, and emerging cryptographic applications benefit from specialized designs—challenges
+    that filtered LFSRs can effectively address. In this work, we propose a new filtered LFSR design, called Nostalgia,
+    tailored for Hybrid Homomorphic Encryption (HHE). We use a weightwise quadratic function as filtering function,
+    leveraging its efficiency in the HHE setting while ensuring security against classical attacks. We also discuss
+    the parameter selection of our design and demonstrate its efficiency in this setting by providing a proof-of-concept
+    implementation. In terms of latency, our HHE solution outperforms current state-of-the-art for TFHE-based HHE
+    (Baudrin et. al. Crypto 2025) by a factor of 6.1 times. By revisiting filtered LFSRs in light of modern security
+    requirements, we aim to renew interest in their potential applications and stimulate further cryptanalysis efforts.
+  url: https://eprint.iacr.org/2025/2140
+  tags:
+  - stream-cipher
+  - algebraic
+  - linear
+  status: indexed
+  notes: ePrint 搜索自动采集（2025-11-23，keyword=stream+stream-specific attack/high）；轮数/复杂度等数值待按原文人工核验。
+- slug: eprint-2025-2128
+  title: Refined Linear Approximations for ARX Ciphers and Their Application to ChaCha
+  authors: Yurie Okada, Atsuki Nagai, Atsuko Miyaji
+  year: 2025
+  venue: ePrint 2025/2128
+  category: '1.1'
+  subcategory: C
+  abstract: ARX-based ciphers such as Salsa20 and ChaCha achieve high performance using only modular addition, rotation,
+    and XOR. While ARX constructions are widely deployed in practice, linear and differential-linear cryptanalysis
+    often reveal non-negligible biases in their reduced-round variants. Previous work has shown that a 7-round distinguisher
+    on ChaCha is feasible, requiring about \(2^{214}\) operations and relying on a linear approximation with a theoretical
+    bias of \(2^{-53}\). However, such theoretical approximations significantly deviate from experimental observations.
+    In this work, we resolve these discrepancies by introducing new fundamental linear approximations for two consecutive
+    additions over three independent variables. We rigorously derive the exact probabilities of these approximations,
+    demonstrating that the conventional independence assumption leads to systematic errors in bias estimation. Applying
+    our theorem to ChaCha, we refine the probabilities of key approximations used in previous attacks. Our refined
+    estimates closely match experimentally observed biases, reducing the gap between theory and practice. These
+    results provide a more accurate foundation for future differential-linear cryptanalysis of ChaCha and other
+    ARX-based designs.
+  url: https://eprint.iacr.org/2025/2128
+  tags:
+  - stream-cipher
+  - ChaCha
+  - Salsa20
+  - differential
+  - linear
+  status: indexed
+  notes: ePrint 搜索自动采集（2025-11-23，keyword=differential-linear/medium）；轮数/复杂度等数值待按原文人工核验。
+- slug: eprint-2025-1670
+  title: 'Mixderive: A New Framework of Deriving Linear Approximations and Improved Differential-Linear Distinguishers
+    for ChaCha'
+  authors: Zhengting Li, Lin Ding, Xinhai Wang, Jiang Wan
+  year: 2025
+  venue: ePrint 2025/1670
+  category: '1.1'
+  subcategory: C
+  abstract: ChaCha is a well-known ARX-based cipher and has become one of the most widely used ciphers in the real
+    world. In this paper, a systematic three-case framework called \emph{Mixderive} to find linear approximations
+    for ChaCha is proposed. By this new framework, new linear approximations for 3.5- and 4-round ChaCha are found,
+    which are significantly better than the existing linear approximations proposed at EUROCRYPT 2021 and ASIACRYPT
+    2022. These improvements confirm the effectiveness of \emph{Mixderive}. In addition, new 2- and 2.5-round linear
+    approximations for ChaCha are found by \emph{Mixderive}. Based on these new findings, new differential-linear
+    distinguishers for 7- and 7.5-round ChaCha256 with complexities ${2^{162.28}}$ and ${2^{247.08}}$ are proposed,
+    which improve the best known distinguishers by factors of ${2^{4.61}}$ and ${2^{4.46}}$, respectively. To the
+    best of our knowledge, both cryptanalytic results are the best.
+  url: https://eprint.iacr.org/2025/1670
+  tags:
+  - stream-cipher
+  - ChaCha
+  - differential
+  - linear
+  status: indexed
+  notes: ePrint 搜索自动采集（2025-09-15，keyword=differential-linear/medium）；轮数/复杂度等数值待按原文人工核验。
+- slug: eprint-2025-206
+  title: Revisiting the Differential-Linear Attacks on ChaCha from IEEE TIT and INDOCRYPT 2024 (Extended Abstract)
+  authors: Xinhai Wang, Lin Ding, Zhengting Li, Jiang Wan, Bin Hu
+  year: 2025
+  venue: ePrint 2025/206
+  category: '1.1'
+  subcategory: C
+  abstract: The ChaCha stream cipher has become one of the best known ARX-based ciphers because of its widely use
+    in several systems, such as in TLS, SSH and so on. In this paper, we find some errors in the attacks on ChaCha256
+    from IEEE TIT and INDOCRYPT 2024, and then corrected cryptanalytic attacks on ChaCha256 are given. However,
+    the corrected attacks have extremely large time and data complexities. The corrected results show that the technique
+    proposed in IEEE TIT may not be able to obtain improved differential-linear attacks on ChaCha.
+  url: https://eprint.iacr.org/2025/206
+  tags:
+  - stream-cipher
+  - ChaCha
+  - differential
+  - linear
+  status: indexed
+  notes: ePrint 搜索自动采集（2025-07-09，keyword=differential-linear/medium）；轮数/复杂度等数值待按原文人工核验。
+- slug: eprint-2020-1046
+  title: On the Linear Distinguishing Attack against ZUC-256 Stream Cipher
+  authors: Bin Zhang, Dengguo Feng, Chenhui Jin, Wen-Feng Qi, Wenling Wu, Chao Xu, Yanfeng Wang, Lin Jiao
+  year: 2020
+  venue: ePrint 2020/1046
+  category: '1.1'
+  subcategory: B
+  abstract: At FSE 2020, a linear distinguishing attack is presented against the ZUC-256 stream cipher based on
+    the $32$-bit word with a data/time complexity of about $2^{236.38}$. In this paper, we re-evaluate the complexity
+    of this attack and discuss the applicability of such a distinguishing attack in 5G application scenarios, where
+    each keystream frame is limited to $20000$, and up to $2^{32}$ bits. To assure a high success probability close
+    to $1$, it is shown that the precise time complexity of the distinguishing attack is $2^{253.93}$ basic operations
+    with a data complexity of $2^{241.38}$ bits keystream, which is far beyond the keystream length limit in 5G
+    application settings in the single-frame setting. Besides, we also consider the multiple-frame scenario where
+    a long keystream could be formed by concatenating many short keystream frames generated from different (Key,
+    IV) pairs. We show that even in such a strong model of distinguishing attacks, the reported bias will not exist
+    in 5G application scenarios and the linear distinguishing attack will not work due to the fact that the long
+    linear combination relation derived from the polynomial multiple of the LFSR in ZUC-256 over $\mbox{GF}(2^{31}-1)$,
+    which has been verified in experiments. It is concluded that the ZUC-256 stream cipher offers the full $256$-bit
+    security in 5G application scenarios.
+  url: https://eprint.iacr.org/2020/1046
+  tags:
+  - stream-cipher
+  - ZUC
+  - linear
+  status: indexed
+  notes: ePrint 搜索自动采集（2025-04-23，keyword=linear/medium）；轮数/复杂度等数值待按原文人工核验。
+- slug: eprint-2025-466
+  title: Algebraic Cryptanalysis of Small-Scale Variants of Stream Cipher E0
+  authors: Jan Dolejš, Martin Jureček
+  year: 2025
+  venue: ePrint 2025/466
+  category: '1.1'
+  subcategory: K
+  abstract: 'This study explores the algebraic cryptanalysis of small-scale variants of the E0 stream cipher, a
+    legacy cipher used in the Bluetooth protocol. By systematically reducing the size of the linear feedback shift
+    registers (LFSRs) while preserving the cipher’s core structure, we investigate the relationship between the
+    number of unknowns and the number of consecutive keystream bits required to recover the internal states of the
+    LFSRs. Our work demonstrates an approximately linear relationship between the number of consecutive keystream
+    bits and the size of small-scale E0 variants, as indicated by our experimental results. To this end, we utilize
+    two approaches: the computation of Gröbner bases using Magma’s F4 algorithm and the application of CryptoMiniSat’s
+    SAT solver. Our experimental results show that increasing the number of keystream bits significantly improves
+    computational efficiency, with the F4 algorithm achieving a speedup of up to 733× when additional equations
+    are supplied. Furthermore, we verify the non-existence of equations of degree four or lower for up to seven
+    consecutive keystream bits, and the non-existence of equations of degree three or lower for up to eight consecutive
+    keystream bits, extending prior results on the algebraic properties of E0.'
+  url: https://eprint.iacr.org/2025/466
+  tags:
+  - stream-cipher
+  - algebraic
+  - linear
+  status: indexed
+  notes: ePrint 搜索自动采集（2025-03-12，keyword=stream design/variant/medium）；轮数/复杂度等数值待按原文人工核验。
+- slug: eprint-2025-437
+  title: 'Improved Cryptanalysis of ChaCha: Beating PNBs with Bit Puncturing'
+  authors: Antonio Flórez-Gutiérrez, Yosuke Todo
+  year: 2025
+  venue: ePrint 2025/437
+  category: '1.1'
+  subcategory: F
+  abstract: ChaCha is a widely deployed stream cipher and one of the most important symmetric primitives. Due to
+    this practical importance, many cryptanalysis have been proposed. Until now, Probabilistic Neutral Bits (PNBs)
+    have been the most successful. Given differential-linear distinguishers, PNBs are the technique for key recovery
+    relying on an experimental backward correlation obtained through blackbox analysis. A careful theoretical analysis
+    exploiting the round function design may find a better attack and improve our understanding, but the complicated
+    nature of the ARX structure makes such analysis difficult. % We propose a theoretical methodology inspired by
+    bit puncturing, which was recently proposed at Eurocrypt 2024. Our method has a theoretical foundation and is
+    thus fundamentally different from PNBs, to which it is the first effective alternative. As a result, we significantly
+    improved the attack complexity for 6, 7, and 7.5-round ChaCha. The 7-round attack is about $2^{40}$ times faster
+    than the previous best. Furthermore, we propose the first 7.5-round attack with a non-negligible advantage over
+    an exhaustive search.
+  url: https://eprint.iacr.org/2025/437
+  tags:
+  - stream-cipher
+  - ChaCha
+  - correlation
+  - differential
+  - linear
+  status: indexed
+  notes: ePrint 搜索自动采集（2025-03-07，keyword=stream+stream-specific attack/high）；轮数/复杂度等数值待按原文人工核验。
+- slug: eprint-2025-197
+  title: Cryptanalysis of a nonlinear filter-based stream cipher
+  authors: Tim Beyne, Michiel Verbauwhede
+  year: 2025
+  venue: ePrint 2025/197
+  category: '1.1'
+  subcategory: G
+  abstract: It is shown that the stream cipher proposed by Carlet and Sarkar in ePrint report 2025/160 is insecure.
+    More precisely, one bit of the key can be deduced from a few keystream bytes. This property extends to an efficient
+    key-recovery attack. For example, for the proposal with 80 bit keys, a few kilobytes of keystream material are
+    sufficient to recover half of the key.
+  url: https://eprint.iacr.org/2025/197
+  tags:
+  - stream-cipher
+  - linear
+  status: indexed
+  notes: ePrint 搜索自动采集（2025-02-11，keyword=key recovery/medium）；轮数/复杂度等数值待按原文人工核验。
+- slug: eprint-2024-1363
+  title: Improved Key Recovery Attacks on Reduced-Round Salsa20
+  authors: Sabyasachi Dey, Gregor Leander, Nitin Kumar Sharma
+  year: 2024
+  venue: ePrint 2024/1363
+  category: '1.1'
+  subcategory: F
+  abstract: In this paper, we present an improved attack on the stream cipher Salsa20. Our improvements are based
+    on two technical contributions. First, we make use of a distribution of a linear combination of several random
+    variables that are derived from different differentials and explain how to exploit this in order to improve
+    the attack complexity. Secondly, we study and exploit how to choose the actual value for so-called probabilistic
+    neutral bits optimally. Because of the limited influence of these key bits on the computation, in the usual
+    attack approach, these are fixed to a constant value, often zero for simplicity. As we will show, despite the
+    fact that their influence is limited, the constant can be chosen in significantly better ways, and intriguingly,
+    zero is the worst choice. Using this, we propose the first-ever attack on 7.5-round of $128$-bit key version
+    of Salsa20. Also, we provide improvements in the attack against the 8-round of $256$-bit key version of Salsa20
+    and the 7-round of $128$-bit key version of Salsa20.
+  url: https://eprint.iacr.org/2024/1363
+  tags:
+  - stream-cipher
+  - Salsa20
+  - differential
+  - linear
+  status: indexed
+  notes: ePrint 搜索自动采集（2024-11-16，keyword=stream+stream-specific attack/high）；轮数/复杂度等数值待按原文人工核验。
+- slug: eprint-2024-894
+  title: Quantum Algorithms for Fast Correlation Attacks on LFSR-Based Stream Ciphers
+  authors: Akinori Hosoyamada
+  year: 2024
+  venue: ePrint 2024/894
+  category: '1.1'
+  subcategory: F
+  abstract: This paper presents quantum algorithms for fast correlation attacks, one of the most powerful techniques
+    for cryptanalysis on LFSR-based stream ciphers in the classical setting. Typical fast correlation attacks recover
+    a value related to the initial state of the underlying LFSR by solving a decoding problem on a binary linear
+    code with the Fast Walsh-Hadamard Transform (FWHT). Applying the FWHT on a function in the classical setting
+    is mathematically equivalent to applying the Hadamard transform on the corresponding state in quantum computation.
+    While the classical FWHT on a function with $\ell$-bit inputs requires $O(\ell 2^\ell)$ operations, the Hadamard
+    transform on $\ell$-qubit states requires only a parallel application of $O(\ell)$ basic gates. This difference
+    leads to the exponential speed-up by some quantum algorithms, including Simon's period finding algorithm. Given
+    these facts, the question naturally arises of whether a quantum speedup can also be achieved for fast correlations
+    by replacing the classical FWHT with the quantum Hadamard transform. We show quantum algorithms achieving speed-up
+    in such a way, introducing a new attack model in the Q2 setting. The new model endows adversaries with a quite
+    strong power, but we demonstrate its feasibility by showing that certain members of the ChaCha and Salsa20 families
+    will likely be secure in the new model. Our attack exploits the link between LFSRs' state update and multiplication
+    in a fine field to apply Shor's algorithm for the discrete logarithm problem. We apply our attacks on SNOW 2.0,
+    SNOW 3G, and Sosemanuk, observing a large speed-up from classical attacks.
+  url: https://eprint.iacr.org/2024/894
+  tags:
+  - stream-cipher
+  - ChaCha
+  - Salsa20
+  - correlation
+  - quantum
+  - linear
+  status: indexed
+  notes: ePrint 搜索自动采集（2024-09-20，keyword=quantum+stream/medium）；轮数/复杂度等数值待按原文人工核验。
+- slug: eprint-2023-1502
+  title: (In)security of stream ciphers against quantum annealing attacks on the example of the Grain 128 and Grain
+    128a ciphers
+  authors: Michał Wroński, Elżbieta Burek, Mateusz Leśniak
+  year: 2023
+  venue: ePrint 2023/1502
+  category: '1.1'
+  subcategory: F
+  abstract: The security level of a cipher is a key parameter. While general-purpose quantum computers significantly
+    threaten modern symmetric ciphers, other quantum approaches like quantum annealing have been less concerning.
+    However, this paper argues that a quantum annealer specifically designed to attack Grain 128 and Grain 128a
+    ciphers could soon be technologically feasible. Such an annealer would require 5,751 (6,751) qubits and 77,496
+    (94,708) couplers, with a qubit connectivity of 225 (249). Notably, the forthcoming D-Wave Advantage 2 with
+    Zephyr topology will feature over 7,000 qubits and 60,000 couplers and a qubit connectivity 20. This work also
+    shows that modern stream ciphers like Grain 128 and Grain 128a could be vulnerable to quantum annealing attacks.
+    Although the exact complexity of quantum annealing is unknown, heuristic estimates suggest a \(\sqrt{N}\) exponential
+    advantage over simulated annealing for problems with \(N\) variables. We detail how to transform algebraic attacks
+    on Grain ciphers into the QUBO problem, making our attack potentially more efficient than classical brute-force
+    methods. We also show that applying our attack to rescaled versions of the Grain cipher, namely Grain \( l \)
+    and Grain \( la \) versions, where \( l \) represents the key size, leads to our attack overtaking both brute-force
+    and Grover's attacks for sufficiently large \( l \). This is true, provided that quantum annealing has an exponential
+    advantage over simulated annealing. Specifically, it is sufficient for the time complexity of quantum annealing
+    for problems with \( N \) variables to be $e^{N^{\beta}}$ for any \( \beta < 1 \). Finally, given the general
+    nature of our attack method, all new ciphers should be scrutinized for vulnerability to quantum annealing attacks
+    and at least match the AES cipher in terms of security level.
+  url: https://eprint.iacr.org/2023/1502
+  tags:
+  - stream-cipher
+  - Grain
+  - algebraic
+  - quantum
+  status: indexed
+  notes: ePrint 搜索自动采集（2024-08-20，keyword=quantum+stream/medium）；轮数/复杂度等数值待按原文人工核验。
+- slug: eprint-2023-542
+  title: A multistep strategy for polynomial system solving over finite fields and a new algebraic attack on the
+    stream cipher Trivium
+  authors: Roberto La Scala, Federico Pintore, Sharwan K. Tiwari, Andrea Visconti
+  year: 2023
+  venue: ePrint 2023/542
+  category: '1.1'
+  subcategory: F
+  abstract: In this paper we introduce a multistep generalization of the guess-and-determine or hybrid strategy
+    for solving a system of multivariate polynomial equations over a finite field. In particular, we propose performing
+    the exhaustive evaluation of a subset of variables stepwise, that is, by incrementing the size of such subset
+    each time that an evaluation leads to a polynomial system which is possibly unfeasible to solve. The decision
+    about which evaluation to extend is based on a preprocessing consisting in computing an incomplete Grobner basis
+    after the current evaluation, which possibly generates linear polynomials that are used to eliminate further
+    variables. If the number of remaining variables in the system is deemed still too high, the evaluation is extended
+    and the preprocessing is iterated. Otherwise, we solve the system by a complete Grobner basis computation. Having
+    in mind cryptanalytic applications, we present an implementation of this strategy in an algorithm called MultiSolve
+    which is designed for polynomial systems having at most one solution. We prove explicit formulas for its complexity
+    which are based on probability distributions that can be easily estimated by performing the proposed preprocessing
+    on a testset of evaluations for different subsets of variables. We prove that an optimal complexity of MultiSolve
+    is achieved by using a full multistep strategy with a maximum number of steps and in turn the standard guess-and-determine
+    strategy, which essentially is a strategy consisting of a single step, is the worst choice. Finally, we extensively
+    study the behaviour of MultiSolve when performing an algebraic attack on the well-known stream cipher Trivium.
+  url: https://eprint.iacr.org/2023/542
+  tags:
+  - stream-cipher
+  - Trivium
+  - algebraic
+  - linear
+  status: indexed
+  notes: ePrint 搜索自动采集（2024-06-05，keyword=stream+stream-specific attack/high）；轮数/复杂度等数值待按原文人工核验。
+- slug: eprint-2023-417
+  title: Multivariate Correlation Attacks and the Cryptanalysis of LFSR-based Stream Ciphers
+  authors: Isaac A. Canales-Martínez, Igor Semaev
+  year: 2023
+  venue: ePrint 2023/417
+  category: '1.1'
+  subcategory: F
+  abstract: Cryptanalysis of modern symmetric ciphers may be done by using linear equation systems with multiple
+    right hand sides, which describe the encryption process. The tool was introduced by Raddum and Semaev where
+    several solving methods were developed. In this work, the probabilities are ascribed to the right hand sides
+    and a statistical attack is then applied. The new approach is a multivariate generalisation of the correlation
+    attack by Siegenthaler. A fast version of the attack is provided too. It may be viewed as an extension of the
+    fast correlation attack by Meier and Staffelbach, based on exploiting so called parity-checks for linear recurrences.
+    Parity-checks are a particular case of the relations that we introduce in the present work. The notion of a
+    relation is irrelevant to linear recurrences. We show how to apply the method to some LFSR-based stream ciphers
+    including those from the Grain family. The new method generally requires a lower number of the keystream bits
+    to recover the initial states than other techniques reported in the literature.
+  url: https://eprint.iacr.org/2023/417
+  tags:
+  - stream-cipher
+  - Grain
+  - correlation
+  - linear
+  status: indexed
+  notes: ePrint 搜索自动采集（2024-06-04，keyword=stream+stream-specific attack/high）；轮数/复杂度等数值待按原文人工核验。
+- slug: eprint-2024-877
+  title: Multiple Sampling Fast Correlation Attack on Small State Stream Ciphers with Limited Round Key Period
+  authors: Zhongzhi Zhou, Vahid Amin-Ghafari, Hui Liu
+  year: 2024
+  venue: ePrint 2024/877
+  category: '1.1'
+  subcategory: F
+  abstract: The fast correlation attack (FCA) is a powerful cryptanalysis technique that targets stream ciphers
+    based on linear feedback shift registers (LFSRs). Several FCAs were applied to small state stream ciphers (SSCs).
+    In this paper, the idea of multiple sampling is proposed to use the available keystream bits more efficiently
+    and decrease the data complexity of the attacks. This idea helps to overcome the limitation of SSCs on the number
+    of output keystream bits. Moreover, we classify the parity check equations obtained from the different sampling
+    rounds into different groups to ensure that the round keys used in these equations are the same. Our attack
+    is applied to the Fruit-80 and reduces the data complexity from 2^56.82 to 2^49.82. This modified FCA can be
+    applied to all SSCs with limited round key periods. Finally, we suggest a new design idea to strengthen SSCs
+    against FCAs.
+  url: https://eprint.iacr.org/2024/877
+  tags:
+  - stream-cipher
+  - correlation
+  - linear
+  status: indexed
+  notes: ePrint 搜索自动采集（2024-06-02，keyword=stream+stream-specific attack/high）；轮数/复杂度等数值待按原文人工核验。
+- slug: eprint-2022-387
+  title: Phase-shift Fault Analysis of Grain-128
+  authors: HRIDYA P R, Jimmy Jose
+  year: 2022
+  venue: ePrint 2022/387
+  category: '1.1'
+  subcategory: F
+  abstract: Phase-shift fault attack is a type of fault attack used for cryptanalysis of stream ciphers. It involves
+    clocking a cipher’s feedback shift registers out of phase, in order to generate faulted keystream. Grain- 128
+    cipher is a 128-bit modification of the Grain cipher which is one of the finalists in the eSTREAM project. In
+    this work, we propose a phase-shift fault attack against Grain-128 loaded with key-IV pairs that result in an
+    all-zero LFSR after initialisation. We frame equations in terms of the input and output bits of the cipher and
+    solve them using a SAT solver. By correctly guessing 40 internal state bits, we are able to recover the entire
+    128-bit key with just 2 phase-shift faults for keystreams of length 200 bits.
+  url: https://eprint.iacr.org/2022/387
+  tags:
+  - stream-cipher
+  - Grain
+  status: indexed
+  notes: ePrint 搜索自动采集（2024-02-25，keyword=stream cipher/medium）；轮数/复杂度等数值待按原文人工核验。
+- slug: eprint-2021-1537
+  title: PNB-focused Differential Cryptanalysis of ChaCha Stream Cipher
+  authors: Shotaro Miyashita, Ryoma Ito, Atsuko Miyaji
+  year: 2021
+  venue: ePrint 2021/1537
+  category: '1.1'
+  subcategory: F
+  abstract: This study focuses on differential cryptanalysis of the ChaCha stream cipher. In the conventional approach,
+    an adversary first searches for an input/output differential pair with the highest differential bias and then
+    analyzes the probabilistic neutral bits (PNB) based on the obtained input/output differential pair. However,
+    although the time and data complexities for the attack can be estimated by the differential bias and PNB obtained
+    by this approach, the combination of the differential bias and PNB is not always optimal. In addition, the existing
+    studies have not performed a comprehensive analysis of the PNB; thus, they have not provided an upper bound
+    on the number of rounds required for a differential attack that uses a single-bit truncated differential to
+    be successful. To address these limitations, we propose a PNB-focused differential attack on reduced-round ChaCha
+    by first comprehensively analyzing the PNB for all possible single-bit truncated output differences and then
+    searching for the input/output differential pair with the highest differential bias based on the obtained PNB.
+    The best existing attack on ChaCha, proposed by Beierle et al. at CRYPTO 2020, works on up to 7 rounds, whereas
+    the most extended attack we observed works on up to 7.25 rounds using the proposed PNB-focused approach. The
+    time complexity, data complexity, and success probability of the proposed attack are \(2^{255.62}\), \(2^{48.36}\),
+    and 0.5, respectively. Although the proposed attack is less efficient than a brute force attack, it is the first
+    dedicated attack on the target and provides both a baseline and useful components (i.e., differential bias and
+    PNB) for improved attacks.
+  url: https://eprint.iacr.org/2021/1537
+  tags:
+  - stream-cipher
+  - ChaCha
+  - differential
+  status: indexed
+  notes: ePrint 搜索自动采集（2023-12-22，keyword=stream+stream-specific attack/high）；轮数/复杂度等数值待按原文人工核验。
+- slug: eprint-2023-913
+  title: Hidden Stream Ciphers and TMTO Attacks on TLS 1.3, DTLS 1.3, QUIC, and Signal
+  authors: John Preuß Mattsson
+  year: 2023
+  venue: ePrint 2023/913
+  category: '1.1'
+  subcategory: F
+  abstract: Transport Layer Security (TLS) 1.3 and the Signal protocol are very important and widely used security
+    protocols. We show that the key update function in TLS 1.3 and the symmetric key ratchet in Signal can be modeled
+    as non-additive synchronous stream ciphers. This means that the efficient Time Memory Tradeoff Attacks for stream
+    ciphers can be applied. The implication is that TLS 1.3, QUIC, DTLS 1.3, and Signal offer a lower security level
+    against TMTO attacks than expected from the key sizes. We provide detailed analyses of the key update mechanisms
+    in TLS 1.3 and Signal, illustrate the importance of ephemeral key exchange, and show that the process that DTLS
+    1.3 and QUIC use to calculate AEAD limits is flawed. We provide many concrete recommendations for the analyzed
+    protocols.
+  url: https://eprint.iacr.org/2023/913
+  tags:
+  - stream-cipher
+  status: indexed
+  notes: ePrint 搜索自动采集（2023-12-15，keyword=stream cipher/medium）；轮数/复杂度等数值待按原文人工核验。
+- slug: eprint-2023-884
+  title: Near Collision Attack Against Grain v1
+  authors: Subhadeep Banik, Daniel Collins, Willi Meier
+  year: 2023
+  venue: ePrint 2023/884
+  category: '1.1'
+  subcategory: F
+  abstract: A near collision attack against the Grain v1 stream cipher was proposed by Zhang et al. in Eurocrypt
+    18. The attack uses the fact that two internal states of the stream cipher with very low hamming distance between
+    them, produce similar keystream sequences which can be identified by simple statistical tests. Such internal
+    states once found in the stream cipher simplify the task of cryptanalysis for the attacker. However this attack
+    has recently come under heavy criticism from Derbez et al. at ToSC 2020:4, who claim that some of the assumptions
+    made in the above paper were not correct. As a result they concluded that the attack presented by Zhang et al.
+    when implemented would take time more than required for a brute force search. In this paper, we take another
+    look at the near collision attack against the Grain v1 stream cipher. We avoid the techniques of the above Eurocrypt
+    paper that have come under criticism, and independently show that a near collision attack can still be applied
+    to Grain v1.
+  url: https://eprint.iacr.org/2023/884
+  tags:
+  - stream-cipher
+  - Grain
+  status: indexed
+  notes: ePrint 搜索自动采集（2023-06-08，keyword=stream cipher/medium）；轮数/复杂度等数值待按原文人工核验。
+- slug: eprint-2023-111
+  title: An Attack on the LILLE Stream Cipher
+  authors: Vahid Amin-Ghafari, Mohammad Ali Orumiehchiha, Saeed Rostami
+  year: 2023
+  venue: ePrint 2023/111
+  category: '1.1'
+  subcategory: F
+  abstract: A few small-state stream ciphers (SSCs) were proposed for constrained environments. All of the SSCs
+    before the LILLE stream cipher suffered from distinguishing attacks and fast correlation attacks. The designers
+    of LILLE claimed that it is based on the well-studied two-key Even-Mansour scheme and so is resistant to various
+    types of attacks. This paper proposes a distinguishing attack on LILLE, the first attack since 2018. The data
+    and time complexities to attack LILLE-40 are 2^(50.7) and 2^(41.2), respectively. We verified practically our
+    attack on a halved version of LILLE-40. A countermeasure is suggested to strengthen LILLE against the proposed
+    attack. We hope our attack opens the door to more cryptanalyses of LILLE.
+  url: https://eprint.iacr.org/2023/111
+  tags:
+  - stream-cipher
+  - correlation
+  status: indexed
+  notes: ePrint 搜索自动采集（2023-01-29，keyword=stream+stream-specific attack/high）；轮数/复杂度等数值待按原文人工核验。

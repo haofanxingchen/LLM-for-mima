@@ -1,0 +1,101 @@
+{% extends "base.html" %}
+{% block title %}{{ platform_name }} · 全文文献库{% endblock %}
+{% block content %}
+<h1>全文文献库与知识卡</h1>
+<p class="muted">
+  通过 <code>symagent library-add &lt;pdf&gt;</code> 归档论文并按页抽取文本；知识卡默认 pending，
+  经 <code>symagent library-card-review &lt;id&gt; --approve</code> 审核后才被 Agent 视为可信引用。
+  当前：<strong>{{ stats.papers }}</strong> 篇论文 / <strong>{{ stats.pages }}</strong> 页文本 /
+  <strong>{{ stats.total_cards }}</strong> 张知识卡（{{ stats.cards }}）。
+</p>
+
+<div class="card">
+  <form method="get" class="inline-form">
+    <label>全文检索 <input name="q" value="{{ q }}" placeholder="如 DDT active S-box / PRESENT / differential"></label>
+    <button type="submit">搜索</button>
+  </form>
+</div>
+
+{% if q %}
+<h2>检索结果：{{ q }}</h2>
+{% if hits %}
+<div class="table-wrap">
+  <table>
+    <thead><tr><th>论文</th><th>页</th><th>匹配片段</th></tr></thead>
+    <tbody>
+    {% for hit in hits %}
+      <tr>
+        <td><a href="{{ url_for('library_paper', paper_id=hit.paper_id) }}?page={{ hit.page }}">{{ hit.title[:70] }}</a></td>
+        <td>p.{{ hit.page }}</td>
+        <td>{{ hit.snippet }}</td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% else %}
+<div class="card"><p>没有找到匹配的页面。试试更短的关键词或英文术语。</p></div>
+{% endif %}
+{% endif %}
+
+<div class="card">
+  <form method="get" class="inline-form">
+    <label>知识卡状态
+      <select name="status">
+        <option value="" {% if not selected_status %}selected{% endif %}>全部</option>
+        {% for st in ['pending','approved','rejected','withdrawn'] %}
+        <option value="{{ st }}" {% if selected_status == st %}selected{% endif %}>{{ st }}</option>
+        {% endfor %}
+      </select>
+    </label>
+    <button type="submit">筛选</button>
+  </form>
+</div>
+
+<h2>已归档论文</h2>
+<div class="table-wrap">
+  <table>
+    <thead><tr><th>ID</th><th>标题</th><th>年份</th><th>页数</th><th>KB slug</th><th>解析器</th></tr></thead>
+    <tbody>
+    {% for p in papers %}
+      <tr>
+        <td><code>{{ p.paper_id[:12] }}</code></td>
+        <td><a href="{{ url_for('library_paper', paper_id=p.paper_id) }}">{{ p.title }}</a></td>
+        <td>{{ p.year or '-' }}</td>
+        <td>{{ p.text_pages }}/{{ p.total_pages }}</td>
+        <td>{{ p.paper_slug or '-' }}</td>
+        <td>{{ p.parser }}</td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% if not papers %}
+<div class="card"><p>暂无归档论文。运行 <code>symagent library-add path\to\paper.pdf --paper-slug &lt;slug&gt;</code>。</p></div>
+{% endif %}
+
+<h2>知识卡（最新版本）</h2>
+{% for card in cards %}
+<div class="card">
+  <h3>#{{ card.id }} [{{ card.status }}] {{ card.title }} <span class="muted small">v{{ card.version }}</span></h3>
+  <p class="muted small">论文：{{ card.paper_title or card.paper_slug or card.paper_id }} · 页码：{{ card.pages or '-' }} · 创建者：{{ card.created_by or '-' }} · 审核：{{ card.reviewed_by or '-' }} {{ card.review_note or '' }}</p>
+  <pre style="white-space:pre-wrap">{{ card.body }}</pre>
+  <form method="post" action="{{ url_for('library_card_review', card_id=card.id) }}" class="inline-form">
+    <input type="hidden" name="next" value="{{ request.full_path }}">
+    <label>审核人 <input name="reviewer" value="web-reviewer" size="12"></label>
+    <label>备注 <input name="note" placeholder="核对页码/内容说明" size="28"></label>
+    {% if card.status == 'pending' %}
+      <button type="submit" name="action" value="approve">批准</button>
+      <button type="submit" name="action" value="reject">拒绝</button>
+    {% elif card.status == 'approved' %}
+      <button type="submit" name="action" value="withdraw">撤回</button>
+    {% else %}
+      <button type="submit" name="action" value="approve">重新批准</button>
+    {% endif %}
+  </form>
+</div>
+{% endfor %}
+{% if not cards %}
+<div class="card"><p>暂无知识卡。用 <code>symagent library-card-add &lt;paper&gt; --title ... --body ...</code> 创建。</p></div>
+{% endif %}
+{% endblock %}

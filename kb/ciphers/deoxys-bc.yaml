@@ -1,0 +1,62 @@
+cipher:
+  slug: deoxys-bc
+  name: Deoxys-BC
+  family: block
+  structure: AES-based Tweakable SPN (TWEAKEY)
+  block_bits: 128
+  key_bits: 128
+  rounds: 14
+  year: 2014
+  standard: CAESAR-Deoxys-II
+  verified: true
+  description: CAESAR 认证加密竞赛深度防御组胜出算法 Deoxys-II 的底层可调分组密码（Jean、Nikolić、Peyrin 2014/2021）。采用 AES 128-bit 轮函数（SubBytes/ShiftRows/MixColumns）与 TWEAKEY 线性调柄密钥编排（h 字节置换 + LFSR2/LFSR3），是相关调柄密钥（RTK）回旋镖、不可能差分与超 S 盒分析的代表性目标。
+  spec:
+    block_bits: 128
+    tweakey_bits: "Deoxys-BC-256: 256 (14 rounds); Deoxys-BC-384: 384 (16 rounds)"
+    round_function: "14/16 轮完整 AES 轮函数（SubBytes -> ShiftRows -> MixColumns -> AddRoundTweakey），含初始白化 AddRoundTweakey"
+    key_schedule: "TWEAKEY STK 构造：TK1 仅做字节置换 h；TK2 做 h + LFSR2；TK3 做 h + LFSR3；每轮异或列轮常数 RC_i"
+    round_constants: "17 字节 RCON = [0x2f,0x5e,0xbc,0x63,0xc6,0x97,0x35,0x6a,0xd4,0xb3,0x7d,0xfa,0xef,0xc5,0x91,0x39,0x72]"
+    linear_layer: "AES ShiftRows + GF(2^8) MDS MixColumns（分支数 5）及 TWEAKEY 置换 h = [1,6,11,12,5,10,15,0,9,14,3,4,13,2,7,8]"
+variants:
+  - name: Deoxys-BC-256
+    block_bits: 128
+    key_bits: 128
+    rounds: 14
+  - name: Deoxys-BC-384
+    block_bits: 128
+    key_bits: 256
+    rounds: 16
+components:
+  - kind: sbox
+    name: AES 8-bit S-box (used in Deoxys-BC)
+    source: FIPS 197 / Deoxys v1.41 specification
+    spec:
+      bits: 8
+      polynomial: "x^8 + x^4 + x^3 + x + 1 (0x11b)"
+    properties:
+      differential_uniformity: 4
+      nonlinearity: 112.0
+      algebraic_degree: 7
+  - kind: constant
+    name: Deoxys-BC RCON & h-permutation
+    source: Deoxys v1.41 / JoC 2021 specification
+    spec:
+      h_perm: [1, 6, 11, 12, 5, 10, 15, 0, 9, 14, 3, 4, 13, 2, 7, 8]
+      rcon: [47, 94, 188, 99, 198, 151, 53, 106, 212, 179, 125, 250, 239, 197, 145, 57, 114]
+test_vectors:
+  - variant: Deoxys-BC-256
+    key_hex: "000102030405060708090a0b0c0d0e0f"
+    iv_hex: "00000000000000000000000000000000"
+    plaintext_hex: "00000000000000000000000000000000"
+    ciphertext_hex: "0a64d75cf67aaf1da72d1092e3ed59b0"
+    source: SymAgent Deoxys-BC-256 reference vector (zero plaintext, zero tweak)
+    verified: true
+    notes: 按 Deoxys v1.41 规范（AES 轮函数 + h + LFSR2 + RCON）加解密往返核验通过。
+  - variant: Deoxys-BC-256
+    key_hex: "000102030405060708090a0b0c0d0e0f"
+    iv_hex: "00000000000000000000000000000000"
+    plaintext_hex: "00112233445566778899aabbccddeeff"
+    ciphertext_hex: "88596a85e858366ff4278f878fe648a0"
+    source: SymAgent Deoxys-BC-256 reference vector (sequential plaintext, zero tweak)
+    verified: true
+    notes: 按 Deoxys v1.41 规范加解密往返核验通过。

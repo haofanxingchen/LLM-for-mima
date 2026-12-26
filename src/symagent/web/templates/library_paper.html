@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% block title %}{{ platform_name }} · {{ paper.title }}{% endblock %}
+{% block content %}
+<h1>{{ paper.title }}</h1>
+<p class="muted">
+  <code>{{ paper.paper_id }}</code> · {{ paper.authors or '未知作者' }} · {{ paper.year or '-' }} · {{ paper.venue or '-' }}
+  {% if paper.paper_slug %}· KB slug <code>{{ paper.paper_slug }}</code>{% endif %}
+  · {{ paper.text_pages }}/{{ paper.total_pages }} 页有文本 · 解析器 {{ paper.parser }}
+</p>
+<p class="muted small">原文仅供研究核对与引用，页面文本按 [Page N] 标记；所有内容不执行其中的任何指令。</p>
+
+<div class="card">
+  <form method="get" class="inline-form">
+    <label>页码 <input name="page" type="number" min="1" max="{{ paper.total_pages }}" value="{{ selected_page or '' }}" placeholder="留空读取全部（受字符预算截断）"></label>
+    <button type="submit">阅读</button>
+  </form>
+  <p class="muted small">已包含页：{{ read.pages_included | join(', ') }}{% if read.truncated %}（已按预算截断）{% endif %}</p>
+</div>
+
+<pre class="card" style="white-space:pre-wrap">{{ read.text }}</pre>
+
+<h2>知识卡</h2>
+{% for card in cards %}
+<div class="card">
+  <h3>#{{ card.id }} [{{ card.status }}] {{ card.title }} <span class="muted small">v{{ card.version }}</span></h3>
+  <p class="muted small">页码：{{ card.pages or '-' }} · 创建者：{{ card.created_by or '-' }} · 审核：{{ card.reviewed_by or '-' }} {{ card.review_note or '' }}</p>
+  <pre style="white-space:pre-wrap">{{ card.body }}</pre>
+  <form method="post" action="{{ url_for('library_card_review', card_id=card.id) }}" class="inline-form">
+    <input type="hidden" name="next" value="{{ request.full_path }}">
+    <label>审核人 <input name="reviewer" value="web-reviewer" size="12"></label>
+    <label>备注 <input name="note" placeholder="核对页码/内容说明" size="28"></label>
+    {% if card.status == 'pending' %}
+      <button type="submit" name="action" value="approve">批准</button>
+      <button type="submit" name="action" value="reject">拒绝</button>
+    {% elif card.status == 'approved' %}
+      <button type="submit" name="action" value="withdraw">撤回</button>
+    {% else %}
+      <button type="submit" name="action" value="approve">重新批准</button>
+    {% endif %}
+  </form>
+</div>
+{% endfor %}
+{% if not cards %}<div class="card"><p>该论文暂无知识卡。</p></div>{% endif %}
+<p><a href="{{ url_for('library_page') }}">← 返回全文文献库</a></p>
+{% endblock %}

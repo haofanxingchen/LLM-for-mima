@@ -230,19 +230,7 @@ def build(conn: sqlite3.Connection) -> Dict[str, Any]:
         r for r in implemented
         if str(r.get("method")) not in ("vector-verify", "component-check")
     ]
-    structural_caps = [
-        r for r in analysis_caps
-        if str(r.get("method")) != "sample"
-        and not str(r.get("status", "")).endswith("empirical")
-    ]
-    empirical_caps = [
-        r for r in analysis_caps
-        if str(r.get("method")) == "sample"
-        and str(r.get("status", "")).endswith("empirical")
-    ]
     analysis_ciphers = sorted({str(r["cipher"]) for r in analysis_caps})
-    structural_analysis_ciphers = sorted({str(r["cipher"]) for r in structural_caps})
-    empirical_analysis_ciphers = sorted({str(r["cipher"]) for r in empirical_caps})
     analysis_methods = sorted({str(r["method"]) for r in analysis_caps})
 
     papers_total = query_one(conn, "SELECT COUNT(*) n FROM papers")["n"]
@@ -273,8 +261,6 @@ def build(conn: sqlite3.Connection) -> Dict[str, Any]:
         "executable_ciphers": len(executable_ciphers),
         "executable_methods": executable_methods,
         "analysis_ciphers": len(analysis_ciphers),
-        "structural_analysis_ciphers": len(structural_analysis_ciphers),
-        "empirical_analysis_ciphers": len(empirical_analysis_ciphers),
         "analysis_methods": analysis_methods,
     }
     return {
@@ -332,8 +318,7 @@ def to_markdown(report: Dict[str, Any]) -> str:
         f"distinguisher_rounds={atk['fields']['distinguisher_relevant_filled']}/{atk['fields']['distinguisher_expected']}，"
         f"balanced_bits={atk['fields']['balanced_relevant_filled']}/{atk['fields']['balanced_expected']}，"
         f"access_model={atk['fields']['with_access_model']}。",
-        f"- 代码模板：{s['templates']} 条；分析类可执行覆盖 {s['analysis_ciphers']} 个算法"
-        f"（结构模型 {s.get('structural_analysis_ciphers', 0)} + 经验采样 {s.get('empirical_analysis_ciphers', 0)}） / "
+        f"- 代码模板：{s['templates']} 条；分析类可执行覆盖 {s['analysis_ciphers']} 个算法 / "
         f"{len(s['analysis_methods'])} 类方法（{', '.join(s['analysis_methods'])}）；"
         f"参考实现/组件校验覆盖 {s['executable_ciphers']} 个算法。",
         "",
@@ -347,7 +332,7 @@ def to_markdown(report: Dict[str, Any]) -> str:
         f"| 一：文献与方法论 | 论文/综述/教材；A–K 十一类 | {lit['papers_total']} 篇；A–K 均有条目；方法卡 {s['method_cards']} 张 | 可用（I/J 文献待补） |",
         f"| 二：算法与组件参数 | 43 算法；轮函数/密钥编排/常数/线性层/测试向量 | {s['ciphers']} 档案；完整 {s['spec_complete']}；测试向量 {s['vectors']} 组 | 完整 |",
         f"| 三：最佳攻击记录 | 区分器/密钥恢复/Hash 三类；Time/Data/Memory/模型/出处 | {s['attacks']} 条；字段覆盖见 §3 | 部分 |",
-        f"| 四：自动化建模与代码 | MILP/SAT/SMT/CP；Hash 模差分；MITM；可执行 | {s['templates']} 模板；分析类 {s['analysis_ciphers']} 算法（结构 {s.get('structural_analysis_ciphers', 0)} + 经验 {s.get('empirical_analysis_ciphers', 0)}） | 部分 |",
+        f"| 四：自动化建模与代码 | MILP/SAT/SMT/CP；Hash 模差分；MITM；可执行 | {s['templates']} 模板；分析类 {s['analysis_ciphers']} 算法可执行 | 部分 |",
         "",
         "## 2. 子库一：文献与方法论 A–K",
         "",

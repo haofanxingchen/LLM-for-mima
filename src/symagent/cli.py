@@ -6,7 +6,8 @@ import sys
 from pathlib import Path
 from typing import Any, Dict, Optional
 
-from . import ablation, attack, autonomy, campaign, capabilities, components, contracts, coverage, db_audit, discovery, distinguisher, evals, evidence, explore, frontier, game, graph, health, kb, kb_extract, kb_report, literature, literature_auto, memory, novelty, plans, platform_audit, review, scorecard, teacher_audit, usage
+from . import ablation, async_compute, attack, autonomy, campaign, capabilities, components, contracts, copilot, coverage, db_audit, discovery, distinguisher, distill, evals, evidence, explore, frontier, game, graph, health, kb, kb_extract, kb_report, library, literature, literature_auto, living_memory, memory, novelty, plans, platform_audit, review, roles, scorecard, teacher_audit, team, usage
+from . import skills as skills_lib
 from .analysis.registry import methods, run_search
 from .ciphers import create_cipher, supported
 from .config import DB_PATH, ROOT, load_config
@@ -398,7 +399,6 @@ def cmd_hull(args: argparse.Namespace) -> int:
             workers=args.workers,
             same_weight=args.same_weight,
             endpoint_attempts=args.endpoint_attempts,
-            engine=getattr(args, "engine", "cpsat"),
         )
         print(json.dumps(
             {"id": exp["id"], "slug": exp["slug"], "status": exp["status"],
@@ -408,34 +408,6 @@ def cmd_hull(args: argparse.Namespace) -> int:
         ))
         return 0 if exp.get("status") == "completed" else 2
     if args.method == "linear":
-        if getattr(args, "engine", "cpsat") == "trail-graph":
-            if cipher not in ("present", "gift"):
-                print("trail-graph 线性 hull 目前只支持 PRESENT / GIFT-64")
-                return 1
-            from .analysis import trail_graph
-
-            result = trail_graph.analyze(
-                cipher, args.rounds,
-                max_trails=args.max_trails,
-                timeout=args.timeout,
-                workers=args.workers,
-                same_weight=args.same_weight,
-            )
-            if not result.get("ok"):
-                print(result)
-                return 2
-            print(
-                f"{cipher.upper()} {args.rounds} 轮 trail-graph linear: "
-                f"best=2^{result['best_correlation_log2']} "
-                f"sum_sq=2^{result['log2_sum_squares']} gap={result['gap_sq_vs_best']} "
-                f"trails={result['trail_count']} nodes={result['graph']['node_count']} "
-                f"edges={result['graph']['edge_count']} "
-                f"dominant_cluster={result['dominant_cluster_share']}"
-            )
-            print(f"input={result['input_mask']} output={result['output_mask']}")
-            if args.json:
-                print(json.dumps(result, ensure_ascii=False, indent=2))
-            return 0
         if cipher == "present":
             from .analysis import present_linear_hull as hull_mod
         elif cipher == "gift":
@@ -781,13 +753,6 @@ def cmd_plan_add(args: argparse.Namespace) -> int:
         print(f"invalid plan spec: {exc}")
         return 2
     print(json.dumps(row, ensure_ascii=False, indent=2))
-    return 0
-
-
-def cmd_plan_from_gaps(args: argparse.Namespace) -> int:
-    conn = _conn()
-    created = plans.create_gap_plans(conn, limit=args.limit)
-    print(json.dumps({"created": len(created), "plans": created}, ensure_ascii=False, indent=2))
     return 0
 
 
@@ -1262,11 +1227,6 @@ def cmd_graph(args: argparse.Namespace) -> int:
         Path(args.out).parent.mkdir(parents=True, exist_ok=True)
         Path(args.out).write_text(graph.graph_markdown(report), encoding="utf-8")
         print(f"wrote {args.out}")
-    if getattr(args, "json_out", None):
-        out_path = Path(args.json_out)
-        out_path.parent.mkdir(parents=True, exist_ok=True)
-        out_path.write_text(json.dumps(report, ensure_ascii=False, indent=2), encoding="utf-8")
-        print(f"wrote {args.json_out}")
     if args.json:
         print(json.dumps(report, ensure_ascii=False, indent=2))
     else:
@@ -1805,276 +1765,29 @@ def _print_search(result: Dict[str, Any]) -> None:
     print(f"活跃 S 盒: {result.get('active_sboxes')}  {metric}: {_log2(value)}")
     print(f"输入{'掩码' if is_linear else '差分'}: {result.get('input_diff')}")
     print(f"输出{'掩码' if is_linear else '差分'}: {result.get('output_diff')}")
-    if result.get("recovered_key_hex"):
-        print(f"恢复主密钥: {result.get('recovered_key_hex')}")
-        print(f"恢复末轮密钥: {result.get('last_round_key_hex')}")
-        print(f"数据: {result.get('data')}  时间模型: 2^({result.get('time_log2')})")
-    if result.get("balanced_bytes_count") is not None:
-        print(f"平衡字节: {result.get('balanced_bytes_count')}/16  mask={result.get('balanced_byte_mask')}")
     if result.get("verification"):
         print(f"独立复核: {result['verification']}")
     if result.get("message"):
         print(f"消息: {result['message']}")
     for entry in result.get("trail", []):
-        round_no = entry.get("round", entry.get("cycle", entry.get("step", "?")))
         if "dx_in" in entry:
             print(
-                f"  round {round_no}: in=({entry.get('dx_in')},{entry.get('dy_in')}) "
+                f"  round {entry['round']}: in=({entry.get('dx_in')},{entry.get('dy_in')}) "
                 f"out=({entry.get('dx_out')},{entry.get('dy_out')}) log2p={entry.get('probability_log2')}"
             )
             continue
         if "active" in entry and "columns" in entry:
             print(
-                f"  round {round_no}: active={entry.get('active')} "
+                f"  round {entry['round']}: active={entry.get('active')} "
                 f"sboxes={entry.get('active_sboxes')} columns={entry.get('columns')}"
             )
             continue
-        active = entry.get("active_sboxes", entry.get("active_gates"))
+        active = entry.get("active_sboxes")
         if active is None:
             active = sum(1 for s in entry.get("sboxes", []) if s.get("din") or s.get("u"))
-        source = entry.get("input_mask", entry.get("input_diff", entry.get("in")))
-        after = entry.get("after_linear", entry.get("after_p", entry.get("after_perm",
-                 entry.get("state", entry.get("out")))))
-        print(f"  round {round_no}: in={source} out={after} active={active}")
-
-
-def cmd_aes_attack(args: argparse.Namespace) -> int:
-    from .analysis import (aes_blackbox_campaign, aes_fault, aes_integral,
-                           aes_method_transfer, aes_retracing_boomerang)
-
-    mode = getattr(args, "mode", "attack") or "attack"
-    variant = getattr(args, "variant", "AES-128") or "AES-128"
-    rounds_arg = getattr(args, "rounds", None)
-    rounds = (10 if mode in ("fault", "campaign", "transfer")
-              else 5 if mode == "retracing"
-              else 3 if mode == "distinguish" else 4) if rounds_arg is None else int(rounds_arg)
-    if mode == "retracing":
-        if variant.upper().replace("_", "-") not in ("AES-128", "AES128"):
-            print("AES retracing-boomerang attack currently targets AES-128 only")
-            return 2
-        try:
-            if args.record:
-                conn = _conn()
-                exp = pipeline.run_aes_retracing_boomerang_experiment(
-                    conn, rounds=rounds, seed=args.seed,
-                    max_base_pairs=int(getattr(args, "max_base_pairs", 512) or 512),
-                    max_friend_pairs=int(getattr(args, "max_friend_pairs", 256) or 256),
-                    key_hex=args.key,
-                )
-                result = exp.get("best_result") or {}
-                if args.json:
-                    print(json.dumps({"experiment": {
-                        "id": exp.get("id"), "slug": exp.get("slug"), "status": exp.get("status"),
-                        "report_path": exp.get("report_path"),
-                        "benchmark_comparison": exp.get("benchmark_comparison"),
-                    }, "result": result}, ensure_ascii=False, indent=2))
-                else:
-                    print(f"实验 #{exp.get('id')} {exp.get('slug')} 状态={exp.get('status')}")
-                    print(f"报告: {exp.get('report_path')}")
-                    print(aes_retracing_boomerang.to_markdown(result))
-                return 0 if result.get("verified") else 2
-            result = aes_retracing_boomerang.retracing_boomerang_attack(
-                rounds=rounds, key_hex=args.key, seed=args.seed,
-                max_base_pairs=int(getattr(args, "max_base_pairs", 512) or 512),
-                max_friend_pairs=int(getattr(args, "max_friend_pairs", 256) or 256),
-            )
-            result["verification"] = aes_retracing_boomerang.verify_attack(result, expected_key_hex=args.key)
-        except Exception as exc:
-            print(f"AES retracing-boomerang attack failed: {exc}")
-            return 2
-        if args.json:
-            print(json.dumps(result, ensure_ascii=False, indent=2))
-        else:
-            print(aes_retracing_boomerang.to_markdown(result))
-        return 0 if result.get("verified") else 2
-    if mode == "transfer":
-        if variant.upper().replace("_", "-") not in ("AES-128", "AES128"):
-            print("AES method-transfer lab currently targets AES-128 only")
-            return 2
-        kwargs = {
-            "rounds": rounds,
-            "seed": args.seed,
-            "cube_dim8": int(getattr(args, "cube_dim8", 4) or 4),
-            "cube_dim12": int(getattr(args, "cube_dim12", 1) or 1),
-            "yoyo_trials": int(getattr(args, "yoyo_trials", 12) or 12),
-            "subspace_samples": int(getattr(args, "subspace_samples", 64) or 64),
-            "sat_timeout": float(getattr(args, "sat_timeout", 8.0) or 8.0),
-        }
-        try:
-            if args.record:
-                conn = _conn()
-                exp = pipeline.run_aes_method_transfer_experiment(
-                    conn, **kwargs,
-                )
-                result = exp.get("best_result") or {}
-                if args.json:
-                    print(json.dumps({"experiment": {
-                        "id": exp.get("id"), "slug": exp.get("slug"), "status": exp.get("status"),
-                        "report_path": exp.get("report_path"),
-                        "benchmark_comparison": exp.get("benchmark_comparison"),
-                    }, "result": result}, ensure_ascii=False, indent=2))
-                else:
-                    print(f"实验 #{exp.get('id')} {exp.get('slug')} 状态={exp.get('status')}")
-                    print(f"报告: {exp.get('report_path')}")
-                    print(aes_method_transfer.to_markdown(result))
-                return 0 if result.get("verified") else 2
-            result = aes_method_transfer.run_transfer_lab(**kwargs)
-        except Exception as exc:
-            print(f"AES method-transfer lab failed: {exc}")
-            return 2
-        if args.json:
-            print(json.dumps(result, ensure_ascii=False, indent=2))
-        else:
-            print(aes_method_transfer.to_markdown(result))
-        return 0 if result.get("verified") else 2
-    if mode == "campaign":
-        if variant.upper().replace("_", "-") not in ("AES-128", "AES128"):
-            print("AES black-box campaign currently targets AES-128 only")
-            return 2
-        try:
-            if args.record:
-                conn = _conn()
-                exp = pipeline.run_aes_blackbox_campaign_experiment(
-                    conn, rounds=rounds, seed=args.seed,
-                    active_timeout=float(getattr(args, "active_timeout", 3.0) or 3.0),
-                    active_workers=2,
-                    integral_trials=max(1, int(getattr(args, "trials", 2) or 2)),
-                    local_inversion_trials=max(1, int(getattr(args, "local_inversion_trials", 30) or 30)),
-                )
-                result = exp.get("best_result") or {}
-                if args.json:
-                    print(json.dumps({"experiment": {
-                        "id": exp.get("id"), "slug": exp.get("slug"), "status": exp.get("status"),
-                        "report_path": exp.get("report_path"),
-                        "benchmark_comparison": exp.get("benchmark_comparison"),
-                    }, "result": result}, ensure_ascii=False, indent=2))
-                else:
-                    print(f"实验 #{exp.get('id')} {exp.get('slug')} 状态={exp.get('status')}")
-                    print(f"报告: {exp.get('report_path')}")
-                    print(aes_blackbox_campaign.to_markdown(result))
-                return 0 if result.get("verified") else 2
-            result = aes_blackbox_campaign.run_campaign(
-                rounds=rounds, seed=args.seed,
-                active_timeout=float(getattr(args, "active_timeout", 3.0) or 3.0),
-                active_workers=2,
-                integral_trials=max(1, int(getattr(args, "trials", 2) or 2)),
-                local_inversion_trials=max(1, int(getattr(args, "local_inversion_trials", 30) or 30)),
-            )
-        except Exception as exc:
-            print(f"AES black-box campaign failed: {exc}")
-            return 2
-        if args.json:
-            print(json.dumps(result, ensure_ascii=False, indent=2))
-        else:
-            print(aes_blackbox_campaign.to_markdown(result))
-        return 0 if result.get("verified") else 2
-    if mode == "plan":
-        result = aes_integral.plan(rounds, variant=variant)
-        if args.json:
-            print(json.dumps(result, ensure_ascii=False, indent=2))
-        else:
-            print(f"AES plan: variant={variant} rounds={rounds} status={result.get('status')}")
-            print(result.get("model_boundary"))
-            for item in result.get("literature_best_known") or []:
-                print(f"- [{item.get('variant', variant)}] {item.get('name')}: "
-                      f"data=2^({item.get('data_log2')}) time=2^({item.get('time_log2')}) "
-                      f"mem=2^({item.get('memory_log2')}) source={item.get('source')}")
-                if item.get("boundary"):
-                    print(f"  boundary: {item.get('boundary')}")
-        return 0
-    if mode == "distinguish":
-        try:
-            result = aes_integral.distinguish(
-                rounds, trials=args.trials, active_byte=args.active_byte,
-                seed=args.seed, key_hex=args.key,
-                full_rounds=not bool(args.no_final_mixcolumns),
-                variant=variant,
-            )
-        except Exception as exc:
-            print(f"AES integral distinguisher failed: {exc}")
-            return 2
-        if args.json:
-            print(json.dumps(result, ensure_ascii=False, indent=2))
-        else:
-            print(f"AES integral distinguisher: rounds={result['rounds']} status={result['status']} "
-                  f"balanced={result['balanced_bytes_count']}/16 mask={result['balanced_byte_mask']}")
-            print(result.get("model_boundary"))
-        return 0 if result.get("verified") or result.get("status") == "partial_balance" else 2
-    if variant not in ("AES-128", "AES128", "aes-128"):
-        print("AES Square/fault key recovery currently supports AES-128 only; use --mode distinguish for AES-192/256")
-        return 2
-    if mode == "fault":
-        faults_per_byte = int(getattr(args, "faults_per_byte", 5) or 5)
-        if args.record:
-            conn = _conn()
-            try:
-                exp = pipeline.run_aes_fault_experiment(
-                    conn, rounds=rounds, faults_per_byte=faults_per_byte,
-                    seed=args.seed, key_hex=args.key,
-                )
-            except Exception as exc:
-                print(f"AES fault attack failed: {exc}")
-                return 2
-            result = exp.get("best_result") or {}
-            if args.json:
-                print(json.dumps({"experiment": {
-                    "id": exp.get("id"), "slug": exp.get("slug"), "status": exp.get("status"),
-                    "report_path": exp.get("report_path"),
-                    "benchmark_comparison": exp.get("benchmark_comparison"),
-                }, "result": result}, ensure_ascii=False, indent=2))
-            else:
-                print(f"实验 #{exp.get('id')} {exp.get('slug')} 状态={exp.get('status')}")
-                print(f"报告: {exp.get('report_path')}")
-                print(aes_fault.to_markdown(result))
-            return 0 if result.get("verified") else 2
-        try:
-            result = aes_fault.fault_attack(
-                rounds=rounds, faults_per_byte=faults_per_byte,
-                key_hex=args.key, seed=args.seed,
-            )
-        except Exception as exc:
-            print(f"AES fault attack failed: {exc}")
-            return 2
-        if args.json:
-            print(json.dumps(result, ensure_ascii=False, indent=2))
-        else:
-            print(aes_fault.to_markdown(result))
-        return 0 if result.get("verified") else 2
-    if args.record:
-        conn = _conn()
-        try:
-            exp = pipeline.run_aes_attack_experiment(
-                conn, rounds=rounds, sets=args.sets,
-                active_byte=args.active_byte, seed=args.seed, key_hex=args.key,
-            )
-        except Exception as exc:
-            print(f"AES attack failed: {exc}")
-            return 2
-        result = exp.get("best_result") or {}
-        if args.json:
-            print(json.dumps({"experiment": {
-                "id": exp.get("id"), "slug": exp.get("slug"), "status": exp.get("status"),
-                "report_path": exp.get("report_path"),
-                "benchmark_comparison": exp.get("benchmark_comparison"),
-            }, "result": result}, ensure_ascii=False, indent=2))
-        else:
-            print(f"实验 #{exp.get('id')} {exp.get('slug')} 状态={exp.get('status')}")
-            print(f"报告: {exp.get('report_path')}")
-            print(aes_integral.to_markdown(result))
-        return 0 if result.get("verified") else 2
-    try:
-        result = aes_integral.square_attack(
-            rounds, sets=args.sets, active_byte=args.active_byte,
-            key_hex=args.key, seed=args.seed,
-        )
-    except Exception as exc:
-        print(f"AES attack failed: {exc}")
-        return 2
-    if args.json:
-        print(json.dumps(result, ensure_ascii=False, indent=2))
-    else:
-        print(aes_integral.to_markdown(result))
-    return 0 if result.get("verified") else 2
+        source = entry.get("input_mask", entry.get("input_diff"))
+        after = entry.get("after_linear", entry.get("after_p", entry.get("after_perm")))
+        print(f"  round {entry['round']}: in={source} out={after} active={active}")
 
 
 def cmd_integral_eval(args: argparse.Namespace) -> int:
@@ -2178,36 +1891,6 @@ def cmd_key_recovery_plan(args: argparse.Namespace) -> int:
     return 0
 
 
-def cmd_empirical_diff(args: argparse.Namespace) -> int:
-    from .analysis import empirical
-
-    try:
-        input_diff = int(str(args.input_diff), 16)
-        target = bytes.fromhex(args.target) if args.target else None
-        result = empirical.sample(
-            args.cipher, variant=args.variant,
-            input_diff=input_diff, samples=args.samples,
-            target=target, seed=args.seed,
-        ).as_dict()
-    except Exception as exc:
-        print(f"empirical diff failed: {exc}")
-        return 2
-    if args.json:
-        print(json.dumps(result, ensure_ascii=False, indent=2))
-    else:
-        print(f"算法: {result['cipher']}  样本: {result['samples']}  "
-              f"输出位数: {result['output_bits']}")
-        print(f"输入差: {result['input_diff']}")
-        if result["target_diff"]:
-            print(f"目标差: {result['target_diff']}  命中: {result['target_hits']}  "
-                  f"概率: {result['probability']}")
-        print("高频输出差:")
-        for item in result["top_differences"]:
-            print(f"  {item['diff']}  x{item['count']}")
-        print(result.get("message") or "")
-    return 0
-
-
 def cmd_hash_diff(args: argparse.Namespace) -> int:
     from .analysis import hash_diff
 
@@ -2252,23 +1935,8 @@ def cmd_hash_modify(args: argparse.Namespace) -> int:
                 raise ValueError("SHA-1 requires --target-a")
             result = hash_diff.modify_sha1_word(block, args.step, int(args.target_a, 16))
             actual = result["actual_a"]
-        elif args.algorithm == "sha256":
-            if args.target_e is None:
-                raise ValueError("SHA-256 requires --target-e")
-            result = hash_diff.modify_sha256_word(block, args.step, int(args.target_e, 16))
-            actual = result["actual_e"]
-        elif args.algorithm == "sha512":
-            if args.target_e is None:
-                raise ValueError("SHA-512 requires --target-e")
-            result = hash_diff.modify_sha512_word(block, args.step, int(args.target_e, 16))
-            actual = result["actual_e"]
-        elif args.algorithm == "sm3":
-            if args.target_tt1 is None:
-                raise ValueError("SM3 requires --target-tt1")
-            result = hash_diff.modify_sm3_word(block, args.step, int(args.target_tt1, 16))
-            actual = result["actual_tt1"]
         else:
-            raise ValueError("hash-modify currently supports md5, sha1, sha256, sha512 and sm3")
+            raise ValueError("hash-modify currently supports md5 and sha1")
     except Exception as exc:
         print(f"hash modify failed: {exc}")
         return 2
@@ -2357,9 +2025,7 @@ def cmd_search(args: argparse.Namespace) -> int:
     _print_search(result)
     if args.json:
         print(json.dumps(result, ensure_ascii=False, indent=2))
-    return 0 if result.get("status") in (
-        "optimal", "feasible", "heuristic", "recovered", "balanced",
-    ) else 2
+    return 0 if result.get("status") in ("optimal", "feasible", "heuristic") else 2
 
 
 def cmd_compare(args: argparse.Namespace) -> int:
@@ -2565,249 +2231,12 @@ def cmd_review(args: argparse.Namespace) -> int:
     conn = _conn()
     try:
         result = review.review_experiment(conn, args.ident, timeout=args.timeout,
-                                          budget_tokens=args.max_tokens,
-                                          offline=bool(getattr(args, "offline", False)))
+                                          budget_tokens=args.max_tokens)
     except ValueError as exc:
         print(str(exc))
         return 2
     print(json.dumps(result, ensure_ascii=False, indent=2))
     return 0 if result.get("ok") else 2
-
-
-def cmd_bct_analyze(args: argparse.Namespace) -> int:
-    from .analysis import bct_boomerang
-
-    if args.mode == "sboxes":
-        names = [s.strip() for s in args.sboxes.split(",") if s.strip()] if args.sboxes else None
-        result = bct_boomerang.benchmark_known_sboxes(names)
-    else:
-        result = bct_boomerang.reproduce_present_bct_paper(
-            samples_1r=args.samples_1r,
-            samples_3r=args.samples_3r,
-            seed=args.seed,
-        )
-    print(json.dumps(result, ensure_ascii=False, indent=2))
-    ok = result.get("verified") if "verified" in result else result.get("all_invariants_ok")
-    return 0 if ok else 2
-
-
-def cmd_paper_repro(args: argparse.Namespace) -> int:
-    from .analysis import paper_reproductions
-
-    if args.list:
-        print(json.dumps({"papers": paper_reproductions.list_reproductions()}, ensure_ascii=False, indent=2))
-        return 0
-    if args.all:
-        res = paper_reproductions.run_all_reproductions()
-        print(json.dumps(res, ensure_ascii=False, indent=2))
-        return 0 if res.get("all_verified") else 2
-    if not args.paper:
-        print("Specify --paper <slug>, --all, or --list")
-        return 2
-    try:
-        res = paper_reproductions.run_reproduction(args.paper)
-    except ValueError as exc:
-        print(str(exc))
-        return 2
-    print(json.dumps(res, ensure_ascii=False, indent=2))
-    return 0 if res.get("verified") else 2
-
-
-def cmd_aes_10r_frontier(args: argparse.Namespace) -> int:
-    from .analysis import aes_10r_frontier
-
-    key = bytes.fromhex(args.key) if args.key else None
-    if args.mode == "dfa2":
-        res = aes_10r_frontier.piret_quisquater_r8_dfa(key, num_faults=args.faults, seed=args.seed)
-    elif args.mode == "biclique":
-        res = aes_10r_frontier.biclique_10r_subspace_verification(key, seed=args.seed)
-    else:
-        res = {
-            "dfa2": aes_10r_frontier.piret_quisquater_r8_dfa(key, num_faults=args.faults, seed=args.seed),
-            "biclique": aes_10r_frontier.biclique_10r_subspace_verification(key, seed=args.seed),
-        }
-        res["verified"] = bool(res["dfa2"]["verified"] and res["biclique"]["verified"])
-    print(json.dumps(res, ensure_ascii=False, indent=2))
-    return 0 if res.get("verified") else 2
-
-
-def cmd_aes_8to10r_feasible(args: argparse.Namespace) -> int:
-    from .analysis import aes_8to10r_feasible
-
-    key = bytes.fromhex(args.key) if args.key else None
-    if args.mode == "dfa1":
-        res = aes_8to10r_feasible.dfa_10r_aes128_single_fault(key, seed=args.seed)
-    elif args.mode == "cache":
-        res = aes_8to10r_feasible.cache_timing_10r_aes128_attack(key, seed=args.seed)
-    elif args.mode == "cpa":
-        res = aes_8to10r_feasible.cpa_power_10r_aes128_attack(key, seed=args.seed)
-    elif args.mode == "rebound8":
-        res = aes_8to10r_feasible.rebound_8r_aes128_known_key_inbound(seed=args.seed)
-    else:
-        r_d1 = aes_8to10r_feasible.dfa_10r_aes128_single_fault(key, seed=args.seed)
-        r_ca = aes_8to10r_feasible.cache_timing_10r_aes128_attack(key, seed=args.seed)
-        r_cp = aes_8to10r_feasible.cpa_power_10r_aes128_attack(key, seed=args.seed)
-        r_rb = aes_8to10r_feasible.rebound_8r_aes128_known_key_inbound(seed=args.seed)
-        res = {
-            "dfa1_10r": r_d1,
-            "cache_10r": r_ca,
-            "cpa_10r": r_cp,
-            "rebound_8r": r_rb,
-            "verified": bool(
-                r_d1.get("verified")
-                and r_ca.get("verified")
-                and r_cp.get("verified")
-                and r_rb.get("verified")
-            ),
-        }
-    print(json.dumps(res, ensure_ascii=False, indent=2))
-    return 0 if res.get("verified") else 2
-
-
-def cmd_aes_blackbox_frontier(args: argparse.Namespace) -> int:
-    from .analysis import (
-        aes_7r_diff_enum,
-        aes_blackbox_6r,
-        aes_blackbox_exchange,
-        aes_blackbox_frontier,
-        aes_blackbox_id,
-        aes_blackbox_mitm,
-        aes_division_property,
-    )
-
-    if args.mode == "optimal10":
-        res = aes_blackbox_frontier.prove_10r_wide_trail_optimal(timeout=args.timeout)
-    elif args.mode == "yoyo5":
-        res = aes_blackbox_frontier.blackbox_5r_aes_yoyo_distinguisher(trials=args.trials, seed=args.seed)
-    elif args.mode == "sr5":
-        res = aes_blackbox_frontier.blackbox_5r_small_scale_aes_integral_attack(seed=args.seed)
-    elif args.mode == "sr6":
-        res = aes_blackbox_6r.blackbox_6r_small_scale_aes_partial_sums_attack(
-            max_sets=args.max_sets, seed=args.seed
-        )
-    elif args.mode == "mixture":
-        res = aes_blackbox_6r.blackbox_mixture_differential_distinguisher(
-            aes_trials=64, sr_pairs=130000, seed=args.seed
-        )
-    elif args.mode == "mult8":
-        res = aes_blackbox_6r.blackbox_5r_multiple_of_8_distinguisher(
-            num_cosets=4, seed=args.seed
-        )
-    elif args.mode == "id-barrier":
-        res = {
-            "cpsat_barrier": aes_blackbox_id.prove_aes128_impossible_differential_barrier(timeout=args.timeout),
-            "empirical_4r": aes_blackbox_id.verify_4r_impossible_differential_empirical(seed=args.seed),
-        }
-        res["verified"] = bool(res["cpsat_barrier"]["verified"] and res["empirical_4r"]["verified"])
-    elif args.mode == "id5":
-        res = aes_blackbox_id.blackbox_5r_small_scale_aes_impossible_diff_attack(seed=args.seed)
-    elif args.mode == "mitm":
-        res = {
-            "aes128_3r_param": aes_blackbox_mitm.verify_aes128_3r_ds_mitm_parameterization(seed=args.seed),
-            "sr4_16cp_attack": aes_blackbox_mitm.blackbox_4r_sr_ds_mitm_16cp_attack(seed=args.seed),
-        }
-        res["verified"] = bool(res["aes128_3r_param"]["verified"] and res["sr4_16cp_attack"]["verified"])
-    elif args.mode == "divprop":
-        res = aes_division_property.prove_aes128_division_property_integral_barrier(timeout=args.timeout)
-    elif args.mode == "exchange":
-        res = aes_blackbox_exchange.blackbox_exchange_attack_verification(aes_trials=64, sr_cosets=4, seed=args.seed)
-    elif args.mode == "retracing-bench":
-        res = aes_blackbox_exchange.benchmark_5r_aes128_retracing_boomerang(
-            num_keys=args.bench_keys, max_attempts_per_key=3, seed=args.seed
-        )
-    elif args.mode == "diff-enum":
-        res = aes_7r_diff_enum.verify_aes128_7r_differential_enumeration_compression(trials=256, seed=args.seed)
-    else:
-        r_opt = aes_blackbox_frontier.prove_10r_wide_trail_optimal(timeout=args.timeout)
-        r_yoyo = aes_blackbox_frontier.blackbox_5r_aes_yoyo_distinguisher(trials=args.trials, seed=args.seed)
-        r_sr5 = aes_blackbox_frontier.blackbox_5r_small_scale_aes_integral_attack(seed=args.seed)
-        r_sr6 = aes_blackbox_6r.blackbox_6r_small_scale_aes_partial_sums_attack(
-            max_sets=args.max_sets, seed=args.seed
-        )
-        r_mix = aes_blackbox_6r.blackbox_mixture_differential_distinguisher(
-            aes_trials=64, sr_pairs=130000, seed=args.seed
-        )
-        r_m8 = aes_blackbox_6r.blackbox_5r_multiple_of_8_distinguisher(
-            num_cosets=4, seed=args.seed
-        )
-        r_idb = aes_blackbox_id.prove_aes128_impossible_differential_barrier(timeout=args.timeout)
-        r_id5 = aes_blackbox_id.blackbox_5r_small_scale_aes_impossible_diff_attack(seed=args.seed)
-        r_m_p = aes_blackbox_mitm.verify_aes128_3r_ds_mitm_parameterization(seed=args.seed)
-        r_m_4 = aes_blackbox_mitm.blackbox_4r_sr_ds_mitm_16cp_attack(seed=args.seed)
-        r_dp = aes_division_property.prove_aes128_division_property_integral_barrier(timeout=args.timeout)
-        r_ex = aes_blackbox_exchange.blackbox_exchange_attack_verification(aes_trials=64, sr_cosets=4, seed=args.seed)
-        r_de = aes_7r_diff_enum.verify_aes128_7r_differential_enumeration_compression(trials=256, seed=args.seed)
-        res = {
-            "optimal10": r_opt,
-            "yoyo5": r_yoyo,
-            "sr5": r_sr5,
-            "sr6": r_sr6,
-            "mixture": r_mix,
-            "mult8": r_m8,
-            "id_barrier": r_idb,
-            "id5": r_id5,
-            "mitm_aes128_3r": r_m_p,
-            "mitm_sr4_16cp": r_m_4,
-            "divprop": r_dp,
-            "exchange": r_ex,
-            "diff_enum_7r": r_de,
-            "verified": bool(
-                r_opt.get("verified")
-                and r_yoyo.get("verified")
-                and r_sr5.get("verified")
-                and r_sr6.get("verified")
-                and r_mix.get("verified")
-                and r_m8.get("verified")
-                and r_idb.get("verified")
-                and r_id5.get("verified")
-                and r_m_p.get("verified")
-                and r_m_4.get("verified")
-                and r_dp.get("verified")
-                and r_ex.get("verified")
-                and r_de.get("verified")
-            ),
-        }
-    print(json.dumps(res, ensure_ascii=False, indent=2))
-    return 0 if res.get("verified") else 2
-
-
-def cmd_aes_ablation(args: argparse.Namespace) -> int:
-    from .analysis import aes_10r_ablation
-
-    res = aes_10r_ablation.run_all_10r_ablations(seed=args.seed)
-    print(json.dumps(res, ensure_ascii=False, indent=2))
-    return 0 if res.get("verified") else 2
-
-
-def cmd_aes_rk_192_256(args: argparse.Namespace) -> int:
-    from .analysis import aes_rk_192_256
-
-    res = aes_rk_192_256.reproduce_rk_9_10r_aes192_256(timeout=args.timeout, seed=args.seed)
-    print(json.dumps(res, ensure_ascii=False, indent=2))
-    return 0 if res.get("verified") else 2
-
-
-def cmd_aes_hybrid_blackbox(args: argparse.Namespace) -> int:
-    from .analysis import aes_128_hybrid_blackbox
-
-    if args.mode == "sr6-hybrid":
-        res = aes_128_hybrid_blackbox.hybrid_6r_partial_sums_keyschedule_attack(num_sets=args.sets, seed=args.seed)
-    elif args.mode == "boom-barrier":
-        res = aes_128_hybrid_blackbox.prove_aes128_boomerang_sandwich_barrier(timeout=args.timeout)
-    elif args.mode == "phase-sweep":
-        res = aes_128_hybrid_blackbox.sweep_aes128_1r_to_10r_blackbox_phase_transition(seed=args.seed)
-    else:
-        r1 = aes_128_hybrid_blackbox.hybrid_6r_partial_sums_keyschedule_attack(num_sets=args.sets, seed=args.seed)
-        r2 = aes_128_hybrid_blackbox.prove_aes128_boomerang_sandwich_barrier(timeout=args.timeout)
-        r3 = aes_128_hybrid_blackbox.sweep_aes128_1r_to_10r_blackbox_phase_transition(seed=args.seed)
-        res = {
-            "sr6_hybrid": r1,
-            "boomerang_barrier": r2,
-            "phase_sweep": r3,
-            "verified": bool(r1.get("verified") and r2.get("verified") and r3.get("verified")),
-        }
-    print(json.dumps(res, ensure_ascii=False, indent=2))
-    return 0 if res.get("verified") else 2
 
 
 def cmd_novelty(args: argparse.Namespace) -> int:
@@ -2849,15 +2278,6 @@ def cmd_experiment_reproduce(args: argparse.Namespace) -> int:
 def cmd_experiments_repair(args: argparse.Namespace) -> int:
     conn = _conn()
     result = pipeline.repair_stale_experiments(conn, minutes=args.minutes)
-    print(json.dumps(result, ensure_ascii=False, indent=2))
-    return 0
-
-
-def cmd_experiments_backfill(args: argparse.Namespace) -> int:
-    conn = _conn()
-    filled = pipeline.backfill_vector_runs(conn)
-    boundaries = pipeline.annotate_reduced_boundaries(conn)
-    result = {"baseline_runs_created": filled, "reduced_boundaries_annotated": boundaries}
     print(json.dumps(result, ensure_ascii=False, indent=2))
     return 0
 
@@ -2930,239 +2350,6 @@ def cmd_verify(args: argparse.Namespace) -> int:
     return 0 if result["ok"] else 1
 
 
-def _cli_json_arg(value: Optional[str], path: Optional[str] = None):
-    if path:
-        return json.loads(Path(path).read_text(encoding="utf-8"))
-    if value:
-        return json.loads(value)
-    return {}
-
-
-def cmd_live_memory(args: argparse.Namespace) -> int:
-    from . import live_memory
-    from .config import WORKSPACE_DIR
-
-    ws = Path(args.workspace).resolve() if args.workspace else WORKSPACE_DIR
-    if args.action == "init":
-        result = live_memory.init_memory(ws)
-    elif args.action == "status":
-        result = live_memory.memory_status(ws)
-    elif args.action == "show":
-        if not args.name:
-            result = live_memory.memory_injection(ws, isolation_mode=args.isolation)
-        else:
-            result = live_memory.read_memory(ws, args.name, isolation_mode=args.isolation)
-    elif args.action == "write":
-        if not args.name or args.content is None:
-            raise SystemExit("--name and --content are required for write")
-        try:
-            result = live_memory.write_memory(
-                ws, args.name, args.content, mode=args.mode,
-                isolation_mode=args.isolation, archive_overflow=bool(args.archive_overflow),
-            )
-        except Exception as exc:
-            result = {"ok": False, "error": str(exc)}
-    else:
-        raise SystemExit(f"unknown live-memory action: {args.action}")
-    print(json.dumps(result, ensure_ascii=False, indent=2))
-    return 0 if result.get("ok") else 2
-
-
-def cmd_compute_job(args: argparse.Namespace) -> int:
-    from .async_compute import AsyncComputeManager, recover_stale_jobs
-
-    conn = _conn()
-    manager = AsyncComputeManager(max_workers=2)
-    try:
-        if args.action == "submit":
-            code = args.code or ""
-            if args.file:
-                code = Path(args.file).read_text(encoding="utf-8")
-            if not code.strip():
-                raise SystemExit("--code or --file is required")
-            job = manager.submit(
-                conn, code, timeout_seconds=args.timeout,
-                requested_by="cli", workspace=args.workspace,
-            )
-            if args.wait:
-                job = manager.wait(conn, int(job["id"]), timeout=args.timeout + 5)
-            result = {"ok": True, "job": job}
-        elif args.action == "list":
-            result = {"ok": True, "jobs": manager.list(conn, limit=args.limit, status=args.status)}
-        elif args.action == "get":
-            job = manager.get(conn, int(args.job))
-            result = {"ok": bool(job), "job": job}
-        elif args.action == "cancel":
-            result = manager.cancel(conn, int(args.job))
-        elif args.action == "recover":
-            result = {"ok": True, "recovered": recover_stale_jobs(conn)}
-        else:
-            raise SystemExit(f"unknown compute-job action: {args.action}")
-    finally:
-        manager.shutdown(wait=False)
-    print(json.dumps(result, ensure_ascii=False, indent=2))
-    return 0 if result.get("ok") else 2
-
-
-def cmd_library(args: argparse.Namespace) -> int:
-    from . import library
-
-    conn = _conn()
-    if args.action == "add":
-        result = library.ingest_pdf(
-            conn, args.path, title=args.title, authors=args.authors,
-            topic=args.topic, year=args.year,
-        )
-    elif args.action == "list":
-        result = {"ok": True, "documents": library.list_documents(conn, topic=args.topic, limit=args.limit)}
-    elif args.action == "search":
-        result = {"ok": True, "hits": library.search_pages(
-            conn, args.query or "", doc_id=args.doc, limit=args.limit,
-            approved_only=bool(args.approved_only),
-        )}
-    elif args.action == "read":
-        result = library.read_pages(
-            conn, int(args.doc), page_start=args.page_start,
-            page_end=args.page_end, max_chars=args.max_chars,
-        )
-    elif args.action == "card-add":
-        pages = [int(x) for x in str(args.pages or "").replace(",", " ").split() if x.strip()]
-        deps = [x.strip() for x in str(getattr(args, "depends_on", "") or "").replace(",", " ").split() if x.strip()]
-        result = library.add_card(
-            conn, args.card_key, args.title or "", args.body or "",
-            doc_id=args.doc, topic=args.topic, pages=pages,
-            kind=getattr(args, "kind", None) or "general",
-            depends_on=deps, status=args.status or "pending",
-        )
-    elif args.action == "card-list":
-        result = {"ok": True, "cards": library.list_cards(
-            conn, status=args.status, topic=args.topic, limit=args.limit,
-        )}
-    elif args.action == "card-show":
-        card = library.get_card(conn, args.card_key)
-        result = {"ok": bool(card), "card": card}
-    elif args.action == "card-review":
-        result = library.review_card(
-            conn, args.card_key, args.status or "", reviewer=args.reviewer or "human",
-            note=args.note or "",
-        )
-    else:
-        raise SystemExit(f"unknown library action: {args.action}")
-    print(json.dumps(result, ensure_ascii=False, indent=2))
-    return 0 if result.get("ok") else 2
-
-
-def cmd_challenge(args: argparse.Namespace) -> int:
-    from . import oracle
-
-    conn = _conn()
-    if args.action == "list":
-        rows = []
-        for item in oracle.list_challenges():
-            status = oracle.challenge_status(item)
-            rows.append({**{k: v for k, v in item.items() if not k.startswith("_")},
-                         "oracle_valid": status["ok"]})
-        result = {"ok": True, "challenges": rows}
-    elif args.action == "verify":
-        witness = _cli_json_arg(args.witness, args.witness_file)
-        result = oracle.verify_oracle(conn, args.challenge_id, witness, author="cli")
-    elif args.action == "review":
-        witness = _cli_json_arg(args.witness, args.witness_file)
-        result = oracle.submit_review(
-            conn, args.challenge_id, witness, args.reasoning or "",
-            reviewer=args.reviewer or "blind",
-        )
-    elif args.action == "gate":
-        result = oracle.gate_status(conn, args.challenge_id)
-    elif args.action == "archive":
-        result = oracle.archive_report(conn, args.challenge_id, args.out)
-    else:
-        raise SystemExit(f"unknown challenge action: {args.action}")
-    print(json.dumps(result, ensure_ascii=False, indent=2))
-    return 0 if result.get("ok") else 2
-
-
-def cmd_checkpoint(args: argparse.Namespace) -> int:
-    from . import checkpoints as checkpoints_lib
-
-    conn = _conn()
-    if args.action == "save":
-        result = checkpoints_lib.save_checkpoint(
-            conn, int(args.session), kind=args.kind or "manual", status=args.status,
-        )
-    elif args.action == "list":
-        result = {"ok": True, "checkpoints": checkpoints_lib.list_checkpoints(
-            conn, session_id=args.session, limit=args.limit,
-        )}
-    elif args.action == "get":
-        cp = checkpoints_lib.get_checkpoint(conn, int(args.checkpoint))
-        result = {"ok": bool(cp), "checkpoint": cp}
-    elif args.action == "restore":
-        result = checkpoints_lib.restore_checkpoint(conn, int(args.checkpoint))
-    else:
-        raise SystemExit(f"unknown checkpoint action: {args.action}")
-    print(json.dumps(result, ensure_ascii=False, indent=2))
-    return 0 if result.get("ok") else 2
-
-
-def cmd_skills(args: argparse.Namespace) -> int:
-    from . import skills
-
-    if args.action == "list":
-        result = {"ok": True, "skills": skills.list_skills(role=args.role)}
-    elif args.action == "find":
-        result = {"ok": True, "skills": skills.find_skills(args.query or "", role=args.role, limit=args.limit)}
-    elif args.action == "show" or args.action == "load":
-        skill = skills.get_skill(args.name or "", role=args.role)
-        result = {"ok": bool(skill), "skill": skill}
-    elif args.action == "validate":
-        text = Path(args.name).read_text(encoding="utf-8") if args.name and Path(args.name).is_file() else (args.query or "")
-        result = skills.validate_skill_text(text, strict=bool(args.strict))
-        result["ok"] = bool(result.get("valid"))
-    else:
-        raise SystemExit(f"unknown skills action: {args.action}")
-    print(json.dumps(result, ensure_ascii=False, indent=2))
-    return 0 if result.get("ok") else 2
-
-
-def cmd_context_fs(args: argparse.Namespace) -> int:
-    from . import context_fs
-
-    conn = _conn()
-    if args.action == "ls":
-        result = context_fs.list_dir(conn, args.uri or "", limit=args.limit)
-    elif args.action == "tree":
-        result = context_fs.tree(conn, args.uri or "", depth=args.depth, limit=args.limit)
-    elif args.action == "read":
-        result = context_fs.read(
-            conn, args.uri or "", level=args.level, max_chars=args.max_chars,
-            page_start=args.page_start, page_end=args.page_end,
-        )
-    elif args.action == "find":
-        result = context_fs.find(
-            conn, args.query or "", target_uri=args.uri or "", level=args.match_level,
-            limit=args.limit, record_trace=True,
-        )
-    elif args.action == "traces":
-        result = {"ok": True, "traces": context_fs.list_traces(conn, limit=args.limit)}
-    else:
-        raise SystemExit(f"unknown context-fs action: {args.action}")
-    print(json.dumps(result, ensure_ascii=False, indent=2))
-    return 0 if result.get("ok") else 2
-
-
-def cmd_agent_commit(args: argparse.Namespace) -> int:
-    from . import session_memory
-
-    conn = _conn()
-    result = session_memory.commit_session(
-        conn, int(args.session), keep_last=int(args.keep_last),
-        reason=args.reason or "manual",
-    )
-    print(json.dumps(result, ensure_ascii=False, indent=2))
-    return 0 if result.get("ok") else 2
-
-
 def cmd_llm(args: argparse.Namespace) -> int:
     cfg = load_config()
     llm = cfg.get("llm", {})
@@ -3173,8 +2360,6 @@ def cmd_llm(args: argparse.Namespace) -> int:
         "api_key_env": llm.get("api_key_env"),
         "key_present": bool(llm.get("api_key")),
     }
-    from .config import provider_diagnostics
-    info["diagnostics"] = provider_diagnostics(llm)
     print(json.dumps(info, ensure_ascii=False, indent=2))
     if not args.test:
         return 0
@@ -3210,11 +2395,9 @@ def cmd_agent(args: argparse.Namespace) -> int:
             max_tokens=args.max_tokens,
             max_seconds=args.max_seconds,
             session_id=args.session,
-            role=getattr(args, "role", "researcher"),
-            isolation_mode=getattr(args, "isolation", None),
-            worker_name=getattr(args, "worker_name", None),
-            workspace=getattr(args, "workspace", None),
-            inject_live_memory=not bool(getattr(args, "no_live_memory", False)),
+            role=getattr(args, "role", None),
+            skills=[x.strip() for x in (getattr(args, "skills", "") or "").split(",") if x.strip()] or None,
+            max_concurrent_jobs=getattr(args, "max_concurrent_jobs", 2),
         )
     else:
         if not args.offline:
@@ -3350,9 +2533,31 @@ def cmd_datasette(args: argparse.Namespace) -> int:
 
 
 def cmd_web(args: argparse.Namespace) -> int:
+    import socket
+    import webbrowser
     from .web.app import run_server
 
-    run_server(host=args.host, port=args.port, debug=args.debug)
+    host = str(getattr(args, "host", "127.0.0.1") or "127.0.0.1")
+    port = int(getattr(args, "port", 8000) or 8000)
+    debug = bool(getattr(args, "debug", False))
+    open_browser = not bool(getattr(args, "no_browser", False))
+
+    # If SymAgent Web is already listening on host:port, just open the browser cleanly.
+    already_up = False
+    try:
+        with socket.create_connection((host, port), timeout=0.35):
+            already_up = True
+    except OSError:
+        already_up = False
+
+    if already_up:
+        url = f"http://{host}:{port}"
+        print(f"SymAgent Web 工作台已在运行：{url}")
+        if open_browser:
+            webbrowser.open(url)
+        return 0
+
+    run_server(host=host, port=port, debug=debug, open_browser=open_browser)
     return 0
 
 
@@ -3392,9 +2597,610 @@ def cmd_demo(args: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_living_memory(args: argparse.Namespace) -> int:
+    conn = _conn()
+    if args.sync:
+        print(json.dumps(living_memory.sync_from_db(conn), ensure_ascii=False, indent=2))
+    if args.append:
+        raw = args.append
+        if ":" in raw and " " not in raw.split(":", 1)[0]:
+            name, text = raw.split(":", 1)
+        else:
+            name, text = (args.name or "GRAVEYARD"), raw
+        try:
+            res = living_memory.append(name, text)
+        except (ValueError, living_memory.MemoryBudgetError) as exc:
+            print(f"error: {exc}", file=sys.stderr)
+            return 2
+        print(json.dumps(res, ensure_ascii=False, indent=2))
+        return 0
+    if args.archive:
+        try:
+            res = living_memory.archive(args.archive, matcher=args.contains)
+        except ValueError as exc:
+            print(f"error: {exc}", file=sys.stderr)
+            return 2
+        print(json.dumps(res, ensure_ascii=False, indent=2))
+        return 0
+    if args.json:
+        print(json.dumps({"status": living_memory.status(), "files": living_memory.read_all()},
+                         ensure_ascii=False, indent=2))
+    else:
+        print(living_memory.markdown())
+    return 0
+
+
+def cmd_library_add(args: argparse.Namespace) -> int:
+    conn = _conn()
+    paths: list[Path] = []
+    for raw in args.paths:
+        p = Path(raw)
+        if p.is_dir():
+            for pattern in ("*.pdf", "*.PDF", "*.txt", "*.md"):
+                paths.extend(sorted(p.glob(pattern)))
+        else:
+            paths.append(p)
+    if not paths:
+        print("error: no PDF/TXT/MD files found", file=sys.stderr)
+        return 2
+    result = library.add_files(
+        conn, paths, paper_slug=args.paper_slug, title=args.title, authors=args.authors,
+        year=args.year, venue=args.venue, topic=args.topic, source_url=args.source_url,
+    )
+    if args.ingest:
+        kb.ingest_all(conn)
+    print(json.dumps(result, ensure_ascii=False, indent=2))
+    return 0 if not result["errors"] else 1
+
+
+def cmd_library_list(args: argparse.Namespace) -> int:
+    conn = _conn()
+    papers = library.list_papers(conn, limit=args.limit)
+    if args.json:
+        print(json.dumps({"stats": library.stats(conn), "papers": papers}, ensure_ascii=False, indent=2))
+    else:
+        print(library.markdown_papers(papers))
+    return 0
+
+
+def cmd_library_search(args: argparse.Namespace) -> int:
+    conn = _conn()
+    hits = library.search(conn, args.query, limit=args.limit, paper=args.paper)
+    if args.json:
+        print(json.dumps(hits, ensure_ascii=False, indent=2))
+    else:
+        for hit in hits:
+            print(f"[{hit['paper_id'][:12]} p.{hit['page']} score={hit['score']}] {hit['title']}")
+            print(" ", hit["snippet"][:240])
+    return 0
+
+
+def cmd_library_read(args: argparse.Namespace) -> int:
+    conn = _conn()
+    try:
+        res = library.read_pages(conn, args.paper, pages=args.pages, max_chars=args.max_chars)
+    except ValueError as exc:
+        print(f"error: {exc}", file=sys.stderr)
+        return 2
+    if args.json:
+        print(json.dumps(res, ensure_ascii=False, indent=2))
+    else:
+        print(f"# {res['title']}  pages={res['pages_included']}/{res['total_pages']}")
+        print(res["text"])
+    return 0
+
+
+def cmd_library_cards(args: argparse.Namespace) -> int:
+    conn = _conn()
+    cards = library.list_cards(conn, status=args.status or None, paper=args.paper, limit=args.limit)
+    if args.json:
+        print(json.dumps(cards, ensure_ascii=False, indent=2))
+    else:
+        print(library.markdown_cards(cards))
+    return 0
+
+
+def cmd_library_card_add(args: argparse.Namespace) -> int:
+    conn = _conn()
+    body = args.body or ""
+    if args.body_file:
+        body = Path(args.body_file).read_text(encoding="utf-8")
+    try:
+        card = library.add_card(
+            conn, args.paper, args.title, body, pages=args.pages or "",
+            created_by=args.created_by or "human", approve=bool(args.approve),
+        )
+    except ValueError as exc:
+        print(f"error: {exc}", file=sys.stderr)
+        return 2
+    print(json.dumps(card, ensure_ascii=False, indent=2))
+    return 0
+
+
+def cmd_library_card_auto(args: argparse.Namespace) -> int:
+    conn = _conn()
+    targets = library.list_papers(conn, limit=200) if args.all else [library.get_paper(conn, args.paper or "")]
+    results = []
+    for paper in targets:
+        if not paper:
+            continue
+        try:
+            results.append({"paper_id": paper["paper_id"], **library.auto_excerpt_card(conn, paper["paper_id"])})
+        except ValueError as exc:
+            results.append({"paper_id": paper["paper_id"], "created": False, "error": str(exc)})
+    print(json.dumps({"ok": True, "processed": len(results), "created": sum(1 for r in results if r.get("created")),
+                      "results": results}, ensure_ascii=False, indent=2))
+    return 0
+
+
+def cmd_library_card_review(args: argparse.Namespace) -> int:
+    conn = _conn()
+    try:
+        if args.withdraw:
+            card = library.withdraw_card(conn, args.card_id, reviewer=args.reviewer or "human",
+                                         note=args.note or "")
+        else:
+            card = library.review_card(conn, args.card_id, approve=bool(args.approve),
+                                       reviewer=args.reviewer or "human", note=args.note or "")
+    except ValueError as exc:
+        print(f"error: {exc}", file=sys.stderr)
+        return 2
+    print(json.dumps(card, ensure_ascii=False, indent=2))
+    return 0
+
+
+def cmd_compute_submit(args: argparse.Namespace) -> int:
+    conn = _conn()
+    code = None
+    if args.code:
+        code = args.code
+    elif args.file:
+        code = Path(args.file).read_text(encoding="utf-8")
+    if not code:
+        print("error: provide --code or --file", file=sys.stderr)
+        return 2
+    try:
+        job = async_compute.submit_job(
+            conn, code=code, timeout=args.timeout, label=args.label,
+            args=args.arg or [], max_concurrent=args.max_concurrent,
+        )
+    except async_compute.ComputeLimitError as exc:
+        print(f"error: {exc}", file=sys.stderr)
+        return 2
+    if args.wait:
+        job = async_compute.wait_job(conn, job["job_id"], timeout=args.wait)
+    job.pop("code", None)
+    print(json.dumps(job, ensure_ascii=False, indent=2))
+    return 0
+
+
+def cmd_compute_list(args: argparse.Namespace) -> int:
+    conn = _conn()
+    jobs = async_compute.list_jobs(conn, status=args.status, limit=args.limit)
+    if args.json:
+        print(json.dumps(jobs, ensure_ascii=False, indent=2))
+    else:
+        print(async_compute.markdown_jobs(jobs))
+    return 0
+
+
+def cmd_compute_show(args: argparse.Namespace) -> int:
+    conn = _conn()
+    job = async_compute.get_job(conn, args.job_id)
+    if not job:
+        print(f"error: compute job not found: {args.job_id}", file=sys.stderr)
+        return 2
+    job.pop("code", None)
+    if args.output:
+        try:
+            print(json.dumps(async_compute.read_output(conn, args.job_id, args.output),
+                             ensure_ascii=False, indent=2))
+        except ValueError as exc:
+            print(f"error: {exc}", file=sys.stderr)
+            return 2
+        return 0
+    print(json.dumps(job, ensure_ascii=False, indent=2))
+    return 0
+
+
+def cmd_compute_cancel(args: argparse.Namespace) -> int:
+    conn = _conn()
+    try:
+        job = async_compute.cancel_job(conn, args.job_id)
+    except ValueError as exc:
+        print(f"error: {exc}", file=sys.stderr)
+        return 2
+    job.pop("code", None)
+    print(json.dumps(job, ensure_ascii=False, indent=2))
+    return 0
+
+
+def cmd_compute_wait(args: argparse.Namespace) -> int:
+    conn = _conn()
+    try:
+        job = async_compute.wait_job(conn, args.job_id, timeout=args.timeout)
+    except ValueError as exc:
+        print(f"error: {exc}", file=sys.stderr)
+        return 2
+    job.pop("code", None)
+    print(json.dumps(job, ensure_ascii=False, indent=2))
+    return 0 if job.get("status") == "completed" and not job.get("waited_timed_out") else 1
+
+
+def cmd_roles(args: argparse.Namespace) -> int:
+    if args.json:
+        print(json.dumps(roles.list_roles(), ensure_ascii=False, indent=2))
+    else:
+        print(roles.markdown_roles())
+    return 0
+
+
+def cmd_skills(args: argparse.Namespace) -> int:
+    if args.json:
+        print(json.dumps(skills_lib.list_skills(), ensure_ascii=False, indent=2))
+    else:
+        print(skills_lib.markdown_list())
+    return 0
+
+
+def cmd_skill_show(args: argparse.Namespace) -> int:
+    skill = skills_lib.get_skill(args.name)
+    if not skill:
+        print(f"error: skill not found: {args.name}", file=sys.stderr)
+        return 2
+    if args.json:
+        print(json.dumps(skill, ensure_ascii=False, indent=2))
+    else:
+        print(f"# {skill['name']}\n\n{skill['description']}\n\n{skill['content']}")
+    return 0
+
+
+def cmd_team(args: argparse.Namespace) -> int:
+    conn = _conn()
+    try:
+        roles_seq = team.parse_roles(args.roles)
+    except ValueError as exc:
+        print(f"error: {exc}", file=sys.stderr)
+        return 2
+    result = team.run(
+        conn, args.goal, roles_seq,
+        cipher=args.cipher, method=args.method,
+        max_tool_rounds=args.max_tool_rounds, max_tokens=args.max_tokens,
+        max_seconds_per_role=args.max_seconds_per_role, total_seconds=args.total_seconds,
+    )
+    if args.out:
+        Path(args.out).parent.mkdir(parents=True, exist_ok=True)
+        Path(args.out).write_text(team.markdown_run(result), encoding="utf-8")
+        print(f"wrote {args.out}")
+    if args.json:
+        print(json.dumps(result, ensure_ascii=False, indent=2, default=str))
+    else:
+        print(team.markdown_run(result))
+    return 0 if result.get("status") == "completed" else 1
+
+
+def cmd_team_runs(args: argparse.Namespace) -> int:
+    conn = _conn()
+    rows = team.list_runs(conn, limit=args.limit)
+    if args.json:
+        print(json.dumps(rows, ensure_ascii=False, indent=2))
+    else:
+        for row in rows:
+            print(f"{row['id']:>4} {row['status']:10} {row['slug']:36} {'->'.join(row['roles'])} | {str(row['goal'])[:50]}")
+    return 0
+
+
+def cmd_team_show(args: argparse.Namespace) -> int:
+    conn = _conn()
+    run = team.get_run(conn, args.ident)
+    if not run:
+        print(f"error: team run not found: {args.ident}", file=sys.stderr)
+        return 2
+    if args.json:
+        print(json.dumps(run, ensure_ascii=False, indent=2, default=str))
+    else:
+        print(team.markdown_run(run))
+    return 0
+
+
+def cmd_team_resume(args: argparse.Namespace) -> int:
+    conn = _conn()
+    try:
+        result = team.run_existing(
+            conn, args.ident, resume=True,
+            max_tool_rounds=args.max_tool_rounds, max_seconds_per_role=args.max_seconds_per_role,
+        )
+    except ValueError as exc:
+        print(f"error: {exc}", file=sys.stderr)
+        return 2
+    if args.json:
+        print(json.dumps(result, ensure_ascii=False, indent=2, default=str))
+    else:
+        print(team.markdown_run(result))
+    return 0 if result.get("status") == "completed" else 1
+
+
+def cmd_distill_select(args: argparse.Namespace) -> int:
+    conn = _conn()
+    cats = [c.strip().upper() for c in (args.categories or "").split(",") if c.strip()] or None
+    report = distill.select(
+        conn, categories=cats, since=args.since, until=args.until, limit=args.limit,
+        per_category=args.per_category, require_abstract=args.require_abstract,
+        require_library=args.require_library, include_extra=args.include_extra,
+    )
+    if args.out:
+        Path(args.out).parent.mkdir(parents=True, exist_ok=True)
+        if args.out.endswith(".json"):
+            Path(args.out).write_text(json.dumps(report, ensure_ascii=False, indent=2), encoding="utf-8")
+        else:
+            Path(args.out).write_text(distill.markdown_selection(report), encoding="utf-8")
+        print(f"wrote {args.out}")
+    if args.json:
+        print(json.dumps(report, ensure_ascii=False, indent=2))
+    elif not args.out:
+        print(distill.markdown_selection(report))
+    return 0
+
+
+def cmd_distill_export(args: argparse.Namespace) -> int:
+    conn = _conn()
+    cats = [c.strip().upper() for c in (args.categories or "").split(",") if c.strip()] or None
+    slugs = [s.strip() for s in (args.slugs or "").split(",") if s.strip()] or None
+    try:
+        result = distill.export(
+            conn, Path(args.out), slugs=slugs, categories=cats, since=args.since,
+            limit=args.limit, per_category=args.per_category,
+            include_fulltext=not args.no_fulltext, chunk_chars=args.chunk_chars,
+            include_pending_cards=args.include_pending_cards, include_tasks=not args.no_tasks,
+            require_library=args.require_library,
+        )
+    except ValueError as exc:
+        print(f"error: {exc}", file=sys.stderr)
+        return 2
+    print(json.dumps({"ok": result["ok"], "out_dir": result["out_dir"],
+                      "stats": result["manifest"]["stats"],
+                      "files": result["files"]}, ensure_ascii=False, indent=2))
+    return 0
+
+
+def cmd_distill_verify(args: argparse.Namespace) -> int:
+    report = distill.verify_outputs(
+        Path(args.outputs), pack_dir=Path(args.pack) if args.pack else None,
+        tasks_path=Path(args.tasks) if args.tasks else None,
+        refs_path=Path(args.refs) if args.refs else None,
+        strict=bool(args.strict),
+    )
+    if args.out:
+        Path(args.out).parent.mkdir(parents=True, exist_ok=True)
+        Path(args.out).write_text(distill.markdown_verification(report), encoding="utf-8")
+        print(f"wrote {args.out}")
+    if args.json:
+        print(json.dumps(report, ensure_ascii=False, indent=2))
+    else:
+        print(distill.markdown_verification(report))
+    return 0 if report.get("ok") else 1
+
+
+def cmd_repro_paper(args: argparse.Namespace) -> int:
+    from .analysis import paper_repro_suite
+
+    if args.list or not args.paper:
+        items = paper_repro_suite.list_reproductions()
+        if args.category:
+            items = [it for it in items if args.category.lower() in it["category"].lower()]
+        if args.json:
+            print(json.dumps(items, ensure_ascii=False, indent=2))
+        else:
+            print(f"# 可运行论文复现套件（共 {len(items)} 篇）")
+            for idx, it in enumerate(items, 1):
+                print(f"{idx:2d}. [{it['category']}] {it['paper_slug']} -> {it['skill_name']}")
+        return 0
+    try:
+        res = paper_repro_suite.run_reproduction(args.paper)
+    except KeyError as exc:
+        print(str(exc), file=sys.stderr)
+        return 1
+    if args.json:
+        print(json.dumps(res, ensure_ascii=False, indent=2))
+    else:
+        print(f"paper: {res['paper_slug']}")
+        print(f"skill: {res['skill_name']}")
+        print(f"verified: {res['verified']} ({res['elapsed_seconds']}s)")
+        print(f"boundary: {res['scope_boundary']}")
+        print(json.dumps(res["metrics"], ensure_ascii=False, indent=2))
+    return 0 if res.get("verified") else 1
+
+
+def cmd_blind_bench(args: argparse.Namespace) -> int:
+    from .analysis import blind_bench
+
+    res = blind_bench.run_blind_discovery_benchmark(timeout=float(args.timeout), seed=int(args.seed))
+    if args.json:
+        print(json.dumps(res, ensure_ascii=False, indent=2))
+    else:
+        print(f"# {res['benchmark']} (seed={res['seed']}) — {res['passed_challenges']}/{res['total_challenges']} ({res['score_pct']}%)")
+        for r in res["results"]:
+            mark = "PASS" if r["passed"] else "FAIL"
+            print(f"  [{mark}] {r['challenge']:<35} ({r['domain']}) {r['elapsed_seconds']}s")
+    return 0 if res.get("verified") else 2
+
+
+def cmd_semantic_search(args: argparse.Namespace) -> int:
+    from . import semantic_search
+
+    res = semantic_search.hybrid_search(_conn(), args.query, kind=args.kind, limit=int(args.limit))
+    if args.json:
+        print(json.dumps(res, ensure_ascii=False, indent=2))
+    else:
+        print(f"# 混合语义检索：{res['query']}（概念扩展：{', '.join(res['expanded_concepts']) or '无'}；索引 {res['total_docs_indexed']} 条）")
+        for idx, hit in enumerate(res["results"], 1):
+            print(f"{idx:2d}. [{hit['kind']}] {hit['slug']} — {hit['title']} (rrf={hit['rrf_score']})")
+    return 0
+
+
+def cmd_export_model(args: argparse.Namespace) -> int:
+    from .analysis import model_exporter
+
+    res = model_exporter.export_all_formats(
+        args.preset, rounds=int(args.rounds), verify_live=not args.no_verify, include_content=bool(args.out_dir)
+    )
+    if args.out_dir:
+        out_dir = Path(args.out_dir)
+        out_dir.mkdir(parents=True, exist_ok=True)
+        ext_map = {"dimacs_cnf": "cnf", "smt_lib2": "smt2", "cplex_lp": "lp", "minizinc": "mzn"}
+        for key, ext in ext_map.items():
+            text = res["exports"][key].pop("content", "")
+            p = out_dir / f"{args.preset}_{args.rounds}r.{ext}"
+            p.write_text(text, encoding="utf-8")
+            res["exports"][key]["file"] = str(p)
+    if args.json:
+        print(json.dumps(res, ensure_ascii=False, indent=2))
+    else:
+        print(f"# CipherDAG 多格式形式化模型导出：{args.preset} ({args.rounds}r) verified={res['verified']}")
+        for k, v in res["exports"].items():
+            print(f"  - {k}: verified={v['verified']} ({v['elapsed_seconds']}s)")
+    return 0 if res.get("verified") else 2
+
+
+def cmd_evolve_distinguisher(args: argparse.Namespace) -> int:
+    from .analysis import evolve_distinguisher
+
+    res = evolve_distinguisher.evolve_differential_linear(
+        args.cipher, rounds=int(args.rounds),
+        population_size=int(args.population), generations=int(args.generations),
+        eval_samples=int(args.eval_samples), heldout_samples=int(args.heldout_samples),
+        seed=int(args.seed),
+    )
+    if args.json:
+        print(json.dumps(res, ensure_ascii=False, indent=2))
+    else:
+        print(f"# 进化区分器：{res['cipher']} {res['rounds']}r -> in={res['best_input_diff_hex']} out={res['best_output_mask_hex']} heldout_corr={res['heldout_signed_corr']} (z={res['heldout_z_score']}, verified={res['verified']})")
+    return 0 if res.get("verified") else 2
+
+
+def _print_copilot_result(res: Dict[str, Any], plan_only: bool) -> None:
+    print(res.get("summary_md") or "")
+    if plan_only:
+        print("\n## 🗺️ 自主规划步骤预览")
+        for s in res.get("plan") or []:
+            print(f"  {s['step']}. {s['title']}  [{s['tool']}] — {s['reason']}")
+    print(f"\n[引擎: {res.get('engine_used')} | 状态: {res.get('status')} | 耗时: {res.get('elapsed_seconds')}s]")
+
+
+def cmd_ask(args: argparse.Namespace) -> int:
+    conn = _conn()
+    joined = " ".join(args.prompt or []).strip()
+
+    if not joined:
+        llm_info = copilot.llm_status()
+        print("✨ SymAgent 智能密码分析副驾（交互模式）")
+        print(f"   模式: {args.mode} | LLM: {'已配置 ' + llm_info['model'] if llm_info['configured'] else '离线自主引擎就绪（免 API Key）'}")
+        print("   直接输入你想分析的密码学问题；输入数字 1/2/3 可一键执行推荐下一步；输入 exit 退出。\n")
+        print("示例问题：")
+        for idx, m in enumerate(copilot.QUICK_MISSIONS[:3], start=1):
+            print(f"  [{idx}] {m['prompt']}")
+        last_followups = [m["prompt"] for m in copilot.QUICK_MISSIONS[:3]]
+        while True:
+            try:
+                user_line = input("\nSymAgent> ").strip()
+            except (EOFError, KeyboardInterrupt):
+                print("\n已退出智能副驾。")
+                return 0
+            if not user_line:
+                continue
+            if user_line.lower() in ("exit", "quit", "q", "bye"):
+                print("已退出智能副驾。")
+                return 0
+            if user_line.isdigit() and 1 <= int(user_line) <= len(last_followups):
+                user_line = last_followups[int(user_line) - 1]
+                print(f"→ 执行：{user_line}")
+            res = copilot.execute_copilot_request(
+                conn,
+                user_line,
+                mode=args.mode,
+                plan_only=bool(args.plan_only),
+                max_tool_rounds=int(args.max_tool_rounds),
+            )
+            _print_copilot_result(res, bool(args.plan_only))
+            if res.get("followups"):
+                last_followups = list(res["followups"])
+                print("\n快捷追问（直接输入编号 1/2/3）：")
+                for idx, f in enumerate(last_followups, start=1):
+                    print(f"  [{idx}] {f}")
+
+    res = copilot.execute_copilot_request(
+        conn,
+        joined,
+        mode=args.mode,
+        plan_only=bool(args.plan_only),
+        max_tool_rounds=int(args.max_tool_rounds),
+    )
+    if args.json:
+        print(json.dumps(res, ensure_ascii=False, indent=2, default=str))
+    else:
+        _print_copilot_result(res, bool(args.plan_only))
+    return 0 if res.get("status") in ("completed", "planned") else 1
+
+
+def cmd_quickstart(args: argparse.Namespace) -> int:
+    from .analysis import paper_repro_suite
+    from .agent import tools as agent_tools
+
+    conn = _conn()
+    stats = kb.stats(conn)
+    llm_info = copilot.llm_status()
+    cards_row = query(conn, "SELECT COUNT(*) AS n FROM method_cards")
+    cards_total = int(cards_row[0]["n"]) if cards_row else 0
+    repro_total = len(paper_repro_suite.list_reproductions())
+    skills_total = len(skills_lib.list_skills())
+    tools_total = len(agent_tools.TOOL_SCHEMAS)
+
+    payload = {
+        "ciphers": stats.get("ciphers", 0),
+        "verified_vectors": stats.get("verified_vectors", 0),
+        "papers": stats.get("papers", 0),
+        "standards": stats.get("standards", 0),
+        "attacks": stats.get("attacks", 0),
+        "method_cards": cards_total,
+        "skills": skills_total,
+        "reproducible_papers": repro_total,
+        "agent_tools": tools_total,
+        "llm": llm_info,
+        "quick_missions": copilot.QUICK_MISSIONS,
+    }
+    if args.json:
+        print(json.dumps(payload, ensure_ascii=False, indent=2))
+        return 0
+
+    print("============================================================")
+    print("  ◈ SymAgent · 30 秒快速上手指南（零门槛自主密码分析平台）")
+    print("============================================================")
+    print(f"📦 当前规模：{payload['ciphers']} 个核验算法 | {payload['verified_vectors']} 组官方测试向量 | "
+          f"{payload['papers']} 篇文献 | {payload['reproducible_papers']} 篇可运行论文复现")
+    print(f"🧰 智能工具：{payload['method_cards']} 张可执行方法卡 | {payload['skills']} 套技能包 | "
+          f"{payload['agent_tools']} 个 Agent 工具 | {payload['attacks']} 条攻击基准")
+    if llm_info["configured"]:
+        print(f"🤖 模型状态：已接入 LLM（{llm_info['model']} @ {llm_info['base_url']}），`symagent ask` 自动启用完整智能体")
+    else:
+        print("⚡ 模型状态：离线自主副驾模式就绪（无需 API Key 即可自动规划并执行全部求解/验证）")
+        print("   （可选：在 .env 配置 LLM API Key 后，auto 模式将自动升级为大模型 ReAct 自主规划）")
+
+    print("\n🚀 方式一：命令行一句话直接开始（复制即跑）")
+    for m in copilot.QUICK_MISSIONS[:5]:
+        print(f'   symagent ask "{m["prompt"]}"')
+    print("\n💬 方式二：进入多轮交互式副驾（支持输入 1/2/3 连续追问）")
+    print("   symagent ask")
+    print("\n🌐 方式三：启动可视化 Web 智能副驾工作台")
+    print("   symagent web    # 浏览器打开 http://127.0.0.1:8000/copilot")
+    return 0
+
+
 def build_parser() -> argparse.ArgumentParser:
-    p = argparse.ArgumentParser(prog="symagent", description="SymAgent 对称密码自动研究平台")
-    sub = p.add_subparsers(dest="command", required=True)
+    p = argparse.ArgumentParser(
+        prog="symagent",
+        description="SymAgent 对称密码自动研究平台（直接运行 symagent 启动 Web 工作台并自动打开浏览器，或附加子命令进行命令行工作）",
+    )
+    sub = p.add_subparsers(dest="command", required=False)
 
     sub.add_parser("init", help="初始化数据库并导入知识库").set_defaults(func=cmd_init)
     ing = sub.add_parser("ingest", help="重新导入 kb/ 下的 YAML 资料")
@@ -3644,7 +3450,7 @@ def build_parser() -> argparse.ArgumentParser:
 
     f = sub.add_parser("find", aliases=["search-kb"], help="全文检索知识库（FTS5）")
     f.add_argument("query", nargs="+")
-    f.add_argument("--kind", choices=["cipher", "standard", "paper", "attack", "template", "task"], default=None)
+    f.add_argument("--kind", choices=["cipher", "standard", "paper", "attack", "template", "method", "skill", "task"], default=None)
     f.add_argument("--limit", type=int, default=10)
     f.set_defaults(func=cmd_search_kb)
 
@@ -3701,7 +3507,6 @@ def build_parser() -> argparse.ArgumentParser:
     g.add_argument("--json", action="store_true")
     g.add_argument("--mermaid", action="store_true", help="--focus 时输出 Mermaid")
     g.add_argument("--out", default=None, help="写入 Markdown/Mermaid")
-    g.add_argument("--json-out", default=None, help="写入 JSON 图数据，例如 kb/graph/knowledge_graph.json")
     g.set_defaults(func=cmd_graph)
 
     gp = sub.add_parser("gaps", help="研究缺口雷达：核验攻击/平台实验/标准/近年文献")
@@ -3916,34 +3721,6 @@ def build_parser() -> argparse.ArgumentParser:
     s.add_argument("--json", action="store_true")
     s.set_defaults(func=cmd_search)
 
-    aa = sub.add_parser("aes-attack", help="AES 攻击/区分器/10 轮故障模型 DFA/黑盒 10 轮负结果审计/跨密码方法迁移实验/最新文献规划")
-    aa.add_argument("--mode", choices=["attack", "distinguish", "plan", "fault", "campaign", "transfer", "retracing"], default="attack",
-                    help="attack=4轮Square；distinguish=积分区分器；plan=文献景观；fault=10轮故障模型DFA；campaign=黑盒10轮方法组合负结果探索；transfer=跨密码方法迁移实验；retracing=5轮retracing boomerang/yoyo密钥恢复（公共5轮复现）")
-    aa.add_argument("--variant", choices=["AES-128", "AES-192", "AES-256"], default="AES-128",
-                    help="AES 变体（distinguish 支持全部；attack/fault 仅 AES-128；plan 可查文献景观）")
-    aa.add_argument("--rounds", type=int, default=None,
-                    help="attack=4；distinguish=3；plan 任意；fault=10；campaign=10（缺省按模式自动选择）")
-    aa.add_argument("--faults-per-byte", type=int, default=5,
-                    help="fault 模式：每个字节位置注入的单比特故障数（默认 5，共 80 个故障密文）")
-    aa.add_argument("--sets", type=int, default=3, help="独立积分集数量（每个 256 个选择明文）")
-    aa.add_argument("--active-byte", type=int, default=0, help="活跃输入字节位置 0..15")
-    aa.add_argument("--trials", type=int, default=3, help="distinguish/campaign 的试验数（campaign 为 10 轮积分平衡 trial 数）")
-    aa.add_argument("--active-timeout", type=float, default=3.0, help="campaign 模式：10 轮 wide-trail CP-SAT 超时秒数")
-    aa.add_argument("--local-inversion-trials", type=int, default=30, help="campaign 模式：每个局部反演未知位数的小规模试验数")
-    aa.add_argument("--cube-dim8", type=int, default=4, help="transfer 模式：8-bit 随机 cube 数量")
-    aa.add_argument("--cube-dim12", type=int, default=1, help="transfer 模式：12-bit 随机 cube 数量")
-    aa.add_argument("--yoyo-trials", type=int, default=12, help="transfer 模式：每个轮数的 yoyo 试验数")
-    aa.add_argument("--subspace-samples", type=int, default=64, help="transfer 模式：subspace trail 采样数")
-    aa.add_argument("--sat-timeout", type=float, default=8.0, help="transfer 模式：每个 SAT 实例的子进程超时秒数")
-    aa.add_argument("--max-base-pairs", type=int, default=512, help="retracing 模式：每个列旋转的最大 base pairs 数")
-    aa.add_argument("--max-friend-pairs", type=int, default=256, help="retracing 模式：每个 base pair 的最大 friend pairs 数")
-    aa.add_argument("--no-final-mixcolumns", action="store_true", help="distinguish 模式：末轮不含 MixColumns（AES 标准末轮）")
-    aa.add_argument("--key", default=None, help="可选固定 16 字节 AES-128 密钥（十六进制）")
-    aa.add_argument("--seed", type=int, default=0)
-    aa.add_argument("--record", action="store_true", help="写入实验/报告/证据数据库")
-    aa.add_argument("--json", action="store_true")
-    aa.set_defaults(func=cmd_aes_attack)
-
     ie = sub.add_parser("integral-eval", help="经验积分区分器评估（PRESENT/GIFT）")
     ie.add_argument("--cipher", default="present", choices=["present", "gift"])
     ie.add_argument("--rounds", type=int, default=7)
@@ -4014,16 +3791,6 @@ def build_parser() -> argparse.ArgumentParser:
     kr.add_argument("--json", action="store_true")
     kr.set_defaults(func=cmd_key_recovery_plan)
 
-    ed = sub.add_parser("empirical-diff", help="任意参考实现的经验差分采样")
-    ed.add_argument("--cipher", required=True)
-    ed.add_argument("--variant", default=None)
-    ed.add_argument("--input-diff", default="01", help="十六进制输入差")
-    ed.add_argument("--samples", type=int, default=200)
-    ed.add_argument("--target", default=None, help="目标输出差（十六进制）")
-    ed.add_argument("--seed", type=int, default=0)
-    ed.add_argument("--json", action="store_true")
-    ed.set_defaults(func=cmd_empirical_diff)
-
     hd = sub.add_parser("hash-diff", help="Hash 全摘要差分采样（MD5/SHA-1/SM3）")
     hd.add_argument("--algorithm", default="md5", choices=["md5", "sha1", "sm3"])
     hd.add_argument("--message", required=True, help="十六进制消息")
@@ -4035,13 +3802,11 @@ def build_parser() -> argparse.ArgumentParser:
     hd.set_defaults(func=cmd_hash_diff)
 
     hm = sub.add_parser("hash-modify", help="MD5/SHA-1 单步消息修改")
-    hm.add_argument("--algorithm", default="md5", choices=["md5", "sha1", "sha256", "sha512", "sm3"])
+    hm.add_argument("--algorithm", default="md5", choices=["md5", "sha1"])
     hm.add_argument("--block", required=True, help="64 字节块，十六进制")
     hm.add_argument("--step", type=int, required=True, help="MD5 0..63；SHA-1 0..79")
     hm.add_argument("--target-b", default=None, help="MD5 目标 b 状态，十六进制")
     hm.add_argument("--target-a", default=None, help="SHA-1 目标 a 状态，十六进制")
-    hm.add_argument("--target-e", default=None, help="SHA-256 目标 e 状态，十六进制")
-    hm.add_argument("--target-tt1", default=None, help="SM3 目标 TT1，十六进制")
     hm.add_argument("--json", action="store_true")
     hm.set_defaults(func=cmd_hash_modify)
 
@@ -4067,8 +3832,6 @@ def build_parser() -> argparse.ArgumentParser:
                     help="枚举同权重多 trail（blocking clause），适用于 PRESENT/GIFT differential")
     hl.add_argument("--endpoint-attempts", type=int, default=1,
                     help="对多个最优端点做聚类扫描，取最小 gap（linear hull）")
-    hl.add_argument("--engine", choices=["cpsat", "trail-graph"], default="cpsat",
-                    help="linear hull 引擎：CP-SAT 枚举（cpsat）或分层图聚类/路径搜索（trail-graph）")
     hl.add_argument("--record", action="store_true", help="写入 experiments 表并生成报告/证据")
     hl.add_argument("--json", action="store_true")
     hl.set_defaults(func=cmd_hull)
@@ -4098,9 +3861,6 @@ def build_parser() -> argparse.ArgumentParser:
     er.add_argument("--minutes", type=int, default=30)
     er.set_defaults(func=cmd_experiments_repair)
 
-    eb = sub.add_parser("experiments-backfill", help="为旧 vector-verify 实验补 runs/results 行")
-    eb.set_defaults(func=cmd_experiments_backfill)
-
     e2 = sub.add_parser("experiment", help="查看实验详情")
     e2.add_argument("ident")
     e2.set_defaults(func=cmd_experiment)
@@ -4129,64 +3889,11 @@ def build_parser() -> argparse.ArgumentParser:
     nr.add_argument("--reviewer", default="manual")
     nr.set_defaults(func=cmd_novelty_review)
 
-    rv = sub.add_parser("review", help="用固定 rubric 对实验做审稿（支持在线 LLM 与离线确定性模式）")
+    rv = sub.add_parser("review", help="用固定 rubric 对实验做 LLM 审稿")
     rv.add_argument("ident")
     rv.add_argument("--timeout", type=float, default=180.0)
     rv.add_argument("--max-tokens", type=int, default=5000)
-    rv.add_argument("--offline", action="store_true", help="无需 LLM API，基于契约/复核/复现证据执行确定性 rubric 审稿")
     rv.set_defaults(func=cmd_review)
-
-    bct = sub.add_parser("bct-analyze", help="复现 EUROCRYPT 2018 BCT：S 盒回旋镖均匀度与 PRESENT 实测四元组验证")
-    bct.add_argument("--mode", choices=["reproduce", "sboxes"], default="reproduce")
-    bct.add_argument("--sboxes", default="", help="逗号分隔的 S 盒名称（默认全部 11 个）")
-    bct.add_argument("--samples-1r", type=int, default=512)
-    bct.add_argument("--samples-3r", type=int, default=8192)
-    bct.add_argument("--seed", type=int, default=42)
-    bct.set_defaults(func=cmd_bct_analyze)
-
-    pr = sub.add_parser("paper-repro", help="运行 20 篇经典/前沿对称密码论文的独立可复现实验")
-    pr.add_argument("--paper", default=None, help="论文 slug（使用 --list 查看全部 20 篇）")
-    pr.add_argument("--all", action="store_true", help="运行全部 20 篇论文复现并汇总验证状态")
-    pr.add_argument("--list", action="store_true", help="列出全部可复现论文 slug")
-    pr.set_defaults(func=cmd_paper_repro)
-
-    a10 = sub.add_parser("aes-10r-frontier", help="完整 10 轮 AES-128 前沿实验：2 故障 R8-DFA 全密钥恢复 & Biclique 子空间验证")
-    a10.add_argument("--mode", choices=["both", "dfa2", "biclique"], default="both")
-    a10.add_argument("--faults", type=int, default=2, help="R8 MixColumns 前单字节故障密文数（默认仅 2 个）")
-    a10.add_argument("--key", default=None, help="16 字节十六进制测试密钥（默认随机）")
-    a10.add_argument("--seed", type=int, default=42)
-    a10.set_defaults(func=cmd_aes_10r_frontier)
-
-    af = sub.add_parser("aes-8to10r-feasible", help="8-10 轮 AES-128 低复杂度可行方案套件：1-Fault DFA / Cache-Timing / CPA Power / Known-Key 8r Rebound")
-    af.add_argument("--mode", choices=["all", "dfa1", "cache", "cpa", "rebound8"], default="all")
-    af.add_argument("--key", default=None, help="可选 32 hex 字符 128-bit 密钥")
-    af.add_argument("--seed", type=int, default=42)
-    af.set_defaults(func=cmd_aes_8to10r_feasible)
-
-    aab = sub.add_parser("aes-ablation", help="完整 10 轮 AES-128 四维结构消融实验（去 S-box 非线性 / 去 MC / 去 SR / 同轮密钥 Slide）")
-    aab.add_argument("--seed", type=int, default=42)
-    aab.set_defaults(func=cmd_aes_ablation)
-
-    ark = sub.add_parser("aes-rk-192-256", help="相关密钥 9-10 轮 AES-192 / AES-256 密码分析复现（FIPS-197 向量 + 局部碰撞 + CP-SAT）")
-    ark.add_argument("--timeout", type=float, default=15.0)
-    ark.add_argument("--seed", type=int, default=42)
-    ark.set_defaults(func=cmd_aes_rk_192_256)
-
-    ahb = sub.add_parser("aes-hybrid-blackbox", help="混合算法纯黑盒 AES 探索：6 轮 Partial-Sums+密钥扩展耦合(-33% CP) / Boomerang 6r-10r 边界 / 1r-10r 相变扫描")
-    ahb.add_argument("--mode", choices=["all", "sr6-hybrid", "boom-barrier", "phase-sweep"], default="all")
-    ahb.add_argument("--sets", type=int, default=4)
-    ahb.add_argument("--timeout", type=float, default=15.0)
-    ahb.add_argument("--seed", type=int, default=42)
-    ahb.set_defaults(func=cmd_aes_hybrid_blackbox)
-
-    abb = sub.add_parser("aes-blackbox-frontier", help="黑盒 AES 前沿全套件（4r-10r）：optimal10 / yoyo5 / sr5 / sr6 / mixture / mult8 / id-barrier / id5 / mitm / divprop / exchange / retracing-bench / diff-enum")
-    abb.add_argument("--mode", choices=["all", "optimal10", "yoyo5", "sr5", "sr6", "mixture", "mult8", "id-barrier", "id5", "mitm", "divprop", "exchange", "retracing-bench", "diff-enum"], default="all")
-    abb.add_argument("--timeout", type=float, default=30.0)
-    abb.add_argument("--trials", type=int, default=512)
-    abb.add_argument("--max-sets", type=int, default=8)
-    abb.add_argument("--bench-keys", type=int, default=2)
-    abb.add_argument("--seed", type=int, default=42)
-    abb.set_defaults(func=cmd_aes_blackbox_frontier)
 
     ver = sub.add_parser("verify", help="用测试向量校验参考实现")
     ver.add_argument("--json", action="store_true")
@@ -4250,10 +3957,6 @@ def build_parser() -> argparse.ArgumentParser:
     pa.add_argument("--notes", default=None)
     pa.add_argument("--no-validate", action="store_true", help="跳过 spec 字段/范围检查")
     pa.set_defaults(func=cmd_plan_add)
-
-    pg = sub.add_parser("plan-from-gaps", help="按 gap radar 自动生成 needs_model 计划")
-    pg.add_argument("--limit", type=int, default=5)
-    pg.set_defaults(func=cmd_plan_from_gaps)
 
     pra = sub.add_parser("plan-run-approved", help="批量执行已审批的计划")
     pra.add_argument("--limit", type=int, default=5)
@@ -4321,7 +4024,6 @@ def build_parser() -> argparse.ArgumentParser:
 
     lm = sub.add_parser("llm", help="查看当前 LLM 提供商/模型，并可做连通性测试")
     lm.add_argument("--test", action="store_true", help="发一条最小 chat 请求验证 key/model")
-    lm.add_argument("--diagnose", action="store_true", help="输出脱敏 provider 诊断信息")
     lm.set_defaults(func=cmd_llm)
 
     a = sub.add_parser("agent", help="运行工具调用型研究智能体")
@@ -4333,14 +4035,12 @@ def build_parser() -> argparse.ArgumentParser:
     a.add_argument("--offline", action="store_true")
     a.add_argument("--autonomous", action="store_true", help="使用内置自主研究目标")
     a.add_argument("--session", type=int, default=None, help="恢复已有 agent session id")
-    a.add_argument("--role", default="researcher", choices=["lead", "coordinator", "researcher", "steward", "clean_room", "zero_import"])
-    a.add_argument("--isolation", default=None, choices=["standard", "clean_room", "zero_import"])
-    a.add_argument("--worker-name", default=None)
-    a.add_argument("--workspace", default=None)
-    a.add_argument("--no-live-memory", action="store_true")
     a.add_argument("--max-tool-rounds", type=int, default=12)
     a.add_argument("--max-tokens", type=int, default=0, help="token 预算；0 表示不限制")
     a.add_argument("--max-seconds", type=float, default=0.0, help="时间预算；0 表示不限制")
+    a.add_argument("--role", default=None, help="角色：lead/scout/theorist/experimenter/verifier/steward/critic/clean_room")
+    a.add_argument("--skills", default="", help="额外技能名，逗号分隔（kb/skills）")
+    a.add_argument("--max-concurrent-jobs", type=int, default=2, help="异步计算最大并发")
     a.set_defaults(func=cmd_agent)
 
     asess = sub.add_parser("agent-sessions", help="列出持久化 agent 会话")
@@ -4359,10 +4059,11 @@ def build_parser() -> argparse.ArgumentParser:
     acompact.add_argument("--max-chars", type=int, default=500000)
     acompact.set_defaults(func=cmd_agent_compact)
 
-    w = sub.add_parser("web", help="启动 Web 面板")
+    w = sub.add_parser("web", help="启动 Web 可视化与命令行一体化工作台（默认自动打开浏览器）")
     w.add_argument("--host", default="127.0.0.1")
     w.add_argument("--port", type=int, default=8000)
     w.add_argument("--debug", action="store_true")
+    w.add_argument("--no-browser", action="store_true", help="仅启动服务，不自动打开默认浏览器")
     w.set_defaults(func=cmd_web)
 
     ds = sub.add_parser("datasette", help="用 Datasette 只读探索 SQLite（需先安装 datasette）")
@@ -4381,98 +4082,242 @@ def build_parser() -> argparse.ArgumentParser:
     d.add_argument("--timeout", type=float, default=30.0)
     d.set_defaults(func=cmd_demo)
 
-    lm2 = sub.add_parser("live-memory", help="有界活记忆文件（PRIMITIVES/SYMBOLIC_CARDS/GRAVEYARD/ASSUMPTIONS/ACTIVE_LEDGER）")
-    lm2.add_argument("--action", choices=["init", "status", "show", "write"], default="status")
-    lm2.add_argument("--name", default=None)
-    lm2.add_argument("--content", default=None)
-    lm2.add_argument("--mode", choices=["replace", "append"], default="replace")
-    lm2.add_argument("--isolation", choices=["standard", "clean_room", "zero_import"], default="standard")
-    lm2.add_argument("--archive-overflow", action="store_true")
-    lm2.add_argument("--workspace", default=None)
-    lm2.set_defaults(func=cmd_live_memory)
+    # --- Living memory (bounded shared memory files) ---
+    lm = sub.add_parser("living-memory", aliases=["memory-files"],
+                        help="查看/同步/追加有界活记忆（PRIMITIVES/SYMBOLIC_CARDS/GRAVEYARD/...）")
+    lm.add_argument("--sync", action="store_true", help="从研究记忆/负结果/假设同步到活记忆")
+    lm.add_argument("--append", default=None, help='追加一行，例如 "GRAVEYARD:[sm4:5轮hull] -> 仅1条trail"')
+    lm.add_argument("--name", default=None, help="配合 --append 指定层名（若 --append 未带 NAME: 前缀）")
+    lm.add_argument("--archive", default=None, metavar="NAME", help="把某层的正文移入 ARCHIVE_LOG 并重置")
+    lm.add_argument("--contains", default=None, help="仅归档包含该子串的行")
+    lm.add_argument("--json", action="store_true")
+    lm.set_defaults(func=cmd_living_memory)
 
-    cj = sub.add_parser("compute-job", help="异步沙箱计算作业：submit/list/get/cancel/recover")
-    cj.add_argument("--action", choices=["submit", "list", "get", "cancel", "recover"], default="list")
-    cj.add_argument("--code", default=None)
-    cj.add_argument("--file", default=None)
-    cj.add_argument("--timeout", type=float, default=120.0)
-    cj.add_argument("--wait", action="store_true")
-    cj.add_argument("--job", type=int, default=0)
-    cj.add_argument("--status", default=None)
-    cj.add_argument("--limit", type=int, default=20)
-    cj.add_argument("--workspace", default=None)
-    cj.set_defaults(func=cmd_compute_job)
+    # --- Full-text paper library + knowledge cards ---
+    la = sub.add_parser("library-add", help="把本地 PDF/TXT/MD 归档到全文文献库（内容寻址+分页抽取）")
+    la.add_argument("paths", nargs="+", help="PDF/TXT/MD 文件或目录")
+    la.add_argument("--paper-slug", default=None, help="关联 kb 文献 slug")
+    la.add_argument("--title", default=None)
+    la.add_argument("--authors", default=None)
+    la.add_argument("--year", type=int, default=None)
+    la.add_argument("--venue", default=None)
+    la.add_argument("--topic", default=None)
+    la.add_argument("--source-url", default=None)
+    la.add_argument("--ingest", action="store_true", help="归档后刷新论文数据库")
+    la.set_defaults(func=cmd_library_add)
 
-    lb = sub.add_parser("library", help="PDF 全文页级检索与知识卡审批（add/list/search/read/card-*）")
-    lb.add_argument("--action", choices=["add", "list", "search", "read", "card-add", "card-list", "card-show", "card-review"], default="list")
-    lb.add_argument("--path", default=None)
-    lb.add_argument("--title", default=None)
-    lb.add_argument("--authors", default=None)
-    lb.add_argument("--topic", default=None)
-    lb.add_argument("--year", type=int, default=None)
-    lb.add_argument("--doc", type=int, default=None)
-    lb.add_argument("--query", default=None)
-    lb.add_argument("--approved-only", action="store_true")
-    lb.add_argument("--page-start", type=int, default=1)
-    lb.add_argument("--page-end", type=int, default=None)
-    lb.add_argument("--max-chars", type=int, default=12000)
-    lb.add_argument("--card-key", default=None)
-    lb.add_argument("--body", default=None)
-    lb.add_argument("--pages", default="")
-    lb.add_argument("--kind", choices=["general", "K1", "K2", "K3"], default="general")
-    lb.add_argument("--depends-on", default="")
-    lb.add_argument("--status", default=None)
-    lb.add_argument("--reviewer", default="human")
-    lb.add_argument("--note", default="")
-    lb.add_argument("--limit", type=int, default=30)
-    lb.set_defaults(func=cmd_library)
+    ll = sub.add_parser("library-list", help="列出全文文献库论文")
+    ll.add_argument("--limit", type=int, default=100)
+    ll.add_argument("--json", action="store_true")
+    ll.set_defaults(func=cmd_library_list)
 
-    ch = sub.add_parser("challenge", help="固定挑战 pinned oracle：list/verify/review/gate/archive")
-    ch.add_argument("--action", choices=["list", "verify", "review", "gate", "archive"], default="list")
-    ch.add_argument("--challenge-id", default=None)
-    ch.add_argument("--witness", default=None)
-    ch.add_argument("--witness-file", default=None)
-    ch.add_argument("--reasoning", default="")
-    ch.add_argument("--reviewer", default="blind")
-    ch.add_argument("--out", default=None)
-    ch.set_defaults(func=cmd_challenge)
+    lse = sub.add_parser("library-search", help="在全文文献库中检索页面文本")
+    lse.add_argument("query")
+    lse.add_argument("--paper", default=None)
+    lse.add_argument("--limit", type=int, default=8)
+    lse.add_argument("--json", action="store_true")
+    lse.set_defaults(func=cmd_library_search)
 
-    cp = sub.add_parser("checkpoint", help="agent session 检查点：save/list/get/restore")
-    cp.add_argument("--action", choices=["save", "list", "get", "restore"], default="list")
-    cp.add_argument("--session", type=int, default=None)
-    cp.add_argument("--checkpoint", type=int, default=0)
-    cp.add_argument("--kind", default="manual")
-    cp.add_argument("--status", default=None)
-    cp.add_argument("--limit", type=int, default=20)
-    cp.set_defaults(func=cmd_checkpoint)
+    lrd = sub.add_parser("library-read", help="按页阅读全文文献库论文")
+    lrd.add_argument("paper", help="paper_id 前缀 / paper_slug / 标题片段")
+    lrd.add_argument("--pages", default=None, help="页码，如 1,3-5；缺省全部（受 max-chars 截断）")
+    lrd.add_argument("--max-chars", type=int, default=12000)
+    lrd.add_argument("--json", action="store_true")
+    lrd.set_defaults(func=cmd_library_read)
 
-    sk = sub.add_parser("skills", help="Agent procedural skills: list/find/show/load/validate")
-    sk.add_argument("--action", choices=["list", "find", "show", "load", "validate"], default="list")
-    sk.add_argument("--name", default=None)
-    sk.add_argument("--query", default=None)
-    sk.add_argument("--role", default=None)
-    sk.add_argument("--strict", action="store_true")
-    sk.add_argument("--limit", type=int, default=10)
-    sk.set_defaults(func=cmd_skills)
+    lca = sub.add_parser("library-card-add", help="为全文库论文创建知识卡（默认 pending，需审核）")
+    lca.add_argument("paper")
+    lca.add_argument("--title", required=True)
+    lca.add_argument("--body", default="")
+    lca.add_argument("--body-file", default=None)
+    lca.add_argument("--pages", default="")
+    lca.add_argument("--created-by", default="human")
+    lca.add_argument("--approve", action="store_true", help="人工创建时可直接批准")
+    lca.set_defaults(func=cmd_library_card_add)
 
-    cfs = sub.add_parser("context-fs", help="symagent:// 统一上下文文件系统：ls/tree/read/find/traces（L0/L1/L2）")
-    cfs.add_argument("--action", choices=["ls", "tree", "read", "find", "traces"], default="ls")
-    cfs.add_argument("--uri", default="")
-    cfs.add_argument("--query", default=None)
-    cfs.add_argument("--level", type=int, default=2)
-    cfs.add_argument("--match-level", type=int, default=None)
-    cfs.add_argument("--depth", type=int, default=2)
-    cfs.add_argument("--limit", type=int, default=20)
-    cfs.add_argument("--max-chars", type=int, default=12000)
-    cfs.add_argument("--page-start", type=int, default=None)
-    cfs.add_argument("--page-end", type=int, default=None)
-    cfs.set_defaults(func=cmd_context_fs)
+    lcauto = sub.add_parser("library-card-auto", help="从第 1 页自动生成待审“摘要摘录”卡片（pending，不自动批准）")
+    lcauto.add_argument("paper", nargs="?", default=None)
+    lcauto.add_argument("--all", action="store_true", help="为所有已归档论文生成")
+    lcauto.set_defaults(func=cmd_library_card_auto)
 
-    ac = sub.add_parser("agent-commit", help="归档 agent session、生成摘要并抽取长期研究记忆")
-    ac.add_argument("session", type=int)
-    ac.add_argument("--keep-last", type=int, default=0)
-    ac.add_argument("--reason", default="manual")
-    ac.set_defaults(func=cmd_agent_commit)
+    lcr = sub.add_parser("library-card-review", help="审核知识卡：--approve 批准 / 缺省拒绝 / --withdraw 撤回")
+    lcr.add_argument("card_id")
+    lcr.add_argument("--approve", action="store_true")
+    lcr.add_argument("--withdraw", action="store_true")
+    lcr.add_argument("--reviewer", default="human")
+    lcr.add_argument("--note", default="")
+    lcr.set_defaults(func=cmd_library_card_review)
+
+    lcs = sub.add_parser("library-cards", help="列出知识卡（最新版本）")
+    lcs.add_argument("--status", default=None, help="pending/approved/rejected/withdrawn")
+    lcs.add_argument("--paper", default=None)
+    lcs.add_argument("--limit", type=int, default=50)
+    lcs.add_argument("--json", action="store_true")
+    lcs.set_defaults(func=cmd_library_cards)
+
+    # --- Async compute jobs ---
+    csub = sub.add_parser("compute-submit", help="提交异步长程 Python 计算作业")
+    csub.add_argument("--code", default=None)
+    csub.add_argument("--file", default=None)
+    csub.add_argument("--arg", action="append", default=None, help="传给脚本的参数，可重复")
+    csub.add_argument("--label", default=None)
+    csub.add_argument("--timeout", type=float, default=600.0)
+    csub.add_argument("--max-concurrent", type=int, default=2)
+    csub.add_argument("--wait", type=float, default=0.0, help="等待完成的最大秒数；0 表示立即返回")
+    csub.set_defaults(func=cmd_compute_submit)
+
+    clist = sub.add_parser("compute-list", help="列出异步计算作业")
+    clist.add_argument("--status", default=None)
+    clist.add_argument("--limit", type=int, default=20)
+    clist.add_argument("--json", action="store_true")
+    clist.set_defaults(func=cmd_compute_list)
+
+    cshow = sub.add_parser("compute-show", help="查看异步计算作业状态/输出")
+    cshow.add_argument("job_id")
+    cshow.add_argument("--output", default=None, help="读取 stdout/stderr/result/outputs 文件名")
+    cshow.set_defaults(func=cmd_compute_show)
+
+    ccancel = sub.add_parser("compute-cancel", help="取消异步计算作业（终止进程树）")
+    ccancel.add_argument("job_id")
+    ccancel.set_defaults(func=cmd_compute_cancel)
+
+    cwait = sub.add_parser("compute-wait", help="等待异步计算作业完成")
+    cwait.add_argument("job_id")
+    cwait.add_argument("--timeout", type=float, default=120.0)
+    cwait.set_defaults(func=cmd_compute_wait)
+
+    # --- Roles / skills / team ---
+    rl = sub.add_parser("roles", help="列出多智能体角色、隔离模式、技能与工具边界")
+    rl.add_argument("--json", action="store_true")
+    rl.set_defaults(func=cmd_roles)
+
+    skl = sub.add_parser("skills", help="列出 kb/skills 下的技能包")
+    skl.add_argument("--json", action="store_true")
+    skl.set_defaults(func=cmd_skills)
+
+    sks = sub.add_parser("skill-show", help="查看一个技能包全文")
+    sks.add_argument("name")
+    sks.add_argument("--json", action="store_true")
+    sks.set_defaults(func=cmd_skill_show)
+
+    tm = sub.add_parser("team", help="运行多角色研究团队（scout→theorist→experimenter→verifier→steward）")
+    tm.add_argument("--goal", required=True)
+    tm.add_argument("--roles", default=None, help="逗号分隔角色序列；缺省 scout,theorist,experimenter,verifier,steward")
+    tm.add_argument("--cipher", default=None)
+    tm.add_argument("--method", default=None)
+    tm.add_argument("--max-tool-rounds", type=int, default=6)
+    tm.add_argument("--max-tokens", type=int, default=0)
+    tm.add_argument("--max-seconds-per-role", type=float, default=240.0)
+    tm.add_argument("--total-seconds", type=float, default=0.0)
+    tm.add_argument("--out", default=None)
+    tm.add_argument("--json", action="store_true")
+    tm.set_defaults(func=cmd_team)
+
+    tmr = sub.add_parser("team-runs", help="列出团队运行记录")
+    tmr.add_argument("--limit", type=int, default=20)
+    tmr.add_argument("--json", action="store_true")
+    tmr.set_defaults(func=cmd_team_runs)
+
+    tms = sub.add_parser("team-show", help="查看一次团队运行步骤/交接/黑板")
+    tms.add_argument("ident")
+    tms.add_argument("--json", action="store_true")
+    tms.set_defaults(func=cmd_team_show)
+
+    tmres = sub.add_parser("team-resume", help="从检查点恢复暂停/中断的团队运行")
+    tmres.add_argument("ident")
+    tmres.add_argument("--max-tool-rounds", type=int, default=None)
+    tmres.add_argument("--max-seconds-per-role", type=float, default=None)
+    tmres.add_argument("--json", action="store_true")
+    tmres.set_defaults(func=cmd_team_resume)
+
+    # --- Distillation corpus ---
+    dsel = sub.add_parser("distill-select", help="按 A–K 均衡/证据强度为蒸馏挑选论文")
+    dsel.add_argument("--categories", default=None, help="逗号分隔 A–K")
+    dsel.add_argument("--since", type=int, default=None)
+    dsel.add_argument("--until", type=int, default=None)
+    dsel.add_argument("--limit", type=int, default=60)
+    dsel.add_argument("--per-category", type=int, default=4)
+    dsel.add_argument("--require-abstract", action="store_true")
+    dsel.add_argument("--require-library", action="store_true")
+    dsel.add_argument("--include-extra", action="store_true", help="也纳入 LLM/tool/非 A–K 子类")
+    dsel.add_argument("--out", default=None)
+    dsel.add_argument("--json", action="store_true")
+    dsel.set_defaults(func=cmd_distill_select)
+
+    dexp = sub.add_parser("distill-export", help="导出蒸馏语料包（papers/tasks/verification_refs/dataset_card/manifest）")
+    dexp.add_argument("--out", required=True, help="输出目录，例如 data/distill/pack-01")
+    dexp.add_argument("--slugs", default=None, help="逗号分隔的论文 slug（覆盖自动选材）")
+    dexp.add_argument("--categories", default=None)
+    dexp.add_argument("--since", type=int, default=None)
+    dexp.add_argument("--limit", type=int, default=60)
+    dexp.add_argument("--per-category", type=int, default=4)
+    dexp.add_argument("--chunk-chars", type=int, default=3200)
+    dexp.add_argument("--no-fulltext", action="store_true", help="不包含全文分块")
+    dexp.add_argument("--no-tasks", action="store_true")
+    dexp.add_argument("--include-pending-cards", action="store_true")
+    dexp.add_argument("--require-library", action="store_true")
+    dexp.set_defaults(func=cmd_distill_export)
+
+    dver = sub.add_parser("distill-verify", help="校验教师模型蒸馏输出 JSONL（schema/事实冲突/越界声明）")
+    dver.add_argument("outputs", help="教师模型输出 JSONL：每行 {id, output} 或 {task_id, output}")
+    dver.add_argument("--pack", default="data/distill/pack-01", help="蒸馏包目录（读取 tasks.jsonl / verification_refs.jsonl）")
+    dver.add_argument("--tasks", default=None, help="单独指定 tasks.jsonl")
+    dver.add_argument("--refs", default=None, help="单独指定 verification_refs.jsonl")
+    dver.add_argument("--strict", action="store_true", help="把冲突/越界/证据等级夸大也视为失败")
+    dver.add_argument("--out", default=None, help="写入 Markdown 报告")
+    dver.add_argument("--json", action="store_true")
+    dver.set_defaults(func=cmd_distill_verify)
+
+    rp = sub.add_parser("repro-paper", help="列出或实时执行/独立复核 80 篇论文复现实验")
+    rp.add_argument("paper", nargs="?", default=None, help="论文 slug 或 skill 名称")
+    rp.add_argument("--list", action="store_true", help="列出所有已注册可运行复现")
+    rp.add_argument("--category", default=None, help="按子方向过滤（如 A/D/1.2-I）")
+    rp.add_argument("--json", action="store_true")
+    rp.set_defaults(func=cmd_repro_paper)
+
+    bb = sub.add_parser("blind-bench", help="运行 CryptanalysisBench 风格 5 项隔离盲测发现基准")
+    bb.add_argument("--seed", type=int, default=2026)
+    bb.add_argument("--timeout", type=float, default=20.0)
+    bb.add_argument("--json", action="store_true")
+    bb.set_defaults(func=cmd_blind_bench)
+
+    ss = sub.add_parser("semantic-search", help="跨语种混合语义 + FTS5 知识库检索")
+    ss.add_argument("query", help="中英文或混合密码学概念查询")
+    ss.add_argument("--kind", default=None, help="可选类型过滤：cipher/paper/method_card/skill/standard/code_template")
+    ss.add_argument("--limit", type=int, default=12)
+    ss.add_argument("--json", action="store_true")
+    ss.set_defaults(func=cmd_semantic_search)
+
+    em = sub.add_parser("export-model", help="从 CipherDAG 导出 DIMACS CNF / SMT-LIB2 / CPLEX LP / MiniZinc 模型")
+    em.add_argument("preset", help="预设名：present/gift/skinny/midori/led/prince/rectangle/speck32/alzette/lblock-feistel")
+    em.add_argument("--rounds", type=int, default=2)
+    em.add_argument("--out-dir", default=None, help="可选输出目录以写入 .cnf/.smt2/.lp/.mzn 文件")
+    em.add_argument("--no-verify", action="store_true")
+    em.add_argument("--json", action="store_true")
+    em.set_defaults(func=cmd_export_model)
+
+    ev = sub.add_parser("evolve-distinguisher", help="运行 AlphaEvolve/EvoCrypto 风格进化差分-线性区分器搜索")
+    ev.add_argument("cipher", default="speck32")
+    ev.add_argument("--rounds", type=int, default=3)
+    ev.add_argument("--population", type=int, default=12)
+    ev.add_argument("--generations", type=int, default=4)
+    ev.add_argument("--eval-samples", type=int, default=256)
+    ev.add_argument("--heldout-samples", type=int, default=2048)
+    ev.add_argument("--seed", type=int, default=42)
+    ev.add_argument("--json", action="store_true")
+    ev.set_defaults(func=cmd_evolve_distinguisher)
+
+    ask_p = sub.add_parser("ask", help="✨ 一句话自然语言自主密码分析副驾（自动规划、求解并核验；无参数进入交互模式）")
+    ask_p.add_argument("prompt", nargs="*", help="自然语言研究需求（省略则进入交互式多轮副驾）")
+    ask_p.add_argument("--mode", choices=["auto", "local", "llm"], default="auto", help="auto=优先LLM并离线无缝回退；local=本地自主引擎；llm=强制LLM")
+    ask_p.add_argument("--plan-only", action="store_true", help="仅预览自主规划步骤，不立即执行")
+    ask_p.add_argument("--max-tool-rounds", type=int, default=10)
+    ask_p.add_argument("--json", action="store_true")
+    ask_p.set_defaults(func=cmd_ask)
+
+    qs_p = sub.add_parser("quickstart", help="🚀 30 秒快速上手指南与平台实时能力总览")
+    qs_p.add_argument("--json", action="store_true")
+    qs_p.set_defaults(func=cmd_quickstart)
 
     return p
 
@@ -4488,6 +4333,8 @@ def main(argv: Optional[list[str]] = None) -> int:
             pass
     parser = build_parser()
     args = parser.parse_args(argv)
+    if not getattr(args, "command", None):
+        return cmd_web(argparse.Namespace(host="127.0.0.1", port=8000, debug=False, no_browser=False))
     return int(args.func(args))
 
 

@@ -1,0 +1,212 @@
+# 2024–2026 前沿补充层：算术化友好（AO/ZK-Friendly）密码、Category I 回弹攻击、
+# 回旋镖/不可能差分自动化验证与 Autoguess 经典框架。
+# 全部条目均已核对真实 IACR ePrint 编号、作者与标题，不编造元数据。
+papers:
+  - slug: eprint-2019-458-poseidon
+    title: "Poseidon: A New Hash Function for Zero-Knowledge Proof Systems"
+    authors: Lorenzo Grassi, Dmitry Khovratovich, Christian Rechberger, Arnab Roy, Markus Schofnegger
+    year: 2021
+    venue: USENIX Security 2021 / ePrint 2019/458
+    category: "1.3"
+    subcategory: "K"
+    abstract: >-
+      提出面向零知识证明系统（SNARK/STARK）的算术化友好哈希函数 Poseidon，采用 Hades
+      策略在大素域上混合全轮与部分轮幂次 S 盒（x^3 / x^5）和 MDS 线性层，大幅降低算术电路约束数。
+    url: https://eprint.iacr.org/2019/458
+    tags: ["arithmetization-oriented", "Poseidon", "ZK-hash", "Hades", "algebraic"]
+    status: verified
+
+  - slug: eprint-2023-323-poseidon2
+    title: "Poseidon2: A Faster Version of the Poseidon Hash Function"
+    authors: Lorenzo Grassi, Dmitry Khovratovich, Markus Schofnegger
+    year: 2023
+    venue: AFRICACRYPT 2023 / ePrint 2023/323
+    category: "1.3"
+    subcategory: "K"
+    abstract: >-
+      提出 Poseidon 的高速改进版本 Poseidon2，通过优化内外线性层减少最高 90% 乘法开销和
+      70% Plonk 约束，同时修复早期 Hades 设计的代数分析边界并同时支持 Sponge 与压缩模式。
+    url: https://eprint.iacr.org/2023/323
+    tags: ["arithmetization-oriented", "Poseidon2", "ZK-hash", "design"]
+    status: verified
+
+  - slug: eprint-2022-840-anemoi
+    title: "New Design Techniques for Efficient Arithmetization-Oriented Hash Functions: Anemoi Permutations and Jive Compression Mode"
+    authors: Clémence Bouvier, Pierre Briaud, Pyrros Chaidos, Léo Perrin, Robin Salen, Vesselin Velichkov, Danny Willems
+    year: 2023
+    venue: CRYPTO 2023 / ePrint 2022/840
+    category: "1.3"
+    subcategory: "K"
+    abstract: >-
+      提出面向零知识证明的 Anemoi 置换族与 Jive 压缩模式，引入 Flystel 蝶形 S 盒结构，
+      在 R1CS 与 Plonk 算术化后端下同时实现极低电路约束开销与清晰代数安全边界。
+    url: https://eprint.iacr.org/2022/840
+    tags: ["arithmetization-oriented", "Anemoi", "Flystel", "ZK-hash"]
+    status: verified
+
+  - slug: eprint-2022-403-griffin
+    title: "Horst Meets Fluid-SPN: Griffin for Zero-Knowledge Applications"
+    authors: Lorenzo Grassi, Yonglin Hao, Christian Rechberger, Markus Schofnegger, Roman Walch, Qingju Wang
+    year: 2023
+    venue: CRYPTO 2023 / ePrint 2022/403
+    category: "1.3"
+    subcategory: "K"
+    abstract: >-
+      将 Horst 结构与 Fluid-SPN 结合提出算术化友好置换 Griffin，利用逆幂映射与仿射-乘法混合层
+      在保持极低验证电路约束的同时抵抗插值攻击与 Gröbner 基代数攻击。
+    url: https://eprint.iacr.org/2022/403
+    tags: ["arithmetization-oriented", "Griffin", "Fluid-SPN", "ZK-hash"]
+    status: verified
+
+  - slug: eprint-2024-347-freelunch
+    title: "The Algebraic FreeLunch: Efficient Gröbner Basis Attacks Against Arithmetization-Oriented Primitives"
+    authors: Augustin Bariant, Aurélien Boeuf, Axel Lemoine, Irati Manterola Ayala, Morten Øygarden, Léo Perrin, Håvard Raddum
+    year: 2024
+    venue: CRYPTO 2024 / ePrint 2024/347
+    category: "1.1"
+    subcategory: "F"
+    abstract: >-
+      提出 FreeLunch 代数攻击框架，针对 Griffin、Anemoi 与 ArionHash 等算术化友好置换的 CICO 问题，
+      通过精心设计单项式序使自然多项式系统直接成为零计算成本的 Gröbner 基，显著降低代数求解复杂度。
+    url: https://eprint.iacr.org/2024/347
+    tags: ["arithmetization-oriented", "CICO", "Groebner basis", "FreeLunch", "Anemoi", "Griffin"]
+    status: verified
+
+  - slug: eprint-2024-250-anemoi-six-worlds
+    title: "Exploring the Six Worlds of Gröbner Basis Cryptanalysis: Application to Anemoi"
+    authors: Katharina Koschatko, Reinhard Lüftenegger, Christian Rechberger
+    year: 2024
+    venue: IACR ToSC 2024 / ePrint 2024/250
+    category: "1.1"
+    subcategory: "F"
+    abstract: >-
+      系统梳理算术化友好密码 Gröbner 基分析的“六重世界”（建模选择、单项式序、复杂度口径与实验验证），
+      并对素域上的 Anemoi 置换给出更精确的轮数安全界与实测验证。
+    url: https://eprint.iacr.org/2024/250
+    tags: ["arithmetization-oriented", "Anemoi", "Groebner basis", "CICO"]
+    status: verified
+
+  - slug: eprint-2025-1916-poseidon-graeffe
+    title: "Graeffe-Based Attacks on Poseidon and NTT Lower Bounds"
+    authors: Ziyu Zhao, Antonio Sanso, Giuseppe Vitto, Jintai Ding
+    year: 2025
+    venue: ePrint 2025/1916
+    category: "1.1"
+    subcategory: "F"
+    abstract: >-
+      将 Graeffe 变换引入针对 Poseidon/Poseidon2 缩减轮 CICO 问题的单变量插值求根攻击，
+      实现数量级的耗时与内存加速，同时证明代数插值攻击中 NTT 访存下界对实际安全边际的制约。
+    url: https://eprint.iacr.org/2025/1916
+    tags: ["arithmetization-oriented", "Poseidon", "interpolation", "Graeffe", "CICO"]
+    status: verified
+
+  - slug: eprint-2024-1508-aes-rebound-key-collision
+    title: "Key Collisions on AES and Its Applications"
+    authors: Kodai Taiyama, Kosei Sakamoto, Ryoma Ito, Kazuma Taka, Takanori Isobe
+    year: 2024
+    venue: ePrint 2024/1508
+    category: "1.2"
+    subcategory: "I"
+    abstract: >-
+      研究 AES 的目标明文密钥碰撞与 Davies-Meyer 哈希模式安全，提出基于位级差分行为的分层自动化
+      rebound 攻击搜索工具，给出缩减轮 AES-DM 的单块与半自由起始碰撞攻击。
+    url: https://eprint.iacr.org/2024/1508
+    tags: ["rebound", "AES", "key-collision", "Davies-Meyer", "automated"]
+    status: verified
+
+  - slug: eprint-2026-1050-gd-rebound-aes256
+    title: "Guess-and-Determine Rebound Revisited: Full Quantum Collision Attack on AES-256 in DM Hash Mode"
+    authors: Liyuan Tang, Lingyue Qin, Shiqi Hou, Xiaoyang Dong
+    year: 2026
+    venue: ePrint 2026/1050
+    category: "1.2"
+    subcategory: "I"
+    abstract: >-
+      在 CRYPTO 2025 猜测-确定回弹（GD Rebound）框架上构建经典与量子统一模型，将半自由起始碰撞
+      转化为 Davies-Meyer 完整碰撞，首次给出 AES-256-DM 全轮量子碰撞攻击并改进 AES-128/192-DM 结果。
+    url: https://eprint.iacr.org/2026/1050
+    tags: ["rebound", "guess-and-determine", "quantum", "AES-256", "Davies-Meyer"]
+    status: verified
+
+  - slug: eprint-2026-3376-mitm-gd-rebound-aes
+    title: "Meet-in-the-Middle Meets Guess-and-Determine Rebound: Applications to AES"
+    authors: Qingliang Hou, Liyuan Tang, Xiaoyang Dong
+    year: 2026
+    venue: ePrint 2026/3376
+    category: "1.2"
+    subcategory: "I"
+    abstract: >-
+      将中间相遇（MitM）与活跃 S 盒线性化嵌入猜测-确定回弹（GD Rebound）的入站阶段，
+      有效克服高轮非线性环回溯瓶颈，显著优化缩减轮 AES-128 与全轮 AES-256 的选择密钥区分器复杂度。
+    url: https://eprint.iacr.org/2026/3376
+    tags: ["rebound", "MITM", "guess-and-determine", "AES", "super-sbox"]
+    status: verified
+
+  - slug: eprint-2024-1008-impossible-boomerang
+    title: "Multi-round Dependency Identification: Theoretical Construction and Automatic Search of Impossible Boomerang Distinguishers"
+    authors: Xichao Hu, Lin Jiao, Dengguo Feng, Yongqiang Li, Yonglin Hao, Xinxin Gong
+    year: 2024
+    venue: ePrint 2024/1008
+    category: "1.1"
+    subcategory: "D"
+    abstract: >-
+      提出基于 SAT/SMT 的统一不可能回旋镖（Impossible Boomerang）区分器自动搜索框架，
+      同时处理单密钥与相关密钥多轮依赖矛盾，并应用于 SPECK、CHAM、GIFT-64、AES-128 与 SKINNY。
+    url: https://eprint.iacr.org/2024/1008
+    tags: ["boomerang", "impossible-boomerang", "SAT", "GIFT", "SPECK", "SKINNY", "AES"]
+    status: verified
+
+  - slug: eprint-2026-1891-future-boomerang
+    title: "Improved Related-Key Boomerang Distinguisher for Full-Round FUTURE"
+    authors: Guoqiang Liu, Suping Liu, Wuyou Zhang
+    year: 2026
+    venue: ePrint 2026/1891
+    category: "1.1"
+    subcategory: "D"
+    abstract: >-
+      针对轻量级分组密码 FUTURE 构建基于 BCT 的比特级约束模型，给出改进的全轮相关密钥回旋镖区分器。
+    url: https://eprint.iacr.org/2026/1891
+    tags: ["boomerang", "BCT", "related-key", "FUTURE", "automated"]
+    status: verified
+
+  - slug: eprint-2025-1552-minimalist-impossible-diff
+    title: "Minimalist Model for Impossible Differentials"
+    authors: Patrick Derbez, Marie Euler
+    year: 2025
+    venue: ePrint 2025/1552
+    category: "1.1"
+    subcategory: "A"
+    abstract: >-
+      提出极简正向 MILP 模型用于自动搜索不可能差分与对应密钥恢复攻击，在 SKINNY、Midori 与 AES
+      等面向字的分组密码上兼顾极小模型规模与高精度矛盾刻画。
+    url: https://eprint.iacr.org/2025/1552
+    tags: ["impossible-differential", "MILP", "SKINNY", "Midori", "AES"]
+    status: verified
+
+  - slug: eprint-2025-096-autodiver
+    title: "AutoDiVer: Automatically Verifying Differential Characteristics and Learning Key Conditions"
+    authors: Kai Hu, Patrick Derbez, Maria Eichlseder
+    year: 2025
+    venue: ePrint 2025/096
+    category: "1.1"
+    subcategory: "A"
+    abstract: >-
+      提出基于 SAT 的自动化差分特征验证与密钥条件学习工具 AutoDiVer，可精确检验差分特征在具体
+      密钥编排下的可达性与弱密钥条件，应用于 SKINNY、PRESENT、RECTANGLE 等算法。
+    url: https://eprint.iacr.org/2025/096
+    tags: ["differential", "SAT", "verification", "key-conditions", "SKINNY", "PRESENT", "RECTANGLE"]
+    status: verified
+
+  - slug: eprint-2021-1529-autoguess
+    title: "Autoguess: A Tool for Finding Guess-and-Determine Attacks and Key Bridges"
+    authors: Hosein Hadipour, Maria Eichlseder
+    year: 2022
+    venue: ACNS 2022 / ePrint 2021/1529
+    category: "1.1"
+    subcategory: "G"
+    abstract: >-
+      提出通用开源自动化工具 Autoguess，将流密码与分组密码中的猜测-确定问题与密钥桥接问题转化为
+      SAT/SMT/MILP/CP 与 Gröbner 基模型，自动搜索最小猜测基并生成可验证的推导路径。
+    url: https://eprint.iacr.org/2021/1529
+    tags: ["guess-and-determine", "key-bridge", "Autoguess", "SAT", "MILP", "CP"]
+    status: verified

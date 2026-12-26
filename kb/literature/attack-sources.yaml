@@ -436,7 +436,7 @@ papers:
   status: indexed
   notes: 由 CryptArena 索引抽取；数值与出处需按原文复核。
 - slug: eprint-2024-1136
-  title: 'Zhang, Hou, Liu: CRYPTO 2024 SHA-3 collision (ePrint 2024/1136)'
+  title: 'Probabilistic Linearization: Internal Differential Collisions in up to 6 Rounds of SHA-3'
   authors: Zhang, Hou, Liu
   year: 2024
   venue: ePrint 2024/1136
@@ -446,7 +446,7 @@ papers:
   status: indexed
   notes: 由 CryptArena 索引抽取；数值与出处需按原文复核。
 - slug: eprint-2022-184
-  title: Quantum Collision Attacks on Keccak-256 (ASIACRYPT 2022)
+  title: 'Exploring SAT for Cryptanalysis: (Quantum) Collision Attacks against 6-Round SHA-3 (Full Version)'
   authors: Guo, Liu, Song, Tu
   year: 2022
   venue: ePrint 2022/184

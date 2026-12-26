@@ -1,0 +1,400 @@
+{% extends "base.html" %}
+{% block title %}{{ platform_name }} · 🎛️ 可视化操作工作台{% endblock %}
+{% block content %}
+<section class="hero">
+  <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:14px;flex-wrap:wrap">
+    <div>
+      <h1>🎛️ 可视化操作工作台（Visual Cryptanalysis Lab）</h1>
+      <p>
+        全流程鼠标点选操作：覆盖全部 <strong>{{ catalog.ciphers|length }} 个算法</strong>的测试向量验签、CLAASP 差分/线性/雪崩全景分析、
+        <strong>4 格式形式化模型编译与下载</strong>（CNF / SMT2 / LP / MZN）、AlphaEvolve 进化区分器、sboxU S 盒深度对比、
+        <strong>{{ catalog.repro_papers|length }} 篇论文一键复现</strong> 与跨语种语义知识库检索。随时可切回 <a href="{{ url_for('copilot_page') }}">✨ 智能副驾</a> 或 <a href="{{ url_for('console_page') }}">⌨️ 命令行</a>。
+      </p>
+    </div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap">
+      <a class="btn" href="{{ url_for('copilot_page') }}">✨ 智能副驾</a>
+      <button type="button" class="btn-secondary" onclick="window.symagentOpenTerminal()">⌨️ 弹出命令行</button>
+    </div>
+  </div>
+</section>
+
+<div class="tabs" role="tablist">
+  <button type="button" class="tab-btn active" data-tab="tab-cipher">🔐 算法分析与形式化导出</button>
+  <button type="button" class="tab-btn" data-tab="tab-sbox">🧩 S 盒深度对比器</button>
+  <button type="button" class="tab-btn" data-tab="tab-repro">📄 80 篇论文一键复现</button>
+  <button type="button" class="tab-btn" data-tab="tab-search">🔎 跨语种语义检索</button>
+  <button type="button" class="tab-btn" data-tab="tab-frontier">🚀 前沿专题与盲测基准</button>
+</div>
+
+<!-- Tab 1: Cipher Lab & Formal Model Export -->
+<section class="tab-panel active" id="tab-cipher">
+  <div class="grid cols-2">
+    <div class="card">
+      <h3>✅ {{ catalog.ciphers|length }} 算法实时测试向量验签（KAT）</h3>
+      <p class="small muted">选择任意算法，现场执行参考实现并与官方测试向量比对。</p>
+      <div class="inline-form">
+        <select id="kat-cipher" style="min-width:220px">
+          {% for c in catalog.ciphers %}
+            <option value="{{ c.slug }}">{{ c.name }} ({{ c.family }} · {{ c.block_bits or '-' }}b)</option>
+          {% endfor %}
+        </select>
+        <button type="button" id="btn-kat">▶ 校验测试向量</button>
+        <a id="kat-detail-link" class="btn-secondary small" href="/ciphers/aes">查看档案</a>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>🧭 CLAASP CipherDAG 全景分析</h3>
+      <p class="small muted">一键同步运行精确差分、精确线性（Wallén 模加自动机）与雪崩/SAC/BIC 统计检验。</p>
+      <div class="inline-form">
+        <select id="dag-preset">
+          {% for p in catalog.dag_presets %}
+            <option value="{{ p.id }}" {% if p.id == 'speck32' %}selected{% endif %}>{{ p.label }}</option>
+          {% endfor %}
+        </select>
+        <label class="small muted">轮数 <input id="dag-rounds" type="number" min="1" max="5" value="3" style="width:68px"></label>
+        <button type="button" id="btn-dag">▶ 运行全景分析</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>📦 4 格式形式化模型编译与下载</h3>
+      <p class="small muted">自动编译为 DIMACS CNF（PySAT 实测）、SMT-LIB2（Z3 实测）、CPLEX LP 与 MiniZinc，并支持一键下载源码文件。</p>
+      <div class="inline-form">
+        <select id="exp-preset">
+          {% for p in catalog.dag_presets %}
+            <option value="{{ p.id }}" {% if p.id == 'speck32' %}selected{% endif %}>{{ p.label }}</option>
+          {% endfor %}
+        </select>
+        <label class="small muted">轮数 <input id="exp-rounds" type="number" min="1" max="4" value="2" style="width:68px"></label>
+        <button type="button" id="btn-export">📦 编译并验证</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>🧬 进化区分器 &amp; 多密钥可达性验证</h3>
+      <p class="small muted">AlphaEvolve 进化搜索（新鲜密钥留出集核验）或 AutoDiVer 多密钥具体可达性测试。</p>
+      <div class="inline-form">
+        <select id="evo-cipher">
+          {% for e in catalog.evolve_targets %}
+            <option value="{{ e.id }}">{{ e.label }}</option>
+          {% endfor %}
+        </select>
+        <label class="small muted">轮数 <input id="evo-rounds" type="number" min="1" max="5" value="3" style="width:68px"></label>
+        <button type="button" id="btn-evolve">🧬 进化搜索</button>
+        <button type="button" class="btn-secondary" id="btn-realize">🔑 可达性验证</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Tab 2: sboxU Deep Comparison -->
+<section class="tab-panel" id="tab-sbox">
+  <div class="card">
+    <h3>🧩 sboxU 密码学不变量与仿射等价精确判定</h3>
+    <p class="small muted">计算两套 4-bit S 盒的差分均匀度 DU、非线性度 NL、差分/线性分支数、回旋镖均匀度 BU、ANF 代数次数、图代数免疫度与精确仿射等价性。</p>
+    <div class="inline-form">
+      <label class="small muted">S 盒 A
+        <select id="sbox-a">
+          {% for s in catalog.sboxes %}
+            <option value="{{ s.id }}" {% if s.id == 'present' %}selected{% endif %}>{{ s.label }}</option>
+          {% endfor %}
+        </select>
+      </label>
+      <span class="muted">vs</span>
+      <label class="small muted">S 盒 B
+        <select id="sbox-b">
+          {% for s in catalog.sboxes %}
+            <option value="{{ s.id }}" {% if s.id == 'gift' %}selected{% endif %}>{{ s.label }}</option>
+          {% endfor %}
+        </select>
+      </label>
+      <button type="button" id="btn-sbox">🔬 深度对比 &amp; 判定等价性</button>
+    </div>
+  </div>
+</section>
+
+<!-- Tab 3: 80 Runnable Paper Reproductions -->
+<section class="tab-panel" id="tab-repro">
+  <div class="card">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:12px">
+      <div>
+        <h3 style="margin:0">📄 80 篇可运行论文复现库</h3>
+        <span class="small muted">点击任意一行的“▶ 运行复现”，即可现场运行复现脚本并完成独立复核。</span>
+      </div>
+      <input id="repro-filter" type="text" placeholder="按论文名 / 算法 / 分类过滤…" style="min-width:260px">
+    </div>
+    <div class="table-wrap" style="max-height:380px;overflow-y:auto">
+      <table id="repro-table">
+        <thead><tr><th>论文 Slug</th><th>分类</th><th>涉及算法</th><th>复现边界说明</th><th>操作</th></tr></thead>
+        <tbody>
+        {% for rp in catalog.repro_papers %}
+          <tr data-hay="{{ (rp.paper_slug ~ ' ' ~ rp.category ~ ' ' ~ (rp.ciphers|join(' ')) ~ ' ' ~ rp.scope_boundary)|lower }}">
+            <td><code>{{ rp.paper_slug }}</code></td>
+            <td><span class="badge info">{{ rp.category }}</span></td>
+            <td class="small">{{ rp.ciphers|join(', ') }}</td>
+            <td class="small muted">{{ rp.scope_boundary }}</td>
+            <td><button type="button" class="btn-secondary small repro-run-btn" data-paper="{{ rp.paper_slug }}" style="padding:4px 10px;white-space:nowrap">▶ 运行复现</button></td>
+          </tr>
+        {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<!-- Tab 4: Cross-Lingual Semantic KB Search -->
+<section class="tab-panel" id="tab-search">
+  <div class="card">
+    <h3>🔎 跨语种混合语义 + FTS5 知识库检索</h3>
+    <p class="small muted">输入中文、英文或中英混合密码学术语，系统自动做双语本体概念扩展并以 RRF 融合排序。</p>
+    <div class="inline-form">
+      <input id="sem-query" type="text" placeholder="例如：密钥承诺 AEAD、零知识算术化哈希、回旋镖均匀度" style="min-width:320px;flex:1">
+      <select id="sem-kind">
+        <option value="">全部类型</option>
+        <option value="cipher">算法档案 (cipher)</option>
+        <option value="paper">文献论文 (paper)</option>
+        <option value="method_card">方法卡 (method_card)</option>
+        <option value="skill">技能包 (skill)</option>
+        <option value="standard">标准规范 (standard)</option>
+        <option value="code_template">代码模板 (code_template)</option>
+      </select>
+      <button type="button" id="btn-sem">🔎 语义检索</button>
+    </div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap">
+      <button type="button" class="cmd-chip sem-preset" data-q="密钥承诺 AEAD">密钥承诺 AEAD</button>
+      <button type="button" class="cmd-chip sem-preset" data-q="算术化 零知识 Poseidon2">算术化 零知识 Poseidon2</button>
+      <button type="button" class="cmd-chip sem-preset" data-q="TWEAKEY 相关调柄 Deoxys">TWEAKEY 相关调柄 Deoxys</button>
+      <button type="button" class="cmd-chip sem-preset" data-q="FHE 同态加密 低乘深 LowMC">FHE 同态加密 LowMC</button>
+      <button type="button" class="cmd-chip sem-preset" data-q="回旋镖 均匀度 S盒 仿射等价">回旋镖均匀度与仿射等价</button>
+    </div>
+  </div>
+</section>
+
+<!-- Tab 5: Frontier & Blind Benchmark -->
+<section class="tab-panel" id="tab-frontier">
+  <div class="grid cols-3">
+    {% for d in catalog.frontier_demos %}
+      <button type="button" class="mission-card frontier-run-btn" data-demo="{{ d.id }}">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;width:100%">
+          <span class="m-title">{{ d.title }}</span>
+          <span class="badge info">{{ d.tag }}</span>
+        </div>
+        <div class="m-prompt">{{ d.desc }}</div>
+      </button>
+    {% endfor %}
+  </div>
+</section>
+
+<!-- Shared Live Visual Output Area -->
+<section id="wb-loading" class="card small muted" style="display:none;margin-top:18px">
+  <span class="spinner"></span><span id="wb-loading-msg">正在调用底层求解器与分析引擎执行，请稍候…</span>
+</section>
+<section id="wb-error" class="flash warn" style="display:none;margin-top:18px"></section>
+
+<section id="wb-result" class="card" style="display:none;margin-top:18px">
+  <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px">
+    <h2 id="wb-title" style="margin:0"></h2>
+    <div id="wb-badges" style="display:flex;gap:8px;flex-wrap:wrap"></div>
+  </div>
+  <p id="wb-summary" style="color:#dbe7ff;margin-top:10px"></p>
+  <div id="wb-kpis" class="kpi-row"></div>
+  <div id="wb-rich"></div>
+  <details style="margin-top:14px">
+    <summary class="small muted" style="cursor:pointer">查看完整实测 JSON 证据数据</summary>
+    <pre id="wb-json"></pre>
+  </details>
+</section>
+
+<script>
+(function () {
+  const loadingEl = document.getElementById('wb-loading');
+  const loadingMsg = document.getElementById('wb-loading-msg');
+  const errEl = document.getElementById('wb-error');
+  const resEl = document.getElementById('wb-result');
+  const titleEl = document.getElementById('wb-title');
+  const badgesEl = document.getElementById('wb-badges');
+  const summaryEl = document.getElementById('wb-summary');
+  const kpisEl = document.getElementById('wb-kpis');
+  const richEl = document.getElementById('wb-rich');
+  const jsonEl = document.getElementById('wb-json');
+
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  }
+
+  // Tabs
+  document.querySelectorAll('.tab-btn').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.tab-btn').forEach((b) => b.classList.remove('active'));
+      document.querySelectorAll('.tab-panel').forEach((p) => p.classList.remove('active'));
+      btn.classList.add('active');
+      const target = document.getElementById(btn.getAttribute('data-tab'));
+      if (target) target.classList.add('active');
+    });
+  });
+
+  // Update cipher detail link when KAT cipher changes
+  const katSelect = document.getElementById('kat-cipher');
+  const katLink = document.getElementById('kat-detail-link');
+  function syncKatLink() { katLink.href = '/ciphers/' + encodeURIComponent(katSelect.value); }
+  katSelect.addEventListener('change', syncKatLink);
+  syncKatLink();
+
+  // Filter 80 repro papers
+  const reproFilter = document.getElementById('repro-filter');
+  reproFilter.addEventListener('input', () => {
+    const q = reproFilter.value.trim().toLowerCase();
+    document.querySelectorAll('#repro-table tbody tr').forEach((tr) => {
+      tr.style.display = (!q || (tr.getAttribute('data-hay') || '').includes(q)) ? '' : 'none';
+    });
+  });
+
+  function downloadText(filename, text) {
+    const blob = new Blob([text], { type: 'text/plain;charset=utf-8' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 100);
+  }
+
+  function renderRich(data) {
+    richEl.innerHTML = '';
+    // Formal model downloadable files
+    if (data.download_files && data.download_files.length) {
+      const wrap = document.createElement('div');
+      wrap.className = 'download-grid';
+      data.download_files.forEach((f) => {
+        const card = document.createElement('div');
+        card.className = 'download-card';
+        card.innerHTML = `
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px">
+            <strong><code>${esc(f.filename)}</code></strong>
+            <span class="badge ${f.verified ? 'good' : 'warn'}">${f.verified ? '✅ 已验证' : '⚠️'} · ${esc(f.lines)} 行</span>
+          </div>
+          <div style="margin:8px 0">
+            <button type="button" class="btn-secondary small dl-btn">⬇ 下载 ${esc(f.filename)}</button>
+          </div>
+          <pre style="max-height:140px;font-size:0.75rem">${esc(f.preview)}</pre>
+        `;
+        card.querySelector('.dl-btn').addEventListener('click', () => downloadText(f.filename, f.content));
+        wrap.appendChild(card);
+      });
+      richEl.appendChild(wrap);
+    }
+
+    // S-box comparison table
+    if (data.action === 'sbox_compare' && data.data && data.data.sbox_a && data.data.sbox_b) {
+      const a = data.data.sbox_a, b = data.data.sbox_b;
+      const rows = [
+        ['差分均匀度 (DU)', a.differential_uniformity, b.differential_uniformity],
+        ['非线性度 (NL)', a.nonlinearity, b.nonlinearity],
+        ['差分分支数 (BN_d)', a.differential_branch_number, b.differential_branch_number],
+        ['线性分支数 (BN_l)', a.linear_branch_number, b.linear_branch_number],
+        ['回旋镖均匀度 (BU)', a.boomerang_uniformity, b.boomerang_uniformity],
+        ['最高代数次数 (ANF)', a.max_algebraic_degree, b.max_algebraic_degree],
+        ['图代数免疫度 (AI)', a.graph_algebraic_immunity, b.graph_algebraic_immunity],
+        ['最优 4-bit S 盒', a.is_optimal_4bit ? '是' : '否', b.is_optimal_4bit ? '是' : '否'],
+      ];
+      richEl.innerHTML = `
+        <div class="table-wrap" style="margin-top:12px">
+          <table>
+            <thead><tr><th>密码学指标</th><th>${esc(a.label)}</th><th>${esc(b.label)}</th></tr></thead>
+            <tbody>${rows.map((r) => `<tr><td>${esc(r[0])}</td><td><code>${esc(r[1])}</code></td><td><code>${esc(r[2])}</code></td></tr>`).join('')}</tbody>
+          </table>
+        </div>
+      `;
+    }
+
+    // Semantic search results table
+    if (data.action === 'semantic_search' && data.data && data.data.results) {
+      const concepts = data.data.expanded_concepts || [];
+      const hits = data.data.results || [];
+      richEl.innerHTML =
+        (concepts.length ? `<div class="small muted" style="margin:8px 0">自动概念扩展：${concepts.map((c) => `<span class="badge info" style="margin-right:4px">${esc(c)}</span>`).join('')}</div>` : '') +
+        `<div class="table-wrap" style="margin-top:10px"><table><thead><tr><th>类型</th><th>标题 / 名称</th><th>标识</th><th>RRF 得分</th></tr></thead><tbody>` +
+        hits.map((h) => `<tr><td><span class="badge">${esc(h.kind)}</span></td><td>${esc(h.title)}</td><td><code>${esc(h.slug)}</code></td><td>${esc(h.rrf_score)}</td></tr>`).join('') +
+        `</tbody></table></div>`;
+    }
+  }
+
+  async function runAction(action, params, label) {
+    errEl.style.display = 'none';
+    loadingEl.style.display = 'block';
+    loadingMsg.textContent = label || '正在运行分析引擎…';
+    try {
+      const resp = await fetch('/api/workbench/run', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ action, params }),
+      });
+      const data = await resp.json();
+      if (!resp.ok || data.error) {
+        throw new Error(data.error || ('HTTP ' + resp.status));
+      }
+      resEl.style.display = 'block';
+      titleEl.textContent = data.title || action;
+      badgesEl.innerHTML = `
+        <span class="badge ${data.ok ? 'good' : 'warn'}">${data.ok ? '✅ 执行并核验通过' : '⚠️ 完成（需核对）'}</span>
+        <span class="badge">耗时 ${esc(data.elapsed_seconds)}s</span>
+      `;
+      summaryEl.textContent = data.summary || '';
+      kpisEl.innerHTML = (data.metrics || []).map((m) =>
+        `<div class="kpi-pill"><div class="k-lbl">${esc(m.label)}</div><div class="k-val">${esc(m.value)}</div></div>`
+      ).join('');
+      renderRich(data);
+      jsonEl.textContent = JSON.stringify(data.data, null, 2);
+      resEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    } catch (e) {
+      errEl.textContent = '执行失败：' + (e && e.message ? e.message : String(e));
+      errEl.style.display = 'block';
+    } finally {
+      loadingEl.style.display = 'none';
+    }
+  }
+
+  document.getElementById('btn-kat').addEventListener('click', () =>
+    runAction('verify_cipher', { cipher: katSelect.value }, '正在校验官方测试向量 (KAT)…'));
+  document.getElementById('btn-dag').addEventListener('click', () =>
+    runAction('cipher_dag', { preset: document.getElementById('dag-preset').value, rounds: Number(document.getElementById('dag-rounds').value) }, '正在运行 CLAASP CipherDAG 差分/线性/雪崩分析…'));
+  document.getElementById('btn-export').addEventListener('click', () =>
+    runAction('export_model', { preset: document.getElementById('exp-preset').value, rounds: Number(document.getElementById('exp-rounds').value) }, '正在编译 CNF/SMT2/LP/MZN 模型并用 PySAT/Z3 实时交叉验证…'));
+  document.getElementById('btn-evolve').addEventListener('click', () =>
+    runAction('evolve_dl', { cipher: document.getElementById('evo-cipher').value, rounds: Number(document.getElementById('evo-rounds').value) }, '正在运行 AlphaEvolve 进化区分器与新鲜密钥留出集验证…'));
+  document.getElementById('btn-realize').addEventListener('click', () => {
+    const c = document.getElementById('evo-cipher').value === 'speck32' ? 'speck' : document.getElementById('evo-cipher').value;
+    runAction('trail_realizability', { cipher: c, rounds: Number(document.getElementById('evo-rounds').value) }, '正在运行 AutoDiVer 多密钥可达性验证…');
+  });
+  document.getElementById('btn-sbox').addEventListener('click', () =>
+    runAction('sbox_compare', { sbox_a: document.getElementById('sbox-a').value, sbox_b: document.getElementById('sbox-b').value }, '正在计算 sboxU 不变量与精确仿射等价性…'));
+  document.querySelectorAll('.repro-run-btn').forEach((b) => {
+    b.addEventListener('click', () => {
+      const slug = b.getAttribute('data-paper');
+      runAction('repro_paper', { paper: slug }, '正在现场执行论文复现实验：' + slug + '…');
+    });
+  });
+  document.getElementById('btn-sem').addEventListener('click', () => {
+    const q = document.getElementById('sem-query').value.trim();
+    if (!q) return;
+    runAction('semantic_search', { query: q, kind: document.getElementById('sem-kind').value }, '正在执行跨语种混合语义检索…');
+  });
+  document.getElementById('sem-query').addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') document.getElementById('btn-sem').click();
+  });
+  document.querySelectorAll('.sem-preset').forEach((b) => {
+    b.addEventListener('click', () => {
+      document.getElementById('sem-query').value = b.getAttribute('data-q') || '';
+      document.getElementById('btn-sem').click();
+    });
+  });
+  document.querySelectorAll('.frontier-run-btn').forEach((b) => {
+    b.addEventListener('click', () => {
+      const demo = b.getAttribute('data-demo');
+      runAction('frontier_demo', { demo }, '正在运行前沿密码分析演示：' + demo + '…');
+    });
+  });
+})();
+</script>
+{% endblock %}

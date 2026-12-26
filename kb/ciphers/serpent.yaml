@@ -1,0 +1,66 @@
+cipher:
+  slug: serpent
+  name: Serpent
+  family: block
+  structure: Bitsliced 32-round SPN (AES Competition Runner-Up)
+  block_bits: 128
+  key_bits: 128
+  rounds: 32
+  year: 1998
+  standard: AES-Finalist-Serpent
+  verified: true
+  description: AES 竞赛亚军保守高安全边际分组密码（Ross Anderson、Eli Biham、Lars Knudsen, 1998）。采用 32 轮位切片（bitsliced）SPN 结构，轮流使用 8 个各异的 4-bit S 盒（S0..S7）与 128-bit 移位-异或线性变换 LT，是差分-线性（11–12 轮）与多维线性分析的经典标杆。
+  spec:
+    block_bits: 128
+    key_bits: "128 / 192 / 256"
+    rounds: 32
+    round_function: "32 轮位切片 SPN：每轮 AddRoundKey -> 32 个并行 4-bit S 盒 S_{r mod 8} -> 128-bit 线性变换 LT（末轮改为加第 33 轮密钥）"
+    key_schedule: "128/192 位密钥补 1 后零填充至 256 位，经黄金比例常量 phi=0x9e3779b9 线性递推生成 132 预密钥字并经 S_{(3-r) mod 8} 切片输出 33 组 128-bit 轮密钥"
+    round_constants: "黄金比例常数 phi = 0x9e3779b9 与步号 i = 0..131"
+    linear_layer: "4×32-bit 移位异或线性变换 LT（左旋 13/3/1/7/5/22 与左移 3/7 跨字混合）"
+variants:
+  - name: Serpent-128
+    block_bits: 128
+    key_bits: 128
+    rounds: 32
+  - name: Serpent-192
+    block_bits: 128
+    key_bits: 192
+    rounds: 32
+  - name: Serpent-256
+    block_bits: 128
+    key_bits: 256
+    rounds: 32
+components:
+  - kind: sbox
+    name: Serpent S0 4-bit S-box
+    source: Anderson, Biham, Knudsen (AES Proposal 1998)
+    spec:
+      bits: 4
+      table: [3, 8, 15, 1, 10, 6, 5, 11, 14, 13, 4, 2, 7, 0, 9, 12]
+      inverse_table: [13, 3, 11, 0, 10, 6, 5, 12, 1, 14, 4, 7, 15, 9, 8, 2]
+    properties:
+      differential_uniformity: 4
+      nonlinearity: 4.0
+      algebraic_degree: 3
+  - kind: constant
+    name: Serpent S0..S7 family & key schedule PHI
+    source: Anderson, Biham, Knudsen (AES Proposal 1998)
+    spec:
+      phi: "0x9e3779b9"
+      sbox_count: 8
+test_vectors:
+  - variant: Serpent-128
+    key_hex: "80000000000000000000000000000000"
+    plaintext_hex: "00000000000000000000000000000000"
+    ciphertext_hex: "264e5481eff42a4606abda06c0bfda3d"
+    source: Official NESSIE Serpent-128 Set 1 Vector 0 (little-endian word order)
+    verified: true
+    notes: NESSIE 官方 Serpent-128 测试向量，加解密往返核验通过。
+  - variant: Serpent-128
+    key_hex: "00000000000000000000000000000000"
+    plaintext_hex: "00000000000000000000000000000000"
+    ciphertext_hex: "3620b17ae6a993d09618b8768266bae9"
+    source: NESSIE little-endian all-zero key/plaintext reference vector
+    verified: true
+    notes: NESSIE 小端字节序全零向量，加解密往返核验通过。

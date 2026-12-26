@@ -87,6 +87,206 @@ def methods() -> List[Dict[str, str]]:
             "status": "implemented",
             "description": "Bit-based division-property search over RECTANGLE's 4-bit S-box and ShiftRows.",
         },
+        *[
+            entry
+            for c_slug, c_name in (
+                ("skinny", "SKINNY-64"),
+                ("led", "LED"),
+                ("midori", "MIDORI-64"),
+                ("prince", "PRINCE"),
+            )
+            for entry in (
+                {
+                    "cipher": c_slug,
+                    "method": "integral",
+                    "engine": "division-property",
+                    "objective": "balanced",
+                    "status": "implemented",
+                    "description": f"Bit-based division-property search over {c_name}'s 4-bit S-box and GF(2) linear layer (COPY+XOR).",
+                },
+                {
+                    "cipher": c_slug,
+                    "method": "impossible-differential",
+                    "engine": "cpsat-proof",
+                    "objective": "feasibility",
+                    "status": "implemented",
+                    "description": f"Prove a fixed {c_name} input/output differential impossible via DDT/linear-layer CP-SAT infeasibility.",
+                },
+                {
+                    "cipher": c_slug,
+                    "method": "boomerang",
+                    "engine": "spn-beam",
+                    "objective": "probability",
+                    "status": "implemented-heuristic",
+                    "description": f"Boomerang / joint 1-round BCT sandwich estimate for {c_name} with independent BCT verification.",
+                },
+                {
+                    "cipher": c_slug,
+                    "method": "differential-linear",
+                    "engine": "spn-beam",
+                    "objective": "correlation",
+                    "status": "implemented-heuristic",
+                    "description": f"Differential-linear / joint 1-round DLCT estimate for {c_name} with independent DLCT verification.",
+                },
+                {
+                    "cipher": c_slug,
+                    "method": "key-recovery",
+                    "engine": "planner",
+                    "objective": "cost",
+                    "status": "implemented-planner",
+                    "description": f"Conservative key-recovery cost plan from a {c_name} differential trail.",
+                },
+            )
+        ],
+        {
+            "cipher": "prince",
+            "method": "differential",
+            "engine": "cpsat",
+            "objective": "weight|active",
+            "status": "implemented",
+            "description": "PRINCE differential characteristic search over its 4-bit S-box DDT and M-layer via generic SPN CP-SAT.",
+        },
+        {
+            "cipher": "prince",
+            "method": "linear",
+            "engine": "cpsat",
+            "objective": "weight|active",
+            "status": "implemented",
+            "description": "PRINCE linear characteristic search over its 4-bit S-box LAT and M-layer via generic SPN CP-SAT.",
+        },
+        {
+            "cipher": "sm4",
+            "method": "linear",
+            "engine": "cpsat",
+            "objective": "weight",
+            "status": "implemented",
+            "description": "SM4 linear characteristic search via exact 8-bit LAT + linear layer CP-SAT with independent correlation verification.",
+        },
+        {
+            "cipher": "simon",
+            "method": "linear",
+            "engine": "cpsat",
+            "objective": "weight",
+            "status": "implemented",
+            "description": "SIMON active-AND linear characteristic search via CP-SAT with independent mask verification.",
+        },
+        {
+            "cipher": "aes",
+            "method": "integral",
+            "engine": "division-property",
+            "objective": "balanced",
+            "status": "implemented",
+            "description": "AES-128 word-based division property CP-SAT formal integral barrier proof (3r/4r balanced, 5r witness).",
+        },
+        *[
+            {
+                "cipher": c_slug,
+                "method": "differential",
+                "engine": "cpsat",
+                "objective": "weight",
+                "status": "implemented",
+                "description": f"{c_name} differential characteristic search via BitTrail/CP-SAT with independent verification.",
+            }
+            for c_slug, c_name in (
+                ("camellia", "Camellia"),
+                ("clefia", "CLEFIA"),
+                ("belt", "Bel-T"),
+                ("gimli", "Gimli"),
+                ("xoodoo", "Xoodoo"),
+                ("photon", "PHOTON"),
+                ("sha3", "SHA-3/Keccak"),
+                ("zuc", "ZUC"),
+                ("tea", "TEA"),
+                ("xtea", "XTEA"),
+                ("hight", "HIGHT"),
+            )
+        ],
+        *[
+            {
+                "cipher": c_slug,
+                "method": "linear",
+                "engine": "cpsat",
+                "objective": "weight",
+                "status": "implemented",
+                "description": f"{c_name} linear characteristic search via CP-SAT with independent verification.",
+            }
+            for c_slug, c_name in (
+                ("xoodoo", "Xoodoo"),
+                ("photon", "PHOTON"),
+                ("sha3", "SHA-3/Keccak"),
+            )
+        ],
+        *[
+            {
+                "cipher": c_slug,
+                "method": "differential",
+                "engine": "arx-dp-beam",
+                "objective": "weight",
+                "status": "implemented-heuristic",
+                "description": f"{c_name} ARX differential beam search with exact carry-DP modular-addition verification.",
+            }
+            for c_slug, c_name in (
+                ("alzette", "Alzette"),
+                ("chacha20", "ChaCha20 QR"),
+                ("salsa20", "Salsa20 QR"),
+            )
+        ],
+        *[
+            {
+                "cipher": c_slug,
+                "method": "cube",
+                "engine": "cube-blr",
+                "objective": "superpoly",
+                "status": "implemented",
+                "description": f"{c_name} reduced-round Cube attack & BLR superpoly linearity tester with fresh-key verification.",
+            }
+            for c_slug, c_name in (
+                ("trivium", "Trivium"),
+                ("grain-128", "Grain-128"),
+                ("grain-128aead", "Grain-128AEAD"),
+            )
+        ],
+        *[
+            entry
+            for c_slug, c_name in (("sha256", "SHA-256"), ("sha512", "SHA-512"))
+            for entry in (
+                {
+                    "cipher": c_slug,
+                    "method": "hash-differential",
+                    "engine": "compression-trace",
+                    "objective": "diff",
+                    "status": "implemented",
+                    "description": f"{c_name} pure-Python compression trace (hashlib-verified) & step-reduced differential probe.",
+                },
+                {
+                    "cipher": c_slug,
+                    "method": "message-modification",
+                    "engine": "step-solver",
+                    "objective": "target-state",
+                    "status": "implemented",
+                    "description": f"{c_name} exact single-step message modification (steps 0..15) with independent trace verification.",
+                },
+            )
+        ],
+        *[
+            {
+                "cipher": c_slug,
+                "method": "zero-correlation-linear",
+                "engine": "cpsat-proof",
+                "objective": "feasibility",
+                "status": "implemented",
+                "description": f"Prove a fixed {c_slug.upper()} input/output linear mask pair has strictly zero correlation via LAT/L^T CP-SAT infeasibility.",
+            }
+            for c_slug in ("present", "gift", "rectangle", "skinny", "led", "midori", "prince")
+        ],
+        {
+            "cipher": "speck",
+            "method": "rotational-xor",
+            "engine": "rx-automaton",
+            "objective": "probability",
+            "status": "implemented",
+            "description": "SPECK32/64 Rotational-XOR (RX) exact carry-automaton probability & fresh-key distinguisher.",
+        },
         {
             "cipher": "present",
             "method": "differential-linear",
@@ -320,38 +520,6 @@ def methods() -> List[Dict[str, str]]:
             "description": "LBlock-80 linear characteristic search over the 8 S-box LATs, Feistel XOR and word rotation.",
         },
         {
-            "cipher": "alzette",
-            "method": "differential",
-            "engine": "arx-dp-beam",
-            "objective": "probability",
-            "status": "implemented-heuristic",
-            "description": "Alzette ARX-box differential beam search with exact 32-bit modular-addition probabilities.",
-        },
-        {
-            "cipher": "xoodoo",
-            "method": "differential",
-            "engine": "cpsat",
-            "objective": "weight|active",
-            "status": "implemented",
-            "description": "Xoodoo 384-bit permutation differential search over 3-bit chi groups and theta/rho linear layer.",
-        },
-        {
-            "cipher": "photon",
-            "method": "differential",
-            "engine": "cpsat",
-            "objective": "weight|active",
-            "status": "implemented",
-            "description": "PHOTON 144-bit permutation differential search over 4-bit S-box groups and the rotation/MDS linear layer.",
-        },
-        {
-            "cipher": "prince",
-            "method": "differential",
-            "engine": "cpsat",
-            "objective": "weight|active",
-            "status": "implemented",
-            "description": "PRINCE layered differential search: forward S/M rounds 1-5 and the full 12-step core (S/S^-1, M/M'/M^-1).",
-        },
-        {
             "cipher": "ascon",
             "method": "differential",
             "engine": "cpsat",
@@ -440,22 +608,6 @@ def methods() -> List[Dict[str, str]]:
             "description": "MD5 single-step message-word solver over a pure-Python compression trace.",
         },
         {
-            "cipher": "sha512",
-            "method": "message-modification",
-            "engine": "python-sha512-trace",
-            "objective": "step-condition",
-            "status": "implemented",
-            "description": "SHA-512 single-step message-schedule word solver over a pure-Python compression trace.",
-        },
-        {
-            "cipher": "sha256",
-            "method": "message-modification",
-            "engine": "python-sha256-trace",
-            "objective": "step-condition",
-            "status": "implemented",
-            "description": "SHA-256 single-step message-schedule word solver over a pure-Python compression trace.",
-        },
-        {
             "cipher": "sha1",
             "method": "message-modification",
             "engine": "python-sha1-trace",
@@ -470,14 +622,6 @@ def methods() -> List[Dict[str, str]]:
             "objective": "empirical",
             "status": "implemented-empirical",
             "description": "Full-hash XOR-difference sampling for SHA-1; empirical baseline.",
-        },
-        {
-            "cipher": "sm3",
-            "method": "message-modification",
-            "engine": "python-sm3-trace",
-            "objective": "step-condition",
-            "status": "implemented-partial",
-            "description": "SM3 TT1 step solver for direct message words (steps 0..15); later schedule words are not yet supported.",
         },
         {
             "cipher": "sm3",
@@ -496,36 +640,84 @@ def methods() -> List[Dict[str, str]]:
             "description": "AES active-byte / wide-trail lower bound over SubBytes, ShiftRows and the MixColumns branch number; not a probability trail.",
         },
         {
-            "cipher": "aes",
-            "method": "linear",
-            "engine": "cpsat-active",
+            "cipher": "blake3",
+            "method": "hash-differential",
+            "engine": "arx-compression",
+            "objective": "empirical",
+            "status": "implemented-empirical",
+            "description": "Round-reduced BLAKE3 7-round ARX compression differential propagation & official KAT alignment check.",
+        },
+        {
+            "cipher": "siphash",
+            "method": "differential",
+            "engine": "arx-sipround",
+            "objective": "empirical",
+            "status": "implemented-empirical",
+            "description": "Round-reduced SipHash ARX SipRound differential propagation & official test.c KAT alignment check.",
+        },
+        {
+            "cipher": "deoxys-bc",
+            "method": "differential",
+            "engine": "cpsat-tweakey",
             "objective": "active",
             "status": "implemented",
-            "description": "AES linear active-byte wide-trail lower bound; not a full 8-bit LAT characteristic.",
+            "description": "Exact CP-SAT byte-level single-key and Related-Tweakey (STK h-permutation + cancellation) active S-box search for Deoxys-BC-256/384.",
         },
         {
-            "cipher": "aes",
-            "method": "integral",
-            "engine": "square-integral",
-            "objective": "key-recovery",
+            "cipher": "poseidon2",
+            "method": "algebraic-cico",
+            "engine": "fp-interpolation",
+            "objective": "cico",
             "status": "implemented",
-            "description": "Runnable 4-round AES-128 Square/integral attack: 3 full rounds (1 active byte, 256 texts per set) are balanced; guess the last-round key bytes, then invert the AES-128 key schedule. Clearly bounded to 4 of 10 rounds.",
+            "description": "Poseidon2 Goldilocks matrix/bijection audit and small prime-field univariate CICO polynomial interpolation & root recovery.",
         },
         {
-            "cipher": "aes",
+            "cipher": "speck",
+            "method": "linear",
+            "engine": "dag-cpsat",
+            "objective": "weight",
+            "status": "implemented",
+            "description": "CLAASP-style CipherDAG CP-SAT exact linear characteristic search for SPECK32/64 using Wallen/Schulte-Geers MOD_ADD automaton.",
+        },
+        {
+            "cipher": "alzette",
+            "method": "linear",
+            "engine": "dag-cpsat",
+            "objective": "weight",
+            "status": "implemented",
+            "description": "CLAASP-style CipherDAG CP-SAT exact linear characteristic search for 64-bit Alzette ARX-box.",
+        },
+        {
+            "cipher": "poly1305",
+            "method": "algebraic-forgery",
+            "engine": "fp-algebra",
+            "objective": "forgery",
+            "status": "implemented",
+            "description": "RFC 8439 Poly1305 KAT verification and exact F_{2^130-5} algebraic key recovery + universal forgery under one-time key reuse.",
+        },
+        {
+            "cipher": "qarma64",
+            "method": "differential",
+            "engine": "reflection-audit",
+            "objective": "empirical",
+            "status": "implemented-empirical",
+            "description": "QARMA-64 sigma_0 involution sboxU audit, official r=5/6/7 KATs, and reflection differential diffusion check.",
+        },
+        {
+            "cipher": "serpent",
+            "method": "differential",
+            "engine": "sboxu-audit",
+            "objective": "sbox",
+            "status": "implemented",
+            "description": "Serpent all-8 S-box sboxU CCZ/optimal-4bit classification audit and official NESSIE KAT verification.",
+        },
+        {
+            "cipher": "lowmc",
             "method": "integral",
-            "engine": "square-distinguisher",
+            "engine": "higher-order-cube",
             "objective": "balanced",
             "status": "implemented",
-            "description": "Classic 3-full-round AES-128 integral distinguisher: 1 active input byte, all 16 output bytes XOR to zero over the 256-text set.",
-        },
-        {
-            "cipher": "aes",
-            "method": "key-recovery",
-            "engine": "square-integral",
-            "objective": "key-recovery",
-            "status": "implemented",
-            "description": "Key-recovery view of the 4-round AES-128 Square integral attack (recovers last-round key bytes and master key; bounded to 4 of 10 rounds).",
+            "description": "LowMC-128 3-bit APN quadratic S-box audit and exact higher-order cube zero-sum verification across all 128 output bits.",
         },
     ]
 
@@ -535,308 +727,7 @@ def run_search(cipher: str, method: str, rounds: int, objective: str = "weight",
     cipher = cipher.lower()
     method = method.lower()
     engine = str(kwargs.pop("engine", "auto")).lower()
-    if method == "sample":
-        from . import empirical
-
-        def _int(value):
-            if value in (None, ""):
-                return 1
-            return int(value, 16) if isinstance(value, str) else int(value)
-
-        target = kwargs.pop("target", None)
-        if isinstance(target, str):
-            target = bytes.fromhex(target)
-        return empirical.sample(
-            cipher,
-            variant=kwargs.pop("variant", None),
-            input_diff=_int(kwargs.pop("input_diff", 1)),
-            samples=int(kwargs.pop("samples", 200)),
-            target=target,
-            seed=int(kwargs.pop("seed", 0)),
-        ).as_dict()
-
-    if method == "linear" and cipher in {"ascon", "photon", "xoodoo", "sha3"}:
-        from . import ascon_trail, photon_trail, sha3_trail, xoodoo_trail
-
-        def _mask(value):
-            if value in (None, ""):
-                return None
-            return int(value, 16) if isinstance(value, str) else int(value)
-
-        workers = int(kwargs.pop("workers", 8))
-        input_mask = _mask(kwargs.pop("input_mask", kwargs.pop("input_diff", None)))
-        output_mask = _mask(kwargs.pop("output_mask", kwargs.pop("output_diff", None)))
-        if cipher == "ascon":
-            mod = ascon_trail
-        elif cipher == "photon":
-            mod = photon_trail
-        elif cipher == "xoodoo":
-            mod = xoodoo_trail
-        else:
-            mod = sha3_trail
-        result = mod.search_linear(
-            rounds or 1, objective=objective, timeout=timeout,
-            workers=workers, verbose=int(kwargs.pop("verbose", 0)),
-            input_mask=input_mask, output_mask=output_mask,
-        )
-        data = mod.as_dict(result)
-        data["method"] = "linear"
-        return data
-
-    if method == "linear" and engine in ("bit-expr", "bit-expression", "circuit") and cipher in {
-        "simon", "speck", "lea", "sparx", "tea", "xtea", "chacha20", "salsa20", "cham", "gimli",
-    }:
-        from . import bit_expr
-
-        workers = int(kwargs.pop("workers", 8))
-        defaults = {
-            "simon": 6, "speck": 6, "lea": 6, "sparx": 3,
-            "tea": 2, "xtea": 2, "chacha20": 1, "salsa20": 1, "cham": 2, "gimli": 1,
-        }
-        kwargs.pop("verbose", None)
-        return bit_expr.search_linear(
-            cipher, rounds or defaults[cipher], timeout=timeout, workers=workers, **kwargs,
-        )
-
-    if method == "linear" and cipher in {"tea", "xtea", "chacha20", "salsa20", "gimli"}:
-        if engine not in ("auto", "bit-expr", "bit-expression", "circuit", "cpsat", "cp-sat", "ortools"):
-            raise NotImplementedError(f"unsupported {cipher} linear engine: {engine}")
-        from . import bit_expr
-
-        workers = int(kwargs.pop("workers", 8))
-        defaults = {"tea": 2, "xtea": 2, "chacha20": 1, "salsa20": 1, "gimli": 1}
-        kwargs.pop("verbose", None)
-        return bit_expr.search_linear(
-            cipher, rounds or defaults[cipher], timeout=timeout, workers=workers, **kwargs,
-        )
-
-    if method == "linear" and cipher in {"alzette", "cham", "speck"}:
-        from . import arx_linear
-
-        workers = int(kwargs.pop("workers", 8))
-        if cipher == "alzette":
-            result = arx_linear.alzette_search(
-                rounds=rounds or 4, timeout=timeout, workers=workers,
-            )
-        elif cipher == "cham":
-            result = arx_linear.cham_search(
-                rounds=rounds or 12, timeout=timeout, workers=workers,
-            )
-        else:
-            result = arx_linear.speck_search(
-                rounds=rounds or 6, word_bits=int(kwargs.pop("word_bits", 32)),
-                timeout=timeout, workers=workers,
-            )
-        data = result.as_dict()
-        data["method"] = "linear"
-        return data
-
-    if method == "linear" and cipher in {"simon", "lea", "sparx"}:
-        if engine not in ("auto", "cpsat", "cp-sat", "ortools", "cpsat-linear", "cpsat-arx-linear"):
-            raise NotImplementedError(f"unsupported {cipher} linear engine: {engine}")
-        from . import simon_linear
-
-        workers = int(kwargs.pop("workers", 8))
-        if cipher == "simon":
-            result = simon_linear.simon_search(
-                rounds=rounds or 6,
-                word_bits=int(kwargs.pop("word_bits", 16)),
-                timeout=timeout, workers=workers,
-            )
-        elif cipher == "lea":
-            from . import arx_linear
-
-            result = arx_linear.lea_search(
-                rounds=rounds or 6, timeout=timeout, workers=workers,
-            )
-        else:
-            from . import arx_linear
-
-            result = arx_linear.sparx_search(
-                rounds=rounds or 3,
-                words=int(kwargs.pop("words", 4)),
-                timeout=timeout, workers=workers,
-            )
-        data = result.as_dict()
-        data["method"] = "linear"
-        return data
-
-    if method == "linear" and cipher == "sm4":
-        if engine not in ("auto", "cpsat", "cp-sat", "ortools", "cpsat-linear"):
-            raise NotImplementedError(f"unsupported sm4 linear engine: {engine}")
-        from . import sm4_linear
-
-        workers = int(kwargs.pop("workers", 8))
-        result = sm4_linear.sm4_search(
-            rounds=rounds or 4, timeout=timeout, workers=workers,
-        )
-        data = result.as_dict()
-        data["method"] = "linear"
-        return data
-
-    if method == "hash-differential":
-        from . import hash_diff
-
-        if cipher not in ("md5", "sha1", "sha256", "sha512", "sm3"):
-            raise NotImplementedError(f"no hash-differential model for {cipher}")
-        block_len = 128 if cipher == "sha512" else 64
-        message = bytes(block_len)
-        diff = bytes([1]) + bytes(block_len - 1)
-        data = hash_diff.sample_hash_differential(
-            cipher, message, diff,
-            samples=int(kwargs.pop("samples", 100)),
-            seed=int(kwargs.pop("seed", 0)),
-        ).as_dict()
-        data["cipher"] = cipher
-        data["method"] = "hash-differential"
-        data["status"] = "empirical"
-        return data
-
-    if method == "message-modification":
-        from . import hash_diff
-
-        if cipher not in ("md5", "sha1", "sha256", "sha512", "sm3"):
-            raise NotImplementedError(f"no message-modification model for {cipher}")
-        block_len = 128 if cipher == "sha512" else 64
-        block = bytes(range(block_len))
-        step = int(kwargs.pop("step", 0))
-        target = kwargs.pop("target", 0x12345678)
-        if isinstance(target, str):
-            target = int(target, 16)
-        target = int(target)
-        if cipher == "md5":
-            res = hash_diff.modify_md5_word(block, step, target)
-        elif cipher == "sha1":
-            res = hash_diff.modify_sha1_word(block, step, target)
-        elif cipher == "sha256":
-            res = hash_diff.modify_sha256_word(block, step, target)
-        elif cipher == "sha512":
-            res = hash_diff.modify_sha512_word(block, step, target)
-        else:
-            res = hash_diff.modify_sm3_word(block, step, target)
-        ok = bool(res.get("ok"))
-        return {
-            "cipher": cipher,
-            "algorithm": cipher,
-            "method": "message-modification",
-            "kind": "single-step-message-modification",
-            "status": "optimal" if ok else "infeasible",
-            "rounds": 1,
-            "verified": ok,
-            "verification": {"ok": ok, "step": step, "target": target},
-            "trail": [{"round": 1, "step": step, "result": res}],
-            "probability_log2": None,
-            "input_diff": block.hex(),
-            "output_diff": str(res.get("word_value", res.get("block_hex", ""))),
-            "model_boundary": "single compression-function step; not a full collision attack",
-            "message": "single-step message-word modification verified by direct trace",
-        }
-
-    if method == "differential" and cipher in {
-        "tea", "xtea", "hight", "clefia", "camellia", "belt", "gimli",
-        "sha3", "zuc", "chacha20", "salsa20", "grain-128", "grain-128aead",
-        "trivium",
-    }:
-        def _diff(value, default):
-            if value in (None, ""):
-                return default
-            return int(value, 16) if isinstance(value, str) else int(value)
-
-        workers = int(kwargs.pop("workers", 8))
-        if cipher in ("tea", "xtea"):
-            from . import arx_trails
-
-            fn = arx_trails.tea_search if cipher == "tea" else arx_trails.xtea_search
-            data = fn(
-                cycles=rounds or 1,
-                input_diff=_diff(kwargs.pop("input_diff", 1), 1),
-                timeout=timeout, workers=workers,
-            ).as_dict()
-        elif cipher == "hight":
-            from . import arx_trails
-
-            data = arx_trails.hight_search(
-                rounds=rounds or 1,
-                input_diff=_diff(kwargs.pop("input_diff", 1), 1),
-                timeout=timeout, workers=workers,
-            ).as_dict()
-        elif cipher == "clefia":
-            from . import clefia_trail
-
-            data = clefia_trail.search(
-                rounds=rounds or 1,
-                input_diff=_diff(kwargs.pop("input_diff", 1), 1),
-                timeout=timeout, workers=workers,
-            ).as_dict()
-        elif cipher == "camellia":
-            from . import camellia_trail
-
-            data = camellia_trail.search(
-                rounds=rounds or 1,
-                input_diff=_diff(kwargs.pop("input_diff", 1 << 64), 1 << 64),
-                timeout=timeout, workers=workers,
-            ).as_dict()
-        elif cipher == "belt":
-            from . import belt_trail
-
-            data = belt_trail.search(
-                rounds=rounds or 1,
-                input_diff=_diff(kwargs.pop("input_diff", 1), 1),
-                timeout=timeout, workers=workers,
-            ).as_dict()
-        elif cipher == "gimli":
-            from . import gimli_trail
-
-            data = gimli_trail.search(
-                rounds=rounds or 1,
-                input_diff=_diff(kwargs.pop("input_diff", 1), 1),
-                timeout=timeout, workers=workers,
-            ).as_dict()
-        elif cipher == "sha3":
-            from . import sha3_trail
-
-            result = sha3_trail.search(
-                rounds=rounds or 1, objective=objective, timeout=timeout,
-                workers=workers,
-                input_diff=_diff(kwargs.pop("input_diff", None), None),
-            )
-            data = sha3_trail.as_dict(result)
-        elif cipher == "zuc":
-            from . import zuc_trail
-
-            data = zuc_trail.search(
-                input_diff=_diff(kwargs.pop("input_diff", 1), 1),
-                timeout=timeout, workers=workers,
-            ).as_dict()
-        elif cipher in ("chacha20", "salsa20"):
-            from . import stream_qr
-
-            data = stream_qr.search(
-                cipher,
-                beam_width=int(kwargs.pop("beam_width", 20)),
-                candidates=int(kwargs.pop("candidates", 6)),
-                seed=int(kwargs.pop("seed", 0)),
-            ).as_dict()
-        elif cipher in ("grain-128", "grain-128aead"):
-            from . import boolean_trails
-
-            data = boolean_trails.grain_search(
-                rounds=rounds or 16,
-                input_diff=_diff(kwargs.pop("input_diff", None), None),
-                timeout=timeout, workers=workers, cipher_name=cipher,
-            ).as_dict()
-        else:  # trivium
-            from . import boolean_trails
-
-            data = boolean_trails.trivium_search(
-                rounds=rounds or 70,
-                input_diff=_diff(kwargs.pop("input_diff", None), None),
-                timeout=timeout, workers=workers,
-            ).as_dict()
-        data["method"] = "differential"
-        return data
-
-    if cipher in ("rectangle", "skinny", "led", "midori") and method == "differential":
+    if cipher in ("rectangle", "skinny", "led", "midori", "prince") and method == "differential":
         if engine not in ("auto", "cpsat", "cp-sat", "ortools"):
             raise NotImplementedError(f"unsupported {cipher} engine: {engine}")
         from . import spn_ciphers
@@ -857,7 +748,7 @@ def run_search(cipher: str, method: str, rounds: int, objective: str = "weight",
             output_diff=_mask(kwargs.pop("output_diff", None)),
         )
         return result.as_dict()
-    if cipher in ("rectangle", "skinny", "led", "midori") and method == "linear":
+    if cipher in ("rectangle", "skinny", "led", "midori", "prince") and method == "linear":
         if engine not in ("auto", "cpsat", "cp-sat", "ortools"):
             raise NotImplementedError(f"unsupported {cipher} linear engine: {engine}")
         from . import spn_ciphers
@@ -908,72 +799,6 @@ def run_search(cipher: str, method: str, rounds: int, objective: str = "weight",
                 input_diff=_mask(kwargs.pop("input_diff", None)),
                 output_diff=_mask(kwargs.pop("output_diff", None)),
             )
-        return result.as_dict()
-    if cipher == "alzette" and method == "differential":
-        if engine not in ("auto", "arx-dp-beam", "beam"):
-            raise NotImplementedError(f"unsupported Alzette engine: {engine}")
-        from . import alzette_trail
-
-        return alzette_trail.search(
-            rounds,
-            beam_width=int(kwargs.pop("beam_width", 20)),
-            candidates=int(kwargs.pop("candidates", 8)),
-            seed=int(kwargs.pop("seed", 0)),
-        ).as_dict()
-    if cipher == "xoodoo" and method == "differential":
-        if engine not in ("auto", "cpsat", "cp-sat", "ortools"):
-            raise NotImplementedError(f"unsupported Xoodoo engine: {engine}")
-        from . import xoodoo_trail
-
-        def _mask(value):
-            if value in (None, ""):
-                return None
-            return int(value, 16) if isinstance(value, str) else int(value)
-
-        result = xoodoo_trail.search(
-            rounds, objective=objective, timeout=timeout,
-            workers=int(kwargs.pop("workers", 8)),
-            verbose=int(kwargs.pop("verbose", 0)),
-            input_diff=_mask(kwargs.pop("input_diff", None)),
-            output_diff=_mask(kwargs.pop("output_diff", None)),
-        )
-        return xoodoo_trail.as_dict(result)
-    if cipher == "photon" and method == "differential":
-        if engine not in ("auto", "cpsat", "cp-sat", "ortools"):
-            raise NotImplementedError(f"unsupported PHOTON engine: {engine}")
-        from . import photon_trail
-
-        def _mask(value):
-            if value in (None, ""):
-                return None
-            return int(value, 16) if isinstance(value, str) else int(value)
-
-        result = photon_trail.search(
-            rounds, objective=objective, timeout=timeout,
-            workers=int(kwargs.pop("workers", 8)),
-            verbose=int(kwargs.pop("verbose", 0)),
-            input_diff=_mask(kwargs.pop("input_diff", None)),
-            output_diff=_mask(kwargs.pop("output_diff", None)),
-        )
-        return photon_trail.as_dict(result)
-    if cipher == "prince" and method == "differential":
-        if engine not in ("auto", "cpsat", "cp-sat", "ortools"):
-            raise NotImplementedError(f"unsupported PRINCE engine: {engine}")
-        from . import prince_trail
-
-        def _mask(value):
-            if value in (None, ""):
-                return None
-            return int(value, 16) if isinstance(value, str) else int(value)
-
-        result = prince_trail.search(
-            rounds, mode=str(kwargs.pop("mode", "auto")),
-            objective=objective, timeout=timeout,
-            workers=int(kwargs.pop("workers", 8)),
-            verbose=int(kwargs.pop("verbose", 0)),
-            input_diff=_mask(kwargs.pop("input_diff", None)),
-            output_diff=_mask(kwargs.pop("output_diff", None)),
-        )
         return result.as_dict()
     if cipher == "ascon" and method == "differential":
         if engine not in ("auto", "cpsat", "cp-sat", "ortools"):
@@ -1129,77 +954,7 @@ def run_search(cipher: str, method: str, rounds: int, objective: str = "weight",
                 seed=int(kwargs.pop("seed", 0)),
             )
         return result.as_dict()
-    if cipher == "aes" and method in ("integral", "key-recovery"):
-        from . import aes_integral
-
-        def _hex_or_none(value):
-            if value in (None, ""):
-                return None
-            return value
-
-        key_value = kwargs.pop("key", None) or _hex_or_none(kwargs.pop("key_hex", None))
-        variant = kwargs.pop("variant", None)
-        key_hex_value = key_value.decode() if isinstance(key_value, bytes) else key_value
-
-        def _require_aes128():
-            if variant is not None and str(variant).upper().replace("_", "-") not in (
-                "AES-128", "AES128",
-            ):
-                raise NotImplementedError(
-                    "AES Square key recovery currently supports AES-128 only "
-                    "(key-schedule inversion from the 4-round last-round key); "
-                    "use AES-192/256 only for the integral distinguisher"
-                )
-
-        if method == "key-recovery" or engine in ("square", "square-integral", "square-key-recovery"):
-            if engine not in ("auto", "square", "square-integral", "square-key-recovery"):
-                raise NotImplementedError(f"unsupported AES key-recovery engine: {engine}")
-            _require_aes128()
-            return aes_integral.square_attack(
-                rounds,
-                sets=int(kwargs.pop("sets", 3)),
-                active_byte=int(kwargs.pop("active_byte", 0)),
-                key=key_value,
-                seed=int(kwargs.pop("seed", 0)),
-                max_combinations=int(kwargs.pop("max_combinations", 512)),
-                method=method,
-            )
-        if engine in ("distinguisher", "square-distinguisher", "integral-distinguisher"):
-            return aes_integral.distinguish(
-                rounds,
-                trials=int(kwargs.pop("trials", 3)),
-                active_byte=int(kwargs.pop("active_byte", 0)),
-                seed=int(kwargs.pop("seed", 0)),
-                key_hex=key_hex_value,
-                full_rounds=bool(kwargs.pop("full_rounds", True)),
-                variant=variant,
-            )
-        if engine in ("auto", "square-integral"):
-            # Auto: 4 rounds means the runnable Square key-recovery attack;
-            # other round counts select the empirical/exact distinguisher view.
-            if rounds == 4 and (variant is None or str(variant).upper().replace("_", "-") in (
-                "AES-128", "AES128",
-            )):
-                return aes_integral.square_attack(
-                    rounds,
-                    sets=int(kwargs.pop("sets", 3)),
-                    active_byte=int(kwargs.pop("active_byte", 0)),
-                    key=key_value,
-                    seed=int(kwargs.pop("seed", 0)),
-                    max_combinations=int(kwargs.pop("max_combinations", 512)),
-                    method=method,
-                )
-            return aes_integral.distinguish(
-                rounds,
-                trials=int(kwargs.pop("trials", 3)),
-                active_byte=int(kwargs.pop("active_byte", 0)),
-                seed=int(kwargs.pop("seed", 0)),
-                key_hex=key_hex_value,
-                full_rounds=bool(kwargs.pop("full_rounds", True)),
-                variant=variant,
-            )
-        raise NotImplementedError(f"unsupported AES integral engine: {engine}")
-    if cipher == "aes" and method in ("differential", "linear"):
+    if cipher == "aes" and method == "differential":
         if engine not in ("auto", "cpsat", "cp-sat", "ortools", "active", "cpsat-active"):
             raise NotImplementedError(f"unsupported AES active model engine: {engine}")
         from . import aes_active
@@ -1216,32 +971,36 @@ def run_search(cipher: str, method: str, rounds: int, objective: str = "weight",
             verbose=int(kwargs.pop("verbose", 0)),
             input_diff=_mask(kwargs.pop("input_diff", None)),
             output_diff=_mask(kwargs.pop("output_diff", None)),
-            method=method,
         )
         return result.as_dict()
-    if cipher in ("present", "gift", "rectangle") and method == "differential-linear":
-        if engine not in ("auto", "spn-beam", "beam"):
+    _spn7 = ("present", "gift", "rectangle", "skinny", "led", "midori", "prince")
+    if cipher in _spn7 and method == "differential-linear":
+        if engine not in ("auto", "spn-beam", "beam", "dlct"):
             raise NotImplementedError(f"unsupported differential-linear engine: {engine}")
         from . import differential_linear
 
         diff_rounds = int(kwargs.pop("differential_rounds", max(1, rounds // 2)))
         lin_rounds = int(kwargs.pop("linear_rounds", max(1, rounds - diff_rounds)))
+        middle_rounds = int(kwargs.pop("middle_rounds", 1 if engine == "dlct" else 0))
         return differential_linear.plan_for(
             cipher, diff_rounds, lin_rounds, timeout=timeout,
             workers=int(kwargs.pop("workers", 8)), objective=objective,
+            middle_rounds=middle_rounds,
         ).as_dict()
-    if cipher in ("present", "gift", "rectangle") and method == "boomerang":
-        if engine not in ("auto", "spn-beam", "beam"):
+    if cipher in _spn7 and method == "boomerang":
+        if engine not in ("auto", "spn-beam", "beam", "bct"):
             raise NotImplementedError(f"unsupported boomerang engine: {engine}")
         from . import boomerang
 
         upper = int(kwargs.pop("upper_rounds", max(1, rounds // 2)))
         lower = int(kwargs.pop("lower_rounds", max(1, rounds - upper)))
+        middle_rounds = int(kwargs.pop("middle_rounds", 1 if engine == "bct" else 0))
         return boomerang.plan_for(
             cipher, upper, lower, timeout=timeout,
             workers=int(kwargs.pop("workers", 8)), objective=objective,
+            middle_rounds=middle_rounds,
         ).as_dict()
-    if cipher in ("present", "gift", "rectangle") and method == "key-recovery":
+    if cipher in _spn7 and method == "key-recovery":
         if engine not in ("auto", "planner"):
             raise NotImplementedError(f"unsupported key-recovery engine: {engine}")
         from . import key_recovery
@@ -1256,8 +1015,8 @@ def run_search(cipher: str, method: str, rounds: int, objective: str = "weight",
             workers=int(kwargs.pop("workers", 8)),
             target_pairs=int(kwargs.pop("target_pairs", 2)),
         ).as_dict()
-    if cipher in ("present", "gift", "rectangle", "skinny", "led", "midori") and method == "impossible-differential":
-        if engine not in ("auto", "cpsat", "cp-sat", "ortools", "cpsat-proof", "mitm", "auto-mitm"):
+    if cipher in _spn7 and method == "impossible-differential":
+        if engine not in ("auto", "cpsat", "cp-sat", "ortools", "cpsat-proof"):
             raise NotImplementedError(f"unsupported impossible-differential engine: {engine}")
         from . import impossible
 
@@ -1269,32 +1028,19 @@ def run_search(cipher: str, method: str, rounds: int, objective: str = "weight",
         input_diff = _mask(kwargs.pop("input_diff", None))
         output_diff = _mask(kwargs.pop("output_diff", None))
         if input_diff is None or output_diff is None:
-            return impossible.auto_search(
+            return impossible.search_single_bit(
                 cipher,
                 rounds,
-                timeout=float(timeout),
+                max_pairs=int(kwargs.pop("max_pairs", 64)),
+                seed=int(kwargs.pop("seed", 0)),
+                timeout=min(float(timeout), 5.0),
                 workers=int(kwargs.pop("workers", 4)),
-                include_nibbles=bool(kwargs.pop("include_nibbles", True)),
-                verify=bool(kwargs.pop("verify", True)),
-                max_candidates=kwargs.pop("max_candidates", None),
             )
         return impossible.check_for(
             cipher, rounds, input_diff, output_diff,
             timeout=timeout, workers=int(kwargs.pop("workers", 4)),
         ).as_dict()
-    if method == "linear-hull" and cipher in ("present", "gift") and engine in (
-        "auto", "trail-graph", "graph", "cryptagraph",
-    ):
-        from . import trail_graph
-
-        workers = int(kwargs.pop("workers", 8))
-        return trail_graph.analyze(
-            cipher, rounds,
-            max_trails=int(kwargs.pop("max_trails", 8)),
-            timeout=timeout, workers=workers,
-            same_weight=bool(kwargs.pop("same_weight", False)),
-        )
-    if cipher in ("present", "gift", "rectangle") and method == "integral":
+    if cipher in _spn7 and method == "integral":
         if engine in ("division", "division-property", "auto"):
             from . import division, integral_eval
 
@@ -1503,13 +1249,225 @@ def run_search(cipher: str, method: str, rounds: int, objective: str = "weight",
         data["verification"] = verification
         data["verified"] = bool(verification.get("ok"))
         return data
-    if method in {
-        "linear", "integral", "impossible-differential", "boomerang",
-        "rectangle", "differential-linear", "key-recovery", "hash-differential",
-    }:
-        from . import method_plans
+    if cipher == "sm4" and method == "linear":
+        from . import sm4_linear
 
-        return method_plans.plan(cipher, method, rounds=rounds, **kwargs)
+        return sm4_linear.sm4_search(
+            rounds=rounds, timeout=timeout, workers=int(kwargs.pop("workers", 8)),
+        ).as_dict()
+    if cipher == "simon" and method == "linear":
+        from . import simon_linear
+
+        return simon_linear.simon_search(
+            rounds=rounds, word_bits=int(kwargs.pop("word_bits", 16)),
+            timeout=timeout, workers=int(kwargs.pop("workers", 8)),
+        ).as_dict()
+    if cipher == "aes" and method == "integral":
+        from . import aes_division_property
+
+        return aes_division_property.prove_aes128_division_property_integral_barrier(
+            timeout=min(float(timeout), 30.0),
+        )
+    if cipher == "camellia" and method == "differential":
+        from . import camellia_trail
+
+        return camellia_trail.search(
+            rounds=rounds, timeout=timeout, workers=int(kwargs.pop("workers", 8)),
+        ).as_dict()
+    if cipher == "clefia" and method == "differential":
+        from . import clefia_trail
+
+        return clefia_trail.search(
+            rounds=rounds, timeout=timeout, workers=int(kwargs.pop("workers", 8)),
+        ).as_dict()
+    if cipher == "belt" and method == "differential":
+        from . import belt_trail
+
+        return belt_trail.search(
+            rounds=rounds, timeout=timeout, workers=int(kwargs.pop("workers", 8)),
+        ).as_dict()
+    if cipher == "gimli" and method == "differential":
+        from . import gimli_trail
+
+        return gimli_trail.search(
+            rounds=rounds, timeout=timeout, workers=int(kwargs.pop("workers", 8)),
+        ).as_dict()
+    if cipher == "xoodoo" and method in ("differential", "linear"):
+        from . import xoodoo_trail
+
+        fn = xoodoo_trail.search_linear if method == "linear" else xoodoo_trail.search
+        return xoodoo_trail.as_dict(
+            fn(rounds, objective=objective, timeout=timeout, workers=int(kwargs.pop("workers", 8)))
+        )
+    if cipher == "photon" and method in ("differential", "linear"):
+        from . import photon_trail
+
+        fn = photon_trail.search_linear if method == "linear" else photon_trail.search
+        return photon_trail.as_dict(
+            fn(rounds, objective=objective, timeout=timeout, workers=int(kwargs.pop("workers", 8)))
+        )
+    if cipher == "sha3" and method in ("differential", "linear"):
+        from . import sha3_trail
+
+        fn = sha3_trail.search_linear if method == "linear" else sha3_trail.search
+        return sha3_trail.as_dict(
+            fn(rounds=rounds, objective=objective, timeout=timeout, workers=int(kwargs.pop("workers", 8)))
+        )
+    if cipher == "zuc" and method == "differential":
+        from . import zuc_trail
+
+        return zuc_trail.search(timeout=timeout, workers=int(kwargs.pop("workers", 8))).as_dict()
+    if cipher == "alzette" and method == "differential":
+        from . import alzette_trail
+
+        return alzette_trail.search(
+            rounds=rounds,
+            beam_width=int(kwargs.pop("beam_width", 20)),
+            candidates=int(kwargs.pop("candidates", 8)),
+        ).as_dict()
+    if cipher in ("chacha20", "salsa20") and method == "differential":
+        from . import stream_qr
+
+        return stream_qr.search(
+            cipher,
+            beam_width=int(kwargs.pop("beam_width", 20)),
+            candidates=int(kwargs.pop("candidates", 6)),
+        ).as_dict()
+    if cipher in ("tea", "xtea", "hight") and method == "differential":
+        from . import arx_trails
+
+        if cipher == "tea":
+            return arx_trails.tea_search(cycles=rounds, timeout=timeout, workers=int(kwargs.pop("workers", 8))).as_dict()
+        if cipher == "xtea":
+            return arx_trails.xtea_search(cycles=rounds, timeout=timeout, workers=int(kwargs.pop("workers", 8))).as_dict()
+        return arx_trails.hight_search(rounds=rounds, timeout=timeout, workers=int(kwargs.pop("workers", 8))).as_dict()
+    if cipher in ("trivium", "grain-128", "grain-128aead") and method == "cube":
+        from . import stream_cube
+
+        return stream_cube.search_cube(
+            cipher,
+            rounds=rounds,
+            cube_size=int(kwargs.pop("cube_size", 3)),
+            max_cubes=int(kwargs.pop("max_cubes", 24)),
+            blr_trials=int(kwargs.pop("blr_trials", 16)),
+            verify_keys=int(kwargs.pop("verify_keys", 12)),
+            seed=int(kwargs.pop("seed", 42)),
+        )
+    if cipher in ("sha256", "sha512") and method == "hash-differential":
+        from . import sha2_diff
+
+        return sha2_diff.sample_diff(
+            algorithm=cipher,
+            steps=rounds,
+            word_index=int(kwargs.pop("word_index", 0)),
+            word_diff=int(kwargs.pop("word_diff", 0x80000000)),
+            samples=int(kwargs.pop("samples", 64)),
+            seed=int(kwargs.pop("seed", 42)),
+        )
+    if cipher in ("sha256", "sha512") and method == "message-modification":
+        from . import sha2_diff
+
+        block_size = 64 if cipher == "sha256" else 128
+        block = bytes.fromhex(str(kwargs.pop("block_hex", "00" * block_size)))
+        step = int(kwargs.pop("step", min(max(0, rounds - 1), 15)))
+        target_a = int(kwargs.pop("target_a", 0x12345678))
+        return sha2_diff.single_step_message_modify(cipher, block, step, target_a)
+    if cipher in ("present", "gift", "rectangle", "skinny", "led", "midori", "prince") and method == "zero-correlation-linear":
+        from . import zero_correlation
+
+        def _mask(value):
+            if value in (None, ""):
+                return None
+            return int(value, 16) if isinstance(value, str) else int(value)
+
+        in_m = _mask(kwargs.pop("input_mask", kwargs.pop("input_diff", None)))
+        out_m = _mask(kwargs.pop("output_mask", kwargs.pop("output_diff", None)))
+        if in_m is None or out_m is None:
+            return zero_correlation.search_single_bit(
+                cipher, rounds,
+                max_pairs=int(kwargs.pop("max_pairs", 64)),
+                seed=int(kwargs.pop("seed", 0)),
+                timeout=min(float(timeout), 5.0),
+                workers=int(kwargs.pop("workers", 4)),
+            )
+        return zero_correlation.check_for(
+            cipher, rounds, in_m, out_m, timeout=timeout, workers=int(kwargs.pop("workers", 4))
+        ).as_dict()
+    if cipher == "speck" and method == "rotational-xor":
+        from . import rotational_xor
+
+        return rotational_xor.evaluate_speck32_rx(
+            rounds=rounds,
+            gamma=int(kwargs.pop("gamma", 1)),
+            samples=int(kwargs.pop("samples", 4096)),
+            seed=int(kwargs.pop("seed", 42)),
+        )
+    if cipher == "blake3" and method in ("hash-differential", "differential"):
+        from . import frontier_ciphers
+
+        return frontier_ciphers.analyze_blake3_diff(
+            rounds=rounds,
+            samples=int(kwargs.pop("samples", 64)),
+            seed=int(kwargs.pop("seed", 42)),
+        )
+    if cipher == "siphash" and method == "differential":
+        from . import frontier_ciphers
+
+        return frontier_ciphers.analyze_siphash_diff(
+            rounds=rounds,
+            samples=int(kwargs.pop("samples", 64)),
+            seed=int(kwargs.pop("seed", 42)),
+        )
+    if cipher == "deoxys-bc" and method == "differential":
+        from . import frontier_ciphers
+
+        return frontier_ciphers.analyze_deoxys_active(
+            rounds=rounds,
+            related_tweakey=bool(kwargs.pop("related_tweakey", True)),
+            tweakey_words=int(kwargs.pop("tweakey_words", 2)),
+            timeout=timeout,
+        )
+    if cipher == "poseidon2" and method in ("algebraic-cico", "cico"):
+        from . import frontier_ciphers
+
+        return frontier_ciphers.analyze_poseidon2_cico(
+            rounds_full=int(kwargs.pop("rounds_full", 2)),
+            rounds_partial=int(kwargs.pop("rounds_partial", max(1, rounds - 2))),
+            p=int(kwargs.pop("p", 257)),
+            alpha=int(kwargs.pop("alpha", 3)),
+        )
+    if cipher in ("speck", "alzette") and method == "linear":
+        from . import cipher_ir
+
+        dag = cipher_ir.build_speck32_dag(rounds=rounds) if cipher == "speck" else cipher_ir.build_alzette_dag(rounds=rounds)
+        return dag.search_linear(timeout=timeout, workers=int(kwargs.pop("workers", 4)))
+    if cipher == "ascon" and method == "integral":
+        from . import nextgen_primitives as ngp
+
+        return ngp.sponge_truncated_collision_and_zerosum(
+            "ascon",
+            trunc_bits=int(kwargs.pop("trunc_bits", 16)),
+            zero_sum_rounds=rounds,
+            seed=int(kwargs.pop("seed", 42)),
+        )
+    if cipher == "poly1305" and method in ("algebraic-forgery", "differential"):
+        from . import frontier_ciphers
+
+        return frontier_ciphers.analyze_poly1305_nonce_reuse(seed=int(kwargs.pop("seed", 42)))
+    if cipher == "qarma64" and method == "differential":
+        from . import frontier_ciphers
+
+        return frontier_ciphers.analyze_qarma64_audit(
+            rounds=rounds, samples=int(kwargs.pop("samples", 64)), seed=int(kwargs.pop("seed", 42))
+        )
+    if cipher == "serpent" and method == "differential":
+        from . import frontier_ciphers
+
+        return frontier_ciphers.analyze_serpent_sboxes(rounds=rounds)
+    if cipher == "lowmc" and method in ("integral", "differential"):
+        from . import frontier_ciphers
+
+        return frontier_ciphers.analyze_lowmc_algebraic(rounds=rounds)
     raise NotImplementedError(
         f"search '{method}' for '{cipher}' is not implemented yet; "
         f"see `symagent methods` for the current matrix"

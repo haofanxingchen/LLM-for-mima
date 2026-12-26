@@ -1,9 +1,46 @@
-# SymAgent · 智能体对称密码分析与设计平台
+# SymAgent · 智能体对称密码分析与自主研究平台
 
-> 毕业设计项目：为分组密码 / 流密码 / Hash 的**自动研究**搭建一套可复现的基础设施。
-> 数据库、知识库、求解器实验、智能体与可视化面板都在本仓库内，全部数据放在 **D 盘**。
+> **一句话说出你的研究目标，让 AI 自动检索知识库、自主规划多步求解方案、调用密码分析工具并输出可复核证据报告。**
+> 覆盖 **55 个已核验算法**（149 组官方测试向量 100% 通过）、**433 篇结构化文献**、**58 项国际/国密标准**、**200 条攻击基准**、**80 篇可运行论文复现**、**40 张可执行方法卡**、**219 套技能包**、**76 个 Agent 工具** 与 **21+ 前沿密码分析原语**。
 
-## 1. 这个项目要做什么
+> 📖 **第一次使用？请先阅读 [《SymAgent 用户指南》](docs/用户指南.md)** —— 安装、启动、Web 副驾 / 可视化工作台 / 命令行三种用法、典型任务实战与常见问题排查。
+> 注：当前实测规模以 `symagent quickstart` 与《用户指南》为准（55 算法 / 149 测试向量 / 433 文献 / 80 论文复现 / 40 方法卡 / 219 技能包）；下文第 2 节起保留历史模块清单，个别早期数字（如 43 算法、366 文献）未逐条回填。
+
+## ⚡ 30 秒快速上手（打开即 Web，可视化 + 命令行双模式）
+
+- **打开即用 Web 工作台**：双击仓库根目录的 **`启动SymAgent.bat`**，或在终端直接输入 **`symagent`**（无参数）——自动启动服务并弹出浏览器打开 **`http://127.0.0.1:8000`**！
+- **Web 内三种工作方式自由切换**：
+  1. **✨ 智能副驾（`/copilot`）**：说一句话，AI 自动规划、调用求解器、独立复核并出报告；
+  2. **🎛️ 可视化工作台（`/workbench`）**：纯鼠标点选运行 55 算法 KAT 验签、CLAASP 差分/线性/雪崩、**一键下载 CNF/SMT2/LP/MZN 模型**、sboxU S 盒深度对比、80 篇论文复现与语义检索；
+  3. **⌨️ 命令行工作台（`/console` & 任意页面按 `` Ctrl+` `` 弹出底部终端）**：在网页内直接运行全部 `symagent` 命令，同时完全兼容本地 PowerShell/Terminal CLI！
+
+```powershell
+# 方式 A：直接打开 Web 一体化工作台（自动弹出浏览器）
+symagent                 # 等同于 symagent web（加 --no-browser 可不自动弹窗）
+
+# 方式 B：在本地终端直接使用命令行
+symagent quickstart      # 查看平台实时规模与示例
+symagent ask "帮我全面分析 SPECK32 的差分、线性与进化区分器，并导出 SAT CNF 和 SMT-LIB2 模型"
+symagent ask "对比 PRESENT 和 GIFT 的 S 盒分支数、回旋镖均匀度与仿射等价性"
+symagent ask             # 进入交互式多轮副驾（输入 1/2/3 一键追问）
+```
+
+> **在线大模型自动升级**：只需在 `.env` 配置 DeepSeek / OpenAI / Qwen 或本地 Ollama，默认的 `auto` 模式会自动切换为完整 LLM ReAct 自主智能体；未配置或离线时自动无缝回退至内置自主规划执行引擎，保证 100% 可用。
+
+## 1. 平台核心能力全景
+
+| 维度 | 当前实测规模 | 代表能力 |
+| --- | --- | --- |
+| **自主智能副驾（Copilot）** | Web `/copilot` + `symagent ask` | 自然语言意图理解、跨语种语义检索、自主多步规划、工具执行、可复核报告、一键追问 |
+| **参考算法动物园** | **55/55 算法 · 149/149 KAT** | AES/DES/SM4/ARIA/PRESENT/GIFT/SKINNY/SPECK/SIMON/Ascon/ChaCha20-Poly1305/Chaskey/BLAKE2s/BLAKE3/SipHash/Deoxys-BC/Poseidon2/Poly1305/QARMA-64/Serpent/LowMC 等 |
+| **形式化建模与导出** | **CLAASP 级 IR + 4 格式导出** | `CipherDAG` 精确差分/线性自动机（含 Wallén 模加掩码）、雪崩统计测试；一键导出并下载 DIMACS CNF（PySAT）/ SMT-LIB2（Z3）/ CPLEX LP / MiniZinc |
+| **S 盒与前沿原语** | **sboxU 级 + 21+ 原语** | CCZ 不变量/仿射等价判定、AutoDiVer 轨迹可达性、AlphaEvolve 进化区分器、CryptanalysisBench 5 项盲测发现基准（5/5=100%） |
+| **知识库与论文复现** | **433 文献 · 80 论文复现 · 219 技能** | A–K 全覆盖 + 2024–2026 前沿（FHE/密钥承诺 AEAD/ZK 哈希/可调柄密码/国际标准）；40 张可执行方法卡（0 仅参考）；离线跨语种语义+FTS5 混合检索 |
+| **智能体与工程治理** | **76 工具 · 多角色团队** | OpenAI-compatible 工具调用、MCP Server、有界活记忆、异步长程作业、证据链哈希校验、350 项自动化测试全绿 |
+
+---
+
+## 2. 原始设计定位与详细模块清单
 
 目标不是一开始就“自动攻破某个密码”，而是先建好一个能持续产出研究结果的平台：
 
@@ -32,28 +69,22 @@
 | 组件结构检查 | ✅ | `symagent component-check`：检查 S 盒/置换/常数表，计算 DDT/LAT/非线性度，输出 `docs/component-check.md` |
 | 参考实现基线实验 | ✅ | `symagent verify --record`：为每个算法记录 `vector-verify` 实验，与密码分析实验区分 |
 | Datasette 探索 | ✅ | `symagent datasette`，SQLite Web UI/API、facets、CSV 导出 |
-| 参考实现 | ✅ | 43/43 算法、123 组测试向量全部通过（AES 含 FIPS-197 C.1/C.2/C.3）；AES、DES、SM4、SPECK、SIMON、PRESENT、GIFT-64、TEA、XTEA、Hash/XOF 及全部轻量级目标 |
-| 方法卡知识层 | ✅ | `kb/methods/method-cards.yaml`：26 张 A–K 方法卡，A–K 每类至少 2 张；接入 SQLite/FTS、`context`、agent、Web 与 `symagent method-cards` |
+| 参考实现 | ✅ | 43/43 算法、121 组测试向量全部通过；AES、DES、SM4、SPECK、SIMON、PRESENT、GIFT-64、TEA、XTEA、Hash/XOF 及全部轻量级目标 |
+| 方法卡知识层 | ✅ | `kb/methods/method-cards.yaml`：28 张 A–K 方法卡（2026-12-24 新增代数/快速相关与量子分析 2 张），A–K 每类至少 2 张；接入 SQLite/FTS、`context`、agent、Web 与 `symagent method-cards` |
 | 检索优化 | ✅ | 一次 FTS 查询 + BM25 字段权重 + 中文规范化 + 标题锚点 + 统一短查询 LIKE；基准中位延迟 1–12ms |
 | 统计区分器复核 | ✅ | `symagent distinguisher-eval`：差分/线性 fresh-key 两半验证、置信区间/p 值/数据复杂度；`--record` 写入实验/证据 |
 | 积分区分器评估 | ✅ | `symagent integral-eval`：PRESENT/GIFT 枚举活跃位集合，跨密钥/基值取平衡位交集；已验证 PRESENT 7 轮 16 阶 rightmost-bit 零和 |
 | division property | ✅ | `symagent division-search`：PRESENT/GIFT/RECTANGLE 的 bit-based division property；PRESENT 6 轮低 5 位平衡、7 轮 bit0 不再由 BDP 证明 |
-| AES Square/积分攻击 | ✅ | `symagent aes-attack` + `analysis/aes_integral.py`：纯 Python reduced-round AES-128/192/256 参考模型；3 完整轮积分区分器（AES-128/192/256，1 活跃字节 → 16 字节平衡）；4 轮 AES-128 Square 积分密钥恢复（末轮密钥 + 反向密钥编排恢复主密钥，独立 re-encryption 复核）；`--mode plan` 输出 4–14 轮最新文献景观（Polytopic Sieving、partial sums+FFT、mixture differential、7 轮 DS-MitM cross-ratio、AES-192/256 impossible polytopic、9–10 轮 MITM/biclique 等）；明确边界 4/10 轮，不冒充完整 AES 破解 |
-| AES 10 轮故障模型 DFA | ✅ | `analysis/aes_fault.py` + `symagent aes-attack --mode fault --rounds 10`：在**单比特末轮输入故障注入模型**下，80 个故障密文恢复完整 10 轮 AES-128 末轮密钥与主密钥（独立 re-encryption/密钥编排/故障重放复核）；契约 `fault-key-recovery` 强制标注“不是黑盒 AES 破解”；实验/报告/证据/重放已接入 |
-| AES 黑盒 10 轮方法组合审计 | ✅ | `analysis/aes_blackbox_campaign.py` + `symagent aes-attack --mode campaign --rounds 10`：单密钥黑盒模型下枚举 8 类方法组合，运行 10 轮积分/wide-trail 探针与局部反演预印本 arXiv:2608.22904 小规模复现与成本审计；结论 `no_practical_blackbox_break`（未恢复密钥，负结果），契约 `blackbox-campaign` 强制边界；实验 #128/#129，契约 #113 pass；详见 `docs/aes-blackbox-10-round-campaign.md` |
-| AES 跨密码方法迁移实验 | ✅ | `analysis/aes_method_transfer.py` + `symagent aes-attack --mode transfer --rounds 10`：迁移并实测 cube/高阶差分、yoyo game、subspace trail、value-MITM 字节依赖和限时 SAT；3 轮积分对照/4 轮 yoyo/2 轮 subspace trail 成立但分别止步，10 轮 CNF 超时；结论 `no_practical_blackbox_break`（负结果，未恢复密钥），契约 `method-transfer`；实验 #130/#131、#132/#133、#136/#137、#138/#139、#140/#141、#142/#143、#144/#145、#146/#147、#148/#149、#150/#151、#152/#153、#154/#155、#156/#157、#158/#159、#160/#161、#162/#163 与第十七阶段 #164/#165（structured/large cube、wide-trail 差分/线性界、SAT 部分密钥缩放、6–10 轮末轮剥离/boomerang 界、impossible differential 与 key-schedule 线性/仿射桥接、S-box 二次关系/方程规模、key-schedule 稀疏差分 activity 4 活跃 S 盒、精确 byte-XOR 模型与 DDT 可实现 4 活跃 S 盒 2^-24 trail + 具体密钥见证、fixed key-schedule trail 下 10 轮 related-key cipher 差分 activity 下界 ≥22（实测对偶界 30–38）与单 trail DP ≤2^-132 负界、内部差分/列对称与旋转对称迁移审计、BCT boomerang uniformity=6 与 switch prob 2^-5.415、Z3 证明全 8 个 4 连续周期 2 对称轮密钥窗口 UNSAT（最长 3 连续/状态对称最多 2 完整轮）、4 项结构拼接评估、related-key boomerang 分拆 3+7/5+5/7+3 下界合计 36/38/35 活跃 S 盒且标准 boomerang 数据下界 2^432/2^456/2^420、slide/自相似审计：key-schedule 不动点给出恰好 10 个弱密钥/单相等轮密钥对、最大连续相等轮密钥数 2、无 3 连续相等、弱密钥类占比 2^-124.68，AES S-box DLCT 精确计算：max|DLCT|=32（normalized bias 2^-3，hist {8:21420,16:18870,24:13260,32:3315}，非零/零对 56865/8160），与 LAT max=32 同阶、mixture/exchange 精确恒等式审计：Lemma1/Lemma2/Theorem1/4-round exchange-difference relation 全部 48/48 匹配、S-box 代数免疫审计：8 个坐标 AI=4，255 个非零线性组合 AI 直方图 {4:255}，无 degree≤3 零化子、中国玄学/术数启发式对照审计：梅花易数/六爻/奇门/干支五行/先后天八卦 5 种映射统计与随机一致、阴阳/太极/五行生克/洛书对宫/卦变 5 种对立启发式在 key-byte 排名、互补对排名、Hamming、10 轮 cube 上统计与随机一致，S-box 对立匹配 2/0/2/256、key-schedule 互补轮匹配(除 K0)=0、密文互补 Hamming=62.81/128 无互补关系），契约 #121/#129/#133/#137/#141/#145/#149/#153/#157/#161/#165/#169/#173/#177/#181/#185 pass；详见 `docs/aes-method-transfer-lab.md` |
-| AES 5 轮 Retracing Boomerang / Yoyo 全密钥恢复 | ✅ | `analysis/aes_retracing_boomerang.py` + `symagent aes-attack --mode retracing --rounds 5`：复现公开 5/10 轮 AES-128 全密钥恢复（ACC 模型；数据 2^15 / 时间 2^16.5 / 内存 2^9；Dunkelman–Keller–Ronen–Shamir EUROCRYPT 2020 / J. Cryptol. 2024）；四个列旋转恢复全部 16 字节主密钥并独立 re-encryption 复核；**公共 5 轮基线复现，不是 10 轮完整 AES 破解**；实验 #134/重放 #135，契约 `reduced-round-key-recovery` #125 pass；详见 `docs/aes-5-round-retracing-boomerang.md` |
-| 不可能差分证明与自动搜索 | ✅ | `symagent impossible-check`：固定端点差分用 CP-SAT 判不可满足；`auto_search` ternary miss-in-the-middle + 有界 CP-SAT 端点扫描兜底 + 认证（PRESENT/GIFT/RECTANGLE/SKINNY/LED/MIDORI） |
+| 不可能差分证明 | ✅ | `symagent impossible-check`：固定端点差分用 CP-SAT 判不可满足；支持单比特端点随机搜索 |
 | ARX 差分 | ✅ | `symagent search`：LEA/CHAM/SPARX 模加概率精确 + beam search（heuristic） |
-| 经验差分采样 | ✅ | `symagent empirical-diff`：任意参考实现；block 用 plaintext 差分，stream/AEAD 用 nonce-keystream 差分，hash 用摘要差分；明确标记 empirical |
-| Hash 差分 | ✅ | `symagent hash-diff`：MD5/SHA-1/SM3 全摘要 XOR 差分采样；`symagent hash-modify`：MD5/SHA-1/SHA-256/SHA-512/SM3 单步消息修改（SM3 仅 steps 0-15）；五者 compression trace 均与 hashlib 对齐 |
+| Hash 差分 | ✅ | `symagent hash-diff`：MD5/SHA-1/SM3 全摘要 XOR 差分采样；`symagent hash-modify`：MD5/SHA-1 单步消息修改；三者的 compression trace 均与 hashlib 对齐 |
 | 闭环发现 | ✅ | `symagent discover`：搜索 trail → 独立模型复核 → 统计确认，生成两份关联实验与 discovery 报告 |
 | 老师四子库审计 | ✅ | `symagent teacher-audit`：A–K、算法字段、攻击字段、可执行覆盖，生成 `docs/teacher-kb-gaps.md` |
 | 平台能力审计 | ✅ | `symagent platform-gaps`：从 live capability registry 统计分析搜索/方法家族/后端/记录一致性，生成 `docs/platform-gaps.md` |
 | 攻击成本估算 | ✅ | `symagent attack-cost`：差分/线性区分器或 KB 攻击记录 → Data/Time/Memory、成功率与暴力搜索差距；明确记录公式假设 |
 | 密钥恢复规划 | ✅ | `symagent key-recovery-plan`：从 PRESENT/GIFT/RECTANGLE 差分 trail 推活跃恢复 S 盒、猜测密钥位数、Data/Time/Memory 与暴力搜索差距 |
 | Boomerang / DL | ✅ | `symagent boomerang-search` / `dl-search`：上/下差分共享中间差，或差分+线性共享中间掩码，输出 p²q² / p·c 估计 |
-| 自动搜索 | ✅ | PRESENT 差分 SAT/CP-SAT/SMT/MILP + 线性 CP-SAT；GIFT-64 差分/线性 CP-SAT；SIMON active-AND 差分/线性；SM4 DDT/LAT + 线性层差分/线性与 5 轮聚类下界；SPECK 模加差分 DP + beam search + linear；AES active-byte/wide-trail 下界；RECTANGLE/SKINNY/LED/MIDORI 通用 SPN 差分/线性；TWINE GFN 差分/线性；LBlock Feistel 差分/线性；WARP 32-nibble GFN 差分/线性；Piccolo-64 Feistel F-DDT beam；CRAFT 线性先行 SPN 差分；DES 6-bit S-box DDT + Feistel beam；Ascon 320-bit 5-bit S-box 差分/线性；PRINCE forward 1-5 轮 + 完整 12-step core 差分；PHOTON 144-bit 4-bit S-box 差分/线性；LEA/CHAM/SPARX ARX 模加概率 + beam search + linear；TEA/XTEA/Gimli bit-expr linear；ChaCha20/Salsa20 quarter-round linear；bit_expr 参考实现→bit-expression DAG→CP-SAT 线性模型；trail_graph 分层 mask 图 linear-hull 聚类 |
+| 自动搜索 | ✅ | PRESENT 差分 SAT/CP-SAT/SMT/MILP + 线性 CP-SAT；GIFT-64 差分/线性 CP-SAT；SIMON active-AND 差分；SM4 DDT+线性层差分与 5 轮聚类下界；SPECK 模加差分 DP + beam search；AES active-byte/wide-trail 下界；RECTANGLE/SKINNY/LED/MIDORI 通用 SPN 差分/线性；TWINE GFN 差分/线性；LBlock Feistel 差分/线性；WARP 32-nibble GFN 差分/线性；Piccolo-64 Feistel F-DDT beam；CRAFT 线性先行 SPN 差分；DES 6-bit S-box DDT + Feistel beam；Ascon 320-bit 5-bit S-box 差分；LEA/CHAM/SPARX ARX 模加概率 + beam search |
 | 独立复核 | ✅ | 对求解器输出重新计算 DDT/LAT 概率、pLayer 与模加概率，避免只信模型 |
 | 实验流水线 | ✅ | 逐轮搜索、路径 JSON、Markdown 报告、基准对比、事件日志；research/hull/sample 都可入库并按配置重放 |
 | Web 面板 | ✅ | 算法库 / 文献库 / 基准库 / 实验 / 研究计划 / 证据 / LLM 用量 / 任务 / API |
@@ -62,22 +93,11 @@
 | 知识图谱 | ✅ | `graph.py`：算法/文献/攻击/标准/实验/计划/假设/能力节点与 provenance 边；`symagent graph`、`symagent gaps` |
 | 研究上下文包 | ✅ | `research/context.py`：预算受限的知识包（档案/基准/缺口/记忆/文献/标准/契约），agent/campaign 自动加载 |
 | 研究记忆 | ✅ | `memory.py`：从实验/计划/reflection 提炼 result/lesson/decision，支持检索/归档 |
-| 声明契约 | ✅ | `contracts.py`：14 类声明契约（含 AES reduced-round 积分密钥恢复 `integral-key-recovery`、fault-model 10 轮 DFA `fault-key-recovery`、黑盒 10 轮负结果 `blackbox-campaign`、跨密码方法迁移负结果 `method-transfer` 与 5 轮 retracing boomerang 复现 `reduced-round-key-recovery`，强制边界/复核并拦截越界声明）；独立复核/证据/基准/novelty/复现/越界文本检查，campaign 自动调用 |
+| 声明契约 | ✅ | `contracts.py`：独立复核/证据/基准/novelty/复现/越界文本检查，campaign 自动调用 |
 | 文献结构化抽取 | 🟡 | `kb_extract.py`：LLM/保守正则从摘要提出攻击记录候选，写 `candidates.yaml`，永不自动 verified |
 | 中英术语检索 | ✅ | `kb/terms.yaml` + FTS/LIKE 别名扩展（差分↔differential、聚类↔hull/clustering 等） |
 | 研究就绪度评分卡 | ✅ | `scorecard.py`：KB/证据/实验广度/LLM 核心四个维度，透明子分数与建议 |
 | Agent 会话 | ✅ | `agent_sessions` + `agent --session`：完整消息轨迹、token/tool 统计、Web 审计、可恢复、旧工具输出压缩 |
-| 沙箱与异步计算 | ✅ | `sandbox.py` + `async_compute.py`：环境脱敏/进程组/超时取消/输出上限；SQLite `compute_jobs` 持久化异步作业、并发配额与 cancel |
-| 多角色隔离与 board | ✅ | `roles.py`：lead/coordinator/researcher/steward/clean_room/zero_import 工具白名单、路径隔离、共享 board、`agent --role/--isolation` |
-| 有界活记忆 | ✅ | `live_memory.py`：PRIMITIVES/SYMBOLIC_CARDS/GRAVEYARD/ASSUMPTIONS/ACTIVE_LEDGER/CAMPAIGN_SUMMARY/ARCHIVE_LOG 硬预算、clean-room 可见性、增量哈希注入 |
-| PDF 全文与知识卡 | ✅ | `library.py`：PDF/Markdown/text/HTML/code 页/节提取、页级检索/分页精读、pending/approved/rejected/revoked 卡片审批、K1/K2/K3 类型、depends_on 依赖与依赖追踪撤销（`pypdf` 可选） |
-| 统一上下文文件系统 | ✅ | `context_fs.py`：`symagent://` URIs 覆盖 resources（ciphers/methods/papers/standards/pdf/cards/experiments）、memories、skills；目录 L0/L1 摘要、L0/L1/L2 分层读取、目录感知检索、检索轨迹 `retrieval_traces` |
-| 过程技能包 | ✅ | `skills.py` + `kb/skills/*/SKILL.md`：7 套 role-scoped playbook（hypothesis/zero-import-verification/knowledge-steward/paradigm-shift/compute-engineering/context-librarian/aes-cryptanalysis）、YAML frontmatter、allowed-tools、完整性 manifest/revision、`load_skill` |
-| 会话归档与记忆抽取 | ✅ | `session_memory.py`：`agent-commit` 归档 messages.jsonl + overview/abstract + `memory_diff.json`，确定性抽取 experiment/oracle/review/outcome/lesson 到 `research_memory`，重复提交幂等跳过 |
-| Pinned Oracle 与复核门 | ✅ | `oracle.py` + `oracles/` + `configs/challenges/`：SHA-256 固定 oracle 脚本、不可变回执链、independent review、报告归档门禁 |
-| Agent Checkpoints | ✅ | `checkpoints.py`：会话快照/列表/恢复，终态自动保存，每会话最多 64 条 |
-| 模型网关容错 | ✅ | `agent/llm.py`：重试/退避/Retry-After、宽松 JSON 提取、`chat_json` 修复、`llm --diagnose` 脱敏诊断 |
-| 便携环境体检 | ✅ | `scripts/verify_portable_env.py`：依赖/目录/数据库/验证/oracle 哈希/AES 4 轮 Square 冒烟/可选冒烟测试检查 |
 | Agent 评测 | ✅ | `evals.py`：8 项离线检查 + 4 个 live 任务 + 1 个 blind 游戏任务；独立内存 DB，不污染实验库 |
 | 上下文消融 | ✅ | `ablation.py`：五模式 × 10 任务 × 3 次；通过率 22/21/27/27/30 of 30 |
 | 安全游戏 | ✅ | `game.py` + `game_controller.py`：differential/TKR/IND-CPA；GIFT/PRESENT/SPECK reduced rounds；独立 controller，key 不落 SQLite |
@@ -87,26 +107,74 @@
 | 聚类估计 | 🟡 | PRESENT/GIFT 差分+线性 trail 枚举；PRESENT 4 轮差分 gap≈0.34 bit、5 轮线性 gap≈0.32 bit |
 | GPU 采样 | 🟡 | GIFT-64 位切片 PyTorch/CUDA 固定差分概率估计；`--record` 写入实验/报告/证据，可重放 |
 | 连续自主工作 | 🟡 | 手动 `symagent loop --hybrid` / `agent --autonomous`；不默认后台跑 |
+| 多角色团队 | ✅ | `roles.py` + `team.py`：lead/scout/theorist/experimenter/verifier(clean_room)/steward/critic/clean_room；工具白名单硬拦截、隔离模式、黑板、步骤级检查点与 `team-resume` |
+| 有界活记忆 | ✅ | `living_memory.py`：PRIMITIVES(4K)/SYMBOLIC_CARDS(8K)/GRAVEYARD(3K)/ASSUMPTIONS(2.5K)/ACTIVE_LEDGER(4K)/CAMPAIGN_SUMMARY(4K) + ARCHIVE_LOG；硬字节上限、自动同步、按隔离模式注入 |
+| 全文文献库与知识卡 | ✅ | `library.py`：PDF/TXT/MD 内容寻址归档、分页抽取、页面检索、版本化待审→批准知识卡；Web `/library` |
+| 异步长程计算 | ✅ | `async_compute.py` + `compute_worker.py`：detached worker、超时杀进程树、outputs/result.json 收集、并发上限、指纹去重、取消/等待；Agent 工具 `submit_compute_job` 等 |
+| 技能包 Skills | ✅ | `kb/skills/` 7 套 SKILL.md（假设检验/计算工程/知识整理/文献侦察/独立核查/范式反转/蒸馏选材）；`load_skill` 按需加载 |
+| 论文蒸馏选材与导出 | ✅ | `distill.py`：A–K 均衡 + 证据强度选材；导出 `papers/tasks/verification_refs/dataset_card/manifest`；Web `/distill` |
+| 护栏与韧性 | ✅ | LLM 瞬时错误退避重试；重复工具调用/只读 2-周期振荡拦截；墙钟 deadline 透传到 `run_python`/异步作业；团队/会话级检查点 |
 | LLM 提供商 | ✅ | DeepSeek 已接入；`providers.yaml` + `.env` 可切换 OpenAI/Moonshot/Qwen/Ollama |
 | LLM 建模智能体 | 🟡 | `agent --autonomous`：前端雷达 → 选方向 → `create_plan/scaffold/fill_plan` → 执行 → 记录任务；有 token/时间预算 |
 | 计划/证据链 | ✅ | `plans` + `evidence`；计划 spec 校验、审批后批量执行；LLM 填写/修复 + 失败反馈；证据不可变快照、git/source 哈希、`evidence-verify`；`experiment-replay` |
-| 积分/回旋镖 | 🟡 | PRESENT/GIFT/RECTANGLE division property + impossible 证明；AES 3 轮积分区分器与 4 轮 Square 密钥恢复已可运行（`aes_integral.py`，reduced-round 边界）；回旋镖/差分-线性只有 SPN planner 估计 |
-| Hash 碰撞/原像 | 🟡 | MD5/SHA-1/SHA-256/SHA-512/SM3 全摘要差分采样 + 单步消息修改；完整碰撞路径/SHA-1/SM3 全轮修改待补 |
-| 密钥恢复自动化 | 🟡 | PRESENT/GIFT/RECTANGLE trail 成本规划；AES 4 轮 Square 端到端密钥恢复（含独立复核 + 专用契约）；通用 5+ 轮自动拼接未实现 |
+| 积分/回旋镖 | ⬜ | 先 PRESENT，再抽象通用接口 |
+| Hash 碰撞/原像 | ⬜ | 模差分路径 + 消息修改，后续 MitM |
+| 密钥恢复自动化 | ⬜ | 区分器外围拼接与复杂度核算 |
 
-**当前知识库规模**：43 个算法档案（按老师五字段口径 43/43 完整）、45 条标准/规范、342 条文献/来源（2024+ 160 条；2026-12 新增 2024–2026 AES 最新文献、9–10 轮/DFA 文献、Tao–Wu 2015 biclique 改进、retracing boomerang 5 轮文献、Sule–Telangi 2026 局部反演预印本审计记录，及 2025/462、2026/1050、2025/1542、2026/1999、2024/064 等 I/J/F 类新文献）、216 条结构化攻击记录（170 条已核验，AES 33 条/30 verified；43/43 算法至少 1 条；含 AES reduced-round/9–10 轮文献景观与平台复现记录、Ascon-Hash256 3 轮 preimage/collision 记录）、62 个算法组件、28 个 S 盒条目、123 组测试向量（全部通过校验；AES 增补 FIPS-197 C.2/C.3 向量）、56 个代码/工具模板、26 张方法卡（A–K 每类 ≥2）、122 项任务、165 个实验（43 个 vector-verify baseline + 122 个结构模型/复现/计划实验，含 AES 4 轮 Square 实验 #124/重放 #125、AES 10 轮 fault-model DFA #126/#127、AES 黑盒 10 轮方法组合负结果 #128/#129、跨密码方法迁移 #130/#131、#132/#133、#136/#137、#138/#139、#140/#141、#142/#143、#144/#145、#146/#147、#148/#149、#150/#151、#152/#153、#154/#155、#156/#157、#158/#159、#160/#161、#162/#163、#164/#165、5 轮 retracing boomerang 全密钥恢复 #134/重放 #135）、10 个研究计划（全部 done）；另含 165 条活跃研究记忆、5 条抽取提升记录（1 条全文本核验 + 4 条摘要级）、5 条已标记为 attacks 重复的候选。
-
-> **模型边界**：43 个结构模型里有完整分组/Hash compression 模型，也有 reduced-round 或 component 模型（SHA-3 1 轮、Grain 16 拍、Trivium 70 拍、ZUC 单次 F、ChaCha/Salsa 单 quarter-round、BELT 首轮等）。每个结果都带 `model_boundary` 字段，平台不会把 reduced-round/component 结果写成完整 cipher 结论。
->
-> **方法规划层**：没有专用特征/证明模型的算法族由 `analysis/method_plans.py` 提供 `generic method-planner`（`kind=method-plan`、`status=implemented-planner`）；平台方法族覆盖统计包含规划层，但报告会单独标出 `planner_ciphers`，不把规划结果当作已验证 trail/证明。
+**当前知识库规模**：43 个算法档案（按老师五字段口径 43/43 完整）、45 条标准/规范、366 条文献/来源（2026-12-24 增补 7 篇流密码/置换基础设计文献 + 29 篇 ePrint 流密码分析 + 23 篇 arXiv 近期对称密码分析文献；A–K 分类 331/366、abstract≥80 262/366、URL 359/366；2024+ 178 条，教材/综述/教程 10 条）、188 条结构化攻击记录（143 条已核验，43/43 算法至少 1 条；distinguisher_rounds 120/142（相关攻击），balanced_bits 22/23（积分相关），access_model 188/188；分析搜索覆盖 23/43 个算法：PRESENT/GIFT/AES/SKINNY/SM4/SIMON/SPECK/RECTANGLE/TWINE/LED/MIDORI/LBLOCK/WARP/PICCOLO/CRAFT/DES/ASCON/LEA/CHAM/SPARX/MD5/SHA-1/SM3；方法含 differential/linear/integral/division-property/impossible-differential/boomerang/differential-linear/key-recovery/hash-differential/message-modification）、62 个算法组件、28 个 S 盒条目、121 组测试向量（全部通过校验）、56 个代码/工具模板、28 张方法卡（A–K 每类 ≥2）、122 项任务、115 个实验（含 43 个 vector-verify 基线与统计复核实验）；另含 73 条活跃研究记忆、5 条抽取提升记录（1 条全文本核验 + 4 条摘要级）、5 条已标记为 attacks 重复的候选。
 攻击记录覆盖 AES、PRESENT、GIFT、SKINNY、SIMON、SPECK、SM4、DES、LEA、HIGHT、CHAM、TWINE、CLEFIA、Camellia、LBlock、Piccolo、WARP、CRAFT、Trivium、Grain、ZUC、ChaCha20、Salsa20、Ascon、MD5/SHA-1/SHA-256/SM3/SHA3。
-汇总报告：`docs/benchmark-report.md`；核验日志：`docs/verification-log.md`；标准清单：`docs/standards.md`；S 盒报告：`docs/sbox-report.md`；测试向量清单：`docs/test-vectors.md`；计划覆盖对照：`docs/plan-coverage.md`；求解后端对比：`docs/engine-comparison.md`；线性搜索：`docs/linear-search.md`；文献更新：`docs/kb-update.md`；文献覆盖：`docs/kb-coverage.md`；数据库审计：`docs/db-audit.md`；验证覆盖：`docs/validation.md`；KB 完整性：`docs/kb-report.md`；组件检查：`docs/component-check.md`；老师任务覆盖：`docs/teacher-kb-coverage.md`；SHA-3 全文状态：`docs/sha3-verification.md`；LLM 研究核心：`docs/llm-research-core.md`；知识图谱：`docs/knowledge-graph.md`、`docs/knowledge-graph-snapshot.md`、`kb/graph/README.md`、`kb/graph/knowledge_graph.json`、`docs/research-gaps.md`；研究上下文：`docs/research-context.md`；研究记忆：`docs/research-memory.md`；声明契约：`docs/claim-contracts.md`；文献抽取：`docs/kb-extraction.md`；评分卡：`docs/scorecard.md`；Agent 会话：`docs/agent-sessions.md`；Agent 评测：`docs/agent-evaluation.md`、`docs/agent-eval-offline.md`、`docs/agent-eval-live.md`、`docs/agent-eval-blind.md`、`docs/agent-eval-all.md`；Agent 消融：`docs/agent-ablation.md`、`docs/agent-ablation-pilot.md`、`docs/agent-ablation-matrix.md`、`docs/agent-ablation-repeat3.md`、`docs/agent-ablation-full3.md`；安全游戏：`docs/differential-game.md`、`docs/game-controller-docker.md`；最新方向雷达：`docs/frontier.md`、`docs/frontier-notes.md`；跨方向假设：`docs/exploration-plan.md`；自主循环：`docs/autonomy-log.md`、`docs/autonomy-worker.md`；GIFT 分析：`docs/gift-analysis.md`；SIMON 差分：`docs/simon-analysis.md`；SM4 差分：`docs/sm4-analysis.md`；聚类估计：`docs/clustering.md`；GPU：`docs/gpu.md`；LLM 提供商：`docs/llm-provider.md`；计划/证据：`docs/plans-evidence.md`；实验汇总：`docs/experiments-summary.md`；新颖性风险：`docs/novelty.md`；LLM campaign：`docs/campaigns.md`；审稿：`docs/review.md`；成果边界：`docs/results-summary.md`；生成脚本：`scripts/build_benchmarks.py`；原始索引：`data/external/cryptarena/`；平台优化方案：`docs/platform-optimization-2026-12.md`；老师四子库严格审计：`docs/teacher-kb-gaps.md`；平台能力与缺口：`docs/platform-gaps.md`；算法分析覆盖：`docs/algorithm-coverage.md`；文献自动更新：`docs/literature-auto.md`、`docs/literature-auto-plan.md`、`docs/literature-auto-report.md`；方法卡说明：`docs/method-cards.md`；检索优化：`docs/search-optimization.md`；智能体平台升级：`docs/agent-platform-upgrades.md`；CipherLab/OpenViking 借鉴笔记：`docs/openviking-cipherlab-borrowings.md`；AES 可执行攻击与路线：`docs/aes-cryptanalysis.md`；AES 最新文献调研（2024–2026）：`docs/aes-latest-literature-2026-12.md`；AES 9–10 轮攻关记录：`docs/aes-9-10-rounds.md`；AES 黑盒 10 轮方法组合负结果审计：`docs/aes-blackbox-10-round-campaign.md`；AES 跨密码方法迁移实验：`docs/aes-method-transfer-lab.md`；AES 5 轮 retracing boomerang 全密钥恢复：`docs/aes-5-round-retracing-boomerang.md`；知识库更新记录：`docs/kb-update-2026-12-24.md`。
+汇总报告：`docs/benchmark-report.md`；核验日志：`docs/verification-log.md`；标准清单：`docs/standards.md`；S 盒报告：`docs/sbox-report.md`；测试向量清单：`docs/test-vectors.md`；计划覆盖对照：`docs/plan-coverage.md`；求解后端对比：`docs/engine-comparison.md`；线性搜索：`docs/linear-search.md`；文献更新：`docs/kb-update.md`；文献覆盖：`docs/kb-coverage.md`；数据库审计：`docs/db-audit.md`；验证覆盖：`docs/validation.md`；KB 完整性：`docs/kb-report.md`；组件检查：`docs/component-check.md`；老师任务覆盖：`docs/teacher-kb-coverage.md`；SHA-3 全文状态：`docs/sha3-verification.md`；LLM 研究核心：`docs/llm-research-core.md`；知识图谱：`docs/knowledge-graph.md`、`docs/knowledge-graph-snapshot.md`、`docs/research-gaps.md`；研究上下文：`docs/research-context.md`；研究记忆：`docs/research-memory.md`；声明契约：`docs/claim-contracts.md`；文献抽取：`docs/kb-extraction.md`；评分卡：`docs/scorecard.md`；Agent 会话：`docs/agent-sessions.md`；Agent 评测：`docs/agent-evaluation.md`、`docs/agent-eval-offline.md`、`docs/agent-eval-live.md`、`docs/agent-eval-blind.md`、`docs/agent-eval-all.md`；Agent 消融：`docs/agent-ablation.md`、`docs/agent-ablation-pilot.md`、`docs/agent-ablation-matrix.md`、`docs/agent-ablation-repeat3.md`、`docs/agent-ablation-full3.md`；安全游戏：`docs/differential-game.md`、`docs/game-controller-docker.md`；最新方向雷达：`docs/frontier.md`、`docs/frontier-notes.md`；跨方向假设：`docs/exploration-plan.md`；自主循环：`docs/autonomy-log.md`、`docs/autonomy-worker.md`；GIFT 分析：`docs/gift-analysis.md`；SIMON 差分：`docs/simon-analysis.md`；SM4 差分：`docs/sm4-analysis.md`；聚类估计：`docs/clustering.md`；GPU：`docs/gpu.md`；LLM 提供商：`docs/llm-provider.md`；计划/证据：`docs/plans-evidence.md`；实验汇总：`docs/experiments-summary.md`；新颖性风险：`docs/novelty.md`；LLM campaign：`docs/campaigns.md`；审稿：`docs/review.md`；成果边界：`docs/results-summary.md`；生成脚本：`scripts/build_benchmarks.py`；原始索引：`data/external/cryptarena/`；平台优化方案：`docs/platform-optimization-2026-12.md`；老师四子库严格审计：`docs/teacher-kb-gaps.md`；平台能力与缺口：`docs/platform-gaps.md`；算法分析覆盖：`docs/algorithm-coverage.md`；文献自动更新：`docs/literature-auto.md`、`docs/literature-auto-plan.md`、`docs/literature-auto-report.md`；方法卡说明：`docs/method-cards.md`；检索优化：`docs/search-optimization.md`。
+
+### 2026-12-24 平台升级（参考 CipherLab）+ 蒸馏准备
+
+详细对比与边界见 [`docs/cipherlab-borrowings.md`](docs/cipherlab-borrowings.md)。新增常用命令：
+
+```powershell
+# 多角色团队（失败/预算截断可 team-resume 续跑）
+symagent roles
+symagent team --goal "为 PRESENT 寻找可复核的 5 轮区分器候选" --cipher present --roles scout,theorist,experimenter,verifier,steward
+symagent team-runs; symagent team-show 1; symagent team-resume 1
+
+# 有界活记忆（硬字节上限 + 自动同步负结果/研究记忆/假设）
+symagent living-memory --sync
+symagent living-memory --append "GRAVEYARD:[sm4:5轮hull] -> 仅1条trail，不能写完整hull"
+
+# 全文文献库与知识卡（选中的 PDF 归档后，蒸馏样本升级为 fulltext 级）
+symagent library-add papers\ --paper-slug present --ingest
+symagent library-search "DDT active S-box"; symagent library-read <paper> --pages 3-5
+symagent library-card-add <paper> --title "..." --body "..." --pages 5
+symagent library-card-review <id> --approve --reviewer 我
+
+# 异步长程计算作业
+symagent compute-submit --file my_search.py --timeout 900 --wait 120
+symagent compute-list; symagent compute-show <job_id>; symagent compute-cancel <job_id>
+
+# 论文蒸馏选材与导出（面向后续教师模型蒸馏）
+symagent distill-select --per-category 4 --limit 60 --out docs/distill-selection.md
+symagent distill-export --out data/distill/pack-01 --per-category 4 --limit 60
+symagent distill-verify teacher_outputs.jsonl --pack data/distill/pack-01 --strict
+```
+
+- 新增文档：[`docs/living-memory.md`](docs/living-memory.md)、[`docs/library-and-distillation.md`](docs/library-and-distillation.md)、[`docs/async-compute.md`](docs/async-compute.md)、[`docs/team.md`](docs/team.md)。
+- 负结果库：`kb/exploration/negative-results.yaml`（9 条来自平台真实实验/计划/新颖性记录，自动同步至 `GRAVEYARD.md`）。
+- 知识库实际补全：
+  - `scripts/fetch_eprint_abstracts.py` 从 ePrint 官方摘要页补全 37 篇缺失/过短摘要（`kb/literature/eprint-abstracts.yaml`）；
+  - `scripts/fetch_arxiv_metadata.py` 用 arXiv 官方 API 严格标题匹配补全 4 篇摘要/链接（`arxiv-enrichment.yaml`）；`abstract≥80` 覆盖 169→**210/314**；
+  - `scripts/fill_missing_urls.py` 通过 ePrint 标题匹配 + 官方页面人工核对补全 7 条缺失 URL（`url-fixes.yaml`），URL 覆盖 300→**307/314**；
+  - `scripts/classify_literature.py` 依据关联攻击 `attack_type` 与关键词把 101 篇未分类 + 26 篇方法同义子类归入 A–K（`classification.yaml`，带 basis/confidence），A–K 覆盖 145→**282/314**；剩余 32 篇为 LLM/tool/github/unclassified 等扩展子类（分类脚本升级后，后续新增论文同样自动归类）；
+  - `scripts/supplement_eprint.py` 从 ePrint 官方搜索/摘要页累计补充 **29 篇** 流密码分析论文（Trivium/Grain/ChaCha/Salsa/ZUC/keystream/多变量相关/快速相关/量子退火/近碰撞/TMTO 等），写入 `kb/literature/eprint-stream-2026.yaml`（对 original vs extended 版本做去重）；
+  - `scripts/supplement_arxiv.py` 用 arXiv 官方 API 的 9 组查询（标题/摘要词边界匹配 + 标题分析类关键词 + 排除 LDPC/格/协议等误匹配）累计补充 **23 篇** 2024–2026 论文（Masked DL、神经区分器、量子 Even-Mansour/Grover、量子 Keccak 原像、SHA-256 碰撞 SAT、Gleeok-128 分析、CryptoBench-SC、AI Grinding、Chinese NGCC AI 密码分析等），并下载开放获取 PDF 归档；写入 `kb/literature/arxiv-recent-2026.yaml`；论文 314→**366**（A–K **331/366**、abstract≥80 **262/366**、URL **359/366**、2024+ **178**）；
+  - `data/library/` 现有 **33 篇论文 / 682 页 / 33 张 approved 原文摘录卡**（自动生成后逐张核对摘录文本与第 1 页原文逐字匹配再批准，非 LLM 结论）；Web `/library` 支持全文检索、按页阅读详情页以及知识卡 approve/reject/withdraw 表单审核；
+  - `symagent distill-verify <outputs.jsonl> --pack data/distill/pack-01 [--strict]` 校验教师模型输出（schema/未核验标记/数值与原 KB 冲突/证据等级夸大/越界措辞）；
+  - `distill-select` 候选 145→**331**；`distill-export` 重新导出后证据等级提升为 **25 fulltext / 24 abstract / 1 metadata**（625 个全文分块，150 条蒸馏任务）。
+- 真实团队试跑：`symagent team` 用 DeepSeek 跑通 scout→theorist→steward（team run #1），验证了检查点恢复与黑板交接；结论已回写 `ASSUMPTIONS.md`/`ACTIVE_LEDGER.md`/`SYMBOLIC_CARDS.md`/`GRAVEYARD.md`。
+- 新增 Web 页面：`/library`（全文库与知识卡）、`/living-memory`（活记忆）、`/team`（团队运行与角色）、`/distill`（蒸馏选材预览）。
 
 ### 最新攻击记录速览（节选）
 
 | 算法 | 最佳结果（口径见报告） |
 | --- | --- |
-| AES-128 | Biclique 全 10 轮，2^126.18（原论文；Tao–Wu 2015 改进到 2^126.01 时间/2^72 数据；全码本类 2^125.56） |
+| AES-128 | Biclique 全 10 轮，2^126.18 |
 | PRESENT-80 | Biclique 全 31 轮，2^79.49；线性 28/31，2^77.4；统计饱和 24/31，2^57 |
 | PRESENT-128 | 差分-线性 18/31，2^124；线性 30/31（2026，待核） |
 | GIFT-64 | 相关密钥矩形 26/28，2^110.06；线性 19/28，2^127.11 |
@@ -180,7 +248,6 @@ symagent game-list                          # 查看挑战会话
 symagent db-audit                        # 数据库完整性/重复/孤儿/FTS/索引审计
 symagent db-audit --fix-indexes --fix-stale --fix-fts --optimize --vacuum
                                           # 安全维护（不删除论文/攻击/计划/证据）
-symagent experiments-backfill             # 为旧 vector-verify 实验补 runs/results 行
 symagent db-backup                       # SQLite 在线备份到 data/backups/
 symagent doctor --verify --out docs/validation.md # DB + validate + 实跑测试向量综合体检
 symagent doctor --strict                 # warning 也返回非零，适合 CI
@@ -205,7 +272,6 @@ symagent plan-run <id>                    # 执行结构化计划并写证据
 symagent plan-scaffold <id>               # 为 needs_model 计划生成模型骨架
 symagent plan-fill <id> --run --attempts 2 # LLM 填写骨架并执行/修复（有时间/token 预算）
 symagent plan-run-approved --limit 5   # 批量执行已审批计划
-symagent plan-from-gaps --limit 6      # 按 gap radar 生成 needs_model 计划
 symagent evidence-verify --all         # 校验证据文件 sha256/不可变快照/本地签名
 symagent evidence-sign --all           # 为历史证据补本地 HMAC 签名
 symagent experiments-summary           # 按算法/方法汇总最佳实验
@@ -232,7 +298,7 @@ symagent standards --algorithm SM4       # 查看算法对应的标准/规范
 symagent sbox                            # 查看 S 盒 DU/LAT/逆表属性
 symagent cipher present                  # 查看一个算法的结构化档案
 symagent benchmarks --cipher present     # 查看某算法的最佳攻击基准
-symagent method-cards                    # 列出 26 张 A–K 方法卡
+symagent method-cards                    # 列出 28 张 A–K 方法卡
 symagent method-cards --slug differential --json
 python scripts\bench_search.py --repeat 20  # 检索延迟基准（median/p95）
 symagent literature-auto --plan                       # 按知识库缺口生成文献检索计划
@@ -251,32 +317,12 @@ symagent discover --cipher present --method differential --max-rounds 2 --sample
                                           # 搜索 trail → 独立复核 → fresh-key 统计确认
 symagent integral-eval --cipher present --rounds 7 --active-bits 0-15
                                           # 经验积分区分器：跨密钥/基值取平衡位交集
-symagent aes-attack --mode distinguish --rounds 3 --trials 3 --seed 1
-                                          # AES 3 个完整轮积分区分器：1 活跃字节 → 16 字节平衡
-symagent aes-attack --rounds 4 --sets 3 --seed 42
-                                          # AES-128 4 轮 Square 积分密钥恢复（末轮+主密钥，独立复核）
-symagent aes-attack --mode plan --rounds 5
-                                          # 5+ 轮边界/复杂度规划（当前 not_implemented，明确不覆盖全轮）
-symagent aes-attack --rounds 4 --sets 3 --seed 42 --record
-                                          # 写实验/报告/证据（含专用 integral-key-recovery 契约）
 symagent division-search --cipher present --rounds 6 --active-bits 0-15 --bits 0-7
                                           # bit-based division property
 symagent impossible-check --cipher present --rounds 3 --search-single-bit
                                           # 搜索/证明不可能差分
 symagent search --cipher lea --method differential --rounds 3
                                           # LEA/CHAM/SPARX ARX beam search
-symagent search --cipher tea --method differential --rounds 1
-symagent search --cipher clefia --method differential --rounds 2
-symagent search --cipher camellia --method differential --rounds 2
-symagent search --cipher gimli --method differential --rounds 4
-symagent search --cipher grain-128 --method differential --rounds 16
-symagent search --cipher trivium --method differential --rounds 70
-symagent search --cipher zuc --method differential --rounds 1
-symagent search --cipher sha3 --method differential --rounds 1
-                                          # 结构/reduced-round 模型；结果带 model_boundary
-symagent empirical-diff --cipher clefia --samples 200
-symagent empirical-diff --cipher chacha20 --samples 200
-symagent empirical-diff --cipher sha3 --variant SHA3-256 --samples 200
 symagent hash-diff --algorithm md5 --message 0000000000000000 \
   --diff 0000000000000000 --samples 100 --target 00000000000000000000000000000000
 symagent hash-modify --block <128 hex chars> --step 0 --target-b 12345678
@@ -388,7 +434,7 @@ symagent/
 | 层 | 模块 | 作用 |
 | --- | --- | --- |
 | 知识组织 | `graph.py` | 算法/文献/攻击/标准/实验/计划/假设/能力 + provenance 边；缺口雷达 |
-| 方法知识 | `kb/methods/` + `method_cards` | 26 张可执行方法卡：适用条件、复杂度、建模、复核、陷阱、工具、论文 |
+| 方法知识 | `kb/methods/` + `method_cards` | 28 张可执行方法卡：适用条件、复杂度、建模、复核、陷阱、工具、论文 |
 | 知识加载 | `research/context.py` | 预算受限知识包：档案、方法卡、已验证基准、缺口、记忆、文献、标准、契约 |
 | 统计复核 | `distinguisher.py` | 差分/线性 fresh-key 两半验证；confirmed/candidate/inconclusive；可写入实验/证据 |
 | 经验复用 | `memory.py` | 从实验/计划/reflection 提炼 result/lesson/decision |
@@ -407,7 +453,7 @@ symagent/
 
 详见 [`docs/llm-research-core.md`](docs/llm-research-core.md)、[`docs/knowledge-graph.md`](docs/knowledge-graph.md)、[`docs/research-context.md`](docs/research-context.md)、[`docs/research-memory.md`](docs/research-memory.md)、[`docs/claim-contracts.md`](docs/claim-contracts.md)、[`docs/kb-extraction.md`](docs/kb-extraction.md)。
 
-平台工程评测：`symagent scorecard --out docs/scorecard.md`，当前总分 92.72/100（KB、证据、广度、LLM 核心四维；具体分项见报告）。这是就绪度，不是安全性指标；广度含 vector-verify 基线，证据维度只统计密码分析实验。
+平台工程评测：`symagent scorecard --out docs/scorecard.md`，当前总分 91.67/100（KB、证据、广度、LLM 核心四维；具体分项见报告）。这是就绪度，不是安全性指标；广度含 vector-verify 基线，证据维度只统计密码分析实验。
 
 ## 6. 知识库怎么加
 

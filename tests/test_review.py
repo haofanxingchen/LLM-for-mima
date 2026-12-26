@@ -43,25 +43,3 @@ def test_review_records_llm_evidence(monkeypatch, tmp_path):
     rows = evidence.list_evidence(conn, experiment_id=exp["id"])
     assert any(r["kind"] == "llm_review" for r in rows)
     conn.close()
-
-
-def test_offline_rubric_review_records_evidence(tmp_path):
-    conn = init_db(tmp_path / "offline_review.sqlite3")
-    exp = pipeline.create_experiment(conn, "present", "differential", 2)
-    conn.execute(
-        "UPDATE experiments SET status='completed', best_result_json=? WHERE id=?",
-        (pipeline.jdump({"rounds": 2, "probability_log2": -4.0, "verified": True}), exp["id"]),
-    )
-    conn.commit()
-    evidence.record_evidence(conn, "experiment_bundle", {"experiment_id": exp["id"]}, experiment_id=exp["id"])
-    evidence.record_evidence(conn, "reproduction_check", {"ok": True}, experiment_id=exp["id"])
-
-    result = review.review_experiment(conn, str(exp["id"]), offline=True)
-    assert result["ok"] is True
-    assert result["mode"] == "offline"
-    assert result["reviewer"] == "deterministic-rubric-offline"
-    assert result["verdict"] in ("accept", "revise", "reject")
-    assert result["evidence_id"]
-    rows = evidence.list_evidence(conn, experiment_id=exp["id"])
-    assert any(r["kind"] == "llm_review" for r in rows)
-    conn.close()

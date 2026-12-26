@@ -118,6 +118,10 @@ def search_linear(rounds: int = 1, objective: str = "weight", timeout: float = 3
     return result
 
 
+def verify_trail(trail: List[Dict[str, Any]], rounds: Optional[int] = None) -> Dict[str, Any]:
+    return spn_verify(SPEC, trail, rounds)
+
+
 def verify_linear_trail(trail: List[Dict[str, Any]], rounds: Optional[int] = None) -> Dict[str, Any]:
     return spn_verify_linear(SPEC, trail, rounds)
 
@@ -131,5 +135,5 @@ def as_dict(result) -> Dict[str, Any]:
         if linear else
         "Keccak-f[1600] reduced rounds; chi 5-bit DDT + theta/rho/pi; iota omitted"
     )
-    data["kind"] = "sbox-linear-characteristic"
+    data["kind"] = "sbox-linear-characteristic" if linear else "sbox-differential-characteristic"
     return data

@@ -1,0 +1,79 @@
+{% extends "base.html" %}
+{% block title %}技能与论文复现库 · {{ platform_name }}{% endblock %}
+{% block content %}
+<h1>技能与论文复现指南（{{ skills|length }} / {{ total_all }}）</h1>
+<p class="small muted">包含角色工作流技能与已独立复核的论文复现 <code>SKILL.md</code>，其中 <strong>{{ total_runnable }}</strong> 篇支持一键实时执行与独立复核。</p>
+
+<form class="toolbar" method="get" action="{{ url_for('skills_page') }}">
+  <input name="q" value="{{ q }}" placeholder="过滤技能名、标签或论文关键词…" style="min-width:300px;flex:1">
+  <select name="only">
+    <option value="" {{ 'selected' if not only else '' }}>全部技能</option>
+    <option value="runnable" {{ 'selected' if only == 'runnable' else '' }}>可一键复现（{{ total_runnable }}）</option>
+    <option value="paper" {{ 'selected' if only == 'paper' else '' }}>全部论文复现</option>
+    <option value="role" {{ 'selected' if only == 'role' else '' }}>角色方法技能</option>
+  </select>
+  <button type="submit">筛选</button>
+</form>
+
+<section id="skill-run-panel" class="card" style="display:none;margin-bottom:16px">
+  <div style="display:flex;justify-content:space-between;align-items:center;gap:10px">
+    <strong id="skill-run-title">正在运行论文复现…</strong>
+    <button type="button" class="btn-secondary small" onclick="document.getElementById('skill-run-panel').style.display='none'">关闭</button>
+  </div>
+  <p id="skill-run-summary" class="small" style="color:#dbe7ff;margin:8px 0"></p>
+  <details><summary class="small muted" style="cursor:pointer">查看复现原始实测 JSON</summary><pre id="skill-run-json"></pre></details>
+</section>
+
+<div class="grid cols-2">
+  {% for s in skills %}
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px">
+        <div>
+          <a href="{{ url_for('skill_detail', slug=s.name) }}"><strong>{{ s.name }}</strong></a>
+          {% if s.runnable %}<span class="badge good">可运行复现</span>{% elif s.is_paper %}<span class="badge info">论文复现</span>{% else %}<span class="badge">角色技能</span>{% endif %}
+        </div>
+        {% if s.runnable %}
+          <button type="button" class="btn-secondary small run-skill-repro" data-skill="{{ s.name }}" style="padding:3px 10px;font-size:0.78rem;white-space:nowrap">▶ 运行复现</button>
+        {% endif %}
+      </div>
+      <div class="small muted" style="margin-top:6px">{{ s.description }}</div>
+      {% if s.tags %}
+        <div class="small muted mono" style="margin-top:6px">{{ s.tags[:6]|join(', ') }}</div>
+      {% endif %}
+    </div>
+  {% endfor %}
+</div>
+
+<script>
+(function () {
+  const panel = document.getElementById('skill-run-panel');
+  const titleEl = document.getElementById('skill-run-title');
+  const sumEl = document.getElementById('skill-run-summary');
+  const jsonEl = document.getElementById('skill-run-json');
+  document.querySelectorAll('.run-skill-repro').forEach((btn) => {
+    btn.addEventListener('click', async () => {
+      const name = btn.getAttribute('data-skill');
+      panel.style.display = 'block';
+      titleEl.textContent = '⏳ 正在实时执行论文复现：' + name;
+      sumEl.textContent = '请稍候，正在调用独立求解与核验模块…';
+      jsonEl.textContent = '';
+      panel.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      try {
+        const resp = await fetch('/api/workbench/run', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ action: 'repro_paper', params: { paper: name } }),
+        });
+        const data = await resp.json();
+        titleEl.textContent = (data.ok ? '✅ ' : '⚠️ ') + (data.title || name) + ` (${data.elapsed_seconds || 0}s)`;
+        sumEl.textContent = data.summary || data.error || '';
+        jsonEl.textContent = JSON.stringify(data.data || data, null, 2);
+      } catch (e) {
+        titleEl.textContent = '⚠️ 执行出错';
+        sumEl.textContent = String(e);
+      }
+    });
+  });
+})();
+</script>
+{% endblock %}

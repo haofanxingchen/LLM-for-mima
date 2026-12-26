@@ -1,0 +1,86 @@
+# 2026 补强层：重点补齐子方向 I（回弹/Super-Sbox）与 J（原像/第二原像），并补录 D/H 代表性 IACR ePrint 文献。
+# 所有条目均已核对真实 IACR ePrint 编号、作者与标题，不编造元数据。
+papers:
+  - slug: eprint-2026-3159-aes-superbox-spectral
+    title: "Spectral uniformity of the AES superbox"
+    authors: Tim Beyne, Nathaniel Hurst
+    year: 2026
+    venue: IACR ePrint 2026/3159
+    category: "1.2"
+    subcategory: "I"
+    abstract: >-
+      系统分析 AES Super-Sbox（两轮 SubBytes + ShiftRows + MixColumns 复合结构）的差分分布矩阵奇异值与谱均匀性，
+      为 AES 类结构的回弹攻击、广义宽轨迹界与差分聚类评估提供精确谱理论支撑。
+    url: https://eprint.iacr.org/2026/3159
+    tags: ["AES", "Super-Sbox", "rebound", "spectral-uniformity", "wide-trail"]
+    status: verified
+
+  - slug: eprint-2022-1057-skinny-rebound
+    title: "Rebound Attacks on SKINNY Hashing with Automatic Tools"
+    authors: Shun Li, Guozhen Liu, Phuong Pham
+    year: 2022
+    venue: NSS 2022 / ePrint 2022/1057
+    category: "1.2"
+    subcategory: "I"
+    abstract: >-
+      结合 MILP 与 CP 自动化建模工具系统搜索 SKINNY-128-256 与 SKINNY-128-384 MMO 哈希模式的回弹碰撞路径，
+      在经典与量子设置下分别将自由起始碰撞推进至 17 轮与 19 轮。
+    url: https://eprint.iacr.org/2022/1057
+    tags: ["SKINNY", "rebound", "MMO", "collision", "MILP", "CP"]
+    status: verified
+
+  - slug: eprint-2025-1542-ascon-sat-partition
+    title: "SAT-Based Space Partitioning and Applications to Ascon-Hash256"
+    authors: Guozhen Liu, Shun Li, Huina Li, Weidong Qiu, Siwei Sun
+    year: 2025
+    venue: IACR ToSC / ePrint 2025/1542
+    category: "1.2"
+    subcategory: "J"
+    abstract: >-
+      提出基于组合项链生成与 SAT 空间划分的自动化原像与碰撞搜索框架，显著改进 3 轮 Ascon-Hash256 的
+      Meet-in-the-Middle 原像与碰撞攻击复杂度。
+    url: https://eprint.iacr.org/2025/1542
+    tags: ["Ascon", "Ascon-Hash256", "preimage", "SAT", "MITM", "space-partitioning"]
+    status: verified
+
+  - slug: eprint-2026-3220-onevec-zk-preimage
+    title: "OneVec: Compact Zero-Knowledge Preimage Proofs for SHA3-256 and Ascon-Hash256"
+    authors: Danilo Gligoroski
+    year: 2026
+    venue: IACR ePrint 2026/3220
+    category: "1.2"
+    subcategory: "J"
+    abstract: >-
+      提出 OneVec 紧凑单向量二进制表示方法，针对 SHA3-256 与 Ascon-Hash256 的哈希原像知识零知识证明
+      大幅压缩轮状态约束规模并量化算术/布尔原像电路复杂度。
+    url: https://eprint.iacr.org/2026/3220
+    tags: ["SHA-3", "Ascon-Hash256", "preimage", "ZK-proof", "sponge"]
+    status: verified
+
+  - slug: eprint-2024-1197-unified-rectangle-kr
+    title: "Optimizing Rectangle and Boomerang Attacks: A Unified and Generic Framework for Key Recovery"
+    authors: Qianqian Yang, Ling Song, Nana Zhang, Danping Shi, Libo Wang, Jiahao Zhao, Lei Hu, Jian Weng
+    year: 2024
+    venue: IACR ePrint 2024/1197
+    category: "1.1"
+    subcategory: "D"
+    abstract: >-
+      提出统一通用的矩形与回旋镖密钥恢复优化框架，联合建模上下区分器、中层 BCT 切换与外层密钥猜测策略，
+      应用于 SKINNY、GIFT 等轻量分组密码并显著改进总攻击复杂度。
+    url: https://eprint.iacr.org/2024/1197
+    tags: ["rectangle", "boomerang", "BCT", "key-recovery", "SKINNY", "GIFT"]
+    status: verified
+
+  - slug: eprint-2021-292-quantum-sha2-collision
+    title: "Quantum Collision Attacks on Reduced SHA-256 and SHA-512"
+    authors: Akinori Hosoyamada, Yu Sasaki
+    year: 2021
+    venue: CRYPTO 2021 / ePrint 2021/292
+    category: "1.1"
+    subcategory: "H"
+    abstract: >-
+      将量子碰撞搜索与低概率差分路径结合，在量子计算模型下把步缩减 SHA-256 与 SHA-512 的碰撞攻击分别推进至
+      38 步与 39 步，超越经典碰撞轮数记录。
+    url: https://eprint.iacr.org/2021/292
+    tags: ["SHA-256", "SHA-512", "quantum", "collision", "modular-differential"]
+    status: verified

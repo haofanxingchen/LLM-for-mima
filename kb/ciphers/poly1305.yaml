@@ -1,0 +1,48 @@
+cipher:
+  slug: poly1305
+  name: Poly1305
+  family: mac
+  structure: Universal Polynomial MAC over F_{2^130-5}
+  block_bits: 128
+  key_bits: 256
+  rounds: 1
+  year: 2005
+  standard: RFC-8439
+  verified: true
+  description: 高速一次性多项式消息认证码（Daniel J. Bernstein, FSE 2005；IETF RFC 8439 与 ChaCha20 共同构成 TLS 1.3 / WireGuard / SSH 核心 AEAD）。在素域 F_{2^130 - 5} 上按 16 字节块进行 Horner 多项式求值后与一次性掩码 s 模 2^128 相加；若 Nonce/一次性密钥重复使用将触发经典多项式求根伪造攻击。
+  spec:
+    field_prime: "p = 2^130 - 5"
+    key_bits: 256
+    tag_bits: 128
+    round_function: "单遍 Horner 多项式求值 acc = ((acc + block_i || 0x01) * r) mod (2^130 - 5)，末步 tag = (acc + s) mod 2^128"
+    key_schedule: "256-bit 一次性密钥拆分为 r (128-bit，按 0x0ffffffc0ffffffc0ffffffc0fffffff 钳位至 106 有效位) 与一次性加法掩码 s (128-bit)"
+    round_constants: "素数模数 p = 2^130 - 5 及每块高位域填充字节 0x01"
+    linear_layer: "大素域 F_{2^130 - 5} 乘法扩散与 128-bit 模加白化"
+variants:
+  - name: Poly1305
+    block_bits: 128
+    key_bits: 256
+    rounds: 1
+components:
+  - kind: arx-round
+    name: Poly1305 F_{2^130-5} polynomial accumulator
+    source: IETF RFC 8439, Section 2.5
+    spec:
+      prime: "(1 << 130) - 5"
+      clamp_mask: "0x0ffffffc0ffffffc0ffffffc0fffffff"
+      block_bytes: 16
+test_vectors:
+  - variant: Poly1305
+    key_hex: "85d6be7857556d337f4452fe42d506a80103808afb0db2fd4abff6af4149f51b"
+    plaintext_hex: "43727970746f6772617068696320466f72756d2052657365617263682047726f7570"
+    ciphertext_hex: "a8061dc1305136c6c22b8baf0c0127a9"
+    source: IETF RFC 8439 Section 2.5.2 official test vector
+    verified: true
+    notes: RFC 8439 官方测试向量（消息 "Cryptographic Forum Research Group"）；已重算核验。
+  - variant: Poly1305
+    key_hex: "0000000000000000000000000000000000000000000000000000000000000000"
+    plaintext_hex: ""
+    ciphertext_hex: "00000000000000000000000000000000"
+    source: RFC 8439 zero-key empty-message boundary check
+    verified: true
+    notes: 零密钥空消息边界校验向量；已重算核验。

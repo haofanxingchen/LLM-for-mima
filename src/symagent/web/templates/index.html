@@ -1,30 +1,146 @@
 {% extends "base.html" %}
-{% block title %}{{ platform_name }} · 概览{% endblock %}
+{% block title %}{{ platform_name }} · 智能密码分析与自主研究平台{% endblock %}
 {% block content %}
 <section class="hero">
-  <h1>智能体对称密码分析与设计平台</h1>
-  <p>
-    面向分组密码、流密码与 Hash 的自动研究基础设施：结构化知识库 + 参考算法动物园 +
-    可复核的求解器实验 + 实验数据库 + 工具调用型智能体。当前已打通
-    <strong>PRESENT 的 SAT 差分特征搜索</strong>，并把每次搜索的路径、概率、轮数与复核结果落库。
-  </p>
+  <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:14px;flex-wrap:wrap">
+    <div>
+      <h1>说一句话，让 AI 自动完成密码分析与实验验证</h1>
+      <p>
+        面向分组密码、流密码、哈希与零知识算术化原语的<strong>零门槛自主科研平台</strong>：
+        覆盖 <strong>{{ stats.ciphers }} 个参考算法</strong>（{{ stats.verified_vectors }} 组官方测试向量 100% 通过）、
+        <strong>{{ stats.papers }} 篇结构化文献</strong>、<strong>{{ repro_total }} 篇可运行论文复现</strong> 与 <strong>76 个自动调用工具</strong>。
+        你只需提出研究目标，系统会自动检索知识库、规划步骤、调用求解器并输出可复核证据报告。
+      </p>
+    </div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:4px">
+      {% if llm_status.configured %}
+        <span class="badge good">🤖 LLM 就绪: {{ llm_status.model }}</span>
+      {% else %}
+        <span class="badge info">⚡ 离线自主副驾就绪（免配置即用）</span>
+      {% endif %}
+    </div>
+  </div>
+
+  <form class="copilot-box" action="{{ url_for('copilot_page') }}" method="get">
+    <input type="hidden" name="autorun" value="1">
+    <div class="copilot-input-row">
+      <textarea name="prompt" placeholder="告诉我你想分析什么（例如：帮我全面分析 SPECK32 的差分、线性与进化区分器，并导出 SAT CNF 和 SMT-LIB2 模型）"></textarea>
+    </div>
+    <div class="copilot-controls">
+      <span class="small muted">💡 无需手写代码或记忆 CLI 参数，支持中英文自然语言直接下达研究任务</span>
+      <div style="display:flex;gap:10px;align-items:center">
+        <a class="btn-secondary" href="{{ url_for('workbench_page') }}">🎛️ 可视化工作台</a>
+        <a class="btn-secondary" href="{{ url_for('console_page') }}">⌨️ 命令行</a>
+        <button type="submit">🚀 立即自动分析</button>
+      </div>
+    </div>
+  </form>
 </section>
 
+<div class="grid cols-3" style="margin-bottom:22px">
+  <a class="mode-card" href="{{ url_for('copilot_page') }}">
+    <div style="display:flex;justify-content:space-between;align-items:center">
+      <strong>✨ 智能副驾（自然语言自动研究）</strong>
+      <span class="badge good">推荐</span>
+    </div>
+    <span class="small muted">提一句话目标，AI 自动检索知识库、自主规划步骤、调用求解器并输出可复核报告。</span>
+  </a>
+  <a class="mode-card" href="{{ url_for('workbench_page') }}">
+    <div style="display:flex;justify-content:space-between;align-items:center">
+      <strong>🎛️ 可视化操作工作台</strong>
+      <span class="badge info">点选即跑</span>
+    </div>
+    <span class="small muted">下拉选择 {{ counts.ciphers }} 个算法 / S 盒 / 80 篇论文复现，一键导出并下载 CNF/SMT2/LP/MZN 模型。</span>
+  </a>
+  <div class="mode-card">
+    <div style="display:flex;justify-content:space-between;align-items:center">
+      <strong>⌨️ 命令行工作台（Web + 本地 CLI）</strong>
+      <span class="badge">高效专家</span>
+    </div>
+    <span class="small muted">网页内嵌终端与本地 <code>symagent</code> CLI 完全一致，随时按 <code>Ctrl+`</code> 唤出终端。</span>
+    <div style="display:flex;gap:8px;margin-top:4px">
+      <a class="btn-secondary small" href="{{ url_for('console_page') }}" style="padding:4px 10px;font-size:0.8rem">打开全屏终端</a>
+      <button type="button" class="btn-secondary small" onclick="window.symagentOpenTerminal('quickstart')" style="padding:4px 10px;font-size:0.8rem">弹出快捷终端</button>
+    </div>
+  </div>
+</div>
+
+<h2>⚡ 一键开始（点击即自动规划并执行）</h2>
+<div class="grid cols-3">
+  {% for m in quick_missions %}
+    <a class="mission-card" href="{{ url_for('copilot_page', prompt=m.prompt, autorun=1) }}">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px">
+        <span class="m-title">{{ m.title }}</span>
+        <span class="badge info">{{ m.tag }}</span>
+      </div>
+      <div class="m-prompt">{{ m.prompt }}</div>
+    </a>
+  {% endfor %}
+</div>
+
+<h2>📊 实时知识库与自动分析能力</h2>
 <div class="grid cols-4">
-  <div class="card stat"><div class="value">{{ stats.ciphers }}</div><div class="label">算法档案</div><div class="hint">{{ stats.verified_ciphers }} 个已核验</div></div>
-  <div class="card stat"><div class="value">{{ stats.papers }}</div><div class="label">文献条目</div><div class="hint">覆盖 A–K 类方法</div></div>
-  <div class="card stat"><div class="value">{{ stats.attacks }}</div><div class="label">攻击基准记录</div><div class="hint">区分器 / 密钥恢复 / Hash</div></div>
-  <div class="card stat"><div class="value">{{ stats.experiments }}</div><div class="label">自动研究实验</div><div class="hint">{{ stats.runs }} 次求解运行</div></div>
+  <div class="card stat"><div class="value">{{ stats.ciphers }}</div><div class="label">算法档案</div><div class="hint">{{ stats.verified_ciphers }}/{{ stats.ciphers }} 全部核验 · {{ stats.verified_vectors }} 组 KAT</div></div>
+  <div class="card stat"><div class="value">{{ stats.papers }}</div><div class="label">文献条目</div><div class="hint">覆盖 A–K 与 2026 前沿</div></div>
+  <div class="card stat"><div class="value">{{ repro_total }}</div><div class="label">可运行论文复现</div><div class="hint">{{ skills_total }} 套可执行技能包</div></div>
+  <div class="card stat"><div class="value">{{ cards_total }}</div><div class="label">可执行方法卡</div><div class="hint">76 工具 · 21 前沿原语</div></div>
 </div>
 
 <div class="grid cols-4" style="margin-top:14px">
-  <div class="card stat"><div class="value">{{ stats.standards }}</div><div class="label">标准/规范</div><div class="hint">FIPS / GB/T / ISO / RFC</div></div>
-  <div class="card stat"><div class="value">{{ stats.verified_vectors }}</div><div class="label">已通过测试向量</div><div class="hint">参考实现正确性校验</div></div>
-  <div class="card stat"><div class="value">{{ task_stats.get('done', 0) }}/{{ stats.tasks }}</div><div class="label">任务完成度</div><div class="hint">知识库 / 平台 / 论文</div></div>
-  <div class="card stat"><div class="value">{{ stats.code_templates }}</div><div class="label">建模代码模板</div><div class="hint">MILP / SAT / SMT / CP</div></div>
+  <div class="card stat"><div class="value">{{ stats.attacks }}</div><div class="label">攻击基准记录</div><div class="hint">区分器 / 密钥恢复 / Hash</div></div>
+  <div class="card stat"><div class="value">{{ stats.standards }}</div><div class="label">国际与国密标准</div><div class="hint">FIPS / GB/T / ISO / RFC</div></div>
+  <div class="card stat"><div class="value">{{ stats.code_templates }}</div><div class="label">形式化建模模板</div><div class="hint">CNF / SMT2 / LP / MZN</div></div>
+  <div class="card stat"><div class="value">{{ stats.experiments }}</div><div class="label">自动研究实验</div><div class="hint">{{ stats.runs }} 次求解运行</div></div>
 </div>
 
-<h2>自动研究实验</h2>
+<h2>📈 平台知识与能力全景视图</h2>
+<div class="grid cols-3">
+  <div class="card">
+    <h3 style="margin-top:0">🔐 算法家族分布（{{ counts.ciphers }}）</h3>
+    {% set max_fam = (analytics.families[0].n if analytics.families else 1) %}
+    <div class="bar-list">
+      {% for f in analytics.families %}
+        <div class="bar-row">
+          <span class="bar-label"><code>{{ f.family }}</code></span>
+          <div class="bar-track"><div class="bar-fill" style="width:{{ ((f.n / max_fam) * 100)|round(1) }}%"></div></div>
+          <span class="bar-val">{{ f.n }}</span>
+        </div>
+      {% endfor %}
+    </div>
+  </div>
+
+  <div class="card">
+    <h3 style="margin-top:0">📚 近年文献增长趋势（2019–2026）</h3>
+    {% set max_yr = (analytics.paper_years | map(attribute='n') | max if analytics.paper_years else 1) %}
+    <div class="col-chart">
+      {% for y in analytics.paper_years %}
+        <div class="col-bar-wrap" title="{{ y.year }} 年：{{ y.n }} 篇">
+          <span class="col-num">{{ y.n }}</span>
+          <div class="col-bar" style="height:{{ ((y.n / max_yr) * 105)|round(1) }}px"></div>
+          <span class="col-yr">{{ y.year }}</span>
+        </div>
+      {% endfor %}
+    </div>
+  </div>
+
+  <div class="card">
+    <h3 style="margin-top:0">🎯 研究就绪度仪表盘</h3>
+    {% set sc = analytics.scorecard or {} %}
+    {% set sub = sc.get('sub_scores') or {} %}
+    <div class="score-ring-row">
+      <div class="score-badge-big">{{ sc.get('overall', '-') }}</div>
+      <div class="small muted">综合就绪度（满分 100）<br><a href="{{ url_for('capabilities_page') }}">查看完整能力矩阵 →</a></div>
+    </div>
+    <div class="bar-list">
+      <div class="bar-row"><span class="bar-label">知识库 KB</span><div class="bar-track"><div class="bar-fill good" style="width:{{ sub.get('kb', 0) }}%"></div></div><span class="bar-val">{{ sub.get('kb', 0) }}</span></div>
+      <div class="bar-row"><span class="bar-label">实验广度</span><div class="bar-track"><div class="bar-fill good" style="width:{{ sub.get('breadth', 0) }}%"></div></div><span class="bar-val">{{ sub.get('breadth', 0) }}</span></div>
+      <div class="bar-row"><span class="bar-label">证据核验</span><div class="bar-track"><div class="bar-fill good" style="width:{{ sub.get('evidence', 0) }}%"></div></div><span class="bar-val">{{ sub.get('evidence', 0) }}</span></div>
+      <div class="bar-row"><span class="bar-label">自主能力</span><div class="bar-track"><div class="bar-fill" style="width:{{ sub.get('autonomy', 0) }}%"></div></div><span class="bar-val">{{ sub.get('autonomy', 0) }}</span></div>
+    </div>
+  </div>
+</div>
+
+<h2>🧪 最近自动研究实验</h2>
 {% if recent %}
 <div class="table-wrap">
   <table>
@@ -48,46 +164,37 @@
 </div>
 {% else %}
 <div class="card">
-  <p>还没有实验。运行 <code>symagent demo</code> 或 <code>symagent research --cipher present --max-rounds 4</code> 生成第一条记录。</p>
+  <p>还没有实验。直接在上方输入框提一个需求，或运行 <code>symagent ask "分析 SPECK32"</code> 生成第一条记录。</p>
 </div>
 {% endif %}
 
-<h2>方法矩阵</h2>
-<div class="table-wrap">
-  <table>
-    <thead><tr><th>算法</th><th>方法</th><th>引擎</th><th>状态</th><th>说明</th></tr></thead>
-    <tbody>
-    {% for m in methods %}
-      <tr>
-        <td><code>{{ m.cipher }}</code></td>
-        <td>{{ m.method }}</td>
-        <td>{{ m.engine }}</td>
-        <td><span class="badge {{ 'good' if m.status == 'implemented' else 'warn' }}">{{ m.status }}</span></td>
-        <td class="small">{{ m.description }}</td>
-      </tr>
-    {% endfor %}
-    </tbody>
-  </table>
-</div>
-
-<h2>快速开始</h2>
+<h2>🚀 30 秒极速上手</h2>
 <div class="grid cols-2">
   <div class="card">
-    <h3>命令行</h3>
-    <pre>symagent init
-symagent verify
-symagent demo
-symagent research --cipher present --max-rounds 5 --timeout 60
-symagent web</pre>
+    <h3>一句话命令行（零门槛）</h3>
+    <pre># 直接用自然语言下达分析任务（自动规划+执行+复核）
+symagent ask "分析 SPECK32 的差分、线性并导出 SAT/SMT 模型"
+symagent ask "对比 PRESENT 和 GIFT 的 S 盒仿射等价性"
+
+# 进入交互式多轮密码研究副驾
+symagent ask
+
+# 查看快速指南与当前平台健康状态
+symagent quickstart</pre>
   </div>
   <div class="card">
-    <h3>平台结构</h3>
-    <div class="small muted">
-      <p><code>kb/</code> 结构化知识库（YAML 为唯一事实源）</p>
-      <p><code>src/symagent/</code> 算法实现、SAT 模型、实验流水线、智能体、Web</p>
-      <p><code>data/</code> SQLite 实验库、路径 JSON、Markdown 报告</p>
-      <p><code>docs/</code> 架构、任务分解、论文提纲、参考文献</p>
+    <h3>核心模块直达</h3>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px">
+      <a class="btn" href="{{ url_for('copilot_page') }}">✨ 智能副驾工作台</a>
+      <a class="btn-secondary" href="{{ url_for('capabilities_page') }}">能力矩阵 ({{ stats.ciphers }} 算法)</a>
+      <a class="btn-secondary" href="{{ url_for('skills_page') }}">技能与 80 篇复现</a>
+      <a class="btn-secondary" href="{{ url_for('ciphers') }}">算法档案库</a>
+      <a class="btn-secondary" href="{{ url_for('literature') }}">前沿文献库</a>
+      <a class="btn-secondary" href="{{ url_for('benchmarks') }}">攻击基准库</a>
     </div>
+    <p class="small muted" style="margin-top:12px">
+      提示：如需接入自定义大模型（DeepSeek / OpenAI / Qwen / 本地 Ollama），仅需在 <code>.env</code> 中设置 API Key，平台会在 <code>auto</code> 模式下自动启用完整 LLM ReAct 智能体；未配置时自动无缝使用内置自主规划执行引擎。
+    </p>
   </div>
 </div>
 {% endblock %}

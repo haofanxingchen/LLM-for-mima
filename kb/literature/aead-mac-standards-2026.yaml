@@ -1,0 +1,156 @@
+papers:
+  - slug: eprint-2014-386-chaskey
+    title: "Chaskey: An Efficient MAC Algorithm for 32-bit Microcontrollers"
+    authors: "Nicky Mouha, Bart Mennink, Anthony Van Herrewege, Dai Watanabe, Bart Preneel, Ingrid Verbauwhede"
+    year: 2014
+    venue: "SAC 2014 / ePrint 2014/386"
+    url: "https://eprint.iacr.org/2014/386"
+    category: "1.2"
+    subcategory: "A"
+    status: verified
+    tags: ["chaskey", "mac", "arx", "lightweight", "iso-29192-6"]
+    abstract: "Introduces Chaskey, a permutation-based ARX MAC optimized for 32-bit microcontrollers using a 128-bit Even-Mansour permutation without key schedule overhead, later standardized in ISO/IEC 29192-6 (Chaskey-12)."
+    notes: "Chaskey 设计原论文，补齐轻量级 ARX MAC 国际标准主线。"
+
+  - slug: eprint-2015-968-chaskey-dl
+    title: "Improved Differential-Linear Cryptanalysis of ARX Ciphers: Application to Chaskey"
+    authors: "Gaëtan Leurent"
+    year: 2016
+    venue: "EUROCRYPT 2016 / ePrint 2015/968"
+    url: "https://eprint.iacr.org/2015/968"
+    category: "1.2"
+    subcategory: "F"
+    status: verified
+    tags: ["chaskey", "differential-linear", "arx", "partitioning"]
+    abstract: "Develops a partitioning technique for differential-linear cryptanalysis of ARX designs and applies it to 6-round and 7-round Chaskey, motivating the conservative 12-round Chaskey-12 standard."
+    notes: "ARX 差分-线性分区技术代表作，直接推动 Chaskey 从 8 轮升级为 12 轮标准。"
+
+  - slug: eprint-2021-820-chaskey-serpent-dl
+    title: "Further Improving Differential-Linear Attacks: Applications to Chaskey and Serpent"
+    authors: "Marek Broll, Federico Canale, Nicolas David, Antonio Flórez-Gutiérrez, Gregor Leander, María Naya-Plasencia, Yosuke Todo"
+    year: 2021
+    venue: "CRYPTO 2021 / ePrint 2021/820"
+    url: "https://eprint.iacr.org/2021/820"
+    category: "1.1"
+    subcategory: "F"
+    status: verified
+    tags: ["chaskey", "serpent", "differential-linear", "arx", "partitioning"]
+    abstract: "Combines differential-linear partitioning with log-likelihood ratio statistics and refined linear approximation trees to mount a 7.5-round attack on Chaskey and improved attacks on Serpent."
+    notes: "Chaskey 7.5 轮与 Serpent 差分-线性改进里程碑论文。"
+
+  - slug: eprint-2016-827-blake2-modes
+    title: "Security Analysis of BLAKE2's Modes of Operation"
+    authors: "Atul Luykx, Bart Mennink, Samuel Neves"
+    year: 2016
+    venue: "ASIACRYPT 2016 / ePrint 2016/827"
+    url: "https://eprint.iacr.org/2016/827"
+    category: "1.3"
+    subcategory: "H"
+    status: verified
+    tags: ["blake2", "blake2s", "indifferentiability", "hash-modes", "mac"]
+    abstract: "Provides a formal indifferentiability and PRF security proof for BLAKE2's sequential, tree hashing, and keyed MAC modes under a weakly ideal compression function model."
+    notes: "BLAKE2 / BLAKE2s 模式级不可区分性与密钥 MAC 可证明安全核心文献。"
+
+  - slug: eprint-2023-085-chacha20-poly1305-mu
+    title: "The Security of ChaCha20-Poly1305 in the Multi-user Setting"
+    authors: "Jean Paul Degabriele, Jérôme Govinden, Felix Günther, Kenneth G. Paterson"
+    year: 2023
+    venue: "ACM CCS 2021 / ePrint 2023/085"
+    url: "https://eprint.iacr.org/2023/085"
+    category: "1.2"
+    subcategory: "G"
+    status: verified
+    tags: ["chacha20-poly1305", "aead", "multi-user", "tls-1.3", "provable-security"]
+    abstract: "Establishes tight multi-user confidentiality and integrity security bounds for IETF ChaCha20-Poly1305 as deployed in TLS 1.3 and contrasts randomized-nonce behavior with AES-GCM."
+    notes: "TLS 1.3 多用户环境下 ChaCha20-Poly1305 紧致安全界分析。"
+
+  - slug: eprint-2019-016-invisible-salamanders
+    title: "Fast Message Franking: From Invisible Salamanders to Encryptment"
+    authors: "Yevgeniy Dodis, Paul Grubbs, Thomas Ristenpart, Joanne Woodage"
+    year: 2019
+    venue: "CRYPTO 2018 / ePrint 2019/016"
+    url: "https://eprint.iacr.org/2019/016"
+    category: "1.2"
+    subcategory: "G"
+    status: verified
+    tags: ["committing-aead", "invisible-salamanders", "aes-gcm", "chacha20-poly1305", "message-franking"]
+    abstract: "Demonstrates Invisible Salamanders multi-key collision attacks against non-committing AEAD schemes such as AES-GCM and ChaCha20-Poly1305 and formalizes committing encryptment."
+    notes: "密钥承诺 AEAD（Committing AEAD）方向的奠基性论文，提出经典 Invisible Salamanders 攻击。"
+
+  - slug: eprint-2006-350-aria-impossible
+    title: "Impossible Differential Cryptanalysis of Reduced-Round ARIA and Camellia"
+    authors: "Wenling Wu, Wentao Zhang, Dengguo Feng"
+    year: 2006
+    venue: "ICISC 2006 / ePrint 2006/350"
+    url: "https://eprint.iacr.org/2006/350"
+    category: "1.1"
+    subcategory: "E"
+    status: verified
+    tags: ["aria", "camellia", "impossible-differential", "involution-spn"]
+    abstract: "Constructs 4-round impossible differentials for the involutional SPN block cipher ARIA using its branch-number-8 binary diffusion matrix and mounts a 6-round key-recovery attack on ARIA-128."
+    notes: "ARIA 不可能差分分析经典文献，剖析分支数为 8 的对合扩散矩阵截断传播。"
+
+  - slug: eprint-2010-307-aria-impossible
+    title: "Impossible Differential Cryptanalysis of SPN Ciphers"
+    authors: "Ruilin Li, Bing Sun, Chao Li, Jianxiong You"
+    year: 2010
+    venue: "ePrint 2010/307"
+    url: "https://eprint.iacr.org/2010/307"
+    category: "1.1"
+    subcategory: "E"
+    status: verified
+    tags: ["aria", "spn", "impossible-differential", "truncated-differential"]
+    abstract: "Systematically investigates 4-round impossible differentials and structural bounds of SPN ciphers with non-MDS binary diffusion layers including ARIA."
+    notes: "对 ARIA 等二元矩阵 SPN 结构的 4 轮不可能差分系统刻画。"
+
+  - slug: eprint-2024-1986-aria-quantum
+    title: "Quantum Resource Estimation and Grover Circuit Optimization for ARIA"
+    authors: "Oh, Jang, Seo"
+    year: 2024
+    venue: "ePrint 2024/1986"
+    url: "https://eprint.iacr.org/2024/1986"
+    category: "1.1"
+    subcategory: "K"
+    status: verified
+    tags: ["aria", "quantum", "grover", "circuit-optimization", "post-quantum"]
+    abstract: "Implements depth- and qubit-optimized quantum circuits for ARIA-128/192/256 to evaluate concrete Grover key-search resource bounds against NIST post-quantum security levels."
+    notes: "2024 年 ARIA 量子 Grover 线路优化与后量子安全资源评估。"
+
+  - slug: rfc5794-aria-spec
+    title: "A Description of the ARIA Encryption Algorithm (RFC 5794)"
+    authors: "Jungkeun Lee, Daesung Kwon, et al."
+    year: 2010
+    venue: "IETF RFC 5794"
+    url: "https://www.rfc-editor.org/rfc/rfc5794"
+    category: "1.1"
+    subcategory: "A"
+    status: verified
+    tags: ["aria", "standard", "rfc-5794", "involution-spn"]
+    abstract: "Official IETF informational specification of the Korean standard block cipher ARIA-128/192/256, detailing S1/S2/X1/X2, diffusion layer A, Feistel key expansion, and Appendix A test vectors."
+    notes: "ARIA IETF 官方规范与 Appendix A.1/A.2/A.3 测试向量来源。"
+
+  - slug: rfc7693-blake2-spec
+    title: "The BLAKE2 Cryptographic Hash and Message Authentication Code (RFC 7693)"
+    authors: "Markku-Juhani O. Saarinen, Jean-Philippe Aumasson"
+    year: 2015
+    venue: "IETF RFC 7693"
+    url: "https://www.rfc-editor.org/rfc/rfc7693"
+    category: "1.3"
+    subcategory: "H"
+    status: verified
+    tags: ["blake2", "blake2s", "blake2b", "standard", "rfc-7693"]
+    abstract: "Official IETF specification of BLAKE2b and BLAKE2s unkeyed hashing and keyed MAC modes, including compression function F, SIGMA permutations, and official test vectors."
+    notes: "BLAKE2s/BLAKE2b IETF RFC 7693 标准文本。"
+
+  - slug: rfc8439-chacha20-poly1305-spec
+    title: "ChaCha20 and Poly1305 for IETF Protocols (RFC 8439)"
+    authors: "Yoav Nir, Adam Langley"
+    year: 2018
+    venue: "IETF RFC 8439"
+    url: "https://www.rfc-editor.org/rfc/rfc8439"
+    category: "1.2"
+    subcategory: "G"
+    status: verified
+    tags: ["chacha20-poly1305", "chacha20", "poly1305", "aead", "rfc-8439"]
+    abstract: "Official IETF standard defining 96-bit-nonce ChaCha20, Poly1305 one-time key derivation, AEAD_CHACHA20_POLY1305 construction, and Section 2.8.2 test vectors."
+    notes: "IETF ChaCha20-Poly1305 正式标准规范。"

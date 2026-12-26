@@ -129,15 +129,10 @@ def list_backends() -> List[Backend]:
         "开源 MILP 求解器；OR-Tools/SCIP 均可做凸包模型。",
         "https://www.scipopt.org/",
     ))
-    pycryptosat = _module("pycryptosat")
     out.append(Backend(
-        "cryptominisat", "SAT",
-        bool(_exe("cryptominisat5", "cryptominisat") or pycryptosat),
-        _exe("cryptominisat5", "cryptominisat")
-        or ("Python module pycryptosat" if pycryptosat else "not found"),
-        "implemented" if pycryptosat else "candidate",
-        "CryptoSMT 常用 SAT 后端；已检测 Python pycryptosat 绑定。" if pycryptosat
-        else "CryptoSMT 常用 SAT 后端。",
+        "cryptominisat", "SAT", bool(_exe("cryptominisat5", "cryptominisat")),
+        _exe("cryptominisat5", "cryptominisat") or "not found", "candidate",
+        "CryptoSMT 常用 SAT 后端。",
         "https://github.com/msoos/cryptominisat",
     ))
     out.append(Backend(

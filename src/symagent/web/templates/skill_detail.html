@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block title %}{{ skill.name }} · {{ platform_name }}{% endblock %}
+{% block content %}
+<p class="small muted"><a href="{{ url_for('skills_page') }}">← 返回技能与论文复现库</a></p>
+<h1>{{ skill.name }}</h1>
+<p class="small muted">{{ skill.description }}</p>
+{% if repro %}
+  <div class="card" style="margin-bottom:14px">
+    <strong>可一键复现</strong> · 论文 <code>{{ repro.paper_slug }}</code> · 方向 <code>{{ repro.category }}</code> · 命令：<code>symagent repro-paper {{ repro.paper_slug }}</code>
+    <div class="small muted" style="margin-top:4px">严格边界：{{ repro.scope_boundary }}</div>
+  </div>
+{% endif %}
+<div class="card">
+  <pre style="white-space: pre-wrap; border: 0; background: transparent; padding: 0;">{{ skill.content }}</pre>
+</div>
+{% endblock %}

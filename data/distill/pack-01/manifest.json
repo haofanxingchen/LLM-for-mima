@@ -1,0 +1,724 @@
+{
+  "generated_at": "2026-12-24T17:45:52",
+  "criteria": {
+    "categories": [
+      "A",
+      "B",
+      "C",
+      "D",
+      "E",
+      "F",
+      "G",
+      "H",
+      "I",
+      "J",
+      "K"
+    ],
+    "since": null,
+    "until": null,
+    "limit": 50,
+    "per_category": 4,
+    "require_abstract": false,
+    "require_library": false,
+    "include_extra": false
+  },
+  "selected_count": 50,
+  "selected": [
+    {
+      "slug": "arxiv-2605-27535",
+      "title": "Analyzing Linear Layers in Related-Differential Cryptanalysis",
+      "year": 2026,
+      "subcategory": "A",
+      "evidence_level": "fulltext",
+      "score": 14,
+      "reasons": [
+        "摘要完整",
+        "全文已归档（33 页）",
+        "1 张已审批知识卡",
+        "近三年"
+      ]
+    },
+    {
+      "slug": "arxiv-2606-10692",
+      "title": "Do LLMs Make Neural Distinguishers Wise?",
+      "year": 2026,
+      "subcategory": "A",
+      "evidence_level": "fulltext",
+      "score": 14,
+      "reasons": [
+        "摘要完整",
+        "全文已归档（9 页）",
+        "1 张已审批知识卡",
+        "近三年"
+      ]
+    },
+    {
+      "slug": "arxiv-2608-12234",
+      "title": "Capability-Adaptive Cryptanalysis with Reduced-Space Quantum Verification",
+      "year": 2026,
+      "subcategory": "A",
+      "evidence_level": "fulltext",
+      "score": 14,
+      "reasons": [
+        "摘要完整",
+        "全文已归档（30 页）",
+        "1 张已审批知识卡",
+        "近三年"
+      ]
+    },
+    {
+      "slug": "arxiv-2612-14685",
+      "title": "A Family of Differentially 4-Uniform Ternary Power Permutations",
+      "year": 2026,
+      "subcategory": "A",
+      "evidence_level": "fulltext",
+      "score": 14,
+      "reasons": [
+        "摘要完整",
+        "全文已归档（29 页）",
+        "1 张已审批知识卡",
+        "近三年"
+      ]
+    },
+    {
+      "slug": "eprint-2026-1563",
+      "title": "A Generalized Framework for Conditional Linear Cryptanalysis and Its Application to AES-Like Ciphers",
+      "year": 2026,
+      "subcategory": "B",
+      "evidence_level": "abstract",
+      "score": 10,
+      "reasons": [
+        "摘要完整",
+        "关联 1 条已核验攻击",
+        "近三年"
+      ]
+    },
+    {
+      "slug": "eprint-2022-997",
+      "title": "Key-Recovery Attacks on CRAFT and WARP (Full Version)",
+      "year": 2022,
+      "subcategory": "B",
+      "evidence_level": "abstract",
+      "score": 9,
+      "reasons": [
+        "摘要完整",
+        "关联 2 条已核验攻击"
+      ]
+    },
+    {
+      "slug": "doi-10-46586-tosc-v2026-i1-318-344",
+      "title": "Walsh Spectrum Puncturing Revisited: Toward Automated Linear Key Recovery Attacks",
+      "year": 2026,
+      "subcategory": "B",
+      "evidence_level": "abstract",
+      "score": 7,
+      "reasons": [
+        "摘要完整",
+        "关联 1 条待核验攻击",
+        "近三年"
+      ]
+    },
+    {
+      "slug": "eprint-2026-3105",
+      "title": "Towards Asymptotically Optimal Pseudorandom Functions: Linear-Size Circuits with Exponentially Small Bias",
+      "year": 2026,
+      "subcategory": "B",
+      "evidence_level": "abstract",
+      "score": 7,
+      "reasons": [
+        "摘要完整",
+        "近三年"
+      ]
+    },
+    {
+      "slug": "arxiv-2608-24799",
+      "title": "Masked Differential-linear Distinguishers and Quantum Approaches",
+      "year": 2026,
+      "subcategory": "C",
+      "evidence_level": "fulltext",
+      "score": 14,
+      "reasons": [
+        "摘要完整",
+        "全文已归档（52 页）",
+        "1 张已审批知识卡",
+        "近三年"
+      ]
+    },
+    {
+      "slug": "doi-10-3390-electronics13163141",
+      "title": "SAT-based differential-linear distinguishers for CHAM (Electronics 2024)",
+      "year": 2024,
+      "subcategory": "C",
+      "evidence_level": "abstract",
+      "score": 9,
+      "reasons": [
+        "摘要完整",
+        "关联 1 条已核验攻击",
+        "近三年"
+      ]
+    },
+    {
+      "slug": "crossref-10-1109-isctrkiye-72907-2026-11779327",
+      "title": "Truncated Differential and Differential-Linear Cryptanalysis of Gaston",
+      "year": 2026,
+      "subcategory": "C",
+      "evidence_level": "abstract",
+      "score": 7,
+      "reasons": [
+        "摘要完整",
+        "近三年"
+      ]
+    },
+    {
+      "slug": "eprint-2026-1837",
+      "title": "Enhanced Differential-Linear Cryptanalysis of ChaCha Based on Bit Puncturing",
+      "year": 2026,
+      "subcategory": "C",
+      "evidence_level": "abstract",
+      "score": 7,
+      "reasons": [
+        "摘要完整",
+        "近三年"
+      ]
+    },
+    {
+      "slug": "arxiv-2605-01786",
+      "title": "Walsh Spectrum and Boomerang Properties of Locally-APN Niho Functions",
+      "year": 2026,
+      "subcategory": "D",
+      "evidence_level": "fulltext",
+      "score": 14,
+      "reasons": [
+        "摘要完整",
+        "全文已归档（10 页）",
+        "1 张已审批知识卡",
+        "近三年"
+      ]
+    },
+    {
+      "slug": "eprint-2023-1419",
+      "title": "Improving the Rectangle Attack on GIFT-64",
+      "year": 2023,
+      "subcategory": "D",
+      "evidence_level": "abstract",
+      "score": 8,
+      "reasons": [
+        "摘要完整",
+        "关联 1 条已核验攻击"
+      ]
+    },
+    {
+      "slug": "doi-10-46586-tosc-v2022-i2-113-140",
+      "title": "Automatic Search of Rectangle Attacks on Feistel Ciphers: Application to WARP",
+      "year": 2022,
+      "subcategory": "D",
+      "evidence_level": "abstract",
+      "score": 8,
+      "reasons": [
+        "摘要完整",
+        "关联 1 条已核验攻击"
+      ]
+    },
+    {
+      "slug": "eprint-2009-317",
+      "title": "Related-Key Cryptanalysis of the Full AES-192 and AES-256",
+      "year": 2009,
+      "subcategory": "D",
+      "evidence_level": "abstract",
+      "score": 8,
+      "reasons": [
+        "摘要完整",
+        "关联 2 条已核验攻击"
+      ]
+    },
+    {
+      "slug": "arxiv-2512-04675",
+      "title": "Cryptanalysis of Gleeok-128",
+      "year": 2025,
+      "subcategory": "E",
+      "evidence_level": "fulltext",
+      "score": 14,
+      "reasons": [
+        "摘要完整",
+        "全文已归档（44 页）",
+        "1 张已审批知识卡",
+        "近三年"
+      ]
+    },
+    {
+      "slug": "eprint-2026-1402",
+      "title": "On Extending Integral Distinguishers",
+      "year": 2026,
+      "subcategory": "E",
+      "evidence_level": "abstract",
+      "score": 11,
+      "reasons": [
+        "摘要完整",
+        "关联 4 条已核验攻击",
+        "近三年"
+      ]
+    },
+    {
+      "slug": "eprint-2025-852",
+      "title": "Neural-Inspired Advances in Integral Cryptanalysis",
+      "year": 2025,
+      "subcategory": "E",
+      "evidence_level": "abstract",
+      "score": 10,
+      "reasons": [
+        "摘要完整",
+        "关联 2 条已核验攻击",
+        "近三年"
+      ]
+    },
+    {
+      "slug": "doi-10-46586-tosc-v2022-i2-92-112",
+      "title": "Integral Cryptanalysis of WARP based on Monomial Prediction",
+      "year": 2022,
+      "subcategory": "E",
+      "evidence_level": "abstract",
+      "score": 8,
+      "reasons": [
+        "摘要完整",
+        "关联 1 条已核验攻击"
+      ]
+    },
+    {
+      "slug": "arxiv-2506-09950",
+      "title": "Oracle-Based Multistep Strategy for Solving Polynomial Systems Over Finite Fields and Algebraic Cryptanalysis of the Aradi Cipher",
+      "year": 2025,
+      "subcategory": "F",
+      "evidence_level": "fulltext",
+      "score": 14,
+      "reasons": [
+        "摘要完整",
+        "全文已归档（20 页）",
+        "1 张已审批知识卡",
+        "近三年"
+      ]
+    },
+    {
+      "slug": "eprint-2025-1330",
+      "title": "Exploring Core Monomial Prediction Further: Weak-Key Superpoly Recovery for 852-Round Trivium",
+      "year": 2025,
+      "subcategory": "F",
+      "evidence_level": "abstract",
+      "score": 10,
+      "reasons": [
+        "摘要完整",
+        "关联 1 条已核验攻击",
+        "近三年"
+      ]
+    },
+    {
+      "slug": "li2025trivium",
+      "title": "Cube Attacks with Elimination Strategy: Key Recovery Attacks on Trivium",
+      "year": 2025,
+      "subcategory": "F",
+      "evidence_level": "abstract",
+      "score": 10,
+      "reasons": [
+        "摘要完整",
+        "关联 3 条已核验攻击",
+        "近三年"
+      ]
+    },
+    {
+      "slug": "eprint-2025-289",
+      "title": "Significantly Improved Cryptanalysis of Salsa20 With Two-Round Criteria",
+      "year": 2025,
+      "subcategory": "F",
+      "evidence_level": "abstract",
+      "score": 9,
+      "reasons": [
+        "摘要完整",
+        "关联 1 条已核验攻击",
+        "近三年"
+      ]
+    },
+    {
+      "slug": "arxiv-2607-18340",
+      "title": "Quantum Cryptanalysis on IBM Quantum Hardware: Extending Even--Mansour Period Recovery from $N=4$ to $N=10$",
+      "year": 2026,
+      "subcategory": "G",
+      "evidence_level": "fulltext",
+      "score": 14,
+      "reasons": [
+        "摘要完整",
+        "全文已归档（9 页）",
+        "1 张已审批知识卡",
+        "近三年"
+      ]
+    },
+    {
+      "slug": "arxiv-2511-06336",
+      "title": "Enhancing Deep Learning-Based Rotational-XOR Attacks on Lightweight Block Ciphers Simon32/64 and Simeck32/64",
+      "year": 2025,
+      "subcategory": "G",
+      "evidence_level": "fulltext",
+      "score": 14,
+      "reasons": [
+        "摘要完整",
+        "全文已归档（13 页）",
+        "1 张已审批知识卡",
+        "近三年"
+      ]
+    },
+    {
+      "slug": "curated-2025-differential-mitm-simon-piccolo",
+      "title": "Improved Differential Meet-In-The-Middle Cryptanalysis on SIMON and Piccolo (Full Version)",
+      "year": 2025,
+      "subcategory": "G",
+      "evidence_level": "abstract",
+      "score": 10,
+      "reasons": [
+        "摘要完整",
+        "关联 1 条已核验攻击",
+        "近三年"
+      ]
+    },
+    {
+      "slug": "eprint-2012-591",
+      "title": "Biclique Cryptanalysis of the PRESENT and LED Lightweight Ciphers",
+      "year": 2013,
+      "subcategory": "G",
+      "evidence_level": "abstract",
+      "score": 8,
+      "reasons": [
+        "摘要完整",
+        "关联 2 条已核验攻击"
+      ]
+    },
+    {
+      "slug": "arxiv-2606-21779",
+      "title": "FrogBard-512: Design and Experimental Evaluation of a Four-Voice Permutation-Based Hash Function",
+      "year": 2026,
+      "subcategory": "H",
+      "evidence_level": "fulltext",
+      "score": 14,
+      "reasons": [
+        "摘要完整",
+        "全文已归档（18 页）",
+        "1 张已审批知识卡",
+        "近三年"
+      ]
+    },
+    {
+      "slug": "arxiv-2611-13459",
+      "title": "Bounding the security of the Bromberg-Shpilrain-Vdovina hash function",
+      "year": 2026,
+      "subcategory": "H",
+      "evidence_level": "fulltext",
+      "score": 14,
+      "reasons": [
+        "摘要完整",
+        "全文已归档（11 页）",
+        "1 张已审批知识卡",
+        "近三年"
+      ]
+    },
+    {
+      "slug": "arxiv-2612-35008",
+      "title": "Bounds on the girth of the Cayley graph and minimum collision length for Cayley hash functions based on matrices",
+      "year": 2026,
+      "subcategory": "H",
+      "evidence_level": "fulltext",
+      "score": 14,
+      "reasons": [
+        "摘要完整",
+        "全文已归档（10 页）",
+        "1 张已审批知识卡",
+        "近三年"
+      ]
+    },
+    {
+      "slug": "openalex-preimages-for-z-mor-s-cayley-hash-function",
+      "title": "Preimages for Zémor's Cayley hash function",
+      "year": 2025,
+      "subcategory": "H",
+      "evidence_level": "fulltext",
+      "score": 14,
+      "reasons": [
+        "摘要完整",
+        "全文已归档（8 页）",
+        "1 张已审批知识卡",
+        "近三年"
+      ]
+    },
+    {
+      "slug": "curated-2026-aes256-freestart-superbox",
+      "title": "Classical Free-Start Collision Attacks on Full-Round AES-256-DM and AES-256-MMO",
+      "year": 2026,
+      "subcategory": "I",
+      "evidence_level": "abstract",
+      "score": 7,
+      "reasons": [
+        "摘要完整",
+        "近三年"
+      ]
+    },
+    {
+      "slug": "eprint-2014-305-grostl5",
+      "title": "Collision Attack on 5 Rounds of Grøstl",
+      "year": 2014,
+      "subcategory": "I",
+      "evidence_level": "abstract",
+      "score": 5,
+      "reasons": [
+        "摘要完整"
+      ]
+    },
+    {
+      "slug": "eprint-2010-375",
+      "title": "Improved Collision Attacks on the Reduced-Round Grøstl Hash Function",
+      "year": 2010,
+      "subcategory": "I",
+      "evidence_level": "abstract",
+      "score": 4,
+      "reasons": [
+        "摘要完整"
+      ]
+    },
+    {
+      "slug": "gilbert2010supersbox",
+      "title": "Super-Sbox Cryptanalysis: Improved Attacks for AES-like Permutations",
+      "year": 2010,
+      "subcategory": "I",
+      "evidence_level": "metadata",
+      "score": 2,
+      "reasons": []
+    },
+    {
+      "slug": "arxiv-2612-38046",
+      "title": "Into the Graph-Verse: 2n/3-Bit Preimage Resistance of the XOR Combiner of HAIFA-Like Hash Functions",
+      "year": 2026,
+      "subcategory": "J",
+      "evidence_level": "fulltext",
+      "score": 14,
+      "reasons": [
+        "摘要完整",
+        "全文已归档（16 页）",
+        "1 张已审批知识卡",
+        "近三年"
+      ]
+    },
+    {
+      "slug": "arxiv-2512-14759",
+      "title": "Quantum Resource Analysis of Low-Round Keccak/SHA-3 Preimage Attack: From Classical 2^57.8 to Quantum 2^28.9 using Qiskit Modeling",
+      "year": 2025,
+      "subcategory": "J",
+      "evidence_level": "fulltext",
+      "score": 14,
+      "reasons": [
+        "摘要完整",
+        "全文已归档（19 页）",
+        "1 张已审批知识卡",
+        "近三年"
+      ]
+    },
+    {
+      "slug": "doi-10-1007-s00145-015-9206-4",
+      "title": "New Second-Preimage Attacks on Hash Functions",
+      "year": 2016,
+      "subcategory": "J",
+      "evidence_level": "abstract",
+      "score": 9,
+      "reasons": [
+        "摘要完整",
+        "关联 4 条已核验攻击"
+      ]
+    },
+    {
+      "slug": "eprint-2026-3229",
+      "title": "A Practical Preimage Attack on the 31-Step MD5 Compression Function",
+      "year": 2026,
+      "subcategory": "J",
+      "evidence_level": "abstract",
+      "score": 7,
+      "reasons": [
+        "摘要完整",
+        "近三年"
+      ]
+    },
+    {
+      "slug": "arxiv-2604-25509",
+      "title": "Simon's Algorithm for the Even-Mansour Cipher on Quantum Hardware",
+      "year": 2026,
+      "subcategory": "K",
+      "evidence_level": "fulltext",
+      "score": 14,
+      "reasons": [
+        "摘要完整",
+        "全文已归档（7 页）",
+        "1 张已审批知识卡",
+        "近三年"
+      ]
+    },
+    {
+      "slug": "arxiv-2605-27443",
+      "title": "Quantum Circuit Realization and Grover Cryptanalysis of the Hybrid ARX-SPN Cipher GFSPX",
+      "year": 2026,
+      "subcategory": "K",
+      "evidence_level": "fulltext",
+      "score": 14,
+      "reasons": [
+        "摘要完整",
+        "全文已归档（20 页）",
+        "1 张已审批知识卡",
+        "近三年"
+      ]
+    },
+    {
+      "slug": "arxiv-2612-20304",
+      "title": "A Learning-Based Perspective on the Computational Cost of Post-Quantum Cryptanalysis",
+      "year": 2026,
+      "subcategory": "K",
+      "evidence_level": "fulltext",
+      "score": 14,
+      "reasons": [
+        "摘要完整",
+        "全文已归档（27 页）",
+        "1 张已审批知识卡",
+        "近三年"
+      ]
+    },
+    {
+      "slug": "arxiv-2510-14475",
+      "title": "Offline dedicated quantum attacks on block cipher constructions based on two parallel permutation-based pseudorandom functions",
+      "year": 2025,
+      "subcategory": "K",
+      "evidence_level": "fulltext",
+      "score": 14,
+      "reasons": [
+        "摘要完整",
+        "全文已归档（7 页）",
+        "1 张已审批知识卡",
+        "近三年"
+      ]
+    },
+    {
+      "slug": "arxiv-2612-20452",
+      "title": "Breaking the Training Wall in Neural Cryptanalysis: $L^2(Q)$ Rao-Blackwell Privileged Bridging",
+      "year": 2026,
+      "subcategory": "A",
+      "evidence_level": "fulltext",
+      "score": 14,
+      "reasons": [
+        "摘要完整",
+        "全文已归档（32 页）",
+        "1 张已审批知识卡",
+        "近三年"
+      ]
+    },
+    {
+      "slug": "arxiv-2405-04735",
+      "title": "Cryptanalysis of the SIMON Cypher Using Neo4j",
+      "year": 2024,
+      "subcategory": "A",
+      "evidence_level": "fulltext",
+      "score": 14,
+      "reasons": [
+        "摘要完整",
+        "全文已归档（10 页）",
+        "1 张已审批知识卡",
+        "近三年"
+      ]
+    },
+    {
+      "slug": "arxiv-2406-20072",
+      "title": "SHA-256 Collision Attack with Programmatic SAT",
+      "year": 2024,
+      "subcategory": "H",
+      "evidence_level": "fulltext",
+      "score": 14,
+      "reasons": [
+        "摘要完整",
+        "全文已归档（20 页）",
+        "1 张已审批知识卡",
+        "近三年"
+      ]
+    },
+    {
+      "slug": "arxiv-2407-15126",
+      "title": "Quantum Truncated Differential and Boomerang Attack",
+      "year": 2024,
+      "subcategory": "K",
+      "evidence_level": "fulltext",
+      "score": 14,
+      "reasons": [
+        "摘要完整",
+        "全文已归档（23 页）",
+        "1 张已审批知识卡",
+        "近三年"
+      ]
+    },
+    {
+      "slug": "arxiv-2610-31178",
+      "title": "Bel-T (BelT) Block Cipher",
+      "year": 2026,
+      "subcategory": "A",
+      "evidence_level": "fulltext",
+      "score": 13,
+      "reasons": [
+        "摘要完整",
+        "全文已归档（8 页）",
+        "1 张已审批知识卡",
+        "近三年"
+      ]
+    },
+    {
+      "slug": "eprint-2026-3041",
+      "title": "Internal Differential Collision Attacks against Round-Reduced SHA-3",
+      "year": 2026,
+      "subcategory": "H",
+      "evidence_level": "abstract",
+      "score": 12,
+      "reasons": [
+        "摘要完整",
+        "关联 5 条已核验攻击",
+        "近三年"
+      ]
+    }
+  ],
+  "stats": {
+    "papers": 50,
+    "tasks": 150,
+    "chunks": 625,
+    "by_category": {
+      "A": 7,
+      "B": 4,
+      "C": 4,
+      "D": 4,
+      "E": 4,
+      "F": 4,
+      "G": 4,
+      "H": 6,
+      "I": 4,
+      "J": 4,
+      "K": 5
+    },
+    "by_evidence_level": {
+      "fulltext": 25,
+      "abstract": 24,
+      "metadata": 1
+    }
+  },
+  "files": {
+    "papers.jsonl": {
+      "bytes": 1655584,
+      "sha256": "26b6ea7ebc36ec0375f3a3e41415789e7adf5e172969efc9f4fc51b0f0163a5b"
+    },
+    "tasks.jsonl": {
+      "bytes": 619248,
+      "sha256": "5d6f69ba7c1c2e0e89d000d8719b1c4c54e64dd72e070525d78de908664fdf4c"
+    },
+    "verification_refs.jsonl": {
+      "bytes": 98163,
+      "sha256": "2411bea8d3b8ef66dbe95dc20a77fdbd068f212b9edaded5c8d5d453d06a3cc8"
+    },
+    "dataset_card.md": {
+      "bytes": 2263,
+      "sha256": "a2d644866956f6505b8f0ec94a27be4b2121dd878c7f823b9112db2d538a23b8"
+    }
+  }
+}

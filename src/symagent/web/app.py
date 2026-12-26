@@ -1,14 +1,14 @@
 from __future__ import annotations
 
-import os
-import secrets
 from pathlib import Path
 from typing import Any, Dict
 
 from flask import Flask, abort, flash, g, jsonify, redirect, render_template, request, url_for
 
-from .. import campaign as campaign_lib, capabilities, contracts, coverage as coverage_lib, db_audit as db_audit_lib, evidence as evidence_lib, game as game_lib, graph as graph_lib, health as health_lib, kb, kb_extract as kb_extract_lib, literature as literature_lib, memory as memory_lib, novelty as novelty_lib, plans as plans_lib, review as review_lib, scorecard as scorecard_lib, usage as usage_lib
+from .. import campaign as campaign_lib, capabilities, contracts, copilot as copilot_lib, coverage as coverage_lib, db_audit as db_audit_lib, distill as distill_lib, evidence as evidence_lib, game as game_lib, graph as graph_lib, health as health_lib, kb, kb_extract as kb_extract_lib, library as library_lib, literature as literature_lib, living_memory as living_memory_lib, memory as memory_lib, novelty as novelty_lib, plans as plans_lib, review as review_lib, roles as roles_lib, scorecard as scorecard_lib, team as team_lib, usage as usage_lib, web_console as web_console_lib
+from .. import skills as skills_lib
 from ..agent import sessions as agent_session_lib
+from ..analysis import paper_repro_suite
 from ..analysis.registry import methods
 from ..config import ROOT, load_config
 from ..db import connect, init_db, jload, query
@@ -16,18 +16,14 @@ from ..research import context as context_lib
 from ..research import pipeline
 
 
-def create_app() -> Flask:
+def create_app(db_path: Path | None = None) -> Flask:
     app = Flask(__name__, template_folder="templates", static_folder="static")
     cfg = load_config()
-    configured_secret = os.environ.get("SYMAGENT_WEB_SECRET_KEY") or cfg.get("web", {}).get("secret_key")
-    app.secret_key = str(configured_secret or secrets.token_hex(32))
-
-    # Initialize schema once on startup instead of running DDL on every request.
-    init_db().close()
+    app.secret_key = str(cfg.get("web", {}).get("secret_key") or "symagent-local")
 
     def get_db():
         if "db" not in g:
-            g.db = connect()
+            g.db = init_db(db_path) if db_path is not None else init_db()
         return g.db
 
     @app.teardown_appcontext
@@ -46,6 +42,55 @@ def create_app() -> Flask:
     def inject_globals():
         return {"platform_name": cfg["platform"]["name"], "platform_version": cfg["platform"]["version"]}
 
+    def _dashboard_analytics(conn) -> Dict[str, Any]:
+        fam_rows = [dict(r) for r in query(conn, "SELECT family, COUNT(*) AS n FROM ciphers GROUP BY family ORDER BY n DESC")]
+        yr_rows = [
+            dict(r)
+            for r in query(
+                conn,
+                "SELECT year, COUNT(*) AS n FROM papers WHERE year BETWEEN 2019 AND 2026 GROUP BY year ORDER BY year",
+            )
+        ]
+        atk_rows = [
+            dict(r)
+            for r in query(
+                conn,
+                "SELECT attack_type, COUNT(*) AS n FROM attacks GROUP BY attack_type ORDER BY n DESC LIMIT 8",
+            )
+        ]
+        mc_rows = [
+            dict(r)
+            for r in query(
+                conn,
+                "SELECT category, COUNT(*) AS n FROM method_cards GROUP BY category ORDER BY category",
+            )
+        ]
+        sc = scorecard_lib.build(conn, include_graph=False)
+        return {
+            "families": fam_rows,
+            "paper_years": yr_rows,
+            "attack_types": atk_rows,
+            "method_cards_by_category": mc_rows,
+            "scorecard": sc.get("scores") or {},
+        }
+
+    def _live_counts(conn) -> Dict[str, int]:
+        from ..agent import tools as agent_tools
+
+        st = kb.stats(conn)
+        mc_row = query(conn, "SELECT COUNT(*) AS n FROM method_cards")
+        return {
+            "ciphers": int(st.get("ciphers") or 0),
+            "verified_vectors": int(st.get("verified_vectors") or 0),
+            "papers": int(st.get("papers") or 0),
+            "standards": int(st.get("standards") or 0),
+            "attacks": int(st.get("attacks") or 0),
+            "method_cards": int(mc_row[0]["n"]) if mc_row else 0,
+            "repro_total": len(paper_repro_suite.list_reproductions()),
+            "skills_total": len(skills_lib.list_skills()),
+            "tools_total": len(agent_tools.TOOL_SCHEMAS),
+        }
+
     @app.route("/")
     def index():
         conn = get_db()
@@ -53,15 +98,139 @@ def create_app() -> Flask:
         recent = pipeline.list_experiments(conn, 6)
         task_rows = query(conn, "SELECT status, COUNT(*) AS n FROM tasks GROUP BY status")
         task_stats = {r["status"]: r["n"] for r in task_rows}
-        families = query(conn, "SELECT family, COUNT(*) AS n FROM ciphers GROUP BY family ORDER BY n DESC")
+        analytics = _dashboard_analytics(conn)
+        counts = _live_counts(conn)
         return render_template(
             "index.html",
             stats=stats,
             recent=recent,
             task_stats=task_stats,
-            families=[dict(r) for r in families],
+            families=analytics["families"],
+            analytics=analytics,
+            counts=counts,
             methods=methods(),
+            quick_missions=copilot_lib.QUICK_MISSIONS,
+            llm_status=copilot_lib.llm_status(),
+            repro_total=counts["repro_total"],
+            skills_total=counts["skills_total"],
+            cards_total=counts["method_cards"],
         )
+
+    @app.route("/api/dashboard/analytics")
+    def api_dashboard_analytics():
+        conn = get_db()
+        return jsonify({"counts": _live_counts(conn), **_dashboard_analytics(conn)})
+
+    @app.route("/copilot")
+    def copilot_page():
+        conn = get_db()
+        initial_prompt = request.args.get("prompt", "").strip()
+        autorun = request.args.get("autorun", "") in ("1", "true", "yes")
+        return render_template(
+            "copilot.html",
+            quick_missions=copilot_lib.QUICK_MISSIONS,
+            llm_status=copilot_lib.llm_status(),
+            history=copilot_lib.list_copilot_runs(conn, limit=15),
+            counts=_live_counts(conn),
+            initial_prompt=initial_prompt,
+            autorun=autorun,
+        )
+
+    @app.route("/api/copilot/export/<int:run_id>")
+    def api_copilot_export(run_id: int):
+        from flask import Response
+
+        conn = get_db()
+        copilot_lib.ensure_copilot_table(conn)
+        rows = query(conn, "SELECT * FROM copilot_runs WHERE id=?", (run_id,))
+        if not rows:
+            return jsonify({"error": "copilot run not found"}), 404
+        row = dict(rows[0])
+        md = (
+            f"# SymAgent 自主研究报告 #{row['id']}\n\n"
+            f"- **时间**：{row.get('created_at')}\n"
+            f"- **执行引擎**：`{row.get('engine_used')}`\n"
+            f"- **耗时**：{row.get('elapsed_seconds')}s\n\n"
+            + str(row.get("summary_md") or "")
+            + "\n"
+        )
+        return Response(
+            md,
+            mimetype="text/markdown; charset=utf-8",
+            headers={"Content-Disposition": f'attachment; filename="symagent-report-{run_id}.md"'},
+        )
+
+    @app.route("/api/copilot/plan", methods=["POST"])
+    def api_copilot_plan():
+        conn = get_db()
+        payload = request.get_json(silent=True) or {}
+        prompt = str(payload.get("prompt") or "").strip()
+        mode = str(payload.get("mode") or "auto").strip()
+        if not prompt:
+            return jsonify({"error": "missing prompt"}), 400
+        try:
+            return jsonify(copilot_lib.execute_copilot_request(conn, prompt, mode=mode, plan_only=True))
+        except Exception as exc:
+            return jsonify({"error": str(exc)}), 400
+
+    @app.route("/api/copilot/run", methods=["POST"])
+    def api_copilot_run():
+        conn = get_db()
+        payload = request.get_json(silent=True) or {}
+        prompt = str(payload.get("prompt") or "").strip()
+        mode = str(payload.get("mode") or "auto").strip()
+        if not prompt:
+            return jsonify({"error": "missing prompt"}), 400
+        try:
+            return jsonify(copilot_lib.execute_copilot_request(conn, prompt, mode=mode, plan_only=False))
+        except Exception as exc:
+            return jsonify({"error": str(exc)}), 400
+
+    @app.route("/api/copilot/history")
+    def api_copilot_history():
+        conn = get_db()
+        limit = max(1, min(int(request.args.get("limit", 20)), 100))
+        return jsonify(copilot_lib.list_copilot_runs(conn, limit=limit))
+
+    @app.route("/workbench")
+    def workbench_page():
+        conn = get_db()
+        return render_template("workbench.html", catalog=web_console_lib.get_workbench_catalog(conn))
+
+    @app.route("/api/workbench/catalog")
+    def api_workbench_catalog():
+        conn = get_db()
+        return jsonify(web_console_lib.get_workbench_catalog(conn))
+
+    @app.route("/api/workbench/run", methods=["POST"])
+    def api_workbench_run():
+        conn = get_db()
+        payload = request.get_json(silent=True) or {}
+        action = str(payload.get("action") or "").strip()
+        params = payload.get("params") or {}
+        if not action:
+            return jsonify({"ok": False, "error": "missing action"}), 400
+        try:
+            res = web_console_lib.run_workbench_action(conn, action, params)
+            return jsonify(res), (200 if res.get("ok") or "error" not in res else 400)
+        except Exception as exc:
+            return jsonify({"ok": False, "action": action, "error": str(exc)}), 400
+
+    @app.route("/console")
+    def console_page():
+        return render_template("console.html", quick_commands=web_console_lib.QUICK_CONSOLE_COMMANDS)
+
+    @app.route("/api/console/commands")
+    def api_console_commands():
+        return jsonify(web_console_lib.QUICK_CONSOLE_COMMANDS)
+
+    @app.route("/api/console/run", methods=["POST"])
+    def api_console_run():
+        payload = request.get_json(silent=True) or {}
+        command = str(payload.get("command") or "").strip()
+        timeout = max(5.0, min(float(payload.get("timeout") or 60.0), 180.0))
+        res = web_console_lib.run_cli_command(command, timeout=timeout)
+        return jsonify(res), 200
 
     @app.route("/ciphers")
     def ciphers():
@@ -122,6 +291,134 @@ def create_app() -> Flask:
             papers = query(conn, "SELECT * FROM papers ORDER BY category, subcategory, year")
         cats = query(conn, "SELECT DISTINCT category FROM papers WHERE category IS NOT NULL ORDER BY category")
         return render_template("literature.html", papers=[dict(r) for r in papers], categories=[r["category"] for r in cats], selected=category)
+
+    @app.route("/skills")
+    def skills_page():
+        from .. import skills as skills_lib
+        from ..analysis import paper_repro_suite
+
+        q = request.args.get("q", "").strip().lower()
+        only = request.args.get("only", "").strip().lower()
+        repro_by_skill = {
+            it["skill_name"]: it for it in paper_repro_suite.list_reproductions()
+        }
+        items = []
+        for s in skills_lib.list_skills():
+            is_p = skills_lib.is_paper_skill(s)
+            if only == "paper" and not is_p:
+                continue
+            if only == "role" and is_p:
+                continue
+            if only == "runnable" and s["name"] not in repro_by_skill:
+                continue
+            if q and q not in (s["name"] + " " + s["description"] + " " + " ".join(s["tags"])).lower():
+                continue
+            items.append({
+                "name": s["name"],
+                "description": s["description"],
+                "tags": s["tags"],
+                "roles": s["roles"],
+                "is_paper": is_p,
+                "runnable": s["name"] in repro_by_skill,
+                "paper_slug": repro_by_skill[s["name"]]["paper_slug"] if s["name"] in repro_by_skill else None,
+            })
+        return render_template(
+            "skills.html",
+            skills=items,
+            total_all=len(skills_lib.list_skills()),
+            total_runnable=len(repro_by_skill),
+            q=request.args.get("q", ""),
+            only=only,
+        )
+
+    @app.route("/skills/<slug>")
+    def skill_detail(slug: str):
+        from .. import skills as skills_lib
+        from ..analysis import paper_repro_suite
+
+        skill = skills_lib.get_skill(slug)
+        if not skill:
+            abort(404)
+        repro = next(
+            (it for it in paper_repro_suite.list_reproductions() if it["skill_name"] == skill["name"]),
+            None,
+        )
+        return render_template("skill_detail.html", skill=skill, repro=repro)
+
+    @app.route("/api/skills")
+    def api_skills():
+        from ..analysis import paper_repro_suite
+
+        q = request.args.get("q", "").strip()
+        only = request.args.get("only", "").strip().lower()
+        repro_by_skill = {
+            it["skill_name"]: it["paper_slug"]
+            for it in paper_repro_suite.list_reproductions()
+        }
+        if q:
+            return jsonify(skills_lib.search_skills(q, limit=50))
+        out = []
+        for s in skills_lib.list_skills():
+            is_p = skills_lib.is_paper_skill(s)
+            if only == "paper" and not is_p:
+                continue
+            if only == "role" and is_p:
+                continue
+            if only == "runnable" and s["name"] not in repro_by_skill:
+                continue
+            out.append({
+                "name": s["name"],
+                "description": s["description"],
+                "tags": s["tags"],
+                "roles": s["roles"],
+                "is_paper": is_p,
+                "repro_slug": repro_by_skill.get(s["name"]),
+            })
+        return jsonify(out)
+
+    @app.route("/api/repro-papers")
+    def api_repro_papers():
+        from ..analysis import paper_repro_suite
+
+        return jsonify(paper_repro_suite.list_reproductions())
+
+    @app.route("/api/blind-bench")
+    def api_blind_bench():
+        from ..analysis import blind_bench
+
+        seed = request.args.get("seed", 2026, type=int)
+        return jsonify(blind_bench.run_blind_discovery_benchmark(seed=seed, timeout=15.0))
+
+    @app.route("/capabilities")
+    def capabilities_page():
+        from .. import platform_audit, semantic_search
+        from ..analysis import paper_repro_suite
+
+        conn = get_db()
+        rep = platform_audit.build(conn)
+        sc = scorecard_lib.build(conn, include_graph=False)
+        stats = kb.stats(conn)
+        sem_q = request.args.get("q", "").strip()
+        sem_res = semantic_search.hybrid_search(conn, sem_q, limit=12) if sem_q else None
+        return render_template(
+            "capabilities.html",
+            report=rep,
+            scorecard=sc,
+            method_cards_total=stats.get("method_cards", 0),
+            skills_total=stats.get("skills", 0),
+            repro_total=len(paper_repro_suite.list_reproductions()),
+            sem_q=sem_q,
+            sem_result=sem_res,
+        )
+
+    @app.route("/api/semantic-search")
+    def api_semantic_search():
+        from .. import semantic_search
+
+        q = request.args.get("q", "").strip()
+        kind = request.args.get("kind") or None
+        limit = request.args.get("limit", 12, type=int)
+        return jsonify(semantic_search.hybrid_search(get_db(), q, kind=kind, limit=limit))
 
     @app.route("/coverage")
     def coverage_page():
@@ -809,221 +1106,176 @@ def create_app() -> Flask:
             return jsonify({"error": "missing q"}), 400
         return jsonify(kb.search(get_db(), q))
 
+    @app.route("/library")
+    def library_page():
+        conn = get_db()
+        status = (request.args.get("status") or "").strip() or None
+        q = (request.args.get("q") or "").strip()
+        hits = library_lib.search(conn, q, limit=20) if q else []
+        return render_template(
+            "library.html",
+            papers=library_lib.list_papers(conn, limit=200),
+            cards=library_lib.list_cards(conn, status=status, limit=100),
+            stats=library_lib.stats(conn),
+            selected_status=status or "",
+            q=q,
+            hits=hits,
+        )
+
+    @app.route("/library/paper/<paper_id>")
+    def library_paper(paper_id: str):
+        conn = get_db()
+        paper = library_lib.get_paper(conn, paper_id)
+        if not paper:
+            abort(404)
+        page = request.args.get("page", type=int)
+        pages = str(page) if page else None
+        try:
+            read = library_lib.read_pages(conn, paper["paper_id"], pages=pages, max_chars=20000)
+        except ValueError:
+            read = {"text": "", "pages_included": [], "total_pages": paper.get("total_pages") or 0}
+        cards = library_lib.list_cards(conn, paper=paper["paper_id"], limit=50)
+        return render_template("library_paper.html", paper=paper, read=read, cards=cards,
+                               selected_page=page)
+
+    @app.route("/library/card/<int:card_id>/review", methods=["POST"])
+    def library_card_review(card_id: int):
+        conn = get_db()
+        card = library_lib.get_card(conn, card_id)
+        if not card:
+            abort(404)
+        action = (request.form.get("action") or "").strip().lower()
+        reviewer = (request.form.get("reviewer") or "web-reviewer").strip()[:80]
+        note = (request.form.get("note") or "").strip()[:400]
+        try:
+            if action == "approve":
+                library_lib.review_card(conn, card_id, approve=True, reviewer=reviewer, note=note)
+            elif action == "reject":
+                library_lib.review_card(conn, card_id, approve=False, reviewer=reviewer, note=note)
+            elif action == "withdraw":
+                library_lib.withdraw_card(conn, card_id, reviewer=reviewer, note=note)
+            else:
+                flash("未知审核动作。", "warn")
+                return redirect(url_for("library_page"))
+        except ValueError as exc:
+            flash(f"审核失败：{exc}", "warn")
+            return redirect(url_for("library_page"))
+        flash(f"知识卡 #{card_id} 已处理：{action}", "good")
+        next_url = request.form.get("next") or url_for("library_page")
+        if not str(next_url).startswith("/"):
+            next_url = url_for("library_page")
+        return redirect(next_url)
+
+    @app.route("/api/library")
+    def api_library():
+        conn = get_db()
+        return jsonify({
+            "stats": library_lib.stats(conn),
+            "papers": library_lib.list_papers(conn, limit=int(request.args.get("limit", 100))),
+            "cards": library_lib.list_cards(
+                conn, status=request.args.get("status"), paper=request.args.get("paper"),
+                limit=int(request.args.get("card_limit", 50)),
+            ),
+        })
+
+    @app.route("/api/library/search")
+    def api_library_search():
+        q = request.args.get("q", "").strip()
+        if not q:
+            return jsonify({"error": "missing q"}), 400
+        return jsonify(library_lib.search(
+            get_db(), q, limit=int(request.args.get("limit", 8)), paper=request.args.get("paper")
+        ))
+
+    @app.route("/living-memory")
+    def living_memory_page():
+        return render_template(
+            "living_memory.html",
+            status=living_memory_lib.status(),
+            files=living_memory_lib.read_all(include_private=True),
+        )
+
+    @app.route("/api/living-memory")
+    def api_living_memory():
+        return jsonify({"status": living_memory_lib.status(), "files": living_memory_lib.read_all()})
+
+    @app.route("/team")
+    def team_page():
+        conn = get_db()
+        return render_template("team_runs.html", runs=team_lib.list_runs(conn, limit=50),
+                               roles=roles_lib.list_roles(),
+                               skills=skills_lib.list_skills())
+
+    @app.route("/team/<int:run_id>")
+    def team_detail(run_id: int):
+        conn = get_db()
+        run = team_lib.get_run(conn, run_id)
+        if not run:
+            abort(404)
+        return render_template("team_run_detail.html", run=run,
+                               markdown=team_lib.markdown_run(run))
+
+    @app.route("/api/team-runs")
+    def api_team_runs():
+        return jsonify(team_lib.list_runs(get_db(), limit=int(request.args.get("limit", 30))))
+
+    @app.route("/api/team-runs/<int:run_id>")
+    def api_team_run(run_id: int):
+        run = team_lib.get_run(get_db(), run_id)
+        if not run:
+            return jsonify({"error": "team run not found"}), 404
+        return jsonify(run)
+
+    @app.route("/api/roles")
+    def api_roles():
+        return jsonify(roles_lib.list_roles())
+
+    @app.route("/distill")
+    def distill_page():
+        conn = get_db()
+        per_category = max(1, min(int(request.args.get("per_category", 3) or 3), 8))
+        report = distill_lib.select(conn, limit=per_category * 11, per_category=per_category)
+        return render_template("distill.html", report=report,
+                               markdown=distill_lib.markdown_selection(report))
+
+    @app.route("/api/distill/select")
+    def api_distill_select():
+        conn = get_db()
+        cats = request.args.get("categories")
+        report = distill_lib.select(
+            conn,
+            categories=[c.strip().upper() for c in cats.split(",") if c.strip()] if cats else None,
+            since=request.args.get("since", type=int),
+            limit=int(request.args.get("limit", 40)),
+            per_category=int(request.args.get("per_category", 4)),
+        )
+        return jsonify(report)
+
     @app.route("/health")
     def health():
         return jsonify({"ok": True, "platform": cfg["platform"]["name"]})
 
-    @app.route("/api/live-memory")
-    def api_live_memory():
-        from .. import live_memory
-        from ..config import WORKSPACE_DIR
-        workspace = request.args.get("workspace") or str(WORKSPACE_DIR)
-        isolation = request.args.get("isolation") or "standard"
-        return jsonify({
-            "status": live_memory.memory_status(workspace),
-            "injection": live_memory.memory_injection(workspace, isolation_mode=isolation),
-        })
-
-    @app.route("/api/library/documents")
-    def api_library_documents():
-        from .. import library as pdf_library
-        return jsonify({"documents": pdf_library.list_documents(
-            get_db(), topic=request.args.get("topic") or None,
-            limit=int(request.args.get("limit", 100)),
-        )})
-
-    @app.route("/api/library/search")
-    def api_library_search():
-        from .. import library as pdf_library
-        q = request.args.get("q", "").strip()
-        if not q:
-            return jsonify({"error": "missing q"}), 400
-        doc_id = request.args.get("doc_id")
-        return jsonify({"hits": pdf_library.search_pages(
-            get_db(), q, doc_id=int(doc_id) if doc_id else None,
-            limit=int(request.args.get("limit", 20)),
-            approved_only=request.args.get("approved_only") in ("1", "true", "yes"),
-        )})
-
-    @app.route("/api/library/read")
-    def api_library_read():
-        from .. import library as pdf_library
-        doc_id = request.args.get("doc_id")
-        if not doc_id:
-            return jsonify({"error": "missing doc_id"}), 400
-        return jsonify(pdf_library.read_pages(
-            get_db(), int(doc_id),
-            page_start=int(request.args.get("page_start", 1)),
-            page_end=int(request.args["page_end"]) if request.args.get("page_end") else None,
-            max_chars=int(request.args.get("max_chars", 12000)),
-        ))
-
-    @app.route("/api/knowledge-cards")
-    def api_knowledge_cards():
-        from .. import library as pdf_library
-        return jsonify({"cards": pdf_library.list_cards(
-            get_db(), status=request.args.get("status") or None,
-            topic=request.args.get("topic") or None,
-            limit=int(request.args.get("limit", 50)),
-        )})
-
-    @app.route("/api/library/cards/review", methods=["POST"])
-    def api_review_card():
-        from .. import library as pdf_library
-        body = request.get_json(silent=True) or {}
-        try:
-            result = pdf_library.review_card(
-                get_db(), str(body.get("card_key") or ""), str(body.get("decision") or ""),
-                reviewer=str(body.get("reviewer") or "web"), note=str(body.get("note") or ""),
-            )
-        except ValueError as exc:
-            return jsonify({"ok": False, "error": str(exc)}), 400
-        return jsonify(result), (200 if result.get("ok") else 404)
-
-    @app.route("/api/challenges")
-    def api_challenges():
-        from .. import oracle as oracle_lib
-        rows = []
-        for item in oracle_lib.list_challenges():
-            status = oracle_lib.challenge_status(item)
-            rows.append({
-                "challenge_id": item.get("challenge_id"),
-                "title": item.get("title"),
-                "specification_markdown": item.get("specification_markdown"),
-                "require_independent_review": bool(item.get("require_independent_review", False)),
-                "oracle_valid": status["ok"],
-            })
-        return jsonify({"challenges": rows})
-
-    @app.route("/api/challenges/verify", methods=["POST"])
-    def api_challenge_verify():
-        from .. import oracle as oracle_lib
-        body = request.get_json(silent=True) or {}
-        return jsonify(oracle_lib.verify_oracle(
-            get_db(), str(body.get("challenge_id") or ""), body.get("witness") or {},
-            author=str(body.get("author") or "web"),
-        ))
-
-    @app.route("/api/challenges/review", methods=["POST"])
-    def api_challenge_review():
-        from .. import oracle as oracle_lib
-        body = request.get_json(silent=True) or {}
-        return jsonify(oracle_lib.submit_review(
-            get_db(), str(body.get("challenge_id") or ""), body.get("witness") or {},
-            str(body.get("reasoning") or ""), reviewer=str(body.get("reviewer") or "web"),
-        ))
-
-    @app.route("/api/challenges/gate")
-    def api_challenge_gate():
-        from .. import oracle as oracle_lib
-        cid = request.args.get("challenge_id") or ""
-        return jsonify(oracle_lib.gate_status(get_db(), cid))
-
-    @app.route("/api/compute-jobs")
-    def api_compute_jobs():
-        from ..agent.tools import get_compute_manager
-        manager = get_compute_manager()
-        return jsonify({"jobs": manager.list(
-            get_db(), limit=int(request.args.get("limit", 20)),
-            status=request.args.get("status") or None,
-        )})
-
-    @app.route("/api/compute-jobs/submit", methods=["POST"])
-    def api_compute_submit():
-        from ..agent.tools import get_compute_manager
-        body = request.get_json(silent=True) or {}
-        try:
-            job = get_compute_manager().submit(
-                get_db(), str(body.get("code") or ""),
-                timeout_seconds=float(body.get("timeout_seconds", 120)),
-                requested_by="web",
-            )
-        except ValueError as exc:
-            return jsonify({"ok": False, "error": str(exc)}), 400
-        return jsonify({"ok": True, "job": job})
-
-    @app.route("/api/compute-jobs/<int:job_id>/cancel", methods=["POST"])
-    def api_compute_cancel(job_id: int):
-        from ..agent.tools import get_compute_manager
-        return jsonify(get_compute_manager().cancel(get_db(), job_id))
-
-    @app.route("/api/context/ls")
-    def api_context_ls():
-        from .. import context_fs
-        return jsonify(context_fs.list_dir(
-            get_db(), request.args.get("uri") or "",
-            limit=int(request.args.get("limit", 200)),
-        ))
-
-    @app.route("/api/context/tree")
-    def api_context_tree():
-        from .. import context_fs
-        return jsonify(context_fs.tree(
-            get_db(), request.args.get("uri") or "",
-            depth=int(request.args.get("depth", 2)),
-            limit=int(request.args.get("limit", 200)),
-        ))
-
-    @app.route("/api/context/read")
-    def api_context_read():
-        from .. import context_fs
-        uri = request.args.get("uri") or ""
-        if not uri:
-            return jsonify({"error": "missing uri"}), 400
-        return jsonify(context_fs.read(
-            get_db(), uri, level=int(request.args.get("level", 2)),
-            max_chars=int(request.args.get("max_chars", 12000)),
-            page_start=int(request.args["page_start"]) if request.args.get("page_start") else None,
-            page_end=int(request.args["page_end"]) if request.args.get("page_end") else None,
-        ))
-
-    @app.route("/api/context/find")
-    def api_context_find():
-        from .. import context_fs
-        q = request.args.get("q", "").strip()
-        if not q:
-            return jsonify({"error": "missing q"}), 400
-        level = request.args.get("level")
-        return jsonify(context_fs.find(
-            get_db(), q, target_uri=request.args.get("target_uri") or "",
-            level=int(level) if level not in (None, "") else None,
-            limit=int(request.args.get("limit", 10)),
-        ))
-
-    @app.route("/api/retrieval-traces")
-    def api_retrieval_traces():
-        from .. import context_fs
-        return jsonify({"traces": context_fs.list_traces(
-            get_db(), limit=int(request.args.get("limit", 20)),
-        )})
-
-    @app.route("/api/skills")
-    def api_skills():
-        from .. import skills as skills_lib
-        q = request.args.get("q")
-        rows = (skills_lib.find_skills(q, role=request.args.get("role") or None)
-                if q else skills_lib.list_skills(role=request.args.get("role") or None))
-        return jsonify({"skills": rows})
-
-    @app.route("/api/skills/<name>")
-    def api_skill_detail(name: str):
-        from .. import skills as skills_lib
-        skill = skills_lib.get_skill(name, role=request.args.get("role") or None)
-        return (jsonify(skill), 200) if skill else (jsonify({"error": "not found"}), 404)
-
-    @app.route("/api/agent-sessions/<int:session_id>/commit", methods=["POST"])
-    def api_commit_agent_session(session_id: int):
-        from .. import session_memory
-        body = request.get_json(silent=True) or {}
-        return jsonify(session_memory.commit_session(
-            get_db(), session_id, keep_last=int(body.get("keep_last", 0)),
-            reason=str(body.get("reason") or "web"),
-        ))
-
     return app
 
 
-def run_server(host: str = "127.0.0.1", port: int = 8000, debug: bool = False) -> None:
+def run_server(
+    host: str = "127.0.0.1",
+    port: int = 8000,
+    debug: bool = False,
+    open_browser: bool = False,
+) -> None:
+    import threading
+    import webbrowser
+
     app = create_app()
-    print(f"SymAgent dashboard: http://{host}:{port}")
+    url = f"http://{host}:{port}"
+    print(f"SymAgent Web 工作台已启动: {url}")
+    print(f"  ✨ 智能副驾:       {url}/copilot")
+    print(f"  🎛️ 可视化工作台:   {url}/workbench")
+    print(f"  ⌨️ 网页命令行:     {url}/console")
+    print("  （按 Ctrl+C 停止服务）")
+    if open_browser:
+        t = threading.Timer(0.9, lambda: webbrowser.open(url))
+        t.daemon = True
+        t.start()
     app.run(host=host, port=port, debug=debug, use_reloader=False)

@@ -101,7 +101,7 @@ papers:
     title: "Boomerang Connectivity Table: A New Cryptanalysis Tool"
     authors: "Carlos Cid, Tao Huang, Thomas Peyrin, Yu Sasaki, Ling Song"
     year: 2018
-    venue: "EUROCRYPT 2018"
+    venue: "CRYPTO 2018"
     category: "1.1"
     subcategory: "D"
     tags: ["BCT", "boomerang", "S-box"]

@@ -17,63 +17,44 @@ from typing import Any, Dict, Iterable, List, Optional
 from .db import jload, query
 
 
-def _max_linear_bias(table: List[int], bits: int) -> float:
-    """Exact maximum |correlation| via Walsh-Hadamard transform.
-
-    For each nonzero output mask b, transform the sign vector
-    (-1)^{b·S(x)}; the largest absolute transformed coefficient over nonzero
-    input masks a is max_{a,b != 0} |sum_x (-1)^{a·x + b·S(x)}|.  Fast enough
-    for 8-bit S-boxes (255 transforms of length 256).
-    """
-    n = 1 << bits
-    parity = [bin(i).count("1") & 1 for i in range(n)]
-    best = 0
-    for b in range(1, n):
-        arr = [1 if parity[table[x] & b] == 0 else -1 for x in range(n)]
-        step = 1
-        while step < n:
-            jump = step * 2
-            for start in range(0, n, jump):
-                for j in range(start, start + step):
-                    u = arr[j]
-                    v = arr[j + step]
-                    arr[j] = u + v
-                    arr[j + step] = u - v
-            step = jump
-        # Index 0 is a=0 (zero input mask); standard linear bias excludes it.
-        for value in arr[1:]:
-            magnitude = value if value >= 0 else -value
-            if magnitude > best:
-                best = magnitude
-    return best / float(n)
-
-
 def _sbox_props(table: List[int], bits: int) -> Dict[str, Any]:
+    from .analysis.spn import build_bct, build_dlct, sbox_algebraic_degree
+
     n = 1 << bits
     max_diff = 0
     for a in range(1, n):
         counts = Counter(table[x] ^ table[x ^ a] for x in range(n))
         max_diff = max(max_diff, max(counts.values()))
-    props: Dict[str, Any] = {"differential_uniformity": max_diff}
-    if bits <= 8:
-        max_bias = _max_linear_bias(table, bits)
+    deg = sbox_algebraic_degree(table)
+    props: Dict[str, Any] = {
+        "differential_uniformity": max_diff,
+        "algebraic_degree": deg["max_degree"],
+        "fixed_points": sum(1 for x, y in enumerate(table) if x == y),
+        "is_involution": all(table[table[x]] == x for x in range(n)),
+    }
+    if bits <= 5:
+        parity = [bin(i).count("1") & 1 for i in range(n)]
+        max_bias = 0.0
+        for a in range(1, n):
+            for b in range(1, n):
+                total = 0
+                for x in range(n):
+                    total += 1 if (parity[x & a] ^ parity[table[x] & b]) == 0 else -1
+                max_bias = max(max_bias, abs(total) / n)
         props["max_linear_bias"] = round(max_bias, 6)
         props["nonlinearity"] = round((1.0 - max_bias) * n / 2.0, 3)
+        bct = build_bct(table)
+        props["boomerang_uniformity"] = max(bct[a][b] for a in range(1, n) for b in range(1, n))
+        dlct = build_dlct(table)
+        props["dlct_max_abs"] = max(abs(dlct[a][b]) for a in range(1, n) for b in range(1, n))
     return props
 
 
 def _check_sbox(name: str, spec: Dict[str, Any]) -> Dict[str, Any]:
     bits = int(spec.get("bits") or 4)
-    n = 1 << bits
     tables = spec.get("tables")
     if tables is None and "table" in spec:
         tables = [spec["table"]]
-    if tables is None and spec.get("table_hex"):
-        try:
-            raw = bytes.fromhex(str(spec["table_hex"]).strip())
-            tables = [list(raw)] if len(raw) == n else None
-        except ValueError:
-            tables = None
     if not isinstance(tables, list) or not tables:
         return {"name": name, "kind": "sbox", "status": "metadata-only",
                 "message": "no table in spec"}

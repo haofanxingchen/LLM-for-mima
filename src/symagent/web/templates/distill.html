@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% block title %}{{ platform_name }} · 论文蒸馏选材{% endblock %}
+{% block content %}
+<h1>论文蒸馏选材（Distillation Selection）</h1>
+<p class="muted">
+  按 A–K 均衡 + 证据强度（摘要/已核验攻击/全文归档/已审批知识卡/近三年）为教师模型蒸馏选材。
+  导出：<code>symagent distill-export --out data/distill/pack-01 --per-category 4 --limit 60</code>
+</p>
+<div class="card">
+  <form method="get" class="inline-form">
+    <label>每类配额 <input type="number" name="per_category" min="1" max="8" value="{{ report.criteria.per_category }}"></label>
+    <button type="submit">重新选材</button>
+  </form>
+  <p class="muted small">候选 {{ report.candidate_count }} 篇；选中 {{ report.selected_count }} 篇；类别分布：{{ report.by_category }}</p>
+</div>
+
+<div class="table-wrap" style="margin-top:14px">
+  <table>
+    <thead><tr><th>分数</th><th>类别</th><th>年份</th><th>证据等级</th><th>论文</th><th>选中理由</th></tr></thead>
+    <tbody>
+    {% for item in report['items'] %}
+      <tr>
+        <td>{{ item.score }}</td>
+        <td>{{ item.subcategory or '-' }}</td>
+        <td>{{ item.year or '-' }}</td>
+        <td>{{ item.evidence_level }}</td>
+        <td><code>{{ item.slug }}</code> {{ item.title[:70] }}</td>
+        <td>{{ item.reasons | join('；') }}</td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

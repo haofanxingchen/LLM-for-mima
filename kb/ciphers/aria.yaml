@@ -1,0 +1,77 @@
+cipher:
+  slug: aria
+  name: ARIA
+  family: block
+  structure: Involutional SPN (128-bit Block, 4 Distinct 8-bit S-Boxes, 16x16 Binary Involution Diffusion)
+  block_bits: 128
+  key_bits: 128
+  rounds: 12
+  year: 2003
+  standard: RFC-5794
+  verified: true
+  description: 韩国国家标准分组密码（KS X 1213 / ISO/IEC 18033-3 / IETF RFC 5794，Kwon et al. ICISC 2003）。采用 128-bit 对合 SPN 架构，支持 128/192/256 位密钥（分别对应 12/14/16 轮）；奇偶轮交替使用两类 8-bit 替换层（S1/S2 及其逆 X1/X2，DU 均为 4），配合分支数精确等于 8 的 16x16 对合二元扩散矩阵 A，使加解密共享相同电路结构。
+  spec:
+    block_bits: 128
+    key_bits: [128, 192, 256]
+    rounds: {128: 12, 192: 14, 256: 16}
+    round_function: "轮密钥加 -> 替换层（奇轮 SL1=(S1,S2,X1,X2)^4，偶轮 SL2=(X1,X2,S1,S2)^4）-> 16x16 对合扩散层 A（末轮省略扩散层并异或最终轮密钥）"
+    key_schedule: "3 轮 256-bit Feistel 派生中间字 W0,W1,W2,W3，再通过循环移位 19/31/61 位与异或生成全部加解密轮密钥"
+    round_constants: "取自 1/pi 小数部分的 3 个 128-bit 常数 C1, C2, C3"
+    linear_layer: "16x16 对称对合二元矩阵 A（A=A^T, A^2=I，每行重量 7，差分与线性字节分支数均精确为 8）"
+variants:
+  - name: ARIA-128
+    block_bits: 128
+    key_bits: 128
+    rounds: 12
+  - name: ARIA-192
+    block_bits: 128
+    key_bits: 192
+    rounds: 14
+  - name: ARIA-256
+    block_bits: 128
+    key_bits: 256
+    rounds: 16
+components:
+  - kind: sbox
+    name: ARIA S1 / S2 / X1 / X2 8-bit Substitution Layers
+    source: IETF RFC 5794 Section 2.4.2
+    spec:
+      bits: 8
+      field: "GF(2^8) / (x^8 + x^4 + x^3 + x + 1)"
+      s1_formula: "AES S-box (affine over x^-1)"
+      s2_formula: "B * x^247 xor 0xE2"
+    properties:
+      differential_uniformity: 4
+      nonlinearity: 112.0
+      algebraic_degree: 7
+  - kind: linear-layer
+    name: ARIA 16x16 Binary Involutional Diffusion Matrix A
+    source: IETF RFC 5794 Section 2.4.3
+    spec:
+      size: "16x16 over GF(2)"
+      row_weight: 7
+      involution: true
+    properties:
+      branch_number: 8
+test_vectors:
+  - variant: ARIA-128
+    key_hex: "000102030405060708090a0b0c0d0e0f"
+    plaintext_hex: "00112233445566778899aabbccddeeff"
+    ciphertext_hex: "d718fbd6ab644c739da95f3be6451778"
+    source: IETF RFC 5794 Appendix A.1 official test vector
+    verified: true
+    notes: "RFC 5794 Appendix A.1 ARIA-128 官方测试向量，加解密双向校验通过。"
+  - variant: ARIA-192
+    key_hex: "000102030405060708090a0b0c0d0e0f1011121314151617"
+    plaintext_hex: "00112233445566778899aabbccddeeff"
+    ciphertext_hex: "26449c1805dbe7aa25a468ce263a9e79"
+    source: IETF RFC 5794 Appendix A.2 official test vector
+    verified: true
+    notes: "RFC 5794 Appendix A.2 ARIA-192 官方测试向量，加解密双向校验通过。"
+  - variant: ARIA-256
+    key_hex: "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f"
+    plaintext_hex: "00112233445566778899aabbccddeeff"
+    ciphertext_hex: "f92bd7c79fb72e2f2b8f80c1972d24fc"
+    source: IETF RFC 5794 Appendix A.3 official test vector
+    verified: true
+    notes: "RFC 5794 Appendix A.3 ARIA-256 官方测试向量，加解密双向校验通过。"

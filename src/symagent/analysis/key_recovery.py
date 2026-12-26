@@ -167,12 +167,12 @@ def plan_from_search(cipher: str, rounds: int, *, key_bits: int,
                      recovery_rounds: int = 1, objective: str = "weight",
                      timeout: float = 60.0, workers: int = 8,
                      target_pairs: int = 2) -> RecoveryPlan:
-    from .spn_ciphers import DIVISION_SPECS
+    from .spn_ciphers import ALL_SPN_SPECS
 
-    spec = DIVISION_SPECS.get(cipher.lower())
+    spec = ALL_SPN_SPECS.get(cipher.lower())
     if spec is None:
         raise ValueError(
-            f"key-recovery planner supports {sorted(DIVISION_SPECS)}, not {cipher!r}"
+            f"key-recovery planner supports {sorted(ALL_SPN_SPECS)}, not {cipher!r}"
         )
     result = spn_search(
         spec, rounds, objective=objective, timeout=timeout, workers=workers

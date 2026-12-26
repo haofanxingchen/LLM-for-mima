@@ -56,6 +56,116 @@ def build_lat(sbox: Sequence[int]) -> List[List[int]]:
     return lat
 
 
+def build_bct(sbox: Sequence[int]) -> List[List[int]]:
+    """Boomerang Connectivity Table (Cid et al., EUROCRYPT 2018).
+
+    ``BCT[a][b] = #{x : S^{-1}(S(x) ^ b) ^ S^{-1}(S(x ^ a) ^ b) == a}``.
+    """
+    n = len(sbox)
+    inv = [0] * n
+    for x, y in enumerate(sbox):
+        inv[y] = x
+    bct = [[0] * n for _ in range(n)]
+    for a in range(n):
+        for b in range(n):
+            count = 0
+            for x in range(n):
+                if (inv[sbox[x] ^ b] ^ inv[sbox[x ^ a] ^ b]) == a:
+                    count += 1
+            bct[a][b] = count
+    return bct
+
+
+def build_dlct(sbox: Sequence[int]) -> List[List[int]]:
+    """Differential-Linear Connectivity Table (Bar-On et al., EUROCRYPT 2019).
+
+    ``DLCT[a][b] = #{x : <b, S(x) ^ S(x ^ a)> == 0} - n/2``;
+    correlation is ``2 * DLCT[a][b] / n``.
+    """
+    n = len(sbox)
+    half = n // 2
+    dlct = [[0] * n for _ in range(n)]
+    for a in range(n):
+        for b in range(n):
+            zeros = 0
+            for x in range(n):
+                if (((sbox[x] ^ sbox[x ^ a]) & b).bit_count() & 1) == 0:
+                    zeros += 1
+            dlct[a][b] = zeros - half
+    return dlct
+
+
+def sbox_algebraic_degree(sbox: Sequence[int]) -> Dict[str, Any]:
+    """Compute coordinate and max algebraic degree via Mobius transform (ANF)."""
+    n = len(sbox)
+    bits = int(math.log2(n))
+    coord_degrees: List[int] = []
+    for bit in range(bits):
+        anf = [(sbox[x] >> bit) & 1 for x in range(n)]
+        for i in range(bits):
+            step = 1 << i
+            for mask in range(n):
+                if mask & step:
+                    anf[mask] ^= anf[mask ^ step]
+        deg = max((mask.bit_count() for mask, coeff in enumerate(anf) if coeff), default=0)
+        coord_degrees.append(deg)
+    return {
+        "max_degree": max(coord_degrees, default=0),
+        "min_coordinate_degree": min(coord_degrees, default=0),
+        "coordinate_degrees": coord_degrees,
+    }
+
+
+def sbox_profile(sbox: Sequence[int], include_tables: bool = False) -> Dict[str, Any]:
+    """Comprehensive cryptographic profile of a bijective S-box."""
+    n = len(sbox)
+    if not _is_power_of_two(n):
+        raise ValueError("S-box length must be a power of two")
+    if len(set(sbox)) != n:
+        raise ValueError("S-box must be a permutation")
+    bits = int(math.log2(n))
+    ddt = build_ddt(sbox)
+    du = max(ddt[a][b] for a in range(1, n) for b in range(n))
+    fixed_points = [x for x, y in enumerate(sbox) if x == y]
+    is_involution = all(sbox[sbox[x]] == x for x in range(n))
+    deg = sbox_algebraic_degree(sbox)
+    out: Dict[str, Any] = {
+        "bits": bits,
+        "size": n,
+        "differential_uniformity": du,
+        "max_diff_prob_log2": round(math.log2(du / n), 6),
+        "is_apn": du == 2,
+        "algebraic_degree": deg["max_degree"],
+        "min_coordinate_degree": deg["min_coordinate_degree"],
+        "coordinate_degrees": deg["coordinate_degrees"],
+        "fixed_points_count": len(fixed_points),
+        "fixed_points": fixed_points[:16],
+        "is_involution": is_involution,
+    }
+    if bits <= 6:
+        lat = build_lat(sbox)
+        max_lat = max(abs(lat[u][v]) for u in range(1, n) for v in range(1, n))
+        bct = build_bct(sbox)
+        bu = max(bct[a][b] for a in range(1, n) for b in range(1, n))
+        dlct = build_dlct(sbox)
+        dlct_max = max(abs(dlct[a][b]) for a in range(1, n) for b in range(1, n))
+        out.update({
+            "linearity": max_lat,
+            "max_linear_corr_log2": round(math.log2(max_lat / n), 6) if max_lat else None,
+            "nonlinearity": round((n - max_lat) / 2.0, 3),
+            "boomerang_uniformity": bu,
+            "max_bct_prob_log2": round(math.log2(bu / n), 6),
+            "dlct_max_abs": dlct_max,
+            "max_dlct_corr_log2": round(math.log2(2.0 * dlct_max / n), 6) if dlct_max else None,
+        })
+        if include_tables and bits <= 4:
+            out["ddt"] = ddt
+            out["lat"] = lat
+            out["bct"] = bct
+            out["dlct"] = dlct
+    return out
+
+
 def _gf2_inverse_rows(rows: Sequence[int], bits: int) -> Tuple[int, ...]:
     """Invert a GF(2) matrix whose row j is an input-bit mask for output j."""
     work = [(rows[j], 1 << j) for j in range(bits)]
@@ -141,6 +251,14 @@ class SpnSpec:
     @property
     def lat(self) -> List[List[int]]:
         return build_lat(self.sbox)
+
+    @property
+    def bct(self) -> List[List[int]]:
+        return build_bct(self.sbox)
+
+    @property
+    def dlct(self) -> List[List[int]]:
+        return build_dlct(self.sbox)
 
     @property
     def groups_resolved(self) -> Tuple[Tuple[int, ...], ...]:

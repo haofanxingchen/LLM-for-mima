@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block title %}{{ platform_name }} · 活记忆{% endblock %}
+{% block content %}
+<h1>有界共享活记忆（Living Memory）</h1>
+<p class="muted">
+  各层有硬 UTF-8 字节上限，接近上限时先归档再写入；<code>zero_import</code> 角色只读 PRIMITIVES，
+  <code>clean_room</code> 角色读 PRIMITIVES / GRAVEYARD / ASSUMPTIONS。
+  同步：<code>symagent living-memory --sync</code>。
+</p>
+
+<div class="table-wrap">
+  <table>
+    <thead><tr><th>层</th><th>文件</th><th>可见范围</th><th>已用/上限</th><th>剩余</th></tr></thead>
+    <tbody>
+    {% for row in status %}
+      <tr>
+        <td><strong>{{ row.name }}</strong></td>
+        <td><code>{{ row.file }}</code></td>
+        <td>{{ row.visibility }}</td>
+        <td>{{ row.bytes }} / {{ row.cap or '∞' }} B</td>
+        <td>{{ row.remaining if row.remaining is not none else '-' }}{% if row.near_cap %} ⚠️{% endif %}</td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+
+{% for name, text in files.items() %}
+<h2>{{ name }}</h2>
+<pre class="card" style="white-space:pre-wrap">{{ text }}</pre>
+{% endfor %}
+{% endblock %}

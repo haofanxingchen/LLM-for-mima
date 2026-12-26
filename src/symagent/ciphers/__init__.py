@@ -4,13 +4,19 @@ from typing import Optional
 
 from .aes import AesCipher
 from .alzette import AlzetteCipher
+from .aria import AriaCipher
 from .ascon import AsconAeadCipher, AsconHash
 from .base import BlockCipher
 from .belt import BeltCipher
+from .blake2s import Blake2sHash
+from .blake3 import Blake3Hash
 from .camellia import CamelliaCipher
+from .chacha20_poly1305 import ChaCha20Poly1305Cipher
 from .cham import ChamCipher
+from .chaskey import ChaskeyMac
 from .clefia import ClefiaCipher
 from .craft import CraftCipher
+from .deoxys_bc import DeoxysBcCipher
 from .des import DesCipher
 from .gift import GiftCipher
 from .gimli import GimliHash, GimliPermutation
@@ -21,13 +27,19 @@ from .hight import HightCipher
 from .lblock import LblockCipher
 from .lea import LeaCipher
 from .led import LedCipher
+from .lowmc import LowMcCipher
 from .midori import Midori64Cipher
 from .photon import PhotonCipher
 from .piccolo import PiccoloCipher
+from .poly1305 import Poly1305Mac
+from .poseidon2 import Poseidon2Permutation
 from .present import PresentCipher
 from .prince import PrinceCipher
+from .qarma64 import Qarma64Cipher
 from .rectangle import RectangleCipher
+from .serpent import SerpentCipher
 from .simon import SimonCipher, simon_from_variant
+from .siphash import SipHashCipher
 from .skinny import SkinnyCipher
 from .sm4 import Sm4Cipher
 from .sparx import SparxCipher
@@ -51,18 +63,23 @@ IMPLEMENTATIONS = {
     "sm4": Sm4Cipher,
     "aes": AesCipher,
     "alzette": AlzetteCipher,
+    "aria": AriaCipher,
     "belt": BeltCipher,
     "camellia": CamelliaCipher,
     "cham": ChamCipher,
     "clefia": ClefiaCipher,
     "craft": CraftCipher,
+    "deoxys-bc": DeoxysBcCipher,
     "des": DesCipher,
     "gift": GiftCipher,
     "hight": HightCipher,
     "lblock": LblockCipher,
     "lea": LeaCipher,
     "led": LedCipher,
+    "lowmc": LowMcCipher,
     "midori": Midori64Cipher,
+    "qarma64": Qarma64Cipher,
+    "serpent": SerpentCipher,
     "skinny": SkinnyCipher,
     "sparx": SparxCipher,
     "tea": TeaCipher,
@@ -87,6 +104,24 @@ def create_cipher(slug: str, key_hex: str, variant: Optional[str] = None,
     key = bytes.fromhex(key_hex)
     nonce = bytes.fromhex(nonce_hex or "")
 
+    if slug == "poly1305":
+        return Poly1305Mac(key, nonce, variant, counter=counter)
+    if slug == "chacha20-poly1305":
+        return ChaCha20Poly1305Cipher(key, nonce, variant, counter=counter)
+    if slug == "chaskey":
+        return ChaskeyMac(key, nonce, variant, counter=counter)
+    if slug == "blake2s":
+        return Blake2sHash(key, nonce, variant, counter=counter)
+    if slug == "qarma64":
+        return Qarma64Cipher(key, nonce or bytes(8), variant=variant)
+    if slug == "blake3":
+        return Blake3Hash(key, nonce, variant, counter=counter)
+    if slug == "siphash":
+        return SipHashCipher(key, nonce, variant, counter=counter)
+    if slug == "poseidon2":
+        return Poseidon2Permutation(key, nonce, variant, counter=counter)
+    if slug == "deoxys-bc":
+        return DeoxysBcCipher(key, nonce or b"", variant=variant)
     if slug == "ascon":
         if variant and "HASH" in variant.upper():
             return AsconHash(key, nonce, variant, counter=counter)
@@ -128,4 +163,4 @@ def create_cipher(slug: str, key_hex: str, variant: Optional[str] = None,
 
 def supported() -> list[str]:
     return sorted(set(IMPLEMENTATIONS) | HASH_SLUGS | set(STREAM_IMPLEMENTATIONS)
-                  | {"ascon", "grain-128aead"})
+                  | {"ascon", "grain-128aead", "blake3", "blake2s", "siphash", "poseidon2", "poly1305", "chacha20-poly1305", "chaskey"})

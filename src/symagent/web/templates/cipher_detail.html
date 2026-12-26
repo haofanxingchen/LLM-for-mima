@@ -2,8 +2,45 @@
 {% block title %}{{ cipher.name }} · 算法库{% endblock %}
 {% block content %}
 <p class="small muted"><a href="{{ url_for('ciphers') }}">算法库</a> / {{ cipher.name }}</p>
-<h1>{{ cipher.name }} <span class="badge {{ 'good' if cipher.verified else 'warn' }}">{{ 'verified' if cipher.verified else 'draft' }}</span></h1>
-<p>{{ cipher.description }}</p>
+<div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap">
+  <div>
+    <h1>{{ cipher.name }} <span class="badge {{ 'good' if cipher.verified else 'warn' }}">{{ 'verified' if cipher.verified else 'draft' }}</span></h1>
+    <p>{{ cipher.description }}</p>
+  </div>
+  <div style="display:flex;gap:8px;flex-wrap:wrap">
+    <a class="btn" href="{{ url_for('copilot_page', prompt='请全面分析 ' ~ cipher.name ~ ' 的密码学性质、可执行实验与最新文献', autorun=1) }}">✨ 用副驾分析 {{ cipher.name }}</a>
+    <button type="button" class="btn-secondary" id="live-kat-btn" data-slug="{{ cipher.slug }}">✅ 现场校验测试向量</button>
+    <button type="button" class="btn-secondary" onclick="window.symagentOpenTerminal('semantic-search &quot;{{ cipher.name }}&quot;')">⌨️ 命令行检索</button>
+  </div>
+</div>
+<div id="live-kat-banner" class="flash" style="display:none;margin-bottom:14px"></div>
+<script>
+(function () {
+  const btn = document.getElementById('live-kat-btn');
+  const banner = document.getElementById('live-kat-banner');
+  btn.addEventListener('click', async () => {
+    btn.disabled = true;
+    banner.style.display = 'block';
+    banner.className = 'flash';
+    banner.textContent = '正在实时运行参考实现并校验全部官方测试向量…';
+    try {
+      const resp = await fetch('/api/workbench/run', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ action: 'verify_cipher', params: { cipher: btn.getAttribute('data-slug') } }),
+      });
+      const data = await resp.json();
+      banner.className = 'flash ' + (data.ok ? 'good' : 'warn');
+      banner.textContent = (data.ok ? '✅ ' : '⚠️ ') + (data.summary || data.error || '完成') + `（耗时 ${data.elapsed_seconds || 0}s）`;
+    } catch (e) {
+      banner.className = 'flash warn';
+      banner.textContent = '校验失败：' + e;
+    } finally {
+      btn.disabled = false;
+    }
+  });
+})();
+</script>
 
 <div class="grid cols-4">
   <div class="card stat"><div class="value">{{ cipher.structure or '-' }}</div><div class="label">整体结构</div></div>

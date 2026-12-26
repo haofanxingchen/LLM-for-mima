@@ -3,69 +3,49 @@ from __future__ import annotations
 import json
 import sqlite3
 import time
-from pathlib import Path
 from typing import Any, Dict, List, Optional
 
-from .. import checkpoints, live_memory, roles, usage
-from ..config import WORKSPACE_DIR, load_config
+from .. import living_memory, roles, usage
+from .. import skills as skills_lib
+from ..config import load_config
 from ..db import jdump
 from ..research import pipeline
 from . import sessions
 from .llm import LLMClient, LLMError
 from .tools import TOOL_SCHEMAS, ToolContext, execute_tool
 
-SYSTEM_PROMPT = """你是 SymAgent 的科研规划与执行智能体，服务对象是“对称密码分析与设计”方向的毕业设计平台。
+# Read-only tools are prone to A->B->A->B oscillation when a model is stuck.
+READ_ONLY_TOOLS = {
+    "search_kb", "get_cipher", "get_method_card", "list_method_cards", "get_capabilities",
+    "get_research_context", "get_knowledge_graph", "get_research_memory", "list_experiments",
+    "get_experiment", "list_plans", "get_plan", "list_evidence", "list_hypotheses",
+    "read_file", "living_memory_read", "library_search", "library_read", "library_cards",
+    "list_compute_jobs", "get_compute_job", "frontier_scan", "get_gpu", "analyze_sbox",
+    "estimate_attack_cost", "search_skills", "list_paper_reproductions", "semantic_kb_search",
+}
 
-你的工作方式类似 Codex / OpenCode：
-1. 先调用 get_research_context 获取目标算法/方法的“知识包”，确认结构、已验证基准、平台能力、缺口和历史教训；必要时用 get_method_card 读取方法卡的适用条件/复杂度/陷阱，并用 get_knowledge_graph 追溯出处。
-2. 把研究任务拆成可验证的小步骤：选择攻击类型 -> 选择建模方法 -> 运行求解器 -> 独立复核 -> 写入实验库 -> 与基准比较。
-3. 任何“新结果”都必须经过独立复核，并明确区分：差分特征/区分器轮数 vs hull 下界 vs 完整密钥恢复攻击。
-4. 不得编造论文、复杂度或实验数据。知识库没有的记录要标注“待补录/待核验”。
-5. 优先使用 run_experiment 这样的可复现工具；只有在需要新模型时才写 Python 原型。下结论前调用 check_claim_contract，确认证据覆盖与声明边界。
-6. 先读 get_research_memory，避免重复历史上超时/失败/已覆盖的配置。
-7. 结束时调用 finish，给出：做了什么、证据是什么、契约检查结果、下一步建议。
+SYSTEM_PROMPT = """你是 SymAgent 的自主科研规划与执行智能体，服务对象是对称密码分析与设计研究用户。
 
-当前平台已实现：
-- PRESENT：差分 SAT/CP-SAT/MILP、线性 CP-SAT、差分 trail 聚类下界；
-- GIFT-64：参考实现、差分/线性 CP-SAT、差分/线性聚类估计；
-- SIMON：active-AND 差分特征 CP-SAT（结构复核，不是密钥恢复）；
-- SM4：8-bit DDT + 32-bit 线性层的差分特征 CP-SAT；
-- SPECK：精确模加差分概率 + beam search；
-- 参考实现：AES/DES/SM4/SPECK/SIMON/PRESENT/GIFT-64/TEA/XTEA/Hash/XOF；
-- GPU：GIFT-64 位切片差分采样；
-- 文献：ePrint/OpenAlex/Crossref/arXiv/GitHub 官方源更新；
-- 自主循环：symagent loop --hybrid。
+核心交互原则（用户友好 + 高度自主）：
+- 用户只需用自然语言提出目标（例如“帮我分析 SPECK32 并导出 SAT/SMT 模型”“对比 PRESENT 和 GIFT 的 S 盒”“分析 Deoxys-BC-256 相关调柄密钥”），你应当**主动拆解计划、直接调用工具完成实验与独立复核、输出清晰直观的中文结论与下一步建议**，不要把繁琐的参数或步骤拆解推回给用户。
+- 优先使用 `semantic_kb_search`（跨语种混合语义+FTS5 检索）与 `get_research_context` 快速定位目标算法、标准、文献、方法卡与历史教训。
+- 任何新结果或分析结论必须经过独立复核，并严格区分：缩减轮特征/区分器 vs hull 下界 vs 完整密钥恢复；绝不编造论文、复杂度或实验数据。
+- 下结论前视需要调用 `check_claim_contract`；结束时调用 `finish`，输出结构化中文报告（核心结论、实测数据、边界说明、推荐下一步）。
 
-可用工具（按需组合）：
-- get_research_context：预算受限的知识包（算法/基准/缺口/实验/记忆/文献/标准/契约）；
-- get_knowledge_graph：知识图谱邻域与出处链；
-- get_research_memory：历史结果/教训/决策；
-- search_kb / get_cipher / get_method_card / list_method_cards / get_capabilities / list_experiments / get_experiment；
-- frontier_scan：查 2025+ 最新方向；
-- list_hypotheses / propose_hypothesis / propose_task；
-- run_hull：PRESENT/GIFT/SIMON/SM4 聚类下界；
-- sample_diff / get_gpu：GPU 采样；
-- run_python / write_file / read_file：在工作区写原型并执行；
-- run_experiment：跑可复现实验并落库；
-- evaluate_distinguisher：用新鲜密钥/样本统计复核差分或线性区分器，区分 confirmed / candidate / inconclusive；
-- create_plan / list_plans / get_plan / run_plan：把想法变成结构化计划并执行；
-- start_campaign / run_campaign：让 LLM 研究主任读 KB 生成多步 campaign，并按结果反思下一步；
-- scaffold_plan：为 needs_model 计划生成 workspace 模型骨架；
-- fill_plan：让 DeepSeek 自动填写 model.py，并可用 JSON 合同执行/修复；
-- workspace_script 计划：LLM 写 model.py，平台执行并要求 JSON 合同 `{ok, result, verification}`；
-- check_claim_contract：检查实验证据是否支撑声明；
-- extract_kb_record：从论文摘要提出未核验的攻击记录候选；
-- start_game / game_query / game_submit / game_submit_key：GIFT/PRESENT/SPECK 安全游戏（differential/TKR/IND-CPA）；
-- list_evidence / verify_evidence：查看和校验实验/计划的可复现证据。
+当前平台已实现（全量最新能力）：
+- **55/55 算法档案与参考实现**、**149/149 官方/参考测试向量全部通过**，覆盖 7 个全套 SPN（PRESENT/GIFT/RECTANGLE/SKINNY/LED/MIDORI/PRINCE）、AES、ARIA、Deoxys-BC、QARMA-64、Serpent、LowMC、ARX（SPECK/SIMON/LEA/CHAM/SPARX/Alzette/BLAKE2s/BLAKE3/SipHash/Chaskey/ChaCha20/Salsa20）、AEAD（Ascon/Grain-128AEAD/ChaCha20-Poly1305）、流密码（Trivium/Grain/ZUC）、Hash/海绵（MD5/SHA-1/SHA-256/SHA-512/SHA-3/SM3/PHOTON/Gimli/Xoodoo）、算术化友好置换（Poseidon2）与一次性多项式 MAC（Poly1305）；
+- **40 张可执行方法卡（0 reference-only）**、**433 篇零重复核验文献**、**58 项标准规范**、**200 条攻击基准**、**60 个开源工具模板**、**219 份技能包**与 **80 篇可一键运行并独立复核的论文复现**；
+- **76 个 Agent 工具与 21 个高级原语**（`run_advanced_primitive`）：包含 CLAASP 级统一 `CipherDAG`（差分/精确线性 Wallen 自动机/Autoguess/雪崩 SAC+BIC）、多格式形式化模型导出（DIMACS CNF+PySAT / SMT-LIB2+Z3 / CPLEX LP / MiniZinc）、sboxU 级 S 盒 CCZ 不变量与 4-bit 仿射等价求解、AlphaEvolve 进化区分器发现、AutoDiVer 多密钥可达性验证、5 项盲测发现基准（`blind_benchmark`）、不可能回旋镖、Super-Sbox 回弹、LFSR 快速相关置信传播、Splice-and-Cut MITM 原像、仿射不变子空间检测、海绵碰撞/零和与量子资源估算。
 
-工作原则：
-- 先用 get_research_context + get_research_memory，再决定方向；
-- 优先做有 direct pilot 或可快速建模的 bounded 实验；
-- 任何新结果必须独立复核；proxy 只能写成 proxy；
-- `feasible` 不能写成 `optimal`；
-- 不声称“首次/新颖”，除非逐条查过全文；
-- 下结论前跑 check_claim_contract，契约 fail 时只能写“未通过/需补证据”；
-- 结束时调用 finish。
+常用高价值工具速查：
+- `semantic_kb_search` / `get_research_context` / `search_skills` / `load_skill`：跨语种语义检索、上下文包与 219 份技能指南；
+- `analyze_cipher_dag` / `run_advanced_primitive(export_formal_models)`：统一 CipherDAG 差分+线性+统计分析与 4 格式求解器模型导出；
+- `run_advanced_primitive(sbox_invariants_and_equiv)` / `analyze_sbox`：sboxU 级 S 盒审计与 4-bit 仿射等价证明；
+- `run_advanced_primitive(evolve_distinguisher)` / `evaluate_distinguisher`：进化差分-线性发现与新鲜密钥独立验证；
+- `run_advanced_primitive(trail_realizability)` / `run_advanced_primitive(blind_benchmark)`：多密钥可达性检验与 5 项盲测基准；
+- `run_advanced_primitive(frontier_cipher_analysis)`：BLAKE3 / SipHash / Deoxys-BC / Poseidon2 / Poly1305 / QARMA-64 / Serpent / LowMC 专属分析；
+- `list_paper_reproductions` / `reproduce_paper`：一键运行 80 篇已注册论文复现实验；
+- `run_experiment` / `run_hull` / `search_boomerang` / `search_differential_linear` / `search_division_property` / `check_impossible_differential` / `plan_key_recovery` / `solve_guess_and_determine` / `start_campaign` / `check_claim_contract` / `finish`。
 """
 
 
@@ -94,70 +74,67 @@ def run_agent(conn: sqlite3.Connection, goal: str, max_tool_rounds: int = 12,
               initial_message: Optional[str] = None,
               tools: Optional[List[Dict[str, Any]]] = None,
               session_id: Optional[int] = None,
-              role: str = "researcher", isolation_mode: Optional[str] = None,
-              worker_name: Optional[str] = None,
-              workspace: Optional[str] = None,
-              inject_live_memory: bool = True) -> Dict[str, Any]:
+              role: Optional[str] = None,
+              isolation: Optional[str] = None,
+              skills: Optional[List[str]] = None,
+              team_run_id: Optional[int] = None,
+              deadline: Optional[float] = None,
+              max_concurrent_jobs: int = 2,
+              living_memory_enabled: bool = True) -> Dict[str, Any]:
     cfg = load_config()
     llm_cfg = cfg["llm"]
     client = LLMClient(
         base_url=llm_cfg.get("base_url", ""),
         api_key=llm_cfg.get("api_key", ""),
         model=llm_cfg.get("model", ""),
-        timeout=int(llm_cfg.get("timeout", 120)),
-        max_retries=int(llm_cfg.get("max_retries", 3)),
-        backoff_base=float(llm_cfg.get("backoff_base", 1.0)),
+        timeout=int(llm_cfg.get("timeout", 120) or 120),
     )
-    existing: Optional[Dict[str, Any]] = None
+    role_cfg = roles.get_role(role) if role else None
+    isolation = (isolation or (role_cfg["isolation"] if role_cfg else "standard")).lower()
+    allowed = roles.allowed_tools(role) if role else None
+
+    memory_block = ""
+    if living_memory_enabled and isolation in living_memory.VISIBILITY:
+        memory_block = living_memory.injection_text(isolation=isolation)
+    if system_prompt is not None:
+        sys_prompt = system_prompt
+    elif role:
+        sys_prompt = roles.system_prompt(role, extra_skills=skills, memory_block=memory_block)
+    else:
+        parts = [SYSTEM_PROMPT]
+        skill_block = skills_lib.prompt_block(None, extra=skills)
+        if skill_block:
+            parts.append(skill_block)
+        if memory_block:
+            parts.append("## 共享活记忆（有界，按隔离模式过滤）\n" + memory_block)
+        sys_prompt = "\n\n".join(parts)
+
+    base_schemas = TOOL_SCHEMAS if tools is None else tools
+    if allowed is not None:
+        tool_schemas = [
+            item for item in base_schemas
+            if item.get("function", {}).get("name") in allowed
+            or item.get("function", {}).get("name") in ("finish", "load_skill")
+        ]
+    else:
+        tool_schemas = base_schemas
+
+    started = time.monotonic()
+    budget_deadline = (started + float(max_seconds)) if max_seconds and max_seconds > 0 else None
+    hard_deadline = min(x for x in (budget_deadline, deadline) if x is not None) if (
+        budget_deadline is not None or deadline is not None
+    ) else None
+    ctx = ToolContext(
+        conn=conn, role=role, isolation=isolation, deadline=hard_deadline,
+        session_id=session_id, max_concurrent_jobs=max_concurrent_jobs,
+    )
+
     if session_id is not None:
         existing = sessions.get(conn, session_id)
         if not existing:
             raise ValueError(f"agent session not found: {session_id}")
-        role = role if role != "researcher" else str(existing.get("role") or "researcher")
-        isolation_mode = isolation_mode or str(existing.get("isolation_mode") or "standard")
-        worker_name = worker_name or existing.get("worker_name")
-        workspace = workspace or existing.get("workspace")
-    policy = roles.role_policy(role, isolation_mode)
-    role = policy["role"]
-    iso = policy["isolation_mode"]
-    ws = Path(workspace).resolve() if workspace else WORKSPACE_DIR
-    ws.mkdir(parents=True, exist_ok=True)
-    ctx = ToolContext(conn=conn, workspace=ws, role=role, isolation_mode=iso,
-                      worker_name=worker_name, session_id=session_id)
-    tool_schemas = TOOL_SCHEMAS if tools is None else tools
-    tool_schemas = roles.filter_tool_schemas(tool_schemas, role, iso)
-    effective_system = system_prompt or SYSTEM_PROMPT
-    prev_memory_hashes = None
-    if existing is not None:
-        raw_hashes = existing.get("memory_hashes")
-        if raw_hashes:
-            try:
-                import json as _json
-                prev_memory_hashes = _json.loads(raw_hashes)
-            except Exception:
-                prev_memory_hashes = None
-    if inject_live_memory:
-        live_memory.init_memory(ws)
-        memory_pack = live_memory.memory_injection(
-            ws, isolation_mode=iso, prev_hashes=prev_memory_hashes,
-        )
-        if memory_pack.get("content"):
-            effective_system += "\n\n" + memory_pack["content"]
-    try:
-        from .. import skills as skills_lib
-        available_skills = skills_lib.list_skills(role=role)
-        if available_skills:
-            lines = ["", "## Procedural skills available via `load_skill`"]
-            for item in available_skills:
-                lines.append(f"- `{item['name']}`: {item['description']}")
-            effective_system += "\n".join(lines) + "\n"
-    except Exception:
-        pass
-    effective_system += roles.prompt_suffix(role, iso, worker_name)
-
-    if existing is not None:
         messages: List[Dict[str, Any]] = existing.get("messages") or [
-            {"role": "system", "content": effective_system},
+            {"role": "system", "content": sys_prompt},
         ]
         messages.append({"role": "user", "content": goal})
         base_tokens = int(existing.get("tokens") or 0)
@@ -165,27 +142,17 @@ def run_agent(conn: sqlite3.Connection, goal: str, max_tool_rounds: int = 12,
         sessions.save(conn, int(session_id), messages, base_tokens, base_tools, "running")
     else:
         messages = [
-            {"role": "system", "content": effective_system},
+            {"role": "system", "content": sys_prompt},
             {"role": "user", "content": initial_message or goal},
         ]
         session_id = sessions.create(
             conn, goal, provider=llm_cfg.get("provider"), model=llm_cfg.get("model"),
-            role=role, isolation_mode=iso, worker_name=worker_name, workspace=str(ws),
+            role=role, team_run_id=team_run_id, isolation=isolation,
         )
-        ctx.session_id = int(session_id)
         base_tokens = 0
         base_tools = 0
         sessions.save(conn, session_id, messages, 0, 0, "running")
-    if inject_live_memory:
-        try:
-            import json as _json
-            conn.execute(
-                "UPDATE agent_sessions SET memory_hashes=? WHERE id=?",
-                (_json.dumps(memory_pack.get("hashes") or {}, ensure_ascii=False), int(session_id)),
-            )
-            conn.commit()
-        except Exception:
-            pass
+    ctx.session_id = int(session_id)
 
     def persist(status: str = "running", summary: Optional[str] = None,
                 finish: bool = False) -> None:
@@ -193,23 +160,27 @@ def run_agent(conn: sqlite3.Connection, goal: str, max_tool_rounds: int = 12,
             conn, int(session_id), messages, base_tokens + tokens_used,
             base_tools + tool_calls_used, status, summary, finish,
         )
-        if status in ("completed", "budget_exceeded", "llm_error", "max_rounds"):
-            try:
-                checkpoints.save_checkpoint(conn, int(session_id), kind="auto", status=status)
-            except Exception:
-                pass
 
-    _log(conn, "agent", f"收到研究目标：{goal}")
-    started = time.monotonic()
+    _log(conn, "agent", f"收到研究目标：{goal}"
+         + (f"（角色={role}，隔离={isolation}）" if role else ""))
     tokens_used = 0
     tool_calls_used = 0
+    recent_sigs: List[str] = []
 
     for step in range(max_tool_rounds):
-        if max_seconds > 0 and time.monotonic() - started >= max_seconds:
+        now = time.monotonic()
+        if budget_deadline is not None and now >= budget_deadline:
             summary = f"预算停止：达到 {max_seconds}s 时间上限"
             _log(conn, "agent", summary)
             persist("budget_exceeded", summary, True)
             return {"status": "budget_exceeded", "summary": summary,
+                    "tokens_used": tokens_used, "messages": messages,
+                    "session_id": session_id}
+        if deadline is not None and now >= deadline:
+            summary = "墙钟截止：团队/会话 wall-clock deadline 已到"
+            _log(conn, "agent", summary)
+            persist("deadline_exceeded", summary, True)
+            return {"status": "deadline_exceeded", "summary": summary,
                     "tokens_used": tokens_used, "messages": messages,
                     "session_id": session_id}
         if max_tokens > 0 and tokens_used >= max_tokens:
@@ -251,10 +222,25 @@ def run_agent(conn: sqlite3.Connection, goal: str, max_tool_rounds: int = 12,
             except json.JSONDecodeError:
                 args = {}
             _log(conn, "tool_call", f"{name}({raw_args})")
-            try:
-                result = execute_tool(name, args, ctx)
-            except Exception as exc:
-                result = {"ok": False, "result": {"error": f"{type(exc).__name__}: {exc}"}}
+            sig = name + "|" + json.dumps(args, ensure_ascii=False, sort_keys=True)[:500]
+            guard_reason = None
+            if name != "finish":
+                if len(recent_sigs) >= 2 and recent_sigs[-1] == sig and recent_sigs[-2] == sig:
+                    guard_reason = f"连续第 3 次相同调用 {name} 已拦截（loop_guard）；请改用已有结果、换参数或 finish 总结。"
+                elif (len(recent_sigs) >= 4 and recent_sigs[-1] == recent_sigs[-3]
+                      and recent_sigs[-2] == recent_sigs[-4] and name in READ_ONLY_TOOLS
+                      and recent_sigs[-1].split("|", 1)[0] in READ_ONLY_TOOLS):
+                    guard_reason = f"只读工具 2-周期振荡已拦截（{name} ↔ {recent_sigs[-2].split('|', 1)[0]}，loop_guard）；请基于已读信息行动或 finish。"
+            if guard_reason:
+                result = {"ok": False, "result": guard_reason}
+                _log(conn, "agent_loop_guard", guard_reason, {"tool": name, "args": args})
+            else:
+                try:
+                    result = execute_tool(name, args, ctx)
+                except Exception as exc:  # tool errors must not kill the session
+                    result = {"ok": False, "result": f"tool {name} raised {type(exc).__name__}: {exc}"}
+                recent_sigs.append(sig)
+                recent_sigs = recent_sigs[-8:]
             tool_calls_used += 1
             payload = json.dumps(result, ensure_ascii=False)
             _log(conn, "tool_result", f"{name} -> {payload[:1500]}")

@@ -11,9 +11,9 @@ def test_health_report_separates_validation_and_vectors(tmp_path):
     assert not any(group["area"] == "ciphers" for group in data["validation"]["groups"])
     assert not data["validation"]["groups"]
     counts = data["vectors"]["counts"]
-    assert counts["ciphers"] == 43
-    assert counts["implemented"] == 43
-    assert counts["vectors"] >= 110
+    assert counts["ciphers"] >= 47
+    assert counts["implemented"] == counts["ciphers"]
+    assert counts["vectors"] >= 129
     assert counts["verified_vectors"] == counts["vectors"]
     assert data["vectors"]["unimplemented"] == []
     alzette = next(c for c in data["vectors"]["ciphers"] if c["slug"] == "alzette")

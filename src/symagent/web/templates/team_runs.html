@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+{% block title %}{{ platform_name }} · 多角色团队{% endblock %}
+{% block content %}
+<h1>多角色研究团队（Team）</h1>
+<p class="muted">
+  命令行：<code>symagent team --goal "..." --roles scout,theorist,experimenter,verifier,steward</code>；
+  失败/预算截断会保存检查点，<code>symagent team-resume &lt;id&gt;</code> 继续。角色工具边界与隔离模式见下方。
+</p>
+
+<h2>团队运行</h2>
+<div class="table-wrap">
+  <table>
+    <thead><tr><th>#</th><th>状态</th><th>slug</th><th>角色序列</th><th>目标</th><th>创建</th></tr></thead>
+    <tbody>
+    {% for row in runs %}
+      <tr>
+        <td><a href="{{ url_for('team_detail', run_id=row.id) }}">{{ row.id }}</a></td>
+        <td><span class="badge {{ 'good' if row.status == 'completed' else 'warn' }}">{{ row.status }}</span></td>
+        <td><code>{{ row.slug }}</code></td>
+        <td>{{ row.roles | join(' → ') }}</td>
+        <td>{{ row.goal[:80] }}</td>
+        <td>{{ row.created_at }}</td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% if not runs %}<div class="card"><p>还没有团队运行记录。</p></div>{% endif %}
+
+<h2>角色与隔离边界</h2>
+<div class="table-wrap">
+  <table>
+    <thead><tr><th>角色</th><th>说明</th><th>隔离模式</th><th>技能</th><th>工具数</th></tr></thead>
+    <tbody>
+    {% for role in roles %}
+      <tr>
+        <td><strong>{{ role.name }}</strong> {{ role.title }}</td>
+        <td>{{ role.description }}</td>
+        <td>{{ role.isolation }}</td>
+        <td>{{ role.skills | join(', ') }}</td>
+        <td>{{ '全部' if role.tools == ['*'] else role.tools | length }}</td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+
+<h2>技能包（kb/skills）</h2>
+<ul>
+{% for skill in skills %}
+  <li><strong>{{ skill.name }}</strong>（{{ skill.roles | join(', ') }}）— {{ skill.description }}</li>
+{% endfor %}
+</ul>
+{% endblock %}

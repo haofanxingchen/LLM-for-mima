@@ -1,20 +1,37 @@
 {% extends "base.html" %}
 {% block title %}算法库 · {{ platform_name }}{% endblock %}
 {% block content %}
-<h1>算法与组件参数库</h1>
-<p>每个算法档案包含：分组/密钥长度、总轮数、结构、轮函数与密钥编排、S 盒/线性层、测试向量与已知攻击基准。</p>
+<div style="display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap">
+  <div>
+    <h1>算法与组件参数库（{{ ciphers|length }}）</h1>
+    <p style="margin-bottom:0">覆盖分组密码、流密码、哈希、置换、MAC 与 AEAD；每个档案均附官方测试向量（KAT）与可执行分析引擎。</p>
+  </div>
+  <a class="btn" href="{{ url_for('workbench_page') }}">🎛️ 打开可视化分析工作台</a>
+</div>
+
+<div class="toolbar" style="margin-top:14px">
+  <input id="cipher-search" type="text" placeholder="即时搜索算法名 / 结构 / 标准（如 ARIA、AEAD、ARX、SPN）…" style="min-width:300px;flex:1">
+  <span class="small muted" id="cipher-count">显示 {{ ciphers|length }} / {{ ciphers|length }} 个算法</span>
+</div>
+
+<div class="pill-bar" id="family-pills">
+  <button type="button" class="pill-filter active" data-fam="">全部</button>
+  {% for fam in ['block', 'hash', 'stream', 'mac', 'aead', 'permutation', 'component'] %}
+    <button type="button" class="pill-filter" data-fam="{{ fam }}">{{ fam }}</button>
+  {% endfor %}
+</div>
 
 <div class="table-wrap">
-  <table>
+  <table id="cipher-table">
     <thead>
-      <tr><th>算法</th><th>结构</th><th>类型</th><th>分组</th><th>密钥</th><th>轮数</th><th>年份</th><th>状态</th></tr>
+      <tr><th>算法</th><th>结构</th><th>类型</th><th>分组</th><th>密钥</th><th>轮数</th><th>年份</th><th>状态</th><th>快捷操作</th></tr>
     </thead>
     <tbody>
     {% for c in ciphers %}
-      <tr>
+      <tr data-fam="{{ c.family or '' }}" data-hay="{{ (c.name ~ ' ' ~ c.slug ~ ' ' ~ (c.structure or '') ~ ' ' ~ (c.family or ''))|lower }}">
         <td><a href="{{ url_for('cipher_detail', slug=c.slug) }}"><strong>{{ c.name }}</strong></a><br><span class="small muted">{{ c.slug }}</span></td>
-        <td>{{ c.structure or '-' }}</td>
-        <td>{{ c.family or '-' }}</td>
+        <td class="small">{{ c.structure or '-' }}</td>
+        <td><span class="badge info">{{ c.family or '-' }}</span></td>
         <td>{{ c.block_bits or '-' }}</td>
         <td>{{ c.key_bits or '-' }}</td>
         <td>{{ c.rounds or '-' }}</td>
@@ -22,9 +39,44 @@
         <td>
           {% if c.verified %}<span class="badge good">verified</span>{% else %}<span class="badge warn">draft</span>{% endif %}
         </td>
+        <td style="white-space:nowrap">
+          <a class="btn-secondary small" style="padding:3px 9px;font-size:0.78rem" href="{{ url_for('copilot_page', prompt='分析 ' ~ c.name ~ ' 的安全性、相关文献与可执行实验', autorun=1) }}">✨ 副驾分析</a>
+        </td>
       </tr>
     {% endfor %}
     </tbody>
   </table>
 </div>
+
+<script>
+(function () {
+  const input = document.getElementById('cipher-search');
+  const countEl = document.getElementById('cipher-count');
+  const rows = Array.from(document.querySelectorAll('#cipher-table tbody tr'));
+  let activeFam = '';
+
+  function apply() {
+    const q = (input.value || '').trim().toLowerCase();
+    let shown = 0;
+    rows.forEach((tr) => {
+      const okFam = !activeFam || tr.getAttribute('data-fam') === activeFam;
+      const okQ = !q || (tr.getAttribute('data-hay') || '').includes(q);
+      const vis = okFam && okQ;
+      tr.style.display = vis ? '' : 'none';
+      if (vis) shown++;
+    });
+    countEl.textContent = `显示 ${shown} / ${rows.length} 个算法`;
+  }
+
+  input.addEventListener('input', apply);
+  document.querySelectorAll('#family-pills .pill-filter').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('#family-pills .pill-filter').forEach((b) => b.classList.remove('active'));
+      btn.classList.add('active');
+      activeFam = btn.getAttribute('data-fam') || '';
+      apply();
+    });
+  });
+})();
+</script>
 {% endblock %}

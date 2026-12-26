@@ -11,36 +11,6 @@ from __future__ import annotations
 from Crypto.Cipher import ChaCha20, Salsa20
 
 
-MASK32 = 0xFFFFFFFF
-
-
-def _rol32(value: int, n: int) -> int:
-    n %= 32
-    return ((value << n) | (value >> (32 - n))) & MASK32
-
-
-def chacha20_quarter_round(a: int, b: int, c: int, d: int) -> tuple[int, int, int, int]:
-    """RFC 8439 ChaCha20 quarter-round (works with bit-expression words too)."""
-    a = (a + b) & MASK32
-    d = _rol32(d ^ a, 16)
-    c = (c + d) & MASK32
-    b = _rol32(b ^ c, 12)
-    a = (a + b) & MASK32
-    d = _rol32(d ^ a, 8)
-    c = (c + d) & MASK32
-    b = _rol32(b ^ c, 7)
-    return a, b, c, d
-
-
-def salsa20_quarter_round(a: int, b: int, c: int, d: int) -> tuple[int, int, int, int]:
-    """Salsa20 quarter-round."""
-    b ^= _rol32((a + d) & MASK32, 7)
-    c ^= _rol32((b + a) & MASK32, 9)
-    d ^= _rol32((c + b) & MASK32, 13)
-    a ^= _rol32((d + c) & MASK32, 18)
-    return a & MASK32, b & MASK32, c & MASK32, d & MASK32
-
-
 class StreamCipher:
     key_sizes: tuple[int, ...] = ()
     nonce_sizes: tuple[int, ...] = ()

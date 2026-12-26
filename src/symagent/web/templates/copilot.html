@@ -1,0 +1,258 @@
+{% extends "base.html" %}
+{% block title %}{{ platform_name }} · ✨ 智能密码分析副驾{% endblock %}
+{% block content %}
+<section class="hero">
+  <h1>✨ 智能密码分析副驾（Autonomous Copilot）</h1>
+  <p>
+    只需用自然语言说出你的研究目标，SymAgent 会<strong>自动理解意图 → 检索知识库 → 规划多步实验 → 调用真实求解器/分析引擎 → 输出可复核证据报告</strong>，完全无需手动编写脚本或手工拆解步骤。
+  </p>
+  <div class="toolbar" style="margin-top:12px;margin-bottom:0">
+    {% if llm_status.configured %}
+      <span class="badge good">🤖 LLM 在线就绪：{{ llm_status.model }}</span>
+    {% else %}
+      <span class="badge info">⚡ 本地自主引擎就绪（无需 API Key，离线秒级执行）</span>
+    {% endif %}
+    <span class="badge">{{ counts.ciphers }} 算法 · {{ counts.verified_vectors }} KAT</span>
+    <span class="badge">{{ counts.papers }} 文献 · {{ counts.repro_total }} 论文复现</span>
+    <span class="badge">{{ counts.method_cards }} 方法卡 · {{ counts.tools_total }} 工具</span>
+  </div>
+</section>
+
+<section class="copilot-box">
+  <div class="copilot-input-row">
+    <textarea id="copilot-prompt" placeholder="直接告诉我你想做什么，例如：&#10;• 帮我全面分析 SPECK32 的差分、线性与进化区分器，并导出 SAT CNF 和 SMT-LIB2 模型&#10;• 对比 PRESENT 和 GIFT 的 S 盒分支数、回旋镖均匀度与仿射等价性&#10;• 分析 Deoxys-BC-256 4 轮 RTK 活跃 S 盒并检索相关论文">{{ initial_prompt or '' }}</textarea>
+  </div>
+  <div class="copilot-controls">
+    <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">
+      <label class="small muted" for="copilot-mode">执行模式：</label>
+      <select id="copilot-mode">
+        <option value="auto" selected>智能自动（优先 LLM，未配置自动用本地自主引擎）</option>
+        <option value="local">本地极速自主引擎（完全离线、零等待）</option>
+        <option value="llm">强制 LLM ReAct 智能体（需配置 API Key）</option>
+      </select>
+    </div>
+    <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">
+      <button type="button" class="btn-secondary" id="btn-plan">🗺️ 预览自主规划</button>
+      <button type="button" id="btn-run">🚀 一键自主执行</button>
+    </div>
+  </div>
+  <div id="copilot-loading" class="small muted" style="display:none;margin-top:12px">
+    <span class="spinner"></span><span id="loading-text">正在理解需求、规划步骤并执行求解器验证，请稍候…</span>
+  </div>
+  <div id="copilot-error" class="flash warn" style="display:none;margin-top:12px"></div>
+</section>
+
+<h2>⚡ 一键体验典型研究任务</h2>
+<div class="grid cols-3">
+  {% for m in quick_missions %}
+    <button type="button" class="mission-card" data-prompt="{{ m.prompt }}">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;width:100%">
+        <span class="m-title">{{ m.title }}</span>
+        <span class="badge info">{{ m.tag }}</span>
+      </div>
+      <div class="m-prompt">{{ m.prompt }}</div>
+    </button>
+  {% endfor %}
+</div>
+
+<section id="copilot-result" style="display:none;margin-top:26px">
+  <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px">
+    <h2 style="margin:0">🔬 自主规划与实测结果</h2>
+    <div id="result-badges" style="display:flex;gap:8px;flex-wrap:wrap"></div>
+  </div>
+
+  <div id="result-report" class="report-box"></div>
+
+  <h3>🧭 执行轨迹与可复核证据链</h3>
+  <div id="result-steps" class="step-timeline"></div>
+
+  <div id="result-followups-wrap" style="display:none;margin-top:18px">
+    <h3>🚀 推荐下一步（点击立即继续探索）</h3>
+    <div id="result-followups" class="followup-bar"></div>
+  </div>
+</section>
+
+<h2>🕒 最近自主执行记录</h2>
+{% if history %}
+<div class="table-wrap">
+  <table>
+    <thead><tr><th>#</th><th>需求描述</th><th>执行引擎</th><th>算法</th><th>步骤</th><th>耗时</th><th>操作</th></tr></thead>
+    <tbody>
+    {% for r in history %}
+      <tr>
+        <td>{{ r.id }}</td>
+        <td>{{ r.prompt }}</td>
+        <td><span class="badge info">{{ r.engine_used }}</span></td>
+        <td class="small">{{ (r.ciphers or [])|join(', ') or '通用' }}</td>
+        <td><span class="badge {{ 'good' if r.status == 'completed' else 'warn' }}">{{ r.status }} ({{ (r.steps or [])|length }})</span></td>
+        <td class="small muted">{{ r.elapsed_seconds }}s</td>
+        <td><button type="button" class="btn-secondary small replay-btn" data-prompt="{{ r.prompt }}">再次运行</button></td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% else %}
+<div class="card small muted">暂无执行记录，点击上方任意任务卡片或输入一句话即可立即开始！</div>
+{% endif %}
+
+<script>
+(function () {
+  const promptEl = document.getElementById('copilot-prompt');
+  const modeEl = document.getElementById('copilot-mode');
+  const btnPlan = document.getElementById('btn-plan');
+  const btnRun = document.getElementById('btn-run');
+  const loadingEl = document.getElementById('copilot-loading');
+  const loadingText = document.getElementById('loading-text');
+  const errorEl = document.getElementById('copilot-error');
+  const resultSection = document.getElementById('copilot-result');
+  const badgesEl = document.getElementById('result-badges');
+  const reportEl = document.getElementById('result-report');
+  const stepsEl = document.getElementById('result-steps');
+  const followWrap = document.getElementById('result-followups-wrap');
+  const followEl = document.getElementById('result-followups');
+
+  function esc(str) {
+    return String(str == null ? '' : str)
+      .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  }
+
+  function renderInline(line) {
+    return esc(line)
+      .replace(/`([^`]+)`/g, '<code>$1</code>')
+      .replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
+  }
+
+  function renderSimpleMd(md) {
+    const lines = String(md || '').split('\n');
+    let html = '';
+    let inList = false;
+    for (const raw of lines) {
+      const line = raw.trim();
+      if (!line) {
+        if (inList) { html += '</ul>'; inList = false; }
+        continue;
+      }
+      if (line.startsWith('## ')) {
+        if (inList) { html += '</ul>'; inList = false; }
+        html += '<h2>' + renderInline(line.slice(3)) + '</h2>';
+      } else if (line.startsWith('- ') || /^\d+\.\s+/.test(line)) {
+        if (!inList) { html += '<ul>'; inList = true; }
+        const text = line.startsWith('- ') ? line.slice(2) : line.replace(/^\d+\.\s+/, '');
+        html += '<li>' + renderInline(text) + '</li>';
+      } else {
+        if (inList) { html += '</ul>'; inList = false; }
+        html += '<p>' + renderInline(line) + '</p>';
+      }
+    }
+    if (inList) html += '</ul>';
+    return html;
+  }
+
+  function setBusy(busy, msg) {
+    btnPlan.disabled = busy;
+    btnRun.disabled = busy;
+    loadingEl.style.display = busy ? 'block' : 'none';
+    if (msg) loadingText.textContent = msg;
+    if (busy) errorEl.style.display = 'none';
+  }
+
+  function renderResult(data, isPlanOnly) {
+    resultSection.style.display = 'block';
+    const ciphers = (data.understanding && data.understanding.ciphers) || [];
+    badgesEl.innerHTML = [
+      `<span class="badge info">引擎: ${esc(data.engine_used)}</span>`,
+      `<span class="badge ${data.verified ? 'good' : 'warn'}">${isPlanOnly ? '规划预览' : (data.verified ? '✅ 全部独立核验' : esc(data.status))}</span>`,
+      `<span class="badge">耗时: ${esc(data.elapsed_seconds)}s</span>`,
+      ciphers.length ? `<span class="badge">识别算法: ${esc(ciphers.join(', ').toUpperCase())}</span>` : '',
+      (!isPlanOnly && data.id) ? `<a class="btn-secondary small" style="padding:3px 10px;font-size:0.78rem" href="/api/copilot/export/${esc(data.id)}">📥 导出 .md 报告</a>` : ''
+    ].join('');
+
+    reportEl.innerHTML = renderSimpleMd(data.summary_md || '');
+
+    const list = isPlanOnly ? (data.plan || []) : (data.steps || []);
+    stepsEl.innerHTML = list.map((s) => {
+      const cls = isPlanOnly ? 'step-planned' : (s.ok ? '' : 'step-err');
+      const icon = isPlanOnly ? '🗺️' : (s.ok ? '✅' : '⚠️');
+      const body = isPlanOnly ? (s.reason || '') : (s.highlight || '');
+      const timing = isPlanOnly ? '待执行' : `${s.elapsed_seconds}s`;
+      const detailObj = isPlanOnly ? { tool: s.tool, arguments: s.arguments } : { arguments: s.arguments, result: s.result };
+      return `
+        <div class="step-card ${cls}">
+          <div class="step-head">
+            <span class="step-title">${icon} 步骤 ${esc(s.step)} · ${esc(s.title)}</span>
+            <span class="small muted"><code>${esc(s.tool)}</code> · ${esc(timing)}</span>
+          </div>
+          <div class="step-highlight">${esc(body)}</div>
+          <details>
+            <summary>查看工具参数与实测返回 JSON</summary>
+            <pre>${esc(JSON.stringify(detailObj, null, 2))}</pre>
+          </details>
+        </div>
+      `;
+    }).join('');
+
+    const followups = data.followups || [];
+    if (followups.length) {
+      followWrap.style.display = 'block';
+      followEl.innerHTML = followups.map((f) =>
+        `<button type="button" class="followup-chip" data-prompt="${esc(f)}">👉 ${esc(f)}</button>`
+      ).join('');
+      followEl.querySelectorAll('.followup-chip').forEach((b) => {
+        b.addEventListener('click', () => {
+          promptEl.value = b.getAttribute('data-prompt') || '';
+          execute(false);
+        });
+      });
+    } else {
+      followWrap.style.display = 'none';
+    }
+    resultSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+
+  async function execute(planOnly) {
+    const prompt = (promptEl.value || '').trim();
+    if (!prompt) {
+      errorEl.textContent = '请先输入你想研究的密码算法或分析目标，或直接点击下方快捷任务卡片。';
+      errorEl.style.display = 'block';
+      return;
+    }
+    setBusy(true, planOnly ? '正在自主拆解任务并生成执行规划…' : '正在自主规划、调用底层求解器并独立核验结果…');
+    try {
+      const endpoint = planOnly ? '/api/copilot/plan' : '/api/copilot/run';
+      const resp = await fetch(endpoint, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ prompt, mode: modeEl.value }),
+      });
+      const data = await resp.json();
+      if (!resp.ok) {
+        throw new Error(data.error || ('请求失败 HTTP ' + resp.status));
+      }
+      renderResult(data, planOnly);
+    } catch (err) {
+      errorEl.textContent = '执行出错：' + (err && err.message ? err.message : String(err));
+      errorEl.style.display = 'block';
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  btnPlan.addEventListener('click', () => execute(true));
+  btnRun.addEventListener('click', () => execute(false));
+  promptEl.addEventListener('keydown', (e) => {
+    if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') execute(false);
+  });
+  document.querySelectorAll('.mission-card, .replay-btn').forEach((el) => {
+    el.addEventListener('click', () => {
+      promptEl.value = el.getAttribute('data-prompt') || '';
+      execute(false);
+    });
+  });
+
+  if ({{ 'true' if autorun else 'false' }} && (promptEl.value || '').trim()) {
+    execute(false);
+  }
+})();
+</script>
+{% endblock %}

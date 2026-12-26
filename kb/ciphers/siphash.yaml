@@ -1,0 +1,62 @@
+cipher:
+  slug: siphash
+  name: SipHash
+  family: mac
+  structure: ARX short-input keyed PRF/MAC
+  block_bits: 64
+  key_bits: 128
+  rounds: 6
+  year: 2012
+  standard: SipHash-2012
+  verified: true
+  description: 高速短消息带密钥伪随机函数与消息认证码（Aumasson、Bernstein, Indocrypt 2012 / ePrint 2012/351），广泛用于 Linux 内核、Python、Rust 与 Ruby 哈希表抗 Hash-Flooding DoS 防护。采用 256-bit（4×64-bit）ARX 内部状态，SipHash-2-4 执行每块 c=2 轮压缩与 d=4 轮终结 SipRound，弥补知识库中现代短消息 PRF/MAC 方向空白。
+  spec:
+    state_bits: 256
+    key_bits: 128
+    tag_bits: 64
+    rounds_note: "SipHash-c-d 默认 c=2（每 64-bit 消息块压缩轮数）, d=4（终结轮数）；总计单块 6 轮 SipRound"
+    round_function: "4×64-bit ARX SipRound：两轮半轮交替，含模 2^64 加法、XOR 及循环左移常数 (13, 16, 32, 17, 21, 32)"
+    key_schedule: "128-bit 密钥拆分为小端序 (k0, k1)，分别与 4 个 ASCII 魔数初始化 v0..v3"
+    round_constants: "初始化魔数 ASCII 字符串 'somepseudorandomlygeneratedbytes'（0x736f6d6570736575 等 4 个 64-bit 常量）"
+    linear_layer: "64-bit 循环左移 (13, 16, 32, 17, 21, 32) 与跨字 XOR 扩散"
+variants:
+  - name: SipHash-2-4
+    block_bits: 64
+    key_bits: 128
+    rounds: 6
+  - name: SipHash-1-3
+    block_bits: 64
+    key_bits: 128
+    rounds: 4
+  - name: SipHash-4-8
+    block_bits: 64
+    key_bits: 128
+    rounds: 12
+components:
+  - kind: arx-round
+    name: SipRound 4x64-bit ARX permutation
+    source: Aumasson & Bernstein (ePrint 2012/351), Section 2
+    spec:
+      word_bits: 64
+      words: 4
+      rotations: [13, 16, 32, 17, 21, 32]
+      iv_constants:
+        - "0x736f6d6570736575"
+        - "0x646f72616e646f6d"
+        - "0x6c7967656e657261"
+        - "0x7465646279746573"
+test_vectors:
+  - variant: SipHash-2-4
+    key_hex: "000102030405060708090a0b0c0d0e0f"
+    plaintext_hex: ""
+    ciphertext_hex: "310e0edd47db6f72"
+    source: SipHash official test.c (0-byte message, little-endian tag)
+    verified: true
+    notes: Aumasson-Bernstein 官方参考向量（len=0）；已由 symagent.ciphers.siphash 重算核验。
+  - variant: SipHash-2-4
+    key_hex: "000102030405060708090a0b0c0d0e0f"
+    plaintext_hex: "000102030405060708090a0b0c0d0e"
+    ciphertext_hex: "e545be4961ca29a1"
+    source: SipHash official test.c (15-byte message 0x00..0x0e, little-endian bytes of 0xa129ca6149be45e5)
+    verified: true
+    notes: Aumasson-Bernstein 官方参考向量（len=15）；已由 symagent.ciphers.siphash 重算核验。

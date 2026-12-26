@@ -94,3 +94,75 @@ terms:
   - canonical: cube
     zh: 立方
     aliases: [cube attack, cube cryptanalysis, 立方攻击]
+  - canonical: bct
+    zh: 回旋镖连接表
+    aliases: [boomerang connectivity table, boomerang uniformity, ubct, lbct, fbct, 回旋镖均匀度]
+  - canonical: dlct
+    zh: 差分线性连接表
+    aliases: [differential-linear connectivity table, 差分-线性连接表]
+  - canonical: division-property
+    zh: 可分性
+    aliases: [division property, bit-based division property, bdp, cbpd, 比特可分性]
+  - canonical: monomial-prediction
+    zh: 单项式预测
+    aliases: [monomial prediction, anf, algebraic normal form, 代数正规型]
+  - canonical: zero-correlation
+    zh: 零相关
+    aliases: [zero correlation, zero-correlation linear, 零相关线性]
+  - canonical: truncated-differential
+    zh: 截断差分
+    aliases: [truncated differential, truncated differentials, 截断差分分析]
+  - canonical: rebound
+    zh: 反弹攻击
+    aliases: [rebound attack, superbox, super-sbox, 超S盒]
+  - canonical: biclique
+    zh: 双团
+    aliases: [biclique attack, biclique cryptanalysis, 双团攻击]
+  - canonical: message-modification
+    zh: 消息修改
+    aliases: [message modification, neutral bits, tunnel, 中立比特, 隧道技术]
+  - canonical: key-schedule
+    zh: 密钥编排
+    aliases: [key schedule, round key, 轮密钥, 密钥扩展]
+  - canonical: tweakey
+    zh: 可调密钥
+    aliases: [tweakable block cipher, related-tweakey, rtk, 相关可调密钥]
+  - canonical: algebraic-degree
+    zh: 代数次数
+    aliases: [algebraic degree, degree, non-linearity, nonlinearity, 非线性度]
+  - canonical: apn
+    zh: 几乎完全非线性
+    aliases: [almost perfect nonlinear, differential uniformity, 差分均匀度]
+  - canonical: wide-trail
+    zh: 宽轨迹
+    aliases: [wide trail, branch number, mds, 分支数]
+  - canonical: quantum
+    zh: 量子
+    aliases: [quantum cryptanalysis, grover, simon algorithm, 量子密码分析]
+  - canonical: guess-and-determine
+    zh: 猜测确定
+    aliases: [guess and determine, autoguess, guess basis, 最小猜测基, 猜测-确定攻击]
+  - canonical: key-bridge
+    zh: 密钥桥
+    aliases: [key bridge, key bridging, subkey deduction, 密钥桥接]
+  - canonical: fbct
+    zh: Feistel回旋镖连接表
+    aliases: [feistel boomerang connectivity table, ubct, lbct, 上回旋镖连接表, 下回旋镖连接表]
+  - canonical: avalanche
+    zh: 雪崩效应
+    aliases: [avalanche effect, strict avalanche criterion, sac, diffusion completeness, 严格雪崩准则, 扩散完备性]
+  - canonical: cnf-minimization
+    zh: CNF化简
+    aliases: [espresso, quine-mccluskey, milp inequality, convex hull, 逻辑化简, MILP不等式]
+  - canonical: arithmetization-oriented
+    zh: 算术化友好
+    aliases: [zk-friendly, poseidon, poseidon2, anemoi, griffin, rescue, 零知识哈希, 算术化密码]
+  - canonical: cico
+    zh: 约束输入输出
+    aliases: [constrained input constrained output, freelunch, graeffe, dixon resultant, CICO问题]
+  - canonical: groebner-basis
+    zh: Gröbner基
+    aliases: [groebner basis, f4, f5, macaulay matrix, 格罗布纳基, 正则度]
+  - canonical: cipher-ir
+    zh: 密码中间表示
+    aliases: [cipher dag, claasp, intermediate representation, 统一IR, 密码有向无环图]

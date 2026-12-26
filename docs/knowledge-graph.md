@@ -32,8 +32,6 @@
 | `plan` | `plan:12` | source、kind、status、spec |
 | `hypothesis` | `hypothesis:hash-rebound-sm4` | target、status、score |
 | `evidence` | `evidence:105` | kind、sha256、path（默认不加载，`--evidence` 开启） |
-| `method_card` | `method_card:differential` | slug、category(A–K)、attack_type、status、summary |
-| `category` | `category:E` | 老师任务 A–K 方法类别 |
 
 ## 3. 边类型
 
@@ -50,10 +48,6 @@
 | `tests` | plan → hypothesis | 计划检验的假设 |
 | `produces` | plan → experiment | 计划产出的实验 |
 | `supported_by` | experiment/plan → evidence | 证据链（可选） |
-| `in_category` | paper/method_card → category | 论文/方法卡属于老师 A–K 方法类别 |
-| `classified_as` | attack → method_card | 攻击记录按 attack_type 归入方法卡（含积分/差分-线性/boomerang 等别名映射） |
-| `related_method` | method_card → method_card | 方法卡之间的相关方法关系 |
-| `uses_method_card` | capability/experiment → method_card | 平台能力/实验使用方法卡 |
 
 ## 4. 构建规则与边界
 
@@ -80,12 +74,6 @@ symagent graph --focus cipher:gift --mermaid
 
 # 导出全图统计 Markdown
 symagent graph --out docs/knowledge-graph-snapshot.md
-
-# 导出完整 JSON 图谱（可写入 kb/graph/）
-symagent graph --evidence --json-out kb/graph/knowledge_graph.json
-
-# 持久化导出 kb/graph 全套（JSON + manifest + Mermaid 概览 + 快照）
-python scripts/build_kb_graph.py
 
 # 缺口雷达
 symagent gaps --out docs/research-gaps.md
@@ -136,29 +124,25 @@ LLM 工具：`get_knowledge_graph`（见 `agent/tools.py`）。
 
 ## 7. 当前快照
 
-生成时间 2026-12-24（持久化快照见 `kb/graph/knowledge_graph.json`、`kb/graph/graph_manifest.yaml` 与 `docs/knowledge-graph-snapshot.md`）：
+生成时间 2026-12-11：
 
 ```text
-nodes=1651  edges=2650  isolated=64  average_degree=3.21
-node_types: attack 216, capability 383, category 11, cipher 43, component 62,
-            evidence 185, experiment 165, hypothesis 8, method_card 26,
-            paper 342, plan 10, standard 45, template 56, variant 99
-edge_types: classified_as 237, defined_by 63, has_attack 216, has_component 62,
-            has_variant 99, implemented_by 30, in_category 203, mentions 288,
-            produces 10, related_method 71, reported_in 216, supported_by 193,
-            supports 383, targets 177, uses_method_card 402
+nodes=940  edges=1026  isolated=117  average_degree=2.183
+node_types: cipher 42, paper 268, attack 162, standard 44, experiment 99,
+            plan 16, hypothesis 8, capability 102, component 61, variant 96, template 42
+edge_types: has_attack 162, reported_in 162, mentions 244, has_variant 96, targets 112,
+            defined_by 62, supports 102, implemented_by 20, has_component 61, produces 5
 ```
 
-节点规模含 evidence（185 个）；图谱新增了老师 A–K 方法类别（category）与 26 张可执行方法卡（method_card），使论文/攻击/能力/实验可以通过方法卡和类别互相连通。孤立节点降至 64 个，主要仍是没有攻击出处、标题/摘要未出现算法名的文献；它们仍可通过 FTS 检索，只是尚未进入 provenance 图。`mentions` 用保守的大小写敏感名称匹配标题与摘要，避免把普通英文词“present”误连成 PRESENT。
+117 个孤立节点主要是没有攻击出处/标题/摘要算法名的文献。`mentions` 用保守的大小写敏感名称匹配标题与摘要，避免把普通英文词“present”误连成 PRESENT。它们仍然可以通过 FTS 检索到，只是还没有进入“provenance 图”。这本身就是一个可量化的 KB 缺口。
 
 ## 8. 局限与下一步
 
 1. **文献→算法边稀疏**：下一步用 `kb-extract` 的候选记录 + 人工审核，把 `paper → attack → cipher` 连起来；
 2. **没有全文实体抽取**：当前只处理结构化字段和摘要候选；
-3. **图谱是派生视图**：不替代 SQLite，也不替代语义检索；持久化快照位于 `kb/graph/`，可由 `scripts/build_kb_graph.py` 重建；
+3. **图谱是派生视图**：不替代 SQLite，也不替代语义检索；
 4. **缺口分数是启发式**：不同攻击类型的复杂度不能直接比较，报告中已注明“同方法区分器轮数”；
-5. **方法卡映射仍按 attack_type/slug 规则**：积分/差分-线性/boomerang/collision 等已有别名映射，复杂别名需在 `graph.py` 维护；
-6. **可扩展**：后续可加入 `venue`、`author` 节点，或导出 GraphML 给 Gephi；当前已加入 `method_card` 与 `category` 方法论层。
+5. **可扩展**：后续可加入 `venue`、`author`、`method` 节点，或导出 GraphML 给 Gephi。
 
 ## 9. 参考
 

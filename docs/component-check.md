@@ -8,7 +8,7 @@
 
 | 算法 | 组件 | 状态 | 说明 |
 | --- | ---: | --- | --- |
-| aes | 3 | ok | - |
+| aes | 3 | ok | AES S-box: metadata-only |
 | alzette | 1 | ok | - |
 | ascon | 2 | ok | - |
 | belt | 1 | ok | - |
@@ -41,7 +41,7 @@
 | simon | 1 | ok | - |
 | skinny | 1 | ok | - |
 | sm3 | 1 | ok | - |
-| sm4 | 2 | ok | - |
+| sm4 | 2 | ok | SM4 S-box: metadata-only |
 | sparx | 1 | ok | - |
 | speck | 1 | ok | - |
 | tea | 1 | ok | - |

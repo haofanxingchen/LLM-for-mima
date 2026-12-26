@@ -1,0 +1,77 @@
+cipher:
+  slug: qarma64
+  name: QARMA-64
+  family: block
+  structure: Low-Latency Reflection Tweakable SPN (Even-Mansour / PRINCE-like)
+  block_bits: 64
+  key_bits: 128
+  rounds: 12
+  year: 2017
+  standard: QARMA-ToSC-2017
+  verified: true
+  description: 超低延迟反射式可调分组密码（Roberto Avanzi, IACR ToSC 2017(1)），实际部署于 Apple / ARMv8.3-A 指针认证（Pointer Authentication Code, PAC）与内存加密硬件。采用 r 轮前向 + 中心伪反射器 + r 轮逆向结构（QARMA-64-5 共 12 轮 S 盒层），默认使用对合 4-bit S 盒 sigma_0 与近似 MDS 对合矩阵 M_{4,2}。
+  spec:
+    block_bits: 64
+    key_bits: 128
+    tweak_bits: 64
+    round_function: "r 轮前向（AddRoundTweakey -> ShuffleCells tau -> MixColumns M_{4,2} -> SubCells sigma_0）+ 中心伪反射器 + r 轮逆向"
+    key_schedule: "128-bit 密钥拆为 w0||k0，w1 = omega(w0)，解密仅需置换 w0/w1、替换 k1=M(k0) 并异或反射常量 alpha；调柄经 h 置换与 7 格 LFSR 更新"
+    round_constants: "alpha = 0xC0AC29B7C97C50DD 及 8 个 64-bit 轮常数 c_0..c_7（取自 pi 小数位）"
+    linear_layer: "4x4 半字节置换 tau = [0,11,6,13,10,1,12,7,5,14,3,8,15,4,9,2] 与对合循环移位列混合矩阵 M_{4,2}（分支数 4）"
+variants:
+  - name: QARMA-64-5
+    block_bits: 64
+    key_bits: 128
+    rounds: 12
+  - name: QARMA-64-6
+    block_bits: 64
+    key_bits: 128
+    rounds: 14
+  - name: QARMA-64-7
+    block_bits: 64
+    key_bits: 128
+    rounds: 16
+components:
+  - kind: sbox
+    name: QARMA-64 sigma_0 4-bit involution S-box
+    source: Avanzi, IACR ToSC 2017(1), Section 3.4
+    spec:
+      bits: 4
+      table: [0, 14, 2, 10, 9, 15, 8, 11, 6, 4, 3, 7, 13, 12, 1, 5]
+      inverse_table: [0, 14, 2, 10, 9, 15, 8, 11, 6, 4, 3, 7, 13, 12, 1, 5]
+    properties:
+      differential_uniformity: 4
+      nonlinearity: 4.0
+      algebraic_degree: 3
+  - kind: constant
+    name: QARMA-64 alpha & round constants
+    source: Avanzi, IACR ToSC 2017(1), Table 2
+    spec:
+      alpha: "0xC0AC29B7C97C50DD"
+      tau: [0, 11, 6, 13, 10, 1, 12, 7, 5, 14, 3, 8, 15, 4, 9, 2]
+      h_perm: [6, 5, 14, 15, 0, 1, 2, 3, 7, 12, 13, 4, 8, 9, 10, 11]
+test_vectors:
+  - variant: QARMA-64-5
+    key_hex: "84be85ce9804e94bec2802d4e0a488e9"
+    iv_hex: "477d469dec0b8762"
+    plaintext_hex: "fb623599da6e8127"
+    ciphertext_hex: "3ee99a6c82af0c38"
+    source: Avanzi ToSC 2017 Appendix A.1 official test vector (r=5, sigma_0)
+    verified: true
+    notes: QARMA-64-5 官方测试向量，加解密双向反射校验通过。
+  - variant: QARMA-64-6
+    key_hex: "84be85ce9804e94bec2802d4e0a488e9"
+    iv_hex: "477d469dec0b8762"
+    plaintext_hex: "fb623599da6e8127"
+    ciphertext_hex: "9f5c41ec525603c9"
+    source: Avanzi ToSC 2017 Appendix A.1 official test vector (r=6, sigma_0)
+    verified: true
+    notes: QARMA-64-6 官方测试向量，加解密双向反射校验通过。
+  - variant: QARMA-64-7
+    key_hex: "84be85ce9804e94bec2802d4e0a488e9"
+    iv_hex: "477d469dec0b8762"
+    plaintext_hex: "fb623599da6e8127"
+    ciphertext_hex: "bcaf6c89de930765"
+    source: Avanzi ToSC 2017 Appendix A.1 official test vector (r=7, sigma_0)
+    verified: true
+    notes: QARMA-64-7 官方测试向量，加解密双向反射校验通过。

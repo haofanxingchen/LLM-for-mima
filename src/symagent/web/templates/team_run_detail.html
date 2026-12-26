@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block title %}{{ platform_name }} · Team Run #{{ run.id }}{% endblock %}
+{% block content %}
+<h1>Team Run #{{ run.id }} <span class="muted small">{{ run.slug }}</span></h1>
+<p>状态：<span class="badge {{ 'good' if run.status == 'completed' else 'warn' }}">{{ run.status }}</span>
+  · 目标：{{ run.goal }}</p>
+{% if run.summary %}<div class="card"><h3>最终摘要</h3><pre style="white-space:pre-wrap">{{ run.summary }}</pre></div>{% endif %}
+
+<h2>步骤</h2>
+{% for step in run.state.get('steps', []) %}
+<div class="card">
+  <h3>{{ step.role }} <span class="muted small">[{{ step.status }}] session #{{ step.session_id or '-' }}</span></h3>
+  <pre style="white-space:pre-wrap">{{ step.summary or step.error or '（无摘要）' }}</pre>
+</div>
+{% endfor %}
+{% if not run.state.get('steps') %}<div class="card"><p>尚未执行任何步骤。</p></div>{% endif %}
+{% endblock %}

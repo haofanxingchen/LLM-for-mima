@@ -12,25 +12,13 @@ from typing import Any, Dict, List, Optional
 
 import yaml
 
-from .. import (campaign, capabilities, checkpoints as checkpoints_lib, context_fs,
-                contracts, distinguisher, evidence, frontier, game, graph, kb,
-                kb_extract, library as pdf_library, live_memory, memory,
-                oracle as oracle_lib, plans, roles, session_memory, skills as skills_lib)
+from .. import (async_compute, campaign, capabilities, contracts, distinguisher, evidence, frontier,
+                game, graph, kb, kb_extract, library, living_memory, memory, plans, roles)
+from .. import skills as skills_lib
 from ..analysis.registry import run_search
-from ..async_compute import AsyncComputeManager
 from ..config import KB_DIR, WORKSPACE_DIR, sandbox_env
 from ..research import context as context_lib
 from ..research import pipeline
-from ..sandbox import run_python_code, safe_workspace_path
-
-_COMPUTE_MANAGER: Optional[AsyncComputeManager] = None
-
-
-def get_compute_manager() -> AsyncComputeManager:
-    global _COMPUTE_MANAGER
-    if _COMPUTE_MANAGER is None:
-        _COMPUTE_MANAGER = AsyncComputeManager(max_workers=2)
-    return _COMPUTE_MANAGER
 
 
 TOOL_SCHEMAS: List[Dict[str, Any]] = [
@@ -332,7 +320,7 @@ TOOL_SCHEMAS: List[Dict[str, Any]] = [
         "type": "function",
         "function": {
             "name": "run_experiment",
-            "description": "Run a full recorded experiment (plan -> search -> verify -> database -> report) for a range of rounds. For cipher='aes' with method='integral' or 'key-recovery', max_rounds must be 4 and this runs the 4-round Square integral key-recovery attack. For cipher='aes' with method='fault-analysis', 'blackbox-campaign' or 'method-transfer', max_rounds must be 10 (fault-model DFA, black-box negative campaign, or cross-cipher method-transfer lab respectively; none is a black-box AES break).",
+            "description": "Run a full recorded experiment (plan -> search -> verify -> database -> report) for a range of rounds.",
             "parameters": {
                 "type": "object",
                 "properties": {
@@ -341,11 +329,6 @@ TOOL_SCHEMAS: List[Dict[str, Any]] = [
                     "max_rounds": {"type": "integer", "default": 4},
                     "objective": {"type": "string", "enum": ["weight", "active"], "default": "weight"},
                     "timeout": {"type": "number", "default": 30},
-                    "engine": {"type": "string", "default": "auto"},
-                    "sets": {"type": "integer", "default": 3},
-                    "active_byte": {"type": "integer", "default": 0},
-                    "faults_per_byte": {"type": "integer", "default": 5},
-                    "seed": {"type": "integer", "default": 0},
                 },
                 "required": ["cipher", "max_rounds"],
             },
@@ -683,273 +666,8 @@ TOOL_SCHEMAS: List[Dict[str, Any]] = [
     {
         "type": "function",
         "function": {
-            "name": "memory_status",
-            "description": "Return bounded live-memory files, byte budgets and hashes.",
-            "parameters": {"type": "object", "properties": {}},
-        },
-    },
-    {
-        "type": "function",
-        "function": {
-            "name": "read_live_memory",
-            "description": "Read one bounded live-memory file visible under the current isolation mode.",
-            "parameters": {
-                "type": "object",
-                "properties": {"name": {"type": "string", "description": "e.g. PRIMITIVES.md, GRAVEYARD.md, ASSUMPTIONS.md"}},
-                "required": ["name"],
-            },
-        },
-    },
-    {
-        "type": "function",
-        "function": {
-            "name": "write_live_memory",
-            "description": "Write or append a bounded live-memory file. Rejects writes over the hard byte budget unless archive_overflow=true.",
-            "parameters": {
-                "type": "object",
-                "properties": {
-                    "name": {"type": "string"},
-                    "content": {"type": "string"},
-                    "mode": {"type": "string", "enum": ["replace", "append"], "default": "replace"},
-                    "archive_overflow": {"type": "boolean", "default": False},
-                },
-                "required": ["name", "content"],
-            },
-        },
-    },
-    {
-        "type": "function",
-        "function": {
-            "name": "list_challenges",
-            "description": "List pinned-oracle challenges and whether their oracle script hashes match the pinned SHA-256.",
-            "parameters": {"type": "object", "properties": {}},
-        },
-    },
-    {
-        "type": "function",
-        "function": {
-            "name": "verify_oracle",
-            "description": "Verify a challenge witness with the pinned oracle script and record a receipt.",
-            "parameters": {
-                "type": "object",
-                "properties": {
-                    "challenge_id": {"type": "string"},
-                    "witness": {"type": "object"},
-                },
-                "required": ["challenge_id", "witness"],
-            },
-        },
-    },
-    {
-        "type": "function",
-        "function": {
-            "name": "submit_review",
-            "description": "Submit an independent review verdict/witness for a challenge after a passed oracle receipt.",
-            "parameters": {
-                "type": "object",
-                "properties": {
-                    "challenge_id": {"type": "string"},
-                    "witness": {"type": "object"},
-                    "reasoning": {"type": "string"},
-                },
-                "required": ["challenge_id", "witness", "reasoning"],
-            },
-        },
-    },
-    {
-        "type": "function",
-        "function": {
-            "name": "archive_challenge_report",
-            "description": "Archive a final verified report for a challenge after the oracle receipt and independent-review gate pass.",
-            "parameters": {
-                "type": "object",
-                "properties": {"challenge_id": {"type": "string"}, "out_path": {"type": "string"}},
-                "required": ["challenge_id"],
-            },
-        },
-    },
-    {
-        "type": "function",
-        "function": {
-            "name": "search_library_paper",
-            "description": "Search full-text pages of ingested PDF papers (optionally only documents with approved knowledge cards).",
-            "parameters": {
-                "type": "object",
-                "properties": {
-                    "query": {"type": "string"},
-                    "doc_id": {"type": "integer"},
-                    "approved_only": {"type": "boolean", "default": False},
-                    "limit": {"type": "integer", "default": 10},
-                },
-                "required": ["query"],
-            },
-        },
-    },
-    {
-        "type": "function",
-        "function": {
-            "name": "read_library_paper",
-            "description": "Read a page range from an ingested PDF document.",
-            "parameters": {
-                "type": "object",
-                "properties": {
-                    "doc_id": {"type": "integer"},
-                    "page_start": {"type": "integer", "default": 1},
-                    "page_end": {"type": "integer"},
-                    "max_chars": {"type": "integer", "default": 12000},
-                },
-                "required": ["doc_id"],
-            },
-        },
-    },
-    {
-        "type": "function",
-        "function": {
-            "name": "list_knowledge_cards",
-            "description": "List knowledge cards filtered by status (pending/approved/rejected) or topic.",
-            "parameters": {
-                "type": "object",
-                "properties": {
-                    "status": {"type": "string"},
-                    "topic": {"type": "string"},
-                    "limit": {"type": "integer", "default": 30},
-                },
-            },
-        },
-    },
-    {
-        "type": "function",
-        "function": {
-            "name": "get_knowledge_card",
-            "description": "Get one knowledge card and its revision history.",
-            "parameters": {
-                "type": "object",
-                "properties": {"card_key": {"type": "string"}},
-                "required": ["card_key"],
-            },
-        },
-    },
-    {
-        "type": "function",
-        "function": {
-            "name": "submit_compute_job",
-            "description": "Submit a sandboxed Python compute job in the background; returns a durable job id.",
-            "parameters": {
-                "type": "object",
-                "properties": {
-                    "code": {"type": "string"},
-                    "timeout_seconds": {"type": "number", "default": 120},
-                    "wait_seconds": {"type": "number", "default": 0},
-                },
-                "required": ["code"],
-            },
-        },
-    },
-    {
-        "type": "function",
-        "function": {
-            "name": "get_compute_job",
-            "description": "Get status/stdout/stderr of a background compute job.",
-            "parameters": {
-                "type": "object",
-                "properties": {"job_id": {"type": "integer"}},
-                "required": ["job_id"],
-            },
-        },
-    },
-    {
-        "type": "function",
-        "function": {
-            "name": "list_compute_jobs",
-            "description": "List recent background compute jobs.",
-            "parameters": {
-                "type": "object",
-                "properties": {"status": {"type": "string"}, "limit": {"type": "integer", "default": 20}},
-            },
-        },
-    },
-    {
-        "type": "function",
-        "function": {
-            "name": "cancel_compute_job",
-            "description": "Cancel a queued or running background compute job.",
-            "parameters": {
-                "type": "object",
-                "properties": {"job_id": {"type": "integer"}},
-                "required": ["job_id"],
-            },
-        },
-    },
-    {
-        "type": "function",
-        "function": {
-            "name": "post_board",
-            "description": "Post a short update/request to the shared multi-agent board.",
-            "parameters": {
-                "type": "object",
-                "properties": {
-                    "body": {"type": "string"},
-                    "kind": {"type": "string", "default": "update"},
-                },
-                "required": ["body"],
-            },
-        },
-    },
-    {
-        "type": "function",
-        "function": {
-            "name": "read_board",
-            "description": "Read recent shared board messages for this session.",
-            "parameters": {"type": "object", "properties": {"limit": {"type": "integer", "default": 50}}},
-        },
-    },
-    {
-        "type": "function",
-        "function": {
-            "name": "save_checkpoint",
-            "description": "Save a resumable checkpoint for the current agent session.",
-            "parameters": {
-                "type": "object",
-                "properties": {"kind": {"type": "string", "default": "manual"}},
-            },
-        },
-    },
-    {
-        "type": "function",
-        "function": {
-            "name": "list_checkpoints",
-            "description": "List checkpoints for the current agent session.",
-            "parameters": {"type": "object", "properties": {"limit": {"type": "integer", "default": 20}}},
-        },
-    },
-    {
-        "type": "function",
-        "function": {
-            "name": "restore_checkpoint",
-            "description": "Restore a previous checkpoint into its agent session.",
-            "parameters": {
-                "type": "object",
-                "properties": {"checkpoint_id": {"type": "integer"}},
-                "required": ["checkpoint_id"],
-            },
-        },
-    },
-    {
-        "type": "function",
-        "function": {
-            "name": "list_skills",
-            "description": "List procedural SKILL.md playbooks available to the current role.",
-            "parameters": {
-                "type": "object",
-                "properties": {"query": {"type": "string"}},
-            },
-        },
-    },
-    {
-        "type": "function",
-        "function": {
             "name": "load_skill",
-            "description": "Load a procedural SKILL.md playbook with metadata, revision, allowed-tools and full instructions.",
+            "description": "Load the full text of a role skill pack (SKILL.md) from kb/skills, e.g. cryptanalytic-hypothesis, compute-engineering, knowledge-steward, literature-scout, zero-import-verification, paradigm-shift, distillation-curation.",
             "parameters": {
                 "type": "object",
                 "properties": {"name": {"type": "string"}},
@@ -960,54 +678,300 @@ TOOL_SCHEMAS: List[Dict[str, Any]] = [
     {
         "type": "function",
         "function": {
-            "name": "context_ls",
-            "description": "List a directory in the unified symagent:// context filesystem (resources/memories/skills) with L0 abstracts.",
+            "name": "living_memory_read",
+            "description": "Read the bounded shared living memory layers visible to the current role (PRIMITIVES / SYMBOLIC_CARDS / GRAVEYARD / ASSUMPTIONS / ACTIVE_LEDGER / CAMPAIGN_SUMMARY), with byte caps.",
             "parameters": {
                 "type": "object",
-                "properties": {"uri": {"type": "string", "default": ""}, "limit": {"type": "integer", "default": 200}},
+                "properties": {"name": {"type": "string", "description": "optional single layer name; omit to read all visible layers"}},
             },
         },
     },
     {
         "type": "function",
         "function": {
-            "name": "context_tree",
-            "description": "Show a depth-limited tree of a symagent:// context directory with L0 abstracts.",
-            "parameters": {
-                "type": "object",
-                "properties": {"uri": {"type": "string", "default": ""}, "depth": {"type": "integer", "default": 2}, "limit": {"type": "integer", "default": 200}},
-            },
-        },
-    },
-    {
-        "type": "function",
-        "function": {
-            "name": "context_read",
-            "description": "Read a symagent:// context entry at level 0 (abstract), 1 (overview) or 2 (detail).",
+            "name": "living_memory_append",
+            "description": "Append one compact line to a bounded living-memory file (standard-isolation roles only). Fails with an actionable budget error if the hard UTF-8 byte cap would be exceeded; archive superseded lines first.",
             "parameters": {
                 "type": "object",
                 "properties": {
-                    "uri": {"type": "string"},
-                    "level": {"type": "integer", "default": 2},
-                    "max_chars": {"type": "integer", "default": 12000},
-                    "page_start": {"type": "integer"},
-                    "page_end": {"type": "integer"},
+                    "name": {"type": "string", "description": "SYMBOLIC_CARDS/GRAVEYARD/ASSUMPTIONS/ACTIVE_LEDGER/CAMPAIGN_SUMMARY/PRIMITIVES"},
+                    "text": {"type": "string"},
+                    "kind": {"type": "string", "description": "optional K1/K2/K3 when writing SYMBOLIC_CARDS"},
                 },
-                "required": ["uri"],
+                "required": ["name", "text"],
             },
         },
     },
     {
         "type": "function",
         "function": {
-            "name": "context_find",
-            "description": "Directory-aware retrieval over symagent:// resources/memories/skills with L0/L1 previews and a recorded retrieval trace.",
+            "name": "library_search",
+            "description": "Search the local full-text paper archive (data/library) by keyword; returns page-level hits with snippets and page numbers.",
             "parameters": {
                 "type": "object",
                 "properties": {
                     "query": {"type": "string"},
-                    "target_uri": {"type": "string", "default": ""},
-                    "level": {"type": "integer"},
+                    "limit": {"type": "integer", "default": 8},
+                    "paper": {"type": "string", "description": "optional paper id prefix/slug/title filter"},
+                },
+                "required": ["query"],
+            },
+        },
+    },
+    {
+        "type": "function",
+        "function": {
+            "name": "library_read",
+            "description": "Read specific pages (e.g. '1,3-5') of an archived paper with [Page N] markers. Only user-archived local documents are readable.",
+            "parameters": {
+                "type": "object",
+                "properties": {
+                    "paper": {"type": "string", "description": "paper id prefix, paper_slug or title fragment"},
+                    "pages": {"type": "string", "description": "optional page spec like 1,3-5"},
+                    "max_chars": {"type": "integer", "default": 12000},
+                },
+                "required": ["paper"],
+            },
+        },
+    },
+    {
+        "type": "function",
+        "function": {
+            "name": "library_cards",
+            "description": "List reviewed knowledge cards distilled from library papers (default only approved cards).",
+            "parameters": {
+                "type": "object",
+                "properties": {
+                    "paper": {"type": "string"},
+                    "status": {"type": "string", "default": "approved"},
+                    "limit": {"type": "integer", "default": 20},
+                },
+            },
+        },
+    },
+    {
+        "type": "function",
+        "function": {
+            "name": "library_card_add",
+            "description": "Create a pending knowledge card for an archived paper. Cards stay pending until approved by a reviewer; never mark your own unverified summary as approved.",
+            "parameters": {
+                "type": "object",
+                "properties": {
+                    "paper": {"type": "string"},
+                    "title": {"type": "string"},
+                    "body": {"type": "string"},
+                    "pages": {"type": "string", "description": "cited page range, e.g. 3-4"},
+                },
+                "required": ["paper", "title", "body"],
+            },
+        },
+    },
+    {
+        "type": "function",
+        "function": {
+            "name": "submit_compute_job",
+            "description": "Submit an asynchronous long-running Python/SAT job in an isolated job directory (stdout/stderr captured, timeout enforced, artifacts in SYMAGENT_OUTPUT_DIR). Returns a job_id immediately; poll with get_compute_job. Duplicate active code+args are rejected.",
+            "parameters": {
+                "type": "object",
+                "properties": {
+                    "code": {"type": "string", "description": "Python script to execute"},
+                    "label": {"type": "string"},
+                    "args": {"type": "array", "items": {"type": "string"}},
+                    "timeout": {"type": "number", "default": 600},
+                },
+                "required": ["code"],
+            },
+        },
+    },
+    {
+        "type": "function",
+        "function": {
+            "name": "get_compute_job",
+            "description": "Get status, stdout/stderr tails, result JSON and output file list for an async compute job.",
+            "parameters": {
+                "type": "object",
+                "properties": {"job_id": {"type": "string"}},
+                "required": ["job_id"],
+            },
+        },
+    },
+    {
+        "type": "function",
+        "function": {
+            "name": "list_compute_jobs",
+            "description": "List recent asynchronous compute jobs and their statuses.",
+            "parameters": {
+                "type": "object",
+                "properties": {"status": {"type": "string"}, "limit": {"type": "integer", "default": 10}},
+            },
+        },
+    },
+    {
+        "type": "function",
+        "function": {
+            "name": "cancel_compute_job",
+            "description": "Cancel a queued/running asynchronous compute job (kills its process tree).",
+            "parameters": {
+                "type": "object",
+                "properties": {"job_id": {"type": "string"}},
+                "required": ["job_id"],
+            },
+        },
+    },
+    {
+        "type": "function",
+        "function": {
+            "name": "analyze_sbox",
+            "description": "SboxAnalyzer-style S-box cryptographic profiler: DDT uniformity, LAT linearity/nonlinearity, BCT/FBCT uniformity, UBCT/LBCT sum invariants, DLCT max correlation, algebraic degree, fixed points, involution, and optional minimized SAT CNF clauses + MILP linear inequalities.",
+            "parameters": {
+                "type": "object",
+                "properties": {
+                    "cipher": {"type": "string", "description": "e.g. present, gift, skinny, prince, sm4, aes"},
+                    "table": {"type": "array", "items": {"type": "integer"}, "description": "optional explicit S-box permutation table"},
+                    "include_tables": {"type": "boolean", "default": False, "description": "include full DDT/LAT/BCT/FBCT/DLCT matrices (4-bit S-boxes only)"},
+                    "export_constraints": {"type": "string", "enum": ["", "ddt", "lat", "bct", "fbct", "dlct"], "default": "", "description": "export minimized SAT CNF clauses and MILP inequalities for this table (<=4-bit S-box)"},
+                },
+            },
+        },
+    },
+    {
+        "type": "function",
+        "function": {
+            "name": "check_impossible_differential",
+            "description": "Prove a fixed input/output differential impossible via CP-SAT infeasibility, or search single-bit impossible differentials across 7 SPN ciphers (present/gift/rectangle/skinny/led/midori/prince).",
+            "parameters": {
+                "type": "object",
+                "properties": {
+                    "cipher": {"type": "string"},
+                    "rounds": {"type": "integer"},
+                    "input_diff": {"type": "string", "description": "optional hex input difference; omit to search single-bit pairs"},
+                    "output_diff": {"type": "string", "description": "optional hex output difference"},
+                    "max_pairs": {"type": "integer", "default": 32},
+                    "timeout": {"type": "number", "default": 20.0},
+                },
+                "required": ["cipher", "rounds"],
+            },
+        },
+    },
+    {
+        "type": "function",
+        "function": {
+            "name": "search_division_property",
+            "description": "Bit-based division-property integral distinguisher search (supports both bit-permutation and GF(2) linear-layer SPNs: present/gift/rectangle/skinny/led/midori/prince).",
+            "parameters": {
+                "type": "object",
+                "properties": {
+                    "cipher": {"type": "string"},
+                    "rounds": {"type": "integer"},
+                    "active_bits": {"type": "string", "default": "0-15", "description": "range or comma list e.g. '0-15' or '0,1,2,3'"},
+                    "bits": {"type": "string", "description": "optional subset of output bits to check e.g. '0-7'"},
+                    "timeout": {"type": "number", "default": 15.0},
+                },
+                "required": ["cipher", "rounds"],
+            },
+        },
+    },
+    {
+        "type": "function",
+        "function": {
+            "name": "search_boomerang",
+            "description": "Search a boomerang characteristic or 1-round BCT sandwich distinguisher (middle_rounds=1 uses EUROCRYPT 2018 BCT switching with independent BCT verification) for present/gift/rectangle/skinny/led/midori/prince.",
+            "parameters": {
+                "type": "object",
+                "properties": {
+                    "cipher": {"type": "string"},
+                    "upper_rounds": {"type": "integer"},
+                    "lower_rounds": {"type": "integer"},
+                    "middle_rounds": {"type": "integer", "enum": [0, 1], "default": 1},
+                    "timeout": {"type": "number", "default": 30.0},
+                },
+                "required": ["cipher", "upper_rounds", "lower_rounds"],
+            },
+        },
+    },
+    {
+        "type": "function",
+        "function": {
+            "name": "search_differential_linear",
+            "description": "Search a differential-linear distinguisher or 1-round DLCT middle-layer distinguisher (middle_rounds=1 uses EUROCRYPT 2019 DLCT with independent verification) for present/gift/rectangle/skinny/led/midori/prince.",
+            "parameters": {
+                "type": "object",
+                "properties": {
+                    "cipher": {"type": "string"},
+                    "differential_rounds": {"type": "integer"},
+                    "linear_rounds": {"type": "integer"},
+                    "middle_rounds": {"type": "integer", "enum": [0, 1], "default": 1},
+                    "timeout": {"type": "number", "default": 30.0},
+                },
+                "required": ["cipher", "differential_rounds", "linear_rounds"],
+            },
+        },
+    },
+    {
+        "type": "function",
+        "function": {
+            "name": "plan_key_recovery",
+            "description": "Compute a transparent key-recovery cost plan (active recovery S-boxes, guessed key bits, Data/Time/Memory, brute-force gain) from an SPN differential trail.",
+            "parameters": {
+                "type": "object",
+                "properties": {
+                    "cipher": {"type": "string"},
+                    "rounds": {"type": "integer"},
+                    "key_bits": {"type": "integer", "default": 128},
+                    "recovery_rounds": {"type": "integer", "default": 1},
+                    "target_pairs": {"type": "integer", "default": 2},
+                    "timeout": {"type": "number", "default": 30.0},
+                },
+                "required": ["cipher", "rounds"],
+            },
+        },
+    },
+    {
+        "type": "function",
+        "function": {
+            "name": "estimate_attack_cost",
+            "description": "Estimate Data/Time/Memory complexity and brute-force gain for a distinguisher or KB attack record.",
+            "parameters": {
+                "type": "object",
+                "properties": {
+                    "attack_id": {"type": "integer", "description": "optional KB attack record ID"},
+                    "cipher": {"type": "string"},
+                    "method": {"type": "string", "default": "differential"},
+                    "probability_log2": {"type": "number"},
+                    "key_bits": {"type": "integer"},
+                    "block_bits": {"type": "integer"},
+                    "guessed_key_bits": {"type": "integer", "default": 0},
+                    "distinguisher_rounds": {"type": "integer", "default": 1},
+                    "key_recovery_rounds": {"type": "integer", "default": 0},
+                },
+            },
+        },
+    },
+    {
+        "type": "function",
+        "function": {
+            "name": "living_memory_archive",
+            "description": "Archive lines from a capped living-memory file (e.g. GRAVEYARD, SYMBOLIC_CARDS) into ARCHIVE_LOG.md to free byte budget before appending.",
+            "parameters": {
+                "type": "object",
+                "properties": {
+                    "layer": {"type": "string", "description": "GRAVEYARD/SYMBOLIC_CARDS/ASSUMPTIONS/ACTIVE_LEDGER/CAMPAIGN_SUMMARY/PRIMITIVES"},
+                    "matcher": {"type": "string", "description": "optional substring filter; if omitted, archives all body lines of that layer"},
+                },
+                "required": ["layer"],
+            },
+        },
+    },
+    {
+        "type": "function",
+        "function": {
+            "name": "search_skills",
+            "description": "Search the 120+ skill playbooks (including paper-reproduction playbooks for AES, PRESENT, GIFT, BCT, DLCT, Division Property, MITM, ARX, Hash, Stream ciphers) by keyword or tag, then call load_skill to read the full playbook.",
+            "parameters": {
+                "type": "object",
+                "properties": {
+                    "query": {"type": "string", "description": "keywords e.g. 'aes division', 'bct boomerang', 'skinny', 'trivium cube'"},
+                    "tag": {"type": "string", "description": "optional tag filter"},
                     "limit": {"type": "integer", "default": 10},
                 },
                 "required": ["query"],
@@ -1017,22 +981,93 @@ TOOL_SCHEMAS: List[Dict[str, Any]] = [
     {
         "type": "function",
         "function": {
-            "name": "context_traces",
-            "description": "List recent retrieval traces (query, scope, results, level).",
-            "parameters": {"type": "object", "properties": {"limit": {"type": "integer", "default": 20}}},
+            "name": "solve_guess_and_determine",
+            "description": "Autoguess-inspired CP-SAT solver for minimal guess-and-determine basis and key-schedule bridges. Accepts symmetric relations (vars: any k-1 determines the k-th) and directed relations (inputs -> output), with independent forward-propagation verification.",
+            "parameters": {
+                "type": "object",
+                "properties": {
+                    "relations": {
+                        "type": "array",
+                        "items": {"type": "object"},
+                        "description": "list of {name, vars, symmetric:true} or {name, inputs, output}",
+                    },
+                    "known": {"type": "array", "items": {"type": "string"}, "default": []},
+                    "targets": {"type": "array", "items": {"type": "string"}},
+                    "max_steps": {"type": "integer", "default": 10},
+                    "timeout": {"type": "number", "default": 20.0},
+                },
+                "required": ["relations"],
+            },
         },
     },
     {
         "type": "function",
         "function": {
-            "name": "commit_session",
-            "description": "Archive the current (or given) agent session, summarize it, extract durable research memories and write memory_diff.json.",
+            "name": "evaluate_avalanche",
+            "description": "CLAASP-style empirical Avalanche, Strict Avalanche Criterion (SAC) max deviation, and diffusion completeness evaluator on any implemented block cipher (optionally reduced rounds).",
             "parameters": {
                 "type": "object",
                 "properties": {
-                    "session_id": {"type": "integer"},
-                    "keep_last": {"type": "integer", "default": 0},
-                    "reason": {"type": "string", "default": "manual"},
+                    "cipher": {"type": "string", "description": "e.g. present, gift, aes, sm4, speck, prince"},
+                    "rounds": {"type": "integer", "description": "optional reduced round count (if supported by cipher)"},
+                    "mode": {"type": "string", "enum": ["plaintext", "key"], "default": "plaintext"},
+                    "trials": {"type": "integer", "default": 64},
+                    "max_input_bits": {"type": "integer", "description": "optional cap on tested input bits for fast probes"},
+                },
+                "required": ["cipher"],
+            },
+        },
+    },
+    {
+        "type": "function",
+        "function": {
+            "name": "check_zero_correlation",
+            "description": "Formally prove a fixed input/output linear mask pair has strictly zero correlation via LAT/L^T CP-SAT infeasibility (or search single-bit zero-correlation masks) across 7 SPN ciphers.",
+            "parameters": {
+                "type": "object",
+                "properties": {
+                    "cipher": {"type": "string"},
+                    "rounds": {"type": "integer"},
+                    "input_mask": {"type": "string", "description": "optional hex input linear mask; omit to search single-bit pairs"},
+                    "output_mask": {"type": "string", "description": "optional hex output linear mask"},
+                    "max_pairs": {"type": "integer", "default": 32},
+                    "timeout": {"type": "number", "default": 20.0},
+                },
+                "required": ["cipher", "rounds"],
+            },
+        },
+    },
+    {
+        "type": "function",
+        "function": {
+            "name": "search_cube_attack",
+            "description": "Run Dinur-Shamir Cube Attack & BLR superpoly linearity testing with fresh-key verification on reduced-round Trivium, Grain-128, or Grain-128AEAD.",
+            "parameters": {
+                "type": "object",
+                "properties": {
+                    "cipher": {"type": "string", "enum": ["trivium", "grain-128", "grain-128aead"]},
+                    "rounds": {"type": "integer", "description": "reduced initialization clocks (e.g. 200-400 for trivium, 40-100 for grain)"},
+                    "cube_size": {"type": "integer", "default": 3},
+                    "max_cubes": {"type": "integer", "default": 24},
+                },
+                "required": ["cipher", "rounds"],
+            },
+        },
+    },
+    {
+        "type": "function",
+        "function": {
+            "name": "analyze_sha2_diff",
+            "description": "Run pure-Python hashlib-verified SHA-256 / SHA-512 step-reduced differential probes or exact single-step message modification (steps 0..15).",
+            "parameters": {
+                "type": "object",
+                "properties": {
+                    "algorithm": {"type": "string", "enum": ["sha256", "sha512"], "default": "sha256"},
+                    "mode": {"type": "string", "enum": ["diff", "modify"], "default": "diff"},
+                    "steps": {"type": "integer", "default": 8},
+                    "step": {"type": "integer", "default": 0, "description": "target step 0..15 for message modification"},
+                    "target_a": {"type": "string", "default": "12345678", "description": "hex target working register a for modify mode"},
+                    "samples": {"type": "integer", "default": 64},
                 },
             },
         },
@@ -1040,42 +1075,118 @@ TOOL_SCHEMAS: List[Dict[str, Any]] = [
     {
         "type": "function",
         "function": {
-            "name": "revoke_knowledge_card",
-            "description": "Revoke a knowledge card with reason and mark dependent cards as needs_recheck (dependency-tracked revocation).",
+            "name": "analyze_rotational_xor",
+            "description": "Compute exact O(n) Ashur-Liu Rotational-XOR (RX) modular-addition probability and/or evaluate a fresh-key RX distinguisher on reduced-round SPECK32/64.",
             "parameters": {
                 "type": "object",
                 "properties": {
-                    "card_key": {"type": "string"},
-                    "reason": {"type": "string"},
-                    "reviewer": {"type": "string", "default": "steward"},
+                    "rounds": {"type": "integer", "default": 3},
+                    "gamma": {"type": "integer", "default": 1},
+                    "samples": {"type": "integer", "default": 4096},
                 },
-                "required": ["card_key", "reason"],
             },
         },
     },
     {
         "type": "function",
         "function": {
-            "name": "aes_attack",
-            "description": "AES attacks: mode=attack runs 4-round AES-128 Square integral key recovery; mode=distinguish checks the 3-full-round integral distinguisher (AES-128/192/256); mode=plan returns the 4-14 round literature landscape; mode=fault runs full 10-round AES-128 key recovery ONLY under an explicit single-bit fault-injection model at the final-round input (NOT a black-box break); mode=campaign runs the bounded single-key black-box 10-round AES-128 method-combination negative-result audit; mode=transfer runs the cross-cipher method-transfer lab (negative result, recovers NO key); mode=retracing runs the public 5-round AES-128 retracing boomerang/yoyo full key recovery in the adaptive chosen-plaintext/ciphertext model (5/10 rounds, NOT full AES). Use record=true to store experiment/report/evidence.",
+            "name": "analyze_cipher_dag",
+            "description": "CLAASP-style unified CipherDAG IR compiler: builds a DAG for present/gift/rectangle/skinny/led/midori/prince/speck32/alzette/lblock-feistel and runs CP-SAT differential + exact CP-SAT linear (Wallen MOD_ADD) + Autoguess minimal guess-basis + statistical avalanche/SAC/BIC tests.",
             "parameters": {
                 "type": "object",
                 "properties": {
-                    "mode": {"type": "string", "enum": ["attack", "distinguish", "plan", "fault", "campaign", "transfer", "retracing"], "default": "attack"},
-                    "variant": {"type": "string", "enum": ["AES-128", "AES-192", "AES-256"], "default": "AES-128"},
-                    "rounds": {"type": "integer", "description": "attack: 4; distinguish: 3; fault: 10; campaign: 10; transfer: 10; retracing: 5; plan: any (defaults depend on mode)"},
-                    "sets": {"type": "integer", "default": 3, "description": "number of 256-text integral sets"},
-                    "active_byte": {"type": "integer", "default": 0},
-                    "faults_per_byte": {"type": "integer", "default": 5, "description": "fault mode: single-bit faults per byte position"},
-                    "seed": {"type": "integer", "default": 0},
-                    "key": {"type": "string", "description": "optional fixed 16-byte key hex"},
-                    "trials": {"type": "integer", "default": 3},
-                    "full_rounds": {"type": "boolean", "default": True},
-                    "yoyo_trials": {"type": "integer", "default": 12, "description": "transfer mode: yoyo trials per round count"},
-                    "sat_timeout": {"type": "number", "default": 8.0, "description": "transfer mode: SAT subprocess timeout seconds"},
-                    "rotation_seeds": {"type": "array", "items": {"type": "integer"}, "description": "retracing mode: optional four RNG seeds for column rotations"},
-                    "record": {"type": "boolean", "default": False},
+                    "preset": {"type": "string", "default": "present"},
+                    "rounds": {"type": "integer", "default": 2},
+                    "run_differential": {"type": "boolean", "default": True},
+                    "run_linear": {"type": "boolean", "default": True},
+                    "run_autoguess": {"type": "boolean", "default": True},
+                    "run_stats": {"type": "boolean", "default": True},
+                    "timeout": {"type": "number", "default": 20.0},
                 },
+            },
+        },
+    },
+    {
+        "type": "function",
+        "function": {
+            "name": "list_paper_reproductions",
+            "description": "List all 80 registered runnable paper reproductions with paper slug, skill name, category, target ciphers, and strict scope boundary.",
+            "parameters": {
+                "type": "object",
+                "properties": {
+                    "category": {"type": "string", "description": "Optional filter by category/subcategory (e.g. '1.1-A', 'D', '1.2-I')"},
+                },
+            },
+        },
+    },
+    {
+        "type": "function",
+        "function": {
+            "name": "reproduce_paper",
+            "description": "Execute and independently verify one of the 80 registered paper reproductions by KB paper slug or skill name, returning live metrics and scope boundary.",
+            "parameters": {
+                "type": "object",
+                "properties": {
+                    "paper": {"type": "string", "description": "Canonical KB paper slug or skill name (use list_paper_reproductions to see all 80)"},
+                },
+                "required": ["paper"],
+            },
+        },
+    },
+    {
+        "type": "function",
+        "function": {
+            "name": "run_advanced_primitive",
+            "description": "Run one of SymAgent's 21 advanced cryptanalytic engines: impossible_boomerang, super_sbox_inbound, quantum_resources, simon_even_mansour, diamond_herding, ml_distinguisher, biclique_partition, branch_number, monomial_prediction, fast_correlation_lfsr, mitm_preimage, invariant_subspace, truncated_diff, sponge_collision_zerosum, dag_linear_and_stats, sbox_invariants_and_equiv, trail_realizability, blind_benchmark, frontier_cipher_analysis, export_formal_models, or evolve_distinguisher.",
+            "parameters": {
+                "type": "object",
+                "properties": {
+                    "primitive": {
+                        "type": "string",
+                        "enum": [
+                            "impossible_boomerang",
+                            "super_sbox_inbound",
+                            "quantum_resources",
+                            "simon_even_mansour",
+                            "diamond_herding",
+                            "ml_distinguisher",
+                            "biclique_partition",
+                            "branch_number",
+                            "monomial_prediction",
+                            "fast_correlation_lfsr",
+                            "mitm_preimage",
+                            "invariant_subspace",
+                            "truncated_diff",
+                            "sponge_collision_zerosum",
+                            "dag_linear_and_stats",
+                            "sbox_invariants_and_equiv",
+                            "trail_realizability",
+                            "blind_benchmark",
+                            "frontier_cipher_analysis",
+                            "export_formal_models",
+                            "evolve_distinguisher",
+                        ],
+                    },
+                    "cipher": {"type": "string", "default": "present"},
+                    "params": {"type": "object", "description": "Optional engine-specific keyword overrides"},
+                },
+                "required": ["primitive"],
+            },
+        },
+    },
+    {
+        "type": "function",
+        "function": {
+            "name": "semantic_kb_search",
+            "description": "Hybrid offline semantic (TF-IDF + bilingual symmetric-cryptanalysis ontology expansion) + FTS5 RRF search across all KB ciphers, papers, method cards, skills, standards, and code templates.",
+            "parameters": {
+                "type": "object",
+                "properties": {
+                    "query": {"type": "string", "description": "Chinese, English, or mixed concept query"},
+                    "kind": {"type": "string", "description": "Optional filter: cipher, paper, method_card, skill, standard, code_template"},
+                    "limit": {"type": "integer", "default": 12},
+                },
+                "required": ["query"],
             },
         },
     },
@@ -1098,25 +1209,32 @@ TOOL_SCHEMAS: List[Dict[str, Any]] = [
 class ToolContext:
     conn: sqlite3.Connection
     workspace: Path = WORKSPACE_DIR
-    role: str = "researcher"
-    isolation_mode: str = "standard"
-    worker_name: Optional[str] = None
+    role: Optional[str] = None
+    isolation: str = "standard"
+    deadline: Optional[float] = None  # time.monotonic() deadline
     session_id: Optional[int] = None
+    max_concurrent_jobs: int = 2
 
     def _safe(self, path: str) -> Path:
-        if not roles.path_allowed(path, self.isolation_mode, self.worker_name):
-            raise ValueError(f"path not visible under isolation_mode={self.isolation_mode}")
-        return safe_workspace_path(self.workspace, path, create_parent=True)
+        root = self.workspace.resolve()
+        target = (root / path).resolve()
+        if root != target and root not in target.parents:
+            raise ValueError("path escapes the agent workspace")
+        target.parent.mkdir(parents=True, exist_ok=True)
+        return target
+
+    def remaining(self) -> Optional[float]:
+        if self.deadline is None:
+            return None
+        return self.deadline - time.monotonic()
 
 
 def execute_tool(name: str, arguments: Dict[str, Any], ctx: ToolContext) -> Dict[str, Any]:
-    if not roles.tool_allowed(name, ctx.role, ctx.isolation_mode):
-        return {
-            "ok": False,
-            "result": {
-                "error": f"tool '{name}' is not allowed for role={ctx.role} isolation={ctx.isolation_mode}"
-            },
-        }
+    # Hard role boundary: enforce the allowlist before any side effect.
+    if ctx.role and name not in ("finish", "load_skill") and not roles.tool_allowed(ctx.role, name):
+        return {"ok": False, "result": f"tool '{name}' is not allowed for role '{ctx.role}'"}
+    if ctx.deadline is not None and time.monotonic() >= ctx.deadline and name not in ("finish",):
+        return {"ok": False, "result": "wall-clock deadline reached; stop calling tools and summarize"}
     if name == "search_kb":
         return {"ok": True, "result": kb.search(ctx.conn, arguments["query"], int(arguments.get("limit", 10)))}
     if name == "get_cipher":
@@ -1333,10 +1451,6 @@ def execute_tool(name: str, arguments: Dict[str, Any], ctx: ToolContext) -> Dict
             raise ValueError("method must be differential or linear")
         return {"ok": True, "result": result}
     if name == "run_experiment":
-        extra: Dict[str, Any] = {}
-        for key in ("sets", "active_byte", "faults_per_byte", "seed"):
-            if key in arguments and arguments.get(key) is not None:
-                extra[key] = int(arguments[key])
         exp = pipeline.run_experiment(
             ctx.conn,
             arguments.get("cipher", "present"),
@@ -1344,8 +1458,6 @@ def execute_tool(name: str, arguments: Dict[str, Any], ctx: ToolContext) -> Dict
             int(arguments["max_rounds"]),
             objective=arguments.get("objective", "weight"),
             timeout=float(arguments.get("timeout", 30)),
-            engine=str(arguments.get("engine") or "auto"),
-            config_extra=extra or None,
         )
         return {
             "ok": True,
@@ -1373,17 +1485,28 @@ def execute_tool(name: str, arguments: Dict[str, Any], ctx: ToolContext) -> Dict
     if name == "run_python":
         code = arguments["code"]
         timeout = float(arguments.get("timeout", 120))
-        result = run_python_code(code, workspace=ctx.workspace, timeout=timeout)
+        remaining = ctx.remaining()
+        if remaining is not None:
+            if remaining <= 2:
+                return {"ok": False, "result": "no wall-clock budget left for run_python"}
+            timeout = min(timeout, max(1.0, remaining - 1.0))
+        path = ctx._safe(f"agent_snippet_{int(time.time())}.py")
+        path.write_text(code, encoding="utf-8")
+        env = sandbox_env()
+        try:
+            proc = subprocess.run(
+                [sys.executable, str(path)],
+                cwd=str(ctx.workspace.resolve()),
+                env=env,
+                capture_output=True,
+                text=True,
+                timeout=timeout,
+            )
+        except subprocess.TimeoutExpired:
+            return {"ok": False, "result": {"stdout": "", "stderr": f"timeout after {timeout}s"}}
         return {
-            "ok": bool(result.get("ok")),
-            "result": {
-                "returncode": result.get("returncode"),
-                "status": result.get("status"),
-                "timed_out": bool(result.get("timed_out")),
-                "duration_ms": result.get("duration_ms"),
-                "stdout": (result.get("stdout") or "")[-12000:],
-                "stderr": (result.get("stderr") or "")[-8000:],
-            },
+            "ok": proc.returncode == 0,
+            "result": {"returncode": proc.returncode, "stdout": proc.stdout[-12000:], "stderr": proc.stderr[-8000:]},
         }
     if name == "frontier_scan":
         query = arguments.get("query")
@@ -1572,389 +1695,661 @@ def execute_tool(name: str, arguments: Dict[str, Any], ctx: ToolContext) -> Dict
     if name == "campaign_tree":
         result = campaign.tree(ctx.conn, str(arguments["ident"]))
         return {"ok": bool(result.get("ok")), "result": result}
-    if name == "memory_status":
-        return {"ok": True, "result": live_memory.memory_status(ctx.workspace)}
-    if name == "read_live_memory":
+    if name == "load_skill":
+        skill = skills_lib.get_skill(str(arguments.get("name") or ""))
+        if not skill:
+            available = [s["name"] for s in skills_lib.list_skills()]
+            return {"ok": False, "result": f"skill not found: {arguments.get('name')}; available={available}"}
+        return {"ok": True, "result": skill}
+    if name == "living_memory_read":
+        isolation = ctx.isolation or "standard"
+        wanted = arguments.get("name")
+        if wanted:
+            try:
+                key = living_memory.canonical_name(str(wanted))
+            except ValueError as exc:
+                return {"ok": False, "result": str(exc)}
+            if key not in living_memory.visible_files(isolation):
+                return {"ok": False, "result": f"layer {key} is not visible in isolation mode '{isolation}'"}
+            return {"ok": True, "result": {"name": key, "text": living_memory.read_file(key)}}
+        return {
+            "ok": True,
+            "result": {
+                "isolation": isolation,
+                "files": {key: living_memory.read_file(key) for key in living_memory.visible_files(isolation)},
+                "status": [row for row in living_memory.status()
+                           if row["name"] in living_memory.visible_files(isolation)],
+            },
+        }
+    if name == "living_memory_append":
+        isolation = ctx.isolation or "standard"
+        if isolation != "standard":
+            return {"ok": False, "result": f"living memory is read-only in isolation mode '{isolation}'"}
         try:
-            result = live_memory.read_memory(ctx.workspace, arguments["name"],
-                                             isolation_mode=ctx.isolation_mode)
+            key = living_memory.canonical_name(str(arguments["name"]))
         except ValueError as exc:
             return {"ok": False, "result": str(exc)}
-        return {"ok": bool(result.get("ok")), "result": result}
-    if name == "write_live_memory":
+        if key == "ARCHIVE_LOG":
+            return {"ok": False, "result": "ARCHIVE_LOG is managed by archive, not append"}
         try:
-            result = live_memory.write_memory(
-                ctx.workspace, arguments["name"], arguments["content"],
-                mode=arguments.get("mode", "replace"),
-                isolation_mode=ctx.isolation_mode,
-                archive_overflow=bool(arguments.get("archive_overflow", False)),
-            )
-        except (ValueError, live_memory.MemoryBudgetError) as exc:
+            res = living_memory.append(key, str(arguments["text"]))
+        except living_memory.MemoryBudgetError as exc:
             return {"ok": False, "result": str(exc)}
-        return {"ok": bool(result.get("ok")), "result": result}
-    if name == "list_challenges":
-        rows = []
-        for item in oracle_lib.list_challenges():
-            status = oracle_lib.challenge_status(item)
-            rows.append({
-                "challenge_id": item.get("challenge_id"),
-                "title": item.get("title"),
-                "require_independent_review": bool(item.get("require_independent_review", False)),
-                "oracle_valid": status["ok"],
-                "oracle_sha256": status.get("expected_sha256"),
-                "specification_markdown": item.get("specification_markdown"),
-            })
-        return {"ok": True, "result": rows}
-    if name == "verify_oracle":
-        result = oracle_lib.verify_oracle(
-            ctx.conn, str(arguments["challenge_id"]), arguments.get("witness") or {},
-            session_id=ctx.session_id, author=ctx.worker_name or ctx.role,
-        )
-        return {"ok": bool(result.get("ok")), "result": result}
-    if name == "submit_review":
-        result = oracle_lib.submit_review(
-            ctx.conn, str(arguments["challenge_id"]), arguments.get("witness") or {},
-            str(arguments.get("reasoning", "")), session_id=ctx.session_id,
-            reviewer=ctx.worker_name or ctx.role,
-        )
-        return {"ok": bool(result.get("ok")), "result": result}
-    if name == "archive_challenge_report":
-        result = oracle_lib.archive_report(
-            ctx.conn, str(arguments["challenge_id"]), arguments.get("out_path"),
-        )
-        return {"ok": bool(result.get("ok")), "result": result}
-    if name == "search_library_paper":
-        hits = pdf_library.search_pages(
-            ctx.conn, str(arguments.get("query", "")),
-            doc_id=arguments.get("doc_id"),
-            limit=int(arguments.get("limit", 10)),
-            approved_only=bool(arguments.get("approved_only", False)),
+        return {"ok": True, "result": res}
+    if name == "library_search":
+        hits = library.search(
+            ctx.conn, str(arguments["query"]), limit=int(arguments.get("limit", 8)),
+            paper=arguments.get("paper"),
         )
         return {"ok": True, "result": hits}
-    if name == "read_library_paper":
-        result = pdf_library.read_pages(
-            ctx.conn, int(arguments["doc_id"]),
-            page_start=int(arguments.get("page_start", 1)),
-            page_end=arguments.get("page_end"),
-            max_chars=int(arguments.get("max_chars", 12000)),
-        )
-        return {"ok": bool(result.get("ok")), "result": result}
-    if name == "list_knowledge_cards":
-        rows = pdf_library.list_cards(
-            ctx.conn, status=arguments.get("status"),
-            topic=arguments.get("topic"), limit=int(arguments.get("limit", 30)),
-        )
-        return {"ok": True, "result": rows}
-    if name == "get_knowledge_card":
-        card = pdf_library.get_card(ctx.conn, str(arguments["card_key"]))
-        return {"ok": bool(card), "result": card}
-    if name == "submit_compute_job":
+    if name == "library_read":
         try:
-            job = get_compute_manager().submit(
-                ctx.conn, str(arguments["code"]),
-                timeout_seconds=float(arguments.get("timeout_seconds", 120)),
-                requested_by=ctx.worker_name or ctx.role,
-                session_id=ctx.session_id,
-                workspace=str(ctx.workspace),
-            )
-            wait_seconds = float(arguments.get("wait_seconds", 0) or 0)
-            if wait_seconds > 0:
-                job = get_compute_manager().wait(ctx.conn, int(job["id"]), timeout=wait_seconds)
-        except ValueError as exc:
-            return {"ok": False, "result": str(exc)}
-        return {"ok": True, "result": job}
-    if name == "get_compute_job":
-        job = get_compute_manager().get(ctx.conn, int(arguments["job_id"]))
-        return {"ok": bool(job), "result": job}
-    if name == "list_compute_jobs":
-        rows = get_compute_manager().list(
-            ctx.conn, limit=int(arguments.get("limit", 20)), status=arguments.get("status"),
-        )
-        return {"ok": True, "result": rows}
-    if name == "cancel_compute_job":
-        result = get_compute_manager().cancel(ctx.conn, int(arguments["job_id"]))
-        return {"ok": bool(result.get("ok")), "result": result}
-    if name == "post_board":
-        try:
-            result = roles.post_board(
-                ctx.conn, str(arguments["body"]),
-                author=ctx.worker_name or ctx.role, role=ctx.role,
-                kind=str(arguments.get("kind", "update")), session_id=ctx.session_id,
-            )
-        except ValueError as exc:
-            return {"ok": False, "result": str(exc)}
-        return {"ok": bool(result.get("ok")), "result": result}
-    if name == "read_board":
-        rows = roles.read_board(
-            ctx.conn, session_id=ctx.session_id, limit=int(arguments.get("limit", 50)),
-        )
-        return {"ok": True, "result": rows}
-    if name == "save_checkpoint":
-        if ctx.session_id is None:
-            return {"ok": False, "result": "no active session_id for checkpoint"}
-        try:
-            result = checkpoints_lib.save_checkpoint(
-                ctx.conn, int(ctx.session_id), kind=str(arguments.get("kind", "manual")),
-            )
-        except ValueError as exc:
-            return {"ok": False, "result": str(exc)}
-        return {"ok": bool(result.get("ok")), "result": result}
-    if name == "list_checkpoints":
-        rows = checkpoints_lib.list_checkpoints(
-            ctx.conn, session_id=ctx.session_id, limit=int(arguments.get("limit", 20)),
-        )
-        return {"ok": True, "result": rows}
-    if name == "restore_checkpoint":
-        result = checkpoints_lib.restore_checkpoint(ctx.conn, int(arguments["checkpoint_id"]))
-        return {"ok": bool(result.get("ok")), "result": result}
-    if name == "list_skills":
-        query_text = arguments.get("query")
-        rows = (skills_lib.find_skills(str(query_text), role=ctx.role)
-                if query_text else skills_lib.list_skills(role=ctx.role))
-        return {"ok": True, "result": rows}
-    if name == "load_skill":
-        skill = skills_lib.get_skill(str(arguments["name"]), role=ctx.role)
-        if not skill:
-            return {"ok": False, "result": {"error": "skill not found or invalid"}}
-        if not skill.get("role_allowed"):
-            return {"ok": False, "result": {"error": f"skill not available for role={ctx.role}"}}
-        return {"ok": True, "result": skill}
-    if name == "context_ls":
-        return {"ok": True, "result": context_fs.list_dir(
-            ctx.conn, str(arguments.get("uri", "")), limit=int(arguments.get("limit", 200)),
-        )}
-    if name == "context_tree":
-        return {"ok": True, "result": context_fs.tree(
-            ctx.conn, str(arguments.get("uri", "")), depth=int(arguments.get("depth", 2)),
-            limit=int(arguments.get("limit", 200)),
-        )}
-    if name == "context_read":
-        try:
-            result = context_fs.read(
-                ctx.conn, str(arguments["uri"]), level=int(arguments.get("level", 2)),
+            result = library.read_pages(
+                ctx.conn, str(arguments["paper"]), pages=arguments.get("pages"),
                 max_chars=int(arguments.get("max_chars", 12000)),
-                page_start=arguments.get("page_start"), page_end=arguments.get("page_end"),
             )
-        except ValueError as exc:
-            return {"ok": False, "result": str(exc)}
-        return {"ok": bool(result.get("ok")), "result": result}
-    if name == "context_find":
-        try:
-            result = context_fs.find(
-                ctx.conn, str(arguments.get("query", "")),
-                target_uri=str(arguments.get("target_uri", "")),
-                level=arguments.get("level"),
-                limit=int(arguments.get("limit", 10)),
-                session_id=ctx.session_id,
-            )
-        except ValueError as exc:
-            return {"ok": False, "result": str(exc)}
-        return {"ok": bool(result.get("ok")), "result": result}
-    if name == "context_traces":
-        return {"ok": True, "result": context_fs.list_traces(ctx.conn, limit=int(arguments.get("limit", 20)))}
-    if name == "commit_session":
-        sid = arguments.get("session_id", ctx.session_id)
-        if sid is None:
-            return {"ok": False, "result": "no session_id available"}
-        result = session_memory.commit_session(
-            ctx.conn, int(sid), keep_last=int(arguments.get("keep_last", 0)),
-            reason=str(arguments.get("reason", "manual")),
-        )
-        return {"ok": bool(result.get("ok")), "result": result}
-    if name == "revoke_knowledge_card":
-        result = pdf_library.revoke_card(
-            ctx.conn, str(arguments["card_key"]), str(arguments.get("reason", "")),
-            reviewer=str(arguments.get("reviewer", "steward")),
-        )
-        return {"ok": bool(result.get("ok")), "result": result}
-    if name == "aes_attack":
-        from ..analysis import (aes_blackbox_campaign, aes_fault, aes_integral,
-                                aes_method_transfer, aes_retracing_boomerang)
-
-        mode = str(arguments.get("mode") or "attack").lower()
-        variant = str(arguments.get("variant") or "AES-128")
-        default_rounds = (10 if mode in ("fault", "campaign", "transfer")
-                          else 5 if mode == "retracing"
-                          else 3 if mode == "distinguish" else 4)
-        rounds_arg = arguments.get("rounds")
-        rounds = default_rounds if rounds_arg is None else int(rounds_arg)
-        seed = int(arguments.get("seed", 0))
-        active_byte = int(arguments.get("active_byte", 0))
-        key_hex = arguments.get("key")
-        if mode == "retracing":
-            if variant.upper().replace("_", "-") not in ("AES-128", "AES128"):
-                return {"ok": False, "result": "AES retracing-boomerang attack currently targets AES-128 only"}
-            try:
-                if arguments.get("record"):
-                    exp = pipeline.run_aes_retracing_boomerang_experiment(
-                        ctx.conn, rounds=rounds, seed=seed, key_hex=key_hex,
-                        max_base_pairs=int(arguments.get("max_base_pairs", 512)),
-                        max_friend_pairs=int(arguments.get("max_friend_pairs", 256)),
-                        rotation_seeds=arguments.get("rotation_seeds"),
-                    )
-                    best = exp.get("best_result") or {}
-                    return {
-                        "ok": bool(best.get("verified")),
-                        "result": {
-                            "experiment_id": exp.get("id"), "slug": exp.get("slug"),
-                            "status": exp.get("status"), "report_path": exp.get("report_path"),
-                            "benchmark_comparison": exp.get("benchmark_comparison"),
-                            "best_result": best,
-                        },
-                    }
-                result = aes_retracing_boomerang.retracing_boomerang_attack(
-                    rounds=rounds, seed=seed, key_hex=key_hex,
-                    max_base_pairs=int(arguments.get("max_base_pairs", 512)),
-                    max_friend_pairs=int(arguments.get("max_friend_pairs", 256)),
-                    rotation_seeds=arguments.get("rotation_seeds"),
-                )
-                result["verification"] = aes_retracing_boomerang.verify_attack(
-                    result, expected_key_hex=key_hex,
-                )
-            except Exception as exc:
-                return {"ok": False, "result": str(exc)}
-            return {"ok": bool(result.get("verified")), "result": result}
-        if mode == "transfer":
-            if variant.upper().replace("_", "-") not in ("AES-128", "AES128"):
-                return {"ok": False, "result": "AES method-transfer lab currently targets AES-128 only"}
-            kwargs = {
-                "rounds": rounds, "seed": seed,
-                "cube_dim8": int(arguments.get("cube_dim8", 4)),
-                "cube_dim12": int(arguments.get("cube_dim12", 1)),
-                "cube_dim16": int(arguments.get("cube_dim16", 4)),
-                "cube_dim20": int(arguments.get("cube_dim20", 1)),
-                "structured_cubes": int(arguments.get("structured_cubes", 3)),
-                "yoyo_trials": int(arguments.get("yoyo_trials", 12) or 12),
-                "sat_timeout": float(arguments.get("sat_timeout", 8.0) or 8.0),
-                "sat_partial_tests": tuple(
-                    int(x) for x in arguments.get("sat_partial_tests", (8, 16))
-                ),
-            }
-            try:
-                if arguments.get("record"):
-                    exp = pipeline.run_aes_method_transfer_experiment(ctx.conn, **kwargs)
-                    best = exp.get("best_result") or {}
-                    return {
-                        "ok": bool(best.get("verified")),
-                        "result": {
-                            "experiment_id": exp.get("id"), "slug": exp.get("slug"),
-                            "status": exp.get("status"), "report_path": exp.get("report_path"),
-                            "benchmark_comparison": exp.get("benchmark_comparison"),
-                            "best_result": best,
-                        },
-                    }
-                result = aes_method_transfer.run_transfer_lab(**kwargs)
-            except Exception as exc:
-                return {"ok": False, "result": str(exc)}
-            return {"ok": bool(result.get("verified")), "result": result}
-        if mode == "campaign":
-            if variant.upper().replace("_", "-") not in ("AES-128", "AES128"):
-                return {"ok": False, "result": "AES black-box campaign currently targets AES-128 only"}
-            try:
-                if arguments.get("record"):
-                    exp = pipeline.run_aes_blackbox_campaign_experiment(
-                        ctx.conn, rounds=rounds, seed=seed,
-                        active_timeout=float(arguments.get("active_timeout", 3.0)),
-                        active_workers=2,
-                        integral_trials=max(1, int(arguments.get("trials", 2) or 2)),
-                        local_inversion_trials=max(1, int(arguments.get("local_inversion_trials", 30) or 30)),
-                    )
-                    best = exp.get("best_result") or {}
-                    return {
-                        "ok": bool(best.get("verified")),
-                        "result": {
-                            "experiment_id": exp.get("id"),
-                            "slug": exp.get("slug"),
-                            "status": exp.get("status"),
-                            "report_path": exp.get("report_path"),
-                            "benchmark_comparison": exp.get("benchmark_comparison"),
-                            "best_result": best,
-                        },
-                    }
-                result = aes_blackbox_campaign.run_campaign(
-                    rounds=rounds, seed=seed,
-                    active_timeout=float(arguments.get("active_timeout", 3.0)),
-                    active_workers=2,
-                    integral_trials=max(1, int(arguments.get("trials", 2) or 2)),
-                    local_inversion_trials=max(1, int(arguments.get("local_inversion_trials", 30) or 30)),
-                )
-            except Exception as exc:
-                return {"ok": False, "result": str(exc)}
-            return {"ok": bool(result.get("verified")), "result": result}
-        if mode == "plan":
-            result = aes_integral.plan(rounds, variant=variant)
             return {"ok": True, "result": result}
-        if mode == "distinguish":
-            try:
-                result = aes_integral.distinguish(
-                    rounds, trials=int(arguments.get("trials", 3)),
-                    active_byte=active_byte, seed=seed, key_hex=key_hex,
-                    full_rounds=bool(arguments.get("full_rounds", True)),
-                    variant=variant,
-                )
-            except Exception as exc:
-                return {"ok": False, "result": str(exc)}
-            return {"ok": result.get("error") is None, "result": result}
-        if mode not in ("attack", "fault"):
-            return {"ok": False, "result": f"unknown aes_attack mode: {mode}"}
-        if variant.upper().replace("_", "-") not in ("AES-128", "AES128"):
-            return {
-                "ok": False,
-                "result": "AES Square/fault key recovery currently supports AES-128 only; "
-                          "use mode='distinguish' for AES-192/256",
-            }
-        if mode == "fault":
-            faults_per_byte = int(arguments.get("faults_per_byte", 5) or 5)
-            try:
-                if arguments.get("record"):
-                    exp = pipeline.run_aes_fault_experiment(
-                        ctx.conn, rounds=rounds, faults_per_byte=faults_per_byte,
-                        seed=seed, key_hex=key_hex,
-                    )
-                    best = exp.get("best_result") or {}
-                    return {
-                        "ok": bool(best.get("verified")),
-                        "result": {
-                            "experiment_id": exp.get("id"),
-                            "slug": exp.get("slug"),
-                            "status": exp.get("status"),
-                            "report_path": exp.get("report_path"),
-                            "benchmark_comparison": exp.get("benchmark_comparison"),
-                            "best_result": best,
-                        },
-                    }
-                result = aes_fault.fault_attack(
-                    rounds=rounds, faults_per_byte=faults_per_byte,
-                    key_hex=key_hex, seed=seed,
-                )
-            except Exception as exc:
-                return {"ok": False, "result": str(exc)}
-            return {"ok": bool(result.get("verified")), "result": result}
-        try:
-            if arguments.get("record"):
-                exp = pipeline.run_aes_attack_experiment(
-                    ctx.conn, rounds=rounds, sets=int(arguments.get("sets", 3)),
-                    active_byte=active_byte, seed=seed, key_hex=key_hex,
-                )
-                best = exp.get("best_result") or {}
-                return {
-                    "ok": bool(best.get("verified")),
-                    "result": {
-                        "experiment_id": exp.get("id"),
-                        "slug": exp.get("slug"),
-                        "status": exp.get("status"),
-                        "report_path": exp.get("report_path"),
-                        "benchmark_comparison": exp.get("benchmark_comparison"),
-                        "best_result": best,
-                    },
-                }
-            result = aes_integral.square_attack(
-                rounds, sets=int(arguments.get("sets", 3)), active_byte=active_byte,
-                key_hex=key_hex, seed=seed,
-            )
-        except Exception as exc:
+        except ValueError as exc:
             return {"ok": False, "result": str(exc)}
-        return {"ok": bool(result.get("verified")), "result": result}
+    if name == "library_cards":
+        if ctx.isolation in ("clean_room", "zero_import"):
+            return {"ok": False, "result": f"library cards are not visible in isolation mode '{ctx.isolation}'"}
+        rows = library.list_cards(
+            ctx.conn, status=arguments.get("status", "approved"),
+            paper=arguments.get("paper"), limit=int(arguments.get("limit", 20)),
+        )
+        return {"ok": True, "result": rows}
+    if name == "library_card_add":
+        if ctx.isolation != "standard":
+            return {"ok": False, "result": f"cannot add cards in isolation mode '{ctx.isolation}'"}
+        try:
+            card = library.add_card(
+                ctx.conn, str(arguments["paper"]), str(arguments["title"]),
+                str(arguments["body"]), pages=str(arguments.get("pages") or ""),
+                created_by=f"agent:{ctx.role or 'agent'}", approve=False,
+            )
+            return {"ok": True, "result": card}
+        except ValueError as exc:
+            return {"ok": False, "result": str(exc)}
+    if name == "submit_compute_job":
+        timeout = float(arguments.get("timeout", 600))
+        remaining = ctx.remaining()
+        if remaining is not None:
+            if remaining < 10:
+                return {"ok": False, "result": "remaining wall-clock < 10s; refusing to submit a compute job"}
+            timeout = min(timeout, max(5.0, remaining - 5.0))
+        try:
+            job = async_compute.submit_job(
+                ctx.conn,
+                code=str(arguments["code"]),
+                timeout=timeout,
+                label=arguments.get("label"),
+                args=list(arguments.get("args") or []),
+                max_concurrent=int(ctx.max_concurrent_jobs or 2),
+                session_id=ctx.session_id,
+                role=ctx.role,
+            )
+            job.pop("code", None)
+            return {"ok": True, "result": job}
+        except async_compute.ComputeLimitError as exc:
+            return {"ok": False, "result": str(exc)}
+    if name == "get_compute_job":
+        job = async_compute.get_job(ctx.conn, str(arguments["job_id"]))
+        if not job:
+            return {"ok": False, "result": f"compute job not found: {arguments['job_id']}"}
+        job.pop("code", None)
+        job["stdout_tail"] = str(job.get("stdout") or "")[-3000:]
+        job["stderr_tail"] = str(job.get("stderr") or "")[-1500:]
+        job.pop("stdout", None)
+        job.pop("stderr", None)
+        return {"ok": True, "result": job}
+    if name == "list_compute_jobs":
+        return {
+            "ok": True,
+            "result": async_compute.list_jobs(
+                ctx.conn, status=arguments.get("status"), limit=int(arguments.get("limit", 10))
+            ),
+        }
+    if name == "cancel_compute_job":
+        try:
+            job = async_compute.cancel_job(ctx.conn, str(arguments["job_id"]))
+            job.pop("code", None)
+            return {"ok": True, "result": job}
+        except ValueError as exc:
+            return {"ok": False, "result": str(exc)}
+    if name == "analyze_sbox":
+        from ..analysis import sbox_analyzer, spn_ciphers
+
+        table = arguments.get("table")
+        cipher_slug = str(arguments.get("cipher") or "").strip().lower()
+        include_tables = bool(arguments.get("include_tables", False))
+        export_constraints = str(arguments.get("export_constraints") or "").strip().lower()
+        if table is not None:
+            prof = sbox_analyzer.full_sbox_report(
+                [int(x) for x in table],
+                export_constraints=export_constraints,
+                include_tables=include_tables,
+            )
+            return {"ok": True, "result": {"source": "custom", **prof}}
+        if not cipher_slug:
+            return {"ok": False, "result": "provide either 'cipher' or 'table'"}
+        if cipher_slug in spn_ciphers.ALL_SPN_SPECS:
+            spec = spn_ciphers.ALL_SPN_SPECS[cipher_slug]
+            prof = sbox_analyzer.full_sbox_report(
+                spec.sbox,
+                export_constraints=export_constraints,
+                include_tables=include_tables,
+            )
+            return {"ok": True, "result": {"cipher": cipher_slug, "source": "spn_spec", **prof}}
+        record = kb.get_cipher(ctx.conn, cipher_slug)
+        if not record:
+            return {"ok": False, "result": f"cipher not found: {cipher_slug}"}
+        profiles = []
+        for comp in record.get("components") or []:
+            if comp.get("kind") != "sbox":
+                continue
+            spec = comp.get("spec") or {}
+            tables = spec.get("tables") or ([spec["table"]] if "table" in spec else [])
+            for idx, tbl in enumerate(tables):
+                if isinstance(tbl, list) and tbl:
+                    try:
+                        p = sbox_analyzer.full_sbox_report(
+                            [int(x) for x in tbl],
+                            export_constraints=export_constraints,
+                            include_tables=include_tables,
+                        )
+                        profiles.append({"name": comp.get("name"), "index": idx, **p})
+                    except Exception as exc:
+                        profiles.append({"name": comp.get("name"), "index": idx, "error": str(exc)})
+        if not profiles:
+            return {"ok": False, "result": f"no S-box table found in KB for '{cipher_slug}'"}
+        return {"ok": True, "result": {"cipher": cipher_slug, "sboxes": profiles}}
+    if name == "check_impossible_differential":
+        from ..analysis import impossible
+
+        timeout = float(arguments.get("timeout", 20.0))
+        rem = ctx.remaining()
+        if rem is not None:
+            timeout = min(timeout, max(1.0, rem - 2.0))
+        cipher_slug = str(arguments["cipher"]).lower()
+        rounds = int(arguments["rounds"])
+        din = arguments.get("input_diff")
+        dout = arguments.get("output_diff")
+        if din and dout:
+            res = impossible.check_for(
+                cipher_slug, rounds, int(str(din), 16), int(str(dout), 16), timeout=timeout
+            ).as_dict()
+        else:
+            res = impossible.search_single_bit(
+                cipher_slug, rounds, max_pairs=int(arguments.get("max_pairs", 32)),
+                timeout=min(timeout, 5.0),
+            )
+        return {"ok": True, "result": res}
+    if name == "search_division_property":
+        from ..analysis import division, integral_eval
+
+        timeout = float(arguments.get("timeout", 15.0))
+        rem = ctx.remaining()
+        if rem is not None:
+            timeout = min(timeout, max(1.0, rem - 2.0))
+        active = integral_eval.parse_bits(str(arguments.get("active_bits", "0-15")))
+        bits_arg = arguments.get("bits")
+        bits = integral_eval.parse_bits(str(bits_arg)) if bits_arg else None
+        res = division.search_for(
+            str(arguments["cipher"]).lower(), int(arguments["rounds"]), active,
+            timeout=timeout, bits=bits,
+        ).as_dict()
+        return {"ok": True, "result": res}
+    if name == "search_boomerang":
+        from ..analysis import boomerang
+
+        timeout = float(arguments.get("timeout", 30.0))
+        rem = ctx.remaining()
+        if rem is not None:
+            timeout = min(timeout, max(2.0, rem - 2.0))
+        res = boomerang.plan_for(
+            str(arguments["cipher"]).lower(),
+            int(arguments["upper_rounds"]),
+            int(arguments["lower_rounds"]),
+            timeout=timeout,
+            middle_rounds=int(arguments.get("middle_rounds", 1)),
+        ).as_dict()
+        return {"ok": True, "result": res}
+    if name == "search_differential_linear":
+        from ..analysis import differential_linear
+
+        timeout = float(arguments.get("timeout", 30.0))
+        rem = ctx.remaining()
+        if rem is not None:
+            timeout = min(timeout, max(2.0, rem - 2.0))
+        res = differential_linear.plan_for(
+            str(arguments["cipher"]).lower(),
+            int(arguments["differential_rounds"]),
+            int(arguments["linear_rounds"]),
+            timeout=timeout,
+            middle_rounds=int(arguments.get("middle_rounds", 1)),
+        ).as_dict()
+        return {"ok": True, "result": res}
+    if name == "plan_key_recovery":
+        from ..analysis import key_recovery
+
+        timeout = float(arguments.get("timeout", 30.0))
+        rem = ctx.remaining()
+        if rem is not None:
+            timeout = min(timeout, max(2.0, rem - 2.0))
+        cipher_slug = str(arguments["cipher"]).lower()
+        res = key_recovery.plan_from_search(
+            cipher_slug,
+            int(arguments["rounds"]),
+            key_bits=int(arguments.get("key_bits", 80 if cipher_slug == "present" else 128)),
+            recovery_rounds=int(arguments.get("recovery_rounds", 1)),
+            target_pairs=int(arguments.get("target_pairs", 2)),
+            timeout=timeout,
+        ).as_dict()
+        return {"ok": True, "result": res}
+    if name == "estimate_attack_cost":
+        from .. import attack as attack_lib
+
+        if arguments.get("attack_id") is not None:
+            res = attack_lib.from_attack_record(ctx.conn, int(arguments["attack_id"]))
+            return {"ok": True, "result": res.as_dict() if hasattr(res, "as_dict") else res}
+        method = str(arguments.get("method") or "differential").lower()
+        prob = arguments.get("probability_log2")
+        if prob is None:
+            return {"ok": False, "result": "provide either 'attack_id' or 'probability_log2'"}
+        if method.startswith("linear"):
+            res = attack_lib.estimate_linear(
+                cipher=str(arguments.get("cipher") or "unknown"),
+                correlation_log2=float(prob),
+                key_bits=int(arguments.get("key_bits") or 128),
+                block_bits=int(arguments.get("block_bits") or 64),
+                guessed_key_bits=int(arguments.get("guessed_key_bits") or 0),
+                distinguisher_rounds=int(arguments.get("distinguisher_rounds") or 1),
+                key_recovery_rounds=int(arguments.get("key_recovery_rounds") or 0),
+            )
+        else:
+            res = attack_lib.estimate_differential(
+                cipher=str(arguments.get("cipher") or "unknown"),
+                probability_log2=float(prob),
+                key_bits=int(arguments.get("key_bits") or 128),
+                block_bits=int(arguments.get("block_bits") or 64),
+                guessed_key_bits=int(arguments.get("guessed_key_bits") or 0),
+                distinguisher_rounds=int(arguments.get("distinguisher_rounds") or 1),
+                key_recovery_rounds=int(arguments.get("key_recovery_rounds") or 0),
+            )
+        return {"ok": True, "result": res.as_dict() if hasattr(res, "as_dict") else res}
+    if name == "living_memory_archive":
+        if ctx.isolation != "standard":
+            return {"ok": False, "result": f"living memory is read-only in isolation mode '{ctx.isolation}'"}
+        try:
+            res = living_memory.archive(
+                str(arguments["layer"]),
+                matcher=arguments.get("matcher"),
+            )
+            return {"ok": True, "result": res}
+        except ValueError as exc:
+            return {"ok": False, "result": str(exc)}
+    if name == "search_skills":
+        include_papers = ctx.isolation == "standard"
+        hits = skills_lib.search_skills(
+            str(arguments.get("query") or ""),
+            tag=arguments.get("tag"),
+            include_papers=include_papers,
+            limit=int(arguments.get("limit", 10)),
+        )
+        return {"ok": True, "result": hits}
+    if name == "solve_guess_and_determine":
+        from ..analysis import autoguess
+
+        timeout = float(arguments.get("timeout", 20.0))
+        rem = ctx.remaining()
+        if rem is not None:
+            timeout = min(timeout, max(1.0, rem - 2.0))
+        res = autoguess.solve_guess_and_determine(
+            arguments.get("relations") or [],
+            known=arguments.get("known") or [],
+            targets=arguments.get("targets"),
+            max_steps=int(arguments.get("max_steps", 10)),
+            timeout=timeout,
+        )
+        return {"ok": True, "result": res}
+    if name == "evaluate_avalanche":
+        from ..analysis import avalanche
+
+        res = avalanche.evaluate_avalanche(
+            str(arguments["cipher"]),
+            rounds=int(arguments["rounds"]) if arguments.get("rounds") is not None else None,
+            mode=str(arguments.get("mode") or "plaintext"),
+            trials=int(arguments.get("trials", 64)),
+            max_input_bits=int(arguments["max_input_bits"]) if arguments.get("max_input_bits") else None,
+        )
+        return {"ok": True, "result": res}
+    if name == "check_zero_correlation":
+        from ..analysis import zero_correlation
+
+        timeout = float(arguments.get("timeout", 20.0))
+        rem = ctx.remaining()
+        if rem is not None:
+            timeout = min(timeout, max(1.0, rem - 2.0))
+        cipher_slug = str(arguments["cipher"]).lower()
+        rounds = int(arguments["rounds"])
+        in_m = arguments.get("input_mask")
+        out_m = arguments.get("output_mask")
+        if in_m and out_m:
+            res = zero_correlation.check_for(
+                cipher_slug, rounds, int(str(in_m), 16), int(str(out_m), 16), timeout=timeout
+            ).as_dict()
+        else:
+            res = zero_correlation.search_single_bit(
+                cipher_slug, rounds, max_pairs=int(arguments.get("max_pairs", 32)),
+                timeout=min(timeout, 5.0),
+            )
+        return {"ok": True, "result": res}
+    if name == "search_cube_attack":
+        from ..analysis import stream_cube
+
+        res = stream_cube.search_cube(
+            str(arguments["cipher"]).lower(),
+            int(arguments["rounds"]),
+            cube_size=int(arguments.get("cube_size", 3)),
+            max_cubes=int(arguments.get("max_cubes", 24)),
+        )
+        return {"ok": True, "result": res}
+    if name == "analyze_sha2_diff":
+        from ..analysis import sha2_diff
+
+        alg = str(arguments.get("algorithm") or "sha256").lower()
+        mode = str(arguments.get("mode") or "diff").lower()
+        if mode == "modify":
+            block_size = 64 if alg == "sha256" else 128
+            res = sha2_diff.single_step_message_modify(
+                alg, b"\x00" * block_size,
+                int(arguments.get("step", 0)),
+                int(str(arguments.get("target_a", "12345678")), 16),
+            )
+        else:
+            res = sha2_diff.sample_diff(
+                alg,
+                steps=int(arguments.get("steps", 8)),
+                samples=int(arguments.get("samples", 64)),
+            )
+        return {"ok": True, "result": res}
+    if name == "analyze_rotational_xor":
+        from ..analysis import rotational_xor
+
+        res = rotational_xor.evaluate_speck32_rx(
+            rounds=int(arguments.get("rounds", 3)),
+            gamma=int(arguments.get("gamma", 1)),
+            samples=int(arguments.get("samples", 4096)),
+        )
+        return {"ok": True, "result": res}
+    if name == "analyze_cipher_dag":
+        from ..analysis import cipher_ir
+
+        timeout = float(arguments.get("timeout", 20.0))
+        rem = ctx.remaining()
+        if rem is not None:
+            timeout = min(timeout, max(2.0, rem - 2.0))
+        res = cipher_ir.analyze_preset_dag(
+            str(arguments.get("preset") or "present"),
+            rounds=int(arguments.get("rounds", 2)),
+            run_differential=bool(arguments.get("run_differential", True)),
+            run_linear=bool(arguments.get("run_linear", True)),
+            run_autoguess=bool(arguments.get("run_autoguess", True)),
+            run_stats=bool(arguments.get("run_stats", True)),
+            timeout=timeout,
+        )
+        return {"ok": True, "result": res}
+    if name == "list_paper_reproductions":
+        from ..analysis import paper_repro_suite
+
+        items = paper_repro_suite.list_reproductions()
+        cat = str(arguments.get("category") or "").strip().lower()
+        if cat:
+            items = [it for it in items if cat in it["category"].lower()]
+        return {"ok": True, "result": {"count": len(items), "reproductions": items}}
+    if name == "reproduce_paper":
+        from ..analysis import paper_repro_suite
+
+        try:
+            res = paper_repro_suite.run_reproduction(str(arguments["paper"]))
+            return {"ok": bool(res.get("verified")), "result": res}
+        except KeyError as exc:
+            return {"ok": False, "result": str(exc)}
+    if name == "run_advanced_primitive":
+        from ..analysis import advanced_primitives as ap
+
+        prim = str(arguments["primitive"]).strip().lower()
+        cipher = str(arguments.get("cipher") or "present").strip().lower()
+        params = dict(arguments.get("params") or {})
+        try:
+            if prim == "impossible_boomerang":
+                res = ap.check_impossible_boomerang(
+                    cipher,
+                    upper_rounds=int(params.get("upper_rounds", 1)),
+                    lower_rounds=int(params.get("lower_rounds", 1)),
+                    timeout=float(params.get("timeout", 15.0)),
+                )
+            elif prim == "super_sbox_inbound":
+                res = ap.solve_super_sbox_inbound(
+                    cipher if cipher in ("led", "midori", "skinny", "prince") else "led",
+                    delta_in=params.get("delta_in", (1, 0, 0, 0)),
+                    delta_out=params.get("delta_out"),
+                )
+            elif prim == "quantum_resources":
+                res = ap.estimate_quantum_resources(
+                    str(params.get("cipher_name") or cipher.upper()),
+                    int(params.get("block_bits", 128)),
+                    int(params.get("key_bits", 128)),
+                    method=str(params.get("method", "grover")),
+                )
+            elif prim == "simon_even_mansour":
+                res = ap.simulate_simon_even_mansour(
+                    n_bits=int(params.get("n_bits", 6)),
+                    seed=int(params.get("seed", 42)),
+                )
+            elif prim == "diamond_herding":
+                res = ap.build_diamond_structure(
+                    hash_bits=int(params.get("hash_bits", 12)),
+                    leaf_log2=int(params.get("leaf_log2", 4)),
+                    seed=int(params.get("seed", 42)),
+                )
+            elif prim == "ml_distinguisher":
+                res = ap.evaluate_feature_distinguisher(
+                    cipher if cipher in ("present", "gift", "speck32") else "present",
+                    rounds=int(params.get("rounds", 3)),
+                    input_diff=int(params.get("input_diff", 0xF)),
+                    train_samples=int(params.get("train_samples", 800)),
+                    test_samples=int(params.get("test_samples", 800)),
+                    seed=int(params.get("seed", 42)),
+                )
+            elif prim == "biclique_partition":
+                res = ap.evaluate_biclique_partition(
+                    str(params.get("cipher_name") or cipher.upper()),
+                    key_bits=int(params.get("key_bits", 128)),
+                    total_rounds=int(params.get("total_rounds", 32)),
+                    biclique_rounds=int(params.get("biclique_rounds", 4)),
+                    delta_bits=int(params.get("delta_bits", 8)),
+                    nabla_bits=int(params.get("nabla_bits", 8)),
+                    active_sbox_fraction=float(params.get("active_sbox_fraction", 0.45)),
+                    matching_bits=int(params.get("matching_bits", 16)),
+                )
+            elif prim == "branch_number":
+                res = ap.compute_linear_branch_number(
+                    cipher if cipher in ("led", "midori", "skinny", "prince") else "led"
+                )
+            elif prim == "monomial_prediction":
+                from ..analysis import nextgen_primitives as ngp
+
+                res = ngp.monomial_prediction_spn(
+                    cipher,
+                    rounds=int(params.get("rounds", 2)),
+                    active_bits=params.get("active_bits", (0, 1, 2, 3)),
+                    keys=int(params.get("keys", 4)),
+                    seed=int(params.get("seed", 42)),
+                )
+            elif prim == "fast_correlation_lfsr":
+                from ..analysis import nextgen_primitives as ngp
+
+                res = ngp.fast_correlation_lfsr_attack(
+                    taps=params.get("taps", (10, 3)),
+                    bias_epsilon=float(params.get("bias_epsilon", 0.25)),
+                    keystream_len=int(params.get("keystream_len", 768)),
+                    seed=int(params.get("seed", 42)),
+                )
+            elif prim == "mitm_preimage":
+                from ..analysis import nextgen_primitives as ngp
+
+                res = ngp.mitm_preimage_md(
+                    target_digest=params.get("target_digest"),
+                    chunk_bits=int(params.get("chunk_bits", 10)),
+                    seed=int(params.get("seed", 42)),
+                )
+            elif prim == "invariant_subspace":
+                from ..analysis import nextgen_primitives as ngp
+
+                res = ngp.detect_invariant_subspace(cipher)
+            elif prim == "truncated_diff":
+                from ..analysis import nextgen_primitives as ngp
+
+                res = ngp.truncated_diff_search(
+                    cipher if cipher in ("aes", "led", "midori", "skinny", "craft") else "skinny",
+                    rounds=int(params.get("rounds", 4)),
+                    related_tweakey=bool(params.get("related_tweakey", False)),
+                    max_tk_cancellations=int(params.get("max_tk_cancellations", 2)),
+                    timeout=float(params.get("timeout", 15.0)),
+                )
+            elif prim == "sponge_collision_zerosum":
+                from ..analysis import nextgen_primitives as ngp
+
+                res = ngp.sponge_truncated_collision_and_zerosum(
+                    cipher if cipher in ("ascon", "sha3", "xoodoo", "gimli") else "ascon",
+                    trunc_bits=int(params.get("trunc_bits", 16)),
+                    zero_sum_rounds=int(params.get("zero_sum_rounds", 2)),
+                    seed=int(params.get("seed", 42)),
+                )
+            elif prim == "dag_linear_and_stats":
+                from ..analysis import cipher_ir
+
+                res = cipher_ir.analyze_preset_dag(
+                    str(params.get("preset") or cipher),
+                    rounds=int(params.get("rounds", 2)),
+                    run_differential=bool(params.get("run_differential", True)),
+                    run_linear=bool(params.get("run_linear", True)),
+                    run_autoguess=bool(params.get("run_autoguess", True)),
+                    run_stats=bool(params.get("run_stats", True)),
+                    timeout=float(params.get("timeout", 20.0)),
+                )
+            elif prim == "sbox_invariants_and_equiv":
+                from ..analysis import sbox_analyzer as sa
+                from ..ciphers import gift as _gift, midori as _midori, present as _present, prince as _prince, skinny as _skinny
+
+                sbox_map = {
+                    "present": _present.SBOX,
+                    "gift": _gift.SBOX,
+                    "midori": _midori.SBOX,
+                    "prince": _prince.SBOX,
+                    "skinny": _skinny.SBOX4,
+                }
+                s1 = params.get("sbox") or sbox_map.get(cipher, _present.SBOX)
+                inv = sa.sbox_cryptographic_invariants(s1)
+                if "compare_sbox" in params or "compare_cipher" in params:
+                    s2 = params.get("compare_sbox") or sbox_map.get(str(params.get("compare_cipher", "gift")).lower(), _gift.SBOX)
+                    inv["equivalence"] = sa.check_affine_equivalence(s1, s2)
+                res = inv
+            elif prim == "trail_realizability":
+                from ..analysis import blind_bench
+
+                res = blind_bench.verify_trail_realizability(
+                    cipher,
+                    rounds=int(params.get("rounds", 3)),
+                    keys=int(params.get("keys", 8)),
+                    pairs_per_key=int(params.get("pairs_per_key", 512)),
+                    seed=int(params.get("seed", 42)),
+                )
+            elif prim == "blind_benchmark":
+                from ..analysis import blind_bench
+
+                res = blind_bench.run_blind_discovery_benchmark(
+                    timeout=float(params.get("timeout", 20.0)),
+                    seed=int(params.get("seed", 2026)),
+                )
+            elif prim == "frontier_cipher_analysis":
+                from ..analysis import frontier_ciphers as fc
+
+                supported_fc = (
+                    "blake3", "blake2s", "siphash", "deoxys-bc", "poseidon2",
+                    "poly1305", "chacha20-poly1305", "qarma64", "serpent",
+                    "lowmc", "aria", "chaskey",
+                )
+                target = cipher if cipher in supported_fc else "deoxys-bc"
+                if target == "blake3":
+                    res = fc.analyze_blake3_diff(rounds=int(params.get("rounds", 2)))
+                elif target == "blake2s":
+                    res = fc.analyze_blake2s_diff(rounds=int(params.get("rounds", 2)))
+                elif target == "siphash":
+                    res = fc.analyze_siphash_diff(rounds=int(params.get("rounds", 2)))
+                elif target == "poseidon2":
+                    res = fc.analyze_poseidon2_cico(
+                        rounds_full=int(params.get("rounds_full", 2)),
+                        rounds_partial=int(params.get("rounds_partial", 1)),
+                    )
+                elif target == "poly1305":
+                    res = fc.analyze_poly1305_nonce_reuse(seed=int(params.get("seed", 42)))
+                elif target == "chacha20-poly1305":
+                    res = fc.analyze_chacha20_poly1305_nonce_reuse(seed=int(params.get("seed", 42)))
+                elif target == "qarma64":
+                    res = fc.analyze_qarma64_audit(rounds=int(params.get("rounds", 5)))
+                elif target == "serpent":
+                    res = fc.analyze_serpent_sboxes(rounds=int(params.get("rounds", 4)))
+                elif target == "lowmc":
+                    res = fc.analyze_lowmc_algebraic(rounds=int(params.get("rounds", 2)))
+                elif target == "aria":
+                    res = fc.analyze_aria_involutional(rounds=int(params.get("rounds", 4)))
+                elif target == "chaskey":
+                    res = fc.analyze_chaskey_dl(rounds=int(params.get("rounds", 3)))
+                else:
+                    res = fc.analyze_deoxys_active(
+                        rounds=int(params.get("rounds", 4)),
+                        related_tweakey=bool(params.get("related_tweakey", True)),
+                        tweakey_words=int(params.get("tweakey_words", 2)),
+                    )
+            elif prim == "export_formal_models":
+                from ..analysis import model_exporter as me
+
+                res = me.export_all_formats(
+                    str(params.get("preset") or cipher),
+                    rounds=int(params.get("rounds", 2)),
+                    verify_live=bool(params.get("verify_live", True)),
+                    include_content=bool(params.get("include_content", False)),
+                )
+            elif prim == "evolve_distinguisher":
+                from ..analysis import evolve_distinguisher as ev
+
+                res = ev.evolve_differential_linear(
+                    cipher if cipher in ("speck32", "present", "gift", "skinny", "midori", "led", "prince", "rectangle", "siphash") else "speck32",
+                    rounds=int(params.get("rounds", 3)),
+                    population_size=int(params.get("population_size", 12)),
+                    generations=int(params.get("generations", 4)),
+                    eval_samples=int(params.get("eval_samples", 256)),
+                    heldout_samples=int(params.get("heldout_samples", 2048)),
+                    seed=int(params.get("seed", 42)),
+                )
+            else:
+                return {"ok": False, "result": f"unknown primitive: {prim}"}
+            return {"ok": bool(res.get("verified")), "result": res}
+        except (ValueError, KeyError) as exc:
+            return {"ok": False, "result": str(exc)}
+    if name == "semantic_kb_search":
+        from .. import semantic_search
+
+        res = semantic_search.hybrid_search(
+            ctx.conn,
+            str(arguments["query"]),
+            kind=arguments.get("kind") or None,
+            limit=int(arguments.get("limit", 12)),
+        )
+        return {"ok": True, "result": res}
     if name == "finish":
         return {"ok": True, "result": {"finished": True, "summary": arguments.get("summary", "")}}
     return {"ok": False, "result": f"unknown tool: {name}"}

@@ -1,0 +1,94 @@
+{% extends "base.html" %}
+{% block title %}能力矩阵与研究就绪度 · {{ platform_name }}{% endblock %}
+{% block content %}
+<h1>平台能力矩阵与研究就绪度看板</h1>
+<p class="muted">实时派生自 <code>capabilities.matrix()</code>、<code>platform_audit</code> 与 <code>scorecard</code>，精确区分真实可执行分析引擎与仅向量/组件校验。</p>
+
+<section class="grid cols-3">
+  <div class="card">
+    <div class="muted small">研究就绪度总分</div>
+    <div class="big">{{ scorecard.scores.overall }} <span class="small muted">/ 100</span></div>
+    <div class="bar-list">
+      <div class="bar-row"><span class="bar-label">知识库 KB</span><div class="bar-track"><div class="bar-fill good" style="width:{{ scorecard.scores.sub_scores.kb }}%"></div></div><span class="bar-val">{{ scorecard.scores.sub_scores.kb }}</span></div>
+      <div class="bar-row"><span class="bar-label">实验广度</span><div class="bar-track"><div class="bar-fill good" style="width:{{ scorecard.scores.sub_scores.breadth }}%"></div></div><span class="bar-val">{{ scorecard.scores.sub_scores.breadth }}</span></div>
+      <div class="bar-row"><span class="bar-label">证据核验</span><div class="bar-track"><div class="bar-fill good" style="width:{{ scorecard.scores.sub_scores.evidence }}%"></div></div><span class="bar-val">{{ scorecard.scores.sub_scores.evidence }}</span></div>
+      <div class="bar-row"><span class="bar-label">自主能力</span><div class="bar-track"><div class="bar-fill" style="width:{{ scorecard.scores.sub_scores.autonomy }}%"></div></div><span class="bar-val">{{ scorecard.scores.sub_scores.autonomy }}</span></div>
+    </div>
+  </div>
+  <div class="card">
+    <div class="muted small">算法可执行分析覆盖</div>
+    <div class="big">{{ report.counts.analysis_ciphers }} / {{ report.counts.ciphers }}</div>
+    <div class="small muted" style="margin-top:6px">仅向量校验：<strong>{{ report.counts.no_analysis }}</strong> · Agent 工具：<strong>{{ report.counts.tools }}</strong></div>
+    <div style="margin-top:14px"><a class="btn-secondary small" href="{{ url_for('workbench_page') }}">🎛️ 前往可视化工作台 →</a></div>
+  </div>
+  <div class="card">
+    <div class="muted small">可执行方法卡与论文复现套件</div>
+    <div class="big">{{ method_cards_total }} 卡 · {{ repro_total }} 篇</div>
+    <div class="small muted" style="margin-top:6px">0 reference-only（100% 可执行）· 技能包 <strong>{{ skills_total }}</strong> 份</div>
+    <div style="margin-top:14px"><a class="btn-secondary small" href="{{ url_for('skills_page') }}">📄 浏览技能与复现库 →</a></div>
+  </div>
+</section>
+
+<section class="card" style="margin-top:18px">
+  <h2 style="margin-top:0">🔎 跨语种混合语义检索（TF-IDF + 双语密码本体 + FTS5 RRF）</h2>
+  <form method="get" action="{{ url_for('capabilities_page') }}" style="display:flex; gap:8px; margin-bottom:12px;">
+    <input name="q" value="{{ sem_q }}" placeholder="如：零知识 算术化 CICO / 密钥承诺 AEAD / related tweakey boomerang" style="flex:1;">
+    <button type="submit">语义检索</button>
+  </form>
+  {% if sem_result %}
+    <div class="small muted">匹配概念组：{{ sem_result.expanded_concepts | join(', ') or '无扩展' }} · 索引文档：{{ sem_result.total_docs_indexed }}</div>
+    <div class="table-wrap" style="margin-top:8px">
+      <table>
+        <thead><tr><th>类型</th><th>标题</th><th>Slug</th><th>RRF</th><th>语义分</th></tr></thead>
+        <tbody>
+          {% for hit in sem_result.results %}
+          <tr>
+            <td><code>{{ hit.kind }}</code></td>
+            <td>{{ hit.title }}</td>
+            <td><code>{{ hit.slug }}</code></td>
+            <td>{{ hit.rrf_score }}</td>
+            <td>{{ hit.semantic_score }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% endif %}
+</section>
+
+<section class="card" style="margin-top:18px">
+  <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:10px">
+    <h2 style="margin:0">📊 算法级可执行分析矩阵（{{ report.ciphers | length }} 个算法）</h2>
+    <input id="cap-filter" type="text" placeholder="过滤算法 / 家族 / 方法…" style="min-width:240px">
+  </div>
+  <div class="table-wrap">
+    <table id="cap-table">
+      <thead>
+        <tr><th>算法</th><th>家族</th><th>已实现分析方法</th><th>待扩展方向</th><th>操作</th></tr>
+      </thead>
+      <tbody>
+        {% for row in report.ciphers %}
+        <tr data-hay="{{ (row.cipher ~ ' ' ~ row.family ~ ' ' ~ (row.methods|join(' ')))|lower }}">
+          <td><a href="{{ url_for('cipher_detail', slug=row.cipher) }}"><strong>{{ row.cipher }}</strong></a></td>
+          <td><span class="badge info">{{ row.family }}</span></td>
+          <td class="small">{{ row.methods | join(', ') or '-' }}</td>
+          <td class="muted small">{{ row.missing | join(', ') or '全部核心方法已覆盖' }}</td>
+          <td><a class="btn-secondary small" style="padding:3px 9px;font-size:0.78rem;white-space:nowrap" href="{{ url_for('copilot_page', prompt='分析 ' ~ row.cipher, autorun=1) }}">✨ 分析</a></td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<script>
+(function () {
+  const el = document.getElementById('cap-filter');
+  const rows = Array.from(document.querySelectorAll('#cap-table tbody tr'));
+  el.addEventListener('input', () => {
+    const q = (el.value || '').trim().toLowerCase();
+    rows.forEach((tr) => { tr.style.display = (!q || (tr.getAttribute('data-hay') || '').includes(q)) ? '' : 'none'; });
+  });
+})();
+</script>
+{% endblock %}

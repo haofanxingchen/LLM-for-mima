@@ -9,30 +9,54 @@
 <body>
 <header>
   <nav class="nav">
-    <div class="brand"><span>◈</span> {{ platform_name }} <span class="muted small">v{{ platform_version }}</span></div>
-    <a href="{{ url_for('index') }}">概览</a>
-    <a href="{{ url_for('ciphers') }}">算法库</a>
-    <a href="{{ url_for('standards') }}">标准库</a>
-    <a href="{{ url_for('literature') }}">文献库</a>
-    <a href="{{ url_for('coverage_page') }}">文献覆盖</a>
-    <a href="{{ url_for('research_page') }}">研究上下文</a>
-    <a href="{{ url_for('candidates_page') }}">候选</a>
-    <a href="{{ url_for('eval_page') }}">评测</a>
-    <a href="{{ url_for('games_page') }}">挑战</a>
-    <a href="{{ url_for('agent_sessions_page') }}">Agent</a>
-    <a href="{{ url_for('benchmarks') }}">基准库</a>
-    <a href="{{ url_for('experiments') }}">实验</a>
-    <a href="{{ url_for('plans_page') }}">研究计划</a>
-    <a href="{{ url_for('campaigns_page') }}">Campaign</a>
-    <a href="{{ url_for('evidence_page') }}">证据</a>
-    <a href="{{ url_for('usage_page') }}">LLM 用量</a>
-    <a href="{{ url_for('tasks') }}">任务</a>
-    <a href="{{ url_for('plan_coverage') }}">计划</a>
-    <a href="{{ url_for('db_audit_page') }}">数据库</a>
-    <a href="{{ url_for('validation_page') }}">质量</a>
-    <a href="/api/stats">API</a>
+    <div class="brand"><a href="{{ url_for('index') }}"><span>◈</span> {{ platform_name }}</a> <span class="muted small">v{{ platform_version }}</span></div>
+    <a class="nav-cta" href="{{ url_for('copilot_page') }}">✨ 智能副驾</a>
+    <a class="{{ 'active' if request.path == '/workbench' else '' }}" href="{{ url_for('workbench_page') }}">🎛️ 可视化工作台</a>
+    <a class="{{ 'active' if request.path == '/console' else '' }}" href="{{ url_for('console_page') }}">⌨️ 命令行</a>
+    <a class="{{ 'active' if request.path == '/' else '' }}" href="{{ url_for('index') }}">概览</a>
+    <a class="{{ 'active' if request.path.startswith('/ciphers') else '' }}" href="{{ url_for('ciphers') }}">算法库</a>
+    <a class="{{ 'active' if request.path.startswith('/literature') else '' }}" href="{{ url_for('literature') }}">文献库</a>
+    <a class="{{ 'active' if request.path.startswith('/skills') else '' }}" href="{{ url_for('skills_page') }}">技能库</a>
+    <a class="{{ 'active' if request.path == '/capabilities' else '' }}" href="{{ url_for('capabilities_page') }}">能力矩阵</a>
+    <div class="nav-dropdown" tabindex="0">
+      <button type="button" class="nav-dropbtn">更多工具 ▾</button>
+      <div class="nav-dropmenu">
+        <div class="nav-dropcol">
+          <div class="nav-dropcol-title">知识与文献</div>
+          <a href="{{ url_for('standards') }}">标准库</a>
+          <a href="{{ url_for('benchmarks') }}">攻击基准</a>
+          <a href="{{ url_for('library_page') }}">全文库</a>
+          <a href="{{ url_for('coverage_page') }}">文献覆盖</a>
+          <a href="{{ url_for('distill_page') }}">蒸馏选材</a>
+          <a href="{{ url_for('candidates_page') }}">抽取候选</a>
+        </div>
+        <div class="nav-dropcol">
+          <div class="nav-dropcol-title">研究与智能体</div>
+          <a href="{{ url_for('experiments') }}">实验记录</a>
+          <a href="{{ url_for('agent_sessions_page') }}">Agent 会话</a>
+          <a href="{{ url_for('team_page') }}">多角色团队</a>
+          <a href="{{ url_for('living_memory_page') }}">有界活记忆</a>
+          <a href="{{ url_for('research_page') }}">研究上下文</a>
+          <a href="{{ url_for('plans_page') }}">研究计划</a>
+          <a href="{{ url_for('campaigns_page') }}">Campaign</a>
+          <a href="{{ url_for('games_page') }}">安全挑战</a>
+          <a href="{{ url_for('eval_page') }}">智能体评测</a>
+        </div>
+        <div class="nav-dropcol">
+          <div class="nav-dropcol-title">证据与系统</div>
+          <a href="{{ url_for('evidence_page') }}">证据链</a>
+          <a href="{{ url_for('usage_page') }}">LLM 用量</a>
+          <a href="{{ url_for('tasks') }}">任务进度</a>
+          <a href="{{ url_for('plan_coverage') }}">计划对照</a>
+          <a href="{{ url_for('db_audit_page') }}">数据库审计</a>
+          <a href="{{ url_for('validation_page') }}">数据质量</a>
+          <a href="/api/stats">JSON API</a>
+        </div>
+      </div>
+    </div>
+    <button type="button" class="nav-term-btn" id="global-cli-toggle" title="随时打开/收起命令行终端 (Ctrl+`)">⌨️ 终端</button>
     <form class="nav-search" action="{{ url_for('search_page') }}" method="get">
-      <input name="q" value="{{ request.args.get('q', '') }}" placeholder="搜索知识库…" aria-label="搜索知识库">
+      <input name="q" value="{{ request.args.get('q', '') }}" placeholder="搜索算法/文献/方法…" aria-label="搜索知识库">
       <button type="submit">搜索</button>
     </form>
   </nav>
@@ -49,8 +73,117 @@
   {% endwith %}
   {% block content %}{% endblock %}
 </main>
+
+<aside class="cli-drawer" id="global-cli-drawer" aria-label="SymAgent 快捷命令行终端">
+  <div class="terminal-bar">
+    <div>
+      <strong style="color:var(--good)">⌨️ SymAgent 快捷命令行终端</strong>
+      <span class="muted small" style="margin-left:8px">支持全部 <code>symagent</code> 子命令 · 按 <code>↑</code>/<code>↓</code> 翻历史 · <code>Ctrl+`</code> 开关</span>
+    </div>
+    <div style="display:flex;gap:8px;align-items:center">
+      <a class="btn-secondary small" href="{{ url_for('console_page') }}" style="padding:3px 9px;font-size:0.78rem">全屏终端</a>
+      <button type="button" class="btn-secondary small" id="drawer-clear" style="padding:3px 9px;font-size:0.78rem">清屏</button>
+      <button type="button" class="btn-secondary small" id="drawer-close" style="padding:3px 9px;font-size:0.78rem">收起 ✕</button>
+    </div>
+  </div>
+  <div class="terminal-output" id="drawer-output"><div class="muted small">已就绪。输入命令后按回车执行，例如：<code>quickstart</code>、<code>doctor</code>、<code>ask --mode local "分析 SPECK32"</code>、<code>--help</code></div></div>
+  <div class="terminal-input-row">
+    <span class="terminal-prompt">symagent&gt;</span>
+    <input id="drawer-input" type="text" autocomplete="off" placeholder='输入 symagent 命令，例如：doctor 或 ask --mode local "对比 PRESENT 和 GIFT S盒"'>
+    <button type="button" id="drawer-run" style="padding:6px 12px;font-size:0.84rem">运行</button>
+  </div>
+</aside>
+
 <footer>
-  SymAgent · 智能体对称密码分析与设计知识库 / 自动研究平台 · 数据目录 D:\毕设相关\symagent\data
+  SymAgent · 智能体对称密码分析与自主研究平台 · 支持 Web 可视化操作 + 网页/本地命令行双模式
 </footer>
+
+<script>
+(function () {
+  const drawer = document.getElementById('global-cli-drawer');
+  const toggleBtn = document.getElementById('global-cli-toggle');
+  const closeBtn = document.getElementById('drawer-close');
+  const clearBtn = document.getElementById('drawer-clear');
+  const outEl = document.getElementById('drawer-output');
+  const inEl = document.getElementById('drawer-input');
+  const runBtn = document.getElementById('drawer-run');
+  const hist = [];
+  let histIdx = -1;
+
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  }
+  function openDrawer(focus) {
+    drawer.classList.add('open');
+    if (focus) setTimeout(() => inEl.focus(), 80);
+  }
+  function toggleDrawer() {
+    drawer.classList.toggle('open');
+    if (drawer.classList.contains('open')) setTimeout(() => inEl.focus(), 80);
+  }
+  window.symagentOpenTerminal = function (prefill) {
+    openDrawer(true);
+    if (prefill) { inEl.value = prefill; inEl.focus(); }
+  };
+
+  async function execDrawerCmd() {
+    const cmd = (inEl.value || '').trim();
+    if (!cmd) return;
+    if (cmd.toLowerCase() === 'clear' || cmd.toLowerCase() === 'cls') {
+      outEl.innerHTML = '';
+      inEl.value = '';
+      return;
+    }
+    hist.push(cmd);
+    histIdx = hist.length;
+    inEl.value = '';
+    runBtn.disabled = true;
+    const entry = document.createElement('div');
+    entry.className = 'term-entry';
+    entry.innerHTML = `<div class="term-cmd">symagent&gt; ${esc(cmd)} <span class="term-meta">运行中…</span></div>`;
+    outEl.appendChild(entry);
+    outEl.scrollTop = outEl.scrollHeight;
+    try {
+      const resp = await fetch('/api/console/run', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ command: cmd }),
+      });
+      const data = await resp.json();
+      const body = [data.stdout || '', data.stderr ? ('[stderr]\n' + data.stderr) : ''].filter(Boolean).join('\n');
+      entry.innerHTML =
+        `<div class="term-cmd">symagent&gt; ${esc(cmd)} ` +
+        `<span class="term-meta">exit=${esc(data.exit_code)} · ${esc(data.elapsed_seconds)}s</span></div>` +
+        `<div class="${data.ok ? '' : 'term-err'}">${esc(body || '(无输出)')}</div>`;
+    } catch (err) {
+      entry.innerHTML += `<div class="term-err">请求失败：${esc(err && err.message ? err.message : err)}</div>`;
+    } finally {
+      runBtn.disabled = false;
+      outEl.scrollTop = outEl.scrollHeight;
+      inEl.focus();
+    }
+  }
+
+  toggleBtn.addEventListener('click', toggleDrawer);
+  closeBtn.addEventListener('click', () => drawer.classList.remove('open'));
+  clearBtn.addEventListener('click', () => { outEl.innerHTML = ''; });
+  runBtn.addEventListener('click', execDrawerCmd);
+  inEl.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') { e.preventDefault(); execDrawerCmd(); }
+    else if (e.key === 'ArrowUp' && hist.length) {
+      e.preventDefault();
+      histIdx = Math.max(0, histIdx - 1);
+      inEl.value = hist[histIdx] || '';
+    } else if (e.key === 'ArrowDown' && hist.length) {
+      e.preventDefault();
+      histIdx = Math.min(hist.length, histIdx + 1);
+      inEl.value = histIdx < hist.length ? hist[histIdx] : '';
+    }
+  });
+  document.addEventListener('keydown', (e) => {
+    if (e.ctrlKey && e.key === '`') { e.preventDefault(); toggleDrawer(); }
+  });
+})();
+</script>
 </body>
 </html>

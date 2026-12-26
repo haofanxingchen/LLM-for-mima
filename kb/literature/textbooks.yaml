@@ -92,29 +92,3 @@ papers:
     status: indexed
     notes: "老师模块一教材类补充；DOI 指向 Springer 教材。"
 
-  - slug: biham1993differential-book
-    title: "Differential Cryptanalysis of the Data Encryption Standard"
-    authors: "Eli Biham, Adi Shamir"
-    year: 1993
-    venue: "Springer"
-    category: "1.1"
-    subcategory: "A"
-    abstract: "差分密码分析奠基专著，系统阐述针对 DES 与 Feistel 结构的差分特征构造、信噪比分析与密钥恢复流程。"
-    url: "https://doi.org/10.1007/978-1-4613-9314-6"
-    tags: ["textbook", "differential", "DES", "Feistel"]
-    status: indexed
-    notes: "老师模块一教材/专著补充；DOI 已核对。"
-
-  - slug: menezes1996hac
-    title: "Handbook of Applied Cryptography"
-    authors: "Alfred J. Menezes, Paul C. van Oorschot, Scott A. Vanstone"
-    year: 1996
-    venue: "CRC Press"
-    category: "1.3"
-    subcategory: "K"
-    abstract: "经典应用密码学手册，系统覆盖分组密码、流密码、哈希函数、MAC 与数学基础，提供公开在线章节参照。"
-    url: "https://cacr.uwaterloo.ca/hac/"
-    tags: ["textbook", "handbook", "block cipher", "stream cipher", "hash"]
-    status: indexed
-    notes: "老师模块一教材/手册补充；官方公开页面已核对。"
-

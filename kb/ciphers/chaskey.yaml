@@ -1,0 +1,62 @@
+cipher:
+  slug: chaskey
+  name: Chaskey
+  family: mac
+  structure: Permutation-Based ARX MAC (Even-Mansour / 128-bit 4x32-bit ARX Permutation)
+  block_bits: 128
+  key_bits: 128
+  rounds: 12
+  year: 2014
+  standard: ISO-IEC-29192-6
+  verified: true
+  description: 面向 32 位微控制器的轻量级消息认证码国际标准（Mouha et al., SAC 2014；ISO/IEC 29192-6:2019 标准化 12 轮版本 Chaskey-12）。采用无密钥编排开销的 Even-Mansour 置换模式与 4x32-bit ARX 置换 pi（循环左移 5/8/16/13/7/16），末块通过 GF(2^128) 倍乘派生子密钥 K1/K2 区分完整块与填充块。原 8 轮版本曾受 Leurent (EUROCRYPT 2016) 与 Broll et al. (CRYPTO 2021) 7/7.5 轮差分-线性分区攻击逼近，故标准采用 12 轮。
+  spec:
+    block_bits: 128
+    key_bits: 128
+    rounds: {Chaskey-8: 8, Chaskey-12: 12}
+    round_function: "4 个 32-bit 字 ARX 混合：v0+=v1, v1=ROTL5(v1)^v0, v0=ROTL16(v0); v2+=v3, v3=ROTL8(v3)^v2; v0+=v3, v3=ROTL13(v3)^v0; v2+=v1, v1=ROTL7(v1)^v2, v2=ROTL16(v2)"
+    key_schedule: "无需轮密钥扩展；仅通过 GF(2^128) 约简多项式 0x87 对主密钥 K 倍乘两次生成末块白化子密钥 K1=2K 与 K2=4K"
+    round_constants: "GF(2^128) 倍乘反馈常数 0x87（置换本身无轮常数）"
+    linear_layer: "32-bit 旋转常量 (5, 8, 16, 13, 7, 16) 与跨字异或混合"
+variants:
+  - name: Chaskey-12
+    block_bits: 128
+    key_bits: 128
+    rounds: 12
+    notes: "ISO/IEC 29192-6 保守 12 轮标准版本（64-bit 默认截断标签）"
+  - name: Chaskey-8
+    block_bits: 128
+    key_bits: 128
+    rounds: 8
+    notes: "SAC 2014 原始 8 轮版本"
+components:
+  - kind: arx-round
+    name: Chaskey 128-bit 4x32-bit ARX Permutation pi
+    source: Mouha et al., SAC 2014 & ISO/IEC 29192-6
+    spec:
+      words: 4
+      word_bits: 32
+      rotations: [5, 8, 16, 13, 7, 16]
+      subkey_poly: "x^128 + x^7 + x^2 + x + 1 (0x87)"
+test_vectors:
+  - variant: Chaskey-12
+    key_hex: "00112233445566778899aabbccddeeff"
+    plaintext_hex: ""
+    ciphertext_hex: "dd3e1849d6824555"
+    source: Nicky Mouha Chaskey-12 reference implementation (chaskey12.c, mlen=0)
+    verified: true
+    notes: "Chaskey-12 官方参考实现空消息 8 字节标签测试向量，核验通过。"
+  - variant: Chaskey-12
+    key_hex: "00112233445566778899aabbccddeeff"
+    plaintext_hex: "000102"
+    ciphertext_hex: "f6f418acdd7d9fa1"
+    source: Nicky Mouha Chaskey-12 reference implementation (chaskey12.c, mlen=3)
+    verified: true
+    notes: "Chaskey-12 官方参考实现 3 字节消息测试向量，核验通过。"
+  - variant: Chaskey-12
+    key_hex: "00112233445566778899aabbccddeeff"
+    plaintext_hex: "00010203"
+    ciphertext_hex: "4cf04960099949f3"
+    source: Nicky Mouha Chaskey-12 reference implementation (chaskey12.c, mlen=4)
+    verified: true
+    notes: "Chaskey-12 官方参考实现 4 字节消息测试向量，核验通过。"

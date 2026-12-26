@@ -1,0 +1,133 @@
+{% extends "base.html" %}
+{% block title %}{{ platform_name }} · ⌨️ 网页命令行工作台{% endblock %}
+{% block content %}
+<section class="hero">
+  <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:14px;flex-wrap:wrap">
+    <div>
+      <h1>⌨️ 命令行工作台（Web CLI Console）</h1>
+      <p>
+        直接在浏览器里输入并运行任意 <code>symagent</code> 命令（免开本地终端，也与 PowerShell/终端命令完全一致）。
+        支持上下方向键翻阅历史、一键点击下方常用命令模板，或随时切换到 <a href="{{ url_for('workbench_page') }}">🎛️ 可视化工作台</a> 与 <a href="{{ url_for('copilot_page') }}">✨ 智能副驾</a>。
+      </p>
+    </div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap">
+      <a class="btn" href="{{ url_for('copilot_page') }}">✨ 智能副驾</a>
+      <a class="btn-secondary" href="{{ url_for('workbench_page') }}">🎛️ 可视化工作台</a>
+    </div>
+  </div>
+</section>
+
+<div class="card" style="margin-bottom:16px">
+  <div class="small muted" style="margin-bottom:8px">⚡ 常用命令快捷执行（点击立即运行）：</div>
+  <div style="display:flex;gap:8px;flex-wrap:wrap">
+    {% for item in quick_commands %}
+      <button type="button" class="cmd-chip console-quick-btn" data-cmd="{{ item.cmd }}" title="symagent {{ item.cmd }}">
+        <strong>[{{ item.group }}]</strong> {{ item.label }}
+      </button>
+    {% endfor %}
+  </div>
+</div>
+
+<section class="terminal-shell">
+  <div class="terminal-bar">
+    <div>
+      <strong style="color:var(--good)">● SymAgent Interactive CLI</strong>
+      <span class="muted small" style="margin-left:10px">安全受控执行 <code>python -m symagent &lt;args&gt;</code> · 输入 <code>--help</code> 查看全部子命令 · 输入 <code>clear</code> 清屏</span>
+    </div>
+    <div style="display:flex;gap:8px">
+      <button type="button" class="btn-secondary small" id="con-help" style="padding:3px 9px;font-size:0.78rem">--help</button>
+      <button type="button" class="btn-secondary small" id="con-clear" style="padding:3px 9px;font-size:0.78rem">清屏</button>
+    </div>
+  </div>
+  <div class="terminal-output" id="con-output"><div class="muted">◈ 欢迎使用 SymAgent 命令行工作台！
+直接输入子命令即可运行（可省略开头的 symagent），例如：
+  • quickstart
+  • doctor
+  • ask --mode local "帮我全面分析 SPECK32 的差分、线性与进化区分器"
+  • export-model speck32 --rounds 2
+  • semantic-search "密钥承诺 AEAD"
+  • repro-paper --list
+</div></div>
+  <div class="terminal-input-row">
+    <span class="terminal-prompt">symagent&gt;</span>
+    <input id="con-input" type="text" autocomplete="off" autofocus placeholder='输入命令按回车执行，例如：quickstart 或 ask --mode local "分析 Poly1305"'>
+    <button type="button" id="con-run">▶ 执行</button>
+  </div>
+</section>
+
+<script>
+(function () {
+  const outEl = document.getElementById('con-output');
+  const inEl = document.getElementById('con-input');
+  const runBtn = document.getElementById('con-run');
+  const hist = [];
+  let histIdx = -1;
+
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  }
+
+  async function runCmd(explicitCmd) {
+    const cmd = (explicitCmd != null ? explicitCmd : inEl.value || '').trim();
+    if (!cmd) return;
+    if (cmd.toLowerCase() === 'clear' || cmd.toLowerCase() === 'cls') {
+      outEl.innerHTML = '';
+      inEl.value = '';
+      return;
+    }
+    hist.push(cmd);
+    histIdx = hist.length;
+    inEl.value = '';
+    runBtn.disabled = true;
+
+    const entry = document.createElement('div');
+    entry.className = 'term-entry';
+    entry.innerHTML = `<div class="term-cmd">symagent&gt; ${esc(cmd)} <span class="term-meta">正在执行…</span></div>`;
+    outEl.appendChild(entry);
+    outEl.scrollTop = outEl.scrollHeight;
+
+    try {
+      const resp = await fetch('/api/console/run', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ command: cmd }),
+      });
+      const data = await resp.json();
+      const text = [data.stdout || '', data.stderr ? ('[stderr]\n' + data.stderr) : ''].filter(Boolean).join('\n');
+      const statusBadge = data.ok
+        ? `<span style="color:var(--good)">exit=0</span>`
+        : `<span style="color:var(--warn)">exit=${esc(data.exit_code)}</span>`;
+      entry.innerHTML =
+        `<div class="term-cmd">symagent&gt; ${esc(cmd)} ` +
+        `<span class="term-meta">${statusBadge} · ${esc(data.elapsed_seconds)}s</span></div>` +
+        `<div class="${data.ok ? '' : 'term-err'}">${esc(text || '(无输出)')}</div>`;
+    } catch (err) {
+      entry.innerHTML += `<div class="term-err">请求失败：${esc(err && err.message ? err.message : err)}</div>`;
+    } finally {
+      runBtn.disabled = false;
+      outEl.scrollTop = outEl.scrollHeight;
+      inEl.focus();
+    }
+  }
+
+  runBtn.addEventListener('click', () => runCmd());
+  document.getElementById('con-clear').addEventListener('click', () => { outEl.innerHTML = ''; inEl.focus(); });
+  document.getElementById('con-help').addEventListener('click', () => runCmd('--help'));
+  inEl.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') { e.preventDefault(); runCmd(); }
+    else if (e.key === 'ArrowUp' && hist.length) {
+      e.preventDefault();
+      histIdx = Math.max(0, histIdx - 1);
+      inEl.value = hist[histIdx] || '';
+    } else if (e.key === 'ArrowDown' && hist.length) {
+      e.preventDefault();
+      histIdx = Math.min(hist.length, histIdx + 1);
+      inEl.value = histIdx < hist.length ? hist[histIdx] : '';
+    }
+  });
+  document.querySelectorAll('.console-quick-btn').forEach((b) => {
+    b.addEventListener('click', () => runCmd(b.getAttribute('data-cmd') || ''));
+  });
+})();
+</script>
+{% endblock %}

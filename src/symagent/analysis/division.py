@@ -81,10 +81,6 @@ class DivisionResult:
 class DivisionModel:
     def __init__(self, spec: SpnSpec, rounds: int, active_bits: Sequence[int],
                  target_bit: int, timeout: float = 30.0, workers: int = 4):
-        if spec.perm is None:
-            raise NotImplementedError(
-                f"{spec.name}: division-property model currently requires a bit permutation"
-            )
         if rounds < 1:
             raise ValueError("rounds must be >= 1")
         if target_bit < 0 or target_bit >= spec.block_bits:
@@ -139,14 +135,36 @@ class DivisionModel:
                         self.model.Add(self._u(r, bit) == ((u >> k) & 1)).OnlyEnforceIf(s)
                         self.model.Add(self._v(r, bit) == ((v >> k) & 1)).OnlyEnforceIf(s)
                 self.model.AddExactlyOne(selectors)
+        linear_rows = None if self.spec.perm is not None else self.spec.linear_rows
         for r in range(R):
             use_linear = not (self.spec.special_final and self.spec.rounds == R and r == R - 1)
             if not use_linear:
                 for i in range(bits):
                     self.model.Add(self._u(r + 1, i) == self._v(r, i))
                 continue
-            for i in range(bits):
-                self.model.Add(self._u(r + 1, self.spec.perm[i]) == self._v(r, i))
+            if self.spec.perm is not None:
+                for i in range(bits):
+                    self.model.Add(self._u(r + 1, self.spec.perm[i]) == self._v(r, i))
+            else:
+                # Exact COPY + XOR bit-based division propagation for arbitrary GF(2) linear layer:
+                # y_j = XOR_{i: M[j, i] == 1} x_i.
+                assert linear_rows is not None
+                copies_for_in: Dict[int, List[Any]] = {i: [] for i in range(bits)}
+                for j in range(bits):
+                    mask = linear_rows[j]
+                    in_vars = []
+                    for i in range(bits):
+                        if (mask >> i) & 1:
+                            t = self.model.NewBoolVar(f"dp_t_{r}_{j}_{i}")
+                            self.model.Add(t <= self._v(r, i))
+                            copies_for_in[i].append(t)
+                            in_vars.append(t)
+                    self.model.Add(sum(in_vars) == self._u(r + 1, j))
+                for i in range(bits):
+                    if copies_for_in[i]:
+                        self.model.Add(sum(copies_for_in[i]) >= self._v(r, i))
+                    else:
+                        self.model.Add(self._v(r, i) == 0)
         active = set(self.active_bits)
         for i in range(bits):
             self.model.Add(self._u(0, i) == (1 if i in active else 0))
@@ -177,12 +195,12 @@ def _solve(spec: SpnSpec, rounds: int, active_bits: Sequence[int], target_bit: i
 def search_for(cipher: str, rounds: int, active_bits: Sequence[int],
                timeout: float = 30.0, workers: int = 4,
                bits: Optional[Sequence[int]] = None) -> DivisionResult:
-    from .spn_ciphers import DIVISION_SPECS
+    from .spn_ciphers import ALL_SPN_SPECS
 
-    spec = DIVISION_SPECS.get(cipher.lower())
+    spec = ALL_SPN_SPECS.get(cipher.lower())
     if spec is None:
         raise ValueError(
-            f"division-property search supports {sorted(DIVISION_SPECS)}, not {cipher!r}"
+            f"division-property search supports {sorted(ALL_SPN_SPECS)}, not {cipher!r}"
         )
     return search(spec, rounds, active_bits, timeout=timeout, workers=workers, bits=bits)
 

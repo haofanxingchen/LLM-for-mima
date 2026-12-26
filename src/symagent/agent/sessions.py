@@ -16,14 +16,12 @@ from ..db import jdump, jload, query, query_one, utcnow
 
 
 def create(conn: sqlite3.Connection, goal: str, provider: Optional[str] = None,
-           model: Optional[str] = None, role: str = "researcher",
-           isolation_mode: str = "standard", worker_name: Optional[str] = None,
-           workspace: Optional[str] = None) -> int:
+           model: Optional[str] = None, role: Optional[str] = None,
+           team_run_id: Optional[int] = None, isolation: Optional[str] = None) -> int:
     cur = conn.execute(
-        "INSERT INTO agent_sessions (goal,status,provider,model,role,isolation_mode,worker_name,workspace,created_at,updated_at) "
-        "VALUES (?,?,?,?,?,?,?,?,?,?)",
-        (str(goal), "running", provider, model, role, isolation_mode, worker_name, workspace,
-         utcnow(), utcnow()),
+        "INSERT INTO agent_sessions (goal,status,provider,model,role,team_run_id,isolation,"
+        "created_at,updated_at) VALUES (?,?,?,?,?,?,?,?,?)",
+        (str(goal), "running", provider, model, role, team_run_id, isolation, utcnow(), utcnow()),
     )
     conn.commit()
     return int(cur.lastrowid)
@@ -110,15 +108,26 @@ def messages(conn: sqlite3.Connection, session_id: Any) -> List[Dict[str, Any]]:
 
 
 def list_sessions(conn: sqlite3.Connection, limit: int = 30,
-                  status: Optional[str] = None) -> List[Dict[str, Any]]:
+                  status: Optional[str] = None, role: Optional[str] = None,
+                  team_run_id: Optional[int] = None) -> List[Dict[str, Any]]:
+    cols = {row[1] for row in conn.execute("PRAGMA table_info(agent_sessions)")}
+    extra = ""
+    if "role" in cols:
+        extra = ",role,team_run_id,isolation"
     sql = (
-        "SELECT id,goal,status,provider,model,role,isolation_mode,worker_name,workspace,"
-        "summary,tokens,tool_calls,created_at,updated_at,finished_at FROM agent_sessions"
+        "SELECT id,goal,status,provider,model,summary,tokens,tool_calls,"
+        f"created_at,updated_at,finished_at{extra} FROM agent_sessions WHERE 1=1"
     )
     params: list = []
     if status:
-        sql += " WHERE status=?"
+        sql += " AND status=?"
         params.append(status)
+    if role and "role" in cols:
+        sql += " AND role=?"
+        params.append(role)
+    if team_run_id is not None and "team_run_id" in cols:
+        sql += " AND team_run_id=?"
+        params.append(int(team_run_id))
     sql += " ORDER BY id DESC LIMIT ?"
     params.append(max(1, int(limit)))
     return [dict(r) for r in query(conn, sql, params)]

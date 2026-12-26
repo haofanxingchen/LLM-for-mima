@@ -1,0 +1,56 @@
+cipher:
+  slug: blake3
+  name: BLAKE3
+  family: hash
+  structure: ARX Merkle-tree / ChaCha-style compression
+  block_bits: 512
+  key_bits: 0
+  rounds: 7
+  year: 2020
+  standard: BLAKE3-2020
+  verified: true
+  description: 现代高速 ARX 密码杂凑与 XOF 算法（O'Connor、Aumasson、Neves、Wilcox-O'Hearn 2020），由 BLAKE2 与 Bao 演进而来；采用 7 轮 4x4 32-bit ARX 压缩函数（旋转常数 16/12/8/7）及 1024 字节块 Merkle 树并行结构，弥补知识库中现代 ARX Hash 方向空白。
+  spec:
+    digest_bits: 256
+    block_bits: 512
+    chunk_bytes: 1024
+    rounds: 7
+    round_function: "7 轮 4×4 32-bit ARX 压缩函数，每轮包含 4 列 + 4 对角线 G 函数（模 2^32 加法、XOR、右旋 16/12/8/7）"
+    compression: "16 字（512-bit）状态，含 8 字链接值 CV、4 字 IV、64-bit 块计数器、字节长度与域分离标志"
+    message_schedule: "每轮结束后对 16 个消息字施加固定置换 MSG_PERM = [2,6,3,10,7,0,4,13,1,11,12,5,9,14,15,8]"
+    round_constants: "8 个 32-bit 初始向量 IV（与 SHA-256 相同，取自前 8 个素数平方根小数部分）"
+    linear_layer: "列/对角线交错 ARX 扩散与固定消息字置换"
+variants:
+  - name: BLAKE3-256
+    block_bits: 512
+    key_bits: 0
+    rounds: 7
+  - name: BLAKE3-512
+    block_bits: 512
+    key_bits: 0
+    rounds: 7
+components:
+  - kind: compression
+    name: BLAKE3 7-round ARX compression function
+    source: BLAKE3 Specification (2020), Section 2.2
+    spec:
+      rounds: 7
+      word_bits: 32
+      rotations: [16, 12, 8, 7]
+      msg_permutation: [2, 6, 3, 10, 7, 0, 4, 13, 1, 11, 12, 5, 9, 14, 15, 8]
+      iv: [1779033703, 3144134277, 1013904242, 2773480762, 1359893119, 2600822924, 528734635, 1541459225]
+test_vectors:
+  - variant: BLAKE3-256
+    key_hex: ""
+    plaintext_hex: ""
+    ciphertext_hex: "af1349b9f5f9a1a6a0404dea36dcc9499bcb25c9adc112b7cc9a93cae41f3262"
+    source: BLAKE3 official test_vectors.json (input_len=0)
+    verified: true
+    notes: 官方空串向量；已由 symagent.ciphers.blake3 重算核验。
+  - variant: BLAKE3-256
+    key_hex: ""
+    plaintext_hex: "616263"
+    ciphertext_hex: "6437b3ac38465133ffb63b75273a8db548c558465d79db03fd359c6cd5bd9d85"
+    source: BLAKE3 official reference vector (input="abc")
+    verified: true
+    notes: 官方 "abc" 向量；已由 symagent.ciphers.blake3 重算核验。

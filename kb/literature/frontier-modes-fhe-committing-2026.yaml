@@ -1,0 +1,217 @@
+# 六大对称密码扩展方向文献补齐层（2026）：
+# 1. 密钥承诺认证加密（Key-Committing AEAD）
+# 2. 格式保留加密（FPE）与宽分组磁盘加密模式（Adiantum / HCTR2）
+# 3. FHE 与 MPC-in-the-Head 友好对称密码（LowMC / Pasta / FAEST）
+# 4. S 盒逆向工程与隐藏结构检测（Streebog / Kuznyechik）
+# 5. 高速认证加密与一次性多项式 MAC（Poly1305 / AEGIS / TinyJAMBU）
+# 6. 低延迟反射式可调密码与 AES 决赛亚军（QARMA / Serpent）
+# 全部条目均已核实真实作者、年份、会议/ePrint/DOI，不编造元数据。
+papers:
+  - slug: eprint-2020-1456-committing-aead-albertini
+    title: "How to Abuse and Fix Authenticated Encryption Without Key Commitment"
+    authors: "Ange Albertini, Thai Duong, Shay Gueron, Stefan Kölbl, Atul Luykx, Sophie Schmieg"
+    year: 2022
+    venue: "USENIX Security 2022 / ePrint 2020/1456"
+    category: "1.3"
+    subcategory: "K"
+    abstract: >-
+      揭示广泛部署的 AEAD（AES-GCM、ChaCha20-Poly1305 等）普遍缺乏密钥承诺性（Key Commitment），
+      给出针对密码学存储、信封加密与消息滥用举报的多密钥碰撞实证攻击及低开销修复构造。
+    url: "https://eprint.iacr.org/2020/1456"
+    tags: ["AEAD", "key-commitment", "committing-AEAD", "AES-GCM", "Poly1305", "mode-security"]
+    status: verified
+
+  - slug: eprint-2022-268-bellare-hoang-committing
+    title: "Efficient Schemes for Committing Authenticated Encryption"
+    authors: "Mihir Bellare, Viet Tung Hoang"
+    year: 2022
+    venue: "EUROCRYPT 2022 / ePrint 2022/268"
+    category: "1.3"
+    subcategory: "K"
+    abstract: >-
+      建立承诺型认证加密（CMT-1 / CMT-4）的严格形式化安全定义，并给出通用高效转换构造，
+      在几乎不损失吞吐量的前提下为现有 AEAD 模式提供上下文与密钥承诺安全保障。
+    url: "https://eprint.iacr.org/2022/268"
+    tags: ["AEAD", "committing-AEAD", "provable-security", "CMT-4", "design"]
+    status: verified
+
+  - slug: crypto2017-durak-vaudenay-ff3
+    title: "Breaking the FF3 Format-Preserving Encryption Standard over Small Domains"
+    authors: "Betül Durak, Serge Vaudenay"
+    year: 2017
+    venue: "CRYPTO 2017 (LNCS 10402)"
+    category: "1.1"
+    subcategory: "G"
+    abstract: >-
+      针对 NIST SP 800-38G 格式保留加密标准 FF3 提出实用滑移与小域统计攻击，直接促使 NIST 撤销 FF3
+      并发布修订版 FF3-1，成为小域 Feistel 与 FPE 分析的里程碑工作。
+    url: "https://doi.org/10.1007/978-3-319-63715-0_23"
+    tags: ["FPE", "FF3", "format-preserving", "slide-attack", "Feistel"]
+    status: verified
+
+  - slug: eprint-2018-720-adiantum
+    title: "Adiantum: length-preserving encryption for entry-level processors"
+    authors: "Paul Crowley, Eric Biggers"
+    year: 2018
+    venue: "IACR ToSC 2018(4) / ePrint 2018/720"
+    category: "1.3"
+    subcategory: "K"
+    abstract: >-
+      提出面向无硬件 AES 加速低端移动设备的宽分组保长可调磁盘加密模式 Adiantum（基于 XChaCha12、
+      NH 与 Poly1305），部署于 Android 存储加密，弥补传统 XTS 模式在窄分组扩散上的不足。
+    url: "https://eprint.iacr.org/2018/720"
+    tags: ["wide-block", "disk-encryption", "Adiantum", "ChaCha", "Poly1305", "tweakable"]
+    status: verified
+
+  - slug: eprint-2021-1441-hctr2
+    title: "Length-preserving encryption with HCTR2"
+    authors: "Paul Crowley, Nathan Huckleberry, Eric Biggers"
+    year: 2021
+    venue: "ePrint 2021/1441"
+    category: "1.3"
+    subcategory: "K"
+    abstract: >-
+      提出宽分组保长加密模式 HCTR2，结合 AES-XCTR 与 POLYVAL 泛哈希构造强伪随机置换（SPRP），
+      已进入 Linux 内核与 Android 文件级加密标准栈。
+    url: "https://eprint.iacr.org/2021/1441"
+    tags: ["wide-block", "HCTR2", "disk-encryption", "POLYVAL", "SPRP", "mode-security"]
+    status: verified
+
+  - slug: eurocrypt2015-albrecht-lowmc
+    title: "Ciphers for MPC and FHE"
+    authors: "Martin R. Albrecht, Christian Rechberger, Thomas Schneider, Tyge Tiessen, Michael Zohner"
+    year: 2015
+    venue: "EUROCRYPT 2015 (LNCS 9056)"
+    category: "1.3"
+    subcategory: "K"
+    abstract: >-
+      提出面向安全多方计算（MPC）与全同态加密（FHE）的低乘法深度分组密码族 LowMC：每轮仅施加部分
+      3-bit 二次 S 盒与满秩 GF(2) 稠密线性层，开创 FHE/MPC 友好对称密码与后量子签名 Picnic 方向。
+    url: "https://doi.org/10.1007/978-3-662-46800-5_17"
+    tags: ["LowMC", "FHE", "MPC", "MPCitH", "partial-sbox", "algebraic", "design"]
+    status: verified
+
+  - slug: tches2023-dobraunig-pasta
+    title: "Pasta: A Case for Hybrid Homomorphic Encryption"
+    authors: "Christoph Dobraunig, Lorenzo Grassi, Lukas Helminger, Christian Rechberger, Markus Schofnegger, Roman Walch"
+    year: 2023
+    venue: "IACR TCHES 2023(3)"
+    category: "1.3"
+    subcategory: "K"
+    abstract: >-
+      面向混合同态加密（HHE，如 BFV/BGV）提出低乘法深度素域流密码 Pasta，通过极小乘法深度实现客户端密文压缩与服务器端同态解密加速。
+    url: "https://doi.org/10.46586/tches.v2023.i3.30-73"
+    tags: ["Pasta", "FHE", "HHE", "arithmetization-oriented", "low-depth", "design"]
+    status: verified
+
+  - slug: eprint-2023-996-faest
+    title: "Publicly Verifiable Zero-Knowledge and Post-Quantum Signatures from VOLE-in-the-Head"
+    authors: "Carsten Baum, Lennart Braun, Cyprien Delpech de Saint Guilhem, Michael Klooß, Emmanuela Orsini, Lawrence Roy, Peter Scholl"
+    year: 2023
+    venue: "CRYPTO 2023 / ePrint 2023/996"
+    category: "1.3"
+    subcategory: "K"
+    abstract: >-
+      提出基于 VOLE-in-the-Head 与标准 AES 对称原语的后量子数字签名方案 FAEST（NIST 附加签名竞赛候选），
+      展示经典对称分组密码作为零知识后量子签名底层单向函数的前沿范式。
+    url: "https://eprint.iacr.org/2023/996"
+    tags: ["FAEST", "VOLEitH", "MPCitH", "post-quantum", "AES", "zero-knowledge"]
+    status: verified
+
+  - slug: eprint-2016-071-reverse-eng-kuznyechik
+    title: "Reverse-Engineering the S-Box of Streebog, Kuznyechik and STRIBOBr1"
+    authors: "Alex Biryukov, Léo Perrin, Aleksei Udovenko"
+    year: 2016
+    venue: "EUROCRYPT 2016 / ePrint 2016/071"
+    category: "1.3"
+    subcategory: "K"
+    abstract: >-
+      利用仿射/CCZ 等价与代数分解技术对俄罗斯国标 Streebog/Kuznyechik 未公开来源的 8-bit S 盒进行逆向工程，
+      首次揭示其隐藏的 2 轮有限域 Feistel 结构，成为 S 盒后门检测与 sboxU 工具链的经典范例。
+    url: "https://eprint.iacr.org/2016/071"
+    tags: ["S-box", "reverse-engineering", "Kuznyechik", "Streebog", "sboxU", "backdoor-detection"]
+    status: verified
+
+  - slug: fse2005-bernstein-poly1305
+    title: "The Poly1305-AES Message-Authentication Code"
+    authors: "Daniel J. Bernstein"
+    year: 2005
+    venue: "FSE 2005 (LNCS 3557)"
+    category: "1.3"
+    subcategory: "K"
+    abstract: >-
+      提出基于素域 F_{2^130-5} 多项式求值的高速一次性认证码 Poly1305，证明其可证明伪造上界，
+      随后经 RFC 8439 与 ChaCha20 组合成为互联网 TLS 1.3 与 WireGuard 核心认证组件。
+    url: "https://doi.org/10.1007/11502760_3"
+    tags: ["Poly1305", "MAC", "universal-hash", "AEAD", "RFC-8439"]
+    status: verified
+
+  - slug: sac2013-wu-preneel-aegis
+    title: "AEGIS: A Fast Authenticated Encryption Algorithm"
+    authors: "Hongjun Wu, Bart Preneel"
+    year: 2013
+    venue: "SAC 2013 (LNCS 8282)"
+    category: "1.3"
+    subcategory: "K"
+    abstract: >-
+      提出基于 AES 轮函数的高速认证加密族 AEGIS（AEGIS-128 / 128L / 256），作为 CAESAR 高性能组胜出算法，
+      在 AES-NI 硬件上吞吐量倍超 AES-GCM，并成为 IRTF CFRG 标准化草案目标。
+    url: "https://doi.org/10.1007/978-3-662-43414-7_10"
+    tags: ["AEGIS", "AEAD", "AES-round", "CAESAR", "high-speed"]
+    status: verified
+
+  - slug: nistlwc2021-wu-huang-tinyjambu
+    title: "TinyJAMBU: A Family of Lightweight Authenticated Encryption Algorithms (Version 2)"
+    authors: "Hongjun Wu, Tao Huang"
+    year: 2021
+    venue: "NIST LWC Finalist Specification (2021)"
+    category: "1.3"
+    subcategory: "K"
+    abstract: >-
+      NIST 轻量级密码决赛算法 TinyJAMBU，采用极简 128-bit 非线性反馈移位寄存器（NLFSR）带密钥置换与
+      NAND 门非线性反馈实现超低面积硬件 AEAD，是差分/立方/神经区分器分析的热门轻量级目标。
+    url: "https://csrc.nist.gov/CSRC/media/Projects/lightweight-cryptography/documents/finalist-round/updated-spec-doc/tinyjambu-spec-final.pdf"
+    tags: ["TinyJAMBU", "AEAD", "NIST-LWC", "NLFSR", "lightweight"]
+    status: verified
+
+  - slug: tosc2017-avanzi-qarma
+    title: "The QARMA Block Cipher Family: Almost MDS Matrices Over Rings With Zero Divisors, Nearly Symmetric Even-Mansour Constructions With Non-Involutory Central Rounds, and Search Heuristics for Low-Latency S-Boxes"
+    authors: "Roberto Avanzi"
+    year: 2017
+    venue: "IACR ToSC 2017(1), pp. 4–44"
+    category: "1.3"
+    subcategory: "K"
+    abstract: >-
+      提出面向硬件指针认证（ARMv8.3 PAC）与内存加密的超低延迟反射式可调分组密码族 QARMA-64/128，
+      结合近似 MDS 对合矩阵 M_{4,2}、中心伪反射器与低延迟 4-bit 对合 S 盒 sigma_0。
+    url: "https://doi.org/10.13154/tosc.v2017.i1.4-44"
+    tags: ["QARMA", "QARMA-64", "tweakable-block-cipher", "reflection", "low-latency", "ARM-PAC"]
+    status: verified
+
+  - slug: aes1998-anderson-biham-knudsen-serpent
+    title: "Serpent: A Proposal for the Advanced Encryption Standard"
+    authors: "Ross Anderson, Eli Biham, Lars R. Knudsen"
+    year: 1998
+    venue: "NIST First AES Candidate Conference (1998)"
+    category: "1.3"
+    subcategory: "K"
+    abstract: >-
+      AES 竞赛亚军分组密码 Serpent 设计规范：32 轮位切片 SPN、8 个各异的最优 4-bit S 盒与
+      高扩散 128-bit 线性变换 LT，以保守高安全边际著称。
+    url: "https://www.cl.cam.ac.uk/~rja14/serpent.html"
+    tags: ["Serpent", "AES-finalist", "bitslice", "SPN", "S-box", "design"]
+    status: verified
+
+  - slug: fse2003-biham-dunkelman-keller-serpent-dl
+    title: "Enhancing Differential-Linear Cryptanalysis"
+    authors: "Eli Biham, Orr Dunkelman, Nathan Keller"
+    year: 2002
+    venue: "ASIACRYPT 2002 (LNCS 2501)"
+    category: "1.1"
+    subcategory: "C"
+    abstract: >-
+      将经典差分-线性攻击扩展至概率低于 1 的差分特征并应用于 AES 亚军 Serpent，首次推进至 9–11 轮
+      Serpent 密钥恢复攻击，确立现代概率型差分-线性密码分析框架。
+    url: "https://doi.org/10.1007/3-540-36178-2_16"
+    tags: ["Serpent", "differential-linear", "key-recovery", "SPN"]
+    status: verified

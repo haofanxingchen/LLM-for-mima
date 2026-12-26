@@ -22,7 +22,9 @@ dependencies = [
 
 [project.optional-dependencies]
 dev = ["pytest>=8.0"]
-literature = ["pypdf>=7.3"]
+literature = ["pypdf>=6.0", "PyMuPDF>=1.24"]
+gpu = ["torch>=2.0"]
+explore = ["datasette>=0.65", "sqlite-utils>=3.36"]
 
 [project.scripts]
 symagent = "symagent.cli:main"

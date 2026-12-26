@@ -40,18 +40,41 @@ def _load_aliases() -> Dict[str, str]:
 
 
 def _load_enrichment() -> Dict[str, Dict[str, Any]]:
-    path = KB_DIR / "literature" / "enrichment.yaml"
-    if not path.exists():
-        return {}
-    doc = _load(path)
-    raw = doc.get("overrides") or []
-    if not isinstance(raw, list):
-        return {}
-    return {
-        str(item["slug"]): dict(item)
-        for item in raw
-        if isinstance(item, dict) and item.get("slug")
-    }
+    """Merge bibliographic overrides from all enrichment layers.
+
+    ``enrichment.yaml`` (Crossref/OpenAlex) takes precedence; additional layers
+    such as ``eprint-abstracts.yaml`` (official ePrint abstract pages fetched by
+    ``scripts/fetch_eprint_abstracts.py``) fill any fields still missing.
+    """
+    merged: Dict[str, Dict[str, Any]] = {}
+    for name in ("enrichment.yaml", "eprint-abstracts.yaml", "arxiv-enrichment.yaml",
+                 "url-fixes.yaml", "classification.yaml"):
+        path = KB_DIR / "literature" / name
+        if not path.exists():
+            continue
+        doc = _load(path)
+        raw = doc.get("overrides") or []
+        if not isinstance(raw, list):
+            continue
+        for item in raw:
+            if not isinstance(item, dict) or not item.get("slug"):
+                continue
+            slug = str(item["slug"])
+            bucket = merged.setdefault(slug, {})
+            for key, value in item.items():
+                if key == "slug" or value in (None, ""):
+                    continue
+                if key == "abstract":
+                    # Prefer the longest verified abstract across layers.
+                    if len(str(value)) > len(str(bucket.get(key) or "")):
+                        bucket[key] = value
+                elif key in ("category", "subcategory"):
+                    # Explicit classification layer wins regardless of order.
+                    if name == "classification.yaml" or not bucket.get(key):
+                        bucket[key] = value
+                elif not bucket.get(key):
+                    bucket[key] = value
+    return merged
 
 
 def _upsert(conn: sqlite3.Connection, table: str, key: str, row: Dict[str, Any]) -> None:
@@ -201,7 +224,15 @@ def ingest_literature(conn: sqlite3.Connection) -> int:
         if not override:
             continue
         for field in ("authors", "year", "venue", "abstract", "url", "file_path"):
-            if not p.get(field) and override.get(field):
+            if not override.get(field):
+                continue
+            if field == "abstract":
+                if len(str(override[field])) > len(str(p.get(field) or "")):
+                    p[field] = override[field]
+            elif not p.get(field):
+                p[field] = override[field]
+        for field in ("category", "subcategory"):
+            if override.get(field):
                 p[field] = override[field]
 
     count = 0
@@ -379,6 +410,43 @@ def ingest_tasks(conn: sqlite3.Connection) -> int:
     return count
 
 
+def ingest_skills(conn: sqlite3.Connection) -> int:
+    """Ingest markdown skill packs under ``KB_DIR/skills/*/SKILL.md`` into SQLite."""
+    from . import skills as skill_mod
+
+    root = KB_DIR / "skills"
+    if not root.exists():
+        conn.execute("DELETE FROM skills")
+        return 0
+    seen: set[str] = set()
+    count = 0
+    for path in sorted(root.glob("*/SKILL.md")):
+        try:
+            item = skill_mod._load_path(path)
+        except OSError:
+            continue
+        slug = str(item.get("name") or path.parent.name).strip()
+        if not slug or slug in seen:
+            continue
+        seen.add(slug)
+        row = {
+            "slug": slug,
+            "name": slug,
+            "description": str(item.get("description") or ""),
+            "roles_json": jdump(item.get("roles") or []),
+            "tags_json": jdump(item.get("tags") or []),
+            "is_paper": 1 if skill_mod.is_paper_skill(item) else 0,
+            "path": str(path),
+            "body": str(item.get("content") or ""),
+        }
+        _upsert(conn, "skills", "slug", row)
+        count += 1
+    for existing in query(conn, "SELECT slug FROM skills"):
+        if str(existing["slug"]) not in seen:
+            conn.execute("DELETE FROM skills WHERE slug=?", (existing["slug"],))
+    return count
+
+
 def prune_papers(conn: sqlite3.Connection) -> Dict[str, Any]:
     """Delete DB papers no longer present in any literature YAML.
 
@@ -456,6 +524,7 @@ def ingest_all(conn: sqlite3.Connection) -> Dict[str, int]:
             "attacks": ingest_benchmarks(conn),
             "code_templates": ingest_code_templates(conn),
             "method_cards": ingest_methods(conn),
+            "skills": ingest_skills(conn),
             "tasks": ingest_tasks(conn),
         }
         rebuild_search_index(conn)
@@ -643,6 +712,17 @@ def rebuild_search_index(conn: sqlite3.Connection) -> None:
             "INSERT INTO search_docs (kind,slug,title,body,tags) VALUES (?,?,?,?,?)",
             ("method", r["slug"], r["name"], body, f"{r['category']} {r['status']} {r['attack_type']}"),
         )
+    for r in query(conn, "SELECT * FROM skills"):
+        tags_list = jload(r["tags_json"], [])
+        roles_list = jload(r["roles_json"], [])
+        body = " ".join(
+            str(x or "") for x in (r["description"], (r["body"] or "")[:3000])
+        )
+        tag_str = " ".join(str(x) for x in (list(tags_list) + list(roles_list)))
+        conn.execute(
+            "INSERT INTO search_docs (kind,slug,title,body,tags) VALUES (?,?,?,?,?)",
+            ("skill", r["slug"], r["name"], body, tag_str),
+        )
     # Merge FTS5 segments after a full rebuild so query latency stays stable
     # as the KB grows.  This is a no-op on a fresh/empty index.
     try:
@@ -660,6 +740,7 @@ _KIND_MAP = {
     "template": "templates",
     "task": "tasks",
     "method": "methods",
+    "skill": "skills",
 }
 
 
@@ -978,7 +1059,7 @@ def validate(conn: sqlite3.Connection) -> List[Dict[str, str]]:
 
 
 def stats(conn: sqlite3.Connection) -> Dict[str, int]:
-    tables = ["ciphers", "standards", "papers", "attacks", "code_templates", "method_cards", "experiments", "runs", "tasks", "test_vectors"]
+    tables = ["ciphers", "standards", "papers", "attacks", "code_templates", "method_cards", "skills", "experiments", "runs", "tasks", "test_vectors"]
     out: Dict[str, int] = {}
     for t in tables:
         row = conn.execute(f"SELECT COUNT(*) AS n FROM {t}").fetchone()

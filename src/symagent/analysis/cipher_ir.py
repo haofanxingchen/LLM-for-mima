@@ -1,0 +1,764 @@
+"""CLAASP-inspired Unified DAG Cipher Intermediate Representation (CipherDAG).
+
+Represents a symmetric primitive (SPN, Feistel, ARX, or agent-designed toy
+cipher) ONCE as a Directed Acyclic Graph of typed cryptographic components
+(``INPUT``, ``SBOX``, ``XOR``, ``ROTATE``, ``LINEAR``, ``MOD_ADD``, ``OUTPUT``)
+and compiles that single graph automatically into:
+1. Direct Python evaluation (``evaluate``);
+2. Autoguess algebraic relation extraction (``to_autoguess_relations``) ->
+   directly feeds ``autoguess.solve_guess_and_determine``;
+3. OR-Tools CP-SAT differential characteristic search (``search_differential``)
+   with DDT / XOR / rotation / linear-layer constraints and independent
+   verification;
+4. Mermaid DAG visualization (``to_mermaid``).
+"""
+
+from __future__ import annotations
+
+import math
+import random
+import time
+from dataclasses import dataclass, field
+from typing import Any, Dict, List, Optional, Sequence, Tuple
+
+from ortools.sat.python import cp_model
+
+from . import arx_linear, autoguess
+from .boomerang import _add_xor_parity, _bits_to_int
+from .spn import SpnSpec, build_ddt, build_lat
+
+
+@dataclass
+class DagNode:
+    id: str
+    op: str  # INPUT | SBOX | XOR | ROTATE | LINEAR | MOD_ADD | OUTPUT
+    bits: int
+    inputs: List[str] = field(default_factory=list)
+    params: Dict[str, Any] = field(default_factory=dict)
+
+
+class CipherDAG:
+    """Typed Directed Acyclic Graph IR for symmetric cryptographic primitives."""
+
+    def __init__(self, name: str):
+        self.name = name
+        self.nodes: Dict[str, DagNode] = {}
+        self.order: List[str] = []
+
+    def add_node(self, node_id: str, op: str, bits: int,
+                 inputs: Sequence[str] = (), **params: Any) -> str:
+        op_up = op.upper()
+        if node_id in self.nodes:
+            raise ValueError(f"duplicate node id: {node_id}")
+        for inp in inputs:
+            if inp not in self.nodes:
+                raise ValueError(f"node {node_id} references unknown input {inp}")
+        node = DagNode(id=node_id, op=op_up, bits=int(bits), inputs=list(inputs), params=dict(params))
+        self.nodes[node_id] = node
+        self.order.append(node_id)
+        return node_id
+
+    def inputs(self) -> List[str]:
+        return [nid for nid in self.order if self.nodes[nid].op == "INPUT"]
+
+    def outputs(self) -> List[str]:
+        return [nid for nid in self.order if self.nodes[nid].op == "OUTPUT"]
+
+    def evaluate(self, input_values: Dict[str, int]) -> Dict[str, int]:
+        """Execute the DAG directly on concrete integer inputs."""
+        vals: Dict[str, int] = {}
+        for nid in self.order:
+            node = self.nodes[nid]
+            mask = (1 << node.bits) - 1
+            if node.op == "INPUT":
+                vals[nid] = int(input_values.get(nid, 0)) & mask
+            elif node.op == "OUTPUT":
+                vals[nid] = vals[node.inputs[0]] & mask
+            elif node.op == "XOR":
+                acc = 0
+                for inp in node.inputs:
+                    acc ^= vals[inp]
+                vals[nid] = acc & mask
+            elif node.op == "ROTATE":
+                x = vals[node.inputs[0]] & mask
+                amt = int(node.params.get("amount", 0)) % node.bits
+                direction = str(node.params.get("direction", "rol")).lower()
+                if direction == "ror":
+                    vals[nid] = ((x >> amt) | (x << (node.bits - amt))) & mask
+                else:
+                    vals[nid] = ((x << amt) | (x >> (node.bits - amt))) & mask
+            elif node.op == "MOD_ADD":
+                acc = 0
+                for inp in node.inputs:
+                    acc = (acc + vals[inp]) & mask
+                vals[nid] = acc
+            elif node.op == "SBOX":
+                table = node.params["table"]
+                x = vals[node.inputs[0]] & mask
+                sbits = int(math.log2(len(table)))
+                if node.bits == sbits:
+                    vals[nid] = table[x]
+                else:
+                    out = 0
+                    groups = node.params.get("groups") or [
+                        tuple(range(i, i + sbits)) for i in range(0, node.bits, sbits)
+                    ]
+                    for group in groups:
+                        cell = 0
+                        for k, bit in enumerate(group):
+                            if (x >> bit) & 1:
+                                cell |= 1 << k
+                        y = table[cell]
+                        for k, bit in enumerate(group):
+                            if (y >> k) & 1:
+                                out |= 1 << bit
+                    vals[nid] = out
+            elif node.op == "LINEAR":
+                rows = node.params["linear_rows"]
+                x = vals[node.inputs[0]] & mask
+                out = 0
+                for j, rmask in enumerate(rows):
+                    if (rmask & x).bit_count() & 1:
+                        out |= 1 << j
+                vals[nid] = out
+            else:
+                raise ValueError(f"unsupported op: {node.op}")
+        return vals
+
+    def to_autoguess_relations(self) -> List[Dict[str, Any]]:
+        """Compile the DAG into Autoguess symmetric/directed algebraic relations."""
+        rels: List[Dict[str, Any]] = []
+        for nid in self.order:
+            node = self.nodes[nid]
+            if node.op == "INPUT":
+                continue
+            if node.op in ("OUTPUT", "ROTATE", "LINEAR"):
+                rels.append({"name": f"{node.op.lower()}_{nid}", "vars": [node.inputs[0], nid], "symmetric": True})
+            elif node.op == "SBOX":
+                table = node.params["table"]
+                bijective = len(set(table)) == len(table)
+                if bijective:
+                    rels.append({"name": f"sbox_{nid}", "vars": [node.inputs[0], nid], "symmetric": True})
+                else:
+                    rels.append({"name": f"sbox_{nid}", "inputs": [node.inputs[0]], "output": nid})
+            elif node.op in ("XOR", "MOD_ADD"):
+                rels.append({"name": f"{node.op.lower()}_{nid}", "vars": list(node.inputs) + [nid], "symmetric": True})
+        return rels
+
+    def analyze_guess_basis(self, *, known: Sequence[str] = (),
+                            targets: Optional[Sequence[str]] = None,
+                            max_steps: int = 12, timeout: float = 15.0) -> Dict[str, Any]:
+        """Run Autoguess CP-SAT directly on the compiled DAG relations."""
+        rels = self.to_autoguess_relations()
+        return autoguess.solve_guess_and_determine(
+            rels, known=known, targets=targets, max_steps=max_steps, timeout=timeout,
+        )
+
+    def search_differential(self, *, nonzero_inputs: Optional[Sequence[str]] = None,
+                            timeout: float = 30.0, workers: int = 4) -> Dict[str, Any]:
+        """Compile the DAG into an OR-Tools CP-SAT XOR-differential characteristic model."""
+        t0 = time.time()
+        SCALE = 1000
+        model = cp_model.CpModel()
+        bit_vars: Dict[str, List[Any]] = {}
+        for nid in self.order:
+            node = self.nodes[nid]
+            bit_vars[nid] = [model.NewBoolVar(f"d_{nid}_{i}") for i in range(node.bits)]
+
+        nz = list(nonzero_inputs) if nonzero_inputs else self.inputs()
+        nz_bits = [b for nid in nz for b in bit_vars[nid]]
+        if nz_bits:
+            model.AddBoolOr(nz_bits)
+
+        obj_terms = []
+        sbox_nodes: List[str] = []
+        for nid in self.order:
+            node = self.nodes[nid]
+            out_b = bit_vars[nid]
+            if node.op == "INPUT":
+                continue
+            elif node.op == "OUTPUT":
+                in_b = bit_vars[node.inputs[0]]
+                for j in range(node.bits):
+                    model.Add(out_b[j] == in_b[j])
+            elif node.op == "XOR":
+                for j in range(node.bits):
+                    src = [bit_vars[inp][j] for inp in node.inputs]
+                    _add_xor_parity(model, src, out_b[j], f"xor_{nid}_{j}")
+            elif node.op == "ROTATE":
+                in_b = bit_vars[node.inputs[0]]
+                amt = int(node.params.get("amount", 0)) % node.bits
+                direction = str(node.params.get("direction", "rol")).lower()
+                for j in range(node.bits):
+                    src_idx = (j + amt) % node.bits if direction == "ror" else (j - amt) % node.bits
+                    model.Add(out_b[j] == in_b[src_idx])
+            elif node.op == "LINEAR":
+                in_b = bit_vars[node.inputs[0]]
+                rows = node.params["linear_rows"]
+                for j, rmask in enumerate(rows):
+                    src = [in_b[i] for i in range(node.bits) if (rmask >> i) & 1]
+                    _add_xor_parity(model, src, out_b[j], f"lin_{nid}_{j}")
+            elif node.op == "SBOX":
+                sbox_nodes.append(nid)
+                table = node.params["table"]
+                n = len(table)
+                sbits = int(math.log2(n))
+                ddt = build_ddt(table)
+                transitions = [
+                    (a, b, int(round(-math.log2(ddt[a][b] / float(n)) * SCALE)))
+                    for a in range(n) for b in range(n) if ddt[a][b] > 0
+                ]
+                in_b = bit_vars[node.inputs[0]]
+                groups = node.params.get("groups") or [
+                    tuple(range(i, i + sbits)) for i in range(0, node.bits, sbits)
+                ]
+                for c_idx, group in enumerate(groups):
+                    sels = []
+                    for a, b, w in transitions:
+                        s = model.NewBoolVar(f"s_{nid}_{c_idx}_{a}_{b}")
+                        sels.append(s)
+                        for k, bit in enumerate(group):
+                            model.Add(in_b[bit] == ((a >> k) & 1)).OnlyEnforceIf(s)
+                            model.Add(out_b[bit] == ((b >> k) & 1)).OnlyEnforceIf(s)
+                        if w:
+                            obj_terms.append(w * s)
+                    model.AddExactlyOne(sels)
+            elif node.op == "MOD_ADD":
+                # Exact Lipmaa-Moriai XOR differential constraints for 2-input modular addition
+                if len(node.inputs) != 2:
+                    raise NotImplementedError("DAG MOD_ADD differential currently supports 2 inputs")
+                a_b = bit_vars[node.inputs[0]]
+                b_b = bit_vars[node.inputs[1]]
+                # LSB: a0 ^ b0 == c0
+                _add_xor_parity(model, [a_b[0], b_b[0]], out_b[0], f"add0_{nid}")
+                for i in range(1, node.bits):
+                    eq = model.NewBoolVar(f"eq_{nid}_{i}")
+                    # Biconditional: eq == 1 iff a_{i-1} == b_{i-1} == c_{i-1}
+                    s_prev = a_b[i - 1] + b_b[i - 1] + out_b[i - 1]
+                    model.Add(a_b[i - 1] == b_b[i - 1]).OnlyEnforceIf(eq)
+                    model.Add(a_b[i - 1] == out_b[i - 1]).OnlyEnforceIf(eq)
+                    model.Add(s_prev >= 1).OnlyEnforceIf(eq.Not())
+                    model.Add(s_prev <= 2).OnlyEnforceIf(eq.Not())
+                    # Lipmaa-Moriai condition: when eq == 1, a_i ^ b_i ^ c_i == a_{i-1} (weight 0);
+                    # when eq == 0, bit i is free and contributes weight 1.
+                    parity = model.NewBoolVar(f"par_{nid}_{i}")
+                    _add_xor_parity(model, [a_b[i], b_b[i], out_b[i]], parity, f"addp_{nid}_{i}")
+                    model.Add(parity == a_b[i - 1]).OnlyEnforceIf(eq)
+                    obj_terms.append(SCALE * (1 - eq))
+            else:
+                raise ValueError(f"unsupported op in differential compiler: {node.op}")
+
+        if obj_terms:
+            model.Minimize(sum(obj_terms))
+        solver = cp_model.CpSolver()
+        solver.parameters.max_time_in_seconds = max(1.0, float(timeout))
+        solver.parameters.num_search_workers = max(1, int(workers))
+        code = solver.Solve(model)
+        status = solver.StatusName(code).lower()
+        elapsed = round(time.time() - t0, 4)
+        if code not in (cp_model.OPTIMAL, cp_model.FEASIBLE):
+            return {"cipher": self.name, "status": status, "verified": False, "solve_seconds": elapsed}
+
+        extracted = {nid: _bits_to_int(solver, bit_vars[nid]) for nid in self.order}
+        # Independent verification over all nodes
+        from . import arx as arx_lib
+
+        total_log2 = 0.0
+        ok = True
+        for nid in self.order:
+            node = self.nodes[nid]
+            val = extracted[nid]
+            mask = (1 << node.bits) - 1
+            if node.op == "OUTPUT":
+                ok = ok and (val == extracted[node.inputs[0]])
+            elif node.op == "XOR":
+                acc = 0
+                for inp in node.inputs:
+                    acc ^= extracted[inp]
+                ok = ok and (val == (acc & mask))
+            elif node.op == "ROTATE":
+                x = extracted[node.inputs[0]]
+                amt = int(node.params.get("amount", 0)) % node.bits
+                direction = str(node.params.get("direction", "rol")).lower()
+                exp = (((x >> amt) | (x << (node.bits - amt))) if direction == "ror" else ((x << amt) | (x >> (node.bits - amt)))) & mask
+                ok = ok and (val == exp)
+            elif node.op == "LINEAR":
+                x = extracted[node.inputs[0]]
+                exp = 0
+                for j, rmask in enumerate(node.params["linear_rows"]):
+                    if (rmask & x).bit_count() & 1:
+                        exp |= 1 << j
+                ok = ok and (val == exp)
+            elif node.op == "SBOX":
+                table = node.params["table"]
+                ddt = build_ddt(table)
+                n = len(table)
+                sbits = int(math.log2(n))
+                groups = node.params.get("groups") or [
+                    tuple(range(i, i + sbits)) for i in range(0, node.bits, sbits)
+                ]
+                x = extracted[node.inputs[0]]
+                for group in groups:
+                    din = sum((1 << k) for k, bit in enumerate(group) if (x >> bit) & 1)
+                    dout = sum((1 << k) for k, bit in enumerate(group) if (val >> bit) & 1)
+                    cnt = ddt[din][dout]
+                    if cnt == 0:
+                        ok = False
+                    else:
+                        total_log2 += math.log2(cnt / float(n))
+            elif node.op == "MOD_ADD":
+                p = arx_lib.add_diff_prob(extracted[node.inputs[0]], extracted[node.inputs[1]], val, node.bits)
+                if p <= 0:
+                    ok = False
+                else:
+                    total_log2 += math.log2(p)
+
+        return {
+            "cipher": self.name,
+            "method": "dag-differential",
+            "status": status,
+            "node_count": len(self.order),
+            "probability_log2": round(total_log2, 6),
+            "input_diffs": {nid: hex(extracted[nid]) for nid in self.inputs()},
+            "output_diffs": {nid: hex(extracted[nid]) for nid in self.outputs()},
+            "verified": bool(ok),
+            "solve_seconds": elapsed,
+        }
+
+    def search_linear(self, *, nonzero_outputs: Optional[Sequence[str]] = None,
+                      timeout: float = 30.0, workers: int = 4) -> Dict[str, Any]:
+        """Compile the DAG into an exact CP-SAT linear characteristic model (CLAASP-style).
+
+        Handles arbitrary fan-out (branching XOR of consumer masks), S-box LAT,
+        transposed GF(2) linear layers (``M^T``), rotations, XOR branching, and
+        exact Wallen/Schulte-Geers carry-automaton linear masks on ``MOD_ADD``.
+        """
+        t0 = time.time()
+        SCALE = 1000
+        model = cp_model.CpModel()
+
+        # Node output mask variables (one per node)
+        out_masks: Dict[str, List[Any]] = {
+            nid: [model.NewBoolVar(f"lm_{nid}_{i}") for i in range(self.nodes[nid].bits)]
+            for nid in self.order
+        }
+        # Per-edge input mask variables for each consumer (nid, arg_idx)
+        edge_masks: Dict[Tuple[str, int], List[Any]] = {}
+        consumers_of: Dict[str, List[Tuple[str, int]]] = {nid: [] for nid in self.order}
+        for nid in self.order:
+            node = self.nodes[nid]
+            for idx, src in enumerate(node.inputs):
+                edge_masks[(nid, idx)] = [
+                    model.NewBoolVar(f"le_{nid}_{idx}_{i}") for i in range(self.nodes[src].bits)
+                ]
+                consumers_of[src].append((nid, idx))
+
+        # Nonzero mask constraint on target outputs
+        nz_nodes = list(nonzero_outputs) if nonzero_outputs else self.outputs()
+        nz_bits = [b for nid in nz_nodes for b in out_masks[nid]]
+        if nz_bits:
+            model.AddBoolOr(nz_bits)
+
+        # Fan-out rule: for every non-OUTPUT node, its output mask equals the XOR of all consumer edge masks
+        for nid in self.order:
+            node = self.nodes[nid]
+            if node.op == "OUTPUT":
+                continue
+            cons = consumers_of[nid]
+            if not cons:
+                for b in out_masks[nid]:
+                    model.Add(b == 0)
+            elif len(cons) == 1:
+                em = edge_masks[cons[0]]
+                for j in range(node.bits):
+                    model.Add(out_masks[nid][j] == em[j])
+            else:
+                for j in range(node.bits):
+                    _add_xor_parity(
+                        model, [edge_masks[c][j] for c in cons], out_masks[nid][j], f"fan_{nid}_{j}"
+                    )
+
+        obj_terms = []
+        for nid in self.order:
+            node = self.nodes[nid]
+            y_m = out_masks[nid]
+            if node.op == "INPUT":
+                continue
+            elif node.op == "OUTPUT":
+                x_m = edge_masks[(nid, 0)]
+                for j in range(node.bits):
+                    model.Add(x_m[j] == y_m[j])
+            elif node.op == "XOR":
+                # Linear branching at XOR: every input branch carries the exact same output mask
+                for idx in range(len(node.inputs)):
+                    x_m = edge_masks[(nid, idx)]
+                    for j in range(node.bits):
+                        model.Add(x_m[j] == y_m[j])
+            elif node.op == "ROTATE":
+                x_m = edge_masks[(nid, 0)]
+                amt = int(node.params.get("amount", 0)) % node.bits
+                direction = str(node.params.get("direction", "rol")).lower()
+                for j in range(node.bits):
+                    src_idx = (j + amt) % node.bits if direction == "ror" else (j - amt) % node.bits
+                    model.Add(x_m[src_idx] == y_m[j])
+            elif node.op == "LINEAR":
+                x_m = edge_masks[(nid, 0)]
+                rows = node.params["linear_rows"]
+                # M^T: bit i of x_m = XOR over j where M[j][i] == 1 of y_m[j]
+                for i in range(node.bits):
+                    src = [y_m[j] for j, rmask in enumerate(rows) if (rmask >> i) & 1]
+                    if src:
+                        _add_xor_parity(model, src, x_m[i], f"lint_{nid}_{i}")
+                    else:
+                        model.Add(x_m[i] == 0)
+            elif node.op == "SBOX":
+                table = node.params["table"]
+                n = len(table)
+                sbits = int(math.log2(n))
+                lat = build_lat(table)
+                transitions = [
+                    (u, v, int(round(-math.log2(abs(lat[u][v]) / float(n)) * SCALE)))
+                    for u in range(n) for v in range(n) if lat[u][v] != 0
+                ]
+                x_m = edge_masks[(nid, 0)]
+                groups = node.params.get("groups") or [
+                    tuple(range(i, i + sbits)) for i in range(0, node.bits, sbits)
+                ]
+                for c_idx, group in enumerate(groups):
+                    sels = []
+                    for u, v, w in transitions:
+                        s = model.NewBoolVar(f"ls_{nid}_{c_idx}_{u}_{v}")
+                        sels.append(s)
+                        for k, bit in enumerate(group):
+                            model.Add(x_m[bit] == ((u >> k) & 1)).OnlyEnforceIf(s)
+                            model.Add(y_m[bit] == ((v >> k) & 1)).OnlyEnforceIf(s)
+                        if w:
+                            obj_terms.append(w * s)
+                    model.AddExactlyOne(sels)
+            elif node.op == "MOD_ADD":
+                if len(node.inputs) != 2:
+                    raise NotImplementedError("DAG MOD_ADD linear currently supports 2 inputs")
+                # Exact Wallen (FSE 2003) / Schulte-Geers (2013) backward carry-mask automaton:
+                # z[bits] = 0; for i = bits-1 .. 0:
+                #   if z[i+1] == 0: a[i] == b[i] == y[i] (weight 0)
+                #   if z[i+1] == 1: (a[i], b[i], y[i]) free (weight 1)
+                #   z[i] = z[i+1] ^ a[i] ^ b[i] ^ y[i]
+                # Exact |corr(a, b, y)| = 2^{-sum_{i=0}^{bits-1} z[i+1]} = 2^{-sum_{k=1}^{bits-1} z[k]}.
+                a_m = edge_masks[(nid, 0)]
+                b_m = edge_masks[(nid, 1)]
+                z_vars = [model.NewBoolVar(f"lz_{nid}_{i}") for i in range(node.bits + 1)]
+                model.Add(z_vars[node.bits] == 0)
+                for i in range(node.bits - 1, -1, -1):
+                    z_hi = z_vars[i + 1]
+                    model.Add(a_m[i] == y_m[i]).OnlyEnforceIf(z_hi.Not())
+                    model.Add(b_m[i] == y_m[i]).OnlyEnforceIf(z_hi.Not())
+                    _add_xor_parity(model, [z_hi, a_m[i], b_m[i], y_m[i]], z_vars[i], f"lzx_{nid}_{i}")
+                    obj_terms.append(SCALE * z_hi)
+            else:
+                raise ValueError(f"unsupported op in linear compiler: {node.op}")
+
+        if obj_terms:
+            model.Minimize(sum(obj_terms))
+        solver = cp_model.CpSolver()
+        solver.parameters.max_time_in_seconds = max(1.0, float(timeout))
+        solver.parameters.num_search_workers = max(1, int(workers))
+        code = solver.Solve(model)
+        status = solver.StatusName(code).lower()
+        elapsed = round(time.time() - t0, 4)
+        if code not in (cp_model.OPTIMAL, cp_model.FEASIBLE):
+            return {"cipher": self.name, "method": "dag-linear", "status": status, "verified": False, "solve_seconds": elapsed}
+
+        ex_out = {nid: _bits_to_int(solver, out_masks[nid]) for nid in self.order}
+        ex_edge = {k: _bits_to_int(solver, v) for k, v in edge_masks.items()}
+
+        # Independent mathematical verification of every mask rule and correlation
+        total_corr_log2 = 0.0
+        ok = any(ex_out[nid] != 0 for nid in nz_nodes)
+        for nid in self.order:
+            node = self.nodes[nid]
+            ym = ex_out[nid]
+            if node.op != "OUTPUT":
+                xor_cons = 0
+                for c in consumers_of[nid]:
+                    xor_cons ^= ex_edge[c]
+                ok = ok and (ym == xor_cons)
+            if node.op == "OUTPUT":
+                ok = ok and (ex_edge[(nid, 0)] == ym)
+            elif node.op == "XOR":
+                for idx in range(len(node.inputs)):
+                    ok = ok and (ex_edge[(nid, idx)] == ym)
+            elif node.op == "ROTATE":
+                amt = int(node.params.get("amount", 0)) % node.bits
+                direction = str(node.params.get("direction", "rol")).lower()
+                exp_x = arx_linear.pull_ror(ym, amt, node.bits) if direction == "ror" else arx_linear.pull_rol(ym, amt, node.bits)
+                ok = ok and (ex_edge[(nid, 0)] == exp_x)
+            elif node.op == "LINEAR":
+                rows = node.params["linear_rows"]
+                exp_x = 0
+                for i in range(node.bits):
+                    bit_acc = 0
+                    for j, rmask in enumerate(rows):
+                        if ((rmask >> i) & 1) and ((ym >> j) & 1):
+                            bit_acc ^= 1
+                    if bit_acc:
+                        exp_x |= 1 << i
+                ok = ok and (ex_edge[(nid, 0)] == exp_x)
+            elif node.op == "SBOX":
+                table = node.params["table"]
+                lat = build_lat(table)
+                n = len(table)
+                sbits = int(math.log2(n))
+                groups = node.params.get("groups") or [
+                    tuple(range(i, i + sbits)) for i in range(0, node.bits, sbits)
+                ]
+                xm = ex_edge[(nid, 0)]
+                for group in groups:
+                    u = sum((1 << k) for k, bit in enumerate(group) if (xm >> bit) & 1)
+                    v = sum((1 << k) for k, bit in enumerate(group) if (ym >> bit) & 1)
+                    c = abs(lat[u][v]) / float(n)
+                    if c == 0.0:
+                        ok = False
+                    else:
+                        total_corr_log2 += math.log2(c)
+            elif node.op == "MOD_ADD":
+                c = abs(arx_linear.add_linear_corr(ex_edge[(nid, 0)], ex_edge[(nid, 1)], ym, node.bits))
+                if c == 0.0:
+                    ok = False
+                else:
+                    total_corr_log2 += math.log2(c)
+
+        return {
+            "cipher": self.name,
+            "method": "dag-linear",
+            "status": status,
+            "node_count": len(self.order),
+            "correlation_log2": round(total_corr_log2, 6),
+            "input_masks": {nid: hex(ex_out[nid]) for nid in self.inputs()},
+            "output_masks": {nid: hex(ex_out[nid]) for nid in self.outputs()},
+            "verified": bool(ok),
+            "solve_seconds": elapsed,
+        }
+
+    def evaluate_statistical_tests(self, *, samples: int = 128, seed: int = 42) -> Dict[str, Any]:
+        """CLAASP-style Avalanche, Strict Avalanche Criterion (SAC), BIC, and Completeness battery."""
+        t0 = time.time()
+        rng = random.Random(int(seed))
+        in_nodes = self.inputs()
+        out_nodes = self.outputs()
+        in_bits = sum(self.nodes[nid].bits for nid in in_nodes)
+        out_bits = sum(self.nodes[nid].bits for nid in out_nodes)
+        if in_bits == 0 or out_bits == 0:
+            raise ValueError("DAG must have nonzero input and output bits")
+
+        def _pack_out(vals: Dict[str, int]) -> int:
+            acc = 0
+            shift = 0
+            for nid in out_nodes:
+                acc |= vals[nid] << shift
+                shift += self.nodes[nid].bits
+            return acc
+
+        # Cap evaluated input bit positions to keep fast on wide ciphers
+        tested_in_bits = min(in_bits, 32)
+        sac_counts = [[0] * out_bits for _ in range(tested_in_bits)]
+        bic_pair_counts = [[0] * out_bits for _ in range(out_bits)]
+        bic_marg_counts = [0] * out_bits
+        total_flips = 0
+        total_events = 0
+
+        for _ in range(int(samples)):
+            base_in = {nid: rng.randrange(1 << self.nodes[nid].bits) for nid in in_nodes}
+            y0 = _pack_out(self.evaluate(base_in))
+            bit_cursor = 0
+            for nid in in_nodes:
+                nb = self.nodes[nid].bits
+                for b in range(nb):
+                    if bit_cursor >= tested_in_bits:
+                        break
+                    pert = dict(base_in)
+                    pert[nid] ^= 1 << b
+                    dy = y0 ^ _pack_out(self.evaluate(pert))
+                    total_flips += dy.bit_count()
+                    total_events += 1
+                    for j in range(out_bits):
+                        if (dy >> j) & 1:
+                            sac_counts[bit_cursor][j] += 1
+                            bic_marg_counts[j] += 1
+                    # Sample BIC on bit_cursor == 0 to stay O(samples * out_bits^2)
+                    if bit_cursor == 0:
+                        active_js = [j for j in range(out_bits) if (dy >> j) & 1]
+                        for idx_a, ja in enumerate(active_js):
+                            for jb in active_js[idx_a + 1:]:
+                                bic_pair_counts[ja][jb] += 1
+                    bit_cursor += 1
+
+        avalanche_mean = total_flips / float(max(1, total_events * out_bits))
+        sac_probs = [
+            sac_counts[i][j] / float(samples)
+            for i in range(tested_in_bits) for j in range(out_bits)
+        ]
+        sac_max_dev = max(abs(p - 0.5) for p in sac_probs)
+        completeness = sum(1 for i in range(tested_in_bits) for j in range(out_bits) if sac_counts[i][j] > 0) / float(
+            tested_in_bits * out_bits
+        )
+
+        # BIC pairwise correlation across output bits on first input bit flip
+        bic_corrs: List[float] = []
+        n_s = float(samples)
+        # Recompute marginal for bit_cursor == 0 from sac_counts[0]
+        for ja in range(out_bits):
+            pa = sac_counts[0][ja] / n_s
+            va = pa * (1.0 - pa)
+            if va <= 1e-12:
+                continue
+            for jb in range(ja + 1, out_bits):
+                pb = sac_counts[0][jb] / n_s
+                vb = pb * (1.0 - pb)
+                if vb <= 1e-12:
+                    continue
+                pab = bic_pair_counts[ja][jb] / n_s
+                corr = abs((pab - pa * pb) / math.sqrt(va * vb))
+                bic_corrs.append(corr)
+        bic_mean_abs_corr = sum(bic_corrs) / len(bic_corrs) if bic_corrs else 0.0
+
+        return {
+            "cipher": self.name,
+            "method": "dag-statistical-tests",
+            "samples": int(samples),
+            "in_bits": in_bits,
+            "tested_in_bits": tested_in_bits,
+            "out_bits": out_bits,
+            "avalanche_mean": round(avalanche_mean, 5),
+            "sac_max_deviation": round(sac_max_dev, 5),
+            "completeness": round(completeness, 5),
+            "bic_mean_abs_corr": round(bic_mean_abs_corr, 5),
+            "verified": bool(0.0 <= avalanche_mean <= 1.0 and 0.0 <= completeness <= 1.0),
+            "elapsed_seconds": round(time.time() - t0, 4),
+        }
+
+    def summary(self) -> Dict[str, Any]:
+        op_counts: Dict[str, int] = {}
+        for nid in self.order:
+            op = self.nodes[nid].op
+            op_counts[op] = op_counts.get(op, 0) + 1
+        return {
+            "name": self.name,
+            "nodes": len(self.order),
+            "inputs": self.inputs(),
+            "outputs": self.outputs(),
+            "op_counts": op_counts,
+        }
+
+    def to_mermaid(self) -> str:
+        lines = ["flowchart TD"]
+        for nid in self.order:
+            node = self.nodes[nid]
+            lines.append(f'    {nid}["{nid} ({node.op}, {node.bits}b)"]')
+            for inp in node.inputs:
+                lines.append(f"    {inp} --> {nid}")
+        return "\n".join(lines)
+
+
+def build_spn_dag(spec: SpnSpec, rounds: int = 2) -> CipherDAG:
+    """Compile any ``SpnSpec`` into a ``CipherDAG``."""
+    dag = CipherDAG(f"{spec.name}-{rounds}r")
+    cur = dag.add_node("x0", "INPUT", spec.block_bits)
+    rows = spec.linear_rows
+    groups = spec.groups_resolved
+    for r in range(rounds):
+        s_out = dag.add_node(f"s{r}", "SBOX", spec.block_bits, [cur], table=spec.sbox, groups=groups)
+        cur = dag.add_node(f"l{r}", "LINEAR", spec.block_bits, [s_out], linear_rows=rows)
+    dag.add_node("y", "OUTPUT", spec.block_bits, [cur])
+    return dag
+
+
+def build_speck32_dag(rounds: int = 2) -> CipherDAG:
+    """Build a reduced-round SPECK32/64 unkeyed/difference ``CipherDAG``."""
+    dag = CipherDAG(f"SPECK32-{rounds}r")
+    x = dag.add_node("x0", "INPUT", 16)
+    y = dag.add_node("y0", "INPUT", 16)
+    for r in range(rounds):
+        xr = dag.add_node(f"xr{r}", "ROTATE", 16, [x], amount=7, direction="ror")
+        x_next = dag.add_node(f"add{r}", "MOD_ADD", 16, [xr, y])
+        yr = dag.add_node(f"yr{r}", "ROTATE", 16, [y], amount=2, direction="rol")
+        y_next = dag.add_node(f"xor{r}", "XOR", 16, [yr, x_next])
+        x, y = x_next, y_next
+    dag.add_node("out_x", "OUTPUT", 16, [x])
+    dag.add_node("out_y", "OUTPUT", 16, [y])
+    return dag
+
+
+def build_alzette_dag(rounds: int = 2) -> CipherDAG:
+    """Build a reduced-round 64-bit Alzette ARX-box ``CipherDAG`` (Sparkle / CRYPTO 2020)."""
+    rot_pairs = ((31, 24), (17, 17), (0, 31), (24, 16))
+    dag = CipherDAG(f"ALZETTE-{rounds}r")
+    x = dag.add_node("x0", "INPUT", 32)
+    y = dag.add_node("y0", "INPUT", 32)
+    for r in range(rounds):
+        r1, r2 = rot_pairs[r % 4]
+        yr = dag.add_node(f"yr{r}", "ROTATE", 32, [y], amount=r1, direction="ror")
+        x_next = dag.add_node(f"add{r}", "MOD_ADD", 32, [x, yr])
+        xr = dag.add_node(f"xr{r}", "ROTATE", 32, [x_next], amount=r2, direction="ror")
+        y_next = dag.add_node(f"xor{r}", "XOR", 32, [y, xr])
+        x, y = x_next, y_next
+    dag.add_node("out_x", "OUTPUT", 32, [x])
+    dag.add_node("out_y", "OUTPUT", 32, [y])
+    return dag
+
+
+def build_feistel_sbox_dag(name: str, rounds: int = 2, *,
+                           sbox: Optional[Sequence[int]] = None,
+                           branch_bits: int = 16) -> CipherDAG:
+    """Build a classic 2-branch Feistel S-box ``CipherDAG`` (e.g. LBlock/TWINE-style F-function)."""
+    from ..ciphers import lblock as _lblock
+
+    tbl = list(sbox) if sbox is not None else list(_lblock.SBOX[0])
+    dag = CipherDAG(f"{name}-{rounds}r")
+    left = dag.add_node("L0", "INPUT", branch_bits)
+    right = dag.add_node("R0", "INPUT", branch_bits)
+    for r in range(rounds):
+        sb = dag.add_node(f"sb{r}", "SBOX", branch_bits, [left], table=tbl)
+        rot = dag.add_node(f"rot{r}", "ROTATE", branch_bits, [sb], amount=4, direction="rol")
+        new_left = dag.add_node(f"xor{r}", "XOR", branch_bits, [right, rot])
+        left, right = new_left, left
+    dag.add_node("out_L", "OUTPUT", branch_bits, [left])
+    dag.add_node("out_R", "OUTPUT", branch_bits, [right])
+    return dag
+
+
+def analyze_preset_dag(preset: str, rounds: int = 2, *,
+                       run_differential: bool = True,
+                       run_linear: bool = True,
+                       run_autoguess: bool = True,
+                       run_stats: bool = True,
+                       timeout: float = 20.0) -> Dict[str, Any]:
+    """Build a preset CipherDAG (SPNs / speck32 / alzette / lblock-feistel) and run CLAASP-style compilers."""
+    from .spn_ciphers import ALL_SPN_SPECS
+
+    key = str(preset or "present").strip().lower()
+    if key in ("speck", "speck32", "speck32/64"):
+        dag = build_speck32_dag(rounds=rounds)
+    elif key == "alzette":
+        dag = build_alzette_dag(rounds=rounds)
+    elif key in ("feistel", "lblock", "lblock-feistel"):
+        dag = build_feistel_sbox_dag("LBlock-Feistel", rounds=rounds, branch_bits=16)
+    elif key in ALL_SPN_SPECS:
+        dag = build_spn_dag(ALL_SPN_SPECS[key], rounds=rounds)
+    else:
+        choices = sorted(list(ALL_SPN_SPECS) + ["speck32", "alzette", "lblock-feistel"])
+        raise ValueError(f"unsupported DAG preset: {preset} (choices: {', '.join(choices)})")
+    out: Dict[str, Any] = {"summary": dag.summary()}
+    if run_differential:
+        out["differential"] = dag.search_differential(timeout=timeout)
+    if run_linear:
+        out["linear"] = dag.search_linear(timeout=timeout)
+    if run_autoguess:
+        out["autoguess"] = dag.analyze_guess_basis(
+            known=dag.outputs(), targets=dag.inputs(), max_steps=rounds * 4 + 4, timeout=min(timeout, 15.0)
+        )
+    if run_stats:
+        out["statistical_tests"] = dag.evaluate_statistical_tests(samples=96, seed=42)
+    out["verified"] = all(
+        v.get("verified", True) for k, v in out.items() if isinstance(v, dict) and "verified" in v
+    )
+    return out

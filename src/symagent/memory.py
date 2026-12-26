@@ -22,6 +22,9 @@ from .db import jload, query, query_one, utcnow
 
 KINDS = ("result", "lesson", "decision", "gap", "claim")
 STATUSES = ("active", "retired", "superseded")
+# Baseline verification experiments are not cryptanalytic lessons; they should
+# never flood research memory with "vector-verify" failures/lessons.
+BASELINE_METHODS = {"vector-verify", "component-check"}
 
 
 def _decode(row: Dict[str, Any]) -> Dict[str, Any]:
@@ -182,6 +185,8 @@ def _experiment_memory(item: Dict[str, Any]) -> Optional[Dict[str, Any]]:
     benchmark = jload(item.get("benchmark_json"), {}) or {}
     cipher = str(item.get("cipher_slug") or "").lower() or None
     method = str(item.get("method") or "").lower() or None
+    if method in BASELINE_METHODS:
+        return None
     rounds = best.get("rounds") or item.get("target_rounds")
     probability = best.get("probability_log2")
     if probability is None:
@@ -210,22 +215,12 @@ def _experiment_memory(item: Dict[str, Any]) -> Optional[Dict[str, Any]]:
             title += f"：2^({probability})"
         elif lower is not None:
             title += f"：下界 2^({lower})"
-        if best.get("recovered_key_hex"):
-            title += "（密钥已恢复）"
         body_parts = [
             f"实验 #{exp_id}（{item.get('slug')}）状态={status}。",
             f"最佳轮数={rounds}，活跃 S 盒/AND={active}，"
             f"probability_log2={probability}，lower_bound={lower}，gap={gap}。",
             f"独立复核={'通过' if verified else '未通过/缺失'}。",
         ]
-        if best.get("recovered_key_hex"):
-            body_parts.append(
-                f"恢复主密钥={best.get('recovered_key_hex')}，"
-                f"末轮密钥={best.get('last_round_key_hex')}，"
-                f"数据=2^({best.get('data_log2')})，时间模型=2^({best.get('time_log2')})。"
-            )
-            if best.get("model_boundary"):
-                body_parts.append(f"模型边界：{best.get('model_boundary')}")
         if verdict:
             body_parts.append(
                 f"基准对比：{verdict}（公开最佳 {benchmark.get('best_known_rounds')} 轮）。"
@@ -274,6 +269,15 @@ def sync_experiments(conn: sqlite3.Connection, limit: int = 500) -> Dict[str, An
         memory = _experiment_memory(item)
         if not memory:
             skipped += 1
+            # Self-heal baseline rows that older syncs may have turned into
+            # noise memories (e.g. "aes/vector-verify ? 轮" lessons).
+            if str(item.get("method") or "").lower() in BASELINE_METHODS:
+                conn.execute(
+                    "UPDATE research_memory SET status='retired', updated_at=CURRENT_TIMESTAMP "
+                    "WHERE source_kind='experiment' AND source_id=? AND status='active'",
+                    (str(item["id"]),),
+                )
+                conn.commit()
             continue
         add(
             conn,

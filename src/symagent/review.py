@@ -64,110 +64,19 @@ def _latest_evidence(conn: sqlite3.Connection, experiment_id: int,
     return out
 
 
-def _deterministic_rubric_review(
-    exp: Dict[str, Any],
-    contract_check: Dict[str, Any],
-    ev_rows: List[Dict[str, Any]],
-) -> Dict[str, Any]:
-    """Deterministic offline rubric review grounded strictly in recorded evidence."""
-    status = str(exp.get("status") or "")
-    best = exp.get("best_result") or {}
-    bench = exp.get("benchmark_comparison") or {}
-    contract_verdict = str(contract_check.get("verdict") or "unknown")
-    ev_kinds = {str(r.get("kind") or "") for r in ev_rows}
-    has_bundle = "experiment_bundle" in ev_kinds
-    has_repro = any(
-        r.get("kind") == "reproduction_check" and (r.get("payload") or {}).get("ok")
-        for r in ev_rows
-    )
-    has_novelty = "novelty_scan" in ev_kinds
-    verified = bool(best.get("verified"))
-    unsupported = list(contract_check.get("unsupported_phrases") or [])
-    required_checks: List[str] = []
-    if not has_bundle:
-        required_checks.append("补齐 experiment_bundle 不可变证据快照")
-    if not verified:
-        required_checks.append("补齐独立复核（verified=true）")
-    if not has_repro:
-        required_checks.append("运行 `symagent experiment-reproduce` 独立重放核验")
-    if not has_novelty:
-        required_checks.append("若拟作为新结果引用，先运行 `symagent novelty` 查重")
-    if unsupported:
-        required_checks.append("清理越界声明短语：" + ", ".join(str(x) for x in unsupported[:5]))
-
-    if status != "completed" or contract_verdict == "fail" or not verified or not has_bundle:
-        verdict = "reject" if (status != "completed" or contract_verdict == "fail") else "revise"
-    elif has_repro and not unsupported and contract_verdict == "pass":
-        verdict = "accept"
-    else:
-        verdict = "revise"
-
-    soundness = 5 if (verified and contract_verdict == "pass") else (3 if verified else 1)
-    reproducibility = 5 if (has_bundle and has_repro) else (3 if has_bundle else 1)
-    bench_verdict = str(bench.get("verdict") or "")
-    novelty_score = 3 if (has_novelty and bench_verdict == "exceeds_benchmark") else (2 if has_repro else 1)
-    significance = 3 if status == "completed" else 1
-    clarity = 4 if not unsupported else 2
-
-    boundary = (
-        f"cipher={exp.get('cipher_slug')}, method={exp.get('method')}, "
-        f"target_rounds={exp.get('target_rounds')}, benchmark={bench_verdict or 'n/a'}, "
-        f"contract={contract_verdict}"
-    )
-    must_not_claim = [
-        "不得把 reduced-round/component/fault-model 结果外推为完整黑盒破解",
-        "不得把单条 characteristic 或 planner 结果写成已验证全轮密钥恢复",
-        "novelty_risk=low 不构成新颖性证明",
-    ]
-    summary = (
-        f"离线确定性 rubric 审稿（{verdict}）：status={status}，verified={verified}，"
-        f"contract={contract_verdict}，bundle={has_bundle}，reproduced={has_repro}，"
-        f"novelty_scan={has_novelty}。"
-    )
-    return {
-        "mode": "offline",
-        "reviewer": "deterministic-rubric-offline",
-        "verdict": verdict,
-        "scores": {
-            "soundness": soundness,
-            "reproducibility": reproducibility,
-            "novelty": novelty_score,
-            "significance": significance,
-            "clarity": clarity,
-        },
-        "summary": summary,
-        "required_checks": required_checks,
-        "claim_boundary": boundary,
-        "must_not_claim": must_not_claim,
-    }
-
-
 def review_experiment(conn: sqlite3.Connection, ident: str, timeout: float = 180.0,
-                      budget_tokens: int = 5000, *, offline: bool = False) -> Dict[str, Any]:
+                      budget_tokens: int = 5000) -> Dict[str, Any]:
     exp = pipeline.get_experiment(conn, str(ident))
     if not exp:
         raise ValueError(f"experiment not found: {ident}")
-    try:
-        contract_check = contracts.check_experiment(conn, str(exp["id"]))
-    except Exception as exc:
-        contract_check = {"verdict": "unknown", "error": str(exc)}
-    ev_rows = _latest_evidence(conn, int(exp["id"]))
-    if offline:
-        review = _deterministic_rubric_review(exp, contract_check, ev_rows)
-        eid = evidence.record_evidence(
-            conn,
-            "llm_review",
-            payload={"experiment_id": exp["id"], **review},
-            experiment_id=int(exp["id"]),
-        )
-        review["ok"] = True
-        review["evidence_id"] = eid
-        review["experiment_id"] = exp["id"]
-        return review
     cfg = load_config()
     llm = cfg.get("llm", {})
     if not (llm.get("api_key") and llm.get("model")):
         return {"ok": False, "error": "LLM not configured"}
+    try:
+        contract_check = contracts.check_experiment(conn, str(exp["id"]))
+    except Exception as exc:
+        contract_check = {"verdict": "unknown", "error": str(exc)}
     context = {
         "experiment": {
             "id": exp.get("id"),
@@ -185,7 +94,7 @@ def review_experiment(conn: sqlite3.Connection, ident: str, timeout: float = 180
             "allowed_claims": contract_check.get("allowed_claims"),
             "unsupported_phrases": contract_check.get("unsupported_phrases"),
         },
-        "evidence": ev_rows,
+        "evidence": _latest_evidence(conn, int(exp["id"])),
     }
     client = LLMClient(llm.get("base_url", ""), llm.get("api_key", ""),
                        llm.get("model", ""), timeout=int(timeout))

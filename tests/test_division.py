@@ -27,9 +27,11 @@ def test_present_7r_bit0_not_balanced_by_division():
     assert result.balanced_bits == []
 
 
-def test_division_search_requires_permutation_layer():
+def test_division_search_supports_gf2_linear_and_rejects_unknown():
+    result = division.search_for("skinny", 1, list(range(4)), timeout=10, workers=4, bits=[0, 1])
+    assert result.status == "optimal"
     with pytest.raises(ValueError):
-        division.search_for("skinny", 5, list(range(16)), bits=[0])
+        division.search_for("aes", 5, list(range(16)), bits=[0])
 
 
 def test_division_registry_integration():

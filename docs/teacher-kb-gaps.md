@@ -1,13 +1,13 @@
 # 老师四子库覆盖审计（严格口径）
 
-> 生成时间：2026-12-24T21:42:15。本报告按老师任务分解的“字段/可执行性”检查，不是文献完整性证明；`partial` 表示有数据但缺核心字段。
+> 生成时间：2026-12-25T19:52:53。本报告按老师任务分解的“字段/可执行性”检查，不是文献完整性证明；`partial` 表示有数据但缺核心字段。
 
 ## 0. 结论
 
-- 算法档案：43 个；按本审计口径完整 43、部分 0、缺失 0。
-- 文献：352 条（2024+ 168 条），综述/教材/教程 12 条；方法卡 26 张。
-- 攻击记录：216 条，已核验 170 条；distinguisher_rounds=125/149，balanced_bits=23/26，access_model=216。
-- 代码模板：56 条；分析类可执行覆盖 43 个算法（结构模型 43 + 经验采样 0） / 16 类方法（blackbox-campaign, boomerang, differential, differential-hull, differential-linear, fault-analysis, hash-differential, impossible-differential, integral, key-recovery, linear, linear-hull, message-modification, method-transfer, retracing-boomerang, sample）；参考实现/组件校验覆盖 43 个算法。
+- 算法档案：55 个；按本审计口径完整 55、部分 0、缺失 0。
+- 文献：433 条（2024+ 189 条），综述/教材/教程 13 条；方法卡 40 张。
+- 攻击记录：200 条，已核验 155 条；distinguisher_rounds=125/147，balanced_bits=22/23，access_model=200。
+- 代码模板：60 条；分析类可执行覆盖 55 个算法 / 18 类方法（aead-nonce-reuse-forgery, algebraic-cico, algebraic-forgery, boomerang, cube, differential, differential-hull, differential-linear, hash-differential, impossible-differential, integral, key-recovery, linear, linear-hull, message-modification, rotational-xor, sample, zero-correlation-linear）；参考实现/组件校验覆盖 55 个算法。
 
 **判断：四大子库的“条目骨架”已经齐全，当前短板是字段深度、方法可执行化、Hash/密钥恢复自动化，以及综述/教材类文献。**
 
@@ -15,63 +15,71 @@
 
 | 子库 | 老师要求 | 当前证据 | 状态 |
 | --- | --- | --- | --- |
-| 一：文献与方法论 | 论文/综述/教材；A–K 十一类 | 352 篇；A–K 均有条目；方法卡 26 张 | 可用（I/J 文献待补） |
-| 二：算法与组件参数 | 43 算法；轮函数/密钥编排/常数/线性层/测试向量 | 43 档案；完整 43；测试向量 123 组 | 完整 |
-| 三：最佳攻击记录 | 区分器/密钥恢复/Hash 三类；Time/Data/Memory/模型/出处 | 216 条；字段覆盖见 §3 | 部分 |
-| 四：自动化建模与代码 | MILP/SAT/SMT/CP；Hash 模差分；MITM；可执行 | 56 模板；分析类 43 算法（结构 43 + 经验 0） | 部分 |
+| 一：文献与方法论 | 论文/综述/教材；A–K 十一类 | 433 篇；A–K 均有条目；方法卡 40 张 | 可用（I/J 文献待补） |
+| 二：算法与组件参数 | 43 算法；轮函数/密钥编排/常数/线性层/测试向量 | 55 档案；完整 55；测试向量 149 组 | 完整 |
+| 三：最佳攻击记录 | 区分器/密钥恢复/Hash 三类；Time/Data/Memory/模型/出处 | 200 条；字段覆盖见 §3 | 部分 |
+| 四：自动化建模与代码 | MILP/SAT/SMT/CP；Hash 模差分；MITM；可执行 | 60 模板；分析类 55 算法可执行 | 部分 |
 
 ## 2. 子库一：文献与方法论 A–K
 
 | 类别 | 论文数 | 2024+ | 方法卡 | 缺口判断 |
 | --- | ---: | ---: | ---: | --- |
-| A 差分及变体 | 30 | 15 | 5 | 可用 |
-| B 线性/零相关 | 19 | 7 | 2 | 可用 |
-| C 差分-线性 | 8 | 5 | 2 | 可用 |
-| D 回旋镖/矩形 | 10 | 6 | 2 | 可用 |
-| E 积分/可分性 | 24 | 11 | 2 | 可用 |
-| F 代数/立方/流密码 | 10 | 6 | 2 | 可用 |
-| G MitM/不变子空间/相关密钥 | 20 | 13 | 3 | 可用 |
-| H Hash 模差分碰撞 | 16 | 11 | 2 | 可用 |
-| I 回弹/Super-Sbox | 8 | 4 | 2 | 可用 |
-| J 原像/第二原像 | 17 | 8 | 2 | 可用 |
-| K 设计理论 | 23 | 9 | 2 | 可用 |
+| A 差分及变体 | 80 | 33 | 6 | 可用 |
+| B 线性/零相关 | 28 | 9 | 3 | 可用 |
+| C 差分-线性 | 20 | 14 | 3 | 可用 |
+| D 回旋镖/矩形 | 22 | 7 | 3 | 可用 |
+| E 积分/可分性 | 31 | 10 | 2 | 可用 |
+| F 代数/立方/流密码 | 48 | 25 | 4 | 可用 |
+| G MitM/不变子空间/相关密钥 | 35 | 12 | 7 | 可用 |
+| H Hash 模差分碰撞 | 42 | 20 | 3 | 可用 |
+| I 回弹/Super-Sbox | 10 | 5 | 3 | 可用 |
+| J 原像/第二原像 | 20 | 9 | 2 | 可用 |
+| K 设计理论 | 70 | 25 | 4 | 可用 |
 
-- 综述/教材/教程：**12 条**；已覆盖“论文、综述、教材”三类，下一步补 I/J 近年论文。
-- 结论：A–K 每类已有至少 2 张方法卡（当前 26 张）；下一步优先补 I/J 类 2024+ 论文，而不是继续增加方法卡。
+- 综述/教材/教程：**13 条**；已覆盖“论文、综述、教材”三类，下一步补 I/J 近年论文。
+- 结论：A–K 每类已有至少 2 张方法卡（当前 40 张）；下一步优先补 I/J 类 2024+ 论文，而不是继续增加方法卡。
 
 ## 3. 子库二：算法与组件参数
 
 | 算法 | 家族 | 轮函数 | 密钥编排 | 常数 | 线性层 | 向量≥2 | 组件 | 判定 | 缺失字段 |
 | --- | --- | :---: | :---: | :---: | :---: | :---: | ---: | --- | --- |
 | ascon | aead | 是 | 是 | 是 | 是 | 是 | 2 | complete | - |
+| chacha20-poly1305 | aead | 是 | 是 | 是 | 是 | 是 | 1 | complete | - |
 | grain-128aead | aead | 是 | 是 | 是 | 是 | 是 | 1 | complete | - |
 | aes | block | 是 | 是 | 是 | 是 | 是 | 3 | complete | - |
+| aria | block | 是 | 是 | 是 | 是 | 是 | 2 | complete | - |
 | belt | block | 是 | 是 | 是 | 是 | 是 | 1 | complete | - |
 | cham | block | 是 | 是 | 是 | 是 | 是 | 1 | complete | - |
 | clefia | block | 是 | 是 | 是 | 是 | 是 | 2 | complete | - |
 | craft | block | 是 | 是 | 是 | 是 | 是 | 3 | complete | - |
 | camellia | block | 是 | 是 | 是 | 是 | 是 | 2 | complete | - |
 | des | block | 是 | 是 | 是 | 是 | 是 | 1 | complete | - |
+| deoxys-bc | block | 是 | 是 | 是 | 是 | 是 | 2 | complete | - |
 | gift | block | 是 | 是 | 是 | 是 | 是 | 1 | complete | - |
 | hight | block | 是 | 是 | 是 | 是 | 是 | 1 | complete | - |
 | lblock | block | 是 | 是 | 是 | 是 | 是 | 2 | complete | - |
 | lea | block | 是 | 是 | 是 | 是 | 是 | 1 | complete | - |
 | led | block | 是 | 是 | 是 | 是 | 是 | 1 | complete | - |
+| lowmc | block | 是 | 是 | 是 | 是 | 是 | 2 | complete | - |
 | midori | block | 是 | 是 | 是 | 是 | 是 | 1 | complete | - |
 | present | block | 是 | 是 | 是 | 是 | 是 | 2 | complete | - |
 | prince | block | 是 | 是 | 是 | 是 | 是 | 1 | complete | - |
 | piccolo | block | 是 | 是 | 是 | 是 | 是 | 2 | complete | - |
+| qarma64 | block | 是 | 是 | 是 | 是 | 是 | 2 | complete | - |
 | rectangle | block | 是 | 是 | 是 | 是 | 是 | 1 | complete | - |
 | simon | block | 是 | 是 | 是 | 是 | 是 | 1 | complete | - |
 | skinny | block | 是 | 是 | 是 | 是 | 是 | 1 | complete | - |
 | sm4 | block | 是 | 是 | 是 | 是 | 是 | 2 | complete | - |
 | sparx | block | 是 | 是 | 是 | 是 | 是 | 1 | complete | - |
 | speck | block | 是 | 是 | 是 | 是 | 是 | 1 | complete | - |
+| serpent | block | 是 | 是 | 是 | 是 | 是 | 2 | complete | - |
 | tea | block | 是 | 是 | 是 | 是 | 是 | 1 | complete | - |
 | twine | block | 是 | 是 | 是 | 是 | 是 | 3 | complete | - |
 | warp | block | 是 | 是 | 是 | 是 | 是 | 3 | complete | - |
 | xtea | block | 是 | 是 | 是 | 是 | 是 | 1 | complete | - |
 | alzette | component | 是 | 是 | 是 | 是 | 是 | 1 | complete | - |
+| blake2s | hash | 是 | 是 | 是 | 是 | 是 | 1 | complete | - |
+| blake3 | hash | 是 | 是 | 是 | 是 | 是 | 1 | complete | - |
 | md5 | hash | 是 | 是 | 是 | 是 | 是 | 1 | complete | - |
 | photon | hash | 是 | 是 | 是 | 是 | 是 | 3 | complete | - |
 | sha1 | hash | 是 | 是 | 是 | 是 | 是 | 1 | complete | - |
@@ -79,7 +87,11 @@
 | sha3 | hash | 是 | 是 | 是 | 是 | 是 | 1 | complete | - |
 | sha512 | hash | 是 | 是 | 是 | 是 | 是 | 1 | complete | - |
 | sm3 | hash | 是 | 是 | 是 | 是 | 是 | 1 | complete | - |
+| chaskey | mac | 是 | 是 | 是 | 是 | 是 | 1 | complete | - |
+| poly1305 | mac | 是 | 是 | 是 | 是 | 是 | 1 | complete | - |
+| siphash | mac | 是 | 是 | 是 | 是 | 是 | 1 | complete | - |
 | gimli | permutation | 是 | 是 | 是 | 是 | 是 | 1 | complete | - |
+| poseidon2 | permutation | 是 | 是 | 是 | 是 | 是 | 2 | complete | - |
 | xoodoo | permutation | 是 | 是 | 是 | 是 | 是 | 1 | complete | - |
 | chacha20 | stream | 是 | 是 | 是 | 是 | 是 | 1 | complete | - |
 | grain-128 | stream | 是 | 是 | 是 | 是 | 是 | 1 | complete | - |
@@ -89,28 +101,28 @@
 
 - 未完整算法：**0** 个；43 个档案均已有轮函数/密钥编排/轮常数/线性层/≥2 组测试向量。
 - 下一步不是继续加字段，而是逐条与官方标准/已验证实现做二次核对，尤其是 DES/Camellia/CLEFIA/Ascon/SHA-512 的常数与比特序。
-- 测试向量：123 组；Xoodoo 已补第二组非零状态向量（平台自测，非 XKCP 官方 KAT）。
+- 测试向量：149 组；Xoodoo 已补第二组非零状态向量（平台自测，非 XKCP 官方 KAT）。
 
 ## 4. 子库三：最佳攻击记录
 
 | 字段 | 已填 | 总数 | 覆盖率 |
 | --- | ---: | ---: | ---: |
-| verified | 170 | 216 | 78.7% |
-| access_model | 216 | 216 | 100.0% |
-| time_log2 | 158 | 216 | 73.1% |
-| data_log2 | 137 | 216 | 63.4% |
-| memory_log2 | 69 | 216 | 31.9% |
-| probability_log2 | 75 | 216 | 34.7% |
-| source_slug | 216 | 216 | 100.0% |
-| distinguisher_rounds（相关攻击） | 125 | 149 | 83.9% |
-| balanced_bits（积分相关） | 23 | 26 | 88.5% |
+| verified | 155 | 200 | 77.5% |
+| access_model | 200 | 200 | 100.0% |
+| time_log2 | 140 | 200 | 70.0% |
+| data_log2 | 119 | 200 | 59.5% |
+| memory_log2 | 56 | 200 | 28.0% |
+| probability_log2 | 78 | 200 | 39.0% |
+| source_slug | 200 | 200 | 100.0% |
+| distinguisher_rounds（相关攻击） | 125 | 147 | 85.0% |
+| balanced_bits（积分相关） | 22 | 23 | 95.7% |
 
 > `distinguisher_rounds` 与 `balanced_bits` 的分母只统计“确实应该有该字段”的攻击类型；biclique/MITM/collision/preimage/fault 等不强制要求区分器轮数。
 
 **主要缺口：**
 
-- `distinguisher_rounds` 相关记录 125/149；其余仍需逐篇读原文补“区分器轮数”。
-- `balanced_bits` 积分相关记录 23/26；剩余 3 条需读论文表格（当前主要是 HIGHT 29 轮）。
+- `distinguisher_rounds` 相关记录 125/147；其余仍需逐篇读原文补“区分器轮数”。
+- `balanced_bits` 积分相关记录 22/23；剩余 1 条需读论文表格（当前主要是 HIGHT 29 轮）。
 - `access_model` 已按攻击家族补默认模型；具体论文若使用不同模型，仍需逐条覆盖。
 - Time/Data/Memory 覆盖不均，尤其是 Memory 和 Data。
 - 建议先补老师点名算法（AES/PRESENT/GIFT/SKINNY/SIMON/SPECK/SM4）的 2024–2026 记录，每条记录加 `source_quote`/`claim_type`（后续 schema 扩展）以便复核。
@@ -119,24 +131,25 @@
 
 | 模板类别 | 数量 |
 | --- | ---: |
+| cipher-reference | 4 |
 | solver | 3 |
 | research-agent | 3 |
 | integral-division | 3 |
 | sbox-analysis | 2 |
 | sat-smt | 2 |
+| sat | 2 |
 | reference-manager | 2 |
 | reference-implementation | 2 |
 | neural-distinguisher | 2 |
 | milp | 2 |
 | literature | 2 |
-| cipher-reference | 2 |
+| cp | 2 |
 | auto-research-agent | 2 |
 | agent-runtime | 2 |
 | stream-cipher | 1 |
 | smt | 1 |
 | sbox-design | 1 |
 | sat-smt-milp-cp | 1 |
-| sat | 1 |
 | permutation-sat | 1 |
 | permutation-analysis | 1 |
 | milp-cp | 1 |
@@ -155,14 +168,13 @@
 | differential-linear | 1 |
 | cryptanalysis | 1 |
 | cp-sat | 1 |
-| cp | 1 |
 | boomerang | 1 |
 | auto-research-benchmark | 1 |
 | arx | 1 |
 
-- 参考实现/组件校验覆盖：aes, alzette, ascon, belt, camellia, chacha20, cham, clefia, craft, des, gift, gimli, grain-128, grain-128aead, hight, lblock, lea, led, md5, midori, photon, piccolo, present, prince, rectangle, salsa20, sha1, sha256, sha3, sha512, simon, skinny, sm3, sm4, sparx, speck, tea, trivium, twine, warp, xoodoo, xtea, zuc。
-- 分析类可执行算法：aes, alzette, ascon, belt, camellia, chacha20, cham, clefia, craft, des, gift, gimli, grain-128, grain-128aead, hight, lblock, lea, led, md5, midori, photon, piccolo, present, prince, rectangle, salsa20, sha1, sha256, sha3, sha512, simon, skinny, sm3, sm4, sparx, speck, tea, trivium, twine, warp, xoodoo, xtea, zuc。
-- 分析类已实现方法：blackbox-campaign, boomerang, differential, differential-hull, differential-linear, fault-analysis, hash-differential, impossible-differential, integral, key-recovery, linear, linear-hull, message-modification, method-transfer, retracing-boomerang, sample。
+- 参考实现/组件校验覆盖：aes, alzette, aria, ascon, belt, blake2s, blake3, camellia, chacha20, chacha20-poly1305, cham, chaskey, clefia, craft, deoxys-bc, des, gift, gimli, grain-128, grain-128aead, hight, lblock, lea, led, lowmc, md5, midori, photon, piccolo, poly1305, poseidon2, present, prince, qarma64, rectangle, salsa20, serpent, sha1, sha256, sha3, sha512, simon, siphash, skinny, sm3, sm4, sparx, speck, tea, trivium, twine, warp, xoodoo, xtea, zuc。
+- 分析类可执行算法：aes, alzette, aria, ascon, belt, blake2s, blake3, camellia, chacha20, chacha20-poly1305, cham, chaskey, clefia, craft, deoxys-bc, des, gift, gimli, grain-128, grain-128aead, hight, lblock, lea, led, lowmc, md5, midori, photon, piccolo, poly1305, poseidon2, present, prince, qarma64, rectangle, salsa20, serpent, sha1, sha256, sha3, sha512, simon, siphash, skinny, sm3, sm4, sparx, speck, tea, trivium, twine, warp, xoodoo, xtea, zuc。
+- 分析类已实现方法：aead-nonce-reuse-forgery, algebraic-cico, algebraic-forgery, boomerang, cube, differential, differential-hull, differential-linear, hash-differential, impossible-differential, integral, key-recovery, linear, linear-hull, message-modification, rotational-xor, sample, zero-correlation-linear。
 - **关键缺口**：Hash 模差分/消息修改、自动 MitM、自动密钥恢复拼接、BCT/回旋镖、division property/monomial prediction、统一的算法的 DAG/IR 模型。
 - `analysis/spn.py` 已把 RECTANGLE/SKINNY/LED/MIDORI 收敛到统一 SPN 描述；但 AES/ARX/Feistel 仍按算法分文件，下一步应借鉴 CLAASP/OCP 的 operator/DAG 抽象，把“算法描述 → 约束模型 → 求解器 → 复核”做成通用流水线。
 

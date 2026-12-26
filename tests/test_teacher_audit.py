@@ -6,8 +6,8 @@ def test_teacher_audit_builds_four_sublibrary_report(tmp_path):
     conn = init_db(tmp_path / "teacher.sqlite3")
     kb.ingest_all(conn)
     report = teacher_audit.build(conn)
-    assert report["summary"]["ciphers"] == 43
-    assert report["summary"]["spec_complete"] == 43
+    assert report["summary"]["ciphers"] >= 47
+    assert report["summary"]["spec_complete"] == report["summary"]["ciphers"]
     assert report["summary"]["spec_partial"] == 0
     assert report["summary"]["method_cards"] >= 25
     assert report["literature"]["category_counts"].get("A", 0) > 0

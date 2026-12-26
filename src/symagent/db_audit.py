@@ -57,6 +57,7 @@ COUNT_TABLES = [
     "attacks",
     "code_templates",
     "method_cards",
+    "skills",
     "experiments",
     "runs",
     "results",
@@ -71,7 +72,7 @@ COUNT_TABLES = [
     "test_vectors",
 ]
 
-FTS_TABLES = ["ciphers", "papers", "standards", "attacks", "code_templates", "method_cards", "tasks"]
+FTS_TABLES = ["ciphers", "papers", "standards", "attacks", "code_templates", "method_cards", "skills", "tasks"]
 
 
 def _one(conn: sqlite3.Connection, sql: str, params: tuple = ()) -> Any:

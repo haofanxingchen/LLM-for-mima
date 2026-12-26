@@ -543,3 +543,159 @@ standards:
     url: "http://apmi.bsu.by/assets/files/std/belt-spec27.pdf"
     verified: true
     notes: "白俄罗斯国家标准；英文说明见 SAC 2018 积分攻击论文与 2026 年 arXiv 译本。"
+
+  - slug: rfc-7693-blake2
+    standard_id: RFC 7693
+    title: "The BLAKE2 Cryptographic Hash and Message Authentication Code (MAC)"
+    organization: IETF
+    year: 2015
+    status: current
+    algorithms: ["BLAKE2b", "BLAKE2s"]
+    scope: "BLAKE2b/BLAKE2s 的 ARX 压缩函数、参数块、密钥认证模式与官方测试向量。"
+    url: "https://www.rfc-editor.org/rfc/rfc7693"
+    verified: true
+    notes: "IETF Informational RFC；现代高速 ARX 哈希与 BLAKE3 的直接前身。"
+
+  - slug: blake3-spec-2020
+    standard_id: BLAKE3-2020
+    title: "BLAKE3: One Function, Fast Everywhere (Specification)"
+    organization: BLAKE3-team
+    year: 2020
+    status: current
+    algorithms: ["BLAKE3", "BLAKE3-256", "BLAKE3-512"]
+    scope: "BLAKE3 的 7 轮 ARX 压缩函数、1024 字节块 Merkle 树、域分离标志、XOF 与官方测试向量。"
+    url: "https://github.com/BLAKE3-team/BLAKE3-specs/blob/master/blake3.pdf"
+    verified: true
+    notes: "平台已内置纯 Python BLAKE3 实现并通过官方空串与 abc 向量校验。"
+
+  - slug: siphash-spec-2012
+    standard_id: SipHash-2012
+    title: "SipHash: a fast short-input PRF"
+    organization: academic
+    year: 2012
+    status: current
+    algorithms: ["SipHash", "SipHash-2-4", "SipHash-1-3", "SipHash-4-8"]
+    scope: "SipHash-c-d 的 256 比特 ARX 内部状态、SipRound 轮函数、填充与官方测试向量。"
+    url: "https://eprint.iacr.org/2012/351"
+    verified: true
+    notes: "广泛部署于 Linux/Python/Rust/Ruby；平台已通过官方 test.c 向量校验。"
+
+  - slug: rfc-8452-aes-gcm-siv
+    standard_id: RFC 8452
+    title: "AES-GCM-SIV: Nonce Misuse-Resistant Authenticated Encryption"
+    organization: IRTF / IETF
+    year: 2019
+    status: current
+    algorithms: ["AES-GCM-SIV", "POLYVAL", "AES"]
+    scope: "抗 Nonce 重复误用的认证加密模式 AES-GCM-SIV 与 POLYVAL 多项式认证。"
+    url: "https://www.rfc-editor.org/rfc/rfc8452"
+    verified: true
+    notes: "弥补平台工作模式标准中 Nonce 抗误用 AEAD 方向的空白。"
+
+  - slug: caesar-deoxys-ii
+    standard_id: CAESAR-Deoxys-II
+    title: "Deoxys v1.41 / Deoxys-II Authenticated Encryption & Deoxys-BC"
+    organization: CAESAR / academic
+    year: 2019
+    status: current
+    algorithms: ["Deoxys-II", "Deoxys-BC", "Deoxys-BC-256", "Deoxys-BC-384"]
+    scope: "CAESAR 深度防御组胜出 AEAD 及其底层 AES-TWEAKEY 可调分组密码 Deoxys-BC-256/384。"
+    url: "https://eprint.iacr.org/2014/831"
+    verified: true
+    notes: "平台已实现 Deoxys-BC-256/384 加解密与 TWEAKEY 活跃 S 盒 CP-SAT 求解器。"
+
+  - slug: poseidon2-spec-2023
+    standard_id: Poseidon2-ePrint-2023-323
+    title: "Poseidon2: A Faster Version of the Poseidon Hash Function"
+    organization: academic
+    year: 2023
+    status: current
+    algorithms: ["Poseidon2", "Poseidon2-Goldilocks-t4"]
+    scope: "算术化友好素域置换 Poseidon2 的初轮外矩阵 M_E、内外线性层 M_4/M_I 与全/部分轮结构。"
+    url: "https://eprint.iacr.org/2023/323"
+    verified: true
+    notes: "零知识证明（SNARK/STARK）主流算术化友好置换规范。"
+
+  - slug: qarma-tosc-2017
+    standard_id: QARMA-ToSC-2017
+    title: "The QARMA Block Cipher Family"
+    organization: academic / ARM
+    year: 2017
+    status: current
+    algorithms: ["QARMA-64", "QARMA-64-5", "QARMA-64-6", "QARMA-64-7", "QARMA-128"]
+    scope: "低延迟反射式可调分组密码 QARMA 的轮函数、伪反射器、sigma_0 S 盒与 ARMv8.3 PAC 指针认证应用。"
+    url: "https://doi.org/10.13154/tosc.v2017.i1.4-44"
+    verified: true
+    notes: "平台已通过 Appendix A.1 全部 r=5/6/7 官方测试向量与反射解密校验。"
+
+  - slug: aes-finalist-serpent
+    standard_id: AES-Finalist-Serpent
+    title: "Serpent: A Proposal for the Advanced Encryption Standard (NESSIE Selected)"
+    organization: NIST / NESSIE
+    year: 1998
+    status: current
+    algorithms: ["Serpent", "Serpent-128", "Serpent-192", "Serpent-256"]
+    scope: "AES 决赛亚军 Serpent 的 32 轮位切片 SPN、S0..S7 S 盒、LT 线性变换与 NESSIE 测试向量。"
+    url: "https://www.cl.cam.ac.uk/~rja14/serpent.html"
+    verified: true
+    notes: "平台已通过 NESSIE Set 1 官方向量校验及全 8 个 S 盒 sboxU 审计。"
+
+  - slug: lowmc-eurocrypt-2015
+    standard_id: LowMC-EUROCRYPT-2015
+    title: "LowMC: Ciphers for MPC and FHE"
+    organization: academic
+    year: 2015
+    status: current
+    algorithms: ["LowMC", "LowMC-128-128-m10-r20"]
+    scope: "面向 FHE 与 MPC-in-the-Head 签名的部分 3-bit S 盒低乘法深度分组密码族 LowMC。"
+    url: "https://doi.org/10.1007/978-3-662-46800-5_17"
+    verified: true
+    notes: "平台已内置 LowMC-128-m10-r20 可逆实现及 2 轮 128 位精确高阶积分平衡验证。"
+
+  - slug: nist-sp-800-38e-xts
+    standard_id: NIST SP 800-38E
+    title: "Recommendation for Block Cipher Modes of Operation: The XTS-AES Mode for Confidentiality on Storage Devices"
+    organization: NIST
+    year: 2010
+    status: current
+    algorithms: ["XTS-AES", "AES"]
+    scope: "IEEE 1619 / NIST SP 800-38E 块存储设备可调加密模式 XTS-AES 规范。"
+    url: "https://csrc.nist.gov/pubs/sp/800/38/e/final"
+    verified: true
+    notes: "补齐存储/磁盘加密模式标准，与 Adiantum/HCTR2 宽分组模式形成对照。"
+
+  - slug: nist-sp-800-38g-fpe
+    standard_id: NIST SP 800-38G
+    title: "Recommendation for Block Cipher Modes of Operation: Methods for Format-Preserving Encryption"
+    organization: NIST
+    year: 2016
+    status: current
+    algorithms: ["FF1", "FF3-1", "AES"]
+    scope: "格式保留加密（FPE）FF1 / FF3-1 的非平衡 Feistel 构造与小域安全要求。"
+    url: "https://csrc.nist.gov/pubs/sp/800/38/g/final"
+    verified: true
+    notes: "补齐 FPE 方向标准；原 FF3 因 Durak-Vaudenay CRYPTO 2017 攻击已被 FF3-1 取代。"
+
+  - slug: rfc-5794-aria
+    standard_id: RFC 5794 / KS X 1213
+    title: "A Description of the ARIA Encryption Algorithm (Korean Standard & ISO/IEC 18033-3)"
+    organization: IETF / KISA / ISO
+    year: 2010
+    status: current
+    algorithms: ["ARIA", "ARIA-128", "ARIA-192", "ARIA-256"]
+    scope: "128-bit 对合 SPN 分组密码 ARIA 的 4 套 8-bit S 盒、分支数 8 的 16x16 扩散矩阵 A、密钥编排与 Appendix A 官方向量。"
+    url: "https://www.rfc-editor.org/rfc/rfc5794"
+    verified: true
+    notes: "平台已通过 ARIA-128/192/256 全部 3 组官方加解密测试向量及扩散矩阵精确分支数 BN=8 验证。"
+
+  - slug: iso-iec-29192-6-chaskey
+    standard_id: ISO/IEC 29192-6:2019
+    title: "Information security — Lightweight cryptography — Part 6: Message authentication codes (Chaskey-12)"
+    organization: ISO/IEC
+    year: 2019
+    status: current
+    algorithms: ["Chaskey", "Chaskey-12", "LightMAC", "Tsudik-CBC-MAC"]
+    scope: "ISO/IEC 轻量级 MAC 国际标准，收录 12 轮保守版本 Chaskey-12 置换模式、GF(2^128) 子密钥派生与截断标签规范。"
+    url: "https://eprint.iacr.org/2014/386"
+    verified: true
+    notes: "平台已通过 Mouha Chaskey-12 官方测试向量核验与缩减轮 ARX 差分-线性偏差实测。"

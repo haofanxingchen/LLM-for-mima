@@ -37,8 +37,6 @@ DEFAULTS: Dict[str, Any] = {
         "temperature": 0.1,
         "max_tokens": 4096,
         "max_tool_rounds": 12,
-        "max_retries": 3,
-        "backoff_base": 1.0,
     },
     "web": {
         "host": "127.0.0.1",
@@ -107,35 +105,6 @@ def load_config() -> Dict[str, Any]:
     llm["api_key_env"] = key_env
     llm["api_key"] = os.environ.get("SYMAGENT_LLM_API_KEY") or os.environ.get(key_env, "") or llm.get("api_key", "")
     return cfg
-
-
-def list_providers() -> Dict[str, Dict[str, Any]]:
-    """Return the provider catalogue from configs/providers.yaml (no secrets)."""
-    if not PROVIDERS_PATH.exists():
-        return {}
-    try:
-        data = yaml.safe_load(PROVIDERS_PATH.read_text(encoding="utf-8")) or {}
-    except Exception:
-        return {}
-    providers = data.get("providers") or {}
-    return providers if isinstance(providers, dict) else {}
-
-
-def provider_diagnostics(llm: Optional[Dict[str, Any]] = None) -> Dict[str, Any]:
-    """Redacted diagnostic summary of the active LLM provider."""
-    cfg = load_config()
-    current = llm if llm is not None else cfg.get("llm", {})
-    return {
-        "provider": current.get("provider") or "(custom)",
-        "base_url": current.get("base_url"),
-        "model": current.get("model"),
-        "api_key_env": current.get("api_key_env"),
-        "key_present": bool(current.get("api_key")),
-        "timeout": current.get("timeout"),
-        "max_retries": current.get("max_retries", 3),
-        "backoff_base": current.get("backoff_base", 1.0),
-        "providers_available": sorted(list_providers()),
-    }
 
 
 def sandbox_env() -> Dict[str, str]:

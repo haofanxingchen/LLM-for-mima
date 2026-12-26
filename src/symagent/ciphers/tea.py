@@ -22,10 +22,10 @@ class TeaCipher(BlockCipher):
             raise ValueError("TEA requires a 16-byte key")
         self.k = [int.from_bytes(key[i:i + 4], "big") for i in range(0, 16, 4)]
 
-    def _encrypt_words(self, v0: int, v1: int, cycles: int = 32) -> tuple[int, int]:
+    def _encrypt_words(self, v0: int, v1: int) -> tuple[int, int]:
         k0, k1, k2, k3 = self.k
         total = 0
-        for _ in range(max(0, min(int(cycles), 32))):
+        for _ in range(32):
             total = (total + DELTA) & MASK32
             v0 = (v0 + ((((v1 << 4) + k0) & MASK32) ^ ((v1 + total) & MASK32) ^ (((v1 >> 5) + k1) & MASK32))) & MASK32
             v1 = (v1 + ((((v0 << 4) + k2) & MASK32) ^ ((v0 + total) & MASK32) ^ (((v0 >> 5) + k3) & MASK32))) & MASK32

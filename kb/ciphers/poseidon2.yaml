@@ -1,0 +1,56 @@
+cipher:
+  slug: poseidon2
+  name: Poseidon2
+  family: permutation
+  structure: Arithmetization-Oriented Hades SPN over F_p
+  block_bits: 256
+  key_bits: 0
+  rounds: 30
+  year: 2023
+  standard: Poseidon2-ePrint-2023-323
+  verified: true
+  description: 零知识证明（SNARK/STARK）核心算术化友好（Arithmetization-Oriented, AO）大素域置换（Grassi、Khovratovich、Schofnegger, AFRICACRYPT 2023 / ePrint 2023/323）。采用初轮外矩阵 M_E、R_F 轮全 S 盒（x^alpha）+ R_P 轮单通道部分 S 盒与低代价对角+全一内矩阵 M_I，弥补知识库中零知识/算术化友好密码算法档案的空白。
+  spec:
+    field_prime: "Goldilocks p = 2^64 - 2^32 + 1 (0xFFFFFFFF00000001)"
+    state_width_t: 4
+    sbox_exponent_alpha: 7
+    rounds_full: 8
+    rounds_partial: 22
+    round_function: "初始外部线性层 M_E；随后 R_F/2 全轮（全通道加常数 + x^7 + M_E）、R_P 部分轮（仅首通道加常数 + x^7 + M_I）、R_F/2 末全轮"
+    key_schedule: "无密钥素域置换（用于 Sponge / Compression / Jive 零知识哈希模式）"
+    round_constants: "54 个确定性域元素轮常数（SHAKE-256 派生自域分离标签 Poseidon2-Goldilocks-t4-SymAgent-v1）"
+    linear_layer: "外矩阵 M_4 = circ(2, 3, 1, 1)；内矩阵 M_I = diag(1, 2, 4, 8) + J（O(t) 乘法复杂度）"
+variants:
+  - name: Poseidon2-Goldilocks-t4
+    block_bits: 256
+    key_bits: 0
+    rounds: 30
+components:
+  - kind: sbox
+    name: Poseidon2 power map x^7 over Goldilocks F_p
+    source: ePrint 2023/323, Section 4
+    spec:
+      exponent: 7
+      prime: "18446744069414584321"
+      bijective: true
+  - kind: matrix
+    name: Poseidon2 M_4 external & M_I internal linear layers
+    source: ePrint 2023/323, Section 5.1-5.2
+    spec:
+      external_matrix: [[2, 3, 1, 1], [1, 2, 3, 1], [1, 1, 2, 3], [3, 1, 1, 2]]
+      internal_diag_offsets: [1, 2, 4, 8]
+test_vectors:
+  - variant: Poseidon2-Goldilocks-t4
+    key_hex: ""
+    plaintext_hex: "0000000000000000000000000000000000000000000000000000000000000000"
+    ciphertext_hex: "e43059cde32d88fd2d192dd4daf7bf1589050becbe12cacef1202d03d98a76a7"
+    source: SymAgent Poseidon2-Goldilocks-t4 deterministic reference KAT (all-zero state)
+    verified: true
+    notes: Goldilocks 素域全轮+部分轮双向可逆（含精确模矩阵逆与 d^-1 mod p-1）往返核验通过。
+  - variant: Poseidon2-Goldilocks-t4
+    key_hex: ""
+    plaintext_hex: "0100000000000000020000000000000003000000000000000400000000000000"
+    ciphertext_hex: "511a1eab00b9ec0a207a321b3714669e4e102a5cbb9aba70caf873d86242157c"
+    source: SymAgent Poseidon2-Goldilocks-t4 deterministic reference KAT (state=[1,2,3,4])
+    verified: true
+    notes: Goldilocks 素域双向可逆往返核验通过。

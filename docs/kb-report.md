@@ -1,12 +1,12 @@
 # 知识库字段完整性报告
 
-> 生成时间：2026-12-24T21:42:11。这是维护视图，不是完整性证明。
+> 生成时间：2026-12-25T18:52:53。这是维护视图，不是完整性证明。
 
 ## 1. 总览
 
 | 指标 | 值 |
 | --- | ---: |
-| 算法 | 43 |
+| 算法 | 51 |
 | 无已核验攻击的算法 | 0 |
 | 无测试向量的算法 | 0 |
 | 无组件的算法 | 0 |
@@ -17,18 +17,18 @@
 
 | 字段 | 已填 | 总数 | 覆盖率 |
 | --- | ---: | ---: | ---: |
-| source_slug | 216 | 216 | 100.0% |
-| year | 216 | 216 | 100.0% |
-| rounds | 216 | 216 | 100.0% |
-| model | 216 | 216 | 100.0% |
-| access_model | 216 | 216 | 100.0% |
-| balanced_bits | 23 | 216 | 10.6% |
-| time_log2 | 158 | 216 | 73.1% |
-| data_log2 | 137 | 216 | 63.4% |
-| memory_log2 | 69 | 216 | 31.9% |
-| probability_log2 | 75 | 216 | 34.7% |
-| verified | 170 | 216 | 78.7% |
-| probability_log2（概率类攻击） | 75 | 79 | 94.9% |
+| source_slug | 196 | 196 | 100.0% |
+| year | 196 | 196 | 100.0% |
+| rounds | 196 | 196 | 100.0% |
+| model | 196 | 196 | 100.0% |
+| access_model | 196 | 196 | 100.0% |
+| balanced_bits | 22 | 196 | 11.2% |
+| time_log2 | 136 | 196 | 69.4% |
+| data_log2 | 116 | 196 | 59.2% |
+| memory_log2 | 53 | 196 | 27.0% |
+| probability_log2 | 77 | 196 | 39.3% |
+| verified | 151 | 196 | 77.0% |
+| probability_log2（概率类攻击） | 77 | 77 | 100.0% |
 
 > `probability_log2` 只对差分/线性/boomerang 等概率型攻击有意义；积分、立方、biclique、哈希碰撞/原像记录不要求该字段。零相关线性（相关性恒为 0）与神经差分（以准确率/优势衡量）也不在本表的概率分母内。
 
@@ -36,59 +36,67 @@
 
 | 对象 | 字段 | 已填 | 总数 |
 | --- | --- | ---: | ---: |
-| papers | year | 352 | 352 |
-| papers | url | 352 | 352 |
-| papers | abstract≥80 | 204 | 352 |
-| standards | url | 45 | 45 |
-| standards | verified | 45 | 45 |
+| papers | year | 421 | 421 |
+| papers | url | 421 | 421 |
+| papers | abstract≥80 | 312 | 421 |
+| standards | url | 56 | 56 |
+| standards | verified | 56 | 56 |
 
 ## 4. 按算法
 
 | 算法 | 变体 | 组件 | 向量 | 攻击 | 核验攻击 | 概率(类/预期) | 缺轮数 | 标准 | 方法 |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | --- |
-| ascon | 3 | 2 | 5/5 | 8 | 5 | 0/0 | 0 | 1 | linear, differential, vector-verify, component-check, integral, impossible-differential, boomerang, differential-linear |
-| grain-128aead | 1 | 1 | 2/2 | 2 | 2 | 0/0 | 0 | 1 | differential, vector-verify, component-check, linear, integral, impossible-differential, boomerang, differential-linear, key-recovery |
-| aes | 3 | 3 | 4/4 | 33 | 30 | 3/7 | 0 | 4 | differential, linear, integral, key-recovery, fault-analysis, blackbox-campaign, method-transfer, retracing-boomerang, vector-verify, component-check, impossible-differential, boomerang, differential-linear |
-| belt | 3 | 1 | 2/2 | 5 | 4 | 1/1 | 0 | 1 | differential, vector-verify, component-check, linear, integral, impossible-differential, boomerang, differential-linear, key-recovery |
-| cham | 3 | 1 | 3/3 | 2 | 1 | 2/2 | 0 | 1 | differential, linear, vector-verify, component-check, integral, impossible-differential, boomerang, differential-linear, key-recovery |
-| clefia | 3 | 2 | 3/3 | 1 | 1 | 0/0 | 0 | 1 | differential, vector-verify, component-check, linear, integral, impossible-differential, boomerang, differential-linear, key-recovery |
-| craft | 1 | 3 | 2/2 | 3 | 1 | 2/2 | 0 | 1 | differential, vector-verify, component-check, linear, integral, impossible-differential, boomerang, differential-linear, key-recovery |
-| camellia | 1 | 2 | 3/3 | 2 | 1 | 0/0 | 0 | 2 | differential, vector-verify, component-check, linear, integral, impossible-differential, boomerang, differential-linear, key-recovery |
-| des | 1 | 1 | 2/2 | 3 | 1 | 2/2 | 0 | 3 | differential, vector-verify, component-check, linear, integral, impossible-differential, boomerang, differential-linear, key-recovery |
-| gift | 2 | 1 | 3/3 | 11 | 7 | 9/9 | 0 | 1 | differential, differential-linear, boomerang, key-recovery, impossible-differential, linear, integral, integral, differential-hull, linear-hull, linear-hull, sample, impossible-differential, vector-verify, component-check |
-| hight | 1 | 1 | 2/2 | 4 | 2 | 0/0 | 0 | 1 | differential, vector-verify, component-check, linear, integral, impossible-differential, boomerang, differential-linear, key-recovery |
-| lblock | 1 | 2 | 2/2 | 1 | 1 | 0/0 | 0 | 1 | differential, linear, vector-verify, component-check, integral, impossible-differential, boomerang, differential-linear, key-recovery |
-| lea | 3 | 1 | 3/3 | 3 | 2 | 2/2 | 0 | 2 | differential, linear, linear, vector-verify, component-check, integral, impossible-differential, boomerang, differential-linear, key-recovery |
-| led | 2 | 1 | 2/2 | 1 | 1 | 1/1 | 0 | 1 | differential, impossible-differential, impossible-differential, linear, vector-verify, component-check, integral, boomerang, differential-linear, key-recovery |
-| midori | 2 | 1 | 2/2 | 1 | 1 | 0/0 | 0 | 1 | differential, impossible-differential, impossible-differential, linear, vector-verify, component-check, integral, boomerang, differential-linear, key-recovery |
-| present | 2 | 2 | 3/3 | 17 | 16 | 9/9 | 0 | 2 | differential, differential, differential, differential, differential-linear, boomerang, key-recovery, impossible-differential, linear, integral, integral, differential-hull, linear-hull, linear-hull, impossible-differential, vector-verify, component-check |
-| prince | 1 | 1 | 3/3 | 1 | 1 | 0/0 | 0 | 1 | differential, vector-verify, component-check, linear, integral, impossible-differential, boomerang, differential-linear, key-recovery |
-| piccolo | 2 | 2 | 2/2 | 3 | 1 | 1/1 | 0 | 1 | differential, vector-verify, component-check, linear, integral, impossible-differential, boomerang, differential-linear, key-recovery |
-| rectangle | 2 | 1 | 2/2 | 2 | 2 | 1/1 | 0 | 1 | differential, linear, integral, differential-linear, boomerang, key-recovery, impossible-differential, impossible-differential, vector-verify, component-check |
-| simon | 10 | 1 | 2/2 | 17 | 16 | 12/12 | 0 | 2 | differential, differential-hull, linear, linear, vector-verify, component-check, integral, impossible-differential, boomerang, differential-linear, key-recovery |
-| skinny | 6 | 1 | 5/5 | 8 | 4 | 2/2 | 0 | 1 | differential, impossible-differential, linear, vector-verify, component-check, integral, boomerang, differential-linear, key-recovery |
-| sm4 | 1 | 2 | 2/2 | 7 | 7 | 5/5 | 0 | 4 | differential, differential-hull, linear, vector-verify, component-check, integral, impossible-differential, boomerang, differential-linear, key-recovery |
-| sparx | 3 | 1 | 3/3 | 2 | 2 | 1/1 | 0 | 1 | differential, linear, linear, vector-verify, component-check, integral, impossible-differential, boomerang, differential-linear, key-recovery |
-| speck | 10 | 1 | 2/2 | 15 | 12 | 12/12 | 0 | 2 | differential, linear, linear, vector-verify, component-check, integral, impossible-differential, boomerang, differential-linear, key-recovery |
-| tea | 1 | 1 | 5/5 | 1 | 1 | 0/0 | 0 | 1 | differential, linear, vector-verify, component-check, integral, impossible-differential, boomerang, differential-linear, key-recovery |
-| twine | 2 | 3 | 2/2 | 2 | 1 | 0/0 | 0 | 1 | differential, linear, vector-verify, component-check, integral, impossible-differential, boomerang, differential-linear, key-recovery |
-| warp | 1 | 3 | 2/2 | 6 | 5 | 2/2 | 0 | 1 | differential, linear, vector-verify, component-check, integral, impossible-differential, boomerang, differential-linear, key-recovery |
-| xtea | 1 | 1 | 2/2 | 1 | 1 | 0/0 | 0 | 1 | differential, linear, vector-verify, component-check, integral, impossible-differential, boomerang, differential-linear, key-recovery |
-| alzette | 1 | 1 | 2/2 | 1 | 1 | 1/1 | 0 | 1 | differential, linear, vector-verify, component-check, integral, impossible-differential, boomerang, differential-linear |
+| ascon | 3 | 2 | 5/5 | 6 | 3 | 0/0 | 0 | 1 | differential, integral, vector-verify, component-check |
+| grain-128aead | 1 | 1 | 2/2 | 2 | 2 | 0/0 | 0 | 1 | cube, vector-verify, component-check |
+| aes | 3 | 3 | 2/2 | 8 | 6 | 3/3 | 0 | 7 | integral, differential, vector-verify, component-check |
+| belt | 3 | 1 | 2/2 | 5 | 4 | 1/1 | 0 | 1 | differential, vector-verify, component-check |
+| cham | 3 | 1 | 3/3 | 2 | 1 | 2/2 | 0 | 1 | differential, vector-verify, component-check |
+| clefia | 3 | 2 | 3/3 | 1 | 1 | 0/0 | 0 | 1 | differential, vector-verify, component-check |
+| craft | 1 | 3 | 2/2 | 3 | 1 | 2/2 | 0 | 1 | differential, vector-verify, component-check |
+| camellia | 1 | 2 | 3/3 | 2 | 1 | 0/0 | 0 | 2 | differential, vector-verify, component-check |
+| des | 1 | 1 | 2/2 | 3 | 1 | 2/2 | 0 | 3 | differential, vector-verify, component-check |
+| deoxys-bc | 2 | 2 | 2/2 | 1 | 1 | 1/1 | 0 | 1 | differential, vector-verify, component-check |
+| gift | 2 | 1 | 3/3 | 11 | 7 | 9/9 | 0 | 1 | differential, differential-linear, boomerang, key-recovery, impossible-differential, linear, integral, integral, differential-hull, linear-hull, sample, zero-correlation-linear, vector-verify, component-check |
+| hight | 1 | 1 | 2/2 | 4 | 2 | 0/0 | 0 | 1 | differential, vector-verify, component-check |
+| lblock | 1 | 2 | 2/2 | 1 | 1 | 0/0 | 0 | 1 | differential, linear, vector-verify, component-check |
+| lea | 3 | 1 | 3/3 | 3 | 2 | 2/2 | 0 | 2 | differential, vector-verify, component-check |
+| led | 2 | 1 | 2/2 | 1 | 1 | 1/1 | 0 | 1 | differential, linear, zero-correlation-linear, integral, differential-linear, boomerang, key-recovery, impossible-differential, vector-verify, component-check |
+| lowmc | 1 | 2 | 2/2 | 1 | 1 | 0/0 | 0 | 1 | integral, vector-verify, component-check |
+| midori | 2 | 1 | 2/2 | 1 | 1 | 0/0 | 0 | 1 | differential, linear, zero-correlation-linear, integral, differential-linear, boomerang, key-recovery, impossible-differential, vector-verify, component-check |
+| present | 2 | 2 | 3/3 | 17 | 16 | 9/9 | 0 | 2 | differential, differential, differential, differential, differential-linear, boomerang, key-recovery, impossible-differential, linear, integral, integral, differential-hull, linear-hull, zero-correlation-linear, vector-verify, component-check |
+| prince | 1 | 1 | 3/3 | 1 | 1 | 0/0 | 0 | 1 | differential, linear, zero-correlation-linear, integral, differential-linear, boomerang, key-recovery, impossible-differential, vector-verify, component-check |
+| piccolo | 2 | 2 | 2/2 | 3 | 1 | 1/1 | 0 | 1 | differential, vector-verify, component-check |
+| qarma64 | 3 | 2 | 3/3 | 1 | 1 | 0/0 | 0 | 1 | differential, vector-verify, component-check |
+| rectangle | 2 | 1 | 2/2 | 2 | 2 | 1/1 | 0 | 1 | differential, linear, integral, differential-linear, boomerang, key-recovery, impossible-differential, zero-correlation-linear, vector-verify, component-check |
+| simon | 10 | 1 | 2/2 | 17 | 16 | 12/12 | 0 | 2 | differential, differential-hull, linear, vector-verify, component-check |
+| skinny | 6 | 1 | 5/5 | 8 | 4 | 2/2 | 0 | 1 | differential, linear, zero-correlation-linear, integral, differential-linear, boomerang, key-recovery, impossible-differential, vector-verify, component-check |
+| sm4 | 1 | 2 | 2/2 | 7 | 7 | 5/5 | 0 | 4 | differential, differential-hull, linear, vector-verify, component-check |
+| sparx | 3 | 1 | 3/3 | 2 | 2 | 1/1 | 0 | 1 | differential, vector-verify, component-check |
+| speck | 10 | 1 | 2/2 | 15 | 12 | 12/12 | 0 | 2 | differential, rotational-xor, linear, vector-verify, component-check |
+| serpent | 3 | 2 | 2/2 | 1 | 1 | 1/1 | 0 | 1 | differential, vector-verify, component-check |
+| tea | 1 | 1 | 5/5 | 1 | 1 | 0/0 | 0 | 1 | differential, vector-verify, component-check |
+| twine | 2 | 3 | 2/2 | 2 | 1 | 0/0 | 0 | 1 | differential, linear, vector-verify, component-check |
+| warp | 1 | 3 | 2/2 | 6 | 5 | 2/2 | 0 | 1 | differential, linear, vector-verify, component-check |
+| xtea | 1 | 1 | 2/2 | 1 | 1 | 0/0 | 0 | 1 | differential, vector-verify, component-check |
+| alzette | 1 | 1 | 2/2 | 1 | 1 | 1/1 | 0 | 1 | differential, linear, vector-verify, component-check |
+| blake3 | 2 | 1 | 2/2 | 1 | 1 | 0/0 | 0 | 1 | hash-differential, vector-verify, component-check |
 | md5 | 1 | 1 | 2/2 | 4 | 3 | 0/0 | 0 | 1 | hash-differential, message-modification, vector-verify, component-check |
-| photon | 1 | 3 | 2/2 | 3 | 3 | 0/0 | 0 | 1 | linear, differential, vector-verify, component-check, integral, impossible-differential, boomerang, differential-linear |
+| photon | 1 | 3 | 2/2 | 3 | 3 | 0/0 | 0 | 1 | differential, linear, vector-verify, component-check |
 | sha1 | 1 | 1 | 2/2 | 2 | 2 | 0/0 | 0 | 1 | message-modification, hash-differential, vector-verify, component-check |
-| sha256 | 2 | 1 | 4/4 | 6 | 3 | 0/0 | 0 | 1 | message-modification, hash-differential, vector-verify, component-check |
-| sha3 | 6 | 1 | 12/12 | 12 | 10 | 0/0 | 0 | 3 | differential, linear, vector-verify, component-check, integral, impossible-differential, boomerang, differential-linear |
-| sha512 | 3 | 1 | 6/6 | 3 | 3 | 1/1 | 0 | 1 | message-modification, hash-differential, vector-verify, component-check |
-| sm3 | 1 | 1 | 3/3 | 3 | 1 | 1/1 | 0 | 3 | message-modification, hash-differential, vector-verify, component-check |
-| gimli | 2 | 1 | 2/2 | 2 | 2 | 0/0 | 0 | 1 | differential, linear, vector-verify, component-check, integral, impossible-differential, boomerang, differential-linear |
-| xoodoo | 1 | 1 | 2/2 | 2 | 2 | 0/0 | 0 | 1 | differential, linear, vector-verify, component-check, integral, impossible-differential, boomerang, differential-linear |
-| chacha20 | 1 | 1 | 2/2 | 4 | 2 | 3/3 | 0 | 2 | differential, linear, vector-verify, component-check, integral, impossible-differential, boomerang, differential-linear, key-recovery |
-| grain-128 | 1 | 1 | 2/2 | 1 | 1 | 0/0 | 0 | 2 | differential, vector-verify, component-check, linear, integral, impossible-differential, boomerang, differential-linear, key-recovery |
-| salsa20 | 4 | 1 | 2/2 | 2 | 2 | 0/0 | 0 | 1 | differential, linear, vector-verify, component-check, integral, impossible-differential, boomerang, differential-linear, key-recovery |
-| trivium | 1 | 1 | 2/2 | 7 | 4 | 0/0 | 0 | 1 | differential, vector-verify, component-check, linear, integral, impossible-differential, boomerang, differential-linear, key-recovery |
-| zuc | 1 | 3 | 3/3 | 2 | 2 | 2/2 | 0 | 2 | differential, vector-verify, component-check, linear, integral, impossible-differential, boomerang, differential-linear, key-recovery |
+| sha256 | 2 | 1 | 4/4 | 5 | 2 | 0/0 | 0 | 1 | hash-differential, message-modification, vector-verify, component-check |
+| sha3 | 6 | 1 | 12/12 | 12 | 10 | 0/0 | 0 | 3 | differential, linear, vector-verify, component-check |
+| sha512 | 3 | 1 | 6/6 | 3 | 3 | 1/1 | 0 | 1 | hash-differential, message-modification, vector-verify, component-check |
+| sm3 | 1 | 1 | 3/3 | 3 | 1 | 1/1 | 0 | 3 | hash-differential, vector-verify, component-check |
+| poly1305 | 1 | 1 | 2/2 | 1 | 1 | 0/0 | 0 | 2 | algebraic-forgery, vector-verify, component-check |
+| siphash | 3 | 1 | 2/2 | 1 | 1 | 0/0 | 0 | 1 | differential, vector-verify, component-check |
+| gimli | 2 | 1 | 2/2 | 2 | 2 | 0/0 | 0 | 1 | differential, vector-verify, component-check |
+| poseidon2 | 1 | 2 | 2/2 | 1 | 1 | 0/0 | 0 | 1 | algebraic-cico, vector-verify, component-check |
+| xoodoo | 1 | 1 | 2/2 | 2 | 2 | 0/0 | 0 | 1 | differential, linear, vector-verify, component-check |
+| chacha20 | 1 | 1 | 2/2 | 4 | 2 | 3/3 | 0 | 2 | differential, vector-verify, component-check |
+| grain-128 | 1 | 1 | 2/2 | 1 | 1 | 0/0 | 0 | 2 | cube, vector-verify, component-check |
+| salsa20 | 4 | 1 | 2/2 | 2 | 2 | 0/0 | 0 | 1 | differential, vector-verify, component-check |
+| trivium | 1 | 1 | 2/2 | 7 | 4 | 0/0 | 0 | 1 | cube, vector-verify, component-check |
+| zuc | 1 | 3 | 3/3 | 2 | 2 | 2/2 | 0 | 2 | differential, vector-verify, component-check |
 
 ## 5. 维护建议
 

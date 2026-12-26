@@ -12,6 +12,7 @@
     <option value="standard" {{ 'selected' if kind == 'standard' else '' }}>标准</option>
     <option value="paper" {{ 'selected' if kind == 'paper' else '' }}>文献</option>
     <option value="method" {{ 'selected' if kind == 'method' else '' }}>方法卡</option>
+    <option value="skill" {{ 'selected' if kind == 'skill' else '' }}>技能/复现指南</option>
     <option value="attack" {{ 'selected' if kind == 'attack' else '' }}>攻击基准</option>
     <option value="template" {{ 'selected' if kind == 'template' else '' }}>代码模板</option>
     <option value="task" {{ 'selected' if kind == 'task' else '' }}>任务</option>
@@ -31,6 +32,8 @@
             <div>
               {% if kind == 'ciphers' %}
                 <a href="{{ url_for('cipher_detail', slug=r.slug) }}"><strong>{{ r.title }}</strong></a>
+              {% elif kind == 'skills' %}
+                <a href="{{ url_for('skill_detail', slug=r.slug) }}"><strong>{{ r.title }}</strong></a>
               {% elif kind == 'tasks' %}
                 <a href="{{ url_for('tasks') }}"><strong>{{ r.title }}</strong></a>
               {% else %}

@@ -1,0 +1,563 @@
+# ePrint 官方摘要页自动补全层（scripts/fetch_eprint_abstracts.py 生成）
+# 仅保存公开标题/摘要，供 symagent ingest 时补全缺失字段；不改变任何 verified 标记。
+overrides:
+- slug: eprint-2009-111
+  abstract: 'We present a refined chosen-prefix collision construction for MD5 that allowed creation of
+    a rogue Certification Authority (CA) certificate, based on a collision with a regular end-user website
+    certificate provided by a commercial CA. Compared to the previous construction from Eurocrypt 2007,
+    this paper describes a more °exible family of differential paths and a new variable birthdaying search
+    space. Combined with a time-memory trade-off, these improvements lead to just three pairs of near-collision
+    blocks to generate the collision, enabling construction of RSA moduli that are sufficiently short
+    to be accepted by current CAs. The entire construction is fast enough to allow for adequate prediction
+    of certificate serial number and validity period: it can be made to require about 2^{49} MD5 compression
+    function calls. Finally, we improve the complexity of identical-prefix collisions for MD5 to about
+    2^{16} MD5 compression function calls and use it to derive a practical single-block chosen-prefix
+    collision construction of which an example is given.'
+  source: https://eprint.iacr.org/2009/111
+  fetched_at: '2026-12-24'
+- slug: eprint-2009-317
+  abstract: In this paper we present two related-key attacks on the full AES. For AES-256 we show the
+    first key recovery attack that works for all the keys and has $2^{99.5}$ time and data complexity,
+    while the recent attack by Biryukov-Khovratovich-Nikolic works for a weak key class and has much higher
+    complexity. The second attack is the first cryptanalysis of the full AES-192. Both our attacks are
+    boomerang attacks, which are based on the recent idea of finding local collisions in block ciphers
+    and enhanced with the boomerang switching techniques to gain free rounds in the middle.
+  source: https://eprint.iacr.org/2009/317
+  fetched_at: '2026-12-24'
+- slug: eprint-2009-479
+  abstract: In this paper, we propose preimage attacks on 41-step SHA-256 and 46-step SHA-512, which drastically
+    increase the number of attacked steps compared to the best previous preimage attack working for only
+    24 steps. The time complexity for 41-step SHA-256 is $2^{253.5}$ compression function operations and
+    the memory requirement is $2^{16}\times 10$ words. The time complexity for 46-step SHA-512 is $2^{511.5}$
+    compression function operations and the memory requirement is $2^{3}\times 10$ words. Our attack is
+    a meet-in-the-middle attack. We first consider the application of previous meet-in-the-middle attack
+    techniques to SHA-2. We then analyze the message expansion of SHA-2 by considering all previous techniques
+    to find a new independent message-word partition. We first explain the attack on 40-step SHA-256 whose
+    complexity is $2^{249}$ to describe the ideas. We then explain how to extend the attack.
+  source: https://eprint.iacr.org/2009/479
+  fetched_at: '2026-12-24'
+- slug: eprint-2010-062
+  abstract: SMS4 is a 128-bit block cipher used in the WAPI standard for wireless networks in China. In
+    this paper, we analyze the security of SMS4 block cipher against differential cryptanalysis. Firstly,
+    we prove three theorems and one corollary that reflect relationships of 5- and 6-round SMS4. Nextly,
+    by these relationships, we clarify the minimum number of differentially active S-boxes in 6-, 7- and
+    12-round SMS4 respectively. Finally, based on the above results, we present a family of about $2^{14}$
+    differential characteristics for 19-round SMS4, which leads to an attack on 23-round SMS4 with $2^{115}$
+    chosen plaintexts and $2^{124.3}$ encryptions. Our attack is the best known attack on SMS4 so far.
+  source: https://eprint.iacr.org/2010/062
+  fetched_at: '2026-12-24'
+- slug: eprint-2011-286
+  abstract: We present the new concept of biclique as a tool for preimage attacks, which employs many
+    powerful techniques from differential cryptanalysis of block ciphers and hash functions. The new tool
+    has proved to be widely applicable by inspiring many authors to publish new results of the full versions
+    of AES, KASUMI, IDEA, Square, and others. In this paper, we demonstrate how our concept results in
+    the first cryptanalysis of the Skein hash function, and describe an attack on the SHA-2 hash function
+    with more rounds than before.
+  source: https://eprint.iacr.org/2011/286
+  fetched_at: '2026-12-24'
+- slug: eprint-2011-616
+  abstract: TEA, XTEA and HIGHT are lightweight block ciphers with 64-bit block sizes and 128-bit keys.
+    The round functions of the three ciphers are based on the simple operations XOR, modular addition
+    and shift/rotation. TEA and XTEA are Feistel ciphers with 64 rounds designed by Needham and Wheeler,
+    where XTEA is a successor of TEA, which was proposed by the same authors as an enhanced version of
+    TEA. Whilst HIGHT, which is designed by Hong et al., is a generalized Feistel cipher with 32 rounds
+    and eight 8-bit words in each round. On the one hand, all these ciphers are simple and easy to implement;
+    on the other hand, the diffusion is slow, which allow us to find some impossible properties. This
+    paper proposes a method to identify the impossible differentials for TEA and XTEA by using the diffusion
+    property of these block ciphers, where the impossible differential comes from one bit contradiction.
+    By means of the method, 14-round impossible differential of XTEA and 13-round impossible differential
+    of TEA are derived, which results in improved impossible differential attacks on 23-round XTEA and
+    17-round TEA, respectively. These attacks significantly improve the previous 11-round impossible differential
+    attack on TEA and 14-round impossible differential attack on XTEA given by Moon et al. from FSE 2002.
+    For HIGHT, we improve the 26-round impossible differential attack proposed by Özen et al.; an impossible
+    differential attack on 27-round HIGHT that is slightly faster that the exhaustive search is also given.
+    The attacks on TEA, XTEA and HIGHT are also the best attacks in terms of time complexity.
+  source: https://eprint.iacr.org/2011/616
+  fetched_at: '2026-12-24'
+- slug: eprint-2012-422
+  abstract: TWINE is a lightweight block cipher proposed at ECRYPT Workshop on Lightweight Cryptography
+    2011, Belgium. The cipher consists of 36 rounds and has two versions TWINE-80 and TWINE-128 supporting
+    key lengths of 80 and 128 bits, respectively. The block length of the two versions is 64-bit. In this
+    paper, we present the first single-key attacks on the both versions of the cipher. In these attacks,
+    we use the recently developed biclique technique. The complexities of the attacks on TWINE-80 and
+    TWINE-128 are $2^{79.10}$ and $2^{126.82}$ respectively and the data requirement for the two attacks
+    is $2^{60}$.
+  source: https://eprint.iacr.org/2012/422
+  fetched_at: '2026-12-24'
+- slug: eprint-2012-477
+  abstract: In this paper, we revisit meet-in-the-middle attacks on AES in the single-key model and improve
+    on Dunkelman, Keller and Shamir attacks of Asiacrypt 2010. We present the best attack on 7 rounds
+    of AES-128 where data/time/memory complexities are below $2^{100}$. Moreover, we are able to extend
+    the number of rounds to reach attacks on 8 rounds for both AES-192 and AES-256. This gives the best
+    attacks on those two versions with a data complexity of $2^{107}$ chosen-plaintexts, a memory complexity
+    of $2^{96}$ and a time complexity of $2^{172}$ for AES-192 and $2^{196}$ for AES-256. Finally, we
+    also describe the best attack on 9 rounds of AES-256 with $2^{120}$ chosen-plaintexts and time and
+    memory complexities of $2^{203}$. All these attacks have been found by carefully studying the number
+    of reachable multisets in Dunkelman et al. attacks.
+  source: https://eprint.iacr.org/2012/477
+  fetched_at: '2026-12-24'
+- slug: eprint-2012-591
+  abstract: In this paper, we analyze the resistance of the lightweight ciphers PRESENT, LED, and KLEIN
+    to biclique attacks. Primarily, we describe attacks on the full-round versions PRESENT-80, PRESENT-128,
+    LED-64, LED-128, KLEIN-80, and KLEIN-96. Our attacks have time complexities of $2^{79.49}$, $2^{127.32}$,
+    $2^{63.58}$, $2^{127.42}$, $2^{79.00}$, and $2^{95.18}$ encryptions, respectively. In addition, we
+    consider attacks on round-reduced versions of PRESENT and LED, to show the security margin for which
+    an adversary can obtain an advantage of at least a factor of two compared to exhaustive search.
+  source: https://eprint.iacr.org/2012/591
+  fetched_at: '2026-12-24'
+- slug: eprint-2012-640
+  abstract: SM3~\cite{SM3hf} is the Chinese cryptographic hash standard which was announced in 2010 and
+    designed by Wang $et\ al.$. It is based on the Merkle-Damgård design and its compression function
+    can be seen as a block cipher used in Davies-Meyer mode. It uses message block of length 512 bits
+    and outputs hash value of length 256 bits. This paper studies the security of SM3 hash function against
+    preimage attack and pseudo-collision attack. We propose preimage attacks on 29-step and 30-step SM3,
+    and pseudo-preimage attacks on 31-step and 32-step SM3 out of 64 steps. The complexities of these
+    attacks are $2^{245}$ 29-step operations, $2^{251.1}$ 30-step operations, $2^{245}$ 31-step operations
+    and $2^{251.1}$ 32-step operations, respectively. These (pseudo) preimage attacks are all from the
+    first step of the reduced SM3. Meanwhile, these (pseudo) preimage attacks can be converted into pseudo-collision
+    attacks on SM3 reduced to 29 steps, 30 steps, 31 steps and 32 steps with complexities of $2^{122}$,
+    $2^{125.1}$, $2^{122}$ and $2^{125.1}$ respectively. As far as we know, the previously best known
+    preimage attacks on SM3 cover 28 steps (from the first step) and 30 steps (from the 7-th step), and
+    there is no publicly published result on (pseudo) collision attack on SM3.
+  source: https://eprint.iacr.org/2012/640
+  fetched_at: '2026-12-24'
+- slug: eprint-2013-626
+  abstract: The block cipher used in the Chinese Wireless LAN Standard (WAPI), SMS4, was recently renamed
+    as SM4, and became the block cipher standard issued by the Chinese government. This paper improves
+    the previous linear cryptanalysis of SMS4 by giving the first 19-round one-dimensional approximations.
+    The 19-round approximations hold with bias 2^{&#8722;62.27}; we use one of them to leverage a linear
+    attack on 23-round SMS4. Our attack improves the previous 23-round attacks by reducing the time complexity.
+    Furthermore, the data complexity of our attack is further improved by the multidimensional linear
+    approach.
+  source: https://eprint.iacr.org/2013/626
+  fetched_at: '2026-12-24'
+- slug: eprint-2014-699
+  abstract: Impossible differential cryptanalysis has shown to be a very powerful form of cryptanalysis
+    against block ciphers. These attacks, even if extensively used, remain not fully understood because
+    of their high technicality. Indeed, numerous are the applications where mistakes have been discovered
+    or where the attacks lack optimality. This paper aims in a first step at formalizing and improving
+    this type of attacks and in a second step at applying our work to block ciphers based on the Feistel
+    construction. In this context, we derive generic complexity analysis formulas for mounting such attacks
+    and develop new ideas for optimizing impossible differential cryptanalysis. These ideas include for
+    example the testing of parts of the internal state for reducing the number of involved key bits. We
+    also develop in a more general way the concept of using multiple differential paths, an idea introduced
+    before in a more restrained context. These advances lead to the improvement of previous attacks against
+    well known ciphers such as CLEFIA-128 and Camellia, while also to new attacks against 23-round LBlock
+    and all members of the Simon family.
+  source: https://eprint.iacr.org/2014/699
+  fetched_at: '2026-12-24'
+- slug: eprint-2015-030
+  abstract: We present a detailed security analysis of the CAESAR candidate Ascon. Amongst others, cube-like,
+    differential and linear cryptanalysis are used to evaluate the security of Ascon. Our results are
+    practical key-recovery attacks on round-reduced versions of Ascon-128, where the initialization is
+    reduced to 5 out of 12 rounds. Theoretical key-recovery attacks are possible for up to 6 rounds of
+    initialization. Moreover, we present a practical forgery attack for 3 rounds of the finalization,
+    a theoretical forgery attack for 4 rounds finalization and zero-sum distinguishers for the full 12-round
+    Ascon permutation. Besides, we present the first results regarding linear cryptanalysis of Ascon,
+    improve upon the results of the design document regarding differential cryptanalysis, and prove bounds
+    on the minimum number of (linearly and differentially) active S-boxes for the Ascon permutation.
+  source: https://eprint.iacr.org/2015/030
+  fetched_at: '2026-12-24'
+- slug: eprint-2017-306
+  abstract: The cube attack is a powerful cryptanalytic technique and is especially powerful against stream
+    ciphers. Since we need to analyze the complicated structure of a stream cipher in the cube attack,
+    the cube attack basically analyzes it by regarding it as a blackbox. Therefore, the cube attack is
+    an experimental attack, and we cannot evaluate the security when the size of cube exceeds an experimental
+    range, e.g., 40. In this paper, we propose cube attacks on non-blackbox polynomials. Our attacks are
+    developed by using the division property, which is recently applied to various block ciphers. The
+    clear advantage is that we can exploit large cube sizes because it never regards the cipher as a blackbox.
+    We apply the new cube attack to Trivium, Grain128a, ACORN and Kreyvium. As a result, the secret keys
+    of 832-round Trivium, 183-round Grain128a, 704-round ACORN and 872-round Kreyvium are recovered. These
+    attacks are the current best key-recovery attack against these ciphers.
+  source: https://eprint.iacr.org/2017/306
+  fetched_at: '2026-12-24'
+- slug: eprint-2019-147
+  abstract: The KECCAK hash function is the winner of the SHA-3 competition (2008 -- 2012) and became
+    the SHA-3 standard of NIST in 2015. In this paper, we focus on practical collision attacks against
+    round-reduced SHA-3 and some KECCAK variants. Following the framework developed by Dinur et al. at
+    FSE~2012 where 4-round collisions were found by combining 3-round differential trails and 1-round
+    connectors, we extend the connectors to up to three rounds and hence achieve collision attacks for
+    up to 6 rounds. The extension is possible thanks to the large degree of freedom of the wide internal
+    state. By linearizing S-boxes of the first round, the problem of finding solutions of 2-round connectors
+    is converted to that of solving a system of linear equations. When linearization is applied to the
+    first two rounds, 3-round connectors become possible. However, due to the quick reduction in the degree
+    of freedom caused by linearization, the connector succeeds only when the 3-round differential trails
+    satisfy some additional conditions. We develop dedicated strategies for searching differential trails
+    and find that such special differential trails indeed exist. To summarize, we obtain the first real
+    collisions on six instances, including three round-reduced instances of SHA-3, namely 5-round SHAKE128,
+    SHA3-224, and SHA3-256, and three instances of KECCAK contest, namely KECCAK[$1440,160,5,160$], KECCAK[$640,160,5,160$]
+    and KECCAK[$1440,160,6,160$], improving the number of practically attacked rounds by two. It is remarked
+    that the work here is still far from threatening the security of the full 24-round SHA-3 family.
+  source: https://eprint.iacr.org/2019/147
+  fetched_at: '2026-12-24'
+- slug: eprint-2019-932
+  abstract: $\texttt{CRAFT}$ is a lightweight tweakable block cipher introduced in FSE 2019. One of the
+    main design criteria of $\texttt{CRAFT}$ is the efficient protection of its implementations against
+    differential fault analysis. While the authors of $\texttt{CRAFT}$ provide several cryptanalysis results
+    in several attack models, they do not claim any security of $\texttt{CRAFT}$ against related-key differential
+    attacks. In this paper, we utilize the simple key schedule of $\texttt{CRAFT}$ to propose a systematic
+    method for constructing several repeatable 2-round related-key differential characteristics with probability
+    $2^{-2}$. We then employ one of these characteristics to mount a key recovery attack on full-round
+    $\texttt{CRAFT}$ using $2^{31}$ queries to the encryption oracle and $2^{85}$ encryptions, and $2^{41}$
+    64-bit blocks of memory. Additionally, we manage to use 8 related-key differential distinguishers,
+    with 8 related-key differences, in order to mount a key recovery attack on the full-round cipher with
+    $2^{35.17}$ queries to the encryption oracle, $2^{32}$ encryptions and about $2^6$ 64-bit blocks of
+    memory. Furthermore, we present another attack that recovers the whole master key with $2^{36.09}$
+    queries to the encryption oracle and only $11$ encryptions with $2^7$ blocks of memory using 16 related-key
+    differential distinguishers.
+  source: https://eprint.iacr.org/2019/932
+  fetched_at: '2026-12-24'
+- slug: eprint-2020-441
+  abstract: A division property is a generic tool to search for integral distinguishers, and automatic
+    tools such as MILP or SAT/SMT allow us to evaluate the propagation efficiently. In the application
+    to stream ciphers, it enables us to estimate the security of cube attacks theoretically, and it leads
+    to the best key-recovery attacks against well-known stream ciphers. However, it was reported that
+    some of the key-recovery attacks based on the division property degenerate to distinguishing attacks
+    due to the inaccuracy of the division property. Three-subset division property (without unknown subset)
+    is a promising method to solve this inaccuracy problem, and a new algorithm using automatic tools
+    for the three-subset division property was recently proposed at Asiacrypt2019. In this paper, we first
+    show that this state-of-the-art algorithm is not always efficient and we cannot improve the existing
+    key-recovery attacks. Then, we focus on the feature of the three-subset division property without
+    unknown subset and propose another new efficient algorithm using automatic tools. Our algorithm is
+    more efficient than existing algorithms, and it can improve existing key-recovery attacks. In the
+    application to Trivium, we show an 842-round key-recovery attack. We also show that an 855-round key-recovery
+    attack, which was proposed at CRYPTO2018, has a critical flaw and does not work. As a result, our
+    842-round attack becomes the best key-recovery attack. In the application to Grain-128AEAD, we show
+    that the known 184-round key-recovery attack degenerates to distinguishing attacks. Then, the distinguishing
+    attacks are improved up to 189 rounds, and we also show the best key-recovery attack against 190 rounds.
+    In the application to ACORN, we prove that the 772-round key-recovery attack at ISC2019 is in fact
+    a constant-sum distinguisher. We then give new key-recovery attacks mounting to 773- and 774-round
+    ACORN. We also verify the current best key-recovery attack on 892-round Kreyvium and recover the exact
+    superpoly.
+  source: https://eprint.iacr.org/2020/441
+  fetched_at: '2026-12-24'
+- slug: eprint-2021-1104
+  abstract: ZUC-256 is a stream cipher designed for 5G applications by the ZUC team. Together with AES-256
+    and SNOW-V, it is currently being under evaluation for standardized algorithms in 5G mobile telecommunications
+    by Security Algorithms Group of Experts (SAGE). A notable feature of the round update function of
+    ZUC-256 is that many operations are defined over different fields, which significantly increases the
+    difficulty to analyze the algorithm. As a main contribution, with the tools of the modular difference,
+    signed difference and XOR difference, we develop new techniques to carefully control the interactions
+    between these operations defined over different fields. At first glance, our techniques are somewhat
+    similar to those developed by Wang et al. for the MD-SHA hash family. However, as ZUC-256 is quite
+    different from the MD-SHA hash family and its round function is much more complex, we are indeed dealing
+    with different problems and overcoming new obstacles. As main results, by utilizing complex input
+    differences, we can present the first distinguishing attacks on 31 out of 33 rounds of ZUC-256 and
+    30 out of 33 rounds of the new version of ZUC-256 called ZUC-256-v2 with low time and data complexities,
+    respectively. These attacks target the initialization phase and work in the related-key model with
+    weak keys. Moreover, with a novel IV-correcting technique, we show how to efficiently recover at least
+    16 key bits for 15-round ZUC-256 and 14-round ZUC-256-v2 in the related-key setting, respectively.
+    It is unpredictable whether our attacks can be further extended to more rounds with more advanced
+    techniques. Based on the current attacks, we believe that the full 33 initialization rounds provide
+    marginal security.
+  source: https://eprint.iacr.org/2021/1104
+  fetched_at: '2026-12-24'
+- slug: eprint-2021-1179
+  abstract: One of the well-known superiorities of GIFT-64 over PRESENT lies in the correction of the
+    strong linear hull effect. However, apart from the investigation of the 9-round linear hull effect
+    in the design document, we find no linear attack result on GIFT-64. Although we do not doubt the security
+    of GIFT-64 regarding the linear cryptanalysis, the actual resistance of the cipher to the linear attack
+    should be evaluated since it promotes a comprehensive perception of the soundness of GIFT-64. Motivated
+    by this observation, we implement an automatic search and find a 12-round linear distinguisher whose
+    dominating trail is an optimal linear characteristic. Following that, the first 19-round linear attack
+    is launched by utilising the newly identified distinguisher. On the other side, we notice that the
+    previous differential attack of GIFT-64 covering 20 rounds claims the entire codebook. To reduce the
+    data complexity of the 20-round attack, we apply the automatic method to exhaustively check 13-round
+    differential trails with probabilities no less than $2^{-64}$ and identify multiple 13-round differentials
+    facilitating 20-round attacks without using the full codebook. One of the candidate differentials
+    with the maximum probability and the minimum number of guessed subkey bits is then employed to realise
+    the first 20-round differential attack without relying on the complete codebook. Given the newly obtained
+    results, we conjecture that the resistances of GIFT-64 against differential and linear attacks do
+    not have a significant gap. Also, we note that the attack results in this paper are far from threatening
+    the security of GIFT-64.
+  source: https://eprint.iacr.org/2021/1179
+  fetched_at: '2026-12-24'
+- slug: eprint-2021-1225
+  abstract: Determining the exact algebraic structure or some partial information of the superpoly for
+    a given cube is a necessary step in the cube attack -- a generic cryptanalytic technique for symmetric-key
+    primitives with some secret and public tweakable inputs. Currently, the division property based approach
+    is the most powerful tool for exact superpoly recovery. However, as the algebraic normal form (ANF)
+    of the targeted output bit gets increasingly complicated as the number of rounds grows, existing methods
+    for superpoly recovery quickly hit their bottlenecks. For example, previous method stuck at round
+    842, 190, and 892 for Trivium, Grain-128AEAD, and Kreyvium, respectively. In this paper, we propose
+    a new framework for recovering the exact ANFs of massive superpolies based on the monomial prediction
+    technique (ASIACRYPT 2020, an alternative language for the division property). In this framework,
+    the targeted output bit is first expressed as a polynomial of the bits of some intermediate states.
+    For each term appearing in the polynomial, the monomial prediction technique is applied to determine
+    its superpoly if the corresponding MILP model can be solved within a preset time limit. Terms unresolved
+    within the time limit are further expanded as polynomials of the bits of some deeper intermediate
+    states with symbolic computation, whose terms are again processed with monomial predictions. The above
+    procedure is iterated until all terms are resolved. Finally, all the sub-superpolies are collected
+    and assembled into the superpoly of the targeted bit. We apply the new framework to Trivium, Grain-128AEAD,
+    and Kreyvium. As a result, the exact ANFs of the superpolies for 843-, 844- and 845-round Trivium,
+    191-round Grain-128AEAD and 894-round Kreyvium are recovered. Moreover, with help of the Möbius transform,
+    we present a novel key-recovery technique based on superpolies involving all key bits by exploiting
+    the sparse structures, which leads to the best key-recovery attacks on the targets considered.
+  source: https://eprint.iacr.org/2021/1225
+  fetched_at: '2026-12-24'
+- slug: eprint-2021-194
+  abstract: Being one of the winning algorithms of the CAESAR competition and currently a second round
+    candidate of the NIST lightweight cryptography standardization project, the authenticated encryption
+    scheme Ascon (designed by Dobraunig, Eichlseder, Mendel, and Schl{ä}ffer) has withstood extensive
+    self and third-party cryptanalysis. The best known attack on Ascon could only penetrate up to $7$
+    (out of $12$) rounds due to Li et al. (ToSC Vol I, 2017). However, it violates the data limit of $2^{64}$
+    blocks per key specified by the designers. Moreover, the best known distinguishers of Ascon in the
+    AEAD context reach only 6 rounds. To fill these gaps, we revisit the security of 7-round Ascon in
+    the nonce-respecting setting without violating the data limit as specified in the design. First, we
+    introduce a new superpoly-recovery technique named as \textit{partial polynomial multiplication} for
+    which computations take place between the so-called degree-$d$ homogeneous parts of the involved Boolean
+    functions for a $2d$-dimensional cube. We apply this method to 7-round Ascon and present several key
+    recovery attacks. Our best attack can recover the 128-bit secret key with a time complexity of about
+    $2^{123}$ 7-round Ascon permutations and requires $2^{64}$ data and $2^{101}$ bits memory. Also, based
+    on division properties, we identify several 60 dimensional cubes whose superpolies are constant zero
+    after 7 rounds. We further improve the cube distinguishers for 4, 5 and 6 rounds. Although our results
+    are far from threatening the security of full 12-round Ascon, they provide new insights in the security
+    analysis of Ascon.
+  source: https://eprint.iacr.org/2021/194
+  fetched_at: '2026-12-24'
+- slug: eprint-2021-224
+  abstract: In this paper, we present a new technique which can be used to find better linear approximations
+    in ARX ciphers. Using this technique, we present the first explicitly derived linear approximations
+    for 3 and 4 rounds of ChaCha and, as a consequence, it enables us to improve the recent attacks against
+    ChaCha. Additionally, we present new differentials for 3 and 3.5 rounds of ChaCha that, when combined
+    with the proposed technique, lead to further improvement in the complexity of the Differential-Linear
+    attacks against ChaCha.
+  source: https://eprint.iacr.org/2021/224
+  fetched_at: '2026-12-24'
+- slug: eprint-2021-661
+  abstract: This paper considers the linear cryptanalyses of Authenticated Encryptions with Associated
+    Data (AEADs) GIFT-COFB, SUNDAE-GIFT, and HyENA. All of these proposals take GIFT-128 as underlying
+    primitives. The automatic search with the Boolean satisfiability problem (SAT) method is implemented
+    to search for linear approximations that match the attack settings concerning these primitives. With
+    the newly identified approximations, we launch key-recovery attacks on GIFT-COFB, SUNDAE-GIFT, and
+    HyENA when the underlying primitives are replaced with 16-round, 17-round, and 16-round versions of
+    GIFT-128. The resistance of GIFT-128 against linear cryptanalysis is also evaluated. We present a
+    24-round key-recovery attack on GIFT-128 with a newly obtained 19-round linear approximation. We note
+    that the attack results in this paper are far from threatening the security of GIFT-COFB, SUNDAE-GIFT,
+    HyENA, and GIFT-128.
+  source: https://eprint.iacr.org/2021/661
+  fetched_at: '2026-12-24'
+- slug: eprint-2021-719
+  abstract: In CRYPTO 2019, Gohr shows that well-trained neural networks can perform cryptanalytic distinguishing
+    tasks superior to traditional differential distinguishers. Moreover, applying an unorthodox key guessing
+    strategy, an 11-round key-recovery attack on a modern block cipher Speck32/64 improves upon the published
+    state-of-the-art result. This calls into the next questions. To what extent is the advantage of machine
+    learning (ML) over traditional methods, and whether the advantage generally exists in the cryptanalysis
+    of modern ciphers? To answer the first question, we devised ML-based key-recovery attacks on more
+    extended round-reduced Speck32/64. We achieved an improved 12-round and the first practical 13-round
+    attacks. The essential for the new results is enhancing a classical component in the ML-based attacks,
+    that is, the neutral bits. To answer the second question, we produced various neural distinguishers
+    on round-reduced Simon32/64 and provided comparisons with their pure differential-based counterparts.
+  source: https://eprint.iacr.org/2021/719
+  fetched_at: '2026-12-24'
+- slug: eprint-2021-856
+  abstract: When generating quartets for the rectangle attacks on ciphers with linear key-schedule, we
+    find the right quartets which may suggest key candidates have to satisfy some nonlinear relations.
+    However, some quartets generated always violate these relations, so that they will never suggest any
+    key candidates. Inspired by previous rectangle frameworks, we find that guessing certain key cells
+    before generating quartets may reduce the number of invalid quartets. However, guessing a lot of key
+    cells at once may lose the benefit from the early abort technique, which may lead to a higher overall
+    complexity. To get better tradeoff, we build a new rectangle framework on ciphers with linear key-schedule
+    with the purpose of reducing overall complexity or attacking more rounds. In the tradeoff model, there
+    are many parameters affecting the overall complexity, especially for the choices of the number and
+    positions of key guessing cells before generating quartets. To identify optimal parameters, we build
+    a uniform automatic tool on SKINNY as an example, which includes the optimal rectangle distinguishers
+    for key-recovery phase, the number and positions of guessing key cells before generating quartets,
+    the size of key counters to build that affecting the exhaustive search step, etc. Based on the automatic
+    tool, we identify a 32-round key-recovery attack on SKINNY-128-384 in the related-key setting, which
+    extends the best previous attack by 2 rounds. For other versions with n-2n or n-3n, we also achieve
+    one more round than before. In addition, using the previous rectangle distinguishers, we achieve better
+    attacks on round-reduced ForkSkinny, Deoxys-BC-384 and GIFT-64. At last, we discuss the conversion
+    of our rectangle framework from related-key setting into single-key setting and give new single-key
+    rectangle attack on 10-round Serpent.
+  source: https://eprint.iacr.org/2021/856
+  fetched_at: '2026-12-24'
+- slug: eprint-2022-184
+  abstract: In this work, we focus on collision attacks against instances of SHA-3 hash family in both
+    classical and quantum settings. Since the 5-round collision attacks on SHA3-256 and other variants
+    proposed by Guo et al. at JoC~2020, no other essential progress has been published. With a thorough
+    investigation, we identify that the challenges of extending such collision attacks on SHA-3 to more
+    rounds lie in the inefficiency of differential trail search. To overcome this obstacle, we develop
+    a SAT-based automatic search toolkit. The tool is used in multiple intermediate steps of the collision
+    attacks and exhibits surprisingly high efficiency in differential trail search and other optimization
+    problems encountered in the process. As a result, we present the first 6-round classical collision
+    attack on SHAKE-128 with time complexity $2^{123.5}$, which also forms a quantum collision attack
+    with quantum time ${{2^{67.25}}/{\sqrt{S}}}$, and the first 6-round quantum collision attack on SHA3-224
+    and SHA3-256 with quantum time ${{2^{97.75}}/{\sqrt{S}}}$ and ${{2^{104.25}}/{\sqrt{S}}}$, both with
+    negligible requirement of classical and quantum memory. The fact that classical collision attacks
+    do not apply to 6-round SHA3-224 and SHA3-256 shows the higher coverage of quantum collision attacks,
+    which is consistent with that on SHA-2 observed by Hosoyamada and Sasaki at CRYPTO~2021.
+  source: https://eprint.iacr.org/2022/184
+  fetched_at: '2026-12-24'
+- slug: eprint-2023-1419
+  abstract: GIFT is a family of lightweight block ciphers based on SPN structure and composed of two versions
+    named GIFT-64 and GIFT-128. In this paper, we reevaluate the security of GIFT-64 against the rectangle
+    attack under the related-key setting. Investigating the previous rectangle key recovery attack on
+    GIFT-64, we obtain the core idea of improving the attack——trading off the time complexity of each
+    attack phase. We flexibly guess part of the involved subkey bits to balance the time cost of each
+    phase so that the overall time complexity of the attack is reduced. Moreover, the reused subkey bits
+    are identified according to the linear key schedule of GIFT-64 and bring additional advantages for
+    our attacks. Furthermore, we incorporate the above ideas and propose a dedicated MILP model for finding
+    the best rectangle key recovery attack on GIFT-64. As a result, we get the improved rectangle attacks
+    on 26-round GIFT-64, which are the best attacks on it in terms of time complexity so far.
+  source: https://eprint.iacr.org/2023/1419
+  fetched_at: '2026-12-24'
+- slug: eprint-2024-1136
+  abstract: The SHA-3 standard consists of four cryptographic hash functions, called SHA3-224, SHA3-256,
+    SHA3-384 and SHA3-512, and two extendable-output functions (XOFs), called SHAKE128 and SHAKE256. In
+    this paper, we study the collision resistance of the SHA-3 instances. By analyzing the nonlinear layer,
+    we introduce the concept of maximum difference density subspace, and develop a new target internal
+    difference algorithm by probabilistic linearization. We also exploit new strategies for optimizing
+    the internal differential characteristic. Further more, we figure out the expected size of collision
+    subsets in internal differentials, by analyzing the collision probability of the digests rather than
+    the intermediate states input to the last nonlinear layer. These techniques enhance the analysis of
+    internal differentials, leading to the best collision attacks on four round-reduced variants of the
+    SHA-3 instances. In particular, the number of attacked rounds is extended to 5 from 4 for SHA3-384,
+    and to 6 from 5 for SHAKE256.
+  source: https://eprint.iacr.org/2024/1136
+  fetched_at: '2026-12-24'
+- slug: eprint-2024-1221
+  abstract: Quantum computers can model and solve several problems that have posed challenges for classical
+    super computers, leveraging their natural quantum mechanical characteristics. A large-scale quantum
+    computer is poised to significantly reduce security strength in cryptography. In this context, extensive
+    research has been conducted on quantum cryptanalysis. In this paper, we present optimized quantum
+    circuits for Korean block ciphers, HIGHT and LEA. Our quantum circuits for HIGHT and LEA demonstrate
+    the lowest circuit depth compared to previous results. Specifically, we achieve depth reductions of
+    48% and 74% for HIGHT and LEA, respectively. We employ multiple novel techniques that effectively
+    reduce the quantum circuit depth with a reasonable increase in qubit count. Based on our depth-optimized
+    quantum circuits for HIGHT and LEA block ciphers, we estimate the lowest quantum attack complexity
+    for Grover’s key search. Our quantum circuit can be utilized for other quantum algorithms, not only
+    for Grover’s algorithm. Furthermore, the optimization methods gathered in this work can be adopted
+    for generic quantum implementations in cryptography.
+  source: https://eprint.iacr.org/2024/1221
+  fetched_at: '2026-12-24'
+- slug: eprint-2024-1908
+  abstract: 'Impossible differential cryptanalysis is a crucial cryptanalytical method for symmetric ciphers.
+    Given an impossible differential, the key recovery attack typically proceeds in two steps: generating
+    pairs of data and then identifying wrong keys using the guess-and-filtering method. At CRYPTO 2023,
+    Boura \etal first proposed a new key recovery technique - the differential meet-in-the-middle attack,
+    which recovers the key in a meet-in-the-middle manner. Inspired by this technique, we incorporate
+    the meet-in-the-middle technique into impossible cryptanalysis and propose a generic impossible differential
+    meet-in-the-middle attack (\idma) framework. We apply \idma to block ciphers \skinny, \skinnye-v2,
+    and \forkskinny and achieve remarkably efficient attacks. We improve the impossible differential attack
+    on \skinny-$n$-$3n$ by 2 rounds in the single-tweakey setting and 1 round in the related-tweakey setting.
+    For \skinnye-v2, the impossible differential attacks now can cover 2 more rounds in the related-tweakey
+    setting and the first 23/24/25-round attacks in the single-tweakey model are given. For \forkskinny-$n$-$3n$,
+    we improve the attacks by 2 rounds in the limited setting specified by the designers and 1 round in
+    relaxed settings. These results confirm that the meet-in-the-middle technique can result in more efficient
+    key recovery, reaching beyond what traditional methods can achieve on certain ciphers.'
+  source: https://eprint.iacr.org/2024/1908
+  fetched_at: '2026-12-24'
+- slug: eprint-2025-1415
+  abstract: As quantum computing technology rapidly advances, threats to existing symmetric-key and public-key
+    cryptosystems are becoming increasingly real. In this study, we implement a SHA-1 quantum circuit
+    that operates efficiently in a quantum computing environment. We optimize the quantum circuit, focusing
+    on minimizing total circuit depth, a key performance indicator of quantum algorithms. The SHA-1 quantum
+    circuit implementation used 985 qubits, resulting in a measured circuit depth of 9,026. Furthermore,
+    by integrating this optimized circuit with the Grover algorithm, we establish the foundation for an
+    efficient quantum attack on the SHA-1 algorithm. This research is significant not only because it
+    presents a resource-efficient SHA-1 quantum implementation but also because it enables accelerated
+    attacks in a quantum computing environment.
+  source: https://eprint.iacr.org/2025/1415
+  fetched_at: '2026-12-24'
+- slug: eprint-2025-1832
+  abstract: The ZUC stream cipher is integral to modern mobile communication standards, including 4G and
+    5G, providing secure data transmission across global networks. Recently, Dutta et al. (Indocrypt,
+    2024) presented the first quantum resource estimation of ZUC under Grover's search, Although preliminary,
+    this work marks the beginning of quantum security analysis for ZUC. In this paper, we present an improved
+    quantum resource estimation for ZUC, offering tighter bounds for Grover-based exhaustive key search.
+    Beyond traditional quantum resource estimations, we also provide a concrete timescale required to
+    execute such attacks using the specified quantum resources. Our findings show that a full-round, low
+    depth implementation of ZUC-128 can be realized with a maximum of $375$ ancilla qubits, a T-count
+    of $106536$, and a T-depth of $15816$. Furthermore, the Grover-based key search can be performed most
+    efficiently using $1201$ logical qubits, $170681$ T gates, and a T-depth of $78189$, resulting in
+    a runtime of $1.78\times10^{11}$ years, an improvement of 93.43% over the estimated $2.71 \times 10^{12}$
+    years by the implementation given by Dutta et al., we also provide akin analysis for ZUC-256 with
+    an 99.23% decrease in time. These estimations are done assuming state-of-the-art superconducting qubit
+    error-correcting technology.
+  source: https://eprint.iacr.org/2025/1832
+  fetched_at: '2026-12-24'
+- slug: eprint-2025-222
+  abstract: The ChaCha20-Poly1305 AEAD scheme is widely used as an alternative for AES-GCM on platforms
+    without AES hardware instructions. Although recent analysis by Degabriele et al. shows that ChaCha20-Poly1305
+    provides adequate security in the conventional multiuser model, the construction is totally broken
+    when a single nonce is repeated – a real-word scenario that can occur due to faulty implementations
+    or the desire to use random nonces. We present a new nonce-misuse resistant and key-committing authenticated
+    encryption scheme, called ChaCha20-Poly1305-PSIV, that is based on carefully combining the ChaCha20-Poly1305
+    building blocks into the NSIV paradigm proposed by Peyrin and Seurin (CRYPTO 2016) without performance
+    loss. We analyze the security of the underlying mode PSIV in the multi-user faulty-nonce model assuming
+    that the underlying permutation is ideal, and prove its key-committing security in the cmt-1 model.
+    Rust and C implementations are provided, and benchmarks confirm that performance is comparable to
+    the ChaCha20-Poly1305 implementation in libsodium. In terms of security and efficiency (without hardware
+    support), our proposal compares favorably to AES-GCM-SIV. Since we reuse the ChaCha20-Poly1305 building
+    blocks, we expect ChaCha20-Poly1305-PSIV to benefit from existing analysis and to be easy to deploy
+    in practice.
+  source: https://eprint.iacr.org/2025/222
+  fetched_at: '2026-12-24'
+- slug: eprint-2025-852
+  abstract: The studies by Gohr et al. at Crypto 2019 and subsequent related works have demonstrated that
+    neural networks can offer new insights for cryptanalysis. Building on this insight, we leverage neural
+    networks to learn features closely associated with integral properties and use neural network-derived
+    distinguishers as a benchmark for the automatic search. This approach not only confirms the value
+    of deep learning in feature discovery but also shows that neural-guided insights can improve the performance
+    of classical cryptanalytic methods. Neural networks motivate the development of a more effective framework
+    for identifying integral distinguishers. Comparative results show that existing automated methods,
+    limited by search efficiency and the large search space, often fail to locate optimal distinguishers.
+    In contrast, neural networks can directly identify high-quality integral distinguishers and reveal
+    associated non-random structural features that are typically missed by traditional approaches. Based
+    on these neural-network results, we refine the meet-in-the-middle search framework, thereby improving
+    the trade-off between accuracy and computational cost. Notably, under the assumption of full-state
+    key XOR with independent round keys, the refined framework achieves the known theoretical upper bound
+    for key-independent integral distinguishers on non-standard SKINNY. Integral distinguishers identified
+    by neural networks, whose underlying non-random features are successfully interpreted through Boolean
+    function analysis, are translated into classical forms, enhancing integral key-recovery attacks. In
+    particular, we propose a 16-round key-recovery attack on SKINNY-n-n based on a general integral key-recovery
+    approach, improving the best-known result by two rounds under the single-tweakey setting. Furthermore,
+    we present key-recovery attacks on 18-round SKINNY-n-2n and 20-round SKINNY-n-3n using integral distinguishers
+    under the single-tweakey setting for the first time.
+  source: https://eprint.iacr.org/2025/852
+  fetched_at: '2026-12-24'
+- slug: eprint-2026-2700
+  abstract: SM3 is a 256-bit cryptographic hash function specified in the Chinese national standard GB/T
+    32905-2016 and the international standard ISO/IEC 10118-3:2018. In this paper, we present practical
+    collisions for 22- and 23-step SM3 with the standard initial value. Compared with the 20-step collision
+    result of Mendel et al. (2013), our constructions cover two and three additional steps, respectively.
+    The time complexities are approximately \(2^{52.4}\) and \(2^{54.5}\) evaluations of 22- and 23-step
+    SM3, respectively. We also present a semi-free-start collision for 24-step SM3.
+  source: https://eprint.iacr.org/2026/2700
+  fetched_at: '2026-12-24'
+- slug: eprint-2026-2867
+  abstract: SHA-2 is the most widely deployed family of hash functions, and its security margin is measured
+    by the number of steps collision attacks reach. Li et al. gave the first classical collision attack
+    on 38-step SHA-256, with an estimated complexity of $2^{104.3}$. The challenge is to extend the attack
+    to more steps while retaining its advantage over generic collision search. In this paper, we show
+    that collisions for 39-step SHA-256 can be found at an estimated cost below the $2^{128}$ birthday
+    bound. We keep the published 39-step characteristic and change how its conditions are satisfied. We
+    introduce joint message-word pinning, a technique that fixes two expanded message words, $W_{16}$
+    and $W_{17}$, to the values prescribed by the characteristic. For each chaining value, we solve for
+    assignments to two state words that carry no direct condition, and every assignment returned gives
+    both message words their prescribed values. To find these assignments, we first fix the value of a
+    function with a small image and then solve the coupled equations for $W_{16}$ and $W_{17}$ in sequence.
+    On 39-step SHA-256, pinning $W_{16}$ alone gives an estimated cost of $2^{123.4}$ scalar compressions
+    per expected collision, and pinning both words reduces it by 14.6 bits to $2^{108.8}$. Under the uniform-chaining-value
+    model, the measured probabilities and the cost of processing one first block give an upper bound of
+    approximately $2^{124.6}$ on the expected cost of finding the first collision, even under worst-case
+    clustering. For 38-step SHA-256, we reduce the estimated cost per expected collision from $2^{104.3}$
+    to $2^{90.9}$ by using a new differential characteristic and pinning $W_{16}$ alone. On SHA-512, pinning
+    $W_{16}$ alone reduces this cost from $2^{125.4}$ to $2^{100.7}$ for 38 steps and from $2^{178}$ to
+    $2^{131.3}$ for 39 steps.
+  source: https://eprint.iacr.org/2026/2867
+  fetched_at: '2026-12-24'
+- slug: eprint-2026-2913
+  abstract: We give a collision for 38-step SHA-256 from the standard initial value, to our knowledge
+    the first. The attack is a two-block differential attack whose message differences are in the same
+    words as in the 38-step semi-free-start collision of Mendel, Nad and Schläffer. Most state words of
+    the second block are fixed in advance. For each first block, a table indexed by the first word of
+    the chaining value supplies the first state words, and one lookup on a 32-bit key matches them with
+    the last free state words so that the characteristic holds through step 17; the remaining steps hold
+    by chance. The expected time is $2^{54.8}$ calls of the 38-step compression function, with $2^{57.5}$
+    table accesses that this count does not charge. The tables take 7.4 GB, and finding the fixed state
+    words took 52,300 vCPU-hours. A search of 53 GPU-hours found the collision after about 10% of the
+    expected work.
+  source: https://eprint.iacr.org/2026/2913
+  fetched_at: '2026-12-24'

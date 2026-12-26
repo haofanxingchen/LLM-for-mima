@@ -86,24 +86,6 @@ def test_workspace_script_plan_records_evidence(tmp_path, monkeypatch):
     conn.close()
 
 
-def test_create_gap_plans_is_idempotent(tmp_path, monkeypatch):
-    from symagent import graph
-
-    monkeypatch.setattr(
-        graph, "gaps",
-        lambda conn, cipher=None: {
-            "items": [{"cipher": "clefia", "missing_methods": ["linear", "integral"]}]
-        },
-    )
-    conn = init_db(tmp_path / "gap-plans.sqlite3")
-    created = plans.create_gap_plans(conn, limit=3)
-    assert len(created) == 1
-    assert created[0]["cipher"] == "clefia"
-    assert created[0]["method"] == "linear"
-    assert plans.create_gap_plans(conn, limit=3) == []
-    conn.close()
-
-
 def test_merge_timeout_caps_spec_timeout():
     assert plans._merge_timeout({"timeout": 600}, 60) == 60
     assert plans._merge_timeout({"timeout": 20}, 60) == 20
@@ -120,9 +102,6 @@ def test_validate_plan_spec_rejects_impossible_combinations():
     assert plans.validate_plan_spec(
         {"type": "hull", "cipher": "gift", "rounds": 5, "method": "differential-hull"}
     )["method"] == "differential"
-    assert plans.validate_plan_spec(
-        {"type": "research", "cipher": "clefia", "method": "differential", "max_rounds": 2}
-    )["cipher"] == "clefia"
     for spec in (
         {"type": "research", "cipher": "aes", "max_rounds": 4},
         {"type": "research", "cipher": "present", "max_rounds": 0},

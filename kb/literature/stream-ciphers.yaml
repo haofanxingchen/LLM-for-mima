@@ -1,0 +1,106 @@
+papers:
+  # 流密码与置换设计/规范类基础文献（补齐 F 类流密码与 K 类设计谱系）
+  - slug: bernstein2008salsa20
+    title: "The Salsa20 Family of Stream Ciphers"
+    authors: "Daniel J. Bernstein"
+    year: 2008
+    venue: "New Stream Cipher Designs / eSTREAM (LNCS 4986)"
+    category: "1.1"
+    subcategory: "F"
+    abstract: >-
+      Salsa20 系列面向软件实现的 ARX 流密码：core 采用 20 轮/12 轮/8 轮
+      add-rotate-xor 置换，支持 256-bit 与 128-bit 密钥和 64-bit nonce。
+      给出设计依据、性能论证与 20 轮安全余量说明。
+    url: https://cr.yp.to/snuffle/salsafamily-20071225.pdf
+    tags: ["stream", "ARX", "Salsa20", "design"]
+    status: seed
+    notes: "平台实现使用 PyCryptodome 适配并验证官方测试向量；高阶差分/相关攻击见 attack-sources 中 Salsa20 条目。"
+
+  - slug: bernstein2008chacha
+    title: "The ChaCha Family of Stream Ciphers"
+    authors: "Daniel J. Bernstein"
+    year: 2008
+    venue: "设计文档 / SASC 2008"
+    category: "1.1"
+    subcategory: "F"
+    abstract: >-
+      ChaCha 在 Salsa20 基础上把每列 4 词 ARX 轮改为对角+列结构，提升每轮扩散速度；
+      支持 8/12/20 轮、256-bit 密钥与 64/96-bit nonce，是 RFC 8439 与 TLS/SSH 常用流密码。
+    url: https://cr.yp.to/chacha/chacha-20080128.pdf
+    tags: ["stream", "ARX", "ChaCha", "design"]
+    status: seed
+    notes: "标准见 RFC 8439；平台参考实现由 PyCryptodome 适配。"
+
+  - slug: hell2007grain
+    title: "Grain - A Stream Cipher for Constrained Environments"
+    authors: "Martin Hell, Thomas Johansson, Willi Meier"
+    year: 2007
+    venue: "eSTREAM / International Journal of Wireless and Mobile Computing"
+    category: "1.1"
+    subcategory: "F"
+    abstract: >-
+      Grain 面向资源受限硬件：80-bit LFSR 与 80-bit NLFSR 两个移位寄存器，
+      经非线性输出函数产生密钥流，初始化基于时钟控制的寄存器装载；是 eSTREAM 硬件组合入选项。
+    url: https://www.ecrypt.eu.org/stream/p3ciphers/grain/Grain_p3.pdf
+    tags: ["stream", "LFSR", "NLFSR", "Grain", "design"]
+    status: seed
+    notes: "平台实现了 Grain-128 / Grain-128AEAD 变体并通过测试向量；本文为 Grain v1 设计规范。"
+
+  - slug: hell2006grain128
+    title: "A Stream Cipher Proposal: Grain-128"
+    authors: "Martin Hell, Thomas Johansson, Alexander Maximov"
+    year: 2006
+    venue: "IEEE ISIT 2006"
+    category: "1.1"
+    subcategory: "F"
+    abstract: >-
+      Grain-128：128-bit LFSR + 128-bit NLFSR 的轻量流密码，面向更低功耗与更短密钥初始化；
+      说明初始化轮数、输出函数与硬件面积权衡。
+    url: https://www.ecrypt.eu.org/stream/p3ciphers/grain/Grain128_p3.pdf
+    tags: ["stream", "LFSR", "NLFSR", "Grain-128", "design"]
+    status: seed
+    notes: "后续改进为 Grain-128AEADv2（NIST LWC 决赛入围，标准库有 grain-128aead-spec）。"
+
+  - slug: bernstein2017gimli
+    title: "Gimli: A Cross-Platform Permutation"
+    authors: "Daniel J. Bernstein, Stefan Kölbl, Stefan Lucks, Pedro Maat Costa Massolino, Florian Mendel, Kashif Nawaz, Tobias Schneider, Peter Schwabe, François-Xavier Standaert, Yosuke Todo, Benoît Viguier"
+    year: 2017
+    venue: "CHES 2017 / ePrint 2017/630"
+    category: "1.1"
+    subcategory: "K"
+    abstract: >-
+      Gimli：384-bit 置换，24 轮 4×3 字 SP-box（非线性的 x⊕y⊕z 组合、旋转与进位交换），
+      兼顾硬件面积与软件位切片速度，可作为哈希、AEAD 与 PRNG 的底层置换。
+    url: https://eprint.iacr.org/2017/630
+    tags: ["permutation", "Gimli", "design", "SP-box"]
+    status: indexed
+    notes: "平台参考实现已通过测试向量；标准条目见 gimli-spec。"
+
+  - slug: daemen2018xoodoo
+    title: "Xoodoo Cookbook"
+    authors: "Joan Daemen, Seth Hoffert, Gilles Van Assche, Ronny Van Keer"
+    year: 2018
+    venue: "ePrint 2018/767"
+    category: "1.1"
+    subcategory: "K"
+    abstract: >-
+      Xoodoo：384-bit 置换（3×4×32），轮函数由 θ/ρ/ι/χ 组成，强调低延迟与软件/硬件友好；
+      文档给出轮常数、SPN 结构、差分/线性性质与安全余量说明。
+    url: https://eprint.iacr.org/2018/767
+    tags: ["permutation", "Xoodoo", "design", "Xoodyak"]
+    status: indexed
+    notes: "平台参考实现已通过测试向量；标准条目见 xoodoo-spec。"
+
+  - slug: guo2011photon
+    title: "The PHOTON Family of Lightweight Hash Functions"
+    authors: "Jian Guo, Thomas Peyrin, Axel Poschmann"
+    year: 2011
+    venue: "CRYPTO 2011"
+    category: "1.1"
+    subcategory: "K"
+    abstract: >-
+      PHOTON：面向超轻量 RFIDs 的 AES-like 哈希家族（PHOTON-80/128/160/224/256），
+      采用 4-bit S 盒、精简线性层与较慢轮常数，兼顾面积与吞吐。
+    tags: ["hash", "permutation", "PHOTON", "lightweight", "design"]
+    status: seed
+    notes: "平台参考实现 PHOTON-256 等已通过测试向量；标准条目见 photon-spec。"

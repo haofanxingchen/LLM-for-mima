@@ -1,0 +1,527 @@
+"""SymAgent Web CLI Console & Visual Workbench backend.
+
+Powers two seamlessly integrated user workflows inside the browser:
+1. **Safe Web CLI Console** (``run_cli_command``): executes any ``symagent``
+   CLI subcommand via ``sys.executable -m symagent`` (``shell=False`` — no
+   arbitrary shell execution), capturing UTF-8 stdout/stderr and exit codes.
+2. **Visual Workbench Engine** (``get_workbench_catalog`` &
+   ``run_workbench_action``): point-and-click execution of all 51 ciphers' live
+   KAT verification, CLAASP CipherDAG analysis, 4-format formal model export
+   with downloadable files, AlphaEvolve evolutionary distinguishers, sboxU
+   invariants & affine equivalence, AutoDiVer realizability, 80 runnable paper
+   reproductions, frontier cipher demos, and the 5-challenge blind benchmark.
+"""
+
+from __future__ import annotations
+
+import os
+import shlex
+import sqlite3
+import subprocess
+import sys
+import time
+from typing import Any, Dict, List, Optional
+
+from . import health, kb, semantic_search
+from .analysis import paper_repro_suite
+from .ciphers import supported as supported_ciphers
+from .config import ROOT
+
+_BLOCKED_SUBCOMMANDS = {"web", "datasette", "mcp", "game-controller"}
+
+QUICK_CONSOLE_COMMANDS: List[Dict[str, str]] = [
+    {"group": "快速上手", "label": "30秒上手指南", "cmd": "quickstart"},
+    {"group": "快速上手", "label": "平台健康体检", "cmd": "doctor"},
+    {"group": "快速上手", "label": "验证全部测试向量（KAT）", "cmd": "verify"},
+    {"group": "智能副驾", "label": "一句话分析 SPECK32", "cmd": 'ask --mode local "帮我全面分析 SPECK32 的差分、线性与进化区分器，并导出 SAT CNF 和 SMT-LIB2 模型"'},
+    {"group": "智能副驾", "label": "对比 PRESENT vs GIFT S盒", "cmd": 'ask --mode local "对比 PRESENT 和 GIFT 的 S 盒分支数、回旋镖均匀度与仿射等价性"'},
+    {"group": "智能副驾", "label": "Poly1305 伪造演练", "cmd": 'ask --mode local "演示 Poly1305 一次性密钥重用伪造攻击"'},
+    {"group": "形式化与前沿", "label": "导出 SPECK32 4格式模型", "cmd": "export-model speck32 --rounds 2"},
+    {"group": "形式化与前沿", "label": "进化区分器 (SPECK32)", "cmd": "evolve-distinguisher speck32 --rounds 3"},
+    {"group": "形式化与前沿", "label": "5项盲测发现基准", "cmd": "blind-bench"},
+    {"group": "知识库与复现", "label": "语义搜索: 密钥承诺 AEAD", "cmd": 'semantic-search "密钥承诺 AEAD"'},
+    {"group": "知识库与复现", "label": "列出80篇可复现论文", "cmd": "repro-paper --list"},
+    {"group": "知识库与复现", "label": "运行论文复现示例", "cmd": "repro-paper eprint-2024-877"},
+]
+
+DAG_PRESETS: List[Dict[str, Any]] = [
+    {"id": "present", "label": "PRESENT-64 (SPN 4-bit)", "default_rounds": 3},
+    {"id": "gift", "label": "GIFT-64 (SPN 4-bit)", "default_rounds": 3},
+    {"id": "skinny", "label": "SKINNY-64 (SPN 4-bit)", "default_rounds": 3},
+    {"id": "midori", "label": "MIDORI-64 (SPN 4-bit)", "default_rounds": 3},
+    {"id": "led", "label": "LED-64 (SPN 4-bit)", "default_rounds": 2},
+    {"id": "prince", "label": "PRINCE-64 (SPN 4-bit)", "default_rounds": 3},
+    {"id": "rectangle", "label": "RECTANGLE-64 (SPN 4-bit)", "default_rounds": 3},
+    {"id": "speck32", "label": "SPECK32/64 (ARX 模加)", "default_rounds": 3},
+    {"id": "alzette", "label": "Alzette-64 (ARX 盒)", "default_rounds": 2},
+    {"id": "lblock-feistel", "label": "LBlock-64 (Feistel)", "default_rounds": 3},
+]
+
+EVOLVE_TARGETS: List[Dict[str, Any]] = [
+    {"id": "speck32", "label": "SPECK32/64 (ARX)", "default_rounds": 3},
+    {"id": "present", "label": "PRESENT-64", "default_rounds": 3},
+    {"id": "gift", "label": "GIFT-64", "default_rounds": 3},
+    {"id": "rectangle", "label": "RECTANGLE-64", "default_rounds": 3},
+    {"id": "skinny", "label": "SKINNY-64", "default_rounds": 3},
+    {"id": "midori", "label": "MIDORI-64", "default_rounds": 3},
+    {"id": "prince", "label": "PRINCE-64", "default_rounds": 3},
+    {"id": "led", "label": "LED-64", "default_rounds": 2},
+    {"id": "siphash", "label": "SipHash-2-4 (ARX PRF)", "default_rounds": 2},
+]
+
+FRONTIER_DEMOS: List[Dict[str, str]] = [
+    {"id": "deoxys", "title": "Deoxys-BC-256 单密钥 vs RTK", "tag": "TWEAKEY", "desc": "CP-SAT 求解单密钥与相关调柄密钥 4 轮最小活跃 S 盒对比"},
+    {"id": "poly1305", "title": "Poly1305 一次性密钥重用伪造", "tag": "AEAD / MAC", "desc": "GF(2^130-5) 代数求根恢复密钥 r 并构造可验证伪造标签"},
+    {"id": "poseidon2", "title": "Poseidon2 零知识 CICO 代数分析", "tag": "ZK / AO", "desc": "GF(p) 插值求根验证 CICO 实例与线性层 MDS/Cauchy 性质"},
+    {"id": "qarma64", "title": "QARMA-64 反射调柄密码核验", "tag": "Tweakable", "desc": "Avanzi ToSC 2017 r=5/6/7 官方向量与反射结构解密对称性校验"},
+    {"id": "serpent", "title": "Serpent 全 8 套 S 盒 sboxU 审计", "tag": "AES 决赛", "desc": "完整计算 Serpent S0–S7 的 DU/NL/分支数/回旋镖均匀度与最优性"},
+    {"id": "lowmc", "title": "LowMC-128 立方零和平衡性", "tag": "FHE / MPC", "desc": "LU-GF(2) 满秩随机矩阵生成 + 2 轮 5-bit 立方 128 位精确平衡验证"},
+    {"id": "blake3", "title": "BLAKE3 压缩函数扩散与雪崩", "tag": "ARX Hash", "desc": "官方测试向量核验 + 逐轮 G 函数差分扩散与雪崩统计"},
+    {"id": "siphash", "title": "SipHash-2-4 ARX 差分传播", "tag": "PRF / MAC", "desc": "RFC/官方向量核验 + SipRound 模加与旋转差分扩散评估"},
+    {"id": "chacha20-poly1305", "title": "ChaCha20-Poly1305 AEAD 重放伪造", "tag": "RFC 8439", "desc": "RFC 8439 §2.8.2 验签 + Nonce 重用密钥流/r/s 恢复与完整 AEAD 伪造"},
+    {"id": "aria", "title": "ARIA 对合扩散与分支数精确验证", "tag": "RFC 5794", "desc": "ARIA-128/192/256 全向量核验 + 16×16 矩阵精确分支数 BN=8 与 S1/S2 DU=4"},
+    {"id": "blake2s", "title": "BLAKE2s 压缩函数差分扩散", "tag": "RFC 7693", "desc": "RFC 7693 向量与 hashlib 对齐 + 缩减轮 G 函数雪崩扩散分析"},
+    {"id": "chaskey", "title": "Chaskey-12 ARX 差分-线性偏差", "tag": "ISO 29192-6", "desc": "ISO/IEC 29192-6 向量核验 + 缩减轮 ARX 置换差分-线性相关性实测"},
+    {"id": "blind_bench", "title": "5 项隐藏真值盲测发现基准", "tag": "Blind Bench", "desc": "CryptanalysisBench 风格隔离盲测：自动发现 5 项隐藏密码学性质"},
+]
+
+
+def _sbox_registry() -> Dict[str, Dict[str, Any]]:
+    from .ciphers import gift, led, midori, present, prince, rectangle, serpent, skinny
+
+    reg: Dict[str, Dict[str, Any]] = {
+        "present": {"label": "PRESENT (4-bit)", "table": list(present.SBOX)},
+        "gift": {"label": "GIFT (4-bit)", "table": list(gift.SBOX)},
+        "skinny": {"label": "SKINNY (4-bit)", "table": list(skinny.SBOX4)},
+        "midori": {"label": "MIDORI Sb0 (4-bit)", "table": list(midori.SBOX)},
+        "prince": {"label": "PRINCE (4-bit)", "table": list(prince.SBOX)},
+        "rectangle": {"label": "RECTANGLE (4-bit)", "table": list(rectangle.SBOX)},
+        "led": {"label": "LED (4-bit)", "table": list(led.SBOX)},
+    }
+    for i, sb in enumerate(serpent.SBOXES):
+        reg[f"serpent_s{i}"] = {"label": f"Serpent S{i} (4-bit)", "table": list(sb)}
+    return reg
+
+
+def run_cli_command(command_line: str, *, timeout: float = 60.0) -> Dict[str, Any]:
+    """Safely execute a ``symagent`` CLI command inside the Web console."""
+    t0 = time.time()
+    raw = (command_line or "").strip()
+    if not raw:
+        return {
+            "ok": False,
+            "command": "",
+            "argv": [],
+            "exit_code": 2,
+            "stdout": "",
+            "stderr": "请输入一条 symagent 命令（例如：quickstart、doctor、ask --mode local \"分析 SPECK32\" 或 --help）。",
+            "elapsed_seconds": 0.0,
+        }
+
+    # Normalize full-width Chinese smart quotes so copy-pasted commands always parse cleanly
+    normalized = (
+        raw.replace("“", '"')
+        .replace("”", '"')
+        .replace("‘", "'")
+        .replace("’", "'")
+    )
+    try:
+        tokens = shlex.split(normalized, posix=True)
+    except ValueError as exc:
+        return {
+            "ok": False,
+            "command": raw,
+            "argv": [],
+            "exit_code": 2,
+            "stdout": "",
+            "stderr": f"命令引号解析失败：{exc}",
+            "elapsed_seconds": round(time.time() - t0, 4),
+        }
+
+    if tokens and tokens[0].lower() in ("symagent", "symagent.exe"):
+        tokens = tokens[1:]
+
+    if not tokens or tokens == ["help"]:
+        tokens = ["--help"]
+
+    subcmd = tokens[0].lower()
+    if subcmd in _BLOCKED_SUBCOMMANDS:
+        return {
+            "ok": False,
+            "command": raw,
+            "argv": tokens,
+            "exit_code": 2,
+            "stdout": "",
+            "stderr": f"子命令 `{subcmd}` 为常驻服务进程，无需在网页终端内重复启动（当前 Web 工作台已运行）。",
+            "elapsed_seconds": round(time.time() - t0, 4),
+        }
+
+    if subcmd == "ask" and not any(not t.startswith("-") for t in tokens[1:]):
+        return {
+            "ok": False,
+            "command": raw,
+            "argv": tokens,
+            "exit_code": 2,
+            "stdout": "",
+            "stderr": '网页终端不支持交互式等待 stdin；请直接附带问题，例如：ask --mode local "对比 PRESENT 和 GIFT 的 S 盒"',
+            "elapsed_seconds": round(time.time() - t0, 4),
+        }
+
+    env = dict(os.environ)
+    env["PYTHONIOENCODING"] = "utf-8"
+    env["PYTHONUTF8"] = "1"
+    # Ensure src/ is importable even if launched outside editable cwd
+    src_dir = str(ROOT / "src")
+    env["PYTHONPATH"] = src_dir + (os.pathsep + env["PYTHONPATH"] if env.get("PYTHONPATH") else "")
+
+    cmd = [sys.executable, "-m", "symagent", *tokens]
+    try:
+        proc = subprocess.run(
+            cmd,
+            cwd=str(ROOT),
+            stdin=subprocess.DEVNULL,
+            capture_output=True,
+            text=True,
+            encoding="utf-8",
+            errors="replace",
+            timeout=float(timeout),
+            env=env,
+            shell=False,
+        )
+        return {
+            "ok": proc.returncode == 0,
+            "command": raw,
+            "argv": tokens,
+            "exit_code": int(proc.returncode),
+            "stdout": (proc.stdout or "")[:80000],
+            "stderr": (proc.stderr or "")[:20000],
+            "elapsed_seconds": round(time.time() - t0, 4),
+        }
+    except subprocess.TimeoutExpired as exc:
+        out_s = exc.stdout if isinstance(exc.stdout, str) else ""
+        err_s = exc.stderr if isinstance(exc.stderr, str) else ""
+        return {
+            "ok": False,
+            "command": raw,
+            "argv": tokens,
+            "exit_code": 124,
+            "stdout": out_s[:40000],
+            "stderr": (err_s + f"\n命令执行超过 {timeout:.0f}s 超时上限。").strip(),
+            "elapsed_seconds": round(time.time() - t0, 4),
+        }
+
+
+def get_workbench_catalog(conn: sqlite3.Connection) -> Dict[str, Any]:
+    """Return structured metadata powering all visual dropdowns and cards."""
+    ciphers_raw = kb.list_ciphers(conn)
+    impl_set = set(supported_ciphers())
+    ciphers: List[Dict[str, Any]] = []
+    for c in ciphers_raw:
+        ciphers.append({
+            "slug": c["slug"],
+            "name": c["name"],
+            "family": c.get("family") or "other",
+            "block_bits": c.get("block_bits"),
+            "key_bits": c.get("key_bits"),
+            "rounds": c.get("rounds"),
+            "implemented": c["slug"] in impl_set,
+        })
+
+    sboxes = [
+        {"id": k, "label": v["label"]}
+        for k, v in _sbox_registry().items()
+    ]
+    repros = paper_repro_suite.list_reproductions()
+    return {
+        "ciphers": ciphers,
+        "dag_presets": DAG_PRESETS,
+        "evolve_targets": EVOLVE_TARGETS,
+        "sboxes": sboxes,
+        "frontier_demos": FRONTIER_DEMOS,
+        "repro_papers": repros,
+        "quick_commands": QUICK_CONSOLE_COMMANDS,
+    }
+
+
+def run_workbench_action(
+    conn: sqlite3.Connection,
+    action: str,
+    params: Optional[Dict[str, Any]] = None,
+) -> Dict[str, Any]:
+    """Execute one visual workbench operation and return rich UI-ready JSON."""
+    t0 = time.time()
+    act = str(action or "").strip().lower()
+    p = params or {}
+
+    if act == "verify_cipher":
+        slug = str(p.get("cipher") or "present").strip().lower()
+        record = kb.get_cipher(conn, slug)
+        if not record:
+            return {"ok": False, "action": act, "error": f"未找到算法档案：{slug}"}
+        vec_res = health.verify_vectors(conn)
+        items = [it for it in vec_res.get("items", []) if it.get("cipher") == slug]
+        passed = sum(1 for it in items if it.get("status") == "pass")
+        return {
+            "ok": bool(items) and passed == len(items),
+            "action": act,
+            "title": f"{record['name']} 官方测试向量实时校验 (KAT)",
+            "summary": f"算法 {record['name']}（家族 `{record.get('family')}`，结构 {record.get('structure') or '-'}）共校验 {len(items)} 组官方测试向量，通过 {passed}/{len(items)}。",
+            "metrics": [
+                {"label": "算法", "value": record["name"]},
+                {"label": "家族", "value": str(record.get("family") or "-")},
+                {"label": "轮数", "value": str(record.get("rounds") or "-")},
+                {"label": "KAT 通过", "value": f"{passed}/{len(items)}"},
+            ],
+            "data": {"cipher": record["slug"], "vectors": items, "total": len(items), "passed": passed},
+            "elapsed_seconds": round(time.time() - t0, 4),
+        }
+
+    if act == "cipher_dag":
+        from .analysis import cipher_ir
+
+        preset = str(p.get("preset") or "speck32").strip().lower()
+        rounds = max(1, min(int(p.get("rounds") or 3), 6))
+        res = cipher_ir.analyze_preset_dag(
+            preset, rounds=rounds, run_differential=True, run_linear=True, run_autoguess=True, run_stats=True
+        )
+        diff = res.get("differential") or {}
+        lin = res.get("linear") or {}
+        st = res.get("statistical_tests") or {}
+        return {
+            "ok": bool(res.get("verified", True)),
+            "action": act,
+            "title": f"CLAASP CipherDAG 全景分析：{preset.upper()} ({rounds} 轮)",
+            "summary": (
+                f"差分最优概率 2^({diff.get('probability_log2')})，"
+                f"线性最优相关 2^({lin.get('correlation_log2')})，"
+                f"雪崩平均翻转率={st.get('avalanche_mean')}，完备性={st.get('completeness')}，SAC 最大偏差={st.get('sac_max_deviation')}。"
+            ),
+            "metrics": [
+                {"label": "DAG 预设", "value": preset.upper()},
+                {"label": "轮数", "value": str(rounds)},
+                {"label": "最优差分概率", "value": f"2^({diff.get('probability_log2', '-')})"},
+                {"label": "最优线性相关", "value": f"2^({lin.get('correlation_log2', '-')})"},
+                {"label": "雪崩翻转率", "value": str(st.get("avalanche_mean", "-"))},
+            ],
+            "data": res,
+            "elapsed_seconds": round(time.time() - t0, 4),
+        }
+
+    if act == "export_model":
+        from .analysis import model_exporter
+
+        preset = str(p.get("preset") or "speck32").strip().lower()
+        rounds = max(1, min(int(p.get("rounds") or 2), 4))
+        res = model_exporter.export_all_formats(
+            preset, rounds=rounds, verify_live=True, include_content=True
+        )
+        ext_map = {"dimacs_cnf": "cnf", "smt_lib2": "smt2", "cplex_lp": "lp", "minizinc": "mzn"}
+        downloads: List[Dict[str, Any]] = []
+        exports_clean: Dict[str, Any] = {}
+        for k, v in (res.get("exports") or {}).items():
+            vc = dict(v)
+            content = str(vc.pop("content", ""))
+            ext = ext_map.get(k, "txt")
+            downloads.append({
+                "key": k,
+                "filename": f"{preset}_{rounds}r.{ext}",
+                "verified": bool(vc.get("verified")),
+                "lines": content.count("\n") + 1 if content else 0,
+                "preview": content[:2500],
+                "content": content,
+            })
+            exports_clean[k] = vc
+        return {
+            "ok": bool(res.get("verified")),
+            "action": act,
+            "title": f"形式化模型 4 格式编译与交叉验证：{preset.upper()} ({rounds} 轮)",
+            "summary": f"已编译 DIMACS CNF（PySAT 实时求解）、SMT-LIB2（Z3 实时求解）、CPLEX LP 与 MiniZinc 模型，全部交叉验证通过={res.get('verified')}。",
+            "metrics": [
+                {"label": "目标算法", "value": preset.upper()},
+                {"label": "轮数", "value": str(rounds)},
+                {"label": "导出格式", "value": "CNF / SMT2 / LP / MZN"},
+                {"label": "交叉验证", "value": "✅ 通过" if res.get("verified") else "⚠️ 异常"},
+            ],
+            "data": {**res, "exports": exports_clean},
+            "download_files": downloads,
+            "elapsed_seconds": round(time.time() - t0, 4),
+        }
+
+    if act == "evolve_dl":
+        from .analysis import evolve_distinguisher
+
+        cipher = str(p.get("cipher") or "speck32").strip().lower()
+        rounds = max(1, min(int(p.get("rounds") or 3), 6))
+        pop = max(6, min(int(p.get("population") or 12), 24))
+        gens = max(2, min(int(p.get("generations") or 4), 10))
+        res = evolve_distinguisher.evolve_differential_linear(
+            cipher, rounds=rounds, population_size=pop, generations=gens,
+            eval_samples=256, heldout_samples=2048, seed=int(p.get("seed") or 42),
+        )
+        return {
+            "ok": bool(res.get("verified")),
+            "action": act,
+            "title": f"AlphaEvolve 进化差分-线性区分器：{cipher.upper()} ({rounds} 轮)",
+            "summary": (
+                f"发现最优输入差分 {res.get('best_input_diff_hex')} → 输出掩码 {res.get('best_output_mask_hex')}，"
+                f"新鲜密钥留出集相关性={res.get('heldout_signed_corr')}（z={res.get('heldout_z_score')}，核验={res.get('verified')}）。"
+            ),
+            "metrics": [
+                {"label": "目标算法", "value": cipher.upper()},
+                {"label": "输入差分", "value": str(res.get("best_input_diff_hex", "-"))},
+                {"label": "输出掩码", "value": str(res.get("best_output_mask_hex", "-"))},
+                {"label": "留出集相关性", "value": str(res.get("heldout_signed_corr", "-"))},
+                {"label": "显著性 z 值", "value": str(res.get("heldout_z_score", "-"))},
+            ],
+            "data": res,
+            "elapsed_seconds": round(time.time() - t0, 4),
+        }
+
+    if act == "sbox_compare":
+        from .analysis import sbox_analyzer
+
+        reg = _sbox_registry()
+        s1_id = str(p.get("sbox_a") or "present").strip().lower()
+        s2_id = str(p.get("sbox_b") or "gift").strip().lower()
+        if s1_id not in reg or s2_id not in reg:
+            return {"ok": False, "action": act, "error": f"不支持的 S 盒：{s1_id} / {s2_id}"}
+        inv_a = sbox_analyzer.sbox_cryptographic_invariants(reg[s1_id]["table"])
+        inv_b = sbox_analyzer.sbox_cryptographic_invariants(reg[s2_id]["table"])
+        eq = sbox_analyzer.check_affine_equivalence(reg[s1_id]["table"], reg[s2_id]["table"])
+        return {
+            "ok": True,
+            "action": act,
+            "title": f"sboxU 深度对比：{reg[s1_id]['label']} vs {reg[s2_id]['label']}",
+            "summary": (
+                f"仿射等价判定：{'✅ 仿射等价' if eq.get('affine_equivalent') else '❌ 不仿射等价'}（{eq.get('reason')}）。"
+                f"A: DU={inv_a['differential_uniformity']}, BU={inv_a['boomerang_uniformity']}, BN_d={inv_a['differential_branch_number']}; "
+                f"B: DU={inv_b['differential_uniformity']}, BU={inv_b['boomerang_uniformity']}, BN_d={inv_b['differential_branch_number']}。"
+            ),
+            "metrics": [
+                {"label": "仿射等价", "value": "等价" if eq.get("affine_equivalent") else "不等价"},
+                {"label": f"{s1_id.upper()} DU / BU", "value": f"{inv_a['differential_uniformity']} / {inv_a['boomerang_uniformity']}"},
+                {"label": f"{s2_id.upper()} DU / BU", "value": f"{inv_b['differential_uniformity']} / {inv_b['boomerang_uniformity']}"},
+                {"label": f"{s1_id.upper()} 分支数", "value": f"{inv_a['differential_branch_number']} / {inv_a['linear_branch_number']}"},
+                {"label": f"{s2_id.upper()} 分支数", "value": f"{inv_b['differential_branch_number']} / {inv_b['linear_branch_number']}"},
+            ],
+            "data": {
+                "sbox_a": {"id": s1_id, "label": reg[s1_id]["label"], **inv_a},
+                "sbox_b": {"id": s2_id, "label": reg[s2_id]["label"], **inv_b},
+                "equivalence": eq,
+            },
+            "elapsed_seconds": round(time.time() - t0, 4),
+        }
+
+    if act == "trail_realizability":
+        from .analysis import blind_bench
+
+        cipher = str(p.get("cipher") or "present").strip().lower()
+        rounds = max(1, min(int(p.get("rounds") or 3), 5))
+        res = blind_bench.verify_trail_realizability(cipher, rounds=rounds, keys=8, pairs_per_key=512, seed=42)
+        return {
+            "ok": bool(res.get("verified")),
+            "action": act,
+            "title": f"AutoDiVer 多密钥轨迹可达性验证：{cipher.upper()} ({rounds} 轮)",
+            "summary": f"测试 {res.get('keys_tested')} 个随机主密钥，可达密钥={res.get('realizable_keys')}，观测总命中={res.get('total_hits')}，判定={res.get('verdict')}。",
+            "metrics": [
+                {"label": "算法", "value": cipher.upper()},
+                {"label": "轮数", "value": str(rounds)},
+                {"label": "测试密钥", "value": str(res.get("keys_tested", "-"))},
+                {"label": "可达密钥", "value": str(res.get("realizable_keys", "-"))},
+                {"label": "核验结论", "value": str(res.get("verdict", "-"))},
+            ],
+            "data": res,
+            "elapsed_seconds": round(time.time() - t0, 4),
+        }
+
+    if act == "repro_paper":
+        slug = str(p.get("paper") or "").strip()
+        if not slug:
+            return {"ok": False, "action": act, "error": "请选择一篇要运行的复现论文"}
+        res = paper_repro_suite.run_reproduction(slug)
+        return {
+            "ok": bool(res.get("verified")),
+            "action": act,
+            "title": f"论文复现实时执行：{res.get('paper_slug')}",
+            "summary": f"技能 `{res.get('skill_name')}` 复现完成（verified={res.get('verified')}，耗时 {res.get('elapsed_seconds')}s）。科学边界：{res.get('scope_boundary')}",
+            "metrics": [
+                {"label": "论文", "value": str(res.get("paper_slug", slug))},
+                {"label": "分类", "value": str(res.get("category", "-"))},
+                {"label": "独立复核", "value": "✅ 通过" if res.get("verified") else "⚠️ 未通过"},
+                {"label": "耗时", "value": f"{res.get('elapsed_seconds', '-')}s"},
+            ],
+            "data": res,
+            "elapsed_seconds": round(time.time() - t0, 4),
+        }
+
+    if act == "frontier_demo":
+        from .analysis import blind_bench, frontier_ciphers as fc
+
+        demo_id = str(p.get("demo") or "deoxys").strip().lower()
+        if demo_id == "blind_bench":
+            res = blind_bench.run_blind_discovery_benchmark(timeout=20.0, seed=2026)
+            return {
+                "ok": bool(res.get("all_passed")),
+                "action": act,
+                "title": "CryptanalysisBench 5 项隐藏真值盲测发现基准",
+                "summary": f"自动发现并通过 {res.get('passed')}/{res.get('total')} 项盲测挑战（通过率 {res.get('pass_rate')*100:.1f}%）。",
+                "metrics": [
+                    {"label": "通过挑战", "value": f"{res.get('passed')}/{res.get('total')}"},
+                    {"label": "通过率", "value": f"{res.get('pass_rate', 0)*100:.1f}%"},
+                    {"label": "状态", "value": "✅ 全通" if res.get("all_passed") else "⚠️ 部分通过"},
+                ],
+                "data": res,
+                "elapsed_seconds": round(time.time() - t0, 4),
+            }
+
+        dispatch = {
+            "deoxys": ("Deoxys-BC-256 4 轮 SK vs RTK 活跃 S 盒", lambda: fc.analyze_deoxys_active(rounds=4, related_tweakey=True, tweakey_words=2)),
+            "poly1305": ("Poly1305 一次性密钥重用伪造攻击", lambda: fc.analyze_poly1305_nonce_reuse()),
+            "poseidon2": ("Poseidon2 零知识 CICO 代数分析", lambda: fc.analyze_poseidon2_cico(rounds_full=2, rounds_partial=1)),
+            "qarma64": ("QARMA-64 反射调柄密码审计", lambda: fc.analyze_qarma64_audit(rounds=5)),
+            "serpent": ("Serpent 8 套 S 盒 sboxU 深度审计", lambda: fc.analyze_serpent_sboxes(rounds=4)),
+            "lowmc": ("LowMC-128 2 轮 5-bit 立方平衡性", lambda: fc.analyze_lowmc_algebraic(rounds=2)),
+            "blake3": ("BLAKE3 压缩函数扩散分析", lambda: fc.analyze_blake3_diff(rounds=2)),
+            "siphash": ("SipHash-2-4 ARX 差分分析", lambda: fc.analyze_siphash_diff(rounds=2)),
+            "chacha20-poly1305": ("ChaCha20-Poly1305 AEAD Nonce 重用攻破与伪造", lambda: fc.analyze_chacha20_poly1305_nonce_reuse()),
+            "aria": ("ARIA 对合扩散分支数 BN=8 与 S 盒审计", lambda: fc.analyze_aria_involutional(rounds=4)),
+            "blake2s": ("BLAKE2s 压缩函数差分扩散分析", lambda: fc.analyze_blake2s_diff(rounds=2)),
+            "chaskey": ("Chaskey-12 ARX 差分-线性实测分析", lambda: fc.analyze_chaskey_dl(rounds=3)),
+        }
+        if demo_id not in dispatch:
+            return {"ok": False, "action": act, "error": f"未知演示项：{demo_id}"}
+        title, fn = dispatch[demo_id]
+        res = fn()
+        return {
+            "ok": bool(res.get("verified", True)),
+            "action": act,
+            "title": title,
+            "summary": f"{title} 实时执行并独立核验完成（verified={res.get('verified', True)}）。",
+            "metrics": [
+                {"label": "演示项", "value": demo_id.upper()},
+                {"label": "独立核验", "value": "✅ 通过" if res.get("verified", True) else "⚠️ 异常"},
+            ],
+            "data": res,
+            "elapsed_seconds": round(time.time() - t0, 4),
+        }
+
+    if act == "semantic_search":
+        q = str(p.get("query") or "").strip()
+        kind = str(p.get("kind") or "").strip() or None
+        limit = max(1, min(int(p.get("limit") or 12), 40))
+        res = semantic_search.hybrid_search(conn, q, limit=limit, kind=kind)
+        hits = res.get("results") or []
+        return {
+            "ok": True,
+            "action": act,
+            "title": f"跨语种混合语义检索：{q}",
+            "summary": f"自动扩展概念 {res.get('expanded_concepts') or []}，命中 {len(hits)} 条高相关结果。",
+            "metrics": [
+                {"label": "命中条目", "value": str(len(hits))},
+                {"label": "扩展概念", "value": str(len(res.get("expanded_concepts") or []))},
+            ],
+            "data": res,
+            "elapsed_seconds": round(time.time() - t0, 4),
+        }
+
+    return {"ok": False, "action": act, "error": f"未知可视化操作：{act}"}

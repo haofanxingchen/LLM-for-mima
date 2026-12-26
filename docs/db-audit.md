@@ -1,7 +1,7 @@
 # SymAgent 数据库审计
 
-- 数据库：`D:\毕设相关\symagent-github\data\symagent.sqlite3`
-- 大小：12.91 MiB（WAL 0.0 KiB）
+- 数据库：`D:\毕设相关\symagent\data\symagent.sqlite3`
+- 大小：25.48 MiB（WAL 0.0 KiB）
 - integrity：`ok`
 - 外键错误：0
 - journal：`wal`
@@ -10,33 +10,34 @@
 
 | 表 | 记录数 |
 | --- | ---: |
-| `ciphers` | 43 |
-| `standards` | 45 |
-| `papers` | 352 |
-| `attacks` | 216 |
-| `code_templates` | 56 |
-| `method_cards` | 26 |
-| `experiments` | 180 |
-| `runs` | 444 |
-| `results` | 676 |
-| `events` | 1157 |
-| `plans` | 10 |
-| `evidence` | 218 |
-| `llm_usage` | 0 |
-| `research_memory` | 165 |
+| `ciphers` | 51 |
+| `standards` | 56 |
+| `papers` | 421 |
+| `attacks` | 196 |
+| `code_templates` | 60 |
+| `method_cards` | 37 |
+| `skills` | 219 |
+| `experiments` | 127 |
+| `runs` | 249 |
+| `results` | 484 |
+| `events` | 689 |
+| `plans` | 16 |
+| `evidence` | 145 |
+| `llm_usage` | 34 |
+| `research_memory` | 130 |
 | `game_sessions` | 0 |
-| `agent_sessions` | 0 |
+| `agent_sessions` | 3 |
 | `tasks` | 122 |
-| `test_vectors` | 123 |
+| `test_vectors` | 138 |
 
 ## 健康检查
 
-- FTS：860 / 860（ok）
+- FTS：1162 / 1162（ok）
 - 索引：25 / 25
 - 论文别名：11 / 11 已解析
 - 论文标题重复组：0
 - 论文 URL 重复组：0
-- 攻击结果重叠组：9
+- 攻击结果重叠组：6
 - 完全重复攻击组：0
 - 陈旧 running 实验：0
 - 未签名证据：0
@@ -45,4 +46,5 @@
 
 | 级别 | 代码 | 说明 |
 | --- | --- | --- |
-| info | `attack_overlap` | 9 attack groups share cipher/type/rounds but are not exact duplicates; review models/sources |
+| info | `attack_overlap` | 6 attack groups share cipher/type/rounds but are not exact duplicates; review models/sources |
+| info | `missing_report` | 3 experiments have no report path |

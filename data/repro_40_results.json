@@ -1,0 +1,989 @@
+{
+  "curated-2026-cnf-smt-differential-encodings": {
+    "paper_slug": "curated-2026-cnf-smt-differential-encodings",
+    "skill_name": "paper-2026-cnf-smt-diff-encodings",
+    "category": "1.1-A",
+    "ciphers": [
+      "present",
+      "gift",
+      "skinny"
+    ],
+    "scope_boundary": "在 4-bit S 盒（PRESENT/GIFT/SKINNY）上精确最小化并 256 点验证 DDT 的 CNF 与 MILP 约束，并交叉核验 PRESENT 4 轮 CP-SAT 差分最优权值；不含完整 31 轮 SAT 基准。",
+    "metrics": {
+      "encodings": {
+        "present": {
+          "cnf_clauses": 42,
+          "milp_inequalities": 42,
+          "allowed_transitions": 97,
+          "forbidden_transitions": 159,
+          "compression_ratio": 3.79,
+          "exact_verified": true
+        },
+        "gift": {
+          "cnf_clauses": 36,
+          "milp_inequalities": 36,
+          "allowed_transitions": 99,
+          "forbidden_transitions": 157,
+          "compression_ratio": 4.36,
+          "exact_verified": true
+        },
+        "skinny4": {
+          "cnf_clauses": 32,
+          "milp_inequalities": 32,
+          "allowed_transitions": 97,
+          "forbidden_transitions": 159,
+          "compression_ratio": 4.97,
+          "exact_verified": true
+        }
+      },
+      "present_4r_cpsat_log2": -12.0,
+      "present_4r_verified": true,
+      "verified": true
+    },
+    "verified": true,
+    "elapsed_seconds": 2.267
+  },
+  "eprint-2026-3079": {
+    "paper_slug": "eprint-2026-3079",
+    "skill_name": "paper-eprint-2026-3079-thermo-clustering",
+    "category": "1.1-A",
+    "ciphers": [
+      "present"
+    ],
+    "scope_boundary": "在 PRESENT 4–5 轮上实测同权值多路径枚举与配分函数自由能（聚类增益）；不含 16+ 轮完整热力学全局采样。",
+    "metrics": {
+      "present_4r": {
+        "trails_enumerated": 3,
+        "best_trail_log2": -12.0,
+        "hull_log2": -11.66015,
+        "clustering_gap_log2": 0.33985
+      },
+      "present_5r": {
+        "trails_enumerated": 12,
+        "best_trail_log2": -20.0,
+        "hull_log2": -19.07058,
+        "clustering_gap_log2": 0.92942
+      },
+      "verified": true
+    },
+    "verified": true,
+    "elapsed_seconds": 13.579
+  },
+  "doi-10-1007-978-981-95-5018-0-9": {
+    "paper_slug": "doi-10-1007-978-981-95-5018-0-9",
+    "skill_name": "paper-2025-craft-state-test-diff",
+    "category": "1.1-A",
+    "ciphers": [
+      "craft"
+    ],
+    "scope_boundary": "复现 CRAFT 6/8 轮精确 CP-SAT 差分特征与 10 轮外层密钥恢复复杂度模型；不含论文 26 轮完整 tweakey State-Test 攻击。",
+    "metrics": {
+      "craft_6r_log2": -28.0,
+      "craft_6r_active_sboxes": 14,
+      "craft_8r_log2": -52.0,
+      "craft_8r_active_sboxes": 26,
+      "kr_10r_data_log2": 53.0,
+      "kr_10r_time_log2": 61.0,
+      "kr_10r_gain_bits": 67.0,
+      "verified": true
+    },
+    "verified": true,
+    "elapsed_seconds": 11.196
+  },
+  "eprint-2025-1552-minimalist-impossible-diff": {
+    "paper_slug": "eprint-2025-1552-minimalist-impossible-diff",
+    "skill_name": "paper-eprint-2025-1552-minimalist-id",
+    "category": "1.1-A",
+    "ciphers": [
+      "skinny",
+      "midori"
+    ],
+    "scope_boundary": "用精简 CP-SAT 可行性模型证明 SKINNY-64 5 轮与 MIDORI-64 4 轮单比特不可能差分；不含更长轮数密钥桥接矛盾。",
+    "metrics": {
+      "skinny_5r": {
+        "impossible": true,
+        "checked_pairs": 1,
+        "input_diff": "0002000000000000",
+        "output_diff": "0020000000000000"
+      },
+      "midori_4r": {
+        "impossible": true,
+        "checked_pairs": 1,
+        "input_diff": "0002000000000000",
+        "output_diff": "0020000000000000"
+      },
+      "verified": true
+    },
+    "verified": true,
+    "elapsed_seconds": 1.537
+  },
+  "eprint-2025-096-autodiver": {
+    "paper_slug": "eprint-2025-096-autodiver",
+    "skill_name": "paper-eprint-2025-096-autodiver",
+    "category": "1.1-A",
+    "ciphers": [
+      "present",
+      "rectangle"
+    ],
+    "scope_boundary": "对 PRESENT/RECTANGLE 3 轮精确差分特征做 fresh-key 4096 对经验验证；不含多轮 SAT 密钥条件自动学习。",
+    "metrics": {
+      "present_3r_trail_log2": -8.0,
+      "present_3r_input_diff": "000b000000000000",
+      "present_3r_output_diff": "8008000880088008",
+      "present_3r_empirical_hits": 13,
+      "present_3r_empirical_samples": 4096,
+      "present_3r_empirical_log2": -8.3,
+      "rectangle_3r_trail_log2": -7.0,
+      "rectangle_3r_verified": true,
+      "verified": true
+    },
+    "verified": true,
+    "elapsed_seconds": 3.184
+  },
+  "eprint-2026-328": {
+    "paper_slug": "eprint-2026-328",
+    "skill_name": "paper-eprint-2026-328-neuralcpa",
+    "category": "1.1-A",
+    "ciphers": [
+      "present",
+      "speck"
+    ],
+    "scope_boundary": "在 PRESENT 3 轮与 SPECK32/64 4 轮上用严格 fresh-key 训练/测试隔离的轻量 ML 特征分类器验证 CPA 区分优势与高轮阴性对照；非 GPU ResNet 深度网络。",
+    "metrics": {
+      "present_3r_test_acc": 0.986,
+      "present_3r_test_z": 30.737,
+      "present_7r_control_acc": 0.5133,
+      "speck32_4r_test_acc": 0.86,
+      "speck32_4r_test_z": 22.768,
+      "speck32_8r_control_acc": 0.5067,
+      "verified": true
+    },
+    "verified": true,
+    "elapsed_seconds": 0.674
+  },
+  "doi-10-1007-978-3-030-45721-1-9": {
+    "paper_slug": "doi-10-1007-978-3-030-45721-1-9",
+    "skill_name": "paper-2020-present28-linear-kr",
+    "category": "1.1-B",
+    "ciphers": [
+      "present"
+    ],
+    "scope_boundary": "复现 PRESENT 5 轮线性特征、同权值线性壳聚类与 7 轮线性密钥恢复复杂度核算；不含 28 轮 FFT 全密钥恢复。",
+    "metrics": {
+      "present_5r_single_corr_log2": -8.0,
+      "present_5r_hull_trails": 12,
+      "present_5r_hull_corr_log2": -8.0,
+      "kr_7r_data_log2": 17.0,
+      "kr_7r_time_log2": 33.0,
+      "kr_7r_gain_bits": 47.0,
+      "verified": true
+    },
+    "verified": true,
+    "elapsed_seconds": 19.636
+  },
+  "chen2018linearhull": {
+    "paper_slug": "chen2018linearhull",
+    "skill_name": "paper-chen2018-simon-linear-hull",
+    "category": "1.1-B",
+    "ciphers": [
+      "simon"
+    ],
+    "scope_boundary": "复现 SIMON32/64 6 轮与 8 轮 CP-SAT 活跃 AND 线性特征及独立核验；不含 21 轮动态密钥猜测壳求和。",
+    "metrics": {
+      "simon32_6r_corr_log2": -6.0,
+      "simon32_6r_verified": true,
+      "simon32_8r_corr_log2": -9.0,
+      "simon32_8r_verified": true,
+      "verified": true
+    },
+    "verified": true,
+    "elapsed_seconds": 0.579
+  },
+  "eprint-2020-1046": {
+    "paper_slug": "eprint-2020-1046",
+    "skill_name": "paper-eprint-2020-1046-zuc256-linear",
+    "category": "1.1-B",
+    "ciphers": [
+      "zuc"
+    ],
+    "scope_boundary": "精确计算 ZUC 8-bit S 盒 S0/S1 的 Walsh/LAT/非线性度，并验证 ZUC BitTrail 差分路径；不含 ZUC-256 全周期线性掩码区分器。",
+    "metrics": {
+      "zuc_s0_du": 8,
+      "zuc_s0_nl": 96,
+      "zuc_s0_lat_max": 32,
+      "zuc_s0_degree": 5,
+      "zuc_s1_du": 4,
+      "zuc_s1_nl": 112,
+      "zuc_s1_lat_max": 16,
+      "zuc_s1_degree": 7,
+      "zuc_trail_active_bits": 5,
+      "zuc_trail_verified": true,
+      "verified": true
+    },
+    "verified": true,
+    "elapsed_seconds": 5.139
+  },
+  "doi-10-46586-tosc-v2026-i1-318-344": {
+    "paper_slug": "doi-10-46586-tosc-v2026-i1-318-344",
+    "skill_name": "paper-tosc2026-walsh-puncturing",
+    "category": "1.1-B",
+    "ciphers": [
+      "gift",
+      "present"
+    ],
+    "scope_boundary": "精确统计 GIFT/PRESENT 4-bit S 盒 Walsh 谱零项（puncturing 候选）并验证 4 轮线性特征；不含自动子密钥剪枝密钥恢复全流程。",
+    "metrics": {
+      "gift_lat_zero_entries": 93,
+      "gift_nl": 4.0,
+      "present_lat_zero_entries": 93,
+      "present_nl": 4.0,
+      "gift_4r_linear_corr_log2": -5.0,
+      "present_4r_linear_corr_log2": -6.0,
+      "verified": true
+    },
+    "verified": true,
+    "elapsed_seconds": 7.519
+  },
+  "sabaly2026dl": {
+    "paper_slug": "sabaly2026dl",
+    "skill_name": "paper-sabaly2026-present-dl",
+    "category": "1.1-C",
+    "ciphers": [
+      "present"
+    ],
+    "scope_boundary": "用单模型联合 CP-SAT 1-round DLCT 求解 PRESENT 5 轮（2+1+2）最优差分-线性区分器；不含 SERPENT 或高轮数实验相关性采样。",
+    "metrics": {
+      "total_rounds": 5,
+      "diff_log2": -4.0,
+      "lin_corr_log2": -2.0,
+      "dl_corr_log2": -6.0,
+      "data_log2": 12.0,
+      "input_diff": "00b0000000000000",
+      "output_mask": "0001000100000001",
+      "verified": true
+    },
+    "verified": true,
+    "elapsed_seconds": 3.223
+  },
+  "curated-2025-gift-dl-improved": {
+    "paper_slug": "curated-2025-gift-dl-improved",
+    "skill_name": "paper-2025-gift-dl-improved",
+    "category": "1.1-C",
+    "ciphers": [
+      "gift"
+    ],
+    "scope_boundary": "用联合 CP-SAT 1-round DLCT 求解 GIFT-64 5 轮（2+1+2）差分-线性区分器；不含 10+ 轮 GIFT-COFB/HyENA 完整模式攻击。",
+    "metrics": {
+      "total_rounds": 5,
+      "diff_log2": -3.415037,
+      "lin_corr_log2": -2.0,
+      "dl_corr_log2": -5.415037,
+      "data_log2": 10.830075,
+      "input_diff": "0000000e00000000",
+      "output_mask": "0001000800040002",
+      "verified": true
+    },
+    "verified": true,
+    "elapsed_seconds": 2.926
+  },
+  "eprint-2025-206": {
+    "paper_slug": "eprint-2025-206",
+    "skill_name": "paper-eprint-2025-206-chacha-dl",
+    "category": "1.1-C",
+    "ciphers": [
+      "chacha20"
+    ],
+    "scope_boundary": "验证纯 Python ChaCha20 20 轮与 PyCryptodome 对齐、QR 差分轨迹及 3 轮经验 DL 相关性；不含 7 轮完整 ChaCha 攻击。",
+    "metrics": {
+      "chacha20_20r_pycryptodome_aligned": true,
+      "qr_trail_log2": -4.0,
+      "qr_trail_verified": true,
+      "chacha_3r_dl_best_word": 3,
+      "chacha_3r_dl_best_bit": 29,
+      "chacha_3r_dl_discovery_corr": 0.1172,
+      "chacha_3r_dl_heldout_corr": 0.1108,
+      "chacha_3r_dl_heldout_z_score": 7.09,
+      "verified": true
+    },
+    "verified": true,
+    "elapsed_seconds": 0.384
+  },
+  "eprint-2026-1837": {
+    "paper_slug": "eprint-2026-1837",
+    "skill_name": "paper-eprint-2026-1837-chacha-puncturing",
+    "category": "1.1-C",
+    "ciphers": [
+      "chacha20"
+    ],
+    "scope_boundary": "在 2 轮 ChaCha20 上实测单比特密钥穿孔（Bit Puncturing）下的 PNB 中性概率谱；不含 7 轮多比特组合穿孔优化。",
+    "metrics": {
+      "rounds": 2,
+      "samples": 1024,
+      "base_dl_corr": 0.9395,
+      "key_word_neutrality": {
+        "k0_bit0": 0.9385,
+        "k1_bit0": 0.9746,
+        "k2_bit0": 0.9795,
+        "k3_bit0": 1.0,
+        "k4_bit0": 1.0,
+        "k5_bit0": 0.9883,
+        "k6_bit0": 1.0,
+        "k7_bit0": 1.0
+      },
+      "high_neutrality_bits_ge_075": 8,
+      "verified": true
+    },
+    "verified": true,
+    "elapsed_seconds": 0.267
+  },
+  "eprint-2024-1008-impossible-boomerang": {
+    "paper_slug": "eprint-2024-1008-impossible-boomerang",
+    "skill_name": "paper-eprint-2024-1008-impossible-boomerang",
+    "category": "1.1-D",
+    "ciphers": [
+      "present",
+      "skinny"
+    ],
+    "scope_boundary": "用 CP-SAT 证明 PRESENT 3 轮（1+1 BCT+1）与 SKINNY-64 2 轮（1+1 BCT）不可能回旋镖及可行对照；不含多轮中间依赖 UBCT/LBCT 联合搜索。",
+    "metrics": {
+      "present_3r": {
+        "alpha_hex": "0x0000000000000001",
+        "delta_hex": "0x0000000000000001",
+        "status": "infeasible",
+        "sanity_feasible": {
+          "alpha_hex": "0x0000000000000001",
+          "delta_hex": "0x0000000000000002"
+        }
+      },
+      "skinny_2r": {
+        "alpha_hex": "0x0000000000000001",
+        "delta_hex": "0x0000002000000000",
+        "status": "infeasible",
+        "sanity_feasible": {
+          "alpha_hex": "0x0000000000000001",
+          "delta_hex": "0x0000000000000001"
+        }
+      },
+      "verified": true
+    },
+    "verified": true,
+    "elapsed_seconds": 1.326
+  },
+  "eprint-2023-1419": {
+    "paper_slug": "eprint-2023-1419",
+    "skill_name": "paper-eprint-2023-1419-gift64-rectangle",
+    "category": "1.1-D",
+    "ciphers": [
+      "gift"
+    ],
+    "scope_boundary": "复现 GIFT-64 5 轮联合 CP-SAT 1-round BCT 回旋镖/矩形区分器及 BCT/UBCT/LBCT 不变量；不含 22–24 轮矩形密钥恢复。",
+    "metrics": {
+      "gift_5r_bct_boomerang_log2": -13.66015,
+      "gift_5r_upper_log2": -3.415037,
+      "gift_5r_lower_log2": -3.415037,
+      "gift_5r_data_log2": 15.66015,
+      "gift_sbox_bct_invariants_ok": true,
+      "verified": true
+    },
+    "verified": true,
+    "elapsed_seconds": 2.437
+  },
+  "doi-10-46586-tosc-v2021-i2-140-198": {
+    "paper_slug": "doi-10-46586-tosc-v2021-i2-140-198",
+    "skill_name": "paper-tosc2021-skinny-craft-rectangle",
+    "category": "1.1-D",
+    "ciphers": [
+      "skinny",
+      "craft"
+    ],
+    "scope_boundary": "复现 SKINNY-64 5 轮联合 BCT 区分器与 CRAFT S 盒精确 BCT/UBCT/LBCT/FBCT 谱；不含完整相关密钥矩形攻击。",
+    "metrics": {
+      "skinny_5r_bct_boomerang_log2": -16.0,
+      "skinny_5r_upper_log2": -4.0,
+      "skinny_5r_lower_log2": -4.0,
+      "craft_sbox_du": 4,
+      "craft_sbox_bct_uniformity": 16,
+      "craft_sbox_fbct_uniformity": 8,
+      "craft_bct_invariants_ok": true,
+      "verified": true
+    },
+    "verified": true,
+    "elapsed_seconds": 2.245
+  },
+  "doi-10-46586-tosc-v2023-i3-101-145": {
+    "paper_slug": "doi-10-46586-tosc-v2023-i3-101-145",
+    "skill_name": "paper-tosc2023-feistel-fbct-boomerang",
+    "category": "1.1-D",
+    "ciphers": [
+      "twine",
+      "lblock",
+      "piccolo"
+    ],
+    "scope_boundary": "精确计算 TWINE/LBlock/Piccolo Feistel S 盒的 FBCT 与回旋镖均匀度，并验证 TWINE 6 轮差分特征；不含多轮二次 Feistel 切换表自动化。",
+    "metrics": {
+      "feistel_sboxes": {
+        "twine": {
+          "du": 4,
+          "bct_uniformity": 6,
+          "fbct_uniformity": 4,
+          "algebraic_degree": 3,
+          "invariants_ok": true
+        },
+        "lblock_s0": {
+          "du": 4,
+          "bct_uniformity": 16,
+          "fbct_uniformity": 8,
+          "algebraic_degree": 3,
+          "invariants_ok": true
+        },
+        "piccolo": {
+          "du": 4,
+          "bct_uniformity": 16,
+          "fbct_uniformity": 8,
+          "algebraic_degree": 3,
+          "invariants_ok": true
+        }
+      },
+      "twine_6r_diff_log2": -12.0,
+      "twine_6r_verified": true,
+      "verified": true
+    },
+    "verified": true,
+    "elapsed_seconds": 3.736
+  },
+  "doi-10-1049-iet-ifs-2018-5283": {
+    "paper_slug": "doi-10-1049-iet-ifs-2018-5283",
+    "skill_name": "paper-iet2020-nonperm-division",
+    "category": "1.1-E",
+    "ciphers": [
+      "skinny",
+      "midori"
+    ],
+    "scope_boundary": "使用广义 GF(2) COPY+XOR 比特可分性 CP-SAT 模型证明非比特置换密码 SKINNY-64 与 MIDORI-64 的 2 轮精确平衡比特；不含 6+ 轮大型 MILP。",
+    "metrics": {
+      "skinny_2r_balanced_bits": 64,
+      "skinny_2r_status": "optimal",
+      "midori_2r_balanced_bits": 64,
+      "midori_2r_status": "optimal",
+      "verified": true
+    },
+    "verified": true,
+    "elapsed_seconds": 23.893
+  },
+  "doi-10-46586-tosc-v2022-i2-92-112": {
+    "paper_slug": "doi-10-46586-tosc-v2022-i2-92-112",
+    "skill_name": "paper-tosc2022-warp-monomial-integral",
+    "category": "1.1-E",
+    "ciphers": [
+      "warp"
+    ],
+    "scope_boundary": "提取 WARP 4-bit S 盒完整 ANF 单项式传播关系并验证 WARP 6 轮差分/线性特征；不含 32 轮完整单项式预测积分攻击。",
+    "metrics": {
+      "warp_sbox_monomial_transitions": 76,
+      "warp_sbox_algebraic_degree": 3,
+      "warp_6r_diff_log2": -12.0,
+      "warp_6r_linear_corr_log2": -6.0,
+      "verified": true
+    },
+    "verified": true,
+    "elapsed_seconds": 13.149
+  },
+  "doi-10-1007-978-3-030-10970-7-4": {
+    "paper_slug": "doi-10-1007-978-3-030-10970-7-4",
+    "skill_name": "paper-2019-belt256-integral",
+    "category": "1.1-E",
+    "ciphers": [
+      "belt"
+    ],
+    "scope_boundary": "计算 Bel-T 8-bit S 盒 H 的代数次数/非线性度/DU、验证 1 轮 BitTrail 活跃门与全轮雪崩完备性；不含多轮 Bel-T-256 完整积分区分器。",
+    "metrics": {
+      "belt_sbox_du": 8,
+      "belt_sbox_nl": 102,
+      "belt_sbox_lat_max": 26,
+      "belt_sbox_degree": 7,
+      "belt_1r_active_bits": 17,
+      "belt_avalanche_mean": 0.49802,
+      "belt_completeness": 1.0,
+      "verified": true
+    },
+    "verified": true,
+    "elapsed_seconds": 26.334
+  },
+  "eprint-2025-852": {
+    "paper_slug": "eprint-2025-852",
+    "skill_name": "paper-eprint-2025-852-neural-integral",
+    "category": "1.1-E",
+    "ciphers": [
+      "present"
+    ],
+    "scope_boundary": "在 PRESENT 3 轮上对比 4-bit 经验积分（64 平衡比特）与 fresh-key ML 区分器优势；不含深度学习高阶积分自动发现框架。",
+    "metrics": {
+      "present_3r_integral_balanced_bits": 64,
+      "present_3r_integral_data_log2": 4,
+      "present_3r_ml_test_acc": 0.9975,
+      "present_3r_ml_test_z": 28.143,
+      "verified": true
+    },
+    "verified": true,
+    "elapsed_seconds": 0.392
+  },
+  "eprint-2026-3406": {
+    "paper_slug": "eprint-2026-3406",
+    "skill_name": "paper-eprint-2026-3406-fast-corr-cube",
+    "category": "1.1-F",
+    "ciphers": [
+      "trivium",
+      "grain-128",
+      "grain-128aead"
+    ],
+    "scope_boundary": "在缩减轮 Trivium(140r)、Grain-128(32r) 与 Grain-128AEAD(32r) 上完成 2-cube BLR 线性检验与 fresh-key 超多项式精确恢复；不含 800+ 轮快速相关立方攻击。",
+    "metrics": {
+      "trivium_140r": {
+        "verified": true,
+        "cube": [
+          0,
+          1
+        ],
+        "superpoly": "0",
+        "fresh_key_matches": "8/8"
+      },
+      "grain128_32r": {
+        "verified": true,
+        "cube": [
+          0,
+          1
+        ],
+        "superpoly": "0",
+        "fresh_key_matches": "8/8"
+      },
+      "grain128aead_32r": {
+        "verified": true,
+        "cube": [
+          0,
+          1
+        ],
+        "superpoly": "0",
+        "fresh_key_matches": "8/8"
+      },
+      "verified": true
+    },
+    "verified": true,
+    "elapsed_seconds": 1.405
+  },
+  "eprint-2024-250-anemoi-six-worlds": {
+    "paper_slug": "eprint-2024-250-anemoi-six-worlds",
+    "skill_name": "paper-eprint-2024-250-anemoi-groebner",
+    "category": "1.1-F",
+    "ciphers": [
+      "aes"
+    ],
+    "scope_boundary": "在小素域 F_257 玩具 Hades/Poseidon 置换上实测一元 CICO 插值次数增长并独立核验全部原像根；非大素域 Anemoi 多变量 Gröbner 基（F4/F5）求解。",
+    "metrics": {
+      "f257_rf2_rp1_degree": 27,
+      "f257_rf2_rp1_roots": [
+        36,
+        56,
+        209
+      ],
+      "f257_rf2_rp1_verified": true,
+      "f257_rf2_rp2_degree": 81,
+      "f257_rf2_rp2_roots": [
+        225
+      ],
+      "f257_rf2_rp2_verified": true,
+      "verified": true
+    },
+    "verified": true,
+    "elapsed_seconds": 0.007
+  },
+  "eprint-2025-1830": {
+    "paper_slug": "eprint-2025-1830",
+    "skill_name": "paper-eprint-2025-1830-chacha-salsa-pnb",
+    "category": "1.1-F",
+    "ciphers": [
+      "salsa20",
+      "chacha20"
+    ],
+    "scope_boundary": "验证 Salsa20 20 轮 PyCryptodome 对齐、Salsa20/ChaCha20 QR 差分轨迹与 2 轮 Salsa20 PNB 中性密钥字筛选；不含 8 轮完整 PNB 密钥恢复。",
+    "metrics": {
+      "salsa20_20r_pycryptodome_aligned": true,
+      "salsa20_qr_log2": -3.0,
+      "chacha20_qr_log2": -4.0,
+      "salsa20_2r_neutral_key_words": 8,
+      "verified": true
+    },
+    "verified": true,
+    "elapsed_seconds": 0.346
+  },
+  "eprint-2025-2161-philox-threefry": {
+    "paper_slug": "eprint-2025-2161-philox-threefry",
+    "skill_name": "paper-eprint-2025-2161-philox-threefry",
+    "category": "1.1-F",
+    "ciphers": [
+      "alzette",
+      "lea",
+      "present"
+    ],
+    "scope_boundary": "在 ARX 构造（Alzette 4r、LEA 4r）与缩减轮扩散雪崩（2r vs 6r）上复现低轮 ARX 差分特征与扩散退化诊断；平台暂未内置 Philox/Threefry 源码。",
+    "metrics": {
+      "alzette_4r_log2": -9.0,
+      "alzette_4r_verified": true,
+      "lea_4r_log2": -14.0,
+      "lea_4r_verified": true,
+      "diffusion_2r_completeness": 0.25,
+      "diffusion_6r_completeness": 1.0,
+      "verified": true
+    },
+    "verified": true,
+    "elapsed_seconds": 0.496
+  },
+  "eprint-2024-288": {
+    "paper_slug": "eprint-2024-288",
+    "skill_name": "paper-eprint-2024-288-generic-diff-kr",
+    "category": "1.1-G",
+    "ciphers": [
+      "present",
+      "gift",
+      "skinny"
+    ],
+    "scope_boundary": "使用通用 SPN 密钥恢复拼接引擎在 PRESENT/GIFT/SKINNY 上自动生成 4+1 轮差分密钥恢复方案与复杂度核算；不含多轮前向+后向动态猜测树优化。",
+    "metrics": {
+      "present_5r": {
+        "time_log2": 13.0,
+        "data_log2": 13.0,
+        "guessed_bits": 28,
+        "gain": 67.0
+      },
+      "gift_5r": {
+        "time_log2": 12.415,
+        "data_log2": 12.415,
+        "guessed_bits": 20,
+        "gain": 115.585
+      },
+      "skinny_5r": {
+        "time_log2": 17.0,
+        "data_log2": 17.0,
+        "guessed_bits": 16,
+        "gain": 111.0
+      },
+      "verified": true
+    },
+    "verified": true,
+    "elapsed_seconds": 12.928
+  },
+  "doi-10-1007-978-3-662-53008-5-6": {
+    "paper_slug": "doi-10-1007-978-3-662-53008-5-6",
+    "skill_name": "paper-crypto2016-auto-mitm-id",
+    "category": "1.1-G",
+    "ciphers": [
+      "present"
+    ],
+    "scope_boundary": "联合复现 PRESENT 4 轮 CP-SAT 不可能差分与 Autoguess 最小猜测基 MITM 密钥桥求解；不含大型 AES 完整 MITM 截断自由度模型。",
+    "metrics": {
+      "present_4r_id_found": true,
+      "present_4r_id_input": "0002000000000000",
+      "present_4r_id_output": "0020000000000000",
+      "autoguess_min_basis_size": 2,
+      "autoguess_basis": [
+        "x0",
+        "y0"
+      ],
+      "autoguess_verified": true,
+      "verified": true
+    },
+    "verified": true,
+    "elapsed_seconds": 0.604
+  },
+  "doi-10-1002-dac-3382": {
+    "paper_slug": "doi-10-1002-dac-3382",
+    "skill_name": "paper-2018-hight-id-biclique",
+    "category": "1.1-G",
+    "ciphers": [
+      "hight"
+    ],
+    "scope_boundary": "复现 HIGHT 4 轮 BitTrail 活跃门差分验证与 32 轮 Biclique 密钥划分复杂度核算（增益 > 1 bit）；不含全状态具体 biclique 差分路径构造。",
+    "metrics": {
+      "hight_4r_active_bits": 12,
+      "hight_4r_trail_verified": true,
+      "biclique_32r_time_log2": 126.7635,
+      "biclique_32r_gain_bits": 1.2365,
+      "verified": true
+    },
+    "verified": true,
+    "elapsed_seconds": 2.733
+  },
+  "eprint-2017-743": {
+    "paper_slug": "eprint-2017-743",
+    "skill_name": "paper-eprint-2017-743-gimli-cryptanalysis",
+    "category": "1.1-G",
+    "ciphers": [
+      "gimli"
+    ],
+    "scope_boundary": "复现 Gimli 置换 2 轮与 3 轮 CP-SAT BitTrail 活跃门差分下界与独立验证；不含 22.5 轮完整内部状态恢复攻击。",
+    "metrics": {
+      "gimli_2r_active_bits": 6,
+      "gimli_2r_verified": true,
+      "gimli_3r_active_bits": 13,
+      "gimli_3r_verified": true,
+      "verified": true
+    },
+    "verified": true,
+    "elapsed_seconds": 0.177
+  },
+  "eprint-2026-2700": {
+    "paper_slug": "eprint-2026-2700",
+    "skill_name": "paper-eprint-2026-2700-sm3-collisions",
+    "category": "1.1-H",
+    "ciphers": [
+      "sm3"
+    ],
+    "scope_boundary": "核验 SM3 官方测试向量、第 0 步精确消息修改及 W[12] 差分前 8 步零扩散轨迹；不含 22–23 步完整碰撞消息对搜索。",
+    "metrics": {
+      "sm3_abc_vector_aligned": true,
+      "step0_msg_mod_target_a": "0x12345678",
+      "step0_msg_mod_actual_a": "0x12345678",
+      "step0_msg_mod_ok": true,
+      "w12_msb_zero_diff_steps_0_to_7": 8,
+      "verified": true
+    },
+    "verified": true,
+    "elapsed_seconds": 0.001
+  },
+  "eprint-2026-3005": {
+    "paper_slug": "eprint-2026-3005",
+    "skill_name": "paper-eprint-2026-3005-sha512-msg-mod",
+    "category": "1.1-H",
+    "ciphers": [
+      "sha512"
+    ],
+    "scope_boundary": "核验 SHA-512 与 hashlib 一致性并完成前 4 步（0..3）连续单步消息修改（同时全部命中目标状态）与 6 步差分采样；不含 30+ 步时空折中多步修改。",
+    "metrics": {
+      "sha512_hashlib_aligned": true,
+      "sequential_steps_ok": {
+        "step_0": true,
+        "step_1": true,
+        "step_2": true,
+        "step_3": true
+      },
+      "all_4_targets_simultaneously_verified": true,
+      "step6_diff_avg_hamming_weight": 225.438,
+      "verified": true
+    },
+    "verified": true,
+    "elapsed_seconds": 0.01
+  },
+  "eprint-2025-1430": {
+    "paper_slug": "eprint-2025-1430",
+    "skill_name": "paper-eprint-2025-1430-xoodyak-collisions",
+    "category": "1.1-H",
+    "ciphers": [
+      "xoodoo"
+    ],
+    "scope_boundary": "复现 Xoodoo 置换 2 轮 CP-SAT 差分与 2 轮线性最优特征界；不含 Xoodyak 海绵模式 3–4 轮自由起始具体碰撞对求解。",
+    "metrics": {
+      "xoodoo_2r_diff_log2": -6.0,
+      "xoodoo_2r_diff_active_sboxes": 3,
+      "xoodoo_2r_lin_corr_log2": -3.0,
+      "xoodoo_2r_lin_active_sboxes": 3,
+      "verified": true
+    },
+    "verified": true,
+    "elapsed_seconds": 30.464
+  },
+  "eprint-2024-1508-aes-rebound-key-collision": {
+    "paper_slug": "eprint-2024-1508-aes-rebound-key-collision",
+    "skill_name": "paper-eprint-2024-1508-aes-key-collision",
+    "category": "1.2-I",
+    "ciphers": [
+      "aes",
+      "led"
+    ],
+    "scope_boundary": "验证 AES 4 轮宽轨迹下界（25 活跃 S 盒）并在 4-nibble MDS 列（LED）上运行真实 2 轮 Super-Sbox Rebound 入站求解与前向验证；非完整 128-bit AES 密钥碰撞。",
+    "metrics": {
+      "aes_4r_min_active_sboxes": 25,
+      "aes_4r_verified": true,
+      "super_sbox_led_paths": 1,
+      "super_sbox_led_dof_log2": 21.0,
+      "super_sbox_led_fixed0": 32,
+      "verified": true
+    },
+    "verified": true,
+    "elapsed_seconds": 1.137
+  },
+  "eprint-2026-1050-gd-rebound-aes256": {
+    "paper_slug": "eprint-2026-1050-gd-rebound-aes256",
+    "skill_name": "paper-eprint-2026-1050-gd-rebound-aes256",
+    "category": "1.2-I",
+    "ciphers": [
+      "aes"
+    ],
+    "scope_boundary": "复现 AES 密钥编排 Autoguess 最小猜测基桥接模型与 AES-256-DM 量子 CNS/BHT 碰撞资源上界对比；非 14 轮全量子碰撞电路编译。",
+    "metrics": {
+      "aes_keybridge_min_guesses": 2,
+      "aes_keybridge_basis": [
+        "w5",
+        "w6"
+      ],
+      "aes256_dm_cns_queries_log2": 51.2,
+      "aes256_dm_bht_queries_log2": 42.667,
+      "aes256_dm_classical_birthday_log2": 64.0,
+      "verified": true
+    },
+    "verified": true,
+    "elapsed_seconds": 0.018
+  },
+  "eprint-2014-305-grostl5": {
+    "paper_slug": "eprint-2014-305-grostl5",
+    "skill_name": "paper-eprint-2014-305-grostl5-collision",
+    "category": "1.2-I",
+    "ciphers": [
+      "led",
+      "photon"
+    ],
+    "scope_boundary": "在 MDS 4-nibble Super-Sbox（LED）上实测 Rebound 入站匹配自由度，并在类 Grøstl MDS 置换 PHOTON 上验证 1/2 轮差分特征；非完整 5 轮 Grøstl-256 碰撞。",
+    "metrics": {
+      "mds_super_sbox_paths": 1,
+      "mds_super_sbox_dof_log2": 21.0,
+      "photon_1r_diff_log2": -2.0,
+      "photon_1r_active_sboxes": 1,
+      "photon_2r_diff_log2": -14.0,
+      "photon_2r_active_sboxes": 7,
+      "verified": true
+    },
+    "verified": true,
+    "elapsed_seconds": 67.059
+  },
+  "eprint-2025-1259-ascon-preimage": {
+    "paper_slug": "eprint-2025-1259-ascon-preimage",
+    "skill_name": "paper-eprint-2025-1259-ascon-preimage",
+    "category": "1.2-J",
+    "ciphers": [
+      "ascon"
+    ],
+    "scope_boundary": "直接从位片方程提取并验证 Ascon 5-bit S 盒（二次代数次数、DU=8、NL=8）及 2 轮 CP-SAT 差分特征；不含 3–4 轮 Ascon-Hash 完整原像求解。",
+    "metrics": {
+      "ascon_sbox5_du": 8,
+      "ascon_sbox5_nl": 8.0,
+      "ascon_sbox5_algebraic_degree": 2,
+      "ascon_2r_diff_log2": -8.0,
+      "ascon_2r_active_sboxes": 4,
+      "verified": true
+    },
+    "verified": true,
+    "elapsed_seconds": 25.434
+  },
+  "doi-10-1007-s00145-015-9206-4": {
+    "paper_slug": "doi-10-1007-s00145-015-9206-4",
+    "skill_name": "paper-joc2016-second-preimage-diamond",
+    "category": "1.2-J",
+    "ciphers": [
+      "sha256"
+    ],
+    "scope_boundary": "在缩减 12-bit 截断 SHA-256 上完整构建 16 叶子 Kelsey–Kohno 钻石树并完成真实目标前缀 herding 与 16/16 路径全验证；参数按比例缩减至 12-bit。",
+    "metrics": {
+      "hash_bits": 12,
+      "num_leaves": 16,
+      "root_digest_hex": "0xd7c",
+      "build_compress_evals": 1914,
+      "link_compress_evals": 91,
+      "verified_leaf_paths": 16,
+      "herding_verified": true,
+      "verified": true
+    },
+    "verified": true,
+    "elapsed_seconds": 0.004
+  },
+  "arxiv-2604-25509": {
+    "paper_slug": "arxiv-2604-25509",
+    "skill_name": "paper-arxiv-2604-25509-simon-em",
+    "category": "1.1-K",
+    "ciphers": [
+      "present"
+    ],
+    "scope_boundary": "对 6-bit 与 8-bit Even–Mansour 执行精确 Walsh–Hadamard 量子测量分布采样与 GF(2) 高斯消元，100% 恢复 (k1, k2) 并核验全定义域，同时给出 128-bit 量子资源界；非真实超导硬件执行。",
+    "metrics": {
+      "em_6bit": {
+        "queries": 5,
+        "recovered_k1": "0x37",
+        "recovered_k2": "0x1d",
+        "all_inputs_verified": true
+      },
+      "em_8bit": {
+        "queries": 10,
+        "recovered_k1": "0xa9",
+        "recovered_k2": "0xdc",
+        "all_inputs_verified": true
+      },
+      "em_128bit_simon_queries_log2": 8.0,
+      "em_128bit_speedup_log2": 120.0,
+      "verified": true
+    },
+    "verified": true,
+    "elapsed_seconds": 0.013
+  },
+  "eprint-2026-3157": {
+    "paper_slug": "eprint-2026-3157",
+    "skill_name": "paper-eprint-2026-3157-high-branch-vbf",
+    "category": "1.3-K",
+    "ciphers": [
+      "led",
+      "midori",
+      "skinny",
+      "prince"
+    ],
+    "scope_boundary": "穷举全部 2^16-1 非零 4-nibble 列向量验证 LED(MDS=5)、MIDORI(4)、PRINCE(4)、SKINNY(2) 的精确差分与线性分支数及 64-bit 满秩性，并对比主流 4-bit S 盒指标。",
+    "metrics": {
+      "column_branch_numbers": {
+        "led": {
+          "bd": 5,
+          "bl": 5,
+          "is_mds": true,
+          "full_rank": 64
+        },
+        "midori": {
+          "bd": 4,
+          "bl": 4,
+          "is_mds": false,
+          "full_rank": 64
+        },
+        "skinny": {
+          "bd": 2,
+          "bl": 2,
+          "is_mds": false,
+          "full_rank": 64
+        },
+        "prince": {
+          "bd": 4,
+          "bl": 4,
+          "is_mds": false,
+          "full_rank": 64
+        }
+      },
+      "sbox_metrics": {
+        "present": {
+          "du": 4,
+          "nl": 4.0,
+          "deg": 3
+        },
+        "gift": {
+          "du": 6,
+          "nl": 4.0,
+          "deg": 3
+        },
+        "skinny4": {
+          "du": 4,
+          "nl": 4.0,
+          "deg": 3
+        },
+        "prince": {
+          "du": 4,
+          "nl": 4.0,
+          "deg": 3
+        }
+      },
+      "verified": true
+    },
+    "verified": true,
+    "elapsed_seconds": 0.405
+  }
+}

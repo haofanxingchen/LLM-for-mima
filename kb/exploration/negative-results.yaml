@@ -1,0 +1,95 @@
+# 负结果 / 证伪死路库（Negative Results）
+#
+# 每条记录一条已经在平台上实际遇到并记录的失败/边界；与活记忆 GRAVEYARD.md
+# 同步（`symagent living-memory --sync`），用于避免角色重复踩坑，也便于论文写
+# “平台边界与负结果”章节。不要在这里虚构未做过的失败。
+results:
+  - id: neg-sm4-hull-5r-single-trail
+    cipher: sm4
+    method: differential-hull
+    rounds: 5
+    approach: 固定 5 轮最优特征端点 + blocking clause 做同端点 trail 枚举
+    bound: 只找到 1 条 trail，lower bound = 单 trail 2^-12、gap=0；只能写“单 trail 下界”，不能写成完整 hull 概率
+    source: "docs/sm4-analysis.md; experiment #57"
+    evidence: experiment
+    date: 2026-12-11
+
+  - id: neg-plan8-speck-linear-contract
+    cipher: speck
+    method: linear
+    rounds: 4
+    approach: LLM 自动填写 needs_model 计划 model.py（plan #8）
+    bound: 生成 2 次均被声明契约拒绝（verification 顶层缺 ok；literature_sanity.ok=false），父/子计划均 failed，没有把失败包装成 done
+    source: "docs/plans-evidence.md; plan #8"
+    evidence: plan
+    date: 2026-12-11
+
+  - id: neg-warp-integral-sat-proof-timeout
+    cipher: warp
+    method: integral
+    rounds: 11
+    approach: 用 SAT 对 11/12 轮 WARP 多出的 3 个平衡位做 UNSAT 证明
+    bound: 10 分钟/1GiB 限制内未得到 UNSAT（15 分钟内未返回），只能写“强经验证据（多组 64-key + 256 伪随机密钥复现）”，不能写“已证明”
+    source: "docs/handover.md; scripts/warp_integral_proof.py"
+    evidence: script
+    date: 2026-12-12
+
+  - id: neg-sm4-diff-4r-novelty-high
+    cipher: sm4
+    method: differential
+    rounds: 4
+    approach: 把 SM4 4 轮精确 DDT+线性层差分特征写成候选新结果
+    bound: novelty 扫描命中 2025 ePrint SM4 差分区分器，风险 high/covered；只能作为复现/基线，不能写成新攻击
+    source: "docs/novelty.md; experiment #37"
+    evidence: novelty
+    date: 2026-12-11
+
+  - id: neg-simon-8r-diff-novelty-high
+    cipher: simon
+    method: differential
+    rounds: 8
+    approach: SIMON active-AND 8 轮差分特征（weight=18）作为新颖结果
+    bound: 命中 2026 SIMON-like 差分-线性文献，风险 high/covered；hull 估计亦命中 2025 SIMON 改进差分/线性，风险 medium
+    source: "docs/novelty.md; experiments #31/#45"
+    evidence: novelty
+    date: 2026-12-11
+
+  - id: neg-present-linear-hull-5r-covered
+    cipher: present
+    method: linear-hull
+    rounds: 5
+    approach: 3 端点扫描取最大 gap（sum_sq 2^-15.0856，gap≈0.9144 bit）写新区分器
+    bound: novelty high/covered，且 5 轮线性区分器弱于已核验基准（PRESENT 线性已到 28/31 轮）；只能作为 hull 估计方法验证
+    source: "docs/clustering.md; experiment #54"
+    evidence: experiment
+    date: 2026-12-11
+
+  - id: neg-campaign-12-budget-truncated
+    cipher: sm4
+    method: clustering
+    rounds: 8
+    approach: campaign 单步 120s 预算跑 SM4 5–8 轮 research 计划
+    bound: 只完成 4/8 轮即被预算截断，状态 partial（不是引擎 max_rounds 失效）；后续诊断步 #15 5/5 轮完成 5 轮 2^-12
+    source: "docs/campaigns.md; plan #12 / #15"
+    evidence: plan
+    date: 2026-12-11
+
+  - id: neg-xoodoosat-reproduction-only
+    cipher: xoodoo
+    method: differential
+    rounds: 3
+    approach: 用外部 XoodooSat 找 3 轮 weight 18/19 的 trail core（实验 #108）
+    bound: 属于外部工具复现/冒烟测试，不构成新攻击；只能写工具接入与交叉验证
+    source: "docs/handover.md; docs/tool-integration.md"
+    evidence: experiment
+    date: 2026-12-12
+
+  - id: neg-belt-3r-empirical-partial
+    cipher: belt
+    method: differential
+    rounds: 3
+    approach: Bel-T-256 3 轮经验搜索（实验 #111）
+    bound: 状态 partial，未形成可复核区分器；只能写 2 轮复现（#110）与 3 轮尝试记录
+    source: "docs/handover.md; experiments #110/#111"
+    evidence: experiment
+    date: 2026-12-12

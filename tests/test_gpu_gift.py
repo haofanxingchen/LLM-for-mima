@@ -1,4 +1,6 @@
-import torch
+import pytest
+
+torch = pytest.importorskip("torch")
 
 from symagent.analysis.gpu_gift import _bits_from_int, _encrypt_bits
 from symagent.ciphers.gift import GiftCipher, _from_bits, _to_bits

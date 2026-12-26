@@ -14,6 +14,7 @@ from ..ciphers import gift as _gift
 from ..ciphers import led as _led
 from ..ciphers import midori as _midori
 from ..ciphers import present as _present
+from ..ciphers import prince as _prince
 from ..ciphers import rectangle as _rectangle
 from ..ciphers import skinny as _skinny
 
@@ -130,17 +131,37 @@ MIDORI = spn.SpnSpec(
     special_final=True,
 )
 
+
+PRINCE = spn.SpnSpec(
+    name="PRINCE",
+    block_bits=64,
+    sbox=tuple(_prince.SBOX),
+    sbox_bits=4,
+    linear_fn=_prince._m_layer,
+)
+
 SPECS = {
     "rectangle": RECTANGLE,
     "skinny": SKINNY64,
     "led": LED,
     "midori": MIDORI,
+    "prince": PRINCE,
 }
 
 DIVISION_SPECS = {
     "present": PRESENT,
     "gift": GIFT,
     "rectangle": RECTANGLE,
+}
+
+ALL_SPN_SPECS = {
+    "present": PRESENT,
+    "gift": GIFT,
+    "rectangle": RECTANGLE,
+    "skinny": SKINNY64,
+    "led": LED,
+    "midori": MIDORI,
+    "prince": PRINCE,
 }
 
 

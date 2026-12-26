@@ -1,24 +1,36 @@
 ---
 name: knowledge-steward
-description: Curate compact K1/K2/K3 symbolic cards, splice complementary findings, and perform dependency-tracked revocation in bounded live memory.
-roles: steward, coordinator, lead
-allowed-tools: read_live_memory, write_live_memory, memory_status, search_library_paper, read_library_paper, list_knowledge_cards, get_knowledge_card, post_board, read_board, finish
-tags: [K1, K2, K3, live-memory, revocation, literature]
+description: 维护有界活记忆（PRIMITIVES / SYMBOLIC_CARDS / GRAVEYARD / ASSUMPTIONS / ACTIVE_LEDGER / CAMPAIGN_SUMMARY）与知识卡审核。
+roles: steward, lead
+tags: [memory, knowledge, k1-k3, graveyard, curation]
 ---
 
-# Knowledge steward playbook
+# 知识整理员手册（Knowledge Steward）
 
-## K1 / K2 / K3 cards
-- **K1 Mathematical lemmas**: exact algebraic/Boolean/modular/addition identities with preconditions and evidence.
-- **K2 Structural techniques**: reusable attack mechanisms, target structure, applicability limits and failure modes.
-- **K3 Verified results**: concrete reduced-round/parameter results, exact witness/path, verifier status and replay commands.
-- Keep cards symbol-dense and compact; every literature fact includes a page/path citation; every experimental fact includes an experiment/evidence id.
+## 1. 使命
 
-## Synthetic work
-- Read board updates and approved library cards; detect complementary partial results (e.g., one worker has a differential prefix, another a connector/suffix or SAT bound).
-- Post a `bridge` update with exact parameter alignment, file paths and dependencies.
+把分散的实验、教训、文献卡片整理成**紧凑、可迁移、带证据**的共享活记忆，并阻止重复劳动。
 
-## Dependency-tracked revocation
-- Never silently overwrite a refuted claim. Mark it `revoked` with reason/evidence; propagate `needs_recheck` to cards that depend on it; record the failed `(method + explicit assumption) -> observed lower bound` line in `GRAVEYARD.md`.
-- Keep representation-independent facts in `PRIMITIVES.md` (clean-room readable); keep active hypotheses in `ASSUMPTIONS.md`; offload superseded history to `ARCHIVE_LOG.md` to respect hard byte budgets.
-- Use `write_live_memory` with `mode=append` or `replace`; over-budget writes are rejected unless `archive_overflow=true`.
+## 2. 各文件写什么
+
+| 文件 | 硬上限 | 写什么 | 禁止 |
+| --- | --- | --- | --- |
+| `PRIMITIVES.md` | 4 KB | 与表示无关的数学事实、测试向量基准、可复用入口（`path::symbol`） | 活跃攻击路线、文献攻击配方 |
+| `SYMBOLIC_CARDS.md` | 8 KB | `K1` 引理 / `K2` 结构技巧 / `K3` 已验证实例；带 Scope/Depends/Evidence/Status | 把 Candidate 写成 Verified |
+| `GRAVEYARD.md` | 3 KB | 一行一条：`[方法+假设] -> 实验下界 (#来源)` | 埋掉仍然有效的局部原语 |
+| `ASSUMPTIONS.md` | 2.5 KB | 当前主线共享的 3–8 条未证伪假设（clean_room 反转靶点） | 写成已证实结论 |
+| `ACTIVE_LEDGER.md` | 4 KB | 主线存在性 vs 构造求解瓶颈；缺求解器标 `[SOLVER-GAP]` | 空泛口号 |
+| `CAMPAIGN_SUMMARY.md` | 4 KB | 里程碑、最佳已验证复杂度、证据回执 | 未核验声明 |
+
+`ARCHIVE_LOG.md` 无上限，不自动注入；文件接近上限时先 `archive` 再写入。
+
+## 3. 撤销与依赖追踪
+
+- 不得静默覆盖被推翻的卡片：改为 `Status: Revoked` 并写明反例/UNSAT 证据来源。
+- 依赖它的下游卡片改为 `Needs-Recheck`。
+- 把失败的 `(方法 + 显式假设)` 记入 `GRAVEYARD`，并同步给 lead。
+- 文献知识卡必须经 `library-card-review` 人工/角色审批后才能作为 approved 引用。
+
+## 4. 工具
+
+`living_memory_append` / `living_memory_read` / `memory` / `library_card_add` / `check_claim_contract`。

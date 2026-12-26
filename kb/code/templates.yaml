@@ -557,3 +557,43 @@ templates:
     repo_url: "https://github.com/KeccakTeam/KeccakTools"
     path: "external/keccaktools"
     tags: ["Keccak", "SHA-3", "permutation", "sponge", "distinguisher"]
+
+  - slug: autodiver
+    name: AutoDiVer (ePrint 2025/096)
+    category: sat
+    language: Python / C++
+    solver: "CaDiCaL / Kissat"
+    description: "基于 SAT 的自动化差分特征可达性验证与密钥条件学习工具（Hu, Derbez, Eichlseder, 2025）；本平台 blind_bench.verify_trail_realizability 借鉴其多密钥实证可达性验证理念。"
+    repo_url: "https://eprint.iacr.org/2025/096"
+    path: "external/autodiver"
+    tags: ["SAT", "differential", "realizability", "key-conditions", "verification"]
+
+  - slug: tagada
+    name: TAGADA
+    category: cp
+    language: Rust / MiniZinc
+    solver: "Chuffed / Gecode / OR-Tools"
+    description: "面向 AES-like 与字节级 SPN 密码的二阶段（截断路径 + 具体实例化）差分分析工具，擅长 AES、SKINNY、Deoxys-BC 的高效 CP 求解。"
+    repo_url: "https://gitlab.inria.fr/tagada/tagada"
+    path: "external/tagada"
+    tags: ["CP", "truncated-differential", "AES", "SKINNY", "Deoxys-BC"]
+
+  - slug: blake3-reference
+    name: BLAKE3 Official Reference & Test Vectors
+    category: cipher-reference
+    language: Rust / Python
+    solver: "none"
+    description: "BLAKE3 官方规范与测试向量仓库；本平台 ciphers/blake3.py 已内置纯 Python 实现并通过官方向量校验。"
+    repo_url: "https://github.com/BLAKE3-team/BLAKE3"
+    path: "src/symagent/ciphers/blake3.py"
+    tags: ["BLAKE3", "ARX", "hash", "test vectors", "implemented"]
+
+  - slug: poseidon2-reference
+    name: Poseidon2 Reference (HorizenLabs / ePrint 2023/323)
+    category: cipher-reference
+    language: Rust / Sage / Python
+    solver: "none"
+    description: "Poseidon2 算术化友好素域置换官方参考实现与 Sage 安全评估脚本；本平台 ciphers/poseidon2.py 与 analysis/ao_cico.py 提供 Goldilocks 双向置换与小素域 CICO 插值分析。"
+    repo_url: "https://github.com/HorizenLabs/poseidon2"
+    path: "src/symagent/ciphers/poseidon2.py"
+    tags: ["Poseidon2", "arithmetization-oriented", "ZK-hash", "CICO", "implemented"]
