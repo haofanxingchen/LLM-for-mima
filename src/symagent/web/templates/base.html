@@ -11,6 +11,7 @@
   <nav class="nav">
     <div class="brand"><a href="{{ url_for('index') }}"><span>◈</span> {{ platform_name }}</a> <span class="muted small">v{{ platform_version }}</span></div>
     <a class="nav-cta" href="{{ url_for('copilot_page') }}">✨ 智能副驾</a>
+    <a class="{{ 'active' if request.path == '/missions' else '' }}" href="{{ url_for('missions_page') }}">🔭 长程探索</a>
     <a class="{{ 'active' if request.path == '/workbench' else '' }}" href="{{ url_for('workbench_page') }}">🎛️ 可视化工作台</a>
     <a class="{{ 'active' if request.path == '/console' else '' }}" href="{{ url_for('console_page') }}">⌨️ 命令行</a>
     <a class="{{ 'active' if request.path == '/' else '' }}" href="{{ url_for('index') }}">概览</a>

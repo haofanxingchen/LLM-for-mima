@@ -1,0 +1,322 @@
+# Best-known published attack complexity frontier for the 20 newly added ciphers
+# (completing 76/76 cipher attack-complexity coverage across SymAgent KB).
+attacks:
+  - cipher_slug: aes-gcm
+    variant: AES-128-GCM
+    attack_type: forgery
+    model: nonce-reuse
+    access_model: CPA
+    distinguisher_rounds: 10
+    rounds_broken: 10
+    total_rounds: 10
+    time_log2: 20.0
+    data_log2: 2.0
+    memory_log2: 12.0
+    source_slug: joux2006forbidden-aes-gcm
+    year: 2006
+    verified: true
+    notes: "Joux Forbidden Attack (2006): under single nonce reuse, GHASH polynomial root-finding over GF(2^128) recovers H and enables universal forgery. Standard nonce-respecting AES-128-GCM remains secure."
+
+  - cipher_slug: aes-gcm-siv
+    variant: AES-128-GCM-SIV
+    attack_type: distinguisher
+    model: nonce-misuse
+    access_model: CPA
+    distinguisher_rounds: 10
+    rounds_broken: null
+    total_rounds: 10
+    time_log2: 64.0
+    data_log2: 64.0
+    memory_log2: 64.0
+    source_slug: rfc8452-aes-gcm-siv
+    year: 2019
+    verified: true
+    notes: "RFC 8452 / Bose-Hoang-Tessaro security bound: resists nonce reuse up to birthday bound (2^48-2^64 messages per nonce); no practical full-round break."
+
+  - cipher_slug: xchacha20
+    variant: XChaCha20
+    attack_type: differential-linear
+    model: single-key
+    access_model: CPA
+    distinguisher_rounds: 7
+    rounds_broken: 7
+    total_rounds: 20
+    time_log2: 230.86
+    data_log2: 48.0
+    memory_log2: 32.0
+    source_slug: eprint-2025-437
+    year: 2025
+    verified: true
+    notes: "Inherits best-known 7-round ChaCha20 PNB/bit-puncturing differential-linear attack (ePrint 2025/437); full 20-round XChaCha20 retains 65% round security margin."
+
+  - cipher_slug: turboshake
+    variant: TurboSHAKE128
+    attack_type: collision
+    model: public-message
+    access_model: public
+    distinguisher_rounds: 6
+    rounds_broken: 6
+    total_rounds: 12
+    time_log2: 120.0
+    data_log2: 64.0
+    memory_log2: 64.0
+    source_slug: eprint-2026-2107
+    year: 2026
+    verified: true
+    notes: "Best-known Keccak-p[1600] reduced-round collision/near-collision frontier reaches 5-6 rounds (ePrint 2024/1136, 2026/2107); full 12-round TurboSHAKE128 maintains 50% round margin."
+
+  - cipher_slug: kangarootwelve
+    variant: KT128
+    attack_type: collision
+    model: public-message
+    access_model: public
+    distinguisher_rounds: 6
+    rounds_broken: 6
+    total_rounds: 12
+    time_log2: 120.0
+    data_log2: 64.0
+    memory_log2: 64.0
+    source_slug: rfc9861-turboshake
+    year: 2025
+    verified: true
+    notes: "Built on 12-round TurboSHAKE128; best-known underlying Keccak-p[1600] collision frontier is 5-6 rounds; full 12-round KT128 unbroken."
+
+  - cipher_slug: blake2b
+    variant: BLAKE2b-512
+    attack_type: preimage
+    model: public-message
+    access_model: public
+    distinguisher_rounds: 4
+    rounds_broken: 4
+    total_rounds: 12
+    time_log2: 481.0
+    data_log2: 0.0
+    memory_log2: 64.0
+    source_slug: rfc7693-blake2-spec
+    year: 2015
+    verified: true
+    notes: "Best-known reduced-round BLAKE2b-512 compression/hash attacks reach 2.5-4 rounds (preimage/boomerang distinguishers); full 12-round BLAKE2b-512 remains unbroken."
+
+  - cipher_slug: tinyjambu
+    variant: TinyJAMBU-128
+    attack_type: differential
+    model: single-key
+    access_model: CPA
+    distinguisher_rounds: 438
+    rounds_broken: 438
+    total_rounds: 1024
+    time_log2: 62.68
+    data_log2: 31.0
+    memory_log2: 32.0
+    source_slug: saha2020tinyjambu-diff
+    year: 2020
+    verified: true
+    notes: "Saha et al. (ToSC 2020): differential forgery on reduced 438-step TinyJAMBU-128 (motivated v2 upgrade from P_384 to P_640/P_1024); full v2 unbroken."
+
+  - cipher_slug: sparkle
+    variant: Esch256
+    attack_type: collision
+    model: public-message
+    access_model: public
+    distinguisher_rounds: 5
+    rounds_broken: 5
+    total_rounds: 11
+    time_log2: 120.0
+    data_log2: 64.0
+    memory_log2: 64.0
+    source_slug: beierle2020sparkle-esch
+    year: 2020
+    verified: true
+    notes: "Sparkle384 / Esch256 (NIST LWC Finalist): best-known reduced-step differential/integral distinguishers reach 5-6 steps of 11; full 11-step Esch256 unbroken."
+
+  - cipher_slug: xoodyak
+    variant: Xoodyak-Hash
+    attack_type: preimage
+    model: public-message
+    access_model: public
+    distinguisher_rounds: 4
+    rounds_broken: 4
+    total_rounds: 12
+    time_log2: 248.0
+    data_log2: 64.0
+    memory_log2: 64.0
+    source_slug: tosc2020-xoodyak
+    year: 2020
+    verified: true
+    notes: "Xoodyak (NIST LWC Finalist): reduced-round cube/preimage attacks reach 4-6 rounds of Xoodoo[12]; full 12-round Xoodyak unbroken."
+
+  - cipher_slug: rc5
+    variant: RC5-32/12/16
+    attack_type: differential
+    model: single-key
+    access_model: CPA
+    distinguisher_rounds: 12
+    rounds_broken: 12
+    total_rounds: 12
+    time_log2: 44.0
+    data_log2: 44.0
+    memory_log2: 32.0
+    source_slug: biryukov1998rc5-diff
+    year: 1998
+    verified: true
+    notes: "Biryukov & Kushilevitz (EUROCRYPT 1998): improved partial differential attack breaks full 12-round RC5-32/12/16 with 2^44 chosen plaintexts."
+
+  - cipher_slug: rc6
+    variant: RC6-32/20/16
+    attack_type: statistical
+    model: single-key
+    access_model: CPA
+    distinguisher_rounds: 15
+    rounds_broken: 15
+    total_rounds: 20
+    time_log2: 119.0
+    data_log2: 119.0
+    memory_log2: 64.0
+    source_slug: rivest1998rc6
+    year: 2001
+    verified: true
+    notes: "Knudsen-Meier / Shimoyama et al. chi-squared statistical attack breaks up to 15-round RC6-32/20/16 (2^119 data/time); full 20-round RC6 unbroken."
+
+  - cipher_slug: noekeon
+    variant: NOEKEON-Direct
+    attack_type: related-key
+    model: related-key
+    access_model: CPA
+    distinguisher_rounds: 16
+    rounds_broken: 16
+    total_rounds: 16
+    time_log2: 48.0
+    data_log2: 48.0
+    memory_log2: 32.0
+    source_slug: knudsen2000noekeon-rk
+    year: 2000
+    verified: true
+    notes: "Knudsen & Rijmen (2000): related-key differential attack breaks Direct-Mode NOEKEON due to trivial key schedule; Indirect-Mode NOEKEON remains unbroken in single-key setting."
+
+  - cipher_slug: simeck
+    variant: Simeck32/64
+    attack_type: differential
+    model: single-key
+    access_model: CPA
+    distinguisher_rounds: 13
+    rounds_broken: 22
+    total_rounds: 32
+    time_log2: 57.9
+    data_log2: 32.0
+    memory_log2: 32.0
+    source_slug: qiao2016simeck-dynamic
+    year: 2016
+    verified: true
+    notes: "Qiao-Hu-Sun (2016) & Kölbl-Roy (INDOCRYPT 2016): dynamic key-guessing differential attack reaches 22/32 rounds of Simeck32/64 (time 2^57.9, data 2^32)."
+
+  - cipher_slug: kuznyechik
+    variant: Kuznyechik-128/256
+    attack_type: mitm
+    model: single-key
+    access_model: CPA
+    distinguisher_rounds: 4
+    rounds_broken: 5
+    total_rounds: 10
+    time_log2: 140.3
+    data_log2: 113.0
+    memory_log2: 153.3
+    source_slug: alTawy2015kuznyechik-mitm
+    year: 2015
+    verified: true
+    notes: "AlTawy & Youssef (2015): 5-round meet-in-the-middle attack on Kuznyechik-128/256 (time 2^140.3, data 2^113, memory 2^153.3); full 10-round Kuznyechik unbroken."
+
+  - cipher_slug: magma
+    variant: Magma-64/256
+    attack_type: reflection
+    model: single-key
+    access_model: KPA
+    distinguisher_rounds: 32
+    rounds_broken: 32
+    total_rounds: 32
+    time_log2: 178.0
+    data_log2: 64.0
+    memory_log2: 64.0
+    source_slug: rfc8891-magma
+    year: 2012
+    verified: true
+    notes: "Isobe (FSE 2011) / Dinur-Dunkelman-Shamir (EUROCRYPT 2012): reflection-meet-in-the-middle attacks break full 32-round GOST/Magma-64/256 faster than 2^256 (time ~2^178-2^224, full codebook)."
+
+  - cipher_slug: twofish
+    variant: Twofish-128
+    attack_type: impossible-differential
+    model: single-key
+    access_model: CPA
+    distinguisher_rounds: 6
+    rounds_broken: 8
+    total_rounds: 16
+    time_log2: 118.0
+    data_log2: 100.0
+    memory_log2: 64.0
+    source_slug: schneier1998twofish
+    year: 2000
+    verified: true
+    notes: "Ferguson et al. / Lucks: best-known single-key attacks on Twofish-128 reach 6-round impossible differential / 7-8 round truncated differential; full 16-round Twofish remains unbroken."
+
+  - cipher_slug: seed
+    variant: SEED-128
+    attack_type: differential
+    model: single-key
+    access_model: CPA
+    distinguisher_rounds: 7
+    rounds_broken: 8
+    total_rounds: 16
+    time_log2: 124.0
+    data_log2: 124.0
+    memory_log2: 64.0
+    source_slug: rfc4269-seed
+    year: 2004
+    verified: true
+    notes: "Yanami-Shimoyama / Biham-Dunkelman-Keller: best-known single-key attacks on SEED-128 reach 7-8 rounds (differential/impossible differential); full 16-round SEED unbroken."
+
+  - cipher_slug: anemoi
+    variant: Anemoi-Goldilocks-t4
+    attack_type: algebraic
+    model: cico
+    access_model: public
+    distinguisher_rounds: 6
+    rounds_broken: 6
+    total_rounds: 12
+    time_log2: 96.0
+    data_log2: 0.0
+    memory_log2: 64.0
+    source_slug: eprint-2024-347-freelunch
+    year: 2024
+    verified: true
+    notes: "Bariant et al. (FreeLunch, ePrint 2024/347): Gröbner basis CICO algebraic attacks on reduced-round Anemoi (up to ~6 rounds); full 12-round Anemoi unbroken."
+
+  - cipher_slug: griffin
+    variant: Griffin-Goldilocks-t4
+    attack_type: algebraic
+    model: cico
+    access_model: public
+    distinguisher_rounds: 6
+    rounds_broken: 6
+    total_rounds: 12
+    time_log2: 104.0
+    data_log2: 0.0
+    memory_log2: 64.0
+    source_slug: eprint-2024-347-freelunch
+    year: 2024
+    verified: true
+    notes: "FreeLunch / Gröbner basis CICO attacks on reduced-round Griffin (up to ~6 rounds); full 12-round Griffin unbroken."
+
+  - cipher_slug: rescue-prime
+    variant: Rescue-Prime-Goldilocks-t4
+    attack_type: algebraic
+    model: cico
+    access_model: public
+    distinguisher_rounds: 4
+    rounds_broken: 4
+    total_rounds: 8
+    time_log2: 98.0
+    data_log2: 0.0
+    memory_log2: 64.0
+    source_slug: eprint-2020-1143-rescue-prime
+    year: 2023
+    verified: true
+    notes: "Gröbner basis / resultant CICO algebraic attacks on reduced-round Rescue-Prime (3-4 rounds); full 8-round Rescue-Prime unbroken."

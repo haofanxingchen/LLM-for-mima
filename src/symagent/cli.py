@@ -4252,7 +4252,99 @@ def build_parser() -> argparse.ArgumentParser:
     br_p.add_argument("--json", action="store_true")
     br_p.set_defaults(func=cmd_blind_review)
 
+    fr_p = sub.add_parser("attack-frontier", help="📊 查看全部 76 个算法或指定算法的最新已知最佳攻击复杂度前沿")
+    fr_p.add_argument("cipher", nargs="?", default=None, help="可选算法 slug（省略则列出全部 76 个算法）")
+    fr_p.add_argument("--json", action="store_true")
+    fr_p.set_defaults(func=cmd_attack_frontier)
+
+    ms_p = sub.add_parser("mission", help="🔭 长程自主探索循环（start/step/status/list/stop）")
+    ms_p.add_argument("action", choices=["list", "start", "step", "status", "stop"], default="list", nargs="?")
+    ms_p.add_argument("id", nargs="?", type=int, default=None, help="任务 ID（用于 step/status/stop）")
+    ms_p.add_argument("--cipher", default=None)
+    ms_p.add_argument("--goal", default=None)
+    ms_p.add_argument("--direction", default="auto")
+    ms_p.add_argument("--max-iterations", type=int, default=20)
+    ms_p.add_argument("--steps", type=int, default=3)
+    ms_p.add_argument("--stop-on-discovery", action="store_true")
+    ms_p.add_argument("--background", action="store_true")
+    ms_p.add_argument("--json", action="store_true")
+    ms_p.set_defaults(func=cmd_mission)
+
     return p
+
+
+def cmd_mcp(args: argparse.Namespace) -> int:
+    from . import mcp_server
+    return mcp_server.serve_stdio()
+
+
+def cmd_attack_frontier(args: argparse.Namespace) -> int:
+    from . import long_horizon
+    conn = _conn()
+    if args.cipher:
+        data = long_horizon.get_cipher_attack_frontier(conn, args.cipher)
+        if args.json:
+            print(json.dumps(data, ensure_ascii=False, indent=2))
+        else:
+            best = data.get("best_attack") or {}
+            print(f"=== {data['cipher_name']} ({data['cipher_slug']}) 最新已知最佳攻击复杂度前沿 ===")
+            print(f"总轮数: {data['total_rounds']} | 最高触及轮数: {data['best_rounds_reached']} | 安全余量: {data['security_margin_pct']}% | 记录数: {data['attack_count']}")
+            if best:
+                print(f"最佳攻击: {best.get('attack_type')} ({best.get('year')}) | Time=2^{best.get('time_log2')} | Data=2^{best.get('data_log2')} | Mem=2^{best.get('memory_log2')} | 出处={best.get('source_slug')}")
+                if best.get("notes"):
+                    print(f"说明: {best['notes']}")
+        return 0
+    rows = long_horizon.list_all_attack_frontiers(conn)
+    if args.json:
+        print(json.dumps(rows, ensure_ascii=False, indent=2))
+    else:
+        for r in rows:
+            print(f"{r['cipher_slug']:18s} | {r['best_rounds_reached']}/{r['total_rounds']}r (margin {r['security_margin_pct']}%) | {r['best_attack_type'] or '-':18s} | T=2^{r['best_time_log2']} | {r['latest_year']}")
+    return 0
+
+
+def cmd_mission(args: argparse.Namespace) -> int:
+    from . import long_horizon
+    conn = _conn()
+    act = args.action
+    if act == "list":
+        rows = long_horizon.list_missions(conn)
+        print(json.dumps(rows, ensure_ascii=False, indent=2) if args.json else "\n".join(
+            f"#{m['id']} [{m['status']}] {m['cipher_slug']} ({m['current_iteration']}/{m['max_iterations']}) discoveries={m['discovery_count']} | {m['title']}"
+            for m in rows
+        ) or "暂无长程探索任务。")
+        return 0
+    if act == "start":
+        if not args.cipher:
+            print("error: --cipher is required for mission start", file=sys.stderr)
+            return 2
+        m = long_horizon.create_mission(
+            conn,
+            goal=args.goal or f"自主探索 {args.cipher} 的降轮区分器与最新攻击边界",
+            cipher_slug=args.cipher,
+            direction=args.direction or "auto",
+            max_iterations=args.max_iterations,
+            stop_on_discovery=bool(args.stop_on_discovery),
+        )
+        if args.background:
+            res = long_horizon.start_mission_background(DB_PATH, int(m["id"]))
+        else:
+            res = long_horizon.run_mission(conn, int(m["id"]), max_steps=args.steps)
+        print(json.dumps(res, ensure_ascii=False, indent=2) if args.json else f"任务 #{res['id']} 状态={res['status']} 进度={res['current_iteration']}/{res['max_iterations']} 发现数={res['discovery_count']} 最佳={res.get('best_summary')}")
+        return 0
+    if act == "step":
+        res = long_horizon.run_mission(conn, int(args.id), max_steps=args.steps or 1)
+        print(json.dumps(res, ensure_ascii=False, indent=2) if args.json else f"任务 #{res['id']} 状态={res['status']} 进度={res['current_iteration']}/{res['max_iterations']} 发现数={res['discovery_count']}")
+        return 0
+    if act == "status":
+        res = long_horizon.get_mission(conn, int(args.id))
+        print(json.dumps(res, ensure_ascii=False, indent=2) if args.json else f"任务 #{res['id']} [{res['status']}] {res['cipher_slug']} 进度={res['current_iteration']}/{res['max_iterations']} 发现={res['discovery_count']} 最佳={res.get('best_summary')}")
+        return 0
+    if act == "stop":
+        res = long_horizon.stop_mission(conn, int(args.id))
+        print(json.dumps(res, ensure_ascii=False, indent=2) if args.json else f"任务 #{res['id']} 已停止（status={res['status']}）")
+        return 0
+    return 2
 
 
 def main(argv: Optional[list[str]] = None) -> int:

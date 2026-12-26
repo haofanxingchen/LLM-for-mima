@@ -5,7 +5,7 @@ from typing import Any, Dict
 
 from flask import Flask, abort, flash, g, jsonify, redirect, render_template, request, url_for
 
-from .. import blind_review as blind_review_lib, campaign as campaign_lib, capabilities, contracts, copilot as copilot_lib, coverage as coverage_lib, db_audit as db_audit_lib, evidence as evidence_lib, game as game_lib, graph as graph_lib, health as health_lib, kb, kb_extract as kb_extract_lib, library as library_lib, literature as literature_lib, living_memory as living_memory_lib, memory as memory_lib, novelty as novelty_lib, plans as plans_lib, review as review_lib, roles as roles_lib, scorecard as scorecard_lib, team as team_lib, usage as usage_lib, web_console as web_console_lib, web_jobs as web_jobs_lib
+from .. import blind_review as blind_review_lib, campaign as campaign_lib, capabilities, contracts, copilot as copilot_lib, coverage as coverage_lib, db_audit as db_audit_lib, evidence as evidence_lib, game as game_lib, graph as graph_lib, health as health_lib, kb, kb_extract as kb_extract_lib, library as library_lib, literature as literature_lib, living_memory as living_memory_lib, long_horizon as long_horizon_lib, memory as memory_lib, novelty as novelty_lib, plans as plans_lib, review as review_lib, roles as roles_lib, scorecard as scorecard_lib, team as team_lib, usage as usage_lib, web_console as web_console_lib, web_jobs as web_jobs_lib
 from .. import skills as skills_lib
 from ..agent import sessions as agent_session_lib
 from ..analysis import paper_repro_suite
@@ -245,7 +245,8 @@ def create_app(db_path: Path | None = None) -> Flask:
         if not record:
             abort(404)
         related_standards = kb.standards_for_cipher(conn, slug, record.get("name") or slug)
-        return render_template("cipher_detail.html", cipher=record, standards=related_standards)
+        frontier = long_horizon_lib.get_cipher_attack_frontier(conn, slug)
+        return render_template("cipher_detail.html", cipher=record, standards=related_standards, frontier=frontier)
 
     @app.route("/search")
     def search_page():
@@ -1321,6 +1322,79 @@ def create_app(db_path: Path | None = None) -> Flask:
     @app.route("/api/roles")
     def api_roles():
         return jsonify(roles_lib.list_roles())
+
+    @app.route("/missions")
+    def missions_page():
+        conn = get_db()
+        missions = long_horizon_lib.list_missions(conn, limit=50)
+        ciphers_list = kb.list_ciphers(conn)
+        pre_cipher = request.args.get("cipher", "").strip().lower()
+        return render_template(
+            "missions.html",
+            missions=missions,
+            ciphers=ciphers_list,
+            pre_cipher=pre_cipher,
+        )
+
+    @app.route("/api/missions")
+    def api_missions():
+        return jsonify(long_horizon_lib.list_missions(get_db(), limit=int(request.args.get("limit", 50))))
+
+    @app.route("/api/missions/start", methods=["POST"])
+    def api_missions_start():
+        data = request.get_json(silent=True) or {}
+        conn = get_db()
+        try:
+            m = long_horizon_lib.create_mission(
+                conn,
+                goal=str(data.get("goal") or f"自主探索 {data.get('cipher', '')} 降轮攻击与区分器边界"),
+                cipher_slug=str(data.get("cipher") or ""),
+                direction=str(data.get("direction") or "auto"),
+                title=data.get("title"),
+                max_iterations=int(data.get("max_iterations") or 20),
+                stop_on_discovery=bool(data.get("stop_on_discovery", False)),
+            )
+            if data.get("background", True):
+                res = long_horizon_lib.start_mission_background(db_path or Path(load_config()["database"]["path"]), int(m["id"]))
+            else:
+                res = long_horizon_lib.run_mission(conn, int(m["id"]), max_steps=int(data.get("steps") or 3))
+            return jsonify({"ok": True, "mission": res})
+        except Exception as exc:
+            return jsonify({"ok": False, "error": str(exc)}), 400
+
+    @app.route("/api/missions/<int:mission_id>")
+    def api_mission_detail(mission_id: int):
+        try:
+            return jsonify(long_horizon_lib.get_mission(get_db(), mission_id))
+        except KeyError:
+            abort(404)
+
+    @app.route("/api/missions/<int:mission_id>/step", methods=["POST"])
+    def api_mission_step(mission_id: int):
+        data = request.get_json(silent=True) or {}
+        steps = max(1, min(20, int(data.get("steps") or 1)))
+        try:
+            return jsonify({"ok": True, "mission": long_horizon_lib.run_mission(get_db(), mission_id, max_steps=steps)})
+        except KeyError:
+            abort(404)
+
+    @app.route("/api/missions/<int:mission_id>/stop", methods=["POST"])
+    def api_mission_stop(mission_id: int):
+        try:
+            return jsonify({"ok": True, "mission": long_horizon_lib.stop_mission(get_db(), mission_id)})
+        except KeyError:
+            abort(404)
+
+    @app.route("/api/frontiers")
+    def api_frontiers():
+        return jsonify(long_horizon_lib.list_all_attack_frontiers(get_db()))
+
+    @app.route("/api/ciphers/<slug>/frontier")
+    def api_cipher_frontier(slug: str):
+        try:
+            return jsonify(long_horizon_lib.get_cipher_attack_frontier(get_db(), slug))
+        except KeyError:
+            abort(404)
 
     @app.route("/health")
     def health():

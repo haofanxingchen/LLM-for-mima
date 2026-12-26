@@ -1,0 +1,141 @@
+{% extends "base.html" %}
+{% block title %}长程自主探索 · {{ platform_name }}{% endblock %}
+{% block content %}
+<div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap">
+  <div>
+    <h1>🔭 长程自主探索引擎（Long-Horizon Discovery）</h1>
+    <p class="muted">围绕指定算法与研究方向持续自主迭代、自动去重尝试并检测新发现；支持后台守护运行、随时步进/停止，同时原生通过 MCP 供 Antigravity 作为核心调度。</p>
+  </div>
+</div>
+
+<div class="grid cols-2" style="margin-bottom:18px">
+  <div class="card">
+    <h2 style="margin-top:0">🚀 发起新的长程探索任务</h2>
+    <form id="mission-form" style="display:flex;flex-direction:column;gap:10px">
+      <div>
+        <label class="small muted">目标算法（76 个已核验算法）</label>
+        <select id="m-cipher" style="width:100%">
+          {% for c in ciphers %}
+            <option value="{{ c.slug }}" {{ 'selected' if c.slug == pre_cipher else '' }}>{{ c.name }} ({{ c.slug }} · {{ c.family }})</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="grid cols-2" style="gap:10px">
+        <div>
+          <label class="small muted">探索方向</label>
+          <select id="m-direction" style="width:100%">
+            <option value="auto">自动全方向递进 (auto)</option>
+            <option value="differential">差分分析 (differential)</option>
+            <option value="differential-linear">差分-线性 (differential-linear)</option>
+            <option value="linear">线性逼近 (linear)</option>
+            <option value="integral">积分 / 立方零和 (integral)</option>
+            <option value="algebraic">代数 / S 盒结构 (algebraic)</option>
+          </select>
+        </div>
+        <div>
+          <label class="small muted">最大迭代轮次</label>
+          <input id="m-iters" type="number" min="1" max="500" value="15" style="width:100%">
+        </div>
+      </div>
+      <div>
+        <label class="small muted">探索目标描述</label>
+        <input id="m-goal" type="text" placeholder="例如：持续探索降轮差分-线性偏差与立方零和区分器，直到发现显著新结果" style="width:100%">
+      </div>
+      <label class="small" style="display:flex;align-items:center;gap:6px">
+        <input id="m-stop-disc" type="checkbox"> 发现首个显著新结果后自动暂停（取消勾选则跑满迭代上限）
+      </label>
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <button type="submit" class="btn">▶ 启动后台长程探索</button>
+        <button type="button" class="btn-secondary" id="m-sync-btn">⚡ 同步试跑 3 步</button>
+      </div>
+    </form>
+    <div id="mission-msg" class="flash" style="display:none;margin-top:10px"></div>
+  </div>
+
+  <div class="card">
+    <h2 style="margin-top:0">🤖 Antigravity 核心接入（MCP Stdio）</h2>
+    <p class="small muted">将 SymAgent 注册为 Antigravity 的原生 MCP 工具服务器后，Antigravity 可直接查询 76 算法最新攻击复杂度、运行 240 篇论文复现，并自动发起与监控长程探索任务：</p>
+    <pre style="font-size:0.8rem;overflow:auto"><code>{
+  "mcpServers": {
+    "symagent": {
+      "command": "symagent",
+      "args": ["mcp"]
+    }
+  }
+}</code></pre>
+    <p class="small muted" style="margin-bottom:0">
+      命令行快捷入口：<code>symagent attack-frontier &lt;cipher&gt;</code> · <code>symagent mission start --cipher simeck --background</code> · <code>symagent mcp</code>
+    </p>
+  </div>
+</div>
+
+<h2>📋 探索任务列表与实时进展</h2>
+{% if missions %}
+<div class="table-wrap">
+  <table>
+    <thead>
+      <tr><th>ID</th><th>算法</th><th>方向</th><th>状态</th><th>进度</th><th>新发现</th><th>最佳发现摘要</th><th>操作</th></tr>
+    </thead>
+    <tbody>
+    {% for m in missions %}
+      <tr>
+        <td>#{{ m.id }}</td>
+        <td><a href="{{ url_for('cipher_detail', slug=m.cipher_slug) }}"><code>{{ m.cipher_slug }}</code></a></td>
+        <td>{{ m.direction }}</td>
+        <td><span class="badge {{ 'good' if m.status in ('discovered','completed') else ('warn' if m.status == 'stopped' else '') }}">{{ m.status }}</span></td>
+        <td>{{ m.current_iteration }} / {{ m.max_iterations }}</td>
+        <td><strong>{{ m.discovery_count }}</strong></td>
+        <td class="small">{{ m.best_summary or m.goal }}</td>
+        <td style="white-space:nowrap">
+          <button type="button" class="btn-secondary small" onclick="stepMission({{ m.id }})">+3 步</button>
+          <button type="button" class="btn-secondary small" onclick="stopMission({{ m.id }})">停止</button>
+        </td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% else %}
+<p class="muted">暂无长程探索任务。可在上方选择任意算法立即启动。</p>
+{% endif %}
+
+<script>
+async function launchMission(background) {
+  const msg = document.getElementById('mission-msg');
+  msg.style.display = 'block';
+  msg.className = 'flash';
+  msg.textContent = background ? '正在启动后台长程探索…' : '正在同步执行 3 步自主探索…';
+  const payload = {
+    cipher: document.getElementById('m-cipher').value,
+    direction: document.getElementById('m-direction').value,
+    max_iterations: parseInt(document.getElementById('m-iters').value || '15', 10),
+    goal: document.getElementById('m-goal').value || '自主探索降轮区分器与最新攻击复杂度边界',
+    stop_on_discovery: document.getElementById('m-stop-disc').checked,
+    background: background,
+    steps: 3,
+  };
+  const resp = await fetch('/api/missions/start', {
+    method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(payload)
+  });
+  const data = await resp.json();
+  if (data.ok) {
+    msg.className = 'flash good';
+    msg.textContent = `✅ 已启动任务 #${data.mission.id}（状态：${data.mission.status}，进度：${data.mission.current_iteration}/${data.mission.max_iterations}）`;
+    setTimeout(() => location.reload(), 800);
+  } else {
+    msg.className = 'flash warn';
+    msg.textContent = '❌ 启动失败：' + (data.error || '未知错误');
+  }
+}
+document.getElementById('mission-form').addEventListener('submit', e => { e.preventDefault(); launchMission(true); });
+document.getElementById('m-sync-btn').addEventListener('click', () => launchMission(false));
+async function stepMission(id) {
+  await fetch(`/api/missions/${id}/step`, { method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({steps: 3}) });
+  location.reload();
+}
+async function stopMission(id) {
+  await fetch(`/api/missions/${id}/stop`, { method: 'POST' });
+  location.reload();
+}
+</script>
+{% endblock %}

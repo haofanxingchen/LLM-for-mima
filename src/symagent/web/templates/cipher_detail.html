@@ -8,9 +8,10 @@
     <p>{{ cipher.description }}</p>
   </div>
   <div style="display:flex;gap:8px;flex-wrap:wrap">
-    <a class="btn" href="{{ url_for('copilot_page', prompt='请全面分析 ' ~ cipher.name ~ ' 的密码学性质、可执行实验与最新文献', autorun=1) }}">✨ 用副驾分析 {{ cipher.name }}</a>
+    <a class="btn" href="{{ url_for('missions_page', cipher=cipher.slug) }}">🔭 启动长程探索</a>
+    <a class="btn-secondary" href="{{ url_for('copilot_page', prompt='请全面分析 ' ~ cipher.name ~ ' 的密码学性质、可执行实验与最新文献', autorun=1) }}">✨ 用副驾分析 {{ cipher.name }}</a>
     <button type="button" class="btn-secondary" id="live-kat-btn" data-slug="{{ cipher.slug }}">✅ 现场校验测试向量</button>
-    <button type="button" class="btn-secondary" onclick="window.symagentOpenTerminal('semantic-search &quot;{{ cipher.name }}&quot;')">⌨️ 命令行检索</button>
+    <button type="button" class="btn-secondary" onclick="window.symagentOpenTerminal('attack-frontier {{ cipher.slug }}')">⌨️ 攻击复杂度前沿</button>
   </div>
 </div>
 <div id="live-kat-banner" class="flash" style="display:none;margin-bottom:14px"></div>
@@ -48,6 +49,24 @@
   <div class="card stat"><div class="value">{{ cipher.key_bits or '-' }}</div><div class="label">密钥长度 (bit)</div></div>
   <div class="card stat"><div class="value">{{ cipher.rounds or '-' }}</div><div class="label">总轮数</div></div>
 </div>
+
+{% if frontier and frontier.best_attack %}
+<div class="card" style="margin-top:14px;border-left:4px solid var(--accent)">
+  <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px">
+    <h2 style="margin:0">📊 最新已知最佳攻击复杂度前沿</h2>
+    <span class="badge {{ 'good' if (frontier.security_margin_pct or 0) >= 25 else 'warn' }}">安全余量：{{ frontier.security_margin_pct if frontier.security_margin_pct is not none else '-' }}%（{{ frontier.best_rounds_reached }}/{{ frontier.total_rounds }} 轮）</span>
+  </div>
+  <div class="grid cols-4" style="margin-top:10px">
+    <div><span class="muted small">最佳攻击类型</span><br><strong>{{ frontier.best_attack.attack_type }}</strong> ({{ frontier.best_attack.year or '-' }})</div>
+    <div><span class="muted small">时间复杂度</span><br><code>{% if frontier.best_attack.time_log2 is not none %}2^{{ frontier.best_attack.time_log2 }}{% else %}-{% endif %}</code></div>
+    <div><span class="muted small">数据复杂度</span><br><code>{% if frontier.best_attack.data_log2 is not none %}2^{{ frontier.best_attack.data_log2 }}{% else %}-{% endif %}</code></div>
+    <div><span class="muted small">存储复杂度</span><br><code>{% if frontier.best_attack.memory_log2 is not none %}2^{{ frontier.best_attack.memory_log2 }}{% else %}-{% endif %}</code></div>
+  </div>
+  {% if frontier.best_attack.notes %}
+  <p class="small muted" style="margin:8px 0 0">{{ frontier.best_attack.notes }}</p>
+  {% endif %}
+</div>
+{% endif %}
 
 <h2>变体</h2>
 {% if cipher.variants %}
