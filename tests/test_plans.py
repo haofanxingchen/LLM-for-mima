@@ -1,3 +1,5 @@
+import pytest
+
 from symagent import evidence, plans
 from symagent.db import init_db
 from symagent.research import pipeline
@@ -305,6 +307,7 @@ def test_plan_fill_executes_generated_model(monkeypatch, tmp_path):
 
 
 def test_sample_plan_records_experiment_and_evidence(monkeypatch, tmp_path):
+    pytest.importorskip("torch")
     from symagent.analysis import gpu_gift
 
     conn = init_db(tmp_path / "test.sqlite3")
