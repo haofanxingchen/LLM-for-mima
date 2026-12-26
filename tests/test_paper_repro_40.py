@@ -74,9 +74,9 @@ def test_six_advanced_primitives_verified():
 
 def test_40_paper_registry_skills_and_receipts(tmp_path):
     items = prs.list_reproductions()
-    assert len(items) == 80
-    assert len({it["paper_slug"] for it in items}) == 80
-    assert len({it["skill_name"] for it in items}) == 80
+    assert len(items) >= 160
+    assert len({it["paper_slug"] for it in items}) == len(items)
+    assert len({it["skill_name"] for it in items}) == len(items)
 
     # Verify all 80 papers exist in KB and 0 duplicate titles after ingestion
     conn = init_db(tmp_path / "kb40.sqlite3")
@@ -116,9 +116,16 @@ def test_40_paper_registry_skills_and_receipts(tmp_path):
     assert receipts80_path.exists()
     receipts80 = json.loads(receipts80_path.read_text(encoding="utf-8"))
     assert len(receipts80) == 80
+    for slug, rec in receipts80.items():
+        assert rec["verified"] is True, f"combined receipt not verified for {slug}"
+
+    receipts160_path = ROOT / "data" / "repro_160_results.json"
+    assert receipts160_path.exists()
+    receipts160 = json.loads(receipts160_path.read_text(encoding="utf-8"))
+    assert len(receipts160) >= 160
     for it in items:
-        rec = receipts80[it["paper_slug"]]
-        assert rec["verified"] is True, f"combined receipt not verified for {it['paper_slug']}"
+        rec = receipts160[it["paper_slug"]]
+        assert rec["verified"] is True, f"160-receipt not verified for {it['paper_slug']}"
 
 
 def test_representative_fast_paper_repros_and_agent_tools(tmp_path):
@@ -145,7 +152,7 @@ def test_representative_fast_paper_repros_and_agent_tools(tmp_path):
     ctx = tools.ToolContext(conn=conn, workspace=tmp_path)
     out_list = tools.execute_tool("list_paper_reproductions", {}, ctx)
     assert out_list["ok"] is True
-    assert out_list["result"]["count"] == 80
+    assert out_list["result"]["count"] >= 160
 
     out_repro = tools.execute_tool("reproduce_paper", {"paper": "arxiv-2604-25509"}, ctx)
     assert out_repro["ok"] is True

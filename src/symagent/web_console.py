@@ -489,6 +489,10 @@ def run_workbench_action(
             "blake2s": ("BLAKE2s 压缩函数差分扩散分析", lambda: fc.analyze_blake2s_diff(rounds=2)),
             "chaskey": ("Chaskey-12 ARX 差分-线性实测分析", lambda: fc.analyze_chaskey_dl(rounds=3)),
             "ripemd128": ("RIPEMD-128 双线 ARX 压缩函数差分扩散分析", lambda: fc.analyze_ripemd128_diff(steps=16)),
+            "rc5": ("RC5-32/12/16 数据相关循环移位差分分析", lambda: fc.analyze_rc5_diff(rounds=4)),
+            "noekeon": ("NOEKEON 对合 Gamma S 盒与 Direct/Indirect 结构审计", lambda: fc.analyze_noekeon_structure(rounds=4)),
+            "simeck": ("Simeck32/64 AND-RX 轻量级 Feistel 差分分析", lambda: fc.analyze_simeck_diff(rounds=6)),
+            "kuznyechik": ("Kuznyechik S 盒 pi 与 16 字节 MDS(BN=17) 审计", lambda: fc.analyze_kuznyechik_components(rounds=2)),
         }
         if demo_id not in dispatch:
             return {"ok": False, "action": act, "error": f"未知演示项：{demo_id}"}

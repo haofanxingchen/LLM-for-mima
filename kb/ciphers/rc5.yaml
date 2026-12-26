@@ -1,0 +1,55 @@
+cipher:
+  slug: rc5
+  name: RC5
+  family: block
+  structure: Data-Dependent Rotation ARX Feistel (RC5-w/r/b, default RC5-32/12/16)
+  block_bits: 64
+  key_bits: 128
+  rounds: 12
+  year: 1994
+  standard: RFC-2040
+  verified: true
+  description: Ronald Rivest (FSE 1994 / IETF RFC 2040) 提出的参数化分组密码，以数据相关循环移位（data-dependent rotations）作为核心非线性源。RC5-32/12/16 采用 64-bit 分组、12 轮（26 个 32-bit 子密钥）与 128-bit 密钥；它是差分分析、线性分析与数据相关旋转弱密钥研究的经典基准靶标。
+  spec:
+    block_bits: 64
+    key_bits: 128
+    rounds: 12
+    round_function: "A = ROTL32(A ^ B, B & 31) + S[2i]; B = ROTL32(B ^ A, A & 31) + S[2i+1]"
+    key_schedule: "基于黄金比例与自然常数派生幻数 P32=0xB7E15163, Q32=0x9E3779B9，3*max(t,c) 步混合扩展至 2(r+1) 个 32-bit 字"
+    linear_layer: "数据相关 32-bit 循环左移与跨半块异或"
+variants:
+  - name: RC5-32/12/16
+    block_bits: 64
+    key_bits: 128
+    rounds: 12
+    notes: "RFC 2040 标准推荐参数"
+components:
+  - kind: arx-round
+    name: RC5-32 Data-Dependent Rotation Feistel Round
+    source: Rivest FSE 1994 / IETF RFC 2040 Section 5
+    spec:
+      word_bits: 32
+      p32: "0xB7E15163"
+      q32: "0x9E3779B9"
+test_vectors:
+  - variant: RC5-32/12/16
+    key_hex: "00000000000000000000000000000000"
+    plaintext_hex: "0000000000000000"
+    ciphertext_hex: "21a5dbee154b8f6d"
+    source: IETF RFC 2040 Section 5 Test Vector 1
+    verified: true
+    notes: "RFC 2040 官方全零密钥/明文测试向量（小端字节序），加解密双向核验通过。"
+  - variant: RC5-32/12/16
+    key_hex: "915f4619be41b2516355a50110a9ce91"
+    plaintext_hex: "21a5dbee154b8f6d"
+    ciphertext_hex: "f7c013ac5b2b8952"
+    source: IETF RFC 2040 Section 5 Test Vector 2
+    verified: true
+    notes: "RFC 2040 官方测试向量 2，加解密双向核验通过。"
+  - variant: RC5-32/12/16
+    key_hex: "783348e75aeb0f2fd7b169bb8dc16787"
+    plaintext_hex: "f7c013ac5b2b8952"
+    ciphertext_hex: "2f42b3b70369fc92"
+    source: IETF RFC 2040 Section 5 Test Vector 3
+    verified: true
+    notes: "RFC 2040 官方测试向量 3，加解密双向核验通过。"

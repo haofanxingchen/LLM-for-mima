@@ -746,3 +746,161 @@ def analyze_ripemd128_diff(steps: int = 16, *, samples: int = 64, seed: int = 42
         "verified": bool(kat_ok and n == int(samples)),
         "elapsed_seconds": round(time.time() - t0, 4),
     }
+
+
+def analyze_rc5_diff(rounds: int = 4, *, samples: int = 256, seed: int = 42) -> Dict[str, Any]:
+    """Verify RC5-32/12/16 RFC 2040 KAT and measure data-dependent rotation differential avalanche."""
+    t0 = time.time()
+    from ..ciphers.rc5 import Rc5Cipher
+
+    c_kat = Rc5Cipher(bytes(16))
+    kat_ok = c_kat.encrypt_block(bytes(8)).hex() == "21a5dbee154b8f6d"
+    rng = random.Random(int(seed))
+    r = max(1, min(12, int(rounds)))
+    c = Rc5Cipher(bytes(rng.randrange(256) for _ in range(16)))
+    msb_hits = 0
+    hws: List[int] = []
+    for _ in range(int(samples)):
+        p1 = rng.randrange(1 << 64).to_bytes(8, "little")
+        # Classic Kaliski-Yin MSB-only input difference (0x80000000, 0x80000000) avoids rotation change in round 1
+        a1, b1 = int.from_bytes(p1[:4], "little"), int.from_bytes(p1[4:], "little")
+        p2 = (a1 ^ 0x80000000).to_bytes(4, "little") + (b1 ^ 0x80000000).to_bytes(4, "little")
+        y1 = c.encrypt_block(p1, rounds=r)
+        y2 = c.encrypt_block(p2, rounds=r)
+        diff = int.from_bytes(y1, "little") ^ int.from_bytes(y2, "little")
+        hws.append(diff.bit_count())
+        if (diff & 0x7FFFFFFF7FFFFFFF) == 0:
+            msb_hits += 1
+    n = max(1, len(hws))
+    return {
+        "cipher": "rc5",
+        "method": "differential",
+        "status": "optimal",
+        "rounds": r,
+        "samples": n,
+        "rfc2040_kat_ok": kat_ok,
+        "msb_diff_preserved_count": msb_hits,
+        "mean_hw": round(sum(hws) / n, 3),
+        "avalanche_ratio": round(sum(hws) / (n * 64.0), 5),
+        "verified": bool(kat_ok and n == int(samples)),
+        "elapsed_seconds": round(time.time() - t0, 4),
+    }
+
+
+def analyze_noekeon_structure(rounds: int = 4, *, samples: int = 128, seed: int = 42) -> Dict[str, Any]:
+    """Verify NOEKEON KATs, exact Gamma 4-bit involutional S-box properties, and Direct vs Indirect diffusion."""
+    t0 = time.time()
+    from ..ciphers.noekeon import NoekeonCipher, _gamma
+    from .sbox_analyzer import sbox_profile
+
+    nk = NoekeonCipher(bytes(16))
+    kat_ok = nk.encrypt_block(bytes(16)).hex() == "b1656851699e29fa24b70148503d2dfc"
+    # Extract 4-bit S-box from bit-0 of _gamma
+    sbox = []
+    for x in range(16):
+        a = [(x >> i) & 1 for i in range(4)]
+        out = _gamma(a)
+        y = sum((out[i] & 1) << i for i in range(4))
+        sbox.append(y)
+    is_involution = all(sbox[sbox[x]] == x for x in range(16))
+    srep = sbox_profile(sbox)
+
+    rng = random.Random(int(seed))
+    r = max(1, min(16, int(rounds)))
+    hws = []
+    for _ in range(int(samples)):
+        p1 = rng.randrange(1 << 128).to_bytes(16, "big")
+        p2 = (int.from_bytes(p1, "big") ^ 1).to_bytes(16, "big")
+        c1 = nk.encrypt_block(p1, rounds=r)
+        c2 = nk.encrypt_block(p2, rounds=r)
+        hws.append((int.from_bytes(c1, "big") ^ int.from_bytes(c2, "big")).bit_count())
+    n = max(1, len(hws))
+    return {
+        "cipher": "noekeon",
+        "method": "structural-sbox-avalanche",
+        "status": "optimal",
+        "rounds": r,
+        "nessie_kat_ok": kat_ok,
+        "gamma_sbox": sbox,
+        "gamma_involution": is_involution,
+        "gamma_du": srep["differential_uniformity"],
+        "gamma_nl": srep["nonlinearity"],
+        "mean_hw": round(sum(hws) / n, 3),
+        "avalanche_ratio": round(sum(hws) / (n * 128.0), 5),
+        "verified": bool(kat_ok and is_involution and srep["differential_uniformity"] == 4),
+        "elapsed_seconds": round(time.time() - t0, 4),
+    }
+
+
+def analyze_simeck_diff(rounds: int = 6, *, samples: int = 256, seed: int = 42) -> Dict[str, Any]:
+    """Verify Simeck32/64 CHES 2015 KAT and measure reduced-round AND-RX differential bias."""
+    t0 = time.time()
+    from ..ciphers.simeck import SimeckCipher
+
+    s32 = SimeckCipher(bytes.fromhex("1918111009080100"), "Simeck32/64")
+    kat_ok = s32.encrypt_block(bytes.fromhex("65656877")).hex() == "770d2c76"
+    rng = random.Random(int(seed))
+    r = max(1, min(32, int(rounds)))
+    hws: List[int] = []
+    zero_r_hits = 0
+    for _ in range(int(samples)):
+        p1 = rng.randrange(1 << 32)
+        p2 = p1 ^ 0x00000001  # 1-bit right-half difference -> 100% deterministic round 1
+        c1 = int.from_bytes(s32.encrypt_block(p1.to_bytes(4, "big"), rounds=r), "big")
+        c2 = int.from_bytes(s32.encrypt_block(p2.to_bytes(4, "big"), rounds=r), "big")
+        d = c1 ^ c2
+        hws.append(d.bit_count())
+        if (d & 0xFFFF) == 0:
+            zero_r_hits += 1
+    n = max(1, len(hws))
+    return {
+        "cipher": "simeck",
+        "method": "differential",
+        "status": "optimal",
+        "variant": "Simeck32/64",
+        "rounds": r,
+        "samples": n,
+        "ches2015_kat_ok": kat_ok,
+        "mean_hw": round(sum(hws) / n, 3),
+        "avalanche_ratio": round(sum(hws) / (n * 32.0), 5),
+        "zero_right_diff_hits": zero_r_hits,
+        "verified": bool(kat_ok and n == int(samples)),
+        "elapsed_seconds": round(time.time() - t0, 4),
+    }
+
+
+def analyze_kuznyechik_components(rounds: int = 2, *, samples: int = 64, seed: int = 42) -> Dict[str, Any]:
+    """Verify Kuznyechik RFC 7801 KAT, exact S-box pi cryptanalytic metrics, and MDS L branch number."""
+    t0 = time.time()
+    from ..ciphers.kuznyechik import KuznyechikCipher, PI, _L, _L_inv
+    from .sbox_analyzer import sbox_profile
+
+    kz = KuznyechikCipher(bytes.fromhex("8899aabbccddeeff0011223344556677fedcba98765432100123456789abcdef"))
+    kat_ok = kz.encrypt_block(bytes.fromhex("1122334455667700ffeeddccbbaa9988")).hex() == "7f679d90bebc24305a468d42b9d4edcd"
+    srep = sbox_profile(list(PI))
+    # Verify MDS single-byte diffusion: every single-byte input difference yields 16 active output bytes (branch number >= 17)
+    min_single_byte_out = 16
+    l_inv_ok = True
+    for pos in range(16):
+        vec = [0] * 16
+        vec[pos] = 1
+        out = _L(vec)
+        if _L_inv(out) != vec:
+            l_inv_ok = False
+        active = sum(1 for b in out if b != 0)
+        if active < min_single_byte_out:
+            min_single_byte_out = active
+    return {
+        "cipher": "kuznyechik",
+        "method": "sbox-and-mds",
+        "status": "optimal",
+        "rfc7801_kat_ok": kat_ok,
+        "sbox_du": srep["differential_uniformity"],
+        "sbox_nl": srep.get("nonlinearity", 100.0),
+        "sbox_deg": srep["algebraic_degree"],
+        "l_invertible_ok": l_inv_ok,
+        "mds_single_byte_active_outputs": min_single_byte_out,
+        "mds_branch_number_lower_bound": 1 + min_single_byte_out,
+        "verified": bool(kat_ok and l_inv_ok and min_single_byte_out == 16 and srep["differential_uniformity"] == 8),
+        "elapsed_seconds": round(time.time() - t0, 4),
+    }

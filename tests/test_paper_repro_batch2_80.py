@@ -123,7 +123,7 @@ def test_fast_batch2_repros_tools_and_web_skills(tmp_path):
 
     r3 = client.get("/api/repro-papers")
     assert r3.status_code == 200
-    assert len(r3.get_json()) == 80
+    assert len(r3.get_json()) >= 160
 
     r4 = client.get("/api/skills?only=runnable")
     assert r4.status_code == 200

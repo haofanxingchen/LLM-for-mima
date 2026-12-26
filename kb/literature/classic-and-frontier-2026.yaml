@@ -1,0 +1,111 @@
+papers:
+  - slug: rivest1994rc5
+    title: "The RC5 Encryption Algorithm"
+    authors: "Ronald L. Rivest"
+    year: 1994
+    venue: "FSE 1994 / IETF RFC 2040"
+    url: "https://datatracker.ietf.org/doc/html/rfc2040"
+    category: "1.3"
+    subcategory: "design-arx"
+    tags: [rc5, arx, data-dependent-rotation, block-cipher, rfc-2040]
+    abstract: "Introduces RC5-w/r/b, a parameterized symmetric block cipher relying heavily on data-dependent rotations as its primary source of nonlinearity."
+
+  - slug: kaliski1995rc5-diff
+    title: "On Differential and Linear Cryptanalysis of the RC5 Encryption Algorithm"
+    authors: "Burton S. Kaliski Jr., Yiqun Lisa Yin"
+    year: 1995
+    venue: "CRYPTO 1995"
+    url: "https://doi.org/10.1007/3-540-44750-4_14"
+    category: "1.1"
+    subcategory: "differential-linear"
+    tags: [rc5, differential, linear, data-dependent-rotation, crypto1995]
+    abstract: "First differential and linear cryptanalysis of RC5, quantifying how data-dependent rotations affect differential propagation and linear approximations."
+
+  - slug: biryukov1998rc5-diff
+    title: "Improved Differential Cryptanalysis of RC5"
+    authors: "Alex Biryukov, Eyal Kushilevitz"
+    year: 1998
+    venue: "EUROCRYPT 1998"
+    url: "https://doi.org/10.1007/BFb0054119"
+    category: "1.1"
+    subcategory: "differential"
+    tags: [rc5, differential, eurocrypt1998, partial-differential]
+    abstract: "Improves differential cryptanalysis of RC5-32/12 using partial differentials and good pairs exploiting rotation invariance."
+
+  - slug: daemen2000noekeon
+    title: "NESSIE Proposal: NOEKEON"
+    authors: "Joan Daemen, Michaël Peeters, Gilles Van Assche, Vincent Rijmen"
+    year: 2000
+    venue: "NESSIE First Workshop 2000"
+    url: "https://gro.noekeon.org/"
+    category: "1.3"
+    subcategory: "design-spn"
+    tags: [noekeon, spn, involution, bitslice, nessie]
+    abstract: "Design specification of the 128-bit involutional bit-sliced block cipher NOEKEON in both Direct and Indirect keying modes."
+
+  - slug: knudsen2000noekeon-rk
+    title: "Related-Key Differential Attack on Direct-Mode NOEKEON"
+    authors: "Lars R. Knudsen, Vincent Rijmen"
+    year: 2000
+    venue: "NESSIE Public Report 2000"
+    url: "https://gro.noekeon.org/"
+    category: "1.1"
+    subcategory: "related-key"
+    tags: [noekeon, related-key, differential, direct-mode]
+    abstract: "Demonstrates related-key differential vulnerabilities of Direct-Mode NOEKEON due to its trivial key schedule, motivating Indirect Mode."
+
+  - slug: yang2015simeck
+    title: "The Simeck Family of Lightweight Block Ciphers"
+    authors: "Gangqiang Yang, Bo Zhu, Valentin Suder, Mark D. Aagaard, Guang Gong"
+    year: 2015
+    venue: "CHES 2015"
+    url: "https://doi.org/10.1007/978-3-662-48324-4_16"
+    category: "1.3"
+    subcategory: "design-lightweight"
+    tags: [simeck, lightweight, feistel, and-rx, ches2015]
+    abstract: "Introduces Simeck32/64, Simeck48/96, and Simeck64/128 combining SIMON's round function structure with SPECK-style round-function reuse in key scheduling."
+
+  - slug: kolbl2016simeck-diff
+    title: "Differential and Linear Analysis of Simeck"
+    authors: "Stefan Kölbl, Arnab Roy"
+    year: 2016
+    venue: "INDOCRYPT 2016 / ePrint 2015/932"
+    url: "https://eprint.iacr.org/2015/932"
+    category: "1.1"
+    subcategory: "differential-linear"
+    tags: [simeck, differential, linear, sat, indocrypt2016]
+    abstract: "Provides SAT-based optimal differential and linear trails and hull clustering bounds for Simeck32/64, Simeck48/96, and Simeck64/128."
+
+  - slug: qiao2016simeck-dynamic
+    title: "Differential Analysis on Simeck and SIMON with Dynamic Key-Guessing Techniques"
+    authors: "Kexin Qiao, Lei Hu, Siwei Sun"
+    year: 2016
+    venue: "ICISSP 2016 / ePrint 2015/902"
+    url: "https://eprint.iacr.org/2015/902"
+    category: "1.1"
+    subcategory: "differential"
+    tags: [simeck, simon, differential, dynamic-key-guessing]
+    abstract: "Applies dynamic key-guessing to reduced-round Simeck and SIMON differential key-recovery attacks."
+
+  - slug: rfc7801-kuznyechik
+    title: "GOST R 34.12-2015: Block Cipher Kuznyechik (IETF RFC 7801)"
+    authors: "V. Dolmatov (Ed.)"
+    year: 2016
+    venue: "IETF RFC 7801"
+    url: "https://datatracker.ietf.org/doc/html/rfc7801"
+    category: "1.3"
+    subcategory: "standard-spn"
+    tags: [kuznyechik, gost, spn, mds, rfc-7801]
+    abstract: "Official IETF specification of the Russian 128-bit SPN block cipher Kuznyechik with 256-bit key, 8-bit S-box pi, and 16-byte MDS linear transformation."
+
+  - slug: alTawy2015kuznyechik-mitm
+    title: "Meet-in-the-Middle Attacks on Reduced-Round Kuznyechik"
+    authors: "Riham AlTawy, Amr M. Youssef"
+    year: 2015
+    venue: "IEICE Transactions / ePrint 2015/052"
+    url: "https://eprint.iacr.org/2015/052"
+    category: "1.1"
+    subcategory: "mitm"
+    tags: [kuznyechik, mitm, spn, mds, reduced-round]
+    abstract: "Presents meet-in-the-middle key-recovery attacks on 5-round Kuznyechik exploiting byte-level multiset propagation through the MDS linear layer."
+

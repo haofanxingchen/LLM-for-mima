@@ -1351,10 +1351,80 @@ def list_reproductions() -> List[Dict[str, Any]]:
     return items
 
 
-# Merge batch 2 (#41-#80) into REPRODUCTIONS so CLI, Web, and Agent tools expose all 80.
+# Merge batches 2 (#41-#80), 3 (#81-#120), and 4 (#121-#160) into REPRODUCTIONS.
 from .paper_repro_batch2 import REPRODUCTIONS_BATCH2 as _REPRODUCTIONS_BATCH2
+from .paper_repro_batch3 import REPRODUCTIONS_BATCH3 as _REPRODUCTIONS_BATCH3
+from .paper_repro_batch4 import REPRODUCTIONS_BATCH4 as _REPRODUCTIONS_BATCH4
 
 REPRODUCTIONS.update(_REPRODUCTIONS_BATCH2)
+REPRODUCTIONS.update(_REPRODUCTIONS_BATCH3)
+REPRODUCTIONS.update(_REPRODUCTIONS_BATCH4)
+
+
+def reproduction_stats() -> Dict[str, Any]:
+    """Return summary coverage statistics across all registered runnable paper reproductions."""
+    by_category: Dict[str, int] = {}
+    by_cipher: Dict[str, int] = {}
+    for meta in REPRODUCTIONS.values():
+        cat = str(meta.get("category") or "other")
+        by_category[cat] = by_category.get(cat, 0) + 1
+        for c in meta.get("ciphers") or []:
+            by_cipher[c] = by_cipher.get(c, 0) + 1
+    return {
+        "total_reproductions": len(REPRODUCTIONS),
+        "unique_ciphers_covered": len(by_cipher),
+        "by_category": dict(sorted(by_category.items())),
+        "top_ciphers": dict(sorted(by_cipher.items(), key=lambda kv: (-kv[1], kv[0]))[:20]),
+    }
+
+
+def run_reproduction_batch(
+    *,
+    cipher: Optional[str] = None,
+    category: Optional[str] = None,
+    limit: Optional[int] = None,
+) -> Dict[str, Any]:
+    """Run a filtered batch of registered paper reproductions and return aggregate verification metrics."""
+    t0 = time.time()
+    c_filter = (cipher or "").strip().lower()
+    cat_filter = (category or "").strip().lower()
+    selected: List[str] = []
+    for slug, meta in REPRODUCTIONS.items():
+        if c_filter and c_filter not in [x.lower() for x in meta.get("ciphers", [])]:
+            continue
+        if cat_filter and not str(meta.get("category", "")).lower().startswith(cat_filter):
+            continue
+        selected.append(slug)
+    if limit is not None and limit > 0:
+        selected = selected[: int(limit)]
+    items: List[Dict[str, Any]] = []
+    passed = 0
+    for slug in selected:
+        try:
+            res = run_reproduction(slug)
+            if res["verified"]:
+                passed += 1
+            items.append({
+                "paper_slug": slug,
+                "skill_name": res["skill_name"],
+                "verified": res["verified"],
+                "elapsed_seconds": res["elapsed_seconds"],
+            })
+        except Exception as exc:
+            items.append({
+                "paper_slug": slug,
+                "skill_name": REPRODUCTIONS[slug]["skill_name"],
+                "verified": False,
+                "error": f"{type(exc).__name__}: {exc}",
+            })
+    return {
+        "total_selected": len(selected),
+        "passed": passed,
+        "failed": len(selected) - passed,
+        "verified": passed == len(selected) and len(selected) > 0,
+        "elapsed_seconds": round(time.time() - t0, 3),
+        "items": items,
+    }
 
 
 def run_reproduction(paper_slug: str) -> Dict[str, Any]:

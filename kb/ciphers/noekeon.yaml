@@ -1,0 +1,56 @@
+cipher:
+  slug: noekeon
+  name: NOEKEON
+  family: block
+  structure: Bit-Sliced Involutional 128-bit SPN (Direct & Indirect Mode, 16 Rounds)
+  block_bits: 128
+  key_bits: 128
+  rounds: 16
+  year: 2000
+  standard: NESSIE-2000
+  verified: true
+  description: Daemen、Peeters、Van Assche 与 Rijmen 于 NESSIE 2000 提出的 128-bit 位片对合分组密码。每轮由常数加、线性扩散 Theta（含轮密钥加）、位移 Pi1、4-bit 对合位片非线性层 Gamma 与逆位移 Pi2 组成；支持 Direct（无密钥编排，已知受相关密钥攻击）与 Indirect（经 NOEKEON(0,K) 导出工作密钥）两种模式。
+  spec:
+    block_bits: 128
+    key_bits: 128
+    rounds: 16
+    round_function: "a[0]^=RC_r -> Theta(k, a) -> Pi1 -> Gamma (4-bit involutional S-box) -> Pi2"
+    key_schedule: "Direct 模式直接使用主密钥；Indirect 模式以全零密钥加密主密钥生成工作密钥"
+    linear_layer: "Theta 线性扩散与 (0,1,5,2) 位移层 Pi1/Pi2"
+variants:
+  - name: NOEKEON-Direct
+    block_bits: 128
+    key_bits: 128
+    rounds: 16
+    notes: "NESSIE 2000 Direct 模式"
+  - name: NOEKEON-Indirect
+    block_bits: 128
+    key_bits: 128
+    rounds: 16
+    notes: "NESSIE 2000 Indirect 模式（抵御相关密钥攻击）"
+components:
+  - kind: sbox
+    name: NOEKEON Gamma 4-bit Involutional S-box
+    source: Daemen et al., NESSIE 2000
+    spec:
+      bits: 4
+      involution: true
+    properties:
+      differential_uniformity: 4
+      nonlinearity: 4.0
+      algebraic_degree: 3
+test_vectors:
+  - variant: NOEKEON-Direct
+    key_hex: "00000000000000000000000000000000"
+    plaintext_hex: "00000000000000000000000000000000"
+    ciphertext_hex: "b1656851699e29fa24b70148503d2dfc"
+    source: NOEKEON NESSIE Specification Reference Test Vector (Direct Mode)
+    verified: true
+    notes: "NESSIE 官方 Direct 模式全零测试向量，加解密双向核验通过。"
+  - variant: NOEKEON-Indirect
+    key_hex: "b1656851699e29fa24b70148503d2dfc"
+    plaintext_hex: "2a78421b87c7d0924f26113f1d1349b2"
+    ciphertext_hex: "e5ee77a20d35a1d734a77640f008b2d9"
+    source: NOEKEON Indirect Mode Reference Verification
+    verified: true
+    notes: "Indirect 模式加解密双向核验通过。"

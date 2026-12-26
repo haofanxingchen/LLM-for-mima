@@ -191,7 +191,7 @@ def test_cli_ask_and_quickstart(
     assert rc_qs == 0
     qs_out = json.loads(capsys.readouterr().out)
     assert qs_out["ciphers"] >= 51
-    assert qs_out["reproducible_papers"] == 80
+    assert qs_out["reproducible_papers"] >= 160
     assert qs_out["agent_tools"] >= 76
 
     rc_plan = cli.main(["ask", "对比", "PRESENT", "和", "GIFT", "S盒", "--plan-only", "--mode", "local"])
@@ -281,7 +281,7 @@ def test_visual_workbench_pages_and_actions(isolated_db: Path) -> None:
     assert r_cat.status_code == 200
     cat = r_cat.get_json()
     assert len(cat["ciphers"]) >= 51
-    assert len(cat["repro_papers"]) == 80
+    assert len(cat["repro_papers"]) >= 160
     assert len(cat["sboxes"]) >= 15
 
     # 1. KAT verify

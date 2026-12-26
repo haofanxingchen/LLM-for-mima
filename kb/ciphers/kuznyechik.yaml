@@ -1,0 +1,50 @@
+cipher:
+  slug: kuznyechik
+  name: Kuznyechik
+  family: block
+  structure: 128-bit SPN with 8-bit S-box pi and 16-byte MDS Linear Layer L (GOST R 34.12-2015)
+  block_bits: 128
+  key_bits: 256
+  rounds: 10
+  year: 2015
+  standard: GOST-R-34.12-2015 / RFC-7801
+  verified: true
+  description: 俄罗斯国家分组密码标准（GOST R 34.12-2015 / ISO/IEC 18033-3 / IETF RFC 7801）。采用 128-bit 分组、256-bit 密钥与 10 轮 SPN 结构（9 轮完整 X-S-L 加末轮密钥白化），其线性层 L 为基于 GF(2^8)/(x^8+x^7+x^6+x+1) 的 16 字节最大距离可分（MDS，分支数 17）变换；S 盒 pi 的逆向代数结构分解（Biryuokov–Perrin–Udovenko CRYPTO 2016）也是密码分析史著名成果。
+  spec:
+    block_bits: 128
+    key_bits: 256
+    rounds: 10
+    round_function: "X(K_i) -> S(pi) -> L(16-step LFSR MDS over GF(2^8))"
+    key_schedule: "32 轮 Feistel 网络迭代，轮常数为 C_i = L(i) (i=1..32)，每 8 轮输出一对 128-bit 轮密钥"
+    linear_layer: "16 字节 MDS 变换 L（分支数 17，不可约多项式 0x1C3）"
+variants:
+  - name: Kuznyechik-128/256
+    block_bits: 128
+    key_bits: 256
+    rounds: 10
+components:
+  - kind: sbox
+    name: Kuznyechik 8-bit S-box pi
+    source: GOST R 34.12-2015 / RFC 7801 Section 4.1
+    spec:
+      bits: 8
+    properties:
+      differential_uniformity: 8
+      nonlinearity: 100.0
+      algebraic_degree: 7
+  - kind: linear-layer
+    name: Kuznyechik 16-byte MDS Linear Transformation L
+    source: GOST R 34.12-2015 / RFC 7801 Section 4.2
+    spec:
+      field: "GF(2^8) / (x^8 + x^7 + x^6 + x + 1)"
+      size: "16x16 bytes"
+    properties:
+      branch_number: 17
+test_vectors:
+  - variant: Kuznyechik-128/256
+    key_hex: "8899aabbccddeeff0011223344556677fedcba98765432100123456789abcdef"
+    plaintext_hex: "1122334455667700ffeeddccbbaa9988"
+    ciphertext_hex: "7f679d90bebc24305a468d42b9d4edcd"
+    source: GOST R 34.12-2015 Appendix A.1 / IETF RFC 7801 Section 5.4
+    verified: true
+    notes: "GOST R 34.12-2015 / RFC 7801 官方标准测试向量，加解密双向核验通过。"

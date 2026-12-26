@@ -24,11 +24,13 @@ from .grain128 import Grain128Cipher
 from .grain128aead import Grain128AeadCipher
 from .hash import HashFunction
 from .hight import HightCipher
+from .kuznyechik import KuznyechikCipher
 from .lblock import LblockCipher
 from .lea import LeaCipher
 from .led import LedCipher
 from .lowmc import LowMcCipher
 from .midori import Midori64Cipher
+from .noekeon import NoekeonCipher
 from .photon import PhotonCipher
 from .piccolo import PiccoloCipher
 from .poly1305 import Poly1305Mac
@@ -36,9 +38,11 @@ from .poseidon2 import Poseidon2Permutation
 from .present import PresentCipher
 from .prince import PrinceCipher
 from .qarma64 import Qarma64Cipher
+from .rc5 import Rc5Cipher
 from .rectangle import RectangleCipher
 from .ripemd128 import Ripemd128Hash
 from .serpent import SerpentCipher
+from .simeck import SimeckCipher
 from .simon import SimonCipher, simon_from_variant
 from .siphash import SipHashCipher
 from .skinny import SkinnyCipher
@@ -74,13 +78,17 @@ IMPLEMENTATIONS = {
     "des": DesCipher,
     "gift": GiftCipher,
     "hight": HightCipher,
+    "kuznyechik": KuznyechikCipher,
     "lblock": LblockCipher,
     "lea": LeaCipher,
     "led": LedCipher,
     "lowmc": LowMcCipher,
     "midori": Midori64Cipher,
+    "noekeon": NoekeonCipher,
     "qarma64": Qarma64Cipher,
+    "rc5": Rc5Cipher,
     "serpent": SerpentCipher,
+    "simeck": SimeckCipher,
     "skinny": SkinnyCipher,
     "sparx": SparxCipher,
     "tea": TeaCipher,
@@ -157,6 +165,8 @@ def create_cipher(slug: str, key_hex: str, variant: Optional[str] = None,
         if not variant:
             raise ValueError(f"{slug.upper()} requires a variant")
         return IMPLEMENTATIONS[slug](key, variant)  # type: ignore[call-arg]
+    if slug in ("rc5", "noekeon", "simeck", "kuznyechik"):
+        return IMPLEMENTATIONS[slug](key, variant=variant)  # type: ignore[call-arg]
     if slug not in IMPLEMENTATIONS:
         raise KeyError(f"no reference implementation for cipher '{slug}'")
     if slug == "cham":
