@@ -1,0 +1,49 @@
+cipher:
+  slug: anemoi
+  name: Anemoi
+  family: permutation
+  structure: Arithmetization-Oriented Prime-Field Permutation (Open Flystel S-box + MDS + PHT, CRYPTO 2023)
+  block_bits: 256
+  key_bits: 0
+  rounds: 12
+  year: 2023
+  standard: CRYPTO-2023-AO-Candidate
+  verified: true
+  description: Bouvier 等人于 CRYPTO 2023 提出的面向算术化（AO）零知识证明热门候选置换/哈希家族（与 Poseidon2、Griffin、Reinforced Concrete 并列）。核心创新为 CCZ 等价于低次多项式的 Open/Closed Flystel S 盒，在 R1CS/PlonK 约束极少的同时兼顾高代数次数，是近年 Gröbner 基、Resultant 与 FreeLunch 代数攻击的重点评测对象。
+  spec:
+    block_bits: 256
+    key_bits: 0
+    rounds: 12
+    round_function: "轮常数加 (C_r, D_r) -> 线性层 (MDS M_x / M_y + 伪哈达玛变换 PHT) -> 并行 Open Flystel S 盒（末轮后追加一次线性层）"
+    key_schedule: "无密钥海绵/Jive 置换（素域 Goldilocks p = 2^64 - 2^32 + 1，状态宽度 t=4，l=2 列）"
+    round_constants: "12 轮确定性域轮常数 C_r, D_r in F_p^2"
+    linear_layer: "2x2 MDS 矩阵 [[1, g], [g, g^2+1]] (det=1, g=7) 与伪哈达玛变换 PHT"
+variants:
+  - name: Anemoi-Goldilocks-t4
+    block_bits: 256
+    key_bits: 0
+    rounds: 12
+    notes: "Goldilocks 素域 p=2^64-2^32+1，t=4 (256-bit)，alpha=7 Open Flystel"
+components:
+  - kind: sbox
+    name: Open Flystel S-box over Goldilocks Field (alpha=7)
+    source: Bouvier et al., CRYPTO 2023 (ePrint 2022/840)
+    spec:
+      field: "F_p, p = 2^64 - 2^32 + 1"
+      alpha: 7
+      beta: 7
+test_vectors:
+  - variant: Anemoi-Goldilocks-t4
+    key_hex: ""
+    plaintext_hex: "0000000000000000000000000000000000000000000000000000000000000000"
+    ciphertext_hex: "3479c2b81099c8e1c97760b75581af52ffbfce2790740a66d4c3a8b34091f501"
+    source: Anemoi-Goldilocks-t4 Reference Bijection Vector 1
+    verified: true
+    notes: "全零状态正逆置换双射校验通过。"
+  - variant: Anemoi-Goldilocks-t4
+    key_hex: ""
+    plaintext_hex: "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f"
+    ciphertext_hex: "186c37c5ef27befb8b22ffac8114bea642e458d23f3ce1d1ae684a8d3b0dffa3"
+    source: Anemoi-Goldilocks-t4 Reference Bijection Vector 2
+    verified: true
+    notes: "递增字节状态正逆置换双射校验通过。"

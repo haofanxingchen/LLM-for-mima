@@ -651,6 +651,42 @@ CAPABILITIES: List[Dict[str, Any]] = [
         "verifier": "frontier_ciphers.analyze_kuznyechik_components", "status": "implemented",
         "direct_pilot": True,
     },
+    {
+        "cipher": "aes-gcm", "method": "aead-nonce-reuse-forgery", "engine": "gf128-algebra",
+        "kind": "nonce-reuse-forgery", "fixed_endpoints": True,
+        "verifier": "frontier_ciphers.analyze_aes_gcm_forbidden", "status": "implemented",
+        "direct_pilot": True,
+    },
+    {
+        "cipher": "turboshake", "method": "hash-differential", "engine": "keccak12-diff",
+        "kind": "hash-differential-empirical", "fixed_endpoints": False,
+        "verifier": "frontier_ciphers.analyze_turboshake_diff", "status": "implemented-empirical",
+        "direct_pilot": True,
+    },
+    {
+        "cipher": "blake2b", "method": "hash-differential", "engine": "arx64-compression-diff",
+        "kind": "hash-differential-empirical", "fixed_endpoints": False,
+        "verifier": "frontier_ciphers.analyze_blake2b_diff", "status": "implemented-empirical",
+        "direct_pilot": True,
+    },
+    {
+        "cipher": "tinyjambu", "method": "differential", "engine": "nlfsr-diff",
+        "kind": "differential-empirical", "fixed_endpoints": False,
+        "verifier": "frontier_ciphers.analyze_tinyjambu_diff", "status": "implemented-empirical",
+        "direct_pilot": True,
+    },
+    {
+        "cipher": "sparkle", "method": "hash-differential", "engine": "alzette-sponge-diff",
+        "kind": "hash-differential-empirical", "fixed_endpoints": False,
+        "verifier": "frontier_ciphers.analyze_sparkle_diff", "status": "implemented-empirical",
+        "direct_pilot": True,
+    },
+    {
+        "cipher": "anemoi", "method": "algebraic", "engine": "flystel-ao-audit",
+        "kind": "algebraic-exact", "fixed_endpoints": True,
+        "verifier": "frontier_ciphers.analyze_anemoi_algebraic", "status": "implemented",
+        "direct_pilot": True,
+    },
 ]
 
 

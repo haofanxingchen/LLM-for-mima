@@ -1,0 +1,47 @@
+cipher:
+  slug: sparkle
+  name: Sparkle / Esch256
+  family: hash
+  structure: 384-bit ARX Sponge Permutation (Alzette ARX-box + Feistel Linear Layer L_6, NIST LWC Finalist)
+  block_bits: 384
+  key_bits: 0
+  rounds: 11
+  year: 2020
+  standard: NIST-LWC-Finalist
+  verified: true
+  description: Beierle 等人设计的 NIST 轻量级密码（LWC）决赛候选家族（含 Esch256 哈希与 Schwaemm AEAD）。底层采用 384-bit ARX 置换 Sparkle384（6 路并行 64-bit Alzette ARX-box 配合 Feistel 线性层 L_6），兼具极佳的微控制器软件速度与可证明的宽轨迹 ARX 差分/线性界。
+  spec:
+    block_bits: 384
+    rounds: {slim: 7, big: 11}
+    round_function: "常数加 -> 6 路并行 Alzette ARX-box -> Feistel 线性扩散层 L_6（分支旋转与 ell 置换）"
+    padding: "16 字节速率块吸收，经 Feistel 注入 M_3 混入前 6 字，末块区分填充常数 1<<24 与 2<<24"
+    round_constants: "8 个 32-bit 轮常数 c0..c7 = [0xB7E15162, ..., 0xC2B3293D] 与步计数器"
+    permutation: "Sparkle384_7 (7 步) 与 Sparkle384_11 (11 步)"
+variants:
+  - name: Esch256
+    block_bits: 128
+    key_bits: 0
+    rounds: 11
+    notes: "基于 Sparkle384 的 256-bit 轻量级哈希函数"
+components:
+  - kind: permutation
+    name: Sparkle384 Permutation (Alzette + L_6)
+    source: Beierle et al., NIST LWC Finalist Specification
+    spec:
+      branches: 6
+      arx_box: "Alzette 64-bit (rotations 31,24,17,17,0,31,24,16)"
+test_vectors:
+  - variant: Esch256
+    key_hex: ""
+    plaintext_hex: ""
+    ciphertext_hex: "c0e815d78b875dc768c6c8b3afa51987cd69e5c087d387368628a511cfad5730"
+    source: NIST LWC Esch256 LWC_HASH_KAT_256 (empty message)
+    verified: true
+    notes: "Esch256 空消息 32 字节摘要核验通过。"
+  - variant: Esch256
+    key_hex: ""
+    plaintext_hex: "00"
+    ciphertext_hex: "d515fd9c2852d9d6f00c9cf01d858af467eedf21ff68cc14c005b3eff7a6ecd3"
+    source: NIST LWC Esch256 LWC_HASH_KAT_256 (1-byte 0x00 message)
+    verified: true
+    notes: "Esch256 单字节 0x00 摘要核验通过。"

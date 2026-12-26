@@ -493,6 +493,12 @@ def run_workbench_action(
             "noekeon": ("NOEKEON 对合 Gamma S 盒与 Direct/Indirect 结构审计", lambda: fc.analyze_noekeon_structure(rounds=4)),
             "simeck": ("Simeck32/64 AND-RX 轻量级 Feistel 差分分析", lambda: fc.analyze_simeck_diff(rounds=6)),
             "kuznyechik": ("Kuznyechik S 盒 pi 与 16 字节 MDS(BN=17) 审计", lambda: fc.analyze_kuznyechik_components(rounds=2)),
+            "aes-gcm": ("AES-GCM Nonce 重用 Joux Forbidden Attack 伪造", lambda: fc.analyze_aes_gcm_forbidden()),
+            "turboshake": ("TurboSHAKE128/256 (RFC 9861) 12 轮 Keccak 扩散分析", lambda: fc.analyze_turboshake_diff(rounds=3)),
+            "blake2b": ("BLAKE2b-512 64-bit ARX 压缩函数差分扩散", lambda: fc.analyze_blake2b_diff(rounds=2)),
+            "tinyjambu": ("TinyJAMBU-128 (NIST LWC 决赛) NLFSR 扩散分析", lambda: fc.analyze_tinyjambu_diff(steps=256)),
+            "sparkle": ("Sparkle384 / Esch256 (NIST LWC 决赛) ARX 海绵扩散", lambda: fc.analyze_sparkle_diff(steps=4)),
+            "anemoi": ("Anemoi (CRYPTO 2023 ZK 候选) Flystel 双射与全扩散审计", lambda: fc.analyze_anemoi_algebraic(rounds=4)),
         }
         if demo_id not in dispatch:
             return {"ok": False, "action": act, "error": f"未知演示项：{demo_id}"}

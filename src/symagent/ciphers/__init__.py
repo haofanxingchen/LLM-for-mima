@@ -3,11 +3,14 @@ from __future__ import annotations
 from typing import Optional
 
 from .aes import AesCipher
+from .aes_gcm import AesGcmCipher
 from .alzette import AlzetteCipher
+from .anemoi import AnemoiPermutation
 from .aria import AriaCipher
 from .ascon import AsconAeadCipher, AsconHash
 from .base import BlockCipher
 from .belt import BeltCipher
+from .blake2b import Blake2bHash
 from .blake2s import Blake2sHash
 from .blake3 import Blake3Hash
 from .camellia import CamelliaCipher
@@ -47,11 +50,14 @@ from .simon import SimonCipher, simon_from_variant
 from .siphash import SipHashCipher
 from .skinny import SkinnyCipher
 from .sm4 import Sm4Cipher
+from .sparkle import SparkleHash
 from .sparx import SparxCipher
 from .speck import SpeckCipher, speck_from_variant
 from .stream import ChaCha20Cipher, Salsa20Cipher
 from .tea import TeaCipher
+from .tinyjambu import TinyJambuCipher
 from .trivium import TriviumCipher
+from .turboshake import TurboShakeHash
 from .twine import TwineCipher
 from .warp import WarpCipher
 from .xoodoo import XoodooPermutation
@@ -117,6 +123,18 @@ def create_cipher(slug: str, key_hex: str, variant: Optional[str] = None,
         return Poly1305Mac(key, nonce, variant, counter=counter)
     if slug == "chacha20-poly1305":
         return ChaCha20Poly1305Cipher(key, nonce, variant, counter=counter)
+    if slug == "aes-gcm":
+        return AesGcmCipher(key, nonce, variant, counter=counter)
+    if slug == "turboshake":
+        return TurboShakeHash(key, nonce, variant, counter=counter)
+    if slug == "blake2b":
+        return Blake2bHash(key, nonce, variant, counter=counter)
+    if slug == "tinyjambu":
+        return TinyJambuCipher(key, nonce, variant, counter=counter)
+    if slug == "sparkle":
+        return SparkleHash(key, nonce, variant, counter=counter)
+    if slug == "anemoi":
+        return AnemoiPermutation(key, nonce, variant, counter=counter)
     if slug == "chaskey":
         return ChaskeyMac(key, nonce, variant, counter=counter)
     if slug == "blake2s":
@@ -176,4 +194,6 @@ def create_cipher(slug: str, key_hex: str, variant: Optional[str] = None,
 
 def supported() -> list[str]:
     return sorted(set(IMPLEMENTATIONS) | HASH_SLUGS | set(STREAM_IMPLEMENTATIONS)
-                  | {"ascon", "grain-128aead", "blake3", "blake2s", "ripemd128", "siphash", "poseidon2", "poly1305", "chacha20-poly1305", "chaskey"})
+                  | {"ascon", "grain-128aead", "blake3", "blake2s", "blake2b", "ripemd128",
+                     "siphash", "poseidon2", "anemoi", "poly1305", "chacha20-poly1305",
+                     "chaskey", "aes-gcm", "turboshake", "tinyjambu", "sparkle"})

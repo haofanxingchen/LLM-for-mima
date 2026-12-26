@@ -1,0 +1,51 @@
+cipher:
+  slug: blake2b
+  name: BLAKE2b
+  family: hash
+  structure: 64-bit ARX HAIFA Compression Function (12 Rounds, IETF RFC 7693)
+  block_bits: 1024
+  key_bits: 0
+  rounds: 12
+  year: 2013
+  standard: IETF-RFC-7693
+  verified: true
+  description: 面向 64 位平台优化的高速密码杂凑与带密钥 MAC 国际标准（IETF RFC 7693），广泛部署于 Argon2、WireGuard、libsodium、Zcash、Solana 等现代协议。采用 16x64-bit 状态、12 轮 ChaCha 风格 ARX 混合函数 G（循环右移 32/24/16/63）及 10 组消息字置换表 SIGMA。
+  spec:
+    block_bits: 1024
+    rounds: 12
+    round_function: "每轮 4 次列混合 + 4 次对角混合 G(a,b,c,d,x,y)，循环右移常量 (32, 24, 16, 63)"
+    message_schedule: "10 组 16 元素置换表 SIGMA[r mod 10] 调度 16 个 64-bit 消息字"
+    round_constants: "SHA-512 初始常量 IV0..IV7（取自前 8 个素数平方根小数部分）"
+    compression: "Davies-Meyer 风格异或前馈 h_i = h_i ^ v_i ^ v_{i+8}"
+variants:
+  - name: BLAKE2b-512
+    block_bits: 1024
+    key_bits: 0
+    rounds: 12
+  - name: BLAKE2b-256
+    block_bits: 1024
+    key_bits: 0
+    rounds: 12
+components:
+  - kind: compression
+    name: BLAKE2b 64-bit ARX Quarter-Round G
+    source: IETF RFC 7693 Section 3.1
+    spec:
+      word_bits: 64
+      rotations: [32, 24, 16, 63]
+      rounds: 12
+test_vectors:
+  - variant: BLAKE2b-512
+    key_hex: ""
+    plaintext_hex: ""
+    ciphertext_hex: "786a02f742015903c6c6fd852552d272912f4740e15847618a86e217f71f5419d25e1031afee585313896444934eb04b903a685b1448b755d56f701afe9be2ce"
+    source: IETF RFC 7693 / BLAKE2 Official KAT (empty message)
+    verified: true
+    notes: "RFC 7693 官方空消息 64 字节摘要测试向量，核验通过。"
+  - variant: BLAKE2b-512
+    key_hex: ""
+    plaintext_hex: "616263"
+    ciphertext_hex: "ba80a53f981c4d0d6a2797b69f12f6e94c212f14685ac4b74b12bb6fdbffa2d17d87c5392aab792dc252d5de4533cc9518d38aa8dbf1925ab92386edd4009923"
+    source: IETF RFC 7693 Appendix A ('abc')
+    verified: true
+    notes: "RFC 7693 Appendix A 官方 'abc' 测试向量，核验通过。"

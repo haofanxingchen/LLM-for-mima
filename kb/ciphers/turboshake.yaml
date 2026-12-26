@@ -1,0 +1,53 @@
+cipher:
+  slug: turboshake
+  name: TurboSHAKE
+  family: hash
+  structure: 12-Round Reduced Keccak-p[1600, 12] Sponge XOF (IETF RFC 9861)
+  block_bits: 1600
+  key_bits: 0
+  rounds: 12
+  year: 2024
+  standard: IETF-RFC-9861
+  verified: true
+  description: Keccak 团队提出并由 IRTF CFRG 标准化（IETF RFC 9861, 2024–2025）的高速可扩展输出函数（XOF），包含 TurboSHAKE128 与 TurboSHAKE256。采用 12 轮缩减版 Keccak-p[1600, 12] 置换（速度约为 SHAKE128/256 的 2 倍），同时也是 KangarooTwelve（K12）的底层核心置换。
+  spec:
+    block_bits: 1600
+    rounds: 12
+    round_function: "12 轮 Keccak-p[1600, 12]（Theta -> Rho -> Pi -> Chi -> Iota，取标准 24 轮的后 12 个轮常数）"
+    padding: "单字节域分离符 D（默认 0x1F）+ pad10*1 填充至速率块（168B / 136B）"
+    round_constants: "Keccak-p[1600, 24] 索引 12..23 的 12 个 64-bit Iota 轮常数"
+    permutation: "Keccak-p[1600, 12]（5x5x64 位状态，Chi 二次非线性层 + Theta/Rho/Pi 线性扩散）"
+variants:
+  - name: TurboSHAKE128
+    block_bits: 1344
+    key_bits: 0
+    rounds: 12
+    notes: "速率 1344 bit、容量 256 bit、128-bit 安全强度"
+  - name: TurboSHAKE256
+    block_bits: 1088
+    key_bits: 0
+    rounds: 12
+    notes: "速率 1088 bit、容量 512 bit、256-bit 安全强度"
+components:
+  - kind: permutation
+    name: Keccak-p[1600, 12]
+    source: IETF RFC 9861 Section 2
+    spec:
+      state_bits: 1600
+      rounds: 12
+      domain_sep_default: "0x1F"
+test_vectors:
+  - variant: TurboSHAKE128
+    key_hex: ""
+    plaintext_hex: ""
+    ciphertext_hex: "1e415f1c5983aff2169217277d17bb538cd945a397ddec541f1ce41af2c1b74c"
+    source: IETF RFC 9861 Appendix A (TurboSHAKE128, M='', D=0x1F, L=32)
+    verified: true
+    notes: "RFC 9861 官方空消息 32 字节输出测试向量，核验通过。"
+  - variant: TurboSHAKE256
+    key_hex: ""
+    plaintext_hex: ""
+    ciphertext_hex: "367a329dafea871c7802ec67f905ae13c57695dc2c6663c61035f59a18f8e7db11edc0e12e91ea60eb6b32df06dd7f002fbafabb6e13ec1cc20d995547600db0"
+    source: IETF RFC 9861 Appendix A (TurboSHAKE256, M='', D=0x1F, L=64)
+    verified: true
+    notes: "RFC 9861 官方空消息 64 字节输出测试向量，核验通过。"

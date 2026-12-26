@@ -1,0 +1,55 @@
+papers:
+  - slug: nist-sp800-38d-aes-gcm
+    title: "Recommendation for Block Cipher Modes of Operation: Galois/Counter Mode (GCM) and GMAC (NIST SP 800-38D)"
+    authors: "Morris Dworkin"
+    year: 2007
+    venue: "NIST Special Publication 800-38D"
+    url: "https://csrc.nist.gov/publications/detail/sp/800-38d/final"
+    category: "1.3"
+    subcategory: "standard-aead"
+    tags: [aes-gcm, ghash, aead, nist, sp-800-38d]
+    abstract: "Official NIST specification of AES-GCM authenticated encryption combining AES-CTR with GHASH universal hashing over GF(2^128)."
+
+  - slug: joux2006forbidden-aes-gcm
+    title: "Authentication Failures in NIST version of GCM (The Forbidden Attack)"
+    authors: "Antoine Joux"
+    year: 2006
+    venue: "NIST Modes of Operation Comments 2006"
+    url: "https://csrc.nist.gov/csrc/media/projects/block-cipher-techniques/documents/bcm/comments/800-38-series-drafts/gcm/joux_comments.pdf"
+    category: "1.2"
+    subcategory: "aead-nonce-reuse"
+    tags: [aes-gcm, ghash, nonce-reuse, forgery, forbidden-attack]
+    abstract: "Demonstrates how repeating a single nonce in AES-GCM leaks the GHASH authentication subkey H via polynomial root-finding over GF(2^128), enabling universal forgery."
+
+  - slug: rfc9861-turboshake
+    title: "TurboSHAKE (IETF RFC 9861 / IRTF CFRG)"
+    authors: "Guido Bertoni, Joan Daemen, Seth Hoffert, Michaël Peeters, Gilles Van Assche, Ronny Van Keer, Benoît Viguier"
+    year: 2025
+    venue: "IETF RFC 9861"
+    url: "https://datatracker.ietf.org/doc/html/rfc9861"
+    category: "1.2"
+    subcategory: "hash-xof-standard"
+    tags: [turboshake, keccak, sha3, xof, rfc-9861]
+    abstract: "Specifies the 12-round Keccak-p[1600,12] extendable-output functions TurboSHAKE128 and TurboSHAKE256 for high-speed cryptographic hashing."
+
+  - slug: saha2020tinyjambu-diff
+    title: "Differential and Forgery Cryptanalysis of TinyJAMBU"
+    authors: "Dhiman Saha, Yu Sasaki, Danping Shi, Ferdinand Sibleyras, Siwei Sun, Ying Xin"
+    year: 2020
+    venue: "IACR ToSC 2020(3) / ePrint 2020/1156"
+    url: "https://eprint.iacr.org/2020/1156"
+    category: "1.1"
+    subcategory: "differential-aead"
+    tags: [tinyjambu, nist-lwc, nlfsr, differential, forgery]
+    abstract: "Analyzes differential trails and forgery resistance of the NIST LWC finalist TinyJAMBU, motivating the v2 increase from P_384 to P_640."
+
+  - slug: beierle2020sparkle-esch
+    title: "Lightweight AEAD and Hashing using the Sparkle Permutation Family (Schwaemm and Esch)"
+    authors: "Christof Beierle, Alex Biryukov, Luan Cardoso dos Santos, Johann Großschädl, Léo Perrin, Aleksei Udovenko, Vesselin Velichkov, Qingju Wang"
+    year: 2020
+    venue: "IACR ToSC 2020(S1) / NIST LWC Finalist"
+    url: "https://tosc.iacr.org/index.php/ToSC/article/view/8620"
+    category: "1.3"
+    subcategory: "design-lwc"
+    tags: [sparkle, esch256, alzette, arx, nist-lwc]
+    abstract: "Design and cryptanalysis of the NIST LWC finalist Sparkle permutation family, Schwaemm AEAD, and Esch256 hash built on Alzette ARX-boxes."

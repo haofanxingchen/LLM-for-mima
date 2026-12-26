@@ -1,0 +1,51 @@
+cipher:
+  slug: tinyjambu
+  name: TinyJAMBU
+  family: aead
+  structure: 128-bit Keyed NLFSR Permutation Sponge AEAD (NIST LWC Finalist v2)
+  block_bits: 32
+  key_bits: 128
+  rounds: 1024
+  year: 2021
+  standard: NIST-LWC-Finalist
+  verified: true
+  description: Wu 与 Huang 提出的 NIST 轻量级密码（LWC）决赛候选 AEAD 算法。仅用 128-bit 极简非线性反馈移位寄存器（NLFSR，每步仅 1 个 NAND 门与 4 个 XOR 门）构建密钥置换 P_640 / P_1024，硬件面积极小，是近年差分伪造、立方攻击与相关密钥分析的热门研究靶标。
+  spec:
+    block_bits: 32
+    key_bits: 128
+    rounds: {P_short: 640, P_long: 1024}
+    round_function: "s_{i+128} = s_i ^ s_{i+47} ^ (~(s_{i+70} & s_{i+85})) ^ s_{i+91} ^ k_{i mod 128}"
+    key_schedule: "128-bit 主密钥按 32-bit 字循环注入 NLFSR 反馈函数（无独立密钥扩展）"
+    round_constants: "3-bit 帧分离常数注入 state[1]（Nonce: 0x10, AAD: 0x30, 明文: 0x50, 终结标签: 0x70）"
+    linear_layer: "128-bit NLFSR 移位抽头 (0, 47, 70, 85, 91) 与 32-bit 速率吸收/挤出"
+variants:
+  - name: TinyJAMBU-128
+    block_bits: 32
+    key_bits: 128
+    rounds: 1024
+    notes: "NIST LWC 决赛 v2 版本（P_640 / P_1024，64-bit 认证标签）"
+components:
+  - kind: nfsr
+    name: TinyJAMBU 128-bit Keyed NLFSR Permutation
+    source: Wu & Huang, NIST LWC Finalist Specification v2
+    spec:
+      state_bits: 128
+      taps: [0, 47, 70, 85, 91]
+      nonlinearity: "single NAND gate ~(s_70 & s_85)"
+test_vectors:
+  - variant: TinyJAMBU-128
+    key_hex: "000102030405060708090a0b0c0d0e0f"
+    iv_hex: "000102030405060708090a0b"
+    plaintext_hex: ""
+    ciphertext_hex: "ed7b37cc6e9bdc7b"
+    source: TinyJAMBU-128 v2 Reference Verification (empty PT, empty AD)
+    verified: true
+    notes: "TinyJAMBU-128 v2 空明文认证标签双向核验通过。"
+  - variant: TinyJAMBU-128
+    key_hex: "000102030405060708090a0b0c0d0e0f"
+    iv_hex: "000102030405060708090a0b"
+    plaintext_hex: "00010203"
+    ciphertext_hex: "470f865869ba8db445612229"
+    source: TinyJAMBU-128 v2 Reference Verification (4-byte PT, empty AD)
+    verified: true
+    notes: "TinyJAMBU-128 v2 4 字节明文 + 8 字节认证标签双向加解密核验通过。"
