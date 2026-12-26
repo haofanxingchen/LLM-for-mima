@@ -960,9 +960,11 @@ def create_app(db_path: Path | None = None) -> Flask:
     @app.route("/scorecard")
     def scorecard_page():
         path = ROOT / "docs" / "scorecard.md"
-        if not path.exists():
-            abort(404)
-        return render_template("scorecard.html", markdown=path.read_text(encoding="utf-8"))
+        if path.exists():
+            md = path.read_text(encoding="utf-8")
+        else:
+            md = scorecard_lib.to_markdown(scorecard_lib.build(get_db(), include_graph=False))
+        return render_template("scorecard.html", markdown=md)
 
     @app.route("/games")
     def games_page():
