@@ -6,7 +6,7 @@ import sys
 from pathlib import Path
 from typing import Any, Dict, Optional
 
-from . import ablation, async_compute, attack, autonomy, campaign, capabilities, components, contracts, copilot, coverage, db_audit, discovery, distinguisher, distill, evals, evidence, explore, frontier, game, graph, health, kb, kb_extract, kb_report, library, literature, literature_auto, living_memory, memory, novelty, plans, platform_audit, review, roles, scorecard, teacher_audit, team, usage
+from . import ablation, async_compute, attack, autonomy, campaign, capabilities, components, contracts, copilot, coverage, db_audit, discovery, distinguisher, evals, evidence, explore, frontier, game, graph, health, kb, kb_extract, kb_report, library, literature, literature_auto, living_memory, memory, novelty, plans, platform_audit, review, roles, scorecard, teacher_audit, team, usage
 from . import skills as skills_lib
 from .analysis.registry import methods, run_search
 from .ciphers import create_cipher, supported
@@ -2920,67 +2920,6 @@ def cmd_team_resume(args: argparse.Namespace) -> int:
     return 0 if result.get("status") == "completed" else 1
 
 
-def cmd_distill_select(args: argparse.Namespace) -> int:
-    conn = _conn()
-    cats = [c.strip().upper() for c in (args.categories or "").split(",") if c.strip()] or None
-    report = distill.select(
-        conn, categories=cats, since=args.since, until=args.until, limit=args.limit,
-        per_category=args.per_category, require_abstract=args.require_abstract,
-        require_library=args.require_library, include_extra=args.include_extra,
-    )
-    if args.out:
-        Path(args.out).parent.mkdir(parents=True, exist_ok=True)
-        if args.out.endswith(".json"):
-            Path(args.out).write_text(json.dumps(report, ensure_ascii=False, indent=2), encoding="utf-8")
-        else:
-            Path(args.out).write_text(distill.markdown_selection(report), encoding="utf-8")
-        print(f"wrote {args.out}")
-    if args.json:
-        print(json.dumps(report, ensure_ascii=False, indent=2))
-    elif not args.out:
-        print(distill.markdown_selection(report))
-    return 0
-
-
-def cmd_distill_export(args: argparse.Namespace) -> int:
-    conn = _conn()
-    cats = [c.strip().upper() for c in (args.categories or "").split(",") if c.strip()] or None
-    slugs = [s.strip() for s in (args.slugs or "").split(",") if s.strip()] or None
-    try:
-        result = distill.export(
-            conn, Path(args.out), slugs=slugs, categories=cats, since=args.since,
-            limit=args.limit, per_category=args.per_category,
-            include_fulltext=not args.no_fulltext, chunk_chars=args.chunk_chars,
-            include_pending_cards=args.include_pending_cards, include_tasks=not args.no_tasks,
-            require_library=args.require_library,
-        )
-    except ValueError as exc:
-        print(f"error: {exc}", file=sys.stderr)
-        return 2
-    print(json.dumps({"ok": result["ok"], "out_dir": result["out_dir"],
-                      "stats": result["manifest"]["stats"],
-                      "files": result["files"]}, ensure_ascii=False, indent=2))
-    return 0
-
-
-def cmd_distill_verify(args: argparse.Namespace) -> int:
-    report = distill.verify_outputs(
-        Path(args.outputs), pack_dir=Path(args.pack) if args.pack else None,
-        tasks_path=Path(args.tasks) if args.tasks else None,
-        refs_path=Path(args.refs) if args.refs else None,
-        strict=bool(args.strict),
-    )
-    if args.out:
-        Path(args.out).parent.mkdir(parents=True, exist_ok=True)
-        Path(args.out).write_text(distill.markdown_verification(report), encoding="utf-8")
-        print(f"wrote {args.out}")
-    if args.json:
-        print(json.dumps(report, ensure_ascii=False, indent=2))
-    else:
-        print(distill.markdown_verification(report))
-    return 0 if report.get("ok") else 1
-
-
 def cmd_repro_paper(args: argparse.Namespace) -> int:
     from .analysis import paper_repro_suite
 
@@ -4255,45 +4194,7 @@ def build_parser() -> argparse.ArgumentParser:
     tmres.add_argument("--json", action="store_true")
     tmres.set_defaults(func=cmd_team_resume)
 
-    # --- Distillation corpus ---
-    dsel = sub.add_parser("distill-select", help="按 A–K 均衡/证据强度为蒸馏挑选论文")
-    dsel.add_argument("--categories", default=None, help="逗号分隔 A–K")
-    dsel.add_argument("--since", type=int, default=None)
-    dsel.add_argument("--until", type=int, default=None)
-    dsel.add_argument("--limit", type=int, default=60)
-    dsel.add_argument("--per-category", type=int, default=4)
-    dsel.add_argument("--require-abstract", action="store_true")
-    dsel.add_argument("--require-library", action="store_true")
-    dsel.add_argument("--include-extra", action="store_true", help="也纳入 LLM/tool/非 A–K 子类")
-    dsel.add_argument("--out", default=None)
-    dsel.add_argument("--json", action="store_true")
-    dsel.set_defaults(func=cmd_distill_select)
-
-    dexp = sub.add_parser("distill-export", help="导出蒸馏语料包（papers/tasks/verification_refs/dataset_card/manifest）")
-    dexp.add_argument("--out", required=True, help="输出目录，例如 data/distill/pack-01")
-    dexp.add_argument("--slugs", default=None, help="逗号分隔的论文 slug（覆盖自动选材）")
-    dexp.add_argument("--categories", default=None)
-    dexp.add_argument("--since", type=int, default=None)
-    dexp.add_argument("--limit", type=int, default=60)
-    dexp.add_argument("--per-category", type=int, default=4)
-    dexp.add_argument("--chunk-chars", type=int, default=3200)
-    dexp.add_argument("--no-fulltext", action="store_true", help="不包含全文分块")
-    dexp.add_argument("--no-tasks", action="store_true")
-    dexp.add_argument("--include-pending-cards", action="store_true")
-    dexp.add_argument("--require-library", action="store_true")
-    dexp.set_defaults(func=cmd_distill_export)
-
-    dver = sub.add_parser("distill-verify", help="校验教师模型蒸馏输出 JSONL（schema/事实冲突/越界声明）")
-    dver.add_argument("outputs", help="教师模型输出 JSONL：每行 {id, output} 或 {task_id, output}")
-    dver.add_argument("--pack", default="data/distill/pack-01", help="蒸馏包目录（读取 tasks.jsonl / verification_refs.jsonl）")
-    dver.add_argument("--tasks", default=None, help="单独指定 tasks.jsonl")
-    dver.add_argument("--refs", default=None, help="单独指定 verification_refs.jsonl")
-    dver.add_argument("--strict", action="store_true", help="把冲突/越界/证据等级夸大也视为失败")
-    dver.add_argument("--out", default=None, help="写入 Markdown 报告")
-    dver.add_argument("--json", action="store_true")
-    dver.set_defaults(func=cmd_distill_verify)
-
-    rp = sub.add_parser("repro-paper", help="列出或实时执行/独立复核 80 篇论文复现实验")
+    rp = sub.add_parser("repro-paper", help="列出或实时执行/独立复核 160 篇论文复现实验")
     rp.add_argument("paper", nargs="?", default=None, help="论文 slug 或 skill 名称")
     rp.add_argument("--list", action="store_true", help="列出所有已注册可运行复现")
     rp.add_argument("--category", default=None, help="按子方向过滤（如 A/D/1.2-I）")

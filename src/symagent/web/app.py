@@ -5,7 +5,7 @@ from typing import Any, Dict
 
 from flask import Flask, abort, flash, g, jsonify, redirect, render_template, request, url_for
 
-from .. import blind_review as blind_review_lib, campaign as campaign_lib, capabilities, contracts, copilot as copilot_lib, coverage as coverage_lib, db_audit as db_audit_lib, distill as distill_lib, evidence as evidence_lib, game as game_lib, graph as graph_lib, health as health_lib, kb, kb_extract as kb_extract_lib, library as library_lib, literature as literature_lib, living_memory as living_memory_lib, memory as memory_lib, novelty as novelty_lib, plans as plans_lib, review as review_lib, roles as roles_lib, scorecard as scorecard_lib, team as team_lib, usage as usage_lib, web_console as web_console_lib, web_jobs as web_jobs_lib
+from .. import blind_review as blind_review_lib, campaign as campaign_lib, capabilities, contracts, copilot as copilot_lib, coverage as coverage_lib, db_audit as db_audit_lib, evidence as evidence_lib, game as game_lib, graph as graph_lib, health as health_lib, kb, kb_extract as kb_extract_lib, library as library_lib, literature as literature_lib, living_memory as living_memory_lib, memory as memory_lib, novelty as novelty_lib, plans as plans_lib, review as review_lib, roles as roles_lib, scorecard as scorecard_lib, team as team_lib, usage as usage_lib, web_console as web_console_lib, web_jobs as web_jobs_lib
 from .. import skills as skills_lib
 from ..agent import sessions as agent_session_lib
 from ..analysis import paper_repro_suite
@@ -1319,27 +1319,6 @@ def create_app(db_path: Path | None = None) -> Flask:
     @app.route("/api/roles")
     def api_roles():
         return jsonify(roles_lib.list_roles())
-
-    @app.route("/distill")
-    def distill_page():
-        conn = get_db()
-        per_category = max(1, min(int(request.args.get("per_category", 3) or 3), 8))
-        report = distill_lib.select(conn, limit=per_category * 11, per_category=per_category)
-        return render_template("distill.html", report=report,
-                               markdown=distill_lib.markdown_selection(report))
-
-    @app.route("/api/distill/select")
-    def api_distill_select():
-        conn = get_db()
-        cats = request.args.get("categories")
-        report = distill_lib.select(
-            conn,
-            categories=[c.strip().upper() for c in cats.split(",") if c.strip()] if cats else None,
-            since=request.args.get("since", type=int),
-            limit=int(request.args.get("limit", 40)),
-            per_category=int(request.args.get("per_category", 4)),
-        )
-        return jsonify(report)
 
     @app.route("/health")
     def health():

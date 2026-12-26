@@ -5,8 +5,7 @@ from symagent import skills as skills_lib
 def test_skill_packs_load_and_bind_to_roles():
     names = {s["name"] for s in skills_lib.list_skills()}
     for expected in ("cryptanalytic-hypothesis", "compute-engineering", "knowledge-steward",
-                     "literature-scout", "zero-import-verification", "paradigm-shift",
-                     "distillation-curation"):
+                     "literature-scout", "zero-import-verification", "paradigm-shift"):
         assert expected in names
     skill = skills_lib.get_skill("compute-engineering")
     assert skill and "submit_compute_job" in skill["content"]

@@ -8,7 +8,6 @@ def test_new_pages_and_apis_render():
         ("/library", "全文文献库"),
         ("/living-memory", "活记忆"),
         ("/team", "多角色研究团队"),
-        ("/distill", "论文蒸馏选材"),
     ]:
         resp = client.get(url)
         assert resp.status_code == 200, url
@@ -20,7 +19,6 @@ def test_new_pages_and_apis_render():
     assert client.get("/api/library").status_code == 200
     assert client.get("/api/library/search?q=present").status_code == 200
     assert client.get("/api/team-runs").status_code == 200
-    assert client.get("/api/distill/select?limit=11&per_category=1").status_code == 200
     assert client.get("/team/999999").status_code == 404
     lib_search = client.get("/library?q=PRESENT")
     assert lib_search.status_code == 200
@@ -33,5 +31,5 @@ def test_cli_parser_includes_new_commands():
     parser = build_parser()
     for cmd in ["living-memory", "library-add", "library-search", "library-read",
                 "library-card-add", "library-card-review", "compute-submit", "compute-list",
-                "roles", "skills", "team", "team-resume", "distill-select", "distill-export"]:
+                "roles", "skills", "team", "team-resume"]:
         assert cmd in parser._subparsers._group_actions[0].choices

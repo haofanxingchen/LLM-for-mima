@@ -31,7 +31,7 @@ ROLES: Dict[str, Dict[str, Any]] = {
         "description": "拆解目标、派发角色、裁决证据边界并汇总最终结论。",
         "isolation": "standard",
         "skills": ["cryptanalytic-hypothesis", "compute-engineering", "knowledge-steward",
-                   "literature-scout", "distillation-curation"],
+                   "literature-scout"],
         "tools": None,  # all tools
         "prompt": (
             "你是 SymAgent 多智能体团队的负责人（@lead）。你负责把研究目标拆成可验证的小步骤，"
@@ -44,7 +44,7 @@ ROLES: Dict[str, Dict[str, Any]] = {
         "title": "文献侦察员",
         "description": "检索知识库/全文文献库/前沿雷达，整理带出处的候选论文与方法线索。",
         "isolation": "standard",
-        "skills": ["literature-scout", "distillation-curation"],
+        "skills": ["literature-scout"],
         "tools": [
             "search_kb", "get_cipher", "get_method_card", "list_method_cards", "get_capabilities",
             "get_research_context", "get_knowledge_graph", "get_research_memory",
@@ -145,7 +145,7 @@ ROLES: Dict[str, Dict[str, Any]] = {
         "title": "知识整理员",
         "description": "维护有界活记忆与知识卡，提炼 K1/K2/K3 与 GRAVEYARD，审核文献卡片。",
         "isolation": "standard",
-        "skills": ["knowledge-steward", "distillation-curation"],
+        "skills": ["knowledge-steward"],
         "tools": [
             "search_kb", "get_cipher", "get_method_card", "get_research_context",
             "get_knowledge_graph", "get_research_memory", "list_experiments", "get_experiment",
@@ -157,7 +157,6 @@ ROLES: Dict[str, Dict[str, Any]] = {
             "你是知识整理员（@steward）。把本轮实验结果/核查结论提炼进有界活记忆："
             "已验证结果写 SYMBOLIC_CARDS 的 K3，失败/截断写 GRAVEYARD，共享假设写 ASSUMPTIONS。"
             "严格遵守字节上限（先写紧凑一行，接近上限先提示 lead 归档）；不把 Candidate 写成 Verified。"
-            "同时评估文献蒸馏选材（distillation-curation）：标注哪些论文适合导出给教师模型。"
         ),
     },
     "critic": {
