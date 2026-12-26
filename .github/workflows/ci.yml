@@ -5,12 +5,27 @@ on:
     branches: [master]
   pull_request:
     branches: [master]
+  workflow_dispatch:
 
 jobs:
   test-and-validate:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v5
+      # This repository uses Git's SHA-256 object format, so `git init` must
+      # match it explicitly; actions/checkout initializes a SHA-1 repository
+      # by default and cannot fetch from here.
+      - name: Checkout (SHA-256 repository)
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          git init --object-format=sha256 .
+          git remote add origin "https://x-access-token:${GITHUB_TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
+          if [ "${GITHUB_EVENT_NAME}" = "pull_request" ]; then
+            git fetch --depth=1 origin "refs/pull/${{ github.event.number }}/merge"
+          else
+            git fetch --depth=1 origin "${GITHUB_SHA}"
+          fi
+          git checkout --detach FETCH_HEAD
 
       - uses: actions/setup-python@v5
         with:
