@@ -42,9 +42,15 @@ def _kill_tree(proc: subprocess.Popen) -> None:
         )
     else:
         try:
-            os.killpg(os.getpgid(proc.pid), signal.SIGTERM)
-            time.sleep(0.2)
-            os.killpg(os.getpgid(proc.pid), signal.SIGKILL)
+            pgid = os.getpgid(proc.pid)
+            if pgid != os.getpgrp():
+                os.killpg(pgid, signal.SIGTERM)
+                time.sleep(0.2)
+                os.killpg(pgid, signal.SIGKILL)
+            else:
+                proc.terminate()
+                time.sleep(0.2)
+                proc.kill()
         except OSError:
             pass
 
@@ -108,6 +114,7 @@ def run_job(db_path: str, job_id: str) -> int:
                 stdin=subprocess.DEVNULL,
                 stdout=out,
                 stderr=err,
+                start_new_session=(os.name != "nt"),
             )
             try:
                 returncode = proc.wait(timeout=max(1.0, timeout))
