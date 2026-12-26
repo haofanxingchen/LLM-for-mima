@@ -3195,6 +3195,31 @@ def cmd_quickstart(args: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_blind_review(args: argparse.Namespace) -> int:
+    from . import blind_review
+
+    conn = _conn()
+    if args.action == "list":
+        rows = blind_review.list_reviews(conn, limit=30)
+        if args.json:
+            print(json.dumps(rows, ensure_ascii=False, indent=2))
+        else:
+            for r in rows:
+                print(f"#{r['id']:>3} [{r['final_verdict'] or r['status']:20}] {r['title']} (reviewer={r['reviewer']})")
+            if not rows:
+                print("暂无盲审记录。")
+        return 0
+    if args.id is None:
+        print("error: --id is required", file=sys.stderr)
+        return 2
+    if args.action == "brief":
+        res = blind_review.get_blind_brief(conn, args.id)
+    else:
+        res = blind_review.reconcile_review(conn, args.id, resolution_note=args.note)
+    print(json.dumps(res, ensure_ascii=False, indent=2))
+    return 0
+
+
 def build_parser() -> argparse.ArgumentParser:
     p = argparse.ArgumentParser(
         prog="symagent",
@@ -4318,6 +4343,13 @@ def build_parser() -> argparse.ArgumentParser:
     qs_p = sub.add_parser("quickstart", help="🚀 30 秒快速上手指南与平台实时能力总览")
     qs_p.add_argument("--json", action="store_true")
     qs_p.set_defaults(func=cmd_quickstart)
+
+    br_p = sub.add_parser("blind-review", help="🛡️ 不可变首稿独立盲审（list/brief/reconcile）")
+    br_p.add_argument("action", choices=["list", "brief", "reconcile"], default="list", nargs="?")
+    br_p.add_argument("--id", type=int, default=None)
+    br_p.add_argument("--note", default="")
+    br_p.add_argument("--json", action="store_true")
+    br_p.set_defaults(func=cmd_blind_review)
 
     return p
 

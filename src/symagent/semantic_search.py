@@ -43,7 +43,7 @@ CRYPTO_CONCEPT_SYNONYMS: List[Tuple[str, ...]] = (
     ("side-channel", "fault", "dfa", "sifa", "masking", "threshold", "white-box", "侧信道", "故障", "掩码", "白盒"),
     ("tweakable", "tweakey", "related-tweakey", "rtk", "deoxys", "skinny", "qarma", "craft", "可调", "调柄"),
     ("sbox", "s-box", "sboxu", "ccz", "affine-equivalence", "apn", "branch-number", "s盒", "仿射等价", "分支数"),
-    ("arx", "modular-addition", "rotational-xor", "speck", "chacha", "salsa", "blake3", "blake2", "blake2s", "siphash", "chaskey", "模加", "旋转异或"),
+    ("arx", "modular-addition", "rotational-xor", "speck", "chacha", "salsa", "blake3", "blake2", "blake2s", "ripemd128", "siphash", "chaskey", "模加", "旋转异或", "双线"),
     ("stream", "lfsr", "nfsr", "cube", "fast-correlation", "grain", "trivium", "zuc", "流密码", "立方攻击", "快速相关"),
     ("aead", "committing", "nonce-misuse", "siv", "psiv", "poly1305", "chacha20-poly1305", "invisible-salamanders", "ascon", "aegis", "认证加密", "抗误用", "密钥承诺", "重放伪造"),
     ("involutional", "aria", "prince", "qarma", "branch-number", "wide-trail", "mds", "对合", "扩散层", "宽轨迹"),

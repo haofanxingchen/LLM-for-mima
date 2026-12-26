@@ -37,6 +37,7 @@ from .present import PresentCipher
 from .prince import PrinceCipher
 from .qarma64 import Qarma64Cipher
 from .rectangle import RectangleCipher
+from .ripemd128 import Ripemd128Hash
 from .serpent import SerpentCipher
 from .simon import SimonCipher, simon_from_variant
 from .siphash import SipHashCipher
@@ -112,6 +113,8 @@ def create_cipher(slug: str, key_hex: str, variant: Optional[str] = None,
         return ChaskeyMac(key, nonce, variant, counter=counter)
     if slug == "blake2s":
         return Blake2sHash(key, nonce, variant, counter=counter)
+    if slug == "ripemd128":
+        return Ripemd128Hash(key, nonce, variant, counter=counter)
     if slug == "qarma64":
         return Qarma64Cipher(key, nonce or bytes(8), variant=variant)
     if slug == "blake3":
@@ -163,4 +166,4 @@ def create_cipher(slug: str, key_hex: str, variant: Optional[str] = None,
 
 def supported() -> list[str]:
     return sorted(set(IMPLEMENTATIONS) | HASH_SLUGS | set(STREAM_IMPLEMENTATIONS)
-                  | {"ascon", "grain-128aead", "blake3", "blake2s", "siphash", "poseidon2", "poly1305", "chacha20-poly1305", "chaskey"})
+                  | {"ascon", "grain-128aead", "blake3", "blake2s", "ripemd128", "siphash", "poseidon2", "poly1305", "chacha20-poly1305", "chaskey"})

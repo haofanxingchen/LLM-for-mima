@@ -1,13 +1,72 @@
 {% extends "base.html" %}
-{% block title %}{{ platform_name }} · 多角色团队{% endblock %}
+{% block title %}{{ platform_name }} · 多角色团队与 Web 后台队列{% endblock %}
 {% block content %}
-<h1>多角色研究团队（Team）</h1>
-<p class="muted">
-  命令行：<code>symagent team --goal "..." --roles scout,theorist,experimenter,verifier,steward</code>；
-  失败/预算截断会保存检查点，<code>symagent team-resume &lt;id&gt;</code> 继续。角色工具边界与隔离模式见下方。
-</p>
+<section class="hero">
+  <h1>👥 多角色研究团队与后台任务队列（Web Dispatch &amp; Queue）</h1>
+  <p>
+    可直接从 Web 派发后台研究作业（智能副驾 / 多角色团队 / 5 项盲测基准 / 80 篇论文复现 / 13 项前沿专题），由持久化串行队列异步执行并支持取消与重试；同时强制执行 CipherLab <strong>纪律 #1</strong>（核心推理角色不因瞬时网络抖动降级）。
+  </p>
+</section>
 
-<h2>团队运行</h2>
+<div class="card" style="margin-bottom:20px">
+  <h2 style="margin-top:0">🚀 在网页派发后台研究作业</h2>
+  <div class="form-grid">
+    <label>作业类型
+      <select id="wj-type">
+        <option value="copilot">✨ 智能副驾自主分析（本地/LLM）</option>
+        <option value="frontier_demo">🚀 前沿密码原语专题演示</option>
+        <option value="blind_bench">🎯 5 项隐藏真值盲测发现基准</option>
+        <option value="repro_paper">📄 80 篇论文复现实验</option>
+        <option value="team">👥 多角色研究团队（需配置 LLM）</option>
+      </select>
+    </label>
+    <label>作业标题 <input id="wj-title" placeholder="例如：RIPEMD-128 双线扩散分析"></label>
+    <label class="full">参数 / 目标说明（副驾填自然语言需求；前沿演示填如 ripemd128/aria/poly1305；论文复现填如 eprint-2024-877）
+      <input id="wj-arg" placeholder="例如：分析 RIPEMD-128 的双线扩散性质并检索 2025 年最新碰撞论文">
+    </label>
+  </div>
+  <div class="form-actions">
+    <button type="button" id="wj-submit">🚀 提交到后台队列</button>
+    <a class="btn-secondary" href="{{ url_for('reviews_page') }}">🛡️ 打开独立盲审工作台</a>
+    <span id="wj-msg" class="small muted"></span>
+  </div>
+</div>
+
+<h2>⚡ Web 后台作业队列（{{ web_jobs|length }}）</h2>
+{% if web_jobs %}
+<div class="table-wrap">
+  <table>
+    <thead><tr><th>#</th><th>类型</th><th>标题</th><th>状态</th><th>耗时</th><th>创建时间</th><th>操作</th></tr></thead>
+    <tbody>
+    {% for j in web_jobs %}
+      <tr>
+        <td>{{ j.id }}</td>
+        <td><span class="badge info">{{ j.job_type }}</span></td>
+        <td>
+          <strong>{{ j.title }}</strong>
+          {% if j.error %}<div class="small" style="color:var(--warn)">{{ j.error[:120] }}</div>{% endif %}
+          {% if j.result %}<details style="margin-top:4px"><summary class="small muted" style="cursor:pointer">查看执行结果 JSON</summary><pre style="max-height:180px">{{ j.result | json_pretty }}</pre></details>{% endif %}
+        </td>
+        <td><span class="badge {{ 'good' if j.status == 'completed' else ('info' if j.status in ('queued','running') else 'warn') }}">{{ j.status }}</span></td>
+        <td class="small muted">{{ j.elapsed_seconds if j.elapsed_seconds is not none else '-' }}s</td>
+        <td class="small muted">{{ j.created_at }}</td>
+        <td style="white-space:nowrap">
+          {% if j.status in ('queued', 'running') %}
+            <button type="button" class="btn-secondary small wj-cancel" data-id="{{ j.id }}" style="padding:3px 8px;font-size:0.78rem">取消</button>
+          {% else %}
+            <button type="button" class="btn-secondary small wj-retry" data-id="{{ j.id }}" style="padding:3px 8px;font-size:0.78rem">重试</button>
+          {% endif %}
+        </td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% else %}
+<div class="card small muted">后台队列暂无记录，可在上方提交一条研究作业立即体验。</div>
+{% endif %}
+
+<h2>团队运行记录（CLI / 队列）</h2>
 <div class="table-wrap">
   <table>
     <thead><tr><th>#</th><th>状态</th><th>slug</th><th>角色序列</th><th>目标</th><th>创建</th></tr></thead>
@@ -25,19 +84,21 @@
     </tbody>
   </table>
 </div>
-{% if not runs %}<div class="card"><p>还没有团队运行记录。</p></div>{% endif %}
+{% if not runs %}<div class="card small muted">还没有多角色团队运行记录。</div>{% endif %}
 
-<h2>角色与隔离边界</h2>
+<h2>角色、模型路由层级（纪律 #1）与隔离边界</h2>
 <div class="table-wrap">
   <table>
-    <thead><tr><th>角色</th><th>说明</th><th>隔离模式</th><th>技能</th><th>工具数</th></tr></thead>
+    <thead><tr><th>角色</th><th>说明</th><th>路由层级</th><th>隔离模式</th><th>技能</th><th>工具数</th></tr></thead>
     <tbody>
     {% for role in roles %}
+      {% set tier_info = role_tiers.get(role.name, {}) %}
       <tr>
         <td><strong>{{ role.name }}</strong> {{ role.title }}</td>
-        <td>{{ role.description }}</td>
-        <td>{{ role.isolation }}</td>
-        <td>{{ role.skills | join(', ') }}</td>
+        <td class="small">{{ role.description }}</td>
+        <td><span class="badge {{ 'good' if tier_info.get('tier') == 'reasoning' else 'info' }}">{{ tier_info.get('tier', 'reasoning') }}</span></td>
+        <td><code>{{ role.isolation }}</code></td>
+        <td class="small">{{ role.skills | join(', ') }}</td>
         <td>{{ '全部' if role.tools == ['*'] else role.tools | length }}</td>
       </tr>
     {% endfor %}
@@ -45,10 +106,38 @@
   </table>
 </div>
 
-<h2>技能包（kb/skills）</h2>
-<ul>
-{% for skill in skills %}
-  <li><strong>{{ skill.name }}</strong>（{{ skill.roles | join(', ') }}）— {{ skill.description }}</li>
-{% endfor %}
-</ul>
+<script>
+(function () {
+  const msg = document.getElementById('wj-msg');
+  document.getElementById('wj-submit').addEventListener('click', async () => {
+    const job_type = document.getElementById('wj-type').value;
+    const arg = document.getElementById('wj-arg').value.trim();
+    const title = document.getElementById('wj-title').value.trim() || (job_type + ': ' + (arg || 'default'));
+    const params = {};
+    if (job_type === 'copilot') { params.prompt = arg || '帮我随便跑一个有意思的密码分析演示'; params.mode = 'local'; }
+    else if (job_type === 'frontier_demo') { params.demo = arg || 'ripemd128'; }
+    else if (job_type === 'repro_paper') { params.paper = arg || 'eprint-2024-877'; }
+    else if (job_type === 'team') { params.goal = arg || '分析 PRESENT 4 轮差分特征'; }
+    const resp = await fetch('/api/web-jobs/submit', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ job_type, title, params }),
+    });
+    const data = await resp.json();
+    if (!resp.ok) { msg.textContent = '提交失败：' + (data.error || resp.status); return; }
+    location.reload();
+  });
+  document.querySelectorAll('.wj-cancel').forEach((b) => {
+    b.addEventListener('click', async () => {
+      await fetch(`/api/web-jobs/${b.getAttribute('data-id')}/cancel`, { method: 'POST' });
+      location.reload();
+    });
+  });
+  document.querySelectorAll('.wj-retry').forEach((b) => {
+    b.addEventListener('click', async () => {
+      await fetch(`/api/web-jobs/${b.getAttribute('data-id')}/retry`, { method: 'POST' });
+      location.reload();
+    });
+  });
+})();
+</script>
 {% endblock %}

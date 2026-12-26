@@ -5,7 +5,7 @@ from typing import Any, Dict
 
 from flask import Flask, abort, flash, g, jsonify, redirect, render_template, request, url_for
 
-from .. import campaign as campaign_lib, capabilities, contracts, copilot as copilot_lib, coverage as coverage_lib, db_audit as db_audit_lib, distill as distill_lib, evidence as evidence_lib, game as game_lib, graph as graph_lib, health as health_lib, kb, kb_extract as kb_extract_lib, library as library_lib, literature as literature_lib, living_memory as living_memory_lib, memory as memory_lib, novelty as novelty_lib, plans as plans_lib, review as review_lib, roles as roles_lib, scorecard as scorecard_lib, team as team_lib, usage as usage_lib, web_console as web_console_lib
+from .. import blind_review as blind_review_lib, campaign as campaign_lib, capabilities, contracts, copilot as copilot_lib, coverage as coverage_lib, db_audit as db_audit_lib, distill as distill_lib, evidence as evidence_lib, game as game_lib, graph as graph_lib, health as health_lib, kb, kb_extract as kb_extract_lib, library as library_lib, literature as literature_lib, living_memory as living_memory_lib, memory as memory_lib, novelty as novelty_lib, plans as plans_lib, review as review_lib, roles as roles_lib, scorecard as scorecard_lib, team as team_lib, usage as usage_lib, web_console as web_console_lib, web_jobs as web_jobs_lib
 from .. import skills as skills_lib
 from ..agent import sessions as agent_session_lib
 from ..analysis import paper_repro_suite
@@ -1204,7 +1204,97 @@ def create_app(db_path: Path | None = None) -> Flask:
         conn = get_db()
         return render_template("team_runs.html", runs=team_lib.list_runs(conn, limit=50),
                                roles=roles_lib.list_roles(),
+                               role_tiers=roles_lib.ROLE_MODEL_TIERS,
+                               web_jobs=web_jobs_lib.list_jobs(conn, limit=30),
                                skills=skills_lib.list_skills())
+
+    @app.route("/api/web-jobs")
+    def api_web_jobs():
+        return jsonify(web_jobs_lib.list_jobs(get_db(), limit=int(request.args.get("limit", 30))))
+
+    @app.route("/api/web-jobs/submit", methods=["POST"])
+    def api_web_jobs_submit():
+        payload = request.get_json(silent=True) or {}
+        try:
+            job = web_jobs_lib.submit_job(
+                get_db(),
+                job_type=str(payload.get("job_type") or ""),
+                title=str(payload.get("title") or ""),
+                params=payload.get("params") or {},
+                start_background=bool(payload.get("background", True)),
+                db_path=db_path,
+            )
+            return jsonify(job), 200
+        except ValueError as exc:
+            return jsonify({"error": str(exc)}), 400
+
+    @app.route("/api/web-jobs/<int:job_id>/cancel", methods=["POST"])
+    def api_web_jobs_cancel(job_id: int):
+        try:
+            return jsonify(web_jobs_lib.cancel_job(get_db(), job_id))
+        except ValueError as exc:
+            return jsonify({"error": str(exc)}), 404
+
+    @app.route("/api/web-jobs/<int:job_id>/retry", methods=["POST"])
+    def api_web_jobs_retry(job_id: int):
+        try:
+            return jsonify(web_jobs_lib.retry_job(get_db(), job_id, start_background=True, db_path=db_path))
+        except ValueError as exc:
+            return jsonify({"error": str(exc)}), 404
+
+    @app.route("/reviews")
+    def reviews_page():
+        return render_template("reviews.html", reviews=blind_review_lib.list_reviews(get_db(), limit=30))
+
+    @app.route("/api/reviews")
+    def api_reviews():
+        return jsonify(blind_review_lib.list_reviews(get_db(), limit=int(request.args.get("limit", 30))))
+
+    @app.route("/api/reviews/start", methods=["POST"])
+    def api_reviews_start():
+        payload = request.get_json(silent=True) or {}
+        try:
+            brief = blind_review_lib.start_review(
+                get_db(),
+                title=str(payload.get("title") or ""),
+                challenge_spec=str(payload.get("challenge_spec") or ""),
+                author_claim=payload.get("author_claim") or {},
+                target_kind=str(payload.get("target_kind") or "experiment"),
+                target_id=str(payload.get("target_id") or ""),
+                reviewer=str(payload.get("reviewer") or "verifier"),
+            )
+            return jsonify(brief), 200
+        except ValueError as exc:
+            return jsonify({"error": str(exc)}), 400
+
+    @app.route("/api/reviews/<int:review_id>/draft", methods=["POST"])
+    def api_reviews_draft(review_id: int):
+        payload = request.get_json(silent=True) or {}
+        try:
+            res = blind_review_lib.submit_first_draft(
+                get_db(),
+                review_id,
+                reviewer=str(payload.get("reviewer") or "verifier"),
+                independent_result=payload.get("independent_result") or {},
+                reasoning=str(payload.get("reasoning") or ""),
+            )
+            return jsonify(res), 200
+        except ValueError as exc:
+            return jsonify({"error": str(exc)}), 400
+
+    @app.route("/api/reviews/<int:review_id>/reconcile", methods=["POST"])
+    def api_reviews_reconcile(review_id: int):
+        payload = request.get_json(silent=True) or {}
+        try:
+            res = blind_review_lib.reconcile_review(
+                get_db(),
+                review_id,
+                lead=str(payload.get("lead") or "lead"),
+                resolution_note=str(payload.get("resolution_note") or ""),
+            )
+            return jsonify(res), 200
+        except ValueError as exc:
+            return jsonify({"error": str(exc)}), 400
 
     @app.route("/team/<int:run_id>")
     def team_detail(run_id: int):

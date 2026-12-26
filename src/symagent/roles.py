@@ -257,6 +257,36 @@ def system_prompt(name: Optional[str] = "lead", extra_skills: Optional[List[str]
     return "\n\n".join(parts)
 
 
+ROLE_MODEL_TIERS: Dict[str, Dict[str, Any]] = {
+    "lead": {"tier": "reasoning", "allow_transient_downgrade": False},
+    "theorist": {"tier": "reasoning", "allow_transient_downgrade": False},
+    "verifier": {"tier": "reasoning", "allow_transient_downgrade": False},
+    "clean_room": {"tier": "reasoning", "allow_transient_downgrade": False},
+    "critic": {"tier": "reasoning", "allow_transient_downgrade": False},
+    "experimenter": {"tier": "fast", "allow_transient_downgrade": True},
+    "scout": {"tier": "fast", "allow_transient_downgrade": True},
+    "steward": {"tier": "fast", "allow_transient_downgrade": True},
+}
+
+
+def route_role_model(role_name: Optional[str], llm_cfg: Optional[Dict[str, Any]] = None) -> Dict[str, Any]:
+    """CipherLab Discipline #1 model tier routing: never downgrade reasoning roles on transient errors."""
+    role = get_role(role_name)
+    policy = ROLE_MODEL_TIERS.get(role["name"], {"tier": "reasoning", "allow_transient_downgrade": False})
+    cfg = llm_cfg or {}
+    default_model = str(cfg.get("model") or "")
+    reasoning_model = str(cfg.get("reasoning_model") or default_model)
+    fast_model = str(cfg.get("fast_model") or default_model)
+    selected = reasoning_model if policy["tier"] == "reasoning" else fast_model
+    return {
+        "role": role["name"],
+        "tier": policy["tier"],
+        "model": selected,
+        "allow_transient_downgrade": bool(policy["allow_transient_downgrade"]),
+        "discipline_1_protected": not bool(policy["allow_transient_downgrade"]),
+    }
+
+
 def markdown_roles() -> str:
     lines = ["# 多智能体角色（Roles）", ""]
     for role in list_roles():

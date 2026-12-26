@@ -82,6 +82,7 @@ FRONTIER_DEMOS: List[Dict[str, str]] = [
     {"id": "aria", "title": "ARIA 对合扩散与分支数精确验证", "tag": "RFC 5794", "desc": "ARIA-128/192/256 全向量核验 + 16×16 矩阵精确分支数 BN=8 与 S1/S2 DU=4"},
     {"id": "blake2s", "title": "BLAKE2s 压缩函数差分扩散", "tag": "RFC 7693", "desc": "RFC 7693 向量与 hashlib 对齐 + 缩减轮 G 函数雪崩扩散分析"},
     {"id": "chaskey", "title": "Chaskey-12 ARX 差分-线性偏差", "tag": "ISO 29192-6", "desc": "ISO/IEC 29192-6 向量核验 + 缩减轮 ARX 置换差分-线性相关性实测"},
+    {"id": "ripemd128", "title": "RIPEMD-128 双线 ARX 扩散分析", "tag": "ISO 10118-3", "desc": "ISO/IEC 10118-3 官方向量核验 + 左右双线缩减步差分不对称扩散审计"},
     {"id": "blind_bench", "title": "5 项隐藏真值盲测发现基准", "tag": "Blind Bench", "desc": "CryptanalysisBench 风格隔离盲测：自动发现 5 项隐藏密码学性质"},
 ]
 
@@ -487,6 +488,7 @@ def run_workbench_action(
             "aria": ("ARIA 对合扩散分支数 BN=8 与 S 盒审计", lambda: fc.analyze_aria_involutional(rounds=4)),
             "blake2s": ("BLAKE2s 压缩函数差分扩散分析", lambda: fc.analyze_blake2s_diff(rounds=2)),
             "chaskey": ("Chaskey-12 ARX 差分-线性实测分析", lambda: fc.analyze_chaskey_dl(rounds=3)),
+            "ripemd128": ("RIPEMD-128 双线 ARX 压缩函数差分扩散分析", lambda: fc.analyze_ripemd128_diff(steps=16)),
         }
         if demo_id not in dispatch:
             return {"ok": False, "action": act, "error": f"未知演示项：{demo_id}"}

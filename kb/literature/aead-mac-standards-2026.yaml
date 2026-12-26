@@ -154,3 +154,42 @@ papers:
     tags: ["chacha20-poly1305", "chacha20", "poly1305", "aead", "rfc-8439"]
     abstract: "Official IETF standard defining 96-bit-nonce ChaCha20, Poly1305 one-time key derivation, AEAD_CHACHA20_POLY1305 construction, and Section 2.8.2 test vectors."
     notes: "IETF ChaCha20-Poly1305 正式标准规范。"
+
+  - slug: fse1996-dobbertin-ripemd160-128
+    title: "RIPEMD-160: A Strengthened Version of RIPEMD (incl. RIPEMD-128)"
+    authors: "Hans Dobbertin, Antoon Bosselaers, Bart Preneel"
+    year: 1996
+    venue: "FSE 1996 / LNCS 1039"
+    url: "https://homes.esat.kuleuven.be/~bosselae/ripemd160/pdf/AB-9601/AB-9601.pdf"
+    category: "1.3"
+    subcategory: "H"
+    status: verified
+    tags: ["ripemd128", "ripemd160", "hash", "dual-line", "arx"]
+    abstract: "Introduces the strengthened dual-line hash functions RIPEMD-160 and RIPEMD-128 (Section 3.2), specifying the 64-step left/right compression lines, round constants, message index permutations, and reference test vectors."
+    notes: "RIPEMD-128 与 RIPEMD-160 原始设计规范论文。"
+
+  - slug: eprint-2013-607-ripemd128-full
+    title: "Cryptanalysis of Full RIPEMD-128"
+    authors: "Franck Landelle, Thomas Peyrin"
+    year: 2016
+    venue: "Journal of Cryptology 29 (2016) / ePrint 2013/607"
+    url: "https://eprint.iacr.org/2013/607"
+    category: "1.3"
+    subcategory: "H"
+    status: verified
+    tags: ["ripemd128", "semi-free-start-collision", "hash-distinguisher", "dual-line"]
+    abstract: "Presents a semi-free-start collision attack on the full 64-step RIPEMD-128 compression function (complexity 2^35.7) and a distinguisher on the full RIPEMD-128 hash function."
+    notes: "边界提示：为完整 64 步压缩函数半自由起始碰撞与完整哈希区分器，非标准 IV 碰撞。"
+
+  - slug: eprint-2025-979-ripemd128-collision
+    title: "Collision Attacks on Reduced RIPEMD-128"
+    authors: "Zhengrong Lu, Hongbo Yu, Xiaoen Lin, Sitong Yuan"
+    year: 2025
+    venue: "IACR ToSC 2025(2), 16–33 / ePrint 2025/979"
+    url: "https://eprint.iacr.org/2025/979"
+    category: "1.3"
+    subcategory: "H"
+    status: verified
+    tags: ["ripemd128", "collision", "reduced-step", "modular-differential", "2025"]
+    abstract: "Constructs improved standard collision attacks on 46-step and 54-step reduced RIPEMD-128 using enhanced differential path search and message modification across the dual-line ARX structure."
+    notes: "2025 年 ToSC 最新 RIPEMD-128 46 步与 54 步缩减版标准碰撞进展。"

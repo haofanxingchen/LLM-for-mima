@@ -1202,6 +1202,37 @@ TOOL_SCHEMAS: List[Dict[str, Any]] = [
             },
         },
     },
+    {
+        "type": "function",
+        "function": {
+            "name": "submit_blind_review_draft",
+            "description": "Zero-import independent reviewer: submit an immutable SHA-256 sealed first draft for a blind review session before the author's claim is unsealed.",
+            "parameters": {
+                "type": "object",
+                "properties": {
+                    "review_id": {"type": "integer"},
+                    "independent_result": {"type": "object", "description": "Your independently computed key metrics/verdict."},
+                    "reasoning": {"type": "string", "description": "Verifiable derivation or command basis."},
+                },
+                "required": ["review_id", "independent_result", "reasoning"],
+            },
+        },
+    },
+    {
+        "type": "function",
+        "function": {
+            "name": "reconcile_blind_review",
+            "description": "Lead reviewer: unseal author claim after immutable first draft is sealed, compute discrepancies, and seal the final audit report.",
+            "parameters": {
+                "type": "object",
+                "properties": {
+                    "review_id": {"type": "integer"},
+                    "resolution_note": {"type": "string", "default": ""},
+                },
+                "required": ["review_id"],
+            },
+        },
+    },
 ]
 
 
@@ -1229,12 +1260,69 @@ class ToolContext:
         return self.deadline - time.monotonic()
 
 
+_SCHEMA_BY_NAME: Dict[str, Dict[str, Any]] = {
+    str((item.get("function") or {}).get("name") or ""): (item.get("function") or {}).get("parameters") or {}
+    for item in TOOL_SCHEMAS
+}
+
+
+def validate_tool_arguments(name: str, arguments: Dict[str, Any]) -> Optional[str]:
+    """CipherLab-style single-turn static enum & required-field self-correction feedback."""
+    import difflib
+
+    schema = _SCHEMA_BY_NAME.get(name)
+    if not schema or not isinstance(arguments, dict):
+        return None
+    props = schema.get("properties") or {}
+    for key, val in arguments.items():
+        pspec = props.get(key)
+        if not isinstance(pspec, dict):
+            continue
+        enum = pspec.get("enum")
+        if enum and val is not None and val not in enum:
+            choices = [str(x) for x in enum]
+            near = difflib.get_close_matches(str(val), choices, n=3, cutoff=0.45)
+            hint = f" 你是否想填 {near}？" if near else ""
+            return f"参数 '{key}' 值 '{val}' 不在允许枚举中。{hint} 可选值：{choices}"
+    return None
+
+
 def execute_tool(name: str, arguments: Dict[str, Any], ctx: ToolContext) -> Dict[str, Any]:
     # Hard role boundary: enforce the allowlist before any side effect.
     if ctx.role and name not in ("finish", "load_skill") and not roles.tool_allowed(ctx.role, name):
         return {"ok": False, "result": f"tool '{name}' is not allowed for role '{ctx.role}'"}
     if ctx.deadline is not None and time.monotonic() >= ctx.deadline and name not in ("finish",):
         return {"ok": False, "result": "wall-clock deadline reached; stop calling tools and summarize"}
+    arg_err = validate_tool_arguments(name, arguments)
+    if arg_err:
+        return {"ok": False, "result": arg_err}
+    if name == "submit_blind_review_draft":
+        from .. import blind_review
+
+        try:
+            res = blind_review.submit_first_draft(
+                ctx.conn,
+                int(arguments["review_id"]),
+                reviewer=ctx.role or "verifier",
+                independent_result=dict(arguments.get("independent_result") or {}),
+                reasoning=str(arguments.get("reasoning") or ""),
+            )
+            return {"ok": True, "result": res}
+        except ValueError as exc:
+            return {"ok": False, "result": str(exc)}
+    if name == "reconcile_blind_review":
+        from .. import blind_review
+
+        try:
+            res = blind_review.reconcile_review(
+                ctx.conn,
+                int(arguments["review_id"]),
+                lead=ctx.role or "lead",
+                resolution_note=str(arguments.get("resolution_note") or ""),
+            )
+            return {"ok": True, "result": res}
+        except ValueError as exc:
+            return {"ok": False, "result": str(exc)}
     if name == "search_kb":
         return {"ok": True, "result": kb.search(ctx.conn, arguments["query"], int(arguments.get("limit", 10)))}
     if name == "get_cipher":
@@ -2278,7 +2366,7 @@ def execute_tool(name: str, arguments: Dict[str, Any], ctx: ToolContext) -> Dict
                 from ..analysis import frontier_ciphers as fc
 
                 supported_fc = (
-                    "blake3", "blake2s", "siphash", "deoxys-bc", "poseidon2",
+                    "blake3", "blake2s", "ripemd128", "siphash", "deoxys-bc", "poseidon2",
                     "poly1305", "chacha20-poly1305", "qarma64", "serpent",
                     "lowmc", "aria", "chaskey",
                 )
@@ -2287,6 +2375,8 @@ def execute_tool(name: str, arguments: Dict[str, Any], ctx: ToolContext) -> Dict
                     res = fc.analyze_blake3_diff(rounds=int(params.get("rounds", 2)))
                 elif target == "blake2s":
                     res = fc.analyze_blake2s_diff(rounds=int(params.get("rounds", 2)))
+                elif target == "ripemd128":
+                    res = fc.analyze_ripemd128_diff(steps=int(params.get("steps", 16)))
                 elif target == "siphash":
                     res = fc.analyze_siphash_diff(rounds=int(params.get("rounds", 2)))
                 elif target == "poseidon2":

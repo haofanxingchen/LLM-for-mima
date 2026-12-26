@@ -621,6 +621,12 @@ CAPABILITIES: List[Dict[str, Any]] = [
         "verifier": "frontier_ciphers.analyze_chaskey_dl", "status": "implemented-empirical",
         "direct_pilot": True,
     },
+    {
+        "cipher": "ripemd128", "method": "hash-differential", "engine": "dual-line-arx-diff",
+        "kind": "hash-differential-empirical", "fixed_endpoints": False,
+        "verifier": "frontier_ciphers.analyze_ripemd128_diff", "status": "implemented-empirical",
+        "direct_pilot": True,
+    },
 ]
 
 

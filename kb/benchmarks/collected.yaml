@@ -3039,3 +3039,35 @@ attacks:
   year: 2016
   verified: true
   notes: "7-round differential-linear partitioning attack on original 8-round Chaskey (Leurent, EUROCRYPT 2016 / ePrint 2015/968; further extended to 7.5 rounds by Broll et al. CRYPTO 2021 / ePrint 2021/820), motivating the 12-round ISO/IEC 29192-6 Chaskey-12 standard."
+- cipher_slug: ripemd128
+  variant: RIPEMD-128
+  attack_type: collision
+  model: semi-free-start
+  distinguisher_rounds: null
+  rounds_broken: 64
+  total_rounds: 64
+  time_log2: 35.7
+  data_log2: null
+  memory_log2: null
+  probability_log2: null
+  access_model: chosen-message
+  source_slug: eprint-2013-607-ripemd128-full
+  year: 2016
+  verified: true
+  notes: "Full 64-step RIPEMD-128 compression-function semi-free-start collision (Landelle–Peyrin, JoC 2016 / ePrint 2013/607, complexity 2^35.7); note this allows choosing the chaining value h and is not a standard-IV hash collision."
+- cipher_slug: ripemd128
+  variant: RIPEMD-128
+  attack_type: collision
+  model: standard-iv
+  distinguisher_rounds: null
+  rounds_broken: 54
+  total_rounds: 64
+  time_log2: 60.0
+  data_log2: null
+  memory_log2: null
+  probability_log2: null
+  access_model: chosen-message
+  source_slug: eprint-2025-979-ripemd128-collision
+  year: 2025
+  verified: true
+  notes: "54-step reduced RIPEMD-128 standard collision attack (Lu–Yu–Lin–Yuan, IACR ToSC 2025(2) / ePrint 2025/979; also 46-step collision; standard 64-step hash collision remains open)."

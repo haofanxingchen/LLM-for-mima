@@ -705,3 +705,44 @@ def analyze_chaskey_dl(rounds: int = 3, *, samples: int = 2048, seed: int = 42) 
         "verified": bool(kat_ok and len(bit_counts) == 128),
         "elapsed_seconds": round(time.time() - t0, 4),
     }
+
+
+def analyze_ripemd128_diff(steps: int = 16, *, samples: int = 64, seed: int = 42) -> Dict[str, Any]:
+    """Verify RIPEMD-128 ISO/IEC 10118-3 KATs and measure dual-line (left vs right) reduced-step diffusion."""
+    t0 = time.time()
+    from ..ciphers.ripemd128 import IV, ripemd128_compress, ripemd128_digest
+
+    kat_ok = (
+        ripemd128_digest(b"").hex() == "cdf26213a150dc3ecb610f18f6b38b46"
+        and ripemd128_digest(b"abc").hex() == "c14a12199c66e4ba84636b0f69144c77"
+        and ripemd128_digest(b"message digest").hex() == "9e327b3d6e523062afc1132d7df9d1b8"
+    )
+    rng = random.Random(int(seed))
+    st = max(1, min(64, int(steps)))
+    left_hws: List[int] = []
+    right_hws: List[int] = []
+    out_hws: List[int] = []
+    for _ in range(int(samples)):
+        m = [rng.randrange(1 << 32) for _ in range(16)]
+        m2 = list(m)
+        m2[0] ^= 0x80000000
+        h1, l1, r1 = ripemd128_compress(IV, m, steps=st)
+        h2, l2, r2 = ripemd128_compress(IV, m2, steps=st)
+        left_hws.append(sum((a ^ b).bit_count() for a, b in zip(l1, l2)))
+        right_hws.append(sum((a ^ b).bit_count() for a, b in zip(r1, r2)))
+        out_hws.append(sum((a ^ b).bit_count() for a, b in zip(h1, h2)))
+    n = max(1, len(out_hws))
+    return {
+        "cipher": "ripemd128",
+        "method": "hash-differential",
+        "status": "optimal",
+        "steps": st,
+        "samples": n,
+        "iso10118_kat_ok": kat_ok,
+        "left_branch_mean_hw": round(sum(left_hws) / n, 3),
+        "right_branch_mean_hw": round(sum(right_hws) / n, 3),
+        "merged_output_mean_hw": round(sum(out_hws) / n, 3),
+        "merged_avalanche_ratio": round(sum(out_hws) / (n * 128.0), 5),
+        "verified": bool(kat_ok and n == int(samples)),
+        "elapsed_seconds": round(time.time() - t0, 4),
+    }

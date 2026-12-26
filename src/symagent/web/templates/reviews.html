@@ -1,0 +1,126 @@
+{% extends "base.html" %}
+{% block title %}{{ platform_name }} · 🛡️ 独立盲审与零污染核查{% endblock %}
+{% block content %}
+<section class="hero">
+  <h1>🛡️ 不可变首稿独立盲审（Zero-Import Blind Review）</h1>
+  <p>
+    借鉴 CipherLab 零污染盲审协议：发起盲审时<strong>作者原声明被加密封存</strong>，独立核查员只能看到挑战规范并提交
+    <strong>SHA-256 不可变首稿</strong>；首稿封存后方可解封作者声明并生成字段级差异对比裁决报告，彻底杜绝“先看答案再复核”的确认偏误。
+  </p>
+</section>
+
+<div class="card" style="margin-bottom:20px">
+  <h2 style="margin-top:0">➕ 发起一次独立盲审任务</h2>
+  <div class="form-grid">
+    <label>盲审标题 <input id="br-title" placeholder="例如：ARIA 扩散矩阵分支数与 S1/S2 均匀度复核"></label>
+    <label>独立复核员角色 <input id="br-reviewer" value="verifier"></label>
+    <label class="full">挑战规范（对盲审员公开 — 请勿包含作者结论）
+      <textarea id="br-spec" placeholder="描述待独立核验的密码算法、轮数、定义与待求指标（不可泄漏预期答案）"></textarea>
+    </label>
+    <label class="full">作者原声明 JSON（首稿封存前严格隐藏）
+      <textarea id="br-claim" placeholder='{"branch_number": 8, "du_s1": 4, "du_s2": 4}'></textarea>
+    </label>
+  </div>
+  <div class="form-actions">
+    <button type="button" id="br-start-btn">🔒 封存作者声明并发起盲审</button>
+    <span id="br-msg" class="small muted"></span>
+  </div>
+</div>
+
+<h2>📋 盲审记录（{{ reviews|length }}）</h2>
+{% if reviews %}
+  {% for r in reviews %}
+  <div class="card" style="margin-bottom:14px">
+    <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px">
+      <div>
+        <strong>#{{ r.id }} · {{ r.title }}</strong>
+        <span class="badge {{ 'good' if r.final_verdict == 'confirmed' else ('info' if r.status == 'first_draft_sealed' else 'warn') }}">
+          {{ r.final_verdict or r.status }}
+        </span>
+      </div>
+      <span class="small muted">复核员：<code>{{ r.reviewer }}</code> · 规范哈希：<code>{{ r.challenge_sha256[:12] }}</code></span>
+    </div>
+    <p class="small" style="margin:8px 0"><strong>挑战规范：</strong>{{ r.challenge_spec }}</p>
+
+    {% if r.status == 'awaiting_blind_draft' %}
+      <div class="flash warn small">🔒 作者原声明已封存（独立复核员不可见）。提交不可变首稿后方可解封对照。</div>
+      <div class="form-grid" style="margin-top:10px">
+        <label class="full">独立实测结果 JSON
+          <textarea class="br-draft-json" data-id="{{ r.id }}" placeholder='{"branch_number": 8, "du_s1": 4, "du_s2": 4}'></textarea>
+        </label>
+        <label class="full">独立推导 / 复算依据
+          <input class="br-draft-reason" data-id="{{ r.id }}" placeholder="例如：穷举 2^16-1 非零掩码测得最小分支数 8">
+        </label>
+      </div>
+      <div class="form-actions">
+        <button type="button" class="br-submit-draft" data-id="{{ r.id }}">🔏 提交并封存不可变首稿 (SHA-256)</button>
+      </div>
+    {% elif r.status == 'first_draft_sealed' %}
+      <div class="flash good small">✅ 不可变首稿已封存（SHA-256: <code>{{ r.first_draft_sha256[:16] }}…</code>）。现在可以解封作者声明并生成对比裁决报告。</div>
+      <div class="inline-form" style="margin-top:10px">
+        <input class="br-res-note" data-id="{{ r.id }}" placeholder="可选：负责人裁决备注" style="flex:1">
+        <button type="button" class="br-reconcile" data-id="{{ r.id }}">⚖️ 解封对照并生成终审报告</button>
+      </div>
+    {% else %}
+      <div class="small muted">首稿哈希：<code>{{ r.first_draft_sha256[:16] }}…</code> · 终审报告哈希：<code>{{ (r.final_report_sha256 or '')[:16] }}…</code></div>
+      <details style="margin-top:8px"><summary class="small muted" style="cursor:pointer">查看完整不可变对比裁决报告</summary><pre>{{ r.final_report_md }}</pre></details>
+    {% endif %}
+  </div>
+  {% endfor %}
+{% else %}
+  <div class="card small muted">暂无盲审记录。可在上方发起第一条零污染独立盲审任务！</div>
+{% endif %}
+
+<script>
+(function () {
+  const msgEl = document.getElementById('br-msg');
+  document.getElementById('br-start-btn').addEventListener('click', async () => {
+    const title = document.getElementById('br-title').value.trim();
+    const reviewer = document.getElementById('br-reviewer').value.trim() || 'verifier';
+    const challenge_spec = document.getElementById('br-spec').value.trim();
+    let author_claim;
+    try { author_claim = JSON.parse(document.getElementById('br-claim').value.trim()); }
+    catch (e) { msgEl.textContent = '作者原声明必须是合法 JSON 对象'; return; }
+    const resp = await fetch('/api/reviews/start', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ title, reviewer, challenge_spec, author_claim }),
+    });
+    const data = await resp.json();
+    if (!resp.ok) { msgEl.textContent = '失败：' + (data.error || resp.status); return; }
+    location.reload();
+  });
+
+  document.querySelectorAll('.br-submit-draft').forEach((btn) => {
+    btn.addEventListener('click', async () => {
+      const id = btn.getAttribute('data-id');
+      const rawJson = document.querySelector(`.br-draft-json[data-id="${id}"]`).value.trim();
+      const reasoning = document.querySelector(`.br-draft-reason[data-id="${id}"]`).value.trim();
+      let independent_result;
+      try { independent_result = JSON.parse(rawJson); }
+      catch (e) { alert('独立实测结果必须是合法 JSON 对象'); return; }
+      const resp = await fetch(`/api/reviews/${id}/draft`, {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ independent_result, reasoning }),
+      });
+      const data = await resp.json();
+      if (!resp.ok) { alert('提交失败：' + (data.error || resp.status)); return; }
+      location.reload();
+    });
+  });
+
+  document.querySelectorAll('.br-reconcile').forEach((btn) => {
+    btn.addEventListener('click', async () => {
+      const id = btn.getAttribute('data-id');
+      const resolution_note = document.querySelector(`.br-res-note[data-id="${id}"]`).value.trim();
+      const resp = await fetch(`/api/reviews/${id}/reconcile`, {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ resolution_note }),
+      });
+      const data = await resp.json();
+      if (!resp.ok) { alert('解封失败：' + (data.error || resp.status)); return; }
+      location.reload();
+    });
+  });
+})();
+</script>
+{% endblock %}

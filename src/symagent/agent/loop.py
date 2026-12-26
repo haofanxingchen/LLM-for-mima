@@ -68,6 +68,24 @@ def _log(conn: sqlite3.Connection, role: str, message: str, payload: Optional[Di
     conn.commit()
 
 
+def jaccard_similarity(text_a: str, text_b: str) -> float:
+    """Word/character-bigram Jaccard similarity for CipherLab-style duplicate-post/prose guard."""
+    import re
+
+    def _toks(s: str) -> set:
+        low = (s or "").lower().strip()
+        words = set(re.findall(r"[a-z0-9_]+", low))
+        cjk = "".join(re.findall(r"[\u4e00-\u9fff]", low))
+        for i in range(max(0, len(cjk) - 1)):
+            words.add(cjk[i:i + 2])
+        return words
+
+    ta, tb = _toks(text_a), _toks(text_b)
+    if not ta or not tb:
+        return 0.0
+    return len(ta & tb) / len(ta | tb)
+
+
 def run_agent(conn: sqlite3.Connection, goal: str, max_tool_rounds: int = 12,
               max_tokens: int = 0, max_seconds: float = 0.0,
               system_prompt: Optional[str] = None,
@@ -166,6 +184,7 @@ def run_agent(conn: sqlite3.Connection, goal: str, max_tool_rounds: int = 12,
     tokens_used = 0
     tool_calls_used = 0
     recent_sigs: List[str] = []
+    recent_thoughts: List[str] = []
 
     for step in range(max_tool_rounds):
         now = time.monotonic()
@@ -207,6 +226,10 @@ def run_agent(conn: sqlite3.Connection, goal: str, max_tool_rounds: int = 12,
         content = msg.get("content") or ""
         if content:
             _log(conn, "agent", content[:2000])
+            if recent_thoughts and jaccard_similarity(content, recent_thoughts[-1]) >= 0.78:
+                _log(conn, "agent_loop_guard", "检测到连续高相似文本输出（Jaccard>=0.78），已提醒模型避免空转。")
+            recent_thoughts.append(content[:1000])
+            recent_thoughts = recent_thoughts[-4:]
         calls = msg.get("tool_calls") or []
         if not calls:
             persist("completed", content, True)

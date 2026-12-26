@@ -1,15 +1,15 @@
 # 平台能力与缺口审计
 
-> 生成时间：2026-12-25T19:52:47。本报告从 live capability registry 派生，不是功能宣传；`analysis` 只统计真正能跑的搜索方法（不含 vector/component 校验）。
+> 生成时间：2026-12-26T20:30:28。本报告从 live capability registry 派生，不是功能宣传；`analysis` 只统计真正能跑的搜索方法（不含 vector/component 校验）。
 
 ## 0. 结论
 
-- 算法档案 55 个；有分析搜索能力的 **55 个**，只能做参考实现/组件校验的 **0 个**。
+- 算法档案 56 个；有分析搜索能力的 **56 个**，只能做参考实现/组件校验的 **0 个**。
 - 已实现搜索：differential / linear / hull / sample / integral / division-property / impossible-differential / hash-differential / message-modification；本轮新增通用 SPN、TWINE/LBlock、AES active-byte、LEA/CHAM/SPARX ARX、PRESENT/GIFT/RECTANGLE 的 division property 与不可能差分、MD5 单步消息修改。
-- 方法家族覆盖：differential 40/55、linear 17/55、integral 10/55、impossible-differential 7/55、boomerang-rectangle 7/55、differential-linear 8/55、key-recovery 7/55
-- 平台层：76 个 agent 工具、9 类声明契约、5/17 个外部后端可用、44 个 Web 页面。
+- 方法家族覆盖：differential 40/56、linear 17/56、integral 10/56、impossible-differential 7/56、boomerang-rectangle 7/56、differential-linear 8/56、key-recovery 7/56
+- 平台层：78 个 agent 工具、9 类声明契约、5/17 个外部后端可用、45 个 Web 页面。
 
-**判断：知识库已较完整，求解层已从 5 个算法扩到 55 个，但仍集中在 differential/linear；真正限制平台产出新攻击/新区分器的是积分/不可能/回旋镖、Hash 模差分和自动密钥恢复层。**
+**判断：知识库已较完整，求解层已从 5 个算法扩到 56 个，但仍集中在 differential/linear；真正限制平台产出新攻击/新区分器的是积分/不可能/回旋镖、Hash 模差分和自动密钥恢复层。**
 
 ## 1. 算法级能力矩阵
 
@@ -54,6 +54,7 @@
 | blake3 | hash | hash-differential | differential, linear, integral, impossible-differential, boomerang-rectangle, differential-linear, key-recovery |
 | md5 | hash | hash-differential, message-modification | differential, linear, integral, impossible-differential, boomerang-rectangle, differential-linear, key-recovery |
 | photon | hash | differential, linear | integral, impossible-differential, boomerang-rectangle, differential-linear, key-recovery |
+| ripemd128 | hash | hash-differential | differential, linear, integral, impossible-differential, boomerang-rectangle, differential-linear, key-recovery |
 | sha1 | hash | hash-differential, message-modification | differential, linear, integral, impossible-differential, boomerang-rectangle, differential-linear, key-recovery |
 | sha256 | hash | hash-differential, message-modification | differential, linear, integral, impossible-differential, boomerang-rectangle, differential-linear, key-recovery |
 | sha3 | hash | differential, linear | integral, impossible-differential, boomerang-rectangle, differential-linear, key-recovery |
@@ -75,13 +76,13 @@
 
 | 方法家族 | 有实现的算法数 | 目标算法数 | 缺口 |
 | --- | ---: | ---: | --- |
-| differential | 40 | 55 | 15 |
-| linear | 17 | 55 | 38 |
-| integral | 10 | 55 | 45 |
-| impossible-differential | 7 | 55 | 48 |
-| boomerang-rectangle | 7 | 55 | 48 |
-| differential-linear | 8 | 55 | 47 |
-| key-recovery | 7 | 55 | 48 |
+| differential | 40 | 56 | 16 |
+| linear | 17 | 56 | 39 |
+| integral | 10 | 56 | 46 |
+| impossible-differential | 7 | 56 | 49 |
+| boomerang-rectangle | 7 | 56 | 49 |
+| differential-linear | 8 | 56 | 48 |
+| key-recovery | 7 | 56 | 49 |
 
 ## 3. 平台层审计
 
@@ -90,9 +91,9 @@
 | 数据层 | SQLite + FTS5 + 40 方法卡 + 60 模板 | 向量/语义检索、全文表格抽取 |
 | 求解层 | 5 个已接后端（PySAT/CP-SAT/Z3/MILP） | 通用算法 IR、积分/不可能/回旋镖、ARX 精确模型 |
 | 执行层 | 127 实验、145 证据、16 计划 | 任务队列、并行实验、失败预算调度 |
-| 智能体层 | 76 工具、3 会话 | 研究主任多角色、树搜索、自动评审/写作 |
+| 智能体层 | 78 工具、3 会话 | 研究主任多角色、树搜索、自动评审/写作 |
 | 评测层 | agent eval / ablation / 安全游戏 | 盲测区分器 benchmark、LLM 新发现 benchmark |
-| 展示层 | 44 个页面 | 能力矩阵/缺口/队列可视化 |
+| 展示层 | 45 个页面 | 能力矩阵/缺口/队列可视化 |
 
 ## 4. 关键缺口（按对“新攻击/新区分器”的影响排序）
 
@@ -116,7 +117,7 @@
 
 ## 5. 攻击记录一致性抽查
 
-- 检查 200 条攻击记录；变体名精确匹配 169 条；发现 **0** 条需要人工复核。
+- 检查 202 条攻击记录；变体名精确匹配 171 条；发现 **0** 条需要人工复核。
 - 口径：`time_log2 >= 变体密钥位数` 视为没有密钥搜索收益；`data_log2 > 分组位数` 视为超过全码本；轮数/概率只做区间检查。
 
 本轮未发现算术不一致；`--attack` 可把任一记录转成成本估算。

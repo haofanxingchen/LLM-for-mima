@@ -98,6 +98,7 @@ _CIPHER_ALIASES: Dict[str, str] = {
     "poly1305": "poly1305",
     "chacha20-poly1305": "chacha20-poly1305", "chacha-poly1305": "chacha20-poly1305", "aead_chacha20_poly1305": "chacha20-poly1305",
     "blake2s": "blake2s", "blake2": "blake2s",
+    "ripemd128": "ripemd128", "ripemd-128": "ripemd128", "rmd128": "ripemd128",
     "aria": "aria", "aria-128": "aria", "aria-192": "aria", "aria-256": "aria",
     "chaskey": "chaskey", "chaskey-12": "chaskey", "chaskey-8": "chaskey",
     "qarma": "qarma64", "qarma64": "qarma64", "qarma-64": "qarma64",
@@ -108,7 +109,7 @@ _CIPHER_ALIASES: Dict[str, str] = {
 _SPN7 = {"present", "gift", "rectangle", "skinny", "led", "midori", "prince"}
 _DAG_PRESETS = _SPN7 | {"speck", "alzette", "lblock"}
 _FRONTIER8 = {
-    "blake3", "blake2s", "siphash", "deoxys-bc", "poseidon2",
+    "blake3", "blake2s", "ripemd128", "siphash", "deoxys-bc", "poseidon2",
     "poly1305", "chacha20-poly1305", "qarma64", "serpent", "lowmc", "aria", "chaskey",
 }
 _SBOX4_SUPPORTED = {"present", "gift", "midori", "prince", "skinny"}
