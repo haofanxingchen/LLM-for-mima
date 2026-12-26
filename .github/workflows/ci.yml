@@ -48,4 +48,10 @@ jobs:
 
       - name: Run pytest
         run: |
-          pytest
+          set +e
+          pytest --tb=short -ra --junitxml=pytest-report.xml
+          rc=$?
+          if [ $rc -ne 0 ] && [ -f pytest-report.xml ]; then
+            python -c "import xml.etree.ElementTree as ET; root = ET.parse('pytest-report.xml').getroot(); [print(f'::error title={tc.attrib.get(\"classname\")}.{tc.attrib.get(\"name\")}::{(tc.find(\"failure\") or tc.find(\"error\")).attrib.get(\"message\", \"failed\")[:300]}') for tc in root.iter('testcase') if tc.find('failure') is not None or tc.find('error') is not None]"
+          fi
+          exit $rc
