@@ -21,6 +21,7 @@ data/literature_auto/*
 data/library/*
 data/downloads/*
 data/compute_jobs/*
+data/copilot_workspace/
 data/team_runs/*
 data/memory/*
 data/evidence-signing.key
