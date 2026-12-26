@@ -6,7 +6,7 @@ import pytest
 from symagent import capabilities
 from symagent.analysis import spn, spn_ciphers
 from symagent.analysis.registry import run_search
-from symagent.ciphers import rectangle
+from symagent.ciphers import prince, rectangle
 
 
 def _rectangle_reference(value: int) -> int:
@@ -27,6 +27,8 @@ def test_linear_layers_match_reference():
                 want = spn_ciphers._skinny_linear(value)
             elif name == "led":
                 want = spn_ciphers._led_linear(value)
+            elif name == "prince":
+                want = prince._m_layer(value)
             else:
                 want = spn_ciphers._midori_linear(value)
             assert got == want, name
