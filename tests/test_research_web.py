@@ -26,13 +26,25 @@ def test_graph_and_context_apis_are_json():
     assert "任务与能力边界" in context_data["markdown"]
 
 
-def test_contract_api_reports_verdict():
-    client = create_app().test_client()
-    response = client.get("/api/contract/49")
+def test_contract_api_reports_verdict(tmp_path):
+    from symagent.db import init_db
+    from symagent.research import pipeline
+
+    db_path = tmp_path / "contract_web.sqlite3"
+    conn = init_db(db_path)
+    try:
+        exp = pipeline.run_experiment(conn, "present", "differential", max_rounds=1, timeout=15)
+        exp_id = exp["id"]
+    finally:
+        conn.close()
+
+    client = create_app(db_path=db_path).test_client()
+    response = client.get(f"/api/contract/{exp_id}")
     assert response.status_code == 200
     data = response.get_json()
     assert "verdict" in data
     assert "checks" in data
+    assert client.get("/api/contract/999999").status_code == 404
 
 
 def test_scorecard_api_reports_overall():
