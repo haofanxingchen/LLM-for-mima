@@ -18,6 +18,7 @@ dependencies = [
   "ortools>=9.10",
   "z3-solver>=4.12",
   "pycryptodome>=3.20",
+  "cryptography>=42.0",
 ]
 
 [project.optional-dependencies]
