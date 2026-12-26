@@ -123,9 +123,16 @@ def test_40_paper_registry_skills_and_receipts(tmp_path):
     assert receipts160_path.exists()
     receipts160 = json.loads(receipts160_path.read_text(encoding="utf-8"))
     assert len(receipts160) >= 160
+    for slug, rec in receipts160.items():
+        assert rec["verified"] is True, f"160-receipt not verified for {slug}"
+
+    receipts240_path = ROOT / "data" / "repro_240_results.json"
+    assert receipts240_path.exists()
+    receipts240 = json.loads(receipts240_path.read_text(encoding="utf-8"))
+    assert len(receipts240) >= 240
     for it in items:
-        rec = receipts160[it["paper_slug"]]
-        assert rec["verified"] is True, f"160-receipt not verified for {it['paper_slug']}"
+        rec = receipts240[it["paper_slug"]]
+        assert rec["verified"] is True, f"240-receipt not verified for {it['paper_slug']}"
 
 
 def test_representative_fast_paper_repros_and_agent_tools(tmp_path):

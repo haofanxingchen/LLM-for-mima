@@ -1,0 +1,51 @@
+cipher:
+  slug: xoodyak
+  name: Xoodyak
+  family: hash
+  structure: 384-bit Cyclist Sponge Hash & AEAD built on Xoodoo[12] (NIST LWC Finalist)
+  block_bits: 384
+  key_bits: 0
+  rounds: 12
+  year: 2020
+  standard: NIST-LWC-Finalist
+  verified: true
+  description: Daemen 等人（Keccak 团队）提出的 NIST 轻量级密码（LWC）决赛候选算法。在 384-bit Xoodoo[12] 置换之上构建统一的 Cyclist 海绵操作模式，同时原生支持无密钥哈希（Xoodyak-Hash，256-bit 摘要）与带密钥认证加密（Xoodyak-AEAD，128-bit 标签）。
+  spec:
+    block_bits: 384
+    rounds: 12
+    round_function: "Cyclist Down/Up 海绵调用 12 轮 Xoodoo[12]（Theta -> Rho-west -> Iota -> Chi -> Rho-east）"
+    padding: "Down 吸收时在块尾异或 0x01 并在末字节 state[47] 异或域分离常数 C_D"
+    round_constants: "12 个 32-bit Xoodoo Iota 轮常数 [0x58, 0x38, ..., 0x12]"
+    permutation: "Xoodoo[12] 3x4x32 位状态（3-bit APN Chi 非线性层 + 线性扩散）"
+variants:
+  - name: Xoodyak-Hash
+    block_bits: 128
+    key_bits: 0
+    rounds: 12
+  - name: Xoodyak-AEAD
+    block_bits: 192
+    key_bits: 128
+    rounds: 12
+components:
+  - kind: permutation
+    name: Xoodyak Cyclist Mode over Xoodoo[12]
+    source: Daemen et al., NIST LWC Finalist Specification
+    spec:
+      r_hash: 16
+      r_kin: 44
+      r_kout: 24
+test_vectors:
+  - variant: Xoodyak-Hash
+    key_hex: ""
+    plaintext_hex: ""
+    ciphertext_hex: "ea152f2b47bce24efb66c479d4adf17bd324d806e85ff75ee369ee50dc8f8bd1"
+    source: NIST LWC Xoodyak-Hash LWC_HASH_KAT_256 (empty message)
+    verified: true
+    notes: "NIST LWC 官方 Xoodyak-Hash 空消息 32 字节摘要测试向量，核验通过。"
+  - variant: Xoodyak-Hash
+    key_hex: ""
+    plaintext_hex: "00"
+    ciphertext_hex: "27921f8ddf392894460b70b3ed6c091e6421b7d2147dcd6031d7efebad3030cc"
+    source: NIST LWC Xoodyak-Hash LWC_HASH_KAT_256 (1-byte 0x00 message)
+    verified: true
+    notes: "NIST LWC 官方 Xoodyak-Hash 单字节 0x00 测试向量，核验通过。"

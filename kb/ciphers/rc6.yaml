@@ -1,0 +1,47 @@
+cipher:
+  slug: rc6
+  name: RC6
+  family: block
+  structure: 128-bit 4-Branch ARX/Multiplication Feistel (RC6-32/20/16, AES Finalist)
+  block_bits: 128
+  key_bits: 128
+  rounds: 20
+  year: 1998
+  standard: AES-Finalist-1998
+  verified: true
+  description: Ronald Rivest 等人提出的 NIST AES 决赛五强分组密码（RC6-32/20/16）。在 RC5 的基础上扩展至 128-bit 4 分支结构，并引入模 2^32 二次乘法 f(x) = x(2x+1) 决定数据相关循环移位量，显著加快雪崩扩散，是卡方统计攻击（Chi-Squared）与高阶差分分析的经典基准。
+  spec:
+    block_bits: 128
+    key_bits: [128, 192, 256]
+    rounds: 20
+    round_function: "t = ROTL(B*(2B+1), 5); u = ROTL(D*(2D+1), 5); A = ROTL(A^t, u) + S[2i]; C = ROTL(C^u, t) + S[2i+1]; (A,B,C,D)=(B,C,D,A)"
+    key_schedule: "与 RC5 相同的 P32/Q32 幻数扩展至 2r+4 = 44 个 32-bit 子密钥"
+    round_constants: "P32 = 0xB7E15163, Q32 = 0x9E3779B9"
+    linear_layer: "4 分支字循环置换与数据相关 32-bit 循环移位"
+variants:
+  - name: RC6-32/20/16
+    block_bits: 128
+    key_bits: 128
+    rounds: 20
+components:
+  - kind: arx-round
+    name: RC6 Quadratic Data-Dependent Rotation Round
+    source: Rivest et al., AES Submission 1998
+    spec:
+      word_bits: 32
+      quad_func: "x * (2x + 1) mod 2^32"
+test_vectors:
+  - variant: RC6-32/20/16
+    key_hex: "00000000000000000000000000000000"
+    plaintext_hex: "00000000000000000000000000000000"
+    ciphertext_hex: "8fc3a53656b1f778c129df4e9848a41e"
+    source: Rivest et al. RC6 AES Submission Appendix B Vector 1
+    verified: true
+    notes: "RC6 AES 官方提交文档全零测试向量，加解密双向核验通过。"
+  - variant: RC6-32/20/16
+    key_hex: "0123456789abcdef0112233445566778"
+    plaintext_hex: "02132435465768798a9bacbdcedfe0f1"
+    ciphertext_hex: "524e192f4715c6231f51f6367ea43f18"
+    source: Rivest et al. RC6 AES Submission Appendix B Vector 2
+    verified: true
+    notes: "RC6 AES 官方提交文档测试向量 2，加解密双向核验通过。"

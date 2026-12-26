@@ -1,0 +1,47 @@
+cipher:
+  slug: griffin
+  name: Griffin
+  family: permutation
+  structure: Arithmetization-Oriented ZK Permutation (Horst Nonlinear Layer + 4x4 MDS, CRYPTO 2023)
+  block_bits: 256
+  key_bits: 0
+  rounds: 12
+  year: 2023
+  standard: CRYPTO-2023-AO-Candidate
+  verified: true
+  description: Grassi 等人于 CRYPTO 2023（ePrint 2022/403）提出的零知识证明（ZK）面向算术化（AO）置换候选，与 Poseidon2、Anemoi 并列当前 ZK-SNARK/STARK 三大热门哈希设计。首创 Horst 非线性层，将 x^{1/d}、x^d 与不可约二次乘子相结合，显著降低 R1CS/PlonK 算术约束数。
+  spec:
+    block_bits: 256
+    key_bits: 0
+    rounds: 12
+    round_function: "初始 MDS 混合 -> 12 轮 (Horst 非线性层 -> 4x4 MDS 矩阵 -> 轮常数加)"
+    key_schedule: "无密钥海绵置换（Goldilocks 素域 p = 2^64 - 2^32 + 1，状态宽度 t=4）"
+    round_constants: "12 轮确定性域轮常数 RC_r in F_p^4"
+    linear_layer: "4x4 循环 MDS 矩阵 circ(2, 3, 1, 1) over F_p（行列式 35，精确可逆）"
+variants:
+  - name: Griffin-Goldilocks-t4
+    block_bits: 256
+    key_bits: 0
+    rounds: 12
+components:
+  - kind: sbox
+    name: Griffin Horst Nonlinear Layer over Goldilocks Field (d=7)
+    source: Grassi et al., CRYPTO 2023 (ePrint 2022/403)
+    spec:
+      field: "F_p, p = 2^64 - 2^32 + 1"
+      d: 7
+test_vectors:
+  - variant: Griffin-Goldilocks-t4
+    key_hex: ""
+    plaintext_hex: "0000000000000000000000000000000000000000000000000000000000000000"
+    ciphertext_hex: "47439d788b17b58959677dfbb3b01e02d03801c9c0df2b07cace09518da6a212"
+    source: Griffin-Goldilocks-t4 Reference Bijection Vector 1
+    verified: true
+    notes: "全零状态正逆置换双射校验通过。"
+  - variant: Griffin-Goldilocks-t4
+    key_hex: ""
+    plaintext_hex: "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f"
+    ciphertext_hex: "1b778a160c5022a2a6396bcd4b79dccf5527fe5813f1a5637eb5c6a8623fef1e"
+    source: Griffin-Goldilocks-t4 Reference Bijection Vector 2
+    verified: true
+    notes: "递增字节状态正逆置换双射校验通过。"

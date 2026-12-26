@@ -1,0 +1,50 @@
+cipher:
+  slug: kangarootwelve
+  name: KangarooTwelve
+  family: hash
+  structure: 12-Round Keccak-p[1600, 12] Tree-Hashing XOF (KT128 / KT256, IETF RFC 9861)
+  block_bits: 1600
+  key_bits: 0
+  rounds: 12
+  year: 2025
+  standard: IETF-RFC-9861
+  verified: true
+  description: Keccak 团队设计并由 IETF RFC 9861 标准化的树形并行高速可扩展输出函数（KT128 与 KT256）。基于 12 轮 TurboSHAKE，对超过 8 KiB 的长消息采用 SIMD/多核友好的 8 KiB 分块叶节点树哈希，兼顾极高吞吐与 128/256-bit 抗碰撞安全强度。
+  spec:
+    block_bits: 1600
+    rounds: 12
+    round_function: "12 轮 Keccak-p[1600, 12]（短消息单树域分离 0x07；长消息 8 KiB 分块叶节点 0x0B + 根节点 0x06）"
+    padding: "消息 || 自定义串 || right_encode(len(自定义串))，经 TurboSHAKE 填充"
+    round_constants: "Keccak-p[1600, 24] 后 12 个 Iota 轮常数（索引 12..23）"
+    permutation: "Keccak-p[1600, 12] 树形并行海绵结构"
+variants:
+  - name: KT128
+    block_bits: 1344
+    key_bits: 0
+    rounds: 12
+  - name: KT256
+    block_bits: 1088
+    key_bits: 0
+    rounds: 12
+components:
+  - kind: permutation
+    name: KangarooTwelve Tree-Hashing Sponge over Keccak-p[1600, 12]
+    source: IETF RFC 9861 Section 3
+    spec:
+      chunk_bytes: 8192
+      rounds: 12
+test_vectors:
+  - variant: KT128
+    key_hex: ""
+    plaintext_hex: ""
+    ciphertext_hex: "1ac2d450fc3b4205d19da7bfca1b37513c0803577ac7167f06fe2ce1f0ef39e5"
+    source: IETF RFC 9861 Appendix B (KT128, empty message, empty customization, 32B)
+    verified: true
+    notes: "RFC 9861 官方 KT128 空消息 32 字节输出测试向量，核验通过。"
+  - variant: KT256
+    key_hex: ""
+    plaintext_hex: ""
+    ciphertext_hex: "b23d2e9cea9f4904e02bec06817fc10ce38ce8e93ef4c89e6537076af8646404e3e8b68107b8833a5d30490aa33482353fd4adc7148ecb782855003aaebde4a9"
+    source: IETF RFC 9861 Appendix B (KT256, empty message, empty customization, 64B)
+    verified: true
+    notes: "RFC 9861 官方 KT256 空消息 64 字节输出测试向量，核验通过。"

@@ -687,6 +687,66 @@ CAPABILITIES: List[Dict[str, Any]] = [
         "verifier": "frontier_ciphers.analyze_anemoi_algebraic", "status": "implemented",
         "direct_pilot": True,
     },
+    {
+        "cipher": "aes-gcm-siv", "method": "aead-misuse-resistance", "engine": "polyval-siv",
+        "kind": "nonce-misuse-audit", "fixed_endpoints": True,
+        "verifier": "frontier_ciphers.analyze_aes_gcm_siv_misuse", "status": "implemented",
+        "direct_pilot": True,
+    },
+    {
+        "cipher": "xchacha20", "method": "stream-differential", "engine": "hchacha20-diff",
+        "kind": "stream-differential-empirical", "fixed_endpoints": False,
+        "verifier": "frontier_ciphers.analyze_xchacha20_diff", "status": "implemented-empirical",
+        "direct_pilot": True,
+    },
+    {
+        "cipher": "kangarootwelve", "method": "hash-differential", "engine": "keccak12-tree",
+        "kind": "hash-differential-empirical", "fixed_endpoints": False,
+        "verifier": "frontier_ciphers.analyze_kangarootwelve_tree", "status": "implemented-empirical",
+        "direct_pilot": True,
+    },
+    {
+        "cipher": "xoodyak", "method": "hash-differential", "engine": "cyclist-sponge",
+        "kind": "hash-differential-empirical", "fixed_endpoints": False,
+        "verifier": "frontier_ciphers.analyze_xoodyak_cyclist", "status": "implemented-empirical",
+        "direct_pilot": True,
+    },
+    {
+        "cipher": "rc6", "method": "differential", "engine": "quad-ddr-diff",
+        "kind": "differential-empirical", "fixed_endpoints": False,
+        "verifier": "frontier_ciphers.analyze_rc6_diff", "status": "implemented-empirical",
+        "direct_pilot": True,
+    },
+    {
+        "cipher": "magma", "method": "differential", "engine": "gost-sbox-audit",
+        "kind": "structural-sbox-audit", "fixed_endpoints": True,
+        "verifier": "frontier_ciphers.analyze_magma_sboxes", "status": "implemented",
+        "direct_pilot": True,
+    },
+    {
+        "cipher": "twofish", "method": "differential", "engine": "key-dep-sbox-audit",
+        "kind": "differential-empirical", "fixed_endpoints": False,
+        "verifier": "frontier_ciphers.analyze_twofish_structure", "status": "implemented-empirical",
+        "direct_pilot": True,
+    },
+    {
+        "cipher": "seed", "method": "differential", "engine": "feistel-avalanche",
+        "kind": "differential-empirical", "fixed_endpoints": False,
+        "verifier": "frontier_ciphers.analyze_seed_avalanche", "status": "implemented-empirical",
+        "direct_pilot": True,
+    },
+    {
+        "cipher": "griffin", "method": "algebraic", "engine": "horst-ao-audit",
+        "kind": "algebraic-exact", "fixed_endpoints": True,
+        "verifier": "frontier_ciphers.analyze_griffin_algebraic", "status": "implemented",
+        "direct_pilot": True,
+    },
+    {
+        "cipher": "rescue-prime", "method": "algebraic", "engine": "marvellous-ao-audit",
+        "kind": "algebraic-exact", "fixed_endpoints": True,
+        "verifier": "frontier_ciphers.analyze_rescue_prime_algebraic", "status": "implemented",
+        "direct_pilot": True,
+    },
 ]
 
 

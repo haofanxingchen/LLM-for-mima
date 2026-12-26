@@ -1,0 +1,47 @@
+cipher:
+  slug: seed
+  name: SEED
+  family: block
+  structure: 128-bit 16-Round Feistel with 3-Layer G-Function & 2x 8-bit S-boxes (ISO/IEC 18033-3 / RFC 4269)
+  block_bits: 128
+  key_bits: 128
+  rounds: 16
+  year: 1998
+  standard: ISO-IEC-18033-3 / RFC-4269
+  verified: true
+  description: 韩国互联网振兴院（KISA）设计并被 ISO/IEC 18033-3 与 IETF RFC 4269 标准化的 128-bit 分组密码。采用 16 轮 Feistel 架构，轮函数 F 内嵌 3 层结构化 G 函数（由两套 8-bit 仿射逆 S 盒 S1/S2 与 4 字节按位掩码线性扩散组成），广泛用于韩国金融与 TLS/IPsec 标准。
+  spec:
+    block_bits: 128
+    key_bits: 128
+    rounds: 16
+    round_function: "16 轮 Feistel，F 函数包含 3 次嵌套 G 函数调用与模 2^32 加法混合"
+    key_schedule: "128-bit 主密钥拆分为 4 个 32-bit 字，结合黄金比例轮常数 KC_i 与 G 函数生成 16 对 32-bit 轮子密钥"
+    round_constants: "16 个 32-bit 黄金比例常数 KC_0..KC_15（KC_0 = 0x9E3779B9 循环左移生成）"
+    linear_layer: "G 函数内 4 字节按位掩码矩阵 m0..m3 (0xFC/0xF3/0xCF/0x3F) 线性混合与 Feistel 交换"
+variants:
+  - name: SEED-128
+    block_bits: 128
+    key_bits: 128
+    rounds: 16
+components:
+  - kind: sbox
+    name: SEED 8-bit S-boxes S1/S2 & 3-Layer G-Function
+    source: IETF RFC 4269 / ISO/IEC 18033-3
+    spec:
+      bits: 8
+      rounds: 16
+test_vectors:
+  - variant: SEED-128
+    key_hex: "00000000000000000000000000000000"
+    plaintext_hex: "000102030405060708090a0b0c0d0e0f"
+    ciphertext_hex: "5ebac6e0054e166819aff1cc6d346cdb"
+    source: IETF RFC 4269 Appendix A Test Vector 1
+    verified: true
+    notes: "RFC 4269 Appendix A 官方测试向量 1，加解密双向核验通过。"
+  - variant: SEED-128
+    key_hex: "000102030405060708090a0b0c0d0e0f"
+    plaintext_hex: "00000000000000000000000000000000"
+    ciphertext_hex: "c11f22f20140505084483597e4370f43"
+    source: IETF RFC 4269 Appendix A Test Vector 2
+    verified: true
+    notes: "RFC 4269 Appendix A 官方测试向量 2，加解密双向核验通过。"

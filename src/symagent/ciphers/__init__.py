@@ -4,6 +4,7 @@ from typing import Optional
 
 from .aes import AesCipher
 from .aes_gcm import AesGcmCipher
+from .aes_gcm_siv import AesGcmSivCipher
 from .alzette import AlzetteCipher
 from .anemoi import AnemoiPermutation
 from .aria import AriaCipher
@@ -25,13 +26,16 @@ from .gift import GiftCipher
 from .gimli import GimliHash, GimliPermutation
 from .grain128 import Grain128Cipher
 from .grain128aead import Grain128AeadCipher
+from .griffin import GriffinPermutation
 from .hash import HashFunction
 from .hight import HightCipher
+from .kangarootwelve import KangarooTwelveHash
 from .kuznyechik import KuznyechikCipher
 from .lblock import LblockCipher
 from .lea import LeaCipher
 from .led import LedCipher
 from .lowmc import LowMcCipher
+from .magma import MagmaCipher
 from .midori import Midori64Cipher
 from .noekeon import NoekeonCipher
 from .photon import PhotonCipher
@@ -42,8 +46,11 @@ from .present import PresentCipher
 from .prince import PrinceCipher
 from .qarma64 import Qarma64Cipher
 from .rc5 import Rc5Cipher
+from .rc6 import Rc6Cipher
 from .rectangle import RectangleCipher
+from .rescue_prime import RescuePrimePermutation
 from .ripemd128 import Ripemd128Hash
+from .seed import SeedCipher
 from .serpent import SerpentCipher
 from .simeck import SimeckCipher
 from .simon import SimonCipher, simon_from_variant
@@ -59,8 +66,11 @@ from .tinyjambu import TinyJambuCipher
 from .trivium import TriviumCipher
 from .turboshake import TurboShakeHash
 from .twine import TwineCipher
+from .twofish import TwofishCipher
 from .warp import WarpCipher
+from .xchacha20 import XChaCha20Cipher
 from .xoodoo import XoodooPermutation
+from .xoodyak import XoodyakCipher
 from .xtea import XteaCipher
 from .zuc import ZucCipher
 
@@ -89,16 +99,20 @@ IMPLEMENTATIONS = {
     "lea": LeaCipher,
     "led": LedCipher,
     "lowmc": LowMcCipher,
+    "magma": MagmaCipher,
     "midori": Midori64Cipher,
     "noekeon": NoekeonCipher,
     "qarma64": Qarma64Cipher,
     "rc5": Rc5Cipher,
+    "rc6": Rc6Cipher,
+    "seed": SeedCipher,
     "serpent": SerpentCipher,
     "simeck": SimeckCipher,
     "skinny": SkinnyCipher,
     "sparx": SparxCipher,
     "tea": TeaCipher,
     "twine": TwineCipher,
+    "twofish": TwofishCipher,
     "warp": WarpCipher,
     "xtea": XteaCipher,
 }
@@ -125,6 +139,18 @@ def create_cipher(slug: str, key_hex: str, variant: Optional[str] = None,
         return ChaCha20Poly1305Cipher(key, nonce, variant, counter=counter)
     if slug == "aes-gcm":
         return AesGcmCipher(key, nonce, variant, counter=counter)
+    if slug == "aes-gcm-siv":
+        return AesGcmSivCipher(key, nonce, variant, counter=counter)
+    if slug == "xchacha20":
+        return XChaCha20Cipher(key, nonce, variant, counter=counter)
+    if slug == "kangarootwelve":
+        return KangarooTwelveHash(key, nonce, variant, counter=counter)
+    if slug == "xoodyak":
+        return XoodyakCipher(key, nonce, variant, counter=counter)
+    if slug == "griffin":
+        return GriffinPermutation(key, nonce, variant, counter=counter)
+    if slug == "rescue-prime":
+        return RescuePrimePermutation(key, nonce, variant, counter=counter)
     if slug == "turboshake":
         return TurboShakeHash(key, nonce, variant, counter=counter)
     if slug == "blake2b":
@@ -183,7 +209,7 @@ def create_cipher(slug: str, key_hex: str, variant: Optional[str] = None,
         if not variant:
             raise ValueError(f"{slug.upper()} requires a variant")
         return IMPLEMENTATIONS[slug](key, variant)  # type: ignore[call-arg]
-    if slug in ("rc5", "noekeon", "simeck", "kuznyechik"):
+    if slug in ("rc5", "rc6", "noekeon", "simeck", "kuznyechik", "magma", "twofish", "seed"):
         return IMPLEMENTATIONS[slug](key, variant=variant)  # type: ignore[call-arg]
     if slug not in IMPLEMENTATIONS:
         raise KeyError(f"no reference implementation for cipher '{slug}'")
@@ -195,5 +221,6 @@ def create_cipher(slug: str, key_hex: str, variant: Optional[str] = None,
 def supported() -> list[str]:
     return sorted(set(IMPLEMENTATIONS) | HASH_SLUGS | set(STREAM_IMPLEMENTATIONS)
                   | {"ascon", "grain-128aead", "blake3", "blake2s", "blake2b", "ripemd128",
-                     "siphash", "poseidon2", "anemoi", "poly1305", "chacha20-poly1305",
-                     "chaskey", "aes-gcm", "turboshake", "tinyjambu", "sparkle"})
+                     "siphash", "poseidon2", "anemoi", "griffin", "rescue-prime",
+                     "poly1305", "chacha20-poly1305", "chaskey", "aes-gcm", "aes-gcm-siv",
+                     "xchacha20", "kangarootwelve", "turboshake", "tinyjambu", "sparkle", "xoodyak"})

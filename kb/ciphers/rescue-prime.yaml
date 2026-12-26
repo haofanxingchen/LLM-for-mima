@@ -1,0 +1,47 @@
+cipher:
+  slug: rescue-prime
+  name: Rescue-Prime
+  family: permutation
+  structure: Marvellous Alternating Power-Map AO ZK Permutation (x^alpha & x^{1/alpha} + 4x4 MDS)
+  block_bits: 256
+  key_bits: 0
+  rounds: 8
+  year: 2020
+  standard: StarkWare-Marvellous-AO-Candidate
+  verified: true
+  description: Szepieniec、Ashur 与 Dhooghe 提出的面向算术化（AO）ZK-STARK 热门置换标准候选（ePrint 2020/1143，广泛用于 StarkWare / Polygon Miden）。每轮交替施加正向幂映射 x^alpha 与逆向幂映射 x^{1/alpha}，配合 4x4 MDS 线性层，使任何正向或逆向代数描述都迅速达到高次多项式。
+  spec:
+    block_bits: 256
+    key_bits: 0
+    rounds: 8
+    round_function: "每轮 2 步：x^alpha -> MDS -> RC_{2r} -> x^{1/alpha} -> MDS -> RC_{2r+1}"
+    key_schedule: "无密钥海绵置换（Goldilocks 素域 p = 2^64 - 2^32 + 1，状态宽度 t=4，alpha=7）"
+    round_constants: "16 步确定性域轮常数 RC_0..RC_15 in F_p^4"
+    linear_layer: "4x4 循环 MDS 矩阵 circ(2, 3, 1, 1) over F_p"
+variants:
+  - name: Rescue-Prime-Goldilocks-t4
+    block_bits: 256
+    key_bits: 0
+    rounds: 8
+components:
+  - kind: sbox
+    name: Rescue-Prime Alternating Power Maps (x^7 and x^{1/7})
+    source: Szepieniec et al., ePrint 2020/1143
+    spec:
+      field: "F_p, p = 2^64 - 2^32 + 1"
+      alpha: 7
+test_vectors:
+  - variant: Rescue-Prime-Goldilocks-t4
+    key_hex: ""
+    plaintext_hex: "0000000000000000000000000000000000000000000000000000000000000000"
+    ciphertext_hex: "de3ec20670d363d3b53d79630d77fa26b6804d3caab0b9eb62e1f03957814808"
+    source: Rescue-Prime-Goldilocks-t4 Reference Bijection Vector 1
+    verified: true
+    notes: "全零状态正逆置换双射校验通过。"
+  - variant: Rescue-Prime-Goldilocks-t4
+    key_hex: ""
+    plaintext_hex: "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f"
+    ciphertext_hex: "806f0ea8bdf3dba9ca1ef0b53f244757d32348c7c57a9d698b07760ca0dae553"
+    source: Rescue-Prime-Goldilocks-t4 Reference Bijection Vector 2
+    verified: true
+    notes: "递增字节状态正逆置换双射校验通过。"

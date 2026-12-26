@@ -499,6 +499,16 @@ def run_workbench_action(
             "tinyjambu": ("TinyJAMBU-128 (NIST LWC 决赛) NLFSR 扩散分析", lambda: fc.analyze_tinyjambu_diff(steps=256)),
             "sparkle": ("Sparkle384 / Esch256 (NIST LWC 决赛) ARX 海绵扩散", lambda: fc.analyze_sparkle_diff(steps=4)),
             "anemoi": ("Anemoi (CRYPTO 2023 ZK 候选) Flystel 双射与全扩散审计", lambda: fc.analyze_anemoi_algebraic(rounds=4)),
+            "aes-gcm-siv": ("AES-GCM-SIV (RFC 8452) 抗 Nonce 误用核验", lambda: fc.analyze_aes_gcm_siv_misuse()),
+            "xchacha20": ("XChaCha20 / HChaCha20 (192-bit Nonce) 派生雪崩", lambda: fc.analyze_xchacha20_diff()),
+            "kangarootwelve": ("KangarooTwelve (RFC 9861) 树形并行 XOF 核验", lambda: fc.analyze_kangarootwelve_tree()),
+            "xoodyak": ("Xoodyak (NIST LWC 决赛) Cyclist 哈希与 AEAD 核验", lambda: fc.analyze_xoodyak_cyclist()),
+            "rc6": ("RC6-32/20/16 (AES 决赛) 二次乘法旋转雪崩分析", lambda: fc.analyze_rc6_diff(rounds=4)),
+            "magma": ("Magma (RFC 8891) 8 套 4-bit S 盒密码学审计", lambda: fc.analyze_magma_sboxes()),
+            "twofish": ("Twofish-128 (AES 决赛) 密钥相关 S 盒与降轮扩散", lambda: fc.analyze_twofish_structure(rounds=4)),
+            "seed": ("SEED-128 (RFC 4269) 16 轮 Feistel 雪崩分析", lambda: fc.analyze_seed_avalanche()),
+            "griffin": ("Griffin (CRYPTO 2023 ZK 候选) Horst 双射与全扩散", lambda: fc.analyze_griffin_algebraic(rounds=4)),
+            "rescue-prime": ("Rescue-Prime (StarkWare ZK 候选) 正逆幂映射双射审计", lambda: fc.analyze_rescue_prime_algebraic(rounds=4)),
         }
         if demo_id not in dispatch:
             return {"ok": False, "action": act, "error": f"未知演示项：{demo_id}"}

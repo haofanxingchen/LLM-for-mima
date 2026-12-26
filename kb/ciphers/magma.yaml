@@ -1,0 +1,47 @@
+cipher:
+  slug: magma
+  name: Magma
+  family: block
+  structure: 64-bit 32-Round Feistel with 8 Distinct 4-bit S-boxes (GOST R 34.12-2015 / RFC 8891)
+  block_bits: 64
+  key_bits: 256
+  rounds: 32
+  year: 2015
+  standard: GOST-R-34.12-2015 / RFC-8891
+  verified: true
+  description: 俄罗斯国家 64-bit 分组密码标准（GOST R 34.12-2015 / IETF RFC 8891，即经典 GOST 28147-89 配合标准化 S 盒 id-tc26-gost-28147-param-Z）。采用 256-bit 密钥、32 轮 Feistel 结构（模 2^32 加轮密钥 -> 8 个 4-bit S 盒 -> 循环左移 11 位），因周期性密钥编排（K0..K7 重复 3 次再逆序 1 次）而成为反射攻击、不动点与相关密钥分析经典靶标。
+  spec:
+    block_bits: 64
+    key_bits: 256
+    rounds: 32
+    round_function: "g[k](a) = ROTL11(S((a + k) mod 2^32))，32 轮 Feistel 迭代"
+    key_schedule: "8 个 32-bit 主密钥字按 K0..K7 正序重复 3 次、末 8 轮逆序 K7..K0"
+    round_constants: "8 套标准 4-bit S 盒 pi_0..pi_7 (RFC 8891 Section 4.1)"
+    linear_layer: "32-bit 循环左移 11 位与 Feistel 跨半块异或"
+variants:
+  - name: Magma-64/256
+    block_bits: 64
+    key_bits: 256
+    rounds: 32
+components:
+  - kind: sbox
+    name: Magma 8x 4-bit S-boxes pi_0..pi_7
+    source: GOST R 34.12-2015 / IETF RFC 8891 Section 4.1
+    spec:
+      bits: 4
+      count: 8
+test_vectors:
+  - variant: Magma-64/256
+    key_hex: "ffeeddccbbaa99887766554433221100f0f1f2f3f4f5f6f7f8f9fafbfcfdfeff"
+    plaintext_hex: "fedcba9876543210"
+    ciphertext_hex: "4ee901e5c2d8ca3d"
+    source: GOST R 34.12-2015 / IETF RFC 8891 Section 5.4 official test vector
+    verified: true
+    notes: "RFC 8891 Section 5.4 官方标准测试向量，加解密双向核验通过。"
+  - variant: Magma-64/256
+    key_hex: "0000000000000000000000000000000000000000000000000000000000000000"
+    plaintext_hex: "0000000000000000"
+    ciphertext_hex: "78b6bd4a81726659"
+    source: Magma-64/256 all-zero reference verification vector
+    verified: true
+    notes: "全零密钥与全零明文双向加解密核验通过。"

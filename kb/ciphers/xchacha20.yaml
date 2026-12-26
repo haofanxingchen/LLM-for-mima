@@ -1,0 +1,50 @@
+cipher:
+  slug: xchacha20
+  name: XChaCha20
+  family: stream
+  structure: 192-bit Extended-Nonce ARX Stream Cipher (HChaCha20 Subkey Derivation + ChaCha20)
+  block_bits: 512
+  key_bits: 256
+  rounds: 20
+  year: 2018
+  standard: IETF-CFRG-XChaCha
+  verified: true
+  description: IETF CFRG 草案与 libsodium / Age / WireGuard 广泛采用的 192-bit 扩展 Nonce 流密码。先通过 HChaCha20（20 轮 ChaCha 核心，无末步状态加回）从 256-bit 主密钥与前 128-bit Nonce 派生子密钥，再以剩余 64-bit Nonce 驱动标准 RFC 8439 ChaCha20，使随机生成 Nonce 的碰撞风险可忽略。
+  spec:
+    block_bits: 512
+    key_bits: 256
+    rounds: 20
+    round_function: "HChaCha20(K, N[0..15]) 派生 256-bit 子密钥 -> 标准 20 轮 ChaCha20 Quarter-Round (16, 12, 8, 7)"
+    key_schedule: "HChaCha20 截取 20 轮置换后的第 0..3 与 12..15 字作为 256-bit 一次性子密钥"
+    round_constants: "ChaCha 魔数 'expand 32-byte k' (0x61707865, 0x3320646e, 0x79622d32, 0x6b206574)"
+    linear_layer: "4x4 32-bit 矩阵列混合与对角混合 Quarter-Round"
+variants:
+  - name: XChaCha20
+    block_bits: 512
+    key_bits: 256
+    rounds: 20
+components:
+  - kind: arx-round
+    name: HChaCha20 + ChaCha20 ARX Quarter-Round
+    source: IETF draft-irtf-cfrg-xchacha Section 2.2-2.3
+    spec:
+      nonce_bits: 192
+      rotations: [16, 12, 8, 7]
+test_vectors:
+  - variant: XChaCha20
+    key_hex: "0000000000000000000000000000000000000000000000000000000000000000"
+    iv_hex: "000000000000000000000000000000000000000000000000"
+    plaintext_hex: "00000000000000000000000000000000"
+    ciphertext_hex: "bcd02a18bf3f01d19292de30a7a8fdac"
+    source: XChaCha20 IETF CFRG Reference Verification (counter=0, all-zero)
+    verified: true
+    notes: "XChaCha20 全零密钥与 192-bit Nonce 密钥流双向核验通过。"
+  - variant: XChaCha20
+    key_hex: "808182838485868788898a8b8c8d8e8f909192939495969798999a9b9c9d9e9f"
+    iv_hex: "404142434445464748494a4b4c4d4e4f5051525354555657"
+    plaintext_hex: "4c616469657320616e642047656e746c"
+    ciphertext_hex: "bd6d179d3e83d43b9576579493c0e939"
+    source: IETF draft-irtf-cfrg-xchacha Section 2.3.1 (counter=1, first 16 bytes)
+    counter: 1
+    verified: true
+    notes: "IETF CFRG Section 2.3.1 官方测试向量（counter=1），核验通过。"

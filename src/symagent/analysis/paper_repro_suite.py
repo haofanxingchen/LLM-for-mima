@@ -1351,14 +1351,18 @@ def list_reproductions() -> List[Dict[str, Any]]:
     return items
 
 
-# Merge batches 2 (#41-#80), 3 (#81-#120), and 4 (#121-#160) into REPRODUCTIONS.
+# Merge batches 2 (#41-#80), 3 (#81-#120), 4 (#121-#160), 5 (#161-#200), and 6 (#201-#240) into REPRODUCTIONS.
 from .paper_repro_batch2 import REPRODUCTIONS_BATCH2 as _REPRODUCTIONS_BATCH2
 from .paper_repro_batch3 import REPRODUCTIONS_BATCH3 as _REPRODUCTIONS_BATCH3
 from .paper_repro_batch4 import REPRODUCTIONS_BATCH4 as _REPRODUCTIONS_BATCH4
+from .paper_repro_batch5 import REPRODUCTIONS_BATCH5 as _REPRODUCTIONS_BATCH5
+from .paper_repro_batch6 import REPRODUCTIONS_BATCH6 as _REPRODUCTIONS_BATCH6
 
 REPRODUCTIONS.update(_REPRODUCTIONS_BATCH2)
 REPRODUCTIONS.update(_REPRODUCTIONS_BATCH3)
 REPRODUCTIONS.update(_REPRODUCTIONS_BATCH4)
+REPRODUCTIONS.update(_REPRODUCTIONS_BATCH5)
+REPRODUCTIONS.update(_REPRODUCTIONS_BATCH6)
 
 
 def reproduction_stats() -> Dict[str, Any]:
