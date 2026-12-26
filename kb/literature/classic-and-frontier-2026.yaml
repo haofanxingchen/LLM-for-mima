@@ -48,7 +48,7 @@ papers:
     authors: "Lars R. Knudsen, Vincent Rijmen"
     year: 2000
     venue: "NESSIE Public Report 2000"
-    url: "https://gro.noekeon.org/"
+    url: "https://www.cosic.esat.kuleuven.be/nessie/reports/phase1/noekeon-rk.pdf"
     category: "1.1"
     subcategory: "related-key"
     tags: [noekeon, related-key, differential, direct-mode]

@@ -16,6 +16,7 @@ cipher:
     rounds: 12
     round_function: "A = ROTL32(A ^ B, B & 31) + S[2i]; B = ROTL32(B ^ A, A & 31) + S[2i+1]"
     key_schedule: "基于黄金比例与自然常数派生幻数 P32=0xB7E15163, Q32=0x9E3779B9，3*max(t,c) 步混合扩展至 2(r+1) 个 32-bit 字"
+    round_constants: "P32 = Odd((e - 2) * 2^32) = 0xB7E15163, Q32 = Odd((phi - 1) * 2^32) = 0x9E3779B9"
     linear_layer: "数据相关 32-bit 循环左移与跨半块异或"
 variants:
   - name: RC5-32/12/16

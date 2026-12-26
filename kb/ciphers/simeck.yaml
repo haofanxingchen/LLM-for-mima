@@ -16,6 +16,8 @@ cipher:
     rounds: {Simeck32/64: 32, Simeck48/96: 36, Simeck64/128: 44}
     round_function: "(L, R) -> (R ^ (L & ROTL5(L)) ^ ROTL1(L) ^ k_i, L)"
     key_schedule: "复用轮函数 f(t0) 与 5/6-bit LFSR 轮常数序列 z0/z1 迭代更新 4 字密钥状态"
+    round_constants: "C = 2^n - 4 异或 5-bit LFSR 序列 z0（Simeck32/48）或 6-bit LFSR 序列 z1（Simeck64）"
+    linear_layer: "Feistel 左右半块交换与循环左移 (0, 5, 1)"
 variants:
   - name: Simeck32/64
     block_bits: 32

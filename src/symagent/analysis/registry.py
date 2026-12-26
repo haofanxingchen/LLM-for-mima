@@ -719,6 +719,38 @@ def methods() -> List[Dict[str, str]]:
             "status": "implemented",
             "description": "LowMC-128 3-bit APN quadratic S-box audit and exact higher-order cube zero-sum verification across all 128 output bits.",
         },
+        {
+            "cipher": "rc5",
+            "method": "differential",
+            "engine": "ddr-arx-diff",
+            "objective": "empirical",
+            "status": "implemented-empirical",
+            "description": "RC5-32/12/16 RFC 2040 KAT verification and data-dependent rotation differential avalanche analysis.",
+        },
+        {
+            "cipher": "noekeon",
+            "method": "differential",
+            "engine": "involution-sbox-audit",
+            "objective": "sbox",
+            "status": "implemented",
+            "description": "NOEKEON NESSIE KAT verification, Gamma 4-bit involutional S-box audit, and Direct vs Indirect mode diffusion.",
+        },
+        {
+            "cipher": "simeck",
+            "method": "differential",
+            "engine": "and-rx-diff",
+            "objective": "empirical",
+            "status": "implemented-empirical",
+            "description": "Simeck32/64, Simeck48/96, Simeck64/128 CHES 2015 KATs and reduced-round AND-RX differential bias analysis.",
+        },
+        {
+            "cipher": "kuznyechik",
+            "method": "differential",
+            "engine": "mds-sbox-audit",
+            "objective": "branch-number",
+            "status": "implemented",
+            "description": "Kuznyechik RFC 7801 KAT verification, 8-bit S-box pi audit, and 16-byte MDS linear layer L branch-number verification.",
+        },
     ]
 
 

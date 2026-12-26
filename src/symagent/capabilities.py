@@ -627,6 +627,30 @@ CAPABILITIES: List[Dict[str, Any]] = [
         "verifier": "frontier_ciphers.analyze_ripemd128_diff", "status": "implemented-empirical",
         "direct_pilot": True,
     },
+    {
+        "cipher": "rc5", "method": "differential", "engine": "ddr-arx-diff",
+        "kind": "differential-empirical", "fixed_endpoints": False,
+        "verifier": "frontier_ciphers.analyze_rc5_diff", "status": "implemented-empirical",
+        "direct_pilot": True,
+    },
+    {
+        "cipher": "noekeon", "method": "differential", "engine": "involution-sbox-audit",
+        "kind": "structural-sbox-audit", "fixed_endpoints": True,
+        "verifier": "frontier_ciphers.analyze_noekeon_structure", "status": "implemented",
+        "direct_pilot": True,
+    },
+    {
+        "cipher": "simeck", "method": "differential", "engine": "and-rx-diff",
+        "kind": "differential-empirical", "fixed_endpoints": False,
+        "verifier": "frontier_ciphers.analyze_simeck_diff", "status": "implemented-empirical",
+        "direct_pilot": True,
+    },
+    {
+        "cipher": "kuznyechik", "method": "differential", "engine": "mds-sbox-audit",
+        "kind": "wide-trail-mds-audit", "fixed_endpoints": True,
+        "verifier": "frontier_ciphers.analyze_kuznyechik_components", "status": "implemented",
+        "direct_pilot": True,
+    },
 ]
 
 

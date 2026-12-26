@@ -16,6 +16,7 @@ cipher:
     rounds: 16
     round_function: "a[0]^=RC_r -> Theta(k, a) -> Pi1 -> Gamma (4-bit involutional S-box) -> Pi2"
     key_schedule: "Direct 模式直接使用主密钥；Indirect 模式以全零密钥加密主密钥生成工作密钥"
+    round_constants: "17 个 GF(2^8) 递推轮常数 RC[0..16] = [0x80, 0x1B, 0x36, ..., 0xD4]"
     linear_layer: "Theta 线性扩散与 (0,1,5,2) 位移层 Pi1/Pi2"
 variants:
   - name: NOEKEON-Direct
