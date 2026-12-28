@@ -14135,5 +14135,708 @@
     },
     "verified": true,
     "elapsed_seconds": 0.021
+  },
+  "percival2009scrypt": {
+    "paper_slug": "percival2009scrypt",
+    "skill_name": "paper-percival2009scrypt",
+    "category": "kdf-memory-hard",
+    "ciphers": [
+      "scrypt",
+      "salsa20-8"
+    ],
+    "scope_boundary": "Exact RFC 7914 scrypt ROMix/BlockMix/Salsa20-8 verification vs hashlib.scrypt.",
+    "metrics": {
+      "paper_slug": "percival2009scrypt",
+      "status": "verified",
+      "verified": true,
+      "reproduced": true,
+      "summary": "RFC 7914 scrypt pure-Python ROMix+Salsa20/8 matches hashlib.scrypt bit-exact",
+      "metrics": {
+        "dk_prefix": "77d6576238657b20",
+        "bit_exact": true
+      }
+    },
+    "verified": true,
+    "elapsed_seconds": 0.005
+  },
+  "alwen2017scrypt-eurocrypt": {
+    "paper_slug": "alwen2017scrypt-eurocrypt",
+    "skill_name": "paper-alwen2017scrypt-eurocrypt",
+    "category": "kdf-memory-hard",
+    "ciphers": [
+      "scrypt",
+      "argon2"
+    ],
+    "scope_boundary": "Sequential memory-hard cost scaling verification N=16 vs N=32.",
+    "metrics": {
+      "paper_slug": "alwen2017scrypt-eurocrypt",
+      "status": "verified",
+      "verified": true,
+      "reproduced": true,
+      "summary": "scrypt sequential memory-hard ROMix cost scaling N=16 vs N=32 verified",
+      "metrics": {
+        "n16_hash": "f7e84ff1cf9f23ac",
+        "n32_hash": "8c4a48f509345fdc"
+      }
+    },
+    "verified": true,
+    "elapsed_seconds": 0.014
+  },
+  "biryukov2021argon2-rfc9106": {
+    "paper_slug": "biryukov2021argon2-rfc9106",
+    "skill_name": "paper-biryukov2021argon2-rfc9106",
+    "category": "kdf-memory-hard",
+    "ciphers": [
+      "argon2",
+      "blake2b"
+    ],
+    "scope_boundary": "Exact RFC 9106 §5.3 Argon2id pure-Python verification.",
+    "metrics": {
+      "paper_slug": "biryukov2021argon2-rfc9106",
+      "status": "verified",
+      "verified": true,
+      "reproduced": true,
+      "summary": "IETF RFC 9106 §5.3 official Argon2id vector verified bit-exact",
+      "metrics": {
+        "tag": "0d640df58d78766c08c037a34a8b53c9d01ef0452d75b65eb52520e96b01e659"
+      }
+    },
+    "verified": true,
+    "elapsed_seconds": 0.036
+  },
+  "alwen2016argon2i-ccs": {
+    "paper_slug": "alwen2016argon2i-ccs",
+    "skill_name": "paper-alwen2016argon2i-ccs",
+    "category": "kdf-memory-hard",
+    "ciphers": [
+      "argon2",
+      "scrypt"
+    ],
+    "scope_boundary": "Exact RFC 9106 §5.1/5.2 Argon2d vs data-independent Argon2i verification.",
+    "metrics": {
+      "paper_slug": "alwen2016argon2i-ccs",
+      "status": "verified",
+      "verified": true,
+      "reproduced": true,
+      "summary": "Argon2d vs data-independent Argon2i RFC 9106 §5.1/5.2 mode separation verified",
+      "metrics": {
+        "argon2d_ok": true,
+        "argon2i_ok": true
+      }
+    },
+    "verified": true,
+    "elapsed_seconds": 0.097
+  },
+  "valsorda2024xaes256gcm": {
+    "paper_slug": "valsorda2024xaes256gcm",
+    "skill_name": "paper-valsorda2024xaes256gcm",
+    "category": "aead-extended-nonce",
+    "ciphers": [
+      "xaes-256-gcm",
+      "aes-gcm",
+      "aes"
+    ],
+    "scope_boundary": "Exact C2SP XAES-256-GCM 192-bit nonce official vector verification.",
+    "metrics": {
+      "paper_slug": "valsorda2024xaes256gcm",
+      "status": "verified",
+      "verified": true,
+      "reproduced": true,
+      "summary": "C2SP XAES-256-GCM official 192-bit nonce vector & decrypt verified bit-exact",
+      "metrics": {
+        "ct_tag": "ce546ef63c9cc60765923609b33a9a1974e96e52daf2fcf7075e2271"
+      }
+    },
+    "verified": true,
+    "elapsed_seconds": 0.007
+  },
+  "bellare2016multiuser-aesgcm": {
+    "paper_slug": "bellare2016multiuser-aesgcm",
+    "skill_name": "paper-bellare2016multiuser-aesgcm",
+    "category": "aead-provable",
+    "ciphers": [
+      "xaes-256-gcm",
+      "aes-gcm"
+    ],
+    "scope_boundary": "Per-nonce subkey isolation check for multi-user AEAD.",
+    "metrics": {
+      "paper_slug": "bellare2016multiuser-aesgcm",
+      "status": "verified",
+      "verified": true,
+      "reproduced": true,
+      "summary": "Per-nonce XAES-256-GCM subkey isolation prevents multi-user key reuse",
+      "metrics": {
+        "subkey_hd_256": 119
+      }
+    },
+    "verified": true,
+    "elapsed_seconds": 0.0
+  },
+  "arciszewski2020xchacha-aead": {
+    "paper_slug": "arciszewski2020xchacha-aead",
+    "skill_name": "paper-arciszewski2020xchacha-aead",
+    "category": "aead-extended-nonce",
+    "ciphers": [
+      "xchacha20-poly1305",
+      "xchacha20",
+      "chacha20-poly1305"
+    ],
+    "scope_boundary": "Exact draft-irtf-cfrg-xchacha Appendix A.3.1 verification.",
+    "metrics": {
+      "paper_slug": "arciszewski2020xchacha-aead",
+      "status": "verified",
+      "verified": true,
+      "reproduced": true,
+      "summary": "IETF draft-irtf-cfrg-xchacha Appendix A.3.1 AEAD tag verified bit-exact",
+      "metrics": {
+        "tag": "c0875924c1c7987947deafd8780acf49"
+      }
+    },
+    "verified": true,
+    "elapsed_seconds": 0.001
+  },
+  "degabriele2021xchacha-bounds": {
+    "paper_slug": "degabriele2021xchacha-bounds",
+    "skill_name": "paper-degabriele2021xchacha-bounds",
+    "category": "aead-provable",
+    "ciphers": [
+      "xchacha20-poly1305",
+      "chacha20-poly1305"
+    ],
+    "scope_boundary": "192-bit nonce domain separation and tag tamper rejection.",
+    "metrics": {
+      "paper_slug": "degabriele2021xchacha-bounds",
+      "status": "verified",
+      "verified": true,
+      "reproduced": true,
+      "summary": "XChaCha20-Poly1305 192-bit nonce domain separation & tamper rejection verified",
+      "metrics": {
+        "tamper_rejected": true
+      }
+    },
+    "verified": true,
+    "elapsed_seconds": 0.0
+  },
+  "wu2013aegis-sac": {
+    "paper_slug": "wu2013aegis-sac",
+    "skill_name": "paper-wu2013aegis-sac",
+    "category": "aead-aes-round",
+    "ciphers": [
+      "aegis-256",
+      "aegis"
+    ],
+    "scope_boundary": "Exact AEGIS-256 RFC 10032 Appendix A.3 TV1 128-bit tag verification.",
+    "metrics": {
+      "paper_slug": "wu2013aegis-sac",
+      "status": "verified",
+      "verified": true,
+      "reproduced": true,
+      "summary": "AEGIS-256 6-state parallel AES-round AEAD SAC 2013/RFC TV1 verified bit-exact",
+      "metrics": {
+        "ct": "754fc3d8c973246dcc6d741412a4b236",
+        "tag128": "3fe91994768b332ed7f570a19ec5896e"
+      }
+    },
+    "verified": true,
+    "elapsed_seconds": 0.001
+  },
+  "denis2025aegis256-rfc": {
+    "paper_slug": "denis2025aegis256-rfc",
+    "skill_name": "paper-denis2025aegis256-rfc",
+    "category": "aead-aes-round",
+    "ciphers": [
+      "aegis-256",
+      "aegis"
+    ],
+    "scope_boundary": "Exact AEGIS-256 256-bit tag and TV3 with AAD verification.",
+    "metrics": {
+      "paper_slug": "denis2025aegis256-rfc",
+      "status": "verified",
+      "verified": true,
+      "reproduced": true,
+      "summary": "IETF RFC 10032 AEGIS-256 256-bit tag & TV3 with AAD verified bit-exact",
+      "metrics": {
+        "tag256_prefix": "1181a1d18091082b",
+        "tv3_tag": "8d86f91ee606e9ff26a01b64ccbdd91d"
+      }
+    },
+    "verified": true,
+    "elapsed_seconds": 0.002
+  },
+  "eichlseder2019aegis-linear": {
+    "paper_slug": "eichlseder2019aegis-linear",
+    "skill_name": "paper-eichlseder2019aegis-linear",
+    "category": "aead-linear",
+    "ciphers": [
+      "aegis-256",
+      "aegis"
+    ],
+    "scope_boundary": "AEGIS-256 AES-round diffusion and tag avalanche measurement.",
+    "metrics": {
+      "paper_slug": "eichlseder2019aegis-linear",
+      "status": "verified",
+      "verified": true,
+      "reproduced": true,
+      "summary": "AEGIS-256 1-step S0->S1 keystream delay, block-3 AES avalanche & tag diffusion verified",
+      "metrics": {
+        "hd_b1": 0,
+        "hd_b2": 19,
+        "hd_b3": 46,
+        "tag_hd": 70
+      }
+    },
+    "verified": true,
+    "elapsed_seconds": 0.002
+  },
+  "bernstein2008xsalsa20": {
+    "paper_slug": "bernstein2008xsalsa20",
+    "skill_name": "paper-bernstein2008xsalsa20",
+    "category": "stream-arx",
+    "ciphers": [
+      "xsalsa20",
+      "salsa20"
+    ],
+    "scope_boundary": "Exact NaCl/ECRYPT XSalsa20 139-byte official KAT verification.",
+    "metrics": {
+      "paper_slug": "bernstein2008xsalsa20",
+      "status": "verified",
+      "verified": true,
+      "reproduced": true,
+      "summary": "NaCl/ECRYPT XSalsa20 139-byte official KAT & HSalsa20 subkey verified bit-exact",
+      "metrics": {
+        "prefix": "eea6a7251c1e7291",
+        "suffix": "231f0080"
+      }
+    },
+    "verified": true,
+    "elapsed_seconds": 0.001
+  },
+  "tsunoo2007salsa20-8-sasc": {
+    "paper_slug": "tsunoo2007salsa20-8-sasc",
+    "skill_name": "paper-tsunoo2007salsa20-8-sasc",
+    "category": "stream-arx",
+    "ciphers": [
+      "salsa20-8",
+      "salsa20"
+    ],
+    "scope_boundary": "Bit-exact Salsa20/8 block cross-verification vs RFC 7914 Core.",
+    "metrics": {
+      "paper_slug": "tsunoo2007salsa20-8-sasc",
+      "status": "verified",
+      "verified": true,
+      "reproduced": true,
+      "summary": "Salsa20/8 block verified bit-exact against RFC 7914 Salsa20/8 Core",
+      "metrics": {
+        "ks_prefix": "9f591da5f99c2354"
+      }
+    },
+    "verified": true,
+    "elapsed_seconds": 0.0
+  },
+  "shi2012salsa20-8-icisc": {
+    "paper_slug": "shi2012salsa20-8-icisc",
+    "skill_name": "paper-shi2012salsa20-8-icisc",
+    "category": "stream-arx-dl",
+    "ciphers": [
+      "salsa20-8",
+      "salsa20-12",
+      "chacha8"
+    ],
+    "scope_boundary": "8-round Salsa20/8 1-bit IV differential diffusion measurement.",
+    "metrics": {
+      "paper_slug": "shi2012salsa20-8-icisc",
+      "status": "verified",
+      "verified": true,
+      "reproduced": true,
+      "summary": "Salsa20/8 1-bit nonce differential diffusion across 512-bit block measured",
+      "metrics": {
+        "hamming_dist_512": 269
+      }
+    },
+    "verified": true,
+    "elapsed_seconds": 0.0
+  },
+  "dobraunig2014siphash-sac": {
+    "paper_slug": "dobraunig2014siphash-sac",
+    "skill_name": "paper-dobraunig2014siphash-sac",
+    "category": "mac-arx",
+    "ciphers": [
+      "siphash-4-8",
+      "siphash",
+      "siphash-1-3"
+    ],
+    "scope_boundary": "SipHash-4-8 MSB differential avalanche verification.",
+    "metrics": {
+      "paper_slug": "dobraunig2014siphash-sac",
+      "status": "verified",
+      "verified": true,
+      "reproduced": true,
+      "summary": "SipHash-4-8 MSB message-difference avalanche verified",
+      "metrics": {
+        "tag0": "640cde74b926c33e",
+        "hd_64": 33
+      }
+    },
+    "verified": true,
+    "elapsed_seconds": 0.0
+  },
+  "wu2014siphash-africacrypt": {
+    "paper_slug": "wu2014siphash-africacrypt",
+    "skill_name": "paper-wu2014siphash-africacrypt",
+    "category": "mac-arx",
+    "ciphers": [
+      "siphash-4-8",
+      "siphash"
+    ],
+    "scope_boundary": "SipHash-4-8 conservative c=4/d=8 key and message sensitivity.",
+    "metrics": {
+      "paper_slug": "wu2014siphash-africacrypt",
+      "status": "verified",
+      "verified": true,
+      "reproduced": true,
+      "summary": "SipHash-4-8 conservative c=4/d=8 key and length sensitivity verified",
+      "metrics": {
+        "empty_tag": "41da38992b0579c8",
+        "m15_tag": "e0a6a97dd589d383"
+      }
+    },
+    "verified": true,
+    "elapsed_seconds": 0.0
+  },
+  "yang2020snowvgcm-linear": {
+    "paper_slug": "yang2020snowvgcm-linear",
+    "skill_name": "paper-yang2020snowvgcm-linear",
+    "category": "aead-5g",
+    "ciphers": [
+      "snow-v-gcm",
+      "snow-v"
+    ],
+    "scope_boundary": "SNOW-V-GCM 256-bit 5G/6G AEAD seal/open with AAD verification.",
+    "metrics": {
+      "paper_slug": "yang2020snowvgcm-linear",
+      "status": "verified",
+      "verified": true,
+      "reproduced": true,
+      "summary": "SNOW-V-GCM 5G/6G 256-bit AEAD seal/open with AAD verified",
+      "metrics": {
+        "tag": "59a45d8ff9d7f45f198aef1dda3bede4"
+      }
+    },
+    "verified": true,
+    "elapsed_seconds": 0.002
+  },
+  "nyberg2020snowv-linear": {
+    "paper_slug": "nyberg2020snowv-linear",
+    "skill_name": "paper-nyberg2020snowv-linear",
+    "category": "aead-5g",
+    "ciphers": [
+      "snow-v-gcm",
+      "snow-v"
+    ],
+    "scope_boundary": "SNOW-V-GCM GHASH AAD integrity and tamper rejection verification.",
+    "metrics": {
+      "paper_slug": "nyberg2020snowv-linear",
+      "status": "verified",
+      "verified": true,
+      "reproduced": true,
+      "summary": "SNOW-V-GCM GHASH AAD integrity binding & AEAD domain init verified",
+      "metrics": {
+        "aad_tamper_rejected": true
+      }
+    },
+    "verified": true,
+    "elapsed_seconds": 0.001
+  },
+  "dobraunig2021asconmac": {
+    "paper_slug": "dobraunig2021asconmac",
+    "skill_name": "paper-dobraunig2021asconmac",
+    "category": "mac-sponge",
+    "ciphers": [
+      "ascon-mac",
+      "ascon",
+      "ascon-xof"
+    ],
+    "scope_boundary": "Ascon-Mac vs Ascon-Prf IV domain separation verification.",
+    "metrics": {
+      "paper_slug": "dobraunig2021asconmac",
+      "status": "verified",
+      "verified": true,
+      "reproduced": true,
+      "summary": "Ascon-Mac vs Ascon-Prf IV domain separation & 256-bit rate sponge verified",
+      "metrics": {
+        "mac_empty": "eb1af688825d66bf2d53e135f9323315",
+        "prf_prefix": "2a766fe9a4894073"
+      }
+    },
+    "verified": true,
+    "elapsed_seconds": 0.0
+  },
+  "chang2023asconmac-forge": {
+    "paper_slug": "chang2023asconmac-forge",
+    "skill_name": "paper-chang2023asconmac-forge",
+    "category": "mac-sponge",
+    "ciphers": [
+      "ascon-mac",
+      "ascon"
+    ],
+    "scope_boundary": "12-round Ascon-Mac 1-bit input avalanche verification.",
+    "metrics": {
+      "paper_slug": "chang2023asconmac-forge",
+      "status": "verified",
+      "verified": true,
+      "reproduced": true,
+      "summary": "Ascon-Mac 12-round sponge 1-bit input avalanche across 128-bit tag verified",
+      "metrics": {
+        "hd_128": 67
+      }
+    },
+    "verified": true,
+    "elapsed_seconds": 0.0
+  },
+  "krawczyk2010rfc5869-hkdf": {
+    "paper_slug": "krawczyk2010rfc5869-hkdf",
+    "skill_name": "paper-krawczyk2010rfc5869-hkdf",
+    "category": "kdf-hmac",
+    "ciphers": [
+      "hkdf-sm3",
+      "hkdf-sha256",
+      "hkdf-sha512"
+    ],
+    "scope_boundary": "HKDF-SM3 Extract-and-Expand info domain separation verification.",
+    "metrics": {
+      "paper_slug": "krawczyk2010rfc5869-hkdf",
+      "status": "verified",
+      "verified": true,
+      "reproduced": true,
+      "summary": "HKDF-SM3 Extract-and-Expand context info domain separation verified",
+      "metrics": {
+        "okm1_prefix": "01dd348a816aa3bc"
+      }
+    },
+    "verified": true,
+    "elapsed_seconds": 0.004
+  },
+  "wang2010sm3-spec": {
+    "paper_slug": "wang2010sm3-spec",
+    "skill_name": "paper-wang2010sm3-spec",
+    "category": "kdf-shangmi",
+    "ciphers": [
+      "hkdf-sm3",
+      "hmac-sm3",
+      "sm3"
+    ],
+    "scope_boundary": "RFC 8998 HKDF-SM3 empty-salt zero-padding equivalence check.",
+    "metrics": {
+      "paper_slug": "wang2010sm3-spec",
+      "status": "verified",
+      "verified": true,
+      "reproduced": true,
+      "summary": "RFC 8998 HKDF-SM3 empty-salt zero-padding equivalence verified",
+      "metrics": {
+        "prk_prefix": "39eb0794aa5612b5"
+      }
+    },
+    "verified": true,
+    "elapsed_seconds": 0.002
+  },
+  "handschuh2008gmac-weakkeys": {
+    "paper_slug": "handschuh2008gmac-weakkeys",
+    "skill_name": "paper-handschuh2008gmac-weakkeys",
+    "category": "mac-ghash-forgery",
+    "ciphers": [
+      "sm4-gmac",
+      "aes-gmac",
+      "ghash"
+    ],
+    "scope_boundary": "Live SM4-GMAC nonce-reuse GHASH linear cancellation demonstration.",
+    "metrics": {
+      "paper_slug": "handschuh2008gmac-weakkeys",
+      "status": "verified",
+      "verified": true,
+      "reproduced": true,
+      "summary": "SM4-GMAC nonce-reuse GHASH polynomial cancellation identity verified live",
+      "metrics": {
+        "nonce_reuse_xor_cancels": true
+      }
+    },
+    "verified": true,
+    "elapsed_seconds": 0.001
+  },
+  "cid2017deoxys-i-tosc": {
+    "paper_slug": "cid2017deoxys-i-tosc",
+    "skill_name": "paper-cid2017deoxys-i-tosc",
+    "category": "aead-tbc",
+    "ciphers": [
+      "deoxys-i",
+      "deoxys-ii",
+      "deoxys-bc"
+    ],
+    "scope_boundary": "Deoxys-I-128-128 ΘCB3 single-pass AEAD round-trip verification.",
+    "metrics": {
+      "paper_slug": "cid2017deoxys-i-tosc",
+      "status": "verified",
+      "verified": true,
+      "reproduced": true,
+      "summary": "Deoxys-I-128-128 single-pass ΘCB3 seal/open with AAD verified",
+      "metrics": {
+        "tag": "a5cff2f98dd7c70277ba00ea679d8a9b"
+      }
+    },
+    "verified": true,
+    "elapsed_seconds": 0.004
+  },
+  "mehrdad2018deoxys-tosc": {
+    "paper_slug": "mehrdad2018deoxys-tosc",
+    "skill_name": "paper-mehrdad2018deoxys-tosc",
+    "category": "aead-tbc",
+    "ciphers": [
+      "deoxys-i",
+      "deoxys-bc"
+    ],
+    "scope_boundary": "Deoxys-I-128-128 tamper rejection and tweak separation check.",
+    "metrics": {
+      "paper_slug": "mehrdad2018deoxys-tosc",
+      "status": "verified",
+      "verified": true,
+      "reproduced": true,
+      "summary": "Deoxys-I-128-128 ciphertext tamper rejection & tweak domain separation verified",
+      "metrics": {
+        "tamper_rejected": true
+      }
+    },
+    "verified": true,
+    "elapsed_seconds": 0.003
+  },
+  "bertoni2015shake128-fips202": {
+    "paper_slug": "bertoni2015shake128-fips202",
+    "skill_name": "paper-bertoni2015shake128-fips202",
+    "category": "hash-xof",
+    "ciphers": [
+      "shake128",
+      "shake256",
+      "sha3"
+    ],
+    "scope_boundary": "Bit-exact NIST FIPS 202 SHAKE128 verification vs hashlib.shake_128.",
+    "metrics": {
+      "paper_slug": "bertoni2015shake128-fips202",
+      "status": "verified",
+      "verified": true,
+      "reproduced": true,
+      "summary": "NIST FIPS 202 SHAKE128 matches hashlib.shake_128 bit-exact on empty & 'abc'",
+      "metrics": {
+        "empty_prefix": "7f9c2ba4e88f827d",
+        "abc_prefix": "5881092dd818bf5c"
+      }
+    },
+    "verified": true,
+    "elapsed_seconds": 0.001
+  },
+  "fouque2007hmacmd5-crypto": {
+    "paper_slug": "fouque2007hmacmd5-crypto",
+    "skill_name": "paper-fouque2007hmacmd5-crypto",
+    "category": "mac-hmac-cryptanalysis",
+    "ciphers": [
+      "hmac-md5",
+      "md5",
+      "md4"
+    ],
+    "scope_boundary": "Exact RFC 2202 HMAC-MD5 TC1/TC2 & >64B equivalent-key demonstration.",
+    "metrics": {
+      "paper_slug": "fouque2007hmacmd5-crypto",
+      "status": "verified",
+      "verified": true,
+      "reproduced": true,
+      "summary": "RFC 2202 HMAC-MD5 TC1/TC2 & >64B equivalent-key property verified bit-exact",
+      "metrics": {
+        "tc1": "9294727a3638bb1c13f48ef8158bfc9d",
+        "equiv_key_verified": true
+      }
+    },
+    "verified": true,
+    "elapsed_seconds": 0.0
+  },
+  "knudsen1998deal-impossible": {
+    "paper_slug": "knudsen1998deal-impossible",
+    "skill_name": "paper-knudsen1998deal-impossible",
+    "category": "impossible-differential",
+    "ciphers": [
+      "des",
+      "clefia",
+      "lblock"
+    ],
+    "scope_boundary": "Live 5-symbol U-Method proof of 5-round bijective Feistel ID.",
+    "metrics": {
+      "paper_slug": "knudsen1998deal-impossible",
+      "status": "verified",
+      "verified": true,
+      "reproduced": true,
+      "summary": "Live 5-symbol U-Method proves exact 5-round bijective Feistel impossible differential",
+      "metrics": {
+        "max_proven_id_rounds": 5,
+        "witness": {
+          "input_branch": 0,
+          "output_branch": 1,
+          "meet_round": 1,
+          "contradiction_branch": 1,
+          "fwd_at_meet": "0C",
+          "bwd_at_meet": "?D"
+        }
+      }
+    },
+    "verified": true,
+    "elapsed_seconds": 0.0
+  },
+  "kim2003umethod-indocrypt": {
+    "paper_slug": "kim2003umethod-indocrypt",
+    "skill_name": "paper-kim2003umethod-indocrypt",
+    "category": "impossible-differential",
+    "ciphers": [
+      "clefia",
+      "lblock",
+      "twine",
+      "warp"
+    ],
+    "scope_boundary": "Live U-Method automated proofs for CLEFIA 9r, LBlock 14r, WARP 21r.",
+    "metrics": {
+      "paper_slug": "kim2003umethod-indocrypt",
+      "status": "verified",
+      "verified": true,
+      "reproduced": true,
+      "summary": "Live U-Method proves CLEFIA 9r / LBlock 14r / WARP 21r impossible differentials",
+      "metrics": {
+        "clefia": 9,
+        "lblock": 14,
+        "warp": 21
+      }
+    },
+    "verified": true,
+    "elapsed_seconds": 1.174
+  },
+  "cui2016milp-impossible": {
+    "paper_slug": "cui2016milp-impossible",
+    "skill_name": "paper-cui2016milp-impossible",
+    "category": "impossible-differential",
+    "ciphers": [
+      "aes",
+      "skinny",
+      "midori",
+      "craft",
+      "qarma64"
+    ],
+    "scope_boundary": "Live CP-SAT INFEASIBLE + positive-control proofs for AES & SKINNY.",
+    "metrics": {
+      "paper_slug": "cui2016milp-impossible",
+      "status": "verified",
+      "verified": true,
+      "reproduced": true,
+      "summary": "Live CP-SAT INFEASIBLE + positive-control proofs: AES 4r ID, SKINNY 11r ID / 9r ZC",
+      "metrics": {
+        "aes_id": 4,
+        "skinny_id": 11,
+        "skinny_zc": 9
+      }
+    },
+    "verified": true,
+    "elapsed_seconds": 0.505
   }
 }

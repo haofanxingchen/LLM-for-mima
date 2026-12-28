@@ -1,0 +1,53 @@
+cipher:
+  slug: scrypt
+  name: scrypt
+  family: mac
+  structure: IETF RFC 7914 Sequential Memory-Hard Password KDF (PBKDF2-SHA256 + ROMix + Salsa20/8)
+  block_bits: 512
+  key_bits: 256
+  rounds: 8
+  year: 2009
+  standard: IETF RFC 7914 (Percival 2009)
+  verified: true
+  description: Colin Percival 提出并由 IETF RFC 7914 标准化的顺序内存困难口令密钥派生函数 scrypt，结合 PBKDF2-HMAC-SHA-256 与基于
+    8 轮 Salsa20/8 Core 的 BlockMix / ROMix 顺序随机访存混合，经 EUROCRYPT 2017 证明在并行随机预言模型下达到最大累计内存复杂度 Ω(N^2 r)。
+  spec:
+    block_bits: 512
+    key_bits: 256
+    rounds: 8
+    round_function: PBKDF2-HMAC-SHA256(1r) -> p 路并行 ROMix(N 步顺序写表 V[0..N-1] + N 步数据依赖随机查表 BlockMix/Salsa20/8)
+      -> PBKDF2-HMAC-SHA256(1r)。
+    key_schedule: 口令 P 与盐值 S 经首轮 PBKDF2-HMAC-SHA-256 扩展为 p 个 128*r 字节初始记忆块。
+    round_constants: Salsa20/8 Core 旋转常量 (7, 9, 13, 18) 及大端块计数 INT_32_BE(i)。
+    linear_layer: ROMix 大内存伪随机索引 j = Integerify(X) mod N、BlockMix 奇偶重排与 Salsa20/8 ARX 行列混合。
+variants:
+- name: scrypt-N16-r1-p1
+  block_bits: 512
+  key_bits: 256
+  rounds: 8
+  notes: RFC 7914 §12 官方向量参数 (N=16, r=1, p=1, dkLen=64)
+- name: scrypt-N64-r2-p1
+  block_bits: 512
+  key_bits: 256
+  rounds: 8
+  notes: 中等内存开销参数 (N=64, r=2, p=1, dkLen=32)
+components:
+- kind: kdf_construction
+  name: ROMix + BlockMix(Salsa20/8) Memory-Hard Core
+  source: IETF RFC 7914
+  spec:
+    core: Salsa20/8
+    whitening: PBKDF2-HMAC-SHA-256
+test_vectors:
+- variant: scrypt-N16-r1-p1
+  key_hex: ''
+  plaintext_hex: ''
+  ciphertext_hex: 77d6576238657b203b19ca42c18a0497f16b4844e3074ae8dfdffa3fede21442fcd0069ded0948f8326a753a0fc81f17e8d3e0fb2e0d3628cf35e20c38d18906
+  source: IETF RFC 7914 §12 Official Vector 1 (cross-verified bit-exact vs hashlib.scrypt)
+  verified: true
+- variant: scrypt-N64-r2-p1
+  key_hex: 70617373776f7264
+  plaintext_hex: 4e61436c
+  ciphertext_hex: bfdb7f756bcbf7bc0b1cc882d58fc202bb6635406880f18094158824044eca77
+  source: Cross-verified bit-exact vs Python hashlib.scrypt(b'password', b'NaCl', n=64, r=2, p=1, dklen=32)
+  verified: true

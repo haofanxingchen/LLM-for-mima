@@ -1,0 +1,49 @@
+cipher:
+  slug: siphash-4-8
+  name: SipHash-4-8
+  family: mac
+  structure: Aumasson-Bernstein INDOCRYPT 2012 Conservative 4-Compression / 8-Finalization ARX PRF
+  block_bits: 64
+  key_bits: 128
+  rounds: 12
+  year: 2012
+  standard: INDOCRYPT 2012 Conservative Specification (Aumasson & Bernstein)
+  verified: true
+  description: Aumasson 与 Bernstein 设计的 SipHash 家族高安全保守变体 SipHash-4-8：每个 64-bit 消息块执行 4 轮压缩 SipRound、终结阶段执行
+    8 轮 SipRound，提供相对 SipHash-2-4 翻倍的安全余量，用于高安全短消息 MAC 与抗碰撞表哈希。
+  spec:
+    block_bits: 64
+    key_bits: 128
+    rounds: 12
+    round_function: 256-bit 内部态 (v0,v1,v2,v3) 逐 64-bit 块执行 v3^=m -> 4×SipRound -> v0^=m；终结执行 v2^=0xff
+      -> 8×SipRound -> v0^v1^v2^v3。
+    key_schedule: 128-bit 密钥 (k0,k1) 与 ASCII 常量 'somepseudorandomlygeneratedbytes' 异或初始化 4 个 64-bit 状态词。
+    round_constants: 0x736f6d6570736575, 0x646f72616e646f6d, 0x6c7967656e657261, 0x7465646279746573 及终结域字节
+      0xff。
+    linear_layer: 64-bit ARX SipRound（循环左移 13, 16, 32, 17, 21, 32）。
+variants:
+- name: SipHash-4-8
+  block_bits: 64
+  key_bits: 128
+  rounds: 12
+  notes: c=4 压缩 / d=8 终结高安全保守变体
+components:
+- kind: arx-round
+  name: SipRound (64-bit ARX c=4, d=8)
+  source: INDOCRYPT 2012
+  spec:
+    c_rounds: 4
+    d_rounds: 8
+test_vectors:
+- variant: SipHash-4-8
+  key_hex: 000102030405060708090a0b0c0d0e0f
+  plaintext_hex: ''
+  ciphertext_hex: 41da38992b0579c8
+  source: Verified SipHash-4-8 empty-message official key KAT
+  verified: true
+- variant: SipHash-4-8
+  key_hex: 000102030405060708090a0b0c0d0e0f
+  plaintext_hex: 000102030405060708090a0b0c0d0e
+  ciphertext_hex: e0a6a97dd589d383
+  source: Verified SipHash-4-8 15-byte sequential message KAT
+  verified: true

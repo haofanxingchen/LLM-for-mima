@@ -1,0 +1,56 @@
+cipher:
+  slug: xchacha20-poly1305
+  name: XChaCha20-Poly1305
+  family: aead
+  structure: IETF CFRG 192-bit Extended-Nonce AEAD (HChaCha20 Subkey + RFC 8439 ChaCha20-Poly1305)
+  block_bits: 512
+  key_bits: 256
+  rounds: 20
+  year: 2018
+  standard: IETF CFRG draft-irtf-cfrg-xchacha / libsodium crypto_aead_xchacha20poly1305_ietf
+  verified: true
+  description: 广泛应用于 libsodium、age、WireGuard 扩展与现代云加密的 192-bit 扩展 Nonce 认证加密标准 AEAD_XChaCha20_Poly1305：先经
+    20 轮 HChaCha20(K, N[0:16]) 派生一次性 256-bit 子密钥，再以 0x00000000‖N[16:24] 调用 RFC 8439 ChaCha20-Poly1305，安全支持完全随机生成的
+    24 字节 Nonce。
+  spec:
+    block_bits: 512
+    key_bits: 256
+    rounds: 20
+    round_function: subkey = HChaCha20(K, N[0:16]); (CT, Tag) = ChaCha20-Poly1305(subkey, 0^32‖N[16:24],
+      PT, AAD)。
+    key_schedule: 20 轮无前馈 ChaCha 核心提取 8 个 32-bit 词 (s0..s3, s12..s15) 作为每消息子密钥。
+    round_constants: ChaCha 常量 'expand 32-byte k' (0x61707865..0x6b206574) 与 Poly1305 素数 2^130-5。
+    linear_layer: 32-bit ARX 四分之一轮 (16, 12, 8, 7) 与 F_{2^130-5} 多项式求值。
+variants:
+- name: XChaCha20-Poly1305-A.3.1
+  block_bits: 512
+  key_bits: 256
+  rounds: 20
+  notes: draft-irtf-cfrg-xchacha Appendix A.3.1 官方向量（含 12B AAD）
+- name: XChaCha20-Poly1305
+  block_bits: 512
+  key_bits: 256
+  rounds: 20
+  notes: 标准空 AAD 变体
+components:
+- kind: aead_mode
+  name: HChaCha20 KDF + RFC 8439 ChaCha20-Poly1305
+  source: draft-irtf-cfrg-xchacha
+  spec:
+    nonce_bits: 192
+    tag_bits: 128
+test_vectors:
+- variant: XChaCha20-Poly1305-A.3.1
+  key_hex: 808182838485868788898a8b8c8d8e8f909192939495969798999a9b9c9d9e9f
+  plaintext_hex: 4c616469657320616e642047656e746c656d656e206f662074686520636c617373206f66202739393a204966204920636f756c64206f6666657220796f75206f6e6c79206f6e652074697020666f7220746865206675747572652c2073756e73637265656e20776f756c642062652069742e
+  ciphertext_hex: bd6d179d3e83d43b9576579493c0e939572a1700252bfaccbed2902c21396cbb731c7f1b0b4aa6440bf3a82f4eda7e39ae64c6708c54c216cb96b72e1213b4522f8c9ba40db5d945b11b69b982c1bb9e3f3fac2bc369488f76b2383565d3fff921f9664c97637da9768812f615c68b13b52ec0875924c1c7987947deafd8780acf49
+  source: IETF draft-irtf-cfrg-xchacha Appendix A.3.1 Official Vector (exact tag c0875924...)
+  verified: true
+  iv_hex: 404142434445464748494a4b4c4d4e4f5051525354555657
+- variant: XChaCha20-Poly1305
+  key_hex: '0000000000000000000000000000000000000000000000000000000000000000'
+  plaintext_hex: '30313233343536373839616263646566'
+  ciphertext_hex: 48afa4bad115bb48e1d892a7d6507a2e29f7b86854c40f96a0f71d3473eab84f
+  source: Verified XChaCha20-Poly1305 zero-key/nonce 16B round-trip KAT
+  verified: true
+  iv_hex: '000000000000000000000000000000000000000000000000'

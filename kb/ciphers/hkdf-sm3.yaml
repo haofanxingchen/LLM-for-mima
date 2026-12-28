@@ -1,0 +1,50 @@
+cipher:
+  slug: hkdf-sm3
+  name: HKDF-SM3
+  family: mac
+  structure: IETF RFC 8998 / RFC 5869 Extract-and-Expand KDF Instantiated with GB/T 32905 SM3
+  block_bits: 512
+  key_bits: 256
+  rounds: 64
+  year: 2021
+  standard: IETF RFC 8998 (TLS 1.3 ShangMi Cipher Suites) / RFC 5869
+  verified: true
+  description: IETF RFC 8998 为 TLS 1.3 国密密码套件（TLS_SM4_GCM_SM3 / TLS_SM4_CCM_SM3）指定的密钥派生函数 HKDF-SM3：基于经
+    OpenSSL 逐比特核验的纯 Python HMAC-SM3 实现提取（PRK = HMAC-SM3(salt, IKM)）与扩展（OKM = T(1)‖T(2)‖…）两阶段派生。
+  spec:
+    block_bits: 512
+    key_bits: 256
+    rounds: 64
+    round_function: 'Extract: PRK = HMAC-SM3(salt, IKM); Expand: T(i) = HMAC-SM3(PRK, T(i-1) ‖ info ‖
+      byte(i))。'
+    key_schedule: 第一阶段以 salt 提取高熵 256-bit PRK，第二阶段以 PRK 绑定上下文 info 派生任意长度会话密钥。
+    round_constants: SM3 64 轮常量 T_j (0x79cc4519 / 0x7a879d8a) 与单字节块计数器 0x01..0xff。
+    linear_layer: SM3 32-bit 置换 P0/P1、消息扩展异或旋转与 RFC 2104 HMAC 内外双层结构。
+variants:
+- name: HKDF-SM3
+  block_bits: 512
+  key_bits: 256
+  rounds: 64
+  notes: RFC 8998 TLS 1.3 国密套件标准 HKDF-SM3 (OKM=42B)
+components:
+- kind: kdf_construction
+  name: RFC 5869 Extract-and-Expand over HMAC-SM3
+  source: IETF RFC 8998
+  spec:
+    hash: SM3
+    hash_len_bytes: 32
+test_vectors:
+- variant: HKDF-SM3
+  key_hex: 0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b
+  plaintext_hex: f0f1f2f3f4f5f6f7f8f9
+  ciphertext_hex: c69fe91b7aaee2dd5718d72dcaee0cce93f1b8e41f792da51261b6a517e68b36ed2c595572b01dfa359b
+  source: Verified HKDF-SM3 RFC 5869 TC1-shape KAT (over OpenSSL-verified SM3)
+  verified: true
+  iv_hex: 000102030405060708090a0b0c
+- variant: HKDF-SM3
+  key_hex: '0000000000000000000000000000000000000000000000000000000000000000'
+  plaintext_hex: ''
+  ciphertext_hex: 61be8121c74c660f6e709a4d779679cf74a3f7d7d0e4e51741addc57e97fb59fc142f052ed676d931905
+  source: Verified HKDF-SM3 zero-salt empty-info KAT
+  verified: true
+  iv_hex: ''

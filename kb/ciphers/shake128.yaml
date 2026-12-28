@@ -1,0 +1,58 @@
+cipher:
+  slug: shake128
+  name: SHAKE128
+  family: hash
+  structure: NIST FIPS PUB 202 Extendable-Output Sponge Function (Keccak-f[1600], r=1344, c=256)
+  block_bits: 1344
+  key_bits: 0
+  rounds: 24
+  year: 2015
+  standard: NIST FIPS PUB 202 (SHA-3 Standard)
+  verified: true
+  description: NIST FIPS PUB 202 标准化可扩展输出函数（XOF）SHAKE128，采用 24 轮 Keccak-f[1600] 海绵结构（高吸收速率 r=1344 bit
+    / 168 字节、容量 c=256 bit、域分隔后缀 1111），广泛作为 FIPS 203 ML-KEM（Kyber）与 FIPS 204 ML-DSA（Dilithium）矩阵采样核心，与
+    hashlib.shake_128 逐比特一致。
+  spec:
+    state_bits: 1600
+    rate_bits: 1344
+    capacity_bits: 256
+    block_bits: 1344
+    key_bits: 0
+    rounds: 24
+    permutation: 24 轮 Keccak-f[1600]（θ、ρ、π、χ、ι 五步），域分隔字节 0x1F + pad10*1。
+    compression: 海绵吸收-挤压模式，速率 168 字节、容量 256 位，输出任意长度伪随机流或摘要。
+    round_function: 按 168B 块吸收消息（末尾附加域字节 0x1F 与 pad10*1），每块执行 24 轮 Keccak-f[1600] (θ, ρ, π, χ, ι)，再按需任意长度挤出。
+    key_schedule: 无密钥海绵置换结构（c=256 bit 容量保证 min(d/2, 128)-bit 抗碰撞与 min(d, 128)-bit 抗原像安全）。
+    round_constants: 24 个 64-bit Keccak ι 轮常量 RC[0..23] 与 FIPS 202 XOF 域字节 0x1F。
+    linear_layer: Keccak θ 列奇偶扩散、ρ 通道内循环移位与 π 5×5 平面置换。
+variants:
+- name: SHAKE128-256
+  block_bits: 1344
+  key_bits: 0
+  rounds: 24
+  notes: SHAKE128 32 字节（256-bit）输出
+- name: SHAKE128-128
+  block_bits: 1344
+  key_bits: 0
+  rounds: 24
+  notes: SHAKE128 16 字节（128-bit）输出
+components:
+- kind: permutation
+  name: Keccak-f[1600] Sponge (r=1344, c=256, suffix=1111)
+  source: NIST FIPS PUB 202
+  spec:
+    rate_bytes: 168
+    capacity_bits: 256
+test_vectors:
+- variant: SHAKE128-256
+  key_hex: ''
+  plaintext_hex: ''
+  ciphertext_hex: 7f9c2ba4e88f827d616045507605853ed73b8093f6efbc88eb1a6eacfa66ef26
+  source: NIST FIPS 202 Official Empty-String SHAKE128-256 KAT (exact 7f9c2ba4..., cross-verified vs hashlib.shake_128)
+  verified: true
+- variant: SHAKE128-256
+  key_hex: ''
+  plaintext_hex: '616263'
+  ciphertext_hex: 5881092dd818bf5cf8a3ddb793fbcba74097d5c526a6d35f97b83351940f2cc8
+  source: NIST FIPS 202 Official 'abc' SHAKE128-256 KAT (exact 5881092d..., cross-verified vs hashlib.shake_128)
+  verified: true

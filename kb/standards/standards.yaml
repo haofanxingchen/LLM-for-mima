@@ -1,1866 +1,2228 @@
 standards:
-  # ---------------- NIST ----------------
-  - slug: fips-197
-    standard_id: FIPS 197
-    title: Advanced Encryption Standard (AES)
-    organization: NIST
-    year: 2001
-    status: current
-    algorithms: ["AES", "Rijndael"]
-    scope: "AES-128/192/256 的分组格式、轮函数、密钥编排、测试向量。"
-    url: "https://csrc.nist.gov/pubs/fips/197/final"
-    verified: true
-    notes: "AES 的权威标准；最新更新版为 FIPS 197-upd1。"
-
-  - slug: fips-180-4
-    standard_id: FIPS 180-4
-    title: Secure Hash Standard (SHS)
-    organization: NIST
-    year: 2015
-    status: current
-    algorithms: ["SHA-1", "SHA-224", "SHA-256", "SHA-384", "SHA-512", "SHA-512/224", "SHA-512/256"]
-    scope: "SHA-1 与 SHA-2 家族的消息填充、压缩函数、初始值、测试向量。"
-    url: "https://csrc.nist.gov/pubs/fips/180-4/final"
-    verified: true
-    notes: "SHA-1 已不推荐用于抗碰撞场景；SHA-2 仍广泛部署。"
-
-  - slug: fips-202
-    standard_id: FIPS 202
-    title: "SHA-3 Standard: Permutation-Based Hash and Extendable-Output Functions"
-    organization: NIST
-    year: 2015
-    status: current
-    algorithms: ["SHA3-224", "SHA3-256", "SHA3-384", "SHA3-512", "SHAKE128", "SHAKE256"]
-    scope: "Keccak-f[1600] 置换、海绵结构、SHA-3 与 SHAKE 的输出规则。"
-    url: "https://csrc.nist.gov/pubs/fips/202/final"
-    verified: true
-    notes: "与 Keccak 竞赛版本在 padding/domain separation 上有差异。"
-
-  - slug: nist-sp-800-232
-    standard_id: NIST SP 800-232
-    title: Ascon-Based Lightweight Cryptography Standards for Constrained Devices
-    organization: NIST
-    year: 2025
-    status: current
-    algorithms: ["Ascon-AEAD128", "Ascon-Hash256", "Ascon-XOF128", "Ascon-CXOF128"]
-    scope: "Ascon 系列 AEAD/Hash/XOF 的参数、初始化/终结轮数、测试向量。"
-    url: "https://csrc.nist.gov/pubs/sp/800/232/final"
-    verified: true
-    notes: "NIST 轻量级密码标准化结果；Ascon-128/128a 是 CAESAR 版本。"
-
-  - slug: fips-46-3
-    standard_id: FIPS 46-3
-    title: Data Encryption Standard (DES)
-    organization: NIST
-    year: 1999
-    status: withdrawn
-    algorithms: ["DES", "3DES"]
-    scope: "64 比特分组、56 比特有效密钥的 DES 与三重 DES。"
-    url: "https://csrc.nist.gov/pubs/fips/46-3/final"
-    verified: true
-    notes: "2005 年撤销；仅用于历史/教学基线。"
-
-  - slug: nist-sp-800-38a
-    standard_id: NIST SP 800-38A
-    title: Recommendation for Block Cipher Modes of Operation
-    organization: NIST
-    year: 2001
-    status: current
-    algorithms: ["AES", "DES", "3DES"]
-    scope: "ECB/CBC/CFB/OFB/CTR 等分组密码工作模式。"
-    url: "https://csrc.nist.gov/pubs/sp/800/38/a/final"
-    verified: true
-    notes: "攻击实验若涉及工作模式，需引用对应模式标准。"
-
-  - slug: nist-sp-800-38d
-    standard_id: NIST SP 800-38D
-    title: "Recommendation for Block Cipher Modes of Operation: Galois/Counter Mode (GCM) and GMAC"
-    organization: NIST
-    year: 2007
-    status: current
-    algorithms: ["AES-GCM", "GMAC"]
-    scope: "GCM/GMAC 的认证加密与认证模式。"
-    url: "https://csrc.nist.gov/pubs/sp/800/38/d/final"
-    verified: true
-    notes: "AES-GCM 是 TLS/SSH 等协议的核心模式。"
-
-  # ---------------- 中国国家标准 / 商用密码 ----------------
-  - slug: gb-t-32907-2016
-    standard_id: GB/T 32907-2016
-    title: 信息安全技术 SM4 分组密码算法
-    organization: SAC/TC260
-    year: 2016
-    status: current
-    algorithms: ["SM4"]
-    scope: "SM4 的 128 比特分组、128 比特密钥、32 轮轮函数、密钥扩展与测试向量。"
-    url: "https://openstd.samr.gov.cn/bzgk/std/newGbInfo?hcno=7803DE42D3BC5E80B0C3E5D8E873D56A"
-    verified: true
-    notes: "国家标准全文公开系统；平台 SM4 实现已按官方向量验证。"
-
-  - slug: gb-t-32905-2016
-    standard_id: GB/T 32905-2016
-    title: 信息安全技术 SM3 密码杂凑算法
-    organization: SAC/TC260
-    year: 2016
-    status: current
-    algorithms: ["SM3"]
-    scope: "SM3 的 256 比特摘要、512 比特消息块、64 步压缩函数与测试向量。"
-    url: "https://openstd.samr.gov.cn/bzgk/std/newGbInfo?hcno=45B1A67F20F3BF339211C391E9278F5E"
-    verified: true
-    notes: "国家标准全文公开系统。"
-
-  - slug: gb-t-33133-2016
-    standard_id: GB/T 33133.1-2016
-    title: "信息安全技术 祖冲之序列密码算法 第1部分：算法描述"
-    organization: SAC/TC260
-    year: 2016
-    status: current
-    algorithms: ["ZUC-128", "ZUC-256", "128-EEA3", "128-EIA3"]
-    scope: "ZUC 的 16 级 LFSR、非线性函数 F、初始化与密钥流生成（第1部分）。"
-    url: "https://openstd.samr.gov.cn/bzgk/std/std_list?p.p1=0&p.p2=GB%2FT%2033133.1-2016&p.p90=circulation_date&p.p91=desc"
-    verified: true
-    notes: "3GPP LTE/5G 空口算法 128-EEA3/128-EIA3 的基础；另有第2/3部分（基于 ZUC 的机密性/完整性算法）。"
-
-  - slug: gb-t-17964-2021
-    standard_id: GB/T 17964-2021
-    title: 信息安全技术 分组密码算法的工作模式
-    organization: SAC/TC260
-    year: 2021
-    status: current
-    algorithms: ["SM4", "AES", "DES"]
-    scope: "分组密码工作模式（ECB/CBC/CFB/OFB/CTR/BC/OFBNLF 等）的国标版本。"
-    url: "https://openstd.samr.gov.cn/bzgk/std/newGbInfo?hcno=4F89D833626340B1F71068D25EAC737D"
-    verified: true
-    notes: "GB/T 17964-2021 代替 GB/T 17964-2008；此前误记为 GB/T 38635（SM9 系列），已纠正。"
-
-  - slug: 3gpp-ts-35-221
-    standard_id: 3GPP TS 35.221
-    title: Specification of the 3GPP Confidentiality and Integrity Algorithms 128-EEA3 & 128-EIA3
-    organization: 3GPP
-    year: 2011
-    status: current
-    algorithms: ["ZUC-128", "128-EEA3", "128-EIA3"]
-    scope: "ZUC 在 LTE/5G 中的机密性与完整性算法规范。"
-    url: "https://www.3gpp.org/DynaReport/35221.htm"
-    verified: true
-    notes: "与 GB/T 33133-2016 配套使用。"
-
-  # ---------------- ISO/IEC ----------------
-  - slug: iso-iec-18033-3
-    standard_id: ISO/IEC 18033-3:2010
-    title: "Information technology — Security techniques — Encryption algorithms — Part 3: Block ciphers"
-    organization: ISO/IEC
-    year: 2010
-    status: current
-    algorithms: ["Camellia", "HIGHT", "SM4", "SEED", "TDEA", "MISTY1"]
-    scope: "64/128 比特分组密码的规范与参数。"
-    url: "https://www.iso.org/standard/54531.html"
-    verified: true
-    notes: "具体算法清单以标准目录/最新修订为准；SM4 通过后续修订纳入。"
-
-  - slug: iso-iec-29192-2
-    standard_id: ISO/IEC 29192-2:2019
-    title: "Information technology — Lightweight cryptography — Part 2: Block ciphers"
-    organization: ISO/IEC
-    year: 2019
-    status: current
-    algorithms: ["PRESENT", "CLEFIA", "LEA", "TWINE"]
-    scope: "轻量级分组密码的规范与参数。"
-    url: "https://www.iso.org/standard/78477.html"
-    verified: true
-    notes: "算法清单需按标准目录复核；PRESENT/CLEFIA 是核心条目。"
-
-  - slug: iso-iec-10118-3
-    standard_id: ISO/IEC 10118-3:2018
-    title: "IT Security techniques — Hash-functions — Part 3: Dedicated hash-functions"
-    organization: ISO/IEC
-    year: 2018
-    status: current
-    algorithms: ["SHA-3", "SM3", "RIPEMD-160", "Whirlpool"]
-    scope: "专用 Hash 函数的规范与测试向量。"
-    url: "https://www.iso.org/standard/67116.html"
-    verified: true
-    notes: "具体算法清单以标准目录为准。"
-
-  - slug: iso-iec-29167-21
-    standard_id: ISO/IEC 29167-21:2026
-    title: "Information technology — Automatic identification and data capture techniques — Part 21: Crypto suite SIMON security services"
-    organization: ISO/IEC
-    year: 2026
-    status: current
-    algorithms: ["SIMON"]
-    scope: "SIMON 在 RFID/自动识别中的安全服务。"
-    url: "https://www.iso.org/standard/89591.html"
-    verified: true
-    notes: "2026 年发布；与 ISO/IEC 29167-22 (SPECK) 配套。"
-
-  - slug: iso-iec-29167-22
-    standard_id: ISO/IEC 29167-22:2026
-    title: "Information technology — Automatic identification and data capture techniques — Part 22: Crypto suite SPECK security services"
-    organization: ISO/IEC
-    year: 2026
-    status: current
-    algorithms: ["SPECK"]
-    scope: "SPECK 在 RFID/自动识别中的安全服务。"
-    url: "https://www.iso.org/standard/89591.html"
-    verified: true
-    notes: "2026 年发布；与 ISO/IEC 29167-21 (SIMON) 配套。"
-
-  # ---------------- RFC / 互联网标准 ----------------
-  - slug: rfc-1321
-    standard_id: RFC 1321
-    title: The MD5 Message-Digest Algorithm
-    organization: IETF
-    year: 1992
-    status: informational
-    algorithms: ["MD5"]
-    scope: "MD5 的消息填充、压缩函数与测试向量。"
-    url: "https://www.rfc-editor.org/rfc/rfc1321.html"
-    verified: true
-    notes: "已不具备抗碰撞性；仅作历史基线。"
-
-  - slug: rfc-3713
-    standard_id: RFC 3713
-    title: A Description of the Camellia Encryption Algorithm
-    organization: IETF
-    year: 2004
-    status: informational
-    algorithms: ["Camellia"]
-    scope: "Camellia-128/192/256 的轮函数、密钥编排与测试向量。"
-    url: "https://www.rfc-editor.org/rfc/rfc3713.html"
-    verified: true
-    notes: "与 ISO/IEC 18033-3 的 Camellia 规范对应。"
-
-  - slug: rfc-7539
-    standard_id: RFC 7539
-    title: ChaCha20 and Poly1305 for IETF Protocols
-    organization: IETF
-    year: 2015
-    status: obsoleted
-    algorithms: ["ChaCha20", "Poly1305"]
-    scope: "ChaCha20 流密码与 Poly1305 MAC 的 IETF 版本。"
-    url: "https://www.rfc-editor.org/rfc/rfc7539.html"
-    verified: true
-    notes: "被 RFC 8439 废止/替代。"
-
-  - slug: rfc-8439
-    standard_id: RFC 8439
-    title: ChaCha20 and Poly1305 for IETF Protocols
-    organization: IETF
-    year: 2018
-    status: current
-    algorithms: ["ChaCha20", "Poly1305", "ChaCha20-Poly1305"]
-    scope: "ChaCha20 的 96 比特 nonce、32 比特计数器与 AEAD 构造。"
-    url: "https://www.rfc-editor.org/rfc/rfc8439.html"
-    verified: true
-    notes: "TLS 1.3/SSH 等广泛使用。"
-
-  - slug: rfc-8998
-    standard_id: RFC 8998
-    title: ShangMi (SM) Cipher Suites for TLS 1.3
-    organization: IETF
-    year: 2021
-    status: current
-    algorithms: ["SM2", "SM3", "SM4"]
-    scope: "TLS 1.3 中的 SM2/SM3/SM4 密码套件。"
-    url: "https://www.rfc-editor.org/rfc/rfc8998.html"
-    verified: true
-    notes: "SM2 是非对称；SM3/SM4 是对称部分。"
-
-  # ---------------- 设计规范 / 作品集 ----------------
-  - slug: nsa-simon-speck-spec
-    standard_id: ePrint 2013/404
-    title: The SIMON and SPECK Families of Lightweight Block Ciphers
-    organization: NSA
-    year: 2013
-    status: design-spec
-    algorithms: ["SIMON", "SPECK"]
-    scope: "SIMON/SPECK 的参数表、轮函数、密钥编排、测试向量。"
-    url: "https://eprint.iacr.org/2013/404"
-    verified: true
-    notes: "设计规范/论文，不是 ISO 标准；平台 SPECK 实现已按官方向量验证。"
-
-  - slug: present-spec
-    standard_id: CHES 2007 / ePrint 2007/286
-    title: "PRESENT: An Ultra-Lightweight Block Cipher"
-    organization: academic
-    year: 2007
-    status: design-spec
-    algorithms: ["PRESENT"]
-    scope: "PRESENT-80/128 的 S 盒、pLayer、密钥编排与测试向量。"
-    url: "https://eprint.iacr.org/2007/286"
-    verified: true
-    notes: "后续进入 ISO/IEC 29192-2。"
-
-  - slug: gift-spec
-    standard_id: CHES 2017 / ePrint 2017/622
-    title: "GIFT: A Small Present"
-    organization: academic
-    year: 2017
-    status: design-spec
-    algorithms: ["GIFT-64", "GIFT-128"]
-    scope: "GIFT 的 S 盒、比特置换、密钥编排与测试向量。"
-    url: "https://eprint.iacr.org/2017/622"
-    verified: true
-    notes: "轻量级 SPN 设计规范。"
-
-  - slug: skinny-spec
-    standard_id: CRYPTO 2016 / ePrint 2016/660
-    title: The SKINNY Family of Block Ciphers and Its Low-Latency Variant MANTIS
-    organization: academic
-    year: 2016
-    status: design-spec
-    algorithms: ["SKINNY-64/64", "SKINNY-64/128", "SKINNY-128/128", "SKINNY-128/256", "SKINNY-128/384", "MANTIS"]
-    scope: "SKINNY 的 S 盒、线性层、tweak/key 注入与测试向量。"
-    url: "https://eprint.iacr.org/2016/660"
-    verified: true
-    notes: "可调分组密码；MANTIS 是低延迟变体。"
-
-  - slug: lea-ks
-    standard_id: KS X 3246
-    title: LEA Block Cipher
-    organization: KISA / Korean Standards
-    year: 2013
-    status: national-standard
-    algorithms: ["LEA-128", "LEA-192", "LEA-256"]
-    scope: "LEA 的 128 比特分组、ARX 轮函数与密钥编排。"
-    url: "https://seed.kisa.or.kr/kisa/kcmvp/EgovVerification.do"
-    verified: true
-    notes: "KS X 3246 标准号/标题/LEA 对应关系已核对（KISA KCMVP 与公开标准引用，2026-12-11）；标准正文未逐页核对。"
-
-  - slug: estream-portfolio
-    standard_id: eSTREAM Portfolio
-    title: eSTREAM Portfolio of Stream Ciphers
-    organization: ECRYPT
-    year: 2008
-    status: portfolio
-    algorithms: ["Trivium", "Grain v1", "MICKEY-128 2.0", "Salsa20", "HC-128", "Rabbit", "F-FCSR-H"]
-    scope: "欧洲 eSTREAM 计划选出的流密码作品集。"
-    url: "https://www.ecrypt.eu.org/stream/"
-    verified: true
-    notes: "eSTREAM portfolio 页面/最终列表已核对（2026-12-11）；作品集不是单一标准，具体版本仍需按归档复核。"
-
-  - slug: led-spec
-    standard_id: CHES 2011
-    title: "The LED Block Cipher"
-    organization: academic
-    year: 2011
-    status: design-spec
-    algorithms: ["LED-64", "LED-128"]
-    scope: "LED 的 4 比特 S 盒、AES 类列混合、轮常数与密钥编排。"
-    url: "https://eprint.iacr.org/2012/600"
-    verified: true
-    notes: "CHES 2011 设计论文；ePrint 2012/600 为全文版本。"
-
-  - slug: midori-spec
-    standard_id: ASIACRYPT 2015
-    title: "MIDORI: A Lightweight Block Cipher"
-    organization: academic
-    year: 2015
-    status: design-spec
-    algorithms: ["MIDORI-64", "MIDORI-128"]
-    scope: "MIDORI 的 S 盒、线性层、轮常数与低能耗设计。"
-    url: "https://eprint.iacr.org/2015/1142"
-    verified: true
-    notes: "ASIACRYPT 2015 设计论文；ePrint 2015/1142 为扩展版。"
-
-  - slug: prince-spec
-    standard_id: ASIACRYPT 2012
-    title: "PRINCE — A Low-Latency Block Cipher for Pervasive Computing Applications"
-    organization: academic
-    year: 2012
-    status: design-spec
-    algorithms: ["PRINCE"]
-    scope: "PRINCE 的 FX 构造、对合轮函数与 12 轮结构。"
-    url: "https://eprint.iacr.org/2012/529"
-    verified: true
-    notes: "ASIACRYPT 2012 设计论文；ePrint 2012/529 为全文版本。"
-
-  - slug: rectangle-spec
-    standard_id: design paper 2014
-    title: "RECTANGLE: A Bit-slice Lightweight Block Cipher Suitable for Multiple Platforms"
-    organization: academic
-    year: 2014
-    status: design-spec
-    algorithms: ["RECTANGLE-80", "RECTANGLE-128"]
-    scope: "RECTANGLE 的位切片 S 盒、移位行线性层与密钥编排。"
-    url: "https://eprint.iacr.org/2014/084"
-    verified: true
-    notes: "ePrint 2014/084 设计论文；后续发表于 SCIENCE CHINA Information Sciences。"
-
-  - slug: tea-xtea-spec
-    standard_id: TEA/XTEA design notes
-    title: "TEA and XTEA: Tiny Encryption Algorithms"
-    organization: academic
-    year: 1994
-    status: design-spec
-    algorithms: ["TEA", "XTEA"]
-    scope: "TEA/XTEA 的 Feistel ARX 轮函数、密钥编排与轮常数。"
-    url: "https://www.cl.cam.ac.uk/ftp/papers/djw-rmn/djw-rmn-tea.html"
-    verified: true
-    notes: "Cambridge 的 TEA 原始技术报告；XTEA 见 Needham/Wheeler Tea Extensions (1997)。TEA 存在等效密钥/相关密钥弱点。"
-
-  - slug: sparx-spec
-    standard_id: ASIACRYPT 2016
-    title: "SPARX: A Family of ARX-based Lightweight Block Ciphers"
-    organization: academic
-    year: 2016
-    status: design-spec
-    algorithms: ["SPARX-64/128", "SPARX-128/128", "SPARX-128/256"]
-    scope: "SPARX 的 ARX-box、步骤结构与参数版本。"
-    url: "https://eprint.iacr.org/2016/984"
-    verified: true
-    notes: "ASIACRYPT 2016 设计论文；ePrint 2016/984 为全文版本。"
-
-  - slug: alzette-spec
-    standard_id: CRYPTO 2020
-    title: "Alzette: A 64-bit ARX-box"
-    organization: academic
-    year: 2020
-    status: design-spec
-    algorithms: ["Alzette"]
-    scope: "64 比特 ARX-box 的轮函数、常数与密码学性质。"
-    url: "https://eprint.iacr.org/2019/1378"
-    verified: true
-    notes: "CRYPTO 2020 设计论文；ePrint 2019/1378 为全文版本。"
-
-  - slug: photon-spec
-    standard_id: CHES 2011
-    title: "PHOTON: A Lightweight Hash Function"
-    organization: academic
-    year: 2011
-    status: design-spec
-    algorithms: ["PHOTON-256/32/32"]
-    scope: "PHOTON 的海绵结构、4 比特 S 盒与线性层。"
-    url: "https://eprint.iacr.org/2011/609"
-    verified: true
-    notes: "CRYPTO 2011 设计论文；ePrint 2011/609。"
-
-  - slug: gimli-spec
-    standard_id: CHES 2017
-    title: "Gimli: A Cross-Platform Permutation"
-    organization: academic
-    year: 2017
-    status: design-spec
-    algorithms: ["Gimli"]
-    scope: "384 比特置换的 SP-box、线性层与 24 轮结构。"
-    url: "https://eprint.iacr.org/2017/630"
-    verified: true
-    notes: "CHES 2017 设计论文；ePrint 2017/630。"
-
-  - slug: xoodoo-spec
-    standard_id: Xoodoo Cookbook 2018
-    title: "Xoodoo Cookbook"
-    organization: academic
-    year: 2018
-    status: design-spec
-    algorithms: ["Xoodoo", "Xoodyak"]
-    scope: "384 比特置换的状态布局、轮步骤与 Xoodyak 构造。"
-    url: "https://eprint.iacr.org/2018/767"
-    verified: true
-    notes: "Xoodoo Cookbook，ePrint 2018/767。"
-
-  - slug: cham-spec
-    standard_id: ICISC 2017
-    title: "CHAM: A Family of Lightweight Block Ciphers for Resource-Constrained Devices"
-    organization: academic
-    year: 2017
-    status: design-spec
-    algorithms: ["CHAM-64/128", "CHAM-128/128", "CHAM-128/256"]
-    scope: "CHAM 的 4 分支 ARX 广义 Feistel 结构、轮函数与密钥编排。"
-    url: "https://doi.org/10.1007/978-3-319-78556-1_1"
-    verified: true
-    notes: "原始设计；2019 修订版把轮数提高到 88/112/120，DOI 10.1007/978-3-030-40921-0_1。"
-
-  - slug: craft-spec
-    standard_id: ToSC 2019
-    title: "CRAFT: Lightweight Tweakable Block Cipher with Efficient Protection Against DFA Attacks"
-    organization: academic
-    year: 2019
-    status: design-spec
-    algorithms: ["CRAFT-128"]
-    scope: "CRAFT 的 64 比特可调分组结构、轮函数、tweak 注入与轮常数。"
-    url: "https://doi.org/10.46586/tosc.v2019.i1.5-45"
-    verified: true
-    notes: "ToSC 2019 设计论文。"
-
-  - slug: grain-128aead-spec
-    standard_id: NIST LWC Finalist
-    title: "Grain-128AEADv2 Specification"
-    organization: NIST / academic
-    year: 2021
-    status: design-spec
-    algorithms: ["Grain-128AEAD"]
-    scope: "Grain-128AEADv2 的 128 比特 LFSR/NFSR、初始化、认证累加器与标签生成。"
-    url: "https://csrc.nist.gov/CSRC/media/Projects/lightweight-cryptography/documents/finalist-round/updated-spec-doc/grain-128aead-spec-final.pdf"
-    verified: true
-    notes: "NIST LWC 决赛轮规范 PDF。"
-
-  - slug: lblock-spec
-    standard_id: ACISP 2011
-    title: "LBlock: A Lightweight Block Cipher"
-    organization: academic
-    year: 2011
-    status: design-spec
-    algorithms: ["LBlock-80", "LBlock-128"]
-    scope: "LBlock 的 32 轮广义 Feistel 结构、8 个 4 比特 S 盒与半字节置换。"
-    url: "https://doi.org/10.1007/978-3-642-21554-4_19"
-    verified: true
-    notes: "ACISP 2011 设计论文。"
-
-  - slug: piccolo-spec
-    standard_id: CHES 2011
-    title: "Piccolo: An Ultra-Lightweight Blockcipher"
-    organization: academic
-    year: 2011
-    status: design-spec
-    algorithms: ["Piccolo-80", "Piccolo-128"]
-    scope: "Piccolo 的 4 分支广义 Feistel、4 比特 S 盒与 M 矩阵。"
-    url: "https://doi.org/10.1007/978-3-642-23951-9_23"
-    verified: true
-    notes: "CHES 2011 设计论文。"
-
-  - slug: warp-spec
-    standard_id: SAC 2020
-    title: "WARP: Revisiting GFN for Lightweight 128-Bit Block Cipher"
-    organization: academic
-    year: 2020
-    status: design-spec
-    algorithms: ["WARP-128"]
-    scope: "WARP 的 32 分支 Type-2 GFN、4 比特 S 盒、半字节置换与轮常数。"
-    url: "https://doi.org/10.1007/978-3-030-81652-0_21"
-    verified: true
-    notes: "SAC 2020 设计论文。"
-
-  - slug: stb-34-101-31
-    standard_id: STB 34.101.31-2011
-    title: "Bel-T block cipher (Belarus national standard)"
-    organization: STB
-    year: 2011
-    status: current
-    algorithms: ["Bel-T-128", "Bel-T-192", "Bel-T-256"]
-    scope: "Bel-T 分组密码的 128 比特分组、128/192/256 比特密钥、8 轮 Feistel/Lai-Massey 轮函数与密钥编排。"
-    url: "http://apmi.bsu.by/assets/files/std/belt-spec27.pdf"
-    verified: true
-    notes: "白俄罗斯国家标准；英文说明见 SAC 2018 积分攻击论文与 2026 年 arXiv 译本。"
-
-  - slug: rfc-7693-blake2
-    standard_id: RFC 7693
-    title: "The BLAKE2 Cryptographic Hash and Message Authentication Code (MAC)"
-    organization: IETF
-    year: 2015
-    status: current
-    algorithms: ["BLAKE2b", "BLAKE2s"]
-    scope: "BLAKE2b/BLAKE2s 的 ARX 压缩函数、参数块、密钥认证模式与官方测试向量。"
-    url: "https://www.rfc-editor.org/rfc/rfc7693"
-    verified: true
-    notes: "IETF Informational RFC；现代高速 ARX 哈希与 BLAKE3 的直接前身。"
-
-  - slug: blake3-spec-2020
-    standard_id: BLAKE3-2020
-    title: "BLAKE3: One Function, Fast Everywhere (Specification)"
-    organization: BLAKE3-team
-    year: 2020
-    status: current
-    algorithms: ["BLAKE3", "BLAKE3-256", "BLAKE3-512"]
-    scope: "BLAKE3 的 7 轮 ARX 压缩函数、1024 字节块 Merkle 树、域分离标志、XOF 与官方测试向量。"
-    url: "https://github.com/BLAKE3-team/BLAKE3-specs/blob/master/blake3.pdf"
-    verified: true
-    notes: "平台已内置纯 Python BLAKE3 实现并通过官方空串与 abc 向量校验。"
-
-  - slug: siphash-spec-2012
-    standard_id: SipHash-2012
-    title: "SipHash: a fast short-input PRF"
-    organization: academic
-    year: 2012
-    status: current
-    algorithms: ["SipHash", "SipHash-2-4", "SipHash-1-3", "SipHash-4-8"]
-    scope: "SipHash-c-d 的 256 比特 ARX 内部状态、SipRound 轮函数、填充与官方测试向量。"
-    url: "https://eprint.iacr.org/2012/351"
-    verified: true
-    notes: "广泛部署于 Linux/Python/Rust/Ruby；平台已通过官方 test.c 向量校验。"
-
-  - slug: rfc-8452-aes-gcm-siv
-    standard_id: RFC 8452
-    title: "AES-GCM-SIV: Nonce Misuse-Resistant Authenticated Encryption"
-    organization: IRTF / IETF
-    year: 2019
-    status: current
-    algorithms: ["AES-GCM-SIV", "POLYVAL", "AES"]
-    scope: "抗 Nonce 重复误用的认证加密模式 AES-GCM-SIV 与 POLYVAL 多项式认证。"
-    url: "https://www.rfc-editor.org/rfc/rfc8452"
-    verified: true
-    notes: "弥补平台工作模式标准中 Nonce 抗误用 AEAD 方向的空白。"
-
-  - slug: caesar-deoxys-ii
-    standard_id: CAESAR-Deoxys-II
-    title: "Deoxys v1.41 / Deoxys-II Authenticated Encryption & Deoxys-BC"
-    organization: CAESAR / academic
-    year: 2019
-    status: current
-    algorithms: ["Deoxys-II", "Deoxys-BC", "Deoxys-BC-256", "Deoxys-BC-384"]
-    scope: "CAESAR 深度防御组胜出 AEAD 及其底层 AES-TWEAKEY 可调分组密码 Deoxys-BC-256/384。"
-    url: "https://eprint.iacr.org/2014/831"
-    verified: true
-    notes: "平台已实现 Deoxys-BC-256/384 加解密与 TWEAKEY 活跃 S 盒 CP-SAT 求解器。"
-
-  - slug: poseidon2-spec-2023
-    standard_id: Poseidon2-ePrint-2023-323
-    title: "Poseidon2: A Faster Version of the Poseidon Hash Function"
-    organization: academic
-    year: 2023
-    status: current
-    algorithms: ["Poseidon2", "Poseidon2-Goldilocks-t4"]
-    scope: "算术化友好素域置换 Poseidon2 的初轮外矩阵 M_E、内外线性层 M_4/M_I 与全/部分轮结构。"
-    url: "https://eprint.iacr.org/2023/323"
-    verified: true
-    notes: "零知识证明（SNARK/STARK）主流算术化友好置换规范。"
-
-  - slug: qarma-tosc-2017
-    standard_id: QARMA-ToSC-2017
-    title: "The QARMA Block Cipher Family"
-    organization: academic / ARM
-    year: 2017
-    status: current
-    algorithms: ["QARMA-64", "QARMA-64-5", "QARMA-64-6", "QARMA-64-7", "QARMA-128"]
-    scope: "低延迟反射式可调分组密码 QARMA 的轮函数、伪反射器、sigma_0 S 盒与 ARMv8.3 PAC 指针认证应用。"
-    url: "https://doi.org/10.13154/tosc.v2017.i1.4-44"
-    verified: true
-    notes: "平台已通过 Appendix A.1 全部 r=5/6/7 官方测试向量与反射解密校验。"
-
-  - slug: aes-finalist-serpent
-    standard_id: AES-Finalist-Serpent
-    title: "Serpent: A Proposal for the Advanced Encryption Standard (NESSIE Selected)"
-    organization: NIST / NESSIE
-    year: 1998
-    status: current
-    algorithms: ["Serpent", "Serpent-128", "Serpent-192", "Serpent-256"]
-    scope: "AES 决赛亚军 Serpent 的 32 轮位切片 SPN、S0..S7 S 盒、LT 线性变换与 NESSIE 测试向量。"
-    url: "https://www.cl.cam.ac.uk/~rja14/serpent.html"
-    verified: true
-    notes: "平台已通过 NESSIE Set 1 官方向量校验及全 8 个 S 盒 sboxU 审计。"
-
-  - slug: lowmc-eurocrypt-2015
-    standard_id: LowMC-EUROCRYPT-2015
-    title: "LowMC: Ciphers for MPC and FHE"
-    organization: academic
-    year: 2015
-    status: current
-    algorithms: ["LowMC", "LowMC-128-128-m10-r20"]
-    scope: "面向 FHE 与 MPC-in-the-Head 签名的部分 3-bit S 盒低乘法深度分组密码族 LowMC。"
-    url: "https://doi.org/10.1007/978-3-662-46800-5_17"
-    verified: true
-    notes: "平台已内置 LowMC-128-m10-r20 可逆实现及 2 轮 128 位精确高阶积分平衡验证。"
-
-  - slug: nist-sp-800-38e-xts
-    standard_id: NIST SP 800-38E
-    title: "Recommendation for Block Cipher Modes of Operation: The XTS-AES Mode for Confidentiality on Storage Devices"
-    organization: NIST
-    year: 2010
-    status: current
-    algorithms: ["XTS-AES", "AES"]
-    scope: "IEEE 1619 / NIST SP 800-38E 块存储设备可调加密模式 XTS-AES 规范。"
-    url: "https://csrc.nist.gov/pubs/sp/800/38/e/final"
-    verified: true
-    notes: "补齐存储/磁盘加密模式标准，与 Adiantum/HCTR2 宽分组模式形成对照。"
-
-  - slug: nist-sp-800-38g-fpe
-    standard_id: NIST SP 800-38G
-    title: "Recommendation for Block Cipher Modes of Operation: Methods for Format-Preserving Encryption"
-    organization: NIST
-    year: 2016
-    status: current
-    algorithms: ["FF1", "FF3-1", "AES"]
-    scope: "格式保留加密（FPE）FF1 / FF3-1 的非平衡 Feistel 构造与小域安全要求。"
-    url: "https://csrc.nist.gov/pubs/sp/800/38/g/final"
-    verified: true
-    notes: "补齐 FPE 方向标准；原 FF3 因 Durak-Vaudenay CRYPTO 2017 攻击已被 FF3-1 取代。"
-
-  - slug: rfc-5794-aria
-    standard_id: RFC 5794 / KS X 1213
-    title: "A Description of the ARIA Encryption Algorithm (Korean Standard & ISO/IEC 18033-3)"
-    organization: IETF / KISA / ISO
-    year: 2010
-    status: current
-    algorithms: ["ARIA", "ARIA-128", "ARIA-192", "ARIA-256"]
-    scope: "128-bit 对合 SPN 分组密码 ARIA 的 4 套 8-bit S 盒、分支数 8 的 16x16 扩散矩阵 A、密钥编排与 Appendix A 官方向量。"
-    url: "https://www.rfc-editor.org/rfc/rfc5794"
-    verified: true
-    notes: "平台已通过 ARIA-128/192/256 全部 3 组官方加解密测试向量及扩散矩阵精确分支数 BN=8 验证。"
-
-  - slug: iso-iec-29192-6-chaskey
-    standard_id: ISO/IEC 29192-6:2019
-    title: "Information security — Lightweight cryptography — Part 6: Message authentication codes (Chaskey-12)"
-    organization: ISO/IEC
-    year: 2019
-    status: current
-    algorithms: ["Chaskey", "Chaskey-12", "LightMAC", "Tsudik-CBC-MAC"]
-    scope: "ISO/IEC 轻量级 MAC 国际标准，收录 12 轮保守版本 Chaskey-12 置换模式、GF(2^128) 子密钥派生与截断标签规范。"
-    url: "https://eprint.iacr.org/2014/386"
-    verified: true
-    notes: "平台已通过 Mouha Chaskey-12 官方测试向量核验与缩减轮 ARX 差分-线性偏差实测。"
-
-  - slug: iso-iec-10118-3-ripemd128
-    standard_id: ISO/IEC 10118-3 (RIPEMD-128)
-    title: "Information technology — Security techniques — Hash-functions — Part 3: Dedicated hash-functions (RIPEMD-128 / RIPEMD-160)"
-    organization: ISO/IEC
-    year: 2004
-    status: legacy
-    algorithms: ["RIPEMD-128", "RIPEMD-160"]
-    scope: "双线 64 步 ARX 专用哈希函数 RIPEMD-128 规范、布尔函数与消息置换/移位表及官方测试向量。"
-    url: "https://homes.esat.kuleuven.be/~bosselae/ripemd160/"
-    verified: true
-    notes: "平台已通过 Dobbertin–Bosselaers–Preneel 官方参考向量校验与双线缩减步差分扩散分析。"
-
-  - slug: 3gpp-ts-35-202-kasumi
-    standard_id: 3GPP TS 35.202
-    title: "Specification of the 3GPP Confidentiality and Integrity Algorithms; Document 2: KASUMI Specification"
-    organization: 3GPP / ETSI SAGE
-    year: 2000
-    status: legacy
-    algorithms: ["KASUMI", "A5/3", "UEA1", "UIA1"]
-    scope: "GSM A5/3 与 UMTS UEA1/UIA1 核心 64 位分组、128 位密钥、8 轮 MISTY 风格 Feistel 分组密码 KASUMI 及 TS 35.203 官方测试向量。"
-    url: "https://www.3gpp.org/ftp/Specs/archive/35_series/35.202/"
-    verified: true
-    notes: "平台已通过 3GPP TS 35.203 Test Set 1 官方向量核验并复现 Dunkelman-Keller-Shamir CRYPTO 2010 全 8 轮相关密钥三明治攻击。"
-
-  - slug: 3gpp-ts-35-216-snow-3g
-    standard_id: 3GPP TS 35.216
-    title: "Specification of the 3GPP Confidentiality and Integrity Algorithms UEA2 & UIA2; Document 2: SNOW 3G Specification"
-    organization: 3GPP / ETSI SAGE
-    year: 2006
-    status: current
-    algorithms: ["SNOW 3G", "UEA2", "UIA2", "128-EEA1", "128-EIA1"]
-    scope: "UMTS UEA2/UIA2 与 4G LTE 128-EEA1/128-EIA1 核心流密码 SNOW 3G（GF(2^32) 16 级 LFSR + 3 寄存器 FSM + S1/Dickson S2）及 TS 35.217 测试向量。"
-    url: "https://www.3gpp.org/ftp/Specs/archive/35_series/35.216/"
-    verified: true
-    notes: "平台已逐比特通过 3GPP TS 35.217 128-EEA1 官方密钥流与密文测试向量核验。"
-
-  - slug: ietf-rfc-1320-md4
-    standard_id: RFC 1320 / RFC 6150
-    title: "The MD4 Message-Digest Algorithm (Moved to Historic Status by RFC 6150)"
-    organization: IETF
-    year: 1992
-    status: withdrawn
-    algorithms: ["MD4"]
-    scope: "Ron Rivest 48 步 128 位 Merkle-Damgård 哈希函数 MD4 规范与 Appendix A.5 官方测试向量；RFC 6150 正式废止。"
-    url: "https://www.rfc-editor.org/rfc/rfc1320"
-    verified: true
-    notes: "历史碰撞（王小云等 EUROCRYPT 2005, 2^8）与完整原像（Leurent FSE 2008, 2^102）核心教学与分析基线；平台 3 组 RFC 1320 向量全通过。"
-
-  - slug: ietf-rfc-6229-7465-rc4
-    standard_id: RFC 6229 / RFC 7465
-    title: "Test Vectors for the Stream Cipher RC4 & Prohibiting RC4 Cipher Suites in TLS"
-    organization: IETF
-    year: 2015
-    status: withdrawn
-    algorithms: ["RC4", "ARCFOUR"]
-    scope: "RC4（40–256 位密钥）KSA/PRGA 规范测试向量（RFC 6229）及因单/双字节密钥流统计偏差在 TLS 中全面禁用 RC4 的强制标准（RFC 7465）。"
-    url: "https://www.rfc-editor.org/rfc/rfc7465"
-    verified: true
-    notes: "平台已通过 RFC 6229 40/128 位测试向量核验并实测复现第 2 字节全零偏差与 NOMORE 攻击统计显著性。"
-
-  - slug: ietf-cfrg-aegis
-    standard_id: draft-irtf-cfrg-aegis-aead
-    title: "The AEGIS Family of Authenticated Encryption Algorithms (CAESAR High-Performance Winner)"
-    organization: IETF CFRG / CAESAR
-    year: 2024
-    status: current
-    algorithms: ["AEGIS-128L", "AEGIS-256", "AEGIS-128X"]
-    scope: "CAESAR 高性能优胜算法与 IETF CFRG 标准化 AEAD 规范，定义 8 路并行 AES-Round 的 AEGIS-128L（1024 位状态）与 6 路 AEGIS-256（768 位状态）。"
-    url: "https://datatracker.ietf.org/doc/draft-irtf-cfrg-aegis-aead/"
-    verified: true
-    notes: "平台已通过 IETF CFRG Appendix A.2 官方 AEGIS-128L 认证加解密测试向量，并复现 Minaud 线性偏差与 Derbez 等密钥承诺分析。"
-
-  - slug: nist-lwc-gift-cofb
-    standard_id: NIST LWC Finalist (GIFT-COFB v1.1)
-    title: "GIFT-COFB: NIST Lightweight Cryptography Finalist Specification"
-    organization: NIST LWC
-    year: 2021
-    status: current
-    algorithms: ["GIFT-COFB", "GIFTb-128"]
-    scope: "NIST 轻量级密码决赛入围 AEAD 方案 GIFT-COFB（40 轮比特切片 GIFTb-128 + COFB 反馈模式）规范及 LWC_AEAD_KAT_128_128 官方向量。"
-    url: "https://csrc.nist.gov/Projects/lightweight-cryptography/finalists"
-    verified: true
-    notes: "平台已通过 NIST LWC Count=1 官方认证向量核验，并将底层 GIFTb-128 接入统一 SPN/CipherDAG 自动化求解引擎。"
-
-  - slug: iso-iec-18033-3-idea
-    standard_id: ISO/IEC 18033-3 (IDEA / Lai-Massey)
-    title: "International Data Encryption Algorithm (IDEA) & 64-bit Legacy Block Ciphers"
-    organization: ISO/IEC / ETH Zurich
-    year: 1991
-    status: legacy
-    algorithms: ["IDEA", "MISTY1", "CAST-128", "HIGHT"]
-    scope: "Lai-Massey 8.5 轮 64 位分组、128 位密钥混合三群运算（XOR / mod 2^16 / mod 2^16+1）分组密码 IDEA 规范及 PGP/历史标准部署。"
-    url: "https://doi.org/10.1007/3-540-46416-6_2"
-    verified: true
-    notes: "平台已通过 Lai-Massey 经典向量与全零弱密钥参考向量校验，并复现 4.5 轮不可能差分与全轮窄双团分析。"
-
-  - slug: fse-1993-blowfish
-    standard_id: FSE 1993 (Blowfish)
-    title: "Description of a New Variable-Length Key, 64-Bit Block Cipher (Blowfish)"
-    organization: IACR FSE
-    year: 1993
-    status: legacy
-    algorithms: ["Blowfish", "Blowfish-64", "Blowfish-128", "bcrypt"]
-    scope: "Bruce Schneier 16 轮 64 位分组、32–448 位可变密钥、pi 小数初始化密钥相关 S 盒 Feistel 密码规范（传统 OpenVPN/bcrypt 核心）。"
-    url: "https://doi.org/10.1007/3-540-58108-1_24"
-    verified: true
-    notes: "平台已通过 Schneier 官方全零/全 1 测试向量核验；因 64 位分组易受 CBC Sweet32（2^32 块）生日碰撞，不再推荐用于现代传输加密。"
-
-  - slug: asiacrypt-2016-mimc
-    standard_id: ASIACRYPT 2016 (MiMC)
-    title: "MiMC: Efficient Encryption and Cryptographic Hashing with Minimal Multiplicative Complexity"
-    organization: IACR ASIACRYPT
-    year: 2016
-    status: current
-    algorithms: ["MiMC", "MiMC-p/p", "MiMC-129/129", "Feistel-MiMC"]
-    scope: "面向零知识证明（SNARK/STARK）与 MPC 的奠基性算术友好（AO）低次幂映射密码家族 MiMC（素域 BN254 x^7 与二元域 GF(2^129) x^3）。"
-    url: "https://eprint.iacr.org/2016/492"
-    verified: true
-    notes: "平台已实现 MiMC-p/p-BN254 与 MiMC-129/129 正逆置换并复现二元域代数次数增长界（Eichlseder et al. ASIACRYPT 2020）。"
-
-  # ---------------- Phase 7 Expansion: NIST LWC 10/10, CAESAR, eSTREAM, RFC/NIST/NESSIE & ZK/FHE (68 -> 100) ----------------
-  - slug: nist-ir-8454-lwc-final
-    standard_id: NISTIR 8454
-    title: "Status Report on the Final Round of the NIST Lightweight Cryptography Standardization Process"
-    organization: NIST
-    year: 2023
-    status: current
-    algorithms: ["Ascon", "Elephant", "GIFT-COFB", "Grain-128AEAD", "ISAP", "PHOTON-Beetle", "Romulus", "SPARKLE", "TinyJAMBU", "Xoodyak"]
-    scope: "NIST 轻量级密码标准化最终轮 10 强决赛方案评估总报告，确立 Ascon 为最终标准并总结全部 10 强密码分析与软硬件实测结果。"
-    url: "https://doi.org/10.6028/NIST.IR.8454"
-    verified: true
-    notes: "SymAgent 平台现已实现全部 10/10 NIST LWC 决赛算法与实测认证加解密核验。"
-
-  - slug: nist-lwc-elephant
-    standard_id: NIST LWC Finalist (Elephant v2)
-    title: "Elephant v2: Parallel Authenticated Encryption (Dumbo / Jumbo / Delirium)"
-    organization: NIST LWC
-    year: 2020
-    status: current
-    algorithms: ["Elephant-160-v2", "Spongent-pi[160]"]
-    scope: "NIST LWC 决赛入围并行 Encrypt-then-MAC 轻量认证加密方案 Elephant-160 v2（Dumbo），基于 Spongent-pi[160] 与 20 字节 LFSR 掩码。"
-    url: "https://tosc.iacr.org/index.php/ToSC/article/view/8613"
-    verified: true
-    notes: "平台已实现 Elephant-160-v2 完整 AEAD 并复现 64 步 LFSR 掩码唯一性与伪造拒验。"
-
-  - slug: nist-lwc-isap
-    standard_id: NIST LWC Finalist (ISAP v2.0)
-    title: "ISAP v2.0: Leakage-Resilient Authenticated Encryption"
-    organization: NIST LWC
-    year: 2020
-    status: current
-    algorithms: ["ISAP-A-128a", "Ascon-p"]
-    scope: "NIST LWC 决赛抗侧信道/抗故障注入海绵认证加密方案 ISAP-A-128a v2.0，引入逐比特海绵重密钥化（ISAP-RK）抵御 DPA 与故障攻击。"
-    url: "https://tosc.iacr.org/index.php/ToSC/article/view/8625"
-    verified: true
-    notes: "平台已基于 Ascon-p 实现完整 ISAP-A-128a 与逐比特重密钥化雪崩测试。"
-
-  - slug: nist-lwc-photon-beetle
-    standard_id: NIST LWC Finalist (PHOTON-Beetle v1)
-    title: "PHOTON-Beetle Authenticated Encryption and Hash Family"
-    organization: NIST LWC
-    year: 2021
-    status: current
-    algorithms: ["PHOTON-Beetle-AEAD[128]", "PHOTON_256"]
-    scope: "NIST LWC 决赛高吞吐海绵反馈认证加密方案 PHOTON-Beetle-AEAD[128]，底层为 12 轮 256 位 PHOTON_256 GF(16) MDS 置换。"
-    url: "https://csrc.nist.gov/Projects/lightweight-cryptography/finalists"
-    verified: true
-    notes: "平台已实现完整 PHOTON-Beetle-AEAD[128] 并验证 PHOTON_256 8×8 MDS 分支数 9。"
-
-  - slug: nist-lwc-romulus
-    standard_id: NIST LWC Finalist (Romulus v1.3)
-    title: "Romulus v1.3: Tweakable Block Cipher-Based Lightweight AEAD and Hash"
-    organization: NIST LWC
-    year: 2020
-    status: current
-    algorithms: ["Romulus-N", "Skinny-128-384+"]
-    scope: "NIST LWC 决赛基于 40 轮 Skinny-128-384+ 可调分组密码的单遍轻量认证加密方案 Romulus-N 规范与 56 位 LFSR 计数器。"
-    url: "https://tosc.iacr.org/index.php/ToSC/article/view/8619"
-    verified: true
-    notes: "平台已实现 Romulus-N 与 40 轮 Skinny-128-384+ 并复现 TK3 双轮线性调柄抵消。"
-
-  - slug: nist-lwc-sparkle
-    standard_id: NIST LWC Finalist (SPARKLE v1.2)
-    title: "SPARKLE (Schwaemm & Esch): ARX-Box Lightweight AEAD and Hash"
-    organization: NIST LWC
-    year: 2020
-    status: current
-    algorithms: ["SPARKLE", "Schwaemm128-128", "Esch256", "Alzette"]
-    scope: "NIST LWC 决赛基于 Alzette 64 位 ARX 盒的轻量认证加密（Schwaemm）与哈希（Esch256）家族规范。"
-    url: "https://tosc.iacr.org/index.php/ToSC/article/view/8621"
-    verified: true
-    notes: "平台已实现 Esch256、Schwaemm128-128 与 Alzette CipherDAG 形式化建模。"
-
-  - slug: nist-lwc-tinyjambu
-    standard_id: NIST LWC Finalist (TinyJAMBU v2)
-    title: "TinyJAMBU: A Family of Lightweight Authenticated Encryption Algorithms"
-    organization: NIST LWC
-    year: 2021
-    status: current
-    algorithms: ["TinyJAMBU-128", "TinyJAMBU-192", "TinyJAMBU-256"]
-    scope: "NIST LWC 决赛极小硬件面积 128 位密钥置换认证加密方案 TinyJAMBU（基于 128 位 NLFSR 置换 P_640/P_1024）。"
-    url: "https://csrc.nist.gov/Projects/lightweight-cryptography/finalists"
-    verified: true
-    notes: "平台已通过 TinyJAMBU-128 NIST LWC 官方测试向量核验。"
-
-  - slug: nist-lwc-xoodyak
-    standard_id: NIST LWC Finalist (Xoodyak v1)
-    title: "Xoodyak: A Lightweight Cryptographic Scheme (Cyclist Mode on Xoodoo)"
-    organization: NIST LWC
-    year: 2020
-    status: current
-    algorithms: ["Xoodyak", "Xoodoo"]
-    scope: "NIST LWC 决赛基于 384 位 Xoodoo 置换与 Cyclist 统一海绵模式的轻量级 AEAD 与哈希方案。"
-    url: "https://tosc.iacr.org/index.php/ToSC/article/view/8615"
-    verified: true
-    notes: "平台已实现完整 Xoodyak 与 Xoodoo 置换及 CP-SAT 差分/线性轨迹搜索。"
-
-  - slug: ietf-rfc-7253-ocb3
-    standard_id: RFC 7253
-    title: "The OCB Authenticated-Encryption Algorithm (OCB3 / CAESAR Winner)"
-    organization: IETF / CAESAR
-    year: 2014
-    status: current
-    algorithms: ["AES-128-OCB3", "AES-256-OCB3", "OCB3"]
-    scope: "CAESAR 高性能最终组合优胜算法 OCB3 单遍并行认证加密模式官方 IETF 规范及 Appendix A 全量测试向量。"
-    url: "https://datatracker.ietf.org/doc/html/rfc7253"
-    verified: true
-    notes: "平台已逐比特通过 RFC 7253 Appendix A 官方测试向量，并实测复现 CRYPTO 2019 OCB2 1 次查询伪造与 OCB3 免疫对比。"
-
-  - slug: caesar-morus-v2
-    standard_id: CAESAR Finalist (MORUS v2)
-    title: "The Authenticated Cipher MORUS (v2)"
-    organization: CAESAR
-    year: 2016
-    status: legacy
-    algorithms: ["MORUS-1280-128", "MORUS-1280-256", "MORUS-640"]
-    scope: "CAESAR 决赛高吞吐 SIMD 认证加密方案 MORUS-1280 规范（5×256 位内部状态、16 步初始化、10 步终结）。"
-    url: "https://competitions.cr.yp.to/round3/morusv2.pdf"
-    verified: true
-    notes: "因 Ashur 等（ASIACRYPT 2018）给出 2^-76 全轮线性偏差攻破 256 位安全宣称而未入选最终组合；平台已完整实现与复现。"
-
-  - slug: nist-sp-800-67-3des
-    standard_id: NIST SP 800-67 Rev. 2
-    title: "Recommendation for the Triple Data Encryption Algorithm (TDEA / 3DES) Block Cipher"
-    organization: NIST
-    year: 2017
-    status: withdrawn
-    algorithms: ["3DES", "3DES-EDE3", "3DES-EDE2", "TDEA"]
-    scope: "三重 DES（3-key 168 位与 2-key 112 位 EDE 级联）规范、密钥使用上限（2^20 块防 Sweet32）及 2023 年底全面弃用路线图。"
-    url: "https://csrc.nist.gov/pubs/sp/800/67/r2/upd1/final"
-    verified: true
-    notes: "平台已通过 EDE3/EDE2 测试向量核验并复现 Merkle-Hellman 中间相遇与 Sweet32 生日碰撞边界。"
-
-  - slug: ietf-rfc-2144-cast128
-    standard_id: RFC 2144
-    title: "The CAST-128 Encryption Algorithm (CAST5)"
-    organization: IETF
-    year: 1997
-    status: legacy
-    algorithms: ["CAST-128", "CAST-80", "CAST5"]
-    scope: "Carlisle Adams 设计的 64 位 Feistel 分组密码 CAST-128（40..128 位密钥、12/16 轮、8×32 Bent 函数 S 盒）规范与附录 B.1 官方向量。"
-    url: "https://datatracker.ietf.org/doc/html/rfc2144"
-    verified: true
-    notes: "平台已逐比特通过 RFC 2144 附录 B.1 全部 128/80/40 位密钥官方测试向量。"
-
-  - slug: ietf-rfc-2994-misty1
-    standard_id: RFC 2994
-    title: "A Description of the MISTY1 Encryption Algorithm"
-    organization: IETF / ISO/IEC / NESSIE
-    year: 2000
-    status: legacy
-    algorithms: ["MISTY1"]
-    scope: "松井充设计的 64 位 8 轮嵌套 Feistel 分组密码 MISTY1（S7/S9 APN S 盒与 FO/FI/FL 层）标准规范与附录 A 测试向量。"
-    url: "https://datatracker.ietf.org/doc/html/rfc2994"
-    verified: true
-    notes: "平台已通过 RFC 2994 附录 A 全量测试向量与 S7/S9 APN 证明，并记录 Todo CRYPTO 2015 全 8 轮积分攻破。"
-
-  - slug: nist-fips-185-skipjack
-    standard_id: FIPS 185 (Skipjack)
-    title: "Skipjack and KEA Algorithm Specifications (Escrowed Encryption Standard)"
-    organization: NIST / NSA
-    year: 1998
-    status: withdrawn
-    algorithms: ["Skipjack"]
-    scope: "NSA 1998 年解密公开的 64 位分组 / 80 位密钥 / 32 轮非对称 Rule A/B 非平衡 Feistel 密码 Skipjack 规范与官方 F-table。"
-    url: "https://csrc.nist.gov/CSRC/media/Projects/Cryptographic-Algorithm-Validation-Program/documents/skipjack/skipjack.pdf"
-    verified: true
-    notes: "平台已通过 NIST 官方向量 33221100ddccbbaa -> 2587cae27a12d300，并实测证明 EUROCRYPT 1999 24 轮不可能差分矛盾。"
-
-  - slug: ntt-feal-1987
-    standard_id: NTT FEAL-4 / FEAL-8
-    title: "Fast Data Encipherment Algorithm (FEAL)"
-    organization: NTT / IACR EUROCRYPT
-    year: 1987
-    status: withdrawn
-    algorithms: ["FEAL", "FEAL-4", "FEAL-8"]
-    scope: "NTT 面向软件高速加解密设计的 64 位字节 ARX Feistel 密码 FEAL-4/8，成为差分与线性密码分析两大方法的历史发源地。"
-    url: "https://doi.org/10.1007/3-540-39118-5_24"
-    verified: true
-    notes: "平台已通过 FEAL-8 官方测试向量 ceef2c86f2490752 并完整复现 Biham-Shamir 概率 1 差分与 Matsui 概率 1 线性方程。"
-
-  - slug: ietf-rfc-4503-rabbit
-    standard_id: RFC 4503 / ISO/IEC 18033-4
-    title: "A Description of the Rabbit Stream Cipher Algorithm (eSTREAM SW Winner)"
-    organization: IETF / ISO/IEC / eSTREAM
-    year: 2006
-    status: current
-    algorithms: ["Rabbit", "Rabbit-IV"]
-    scope: "eSTREAM 软件最终组合优胜流密码 Rabbit 规范（128 位密钥、64 位 IV、513 位耦合非线性计数器系统）与附录 A.1/A.2 测试向量。"
-    url: "https://datatracker.ietf.org/doc/html/rfc4503"
-    verified: true
-    notes: "平台已逐比特通过 RFC 4503 附录 A.1（无 IV）与 A.2（带 IV）官方测试向量。"
-
-  - slug: estream-hc128
-    standard_id: eSTREAM Profile 1 (HC-128)
-    title: "The Stream Cipher HC-128 (eSTREAM Software Final Portfolio Winner)"
-    organization: ECRYPT eSTREAM
-    year: 2008
-    status: current
-    algorithms: ["HC-128"]
-    scope: "吴宏军设计的 eSTREAM 软件优胜流密码 HC-128（128 位密钥/IV、两张 512×32 位动态更新表 P/Q、1024 步静音初始化）规范。"
-    url: "https://www.ecrypt.eu.org/stream/e2-hc128.html"
-    verified: true
-    notes: "平台已逐比特通过 HC-128 规范附录 B.2 官方 8 字测试向量。"
-
-  - slug: estream-sosemanuk
-    standard_id: eSTREAM Profile 1 (SOSEMANUK)
-    title: "SOSEMANUK, a Fast Software-Oriented Stream Cipher (eSTREAM SW Winner)"
-    organization: ECRYPT eSTREAM
-    year: 2008
-    status: current
-    algorithms: ["SOSEMANUK", "SOSEMANUK-256"]
-    scope: "融合 SNOW 2.0 架构与 Serpent-24 初始化/S2 比特切片的 eSTREAM 软件优胜流密码 SOSEMANUK 官方规范。"
-    url: "https://www.ecrypt.eu.org/stream/e2-sosemanuk.html"
-    verified: true
-    notes: "平台已逐比特通过 SOSEMANUK eSTREAM 官方 32 字节密钥流测试向量并验证 GF(2^32) alpha 乘除互逆。"
-
-  - slug: estream-mickey-2
-    standard_id: eSTREAM Profile 2 (MICKEY 2.0)
-    title: "The MICKEY 2.0 Hardware Stream Cipher (eSTREAM HW Winner)"
-    organization: ECRYPT eSTREAM
-    year: 2008
-    status: current
-    algorithms: ["MICKEY-2.0"]
-    scope: "Babbage 与 Dodd 设计的 eSTREAM 硬件最终组合优胜流密码 MICKEY 2.0（80 位密钥、双 100 位互相不规则时钟寄存器 R/S）规范。"
-    url: "https://www.ecrypt.eu.org/stream/e2-mickey.html"
-    verified: true
-    notes: "平台已逐比特通过 MICKEY 2.0 官方测试向量 #1（9821e10c5ed28d32bbc3d1fb15e93a15）。"
-
-  - slug: fse-1996-tiger
-    standard_id: FSE 1996 (Tiger-192)
-    title: "Tiger: A Fast New 64-Bit Cryptographic Hash Function"
-    organization: IACR FSE
-    year: 1996
-    status: legacy
-    algorithms: ["Tiger-192", "Tiger2-192"]
-    scope: "Anderson 与 Biham 面向 64 位处理器设计的 192 位 24 轮哈希函数规范（含 5 遍自举 4×256×64 位 S 盒生成算法与官方向量）。"
-    url: "https://www.cs.technion.ac.il/~biham/Reports/Tiger/"
-    verified: true
-    notes: "平台已完整复现 sboxes.c 5 遍自举算法（T1[0]=0x02aab17cf7e90c5e）并通过 Tiger('') 与 Tiger('abc') 官方 192 位摘要核验。"
-
-  - slug: ches-2011-spongent
-    standard_id: CHES 2011 (SPONGENT)
-    title: "SPONGENT: A Lightweight Hash Function Family"
-    organization: IACR CHES
-    year: 2011
-    status: current
-    algorithms: ["Spongent-88/80/8", "Spongent-160/160/16"]
-    scope: "超轻量级 PRESENT 风格海绵哈希家族 SPONGENT 规范（88/128/160/224/256 位状态），同时为 Elephant-160 提供核心置换。"
-    url: "https://eprint.iacr.org/2011/291"
-    verified: true
-    notes: "平台已通过 BenchSpongent pi[88](0) 官方向量核验并将 Spongent-88 接入统一 SPN CP-SAT 引擎。"
-
-  - slug: rfidsec-2011-klein
-    standard_id: RFIDSec 2011 (KLEIN)
-    title: "KLEIN: A New Family of Lightweight Block Ciphers"
-    organization: RFIDSec / Springer
-    year: 2011
-    status: current
-    algorithms: ["KLEIN-64", "KLEIN-80", "KLEIN-96"]
-    scope: "结合 4 位对合 S 盒与 AES MixNibbles GF(2^8) MDS 扩散层的 64 位轻量级 SPN 分组密码 KLEIN 规范。"
-    url: "https://doi.org/10.1007/978-3-642-25286-0_1"
-    verified: true
-    notes: "平台已通过 KLEIN-64 官方测试向量 cdc0b51f14722bbe 并将其接入统一 SPN/CipherDAG 求解引擎。"
-
-  - slug: ches-2010-printcipher
-    standard_id: CHES 2010 (PRINTcipher)
-    title: "PRINTcipher: A Block Cipher for IC-Printing"
-    organization: IACR CHES
-    year: 2010
-    status: legacy
-    algorithms: ["PRINTcipher-48", "PRINTcipher-96"]
-    scope: "面向低成本打印芯片的 48/96 位超轻量分组密码规范（3 位 S 盒与密钥依赖局部置换），系不变子空间分析经典基准。"
-    url: "https://doi.org/10.1007/978-3-642-15031-9_2"
-    verified: true
-    notes: "平台已实现 PRINTcipher-48 48 轮加解密并验证 CRYPTO 2011 不变子空间 1D 仿射陪集机制。"
-
-  - slug: sac-2020-princev2
-    standard_id: SAC 2020 (PRINCEv2)
-    title: "PRINCEv2: More Security for (Almost) No Overhead"
-    organization: IACR SAC
-    year: 2020
-    status: current
-    algorithms: ["PRINCEv2"]
-    scope: "低延迟 64 位反射分组密码 PRINCE 的强化升级版规范（交替 k0/k1 轮密钥、双常量 alpha/beta 与含密钥中间反射层 R0）。"
-    url: "https://eprint.iacr.org/2020/1269"
-    verified: true
-    notes: "平台已逐比特通过 SAC 2020 附录 B 双官方向量（603cd95fa72a8704 / 0125fc7359441690）并接入统一 SPN 引擎。"
-
-  - slug: tosc-2023-qarmav2
-    standard_id: ToSC 2023 (QARMAv2)
-    title: "The QARMAv2 Family of Tweakable Block Ciphers"
-    organization: IACR ToSC
-    year: 2023
-    status: current
-    algorithms: ["QARMAv2-64", "QARMAv2-128"]
-    scope: "面向指针认证（PAC）与内存加密的新一代低延迟可调反射分组密码 QARMAv2（新 4 位 S 盒、M_{4,1} 列混合与双分支 Tweak）。"
-    url: "https://tosc.iacr.org/index.php/ToSC/article/view/11066"
-    verified: true
-    notes: "平台已实现 QARMAv2-64 并将其接入统一 SPN/CipherDAG 自动化分析套件。"
-
-  - slug: tosc-2021-orthros
-    standard_id: ToSC 2021 (Orthros)
-    title: "Orthros: A Low-Latency Pseudo-Random Function"
-    organization: IACR ToSC
-    year: 2021
-    status: current
-    algorithms: ["Orthros-128"]
-    scope: "双分支 12 轮 128 位超低延迟不可逆伪随机函数（PRF）Orthros 官方规范。"
-    url: "https://tosc.iacr.org/index.php/ToSC/article/view/8834"
-    verified: true
-    notes: "平台已实现双分支 12 轮 Orthros-128 PRF 及 S 盒与分支扩散审计。"
-
-  - slug: nessie-khazad
-    standard_id: NESSIE Finalist (KHAZAD)
-    title: "The KHAZAD Legacy-Level 64-Bit Involutive Block Cipher"
-    organization: NESSIE
-    year: 2000
-    status: legacy
-    algorithms: ["KHAZAD"]
-    scope: "Barreto 与 Rijmen 设计的 NESSIE 决赛全对合 64 位 SPN 分组密码（P/Q 复合 8 位对合 S 盒 + 对合 8×8 Hadamard MDS）。"
-    url: "https://www.cosic.esat.kuleuven.be/nessie/"
-    verified: true
-    notes: "平台已证明 KHAZAD 8 位 S 盒与 theta 层的完全对合性、精确 MDS 分支数 9 与 2 轮 Square 积分平衡性。"
-
-  - slug: nessie-shacal2
-    standard_id: NESSIE Selected (SHACAL-2)
-    title: "SHACAL-2: 256-Bit Block / 512-Bit Key Block Cipher"
-    organization: NESSIE
-    year: 2003
-    status: current
-    algorithms: ["SHACAL-2"]
-    scope: "NESSIE 最终入选的 256 位分组 / 512 位密钥分组密码规范，直接复用可逆化的 64 轮 SHA-256 压缩核心。"
-    url: "https://www.cosic.esat.kuleuven.be/nessie/"
-    verified: true
-    notes: "平台实现的前向加密与 FIPS 180-4 hashlib.sha256 压缩函数逐比特一致，且 64 轮逆向解密完全可逆。"
-
-  - slug: skein-threefish-v13
-    standard_id: SHA-3 Finalist (Skein / Threefish v1.3)
-    title: "The Skein Hash Function Family & Threefish Tweakable Block Cipher (v1.3)"
-    organization: NIST SHA-3
-    year: 2010
-    status: current
-    algorithms: ["Threefish-256", "Threefish-512", "Skein-512"]
-    scope: "NIST SHA-3 决赛算法 Skein v1.3 及其底层纯 64 位 ARX 72 轮可调分组密码 Threefish-256/512/1024 规范。"
-    url: "https://www.schneier.com/academic/skein/"
-    verified: true
-    notes: "平台已实现 Threefish-256 与 Threefish-512 双向加解密，并与 skein.py 底层置换逐比特交叉核验通过。"
-
-  - slug: usenix-2021-poseidon
-    standard_id: USENIX Security 2021 (Poseidon)
-    title: "Poseidon: A New Hash Function for Zero-Knowledge Proof Systems"
-    organization: USENIX Security / ZK Standards
-    year: 2021
-    status: current
-    algorithms: ["Poseidon", "Poseidon-Goldilocks-t3"]
-    scope: "广泛部署于 Filecoin/Zcash/StarkWare 的零知识证明算术友好 HADES 海绵置换标准（全轮+部分轮 + 稠密 Cauchy MDS）。"
-    url: "https://eprint.iacr.org/2019/458"
-    verified: true
-    notes: "平台同时支持初代 Poseidon（稠密 MDS）与新一代 Poseidon2（稀疏内部矩阵）对照分析。"
-
-  - slug: esorics-2019-gmimc
-    standard_id: ESORICS 2019 (GMiMC)
-    title: "Feistel Structures for MPC, and More (GMiMC Family)"
-    organization: ESORICS / Springer
-    year: 2019
-    status: current
-    algorithms: ["GMiMC", "GMiMC-erf-t4"]
-    scope: "面向多方安全计算（MPC）与零知识电路的广义 Feistel 算术友好置换家族 GMiMC 规范。"
-    url: "https://eprint.iacr.org/2019/397"
-    verified: true
-    notes: "平台已实现 64 轮可逆 GMiMC-erf-t4 并实测复现 CRYPTO 2020 Out of Oddity 慢速代数次数增长性质。"
-
-  - slug: tosc-2024-monolith
-    standard_id: ToSC 2024 (Monolith)
-    title: "Monolith: Lookup-Table Friendly ZK Hash Function over 64-Bit Goldilocks Field"
-    organization: IACR ToSC
-    year: 2024
-    status: current
-    algorithms: ["Monolith-64"]
-    scope: "面向 PLONKish Lookup 证明系统的 6 轮 Goldilocks 素域高速哈希规范（Bars 8 位字节查表层 + Bricks 二次层 + Concrete MDS）。"
-    url: "https://eprint.iacr.org/2023/1025"
-    verified: true
-    notes: "平台已实现 6 轮 Monolith-64 并验证 8 位 Bars S 盒双射性与全量 19 枚 8 位 S 盒对照审计。"
-
-  - slug: tosc-2016-kreyvium
-    standard_id: FSE / ToSC 2016 (Kreyvium)
-    title: "Kreyvium: FHE-Friendly 128-Bit Stream Cipher for Homomorphic Transciphering"
-    organization: IACR FSE / ToSC
-    year: 2016
-    status: current
-    algorithms: ["Kreyvium"]
-    scope: "面向全同态加密混合转密的 128 位低乘法深度流密码规范（288 位 Trivium NFSR 核心 + 双 128 位循环移位寄存器 K*/IV*）。"
-    url: "https://eprint.iacr.org/2015/113"
-    verified: true
-    notes: "平台已实现 1152 拍 Kreyvium 并复现降轮 100 拍 4-bit IV 立方零和与全轮雪崩验证。"
-
-  - slug: nist-sp-800-38b-cmac
-    standard_id: NIST SP 800-38B
-    title: "Recommendation for Block Cipher Modes of Operation: The CMAC Mode for Authentication"
-    organization: NIST
-    year: 2005
-    status: current
-    algorithms: ["AES-CMAC", "AES-128-CMAC", "AES-256-CMAC"]
-    scope: "基于分组密码的通用消息认证码 CMAC（OMAC1）联邦标准，通过双子密钥 K1/K2 消除变长 CBC-MAC 拼接伪造漏洞。"
-    url: "https://csrc.nist.gov/pubs/sp/800/38/b/upd1/final"
-    verified: true
-    notes: "平台已实现完整 AES-128-CMAC，逐比特通过全部官方向量并实测验证经典拼接伪造防御与 Q2 Simon 边界。"
-
-  - slug: ietf-rfc-4493-aes-cmac
-    standard_id: RFC 4493
-    title: "The AES-CMAC Algorithm"
-    organization: IETF
-    year: 2006
-    status: current
-    algorithms: ["AES-128-CMAC", "AES-CMAC"]
-    scope: "互联网协议中 AES-128-CMAC 的算法细节、GF(2^128) 子密钥生成（常数 Rb=0x87）及 Section 4 官方测试向量。"
-    url: "https://datatracker.ietf.org/doc/html/rfc4493"
-    verified: true
-    notes: "平台 ciphers/aes_cmac.py 逐比特通过 RFC 4493 Section 4 空消息/16B/40B/64B 全部官方向量。"
-
-  - slug: nist-fips-198-1-hmac
-    standard_id: FIPS 198-1
-    title: "The Keyed-Hash Message Authentication Code (HMAC)"
-    organization: NIST
-    year: 2008
-    status: current
-    algorithms: ["HMAC-SHA-256", "HMAC-SHA-512", "HMAC-SHA3"]
-    scope: "基于密码哈希函数的标准密钥消息认证码 HMAC 联邦标准，采用内外双嵌套 ipad=0x36 / opad=0x5c 防御长度扩展攻击。"
-    url: "https://csrc.nist.gov/pubs/fips/198-1/final"
-    verified: true
-    notes: "平台 ciphers/hmac_sha256.py 通过 RFC 4231 全部测试向量并复现 Bellare CRYPTO 2006 PRF 弱假设证明。"
-
-  - slug: ietf-rfc-2104-hmac
-    standard_id: RFC 2104
-    title: "HMAC: Keyed-Hashing for Message Authentication"
-    organization: IETF
-    year: 1997
-    status: current
-    algorithms: ["HMAC-SHA-256", "HMAC"]
-    scope: "Bellare–Canetti–Krawczyk 奠基性 IETF HMAC 协议规范，定义超过块长密钥哈希归一化规则与截断安全下限。"
-    url: "https://datatracker.ietf.org/doc/html/rfc2104"
-    verified: true
-    notes: "与平台文献 bellare1996hmac / bellare2006hmac-prf 及 hmac_sha256.py 完整联动。"
-
-  - slug: ietf-rfc-4231-hmac-sha2
-    standard_id: RFC 4231
-    title: "Identifiers and Test Vectors for HMAC-SHA-224, HMAC-SHA-256, HMAC-SHA-384, and HMAC-SHA-512"
-    organization: IETF
-    year: 2005
-    status: current
-    algorithms: ["HMAC-SHA-256", "HMAC-SHA-512"]
-    scope: "SHA-2 家族 HMAC 的 OID 标识与 Section 4.2–4.8 官方测试向量（含超过 64 字节长密钥哈希规约测试用例）。"
-    url: "https://datatracker.ietf.org/doc/html/rfc4231"
-    verified: true
-    notes: "平台已逐比特通过 RFC 4231 Test Case 1/2/6 官方测试向量。"
-
-  - slug: nist-sp-800-38c-ccm
-    standard_id: NIST SP 800-38C
-    title: "Recommendation for Block Cipher Modes of Operation: The CCM Mode for Authentication and Confidentiality"
-    organization: NIST
-    year: 2004
-    status: current
-    algorithms: ["AES-CCM", "AES-128-CCM"]
-    scope: "基于 CTR 加密 + CBC-MAC 认证（Encrypt-then-Authenticate-via-MAC-then-Encrypt 变体）的 CCM 认证加密联邦标准。"
-    url: "https://csrc.nist.gov/pubs/sp/800/38/c/upd1/final"
-    verified: true
-    notes: "广泛用于 IEEE 802.11i WPA2、Bluetooth LE 与 TLS 1.3；平台已实现并通过 RFC 3610 全量官方向量。"
-
-  - slug: ietf-rfc-3610-aes-ccm
-    standard_id: RFC 3610
-    title: "Counter with CBC-MAC (CCM)"
-    organization: IETF
-    year: 2003
-    status: current
-    algorithms: ["AES-128-CCM", "AES-128-CCM-8"]
-    scope: "IETF AES-CCM 协议规范与 Section 8 全部 24 组官方测试向量（覆盖 8/10/12/16 字节标签与多长度 AAD）。"
-    url: "https://datatracker.ietf.org/doc/html/rfc3610"
-    verified: true
-    notes: "平台 ciphers/aes_ccm.py 逐比特通过 RFC 3610 Packet Vector #1 与 #4 官方测试向量。"
-
-  - slug: ietf-rfc-5297-aes-siv
-    standard_id: RFC 5297
-    title: "Synthetic Initialization Vector (SIV) Authenticated Encryption Using the Advanced Encryption Standard (AES)"
-    organization: IETF
-    year: 2008
-    status: current
-    algorithms: ["AES-SIV-256", "AES-SIV-384", "AES-SIV-512"]
-    scope: "Rogaway–Shrimpton Nonce 误用免疫确定性认证加密（MRAE）标准 AES-SIV，采用 S2V (AES-CMAC) + CTR 双遍结构。"
-    url: "https://datatracker.ietf.org/doc/html/rfc5297"
-    verified: true
-    notes: "平台 ciphers/aes_siv.py 逐比特通过 RFC 5297 Appendix A.1 与 A.2 确定性/多 AD 官方测试向量。"
-
-  - slug: ietf-rfc-2268-rc2
-    standard_id: RFC 2268
-    title: "A Description of the RC2(r) Encryption Algorithm"
-    organization: IETF
-    year: 1998
-    status: legacy
-    algorithms: ["RC2", "RC2-64", "RC2-128"]
-    scope: "Rivest 设计的 64 位 18 轮（16 Mixing + 2 Mashing）可变有效密钥长度分组密码 RC2 规范与 256 字节 Pi-table。"
-    url: "https://datatracker.ietf.org/doc/html/rfc2268"
-    verified: true
-    notes: "平台 ciphers/rc2.py 通过 RFC 2268 官方向量，sbox_analyzer.py 已纳入 RC2 8-bit PITABLE 审计。"
-
-  - slug: ietf-rfc-1319-md2
-    standard_id: RFC 1319 (Historic RFC 6149)
-    title: "The MD2 Message-Digest Algorithm"
-    organization: IETF
-    year: 1992
-    status: withdrawn
-    algorithms: ["MD2"]
-    scope: "128 位字节级 18 轮 Pi-table 反馈哈希标准 MD2（因原像 2^73 与碰撞 2^63.3 攻破已由 RFC 6149 正式移至历史状态）。"
-    url: "https://datatracker.ietf.org/doc/html/rfc1319"
-    verified: true
-    notes: "平台 ciphers/md2.py 通过 RFC 1319 全部官方向量，sbox_analyzer.py 已纳入 MD2 8-bit Pi S-box 审计。"
-
-  - slug: iso-iec-17825-sca
-    standard_id: ISO/IEC 17825:2024
-    title: "Information Technology — Security Techniques — Testing Methods for the Mitigation of Non-Invasive Attack Classes Against Cryptographic Modules"
-    organization: ISO/IEC
-    year: 2024
-    status: current
-    algorithms: ["AES", "SM4", "DES", "Ascon"]
-    scope: "密码模块非侵入式侧信道攻击（DPA / CPA / 电磁分析 / Welch t-test TVLA）标准化测试方法与泄漏阈值规范。"
-    url: "https://www.iso.org/standard/79660.html"
-    verified: true
-    notes: "与平台 fault_sidechannel.py（实测 AES-128 DFA/CPA/SIFA）及 kocher1999dpa/brier2004cpa 论文复现紧密对应。"
-
-  - slug: nist-pqc-security-categories
-    standard_id: NIST PQC Security Categories (FIPS 203/204/205 Reference)
-    title: "NIST Post-Quantum Cryptography Security Categories 1–5 (Symmetric Grover & Collision MAXDEPTH Baselines)"
-    organization: NIST
-    year: 2024
-    status: current
-    algorithms: ["AES-128", "AES-192", "AES-256", "SHA-256", "SHA3-256", "Saturnin-256"]
-    scope: "定义后量子密码安全等级 1/3/5 对标 AES-128/192/256 密钥搜索、等级 2/4 对标 SHA-256/SHA-384 碰撞，并规定 MAXDEPTH = 2^40/2^64/2^96 电路深度约束。"
-    url: "https://csrc.nist.gov/projects/post-quantum-cryptography"
-    verified: true
-    notes: "平台 quantum_analyzer.py 精确实现全部 13 种对称原语在三种 MAXDEPTH 约束下的 Zalka 并行 Grover T-门与 DW-cost 核算。"
-
-  - slug: nist-lwc-saturnin
-    standard_id: NIST LWC Round 2 / ToSC 2020 (Saturnin)
-    title: "Saturnin: A Suite of Lightweight Symmetric Algorithms for Post-Quantum Security"
-    organization: NIST LWC / IACR ToSC
-    year: 2020
-    status: current
-    algorithms: ["Saturnin-256"]
-    scope: "Canteaut 等设计的 256 位分组 / 256 位密钥后量子轻量级对称套件 Saturnin（4×4×4 超立方状态、GF(2^4) MDS 与双 4-bit S 盒）。"
-    url: "https://tosc.iacr.org/index.php/ToSC/article/view/8696"
-    verified: true
-    notes: "平台已实现可逆 Saturnin-256 分组密码并验证 sigma_0/sigma_1 S 盒、MDS BN=5 与后量子 Category-5 安全边界。"
-
-  - slug: nist-lwc-pyjamask-subterranean
-    standard_id: NIST LWC Round 2 (Pyjamask & Subterranean 2.0)
-    title: "Pyjamask (Masking-Friendly Block Cipher) & Subterranean 2.0 (257-Bit Chi-Permutation Cipher Suite)"
-    organization: NIST LWC / IACR ToSC
-    year: 2020
-    status: current
-    algorithms: ["Pyjamask-128", "Subterranean-2.0-Hash"]
-    scope: "两项具有代表性的 NIST LWC 二轮设计：极低 AND 门抗掩码代价分组密码 Pyjamask-128 与极简 257 位细胞自动机置换 Subterranean 2.0。"
-    url: "https://csrc.nist.gov/Projects/lightweight-cryptography/round-2-candidates"
-    verified: true
-    notes: "平台已完整实现 Pyjamask-128（含 M0..M3 精确逆矩阵）与 Subterranean 2.0 257 位置换并复现其公开分析论文。"
-
-  - slug: ieee-1619-nist-sp-800-38e-xts
-    standard_id: IEEE P1619-2007 / NIST SP 800-38E
-    title: "Standard for Cryptographic Protection of Data on Block-Oriented Storage Devices (XTS-AES)"
-    organization: IEEE / NIST
-    year: 2010
-    status: current
-    algorithms: ["AES-128-XTS", "AES-256-XTS"]
-    scope: "磁盘与块存储设备加密国际标准 XTS-AES（基于 Rogaway XEX 构造与密文窃取 CTS），限定单数据单元上限 2^20 块。"
-    url: "https://csrc.nist.gov/pubs/sp/800/38/e/final"
-    verified: true
-    notes: "平台 ciphers/aes_xts.py 逐比特通过 IEEE 1619 Annex B 测试向量并支持任意长度 CTS 密文窃取。"
-
-  - slug: ietf-rfc-3394-nist-sp-800-38f-kw
-    standard_id: RFC 3394 / NIST SP 800-38F
-    title: "Advanced Encryption Standard (AES) Key Wrap Algorithm (KW / KWP)"
-    organization: IETF / NIST
-    year: 2012
-    status: current
-    algorithms: ["AES-128-KW", "AES-256-KW"]
-    scope: "HSM/KMS 密钥封装标准 AES Key Wrap，采用 6 轮广义 Feistel AES 迭代与 64 位完整性初值 AIV=0xA6A6A6A6A6A6A6A6。"
-    url: "https://datatracker.ietf.org/doc/html/rfc3394"
-    verified: true
-    notes: "平台 ciphers/aes_kw.py 逐比特通过 RFC 3394 Section 4.1 与 4.6 官方测试向量。"
-
-  - slug: ietf-rfc-5869-hkdf
-    standard_id: RFC 5869 / NIST SP 800-56C Rev. 2
-    title: "HMAC-based Extract-and-Expand Key Derivation Function (HKDF)"
-    organization: IETF / NIST
-    year: 2010
-    status: current
-    algorithms: ["HKDF-SHA-256"]
-    scope: "TLS 1.3、Signal、WireGuard 核心两阶段对称密钥派生标准 HKDF（Extract 提取 + Expand 上下文绑定扩展）。"
-    url: "https://datatracker.ietf.org/doc/html/rfc5869"
-    verified: true
-    notes: "平台 ciphers/hkdf_sha256.py 逐比特通过 RFC 5869 Appendix A.1 与 A.3 官方测试向量。"
-
-  - slug: nist-sp-800-185-cshake-kmac
-    standard_id: NIST SP 800-185
-    title: "SHA-3 Derived Functions: cSHAKE, KMAC, TupleHash, and ParallelHash"
-    organization: NIST
-    year: 2016
-    status: current
-    algorithms: ["cSHAKE128", "cSHAKE256", "KMAC128", "KMAC256"]
-    scope: "基于 24 轮 Keccak-f[1600] 的可定制 XOF（cSHAKE）与单遍抗长度扩展海绵 MAC（KMAC）联邦标准。"
-    url: "https://csrc.nist.gov/pubs/sp/800/185/final"
-    verified: true
-    notes: "平台已纯 Python 实现 cSHAKE128/256 与 KMAC128/256 并通过 NIST CSRC 官方样例核验。"
-
-  - slug: iso-iec-19772-ocb2-withdrawn
-    standard_id: ISO/IEC 19772:2009 (OCB2 Withdrawn)
-    title: "Information Technology — Authenticated Encryption Mechanisms (OCB2 — Broken at CRYPTO 2019)"
-    organization: ISO/IEC
-    year: 2009
-    status: withdrawn
-    algorithms: ["AES-128-OCB2"]
-    scope: "曾标准化的 OCB2 单遍认证加密模式，因 Inoue 等（CRYPTO 2019 最佳论文）1 次查询通用伪造与明文恢复而被 ISO 撤销。"
-    url: "https://www.iso.org/standard/46345.html"
-    verified: true
-    notes: "平台 ciphers/aes_ocb2.py 同时提供可运行 OCB2 与 CRYPTO 2019 1 次查询伪造实战函数，与 OCB3 形成教学对照。"
-
-  - slug: iso-iec-18033-4-snow2
-    standard_id: ISO/IEC 18033-4:2005 (SNOW 2.0)
-    title: "Information Technology — Stream Ciphers (SNOW 2.0)"
-    organization: ISO/IEC
-    year: 2005
-    status: current
-    algorithms: ["SNOW-2.0-128", "SNOW-2.0-256"]
-    scope: "ISO/IEC 18033-4 国际标准字级流密码 SNOW 2.0（GF(2^32) 16 级 LFSR + AES S 盒双寄存器 FSM），系 SNOW 3G 与 SNOW-V 前驱。"
-    url: "https://www.iso.org/standard/37973.html"
-    verified: true
-    notes: "平台 ciphers/snow_2.py 实现完整 128/256-bit SNOW 2.0 并记录 Nyberg–Wallén 2^174 线性区分界。"
-
-  - slug: estream-grain-v1
-    standard_id: eSTREAM Profile 2 Winner (Grain v1)
-    title: "Grain v1: Hardware Stream Cipher (80-Bit Key, eSTREAM Final Portfolio)"
-    organization: ECRYPT eSTREAM
-    year: 2008
-    status: legacy
-    algorithms: ["Grain-v1"]
-    scope: "eSTREAM 硬件最终组合优胜流密码 Grain v1（80 位 LFSR + 80 位 NFSR + 160 拍初始化），奠定 Grain-128 与 Grain-128AEAD 家族架构。"
-    url: "https://www.ecrypt.eu.org/stream/e2-grain.html"
-    verified: true
-    notes: "平台 ciphers/grain_v1.py 逐比特通过全部 eSTREAM Grain v1 官方测试向量。"
-
-  - slug: nessie-anubis
-    standard_id: NESSIE Finalist (Anubis)
-    title: "The Anubis 128-Bit Full-Involutive SPN Block Cipher"
-    organization: NESSIE
-    year: 2000
-    status: legacy
-    algorithms: ["Anubis-128"]
-    scope: "Barreto 与 Rijmen 设计的 NESSIE 决赛 128 位全对合分组密码（对合 8-bit P/Q S 盒 + 对合 4×4 Hadamard MDS had(1,2,4,6)）。"
-    url: "https://www.cosic.esat.kuleuven.be/nessie/"
-    verified: true
-    notes: "平台已验证 Anubis 8-bit 对合 S 盒、4×4 MDS 分支数 5、4 轮宽轨迹下界 25 及 3 轮 Square 全平衡区分器。"
-
-  - slug: nist-lwc-spook-clyde128
-    standard_id: NIST LWC Round 2 / ToSC 2020 (Spook / Clyde-128)
-    title: "Spook v2: Leakage-Resistant AEAD & Clyde-128 Bitsliced Tweakable Block Cipher"
-    organization: NIST LWC / IACR ToSC
-    year: 2020
-    status: current
-    algorithms: ["Clyde-128"]
-    scope: "面向高阶布尔掩码抗侧信道防护的 NIST LWC 二轮方案 Spook v2 及其 128 位 6 步 LS-设计可调分组密码 Clyde-128。"
-    url: "https://tosc.iacr.org/index.php/ToSC/article/view/8623"
-    verified: true
-    notes: "平台 ciphers/spook.py 完整实现 Clyde-128 4-AND S 盒、64-bit L-box 及其精确逆变换。"
-
-  - slug: tches-2021-speedy
-    standard_id: TCHES 2021 (SPEEDY)
-    title: "The SPEEDY Family of Ultra-Low-Latency 192-Bit Block Ciphers"
-    organization: IACR TCHES
-    year: 2021
-    status: current
-    algorithms: ["SPEEDY-6-192", "SPEEDY-7-192"]
-    scope: "从 CMOS 门级延迟协同设计的 192 位超低延迟分组密码家族 SPEEDY（6-bit 2 级 NAND 树 S 盒 + 重量 7 循环 MixColumns）。"
-    url: "https://tches.iacr.org/index.php/TCHES/article/view/9069"
-    verified: true
-    notes: "平台 ciphers/speedy.py 完整实现 SPEEDY-6-192 双向加解密并记录 EUROCRYPT 2023 5.5/6 轮前沿。"
-
-  - slug: iso-19772-eax
-    standard_id: ISO/IEC 19772 (EAX)
-    title: "Authenticated Encryption Mode EAX (CTR + Domain-Separated OMAC)"
-    organization: ISO/IEC
-    year: 2009
-    status: current
-    algorithms: ["AES-128-EAX", "AES-256-EAX"]
-    scope: "Bellare-Rogaway-Wagner 两遍在线可证明安全 AEAD 模式 EAX 国际标准规范。"
-    url: "https://doi.org/10.1007/978-3-540-25937-4_25"
-    verified: true
-    notes: "平台 ciphers/aes_eax.py 与 PyCryptodome AES.MODE_EAX 逐比特一致核验通过。"
-
-  - slug: rfc-5649-aes-kwp
-    standard_id: IETF RFC 5649 / NIST SP 800-38F (AES-KWP)
-    title: "Advanced Encryption Standard (AES) Key Wrap with Padding Algorithm"
-    organization: IETF / NIST
-    year: 2009
-    status: current
-    algorithms: ["AES-128-KWP", "AES-192-KWP", "AES-256-KWP"]
-    scope: "支持任意长度密钥材料与 64-bit AIV (0xA65959A6 || MLI) 完整性校验的带填充 AES 密钥封装国际标准。"
-    url: "https://datatracker.ietf.org/doc/html/rfc5649"
-    verified: true
-    notes: "平台 ciphers/aes_kwp.py 逐比特通过 RFC 5649 §6 全部官方测试向量。"
-
-  - slug: rfc-4543-aes-gmac
-    standard_id: IETF RFC 4543 / NIST SP 800-38D (AES-GMAC)
-    title: "The Use of Galois Message Authentication Code (GMAC) in IPsec ESP and AH"
-    organization: IETF / NIST
-    year: 2006
-    status: current
-    algorithms: ["AES-128-GMAC", "AES-256-GMAC"]
-    scope: "面向 IPsec ESP 与 MACsec 的高速 GF(2^128) 泛哈希认证码 AES-GMAC 标准规范。"
-    url: "https://datatracker.ietf.org/doc/html/rfc4543"
-    verified: true
-    notes: "平台 ciphers/aes_gmac.py 与 PyCryptodome AES-GCM AAD 模式逐比特交叉校验通过。"
-
-  - slug: rfc-2202-hmac-sha1
-    standard_id: IETF RFC 2104 / RFC 2202 (HMAC-SHA-1)
-    title: "Test Cases for HMAC-MD5 and HMAC-SHA-1"
-    organization: IETF
-    year: 1997
-    status: current
-    algorithms: ["HMAC-SHA-1"]
-    scope: "HOTP/TOTP/TLS/PBKDF2 经典密钥哈希消息认证码 HMAC-SHA-1 规范与官方向量集。"
-    url: "https://datatracker.ietf.org/doc/html/rfc2202"
-    verified: true
-    notes: "平台 ciphers/hmac_sha1.py 逐比特通过 RFC 2202 TC1 与 TC2 官方向量。"
-
-  - slug: rfc-8018-pbkdf2
-    standard_id: IETF RFC 8018 / NIST SP 800-132 (PBKDF2)
-    title: "PKCS #5: Password-Based Cryptography Specification Version 2.1 (PBKDF2)"
-    organization: IETF / NIST
-    year: 2017
-    status: current
-    algorithms: ["PBKDF2-HMAC-SHA-256"]
-    scope: "口令加盐迭代密钥派生标准 PBKDF2（支持 HMAC-SHA-256/512）与安全参数建议。"
-    url: "https://datatracker.ietf.org/doc/html/rfc8018"
-    verified: true
-    notes: "平台 ciphers/pbkdf2_sha256.py 与 Python hashlib.pbkdf2_hmac 逐比特一致。"
-
-  - slug: fips-202-shake
-    standard_id: NIST FIPS PUB 202 (SHAKE128 / SHAKE256)
-    title: "SHA-3 Standard: Extendable-Output Functions SHAKE128 and SHAKE256"
-    organization: NIST
-    year: 2015
-    status: current
-    algorithms: ["SHAKE128", "SHAKE256"]
-    scope: "基于 24 轮 Keccak-f[1600]（域后缀 1111）的可扩展输出函数国家标准，支撑 FIPS 203/204/205 后量子密码。"
-    url: "https://doi.org/10.6028/NIST.FIPS.202"
-    verified: true
-    notes: "平台 ciphers/shake256.py 基于纯 Python Keccak 海绵实现并与 hashlib 逐比特一致。"
-
-  - slug: nist-sp-800-185-tuple-parallel
-    standard_id: NIST SP 800-185 §5–§6 (TupleHash & ParallelHash)
-    title: "SHA-3 Derived Functions: TupleHash128/256 and ParallelHash128/256"
-    organization: NIST
-    year: 2016
-    status: current
-    algorithms: ["TupleHash128", "TupleHash256", "ParallelHash128", "ParallelHash256"]
-    scope: "防多字段拼接歧义的 TupleHash 与支持树形 SIMD 并行的 ParallelHash 官方规范。"
-    url: "https://doi.org/10.6028/NIST.SP.800-185"
-    verified: true
-    notes: "平台完整覆盖 SP 800-185 全部四件套（cSHAKE/KMAC/TupleHash/ParallelHash）并通过 PyCryptodome 校验。"
-
-  - slug: rfc-6367-camellia-gcm
-    standard_id: IETF RFC 6367 (TLS Camellia-GCM)
-    title: "Addition of the Camellia Cipher Suites to Transport Layer Security (TLS)"
-    organization: IETF
-    year: 2011
-    status: current
-    algorithms: ["Camellia-128-GCM", "Camellia-256-GCM"]
-    scope: "将 ISO 18033-3 Camellia 与 NIST SP 800-38D GCM 结合的 TLS 认证加密套件规范。"
-    url: "https://datatracker.ietf.org/doc/html/rfc6367"
-    verified: true
-    notes: "平台 ciphers/camellia_gcm.py 实现完整 Camellia-128-GCM 认证加解密。"
-
-  - slug: rfc-6209-aria-gcm
-    standard_id: IETF RFC 6209 (TLS ARIA-GCM)
-    title: "Addition of the ARIA Cipher Suites to Transport Layer Security (TLS)"
-    organization: IETF
-    year: 2011
-    status: current
-    algorithms: ["ARIA-128-GCM", "ARIA-256-GCM"]
-    scope: "将韩国国家标准 ARIA 与 NIST SP 800-38D GCM 结合的 TLS 认证加密套件规范。"
-    url: "https://datatracker.ietf.org/doc/html/rfc6209"
-    verified: true
-    notes: "平台 ciphers/aria_gcm.py 实现完整 ARIA-128-GCM 认证加解密。"
-
-  - slug: nist-sp-800-232-ascon-xof
-    standard_id: NIST SP 800-232 (2025 Final — Ascon-XOF128 / Ascon-Hash256)
-    title: "Ascon-Based Lightweight Cryptography Standards for Constrained Devices"
-    organization: NIST
-    year: 2025
-    status: current
-    algorithms: ["Ascon-AEAD128", "Ascon-Hash256", "Ascon-XOF128", "Ascon-CXOF128"]
-    scope: "NIST 2025 正式发布的轻量级密码联邦标准，规定小端序 Ascon-XOF128 与 Ascon-Hash256。"
-    url: "https://doi.org/10.6028/NIST.SP.800-232"
-    verified: true
-    notes: "平台 ciphers/ascon_xof.py 逐比特匹配 SP 800-232 附录 B 全部 5 个 64-bit 预计算初态字。"
-
-  - slug: rfc-8998-sm4-ccm-hmac-sm3
-    standard_id: IETF RFC 8998 (TLS_SM4_CCM_SM3 & HMAC-SM3)
-    title: "ShangMi (SM) Cipher Suites for Transport Layer Security (TLS) 1.3"
-    organization: IETF
-    year: 2021
-    status: current
-    algorithms: ["SM4-128-CCM", "SM4-GCM", "HMAC-SM3", "SM3-256"]
-    scope: "将中国商用密码 SM4-CCM、SM4-GCM 与 HMAC-SM3/HKDF-SM3 纳入国际 TLS 1.3 标准密码套件。"
-    url: "https://datatracker.ietf.org/doc/html/rfc8998"
-    verified: true
-    notes: "平台已实现 SM4-GCM、SM4-CCM 与纯 Python HMAC-SM3，并通过 OpenSSL 及 AESCCM 交叉校验。"
-
-  - slug: gbt-15852-1-sm4-cmac
-    standard_id: GB/T 15852.1-2020 / ISO 9797-1 (SM4-CMAC)
-    title: "Information Security Technology — Message Authentication Codes — Part 1: Mechanisms Using a Block Cipher (SM4-CMAC)"
-    organization: SAC / ISO
-    year: 2020
-    status: current
-    algorithms: ["SM4-128-CMAC", "AES-128-CMAC"]
-    scope: "规定基于 SM4-128 分组密码的 OMAC1 / CMAC 消息认证码生成、子密钥派生与校验规范。"
-    url: "https://csrc.nist.gov/pubs/sp/800/38/b/upd1/final"
-    verified: true
-    notes: "平台 ciphers/sm4_cmac.py 复用 RFC 4493 验证过的 OMAC1 核心实现 SM4-128-CMAC。"
-
-  - slug: gbt-17964-sm4-xts
-    standard_id: GB/T 17964-2021 (SM4-XTS Storage Mode)
-    title: "Information Security Technology — Modes of Operation for a Block Cipher (XTS Mode for SM4)"
-    organization: SAC
-    year: 2021
-    status: current
-    algorithms: ["SM4-128-XTS"]
-    scope: "中国国家分组密码工作模式标准，定义面向磁盘与数据库存储的双密钥 SM4-XTS 调柄加密与密文窃取（CTS）。"
-    url: "https://openstd.samr.gov.cn/"
-    verified: true
-    notes: "平台 ciphers/sm4_xts.py 支持整块与任意长度 CTS 密文窃取双向加解密校验。"
-
-  - slug: fips-202-198-hmac-sha3
-    standard_id: NIST FIPS 202 + FIPS 198-1 (HMAC-SHA3)
-    title: "Keyed-Hash Message Authentication Code (HMAC) Instantiated with SHA-3 Sponge Functions"
-    organization: NIST
-    year: 2015
-    status: current
-    algorithms: ["HMAC-SHA3-256", "HMAC-SHA3-512"]
-    scope: "规定以海绵速率（136B / 72B）作为分组长度的 HMAC-SHA3-256 与 HMAC-SHA3-512 接口标准。"
-    url: "https://csrc.nist.gov/pubs/fips/202/final"
-    verified: true
-    notes: "平台 ciphers/hmac_sha3.py 与 Python stdlib hmac(..., sha3_256/512) 逐比特一致。"
-
-  - slug: rfc-9180-hpke-hkdf-sha512
-    standard_id: IETF RFC 9180 (HPKE — HKDF-SHA-512)
-    title: "Hybrid Public Key Encryption (HPKE) — HKDF-SHA-512 Key Derivation Function"
-    organization: IETF / IRTF CFRG
-    year: 2022
-    status: current
-    algorithms: ["HKDF-SHA-512", "HKDF-SHA-256"]
-    scope: "将 HKDF-SHA-512 定义为 HPKE 最高安全等级（KDF ID 0x0003）密钥派生核心，提供 256-bit 后量子强度。"
-    url: "https://datatracker.ietf.org/doc/html/rfc9180"
-    verified: true
-    notes: "平台 ciphers/hkdf_sha512.py 完整实现 Extract & Expand 并通过多测试向量校验。"
-
-  - slug: bip39-rfc8018-pbkdf2-sha512
-    standard_id: BIP-39 / RFC 8018 (PBKDF2-HMAC-SHA-512)
-    title: "Mnemonic Code for Generating Deterministic Keys & PKCS #5 PBKDF2-HMAC-SHA-512"
-    organization: Bitcoin BIP / IETF
-    year: 2013
-    status: current
-    algorithms: ["PBKDF2-SHA512-c1", "PBKDF2-SHA512-c2"]
-    scope: "规范基于 64 位原生 HMAC-SHA-512 的高强度口令/助记词密钥拉伸机制（BIP-39 迭代 2048 次派生 512-bit 种子）。"
-    url: "https://github.com/bitcoin/bips/blob/master/bip-0039.mediawiki"
-    verified: true
-    notes: "平台 ciphers/pbkdf2_sha512.py 与 hashlib.pbkdf2_hmac('sha512', ...) 逐比特一致。"
-
-  - slug: iso-9797-1-camellia-cmac
-    standard_id: ISO/IEC 9797-1 / RFC 3713 (Camellia-CMAC)
-    title: "MAC Algorithm 5 (CMAC/OMAC1) Instantiated with ISO 18033-3 Camellia"
-    organization: ISO/IEC / CRYPTREC
-    year: 2011
-    status: current
-    algorithms: ["Camellia-128-CMAC"]
-    scope: "基于日本 CRYPTREC 与 ISO 18033-3 国际标准 Camellia 分组密码的 CMAC 消息认证规范。"
-    url: "https://datatracker.ietf.org/doc/html/rfc3713"
-    verified: true
-    notes: "平台 ciphers/camellia_cmac.py 复用 RFC 4493 验证过的 OMAC1 引擎实现 Camellia-128-CMAC。"
-
-  - slug: ksx-1213-aria-cmac
-    standard_id: KS X 1213 / RFC 5794 (ARIA-CMAC)
-    title: "ARIA Involutive SPN Block Cipher in CMAC / OMAC1 Message Authentication Mode"
-    organization: KISA / IETF
-    year: 2010
-    status: current
-    algorithms: ["ARIA-128-CMAC"]
-    scope: "基于韩国国家标准 ARIA-128/192/256 分组密码的 CMAC 消息认证标准。"
-    url: "https://datatracker.ietf.org/doc/html/rfc5794"
-    verified: true
-    notes: "平台 ciphers/aria_cmac.py 完整实现 ARIA-128-CMAC 并通过双测试向量校验。"
-
-  - slug: estream-profile1-salsa20-12
-    standard_id: ECRYPT eSTREAM Portfolio Profile 1 (Salsa20/12)
-    title: "The eSTREAM Portfolio — Software Profile Final Winner Salsa20/12"
-    organization: ECRYPT
-    year: 2008
-    status: current
-    algorithms: ["Salsa20/12", "Salsa20/12-128"]
-    scope: "欧盟 ECRYPT eSTREAM 竞赛最终入选软件组推荐流密码 Salsa20/12（12 轮 ARX 架构）。"
-    url: "https://cr.yp.to/snuffle.html"
-    verified: true
-    notes: "平台 ciphers/salsa20_12.py 核心在 20 轮下与 PyCryptodome Salsa20 逐比特一致。"
-
-  - slug: rfc-9058-gost-mgm
-    standard_id: IETF RFC 9058 / GOST R 34.13-2018 (Kuznyechik-MGM)
-    title: "Multilinear Galois Mode (MGM) Authenticated Encryption for GOST Block Ciphers"
-    organization: IETF / Rosstandart
-    year: 2021
-    status: current
-    algorithms: ["Kuznyechik-MGM-128"]
-    scope: "俄罗斯国家标准与 IETF 认证加密模式 MGM，采用逐块动态加密认证子密钥消除 GCM 静态子密钥多项式根脆弱性。"
-    url: "https://datatracker.ietf.org/doc/html/rfc9058"
-    verified: true
-    notes: "平台 ciphers/kuznyechik_mgm.py 完整实现非反射 GF(2^128) 多线性认证与双向防篡改校验。"
-
-  - slug: 3gpp-sa3-zuc-256
-    standard_id: 3GPP SA3 / CACR ZUC-256 (5G 256-Bit Security)
-    title: "The ZUC-256 Stream Cipher Specification for 5G Beyond-2020 Networks"
-    organization: 3GPP / CACR
-    year: 2018
-    status: current
-    algorithms: ["ZUC-256", "ZUC-128"]
-    scope: "5G/6G 后量子 256-bit 移动通信机密性与完整性保护候选标准 ZUC-256（256-bit 密钥 + 184-bit IV）。"
-    url: "http://www.is.cas.cn/ztzl2016/zouchongzhi/201801/W020180126529970733243.pdf"
-    verified: true
-    notes: "平台 ciphers/zuc_256.py 完整实现 D256 7-bit 域常量加载与 32 拍初始化。"
-
-  - slug: rfc-9058-magma-mgm-64
-    standard_id: IETF RFC 9058 §4 / GOST R 34.13-2018 (Magma-MGM)
-    title: "Multilinear Galois Mode (MGM) 64-Bit Block Instantiation over Magma"
-    organization: IETF / Rosstandart
-    year: 2021
-    status: current
-    algorithms: ["Magma-MGM-64", "Magma-64/256"]
-    scope: "RFC 9058 64-bit 分组多线性伽罗瓦模式规范，采用非反射 GF(2^64)/(x^64+x^4+x^3+x+1) 动态子密钥认证。"
-    url: "https://datatracker.ietf.org/doc/html/rfc9058"
-    verified: true
-    notes: "平台 ciphers/magma_mgm.py 与 kuznyechik_mgm.py 共同完整覆盖 RFC 9058 全部 64/128-bit 双版本。"
-
-  - slug: ccs-2001-ocb1-spec
-    standard_id: ACM CCS 2001 (OCB1 Offset Codebook Mode)
-    title: "OCB: A Block-Cipher Mode of Operation for Efficient Authenticated Encryption (Version 1)"
-    organization: ACM CCS / UC Davis
-    year: 2001
-    status: legacy
-    algorithms: ["AES-128-OCB1"]
-    scope: "第一代单遍格雷码偏移码本认证加密模式 OCB1 规范，与 OCB2 (ISO 19772) 与 OCB3 (RFC 7253) 构成完整三代演进史。"
-    url: "https://doi.org/10.1145/501983.502011"
-    verified: true
-    notes: "平台 ciphers/aes_ocb1.py 完整实现全长度加解密与防篡改校验，对照揭示 OCB2 漏洞成因。"
-
-  - slug: iso-9797-1-cbc-ecbc-mac
-    standard_id: ISO/IEC 9797-1 Algorithms 1 & 2 (CBC-MAC / ECBC-MAC)
-    title: "Information Security — Message Authentication Codes — Part 1: CBC-MAC and Encrypted CBC-MAC (EMAC)"
-    organization: ISO/IEC
-    year: 2011
-    status: current
-    algorithms: ["AES-128-ECBC-MAC"]
-    scope: "国际基础消息认证码标准，严格区分定长裸 CBC-MAC 与双密钥变长安全加密末块 ECBC-MAC (EMAC)。"
-    url: "https://www.iso.org/standard/50375.html"
-    verified: true
-    notes: "平台 ciphers/aes_cbc_mac.py 同时实证原始 CBC-MAC 2 次查询拼接伪造与 ECBC-MAC 完全防御。"
-
-  - slug: rfc-7693-blake2bp
-    standard_id: IETF RFC 7693 / BLAKE2 Spec (BLAKE2bp 4-Way Parallel)
-    title: "BLAKE2bp 4-Way Parallel SIMD Tree Cryptographic Hash Specification"
-    organization: IETF / BLAKE2 Team
-    year: 2015
-    status: current
-    algorithms: ["BLAKE2bp-512"]
-    scope: "64 位多核与 AVX2/AVX-512 高速 4 路并行树哈希标准 BLAKE2bp（fanout=4, depth=2, inner=64）。"
-    url: "https://datatracker.ietf.org/doc/html/rfc7693"
-    verified: true
-    notes: "平台 ciphers/blake2bp.py 依托原生 hashlib.blake2b 树参数完整实现 4 路条带并行归并。"
-
-  - slug: rfc-7693-blake2sp
-    standard_id: IETF RFC 7693 / BLAKE2 Spec (BLAKE2sp 8-Way Parallel)
-    title: "BLAKE2sp 8-Way Parallel SIMD Tree Cryptographic Hash Specification"
-    organization: IETF / BLAKE2 Team
-    year: 2015
-    status: current
-    algorithms: ["BLAKE2sp-256"]
-    scope: "32 位与 8-lane SIMD 平台高速 8 路并行树哈希标准 BLAKE2sp（fanout=8, depth=2, inner=32）。"
-    url: "https://datatracker.ietf.org/doc/html/rfc7693"
-    verified: true
-    notes: "平台 ciphers/blake2sp.py 依托原生 hashlib.blake2s 树参数完整实现 8 路条带并行归并。"
-
-  - slug: nist-lwc-finalist-xoodyak-aead
-    standard_id: NIST LWC Finalist (Xoodyak Keyed Cyclist AEAD)
-    title: "Xoodyak: A Lightweight Cryptographic Scheme — Keyed Cyclist AEAD Mode"
-    organization: NIST LWC / IACR ToSC
-    year: 2020
-    status: current
-    algorithms: ["Xoodyak-AEAD-128", "Xoodyak-Hash"]
-    scope: "NIST 轻量级密码决赛入围方案 Xoodyak 完整密钥认证加密规范（R_kin=44B, R_kout=24B, 128-bit Tag）。"
-    url: "https://tosc.iacr.org/index.php/ToSC/article/view/8554"
-    verified: true
-    notes: "平台 ciphers/xoodyak_aead.py 与 xoodyak.py 共同完整覆盖 Cyclist 密钥与无密钥全双工模式。"
-
-  - slug: lightsec-2015-roadrunner
-    standard_id: LightSec 2015 (RoadRunneR Bitsliced Feistel Cipher)
-    title: "RoadRunneR: A Small and Fast Bitslice Block Cipher for 8-Bit Microcontrollers"
-    organization: LightSec / LNCS 9542
-    year: 2015
-    status: current
-    algorithms: ["RoadRunneR-64/80", "RoadRunneR-64/128"]
-    scope: "面向 8 位 AVR/ATtiny 微控制器的比特切片轻量级 Feistel 分组密码参考规范。"
-    url: "https://doi.org/10.1007/978-3-319-29078-2_5"
-    verified: true
-    notes: "平台 ciphers/roadrunner.py 完整实现 64/80 与 64/128 双向加解密并将 S 盒纳入 56-S-box 连通表审计。"
-
-  - slug: africacrypt-2015-lilliput
-    standard_id: AfricaCrypt 2015 / NIST LWC (Lilliput EGFN & Lilliput-AE)
-    title: "Lilliput: 64-Bit Extended Generalized Feistel Network Block Cipher Specification"
-    organization: AfricaCrypt / NIST LWC
-    year: 2015
-    status: current
-    algorithms: ["Lilliput-64/80"]
-    scope: "30 轮 16 半字节扩展广义 Feistel 轻量级密码规范（含理论最优 BCT=6 / FBCT=4 / DLCT=4 4-bit S 盒）。"
-    url: "https://doi.org/10.1007/978-3-319-20550-2_3"
-    verified: true
-    notes: "平台 ciphers/lilliput.py 实现自对合 EGFN 加解密并在连通表审计中验证其 4-bit 最优 β=6 特性。"
-
-  - slug: stark-miden-rescue-xlix
-    standard_id: ePrint 2020/1143 & 2022/1577 (Rescue-XLIX Goldilocks ZK-STARK)
-    title: "Rescue-XLIX: Arithmetization-Oriented Sponge Hash for ZK-STARK Virtual Machines"
-    organization: IACR ePrint / Polygon Miden
-    year: 2022
-    status: current
-    algorithms: ["Rescue-XLIX-Goldilocks-7"]
-    scope: "ZK-STARK / AIR 零知识虚拟机主流素域算术哈希 Rescue-XLIX（64-bit Goldilocks 素域 7 轮交替幂盒）。"
-    url: "https://eprint.iacr.org/2022/1577"
-    verified: true
-    notes: "平台 ciphers/rescue_xlix.py 完整实现双向可逆置换与 SHAKE256 域分离海绵。"
+- slug: fips-197
+  standard_id: FIPS 197
+  title: Advanced Encryption Standard (AES)
+  organization: NIST
+  year: 2001
+  status: current
+  algorithms:
+  - AES
+  - Rijndael
+  scope: AES-128/192/256 的分组格式、轮函数、密钥编排、测试向量。
+  url: https://csrc.nist.gov/pubs/fips/197/final
+  verified: true
+  notes: AES 的权威标准；最新更新版为 FIPS 197-upd1。
+- slug: fips-180-4
+  standard_id: FIPS 180-4
+  title: Secure Hash Standard (SHS)
+  organization: NIST
+  year: 2015
+  status: current
+  algorithms:
+  - SHA-1
+  - SHA-224
+  - SHA-256
+  - SHA-384
+  - SHA-512
+  - SHA-512/224
+  - SHA-512/256
+  scope: SHA-1 与 SHA-2 家族的消息填充、压缩函数、初始值、测试向量。
+  url: https://csrc.nist.gov/pubs/fips/180-4/final
+  verified: true
+  notes: SHA-1 已不推荐用于抗碰撞场景；SHA-2 仍广泛部署。
+- slug: fips-202
+  standard_id: FIPS 202
+  title: 'SHA-3 Standard: Permutation-Based Hash and Extendable-Output Functions'
+  organization: NIST
+  year: 2015
+  status: current
+  algorithms:
+  - SHA3-224
+  - SHA3-256
+  - SHA3-384
+  - SHA3-512
+  - SHAKE128
+  - SHAKE256
+  scope: Keccak-f[1600] 置换、海绵结构、SHA-3 与 SHAKE 的输出规则。
+  url: https://csrc.nist.gov/pubs/fips/202/final
+  verified: true
+  notes: 与 Keccak 竞赛版本在 padding/domain separation 上有差异。
+- slug: nist-sp-800-232
+  standard_id: NIST SP 800-232
+  title: Ascon-Based Lightweight Cryptography Standards for Constrained Devices
+  organization: NIST
+  year: 2025
+  status: current
+  algorithms:
+  - Ascon-AEAD128
+  - Ascon-Hash256
+  - Ascon-XOF128
+  - Ascon-CXOF128
+  scope: Ascon 系列 AEAD/Hash/XOF 的参数、初始化/终结轮数、测试向量。
+  url: https://csrc.nist.gov/pubs/sp/800/232/final
+  verified: true
+  notes: NIST 轻量级密码标准化结果；Ascon-128/128a 是 CAESAR 版本。
+- slug: fips-46-3
+  standard_id: FIPS 46-3
+  title: Data Encryption Standard (DES)
+  organization: NIST
+  year: 1999
+  status: withdrawn
+  algorithms:
+  - DES
+  - 3DES
+  scope: 64 比特分组、56 比特有效密钥的 DES 与三重 DES。
+  url: https://csrc.nist.gov/pubs/fips/46-3/final
+  verified: true
+  notes: 2005 年撤销；仅用于历史/教学基线。
+- slug: nist-sp-800-38a
+  standard_id: NIST SP 800-38A
+  title: Recommendation for Block Cipher Modes of Operation
+  organization: NIST
+  year: 2001
+  status: current
+  algorithms:
+  - AES
+  - DES
+  - 3DES
+  scope: ECB/CBC/CFB/OFB/CTR 等分组密码工作模式。
+  url: https://csrc.nist.gov/pubs/sp/800/38/a/final
+  verified: true
+  notes: 攻击实验若涉及工作模式，需引用对应模式标准。
+- slug: nist-sp-800-38d
+  standard_id: NIST SP 800-38D
+  title: 'Recommendation for Block Cipher Modes of Operation: Galois/Counter Mode (GCM) and GMAC'
+  organization: NIST
+  year: 2007
+  status: current
+  algorithms:
+  - AES-GCM
+  - GMAC
+  scope: GCM/GMAC 的认证加密与认证模式。
+  url: https://csrc.nist.gov/pubs/sp/800/38/d/final
+  verified: true
+  notes: AES-GCM 是 TLS/SSH 等协议的核心模式。
+- slug: gb-t-32907-2016
+  standard_id: GB/T 32907-2016
+  title: 信息安全技术 SM4 分组密码算法
+  organization: SAC/TC260
+  year: 2016
+  status: current
+  algorithms:
+  - SM4
+  scope: SM4 的 128 比特分组、128 比特密钥、32 轮轮函数、密钥扩展与测试向量。
+  url: https://openstd.samr.gov.cn/bzgk/std/newGbInfo?hcno=7803DE42D3BC5E80B0C3E5D8E873D56A
+  verified: true
+  notes: 国家标准全文公开系统；平台 SM4 实现已按官方向量验证。
+- slug: gb-t-32905-2016
+  standard_id: GB/T 32905-2016
+  title: 信息安全技术 SM3 密码杂凑算法
+  organization: SAC/TC260
+  year: 2016
+  status: current
+  algorithms:
+  - SM3
+  scope: SM3 的 256 比特摘要、512 比特消息块、64 步压缩函数与测试向量。
+  url: https://openstd.samr.gov.cn/bzgk/std/newGbInfo?hcno=45B1A67F20F3BF339211C391E9278F5E
+  verified: true
+  notes: 国家标准全文公开系统。
+- slug: gb-t-33133-2016
+  standard_id: GB/T 33133.1-2016
+  title: 信息安全技术 祖冲之序列密码算法 第1部分：算法描述
+  organization: SAC/TC260
+  year: 2016
+  status: current
+  algorithms:
+  - ZUC-128
+  - ZUC-256
+  - 128-EEA3
+  - 128-EIA3
+  scope: ZUC 的 16 级 LFSR、非线性函数 F、初始化与密钥流生成（第1部分）。
+  url: https://openstd.samr.gov.cn/bzgk/std/std_list?p.p1=0&p.p2=GB%2FT%2033133.1-2016&p.p90=circulation_date&p.p91=desc
+  verified: true
+  notes: 3GPP LTE/5G 空口算法 128-EEA3/128-EIA3 的基础；另有第2/3部分（基于 ZUC 的机密性/完整性算法）。
+- slug: gb-t-17964-2021
+  standard_id: GB/T 17964-2021
+  title: 信息安全技术 分组密码算法的工作模式
+  organization: SAC/TC260
+  year: 2021
+  status: current
+  algorithms:
+  - SM4
+  - AES
+  - DES
+  scope: 分组密码工作模式（ECB/CBC/CFB/OFB/CTR/BC/OFBNLF 等）的国标版本。
+  url: https://openstd.samr.gov.cn/bzgk/std/newGbInfo?hcno=4F89D833626340B1F71068D25EAC737D
+  verified: true
+  notes: GB/T 17964-2021 代替 GB/T 17964-2008；此前误记为 GB/T 38635（SM9 系列），已纠正。
+- slug: 3gpp-ts-35-221
+  standard_id: 3GPP TS 35.221
+  title: Specification of the 3GPP Confidentiality and Integrity Algorithms 128-EEA3 & 128-EIA3
+  organization: 3GPP
+  year: 2011
+  status: current
+  algorithms:
+  - ZUC-128
+  - 128-EEA3
+  - 128-EIA3
+  scope: ZUC 在 LTE/5G 中的机密性与完整性算法规范。
+  url: https://www.3gpp.org/DynaReport/35221.htm
+  verified: true
+  notes: 与 GB/T 33133-2016 配套使用。
+- slug: iso-iec-18033-3
+  standard_id: ISO/IEC 18033-3:2010
+  title: 'Information technology — Security techniques — Encryption algorithms — Part 3: Block ciphers'
+  organization: ISO/IEC
+  year: 2010
+  status: current
+  algorithms:
+  - Camellia
+  - HIGHT
+  - SM4
+  - SEED
+  - TDEA
+  - MISTY1
+  scope: 64/128 比特分组密码的规范与参数。
+  url: https://www.iso.org/standard/54531.html
+  verified: true
+  notes: 具体算法清单以标准目录/最新修订为准；SM4 通过后续修订纳入。
+- slug: iso-iec-29192-2
+  standard_id: ISO/IEC 29192-2:2019
+  title: 'Information technology — Lightweight cryptography — Part 2: Block ciphers'
+  organization: ISO/IEC
+  year: 2019
+  status: current
+  algorithms:
+  - PRESENT
+  - CLEFIA
+  - LEA
+  - TWINE
+  scope: 轻量级分组密码的规范与参数。
+  url: https://www.iso.org/standard/78477.html
+  verified: true
+  notes: 算法清单需按标准目录复核；PRESENT/CLEFIA 是核心条目。
+- slug: iso-iec-10118-3
+  standard_id: ISO/IEC 10118-3:2018
+  title: 'IT Security techniques — Hash-functions — Part 3: Dedicated hash-functions'
+  organization: ISO/IEC
+  year: 2018
+  status: current
+  algorithms:
+  - SHA-3
+  - SM3
+  - RIPEMD-160
+  - Whirlpool
+  scope: 专用 Hash 函数的规范与测试向量。
+  url: https://www.iso.org/standard/67116.html
+  verified: true
+  notes: 具体算法清单以标准目录为准。
+- slug: iso-iec-29167-21
+  standard_id: ISO/IEC 29167-21:2026
+  title: 'Information technology — Automatic identification and data capture techniques — Part 21: Crypto
+    suite SIMON security services'
+  organization: ISO/IEC
+  year: 2026
+  status: current
+  algorithms:
+  - SIMON
+  scope: SIMON 在 RFID/自动识别中的安全服务。
+  url: https://www.iso.org/standard/89591.html
+  verified: true
+  notes: 2026 年发布；与 ISO/IEC 29167-22 (SPECK) 配套。
+- slug: iso-iec-29167-22
+  standard_id: ISO/IEC 29167-22:2026
+  title: 'Information technology — Automatic identification and data capture techniques — Part 22: Crypto
+    suite SPECK security services'
+  organization: ISO/IEC
+  year: 2026
+  status: current
+  algorithms:
+  - SPECK
+  scope: SPECK 在 RFID/自动识别中的安全服务。
+  url: https://www.iso.org/standard/89591.html
+  verified: true
+  notes: 2026 年发布；与 ISO/IEC 29167-21 (SIMON) 配套。
+- slug: rfc-1321
+  standard_id: RFC 1321
+  title: The MD5 Message-Digest Algorithm
+  organization: IETF
+  year: 1992
+  status: informational
+  algorithms:
+  - MD5
+  scope: MD5 的消息填充、压缩函数与测试向量。
+  url: https://www.rfc-editor.org/rfc/rfc1321.html
+  verified: true
+  notes: 已不具备抗碰撞性；仅作历史基线。
+- slug: rfc-3713
+  standard_id: RFC 3713
+  title: A Description of the Camellia Encryption Algorithm
+  organization: IETF
+  year: 2004
+  status: informational
+  algorithms:
+  - Camellia
+  scope: Camellia-128/192/256 的轮函数、密钥编排与测试向量。
+  url: https://www.rfc-editor.org/rfc/rfc3713.html
+  verified: true
+  notes: 与 ISO/IEC 18033-3 的 Camellia 规范对应。
+- slug: rfc-7539
+  standard_id: RFC 7539
+  title: ChaCha20 and Poly1305 for IETF Protocols
+  organization: IETF
+  year: 2015
+  status: obsoleted
+  algorithms:
+  - ChaCha20
+  - Poly1305
+  scope: ChaCha20 流密码与 Poly1305 MAC 的 IETF 版本。
+  url: https://www.rfc-editor.org/rfc/rfc7539.html
+  verified: true
+  notes: 被 RFC 8439 废止/替代。
+- slug: rfc-8439
+  standard_id: RFC 8439
+  title: ChaCha20 and Poly1305 for IETF Protocols
+  organization: IETF
+  year: 2018
+  status: current
+  algorithms:
+  - ChaCha20
+  - Poly1305
+  - ChaCha20-Poly1305
+  scope: ChaCha20 的 96 比特 nonce、32 比特计数器与 AEAD 构造。
+  url: https://www.rfc-editor.org/rfc/rfc8439.html
+  verified: true
+  notes: TLS 1.3/SSH 等广泛使用。
+- slug: rfc-8998
+  standard_id: RFC 8998
+  title: ShangMi (SM) Cipher Suites for TLS 1.3
+  organization: IETF
+  year: 2021
+  status: current
+  algorithms:
+  - SM2
+  - SM3
+  - SM4
+  scope: TLS 1.3 中的 SM2/SM3/SM4 密码套件。
+  url: https://www.rfc-editor.org/rfc/rfc8998.html
+  verified: true
+  notes: SM2 是非对称；SM3/SM4 是对称部分。
+- slug: nsa-simon-speck-spec
+  standard_id: ePrint 2013/404
+  title: The SIMON and SPECK Families of Lightweight Block Ciphers
+  organization: NSA
+  year: 2013
+  status: design-spec
+  algorithms:
+  - SIMON
+  - SPECK
+  scope: SIMON/SPECK 的参数表、轮函数、密钥编排、测试向量。
+  url: https://eprint.iacr.org/2013/404
+  verified: true
+  notes: 设计规范/论文，不是 ISO 标准；平台 SPECK 实现已按官方向量验证。
+- slug: present-spec
+  standard_id: CHES 2007 / ePrint 2007/286
+  title: 'PRESENT: An Ultra-Lightweight Block Cipher'
+  organization: academic
+  year: 2007
+  status: design-spec
+  algorithms:
+  - PRESENT
+  scope: PRESENT-80/128 的 S 盒、pLayer、密钥编排与测试向量。
+  url: https://eprint.iacr.org/2007/286
+  verified: true
+  notes: 后续进入 ISO/IEC 29192-2。
+- slug: gift-spec
+  standard_id: CHES 2017 / ePrint 2017/622
+  title: 'GIFT: A Small Present'
+  organization: academic
+  year: 2017
+  status: design-spec
+  algorithms:
+  - GIFT-64
+  - GIFT-128
+  scope: GIFT 的 S 盒、比特置换、密钥编排与测试向量。
+  url: https://eprint.iacr.org/2017/622
+  verified: true
+  notes: 轻量级 SPN 设计规范。
+- slug: skinny-spec
+  standard_id: CRYPTO 2016 / ePrint 2016/660
+  title: The SKINNY Family of Block Ciphers and Its Low-Latency Variant MANTIS
+  organization: academic
+  year: 2016
+  status: design-spec
+  algorithms:
+  - SKINNY-64/64
+  - SKINNY-64/128
+  - SKINNY-128/128
+  - SKINNY-128/256
+  - SKINNY-128/384
+  - MANTIS
+  scope: SKINNY 的 S 盒、线性层、tweak/key 注入与测试向量。
+  url: https://eprint.iacr.org/2016/660
+  verified: true
+  notes: 可调分组密码；MANTIS 是低延迟变体。
+- slug: lea-ks
+  standard_id: KS X 3246
+  title: LEA Block Cipher
+  organization: KISA / Korean Standards
+  year: 2013
+  status: national-standard
+  algorithms:
+  - LEA-128
+  - LEA-192
+  - LEA-256
+  scope: LEA 的 128 比特分组、ARX 轮函数与密钥编排。
+  url: https://seed.kisa.or.kr/kisa/kcmvp/EgovVerification.do
+  verified: true
+  notes: KS X 3246 标准号/标题/LEA 对应关系已核对（KISA KCMVP 与公开标准引用，2026-12-11）；标准正文未逐页核对。
+- slug: estream-portfolio
+  standard_id: eSTREAM Portfolio
+  title: eSTREAM Portfolio of Stream Ciphers
+  organization: ECRYPT
+  year: 2008
+  status: portfolio
+  algorithms:
+  - Trivium
+  - Grain v1
+  - MICKEY-128 2.0
+  - Salsa20
+  - HC-128
+  - Rabbit
+  - F-FCSR-H
+  scope: 欧洲 eSTREAM 计划选出的流密码作品集。
+  url: https://www.ecrypt.eu.org/stream/
+  verified: true
+  notes: eSTREAM portfolio 页面/最终列表已核对（2026-12-11）；作品集不是单一标准，具体版本仍需按归档复核。
+- slug: led-spec
+  standard_id: CHES 2011
+  title: The LED Block Cipher
+  organization: academic
+  year: 2011
+  status: design-spec
+  algorithms:
+  - LED-64
+  - LED-128
+  scope: LED 的 4 比特 S 盒、AES 类列混合、轮常数与密钥编排。
+  url: https://eprint.iacr.org/2012/600
+  verified: true
+  notes: CHES 2011 设计论文；ePrint 2012/600 为全文版本。
+- slug: midori-spec
+  standard_id: ASIACRYPT 2015
+  title: 'MIDORI: A Lightweight Block Cipher'
+  organization: academic
+  year: 2015
+  status: design-spec
+  algorithms:
+  - MIDORI-64
+  - MIDORI-128
+  scope: MIDORI 的 S 盒、线性层、轮常数与低能耗设计。
+  url: https://eprint.iacr.org/2015/1142
+  verified: true
+  notes: ASIACRYPT 2015 设计论文；ePrint 2015/1142 为扩展版。
+- slug: prince-spec
+  standard_id: ASIACRYPT 2012
+  title: PRINCE — A Low-Latency Block Cipher for Pervasive Computing Applications
+  organization: academic
+  year: 2012
+  status: design-spec
+  algorithms:
+  - PRINCE
+  scope: PRINCE 的 FX 构造、对合轮函数与 12 轮结构。
+  url: https://eprint.iacr.org/2012/529
+  verified: true
+  notes: ASIACRYPT 2012 设计论文；ePrint 2012/529 为全文版本。
+- slug: rectangle-spec
+  standard_id: design paper 2014
+  title: 'RECTANGLE: A Bit-slice Lightweight Block Cipher Suitable for Multiple Platforms'
+  organization: academic
+  year: 2014
+  status: design-spec
+  algorithms:
+  - RECTANGLE-80
+  - RECTANGLE-128
+  scope: RECTANGLE 的位切片 S 盒、移位行线性层与密钥编排。
+  url: https://eprint.iacr.org/2014/084
+  verified: true
+  notes: ePrint 2014/084 设计论文；后续发表于 SCIENCE CHINA Information Sciences。
+- slug: tea-xtea-spec
+  standard_id: TEA/XTEA design notes
+  title: 'TEA and XTEA: Tiny Encryption Algorithms'
+  organization: academic
+  year: 1994
+  status: design-spec
+  algorithms:
+  - TEA
+  - XTEA
+  scope: TEA/XTEA 的 Feistel ARX 轮函数、密钥编排与轮常数。
+  url: https://www.cl.cam.ac.uk/ftp/papers/djw-rmn/djw-rmn-tea.html
+  verified: true
+  notes: Cambridge 的 TEA 原始技术报告；XTEA 见 Needham/Wheeler Tea Extensions (1997)。TEA 存在等效密钥/相关密钥弱点。
+- slug: sparx-spec
+  standard_id: ASIACRYPT 2016
+  title: 'SPARX: A Family of ARX-based Lightweight Block Ciphers'
+  organization: academic
+  year: 2016
+  status: design-spec
+  algorithms:
+  - SPARX-64/128
+  - SPARX-128/128
+  - SPARX-128/256
+  scope: SPARX 的 ARX-box、步骤结构与参数版本。
+  url: https://eprint.iacr.org/2016/984
+  verified: true
+  notes: ASIACRYPT 2016 设计论文；ePrint 2016/984 为全文版本。
+- slug: alzette-spec
+  standard_id: CRYPTO 2020
+  title: 'Alzette: A 64-bit ARX-box'
+  organization: academic
+  year: 2020
+  status: design-spec
+  algorithms:
+  - Alzette
+  scope: 64 比特 ARX-box 的轮函数、常数与密码学性质。
+  url: https://eprint.iacr.org/2019/1378
+  verified: true
+  notes: CRYPTO 2020 设计论文；ePrint 2019/1378 为全文版本。
+- slug: photon-spec
+  standard_id: CHES 2011
+  title: 'PHOTON: A Lightweight Hash Function'
+  organization: academic
+  year: 2011
+  status: design-spec
+  algorithms:
+  - PHOTON-256/32/32
+  scope: PHOTON 的海绵结构、4 比特 S 盒与线性层。
+  url: https://eprint.iacr.org/2011/609
+  verified: true
+  notes: CRYPTO 2011 设计论文；ePrint 2011/609。
+- slug: gimli-spec
+  standard_id: CHES 2017
+  title: 'Gimli: A Cross-Platform Permutation'
+  organization: academic
+  year: 2017
+  status: design-spec
+  algorithms:
+  - Gimli
+  scope: 384 比特置换的 SP-box、线性层与 24 轮结构。
+  url: https://eprint.iacr.org/2017/630
+  verified: true
+  notes: CHES 2017 设计论文；ePrint 2017/630。
+- slug: xoodoo-spec
+  standard_id: Xoodoo Cookbook 2018
+  title: Xoodoo Cookbook
+  organization: academic
+  year: 2018
+  status: design-spec
+  algorithms:
+  - Xoodoo
+  - Xoodyak
+  scope: 384 比特置换的状态布局、轮步骤与 Xoodyak 构造。
+  url: https://eprint.iacr.org/2018/767
+  verified: true
+  notes: Xoodoo Cookbook，ePrint 2018/767。
+- slug: cham-spec
+  standard_id: ICISC 2017
+  title: 'CHAM: A Family of Lightweight Block Ciphers for Resource-Constrained Devices'
+  organization: academic
+  year: 2017
+  status: design-spec
+  algorithms:
+  - CHAM-64/128
+  - CHAM-128/128
+  - CHAM-128/256
+  scope: CHAM 的 4 分支 ARX 广义 Feistel 结构、轮函数与密钥编排。
+  url: https://doi.org/10.1007/978-3-319-78556-1_1
+  verified: true
+  notes: 原始设计；2019 修订版把轮数提高到 88/112/120，DOI 10.1007/978-3-030-40921-0_1。
+- slug: craft-spec
+  standard_id: ToSC 2019
+  title: 'CRAFT: Lightweight Tweakable Block Cipher with Efficient Protection Against DFA Attacks'
+  organization: academic
+  year: 2019
+  status: design-spec
+  algorithms:
+  - CRAFT-128
+  scope: CRAFT 的 64 比特可调分组结构、轮函数、tweak 注入与轮常数。
+  url: https://doi.org/10.46586/tosc.v2019.i1.5-45
+  verified: true
+  notes: ToSC 2019 设计论文。
+- slug: grain-128aead-spec
+  standard_id: NIST LWC Finalist
+  title: Grain-128AEADv2 Specification
+  organization: NIST / academic
+  year: 2021
+  status: design-spec
+  algorithms:
+  - Grain-128AEAD
+  scope: Grain-128AEADv2 的 128 比特 LFSR/NFSR、初始化、认证累加器与标签生成。
+  url: https://csrc.nist.gov/CSRC/media/Projects/lightweight-cryptography/documents/finalist-round/updated-spec-doc/grain-128aead-spec-final.pdf
+  verified: true
+  notes: NIST LWC 决赛轮规范 PDF。
+- slug: lblock-spec
+  standard_id: ACISP 2011
+  title: 'LBlock: A Lightweight Block Cipher'
+  organization: academic
+  year: 2011
+  status: design-spec
+  algorithms:
+  - LBlock-80
+  - LBlock-128
+  scope: LBlock 的 32 轮广义 Feistel 结构、8 个 4 比特 S 盒与半字节置换。
+  url: https://doi.org/10.1007/978-3-642-21554-4_19
+  verified: true
+  notes: ACISP 2011 设计论文。
+- slug: piccolo-spec
+  standard_id: CHES 2011
+  title: 'Piccolo: An Ultra-Lightweight Blockcipher'
+  organization: academic
+  year: 2011
+  status: design-spec
+  algorithms:
+  - Piccolo-80
+  - Piccolo-128
+  scope: Piccolo 的 4 分支广义 Feistel、4 比特 S 盒与 M 矩阵。
+  url: https://doi.org/10.1007/978-3-642-23951-9_23
+  verified: true
+  notes: CHES 2011 设计论文。
+- slug: warp-spec
+  standard_id: SAC 2020
+  title: 'WARP: Revisiting GFN for Lightweight 128-Bit Block Cipher'
+  organization: academic
+  year: 2020
+  status: design-spec
+  algorithms:
+  - WARP-128
+  scope: WARP 的 32 分支 Type-2 GFN、4 比特 S 盒、半字节置换与轮常数。
+  url: https://doi.org/10.1007/978-3-030-81652-0_21
+  verified: true
+  notes: SAC 2020 设计论文。
+- slug: stb-34-101-31
+  standard_id: STB 34.101.31-2011
+  title: Bel-T block cipher (Belarus national standard)
+  organization: STB
+  year: 2011
+  status: current
+  algorithms:
+  - Bel-T-128
+  - Bel-T-192
+  - Bel-T-256
+  scope: Bel-T 分组密码的 128 比特分组、128/192/256 比特密钥、8 轮 Feistel/Lai-Massey 轮函数与密钥编排。
+  url: http://apmi.bsu.by/assets/files/std/belt-spec27.pdf
+  verified: true
+  notes: 白俄罗斯国家标准；英文说明见 SAC 2018 积分攻击论文与 2026 年 arXiv 译本。
+- slug: rfc-7693-blake2
+  standard_id: RFC 7693
+  title: The BLAKE2 Cryptographic Hash and Message Authentication Code (MAC)
+  organization: IETF
+  year: 2015
+  status: current
+  algorithms:
+  - BLAKE2b
+  - BLAKE2s
+  scope: BLAKE2b/BLAKE2s 的 ARX 压缩函数、参数块、密钥认证模式与官方测试向量。
+  url: https://www.rfc-editor.org/rfc/rfc7693
+  verified: true
+  notes: IETF Informational RFC；现代高速 ARX 哈希与 BLAKE3 的直接前身。
+- slug: blake3-spec-2020
+  standard_id: BLAKE3-2020
+  title: 'BLAKE3: One Function, Fast Everywhere (Specification)'
+  organization: BLAKE3-team
+  year: 2020
+  status: current
+  algorithms:
+  - BLAKE3
+  - BLAKE3-256
+  - BLAKE3-512
+  scope: BLAKE3 的 7 轮 ARX 压缩函数、1024 字节块 Merkle 树、域分离标志、XOF 与官方测试向量。
+  url: https://github.com/BLAKE3-team/BLAKE3-specs/blob/master/blake3.pdf
+  verified: true
+  notes: 平台已内置纯 Python BLAKE3 实现并通过官方空串与 abc 向量校验。
+- slug: siphash-spec-2012
+  standard_id: SipHash-2012
+  title: 'SipHash: a fast short-input PRF'
+  organization: academic
+  year: 2012
+  status: current
+  algorithms:
+  - SipHash
+  - SipHash-2-4
+  - SipHash-1-3
+  - SipHash-4-8
+  scope: SipHash-c-d 的 256 比特 ARX 内部状态、SipRound 轮函数、填充与官方测试向量。
+  url: https://eprint.iacr.org/2012/351
+  verified: true
+  notes: 广泛部署于 Linux/Python/Rust/Ruby；平台已通过官方 test.c 向量校验。
+- slug: rfc-8452-aes-gcm-siv
+  standard_id: RFC 8452
+  title: 'AES-GCM-SIV: Nonce Misuse-Resistant Authenticated Encryption'
+  organization: IRTF / IETF
+  year: 2019
+  status: current
+  algorithms:
+  - AES-GCM-SIV
+  - POLYVAL
+  - AES
+  scope: 抗 Nonce 重复误用的认证加密模式 AES-GCM-SIV 与 POLYVAL 多项式认证。
+  url: https://www.rfc-editor.org/rfc/rfc8452
+  verified: true
+  notes: 弥补平台工作模式标准中 Nonce 抗误用 AEAD 方向的空白。
+- slug: caesar-deoxys-ii
+  standard_id: CAESAR-Deoxys-II
+  title: Deoxys v1.41 / Deoxys-II Authenticated Encryption & Deoxys-BC
+  organization: CAESAR / academic
+  year: 2019
+  status: current
+  algorithms:
+  - Deoxys-II
+  - Deoxys-BC
+  - Deoxys-BC-256
+  - Deoxys-BC-384
+  scope: CAESAR 深度防御组胜出 AEAD 及其底层 AES-TWEAKEY 可调分组密码 Deoxys-BC-256/384。
+  url: https://eprint.iacr.org/2014/831
+  verified: true
+  notes: 平台已实现 Deoxys-BC-256/384 加解密与 TWEAKEY 活跃 S 盒 CP-SAT 求解器。
+- slug: poseidon2-spec-2023
+  standard_id: Poseidon2-ePrint-2023-323
+  title: 'Poseidon2: A Faster Version of the Poseidon Hash Function'
+  organization: academic
+  year: 2023
+  status: current
+  algorithms:
+  - Poseidon2
+  - Poseidon2-Goldilocks-t4
+  scope: 算术化友好素域置换 Poseidon2 的初轮外矩阵 M_E、内外线性层 M_4/M_I 与全/部分轮结构。
+  url: https://eprint.iacr.org/2023/323
+  verified: true
+  notes: 零知识证明（SNARK/STARK）主流算术化友好置换规范。
+- slug: qarma-tosc-2017
+  standard_id: QARMA-ToSC-2017
+  title: The QARMA Block Cipher Family
+  organization: academic / ARM
+  year: 2017
+  status: current
+  algorithms:
+  - QARMA-64
+  - QARMA-64-5
+  - QARMA-64-6
+  - QARMA-64-7
+  - QARMA-128
+  scope: 低延迟反射式可调分组密码 QARMA 的轮函数、伪反射器、sigma_0 S 盒与 ARMv8.3 PAC 指针认证应用。
+  url: https://doi.org/10.13154/tosc.v2017.i1.4-44
+  verified: true
+  notes: 平台已通过 Appendix A.1 全部 r=5/6/7 官方测试向量与反射解密校验。
+- slug: aes-finalist-serpent
+  standard_id: AES-Finalist-Serpent
+  title: 'Serpent: A Proposal for the Advanced Encryption Standard (NESSIE Selected)'
+  organization: NIST / NESSIE
+  year: 1998
+  status: current
+  algorithms:
+  - Serpent
+  - Serpent-128
+  - Serpent-192
+  - Serpent-256
+  scope: AES 决赛亚军 Serpent 的 32 轮位切片 SPN、S0..S7 S 盒、LT 线性变换与 NESSIE 测试向量。
+  url: https://www.cl.cam.ac.uk/~rja14/serpent.html
+  verified: true
+  notes: 平台已通过 NESSIE Set 1 官方向量校验及全 8 个 S 盒 sboxU 审计。
+- slug: lowmc-eurocrypt-2015
+  standard_id: LowMC-EUROCRYPT-2015
+  title: 'LowMC: Ciphers for MPC and FHE'
+  organization: academic
+  year: 2015
+  status: current
+  algorithms:
+  - LowMC
+  - LowMC-128-128-m10-r20
+  scope: 面向 FHE 与 MPC-in-the-Head 签名的部分 3-bit S 盒低乘法深度分组密码族 LowMC。
+  url: https://doi.org/10.1007/978-3-662-46800-5_17
+  verified: true
+  notes: 平台已内置 LowMC-128-m10-r20 可逆实现及 2 轮 128 位精确高阶积分平衡验证。
+- slug: nist-sp-800-38e-xts
+  standard_id: NIST SP 800-38E
+  title: 'Recommendation for Block Cipher Modes of Operation: The XTS-AES Mode for Confidentiality on
+    Storage Devices'
+  organization: NIST
+  year: 2010
+  status: current
+  algorithms:
+  - XTS-AES
+  - AES
+  scope: IEEE 1619 / NIST SP 800-38E 块存储设备可调加密模式 XTS-AES 规范。
+  url: https://csrc.nist.gov/pubs/sp/800/38/e/final
+  verified: true
+  notes: 补齐存储/磁盘加密模式标准，与 Adiantum/HCTR2 宽分组模式形成对照。
+- slug: nist-sp-800-38g-fpe
+  standard_id: NIST SP 800-38G
+  title: 'Recommendation for Block Cipher Modes of Operation: Methods for Format-Preserving Encryption'
+  organization: NIST
+  year: 2016
+  status: current
+  algorithms:
+  - FF1
+  - FF3-1
+  - AES
+  scope: 格式保留加密（FPE）FF1 / FF3-1 的非平衡 Feistel 构造与小域安全要求。
+  url: https://csrc.nist.gov/pubs/sp/800/38/g/final
+  verified: true
+  notes: 补齐 FPE 方向标准；原 FF3 因 Durak-Vaudenay CRYPTO 2017 攻击已被 FF3-1 取代。
+- slug: rfc-5794-aria
+  standard_id: RFC 5794 / KS X 1213
+  title: A Description of the ARIA Encryption Algorithm (Korean Standard & ISO/IEC 18033-3)
+  organization: IETF / KISA / ISO
+  year: 2010
+  status: current
+  algorithms:
+  - ARIA
+  - ARIA-128
+  - ARIA-192
+  - ARIA-256
+  scope: 128-bit 对合 SPN 分组密码 ARIA 的 4 套 8-bit S 盒、分支数 8 的 16x16 扩散矩阵 A、密钥编排与 Appendix A 官方向量。
+  url: https://www.rfc-editor.org/rfc/rfc5794
+  verified: true
+  notes: 平台已通过 ARIA-128/192/256 全部 3 组官方加解密测试向量及扩散矩阵精确分支数 BN=8 验证。
+- slug: iso-iec-29192-6-chaskey
+  standard_id: ISO/IEC 29192-6:2019
+  title: 'Information security — Lightweight cryptography — Part 6: Message authentication codes (Chaskey-12)'
+  organization: ISO/IEC
+  year: 2019
+  status: current
+  algorithms:
+  - Chaskey
+  - Chaskey-12
+  - LightMAC
+  - Tsudik-CBC-MAC
+  scope: ISO/IEC 轻量级 MAC 国际标准，收录 12 轮保守版本 Chaskey-12 置换模式、GF(2^128) 子密钥派生与截断标签规范。
+  url: https://eprint.iacr.org/2014/386
+  verified: true
+  notes: 平台已通过 Mouha Chaskey-12 官方测试向量核验与缩减轮 ARX 差分-线性偏差实测。
+- slug: iso-iec-10118-3-ripemd128
+  standard_id: ISO/IEC 10118-3 (RIPEMD-128)
+  title: 'Information technology — Security techniques — Hash-functions — Part 3: Dedicated hash-functions
+    (RIPEMD-128 / RIPEMD-160)'
+  organization: ISO/IEC
+  year: 2004
+  status: legacy
+  algorithms:
+  - RIPEMD-128
+  - RIPEMD-160
+  scope: 双线 64 步 ARX 专用哈希函数 RIPEMD-128 规范、布尔函数与消息置换/移位表及官方测试向量。
+  url: https://homes.esat.kuleuven.be/~bosselae/ripemd160/
+  verified: true
+  notes: 平台已通过 Dobbertin–Bosselaers–Preneel 官方参考向量校验与双线缩减步差分扩散分析。
+- slug: 3gpp-ts-35-202-kasumi
+  standard_id: 3GPP TS 35.202
+  title: 'Specification of the 3GPP Confidentiality and Integrity Algorithms; Document 2: KASUMI Specification'
+  organization: 3GPP / ETSI SAGE
+  year: 2000
+  status: legacy
+  algorithms:
+  - KASUMI
+  - A5/3
+  - UEA1
+  - UIA1
+  scope: GSM A5/3 与 UMTS UEA1/UIA1 核心 64 位分组、128 位密钥、8 轮 MISTY 风格 Feistel 分组密码 KASUMI 及 TS 35.203 官方测试向量。
+  url: https://www.3gpp.org/ftp/Specs/archive/35_series/35.202/
+  verified: true
+  notes: 平台已通过 3GPP TS 35.203 Test Set 1 官方向量核验并复现 Dunkelman-Keller-Shamir CRYPTO 2010 全 8 轮相关密钥三明治攻击。
+- slug: 3gpp-ts-35-216-snow-3g
+  standard_id: 3GPP TS 35.216
+  title: 'Specification of the 3GPP Confidentiality and Integrity Algorithms UEA2 & UIA2; Document 2:
+    SNOW 3G Specification'
+  organization: 3GPP / ETSI SAGE
+  year: 2006
+  status: current
+  algorithms:
+  - SNOW 3G
+  - UEA2
+  - UIA2
+  - 128-EEA1
+  - 128-EIA1
+  scope: UMTS UEA2/UIA2 与 4G LTE 128-EEA1/128-EIA1 核心流密码 SNOW 3G（GF(2^32) 16 级 LFSR + 3 寄存器 FSM + S1/Dickson
+    S2）及 TS 35.217 测试向量。
+  url: https://www.3gpp.org/ftp/Specs/archive/35_series/35.216/
+  verified: true
+  notes: 平台已逐比特通过 3GPP TS 35.217 128-EEA1 官方密钥流与密文测试向量核验。
+- slug: ietf-rfc-1320-md4
+  standard_id: RFC 1320 / RFC 6150
+  title: The MD4 Message-Digest Algorithm (Moved to Historic Status by RFC 6150)
+  organization: IETF
+  year: 1992
+  status: withdrawn
+  algorithms:
+  - MD4
+  scope: Ron Rivest 48 步 128 位 Merkle-Damgård 哈希函数 MD4 规范与 Appendix A.5 官方测试向量；RFC 6150 正式废止。
+  url: https://www.rfc-editor.org/rfc/rfc1320
+  verified: true
+  notes: 历史碰撞（王小云等 EUROCRYPT 2005, 2^8）与完整原像（Leurent FSE 2008, 2^102）核心教学与分析基线；平台 3 组 RFC 1320 向量全通过。
+- slug: ietf-rfc-6229-7465-rc4
+  standard_id: RFC 6229 / RFC 7465
+  title: Test Vectors for the Stream Cipher RC4 & Prohibiting RC4 Cipher Suites in TLS
+  organization: IETF
+  year: 2015
+  status: withdrawn
+  algorithms:
+  - RC4
+  - ARCFOUR
+  scope: RC4（40–256 位密钥）KSA/PRGA 规范测试向量（RFC 6229）及因单/双字节密钥流统计偏差在 TLS 中全面禁用 RC4 的强制标准（RFC 7465）。
+  url: https://www.rfc-editor.org/rfc/rfc7465
+  verified: true
+  notes: 平台已通过 RFC 6229 40/128 位测试向量核验并实测复现第 2 字节全零偏差与 NOMORE 攻击统计显著性。
+- slug: ietf-cfrg-aegis
+  standard_id: draft-irtf-cfrg-aegis-aead
+  title: The AEGIS Family of Authenticated Encryption Algorithms (CAESAR High-Performance Winner)
+  organization: IETF CFRG / CAESAR
+  year: 2024
+  status: current
+  algorithms:
+  - AEGIS-128L
+  - AEGIS-256
+  - AEGIS-128X
+  scope: CAESAR 高性能优胜算法与 IETF CFRG 标准化 AEAD 规范，定义 8 路并行 AES-Round 的 AEGIS-128L（1024 位状态）与 6 路 AEGIS-256（768
+    位状态）。
+  url: https://datatracker.ietf.org/doc/draft-irtf-cfrg-aegis-aead/
+  verified: true
+  notes: 平台已通过 IETF CFRG Appendix A.2 官方 AEGIS-128L 认证加解密测试向量，并复现 Minaud 线性偏差与 Derbez 等密钥承诺分析。
+- slug: nist-lwc-gift-cofb
+  standard_id: NIST LWC Finalist (GIFT-COFB v1.1)
+  title: 'GIFT-COFB: NIST Lightweight Cryptography Finalist Specification'
+  organization: NIST LWC
+  year: 2021
+  status: current
+  algorithms:
+  - GIFT-COFB
+  - GIFTb-128
+  scope: NIST 轻量级密码决赛入围 AEAD 方案 GIFT-COFB（40 轮比特切片 GIFTb-128 + COFB 反馈模式）规范及 LWC_AEAD_KAT_128_128 官方向量。
+  url: https://csrc.nist.gov/Projects/lightweight-cryptography/finalists
+  verified: true
+  notes: 平台已通过 NIST LWC Count=1 官方认证向量核验，并将底层 GIFTb-128 接入统一 SPN/CipherDAG 自动化求解引擎。
+- slug: iso-iec-18033-3-idea
+  standard_id: ISO/IEC 18033-3 (IDEA / Lai-Massey)
+  title: International Data Encryption Algorithm (IDEA) & 64-bit Legacy Block Ciphers
+  organization: ISO/IEC / ETH Zurich
+  year: 1991
+  status: legacy
+  algorithms:
+  - IDEA
+  - MISTY1
+  - CAST-128
+  - HIGHT
+  scope: Lai-Massey 8.5 轮 64 位分组、128 位密钥混合三群运算（XOR / mod 2^16 / mod 2^16+1）分组密码 IDEA 规范及 PGP/历史标准部署。
+  url: https://doi.org/10.1007/3-540-46416-6_2
+  verified: true
+  notes: 平台已通过 Lai-Massey 经典向量与全零弱密钥参考向量校验，并复现 4.5 轮不可能差分与全轮窄双团分析。
+- slug: fse-1993-blowfish
+  standard_id: FSE 1993 (Blowfish)
+  title: Description of a New Variable-Length Key, 64-Bit Block Cipher (Blowfish)
+  organization: IACR FSE
+  year: 1993
+  status: legacy
+  algorithms:
+  - Blowfish
+  - Blowfish-64
+  - Blowfish-128
+  - bcrypt
+  scope: Bruce Schneier 16 轮 64 位分组、32–448 位可变密钥、pi 小数初始化密钥相关 S 盒 Feistel 密码规范（传统 OpenVPN/bcrypt 核心）。
+  url: https://doi.org/10.1007/3-540-58108-1_24
+  verified: true
+  notes: 平台已通过 Schneier 官方全零/全 1 测试向量核验；因 64 位分组易受 CBC Sweet32（2^32 块）生日碰撞，不再推荐用于现代传输加密。
+- slug: asiacrypt-2016-mimc
+  standard_id: ASIACRYPT 2016 (MiMC)
+  title: 'MiMC: Efficient Encryption and Cryptographic Hashing with Minimal Multiplicative Complexity'
+  organization: IACR ASIACRYPT
+  year: 2016
+  status: current
+  algorithms:
+  - MiMC
+  - MiMC-p/p
+  - MiMC-129/129
+  - Feistel-MiMC
+  scope: 面向零知识证明（SNARK/STARK）与 MPC 的奠基性算术友好（AO）低次幂映射密码家族 MiMC（素域 BN254 x^7 与二元域 GF(2^129) x^3）。
+  url: https://eprint.iacr.org/2016/492
+  verified: true
+  notes: 平台已实现 MiMC-p/p-BN254 与 MiMC-129/129 正逆置换并复现二元域代数次数增长界（Eichlseder et al. ASIACRYPT 2020）。
+- slug: nist-ir-8454-lwc-final
+  standard_id: NISTIR 8454
+  title: Status Report on the Final Round of the NIST Lightweight Cryptography Standardization Process
+  organization: NIST
+  year: 2023
+  status: current
+  algorithms:
+  - Ascon
+  - Elephant
+  - GIFT-COFB
+  - Grain-128AEAD
+  - ISAP
+  - PHOTON-Beetle
+  - Romulus
+  - SPARKLE
+  - TinyJAMBU
+  - Xoodyak
+  scope: NIST 轻量级密码标准化最终轮 10 强决赛方案评估总报告，确立 Ascon 为最终标准并总结全部 10 强密码分析与软硬件实测结果。
+  url: https://doi.org/10.6028/NIST.IR.8454
+  verified: true
+  notes: SymAgent 平台现已实现全部 10/10 NIST LWC 决赛算法与实测认证加解密核验。
+- slug: nist-lwc-elephant
+  standard_id: NIST LWC Finalist (Elephant v2)
+  title: 'Elephant v2: Parallel Authenticated Encryption (Dumbo / Jumbo / Delirium)'
+  organization: NIST LWC
+  year: 2020
+  status: current
+  algorithms:
+  - Elephant-160-v2
+  - Spongent-pi[160]
+  scope: NIST LWC 决赛入围并行 Encrypt-then-MAC 轻量认证加密方案 Elephant-160 v2（Dumbo），基于 Spongent-pi[160] 与 20 字节
+    LFSR 掩码。
+  url: https://tosc.iacr.org/index.php/ToSC/article/view/8613
+  verified: true
+  notes: 平台已实现 Elephant-160-v2 完整 AEAD 并复现 64 步 LFSR 掩码唯一性与伪造拒验。
+- slug: nist-lwc-isap
+  standard_id: NIST LWC Finalist (ISAP v2.0)
+  title: 'ISAP v2.0: Leakage-Resilient Authenticated Encryption'
+  organization: NIST LWC
+  year: 2020
+  status: current
+  algorithms:
+  - ISAP-A-128a
+  - Ascon-p
+  scope: NIST LWC 决赛抗侧信道/抗故障注入海绵认证加密方案 ISAP-A-128a v2.0，引入逐比特海绵重密钥化（ISAP-RK）抵御 DPA 与故障攻击。
+  url: https://tosc.iacr.org/index.php/ToSC/article/view/8625
+  verified: true
+  notes: 平台已基于 Ascon-p 实现完整 ISAP-A-128a 与逐比特重密钥化雪崩测试。
+- slug: nist-lwc-photon-beetle
+  standard_id: NIST LWC Finalist (PHOTON-Beetle v1)
+  title: PHOTON-Beetle Authenticated Encryption and Hash Family
+  organization: NIST LWC
+  year: 2021
+  status: current
+  algorithms:
+  - PHOTON-Beetle-AEAD[128]
+  - PHOTON_256
+  scope: NIST LWC 决赛高吞吐海绵反馈认证加密方案 PHOTON-Beetle-AEAD[128]，底层为 12 轮 256 位 PHOTON_256 GF(16) MDS 置换。
+  url: https://csrc.nist.gov/Projects/lightweight-cryptography/finalists
+  verified: true
+  notes: 平台已实现完整 PHOTON-Beetle-AEAD[128] 并验证 PHOTON_256 8×8 MDS 分支数 9。
+- slug: nist-lwc-romulus
+  standard_id: NIST LWC Finalist (Romulus v1.3)
+  title: 'Romulus v1.3: Tweakable Block Cipher-Based Lightweight AEAD and Hash'
+  organization: NIST LWC
+  year: 2020
+  status: current
+  algorithms:
+  - Romulus-N
+  - Skinny-128-384+
+  scope: NIST LWC 决赛基于 40 轮 Skinny-128-384+ 可调分组密码的单遍轻量认证加密方案 Romulus-N 规范与 56 位 LFSR 计数器。
+  url: https://tosc.iacr.org/index.php/ToSC/article/view/8619
+  verified: true
+  notes: 平台已实现 Romulus-N 与 40 轮 Skinny-128-384+ 并复现 TK3 双轮线性调柄抵消。
+- slug: nist-lwc-sparkle
+  standard_id: NIST LWC Finalist (SPARKLE v1.2)
+  title: 'SPARKLE (Schwaemm & Esch): ARX-Box Lightweight AEAD and Hash'
+  organization: NIST LWC
+  year: 2020
+  status: current
+  algorithms:
+  - SPARKLE
+  - Schwaemm128-128
+  - Esch256
+  - Alzette
+  scope: NIST LWC 决赛基于 Alzette 64 位 ARX 盒的轻量认证加密（Schwaemm）与哈希（Esch256）家族规范。
+  url: https://tosc.iacr.org/index.php/ToSC/article/view/8621
+  verified: true
+  notes: 平台已实现 Esch256、Schwaemm128-128 与 Alzette CipherDAG 形式化建模。
+- slug: nist-lwc-tinyjambu
+  standard_id: NIST LWC Finalist (TinyJAMBU v2)
+  title: 'TinyJAMBU: A Family of Lightweight Authenticated Encryption Algorithms'
+  organization: NIST LWC
+  year: 2021
+  status: current
+  algorithms:
+  - TinyJAMBU-128
+  - TinyJAMBU-192
+  - TinyJAMBU-256
+  scope: NIST LWC 决赛极小硬件面积 128 位密钥置换认证加密方案 TinyJAMBU（基于 128 位 NLFSR 置换 P_640/P_1024）。
+  url: https://csrc.nist.gov/Projects/lightweight-cryptography/finalists
+  verified: true
+  notes: 平台已通过 TinyJAMBU-128 NIST LWC 官方测试向量核验。
+- slug: nist-lwc-xoodyak
+  standard_id: NIST LWC Finalist (Xoodyak v1)
+  title: 'Xoodyak: A Lightweight Cryptographic Scheme (Cyclist Mode on Xoodoo)'
+  organization: NIST LWC
+  year: 2020
+  status: current
+  algorithms:
+  - Xoodyak
+  - Xoodoo
+  scope: NIST LWC 决赛基于 384 位 Xoodoo 置换与 Cyclist 统一海绵模式的轻量级 AEAD 与哈希方案。
+  url: https://tosc.iacr.org/index.php/ToSC/article/view/8615
+  verified: true
+  notes: 平台已实现完整 Xoodyak 与 Xoodoo 置换及 CP-SAT 差分/线性轨迹搜索。
+- slug: ietf-rfc-7253-ocb3
+  standard_id: RFC 7253
+  title: The OCB Authenticated-Encryption Algorithm (OCB3 / CAESAR Winner)
+  organization: IETF / CAESAR
+  year: 2014
+  status: current
+  algorithms:
+  - AES-128-OCB3
+  - AES-256-OCB3
+  - OCB3
+  scope: CAESAR 高性能最终组合优胜算法 OCB3 单遍并行认证加密模式官方 IETF 规范及 Appendix A 全量测试向量。
+  url: https://datatracker.ietf.org/doc/html/rfc7253
+  verified: true
+  notes: 平台已逐比特通过 RFC 7253 Appendix A 官方测试向量，并实测复现 CRYPTO 2019 OCB2 1 次查询伪造与 OCB3 免疫对比。
+- slug: caesar-morus-v2
+  standard_id: CAESAR Finalist (MORUS v2)
+  title: The Authenticated Cipher MORUS (v2)
+  organization: CAESAR
+  year: 2016
+  status: legacy
+  algorithms:
+  - MORUS-1280-128
+  - MORUS-1280-256
+  - MORUS-640
+  scope: CAESAR 决赛高吞吐 SIMD 认证加密方案 MORUS-1280 规范（5×256 位内部状态、16 步初始化、10 步终结）。
+  url: https://competitions.cr.yp.to/round3/morusv2.pdf
+  verified: true
+  notes: 因 Ashur 等（ASIACRYPT 2018）给出 2^-76 全轮线性偏差攻破 256 位安全宣称而未入选最终组合；平台已完整实现与复现。
+- slug: nist-sp-800-67-3des
+  standard_id: NIST SP 800-67 Rev. 2
+  title: Recommendation for the Triple Data Encryption Algorithm (TDEA / 3DES) Block Cipher
+  organization: NIST
+  year: 2017
+  status: withdrawn
+  algorithms:
+  - 3DES
+  - 3DES-EDE3
+  - 3DES-EDE2
+  - TDEA
+  scope: 三重 DES（3-key 168 位与 2-key 112 位 EDE 级联）规范、密钥使用上限（2^20 块防 Sweet32）及 2023 年底全面弃用路线图。
+  url: https://csrc.nist.gov/pubs/sp/800/67/r2/upd1/final
+  verified: true
+  notes: 平台已通过 EDE3/EDE2 测试向量核验并复现 Merkle-Hellman 中间相遇与 Sweet32 生日碰撞边界。
+- slug: ietf-rfc-2144-cast128
+  standard_id: RFC 2144
+  title: The CAST-128 Encryption Algorithm (CAST5)
+  organization: IETF
+  year: 1997
+  status: legacy
+  algorithms:
+  - CAST-128
+  - CAST-80
+  - CAST5
+  scope: Carlisle Adams 设计的 64 位 Feistel 分组密码 CAST-128（40..128 位密钥、12/16 轮、8×32 Bent 函数 S 盒）规范与附录 B.1
+    官方向量。
+  url: https://datatracker.ietf.org/doc/html/rfc2144
+  verified: true
+  notes: 平台已逐比特通过 RFC 2144 附录 B.1 全部 128/80/40 位密钥官方测试向量。
+- slug: ietf-rfc-2994-misty1
+  standard_id: RFC 2994
+  title: A Description of the MISTY1 Encryption Algorithm
+  organization: IETF / ISO/IEC / NESSIE
+  year: 2000
+  status: legacy
+  algorithms:
+  - MISTY1
+  scope: 松井充设计的 64 位 8 轮嵌套 Feistel 分组密码 MISTY1（S7/S9 APN S 盒与 FO/FI/FL 层）标准规范与附录 A 测试向量。
+  url: https://datatracker.ietf.org/doc/html/rfc2994
+  verified: true
+  notes: 平台已通过 RFC 2994 附录 A 全量测试向量与 S7/S9 APN 证明，并记录 Todo CRYPTO 2015 全 8 轮积分攻破。
+- slug: nist-fips-185-skipjack
+  standard_id: FIPS 185 (Skipjack)
+  title: Skipjack and KEA Algorithm Specifications (Escrowed Encryption Standard)
+  organization: NIST / NSA
+  year: 1998
+  status: withdrawn
+  algorithms:
+  - Skipjack
+  scope: NSA 1998 年解密公开的 64 位分组 / 80 位密钥 / 32 轮非对称 Rule A/B 非平衡 Feistel 密码 Skipjack 规范与官方 F-table。
+  url: https://csrc.nist.gov/CSRC/media/Projects/Cryptographic-Algorithm-Validation-Program/documents/skipjack/skipjack.pdf
+  verified: true
+  notes: 平台已通过 NIST 官方向量 33221100ddccbbaa -> 2587cae27a12d300，并实测证明 EUROCRYPT 1999 24 轮不可能差分矛盾。
+- slug: ntt-feal-1987
+  standard_id: NTT FEAL-4 / FEAL-8
+  title: Fast Data Encipherment Algorithm (FEAL)
+  organization: NTT / IACR EUROCRYPT
+  year: 1987
+  status: withdrawn
+  algorithms:
+  - FEAL
+  - FEAL-4
+  - FEAL-8
+  scope: NTT 面向软件高速加解密设计的 64 位字节 ARX Feistel 密码 FEAL-4/8，成为差分与线性密码分析两大方法的历史发源地。
+  url: https://doi.org/10.1007/3-540-39118-5_24
+  verified: true
+  notes: 平台已通过 FEAL-8 官方测试向量 ceef2c86f2490752 并完整复现 Biham-Shamir 概率 1 差分与 Matsui 概率 1 线性方程。
+- slug: ietf-rfc-4503-rabbit
+  standard_id: RFC 4503 / ISO/IEC 18033-4
+  title: A Description of the Rabbit Stream Cipher Algorithm (eSTREAM SW Winner)
+  organization: IETF / ISO/IEC / eSTREAM
+  year: 2006
+  status: current
+  algorithms:
+  - Rabbit
+  - Rabbit-IV
+  scope: eSTREAM 软件最终组合优胜流密码 Rabbit 规范（128 位密钥、64 位 IV、513 位耦合非线性计数器系统）与附录 A.1/A.2 测试向量。
+  url: https://datatracker.ietf.org/doc/html/rfc4503
+  verified: true
+  notes: 平台已逐比特通过 RFC 4503 附录 A.1（无 IV）与 A.2（带 IV）官方测试向量。
+- slug: estream-hc128
+  standard_id: eSTREAM Profile 1 (HC-128)
+  title: The Stream Cipher HC-128 (eSTREAM Software Final Portfolio Winner)
+  organization: ECRYPT eSTREAM
+  year: 2008
+  status: current
+  algorithms:
+  - HC-128
+  scope: 吴宏军设计的 eSTREAM 软件优胜流密码 HC-128（128 位密钥/IV、两张 512×32 位动态更新表 P/Q、1024 步静音初始化）规范。
+  url: https://www.ecrypt.eu.org/stream/e2-hc128.html
+  verified: true
+  notes: 平台已逐比特通过 HC-128 规范附录 B.2 官方 8 字测试向量。
+- slug: estream-sosemanuk
+  standard_id: eSTREAM Profile 1 (SOSEMANUK)
+  title: SOSEMANUK, a Fast Software-Oriented Stream Cipher (eSTREAM SW Winner)
+  organization: ECRYPT eSTREAM
+  year: 2008
+  status: current
+  algorithms:
+  - SOSEMANUK
+  - SOSEMANUK-256
+  scope: 融合 SNOW 2.0 架构与 Serpent-24 初始化/S2 比特切片的 eSTREAM 软件优胜流密码 SOSEMANUK 官方规范。
+  url: https://www.ecrypt.eu.org/stream/e2-sosemanuk.html
+  verified: true
+  notes: 平台已逐比特通过 SOSEMANUK eSTREAM 官方 32 字节密钥流测试向量并验证 GF(2^32) alpha 乘除互逆。
+- slug: estream-mickey-2
+  standard_id: eSTREAM Profile 2 (MICKEY 2.0)
+  title: The MICKEY 2.0 Hardware Stream Cipher (eSTREAM HW Winner)
+  organization: ECRYPT eSTREAM
+  year: 2008
+  status: current
+  algorithms:
+  - MICKEY-2.0
+  scope: Babbage 与 Dodd 设计的 eSTREAM 硬件最终组合优胜流密码 MICKEY 2.0（80 位密钥、双 100 位互相不规则时钟寄存器 R/S）规范。
+  url: https://www.ecrypt.eu.org/stream/e2-mickey.html
+  verified: true
+  notes: '平台已逐比特通过 MICKEY 2.0 官方测试向量 #1（9821e10c5ed28d32bbc3d1fb15e93a15）。'
+- slug: fse-1996-tiger
+  standard_id: FSE 1996 (Tiger-192)
+  title: 'Tiger: A Fast New 64-Bit Cryptographic Hash Function'
+  organization: IACR FSE
+  year: 1996
+  status: legacy
+  algorithms:
+  - Tiger-192
+  - Tiger2-192
+  scope: Anderson 与 Biham 面向 64 位处理器设计的 192 位 24 轮哈希函数规范（含 5 遍自举 4×256×64 位 S 盒生成算法与官方向量）。
+  url: https://www.cs.technion.ac.il/~biham/Reports/Tiger/
+  verified: true
+  notes: 平台已完整复现 sboxes.c 5 遍自举算法（T1[0]=0x02aab17cf7e90c5e）并通过 Tiger('') 与 Tiger('abc') 官方 192 位摘要核验。
+- slug: ches-2011-spongent
+  standard_id: CHES 2011 (SPONGENT)
+  title: 'SPONGENT: A Lightweight Hash Function Family'
+  organization: IACR CHES
+  year: 2011
+  status: current
+  algorithms:
+  - Spongent-88/80/8
+  - Spongent-160/160/16
+  scope: 超轻量级 PRESENT 风格海绵哈希家族 SPONGENT 规范（88/128/160/224/256 位状态），同时为 Elephant-160 提供核心置换。
+  url: https://eprint.iacr.org/2011/291
+  verified: true
+  notes: 平台已通过 BenchSpongent pi[88](0) 官方向量核验并将 Spongent-88 接入统一 SPN CP-SAT 引擎。
+- slug: rfidsec-2011-klein
+  standard_id: RFIDSec 2011 (KLEIN)
+  title: 'KLEIN: A New Family of Lightweight Block Ciphers'
+  organization: RFIDSec / Springer
+  year: 2011
+  status: current
+  algorithms:
+  - KLEIN-64
+  - KLEIN-80
+  - KLEIN-96
+  scope: 结合 4 位对合 S 盒与 AES MixNibbles GF(2^8) MDS 扩散层的 64 位轻量级 SPN 分组密码 KLEIN 规范。
+  url: https://doi.org/10.1007/978-3-642-25286-0_1
+  verified: true
+  notes: 平台已通过 KLEIN-64 官方测试向量 cdc0b51f14722bbe 并将其接入统一 SPN/CipherDAG 求解引擎。
+- slug: ches-2010-printcipher
+  standard_id: CHES 2010 (PRINTcipher)
+  title: 'PRINTcipher: A Block Cipher for IC-Printing'
+  organization: IACR CHES
+  year: 2010
+  status: legacy
+  algorithms:
+  - PRINTcipher-48
+  - PRINTcipher-96
+  scope: 面向低成本打印芯片的 48/96 位超轻量分组密码规范（3 位 S 盒与密钥依赖局部置换），系不变子空间分析经典基准。
+  url: https://doi.org/10.1007/978-3-642-15031-9_2
+  verified: true
+  notes: 平台已实现 PRINTcipher-48 48 轮加解密并验证 CRYPTO 2011 不变子空间 1D 仿射陪集机制。
+- slug: sac-2020-princev2
+  standard_id: SAC 2020 (PRINCEv2)
+  title: 'PRINCEv2: More Security for (Almost) No Overhead'
+  organization: IACR SAC
+  year: 2020
+  status: current
+  algorithms:
+  - PRINCEv2
+  scope: 低延迟 64 位反射分组密码 PRINCE 的强化升级版规范（交替 k0/k1 轮密钥、双常量 alpha/beta 与含密钥中间反射层 R0）。
+  url: https://eprint.iacr.org/2020/1269
+  verified: true
+  notes: 平台已逐比特通过 SAC 2020 附录 B 双官方向量（603cd95fa72a8704 / 0125fc7359441690）并接入统一 SPN 引擎。
+- slug: tosc-2023-qarmav2
+  standard_id: ToSC 2023 (QARMAv2)
+  title: The QARMAv2 Family of Tweakable Block Ciphers
+  organization: IACR ToSC
+  year: 2023
+  status: current
+  algorithms:
+  - QARMAv2-64
+  - QARMAv2-128
+  scope: 面向指针认证（PAC）与内存加密的新一代低延迟可调反射分组密码 QARMAv2（新 4 位 S 盒、M_{4,1} 列混合与双分支 Tweak）。
+  url: https://tosc.iacr.org/index.php/ToSC/article/view/11066
+  verified: true
+  notes: 平台已实现 QARMAv2-64 并将其接入统一 SPN/CipherDAG 自动化分析套件。
+- slug: tosc-2021-orthros
+  standard_id: ToSC 2021 (Orthros)
+  title: 'Orthros: A Low-Latency Pseudo-Random Function'
+  organization: IACR ToSC
+  year: 2021
+  status: current
+  algorithms:
+  - Orthros-128
+  scope: 双分支 12 轮 128 位超低延迟不可逆伪随机函数（PRF）Orthros 官方规范。
+  url: https://tosc.iacr.org/index.php/ToSC/article/view/8834
+  verified: true
+  notes: 平台已实现双分支 12 轮 Orthros-128 PRF 及 S 盒与分支扩散审计。
+- slug: nessie-khazad
+  standard_id: NESSIE Finalist (KHAZAD)
+  title: The KHAZAD Legacy-Level 64-Bit Involutive Block Cipher
+  organization: NESSIE
+  year: 2000
+  status: legacy
+  algorithms:
+  - KHAZAD
+  scope: Barreto 与 Rijmen 设计的 NESSIE 决赛全对合 64 位 SPN 分组密码（P/Q 复合 8 位对合 S 盒 + 对合 8×8 Hadamard MDS）。
+  url: https://www.cosic.esat.kuleuven.be/nessie/
+  verified: true
+  notes: 平台已证明 KHAZAD 8 位 S 盒与 theta 层的完全对合性、精确 MDS 分支数 9 与 2 轮 Square 积分平衡性。
+- slug: nessie-shacal2
+  standard_id: NESSIE Selected (SHACAL-2)
+  title: 'SHACAL-2: 256-Bit Block / 512-Bit Key Block Cipher'
+  organization: NESSIE
+  year: 2003
+  status: current
+  algorithms:
+  - SHACAL-2
+  scope: NESSIE 最终入选的 256 位分组 / 512 位密钥分组密码规范，直接复用可逆化的 64 轮 SHA-256 压缩核心。
+  url: https://www.cosic.esat.kuleuven.be/nessie/
+  verified: true
+  notes: 平台实现的前向加密与 FIPS 180-4 hashlib.sha256 压缩函数逐比特一致，且 64 轮逆向解密完全可逆。
+- slug: skein-threefish-v13
+  standard_id: SHA-3 Finalist (Skein / Threefish v1.3)
+  title: The Skein Hash Function Family & Threefish Tweakable Block Cipher (v1.3)
+  organization: NIST SHA-3
+  year: 2010
+  status: current
+  algorithms:
+  - Threefish-256
+  - Threefish-512
+  - Skein-512
+  scope: NIST SHA-3 决赛算法 Skein v1.3 及其底层纯 64 位 ARX 72 轮可调分组密码 Threefish-256/512/1024 规范。
+  url: https://www.schneier.com/academic/skein/
+  verified: true
+  notes: 平台已实现 Threefish-256 与 Threefish-512 双向加解密，并与 skein.py 底层置换逐比特交叉核验通过。
+- slug: usenix-2021-poseidon
+  standard_id: USENIX Security 2021 (Poseidon)
+  title: 'Poseidon: A New Hash Function for Zero-Knowledge Proof Systems'
+  organization: USENIX Security / ZK Standards
+  year: 2021
+  status: current
+  algorithms:
+  - Poseidon
+  - Poseidon-Goldilocks-t3
+  scope: 广泛部署于 Filecoin/Zcash/StarkWare 的零知识证明算术友好 HADES 海绵置换标准（全轮+部分轮 + 稠密 Cauchy MDS）。
+  url: https://eprint.iacr.org/2019/458
+  verified: true
+  notes: 平台同时支持初代 Poseidon（稠密 MDS）与新一代 Poseidon2（稀疏内部矩阵）对照分析。
+- slug: esorics-2019-gmimc
+  standard_id: ESORICS 2019 (GMiMC)
+  title: Feistel Structures for MPC, and More (GMiMC Family)
+  organization: ESORICS / Springer
+  year: 2019
+  status: current
+  algorithms:
+  - GMiMC
+  - GMiMC-erf-t4
+  scope: 面向多方安全计算（MPC）与零知识电路的广义 Feistel 算术友好置换家族 GMiMC 规范。
+  url: https://eprint.iacr.org/2019/397
+  verified: true
+  notes: 平台已实现 64 轮可逆 GMiMC-erf-t4 并实测复现 CRYPTO 2020 Out of Oddity 慢速代数次数增长性质。
+- slug: tosc-2024-monolith
+  standard_id: ToSC 2024 (Monolith)
+  title: 'Monolith: Lookup-Table Friendly ZK Hash Function over 64-Bit Goldilocks Field'
+  organization: IACR ToSC
+  year: 2024
+  status: current
+  algorithms:
+  - Monolith-64
+  scope: 面向 PLONKish Lookup 证明系统的 6 轮 Goldilocks 素域高速哈希规范（Bars 8 位字节查表层 + Bricks 二次层 + Concrete MDS）。
+  url: https://eprint.iacr.org/2023/1025
+  verified: true
+  notes: 平台已实现 6 轮 Monolith-64 并验证 8 位 Bars S 盒双射性与全量 19 枚 8 位 S 盒对照审计。
+- slug: tosc-2016-kreyvium
+  standard_id: FSE / ToSC 2016 (Kreyvium)
+  title: 'Kreyvium: FHE-Friendly 128-Bit Stream Cipher for Homomorphic Transciphering'
+  organization: IACR FSE / ToSC
+  year: 2016
+  status: current
+  algorithms:
+  - Kreyvium
+  scope: 面向全同态加密混合转密的 128 位低乘法深度流密码规范（288 位 Trivium NFSR 核心 + 双 128 位循环移位寄存器 K*/IV*）。
+  url: https://eprint.iacr.org/2015/113
+  verified: true
+  notes: 平台已实现 1152 拍 Kreyvium 并复现降轮 100 拍 4-bit IV 立方零和与全轮雪崩验证。
+- slug: nist-sp-800-38b-cmac
+  standard_id: NIST SP 800-38B
+  title: 'Recommendation for Block Cipher Modes of Operation: The CMAC Mode for Authentication'
+  organization: NIST
+  year: 2005
+  status: current
+  algorithms:
+  - AES-CMAC
+  - AES-128-CMAC
+  - AES-256-CMAC
+  scope: 基于分组密码的通用消息认证码 CMAC（OMAC1）联邦标准，通过双子密钥 K1/K2 消除变长 CBC-MAC 拼接伪造漏洞。
+  url: https://csrc.nist.gov/pubs/sp/800/38/b/upd1/final
+  verified: true
+  notes: 平台已实现完整 AES-128-CMAC，逐比特通过全部官方向量并实测验证经典拼接伪造防御与 Q2 Simon 边界。
+- slug: ietf-rfc-4493-aes-cmac
+  standard_id: RFC 4493
+  title: The AES-CMAC Algorithm
+  organization: IETF
+  year: 2006
+  status: current
+  algorithms:
+  - AES-128-CMAC
+  - AES-CMAC
+  scope: 互联网协议中 AES-128-CMAC 的算法细节、GF(2^128) 子密钥生成（常数 Rb=0x87）及 Section 4 官方测试向量。
+  url: https://datatracker.ietf.org/doc/html/rfc4493
+  verified: true
+  notes: 平台 ciphers/aes_cmac.py 逐比特通过 RFC 4493 Section 4 空消息/16B/40B/64B 全部官方向量。
+- slug: nist-fips-198-1-hmac
+  standard_id: FIPS 198-1
+  title: The Keyed-Hash Message Authentication Code (HMAC)
+  organization: NIST
+  year: 2008
+  status: current
+  algorithms:
+  - HMAC-SHA-256
+  - HMAC-SHA-512
+  - HMAC-SHA3
+  scope: 基于密码哈希函数的标准密钥消息认证码 HMAC 联邦标准，采用内外双嵌套 ipad=0x36 / opad=0x5c 防御长度扩展攻击。
+  url: https://csrc.nist.gov/pubs/fips/198-1/final
+  verified: true
+  notes: 平台 ciphers/hmac_sha256.py 通过 RFC 4231 全部测试向量并复现 Bellare CRYPTO 2006 PRF 弱假设证明。
+- slug: ietf-rfc-2104-hmac
+  standard_id: RFC 2104
+  title: 'HMAC: Keyed-Hashing for Message Authentication'
+  organization: IETF
+  year: 1997
+  status: current
+  algorithms:
+  - HMAC-SHA-256
+  - HMAC
+  scope: Bellare–Canetti–Krawczyk 奠基性 IETF HMAC 协议规范，定义超过块长密钥哈希归一化规则与截断安全下限。
+  url: https://datatracker.ietf.org/doc/html/rfc2104
+  verified: true
+  notes: 与平台文献 bellare1996hmac / bellare2006hmac-prf 及 hmac_sha256.py 完整联动。
+- slug: ietf-rfc-4231-hmac-sha2
+  standard_id: RFC 4231
+  title: Identifiers and Test Vectors for HMAC-SHA-224, HMAC-SHA-256, HMAC-SHA-384, and HMAC-SHA-512
+  organization: IETF
+  year: 2005
+  status: current
+  algorithms:
+  - HMAC-SHA-256
+  - HMAC-SHA-512
+  scope: SHA-2 家族 HMAC 的 OID 标识与 Section 4.2–4.8 官方测试向量（含超过 64 字节长密钥哈希规约测试用例）。
+  url: https://datatracker.ietf.org/doc/html/rfc4231
+  verified: true
+  notes: 平台已逐比特通过 RFC 4231 Test Case 1/2/6 官方测试向量。
+- slug: nist-sp-800-38c-ccm
+  standard_id: NIST SP 800-38C
+  title: 'Recommendation for Block Cipher Modes of Operation: The CCM Mode for Authentication and Confidentiality'
+  organization: NIST
+  year: 2004
+  status: current
+  algorithms:
+  - AES-CCM
+  - AES-128-CCM
+  scope: 基于 CTR 加密 + CBC-MAC 认证（Encrypt-then-Authenticate-via-MAC-then-Encrypt 变体）的 CCM 认证加密联邦标准。
+  url: https://csrc.nist.gov/pubs/sp/800/38/c/upd1/final
+  verified: true
+  notes: 广泛用于 IEEE 802.11i WPA2、Bluetooth LE 与 TLS 1.3；平台已实现并通过 RFC 3610 全量官方向量。
+- slug: ietf-rfc-3610-aes-ccm
+  standard_id: RFC 3610
+  title: Counter with CBC-MAC (CCM)
+  organization: IETF
+  year: 2003
+  status: current
+  algorithms:
+  - AES-128-CCM
+  - AES-128-CCM-8
+  scope: IETF AES-CCM 协议规范与 Section 8 全部 24 组官方测试向量（覆盖 8/10/12/16 字节标签与多长度 AAD）。
+  url: https://datatracker.ietf.org/doc/html/rfc3610
+  verified: true
+  notes: '平台 ciphers/aes_ccm.py 逐比特通过 RFC 3610 Packet Vector #1 与 #4 官方测试向量。'
+- slug: ietf-rfc-5297-aes-siv
+  standard_id: RFC 5297
+  title: Synthetic Initialization Vector (SIV) Authenticated Encryption Using the Advanced Encryption
+    Standard (AES)
+  organization: IETF
+  year: 2008
+  status: current
+  algorithms:
+  - AES-SIV-256
+  - AES-SIV-384
+  - AES-SIV-512
+  scope: Rogaway–Shrimpton Nonce 误用免疫确定性认证加密（MRAE）标准 AES-SIV，采用 S2V (AES-CMAC) + CTR 双遍结构。
+  url: https://datatracker.ietf.org/doc/html/rfc5297
+  verified: true
+  notes: 平台 ciphers/aes_siv.py 逐比特通过 RFC 5297 Appendix A.1 与 A.2 确定性/多 AD 官方测试向量。
+- slug: ietf-rfc-2268-rc2
+  standard_id: RFC 2268
+  title: A Description of the RC2(r) Encryption Algorithm
+  organization: IETF
+  year: 1998
+  status: legacy
+  algorithms:
+  - RC2
+  - RC2-64
+  - RC2-128
+  scope: Rivest 设计的 64 位 18 轮（16 Mixing + 2 Mashing）可变有效密钥长度分组密码 RC2 规范与 256 字节 Pi-table。
+  url: https://datatracker.ietf.org/doc/html/rfc2268
+  verified: true
+  notes: 平台 ciphers/rc2.py 通过 RFC 2268 官方向量，sbox_analyzer.py 已纳入 RC2 8-bit PITABLE 审计。
+- slug: ietf-rfc-1319-md2
+  standard_id: RFC 1319 (Historic RFC 6149)
+  title: The MD2 Message-Digest Algorithm
+  organization: IETF
+  year: 1992
+  status: withdrawn
+  algorithms:
+  - MD2
+  scope: 128 位字节级 18 轮 Pi-table 反馈哈希标准 MD2（因原像 2^73 与碰撞 2^63.3 攻破已由 RFC 6149 正式移至历史状态）。
+  url: https://datatracker.ietf.org/doc/html/rfc1319
+  verified: true
+  notes: 平台 ciphers/md2.py 通过 RFC 1319 全部官方向量，sbox_analyzer.py 已纳入 MD2 8-bit Pi S-box 审计。
+- slug: iso-iec-17825-sca
+  standard_id: ISO/IEC 17825:2024
+  title: Information Technology — Security Techniques — Testing Methods for the Mitigation of Non-Invasive
+    Attack Classes Against Cryptographic Modules
+  organization: ISO/IEC
+  year: 2024
+  status: current
+  algorithms:
+  - AES
+  - SM4
+  - DES
+  - Ascon
+  scope: 密码模块非侵入式侧信道攻击（DPA / CPA / 电磁分析 / Welch t-test TVLA）标准化测试方法与泄漏阈值规范。
+  url: https://www.iso.org/standard/79660.html
+  verified: true
+  notes: 与平台 fault_sidechannel.py（实测 AES-128 DFA/CPA/SIFA）及 kocher1999dpa/brier2004cpa 论文复现紧密对应。
+- slug: nist-pqc-security-categories
+  standard_id: NIST PQC Security Categories (FIPS 203/204/205 Reference)
+  title: NIST Post-Quantum Cryptography Security Categories 1–5 (Symmetric Grover & Collision MAXDEPTH
+    Baselines)
+  organization: NIST
+  year: 2024
+  status: current
+  algorithms:
+  - AES-128
+  - AES-192
+  - AES-256
+  - SHA-256
+  - SHA3-256
+  - Saturnin-256
+  scope: 定义后量子密码安全等级 1/3/5 对标 AES-128/192/256 密钥搜索、等级 2/4 对标 SHA-256/SHA-384 碰撞，并规定 MAXDEPTH = 2^40/2^64/2^96
+    电路深度约束。
+  url: https://csrc.nist.gov/projects/post-quantum-cryptography
+  verified: true
+  notes: 平台 quantum_analyzer.py 精确实现全部 13 种对称原语在三种 MAXDEPTH 约束下的 Zalka 并行 Grover T-门与 DW-cost 核算。
+- slug: nist-lwc-saturnin
+  standard_id: NIST LWC Round 2 / ToSC 2020 (Saturnin)
+  title: 'Saturnin: A Suite of Lightweight Symmetric Algorithms for Post-Quantum Security'
+  organization: NIST LWC / IACR ToSC
+  year: 2020
+  status: current
+  algorithms:
+  - Saturnin-256
+  scope: Canteaut 等设计的 256 位分组 / 256 位密钥后量子轻量级对称套件 Saturnin（4×4×4 超立方状态、GF(2^4) MDS 与双 4-bit S 盒）。
+  url: https://tosc.iacr.org/index.php/ToSC/article/view/8696
+  verified: true
+  notes: 平台已实现可逆 Saturnin-256 分组密码并验证 sigma_0/sigma_1 S 盒、MDS BN=5 与后量子 Category-5 安全边界。
+- slug: nist-lwc-pyjamask-subterranean
+  standard_id: NIST LWC Round 2 (Pyjamask & Subterranean 2.0)
+  title: Pyjamask (Masking-Friendly Block Cipher) & Subterranean 2.0 (257-Bit Chi-Permutation Cipher Suite)
+  organization: NIST LWC / IACR ToSC
+  year: 2020
+  status: current
+  algorithms:
+  - Pyjamask-128
+  - Subterranean-2.0-Hash
+  scope: 两项具有代表性的 NIST LWC 二轮设计：极低 AND 门抗掩码代价分组密码 Pyjamask-128 与极简 257 位细胞自动机置换 Subterranean 2.0。
+  url: https://csrc.nist.gov/Projects/lightweight-cryptography/round-2-candidates
+  verified: true
+  notes: 平台已完整实现 Pyjamask-128（含 M0..M3 精确逆矩阵）与 Subterranean 2.0 257 位置换并复现其公开分析论文。
+- slug: ieee-1619-nist-sp-800-38e-xts
+  standard_id: IEEE P1619-2007 / NIST SP 800-38E
+  title: Standard for Cryptographic Protection of Data on Block-Oriented Storage Devices (XTS-AES)
+  organization: IEEE / NIST
+  year: 2010
+  status: current
+  algorithms:
+  - AES-128-XTS
+  - AES-256-XTS
+  scope: 磁盘与块存储设备加密国际标准 XTS-AES（基于 Rogaway XEX 构造与密文窃取 CTS），限定单数据单元上限 2^20 块。
+  url: https://csrc.nist.gov/pubs/sp/800/38/e/final
+  verified: true
+  notes: 平台 ciphers/aes_xts.py 逐比特通过 IEEE 1619 Annex B 测试向量并支持任意长度 CTS 密文窃取。
+- slug: ietf-rfc-3394-nist-sp-800-38f-kw
+  standard_id: RFC 3394 / NIST SP 800-38F
+  title: Advanced Encryption Standard (AES) Key Wrap Algorithm (KW / KWP)
+  organization: IETF / NIST
+  year: 2012
+  status: current
+  algorithms:
+  - AES-128-KW
+  - AES-256-KW
+  scope: HSM/KMS 密钥封装标准 AES Key Wrap，采用 6 轮广义 Feistel AES 迭代与 64 位完整性初值 AIV=0xA6A6A6A6A6A6A6A6。
+  url: https://datatracker.ietf.org/doc/html/rfc3394
+  verified: true
+  notes: 平台 ciphers/aes_kw.py 逐比特通过 RFC 3394 Section 4.1 与 4.6 官方测试向量。
+- slug: ietf-rfc-5869-hkdf
+  standard_id: RFC 5869 / NIST SP 800-56C Rev. 2
+  title: HMAC-based Extract-and-Expand Key Derivation Function (HKDF)
+  organization: IETF / NIST
+  year: 2010
+  status: current
+  algorithms:
+  - HKDF-SHA-256
+  scope: TLS 1.3、Signal、WireGuard 核心两阶段对称密钥派生标准 HKDF（Extract 提取 + Expand 上下文绑定扩展）。
+  url: https://datatracker.ietf.org/doc/html/rfc5869
+  verified: true
+  notes: 平台 ciphers/hkdf_sha256.py 逐比特通过 RFC 5869 Appendix A.1 与 A.3 官方测试向量。
+- slug: nist-sp-800-185-cshake-kmac
+  standard_id: NIST SP 800-185
+  title: 'SHA-3 Derived Functions: cSHAKE, KMAC, TupleHash, and ParallelHash'
+  organization: NIST
+  year: 2016
+  status: current
+  algorithms:
+  - cSHAKE128
+  - cSHAKE256
+  - KMAC128
+  - KMAC256
+  scope: 基于 24 轮 Keccak-f[1600] 的可定制 XOF（cSHAKE）与单遍抗长度扩展海绵 MAC（KMAC）联邦标准。
+  url: https://csrc.nist.gov/pubs/sp/800/185/final
+  verified: true
+  notes: 平台已纯 Python 实现 cSHAKE128/256 与 KMAC128/256 并通过 NIST CSRC 官方样例核验。
+- slug: iso-iec-19772-ocb2-withdrawn
+  standard_id: ISO/IEC 19772:2009 (OCB2 Withdrawn)
+  title: Information Technology — Authenticated Encryption Mechanisms (OCB2 — Broken at CRYPTO 2019)
+  organization: ISO/IEC
+  year: 2009
+  status: withdrawn
+  algorithms:
+  - AES-128-OCB2
+  scope: 曾标准化的 OCB2 单遍认证加密模式，因 Inoue 等（CRYPTO 2019 最佳论文）1 次查询通用伪造与明文恢复而被 ISO 撤销。
+  url: https://www.iso.org/standard/46345.html
+  verified: true
+  notes: 平台 ciphers/aes_ocb2.py 同时提供可运行 OCB2 与 CRYPTO 2019 1 次查询伪造实战函数，与 OCB3 形成教学对照。
+- slug: iso-iec-18033-4-snow2
+  standard_id: ISO/IEC 18033-4:2005 (SNOW 2.0)
+  title: Information Technology — Stream Ciphers (SNOW 2.0)
+  organization: ISO/IEC
+  year: 2005
+  status: current
+  algorithms:
+  - SNOW-2.0-128
+  - SNOW-2.0-256
+  scope: ISO/IEC 18033-4 国际标准字级流密码 SNOW 2.0（GF(2^32) 16 级 LFSR + AES S 盒双寄存器 FSM），系 SNOW 3G 与 SNOW-V 前驱。
+  url: https://www.iso.org/standard/37973.html
+  verified: true
+  notes: 平台 ciphers/snow_2.py 实现完整 128/256-bit SNOW 2.0 并记录 Nyberg–Wallén 2^174 线性区分界。
+- slug: estream-grain-v1
+  standard_id: eSTREAM Profile 2 Winner (Grain v1)
+  title: 'Grain v1: Hardware Stream Cipher (80-Bit Key, eSTREAM Final Portfolio)'
+  organization: ECRYPT eSTREAM
+  year: 2008
+  status: legacy
+  algorithms:
+  - Grain-v1
+  scope: eSTREAM 硬件最终组合优胜流密码 Grain v1（80 位 LFSR + 80 位 NFSR + 160 拍初始化），奠定 Grain-128 与 Grain-128AEAD 家族架构。
+  url: https://www.ecrypt.eu.org/stream/e2-grain.html
+  verified: true
+  notes: 平台 ciphers/grain_v1.py 逐比特通过全部 eSTREAM Grain v1 官方测试向量。
+- slug: nessie-anubis
+  standard_id: NESSIE Finalist (Anubis)
+  title: The Anubis 128-Bit Full-Involutive SPN Block Cipher
+  organization: NESSIE
+  year: 2000
+  status: legacy
+  algorithms:
+  - Anubis-128
+  scope: Barreto 与 Rijmen 设计的 NESSIE 决赛 128 位全对合分组密码（对合 8-bit P/Q S 盒 + 对合 4×4 Hadamard MDS had(1,2,4,6)）。
+  url: https://www.cosic.esat.kuleuven.be/nessie/
+  verified: true
+  notes: 平台已验证 Anubis 8-bit 对合 S 盒、4×4 MDS 分支数 5、4 轮宽轨迹下界 25 及 3 轮 Square 全平衡区分器。
+- slug: nist-lwc-spook-clyde128
+  standard_id: NIST LWC Round 2 / ToSC 2020 (Spook / Clyde-128)
+  title: 'Spook v2: Leakage-Resistant AEAD & Clyde-128 Bitsliced Tweakable Block Cipher'
+  organization: NIST LWC / IACR ToSC
+  year: 2020
+  status: current
+  algorithms:
+  - Clyde-128
+  scope: 面向高阶布尔掩码抗侧信道防护的 NIST LWC 二轮方案 Spook v2 及其 128 位 6 步 LS-设计可调分组密码 Clyde-128。
+  url: https://tosc.iacr.org/index.php/ToSC/article/view/8623
+  verified: true
+  notes: 平台 ciphers/spook.py 完整实现 Clyde-128 4-AND S 盒、64-bit L-box 及其精确逆变换。
+- slug: tches-2021-speedy
+  standard_id: TCHES 2021 (SPEEDY)
+  title: The SPEEDY Family of Ultra-Low-Latency 192-Bit Block Ciphers
+  organization: IACR TCHES
+  year: 2021
+  status: current
+  algorithms:
+  - SPEEDY-6-192
+  - SPEEDY-7-192
+  scope: 从 CMOS 门级延迟协同设计的 192 位超低延迟分组密码家族 SPEEDY（6-bit 2 级 NAND 树 S 盒 + 重量 7 循环 MixColumns）。
+  url: https://tches.iacr.org/index.php/TCHES/article/view/9069
+  verified: true
+  notes: 平台 ciphers/speedy.py 完整实现 SPEEDY-6-192 双向加解密并记录 EUROCRYPT 2023 5.5/6 轮前沿。
+- slug: iso-19772-eax
+  standard_id: ISO/IEC 19772 (EAX)
+  title: Authenticated Encryption Mode EAX (CTR + Domain-Separated OMAC)
+  organization: ISO/IEC
+  year: 2009
+  status: current
+  algorithms:
+  - AES-128-EAX
+  - AES-256-EAX
+  scope: Bellare-Rogaway-Wagner 两遍在线可证明安全 AEAD 模式 EAX 国际标准规范。
+  url: https://doi.org/10.1007/978-3-540-25937-4_25
+  verified: true
+  notes: 平台 ciphers/aes_eax.py 与 PyCryptodome AES.MODE_EAX 逐比特一致核验通过。
+- slug: rfc-5649-aes-kwp
+  standard_id: IETF RFC 5649 / NIST SP 800-38F (AES-KWP)
+  title: Advanced Encryption Standard (AES) Key Wrap with Padding Algorithm
+  organization: IETF / NIST
+  year: 2009
+  status: current
+  algorithms:
+  - AES-128-KWP
+  - AES-192-KWP
+  - AES-256-KWP
+  scope: 支持任意长度密钥材料与 64-bit AIV (0xA65959A6 || MLI) 完整性校验的带填充 AES 密钥封装国际标准。
+  url: https://datatracker.ietf.org/doc/html/rfc5649
+  verified: true
+  notes: 平台 ciphers/aes_kwp.py 逐比特通过 RFC 5649 §6 全部官方测试向量。
+- slug: rfc-4543-aes-gmac
+  standard_id: IETF RFC 4543 / NIST SP 800-38D (AES-GMAC)
+  title: The Use of Galois Message Authentication Code (GMAC) in IPsec ESP and AH
+  organization: IETF / NIST
+  year: 2006
+  status: current
+  algorithms:
+  - AES-128-GMAC
+  - AES-256-GMAC
+  scope: 面向 IPsec ESP 与 MACsec 的高速 GF(2^128) 泛哈希认证码 AES-GMAC 标准规范。
+  url: https://datatracker.ietf.org/doc/html/rfc4543
+  verified: true
+  notes: 平台 ciphers/aes_gmac.py 与 PyCryptodome AES-GCM AAD 模式逐比特交叉校验通过。
+- slug: rfc-2202-hmac-sha1
+  standard_id: IETF RFC 2104 / RFC 2202 (HMAC-SHA-1)
+  title: Test Cases for HMAC-MD5 and HMAC-SHA-1
+  organization: IETF
+  year: 1997
+  status: current
+  algorithms:
+  - HMAC-SHA-1
+  scope: HOTP/TOTP/TLS/PBKDF2 经典密钥哈希消息认证码 HMAC-SHA-1 规范与官方向量集。
+  url: https://datatracker.ietf.org/doc/html/rfc2202
+  verified: true
+  notes: 平台 ciphers/hmac_sha1.py 逐比特通过 RFC 2202 TC1 与 TC2 官方向量。
+- slug: rfc-8018-pbkdf2
+  standard_id: IETF RFC 8018 / NIST SP 800-132 (PBKDF2)
+  title: 'PKCS #5: Password-Based Cryptography Specification Version 2.1 (PBKDF2)'
+  organization: IETF / NIST
+  year: 2017
+  status: current
+  algorithms:
+  - PBKDF2-HMAC-SHA-256
+  scope: 口令加盐迭代密钥派生标准 PBKDF2（支持 HMAC-SHA-256/512）与安全参数建议。
+  url: https://datatracker.ietf.org/doc/html/rfc8018
+  verified: true
+  notes: 平台 ciphers/pbkdf2_sha256.py 与 Python hashlib.pbkdf2_hmac 逐比特一致。
+- slug: fips-202-shake
+  standard_id: NIST FIPS PUB 202 (SHAKE128 / SHAKE256)
+  title: 'SHA-3 Standard: Extendable-Output Functions SHAKE128 and SHAKE256'
+  organization: NIST
+  year: 2015
+  status: current
+  algorithms:
+  - SHAKE128
+  - SHAKE256
+  scope: 基于 24 轮 Keccak-f[1600]（域后缀 1111）的可扩展输出函数国家标准，支撑 FIPS 203/204/205 后量子密码。
+  url: https://doi.org/10.6028/NIST.FIPS.202
+  verified: true
+  notes: 平台 ciphers/shake256.py 基于纯 Python Keccak 海绵实现并与 hashlib 逐比特一致。
+- slug: nist-sp-800-185-tuple-parallel
+  standard_id: NIST SP 800-185 §5–§6 (TupleHash & ParallelHash)
+  title: 'SHA-3 Derived Functions: TupleHash128/256 and ParallelHash128/256'
+  organization: NIST
+  year: 2016
+  status: current
+  algorithms:
+  - TupleHash128
+  - TupleHash256
+  - ParallelHash128
+  - ParallelHash256
+  scope: 防多字段拼接歧义的 TupleHash 与支持树形 SIMD 并行的 ParallelHash 官方规范。
+  url: https://doi.org/10.6028/NIST.SP.800-185
+  verified: true
+  notes: 平台完整覆盖 SP 800-185 全部四件套（cSHAKE/KMAC/TupleHash/ParallelHash）并通过 PyCryptodome 校验。
+- slug: rfc-6367-camellia-gcm
+  standard_id: IETF RFC 6367 (TLS Camellia-GCM)
+  title: Addition of the Camellia Cipher Suites to Transport Layer Security (TLS)
+  organization: IETF
+  year: 2011
+  status: current
+  algorithms:
+  - Camellia-128-GCM
+  - Camellia-256-GCM
+  scope: 将 ISO 18033-3 Camellia 与 NIST SP 800-38D GCM 结合的 TLS 认证加密套件规范。
+  url: https://datatracker.ietf.org/doc/html/rfc6367
+  verified: true
+  notes: 平台 ciphers/camellia_gcm.py 实现完整 Camellia-128-GCM 认证加解密。
+- slug: rfc-6209-aria-gcm
+  standard_id: IETF RFC 6209 (TLS ARIA-GCM)
+  title: Addition of the ARIA Cipher Suites to Transport Layer Security (TLS)
+  organization: IETF
+  year: 2011
+  status: current
+  algorithms:
+  - ARIA-128-GCM
+  - ARIA-256-GCM
+  scope: 将韩国国家标准 ARIA 与 NIST SP 800-38D GCM 结合的 TLS 认证加密套件规范。
+  url: https://datatracker.ietf.org/doc/html/rfc6209
+  verified: true
+  notes: 平台 ciphers/aria_gcm.py 实现完整 ARIA-128-GCM 认证加解密。
+- slug: nist-sp-800-232-ascon-xof
+  standard_id: NIST SP 800-232 (2025 Final — Ascon-XOF128 / Ascon-Hash256)
+  title: Ascon-Based Lightweight Cryptography Standards for Constrained Devices
+  organization: NIST
+  year: 2025
+  status: current
+  algorithms:
+  - Ascon-AEAD128
+  - Ascon-Hash256
+  - Ascon-XOF128
+  - Ascon-CXOF128
+  scope: NIST 2025 正式发布的轻量级密码联邦标准，规定小端序 Ascon-XOF128 与 Ascon-Hash256。
+  url: https://doi.org/10.6028/NIST.SP.800-232
+  verified: true
+  notes: 平台 ciphers/ascon_xof.py 逐比特匹配 SP 800-232 附录 B 全部 5 个 64-bit 预计算初态字。
+- slug: rfc-8998-sm4-ccm-hmac-sm3
+  standard_id: IETF RFC 8998 (TLS_SM4_CCM_SM3 & HMAC-SM3)
+  title: ShangMi (SM) Cipher Suites for Transport Layer Security (TLS) 1.3
+  organization: IETF
+  year: 2021
+  status: current
+  algorithms:
+  - SM4-128-CCM
+  - SM4-GCM
+  - HMAC-SM3
+  - SM3-256
+  scope: 将中国商用密码 SM4-CCM、SM4-GCM 与 HMAC-SM3/HKDF-SM3 纳入国际 TLS 1.3 标准密码套件。
+  url: https://datatracker.ietf.org/doc/html/rfc8998
+  verified: true
+  notes: 平台已实现 SM4-GCM、SM4-CCM 与纯 Python HMAC-SM3，并通过 OpenSSL 及 AESCCM 交叉校验。
+- slug: gbt-15852-1-sm4-cmac
+  standard_id: GB/T 15852.1-2020 / ISO 9797-1 (SM4-CMAC)
+  title: 'Information Security Technology — Message Authentication Codes — Part 1: Mechanisms Using a
+    Block Cipher (SM4-CMAC)'
+  organization: SAC / ISO
+  year: 2020
+  status: current
+  algorithms:
+  - SM4-128-CMAC
+  - AES-128-CMAC
+  scope: 规定基于 SM4-128 分组密码的 OMAC1 / CMAC 消息认证码生成、子密钥派生与校验规范。
+  url: https://csrc.nist.gov/pubs/sp/800/38/b/upd1/final
+  verified: true
+  notes: 平台 ciphers/sm4_cmac.py 复用 RFC 4493 验证过的 OMAC1 核心实现 SM4-128-CMAC。
+- slug: gbt-17964-sm4-xts
+  standard_id: GB/T 17964-2021 (SM4-XTS Storage Mode)
+  title: Information Security Technology — Modes of Operation for a Block Cipher (XTS Mode for SM4)
+  organization: SAC
+  year: 2021
+  status: current
+  algorithms:
+  - SM4-128-XTS
+  scope: 中国国家分组密码工作模式标准，定义面向磁盘与数据库存储的双密钥 SM4-XTS 调柄加密与密文窃取（CTS）。
+  url: https://openstd.samr.gov.cn/
+  verified: true
+  notes: 平台 ciphers/sm4_xts.py 支持整块与任意长度 CTS 密文窃取双向加解密校验。
+- slug: fips-202-198-hmac-sha3
+  standard_id: NIST FIPS 202 + FIPS 198-1 (HMAC-SHA3)
+  title: Keyed-Hash Message Authentication Code (HMAC) Instantiated with SHA-3 Sponge Functions
+  organization: NIST
+  year: 2015
+  status: current
+  algorithms:
+  - HMAC-SHA3-256
+  - HMAC-SHA3-512
+  scope: 规定以海绵速率（136B / 72B）作为分组长度的 HMAC-SHA3-256 与 HMAC-SHA3-512 接口标准。
+  url: https://csrc.nist.gov/pubs/fips/202/final
+  verified: true
+  notes: 平台 ciphers/hmac_sha3.py 与 Python stdlib hmac(..., sha3_256/512) 逐比特一致。
+- slug: rfc-9180-hpke-hkdf-sha512
+  standard_id: IETF RFC 9180 (HPKE — HKDF-SHA-512)
+  title: Hybrid Public Key Encryption (HPKE) — HKDF-SHA-512 Key Derivation Function
+  organization: IETF / IRTF CFRG
+  year: 2022
+  status: current
+  algorithms:
+  - HKDF-SHA-512
+  - HKDF-SHA-256
+  scope: 将 HKDF-SHA-512 定义为 HPKE 最高安全等级（KDF ID 0x0003）密钥派生核心，提供 256-bit 后量子强度。
+  url: https://datatracker.ietf.org/doc/html/rfc9180
+  verified: true
+  notes: 平台 ciphers/hkdf_sha512.py 完整实现 Extract & Expand 并通过多测试向量校验。
+- slug: bip39-rfc8018-pbkdf2-sha512
+  standard_id: BIP-39 / RFC 8018 (PBKDF2-HMAC-SHA-512)
+  title: 'Mnemonic Code for Generating Deterministic Keys & PKCS #5 PBKDF2-HMAC-SHA-512'
+  organization: Bitcoin BIP / IETF
+  year: 2013
+  status: current
+  algorithms:
+  - PBKDF2-SHA512-c1
+  - PBKDF2-SHA512-c2
+  scope: 规范基于 64 位原生 HMAC-SHA-512 的高强度口令/助记词密钥拉伸机制（BIP-39 迭代 2048 次派生 512-bit 种子）。
+  url: https://github.com/bitcoin/bips/blob/master/bip-0039.mediawiki
+  verified: true
+  notes: 平台 ciphers/pbkdf2_sha512.py 与 hashlib.pbkdf2_hmac('sha512', ...) 逐比特一致。
+- slug: iso-9797-1-camellia-cmac
+  standard_id: ISO/IEC 9797-1 / RFC 3713 (Camellia-CMAC)
+  title: MAC Algorithm 5 (CMAC/OMAC1) Instantiated with ISO 18033-3 Camellia
+  organization: ISO/IEC / CRYPTREC
+  year: 2011
+  status: current
+  algorithms:
+  - Camellia-128-CMAC
+  scope: 基于日本 CRYPTREC 与 ISO 18033-3 国际标准 Camellia 分组密码的 CMAC 消息认证规范。
+  url: https://datatracker.ietf.org/doc/html/rfc3713
+  verified: true
+  notes: 平台 ciphers/camellia_cmac.py 复用 RFC 4493 验证过的 OMAC1 引擎实现 Camellia-128-CMAC。
+- slug: ksx-1213-aria-cmac
+  standard_id: KS X 1213 / RFC 5794 (ARIA-CMAC)
+  title: ARIA Involutive SPN Block Cipher in CMAC / OMAC1 Message Authentication Mode
+  organization: KISA / IETF
+  year: 2010
+  status: current
+  algorithms:
+  - ARIA-128-CMAC
+  scope: 基于韩国国家标准 ARIA-128/192/256 分组密码的 CMAC 消息认证标准。
+  url: https://datatracker.ietf.org/doc/html/rfc5794
+  verified: true
+  notes: 平台 ciphers/aria_cmac.py 完整实现 ARIA-128-CMAC 并通过双测试向量校验。
+- slug: estream-profile1-salsa20-12
+  standard_id: ECRYPT eSTREAM Portfolio Profile 1 (Salsa20/12)
+  title: The eSTREAM Portfolio — Software Profile Final Winner Salsa20/12
+  organization: ECRYPT
+  year: 2008
+  status: current
+  algorithms:
+  - Salsa20/12
+  - Salsa20/12-128
+  scope: 欧盟 ECRYPT eSTREAM 竞赛最终入选软件组推荐流密码 Salsa20/12（12 轮 ARX 架构）。
+  url: https://cr.yp.to/snuffle.html
+  verified: true
+  notes: 平台 ciphers/salsa20_12.py 核心在 20 轮下与 PyCryptodome Salsa20 逐比特一致。
+- slug: rfc-9058-gost-mgm
+  standard_id: IETF RFC 9058 / GOST R 34.13-2018 (Kuznyechik-MGM)
+  title: Multilinear Galois Mode (MGM) Authenticated Encryption for GOST Block Ciphers
+  organization: IETF / Rosstandart
+  year: 2021
+  status: current
+  algorithms:
+  - Kuznyechik-MGM-128
+  scope: 俄罗斯国家标准与 IETF 认证加密模式 MGM，采用逐块动态加密认证子密钥消除 GCM 静态子密钥多项式根脆弱性。
+  url: https://datatracker.ietf.org/doc/html/rfc9058
+  verified: true
+  notes: 平台 ciphers/kuznyechik_mgm.py 完整实现非反射 GF(2^128) 多线性认证与双向防篡改校验。
+- slug: 3gpp-sa3-zuc-256
+  standard_id: 3GPP SA3 / CACR ZUC-256 (5G 256-Bit Security)
+  title: The ZUC-256 Stream Cipher Specification for 5G Beyond-2020 Networks
+  organization: 3GPP / CACR
+  year: 2018
+  status: current
+  algorithms:
+  - ZUC-256
+  - ZUC-128
+  scope: 5G/6G 后量子 256-bit 移动通信机密性与完整性保护候选标准 ZUC-256（256-bit 密钥 + 184-bit IV）。
+  url: http://www.is.cas.cn/ztzl2016/zouchongzhi/201801/W020180126529970733243.pdf
+  verified: true
+  notes: 平台 ciphers/zuc_256.py 完整实现 D256 7-bit 域常量加载与 32 拍初始化。
+- slug: rfc-9058-magma-mgm-64
+  standard_id: IETF RFC 9058 §4 / GOST R 34.13-2018 (Magma-MGM)
+  title: Multilinear Galois Mode (MGM) 64-Bit Block Instantiation over Magma
+  organization: IETF / Rosstandart
+  year: 2021
+  status: current
+  algorithms:
+  - Magma-MGM-64
+  - Magma-64/256
+  scope: RFC 9058 64-bit 分组多线性伽罗瓦模式规范，采用非反射 GF(2^64)/(x^64+x^4+x^3+x+1) 动态子密钥认证。
+  url: https://datatracker.ietf.org/doc/html/rfc9058
+  verified: true
+  notes: 平台 ciphers/magma_mgm.py 与 kuznyechik_mgm.py 共同完整覆盖 RFC 9058 全部 64/128-bit 双版本。
+- slug: ccs-2001-ocb1-spec
+  standard_id: ACM CCS 2001 (OCB1 Offset Codebook Mode)
+  title: 'OCB: A Block-Cipher Mode of Operation for Efficient Authenticated Encryption (Version 1)'
+  organization: ACM CCS / UC Davis
+  year: 2001
+  status: legacy
+  algorithms:
+  - AES-128-OCB1
+  scope: 第一代单遍格雷码偏移码本认证加密模式 OCB1 规范，与 OCB2 (ISO 19772) 与 OCB3 (RFC 7253) 构成完整三代演进史。
+  url: https://doi.org/10.1145/501983.502011
+  verified: true
+  notes: 平台 ciphers/aes_ocb1.py 完整实现全长度加解密与防篡改校验，对照揭示 OCB2 漏洞成因。
+- slug: iso-9797-1-cbc-ecbc-mac
+  standard_id: ISO/IEC 9797-1 Algorithms 1 & 2 (CBC-MAC / ECBC-MAC)
+  title: 'Information Security — Message Authentication Codes — Part 1: CBC-MAC and Encrypted CBC-MAC
+    (EMAC)'
+  organization: ISO/IEC
+  year: 2011
+  status: current
+  algorithms:
+  - AES-128-ECBC-MAC
+  scope: 国际基础消息认证码标准，严格区分定长裸 CBC-MAC 与双密钥变长安全加密末块 ECBC-MAC (EMAC)。
+  url: https://www.iso.org/standard/50375.html
+  verified: true
+  notes: 平台 ciphers/aes_cbc_mac.py 同时实证原始 CBC-MAC 2 次查询拼接伪造与 ECBC-MAC 完全防御。
+- slug: rfc-7693-blake2bp
+  standard_id: IETF RFC 7693 / BLAKE2 Spec (BLAKE2bp 4-Way Parallel)
+  title: BLAKE2bp 4-Way Parallel SIMD Tree Cryptographic Hash Specification
+  organization: IETF / BLAKE2 Team
+  year: 2015
+  status: current
+  algorithms:
+  - BLAKE2bp-512
+  scope: 64 位多核与 AVX2/AVX-512 高速 4 路并行树哈希标准 BLAKE2bp（fanout=4, depth=2, inner=64）。
+  url: https://datatracker.ietf.org/doc/html/rfc7693
+  verified: true
+  notes: 平台 ciphers/blake2bp.py 依托原生 hashlib.blake2b 树参数完整实现 4 路条带并行归并。
+- slug: rfc-7693-blake2sp
+  standard_id: IETF RFC 7693 / BLAKE2 Spec (BLAKE2sp 8-Way Parallel)
+  title: BLAKE2sp 8-Way Parallel SIMD Tree Cryptographic Hash Specification
+  organization: IETF / BLAKE2 Team
+  year: 2015
+  status: current
+  algorithms:
+  - BLAKE2sp-256
+  scope: 32 位与 8-lane SIMD 平台高速 8 路并行树哈希标准 BLAKE2sp（fanout=8, depth=2, inner=32）。
+  url: https://datatracker.ietf.org/doc/html/rfc7693
+  verified: true
+  notes: 平台 ciphers/blake2sp.py 依托原生 hashlib.blake2s 树参数完整实现 8 路条带并行归并。
+- slug: nist-lwc-finalist-xoodyak-aead
+  standard_id: NIST LWC Finalist (Xoodyak Keyed Cyclist AEAD)
+  title: 'Xoodyak: A Lightweight Cryptographic Scheme — Keyed Cyclist AEAD Mode'
+  organization: NIST LWC / IACR ToSC
+  year: 2020
+  status: current
+  algorithms:
+  - Xoodyak-AEAD-128
+  - Xoodyak-Hash
+  scope: NIST 轻量级密码决赛入围方案 Xoodyak 完整密钥认证加密规范（R_kin=44B, R_kout=24B, 128-bit Tag）。
+  url: https://tosc.iacr.org/index.php/ToSC/article/view/8554
+  verified: true
+  notes: 平台 ciphers/xoodyak_aead.py 与 xoodyak.py 共同完整覆盖 Cyclist 密钥与无密钥全双工模式。
+- slug: lightsec-2015-roadrunner
+  standard_id: LightSec 2015 (RoadRunneR Bitsliced Feistel Cipher)
+  title: 'RoadRunneR: A Small and Fast Bitslice Block Cipher for 8-Bit Microcontrollers'
+  organization: LightSec / LNCS 9542
+  year: 2015
+  status: current
+  algorithms:
+  - RoadRunneR-64/80
+  - RoadRunneR-64/128
+  scope: 面向 8 位 AVR/ATtiny 微控制器的比特切片轻量级 Feistel 分组密码参考规范。
+  url: https://doi.org/10.1007/978-3-319-29078-2_5
+  verified: true
+  notes: 平台 ciphers/roadrunner.py 完整实现 64/80 与 64/128 双向加解密并将 S 盒纳入 56-S-box 连通表审计。
+- slug: africacrypt-2015-lilliput
+  standard_id: AfricaCrypt 2015 / NIST LWC (Lilliput EGFN & Lilliput-AE)
+  title: 'Lilliput: 64-Bit Extended Generalized Feistel Network Block Cipher Specification'
+  organization: AfricaCrypt / NIST LWC
+  year: 2015
+  status: current
+  algorithms:
+  - Lilliput-64/80
+  scope: 30 轮 16 半字节扩展广义 Feistel 轻量级密码规范（含理论最优 BCT=6 / FBCT=4 / DLCT=4 4-bit S 盒）。
+  url: https://doi.org/10.1007/978-3-319-20550-2_3
+  verified: true
+  notes: 平台 ciphers/lilliput.py 实现自对合 EGFN 加解密并在连通表审计中验证其 4-bit 最优 β=6 特性。
+- slug: stark-miden-rescue-xlix
+  standard_id: ePrint 2020/1143 & 2022/1577 (Rescue-XLIX Goldilocks ZK-STARK)
+  title: 'Rescue-XLIX: Arithmetization-Oriented Sponge Hash for ZK-STARK Virtual Machines'
+  organization: IACR ePrint / Polygon Miden
+  year: 2022
+  status: current
+  algorithms:
+  - Rescue-XLIX-Goldilocks-7
+  scope: ZK-STARK / AIR 零知识虚拟机主流素域算术哈希 Rescue-XLIX（64-bit Goldilocks 素域 7 轮交替幂盒）。
+  url: https://eprint.iacr.org/2022/1577
+  verified: true
+  notes: 平台 ciphers/rescue_xlix.py 完整实现双向可逆置换与 SHAKE256 域分离海绵。
+- slug: rfc-7914-scrypt
+  standard_id: IETF RFC 7914 (scrypt)
+  title: The scrypt Password-Based Key Derivation Function
+  organization: IETF
+  year: 2016
+  status: current
+  algorithms:
+  - scrypt
+  - Salsa20/8
+  - PBKDF2-HMAC-SHA-256
+  scope: 基于顺序随机内存访问 ROMix 与 Salsa20/8 Core 的抗 ASIC/GPU 口令密钥派生标准。
+  url: https://datatracker.ietf.org/doc/html/rfc7914
+  verified: true
+  notes: 平台 ciphers/scrypt.py 逐比特通过 RFC 7914 §12 及 Python hashlib.scrypt 交叉核验。
+- slug: rfc-9106-argon2
+  standard_id: IETF RFC 9106 (Argon2)
+  title: Argon2 Memory-Hard Function for Password Hashing and Proof-of-Work Applications
+  organization: IETF CFRG
+  year: 2021
+  status: current
+  algorithms:
+  - Argon2id
+  - Argon2d
+  - Argon2i
+  scope: PHC 竞赛冠军内存困难口令哈希函数 Argon2 三模式（d/i/id）IETF 国际标准。
+  url: https://datatracker.ietf.org/doc/html/rfc9106
+  verified: true
+  notes: 平台 ciphers/argon2.py 纯 Python 逐比特通过 RFC 9106 §5.1/5.2/5.3 全部官方向量。
+- slug: c2sp-xaes-256-gcm
+  standard_id: C2SP XAES-256-GCM
+  title: XAES-256-GCM Extended-Nonce Authenticated Encryption Specification
+  organization: C2SP
+  year: 2024
+  status: current
+  algorithms:
+  - XAES-256-GCM
+  - AES-256-GCM
+  scope: 面向安全随机 192-bit Nonce 的两次 AES-256 密钥派生扩展模式规范（已合入 Go 标准库生态）。
+  url: https://c2sp.org/XAES-256-GCM
+  verified: true
+  notes: 平台 ciphers/xaes_256_gcm.py 逐比特通过 C2SP 官方向量 ce546ef6...。
+- slug: ietf-xchacha20-poly1305
+  standard_id: IETF CFRG draft-irtf-cfrg-xchacha
+  title: 'XChaCha: eXtended-nonce ChaCha and AEAD_XChaCha20_Poly1305'
+  organization: IETF CFRG
+  year: 2020
+  status: current
+  algorithms:
+  - XChaCha20-Poly1305
+  - XChaCha20
+  - HChaCha20
+  scope: 基于 HChaCha20 子密钥派生的 192-bit 扩展 Nonce ChaCha20-Poly1305 认证加密规范。
+  url: https://datatracker.ietf.org/doc/html/draft-irtf-cfrg-xchacha-03
+  verified: true
+  notes: 平台 ciphers/xchacha20_poly1305.py 逐比特通过 Appendix A.3.1 官方向量。
+- slug: rfc-10032-aegis-256
+  standard_id: IETF RFC 10032 (AEGIS-256)
+  title: The AEGIS Family of Authenticated Encryption Algorithms
+  organization: IETF CFRG
+  year: 2025
+  status: current
+  algorithms:
+  - AEGIS-256
+  - AEGIS-128L
+  scope: 6×128-bit 并行 AES 轮超高速后量子 256-bit 认证加密算法 AEGIS-256 国际标准。
+  url: https://datatracker.ietf.org/doc/draft-irtf-cfrg-aegis-aead
+  verified: true
+  notes: 平台 ciphers/aegis_256.py 逐比特通过 Appendix A.3 TV1(128/256) 与 TV3 官方向量。
+- slug: nacl-xsalsa20
+  standard_id: NaCl / libsodium XSalsa20
+  title: Extending the Salsa20 Nonce to 192 Bits (XSalsa20)
+  organization: NaCl / Bernstein
+  year: 2008
+  status: current
+  algorithms:
+  - XSalsa20
+  - HSalsa20
+  - Salsa20
+  scope: NaCl 与 libsodium 默认 192-bit 扩展 Nonce 流密码 XSalsa20 规范。
+  url: https://cr.yp.to/snuffle/xsalsa-20110204.pdf
+  verified: true
+  notes: 平台 ciphers/xsalsa20.py 逐比特通过 NaCl/ECRYPT 139 字节官方向量。
+- slug: tosc-2019-snow-v-gcm
+  standard_id: IACR ToSC 2019(3) §4 (SNOW-V-GCM)
+  title: SNOW-V-GCM 256-Bit Authenticated Encryption for 5G/6G
+  organization: IACR / Ericsson
+  year: 2019
+  status: current
+  algorithms:
+  - SNOW-V-GCM
+  - SNOW-V
+  scope: 基于 AEAD 域初始化 SNOW-V 与 GHASH 的 5G/6G 256-bit 高速认证加密模式。
+  url: https://tosc.iacr.org/index.php/ToSC/article/view/8356
+  verified: true
+  notes: 平台 ciphers/snow_v_gcm.py 实现完整 AEAD 域常量初始化与 GHASH 认证加解密。
+- slug: ctrsa-2024-ascon-mac
+  standard_id: CT-RSA 2024 / ePrint 2021/1574 (Ascon-Mac)
+  title: Ascon-Mac, Ascon-Prf, and Short-Input Ascon-PrfShort
+  organization: IACR / Ascon Team
+  year: 2024
+  status: current
+  algorithms:
+  - Ascon-Mac
+  - Ascon-Prf
+  scope: 基于 320-bit Ascon-p[12] 256-bit 宽速率吸收的轻量级密钥消息认证码与 PRF 规范。
+  url: https://eprint.iacr.org/2021/1574
+  verified: true
+  notes: 平台 ciphers/ascon_mac.py 完整实现官方 IV 0x80808c0000000080 与域分隔海绵认证。
+- slug: rfc-8998-hkdf-sm3-gmac
+  standard_id: IETF RFC 8998 (HKDF-SM3 / SM4-GMAC)
+  title: ShangMi (SM) Cipher Suites for Transport Layer Security (TLS) 1.3 — HKDF-SM3 & SM4-GMAC
+  organization: IETF
+  year: 2021
+  status: current
+  algorithms:
+  - HKDF-SM3
+  - SM4-GMAC
+  - SM4-GCM
+  - HMAC-SM3
+  scope: TLS 1.3 国密密码套件中 HKDF-SM3 密钥派生与 SM4-GMAC 认证模式规范。
+  url: https://datatracker.ietf.org/doc/html/rfc8998
+  verified: true
+  notes: 平台 ciphers/hkdf_sm3.py 与 ciphers/sm4_gmac.py 完成国密全链路加密/认证/派生覆盖。
+- slug: joc-2021-deoxys-i
+  standard_id: CAESAR / JoC 2021 (Deoxys-I-128-128)
+  title: The Deoxys AEAD Family — Deoxys-I Single-Pass ΘCB3 Mode
+  organization: CAESAR / IACR
+  year: 2021
+  status: current
+  algorithms:
+  - Deoxys-I-128-128
+  - Deoxys-BC-256
+  scope: 基于 14 轮 Deoxys-BC-256 可调分组密码的单遍可并行认证加密方案 Deoxys-I。
+  url: https://doi.org/10.1007/s00145-021-09397-w
+  verified: true
+  notes: 平台 ciphers/deoxys_i.py 实现完整 ΘCB3 域分隔加解密，与 Deoxys-II 构成双模全覆盖。

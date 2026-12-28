@@ -1,0 +1,68 @@
+cipher:
+  slug: aegis-256
+  name: AEGIS-256
+  family: aead
+  structure: IETF RFC 10032 6x128-bit Parallel AES-Round High-Speed Post-Quantum AEAD
+  block_bits: 0
+  key_bits: 256
+  rounds: 16
+  year: 2013
+  standard: IETF RFC 10032 / draft-irtf-cfrg-aegis-aead (Wu & Preneel SAC 2013)
+  verified: true
+  description: 面向 256-bit 密钥与 256-bit Nonce 后量子安全场景的 IETF RFC 10032 超高速认证加密算法 AEGIS-256：维护 6×128-bit 状态寄存器，每拍并行执行
+    6 次单轮 AES 加密更新，支持 128-bit 与 256-bit 双标签规格，经 Appendix A.3 官方向量逐比特核验。
+  spec:
+    state_bits: 768
+    key_bits: 256
+    rounds: 16
+    round_function: 16 步初始化循环注入 K_0/K_1/K_0⊕N_0/K_1⊕N_1 -> 16B AD/PT 吸收与密流 z=S_1⊕S_4⊕S_5⊕(S_2&S_3) ->
+      7 步终结并挤出 128/256-bit 标签。
+    key_schedule: 256-bit 密钥拆分为 K_0‖K_1 直接载入 6 级状态并与 Fibonacci 常量 C_0/C_1 混合。
+    round_constants: Fibonacci 常量 C_0=000101020305080d... 与 C_1=db3d18556dc22ff1...。
+    linear_layer: 单轮 AES SubBytes + ShiftRows + MixColumns 并行流水线与 128-bit 状态环形移位。
+variants:
+- name: AEGIS-256-128
+  block_bits: 0
+  key_bits: 256
+  rounds: 16
+  notes: RFC 10032 Appendix A.3 TV1（128-bit 标签）
+- name: AEGIS-256-256
+  block_bits: 0
+  key_bits: 256
+  rounds: 16
+  notes: RFC 10032 Appendix A.3 TV1（256-bit 标签）
+- name: AEGIS-256-128-TV3
+  block_bits: 0
+  key_bits: 256
+  rounds: 16
+  notes: RFC 10032 Appendix A.3 TV3（含 8B AAD + 32B 明文）
+components:
+- kind: aead_mode
+  name: 6-State Parallel AES-Round Update + Quadratic Output Mask
+  source: IETF RFC 10032
+  spec:
+    state_blocks: 6
+    init_steps: 16
+    final_steps: 7
+test_vectors:
+- variant: AEGIS-256-128
+  key_hex: '1001000000000000000000000000000000000000000000000000000000000000'
+  plaintext_hex: '00000000000000000000000000000000'
+  ciphertext_hex: 754fc3d8c973246dcc6d741412a4b2363fe91994768b332ed7f570a19ec5896e
+  source: 'IETF RFC 10032 Appendix A.3 Official TV1 (128-bit tag: exact 754fc3d8... / 3fe91994...)'
+  verified: true
+  iv_hex: '1000020000000000000000000000000000000000000000000000000000000000'
+- variant: AEGIS-256-256
+  key_hex: '1001000000000000000000000000000000000000000000000000000000000000'
+  plaintext_hex: '00000000000000000000000000000000'
+  ciphertext_hex: 754fc3d8c973246dcc6d741412a4b2361181a1d18091082bf0266f66297d167d2e68b845f61a3b0527d31fc7b7b89f13
+  source: 'IETF RFC 10032 Appendix A.3 Official TV1 (256-bit tag: exact 1181a1d1...)'
+  verified: true
+  iv_hex: '1000020000000000000000000000000000000000000000000000000000000000'
+- variant: AEGIS-256-128-TV3
+  key_hex: '1001000000000000000000000000000000000000000000000000000000000000'
+  plaintext_hex: 000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f
+  ciphertext_hex: f373079ed84b2709faee373584585d60accd191db310ef5d8b11833df9dec7118d86f91ee606e9ff26a01b64ccbdd91d
+  source: 'IETF RFC 10032 Appendix A.3 Official TV3 (8B AAD + 32B PT: exact 8d86f91e...)'
+  verified: true
+  iv_hex: '1000020000000000000000000000000000000000000000000000000000000000'

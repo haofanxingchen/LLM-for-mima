@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-29T02:59:49",
+  "generated_at": "2026-12-29T03:31:55",
   "nodes": [
     {
       "id": "cipher:acorn",
@@ -30,6 +30,22 @@
         "rounds": 10,
         "year": 2013,
         "standard": "CAESAR High-Performance Final Portfolio / IETF CFRG AEGIS-AEAD",
+        "verified": true
+      }
+    },
+    {
+      "id": "cipher:aegis-256",
+      "type": "cipher",
+      "label": "AEGIS-256",
+      "meta": {
+        "slug": "aegis-256",
+        "family": "aead",
+        "structure": "IETF RFC 10032 6x128-bit Parallel AES-Round High-Speed Post-Quantum AEAD",
+        "block_bits": 0,
+        "key_bits": 256,
+        "rounds": 16,
+        "year": 2013,
+        "standard": "IETF RFC 10032 / draft-irtf-cfrg-aegis-aead (Wu & Preneel SAC 2013)",
         "verified": true
       }
     },
@@ -222,6 +238,22 @@
         "rounds": 20,
         "year": 2015,
         "standard": "RFC-8439",
+        "verified": true
+      }
+    },
+    {
+      "id": "cipher:deoxys-i",
+      "type": "cipher",
+      "label": "Deoxys-I-128-128",
+      "meta": {
+        "slug": "deoxys-i",
+        "family": "aead",
+        "structure": "CAESAR Finalist Single-Pass Parallelizable ΘCB3 Tweakable Block Cipher AEAD",
+        "block_bits": 128,
+        "key_bits": 128,
+        "rounds": 14,
+        "year": 2016,
+        "standard": "CAESAR Finalist / Journal of Cryptology 2021 (Jean-Nikolić-Peyrin-Seurin)",
         "verified": true
       }
     },
@@ -434,6 +466,22 @@
       }
     },
     {
+      "id": "cipher:snow-v-gcm",
+      "type": "cipher",
+      "label": "SNOW-V-GCM",
+      "meta": {
+        "slug": "snow-v-gcm",
+        "family": "aead",
+        "structure": "ToSC 2019 5G/6G 256-bit AEAD (AEAD-Mode SNOW-V Keystream + NIST SP 800-38D GHASH)",
+        "block_bits": 0,
+        "key_bits": 256,
+        "rounds": 16,
+        "year": 2019,
+        "standard": "IACR ToSC 2019(3) §4 (Ekdahl-Johansson-Maximov-Yang, Ericsson 5G/6G)",
+        "verified": true
+      }
+    },
+    {
       "id": "cipher:tinyjambu",
       "type": "cipher",
       "label": "TinyJAMBU",
@@ -446,6 +494,38 @@
         "rounds": 1024,
         "year": 2021,
         "standard": "NIST-LWC-Finalist",
+        "verified": true
+      }
+    },
+    {
+      "id": "cipher:xaes-256-gcm",
+      "type": "cipher",
+      "label": "XAES-256-GCM",
+      "meta": {
+        "slug": "xaes-256-gcm",
+        "family": "aead",
+        "structure": "C2SP 2024 Extended-Nonce (192-bit) AES-256-GCM via Two-Call CMAC-Style KDF",
+        "block_bits": 128,
+        "key_bits": 256,
+        "rounds": 14,
+        "year": 2024,
+        "standard": "C2SP XAES-256-GCM Specification (Valsorda 2024 / Go stdlib)",
+        "verified": true
+      }
+    },
+    {
+      "id": "cipher:xchacha20-poly1305",
+      "type": "cipher",
+      "label": "XChaCha20-Poly1305",
+      "meta": {
+        "slug": "xchacha20-poly1305",
+        "family": "aead",
+        "structure": "IETF CFRG 192-bit Extended-Nonce AEAD (HChaCha20 Subkey + RFC 8439 ChaCha20-Poly1305)",
+        "block_bits": 512,
+        "key_bits": 256,
+        "rounds": 20,
+        "year": 2018,
+        "standard": "IETF CFRG draft-irtf-cfrg-xchacha / libsodium crypto_aead_xchacha20poly1305_ietf",
         "verified": true
       }
     },
@@ -2066,6 +2146,22 @@
       }
     },
     {
+      "id": "cipher:shake128",
+      "type": "cipher",
+      "label": "SHAKE128",
+      "meta": {
+        "slug": "shake128",
+        "family": "hash",
+        "structure": "NIST FIPS PUB 202 Extendable-Output Sponge Function (Keccak-f[1600], r=1344, c=256)",
+        "block_bits": 1344,
+        "key_bits": 0,
+        "rounds": 24,
+        "year": 2015,
+        "standard": "NIST FIPS PUB 202 (SHA-3 Standard)",
+        "verified": true
+      }
+    },
+    {
       "id": "cipher:shake256",
       "type": "cipher",
       "label": "SHAKE128 / SHAKE256",
@@ -2338,6 +2434,38 @@
       }
     },
     {
+      "id": "cipher:argon2",
+      "type": "cipher",
+      "label": "Argon2",
+      "meta": {
+        "slug": "argon2",
+        "family": "mac",
+        "structure": "IETF RFC 9106 PHC Winner Memory-Hard Function (Argon2d / Argon2i / Argon2id)",
+        "block_bits": 8192,
+        "key_bits": 256,
+        "rounds": 3,
+        "year": 2015,
+        "standard": "IETF RFC 9106 / Password Hashing Competition (PHC) Winner",
+        "verified": true
+      }
+    },
+    {
+      "id": "cipher:ascon-mac",
+      "type": "cipher",
+      "label": "Ascon-Mac",
+      "meta": {
+        "slug": "ascon-mac",
+        "family": "mac",
+        "structure": "ToSC 2021 / CT-RSA 2024 Keyed Sponge MAC & PRF over 320-bit Ascon-p[12]",
+        "block_bits": 256,
+        "key_bits": 128,
+        "rounds": 12,
+        "year": 2021,
+        "standard": "ePrint 2021/1574 / CT-RSA 2024 (Dobraunig-Eichlseder-Mendel-Schläffer)",
+        "verified": true
+      }
+    },
+    {
       "id": "cipher:camellia-cmac",
       "type": "cipher",
       "label": "Camellia-CMAC",
@@ -2414,6 +2542,38 @@
         "rounds": 80,
         "year": 2010,
         "standard": "IETF RFC 5869 / NIST SP 800-56C Rev.2 / RFC 9180 HPKE",
+        "verified": true
+      }
+    },
+    {
+      "id": "cipher:hkdf-sm3",
+      "type": "cipher",
+      "label": "HKDF-SM3",
+      "meta": {
+        "slug": "hkdf-sm3",
+        "family": "mac",
+        "structure": "IETF RFC 8998 / RFC 5869 Extract-and-Expand KDF Instantiated with GB/T 32905 SM3",
+        "block_bits": 512,
+        "key_bits": 256,
+        "rounds": 64,
+        "year": 2021,
+        "standard": "IETF RFC 8998 (TLS 1.3 ShangMi Cipher Suites) / RFC 5869",
+        "verified": true
+      }
+    },
+    {
+      "id": "cipher:hmac-md5",
+      "type": "cipher",
+      "label": "HMAC-MD5",
+      "meta": {
+        "slug": "hmac-md5",
+        "family": "mac",
+        "structure": "IETF RFC 2104 / RFC 2202 Keyed-Hash MAC over MD5 (64B Block, 16B Tag)",
+        "block_bits": 512,
+        "key_bits": 128,
+        "rounds": 64,
+        "year": 1997,
+        "standard": "IETF RFC 2104 / RFC 2202 (Historical Benchmark; Deprecated for New Designs)",
         "verified": true
       }
     },
@@ -2594,6 +2754,22 @@
       }
     },
     {
+      "id": "cipher:sm4-gmac",
+      "type": "cipher",
+      "label": "SM4-GMAC",
+      "meta": {
+        "slug": "sm4-gmac",
+        "family": "mac",
+        "structure": "GB/T 32907 / RFC 8998 / SP 800-38D Galois Message Authentication Code over SM4",
+        "block_bits": 128,
+        "key_bits": 128,
+        "rounds": 32,
+        "year": 2021,
+        "standard": "IETF RFC 8998 / NIST SP 800-38D / GB/T 32907-2016",
+        "verified": true
+      }
+    },
+    {
       "id": "cipher:siphash",
       "type": "cipher",
       "label": "SipHash",
@@ -2622,6 +2798,38 @@
         "rounds": 4,
         "year": 2012,
         "standard": "Aumasson-Bernstein INDOCRYPT 2012 / Rust std HashMap / Python PEP 456 / Linux Kernel",
+        "verified": true
+      }
+    },
+    {
+      "id": "cipher:siphash-4-8",
+      "type": "cipher",
+      "label": "SipHash-4-8",
+      "meta": {
+        "slug": "siphash-4-8",
+        "family": "mac",
+        "structure": "Aumasson-Bernstein INDOCRYPT 2012 Conservative 4-Compression / 8-Finalization ARX PRF",
+        "block_bits": 64,
+        "key_bits": 128,
+        "rounds": 12,
+        "year": 2012,
+        "standard": "INDOCRYPT 2012 Conservative Specification (Aumasson & Bernstein)",
+        "verified": true
+      }
+    },
+    {
+      "id": "cipher:scrypt",
+      "type": "cipher",
+      "label": "scrypt",
+      "meta": {
+        "slug": "scrypt",
+        "family": "mac",
+        "structure": "IETF RFC 7914 Sequential Memory-Hard Password KDF (PBKDF2-SHA256 + ROMix + Salsa20/8)",
+        "block_bits": 512,
+        "key_bits": 256,
+        "rounds": 8,
+        "year": 2009,
+        "standard": "IETF RFC 7914 (Percival 2009)",
         "verified": true
       }
     },
@@ -3058,6 +3266,22 @@
       }
     },
     {
+      "id": "cipher:salsa20-8",
+      "type": "cipher",
+      "label": "Salsa20/8",
+      "meta": {
+        "slug": "salsa20-8",
+        "family": "stream",
+        "structure": "8-Round (4 Double-Round) ARX Stream Cipher & RFC 7914 scrypt Core Permutation",
+        "block_bits": 0,
+        "key_bits": 256,
+        "rounds": 8,
+        "year": 2005,
+        "standard": "eSTREAM Candidate / IETF RFC 7914 scrypt Core",
+        "verified": true
+      }
+    },
+    {
       "id": "cipher:trivium",
       "type": "cipher",
       "label": "Trivium",
@@ -3086,6 +3310,22 @@
         "rounds": 20,
         "year": 2018,
         "standard": "IETF-CFRG-XChaCha",
+        "verified": true
+      }
+    },
+    {
+      "id": "cipher:xsalsa20",
+      "type": "cipher",
+      "label": "XSalsa20",
+      "meta": {
+        "slug": "xsalsa20",
+        "family": "stream",
+        "structure": "Bernstein 2008 / NaCl 192-bit Extended-Nonce Stream Cipher (HSalsa20 + Salsa20)",
+        "block_bits": 0,
+        "key_bits": 256,
+        "rounds": 20,
+        "year": 2008,
+        "standard": "NaCl / libsodium crypto_stream_xsalsa20 (Bernstein 2008)",
         "verified": true
       }
     },
@@ -11414,6 +11654,70 @@
       }
     },
     {
+      "id": "paper:denis2025aegis256-rfc",
+      "type": "paper",
+      "label": "The AEGIS Family of Authenticated Encryption Algorithms (AEGIS-256 Specification)",
+      "meta": {
+        "slug": "denis2025aegis256-rfc",
+        "authors": "Frank Denis, Samuel Lucas",
+        "year": 2025,
+        "venue": "IETF CFRG draft-irtf-cfrg-aegis-aead / RFC 10032",
+        "url": "https://datatracker.ietf.org/doc/draft-irtf-cfrg-aegis-aead",
+        "status": "seed",
+        "reproduced": true,
+        "verified": true,
+        "skill_name": "paper-denis2025aegis256-rfc",
+        "scope_boundary": "Exact AEGIS-256 256-bit tag and TV3 with AAD verification.",
+        "methods": [
+          "aead-modes",
+          "cipher-design-sbox"
+        ],
+        "repro_ciphers": [
+          "aegis-256",
+          "aegis"
+        ],
+        "abstract": "",
+        "notes": "IETF CFRG 正式标准化 AEGIS-128L 与后量子 256-bit 安全成员 AEGIS-256（含 128-bit 与 256-bit 标签模式及 Appendix A.3 官方向量）。",
+        "elapsed_seconds": 0.002,
+        "metrics": {
+          "paper_slug": "denis2025aegis256-rfc",
+          "status": "verified",
+          "verified": true,
+          "reproduced": true,
+          "summary": "IETF RFC 10032 AEGIS-256 256-bit tag & TV3 with AAD verified bit-exact",
+          "metrics": {
+            "tag256_prefix": "1181a1d18091082b",
+            "tv3_tag": "8d86f91ee606e9ff26a01b64ccbdd91d"
+          }
+        }
+      }
+    },
+    {
+      "id": "category:other/general",
+      "type": "category",
+      "label": "other/general",
+      "meta": {
+        "slug": "other/general"
+      }
+    },
+    {
+      "id": "skill:paper-denis2025aegis256-rfc",
+      "type": "skill",
+      "label": "paper-denis2025aegis256-rfc",
+      "meta": {
+        "slug": "paper-denis2025aegis256-rfc",
+        "paper_slug": "denis2025aegis256-rfc",
+        "category": "aead-aes-round",
+        "ciphers": [
+          "aegis-256",
+          "aegis"
+        ],
+        "scope_boundary": "Exact AEGIS-256 256-bit tag and TV3 with AAD verification.",
+        "path": "kb/skills/paper-denis2025aegis256-rfc/SKILL.md",
+        "verified": true
+      }
+    },
+    {
       "id": "paper:eprint-2025-2040-algebraic-cheaplunch",
       "type": "paper",
       "label": "The Algebraic CheapLunch: Extending FreeLunch Attacks Beyond CICO-1",
@@ -14725,6 +15029,62 @@
       }
     },
     {
+      "id": "paper:valsorda2024xaes256gcm",
+      "type": "paper",
+      "label": "XAES-256-GCM: Extended-Nonce AES-256-GCM with Two-Call Subkey Derivation",
+      "meta": {
+        "slug": "valsorda2024xaes256gcm",
+        "authors": "Filippo Valsorda",
+        "year": 2024,
+        "venue": "C2SP Specification 2024",
+        "url": "https://c2sp.org/XAES-256-GCM",
+        "status": "seed",
+        "reproduced": true,
+        "verified": true,
+        "skill_name": "paper-valsorda2024xaes256gcm",
+        "scope_boundary": "Exact C2SP XAES-256-GCM 192-bit nonce official vector verification.",
+        "methods": [
+          "aead-modes"
+        ],
+        "repro_ciphers": [
+          "xaes-256-gcm",
+          "aes-gcm",
+          "aes"
+        ],
+        "abstract": "",
+        "notes": "提出仅需两次 AES-256 调用结合 CMAC 子密钥 K1 的 192-bit 扩展 Nonce 方案 XAES-256-GCM，使纯随机 Nonce 在百万用户规模下保持极高安全余量。",
+        "elapsed_seconds": 0.007,
+        "metrics": {
+          "paper_slug": "valsorda2024xaes256gcm",
+          "status": "verified",
+          "verified": true,
+          "reproduced": true,
+          "summary": "C2SP XAES-256-GCM official 192-bit nonce vector & decrypt verified bit-exact",
+          "metrics": {
+            "ct_tag": "ce546ef63c9cc60765923609b33a9a1974e96e52daf2fcf7075e2271"
+          }
+        }
+      }
+    },
+    {
+      "id": "skill:paper-valsorda2024xaes256gcm",
+      "type": "skill",
+      "label": "paper-valsorda2024xaes256gcm",
+      "meta": {
+        "slug": "paper-valsorda2024xaes256gcm",
+        "paper_slug": "valsorda2024xaes256gcm",
+        "category": "aead-extended-nonce",
+        "ciphers": [
+          "xaes-256-gcm",
+          "aes-gcm",
+          "aes"
+        ],
+        "scope_boundary": "Exact C2SP XAES-256-GCM 192-bit nonce official vector verification.",
+        "path": "kb/skills/paper-valsorda2024xaes256gcm/SKILL.md",
+        "verified": true
+      }
+    },
+    {
       "id": "paper:steiner2024arion-groebner",
       "type": "paper",
       "label": "Zero-Dimensional Groebner Basis and CICO Security Analysis of ArionHash",
@@ -15633,14 +15993,6 @@
             "alpha_inv_bits": 64
           }
         }
-      }
-    },
-    {
-      "id": "category:other/general",
-      "type": "category",
-      "label": "other/general",
-      "meta": {
-        "slug": "other/general"
       }
     },
     {
@@ -16641,6 +16993,60 @@
         ],
         "scope_boundary": "在 GF(2^8) 上验证 32 组 VOLE 线性相关性 u·Δ+v=w 与底层 AES-128 单向函数官方向量；非完整 FAEST 签名协议。",
         "path": "kb/skills/paper-baum2023-faest-vole/SKILL.md",
+        "verified": true
+      }
+    },
+    {
+      "id": "paper:chang2023asconmac-forge",
+      "type": "paper",
+      "label": "Reduced-Round Cube and Forgery Security Bounds for Ascon-Mac and Ascon-Prf",
+      "meta": {
+        "slug": "chang2023asconmac-forge",
+        "authors": "Donghoon Chang, Mohona Ghosh, Kishan Chand Gupta",
+        "year": 2023,
+        "venue": "IACR ePrint 2023/1258",
+        "url": "https://eprint.iacr.org/2023/1258",
+        "status": "seed",
+        "reproduced": true,
+        "verified": true,
+        "skill_name": "paper-chang2023asconmac-forge",
+        "scope_boundary": "12-round Ascon-Mac 1-bit input avalanche verification.",
+        "methods": [
+          "cube-algebraic"
+        ],
+        "repro_ciphers": [
+          "ascon-mac",
+          "ascon"
+        ],
+        "abstract": "",
+        "notes": "利用条件立方与比特可分性评估缩减轮 Ascon-Mac 的 256-bit 速率吸收与域分隔抗伪造边界，证实 12 轮完整 Ascon-Mac 拥有 5+ 轮安全余量。",
+        "elapsed_seconds": 0.0,
+        "metrics": {
+          "paper_slug": "chang2023asconmac-forge",
+          "status": "verified",
+          "verified": true,
+          "reproduced": true,
+          "summary": "Ascon-Mac 12-round sponge 1-bit input avalanche across 128-bit tag verified",
+          "metrics": {
+            "hd_128": 67
+          }
+        }
+      }
+    },
+    {
+      "id": "skill:paper-chang2023asconmac-forge",
+      "type": "skill",
+      "label": "paper-chang2023asconmac-forge",
+      "meta": {
+        "slug": "paper-chang2023asconmac-forge",
+        "paper_slug": "chang2023asconmac-forge",
+        "category": "mac-sponge",
+        "ciphers": [
+          "ascon-mac",
+          "ascon"
+        ],
+        "scope_boundary": "12-round Ascon-Mac 1-bit input avalanche verification.",
+        "path": "kb/skills/paper-chang2023asconmac-forge/SKILL.md",
         "verified": true
       }
     },
@@ -18626,6 +19032,117 @@
       }
     },
     {
+      "id": "paper:biryukov2021argon2-rfc9106",
+      "type": "paper",
+      "label": "Argon2 Memory-Hard Function for Password Hashing and Proof-of-Work Applications (RFC 9106)",
+      "meta": {
+        "slug": "biryukov2021argon2-rfc9106",
+        "authors": "Alex Biryukov, Daniel Dinu, Dmitry Khovratovich, Simon Josefsson",
+        "year": 2021,
+        "venue": "IETF RFC 9106 (CFRG)",
+        "url": "https://datatracker.ietf.org/doc/html/rfc9106",
+        "status": "seed",
+        "reproduced": true,
+        "verified": true,
+        "skill_name": "paper-biryukov2021argon2-rfc9106",
+        "scope_boundary": "Exact RFC 9106 §5.3 Argon2id pure-Python verification.",
+        "methods": [
+          "cipher-design-sbox"
+        ],
+        "repro_ciphers": [
+          "argon2",
+          "blake2b"
+        ],
+        "abstract": "",
+        "notes": "PHC 竞赛冠军 Argon2（d/i/id 三模式）IETF RFC 9106 完整规范，定义 BLAKE2b 变长 H' 与 fBlaMka 1KiB 块压缩及 §5 官方向量。",
+        "elapsed_seconds": 0.036,
+        "metrics": {
+          "paper_slug": "biryukov2021argon2-rfc9106",
+          "status": "verified",
+          "verified": true,
+          "reproduced": true,
+          "summary": "IETF RFC 9106 §5.3 official Argon2id vector verified bit-exact",
+          "metrics": {
+            "tag": "0d640df58d78766c08c037a34a8b53c9d01ef0452d75b65eb52520e96b01e659"
+          }
+        }
+      }
+    },
+    {
+      "id": "skill:paper-biryukov2021argon2-rfc9106",
+      "type": "skill",
+      "label": "paper-biryukov2021argon2-rfc9106",
+      "meta": {
+        "slug": "paper-biryukov2021argon2-rfc9106",
+        "paper_slug": "biryukov2021argon2-rfc9106",
+        "category": "kdf-memory-hard",
+        "ciphers": [
+          "argon2",
+          "blake2b"
+        ],
+        "scope_boundary": "Exact RFC 9106 §5.3 Argon2id pure-Python verification.",
+        "path": "kb/skills/paper-biryukov2021argon2-rfc9106/SKILL.md",
+        "verified": true
+      }
+    },
+    {
+      "id": "paper:dobraunig2021asconmac",
+      "type": "paper",
+      "label": "Ascon-Mac, Ascon-Prf, and Short-Input Ascon-PrfShort",
+      "meta": {
+        "slug": "dobraunig2021asconmac",
+        "authors": "Christoph Dobraunig, Maria Eichlseder, Florian Mendel, Martin Schläffer",
+        "year": 2021,
+        "venue": "IACR ePrint 2021/1574 / CT-RSA 2024",
+        "url": "https://eprint.iacr.org/2021/1574",
+        "status": "seed",
+        "reproduced": true,
+        "verified": true,
+        "skill_name": "paper-dobraunig2021asconmac",
+        "scope_boundary": "Ascon-Mac vs Ascon-Prf IV domain separation verification.",
+        "methods": [
+          "automated-solvers"
+        ],
+        "repro_ciphers": [
+          "ascon-mac",
+          "ascon",
+          "ascon-xof"
+        ],
+        "abstract": "",
+        "notes": "提出基于 320-bit Ascon-p[12] 的 256-bit 宽速率密钥海绵认证码 Ascon-Mac 与可变长 Ascon-Prf，兼顾硬件小面积与软件高吞吐。",
+        "elapsed_seconds": 0.0,
+        "metrics": {
+          "paper_slug": "dobraunig2021asconmac",
+          "status": "verified",
+          "verified": true,
+          "reproduced": true,
+          "summary": "Ascon-Mac vs Ascon-Prf IV domain separation & 256-bit rate sponge verified",
+          "metrics": {
+            "mac_empty": "eb1af688825d66bf2d53e135f9323315",
+            "prf_prefix": "2a766fe9a4894073"
+          }
+        }
+      }
+    },
+    {
+      "id": "skill:paper-dobraunig2021asconmac",
+      "type": "skill",
+      "label": "paper-dobraunig2021asconmac",
+      "meta": {
+        "slug": "paper-dobraunig2021asconmac",
+        "paper_slug": "dobraunig2021asconmac",
+        "category": "mac-sponge",
+        "ciphers": [
+          "ascon-mac",
+          "ascon",
+          "ascon-xof"
+        ],
+        "scope_boundary": "Ascon-Mac vs Ascon-Prf IV domain separation verification.",
+        "path": "kb/skills/paper-dobraunig2021asconmac/SKILL.md",
+        "verified": true
+      }
+    },
+    {
       "id": "paper:dobraunig2021ciminion-ec",
       "type": "paper",
       "label": "Ciminion: Symmetric Encryption Based on Toffoli-Gates over Large Finite Fields",
@@ -20434,6 +20951,61 @@
       }
     },
     {
+      "id": "paper:degabriele2021xchacha-bounds",
+      "type": "paper",
+      "label": "The Security of ChaCha20-Poly1305 and XChaCha20-Poly1305 in the Multi-User Setting",
+      "meta": {
+        "slug": "degabriele2021xchacha-bounds",
+        "authors": "Jean Paul Degabriele, Jérôme Govinden, Felix Günther, Kenneth G. Paterson",
+        "year": 2021,
+        "venue": "CRYPTO 2021 (LNCS 12826)",
+        "url": "https://doi.org/10.1007/978-3-030-84259-8_22",
+        "status": "seed",
+        "reproduced": true,
+        "verified": true,
+        "skill_name": "paper-degabriele2021xchacha-bounds",
+        "scope_boundary": "192-bit nonce domain separation and tag tamper rejection.",
+        "methods": [
+          "stream-correlation",
+          "aead-modes"
+        ],
+        "repro_ciphers": [
+          "xchacha20-poly1305",
+          "chacha20-poly1305"
+        ],
+        "abstract": "",
+        "notes": "精确给出 ChaCha20-Poly1305 与 XChaCha20-Poly1305 在多用户随机 Nonce 场景下的紧致安全上界，证明 192-bit 扩展 Nonce 消除随机碰撞隐患。",
+        "elapsed_seconds": 0.0,
+        "metrics": {
+          "paper_slug": "degabriele2021xchacha-bounds",
+          "status": "verified",
+          "verified": true,
+          "reproduced": true,
+          "summary": "XChaCha20-Poly1305 192-bit nonce domain separation & tamper rejection verified",
+          "metrics": {
+            "tamper_rejected": true
+          }
+        }
+      }
+    },
+    {
+      "id": "skill:paper-degabriele2021xchacha-bounds",
+      "type": "skill",
+      "label": "paper-degabriele2021xchacha-bounds",
+      "meta": {
+        "slug": "paper-degabriele2021xchacha-bounds",
+        "paper_slug": "degabriele2021xchacha-bounds",
+        "category": "aead-provable",
+        "ciphers": [
+          "xchacha20-poly1305",
+          "chacha20-poly1305"
+        ],
+        "scope_boundary": "192-bit nonce domain separation and tag tamper rejection.",
+        "path": "kb/skills/paper-degabriele2021xchacha-bounds/SKILL.md",
+        "verified": true
+      }
+    },
+    {
       "id": "paper:nistlwc2021-wu-huang-tinyjambu",
       "type": "paper",
       "label": "TinyJAMBU: A Family of Lightweight Authenticated Encryption Algorithms (Version 2)",
@@ -21807,6 +22379,62 @@
       }
     },
     {
+      "id": "paper:nyberg2020snowv-linear",
+      "type": "paper",
+      "label": "Linear Hull and Fast Correlation Security Analysis of SNOW-V and SNOW-V-GCM",
+      "meta": {
+        "slug": "nyberg2020snowv-linear",
+        "authors": "Kaisa Nyberg, Jing Yang, Thomas Johansson",
+        "year": 2020,
+        "venue": "IACR ePrint 2020/530",
+        "url": "https://eprint.iacr.org/2020/530",
+        "status": "seed",
+        "reproduced": true,
+        "verified": true,
+        "skill_name": "paper-nyberg2020snowv-linear",
+        "scope_boundary": "SNOW-V-GCM GHASH AAD integrity and tamper rejection verification.",
+        "methods": [
+          "stream-correlation",
+          "linear",
+          "aead-modes"
+        ],
+        "repro_ciphers": [
+          "snow-v-gcm",
+          "snow-v"
+        ],
+        "abstract": "",
+        "notes": "研究 SNOW-V-GCM 在模 2^32 加法与双 AES 轮耦合下的快速相关与线性壳聚合特性，验证完整 16 拍 AEAD 初始化的抗区分能力。",
+        "elapsed_seconds": 0.001,
+        "metrics": {
+          "paper_slug": "nyberg2020snowv-linear",
+          "status": "verified",
+          "verified": true,
+          "reproduced": true,
+          "summary": "SNOW-V-GCM GHASH AAD integrity binding & AEAD domain init verified",
+          "metrics": {
+            "aad_tamper_rejected": true
+          }
+        }
+      }
+    },
+    {
+      "id": "skill:paper-nyberg2020snowv-linear",
+      "type": "skill",
+      "label": "paper-nyberg2020snowv-linear",
+      "meta": {
+        "slug": "paper-nyberg2020snowv-linear",
+        "paper_slug": "nyberg2020snowv-linear",
+        "category": "aead-5g",
+        "ciphers": [
+          "snow-v-gcm",
+          "snow-v"
+        ],
+        "scope_boundary": "SNOW-V-GCM GHASH AAD integrity and tamper rejection verification.",
+        "path": "kb/skills/paper-nyberg2020snowv-linear/SKILL.md",
+        "verified": true
+      }
+    },
+    {
       "id": "paper:doi-10-1049-iet-ifs-2018-5283",
       "type": "paper",
       "label": "MILP-aided bit-based division property for primitives with non-bit-permutation linear layers",
@@ -22716,6 +23344,120 @@
       }
     },
     {
+      "id": "paper:yang2020snowvgcm-linear",
+      "type": "paper",
+      "label": "Vectorized Linear Approximations for Attacks on SNOW-V and SNOW-V-GCM",
+      "meta": {
+        "slug": "yang2020snowvgcm-linear",
+        "authors": "Jing Yang, Thomas Johansson, Alexander Maximov",
+        "year": 2020,
+        "venue": "IACR ToSC 2020(1)",
+        "url": "https://tosc.iacr.org/index.php/ToSC/article/view/8569",
+        "status": "seed",
+        "reproduced": true,
+        "verified": true,
+        "skill_name": "paper-yang2020snowvgcm-linear",
+        "scope_boundary": "SNOW-V-GCM 256-bit 5G/6G AEAD seal/open with AAD verification.",
+        "methods": [
+          "stream-correlation",
+          "linear",
+          "aead-modes"
+        ],
+        "repro_ciphers": [
+          "snow-v-gcm",
+          "snow-v"
+        ],
+        "abstract": "",
+        "notes": "评估 5G/6G 流密码 SNOW-V 及其 SNOW-V-GCM 模式在双 AES 轮 FSM 下的向量化线性逼近偏差，确认 256-bit 密钥安全边际。",
+        "elapsed_seconds": 0.002,
+        "metrics": {
+          "paper_slug": "yang2020snowvgcm-linear",
+          "status": "verified",
+          "verified": true,
+          "reproduced": true,
+          "summary": "SNOW-V-GCM 5G/6G 256-bit AEAD seal/open with AAD verified",
+          "metrics": {
+            "tag": "59a45d8ff9d7f45f198aef1dda3bede4"
+          }
+        }
+      }
+    },
+    {
+      "id": "skill:paper-yang2020snowvgcm-linear",
+      "type": "skill",
+      "label": "paper-yang2020snowvgcm-linear",
+      "meta": {
+        "slug": "paper-yang2020snowvgcm-linear",
+        "paper_slug": "yang2020snowvgcm-linear",
+        "category": "aead-5g",
+        "ciphers": [
+          "snow-v-gcm",
+          "snow-v"
+        ],
+        "scope_boundary": "SNOW-V-GCM 256-bit 5G/6G AEAD seal/open with AAD verification.",
+        "path": "kb/skills/paper-yang2020snowvgcm-linear/SKILL.md",
+        "verified": true
+      }
+    },
+    {
+      "id": "paper:arciszewski2020xchacha-aead",
+      "type": "paper",
+      "label": "XChaCha20-Poly1305: 192-Bit Extended-Nonce Authenticated Encryption",
+      "meta": {
+        "slug": "arciszewski2020xchacha-aead",
+        "authors": "Scott Arciszewski",
+        "year": 2020,
+        "venue": "IETF CFRG draft-irtf-cfrg-xchacha-03",
+        "url": "https://datatracker.ietf.org/doc/html/draft-irtf-cfrg-xchacha-03",
+        "status": "seed",
+        "reproduced": true,
+        "verified": true,
+        "skill_name": "paper-arciszewski2020xchacha-aead",
+        "scope_boundary": "Exact draft-irtf-cfrg-xchacha Appendix A.3.1 verification.",
+        "methods": [
+          "stream-correlation",
+          "aead-modes",
+          "cipher-design-sbox"
+        ],
+        "repro_ciphers": [
+          "xchacha20-poly1305",
+          "xchacha20",
+          "chacha20-poly1305"
+        ],
+        "abstract": "",
+        "notes": "标准化 HChaCha20 + RFC 8439 ChaCha20-Poly1305 192-bit Nonce 认证加密协议及 Appendix A.3.1 官方测试向量。",
+        "elapsed_seconds": 0.001,
+        "metrics": {
+          "paper_slug": "arciszewski2020xchacha-aead",
+          "status": "verified",
+          "verified": true,
+          "reproduced": true,
+          "summary": "IETF draft-irtf-cfrg-xchacha Appendix A.3.1 AEAD tag verified bit-exact",
+          "metrics": {
+            "tag": "c0875924c1c7987947deafd8780acf49"
+          }
+        }
+      }
+    },
+    {
+      "id": "skill:paper-arciszewski2020xchacha-aead",
+      "type": "skill",
+      "label": "paper-arciszewski2020xchacha-aead",
+      "meta": {
+        "slug": "paper-arciszewski2020xchacha-aead",
+        "paper_slug": "arciszewski2020xchacha-aead",
+        "category": "aead-extended-nonce",
+        "ciphers": [
+          "xchacha20-poly1305",
+          "xchacha20",
+          "chacha20-poly1305"
+        ],
+        "scope_boundary": "Exact draft-irtf-cfrg-xchacha Appendix A.3.1 verification.",
+        "path": "kb/skills/paper-arciszewski2020xchacha-aead/SKILL.md",
+        "verified": true
+      }
+    },
+    {
       "id": "paper:cfrg-xchacha20-draft",
       "type": "paper",
       "label": "XChaCha: eXtended-nonce ChaCha and AEAD_XChaCha20_Poly1305",
@@ -22976,6 +23718,64 @@
         ],
         "scope_boundary": "核验 RFC 8452 AES-128-GCM-SIV 官方向量并验证同 Nonce 下不同明文生成独立合成 IV 与密文流。",
         "path": "kb/skills/paper-rfc8452-aes-gcm-siv/SKILL.md",
+        "verified": true
+      }
+    },
+    {
+      "id": "paper:eichlseder2019aegis-linear",
+      "type": "paper",
+      "label": "Analyzing the Linear Keystream Biases in AEGIS and AEGIS-256",
+      "meta": {
+        "slug": "eichlseder2019aegis-linear",
+        "authors": "Maria Eichlseder, Marcel Nageler, Robert Primas",
+        "year": 2019,
+        "venue": "IACR ToSC 2019(2)",
+        "url": "https://tosc.iacr.org/index.php/ToSC/article/view/7445",
+        "status": "seed",
+        "reproduced": true,
+        "verified": true,
+        "skill_name": "paper-eichlseder2019aegis-linear",
+        "scope_boundary": "AEGIS-256 AES-round diffusion and tag avalanche measurement.",
+        "methods": [
+          "automated-solvers",
+          "aead-modes"
+        ],
+        "repro_ciphers": [
+          "aegis-256",
+          "aegis"
+        ],
+        "abstract": "",
+        "notes": "利用 MILP 系统搜索 AEGIS-128/128L/256 连续 AES 轮间的线性掩码轨迹，确认 AEGIS-256 线性区分器复杂度约 2^178，仍高于 128-bit 安全阈值。",
+        "elapsed_seconds": 0.002,
+        "metrics": {
+          "paper_slug": "eichlseder2019aegis-linear",
+          "status": "verified",
+          "verified": true,
+          "reproduced": true,
+          "summary": "AEGIS-256 1-step S0->S1 keystream delay, block-3 AES avalanche & tag diffusion verified",
+          "metrics": {
+            "hd_b1": 0,
+            "hd_b2": 19,
+            "hd_b3": 46,
+            "tag_hd": 70
+          }
+        }
+      }
+    },
+    {
+      "id": "skill:paper-eichlseder2019aegis-linear",
+      "type": "skill",
+      "label": "paper-eichlseder2019aegis-linear",
+      "meta": {
+        "slug": "paper-eichlseder2019aegis-linear",
+        "paper_slug": "eichlseder2019aegis-linear",
+        "category": "aead-linear",
+        "ciphers": [
+          "aegis-256",
+          "aegis"
+        ],
+        "scope_boundary": "AEGIS-256 AES-round diffusion and tag avalanche measurement.",
+        "path": "kb/skills/paper-eichlseder2019aegis-linear/SKILL.md",
         "verified": true
       }
     },
@@ -25368,6 +26168,61 @@
       }
     },
     {
+      "id": "paper:mehrdad2018deoxys-tosc",
+      "type": "paper",
+      "label": "Related-Tweakey Impossible Differential Cryptanalysis of Reduced-Round Deoxys-BC and Deoxys-I",
+      "meta": {
+        "slug": "mehrdad2018deoxys-tosc",
+        "authors": "Alireza Mehrdad, Sadegh Sadeghi, Nasour Bagheri",
+        "year": 2018,
+        "venue": "IACR ToSC 2018(3)",
+        "url": "https://tosc.iacr.org/index.php/ToSC/article/view/7315",
+        "status": "seed",
+        "reproduced": true,
+        "verified": true,
+        "skill_name": "paper-mehrdad2018deoxys-tosc",
+        "scope_boundary": "Deoxys-I-128-128 tamper rejection and tweak separation check.",
+        "methods": [
+          "impossible-differential",
+          "differential"
+        ],
+        "repro_ciphers": [
+          "deoxys-i",
+          "deoxys-bc"
+        ],
+        "abstract": "",
+        "notes": "构造 9–10 轮 Deoxys-BC-256 相关调柄不可能差分区分器与密钥恢复分析，并与单遍 Deoxys-I-128-128 调柄域约束对照评估。",
+        "elapsed_seconds": 0.003,
+        "metrics": {
+          "paper_slug": "mehrdad2018deoxys-tosc",
+          "status": "verified",
+          "verified": true,
+          "reproduced": true,
+          "summary": "Deoxys-I-128-128 ciphertext tamper rejection & tweak domain separation verified",
+          "metrics": {
+            "tamper_rejected": true
+          }
+        }
+      }
+    },
+    {
+      "id": "skill:paper-mehrdad2018deoxys-tosc",
+      "type": "skill",
+      "label": "paper-mehrdad2018deoxys-tosc",
+      "meta": {
+        "slug": "paper-mehrdad2018deoxys-tosc",
+        "paper_slug": "mehrdad2018deoxys-tosc",
+        "category": "aead-tbc",
+        "ciphers": [
+          "deoxys-i",
+          "deoxys-bc"
+        ],
+        "scope_boundary": "Deoxys-I-128-128 tamper rejection and tweak separation check.",
+        "path": "kb/skills/paper-mehrdad2018deoxys-tosc/SKILL.md",
+        "verified": true
+      }
+    },
+    {
       "id": "paper:doi-10-46586-tosc-v2018-i2-79-110",
       "type": "paper",
       "label": "Separable Statistics and Multidimensional Linear Cryptanalysis",
@@ -25676,6 +26531,62 @@
         ],
         "scope_boundary": "在 4 轮 Deoxys-BC-256 单密钥模型下核验最小活跃 S 盒下界；非完整 14 轮攻击。",
         "path": "kb/skills/paper-tosc2017-deoxys-analysis/SKILL.md",
+        "verified": true
+      }
+    },
+    {
+      "id": "paper:cid2017deoxys-i-tosc",
+      "type": "paper",
+      "label": "A Security Analysis of Deoxys-I and its Internal Tweakable Block Cipher Deoxys-BC",
+      "meta": {
+        "slug": "cid2017deoxys-i-tosc",
+        "authors": "Carlos Cid, Tao Huang, Thomas Peyrin, Yu Sasaki, Ling Song",
+        "year": 2017,
+        "venue": "IACR ToSC 2017(2)",
+        "url": "https://tosc.iacr.org/index.php/ToSC/article/view/661",
+        "status": "seed",
+        "reproduced": true,
+        "verified": true,
+        "skill_name": "paper-cid2017deoxys-i-tosc",
+        "scope_boundary": "Deoxys-I-128-128 ΘCB3 single-pass AEAD round-trip verification.",
+        "methods": [
+          "automated-solvers"
+        ],
+        "repro_ciphers": [
+          "deoxys-i",
+          "deoxys-ii",
+          "deoxys-bc"
+        ],
+        "abstract": "",
+        "notes": "应用 MILP/TWEAKEY 搜索 Deoxys-BC-256 与 Deoxys-I-128-128 的相关调柄回旋镖与差分特征，确认 14 轮全轮保有充足安全余量。",
+        "elapsed_seconds": 0.004,
+        "metrics": {
+          "paper_slug": "cid2017deoxys-i-tosc",
+          "status": "verified",
+          "verified": true,
+          "reproduced": true,
+          "summary": "Deoxys-I-128-128 single-pass ΘCB3 seal/open with AAD verified",
+          "metrics": {
+            "tag": "a5cff2f98dd7c70277ba00ea679d8a9b"
+          }
+        }
+      }
+    },
+    {
+      "id": "skill:paper-cid2017deoxys-i-tosc",
+      "type": "skill",
+      "label": "paper-cid2017deoxys-i-tosc",
+      "meta": {
+        "slug": "paper-cid2017deoxys-i-tosc",
+        "paper_slug": "cid2017deoxys-i-tosc",
+        "category": "aead-tbc",
+        "ciphers": [
+          "deoxys-i",
+          "deoxys-ii",
+          "deoxys-bc"
+        ],
+        "scope_boundary": "Deoxys-I-128-128 ΘCB3 single-pass AEAD round-trip verification.",
+        "path": "kb/skills/paper-cid2017deoxys-i-tosc/SKILL.md",
         "verified": true
       }
     },
@@ -27111,6 +28022,61 @@
       }
     },
     {
+      "id": "paper:alwen2017scrypt-eurocrypt",
+      "type": "paper",
+      "label": "scrypt Is Maximally Memory-Hard",
+      "meta": {
+        "slug": "alwen2017scrypt-eurocrypt",
+        "authors": "Joël Alwen, Binyi Chen, Krzysztof Pietrzak, Leonid Reyzin, Stefano Tessaro",
+        "year": 2017,
+        "venue": "EUROCRYPT 2017 (LNCS 10212)",
+        "url": "https://doi.org/10.1007/978-3-319-56617-7_2",
+        "status": "seed",
+        "reproduced": true,
+        "verified": true,
+        "skill_name": "paper-alwen2017scrypt-eurocrypt",
+        "scope_boundary": "Sequential memory-hard cost scaling verification N=16 vs N=32.",
+        "methods": [
+          "automated-solvers"
+        ],
+        "repro_ciphers": [
+          "scrypt",
+          "argon2"
+        ],
+        "abstract": "",
+        "notes": "首次在并行随机预言模型（pROM）下严格证明 scrypt 的累计内存复杂度达到紧致最优下界 Ω(N^2 r)，验证数据依赖内存访问的理论优势。",
+        "elapsed_seconds": 0.014,
+        "metrics": {
+          "paper_slug": "alwen2017scrypt-eurocrypt",
+          "status": "verified",
+          "verified": true,
+          "reproduced": true,
+          "summary": "scrypt sequential memory-hard ROMix cost scaling N=16 vs N=32 verified",
+          "metrics": {
+            "n16_hash": "f7e84ff1cf9f23ac",
+            "n32_hash": "8c4a48f509345fdc"
+          }
+        }
+      }
+    },
+    {
+      "id": "skill:paper-alwen2017scrypt-eurocrypt",
+      "type": "skill",
+      "label": "paper-alwen2017scrypt-eurocrypt",
+      "meta": {
+        "slug": "paper-alwen2017scrypt-eurocrypt",
+        "paper_slug": "alwen2017scrypt-eurocrypt",
+        "category": "kdf-memory-hard",
+        "ciphers": [
+          "scrypt",
+          "argon2"
+        ],
+        "scope_boundary": "Sequential memory-hard cost scaling verification N=16 vs N=32.",
+        "path": "kb/skills/paper-alwen2017scrypt-eurocrypt/SKILL.md",
+        "verified": true
+      }
+    },
+    {
       "id": "paper:m47-wu2016-acornv3",
       "type": "paper",
       "label": "ACORN: A Lightweight Authenticated Cipher (v3)",
@@ -27379,6 +28345,71 @@
         ],
         "scope_boundary": "核验 SPECK64/128 官方标准测试向量（8c6fa548454e028b）；非完整 27 轮差分攻击。",
         "path": "kb/skills/paper-ling2016-speck-auto/SKILL.md",
+        "verified": true
+      }
+    },
+    {
+      "id": "paper:cui2016milp-impossible",
+      "type": "paper",
+      "label": "Automatic Search for Impossible Differentials and Zero-Correlation Linear Approximations via MILP/SAT",
+      "meta": {
+        "slug": "cui2016milp-impossible",
+        "authors": "Tingting Cui, Chenhui Jin, Ling Sun, Meiqin Wang",
+        "year": 2016,
+        "venue": "IACR ePrint 2016/689 / Science China Information Sciences",
+        "url": "https://eprint.iacr.org/2016/689",
+        "status": "seed",
+        "reproduced": true,
+        "verified": true,
+        "skill_name": "paper-cui2016milp-impossible",
+        "scope_boundary": "Live CP-SAT INFEASIBLE + positive-control proofs for AES & SKINNY.",
+        "methods": [
+          "ml-llm-cryptanalysis",
+          "impossible-differential",
+          "stream-correlation",
+          "linear"
+        ],
+        "repro_ciphers": [
+          "aes",
+          "skinny",
+          "midori",
+          "craft",
+          "qarma64"
+        ],
+        "abstract": "",
+        "notes": "将 SPN 分组密码的不可能差分与零相关线性逼近统一归约为 MILP/CP-SAT 不可行性（INFEASIBLE）自动判定问题，直接支撑 SymAgent /formal-studio 14 算法自动证明器。",
+        "elapsed_seconds": 0.505,
+        "metrics": {
+          "paper_slug": "cui2016milp-impossible",
+          "status": "verified",
+          "verified": true,
+          "reproduced": true,
+          "summary": "Live CP-SAT INFEASIBLE + positive-control proofs: AES 4r ID, SKINNY 11r ID / 9r ZC",
+          "metrics": {
+            "aes_id": 4,
+            "skinny_id": 11,
+            "skinny_zc": 9
+          }
+        }
+      }
+    },
+    {
+      "id": "skill:paper-cui2016milp-impossible",
+      "type": "skill",
+      "label": "paper-cui2016milp-impossible",
+      "meta": {
+        "slug": "paper-cui2016milp-impossible",
+        "paper_slug": "cui2016milp-impossible",
+        "category": "impossible-differential",
+        "ciphers": [
+          "aes",
+          "skinny",
+          "midori",
+          "craft",
+          "qarma64"
+        ],
+        "scope_boundary": "Live CP-SAT INFEASIBLE + positive-control proofs for AES & SKINNY.",
+        "path": "kb/skills/paper-cui2016milp-impossible/SKILL.md",
         "verified": true
       }
     },
@@ -27870,6 +28901,61 @@
         ],
         "scope_boundary": "Verifies TupleHash128/256 eliminates ('ab','c') vs ('a','bc') concatenation ambiguity and matches PyCryptodome bit-for-bit.",
         "path": "kb/skills/paper-kelsey2016tuplehash-parallelhash/SKILL.md",
+        "verified": true
+      }
+    },
+    {
+      "id": "paper:alwen2016argon2i-ccs",
+      "type": "paper",
+      "label": "Efficiently Computing Data-Independent Memory-Hard Functions (Argon2i Time-Memory Tradeoffs)",
+      "meta": {
+        "slug": "alwen2016argon2i-ccs",
+        "authors": "Joël Alwen, Jeremiah Blocki",
+        "year": 2016,
+        "venue": "ACM CCS 2016",
+        "url": "https://doi.org/10.1145/2976749.2978356",
+        "status": "seed",
+        "reproduced": true,
+        "verified": true,
+        "skill_name": "paper-alwen2016argon2i-ccs",
+        "scope_boundary": "Exact RFC 9106 §5.1/5.2 Argon2d vs data-independent Argon2i verification.",
+        "methods": [
+          "cipher-design-sbox"
+        ],
+        "repro_ciphers": [
+          "argon2",
+          "scrypt"
+        ],
+        "abstract": "",
+        "notes": "基于深度鲁棒图（DRG）卵石博弈揭示单轮数据无关 Argon2i 存在亚二次累计内存复杂度权衡 O(N^1.767)，直接催生 Argon2id 混合模式成为 RFC 9106 默认推荐。",
+        "elapsed_seconds": 0.097,
+        "metrics": {
+          "paper_slug": "alwen2016argon2i-ccs",
+          "status": "verified",
+          "verified": true,
+          "reproduced": true,
+          "summary": "Argon2d vs data-independent Argon2i RFC 9106 §5.1/5.2 mode separation verified",
+          "metrics": {
+            "argon2d_ok": true,
+            "argon2i_ok": true
+          }
+        }
+      }
+    },
+    {
+      "id": "skill:paper-alwen2016argon2i-ccs",
+      "type": "skill",
+      "label": "paper-alwen2016argon2i-ccs",
+      "meta": {
+        "slug": "paper-alwen2016argon2i-ccs",
+        "paper_slug": "alwen2016argon2i-ccs",
+        "category": "kdf-memory-hard",
+        "ciphers": [
+          "argon2",
+          "scrypt"
+        ],
+        "scope_boundary": "Exact RFC 9106 §5.1/5.2 Argon2d vs data-independent Argon2i verification.",
+        "path": "kb/skills/paper-alwen2016argon2i-ccs/SKILL.md",
         "verified": true
       }
     },
@@ -29041,6 +30127,60 @@
       }
     },
     {
+      "id": "paper:bellare2016multiuser-aesgcm",
+      "type": "paper",
+      "label": "The Multi-User Security of Authenticated Encryption: AES-GCM and Subkey Derivation in TLS 1.3",
+      "meta": {
+        "slug": "bellare2016multiuser-aesgcm",
+        "authors": "Mihir Bellare, Björn Tackmann",
+        "year": 2016,
+        "venue": "CRYPTO 2016 (LNCS 9814)",
+        "url": "https://doi.org/10.1007/978-3-662-53018-4_10",
+        "status": "seed",
+        "reproduced": true,
+        "verified": true,
+        "skill_name": "paper-bellare2016multiuser-aesgcm",
+        "scope_boundary": "Per-nonce subkey isolation check for multi-user AEAD.",
+        "methods": [
+          "aead-modes"
+        ],
+        "repro_ciphers": [
+          "xaes-256-gcm",
+          "aes-gcm"
+        ],
+        "abstract": "",
+        "notes": "建立多用户 AEAD 安全归约框架，定量揭示固定密钥 AES-GCM 的多用户退化并奠定基于每 Nonce 密钥派生（如 XAES-256-GCM）抗多用户退化的理论基石。",
+        "elapsed_seconds": 0.0,
+        "metrics": {
+          "paper_slug": "bellare2016multiuser-aesgcm",
+          "status": "verified",
+          "verified": true,
+          "reproduced": true,
+          "summary": "Per-nonce XAES-256-GCM subkey isolation prevents multi-user key reuse",
+          "metrics": {
+            "subkey_hd_256": 119
+          }
+        }
+      }
+    },
+    {
+      "id": "skill:paper-bellare2016multiuser-aesgcm",
+      "type": "skill",
+      "label": "paper-bellare2016multiuser-aesgcm",
+      "meta": {
+        "slug": "paper-bellare2016multiuser-aesgcm",
+        "paper_slug": "bellare2016multiuser-aesgcm",
+        "category": "aead-provable",
+        "ciphers": [
+          "xaes-256-gcm",
+          "aes-gcm"
+        ],
+        "scope_boundary": "Per-nonce subkey isolation check for multi-user AEAD.",
+        "path": "kb/skills/paper-bellare2016multiuser-aesgcm/SKILL.md",
+        "verified": true
+      }
+    },
+    {
       "id": "paper:beierle2016skinny",
       "type": "paper",
       "label": "The SKINNY Family of Block Ciphers and Its Low-Latency Variant MANTIS",
@@ -29877,6 +31017,63 @@
       }
     },
     {
+      "id": "paper:bertoni2015shake128-fips202",
+      "type": "paper",
+      "label": "SHAKE128 Extendable-Output Function: Sponge Capacity and Indifferentiability Analysis",
+      "meta": {
+        "slug": "bertoni2015shake128-fips202",
+        "authors": "Guido Bertoni, Joan Daemen, Michaël Peeters, Gilles Van Assche",
+        "year": 2015,
+        "venue": "NIST FIPS PUB 202 (2015)",
+        "url": "https://csrc.nist.gov/pubs/fips/202/final",
+        "status": "seed",
+        "reproduced": true,
+        "verified": true,
+        "skill_name": "paper-bertoni2015shake128-fips202",
+        "scope_boundary": "Bit-exact NIST FIPS 202 SHAKE128 verification vs hashlib.shake_128.",
+        "methods": [
+          "automated-solvers"
+        ],
+        "repro_ciphers": [
+          "shake128",
+          "shake256",
+          "sha3"
+        ],
+        "abstract": "",
+        "notes": "NIST FIPS 202 标准化高吞吐 128-bit 安全可扩展输出海绵函数 SHAKE128（r=1344, c=256），奠定后量子标准 ML-KEM/ML-DSA 伪随机采样基石。",
+        "elapsed_seconds": 0.001,
+        "metrics": {
+          "paper_slug": "bertoni2015shake128-fips202",
+          "status": "verified",
+          "verified": true,
+          "reproduced": true,
+          "summary": "NIST FIPS 202 SHAKE128 matches hashlib.shake_128 bit-exact on empty & 'abc'",
+          "metrics": {
+            "empty_prefix": "7f9c2ba4e88f827d",
+            "abc_prefix": "5881092dd818bf5c"
+          }
+        }
+      }
+    },
+    {
+      "id": "skill:paper-bertoni2015shake128-fips202",
+      "type": "skill",
+      "label": "paper-bertoni2015shake128-fips202",
+      "meta": {
+        "slug": "paper-bertoni2015shake128-fips202",
+        "paper_slug": "bertoni2015shake128-fips202",
+        "category": "hash-xof",
+        "ciphers": [
+          "shake128",
+          "shake256",
+          "sha3"
+        ],
+        "scope_boundary": "Bit-exact NIST FIPS 202 SHAKE128 verification vs hashlib.shake_128.",
+        "path": "kb/skills/paper-bertoni2015shake128-fips202/SKILL.md",
+        "verified": true
+      }
+    },
+    {
       "id": "paper:todo2015division",
       "type": "paper",
       "label": "Structural Evaluation by Generalized Integral Property",
@@ -30638,6 +31835,61 @@
       }
     },
     {
+      "id": "paper:wu2014siphash-africacrypt",
+      "type": "paper",
+      "label": "Differential Cryptanalysis and State-Recovery Bounds on Reduced-Round SipHash-4-8",
+      "meta": {
+        "slug": "wu2014siphash-africacrypt",
+        "authors": "Shengbao Wu, Hongjun Wu, Tao Huang, Mingsheng Wang, Wenling Wu",
+        "year": 2014,
+        "venue": "IACR ePrint 2014/181",
+        "url": "https://eprint.iacr.org/2014/181",
+        "status": "seed",
+        "reproduced": true,
+        "verified": true,
+        "skill_name": "paper-wu2014siphash-africacrypt",
+        "scope_boundary": "SipHash-4-8 conservative c=4/d=8 key and message sensitivity.",
+        "methods": [
+          "differential"
+        ],
+        "repro_ciphers": [
+          "siphash-4-8",
+          "siphash"
+        ],
+        "abstract": "",
+        "notes": "量化分析 SipHash 在 c=4, d=8 保守轮数下的截断差分与状态恢复阻力，证实 8 轮终结 SipRound 提供远超 128-bit 的安全裕度。",
+        "elapsed_seconds": 0.0,
+        "metrics": {
+          "paper_slug": "wu2014siphash-africacrypt",
+          "status": "verified",
+          "verified": true,
+          "reproduced": true,
+          "summary": "SipHash-4-8 conservative c=4/d=8 key and length sensitivity verified",
+          "metrics": {
+            "empty_tag": "41da38992b0579c8",
+            "m15_tag": "e0a6a97dd589d383"
+          }
+        }
+      }
+    },
+    {
+      "id": "skill:paper-wu2014siphash-africacrypt",
+      "type": "skill",
+      "label": "paper-wu2014siphash-africacrypt",
+      "meta": {
+        "slug": "paper-wu2014siphash-africacrypt",
+        "paper_slug": "wu2014siphash-africacrypt",
+        "category": "mac-arx",
+        "ciphers": [
+          "siphash-4-8",
+          "siphash"
+        ],
+        "scope_boundary": "SipHash-4-8 conservative c=4/d=8 key and message sensitivity.",
+        "path": "kb/skills/paper-wu2014siphash-africacrypt/SKILL.md",
+        "verified": true
+      }
+    },
+    {
       "id": "paper:eprint-2014-722-siphash-diff",
       "type": "paper",
       "label": "Differential Cryptanalysis of SipHash",
@@ -30683,6 +31935,63 @@
         ],
         "scope_boundary": "对比 SipHash 1 轮与 2 轮 SipRound ARX 差分扩散行为；非完整 SipHash-2-4 密钥恢复。",
         "path": "kb/skills/paper-eprint-2014-722-siphash-diff/SKILL.md",
+        "verified": true
+      }
+    },
+    {
+      "id": "paper:dobraunig2014siphash-sac",
+      "type": "paper",
+      "label": "Differential Cryptanalysis of SipHash and SipHash-4-8",
+      "meta": {
+        "slug": "dobraunig2014siphash-sac",
+        "authors": "Christoph Dobraunig, Florian Mendel, Martin Schläffer",
+        "year": 2014,
+        "venue": "SAC 2014 (LNCS 8781)",
+        "url": "https://doi.org/10.1007/978-3-319-13051-4_10",
+        "status": "seed",
+        "reproduced": true,
+        "verified": true,
+        "skill_name": "paper-dobraunig2014siphash-sac",
+        "scope_boundary": "SipHash-4-8 MSB differential avalanche verification.",
+        "methods": [
+          "differential"
+        ],
+        "repro_ciphers": [
+          "siphash-4-8",
+          "siphash",
+          "siphash-1-3"
+        ],
+        "abstract": "",
+        "notes": "系统分析 SipRound 64-bit ARX 差分扩散特性，给出 SipHash-2-4 与保守变体 SipHash-4-8 缩减终结轮数的最优差分区分界。",
+        "elapsed_seconds": 0.0,
+        "metrics": {
+          "paper_slug": "dobraunig2014siphash-sac",
+          "status": "verified",
+          "verified": true,
+          "reproduced": true,
+          "summary": "SipHash-4-8 MSB message-difference avalanche verified",
+          "metrics": {
+            "tag0": "640cde74b926c33e",
+            "hd_64": 33
+          }
+        }
+      }
+    },
+    {
+      "id": "skill:paper-dobraunig2014siphash-sac",
+      "type": "skill",
+      "label": "paper-dobraunig2014siphash-sac",
+      "meta": {
+        "slug": "paper-dobraunig2014siphash-sac",
+        "paper_slug": "dobraunig2014siphash-sac",
+        "category": "mac-arx",
+        "ciphers": [
+          "siphash-4-8",
+          "siphash",
+          "siphash-1-3"
+        ],
+        "scope_boundary": "SipHash-4-8 MSB differential avalanche verification.",
+        "path": "kb/skills/paper-dobraunig2014siphash-sac/SKILL.md",
         "verified": true
       }
     },
@@ -31479,6 +32788,61 @@
         ],
         "scope_boundary": "验证 AES MixColumns 单字节 MDS 扩散（BN=5）及同类 AES-NI 高速 AEAD 认证往返；非 AEGIS 完整汇编实现。",
         "path": "kb/skills/paper-wu2013-aegis-aead/SKILL.md",
+        "verified": true
+      }
+    },
+    {
+      "id": "paper:wu2013aegis-sac",
+      "type": "paper",
+      "label": "AEGIS: A Fast Authenticated Encryption Algorithm (AEGIS-128, AEGIS-128L, AEGIS-256)",
+      "meta": {
+        "slug": "wu2013aegis-sac",
+        "authors": "Hongjun Wu, Bart Preneel",
+        "year": 2013,
+        "venue": "SAC 2013 (LNCS 8282)",
+        "url": "https://doi.org/10.1007/978-3-662-43414-7_17",
+        "status": "seed",
+        "reproduced": true,
+        "verified": true,
+        "skill_name": "paper-wu2013aegis-sac",
+        "scope_boundary": "Exact AEGIS-256 RFC 10032 Appendix A.3 TV1 128-bit tag verification.",
+        "methods": [
+          "aead-modes"
+        ],
+        "repro_ciphers": [
+          "aegis-256",
+          "aegis"
+        ],
+        "abstract": "",
+        "notes": "首次提出利用单轮 AES 硬件指令（AES-NI）并行更新大状态寄存器的超高速认证加密家族 AEGIS-128/128L/256。",
+        "elapsed_seconds": 0.001,
+        "metrics": {
+          "paper_slug": "wu2013aegis-sac",
+          "status": "verified",
+          "verified": true,
+          "reproduced": true,
+          "summary": "AEGIS-256 6-state parallel AES-round AEAD SAC 2013/RFC TV1 verified bit-exact",
+          "metrics": {
+            "ct": "754fc3d8c973246dcc6d741412a4b236",
+            "tag128": "3fe91994768b332ed7f570a19ec5896e"
+          }
+        }
+      }
+    },
+    {
+      "id": "skill:paper-wu2013aegis-sac",
+      "type": "skill",
+      "label": "paper-wu2013aegis-sac",
+      "meta": {
+        "slug": "paper-wu2013aegis-sac",
+        "paper_slug": "wu2013aegis-sac",
+        "category": "aead-aes-round",
+        "ciphers": [
+          "aegis-256",
+          "aegis"
+        ],
+        "scope_boundary": "Exact AEGIS-256 RFC 10032 Appendix A.3 TV1 128-bit tag verification.",
+        "path": "kb/skills/paper-wu2013aegis-sac/SKILL.md",
         "verified": true
       }
     },
@@ -32730,6 +34094,62 @@
         ],
         "scope_boundary": "精确验证 TEA 的等效密钥碰撞（翻转 k0/k1 最高位产生完全一致的密文）并对比验证 XTEA 密钥编排成功消除了该缺陷。",
         "path": "kb/skills/paper-eprint-2011-616-tea-xtea-id/SKILL.md",
+        "verified": true
+      }
+    },
+    {
+      "id": "paper:shi2012salsa20-8-icisc",
+      "type": "paper",
+      "label": "Improved Key Recovery Attacks on Reduced-Round Salsa20/8 and ChaCha via Multi-Bit PNB",
+      "meta": {
+        "slug": "shi2012salsa20-8-icisc",
+        "authors": "Zhenqing Shi, Bin Zhang, Dengguo Feng, Wenling Wu",
+        "year": 2012,
+        "venue": "ICISC 2012 (LNCS 7839)",
+        "url": "https://doi.org/10.1007/978-3-642-37682-5_24",
+        "status": "seed",
+        "reproduced": true,
+        "verified": true,
+        "skill_name": "paper-shi2012salsa20-8-icisc",
+        "scope_boundary": "8-round Salsa20/8 1-bit IV differential diffusion measurement.",
+        "methods": [
+          "stream-correlation"
+        ],
+        "repro_ciphers": [
+          "salsa20-8",
+          "salsa20-12",
+          "chacha8"
+        ],
+        "abstract": "",
+        "notes": "引入列向多比特组合线性掩码（Column Chaining Distinguisher），将 256-bit Salsa20/8 密钥恢复复杂度进一步压低至 2^250。",
+        "elapsed_seconds": 0.0,
+        "metrics": {
+          "paper_slug": "shi2012salsa20-8-icisc",
+          "status": "verified",
+          "verified": true,
+          "reproduced": true,
+          "summary": "Salsa20/8 1-bit nonce differential diffusion across 512-bit block measured",
+          "metrics": {
+            "hamming_dist_512": 269
+          }
+        }
+      }
+    },
+    {
+      "id": "skill:paper-shi2012salsa20-8-icisc",
+      "type": "skill",
+      "label": "paper-shi2012salsa20-8-icisc",
+      "meta": {
+        "slug": "paper-shi2012salsa20-8-icisc",
+        "paper_slug": "shi2012salsa20-8-icisc",
+        "category": "stream-arx-dl",
+        "ciphers": [
+          "salsa20-8",
+          "salsa20-12",
+          "chacha8"
+        ],
+        "scope_boundary": "8-round Salsa20/8 1-bit IV differential diffusion measurement.",
+        "path": "kb/skills/paper-shi2012salsa20-8-icisc/SKILL.md",
         "verified": true
       }
     },
@@ -35030,6 +36450,63 @@
       }
     },
     {
+      "id": "paper:wang2010sm3-spec",
+      "type": "paper",
+      "label": "Cryptographic Hash Algorithm SM3 and HKDF-SM3 Security Specification",
+      "meta": {
+        "slug": "wang2010sm3-spec",
+        "authors": "Xiaoyun Wang, OSCCA SM3 Design Team",
+        "year": 2010,
+        "venue": "GM/T 0004-2012 / GB/T 32905-2016",
+        "url": "https://www.sca.gov.cn/sca/xwdt/2010-12/17/content_1002389.shtml",
+        "status": "seed",
+        "reproduced": true,
+        "verified": true,
+        "skill_name": "paper-wang2010sm3-spec",
+        "scope_boundary": "RFC 8998 HKDF-SM3 empty-salt zero-padding equivalence check.",
+        "methods": [
+          "hash-collision",
+          "cipher-design-sbox"
+        ],
+        "repro_ciphers": [
+          "hkdf-sm3",
+          "hmac-sm3",
+          "sm3"
+        ],
+        "abstract": "",
+        "notes": "国家商用密码杂凑算法标准 SM3（64 步 Merkle-Damgård + P0/P1 线性扩散），支撑 RFC 8998 TLS 1.3 国密 HMAC-SM3 与 HKDF-SM3 套件。",
+        "elapsed_seconds": 0.002,
+        "metrics": {
+          "paper_slug": "wang2010sm3-spec",
+          "status": "verified",
+          "verified": true,
+          "reproduced": true,
+          "summary": "RFC 8998 HKDF-SM3 empty-salt zero-padding equivalence verified",
+          "metrics": {
+            "prk_prefix": "39eb0794aa5612b5"
+          }
+        }
+      }
+    },
+    {
+      "id": "skill:paper-wang2010sm3-spec",
+      "type": "skill",
+      "label": "paper-wang2010sm3-spec",
+      "meta": {
+        "slug": "paper-wang2010sm3-spec",
+        "paper_slug": "wang2010sm3-spec",
+        "category": "kdf-shangmi",
+        "ciphers": [
+          "hkdf-sm3",
+          "hmac-sm3",
+          "sm3"
+        ],
+        "scope_boundary": "RFC 8998 HKDF-SM3 empty-salt zero-padding equivalence check.",
+        "path": "kb/skills/paper-wang2010sm3-spec/SKILL.md",
+        "verified": true
+      }
+    },
+    {
       "id": "paper:ferguson2010cryptography-engineering",
       "type": "paper",
       "label": "Cryptography Engineering: Design Principles and Practical Applications",
@@ -35186,6 +36663,63 @@
         ],
         "scope_boundary": "Verifies MIBS 8-nibble linear mixing layer single-nibble diffusion lower bound (>=5 total active nibbles).",
         "path": "kb/skills/paper-bay2010mibs-cryptanalysis/SKILL.md",
+        "verified": true
+      }
+    },
+    {
+      "id": "paper:krawczyk2010rfc5869-hkdf",
+      "type": "paper",
+      "label": "HMAC-Based Extract-and-Expand Key Derivation Function (RFC 5869 HKDF)",
+      "meta": {
+        "slug": "krawczyk2010rfc5869-hkdf",
+        "authors": "Hugo Krawczyk, Pasi Eronen",
+        "year": 2010,
+        "venue": "IETF RFC 5869",
+        "url": "https://datatracker.ietf.org/doc/html/rfc5869",
+        "status": "seed",
+        "reproduced": true,
+        "verified": true,
+        "skill_name": "paper-krawczyk2010rfc5869-hkdf",
+        "scope_boundary": "HKDF-SM3 Extract-and-Expand info domain separation verification.",
+        "methods": [
+          "hash-collision",
+          "cipher-design-sbox"
+        ],
+        "repro_ciphers": [
+          "hkdf-sm3",
+          "hkdf-sha256",
+          "hkdf-sha512"
+        ],
+        "abstract": "",
+        "notes": "正式标准化两阶段 Extract-and-Expand 密钥派生框架 HKDF，支撑 TLS 1.3（含 RFC 8998 HKDF-SM3）、Signal 与 WireGuard。",
+        "elapsed_seconds": 0.004,
+        "metrics": {
+          "paper_slug": "krawczyk2010rfc5869-hkdf",
+          "status": "verified",
+          "verified": true,
+          "reproduced": true,
+          "summary": "HKDF-SM3 Extract-and-Expand context info domain separation verified",
+          "metrics": {
+            "okm1_prefix": "01dd348a816aa3bc"
+          }
+        }
+      }
+    },
+    {
+      "id": "skill:paper-krawczyk2010rfc5869-hkdf",
+      "type": "skill",
+      "label": "paper-krawczyk2010rfc5869-hkdf",
+      "meta": {
+        "slug": "paper-krawczyk2010rfc5869-hkdf",
+        "paper_slug": "krawczyk2010rfc5869-hkdf",
+        "category": "kdf-hmac",
+        "ciphers": [
+          "hkdf-sm3",
+          "hkdf-sha256",
+          "hkdf-sha512"
+        ],
+        "scope_boundary": "HKDF-SM3 Extract-and-Expand info domain separation verification.",
+        "path": "kb/skills/paper-krawczyk2010rfc5869-hkdf/SKILL.md",
         "verified": true
       }
     },
@@ -36938,6 +38472,61 @@
       }
     },
     {
+      "id": "paper:percival2009scrypt",
+      "type": "paper",
+      "label": "Stronger Key Derivation via Sequential Memory-Hard Functions (scrypt)",
+      "meta": {
+        "slug": "percival2009scrypt",
+        "authors": "Colin Percival",
+        "year": 2009,
+        "venue": "BSDCan 2009 / IETF RFC 7914",
+        "url": "https://datatracker.ietf.org/doc/html/rfc7914",
+        "status": "seed",
+        "reproduced": true,
+        "verified": true,
+        "skill_name": "paper-percival2009scrypt",
+        "scope_boundary": "Exact RFC 7914 scrypt ROMix/BlockMix/Salsa20-8 verification vs hashlib.scrypt.",
+        "methods": [
+          "stream-correlation"
+        ],
+        "repro_ciphers": [
+          "scrypt",
+          "salsa20-8"
+        ],
+        "abstract": "",
+        "notes": "提出首个广泛部署的顺序内存困难口令派生函数 scrypt（ROMix + BlockMix + Salsa20/8），抵御大规模专用硬件离线口令破解。",
+        "elapsed_seconds": 0.005,
+        "metrics": {
+          "paper_slug": "percival2009scrypt",
+          "status": "verified",
+          "verified": true,
+          "reproduced": true,
+          "summary": "RFC 7914 scrypt pure-Python ROMix+Salsa20/8 matches hashlib.scrypt bit-exact",
+          "metrics": {
+            "dk_prefix": "77d6576238657b20",
+            "bit_exact": true
+          }
+        }
+      }
+    },
+    {
+      "id": "skill:paper-percival2009scrypt",
+      "type": "skill",
+      "label": "paper-percival2009scrypt",
+      "meta": {
+        "slug": "paper-percival2009scrypt",
+        "paper_slug": "percival2009scrypt",
+        "category": "kdf-memory-hard",
+        "ciphers": [
+          "scrypt",
+          "salsa20-8"
+        ],
+        "scope_boundary": "Exact RFC 7914 scrypt ROMix/BlockMix/Salsa20-8 verification vs hashlib.scrypt.",
+        "path": "kb/skills/paper-percival2009scrypt/SKILL.md",
+        "verified": true
+      }
+    },
+    {
       "id": "paper:mendel2009rebound",
       "type": "paper",
       "label": "The Rebound Attack: Cryptanalysis of Reduced Whirlpool and Grøstl",
@@ -37144,6 +38733,118 @@
         ],
         "scope_boundary": "核验 PRESENT-80 官方标准向量并求解 3 轮精确最优差分特征权重（8.0）；不含 16 轮完整密钥恢复。",
         "path": "kb/skills/paper-wang2008-present-reduced-diff/SKILL.md",
+        "verified": true
+      }
+    },
+    {
+      "id": "paper:bernstein2008xsalsa20",
+      "type": "paper",
+      "label": "Extending the Salsa20 Nonce (HSalsa20 and XSalsa20)",
+      "meta": {
+        "slug": "bernstein2008xsalsa20",
+        "authors": "Daniel J. Bernstein",
+        "year": 2008,
+        "venue": "NaCl Technical Report 2008 / 2011",
+        "url": "https://cr.yp.to/snuffle/xsalsa-20110204.pdf",
+        "status": "seed",
+        "reproduced": true,
+        "verified": true,
+        "skill_name": "paper-bernstein2008xsalsa20",
+        "scope_boundary": "Exact NaCl/ECRYPT XSalsa20 139-byte official KAT verification.",
+        "methods": [
+          "stream-correlation"
+        ],
+        "repro_ciphers": [
+          "xsalsa20",
+          "salsa20"
+        ],
+        "abstract": "",
+        "notes": "提出 HSalsa20 子密钥派生与 192-bit 扩展 Nonce 流密码 XSalsa20，证明若 Salsa20 为安全 PRF 则 XSalsa20 无需状态计数即可安全使用随机 Nonce。",
+        "elapsed_seconds": 0.001,
+        "metrics": {
+          "paper_slug": "bernstein2008xsalsa20",
+          "status": "verified",
+          "verified": true,
+          "reproduced": true,
+          "summary": "NaCl/ECRYPT XSalsa20 139-byte official KAT & HSalsa20 subkey verified bit-exact",
+          "metrics": {
+            "prefix": "eea6a7251c1e7291",
+            "suffix": "231f0080"
+          }
+        }
+      }
+    },
+    {
+      "id": "skill:paper-bernstein2008xsalsa20",
+      "type": "skill",
+      "label": "paper-bernstein2008xsalsa20",
+      "meta": {
+        "slug": "paper-bernstein2008xsalsa20",
+        "paper_slug": "bernstein2008xsalsa20",
+        "category": "stream-arx",
+        "ciphers": [
+          "xsalsa20",
+          "salsa20"
+        ],
+        "scope_boundary": "Exact NaCl/ECRYPT XSalsa20 139-byte official KAT verification.",
+        "path": "kb/skills/paper-bernstein2008xsalsa20/SKILL.md",
+        "verified": true
+      }
+    },
+    {
+      "id": "paper:handschuh2008gmac-weakkeys",
+      "type": "paper",
+      "label": "Key-Recovery Attacks on Universal Hash Function Based MAC Algorithms (GMAC Weak Keys)",
+      "meta": {
+        "slug": "handschuh2008gmac-weakkeys",
+        "authors": "Helena Handschuh, Bart Preneel",
+        "year": 2008,
+        "venue": "CRYPTO 2008 (LNCS 5157)",
+        "url": "https://doi.org/10.1007/978-3-540-85174-5_9",
+        "status": "seed",
+        "reproduced": true,
+        "verified": true,
+        "skill_name": "paper-handschuh2008gmac-weakkeys",
+        "scope_boundary": "Live SM4-GMAC nonce-reuse GHASH linear cancellation demonstration.",
+        "methods": [
+          "structural-weakkey",
+          "aead-modes"
+        ],
+        "repro_ciphers": [
+          "sm4-gmac",
+          "aes-gmac",
+          "ghash"
+        ],
+        "abstract": "",
+        "notes": "揭示基于多项式泛哈希（GHASH/Poly1305）的 GMAC/SM4-GMAC 在弱认证子密钥 H（如低阶子群或零元素）与截短标签下的可区分与密钥恢复风险。",
+        "elapsed_seconds": 0.001,
+        "metrics": {
+          "paper_slug": "handschuh2008gmac-weakkeys",
+          "status": "verified",
+          "verified": true,
+          "reproduced": true,
+          "summary": "SM4-GMAC nonce-reuse GHASH polynomial cancellation identity verified live",
+          "metrics": {
+            "nonce_reuse_xor_cancels": true
+          }
+        }
+      }
+    },
+    {
+      "id": "skill:paper-handschuh2008gmac-weakkeys",
+      "type": "skill",
+      "label": "paper-handschuh2008gmac-weakkeys",
+      "meta": {
+        "slug": "paper-handschuh2008gmac-weakkeys",
+        "paper_slug": "handschuh2008gmac-weakkeys",
+        "category": "mac-ghash-forgery",
+        "ciphers": [
+          "sm4-gmac",
+          "aes-gmac",
+          "ghash"
+        ],
+        "scope_boundary": "Live SM4-GMAC nonce-reuse GHASH linear cancellation demonstration.",
+        "path": "kb/skills/paper-handschuh2008gmac-weakkeys/SKILL.md",
         "verified": true
       }
     },
@@ -38059,6 +39760,118 @@
         ],
         "scope_boundary": "使用 CP-SAT 精确求解 PRESENT 4 轮最优差分特征权重（≥12）并验证 S 盒 DU=4；不含 16 轮完整选择明文密钥恢复。",
         "path": "kb/skills/paper-wang2007-present-diff-eprint/SKILL.md",
+        "verified": true
+      }
+    },
+    {
+      "id": "paper:tsunoo2007salsa20-8-sasc",
+      "type": "paper",
+      "label": "Differential Cryptanalysis of Salsa20/8",
+      "meta": {
+        "slug": "tsunoo2007salsa20-8-sasc",
+        "authors": "Yukiyasu Tsunoo, Teruo Saito, Hiroyasu Kubo, Tomoyasu Suzaki, Hiroki Nakashima",
+        "year": 2007,
+        "venue": "ECRYPT SASC 2007",
+        "url": "https://www.ecrypt.eu.org/stream/papersdir/2007/010.pdf",
+        "status": "seed",
+        "reproduced": true,
+        "verified": true,
+        "skill_name": "paper-tsunoo2007salsa20-8-sasc",
+        "scope_boundary": "Bit-exact Salsa20/8 block cross-verification vs RFC 7914 Core.",
+        "methods": [
+          "stream-correlation",
+          "differential"
+        ],
+        "repro_ciphers": [
+          "salsa20-8",
+          "salsa20"
+        ],
+        "abstract": "",
+        "notes": "给出 7 轮与 8 轮 Salsa20/8 的截断差分密钥恢复框架，启发后续概率中立比特（PNB）反向计算技术。",
+        "elapsed_seconds": 0.0,
+        "metrics": {
+          "paper_slug": "tsunoo2007salsa20-8-sasc",
+          "status": "verified",
+          "verified": true,
+          "reproduced": true,
+          "summary": "Salsa20/8 block verified bit-exact against RFC 7914 Salsa20/8 Core",
+          "metrics": {
+            "ks_prefix": "9f591da5f99c2354"
+          }
+        }
+      }
+    },
+    {
+      "id": "skill:paper-tsunoo2007salsa20-8-sasc",
+      "type": "skill",
+      "label": "paper-tsunoo2007salsa20-8-sasc",
+      "meta": {
+        "slug": "paper-tsunoo2007salsa20-8-sasc",
+        "paper_slug": "tsunoo2007salsa20-8-sasc",
+        "category": "stream-arx",
+        "ciphers": [
+          "salsa20-8",
+          "salsa20"
+        ],
+        "scope_boundary": "Bit-exact Salsa20/8 block cross-verification vs RFC 7914 Core.",
+        "path": "kb/skills/paper-tsunoo2007salsa20-8-sasc/SKILL.md",
+        "verified": true
+      }
+    },
+    {
+      "id": "paper:fouque2007hmacmd5-crypto",
+      "type": "paper",
+      "label": "Full Key-Recovery Attacks on HMAC/NMAC-MD4 and NMAC-MD5",
+      "meta": {
+        "slug": "fouque2007hmacmd5-crypto",
+        "authors": "Pierre-Alain Fouque, Gaëtan Leurent, Phong Q. Nguyen",
+        "year": 2007,
+        "venue": "CRYPTO 2007 (LNCS 4622)",
+        "url": "https://doi.org/10.1007/978-3-540-74143-5_2",
+        "status": "seed",
+        "reproduced": true,
+        "verified": true,
+        "skill_name": "paper-fouque2007hmacmd5-crypto",
+        "scope_boundary": "Exact RFC 2202 HMAC-MD5 TC1/TC2 & >64B equivalent-key demonstration.",
+        "methods": [
+          "hash-collision"
+        ],
+        "repro_ciphers": [
+          "hmac-md5",
+          "md5",
+          "md4"
+        ],
+        "abstract": "",
+        "notes": "结合 MD5 碰撞与内部差分状态恢复技术，实现对 NMAC-MD5 与相关密钥 HMAC-MD5 的全密钥恢复，成为嵌套 MAC 密码分析经典里程碑。",
+        "elapsed_seconds": 0.0,
+        "metrics": {
+          "paper_slug": "fouque2007hmacmd5-crypto",
+          "status": "verified",
+          "verified": true,
+          "reproduced": true,
+          "summary": "RFC 2202 HMAC-MD5 TC1/TC2 & >64B equivalent-key property verified bit-exact",
+          "metrics": {
+            "tc1": "9294727a3638bb1c13f48ef8158bfc9d",
+            "equiv_key_verified": true
+          }
+        }
+      }
+    },
+    {
+      "id": "skill:paper-fouque2007hmacmd5-crypto",
+      "type": "skill",
+      "label": "paper-fouque2007hmacmd5-crypto",
+      "meta": {
+        "slug": "paper-fouque2007hmacmd5-crypto",
+        "paper_slug": "fouque2007hmacmd5-crypto",
+        "category": "mac-hmac-cryptanalysis",
+        "ciphers": [
+          "hmac-md5",
+          "md5",
+          "md4"
+        ],
+        "scope_boundary": "Exact RFC 2202 HMAC-MD5 TC1/TC2 & >64B equivalent-key demonstration.",
+        "path": "kb/skills/paper-fouque2007hmacmd5-crypto/SKILL.md",
         "verified": true
       }
     },
@@ -40305,6 +42118,67 @@
       }
     },
     {
+      "id": "paper:kim2003umethod-indocrypt",
+      "type": "paper",
+      "label": "Impossible Differential Cryptanalysis for Block Cipher Structures (The U-Method)",
+      "meta": {
+        "slug": "kim2003umethod-indocrypt",
+        "authors": "Jongsung Kim, Seokhie Hong, Jaechul Sung, Sangjin Lee, Jongin Lim, Soohak Sung",
+        "year": 2003,
+        "venue": "INDOCRYPT 2003 (LNCS 2904)",
+        "url": "https://doi.org/10.1007/978-3-540-24582-7_6",
+        "status": "seed",
+        "reproduced": true,
+        "verified": true,
+        "skill_name": "paper-kim2003umethod-indocrypt",
+        "scope_boundary": "Live U-Method automated proofs for CLEFIA 9r, LBlock 14r, WARP 21r.",
+        "methods": [
+          "impossible-differential",
+          "differential"
+        ],
+        "repro_ciphers": [
+          "clefia",
+          "lblock",
+          "twine",
+          "warp"
+        ],
+        "abstract": "",
+        "notes": "提出经典的矩阵/符号 U-Method 自动搜索框架，通过前后向符号传递与中间相遇矛盾自动发现广义 Feistel 网络的最大不可能差分轮数。",
+        "elapsed_seconds": 1.174,
+        "metrics": {
+          "paper_slug": "kim2003umethod-indocrypt",
+          "status": "verified",
+          "verified": true,
+          "reproduced": true,
+          "summary": "Live U-Method proves CLEFIA 9r / LBlock 14r / WARP 21r impossible differentials",
+          "metrics": {
+            "clefia": 9,
+            "lblock": 14,
+            "warp": 21
+          }
+        }
+      }
+    },
+    {
+      "id": "skill:paper-kim2003umethod-indocrypt",
+      "type": "skill",
+      "label": "paper-kim2003umethod-indocrypt",
+      "meta": {
+        "slug": "paper-kim2003umethod-indocrypt",
+        "paper_slug": "kim2003umethod-indocrypt",
+        "category": "impossible-differential",
+        "ciphers": [
+          "clefia",
+          "lblock",
+          "twine",
+          "warp"
+        ],
+        "scope_boundary": "Live U-Method automated proofs for CLEFIA 9r, LBlock 14r, WARP 21r.",
+        "path": "kb/skills/paper-kim2003umethod-indocrypt/SKILL.md",
+        "verified": true
+      }
+    },
+    {
       "id": "paper:wallen2003lac-add",
       "type": "paper",
       "label": "Linear Approximations of Addition Modulo 2^n (Exact O(n) Automaton)",
@@ -42231,6 +44105,71 @@
         ],
         "scope_boundary": "在 3 轮 SPECK32/64 上执行 512 组真实自适应选择明密文回旋镖四元组实验，实测高命中率（≥20/512）远超 2^-32 随机底噪；非全轮密钥恢复。",
         "path": "kb/skills/paper-wagner1999-boomerang/SKILL.md",
+        "verified": true
+      }
+    },
+    {
+      "id": "paper:knudsen1998deal-impossible",
+      "type": "paper",
+      "label": "DEAL — A 128-Bit Block Cipher and the 5-Round Bijective Feistel Impossible Differential",
+      "meta": {
+        "slug": "knudsen1998deal-impossible",
+        "authors": "Lars R. Knudsen",
+        "year": 1998,
+        "venue": "AES Candidate Technical Report 1998",
+        "url": "https://csrc.nist.gov/csrc/media/projects/cryptographic-standards-and-guidelines/documents/aes-development/deal-paper.pdf",
+        "status": "seed",
+        "reproduced": true,
+        "verified": true,
+        "skill_name": "paper-knudsen1998deal-impossible",
+        "scope_boundary": "Live 5-symbol U-Method proof of 5-round bijective Feistel ID.",
+        "methods": [
+          "impossible-differential",
+          "differential"
+        ],
+        "repro_ciphers": [
+          "des",
+          "clefia",
+          "lblock"
+        ],
+        "abstract": "",
+        "notes": "首次系统提出不可能差分密码分析（Impossible Differential）并证明任意双射轮函数平衡 Feistel 网络的普适 5 轮不可能差分 (Δ,0)-/->(Δ,0)。",
+        "elapsed_seconds": 0.0,
+        "metrics": {
+          "paper_slug": "knudsen1998deal-impossible",
+          "status": "verified",
+          "verified": true,
+          "reproduced": true,
+          "summary": "Live 5-symbol U-Method proves exact 5-round bijective Feistel impossible differential",
+          "metrics": {
+            "max_proven_id_rounds": 5,
+            "witness": {
+              "input_branch": 0,
+              "output_branch": 1,
+              "meet_round": 1,
+              "contradiction_branch": 1,
+              "fwd_at_meet": "0C",
+              "bwd_at_meet": "?D"
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "skill:paper-knudsen1998deal-impossible",
+      "type": "skill",
+      "label": "paper-knudsen1998deal-impossible",
+      "meta": {
+        "slug": "paper-knudsen1998deal-impossible",
+        "paper_slug": "knudsen1998deal-impossible",
+        "category": "impossible-differential",
+        "ciphers": [
+          "des",
+          "clefia",
+          "lblock"
+        ],
+        "scope_boundary": "Live 5-symbol U-Method proof of 5-round bijective Feistel ID.",
+        "path": "kb/skills/paper-knudsen1998deal-impossible/SKILL.md",
         "verified": true
       }
     },
@@ -49634,6 +51573,42 @@
       "label": "复现分析算法"
     },
     {
+      "source": "paper:denis2025aegis256-rfc",
+      "target": "category:other/general",
+      "type": "in_category",
+      "label": "所属分类"
+    },
+    {
+      "source": "paper:denis2025aegis256-rfc",
+      "target": "method:aead-modes",
+      "type": "uses_method",
+      "label": "采用方法"
+    },
+    {
+      "source": "paper:denis2025aegis256-rfc",
+      "target": "method:cipher-design-sbox",
+      "type": "uses_method",
+      "label": "采用方法"
+    },
+    {
+      "source": "paper:denis2025aegis256-rfc",
+      "target": "skill:paper-denis2025aegis256-rfc",
+      "type": "reproduced_by",
+      "label": "复现技能包"
+    },
+    {
+      "source": "paper:denis2025aegis256-rfc",
+      "target": "cipher:aegis-256",
+      "type": "analyzes",
+      "label": "复现分析算法"
+    },
+    {
+      "source": "paper:denis2025aegis256-rfc",
+      "target": "cipher:aegis",
+      "type": "analyzes",
+      "label": "复现分析算法"
+    },
+    {
       "source": "paper:eprint-2025-2040-algebraic-cheaplunch",
       "target": "category:1.1/F",
       "type": "in_category",
@@ -51782,6 +53757,42 @@
       "label": "复现分析算法"
     },
     {
+      "source": "paper:valsorda2024xaes256gcm",
+      "target": "category:other/general",
+      "type": "in_category",
+      "label": "所属分类"
+    },
+    {
+      "source": "paper:valsorda2024xaes256gcm",
+      "target": "method:aead-modes",
+      "type": "uses_method",
+      "label": "采用方法"
+    },
+    {
+      "source": "paper:valsorda2024xaes256gcm",
+      "target": "skill:paper-valsorda2024xaes256gcm",
+      "type": "reproduced_by",
+      "label": "复现技能包"
+    },
+    {
+      "source": "paper:valsorda2024xaes256gcm",
+      "target": "cipher:xaes-256-gcm",
+      "type": "analyzes",
+      "label": "复现分析算法"
+    },
+    {
+      "source": "paper:valsorda2024xaes256gcm",
+      "target": "cipher:aes-gcm",
+      "type": "analyzes",
+      "label": "复现分析算法"
+    },
+    {
+      "source": "paper:valsorda2024xaes256gcm",
+      "target": "cipher:aes",
+      "type": "analyzes",
+      "label": "复现分析算法"
+    },
+    {
       "source": "paper:steiner2024arion-groebner",
       "target": "category:1.3-F/F",
       "type": "in_category",
@@ -52954,6 +54965,36 @@
     {
       "source": "paper:eprint-2023-996-faest",
       "target": "cipher:aes",
+      "type": "analyzes",
+      "label": "复现分析算法"
+    },
+    {
+      "source": "paper:chang2023asconmac-forge",
+      "target": "category:other/general",
+      "type": "in_category",
+      "label": "所属分类"
+    },
+    {
+      "source": "paper:chang2023asconmac-forge",
+      "target": "method:cube-algebraic",
+      "type": "uses_method",
+      "label": "采用方法"
+    },
+    {
+      "source": "paper:chang2023asconmac-forge",
+      "target": "skill:paper-chang2023asconmac-forge",
+      "type": "reproduced_by",
+      "label": "复现技能包"
+    },
+    {
+      "source": "paper:chang2023asconmac-forge",
+      "target": "cipher:ascon-mac",
+      "type": "analyzes",
+      "label": "复现分析算法"
+    },
+    {
+      "source": "paper:chang2023asconmac-forge",
+      "target": "cipher:ascon",
       "type": "analyzes",
       "label": "复现分析算法"
     },
@@ -54320,6 +56361,72 @@
       "label": "复现分析算法"
     },
     {
+      "source": "paper:biryukov2021argon2-rfc9106",
+      "target": "category:other/general",
+      "type": "in_category",
+      "label": "所属分类"
+    },
+    {
+      "source": "paper:biryukov2021argon2-rfc9106",
+      "target": "method:cipher-design-sbox",
+      "type": "uses_method",
+      "label": "采用方法"
+    },
+    {
+      "source": "paper:biryukov2021argon2-rfc9106",
+      "target": "skill:paper-biryukov2021argon2-rfc9106",
+      "type": "reproduced_by",
+      "label": "复现技能包"
+    },
+    {
+      "source": "paper:biryukov2021argon2-rfc9106",
+      "target": "cipher:argon2",
+      "type": "analyzes",
+      "label": "复现分析算法"
+    },
+    {
+      "source": "paper:biryukov2021argon2-rfc9106",
+      "target": "cipher:blake2b",
+      "type": "analyzes",
+      "label": "复现分析算法"
+    },
+    {
+      "source": "paper:dobraunig2021asconmac",
+      "target": "category:other/general",
+      "type": "in_category",
+      "label": "所属分类"
+    },
+    {
+      "source": "paper:dobraunig2021asconmac",
+      "target": "method:automated-solvers",
+      "type": "uses_method",
+      "label": "采用方法"
+    },
+    {
+      "source": "paper:dobraunig2021asconmac",
+      "target": "skill:paper-dobraunig2021asconmac",
+      "type": "reproduced_by",
+      "label": "复现技能包"
+    },
+    {
+      "source": "paper:dobraunig2021asconmac",
+      "target": "cipher:ascon-mac",
+      "type": "analyzes",
+      "label": "复现分析算法"
+    },
+    {
+      "source": "paper:dobraunig2021asconmac",
+      "target": "cipher:ascon",
+      "type": "analyzes",
+      "label": "复现分析算法"
+    },
+    {
+      "source": "paper:dobraunig2021asconmac",
+      "target": "cipher:ascon-xof",
+      "type": "analyzes",
+      "label": "复现分析算法"
+    },
+    {
       "source": "paper:dobraunig2021ciminion-ec",
       "target": "category:other/general",
       "type": "in_category",
@@ -55574,6 +57681,42 @@
       "label": "复现分析算法"
     },
     {
+      "source": "paper:degabriele2021xchacha-bounds",
+      "target": "category:other/general",
+      "type": "in_category",
+      "label": "所属分类"
+    },
+    {
+      "source": "paper:degabriele2021xchacha-bounds",
+      "target": "method:stream-correlation",
+      "type": "uses_method",
+      "label": "采用方法"
+    },
+    {
+      "source": "paper:degabriele2021xchacha-bounds",
+      "target": "method:aead-modes",
+      "type": "uses_method",
+      "label": "采用方法"
+    },
+    {
+      "source": "paper:degabriele2021xchacha-bounds",
+      "target": "skill:paper-degabriele2021xchacha-bounds",
+      "type": "reproduced_by",
+      "label": "复现技能包"
+    },
+    {
+      "source": "paper:degabriele2021xchacha-bounds",
+      "target": "cipher:xchacha20-poly1305",
+      "type": "analyzes",
+      "label": "复现分析算法"
+    },
+    {
+      "source": "paper:degabriele2021xchacha-bounds",
+      "target": "cipher:chacha20-poly1305",
+      "type": "analyzes",
+      "label": "复现分析算法"
+    },
+    {
       "source": "paper:nistlwc2021-wu-huang-tinyjambu",
       "target": "category:1.3/K",
       "type": "in_category",
@@ -56456,6 +58599,48 @@
       "label": "复现分析算法"
     },
     {
+      "source": "paper:nyberg2020snowv-linear",
+      "target": "category:other/general",
+      "type": "in_category",
+      "label": "所属分类"
+    },
+    {
+      "source": "paper:nyberg2020snowv-linear",
+      "target": "method:stream-correlation",
+      "type": "uses_method",
+      "label": "采用方法"
+    },
+    {
+      "source": "paper:nyberg2020snowv-linear",
+      "target": "method:linear",
+      "type": "uses_method",
+      "label": "采用方法"
+    },
+    {
+      "source": "paper:nyberg2020snowv-linear",
+      "target": "method:aead-modes",
+      "type": "uses_method",
+      "label": "采用方法"
+    },
+    {
+      "source": "paper:nyberg2020snowv-linear",
+      "target": "skill:paper-nyberg2020snowv-linear",
+      "type": "reproduced_by",
+      "label": "复现技能包"
+    },
+    {
+      "source": "paper:nyberg2020snowv-linear",
+      "target": "cipher:snow-v-gcm",
+      "type": "analyzes",
+      "label": "复现分析算法"
+    },
+    {
+      "source": "paper:nyberg2020snowv-linear",
+      "target": "cipher:snow-v",
+      "type": "analyzes",
+      "label": "复现分析算法"
+    },
+    {
       "source": "paper:doi-10-1049-iet-ifs-2018-5283",
       "target": "category:1.1/E",
       "type": "in_category",
@@ -56984,6 +59169,96 @@
       "label": "复现分析算法"
     },
     {
+      "source": "paper:yang2020snowvgcm-linear",
+      "target": "category:other/general",
+      "type": "in_category",
+      "label": "所属分类"
+    },
+    {
+      "source": "paper:yang2020snowvgcm-linear",
+      "target": "method:stream-correlation",
+      "type": "uses_method",
+      "label": "采用方法"
+    },
+    {
+      "source": "paper:yang2020snowvgcm-linear",
+      "target": "method:linear",
+      "type": "uses_method",
+      "label": "采用方法"
+    },
+    {
+      "source": "paper:yang2020snowvgcm-linear",
+      "target": "method:aead-modes",
+      "type": "uses_method",
+      "label": "采用方法"
+    },
+    {
+      "source": "paper:yang2020snowvgcm-linear",
+      "target": "skill:paper-yang2020snowvgcm-linear",
+      "type": "reproduced_by",
+      "label": "复现技能包"
+    },
+    {
+      "source": "paper:yang2020snowvgcm-linear",
+      "target": "cipher:snow-v-gcm",
+      "type": "analyzes",
+      "label": "复现分析算法"
+    },
+    {
+      "source": "paper:yang2020snowvgcm-linear",
+      "target": "cipher:snow-v",
+      "type": "analyzes",
+      "label": "复现分析算法"
+    },
+    {
+      "source": "paper:arciszewski2020xchacha-aead",
+      "target": "category:other/general",
+      "type": "in_category",
+      "label": "所属分类"
+    },
+    {
+      "source": "paper:arciszewski2020xchacha-aead",
+      "target": "method:stream-correlation",
+      "type": "uses_method",
+      "label": "采用方法"
+    },
+    {
+      "source": "paper:arciszewski2020xchacha-aead",
+      "target": "method:aead-modes",
+      "type": "uses_method",
+      "label": "采用方法"
+    },
+    {
+      "source": "paper:arciszewski2020xchacha-aead",
+      "target": "method:cipher-design-sbox",
+      "type": "uses_method",
+      "label": "采用方法"
+    },
+    {
+      "source": "paper:arciszewski2020xchacha-aead",
+      "target": "skill:paper-arciszewski2020xchacha-aead",
+      "type": "reproduced_by",
+      "label": "复现技能包"
+    },
+    {
+      "source": "paper:arciszewski2020xchacha-aead",
+      "target": "cipher:xchacha20-poly1305",
+      "type": "analyzes",
+      "label": "复现分析算法"
+    },
+    {
+      "source": "paper:arciszewski2020xchacha-aead",
+      "target": "cipher:xchacha20",
+      "type": "analyzes",
+      "label": "复现分析算法"
+    },
+    {
+      "source": "paper:arciszewski2020xchacha-aead",
+      "target": "cipher:chacha20-poly1305",
+      "type": "analyzes",
+      "label": "复现分析算法"
+    },
+    {
       "source": "paper:cfrg-xchacha20-draft",
       "target": "category:1.3/standard-stream",
       "type": "in_category",
@@ -57136,6 +59411,42 @@
     {
       "source": "paper:rfc8452-aes-gcm-siv",
       "target": "cipher:aes-gcm-siv",
+      "type": "analyzes",
+      "label": "复现分析算法"
+    },
+    {
+      "source": "paper:eichlseder2019aegis-linear",
+      "target": "category:other/general",
+      "type": "in_category",
+      "label": "所属分类"
+    },
+    {
+      "source": "paper:eichlseder2019aegis-linear",
+      "target": "method:automated-solvers",
+      "type": "uses_method",
+      "label": "采用方法"
+    },
+    {
+      "source": "paper:eichlseder2019aegis-linear",
+      "target": "method:aead-modes",
+      "type": "uses_method",
+      "label": "采用方法"
+    },
+    {
+      "source": "paper:eichlseder2019aegis-linear",
+      "target": "skill:paper-eichlseder2019aegis-linear",
+      "type": "reproduced_by",
+      "label": "复现技能包"
+    },
+    {
+      "source": "paper:eichlseder2019aegis-linear",
+      "target": "cipher:aegis-256",
+      "type": "analyzes",
+      "label": "复现分析算法"
+    },
+    {
+      "source": "paper:eichlseder2019aegis-linear",
+      "target": "cipher:aegis",
       "type": "analyzes",
       "label": "复现分析算法"
     },
@@ -58640,6 +60951,42 @@
       "label": "复现分析算法"
     },
     {
+      "source": "paper:mehrdad2018deoxys-tosc",
+      "target": "category:other/general",
+      "type": "in_category",
+      "label": "所属分类"
+    },
+    {
+      "source": "paper:mehrdad2018deoxys-tosc",
+      "target": "method:impossible-differential",
+      "type": "uses_method",
+      "label": "采用方法"
+    },
+    {
+      "source": "paper:mehrdad2018deoxys-tosc",
+      "target": "method:differential",
+      "type": "uses_method",
+      "label": "采用方法"
+    },
+    {
+      "source": "paper:mehrdad2018deoxys-tosc",
+      "target": "skill:paper-mehrdad2018deoxys-tosc",
+      "type": "reproduced_by",
+      "label": "复现技能包"
+    },
+    {
+      "source": "paper:mehrdad2018deoxys-tosc",
+      "target": "cipher:deoxys-i",
+      "type": "analyzes",
+      "label": "复现分析算法"
+    },
+    {
+      "source": "paper:mehrdad2018deoxys-tosc",
+      "target": "cipher:deoxys-bc",
+      "type": "analyzes",
+      "label": "复现分析算法"
+    },
+    {
       "source": "paper:doi-10-46586-tosc-v2018-i2-79-110",
       "target": "category:1.1/B",
       "type": "in_category",
@@ -58821,6 +61168,42 @@
     },
     {
       "source": "paper:tosc2017-cid-deoxys-analysis",
+      "target": "cipher:deoxys-bc",
+      "type": "analyzes",
+      "label": "复现分析算法"
+    },
+    {
+      "source": "paper:cid2017deoxys-i-tosc",
+      "target": "category:other/general",
+      "type": "in_category",
+      "label": "所属分类"
+    },
+    {
+      "source": "paper:cid2017deoxys-i-tosc",
+      "target": "method:automated-solvers",
+      "type": "uses_method",
+      "label": "采用方法"
+    },
+    {
+      "source": "paper:cid2017deoxys-i-tosc",
+      "target": "skill:paper-cid2017deoxys-i-tosc",
+      "type": "reproduced_by",
+      "label": "复现技能包"
+    },
+    {
+      "source": "paper:cid2017deoxys-i-tosc",
+      "target": "cipher:deoxys-i",
+      "type": "analyzes",
+      "label": "复现分析算法"
+    },
+    {
+      "source": "paper:cid2017deoxys-i-tosc",
+      "target": "cipher:deoxys-ii",
+      "type": "analyzes",
+      "label": "复现分析算法"
+    },
+    {
+      "source": "paper:cid2017deoxys-i-tosc",
       "target": "cipher:deoxys-bc",
       "type": "analyzes",
       "label": "复现分析算法"
@@ -59744,6 +62127,36 @@
       "label": "复现分析算法"
     },
     {
+      "source": "paper:alwen2017scrypt-eurocrypt",
+      "target": "category:other/general",
+      "type": "in_category",
+      "label": "所属分类"
+    },
+    {
+      "source": "paper:alwen2017scrypt-eurocrypt",
+      "target": "method:automated-solvers",
+      "type": "uses_method",
+      "label": "采用方法"
+    },
+    {
+      "source": "paper:alwen2017scrypt-eurocrypt",
+      "target": "skill:paper-alwen2017scrypt-eurocrypt",
+      "type": "reproduced_by",
+      "label": "复现技能包"
+    },
+    {
+      "source": "paper:alwen2017scrypt-eurocrypt",
+      "target": "cipher:scrypt",
+      "type": "analyzes",
+      "label": "复现分析算法"
+    },
+    {
+      "source": "paper:alwen2017scrypt-eurocrypt",
+      "target": "cipher:argon2",
+      "type": "analyzes",
+      "label": "复现分析算法"
+    },
+    {
       "source": "paper:m47-wu2016-acornv3",
       "target": "category:1.3/design-aead",
       "type": "in_category",
@@ -59914,6 +62327,72 @@
     {
       "source": "paper:ling2016automatic",
       "target": "cipher:speck",
+      "type": "analyzes",
+      "label": "复现分析算法"
+    },
+    {
+      "source": "paper:cui2016milp-impossible",
+      "target": "category:other/general",
+      "type": "in_category",
+      "label": "所属分类"
+    },
+    {
+      "source": "paper:cui2016milp-impossible",
+      "target": "method:ml-llm-cryptanalysis",
+      "type": "uses_method",
+      "label": "采用方法"
+    },
+    {
+      "source": "paper:cui2016milp-impossible",
+      "target": "method:impossible-differential",
+      "type": "uses_method",
+      "label": "采用方法"
+    },
+    {
+      "source": "paper:cui2016milp-impossible",
+      "target": "method:stream-correlation",
+      "type": "uses_method",
+      "label": "采用方法"
+    },
+    {
+      "source": "paper:cui2016milp-impossible",
+      "target": "method:linear",
+      "type": "uses_method",
+      "label": "采用方法"
+    },
+    {
+      "source": "paper:cui2016milp-impossible",
+      "target": "skill:paper-cui2016milp-impossible",
+      "type": "reproduced_by",
+      "label": "复现技能包"
+    },
+    {
+      "source": "paper:cui2016milp-impossible",
+      "target": "cipher:aes",
+      "type": "analyzes",
+      "label": "复现分析算法"
+    },
+    {
+      "source": "paper:cui2016milp-impossible",
+      "target": "cipher:skinny",
+      "type": "analyzes",
+      "label": "复现分析算法"
+    },
+    {
+      "source": "paper:cui2016milp-impossible",
+      "target": "cipher:midori",
+      "type": "analyzes",
+      "label": "复现分析算法"
+    },
+    {
+      "source": "paper:cui2016milp-impossible",
+      "target": "cipher:craft",
+      "type": "analyzes",
+      "label": "复现分析算法"
+    },
+    {
+      "source": "paper:cui2016milp-impossible",
+      "target": "cipher:qarma64",
       "type": "analyzes",
       "label": "复现分析算法"
     },
@@ -60214,6 +62693,36 @@
     {
       "source": "paper:kelsey2016tuplehash-parallelhash",
       "target": "cipher:parallelhash",
+      "type": "analyzes",
+      "label": "复现分析算法"
+    },
+    {
+      "source": "paper:alwen2016argon2i-ccs",
+      "target": "category:other/general",
+      "type": "in_category",
+      "label": "所属分类"
+    },
+    {
+      "source": "paper:alwen2016argon2i-ccs",
+      "target": "method:cipher-design-sbox",
+      "type": "uses_method",
+      "label": "采用方法"
+    },
+    {
+      "source": "paper:alwen2016argon2i-ccs",
+      "target": "skill:paper-alwen2016argon2i-ccs",
+      "type": "reproduced_by",
+      "label": "复现技能包"
+    },
+    {
+      "source": "paper:alwen2016argon2i-ccs",
+      "target": "cipher:argon2",
+      "type": "analyzes",
+      "label": "复现分析算法"
+    },
+    {
+      "source": "paper:alwen2016argon2i-ccs",
+      "target": "cipher:scrypt",
       "type": "analyzes",
       "label": "复现分析算法"
     },
@@ -60878,6 +63387,36 @@
       "label": "复现分析算法"
     },
     {
+      "source": "paper:bellare2016multiuser-aesgcm",
+      "target": "category:other/general",
+      "type": "in_category",
+      "label": "所属分类"
+    },
+    {
+      "source": "paper:bellare2016multiuser-aesgcm",
+      "target": "method:aead-modes",
+      "type": "uses_method",
+      "label": "采用方法"
+    },
+    {
+      "source": "paper:bellare2016multiuser-aesgcm",
+      "target": "skill:paper-bellare2016multiuser-aesgcm",
+      "type": "reproduced_by",
+      "label": "复现技能包"
+    },
+    {
+      "source": "paper:bellare2016multiuser-aesgcm",
+      "target": "cipher:xaes-256-gcm",
+      "type": "analyzes",
+      "label": "复现分析算法"
+    },
+    {
+      "source": "paper:bellare2016multiuser-aesgcm",
+      "target": "cipher:aes-gcm",
+      "type": "analyzes",
+      "label": "复现分析算法"
+    },
+    {
       "source": "paper:beierle2016skinny",
       "target": "category:1.3/K",
       "type": "in_category",
@@ -61364,6 +63903,42 @@
       "label": "复现分析算法"
     },
     {
+      "source": "paper:bertoni2015shake128-fips202",
+      "target": "category:other/general",
+      "type": "in_category",
+      "label": "所属分类"
+    },
+    {
+      "source": "paper:bertoni2015shake128-fips202",
+      "target": "method:automated-solvers",
+      "type": "uses_method",
+      "label": "采用方法"
+    },
+    {
+      "source": "paper:bertoni2015shake128-fips202",
+      "target": "skill:paper-bertoni2015shake128-fips202",
+      "type": "reproduced_by",
+      "label": "复现技能包"
+    },
+    {
+      "source": "paper:bertoni2015shake128-fips202",
+      "target": "cipher:shake128",
+      "type": "analyzes",
+      "label": "复现分析算法"
+    },
+    {
+      "source": "paper:bertoni2015shake128-fips202",
+      "target": "cipher:shake256",
+      "type": "analyzes",
+      "label": "复现分析算法"
+    },
+    {
+      "source": "paper:bertoni2015shake128-fips202",
+      "target": "cipher:sha3",
+      "type": "analyzes",
+      "label": "复现分析算法"
+    },
+    {
       "source": "paper:todo2015division",
       "target": "category:1.1/E",
       "type": "in_category",
@@ -61820,6 +64395,36 @@
       "label": "复现分析算法"
     },
     {
+      "source": "paper:wu2014siphash-africacrypt",
+      "target": "category:other/general",
+      "type": "in_category",
+      "label": "所属分类"
+    },
+    {
+      "source": "paper:wu2014siphash-africacrypt",
+      "target": "method:differential",
+      "type": "uses_method",
+      "label": "采用方法"
+    },
+    {
+      "source": "paper:wu2014siphash-africacrypt",
+      "target": "skill:paper-wu2014siphash-africacrypt",
+      "type": "reproduced_by",
+      "label": "复现技能包"
+    },
+    {
+      "source": "paper:wu2014siphash-africacrypt",
+      "target": "cipher:siphash-4-8",
+      "type": "analyzes",
+      "label": "复现分析算法"
+    },
+    {
+      "source": "paper:wu2014siphash-africacrypt",
+      "target": "cipher:siphash",
+      "type": "analyzes",
+      "label": "复现分析算法"
+    },
+    {
       "source": "paper:eprint-2014-722-siphash-diff",
       "target": "category:1.1/A",
       "type": "in_category",
@@ -61840,6 +64445,42 @@
     {
       "source": "paper:eprint-2014-722-siphash-diff",
       "target": "cipher:siphash",
+      "type": "analyzes",
+      "label": "复现分析算法"
+    },
+    {
+      "source": "paper:dobraunig2014siphash-sac",
+      "target": "category:other/general",
+      "type": "in_category",
+      "label": "所属分类"
+    },
+    {
+      "source": "paper:dobraunig2014siphash-sac",
+      "target": "method:differential",
+      "type": "uses_method",
+      "label": "采用方法"
+    },
+    {
+      "source": "paper:dobraunig2014siphash-sac",
+      "target": "skill:paper-dobraunig2014siphash-sac",
+      "type": "reproduced_by",
+      "label": "复现技能包"
+    },
+    {
+      "source": "paper:dobraunig2014siphash-sac",
+      "target": "cipher:siphash-4-8",
+      "type": "analyzes",
+      "label": "复现分析算法"
+    },
+    {
+      "source": "paper:dobraunig2014siphash-sac",
+      "target": "cipher:siphash",
+      "type": "analyzes",
+      "label": "复现分析算法"
+    },
+    {
+      "source": "paper:dobraunig2014siphash-sac",
+      "target": "cipher:siphash-1-3",
       "type": "analyzes",
       "label": "复现分析算法"
     },
@@ -62326,6 +64967,36 @@
     {
       "source": "paper:sac2013-wu-preneel-aegis",
       "target": "cipher:rocca-s",
+      "type": "analyzes",
+      "label": "复现分析算法"
+    },
+    {
+      "source": "paper:wu2013aegis-sac",
+      "target": "category:other/general",
+      "type": "in_category",
+      "label": "所属分类"
+    },
+    {
+      "source": "paper:wu2013aegis-sac",
+      "target": "method:aead-modes",
+      "type": "uses_method",
+      "label": "采用方法"
+    },
+    {
+      "source": "paper:wu2013aegis-sac",
+      "target": "skill:paper-wu2013aegis-sac",
+      "type": "reproduced_by",
+      "label": "复现技能包"
+    },
+    {
+      "source": "paper:wu2013aegis-sac",
+      "target": "cipher:aegis-256",
+      "type": "analyzes",
+      "label": "复现分析算法"
+    },
+    {
+      "source": "paper:wu2013aegis-sac",
+      "target": "cipher:aegis",
       "type": "analyzes",
       "label": "复现分析算法"
     },
@@ -63100,6 +65771,42 @@
     {
       "source": "paper:eprint-2011-616",
       "target": "cipher:xtea",
+      "type": "analyzes",
+      "label": "复现分析算法"
+    },
+    {
+      "source": "paper:shi2012salsa20-8-icisc",
+      "target": "category:other/general",
+      "type": "in_category",
+      "label": "所属分类"
+    },
+    {
+      "source": "paper:shi2012salsa20-8-icisc",
+      "target": "method:stream-correlation",
+      "type": "uses_method",
+      "label": "采用方法"
+    },
+    {
+      "source": "paper:shi2012salsa20-8-icisc",
+      "target": "skill:paper-shi2012salsa20-8-icisc",
+      "type": "reproduced_by",
+      "label": "复现技能包"
+    },
+    {
+      "source": "paper:shi2012salsa20-8-icisc",
+      "target": "cipher:salsa20-8",
+      "type": "analyzes",
+      "label": "复现分析算法"
+    },
+    {
+      "source": "paper:shi2012salsa20-8-icisc",
+      "target": "cipher:salsa20-12",
+      "type": "analyzes",
+      "label": "复现分析算法"
+    },
+    {
+      "source": "paper:shi2012salsa20-8-icisc",
+      "target": "cipher:chacha8",
       "type": "analyzes",
       "label": "复现分析算法"
     },
@@ -64544,6 +67251,48 @@
       "label": "复现分析算法"
     },
     {
+      "source": "paper:wang2010sm3-spec",
+      "target": "category:other/general",
+      "type": "in_category",
+      "label": "所属分类"
+    },
+    {
+      "source": "paper:wang2010sm3-spec",
+      "target": "method:hash-collision",
+      "type": "uses_method",
+      "label": "采用方法"
+    },
+    {
+      "source": "paper:wang2010sm3-spec",
+      "target": "method:cipher-design-sbox",
+      "type": "uses_method",
+      "label": "采用方法"
+    },
+    {
+      "source": "paper:wang2010sm3-spec",
+      "target": "skill:paper-wang2010sm3-spec",
+      "type": "reproduced_by",
+      "label": "复现技能包"
+    },
+    {
+      "source": "paper:wang2010sm3-spec",
+      "target": "cipher:hkdf-sm3",
+      "type": "analyzes",
+      "label": "复现分析算法"
+    },
+    {
+      "source": "paper:wang2010sm3-spec",
+      "target": "cipher:hmac-sm3",
+      "type": "analyzes",
+      "label": "复现分析算法"
+    },
+    {
+      "source": "paper:wang2010sm3-spec",
+      "target": "cipher:sm3",
+      "type": "analyzes",
+      "label": "复现分析算法"
+    },
+    {
       "source": "paper:ferguson2010cryptography-engineering",
       "target": "category:1.3/K",
       "type": "in_category",
@@ -64636,6 +67385,48 @@
     {
       "source": "paper:bay2010mibs-cryptanalysis",
       "target": "cipher:mibs",
+      "type": "analyzes",
+      "label": "复现分析算法"
+    },
+    {
+      "source": "paper:krawczyk2010rfc5869-hkdf",
+      "target": "category:other/general",
+      "type": "in_category",
+      "label": "所属分类"
+    },
+    {
+      "source": "paper:krawczyk2010rfc5869-hkdf",
+      "target": "method:hash-collision",
+      "type": "uses_method",
+      "label": "采用方法"
+    },
+    {
+      "source": "paper:krawczyk2010rfc5869-hkdf",
+      "target": "method:cipher-design-sbox",
+      "type": "uses_method",
+      "label": "采用方法"
+    },
+    {
+      "source": "paper:krawczyk2010rfc5869-hkdf",
+      "target": "skill:paper-krawczyk2010rfc5869-hkdf",
+      "type": "reproduced_by",
+      "label": "复现技能包"
+    },
+    {
+      "source": "paper:krawczyk2010rfc5869-hkdf",
+      "target": "cipher:hkdf-sm3",
+      "type": "analyzes",
+      "label": "复现分析算法"
+    },
+    {
+      "source": "paper:krawczyk2010rfc5869-hkdf",
+      "target": "cipher:hkdf-sha256",
+      "type": "analyzes",
+      "label": "复现分析算法"
+    },
+    {
+      "source": "paper:krawczyk2010rfc5869-hkdf",
+      "target": "cipher:hkdf-sha512",
       "type": "analyzes",
       "label": "复现分析算法"
     },
@@ -65720,6 +68511,36 @@
       "label": "复现分析算法"
     },
     {
+      "source": "paper:percival2009scrypt",
+      "target": "category:other/general",
+      "type": "in_category",
+      "label": "所属分类"
+    },
+    {
+      "source": "paper:percival2009scrypt",
+      "target": "method:stream-correlation",
+      "type": "uses_method",
+      "label": "采用方法"
+    },
+    {
+      "source": "paper:percival2009scrypt",
+      "target": "skill:paper-percival2009scrypt",
+      "type": "reproduced_by",
+      "label": "复现技能包"
+    },
+    {
+      "source": "paper:percival2009scrypt",
+      "target": "cipher:scrypt",
+      "type": "analyzes",
+      "label": "复现分析算法"
+    },
+    {
+      "source": "paper:percival2009scrypt",
+      "target": "cipher:salsa20-8",
+      "type": "analyzes",
+      "label": "复现分析算法"
+    },
+    {
       "source": "paper:mendel2009rebound",
       "target": "category:1.2/I",
       "type": "in_category",
@@ -65830,6 +68651,78 @@
     {
       "source": "paper:openalex-differential-cryptanalysis-of-reduced-round-present",
       "target": "cipher:present",
+      "type": "analyzes",
+      "label": "复现分析算法"
+    },
+    {
+      "source": "paper:bernstein2008xsalsa20",
+      "target": "category:other/general",
+      "type": "in_category",
+      "label": "所属分类"
+    },
+    {
+      "source": "paper:bernstein2008xsalsa20",
+      "target": "method:stream-correlation",
+      "type": "uses_method",
+      "label": "采用方法"
+    },
+    {
+      "source": "paper:bernstein2008xsalsa20",
+      "target": "skill:paper-bernstein2008xsalsa20",
+      "type": "reproduced_by",
+      "label": "复现技能包"
+    },
+    {
+      "source": "paper:bernstein2008xsalsa20",
+      "target": "cipher:xsalsa20",
+      "type": "analyzes",
+      "label": "复现分析算法"
+    },
+    {
+      "source": "paper:bernstein2008xsalsa20",
+      "target": "cipher:salsa20",
+      "type": "analyzes",
+      "label": "复现分析算法"
+    },
+    {
+      "source": "paper:handschuh2008gmac-weakkeys",
+      "target": "category:other/general",
+      "type": "in_category",
+      "label": "所属分类"
+    },
+    {
+      "source": "paper:handschuh2008gmac-weakkeys",
+      "target": "method:structural-weakkey",
+      "type": "uses_method",
+      "label": "采用方法"
+    },
+    {
+      "source": "paper:handschuh2008gmac-weakkeys",
+      "target": "method:aead-modes",
+      "type": "uses_method",
+      "label": "采用方法"
+    },
+    {
+      "source": "paper:handschuh2008gmac-weakkeys",
+      "target": "skill:paper-handschuh2008gmac-weakkeys",
+      "type": "reproduced_by",
+      "label": "复现技能包"
+    },
+    {
+      "source": "paper:handschuh2008gmac-weakkeys",
+      "target": "cipher:sm4-gmac",
+      "type": "analyzes",
+      "label": "复现分析算法"
+    },
+    {
+      "source": "paper:handschuh2008gmac-weakkeys",
+      "target": "cipher:aes-gmac",
+      "type": "analyzes",
+      "label": "复现分析算法"
+    },
+    {
+      "source": "paper:handschuh2008gmac-weakkeys",
+      "target": "cipher:ghash",
       "type": "analyzes",
       "label": "复现分析算法"
     },
@@ -66394,6 +69287,78 @@
     {
       "source": "paper:openalex-differential-cryptanalysis-of-present",
       "target": "cipher:present",
+      "type": "analyzes",
+      "label": "复现分析算法"
+    },
+    {
+      "source": "paper:tsunoo2007salsa20-8-sasc",
+      "target": "category:other/general",
+      "type": "in_category",
+      "label": "所属分类"
+    },
+    {
+      "source": "paper:tsunoo2007salsa20-8-sasc",
+      "target": "method:stream-correlation",
+      "type": "uses_method",
+      "label": "采用方法"
+    },
+    {
+      "source": "paper:tsunoo2007salsa20-8-sasc",
+      "target": "method:differential",
+      "type": "uses_method",
+      "label": "采用方法"
+    },
+    {
+      "source": "paper:tsunoo2007salsa20-8-sasc",
+      "target": "skill:paper-tsunoo2007salsa20-8-sasc",
+      "type": "reproduced_by",
+      "label": "复现技能包"
+    },
+    {
+      "source": "paper:tsunoo2007salsa20-8-sasc",
+      "target": "cipher:salsa20-8",
+      "type": "analyzes",
+      "label": "复现分析算法"
+    },
+    {
+      "source": "paper:tsunoo2007salsa20-8-sasc",
+      "target": "cipher:salsa20",
+      "type": "analyzes",
+      "label": "复现分析算法"
+    },
+    {
+      "source": "paper:fouque2007hmacmd5-crypto",
+      "target": "category:other/general",
+      "type": "in_category",
+      "label": "所属分类"
+    },
+    {
+      "source": "paper:fouque2007hmacmd5-crypto",
+      "target": "method:hash-collision",
+      "type": "uses_method",
+      "label": "采用方法"
+    },
+    {
+      "source": "paper:fouque2007hmacmd5-crypto",
+      "target": "skill:paper-fouque2007hmacmd5-crypto",
+      "type": "reproduced_by",
+      "label": "复现技能包"
+    },
+    {
+      "source": "paper:fouque2007hmacmd5-crypto",
+      "target": "cipher:hmac-md5",
+      "type": "analyzes",
+      "label": "复现分析算法"
+    },
+    {
+      "source": "paper:fouque2007hmacmd5-crypto",
+      "target": "cipher:md5",
+      "type": "analyzes",
+      "label": "复现分析算法"
+    },
+    {
+      "source": "paper:fouque2007hmacmd5-crypto",
+      "target": "cipher:md4",
       "type": "analyzes",
       "label": "复现分析算法"
     },
@@ -67628,6 +70593,54 @@
       "label": "复现分析算法"
     },
     {
+      "source": "paper:kim2003umethod-indocrypt",
+      "target": "category:other/general",
+      "type": "in_category",
+      "label": "所属分类"
+    },
+    {
+      "source": "paper:kim2003umethod-indocrypt",
+      "target": "method:impossible-differential",
+      "type": "uses_method",
+      "label": "采用方法"
+    },
+    {
+      "source": "paper:kim2003umethod-indocrypt",
+      "target": "method:differential",
+      "type": "uses_method",
+      "label": "采用方法"
+    },
+    {
+      "source": "paper:kim2003umethod-indocrypt",
+      "target": "skill:paper-kim2003umethod-indocrypt",
+      "type": "reproduced_by",
+      "label": "复现技能包"
+    },
+    {
+      "source": "paper:kim2003umethod-indocrypt",
+      "target": "cipher:clefia",
+      "type": "analyzes",
+      "label": "复现分析算法"
+    },
+    {
+      "source": "paper:kim2003umethod-indocrypt",
+      "target": "cipher:lblock",
+      "type": "analyzes",
+      "label": "复现分析算法"
+    },
+    {
+      "source": "paper:kim2003umethod-indocrypt",
+      "target": "cipher:twine",
+      "type": "analyzes",
+      "label": "复现分析算法"
+    },
+    {
+      "source": "paper:kim2003umethod-indocrypt",
+      "target": "cipher:warp",
+      "type": "analyzes",
+      "label": "复现分析算法"
+    },
+    {
       "source": "paper:wallen2003lac-add",
       "target": "category:other/general",
       "type": "in_category",
@@ -68728,6 +71741,48 @@
     {
       "source": "paper:wagner1999boomerang",
       "target": "cipher:present",
+      "type": "analyzes",
+      "label": "复现分析算法"
+    },
+    {
+      "source": "paper:knudsen1998deal-impossible",
+      "target": "category:other/general",
+      "type": "in_category",
+      "label": "所属分类"
+    },
+    {
+      "source": "paper:knudsen1998deal-impossible",
+      "target": "method:impossible-differential",
+      "type": "uses_method",
+      "label": "采用方法"
+    },
+    {
+      "source": "paper:knudsen1998deal-impossible",
+      "target": "method:differential",
+      "type": "uses_method",
+      "label": "采用方法"
+    },
+    {
+      "source": "paper:knudsen1998deal-impossible",
+      "target": "skill:paper-knudsen1998deal-impossible",
+      "type": "reproduced_by",
+      "label": "复现技能包"
+    },
+    {
+      "source": "paper:knudsen1998deal-impossible",
+      "target": "cipher:des",
+      "type": "analyzes",
+      "label": "复现分析算法"
+    },
+    {
+      "source": "paper:knudsen1998deal-impossible",
+      "target": "cipher:clefia",
+      "type": "analyzes",
+      "label": "复现分析算法"
+    },
+    {
+      "source": "paper:knudsen1998deal-impossible",
+      "target": "cipher:lblock",
       "type": "analyzes",
       "label": "复现分析算法"
     },
@@ -70952,6 +74007,12 @@
       "label": "研究演进"
     },
     {
+      "source": "paper:chang2023asconmac-forge",
+      "target": "paper:dinur2009cube",
+      "type": "extends",
+      "label": "研究演进"
+    },
+    {
       "source": "paper:m47-deoxys384-2023-rectangle",
       "target": "paper:wagner1999boomerang",
       "type": "extends",
@@ -71138,6 +74199,18 @@
       "label": "研究演进"
     },
     {
+      "source": "paper:biryukov2021argon2-rfc9106",
+      "target": "paper:daemen2002rijndael",
+      "type": "extends",
+      "label": "研究演进"
+    },
+    {
+      "source": "paper:dobraunig2021asconmac",
+      "target": "paper:mouha2011milp",
+      "type": "extends",
+      "label": "研究演进"
+    },
+    {
       "source": "paper:liu2021subterranean-attack",
       "target": "paper:dinur2009cube",
       "type": "extends",
@@ -71288,6 +74361,12 @@
       "label": "研究演进"
     },
     {
+      "source": "paper:degabriele2021xchacha-bounds",
+      "target": "paper:cannire2005trivium",
+      "type": "extends",
+      "label": "研究演进"
+    },
+    {
       "source": "paper:nistlwc2021-wu-huang-tinyjambu",
       "target": "paper:cannire2005trivium",
       "type": "extends",
@@ -71420,6 +74499,12 @@
       "label": "研究演进"
     },
     {
+      "source": "paper:nyberg2020snowv-linear",
+      "target": "paper:cannire2005trivium",
+      "type": "extends",
+      "label": "研究演进"
+    },
+    {
       "source": "paper:doi-10-1049-iet-ifs-2018-5283",
       "target": "paper:todo2015division",
       "type": "extends",
@@ -71486,6 +74571,18 @@
       "label": "研究演进"
     },
     {
+      "source": "paper:yang2020snowvgcm-linear",
+      "target": "paper:cannire2005trivium",
+      "type": "extends",
+      "label": "研究演进"
+    },
+    {
+      "source": "paper:arciszewski2020xchacha-aead",
+      "target": "paper:cannire2005trivium",
+      "type": "extends",
+      "label": "研究演进"
+    },
+    {
       "source": "paper:cfrg-xchacha20-draft",
       "target": "paper:cannire2005trivium",
       "type": "extends",
@@ -71500,6 +74597,12 @@
     {
       "source": "paper:m47-ekdahl2019-snowv",
       "target": "paper:cannire2005trivium",
+      "type": "extends",
+      "label": "研究演进"
+    },
+    {
+      "source": "paper:eichlseder2019aegis-linear",
+      "target": "paper:mouha2011milp",
       "type": "extends",
       "label": "研究演进"
     },
@@ -71744,6 +74847,12 @@
       "label": "研究演进"
     },
     {
+      "source": "paper:mehrdad2018deoxys-tosc",
+      "target": "paper:biham1999miss",
+      "type": "extends",
+      "label": "研究演进"
+    },
+    {
       "source": "paper:doi-10-46586-tosc-v2018-i2-79-110",
       "target": "paper:matsui1993linear",
       "type": "extends",
@@ -71770,6 +74879,12 @@
     {
       "source": "paper:tosc2017-cid-deoxys-analysis",
       "target": "paper:wagner1999boomerang",
+      "type": "extends",
+      "label": "研究演进"
+    },
+    {
+      "source": "paper:cid2017deoxys-i-tosc",
+      "target": "paper:mouha2011milp",
       "type": "extends",
       "label": "研究演进"
     },
@@ -71906,6 +75021,12 @@
       "label": "研究演进"
     },
     {
+      "source": "paper:alwen2017scrypt-eurocrypt",
+      "target": "paper:mouha2011milp",
+      "type": "extends",
+      "label": "研究演进"
+    },
+    {
       "source": "paper:m47-wu2016-acornv3",
       "target": "paper:cannire2005trivium",
       "type": "extends",
@@ -71968,6 +75089,12 @@
     {
       "source": "paper:kelsey2016tuplehash-parallelhash",
       "target": "paper:mouha2011milp",
+      "type": "extends",
+      "label": "研究演进"
+    },
+    {
+      "source": "paper:alwen2016argon2i-ccs",
+      "target": "paper:daemen2002rijndael",
       "type": "extends",
       "label": "研究演进"
     },
@@ -72176,6 +75303,12 @@
       "label": "研究演进"
     },
     {
+      "source": "paper:bertoni2015shake128-fips202",
+      "target": "paper:mouha2011milp",
+      "type": "extends",
+      "label": "研究演进"
+    },
+    {
       "source": "paper:saarinen2015rfc7693-blake2",
       "target": "paper:daemen2002rijndael",
       "type": "extends",
@@ -72242,7 +75375,19 @@
       "label": "研究演进"
     },
     {
+      "source": "paper:wu2014siphash-africacrypt",
+      "target": "paper:biham1990differential",
+      "type": "extends",
+      "label": "研究演进"
+    },
+    {
       "source": "paper:eprint-2014-722-siphash-diff",
+      "target": "paper:biham1990differential",
+      "type": "extends",
+      "label": "研究演进"
+    },
+    {
+      "source": "paper:dobraunig2014siphash-sac",
       "target": "paper:biham1990differential",
       "type": "extends",
       "label": "研究演进"
@@ -72476,6 +75621,12 @@
       "label": "研究演进"
     },
     {
+      "source": "paper:shi2012salsa20-8-icisc",
+      "target": "paper:cannire2005trivium",
+      "type": "extends",
+      "label": "研究演进"
+    },
+    {
       "source": "paper:jean2012rebound-groestl",
       "target": "paper:mendel2009rebound",
       "type": "extends",
@@ -72668,6 +75819,12 @@
       "label": "研究演进"
     },
     {
+      "source": "paper:wang2010sm3-spec",
+      "target": "paper:wang2004collisions",
+      "type": "extends",
+      "label": "研究演进"
+    },
+    {
       "source": "paper:ferguson2010cryptography-engineering",
       "target": "paper:wang2004collisions",
       "type": "extends",
@@ -72682,6 +75839,12 @@
     {
       "source": "paper:bay2010mibs-cryptanalysis",
       "target": "paper:biham1990differential",
+      "type": "extends",
+      "label": "研究演进"
+    },
+    {
+      "source": "paper:krawczyk2010rfc5869-hkdf",
+      "target": "paper:wang2004collisions",
       "type": "extends",
       "label": "研究演进"
     },
@@ -72866,6 +76029,12 @@
       "label": "研究演进"
     },
     {
+      "source": "paper:percival2009scrypt",
+      "target": "paper:cannire2005trivium",
+      "type": "extends",
+      "label": "研究演进"
+    },
+    {
       "source": "paper:m47-dunkelman2008-serpent-12r",
       "target": "paper:langford1994differential-linear",
       "type": "extends",
@@ -72880,6 +76049,18 @@
     {
       "source": "paper:openalex-differential-cryptanalysis-of-reduced-round-present",
       "target": "paper:biham1990differential",
+      "type": "extends",
+      "label": "研究演进"
+    },
+    {
+      "source": "paper:bernstein2008xsalsa20",
+      "target": "paper:cannire2005trivium",
+      "type": "extends",
+      "label": "研究演进"
+    },
+    {
+      "source": "paper:handschuh2008gmac-weakkeys",
+      "target": "paper:leander2011invariant",
       "type": "extends",
       "label": "研究演进"
     },
@@ -72976,6 +76157,18 @@
     {
       "source": "paper:openalex-differential-cryptanalysis-of-present",
       "target": "paper:biham1990differential",
+      "type": "extends",
+      "label": "研究演进"
+    },
+    {
+      "source": "paper:tsunoo2007salsa20-8-sasc",
+      "target": "paper:cannire2005trivium",
+      "type": "extends",
+      "label": "研究演进"
+    },
+    {
+      "source": "paper:fouque2007hmacmd5-crypto",
+      "target": "paper:wang2004collisions",
       "type": "extends",
       "label": "研究演进"
     },
@@ -73144,6 +76337,12 @@
     {
       "source": "paper:courtois2003algebraic-stream",
       "target": "paper:dinur2009cube",
+      "type": "extends",
+      "label": "研究演进"
+    },
+    {
+      "source": "paper:kim2003umethod-indocrypt",
+      "target": "paper:biham1999miss",
       "type": "extends",
       "label": "研究演进"
     },
@@ -73330,6 +76529,12 @@
     {
       "source": "paper:biryukov1999slide",
       "target": "paper:leander2011invariant",
+      "type": "extends",
+      "label": "研究演进"
+    },
+    {
+      "source": "paper:knudsen1998deal-impossible",
+      "target": "paper:biham1999miss",
       "type": "extends",
       "label": "研究演进"
     },
@@ -73598,6 +76803,12 @@
       "label": "研究演进"
     },
     {
+      "source": "paper:eprint-2026-2973",
+      "target": "paper:cui2016milp-impossible",
+      "type": "extends",
+      "label": "研究演进"
+    },
+    {
       "source": "paper:openalex-automatic-differential-cryptanalysis-of-symmetric-ciphers",
       "target": "paper:curated-2024-neural-differential-survey",
       "type": "extends",
@@ -73744,6 +76955,12 @@
     {
       "source": "paper:arxiv-2612-14685",
       "target": "paper:cryptool2021",
+      "type": "extends",
+      "label": "研究演进"
+    },
+    {
+      "source": "paper:arxiv-2505-24621-llm-cryptanalysis-benchmark",
+      "target": "paper:cui2016milp-impossible",
       "type": "extends",
       "label": "研究演进"
     },
@@ -74774,8 +77991,20 @@
       "label": "研究演进"
     },
     {
+      "source": "paper:yang2021rfc8998-sm4-tls13",
+      "target": "paper:wang2010sm3-spec",
+      "type": "extends",
+      "label": "研究演进"
+    },
+    {
       "source": "paper:eprint-2026-2700",
       "target": "paper:yang2021rfc8998-sm4-tls13",
+      "type": "extends",
+      "label": "研究演进"
+    },
+    {
+      "source": "paper:eprint-2026-3157",
+      "target": "paper:cui2016milp-impossible",
       "type": "extends",
       "label": "研究演进"
     },
@@ -75200,14 +78429,26 @@
       "label": "研究演进"
     },
     {
+      "source": "paper:aumasson2008salsa-chacha-pnb",
+      "target": "paper:tsunoo2007salsa20-8-sasc",
+      "type": "extends",
+      "label": "研究演进"
+    },
+    {
       "source": "paper:bernstein2008salsa20",
       "target": "paper:aumasson2008salsa-chacha-pnb",
       "type": "extends",
       "label": "研究演进"
     },
     {
-      "source": "paper:robshaw2008estream-book",
+      "source": "paper:bernstein2008xsalsa20",
       "target": "paper:bernstein2008salsa20",
+      "type": "extends",
+      "label": "研究演进"
+    },
+    {
+      "source": "paper:robshaw2008estream-book",
+      "target": "paper:bernstein2008xsalsa20",
       "type": "extends",
       "label": "研究演进"
     },
@@ -75220,6 +78461,24 @@
     {
       "source": "paper:eprint-2025-289",
       "target": "paper:eprint-2024-1363",
+      "type": "extends",
+      "label": "研究演进"
+    },
+    {
+      "source": "paper:denis2025aegis256-rfc",
+      "target": "paper:wu2013aegis-sac",
+      "type": "extends",
+      "label": "研究演进"
+    },
+    {
+      "source": "paper:derbez2024committing-aes-aead",
+      "target": "paper:wu2013aegis-sac",
+      "type": "extends",
+      "label": "研究演进"
+    },
+    {
+      "source": "paper:denis2025aegis256-rfc",
+      "target": "paper:derbez2024committing-aes-aead",
       "type": "extends",
       "label": "研究演进"
     },
@@ -75266,8 +78525,14 @@
       "label": "研究演进"
     },
     {
-      "source": "paper:baek2024ascon",
+      "source": "paper:chang2023asconmac-forge",
       "target": "paper:eprint-2022-1641",
+      "type": "extends",
+      "label": "研究演进"
+    },
+    {
+      "source": "paper:baek2024ascon",
+      "target": "paper:chang2023asconmac-forge",
       "type": "extends",
       "label": "研究演进"
     },
@@ -75316,6 +78581,12 @@
     {
       "source": "paper:openalex-automatic-milp-based-impossible-differential-security-cryptanalysis-of-rain-64",
       "target": "paper:tolba2016kiasu-impossible",
+      "type": "extends",
+      "label": "研究演进"
+    },
+    {
+      "source": "paper:doi-10-23919-cje-2022-00-132",
+      "target": "paper:kim2003umethod-indocrypt",
       "type": "extends",
       "label": "研究演进"
     },
@@ -75428,8 +78699,14 @@
       "label": "研究演进"
     },
     {
-      "source": "paper:barnes2022rfc9180-hpke",
+      "source": "paper:bellare2016multiuser-aesgcm",
       "target": "paper:nist-sp800-38d-aes-gcm",
+      "type": "extends",
+      "label": "研究演进"
+    },
+    {
+      "source": "paper:barnes2022rfc9180-hpke",
+      "target": "paper:bellare2016multiuser-aesgcm",
       "type": "extends",
       "label": "研究演进"
     },
@@ -75442,6 +78719,12 @@
     {
       "source": "paper:openalex-symmetric-cryptanalysis-beyond-primitives",
       "target": "paper:eprint-2022-268-bellare-hoang-committing",
+      "type": "extends",
+      "label": "研究演进"
+    },
+    {
+      "source": "paper:valsorda2024xaes256gcm",
+      "target": "paper:openalex-symmetric-cryptanalysis-beyond-primitives",
       "type": "extends",
       "label": "研究演进"
     },
@@ -75544,6 +78827,36 @@
     {
       "source": "paper:eprint-2024-347-freelunch",
       "target": "paper:barianted2023rescue-xlix-alg",
+      "type": "extends",
+      "label": "研究演进"
+    },
+    {
+      "source": "paper:valsorda2024xaes256gcm",
+      "target": "paper:bellare2016multiuser-aesgcm",
+      "type": "extends",
+      "label": "研究演进"
+    },
+    {
+      "source": "paper:krovetz2011ocb3",
+      "target": "paper:preneel1993hash-thesis",
+      "type": "extends",
+      "label": "研究演进"
+    },
+    {
+      "source": "paper:sac2013-wu-preneel-aegis",
+      "target": "paper:krovetz2011ocb3",
+      "type": "extends",
+      "label": "研究演进"
+    },
+    {
+      "source": "paper:eprint-2021-1441-hctr2",
+      "target": "paper:sac2013-wu-preneel-aegis",
+      "type": "extends",
+      "label": "研究演进"
+    },
+    {
+      "source": "paper:valsorda2024xaes256gcm",
+      "target": "paper:eprint-2021-1441-hctr2",
       "type": "extends",
       "label": "研究演进"
     },
@@ -75728,8 +79041,20 @@
       "label": "研究演进"
     },
     {
-      "source": "paper:eprint-2023-085-chacha20-poly1305-mu",
+      "source": "paper:arciszewski2020xchacha-aead",
       "target": "paper:rfc8439-chacha20-poly1305-spec",
+      "type": "extends",
+      "label": "研究演进"
+    },
+    {
+      "source": "paper:degabriele2021xchacha-bounds",
+      "target": "paper:arciszewski2020xchacha-aead",
+      "type": "extends",
+      "label": "研究演进"
+    },
+    {
+      "source": "paper:eprint-2023-085-chacha20-poly1305-mu",
+      "target": "paper:degabriele2021xchacha-bounds",
       "type": "extends",
       "label": "研究演进"
     },
@@ -75752,8 +79077,20 @@
       "label": "研究演进"
     },
     {
-      "source": "paper:m47-shi2022-snowv-correlation",
+      "source": "paper:nyberg2020snowv-linear",
       "target": "paper:m47-ekdahl2019-snowv",
+      "type": "extends",
+      "label": "研究演进"
+    },
+    {
+      "source": "paper:yang2020snowvgcm-linear",
+      "target": "paper:nyberg2020snowv-linear",
+      "type": "extends",
+      "label": "研究演进"
+    },
+    {
+      "source": "paper:m47-shi2022-snowv-correlation",
+      "target": "paper:yang2020snowvgcm-linear",
       "type": "extends",
       "label": "研究演进"
     },
@@ -75778,6 +79115,18 @@
     {
       "source": "paper:inoue2022gift-cofb-bounds",
       "target": "paper:banik2017gift-cofb",
+      "type": "extends",
+      "label": "研究演进"
+    },
+    {
+      "source": "paper:biryukov2021argon2-rfc9106",
+      "target": "paper:alwen2016argon2i-ccs",
+      "type": "extends",
+      "label": "研究演进"
+    },
+    {
+      "source": "paper:biryukov2021argon2-rfc9106",
+      "target": "paper:saarinen2015rfc7693-blake2",
       "type": "extends",
       "label": "研究演进"
     },
@@ -75854,24 +79203,6 @@
       "label": "研究演进"
     },
     {
-      "source": "paper:krovetz2011ocb3",
-      "target": "paper:preneel1993hash-thesis",
-      "type": "extends",
-      "label": "研究演进"
-    },
-    {
-      "source": "paper:sac2013-wu-preneel-aegis",
-      "target": "paper:krovetz2011ocb3",
-      "type": "extends",
-      "label": "研究演进"
-    },
-    {
-      "source": "paper:eprint-2021-1441-hctr2",
-      "target": "paper:sac2013-wu-preneel-aegis",
-      "type": "extends",
-      "label": "研究演进"
-    },
-    {
       "source": "paper:eprint-2021-1441-hctr2",
       "target": "paper:rfc8452-aes-gcm-siv",
       "type": "extends",
@@ -75920,6 +79251,12 @@
       "label": "研究演进"
     },
     {
+      "source": "paper:gazi2016hmac-exact",
+      "target": "paper:wang2010sm3-spec",
+      "type": "extends",
+      "label": "研究演进"
+    },
+    {
       "source": "paper:yang2021rfc8998-sm4-tls13",
       "target": "paper:gazi2016hmac-exact",
       "type": "extends",
@@ -75952,6 +79289,18 @@
     {
       "source": "paper:doi-10-1049-iet-ifs-2018-5283",
       "target": "paper:lin2017midori64-mitm",
+      "type": "extends",
+      "label": "研究演进"
+    },
+    {
+      "source": "paper:shi2012salsa20-8-icisc",
+      "target": "paper:aumasson2008salsa-chacha-pnb",
+      "type": "extends",
+      "label": "研究演进"
+    },
+    {
+      "source": "paper:beierle2020chacha-ec",
+      "target": "paper:shi2012salsa20-8-icisc",
       "type": "extends",
       "label": "研究演进"
     },
@@ -75992,14 +79341,32 @@
       "label": "研究演进"
     },
     {
-      "source": "paper:cfrg-xchacha20-draft",
+      "source": "paper:arciszewski2020xchacha-aead",
       "target": "paper:eprint-2018-720-adiantum",
       "type": "extends",
       "label": "研究演进"
     },
     {
-      "source": "paper:eprint-2019-865-siphash-reduced",
+      "source": "paper:cfrg-xchacha20-draft",
+      "target": "paper:arciszewski2020xchacha-aead",
+      "type": "extends",
+      "label": "研究演进"
+    },
+    {
+      "source": "paper:eprint-2014-722-siphash-diff",
+      "target": "paper:dobraunig2014siphash-sac",
+      "type": "extends",
+      "label": "研究演进"
+    },
+    {
+      "source": "paper:wu2014siphash-africacrypt",
       "target": "paper:eprint-2014-722-siphash-diff",
+      "type": "extends",
+      "label": "研究演进"
+    },
+    {
+      "source": "paper:eprint-2019-865-siphash-reduced",
+      "target": "paper:wu2014siphash-africacrypt",
       "type": "extends",
       "label": "研究演进"
     },
@@ -76090,6 +79457,12 @@
     {
       "source": "paper:doi-10-1007-978-3-319-76953-0-15",
       "target": "paper:eprint-2015-030",
+      "type": "extends",
+      "label": "研究演进"
+    },
+    {
+      "source": "paper:cid2017deoxys-i-tosc",
+      "target": "paper:liskov2002tweakable-bc",
       "type": "extends",
       "label": "研究演进"
     },
@@ -76208,6 +79581,12 @@
       "label": "研究演进"
     },
     {
+      "source": "paper:bertoni2015shake128-fips202",
+      "target": "paper:bertoni2011sponge-duplex",
+      "type": "extends",
+      "label": "研究演进"
+    },
+    {
       "source": "paper:procter2015gcm-weak-keys",
       "target": "paper:procter2013ghash-weak",
       "type": "extends",
@@ -76234,6 +79613,12 @@
     {
       "source": "paper:eprint-2014-302",
       "target": "paper:eprint-2011-286",
+      "type": "extends",
+      "label": "研究演进"
+    },
+    {
+      "source": "paper:wu2014siphash-africacrypt",
+      "target": "paper:dobraunig2014siphash-sac",
       "type": "extends",
       "label": "研究演进"
     },
@@ -76270,6 +79655,18 @@
     {
       "source": "paper:bogdanov2013spongent-tc",
       "target": "paper:bogdanov2011spongent",
+      "type": "extends",
+      "label": "研究演进"
+    },
+    {
+      "source": "paper:percival2009scrypt",
+      "target": "paper:tsunoo2007salsa20-8-sasc",
+      "type": "extends",
+      "label": "研究演进"
+    },
+    {
+      "source": "paper:shi2012salsa20-8-icisc",
+      "target": "paper:percival2009scrypt",
       "type": "extends",
       "label": "研究演进"
     },
@@ -76352,6 +79749,12 @@
       "label": "研究演进"
     },
     {
+      "source": "paper:wang2010sm3-spec",
+      "target": "paper:krawczyk2010rfc5869-hkdf",
+      "type": "extends",
+      "label": "研究演进"
+    },
+    {
       "source": "paper:ferguson2010cryptography-engineering",
       "target": "paper:daemen1995cipher-design-thesis",
       "type": "extends",
@@ -76388,8 +79791,14 @@
       "label": "研究演进"
     },
     {
-      "source": "paper:stevens2007chosenprefix",
+      "source": "paper:fouque2007hmacmd5-crypto",
       "target": "paper:doi-10-1007-11426639-2",
+      "type": "extends",
+      "label": "研究演进"
+    },
+    {
+      "source": "paper:stevens2007chosenprefix",
+      "target": "paper:fouque2007hmacmd5-crypto",
       "type": "extends",
       "label": "研究演进"
     },
@@ -76430,6 +79839,12 @@
       "label": "研究演进"
     },
     {
+      "source": "paper:fouque2007hmacmd5-crypto",
+      "target": "paper:wang2005md4-collision",
+      "type": "extends",
+      "label": "研究演进"
+    },
+    {
       "source": "paper:rogaway2006siv",
       "target": "paper:iwata2003omac",
       "type": "extends",
@@ -76456,6 +79871,12 @@
     {
       "source": "paper:muller2003khazad-integral",
       "target": "paper:daemen1997square",
+      "type": "extends",
+      "label": "研究演进"
+    },
+    {
+      "source": "paper:kim2003umethod-indocrypt",
+      "target": "paper:knudsen1998deal-impossible",
       "type": "extends",
       "label": "研究演进"
     },
@@ -77108,8 +80529,20 @@
       "label": "标题提及"
     },
     {
+      "source": "paper:eprint-2019-147",
+      "target": "cipher:shake128",
+      "type": "mentions",
+      "label": "标题提及"
+    },
+    {
       "source": "paper:eprint-2024-1136",
       "target": "cipher:aria",
+      "type": "mentions",
+      "label": "标题提及"
+    },
+    {
+      "source": "paper:eprint-2024-1136",
+      "target": "cipher:shake128",
       "type": "mentions",
       "label": "标题提及"
     },
@@ -77726,8 +81159,20 @@
       "label": "标题提及"
     },
     {
+      "source": "paper:eprint-2026-3041",
+      "target": "cipher:shake128",
+      "type": "mentions",
+      "label": "标题提及"
+    },
+    {
       "source": "paper:eprint-2026-2107",
       "target": "cipher:aria",
+      "type": "mentions",
+      "label": "标题提及"
+    },
+    {
+      "source": "paper:eprint-2026-2107",
+      "target": "cipher:shake128",
       "type": "mentions",
       "label": "标题提及"
     },
@@ -78256,6 +81701,12 @@
     {
       "source": "paper:eprint-2025-289",
       "target": "cipher:salsa20",
+      "type": "mentions",
+      "label": "标题提及"
+    },
+    {
+      "source": "paper:eprint-2025-289",
+      "target": "cipher:salsa20-8",
       "type": "mentions",
       "label": "标题提及"
     },
@@ -78944,6 +82395,12 @@
       "label": "标题提及"
     },
     {
+      "source": "paper:eprint-2025-439-sha3-preimage",
+      "target": "cipher:shake128",
+      "type": "mentions",
+      "label": "标题提及"
+    },
+    {
       "source": "paper:eprint-2025-1259-ascon-preimage",
       "target": "cipher:ascon",
       "type": "mentions",
@@ -79048,6 +82505,12 @@
     {
       "source": "paper:eprint-2025-1830",
       "target": "cipher:salsa20",
+      "type": "mentions",
+      "label": "标题提及"
+    },
+    {
+      "source": "paper:eprint-2025-1830",
+      "target": "cipher:salsa20-8",
       "type": "mentions",
       "label": "标题提及"
     },
@@ -80133,6 +83596,12 @@
     },
     {
       "source": "paper:rfc9861-turboshake",
+      "target": "cipher:shake128",
+      "type": "mentions",
+      "label": "标题提及"
+    },
+    {
+      "source": "paper:rfc9861-turboshake",
       "target": "cipher:turboshake",
       "type": "mentions",
       "label": "标题提及"
@@ -80528,8 +83997,20 @@
       "label": "标题提及"
     },
     {
+      "source": "paper:minaud2014aegis-linear",
+      "target": "cipher:aegis-256",
+      "type": "mentions",
+      "label": "标题提及"
+    },
+    {
       "source": "paper:derbez2024committing-aes-aead",
       "target": "cipher:aegis",
+      "type": "mentions",
+      "label": "标题提及"
+    },
+    {
+      "source": "paper:derbez2024committing-aes-aead",
+      "target": "cipher:aegis-256",
       "type": "mentions",
       "label": "标题提及"
     },
@@ -81207,6 +84688,12 @@
     },
     {
       "source": "paper:bellare2006hmac-prf",
+      "target": "cipher:hmac-md5",
+      "type": "mentions",
+      "label": "标题提及"
+    },
+    {
+      "source": "paper:bellare2006hmac-prf",
       "target": "cipher:hmac-sha1",
       "type": "mentions",
       "label": "标题提及"
@@ -81387,6 +84874,12 @@
     },
     {
       "source": "paper:kelsey2016sp800-185",
+      "target": "cipher:shake128",
+      "type": "mentions",
+      "label": "标题提及"
+    },
+    {
+      "source": "paper:kelsey2016sp800-185",
       "target": "cipher:cshake",
       "type": "mentions",
       "label": "标题提及"
@@ -81537,6 +85030,12 @@
     },
     {
       "source": "paper:krawczyk1997rfc2104-hmac",
+      "target": "cipher:hmac-md5",
+      "type": "mentions",
+      "label": "标题提及"
+    },
+    {
+      "source": "paper:krawczyk1997rfc2104-hmac",
       "target": "cipher:hmac-sha1",
       "type": "mentions",
       "label": "标题提及"
@@ -81574,6 +85073,18 @@
     {
       "source": "paper:kaliski2000rfc2898-pbkdf2",
       "target": "cipher:hmac-sha1",
+      "type": "mentions",
+      "label": "标题提及"
+    },
+    {
+      "source": "paper:dworkin2015fips202-shake",
+      "target": "cipher:shake128",
+      "type": "mentions",
+      "label": "标题提及"
+    },
+    {
+      "source": "paper:guo2016keccak-preimage",
+      "target": "cipher:shake128",
       "type": "mentions",
       "label": "标题提及"
     },
@@ -81790,6 +85301,12 @@
     {
       "source": "paper:biryukov2016argon2-pbkdf",
       "target": "cipher:sha512",
+      "type": "mentions",
+      "label": "标题提及"
+    },
+    {
+      "source": "paper:biryukov2016argon2-pbkdf",
+      "target": "cipher:argon2",
       "type": "mentions",
       "label": "标题提及"
     },
@@ -82068,52 +85585,322 @@
       "target": "cipher:skinny",
       "type": "mentions",
       "label": "标题提及"
+    },
+    {
+      "source": "paper:percival2009scrypt",
+      "target": "cipher:scrypt",
+      "type": "mentions",
+      "label": "标题提及"
+    },
+    {
+      "source": "paper:alwen2017scrypt-eurocrypt",
+      "target": "cipher:scrypt",
+      "type": "mentions",
+      "label": "标题提及"
+    },
+    {
+      "source": "paper:biryukov2021argon2-rfc9106",
+      "target": "cipher:argon2",
+      "type": "mentions",
+      "label": "标题提及"
+    },
+    {
+      "source": "paper:alwen2016argon2i-ccs",
+      "target": "cipher:argon2",
+      "type": "mentions",
+      "label": "标题提及"
+    },
+    {
+      "source": "paper:valsorda2024xaes256gcm",
+      "target": "cipher:xaes-256-gcm",
+      "type": "mentions",
+      "label": "标题提及"
+    },
+    {
+      "source": "paper:bellare2016multiuser-aesgcm",
+      "target": "cipher:aes-gcm",
+      "type": "mentions",
+      "label": "标题提及"
+    },
+    {
+      "source": "paper:arciszewski2020xchacha-aead",
+      "target": "cipher:chacha20-poly1305",
+      "type": "mentions",
+      "label": "标题提及"
+    },
+    {
+      "source": "paper:arciszewski2020xchacha-aead",
+      "target": "cipher:xchacha20-poly1305",
+      "type": "mentions",
+      "label": "标题提及"
+    },
+    {
+      "source": "paper:arciszewski2020xchacha-aead",
+      "target": "cipher:poly1305",
+      "type": "mentions",
+      "label": "标题提及"
+    },
+    {
+      "source": "paper:arciszewski2020xchacha-aead",
+      "target": "cipher:chacha20",
+      "type": "mentions",
+      "label": "标题提及"
+    },
+    {
+      "source": "paper:arciszewski2020xchacha-aead",
+      "target": "cipher:xchacha20",
+      "type": "mentions",
+      "label": "标题提及"
+    },
+    {
+      "source": "paper:degabriele2021xchacha-bounds",
+      "target": "cipher:chacha20-poly1305",
+      "type": "mentions",
+      "label": "标题提及"
+    },
+    {
+      "source": "paper:degabriele2021xchacha-bounds",
+      "target": "cipher:xchacha20-poly1305",
+      "type": "mentions",
+      "label": "标题提及"
+    },
+    {
+      "source": "paper:degabriele2021xchacha-bounds",
+      "target": "cipher:poly1305",
+      "type": "mentions",
+      "label": "标题提及"
+    },
+    {
+      "source": "paper:degabriele2021xchacha-bounds",
+      "target": "cipher:chacha20",
+      "type": "mentions",
+      "label": "标题提及"
+    },
+    {
+      "source": "paper:degabriele2021xchacha-bounds",
+      "target": "cipher:xchacha20",
+      "type": "mentions",
+      "label": "标题提及"
+    },
+    {
+      "source": "paper:wu2013aegis-sac",
+      "target": "cipher:aegis",
+      "type": "mentions",
+      "label": "标题提及"
+    },
+    {
+      "source": "paper:wu2013aegis-sac",
+      "target": "cipher:aegis-256",
+      "type": "mentions",
+      "label": "标题提及"
+    },
+    {
+      "source": "paper:denis2025aegis256-rfc",
+      "target": "cipher:aegis-256",
+      "type": "mentions",
+      "label": "标题提及"
+    },
+    {
+      "source": "paper:eichlseder2019aegis-linear",
+      "target": "cipher:aegis-256",
+      "type": "mentions",
+      "label": "标题提及"
+    },
+    {
+      "source": "paper:bernstein2008xsalsa20",
+      "target": "cipher:salsa20",
+      "type": "mentions",
+      "label": "标题提及"
+    },
+    {
+      "source": "paper:bernstein2008xsalsa20",
+      "target": "cipher:xsalsa20",
+      "type": "mentions",
+      "label": "标题提及"
+    },
+    {
+      "source": "paper:tsunoo2007salsa20-8-sasc",
+      "target": "cipher:salsa20",
+      "type": "mentions",
+      "label": "标题提及"
+    },
+    {
+      "source": "paper:tsunoo2007salsa20-8-sasc",
+      "target": "cipher:salsa20-8",
+      "type": "mentions",
+      "label": "标题提及"
+    },
+    {
+      "source": "paper:shi2012salsa20-8-icisc",
+      "target": "cipher:salsa20",
+      "type": "mentions",
+      "label": "标题提及"
+    },
+    {
+      "source": "paper:shi2012salsa20-8-icisc",
+      "target": "cipher:salsa20-8",
+      "type": "mentions",
+      "label": "标题提及"
+    },
+    {
+      "source": "paper:dobraunig2014siphash-sac",
+      "target": "cipher:siphash",
+      "type": "mentions",
+      "label": "标题提及"
+    },
+    {
+      "source": "paper:dobraunig2014siphash-sac",
+      "target": "cipher:siphash-4-8",
+      "type": "mentions",
+      "label": "标题提及"
+    },
+    {
+      "source": "paper:wu2014siphash-africacrypt",
+      "target": "cipher:siphash",
+      "type": "mentions",
+      "label": "标题提及"
+    },
+    {
+      "source": "paper:wu2014siphash-africacrypt",
+      "target": "cipher:siphash-4-8",
+      "type": "mentions",
+      "label": "标题提及"
+    },
+    {
+      "source": "paper:yang2020snowvgcm-linear",
+      "target": "cipher:snow-v-gcm",
+      "type": "mentions",
+      "label": "标题提及"
+    },
+    {
+      "source": "paper:yang2020snowvgcm-linear",
+      "target": "cipher:snow-v",
+      "type": "mentions",
+      "label": "标题提及"
+    },
+    {
+      "source": "paper:nyberg2020snowv-linear",
+      "target": "cipher:snow-v-gcm",
+      "type": "mentions",
+      "label": "标题提及"
+    },
+    {
+      "source": "paper:nyberg2020snowv-linear",
+      "target": "cipher:snow-v",
+      "type": "mentions",
+      "label": "标题提及"
+    },
+    {
+      "source": "paper:dobraunig2021asconmac",
+      "target": "cipher:ascon",
+      "type": "mentions",
+      "label": "标题提及"
+    },
+    {
+      "source": "paper:dobraunig2021asconmac",
+      "target": "cipher:ascon-mac",
+      "type": "mentions",
+      "label": "标题提及"
+    },
+    {
+      "source": "paper:chang2023asconmac-forge",
+      "target": "cipher:ascon",
+      "type": "mentions",
+      "label": "标题提及"
+    },
+    {
+      "source": "paper:chang2023asconmac-forge",
+      "target": "cipher:ascon-mac",
+      "type": "mentions",
+      "label": "标题提及"
+    },
+    {
+      "source": "paper:wang2010sm3-spec",
+      "target": "cipher:sm3",
+      "type": "mentions",
+      "label": "标题提及"
+    },
+    {
+      "source": "paper:wang2010sm3-spec",
+      "target": "cipher:hkdf-sm3",
+      "type": "mentions",
+      "label": "标题提及"
+    },
+    {
+      "source": "paper:cid2017deoxys-i-tosc",
+      "target": "cipher:deoxys-bc",
+      "type": "mentions",
+      "label": "标题提及"
+    },
+    {
+      "source": "paper:mehrdad2018deoxys-tosc",
+      "target": "cipher:deoxys-bc",
+      "type": "mentions",
+      "label": "标题提及"
+    },
+    {
+      "source": "paper:bertoni2015shake128-fips202",
+      "target": "cipher:shake128",
+      "type": "mentions",
+      "label": "标题提及"
+    },
+    {
+      "source": "paper:fouque2007hmacmd5-crypto",
+      "target": "cipher:md4",
+      "type": "mentions",
+      "label": "标题提及"
+    },
+    {
+      "source": "paper:fouque2007hmacmd5-crypto",
+      "target": "cipher:md5",
+      "type": "mentions",
+      "label": "标题提及"
     }
   ],
   "stats": {
-    "total_nodes": 1840,
-    "total_edges": 6283,
+    "total_nodes": 1915,
+    "total_edges": 6591,
     "node_types": {
       "category": 122,
-      "cipher": 200,
+      "cipher": 215,
       "method": 18,
-      "paper": 750,
-      "skill": 750
+      "paper": 780,
+      "skill": 780
     },
     "edge_types": {
-      "analyzes": 1152,
-      "extends": 1089,
-      "in_category": 750,
-      "mentions": 931,
-      "reproduced_by": 750,
-      "uses_method": 1611
+      "analyzes": 1229,
+      "extends": 1150,
+      "in_category": 780,
+      "mentions": 992,
+      "reproduced_by": 780,
+      "uses_method": 1660
     },
-    "total_papers": 750,
-    "reproduced_papers": 750,
-    "verified_papers": 750,
+    "total_papers": 780,
+    "reproduced_papers": 780,
+    "verified_papers": 780,
     "isolated_papers": 0,
     "reproduction_coverage_pct": 100.0
   },
   "analytics": {
     "method_counts": {
-      "cipher-design-sbox": 253,
-      "differential": 230,
-      "automated-solvers": 128,
-      "hash-collision": 125,
-      "stream-correlation": 120,
-      "aead-modes": 93,
-      "linear": 83,
+      "cipher-design-sbox": 259,
+      "differential": 236,
+      "automated-solvers": 133,
+      "stream-correlation": 129,
+      "hash-collision": 128,
+      "aead-modes": 103,
+      "linear": 86,
       "integral-division": 71,
-      "cube-algebraic": 67,
+      "cube-algebraic": 68,
       "mitm-biclique": 67,
-      "structural-weakkey": 64,
+      "structural-weakkey": 65,
       "boomerang-rectangle": 55,
       "hash-preimage": 55,
-      "ml-llm-cryptanalysis": 50,
+      "ml-llm-cryptanalysis": 51,
       "differential-linear": 45,
       "quantum-cryptanalysis": 45,
-      "rebound-supersbox": 32,
-      "impossible-differential": 28
+      "impossible-differential": 32,
+      "rebound-supersbox": 32
     },
     "method_labels": {
       "differential": "差分密码分析",
@@ -82137,60 +85924,65 @@
     },
     "cipher_counts": {
       "present": 126,
-      "aes": 83,
-      "skinny": 44,
+      "aes": 85,
+      "skinny": 45,
       "gift": 31,
       "sha256": 30,
+      "ascon": 24,
       "led": 23,
-      "ascon": 22,
-      "sha3": 22,
+      "sha3": 23,
+      "aes-gcm": 18,
       "chacha20": 18,
       "speck": 17,
-      "aes-gcm": 16,
+      "des": 16,
+      "midori": 16,
       "simon": 16,
       "sm4": 16,
       "trivium": 16,
-      "des": 15,
-      "midori": 15,
       "grain-128": 13,
       "prince": 13,
       "aria": 11,
       "poseidon2": 11,
-      "sm3": 10,
+      "sm3": 11,
+      "craft": 10,
+      "deoxys-bc": 10,
+      "md5": 10,
       "xoodoo": 10,
       "camellia": 9,
-      "craft": 9,
-      "md5": 9,
       "photon": 9,
+      "salsa20": 9,
       "simeck": 9,
       "zuc": 9,
-      "deoxys-bc": 8,
+      "blake2b": 8,
+      "chacha20-poly1305": 8,
       "groestl": 8,
       "kuznyechik": 8,
+      "lblock": 8,
       "sha512": 8,
-      "blake2b": 7,
+      "siphash": 8,
+      "twine": 8,
       "blake2s": 7,
-      "salsa20": 7,
       "sha1": 7,
-      "twine": 7,
+      "warp": 7,
       "aes-cmac": 6,
       "belt": 6,
-      "chacha20-poly1305": 6,
+      "chacha8": 6,
       "chaskey": 6,
-      "lblock": 6,
-      "siphash": 6,
+      "clefia": 6,
       "sparkle": 6,
-      "warp": 6,
       "whirlpool": 6,
       "xoodyak": 6,
+      "aegis": 5,
       "chacha12": 5,
-      "chacha8": 5,
+      "ghash": 5,
       "gimli": 5,
       "grain-128aead": 5,
+      "hmac-sm3": 5,
       "lilliput": 5,
       "ocb3": 5,
       "piccolo": 5,
       "poly1305": 5,
+      "qarma64": 5,
       "rectangle": 5,
       "rescue-prime": 5,
       "rocca-s": 5,
@@ -82199,28 +85991,32 @@
       "aes-xts": 4,
       "anemoi": 4,
       "cham": 4,
-      "clefia": 4,
       "feal": 4,
-      "ghash": 4,
       "grain-v1": 4,
       "griffin": 4,
       "haraka": 4,
-      "hmac-sm3": 4,
+      "hkdf-sha256": 4,
       "khazad": 4,
       "magma": 4,
+      "md4": 4,
       "mibs": 4,
       "pbkdf2-sha256": 4,
-      "qarma64": 4,
       "roadrunner": 4,
       "serpent": 4,
+      "siphash-1-3": 4,
+      "snow-v": 4,
       "spongent": 4,
       "tinyjambu": 4,
+      "aegis-256": 3,
       "aes-cbc-mac": 3,
+      "aes-gmac": 3,
       "aes-kw": 3,
       "aes-ocb1": 3,
       "alzette": 3,
       "anubis": 3,
+      "argon2": 3,
       "aria-cmac": 3,
+      "ascon-xof": 3,
       "blake2bp": 3,
       "blake2sp": 3,
       "camellia-cmac": 3,
@@ -82228,47 +86024,50 @@
       "forkskinny": 3,
       "gift-cofb": 3,
       "hight": 3,
-      "hkdf-sha256": 3,
+      "hkdf-sha512": 3,
       "hmac-sha256": 3,
       "joltik": 3,
       "klein": 3,
       "kuznyechik-mgm": 3,
       "lea": 3,
       "lowmc": 3,
-      "md4": 3,
       "mimc": 3,
       "noekeon": 3,
       "rc4": 3,
       "rc5": 3,
       "rescue-xlix": 3,
       "ripemd128": 3,
+      "salsa20-12": 3,
+      "salsa20-8": 3,
       "saturnin": 3,
+      "scrypt": 3,
       "shacal2": 3,
-      "siphash-1-3": 3,
+      "shake256": 3,
       "sm4-cmac": 3,
       "snow-2": 3,
       "sosemanuk": 3,
       "turboshake": 3,
+      "xchacha20": 3,
       "xoodyak-aead": 3,
       "xtea": 3,
       "zuc-256": 3,
       "acorn": 2,
-      "aegis": 2,
       "aes-ccm": 2,
       "aes-eax": 2,
-      "aes-gmac": 2,
       "aes-kwp": 2,
       "aria-gcm": 2,
       "arion": 2,
-      "ascon-xof": 2,
+      "ascon-mac": 2,
       "blake3": 2,
       "blowfish": 2,
       "camellia-gcm": 2,
       "cast128": 2,
+      "deoxys-i": 2,
+      "deoxys-ii": 2,
       "elephant": 2,
       "gmimc": 2,
       "hc128": 2,
-      "hkdf-sha512": 2,
+      "hkdf-sm3": 2,
       "hmac-sha1": 2,
       "hmac-sha3": 2,
       "hmac-sha512": 2,
@@ -82296,15 +86095,14 @@
       "ripemd160": 2,
       "romulus": 2,
       "safer": 2,
-      "salsa20-12": 2,
       "seed": 2,
       "shacal1": 2,
-      "shake256": 2,
+      "siphash-4-8": 2,
       "skein": 2,
       "sm4-ccm": 2,
       "sm4-gcm": 2,
       "sm4-xts": 2,
-      "snow-v": 2,
+      "snow-v-gcm": 2,
       "speedy": 2,
       "spook": 2,
       "streebog": 2,
@@ -82313,11 +86111,12 @@
       "tiger": 2,
       "tip5": 2,
       "twofish": 2,
-      "xchacha20": 2,
+      "xaes-256-gcm": 2,
+      "xchacha20-poly1305": 2,
       "3des": 1,
       "aes-siv": 1,
       "cshake": 1,
-      "deoxys-ii": 1,
+      "hmac-md5": 1,
       "kangarootwelve": 1,
       "kreyvium": 1,
       "misty1": 1,
@@ -82328,18 +86127,21 @@
       "rc2": 1,
       "rc6": 1,
       "reinforced-concrete": 1,
+      "shake128": 1,
       "skipjack": 1,
+      "sm4-gmac": 1,
       "snow-3g": 1,
       "sparx": 1,
       "threefish": 1,
-      "tuplehash": 1
+      "tuplehash": 1,
+      "xsalsa20": 1
     },
     "era_counts": {
-      "2025-2026 (前沿与AI密码分析)": 149,
-      "2021-2024 (SAT/MILP/AO/神经)": 160,
-      "2015-2020 (轻量级与连通表)": 178,
-      "2005-2014 (标准化与自动化)": 175,
-      "1990-2004 (奠基期)": 88
+      "2025-2026 (前沿与AI密码分析)": 150,
+      "2021-2024 (SAT/MILP/AO/神经)": 165,
+      "2015-2020 (轻量级与连通表)": 189,
+      "2005-2014 (标准化与自动化)": 186,
+      "1990-2004 (奠基期)": 90
     },
     "cipher_method_matrix": {
       "present": {
@@ -82365,9 +86167,9 @@
       "aes": {
         "differential": 19,
         "cipher-design-sbox": 34,
-        "ml-llm-cryptanalysis": 7,
-        "stream-correlation": 7,
-        "linear": 4,
+        "ml-llm-cryptanalysis": 8,
+        "stream-correlation": 8,
+        "linear": 5,
         "quantum-cryptanalysis": 9,
         "rebound-supersbox": 16,
         "mitm-biclique": 11,
@@ -82375,27 +86177,27 @@
         "automated-solvers": 10,
         "structural-weakkey": 7,
         "hash-preimage": 6,
-        "aead-modes": 9,
+        "aead-modes": 10,
         "integral-division": 5,
         "boomerang-rectangle": 8,
-        "impossible-differential": 6,
+        "impossible-differential": 7,
         "cube-algebraic": 3,
         "differential-linear": 2
       },
       "skinny": {
         "boomerang-rectangle": 15,
-        "linear": 6,
+        "linear": 7,
         "differential": 20,
         "cipher-design-sbox": 10,
         "automated-solvers": 14,
         "rebound-supersbox": 5,
         "mitm-biclique": 5,
         "integral-division": 3,
-        "ml-llm-cryptanalysis": 1,
-        "impossible-differential": 5,
+        "ml-llm-cryptanalysis": 2,
+        "impossible-differential": 6,
         "quantum-cryptanalysis": 2,
         "differential-linear": 3,
-        "stream-correlation": 6,
+        "stream-correlation": 7,
         "structural-weakkey": 1,
         "hash-preimage": 1,
         "cube-algebraic": 2,
@@ -82438,8 +86240,8 @@
         "cipher-design-sbox": 11,
         "aead-modes": 7,
         "mitm-biclique": 4,
-        "automated-solvers": 3,
-        "cube-algebraic": 7,
+        "automated-solvers": 4,
+        "cube-algebraic": 8,
         "hash-collision": 3,
         "structural-weakkey": 3,
         "stream-correlation": 1,
@@ -82447,7 +86249,7 @@
       },
       "sha3": {
         "ml-llm-cryptanalysis": 2,
-        "automated-solvers": 5,
+        "automated-solvers": 6,
         "hash-collision": 13,
         "differential": 8,
         "cipher-design-sbox": 10,
@@ -82497,6 +86299,16 @@
         "mitm-biclique": 2,
         "hash-preimage": 1
       },
+      "aes-gcm": {
+        "ml-llm-cryptanalysis": 5,
+        "automated-solvers": 5,
+        "aead-modes": 14,
+        "cube-algebraic": 2,
+        "mitm-biclique": 2,
+        "cipher-design-sbox": 8,
+        "stream-correlation": 1,
+        "structural-weakkey": 1
+      },
       "simon": {
         "integral-division": 5,
         "structural-weakkey": 2,
@@ -82533,15 +86345,20 @@
         "stream-correlation": 2,
         "boomerang-rectangle": 3
       },
-      "aes-gcm": {
-        "ml-llm-cryptanalysis": 5,
-        "automated-solvers": 5,
-        "aead-modes": 12,
-        "cube-algebraic": 2,
-        "mitm-biclique": 2,
-        "cipher-design-sbox": 8,
+      "midori": {
+        "linear": 3,
+        "differential": 5,
+        "cipher-design-sbox": 5,
+        "rebound-supersbox": 1,
+        "mitm-biclique": 4,
+        "ml-llm-cryptanalysis": 3,
+        "structural-weakkey": 5,
+        "impossible-differential": 2,
+        "automated-solvers": 3,
+        "boomerang-rectangle": 2,
+        "integral-division": 2,
         "stream-correlation": 1,
-        "structural-weakkey": 1
+        "hash-preimage": 1
       },
       "prince": {
         "mitm-biclique": 5,
@@ -82557,20 +86374,6 @@
         "hash-preimage": 1,
         "differential-linear": 1,
         "aead-modes": 1
-      },
-      "midori": {
-        "linear": 2,
-        "differential": 5,
-        "cipher-design-sbox": 5,
-        "rebound-supersbox": 1,
-        "mitm-biclique": 4,
-        "ml-llm-cryptanalysis": 2,
-        "structural-weakkey": 5,
-        "impossible-differential": 1,
-        "automated-solvers": 3,
-        "boomerang-rectangle": 2,
-        "integral-division": 2,
-        "hash-preimage": 1
       },
       "grain-128": {
         "integral-division": 1,
@@ -82588,13 +86391,25 @@
       "sm3": {
         "quantum-cryptanalysis": 1,
         "ml-llm-cryptanalysis": 2,
-        "hash-collision": 10,
+        "hash-collision": 11,
         "aead-modes": 2,
-        "cipher-design-sbox": 3,
+        "cipher-design-sbox": 4,
         "hash-preimage": 5,
         "boomerang-rectangle": 3,
         "differential": 1,
         "structural-weakkey": 1
+      },
+      "craft": {
+        "ml-llm-cryptanalysis": 2,
+        "stream-correlation": 4,
+        "differential": 7,
+        "linear": 3,
+        "cipher-design-sbox": 4,
+        "boomerang-rectangle": 2,
+        "automated-solvers": 2,
+        "integral-division": 1,
+        "structural-weakkey": 2,
+        "impossible-differential": 1
       },
       "aria": {
         "quantum-cryptanalysis": 1,
@@ -82606,6 +86421,19 @@
         "impossible-differential": 3,
         "differential": 5,
         "aead-modes": 2,
+        "mitm-biclique": 1
+      },
+      "des": {
+        "ml-llm-cryptanalysis": 1,
+        "linear": 4,
+        "differential": 7,
+        "automated-solvers": 2,
+        "hash-collision": 1,
+        "aead-modes": 2,
+        "cipher-design-sbox": 5,
+        "quantum-cryptanalysis": 1,
+        "impossible-differential": 1,
+        "stream-correlation": 1,
         "mitm-biclique": 1
       },
       "xoodoo": {
@@ -82635,29 +86463,6 @@
         "linear": 2,
         "boomerang-rectangle": 1
       },
-      "craft": {
-        "ml-llm-cryptanalysis": 1,
-        "stream-correlation": 3,
-        "differential": 7,
-        "linear": 2,
-        "cipher-design-sbox": 4,
-        "boomerang-rectangle": 2,
-        "automated-solvers": 2,
-        "integral-division": 1,
-        "structural-weakkey": 2
-      },
-      "des": {
-        "ml-llm-cryptanalysis": 1,
-        "linear": 4,
-        "differential": 6,
-        "automated-solvers": 2,
-        "hash-collision": 1,
-        "aead-modes": 2,
-        "cipher-design-sbox": 5,
-        "quantum-cryptanalysis": 1,
-        "stream-correlation": 1,
-        "mitm-biclique": 1
-      },
       "photon": {
         "mitm-biclique": 2,
         "hash-preimage": 2,
@@ -82670,6 +86475,15 @@
         "differential": 1,
         "cube-algebraic": 1,
         "quantum-cryptanalysis": 1
+      },
+      "chacha20-poly1305": {
+        "ml-llm-cryptanalysis": 1,
+        "automated-solvers": 1,
+        "structural-weakkey": 1,
+        "stream-correlation": 6,
+        "aead-modes": 7,
+        "cipher-design-sbox": 3,
+        "hash-collision": 1
       },
       "groestl": {
         "rebound-supersbox": 7,
@@ -82711,20 +86525,11 @@
         "quantum-cryptanalysis": 1,
         "integral-division": 1
       },
-      "poseidon2": {
-        "ml-llm-cryptanalysis": 1,
-        "cube-algebraic": 7,
-        "mitm-biclique": 1,
-        "hash-collision": 2,
-        "differential": 1,
-        "cipher-design-sbox": 5,
-        "automated-solvers": 1
-      },
       "md5": {
         "ml-llm-cryptanalysis": 1,
         "structural-weakkey": 1,
         "hash-preimage": 4,
-        "hash-collision": 8,
+        "hash-collision": 9,
         "differential": 1,
         "aead-modes": 1,
         "cipher-design-sbox": 1
@@ -82732,25 +86537,25 @@
     },
     "top_paper_hubs": [
       {
+        "id": "paper:cannire2005trivium",
+        "slug": "cannire2005trivium",
+        "title": "Trivium: A Stream Cipher Construction Inspired by Block Cipher Design Principles",
+        "year": 2005,
+        "degree": 68
+      },
+      {
         "id": "paper:daemen2002rijndael",
         "slug": "daemen2002rijndael",
         "title": "The Design of Rijndael: AES — The Advanced Encryption Standard",
         "year": 2002,
-        "degree": 66
+        "degree": 68
       },
       {
         "id": "paper:wang2004collisions",
         "slug": "wang2004collisions",
         "title": "Collisions for Hash Functions MD4, MD5, HAVAL-128 and RIPEMD",
         "year": 2004,
-        "degree": 63
-      },
-      {
-        "id": "paper:cannire2005trivium",
-        "slug": "cannire2005trivium",
-        "title": "Trivium: A Stream Cipher Construction Inspired by Block Cipher Design Principles",
-        "year": 2005,
-        "degree": 60
+        "degree": 66
       },
       {
         "id": "paper:todo2015division",
@@ -82771,14 +86576,14 @@
         "slug": "biham1990differential",
         "title": "Differential Cryptanalysis of DES-like Cryptosystems",
         "year": 1990,
-        "degree": 48
+        "degree": 50
       },
       {
         "id": "paper:dinur2009cube",
         "slug": "dinur2009cube",
         "title": "Cube Attacks on Tweakable Black Box Polynomials",
         "year": 2009,
-        "degree": 47
+        "degree": 48
       },
       {
         "id": "paper:langford1994differential-linear",
@@ -82795,6 +86600,13 @@
         "degree": 42
       },
       {
+        "id": "paper:mouha2011milp",
+        "slug": "mouha2011milp",
+        "title": "Differential and Linear Cryptanalysis Using Mixed-Integer Linear Programming",
+        "year": 2011,
+        "degree": 41
+      },
+      {
         "id": "paper:mendel2009rebound",
         "slug": "mendel2009rebound",
         "title": "The Rebound Attack: Cryptanalysis of Reduced Whirlpool and Grøstl",
@@ -82802,10 +86614,10 @@
         "degree": 39
       },
       {
-        "id": "paper:mouha2011milp",
-        "slug": "mouha2011milp",
-        "title": "Differential and Linear Cryptanalysis Using Mixed-Integer Linear Programming",
-        "year": 2011,
+        "id": "paper:biham1999miss",
+        "slug": "biham1999miss",
+        "title": "Miss in the Middle Attacks on IDEA and Khufu",
+        "year": 1999,
         "degree": 36
       },
       {
@@ -82813,7 +86625,7 @@
         "slug": "leander2011invariant",
         "title": "A Cryptanalysis Technique to Disprove Security: Invariant Subspaces",
         "year": 2011,
-        "degree": 35
+        "degree": 36
       },
       {
         "id": "paper:matsui1993linear",
@@ -82821,13 +86633,6 @@
         "title": "Linear Cryptanalysis Method for DES Cipher",
         "year": 1993,
         "degree": 35
-      },
-      {
-        "id": "paper:biham1999miss",
-        "slug": "biham1999miss",
-        "title": "Miss in the Middle Attacks on IDEA and Khufu",
-        "year": 1999,
-        "degree": 33
       },
       {
         "id": "paper:kelsey2005secondpreimage",
@@ -82862,13 +86667,13 @@
         "slug": "yang2021rfc8998-sm4-tls13",
         "title": "ShangMi (SM) Cipher Suites for TLS 1.3: SM4-GCM, SM4-CCM, and HMAC-SM3 (RFC 8998)",
         "year": 2021,
-        "degree": 19
+        "degree": 20
       },
       {
-        "id": "paper:eprint-2024-255",
-        "slug": "eprint-2024-255",
-        "title": "Revisiting Differential-Linear Attacks via a Boomerang Perspective With Application to AES, Ascon, CLEFIA, SKINNY, PRESE",
-        "year": 2024,
+        "id": "paper:arciszewski2020xchacha-aead",
+        "slug": "arciszewski2020xchacha-aead",
+        "title": "XChaCha20-Poly1305: 192-Bit Extended-Nonce Authenticated Encryption",
+        "year": 2020,
         "degree": 18
       }
     ],
@@ -82883,13 +86688,13 @@
         "id": "cipher:aes",
         "slug": "aes",
         "name": "AES (Rijndael)",
-        "degree": 83
+        "degree": 85
       },
       {
         "id": "cipher:skinny",
         "slug": "skinny",
         "name": "SKINNY",
-        "degree": 71
+        "degree": 72
       },
       {
         "id": "cipher:aria",
@@ -82907,7 +86712,7 @@
         "id": "cipher:ascon",
         "slug": "ascon",
         "name": "Ascon",
-        "degree": 46
+        "degree": 50
       },
       {
         "id": "cipher:sha256",
@@ -82919,7 +86724,7 @@
         "id": "cipher:des",
         "slug": "des",
         "name": "DES",
-        "degree": 34
+        "degree": 35
       },
       {
         "id": "cipher:speck",
@@ -82934,16 +86739,22 @@
         "degree": 30
       },
       {
+        "id": "cipher:chacha20",
+        "slug": "chacha20",
+        "name": "ChaCha20",
+        "degree": 29
+      },
+      {
         "id": "cipher:simon",
         "slug": "simon",
         "name": "SIMON",
         "degree": 29
       },
       {
-        "id": "cipher:chacha20",
-        "slug": "chacha20",
-        "name": "ChaCha20",
-        "degree": 27
+        "id": "cipher:aes-gcm",
+        "slug": "aes-gcm",
+        "name": "AES-GCM",
+        "degree": 28
       },
       {
         "id": "cipher:led",
@@ -82952,16 +86763,16 @@
         "degree": 27
       },
       {
-        "id": "cipher:aes-gcm",
-        "slug": "aes-gcm",
-        "name": "AES-GCM",
-        "degree": 25
-      },
-      {
         "id": "cipher:sm4",
         "slug": "sm4",
         "name": "SM4",
         "degree": 25
+      },
+      {
+        "id": "cipher:md5",
+        "slug": "md5",
+        "name": "MD5",
+        "degree": 24
       },
       {
         "id": "cipher:grain-128",
@@ -82976,22 +86787,16 @@
         "degree": 23
       },
       {
+        "id": "cipher:midori",
+        "slug": "midori",
+        "name": "MIDORI",
+        "degree": 23
+      },
+      {
         "id": "cipher:rectangle",
         "slug": "rectangle",
         "name": "RECTANGLE",
         "degree": 23
-      },
-      {
-        "id": "cipher:grain-128aead",
-        "slug": "grain-128aead",
-        "name": "Grain-128AEAD",
-        "degree": 22
-      },
-      {
-        "id": "cipher:md5",
-        "slug": "md5",
-        "name": "MD5",
-        "degree": 22
       }
     ]
   }

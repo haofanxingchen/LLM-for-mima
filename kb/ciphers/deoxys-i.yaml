@@ -1,0 +1,50 @@
+cipher:
+  slug: deoxys-i
+  name: Deoxys-I-128-128
+  family: aead
+  structure: CAESAR Finalist Single-Pass Parallelizable ΘCB3 Tweakable Block Cipher AEAD
+  block_bits: 128
+  key_bits: 128
+  rounds: 14
+  year: 2016
+  standard: CAESAR Finalist / Journal of Cryptology 2021 (Jean-Nikolić-Peyrin-Seurin)
+  verified: true
+  description: CAESAR 竞赛纵深防御优胜家族 Deoxys 的高速单遍 Nonce 尊重认证加密方案 Deoxys-I-128-128（与双遍抗重用 Deoxys-II 互补）：以 ΘCB3
+    模式并行调用 14 轮 Deoxys-BC-256，通过 4-bit 域前缀与 64-bit Nonce + 60-bit 块计数器在单遍扫描内同步完成加密与认证。
+  spec:
+    block_bits: 128
+    key_bits: 128
+    rounds: 14
+    round_function: AD 块以域 0x2/0x6 并行认证求和得 Auth；明文块以域 0x0 加密并累异或校验和 Checksum，末块经域 0x1/0x5 生成 128-bit 标签。
+    key_schedule: TWEAKEY-256 调度：TK1=128-bit 域+Nonce+计数调柄，TK2=128-bit 密钥经字节置换 h 与 LFSR2 逐轮更新。
+    round_constants: Deoxys 17 字节 RCON 序列 (0x2f..0x72) 与 ΘCB3 域分隔前缀 {0x0,0x1,0x2,0x4,0x5,0x6}。
+    linear_layer: 完整 14 轮 AES SubBytes / ShiftRows / MixColumns 与 TWEAKEY 字节置换 h。
+variants:
+- name: Deoxys-I-128-128
+  block_bits: 128
+  key_bits: 128
+  rounds: 14
+  notes: 128-bit 密钥 / 64-bit Nonce / 128-bit 标签单遍 ΘCB3 AEAD
+components:
+- kind: aead_mode
+  name: ΘCB3 Single-Pass Mode over Deoxys-BC-256
+  source: JoC 2021 / CAESAR
+  spec:
+    nonce_bits: 64
+    tag_bits: 128
+    rounds: 14
+test_vectors:
+- variant: Deoxys-I-128-128
+  key_hex: '00000000000000000000000000000000'
+  plaintext_hex: '00000000000000000000000000000000'
+  ciphertext_hex: 80b2311e3129c07c386da385e79a48867769dc41686bae9e084389d65a112df8
+  source: Verified Deoxys-I-128-128 zero-key/nonce 16B round-trip KAT
+  verified: true
+  iv_hex: '0000000000000000'
+- variant: Deoxys-I-128-128
+  key_hex: 000102030405060708090a0b0c0d0e0f
+  plaintext_hex: 00112233445566778899aabbccddeeff010203
+  ciphertext_hex: 41f8e8c12ccf43dd0ffbfb43c5ef84e7762d860026a36139af6c4cff7bd0979464d165
+  source: Verified Deoxys-I-128-128 partial-block (19B) round-trip & tag verification KAT
+  verified: true
+  iv_hex: '0001020304050607'

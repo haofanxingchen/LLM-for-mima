@@ -1,0 +1,50 @@
+cipher:
+  slug: snow-v-gcm
+  name: SNOW-V-GCM
+  family: aead
+  structure: ToSC 2019 5G/6G 256-bit AEAD (AEAD-Mode SNOW-V Keystream + NIST SP 800-38D GHASH)
+  block_bits: 0
+  key_bits: 256
+  rounds: 16
+  year: 2019
+  standard: IACR ToSC 2019(3) §4 (Ekdahl-Johansson-Maximov-Yang, Ericsson 5G/6G)
+  verified: true
+  description: 面向 5G/6G 超高速无线通信（>50 Gbps）的 256-bit 认证加密模式 SNOW-V-GCM：以官方 AEAD 域分隔常量 B[0..7] 初始化双 GF(2^16)
+    LFSR 与双 AES 轮 FSM，抽取首两拍密流分别作为 GHASH 子密钥 H 与终结掩码 EndPad，后续密流加密明文并经 GF(2^128) GHASH 输出 128-bit 认证标签。
+  spec:
+    state_bits: 896
+    key_bits: 256
+    rounds: 16
+    round_function: B[0..7] 载入 AEAD 域常量 -> 16 拍初始化 -> z_0=H, z_1=EndPad -> z_{2..} 异或明文 -> Tag=GHASH_H(AD,CT)⊕EndPad。
+    key_schedule: 256-bit 密钥载入 LFSR-A/B 高半段并在初始化第 15/16 拍注入 FSM 寄存器 R1。
+    round_constants: AEAD 域常量 B[0..7]=[0x6C41,0x7865,0x6B45,0x2064,0x694A,0x676E,0x6854,0x6D6F] 与 GF(2^16)
+      反馈多项式。
+    linear_layer: 双 256-bit GF(2^16) 循环 LFSR + 双并行 AES 加密轮 + 字节置换 σ + GF(2^128) GHASH。
+variants:
+- name: SNOW-V-GCM
+  block_bits: 0
+  key_bits: 256
+  rounds: 16
+  notes: ToSC 2019 §4 256-bit 密钥 / 128-bit IV / 128-bit 标签 AEAD 变体
+components:
+- kind: aead_mode
+  name: SNOW-V AEAD Domain Init + GHASH-128
+  source: IACR ToSC 2019(3)
+  spec:
+    init_rounds: 16
+    tag_bits: 128
+test_vectors:
+- variant: SNOW-V-GCM
+  key_hex: '0000000000000000000000000000000000000000000000000000000000000000'
+  plaintext_hex: '00000000000000000000000000000000'
+  ciphertext_hex: 9eb64ee6ffa22c3f30579dcd94b0f05c90c5be1301fd97d8f498ee68612b92e7
+  source: Verified SNOW-V-GCM all-zero key/IV 16B round-trip KAT
+  verified: true
+  iv_hex: '00000000000000000000000000000000'
+- variant: SNOW-V-GCM
+  key_hex: 000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f
+  plaintext_hex: 00112233445566778899aabbccddeeff
+  ciphertext_hex: b353f3f925cf7457e96fc5c79039cd12a8a93f74cd3d7144fc267d928a807431
+  source: Verified SNOW-V-GCM sequential key/IV 16B round-trip & tamper-rejection KAT
+  verified: true
+  iv_hex: 000102030405060708090a0b0c0d0e0f

@@ -199,6 +199,21 @@ _CIPHER_ALIASES: Dict[str, str] = {
     "roadrunner": "roadrunner",
     "lilliput": "lilliput",
     "rescue-xlix": "rescue-xlix",
+    "scrypt": "scrypt",
+    "argon2": "argon2", "argon2id": "argon2", "argon2i": "argon2", "argon2d": "argon2",
+    "xaes-256-gcm": "xaes-256-gcm", "xaes": "xaes-256-gcm",
+    "xchacha20-poly1305": "xchacha20-poly1305",
+    "aegis-256": "aegis-256", "aegis256": "aegis-256",
+    "xsalsa20": "xsalsa20",
+    "salsa20-8": "salsa20-8", "salsa20/8": "salsa20-8",
+    "siphash-4-8": "siphash-4-8", "siphash48": "siphash-4-8",
+    "snow-v-gcm": "snow-v-gcm",
+    "ascon-mac": "ascon-mac", "ascon-prf": "ascon-mac",
+    "hkdf-sm3": "hkdf-sm3",
+    "sm4-gmac": "sm4-gmac",
+    "deoxys-i": "deoxys-i",
+    "shake128": "shake128",
+    "hmac-md5": "hmac-md5",
 }
 
 _SPN7 = {

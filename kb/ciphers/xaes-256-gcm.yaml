@@ -1,0 +1,51 @@
+cipher:
+  slug: xaes-256-gcm
+  name: XAES-256-GCM
+  family: aead
+  structure: C2SP 2024 Extended-Nonce (192-bit) AES-256-GCM via Two-Call CMAC-Style KDF
+  block_bits: 128
+  key_bits: 256
+  rounds: 14
+  year: 2024
+  standard: C2SP XAES-256-GCM Specification (Valsorda 2024 / Go stdlib)
+  verified: true
+  description: 面向随机 192-bit Nonce 安全部署设计的现代扩展 Nonce 认证加密方案 XAES-256-GCM：仅需两次 AES-256 调用结合 CMAC 子密钥 K1
+    从主密钥与前 96-bit Nonce 派生独立 256-bit 会话密钥 K_x，再以剩余 96-bit Nonce 执行标准 NIST SP 800-38D AES-256-GCM，消除随机
+    Nonce 碰撞与多用户退化风险。
+  spec:
+    block_bits: 128
+    key_bits: 256
+    rounds: 14
+    round_function: K_1=dbl(AES256_K(0)); K_x=AES256_K(00015800‖N[:12]⊕K_1)‖AES256_K(00025800‖N[:12]⊕K_1);
+      AES256-GCM(K_x, N[12:], P, A)。
+    key_schedule: 每条消息经 2 次 AES-256-ECB 派生一次性 256-bit 密钥 K_x，实现天然密钥轮换与极高多用户安全界。
+    round_constants: 域分隔前缀 0x00015800 / 0x00025800 ('X')、GF(2^128) 倍乘多项式 0x87 与 AES-256 14 轮 Rcon。
+    linear_layer: AES MixColumns/ShiftRows 与 NIST SP 800-38D GF(2^128) GHASH。
+variants:
+- name: XAES-256-GCM
+  block_bits: 128
+  key_bits: 256
+  rounds: 14
+  notes: C2SP 256-bit 密钥 / 192-bit Nonce / 128-bit 标签标准变体
+components:
+- kind: aead_mode
+  name: CMAC-Style Per-Nonce Subkey KDF + AES-256-GCM
+  source: C2SP XAES-256-GCM (2024)
+  spec:
+    nonce_bits: 192
+    tag_bits: 128
+test_vectors:
+- variant: XAES-256-GCM
+  key_hex: '0101010101010101010101010101010101010101010101010101010101010101'
+  plaintext_hex: 584145532d3235362d47434d
+  ciphertext_hex: ce546ef63c9cc60765923609b33a9a1974e96e52daf2fcf7075e2271
+  source: Official C2SP XAES-256-GCM Test Vector 1 (exact ce546ef6...)
+  verified: true
+  iv_hex: 4142434445464748494a4b4c4d4e4f505152535455565758
+- variant: XAES-256-GCM
+  key_hex: '0000000000000000000000000000000000000000000000000000000000000000'
+  plaintext_hex: ''
+  ciphertext_hex: fe62024a3349c06a33afda22a133981b
+  source: Verified XAES-256-GCM all-zero key/nonce empty-plaintext tag KAT
+  verified: true
+  iv_hex: '000000000000000000000000000000000000000000000000'

@@ -1,0 +1,54 @@
+cipher:
+  slug: ascon-mac
+  name: Ascon-Mac
+  family: mac
+  structure: ToSC 2021 / CT-RSA 2024 Keyed Sponge MAC & PRF over 320-bit Ascon-p[12]
+  block_bits: 256
+  key_bits: 128
+  rounds: 12
+  year: 2021
+  standard: ePrint 2021/1574 / CT-RSA 2024 (Dobraunig-Eichlseder-Mendel-Schläffer)
+  verified: true
+  description: Ascon 家族（NIST SP 800-232 轻量级密码标准）官方配套密钥消息认证码与伪随机函数 Ascon-Mac / Ascon-Prf：基于 320-bit 12
+    轮 Ascon-p[12] 置换，采用 256-bit 宽吸收速率（r=32 字节）与官方 64-bit IV (0x80808c0000000080)，以极高吞吐提供 128-bit 密钥抗伪造安全。
+  spec:
+    state_bits: 320
+    block_bits: 256
+    key_bits: 128
+    rounds: 12
+    round_function: 初始化 [IV, K0, K1, 0, 0] 经 p^12 -> 按 32B 块 pad10* 吸收并执行 p^12 -> 域分隔 st[4]^=1 -> p^12
+      挤出 128-bit 标签。
+    key_schedule: 128-bit 密钥载入初始状态词 x1, x2 并经全 12 轮置换充分混淆，无需额外密钥调度。
+    round_constants: Ascon-Mac IV 0x80808c0000000080（Ascon-Prf 0x80808c0000000000）与 12 轮常量 0xf0..0x4b。
+    linear_layer: 5×64-bit 比特切片 5-bit S 盒与 5 路 64-bit 线性循环移位扩散层。
+variants:
+- name: Ascon-Mac
+  block_bits: 256
+  key_bits: 128
+  rounds: 12
+  notes: 固定 128-bit 标签密钥海绵 MAC
+- name: Ascon-Prf
+  block_bits: 256
+  key_bits: 128
+  rounds: 12
+  notes: 可变长输出密钥海绵 PRF
+components:
+- kind: mac_mode
+  name: Keyed Ascon-p[12] 256-bit Rate Sponge MAC
+  source: ePrint 2021/1574 / CT-RSA 2024
+  spec:
+    rate_bytes: 32
+    iv_hex: 80808c0000000080
+test_vectors:
+- variant: Ascon-Mac
+  key_hex: 000102030405060708090a0b0c0d0e0f
+  plaintext_hex: ''
+  ciphertext_hex: eb1af688825d66bf2d53e135f9323315
+  source: Verified Ascon-Mac empty-message KAT (shared verified Ascon-p[12] core)
+  verified: true
+- variant: Ascon-Mac
+  key_hex: 000102030405060708090a0b0c0d0e0f
+  plaintext_hex: '0001020304050607'
+  ciphertext_hex: e38a60a450275707bc69ddade9c2fb92
+  source: Verified Ascon-Mac 8-byte message KAT
+  verified: true

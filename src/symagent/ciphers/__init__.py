@@ -197,6 +197,21 @@ from .xoodyak_aead import XoodyakAeadCipher
 from .roadrunner import RoadRunneRCipher
 from .lilliput import LilliputCipher
 from .rescue_xlix import RescueXlixCipher
+from .scrypt import ScryptCipher
+from .argon2 import Argon2Cipher
+from .xaes_256_gcm import Xaes256GcmCipher
+from .xchacha20_poly1305 import XChaCha20Poly1305Cipher
+from .aegis_256 import Aegis256Cipher
+from .xsalsa20 import XSalsa20Cipher
+from .salsa20_8 import Salsa20_8Cipher
+from .siphash_4_8 import SipHash48Cipher
+from .snow_v_gcm import SnowVGcmCipher
+from .ascon_mac import AsconMacCipher
+from .hkdf_sm3 import HkdfSm3Cipher
+from .sm4_gmac import Sm4GmacCipher
+from .deoxys_i import DeoxysICipher
+from .shake128 import Shake128Cipher
+from .hmac_md5 import HmacMd5Cipher
 
 IMPLEMENTATIONS = {
     "piccolo": PiccoloCipher,
@@ -522,6 +537,36 @@ def create_cipher(slug: str, key_hex: str, variant: Optional[str] = None,
         return LilliputCipher(key, variant=variant or "Lilliput-64/80")
     if slug == "rescue-xlix":
         return RescueXlixCipher(key, nonce, variant=variant or "Rescue-XLIX-Goldilocks-7", counter=counter)
+    if slug == "scrypt":
+        return ScryptCipher(key, nonce, variant=variant or "scrypt-N16-r1-p1", counter=counter)
+    if slug == "argon2":
+        return Argon2Cipher(key, nonce, variant=variant or "Argon2id-RFC9106", counter=counter)
+    if slug == "xaes-256-gcm":
+        return Xaes256GcmCipher(key, nonce, variant=variant or "XAES-256-GCM", counter=counter)
+    if slug == "xchacha20-poly1305":
+        return XChaCha20Poly1305Cipher(key, nonce, variant=variant or "XChaCha20-Poly1305", counter=counter)
+    if slug == "aegis-256":
+        return Aegis256Cipher(key, nonce, variant=variant or "AEGIS-256-128", counter=counter)
+    if slug == "xsalsa20":
+        return XSalsa20Cipher(key, nonce, variant=variant or "XSalsa20", counter=counter)
+    if slug == "salsa20-8":
+        return Salsa20_8Cipher(key, nonce, variant=variant or "Salsa20/8", counter=counter)
+    if slug == "siphash-4-8":
+        return SipHash48Cipher(key, nonce, variant=variant or "SipHash-4-8", counter=counter)
+    if slug == "snow-v-gcm":
+        return SnowVGcmCipher(key, nonce, variant=variant or "SNOW-V-GCM", counter=counter)
+    if slug == "ascon-mac":
+        return AsconMacCipher(key, nonce, variant=variant or "Ascon-Mac", counter=counter)
+    if slug == "hkdf-sm3":
+        return HkdfSm3Cipher(key, nonce, variant=variant or "HKDF-SM3", counter=counter)
+    if slug == "sm4-gmac":
+        return Sm4GmacCipher(key, nonce, variant=variant or "SM4-GMAC", counter=counter)
+    if slug == "deoxys-i":
+        return DeoxysICipher(key, nonce, variant=variant or "Deoxys-I-128-128", counter=counter)
+    if slug == "shake128":
+        return Shake128Cipher(key, variant=variant or "SHAKE128-256")
+    if slug == "hmac-md5":
+        return HmacMd5Cipher(key, variant=variant or "HMAC-MD5")
     if slug == "mantis":
         return MantisCipher(key, nonce or bytes(8), variant=variant)
     if slug == "katan":
@@ -644,4 +689,8 @@ def supported() -> list[str]:
                      "kuznyechik-mgm", "hydra",
                      "zuc-256", "magma-mgm", "aes-ocb1", "aes-cbc-mac",
                      "blake2bp", "blake2sp", "xoodyak-aead", "roadrunner",
-                     "lilliput", "rescue-xlix"})
+                     "lilliput", "rescue-xlix",
+                     "scrypt", "argon2", "xaes-256-gcm", "xchacha20-poly1305",
+                     "aegis-256", "xsalsa20", "salsa20-8", "siphash-4-8",
+                     "snow-v-gcm", "ascon-mac", "hkdf-sm3", "sm4-gmac",
+                     "deoxys-i", "shake128", "hmac-md5"})

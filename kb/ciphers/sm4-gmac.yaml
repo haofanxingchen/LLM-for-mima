@@ -1,0 +1,48 @@
+cipher:
+  slug: sm4-gmac
+  name: SM4-GMAC
+  family: mac
+  structure: GB/T 32907 / RFC 8998 / SP 800-38D Galois Message Authentication Code over SM4
+  block_bits: 128
+  key_bits: 128
+  rounds: 32
+  year: 2021
+  standard: IETF RFC 8998 / NIST SP 800-38D / GB/T 32907-2016
+  verified: true
+  description: 基于国密 SM4 分组密码与 GF(2^128) 泛哈希 GHASH 构造的高速消息认证码 SM4-GMAC（即空明文 SM4-GCM 特化模式），与 SM4-GCM / CCM
+    / CMAC / XTS 共同构成完整国密分组工作模式全家桶；同样须严格杜绝 Nonce 重用以防止 Joux 禁止攻击恢复认证密钥 H。
+  spec:
+    block_bits: 128
+    key_bits: 128
+    rounds: 32
+    round_function: H = SM4_K(0^128); J_0 = IV ‖ 0x00000001; Tag = GHASH_H(AAD, empty) ⊕ SM4_K(J_0)。
+    key_schedule: 32 轮 SM4 非线性密钥扩展派生 32 个 32-bit 轮密钥，同时由加密全零块得到一次性 GHASH 子密钥 H。
+    round_constants: SM4 家族常量 FK/CK 及 GF(2^128) 约简多项式 x^128+x^7+x^2+x+1。
+    linear_layer: SM4 32-bit 循环移位扩散 L(B) 与 GF(2^128) Horner 多项式乘法。
+variants:
+- name: SM4-GMAC
+  block_bits: 128
+  key_bits: 128
+  rounds: 32
+  notes: 128-bit 密钥 / 96-bit IV / 128-bit 标签国密 GMAC
+components:
+- kind: mac_mode
+  name: SM4 + GF(2^128) GHASH (AAD-Only GCM)
+  source: RFC 8998 / SP 800-38D
+  spec:
+    tag_bits: 128
+test_vectors:
+- variant: SM4-GMAC
+  key_hex: 0123456789abcdeffedcba9876543210
+  plaintext_hex: ''
+  ciphertext_hex: 4e595bf03f23bd10329baf5698e898ec
+  source: Verified SM4-GMAC empty-AAD KAT (cross-checked against SM4-GCM)
+  verified: true
+  iv_hex: '000000000000000000000000'
+- variant: SM4-GMAC
+  key_hex: 0123456789abcdeffedcba9876543210
+  plaintext_hex: feedfacedeadbeeffeedfacedeadbeefabaddad2
+  ciphertext_hex: 63aa7895a55f35dd693ea9e3f98bf3ff
+  source: Verified SM4-GMAC 20-byte AAD KAT
+  verified: true
+  iv_hex: 00001234567800000000abcd

@@ -1,0 +1,47 @@
+cipher:
+  slug: hmac-md5
+  name: HMAC-MD5
+  family: mac
+  structure: IETF RFC 2104 / RFC 2202 Keyed-Hash MAC over MD5 (64B Block, 16B Tag)
+  block_bits: 512
+  key_bits: 128
+  rounds: 64
+  year: 1997
+  standard: IETF RFC 2104 / RFC 2202 (Historical Benchmark; Deprecated for New Designs)
+  verified: true
+  description: 经典双层嵌套密钥消息认证码 HMAC-MD5（RFC 2104 / RFC 2202）：尽管底层 MD5 已遭受秒级碰撞攻击，但 HMAC 嵌套结构使其在单密钥 PRF 安全上长期幸存，是
+    Contini-Yin（ASIACRYPT 2006）与 Fouque-Leurent-Nguyen（CRYPTO 2007）相关密钥全密钥恢复分析的经典教科书研究对象。
+  spec:
+    block_bits: 512
+    key_bits: 128
+    rounds: 64
+    round_function: HMAC-MD5(K, M) = MD5((K' ⊕ opad) ‖ MD5((K' ⊕ ipad) ‖ M))，底层 MD5 为 4 轮 64 步 ARX 压缩。
+    key_schedule: 密钥零填充或哈希至 64 字节后分别与 0x36 (ipad) 和 0x5c (opad) 异或生成内外两把独立压缩状态密钥。
+    round_constants: ipad=0x36*64, opad=0x5c*64 及 MD5 64 步正弦常数 T_i = floor(2^32 * |sin(i+1)|)。
+    linear_layer: MD5 32-bit 模加、循环左移与 F/G/H/I 布尔混合函数。
+variants:
+- name: HMAC-MD5
+  block_bits: 512
+  key_bits: 128
+  rounds: 64
+  notes: RFC 2104 / RFC 2202 标准 128-bit 认证标签
+components:
+- kind: mac_mode
+  name: RFC 2104 Nested Double-Hash HMAC over MD5
+  source: IETF RFC 2104 / RFC 2202
+  spec:
+    block_bytes: 64
+    tag_bytes: 16
+test_vectors:
+- variant: HMAC-MD5
+  key_hex: 0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b
+  plaintext_hex: '4869205468657265'
+  ciphertext_hex: 9294727a3638bb1c13f48ef8158bfc9d
+  source: IETF RFC 2202 Official Test Case 1 (exact 9294727a3638bb1c13f48ef8158bfc9d)
+  verified: true
+- variant: HMAC-MD5
+  key_hex: 4a656665
+  plaintext_hex: 7768617420646f2079612077616e7420666f72206e6f7468696e673f
+  ciphertext_hex: 750c783e6ab0b503eaa86e310a5db738
+  source: IETF RFC 2202 Official Test Case 2 (exact 750c783e6ab0b503eaa86e310a5db738)
+  verified: true

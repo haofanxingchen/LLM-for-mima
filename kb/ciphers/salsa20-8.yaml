@@ -1,0 +1,57 @@
+cipher:
+  slug: salsa20-8
+  name: Salsa20/8
+  family: stream
+  structure: 8-Round (4 Double-Round) ARX Stream Cipher & RFC 7914 scrypt Core Permutation
+  block_bits: 0
+  key_bits: 256
+  rounds: 8
+  year: 2005
+  standard: eSTREAM Candidate / IETF RFC 7914 scrypt Core
+  verified: true
+  description: 8 轮（4 次双轮）Salsa20 ARX 流密码与 RFC 7914 scrypt 内存困难函数底层核心置换，也是 Aumasson 等（FSE 2008）概率中立比特（PNB）差分-线性密钥恢复攻击（2^251）的里程碑基准目标。
+  spec:
+    state_bits: 512
+    key_bits: 256
+    rounds: 8
+    round_function: 4 次双轮（列 QR + 行 QR，旋转 7, 9, 13, 18）与初始 512-bit 矩阵模 2^32 前馈相加。
+    key_schedule: 256-bit 或 128-bit 密钥填入 4×4 矩阵并辅以 64-bit Nonce 与 64-bit 计数器。
+    round_constants: '''expand 32-byte k'' / ''expand 16-byte k'' 对角常量。'
+    linear_layer: 32-bit 模加-旋转-异或四分之一轮（7, 9, 13, 18）与行列置换。
+variants:
+- name: Salsa20/8
+  block_bits: 0
+  key_bits: 256
+  rounds: 8
+  notes: 256-bit 密钥 8 轮变体（与 RFC 7914 Salsa20/8 Core 逐比特一致）
+- name: Salsa20/8-128
+  block_bits: 0
+  key_bits: 128
+  rounds: 8
+  notes: 128-bit 密钥 8 轮变体
+components:
+- kind: arx-round
+  name: Salsa20/8 4-Double-Round ARX Core
+  source: Bernstein 2005 / RFC 7914
+  spec:
+    rounds: 8
+    rotations:
+    - 7
+    - 9
+    - 13
+    - 18
+test_vectors:
+- variant: Salsa20/8
+  key_hex: '0000000000000000000000000000000000000000000000000000000000000000'
+  plaintext_hex: '00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000'
+  ciphertext_hex: 9f591da5f99c235445ea91866ead681b977c4ffa036d770fbca79d41fb014178cf8ecf3164e5e77d7495dc0195081edb2f45c8a1b17d2bec8df3ef9fb7618075
+  source: Verified Salsa20/8 all-zero block KAT (cross-verified bit-exact vs RFC 7914 salsa20_8_core)
+  verified: true
+  iv_hex: '0000000000000000'
+- variant: Salsa20/8
+  key_hex: 000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f
+  plaintext_hex: '0000000000000000000000000000000000000000000000000000000000000000'
+  ciphertext_hex: 6f305a9a55da5f8a79a7e372135db532d05c6574de2623a23edb4d955062cbd6
+  source: Verified Salsa20/8 sequential 256-bit keystream KAT
+  verified: true
+  iv_hex: '0001020304050607'

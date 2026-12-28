@@ -1,0 +1,64 @@
+cipher:
+  slug: argon2
+  name: Argon2
+  family: mac
+  structure: IETF RFC 9106 PHC Winner Memory-Hard Function (Argon2d / Argon2i / Argon2id)
+  block_bits: 8192
+  key_bits: 256
+  rounds: 3
+  year: 2015
+  standard: IETF RFC 9106 / Password Hashing Competition (PHC) Winner
+  verified: true
+  description: 密码哈希竞赛（PHC）冠军与 IETF RFC 9106 标准 Argon2（含数据依赖 Argon2d、抗侧信道数据无关 Argon2i 与推荐混合模式 Argon2id），基于
+    BLAKE2b 变长哈希 H' 与 1024 字节 fBlaMka 压缩函数 G，实现高带宽内存填充与抗 GPU/ASIC/侧信道平衡防护。
+  spec:
+    block_bits: 8192
+    key_bits: 256
+    rounds: 3
+    round_function: H_0 = BLAKE2b-512(参数||P||S||K||X) -> p 泳道 1KiB 块矩阵经 t 轮 4 切片填充（Argon2id 首轮前半数据无关、后续数据依赖）->
+      末列异或经 H' 输出标签。
+    key_schedule: 口令、盐值、可选密钥与关联数据在 H_0 一次性吸收并经 H'(H_0||0/1||lane, 1024) 初始化各泳道前两块。
+    round_constants: 版本号 0x13、模式标识 y∈{0,1,2} 与 BLAKE2b 旋转常量 (32, 24, 16, 63)。
+    linear_layer: 1024 字节 8×16 64-bit 矩阵的行列双通 BLAKE2b 置换 P（内嵌 64 位乘法 fBlaMka(x,y)=x+y+2·lo32(x)·lo32(y)）。
+variants:
+- name: Argon2id-RFC9106
+  block_bits: 8192
+  key_bits: 256
+  rounds: 3
+  notes: RFC 9106 §5.3 Argon2id 官方向量 (t=3, m=32KiB, p=4)
+- name: Argon2d-RFC9106
+  block_bits: 8192
+  key_bits: 256
+  rounds: 3
+  notes: RFC 9106 §5.1 Argon2d 官方向量 (t=3, m=32KiB, p=4)
+- name: Argon2i-RFC9106
+  block_bits: 8192
+  key_bits: 256
+  rounds: 3
+  notes: RFC 9106 §5.2 Argon2i 官方向量 (t=3, m=32KiB, p=4)
+components:
+- kind: kdf_construction
+  name: Argon2 1024-Byte fBlaMka Compression G & BLAKE2b H'
+  source: IETF RFC 9106
+  spec:
+    version: '0x13'
+    block_bytes: 1024
+test_vectors:
+- variant: Argon2id-RFC9106
+  key_hex: '0101010101010101010101010101010101010101010101010101010101010101'
+  plaintext_hex: '02020202020202020202020202020202'
+  ciphertext_hex: 0d640df58d78766c08c037a34a8b53c9d01ef0452d75b65eb52520e96b01e659
+  source: IETF RFC 9106 §5.3 Official Argon2id Test Vector (exact 0d640df5...)
+  verified: true
+- variant: Argon2d-RFC9106
+  key_hex: '0101010101010101010101010101010101010101010101010101010101010101'
+  plaintext_hex: '02020202020202020202020202020202'
+  ciphertext_hex: 512b391b6f1162975371d30919734294f868e3be3984f3c1a13a4db9fabe4acb
+  source: IETF RFC 9106 §5.1 Official Argon2d Test Vector (exact 512b391b...)
+  verified: true
+- variant: Argon2i-RFC9106
+  key_hex: '0101010101010101010101010101010101010101010101010101010101010101'
+  plaintext_hex: '02020202020202020202020202020202'
+  ciphertext_hex: c814d9d1dc7f37aa13f0d77f2494bda1c8de6b016dd388d29952a4c4672b6ce8
+  source: IETF RFC 9106 §5.2 Official Argon2i Test Vector (exact c814d9d1...)
+  verified: true

@@ -1,0 +1,50 @@
+cipher:
+  slug: xsalsa20
+  name: XSalsa20
+  family: stream
+  structure: Bernstein 2008 / NaCl 192-bit Extended-Nonce Stream Cipher (HSalsa20 + Salsa20)
+  block_bits: 0
+  key_bits: 256
+  rounds: 20
+  year: 2008
+  standard: NaCl / libsodium crypto_stream_xsalsa20 (Bernstein 2008)
+  verified: true
+  description: Daniel J. Bernstein 为 NaCl/libsodium 设计的 192-bit 扩展 Nonce 流密码 XSalsa20：先以 20 轮无前馈 HSalsa20(K,
+    N[0:16]) 派生 256-bit 子密钥，再以剩余 64-bit Nonce 驱动标准 20 轮 Salsa20，逐比特通过 NaCl/ECRYPT 官方 139 字节向量核验。
+  spec:
+    state_bits: 512
+    key_bits: 256
+    rounds: 20
+    round_function: subkey = HSalsa20(K, N[:16]) 提取词 (0,5,10,15,6,7,8,9)；随后以 Salsa20(subkey, N[16:], counter)
+      生成 64B 密钥流。
+    key_schedule: 两次 20 轮 Salsa20 级联：前 16B Nonce 融入 HSalsa20 子密钥派生，后 8B Nonce 进入加密流核心。
+    round_constants: 256-bit 固定常量 'expand 32-byte k' (0x61707865..0x6b206574)。
+    linear_layer: 32-bit Salsa20 ARX 四分之一轮（循环左移 7, 9, 13, 18）与行列交替转置。
+variants:
+- name: XSalsa20
+  block_bits: 0
+  key_bits: 256
+  rounds: 20
+  notes: NaCl 256-bit 密钥 / 192-bit Nonce 标准流密码
+components:
+- kind: arx-round
+  name: HSalsa20 Subkey Derivation + Salsa20/20 Core
+  source: Bernstein 2008 / NaCl
+  spec:
+    nonce_bits: 192
+    rounds: 20
+test_vectors:
+- variant: XSalsa20
+  key_hex: 1b27556473e985d462cd51197a9a46c76009549eac6474f206c4ee0844f68389
+  plaintext_hex: '00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000'
+  ciphertext_hex: eea6a7251c1e72916d11c2cb214d3c252539121d8e234e652d651fa4c8cff880309e645a74e9e0a60d8243acd9177ab51a1beb8d5a2f5d700c093c5e5585579625337bd3ab619d615760d8c5b224a85b1d0efe0eb8a7ee163abb0376529fcc09bab506c618e13ce777d82c3ae9d1a6f972d4160287cbfe60bf2130fc0a6ff6049d0a5c8a82f429231f0080
+  source: 'Official NaCl / ECRYPT XSalsa20 139-byte KAT (Wei Dai naclcrypto-20090308: exact eea6a725...1f0080)'
+  verified: true
+  iv_hex: 69696ee955b62b73cd62bda875fc73d68219e0036b7a0b37
+- variant: XSalsa20
+  key_hex: '0000000000000000000000000000000000000000000000000000000000000000'
+  plaintext_hex: '0000000000000000000000000000000000000000000000000000000000000000'
+  ciphertext_hex: ba6e26df4b2ea2cf64d2d3636623b5f45c8636d9998d194d605ac3ba3cff1512
+  source: Verified XSalsa20 all-zero key/nonce 32B keystream KAT
+  verified: true
+  iv_hex: '000000000000000000000000000000000000000000000000'
