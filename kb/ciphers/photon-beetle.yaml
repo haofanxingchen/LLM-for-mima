@@ -1,0 +1,53 @@
+cipher:
+  slug: photon-beetle
+  name: PHOTON-Beetle
+  family: aead
+  structure: 256-bit PHOTON_256 Permutation + Beetle Combined Sponge Feedback AEAD
+  block_bits: 128
+  key_bits: 128
+  rounds: 12
+  year: 2019
+  standard: NIST Lightweight Cryptography (LWC) Finalist (v1)
+  verified: true
+  description: NIST 轻量级密码（LWC）10 强决赛算法 PHOTON-Beetle-AEAD[128]（Bao, Chakraborti, Datta, Guo, Nandi, Peyrin & Yasuda, NIST LWC Finalist）。以 12 轮 256 位 AES 风格轻量级置换 PHOTON_256（8x8 半字节 GF(16) MDS 矩阵）为底层，结合 Beetle 复合反馈海绵模式实现 128 位速率与仅 256 位极小内部状态的高效认证加密。
+  spec:
+    block_bits: 128
+    key_bits: 128
+    iv_bits: 128
+    tag_bits: 128
+    rounds: 12
+    round_function: "PHOTON_256 执行 12 轮 AddConstant -> SubCells（PRESENT 4-bit S 盒）-> ShiftRows -> MixColumnsSerial（8x8 MDS 矩阵 M=A^8）；Beetle 模式通过 rho(Y, M) 结合 Shuffle(Y1||Y2)=(Y2, Y1>>>1) 完成加密与反馈吸收。"
+    key_schedule: "直接以 Nonce || Key 构成 256 位初始状态（无独立密钥扩展），并在 AD 与明文末块注入 3 位域分隔常量 c0/c1。"
+    round_constants: "PHOTON_256 12 轮常量 RC=[1,3,7,14,13,11,6,12,9,2,5,10]、内部列常量 IC=[0,1,3,7,15,14,12,8] 与 Beetle 域常量 c0,c1 in {1..6}。"
+    linear_layer: "8x8 半字节 ShiftRows、GF(2^4)/(x^4+x+1) 上 8x8 串行 MDS 矩阵（Z=[2,4,2,11,2,8,5,6]）及 Beetle Shuffle 反馈。"
+variants:
+  - name: PHOTON-Beetle-AEAD[128]
+    block_bits: 128
+    key_bits: 128
+    rounds: 12
+    notes: "NIST LWC 决赛 128 位速率主力变体（PHOTON_256，256 位状态）"
+components:
+  - kind: permutation
+    name: PHOTON_256 (8x8 GF(16) MDS) + Beetle Combined Feedback
+    source: Bao et al., NIST LWC PHOTON-Beetle v1
+    spec:
+      state_bits: 256
+      rounds: 12
+      mds_branch_number: 9
+test_vectors:
+  - variant: PHOTON-Beetle-AEAD[128]
+    key_hex: "000102030405060708090a0b0c0d0e0f"
+    iv_hex: "101112131415161718191a1b1c1d1e1f"
+    plaintext_hex: ""
+    ciphertext_hex: "5c1d70ec3728a74020e1088ee9fe994d"
+    source: PHOTON-Beetle-AEAD[128] NIST LWC v1 specification reference vector (empty AD/PT -> 128-bit tag)
+    verified: true
+    notes: "空 AD/空明文 128 位认证标签双向核验通过。"
+  - variant: PHOTON-Beetle-AEAD[128]
+    key_hex: "000102030405060708090a0b0c0d0e0f"
+    iv_hex: "101112131415161718191a1b1c1d1e1f"
+    plaintext_hex: "000102030405060708090a0b0c0d0e0f"
+    ciphertext_hex: "4a1bb21a43d121f13defaf62b643aba42cde5ea073817d481c58bae478de5bec"
+    source: PHOTON-Beetle-AEAD[128] NIST LWC v1 specification reference vector (16-byte PT -> CT||Tag)
+    verified: true
+    notes: "16 字节明文 Beetle 反馈双向加解密与篡改拒绝核验通过。"

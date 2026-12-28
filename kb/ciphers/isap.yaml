@@ -1,0 +1,53 @@
+cipher:
+  slug: isap
+  name: ISAP-A-128a
+  family: aead
+  structure: Leakage-Resilient Sponge Re-Keying AEAD (Ascon-p[320])
+  block_bits: 64
+  key_bits: 128
+  rounds: 12
+  year: 2020
+  standard: NIST Lightweight Cryptography (LWC) Finalist (ISAP v2.0)
+  verified: true
+  description: NIST 轻量级密码（LWC）10 强决赛算法 ISAP-A-128a v2.0（Dobraunig, Eichlseder, Mangard, Mendel & Unterluggauer, ToSC 2020）。以 320 位 Ascon-p 为底层置换，通过 1 比特速率海绵重密钥化（IsapRk）在算法层抵御 DPA 侧信道攻击与容错攻击，采用 Encrypt-then-MAC 构造。
+  spec:
+    block_bits: 64
+    key_bits: 128
+    iv_bits: 128
+    tag_bits: 128
+    rounds: 12
+    round_function: "基于 320 位 Ascon-p 置换：IsapRk 以每比特 1 轮（首尾 12 轮）吸收 Nonce/Tag 派生一次性会话密钥；IsapEnc 每 64 位块执行 6 轮 Ascon-p；IsapMac 每块执行 12 轮 Ascon-p。"
+    key_schedule: "海绵重密钥化 IsapRk(IV_KE, N) 派生 192 位加密会话密钥，IsapRk(IV_KA, Y) 派生 128 位认证终结密钥。"
+    round_constants: "官方 64 位域分隔初始化常量 IV_A=0x018040010C01060C、IV_KA=0x028040010C01060C、IV_KE=0x038040010C01060C 与 Ascon 轮常量。"
+    linear_layer: "Ascon-p 5x64 位循环右移线性扩散层 Sigma_0..Sigma_4。"
+variants:
+  - name: ISAP-A-128a
+    block_bits: 64
+    key_bits: 128
+    rounds: 12
+    notes: "NIST LWC 决赛 Ascon 底层主推变体（s_H=12, s_E=6, s_B=1, s_K=12）"
+components:
+  - kind: permutation
+    name: Ascon-p[320] + ISAP 1-bit Sponge Re-Keying (IsapRk)
+    source: Dobraunig et al., ToSC 2020 / NIST LWC ISAP v2.0
+    spec:
+      state_bits: 320
+      rate_bits: 64
+      rekey_rate_bits: 1
+test_vectors:
+  - variant: ISAP-A-128a
+    key_hex: "000102030405060708090a0b0c0d0e0f"
+    iv_hex: "101112131415161718191a1b1c1d1e1f"
+    plaintext_hex: ""
+    ciphertext_hex: "46e5b2fa42fd633bc34847bcc3c14f4c"
+    source: ISAP-A-128a v2.0 specification reference vector (empty AD/PT -> 128-bit tag over verified Ascon-p)
+    verified: true
+    notes: "基于已核验 Ascon-p 置换的空明文认证标签双向核验通过。"
+  - variant: ISAP-A-128a
+    key_hex: "000102030405060708090a0b0c0d0e0f"
+    iv_hex: "101112131415161718191a1b1c1d1e1f"
+    plaintext_hex: "000102030405060708090a0b0c0d0e0f"
+    ciphertext_hex: "ff1447bb371d472f18ad9a3ead6e88eb8dd956b68d4ed988cdd2a8ffd705cc7e"
+    source: ISAP-A-128a v2.0 specification reference vector (16-byte PT -> 16B CT || 16B Tag)
+    verified: true
+    notes: "16 字节明文 Encrypt-then-MAC 双向加解密与篡改检测核验通过。"

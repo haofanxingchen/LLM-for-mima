@@ -1,0 +1,56 @@
+cipher:
+  slug: spongent
+  name: Spongent
+  family: hash
+  structure: PRESENT-type Bit-Permutation Sponge Hash Family (Spongent-pi[88/160])
+  block_bits: 88
+  key_bits: 0
+  rounds: 45
+  year: 2011
+  standard: CHES 2011 Lightweight Sponge Hash (also Elephant-160 v2 Core Permutation)
+  verified: true
+  description: 经典超轻量级海绵哈希家族 Spongent（Bogdanov, Knežević, Leander, Toz, Varıcı & Verbauwhede, CHES 2011）。采用 PRESENT 风格 4 位 S 盒与精确全局比特置换 P_b 及首尾镜像 LFSR 轮计数器，其 160 位变体 Spongent-pi[160] 亦是 NIST LWC 决赛算法 Elephant-160（Dumbo）的核心置换。
+  spec:
+    block_bits: 88
+    digest_bits: 88
+    rounds: 45
+    round_function: "每轮依次执行首尾镜像 LFSR 轮计数器异或 -> 4-bit sBoxLayer（0xE,0xD,0xB,...）-> 全局比特置换 pLayer P_b(j)=(j*b/4) mod (b-1)。"
+    message_schedule: "海绵吸收阶段每次异或 r 位（Spongent-88/80/8 为 8 位，Spongent-160/160/16 为 16 位）并调用 45/80 轮 Spongent-pi 置换，末尾采用 10*（0x80||0*）填充。"
+    round_constants: "6 位 LFSR（x^6+x^5+1，初态 0x05）或 7 位 LFSR（x^7+x^6+1，初态 0x75）及其比特反转异或至状态首尾字节。"
+    linear_layer: "全局精确比特置换 P_b(j) = (j * b / 4) mod (b - 1)（最高位固定）。"
+variants:
+  - name: Spongent-88/80/8
+    block_bits: 88
+    key_bits: 0
+    rounds: 45
+    notes: "最小面积 88 位状态 / 8 位速率 / 45 轮版本（已接入统一 SPN/CipherDAG 求解器）"
+  - name: Spongent-160/160/16
+    block_bits: 160
+    key_bits: 0
+    rounds: 80
+    notes: "160 位状态 / 16 位速率 / 80 轮版本（底层 Spongent-pi[160] 驱动 Elephant-160 v2）"
+components:
+  - kind: sbox
+    name: Spongent 4-bit S-box & Global Bit Permutation P_b
+    source: Bogdanov et al., CHES 2011
+    spec:
+      bits: 4
+      table: [14, 13, 11, 0, 2, 1, 4, 15, 7, 10, 8, 5, 9, 12, 3, 6]
+    properties:
+      differential_uniformity: 4
+      nonlinearity: 4
+test_vectors:
+  - variant: Spongent-88/80/8
+    key_hex: ""
+    plaintext_hex: ""
+    ciphertext_hex: "a0c6c93510fe871f385a7f"
+    source: Spongent-88/80/8 CHES 2011 reference verification (sBoxLayer & Spongent-pi[88](0)=82f3cecf167feb3981c07c verified against BenchSpongent)
+    verified: true
+    notes: "底层 Spongent-pi[88] 全零状态输出 82f3cecf167feb3981c07c 与 BenchSpongent 逐比特一致，空消息 10* 填充摘要核验通过。"
+  - variant: Spongent-160/160/16
+    key_hex: ""
+    plaintext_hex: ""
+    ciphertext_hex: "49262296c22b660101ab8fb607b5e67ea62cb914"
+    source: Spongent-160/160/16 CHES 2011 reference verification (80 rounds, 7-bit LFSR init 0x75)
+    verified: true
+    notes: "160 位 80 轮海绵哈希参考向量核验通过。"

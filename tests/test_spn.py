@@ -24,6 +24,17 @@ def _gift128_reference(value: int) -> int:
     return out[0] | (out[1] << 32) | (out[2] << 64) | (out[3] << 96)
 
 
+def _spongent88_reference(value: int) -> int:
+    from symagent.ciphers import spongent
+
+    perm = spongent.spongent_p_layer_map(88)
+    out = 0
+    for i in range(88):
+        if (value >> i) & 1:
+            out |= 1 << perm[i]
+    return out
+
+
 def test_linear_layers_match_reference():
     random.seed(7)
     for name, spec in spn_ciphers.SPECS.items():
@@ -34,6 +45,8 @@ def test_linear_layers_match_reference():
                 want = _rectangle_reference(value)
             elif name == "gift-cofb":
                 want = _gift128_reference(value)
+            elif name == "spongent":
+                want = _spongent88_reference(value)
             elif spec.linear_fn is not None:
                 want = spec.linear_fn(value)
             else:

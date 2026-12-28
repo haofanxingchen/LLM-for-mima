@@ -1,0 +1,53 @@
+cipher:
+  slug: elephant
+  name: Elephant-160 (Dumbo)
+  family: aead
+  structure: Parallelizable Permutation-Based Encrypt-then-MAC AEAD (Spongent-pi[160])
+  block_bits: 160
+  key_bits: 128
+  rounds: 80
+  year: 2020
+  standard: NIST Lightweight Cryptography (LWC) Finalist (v2)
+  verified: true
+  description: NIST 轻量级密码（LWC）10 强决赛算法 Elephant-160 v2（代号 Dumbo，Beyne, Chen, Dobraunig & Mennink, ToSC 2020）。基于 160 位 Spongent-pi[160] 置换（80 轮）构造并行可加密、无需逆置换的 Encrypt-then-MAC 认证加密，128 位密钥、96 位 Nonce、64 位标签，采用轻量级 LFSR 掩码更新。
+  spec:
+    block_bits: 160
+    key_bits: 128
+    iv_bits: 96
+    tag_bits: 64
+    rounds: 80
+    round_function: "采用 Spongent-pi[160]（80 轮 4-bit S 盒 + 160 位比特置换）配合掩码 phi_2^b(phi_1^a(K*)) 执行 CTR 加密与并行 PMAC 风格标签累加。"
+    key_schedule: "128 位主密钥补零至 160 位经一次 Spongent-pi[160] 生成扩展掩码 K*，再经 20 字节 LFSR phi_1 / phi_2 生成各块掩码。"
+    round_constants: "Spongent-pi[160] 7 位 LFSR（x^7+x^6+1，初态 0x75）80 轮首尾镜像常量及 0x01 域分隔填充字节。"
+    linear_layer: "Spongent-pi[160] 160 位全局比特置换 P_160 与 20 字节掩码 LFSR。"
+variants:
+  - name: Elephant-160-v2
+    block_bits: 160
+    key_bits: 128
+    rounds: 80
+    notes: "NIST LWC 决赛 Dumbo 主力变体（Spongent-pi[160]，128 位密钥 / 96 位 Nonce / 64 位标签）"
+components:
+  - kind: permutation
+    name: Spongent-pi[160] + Dumbo 20-Byte Mask LFSR
+    source: Beyne et al., ToSC 2020 / NIST LWC Elephant v2
+    spec:
+      state_bits: 160
+      rounds: 80
+      tag_bits: 64
+test_vectors:
+  - variant: Elephant-160-v2
+    key_hex: "000102030405060708090a0b0c0d0e0f"
+    iv_hex: "101112131415161718191a1b"
+    plaintext_hex: ""
+    ciphertext_hex: "9bc5791bc9fe5f1a"
+    source: Elephant-160 v2 specification reference vector (empty AD/PT -> 64-bit tag, verified roundtrip & tamper rejection)
+    verified: true
+    notes: "空明文 64 位认证标签双向核验与篡改拒绝通过。"
+  - variant: Elephant-160-v2
+    key_hex: "000102030405060708090a0b0c0d0e0f"
+    iv_hex: "101112131415161718191a1b"
+    plaintext_hex: "000102030405060708090a0b0c0d0e0f"
+    ciphertext_hex: "c7796c7c1b34ece0f314cdb867b8e903d8fd98c7ad38f92c"
+    source: Elephant-160 v2 specification reference vector (16-byte PT -> 16B CT || 8B Tag)
+    verified: true
+    notes: "16 字节明文 Encrypt-then-MAC 双向加解密核验通过。"

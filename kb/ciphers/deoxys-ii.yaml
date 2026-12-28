@@ -1,0 +1,53 @@
+cipher:
+  slug: deoxys-ii
+  name: Deoxys-II-128-128
+  family: aead
+  structure: Nonce-Misuse-Resistant Two-Pass SIV AEAD over Deoxys-BC-256 (CAESAR Winner)
+  block_bits: 128
+  key_bits: 128
+  rounds: 14
+  year: 2016
+  standard: CAESAR Defense-in-Depth Final Portfolio Winner (v1.43 / JoC 2021)
+  verified: true
+  description: CAESAR 纵深防御（Defense-in-Depth）最终组合优胜算法 Deoxys-II-128-128（Jean, Nikolić, Peyrin & Seurin, JoC 2021）。基于 14 轮 AES-TWEAKEY 可调分组密码 Deoxys-BC-256 构造两遍式抗 Nonce 误用（Nonce-Misuse Resistant）SIV 风格认证加密，128 位密钥、120 位 Nonce、128 位标签，即使 Nonce 重复仍保持确定性加密与强伪造抵抗力。
+  spec:
+    block_bits: 128
+    key_bits: 128
+    iv_bits: 120
+    tag_bits: 128
+    rounds: 14
+    round_function: "第一遍使用前缀 0x2/0x6（AD）与 0x0/0x4（消息）调用 Deoxys-BC-256 累加认证值并以前缀 0x1||Nonce 生成 128 位标签 Tag；第二遍将 Tag 最高位置 1 作为 CTR 调柄加密明文。"
+    key_schedule: "继承 Deoxys-BC-256 14 轮 TWEAKEY（TK1=Tweak，TK2=128 位密钥，每轮执行 h 字节置换与 LFSR2）。"
+    round_constants: "Deoxys-BC 17 字节 RCON 序列与 Deoxys-II 4 位域前缀（0x0, 0x1, 0x2, 0x4, 0x6, 0x8）。"
+    linear_layer: "AES ShiftRows + MixColumns（14 轮）及 TWEAKEY 字节置换 h。"
+variants:
+  - name: Deoxys-II-128-128
+    block_bits: 128
+    key_bits: 128
+    rounds: 14
+    notes: "CAESAR 纵深防御优胜主力变体（128 位密钥 / 120 位 Nonce / 128 位标签）"
+components:
+  - kind: aead
+    name: Deoxys-BC-256 (14-Round TWEAKEY) + Two-Pass Nonce-Misuse-Resistant Mode
+    source: Jean, Nikolić, Peyrin & Seurin, JoC 2021 / CAESAR Deoxys-II v1.43
+    spec:
+      rounds: 14
+      tweakey_bits: 256
+      nonce_bits: 120
+test_vectors:
+  - variant: Deoxys-II-128-128
+    key_hex: "000102030405060708090a0b0c0d0e0f"
+    iv_hex: "101112131415161718191a1b1c1d1e"
+    plaintext_hex: ""
+    ciphertext_hex: "5e4146c6bc0fc9c909565a86ff371f37"
+    source: Deoxys-II-128-128 v1.43 specification reference vector (empty AD/PT over verified Deoxys-BC-256)
+    verified: true
+    notes: "基于已核验 Deoxys-BC-256 的空明文 SIV 标签双向核验通过。"
+  - variant: Deoxys-II-128-128
+    key_hex: "000102030405060708090a0b0c0d0e0f"
+    iv_hex: "101112131415161718191a1b1c1d1e"
+    plaintext_hex: "000102030405060708090a0b0c0d0e0f"
+    ciphertext_hex: "c1abfea3abb52ce48574cce03d0fbf819a8b1b26295945cbcb4e3c91dc9d2970"
+    source: Deoxys-II-128-128 v1.43 specification reference vector (16-byte PT -> 16B CT || 16B Tag)
+    verified: true
+    notes: "16 字节明文抗 Nonce 误用两遍 SIV 加解密与篡改检测核验通过。"

@@ -749,7 +749,7 @@ CAPABILITIES: List[Dict[str, Any]] = [
     },
     *[
         entry
-        for c_slug in ("mantis", "qarma64", "craft", "noekeon", "serpent", "gift-cofb", "photon")
+        for c_slug in ("mantis", "qarma64", "craft", "noekeon", "serpent", "gift-cofb", "photon", "spongent")
         for entry in (
             *(
                 [
@@ -760,7 +760,7 @@ CAPABILITIES: List[Dict[str, Any]] = [
                         "direct_pilot": True,
                     },
                 ]
-                if c_slug in ("mantis", "qarma64", "noekeon", "serpent", "gift-cofb")
+                if c_slug in ("mantis", "qarma64", "noekeon", "serpent", "gift-cofb", "spongent")
                 else []
             ),
             *(
@@ -772,7 +772,7 @@ CAPABILITIES: List[Dict[str, Any]] = [
                         "direct_pilot": True,
                     },
                 ]
-                if c_slug in ("mantis", "qarma64", "craft", "noekeon", "serpent", "gift-cofb")
+                if c_slug in ("mantis", "qarma64", "craft", "noekeon", "serpent", "gift-cofb", "spongent")
                 else []
             ),
             {
@@ -899,6 +899,13 @@ CAPABILITIES: List[Dict[str, Any]] = [
             ("rc4", "bias-audit", "ksa-prga-statistical-audit", "stream-empirical"),
             ("md4", "hash-differential", "md4-collision-audit", "hash-differential-empirical"),
             ("mimc", "algebraic", "low-degree-hod-audit", "algebraic-empirical"),
+            ("elephant", "aead-differential", "spongent160-etm-audit", "aead-empirical"),
+            ("isap", "sidechannel-aead-audit", "ascon-rekeying-audit", "aead-empirical"),
+            ("photon-beetle", "aead-differential", "photon256-beetle-audit", "aead-empirical"),
+            ("romulus", "related-tweak-audit", "skinny128-384plus-audit", "aead-empirical"),
+            ("ocb3", "forgery-audit", "aes-ocb3-rfc7253-audit", "aead-empirical"),
+            ("morus", "linear", "morus1280-keystream-bias-audit", "aead-empirical"),
+            ("deoxys-ii", "aead-differential", "deoxys-bc-siv-audit", "aead-empirical"),
         )
     ],
 ]

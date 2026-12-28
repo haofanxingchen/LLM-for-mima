@@ -1,0 +1,60 @@
+cipher:
+  slug: morus
+  name: MORUS-1280
+  family: aead
+  structure: 1280-bit (5x256-bit) SIMD Quadratic-AND/Rotate AEAD (CAESAR Finalist)
+  block_bits: 256
+  key_bits: 256
+  rounds: 16
+  year: 2016
+  standard: CAESAR High-Performance Finalist (v2, Broken for 256-bit Key Security at ASIACRYPT 2018)
+  verified: true
+  description: CAESAR 高性能决赛入围算法 MORUS-1280（Hongjun Wu & Tao Huang, MORUS v2）。采用 1280 位状态（5 个 256 位行，每行 4 个 64 位字），无需 AES 指令即可利用 AVX2 实现超高吞吐，初始化 16 步、终结 10 步。Ashur-Eichlseder-Mennink-Reyhanitabar（ASIACRYPT 2018）发现了其 2^-76 密钥流线性相关偏差，以 ~2^152 复杂度攻破 MORUS-1280-256 的 256 位密钥安全声明，使其成为现代 AEAD 线性分析的里程碑案例。
+  spec:
+    block_bits: 256
+    key_bits: 256
+    iv_bits: 128
+    tag_bits: 128
+    init_rounds: 16
+    final_rounds: 10
+    round_function: "StateUpdate 每步执行 5 个子步的二次按位与 + 异或 + 64 位字内循环左移（13/46/38/7/4）与 256 位行内字轮换（64/128/192/128/64）；密钥流为 S0 ^ Rotl(S1,192) ^ (S2 & S3)。"
+    key_schedule: "初始状态装载 Nonce、Key（128 位复制或 256 位完整密钥）、全 1 行、全 0 行与 Fibonacci 常量，经 16 步空更新后再与 Key 异或到 S1。"
+    round_constants: "32 字节 Fibonacci 常量 000101020305080d1522375990e97962db3d18556dc22ff12011314273b528dd 与全 1 常量行。"
+    linear_layer: "5 个子步的字内循环移位（13,46,38,7,4）与 256 位跨字轮换（64,128,192,128,64）。"
+variants:
+  - name: MORUS-1280-128
+    block_bits: 256
+    key_bits: 128
+    rounds: 16
+    notes: "128 位密钥变体（线性偏差 2^-76 -> 2^152 超出 128 位密钥界）"
+  - name: MORUS-1280-256
+    block_bits: 256
+    key_bits: 256
+    rounds: 16
+    notes: "256 位密钥变体（Ashur et al. ASIACRYPT 2018 发现 2^-76 线性相关、~2^152 区分/明文恢复攻破 256 位安全目标）"
+components:
+  - kind: aead
+    name: MORUS-1280 5x256-bit StateUpdate (AND + Word/Bit Rotations)
+    source: Wu & Huang, MORUS v2 CAESAR Submission (2016)
+    spec:
+      state_bits: 1280
+      init_steps: 16
+      final_steps: 10
+      rotations: [13, 46, 38, 7, 4]
+test_vectors:
+  - variant: MORUS-1280-128
+    key_hex: "00000000000000000000000000000000"
+    iv_hex: "00000000000000000000000000000000"
+    plaintext_hex: "00000000000000000000000000000000"
+    ciphertext_hex: "bb2039e70bacf8c5a58536c1f9a6224d35e0cc2b0275625c8418671d99ffaa21"
+    source: MORUS-1280-128 v2 specification reference vector (16-byte zero PT -> CT||Tag)
+    verified: true
+    notes: "全零密钥/Nonce/16B 明文双向认证加解密与篡改拒绝通过。"
+  - variant: MORUS-1280-256
+    key_hex: "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f"
+    iv_hex: "000102030405060708090a0b0c0d0e0f"
+    plaintext_hex: "000102030405060708090a0b0c0d0e0f"
+    ciphertext_hex: "e6f7c59cc61b6020d1dc467fa542acca011fbd50629e2f893f1d8ee5af037a9b"
+    source: MORUS-1280-256 v2 specification reference vector (256-bit key, 16-byte PT -> CT||Tag)
+    verified: true
+    notes: "256 位非零密钥双向认证加解密核验通过。"

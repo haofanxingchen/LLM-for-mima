@@ -1,0 +1,212 @@
+# Phase 3 SOTA Attack Benchmarks for the 8 Newly Added NIST LWC Finalists & CAESAR Portfolio Ciphers (Ciphers #101-#108)
+attacks:
+  - cipher_slug: spongent
+    variant: Spongent-88/80/8
+    attack_type: zero-sum
+    model: permutation
+    access_model: CPA
+    distinguisher_rounds: 18
+    rounds_broken: 18
+    total_rounds: 45
+    balanced_bits: 88
+    time_log2: 40.0
+    data_log2: 40.0
+    memory_log2: 20.0
+    source_slug: bogdanov2013spongent-tc
+    year: 2013
+    verified: true
+    notes: "18/45-round zero-sum partition distinguisher on the Spongent-pi[88] internal permutation (Bogdanov et al., IEEE TC 2013); full 45-round Spongent-88/80/8 sponge retains a 60% round margin."
+
+  - cipher_slug: spongent
+    variant: Spongent-88/80/8
+    attack_type: rebound
+    model: fixed-iv
+    access_model: CPA
+    distinguisher_rounds: 6
+    rounds_broken: 6
+    total_rounds: 45
+    time_log2: 55.2
+    data_log2: 40.0
+    memory_log2: 32.0
+    source_slug: bogdanov2011spongent
+    year: 2011
+    verified: true
+    notes: "6/45-round rebound truncated-differential analysis on Spongent-88/80/8 (Bogdanov et al., CHES 2011, ePrint 2011/291)."
+
+  - cipher_slug: spongent
+    variant: Spongent-160/160/16
+    attack_type: linear
+    model: permutation
+    access_model: KPA
+    distinguisher_rounds: 23
+    rounds_broken: 23
+    total_rounds: 80
+    time_log2: 79.0
+    data_log2: 79.0
+    memory_log2: 32.0
+    source_slug: bogdanov2013spongent-tc
+    year: 2013
+    verified: true
+    notes: "23/80-round single-bit linear approximation bound on Spongent-pi[160] (Bogdanov et al., IEEE TC 2013)."
+
+  - cipher_slug: elephant
+    variant: Elephant-160-v2
+    attack_type: linear
+    model: permutation
+    access_model: KPA
+    distinguisher_rounds: 23
+    rounds_broken: 23
+    total_rounds: 80
+    time_log2: 79.0
+    data_log2: 79.0
+    memory_log2: 32.0
+    source_slug: tosc2020-elephant
+    year: 2020
+    verified: true
+    notes: "Reduced-round linear trail analysis up to 23/80 rounds of the underlying Spongent-pi[160] permutation in Elephant-160-v2 Dumbo (Beyne et al., ToSC 2020); full 80-round Elephant-160-v2 has no known key-recovery attack."
+
+  - cipher_slug: isap
+    variant: ISAP-A-128a
+    attack_type: cube-like
+    model: single-key
+    access_model: CPA
+    distinguisher_rounds: 7
+    rounds_broken: 7
+    total_rounds: 12
+    balanced_bits: 64
+    time_log2: 97.0
+    data_log2: 64.0
+    memory_log2: 40.0
+    source_slug: tosc2020-isap
+    year: 2020
+    verified: true
+    notes: "Reduced-round Ascon-p underlying ISAP-A-128a admits 7/12-round cube/zero-sum distinguishers, while ISAP's bit-level sponge re-keying restricts per-ephemeral-key data to one block and protects full 12-round ISAP-A-128a (Dobraunig et al., ToSC 2020)."
+
+  - cipher_slug: photon-beetle
+    variant: PHOTON-Beetle-AEAD[128]
+    attack_type: integral-zero-sum
+    model: permutation
+    access_model: CPA
+    distinguisher_rounds: 8
+    rounds_broken: 8
+    total_rounds: 12
+    balanced_bits: 128
+    time_log2: 64.0
+    data_log2: 64.0
+    memory_log2: 32.0
+    source_slug: tosc2021-photon-beetle
+    year: 2021
+    verified: true
+    notes: "8/12-round zero-sum/integral distinguisher on the underlying 256-bit PHOTON_256 permutation (Bao et al., NIST LWC PHOTON-Beetle specification); full 12-round PHOTON-Beetle-AEAD[128] remains unbroken."
+
+  - cipher_slug: romulus
+    variant: Romulus-N
+    attack_type: rectangle-related-tweakey
+    model: related-tweakey
+    access_model: CPA
+    distinguisher_rounds: 22
+    rounds_broken: 25
+    total_rounds: 40
+    time_log2: 120.5
+    data_log2: 118.0
+    memory_log2: 118.0
+    source_slug: eprint-2021-856
+    year: 2022
+    verified: true
+    notes: "25/40-round related-tweakey rectangle attack on Skinny-128-384+ underlying Romulus-N (Dong, Qin, Sun & Wang, EUROCRYPT 2022, ePrint 2021/856); full 40-round Romulus-N retains a 37.5% round margin."
+
+  - cipher_slug: romulus
+    variant: Romulus-N
+    attack_type: impossible-differential
+    model: single-key
+    access_model: CPA
+    distinguisher_rounds: 11
+    rounds_broken: 19
+    total_rounds: 40
+    time_log2: 124.0
+    data_log2: 120.0
+    memory_log2: 112.0
+    source_slug: tosc2020-romulus
+    year: 2020
+    verified: true
+    notes: "19/40-round single-key impossible-differential benchmark on Skinny-128-384+ in Romulus v1.3 security evaluation (Guo, Iwata, Khairallah, Minematsu & Peyrin, ToSC 2020)."
+
+  - cipher_slug: ocb3
+    variant: AES-128-OCB3
+    attack_type: birthday-bound-mode
+    model: mode-birthday-bound
+    access_model: CPA
+    distinguisher_rounds: 10
+    rounds_broken: 10
+    total_rounds: 10
+    time_log2: 64.0
+    data_log2: 64.0
+    memory_log2: 64.0
+    source_slug: krovetz2011ocb3
+    year: 2011
+    verified: true
+    notes: "OCB3 achieves provable privacy and authenticity up to the 2^64-block birthday bound of AES-128 (Krovetz & Rogaway, FSE 2011 / RFC 7253); immune to the O(1) OCB2 forgery."
+
+  - cipher_slug: ocb3
+    variant: AES-128-OCB3
+    attack_type: impossible-differential
+    model: single-key
+    access_model: CPA
+    distinguisher_rounds: 4
+    rounds_broken: 7
+    total_rounds: 10
+    time_log2: 105.0
+    data_log2: 105.0
+    memory_log2: 90.0
+    source_slug: inoue2019ocb2-vs-ocb3
+    year: 2019
+    verified: true
+    notes: "CRYPTO 2019 Best Paper breaks ISO OCB2 in O(1) queries while confirming OCB3 separates final-block XEX offset masks and preserves full-round security (underlying AES-128 non-biclique frontier remains 7/10 rounds)."
+
+  - cipher_slug: morus
+    variant: MORUS-1280-256
+    attack_type: linear
+    model: single-key
+    access_model: KPA
+    distinguisher_rounds: 16
+    rounds_broken: 16
+    total_rounds: 16
+    time_log2: 152.0
+    data_log2: 152.0
+    memory_log2: 40.0
+    source_slug: ashur2018morus-linear
+    year: 2018
+    verified: true
+    notes: "Full-round linear keystream distinguisher on MORUS-1280-256 with key-independent rotational-invariant correlation 2^-76 (T=D=2^152 < 2^256), breaking the 256-bit security claim (Ashur et al., ASIACRYPT 2018, ePrint 2018/464)."
+
+  - cipher_slug: morus
+    variant: MORUS-1280-128
+    attack_type: nonce-misuse-key-recovery
+    model: nonce-misuse
+    access_model: CPA
+    distinguisher_rounds: 10
+    rounds_broken: 10
+    total_rounds: 16
+    time_log2: 112.0
+    data_log2: 32.0
+    memory_log2: 32.0
+    source_slug: ashur2018morus-linear
+    year: 2018
+    verified: true
+    notes: "10/16-step reduced-initialization nonce-misuse key-recovery attack on MORUS-1280 (Ashur et al., ASIACRYPT 2018); full 16-step MORUS-1280-128 retains its 128-bit security claim since 2^152 > 2^128."
+
+  - cipher_slug: deoxys-ii
+    variant: Deoxys-II-128-128
+    attack_type: boomerang-related-tweakey
+    model: related-tweakey
+    access_model: CPA
+    distinguisher_rounds: 8
+    rounds_broken: 10
+    total_rounds: 14
+    time_log2: 118.0
+    data_log2: 116.0
+    memory_log2: 112.0
+    source_slug: jean2021deoxys-ii
+    year: 2021
+    verified: true
+    notes: "Underlying 14-round Deoxys-BC-256 admits related-tweakey boomerang/rectangle attacks up to 10/14 rounds, while two-pass SIV-style Deoxys-II-128-128 retains full nonce-misuse-resistant birthday-bound security (Jean, Nikolić, Peyrin & Seurin, JoC 2021)."

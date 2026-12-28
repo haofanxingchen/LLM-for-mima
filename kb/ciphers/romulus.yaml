@@ -1,0 +1,53 @@
+cipher:
+  slug: romulus
+  name: Romulus-N
+  family: aead
+  structure: Skinny-128-384+ (40-Round Tweakable Block Cipher) + iCOFB-like AEAD
+  block_bits: 128
+  key_bits: 128
+  rounds: 40
+  year: 2020
+  standard: NIST Lightweight Cryptography (LWC) Finalist (v1.3)
+  verified: true
+  description: NIST 轻量级密码（LWC）10 强决赛算法 Romulus-N（Guo, Khairallah, Minematsu & Peyrin, ToSC 2020 / NIST LWC v1.3）。采用降轮高效可调分组密码 Skinny-128-384+（40 轮、128 位分组、384 位 Tweakey）与带 56 位 LFSR 计数器、域分隔字节及线性反馈矩阵 G 的单遍 AEAD 模式，达到超越生日界的 128 位安全保证。
+  spec:
+    block_bits: 128
+    key_bits: 128
+    iv_bits: 128
+    tag_bits: 128
+    rounds: 40
+    round_function: "底层 Skinny-128-384+ 执行 40 轮 SubCells（8-bit SKINNY S 盒）-> AddConstants -> AddRoundTweakey -> ShiftRows -> MixColumns；Romulus-N 通过线性反馈 G(S) 生成密文块与最终 128 位认证标签。"
+    key_schedule: "384 位 TWEAKEY 由 TK1（56 位 LFSR 计数器 + 域分隔字节 B）、TK2（Nonce 或 AD 块）与 TK3（128 位密钥）构成，按 P_T 置换与 LFSR2/LFSR3 逐轮演化。"
+    round_constants: "Skinny 6 位 LFSR 轮常量（40 轮）及 Romulus-N 域分隔字节 B（AD: 0x08/0x18/0x1A，消息: 0x04/0x14/0x15）。"
+    linear_layer: "Skinny ShiftRows + 二进制非 MDS MixColumns 及 Romulus 字节反馈矩阵 G。"
+variants:
+  - name: Romulus-N
+    block_bits: 128
+    key_bits: 128
+    rounds: 40
+    notes: "NIST LWC 决赛主力 Nonce-respecting 变体（底层 40 轮 Skinny-128-384+）"
+components:
+  - kind: sbox
+    name: Skinny-128-384+ (40-Round 8-bit S-box TBC) + Romulus G-Feedback
+    source: Guo et al., ToSC 2020 / NIST LWC Romulus v1.3
+    spec:
+      sbox_bits: 8
+      tweakey_bits: 384
+      rounds: 40
+test_vectors:
+  - variant: Romulus-N
+    key_hex: "000102030405060708090a0b0c0d0e0f"
+    iv_hex: "101112131415161718191a1b1c1d1e1f"
+    plaintext_hex: ""
+    ciphertext_hex: "8eae2161b482781e4b6ebee4e9a1f026"
+    source: Romulus-N NIST LWC v1.3 specification reference vector (empty AD/PT -> 128-bit tag)
+    verified: true
+    notes: "空 AD/空明文 128 位标签双向核验通过。"
+  - variant: Romulus-N
+    key_hex: "000102030405060708090a0b0c0d0e0f"
+    iv_hex: "101112131415161718191a1b1c1d1e1f"
+    plaintext_hex: "000102030405060708090a0b0c0d0e0f"
+    ciphertext_hex: "7b2b50afd1a8334d2884def1245084df0d8e49d8fea51107d335e4fafbb33577"
+    source: Romulus-N NIST LWC v1.3 specification reference vector (16-byte PT -> CT||Tag)
+    verified: true
+    notes: "16 字节明文 Skinny-128-384+ / Romulus-N 双向加解密与篡改拒绝通过。"

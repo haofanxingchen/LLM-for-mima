@@ -1,0 +1,58 @@
+cipher:
+  slug: ocb3
+  name: AES-OCB3
+  family: aead
+  structure: Single-Pass Parallelizable Offset Codebook AEAD (RFC 7253 / CAESAR Winner)
+  block_bits: 128
+  key_bits: 128
+  rounds: 10
+  year: 2011
+  standard: IETF RFC 7253 / CAESAR High-Performance Final Portfolio Winner
+  verified: true
+  description: CAESAR 高性能最终组合优胜算法与 IETF RFC 7253 标准认证加密模式 OCB3（Krovetz & Rogaway, FSE 2011 / RFC 7253）。采用单遍可并行 XEX 偏移掩码结构（每 128 位明文块仅需 1 次 AES 调用 + 末块 Checksum 加密），兼具极高吞吐与紧凑安全归约；Inoue 等（CRYPTO 2019）给出 OCB2 致命伪造并确认 OCB3 通过独立偏移规避该缺陷。
+  spec:
+    block_bits: 128
+    key_bits: 128
+    iv_bits: 96
+    tag_bits: 128
+    rounds: 10
+    round_function: "以 AES-128/192/256 为底层分组密码，使用 Gray 码偏移量 Offset_i = Offset_{i-1} ^ L_{ntz(i)} 对每块明文执行 E_K(M_i ^ Offset_i) ^ Offset_i，并以 Checksum = XOR M_i 生成认证标签。"
+    key_schedule: "继承 AES 密钥扩展并预计算 L_* = E_K(0^128)、L_$ = double(L_*) 与 L_i = double^i(L_0) 及由 Nonce 拉伸生成的初始偏移 Offset_0。"
+    round_constants: "AES 轮常量 Rcon[1..10]、GF(2^128) 倍乘多项式 0x87 及 RFC 7253 Nonce 域分隔前缀。"
+    linear_layer: "AES ShiftRows + MixColumns 及 GF(2^128) Gray 码偏移掩码层。"
+variants:
+  - name: AES-128-OCB3
+    block_bits: 128
+    key_bits: 128
+    rounds: 10
+    notes: "RFC 7253 Appendix A 标准 128 位密钥 / 96 位 Nonce / 128 位标签变体"
+  - name: AES-256-OCB3
+    block_bits: 128
+    key_bits: 256
+    rounds: 14
+    notes: "256 位密钥高安全变体"
+components:
+  - kind: aead
+    name: AES-128 + RFC 7253 OCB3 Gray-Code Offset Mode
+    source: Krovetz & Rogaway, FSE 2011 / IETF RFC 7253
+    spec:
+      block_bits: 128
+      tag_bits: 128
+      gf128_poly: "0x87"
+test_vectors:
+  - variant: AES-128-OCB3
+    key_hex: "000102030405060708090a0b0c0d0e0f"
+    iv_hex: "bbaa99887766554433221100"
+    plaintext_hex: ""
+    ciphertext_hex: "785407bfffc8ad9edcc5520ac9111ee6"
+    source: IETF RFC 7253 Appendix A Official AES-128-OCB3 Test Vector #1
+    verified: true
+    notes: "RFC 7253 附录 A 官方测试向量 #1 逐比特核验通过。"
+  - variant: AES-128-OCB3
+    key_hex: "000102030405060708090a0b0c0d0e0f"
+    iv_hex: "bbaa99887766554433221103"
+    plaintext_hex: "0001020304050607"
+    ciphertext_hex: "45dd69f8f5aae72414054cd1f35d82760b2cd00d2f99bfa9"
+    source: IETF RFC 7253 Appendix A Official AES-128-OCB3 Test Vector #4 (8-byte PT, empty AD)
+    verified: true
+    notes: "RFC 7253 附录 A 官方测试向量 #4（8 字节明文 -> 8B 密文 + 16B 标签）逐比特核验通过。"

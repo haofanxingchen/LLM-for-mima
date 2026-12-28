@@ -9651,5 +9651,218 @@
     },
     "verified": true,
     "elapsed_seconds": 0.003
+  },
+  "bogdanov2011spongent": {
+    "paper_slug": "bogdanov2011spongent",
+    "skill_name": "paper-bogdanov2011spongent",
+    "category": "lightweight-hash/spn",
+    "ciphers": [
+      "spongent"
+    ],
+    "scope_boundary": "SPONGENT-88/80/8 official BenchSpongent pi[88](0^88) vector, S-box DU/NL/BN, and 2-round CP-SAT differential trail bound; full 45-round hash remains secure.",
+    "metrics": {
+      "pi88_zero_hex": "82f3cecf167feb3981c07c",
+      "pi88_zero_matches_official": true,
+      "sbox_du": 4,
+      "sbox_nl": 4.0,
+      "sbox_diff_branch_number": 3,
+      "spongent88_2r_diff_prob_log2": -4.0,
+      "spongent88_2r_active_sboxes": 2,
+      "verified": true
+    },
+    "verified": true,
+    "elapsed_seconds": 0.958
+  },
+  "bogdanov2013spongent-tc": {
+    "paper_slug": "bogdanov2013spongent-tc",
+    "skill_name": "paper-bogdanov2013spongent-tc",
+    "category": "lightweight-hash/linear-zero-sum",
+    "ciphers": [
+      "spongent"
+    ],
+    "scope_boundary": "SPONGENT-88 1r/2r CP-SAT linear trail bounds, 1-round 4-bit cube exact zero-sum check, and Spongent-pi[160] diffusion.",
+    "metrics": {
+      "spongent88_1r_linear_log2": -1.0,
+      "spongent88_2r_linear_log2": -2.0,
+      "1r_4bit_cube_zero_sum_exact": true,
+      "pi160_1bit_avalanche_hamming": 73,
+      "verified": true
+    },
+    "verified": true,
+    "elapsed_seconds": 2.206
+  },
+  "tosc2020-elephant": {
+    "paper_slug": "tosc2020-elephant",
+    "skill_name": "paper-tosc2020-elephant",
+    "category": "aead/nist-lwc",
+    "ciphers": [
+      "elephant",
+      "spongent"
+    ],
+    "scope_boundary": "Elephant-160 v2 Dumbo Encrypt-then-MAC roundtrip, forgery rejection, and 64-step Dumbo LFSR mask uniqueness over Spongent-pi[160].",
+    "metrics": {
+      "roundtrip_ok": true,
+      "tag_len_bytes": 8,
+      "tampered_tag_rejected": true,
+      "distinct_lfsr_masks_64": 64,
+      "verified": true
+    },
+    "verified": true,
+    "elapsed_seconds": 0.097
+  },
+  "tosc2020-isap": {
+    "paper_slug": "tosc2020-isap",
+    "skill_name": "paper-tosc2020-isap",
+    "category": "aead/nist-lwc",
+    "ciphers": [
+      "isap",
+      "ascon"
+    ],
+    "scope_boundary": "ISAP-A-128a v2.0 roundtrip, bit-level sponge re-keying avalanche on 1-bit nonce change, and tag tamper rejection.",
+    "metrics": {
+      "roundtrip_ok": true,
+      "rekey_1bit_nonce_hamming": 72,
+      "tampered_tag_rejected": true,
+      "verified": true
+    },
+    "verified": true,
+    "elapsed_seconds": 0.009
+  },
+  "tosc2021-photon-beetle": {
+    "paper_slug": "tosc2021-photon-beetle",
+    "skill_name": "paper-tosc2021-photon-beetle",
+    "category": "aead/nist-lwc",
+    "ciphers": [
+      "photon-beetle",
+      "photon"
+    ],
+    "scope_boundary": "PHOTON-Beetle-AEAD[128] roundtrip (including empty AD/PT domain constant) and PHOTON_256 8x8 GF(16) MDS branch number 9 verification.",
+    "metrics": {
+      "photon256_mds_1active_branch_number": 9,
+      "roundtrip_ok": true,
+      "empty_ad_pt_ok": true,
+      "tag_hex": "eb5481a98e3b5c25d20185f107c6fc52",
+      "verified": true
+    },
+    "verified": true,
+    "elapsed_seconds": 0.067
+  },
+  "tosc2020-romulus": {
+    "paper_slug": "tosc2020-romulus",
+    "skill_name": "paper-tosc2020-romulus",
+    "category": "aead/nist-lwc",
+    "ciphers": [
+      "romulus",
+      "skinny"
+    ],
+    "scope_boundary": "Romulus-N AEAD roundtrip, 56-bit LFSR block-counter distinctness, rho feedback bijection, and TK3 2-round linear tweakey cancellation over 40-round Skinny-128-384+.",
+    "metrics": {
+      "roundtrip_ok": true,
+      "lfsr56_distinct_100": 100,
+      "rho_bijection_ok": true,
+      "tk3_zero_diff_rounds": [
+        0,
+        1,
+        2,
+        3,
+        5
+      ],
+      "tag_hex": "2d9534c3d82e28d4df431af8e33fd332",
+      "verified": true
+    },
+    "verified": true,
+    "elapsed_seconds": 0.004
+  },
+  "krovetz2011ocb3": {
+    "paper_slug": "krovetz2011ocb3",
+    "skill_name": "paper-krovetz2011ocb3",
+    "category": "aead/caesar",
+    "ciphers": [
+      "ocb3",
+      "aes"
+    ],
+    "scope_boundary": "AES-128-OCB3 exact verification against IETF RFC 7253 Appendix A official KAT vectors #1 and #4.",
+    "metrics": {
+      "rfc7253_vec1_match": true,
+      "rfc7253_vec2_match": true,
+      "rfc7253_vec4_match": true,
+      "roundtrip_ok": true,
+      "verified": true
+    },
+    "verified": true,
+    "elapsed_seconds": 0.011
+  },
+  "inoue2019ocb2-vs-ocb3": {
+    "paper_slug": "inoue2019ocb2-vs-ocb3",
+    "skill_name": "paper-inoue2019ocb2-vs-ocb3",
+    "category": "aead/mode-cryptanalysis",
+    "ciphers": [
+      "ocb3",
+      "aes"
+    ],
+    "scope_boundary": "Live reproduction of Inoue et al. CRYPTO 2019 Best Paper 1-query minimal existential forgery on ISO OCB2 alongside verification that AES-128-OCB3 rejects the identical attack.",
+    "metrics": {
+      "ocb2_minimal_1query_forgery_succeeded": true,
+      "ocb3_rejected_same_forgery": true,
+      "forged_tag_hex": "4d602d223b26ef0d5d5ba5bb768633af",
+      "verified": true
+    },
+    "verified": true,
+    "elapsed_seconds": 0.006
+  },
+  "wu2016morus": {
+    "paper_slug": "wu2016morus",
+    "skill_name": "paper-wu2016morus",
+    "category": "aead/caesar",
+    "ciphers": [
+      "morus"
+    ],
+    "scope_boundary": "MORUS-1280-128 and MORUS-1280-256 roundtrip, key-size separation, and tag forgery rejection.",
+    "metrics": {
+      "morus_1280_128_ok": true,
+      "morus_1280_256_ok": true,
+      "tamper_rejected": true,
+      "tag_256_hex": "db43aa0b220ec32f277412d33a2a9f3a",
+      "verified": true
+    },
+    "verified": true,
+    "elapsed_seconds": 0.003
+  },
+  "ashur2018morus-linear": {
+    "paper_slug": "ashur2018morus-linear",
+    "skill_name": "paper-ashur2018morus-linear",
+    "category": "linear/aead",
+    "ciphers": [
+      "morus"
+    ],
+    "scope_boundary": "Empirical verification of MORUS-1280 quadratic AND-gate linear correlation (+0.5 per active gate) and exact 64-bit word rotational invariance underlying Ashur et al. ASIACRYPT 2018 2^-76 full-round distinguisher.",
+    "metrics": {
+      "single_and_step_empirical_corr": 0.5007,
+      "expected_corr": 0.5,
+      "rotational_invariance_preserved": true,
+      "paper_full_morus1280_corr_log2": -76,
+      "verified": true
+    },
+    "verified": true,
+    "elapsed_seconds": 0.047
+  },
+  "jean2021deoxys-ii": {
+    "paper_slug": "jean2021deoxys-ii",
+    "skill_name": "paper-jean2021deoxys-ii",
+    "category": "aead/caesar",
+    "ciphers": [
+      "deoxys-ii",
+      "deoxys-bc"
+    ],
+    "scope_boundary": "Deoxys-II-128-128 SIV-style two-pass nonce-misuse resistance verification (deterministic repeat encryption + full first-block avalanche when only final plaintext byte changes under repeated nonce).",
+    "metrics": {
+      "roundtrip_ok": true,
+      "deterministic_nonce_reuse_ok": true,
+      "nonce_reuse_first_block_avalanche_hamming": 67,
+      "tamper_rejected": true,
+      "verified": true
+    },
+    "verified": true,
+    "elapsed_seconds": 0.013
   }
 }

@@ -117,7 +117,7 @@ def test_all_100_ciphers_kat_and_attack_rounds_provenance(tmp_path):
 
     md_doc = Path(ROOT) / "docs" / "cipher_attack_rounds.md"
     json_doc = Path(ROOT) / "data" / "cipher_attack_rounds.json"
-    assert md_doc.is_file() and "100 种对称密码算法攻击轮数与论文出处总览" in md_doc.read_text(encoding="utf-8")
+    assert md_doc.is_file() and "种对称密码算法攻击轮数与论文出处总览" in md_doc.read_text(encoding="utf-8")
     assert json_doc.is_file() and json.loads(json_doc.read_text(encoding="utf-8"))["total_ciphers"] >= 100
 
     # Verify Flask Web renders paper titles cleanly on /ciphers, /ciphers/<slug>, /benchmarks

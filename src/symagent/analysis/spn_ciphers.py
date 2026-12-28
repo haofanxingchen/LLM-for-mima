@@ -24,6 +24,7 @@ from ..ciphers import qarma64 as _qarma64
 from ..ciphers import rectangle as _rectangle
 from ..ciphers import serpent as _serpent
 from ..ciphers import skinny as _skinny
+from ..ciphers import spongent as _spongent
 
 
 def _inverse_perm(forward: tuple[int, ...]) -> tuple[int, ...]:
@@ -309,6 +310,14 @@ PHOTON144 = spn.SpnSpec(
     linear_fn=_photon144_linear,
 )
 
+SPONGENT88 = spn.SpnSpec(
+    name="Spongent-pi[88]",
+    block_bits=88,
+    sbox=tuple(_spongent.SBOX),
+    sbox_bits=4,
+    perm=_inverse_perm(_spongent.spongent_p_layer_map(88)),
+)
+
 SPECS = {
     "rectangle": RECTANGLE,
     "skinny": SKINNY64,
@@ -322,6 +331,7 @@ SPECS = {
     "serpent": SERPENT,
     "gift-cofb": GIFT128,
     "photon": PHOTON144,
+    "spongent": SPONGENT88,
 }
 
 DIVISION_SPECS = {
@@ -329,6 +339,7 @@ DIVISION_SPECS = {
     "gift": GIFT,
     "rectangle": RECTANGLE,
     "gift-cofb": GIFT128,
+    "spongent": SPONGENT88,
 }
 
 ALL_SPN_SPECS = {
@@ -346,6 +357,7 @@ ALL_SPN_SPECS = {
     "serpent": SERPENT,
     "gift-cofb": GIFT128,
     "photon": PHOTON144,
+    "spongent": SPONGENT88,
 }
 
 

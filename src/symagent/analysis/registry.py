@@ -101,6 +101,7 @@ def methods() -> List[Dict[str, str]]:
                 ("serpent", "Serpent-S0"),
                 ("gift-cofb", "GIFTb-128 (GIFT-COFB)"),
                 ("photon", "PHOTON-144"),
+                ("spongent", "Spongent-pi[88]"),
             )
             for entry in (
                 {
@@ -175,6 +176,7 @@ def methods() -> List[Dict[str, str]]:
                 ("mantis", "MANTIS"),
                 ("noekeon", "NOEKEON"),
                 ("gift-cofb", "GIFTb-128 (GIFT-COFB)"),
+                ("spongent", "Spongent-pi[88]"),
             )
             for entry in (
                 {
@@ -959,7 +961,7 @@ def run_search(cipher: str, method: str, rounds: int, objective: str = "weight",
     cipher = cipher.lower()
     method = method.lower()
     engine = str(kwargs.pop("engine", "auto")).lower()
-    _spn_diff_direct = ("rectangle", "skinny", "led", "midori", "prince", "mantis", "noekeon", "gift-cofb")
+    _spn_diff_direct = ("rectangle", "skinny", "led", "midori", "prince", "mantis", "noekeon", "gift-cofb", "spongent")
     _spn_diff_opt = ("qarma64", "serpent")
     if (cipher in _spn_diff_direct or (cipher in _spn_diff_opt and engine in ("cpsat", "cp-sat", "ortools"))) and method == "differential":
         if engine not in ("auto", "cpsat", "cp-sat", "ortools"):
@@ -982,7 +984,7 @@ def run_search(cipher: str, method: str, rounds: int, objective: str = "weight",
             output_diff=_mask(kwargs.pop("output_diff", None)),
         )
         return result.as_dict()
-    if cipher in ("rectangle", "skinny", "led", "midori", "prince", "mantis", "qarma64", "craft", "noekeon", "serpent", "gift-cofb") and method == "linear":
+    if cipher in ("rectangle", "skinny", "led", "midori", "prince", "mantis", "qarma64", "craft", "noekeon", "serpent", "gift-cofb", "spongent") and method == "linear":
         if engine not in ("auto", "cpsat", "cp-sat", "ortools"):
             raise NotImplementedError(f"unsupported {cipher} linear engine: {engine}")
         from . import spn_ciphers

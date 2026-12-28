@@ -24,7 +24,9 @@ from .chaskey import ChaskeyMac
 from .clefia import ClefiaCipher
 from .craft import CraftCipher
 from .deoxys_bc import DeoxysBcCipher
+from .deoxys_ii import DeoxysIICipher
 from .des import DesCipher
+from .elephant import Elephant160Cipher
 from .gift import GiftCipher
 from .gift_cofb import GiftCofbCipher
 from .gimli import GimliHash, GimliPermutation
@@ -36,6 +38,7 @@ from .haraka import HarakaHash
 from .hash import HashFunction
 from .hight import HightCipher
 from .idea import IdeaCipher
+from .isap import IsapA128aCipher
 from .jh import JhHash
 from .kangarootwelve import KangarooTwelveHash
 from .kasumi import KasumiCipher
@@ -52,8 +55,11 @@ from .mantis import MantisCipher
 from .md4 import Md4Hash
 from .midori import Midori64Cipher
 from .mimc import MimcCipher
+from .morus import Morus1280Cipher
 from .noekeon import NoekeonCipher
+from .ocb3 import AesOcb3Cipher
 from .photon import PhotonCipher
+from .photon_beetle import PhotonBeetleAeadCipher
 from .piccolo import PiccoloCipher
 from .poly1305 import Poly1305Mac
 from .poseidon2 import Poseidon2Permutation
@@ -69,6 +75,7 @@ from .rescue_prime import RescuePrimePermutation
 from .ripemd128 import Ripemd128Hash
 from .ripemd160 import Ripemd160Hash
 from .rocca_s import RoccaSCipher
+from .romulus import RomulusNCipher
 from .seed import SeedCipher
 from .serpent import SerpentCipher
 from .simeck import SimeckCipher
@@ -80,6 +87,7 @@ from .sm4 import Sm4Cipher
 from .snow_3g import Snow3GCipher
 from .snow_v import SnowVCipher
 from .sparkle import Schwaemm128128Cipher, SparkleHash
+from .spongent import SpongentHash
 from .sparx import SparxCipher
 from .speck import SpeckCipher, speck_from_variant
 from .stream import ChaCha20Cipher, Salsa20Cipher
@@ -200,6 +208,22 @@ def create_cipher(slug: str, key_hex: str, variant: Optional[str] = None,
         return Md4Hash(key, nonce, variant, counter=counter)
     if slug == "mimc":
         return MimcCipher(key, nonce, variant, counter=counter)
+    if slug == "spongent":
+        return SpongentHash(key, nonce, variant, counter=counter)
+    if slug == "elephant":
+        return Elephant160Cipher(key, nonce, variant, counter=counter)
+    if slug == "isap":
+        return IsapA128aCipher(key, nonce, variant, counter=counter)
+    if slug == "photon-beetle":
+        return PhotonBeetleAeadCipher(key, nonce, variant, counter=counter)
+    if slug == "romulus":
+        return RomulusNCipher(key, nonce, variant, counter=counter)
+    if slug == "ocb3":
+        return AesOcb3Cipher(key, nonce, variant, counter=counter)
+    if slug == "morus":
+        return Morus1280Cipher(key, nonce, variant, counter=counter)
+    if slug == "deoxys-ii":
+        return DeoxysIICipher(key, nonce, variant, counter=counter)
     if slug == "mantis":
         return MantisCipher(key, nonce or bytes(8), variant=variant)
     if slug == "katan":
@@ -299,4 +323,6 @@ def supported() -> list[str]:
                      "xchacha20", "kangarootwelve", "turboshake", "tinyjambu", "sparkle", "xoodyak",
                      "snow-v", "rocca-s", "lol", "acorn", "ripemd160", "groestl", "jh", "skein",
                      "whirlpool", "streebog", "lsh", "reinforced-concrete", "haraka",
-                     "aegis", "gift-cofb", "snow-3g", "rc4", "md4", "mimc"})
+                     "aegis", "gift-cofb", "snow-3g", "rc4", "md4", "mimc",
+                     "spongent", "elephant", "isap", "photon-beetle", "romulus",
+                     "ocb3", "morus", "deoxys-ii"})

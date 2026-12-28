@@ -1,0 +1,121 @@
+papers:
+  - slug: bogdanov2011spongent
+    title: "SPONGENT: A Lightweight Hash Function"
+    authors: "Andrey Bogdanov, Miroslav Knežević, Gregor Leander, Deniz Toz, Kerem Varıcı, Ingrid Verbauwhede"
+    year: 2011
+    venue: "CHES 2011 (LNCS 6917, pp. 312-325)"
+    url: "https://eprint.iacr.org/2011/291"
+    category: "1.3"
+    subcategory: "design-lightweight-hash"
+    tags: [spongent, sponge, present-like, lightweight-hash, rebound, bit-permutation]
+    abstract: "Introduces the SPONGENT family of ultra-lightweight sponge hash functions (Spongent-88/128/160/224/256) built on PRESENT-like 4-bit S-box and bit-permutation layers, including 6-round rebound and differential/linear trail bounds."
+
+  - slug: bogdanov2013spongent-tc
+    title: "SPONGENT: The Design Space of Lightweight Cryptographic Hashing"
+    authors: "Andrey Bogdanov, Miroslav Knežević, Gregor Leander, Deniz Toz, Kerem Varıcı, Ingrid Verbauwhede"
+    year: 2013
+    venue: "IEEE Transactions on Computers 62(10), pp. 2041-2053"
+    url: "https://doi.org/10.1109/TC.2012.196"
+    category: "1.3"
+    subcategory: "analysis-lightweight-hash"
+    tags: [spongent, linear-cryptanalysis, zero-sum, rebound, sponge, spn]
+    abstract: "Full journal treatment of the SPONGENT lightweight hash family with comprehensive security analysis covering 18-round zero-sum partitions, 23-round linear distinguishers, and rebound collision bounds across all state sizes."
+
+  - slug: tosc2020-elephant
+    title: "Dumbo, Jumbo, and Delirium: Parallel Authenticated Encryption for the Lightweight Circus"
+    authors: "Tim Beyne, Yu Long Chen, Christoph Dobraunig, Bart Mennink"
+    year: 2020
+    venue: "IACR ToSC 2020(S1), pp. 5-30 / NIST LWC Finalist"
+    url: "https://tosc.iacr.org/index.php/ToSC/article/view/8613"
+    category: "1.3"
+    subcategory: "design-lwc"
+    tags: [elephant, spongent, aead, nist-lwc, encrypt-then-mac, parallel-aead]
+    abstract: "Specifies the NIST LWC finalist Elephant (Dumbo on Spongent-pi[160], Jumbo on Spongent-pi[176], Delirium on Keccak-f[200]), a parallel nonce-based Encrypt-then-MAC scheme using LFSR-masked permutation calls."
+
+  - slug: tosc2020-isap
+    title: "ISAP v2.0"
+    authors: "Christoph Dobraunig, Maria Eichlseder, Stefan Mangard, Florian Mendel, Bart Mennink, Robert Primas, Thomas Unterluggauer"
+    year: 2020
+    venue: "IACR ToSC 2020(S1), pp. 390-416 / NIST LWC Finalist"
+    url: "https://tosc.iacr.org/index.php/ToSC/article/view/8625"
+    category: "1.3"
+    subcategory: "design-lwc"
+    tags: [isap, ascon, aead, nist-lwc, leakage-resilient, side-channel, rekeying]
+    abstract: "Specifies the NIST LWC finalist ISAP v2.0 (ISAP-A-128a / ISAP-K-128a), a leakage-resilient Encrypt-then-MAC sponge AEAD with bit-by-bit sponge re-keying resisting DPA and fault attacks."
+
+  - slug: tosc2021-photon-beetle
+    title: "PHOTON-Beetle Authenticated Encryption and Hash Family"
+    authors: "Zhenzhen Bao, Avik Chakraborti, Nilanjan Datta, Jian Guo, Mridul Nandi, Thomas Peyrin, Kan Yasuda"
+    year: 2021
+    venue: "NIST LWC Finalist Specification / IACR ToSC"
+    url: "https://csrc.nist.gov/CSRC/media/Projects/lightweight-cryptography/documents/finalist-round/updated-spec-doc/photon-beetle-spec-final.pdf"
+    category: "1.3"
+    subcategory: "design-lwc"
+    tags: [photon-beetle, photon, beetle, aead, nist-lwc, sponge, mds]
+    abstract: "Specifies the NIST LWC finalist PHOTON-Beetle-AEAD[128] and Hash combining the high-rate Beetle feedback sponge mode with the 12-round 256-bit PHOTON_256 AES-like GF(16) MDS permutation."
+
+  - slug: tosc2020-romulus
+    title: "Romulus v1.3: Tweakable Block Cipher-Based Lightweight Authenticated Encryption and Hash"
+    authors: "Chun Guo, Tetsu Iwata, Mustafa Khairallah, Kazuhiko Minematsu, Thomas Peyrin"
+    year: 2020
+    venue: "IACR ToSC 2020(S1) / NIST LWC Finalist"
+    url: "https://tosc.iacr.org/index.php/ToSC/article/view/8619"
+    category: "1.3"
+    subcategory: "design-lwc"
+    tags: [romulus, skinny, tweakable-block-cipher, aead, nist-lwc, rem]
+    abstract: "Specifies the NIST LWC finalist Romulus family (Romulus-N, Romulus-M, Romulus-T, Romulus-H) built on the 40-round Skinny-128-384+ tweakable block cipher with single-pass TBC mode security."
+
+  - slug: krovetz2011ocb3
+    title: "The Software Performance of Authenticated-Encryption Modes (OCB3 / RFC 7253)"
+    authors: "Ted Krovetz, Phillip Rogaway"
+    year: 2011
+    venue: "FSE 2011 (LNCS 6733, pp. 306-327) / IETF RFC 7253"
+    url: "https://datatracker.ietf.org/doc/html/rfc7253"
+    category: "1.3"
+    subcategory: "design-aead-mode"
+    tags: [ocb3, aes, aead, caesar-winner, rfc-7253, xex, single-pass]
+    abstract: "Introduces OCB3 (standardized as IETF RFC 7253 and selected in the CAESAR Final Portfolio for High-Performance Applications), a single-pass parallelizable authenticated encryption mode with provable birthday-bound security."
+
+  - slug: inoue2019ocb2-vs-ocb3
+    title: "Cryptanalysis of OCB2: Attacks on Authenticity and Confidentiality"
+    authors: "Akiko Inoue, Tetsu Iwata, Kazuhiko Minematsu, Bertram Poettering"
+    year: 2019
+    venue: "CRYPTO 2019 (LNCS 11692, pp. 3-31, Best Paper)"
+    url: "https://eprint.iacr.org/2018/1040"
+    category: "1.3"
+    subcategory: "mode-cryptanalysis"
+    tags: [ocb3, ocb2, aead, forgery, mode-attack, xex, iso-19772]
+    abstract: "Demonstrates devastating O(1)-query existential forgery and plaintext recovery attacks against ISO-standardized OCB2 due to its XEX final-block checksum coupling, while explaining why OCB3 avoids this structural flaw."
+
+  - slug: wu2016morus
+    title: "The Authenticated Cipher MORUS (v2)"
+    authors: "Hongjun Wu, Tao Huang"
+    year: 2016
+    venue: "CAESAR Finalist Specification (v2)"
+    url: "https://competitions.cr.yp.to/round3/morusv2.pdf"
+    category: "1.3"
+    subcategory: "design-caesar"
+    tags: [morus, aead, caesar-finalist, simd, state-update]
+    abstract: "Specifies MORUS-640 and MORUS-1280 (128-bit and 256-bit keys), a high-throughput SIMD-friendly authenticated encryption design reaching the CAESAR Finalist round."
+
+  - slug: ashur2018morus-linear
+    title: "Cryptanalysis of MORUS"
+    authors: "Tomer Ashur, Maria Eichlseder, Martin M. Lauridsen, Gaëtan Leurent, Brice Minaud, Yann Rotella, Yu Sasaki, Benoît Viguier"
+    year: 2018
+    venue: "ASIACRYPT 2018 (LNCS 11273, pp. 35-64)"
+    url: "https://eprint.iacr.org/2018/464"
+    category: "1.1"
+    subcategory: "linear-cryptanalysis"
+    tags: [morus, linear-cryptanalysis, rotational-invariant, caesar-finalist, full-round-distinguisher]
+    abstract: "Discovers key-independent rotational-invariant linear correlations in full MORUS-1280 (correlation 2^-76, breaking the 256-bit security claim of MORUS-1280-256 in 2^152 data/time) and 10/16-step nonce-misuse key recovery."
+
+  - slug: jean2021deoxys-ii
+    title: "The Deoxys AEAD Family"
+    authors: "Jérémy Jean, Ivica Nikolić, Thomas Peyrin, Yannick Seurin"
+    year: 2021
+    venue: "Journal of Cryptology 34(3), Article 31 / CAESAR Winner"
+    url: "https://doi.org/10.1007/s00145-021-09397-w"
+    category: "1.3"
+    subcategory: "design-caesar"
+    tags: [deoxys-ii, deoxys-bc, tweakey, aead, caesar-winner, nonce-misuse-resistant, siv]
+    abstract: "Journal specification and complete security proofs of the Deoxys AEAD family, including Deoxys-II (CAESAR Defense-in-Depth Winner), a two-pass SIV-like nonce-misuse-resistant scheme built on Deoxys-BC."
