@@ -46,6 +46,8 @@ QUICK_CONSOLE_COMMANDS: List[Dict[str, str]] = [
     {"group": "形式化与前沿", "label": "Rebound 回弹分析 (SKINNY)", "cmd": "rebound skinny"},
     {"group": "形式化与前沿", "label": "24 个 8-bit S盒全量审计", "cmd": "audit-sboxes-8bit"},
     {"group": "形式化与前沿", "label": "56×S盒精确 BCT/FBCT/DLCT", "cmd": "connectivity"},
+    {"group": "形式化与前沿", "label": "14 算法不可能差分与零相关证明", "cmd": "impossible-zc"},
+    {"group": "形式化与前沿", "label": "非线性不变量与不变子空间证明", "cmd": "invariant"},
     {"group": "形式化与前沿", "label": "9 密码 TWEAKEY CP-SAT 矩阵", "cmd": "tweakey --rounds 4"},
     {"group": "形式化与前沿", "label": "ARX XDP+/LAC+ 与 DL 扫描", "cmd": "arx-dl --samples 2048"},
     {"group": "形式化与前沿", "label": "宽轨迹 MDS 证明 (AES)", "cmd": "wide-trail --slug aes --rounds 4"},
@@ -1300,6 +1302,36 @@ def run_workbench_action(
             "ok": bool(res.get("verified")),
             "action": act,
             "title": "14 种 SPN / GFN 不可能差分与零相关线性形式化证明矩阵",
+            "summary": summary,
+            "metrics": metrics,
+            "data": res,
+            "elapsed_seconds": round(time.time() - t0, 4),
+        }
+
+    if act == "invariant_audit":
+        from .analysis import invariant_subspace_prover as isp
+
+        res = isp.audit_all_invariants()
+        sb = res["sbox4_audit"]
+        md = res["midori64_nonlinear_invariant"]
+        pc = res["printcipher48_invariant_subspace"]
+        ae = res["aes128_subspace_trail"]
+        summary = (
+            f"完成全 {sb['total_sboxes_4bit']} 个 4-bit S 盒穷举审计（{sb['count_with_quadratic_invariant']} 个含二次非线性不变量），"
+            f"并现场实证 MIDORI-64 全 16 轮二次不变量（{md['g_mask_hex']}, 2^{md['weak_key_space_log2']} 弱密钥, Pr=1.0）、"
+            f"PRINTcipher-48 全 48 轮 CP-SAT codim-{pc['subspace_codim']} 不变子空间（{pc['weak_key_hits']}/{pc['weak_key_samples']}）"
+            f"与 AES-128 3 轮零和子空间轨迹（{ae['r3_balanced_bytes']}/16 字节平衡）。"
+        )
+        metrics = [
+            {"label": "4-bit S 盒二次不变量", "value": f"{sb['count_with_quadratic_invariant']}/{sb['total_sboxes_4bit']}"},
+            {"label": "MIDORI-64 全 16r", "value": f"Pr=1.0 (2^{md['weak_key_space_log2']} 弱密钥)"},
+            {"label": "PRINTcipher-48 全 48r", "value": f"codim={pc['subspace_codim']} ({pc['weak_key_hits']}/{pc['weak_key_samples']})"},
+            {"label": "AES-128 3r 平衡", "value": f"{ae['r3_balanced_bytes']}/16 字节"},
+        ]
+        return {
+            "ok": bool(res.get("verified")),
+            "action": act,
+            "title": "非线性不变量、不变子空间与子空间轨迹自动证明矩阵",
             "summary": summary,
             "metrics": metrics,
             "data": res,

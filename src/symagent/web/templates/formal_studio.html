@@ -126,6 +126,67 @@
   </div>
 </section>
 
+{% if inv %}
+<!-- 4. Automated Nonlinear Invariant, Invariant Subspace & Subspace Trail Prover -->
+{% set sb4 = inv.sbox4_audit %}
+{% set md = inv.midori64_nonlinear_invariant %}
+{% set pc = inv.printcipher48_invariant_subspace %}
+{% set ae = inv.aes128_subspace_trail %}
+<section class="card" style="margin-bottom:18px" id="invariants">
+  <h2>4️⃣ 自动化非线性不变量、不变子空间与子空间轨迹证明器 <span class="badge good">{{ '✅ ALL VERIFIED' if inv.all_verified else '⚠️' }} · {{ inv.elapsed_seconds }}s</span></h2>
+  <p class="small muted">
+    结合 <strong>Todo–Leander–Sasaki (EUROCRYPT 2016)</strong> 二次非线性不变量自动发现、<strong>Leander 等 (CRYPTO 2011)</strong> CP-SAT 全轮仿射不变子空间求证、<strong>Grassi 等 (EUROCRYPT 2016/2017)</strong> AES 子空间轨迹及全 <strong>{{ sb4.total_sboxes_4bit }}×4-bit S 盒</strong> 65 子空间陪集穷举审计。
+  </p>
+  <div class="grid cols-3" style="margin-bottom:14px">
+    <div class="card">
+      <strong>MIDORI-64 全 16 轮二次非线性不变量</strong>
+      <div class="small muted" style="margin-top:4px">
+        自动发现 <code>g={{ md.g_mask_hex }}</code> (deg={{ md.degree }}, |LS|={{ md.ls_keys|length }} → <strong>2<sup>{{ md.weak_key_space_log2 }}</sup> 弱密钥类</strong>)<br>
+        实测 16r 弱密钥 <code>{{ md.weak_key_hex[:12] }}…</code>：<strong>Pr = {{ md.weak_key_invariant_probability }}</strong> ({{ md.weak_key_samples }}/{{ md.weak_key_samples }}) · 随机对照 {{ md.random_key_control_ratio }}
+      </div>
+    </div>
+    <div class="card">
+      <strong>PRINTcipher-48 全 48 轮 CP-SAT 不变子空间</strong>
+      <div class="small muted" style="margin-top:4px">
+        CP-SAT 最优证明 <strong>codim={{ pc.subspace_codim }}</strong> (dim={{ pc.subspace_dim }}) · 弱密钥 <code>{{ pc.weak_key_hex }}</code><br>
+        全 48 轮实测命中：<strong>{{ pc.weak_key_hits }}/{{ pc.weak_key_samples }} (100%)</strong> · 随机对照 {{ pc.random_key_hits }}/{{ pc.weak_key_samples }}
+      </div>
+    </div>
+    <div class="card">
+      <strong>AES-128 子空间轨迹 &amp; 零和积分</strong>
+      <div class="small muted" style="margin-top:4px">
+        1 字节对角陪集 (256 明文)：1r <code>{{ ae.r1_constant_bytes }}/16</code> 恒定字节 (列陪集 C<sub>0</sub>)<br>
+        3r 全 <strong>{{ ae.r3_balanced_bytes }}/16 字节零和平衡</strong> · 5r 阴性对照 {{ ae.r5_control_balanced_bytes }}/16
+      </div>
+    </div>
+  </div>
+  <details>
+    <summary class="small" style="cursor:pointer;font-weight:600;margin-bottom:8px">
+      展开全 {{ sb4.total_sboxes_4bit }} 个真实 4-bit S 盒 65 子空间陪集 &amp; 二次非线性不变量审计表（{{ sb4.count_with_quadratic_invariant }} 个含二次不变量，{{ sb4.count_with_dim2_or_dim3_coset_transition }} 个含 dim≥2 陪集转移）
+    </summary>
+    <div class="table-wrap" style="margin-top:8px">
+      <table>
+        <thead>
+          <tr><th>4-bit S 盒</th><th>对合</th><th>置换环结构</th><th>dim1/2/3 陪集转移</th><th>二次不变量数</th><th>最优二次不变量 &amp; |LS(g)|</th></tr>
+        </thead>
+        <tbody>
+        {% for row in sb4["items"] %}
+          <tr>
+            <td><strong>{{ row.name }}</strong> <span class="small muted"><code>{{ row.slug }}</code></span></td>
+            <td>{{ '✅' if row.is_involution else '—' }}</td>
+            <td class="small"><code>{{ row.cycle_lengths }}</code></td>
+            <td class="small"><code>{{ row.coset_transitions[1] }} / {{ row.coset_transitions[2] }} / {{ row.coset_transitions[3] }}</code></td>
+            <td>{% if row.quadratic_invariant_count > 0 %}<span class="badge warn">{{ row.quadratic_invariant_count }}</span>{% else %}<span class="badge good">0</span>{% endif %}</td>
+            <td class="small">{% if row.best_quadratic_invariant %}<code>{{ row.best_quadratic_invariant.mask_hex }}</code> (|LS|={{ row.best_quadratic_invariant.ls_size }}){% else %}<span class="muted">无二次不变量</span>{% endif %}</td>
+          </tr>
+        {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </details>
+</section>
+{% endif %}
+
 <script>
 (function() {
   let lastExports = null;

@@ -405,3 +405,12 @@
 | **WARP-128 (32-Nibble Type-2 GFN)** (`warp`) | 32 | **21r** | 2 | `r=9, branch #30` | Banik et al. SAC 2020 (21r Impossible Differential) |
 
 > **复现单条命令示例**：`symagent impossible-zc`
+
+## 实验 11：Wave-7 自动化非线性不变量（MIDORI-64 16r）、CP-SAT 不变子空间（PRINTcipher-48 48r）与 AES-128 子空间轨迹证明
+
+- **全 32×4-bit S 盒 65 子空间陪集 & 二次非线性不变量穷举**：检出 **12/32** 个含二次非线性不变量（含 MIDORI/MANTIS/CRAFT/PRINCE/SKINNY/QARMA），**9/32** 个含 dim≥2 仿射陪集转移。
+- **MIDORI-64 全 16 轮二次非线性不变量（Todo–Leander–Sasaki EUROCRYPT 2016）**：自动发现 `g=0x6696`（deg=2, `|LS(g)|=4` → **$2^{64}$ 弱密钥类**），现场实测全 16 轮弱密钥 `Pr=1.0` (500/500) vs 随机密钥 `0.482`。
+- **PRINTcipher-48 全 48 轮 CP-SAT 不变子空间（Leander et al. CRYPTO 2011）**：CP-SAT 自动证明最优 **codim=30**（18 自由位 / 30 固定位），弱密钥 `205cc4000b4092f000a0` 全 48 轮命中 **500/500 (100%)** vs 随机密钥 **0/500**。
+- **AES-128 子空间轨迹（Grassi–Rechberger–Rønjom EUROCRYPT 2016/2017）**：1 字节对角陪集（256 明文）经 1 轮精确落入列陪集（12/16 恒定字节），3 轮全 **16/16 字节零和平衡** vs 5 轮随机阴性对照 0/16。
+
+> **复现单条命令示例**：`symagent invariant`

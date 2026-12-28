@@ -7627,5 +7627,1410 @@
     },
     "all_verified": true,
     "elapsed_seconds": 9.537
+  },
+  "experiment_11_invariant_and_subspace_prover": {
+    "title": "Wave-7 自动化非线性不变量（MIDORI-64 16r）、CP-SAT 不变子空间（PRINTcipher-48 48r）与 AES-128 子空间轨迹证明",
+    "invariant_audit": {
+      "method": "automated-nonlinear-invariant-and-subspace-trail-prover",
+      "sbox4_audit": {
+        "method": "exhaustive-4bit-sbox-invariant-subspace-and-quadratic-audit",
+        "total_sboxes_4bit": 32,
+        "subspaces_checked_per_sbox": 65,
+        "count_with_quadratic_invariant": 12,
+        "count_with_dim2_or_dim3_coset_transition": 9,
+        "sboxes_with_quadratic_invariant": [
+          "CRAFT Involutive (4-bit)",
+          "KLEIN Involutive (4-bit)",
+          "MANTIS Involutive Sb0 (4-bit)",
+          "MIDORI Sb0 (4-bit)",
+          "NOEKEON Gamma (4-bit)",
+          "PRIDE Involutive (4-bit)",
+          "PRINCE / PRINCEv2 (4-bit)",
+          "QARMA-64 sigma_0 (4-bit)",
+          "QARMAv2 (4-bit)",
+          "Serpent S1 (4-bit)",
+          "SKINNY (4-bit)",
+          "Spook / Clyde-128 4-AND (4-bit)"
+        ],
+        "items": [
+          {
+            "name": "CRAFT Involutive (4-bit)",
+            "is_involution": true,
+            "cycle_lengths": [
+              2,
+              2,
+              2,
+              2,
+              2,
+              2,
+              1,
+              1,
+              1,
+              1
+            ],
+            "num_cycles": 10,
+            "coset_transitions": {
+              "1": 12,
+              "2": 4,
+              "3": 0
+            },
+            "fixed_cosets": {
+              "1": 12,
+              "2": 4,
+              "3": 0
+            },
+            "dim2_dim3_transitions": 4,
+            "linear_invariant_count": 0,
+            "quadratic_invariant_count": 30,
+            "best_quadratic_invariant": {
+              "mask_hex": "0x6c36",
+              "c_sbox": 0,
+              "degree": 2,
+              "weight": 8,
+              "balanced": true,
+              "ls_size": 4,
+              "ls_keys": [
+                "0x0",
+                "0x2",
+                "0xd",
+                "0xf"
+              ]
+            },
+            "sample_fixed_cosets": [
+              {
+                "dim": 2,
+                "coset": [
+                  1,
+                  3,
+                  8,
+                  10
+                ]
+              },
+              {
+                "dim": 2,
+                "coset": [
+                  5,
+                  7,
+                  9,
+                  11
+                ]
+              },
+              {
+                "dim": 2,
+                "coset": [
+                  2,
+                  7,
+                  8,
+                  13
+                ]
+              },
+              {
+                "dim": 2,
+                "coset": [
+                  3,
+                  4,
+                  9,
+                  14
+                ]
+              }
+            ],
+            "slug": "craft"
+          },
+          {
+            "name": "GIFT (4-bit)",
+            "is_involution": false,
+            "cycle_lengths": [
+              9,
+              7
+            ],
+            "num_cycles": 2,
+            "coset_transitions": {
+              "1": 5,
+              "2": 0,
+              "3": 0
+            },
+            "fixed_cosets": {
+              "1": 0,
+              "2": 0,
+              "3": 0
+            },
+            "dim2_dim3_transitions": 0,
+            "linear_invariant_count": 0,
+            "quadratic_invariant_count": 0,
+            "best_quadratic_invariant": null,
+            "sample_fixed_cosets": [],
+            "slug": "gift"
+          },
+          {
+            "name": "Joltik-BC / Piccolo (4-bit)",
+            "is_involution": false,
+            "cycle_lengths": [
+              13,
+              3
+            ],
+            "num_cycles": 2,
+            "coset_transitions": {
+              "1": 4,
+              "2": 0,
+              "3": 0
+            },
+            "fixed_cosets": {
+              "1": 0,
+              "2": 0,
+              "3": 0
+            },
+            "dim2_dim3_transitions": 0,
+            "linear_invariant_count": 0,
+            "quadratic_invariant_count": 0,
+            "best_quadratic_invariant": null,
+            "sample_fixed_cosets": [],
+            "slug": "joltik"
+          },
+          {
+            "name": "KLEIN Involutive (4-bit)",
+            "is_involution": true,
+            "cycle_lengths": [
+              2,
+              2,
+              2,
+              2,
+              2,
+              2,
+              2,
+              2
+            ],
+            "num_cycles": 8,
+            "coset_transitions": {
+              "1": 12,
+              "2": 1,
+              "3": 0
+            },
+            "fixed_cosets": {
+              "1": 8,
+              "2": 1,
+              "3": 0
+            },
+            "dim2_dim3_transitions": 1,
+            "linear_invariant_count": 0,
+            "quadratic_invariant_count": 30,
+            "best_quadratic_invariant": {
+              "mask_hex": "0x069f",
+              "c_sbox": 0,
+              "degree": 2,
+              "weight": 8,
+              "balanced": true,
+              "ls_size": 4,
+              "ls_keys": [
+                "0x0",
+                "0x3",
+                "0xc",
+                "0xf"
+              ]
+            },
+            "sample_fixed_cosets": [
+              {
+                "dim": 2,
+                "coset": [
+                  3,
+                  5,
+                  9,
+                  15
+                ]
+              }
+            ],
+            "slug": "klein"
+          },
+          {
+            "name": "LED (4-bit)",
+            "is_involution": false,
+            "cycle_lengths": [
+              7,
+              4,
+              3,
+              2
+            ],
+            "num_cycles": 4,
+            "coset_transitions": {
+              "1": 6,
+              "2": 0,
+              "3": 0
+            },
+            "fixed_cosets": {
+              "1": 1,
+              "2": 0,
+              "3": 0
+            },
+            "dim2_dim3_transitions": 0,
+            "linear_invariant_count": 0,
+            "quadratic_invariant_count": 0,
+            "best_quadratic_invariant": null,
+            "sample_fixed_cosets": [],
+            "slug": "led"
+          },
+          {
+            "name": "Lilliput EGFN Optimal BCT=6 (4-bit)",
+            "is_involution": false,
+            "cycle_lengths": [
+              16
+            ],
+            "num_cycles": 1,
+            "coset_transitions": {
+              "1": 8,
+              "2": 0,
+              "3": 0
+            },
+            "fixed_cosets": {
+              "1": 0,
+              "2": 0,
+              "3": 0
+            },
+            "dim2_dim3_transitions": 0,
+            "linear_invariant_count": 0,
+            "quadratic_invariant_count": 0,
+            "best_quadratic_invariant": null,
+            "sample_fixed_cosets": [],
+            "slug": "lilliput"
+          },
+          {
+            "name": "MANTIS Involutive Sb0 (4-bit)",
+            "is_involution": true,
+            "cycle_lengths": [
+              2,
+              2,
+              2,
+              2,
+              2,
+              2,
+              1,
+              1,
+              1,
+              1
+            ],
+            "num_cycles": 10,
+            "coset_transitions": {
+              "1": 12,
+              "2": 4,
+              "3": 0
+            },
+            "fixed_cosets": {
+              "1": 12,
+              "2": 4,
+              "3": 0
+            },
+            "dim2_dim3_transitions": 4,
+            "linear_invariant_count": 0,
+            "quadratic_invariant_count": 30,
+            "best_quadratic_invariant": {
+              "mask_hex": "0x6c36",
+              "c_sbox": 0,
+              "degree": 2,
+              "weight": 8,
+              "balanced": true,
+              "ls_size": 4,
+              "ls_keys": [
+                "0x0",
+                "0x2",
+                "0xd",
+                "0xf"
+              ]
+            },
+            "sample_fixed_cosets": [
+              {
+                "dim": 2,
+                "coset": [
+                  1,
+                  3,
+                  8,
+                  10
+                ]
+              },
+              {
+                "dim": 2,
+                "coset": [
+                  5,
+                  7,
+                  9,
+                  11
+                ]
+              },
+              {
+                "dim": 2,
+                "coset": [
+                  2,
+                  7,
+                  8,
+                  13
+                ]
+              },
+              {
+                "dim": 2,
+                "coset": [
+                  3,
+                  4,
+                  9,
+                  14
+                ]
+              }
+            ],
+            "slug": "mantis"
+          },
+          {
+            "name": "MIBS-64/80 Optimal (4-bit)",
+            "is_involution": false,
+            "cycle_lengths": [
+              16
+            ],
+            "num_cycles": 1,
+            "coset_transitions": {
+              "1": 3,
+              "2": 0,
+              "3": 0
+            },
+            "fixed_cosets": {
+              "1": 0,
+              "2": 0,
+              "3": 0
+            },
+            "dim2_dim3_transitions": 0,
+            "linear_invariant_count": 0,
+            "quadratic_invariant_count": 0,
+            "best_quadratic_invariant": null,
+            "sample_fixed_cosets": [],
+            "slug": "mibs"
+          },
+          {
+            "name": "MIDORI Sb0 (4-bit)",
+            "is_involution": true,
+            "cycle_lengths": [
+              2,
+              2,
+              2,
+              2,
+              2,
+              2,
+              1,
+              1,
+              1,
+              1
+            ],
+            "num_cycles": 10,
+            "coset_transitions": {
+              "1": 12,
+              "2": 4,
+              "3": 0
+            },
+            "fixed_cosets": {
+              "1": 12,
+              "2": 4,
+              "3": 0
+            },
+            "dim2_dim3_transitions": 4,
+            "linear_invariant_count": 0,
+            "quadratic_invariant_count": 30,
+            "best_quadratic_invariant": {
+              "mask_hex": "0x6c36",
+              "c_sbox": 0,
+              "degree": 2,
+              "weight": 8,
+              "balanced": true,
+              "ls_size": 4,
+              "ls_keys": [
+                "0x0",
+                "0x2",
+                "0xd",
+                "0xf"
+              ]
+            },
+            "sample_fixed_cosets": [
+              {
+                "dim": 2,
+                "coset": [
+                  1,
+                  3,
+                  8,
+                  10
+                ]
+              },
+              {
+                "dim": 2,
+                "coset": [
+                  5,
+                  7,
+                  9,
+                  11
+                ]
+              },
+              {
+                "dim": 2,
+                "coset": [
+                  2,
+                  7,
+                  8,
+                  13
+                ]
+              },
+              {
+                "dim": 2,
+                "coset": [
+                  3,
+                  4,
+                  9,
+                  14
+                ]
+              }
+            ],
+            "slug": "midori"
+          },
+          {
+            "name": "NOEKEON Gamma (4-bit)",
+            "is_involution": true,
+            "cycle_lengths": [
+              2,
+              2,
+              2,
+              2,
+              2,
+              2,
+              1,
+              1,
+              1,
+              1
+            ],
+            "num_cycles": 10,
+            "coset_transitions": {
+              "1": 12,
+              "2": 4,
+              "3": 0
+            },
+            "fixed_cosets": {
+              "1": 12,
+              "2": 4,
+              "3": 0
+            },
+            "dim2_dim3_transitions": 4,
+            "linear_invariant_count": 0,
+            "quadratic_invariant_count": 30,
+            "best_quadratic_invariant": {
+              "mask_hex": "0x956a",
+              "c_sbox": 0,
+              "degree": 2,
+              "weight": 8,
+              "balanced": true,
+              "ls_size": 4,
+              "ls_keys": [
+                "0x0",
+                "0x1",
+                "0x8",
+                "0x9"
+              ]
+            },
+            "sample_fixed_cosets": [
+              {
+                "dim": 2,
+                "coset": [
+                  4,
+                  5,
+                  8,
+                  9
+                ]
+              },
+              {
+                "dim": 2,
+                "coset": [
+                  2,
+                  3,
+                  12,
+                  13
+                ]
+              },
+              {
+                "dim": 2,
+                "coset": [
+                  4,
+                  6,
+                  13,
+                  15
+                ]
+              },
+              {
+                "dim": 2,
+                "coset": [
+                  1,
+                  2,
+                  9,
+                  10
+                ]
+              }
+            ],
+            "slug": "noekeon"
+          },
+          {
+            "name": "Orthros (4-bit)",
+            "is_involution": false,
+            "cycle_lengths": [
+              10,
+              2,
+              2,
+              1,
+              1
+            ],
+            "num_cycles": 5,
+            "coset_transitions": {
+              "1": 14,
+              "2": 0,
+              "3": 0
+            },
+            "fixed_cosets": {
+              "1": 3,
+              "2": 0,
+              "3": 0
+            },
+            "dim2_dim3_transitions": 0,
+            "linear_invariant_count": 0,
+            "quadratic_invariant_count": 0,
+            "best_quadratic_invariant": null,
+            "sample_fixed_cosets": [],
+            "slug": "orthros"
+          },
+          {
+            "name": "PHOTON (4-bit)",
+            "is_involution": false,
+            "cycle_lengths": [
+              7,
+              4,
+              3,
+              2
+            ],
+            "num_cycles": 4,
+            "coset_transitions": {
+              "1": 6,
+              "2": 0,
+              "3": 0
+            },
+            "fixed_cosets": {
+              "1": 1,
+              "2": 0,
+              "3": 0
+            },
+            "dim2_dim3_transitions": 0,
+            "linear_invariant_count": 0,
+            "quadratic_invariant_count": 0,
+            "best_quadratic_invariant": null,
+            "sample_fixed_cosets": [],
+            "slug": "photon"
+          },
+          {
+            "name": "PRESENT (4-bit)",
+            "is_involution": false,
+            "cycle_lengths": [
+              7,
+              4,
+              3,
+              2
+            ],
+            "num_cycles": 4,
+            "coset_transitions": {
+              "1": 6,
+              "2": 0,
+              "3": 0
+            },
+            "fixed_cosets": {
+              "1": 1,
+              "2": 0,
+              "3": 0
+            },
+            "dim2_dim3_transitions": 0,
+            "linear_invariant_count": 0,
+            "quadratic_invariant_count": 0,
+            "best_quadratic_invariant": null,
+            "sample_fixed_cosets": [],
+            "slug": "present"
+          },
+          {
+            "name": "PRIDE Involutive (4-bit)",
+            "is_involution": true,
+            "cycle_lengths": [
+              2,
+              2,
+              2,
+              2,
+              2,
+              2,
+              1,
+              1,
+              1,
+              1
+            ],
+            "num_cycles": 10,
+            "coset_transitions": {
+              "1": 12,
+              "2": 4,
+              "3": 0
+            },
+            "fixed_cosets": {
+              "1": 12,
+              "2": 4,
+              "3": 0
+            },
+            "dim2_dim3_transitions": 4,
+            "linear_invariant_count": 0,
+            "quadratic_invariant_count": 30,
+            "best_quadratic_invariant": {
+              "mask_hex": "0xc3cc",
+              "c_sbox": 0,
+              "degree": 2,
+              "weight": 8,
+              "balanced": true,
+              "ls_size": 4,
+              "ls_keys": [
+                "0x0",
+                "0x1",
+                "0x2",
+                "0x3"
+              ]
+            },
+            "sample_fixed_cosets": [
+              {
+                "dim": 2,
+                "coset": [
+                  0,
+                  1,
+                  4,
+                  5
+                ]
+              },
+              {
+                "dim": 2,
+                "coset": [
+                  10,
+                  11,
+                  12,
+                  13
+                ]
+              },
+              {
+                "dim": 2,
+                "coset": [
+                  0,
+                  2,
+                  8,
+                  10
+                ]
+              },
+              {
+                "dim": 2,
+                "coset": [
+                  5,
+                  6,
+                  13,
+                  14
+                ]
+              }
+            ],
+            "slug": "pride"
+          },
+          {
+            "name": "PRINCE / PRINCEv2 (4-bit)",
+            "is_involution": false,
+            "cycle_lengths": [
+              8,
+              4,
+              2,
+              2
+            ],
+            "num_cycles": 4,
+            "coset_transitions": {
+              "1": 11,
+              "2": 0,
+              "3": 0
+            },
+            "fixed_cosets": {
+              "1": 2,
+              "2": 0,
+              "3": 0
+            },
+            "dim2_dim3_transitions": 0,
+            "linear_invariant_count": 0,
+            "quadratic_invariant_count": 2,
+            "best_quadratic_invariant": {
+              "mask_hex": "0x87d2",
+              "c_sbox": 0,
+              "degree": 2,
+              "weight": 8,
+              "balanced": true,
+              "ls_size": 4,
+              "ls_keys": [
+                "0x0",
+                "0x4",
+                "0xa",
+                "0xe"
+              ]
+            },
+            "sample_fixed_cosets": [],
+            "slug": "prince"
+          },
+          {
+            "name": "QARMA-64 sigma_0 (4-bit)",
+            "is_involution": true,
+            "cycle_lengths": [
+              2,
+              2,
+              2,
+              2,
+              2,
+              2,
+              2,
+              1,
+              1
+            ],
+            "num_cycles": 9,
+            "coset_transitions": {
+              "1": 8,
+              "2": 0,
+              "3": 0
+            },
+            "fixed_cosets": {
+              "1": 8,
+              "2": 0,
+              "3": 0
+            },
+            "dim2_dim3_transitions": 0,
+            "linear_invariant_count": 0,
+            "quadratic_invariant_count": 14,
+            "best_quadratic_invariant": {
+              "mask_hex": "0x8778",
+              "c_sbox": 0,
+              "degree": 2,
+              "weight": 8,
+              "balanced": true,
+              "ls_size": 4,
+              "ls_keys": [
+                "0x0",
+                "0x4",
+                "0x8",
+                "0xc"
+              ]
+            },
+            "sample_fixed_cosets": [],
+            "slug": "qarma64"
+          },
+          {
+            "name": "QARMAv2 (4-bit)",
+            "is_involution": false,
+            "cycle_lengths": [
+              5,
+              4,
+              4,
+              3
+            ],
+            "num_cycles": 4,
+            "coset_transitions": {
+              "1": 14,
+              "2": 1,
+              "3": 0
+            },
+            "fixed_cosets": {
+              "1": 0,
+              "2": 1,
+              "3": 0
+            },
+            "dim2_dim3_transitions": 1,
+            "linear_invariant_count": 0,
+            "quadratic_invariant_count": 2,
+            "best_quadratic_invariant": {
+              "mask_hex": "0x1111",
+              "c_sbox": 0,
+              "degree": 2,
+              "weight": 4,
+              "balanced": false,
+              "ls_size": 4,
+              "ls_keys": [
+                "0x0",
+                "0x4",
+                "0x8",
+                "0xc"
+              ]
+            },
+            "sample_fixed_cosets": [
+              {
+                "dim": 2,
+                "coset": [
+                  0,
+                  4,
+                  8,
+                  12
+                ]
+              }
+            ],
+            "slug": "qarmav2"
+          },
+          {
+            "name": "RECTANGLE (4-bit)",
+            "is_involution": false,
+            "cycle_lengths": [
+              6,
+              4,
+              4,
+              2
+            ],
+            "num_cycles": 4,
+            "coset_transitions": {
+              "1": 6,
+              "2": 0,
+              "3": 0
+            },
+            "fixed_cosets": {
+              "1": 1,
+              "2": 0,
+              "3": 0
+            },
+            "dim2_dim3_transitions": 0,
+            "linear_invariant_count": 0,
+            "quadratic_invariant_count": 0,
+            "best_quadratic_invariant": null,
+            "sample_fixed_cosets": [],
+            "slug": "rectangle"
+          },
+          {
+            "name": "RoadRunneR Bitsliced (4-bit)",
+            "is_involution": false,
+            "cycle_lengths": [
+              15,
+              1
+            ],
+            "num_cycles": 2,
+            "coset_transitions": {
+              "1": 6,
+              "2": 0,
+              "3": 0
+            },
+            "fixed_cosets": {
+              "1": 0,
+              "2": 0,
+              "3": 0
+            },
+            "dim2_dim3_transitions": 0,
+            "linear_invariant_count": 0,
+            "quadratic_invariant_count": 0,
+            "best_quadratic_invariant": null,
+            "sample_fixed_cosets": [],
+            "slug": "roadrunner"
+          },
+          {
+            "name": "Saturnin sigma_0 (4-bit)",
+            "is_involution": false,
+            "cycle_lengths": [
+              9,
+              4,
+              2,
+              1
+            ],
+            "num_cycles": 4,
+            "coset_transitions": {
+              "1": 8,
+              "2": 0,
+              "3": 0
+            },
+            "fixed_cosets": {
+              "1": 1,
+              "2": 0,
+              "3": 0
+            },
+            "dim2_dim3_transitions": 0,
+            "linear_invariant_count": 0,
+            "quadratic_invariant_count": 0,
+            "best_quadratic_invariant": null,
+            "sample_fixed_cosets": [],
+            "slug": "saturnin_s0"
+          },
+          {
+            "name": "Saturnin sigma_1 (4-bit)",
+            "is_involution": false,
+            "cycle_lengths": [
+              7,
+              7,
+              1,
+              1
+            ],
+            "num_cycles": 4,
+            "coset_transitions": {
+              "1": 10,
+              "2": 0,
+              "3": 0
+            },
+            "fixed_cosets": {
+              "1": 1,
+              "2": 0,
+              "3": 0
+            },
+            "dim2_dim3_transitions": 0,
+            "linear_invariant_count": 0,
+            "quadratic_invariant_count": 0,
+            "best_quadratic_invariant": null,
+            "sample_fixed_cosets": [],
+            "slug": "saturnin_s1"
+          },
+          {
+            "name": "Serpent S0 (4-bit)",
+            "is_involution": false,
+            "cycle_lengths": [
+              7,
+              5,
+              2,
+              2
+            ],
+            "num_cycles": 4,
+            "coset_transitions": {
+              "1": 9,
+              "2": 1,
+              "3": 0
+            },
+            "fixed_cosets": {
+              "1": 2,
+              "2": 0,
+              "3": 0
+            },
+            "dim2_dim3_transitions": 1,
+            "linear_invariant_count": 0,
+            "quadratic_invariant_count": 0,
+            "best_quadratic_invariant": null,
+            "sample_fixed_cosets": [],
+            "slug": "serpent_s0"
+          },
+          {
+            "name": "Serpent S1 (4-bit)",
+            "is_involution": false,
+            "cycle_lengths": [
+              10,
+              4,
+              1,
+              1
+            ],
+            "num_cycles": 4,
+            "coset_transitions": {
+              "1": 9,
+              "2": 1,
+              "3": 0
+            },
+            "fixed_cosets": {
+              "1": 1,
+              "2": 1,
+              "3": 0
+            },
+            "dim2_dim3_transitions": 1,
+            "linear_invariant_count": 0,
+            "quadratic_invariant_count": 2,
+            "best_quadratic_invariant": {
+              "mask_hex": "0x4488",
+              "c_sbox": 0,
+              "degree": 2,
+              "weight": 4,
+              "balanced": false,
+              "ls_size": 4,
+              "ls_keys": [
+                "0x0",
+                "0x4",
+                "0x9",
+                "0xd"
+              ]
+            },
+            "sample_fixed_cosets": [
+              {
+                "dim": 2,
+                "coset": [
+                  3,
+                  7,
+                  10,
+                  14
+                ]
+              }
+            ],
+            "slug": "serpent_s1"
+          },
+          {
+            "name": "Serpent S2 (4-bit)",
+            "is_involution": false,
+            "cycle_lengths": [
+              13,
+              3
+            ],
+            "num_cycles": 2,
+            "coset_transitions": {
+              "1": 6,
+              "2": 0,
+              "3": 0
+            },
+            "fixed_cosets": {
+              "1": 0,
+              "2": 0,
+              "3": 0
+            },
+            "dim2_dim3_transitions": 0,
+            "linear_invariant_count": 0,
+            "quadratic_invariant_count": 0,
+            "best_quadratic_invariant": null,
+            "sample_fixed_cosets": [],
+            "slug": "serpent_s2"
+          },
+          {
+            "name": "Serpent S3 (4-bit)",
+            "is_involution": false,
+            "cycle_lengths": [
+              5,
+              5,
+              4,
+              1,
+              1
+            ],
+            "num_cycles": 5,
+            "coset_transitions": {
+              "1": 5,
+              "2": 0,
+              "3": 0
+            },
+            "fixed_cosets": {
+              "1": 1,
+              "2": 0,
+              "3": 0
+            },
+            "dim2_dim3_transitions": 0,
+            "linear_invariant_count": 0,
+            "quadratic_invariant_count": 0,
+            "best_quadratic_invariant": null,
+            "sample_fixed_cosets": [],
+            "slug": "serpent_s3"
+          },
+          {
+            "name": "Serpent S4 (4-bit)",
+            "is_involution": false,
+            "cycle_lengths": [
+              13,
+              2,
+              1
+            ],
+            "num_cycles": 3,
+            "coset_transitions": {
+              "1": 6,
+              "2": 0,
+              "3": 0
+            },
+            "fixed_cosets": {
+              "1": 1,
+              "2": 0,
+              "3": 0
+            },
+            "dim2_dim3_transitions": 0,
+            "linear_invariant_count": 0,
+            "quadratic_invariant_count": 0,
+            "best_quadratic_invariant": null,
+            "sample_fixed_cosets": [],
+            "slug": "serpent_s4"
+          },
+          {
+            "name": "Serpent S5 (4-bit)",
+            "is_involution": false,
+            "cycle_lengths": [
+              14,
+              1,
+              1
+            ],
+            "num_cycles": 3,
+            "coset_transitions": {
+              "1": 7,
+              "2": 0,
+              "3": 0
+            },
+            "fixed_cosets": {
+              "1": 1,
+              "2": 0,
+              "3": 0
+            },
+            "dim2_dim3_transitions": 0,
+            "linear_invariant_count": 0,
+            "quadratic_invariant_count": 0,
+            "best_quadratic_invariant": null,
+            "sample_fixed_cosets": [],
+            "slug": "serpent_s5"
+          },
+          {
+            "name": "Serpent S6 (4-bit)",
+            "is_involution": false,
+            "cycle_lengths": [
+              10,
+              4,
+              1,
+              1
+            ],
+            "num_cycles": 4,
+            "coset_transitions": {
+              "1": 6,
+              "2": 0,
+              "3": 0
+            },
+            "fixed_cosets": {
+              "1": 1,
+              "2": 0,
+              "3": 0
+            },
+            "dim2_dim3_transitions": 0,
+            "linear_invariant_count": 0,
+            "quadratic_invariant_count": 0,
+            "best_quadratic_invariant": null,
+            "sample_fixed_cosets": [],
+            "slug": "serpent_s6"
+          },
+          {
+            "name": "Serpent S7 (4-bit)",
+            "is_involution": false,
+            "cycle_lengths": [
+              9,
+              4,
+              3
+            ],
+            "num_cycles": 3,
+            "coset_transitions": {
+              "1": 5,
+              "2": 0,
+              "3": 0
+            },
+            "fixed_cosets": {
+              "1": 0,
+              "2": 0,
+              "3": 0
+            },
+            "dim2_dim3_transitions": 0,
+            "linear_invariant_count": 0,
+            "quadratic_invariant_count": 0,
+            "best_quadratic_invariant": null,
+            "sample_fixed_cosets": [],
+            "slug": "serpent_s7"
+          },
+          {
+            "name": "SKINNY (4-bit)",
+            "is_involution": false,
+            "cycle_lengths": [
+              9,
+              4,
+              2,
+              1
+            ],
+            "num_cycles": 4,
+            "coset_transitions": {
+              "1": 4,
+              "2": 0,
+              "3": 0
+            },
+            "fixed_cosets": {
+              "1": 1,
+              "2": 0,
+              "3": 0
+            },
+            "dim2_dim3_transitions": 0,
+            "linear_invariant_count": 0,
+            "quadratic_invariant_count": 2,
+            "best_quadratic_invariant": {
+              "mask_hex": "0x6ca0",
+              "c_sbox": 0,
+              "degree": 2,
+              "weight": 6,
+              "balanced": false,
+              "ls_size": 1,
+              "ls_keys": [
+                "0x0"
+              ]
+            },
+            "sample_fixed_cosets": [],
+            "slug": "skinny"
+          },
+          {
+            "name": "SPONGENT (4-bit)",
+            "is_involution": false,
+            "cycle_lengths": [
+              13,
+              3
+            ],
+            "num_cycles": 2,
+            "coset_transitions": {
+              "1": 4,
+              "2": 0,
+              "3": 0
+            },
+            "fixed_cosets": {
+              "1": 0,
+              "2": 0,
+              "3": 0
+            },
+            "dim2_dim3_transitions": 0,
+            "linear_invariant_count": 0,
+            "quadratic_invariant_count": 0,
+            "best_quadratic_invariant": null,
+            "sample_fixed_cosets": [],
+            "slug": "spongent"
+          },
+          {
+            "name": "Spook / Clyde-128 4-AND (4-bit)",
+            "is_involution": false,
+            "cycle_lengths": [
+              9,
+              4,
+              2,
+              1
+            ],
+            "num_cycles": 4,
+            "coset_transitions": {
+              "1": 4,
+              "2": 0,
+              "3": 0
+            },
+            "fixed_cosets": {
+              "1": 1,
+              "2": 0,
+              "3": 0
+            },
+            "dim2_dim3_transitions": 0,
+            "linear_invariant_count": 0,
+            "quadratic_invariant_count": 2,
+            "best_quadratic_invariant": {
+              "mask_hex": "0xfac9",
+              "c_sbox": 0,
+              "degree": 2,
+              "weight": 10,
+              "balanced": false,
+              "ls_size": 1,
+              "ls_keys": [
+                "0x0"
+              ]
+            },
+            "sample_fixed_cosets": [],
+            "slug": "spook_clyde"
+          }
+        ],
+        "verified": true,
+        "elapsed_seconds": 0.0833
+      },
+      "midori64_nonlinear_invariant": {
+        "cipher": "midori",
+        "name": "MIDORI-64 (Full 16 Rounds)",
+        "method": "quadratic-nonlinear-invariant-todo-leander-sasaki",
+        "reference": "Todo-Leander-Sasaki EUROCRYPT 2016 (Full 16r Nonlinear Invariant)",
+        "rounds_penetrated": 16,
+        "total_rounds": 16,
+        "g_mask_hex": "0x6696",
+        "degree": 2,
+        "c_sbox": 0,
+        "ls_keys": [
+          "0x0",
+          "0x1",
+          "0x2",
+          "0x3"
+        ],
+        "weak_key_space_log2": 64,
+        "weak_key_hex": "22220101220233330233232023223023",
+        "mixcolumns_exact_invariant": true,
+        "weak_key_samples": 500,
+        "weak_key_distinct_outputs": [
+          1
+        ],
+        "weak_key_invariant_probability": 1.0,
+        "random_key_control_ratio": 0.482,
+        "verified": true,
+        "elapsed_seconds": 0.6
+      },
+      "printcipher48_invariant_subspace": {
+        "cipher": "printcipher",
+        "name": "PRINTcipher-48 (Full 48 Rounds)",
+        "method": "cpsat-invariant-subspace-leander-crypto2011",
+        "reference": "Leander-Abdelraheem-AlKhzaimi-Zenner CRYPTO 2011 (Full 48r Invariant Subspace)",
+        "rounds_penetrated": 48,
+        "total_rounds": 48,
+        "cpsat_status": "OPTIMAL",
+        "subspace_dim": 18,
+        "subspace_codim": 30,
+        "fixed_bits": [
+          6,
+          8,
+          9,
+          11,
+          13,
+          14,
+          18,
+          19,
+          20,
+          22,
+          23,
+          24,
+          25,
+          26,
+          27,
+          28,
+          29,
+          30,
+          31,
+          34,
+          35,
+          36,
+          38,
+          39,
+          40,
+          41,
+          42,
+          44,
+          45,
+          47
+        ],
+        "weak_key_hex": "205cc4000b4092f000a0",
+        "coset_mask_hex": "0xb7dcffdc6b40",
+        "coset_const_hex": "0xb45080000b40",
+        "weak_key_hits": 500,
+        "weak_key_samples": 500,
+        "random_key_hits": 0,
+        "verified": true,
+        "elapsed_seconds": 0.7929
+      },
+      "aes128_subspace_trail": {
+        "cipher": "aes",
+        "name": "AES-128 Subspace Trail (D_0 -> C_0 -> M_0 -> 3r Zero-Sum)",
+        "method": "subspace-trail-grassi-rechberger-ronjom",
+        "reference": "Grassi-Rechberger-Rønjom EUROCRYPT 2016/2017 (AES Subspace Trails)",
+        "coset_size": 256,
+        "rounds_trace": [
+          {
+            "round": 1,
+            "constant_bytes": 12,
+            "balanced_bytes": 16
+          },
+          {
+            "round": 2,
+            "constant_bytes": 0,
+            "balanced_bytes": 16
+          },
+          {
+            "round": 3,
+            "constant_bytes": 0,
+            "balanced_bytes": 16
+          },
+          {
+            "round": 4,
+            "constant_bytes": 0,
+            "balanced_bytes": 0
+          },
+          {
+            "round": 5,
+            "constant_bytes": 0,
+            "balanced_bytes": 0
+          }
+        ],
+        "r1_constant_bytes": 12,
+        "r3_balanced_bytes": 16,
+        "r5_control_balanced_bytes": 0,
+        "verified": true,
+        "elapsed_seconds": 0.0102
+      },
+      "all_verified": true,
+      "verified": true,
+      "elapsed_seconds": 1.9105
+    },
+    "all_verified": true,
+    "elapsed_seconds": 1.911
   }
 }

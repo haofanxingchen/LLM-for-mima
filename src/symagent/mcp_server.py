@@ -35,6 +35,7 @@ from .analysis import (
     fault_sidechannel,
     hash_collision_engine,
     impossible_zc_analyzer,
+    invariant_subspace_prover,
     mitm_analyzer,
     model_exporter,
     neural_distinguisher,
@@ -436,6 +437,17 @@ MCP_TOOLS: List[Dict[str, Any]] = [
             },
         },
     },
+    {
+        "name": "symagent_invariant_audit",
+        "description": "Run SymAgent's automated Nonlinear Invariant, Invariant Subspace & Subspace Trail Prover: exhaustive 32x4-bit S-box affine coset & quadratic invariant classifier, live full-16-round MIDORI-64 Todo-Leander-Sasaki quadratic nonlinear invariant (2^64 weak keys), live full-48-round PRINTcipher-48 CP-SAT codim-30 invariant subspace, and live AES-128 Grassi subspace trail prover.",
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "mode": {"type": "string", "enum": ["all", "sbox4", "midori", "printcipher", "aes"], "default": "all"},
+                "samples": {"type": "integer", "default": 500},
+            },
+        },
+    },
 ]
 
 
@@ -800,6 +812,19 @@ def call_tool(name: str, arguments: Dict[str, Any], *, db_path: Optional[Path] =
             if c:
                 return impossible_zc_analyzer.prove_gfn_umethod_impossible(c)
             return impossible_zc_analyzer.audit_all_impossible_and_zc()
+
+        if name == "symagent_invariant_audit":
+            m = str(args.get("mode") or "all").strip().lower()
+            samples = int(args.get("samples") or 500)
+            if m == "sbox4":
+                return invariant_subspace_prover.audit_all_sbox4_invariants()
+            if m == "midori":
+                return invariant_subspace_prover.prove_midori64_nonlinear_invariant(samples=samples)
+            if m == "printcipher":
+                return invariant_subspace_prover.prove_printcipher48_invariant_subspace(samples=samples)
+            if m == "aes":
+                return invariant_subspace_prover.prove_aes128_subspace_trails()
+            return invariant_subspace_prover.audit_all_invariants()
 
         raise KeyError(f"unknown MCP tool: {name}")
     finally:

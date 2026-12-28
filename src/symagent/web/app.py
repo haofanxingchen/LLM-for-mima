@@ -1744,6 +1744,13 @@ def create_app(db_path: Path | None = None) -> Flask:
             _impossible_zc_cache["iz"] = impossible_zc_analyzer.audit_all_impossible_and_zc()
         return _impossible_zc_cache["iz"]
 
+    def _get_invariant_audit_data() -> Dict[str, Any]:
+        if "inv" not in _impossible_zc_cache:
+            from ..analysis import invariant_subspace_prover
+
+            _impossible_zc_cache["inv"] = invariant_subspace_prover.audit_all_invariants()
+        return _impossible_zc_cache["inv"]
+
     @app.route("/formal-studio")
     def formal_studio_page():
         from ..web_console import DAG_PRESETS
@@ -1752,11 +1759,16 @@ def create_app(db_path: Path | None = None) -> Flask:
             "formal_studio.html",
             presets=DAG_PRESETS,
             iz=_get_impossible_zc_data(),
+            inv=_get_invariant_audit_data(),
         )
 
     @app.route("/api/impossible-zc.json")
     def api_impossible_zc_json():
         return jsonify(_get_impossible_zc_data())
+
+    @app.route("/api/invariant-audit.json")
+    def api_invariant_audit_json():
+        return jsonify(_get_invariant_audit_data())
 
     @app.route("/api/formal-export.json")
     def api_formal_export_json():

@@ -693,11 +693,12 @@ def build_autonomous_plan(conn: sqlite3.Connection, prompt: str) -> Tuple[Dict[s
                 {"primitive": "mitm_preimage", "cipher": primary or "md5"},
             )
     if "invariant_subspace" in intents:
+        inv_mode = "midori" if primary == "midori" else ("printcipher" if primary == "printcipher" else ("aes" if primary == "aes" else "all"))
         add_step(
-            f"检测 {(primary or 'midori').upper()} 仿射不变子空间与非线性不变量",
-            "穷举 65 个 4-bit 子空间陪集与置换环结构，定位弱密钥不变子空间。",
+            f"运行自动化非线性不变量、不变子空间与子空间轨迹证明（模式：{inv_mode}）",
+            "穷举 32×4-bit S 盒 65 个子空间陪集并现场验证 MIDORI-64 全 16 轮二次不变量、PRINTcipher-48 全 48 轮 CP-SAT 不变子空间与 AES-128 子空间轨迹。",
             "run_advanced_primitive",
-            {"primitive": "invariant_subspace", "cipher": primary if primary in ("midori", "prince", "present", "skinny") else "midori"},
+            {"primitive": "invariant_subspace_audit", "cipher": primary or "midori", "params": {"mode": inv_mode}},
         )
     if "super_sbox_rebound" in intents:
         reb_c = next((c for c in ciphers if c in _SPN7 and c != "princev2"), None) or next((c for c in ciphers if c in _SPN7), "skinny")

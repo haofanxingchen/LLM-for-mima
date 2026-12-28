@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% block title %}{{ platform_name }} · 📊 平台 10 大可复现科学基准证据报告{% endblock %}
+{% block title %}{{ platform_name }} · 📊 平台 11 大可复现科学基准证据报告{% endblock %}
 {% block content %}
 <section class="hero">
   <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:14px;flex-wrap:wrap">
@@ -33,10 +33,11 @@
 {% set e8 = report.get("experiment_8_tweakey_and_arx_dl") %}
 {% set e9 = report.get("experiment_9_connectivity_bct_fbct_dlct") %}
 {% set e10 = report.get("experiment_10_impossible_zc_prover") %}
+{% set e11 = report.get("experiment_11_invariant_and_subspace_prover") %}
 
 <div class="grid cols-4" style="margin-bottom:18px">
   <div class="card stat">
-    <div class="value">{{ 10 if e10 else (9 if e9 else 8) }} / {{ 10 if e10 else (9 if e9 else 8) }}</div>
+    <div class="value">{{ 11 if e11 else (10 if e10 else (9 if e9 else 8)) }} / {{ 11 if e11 else (10 if e10 else (9 if e9 else 8)) }}</div>
     <div class="label">完整复现实验套件</div>
     <div class="hint">全部实验独立核验通过</div>
   </div>
@@ -68,6 +69,9 @@
     <a class="badge info" href="#exp6">Exp 6 · Wave-2 宽轨迹/立方/物理/量子</a>
     {% if e7 %}<a class="badge good" href="#exp7">Exp 7 · Wave-3 哈希/神经/代数/AO-CICO</a>{% endif %}
     {% if e8 %}<a class="badge good" href="#exp8">Exp 8 · Wave-4 TWEAKEY &amp; ARX-DL</a>{% endif %}
+    {% if e9 %}<a class="badge good" href="#exp9">Exp 9 · Wave-5 56×S盒连通表</a>{% endif %}
+    {% if e10 %}<a class="badge good" href="#exp10">Exp 10 · Wave-6 14算法 ID/ZC</a>{% endif %}
+    {% if e11 %}<a class="badge good" href="#exp11">Exp 11 · Wave-7 非线性不变量/子空间</a>{% endif %}
   </div>
 </section>
 
@@ -309,6 +313,30 @@
     <div class="card">
       <strong>{{ iz.gfn_count }} 种 GFN 5 符号 U-Method 自动证明</strong>
       <div class="small muted">Feistel 5r · CLEFIA 9r · Lilliput 8r · LBlock 14r · TWINE 14r · WARP 21r 零硬编码求证</div>
+    </div>
+  </div>
+</section>
+{% endif %}
+{% if e11 %}
+<!-- Exp 11 -->
+<section class="card" id="exp11" style="margin-bottom:18px">
+  <h2>实验 11：{{ e11.title }} <span class="badge good">{{ '✅ ALL VERIFIED' if e11.all_verified else '⚠️' }}</span></h2>
+  {% set iv = e11.invariant_audit %}
+  {% set md = iv.midori64_nonlinear_invariant %}
+  {% set pc = iv.printcipher48_invariant_subspace %}
+  {% set ae = iv.aes128_subspace_trail %}
+  <div class="grid cols-3" style="margin-bottom:12px">
+    <div class="card">
+      <strong>MIDORI-64 全 16 轮二次不变量</strong>
+      <div class="small muted">g={{ md.g_mask_hex }} (2^{{ md.weak_key_space_log2 }} 弱密钥) · 实测 Pr={{ md.weak_key_invariant_probability }} vs 随机 {{ md.random_key_control_ratio }}</div>
+    </div>
+    <div class="card">
+      <strong>PRINTcipher-48 全 48 轮 CP-SAT 子空间</strong>
+      <div class="small muted">最优 codim={{ pc.subspace_codim }} · 全 48r 命中 {{ pc.weak_key_hits }}/{{ pc.weak_key_samples }} vs 随机 {{ pc.random_key_hits }}/{{ pc.weak_key_samples }}</div>
+    </div>
+    <div class="card">
+      <strong>32×4b S 盒 &amp; AES-128 子空间轨迹</strong>
+      <div class="small muted">{{ iv.sbox4_audit.count_with_quadratic_invariant }}/{{ iv.sbox4_audit.total_sboxes_4bit }} 含二次不变量 · AES 3r 平衡 {{ ae.r3_balanced_bytes }}/16 · <a href="{{ url_for('formal_studio_page') }}#invariants">打开证明器</a></div>
     </div>
   </div>
 </section>

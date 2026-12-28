@@ -4412,6 +4412,12 @@ def build_parser() -> argparse.ArgumentParser:
     iz_p.add_argument("--json", action="store_true")
     iz_p.set_defaults(func=cmd_impossible_zc)
 
+    inv_p = sub.add_parser("invariant", help="🧬 非线性不变量与不变子空间/子空间轨迹自动证明（32×4b S盒 / MIDORI-64 16r / PRINTcipher-48 48r / AES-128）")
+    inv_p.add_argument("--mode", choices=["all", "sbox4", "midori", "printcipher", "aes"], default="all")
+    inv_p.add_argument("--samples", type=int, default=500)
+    inv_p.add_argument("--json", action="store_true")
+    inv_p.set_defaults(func=cmd_invariant)
+
     return p
 
 
@@ -4887,6 +4893,39 @@ def cmd_impossible_zc(args: argparse.Namespace) -> int:
             print(f"  [SPN] {x['cipher']:10s}: ID={x['id_rounds_proven']}r ({x['id_verified']}) | ZC={x['zc_rounds_proven']}r ({x['zc_verified']})")
         for g in res["gfn_items"]:
             print(f"  [GFN] {g['cipher']:18s}: max_ID={g['max_proven_id_rounds']}r (pairs={g['impossible_pairs_at_max_round']}, meet=r{g['witness']['meet_round']})")
+    return 0
+
+
+def cmd_invariant(args: argparse.Namespace) -> int:
+    from .analysis import invariant_subspace_prover as isp
+
+    m = (args.mode or "all").strip().lower()
+    if m == "sbox4":
+        res = isp.audit_all_sbox4_invariants()
+    elif m == "midori":
+        res = isp.prove_midori64_nonlinear_invariant(samples=args.samples)
+    elif m == "printcipher":
+        res = isp.prove_printcipher48_invariant_subspace(samples=args.samples)
+    elif m == "aes":
+        res = isp.prove_aes128_subspace_trails()
+    else:
+        res = isp.audit_all_invariants()
+
+    if args.json:
+        print(json.dumps(res, ensure_ascii=False, indent=2))
+    else:
+        if m == "all":
+            sb = res["sbox4_audit"]
+            md = res["midori64_nonlinear_invariant"]
+            pc = res["printcipher48_invariant_subspace"]
+            ae = res["aes128_subspace_trail"]
+            print(f"=== 非线性不变量与不变子空间自动证明 | all_verified={res['all_verified']} ({res['elapsed_seconds']}s) ===")
+            print(f"  [32x4-bit S盒] 二次非线性不变量={sb['count_with_quadratic_invariant']}/{sb['total_sboxes_4bit']} | dim2/3陪集转移={sb['count_with_dim2_or_dim3_coset_transition']}/{sb['total_sboxes_4bit']}")
+            print(f"  [MIDORI-64 16r] g={md['g_mask_hex']} (deg=2, 2^{md['weak_key_space_log2']} 弱密钥): Pr={md['weak_key_invariant_probability']} vs 随机={md['random_key_control_ratio']}")
+            print(f"  [PRINTcipher-48 48r] CP-SAT codim={pc['subspace_codim']} (key={pc['weak_key_hex']}): 命中={pc['weak_key_hits']}/{pc['weak_key_samples']} vs 随机={pc['random_key_hits']}/{pc['weak_key_samples']}")
+            print(f"  [AES-128 Subspace] r1_const={ae['r1_constant_bytes']}/16 | r3_balanced={ae['r3_balanced_bytes']}/16 | r5_ctrl={ae['r5_control_balanced_bytes']}/16")
+        else:
+            print(json.dumps(res, ensure_ascii=False, indent=2))
     return 0
 
 

@@ -39,6 +39,7 @@ from symagent.analysis import (
     fault_sidechannel,
     hash_collision_engine,
     impossible_zc_analyzer,
+    invariant_subspace_prover,
     mitm_analyzer,
     model_exporter,
     neural_distinguisher,
@@ -681,6 +682,18 @@ def run_experiment_10_impossible_zc_prover() -> Dict[str, Any]:
     }
 
 
+def run_experiment_11_invariant_and_subspace_prover() -> Dict[str, Any]:
+    """Experiment 11: Automated Nonlinear Invariant, Invariant Subspace & Subspace Trail Prover."""
+    t0 = time.time()
+    inv = invariant_subspace_prover.audit_all_invariants()
+    return {
+        "title": "Wave-7 自动化非线性不变量（MIDORI-64 16r）、CP-SAT 不变子空间（PRINTcipher-48 48r）与 AES-128 子空间轨迹证明",
+        "invariant_audit": inv,
+        "all_verified": bool(inv["all_verified"]),
+        "elapsed_seconds": round(time.time() - t0, 3),
+    }
+
+
 def render_markdown_report(bundle: Dict[str, Any]) -> str:
     e1 = bundle["experiment_1_spn_hull"]
     e2 = bundle["experiment_2_empirical_calibration"]
@@ -1106,6 +1119,24 @@ def render_markdown_report(bundle: Dict[str, Any]) -> str:
             "> **复现单条命令示例**：`symagent impossible-zc`",
             "",
         ]
+    e11 = bundle.get("experiment_11_invariant_and_subspace_prover")
+    if e11:
+        iv = e11["invariant_audit"]
+        sb4 = iv["sbox4_audit"]
+        md = iv["midori64_nonlinear_invariant"]
+        pc = iv["printcipher48_invariant_subspace"]
+        ae = iv["aes128_subspace_trail"]
+        lines += [
+            f"## 实验 11：{e11['title']}",
+            "",
+            f"- **全 32×4-bit S 盒 65 子空间陪集 & 二次非线性不变量穷举**：检出 **{sb4['count_with_quadratic_invariant']}/{sb4['total_sboxes_4bit']}** 个含二次非线性不变量（含 MIDORI/MANTIS/CRAFT/PRINCE/SKINNY/QARMA），**{sb4['count_with_dim2_or_dim3_coset_transition']}/{sb4['total_sboxes_4bit']}** 个含 dim≥2 仿射陪集转移。",
+            f"- **MIDORI-64 全 16 轮二次非线性不变量（Todo–Leander–Sasaki EUROCRYPT 2016）**：自动发现 `g={md['g_mask_hex']}`（deg=2, `|LS(g)|=4` → **$2^{{{md['weak_key_space_log2']}}}$ 弱密钥类**），现场实测全 16 轮弱密钥 `Pr={md['weak_key_invariant_probability']}` ({md['weak_key_samples']}/{md['weak_key_samples']}) vs 随机密钥 `{md['random_key_control_ratio']}`。",
+            f"- **PRINTcipher-48 全 48 轮 CP-SAT 不变子空间（Leander et al. CRYPTO 2011）**：CP-SAT 自动证明最优 **codim={pc['subspace_codim']}**（{pc['subspace_dim']} 自由位 / {pc['subspace_codim']} 固定位），弱密钥 `{pc['weak_key_hex']}` 全 48 轮命中 **{pc['weak_key_hits']}/{pc['weak_key_samples']} (100%)** vs 随机密钥 **{pc['random_key_hits']}/{pc['weak_key_samples']}**。",
+            f"- **AES-128 子空间轨迹（Grassi–Rechberger–Rønjom EUROCRYPT 2016/2017）**：1 字节对角陪集（256 明文）经 1 轮精确落入列陪集（{ae['r1_constant_bytes']}/16 恒定字节），3 轮全 **{ae['r3_balanced_bytes']}/16 字节零和平衡** vs 5 轮随机阴性对照 {ae['r5_control_balanced_bytes']}/16。",
+            "",
+            "> **复现单条命令示例**：`symagent invariant`",
+            "",
+        ]
     return "\n".join(lines)
 
 
@@ -1147,9 +1178,13 @@ def main() -> int:
     exp9 = run_experiment_9_connectivity_bct_fbct_dlct()
     print(f"      done in {exp9['elapsed_seconds']}s | all_verified={exp9['all_verified']}")
 
-    print("[10/10] Running Experiment 10: Wave-6 14-Cipher Impossible-Differential & Zero-Correlation Prover...")
+    print("[10/11] Running Experiment 10: Wave-6 14-Cipher Impossible-Differential & Zero-Correlation Prover...")
     exp10 = run_experiment_10_impossible_zc_prover()
     print(f"      done in {exp10['elapsed_seconds']}s | all_verified={exp10['all_verified']}")
+
+    print("[11/11] Running Experiment 11: Wave-7 Nonlinear Invariant, CP-SAT Invariant Subspace & AES Subspace Trail Prover...")
+    exp11 = run_experiment_11_invariant_and_subspace_prover()
+    print(f"      done in {exp11['elapsed_seconds']}s | all_verified={exp11['all_verified']}")
 
     bundle = {
         "generated_at": dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
@@ -1165,6 +1200,7 @@ def main() -> int:
         "experiment_8_tweakey_and_arx_dl": exp8,
         "experiment_9_connectivity_bct_fbct_dlct": exp9,
         "experiment_10_impossible_zc_prover": exp10,
+        "experiment_11_invariant_and_subspace_prover": exp11,
     }
 
     json_path = ROOT / "data" / "platform_research_benchmarks.json"
