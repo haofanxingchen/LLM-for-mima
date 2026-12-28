@@ -4353,6 +4353,28 @@ def build_parser() -> argparse.ArgumentParser:
     qe_p.add_argument("--json", action="store_true")
     qe_p.set_defaults(func=cmd_quantum_eval)
 
+    hc_p = sub.add_parser("hash-collision", help="💥 哈希模差分/多步消息修改/中立比特/可扩展第二原像与钻石放牧实战")
+    hc_p.add_argument("--mode", choices=["suite", "md4_multistep", "sha256_neutral", "expandable_preimage", "diamond_herding"], default="suite")
+    hc_p.add_argument("--seed", type=int, default=42)
+    hc_p.add_argument("--json", action="store_true")
+    hc_p.set_defaults(func=cmd_hash_collision)
+
+    nd_p = sub.add_parser("neural-dist", help="🧠 Gohr 纯 Python 神经差分区分器训练、新鲜密钥验证、阴性对照与密钥恢复")
+    nd_p.add_argument("cipher", choices=["speck32", "simon32"], default="speck32", nargs="?")
+    nd_p.add_argument("--rounds", type=int, default=5)
+    nd_p.add_argument("--train-samples", type=int, default=1200)
+    nd_p.add_argument("--test-samples", type=int, default=800)
+    nd_p.add_argument("--seed", type=int, default=42)
+    nd_p.add_argument("--json", action="store_true")
+    nd_p.set_defaults(func=cmd_neural_dist)
+
+    ao_p = sub.add_parser("alg-ao", help="🧮 Courtois-Meier 布尔代数免疫度/LFSR 恢复与 AO/ZK CICO 素域求解及 FreeLunch 矩阵")
+    ao_p.add_argument("--mode", choices=["both", "courtois_meier", "ao_cico"], default="both")
+    ao_p.add_argument("--lfsr-len", type=int, default=16)
+    ao_p.add_argument("--seed", type=int, default=42)
+    ao_p.add_argument("--json", action="store_true")
+    ao_p.set_defaults(func=cmd_alg_ao)
+
     return p
 
 
@@ -4641,6 +4663,75 @@ def cmd_quantum_eval(args: argparse.Namespace) -> int:
                 print(f"  MAXDEPTH=2^{m['maxdepth_log2']}: 并行机 2^{m['parallel_machines_log2']} | 总 T-门 2^{m['total_t_gates_log2']} | DW 2^{m['dw_cost_log2']}")
         else:
             print(json.dumps(res, ensure_ascii=False, indent=2))
+    return 0
+
+
+def cmd_hash_collision(args: argparse.Namespace) -> int:
+    from .analysis import hash_collision_engine
+    if args.mode == "md4_multistep":
+        res = hash_collision_engine.analyze_md4_modular_and_multistep(samples=128, seed=args.seed)
+    elif args.mode == "sha256_neutral":
+        res = hash_collision_engine.analyze_sha256_neutral_bits(target_step=10, trials=64, seed=args.seed)
+    elif args.mode == "expandable_preimage":
+        res = hash_collision_engine.run_expandable_second_preimage(state_bits=16, k=5, seed=args.seed)
+    elif args.mode == "diamond_herding":
+        res = hash_collision_engine.run_diamond_herding_attack(state_bits=16, k=4, seed=args.seed)
+    else:
+        res = hash_collision_engine.run_hash_collision_suite(seed=args.seed)
+    if args.json:
+        print(json.dumps(res, ensure_ascii=False, indent=2))
+    else:
+        print(f"=== 哈希碰撞/消息修改/放牧分析 ({args.mode}) | verified={res['verified']} ===")
+        if args.mode == "suite":
+            print(f"  MD4 多步修改: R1={res['md4_modular_multistep']['single_step_r1_16cond_pass']}, R2_step16={res['md4_modular_multistep']['multi_step_r2_step16_pass']}")
+            print(f"  SHA-256 中立比特: {res['sha256_neutral_bits']['neutral_bits_available']} bits strictly neutral")
+            print(f"  Kelsey-Schneier 第二原像: digest={res['expandable_second_preimage']['second_preimage_digest_hex']} (speedup {res['expandable_second_preimage']['empirical_speedup_factor']}x)")
+            print(f"  Kelsey-Kohno 钻石放牧: 16 leaves -> commit={res['diamond_herding']['committed_digest_hex']} (online speedup {res['diamond_herding']['online_speedup_vs_bruteforce']}x)")
+        else:
+            print(json.dumps({k: v for k, v in res.items() if not isinstance(v, (list, dict))}, ensure_ascii=False))
+    return 0
+
+
+def cmd_neural_dist(args: argparse.Namespace) -> int:
+    from .analysis import neural_distinguisher
+    res = neural_distinguisher.train_and_evaluate_neural_distinguisher(
+        args.cipher, rounds=args.rounds, train_samples=args.train_samples, test_samples=args.test_samples, seed=args.seed
+    )
+    if args.json:
+        print(json.dumps(res, ensure_ascii=False, indent=2))
+    else:
+        te = res["heldout_fresh_key_test"]
+        neg = res["high_round_negative_control"]
+        kr = res.get("neural_key_recovery") or {}
+        print(f"=== Gohr 纯 Python 神经区分器：{args.cipher.upper()} {args.rounds}r | verified={res['verified']} ===")
+        print(f"  新鲜密钥留出测试: acc={te['accuracy']} (TPR={te['tpr']}, TNR={te['tnr']}, z={te['z_score']})")
+        print(f"  高轮随机阴性对照 ({neg['rounds']}r): acc={neg['accuracy']} (clean={neg['clean_random']})")
+        if kr:
+            print(f"  神经密钥恢复 ({kr['attacked_rounds']}r): 真实子密钥 {kr['true_subkey_hex']} 排名 #{kr['true_subkey_rank']}/{kr['candidates_tested']} (LLR={kr['top_llr_score']} vs {kr['runner_up_llr_score']})")
+    return 0
+
+
+def cmd_alg_ao(args: argparse.Namespace) -> int:
+    from .analysis import algebraic_stream_ao
+    if args.mode == "courtois_meier":
+        res = algebraic_stream_ao.run_courtois_meier_algebraic_attack(lfsr_len=args.lfsr_len, seed=args.seed)
+    elif args.mode == "ao_cico":
+        res = algebraic_stream_ao.evaluate_ao_groebner_and_freelunch()
+    else:
+        cm = algebraic_stream_ao.run_courtois_meier_algebraic_attack(lfsr_len=args.lfsr_len, seed=args.seed)
+        ao = algebraic_stream_ao.evaluate_ao_groebner_and_freelunch()
+        res = {"courtois_meier": cm, "ao_cico": ao, "verified": bool(cm["verified"] and ao["verified"])}
+    if args.json:
+        print(json.dumps(res, ensure_ascii=False, indent=2))
+    else:
+        print(f"=== 流密码代数攻击 & AO/ZK CICO 分析 ({args.mode}) | verified={res['verified']} ===")
+        if "courtois_meier" in res:
+            cm = res["courtois_meier"]
+            print(f"  Courtois-Meier LFSR-{cm['lfsr_length']}: 恢复初态={cm['recovered_state_hex']} (verified={cm['verified']}, 方程数={cm['equations_collected']})")
+        if "ao_cico" in res:
+            ao = res["ao_cico"]
+            lc = ao["live_small_field_cico"]
+            print(f"  AO/ZK CICO (F_{lc['prime_p']}): 插值精确次数={lc['interpolated_exact_degree']}, 根={lc['cico_roots_found']}, Macaulay秩={ao['macaulay_toy_rank']}")
     return 0
 
 

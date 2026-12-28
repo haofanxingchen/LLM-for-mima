@@ -256,6 +256,47 @@
         <button type="button" id="btn-qe">⚛️ 量子评估</button>
       </div>
     </div>
+
+    <div class="card">
+      <h3>💥 哈希模差分 / 多步修改 / 中立比特 / 钻石放牧</h3>
+      <p class="small muted">实测 Wang 等 MD4 多步消息修改、SHA-256 中立比特、Kelsey–Schneier 可扩展第二原像与 Kelsey–Kohno 16 叶钻石放牧。</p>
+      <div class="inline-form">
+        <select id="hc-mode">
+          <option value="suite">全套 4 项哈希攻击实战</option>
+          <option value="md4_multistep">MD4 有符号模差分 + 多步修改</option>
+          <option value="sha256_neutral">SHA-256 中立比特检测</option>
+          <option value="expandable_preimage">Kelsey–Schneier 可扩展第二原像</option>
+          <option value="diamond_herding">Kelsey–Kohno 16 叶钻石放牧</option>
+        </select>
+        <button type="button" id="btn-hc">💥 运行哈希攻击</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>🧠 Gohr 纯 Python 神经差分区分器 &amp; 密钥恢复</h3>
+      <p class="small muted">现场训练 MLP 神经区分器（严格新鲜密钥留出测试 + 高轮随机阴性对照 + 6 轮 SPECK32 贝叶斯 LLR 末轮子密钥 Rank-1 恢复）。</p>
+      <div class="inline-form">
+        <select id="nd-cipher">
+          <option value="speck32">SPECK32/64 (5r 区分 + 6r 密钥恢复)</option>
+          <option value="simon32">SIMON32/64 (5r/6r 神经区分)</option>
+        </select>
+        <label class="small muted">轮 <input id="nd-rounds" type="number" min="3" max="6" value="5" style="width:54px"></label>
+        <button type="button" id="btn-nd">🧠 训练并恢复密钥</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>🧮 Courtois–Meier 代数攻击 &amp; AO/ZK CICO 求根</h3>
+      <p class="small muted">计算布尔函数精确代数免疫度并恢复 LFSR 初态，或对 Poseidon/Rescue/Anemoi/Griffin/PASTA 运行 F_p CICO 求根与 FreeLunch 评估。</p>
+      <div class="inline-form">
+        <select id="ao-mode">
+          <option value="both">全部运行 (Courtois-Meier + AO CICO)</option>
+          <option value="courtois_meier">Courtois–Meier 代数免疫度与 LFSR 恢复</option>
+          <option value="ao_cico">AO/ZK CICO 素域求根 + FreeLunch 矩阵</option>
+        </select>
+        <button type="button" id="btn-ao">🧮 运行代数分析</button>
+      </div>
+    </div>
   </div>
 </section>
 
@@ -627,6 +668,19 @@
       mode: document.getElementById('qe-mode').value,
       cipher: document.getElementById('qe-cipher').value,
     }, '正在核算 Grover MAXDEPTH、BHT/CNS 碰撞与 Simon Q2 量子资源…'));
+  document.getElementById('btn-hc').addEventListener('click', () =>
+    runAction('hash_collision', {
+      mode: document.getElementById('hc-mode').value,
+    }, '正在执行 MD4 多步消息修改 / SHA-256 中立比特 / 可扩展第二原像 / 钻石放牧…'));
+  document.getElementById('btn-nd').addEventListener('click', () =>
+    runAction('neural_distinguisher', {
+      cipher: document.getElementById('nd-cipher').value,
+      rounds: Number(document.getElementById('nd-rounds').value),
+    }, '正在训练 Gohr 纯 Python 神经区分器并执行新鲜密钥验证与密钥恢复…'));
+  document.getElementById('btn-ao').addEventListener('click', () =>
+    runAction('algebraic_ao', {
+      mode: document.getElementById('ao-mode').value,
+    }, '正在计算布尔代数免疫度、恢复 LFSR 初态并求解素域 AO/ZK CICO…'));
 
   document.getElementById('btn-sbox').addEventListener('click', () =>
     runAction('sbox_compare', { sbox_a: document.getElementById('sbox-a').value, sbox_b: document.getElementById('sbox-b').value }, '正在计算 sboxU 不变量与精确仿射等价性…'));

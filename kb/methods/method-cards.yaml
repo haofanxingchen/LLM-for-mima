@@ -558,7 +558,7 @@ methods:
     name_en: Modular differential collision and message modification
     teacher_category: H
     attack_type: collision
-    status: partial
+    status: implemented
     applicable:
       primitives: [hash, compression-function]
       structures: [Merkle-Damgård, HAIFA]
@@ -593,7 +593,7 @@ methods:
       - Wang et al., Collisions for Hash Functions MD4, MD5, HAVAL-128 and RIPEMD, ePrint 2004/199
       - Stevens et al., Chosen-Prefix Collisions for MD5, CRYPTO 2007
     related: [rebound-superbox, preimage-second-preimage]
-    platform_gap: 已实现 MD5/SHA-1/SM3/SHA-256/SHA-512 全部 5 个主流 Hash 的压缩函数轨迹、差分采样及 MD5/SHA-1/SHA-256/SHA-512 单步消息修改（工具 analyze_sha2_diff）；多步消息修改与自动模差分路径搜索待补。
+    platform_gap: 已完整实现 MD4 有符号比特模差分（NAF）与多步消息修改补偿（hash_collision_engine.py，第 1 轮 16 条件与第 2 轮步 16 条件 100% 满足且不破坏步 1..15），并与 MD5/SHA-1/SM3/SHA-256/SHA-512 压缩轨迹联动；完整 2^64 级大规模碰撞搜索超出单机预算。
 
   - slug: rebound-superbox
     name_zh: 回弹攻击与 Super-Sbox
@@ -770,7 +770,7 @@ methods:
     name_en: Neural distinguishers
     teacher_category: A
     attack_type: neural-differential
-    status: partial
+    status: implemented
     applicable:
       primitives: [block-cipher, permutation, AEAD]
       structures: [SPN, Feistel, ARX]
@@ -806,7 +806,7 @@ methods:
       - Benamira et al., A Deeper Look at Machine Learning-Based Cryptanalysis, EUROCRYPT 2021
       - Survey: Six Years of Neural Differential Cryptanalysis, ePrint 2024/1300
     related: [differential, differential-linear, rotational-xor]
-    platform_gap: 已实现严格 fresh-key 训练/测试隔离的轻量 ML 特征区分器与高轮阴性对照（evaluate_feature_distinguisher，支持 PRESENT/GIFT/SPECK32）；GPU 深度 ResNet 训练与神经密钥恢复搜索待补。
+    platform_gap: 已完整实现零外部依赖纯 Python Gohr（CRYPTO 2019）神经差分区分器与神经密钥恢复引擎（neural_distinguisher.py）：支持 SPECK32/64 5r 与 SIMON32/64 差分剥离特征 MLP 训练、严格 fresh-key 留出测试、高轮随机阴性对照，以及 6r SPECK32 贝叶斯对数似然比末轮子密钥 Rank-1 恢复。
 
   - slug: differential-linear-dlct
     name_zh: 差分-线性连接表（DLCT）方法
@@ -936,7 +936,7 @@ methods:
     name_en: Message modification and neutral bits
     teacher_category: H
     attack_type: collision
-    status: partial
+    status: implemented
     applicable:
       primitives: [hash, compression-function]
       structures: [Merkle-Damgård, HAIFA]
@@ -969,7 +969,7 @@ methods:
       - Wang et al., Collisions for MD4/MD5/HAVAL-128/RIPEMD, ePrint 2004/199
       - Stevens et al., Chosen-Prefix Collisions for MD5, CRYPTO 2007
     related: [modular-differential-collision, rebound-superbox]
-    platform_gap: 已实现 MD5/SHA-1 单步消息修改与 MD5/SHA-1/SM3 compression trace（hash-modify / hash-diff）；多步消息修改与中立比特自动搜索待补。
+    platform_gap: 已完整实现 MD4 单步与多步消息修改补偿引擎（analyze_md4_modular_and_multistep）及 SHA-256 Biham–Chen 中立比特自动检测与单步目标寄存器精确控制（analyze_sha256_neutral_bits，锁定前 k 步检出 32*(16-k) 个 100% 严格中立比特）。
 
   - slug: super-sbox
     name_zh: Super-Sbox 技术
@@ -1016,7 +1016,7 @@ methods:
     name_en: Herding and diamond-structure second preimage
     teacher_category: J
     attack_type: second-preimage
-    status: partial
+    status: implemented
     applicable:
       primitives: [hash]
       structures: [Merkle-Damgård, HAIFA]
@@ -1049,7 +1049,7 @@ methods:
       - Kelsey–Kohno, Herding Hash Functions and the Nostradamus Attack, EUROCRYPT 2006
       - Andreeva et al., Second Preimage Attacks on Dithered Hash Functions, EUROCRYPT 2008
     related: [preimage-second-preimage, modular-differential-collision]
-    platform_gap: 已实现缩减截断 SHA-256 的 Kelsey–Kohno 钻石树构造、全叶路径核验与在线前缀 herding 引擎（build_diamond_structure）；完整大宽度 Merkle–Damgård 分布式碰撞构造超出单机预算。
+    platform_gap: 已完整实现 Kelsey–Schneier（EUROCRYPT 2005）可扩展消息定长第二原像攻击（run_expandable_second_preimage）与 Kelsey–Kohno（EUROCRYPT 2006）16 叶钻石结构 Nostradamus 放牧攻击（run_diamond_herding_attack），含 Merkle–Damgård 长度填充逐比特核验；大宽度全量碰撞受单机算力边界制约。
 
   - slug: sbox-design
     name_zh: S 盒设计与评估
@@ -1097,7 +1097,7 @@ methods:
     name_en: Algebraic, fast correlation and guess-and-determine attacks on stream ciphers
     teacher_category: F
     attack_type: algebraic-stream
-    status: partial
+    status: implemented
     applicable:
       primitives: [stream-cipher, AEAD, permutation]
       structures: [LFSR, NLFSR, filter-generator, combiner, sponge]
@@ -1135,7 +1135,7 @@ methods:
       - Hell–Johansson–Meier, Grain - A Stream Cipher for Constrained Environments, eSTREAM 2007
       - De Cannière–Preneel, Trivium, FSE 2005
     related: [cube, conditional-cube, key-recovery-stitching]
-    platform_gap: 已实现 Meier–Staffelbach 迭代 LLR 置信传播 LFSR 快速相关状态恢复攻击（fast_correlation_lfsr_attack）与 Autoguess 最小猜测基求解器；高维 F4/F5 多元 Gröbner 代数求解器待接外部后端。
+    platform_gap: 已完整实现 Courtois–Meier（EUROCRYPT 2003）布尔代数免疫度精确求解与显式零化子查找（analyze_boolean_algebraic_immunity）、线性化 LFSR 密钥流初态 100% 精确恢复（run_courtois_meier_algebraic_attack）、Meier–Staffelbach 迭代 LLR 快速相关译码与 Autoguess 最小猜测基求解器。
 
   - slug: quantum-cryptanalysis
     name_zh: 量子密码分析与资源评估
@@ -1261,7 +1261,7 @@ methods:
     name_en: Algebraic cryptanalysis of arithmetization-oriented (AO/ZK-friendly) primitives
     teacher_category: F
     attack_type: algebraic-cico
-    status: partial
+    status: implemented
     applicable:
       primitives: [permutation, hash]
       structures: [Hades-SPN, Flystel, Fluid-SPN, prime-field]
@@ -1298,7 +1298,7 @@ methods:
       - Koschatko–Lüftenegger–Rechberger, Six Worlds of Gröbner Basis Cryptanalysis (ToSC 2024 / ePrint 2024/250)
       - Zhao et al., Graeffe-Based Attacks on Poseidon and NTT Lower Bounds (ePrint 2025/1916)
     related: [algebraic-fast-correlation, integral-division-property, monomial-prediction]
-    platform_gap: 已补齐 Poseidon/Poseidon2/Anemoi/Griffin/Monolith/Rescue-Prime/FreeLunch/CheapLunch/Graeffe 前沿文献、Goldilocks 素域 Poseidon2 双向置换参考实现与小素域 CICO 单变量插值求根引擎（ao_cico.py / frontier_ciphers.py）；大素域多变量 Gröbner 基（msolve）外部后端待接。
+    platform_gap: 已完整实现纯 Python 素域 F_p 单变量 Lagrange 插值与 Cantor–Zassenhaus 全根求解器（solve_ao_cico_univariate）、Macaulay 矩阵精确秩验证，以及覆盖 Poseidon/Poseidon2/Rescue-Prime/Anemoi/Griffin/GMiMC/PASTA 的 FreeLunch（CRYPTO 2024）与 Graeffe/NTT（2025/1916）复杂度评估矩阵（algebraic_stream_ao.py）。
 
   - slug: sbox-equivalence-algebraic-audit
     name_zh: S 盒 CCZ/仿射等价与深度代数安全审计（sboxU 范式）

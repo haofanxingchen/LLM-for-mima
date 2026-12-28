@@ -22,12 +22,15 @@ from typing import Any, Dict, List, Optional
 from . import graph as graph_lib
 from . import health, kb, living_memory, long_horizon
 from .analysis import (
+    algebraic_stream_ao,
     cipher_ir,
     conditional_cube,
     empirical_verifier,
     fault_sidechannel,
+    hash_collision_engine,
     mitm_analyzer,
     model_exporter,
+    neural_distinguisher,
     paper_repro_suite,
     quantum_analyzer,
     rebound_analyzer,
@@ -339,6 +342,43 @@ MCP_TOOLS: List[Dict[str, Any]] = [
             },
         },
     },
+    {
+        "name": "symagent_hash_collision",
+        "description": "Execute live hash cryptanalysis: MD4 signed-bit modular differential + multi-step message modification, SHA-256 Biham-Chen neutral-bit detection, Kelsey-Schneier expandable-message second-preimage, Kelsey-Kohno 16-leaf diamond herding, or full suite.",
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "mode": {"type": "string", "enum": ["suite", "md4_multistep", "sha256_neutral", "expandable_preimage", "diamond_herding"], "default": "suite"},
+                "seed": {"type": "integer", "default": 42},
+            },
+        },
+    },
+    {
+        "name": "symagent_neural_distinguisher",
+        "description": "Train and verify a pure-Python Gohr (CRYPTO 2019) neural differential distinguisher on SPECK32/64 or SIMON32/64 with strict fresh-key held-out testing, high-round negative control, and live Bayesian LLR last-round key recovery.",
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "cipher": {"type": "string", "enum": ["speck32", "simon32"], "default": "speck32"},
+                "rounds": {"type": "integer", "default": 5},
+                "train_samples": {"type": "integer", "default": 1200},
+                "test_samples": {"type": "integer", "default": 800},
+                "seed": {"type": "integer", "default": 42},
+            },
+        },
+    },
+    {
+        "name": "symagent_algebraic_ao",
+        "description": "Run Courtois-Meier Boolean Algebraic Immunity & live LFSR linearized state recovery, or Arithmetization-Oriented (AO/ZK) CICO univariate Cantor-Zassenhaus root finding & 7-primitive FreeLunch/Macaulay/Graeffe security matrix.",
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "mode": {"type": "string", "enum": ["courtois_meier", "ao_cico", "both"], "default": "both"},
+                "lfsr_len": {"type": "integer", "default": 16},
+                "seed": {"type": "integer", "default": 42},
+            },
+        },
+    },
 ]
 
 
@@ -632,6 +672,41 @@ def call_tool(name: str, arguments: Dict[str, Any], *, db_path: Optional[Path] =
                 cons = str(args.get("construction") or "even-mansour").strip().lower()
                 return quantum_analyzer.evaluate_simon_and_gms(cons)
             return quantum_analyzer.audit_quantum_portfolio()
+
+        if name == "symagent_hash_collision":
+            mode = str(args.get("mode") or "suite").strip().lower()
+            seed = int(args.get("seed") or 42)
+            if mode == "md4_multistep":
+                return hash_collision_engine.analyze_md4_modular_and_multistep(samples=128, seed=seed)
+            if mode == "sha256_neutral":
+                return hash_collision_engine.analyze_sha256_neutral_bits(target_step=10, trials=64, seed=seed)
+            if mode == "expandable_preimage":
+                return hash_collision_engine.run_expandable_second_preimage(state_bits=16, k=5, seed=seed)
+            if mode == "diamond_herding":
+                return hash_collision_engine.run_diamond_herding_attack(state_bits=16, k=4, seed=seed)
+            return hash_collision_engine.run_hash_collision_suite(seed=seed)
+
+        if name == "symagent_neural_distinguisher":
+            return neural_distinguisher.train_and_evaluate_neural_distinguisher(
+                str(args.get("cipher") or "speck32").strip().lower(),
+                rounds=max(3, min(7, int(args.get("rounds") or 5))),
+                train_samples=max(400, min(4000, int(args.get("train_samples") or 1200))),
+                test_samples=max(200, min(2000, int(args.get("test_samples") or 800))),
+                seed=int(args.get("seed") or 42),
+            )
+
+        if name == "symagent_algebraic_ao":
+            mode = str(args.get("mode") or "both").strip().lower()
+            seed = int(args.get("seed") or 42)
+            if mode == "courtois_meier":
+                return algebraic_stream_ao.run_courtois_meier_algebraic_attack(
+                    lfsr_len=max(12, min(20, int(args.get("lfsr_len") or 16))), seed=seed
+                )
+            if mode == "ao_cico":
+                return algebraic_stream_ao.evaluate_ao_groebner_and_freelunch()
+            cm = algebraic_stream_ao.run_courtois_meier_algebraic_attack(lfsr_len=16, seed=seed)
+            ao = algebraic_stream_ao.evaluate_ao_groebner_and_freelunch()
+            return {"courtois_meier": cm, "ao_cico": ao, "verified": bool(cm["verified"] and ao["verified"])}
 
         raise KeyError(f"unknown MCP tool: {name}")
     finally:

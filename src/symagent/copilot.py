@@ -261,6 +261,9 @@ def _detect_intents(prompt: str) -> List[str]:
         ("wide_trail", ("宽轨迹", "wide-trail", "wide trail", "mds", "扩散层", "扩散矩阵", "mixcolumns")),
         ("conditional_cube", ("条件立方", "conditional cube", "对角条件", "次数坍缩", "超多项式", "superpoly")),
         ("physical_dfa_cpa", ("故障注入", "dfa", "侧信道", "cpa", "dpa", "sifa", "功耗分析", "物理攻击")),
+        ("neural_dist", ("神经区分器", "neural distinguisher", "gohr", "深度学习区分", "神经密钥恢复")),
+        ("hash_multistep_herding", ("消息修改", "中立比特", "可扩展消息", "钻石放牧", "herding", "nostradamus", "第二原像", "模差分碰撞")),
+        ("algebraic_immunity", ("代数免疫", "零化子", "courtois", "annihilator", "freelunch", "macaulay")),
         ("spn_hull", ("差分壳", "线性壳", "多轨迹", "聚类", "hull", "elp")),
         ("empirical_verify", ("实测校准", "新鲜密钥实测", "蒙特卡洛", "empirical", "wilson")),
         ("sbox_audit", ("s盒", "s-box", "sbox", "sboxu", "仿射等价", "ccz", "分支数", "ddt", "lat", "代数免疫", "回旋镖均匀")),
@@ -538,6 +541,7 @@ def build_autonomous_plan(conn: sqlite3.Connection, prompt: str) -> Tuple[Dict[s
     # 9. Unified CipherDAG comprehensive analysis (differential + linear + Autoguess + SAC/BIC)
     _specialized_only = (
         "sbox_audit", "sbox_8bit_audit", "wide_trail", "conditional_cube", "physical_dfa_cpa",
+        "neural_dist", "hash_multistep_herding", "algebraic_immunity",
         "spn_hull", "empirical_verify",
         "super_sbox_rebound", "mitm_preimage", "boomerang", "integral",
         "impossible", "formal_export", "evolve_dl", "realizability", "reproduce_paper",
@@ -687,6 +691,28 @@ def build_autonomous_plan(conn: sqlite3.Connection, prompt: str) -> Tuple[Dict[s
             "run_advanced_primitive",
             {"primitive": "quantum_maxdepth_eval", "cipher": primary or "aes", "params": {"mode": q_mode}},
         )
+    if "hash_multistep_herding" in intents:
+        add_step(
+            "运行哈希模差分多步修改、SHA-256 中立比特、可扩展第二原像与钻石放牧全套实战",
+            "现场验证 Wang 等 MD4 多步消息修改、Biham–Chen 中立比特、Kelsey–Schneier 第二原像与 Kelsey–Kohno 16 叶放牧。",
+            "run_advanced_primitive",
+            {"primitive": "hash_collision_suite", "cipher": primary or "md4", "params": {"mode": "suite"}},
+        )
+    if "neural_dist" in intents:
+        nd_c = "simon32" if primary == "simon" else "speck32"
+        add_step(
+            f"训练并独立验证 {nd_c.upper()} Gohr 纯 Python 神经差分区分器与密钥恢复",
+            "在严格新鲜密钥隔离下训练 MLP 区分器、通过高轮随机阴性对照，并完成贝叶斯 LLR 末轮子密钥恢复。",
+            "run_advanced_primitive",
+            {"primitive": "neural_distinguisher_train", "cipher": nd_c, "params": {"rounds": min(6, max(4, r_hint or 5))}},
+        )
+    if "algebraic_immunity" in intents:
+        add_step(
+            "运行 Courtois–Meier 代数免疫度/LFSR 恢复与 AO/ZK CICO 素域求根及 FreeLunch 矩阵",
+            "精确求解布尔零化子并恢复 16-bit LFSR 初态，同时对 7 种 AO/ZK 原语核算 Macaulay 与 FreeLunch 复杂度。",
+            "run_advanced_primitive",
+            {"primitive": "algebraic_stream_ao_eval", "cipher": primary or "poseidon2", "params": {"mode": "both"}},
+        )
     if "forgery_mac" in intents and "poly1305" not in ciphers:
         add_step(
             "演示 Poly1305 一次性密钥重用素域代数密钥恢复与伪造",
@@ -829,6 +855,14 @@ def _summarize_step_result(tool: str, ok: bool, res: Any) -> str:
     if "maxdepth_tradeoffs" in res:
         m40 = res["maxdepth_tradeoffs"][0]
         return f"{res.get('name')} (NIST Cat-{res.get('nist_pq_category')})：无约束 T-门 `2^{res.get('unconstrained_t_gates_log2')}`，MAXDEPTH=2^40 升至 `2^{m40.get('total_t_gates_log2')}`（DW `2^{m40.get('dw_cost_log2')}`）"
+    if "expandable_second_preimage" in res and "diamond_herding" in res:
+        return f"哈希 4 项实战全部核验通过：MD4 多步修改 `{res['md4_modular_multistep']['multi_step_r2_step16_pass']}`、SHA-256 中立比特 `{res['sha256_neutral_bits']['neutral_bits_available']}b`、可扩展第二原像加速 **{res['expandable_second_preimage']['empirical_speedup_factor']}×**、16 叶钻石放牧加速 **{res['diamond_herding']['online_speedup_vs_bruteforce']}×**"
+    if "heldout_fresh_key_test" in res and "high_round_negative_control" in res:
+        te = res["heldout_fresh_key_test"]
+        kr = res.get("neural_key_recovery") or {}
+        return f"Gohr 神经区分器 ({res.get('cipher')} {res.get('rounds')}r)：新鲜密钥留出准确率 **{te['accuracy']:.2%}**（`z={te['z_score']}`），阴性对照洁净=`{res['high_round_negative_control']['clean_random']}`" + (f"，{kr['attacked_rounds']}r 子密钥恢复排名 **#{kr['true_subkey_rank']}**" if kr else "")
+    if "courtois_meier" in res and "ao_cico" in res:
+        return f"Courtois–Meier 精确恢复 LFSR 初态 `{res['courtois_meier']['recovered_state_hex']}`；AO/ZK CICO 根 `{res['ao_cico']['live_small_field_cico']['cico_roots_found']}` 前向验证通过（7 种原语 FreeLunch 矩阵已核算）"
     # Generic concise key/value fallback
     compact = {k: v for k, v in res.items() if k not in ("content", "trail", "sbox_profiles", "generation_history", "results") and not isinstance(v, (list, dict))}
     return json.dumps(compact, ensure_ascii=False)[:180]

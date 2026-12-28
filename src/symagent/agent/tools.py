@@ -1137,7 +1137,7 @@ TOOL_SCHEMAS: List[Dict[str, Any]] = [
         "type": "function",
         "function": {
             "name": "run_advanced_primitive",
-            "description": "Run one of SymAgent's 31 advanced cryptanalytic engines: impossible_boomerang, super_sbox_inbound, quantum_resources, simon_even_mansour, diamond_herding, ml_distinguisher, biclique_partition, branch_number, monomial_prediction, fast_correlation_lfsr, mitm_preimage, invariant_subspace, truncated_diff, sponge_collision_zerosum, dag_linear_and_stats, sbox_invariants_and_equiv, trail_realizability, blind_benchmark, frontier_cipher_analysis, export_formal_models, evolve_distinguisher, spn_hull_clustering, rebound_analyze, mitm_dag_analyze, empirical_verify, audit_8bit_sboxes, dag_formal_prove, wide_trail_audit, conditional_cube_analyze, physical_fault_suite, or quantum_maxdepth_eval.",
+            "description": "Run one of SymAgent's 34 advanced cryptanalytic engines: impossible_boomerang, super_sbox_inbound, quantum_resources, simon_even_mansour, diamond_herding, ml_distinguisher, biclique_partition, branch_number, monomial_prediction, fast_correlation_lfsr, mitm_preimage, invariant_subspace, truncated_diff, sponge_collision_zerosum, dag_linear_and_stats, sbox_invariants_and_equiv, trail_realizability, blind_benchmark, frontier_cipher_analysis, export_formal_models, evolve_distinguisher, spn_hull_clustering, rebound_analyze, mitm_dag_analyze, empirical_verify, audit_8bit_sboxes, dag_formal_prove, wide_trail_audit, conditional_cube_analyze, physical_fault_suite, quantum_maxdepth_eval, hash_collision_suite, neural_distinguisher_train, or algebraic_stream_ao_eval.",
             "parameters": {
                 "type": "object",
                 "properties": {
@@ -1175,6 +1175,9 @@ TOOL_SCHEMAS: List[Dict[str, Any]] = [
                             "conditional_cube_analyze",
                             "physical_fault_suite",
                             "quantum_maxdepth_eval",
+                            "hash_collision_suite",
+                            "neural_distinguisher_train",
+                            "algebraic_stream_ao_eval",
                         ],
                     },
                     "cipher": {"type": "string", "default": "present"},
@@ -2576,6 +2579,45 @@ def execute_tool(name: str, arguments: Dict[str, Any], ctx: ToolContext) -> Dict
                     res = _qa.evaluate_simon_and_gms(str(params.get("construction") or "even-mansour").lower())
                 else:
                     res = _qa.audit_quantum_portfolio()
+            elif prim == "hash_collision_suite":
+                from ..analysis import hash_collision_engine as _hc
+
+                mode = str(params.get("mode") or "suite").strip().lower()
+                seed = int(params.get("seed", 42))
+                if mode == "md4_multistep":
+                    res = _hc.analyze_md4_modular_and_multistep(samples=128, seed=seed)
+                elif mode == "sha256_neutral":
+                    res = _hc.analyze_sha256_neutral_bits(target_step=10, trials=64, seed=seed)
+                elif mode == "expandable_preimage":
+                    res = _hc.run_expandable_second_preimage(state_bits=16, k=5, seed=seed)
+                elif mode == "diamond_herding":
+                    res = _hc.run_diamond_herding_attack(state_bits=16, k=4, seed=seed)
+                else:
+                    res = _hc.run_hash_collision_suite(seed=seed)
+            elif prim == "neural_distinguisher_train":
+                from ..analysis import neural_distinguisher as _nd
+
+                c_nd = "simon32" if "simon" in cipher else "speck32"
+                res = _nd.train_and_evaluate_neural_distinguisher(
+                    c_nd,
+                    rounds=int(params.get("rounds", 5)),
+                    train_samples=int(params.get("train_samples", 1200)),
+                    test_samples=int(params.get("test_samples", 800)),
+                    seed=int(params.get("seed", 42)),
+                )
+            elif prim == "algebraic_stream_ao_eval":
+                from ..analysis import algebraic_stream_ao as _ao
+
+                mode = str(params.get("mode") or "both").strip().lower()
+                seed = int(params.get("seed", 42))
+                if mode == "courtois_meier":
+                    res = _ao.run_courtois_meier_algebraic_attack(lfsr_len=int(params.get("lfsr_len", 16)), seed=seed)
+                elif mode == "ao_cico":
+                    res = _ao.evaluate_ao_groebner_and_freelunch()
+                else:
+                    cm = _ao.run_courtois_meier_algebraic_attack(lfsr_len=16, seed=seed)
+                    ao = _ao.evaluate_ao_groebner_and_freelunch()
+                    res = {"courtois_meier": cm, "ao_cico": ao, "verified": bool(cm["verified"] and ao["verified"])}
             else:
                 return {"ok": False, "result": f"unknown primitive: {prim}"}
             ok_flag = bool(res.get("verified", True))

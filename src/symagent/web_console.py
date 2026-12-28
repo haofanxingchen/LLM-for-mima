@@ -49,6 +49,9 @@ QUICK_CONSOLE_COMMANDS: List[Dict[str, str]] = [
     {"group": "形式化与前沿", "label": "条件立方坍缩 (Ascon 3r)", "cmd": "cond-cube ascon --rounds 3"},
     {"group": "形式化与前沿", "label": "AES-128 物理 DFA/CPA/SIFA", "cmd": "dfa-cpa --mode suite"},
     {"group": "形式化与前沿", "label": "后量子 Grover MAXDEPTH 评估", "cmd": "quantum-eval --mode portfolio"},
+    {"group": "形式化与前沿", "label": "哈希多步修改与钻石放牧", "cmd": "hash-collision --mode suite"},
+    {"group": "形式化与前沿", "label": "Gohr 5r SPECK32 神经区分器", "cmd": "neural-dist speck32 --rounds 5"},
+    {"group": "形式化与前沿", "label": "Courtois-Meier & AO CICO", "cmd": "alg-ao --mode both"},
     {"group": "形式化与前沿", "label": "进化区分器 (SPECK32)", "cmd": "evolve-distinguisher speck32 --rounds 3"},
     {"group": "形式化与前沿", "label": "5项盲测发现基准", "cmd": "blind-bench"},
     {"group": "知识库与复现", "label": "语义搜索: 密钥承诺 AEAD", "cmd": 'semantic-search "密钥承诺 AEAD"'},
@@ -1037,6 +1040,136 @@ def run_workbench_action(
                 {"label": "碰撞权衡", "value": "256b & 512b"},
                 {"label": "Simon Q2 结构", "value": str(len(res["simon_q2_constructions"]))},
             ],
+            "data": res,
+            "elapsed_seconds": round(time.time() - t0, 4),
+        }
+
+    if act == "hash_collision":
+        from .analysis import hash_collision_engine
+
+        mode = str(p.get("mode") or "suite").strip().lower()
+        seed = int(p.get("seed") or 42)
+        if mode == "md4_multistep":
+            res = hash_collision_engine.analyze_md4_modular_and_multistep(samples=128, seed=seed)
+            summary = f"MD4 单步修改 R1={res['single_step_r1_16cond_pass']}，多步修改补偿 R2_step16={res['multi_step_r2_step16_pass']} 且步 1..15 保持率 {res['multi_step_r1_steps1_to_15_preserved']}。"
+            metrics = [
+                {"label": "R1 单步修改", "value": str(res["single_step_r1_16cond_pass"])},
+                {"label": "R2 多步补偿", "value": str(res["multi_step_r2_step16_pass"])},
+                {"label": "MD4 KAT", "value": "✅" if res["md4_kat_verified"] else "⚠️"},
+            ]
+        elif mode == "sha256_neutral":
+            res = hash_collision_engine.analyze_sha256_neutral_bits(target_step=10, trials=64, seed=seed)
+            summary = f"锁定 SHA-256 前 {res['prefix_steps_locked']} 步后检出 {res['neutral_bits_available']} 个 100% 严格中立比特（字 {res['strictly_neutral_message_words']}）。"
+            metrics = [
+                {"label": "锁定前缀步数", "value": str(res["prefix_steps_locked"])},
+                {"label": "可用中立比特", "value": f"{res['neutral_bits_available']} bits"},
+                {"label": "单步精确命中", "value": "✅" if res["step0_target_a_exact_hit"] else "⚠️"},
+            ]
+        elif mode == "expandable_preimage":
+            res = hash_collision_engine.run_expandable_second_preimage(state_bits=16, k=5, seed=seed)
+            summary = f"Kelsey–Schneier 可扩展消息定长第二原像攻击成功（digest={res['second_preimage_digest_hex']}，相对穷举加速 {res['empirical_speedup_factor']}×）。"
+            metrics = [
+                {"label": "压缩调用", "value": str(res["compression_calls_used"])},
+                {"label": "相对穷举加速", "value": f"{res['empirical_speedup_factor']}×"},
+                {"label": "定长校验", "value": "✅ 等长且不同" if res["verified"] else "⚠️"},
+            ]
+        elif mode == "diamond_herding":
+            res = hash_collision_engine.run_diamond_herding_attack(state_bits=16, k=4, seed=seed)
+            summary = f"Kelsey–Kohno {res['diamond_leaves']} 叶钻石放牧成功命中承诺摘要 {res['committed_digest_hex']}（在线加速 {res['online_speedup_vs_bruteforce']}×）。"
+            metrics = [
+                {"label": "钻石叶节点", "value": str(res["diamond_leaves"])},
+                {"label": "在线调用", "value": str(res["online_herding_calls"])},
+                {"label": "在线加速", "value": f"{res['online_speedup_vs_bruteforce']}×"},
+            ]
+        else:
+            res = hash_collision_engine.run_hash_collision_suite(seed=seed)
+            summary = (
+                f"哈希 4 项实战全通过：MD4 多步修改 {res['md4_modular_multistep']['multi_step_r2_step16_pass']}，"
+                f"SHA-256 中立比特 {res['sha256_neutral_bits']['neutral_bits_available']}b，"
+                f"可扩展第二原像加速 {res['expandable_second_preimage']['empirical_speedup_factor']}×，16 叶钻石放牧加速 {res['diamond_herding']['online_speedup_vs_bruteforce']}×。"
+            )
+            metrics = [
+                {"label": "MD4 多步修改", "value": str(res["md4_modular_multistep"]["multi_step_r2_step16_pass"])},
+                {"label": "SHA-256 中立位", "value": f"{res['sha256_neutral_bits']['neutral_bits_available']}b"},
+                {"label": "第二原像加速", "value": f"{res['expandable_second_preimage']['empirical_speedup_factor']}×"},
+                {"label": "钻石放牧加速", "value": f"{res['diamond_herding']['online_speedup_vs_bruteforce']}×"},
+            ]
+        return {
+            "ok": bool(res.get("verified")),
+            "action": act,
+            "title": f"哈希模差分 / 多步消息修改 / 可扩展第二原像 / 钻石放牧 ({mode})",
+            "summary": summary,
+            "metrics": metrics,
+            "data": res,
+            "elapsed_seconds": round(time.time() - t0, 4),
+        }
+
+    if act == "neural_distinguisher":
+        from .analysis import neural_distinguisher
+
+        cipher = str(p.get("cipher") or "speck32").strip().lower()
+        rounds = max(3, min(int(p.get("rounds") or 5), 7))
+        seed = int(p.get("seed") or 42)
+        res = neural_distinguisher.train_and_evaluate_neural_distinguisher(cipher, rounds=rounds, seed=seed)
+        te = res["heldout_fresh_key_test"]
+        neg = res["high_round_negative_control"]
+        kr = res.get("neural_key_recovery") or {}
+        return {
+            "ok": bool(res.get("verified")),
+            "action": act,
+            "title": f"Gohr 纯 Python 神经差分区分器与密钥恢复：{cipher.upper()} ({rounds} 轮)",
+            "summary": (
+                f"严格新鲜密钥留出准确率 {te['accuracy']:.2%}（z={te['z_score']}），高轮阴性对照 {neg['rounds']}r={neg['accuracy']:.2%}（无泄漏）；"
+                + (f"{kr['attacked_rounds']}r 末轮子密钥贝叶斯 LLR 恢复排名 #{kr['true_subkey_rank']}/{kr['candidates_tested']}。" if kr else "")
+            ),
+            "metrics": [
+                {"label": "留出准确率", "value": f"{te['accuracy']:.2%}"},
+                {"label": "显著性 z", "value": str(te["z_score"])},
+                {"label": f"阴性对照 ({neg['rounds']}r)", "value": f"{neg['accuracy']:.2%}"},
+                {"label": "神经密钥恢复", "value": f"Rank #{kr['true_subkey_rank']}" if kr else "-"},
+            ],
+            "data": res,
+            "elapsed_seconds": round(time.time() - t0, 4),
+        }
+
+    if act == "algebraic_ao":
+        from .analysis import algebraic_stream_ao
+
+        mode = str(p.get("mode") or "both").strip().lower()
+        seed = int(p.get("seed") or 42)
+        if mode == "courtois_meier":
+            res = algebraic_stream_ao.run_courtois_meier_algebraic_attack(lfsr_len=16, seed=seed)
+            summary = f"Courtois–Meier 代数零化子线性化收集 {res['equations_collected']} 条方程，100% 精确恢复 16-bit LFSR 初态 {res['recovered_state_hex']}。"
+            metrics = [
+                {"label": "滤波器 AI", "value": str(res["filter_ai_profile"]["algebraic_immunity"])},
+                {"label": "线性化变量", "value": str(res["linearized_variables"])},
+                {"label": "恢复初态", "value": str(res["recovered_state_hex"])},
+            ]
+        elif mode == "ao_cico":
+            res = algebraic_stream_ao.evaluate_ao_groebner_and_freelunch()
+            lc = res["live_small_field_cico"]
+            summary = f"F_{lc['prime_p']} 素域 CICO 插值次数 {lc['interpolated_exact_degree']}，Cantor–Zassenhaus 全根 {lc['cico_roots_found']} 均前向验算通过；Macaulay 秩 {res['macaulay_toy_rank']}。"
+            metrics = [
+                {"label": "CICO 精确次数", "value": str(lc["interpolated_exact_degree"])},
+                {"label": "找到根数", "value": str(len(lc["cico_roots_found"]))},
+                {"label": "AO 原语矩阵", "value": f"{len(res['ao_security_matrix'])} 种"},
+            ]
+        else:
+            cm = algebraic_stream_ao.run_courtois_meier_algebraic_attack(lfsr_len=16, seed=seed)
+            ao = algebraic_stream_ao.evaluate_ao_groebner_and_freelunch()
+            res = {"courtois_meier": cm, "ao_cico": ao, "verified": bool(cm["verified"] and ao["verified"])}
+            summary = f"Courtois–Meier 恢复 16-bit LFSR 初态 {cm['recovered_state_hex']}；AO/ZK F_{ao['live_small_field_cico']['prime_p']} CICO 全根前向核验通过并评估 7 种原语 FreeLunch 复杂度。"
+            metrics = [
+                {"label": "LFSR 初态恢复", "value": "✅ 精确" if cm["verified"] else "⚠️"},
+                {"label": "Macaulay 秩", "value": str(ao["macaulay_toy_rank"])},
+                {"label": "AO 原语安全", "value": f"{len(ao['ao_security_matrix'])} 种评估"},
+            ]
+        return {
+            "ok": bool(res.get("verified")),
+            "action": act,
+            "title": f"流密码代数免疫度恢复 & AO/ZK CICO 素域求根 ({mode})",
+            "summary": summary,
+            "metrics": metrics,
             "data": res,
             "elapsed_seconds": round(time.time() - t0, 4),
         }

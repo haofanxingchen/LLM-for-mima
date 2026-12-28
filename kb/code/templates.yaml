@@ -818,3 +818,33 @@ templates:
     repo_url: "https://github.com/haofanxingchen/LLM-for-mima"
     path: "src/symagent/analysis/quantum_analyzer.py"
     tags: ["quantum", "Grover", "MAXDEPTH", "CNS", "Simon", "post-quantum", "implemented"]
+
+  - slug: symagent-hash-collision-engine
+    name: SymAgent Hash Modular Differential, Multi-Step Modification & Diamond Herding Engine
+    category: solver-engine
+    language: Python
+    solver: "Custom ARX / Meet-in-the-Middle"
+    description: "端到端实现 Wang 等 MD4 有符号比特模差分与多步消息修改补偿、SHA-256 Biham–Chen 中立比特自动检测、Kelsey–Schneier 可扩展消息定长第二原像攻击与 Kelsey–Kohno 钻石结构 Nostradamus 放牧攻击。"
+    repo_url: "https://github.com/haofanxingchen/LLM-for-mima"
+    path: "src/symagent/analysis/hash_collision_engine.py"
+    tags: ["collision", "message-modification", "neutral-bits", "herding", "second-preimage", "implemented"]
+
+  - slug: symagent-neural-distinguisher
+    name: SymAgent Pure-Python Gohr Neural Differential Distinguisher & Key-Recovery Engine
+    category: ml-cryptanalysis
+    language: Python
+    solver: "Pure-Python MLP SGD + Bayesian LLR"
+    description: "零外部依赖纯 Python 复现 Gohr（CRYPTO 2019）差分剥离特征神经区分器：支持 SPECK32/64 5r 与 SIMON32/64 MLP 训练、严格新鲜密钥留出测试、高轮随机阴性对照，以及 6r SPECK32 末轮子密钥贝叶斯对数似然比 Rank-1 恢复。"
+    repo_url: "https://github.com/haofanxingchen/LLM-for-mima"
+    path: "src/symagent/analysis/neural_distinguisher.py"
+    tags: ["neural-distinguisher", "Gohr", "SPECK", "SIMON", "key-recovery", "implemented"]
+
+  - slug: symagent-algebraic-stream-ao
+    name: SymAgent Courtois-Meier Algebraic Immunity & AO/ZK CICO Cantor-Zassenhaus Solver
+    category: algebraic-cryptanalysis
+    language: Python
+    solver: "GF(2) / F_p Linear Algebra + Cantor-Zassenhaus"
+    description: "集成精确 GF(2) 布尔函数代数免疫度与零化子求解、Courtois–Meier LFSR 线性化初态 100% 恢复、F_p 单变量插值 + Cantor–Zassenhaus CICO 全根求解、Macaulay 矩阵秩核验与 7 种 AO/ZK 原语 FreeLunch/Graeffe 复杂度矩阵。"
+    repo_url: "https://github.com/haofanxingchen/LLM-for-mima"
+    path: "src/symagent/analysis/algebraic_stream_ao.py"
+    tags: ["algebraic-immunity", "Courtois-Meier", "AO-hash", "CICO", "FreeLunch", "implemented"]
