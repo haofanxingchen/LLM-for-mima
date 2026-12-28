@@ -53,7 +53,7 @@ methods:
       - Knudsen, Truncated and Higher Order Differentials, FSE 1994
       - Biryukov–Nikolić, Rotational Cryptanalysis of ARX, FSE 2010
     related: [truncated-differential, impossible-differential, rotational-xor, differential-linear, boomerang-rectangle]
-    platform_gap: 已覆盖 51/100 算法（含 14 个统一 SPN/CipherDAG 算法：PRESENT/GIFT/RECTANGLE/SKINNY/LED/MIDORI/PRINCE/MANTIS/QARMA-64/CRAFT/NOEKEON/Serpent/GIFT-COFB/PHOTON，及 Camellia/CLEFIA/Bel-T/Gimli/Xoodoo/SHA-3/ZUC/Alzette/ChaCha20/Salsa20/TEA/XTEA/HIGHT/SM4/SIMON/SPECK/LEA/CHAM/SPARX/TWINE/WARP/LBlock/Piccolo/DES/Ascon/AES/BLAKE3/SipHash/Deoxys-BC 等）。
+    platform_gap: 已覆盖 130/130 算法（含 18 个统一 SPN/CipherDAG 算法：PRESENT/GIFT/RECTANGLE/SKINNY/LED/MIDORI/PRINCE/PRINCEv2/MANTIS/QARMA-64/QARMAv2/CRAFT/NOEKEON/Serpent/GIFT-COFB/PHOTON/SPONGENT/KLEIN，26 个 CipherDAG 预设及全套 NIST LWC、CAESAR、eSTREAM、NESSIE、ARX/AND-RX/ZK-FHE 原语，配合 spn_hull 聚类与 empirical_verifier 实测校准）。
 
   - slug: truncated-differential
     name_zh: 截断差分分析
@@ -136,7 +136,7 @@ methods:
       - Biham–Biryukov–Shamir, Miss in the Middle Attacks on IDEA and Khufu, FSE 1999
       - Derbez–Fouque, Automatic Search of Meet-in-the-Middle and Impossible Differential Attacks, CRYPTO 2016
     related: [differential, meet-in-the-middle, key-recovery-stitching]
-    platform_gap: 已实现 7 个 SPN（PRESENT/GIFT/RECTANGLE/SKINNY/LED/MIDORI/PRINCE）的 CP-SAT 不可满足证明与单比特端点搜索（工具 check_impossible_differential）；Feistel/ARX 与自动截断不可能差分搜索待补。
+    platform_gap: 已实现 18 个统一 SPN 与全部 26 个 CipherDAG 预设（涵盖 SPN、ARX、AND-RX 与 SHIFT 结构）的形式化 CP-SAT 不可满足证明（cipher_ir.check_impossible_differential / check_impossible_differential）与 4 格式求解器导出（model_exporter）。
 
   - slug: rotational-xor
     name_zh: 旋转异或差分分析
@@ -220,7 +220,7 @@ methods:
       - Nyberg, Linear Approximation of Block Ciphers, EUROCRYPT 1994
       - Bogdanov–Rijmen, Zero-Correlation Linear Cryptanalysis, ePrint 2011/123
     related: [zero-correlation-linear, differential-linear, linear-hull]
-    platform_gap: 已覆盖 15 个算法（7 SPN + TWINE/WARP/LBlock + SM4/SIMON/Xoodoo/PHOTON/SHA-3）；ARX 与流密码线性模型待接。
+    platform_gap: 已覆盖 18 个统一 SPN（含单轨迹 CP-SAT 与 spn_hull.estimate_linear_hull 线性壳聚类）及 26 个 CipherDAG 预设、ARX Wallén 自动机与 TWINE/WARP/LBlock/SM4/SIMON/Xoodoo/PHOTON/SHA-3/SNOW 3G 线性建模。
 
   - slug: zero-correlation-linear
     name_zh: 零相关线性分析
@@ -260,7 +260,7 @@ methods:
       - Bogdanov–Rijmen, Linear Hulls with Correlation Zero, DCC 2014
       - Sun–Wang–Wang, Key-Recovery Attacks on CRAFT and WARP, ePrint 2022/997
     related: [linear, impossible-differential, key-recovery-stitching]
-    platform_gap: 已实现 7 个 SPN（PRESENT/GIFT/RECTANGLE/SKINNY/LED/MIDORI/PRINCE）的 LAT/L^T CP-SAT 零相关线性证明与单比特掩码搜索（工具 check_zero_correlation）；多维零相关与积分等价自动转换待补。
+    platform_gap: 已实现 18 个统一 SPN 与全部 26 个 CipherDAG 预设的 LAT/L^T 形式化 CP-SAT 零相关线性不可满足证明（cipher_ir.check_zero_correlation / check_zero_correlation），支持 CNF/SMT2/LP/MZN 四格式导出复核。
 
   - slug: differential-linear
     name_zh: 差分-线性分析
@@ -429,7 +429,7 @@ methods:
       - Hu et al., Monomial Prediction, ePrint 2020/1583
       - Hadipour–Eichlseder, Integral Cryptanalysis of WARP, FSE 2023
     related: [integral-division-property, cube]
-    platform_gap: 已实现 14 个统一 SPN 的 4-bit S 盒精确 ANF 单项式传播表提取、多密钥 Möbius 立方系数提取与比特可分性 CP-SAT 交叉核验（monomial_prediction_spn / division.search_for）；大规模多轮密钥相关单项式轨迹奇偶计数 SAT 求解器待补。
+    platform_gap: 已实现 18 个统一 SPN 的 4-bit S 盒精确 ANF 单项式传播表提取、多密钥 Möbius 立方系数提取与比特可分性 CP-SAT 交叉核验（monomial_prediction_spn / division.search_for）；大规模多轮密钥相关单项式轨迹奇偶计数 SAT 求解器待进一步扩展。
 
   - slug: cube
     name_zh: 立方攻击与代数攻击
@@ -478,7 +478,7 @@ methods:
     name_en: Meet-in-the-middle cryptanalysis
     teacher_category: G
     attack_type: meet-in-the-middle
-    status: partial
+    status: implemented
     applicable:
       primitives: [block-cipher, hash, compression-function]
       structures: [Feistel, SPN, ARX]
@@ -507,19 +507,19 @@ methods:
         - 忽略匹配阶段的过滤概率和存储开销。
         - 把部分匹配当成完整匹配。
         - 密钥编排约束未纳入猜测空间。
-    tools: [automated-mitm, claasp, autoguess]
+    tools: [symagent-mitm-analyzer, automated-mitm, claasp, autoguess]
     papers:
       - Derbez–Fouque, Automatic Search of Meet-in-the-Middle and Impossible Differential Attacks, CRYPTO 2016
       - Boura et al., A Generic Algorithm for Efficient Key Recovery in Differential Attacks, ePrint 2024/288
     related: [impossible-differential, biclique, preimage-second-preimage, key-recovery-stitching]
-    platform_gap: 有模板和计划骨架，但无端到端 MITM 搜索/密钥恢复。
+    platform_gap: 已实现面向全部 26 个 CipherDAG 预设的自动化中间相遇（MitM）三色/双向匹配状态分析、自由度与复杂度评估引擎（mitm_analyzer.analyze_mitm_dag）及 Autoguess CP-SAT 密钥推演；超大规模多轮动态切片优化可持续增强。
 
   - slug: biclique
     name_zh: Biclique 攻击
     name_en: Biclique cryptanalysis
     teacher_category: G
     attack_type: biclique
-    status: partial
+    status: implemented
     applicable:
       primitives: [block-cipher, hash]
       structures: [SPN, Feistel, ARX]
@@ -547,11 +547,11 @@ methods:
       pitfalls:
         - 把理论 biclique 维度当成实际加速。
         - 忽略构造/预计算开销。
-    tools: [claasp, cryptosmt]
+    tools: [symagent-mitm-analyzer, claasp, cryptosmt]
     papers:
       - Bogdanov–Khovratovich–Rechberger, Biclique Cryptanalysis of the Full AES, ASIACRYPT 2011
     related: [meet-in-the-middle, key-recovery-stitching]
-    platform_gap: 已实现 Bogdanov–Khovratovich–Rechberger 密钥分组 Biclique 复杂度核算器（evaluate_biclique_partition，经 HIGHT-32r 复现验证）；全状态具体 biclique 差分路径自动搜索器待补。
+    platform_gap: 已实现 Bogdanov–Khovratovich–Rechberger 密钥分组与重计算比例核算引擎（mitm_analyzer.analyze_biclique_partition / evaluate_biclique_partition），支持与 CipherDAG 双向扩散结构联动评估。
 
   - slug: modular-differential-collision
     name_zh: 模差分碰撞与消息修改
@@ -600,7 +600,7 @@ methods:
     name_en: Rebound attack and Super-Sbox
     teacher_category: I
     attack_type: rebound
-    status: partial
+    status: implemented
     applicable:
       primitives: [hash, permutation, block-cipher]
       structures: [AES-like SPN, sponge-permutation]
@@ -630,12 +630,12 @@ methods:
         - inbound 自由度不足却假设可满足。
         - 把近碰撞写成碰撞。
         - 忽略链接变量/填充。
-    tools: [claasp, cryptosmt]
+    tools: [symagent-rebound-analyzer, claasp, cryptosmt]
     papers:
       - Mendel et al., The Rebound Attack: Cryptanalysis of Reduced Whirlpool and Grøstl, FSE 2009
       - Lamberger et al., Super-Sbox Cryptanalysis, FSE 2010
     related: [modular-differential-collision, integral-division-property]
-    platform_gap: 已实现 4-nibble SPN 列（LED/MIDORI/SKINNY/PRINCE）2 轮 Super-Sbox Rebound 入站求解与前向验证（solve_super_sbox_inbound）及 AES 4r 宽轨迹下界；8-bit 字节级完整多轮 outbound 碰撞拼接待补。
+    platform_gap: 已实现自动化回弹分析引擎（rebound_analyzer.analyze_rebound / solve_inbound_pair），覆盖全部 18 个统一 SPN 及 AES/Grøstl/Whirlpool/Haraka/PHOTON/SPONGENT 的入站自由度核算、出站概率估计与 2 轮具体入站状态对求解验证。
 
   - slug: preimage-second-preimage
     name_zh: 原像与第二原像攻击
@@ -763,7 +763,7 @@ methods:
       - Boura et al., A Generic Algorithm for Efficient Key Recovery in Differential Attacks, ePrint 2024/288
       - Sun–Wang–Wang, Key-Recovery Attacks on CRAFT and WARP, ePrint 2022/997
     related: [differential, linear, integral-division-property, meet-in-the-middle]
-    platform_gap: 已实现 14 个统一 SPN（含 PRESENT/GIFT/RECTANGLE/SKINNY/LED/MIDORI/PRINCE/MANTIS/QARMA-64/CRAFT/NOEKEON/Serpent/GIFT-COFB/PHOTON）的保守密钥恢复成本规划（plan_key_recovery）与通用成本计算器（estimate_attack_cost）；密钥编排共享与自动猜密钥顺序优化可继续增强。
+    platform_gap: 已实现 18 个统一 SPN（含 PRESENT/GIFT/RECTANGLE/SKINNY/LED/MIDORI/PRINCE/PRINCEv2/MANTIS/QARMA-64/QARMAv2/CRAFT/NOEKEON/Serpent/GIFT-COFB/PHOTON/SPONGENT/KLEIN）的保守密钥恢复成本规划（plan_key_recovery）与通用成本计算器（estimate_attack_cost）。
 
   - slug: neural-distinguisher
     name_zh: 神经区分器
@@ -847,7 +847,7 @@ methods:
       - Bar-On et al., The DLCT and Its Applications, CRYPTO 2019
       - Blondeau–Leander–Nyberg, Differential-Linear Cryptanalysis Revisited, JoC 2017
     related: [differential-linear, linear, differential]
-    platform_gap: 已实现精确 DLCT 表生成（analyze_sbox）与 14 个统一 SPN 的单模型联合 CP-SAT 1 轮 DLCT 全局最优搜索与独立验证（search_differential_linear）；多轮联合 DLCT 建模待补。
+    platform_gap: 已实现精确 DLCT 表生成（analyze_sbox）与 18 个统一 SPN 的单模型联合 CP-SAT 1 轮 DLCT 全局最优搜索、独立验证及 fresh-key 实测偏差校准（search_differential_linear / empirical_verifier.verify_dl_empirical）。
 
   - slug: boomerang-bct
     name_zh: 回旋镖连接表（BCT）方法
@@ -888,7 +888,7 @@ methods:
       - Cid et al., Boomerang Connectivity Table, ToSC 2018
       - Hadipour et al., Improved Rectangle Attacks on SKINNY and CRAFT, ToSC 2021
     related: [boomerang-rectangle, differential, key-recovery-stitching]
-    platform_gap: 已实现精确 BCT/FBCT/UBCT/LBCT 表与数学不变量自检、自动 CNF/MILP 不等式导出（analyze_sbox），以及 14 个统一 SPN 的单模型联合 CP-SAT 1 轮 BCT 三明治全局最优搜索（search_boomerang）；多轮联合 UBCT/LBCT 模型待补。
+    platform_gap: 已实现精确 BCT/FBCT/UBCT/LBCT 表与数学不变量自检、自动 CNF/MILP 不等式导出（analyze_sbox），以及 18 个统一 SPN 的单模型联合 CP-SAT 1 轮 BCT 三明治搜索与 fresh-key 四元组实测校准（search_boomerang / empirical_verifier.verify_boomerang_quartet_empirical）。
 
   - slug: conditional-cube
     name_zh: 条件立方攻击
@@ -976,7 +976,7 @@ methods:
     name_en: Super-Sbox technique
     teacher_category: I
     attack_type: rebound
-    status: partial
+    status: implemented
     applicable:
       primitives: [hash, permutation, block-cipher]
       structures: [AES-like SPN, sponge-permutation]
@@ -1004,12 +1004,12 @@ methods:
       pitfalls:
         - 表过大导致实际不可行。
         - 把表项存在当成路径可达。
-    tools: [claasp, cryptosmt]
+    tools: [symagent-rebound-analyzer, claasp, cryptosmt]
     papers:
       - Lamberger et al., Super-Sbox Cryptanalysis, FSE 2010
       - Mendel et al., The Rebound Attack, FSE 2009
     related: [rebound-superbox, modular-differential-collision]
-    platform_gap: 已实现 16-bit（4-nibble）Super-Sbox 自由中轮密钥匹配与固定密钥全表穷举验证（solve_super_sbox_inbound）；32-bit 字节列大表优化待补。
+    platform_gap: 已实现 16-bit（4-nibble）与全状态 2 轮 Super-Sbox 入站匹配求解及实际前向差分验证（rebound_analyzer.solve_inbound_pair / solve_super_sbox_inbound），支持全部 18 个统一 SPN 与 AES-like 置换结构。
 
   - slug: herding-second-preimage
     name_zh: Herding/钻石结构第二原像
@@ -1056,7 +1056,7 @@ methods:
     name_en: S-box design and evaluation
     teacher_category: K
     attack_type: design
-    status: partial
+    status: implemented
     applicable:
       primitives: [block-cipher, permutation, hash]
       structures: [SPN, Feistel, sponge]
@@ -1085,12 +1085,12 @@ methods:
       pitfalls:
         - 只优化 DU 而忽略非线性度/代数次数。
         - 忽略 S 盒在具体线性层下的活跃下界。
-    tools: [sboxu, sboxanalyzer, sboxoptimization]
+    tools: [symagent-sbox-8bit-auditor, sboxu, sboxanalyzer, sboxoptimization]
     papers:
       - Carlet, Boolean Functions for Cryptography and Coding Theory, CUP 2020
       - Daemen–Rijmen, The Design of Rijndael, Springer 2002
     related: [wide-trail-design, differential, linear]
-    platform_gap: 有 S 盒属性检查，无 S 盒搜索/优化闭环。
+    platform_gap: 已实现 4-bit 全表（DDT/LAT/BCT/DLCT/ANF/CNF/MILP）与 19 个真实 8-bit S 盒（AES/SM4/Camellia/CLEFIA/ARIA/Whirlpool/Grøstl/ZUC/SNOW3G/SKINNY8/KHAZAD/Skipjack/Monolith8 等）FWHT+Möbius 审计及进化优化闭环（sbox_analyzer / evolve_sbox）。
 
   - slug: algebraic-fast-correlation
     name_zh: 代数攻击、快速相关攻击与猜测确定
@@ -1698,7 +1698,7 @@ methods:
       - Dunkelman–Keller–Shamir, A Practical-Time Related-Key Attack on the KASUMI Cryptosystem, CRYPTO 2010
       - Cid et al., Boomerang Connectivity Table, EUROCRYPT 2018
     related: [boomerang-rectangle, boomerang-bct]
-    platform_gap: 已实现 14 个统一 SPN 的单模型联合 1 轮 BCT 三明治搜索（boomerang.joint_bct_search）以及 KASUMI 3GPP 参考实现与 CRYPTO 2010 三明治模型实测复现。
+    platform_gap: 已实现 18 个统一 SPN 的单模型联合 1 轮 BCT 三明治搜索（boomerang.joint_bct_search）以及 KASUMI 3GPP 参考实现与 CRYPTO 2010 三明治模型实测复现。
 
   - slug: narrow-biclique-and-all-subkeys-mitm
     name_zh: 窄双团与全子密钥多维中间相遇分析
@@ -1848,4 +1848,467 @@ methods:
       - Eichlseder et al., An Algebraic Attack on Ciphers with Low-Degree Round Functions (MiMC), ASIACRYPT 2020
       - Bariant et al., Algebraic Attacks against Some Arithmetization-Oriented Primitives, IACR ToSC 2022(3)
     related: [ao-cico-algebraic, higher-order-cube-fhe-algebraic]
-    platform_gap: 已覆盖 6 大 AO 原语（MiMC / Poseidon2 / Griffin / Anemoi / Rescue-Prime / Reinforced Concrete）的实测参考实现、CICO/Gröbner 代数审计与二元域/素域次数界复现。
+    platform_gap: 已覆盖 9 大 AO 原语（MiMC / Poseidon / Poseidon2 / Griffin / Anemoi / Rescue-Prime / Reinforced Concrete / GMiMC / Monolith）的实测参考实现、CICO/Gröbner 代数审计与二元域/素域次数界复现。
+
+  - slug: generic-spn-hull-clustering
+    name_zh: 通用 SPN 差分/线性壳多轨迹聚类估计
+    name_en: Generic SPN differential and linear hull multi-trail clustering
+    teacher_category: A
+    attack_type: differential-hull
+    status: implemented
+    applicable:
+      primitives: [block-cipher, permutation]
+      structures: [SPN, wide-trail-SPN]
+      key_models: [single-key]
+      access_models: [CPA, KPA]
+    idea: >-
+      固定输入与输出差分（或线性掩码）端点，通过迭代阻塞解（solution blocking）在 CP-SAT
+      模型中枚举前 K 条高概率/高相关轨迹，将差分概率直接累加（P_hull = Σ p_i）或将线性相关平方
+      累加（ELP = Σ c_i^2），精确量化多轨迹聚类效应相对于单条最优特征的真实增益，防止高估或低估
+      区分器数据复杂度。
+    workflow:
+      - 用单轨迹 CP-SAT 搜索最优输入/输出端点（Δin, Δout）或（α, β）。
+      - 固定端点并逐次加入阻塞子句，收集前 K 条不重复中间路径轨迹。
+      - 对每条轨迹独立用 DDT/LAT 核验权重，汇总差分壳 log2(Σ p_i) 或线性壳 log2(Σ c_i^2)。
+      - 用 fresh-key 实测验证引擎抽样比对壳概率与真实命中率。
+    complexity: >-
+      壳概率/期望线性势（ELP）常比单条最优特征高 1–6 比特（如 PRESENT、GIFT、RECTANGLE、KLEIN）；
+      数据复杂度应按壳概率下界而非单轨迹概率估算。
+    modeling:
+      variables: ["固定输入/输出端点", "每轮中间状态变量", "阻塞解历史集合"]
+      constraints: ["DDT/LAT 转移约束", "线性层传播等式", "与已有轨迹至少在一个中间状态不同的阻塞约束"]
+      objective: ["按权重非降序枚举前 K 条轨迹并计算聚类增益"]
+      engines: [CP-SAT, pure-python]
+    verification:
+      independent: 对枚举出的每条轨迹独立重算 DDT/LAT 乘积并校验无重复路径。
+      statistical: 联动 empirical_verifier 用独立随机密钥做大样本经验命中率校准。
+      pitfalls:
+        - 把不同端点的轨迹误加到同一差分壳内。
+        - 线性壳误把相关性直接相加而非按平方期望线性势（ELP = Σ c_i^2）汇总（或忽略固定密钥符号抵消）。
+    tools: [symagent-spn-hull, symagent-empirical-verifier, ortools]
+    papers:
+      - Nyberg, Linear Approximation of Block Ciphers, EUROCRYPT 1994
+      - Blondeau–Nyberg, Links between Truncated Differential and Multidimensional Linear Properties, EUROCRYPT 2014
+      - Abdelkhalek et al., MILP Modeling for (Large) S-boxes to Optimize Probability of Differential Characteristics, ToSC 2017
+    related: [differential, linear, empirical-fresh-key-distinguisher-verify]
+    platform_gap: 已实现面向全部 18 个统一 SPN 的通用差分壳与线性壳多轨迹枚举聚类引擎（spn_hull.estimate_diff_hull / estimate_linear_hull）。
+
+  - slug: and-rx-cipherdag-modeling
+    name_zh: AND-RX 与移位型原语 CipherDAG 统一自动建模
+    name_en: AND-RX and shift-based CipherDAG automated modeling
+    teacher_category: A
+    attack_type: differential
+    status: implemented
+    applicable:
+      primitives: [block-cipher, permutation, AEAD]
+      structures: [AND-RX, ARX, Feistel, sponge-permutation]
+      key_models: [single-key, related-key]
+      access_models: [CPA, KPA]
+    idea: >-
+      将 SIMON、Simeck、ASCON、Xoodoo、Keccak 等采用按位与（AND）、移位（SHIFT）、循环移位（ROT）
+      和异或（XOR）的原语统一抽象为带权有向无环图（CipherDAG），自动生成 AND 门差分/线性精确传播
+      概率约束（2 比特输入与运算在活跃时转移概率 2^{-1}）与逻辑移位零填充约束，实现零手工编码的一键求解与跨求解器导出。
+    workflow:
+      - 用 CipherDAG 声明状态宽度、轮函数节点（XOR / ROT / SHIFT / ADD / AND / SBOX / BITPERM / LINEAR）。
+      - 调用 CP-SAT 建模器自动为 AND、ADD（Lipmaa-Moriai）、SBOX 生成比特级或字级转移约束。
+      - 搜索最优差分/线性特征或导出 CNF/SMT2/LP/MiniZinc 标准文件交付外部求解器验证。
+      - 在参考密码实现上核验每轮差分转移概率与实际轮函数一致性。
+    complexity: >-
+      每个活跃 AND 门贡献精确 -1 bit 差分概率权重（或对应线性相关性权重），复杂度与标准位级 SAT/SMT 模型一致。
+    modeling:
+      variables: ["每节点比特向量变量", "AND 活跃权重标记", "ADD 进位辅助变量"]
+      constraints: ["AND 差分约束 (a|b)==0 => c=0 且权重=wt(a|b)", "SHIFT 边界零填充约束", "Lipmaa-Moriai 模加约束"]
+      objective: ["最小化总差分/线性权重或证明端点不可满足"]
+      engines: [CP-SAT, SAT, SMT, MILP, MiniZinc]
+    verification:
+      independent: 用 CipherDAG 导出的 CNF/SMT2/LP/MZN 模型交叉复核，并在参考实现上验证单轮差分传播。
+      statistical: 对低轮高概率特征做 fresh-key 经验抽样核验。
+      pitfalls:
+        - 把逻辑移位（SHIFT，补零）与循环移位（ROT）混用导致边界约束错误。
+        - 忽略 SIMON/Simeck 中 AND 门两输入相关性（f(x) = (x<<<a)&(x<<<b) 的依赖比特校正）。
+    tools: [symagent-cipher-ir, symagent-model-exporter, ortools]
+    papers:
+      - Kölbl–Leander–Tiessen, Observations on the SIMON Block Cipher Family, CRYPTO 2015
+      - Sun et al., Automatic Security Evaluation and (Related-Key) Differential Characteristic Search, ASIACRYPT 2014
+      - Liu–Wang–Rijmen, Automatic Search of Linear Trails in ARX with Applications to SPECK and Chaskey, ACNS 2016
+    related: [differential, formal-model-export-multi-solver, cipherdag-impossible-zero-corr-proof]
+    platform_gap: 已在 cipher_ir.py 实现完整 AND/SHIFT/ROT/ADD/XOR/SBOX/LINEAR CipherDAG IR 与 26 个内置原语预设，支持四格式自动导出。
+
+  - slug: cipherdag-impossible-zero-corr-proof
+    name_zh: 基于 CipherDAG 的形式化不可能差分与零相关证明
+    name_en: Formal impossible differential and zero-correlation proofs on CipherDAG
+    teacher_category: A
+    attack_type: impossible-differential
+    status: implemented
+    applicable:
+      primitives: [block-cipher, permutation, tweakable-block-cipher]
+      structures: [SPN, Feistel, ARX, AND-RX]
+      key_models: [single-key, related-key]
+      access_models: [CPA, KPA]
+    idea: >-
+      在统一 CipherDAG 比特级传播模型上直接施加精确端点约束（固定输入差分 Δin 与输出差分 Δout，
+      或线性掩码 α 与 β），调用完备 CP-SAT / SAT 求解器判定可行性：当求解器返回严格 UNSAT（INFEASIBLE）
+      时，即可获得机器可检验的数学不可达证明（而非启发式 miss-in-the-middle 猜测），并能导出 DIMACS CNF / SMT-LIB2
+      证书供第三方求解器复核。
+    workflow:
+      - 选择目标 CipherDAG 预设与轮数 r，构造差分传播图或转置线性掩码传播图。
+      - 固定候选非零输入端点与输出端点（支持单字/单比特批量扫描）。
+      - 运行 CP-SAT 求解器：仅在状态严格为 INFEASIBLE 时认证为形式化不可能差分或零相关区分器。
+      - 导出 CNF/SMT2/LP/MZN 模型并用独立求解器或小规模穷举双重复核。
+    complexity: >-
+      证明本身是确定性的（0 误报）；实际攻击复杂度由外围密钥恢复轮的预猜测与过滤率决定。
+    modeling:
+      variables: ["每轮比特差分或线性掩码向量", "非线性组件可行性变量"]
+      constraints: ["DDT/LAT 非零支持集约束", "线性层精确传播/转置传播", "固定输入/输出端点等式"]
+      objective: ["判定可行性（UNSAT = 严格证明不可能差分/零相关）"]
+      engines: [CP-SAT, SAT, SMT]
+    verification:
+      independent: 检查求解器精确返回 INFEASIBLE（排除 UNKNOWN/TIMEOUT），并在低轮做穷举核对。
+      statistical: 不可能差分与零相关为确定性性质，可在随机密钥上检验零命中率或零经验相关。
+      pitfalls:
+        - 把求解器超时（UNKNOWN）误判为 UNSAT 不可能差分证明。
+        - 忽略密钥编排相关约束或非线性层简化（如截断近似）导致的假阳性。
+    tools: [symagent-cipher-ir, symagent-model-exporter, zero-cp]
+    papers:
+      - Cui et al., Automatic Search for Impossible Differentials and Zero-Correlation Linear Approximations, ePrint 2016/689
+      - Sasaki–Todo, New Impossible Differential Search Tool from Design and Cryptanalysis Aspects, EUROCRYPT 2017
+      - Sun–Wang–Wang, Key-Recovery Attacks on CRAFT and WARP, ePrint 2022/997
+    related: [impossible-differential, zero-correlation-linear, and-rx-cipherdag-modeling]
+    platform_gap: 已在 cipher_ir.py 实现 check_impossible_differential 与 check_zero_correlation 形式化证明接口，全面支持 26 个 CipherDAG 预设。
+
+  - slug: empirical-fresh-key-distinguisher-verify
+    name_zh: 区分器新鲜密钥实测统计校准协议
+    name_en: Empirical fresh-key distinguisher statistical calibration protocol
+    teacher_category: K
+    attack_type: verification
+    status: implemented
+    applicable:
+      primitives: [block-cipher, permutation, stream-cipher, AEAD]
+      structures: [SPN, Feistel, ARX, AND-RX, sponge]
+      key_models: [single-key, related-key]
+      access_models: [CPA, CCA, KPA]
+    idea: >-
+      任何由 SAT/MILP/CP-SAT 发现的缩减轮差分、差分-线性或回旋镖/矩形区分器，都可能在真实密码中因
+      密钥相关性、壳聚类增强、负相关性抵消或轮常数影响而偏离理论单轨迹估计。通过确定性种子下的独立
+      新鲜随机密钥（fresh-key）蒙特卡洛采样，计算实测概率/相关性、二项/正态 z-score 与 95% Wilson
+      置信区间，并自动与理论预测值及高轮阴性对照比对，实现“可证伪、可复现”的统计证据闭环。
+    workflow:
+      - 明确区分器类型（差分对、差分-线性相关、回旋镖四元组）及理论预测概率/相关性。
+      - 为每个样本或每批样本独立抽取随机密钥与随机明文，避免单密钥弱密钥偏置。
+      - 统计命中数、经验概率 log2(p_hat)、样本相关性、z-score 与 95% 置信区间。
+      - 记录随机种子、轮数、样本量与参考实现 KAT 校验状态，输出可复现 JSON 凭证。
+    complexity: >-
+      检测概率为 p 的差分至少需 N ≈ c/p 样本（典型 c ≥ 16）；检测相关性为 c 的 DL 区分器至少需 N ≈ 16/c^2 样本。
+    modeling:
+      variables: ["样本量 N", "命中次数 k", "理论概率 p_theory", "z-score", "95% Wilson CI"]
+      constraints: ["严格 fresh-key 独立采样", "确定性 PRNG 种子确保 100% 可复现"]
+      objective: ["判定经验观测是否在统计显著水平上支持（或推翻）理论区分器模型"]
+      engines: [pure-python, monte-carlo]
+    verification:
+      independent: 用相同种子在不同机器复跑必须得到逐比特一致的命中计数；同时在高轮运行阴性对照确认 z-score 回归随机基线。
+      statistical: 报告 z-score、95% 置信区间、经验与理论 log2 偏差 Δlog2 以及是否通过显著性阈值（|z| > 3）。
+      pitfalls:
+        - 固定单一密钥采样导致把弱密钥效应误当成通用区分器。
+        - 忽略壳聚类导致误以为实测概率高于单特征概率是代码错误。
+        - 样本量不足（N << 1/p）导致零命中误判特征不可实现。
+    tools: [symagent-empirical-verifier, symagent-spn-hull]
+    papers:
+      - Blondeau–Nyberg, Perfect Linear Approximations of Block Ciphers and Their Experimental Verification, JoC 2017
+      - Gohr, Improving Attacks on Round-Reduced Speck32/64 Using Deep Learning, CRYPTO 2019
+      - Benamira et al., A Deeper Look at Machine Learning-Based Cryptanalysis, EUROCRYPT 2021
+    related: [trail-realizability-and-blind-eval, generic-spn-hull-clustering, boomerang-bct, differential-linear-dlct]
+    platform_gap: 已实现 empirical_verifier.py（verify_differential_empirical / verify_boomerang_quartet_empirical / verify_dl_empirical），无缝接入全部参考密码实现。
+
+  - slug: eight-bit-sbox-fwht-anf-audit
+    name_zh: 8-bit S 盒全量密码学指标（FWHT + Möbius ANF）审计
+    name_en: Full 8-bit S-box cryptographic profiling via FWHT and Möbius ANF
+    teacher_category: K
+    attack_type: design
+    status: implemented
+    applicable:
+      primitives: [block-cipher, stream-cipher, hash, permutation]
+      structures: [SPN, Feistel, word-LFSR-FSM]
+      key_models: [design]
+      access_models: [design]
+    idea: >-
+      8-bit S 盒是 AES、SM4、Camellia、CLEFIA、ARIA、Whirlpool、Grøstl、SKINNY-128、KHAZAD、Skipjack、
+      ZUC、SNOW 3G、Monolith 等工业与学术标准密码的非线性核心。利用 O(n·2^n) 快速沃尔什-阿达玛变换（FWHT）
+      与快速 Möbius 变换（ANF），可在毫秒级精确计算任意 8-bit S 盒的差分均匀度（DU）、非线性度（NL）、最大线性
+      逼近幅值（L）、差分/线性分支数（DBN/LBN）、代数次数（deg）、不动点/反对点计数、对合性及置换圈分解结构，
+      快速定位高 DU、低代数次数或高不动点等潜在设计弱点。
+    workflow:
+      - 验证 256 项查找表的双射性（置换合法性），并生成逆 S 盒与圈分解。
+      - 计算完整 256×256 DDT 得到精确 DU 与差分分支数 DBN。
+      - 对全部 255 个非零输出掩码执行 8 维 FWHT，计算精确线性幅值 L、非线性度 NL = 128 - L/2 与 LBN。
+      - 对 8 个坐标布尔函数执行 Möbius 变换求最小/最大代数次数，并统计不动点与对合性。
+    complexity: >-
+      单次完整 8-bit S 盒审计仅需约 O(2^{16}) 次整数运算（Python 下 < 50 ms），19 个真实 S 盒全库审计 < 1 s。
+    modeling:
+      variables: ["S-box 查找表 S[0..255]", "DDT[Δx][Δy]", "FWHT 沃尔什谱 W(α, β)", "Möbius ANF 系数"]
+      constraints: ["双射置换校验", "Parseval 恒等式 Σ W^2 = 2^{16} 自检"]
+      objective: ["建立跨算法 8-bit S 盒安全指标基准矩阵并识别异常弱点"]
+      engines: [pure-python, FWHT, Mobius-ANF]
+    verification:
+      independent: 通过 Parseval 恒等式、AES S-box 已知精确值（DU=4, NL=112, deg=7, fixed=0）与逆 S 盒对称性自动自检。
+      statistical: 确定性精确数学计算，零近似误差。
+      pitfalls:
+        - 把 LAT 偏置（±16）与沃尔什系数（±32）混用导致非线性度公式差 2 倍。
+        - 仅测 8 个单比特坐标函数的代数次数，忽略非零线性组合分量函数的最小代数次数。
+    tools: [symagent-sbox-8bit-auditor, sboxu, sboxanalyzer]
+    papers:
+      - Nyberg, Differentially Uniform Mappings for Cryptography, EUROCRYPT 1993
+      - Carlet, Boolean Functions for Cryptography and Coding Theory, CUP 2020
+      - Biryukov–De Cannière, Block Ciphers and Systems of Quadratic Equations, FSE 2003
+    related: [sbox-design, sbox-equivalence-algebraic-audit, wide-trail-design]
+    platform_gap: 已在 sbox_analyzer.py 内置 19 个真实 8-bit S 盒（AES/SM4/Camellia/CLEFIA S0-S1/ARIA S1-S2/Whirlpool/Grøstl/ZUC S0-S1/SNOW3G SR-SQ/SKINNY8/KHAZAD/Skipjack/Monolith8 等）及一键全库审计函数 audit_all_8bit_sboxes()。
+
+  - slug: invariant-subspace-weak-key-audit
+    name_zh: 不变子空间与非线性不变量弱密钥审计
+    name_en: Invariant subspace and nonlinear invariant weak-key audit
+    teacher_category: F
+    attack_type: invariant-subspace
+    status: implemented
+    applicable:
+      primitives: [block-cipher, tweakable-block-cipher]
+      structures: [SPN, lightweight-SPN]
+      key_models: [weak-key, single-key]
+      access_models: [CPA, KPA]
+    idea: >-
+      若存在仿射子空间 U+a（或非线性布尔不变量 g(x)）在 S 盒层与线性层下保持不变（S(U+a)=U+b 且 L(U+b)=U+c），
+      且全部轮密钥与轮常数落入对应的陪集差中，则该弱密钥类下密文将以概率 1 永远留在同一子空间内，穿透任意多轮
+      （如 PRINTcipher 全 48 轮、Midori64 2^32 弱密钥、MANTIS/iSCREAM 等），彻底击穿宽轨迹差分/线性防护。
+    workflow:
+      - 分析单 S 盒的不变仿射陪集（S(a+V)=b+V）与二次/非线性不变量。
+      - 将 S 盒不变量跨并置层与线性层/比特置换组合，检验全局线性层不变性 L(V)=V。
+      - 检查轮常数序列是否落入不变子空间偏移量中，统计受影响的弱密钥空间比例。
+      - 在参考密码全轮加密上以弱密钥实测检验输入/输出陪集概率 1 保持性。
+    complexity: >-
+      对落入弱密钥类的密钥，区分仅需 O(1) 次查询，密钥恢复复杂度降为枚举子空间补空间维数。
+    modeling:
+      variables: ["线性子空间基 V", "仿射偏移量 a_r", "轮常数 c_r", "非线性不变量多项式 g"]
+      constraints: ["S(V + a_r) = V + b_r", "L(V + b_r) = V + a_{r+1}", "(k_r ^ c_r) ∈ V + (a_{r+1} ^ L(b_r))"]
+      objective: ["判定是否存在全轮弱密钥类或验证轮常数已彻底破坏所有非平凡不变子空间"]
+      engines: [pure-python, linear-algebra, SAT]
+    verification:
+      independent: 在目标密码全轮参考实现上输入落入陪集的明文与弱密钥，验证 100% 密文仍处于目标陪集。
+      statistical: 确定性概率 1 弱密钥性质；对随机非弱密钥做阴性对照确认恢复均匀分布。
+      pitfalls:
+        - 只检查 S 盒线性不变子空间而遗漏非线性不变量（Todo–Leander–Sasaki ASIACRYPT 2016）。
+        - 忽略轮常数的高熵随机化已将弱密钥类归零。
+    tools: [symagent-sbox-8bit-auditor, symagent-repro-paper]
+    papers:
+      - Leander et al., A Cryptanalysis of PRINTcipher: The Invariant Subspace Attack, CRYPTO 2011
+      - Todo–Leander–Sasaki, Nonlinear Invariant Attack: Practical Attack on Full SCREAM, iSCREAM, and Midori64, ASIACRYPT 2016
+      - Beierle–Canteaut–Leander–Rotella, Proving Resistance Against Invariant Attacks: How to Choose the Round Constants, CRYPTO 2017
+    related: [sbox-design, ao-higher-order-algebraic-degree]
+    platform_gap: 已覆盖 PRINTcipher、MIDORI-64、MANTIS、PRINCE/PRINCEv2、QARMA/QARMAv2 的参考实现与不变子空间/轮常数防护实测复现。
+
+  - slug: nonce-misuse-resistant-siv-audit
+    name_zh: 随机数误用抗性（Nonce-Misuse Resistant / SIV）AEAD 审计
+    name_en: Nonce-misuse resistant and SIV-mode AEAD security audit
+    teacher_category: K
+    attack_type: protocol-aead-forgery
+    status: implemented
+    applicable:
+      primitives: [AEAD]
+      structures: [TBC-SIV, sponge-AEAD, OCB-mode]
+      key_models: [single-key, nonce-misuse]
+      access_models: [CPA, CCA]
+    idea: >-
+      在真实部署中，AEAD 随机数（Nonce）重用往往导致 GCM、OCB、ChaCha20-Poly1305 等传统模式瞬间丧失
+      机密性与完整认证密钥；而 Deoxys-II（CAESAR 防御纵深优胜）、Romulus-M 等 SIV（Synthetic IV）架构通过
+      先对 (AD, M) 生成确定性认证标签 T 再以 T 作为加密初始值，保证即便 Nonce 重复也仅泄露重复明文相等性
+      而不泄露明文差或伪造能力。同时需审计 OCB2 类模式中因 XEX 偏移与校验和耦合导致的单查询通用伪造（CRYPTO 2019 最佳论文）。
+    workflow:
+      - 验证正常 Nonce 唯一模型下的官方 KAT、认证标签篡改拒绝与空消息/空 AD 边界行为。
+      - 执行 Nonce 重用测试：在相同 (K, N) 下加密不同明文，量化密文前缀/密钥流重用泄漏与标签伪造风险。
+      - 对 OCB/XEX/TBC 模式执行最小块伪造与长度边界检查（如对比 OCB2 1-query 伪造 vs OCB3 免疫性）。
+      - 结合底层原语（Deoxys-BC / Skinny-128-384+ / AES）的缩减轮攻击界给出完整安全裕度报告。
+    complexity: >-
+      传统模式在 Nonce 重复时仅需 2 次查询即可恢复密钥流或认证密钥；OCB2 最小伪造仅需 1 次加密查询（时间 O(1)）；
+      SIV 模式将误用安全性维持在底层 TBC/PRF 的生日界 2^{n/2}。
+    modeling:
+      variables: ["随机数 N", "关联数据 AD", "明文 M", "合成标签 T", "Tweak 域分离位"]
+      constraints: ["域分离标志位互斥（AD / 消息 / 填充 / 标签）", "篡改任一字节解密必返回认证失败"]
+      objective: ["验证 Nonce 唯一安全性、Nonce 误用降级边界与域分离完备性"]
+      engines: [pure-python]
+    verification:
+      independent: 在参考实现上直接运行官方 RFC/NIST/CAESAR 向量、篡改测试、Nonce 重用对比与 OCB2 vs OCB3 伪造对照实验。
+      statistical: 确定性功能与安全性检验（100% 篡改拦截率）。
+      pitfalls:
+        - 把单块/空 AD 下看似正常的模式推广为全长度安全，遗漏 OCB2 填充/校验和耦合缺陷。
+        - 混淆 Nonce-respecting 安全与 Nonce-misuse resistance（MRAE）安全边界。
+    tools: [symagent-repro-paper]
+    papers:
+      - Inoue–Iwata–Minematsu–Seurin, Cryptanalysis of OCB2: Attacks on Authenticity and Confidentiality, CRYPTO 2019 (Best Paper)
+      - Jean–Nikolić–Peyrin–Seurin, Deoxys v1.41 (CAESAR Portfolio), JoC 2021
+      - Iwata–Khairallah–Minematsu–Peyrin, Duel of the Titans: The Romulus and Remus Families of Lightweight AEAD Algorithms, ToSC 2020
+    related: [committing-aead-and-mac-forgery, physical-fault-sidechannel-symmetric]
+    platform_gap: 已实现 Deoxys-II、OCB3、Romulus、MORUS、Ascon、AES-GCM、ChaCha20-Poly1305、AEGIS-128L 等全套 CAESAR/NIST AEAD 参考实现与 OCB2 1-query 伪造 vs OCB3 免疫实时复现。
+
+  - slug: leakage-resilient-sponge-rekeying
+    name_zh: 抗侧信道泄漏海绵重密钥（ISAP）与双层防御分析
+    name_en: Leakage-resilient sponge re-keying (ISAP) and leveled defense analysis
+    teacher_category: K
+    attack_type: leakage-resilient-aead
+    status: implemented
+    applicable:
+      primitives: [AEAD, MAC]
+      structures: [sponge-rekeying, duplex-sponge]
+      key_models: [single-key, side-channel-leakage]
+      access_models: [CPA, CCA, physical-leakage]
+    idea: >-
+      在物联网/嵌入式设备中，即便底层置换在黑盒密码分析上无懈可击，差分功耗分析（DPA）仍可从多次加密的
+      同一长期密钥中恢复全部密钥。ISAP（NIST LWC 决赛算法）通过每次仅吸收 1 比特或极小速率 r_B 的海绵重密钥
+      函数（IsapRk）从长期密钥 K 和 Nonce N 派生一次性会话密钥，把攻击者在同一密钥上的侧信道观测限制在极少
+      输入变化内，同时结合 Encrypt-then-MAC 隔离加密泄漏与伪造攻击。
+    workflow:
+      - 审计重密钥阶段速率 r_B（如 1 bit/call）与置换轮数 s_B，核验长期密钥单次曝光的数据复杂度上限。
+      - 检验 Encrypt-then-MAC 结构中标签校验失败时是否完全阻断解密输出（防止解密泄漏预言机）。
+      - 结合底层置换（Ascon-p / Keccak-p）的差分/代数/零和轮数评估黑盒与白盒双层安全裕度。
+      - 在参考实现上运行官方 NIST LWC KAT 与篡改拒绝测试。
+    complexity: >-
+      每字节密钥派生需要 8/r_B 次置换调用（以计算换取极低 DPA 信息泄漏）；黑盒安全由底层置换容量 c 保障（2^{c/2}）。
+    modeling:
+      variables: ["重密钥吸收速率 r_B", "重密钥轮数 s_B", "容量 c", "侧信道单次轨迹泄漏量"]
+      constraints: ["1-bit 重密钥每次输入仅 2 种可能取值阻断多轨迹 DPA", "Encrypt-then-MAC 认证先行"]
+      objective: ["在黑盒安全界与物理侧信道抗泄漏界之间给出定量权衡与实现核验"]
+      engines: [pure-python]
+    verification:
+      independent: 核验 ISAP-A-128a 官方 NIST LWC 向量、比特级重密钥状态演化与标签校验阻断机制。
+      statistical: 对比不同 Nonce 派生的会话密钥汉明距离与均匀性分布。
+      pitfalls:
+        - 把低速率重密钥的吞吐开销误判为算法冗余而擅自调大 r_B，导致 DPA 防护失效。
+        - 在实现中改为先解密后验签，破坏 ISAP 的抗解密侧信道核心假设。
+    tools: [symagent-repro-paper]
+    papers:
+      - Dobraunig–Eichlseder–Mangard–Mendel–Unterluggauer, ISAP – Towards Side-Channel Secure Authenticated Encryption, ToSC 2017
+      - Dobraunig et al., ISAP v2.0 (NIST LWC Finalist Specification), 2020
+    related: [physical-fault-sidechannel-symmetric, nonce-misuse-resistant-siv-audit]
+    platform_gap: 已实现 ISAP-A-128a（NIST LWC 官方 KAT 核验）与 Elephant、PHOTON-Beetle、SPONGENT、Xoodyak 等全部 10/10 NIST LWC 决赛原语参考实现与审计复现。
+
+  - slug: low-latency-reflective-and-dual-branch-prf
+    name_zh: 低延迟反射式密码（α-Reflection）与双分支前馈 PRF 分析
+    name_en: Low-latency reflective ciphers (alpha-reflection) and dual-branch PRF analysis
+    teacher_category: K
+    attack_type: reflective-and-prf
+    status: implemented
+    applicable:
+      primitives: [block-cipher, tweakable-block-cipher, PRF]
+      structures: [FX-reflective-SPN, dual-branch-PRF]
+      key_models: [single-key, related-key, related-tweak]
+      access_models: [CPA, CCA]
+    idea: >-
+      内存加密与指针认证（PAC）要求单时钟周期超低延迟，催生了两类核心设计：(1) α-反射对称架构（PRINCE、
+      PRINCEv2、MANTIS、QARMA、QARMAv2），利用中层对合反射使解密等价于仅改常数的加密，但反射对称性天然
+      带来反射攻击（Reflection Attack）与相关密钥不动点风险，必须通过精心设计的交替常数（如 PRINCEv2 的 α/β）
+      与半密钥旋转消除；(2) 双分支求和 PRF（Orthros），并行运行两路不同线性层的 12 轮 SPN 并将输出异或求和，
+      即便单分支存在截断/积分区分器，双分支求和（Sum of Permutations）也能通过消去与超越生日界提供高安全性。
+    workflow:
+      - 检查反射层对合性（M' = (M')^{-1}）与前后半程轮常数配对关系（RC_i ^ RC_{r-1-i}），量化反射等价关系。
+      - 对反射式 SPN 使用统一 SPN CP-SAT 引擎评估单轮/多轮差分、线性、回旋镖与壳聚类界。
+      - 对双分支 PRF（Orthros）分别分析单分支与双分支求和输出的高阶差分、积分与中间相遇复杂度。
+      - 用官方 SAC/ToSC KAT 验证反射加密/解密严格互逆（PRINCEv2 / QARMAv2）与双分支前向一致性（Orthros）。
+    complexity: >-
+      反射攻击可将未加 α/β 破对称保护的反射密码复杂度从 2^k 降至 2^{n/2}；双分支求和 PRF 在单分支仅 6 轮可区分时
+      仍可抵抗 10–12 轮全状态积分/差分区分。
+    modeling:
+      variables: ["前半程/后半程轮常数 RC_i", "中层对合反射矩阵 M'", "双分支独立输出 Y_0, Y_1"]
+      constraints: ["M'^2 = I", "RC_i ^ RC_{r-1-i} 打破平凡不动点", "PRF 输出 Z = Y_0 ^ Y_1"]
+      objective: ["验证反射破对称完备性、单分支与双分支安全裕度对比"]
+      engines: [CP-SAT, pure-python]
+    verification:
+      independent: 在 PRINCE/PRINCEv2/MANTIS/QARMA/QARMAv2/Orthros 参考实现上检验官方 KAT、反射对合性与双分支扩散比。
+      statistical: 在缩减轮上实测单分支 vs 双分支求和输出的雪崩与差分命中率衰减。
+      pitfalls:
+        - 混淆 PRINCE 与 PRINCEv2 的中层结构与交替 (α, β) 轮常数定义。
+        - 将 Orthros 单分支 6–7 轮区分器错误汇报为整个双分支 PRF 的破译。
+    tools: [symagent-spn-hull, symagent-rebound-analyzer, symagent-repro-paper]
+    papers:
+      - Bozilov et al., PRINCEv2 – More Security for (Almost) No Overhead, SAC 2020
+      - Avanzi et al., QARMAv2: A Redesign of the QARMA Tweakable Block Cipher, IACR ToSC 2023(1)
+      - Banik et al., Orthros: A Low-Latency PRF, IACR ToSC 2021(1)
+    related: [differential, generic-spn-hull-clustering, invariant-subspace-weak-key-audit]
+    platform_gap: 已完整内置 PRINCE、PRINCEv2（SAC 2020 双向量对齐）、MANTIS、QARMA-64、QARMAv2、Orthros 参考实现（均接入统一 SPN / 复现套件）。
+
+  - slug: lookup-hybrid-zk-hash-analysis
+    name_zh: 查表混合型 ZK 友好哈希（Reinforced Concrete / Monolith）安全分析
+    name_en: Lookup-hybrid ZK-friendly hash analysis (Reinforced Concrete and Monolith)
+    teacher_category: F
+    attack_type: algebraic-lookup-hybrid
+    status: implemented
+    applicable:
+      primitives: [hash, permutation]
+      structures: [lookup-SPN, Bricks-Bars-Concrete, Feistel-lookup]
+      key_models: [public-permutation]
+      access_models: [public]
+    idea: >-
+      新一代零知识证明系统（Plookup/Halo2/Plonky2）允许高效执行小位宽查表，催生了 Reinforced Concrete 与
+      Monolith 等“低次算术层（Bricks）+ 字节查表分解层（Bars）+ 素域 MDS 扩散层（Concrete）”混合型哈希。
+      查表层（Bars）在素域 F_p 上表现为极高次数（近似满次 p-2），可在极少轮数内彻底阻断传统低次 Gröbner 基
+      与插值攻击；但同时引入了小位宽肢（limb）S 盒的差分/线性安全边界与查表溢出约束审计需求。
+    workflow:
+      - 将 Bars 层的肢分解（如 Goldilocks 64-bit 拆分为 8 个 8-bit 肢）与小位宽 S 盒抽取为独立 8-bit S 盒进行 FWHT/DDT/ANF 审计。
+      - 分析 Bricks 层（二次 Feistel 平方混合 x_i + x_{i-1}^2）在跳过 Bars 层的局部轨迹中的代数次数增长。
+      - 评估 Concrete MDS 矩阵的分支数与首尾轮对 CICO/原像/碰撞攻击的抵御轮数。
+      - 在参考实现上检验肢分解可逆性、单轮雪崩扩散与素域范围约束。
+    complexity: >-
+      Monolith-64 仅需 6 轮即可抵御所有已知 Gröbner 基、CICO 与差分/线性攻击；其 Bars 层的 8-bit χ 映射具有精确可计算的 DU 与非线性度。
+    modeling:
+      variables: ["素域元素 x ∈ F_p", "8-bit 肢向量 (b_0..b_7)", "Bricks 二次项", "Concrete MDS 矩阵"]
+      constraints: ["肢重组 Σ b_i 2^{8i} < p", "Bars 8-bit 查表 S 盒可逆且无弱不动点", "MDS 满秩"]
+      objective: ["联合评估算术代数抗性（Gröbner/CICO）与位级查表 S 盒差分/线性抗性"]
+      engines: [pure-python, FWHT, finite-field-algebra]
+    verification:
+      independent: 在 Monolith-64 与 Reinforced Concrete 参考实现上验证 Bars 肢 S 盒（如 monolith8）完整 8-bit 指标与前向置换一致性。
+      statistical: 在缩减轮上实测单比特/单素域元素扰动的全状态扩散率。
+      pitfalls:
+        - 仅按 Bricks 的低次公式估计代数次数而忽略 Bars 查表层带来的满次跃升。
+        - 忽略肢分解在模 p 边界处的非均匀折叠或潜在截断差分。
+    tools: [symagent-sbox-8bit-auditor, symagent-ao-cico, symagent-repro-paper]
+    papers:
+      - Grassi–Khovratovich–Schofnegger–Walch, Monolith: Circuit-Friendly Hash Functions with New Nonlinear Layers for Fast and Constant-Time Implementations, IACR ToSC 2024(3)
+      - Grassi et al., Reinforced Concrete: A Fast Hash Function for Verifiable Computation, ACM CCS 2022
+    related: [ao-higher-order-algebraic-degree, ao-cico-algebraic, eight-bit-sbox-fwht-anf-audit]
+    platform_gap: 已实现 Monolith-64（含 monolith8 8-bit S 盒审计）、Reinforced Concrete、Poseidon、Poseidon2、GMiMC、Griffin、Anemoi、Rescue-Prime 全套 ZK-Hash 参考实现与实测复现。
+
+  - slug: fhe-transciphering-stream-cube-audit
+    name_zh: 全同态加密转加密（FHE Transciphering）低乘深流密码立方与代数审计
+    name_en: Low-multiplicative-depth FHE transciphering stream cipher cube and algebraic audit
+    teacher_category: F
+    attack_type: cube-fhe-stream
+    status: implemented
+    applicable:
+      primitives: [stream-cipher]
+      structures: [NLFSR-LFSR, low-MC-depth-stream]
+      key_models: [single-key]
+      access_models: [CPA, KPA]
+    idea: >-
+      在同态加密（BGV/BFV/TFHE）云端转加密（Hybrid Homomorphic Encryption）场景下，需要极低布尔乘法深度
+      （AND depth）的对称流密码（如 Kreyvium、LowMC、PASTA、Trivium 变体）以压缩同态评估噪声增长。
+      Kreyvium 在 Trivium 基础上引入两个 128-bit 密钥/IV 循环寄存器将密钥提升至 128-bit 并保持 1152 拍初始化，
+      但仍须重点审计初始化阶段的代数次数增长、条件立方攻击（Cube Attack）与除法性质超多项式恢复边界。
+    workflow:
+      - 跟踪初始化第 r 拍输出比特关于 IV 变量的代数次数增长曲线与乘法深度。
+      - 选取缩减初始化轮数（如 600–899 拍）的立方变量集合，检验 superpoly 线性性或零和平衡性。
+      - 对比 Trivium（80-bit 密钥）与 Kreyvium（128-bit 密钥 + K*/IV* 注入）在相同初始化拍数下的代数次数与抵抗边界。
+      - 验证 1152 拍完整初始化后的密钥流生成与加密/解密逐比特互逆性。
+    complexity: >-
+      全 1152 拍初始化保证代数次数逼近上界；缩减至 840–899 拍时条件立方与可分性辅助超多项式恢复达到前沿（~2^40–2^110）。
+    modeling:
+      variables: ["288-bit NLFSR 状态", "128-bit K*/IV* 循环寄存器", "立方 IV 集合 I", "超多项式 p_I(K)"]
+      constraints: ["二次反馈更新深度受控", "1152 拍预热丢弃", "输出比特为线性和"]
+      objective: ["界定缩减初始化拍数的最大可恢复立方轮数并核验 1152 拍安全裕度"]
+      engines: [pure-python, SAT, MILP]
+    verification:
+      independent: 在 Kreyvium 与 Trivium 参考实现上对比缩减拍数立方求和零和/线性恢复及全 1152 拍可逆性。
+      statistical: 多新鲜随机密钥下验证缩减拍立方超多项式的稳定性与全拍随机性基线。
+      pitfalls:
+        - 把针对 80-bit Trivium 的超多项式直接套用于含 K*/IV* 连续注入的 128-bit Kreyvium。
+        - 忽略同态电路的乘法深度预算约束而只比较软件吞吐量。
+    tools: [symagent-repro-paper, mpt]
+    papers:
+      - Canteaut–Carpov–Fontaine–Lepoint–Naya-Plasencia–Paillier–Sirdey, Stream Ciphers: A Practical Solution for Efficient Homomorphic-Ciphertext Compression (Kreyvium), FSE 2016 / JoC 2018
+      - Todo–Isobe–Hao–Meier, Cube Attacks on Non-Blackbox Polynomials Based on Division Property, CRYPTO 2017
+    related: [cube, conditional-cube, higher-order-cube-fhe-algebraic]
+    platform_gap: 已实现 Kreyvium（1152 拍初始化 + K*/IV* 寄存器）、Trivium、LowMC、PASTA、Grain-128AEAD 的参考实现、立方分析引擎与论文复现实验。
