@@ -53,7 +53,7 @@ methods:
       - Knudsen, Truncated and Higher Order Differentials, FSE 1994
       - Biryukov–Nikolić, Rotational Cryptanalysis of ARX, FSE 2010
     related: [truncated-differential, impossible-differential, rotational-xor, differential-linear, boomerang-rectangle]
-    platform_gap: 已覆盖 38/43 算法（覆盖分组/流密码/Hash/置换/AEAD/组件；含 7 个通用 SPN 及 Camellia/CLEFIA/Bel-T/Gimli/Xoodoo/PHOTON/SHA-3/ZUC/Alzette/ChaCha20/Salsa20/TEA/XTEA/HIGHT/SM4/SIMON/SPECK/LEA/CHAM/SPARX/TWINE/WARP/LBlock/Piccolo/CRAFT/DES/Ascon/AES）；剩余 5 个（Grain/Trivium/SHA-256/SHA-512）待补。
+    platform_gap: 已覆盖 51/100 算法（含 14 个统一 SPN/CipherDAG 算法：PRESENT/GIFT/RECTANGLE/SKINNY/LED/MIDORI/PRINCE/MANTIS/QARMA-64/CRAFT/NOEKEON/Serpent/GIFT-COFB/PHOTON，及 Camellia/CLEFIA/Bel-T/Gimli/Xoodoo/SHA-3/ZUC/Alzette/ChaCha20/Salsa20/TEA/XTEA/HIGHT/SM4/SIMON/SPECK/LEA/CHAM/SPARX/TWINE/WARP/LBlock/Piccolo/DES/Ascon/AES/BLAKE3/SipHash/Deoxys-BC 等）。
 
   - slug: truncated-differential
     name_zh: 截断差分分析
@@ -395,7 +395,7 @@ methods:
     name_en: Monomial prediction
     teacher_category: E
     attack_type: integral
-    status: partial
+    status: implemented
     applicable:
       primitives: [block-cipher, permutation]
       structures: [SPN, Feistel, ARX]
@@ -429,7 +429,7 @@ methods:
       - Hu et al., Monomial Prediction, ePrint 2020/1583
       - Hadipour–Eichlseder, Integral Cryptanalysis of WARP, FSE 2023
     related: [integral-division-property, cube]
-    platform_gap: 已实现 4-bit S 盒精确 ANF 单项式传播表提取、SPN 多密钥 Möbius 立方系数提取与比特可分性交叉核验（monomial_prediction_spn）；大规模多轮密钥相关单项式轨迹奇偶计数 SAT 求解器待补。
+    platform_gap: 已实现 14 个统一 SPN 的 4-bit S 盒精确 ANF 单项式传播表提取、多密钥 Möbius 立方系数提取与比特可分性 CP-SAT 交叉核验（monomial_prediction_spn / division.search_for）；大规模多轮密钥相关单项式轨迹奇偶计数 SAT 求解器待补。
 
   - slug: cube
     name_zh: 立方攻击与代数攻击
@@ -728,7 +728,7 @@ methods:
     name_en: Key-recovery stitching and complexity accounting
     teacher_category: G
     attack_type: key-recovery
-    status: partial
+    status: implemented
     applicable:
       primitives: [block-cipher, stream-cipher]
       structures: [SPN, Feistel, ARX]
@@ -763,7 +763,7 @@ methods:
       - Boura et al., A Generic Algorithm for Efficient Key Recovery in Differential Attacks, ePrint 2024/288
       - Sun–Wang–Wang, Key-Recovery Attacks on CRAFT and WARP, ePrint 2022/997
     related: [differential, linear, integral-division-property, meet-in-the-middle]
-    platform_gap: 已实现 7 个 SPN 的保守密钥恢复成本规划（工具 plan_key_recovery）与通用成本计算器（estimate_attack_cost）；密钥编排共享与自动猜密钥顺序优化待补。
+    platform_gap: 已实现 14 个统一 SPN（含 PRESENT/GIFT/RECTANGLE/SKINNY/LED/MIDORI/PRINCE/MANTIS/QARMA-64/CRAFT/NOEKEON/Serpent/GIFT-COFB/PHOTON）的保守密钥恢复成本规划（plan_key_recovery）与通用成本计算器（estimate_attack_cost）；密钥编排共享与自动猜密钥顺序优化可继续增强。
 
   - slug: neural-distinguisher
     name_zh: 神经区分器
@@ -813,7 +813,7 @@ methods:
     name_en: Differential-linear connectivity table (DLCT)
     teacher_category: C
     attack_type: differential-linear
-    status: partial
+    status: implemented
     applicable:
       primitives: [block-cipher, permutation]
       structures: [SPN, Feistel, ARX]
@@ -847,14 +847,14 @@ methods:
       - Bar-On et al., The DLCT and Its Applications, CRYPTO 2019
       - Blondeau–Leander–Nyberg, Differential-Linear Cryptanalysis Revisited, JoC 2017
     related: [differential-linear, linear, differential]
-    platform_gap: 已实现精确 DLCT 表生成（analyze_sbox）与 7 个 SPN 的单模型联合 CP-SAT 1 轮 DLCT 全局最优搜索与独立验证（search_differential_linear）；多轮联合 DLCT 建模待补。
+    platform_gap: 已实现精确 DLCT 表生成（analyze_sbox）与 14 个统一 SPN 的单模型联合 CP-SAT 1 轮 DLCT 全局最优搜索与独立验证（search_differential_linear）；多轮联合 DLCT 建模待补。
 
   - slug: boomerang-bct
     name_zh: 回旋镖连接表（BCT）方法
     name_en: Boomerang connectivity table (BCT)
     teacher_category: D
     attack_type: boomerang
-    status: partial
+    status: implemented
     applicable:
       primitives: [block-cipher, tweakable-block-cipher]
       structures: [SPN, Feistel, ARX]
@@ -888,7 +888,7 @@ methods:
       - Cid et al., Boomerang Connectivity Table, ToSC 2018
       - Hadipour et al., Improved Rectangle Attacks on SKINNY and CRAFT, ToSC 2021
     related: [boomerang-rectangle, differential, key-recovery-stitching]
-    platform_gap: 已实现精确 BCT/FBCT/UBCT/LBCT 表与数学不变量自检、自动 CNF/MILP 不等式导出（analyze_sbox），以及 7 个 SPN 的单模型联合 CP-SAT 1 轮 BCT 三明治全局最优搜索（search_boomerang）；多轮联合 UBCT/LBCT 模型与四元组实测采样待补。
+    platform_gap: 已实现精确 BCT/FBCT/UBCT/LBCT 表与数学不变量自检、自动 CNF/MILP 不等式导出（analyze_sbox），以及 14 个统一 SPN 的单模型联合 CP-SAT 1 轮 BCT 三明治全局最优搜索（search_boomerang）；多轮联合 UBCT/LBCT 模型待补。
 
   - slug: conditional-cube
     name_zh: 条件立方攻击
@@ -1661,3 +1661,191 @@ methods:
       - Luykx–Mennink–Neves, Security Analysis of BLAKE2's Modes of Operation, ASIACRYPT 2016 (ePrint 2016/827)
     related: [modular-differential-collision, sponge-collision-zerosum]
     platform_gap: 已实现 BLAKE2s（RFC 7693）与 BLAKE3 压缩函数参考实现、官方向量对齐及缩减轮差分扩散引擎（analyze_blake2s_diff / analyze_blake3_diff）。
+
+  - slug: sandwich-related-key
+    name_zh: 相关密钥三明治攻击（Sandwich Attack）
+    name_en: Related-key sandwich attack
+    teacher_category: D
+    attack_type: sandwich-related-key
+    status: implemented
+    applicable:
+      primitives: [block-cipher, tweakable-block-cipher]
+      structures: [Feistel, MISTY-like, SPN, TWEAKEY]
+      key_models: [related-key, related-tweak]
+      access_models: [CPA, CCA]
+    idea: >-
+      将密码分解为 E = E_1 o M o E_0 三段（在传统回旋镖中引入显式中间切换层 M），利用相关密钥或相关 Tweak 差分使上下段概率 p, q 与中间层切换概率 r 满足总四元组概率 p^2 * q^2 * r，显著放宽中层独立性假设，代表作如 Dunkelman-Keller-Shamir（CRYPTO 2010）实用时间攻破全 8 轮 KASUMI。
+    workflow:
+      - 选择线性或简单轮换的相关密钥/相关 Tweak 差分以最小化密钥编排活跃数。
+      - 为上段 E_0 与下段 E_1 分别构造高概率相关密钥差分特征。
+      - 精确建模中间层 M（通过 BCT / 非均匀 FI/FL 切换条件）计算切换概率 r。
+      - 在 4 相关密钥四元组结构上独立验证中层切换与完整密钥恢复过滤。
+    complexity: >-
+      四元组概率约为 p^2 * q^2 * r，所需选择明文/密文结构数与 1/(p^2 q^2 r) 成正比；KASUMI 全 8 轮仅需 4 个相关密钥、2^26 数据、2^32 时间与 2^30 存储。
+    modeling:
+      variables: ["上段差分 α→β", "下段差分 γ→δ", "中层切换概率 r", "相关密钥差分 ΔK_1, ΔK_2"]
+      constraints: ["E_0/E_1 DDT 与密钥编排约束", "中层 BCT/切换条件 r > 0"]
+      objective: ["最大化 p^2 * q^2 * r 与可覆盖总轮数"]
+      engines: [CP-SAT, MILP, BCT]
+    verification:
+      independent: 在参考实现上直接生成相关密钥四元组实测命中率，并与理论 BCT/三明治概率比对。
+      statistical: 在缩减轮或完整 KASUMI 中层做蒙特卡洛四元组统计复核。
+      pitfalls:
+        - 把相关密钥三明治攻破误述为单密钥模型攻破。
+        - 忽略中层 M 内部差分相关性（误用 r=1 导致概率高估）。
+    tools: [symagent-boomerang, symagent-repro-paper]
+    papers:
+      - Dunkelman–Keller–Shamir, A Practical-Time Related-Key Attack on the KASUMI Cryptosystem, CRYPTO 2010
+      - Cid et al., Boomerang Connectivity Table, EUROCRYPT 2018
+    related: [boomerang-rectangle, boomerang-bct]
+    platform_gap: 已实现 14 个统一 SPN 的单模型联合 1 轮 BCT 三明治搜索（boomerang.joint_bct_search）以及 KASUMI 3GPP 参考实现与 CRYPTO 2010 三明治模型实测复现。
+
+  - slug: narrow-biclique-and-all-subkeys-mitm
+    name_zh: 窄双团与全子密钥多维中间相遇分析
+    name_en: Narrow-biclique and all-subkeys multidimensional MitM cryptanalysis
+    teacher_category: G
+    attack_type: meet-in-the-middle
+    status: implemented
+    applicable:
+      primitives: [block-cipher]
+      structures: [Lai-Massey, NLFSR, SPN, Feistel]
+      key_models: [single-key]
+      access_models: [CPA, KPA]
+    idea: >-
+      将密钥空间划分为 2^{k-2d} 组，在末数轮构造独立双团（Biclique / 窄双团）以摊销部分重计算开销，或利用简单密钥编排（如 KATAN 的线性 LFSR）通过全子密钥与多维中间相遇（All-Subkeys MitM）避开非线性密钥隔离并显著延长可攻击轮数。
+    workflow:
+      - 识别密码末端或首端扩散受限的子轮构造 Δ/∇ 独立密钥路径（窄双团）或前向/后向匹配字节。
+      - 分析密钥编排中前向与后向子密钥的线性/低度依赖关系，定位中性密钥位。
+      - 核算匹配过滤概率、重计算轮占比与总时间复杂度相对 2^k 穷举的实际加速因子。
+    complexity: >-
+      窄双团常实现全轮理论加速（如 IDEA 全 8.5 轮 2^126.1 vs 2^128）；全子密钥多维 MitM 在轻量级长轮密码上突破高轮数（如 KATAN32 153/254 轮、KATAN64 119/254 轮）。
+    modeling:
+      variables: ["前向/后向活跃密钥位", "匹配状态位集合", "重计算轮占比"]
+      constraints: ["Δ 与 ∇ 路径在双团内独立不冲突", "中间匹配比特不受未猜密钥位影响"]
+      objective: ["最小化总加密等价时间复杂度 T < 2^k"]
+      engines: [MILP, CP-SAT, autoguess]
+    verification:
+      independent: 在参考实现上检验 Δ/∇ 差分路径独立性与中间匹配位确定性，独立重算重计算占比。
+      statistical: 无需统计抽样，属确定性代数/结构匹配。
+      pitfalls:
+        - 把全轮窄双团仅 1–2 比特理论加速混同为实用破译（必须同时标注标准非双团前沿）。
+        - 漏算重计算轮中 S 盒/模乘的非线性代价。
+    tools: [symagent-autoguess, symagent-repro-paper]
+    papers:
+      - Khovratovich–Leurent–Rechberger, Narrow-Bicliques: Cryptanalysis of Full IDEA, EUROCRYPT 2012
+      - Isobe–Shibutani, All Subkeys Recovery Attack on Block Ciphers (KATAN), SAC 2012
+    related: [biclique, meet-in-the-middle, guess-and-determine]
+    platform_gap: 已内置 IDEA（8.5 轮）与 KATAN32/64（254 轮）参考实现、Autoguess CP-SAT 猜测-确定引擎与论文复现实验。
+
+  - slug: vectorized-linear-fast-correlation
+    name_zh: 向量化线性逼近与快速相关流密码分析
+    name_en: Vectorized linear approximation and fast correlation stream cryptanalysis
+    teacher_category: B
+    attack_type: vectorized-linear-correlation
+    status: implemented
+    applicable:
+      primitives: [stream-cipher]
+      structures: [word-LFSR-FSM, AES-round-FSM]
+      key_models: [single-key]
+      access_models: [KPA]
+    idea: >-
+      对由字级有限域 LFSR 与含模加/S 盒 FSM 组成的现代通信流密码（SNOW 3G、ZUC、SNOW-V），在字/向量空间构造多比特联合线性逼近（Vectorized Linear Approximation）以合并多个高相关掩码并通过快速沃尔什变换（FWHT）降低快速相关攻击的噪声门限与数据/时间复杂度。
+    workflow:
+      - 对 FSM 的模加与 S1/S2（或 AES 轮）构造字级联合线性掩码与精确相关性表。
+      - 将 FSM 连续拍线性逼近代入 LFSR 线性递推多项式消去内部状态。
+      - 用多维容量（Capacity）计算区分与快速相关译码的数据/时间复杂度。
+    complexity: >-
+      区分数据复杂度约为 1 / C（C 为多维线性容量），快速相关攻击复杂度由奇偶校验方程权与 FWHT 维数决定。
+    modeling:
+      variables: ["字级线性掩码 Γ_i", "LFSR 倍数多项式", "多维线性容量 C"]
+      constraints: ["FSM S 盒/模加精确相关性非零", "LFSR 线性递推消元"]
+      objective: ["最大化线性容量 C、最小化快速相关时间与数据复杂度"]
+      engines: [pure-python, FWHT, CP-SAT]
+    verification:
+      independent: 在参考实现上检验 S 盒/模加字级线性掩码相关性与 LFSR 反馈多项式整除性。
+      statistical: 在缩减字宽或单拍 FSM 上用独立随机状态实测验证联合相关性。
+      pitfalls:
+        - 忽略 FSM 连续拍寄存器间的相关性独立假设偏差。
+        - 将高于 2^128 密钥规模的相关性改进误报为实用破译。
+    tools: [symagent-repro-paper, symagent-sbox-analyzer]
+    papers:
+      - Yang–Johansson–Maximov, Vectorized Linear Approximations for Attacks on SNOW 3G, IACR ToSC 2019(4)
+      - Liu et al., Spectral/Linear Distinguishing Analysis of ZUC-256, FSE/ToSC 2023
+    related: [linear, algebraic-fast-correlation]
+    platform_gap: 已实现 SNOW 3G（3GPP TS 35.217 逐比特核验）、ZUC-128、SNOW-V 参考实现及向量化线性相关性复现审计。
+
+  - slug: statistical-keystream-bias-and-birthday-mode
+    name_zh: 密钥流统计偏差与 64 位分组模式生日碰撞审计
+    name_en: Keystream statistical bias and 64-bit block mode birthday collision audit
+    teacher_category: F
+    attack_type: statistical-keystream-bias
+    status: implemented
+    applicable:
+      primitives: [stream-cipher, block-cipher-mode]
+      structures: [dynamic-permutation, CBC-mode]
+      key_models: [single-key]
+      access_models: [KPA, CPA]
+    idea: >-
+      针对动态置换流密码（如 RC4）中密钥流单字节/双字节非均匀统计偏差（如 P(Z_2=0)≈2/256 及 Fluhrer-McGrew/ABSAB 双字节偏差），以及 64 位短分组密码（Blowfish/3DES）在 CBC 模式下约 2^{n/2}=2^{32} 块即必然触发密文碰撞（Sweet32）的协议级明文恢复风险，建立实测统计显著性与协议边界审计框架。
+    workflow:
+      - 对流密码在多随机密钥下采样首部与长流字节分布，计算 z-score 与卡方统计量。
+      - 对分组密码按分组长度 n 核算 CBC/CTR/GCM 生日碰撞阈值 2^{n/2} 与实际数据上限（如 64 位对应 ~32 GB）。
+      - 严格区分“工作模式/协议级明文恢复”与“底层原语密钥恢复”。
+    complexity: >-
+      RC4 NOMORE 实用攻击仅需约 2^26 加密会话即可恢复固定 TLS/WPA Cookie；64 位分组 CBC Sweet32 仅需约 2^32 块（~32 GB）密文。
+    modeling:
+      variables: ["密钥流位置偏差 ε_r", "样本量 N", "分组位宽 n"]
+      constraints: ["多密钥独立采样", "无放回/有放回生日碰撞界 p ≈ q^2 / 2^{n+1}"]
+      objective: ["检出统计显著偏差 (|z| > 3) 并给出安全数据上限"]
+      engines: [pure-python, monte-carlo]
+    verification:
+      independent: 在确定性随机种子下跨独立随机密钥统计首部字节频次，与 1/256 均匀基线对比。
+      statistical: 报告均值、标准误差、z-score 与双边 p 值。
+      pitfalls:
+        - 把 CBC 模式的 Sweet32 生日碰撞误写成 Blowfish 16 轮原语密钥恢复。
+        - 在单密钥下混淆首部跨密钥偏差与长流双字节偏差。
+    tools: [symagent-distinguisher-eval, symagent-repro-paper]
+    papers:
+      - AlFardan et al., On the Security of RC4 in TLS, USENIX Security 2013
+      - Vanhoef–Piessens, All Your Biases Belong to Us (NOMORE), USENIX Security 2015
+      - Bhargavan–Leurent, On the Practical (In-)Security of 64-bit Block Ciphers (Sweet32), ACM CCS 2016
+    related: [committing-aead-and-mac-forgery, algebraic-fast-correlation]
+    platform_gap: 已实现 RC4（RFC 6229）实时多密钥首部/双字节统计偏差实验与 Blowfish（Schneier KAT）64 位模式 Sweet32 生日碰撞复现。
+
+  - slug: ao-higher-order-algebraic-degree
+    name_zh: 算术友好密码高阶差分与代数次数增长分析
+    name_en: Higher-order differential and algebraic degree growth for arithmetization-oriented ciphers
+    teacher_category: F
+    attack_type: algebraic-higher-order
+    status: implemented
+    applicable:
+      primitives: [permutation, block-cipher, hash]
+      structures: [univariate-power-map, HADES-SPN, Horst, Flystel]
+      key_models: [single-key, public-permutation]
+      access_models: [CPA, public]
+    idea: >-
+      面向零知识证明（SNARK/STARK）与 MPC 的算术友好（AO）原语（MiMC、Poseidon2、Griffin、Anemoi、Rescue-Prime）为降低乘法复杂度广泛采用低次幂映射 x^d。在二元域 GF(2^n) 中（如 MiMC-129/129 的 x^3），代数次数随轮数仅按近似线性/慢速增长，使广义高阶差分攻击（Eichlseder et al. ASIACRYPT 2020）可穿透极多轮甚至全轮；而在大素域 F_p 上则以插值/Gröbner 基/CICO 次数界为核心评估指标。
+    workflow:
+      - 区分有限域特征（二元域 GF(2^n) 代数次数受比特汉明重量控制 vs 素域 F_p 单变量次数按 d^r 增长）。
+      - 跟踪逐轮高阶差分维度、单变量多项式次数上界与稀疏度，检验缩减轮零和平衡性。
+      - 对多分支 AO 原语结合部分轮低次轨迹构造 CICO / 自由度消除方程组。
+    complexity: >-
+      单变量插值复杂度约 O(D log^2 D)（D = d^r）；二元域 MiMC 高阶差分数据复杂度由实际代数次数 upper_bound(r) 决定（可显著低于 2^n）。
+    modeling:
+      variables: ["轮数 r", "幂次 d", "二元域代数次数上界 deg(r)", "素域单变量次数 d^r"]
+      constraints: ["二元域中 deg(x^3) = 2，线性层不升次", "素域中需满足 d^r >= p 以抵御单变量插值"]
+      objective: ["界定二元域/素域高阶差分与插值攻击所需最小安全轮数"]
+      engines: [pure-python, finite-field-algebra]
+    verification:
+      independent: 在缩减轮 MiMC/Poseidon2/Griffin/Anemoi/Rescue-Prime 参考实现上实测高阶差分零和与素域次数界。
+      statistical: 确定性代数性质，跨随机密钥/常数零误差验证。
+      pitfalls:
+        - 将二元域 GF(2^n) 上 MiMC 的高阶差分破译错误外推至大素域 BN254 MiMC-p/p。
+        - 忽略常数轮加与仿射层对稀疏插值攻击的抵御效果。
+    tools: [symagent-ao-cico, symagent-repro-paper]
+    papers:
+      - Albrecht et al., MiMC: Efficient Encryption and Cryptographic Hashing with Minimal Multiplicative Complexity, ASIACRYPT 2016
+      - Eichlseder et al., An Algebraic Attack on Ciphers with Low-Degree Round Functions (MiMC), ASIACRYPT 2020
+      - Bariant et al., Algebraic Attacks against Some Arithmetization-Oriented Primitives, IACR ToSC 2022(3)
+    related: [ao-cico-algebraic, higher-order-cube-fhe-algebraic]
+    platform_gap: 已覆盖 6 大 AO 原语（MiMC / Poseidon2 / Griffin / Anemoi / Rescue-Prime / Reinforced Concrete）的实测参考实现、CICO/Gröbner 代数审计与二元域/素域次数界复现。

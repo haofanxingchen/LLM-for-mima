@@ -1340,11 +1340,13 @@ def create_app(db_path: Path | None = None) -> Flask:
         missions = long_horizon_lib.list_missions(conn, limit=50)
         ciphers_list = kb.list_ciphers(conn)
         pre_cipher = request.args.get("cipher", "").strip().lower()
+        counts = _live_counts(conn)
         return render_template(
             "missions.html",
             missions=missions,
             ciphers=ciphers_list,
             pre_cipher=pre_cipher,
+            counts=counts,
         )
 
     @app.route("/api/missions")

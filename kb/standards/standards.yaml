@@ -711,3 +711,111 @@ standards:
     url: "https://homes.esat.kuleuven.be/~bosselae/ripemd160/"
     verified: true
     notes: "平台已通过 Dobbertin–Bosselaers–Preneel 官方参考向量校验与双线缩减步差分扩散分析。"
+
+  - slug: 3gpp-ts-35-202-kasumi
+    standard_id: 3GPP TS 35.202
+    title: "Specification of the 3GPP Confidentiality and Integrity Algorithms; Document 2: KASUMI Specification"
+    organization: 3GPP / ETSI SAGE
+    year: 2000
+    status: legacy
+    algorithms: ["KASUMI", "A5/3", "UEA1", "UIA1"]
+    scope: "GSM A5/3 与 UMTS UEA1/UIA1 核心 64 位分组、128 位密钥、8 轮 MISTY 风格 Feistel 分组密码 KASUMI 及 TS 35.203 官方测试向量。"
+    url: "https://www.3gpp.org/ftp/Specs/archive/35_series/35.202/"
+    verified: true
+    notes: "平台已通过 3GPP TS 35.203 Test Set 1 官方向量核验并复现 Dunkelman-Keller-Shamir CRYPTO 2010 全 8 轮相关密钥三明治攻击。"
+
+  - slug: 3gpp-ts-35-216-snow-3g
+    standard_id: 3GPP TS 35.216
+    title: "Specification of the 3GPP Confidentiality and Integrity Algorithms UEA2 & UIA2; Document 2: SNOW 3G Specification"
+    organization: 3GPP / ETSI SAGE
+    year: 2006
+    status: current
+    algorithms: ["SNOW 3G", "UEA2", "UIA2", "128-EEA1", "128-EIA1"]
+    scope: "UMTS UEA2/UIA2 与 4G LTE 128-EEA1/128-EIA1 核心流密码 SNOW 3G（GF(2^32) 16 级 LFSR + 3 寄存器 FSM + S1/Dickson S2）及 TS 35.217 测试向量。"
+    url: "https://www.3gpp.org/ftp/Specs/archive/35_series/35.216/"
+    verified: true
+    notes: "平台已逐比特通过 3GPP TS 35.217 128-EEA1 官方密钥流与密文测试向量核验。"
+
+  - slug: ietf-rfc-1320-md4
+    standard_id: RFC 1320 / RFC 6150
+    title: "The MD4 Message-Digest Algorithm (Moved to Historic Status by RFC 6150)"
+    organization: IETF
+    year: 1992
+    status: withdrawn
+    algorithms: ["MD4"]
+    scope: "Ron Rivest 48 步 128 位 Merkle-Damgård 哈希函数 MD4 规范与 Appendix A.5 官方测试向量；RFC 6150 正式废止。"
+    url: "https://www.rfc-editor.org/rfc/rfc1320"
+    verified: true
+    notes: "历史碰撞（王小云等 EUROCRYPT 2005, 2^8）与完整原像（Leurent FSE 2008, 2^102）核心教学与分析基线；平台 3 组 RFC 1320 向量全通过。"
+
+  - slug: ietf-rfc-6229-7465-rc4
+    standard_id: RFC 6229 / RFC 7465
+    title: "Test Vectors for the Stream Cipher RC4 & Prohibiting RC4 Cipher Suites in TLS"
+    organization: IETF
+    year: 2015
+    status: withdrawn
+    algorithms: ["RC4", "ARCFOUR"]
+    scope: "RC4（40–256 位密钥）KSA/PRGA 规范测试向量（RFC 6229）及因单/双字节密钥流统计偏差在 TLS 中全面禁用 RC4 的强制标准（RFC 7465）。"
+    url: "https://www.rfc-editor.org/rfc/rfc7465"
+    verified: true
+    notes: "平台已通过 RFC 6229 40/128 位测试向量核验并实测复现第 2 字节全零偏差与 NOMORE 攻击统计显著性。"
+
+  - slug: ietf-cfrg-aegis
+    standard_id: draft-irtf-cfrg-aegis-aead
+    title: "The AEGIS Family of Authenticated Encryption Algorithms (CAESAR High-Performance Winner)"
+    organization: IETF CFRG / CAESAR
+    year: 2024
+    status: current
+    algorithms: ["AEGIS-128L", "AEGIS-256", "AEGIS-128X"]
+    scope: "CAESAR 高性能优胜算法与 IETF CFRG 标准化 AEAD 规范，定义 8 路并行 AES-Round 的 AEGIS-128L（1024 位状态）与 6 路 AEGIS-256（768 位状态）。"
+    url: "https://datatracker.ietf.org/doc/draft-irtf-cfrg-aegis-aead/"
+    verified: true
+    notes: "平台已通过 IETF CFRG Appendix A.2 官方 AEGIS-128L 认证加解密测试向量，并复现 Minaud 线性偏差与 Derbez 等密钥承诺分析。"
+
+  - slug: nist-lwc-gift-cofb
+    standard_id: NIST LWC Finalist (GIFT-COFB v1.1)
+    title: "GIFT-COFB: NIST Lightweight Cryptography Finalist Specification"
+    organization: NIST LWC
+    year: 2021
+    status: current
+    algorithms: ["GIFT-COFB", "GIFTb-128"]
+    scope: "NIST 轻量级密码决赛入围 AEAD 方案 GIFT-COFB（40 轮比特切片 GIFTb-128 + COFB 反馈模式）规范及 LWC_AEAD_KAT_128_128 官方向量。"
+    url: "https://csrc.nist.gov/Projects/lightweight-cryptography/finalists"
+    verified: true
+    notes: "平台已通过 NIST LWC Count=1 官方认证向量核验，并将底层 GIFTb-128 接入统一 SPN/CipherDAG 自动化求解引擎。"
+
+  - slug: iso-iec-18033-3-idea
+    standard_id: ISO/IEC 18033-3 (IDEA / Lai-Massey)
+    title: "International Data Encryption Algorithm (IDEA) & 64-bit Legacy Block Ciphers"
+    organization: ISO/IEC / ETH Zurich
+    year: 1991
+    status: legacy
+    algorithms: ["IDEA", "MISTY1", "CAST-128", "HIGHT"]
+    scope: "Lai-Massey 8.5 轮 64 位分组、128 位密钥混合三群运算（XOR / mod 2^16 / mod 2^16+1）分组密码 IDEA 规范及 PGP/历史标准部署。"
+    url: "https://doi.org/10.1007/3-540-46416-6_2"
+    verified: true
+    notes: "平台已通过 Lai-Massey 经典向量与全零弱密钥参考向量校验，并复现 4.5 轮不可能差分与全轮窄双团分析。"
+
+  - slug: fse-1993-blowfish
+    standard_id: FSE 1993 (Blowfish)
+    title: "Description of a New Variable-Length Key, 64-Bit Block Cipher (Blowfish)"
+    organization: IACR FSE
+    year: 1993
+    status: legacy
+    algorithms: ["Blowfish", "Blowfish-64", "Blowfish-128", "bcrypt"]
+    scope: "Bruce Schneier 16 轮 64 位分组、32–448 位可变密钥、pi 小数初始化密钥相关 S 盒 Feistel 密码规范（传统 OpenVPN/bcrypt 核心）。"
+    url: "https://doi.org/10.1007/3-540-58108-1_24"
+    verified: true
+    notes: "平台已通过 Schneier 官方全零/全 1 测试向量核验；因 64 位分组易受 CBC Sweet32（2^32 块）生日碰撞，不再推荐用于现代传输加密。"
+
+  - slug: asiacrypt-2016-mimc
+    standard_id: ASIACRYPT 2016 (MiMC)
+    title: "MiMC: Efficient Encryption and Cryptographic Hashing with Minimal Multiplicative Complexity"
+    organization: IACR ASIACRYPT
+    year: 2016
+    status: current
+    algorithms: ["MiMC", "MiMC-p/p", "MiMC-129/129", "Feistel-MiMC"]
+    scope: "面向零知识证明（SNARK/STARK）与 MPC 的奠基性算术友好（AO）低次幂映射密码家族 MiMC（素域 BN254 x^7 与二元域 GF(2^129) x^3）。"
+    url: "https://eprint.iacr.org/2016/492"
+    verified: true
+    notes: "平台已实现 MiMC-p/p-BN254 与 MiMC-129/129 正逆置换并复现二元域代数次数增长界（Eichlseder et al. ASIACRYPT 2020）。"

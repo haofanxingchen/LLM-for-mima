@@ -13,7 +13,7 @@
     <h2 style="margin-top:0">🚀 发起新的长程探索任务</h2>
     <form id="mission-form" style="display:flex;flex-direction:column;gap:10px">
       <div>
-        <label class="small muted">目标算法（76 个已核验算法）</label>
+        <label class="small muted">目标算法（{{ counts.ciphers }} 个已核验算法）</label>
         <select id="m-cipher" style="width:100%">
           {% for c in ciphers %}
             <option value="{{ c.slug }}" {{ 'selected' if c.slug == pre_cipher else '' }}>{{ c.name }} ({{ c.slug }} · {{ c.family }})</option>
@@ -54,7 +54,7 @@
 
   <div class="card">
     <h2 style="margin-top:0">🤖 Antigravity 核心接入（MCP Stdio）</h2>
-    <p class="small muted">将 SymAgent 注册为 Antigravity 的原生 MCP 工具服务器后，Antigravity 可直接查询 76 算法最新攻击复杂度、运行 240 篇论文复现，并自动发起与监控长程探索任务：</p>
+    <p class="small muted">将 SymAgent 注册为 Antigravity 的原生 MCP 工具服务器后，Antigravity 可直接查询 {{ counts.ciphers }} 算法最新攻击复杂度、运行 {{ counts.repro_total }} 篇论文复现、查询知识图谱并导出 4 格式形式化模型，自动发起与监控长程探索任务：</p>
     <pre style="font-size:0.8rem;overflow:auto"><code>{
   "mcpServers": {
     "symagent": {

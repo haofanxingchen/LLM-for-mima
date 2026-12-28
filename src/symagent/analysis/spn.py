@@ -206,6 +206,11 @@ def _is_power_of_two(value: int) -> bool:
     return value > 0 and (value & (value - 1)) == 0
 
 
+_LINEAR_ROWS_CACHE: Dict[Tuple[Any, ...], Tuple[int, ...]] = {}
+_LINEAR_TRANSPOSE_CACHE: Dict[Tuple[Any, ...], Tuple[int, ...]] = {}
+_LINEAR_INV_TRANSPOSE_CACHE: Dict[Tuple[Any, ...], Tuple[int, ...]] = {}
+
+
 @dataclass(frozen=True)
 class SpnSpec:
     """A minimal SPN description.
@@ -267,39 +272,72 @@ class SpnSpec:
         n = self.sbox_bits
         return tuple(tuple(range(i, i + n)) for i in range(0, self.block_bits, n))
 
+    def _cache_key(self) -> Tuple[Any, ...]:
+        return (self.name, self.block_bits, self.perm, id(self.linear_fn))
+
     @property
     def linear_rows(self) -> Tuple[int, ...]:
-        """Return output-bit -> XOR mask of input bits."""
+        """Return output-bit -> XOR mask of input bits (cached, O(n) basis probes)."""
+        key = self._cache_key()
+        cached = _LINEAR_ROWS_CACHE.get(key)
+        if cached is not None:
+            return cached
         if self.perm is not None:
-            return tuple(1 << self.perm[j] for j in range(self.block_bits))
+            result = tuple(1 << self.perm[j] for j in range(self.block_bits))
+            _LINEAR_ROWS_CACHE[key] = result
+            return result
         assert self.linear_fn is not None
-        rows: List[int] = []
-        for j in range(self.block_bits):
-            mask = 0
-            for i in range(self.block_bits):
-                if (self.linear_fn(1 << i) >> j) & 1:
-                    mask |= 1 << i
-            rows.append(mask)
+        # Compute all basis column images in O(block_bits) calls instead of O(block_bits^2)
+        cols = [self.linear_fn(1 << i) for i in range(self.block_bits)]
+        rows: List[int] = [0] * self.block_bits
+        for i, img in enumerate(cols):
+            bit_i = 1 << i
+            x = img
+            while x:
+                lsb = x & -x
+                j = lsb.bit_length() - 1
+                rows[j] |= bit_i
+                x ^= lsb
         # Cheap linearity check: L(a^b) must equal L(a)^L(b).
-        probes = [1, 2, 3, 0x5A5A5A5A, 0xA5A5A5A5]
-        probes = [p & ((1 << self.block_bits) - 1) for p in probes]
+        full_mask = (1 << self.block_bits) - 1
+        probes = [1, 2, 3, 0x5A5A5A5A & full_mask, 0xA5A5A5A5 & full_mask]
         for a in probes:
             for b in probes:
                 if self.linear_fn(a ^ b) != (self.linear_fn(a) ^ self.linear_fn(b)):
                     raise ValueError(f"{self.name}: linear_fn is not GF(2)-linear")
-        return tuple(rows)
+        result = tuple(rows)
+        _LINEAR_ROWS_CACHE[key] = result
+        return result
 
     @property
     def linear_transpose_rows(self) -> Tuple[int, ...]:
+        key = self._cache_key()
+        cached = _LINEAR_TRANSPOSE_CACHE.get(key)
+        if cached is not None:
+            return cached
         rows = self.linear_rows
-        return tuple(
-            sum(1 << j for j in range(self.block_bits) if (rows[j] >> i) & 1)
-            for i in range(self.block_bits)
-        )
+        trows = [0] * self.block_bits
+        for j, rmask in enumerate(rows):
+            bit_j = 1 << j
+            x = rmask
+            while x:
+                lsb = x & -x
+                i = lsb.bit_length() - 1
+                trows[i] |= bit_j
+                x ^= lsb
+        result = tuple(trows)
+        _LINEAR_TRANSPOSE_CACHE[key] = result
+        return result
 
     @property
     def linear_inverse_transpose_rows(self) -> Tuple[int, ...]:
-        return _inverse_transpose_rows(self.linear_rows, self.block_bits)
+        key = self._cache_key()
+        cached = _LINEAR_INV_TRANSPOSE_CACHE.get(key)
+        if cached is not None:
+            return cached
+        result = _inverse_transpose_rows(self.linear_rows, self.block_bits)
+        _LINEAR_INV_TRANSPOSE_CACHE[key] = result
+        return result
 
 
 def apply_linear(spec: SpnSpec, value: int) -> int:

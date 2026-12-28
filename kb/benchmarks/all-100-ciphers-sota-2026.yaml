@@ -415,6 +415,7 @@ attacks:
     model: single-key
     access_model: CPA
     distinguisher_rounds: 17
+    balanced_bits: 4
     rounds_broken: 24
     total_rounds: 32
     time_log2: 75.0

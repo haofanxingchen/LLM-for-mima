@@ -10,12 +10,19 @@ from typing import Any, Dict, Optional
 
 from . import spn
 from .gift_diff import P_TABLE_LSB as _GIFT_FORWARD
+from ..ciphers import craft as _craft
 from ..ciphers import gift as _gift
+from ..ciphers import gift_cofb as _gift_cofb
 from ..ciphers import led as _led
+from ..ciphers import mantis as _mantis
 from ..ciphers import midori as _midori
+from ..ciphers import noekeon as _noekeon
+from ..ciphers import photon as _photon
 from ..ciphers import present as _present
 from ..ciphers import prince as _prince
+from ..ciphers import qarma64 as _qarma64
 from ..ciphers import rectangle as _rectangle
+from ..ciphers import serpent as _serpent
 from ..ciphers import skinny as _skinny
 
 
@@ -140,18 +147,188 @@ PRINCE = spn.SpnSpec(
     linear_fn=_prince._m_layer,
 )
 
+
+def _mantis_linear(value: int) -> int:
+    cells = [(value >> (60 - 4 * i)) & 0xF for i in range(16)]
+    cells = _mantis._permute(cells, _mantis._P)
+    cells = _mantis._mix_cols(cells)
+    return _mantis._cells_to_int(cells)
+
+
+MANTIS = spn.SpnSpec(
+    name="MANTIS",
+    block_bits=64,
+    sbox=tuple(_mantis.SBOX),
+    sbox_bits=4,
+    linear_fn=_mantis_linear,
+)
+
+
+def _qarma64_linear(value: int) -> int:
+    cells = _qarma64._to_cells(value)
+    cells = [cells[_qarma64.TAU[j]] for j in range(16)]
+    cells = _qarma64._mix_columns_m42(cells)
+    return _qarma64._from_cells(cells)
+
+
+QARMA64 = spn.SpnSpec(
+    name="QARMA-64",
+    block_bits=64,
+    sbox=tuple(_qarma64.SIGMA_0),
+    sbox_bits=4,
+    linear_fn=_qarma64_linear,
+)
+
+
+def _craft_linear(value: int) -> int:
+    cells = [(value >> (60 - 4 * i)) & 0xF for i in range(16)]
+    _craft._mix_column(cells)
+    permuted = [0] * 16
+    for i in range(16):
+        permuted[_craft.P[i]] = cells[i]
+    out = 0
+    for c in permuted:
+        out = (out << 4) | (c & 0xF)
+    return out
+
+
+CRAFT = spn.SpnSpec(
+    name="CRAFT",
+    block_bits=64,
+    sbox=tuple(_craft.SBOX),
+    sbox_bits=4,
+    linear_fn=_craft_linear,
+)
+
+
+def _bitslice_128_groups() -> tuple[tuple[int, ...], ...]:
+    # 4 x 32-bit words packed as word w in bits [32*w .. 32*w + 31].
+    return tuple((j, 32 + j, 64 + j, 96 + j) for j in range(32))
+
+
+_NOEKEON_SBOX = (7, 10, 2, 12, 4, 8, 15, 0, 5, 9, 1, 14, 3, 13, 11, 6)
+
+
+def _noekeon_linear(value: int) -> int:
+    words = [(value >> (32 * w)) & 0xFFFFFFFF for w in range(4)]
+    words = _noekeon._pi2(words)
+    words = _noekeon._theta([0, 0, 0, 0], words)
+    words = _noekeon._pi1(words)
+    return words[0] | (words[1] << 32) | (words[2] << 64) | (words[3] << 96)
+
+
+NOEKEON = spn.SpnSpec(
+    name="NOEKEON",
+    block_bits=128,
+    sbox=_NOEKEON_SBOX,
+    sbox_bits=4,
+    linear_fn=_noekeon_linear,
+    groups=_bitslice_128_groups(),
+)
+
+
+def _serpent_linear(value: int) -> int:
+    words = [(value >> (32 * w)) & 0xFFFFFFFF for w in range(4)]
+    words = _serpent._linear_transform(words)
+    return words[0] | (words[1] << 32) | (words[2] << 64) | (words[3] << 96)
+
+
+SERPENT = spn.SpnSpec(
+    name="Serpent-S0",
+    block_bits=128,
+    sbox=tuple(_serpent.SBOXES[0]),
+    sbox_bits=4,
+    linear_fn=_serpent_linear,
+    groups=_bitslice_128_groups(),
+)
+
+
+def _gift128_perm() -> tuple[int, ...]:
+    # GIFTb-128 PermBits (used in GIFT-COFB) as exact 128-bit output->input permutation
+    forward = [0] * 128
+    row_maps = ((0, 3, 2, 1), (1, 0, 3, 2), (2, 1, 0, 3), (3, 2, 1, 0))
+    for w in range(4):
+        b0, b1, b2, b3 = row_maps[w]
+        for bit in range(32):
+            img = _gift_cofb._rowperm(1 << bit, b0, b1, b2, b3)
+            out_bit = img.bit_length() - 1
+            forward[32 * w + bit] = 32 * w + out_bit
+    return _inverse_perm(tuple(forward))
+
+
+GIFT128 = spn.SpnSpec(
+    name="GIFTb-128 (GIFT-COFB)",
+    block_bits=128,
+    sbox=tuple(_gift.SBOX),
+    sbox_bits=4,
+    perm=_gift128_perm(),
+    groups=_bitslice_128_groups(),
+)
+
+
+def _photon144_linear(value: int) -> int:
+    # PHOTON-128/16/16 P144 linear layer: ShiftRows + MixColumnsSerial over GF(2^4)
+    cells = bytearray(18)
+    for idx in range(18):
+        cells[idx] = (value >> (8 * (17 - idx))) & 0xFF
+    d = _photon.D
+    for i in range(1, d):
+        packed = (cells[i * 3] << 16) | (cells[i * 3 + 1] << 8) | cells[i * 3 + 2]
+        packed = ((packed << (4 * i)) | (packed >> (4 * (d - i)))) & 0xFFFFFF
+        cells[i * 3] = (packed >> 16) & 0xFF
+        cells[i * 3 + 1] = (packed >> 8) & 0xFF
+        cells[i * 3 + 2] = packed & 0xFF
+    for col in range(d):
+        vector = []
+        for row in range(d):
+            val = cells[(col + d * row) // 2]
+            vector.append((val >> 4) if col % 2 == 0 else (val & 0xF))
+        mixed = [0] * d
+        for row in range(d):
+            acc = 0
+            for k in range(d):
+                acc ^= _photon._mul(_photon.A144[d * row + k], vector[k])
+            mixed[row] = acc
+        for row in range(d):
+            pos = (col + d * row) // 2
+            if col % 2 == 0:
+                cells[pos] = (cells[pos] & 0x0F) | (mixed[row] << 4)
+            else:
+                cells[pos] = (cells[pos] & 0xF0) | mixed[row]
+    out = 0
+    for b in cells:
+        out = (out << 8) | b
+    return out
+
+
+PHOTON144 = spn.SpnSpec(
+    name="PHOTON-144",
+    block_bits=144,
+    sbox=tuple(_photon.SBOX),
+    sbox_bits=4,
+    linear_fn=_photon144_linear,
+)
+
 SPECS = {
     "rectangle": RECTANGLE,
     "skinny": SKINNY64,
     "led": LED,
     "midori": MIDORI,
     "prince": PRINCE,
+    "mantis": MANTIS,
+    "qarma64": QARMA64,
+    "craft": CRAFT,
+    "noekeon": NOEKEON,
+    "serpent": SERPENT,
+    "gift-cofb": GIFT128,
+    "photon": PHOTON144,
 }
 
 DIVISION_SPECS = {
     "present": PRESENT,
     "gift": GIFT,
     "rectangle": RECTANGLE,
+    "gift-cofb": GIFT128,
 }
 
 ALL_SPN_SPECS = {
@@ -162,6 +339,13 @@ ALL_SPN_SPECS = {
     "led": LED,
     "midori": MIDORI,
     "prince": PRINCE,
+    "mantis": MANTIS,
+    "qarma64": QARMA64,
+    "craft": CRAFT,
+    "noekeon": NOEKEON,
+    "serpent": SERPENT,
+    "gift-cofb": GIFT128,
+    "photon": PHOTON144,
 }
 
 

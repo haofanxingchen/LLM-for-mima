@@ -5,11 +5,12 @@ Powers two seamlessly integrated user workflows inside the browser:
    CLI subcommand via ``sys.executable -m symagent`` (``shell=False`` — no
    arbitrary shell execution), capturing UTF-8 stdout/stderr and exit codes.
 2. **Visual Workbench Engine** (``get_workbench_catalog`` &
-   ``run_workbench_action``): point-and-click execution of all 51 ciphers' live
-   KAT verification, CLAASP CipherDAG analysis, 4-format formal model export
-   with downloadable files, AlphaEvolve evolutionary distinguishers, sboxU
-   invariants & affine equivalence, AutoDiVer realizability, 80 runnable paper
-   reproductions, frontier cipher demos, and the 5-challenge blind benchmark.
+   ``run_workbench_action``): point-and-click execution of all 100 ciphers' live
+   KAT verification, CLAASP CipherDAG analysis (17 presets incl. 14 SPN ciphers),
+   4-format formal model export with downloadable files, AlphaEvolve evolutionary
+   distinguishers, sboxU invariants & affine equivalence, AutoDiVer realizability,
+   534 runnable paper reproductions, frontier cipher demos, and the 5-challenge
+   blind benchmark.
 """
 
 from __future__ import annotations
@@ -40,7 +41,8 @@ QUICK_CONSOLE_COMMANDS: List[Dict[str, str]] = [
     {"group": "形式化与前沿", "label": "进化区分器 (SPECK32)", "cmd": "evolve-distinguisher speck32 --rounds 3"},
     {"group": "形式化与前沿", "label": "5项盲测发现基准", "cmd": "blind-bench"},
     {"group": "知识库与复现", "label": "语义搜索: 密钥承诺 AEAD", "cmd": 'semantic-search "密钥承诺 AEAD"'},
-    {"group": "知识库与复现", "label": "列出80篇可复现论文", "cmd": "repro-paper --list"},
+    {"group": "知识库与复现", "label": "列出全部 534 篇可复现论文", "cmd": "repro-paper --list"},
+    {"group": "知识库与复现", "label": "查看 100 算法攻击前沿", "cmd": "attack-frontier"},
     {"group": "知识库与复现", "label": "运行论文复现示例", "cmd": "repro-paper eprint-2024-877"},
 ]
 
@@ -52,6 +54,13 @@ DAG_PRESETS: List[Dict[str, Any]] = [
     {"id": "led", "label": "LED-64 (SPN 4-bit)", "default_rounds": 2},
     {"id": "prince", "label": "PRINCE-64 (SPN 4-bit)", "default_rounds": 3},
     {"id": "rectangle", "label": "RECTANGLE-64 (SPN 4-bit)", "default_rounds": 3},
+    {"id": "mantis", "label": "MANTIS-64 (Tweakable SPN 4-bit)", "default_rounds": 2},
+    {"id": "qarma64", "label": "QARMA-64 (Tweakable SPN 4-bit)", "default_rounds": 2},
+    {"id": "craft", "label": "CRAFT-64 (Tweakable SPN 4-bit)", "default_rounds": 2},
+    {"id": "noekeon", "label": "NOEKEON-128 (Bitsliced SPN 4-bit)", "default_rounds": 2},
+    {"id": "serpent", "label": "Serpent-128 S0 (Bitsliced SPN 4-bit)", "default_rounds": 2},
+    {"id": "gift-cofb", "label": "GIFTb-128 / GIFT-COFB (SPN 4-bit)", "default_rounds": 2},
+    {"id": "photon", "label": "PHOTON-144 (Sponge SPN 4-bit)", "default_rounds": 1},
     {"id": "speck32", "label": "SPECK32/64 (ARX 模加)", "default_rounds": 3},
     {"id": "alzette", "label": "Alzette-64 (ARX 盒)", "default_rounds": 2},
     {"id": "lblock-feistel", "label": "LBlock-64 (Feistel)", "default_rounds": 3},
@@ -66,6 +75,13 @@ EVOLVE_TARGETS: List[Dict[str, Any]] = [
     {"id": "midori", "label": "MIDORI-64", "default_rounds": 3},
     {"id": "prince", "label": "PRINCE-64", "default_rounds": 3},
     {"id": "led", "label": "LED-64", "default_rounds": 2},
+    {"id": "mantis", "label": "MANTIS-64", "default_rounds": 2},
+    {"id": "qarma64", "label": "QARMA-64", "default_rounds": 2},
+    {"id": "craft", "label": "CRAFT-64", "default_rounds": 2},
+    {"id": "noekeon", "label": "NOEKEON-128", "default_rounds": 2},
+    {"id": "serpent", "label": "Serpent-128 (S0)", "default_rounds": 2},
+    {"id": "gift-cofb", "label": "GIFTb-128 (GIFT-COFB)", "default_rounds": 2},
+    {"id": "photon", "label": "PHOTON-144", "default_rounds": 1},
     {"id": "siphash", "label": "SipHash-2-4 (ARX PRF)", "default_rounds": 2},
 ]
 
@@ -88,7 +104,8 @@ FRONTIER_DEMOS: List[Dict[str, str]] = [
 
 
 def _sbox_registry() -> Dict[str, Dict[str, Any]]:
-    from .ciphers import gift, led, midori, present, prince, rectangle, serpent, skinny
+    from .analysis.spn_ciphers import _NOEKEON_SBOX
+    from .ciphers import craft, gift, led, mantis, midori, photon, present, prince, qarma64, rectangle, serpent, skinny
 
     reg: Dict[str, Dict[str, Any]] = {
         "present": {"label": "PRESENT (4-bit)", "table": list(present.SBOX)},
@@ -98,6 +115,11 @@ def _sbox_registry() -> Dict[str, Dict[str, Any]]:
         "prince": {"label": "PRINCE (4-bit)", "table": list(prince.SBOX)},
         "rectangle": {"label": "RECTANGLE (4-bit)", "table": list(rectangle.SBOX)},
         "led": {"label": "LED (4-bit)", "table": list(led.SBOX)},
+        "mantis": {"label": "MANTIS Involutive Sb0 (4-bit)", "table": list(mantis.SBOX)},
+        "qarma64": {"label": "QARMA-64 sigma_0 (4-bit)", "table": list(qarma64.SIGMA_0)},
+        "craft": {"label": "CRAFT Involutive (4-bit)", "table": list(craft.SBOX)},
+        "noekeon": {"label": "NOEKEON Gamma (4-bit)", "table": list(_NOEKEON_SBOX)},
+        "photon": {"label": "PHOTON (4-bit)", "table": list(photon.SBOX)},
     }
     for i, sb in enumerate(serpent.SBOXES):
         reg[f"serpent_s{i}"] = {"label": f"Serpent S{i} (4-bit)", "table": list(sb)}

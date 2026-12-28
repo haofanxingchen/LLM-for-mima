@@ -748,6 +748,72 @@ CAPABILITIES: List[Dict[str, Any]] = [
         "direct_pilot": True,
     },
     *[
+        entry
+        for c_slug in ("mantis", "qarma64", "craft", "noekeon", "serpent", "gift-cofb", "photon")
+        for entry in (
+            *(
+                [
+                    {
+                        "cipher": c_slug, "method": "differential", "engine": "cpsat",
+                        "kind": "characteristic", "fixed_endpoints": True,
+                        "verifier": "spn_ciphers.verify_trail", "status": "implemented",
+                        "direct_pilot": True,
+                    },
+                ]
+                if c_slug in ("mantis", "qarma64", "noekeon", "serpent", "gift-cofb")
+                else []
+            ),
+            *(
+                [
+                    {
+                        "cipher": c_slug, "method": "linear", "engine": "cpsat",
+                        "kind": "linear-characteristic", "fixed_endpoints": True,
+                        "verifier": "spn_ciphers.verify_linear_trail", "status": "implemented",
+                        "direct_pilot": True,
+                    },
+                ]
+                if c_slug in ("mantis", "qarma64", "craft", "noekeon", "serpent", "gift-cofb")
+                else []
+            ),
+            {
+                "cipher": c_slug, "method": "integral", "engine": "division-property",
+                "kind": "division-property", "fixed_endpoints": True,
+                "verifier": "division.search_for", "status": "implemented",
+                "direct_pilot": False,
+            },
+            {
+                "cipher": c_slug, "method": "impossible-differential", "engine": "cpsat-proof",
+                "kind": "impossible-proof", "fixed_endpoints": True,
+                "verifier": "impossible.check_for", "status": "implemented",
+                "direct_pilot": False,
+            },
+            {
+                "cipher": c_slug, "method": "zero-correlation-linear", "engine": "cpsat-proof",
+                "kind": "zero-correlation-proof", "fixed_endpoints": True,
+                "verifier": "zero_correlation.check_for", "status": "implemented",
+                "direct_pilot": False,
+            },
+            {
+                "cipher": c_slug, "method": "boomerang", "engine": "spn-beam",
+                "kind": "boomerang-characteristic", "fixed_endpoints": True,
+                "verifier": "boomerang.plan_for", "status": "implemented-heuristic",
+                "direct_pilot": False,
+            },
+            {
+                "cipher": c_slug, "method": "differential-linear", "engine": "spn-beam",
+                "kind": "differential-linear-characteristic", "fixed_endpoints": True,
+                "verifier": "differential_linear.plan_for", "status": "implemented-heuristic",
+                "direct_pilot": False,
+            },
+            {
+                "cipher": c_slug, "method": "key-recovery", "engine": "planner",
+                "kind": "recovery-plan", "fixed_endpoints": True,
+                "verifier": "key_recovery.plan_from_search", "status": "implemented-planner",
+                "direct_pilot": False,
+            },
+        )
+    ],
+    *[
         {
             "cipher": c_slug, "method": method, "engine": engine,
             "kind": kind, "fixed_endpoints": False,

@@ -479,6 +479,7 @@ attacks:
     model: public-permutation
     access_model: public
     distinguisher_rounds: 8
+    balanced_bits: 4
     rounds_broken: null
     total_rounds: 12
     time_log2: 64.0

@@ -1109,7 +1109,9 @@ def build_paper_knowledge_graph(conn: sqlite3.Connection) -> Dict[str, Any]:
     from .config import ROOT
 
     full = build(conn, include_evidence=False)
-    receipts_path = ROOT / "data" / "repro_498_results.json"
+    receipts_path = ROOT / "data" / "repro_534_results.json"
+    if not receipts_path.exists():
+        receipts_path = ROOT / "data" / "repro_498_results.json"
     receipts: Dict[str, Any] = {}
     if receipts_path.exists():
         try:

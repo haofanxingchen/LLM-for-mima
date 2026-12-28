@@ -4252,8 +4252,8 @@ def build_parser() -> argparse.ArgumentParser:
     br_p.add_argument("--json", action="store_true")
     br_p.set_defaults(func=cmd_blind_review)
 
-    fr_p = sub.add_parser("attack-frontier", help="📊 查看全部 76 个算法或指定算法的最新已知最佳攻击复杂度前沿")
-    fr_p.add_argument("cipher", nargs="?", default=None, help="可选算法 slug（省略则列出全部 76 个算法）")
+    fr_p = sub.add_parser("attack-frontier", help="📊 查看全部 100 个算法或指定算法的最新已知最佳攻击复杂度前沿与论文出处")
+    fr_p.add_argument("cipher", nargs="?", default=None, help="可选算法 slug（省略则列出全部 100 个算法）")
     fr_p.add_argument("--json", action="store_true")
     fr_p.set_defaults(func=cmd_attack_frontier)
 

@@ -491,3 +491,73 @@ overrides:
   - match: {cipher_slug: chacha20, variant: ChaCha20, attack_type: differential-linear, rounds_broken: 7, source_slug: eprint-2021-224}
     set: {distinguisher_rounds: 4}
     reason: "paper/related work: four-round differential-linear distinguisher extended to a 7-round attack"
+
+  - match: {cipher_slug: ascon, variant: Ascon-128, attack_type: cube, rounds_broken: 7, source_slug: eprint-2017-160}
+    set: {distinguisher_rounds: 7}
+    reason: "ASIACRYPT 2017 (Li-Jia-Wang): 7-round conditional cube superpoly distinguisher on Ascon-128 initialization"
+  - match: {cipher_slug: ascon, variant: Ascon-128, attack_type: cube, rounds_broken: 7, source_slug: eprint-2021-194}
+    set: {distinguisher_rounds: 7}
+    reason: "ToSC 2021(1) (Rohit et al.): 7-round misuse-free cube distinguisher and key recovery on Ascon-128"
+  - match: {cipher_slug: ascon, variant: Ascon-128a, attack_type: conditional-cube, rounds_broken: 7, source_slug: li2024ascon}
+    set: {distinguisher_rounds: 7}
+    reason: "Li et al. 2024: 7-round nonce-respecting conditional cube attack on Ascon-128a"
+  - match: {cipher_slug: chacha20, variant: ChaCha20, attack_type: differential, rounds_broken: 6, source_slug: doi-10-46586-tosc-v2023-i1-89-110}
+    set: {distinguisher_rounds: 3}
+    reason: "ToSC 2023(1) (Dey-Garai-Maitra): 3.5-round multi-bit differential distinguisher (integer floor 3) extended via PNBs to 6-round ChaCha256 KR"
+  - match: {cipher_slug: grain-128, variant: Grain-128, attack_type: cube, rounds_broken: 256, source_slug: src-an-experimentally-verified-attack-on-full-grain-128-using-dedicated-re}
+    set: {distinguisher_rounds: 256}
+    reason: "CHES 2011 (Dinur et al.): full 256-round initialization dynamic cube superpoly on Grain-128"
+  - match: {cipher_slug: grain-128aead, variant: Grain-128AEAD, attack_type: cube, rounds_broken: 191, source_slug: eprint-2021-1225}
+    set: {distinguisher_rounds: 191}
+    reason: "CRYPTO 2021 (Hao et al.): 191-round nested monomial prediction cube superpoly on Grain-128AEAD"
+  - match: {cipher_slug: hight, variant: HIGHT-64/128, attack_type: impossible-differential, rounds_broken: 27, source_slug: eprint-2011-616}
+    set: {distinguisher_rounds: 16}
+    reason: "AFRICACRYPT 2012 / ePrint 2011/616 (Chen-Wang-Preneel): 16-round impossible differential distinguisher extended to 27-round HIGHT"
+  - match: {cipher_slug: hight, variant: HIGHT-64/128, attack_type: integral, rounds_broken: 29, source_slug: doi-10-1587-transfun-e102-a-1259}
+    set: {balanced_bits: 1}
+    reason: "IEICE Trans. Fund. 2019 (Funabiki-Todo-Isobe-Morii): 19-round bit-based division-property integral distinguisher with balanced LSB used for 29-round HIGHT KR"
+  - match: {cipher_slug: present, variant: PRESENT-80, attack_type: impossible-differential, rounds_broken: 8, source_slug: tezcan2014thesis}
+    set: {distinguisher_rounds: 6}
+    reason: "Tezcan 2014: 6-round impossible differential distinguisher extended to 8-round PRESENT-80"
+  - match: {cipher_slug: present, variant: PRESENT-80, attack_type: improbable-differential, rounds_broken: 13, source_slug: tezcan2014thesis}
+    set: {distinguisher_rounds: 10}
+    reason: "Tezcan thesis Sect. 5.1 (in notes): 10-round improbable differential (p'=2^-19.29) extended to 13-round PRESENT-80"
+  - match: {cipher_slug: present, variant: PRESENT-80, attack_type: statistical-saturation, rounds_broken: 24, source_slug: collard2010multitrail}
+    set: {distinguisher_rounds: 22}
+    reason: "Collard-Standaert 2010: 22-round multi-trail statistical saturation distinguisher extended to 24-round PRESENT-80"
+  - match: {cipher_slug: present, variant: PRESENT-80, attack_type: statistical-saturation, rounds_broken: 15, source_slug: collard2009ssa}
+    set: {distinguisher_rounds: 14}
+    reason: "CT-RSA 2009 (Collard-Standaert): 14-round statistical saturation distinguisher + 1 key-recovery round = 15-round PRESENT-80"
+  - match: {cipher_slug: simon, variant: SIMON128/128, attack_type: differential, rounds_broken: 46, source_slug: biryukov2013simon}
+    set: {distinguisher_rounds: 41}
+    reason: "Biryukov-Roy-Velichkov FSE 2014 / Abed et al.: 41-round differential distinguisher extended to 46-round SIMON128/128"
+  - match: {cipher_slug: speck, variant: SPECK32/64, attack_type: differential, rounds_broken: 15, source_slug: lee2018sat}
+    set: {distinguisher_rounds: 10}
+    reason: "Lee et al. 2018 (paper abstract): 10-round SAT differential (p=2^-30.39) extended to 15-round SPECK32/64 KR"
+  - match: {cipher_slug: speck, variant: SPECK32/64, attack_type: neural-differential, rounds_broken: 14, source_slug: doi-10-62056-ay11wa3y6}
+    set: {distinguisher_rounds: 9}
+    reason: "Zhang et al. (Inception-block differential-neural cryptanalysis): 9-round neural distinguisher for SPECK32/64"
+  - match: {cipher_slug: speck, variant: SPECK32/64, attack_type: neural-differential, rounds_broken: 13, source_slug: eprint-2021-719}
+    set: {distinguisher_rounds: 8}
+    reason: "ASIACRYPT 2022 / ePrint 2021/719 (Bao et al.): 8-round neural distinguisher + CSNBS neutral bits for 13-round SPECK32/64"
+  - match: {cipher_slug: trivium, variant: Trivium, attack_type: cube, rounds_broken: 855, source_slug: li2025trivium}
+    set: {distinguisher_rounds: 855}
+    reason: "Li et al. 2025: 855-clock weak-key cube superpoly attack on Trivium initialization"
+  - match: {cipher_slug: trivium, variant: Trivium, attack_type: cube, rounds_broken: 852, source_slug: eprint-2025-1330}
+    set: {distinguisher_rounds: 852}
+    reason: "ePrint 2025/1330: 852-clock weak-key core monomial prediction superpoly recovery on Trivium"
+  - match: {cipher_slug: trivium, variant: Trivium, attack_type: cube, rounds_broken: 845, source_slug: li2025trivium}
+    set: {distinguisher_rounds: 845}
+    reason: "Li et al. 2025: 845-clock practical cube superpoly attack on Trivium initialization"
+  - match: {cipher_slug: trivium, variant: Trivium, attack_type: cube, rounds_broken: 842, source_slug: eprint-2020-441}
+    set: {distinguisher_rounds: 842}
+    reason: "CRYPTO 2020 / ePrint 2020/441 (Hao et al.): 842-clock three-subset division-property cube attack on Trivium"
+  - match: {cipher_slug: trivium, variant: Trivium, attack_type: cube, rounds_broken: 840, source_slug: li2025trivium}
+    set: {distinguisher_rounds: 840}
+    reason: "Li et al. 2025: 840-clock practical cube superpoly attack on Trivium initialization"
+  - match: {cipher_slug: trivium, variant: Trivium, attack_type: cube, rounds_broken: 832, source_slug: eprint-2017-306}
+    set: {distinguisher_rounds: 832}
+    reason: "CRYPTO 2017 / ePrint 2017/306 (Todo et al.): 832-clock division-property cube superpoly attack on Trivium"
+  - match: {cipher_slug: trivium, variant: Trivium, attack_type: cube, rounds_broken: 767, source_slug: dinur2009cube}
+    set: {distinguisher_rounds: 767}
+    reason: "EUROCRYPT 2009 (Dinur-Shamir): 767-clock black-box cube superpoly attack on Trivium"

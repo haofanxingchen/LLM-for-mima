@@ -2,7 +2,7 @@
 
 Provides:
 1. ``get_cipher_attack_frontier(conn, cipher_slug)`` — up-to-date best-known
-   attack complexity frontier & security margin across all 76 ciphers.
+   attack complexity frontier, paper provenance & security margin across all 100 ciphers.
 2. Persistent SQLite-backed long-horizon exploration missions
    (``long_horizon_missions`` + ``long_horizon_attempts``) that iteratively
    generate, execute, deduplicate, and evaluate cryptanalytic probes until a

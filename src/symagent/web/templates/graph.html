@@ -56,9 +56,9 @@
   <div class="kg-canvas-box">
     <canvas id="kg-canvas"></canvas>
     <div class="kg-legend">
-      <span><i class="kg-dot" style="background:#f59e0b"></i>论文 (498)</span>
-      <span><i class="kg-dot" style="background:#38bdf8"></i>算法 (89)</span>
-      <span><i class="kg-dot" style="background:#a78bfa"></i>分析方法 (18)</span>
+      <span><i class="kg-dot" style="background:#f59e0b"></i>论文 ({{ stats.total_papers }})</span>
+      <span><i class="kg-dot" style="background:#38bdf8"></i>算法 ({{ stats.node_types.get('cipher', 0) }})</span>
+      <span><i class="kg-dot" style="background:#a78bfa"></i>分析方法 ({{ stats.node_types.get('method', 0) }})</span>
       <span>滚轮缩放 · 拖拽平移 · 点击节点查看详情</span>
     </div>
   </div>

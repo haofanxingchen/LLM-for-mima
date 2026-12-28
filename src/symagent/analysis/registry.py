@@ -94,6 +94,13 @@ def methods() -> List[Dict[str, str]]:
                 ("led", "LED"),
                 ("midori", "MIDORI-64"),
                 ("prince", "PRINCE"),
+                ("mantis", "MANTIS"),
+                ("qarma64", "QARMA-64"),
+                ("craft", "CRAFT"),
+                ("noekeon", "NOEKEON"),
+                ("serpent", "Serpent-S0"),
+                ("gift-cofb", "GIFTb-128 (GIFT-COFB)"),
+                ("photon", "PHOTON-144"),
             )
             for entry in (
                 {
@@ -111,6 +118,14 @@ def methods() -> List[Dict[str, str]]:
                     "objective": "feasibility",
                     "status": "implemented",
                     "description": f"Prove a fixed {c_name} input/output differential impossible via DDT/linear-layer CP-SAT infeasibility.",
+                },
+                {
+                    "cipher": c_slug,
+                    "method": "zero-correlation-linear",
+                    "engine": "cpsat-proof",
+                    "objective": "feasibility",
+                    "status": "implemented",
+                    "description": f"Prove a fixed {c_name} input/output linear mask pair has strictly zero correlation via LAT/L^T CP-SAT infeasibility.",
                 },
                 {
                     "cipher": c_slug,
@@ -136,6 +151,47 @@ def methods() -> List[Dict[str, str]]:
                     "status": "implemented-planner",
                     "description": f"Conservative key-recovery cost plan from a {c_name} differential trail.",
                 },
+            )
+        ],
+        *[
+            entry
+            for c_slug, c_name in (
+                ("mantis", "MANTIS"),
+                ("noekeon", "NOEKEON"),
+                ("gift-cofb", "GIFTb-128 (GIFT-COFB)"),
+            )
+            for entry in (
+                {
+                    "cipher": c_slug,
+                    "method": "differential",
+                    "engine": "cpsat",
+                    "objective": "weight|active",
+                    "status": "implemented",
+                    "description": f"{c_name} differential characteristic search over its 4-bit S-box DDT and GF(2) linear layer via generic SPN CP-SAT.",
+                },
+                {
+                    "cipher": c_slug,
+                    "method": "linear",
+                    "engine": "cpsat",
+                    "objective": "weight|active",
+                    "status": "implemented",
+                    "description": f"{c_name} linear characteristic search over its 4-bit S-box LAT and GF(2) linear layer via generic SPN CP-SAT.",
+                },
+            )
+        ],
+        *[
+            {
+                "cipher": c_slug,
+                "method": "linear",
+                "engine": "cpsat",
+                "objective": "weight|active",
+                "status": "implemented",
+                "description": f"{c_name} linear characteristic search over its 4-bit S-box LAT and GF(2) linear layer via generic SPN CP-SAT.",
+            }
+            for c_slug, c_name in (
+                ("qarma64", "QARMA-64"),
+                ("craft", "CRAFT"),
+                ("serpent", "Serpent-S0"),
             )
         ],
         {
@@ -887,7 +943,9 @@ def run_search(cipher: str, method: str, rounds: int, objective: str = "weight",
     cipher = cipher.lower()
     method = method.lower()
     engine = str(kwargs.pop("engine", "auto")).lower()
-    if cipher in ("rectangle", "skinny", "led", "midori", "prince") and method == "differential":
+    _spn_diff_direct = ("rectangle", "skinny", "led", "midori", "prince", "mantis", "noekeon", "gift-cofb")
+    _spn_diff_opt = ("qarma64", "serpent")
+    if (cipher in _spn_diff_direct or (cipher in _spn_diff_opt and engine in ("cpsat", "cp-sat", "ortools"))) and method == "differential":
         if engine not in ("auto", "cpsat", "cp-sat", "ortools"):
             raise NotImplementedError(f"unsupported {cipher} engine: {engine}")
         from . import spn_ciphers
@@ -908,7 +966,7 @@ def run_search(cipher: str, method: str, rounds: int, objective: str = "weight",
             output_diff=_mask(kwargs.pop("output_diff", None)),
         )
         return result.as_dict()
-    if cipher in ("rectangle", "skinny", "led", "midori", "prince") and method == "linear":
+    if cipher in ("rectangle", "skinny", "led", "midori", "prince", "mantis", "qarma64", "craft", "noekeon", "serpent", "gift-cofb") and method == "linear":
         if engine not in ("auto", "cpsat", "cp-sat", "ortools"):
             raise NotImplementedError(f"unsupported {cipher} linear engine: {engine}")
         from . import spn_ciphers
@@ -1133,7 +1191,9 @@ def run_search(cipher: str, method: str, rounds: int, objective: str = "weight",
             output_diff=_mask(kwargs.pop("output_diff", None)),
         )
         return result.as_dict()
-    _spn7 = ("present", "gift", "rectangle", "skinny", "led", "midori", "prince")
+    from . import spn_ciphers as _spn_ciphers
+
+    _spn7 = tuple(_spn_ciphers.ALL_SPN_SPECS)
     if cipher in _spn7 and method == "differential-linear":
         if engine not in ("auto", "spn-beam", "beam", "dlct"):
             raise NotImplementedError(f"unsupported differential-linear engine: {engine}")
@@ -1532,7 +1592,7 @@ def run_search(cipher: str, method: str, rounds: int, objective: str = "weight",
         step = int(kwargs.pop("step", min(max(0, rounds - 1), 15)))
         target_a = int(kwargs.pop("target_a", 0x12345678))
         return sha2_diff.single_step_message_modify(cipher, block, step, target_a)
-    if cipher in ("present", "gift", "rectangle", "skinny", "led", "midori", "prince") and method == "zero-correlation-linear":
+    if cipher in _spn7 and method == "zero-correlation-linear":
         from . import zero_correlation
 
         def _mask(value):

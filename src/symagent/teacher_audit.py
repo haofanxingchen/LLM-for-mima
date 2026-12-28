@@ -330,7 +330,7 @@ def to_markdown(report: Dict[str, Any]) -> str:
         "| 子库 | 老师要求 | 当前证据 | 状态 |",
         "| --- | --- | --- | --- |",
         f"| 一：文献与方法论 | 论文/综述/教材；A–K 十一类 | {lit['papers_total']} 篇；A–K 均有条目；方法卡 {s['method_cards']} 张 | 可用（I/J 文献待补） |",
-        f"| 二：算法与组件参数 | 43 算法；轮函数/密钥编排/常数/线性层/测试向量 | {s['ciphers']} 档案；完整 {s['spec_complete']}；测试向量 {s['vectors']} 组 | 完整 |",
+        f"| 二：算法与组件参数 | 全量对称原语；轮函数/密钥编排/常数/线性层/测试向量 | {s['ciphers']} 档案；完整 {s['spec_complete']}；测试向量 {s['vectors']} 组 | 完整 |",
         f"| 三：最佳攻击记录 | 区分器/密钥恢复/Hash 三类；Time/Data/Memory/模型/出处 | {s['attacks']} 条；字段覆盖见 §3 | 部分 |",
         f"| 四：自动化建模与代码 | MILP/SAT/SMT/CP；Hash 模差分；MITM；可执行 | {s['templates']} 模板；分析类 {s['analysis_ciphers']} 算法可执行 | 部分 |",
         "",
@@ -382,7 +382,7 @@ def to_markdown(report: Dict[str, Any]) -> str:
     missing_rows = [r for r in report["ciphers"] if r["spec_status"] != "complete"]
     lines.extend([
         "",
-        f"- 未完整算法：**{len(missing_rows)}** 个；43 个档案均已有轮函数/密钥编排/轮常数/线性层/≥2 组测试向量。",
+        f"- 未完整算法：**{len(missing_rows)}** 个；全部 {s['ciphers']} 个档案均已有轮函数/密钥编排/轮常数/线性层/≥2 组测试向量。",
         "- 下一步不是继续加字段，而是逐条与官方标准/已验证实现做二次核对，尤其是 DES/Camellia/CLEFIA/Ascon/SHA-512 的常数与比特序。",
         f"- 测试向量：{s['vectors']} 组；Xoodoo 已补第二组非零状态向量（平台自测，非 XKCP 官方 KAT）。",
         "",

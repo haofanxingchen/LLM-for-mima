@@ -6,8 +6,9 @@ cipher (``LAT + L^T`` via ``SpnLinearCPSATModel``).  If CP-SAT proves
 ``INFEASIBLE``, every linear trail connecting ``alpha`` to ``beta`` has zero
 correlation, formally proving a **zero-correlation linear hull**!
 
-Supports all 7 SPN descriptors in ``ALL_SPN_SPECS``:
-PRESENT, GIFT-64, RECTANGLE, SKINNY-64, LED, MIDORI-64, PRINCE.
+Supports all 14 SPN descriptors in ``ALL_SPN_SPECS``:
+PRESENT, GIFT-64, RECTANGLE, SKINNY-64, LED, MIDORI-64, PRINCE,
+MANTIS, QARMA-64, CRAFT, NOEKEON, Serpent-S0, GIFTb-128 (GIFT-COFB), PHOTON-144.
 """
 
 from __future__ import annotations
