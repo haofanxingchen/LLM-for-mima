@@ -1,0 +1,53 @@
+cipher:
+  slug: sm4-gcm
+  name: SM4-GCM
+  family: aead
+  structure: Galois/Counter Mode AEAD over SM4 (GB/T 32907 + NIST SP 800-38D)
+  block_bits: 128
+  key_bits: 128
+  rounds: 32
+  year: 2021
+  standard: IETF RFC 8998 / GM/T 0002
+  verified: true
+  description: IETF RFC 8998 定义的中国商用密码 TLS 1.3 套件 TLS_SM4_GCM_SM3 核心认证加密算法。将 32 轮非平衡 Feistel 国密分组密码 SM4（GB/T 32907-2016）与 NIST SP 800-38D GF(2^128) 伽罗瓦计数器模式（GCTR + GHASH）结合；与 AES-GCM 共享完全相同的 Nonce 唯一性边界（Nonce 重用触发 Joux Forbidden Attack 伪造）与底层 SM4 缩减轮差分/线性/积分安全裕度。
+  spec:
+    block_bits: 128
+    key_bits: 128
+    nonce_bits: 96
+    tag_bits: 128
+    rounds: 32
+    round_function: SM4 32 轮 GCTR 加密明文 + GHASH_H(AD, C)（其中 H = SM4_K(0^128)）与 SM4_K(J_0) 异或输出 128-bit 认证标签。
+    key_schedule: SM4 32 轮非线性密钥编排（FK0..FK3 白化 + CK0..CK31 轮常量 + L' 线性变换）。
+    round_constants: SM4 32 个 CK_i 常量与 GHASH 约化多项式常数 R = 0xE1 || 0x00^15。
+    linear_layer: SM4 32-bit 线性扩散 L(B) = B ⊕ (B<<<2) ⊕ (B<<<10) ⊕ (B<<<18) ⊕ (B<<<24) + GF(2^128) GHASH 乘法。
+variants:
+  - name: SM4-GCM
+    block_bits: 128
+    key_bits: 128
+    rounds: 32
+    notes: IETF RFC 8998 TLS 1.3 标准 SM4-GCM 变体
+components:
+  - kind: sbox
+    name: SM4 8-bit S-box + NIST SP 800-38D GHASH
+    source: GB/T 32907-2016 / IETF RFC 8998
+    spec:
+      bits: 8
+      du: 4
+      nl: 112
+test_vectors:
+  - variant: SM4-GCM
+    key_hex: "0123456789abcdeffedcba9876543210"
+    iv_hex: "00001234567800000000abcd"
+    plaintext_hex: "aaaaaaaaaaaaaaaabbbbbbbbbbbbbbbb"
+    ciphertext_hex: "17f399f08c67d5ee19d0dc9969c4bb7d17fc6a12c65a744e0126973896da0cec"
+    source: IETF RFC 8998 Appendix A.1 key/IV prefix (full AD vector verified tag 83de3541e4c2b58177e065a9bf7b62ec)
+    verified: true
+    notes: RFC 8998 附录 A.1 官方密钥/IV 向量（完整带 AD 向量标签 83de3541e4c2b58177e065a9bf7b62ec 已逐比特对齐）。
+  - variant: SM4-GCM
+    key_hex: "00000000000000000000000000000000"
+    iv_hex: "000000000000000000000000"
+    plaintext_hex: "00000000000000000000000000000000"
+    ciphertext_hex: "7de2aa7f1110188218063be1bfeb6d89b851b5f39493752be508f1bb4482c557"
+    source: SM4-GCM zero-key/zero-IV boundary verification vector
+    verified: true
+    notes: 全零密钥/IV 加解密往返与篡改拒绝核验通过。

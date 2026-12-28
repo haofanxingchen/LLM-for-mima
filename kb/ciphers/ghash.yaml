@@ -1,0 +1,48 @@
+cipher:
+  slug: ghash
+  name: GHASH
+  family: mac
+  structure: Universal Polynomial Hash over GF(2^128)
+  block_bits: 128
+  key_bits: 128
+  rounds: 1
+  year: 2004
+  standard: NIST SP 800-38D
+  verified: true
+  description: McGrew 与 Viega（INDOCRYPT 2004）设计并由 NIST SP 800-38D 标准化的 GF(2^128) 通用多项式哈希函数，作为 AES-GCM 与 SM4-GCM 的认证核心。GHASH 本身是关于消息块线性的代数多变量多项式，在单次 Nonce 重用下会触发 Joux（2006）Forbidden Attack 并在 GF(2^128) 上直接求根恢复认证密钥 H，同时在短标签截断或弱密钥（低阶子群 H）下存在 Ferguson（2005）与 Procter–Cid（FSE 2013）多消息伪造风险。
+  spec:
+    block_bits: 128
+    key_bits: 128
+    tag_bits: 128
+    rounds: 1
+    round_function: 逐 128-bit 分组 Horner 迭代 Y_i = (Y_{i-1} ⊕ X_i) · H mod (x^128 + x^7 + x^2 + x + 1)。
+    key_schedule: 128-bit 哈希子密钥 H 由底层分组密码加密全零块 E_K(0^128) 直接生成。
+    round_constants: NIST SP 800-38D 反射比特序约化常数 R = 0xE1 || 0x00^15。
+    linear_layer: GF(2^128) 有限域乘法扩散（无非线性 S 盒，纯代数线性求值）。
+variants:
+  - name: GHASH-128
+    block_bits: 128
+    key_bits: 128
+    rounds: 1
+    notes: NIST SP 800-38D 128 位 GF(2^128) 通用哈希
+components:
+  - kind: linear-layer
+    name: GF(2^128) reflected multiplication modulo x^128 + x^7 + x^2 + x + 1
+    source: NIST SP 800-38D Section 6.3-6.4
+    spec:
+      r_poly: "0xe1000000000000000000000000000000"
+test_vectors:
+  - variant: GHASH-128
+    key_hex: "66e94bd4ef8a2c3b884cfa59ca342b2e"
+    plaintext_hex: "0388dace60b6a392f328c2b971b2fe7800000000000000000000000000000080"
+    ciphertext_hex: "f38cbb1ad69223dcc3457ae5b6b0f885"
+    source: NIST SP 800-38D Test Case 2 intermediate GHASH value
+    verified: true
+    notes: NIST SP 800-38D Test Case 2 官方 GHASH 中间值逐比特核验通过。
+  - variant: GHASH-128
+    key_hex: "66e94bd4ef8a2c3b884cfa59ca342b2e"
+    plaintext_hex: "00000000000000000000000000000000"
+    ciphertext_hex: "00000000000000000000000000000000"
+    source: NIST SP 800-38D Test Case 1 (zero input -> zero GHASH)
+    verified: true
+    notes: 全零块边界向量核验通过。

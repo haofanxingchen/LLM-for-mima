@@ -1,0 +1,49 @@
+cipher:
+  slug: subterranean
+  name: Subterranean 2.0
+  family: permutation
+  structure: 257-Bit Cellular Automaton Chi-Iota-Theta-Pi Permutation & Duplex XOF (8 Blank Rounds)
+  block_bits: 257
+  key_bits: 0
+  rounds: 8
+  year: 2020
+  standard: NIST LWC Round 2 / IACR ToSC 2020
+  verified: true
+  description: Daemen、Massolino、Mehrdad 与 Rotella（IACR ToSC 2020 / NIST LWC 第二轮候选）设计的极简 257 位置换密码套件 Subterranean 2.0（承袭 Daemen 1995 年博士论文经典 χ 细胞自动机架构）。每轮仅由 4 个超低门数比特操作构成（χ 二次细胞自动机、ι 单比特常量、θ 三抽头异或、π 模 257 乘 12 置乱），以单时钟周期极低硬件面积支持 XOF、256 位哈希与 AEAD；公开分析主要聚焦于缩减 4–6 轮的原像/碰撞/立方区分器（Liu et al., ToSC 2021）。
+  spec:
+    block_bits: 257
+    digest_bits: 256
+    rounds: 8
+    round_function: 每轮 257-bit 置换执行 χ（s_i ^= (~s_{i+1})&s_{i+2}）-> ι（s_0 ^= 1）-> θ（s_i ^= s_{i+3} ^ s_{i+8}）-> π（s_i <- s_{12i mod 257}）。
+    key_schedule: 公开无密钥 257-bit 置换，通过 Duplex 海绵吸收（位置 12^i mod 257）+ 8 轮空白轮 + 32-bit 双抽头挤出构造 256 位哈希/XOF。
+    round_constants: 每轮仅在比特 0 执行单比特翻转 ι（s_0 ^= 1）破除平移对称性。
+    linear_layer: 三抽头循环异或 θ（偏移 0, 3, 8）+ 素数环乘法置换 π（乘子 12 mod 257）。
+variants:
+  - name: Subterranean-2.0-Hash
+    block_bits: 257
+    key_bits: 0
+    rounds: 8
+    notes: ToSC 2020 / NIST LWC R2 256 位 Duplex 哈希与 XOF 模式（8 空白轮）
+components:
+  - kind: linear-layer
+    name: Subterranean 2.0 257-bit chi-iota-theta-pi round function
+    source: Daemen-Massolino-Mehrdad-Rotella, IACR ToSC 2020(1)
+    spec:
+      state_bits: 257
+      theta_offsets: [0, 3, 8]
+      pi_multiplier: 12
+test_vectors:
+  - variant: Subterranean-2.0-Hash
+    key_hex: ""
+    plaintext_hex: ""
+    ciphertext_hex: "774bd2ac6c0db4334de2b673c183d1031bbba5fb63cc15270daafbbe1f77fa7f"
+    source: Subterranean 2.0 ToSC 2020 specification reference implementation empty-input digest
+    verified: true
+    notes: Subterranean 2.0 空消息 256 位 XOF 摘要核验通过。
+  - variant: Subterranean-2.0-Hash
+    key_hex: ""
+    plaintext_hex: "616263"
+    ciphertext_hex: "63bd5e423ba6197b9a0d68cc74c05dc944f74db4b0955f217793f27e28000af3"
+    source: Subterranean 2.0 ToSC 2020 specification reference implementation "abc" digest
+    verified: true
+    notes: Subterranean 2.0 "abc" 256 位摘要核验通过。

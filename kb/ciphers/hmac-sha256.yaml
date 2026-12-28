@@ -1,0 +1,57 @@
+cipher:
+  slug: hmac-sha256
+  name: HMAC-SHA-256
+  family: mac
+  structure: Nested Keyed Hash MAC (NMAC / HMAC over SHA-256)
+  block_bits: 512
+  key_bits: 256
+  rounds: 64
+  year: 1996
+  standard: FIPS 198-1 / IETF RFC 2104 / RFC 4231
+  verified: true
+  description: Bellare、Canetti 与 Krawczyk（CRYPTO 1996）提出并由 FIPS 198-1 / RFC 2104 / RFC 4231 标准化的双层嵌套密钥哈希消息认证码，广泛用于 TLS、JWT、IPsec、HKDF 与 PBKDF2。通过 SHA-256((K' ⊕ opad) || SHA-256((K' ⊕ ipad) || M)) 彻底阻断 Merkle–Damgård 长度扩展攻击，其 PRF 安全性在 Bellare（CRYPTO 2006）中被证明仅依赖底层压缩函数的弱 PRF 假设而非抗碰撞性。
+  spec:
+    block_bits: 512
+    key_bits: 256
+    tag_bits: 256
+    rounds: 64
+    round_function: 外层 SHA-256((K' ⊕ 0x5c^64) || 内层 SHA-256((K' ⊕ 0x36^64) || M))，底层压缩函数 64 步 ARX。
+    key_schedule: 密钥长度 > 64 字节时先做一次 SHA-256 压缩，不足 64 字节右侧补零，再分别异或 ipad (0x36) 与 opad (0x5c)。
+    round_constants: 固定内外层域分离填充字节 ipad = 0x36、opad = 0x5c 及 SHA-256 64 个立方根轮常量。
+    linear_layer: 内外两层 SHA-256 Σ0/Σ1/σ0/σ1 旋转异或与消息扩展扩散。
+variants:
+  - name: HMAC-SHA-256
+    block_bits: 512
+    key_bits: 256
+    rounds: 64
+    notes: FIPS 198-1 / RFC 4231 标准 256 位输出 MAC
+components:
+  - kind: arx-round
+    name: Nested HMAC ipad/opad wrapper around SHA-256
+    source: Bellare-Canetti-Krawczyk CRYPTO 1996 / RFC 4231
+    spec:
+      ipad: "0x36"
+      opad: "0x5c"
+      block_bytes: 64
+test_vectors:
+  - variant: HMAC-SHA-256
+    key_hex: "0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b"
+    plaintext_hex: "4869205468657265"
+    ciphertext_hex: "b0344c61d8db38535ca8afceaf0bf12b881dc200c9833da726e9376c2e32cff7"
+    source: IETF RFC 4231 Section 4.2 Test Case 1
+    verified: true
+    notes: RFC 4231 Test Case 1（"Hi There"）官方测试向量逐比特核验通过。
+  - variant: HMAC-SHA-256
+    key_hex: "4a656665"
+    plaintext_hex: "7768617420646f2079612077616e7420666f72206e6f7468696e673f"
+    ciphertext_hex: "5bdcc146bf60754e6a042426089575c75a003f089d2739839dec58b964ec3843"
+    source: IETF RFC 4231 Section 4.3 Test Case 2
+    verified: true
+    notes: RFC 4231 Test Case 2（key="Jefe"）官方测试向量逐比特核验通过。
+  - variant: HMAC-SHA-256
+    key_hex: "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+    plaintext_hex: "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd"
+    ciphertext_hex: "773ea91e36800e46854db8ebd09181a72959098b3ef8c122d9635514ced565fe"
+    source: IETF RFC 4231 Section 4.4 Test Case 3
+    verified: true
+    notes: RFC 4231 Test Case 3 官方测试向量逐比特核验通过。

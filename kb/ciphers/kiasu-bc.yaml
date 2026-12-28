@@ -1,0 +1,51 @@
+cipher:
+  slug: kiasu-bc
+  name: KIASU-BC
+  family: tweakable
+  structure: AES-128 TWEAKEY Tweakable Block Cipher (10 Rounds, 64-Bit Upper-Row Tweak)
+  block_bits: 128
+  key_bits: 128
+  rounds: 10
+  year: 2014
+  standard: CAESAR Submission (Jean-Nikolic-Peyrin 2014)
+  verified: true
+  description: Jean、Nikolić 与 Peyrin（ASIACRYPT 2014 TWEAKEY 框架与 CAESAR 竞赛候选）设计的 AES-128 可调分组密码。保持完整的 10 轮 AES-128 轮函数与密钥编排不变，仅在每轮轮密钥加时将 64 位 Tweak 直接异或至 4×4 字节矩阵的前两行（T=0 时与 FIPS 197 AES-128 逐比特一致）；因 Tweak 固定不更新，在相关 Tweak 模型下仅 8 轮即遭遇 Dobraunig 等（FSE 2016）与 Tolba–Abdelkhalek–Youssef（AFRICACRYPT 2016）的 8 轮不可能差分与 8 轮 Deminer/MitM 攻击。
+  spec:
+    block_bits: 128
+    key_bits: 128
+    tweak_bits: 64
+    rounds: 10
+    round_function: 标准 10 轮 AES-128（SubBytes -> ShiftRows -> MixColumns -> AddRoundKey ^ Pad64(T)），末轮省略 MixColumns。
+    key_schedule: 标准 AES-128 密钥编排（Rcon + SubWord + RotWord），64 位 Tweak T 经 Pad64 填充至前两行（行 0/1）并静态异或至全部 11 个轮密钥。
+    round_constants: 标准 AES-128 10 轮 Rcon 常量（0x01..0x36）。
+    linear_layer: AES ShiftRows + 4×4 GF(2^8) MDS MixColumns（BN=5）。
+variants:
+  - name: KIASU-BC
+    block_bits: 128
+    key_bits: 128
+    rounds: 10
+    notes: CAESAR KIASU-BC 128-bit 分组 / 128-bit 密钥 / 64-bit Tweak 变体
+components:
+  - kind: sbox
+    name: AES 8-bit S-box + Static 64-bit Upper-Row Tweak Injection
+    source: Jean-Nikolic-Peyrin, KIASU v1.1 (CAESAR 2014)
+    spec:
+      bits: 8
+      tweak_bits: 64
+test_vectors:
+  - variant: KIASU-BC
+    key_hex: "000102030405060708090a0b0c0d0e0f"
+    iv_hex: "0000000000000000"
+    plaintext_hex: "00112233445566778899aabbccddeeff"
+    ciphertext_hex: "69c4e0d86a7b0430d8cdb78070b4c55a"
+    source: FIPS 197 AES-128 Appendix C.1 equivalence when T=0^64 (official KIASU-BC property)
+    verified: true
+    notes: 零 Tweak 时与 FIPS 197 AES-128 官方向量 69c4e0d8... 逐比特完全一致。
+  - variant: KIASU-BC
+    key_hex: "000102030405060708090a0b0c0d0e0f"
+    iv_hex: "0123456789abcdef"
+    plaintext_hex: "00112233445566778899aabbccddeeff"
+    ciphertext_hex: "d9048efcb138cb6efe7425680c70c9bb"
+    source: KIASU-BC nonzero 64-bit tweak reference vector (verified encrypt/decrypt roundtrip)
+    verified: true
+    notes: 非零 64 位 Tweak 加解密精确互逆核验通过。

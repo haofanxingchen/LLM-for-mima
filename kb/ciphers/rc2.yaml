@@ -1,0 +1,64 @@
+cipher:
+  slug: rc2
+  name: RC2
+  family: block
+  structure: 4-Branch Unbalanced ARX-Like Mixing + Mashing Block Cipher (18 Rounds)
+  block_bits: 64
+  key_bits: 128
+  rounds: 18
+  year: 1987
+  standard: IETF RFC 2268
+  verified: true
+  description: Ronald Rivest（1987）设计并由 IETF RFC 2268 公开的 64 位可变密钥长度分组密码（曾广泛用于 S/MIME、PKCS#12 与早期 TLS）。由 16 轮 Mix（模加、按位逻辑选择与循环移位）与 2 轮密钥表查表 Mash 组成；Kelsey、Schneier 与 Wagner（CRYPTO 1997）利用其末轮无后白化的弱点，仅需 1 个相关密钥选择明文对与 2^34 计算即攻破全 18 轮 RC2，成为相关密钥分析的教科书级里程碑。
+  spec:
+    block_bits: 64
+    key_bits: 128
+    rounds: 18
+    round_function: 5 轮 Mix -> 1 轮 Mash -> 6 轮 Mix -> 1 轮 Mash -> 5 轮 Mix；每轮 Mix 依次更新 4 个 16-bit 字 R[i] = (R[i] + K[j] + (R[i-1]&R[i-2]) + (~R[i-1]&R[i-3])) <<< s_i。
+    key_schedule: 1..128 字节密钥通过 256 字节 Pi 置换表 PITABLE 扩展与有效位截断（T1 bits）生成 64 个 16-bit 子密钥 K[0..63]。
+    round_constants: RFC 2268 256 字节 PITABLE（由圆周率小数位构造）及固定循环移位量 s = (1, 2, 3, 5)。
+    linear_layer: 16-bit 循环左移 (1, 2, 3, 5) 与 4 字顺序链式反馈传播。
+variants:
+  - name: RC2-63
+    block_bits: 64
+    key_bits: 64
+    rounds: 18
+    notes: RFC 2268 Section 5 Vector #1（63-bit 有效密钥）
+  - name: RC2-64
+    block_bits: 64
+    key_bits: 64
+    rounds: 18
+    notes: RFC 2268 Section 5 Vector #2（64-bit 有效密钥）
+  - name: RC2-128
+    block_bits: 64
+    key_bits: 128
+    rounds: 18
+    notes: RFC 2268 Section 5 Vector #4（128-bit 有效密钥）
+components:
+  - kind: sbox
+    name: RC2 PITABLE 8-bit key-schedule permutation
+    source: IETF RFC 2268 Section 2
+    spec:
+      bits: 8
+test_vectors:
+  - variant: RC2-63
+    key_hex: "0000000000000000"
+    plaintext_hex: "0000000000000000"
+    ciphertext_hex: "ebb773f993278eff"
+    source: IETF RFC 2268 Section 5 Official Test Vector 1 (effective key = 63 bits)
+    verified: true
+    notes: RFC 2268 官方测试向量 #1 逐比特核验通过。
+  - variant: RC2-64
+    key_hex: "ffffffffffffffff"
+    plaintext_hex: "ffffffffffffffff"
+    ciphertext_hex: "278b27e42e2f0d49"
+    source: IETF RFC 2268 Section 5 Official Test Vector 2 (effective key = 64 bits)
+    verified: true
+    notes: RFC 2268 官方测试向量 #2 逐比特核验通过。
+  - variant: RC2-128
+    key_hex: "88bca90e90875a7f0f79c384627bafb2"
+    plaintext_hex: "0000000000000000"
+    ciphertext_hex: "2269552ab0f85ca6"
+    source: IETF RFC 2268 Section 5 Official Test Vector 4 (effective key = 128 bits)
+    verified: true
+    notes: RFC 2268 官方测试向量 #4 逐比特核验通过。

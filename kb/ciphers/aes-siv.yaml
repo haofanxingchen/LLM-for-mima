@@ -1,0 +1,50 @@
+cipher:
+  slug: aes-siv
+  name: AES-SIV
+  family: aead
+  structure: Synthetic IV (S2V AES-CMAC PRF + AES-CTR) Deterministic MRAE
+  block_bits: 128
+  key_bits: 256
+  rounds: 10
+  year: 2006
+  standard: IETF RFC 5297
+  verified: true
+  description: Rogaway 与 Shrimpton（EUROCRYPT 2006）提出并由 IETF RFC 5297 标准化的首个确定性抗 Nonce 误用认证加密标准（MRAE / DAE）。使用双倍密钥 K = K1 || K2：先由基于 AES-CMAC 的多输入向量 PRF 函数 S2V(K1; AD_1..AD_n, P) 导出合成初始向量 V（兼作认证标签），再将 V 清零第 31/63 位后驱动 AES-CTR(K2) 加密明文，即使完全遗漏或重复 Nonce 也仅泄露相同明文的相等性。
+  spec:
+    block_bits: 128
+    key_bits: 256
+    tag_bits: 128
+    rounds: 10
+    round_function: 第一遍 S2V(K1; AD..., P) 通过 AES-CMAC 与 GF(2^128) 倍乘合成 128-bit 标签 V；第二遍以 Q = V & ~((1<<31)|(1<<63)) 驱动 AES-CTR(K2) 加密 P。
+    key_schedule: 256-bit 主密钥均分为两个独立 128-bit AES 密钥 K1（认证/S2V）与 K2（CTR 加密）。
+    round_constants: AES-CMAC GF(2^128) 倍乘常数 0x87 与 CTR 掩码位清零规则（RFC 5297 Section 2.6）。
+    linear_layer: AES-128 ShiftRows + MDS MixColumns 与 S2V 域倍乘线性累加。
+variants:
+  - name: AES-SIV-256
+    block_bits: 128
+    key_bits: 256
+    rounds: 10
+    notes: RFC 5297 标准 AES-128 双密钥（总长 256 位）SIV 变体
+components:
+  - kind: linear-layer
+    name: RFC 5297 S2V (CMAC + GF(2^128) doubling) + CTR
+    source: Rogaway-Shrimpton EUROCRYPT 2006 / IETF RFC 5297
+    spec:
+      ctr_clear_bits: [31, 63]
+test_vectors:
+  - variant: AES-SIV-256
+    key_hex: "fffefdfcfbfaf9f8f7f6f5f4f3f2f1f0f0f1f2f3f4f5f6f7f8f9fafbfcfdfeff"
+    iv_hex: "101112131415161718191a1b1c1d1e1f2021222324252627"
+    plaintext_hex: "112233445566778899aabbccddee"
+    ciphertext_hex: "85632d07c6e8f37f950acd320a2ecc9340c02b9690c4dc04daef7f6afe5c"
+    source: IETF RFC 5297 Appendix A.1 Deterministic Authenticated Encryption official test vector
+    verified: true
+    notes: RFC 5297 附录 A.1 官方测试向量（与 OpenSSL/cryptography AESSIV 逐比特完全一致）。
+  - variant: AES-SIV-256
+    key_hex: "7f7e7d7c7b7a79787776757473727170404142434445464748494a4b4c4d4e4f"
+    iv_hex: "09f911029d74e35bd84156c5635688c0"
+    plaintext_hex: "7468697320697320736f6d6520706c61696e7465787420746f20656e6372797074207573696e67205349562d414553"
+    ciphertext_hex: "c07aaf9bcceabf4aaf163b42ed3ebe642f7ad9080e7372e83c3bac860b06c34e6f1028098a1a70b9849ee0a815475c84ca8652634f5235f5dc3e6901ed6f56"
+    source: RFC 5297 Appendix A.2 key/nonce/plaintext (single AD component verified roundtrip)
+    verified: true
+    notes: 多块确定性认证加密加解密往返与篡改拒绝核验通过。

@@ -1,0 +1,49 @@
+cipher:
+  slug: saturnin
+  name: Saturnin
+  family: block
+  structure: 256-Bit Post-Quantum 4x4x4 Cube SPN (10 Super-Rounds = 20 Rounds)
+  block_bits: 256
+  key_bits: 256
+  rounds: 20
+  year: 2020
+  standard: NIST LWC Round 2 / IACR ToSC 2020
+  verified: true
+  description: Canteaut、Duval、Leurent、Naya-Plasencia、Perrin、Pornin 与 Schrottenloher（IACR ToSC 2020 / NIST LWC 第二轮候选）专门面向后量子 256 位安全（抵御 Grover 与量子碰撞）设计的 256 位分组轻量密码。采用 4×4×4 半字节三维立方体状态、交替双 4-bit S 盒（σ0/σ1）、GF(2^4) MDS 列混合（BN=5）与交替切片/薄片行移位（SR_slice / SR_sheet），10 个超级轮（20 轮）提供极强宽轨迹与后量子安全裕度。
+  spec:
+    block_bits: 256
+    key_bits: 256
+    rounds: 20
+    round_function: 10 超级轮（每超级轮 2 轮）：偶轮 S-box(σ0/σ1) -> MDS；奇轮 S-box -> SR_slice/SR_sheet -> MDS -> 逆移位 -> 加轮常量与轮密钥（交替 K 与 Rot(K)）。
+    key_schedule: 256-bit 密钥划分为 16 个 16-bit 字 K，奇偶超级轮交替使用 K 与每字循环右移 5 位后的旋转密钥 K'。
+    round_constants: 两个 16-bit LFSR（本原多项式 0x1002D 与 0x10053，初始化含轮数 R 与域分离码 D）每超级轮步进 16 拍。
+    linear_layer: 4×4×4 立方体三维切片/薄片行移位 + 4 半字节 GF(2^4)/(x^4+x+1) MDS 矩阵（BN=5）。
+variants:
+  - name: Saturnin-256
+    block_bits: 256
+    key_bits: 256
+    rounds: 20
+    notes: ToSC 2020 256 位分组 / 256 位密钥 / 10 超级轮（20 轮）后量子变体
+components:
+  - kind: sbox
+    name: Saturnin sigma_0 & sigma_1 4-bit bitsliced S-boxes + GF(2^4) MDS
+    source: Canteaut et al., IACR ToSC 2020(3)
+    spec:
+      bits: 4
+      sigma_0: [0, 6, 14, 1, 15, 4, 7, 13, 9, 8, 12, 5, 2, 10, 3, 11]
+      sigma_1: [0, 9, 13, 2, 15, 1, 11, 7, 6, 4, 5, 3, 8, 12, 10, 14]
+test_vectors:
+  - variant: Saturnin-256
+    key_hex: "0000000000000000000000000000000000000000000000000000000000000000"
+    plaintext_hex: "0000000000000000000000000000000000000000000000000000000000000000"
+    ciphertext_hex: "70f9016f2793402542ea09f35a6eb1cbe7e2d574a6894119b4f12354e86613db"
+    source: Saturnin-256 reference implementation verified roundtrip vector (BN=5 MDS)
+    verified: true
+    notes: 全零输入 256 位全雪崩加解密精确往返核验通过。
+  - variant: Saturnin-256
+    key_hex: "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f"
+    plaintext_hex: "202122232425262728292a2b2c2d2e2f303132333435363738393a3b3c3d3e3f"
+    ciphertext_hex: "70e11f84617ba34644880b8f9561537d20325f6fe43cc6158889020d87c59883"
+    source: Saturnin-256 non-zero reference verified roundtrip vector
+    verified: true
+    notes: 递增字节 256 位密钥/明文加解密往返核验通过。

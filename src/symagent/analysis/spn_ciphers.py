@@ -345,6 +345,27 @@ QARMAV2 = spn.SpnSpec(
     linear_fn=_qarmav2.qarmav2_linear_layer,
 )
 
+from ..ciphers import joltik as _joltik
+
+
+def _joltik_linear_layer(state: int) -> int:
+    nibs = [(state >> (60 - 4 * i)) & 0xF for i in range(16)]
+    sr = [nibs[idx] for idx in _joltik._SR]
+    mc = _joltik._mix_columns(sr)
+    out = 0
+    for n in mc:
+        out = (out << 4) | (n & 0xF)
+    return out
+
+
+JOLTIK64 = spn.SpnSpec(
+    name="Joltik-BC-64",
+    block_bits=64,
+    sbox=tuple(_joltik.SBOX),
+    sbox_bits=4,
+    linear_fn=_joltik_linear_layer,
+)
+
 SPECS = {
     "rectangle": RECTANGLE,
     "skinny": SKINNY64,
@@ -362,6 +383,7 @@ SPECS = {
     "klein": KLEIN64,
     "princev2": PRINCEV2,
     "qarmav2": QARMAV2,
+    "joltik": JOLTIK64,
 }
 
 DIVISION_SPECS = {
@@ -391,6 +413,7 @@ ALL_SPN_SPECS = {
     "klein": KLEIN64,
     "princev2": PRINCEV2,
     "qarmav2": QARMAV2,
+    "joltik": JOLTIK64,
 }
 
 

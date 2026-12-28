@@ -1,0 +1,56 @@
+cipher:
+  slug: aes-cmac
+  name: AES-CMAC
+  family: mac
+  structure: OMAC1 / Cipher-Based MAC (CBC-MAC + GF(2^128) Subkey Masking)
+  block_bits: 128
+  key_bits: 128
+  rounds: 10
+  year: 2005
+  standard: NIST SP 800-38B / IETF RFC 4493
+  verified: true
+  description: Iwata 与 Kurosawa（FSE 2003 OMAC1）提出并由 NIST SP 800-38B 与 IETF RFC 4493 标准化的基于 AES 的分组消息认证码（MAC）。通过对全零块加密生成 L 并经 GF(2^128) 有限域倍乘派生子密钥 K1/K2，彻底消除原始 CBC-MAC 的变长消息长度扩展与拼接伪造漏洞；在经典查询下具有 2^64 生日界安全，在 Q2 量子叠加模型下易受 Simon 周期攻击（Kaplan et al., CRYPTO 2016）。
+  spec:
+    block_bits: 128
+    key_bits: 128
+    tag_bits: 128
+    rounds: 10
+    round_function: 逐 128-bit 分组执行 CBC 链式 AES-128 加密（10 轮 SPN），末块根据是否满块分别异或 K1 或 10* 填充后异或 K2。
+    key_schedule: L = AES_K(0^128)；K1 = dbl_{GF(2^128)}(L)，K2 = dbl_{GF(2^128)}(K1)，约化多项式 x^128 + x^7 + x^2 + x + 1（R_b = 0x87）。
+    round_constants: 有限域倍乘约化常数 R_b = 0x87 及非满块 0x80 || 0x00* 域分离填充。
+    linear_layer: 底层 AES-128 ShiftRows + MDS MixColumns（BN=5）叠加 CBC 分组反馈异或。
+variants:
+  - name: AES-128-CMAC
+    block_bits: 128
+    key_bits: 128
+    rounds: 10
+    notes: NIST SP 800-38B / RFC 4493 标准 128 位密钥变体
+components:
+  - kind: linear-layer
+    name: GF(2^128) OMAC1 subkey doubling (R_b = 0x87)
+    source: NIST SP 800-38B / IETF RFC 4493
+    spec:
+      polynomial: "x^128 + x^7 + x^2 + x + 1"
+      rb_hex: "0x87"
+test_vectors:
+  - variant: AES-128-CMAC
+    key_hex: "2b7e151628aed2a6abf7158809cf4f3c"
+    plaintext_hex: ""
+    ciphertext_hex: "bb1d6929e95937287fa37d129b756746"
+    source: IETF RFC 4493 Section 4 Example 1 (empty message)
+    verified: true
+    notes: RFC 4493 官方空消息测试向量逐比特核验通过。
+  - variant: AES-128-CMAC
+    key_hex: "2b7e151628aed2a6abf7158809cf4f3c"
+    plaintext_hex: "6bc1bee22e409f96e93d7e117393172a"
+    ciphertext_hex: "070a16b46b4d4144f79bdd9dd04a287c"
+    source: IETF RFC 4493 Section 4 Example 2 (16-byte complete block)
+    verified: true
+    notes: RFC 4493 官方 16 字节完整分组测试向量逐比特核验通过。
+  - variant: AES-128-CMAC
+    key_hex: "2b7e151628aed2a6abf7158809cf4f3c"
+    plaintext_hex: "6bc1bee22e409f96e93d7e117393172aae2d8a571e03ac9c9eb76fac45af8e5130c81c46a35ce411"
+    ciphertext_hex: "dfa66747de9ae63030ca32611497c827"
+    source: IETF RFC 4493 Section 4 Example 3 (40-byte partial block)
+    verified: true
+    notes: RFC 4493 官方 40 字节非整块测试向量逐比特核验通过。

@@ -1,0 +1,360 @@
+papers:
+  - slug: iwata2003omac
+    title: "OMAC: One-Key CBC MAC"
+    authors: "Tetsu Iwata, Kaoru Kurosawa"
+    venue: "FSE 2003, LNCS 2887, pp. 129-153"
+    year: 2003
+    category: "1.1"
+    subcategory: "K"
+    url: "https://doi.org/10.1007/978-3-540-39887-5_11"
+    abstract: "Introduces One-Key CBC MAC (OMAC1), standardized as NIST SP 800-38B / RFC 4493 AES-CMAC. Eliminates variable-length CBC-MAC forgery using GF(2^128) subkey doubling K1, K2 derived from E_K(0^n) with a tight birthday-bound security proof."
+    tags: ["aes-cmac", "mac", "omac1", "nist-sp800-38b"]
+    status: verified
+
+  - slug: bellare1996hmac
+    title: "Keying Hash Functions for Message Authentication"
+    authors: "Mihir Bellare, Ran Canetti, Hugo Krawczyk"
+    venue: "CRYPTO 1996, LNCS 1109, pp. 1-15"
+    year: 1996
+    category: "1.1"
+    subcategory: "K"
+    url: "https://doi.org/10.1007/3-540-68697-5_1"
+    abstract: "Introduces NMAC and HMAC (FIPS 198-1 / RFC 2104), proving unforgeability of nested keyed Merkle-Damgard hashes using ipad (0x36) and opad (0x5c) and preventing length-extension attacks."
+    tags: ["hmac-sha256", "mac", "prf", "rfc2104"]
+    status: verified
+
+  - slug: bellare2006hmac-prf
+    title: "New Proofs for NMAC and HMAC: Security without Collision-Resistance"
+    authors: "Mihir Bellare"
+    venue: "CRYPTO 2006, LNCS 4117, pp. 602-619"
+    year: 2006
+    category: "1.1"
+    subcategory: "K"
+    url: "https://doi.org/10.1007/11818175_36"
+    abstract: "Proves that HMAC remains a secure pseudorandom function (PRF) solely under the assumption that the underlying compression function is a PRF, explaining why HMAC-MD5 and HMAC-SHA-1 survive collision attacks on the raw hash."
+    tags: ["hmac-sha256", "prf", "mac", "provable-security"]
+    status: verified
+
+  - slug: mcgrew2004gcm-ghash
+    title: "The Security and Performance of the Galois/Counter Mode (GCM) of Operation"
+    authors: "David A. McGrew, John Viega"
+    venue: "INDOCRYPT 2004, LNCS 3348, pp. 343-355"
+    year: 2004
+    category: "1.1"
+    subcategory: "K"
+    url: "https://doi.org/10.1007/978-3-540-30556-9_27"
+    abstract: "Defines Galois/Counter Mode (GCM) and the GHASH GF(2^128) universal polynomial hash function standardized in NIST SP 800-38D, establishing parallelizable authenticated encryption and analyzing nonce-respecting security bounds."
+    tags: ["ghash", "aes-gcm", "aead", "universal-hash"]
+    status: verified
+
+  - slug: procter2013ghash-weak
+    title: "On Weak Keys and Forgery Attacks Against Polynomial-Based MAC Schemes"
+    authors: "Gordon Procter, Carlos Cid"
+    venue: "FSE 2013, LNCS 8424, pp. 287-304"
+    year: 2013
+    category: "1.1"
+    subcategory: "F"
+    url: "https://doi.org/10.1007/978-3-662-43933-3_15"
+    abstract: "Analyzes algebraic weak-key classes in GF(2^128) GHASH and F_{2^130-5} Poly1305 where low-order multiplicative subgroups enable accelerated MAC forgery and multi-key targeting."
+    tags: ["ghash", "poly1305", "mac", "weak-key", "forgery"]
+    status: verified
+
+  - slug: ferguson2005gcm-auth
+    title: "Authentication Weaknesses in GCM"
+    authors: "Niels Ferguson"
+    venue: "NIST CSRC Comments on SP 800-38D, 2005"
+    year: 2005
+    category: "1.1"
+    subcategory: "F"
+    url: "https://csrc.nist.gov/csrc/media/projects/block-cipher-techniques/documents/bcm/comments/cwc-gcm/ferguson2.pdf"
+    abstract: "Demonstrates how short authentication tags (e.g., 32/64-bit) combined with long messages in GCM/GHASH leak linear equations on the GF(2^128) authentication key H, allowing iterative key recovery and repeated forgeries."
+    tags: ["ghash", "aes-gcm", "forgery", "short-tag"]
+    status: verified
+
+  - slug: jonsson2002ccm
+    title: "On the Security of CTR + CBC-MAC"
+    authors: "Jakob Jonsson"
+    venue: "SAC 2002, LNCS 2595, pp. 76-93"
+    year: 2002
+    category: "1.1"
+    subcategory: "K"
+    url: "https://doi.org/10.1007/3-540-36492-7_7"
+    abstract: "Provides the concrete IND-CPA and INT-CTXT security proof for Counter with CBC-MAC (AES-CCM, NIST SP 800-38C / RFC 3610), establishing birthday-bound 2^64 block limits under unique nonces."
+    tags: ["aes-ccm", "aead", "rfc3610", "nist-sp800-38c"]
+    status: verified
+
+  - slug: rogaway2006siv
+    title: "A Provable-Security Treatment of the Key-Wrap Problem"
+    authors: "Phillip Rogaway, Thomas Shrimpton"
+    venue: "EUROCRYPT 2006, LNCS 4004, pp. 373-390"
+    year: 2006
+    category: "1.1"
+    subcategory: "K"
+    url: "https://doi.org/10.1007/11761679_23"
+    abstract: "Formalizes Deterministic Authenticated Encryption (DAE) and Misuse-Resistant AE (MRAE), introducing the SIV (Synthetic IV) construction standardized in IETF RFC 5297 (AES-SIV) combining S2V CMAC-PRF with CTR encryption."
+    tags: ["aes-siv", "mrae", "nonce-misuse", "rfc5297"]
+    status: verified
+
+  - slug: yang2021rfc8998-sm4gcm
+    title: "ShangMi (SM) Cipher Suites for Transport Layer Security (TLS) Protocol Version 1.3"
+    authors: "Paul Yang"
+    venue: "IETF RFC 8998, 2021"
+    year: 2021
+    category: "1.3"
+    subcategory: "K"
+    url: "https://www.rfc-editor.org/rfc/rfc8998"
+    abstract: "Specifies TLS_SM4_GCM_SM3 and TLS_SM4_CCM_SM3 cipher suites for TLS 1.3 with normative Appendix A test vectors for SM4-GCM and SM4-CCM."
+    tags: ["sm4-gcm", "sm4", "rfc8998", "tls13"]
+    status: verified
+
+  - slug: knudsen1998rc2-diff
+    title: "On the Design and Security of RC2"
+    authors: "Lars R. Knudsen, Vincent Rijmen, Ronald L. Rivest, Matthew J. B. Robshaw"
+    venue: "FSE 1998, LNCS 1372, pp. 206-221"
+    year: 1998
+    category: "1.1"
+    subcategory: "A"
+    url: "https://doi.org/10.1007/3-540-69710-1_14"
+    abstract: "Presents comprehensive single-key differential and linear cryptanalysis of RC2 (RFC 2268), finding 12-round differential characteristics and analyzing the security contribution of the two Mashing rounds."
+    tags: ["rc2", "differential", "linear", "rfc2268"]
+    status: verified
+
+  - slug: muller2004md2-preimage
+    title: "The MD2 Hash Function Is Not One-Way"
+    authors: "Frédéric Muller"
+    venue: "ASIACRYPT 2004, LNCS 3329, pp. 214-229"
+    year: 2004
+    category: "1.1"
+    subcategory: "J"
+    url: "https://doi.org/10.1007/978-3-540-30539-2_16"
+    abstract: "Breaks the preimage resistance of the full 18-round MD2 hash function (RFC 1319) in 2^104 compression-function evaluations using a meet-in-the-middle inversion exploiting the byte-by-byte feedback structure."
+    tags: ["md2", "preimage", "meet-in-the-middle", "hash"]
+    status: verified
+
+  - slug: knudsen2010md2
+    title: "Cryptanalysis of MD2"
+    authors: "Lars R. Knudsen, John Erik Mathiassen, Frédéric Muller, Søren S. Thomsen"
+    venue: "Journal of Cryptology, Vol. 23(1), pp. 72-90, 2010"
+    year: 2010
+    category: "1.1"
+    subcategory: "H"
+    url: "https://doi.org/10.1007/s00145-009-9054-1"
+    abstract: "Improves preimage attacks on full MD2 to 2^73 time and constructs the first collision attack on full 18-round MD2 faster than the 2^64 birthday bound (2^63.3 compression calls)."
+    tags: ["md2", "collision", "preimage", "hash"]
+    status: verified
+
+  - slug: dobraunig2016kiasu
+    title: "Cryptanalysis of KIASU-BC"
+    authors: "Christoph Dobraunig, Maria Eichlseder, Florian Mendel"
+    venue: "FSE 2016, LNCS 9783, pp. 342-357"
+    year: 2016
+    category: "1.1"
+    subcategory: "G"
+    url: "https://doi.org/10.1007/978-3-662-52993-5_17"
+    abstract: "Presents related-tweak Demirci-Selcuk meet-in-the-middle and impossible-differential attacks breaking 8 of 10 rounds of CAESAR tweakable block cipher KIASU-BC by exploiting static upper-row tweak injection."
+    tags: ["kiasu-bc", "meet-in-the-middle", "related-tweak", "tweakable"]
+    status: verified
+
+  - slug: tolba2016kiasu-impossible
+    title: "Impossible Differential Cryptanalysis of Reduced-Round KIASU-BC"
+    authors: "Mohamed Tolba, Ahmed Abdelkhalek, Amr M. Youssef"
+    venue: "AFRICACRYPT 2016, LNCS 9646, pp. 117-134"
+    year: 2016
+    category: "1.1"
+    subcategory: "A"
+    url: "https://doi.org/10.1007/978-3-319-31517-1_7"
+    abstract: "Constructs 4-round and 5-round related-tweak impossible differentials on KIASU-BC extending key recovery to 8 out of 10 rounds in the single-key related-tweak model."
+    tags: ["kiasu-bc", "impossible-differential", "related-tweak"]
+    status: verified
+
+  - slug: jean2015joltik
+    title: "Joltik v1.3: Lightweight Tweakable Block Cipher"
+    authors: "Jérémy Jean, Ivica Nikolić, Thomas Peyrin"
+    venue: "CAESAR Competition Round 2 Specification, 2015"
+    year: 2015
+    category: "1.1"
+    subcategory: "K"
+    url: "https://competitions.cr.yp.to/round2/joltikv13.pdf"
+    abstract: "Specifies Joltik-BC-64-64 (24 rounds) and Joltik-BC-64-128 (32 rounds), a 4-bit nibble lightweight TWEAKEY SPN combining Piccolo's optimal 4-bit S-box with an involutive Hadamard MDS matrix over GF(2^4)."
+    tags: ["joltik", "tweakey", "caesar", "mds", "spn"]
+    status: verified
+
+  - slug: andreeva2019forkcipher
+    title: "Forkcipher: A New Primitive for Authenticated Encryption of Very Short Messages"
+    authors: "Elena Andreeva, Virginie Lallemand, Antoon Purnal, Reza Reyhanitabar, Arnab Roy, Damian Vizár"
+    venue: "ASIACRYPT 2019, LNCS 11922, pp. 153-182"
+    year: 2019
+    category: "1.1"
+    subcategory: "K"
+    url: "https://doi.org/10.1007/978-3-030-34621-8_6"
+    abstract: "Introduces the Forkcipher symmetric primitive and instantiates ForkSkinny (ForkAE NIST LWC Round 2), achieving single-pass expanding authenticated encryption for short IoT packets."
+    tags: ["forkskinny", "forkcipher", "tweakable", "nist-lwc"]
+    status: verified
+
+  - slug: banik2020forkskinny-attack
+    title: "Cryptanalysis of ForkSkinny"
+    authors: "Subhadeep Banik, Khashayar Barooti, F. Betül Durak, Serge Vaudenay"
+    venue: "IACR ToSC 2020(2), pp. 235-259"
+    year: 2020
+    category: "1.1"
+    subcategory: "A"
+    url: "https://doi.org/10.13154/tosc.v2020.i2.235-259"
+    abstract: "Presents impossible-differential, meet-in-the-middle, and sibling-branch reconstruction attacks on reduced-round ForkSkinny-64-192 (up to 23/40 rounds in related-tweakey model) and ForkSkinny-128-256."
+    tags: ["forkskinny", "impossible-differential", "boomerang", "tweakable"]
+    status: verified
+
+  - slug: canteaut2020saturnin
+    title: "Saturnin: A Suite of Lightweight Symmetric Algorithms for Post-Quantum Security"
+    authors: "Anne Canteaut, Sébastien Duval, Gaëtan Leurent, María Naya-Plasencia, Léo Perrin, Thomas Pornin, André Schrottenloher"
+    venue: "IACR ToSC 2020(S1), pp. 160-207"
+    year: 2020
+    category: "1.1"
+    subcategory: "K"
+    url: "https://doi.org/10.13154/tosc.v2020.iS1.160-207"
+    abstract: "Designs Saturnin-256, a 256-bit block, 256-bit key lightweight SPN arranged on a 4x4x4 nibble cube with 10 super-rounds (20 rounds), targeting 128-bit quantum security against Grover and quantum collision search."
+    tags: ["saturnin", "post-quantum", "spn", "nist-lwc"]
+    status: verified
+
+  - slug: dong2020saturnin-attack
+    title: "Quantum and Classical Cryptanalysis of Round-Reduced Saturnin"
+    authors: "Xiaoyang Dong, Jialiang Hua, Siwei Sun, Zheng Li, Xiaoyun Wang, Lei Hu"
+    venue: "IACR ToSC 2020(4), pp. 42-69"
+    year: 2020
+    category: "2.3"
+    subcategory: "D"
+    url: "https://doi.org/10.46586/tosc.v2020.i4.42-69"
+    abstract: "Presents classical and quantum rectangle, boomerang, and integral/division-property attacks on reduced-round Saturnin-256 reaching up to 7 super-rounds (14 out of 20 rounds) in the single-key model."
+    tags: ["saturnin", "boomerang", "integral", "quantum"]
+    status: verified
+
+  - slug: goudarzi2020pyjamask
+    title: "Pyjamask: Masking-Friendly Lightweight Block Cipher"
+    authors: "Dahmun Goudarzi, Jérémy Jean, Stefan Kölbl, Thomas Peyrin, Matthieu Rivain, Yu Sasaki, Siang Meng Sim"
+    venue: "IACR ToSC 2020(S1), pp. 31-59"
+    year: 2020
+    category: "2.2"
+    subcategory: "K"
+    url: "https://doi.org/10.13154/tosc.v2020.iS1.31-59"
+    abstract: "Introduces Pyjamask-128 and Pyjamask-96 (NIST LWC Round 2), engineered for minimal AND-gate count (4 ANDs per 4-bit bitsliced S-box) paired with four dense 32x32 circulant binary diffusion matrices for low-cost higher-order masking."
+    tags: ["pyjamask", "side-channel", "masking", "nist-lwc"]
+    status: verified
+
+  - slug: dobraunig2020pyjamask-attack
+    title: "Cryptanalysis of Round-Reduced Pyjamask"
+    authors: "Christoph Dobraunig, Maria Eichlseder, Florian Mendel, Martin Schläffer"
+    venue: "NIST Lightweight Cryptography Workshop 2020 / ePrint 2020/1191"
+    year: 2020
+    category: "1.1"
+    subcategory: "A"
+    url: "https://eprint.iacr.org/2020/1191"
+    abstract: "Evaluates differential, linear, and truncated/integral distinguishers on Pyjamask-128, demonstrating key-recovery attacks up to 7 out of 14 rounds while confirming strong diffusion from the 32x32 circulant linear layer."
+    tags: ["pyjamask", "differential", "integral", "block"]
+    status: verified
+
+  - slug: daemen2020subterranean
+    title: "The Subterranean 2.0 Cipher Suite"
+    authors: "Joan Daemen, Pedro Maat Costa Massolino, Alireza Mehrdad, Yann Rotella"
+    venue: "IACR ToSC 2020(S1), pp. 262-294"
+    year: 2020
+    category: "1.1"
+    subcategory: "K"
+    url: "https://doi.org/10.13154/tosc.v2020.iS1.262-294"
+    abstract: "Presents Subterranean 2.0 (NIST LWC Round 2), a 257-bit single-cycle permutation composed of chi-iota-theta-pi with duplex XOF, 256-bit hashing, and authenticated encryption."
+    tags: ["subterranean", "permutation", "sponge", "nist-lwc"]
+    status: verified
+
+  - slug: liu2021subterranean-attack
+    title: "Cryptanalysis of Round-Reduced Subterranean 2.0"
+    authors: "Fukang Liu, Takanori Isobe, Willi Meier, Keting Yang"
+    venue: "IACR ToSC 2021(1), pp. 179-203"
+    year: 2021
+    category: "1.1"
+    subcategory: "J"
+    url: "https://doi.org/10.46586/tosc.v2021.i1.179-203"
+    abstract: "Develops linear-space inversion and differential-algebraic preimage/collision attacks against 4-round and 5-round reduced Subterranean 2.0 XOF/Hash (out of 8 blank rounds)."
+    tags: ["subterranean", "preimage", "collision", "algebraic"]
+    status: verified
+
+  - slug: kocher1999dpa
+    title: "Differential Power Analysis"
+    authors: "Paul Kocher, Joshua Jaffe, Benjamin Jun"
+    venue: "CRYPTO 1999, LNCS 1666, pp. 388-397"
+    year: 1999
+    category: "2.2"
+    subcategory: "G"
+    url: "https://doi.org/10.1007/3-540-48405-1_25"
+    abstract: "Introduces Simple Power Analysis (SPA) and Differential Power Analysis (DPA), demonstrating practical secret key extraction from physical cryptographic hardware via statistical power-consumption differences."
+    tags: ["side-channel", "dpa", "aes", "des", "physical"]
+    status: verified
+
+  - slug: brier2004cpa
+    title: "Correlation Power Analysis with a Leakage Model"
+    authors: "Eric Brier, Christophe Clavier, Francis Olivier"
+    venue: "CHES 2004, LNCS 3156, pp. 16-29"
+    year: 2004
+    category: "2.2"
+    subcategory: "G"
+    url: "https://doi.org/10.1007/978-3-540-28632-5_2"
+    abstract: "Formulates Correlation Power Analysis (CPA) using Pearson correlation between measured power traces and Hamming-weight / Hamming-distance leakage models, drastically reducing trace requirements for AES/DES key recovery."
+    tags: ["side-channel", "cpa", "aes", "physical"]
+    status: verified
+
+  - slug: grassl2016grover-aes
+    title: "Applying Grover's Algorithm to AES: Quantum Resource Estimates"
+    authors: "Markus Grassl, Brandon Langenberg, Martin Roetteler, Rainer Steinwandt"
+    venue: "PQCrypto 2016, LNCS 9606, pp. 29-43"
+    year: 2016
+    category: "2.3"
+    subcategory: "G"
+    url: "https://doi.org/10.1007/978-3-319-29360-8_3"
+    abstract: "Constructs the first full reversible quantum circuits for AES-128/192/256 Grover key search, quantifying logical qubits, Clifford+T gate counts, and T-depth for NIST post-quantum security category benchmarks."
+    tags: ["quantum", "grover", "aes", "resource-estimation"]
+    status: verified
+
+  - slug: jaques2020aes-grover
+    title: "Implementing Grover Oracles for Quantum Key Search on AES and LowMC"
+    authors: "Samuel Jaques, Michael Naehrig, Martin Roetteler, Fernando Virdia"
+    venue: "EUROCRYPT 2020, LNCS 12106, pp. 280-310"
+    year: 2020
+    category: "2.3"
+    subcategory: "G"
+    url: "https://doi.org/10.1007/978-3-030-45724-2_10"
+    abstract: "Optimizes AES and LowMC quantum Grover oracles in Q# and evaluates exact gate counts, qubits, and DW-cost under NIST MAXDEPTH constraints (2^40, 2^64, 2^96)."
+    tags: ["quantum", "grover", "aes", "lowmc", "maxdepth"]
+    status: verified
+
+  - slug: chailloux2017cns
+    title: "An Efficient Quantum Collision Search Algorithm and Implications on Symmetric Cryptography"
+    authors: "André Chailloux, María Naya-Plasencia, André Schrottenloher"
+    venue: "ASIACRYPT 2017, LNCS 10625, pp. 211-240"
+    year: 2017
+    category: "2.3"
+    subcategory: "H"
+    url: "https://doi.org/10.1007/978-3-319-70697-9_8"
+    abstract: "Introduces the CNS quantum collision algorithm achieving O(2^{2n/5}) time and O(2^{n/5}) classical memory with only O(n) qubits and zero qRAM, refuting the assumption that qRAM-free quantum computers cannot beat classical birthday bounds."
+    tags: ["quantum", "collision", "cns", "hash"]
+    status: verified
+
+  - slug: kuwakado2010feistel-simon
+    title: "Quantum Distinguisher between the 3-Round Feistel Cipher and the Random Permutation"
+    authors: "Hidenori Kuwakado, Masakatu Morii"
+    venue: "IEEE ISIT 2010, pp. 2682-2685"
+    year: 2010
+    category: "2.3"
+    subcategory: "G"
+    url: "https://doi.org/10.1109/ISIT.2010.5513654"
+    abstract: "Applies Simon's quantum period-finding algorithm to distinguish 3-round Luby-Rackoff Feistel networks from random permutations in polynomial O(n) Q2 superposition queries, founding quantum symmetric cryptanalysis."
+    tags: ["quantum", "simon", "feistel", "q2"]
+    status: verified
+
+  - slug: duval2018mds
+    title: "MDS Matrices with Lightweight Circuits"
+    authors: "Sébastien Duval, Gaëtan Leurent"
+    venue: "IACR ToSC 2018(2), pp. 48-78"
+    year: 2018
+    category: "2.4"
+    subcategory: "K"
+    url: "https://doi.org/10.13154/tosc.v2018.i2.48-78"
+    abstract: "Systematically searches for 4x4 MDS matrices over GF(2^4) and GF(2^8) with minimal XOR gate counts and low circuit depth, directly powering modern Wide-Trail lightweight ciphers such as Saturnin."
+    tags: ["mds", "wide-trail", "saturnin", "linear-layer", "design"]
+    status: verified

@@ -5,8 +5,11 @@ from typing import Optional
 from .acorn import Acorn128Cipher
 from .aegis import Aegis128LCipher
 from .aes import AesCipher
+from .aes_ccm import AesCcmCipher
+from .aes_cmac import AesCmacMac
 from .aes_gcm import AesGcmCipher
 from .aes_gcm_siv import AesGcmSivCipher
+from .aes_siv import AesSivCipher
 from .alzette import AlzetteCipher
 from .anemoi import AnemoiPermutation
 from .aria import AriaCipher
@@ -29,6 +32,8 @@ from .deoxys_ii import DeoxysIICipher
 from .des import DesCipher
 from .elephant import Elephant160Cipher
 from .feal import FealCipher
+from .forkskinny import ForkSkinnyCipher
+from .ghash import GhashMac
 from .gift import GiftCipher
 from .gift_cofb import GiftCofbCipher
 from .gimli import GimliHash, GimliPermutation
@@ -41,13 +46,16 @@ from .haraka import HarakaHash
 from .hc128 import Hc128Cipher
 from .hash import HashFunction
 from .hight import HightCipher
+from .hmac_sha256 import HmacSha256Mac
 from .idea import IdeaCipher
 from .isap import IsapA128aCipher
 from .jh import JhHash
+from .joltik import JoltikCipher
 from .kangarootwelve import KangarooTwelveHash
 from .kasumi import KasumiCipher
 from .katan import KatanCipher
 from .khazad import KhazadCipher
+from .kiasu_bc import KiasuBcCipher
 from .klein import KleinCipher
 from .kreyvium import KreyviumCipher
 from .kuznyechik import KuznyechikCipher
@@ -59,6 +67,7 @@ from .lowmc import LowMcCipher
 from .lsh import LshHash
 from .magma import MagmaCipher
 from .mantis import MantisCipher
+from .md2 import Md2Hash
 from .md4 import Md4Hash
 from .mickey import MickeyCipher
 from .midori import Midori64Cipher
@@ -69,6 +78,7 @@ from .morus import Morus1280Cipher
 from .noekeon import NoekeonCipher
 from .ocb3 import AesOcb3Cipher
 from .orthros import OrthrosPrf
+from .pasta import PastaCipher
 from .photon import PhotonCipher
 from .photon_beetle import PhotonBeetleAeadCipher
 from .piccolo import PiccoloCipher
@@ -79,9 +89,11 @@ from .present import PresentCipher
 from .prince import PrinceCipher
 from .princev2 import PrinceV2Cipher
 from .printcipher import PrintCipher
+from .pyjamask import PyjamaskCipher
 from .qarma64 import Qarma64Cipher
 from .qarmav2 import QarmaV2Cipher
 from .rabbit import RabbitCipher
+from .rc2 import Rc2Cipher
 from .rc4 import Rc4Cipher
 from .rc5 import Rc5Cipher
 from .rc6 import Rc6Cipher
@@ -92,6 +104,7 @@ from .ripemd128 import Ripemd128Hash
 from .ripemd160 import Ripemd160Hash
 from .rocca_s import RoccaSCipher
 from .romulus import RomulusNCipher
+from .saturnin import SaturninCipher
 from .seed import SeedCipher
 from .serpent import SerpentCipher
 from .shacal2 import Shacal2Cipher
@@ -102,6 +115,7 @@ from .skein import SkeinHash
 from .skinny import SkinnyCipher
 from .skipjack import SkipjackCipher
 from .sm4 import Sm4Cipher
+from .sm4_gcm import Sm4GcmCipher
 from .snow_3g import Snow3GCipher
 from .snow_v import SnowVCipher
 from .sosemanuk import SosemanukCipher
@@ -111,6 +125,7 @@ from .sparx import SparxCipher
 from .speck import SpeckCipher, speck_from_variant
 from .stream import ChaCha20Cipher, Salsa20Cipher
 from .streebog import StreebogHash
+from .subterranean import SubterraneanHash
 from .tea import TeaCipher
 from .threefish import ThreefishCipher
 from .tiger import TigerHash
@@ -171,8 +186,10 @@ IMPLEMENTATIONS = {
     "noekeon": NoekeonCipher,
     "qarma64": Qarma64Cipher,
     "qarmav2": QarmaV2Cipher,
+    "rc2": Rc2Cipher,
     "rc5": Rc5Cipher,
     "rc6": Rc6Cipher,
+    "saturnin": SaturninCipher,
     "seed": SeedCipher,
     "serpent": SerpentCipher,
     "shacal2": Shacal2Cipher,
@@ -185,6 +202,10 @@ IMPLEMENTATIONS = {
     "twofish": TwofishCipher,
     "warp": WarpCipher,
     "xtea": XteaCipher,
+    "joltik": JoltikCipher,
+    "kiasu-bc": KiasuBcCipher,
+    "forkskinny": ForkSkinnyCipher,
+    "pyjamask": PyjamaskCipher,
 }
 
 HASH_SLUGS = {"md5", "sha1", "sha256", "sha512", "sm3", "sha3", "gimli", "xoodoo", "photon"}
@@ -301,6 +322,36 @@ def create_cipher(slug: str, key_hex: str, variant: Optional[str] = None,
         return MonolithHash(key, nonce, variant, counter=counter)
     if slug == "kreyvium":
         return KreyviumCipher(key, nonce, variant, counter=counter)
+    if slug == "aes-cmac":
+        return AesCmacMac(key, nonce, variant, counter=counter)
+    if slug == "hmac-sha256":
+        return HmacSha256Mac(key, nonce, variant, counter=counter)
+    if slug == "ghash":
+        return GhashMac(key, nonce, variant, counter=counter)
+    if slug == "aes-ccm":
+        return AesCcmCipher(key, nonce, variant, counter=counter)
+    if slug == "aes-siv":
+        return AesSivCipher(key, nonce, variant, counter=counter)
+    if slug == "sm4-gcm":
+        return Sm4GcmCipher(key, nonce, variant, counter=counter)
+    if slug == "rc2":
+        return Rc2Cipher(key, variant=variant)
+    if slug == "md2":
+        return Md2Hash(key, nonce, variant, counter=counter)
+    if slug == "kiasu-bc":
+        return KiasuBcCipher(key, nonce or bytes(8), variant=variant)
+    if slug == "joltik":
+        return JoltikCipher(key, nonce or bytes(8), variant=variant)
+    if slug == "forkskinny":
+        return ForkSkinnyCipher(key, nonce or bytes(8), variant=variant)
+    if slug == "saturnin":
+        return SaturninCipher(key, variant=variant)
+    if slug == "pyjamask":
+        return PyjamaskCipher(key, variant=variant)
+    if slug == "subterranean":
+        return SubterraneanHash(key, nonce, variant, counter=counter)
+    if slug == "pasta":
+        return PastaCipher(key, nonce, variant, counter=counter)
     if slug == "mantis":
         return MantisCipher(key, nonce or bytes(8), variant=variant)
     if slug == "katan":
@@ -407,4 +458,7 @@ def supported() -> list[str]:
                      "rabbit", "hc128", "sosemanuk", "mickey", "tiger",
                      "klein", "printcipher", "princev2", "qarmav2", "orthros",
                      "khazad", "threefish", "shacal2", "poseidon", "gmimc",
-                     "monolith", "kreyvium"})
+                     "monolith", "kreyvium",
+                     "aes-cmac", "hmac-sha256", "ghash", "aes-ccm", "aes-siv",
+                     "sm4-gcm", "rc2", "md2", "kiasu-bc", "joltik", "forkskinny",
+                     "saturnin", "pyjamask", "subterranean", "pasta"})

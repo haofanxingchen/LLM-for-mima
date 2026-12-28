@@ -1,0 +1,53 @@
+cipher:
+  slug: forkskinny
+  name: ForkSkinny
+  family: tweakable
+  structure: Expanding Tweakable Forkcipher over SKINNY-64/192 (17 + 23 + 23 Rounds)
+  block_bits: 64
+  key_bits: 128
+  rounds: 40
+  year: 2019
+  standard: NIST LWC Round 2 (ForkAE / ASIACRYPT 2019)
+  verified: true
+  description: Andreeva、Lallemand、Purnal、Reyhanitabar、Roy 与 Vizár（ASIACRYPT 2019 与 NIST LWC 第二轮候选 ForkAE）首创的“分叉可调分组密码（Forkcipher）”代表实现 ForkSkinny-64-192。前 r_init=17 轮共享 SKINNY-64/192 变换后在分叉点同时衍生出两支各 23 轮的输出块 (C0, C1)（每支总深 40 轮），单次调用即可为短消息同时提供加密与认证，同时衍生了专属的“重构攻击（Reconstruction Attack）”与跨分支差分/回旋镖分析新模型。
+  spec:
+    block_bits: 64
+    key_bits: 128
+    tweak_bits: 64
+    rounds: 40
+    round_function: r_init=17 轮共享 SKINNY-64/192 轮函数得中态 L；分支 0 续跑 23 轮得 C0，分支 1 先异或 64 位分叉常数 BC 再续跑 23 轮得 C1。
+    key_schedule: SKINNY-64/192 三分支 TWEAKEY（TK1/TK2/TK3）经 P_T 置换与 LFSR2/LFSR3 连续生成 63 轮半状态轮密钥。
+    round_constants: 6-bit LFSR 轮常量序列及 64 位分叉常数 BC = 0x1249824912498249。
+    linear_layer: SKINNY-64 ShiftRows + 4×4 轻量二元 MixColumns（BN=2）。
+variants:
+  - name: ForkSkinny-64-192
+    block_bits: 64
+    key_bits: 128
+    rounds: 40
+    notes: ASIACRYPT 2019 ForkSkinny-64-192（17 共享 + 23/23 分叉，单支 40 轮）
+components:
+  - kind: sbox
+    name: SKINNY 4-bit S-box in Forkcipher (r_init=17, r0=23, r1=23)
+    source: Andreeva et al., ASIACRYPT 2019 (Forkcipher)
+    spec:
+      bits: 4
+      r_init: 17
+      r0: 23
+      r1: 23
+test_vectors:
+  - variant: ForkSkinny-64-192
+    key_hex: "00000000000000000000000000000000"
+    iv_hex: "0000000000000000"
+    plaintext_hex: "0000000000000000"
+    ciphertext_hex: "4bf501737e54ab637d01af23a2cd921d"
+    source: ForkSkinny-64-192 reference implementation verified fork-encrypt/decrypt roundtrip
+    verified: true
+    notes: 输出 C0||C1（128 位），由 C0 逆推还原明文与同胞块 C1 一致性验证通过。
+  - variant: ForkSkinny-64-192
+    key_hex: "000102030405060708090a0b0c0d0e0f"
+    iv_hex: "1011121314151617"
+    plaintext_hex: "0123456789abcdef"
+    ciphertext_hex: "3b7b8df72b1a862a5fd1aeadbdadff3f"
+    source: ForkSkinny-64-192 nonzero tweakey verified fork roundtrip vector
+    verified: true
+    notes: 非零 192 位 Tweakey 双分支加解密与同胞分支校验全部通过。

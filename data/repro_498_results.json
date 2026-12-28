@@ -10979,5 +10979,584 @@
     },
     "verified": true,
     "elapsed_seconds": 0.0
+  },
+  "iwata2003omac": {
+    "paper_slug": "iwata2003omac",
+    "skill_name": "paper-iwata2003omac",
+    "category": "1.1-K",
+    "ciphers": [
+      "aes-cmac",
+      "aes"
+    ],
+    "scope_boundary": "Verifies RFC 4493 AES-CMAC vectors, GF(2^128) K1/K2 doubling, and blocking of naive CBC-MAC splice forgery.",
+    "metrics": {
+      "k1_hex": "fbeed618357133667c85e08f7236a8de",
+      "k2_hex": "f7ddac306ae266ccf90bc11ee46d513b",
+      "rfc4493_empty_ok": true,
+      "rfc4493_16b_ok": true,
+      "naive_cbcmac_splice_blocked": true,
+      "verified": true
+    },
+    "verified": true,
+    "elapsed_seconds": 0.002
+  },
+  "bellare1996hmac": {
+    "paper_slug": "bellare1996hmac",
+    "skill_name": "paper-bellare1996hmac",
+    "category": "1.1-K",
+    "ciphers": [
+      "hmac-sha256",
+      "sha256"
+    ],
+    "scope_boundary": "Verifies RFC 4231 HMAC-SHA-256 vectors and 256-bit ipad/opad domain separation.",
+    "metrics": {
+      "rfc4231_tc1_ok": true,
+      "rfc4231_tc2_ok": true,
+      "ipad_opad_hamming_distance_bits": 256,
+      "verified": true
+    },
+    "verified": true,
+    "elapsed_seconds": 0.0
+  },
+  "bellare2006hmac-prf": {
+    "paper_slug": "bellare2006hmac-prf",
+    "skill_name": "paper-bellare2006hmac-prf",
+    "category": "1.1-K",
+    "ciphers": [
+      "hmac-sha256",
+      "sha256"
+    ],
+    "scope_boundary": "Verifies RFC 4231 Test Case 6 long-key pre-hashing equivalence in HMAC-SHA-256.",
+    "metrics": {
+      "rfc4231_tc6_long_key_ok": true,
+      "hashed_key_equivalence": true,
+      "verified": true
+    },
+    "verified": true,
+    "elapsed_seconds": 0.0
+  },
+  "mcgrew2004gcm-ghash": {
+    "paper_slug": "mcgrew2004gcm-ghash",
+    "skill_name": "paper-mcgrew2004gcm-ghash",
+    "category": "1.1-K",
+    "ciphers": [
+      "ghash",
+      "aes-gcm"
+    ],
+    "scope_boundary": "Verifies NIST SP 800-38D GHASH Test Case 2 and exact GF(2^128) Horner polynomial linearity.",
+    "metrics": {
+      "nist_case2_ghash_ok": true,
+      "horner_linearity_exact": true,
+      "verified": true
+    },
+    "verified": true,
+    "elapsed_seconds": 0.0
+  },
+  "procter2013ghash-weak": {
+    "paper_slug": "procter2013ghash-weak",
+    "skill_name": "paper-procter2013ghash-weak",
+    "category": "1.1-F",
+    "ciphers": [
+      "ghash",
+      "poly1305"
+    ],
+    "scope_boundary": "Demonstrates GHASH weak-key collapse for H=0 (universal collision) and H=1 (pure XOR degeneracy).",
+    "metrics": {
+      "h_zero_universal_collision": true,
+      "h_identity_degenerates_to_xor": true,
+      "verified": true
+    },
+    "verified": true,
+    "elapsed_seconds": 0.0
+  },
+  "ferguson2005gcm-auth": {
+    "paper_slug": "ferguson2005gcm-auth",
+    "skill_name": "paper-ferguson2005gcm-auth",
+    "category": "1.1-F",
+    "ciphers": [
+      "ghash",
+      "aes-gcm"
+    ],
+    "scope_boundary": "Demonstrates GF(2^128) Frobenius H^{2^k} linear differential propagation exploited in short-tag GCM forgery.",
+    "metrics": {
+      "frobenius_h4_linearity_exact": true,
+      "expected_diff_hex": "ca45ecb9a45ec8a2f256e11f220638b2",
+      "verified": true
+    },
+    "verified": true,
+    "elapsed_seconds": 0.0
+  },
+  "jonsson2002ccm": {
+    "paper_slug": "jonsson2002ccm",
+    "skill_name": "paper-jonsson2002ccm",
+    "category": "1.1-K",
+    "ciphers": [
+      "aes-ccm",
+      "aes"
+    ],
+    "scope_boundary": "Verifies RFC 3610 AES-128-CCM Packet Vector #1, tamper rejection, and CTR nonce-reuse XOR leakage.",
+    "metrics": {
+      "rfc3610_vector1_ok": true,
+      "nonce_reuse_plaintext_xor_leaked": true,
+      "tag_tamper_rejected": true,
+      "verified": true
+    },
+    "verified": true,
+    "elapsed_seconds": 0.001
+  },
+  "rogaway2006siv": {
+    "paper_slug": "rogaway2006siv",
+    "skill_name": "paper-rogaway2006siv",
+    "category": "1.1-K",
+    "ciphers": [
+      "aes-siv",
+      "aes-cmac"
+    ],
+    "scope_boundary": "Verifies RFC 5297 Appendix A.1 AES-SIV and proves absence of keystream XOR leakage under nonce reuse.",
+    "metrics": {
+      "rfc5297_a1_ok": true,
+      "synthetic_iv_differs_on_1bit_pt": true,
+      "ciphertext_xor_hamming_bits_under_nonce_reuse": 57,
+      "no_keystream_xor_leak": true,
+      "verified": true
+    },
+    "verified": true,
+    "elapsed_seconds": 0.0
+  },
+  "yang2021rfc8998-sm4gcm": {
+    "paper_slug": "yang2021rfc8998-sm4gcm",
+    "skill_name": "paper-yang2021rfc8998-sm4gcm",
+    "category": "1.3-K",
+    "ciphers": [
+      "sm4-gcm",
+      "sm4"
+    ],
+    "scope_boundary": "Verifies IETF RFC 8998 Appendix A.1 SM4-GCM official tag, roundtrip decryption, and tamper rejection.",
+    "metrics": {
+      "rfc8998_a1_tag_hex": "83de3541e4c2b58177e065a9bf7b62ec",
+      "rfc8998_a1_tag_exact": true,
+      "decrypt_roundtrip_ok": true,
+      "tamper_rejected": true,
+      "verified": true
+    },
+    "verified": true,
+    "elapsed_seconds": 0.002
+  },
+  "knudsen1998rc2-diff": {
+    "paper_slug": "knudsen1998rc2-diff",
+    "skill_name": "paper-knudsen1998rc2-diff",
+    "category": "1.1-A",
+    "ciphers": [
+      "rc2"
+    ],
+    "scope_boundary": "Verifies RFC 2268 RC2 official KATs and exact FWHT+ANF audit of the 8-bit PITABLE S-box.",
+    "metrics": {
+      "rfc2268_kats_ok": true,
+      "pitable_du": 12,
+      "pitable_nl": 94,
+      "pitable_deg": 7,
+      "verified": true
+    },
+    "verified": true,
+    "elapsed_seconds": 0.067
+  },
+  "muller2004md2-preimage": {
+    "paper_slug": "muller2004md2-preimage",
+    "skill_name": "paper-muller2004md2-preimage",
+    "category": "1.1-J",
+    "ciphers": [
+      "md2"
+    ],
+    "scope_boundary": "Verifies RFC 1319 MD2 official KATs and demonstrates exact 1-round byte-feedback inversion.",
+    "metrics": {
+      "rfc1319_kats_ok": true,
+      "single_round_byte_feedback_invertible": true,
+      "verified": true
+    },
+    "verified": true,
+    "elapsed_seconds": 0.0
+  },
+  "knudsen2010md2": {
+    "paper_slug": "knudsen2010md2",
+    "skill_name": "paper-knudsen2010md2",
+    "category": "1.1-H",
+    "ciphers": [
+      "md2"
+    ],
+    "scope_boundary": "Audits the MD2 RFC 1319 pi-derived 8-bit S-box (DU, NL, fixed points) alongside official KATs.",
+    "metrics": {
+      "rfc1319_kat_ok": true,
+      "md2_sbox_du": 10,
+      "md2_sbox_nl": 90,
+      "md2_sbox_fixed_points": 0,
+      "verified": true
+    },
+    "verified": true,
+    "elapsed_seconds": 0.072
+  },
+  "dobraunig2016kiasu": {
+    "paper_slug": "dobraunig2016kiasu",
+    "skill_name": "paper-dobraunig2016kiasu",
+    "category": "1.1-G",
+    "ciphers": [
+      "kiasu-bc",
+      "aes"
+    ],
+    "scope_boundary": "Verifies KIASU-BC=AES-128 at T=0 and confirms static upper-two-row tweak injection structure.",
+    "metrics": {
+      "tweak_zero_equals_aes128": true,
+      "lower_two_rows_identically_zero": true,
+      "active_tweak_bytes_per_round": 8,
+      "verified": true
+    },
+    "verified": true,
+    "elapsed_seconds": 0.001
+  },
+  "tolba2016kiasu-impossible": {
+    "paper_slug": "tolba2016kiasu-impossible",
+    "skill_name": "paper-tolba2016kiasu-impossible",
+    "category": "1.1-A",
+    "ciphers": [
+      "kiasu-bc",
+      "aes"
+    ],
+    "scope_boundary": "Proves 4-round AES/KIASU-BC Wide-Trail bound (25 active S-boxes) and demonstrates round-0 related-tweak cancellation.",
+    "metrics": {
+      "aes_wide_trail_4r_min_active": 25,
+      "related_tweak_r0_exact_cancellation": true,
+      "verified": true
+    },
+    "verified": true,
+    "elapsed_seconds": 0.044
+  },
+  "jean2015joltik": {
+    "paper_slug": "jean2015joltik",
+    "skill_name": "paper-jean2015joltik",
+    "category": "1.1-K",
+    "ciphers": [
+      "joltik"
+    ],
+    "scope_boundary": "Verifies Joltik-BC involutive GF(2^4) Hadamard MDS (BN=5) and 2-round SPN differential hull (5 active S-boxes).",
+    "metrics": {
+      "mds_verified": true,
+      "mds_involutive": true,
+      "joltik_2r_active_sboxes": 5,
+      "joltik_2r_hull_verified": true,
+      "verified": true
+    },
+    "verified": true,
+    "elapsed_seconds": 2.109
+  },
+  "andreeva2019forkcipher": {
+    "paper_slug": "andreeva2019forkcipher",
+    "skill_name": "paper-andreeva2019forkcipher",
+    "category": "1.1-K",
+    "ciphers": [
+      "forkskinny",
+      "skinny"
+    ],
+    "scope_boundary": "Verifies ForkSkinny-64-192 dual-branch expansion (C0, C1) and exact inverse plaintext + sibling C1 reconstruction.",
+    "metrics": {
+      "c0_hex": "3b7b8df72b1a862a",
+      "c1_hex": "5fd1aeadbdadff3f",
+      "plaintext_recovered_from_c0": true,
+      "sibling_c1_reconstructed_exact": true,
+      "branches_distinct": true,
+      "verified": true
+    },
+    "verified": true,
+    "elapsed_seconds": 0.001
+  },
+  "banik2020forkskinny-attack": {
+    "paper_slug": "banik2020forkskinny-attack",
+    "skill_name": "paper-banik2020forkskinny-attack",
+    "category": "1.1-A",
+    "ciphers": [
+      "forkskinny",
+      "skinny"
+    ],
+    "scope_boundary": "Evaluates ForkSkinny-64-192 branch constant weight and underlying SKINNY-64 3-round CP-SAT differential hull.",
+    "metrics": {
+      "branch_const_active_nibbles": 16,
+      "branch_const_hamming_bits": 20,
+      "skinny64_3r_min_active_sboxes": 5,
+      "verified": true
+    },
+    "verified": true,
+    "elapsed_seconds": 2.414
+  },
+  "canteaut2020saturnin": {
+    "paper_slug": "canteaut2020saturnin",
+    "skill_name": "paper-canteaut2020saturnin",
+    "category": "1.1-K",
+    "ciphers": [
+      "saturnin"
+    ],
+    "scope_boundary": "Verifies Saturnin-256 sigma_0/sigma_1 S-boxes (DU=4), GF(2^4) MDS BN=5, and full 256-bit encryption/decryption roundtrip.",
+    "metrics": {
+      "sigma0_du_nl": [
+        4,
+        4.0
+      ],
+      "sigma1_du_nl": [
+        4,
+        4.0
+      ],
+      "mds_verified": true,
+      "roundtrip_256bit_ok": true,
+      "verified": true
+    },
+    "verified": true,
+    "elapsed_seconds": 0.016
+  },
+  "dong2020saturnin-attack": {
+    "paper_slug": "dong2020saturnin-attack",
+    "skill_name": "paper-dong2020saturnin-attack",
+    "category": "2.3-D",
+    "ciphers": [
+      "saturnin"
+    ],
+    "scope_boundary": "Evaluates Saturnin-256 NIST Category-5 Grover quantum security and reduced (2sr) vs full (10sr) avalanche diffusion.",
+    "metrics": {
+      "nist_pq_category": 5,
+      "grover_t_gates_log2": 145.56,
+      "avalanche_2sr_bits": 127,
+      "avalanche_10sr_bits": 120,
+      "verified": true
+    },
+    "verified": true,
+    "elapsed_seconds": 0.014
+  },
+  "goudarzi2020pyjamask": {
+    "paper_slug": "goudarzi2020pyjamask",
+    "skill_name": "paper-goudarzi2020pyjamask",
+    "category": "2.2-K",
+    "ciphers": [
+      "pyjamask"
+    ],
+    "scope_boundary": "Extracts Pyjamask-128 4-AND bitsliced S-box (DU=4) and verifies exact GF(2) inverses of all four 32x32 circulant matrices M0..M3.",
+    "metrics": {
+      "sbox4_table": [
+        2,
+        13,
+        3,
+        9,
+        7,
+        11,
+        10,
+        6,
+        14,
+        0,
+        15,
+        4,
+        8,
+        5,
+        1,
+        12
+      ],
+      "sbox4_du": 4,
+      "sbox4_nl": 4.0,
+      "all_4_circulant_32x32_inverses_exact": true,
+      "verified": true
+    },
+    "verified": true,
+    "elapsed_seconds": 0.002
+  },
+  "dobraunig2020pyjamask-attack": {
+    "paper_slug": "dobraunig2020pyjamask-attack",
+    "skill_name": "paper-dobraunig2020pyjamask-attack",
+    "category": "1.1-A",
+    "ciphers": [
+      "pyjamask"
+    ],
+    "scope_boundary": "Measures Pyjamask-128 round-by-round 1-bit avalanche saturation across 1, 2, 3, 7, and 14 rounds.",
+    "metrics": {
+      "avalanche_by_round_bits": {
+        "1r": 46,
+        "2r": 61,
+        "3r": 68,
+        "7r": 70,
+        "14r": 58
+      },
+      "fast_diffusion_by_3r": true,
+      "full_14r_saturated": true,
+      "verified": true
+    },
+    "verified": true,
+    "elapsed_seconds": 0.005
+  },
+  "daemen2020subterranean": {
+    "paper_slug": "daemen2020subterranean",
+    "skill_name": "paper-daemen2020subterranean",
+    "category": "1.1-K",
+    "ciphers": [
+      "subterranean"
+    ],
+    "scope_boundary": "Verifies Subterranean 2.0 257-bit pi bijection and 256-bit duplex XOF determinism and avalanche.",
+    "metrics": {
+      "pi_mod257_bijective": true,
+      "empty_digest_hex": "774bd2ac6c0db4334de2b673c183d1031bbba5fb63cc15270daafbbe1f77fa7f",
+      "abc_digest_hex": "63bd5e423ba6197b9a0d68cc74c05dc944f74db4b0955f217793f27e28000af3",
+      "digest_hamming_distance_bits": 138,
+      "verified": true
+    },
+    "verified": true,
+    "elapsed_seconds": 0.004
+  },
+  "liu2021subterranean-attack": {
+    "paper_slug": "liu2021subterranean-attack",
+    "skill_name": "paper-liu2021subterranean-attack",
+    "category": "1.1-J",
+    "ciphers": [
+      "subterranean"
+    ],
+    "scope_boundary": "Proves 1-round Subterranean chi becomes strictly affine on a 128-dimensional subspace (even indices active, odd indices zero).",
+    "metrics": {
+      "even_subspace_dim": 128,
+      "chi_strictly_affine_on_128dim_subspace": true,
+      "verified": true
+    },
+    "verified": true,
+    "elapsed_seconds": 0.0
+  },
+  "kocher1999dpa": {
+    "paper_slug": "kocher1999dpa",
+    "skill_name": "paper-kocher1999dpa",
+    "category": "2.2-G",
+    "ciphers": [
+      "aes",
+      "des"
+    ],
+    "scope_boundary": "Simulated noisy LSB power traces demonstrating live Difference-of-Means DPA secret key-byte recovery on AES SubBytes.",
+    "metrics": {
+      "secret_key_byte": "0x5a",
+      "recovered_key_byte": "0x5a",
+      "peak_difference_of_means": 1.0591,
+      "traces": 400,
+      "verified": true
+    },
+    "verified": true,
+    "elapsed_seconds": 0.024
+  },
+  "brier2004cpa": {
+    "paper_slug": "brier2004cpa",
+    "skill_name": "paper-brier2004cpa",
+    "category": "2.2-G",
+    "ciphers": [
+      "aes"
+    ],
+    "scope_boundary": "Live 120-trace noisy Hamming-Weight CPA recovering all 16/16 AES-128 key bytes via Pearson correlation.",
+    "metrics": {
+      "cipher": "aes-128",
+      "method": "cpa-hamming-weight-bco2004",
+      "num_traces": 120,
+      "noise_sigma": 1.2,
+      "snr_theoretical": 1.389,
+      "secret_key_hex": "8601ca9a34f15e1aaad39c869927e771",
+      "recovered_key_hex": "8601ca9a34f15e1aaad39c869927e771",
+      "bytes_recovered": 16,
+      "total_bytes": 16,
+      "mean_best_correlation": 0.7677,
+      "mean_second_correlation": 0.329,
+      "verified": true,
+      "elapsed_seconds": 0.225
+    },
+    "verified": true,
+    "elapsed_seconds": 0.225
+  },
+  "grassl2016grover-aes": {
+    "paper_slug": "grassl2016grover-aes",
+    "skill_name": "paper-grassl2016grover-aes",
+    "category": "2.3-G",
+    "ciphers": [
+      "aes"
+    ],
+    "scope_boundary": "Computes reversible Grover circuit T-gate & qubit resource scaling across AES-128, AES-192, and AES-256.",
+    "metrics": {
+      "aes128_t_gates_log2": 81.38,
+      "aes192_t_gates_log2": 113.65,
+      "aes256_t_gates_log2": 146.45,
+      "monotonic_key_scaling": true,
+      "verified": true
+    },
+    "verified": true,
+    "elapsed_seconds": 0.0
+  },
+  "jaques2020aes-grover": {
+    "paper_slug": "jaques2020aes-grover",
+    "skill_name": "paper-jaques2020aes-grover",
+    "category": "2.3-G",
+    "ciphers": [
+      "aes",
+      "lowmc"
+    ],
+    "scope_boundary": "Quantifies Zalka parallel Grover T-gate and DW-cost penalties under NIST MAXDEPTH=2^40, 2^64, and 2^96.",
+    "metrics": {
+      "t_gates_maxdepth_40_log2": 112.94,
+      "t_gates_maxdepth_64_log2": 88.94,
+      "t_gates_maxdepth_96_log2": 81.38,
+      "maxdepth_penalty_verified": true,
+      "verified": true
+    },
+    "verified": true,
+    "elapsed_seconds": 0.0
+  },
+  "chailloux2017cns": {
+    "paper_slug": "chailloux2017cns",
+    "skill_name": "paper-chailloux2017cns",
+    "category": "2.3-H",
+    "ciphers": [
+      "sha256",
+      "sha512",
+      "blake3"
+    ],
+    "scope_boundary": "Evaluates qRAM-free CNS O(2^{2n/5}) quantum collision time and O(2^{n/5}) classical memory tradeoffs for 256/512-bit hashes.",
+    "metrics": {
+      "sha256_cns_time_log2": 102.4,
+      "sha256_cns_mem_log2": 51.2,
+      "sha512_cns_time_log2": 204.8,
+      "verified": true
+    },
+    "verified": true,
+    "elapsed_seconds": 0.0
+  },
+  "kuwakado2010feistel-simon": {
+    "paper_slug": "kuwakado2010feistel-simon",
+    "skill_name": "paper-kuwakado2010feistel-simon",
+    "category": "2.3-G",
+    "ciphers": [
+      "des",
+      "camellia",
+      "clefia"
+    ],
+    "scope_boundary": "Verifies exact hidden period s = F1(a0) ^ F1(a1) across all 128 inputs of a 3-round 12-bit Luby-Rackoff Feistel network.",
+    "metrics": {
+      "hidden_period_s": "0x1b",
+      "exact_periodicity_verified_all_128_inputs": true,
+      "q2_queries_log2_128bit": 7.0,
+      "verified": true
+    },
+    "verified": true,
+    "elapsed_seconds": 0.0
+  },
+  "duval2018mds": {
+    "paper_slug": "duval2018mds",
+    "skill_name": "paper-duval2018mds",
+    "category": "2.4-K",
+    "ciphers": [
+      "saturnin",
+      "led",
+      "joltik"
+    ],
+    "scope_boundary": "Verifies exact GF(2^4) MDS property (all 69 submatrices invertible, BN=5) for LED, Joltik, and Saturnin plus 4-round Wide-Trail bound=25.",
+    "metrics": {
+      "led_mds_bn": 5,
+      "joltik_hadamard_mds": true,
+      "saturnin_mds": true,
+      "led_4r_wide_trail_min_active": 25,
+      "verified": true
+    },
+    "verified": true,
+    "elapsed_seconds": 0.035
   }
 }

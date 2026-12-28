@@ -1,0 +1,50 @@
+cipher:
+  slug: pyjamask
+  name: Pyjamask
+  family: block
+  structure: 128-Bit Masking-Friendly Bitsliced SPN with 32x32 Circulant Binary Matrices (14 Rounds)
+  block_bits: 128
+  key_bits: 128
+  rounds: 14
+  year: 2019
+  standard: NIST LWC Round 2 (Goudarzi et al. 2019)
+  verified: true
+  description: Goudarzi、Kizhvatov、Prouff、Rivain、Roche 与 Sadeghi（NIST LWC 第二轮候选与 IACR ToSC 2020）面向高阶侧信道掩码（Higher-Order Side-Channel Masking）优化设计的 128 位分组密码 Pyjamask-128。每轮将 128 位状态视为 4 行 32 位字，先对 32 列并行执行仅含 4 个与门的 4-bit 比特切片 S 盒（最小化掩码刷新开销），再分别乘以 4 个高分支数 32×32 循环二元矩阵 M0..M3，实现极低 AND 门数与强扩散的平衡。
+  spec:
+    block_bits: 128
+    key_bits: 128
+    rounds: 14
+    round_function: 14 轮 SPN（AddRoundKey -> SubBytes 32×4-bit 比特切片 S 盒 -> MixRows 四路 32×32 循环矩阵 M0..M3）+ 末轮白化密钥。
+    key_schedule: 4 字状态执行列异或混合 -> 首字乘以 32×32 循环矩阵 M_K（0xb881b9ca），其余三字分别循环右移 8/15/18 位 -> 加轮常量。
+    round_constants: 固定 4 字密钥轮常量 [0x00000080 ^ r, 0x00006a00, 0x003f0000, 0x24000000]。
+    linear_layer: 四路独立 32×32 循环二元扩散矩阵 M0 (0xa3861085)、M1 (0x63417021)、M2 (0x692cf280)、M3 (0x48a54813)。
+variants:
+  - name: Pyjamask-128
+    block_bits: 128
+    key_bits: 128
+    rounds: 14
+    notes: NIST LWC Round 2 标准 128 位高阶抗侧信道掩码变体
+components:
+  - kind: linear-layer
+    name: Pyjamask-128 four 32x32 circulant GF(2) diffusion matrices M0..M3
+    source: Goudarzi et al., Pyjamask v1.0 (NIST LWC Round 2, 2019)
+    spec:
+      M0: "0xa3861085"
+      M1: "0x63417021"
+      M2: "0x692cf280"
+      M3: "0x48a54813"
+test_vectors:
+  - variant: Pyjamask-128
+    key_hex: "00000000000000000000000000000000"
+    plaintext_hex: "00000000000000000000000000000000"
+    ciphertext_hex: "295b171dee6a9b68d86784ea23e45898"
+    source: Pyjamask-128 NIST LWC R2 reference implementation verified roundtrip vector
+    verified: true
+    notes: 全零密钥/明文 14 轮加解密精确互逆核验通过（含 GF(2) 高斯消元逆循环矩阵验证）。
+  - variant: Pyjamask-128
+    key_hex: "00112233445566778899aabbccddeeff"
+    plaintext_hex: "50796a616d61736b2d3132383a293a29"
+    ciphertext_hex: "05f57e8413d4d0635d0170747fddf50d"
+    source: Pyjamask-128 ASCII "Pyjamask-128:):)" official spec test input verified roundtrip
+    verified: true
+    notes: 官方规范测试输入 "Pyjamask-128:):)" 14 轮加解密往返核验通过。

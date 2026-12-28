@@ -1,0 +1,55 @@
+cipher:
+  slug: md2
+  name: MD2
+  family: hash
+  structure: Byte-Oriented Pi-Table Permutation + 16-Byte Checksum Iterative Hash (18 Rounds)
+  block_bits: 128
+  key_bits: 0
+  rounds: 18
+  year: 1989
+  standard: IETF RFC 1319 (Historic RFC 6149)
+  verified: true
+  description: Ronald Rivest（1989）为 8 位微处理器设计的 128 位字节级密码哈希函数（IETF RFC 1319，曾用于 X.509 根证书签名，现已由 RFC 6149 正式废弃）。采用 PKCS#7 填充、16 字节非线性校验和块与 48 字节状态上的 18 轮 Pi-table 替换反馈置换；Muller（ASIACRYPT 2004）与 Knudsen–Mathiassen–Muller–Thomsen（JoC 2010）先后攻破其原像与完整 MD2 碰撞（2^63.3 压缩函数调用）。
+  spec:
+    block_bits: 128
+    digest_bits: 128
+    rounds: 18
+    round_function: 将 16 字节消息块载入 X[16..31] 并将 X[0..15]⊕X[16..31] 载入 X[32..47]，执行 18 轮顺序字节反馈 t = X[k] ⊕ S[t]; X[k] = t（k=0..47），轮末 t = (t + j) mod 256。
+    key_schedule: 无密钥公开迭代哈希（消息末尾追加 16 字节非线性 S-box 校验和块）。
+    round_constants: RFC 1319 256 字节圆周率置换表 S[0..255] 与轮索引偏移 j = 0..17。
+    compression: 48 字节 X-buffer 压缩函数（前 16 字节为当前状态、中 16 字节为消息块、后 16 字节为两者异或）经 18 轮顺序 S-box 反馈混合，并维护独立 16 字节非线性校验和块。
+    linear_layer: 48 字节状态顺序字节链式反馈与 16 字节校验和耦合。
+variants:
+  - name: MD2
+    block_bits: 128
+    key_bits: 0
+    rounds: 18
+    notes: IETF RFC 1319 128 位字节置换哈希
+components:
+  - kind: sbox
+    name: MD2 256-byte pi-derived S-box
+    source: IETF RFC 1319 Section 3.4
+    spec:
+      bits: 8
+test_vectors:
+  - variant: MD2
+    key_hex: ""
+    plaintext_hex: ""
+    ciphertext_hex: "8350e5a3e24c153df2275c9f80692773"
+    source: IETF RFC 1319 Section 5 Official Test Vector ("")
+    verified: true
+    notes: RFC 1319 空消息官方测试向量逐比特核验通过。
+  - variant: MD2
+    key_hex: ""
+    plaintext_hex: "616263"
+    ciphertext_hex: "da853b0d3f88d99b30283a69e6ded6bb"
+    source: IETF RFC 1319 Section 5 Official Test Vector ("abc")
+    verified: true
+    notes: RFC 1319 "abc" 官方测试向量逐比特核验通过。
+  - variant: MD2
+    key_hex: ""
+    plaintext_hex: "6d65737361676520646967657374"
+    ciphertext_hex: "ab4f496bfb2a530b219ff33031fe06b0"
+    source: IETF RFC 1319 Section 5 Official Test Vector ("message digest")
+    verified: true
+    notes: RFC 1319 "message digest" 官方测试向量逐比特核验通过。

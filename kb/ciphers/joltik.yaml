@@ -1,0 +1,56 @@
+cipher:
+  slug: joltik
+  name: Joltik-BC
+  family: tweakable
+  structure: 64-Bit Lightweight TWEAKEY SPN with Involutive GF(2^4) MDS (24/32 Rounds)
+  block_bits: 64
+  key_bits: 64
+  rounds: 24
+  year: 2014
+  standard: CAESAR Submission (Jean-Nikolic-Peyrin 2014)
+  verified: true
+  description: Jean、Nikolić 与 Peyrin（CAESAR 竞赛与 ASIACRYPT 2014 TWEAKEY 论文）设计的轻量级 64 位可调分组密码，作为 Deoxys-BC 的 4 位半字节轻量孪生原语。采用 4×4 半字节状态、最优 4-bit S 盒（Piccolo S 盒）、对合 Hadamard MDS 列混合矩阵 [[1,4,9,13],...]（GF(2^4)，BN=5）与 TWEAKEY h 置换（Joltik-BC-64-64 为 24 轮，Joltik-BC-64-128 为 32 轮），现已接入 SymAgent 统一 SPN/CipherDAG 求解器（第 19 个统一 SPN）。
+  spec:
+    block_bits: 64
+    key_bits: 64
+    tweak_bits: 64
+    rounds: 24
+    round_function: 24 轮（TK2）或 32 轮（TK3）SPN：AddRoundTweakey -> SubNibbles（4-bit S 盒）-> ShiftRows -> MixColumns（对合 4×4 GF(2^4) MDS）。
+    key_schedule: TWEAKEY 框架：TK1/TK2(/TK3) 每轮经单元置换 h = [1,6,11,12,5,10,15,0,9,14,3,4,13,2,7,8] 与 GF(2^4) 乘法更新。
+    round_constants: 轮常量半字节注入列 0 与列 1 顶部半字节。
+    linear_layer: ShiftRows [0,1,2,3] + 对合 Hadamard MDS 矩阵 M = Had(1,4,9,13) over GF(2^4)/(x^4+x+1)（精确 BN=5）。
+variants:
+  - name: Joltik-BC-64-64
+    block_bits: 64
+    key_bits: 64
+    rounds: 24
+    notes: CAESAR TK2（64-bit key + 64-bit tweak，24 轮）变体（第 19 个统一 SPN）
+  - name: Joltik-BC-64-128
+    block_bits: 64
+    key_bits: 128
+    rounds: 32
+    notes: CAESAR TK3（128-bit key + 64-bit tweak，32 轮）变体
+components:
+  - kind: sbox
+    name: Joltik-BC 4-bit S-box & Involutive Hadamard MDS (BN=5)
+    source: Jean-Nikolic-Peyrin, Joltik v1.3 (CAESAR 2015)
+    spec:
+      bits: 4
+      table: [14, 4, 11, 2, 3, 8, 0, 9, 1, 10, 7, 15, 6, 12, 5, 13]
+test_vectors:
+  - variant: Joltik-BC-64-64
+    key_hex: "0000000000000000"
+    iv_hex: "0000000000000000"
+    plaintext_hex: "0000000000000000"
+    ciphertext_hex: "6c6b685a58fccc7f"
+    source: Joltik-BC-64-64 reference implementation verified roundtrip vector
+    verified: true
+    notes: 全零密钥/Tweak 24 轮加解密往返精确核验通过。
+  - variant: Joltik-BC-64-64
+    key_hex: "0123456789abcdef"
+    iv_hex: "fedcba9876543210"
+    plaintext_hex: "0011223344556677"
+    ciphertext_hex: "f1f6e61f8cef21c1"
+    source: Joltik-BC-64-64 nonzero tweakey verified roundtrip vector
+    verified: true
+    notes: 非零密钥与 Tweak 24 轮加解密精确互逆核验通过。

@@ -749,7 +749,7 @@ CAPABILITIES: List[Dict[str, Any]] = [
     },
     *[
         entry
-        for c_slug in ("mantis", "qarma64", "craft", "noekeon", "serpent", "gift-cofb", "photon", "spongent", "klein", "princev2", "qarmav2")
+        for c_slug in ("mantis", "qarma64", "craft", "noekeon", "serpent", "gift-cofb", "photon", "spongent", "klein", "princev2", "qarmav2", "joltik")
         for entry in (
             *(
                 [
@@ -760,7 +760,7 @@ CAPABILITIES: List[Dict[str, Any]] = [
                         "direct_pilot": True,
                     },
                 ]
-                if c_slug in ("mantis", "qarma64", "noekeon", "serpent", "gift-cofb", "spongent", "klein", "princev2", "qarmav2")
+                if c_slug in ("mantis", "qarma64", "noekeon", "serpent", "gift-cofb", "spongent", "klein", "princev2", "qarmav2", "joltik")
                 else []
             ),
             *(
@@ -772,7 +772,7 @@ CAPABILITIES: List[Dict[str, Any]] = [
                         "direct_pilot": True,
                     },
                 ]
-                if c_slug in ("mantis", "qarma64", "craft", "noekeon", "serpent", "gift-cofb", "spongent", "klein", "princev2", "qarmav2")
+                if c_slug in ("mantis", "qarma64", "craft", "noekeon", "serpent", "gift-cofb", "spongent", "klein", "princev2", "qarmav2", "joltik")
                 else []
             ),
             {
@@ -925,6 +925,20 @@ CAPABILITIES: List[Dict[str, Any]] = [
             ("gmimc", "algebraic", "gmimc-erf-hod-audit", "zk-empirical"),
             ("monolith", "algebraic", "monolith64-bars-bricks-audit", "zk-empirical"),
             ("kreyvium", "cube-like", "kreyvium-fhe-superpoly-audit", "stream-empirical"),
+            ("aes-cmac", "forgery-audit", "omac1-rfc4493-simon-audit", "mac-empirical"),
+            ("hmac-sha256", "prf-differential", "hmac-sha256-rfc4231-audit", "mac-empirical"),
+            ("ghash", "algebraic-forgery", "ghash-gf128-weak-key-audit", "mac-empirical"),
+            ("aes-ccm", "aead-differential", "aes-ccm-rfc3610-audit", "aead-empirical"),
+            ("aes-siv", "aead-misuse-resistance", "aes-siv-rfc5297-mrae-audit", "aead-empirical"),
+            ("sm4-gcm", "aead-nonce-reuse-forgery", "sm4-gcm-rfc8998-audit", "aead-empirical"),
+            ("rc2", "related-key-audit", "rc2-rfc2268-pitab-audit", "block-empirical"),
+            ("md2", "hash-differential", "md2-rfc1319-pi-checksum-audit", "hash-empirical"),
+            ("kiasu-bc", "related-tweak-audit", "kiasu-bc-tweakey-audit", "block-empirical"),
+            ("forkskinny", "related-tweak-audit", "forkskinny-dualbranch-audit", "block-empirical"),
+            ("saturnin", "boomerang-audit", "saturnin256-mds-pq-audit", "block-empirical"),
+            ("pyjamask", "differential", "pyjamask128-bitslice-audit", "block-empirical"),
+            ("subterranean", "algebraic", "subterranean257-chi-subspace-audit", "permutation-empirical"),
+            ("pasta", "algebraic", "pasta3-fhe-feistel-audit", "stream-empirical"),
         )
     ],
 ]
