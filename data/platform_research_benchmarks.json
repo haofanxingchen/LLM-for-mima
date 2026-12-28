@@ -1,14 +1,14 @@
 {
-  "generated_at": "2026-12-28T16:47:41Z",
+  "generated_at": "2026-12-28T17:35:07Z",
   "seed": 2026,
-  "total_elapsed_seconds": 258.21,
+  "total_elapsed_seconds": 187.925,
   "experiment_1_spn_hull": {
-    "title": "19-SPN 差分壳与线性壳多轨迹聚类增益基准",
-    "diff_spn_count": 19,
-    "diff_clustered_count": 6,
+    "title": "20-SPN 差分壳与线性壳多轨迹聚类增益基准",
+    "diff_spn_count": 20,
+    "diff_clustered_count": 7,
     "max_diff_gap_log2": 2.584963,
-    "linear_spn_count": 10,
-    "linear_clustered_count": 3,
+    "linear_spn_count": 11,
+    "linear_clustered_count": 4,
     "max_linear_gap_log2": 2.0,
     "all_verified": true,
     "diff_rows": [
@@ -25,37 +25,37 @@
         "log2_lower_bound": -8.0,
         "gap_log2": 0.0,
         "verified": true,
-        "solve_seconds": 4.2998
+        "solve_seconds": 2.1921
       },
       {
         "cipher": "gift",
         "spec_name": "GIFT-64",
         "block_bits": 64,
         "rounds": 3,
-        "input_diff": "000a000000000000",
-        "output_diff": "0008000000020001",
+        "input_diff": "0000000a00000000",
+        "output_diff": "0000000000200010",
         "best_active": 3,
         "trail_count": 1,
         "best_log2": -7.0,
         "log2_lower_bound": -7.0,
         "gap_log2": 0.0,
         "verified": true,
-        "solve_seconds": 5.6405
+        "solve_seconds": 2.7104
       },
       {
         "cipher": "rectangle",
         "spec_name": "RECTANGLE",
         "block_bits": 64,
         "rounds": 3,
-        "input_diff": "0000000040004000",
-        "output_diff": "0000100000800000",
+        "input_diff": "0080000000800000",
+        "output_diff": "0000002000010000",
         "best_active": 3,
         "trail_count": 1,
         "best_log2": -7.0,
         "log2_lower_bound": -7.0,
         "gap_log2": 0.0,
         "verified": true,
-        "solve_seconds": 3.9588
+        "solve_seconds": 1.9594
       },
       {
         "cipher": "skinny",
@@ -70,29 +70,29 @@
         "log2_lower_bound": -10.0,
         "gap_log2": 0.0,
         "verified": true,
-        "solve_seconds": 3.332
+        "solve_seconds": 1.7794
       },
       {
         "cipher": "led",
         "spec_name": "LED",
         "block_bits": 64,
         "rounds": 3,
-        "input_diff": "00f0000f30000800",
-        "output_diff": "6327aece8ff1e14a",
+        "input_diff": "0b0000d000081000",
+        "output_diff": "fbda45425fe4dc36",
         "best_active": 9,
         "trail_count": 1,
         "best_log2": -18.0,
         "log2_lower_bound": -18.0,
         "gap_log2": 0.0,
         "verified": true,
-        "solve_seconds": 15.2117
+        "solve_seconds": 8.5601
       },
       {
         "cipher": "midori",
         "spec_name": "MIDORI-64",
         "block_bits": 64,
         "rounds": 3,
-        "input_diff": "000c00000900c000",
+        "input_diff": "000c00000c004000",
         "output_diff": "2202202200000222",
         "best_active": 7,
         "trail_count": 12,
@@ -100,7 +100,7 @@
         "log2_lower_bound": -11.830075,
         "gap_log2": 2.169925,
         "verified": true,
-        "solve_seconds": 8.0421
+        "solve_seconds": 4.2636
       },
       {
         "cipher": "prince",
@@ -115,7 +115,7 @@
         "log2_lower_bound": -14.0,
         "gap_log2": 0.0,
         "verified": true,
-        "solve_seconds": 5.9043
+        "solve_seconds": 3.22
       },
       {
         "cipher": "mantis",
@@ -130,22 +130,22 @@
         "log2_lower_bound": -11.830075,
         "gap_log2": 2.169925,
         "verified": true,
-        "solve_seconds": 6.311
+        "solve_seconds": 4.2522
       },
       {
         "cipher": "qarma64",
         "spec_name": "QARMA-64",
         "block_bits": 64,
         "rounds": 3,
-        "input_diff": "000c00000e00c000",
-        "output_diff": "005e0aa0050e0aad",
+        "input_diff": "0050000570000000",
+        "output_diff": "0c0f066f00cf0660",
         "best_active": 7,
-        "trail_count": 3,
+        "trail_count": 2,
         "best_log2": -14.0,
-        "log2_lower_bound": -13.830075,
-        "gap_log2": 0.169925,
+        "log2_lower_bound": -13.988773,
+        "gap_log2": 0.011227,
         "verified": true,
-        "solve_seconds": 3.8698
+        "solve_seconds": 2.605
       },
       {
         "cipher": "craft",
@@ -160,7 +160,7 @@
         "log2_lower_bound": -5.415037,
         "gap_log2": 2.584963,
         "verified": true,
-        "solve_seconds": 4.7598
+        "solve_seconds": 4.3603
       },
       {
         "cipher": "noekeon",
@@ -175,7 +175,7 @@
         "log2_lower_bound": -8.0,
         "gap_log2": 0.0,
         "verified": true,
-        "solve_seconds": 6.2934
+        "solve_seconds": 6.6835
       },
       {
         "cipher": "serpent",
@@ -190,37 +190,37 @@
         "log2_lower_bound": -6.0,
         "gap_log2": 0.0,
         "verified": true,
-        "solve_seconds": 3.2833
+        "solve_seconds": 3.7476
       },
       {
         "cipher": "gift-cofb",
         "spec_name": "GIFTb-128 (GIFT-COFB)",
         "block_bits": 128,
         "rounds": 2,
-        "input_diff": "00000200000002000000020000000000",
-        "output_diff": "00000000000000040400000000040000",
+        "input_diff": "00002000000020000000000000000000",
+        "output_diff": "00000000040000000004000000000400",
         "best_active": 2,
         "trail_count": 1,
         "best_log2": -3.415037,
         "log2_lower_bound": -3.415037,
         "gap_log2": 0.0,
         "verified": true,
-        "solve_seconds": 3.6501
+        "solve_seconds": 3.6359
       },
       {
         "cipher": "photon",
         "spec_name": "PHOTON-144",
         "block_bits": 144,
         "rounds": 2,
-        "input_diff": "00000f00000005000000f000000d00000000",
-        "output_diff": "0e3e000df5000e960004110001bc000a1f00",
+        "input_diff": "00000d000000010000000000000000000000",
+        "output_diff": "2e7e80cd8570de662014c17081dc908acf80",
         "best_active": 7,
         "trail_count": 1,
         "best_log2": -14.0,
         "log2_lower_bound": -14.0,
         "gap_log2": 0.0,
         "verified": true,
-        "solve_seconds": 14.0978
+        "solve_seconds": 14.1244
       },
       {
         "cipher": "spongent",
@@ -235,7 +235,7 @@
         "log2_lower_bound": -4.0,
         "gap_log2": 0.0,
         "verified": true,
-        "solve_seconds": 2.3832
+        "solve_seconds": 2.4244
       },
       {
         "cipher": "klein",
@@ -250,7 +250,7 @@
         "log2_lower_bound": -17.0,
         "gap_log2": 0.0,
         "verified": true,
-        "solve_seconds": 6.4696
+        "solve_seconds": 6.9073
       },
       {
         "cipher": "princev2",
@@ -265,7 +265,7 @@
         "log2_lower_bound": -14.0,
         "gap_log2": 0.0,
         "verified": true,
-        "solve_seconds": 4.8848
+        "solve_seconds": 5.2113
       },
       {
         "cipher": "qarmav2",
@@ -280,22 +280,37 @@
         "log2_lower_bound": -13.901968,
         "gap_log2": 0.098032,
         "verified": true,
-        "solve_seconds": 3.6235
+        "solve_seconds": 4.1492
       },
       {
         "cipher": "joltik",
         "spec_name": "Joltik-BC-64",
         "block_bits": 64,
         "rounds": 3,
-        "input_diff": "0d000010000b1000",
-        "output_diff": "df92ab6c2819cb75",
+        "input_diff": "0500002000092000",
+        "output_diff": "432148c32143eab5",
         "best_active": 9,
         "trail_count": 2,
         "best_log2": -18.0,
         "log2_lower_bound": -17.678072,
         "gap_log2": 0.321928,
         "verified": true,
-        "solve_seconds": 8.4399
+        "solve_seconds": 7.8004
+      },
+      {
+        "cipher": "pride",
+        "spec_name": "PRIDE-64",
+        "block_bits": 64,
+        "rounds": 3,
+        "input_diff": "0000000004000000",
+        "output_diff": "0e0000000c000000",
+        "best_active": 3,
+        "trail_count": 5,
+        "best_log2": -8.0,
+        "log2_lower_bound": -7.607683,
+        "gap_log2": 0.392317,
+        "verified": true,
+        "solve_seconds": 2.8381
       }
     ],
     "linear_rows": [
@@ -309,7 +324,7 @@
         "log2_sum_squares": -8.0,
         "gap_sq_vs_best": 0.0,
         "verified": true,
-        "solve_seconds": 4.9221
+        "solve_seconds": 3.8854
       },
       {
         "cipher": "gift",
@@ -321,7 +336,7 @@
         "log2_sum_squares": -6.0,
         "gap_sq_vs_best": 0.0,
         "verified": true,
-        "solve_seconds": 4.4191
+        "solve_seconds": 3.2474
       },
       {
         "cipher": "rectangle",
@@ -333,7 +348,7 @@
         "log2_sum_squares": -8.0,
         "gap_sq_vs_best": 0.0,
         "verified": true,
-        "solve_seconds": 4.6583
+        "solve_seconds": 3.2282
       },
       {
         "cipher": "skinny",
@@ -345,7 +360,7 @@
         "log2_sum_squares": -8.633678,
         "gap_sq_vs_best": 1.366322,
         "verified": true,
-        "solve_seconds": 9.2408
+        "solve_seconds": 6.1217
       },
       {
         "cipher": "midori",
@@ -357,55 +372,55 @@
         "log2_sum_squares": -7.830075,
         "gap_sq_vs_best": 0.169925,
         "verified": true,
-        "solve_seconds": 4.0619
+        "solve_seconds": 2.2978
       },
       {
         "cipher": "prince",
         "rounds": 3,
-        "input_mask": "0663000000000000",
-        "output_mask": "3053037776605506",
+        "input_mask": "0000000000000a1a",
+        "output_mask": "2302200002212230",
         "trail_count": 1,
         "best_correlation_log2": -7.0,
         "log2_sum_squares": -14.0,
         "gap_sq_vs_best": 0.0,
         "verified": true,
-        "solve_seconds": 10.3086
+        "solve_seconds": 5.1709
       },
       {
         "cipher": "princev2",
         "rounds": 3,
-        "input_mask": "0663000000000000",
-        "output_mask": "3053037776605506",
+        "input_mask": "0000000000000a1a",
+        "output_mask": "2302200002212230",
         "trail_count": 1,
         "best_correlation_log2": -7.0,
         "log2_sum_squares": -14.0,
         "gap_sq_vs_best": 0.0,
         "verified": true,
-        "solve_seconds": 9.137
+        "solve_seconds": 4.3048
       },
       {
         "cipher": "klein",
         "rounds": 2,
-        "input_mask": "0090000000008080",
+        "input_mask": "0090000000004040",
         "output_mask": "522ebad600000000",
         "trail_count": 1,
         "best_correlation_log2": -5.0,
         "log2_sum_squares": -10.0,
         "gap_sq_vs_best": 0.0,
         "verified": true,
-        "solve_seconds": 4.61
+        "solve_seconds": 2.4897
       },
       {
         "cipher": "led",
         "rounds": 2,
-        "input_mask": "0020000700000e00",
-        "output_mask": "90103010d0b0c0e0",
-        "trail_count": 1,
+        "input_mask": "0000000060000200",
+        "output_mask": "30cea0cfc0ff108e",
+        "trail_count": 2,
         "best_correlation_log2": -5.0,
-        "log2_sum_squares": -10.0,
-        "gap_sq_vs_best": 0.0,
+        "log2_sum_squares": -9.994375,
+        "gap_sq_vs_best": 0.005625,
         "verified": true,
-        "solve_seconds": 6.2211
+        "solve_seconds": 3.5337
       },
       {
         "cipher": "craft",
@@ -417,10 +432,22 @@
         "log2_sum_squares": -2.0,
         "gap_sq_vs_best": 2.0,
         "verified": true,
-        "solve_seconds": 3.6014
+        "solve_seconds": 1.8941
+      },
+      {
+        "cipher": "pride",
+        "rounds": 2,
+        "input_mask": "0000000c00000000",
+        "output_mask": "0000000700000003",
+        "trail_count": 1,
+        "best_correlation_log2": -2.0,
+        "log2_sum_squares": -4.0,
+        "gap_sq_vs_best": 0.0,
+        "verified": true,
+        "solve_seconds": 1.6525
       }
     ],
-    "elapsed_seconds": 175.637
+    "elapsed_seconds": 131.252
   },
   "experiment_2_empirical_calibration": {
     "title": "新鲜密钥区分器实测校准与高轮阴性对照基准",
@@ -526,14 +553,14 @@
       {
         "cipher": "klein",
         "rounds": 2,
-        "input_diff": "e050000000000010",
-        "output_diff": "20206040a05050f0",
+        "input_diff": "0060000000006000",
+        "output_diff": "a0fb5ba03b00a03b",
         "single_trail_log2": -10.0,
         "hull_lb_log2": -10.0,
         "samples": 8192,
-        "hits": 4,
-        "empirical_prob_log2": -11.0,
-        "z_score": 2.0,
+        "hits": 6,
+        "empirical_prob_log2": -10.415,
+        "z_score": 2.45,
         "two_half_confirmed": true,
         "verified": true
       }
@@ -661,11 +688,11 @@
     ],
     "all_diff_confirmed": true,
     "all_neg_clean": true,
-    "elapsed_seconds": 46.784
+    "elapsed_seconds": 25.417
   },
   "experiment_3_rebound_18spn": {
-    "title": "全 19 个统一 SPN 2 轮 Rebound 入站求解与出站自由度基准",
-    "count": 19,
+    "title": "全 20 个统一 SPN 2 轮 Rebound 入站求解与出站自由度基准",
+    "count": 20,
     "all_concrete_pairs_verified": true,
     "rows": [
       {
@@ -680,7 +707,7 @@
         "dof_sufficient": true,
         "concrete_pair_verified": true,
         "verified": true,
-        "elapsed_seconds": 0.002
+        "elapsed_seconds": 0.0011
       },
       {
         "cipher": "gift",
@@ -694,7 +721,7 @@
         "dof_sufficient": true,
         "concrete_pair_verified": true,
         "verified": true,
-        "elapsed_seconds": 0.0016
+        "elapsed_seconds": 0.0011
       },
       {
         "cipher": "rectangle",
@@ -708,7 +735,7 @@
         "dof_sufficient": true,
         "concrete_pair_verified": true,
         "verified": true,
-        "elapsed_seconds": 0.0015
+        "elapsed_seconds": 0.0009
       },
       {
         "cipher": "skinny",
@@ -722,7 +749,7 @@
         "dof_sufficient": true,
         "concrete_pair_verified": true,
         "verified": true,
-        "elapsed_seconds": 0.0016
+        "elapsed_seconds": 0.001
       },
       {
         "cipher": "led",
@@ -736,7 +763,7 @@
         "dof_sufficient": true,
         "concrete_pair_verified": true,
         "verified": true,
-        "elapsed_seconds": 0.0015
+        "elapsed_seconds": 0.001
       },
       {
         "cipher": "midori",
@@ -750,7 +777,7 @@
         "dof_sufficient": true,
         "concrete_pair_verified": true,
         "verified": true,
-        "elapsed_seconds": 0.0015
+        "elapsed_seconds": 0.001
       },
       {
         "cipher": "prince",
@@ -764,7 +791,7 @@
         "dof_sufficient": true,
         "concrete_pair_verified": true,
         "verified": true,
-        "elapsed_seconds": 0.0015
+        "elapsed_seconds": 0.001
       },
       {
         "cipher": "mantis",
@@ -778,7 +805,7 @@
         "dof_sufficient": true,
         "concrete_pair_verified": true,
         "verified": true,
-        "elapsed_seconds": 0.0014
+        "elapsed_seconds": 0.001
       },
       {
         "cipher": "qarma64",
@@ -792,7 +819,7 @@
         "dof_sufficient": true,
         "concrete_pair_verified": true,
         "verified": true,
-        "elapsed_seconds": 0.0015
+        "elapsed_seconds": 0.001
       },
       {
         "cipher": "craft",
@@ -806,7 +833,7 @@
         "dof_sufficient": true,
         "concrete_pair_verified": true,
         "verified": true,
-        "elapsed_seconds": 0.0014
+        "elapsed_seconds": 0.001
       },
       {
         "cipher": "noekeon",
@@ -820,7 +847,7 @@
         "dof_sufficient": true,
         "concrete_pair_verified": true,
         "verified": true,
-        "elapsed_seconds": 0.0044
+        "elapsed_seconds": 0.003
       },
       {
         "cipher": "serpent",
@@ -834,7 +861,7 @@
         "dof_sufficient": true,
         "concrete_pair_verified": true,
         "verified": true,
-        "elapsed_seconds": 0.0054
+        "elapsed_seconds": 0.0038
       },
       {
         "cipher": "gift-cofb",
@@ -848,7 +875,7 @@
         "dof_sufficient": true,
         "concrete_pair_verified": true,
         "verified": true,
-        "elapsed_seconds": 0.0037
+        "elapsed_seconds": 0.0026
       },
       {
         "cipher": "photon",
@@ -862,7 +889,7 @@
         "dof_sufficient": true,
         "concrete_pair_verified": true,
         "verified": true,
-        "elapsed_seconds": 0.0056
+        "elapsed_seconds": 0.0038
       },
       {
         "cipher": "spongent",
@@ -876,7 +903,7 @@
         "dof_sufficient": true,
         "concrete_pair_verified": true,
         "verified": true,
-        "elapsed_seconds": 0.0023
+        "elapsed_seconds": 0.0016
       },
       {
         "cipher": "klein",
@@ -890,7 +917,7 @@
         "dof_sufficient": true,
         "concrete_pair_verified": true,
         "verified": true,
-        "elapsed_seconds": 0.0017
+        "elapsed_seconds": 0.0011
       },
       {
         "cipher": "princev2",
@@ -904,7 +931,7 @@
         "dof_sufficient": true,
         "concrete_pair_verified": true,
         "verified": true,
-        "elapsed_seconds": 0.0015
+        "elapsed_seconds": 0.001
       },
       {
         "cipher": "qarmav2",
@@ -918,7 +945,7 @@
         "dof_sufficient": true,
         "concrete_pair_verified": true,
         "verified": true,
-        "elapsed_seconds": 0.0015
+        "elapsed_seconds": 0.001
       },
       {
         "cipher": "joltik",
@@ -932,18 +959,32 @@
         "dof_sufficient": true,
         "concrete_pair_verified": true,
         "verified": true,
-        "elapsed_seconds": 0.0017
+        "elapsed_seconds": 0.0012
+      },
+      {
+        "cipher": "pride",
+        "block_bits": 64,
+        "total_rounds": 6,
+        "inbound_rounds": 2,
+        "inbound_dof_log2": 48.0,
+        "outbound_prob_log2": -24.0,
+        "estimated_time_log2": 24.0,
+        "estimated_memory_log2": 16.0,
+        "dof_sufficient": true,
+        "concrete_pair_verified": true,
+        "verified": true,
+        "elapsed_seconds": 0.001
       }
     ],
-    "elapsed_seconds": 0.043
+    "elapsed_seconds": 0.03
   },
   "experiment_4_sbox8_matrix": {
-    "title": "21 个真实 8-bit S 盒全量密码学指标（DDT/FWHT/Möbius ANF）矩阵",
-    "count": 21,
+    "title": "24 个真实 8-bit S 盒全量密码学指标（DDT/FWHT/Möbius ANF）矩阵",
+    "count": 24,
     "verified": true,
     "optimal_du4_nl112_count": 8,
-    "involution_count": 1,
-    "zero_fixed_point_count": 18,
+    "involution_count": 2,
+    "zero_fixed_point_count": 19,
     "items": [
       {
         "name": "AES / Grøstl / SNOW-3G S1 (Rijndael)",
@@ -1693,123 +1734,342 @@
         ],
         "verified": true,
         "slug": "md2_pi"
+      },
+      {
+        "name": "Anubis Involutive P/Q 8-bit S-box (NESSIE)",
+        "bits": 8,
+        "size": 256,
+        "differential_uniformity": 8,
+        "max_diff_prob_log2": -5.0,
+        "ddt_nonzero_entries": 25537,
+        "linearity": 64,
+        "nonlinearity": 96,
+        "max_linear_corr_log2": -2.0,
+        "differential_branch_number": 2,
+        "linear_branch_number": 2,
+        "algebraic_degree": 7,
+        "min_coordinate_degree": 7,
+        "fixed_points_count": 0,
+        "opposite_fixed_points_count": 0,
+        "is_involution": true,
+        "cycle_count": 128,
+        "cycle_lengths": [
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2
+        ],
+        "verified": true,
+        "slug": "anubis"
+      },
+      {
+        "name": "SAFER K-64 45^x mod 257 8-bit S-box (FSE 1993)",
+        "bits": 8,
+        "size": 256,
+        "differential_uniformity": 128,
+        "max_diff_prob_log2": -1.0,
+        "ddt_nonzero_entries": 22453,
+        "linearity": 92,
+        "nonlinearity": 82,
+        "max_linear_corr_log2": -1.476438,
+        "differential_branch_number": 2,
+        "linear_branch_number": 2,
+        "algebraic_degree": 7,
+        "min_coordinate_degree": 6,
+        "fixed_points_count": 3,
+        "opposite_fixed_points_count": 4,
+        "is_involution": false,
+        "cycle_count": 7,
+        "cycle_lengths": [
+          168,
+          42,
+          41,
+          2,
+          1,
+          1,
+          1
+        ],
+        "verified": true,
+        "slug": "safer_exp"
+      },
+      {
+        "name": "Tip5 (x+1)^3-1 mod 257 8-bit S-box (ePrint 2023/107)",
+        "bits": 8,
+        "size": 256,
+        "differential_uniformity": 256,
+        "max_diff_prob_log2": 0.0,
+        "ddt_nonzero_entries": 14745,
+        "linearity": 96,
+        "nonlinearity": 80,
+        "max_linear_corr_log2": -1.415037,
+        "differential_branch_number": 2,
+        "linear_branch_number": 2,
+        "algebraic_degree": 7,
+        "min_coordinate_degree": 7,
+        "fixed_points_count": 2,
+        "opposite_fixed_points_count": 2,
+        "is_involution": false,
+        "cycle_count": 15,
+        "cycle_lengths": [
+          64,
+          64,
+          32,
+          32,
+          16,
+          16,
+          8,
+          8,
+          4,
+          4,
+          2,
+          2,
+          2,
+          1,
+          1
+        ],
+        "verified": true,
+        "slug": "tip5"
       }
     ],
-    "elapsed_seconds": 1.625
+    "elapsed_seconds": 1.263
   },
   "experiment_5_dag_formal_and_mitm": {
     "title": "CipherDAG 形式化 UNSAT 证明、4 格式跨求解器导出与 MitM/Biclique 基准",
-    "total_dag_presets": 27,
+    "total_dag_presets": 28,
     "formal_proofs": [
       {
         "preset": "present",
         "rounds": 1,
         "imp_status": "impossible",
         "imp_proven": true,
-        "imp_seconds": 0.1705,
+        "imp_seconds": 0.1064,
         "zc_status": "zero_correlation",
         "zc_proven": true,
-        "zc_seconds": 0.2329
+        "zc_seconds": 0.1421
       },
       {
         "preset": "gift",
         "rounds": 1,
         "imp_status": "impossible",
         "imp_proven": true,
-        "imp_seconds": 0.1651,
+        "imp_seconds": 0.1002,
         "zc_status": "zero_correlation",
         "zc_proven": true,
-        "zc_seconds": 0.2243
+        "zc_seconds": 0.1362
       },
       {
         "preset": "skinny",
         "rounds": 1,
         "imp_status": "impossible",
         "imp_proven": true,
-        "imp_seconds": 0.1736,
+        "imp_seconds": 0.0985,
         "zc_status": "zero_correlation",
         "zc_proven": true,
-        "zc_seconds": 0.2334
+        "zc_seconds": 0.155
       },
       {
         "preset": "princev2",
         "rounds": 1,
         "imp_status": "impossible",
         "imp_proven": true,
-        "imp_seconds": 0.1982,
+        "imp_seconds": 0.1086,
         "zc_status": "zero_correlation",
         "zc_proven": true,
-        "zc_seconds": 0.2518
+        "zc_seconds": 0.157
       },
       {
         "preset": "klein",
         "rounds": 1,
         "imp_status": "impossible",
         "imp_proven": true,
-        "imp_seconds": 0.178,
+        "imp_seconds": 0.1142,
         "zc_status": "zero_correlation",
         "zc_proven": true,
-        "zc_seconds": 0.2475
+        "zc_seconds": 0.1548
       },
       {
         "preset": "speck32",
         "rounds": 1,
         "imp_status": "impossible",
         "imp_proven": true,
-        "imp_seconds": 0.0057,
+        "imp_seconds": 0.003,
         "zc_status": "zero_correlation",
         "zc_proven": true,
-        "zc_seconds": 0.0077
+        "zc_seconds": 0.0051
       },
       {
         "preset": "simon32",
         "rounds": 1,
         "imp_status": "impossible",
         "imp_proven": true,
-        "imp_seconds": 0.0039,
+        "imp_seconds": 0.0022,
         "zc_status": "zero_correlation",
         "zc_proven": true,
-        "zc_seconds": 0.0168
+        "zc_seconds": 0.0107
       },
       {
         "preset": "simeck32",
         "rounds": 1,
         "imp_status": "impossible",
         "imp_proven": true,
-        "imp_seconds": 0.0036,
+        "imp_seconds": 0.0019,
         "zc_status": "zero_correlation",
         "zc_proven": true,
-        "zc_seconds": 0.0058
+        "zc_seconds": 0.0033
       },
       {
         "preset": "tea",
         "rounds": 1,
         "imp_status": "impossible",
         "imp_proven": true,
-        "imp_seconds": 0.0097,
+        "imp_seconds": 0.0053,
         "zc_status": "zero_correlation",
         "zc_proven": true,
-        "zc_seconds": 0.0146
+        "zc_seconds": 0.0095
       },
       {
         "preset": "lblock-feistel",
         "rounds": 1,
         "imp_status": "impossible",
         "imp_proven": true,
-        "imp_seconds": 0.0396,
+        "imp_seconds": 0.0252,
         "zc_status": "zero_correlation",
         "zc_proven": true,
-        "zc_seconds": 0.0626
+        "zc_seconds": 0.0368
       },
       {
         "preset": "twine-feistel",
         "rounds": 1,
         "imp_status": "impossible",
         "imp_proven": true,
-        "imp_seconds": 0.0499,
+        "imp_seconds": 0.0266,
         "zc_status": "zero_correlation",
         "zc_proven": true,
-        "zc_seconds": 0.0657
+        "zc_seconds": 0.0419
       }
     ],
     "exports": [
@@ -2082,15 +2342,15 @@
       }
     ],
     "all_mitm_verified": true,
-    "elapsed_seconds": 4.301
+    "elapsed_seconds": 2.707
   },
   "experiment_6_wave2_engines": {
     "title": "Wave-2 宽轨迹 MDS、条件立方、物理 DFA/CPA/SIFA 与后量子 MAXDEPTH 基准",
     "wide_trail": {
-      "count": 11,
+      "count": 12,
       "all_verified": true,
-      "mds_count": 7,
-      "involutive_count": 4,
+      "mds_count": 8,
+      "involutive_count": 5,
       "items": [
         {
           "slug": "aes",
@@ -2104,13 +2364,13 @@
           "is_involutive": false,
           "expected_bn": 5,
           "verified": true,
-          "elapsed_seconds": 0.0035,
+          "elapsed_seconds": 0.0024,
           "four_round_min_active": 25,
           "four_round_per_round": [
-            12,
-            3,
-            2,
-            8
+            6,
+            4,
+            6,
+            9
           ],
           "four_round_verified": true
         },
@@ -2126,7 +2386,7 @@
           "is_involutive": false,
           "expected_bn": 5,
           "verified": true,
-          "elapsed_seconds": 0.0015,
+          "elapsed_seconds": 0.0008,
           "four_round_min_active": 25,
           "four_round_per_round": [
             12,
@@ -2148,13 +2408,35 @@
           "is_involutive": false,
           "expected_bn": 5,
           "verified": true,
-          "elapsed_seconds": 0.0042,
+          "elapsed_seconds": 0.0027,
           "four_round_min_active": 25,
           "four_round_per_round": [
             12,
             8,
             2,
             3
+          ],
+          "four_round_verified": true
+        },
+        {
+          "slug": "anubis",
+          "name": "Anubis Theta (4×4 GF(2^8) Hadamard Involutive MDS)",
+          "size": 4,
+          "field": "GF(2^8) / 0x11d",
+          "differential_branch_number": 5,
+          "linear_branch_number": 5,
+          "theoretical_max_bn": 5,
+          "is_mds": true,
+          "is_involutive": true,
+          "expected_bn": 5,
+          "verified": true,
+          "elapsed_seconds": 0.0022,
+          "four_round_min_active": 25,
+          "four_round_per_round": [
+            12,
+            3,
+            2,
+            8
           ],
           "four_round_verified": true
         },
@@ -2170,13 +2452,13 @@
           "is_involutive": true,
           "expected_bn": 4,
           "verified": true,
-          "elapsed_seconds": 0.0001,
+          "elapsed_seconds": 0.0,
           "four_round_min_active": 16,
           "four_round_per_round": [
-            9,
             3,
             1,
-            3
+            3,
+            9
           ],
           "four_round_verified": true
         },
@@ -2192,13 +2474,13 @@
           "is_involutive": true,
           "expected_bn": 4,
           "verified": true,
-          "elapsed_seconds": 0.0001,
+          "elapsed_seconds": 0.0,
           "four_round_min_active": 16,
           "four_round_per_round": [
-            9,
             3,
             1,
-            3
+            3,
+            9
           ],
           "four_round_verified": true
         },
@@ -2236,7 +2518,7 @@
           "is_involutive": false,
           "expected_bn": 7,
           "verified": true,
-          "elapsed_seconds": 0.0359,
+          "elapsed_seconds": 0.0232,
           "four_round_min_active": 49,
           "four_round_per_round": [
             30,
@@ -2258,13 +2540,13 @@
           "is_involutive": false,
           "expected_bn": 9,
           "verified": true,
-          "elapsed_seconds": 2.4044,
+          "elapsed_seconds": 1.3704,
           "four_round_min_active": 81,
           "four_round_per_round": [
-            8,
-            1,
-            8,
-            64
+            56,
+            16,
+            2,
+            7
           ],
           "four_round_verified": true
         },
@@ -2280,13 +2562,13 @@
           "is_involutive": false,
           "expected_bn": 9,
           "verified": true,
-          "elapsed_seconds": 2.1473,
+          "elapsed_seconds": 1.3192,
           "four_round_min_active": 81,
           "four_round_per_round": [
-            8,
-            1,
-            8,
-            64
+            49,
+            14,
+            4,
+            14
           ],
           "four_round_verified": true
         },
@@ -2302,13 +2584,13 @@
           "is_involutive": true,
           "expected_bn": 9,
           "verified": true,
-          "elapsed_seconds": 2.3719,
+          "elapsed_seconds": 1.4609,
           "four_round_min_active": 81,
           "four_round_per_round": [
-            24,
-            3,
-            6,
-            48
+            8,
+            1,
+            8,
+            64
           ],
           "four_round_verified": true
         },
@@ -2324,13 +2606,13 @@
           "is_involutive": true,
           "expected_bn": 8,
           "verified": true,
-          "elapsed_seconds": 0.0301,
+          "elapsed_seconds": 0.0225,
           "four_round_min_active": 16,
           "four_round_per_round": null,
           "four_round_verified": true
         }
       ],
-      "elapsed_seconds": 30.4391
+      "elapsed_seconds": 20.6734
     },
     "conditional_cube": {
       "ascon_3r": {
@@ -2370,7 +2652,7 @@
         "degree_drop_confirmed": true,
         "verified": true,
         "scope_boundary": "Reduced-round Ascon-p (3/12 rounds, dim=4 conditional cube); full 12-round Ascon initialization remains secure.",
-        "elapsed_seconds": 0.0038
+        "elapsed_seconds": 0.0028
       },
       "ascon_4r": {
         "cipher": "ascon",
@@ -2425,7 +2707,7 @@
         "degree_drop_confirmed": true,
         "verified": true,
         "scope_boundary": "Reduced-round Ascon-p (4/12 rounds, dim=5 conditional cube); full 12-round Ascon initialization remains secure.",
-        "elapsed_seconds": 0.0284
+        "elapsed_seconds": 0.0212
       },
       "trivium_288r": {
         "cipher": "trivium",
@@ -2448,7 +2730,7 @@
         "fresh_key_verified": "8/8",
         "verified": true,
         "scope_boundary": "Reduced-round Trivium (288/1152 init rounds, spaced cube dim=4); full 1152-round Trivium remains secure.",
-        "elapsed_seconds": 2.1321
+        "elapsed_seconds": 1.671
       },
       "all_verified": true
     },
@@ -2470,7 +2752,7 @@
         "k10_exact_match": true,
         "master_key_recovered_exact": true,
         "verified": true,
-        "elapsed_seconds": 0.1472
+        "elapsed_seconds": 0.1443
       },
       "cpa_aes128": {
         "cipher": "aes-128",
@@ -2485,7 +2767,7 @@
         "mean_best_correlation": 0.7803,
         "mean_second_correlation": 0.3275,
         "verified": true,
-        "elapsed_seconds": 0.2521
+        "elapsed_seconds": 0.2257
       },
       "sifa_aes_byte": {
         "cipher": "aes-sbox-byte",
@@ -2497,10 +2779,10 @@
         "best_sei": 0.5,
         "second_best_sei": 0.0396,
         "verified": true,
-        "elapsed_seconds": 0.0094
+        "elapsed_seconds": 0.0076
       },
       "verified": true,
-      "elapsed_seconds": 0.4088
+      "elapsed_seconds": 0.3776
     },
     "quantum_portfolio": {
       "grover_count": 13,
@@ -3144,9 +3426,331 @@
         }
       ],
       "verified": true,
-      "elapsed_seconds": 0.0003
+      "elapsed_seconds": 0.0002
     },
     "all_verified": true,
-    "elapsed_seconds": 33.013
+    "elapsed_seconds": 22.746
+  },
+  "experiment_7_wave3_engines": {
+    "title": "Wave-3 哈希多步修改/放牧、Gohr 神经区分器密钥恢复与流密码代数/AO-CICO 基准",
+    "hash_collision_suite": {
+      "method": "hash-collision-modification-herding-suite",
+      "md4_modular_multistep": {
+        "cipher": "md4",
+        "method": "modular-differential-and-multistep-modification",
+        "samples": 128,
+        "wang_md4_naf_differences": {
+          "m[1]": {
+            "mod32_hex": "0x80000000",
+            "signed_naf": [
+              [
+                31,
+                1
+              ]
+            ]
+          },
+          "m[2]": {
+            "mod32_hex": "0x70000000",
+            "signed_naf": [
+              [
+                28,
+                -1
+              ],
+              [
+                31,
+                1
+              ]
+            ]
+          },
+          "m[12]": {
+            "mod32_hex": "0xffff0000",
+            "signed_naf": [
+              [
+                16,
+                -1
+              ]
+            ]
+          }
+        },
+        "random_r1_16cond_pass": 0,
+        "random_r1_plus_r2_pass": 0,
+        "single_step_r1_16cond_pass": "128/128",
+        "multi_step_r2_step16_pass": "128/128",
+        "multi_step_r1_steps1_to_15_preserved": "128/128",
+        "md4_kat_verified": true,
+        "verified": true,
+        "scope_boundary": "Demonstrates exact Wang-style signed-bit modular differences, 100% single-step Round-1 modification, and 100% multi-step Round-2 (step 16) compensation preserving steps 1..15.",
+        "elapsed_seconds": 0.016
+      },
+      "sha256_neutral_bits": {
+        "cipher": "sha256",
+        "method": "message-modification-and-neutral-bits",
+        "prefix_steps_locked": 10,
+        "trials_per_word": 64,
+        "strictly_neutral_message_words": [
+          10,
+          11,
+          12,
+          13,
+          14,
+          15
+        ],
+        "expected_neutral_words": [
+          10,
+          11,
+          12,
+          13,
+          14,
+          15
+        ],
+        "neutral_bits_available": 192,
+        "disturbing_words": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9
+        ],
+        "step0_target_a_exact_hit": true,
+        "verified": true,
+        "scope_boundary": "Exact SHA-256 neutral-bit identification for locked prefix steps 0..9 (192 free neutral bits in W[10..15]); full 64-step SHA-256 collision remains secure.",
+        "elapsed_seconds": 0.0802
+      },
+      "expandable_second_preimage": {
+        "method": "kelsey-schneier-expandable-second-preimage",
+        "state_bits": 16,
+        "expandable_k": 5,
+        "message_blocks": 41,
+        "link_position_j": 37,
+        "compression_calls_used": 4878,
+        "bruteforce_expected_calls": 65536,
+        "empirical_speedup_factor": 13.44,
+        "original_digest_hex": "5dae",
+        "second_preimage_digest_hex": "5dae",
+        "length_preserved": true,
+        "messages_distinct": true,
+        "full_hash_256bit_theoretical_time_log2": "k*2^128 + 2^(256-k) (for 2^k-block messages)",
+        "verified": true,
+        "scope_boundary": "Live concrete expandable-message second preimage on 16-bit truncated Merkle-Damgard SHA-256 (with length strengthening); proves generic MD structural weakness at scale.",
+        "elapsed_seconds": 0.0084
+      },
+      "diamond_herding": {
+        "method": "kelsey-kohno-diamond-herding",
+        "state_bits": 16,
+        "diamond_height_k": 4,
+        "diamond_leaves": 16,
+        "diamond_collisions_built": 15,
+        "offline_compression_calls": 8184,
+        "online_herding_calls": 9566,
+        "online_speedup_vs_bruteforce": 6.85,
+        "hit_leaf_index": 12,
+        "committed_digest_hex": "6f7e",
+        "herded_digest_hex": "6f7e",
+        "verified": true,
+        "scope_boundary": "Live 16-leaf Nostradamus diamond herding on 16-bit truncated Merkle-Damgard SHA-256; proves pre-commitment forgery with O(2^(n-k)) online work.",
+        "elapsed_seconds": 0.0276
+      },
+      "verified": true,
+      "elapsed_seconds": 0.1323
+    },
+    "neural_distinguisher": {
+      "cipher": "speck32",
+      "method": "gohr-neural-distinguisher-mlp",
+      "rounds": 5,
+      "input_diff_hex": "(0x40, 0x0)",
+      "architecture": "MLP(48 -> 16 tanh -> 1 sigmoid, pure-Python SGD+momentum)",
+      "train_samples": 1600,
+      "heldout_fresh_key_test": {
+        "samples": 800,
+        "accuracy": 0.8,
+        "tpr": 0.7975,
+        "tnr": 0.8025,
+        "z_score": 16.97
+      },
+      "high_round_negative_control": {
+        "rounds": 16,
+        "samples": 800,
+        "accuracy": 0.4738,
+        "tpr": 0.1675,
+        "tnr": 0.78,
+        "z_score": -1.48,
+        "clean_random": true
+      },
+      "neural_key_recovery": {
+        "attacked_rounds": 6,
+        "ciphertext_pairs": 64,
+        "candidates_tested": 64,
+        "true_subkey_hex": "0x717e",
+        "top_ranked_subkey_hex": "0x717e",
+        "true_subkey_rank": 1,
+        "top_llr_score": 197.83,
+        "runner_up_llr_score": 126.88,
+        "key_recovered_rank1": true
+      },
+      "verified": true,
+      "scope_boundary": "Reduced-round SPECK32 (5r distinguisher + 6r subkey ranking under fresh-key isolation); high-round negative control (16r) confirms zero leakage.",
+      "elapsed_seconds": 4.255
+    },
+    "courtois_meier": {
+      "method": "courtois-meier-algebraic-stream-attack",
+      "lfsr_length": 16,
+      "filter_degree": 3,
+      "filter_ai_profile": {
+        "name": "degree3-balanced-filter",
+        "n_vars": 4,
+        "theoretical_max_ai": 2,
+        "algebraic_immunity": 1,
+        "annihilator_relation": "f*g=0",
+        "annihilator_terms": [
+          "x0"
+        ],
+        "verified": true,
+        "elapsed_seconds": 0.0001
+      },
+      "geffe_combiner_ai_profile": {
+        "name": "geffe-combiner-3var",
+        "n_vars": 3,
+        "theoretical_max_ai": 2,
+        "algebraic_immunity": 2,
+        "annihilator_relation": "f*g=0",
+        "annihilator_terms": [
+          "x0",
+          "x0*x1"
+        ],
+        "verified": true,
+        "elapsed_seconds": 0.0001
+      },
+      "linearized_variables": 136,
+      "equations_collected": 546,
+      "keystream_bits_used": 320,
+      "secret_state_hex": "0xa872",
+      "recovered_state_hex": "0xa872",
+      "verified": true,
+      "scope_boundary": "Live Courtois-Meier degree-<=2 annihilator linearization on 16-bit primitive LFSR with degree-3 filter; recovers 100% exact secret initial state in milliseconds.",
+      "elapsed_seconds": 0.0377
+    },
+    "meier_staffelbach": {
+      "method": "meier-staffelbach-fast-correlation",
+      "lfsr_bits": 15,
+      "polynomial": "x^15 + x + 1",
+      "noise_prob": 0.15,
+      "keystream_bits": 600,
+      "parity_checks_used": 2535,
+      "initial_bit_errors": 77,
+      "post_decoding_bit_errors": 0,
+      "recovered_exact": true,
+      "verified": true,
+      "elapsed_seconds": 0.0687
+    },
+    "ao_cico_freelunch": {
+      "method": "ao-cico-groebner-freelunch-graeffe",
+      "macaulay_toy_rank": "6/6",
+      "live_small_field_cico": {
+        "primitive": "poseidon2",
+        "method": "ao-cico-univariate-interpolation-cz",
+        "prime_p": 10007,
+        "alpha": 3,
+        "rounds_full": 2,
+        "rounds_partial": 1,
+        "theoretical_degree_bound": 27,
+        "interpolated_exact_degree": 27,
+        "fresh_point_interpolation_check": "16/16",
+        "cico_roots_found": [
+          3244,
+          6684
+        ],
+        "all_roots_forward_verified": true,
+        "verified": true,
+        "elapsed_seconds": 0.0136
+      },
+      "ao_security_matrix": [
+        {
+          "name": "Poseidon-128 (t=3, RF=8, RP=57, alpha=5)",
+          "slug": "poseidon",
+          "field_bits": 255,
+          "vars_n": 65,
+          "d_reg": 35,
+          "macaulay_gb_time_log2": 252.13,
+          "univariate_deg_log2": 150.93,
+          "graeffe_ntt_time_log2": 158.17,
+          "meets_128bit_security": true
+        },
+        {
+          "name": "Poseidon2-128 (t=4, RF=8, RP=56, alpha=5)",
+          "slug": "poseidon2",
+          "field_bits": 255,
+          "vars_n": 64,
+          "d_reg": 34,
+          "macaulay_gb_time_log2": 246.18,
+          "univariate_deg_log2": 148.6,
+          "graeffe_ntt_time_log2": 155.82,
+          "meets_128bit_security": true
+        },
+        {
+          "name": "Rescue-Prime-128 (t=3, R=14, alpha=5 & 1/5)",
+          "slug": "rescue-prime",
+          "field_bits": 255,
+          "vars_n": 42,
+          "d_reg": 28,
+          "macaulay_gb_time_log2": 181.33,
+          "univariate_deg_log2": 255.0,
+          "graeffe_ntt_time_log2": 262.99,
+          "meets_128bit_security": true
+        },
+        {
+          "name": "Anemoi-128 (t=4, R=14, Flystel alpha=5 & 1/5)",
+          "slug": "anemoi",
+          "field_bits": 255,
+          "vars_n": 28,
+          "d_reg": 26,
+          "macaulay_gb_time_log2": 142.42,
+          "univariate_deg_log2": 255.0,
+          "graeffe_ntt_time_log2": 262.99,
+          "meets_128bit_security": true
+        },
+        {
+          "name": "Griffin-128 (t=3, R=12, alpha=5 & 1/5)",
+          "slug": "griffin",
+          "field_bits": 255,
+          "vars_n": 36,
+          "d_reg": 27,
+          "macaulay_gb_time_log2": 164.95,
+          "univariate_deg_log2": 255.0,
+          "graeffe_ntt_time_log2": 262.99,
+          "meets_128bit_security": true
+        },
+        {
+          "name": "GMiMC-erf-128 (t=4, R=126, alpha=5)",
+          "slug": "gmimc",
+          "field_bits": 255,
+          "vars_n": 64,
+          "d_reg": 38,
+          "macaulay_gb_time_log2": 262.59,
+          "univariate_deg_log2": 255.0,
+          "graeffe_ntt_time_log2": 262.99,
+          "meets_128bit_security": true
+        },
+        {
+          "name": "PASTA-3-128 (t=128, R=3, FHE Multivariate)",
+          "slug": "pasta",
+          "field_bits": 64,
+          "vars_n": 128,
+          "d_reg": 24,
+          "macaulay_gb_time_log2": 258.66,
+          "univariate_deg_log2": null,
+          "graeffe_ntt_time_log2": null,
+          "meets_128bit_security": true
+        }
+      ],
+      "verified": true,
+      "elapsed_seconds": 0.0138
+    },
+    "all_verified": true,
+    "elapsed_seconds": 4.508
   }
 }

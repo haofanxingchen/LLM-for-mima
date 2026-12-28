@@ -1,0 +1,234 @@
+{% extends "base.html" %}
+{% block title %}{{ platform_name }} · 🧮 S 盒与宽轨迹扩散层交互式审计矩阵{% endblock %}
+{% block content %}
+<section class="hero">
+  <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:14px;flex-wrap:wrap">
+    <div>
+      <h1>🧮 密码核心组件全量交互式审计矩阵（S 盒 &amp; 宽轨迹 MDS 扩散层）</h1>
+      <p>
+        实时运行 SymAgent 精确 DDT、快速 Walsh-Hadamard 变换（FWHT）、Möbius 代数正规型（ANF）、回旋镖均匀度（BCT）与 GF(2<sup>m</sup>) 子式 MDS / CP-SAT 4 轮宽轨迹下界证明，覆盖
+        <strong>{{ sbox8.count }} 个真实 8-bit S 盒</strong>、<strong>{{ sbox4|length }} 个轻量 4-bit S 盒</strong> 与
+        <strong>{{ wide_trail.count }} 种对称密码扩散层</strong>。
+      </p>
+    </div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap">
+      <a class="btn" href="{{ url_for('api_sbox_explorer_json') }}" target="_blank">📄 导出完整 JSON</a>
+      <a class="btn-secondary" href="{{ url_for('benchmarks_report_page') }}">📊 7 大科学基准报告</a>
+      <a class="btn-secondary" href="{{ url_for('workbench_page') }}">🎛️ 返回工作台</a>
+    </div>
+  </div>
+</section>
+
+<div class="grid cols-4" style="margin-bottom:18px">
+  <div class="card stat">
+    <div class="value">{{ sbox8.count }}</div>
+    <div class="label">真实 8-bit S 盒</div>
+    <div class="hint">{{ opt8_count }} 个达到 (DU=4, NL=112) · {{ inv8_count }} 个严格对合</div>
+  </div>
+  <div class="card stat">
+    <div class="value">{{ sbox4|length }}</div>
+    <div class="label">轻量 4-bit S 盒</div>
+    <div class="hint">{{ opt4_count }} 个 4-bit 最优 (DU≤4, L≤8, deg≥2)</div>
+  </div>
+  <div class="card stat">
+    <div class="value">{{ wide_trail.count }}</div>
+    <div class="label">宽轨迹扩散层矩阵</div>
+    <div class="hint">{{ mds_count }} 个完备 MDS · 全部 4r CP-SAT 最优证明</div>
+  </div>
+  <div class="card stat">
+    <div class="value">{{ zero_fp8 }}/{{ sbox8.count }}</div>
+    <div class="label">8-bit 零不动点 S 盒</div>
+    <div class="hint">100% 现场 FWHT + ANF 精确验算</div>
+  </div>
+</div>
+
+<section class="card" style="margin-bottom:18px">
+  <div class="toolbar" style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px">
+    <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+      <button type="button" class="btn tab-btn" data-tab="tab-sbox8">8-bit S 盒 ({{ sbox8.count }})</button>
+      <button type="button" class="btn-secondary tab-btn" data-tab="tab-sbox4">4-bit S 盒 ({{ sbox4|length }})</button>
+      <button type="button" class="btn-secondary tab-btn" data-tab="tab-mds">宽轨迹 MDS 扩散层 ({{ wide_trail.count }})</button>
+    </div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+      <input id="sx-search" type="text" placeholder="搜索算法 / S 盒 / 有限域…" style="min-width:220px">
+      <select id="sx-quick-filter">
+        <option value="">全部条目</option>
+        <option value="optimal">仅最优 (DU=4/NL=112 或 4b 最优 或 MDS)</option>
+        <option value="involution">仅严格对合 (S⁻¹=S / M⁻¹=M)</option>
+        <option value="zerofp">仅零不动点 (FP=0)</option>
+      </select>
+    </div>
+  </div>
+
+  <!-- Tab 1: 8-bit S-boxes -->
+  <div id="tab-sbox8" class="sx-panel">
+    <div class="table-wrap">
+      <table id="tbl-sbox8">
+        <thead>
+          <tr>
+            <th>8-bit S 盒名称 / <code>slug</code></th>
+            <th>DU (最大差分均匀度)</th>
+            <th>NL (非线性度)</th>
+            <th>L (线性度)</th>
+            <th>DBN / LBN</th>
+            <th>ANF 次数 (min..max)</th>
+            <th>不动点 / 反对点</th>
+            <th>对合</th>
+            <th>置换圈数</th>
+          </tr>
+        </thead>
+        <tbody>
+        {% for s in sbox8["items"] %}
+          {% set is_opt = (s.differential_uniformity == 4 and s.nonlinearity == 112) %}
+          <tr
+            data-hay="{{ (s.name ~ ' ' ~ s.slug)|lower }}"
+            data-optimal="{{ '1' if is_opt else '0' }}"
+            data-inv="{{ '1' if s.is_involution else '0' }}"
+            data-zerofp="{{ '1' if s.fixed_points_count == 0 else '0' }}"
+          >
+            <td>
+              <strong>{{ s.name }}</strong>
+              <div class="small muted"><code>{{ s.slug }}</code></div>
+            </td>
+            <td><span class="badge {{ 'good' if s.differential_uniformity <= 4 else ('info' if s.differential_uniformity <= 8 else 'warn') }}">{{ s.differential_uniformity }}</span></td>
+            <td><strong>{{ s.nonlinearity }}</strong></td>
+            <td><code>{{ s.linearity }}</code></td>
+            <td><code>{{ s.differential_branch_number }} / {{ s.linear_branch_number }}</code></td>
+            <td><code>{{ s.min_coordinate_degree }} .. {{ s.algebraic_degree }}</code></td>
+            <td>{{ s.fixed_points_count }} / {{ s.opposite_fixed_points_count }}</td>
+            <td>{% if s.is_involution %}<span class="badge good">✅ 对合</span>{% else %}<span class="muted small">否</span>{% endif %}</td>
+            <td>{{ s.cycle_count }}</td>
+          </tr>
+        {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- Tab 2: 4-bit S-boxes -->
+  <div id="tab-sbox4" class="sx-panel" style="display:none">
+    <div class="table-wrap">
+      <table id="tbl-sbox4">
+        <thead>
+          <tr>
+            <th>4-bit S 盒 / <code>slug</code></th>
+            <th>DU</th>
+            <th>NL</th>
+            <th>L</th>
+            <th>BU (回旋镖均匀度)</th>
+            <th>DBN / LBN</th>
+            <th>ANF 次数 / 图 AI</th>
+            <th>不动点</th>
+            <th>最优 4-bit / 对合</th>
+          </tr>
+        </thead>
+        <tbody>
+        {% for s in sbox4 %}
+          <tr
+            data-hay="{{ (s.label ~ ' ' ~ s.slug)|lower }}"
+            data-optimal="{{ '1' if s.is_optimal_4bit else '0' }}"
+            data-inv="{{ '1' if s.is_involution else '0' }}"
+            data-zerofp="{{ '1' if s.fixed_points == 0 else '0' }}"
+          >
+            <td>
+              <strong>{{ s.label }}</strong>
+              <div class="small muted"><code>{{ s.slug }}</code> · <code>{{ s.hex_table }}</code></div>
+            </td>
+            <td><span class="badge {{ 'good' if s.differential_uniformity <= 4 else 'warn' }}">{{ s.differential_uniformity }}</span></td>
+            <td><strong>{{ s.nonlinearity }}</strong></td>
+            <td><code>{{ s.linearity }}</code></td>
+            <td><code>{{ s.boomerang_uniformity }}</code></td>
+            <td><code>{{ s.differential_branch_number }} / {{ s.linear_branch_number }}</code></td>
+            <td><code>deg={{ s.algebraic_degree }} · AI={{ s.graph_algebraic_immunity }}</code></td>
+            <td>{{ s.fixed_points }}</td>
+            <td>
+              {% if s.is_optimal_4bit %}<span class="badge good">⭐ Optimal</span>{% endif %}
+              {% if s.is_involution %}<span class="badge info">🔁 对合</span>{% endif %}
+            </td>
+          </tr>
+        {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- Tab 3: Wide-Trail MDS Diffusion Layers -->
+  <div id="tab-mds" class="sx-panel" style="display:none">
+    <div class="table-wrap">
+      <table id="tbl-mds">
+        <thead>
+          <tr>
+            <th>扩散层名称 / <code>slug</code></th>
+            <th>有限域与维度</th>
+            <th>DBN / LBN</th>
+            <th>完备 MDS</th>
+            <th>严格对合</th>
+            <th>4 轮 CP-SAT 最优活跃 S 盒下界</th>
+            <th>逐轮活跃分布</th>
+            <th>验证状态</th>
+          </tr>
+        </thead>
+        <tbody>
+        {% for m in wide_trail["items"] %}
+          <tr
+            data-hay="{{ (m.name ~ ' ' ~ m.slug ~ ' ' ~ m.field)|lower }}"
+            data-optimal="{{ '1' if m.is_mds else '0' }}"
+            data-inv="{{ '1' if m.is_involutive else '0' }}"
+            data-zerofp="1"
+          >
+            <td>
+              <strong>{{ m.name }}</strong>
+              <div class="small muted"><code>{{ m.slug }}</code></div>
+            </td>
+            <td><code>{{ m.field }}</code></td>
+            <td><strong>{{ m.differential_branch_number }} / {{ m.linear_branch_number }}</strong></td>
+            <td>{% if m.is_mds %}<span class="badge good">✅ MDS</span>{% else %}<span class="badge warn">近 MDS / 轻量</span>{% endif %}</td>
+            <td>{% if m.is_involutive %}<span class="badge info">🔁 对合</span>{% else %}<span class="muted small">否</span>{% endif %}</td>
+            <td><span class="badge good">{{ m.four_round_min_active }} 活跃 S 盒</span></td>
+            <td><code>{{ m.four_round_per_round if m.four_round_per_round is not none else '2×BN (16×16 整层)' }}</code></td>
+            <td>{% if m.four_round_verified %}<span class="badge good">✅ OPTIMAL</span>{% else %}<span class="badge warn">⚠️</span>{% endif %}</td>
+          </tr>
+        {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<script>
+(function () {
+  const btns = Array.from(document.querySelectorAll('.tab-btn'));
+  const panels = Array.from(document.querySelectorAll('.sx-panel'));
+  const searchEl = document.getElementById('sx-search');
+  const filterEl = document.getElementById('sx-quick-filter');
+
+  function applyFilter() {
+    const q = (searchEl.value || '').trim().toLowerCase();
+    const f = filterEl.value || '';
+    panels.forEach((p) => {
+      const rows = p.querySelectorAll('tbody tr');
+      rows.forEach((tr) => {
+        const hay = tr.dataset.hay || '';
+        const okQ = !q || hay.includes(q);
+        let okF = true;
+        if (f === 'optimal') okF = tr.dataset.optimal === '1';
+        else if (f === 'involution') okF = tr.dataset.inv === '1';
+        else if (f === 'zerofp') okF = tr.dataset.zerofp === '1';
+        tr.style.display = (okQ && okF) ? '' : 'none';
+      });
+    });
+  }
+
+  btns.forEach((b) => {
+    b.addEventListener('click', () => {
+      btns.forEach((x) => { x.classList.remove('btn'); x.classList.add('btn-secondary'); });
+      b.classList.remove('btn-secondary');
+      b.classList.add('btn');
+      panels.forEach((p) => { p.style.display = p.id === b.dataset.tab ? '' : 'none'; });
+    });
+  });
+  searchEl.addEventListener('input', applyFilter);
+  filterEl.addEventListener('change', applyFilter);
+})();
+</script>
+{% endblock %}

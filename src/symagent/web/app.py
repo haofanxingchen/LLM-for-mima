@@ -1475,6 +1475,83 @@ def create_app(db_path: Path | None = None) -> Flask:
         except KeyError:
             abort(404)
 
+    _sbox_explorer_cache: Dict[str, Any] = {}
+
+    def _get_sbox_explorer_data() -> Dict[str, Any]:
+        if _sbox_explorer_cache:
+            return _sbox_explorer_cache
+        from ..analysis import sbox_analyzer, wide_trail
+
+        sb8 = sbox_analyzer.audit_all_8bit_sboxes()
+        sb4_rows = []
+        for slug, info in sorted(web_console_lib._sbox_registry().items()):
+            label = str(info["label"])
+            tbl = list(info["table"])
+            inv = sbox_analyzer.sbox_cryptographic_invariants(tbl)
+            sb4_rows.append({
+                "slug": slug,
+                "label": label,
+                "hex_table": "".join(f"{x:x}" for x in tbl),
+                "differential_uniformity": inv["differential_uniformity"],
+                "nonlinearity": inv["nonlinearity"],
+                "linearity": inv["linearity"],
+                "boomerang_uniformity": inv.get("boomerang_uniformity", 0),
+                "differential_branch_number": inv["differential_branch_number"],
+                "linear_branch_number": inv["linear_branch_number"],
+                "algebraic_degree": inv.get("max_component_degree", 0),
+                "min_component_degree": inv.get("min_component_degree", 0),
+                "graph_algebraic_immunity": inv.get("graph_algebraic_immunity", 0),
+                "fixed_points": len(inv.get("fixed_points") or []),
+                "is_involution": inv["is_involution"],
+                "is_optimal_4bit": bool(inv.get("is_optimal_4bit")),
+            })
+        wt = wide_trail.audit_all_diffusion_layers()
+        payload = {
+            "sbox8": sb8,
+            "sbox4": sb4_rows,
+            "wide_trail": wt,
+            "opt8_count": sum(1 for x in sb8["items"] if x["differential_uniformity"] == 4 and x["nonlinearity"] == 112),
+            "inv8_count": sum(1 for x in sb8["items"] if x["is_involution"]),
+            "zero_fp8": sum(1 for x in sb8["items"] if x["fixed_points_count"] == 0),
+            "opt4_count": sum(1 for x in sb4_rows if x["is_optimal_4bit"]),
+            "mds_count": sum(1 for x in wt["items"] if x["is_mds"]),
+        }
+        _sbox_explorer_cache.update(payload)
+        return _sbox_explorer_cache
+
+    @app.route("/sbox-explorer")
+    def sbox_explorer_page():
+        data = _get_sbox_explorer_data()
+        return render_template("sbox_explorer.html", **data)
+
+    @app.route("/api/sbox-explorer.json")
+    def api_sbox_explorer_json():
+        return jsonify(_get_sbox_explorer_data())
+
+    def _load_benchmarks_report() -> Dict[str, Any]:
+        import json
+
+        p = ROOT / "data" / "platform_research_benchmarks.json"
+        if not p.exists():
+            return {}
+        return json.loads(p.read_text(encoding="utf-8"))
+
+    @app.route("/benchmarks-report")
+    def benchmarks_report_page():
+        rep = _load_benchmarks_report()
+        return render_template(
+            "benchmarks_report.html",
+            report=rep,
+            report_available=bool(rep),
+        )
+
+    @app.route("/api/benchmarks-report.json")
+    def api_benchmarks_report_json():
+        rep = _load_benchmarks_report()
+        if not rep:
+            return jsonify({"error": "platform_research_benchmarks.json not generated yet"}), 404
+        return jsonify(rep)
+
     @app.route("/health")
     def health():
         return jsonify({"ok": True, "platform": cfg["platform"]["name"]})
