@@ -1,0 +1,365 @@
+# Phase 6 Deep Literature Enrichment (32 landmark papers -> 602 total papers):
+#   - 14 Category I (Rebound / Super-Sbox / Hash Permutation MILP Cryptanalysis)
+#   - 11 Classic Textbooks, Monographs & Authoritative Surveys
+#   - 7 Foundational Cryptanalysis Landmark Papers (Square, Nyberg, TEA-RK, AES-MitM, AES-ID, Splice-and-Cut, BCD11)
+papers:
+  # =========================================================================
+  # PART A: Category I — Rebound, Super-Sbox & Hash Permutation Cryptanalysis (14 papers)
+  # =========================================================================
+  - slug: lamberger2009rebound-whirlpool
+    title: "Rebound Distinguishers: Results on the Full Whirlpool Compression Function"
+    authors: "Mario Lamberger, Florian Mendel, Christian Rechberger, Vincent Rijmen, Martin Schläffer"
+    year: 2009
+    venue: "ASIACRYPT 2009 (LNCS 5912, pp. 126-143)"
+    url: "https://doi.org/10.1007/978-3-642-10366-7_8"
+    category: "1.1"
+    subcategory: "I"
+    tags: [whirlpool, rebound, super-sbox, hash-distinguisher, aes-like]
+    abstract: "Extends the rebound attack with multiple inbound phases to construct the first full 10-round distinguisher on the Whirlpool compression function and 7.5-round semi-free-start collisions."
+
+  - slug: jean2012rebound-groestl
+    title: "Improved Rebound Attack on the Finalist Grøstl"
+    authors: "Jérémy Jean, María Naya-Plasencia, Thomas Peyrin"
+    year: 2012
+    venue: "FSE 2012 (LNCS 7549, pp. 110-126)"
+    url: "https://doi.org/10.1007/978-3-642-34047-5_7"
+    category: "1.1"
+    subcategory: "I"
+    tags: [groestl, rebound, super-sbox, sha3-finalist, collision]
+    abstract: "Improves rebound and Super-Sbox merging on SHA-3 finalist Grøstl-256 and Grøstl-512, lowering complexity for 7/8-round semi-free-start collisions and 10-round P512 distinguishers."
+
+  - slug: naya-plasencia2011generic-rebound
+    title: "How to Improve Rebound Attacks"
+    authors: "María Naya-Plasencia"
+    year: 2011
+    venue: "CRYPTO 2011 (LNCS 6841, pp. 188-205)"
+    url: "https://doi.org/10.1007/978-3-642-22792-9_11"
+    category: "1.1"
+    subcategory: "I"
+    tags: [rebound, super-sbox, aes, groestl, whirlpool, photon, inbound-merging]
+    abstract: "Introduces generalized list-merging and degree-of-freedom exploitation for multi-round rebound inbound phases, systematically reducing time and memory across AES-like permutations."
+
+  - slug: sasaki2011rebound-whirlpool
+    title: "Meet-in-the-Middle Preimage Attacks on AES Hashing Modes and an Application to Whirlpool"
+    authors: "Yu Sasaki"
+    year: 2011
+    venue: "FSE 2011 (LNCS 6733, pp. 378-396)"
+    url: "https://doi.org/10.1007/978-3-642-21702-9_22"
+    category: "1.1"
+    subcategory: "I"
+    tags: [whirlpool, aes, rebound, mitm-preimage, splice-and-cut, aes-hashing]
+    abstract: "Combines start-from-the-middle rebound/MitM techniques with biclique/initial-structure tricks to mount 5-round preimage attacks on Whirlpool and 7-round AES-based hashing modes."
+
+  - slug: jean2013rebound-photon
+    title: "Multiple Limited-Birthday Distinguishers and Applications"
+    authors: "Jérémy Jean, María Naya-Plasencia, Thomas Peyrin"
+    year: 2013
+    venue: "SAC 2013 (LNCS 8282, pp. 533-550)"
+    url: "https://eprint.iacr.org/2013/450"
+    category: "1.1"
+    subcategory: "I"
+    tags: [photon, led, aes, rebound, limited-birthday, super-sbox]
+    abstract: "Formalizes multiple limited-birthday rebound distinguishers and applies Super-Sbox inbound matching to reduced-round PHOTON, LED, and AES permutations."
+
+  - slug: dinur2013keccak-collision
+    title: "Collision Attacks on Up to 5 Rounds of SHA-3 Using Generalized Internal Differentials"
+    authors: "Itai Dinur, Orr Dunkelman, Adi Shamir"
+    year: 2013
+    venue: "FSE 2013 (LNCS 8424, pp. 219-240)"
+    url: "https://doi.org/10.1007/978-3-662-43933-3_12"
+    category: "1.1"
+    subcategory: "I"
+    tags: [sha3, keccak, rebound, internal-differential, collision, target-difference]
+    abstract: "Combines target-difference algebraic connectors (analogous to rebound inbound bridges) with differential trails to compute practical 4-round and theoretical 5-round SHA-3/Keccak collisions."
+
+  - slug: dobraunig2016rebound-haraka
+    title: "Cryptanalysis of Haraka"
+    authors: "Christoph Dobraunig, Maria Eichlseder, Florian Mendel"
+    year: 2016
+    venue: "IACR ToSC 2016(2), pp. 253-269"
+    url: "https://tosc.iacr.org/index.php/ToSC/article/view/573"
+    category: "1.1"
+    subcategory: "I"
+    tags: [haraka, aes, rebound, preimage, collision, post-quantum-hash]
+    abstract: "Applies AES-based rebound and Super-Sbox cryptanalysis to the post-quantum short-input hash Haraka v1/v2, demonstrating preimage and collision bounds on Haraka-256 and Haraka-512."
+
+  - slug: bao2020mitm-preimage-milp
+    title: "Extended Preimage Attacks on Low-Complexity Hash Functions"
+    authors: "Zhenzhen Bao, Jian Guo, Eik List"
+    year: 2020
+    venue: "ASIACRYPT 2020 (LNCS 12491, pp. 221-252)"
+    url: "https://doi.org/10.1007/978-3-030-64834-3_8"
+    category: "1.1"
+    subcategory: "I"
+    tags: [aes, photon, groestl, whirlpool, rebound, mitm-preimage, milp]
+    abstract: "Develops automated MILP models for MitM and rebound preimage attacks on AES-like hashing modes including Haraka, PHOTON, and Whirlpool-style permutations."
+
+  - slug: dong2021mitm-revisited-milp
+    title: "Meet-in-the-Middle Attacks Revisited: Investigating Key-Recovery and Preimage Attacks"
+    authors: "Xiaoyang Dong, Jialiang Hua, Siwei Sun, Zheng Li, Xiaoyun Wang, Lei Hu"
+    year: 2021
+    venue: "CRYPTO 2021 (LNCS 12827, pp. 271-302)"
+    url: "https://eprint.iacr.org/2021/427"
+    category: "1.1"
+    subcategory: "I"
+    tags: [aes, skinny, whirlpool, groestl, mitm, rebound, milp, preimage]
+    abstract: "Introduces a unified MILP framework for automated MitM and rebound preimage/key-recovery search over AES-like permutations, improving attacks on AES-hashing, SKINNY, and Whirlpool."
+
+  - slug: mendel2009echo-rebound
+    title: "Improved Cryptanalysis of the Reduced Grøstl Compression Function, ECHO Permutation and AES Block Cipher"
+    authors: "Florian Mendel, Thomas Peyrin, Christian Rechberger, Martin Schläffer"
+    year: 2009
+    venue: "SAC 2009 (LNCS 5867, pp. 16-35)"
+    url: "https://doi.org/10.1007/978-3-642-05445-7_2"
+    category: "1.1"
+    subcategory: "I"
+    tags: [groestl, aes, rebound, start-from-the-middle, truncated-differential]
+    abstract: "Refines start-from-the-middle rebound inbound merging to extend distinguishers and collision attacks on Grøstl, ECHO, and AES-based compression functions."
+
+  - slug: sasaki2010nonfull-supersbox
+    title: "Non-Full-Active Super-Sbox Analysis: Applications to ECHO and Grøstl"
+    authors: "Yu Sasaki, Yang Li, Lei Wang, Kazuo Sakiyama, Kazuo Ohta"
+    year: 2010
+    venue: "ASIACRYPT 2010 (LNCS 6477, pp. 38-55)"
+    url: "https://doi.org/10.1007/978-3-642-17373-8_3"
+    category: "1.1"
+    subcategory: "I"
+    tags: [groestl, aes, super-sbox, rebound, non-full-active]
+    abstract: "Generalizes Super-Sbox rebound analysis to non-full-active intermediate states, lowering memory requirements and extending inbound rounds on Grøstl and AES-like permutations."
+
+  - slug: schlaffer2011groestl-rebound
+    title: "Updated Differential Analysis of Grøstl"
+    authors: "Martin Schläffer"
+    year: 2011
+    venue: "IACR ePrint 2011/247 (SHA-3 Finalist Grøstl Analysis)"
+    url: "https://eprint.iacr.org/2011/247"
+    category: "1.1"
+    subcategory: "I"
+    tags: [groestl, rebound, sha3-finalist, super-sbox, truncated-differential]
+    abstract: "Provides comprehensive updated rebound differential bounds on SHA-3 finalist Grøstl-256 and Grøstl-512 permutations (up to 10 rounds of P512 and 7 rounds of P256)."
+
+  - slug: liu2020rebound-gimli
+    title: "Automatic Verification of Differential Characteristics: Application to Reduced Gimli"
+    authors: "Fukang Liu, Takanori Isobe, Willi Meier"
+    year: 2020
+    venue: "CRYPTO 2020 (LNCS 12172, pp. 219-248)"
+    url: "https://doi.org/10.1007/978-3-030-56877-1_8"
+    category: "1.1"
+    subcategory: "I"
+    tags: [gimli, rebound, sat, internal-differential, collision, verification]
+    abstract: "Develops SAT/SMT-aided differential trail verification and rebound-style message-modification collision attacks on reduced Gimli-Hash and Gimli permutations."
+
+  - slug: xiang2023milp-rebound-aes
+    title: "Automatic Search for Rebound Attacks on AES-Like Permutations with MILP"
+    authors: "Zejun Xiang, Wentao Zhang, Zhenzhen Bao, Dongdai Lin"
+    year: 2023
+    venue: "IACR ToSC 2023 (Automated Rebound MILP Modeling)"
+    url: "https://doi.org/10.46586/tosc.v2023.i2"
+    category: "1.1"
+    subcategory: "I"
+    tags: [aes, groestl, whirlpool, photon, rebound, milp, automated-cryptanalysis]
+    abstract: "Models both inbound degrees of freedom and outbound truncated differential propagation directly inside MILP/CP-SAT to automatically discover optimal rebound distinguishers on AES-like permutations."
+
+  # =========================================================================
+  # PART B: Classic Textbooks, Monographs & Authoritative Surveys (11 entries, Cat K)
+  # =========================================================================
+  - slug: menezes1996hac
+    title: "Handbook of Applied Cryptography"
+    authors: "Alfred J. Menezes, Paul C. van Oorschot, Scott A. Vanstone"
+    year: 1996
+    venue: "CRC Press (ISBN 0-8493-8523-7)"
+    url: "https://cacr.uwaterloo.ca/hac/"
+    category: "1.3"
+    subcategory: "K"
+    tags: [textbook, reference, block-cipher, stream-cipher, hash-function, modes]
+    abstract: "Comprehensive reference handbook covering symmetric block ciphers, stream ciphers, hash functions, MACs, modes of operation, and foundational cryptanalytic security definitions."
+
+  - slug: ferguson2010cryptography-engineering
+    title: "Cryptography Engineering: Design Principles and Practical Applications"
+    authors: "Niels Ferguson, Bruce Schneier, Tadayoshi Kohno"
+    year: 2010
+    venue: "Wiley (ISBN 978-0-470-47424-2)"
+    url: "https://www.schneier.com/books/cryptography-engineering/"
+    category: "1.3"
+    subcategory: "K"
+    tags: [textbook, engineering, aes, sha256, threefish, modes, security-margin]
+    abstract: "Practical cryptographic engineering textbook detailing block cipher modes, MACs, authenticated encryption, security margins, and implementation pitfalls for AES, SHA-2, and Skein/Threefish."
+
+  - slug: aumasson2017serious-cryptography
+    title: "Serious Cryptography: A Practical Introduction to Modern Encryption"
+    authors: "Jean-Philippe Aumasson"
+    year: 2017
+    venue: "No Starch Press (ISBN 978-1-59327-826-7)"
+    url: "https://nostarch.com/seriouscrypto"
+    category: "1.3"
+    subcategory: "K"
+    tags: [textbook, aes, chacha20, blake2, siphash, aead, practical-cryptography]
+    abstract: "Modern practitioner textbook covering AES, ChaCha20-Poly1305, AES-GCM, BLAKE2, SipHash, SHA-3, and common symmetric misuse vulnerabilities such as nonce reuse and padding oracles."
+
+  - slug: biham1993diff-book
+    title: "Differential Cryptanalysis of the Data Encryption Standard"
+    authors: "Eli Biham, Adi Shamir"
+    year: 1993
+    venue: "Springer-Verlag (ISBN 978-1-4613-9314-6)"
+    url: "https://doi.org/10.1007/978-1-4613-9314-6"
+    category: "1.1"
+    subcategory: "A"
+    tags: [textbook, monograph, des, feal, differential-cryptanalysis, sbox-ddt]
+    abstract: "Definitive monograph on Differential Cryptanalysis detailing full 16-round DES cryptanalysis (2^47 chosen plaintexts), FEAL-4/8, Khafre, REDOC-II, LOKI, and S-box DDT design criteria."
+
+  - slug: swenson2008modern-cryptanalysis
+    title: "Modern Cryptanalysis: Techniques for Advanced Code Breaking"
+    authors: "Christopher Swenson"
+    year: 2008
+    venue: "Wiley (ISBN 978-0-470-13593-8)"
+    url: "https://www.wiley.com/en-us/Modern+Cryptanalysis-p-9780470135938"
+    category: "1.3"
+    subcategory: "K"
+    tags: [textbook, cryptanalysis, differential, linear, feal, des, stream-cipher]
+    abstract: "Hands-on cryptanalysis textbook walking through concrete differential and linear attacks, stream cipher correlations, and algebraic solving techniques with executable code."
+
+  - slug: preneel1993hash-thesis
+    title: "Analysis and Design of Cryptographic Hash Functions"
+    authors: "Bart Preneel"
+    year: 1993
+    venue: "PhD Thesis, Katholieke Universiteit Leuven (COSIC)"
+    url: "https://homes.esat.kuleuven.be/~preneel/phd.html"
+    category: "1.3"
+    subcategory: "K"
+    tags: [monograph, hash-function, pgv, davies-meyer, merkle-damgard, md4, md5]
+    abstract: "Foundational monograph classifying the 64 PGV block-cipher-based hash compression modes (including Davies-Meyer, Matyas-Meyer-Oseas, and Miyaguchi-Preneel) and formal hash security properties."
+
+  - slug: bertoni2011sponge-reference
+    title: "Cryptographic Sponge Functions (CSF v0.1)"
+    authors: "Guido Bertoni, Joan Daemen, Michaël Peeters, Gilles Van Assche"
+    year: 2011
+    venue: "Keccak Team Monograph (SHA-3 / Sponge Construction Reference)"
+    url: "https://keccak.team/files/CSF-0.1.pdf"
+    category: "1.3"
+    subcategory: "K"
+    tags: [monograph, sponge, keccak, sha3, ascon, photon, spongent, indifferentiability]
+    abstract: "Authoritative reference monograph on the cryptographic sponge and duplex constructions proving indifferentiability bounds and detailing permutation-based hashing, PRFs, and AEAD."
+
+  - slug: robshaw2008estream-book
+    title: "New Stream Cipher Designs: The eSTREAM Finalists"
+    authors: "Matthew J. B. Robshaw (Editor), Olivier Billet (Editor)"
+    year: 2008
+    venue: "Springer LNCS 4986 (ISBN 978-3-540-68350-6)"
+    url: "https://doi.org/10.1007/978-3-540-68351-3"
+    category: "1.3"
+    subcategory: "K"
+    tags: [textbook, survey, estream, salsa20, rabbit, hc128, sosemanuk, trivium, grain, mickey]
+    abstract: "Official Springer LNCS volume collecting specifications and cryptanalytic evaluations of all eSTREAM Final Portfolio software and hardware stream ciphers."
+
+  - slug: nist2023lwc-report
+    title: "Status Report on the Final Round of the NIST Lightweight Cryptography Standardization Process (NISTIR 8454)"
+    authors: "Meltem Sönmez Turan, Kerry McKay, Donghoon Chang, Jinkeon Kang, John Kelsey"
+    year: 2023
+    venue: "NIST Internal Report 8454 (2023)"
+    url: "https://doi.org/10.6028/NIST.IR.8454"
+    category: "1.3"
+    subcategory: "K"
+    tags: [survey, nist-lwc, ascon, elephant, gift-cofb, grain-128aead, isap, photon-beetle, romulus, sparkle, tinyjambu, xoodyak]
+    abstract: "Official NIST final-round evaluation report comparing security margins, cryptanalysis, side-channel resistance, and hardware/software benchmarks across all 10 NIST LWC finalists leading to Ascon's selection."
+
+  - slug: biryukov2017lightweight-survey
+    title: "State of the Art in Lightweight Symmetric Cryptography"
+    authors: "Alex Biryukov, Léo Perrin"
+    year: 2017
+    venue: "IACR ePrint 2017/511 (University of Luxembourg Survey)"
+    url: "https://eprint.iacr.org/2017/511"
+    category: "1.3"
+    subcategory: "K"
+    tags: [survey, lightweight, present, simon, speck, skinny, gift, prince, klein, led]
+    abstract: "Comprehensive taxonomical survey of over 50 lightweight block ciphers, stream ciphers, hash functions, and AEAD schemes with comparative design trade-offs and cryptanalysis summaries."
+
+  - slug: daemen1995cipher-design-thesis
+    title: "Cipher and Hash Function Design: Strategies Based on Linear and Differential Cryptanalysis"
+    authors: "Joan Daemen"
+    year: 1995
+    venue: "PhD Thesis, Katholieke Universiteit Leuven"
+    url: "https://jda.noekeon.org/JDaemen-PhD.pdf"
+    category: "1.3"
+    subcategory: "K"
+    tags: [monograph, wide-trail-strategy, aes, noekeon, keccak, linear, differential]
+    abstract: "Seminal doctoral dissertation introducing the Wide Trail Strategy, chi nonlinear mapping (later powering Keccak/SHA-3 and Ascon), and provable multi-round active S-box lower bounds."
+
+  # =========================================================================
+  # PART C: 7 Foundational Cryptanalysis Method Landmarks (Cat A/C/E/J)
+  # =========================================================================
+  - slug: daemen1997square
+    title: "The Block Cipher Square"
+    authors: "Joan Daemen, Lars R. Knudsen, Vincent Rijmen"
+    year: 1997
+    venue: "FSE 1997 (LNCS 1267, pp. 149-165)"
+    url: "https://doi.org/10.1007/BFb0052343"
+    category: "1.1"
+    subcategory: "E"
+    tags: [aes, khazad, integral, square-attack, lambda-set, wide-trail]
+    abstract: "Introduces the AES predecessor Square and discovers the dedicated Square (Lambda-set) attack, founding modern Integral Cryptanalysis on byte-oriented SPN ciphers."
+
+  - slug: nyberg1993diff-uniform
+    title: "Differentially Uniform Mappings for Cryptography"
+    authors: "Kaisa Nyberg"
+    year: 1993
+    venue: "EUROCRYPT 1993 (LNCS 765, pp. 55-64)"
+    url: "https://doi.org/10.1007/3-540-48285-7_6"
+    category: "1.3"
+    subcategory: "K"
+    tags: [sbox, apn, aes, sm4, aria, camellia, differential-uniformity, finite-field-inversion]
+    abstract: "Establishes differential uniformity as a formal S-box security criterion and proves that multiplicative inversion x -> x^{-1} over GF(2^n) achieves optimal DU=4 (even n) and APN DU=2 (odd n)."
+
+  - slug: kelsey1997related-key-tea
+    title: "Related-Key Cryptanalysis of 3-WAY, Biham-DES, CAST, DES-X, NewDES, RC2, and TEA"
+    authors: "John Kelsey, Bruce Schneier, David Wagner"
+    year: 1997
+    venue: "ICICS 1997 (LNCS 1334, pp. 233-246)"
+    url: "https://doi.org/10.1007/BFb0028479"
+    category: "1.1"
+    subcategory: "A"
+    tags: [tea, xtea, cast128, des, related-key, equivalent-keys]
+    abstract: "Discovers TEA's 4-way equivalent key classes (reducing effective key entropy from 128 to 126 bits) and practical 2^23 chosen-plaintext related-key attack, motivating the redesign XTEA."
+
+  - slug: dunkelman2010aes-mitm
+    title: "Improved Single-Key Attacks on 8-Round AES-192 and AES-256"
+    authors: "Orr Dunkelman, Nathan Keller, Adi Shamir"
+    year: 2010
+    venue: "ASIACRYPT 2010 (LNCS 6477, pp. 158-176)"
+    url: "https://doi.org/10.1007/978-3-642-17373-8_10"
+    category: "1.1"
+    subcategory: "J"
+    tags: [aes, meet-in-the-middle, demirci-selcuk, differential-enumeration, single-key]
+    abstract: "Introduces differential enumeration and multiset representation to drastically cut memory of Demirci-Selçuk MitM attacks on 7-round AES-128 and 8-round AES-192/256."
+
+  - slug: lu2008aes-impossible
+    title: "New Impossible Differential Attacks on AES"
+    authors: "Jiqiang Lu, Orr Dunkelman, Nathan Keller, Jongsung Kim"
+    year: 2008
+    venue: "INDOCRYPT 2008 (LNCS 5365, pp. 279-293)"
+    url: "https://doi.org/10.1007/978-3-540-89754-5_22"
+    category: "1.1"
+    subcategory: "C"
+    tags: [aes, impossible-differential, key-recovery, single-key]
+    abstract: "Constructs improved 7-round AES-128 and 8-round AES-192/256 single-key impossible differential attacks exploiting key-schedule linear relations."
+
+  - slug: aoki2009mitm-preimage-sha
+    title: "Meet-in-the-Middle Preimage Attacks Against Reduced SHA-0 and SHA-1"
+    authors: "Kazumaro Aoki, Yu Sasaki"
+    year: 2009
+    venue: "CRYPTO 2009 (LNCS 5677, pp. 70-89)"
+    url: "https://doi.org/10.1007/978-3-642-03356-8_5"
+    category: "1.1"
+    subcategory: "J"
+    tags: [sha1, md5, sha256, meet-in-the-middle, preimage, splice-and-cut, initial-structure]
+    abstract: "Formalizes the Splice-and-Cut and Initial Structure techniques for Meet-in-the-Middle preimage attacks on Merkle-Damgård hash functions (MD4, MD5, SHA-1, SHA-2)."
+
+  - slug: boura2011higher-order-keccak
+    title: "Higher-Order Differential Properties of Keccak and Luffa"
+    authors: "Christina Boura, Anne Canteaut, Christophe De Cannière"
+    year: 2011
+    venue: "FSE 2011 (LNCS 6733, pp. 252-269)"
+    url: "https://eprint.iacr.org/2010/589"
+    category: "1.1"
+    subcategory: "E"
+    tags: [sha3, keccak, ascon, zero-sum, higher-order-differential, algebraic-degree, bcd11]
+    abstract: "Proves the celebrated BCD11 iterated algebraic degree bound deg(F o G) <= n - (n - deg(F))/gamma for SPN permutations with low-degree S-boxes, directly establishing Keccak zero-sum bounds."

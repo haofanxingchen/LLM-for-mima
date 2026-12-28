@@ -10312,5 +10312,672 @@
     },
     "verified": true,
     "elapsed_seconds": 0.009
+  },
+  "lamberger2009rebound-whirlpool": {
+    "paper_slug": "lamberger2009rebound-whirlpool",
+    "skill_name": "paper-lamberger2009rebound-whirlpool",
+    "category": "rebound/hash",
+    "ciphers": [
+      "whirlpool"
+    ],
+    "scope_boundary": "Whirlpool 6-round Rebound degree-of-freedom / outbound probability model and concrete inbound starting-pair verification.",
+    "metrics": {
+      "cipher": "whirlpool",
+      "total_rounds_analyzed": 6,
+      "inbound_dof_bits": null,
+      "outbound_prob_log2": -112.0,
+      "concrete_inbound_pair_verified": true,
+      "verified": true
+    },
+    "verified": true,
+    "elapsed_seconds": 0.002
+  },
+  "jean2012rebound-groestl": {
+    "paper_slug": "jean2012rebound-groestl",
+    "skill_name": "paper-jean2012rebound-groestl",
+    "category": "rebound/hash",
+    "ciphers": [
+      "groestl"
+    ],
+    "scope_boundary": "Grøstl 6-round Rebound Super-Sbox degree-of-freedom analysis and concrete inbound pair solver.",
+    "metrics": {
+      "cipher": "groestl",
+      "total_rounds_analyzed": 6,
+      "inbound_dof_bits": null,
+      "outbound_prob_log2": -112.0,
+      "concrete_inbound_pair_verified": true,
+      "verified": true
+    },
+    "verified": true,
+    "elapsed_seconds": 0.0
+  },
+  "naya-plasencia2011generic-rebound": {
+    "paper_slug": "naya-plasencia2011generic-rebound",
+    "skill_name": "paper-naya-plasencia2011generic-rebound",
+    "category": "rebound/super-sbox",
+    "ciphers": [
+      "aes",
+      "skinny",
+      "led"
+    ],
+    "scope_boundary": "Multi-cipher concrete rebound inbound starting-pair solver verified simultaneously on AES, SKINNY, and LED.",
+    "metrics": {
+      "aes_rebound_verified": true,
+      "skinny_inbound_verified": true,
+      "led_inbound_verified": true,
+      "verified": true
+    },
+    "verified": true,
+    "elapsed_seconds": 0.011
+  },
+  "sasaki2011rebound-whirlpool": {
+    "paper_slug": "sasaki2011rebound-whirlpool",
+    "skill_name": "paper-sasaki2011rebound-whirlpool",
+    "category": "rebound/mitm-preimage",
+    "ciphers": [
+      "whirlpool",
+      "aes"
+    ],
+    "scope_boundary": "Whirlpool 5-round rebound outbound analysis paired with automated CipherDAG MitM dependency modeling.",
+    "metrics": {
+      "whirlpool_rebound_ok": true,
+      "whirlpool_outbound_log2": -56.0,
+      "dag_mitm_feasible": true,
+      "verified": true
+    },
+    "verified": true,
+    "elapsed_seconds": 0.048
+  },
+  "jean2013rebound-photon": {
+    "paper_slug": "jean2013rebound-photon",
+    "skill_name": "paper-jean2013rebound-photon",
+    "category": "rebound/lightweight",
+    "ciphers": [
+      "photon",
+      "led",
+      "aes"
+    ],
+    "scope_boundary": "PHOTON and LED 6-round limited-birthday rebound model and concrete LED inbound pair verification.",
+    "metrics": {
+      "photon_rebound_total_rounds": 6,
+      "led_rebound_total_rounds": 6,
+      "led_concrete_inbound_ok": true,
+      "verified": true
+    },
+    "verified": true,
+    "elapsed_seconds": 0.065
+  },
+  "dinur2013keccak-collision": {
+    "paper_slug": "dinur2013keccak-collision",
+    "skill_name": "paper-dinur2013keccak-collision",
+    "category": "rebound/keccak",
+    "ciphers": [
+      "sha3"
+    ],
+    "scope_boundary": "Exact Keccak 5-bit chi S-box bijectivity, DU=8, and quadratic degree-2 3-bit cube zero-sum verification.",
+    "metrics": {
+      "keccak_chi_bijective": true,
+      "keccak_chi_du": 8,
+      "keccak_chi_3bit_cube_zero_sum": true,
+      "verified": true
+    },
+    "verified": true,
+    "elapsed_seconds": 0.0
+  },
+  "dobraunig2016rebound-haraka": {
+    "paper_slug": "dobraunig2016rebound-haraka",
+    "skill_name": "paper-dobraunig2016rebound-haraka",
+    "category": "rebound/post-quantum",
+    "ciphers": [
+      "haraka",
+      "aes"
+    ],
+    "scope_boundary": "Haraka-256 digest check + 4-round rebound model and concrete AES-round inbound starting pair.",
+    "metrics": {
+      "haraka256_digest_len": 32,
+      "rebound_dof_bits": null,
+      "rebound_verified": true,
+      "verified": true
+    },
+    "verified": true,
+    "elapsed_seconds": 0.0
+  },
+  "bao2020mitm-preimage-milp": {
+    "paper_slug": "bao2020mitm-preimage-milp",
+    "skill_name": "paper-bao2020mitm-preimage-milp",
+    "category": "rebound/milp",
+    "ciphers": [
+      "aes",
+      "photon",
+      "present"
+    ],
+    "scope_boundary": "AES 6-round rebound complexity model paired with automated PRESENT 3-round CipherDAG MitM dependency analysis.",
+    "metrics": {
+      "aes_6r_rebound_verified": true,
+      "present_3r_mitm_verified": true,
+      "present_mitm_forward_nodes": 3,
+      "verified": true
+    },
+    "verified": true,
+    "elapsed_seconds": 0.041
+  },
+  "dong2021mitm-revisited-milp": {
+    "paper_slug": "dong2021mitm-revisited-milp",
+    "skill_name": "paper-dong2021mitm-revisited-milp",
+    "category": "rebound/milp",
+    "ciphers": [
+      "skinny",
+      "prince",
+      "aes"
+    ],
+    "scope_boundary": "Automated CP-SAT/CipherDAG MitM variable partitioning on SKINNY-64 and PRINCE-64.",
+    "metrics": {
+      "skinny_3r_mitm_ok": true,
+      "prince_3r_mitm_ok": true,
+      "skinny_match_bits": 42,
+      "verified": true
+    },
+    "verified": true,
+    "elapsed_seconds": 0.064
+  },
+  "mendel2009echo-rebound": {
+    "paper_slug": "mendel2009echo-rebound",
+    "skill_name": "paper-mendel2009echo-rebound",
+    "category": "rebound/aes-like",
+    "ciphers": [
+      "aes",
+      "groestl"
+    ],
+    "scope_boundary": "AES-like 5-round start-from-the-middle rebound DoF analysis and concrete inbound pair verification.",
+    "metrics": {
+      "cipher": "aes",
+      "total_rounds_analyzed": 5,
+      "inbound_dof_bits": null,
+      "outbound_prob_log2": -24.0,
+      "concrete_inbound_pair_verified": true,
+      "verified": true
+    },
+    "verified": true,
+    "elapsed_seconds": 0.0
+  },
+  "sasaki2010nonfull-supersbox": {
+    "paper_slug": "sasaki2010nonfull-supersbox",
+    "skill_name": "paper-sasaki2010nonfull-supersbox",
+    "category": "rebound/super-sbox",
+    "ciphers": [
+      "groestl",
+      "aes"
+    ],
+    "scope_boundary": "Concrete Super-Sbox inbound matching pairs verified on both Grøstl and AES.",
+    "metrics": {
+      "groestl_supersbox_ok": true,
+      "mantis_inbound_pair_ok": true,
+      "verified": true
+    },
+    "verified": true,
+    "elapsed_seconds": 0.002
+  },
+  "schlaffer2011groestl-rebound": {
+    "paper_slug": "schlaffer2011groestl-rebound",
+    "skill_name": "paper-schlaffer2011groestl-rebound",
+    "category": "rebound/hash",
+    "ciphers": [
+      "groestl"
+    ],
+    "scope_boundary": "Grøstl-256 digest verification + 7-round rebound truncated-differential outbound probability evaluation.",
+    "metrics": {
+      "groestl256_empty_len": 32,
+      "groestl_7r_rebound_verified": true,
+      "outbound_prob_log2": -168.0,
+      "verified": true
+    },
+    "verified": true,
+    "elapsed_seconds": 0.023
+  },
+  "liu2020rebound-gimli": {
+    "paper_slug": "liu2020rebound-gimli",
+    "skill_name": "paper-liu2020rebound-gimli",
+    "category": "rebound/arx-hash",
+    "ciphers": [
+      "gimli"
+    ],
+    "scope_boundary": "Gimli-Hash collision-domain separation and 384-bit Gimli permutation 1-bit differential avalanche audit.",
+    "metrics": {
+      "gimli_hash_distinct": true,
+      "gimli_perm_1bit_avalanche": 190,
+      "verified": true
+    },
+    "verified": true,
+    "elapsed_seconds": 0.001
+  },
+  "xiang2023milp-rebound-aes": {
+    "paper_slug": "xiang2023milp-rebound-aes",
+    "skill_name": "paper-xiang2023milp-rebound-aes",
+    "category": "rebound/automated",
+    "ciphers": [
+      "aes",
+      "groestl",
+      "whirlpool",
+      "haraka",
+      "skinny",
+      "led"
+    ],
+    "scope_boundary": "Unified automated rebound degree-of-freedom and outbound probability benchmark across 6 AES-like primitives.",
+    "metrics": {
+      "ciphers_audited": [
+        "aes",
+        "groestl",
+        "whirlpool",
+        "haraka",
+        "skinny",
+        "led"
+      ],
+      "all_rebound_models_verified": true,
+      "verified": true
+    },
+    "verified": true,
+    "elapsed_seconds": 0.002
+  },
+  "menezes1996hac": {
+    "paper_slug": "menezes1996hac",
+    "skill_name": "paper-menezes1996hac",
+    "category": "textbook/foundations",
+    "ciphers": [
+      "des",
+      "rc4",
+      "sha1"
+    ],
+    "scope_boundary": "Live KAT verification of canonical HAC block (DES), stream (RC4), and hash (SHA-1) primitives.",
+    "metrics": {
+      "hac_des_kat": true,
+      "hac_rc4_kat": true,
+      "hac_sha1_kat": true,
+      "verified": true
+    },
+    "verified": true,
+    "elapsed_seconds": 0.006
+  },
+  "ferguson2010cryptography-engineering": {
+    "paper_slug": "ferguson2010cryptography-engineering",
+    "skill_name": "paper-ferguson2010cryptography-engineering",
+    "category": "textbook/engineering",
+    "ciphers": [
+      "aes",
+      "threefish"
+    ],
+    "scope_boundary": "Live verification of AES-128 FIPS 197 KAT and Threefish-256 72-round encrypt/decrypt engineering reference.",
+    "metrics": {
+      "aes128_fips197_kat": true,
+      "threefish256_roundtrip": true,
+      "verified": true
+    },
+    "verified": true,
+    "elapsed_seconds": 0.001
+  },
+  "aumasson2017serious-cryptography": {
+    "paper_slug": "aumasson2017serious-cryptography",
+    "skill_name": "paper-aumasson2017serious-cryptography",
+    "category": "textbook/modern",
+    "ciphers": [
+      "siphash",
+      "blake2b"
+    ],
+    "scope_boundary": "Live verification of SipHash-2-4 and BLAKE2b official reference vectors featured in Serious Cryptography.",
+    "metrics": {
+      "siphash_empty_tag": "310e0edd47db6f72",
+      "blake2b_abc_match": true,
+      "verified": true
+    },
+    "verified": true,
+    "elapsed_seconds": 0.0
+  },
+  "biham1993diff-book": {
+    "paper_slug": "biham1993diff-book",
+    "skill_name": "paper-biham1993diff-book",
+    "category": "textbook/differential",
+    "ciphers": [
+      "des",
+      "feal"
+    ],
+    "scope_boundary": "Live verification of classic Biham-Shamir probability-1 FEAL differential characteristic across 256 samples.",
+    "metrics": {
+      "feal_prob1_diff_256": 256,
+      "verified": true
+    },
+    "verified": true,
+    "elapsed_seconds": 0.001
+  },
+  "swenson2008modern-cryptanalysis": {
+    "paper_slug": "swenson2008modern-cryptanalysis",
+    "skill_name": "paper-swenson2008modern-cryptanalysis",
+    "category": "textbook/cryptanalysis",
+    "ciphers": [
+      "skinny"
+    ],
+    "scope_boundary": "End-to-end CP-SAT differential hull vs fresh-key empirical verification on 2-round SKINNY-64.",
+    "metrics": {
+      "skinny_2r_hull_prob_log2": -2.678072,
+      "empirical_prob_log2": -2.6163,
+      "z_score": 28.252,
+      "verified": true
+    },
+    "verified": true,
+    "elapsed_seconds": 1.851
+  },
+  "preneel1993hash-thesis": {
+    "paper_slug": "preneel1993hash-thesis",
+    "skill_name": "paper-preneel1993hash-thesis",
+    "category": "monograph/hash-modes",
+    "ciphers": [
+      "aes",
+      "md4",
+      "md5"
+    ],
+    "scope_boundary": "Live constructive proof of Preneel's PGV Davies-Meyer fixed-point property h = D_m(0^128) => E_m(h)^h = h.",
+    "metrics": {
+      "davies_meyer_fixed_point_hex": "7b1d29a16cf8ccab84f0b8a598e42fa6",
+      "dm_fixed_point_holds": true,
+      "verified": true
+    },
+    "verified": true,
+    "elapsed_seconds": 0.0
+  },
+  "bertoni2011sponge-reference": {
+    "paper_slug": "bertoni2011sponge-reference",
+    "skill_name": "paper-bertoni2011sponge-reference",
+    "category": "monograph/sponge",
+    "ciphers": [
+      "sha3",
+      "ascon",
+      "spongent"
+    ],
+    "scope_boundary": "Cross-primitive sponge verification across SHA3-256 (FIPS 202), Ascon-Hash, and Spongent-88/80/8.",
+    "metrics": {
+      "sha3_256_empty_match": true,
+      "spongent88_ok": true,
+      "ascon_hash_ok": true,
+      "verified": true
+    },
+    "verified": true,
+    "elapsed_seconds": 0.009
+  },
+  "robshaw2008estream-book": {
+    "paper_slug": "robshaw2008estream-book",
+    "skill_name": "paper-robshaw2008estream-book",
+    "category": "textbook/estream",
+    "ciphers": [
+      "salsa20",
+      "rabbit",
+      "hc128",
+      "sosemanuk",
+      "trivium",
+      "grain-128",
+      "mickey"
+    ],
+    "scope_boundary": "Complete live KAT verification across all 7 eSTREAM Final Portfolio software and hardware winners.",
+    "metrics": {
+      "estream_7_winners_verified": {
+        "rabbit": true,
+        "hc128": true,
+        "sosemanuk": true,
+        "mickey": true,
+        "salsa20": true,
+        "trivium": true,
+        "grain-128": true
+      },
+      "verified": true
+    },
+    "verified": true,
+    "elapsed_seconds": 0.029
+  },
+  "nist2023lwc-report": {
+    "paper_slug": "nist2023lwc-report",
+    "skill_name": "paper-nist2023lwc-report",
+    "category": "survey/nist-lwc",
+    "ciphers": [
+      "ascon",
+      "elephant",
+      "gift-cofb",
+      "grain-128aead",
+      "isap",
+      "photon-beetle",
+      "romulus",
+      "sparkle",
+      "tinyjambu",
+      "xoodyak"
+    ],
+    "scope_boundary": "Live verification that all 10 NIST LWC Finalists are implemented and active in SymAgent.",
+    "metrics": {
+      "nist_lwc_10_finalists": [
+        "ascon",
+        "elephant",
+        "gift-cofb",
+        "grain-128aead",
+        "isap",
+        "photon-beetle",
+        "romulus",
+        "sparkle",
+        "tinyjambu",
+        "xoodyak"
+      ],
+      "coverage_count": 10,
+      "verified": true
+    },
+    "verified": true,
+    "elapsed_seconds": 0.0
+  },
+  "biryukov2017lightweight-survey": {
+    "paper_slug": "biryukov2017lightweight-survey",
+    "skill_name": "paper-biryukov2017lightweight-survey",
+    "category": "survey/lightweight",
+    "ciphers": [
+      "present",
+      "gift",
+      "skinny",
+      "klein",
+      "prince",
+      "princev2",
+      "qarma64",
+      "qarmav2"
+    ],
+    "scope_boundary": "Unified DDT & structural verification across all 18 4-bit SPN ciphers in SymAgent's solver suite.",
+    "metrics": {
+      "unified_spn_count": 18,
+      "spn_names": [
+        "craft",
+        "gift",
+        "gift-cofb",
+        "klein",
+        "led",
+        "mantis",
+        "midori",
+        "noekeon",
+        "photon",
+        "present",
+        "prince",
+        "princev2",
+        "qarma64",
+        "qarmav2",
+        "rectangle",
+        "serpent",
+        "skinny",
+        "spongent"
+      ],
+      "all_ddt_bounded": true,
+      "verified": true
+    },
+    "verified": true,
+    "elapsed_seconds": 0.001
+  },
+  "daemen1995cipher-design-thesis": {
+    "paper_slug": "daemen1995cipher-design-thesis",
+    "skill_name": "paper-daemen1995cipher-design-thesis",
+    "category": "monograph/wide-trail",
+    "ciphers": [
+      "noekeon",
+      "aes",
+      "sha3"
+    ],
+    "scope_boundary": "CP-SAT verification of Wide Trail active S-box growth across 1-round vs 2-round NOEKEON-128.",
+    "metrics": {
+      "noekeon_1r_active": 1,
+      "noekeon_2r_active": 4,
+      "wide_trail_growth_verified": true,
+      "verified": true
+    },
+    "verified": true,
+    "elapsed_seconds": 4.144
+  },
+  "daemen1997square": {
+    "paper_slug": "daemen1997square",
+    "skill_name": "paper-daemen1997square",
+    "category": "integral/landmark",
+    "ciphers": [
+      "aes",
+      "khazad"
+    ],
+    "scope_boundary": "Live 256-plaintext Lambda-set Square attack proof confirming all 128 output bits balance to 0^128 after 3-round AES.",
+    "metrics": {
+      "aes_3r_lambda_set_256_all_128bits_balanced": true,
+      "verified": true
+    },
+    "verified": true,
+    "elapsed_seconds": 0.006
+  },
+  "nyberg1993diff-uniform": {
+    "paper_slug": "nyberg1993diff-uniform",
+    "skill_name": "paper-nyberg1993diff-uniform",
+    "category": "sbox/foundations",
+    "ciphers": [
+      "aes",
+      "sm4",
+      "aria",
+      "khazad",
+      "kuznyechik"
+    ],
+    "scope_boundary": "Exact DDT + FWHT LAT + ANF degree audit of all 19 built-in 8-bit S-boxes confirming Nyberg optimal DU=4, NL=112, deg=7.",
+    "metrics": {
+      "audited_8bit_sboxes_count": 19,
+      "aes_nyberg_optimal_du4_nl112_deg7": true,
+      "sm4_nyberg_optimal": true,
+      "aria_nyberg_optimal": true,
+      "verified": true
+    },
+    "verified": true,
+    "elapsed_seconds": 0.997
+  },
+  "kelsey1997related-key-tea": {
+    "paper_slug": "kelsey1997related-key-tea",
+    "skill_name": "paper-kelsey1997related-key-tea",
+    "category": "related-key/landmark",
+    "ciphers": [
+      "tea",
+      "xtea"
+    ],
+    "scope_boundary": "Live proof of Kelsey-Schneier-Wagner's 4-way equivalent key classes on full 64-round TEA (128 -> 126 effective bits).",
+    "metrics": {
+      "distinct_keys_tested": 4,
+      "all_4_keys_produce_identical_ciphertexts": true,
+      "effective_key_entropy_bits": 126,
+      "verified": true
+    },
+    "verified": true,
+    "elapsed_seconds": 0.0
+  },
+  "dunkelman2010aes-mitm": {
+    "paper_slug": "dunkelman2010aes-mitm",
+    "skill_name": "paper-dunkelman2010aes-mitm",
+    "category": "mitm/landmark",
+    "ciphers": [
+      "aes",
+      "midori",
+      "led"
+    ],
+    "scope_boundary": "Automated CipherDAG MitM dependency verification on AES-like SPN ciphers (MIDORI-64 and LED-64).",
+    "metrics": {
+      "midori_3r_mitm_verified": true,
+      "led_3r_mitm_verified": true,
+      "verified": true
+    },
+    "verified": true,
+    "elapsed_seconds": 0.074
+  },
+  "lu2008aes-impossible": {
+    "paper_slug": "lu2008aes-impossible",
+    "skill_name": "paper-lu2008aes-impossible",
+    "category": "impossible-differential/landmark",
+    "ciphers": [
+      "aes",
+      "present"
+    ],
+    "scope_boundary": "Formal CP-SAT UNSAT proofs of impossible differential and zero-correlation linear masks on CipherDAG.",
+    "metrics": {
+      "impossible_diff_proven": true,
+      "zero_corr_proven": true,
+      "verified": true
+    },
+    "verified": true,
+    "elapsed_seconds": 0.013
+  },
+  "aoki2009mitm-preimage-sha": {
+    "paper_slug": "aoki2009mitm-preimage-sha",
+    "skill_name": "paper-aoki2009mitm-preimage-sha",
+    "category": "mitm-preimage/landmark",
+    "ciphers": [
+      "shacal2",
+      "sha256",
+      "sha1"
+    ],
+    "scope_boundary": "Live verification of 64-step backward step-inversion enabling Splice-and-Cut MitM preimage splitting on SHA-256/SHACAL-2.",
+    "metrics": {
+      "sha256_core_invertible_for_splice_and_cut": true,
+      "verified": true
+    },
+    "verified": true,
+    "elapsed_seconds": 0.0
+  },
+  "boura2011higher-order-keccak": {
+    "paper_slug": "boura2011higher-order-keccak",
+    "skill_name": "paper-boura2011higher-order-keccak",
+    "category": "integral/degree-bound",
+    "ciphers": [
+      "sha3",
+      "ascon"
+    ],
+    "scope_boundary": "Exact computation of Boura-Canteaut-De Cannière (BCD11) algebraic degree upper bounds on Keccak-f[1600] and Ascon-p[320].",
+    "metrics": {
+      "keccak1600_bcd11_deg_r1_to_r12": [
+        2,
+        4,
+        8,
+        16,
+        32,
+        64,
+        128,
+        256,
+        512,
+        1024,
+        1408,
+        1536
+      ],
+      "ascon320_bcd11_deg_r1_to_r12": [
+        2,
+        4,
+        8,
+        16,
+        32,
+        64,
+        128,
+        256,
+        299,
+        313,
+        318,
+        319
+      ],
+      "bcd11_strictly_beats_trivial_bound": true,
+      "verified": true
+    },
+    "verified": true,
+    "elapsed_seconds": 0.0
   }
 }

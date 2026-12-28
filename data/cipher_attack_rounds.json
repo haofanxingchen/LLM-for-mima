@@ -1,8 +1,8 @@
 {
-  "generated_at": "2026-12-28T22:37:16",
+  "generated_at": "2026-12-28T22:49:03",
   "total_ciphers": 130,
   "total_attacks": 341,
-  "total_papers": 570,
+  "total_papers": 602,
   "frontiers": [
     {
       "cipher_slug": "3des",
