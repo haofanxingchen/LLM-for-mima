@@ -275,7 +275,7 @@ def test_visual_workbench_pages_and_actions(isolated_db: Path) -> None:
     assert r_wb.status_code == 200
     wb_html = r_wb.get_data(as_text=True)
     assert "可视化操作工作台" in wb_html
-    assert "80 篇论文一键复现" in wb_html
+    assert "篇论文一键复现" in wb_html
 
     r_cat = client.get("/api/workbench/catalog")
     assert r_cat.status_code == 200

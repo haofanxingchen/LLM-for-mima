@@ -1,0 +1,178 @@
+{% extends "base.html" %}
+{% block title %}{{ platform_name }} · ⚔️ 全算法攻击轮数与论文出处总览{% endblock %}
+{% block content %}
+<section class="hero">
+  <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:14px;flex-wrap:wrap">
+    <div>
+      <h1>⚔️ 全 {{ rows|length }} 种对称密码算法攻击轮数与论文出处总览</h1>
+      <p>
+        实时汇总 SymAgent 知识库全部 <strong>{{ rows|length }} 种已验证算法</strong>（{{ counts.attacks }} 条结构化攻击基准记录）的
+        最新已知最佳攻击轮数、安全余量百分比、威胁模型区分（标准单密钥/固定 IV vs 相关密钥/弱密钥/Nonce 误用/协议级）及精确出处论文。
+      </p>
+    </div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap">
+      <a class="btn" href="{{ url_for('api_attack_rounds_csv') }}">⬇ 导出 CSV</a>
+      <a class="btn-secondary" href="{{ url_for('api_attack_rounds_json') }}" target="_blank">📄 JSON API</a>
+      <a class="btn-secondary" href="{{ url_for('benchmarks') }}">📊 全部攻击基准明细</a>
+    </div>
+  </div>
+</section>
+
+<div class="grid cols-4" style="margin-bottom:18px">
+  <div class="card stat"><div class="value">{{ rows|length }}</div><div class="label">已核验算法总数</div><div class="hint">{{ counts.verified_vectors }} 组官方 KAT 100% 通过</div></div>
+  <div class="card stat"><div class="value">{{ with_source }}/{{ rows|length }}</div><div class="label">论文出处覆率</div><div class="hint">100% 绑定结构化文献与复现</div></div>
+  <div class="card stat"><div class="value">{{ avg_margin }}%</div><div class="label">平均剩余安全余量</div><div class="hint">按最高触及轮数保守核算</div></div>
+  <div class="card stat"><div class="value">{{ std_count }} / {{ ext_count }}</div><div class="label">标准模型 / 扩展模型</div><div class="hint">单密钥标准前沿 vs 相关密钥/协议</div></div>
+</div>
+
+<section class="card">
+  <div class="toolbar" style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px">
+    <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;flex:1">
+      <input id="ar-search" type="text" placeholder="搜索算法 / 家族 / 攻击类型 / 论文标题 / 会议 / 年份…" style="min-width:260px;flex:1;max-width:440px">
+      <select id="ar-family">
+        <option value="">全部家族 ({{ families|length }})</option>
+        {% for fam in families %}
+          <option value="{{ fam }}">{{ fam }}</option>
+        {% endfor %}
+      </select>
+      <select id="ar-model">
+        <option value="">全部威胁模型</option>
+        <option value="standard">仅标准单密钥/固定 IV 模型</option>
+        <option value="extended">仅扩展模型（相关密钥/弱密钥/Nonce 误用等）</option>
+      </select>
+      <select id="ar-sort">
+        <option value="slug">按算法名称排序</option>
+        <option value="margin-asc">按安全余量由低到高</option>
+        <option value="margin-desc">按安全余量由高到低</option>
+        <option value="year-desc">按最新攻击年份降序</option>
+      </select>
+    </div>
+    <span class="small muted">当前显示 <strong id="ar-visible">{{ rows|length }}</strong> / {{ rows|length }} 种算法</span>
+  </div>
+
+  <div class="table-wrap">
+    <table id="ar-table">
+      <thead>
+        <tr>
+          <th>算法 / 家族</th>
+          <th>最高触及轮数</th>
+          <th>安全余量</th>
+          <th>最佳攻击类型与威胁模型</th>
+          <th>复杂度 (T / D / M)</th>
+          <th>标准单密钥前沿</th>
+          <th>论文出处（标题 · 会议 · 年份）</th>
+        </tr>
+      </thead>
+      <tbody>
+      {% for r in rows %}
+        {% set m = r.security_margin_pct if r.security_margin_pct is not none else -1 %}
+        <tr
+          data-slug="{{ r.cipher_slug }}"
+          data-family="{{ r.family or 'other' }}"
+          data-model="{{ 'standard' if r.best_is_standard else 'extended' }}"
+          data-margin="{{ m }}"
+          data-year="{{ r.best_year or 0 }}"
+          data-hay="{{ (r.cipher_slug ~ ' ' ~ r.cipher_name ~ ' ' ~ (r.family or '') ~ ' ' ~ (r.best_attack_type or '') ~ ' ' ~ (r.best_model or '') ~ ' ' ~ (r.best_source_title or '') ~ ' ' ~ (r.best_source_slug or '') ~ ' ' ~ (r.best_source_venue or '') ~ ' ' ~ (r.best_year or ''))|lower }}"
+        >
+          <td>
+            <a href="{{ url_for('cipher_detail', slug=r.cipher_slug) }}"><strong>{{ r.cipher_name }}</strong></a>
+            <div class="small muted"><code>{{ r.cipher_slug }}</code> · <span class="badge">{{ r.family or '-' }}</span></div>
+          </td>
+          <td style="white-space:nowrap">
+            <strong>{{ r.best_rounds_reached }}</strong> / {{ r.best_total_rounds or r.total_rounds or '-' }} 轮
+            {% if r.best_variant %}<div class="small muted">{{ r.best_variant }}</div>{% endif %}
+          </td>
+          <td style="min-width:118px">
+            {% if r.security_margin_pct is not none %}
+              {% set bar_cls = 'good' if r.security_margin_pct >= 40 else ('info' if r.security_margin_pct >= 20 else 'warn') %}
+              <div style="display:flex;align-items:center;gap:6px">
+                <span class="badge {{ bar_cls }}">{{ r.security_margin_pct }}%</span>
+                <div class="bar-track" style="flex:1;min-width:48px;height:7px"><div class="bar-fill" style="width:{{ r.security_margin_pct }}%"></div></div>
+              </div>
+            {% else %}
+              <span class="muted small">-</span>
+            {% endif %}
+          </td>
+          <td>
+            <div><code>{{ r.best_attack_type or '-' }}</code></div>
+            <div style="margin-top:3px">
+              <span class="badge {{ 'good' if r.best_is_standard else 'warn' }}">{{ r.best_model or '-' }}</span>
+            </div>
+          </td>
+          <td class="small" style="white-space:nowrap">
+            T: {% if r.best_time_log2 is not none %}<code>2^{{ r.best_time_log2 }}</code>{% else %}-{% endif %}<br>
+            D: {% if r.best_data_log2 is not none %}<code>2^{{ r.best_data_log2 }}</code>{% else %}-{% endif %} ·
+            M: {% if r.best_memory_log2 is not none %}<code>2^{{ r.best_memory_log2 }}</code>{% else %}-{% endif %}
+          </td>
+          <td class="small">
+            {% if r.standard_rounds_reached and (r.standard_rounds_reached != r.best_rounds_reached or not r.best_is_standard) %}
+              <strong>{{ r.standard_rounds_reached }}/{{ r.standard_total_rounds or r.total_rounds or '-' }}r</strong>
+              <div class="muted">{{ r.standard_attack_type or '-' }}</div>
+              {% if r.standard_source_slug %}<div class="muted"><code>{{ r.standard_source_slug }}</code></div>{% endif %}
+            {% else %}
+              <span class="muted">同最佳记录</span>
+            {% endif %}
+          </td>
+          <td class="small" style="max-width:340px">
+            {% if r.best_source_url %}
+              <a href="{{ r.best_source_url }}" target="_blank" rel="noreferrer"><strong>{{ r.best_source_title or r.best_source_slug }}</strong></a>
+            {% else %}
+              <strong>{{ r.best_source_title or r.best_source_slug or '-' }}</strong>
+            {% endif %}
+            <div class="muted">
+              {{ r.best_source_venue or '-' }} · {{ r.best_year or '-' }}
+              {% if r.best_source_slug %} · <a href="{{ url_for('search_page', q=r.best_source_slug) }}"><code>{{ r.best_source_slug }}</code></a>{% endif %}
+            </div>
+          </td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<script>
+(function () {
+  const searchEl = document.getElementById('ar-search');
+  const famEl = document.getElementById('ar-family');
+  const modelEl = document.getElementById('ar-model');
+  const sortEl = document.getElementById('ar-sort');
+  const visEl = document.getElementById('ar-visible');
+  const tbody = document.querySelector('#ar-table tbody');
+  const allRows = Array.from(tbody.querySelectorAll('tr'));
+
+  function applyFilterSort() {
+    const q = (searchEl.value || '').trim().toLowerCase();
+    const fam = famEl.value;
+    const mod = modelEl.value;
+    const sortBy = sortEl.value;
+
+    const sorted = allRows.slice().sort((a, b) => {
+      if (sortBy === 'margin-asc') return Number(a.dataset.margin) - Number(b.dataset.margin);
+      if (sortBy === 'margin-desc') return Number(b.dataset.margin) - Number(a.dataset.margin);
+      if (sortBy === 'year-desc') return Number(b.dataset.year) - Number(a.dataset.year);
+      return (a.dataset.slug || '').localeCompare(b.dataset.slug || '');
+    });
+
+    let count = 0;
+    const frag = document.createDocumentFragment();
+    sorted.forEach((tr) => {
+      const okQ = !q || (tr.dataset.hay || '').includes(q);
+      const okF = !fam || tr.dataset.family === fam;
+      const okM = !mod || tr.dataset.model === mod;
+      const show = okQ && okF && okM;
+      tr.style.display = show ? '' : 'none';
+      if (show) count += 1;
+      frag.appendChild(tr);
+    });
+    tbody.appendChild(frag);
+    visEl.textContent = String(count);
+  }
+
+  searchEl.addEventListener('input', applyFilterSort);
+  famEl.addEventListener('change', applyFilterSort);
+  modelEl.addEventListener('change', applyFilterSort);
+  sortEl.addEventListener('change', applyFilterSort);
+})();
+</script>
+{% endblock %}

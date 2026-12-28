@@ -1,7 +1,7 @@
 # SymAgent · 智能体对称密码分析与自主研究平台
 
 > **一句话说出你的研究目标，让 AI 自动检索知识库、自主规划多步求解方案、调用密码分析工具并输出可复核证据报告。**
-> 覆盖 **100 个已核验算法（251 组 KAT）**、**534 篇结构化文献**、**68 项国际/国密标准**、**301 条攻击基准（100% 绑定论文出处、区分器轮数与积分平衡位 100% 完整）**、**534/534 篇可运行论文复现（100% 覆盖）**、**45 张可执行方法卡**、**595 套 `SKILL.md` 技能包**、**14 个统一 SPN/CipherDAG 自动化求解器（四格式形式化导出）**、**全论文交互式知识图谱（`/graph`）**、**78 个 Agent 工具** 与 **13 个原生 MCP 工具**。
+> 覆盖 **130 个已核验算法（311 组官方 KAT 100% 通过）**、**602 篇结构化文献（602/602 篇 100% 可运行复现）**、**101 项国际/国密标准**、**341 条攻击基准（100% 绑定论文出处、区分器轮数与积分平衡位 100% 完整）**、**56 张可执行方法卡（42 项已实现）**、**78 个代码/求解器模板**、**663 套 `SKILL.md` 技能包**、**18 个统一 SPN / 26 个 CipherDAG 形式化求解器（4 格式导出 + 形式化 UNSAT 证明）**、**19 个真实 8-bit S 盒 FWHT+ANF 审计器**、**SPN Hull 聚类 / Rebound / MitM / Fresh-Key 实测引擎**、**交互式攻击轮数总览（`/attack-rounds`）与全论文知识图谱（`/graph`）**、**78 个 Agent 工具** 与 **19 个原生 MCP 2.0 工具**。
 
 > 📖 **完整上手手册**：请阅读 [《SymAgent 用户指南》](docs/用户指南.md) —— 安装部署、Web 副驾 / 可视化工作台 / 命令行三种用法、典型研究实战与常见问题排查。
 
@@ -18,7 +18,7 @@ pip install -r requirements.txt
 pip install -e .
 
 symagent init                       # 初始化 SQLite 并导入 kb/ 知识库（首次必须）
-symagent doctor                     # 体检：数据库 / 知识库 / 100 算法 251 组测试向量
+symagent doctor                     # 体检：数据库 / 知识库 / 130 算法 311 组测试向量
 ```
 
 ### 2. 启动使用
@@ -41,8 +41,8 @@ symagent ask                        # 进入交互式多轮副驾（输入 1/2/3
 ## 🧩 三大一体化工作模式
 
 1. **✨ 智能副驾（Web `/copilot` · CLI `symagent ask`）**：自然语言描述目标 → 自动解析算法与意图 → 语义检索知识库 → 规划多步实验 → 调用真实求解器并独立核验 → 输出中文报告（支持一键导出 `.md` 报告与推荐追问）。
-2. **🎛️ 可视化操作工作台（Web `/workbench`）**：鼠标点选运行 56 算法 KAT 验签、CLAASP `CipherDAG` 差分/线性/雪崩分析、**4 格式形式化模型编译与一键下载**（`.cnf` / `.smt2` / `.lp` / `.mzn`）、`sboxU` S 盒对比与仿射等价判定、80 篇论文一键复现、跨语种语义检索与 13 项前沿专题。
-3. **⌨️ 命令行工作台（Web `/console` · 任意页面 `` Ctrl+` `` · 本地终端）**：网页内嵌安全终端与本地 `symagent` CLI 完全一致，随时无缝切换。
+2. **🎛️ 可视化操作工作台（Web `/workbench` & `/attack-rounds`）**：鼠标点选运行 **130 算法 KAT 验签**、**26 预设 CLAASP `CipherDAG`** 差分/线性/雪崩分析、**4 格式形式化模型编译与一键下载**（`.cnf` / `.smt2` / `.lp` / `.mzn`）、**SPN Hull 聚类 / Rebound 回弹 / MitM / 新鲜密钥实测 / 19×8-bit S 盒审计 / 形式化 UNSAT 证明**、`sboxU` 4-bit S 盒对比与仿射等价判定、**602 篇论文一键复现**、**130 算法攻击轮数与论文出处交互总览（支持 CSV/JSON 导出）** 与跨语种语义检索。
+3. **⌨️ 命令行工作台（Web `/console` · 任意页面 `` Ctrl+` `` · 本地终端）**：网页内嵌安全终端与本地 `symagent` CLI（含 `spn-hull`、`rebound`、`mitm-dag`、`empirical-verify`、`audit-sboxes-8bit`、`dag-prove`、`attack-frontier` 等子命令）完全一致，随时无缝切换。
 
 ---
 
@@ -50,11 +50,11 @@ symagent ask                        # 进入交互式多轮副驾（输入 1/2/3
 
 | 维度 | 当前实测规模 | 代表能力与模块 |
 | --- | --- | --- |
-| **参考算法动物园** | **100/100 算法 · 251/251 KAT** | AES / DES / SM4 / ARIA / PRESENT / GIFT / GIFT-COFB / SKINNY / MANTIS / SPECK / SIMON / KASUMI / IDEA / Blowfish / KATAN / AEGIS-128L / Ascon / ChaCha20-Poly1305 / SNOW 3G / SNOW-V / RC4 / MD4 / SHA-2/3 / MiMC / Poseidon2 等（详见 [100 算法攻击轮数与论文出处总表](docs/cipher_attack_rounds.md)） |
-| **自动化求解与导出** | **CLAASP 级 IR + 4 格式导出** | `CipherDAG` 精确差分/精确线性（Wallén 模加自动机）/雪崩 SAC+BIC；一键导出并实时验证 DIMACS CNF（PySAT）/ SMT-LIB2（Z3）/ CPLEX LP / MiniZinc |
-| **S 盒与前沿原语** | **sboxU 级 + 21+ 原语** | CCZ 不变量与 4-bit 仿射等价求解、AutoDiVer 多密钥可达性、AlphaEvolve 进化差分-线性区分器、CryptanalysisBench 5 项盲测发现基准（5/5）、积分/可分性/不可能差分/回旋镖/原像/量子资源估算 |
-| **知识库与论文复现** | **534 文献 · 534/534 复现 · 595 技能** | A–K + Modern-47 + 经典/3GPP/CAESAR/NIST LWC/AO 全覆盖 + 2024–2026 前沿；**40/40 可执行方法卡**；**534/534 篇可一键运行复现论文（100% 核验）**；**595 套 `SKILL.md` 技能包**；**全论文语义知识图谱（`/graph` + `docs/paper_knowledge_graph.html`）**；**100 算法攻击轮数与出处总表（`docs/cipher_attack_rounds.md`）**；离线跨语种语义 + FTS5 RRF 混合检索 |
-| **多智能体与治理** | **78 工具 · 团队队列 · 独立盲审** | 8 角色硬白名单与隔离（`standard`/`clean_room`/`zero_import`）、纪律 #1 分层路由、Web 后台串行队列（`/team`）、**两阶段 SHA-256 不可变首稿盲审（`/reviews`）**、工具枚举自纠、有界活记忆、全文文献库、异步长程计算、证据链哈希校验与 MCP Server |
+| **参考算法动物园** | **130/130 算法 · 311/311 KAT** | 完整覆盖 **NIST LWC 10/10 决赛算法**（Ascon/Elephant/GIFT-COFB/Grain-128AEAD/ISAP/PHOTON-Beetle/Romulus/SPARKLE/TinyJAMBU/Xoodyak）、**CAESAR 全优胜组合**（AEGIS-128L/Deoxys-II/MORUS/OCB3/Ascon/ACORN）、**eSTREAM 100% 最终组合**（HC-128/Rabbit/Salsa20/SOSEMANUK/Grain/MICKEY/Trivium）、AES/SHA-3/NESSIE/国密/GOST/经典里程碑及现代低延迟/ZK/FHE（PRINCEv2/QARMAv2/Orthros/KLEIN/Monolith/Poseidon/GMiMC/Kreyvium 等，详见 [130 算法攻击轮数与论文出处总表](docs/cipher_attack_rounds.md) 与 Web `/attack-rounds`） |
+| **自动化求解与导出** | **18 SPN · 26 CipherDAG · 4 格式** | `CipherDAG`（含 `AND`/`SHIFT`/`ROT`/`ADD`/`SBOX`/`LINEAR`）精确差分/精确线性（Wallén 自动机）/完备 CP-SAT 不可能差分与零相关形式化证明；一键导出并实时验证 DIMACS CNF（PySAT）/ SMT-LIB2（Z3）/ CPLEX LP / MiniZinc |
+| **高级分析与审计引擎** | **27 个引擎 · 19×8-bit S 盒** | **通用 SPN 差分/线性壳聚类（`spn_hull`）**、**自动化 Rebound/Super-Sbox 入站求解（`rebound_analyzer`）**、**CipherDAG MitM/Biclique（`mitm_analyzer`）**、**Fresh-Key 差分/DL/回旋镖实测校准（`empirical_verifier`）**、**19 个真实 8-bit S 盒 FWHT+Möbius ANF 审计**、`sboxU` 4-bit 仿射等价、AlphaEvolve 进化区分器与 5 项盲测发现基准（5/5） |
+| **知识库与论文复现** | **602 文献 · 602/602 复现 · 663 技能** | 覆盖 A–K 全方向（含 24 篇 Category I 回弹文献、11 部权威专著教材、2024–2026 顶会前沿）；**101 项国际/国密标准**；**56 张方法卡（42 项已实现）**；**78 个代码/求解器模板**；**602/602 篇 100% 可一键运行复现**；**663 套 `SKILL.md` 技能包**；**全论文语义知识图谱（1,452 节点 / 5,056 边，`/graph` + `docs/paper_knowledge_graph.html`）** |
+| **多智能体与 MCP 2.0** | **78 工具 · 19 MCP 工具 · 独立盲审** | 8 角色硬白名单与隔离（`standard`/`clean_room`/`zero_import`）、Web 后台串行队列（`/team`）、**两阶段 SHA-256 不可变首稿盲审（`/reviews`）**、长程自主探索循环（`/missions`）、有界活记忆、全文文献库、异步长程计算、证据链哈希校验与 **MCP Server 2.0（19 工具）** |
 
 ---
 
@@ -66,9 +66,10 @@ symagent/
 ├─ configs/                     # platform.yaml / providers.yaml（求解器与 LLM 提供商配置）
 ├─ kb/                          # 知识库唯一事实源（ciphers / literature / standards / benchmarks / methods / skills）
 ├─ src/symagent/
-│  ├─ ciphers/                  # 56 个参考算法实现
-│  ├─ analysis/                 # 差分/线性/积分/不可能/回旋镖/CipherDAG/模型导出/进化区分器/80 篇复现套件
-│  ├─ agent/                    # ReAct 循环、78 工具、枚举自纠、反空转护栏、会话管理
+│  ├─ ciphers/                  # 130 个官方 KAT 核验参考算法实现
+│  ├─ analysis/                 # 差分/线性/SPN壳/Rebound/MitM/实测校准/8-bit S盒/CipherDAG/4格式导出/进化区分器/602 篇复现套件
+│  ├─ agent/                    # ReAct 循环、78 工具（27 高级引擎）、枚举自纠、反空转护栏、会话管理
+│  ├─ mcp_server.py             # 原生零依赖 MCP Server 2.0（19 工具）
 │  ├─ copilot.py                # 智能副驾引擎
 │  ├─ web_console.py            # 可视化工作台 & 网页命令行后端
 │  ├─ web_jobs.py               # Web 后台串行任务队列

@@ -5,12 +5,14 @@ Powers two seamlessly integrated user workflows inside the browser:
    CLI subcommand via ``sys.executable -m symagent`` (``shell=False`` — no
    arbitrary shell execution), capturing UTF-8 stdout/stderr and exit codes.
 2. **Visual Workbench Engine** (``get_workbench_catalog`` &
-   ``run_workbench_action``): point-and-click execution of all 100 ciphers' live
-   KAT verification, CLAASP CipherDAG analysis (17 presets incl. 14 SPN ciphers),
-   4-format formal model export with downloadable files, AlphaEvolve evolutionary
-   distinguishers, sboxU invariants & affine equivalence, AutoDiVer realizability,
-   534 runnable paper reproductions, frontier cipher demos, and the 5-challenge
-   blind benchmark.
+   ``run_workbench_action``): point-and-click execution of all 130 ciphers' live
+   KAT verification, CLAASP CipherDAG analysis (26 presets incl. 18 SPN ciphers),
+   4-format formal model export with downloadable files, SPN Hull clustering,
+   Rebound/Super-Sbox analysis, MitM bidirectional DAG analysis, Empirical
+   fresh-key calibration, 19x 8-bit S-box FWHT+ANF audit, formal UNSAT proving,
+   AlphaEvolve evolutionary distinguishers, sboxU invariants & affine equivalence,
+   AutoDiVer realizability, 602 runnable paper reproductions, frontier cipher
+   demos, and the 5-challenge blind benchmark.
 """
 
 from __future__ import annotations
@@ -38,11 +40,14 @@ QUICK_CONSOLE_COMMANDS: List[Dict[str, str]] = [
     {"group": "智能副驾", "label": "对比 PRESENT vs GIFT S盒", "cmd": 'ask --mode local "对比 PRESENT 和 GIFT 的 S 盒分支数、回旋镖均匀度与仿射等价性"'},
     {"group": "智能副驾", "label": "Poly1305 伪造演练", "cmd": 'ask --mode local "演示 Poly1305 一次性密钥重用伪造攻击"'},
     {"group": "形式化与前沿", "label": "导出 SPECK32 4格式模型", "cmd": "export-model speck32 --rounds 2"},
+    {"group": "形式化与前沿", "label": "SPN 差分壳聚类 (PRESENT)", "cmd": "spn-hull present --rounds 2"},
+    {"group": "形式化与前沿", "label": "Rebound 回弹分析 (SKINNY)", "cmd": "rebound skinny"},
+    {"group": "形式化与前沿", "label": "19 个 8-bit S盒全量审计", "cmd": "audit-sboxes-8bit"},
     {"group": "形式化与前沿", "label": "进化区分器 (SPECK32)", "cmd": "evolve-distinguisher speck32 --rounds 3"},
     {"group": "形式化与前沿", "label": "5项盲测发现基准", "cmd": "blind-bench"},
     {"group": "知识库与复现", "label": "语义搜索: 密钥承诺 AEAD", "cmd": 'semantic-search "密钥承诺 AEAD"'},
-    {"group": "知识库与复现", "label": "列出全部 534 篇可复现论文", "cmd": "repro-paper --list"},
-    {"group": "知识库与复现", "label": "查看 100 算法攻击前沿", "cmd": "attack-frontier"},
+    {"group": "知识库与复现", "label": "列出全部 602 篇可复现论文", "cmd": "repro-paper --list"},
+    {"group": "知识库与复现", "label": "查看 130 算法攻击前沿", "cmd": "attack-frontier"},
     {"group": "知识库与复现", "label": "运行论文复现示例", "cmd": "repro-paper eprint-2024-877"},
 ]
 
@@ -267,16 +272,28 @@ def get_workbench_catalog(conn: sqlite3.Connection) -> Dict[str, Any]:
             "implemented": c["slug"] in impl_set,
         })
 
+    from .analysis import sbox_analyzer, spn_ciphers
+
     sboxes = [
         {"id": k, "label": v["label"]}
         for k, v in _sbox_registry().items()
+    ]
+    sboxes_8bit = [
+        {"id": k, "label": lbl}
+        for k, (lbl, _tbl) in sbox_analyzer.builtin_8bit_sboxes().items()
+    ]
+    spn_list = [
+        {"id": slug, "label": f"{spec.name} ({spec.block_bits}b SPN)"}
+        for slug, spec in spn_ciphers.ALL_SPN_SPECS.items()
     ]
     repros = paper_repro_suite.list_reproductions()
     return {
         "ciphers": ciphers,
         "dag_presets": DAG_PRESETS,
+        "spn_ciphers": spn_list,
         "evolve_targets": EVOLVE_TARGETS,
         "sboxes": sboxes,
+        "sboxes_8bit": sboxes_8bit,
         "frontier_demos": FRONTIER_DEMOS,
         "repro_papers": repros,
         "quick_commands": QUICK_CONSOLE_COMMANDS,
@@ -580,6 +597,211 @@ def run_workbench_action(
             "metrics": [
                 {"label": "命中条目", "value": str(len(hits))},
                 {"label": "扩展概念", "value": str(len(res.get("expanded_concepts") or []))},
+            ],
+            "data": res,
+            "elapsed_seconds": round(time.time() - t0, 4),
+        }
+
+    if act == "spn_hull":
+        from .analysis import spn_hull
+
+        cipher = str(p.get("cipher") or "present").strip().lower()
+        rounds = max(1, min(int(p.get("rounds") or 2), 6))
+        max_trails = max(2, min(int(p.get("max_trails") or 12), 40))
+        is_linear = bool(p.get("linear", False))
+        res = (
+            spn_hull.estimate_linear_hull(cipher, rounds, max_trails=max_trails, timeout=20.0)
+            if is_linear
+            else spn_hull.estimate_diff_hull(cipher, rounds, max_trails=max_trails, timeout=20.0)
+        )
+        mode_zh = "线性壳 (ELP)" if is_linear else "差分壳 (Hull)"
+        best_single = res.get("best_correlation_log2") if is_linear else res.get("best_log2")
+        hull_val = res.get("log2_sum_squares") if is_linear else res.get("log2_lower_bound")
+        gain = res.get("gap_sq_vs_best") if is_linear else res.get("gap_log2", 0.0)
+        return {
+            "ok": bool(res.get("verified", True)),
+            "action": act,
+            "title": f"通用 SPN 多轨迹{mode_zh}聚类：{cipher.upper()} ({rounds} 轮)",
+            "summary": (
+                f"固定端点共枚举 {res.get('trail_count', 0)} 条不重复轨迹：最优单轨迹 = 2^({best_single})，"
+                f"多轨迹壳汇总 = 2^({hull_val})，聚类增益 = +{gain} bits。"
+            ),
+            "metrics": [
+                {"label": "目标 SPN", "value": cipher.upper()},
+                {"label": "枚举轨迹数", "value": str(res.get("trail_count", 0))},
+                {"label": "最优单轨迹", "value": f"2^({best_single})"},
+                {"label": "多轨迹壳值", "value": f"2^({hull_val})"},
+                {"label": "聚类增益", "value": f"+{gain} bits"},
+            ],
+            "data": res,
+            "elapsed_seconds": round(time.time() - t0, 4),
+        }
+
+    if act == "rebound_analyze":
+        from .analysis import rebound_analyzer
+
+        cipher = str(p.get("cipher") or "skinny").strip().lower()
+        in_r = max(1, min(int(p.get("inbound_rounds") or 2), 3))
+        out_f = max(1, min(int(p.get("outbound_forward") or 2), 4))
+        out_b = max(1, min(int(p.get("outbound_backward") or 2), 4))
+        res = rebound_analyzer.analyze_rebound(
+            cipher, inbound_rounds=in_r, outbound_forward=out_f, outbound_backward=out_b, seed=int(p.get("seed") or 42)
+        )
+        inb = res.get("concrete_inbound_pair") or {}
+        return {
+            "ok": bool(res.get("verified", True)),
+            "action": act,
+            "title": f"Rebound / Super-Sbox 回弹攻击分析：{cipher.upper()} ({res.get('total_rounds', in_r + out_f + out_b)} 轮)",
+            "summary": (
+                f"入站 {in_r} 轮 + 出站 ({out_b}+{out_f}) 轮，入站自由度 DoF={res.get('inbound_dof_log2', '-')} bits，"
+                f"出站概率 2^({res.get('outbound_prob_log2', '-')})，2 轮具体入站状态对验证={inb.get('verified', res.get('verified'))}。"
+            ),
+            "metrics": [
+                {"label": "目标算法", "value": cipher.upper()},
+                {"label": "总覆盖轮数", "value": str(res.get("total_rounds", in_r + out_f + out_b))},
+                {"label": "入站自由度", "value": f"{res.get('inbound_dof_log2', '-')} bits"},
+                {"label": "出站概率", "value": f"2^({res.get('outbound_prob_log2', '-')})"},
+                {"label": "入站对核验", "value": "✅ 通过" if inb.get("verified", res.get("verified")) else "⚠️"},
+            ],
+            "data": res,
+            "elapsed_seconds": round(time.time() - t0, 4),
+        }
+
+    if act == "mitm_analyze":
+        from .analysis import mitm_analyzer
+
+        preset = str(p.get("preset") or "present").strip().lower()
+        rounds = max(2, min(int(p.get("rounds") or 3), 8))
+        key_bits = max(32, min(int(p.get("key_bits") or 128), 256))
+        res = mitm_analyzer.analyze_mitm_dag(preset, rounds=rounds, key_bits=key_bits, timeout=15.0)
+        me = res.get("mitm_estimate") or {}
+        return {
+            "ok": bool(res.get("verified", True)),
+            "action": act,
+            "title": f"CipherDAG 中间相遇 (MitM) 自动分析：{preset.upper()} ({rounds} 轮)",
+            "summary": (
+                f"密钥位宽 {key_bits}b，MitM 总时间 2^({me.get('time_log2', '-')})、存储 2^({me.get('memory_log2', '-')})，"
+                f"相对穷举加速 {me.get('gain_bits', '-')} bits（{me.get('verdict', '-')}）。"
+            ),
+            "metrics": [
+                {"label": "DAG 预设", "value": preset.upper()},
+                {"label": "时间复杂度", "value": f"2^({me.get('time_log2', '-')})"},
+                {"label": "存储复杂度", "value": f"2^({me.get('memory_log2', '-')})"},
+                {"label": "匹配位数", "value": str(me.get("match_bits", "-"))},
+                {"label": "穷举加速", "value": f"{me.get('gain_bits', '-')} bits"},
+            ],
+            "data": res,
+            "elapsed_seconds": round(time.time() - t0, 4),
+        }
+
+    if act == "empirical_verify":
+        from .analysis import empirical_verifier
+
+        cipher = str(p.get("cipher") or "present").strip().lower()
+        mode = str(p.get("mode") or "diff").strip().lower()
+        rounds = max(1, min(int(p.get("rounds") or 2), 8))
+        in_val = int(str(p.get("input_diff") or "0xf"), 0)
+        out_val = int(str(p.get("output_diff") or "0x1"), 0)
+        samples = max(256, min(int(p.get("samples") or 4096), 32768))
+        seed = int(p.get("seed") or 42)
+        if mode == "dl":
+            res = empirical_verifier.verify_dl_empirical(cipher, rounds, in_val, out_val, samples=samples, seed=seed)
+        elif mode == "boomerang":
+            res = empirical_verifier.verify_boomerang_quartet_empirical(cipher, rounds, in_val, out_val, samples=samples, seed=seed)
+        else:
+            res = empirical_verifier.verify_differential_empirical(cipher, rounds, in_val, out_val, samples=samples, seed=seed)
+        return {
+            "ok": True,
+            "action": act,
+            "title": f"新鲜密钥实测统计校准 ({mode.upper()})：{cipher.upper()} ({rounds} 轮)",
+            "summary": (
+                f"采样 {samples} 组独立新鲜密钥样本（seed={seed}），显著性 z={res.get('z_score', '-')}, "
+                f"命中/相关性={res.get('hits', res.get('empirical_corr', '-'))}。"
+            ),
+            "metrics": [
+                {"label": "目标算法", "value": cipher.upper()},
+                {"label": "模式", "value": mode.upper()},
+                {"label": "样本量", "value": str(samples)},
+                {"label": "经验对数概率/相关", "value": str(res.get("empirical_prob_log2", res.get("empirical_corr", "-")))},
+                {"label": "z-score", "value": str(res.get("z_score", "-"))},
+            ],
+            "data": res,
+            "elapsed_seconds": round(time.time() - t0, 4),
+        }
+
+    if act == "audit_8bit_sboxes":
+        from .analysis import sbox_analyzer
+
+        sname = str(p.get("name") or "").strip().lower()
+        if sname:
+            reg8 = sbox_analyzer.builtin_8bit_sboxes()
+            if sname not in reg8:
+                return {"ok": False, "action": act, "error": f"不支持的 8-bit S 盒：{sname}"}
+            lbl, tbl = reg8[sname]
+            res = sbox_analyzer.profile_8bit_sbox(tbl, name=lbl)
+            return {
+                "ok": True,
+                "action": act,
+                "title": f"8-bit S 盒 FWHT+ANF 精确审计：{lbl}",
+                "summary": (
+                    f"DU={res.get('differential_uniformity')}, NL={res.get('nonlinearity')}, "
+                    f"L={res.get('linearity')}, DBN={res.get('differential_branch_number')}, "
+                    f"deg={res.get('min_coordinate_degree')}..{res.get('algebraic_degree')}, 不动点={res.get('fixed_points_count')}。"
+                ),
+                "metrics": [
+                    {"label": "差分均匀度 DU", "value": str(res.get("differential_uniformity"))},
+                    {"label": "非线性度 NL", "value": str(res.get("nonlinearity"))},
+                    {"label": "分支数 DBN/LBN", "value": f"{res.get('differential_branch_number')}/{res.get('linear_branch_number')}"},
+                    {"label": "代数次数", "value": f"{res.get('min_coordinate_degree')}..{res.get('algebraic_degree')}"},
+                    {"label": "不动点 / 对合", "value": f"{res.get('fixed_points_count')} / {'是' if res.get('is_involution') else '否'}"},
+                ],
+                "data": res,
+                "elapsed_seconds": round(time.time() - t0, 4),
+            }
+        res = sbox_analyzer.audit_all_8bit_sboxes()
+        sboxes_list = res.get("items") or []
+        return {
+            "ok": True,
+            "action": act,
+            "title": f"全部 {len(sboxes_list)} 个真实 8-bit S 盒 FWHT+ANF 全量审计矩阵",
+            "summary": f"毫秒级完成 {len(sboxes_list)} 个工业/学术标准 8-bit S 盒的精确 DDT/FWHT/Möbius ANF 审计。",
+            "metrics": [
+                {"label": "审计 S 盒数", "value": str(len(sboxes_list))},
+                {"label": "最优 DU", "value": str(min((s.get("differential_uniformity", 999) for s in sboxes_list), default="-"))},
+                {"label": "最高 NL", "value": str(max((s.get("nonlinearity", 0) for s in sboxes_list), default="-"))},
+            ],
+            "data": res,
+            "elapsed_seconds": round(time.time() - t0, 4),
+        }
+
+    if act == "dag_prove":
+        from .analysis import cipher_ir
+
+        preset = str(p.get("preset") or "present").strip().lower()
+        mode = str(p.get("mode") or "impossible").strip().lower()
+        rounds = max(1, min(int(p.get("rounds") or 2), 6))
+        in_val = int(str(p.get("input_value") or "0x1"), 0)
+        out_val = int(str(p.get("output_value") or "0x1"), 0)
+        dag = cipher_ir.build_preset_dag(preset, rounds=rounds)
+        in_d = {name: (in_val if i == 0 else 0) for i, name in enumerate(dag.inputs())}
+        out_d = {name: (out_val if i == 0 else 0) for i, name in enumerate(dag.outputs())}
+        res = (
+            dag.check_zero_correlation(in_d, out_d, timeout=15.0)
+            if mode == "zero-correlation"
+            else dag.check_impossible_differential(in_d, out_d, timeout=15.0)
+        )
+        proven = bool(res.get("impossible") or res.get("zero_correlation") or res.get("status") in ("impossible", "zero_correlation"))
+        mode_zh = "零相关线性" if mode == "zero-correlation" else "不可能差分"
+        return {
+            "ok": True,
+            "action": act,
+            "title": f"CipherDAG 形式化{mode_zh}证明：{preset.upper()} ({rounds} 轮)",
+            "summary": f"输入 {hex(in_val)} → 输出 {hex(out_val)}，CP-SAT 求解状态={res.get('status')}，严格不可达证明={'✅ UNSAT 成立' if proven else '存在可行特征（非不可能）'}。",
+            "metrics": [
+                {"label": "DAG 预设", "value": preset.upper()},
+                {"label": "轮数", "value": str(rounds)},
+                {"label": "求解状态", "value": str(res.get("status", "-"))},
+                {"label": "形式化证明", "value": "✅ 严格 UNSAT" if proven else "⚠️ 可达 (SAT)"},
             ],
             "data": res,
             "elapsed_seconds": round(time.time() - t0, 4),

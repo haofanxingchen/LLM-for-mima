@@ -4194,7 +4194,7 @@ def build_parser() -> argparse.ArgumentParser:
     tmres.add_argument("--json", action="store_true")
     tmres.set_defaults(func=cmd_team_resume)
 
-    rp = sub.add_parser("repro-paper", help="列出或实时执行/独立复核全部 534 篇论文复现实验")
+    rp = sub.add_parser("repro-paper", help="列出或实时执行/独立复核全部 602 篇论文复现实验")
     rp.add_argument("paper", nargs="?", default=None, help="论文 slug 或 skill 名称")
     rp.add_argument("--list", action="store_true", help="列出所有已注册可运行复现")
     rp.add_argument("--category", default=None, help="按子方向过滤（如 A/D/1.2-I）")
@@ -4215,7 +4215,7 @@ def build_parser() -> argparse.ArgumentParser:
     ss.set_defaults(func=cmd_semantic_search)
 
     em = sub.add_parser("export-model", help="从 CipherDAG 导出 DIMACS CNF / SMT-LIB2 / CPLEX LP / MiniZinc 模型")
-    em.add_argument("preset", help="预设名：present/gift/skinny/midori/led/prince/rectangle/speck32/alzette/lblock-feistel")
+    em.add_argument("preset", help="26 个预设之一：present/gift/skinny/midori/led/prince/princev2/rectangle/mantis/qarma64/qarmav2/craft/noekeon/serpent/gift-cofb/photon/spongent/klein/speck32/simon32/simeck32/alzette/tea/xtea/lblock-feistel/twine-feistel")
     em.add_argument("--rounds", type=int, default=2)
     em.add_argument("--out-dir", default=None, help="可选输出目录以写入 .cnf/.smt2/.lp/.mzn 文件")
     em.add_argument("--no-verify", action="store_true")
@@ -4252,8 +4252,8 @@ def build_parser() -> argparse.ArgumentParser:
     br_p.add_argument("--json", action="store_true")
     br_p.set_defaults(func=cmd_blind_review)
 
-    fr_p = sub.add_parser("attack-frontier", help="📊 查看全部 100 个算法或指定算法的最新已知最佳攻击复杂度前沿与论文出处")
-    fr_p.add_argument("cipher", nargs="?", default=None, help="可选算法 slug（省略则列出全部 100 个算法）")
+    fr_p = sub.add_parser("attack-frontier", help="📊 查看全部 130 个算法或指定算法的最新已知最佳攻击复杂度前沿与论文出处")
+    fr_p.add_argument("cipher", nargs="?", default=None, help="可选算法 slug（省略则列出全部 130 个算法）")
     fr_p.add_argument("--json", action="store_true")
     fr_p.set_defaults(func=cmd_attack_frontier)
 
@@ -4269,6 +4269,58 @@ def build_parser() -> argparse.ArgumentParser:
     ms_p.add_argument("--background", action="store_true")
     ms_p.add_argument("--json", action="store_true")
     ms_p.set_defaults(func=cmd_mission)
+
+    sh_p = sub.add_parser("spn-hull", help="🕸️ 通用 SPN 差分壳 / 线性壳多轨迹聚类估计（支持全部 18 个统一 SPN）")
+    sh_p.add_argument("cipher", help="SPN 算法名（如 present/gift/skinny/princev2/klein/qarmav2）")
+    sh_p.add_argument("--rounds", type=int, default=2)
+    sh_p.add_argument("--linear", action="store_true", help="计算线性壳 ELP 而非差分壳")
+    sh_p.add_argument("--max-trails", type=int, default=12)
+    sh_p.add_argument("--timeout", type=float, default=20.0)
+    sh_p.add_argument("--json", action="store_true")
+    sh_p.set_defaults(func=cmd_spn_hull)
+
+    rb_p = sub.add_parser("rebound", help="🔁 自动化 Rebound / Super-Sbox 回弹分析与 2 轮具体入站状态对求解")
+    rb_p.add_argument("cipher", help="SPN 算法名（如 skinny/led/midori/princev2/klein/photon）")
+    rb_p.add_argument("--inbound", type=int, default=2)
+    rb_p.add_argument("--out-fwd", type=int, default=2)
+    rb_p.add_argument("--out-bwd", type=int, default=2)
+    rb_p.add_argument("--seed", type=int, default=42)
+    rb_p.add_argument("--json", action="store_true")
+    rb_p.set_defaults(func=cmd_rebound)
+
+    mt_p = sub.add_parser("mitm-dag", help="🤝 基于 CipherDAG 的自动化中间相遇 (MitM) 双向匹配与复杂度分析")
+    mt_p.add_argument("preset", help="26 个 CipherDAG 预设之一")
+    mt_p.add_argument("--rounds", type=int, default=3)
+    mt_p.add_argument("--key-bits", type=int, default=128)
+    mt_p.add_argument("--timeout", type=float, default=15.0)
+    mt_p.add_argument("--json", action="store_true")
+    mt_p.set_defaults(func=cmd_mitm_dag)
+
+    ev2_p = sub.add_parser("empirical-verify", help="🎲 新鲜随机密钥区分器实测统计校准（差分 / 差分-线性 / 回旋镖四元组）")
+    ev2_p.add_argument("cipher", help="18 个统一 SPN 或 speck32 / simon32")
+    ev2_p.add_argument("--mode", choices=["diff", "dl", "boomerang"], default="diff")
+    ev2_p.add_argument("--rounds", type=int, default=2)
+    ev2_p.add_argument("--in-diff", default="0xf", help="十六进制输入差分 / alpha")
+    ev2_p.add_argument("--out-diff", default="0x1", help="十六进制输出差分 / mask / delta")
+    ev2_p.add_argument("--samples", type=int, default=4096)
+    ev2_p.add_argument("--seed", type=int, default=42)
+    ev2_p.add_argument("--json", action="store_true")
+    ev2_p.set_defaults(func=cmd_empirical_verify)
+
+    s8_p = sub.add_parser("audit-sboxes-8bit", help="🔬 19 个真实 8-bit S 盒 FWHT + Möbius ANF 全量密码学指标审计")
+    s8_p.add_argument("--name", default=None, help="可选指定单个 8-bit S 盒（如 aes/sm4/skinny8/khazad/skipjack/monolith8）")
+    s8_p.add_argument("--json", action="store_true")
+    s8_p.set_defaults(func=cmd_audit_sboxes_8bit)
+
+    dp_p = sub.add_parser("dag-prove", help="🛡️ 基于 CipherDAG 的完备 CP-SAT 形式化不可能差分 / 零相关证明")
+    dp_p.add_argument("preset", help="26 个 CipherDAG 预设之一")
+    dp_p.add_argument("--mode", choices=["impossible", "zero-correlation"], default="impossible")
+    dp_p.add_argument("--rounds", type=int, default=2)
+    dp_p.add_argument("--in-hex", default="0x1", help="首输入字十六进制值")
+    dp_p.add_argument("--out-hex", default="0x1", help="首输出字十六进制值")
+    dp_p.add_argument("--timeout", type=float, default=15.0)
+    dp_p.add_argument("--json", action="store_true")
+    dp_p.set_defaults(func=cmd_dag_prove)
 
     return p
 
@@ -4350,6 +4402,124 @@ def cmd_mission(args: argparse.Namespace) -> int:
         print(json.dumps(res, ensure_ascii=False, indent=2) if args.json else f"任务 #{res['id']} 已停止（status={res['status']}）")
         return 0
     return 2
+
+
+def cmd_spn_hull(args: argparse.Namespace) -> int:
+    from .analysis import spn_hull
+    if args.linear:
+        res = spn_hull.estimate_linear_hull(
+            args.cipher.lower(), args.rounds, max_trails=args.max_trails, timeout=args.timeout
+        )
+    else:
+        res = spn_hull.estimate_diff_hull(
+            args.cipher.lower(), args.rounds, max_trails=args.max_trails, timeout=args.timeout
+        )
+    if args.json:
+        print(json.dumps(res, ensure_ascii=False, indent=2))
+    else:
+        kind = "线性壳 (ELP)" if args.linear else "差分壳 (Hull)"
+        best = res.get("best_correlation_log2") if args.linear else res.get("best_log2")
+        hull = res.get("log2_sum_squares") if args.linear else res.get("log2_lower_bound")
+        gain = res.get("gap_sq_vs_best") if args.linear else res.get("gap_log2")
+        print(f"=== {args.cipher.upper()} {args.rounds}r {kind} 聚类估计 ===")
+        print(f"轨迹数: {res.get('trail_count')} | 单条最优: 2^({best}) | 多轨迹壳: 2^({hull}) | 聚类增益: +{gain} bits")
+    return 0
+
+
+def cmd_rebound(args: argparse.Namespace) -> int:
+    from .analysis import rebound_analyzer
+    res = rebound_analyzer.analyze_rebound(
+        args.cipher.lower(),
+        inbound_rounds=args.inbound,
+        outbound_forward=args.out_fwd,
+        outbound_backward=args.out_bwd,
+        seed=args.seed,
+    )
+    if args.json:
+        print(json.dumps(res, ensure_ascii=False, indent=2))
+    else:
+        inb = res.get("concrete_inbound_pair") or {}
+        print(f"=== {args.cipher.upper()} Rebound 回弹分析 ({res.get('total_rounds')} 轮) ===")
+        print(f"入站轮数: {args.inbound} | 出站: {args.out_bwd}+{args.out_fwd} | 入站 DoF: {res.get('inbound_dof_log2', '-')} bits | 出站概率: 2^({res.get('outbound_prob_log2', '-')}) | 具体入站对核验: {inb.get('verified', res.get('verified'))}")
+    return 0
+
+
+def cmd_mitm_dag(args: argparse.Namespace) -> int:
+    from .analysis import mitm_analyzer
+    res = mitm_analyzer.analyze_mitm_dag(
+        args.preset.lower(), rounds=args.rounds, key_bits=args.key_bits, timeout=args.timeout
+    )
+    if args.json:
+        print(json.dumps(res, ensure_ascii=False, indent=2))
+    else:
+        me = res.get("mitm_estimate") or {}
+        print(f"=== {args.preset.upper()} {args.rounds}r MitM 中间相遇分析 (key={args.key_bits}b) ===")
+        print(f"时间: 2^({me.get('time_log2')}) | 存储: 2^({me.get('memory_log2')}) | 匹配位数: {me.get('match_bits')} | 加速: {me.get('gain_bits')} bits ({me.get('verdict')})")
+    return 0
+
+
+def cmd_empirical_verify(args: argparse.Namespace) -> int:
+    from .analysis import empirical_verifier
+    in_v = int(str(args.in_diff), 0)
+    out_v = int(str(args.out_diff), 0)
+    if args.mode == "dl":
+        res = empirical_verifier.verify_dl_empirical(args.cipher.lower(), args.rounds, in_v, out_v, samples=args.samples, seed=args.seed)
+    elif args.mode == "boomerang":
+        res = empirical_verifier.verify_boomerang_quartet_empirical(args.cipher.lower(), args.rounds, in_v, out_v, samples=args.samples, seed=args.seed)
+    else:
+        res = empirical_verifier.verify_differential_empirical(args.cipher.lower(), args.rounds, in_v, out_v, samples=args.samples, seed=args.seed)
+    if args.json:
+        print(json.dumps(res, ensure_ascii=False, indent=2))
+    else:
+        print(f"=== {args.cipher.upper()} {args.rounds}r 新鲜密钥实测校准 ({args.mode}) ===")
+        print(f"样本量: {args.samples} | seed={args.seed} | z-score={res.get('z_score')} | 实测概率/相关={res.get('empirical_prob_log2', res.get('empirical_corr'))}")
+    return 0
+
+
+def cmd_audit_sboxes_8bit(args: argparse.Namespace) -> int:
+    from .analysis import sbox_analyzer
+    if args.name:
+        reg = sbox_analyzer.builtin_8bit_sboxes()
+        key = args.name.strip().lower()
+        if key not in reg:
+            print(f"error: unknown 8-bit S-box '{args.name}'; available: {', '.join(sorted(reg.keys()))}", file=sys.stderr)
+            return 2
+        lbl, tbl = reg[key]
+        res = sbox_analyzer.profile_8bit_sbox(tbl, name=lbl)
+        if args.json:
+            print(json.dumps(res, ensure_ascii=False, indent=2))
+        else:
+            print(f"{lbl}: DU={res['differential_uniformity']} NL={res['nonlinearity']} L={res['linearity']} DBN={res['differential_branch_number']} deg={res['min_coordinate_degree']}..{res['algebraic_degree']} fixed={res['fixed_points_count']} inv={res['is_involution']}")
+        return 0
+    res = sbox_analyzer.audit_all_8bit_sboxes()
+    if args.json:
+        print(json.dumps(res, ensure_ascii=False, indent=2))
+    else:
+        items = res.get("items") or []
+        print(f"=== SymAgent 全部 {len(items)} 个真实 8-bit S 盒密码学指标审计 ===")
+        for s in items:
+            print(f"{s['name']:36s} | DU={s['differential_uniformity']:3d} | NL={s['nonlinearity']:3d} | L={s['linearity']:3d} | DBN={s['differential_branch_number']} | deg={s['min_coordinate_degree']}..{s['algebraic_degree']} | fixed={s['fixed_points_count']:2d} | inv={str(s['is_involution']):5s}")
+    return 0
+
+
+def cmd_dag_prove(args: argparse.Namespace) -> int:
+    from .analysis import cipher_ir
+    dag = cipher_ir.build_preset_dag(args.preset.lower(), rounds=args.rounds)
+    in_v = int(str(args.in_hex), 0)
+    out_v = int(str(args.out_hex), 0)
+    in_d = {name: (in_v if i == 0 else 0) for i, name in enumerate(dag.inputs())}
+    out_d = {name: (out_v if i == 0 else 0) for i, name in enumerate(dag.outputs())}
+    if args.mode == "zero-correlation":
+        res = dag.check_zero_correlation(in_d, out_d, timeout=args.timeout)
+    else:
+        res = dag.check_impossible_differential(in_d, out_d, timeout=args.timeout)
+    if args.json:
+        print(json.dumps(res, ensure_ascii=False, indent=2))
+    else:
+        proven = bool(res.get("impossible") or res.get("zero_correlation") or res.get("status") in ("impossible", "zero_correlation"))
+        print(f"=== CipherDAG {args.preset.upper()} {args.rounds}r 形式化证明 ({args.mode}) ===")
+        print(f"状态: {res.get('status')} | 证明不可达: {proven}")
+    return 0
 
 
 def main(argv: Optional[list[str]] = None) -> int:

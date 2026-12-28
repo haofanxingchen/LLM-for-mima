@@ -76,9 +76,11 @@ def create_app(db_path: Path | None = None) -> Flask:
 
     def _live_counts(conn) -> Dict[str, int]:
         from ..agent import tools as agent_tools
+        from ..analysis import cipher_ir, sbox_analyzer, spn_ciphers
 
         st = kb.stats(conn)
         mc_row = query(conn, "SELECT COUNT(*) AS n FROM method_cards")
+        mc_impl = query(conn, "SELECT COUNT(*) AS n FROM method_cards WHERE status='implemented'")
         return {
             "ciphers": int(st.get("ciphers") or 0),
             "verified_vectors": int(st.get("verified_vectors") or 0),
@@ -86,9 +88,14 @@ def create_app(db_path: Path | None = None) -> Flask:
             "standards": int(st.get("standards") or 0),
             "attacks": int(st.get("attacks") or 0),
             "method_cards": int(mc_row[0]["n"]) if mc_row else 0,
+            "method_cards_implemented": int(mc_impl[0]["n"]) if mc_impl else 0,
             "repro_total": len(paper_repro_suite.list_reproductions()),
             "skills_total": len(skills_lib.list_skills()),
             "tools_total": len(agent_tools.TOOL_SCHEMAS),
+            "spn_total": len(spn_ciphers.ALL_SPN_SPECS),
+            "dag_total": len(cipher_ir.list_preset_dags()),
+            "sbox4_total": len(web_console_lib._sbox_registry()),
+            "sbox8_total": len(sbox_analyzer.builtin_8bit_sboxes()),
         }
 
     @app.route("/")
@@ -1397,6 +1404,65 @@ def create_app(db_path: Path | None = None) -> Flask:
             return jsonify({"ok": True, "mission": long_horizon_lib.stop_mission(get_db(), mission_id)})
         except KeyError:
             abort(404)
+
+    @app.route("/attack-rounds")
+    def attack_rounds_page():
+        conn = get_db()
+        rows = long_horizon_lib.list_all_attack_frontiers(conn)
+        families = sorted({str(r.get("family") or "other") for r in rows})
+        margins = [float(r["security_margin_pct"]) for r in rows if r.get("security_margin_pct") is not None]
+        avg_margin = round(sum(margins) / len(margins), 1) if margins else 0.0
+        with_source = sum(1 for r in rows if r.get("best_source_slug") or r.get("best_source_title"))
+        std_count = sum(1 for r in rows if r.get("best_is_standard"))
+        return render_template(
+            "attack_rounds.html",
+            rows=rows,
+            families=families,
+            counts=_live_counts(conn),
+            avg_margin=avg_margin,
+            with_source=with_source,
+            std_count=std_count,
+            ext_count=len(rows) - std_count,
+        )
+
+    @app.route("/api/attack-rounds.json")
+    def api_attack_rounds_json():
+        conn = get_db()
+        rows = long_horizon_lib.list_all_attack_frontiers(conn)
+        return jsonify({
+            "count": len(rows),
+            "with_paper_provenance": sum(1 for r in rows if r.get("best_source_slug") or r.get("best_source_title")),
+            "items": rows,
+        })
+
+    @app.route("/api/attack-rounds.csv")
+    def api_attack_rounds_csv():
+        import csv
+        import io
+        from flask import Response
+
+        conn = get_db()
+        rows = long_horizon_lib.list_all_attack_frontiers(conn)
+        fields = [
+            "cipher_slug", "cipher_name", "family",
+            "best_rounds_reached", "best_total_rounds", "security_margin_pct",
+            "best_attack_type", "best_model", "best_is_standard",
+            "best_time_log2", "best_data_log2", "best_memory_log2", "best_year",
+            "best_source_slug", "best_source_title", "best_source_authors",
+            "best_source_venue", "best_source_url",
+            "standard_rounds_reached", "standard_total_rounds",
+            "standard_attack_type", "standard_source_slug", "standard_source_title",
+        ]
+        buf = io.StringIO()
+        writer = csv.DictWriter(buf, fieldnames=fields, extrasaction="ignore")
+        writer.writeheader()
+        for r in rows:
+            writer.writerow(r)
+        return Response(
+            "\ufeff" + buf.getvalue(),
+            mimetype="text/csv; charset=utf-8",
+            headers={"Content-Disposition": 'attachment; filename="symagent_attack_rounds.csv"'},
+        )
 
     @app.route("/api/frontiers")
     def api_frontiers():

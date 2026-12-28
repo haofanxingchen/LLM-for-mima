@@ -59,6 +59,16 @@ QUICK_MISSIONS: List[Dict[str, str]] = [
         "tag": "Blind Benchmark",
         "prompt": "运行平台 5 项隐藏真值盲测发现基准（Blind Discovery Benchmark）评估自动分析能力",
     },
+    {
+        "title": "19 个真实 8-bit S 盒全量 FWHT+ANF 审计",
+        "tag": "8-bit S-box",
+        "prompt": "运行全部 19 个真实 8-bit S 盒（AES/SM4/SKINNY8/KHAZAD/Skipjack/Monolith8）的 FWHT 与 Möbius ANF 密码学指标全量审计",
+    },
+    {
+        "title": "PRINCEv2 差分壳聚类 + SKINNY 回弹入站求解",
+        "tag": "Hull / Rebound",
+        "prompt": "估计 PRINCEv2 2 轮差分壳多轨迹聚类增益，并对 SKINNY 执行 2 轮 Rebound 回弹入站状态对求解",
+    },
 ]
 
 _CIPHER_ALIASES: Dict[str, str] = {
@@ -73,7 +83,7 @@ _CIPHER_ALIASES: Dict[str, str] = {
     "speck": "speck", "speck32": "speck", "speck32/64": "speck", "speck64": "speck",
     "simon": "simon", "simon32": "simon", "simon64": "simon",
     "sm4": "sm4", "sm3": "sm3",
-    "des": "des", "3des": "des",
+    "des": "des", "3des": "3des", "triple-des": "3des",
     "ascon": "ascon",
     "chacha": "chacha20", "chacha20": "chacha20",
     "salsa": "salsa20", "salsa20": "salsa20",
@@ -102,17 +112,40 @@ _CIPHER_ALIASES: Dict[str, str] = {
     "aria": "aria", "aria-128": "aria", "aria-192": "aria", "aria-256": "aria",
     "chaskey": "chaskey", "chaskey-12": "chaskey", "chaskey-8": "chaskey",
     "qarma": "qarma64", "qarma64": "qarma64", "qarma-64": "qarma64",
+    "qarmav2": "qarmav2", "qarma-v2": "qarmav2",
+    "princev2": "princev2", "prince-v2": "princev2",
     "serpent": "serpent", "serpent-128": "serpent", "serpent-256": "serpent",
     "lowmc": "lowmc",
+    "mantis": "mantis", "noekeon": "noekeon", "gift-cofb": "gift-cofb",
+    "spongent": "spongent", "elephant": "elephant", "isap": "isap",
+    "photon-beetle": "photon-beetle", "romulus": "romulus", "ocb3": "ocb3",
+    "morus": "morus", "deoxys-ii": "deoxys-ii",
+    "misty1": "misty1", "cast128": "cast128", "cast-128": "cast128",
+    "skipjack": "skipjack", "feal": "feal", "rabbit": "rabbit",
+    "hc128": "hc128", "hc-128": "hc128", "sosemanuk": "sosemanuk",
+    "mickey": "mickey", "tiger": "tiger",
+    "klein": "klein", "printcipher": "printcipher", "orthros": "orthros",
+    "khazad": "khazad", "threefish": "threefish", "shacal2": "shacal2",
+    "gmimc": "gmimc", "monolith": "monolith", "kreyvium": "kreyvium",
+    "simeck": "simeck", "simeck32": "simeck",
+    "whirlpool": "whirlpool", "groestl": "groestl", "haraka": "haraka",
 }
 
-_SPN7 = {"present", "gift", "rectangle", "skinny", "led", "midori", "prince"}
-_DAG_PRESETS = _SPN7 | {"speck", "alzette", "lblock"}
+_SPN7 = {
+    "present", "gift", "rectangle", "skinny", "led", "midori", "prince",
+    "mantis", "qarma64", "craft", "noekeon", "serpent", "gift-cofb", "photon",
+    "spongent", "klein", "princev2", "qarmav2",
+}
+_DAG_PRESETS = _SPN7 | {"speck", "simon", "simeck", "alzette", "tea", "xtea", "lblock", "twine"}
 _FRONTIER8 = {
     "blake3", "blake2s", "ripemd128", "siphash", "deoxys-bc", "poseidon2",
     "poly1305", "chacha20-poly1305", "qarma64", "serpent", "lowmc", "aria", "chaskey",
 }
-_SBOX4_SUPPORTED = {"present", "gift", "midori", "prince", "skinny"}
+_SBOX4_SUPPORTED = {
+    "present", "gift", "midori", "prince", "skinny", "rectangle", "led",
+    "mantis", "qarma64", "qarmav2", "craft", "noekeon", "photon", "spongent",
+    "klein", "orthros",
+}
 _EVOLVE_SUPPORTED = _SPN7 | {"speck", "siphash"}
 
 
@@ -200,6 +233,9 @@ def _detect_intents(prompt: str) -> List[str]:
         ("blind_bench", ("盲测", "blind", "benchmark", "基准测试", "能力评估", "自测")),
         ("formal_export", ("导出", "export", "cnf", "dimacs", "smt-lib", "smt2", "minizinc", "mzn", "cplex", "lp模型", "形式化模型")),
         ("evolve_dl", ("进化", "alphaevolve", "evolve", "演化", "自动发现区分器")),
+        ("sbox_8bit_audit", ("8-bit s盒", "8位s盒", "8-bit s-box", "8bit sbox", "8-bit sbox", "fwht", "19 个真实 8-bit", "全部 8-bit")),
+        ("spn_hull", ("差分壳", "线性壳", "多轨迹", "聚类", "hull", "elp")),
+        ("empirical_verify", ("实测校准", "新鲜密钥实测", "蒙特卡洛", "empirical", "wilson")),
         ("sbox_audit", ("s盒", "s-box", "sbox", "sboxu", "仿射等价", "ccz", "分支数", "ddt", "lat", "代数免疫", "回旋镖均匀")),
         ("realizability", ("可达性", "autodiver", "弱密钥", "realizability", "多密钥验证")),
         ("reproduce_paper", ("复现", "reproduce", "eprint", "论文复现")),
@@ -328,8 +364,35 @@ def build_autonomous_plan(conn: sqlite3.Connection, prompt: str) -> Tuple[Dict[s
             {"paper": mp["paper_slug"]},
         )
 
+    # 3b. New Phase 1-2 dedicated solver intents (8-bit S-box audit, SPN Hull, Empirical Verify)
+    if "sbox_8bit_audit" in intents:
+        add_step(
+            "运行全部 19 个真实 8-bit S 盒 FWHT + Möbius ANF 全量审计",
+            "精确计算 AES/SM4/ARIA/Kuznyechik/Whirlpool/SKINNY8/KHAZAD/Skipjack/Monolith8 等 19 个 8-bit S 盒的 DU/NL/DBN/代数次数/对合性。",
+            "run_advanced_primitive",
+            {"primitive": "audit_8bit_sboxes", "cipher": primary or "aes"},
+        )
+    if "spn_hull" in intents:
+        hull_c = next((c for c in ciphers if c in _SPN7), "present")
+        is_lin = ("线性壳" in prompt or "linear hull" in prompt.lower() or "elp" in prompt.lower())
+        add_step(
+            f"估计 {hull_c.upper()} {min(4, r_hint or 2)} 轮通用 SPN {'线性壳 (ELP)' if is_lin else '差分壳 (Hull)'} 多轨迹聚类增益",
+            "通过 CP-SAT 阻塞解枚举前 K 条同端点轨迹，量化多轨迹聚类相对单条最优特征的增益。",
+            "run_advanced_primitive",
+            {"primitive": "spn_hull_clustering", "cipher": hull_c, "params": {"rounds": min(4, r_hint or 2), "linear": is_lin, "max_trails": 12}},
+        )
+    if "empirical_verify" in intents:
+        ev_target = "speck32" if primary == "speck" else ("simon32" if primary == "simon" else (primary if primary in _SPN7 else "present"))
+        ev_mode = "dl" if "differential_linear" in intents else ("boomerang" if "boomerang" in intents else "diff")
+        add_step(
+            f"对 {ev_target.upper()} 运行独立新鲜密钥统计校准（{ev_mode}）",
+            "用确定性种子生成独立新鲜密钥样本，输出经验概率/相关性、z-score 与 95% Wilson CI。",
+            "run_advanced_primitive",
+            {"primitive": "empirical_verify", "cipher": ev_target, "params": {"mode": ev_mode, "rounds": min(4, r_hint or 2), "samples": 4096}},
+        )
+
     # 4. S-box deep audit & pairwise affine equivalence (sboxU)
-    if "sbox_audit" in intents:
+    if "sbox_audit" in intents and "sbox_8bit_audit" not in intents:
         s_targets = [c for c in ciphers if c in _SBOX4_SUPPORTED]
         if len(s_targets) >= 2:
             c1, c2 = s_targets[0], s_targets[1]
@@ -415,7 +478,8 @@ def build_autonomous_plan(conn: sqlite3.Connection, prompt: str) -> Tuple[Dict[s
 
     # 6. Formal Model Export (CNF / SMT-LIB2 / CPLEX LP / MiniZinc)
     if "formal_export" in intents:
-        preset = "speck32" if primary == "speck" else (primary if primary in _DAG_PRESETS else "present")
+        dag_map = {"speck": "speck32", "simon": "simon32", "simeck": "simeck32", "lblock": "lblock-feistel", "twine": "twine-feistel"}
+        preset = dag_map.get(primary, primary) if primary in _DAG_PRESETS else "present"
         add_step(
             f"从 {preset.upper()} CipherDAG 导出 4 种形式化模型并实时验证",
             "一键编译 DIMACS CNF（PySAT 验算）、SMT-LIB2（Z3 验算）、CPLEX LP 与 MiniZinc。",
@@ -445,13 +509,25 @@ def build_autonomous_plan(conn: sqlite3.Connection, prompt: str) -> Tuple[Dict[s
         )
 
     # 9. Unified CipherDAG comprehensive analysis (differential + linear + Autoguess + SAC/BIC)
+    _specialized_only = (
+        "sbox_audit", "sbox_8bit_audit", "spn_hull", "empirical_verify",
+        "super_sbox_rebound", "mitm_preimage", "boomerang", "integral",
+        "impossible", "formal_export", "evolve_dl", "realizability", "reproduce_paper",
+    )
     need_dag = (
         "dag_analysis" in intents
-        or (primary in _DAG_PRESETS and any(k in intents for k in ("differential", "linear")))
-        or (primary in _DAG_PRESETS and not any(k in intents for k in ("sbox_audit", "boomerang", "integral", "impossible", "formal_export", "evolve_dl", "realizability", "reproduce_paper")))
+        or (primary in _DAG_PRESETS and any(k in intents for k in ("differential", "linear")) and not any(k in intents for k in ("spn_hull", "empirical_verify", "super_sbox_rebound")))
+        or (primary in _DAG_PRESETS and not any(k in intents for k in _specialized_only))
     )
     if need_dag and primary in _DAG_PRESETS:
-        dag_p = "speck32" if primary == "speck" else ("lblock-feistel" if primary == "lblock" else primary)
+        dag_map = {
+            "speck": "speck32",
+            "simon": "simon32",
+            "simeck": "simeck32",
+            "lblock": "lblock-feistel",
+            "twine": "twine-feistel",
+        }
+        dag_p = dag_map.get(primary, primary)
         add_step(
             f"运行 {dag_p.upper()} CLAASP 级 CipherDAG 综合编译分析",
             "单一图自动完成差分特征、精确线性特征（Wallen 自动机）、Autoguess 最小猜测基与雪崩/SAC/BIC 统计测试。",
@@ -503,12 +579,22 @@ def build_autonomous_plan(conn: sqlite3.Connection, prompt: str) -> Tuple[Dict[s
             {"primitive": "fast_correlation_lfsr", "cipher": "grain-128"},
         )
     if "mitm_preimage" in intents:
-        add_step(
-            "运行 Splice-and-Cut / MITM 缩减压缩函数原像攻击",
-            "对比中间相遇双向查表原像与暴力穷举的实测加速比并逐个前向验算原像。",
-            "run_advanced_primitive",
-            {"primitive": "mitm_preimage", "cipher": primary or "md5"},
-        )
+        if primary in _DAG_PRESETS:
+            dag_map = {"speck": "speck32", "simon": "simon32", "simeck": "simeck32", "lblock": "lblock-feistel", "twine": "twine-feistel"}
+            mp_preset = dag_map.get(primary, primary)
+            add_step(
+                f"运行 {mp_preset.upper()} CipherDAG 自动化中间相遇 (MitM) 双向匹配与复杂度分析",
+                "计算前向/后向密钥划分、匹配位数及时间/存储复杂度相对穷举的加速比。",
+                "run_advanced_primitive",
+                {"primitive": "mitm_dag_analyze", "cipher": mp_preset, "params": {"preset": mp_preset, "rounds": min(6, max(2, r_hint or 3))}},
+            )
+        else:
+            add_step(
+                "运行 Splice-and-Cut / MITM 缩减压缩函数原像攻击",
+                "对比中间相遇双向查表原像与暴力穷举的实测加速比并逐个前向验算原像。",
+                "run_advanced_primitive",
+                {"primitive": "mitm_preimage", "cipher": primary or "md5"},
+            )
     if "invariant_subspace" in intents:
         add_step(
             f"检测 {(primary or 'midori').upper()} 仿射不变子空间与非线性不变量",
@@ -517,11 +603,12 @@ def build_autonomous_plan(conn: sqlite3.Connection, prompt: str) -> Tuple[Dict[s
             {"primitive": "invariant_subspace", "cipher": primary if primary in ("midori", "prince", "present", "skinny") else "midori"},
         )
     if "super_sbox_rebound" in intents:
+        reb_c = next((c for c in ciphers if c in _SPN7 and c != "princev2"), None) or next((c for c in ciphers if c in _SPN7), "skinny")
         add_step(
-            f"求解 {(primary or 'skinny').upper()} 2 轮 Super-Sbox Rebound 入站匹配",
-            "计算自由中轮密钥自由度 DoF 并前向验算固定密钥具体解。",
+            f"运行 {reb_c.upper()} 自动化 Rebound / Super-Sbox 回弹分析与 2 轮具体入站求解",
+            "评估入站可用自由度 DoF、出站扩散概率，并求解与前向核验 2 轮具体入站状态对。",
             "run_advanced_primitive",
-            {"primitive": "super_sbox_inbound", "cipher": primary if primary in ("led", "midori", "skinny", "prince") else "skinny"},
+            {"primitive": "rebound_analyze", "cipher": reb_c, "params": {"inbound_rounds": 2, "outbound_forward": 2, "outbound_backward": 2}},
         )
     if "sponge_collision" in intents:
         sp_c = primary if primary in ("ascon", "sha3", "xoodoo", "gimli") else "ascon"
@@ -648,6 +735,19 @@ def _summarize_step_result(tool: str, ok: bool, res: Any) -> str:
         return f"LowMC 3-bit S 盒 APN=`{res.get('sbox3_is_apn')}` / deg=`{res.get('sbox3_algebraic_degree')}`；{res.get('rounds')} 轮 {res.get('cube_dimension')}-bit 立方（{res.get('cube_size')} 明文）证明 **128/128 输出位全平衡**"
     if "all_8_sboxes_optimal_4bit" in res:
         return f"Serpent 全部 8 个 S 盒均满足最优 4-bit 标准，检出 `{res.get('distinct_ccz_fingerprints')}` 类 CCZ 频谱，NESSIE 官方向量对齐=`{res.get('nessie_kat_aligned')}`"
+    if ("gap_log2" in res or "gap_sq_vs_best" in res) and "trail_count" in res:
+        hull_v = res.get("log2_lower_bound", res.get("log2_sum_squares"))
+        gain_v = res.get("gap_log2", res.get("gap_sq_vs_best"))
+        return f"{res.get('cipher')} {res.get('rounds')}r 枚举 `{res.get('trail_count')}` 条同端点轨迹，壳值 `2^{hull_v}`，相对单条最优特征聚类增益 **+{gain_v} bits**"
+    if "items" in res and isinstance(res["items"], list) and res["items"] and "nonlinearity" in res["items"][0]:
+        best_nl = max(s.get("nonlinearity", 0) for s in res["items"])
+        min_du = min(s.get("differential_uniformity", 999) for s in res["items"])
+        return f"已完成全部 **{len(res['items'])} 个真实 8-bit S 盒** FWHT+Möbius ANF 审计（最优 DU=`{min_du}`, 最高 NL=`{best_nl}`）"
+    if "outbound_prob_log2" in res and "total_rounds" in res:
+        return f"{res.get('cipher')} {res.get('total_rounds')}r Rebound：入站 DoF=`{res.get('inbound_dof_log2')}` bits，出站概率 `2^{res.get('outbound_prob_log2')}`，2 轮具体入站对验证=`{res.get('verified')}`"
+    if "mitm_estimate" in res and isinstance(res["mitm_estimate"], dict):
+        me = res["mitm_estimate"]
+        return f"MitM 分析：时间 `2^{me.get('time_log2')}`、存储 `2^{me.get('memory_log2')}`、匹配位 `{me.get('match_bits')}`、相对穷举加速 **{me.get('gain_bits')} bits**"
     if "realizable" in res:
         return f"{res.get('cipher')} {res.get('rounds')}r 实测命中 `{res.get('total_hits')}/{res.get('total_pairs')}`（实测 `2^{res.get('empirical_prob_log2')}` vs 理论 `2^{res.get('theoretical_prob_log2')}`，离散指数 `{res.get('key_dispersion_index')}`）"
     # Generic concise key/value fallback

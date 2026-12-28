@@ -29,6 +29,7 @@
     <div class="copilot-controls">
       <span class="small muted">💡 无需手写代码或记忆 CLI 参数，支持中英文自然语言直接下达研究任务</span>
       <div style="display:flex;gap:10px;align-items:center">
+        <a class="btn-secondary" href="{{ url_for('attack_rounds_page') }}">⚔️ 攻击轮数总览</a>
         <a class="btn-secondary" href="{{ url_for('workbench_page') }}">🎛️ 可视化工作台</a>
         <a class="btn-secondary" href="{{ url_for('console_page') }}">⌨️ 命令行</a>
         <button type="submit">🚀 立即自动分析</button>
@@ -50,7 +51,7 @@
       <strong>🎛️ 可视化操作工作台</strong>
       <span class="badge info">点选即跑</span>
     </div>
-    <span class="small muted">下拉选择 {{ counts.ciphers }} 个算法 / 20 套 S 盒 / {{ repro_total }} 篇论文复现，一键导出并下载 CNF/SMT2/LP/MZN 模型。</span>
+    <span class="small muted">下拉选择 {{ counts.ciphers }} 个算法 / {{ counts.sbox4_total }} 套 4-bit + {{ counts.sbox8_total }} 套 8-bit S 盒 / {{ repro_total }} 篇论文复现，一键运行 Hull/Rebound/MitM/实测并导出 CNF/SMT2/LP/MZN 模型。</span>
   </a>
   <div class="mode-card">
     <div style="display:flex;justify-content:space-between;align-items:center">
@@ -83,7 +84,7 @@
   <div class="card stat"><div class="value">{{ stats.ciphers }}</div><div class="label">算法档案</div><div class="hint">{{ stats.verified_ciphers }}/{{ stats.ciphers }} 全部核验 · {{ stats.verified_vectors }} 组 KAT</div></div>
   <div class="card stat"><div class="value">{{ stats.papers }}</div><div class="label">文献条目</div><div class="hint">覆盖 A–K 与 2026 前沿</div></div>
   <div class="card stat"><div class="value">{{ repro_total }}</div><div class="label">可运行论文复现</div><div class="hint">{{ skills_total }} 套可执行技能包</div></div>
-  <div class="card stat"><div class="value">{{ cards_total }}</div><div class="label">可执行方法卡</div><div class="hint">{{ counts.tools_total }} 工具 · 14 统一 SPN 求解器</div></div>
+  <div class="card stat"><div class="value">{{ cards_total }}</div><div class="label">可执行方法卡</div><div class="hint">{{ counts.tools_total }} 工具 · {{ counts.spn_total }} SPN · {{ counts.dag_total }} DAG</div></div>
 </div>
 
 <div class="grid cols-4" style="margin-top:14px">

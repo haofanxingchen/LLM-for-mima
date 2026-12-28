@@ -1137,7 +1137,7 @@ TOOL_SCHEMAS: List[Dict[str, Any]] = [
         "type": "function",
         "function": {
             "name": "run_advanced_primitive",
-            "description": "Run one of SymAgent's 21 advanced cryptanalytic engines: impossible_boomerang, super_sbox_inbound, quantum_resources, simon_even_mansour, diamond_herding, ml_distinguisher, biclique_partition, branch_number, monomial_prediction, fast_correlation_lfsr, mitm_preimage, invariant_subspace, truncated_diff, sponge_collision_zerosum, dag_linear_and_stats, sbox_invariants_and_equiv, trail_realizability, blind_benchmark, frontier_cipher_analysis, export_formal_models, or evolve_distinguisher.",
+            "description": "Run one of SymAgent's 27 advanced cryptanalytic engines: impossible_boomerang, super_sbox_inbound, quantum_resources, simon_even_mansour, diamond_herding, ml_distinguisher, biclique_partition, branch_number, monomial_prediction, fast_correlation_lfsr, mitm_preimage, invariant_subspace, truncated_diff, sponge_collision_zerosum, dag_linear_and_stats, sbox_invariants_and_equiv, trail_realizability, blind_benchmark, frontier_cipher_analysis, export_formal_models, evolve_distinguisher, spn_hull_clustering, rebound_analyze, mitm_dag_analyze, empirical_verify, audit_8bit_sboxes, or dag_formal_prove.",
             "parameters": {
                 "type": "object",
                 "properties": {
@@ -1165,6 +1165,12 @@ TOOL_SCHEMAS: List[Dict[str, Any]] = [
                             "frontier_cipher_analysis",
                             "export_formal_models",
                             "evolve_distinguisher",
+                            "spn_hull_clustering",
+                            "rebound_analyze",
+                            "mitm_dag_analyze",
+                            "empirical_verify",
+                            "audit_8bit_sboxes",
+                            "dag_formal_prove",
                         ],
                     },
                     "cipher": {"type": "string", "default": "present"},
@@ -2330,19 +2336,14 @@ def execute_tool(name: str, arguments: Dict[str, Any], ctx: ToolContext) -> Dict
                 )
             elif prim == "sbox_invariants_and_equiv":
                 from ..analysis import sbox_analyzer as sa
-                from ..ciphers import gift as _gift, midori as _midori, present as _present, prince as _prince, skinny as _skinny
+                from ..web_console import _sbox_registry
 
-                sbox_map = {
-                    "present": _present.SBOX,
-                    "gift": _gift.SBOX,
-                    "midori": _midori.SBOX,
-                    "prince": _prince.SBOX,
-                    "skinny": _skinny.SBOX4,
-                }
-                s1 = params.get("sbox") or sbox_map.get(cipher, _present.SBOX)
+                reg = _sbox_registry()
+                s1 = params.get("sbox") or (reg[cipher]["table"] if cipher in reg else reg["present"]["table"])
                 inv = sa.sbox_cryptographic_invariants(s1)
                 if "compare_sbox" in params or "compare_cipher" in params:
-                    s2 = params.get("compare_sbox") or sbox_map.get(str(params.get("compare_cipher", "gift")).lower(), _gift.SBOX)
+                    cc = str(params.get("compare_cipher", "gift")).lower()
+                    s2 = params.get("compare_sbox") or (reg[cc]["table"] if cc in reg else reg["gift"]["table"])
                     inv["equivalence"] = sa.check_affine_equivalence(s1, s2)
                 res = inv
             elif prim == "trail_realizability":
@@ -2415,9 +2416,11 @@ def execute_tool(name: str, arguments: Dict[str, Any], ctx: ToolContext) -> Dict
                 )
             elif prim == "evolve_distinguisher":
                 from ..analysis import evolve_distinguisher as ev
+                from ..analysis import spn_ciphers as _spnc
 
+                ev_allowed = set(_spnc.ALL_SPN_SPECS.keys()) | {"speck32", "siphash"}
                 res = ev.evolve_differential_linear(
-                    cipher if cipher in ("speck32", "present", "gift", "skinny", "midori", "led", "prince", "rectangle", "siphash") else "speck32",
+                    cipher if cipher in ev_allowed else "speck32",
                     rounds=int(params.get("rounds", 3)),
                     population_size=int(params.get("population_size", 12)),
                     generations=int(params.get("generations", 4)),
@@ -2425,9 +2428,95 @@ def execute_tool(name: str, arguments: Dict[str, Any], ctx: ToolContext) -> Dict
                     heldout_samples=int(params.get("heldout_samples", 2048)),
                     seed=int(params.get("seed", 42)),
                 )
+            elif prim == "spn_hull_clustering":
+                from ..analysis import spn_ciphers as _spnc, spn_hull as _sh
+
+                c_spn = cipher if cipher in _spnc.ALL_SPN_SPECS else "present"
+                if bool(params.get("linear", False)):
+                    res = _sh.estimate_linear_hull(
+                        c_spn,
+                        int(params.get("rounds", 2)),
+                        max_trails=int(params.get("max_trails", 12)),
+                        timeout=float(params.get("timeout", 20.0)),
+                    )
+                else:
+                    res = _sh.estimate_diff_hull(
+                        c_spn,
+                        int(params.get("rounds", 2)),
+                        max_trails=int(params.get("max_trails", 12)),
+                        timeout=float(params.get("timeout", 20.0)),
+                    )
+            elif prim == "rebound_analyze":
+                from ..analysis import rebound_analyzer as _ra, spn_ciphers as _spnc
+
+                c_spn = cipher if cipher in _spnc.ALL_SPN_SPECS else "skinny"
+                res = _ra.analyze_rebound(
+                    c_spn,
+                    inbound_rounds=int(params.get("inbound_rounds", 2)),
+                    outbound_forward=int(params.get("outbound_forward", 2)),
+                    outbound_backward=int(params.get("outbound_backward", 2)),
+                    seed=int(params.get("seed", 42)),
+                )
+            elif prim == "mitm_dag_analyze":
+                from ..analysis import cipher_ir as _cir, mitm_analyzer as _ma
+
+                preset = str(params.get("preset") or cipher).lower()
+                if preset not in set(_cir.list_preset_dags()):
+                    preset = "speck32" if "speck" in preset else "present"
+                res = _ma.analyze_mitm_dag(
+                    preset,
+                    rounds=int(params.get("rounds", 3)),
+                    key_bits=int(params.get("key_bits", 128)),
+                    timeout=float(params.get("timeout", 15.0)),
+                )
+            elif prim == "empirical_verify":
+                from ..analysis import empirical_verifier as _ev, spn_ciphers as _spnc
+
+                c_ev = "speck32" if cipher == "speck" else ("simon32" if cipher == "simon" else (cipher if cipher in set(_spnc.ALL_SPN_SPECS.keys()) | {"speck32", "simon32"} else "present"))
+                mode = str(params.get("mode") or "diff").lower()
+                rounds = int(params.get("rounds", 2))
+                in_d = int(str(params.get("input_diff", "0xf")), 0)
+                out_d = int(str(params.get("output_diff", "0x1")), 0)
+                samples = int(params.get("samples", 4096))
+                seed = int(params.get("seed", 42))
+                if mode == "dl":
+                    res = _ev.verify_dl_empirical(c_ev, rounds, in_d, out_d, samples=samples, seed=seed)
+                elif mode == "boomerang":
+                    res = _ev.verify_boomerang_quartet_empirical(c_ev, rounds, in_d, out_d, samples=samples, seed=seed)
+                else:
+                    res = _ev.verify_differential_empirical(c_ev, rounds, in_d, out_d, samples=samples, seed=seed)
+            elif prim == "audit_8bit_sboxes":
+                from ..analysis import sbox_analyzer as _sa
+
+                sname = str(params.get("name") or "").strip().lower()
+                if sname:
+                    reg8 = _sa.builtin_8bit_sboxes()
+                    if sname not in reg8:
+                        raise KeyError(f"unknown 8-bit S-box: {sname}")
+                    lbl, tbl = reg8[sname]
+                    res = _sa.profile_8bit_sbox(tbl, name=lbl)
+                else:
+                    res = _sa.audit_all_8bit_sboxes()
+            elif prim == "dag_formal_prove":
+                from ..analysis import cipher_ir as _cir
+
+                preset = str(params.get("preset") or cipher).lower()
+                if preset not in set(_cir.list_preset_dags()):
+                    preset = "present"
+                rounds = int(params.get("rounds", 2))
+                in_val = int(str(params.get("input_value", "0x1")), 0)
+                out_val = int(str(params.get("output_value", "0x1")), 0)
+                dag = _cir.build_preset_dag(preset, rounds=rounds)
+                in_d = {name: (in_val if i == 0 else 0) for i, name in enumerate(dag.inputs())}
+                out_d = {name: (out_val if i == 0 else 0) for i, name in enumerate(dag.outputs())}
+                if str(params.get("mode") or "impossible").lower() == "zero-correlation":
+                    res = dag.check_zero_correlation(in_d, out_d, timeout=float(params.get("timeout", 15.0)))
+                else:
+                    res = dag.check_impossible_differential(in_d, out_d, timeout=float(params.get("timeout", 15.0)))
             else:
                 return {"ok": False, "result": f"unknown primitive: {prim}"}
-            return {"ok": bool(res.get("verified")), "result": res}
+            ok_flag = bool(res.get("verified", True))
+            return {"ok": ok_flag, "result": res}
         except (ValueError, KeyError) as exc:
             return {"ok": False, "result": str(exc)}
     if name == "semantic_kb_search":

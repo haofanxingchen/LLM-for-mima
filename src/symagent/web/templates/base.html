@@ -16,6 +16,7 @@
     <a class="{{ 'active' if request.path == '/console' else '' }}" href="{{ url_for('console_page') }}">⌨️ 命令行</a>
     <a class="{{ 'active' if request.path == '/' else '' }}" href="{{ url_for('index') }}">概览</a>
     <a class="{{ 'active' if request.path.startswith('/ciphers') else '' }}" href="{{ url_for('ciphers') }}">算法库</a>
+    <a class="{{ 'active' if request.path == '/attack-rounds' else '' }}" href="{{ url_for('attack_rounds_page') }}">⚔️ 攻击轮数</a>
     <a class="{{ 'active' if request.path.startswith('/literature') else '' }}" href="{{ url_for('literature') }}">文献库</a>
     <a class="{{ 'active' if request.path.startswith('/skills') else '' }}" href="{{ url_for('skills_page') }}">技能库</a>
     <a class="{{ 'active' if request.path == '/graph' else '' }}" href="{{ url_for('graph_page') }}">🕸️ 知识图谱</a>
@@ -26,6 +27,7 @@
         <div class="nav-dropcol">
           <div class="nav-dropcol-title">知识与文献</div>
           <a href="{{ url_for('standards') }}">标准库</a>
+          <a href="{{ url_for('attack_rounds_page') }}">全算法攻击轮数总览</a>
           <a href="{{ url_for('benchmarks') }}">攻击基准</a>
           <a href="{{ url_for('library_page') }}">全文库</a>
           <a href="{{ url_for('coverage_page') }}">文献覆盖</a>

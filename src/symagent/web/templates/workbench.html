@@ -20,8 +20,9 @@
 
 <div class="tabs" role="tablist">
   <button type="button" class="tab-btn active" data-tab="tab-cipher">🔐 算法分析与形式化导出</button>
+  <button type="button" class="tab-btn" data-tab="tab-advanced">⚡ 高级求解器 (Hull / Rebound / MitM / 实测 / 8-bit S盒)</button>
   <button type="button" class="tab-btn" data-tab="tab-sbox">🧩 S 盒深度对比器</button>
-  <button type="button" class="tab-btn" data-tab="tab-repro">📄 80 篇论文一键复现</button>
+  <button type="button" class="tab-btn" data-tab="tab-repro">📄 {{ catalog.repro_papers|length }} 篇论文一键复现</button>
   <button type="button" class="tab-btn" data-tab="tab-search">🔎 跨语种语义检索</button>
   <button type="button" class="tab-btn" data-tab="tab-frontier">🚀 前沿专题与盲测基准</button>
 </div>
@@ -88,6 +89,114 @@
   </div>
 </section>
 
+<!-- Tab 1.5: Advanced Engines (Hull / Rebound / MitM / Empirical / 8-bit S-box / Formal UNSAT) -->
+<section class="tab-panel" id="tab-advanced">
+  <div class="grid cols-2">
+    <div class="card">
+      <h3>🕸️ 通用 SPN 差分壳 / 线性壳多轨迹聚类</h3>
+      <p class="small muted">覆盖全部 {{ catalog.spn_ciphers|length }} 个统一 SPN，通过 CP-SAT 阻塞解枚举前 K 条轨迹并量化相对单特征的聚类增益。</p>
+      <div class="inline-form">
+        <select id="hull-cipher">
+          {% for s in catalog.spn_ciphers %}
+            <option value="{{ s.id }}">{{ s.label }}</option>
+          {% endfor %}
+        </select>
+        <label class="small muted">轮数 <input id="hull-rounds" type="number" min="1" max="5" value="2" style="width:62px"></label>
+        <select id="hull-mode">
+          <option value="diff">差分壳 (Diff Hull)</option>
+          <option value="linear">线性壳 (Linear ELP)</option>
+        </select>
+        <button type="button" id="btn-hull">▶ 估计壳聚类</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>🔁 Rebound / Super-Sbox 回弹分析引擎</h3>
+      <p class="small muted">自动评估入站自由度 DoF、出站扩散概率，并现场求解验证 2 轮具体入站状态对。</p>
+      <div class="inline-form">
+        <select id="reb-cipher">
+          {% for s in catalog.spn_ciphers %}
+            <option value="{{ s.id }}" {% if s.id == 'skinny' %}selected{% endif %}>{{ s.label }}</option>
+          {% endfor %}
+        </select>
+        <label class="small muted">入站 <input id="reb-in" type="number" min="1" max="3" value="2" style="width:54px"></label>
+        <label class="small muted">前/后出站 <input id="reb-out" type="number" min="1" max="4" value="2" style="width:54px"></label>
+        <button type="button" id="btn-rebound">🔁 回弹求解</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>🤝 CipherDAG 中间相遇 (MitM) 自动分析</h3>
+      <p class="small muted">对全部 {{ catalog.dag_presets|length }} 个 CipherDAG 预设执行双向切片、匹配位数与时间/存储复杂度核算。</p>
+      <div class="inline-form">
+        <select id="mitm-preset">
+          {% for p in catalog.dag_presets %}
+            <option value="{{ p.id }}" {% if p.id == 'present' %}selected{% endif %}>{{ p.label }}</option>
+          {% endfor %}
+        </select>
+        <label class="small muted">轮数 <input id="mitm-rounds" type="number" min="2" max="8" value="3" style="width:62px"></label>
+        <label class="small muted">密钥位 <input id="mitm-kbits" type="number" min="64" max="256" step="32" value="128" style="width:74px"></label>
+        <button type="button" id="btn-mitm">🤝 MitM 分析</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>🎲 区分器新鲜密钥实测统计校准</h3>
+      <p class="small muted">在独立新鲜随机密钥下抽样验证差分、差分-线性或回旋镖四元组概率、z-score 与 95% Wilson CI。</p>
+      <div class="inline-form">
+        <select id="emp-cipher">
+          {% for s in catalog.spn_ciphers %}
+            <option value="{{ s.id }}">{{ s.label }}</option>
+          {% endfor %}
+          <option value="speck32">SPECK32/64 (ARX)</option>
+          <option value="simon32">SIMON32/64 (AND-RX)</option>
+        </select>
+        <select id="emp-mode">
+          <option value="diff">差分对 (Diff)</option>
+          <option value="dl">差分-线性 (DL)</option>
+          <option value="boomerang">回旋镖四元组</option>
+        </select>
+        <label class="small muted">轮 <input id="emp-rounds" type="number" min="1" max="6" value="2" style="width:54px"></label>
+        <label class="small muted">Δin <input id="emp-in" type="text" value="0xf" style="width:78px"></label>
+        <label class="small muted">Δout <input id="emp-out" type="text" value="0x1" style="width:78px"></label>
+        <button type="button" id="btn-emp">🎲 实测校准</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>🔬 8-bit 真实 S 盒 FWHT + Möbius ANF 全量审计</h3>
+      <p class="small muted">毫秒级精确计算全部 {{ catalog.sboxes_8bit|length }} 个工业/学术 8-bit S 盒的 DU、NL、DBN、代数次数与对合性。</p>
+      <div class="inline-form">
+        <select id="sbox8-name">
+          <option value="">全部 {{ catalog.sboxes_8bit|length }} 个 8-bit S 盒（全量对比表）</option>
+          {% for sb in catalog.sboxes_8bit %}
+            <option value="{{ sb.id }}">{{ sb.label }}</option>
+          {% endfor %}
+        </select>
+        <button type="button" id="btn-sbox8">🔬 8-bit S 盒审计</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>🛡️ CipherDAG 形式化不可能差分 / 零相关证明</h3>
+      <p class="small muted">在任意 CipherDAG 预设上通过完备 CP-SAT 判定严格 UNSAT（不可达数学证明）。</p>
+      <div class="inline-form">
+        <select id="prove-preset">
+          {% for p in catalog.dag_presets %}
+            <option value="{{ p.id }}" {% if p.id == 'present' %}selected{% endif %}>{{ p.label }}</option>
+          {% endfor %}
+        </select>
+        <select id="prove-mode">
+          <option value="impossible">不可能差分 (UNSAT)</option>
+          <option value="zero-correlation">零相关线性 (UNSAT)</option>
+        </select>
+        <label class="small muted">轮 <input id="prove-rounds" type="number" min="1" max="6" value="2" style="width:54px"></label>
+        <button type="button" id="btn-prove">🛡️ 形式化证明</button>
+      </div>
+    </div>
+  </div>
+</section>
+
 <!-- Tab 2: sboxU Deep Comparison -->
 <section class="tab-panel" id="tab-sbox">
   <div class="card">
@@ -114,12 +223,12 @@
   </div>
 </section>
 
-<!-- Tab 3: 80 Runnable Paper Reproductions -->
+<!-- Tab 3: All Runnable Paper Reproductions -->
 <section class="tab-panel" id="tab-repro">
   <div class="card">
     <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:12px">
       <div>
-        <h3 style="margin:0">📄 80 篇可运行论文复现库</h3>
+        <h3 style="margin:0">📄 {{ catalog.repro_papers|length }} 篇可运行论文复现库</h3>
         <span class="small muted">点击任意一行的“▶ 运行复现”，即可现场运行复现脚本并完成独立复核。</span>
       </div>
       <input id="repro-filter" type="text" placeholder="按论文名 / 算法 / 分类过滤…" style="min-width:260px">
@@ -308,6 +417,15 @@
       `;
     }
 
+    // 8-bit S-box full audit table
+    if (data.action === 'audit_8bit_sboxes' && data.data && Array.isArray(data.data.items)) {
+      const rows = data.data.items;
+      richEl.innerHTML =
+        `<div class="table-wrap" style="margin-top:12px"><table><thead><tr><th>S 盒</th><th>DU</th><th>NL</th><th>L</th><th>DBN/LBN</th><th>代数次数</th><th>不动点</th><th>对合</th></tr></thead><tbody>` +
+        rows.map((s) => `<tr><td><strong>${esc(s.name)}</strong></td><td><code>${esc(s.differential_uniformity)}</code></td><td><code>${esc(s.nonlinearity)}</code></td><td><code>${esc(s.linearity)}</code></td><td><code>${esc(s.differential_branch_number)}/${esc(s.linear_branch_number)}</code></td><td><code>${esc(s.min_coordinate_degree)}..${esc(s.algebraic_degree)}</code></td><td>${esc(s.fixed_points_count)}</td><td>${s.is_involution ? '是' : '否'}</td></tr>`).join('') +
+        `</tbody></table></div>`;
+    }
+
     // Semantic search results table
     if (data.action === 'semantic_search' && data.data && data.data.results) {
       const concepts = data.data.expanded_concepts || [];
@@ -367,6 +485,45 @@
     const c = document.getElementById('evo-cipher').value === 'speck32' ? 'speck' : document.getElementById('evo-cipher').value;
     runAction('trail_realizability', { cipher: c, rounds: Number(document.getElementById('evo-rounds').value) }, '正在运行 AutoDiVer 多密钥可达性验证…');
   });
+  document.getElementById('btn-hull').addEventListener('click', () =>
+    runAction('spn_hull', {
+      cipher: document.getElementById('hull-cipher').value,
+      rounds: Number(document.getElementById('hull-rounds').value),
+      linear: document.getElementById('hull-mode').value === 'linear',
+    }, '正在使用 CP-SAT 阻塞解枚举多轨迹壳并计算聚类增益…'));
+  document.getElementById('btn-rebound').addEventListener('click', () => {
+    const outR = Number(document.getElementById('reb-out').value);
+    runAction('rebound_analyze', {
+      cipher: document.getElementById('reb-cipher').value,
+      inbound_rounds: Number(document.getElementById('reb-in').value),
+      outbound_forward: outR,
+      outbound_backward: outR,
+    }, '正在执行 Rebound 入站自由度核算与 2 轮具体状态对求解…');
+  });
+  document.getElementById('btn-mitm').addEventListener('click', () =>
+    runAction('mitm_analyze', {
+      preset: document.getElementById('mitm-preset').value,
+      rounds: Number(document.getElementById('mitm-rounds').value),
+      key_bits: Number(document.getElementById('mitm-kbits').value),
+    }, '正在分析 CipherDAG 双向中间相遇匹配与复杂度…'));
+  document.getElementById('btn-emp').addEventListener('click', () =>
+    runAction('empirical_verify', {
+      cipher: document.getElementById('emp-cipher').value,
+      mode: document.getElementById('emp-mode').value,
+      rounds: Number(document.getElementById('emp-rounds').value),
+      input_diff: document.getElementById('emp-in').value.trim(),
+      output_diff: document.getElementById('emp-out').value.trim(),
+      samples: 4096,
+    }, '正在用独立新鲜随机密钥进行蒙特卡洛统计校准…'));
+  document.getElementById('btn-sbox8').addEventListener('click', () =>
+    runAction('audit_8bit_sboxes', { name: document.getElementById('sbox8-name').value }, '正在运行 FWHT + Möbius ANF 8-bit S 盒密码学审计…'));
+  document.getElementById('btn-prove').addEventListener('click', () =>
+    runAction('dag_prove', {
+      preset: document.getElementById('prove-preset').value,
+      mode: document.getElementById('prove-mode').value,
+      rounds: Number(document.getElementById('prove-rounds').value),
+    }, '正在运行完备 CP-SAT 形式化不可达证明…'));
+
   document.getElementById('btn-sbox').addEventListener('click', () =>
     runAction('sbox_compare', { sbox_a: document.getElementById('sbox-a').value, sbox_b: document.getElementById('sbox-b').value }, '正在计算 sboxU 不变量与精确仿射等价性…'));
   document.querySelectorAll('.repro-run-btn').forEach((b) => {
