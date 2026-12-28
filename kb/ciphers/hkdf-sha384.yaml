@@ -1,0 +1,49 @@
+cipher:
+  slug: hkdf-sha384
+  name: HKDF-SHA-384
+  family: mac
+  structure: IETF RFC 5869 / RFC 8446 TLS 1.3 Extract-and-Expand KDF over HMAC-SHA-384
+  block_bits: 1024
+  key_bits: 384
+  rounds: 80
+  year: 2010
+  standard: IETF RFC 5869 / RFC 8446 (TLS_AES_256_GCM_SHA384) / CNSA 2.0
+  verified: true
+  description: TLS 1.3 高安全密码套件 TLS_AES_256_GCM_SHA384 与 NSA CNSA 2.0 指定的 HKDF-SHA-384 密钥派生函数：输出 48 字节高熵
+    PRK 并支持最高 255×48=12,240 字节上下文绑定扩展，与 cryptography HKDF(SHA384) 逐比特一致。
+  spec:
+    block_bits: 1024
+    key_bits: 384
+    rounds: 80
+    round_function: 'Extract: PRK=HMAC-SHA384(salt, IKM) (48B); Expand: T(i)=HMAC-SHA384(PRK, T(i-1)‖info‖byte(i))。'
+    key_schedule: 空盐补零至 48 字节（SHA-384 摘要长），两阶段隔离输入熵提取与协议标签派生。
+    round_constants: SHA-384 截断初始向量与 80 个 64-bit 立方根轮常量 K_0..K_79。
+    linear_layer: SHA-512 64-bit 循环移位 Σ0/Σ1/σ0/σ1 与 128B HMAC 内外双层结构。
+variants:
+- name: HKDF-SHA-384
+  block_bits: 1024
+  key_bits: 384
+  rounds: 80
+  notes: TLS 1.3 / CNSA 2.0 48B OKM 变体
+components:
+- kind: kdf_construction
+  name: RFC 5869 HKDF over HMAC-SHA-384
+  source: IETF RFC 5869 / RFC 8446
+  spec:
+    hash: SHA-384
+    hash_len_bytes: 48
+test_vectors:
+- variant: HKDF-SHA-384
+  key_hex: 0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b
+  plaintext_hex: 746c733133
+  ciphertext_hex: c76842adcf25ec4cf09277d7fb6b64a5ea341e069ab6fe114ea84d1e377c4bccb4cdda69c72e80c23833dcdcce0a27d3
+  source: Cross-verified bit-exact vs Python cryptography HKDF(hashes.SHA384())
+  verified: true
+  iv_hex: 000102030405060708090a0b0c
+- variant: HKDF-SHA-384
+  key_hex: '000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000'
+  plaintext_hex: ''
+  ciphertext_hex: 4dcaa4bdb1ef6865c0500aeaea4c0f9ad3302f5db3d1ebbb7e7b74b00a48d09a5f39dce07e066d2d91fbe348b851e476
+  source: Verified HKDF-SHA-384 zero-salt empty-info KAT
+  verified: true
+  iv_hex: ''

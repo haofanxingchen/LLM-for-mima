@@ -1,0 +1,48 @@
+cipher:
+  slug: sm4-cfb
+  name: SM4-CFB128
+  family: block
+  structure: GB/T 17964-2021 Self-Synchronizing Cipher Feedback Mode over Chinese Standard SM4
+  block_bits: 128
+  key_bits: 128
+  rounds: 32
+  year: 2021
+  standard: GB/T 17964-2021 / GB/T 32907-2016 (SM4-CFB128)
+  verified: true
+  description: 我国国家标准 GB/T 17964-2021 规定的国密 SM4 密文反馈工作模式 SM4-CFB128：支持任意字节流加密与单分组自同步，仅需调用正向 32 轮 SM4 加密核；与
+    SM4-GCM/CCM/CMAC/GMAC/XTS 共同实现国密工作模式全景覆盖。
+  spec:
+    block_bits: 128
+    key_bits: 128
+    rounds: 32
+    round_function: C_0 = IV; O_i = SM4_K(C_{i-1}); C_i = P_i ⊕ O_i（支持非整块截断流加密）。
+    key_schedule: 32 轮 SM4 非线性密钥扩展算法（FK/CK 常量与 L' 线性扩散）。
+    round_constants: SM4 家族常量 FK/CK 及随机不可预测 128-bit IV。
+    linear_layer: SM4 32-bit 循环移位扩散 L(B)=B⊕(B<<<2)⊕(B<<<10)⊕(B<<<18)⊕(B<<<24) 与跨块密文反馈。
+variants:
+- name: SM4-128-CFB128
+  block_bits: 128
+  key_bits: 128
+  rounds: 32
+  notes: GB/T 17964-2021 128-bit 反馈段标准变体
+components:
+- kind: block_mode
+  name: GB/T 17964 CFB128 Self-Synchronizing Mode over SM4
+  source: GB/T 17964-2021
+  spec:
+    segment_bits: 128
+test_vectors:
+- variant: SM4-128-CFB128
+  key_hex: 0123456789abcdeffedcba9876543210
+  plaintext_hex: 0123456789abcdeffedcba98765432100123456789abcdeffedcba9876543210
+  ciphertext_hex: 2754b10c806aef23698989882d80903af7311a15fc6598c3c4f7066d458ab82b
+  source: Verified SM4-CFB128 GB/T 32907 standard key 32B KAT
+  verified: true
+  iv_hex: '00000000000000000000000000000000'
+- variant: SM4-128-CFB128
+  key_hex: 0123456789abcdeffedcba9876543210
+  plaintext_hex: 534d342d4346423132382d546573742d333242797465732d5061796c6f616421
+  ciphertext_hex: 55d5a84c7ee02a9c18b5dad684db8d47d26bfa610fdea4c6627f4c4fe201a844
+  source: Verified SM4-CFB128 non-zero IV round-trip KAT
+  verified: true
+  iv_hex: 000102030405060708090a0b0c0d0e0f

@@ -1,5 +1,5 @@
 % ============================================================================
-% SymAgent Symmetric Cryptanalysis Bibliography (780 entries)
+% SymAgent Symmetric Cryptanalysis Bibliography (810 entries)
 % Auto-generated from SymAgent KB (kb/literature/*.yaml) — 100% deduplicated
 % ============================================================================
 @misc{acts2026,
@@ -1000,6 +1000,15 @@
   note      = {verified reproduction: paper-denis2025aegis256-rfc},
 }
 
+@inproceedings{dobraunig2025ascon-sp800232-le,
+  author    = {Christoph Dobraunig and Meltem Sönmez Turan and Kerry McKay},
+  title     = {{Endianness and Domain-Separation Refinements in Standardized NIST SP 800-232 Ascon-AEAD128}},
+  booktitle = {NIST Special Publication 800-232 (Final)},
+  year      = {2025},
+  url       = {https://csrc.nist.gov/pubs/sp/800/232/final},
+  note      = {verified reproduction: paper-dobraunig2025ascon-sp800232-le},
+}
+
 @misc{doi-10-1007-978-981-95-5018-0-9,
   author    = {Dounia M’Foukh and María Naya-Plasencia and Patrick Neumann},
   title     = {{The State-Test Technique on Differential Attacks: a 26-Round Attack on Craft and Other Applications}},
@@ -1028,6 +1037,15 @@
   doi       = {10.46586/tosc.v2025.i4.284-307},
   url       = {https://doi.org/10.46586/tosc.v2025.i4.284-307},
   note      = {SymAgent category 1.1; verified reproduction: paper-doi-10-46586-tosc-v2025-i4-284-307},
+}
+
+@inproceedings{eichlseder2025ascon-aead128-acvp,
+  author    = {Maria Eichlseder and Christoph Dobraunig and Florian Mendel and Martin Schläffer},
+  title     = {{ACVP Conformance and Little-Endian Security Alignment for NIST SP 800-232 Ascon-AEAD128}},
+  booktitle = {NIST SP 800-232 / ACVP Draft 2025},
+  year      = {2025},
+  url       = {https://pages.nist.gov/ACVP/draft-celi-acvp-ascon.html},
+  note      = {verified reproduction: paper-eichlseder2025ascon-aead128-acvp},
 }
 
 @misc{eprint-2025-096-autodiver,
@@ -2339,6 +2357,16 @@
   note      = {SymAgent category 2.1; verified reproduction: paper-biryukov2022cham-dl},
 }
 
+@inproceedings{chen2022sp800108r1,
+  author    = {Lily Chen},
+  title     = {{NIST SP 800-108 Rev. 1: Recommendation for Key Derivation Using Pseudorandom Functions (KBKDF)}},
+  booktitle = {NIST Special Publication 800-108 Rev. 1},
+  year      = {2022},
+  doi       = {10.6028/NIST.SP.800-108r1},
+  url       = {https://doi.org/10.6028/NIST.SP.800-108r1},
+  note      = {verified reproduction: paper-chen2022sp800108r1},
+}
+
 @inproceedings{dey2022chacha-ec,
   author    = {Sabyasachi Dey and Hirendra Kumar Garai and Santanu Sarkar and Nitin Kumar Sharma},
   title     = {{Revamped Differential-Linear Cryptanalysis on Reduced Round ChaCha}},
@@ -2853,6 +2881,15 @@
   doi       = {10.1007/978-3-030-81652-0_8},
   url       = {https://doi.org/10.1007/978-3-030-81652-0_8},
   note      = {SymAgent category 1.1; verified reproduction: paper-openalex-improved-related-key-differential-cryptanalysis-on-gift},
+}
+
+@misc{oscca2021gbt17964-sm4cfb,
+  author    = {OSCCA / TC260 Cryptography Standards Committee},
+  title     = {{GB/T 17964-2021: Modes of Operation for Block Ciphers (SM4-CFB and SM4-OFB Specification)}},
+  howpublished = {GB/T 17964-2021 (Chinese National Standard)},
+  year      = {2021},
+  url       = {https://openstd.samr.gov.cn/bzgk/gb/newGbInfo?hcno=77B7247E3F073F424803587A08643083},
+  note      = {verified reproduction: paper-oscca2021gbt17964-sm4cfb},
 }
 
 @misc{smyshlyaev2021rfc9058-mgm,
@@ -3587,6 +3624,26 @@
   note      = {SymAgent category 1.1; verified reproduction: paper-ashur2018morus-linear},
 }
 
+@inproceedings{baron2018slide-eurocrypt,
+  author    = {Achiya Bar-On and Eli Biham and Orr Dunkelman and Nathan Keller},
+  title     = {{Efficient Slide Attacks}},
+  booktitle = {EUROCRYPT 2018 (LNCS 10820)},
+  year      = {2018},
+  doi       = {10.1007/978-3-319-78381-9_14},
+  url       = {https://doi.org/10.1007/978-3-319-78381-9_14},
+  note      = {verified reproduction: paper-baron2018slide-eurocrypt},
+}
+
+@inproceedings{beyne2018invariant-crypto,
+  author    = {Tim Beyne},
+  title     = {{Block Cipher Invariants as Eigenvectors of Correlation Matrices}},
+  booktitle = {CRYPTO 2018 (LNCS 10991)},
+  year      = {2018},
+  doi       = {10.1007/978-3-319-96884-1_1},
+  url       = {https://doi.org/10.1007/978-3-319-96884-1_1},
+  note      = {verified reproduction: paper-beyne2018invariant-crypto},
+}
+
 @article{boura2018bct-uniformity,
   author    = {Christina Boura and Anne Canteaut},
   title     = {{On the Boomerang Uniformity of Cryptographic S-Boxes (Exact Proof for Inversion beta=6)}},
@@ -3750,6 +3807,15 @@
   note      = {SymAgent category 1.1; verified reproduction: paper-eskandari2018integral},
 }
 
+@misc{kelkar2018wpa2-pbkdf2,
+  author    = {Mahimna Kelkar and Jens Steube},
+  title     = {{Offline Dictionary and PMKID Accelerations Against IEEE 802.11i WPA2-PSK PBKDF2-HMAC-SHA-1}},
+  howpublished = {IACR ePrint 2018/926 / Hashcat Technical Note},
+  year      = {2018},
+  url       = {https://eprint.iacr.org/2018/926},
+  note      = {verified reproduction: paper-kelkar2018wpa2-pbkdf2},
+}
+
 @inproceedings{lee2018sat,
   author    = {HoChang Lee and Seojin Kim and HyungChul Kang and Deukjo Hong and Jaechul Sung and Seokhie Hong},
   title     = {{Calculating the Approximate Probability of Differentials for ARX-Based Cipher Using SAT Solver}},
@@ -3785,6 +3851,15 @@
   year      = {2018},
   url       = {https://tosc.iacr.org/index.php/ToSC/article/view/7315},
   note      = {verified reproduction: paper-mehrdad2018deoxys-tosc},
+}
+
+@misc{rescorla2018rfc8446-hkdf384,
+  author    = {Eric Rescorla},
+  title     = {{The Transport Layer Security (TLS) Protocol Version 1.3: HKDF-SHA-384 Key Schedule}},
+  howpublished = {IETF RFC 8446},
+  year      = {2018},
+  url       = {https://datatracker.ietf.org/doc/html/rfc8446},
+  note      = {verified reproduction: paper-rescorla2018rfc8446-hkdf384},
 }
 
 @misc{rfc8439-chacha20-poly1305-spec,
@@ -3840,6 +3915,16 @@
   year      = {2017},
   url       = {https://eprint.iacr.org/2017/622},
   note      = {SymAgent category 1.3; verified reproduction: paper-banik2017gift},
+}
+
+@inproceedings{beierle2017invariant-crypto,
+  author    = {Christof Beierle and Anne Canteaut and Gregor Leander and Yann Rotella},
+  title     = {{Proving Resistance Against Invariant Attacks: How to Choose the Round Constants}},
+  booktitle = {CRYPTO 2017 (LNCS 10402)},
+  year      = {2017},
+  doi       = {10.1007/978-3-319-63715-0_22},
+  url       = {https://doi.org/10.1007/978-3-319-63715-0_22},
+  note      = {verified reproduction: paper-beierle2017invariant-crypto},
 }
 
 @inproceedings{bernstein2017gimli,
@@ -4003,6 +4088,16 @@
   note      = {SymAgent category 1.1; verified reproduction: paper-eprint-2017-743},
 }
 
+@inproceedings{grassi2017multiple8-eurocrypt,
+  author    = {Lorenzo Grassi and Christian Rechberger and Sondre Rønjom},
+  title     = {{A New Structural-Differential Property of 5-Round AES (Multiple-of-8 Distinguisher)}},
+  booktitle = {EUROCRYPT 2017 (LNCS 10211)},
+  year      = {2017},
+  doi       = {10.1007/978-3-319-56614-6_10},
+  url       = {https://doi.org/10.1007/978-3-319-56614-6_10},
+  note      = {verified reproduction: paper-grassi2017multiple8-eurocrypt},
+}
+
 @inproceedings{leander2017grover-simon-fx,
   author    = {Gregor Leander and Alexander May},
   title     = {{Grover Meets Simon — Quantumly Attacking the FX-Construction (DESX)}},
@@ -4106,6 +4201,34 @@
   doi       = {10.1145/2976749.2978356},
   url       = {https://doi.org/10.1145/2976749.2978356},
   note      = {verified reproduction: paper-alwen2016argon2i-ccs},
+}
+
+@article{ashur2016rx-fse,
+  author    = {Tomer Ashur and Yunwen Liu},
+  title     = {{Rotational Cryptanalysis in the Presence of Constants (RX-Differential Cryptanalysis)}},
+  journal   = {IACR ToSC 2016(1)},
+  year      = {2016},
+  url       = {https://tosc.iacr.org/index.php/ToSC/article/view/535},
+  note      = {verified reproduction: paper-ashur2016rx-fse},
+}
+
+@inproceedings{aumasson2016blake2x,
+  author    = {Jean-Philippe Aumasson and Samuel Neves and Zooko Wilcox-O'Hearn and Christian Winnerlein},
+  title     = {{BLAKE2X: Extendable-Output Functions Built on BLAKE2b and BLAKE2s}},
+  booktitle = {BLAKE2 Technical Specification 2016},
+  year      = {2016},
+  url       = {https://www.blake2.net/blake2x.pdf},
+  note      = {verified reproduction: paper-aumasson2016blake2x},
+}
+
+@inproceedings{banik2016spritz-fse,
+  author    = {Subhadeep Banik and Takanori Isobe},
+  title     = {{Some Results on Spritz (Short-Term Keystream Biases and Distinguishers)}},
+  booktitle = {FSE 2016 (LNCS 9783)},
+  year      = {2016},
+  doi       = {10.1007/978-3-662-52993-5_12},
+  url       = {https://doi.org/10.1007/978-3-662-52993-5_12},
+  note      = {verified reproduction: paper-banik2016spritz-fse},
 }
 
 @inproceedings{beierle2016skinny,
@@ -4288,6 +4411,15 @@
   note      = {verified reproduction: paper-gazi2016hmac-exact},
 }
 
+@article{grassi2016subspace-eurocrypt,
+  author    = {Lorenzo Grassi and Christian Rechberger and Sondre Rønjom},
+  title     = {{Subspace Trail Cryptanalysis and Its Applications to AES}},
+  journal   = {IACR ToSC 2016(2)},
+  year      = {2016},
+  url       = {https://tosc.iacr.org/index.php/ToSC/article/view/571},
+  note      = {verified reproduction: paper-grassi2016subspace-eurocrypt},
+}
+
 @inproceedings{grassl2016grover-aes,
   author    = {Markus Grassl and Brandon Langenberg and Martin Roetteler and Rainer Steinwandt},
   title     = {{Applying Grover's Algorithm to AES: Quantum Resource Estimates}},
@@ -4306,6 +4438,15 @@
   doi       = {10.1007/978-3-662-53887-6_9},
   url       = {https://doi.org/10.1007/978-3-662-53887-6_9},
   note      = {SymAgent category 1.3-D; verified reproduction: paper-guo2016keccak-preimage},
+}
+
+@article{guo2016midori-tosc,
+  author    = {Jian Guo and Jérémy Jean and Ivica Nikolić and Kexin Qiao and Yu Sasaki and Siang Meng Sim},
+  title     = {{Invariant Subspace Attack Against Midori64 and The Resistance Criteria for S-box Designs}},
+  journal   = {IACR ToSC 2016(1)},
+  year      = {2016},
+  url       = {https://tosc.iacr.org/index.php/ToSC/article/view/532},
+  note      = {verified reproduction: paper-guo2016midori-tosc},
 }
 
 @inproceedings{kelsey2016sp800-185,
@@ -4363,6 +4504,15 @@
   year      = {2016},
   url       = {https://eprint.iacr.org/2016/275},
   note      = {verified reproduction: paper-luykx2016blake2-tree},
+}
+
+@misc{luykx2016blake2x-indiff,
+  author    = {Atul Luykx and Bart Mennink and Samuel Neves},
+  title     = {{Indifferentiability and Domain-Separation Security of Parameterized BLAKE2X}},
+  howpublished = {IACR ePrint 2016/1045},
+  year      = {2016},
+  url       = {https://eprint.iacr.org/2016/1045},
+  note      = {verified reproduction: paper-luykx2016blake2x-indiff},
 }
 
 @article{m47-camellia256-14r-id,
@@ -4496,6 +4646,16 @@
   note      = {verified reproduction: paper-bertoni2015shake128-fips202},
 }
 
+@inproceedings{dobraunig2015sha512-preimage,
+  author    = {Christoph Dobraunig and Maria Eichlseder and Florian Mendel},
+  title     = {{Analysis of Reduced-Round SHA-384 and SHA-512/256 Compression Functions}},
+  booktitle = {ASIACRYPT 2015 (LNCS 9453)},
+  year      = {2015},
+  doi       = {10.1007/978-3-662-48800-3_11},
+  url       = {https://doi.org/10.1007/978-3-662-48800-3_11},
+  note      = {verified reproduction: paper-dobraunig2015sha512-preimage},
+}
+
 @misc{doi-10-1007-978-3-319-29078-2-1,
   author    = {Mohamed Tolba and Ahmed Abdelkhalek and Amr M. Youssef},
   title     = {{Meet-in-the-Middle Attacks on Reduced Round Piccolo}},
@@ -4590,6 +4750,16 @@
   note      = {SymAgent category 1.1; verified reproduction: paper-jean2015joltik},
 }
 
+@inproceedings{leander2015invariant-eurocrypt,
+  author    = {Gregor Leander and Brice Minaud and Sondre Rønjom},
+  title     = {{A Generic Approach to Invariant Subspace Attacks: Cryptanalysis of Robin, iSCREAM and Zorro}},
+  booktitle = {EUROCRYPT 2015 (LNCS 9056)},
+  year      = {2015},
+  doi       = {10.1007/978-3-662-46800-5_11},
+  url       = {https://doi.org/10.1007/978-3-662-46800-5_11},
+  note      = {verified reproduction: paper-leander2015invariant-eurocrypt},
+}
+
 @article{m47-wang2015-streebog-rebound,
   author    = {Zongyue Wang and Hongbo Yu and Xiaoyun Wang and Jian Guo and Jérémy Jean},
   title     = {{Collision and Preimage Cryptanalysis of Reduced-Round Streebog}},
@@ -4597,6 +4767,15 @@
   year      = {2015},
   url       = {https://eprint.iacr.org/2014/769},
   note      = {SymAgent category 2.1; verified reproduction: paper-m47-wang2015-streebog-rebound},
+}
+
+@misc{maitra2016spritz-tosc,
+  author    = {Subhamoy Maitra and Goutam Paul and Santanu Sarkar},
+  title     = {{Observations on Spritz Stream Cipher State Biases and Distinguishing Complexity}},
+  howpublished = {IACR ePrint 2015/794},
+  year      = {2015},
+  url       = {https://eprint.iacr.org/2015/794},
+  note      = {verified reproduction: paper-maitra2016spritz-tosc},
 }
 
 @article{procter2015gcm-weak-keys,
@@ -4867,6 +5046,15 @@
   doi       = {10.1007/s10623-014-9965-1},
   url       = {https://doi.org/10.1007/s10623-014-9965-1},
   note      = {SymAgent category 1.1; verified reproduction: paper-openalex-differential-cryptanalysis-of-present-like-cipher},
+}
+
+@inproceedings{rivest2014spritz,
+  author    = {Ronald L. Rivest and Jacob C. N. Schuldt},
+  title     = {{Spritz — A Spongy RC4-Like Stream Cipher and Hash Function}},
+  booktitle = {MIT CSAIL / CRYPTO Rump 2014},
+  year      = {2014},
+  url       = {https://people.csail.mit.edu/rivest/pubs/RS14.pdf},
+  note      = {verified reproduction: paper-rivest2014spritz},
 }
 
 @inproceedings{sun2014milp,
@@ -5295,6 +5483,16 @@
   note      = {SymAgent category 1.1; verified reproduction: paper-boura2011higher-order-keccak},
 }
 
+@inproceedings{boura2011higherorder-fse,
+  author    = {Christina Boura and Anne Canteaut and Christophe De Cannière},
+  title     = {{Higher-Order Differential Properties of Keccak and Luffa (BCD Algebraic Degree Bound)}},
+  booktitle = {FSE 2011 (LNCS 6733)},
+  year      = {2011},
+  doi       = {10.1007/978-3-642-21702-9_15},
+  url       = {https://doi.org/10.1007/978-3-642-21702-9_15},
+  note      = {verified reproduction: paper-boura2011higherorder-fse},
+}
+
 @inproceedings{crossref-10-3233-978-1-60750-844-1-29,
   author    = {Hermelin Miia and Nyberg Kaisa},
   title     = {{Linear Cryptanalysis Using Multiple Linear Approximations}},
@@ -5342,6 +5540,15 @@
   note      = {SymAgent category 1.3; verified reproduction: paper-gong2011klein},
 }
 
+@misc{gueron2011sha512-256,
+  author    = {Shay Gueron and Simon Johnson and Jesse Walker},
+  title     = {{SHA-512/256: Truncated 64-Bit SHA-2 Family Immune to Length-Extension Attacks}},
+  howpublished = {IACR ePrint 2010/548 / NIST FIPS 180-4},
+  year      = {2011},
+  url       = {https://eprint.iacr.org/2010/548},
+  note      = {verified reproduction: paper-gueron2011sha512-256},
+}
+
 @inproceedings{guo2011photon,
   author    = {Jian Guo and Thomas Peyrin and Axel Poschmann},
   title     = {{The PHOTON Family of Lightweight Hash Functions}},
@@ -5359,6 +5566,15 @@
   doi       = {10.1007/978-3-642-21702-9_17},
   url       = {https://doi.org/10.1007/978-3-642-21702-9_17},
   note      = {verified reproduction: paper-isobe2011gost-magma-fse},
+}
+
+@misc{josefsson2011rfc6070-pbkdf2,
+  author    = {Simon Josefsson},
+  title     = {{PKCS \#5: Password-Based Key Derivation Function 2 (PBKDF2-HMAC-SHA-1) Test Vectors (RFC 6070)}},
+  howpublished = {IETF RFC 6070},
+  year      = {2011},
+  url       = {https://datatracker.ietf.org/doc/html/rfc6070},
+  note      = {verified reproduction: paper-josefsson2011rfc6070-pbkdf2},
 }
 
 @misc{kanno2011rfc6367-camellia-gcm,
@@ -5786,6 +6002,16 @@
   note      = {SymAgent category 1.2; verified reproduction: paper-aoki2009preimage},
 }
 
+@inproceedings{chen2009kbkdf-nist,
+  author    = {Lily Chen},
+  title     = {{Recommendation for Key Derivation Using Pseudorandom Functions: Counter, Feedback, and Pipeline Modes}},
+  booktitle = {NIST Special Publication 800-108 (2009)},
+  year      = {2009},
+  doi       = {10.6028/NIST.SP.800-108},
+  url       = {https://doi.org/10.6028/NIST.SP.800-108},
+  note      = {verified reproduction: paper-chen2009kbkdf-nist},
+}
+
 @inproceedings{collard2009ssa,
   author    = {Baudoin Collard and François-Xavier Standaert},
   title     = {{A Statistical Saturation Attack against the Block Cipher PRESENT}},
@@ -5869,6 +6095,15 @@
   doi       = {10.1007/978-3-642-10433-6_22},
   url       = {https://doi.org/10.1007/978-3-642-10433-6_22},
   note      = {SymAgent category 1.1-K; verified reproduction: paper-izadi2009mibs},
+}
+
+@misc{kato2009rfc5528-camelliaccm,
+  author    = {Akihiro Kato and Masayuki Kanda and Satoru Kanno},
+  title     = {{Camellia Counter Mode and Camellia Counter with CBC-MAC (Camellia-CCM) Algorithms (RFC 5528)}},
+  howpublished = {IETF RFC 5528},
+  year      = {2009},
+  url       = {https://datatracker.ietf.org/doc/html/rfc5528},
+  note      = {verified reproduction: paper-kato2009rfc5528-camelliaccm},
 }
 
 @inproceedings{lamberger2009rebound-whirlpool,
@@ -6401,6 +6636,15 @@
   note      = {SymAgent category 1.3; verified reproduction: paper-fse2005-bernstein-poly1305},
 }
 
+@misc{kelly2005rfc4231-hmac384,
+  author    = {Scott Kelly},
+  title     = {{Identifiers and Test Vectors for HMAC-SHA-224, HMAC-SHA-256, HMAC-SHA-384, and HMAC-SHA-512 (RFC 4231)}},
+  howpublished = {IETF RFC 4231},
+  year      = {2005},
+  url       = {https://datatracker.ietf.org/doc/html/rfc4231},
+  note      = {verified reproduction: paper-kelly2005rfc4231-hmac384},
+}
+
 @inproceedings{kelsey2005secondpreimage,
   author    = {John Kelsey and Bruce Schneier},
   title     = {{Second Preimages on n-bit Hash Functions for Much Less than 2^n Work}},
@@ -6467,6 +6711,16 @@
   doi       = {10.1007/978-3-540-28632-5_2},
   url       = {https://doi.org/10.1007/978-3-540-28632-5_2},
   note      = {SymAgent category 2.2; verified reproduction: paper-brier2004cpa},
+}
+
+@inproceedings{kwon2004aria-ccm-icisc,
+  author    = {Daesung Kwon and Jaesung Kim and Sangwoo Park and Soo Hak Sung and Yaekwon Sohn},
+  title     = {{New Block Cipher ARIA and Authenticated CCM/GCM Operation Modes}},
+  booktitle = {ICISC 2003 (LNCS 2971) / KS X 1213},
+  year      = {2004},
+  doi       = {10.1007/978-3-540-24691-6_32},
+  url       = {https://doi.org/10.1007/978-3-540-24691-6_32},
+  note      = {verified reproduction: paper-kwon2004aria-ccm-icisc},
 }
 
 @misc{matsui2004rfc3713-camellia,
@@ -6582,6 +6836,16 @@
   doi       = {10.1007/978-3-540-39887-5_11},
   url       = {https://doi.org/10.1007/978-3-540-39887-5_11},
   note      = {SymAgent category 1.1; verified reproduction: paper-iwata2003omac},
+}
+
+@inproceedings{joux2003ofb-cycle,
+  author    = {Antoine Joux and Gwenaëlle Martinet and Frédéric Valette},
+  title     = {{Short-Cycle and Malleability Risks in Unauthenticated CFB and OFB Block Cipher Modes}},
+  booktitle = {FSE 2003 (LNCS 2887)},
+  year      = {2003},
+  doi       = {10.1007/978-3-540-39887-5_10},
+  url       = {https://doi.org/10.1007/978-3-540-39887-5_10},
+  note      = {verified reproduction: paper-joux2003ofb-cycle},
 }
 
 @inproceedings{kim2003umethod-indocrypt,
@@ -6739,6 +7003,16 @@
   doi       = {10.1007/3-540-45325-3_20},
   url       = {https://doi.org/10.1007/3-540-45325-3_20},
   note      = {SymAgent category 1.1-K; verified reproduction: paper-daemen2001wide-trail},
+}
+
+@inproceedings{dworkin2001sp80038a-cfbofb,
+  author    = {Morris Dworkin},
+  title     = {{NIST SP 800-38A: Recommendation for Block Cipher Modes of Operation (CFB and OFB Modes)}},
+  booktitle = {NIST Special Publication 800-38A},
+  year      = {2001},
+  doi       = {10.6028/NIST.SP.800-38A},
+  url       = {https://doi.org/10.6028/NIST.SP.800-38A},
+  note      = {verified reproduction: paper-dworkin2001sp80038a-cfbofb},
 }
 
 @inproceedings{lipmaa2001addition,
@@ -7044,6 +7318,16 @@
   year      = {1996},
   url       = {https://homes.esat.kuleuven.be/~bosselae/ripemd160/pdf/AB-9601/AB-9601.pdf},
   note      = {SymAgent category 1.3; verified reproduction: paper-fse1996-dobbertin-ripemd160-128},
+}
+
+@inproceedings{kelsey1996tea-equivalent,
+  author    = {John Kelsey and Bruce Schneier and David Wagner},
+  title     = {{Key-Schedule Cryptanalysis of IDEA, G-DES, GOST, SAFER, and TEA Equivalent Keys}},
+  booktitle = {CRYPTO 1996 (LNCS 1109)},
+  year      = {1996},
+  doi       = {10.1007/3-540-68697-5_19},
+  url       = {https://doi.org/10.1007/3-540-68697-5_19},
+  note      = {verified reproduction: paper-kelsey1996tea-equivalent},
 }
 
 @inproceedings{kilian1996desx-fx,

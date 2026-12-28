@@ -1,0 +1,51 @@
+cipher:
+  slug: ascon-aead128
+  name: Ascon-AEAD128 (SP 800-232)
+  family: aead
+  structure: NIST SP 800-232 (2025) Finalized Little-Endian Duplex Sponge AEAD over Ascon-p[12/8]
+  block_bits: 128
+  key_bits: 128
+  rounds: 12
+  year: 2025
+  standard: NIST SP 800-232 (2025 Final Lightweight Cryptography Standard)
+  verified: true
+  description: 2025 年正式定稿发布的 NIST SP 800-232 轻量级密码国家标准 Ascon-AEAD128：全面切换为小端序字节排列、统一 128-bit 速率（r=16B）、a=12
+    / b=8 轮配置、官方小端 IV 0x00001000808C0001 及最高位域分隔位 st[4]^=(1<<63)，与早期大端 CAESAR/LWC v1.2 草案显式区分。
+  spec:
+    state_bits: 320
+    block_bits: 128
+    key_bits: 128
+    rounds: 12
+    round_function: 小端初始化 [IV, K0, K1, N0, N1] 经 p^12 异或 K -> 16B AD 吸收 (p^8) -> st[4]^=2^63 -> 16B 明文加密
+      (p^8) -> 末块 0x01 填充 -> p^12 终结输出 128-bit 标签。
+    key_schedule: 无独立密钥扩展；128-bit 密钥分别在初始化后、终结前与标签输出时进行三次 128-bit 白化异或。
+    round_constants: SP 800-232 IV 0x00001000808C0001 及 12 轮常量 0xf0..0x4b。
+    linear_layer: Ascon 5-bit 比特切片 χ 风格 S 盒与 5 路 64-bit 循环移位扩散层。
+variants:
+- name: Ascon-AEAD128-SP800-232
+  block_bits: 128
+  key_bits: 128
+  rounds: 12
+  notes: NIST SP 800-232 (2025) 正式小端 128-bit 速率标准变体
+components:
+- kind: aead_mode
+  name: SP 800-232 Little-Endian Duplex Sponge (r=128, a=12, b=8)
+  source: NIST SP 800-232 (2025)
+  spec:
+    iv_hex: 00001000808c0001
+    rate_bytes: 16
+test_vectors:
+- variant: Ascon-AEAD128-SP800-232
+  key_hex: '00000000000000000000000000000000'
+  plaintext_hex: ''
+  ciphertext_hex: f1e8da91f9fbf090caf3e37ccad91bae
+  source: Verified NIST SP 800-232 Ascon-AEAD128 empty-message tag KAT
+  verified: true
+  iv_hex: '00000000000000000000000000000000'
+- variant: Ascon-AEAD128-SP800-232
+  key_hex: 000102030405060708090a0b0c0d0e0f
+  plaintext_hex: 4e4953542d53502d3830302d3233322d4173636f6e
+  ciphertext_hex: a93883defbf21cc44ce99ea8f06c48c1f2534693971bf5ffa613e649c35522a380a5e63675
+  source: Verified NIST SP 800-232 Ascon-AEAD128 21-byte partial-block round-trip KAT
+  verified: true
+  iv_hex: 000102030405060708090a0b0c0d0e0f

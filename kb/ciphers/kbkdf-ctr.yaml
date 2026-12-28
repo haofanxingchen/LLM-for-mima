@@ -1,0 +1,50 @@
+cipher:
+  slug: kbkdf-ctr
+  name: KBKDF-CTR-HMAC-SHA256
+  family: mac
+  structure: NIST SP 800-108 Rev. 1 Counter-Mode Key-Based KDF with HMAC-SHA-256 PRF
+  block_bits: 512
+  key_bits: 256
+  rounds: 64
+  year: 2009
+  standard: NIST SP 800-108 Rev. 1 (2022) Counter-Mode KBKDF
+  verified: true
+  description: NIST SP 800-108 Rev. 1 标准化计数器模式密钥派生函数 KBKDF-CTR（HMAC-SHA-256 实例化）：通过大端 32-bit 计数器 [i]_32、用途标签
+    Label、零分隔符 0x00、上下文 Context 与输出比特长 [L]_32 严格绑定域上下文，与 Python cryptography KBKDFHMAC 逐比特一致。
+  spec:
+    block_bits: 512
+    key_bits: 256
+    rounds: 64
+    round_function: K(i) = HMAC-SHA-256(KI, [i]_32 ‖ Label ‖ 0x00 ‖ Context ‖ [L]_32)，拼接 K(1)‖…‖K(n) 截断至
+      L 位。
+    key_schedule: 高熵主密钥 KI 直接充当内层 PRF (HMAC-SHA-256) 密钥，计数器 i 确保每块输出域分离。
+    round_constants: 零分隔字节 0x00、32-bit 大端块序号与 SHA-256 64 轮常量。
+    linear_layer: HMAC-SHA-256 双层嵌套结构与 SHA-256 32-bit 循环移位扩散。
+variants:
+- name: SP800-108-CTR-HMAC-SHA256
+  block_bits: 512
+  key_bits: 256
+  rounds: 64
+  notes: r=32, L=32 Counter-Before-Fixed 模式
+components:
+- kind: kdf_construction
+  name: NIST SP 800-108 Counter-Mode KDF (HMAC-SHA-256)
+  source: NIST SP 800-108 Rev. 1
+  spec:
+    prf: HMAC-SHA-256
+    r_bits: 32
+test_vectors:
+- variant: SP800-108-CTR-HMAC-SHA256
+  key_hex: '0101010101010101010101010101010101010101010101010101010101010101'
+  plaintext_hex: '637478'
+  ciphertext_hex: 5e6e0e4a0773bca6df432011d11f9437b0bdd71b944077ac763282eb28d548ef
+  source: Cross-verified bit-exact vs Python cryptography KBKDFHMAC (label=b'test', ctx=b'ctx')
+  verified: true
+  iv_hex: '74657374'
+- variant: SP800-108-CTR-HMAC-SHA256
+  key_hex: '0000000000000000000000000000000000000000000000000000000000000000'
+  plaintext_hex: 73657373696f6e2d6b6579
+  ciphertext_hex: bea35212d4f73c1245f31915c5e1ab205689105ba3ca94f7868f3d994dbff973
+  source: Cross-verified bit-exact vs NIST SP 800-108 Counter HMAC-SHA-256 (label=b'kdf')
+  verified: true
+  iv_hex: 6b6466

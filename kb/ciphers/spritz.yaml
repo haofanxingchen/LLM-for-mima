@@ -1,0 +1,55 @@
+cipher:
+  slug: spritz
+  name: Spritz
+  family: stream
+  structure: Rivest-Schuldt (2014) Sponge-Style RC4 Successor Stream Cipher & Hash (256-Byte Permutation)
+  block_bits: 0
+  key_bits: 128
+  rounds: 256
+  year: 2014
+  standard: Rivest & Schuldt (2014) Academic Proposal (RC4 Successor Benchmark)
+  verified: true
+  description: Ronald Rivest 与 Jacob Schuldt 于 2014 年设计的海绵风格 RC4 继任流密码/哈希函数 Spritz：通过半字节吸收（Absorb）、三段
+    Whip(512)+Crush 置乱（Shuffle）与三层嵌套间接寻址输出（Drip）旨在修复 RC4 偏差，随后被 Banik–Isobe (FSE 2016) 揭示 2^44.8 短程密流偏差。逐比特通过论文
+    §6 全部官方向量。
+  spec:
+    state_bits: 2096
+    key_bits: 128
+    rounds: 256
+    round_function: Absorb 按低/高半字节交换 S[a] 与 S[128+x]，满 128 步或挤出前调用 Shuffle=Whip(512)·Crush·Whip(512)·Crush·Whip(512)，Drip
+      更新 (i,j,k) 并输出 S[j+S[i+S[z+k]]]。
+    key_schedule: 海绵式 Absorb(Key) -> AbsorbStop() -> Absorb(IV) -> Shuffle() 统一完成密钥/IV 吸收。
+    round_constants: 初始恒等置换 S=[0..255] 与奇数步长计数器 w=1（每次 Whip 递增 2 mod 256）。
+    linear_layer: 模 256 动态置换交换与非线性 Crush 比较排序网络（128 对折半比较交换）。
+variants:
+- name: Spritz
+  block_bits: 0
+  key_bits: 128
+  rounds: 256
+  notes: Rivest-Schuldt 2014 N=256 标准变体
+components:
+- kind: stream_permutation
+  name: 256-Byte Dynamic Sponge Permutation (Whip + Crush + Drip)
+  source: Rivest & Schuldt 2014
+  spec:
+    n: 256
+    whip_steps: 512
+test_vectors:
+- variant: Spritz
+  key_hex: '414243'
+  plaintext_hex: '0000000000000000'
+  ciphertext_hex: 779a8e01f9e9cbc0
+  source: Rivest-Schuldt 2014 Appendix E Official Vector 'ABC' (exact 779a8e01f9e9cbc0)
+  verified: true
+- variant: Spritz
+  key_hex: 7370616d
+  plaintext_hex: '0000000000000000'
+  ciphertext_hex: f0609a1df143cebf
+  source: Rivest-Schuldt 2014 Appendix E Official Vector 'spam' (exact f0609a1df143cebf)
+  verified: true
+- variant: Spritz
+  key_hex: 617263666f7572
+  plaintext_hex: '0000000000000000'
+  ciphertext_hex: 1afa8b5ee337dbc7
+  source: Rivest-Schuldt 2014 Appendix E Official Vector 'arcfour' (exact 1afa8b5ee337dbc7)
+  verified: true

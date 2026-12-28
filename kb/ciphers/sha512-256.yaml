@@ -1,0 +1,50 @@
+cipher:
+  slug: sha512-256
+  name: SHA-512/256
+  family: hash
+  structure: NIST FIPS PUB 180-4 64-Bit Native Length-Extension-Resistant 256-Bit Hash
+  block_bits: 1024
+  key_bits: 0
+  rounds: 80
+  year: 2012
+  standard: NIST FIPS PUB 180-4 §5.3.6.2 (Gueron-Johnson-Walker)
+  verified: true
+  description: NIST FIPS 180-4 §5.3.6.2 推出的 64 位原生 256-bit 哈希函数 SHA-512/256：采用 80 轮 64-bit SHA-512 引擎与独立派生的初始向量并截断输出
+    256 比特，在 64 位 CPU 上吞吐显著快于 SHA-256，且天然杜绝长度扩展攻击。
+  spec:
+    state_bits: 512
+    block_bits: 1024
+    key_bits: 0
+    rounds: 80
+    permutation: 80 轮 64-bit SHA-512 压缩核心（1024-bit 消息分组）。
+    compression: 512-bit 内部状态截断输出 256-bit（容量冗余 256-bit），免疫长度扩展攻击。
+    round_function: 80 步 64-bit ARX Ch/Maj 压缩与 Davies-Meyer 前馈相加。
+    key_schedule: 无密钥结构；通过异或 0xa5 后的独立 IV 与 SHA-512/SHA-384 域完全隔离。
+    round_constants: FIPS 180-4 §5.3.6.2 专用 IV 与 80 个 64-bit 立方根轮常量。
+    linear_layer: 64-bit 循环右移 Σ0/Σ1/σ0/σ1 线性扩散。
+variants:
+- name: SHA-512/256
+  block_bits: 1024
+  key_bits: 0
+  rounds: 80
+  notes: FIPS 180-4 §5.3.6.2 标准 256-bit 摘要
+components:
+- kind: permutation
+  name: 80-Round 64-Bit SHA-512 Compression Truncated to 256 Bits
+  source: NIST FIPS PUB 180-4 §5.3.6.2
+  spec:
+    rounds: 80
+    digest_bits: 256
+test_vectors:
+- variant: SHA-512/256
+  key_hex: ''
+  plaintext_hex: ''
+  ciphertext_hex: c672b8d1ef56ed28ab87c3622c5114069bdd3ad7b8f9737498d0c01ecef0967a
+  source: NIST FIPS 180-4 Official Empty-String SHA-512/256 KAT (exact c672b8d1...)
+  verified: true
+- variant: SHA-512/256
+  key_hex: ''
+  plaintext_hex: '616263'
+  ciphertext_hex: 53048e2681941ef99b2e29b76b4c7dabe4c2d0c634fc6d46e0e2f13107e7af23
+  source: NIST FIPS 180-4 Official 'abc' SHA-512/256 KAT (exact 53048e26...)
+  verified: true

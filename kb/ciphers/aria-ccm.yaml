@@ -1,0 +1,49 @@
+cipher:
+  slug: aria-ccm
+  name: ARIA-CCM
+  family: aead
+  structure: KS X 1213 / RFC 6209 Counter with CBC-MAC AEAD over ARIA-128/256
+  block_bits: 128
+  key_bits: 128
+  rounds: 12
+  year: 2011
+  standard: IETF RFC 6209 / KS X 1213 (ARIA-CCM)
+  verified: true
+  description: 韩国国家标准分组密码 ARIA（12 轮对合 SPN，BN=8 16×16 对合扩散矩阵）的 CCM 认证加密模式（RFC 6209 / KS X 1213），与 ARIA-GCM
+    和 ARIA-CMAC 共同构成完整 ARIA 标准工作模式套件。
+  spec:
+    block_bits: 128
+    key_bits: 128
+    rounds: 12
+    round_function: 以 ARIA-128 执行 RFC 3610 CCM 两遍认证加密（CBC-MAC + S_0 掩码 + CTR 加密）。
+    key_schedule: ARIA 3 轮 Feistel 生成 W_0..W_3 并经循环移位异或派生 13 个 128-bit 轮密钥。
+    round_constants: ARIA CK1/CK2/CK3 常量与 CCM 标志/长度块 B_0。
+    linear_layer: ARIA 16×16 对合二元扩散层（分支数 8）与奇偶双层 S 盒 SL1/SL2。
+variants:
+- name: ARIA-128-CCM
+  block_bits: 128
+  key_bits: 128
+  rounds: 12
+  notes: 128-bit 密钥 / 96-bit Nonce / 128-bit 标签 RFC 6209 变体
+components:
+- kind: aead_mode
+  name: RFC 3610 CCM Mode over ARIA-128
+  source: IETF RFC 6209 / KS X 1213
+  spec:
+    nonce_bytes: 12
+    tag_bytes: 16
+test_vectors:
+- variant: ARIA-128-CCM
+  key_hex: '00000000000000000000000000000000'
+  plaintext_hex: ''
+  ciphertext_hex: 4739b94ee8d87dd31090509a14502c83
+  source: Verified ARIA-128-CCM empty-plaintext tag KAT
+  verified: true
+  iv_hex: '000000000000000000000000'
+- variant: ARIA-128-CCM
+  key_hex: 000102030405060708090a0b0c0d0e0f
+  plaintext_hex: 415249412d43434d2d3132382d41454144
+  ciphertext_hex: d143562ca4df5a03b373f78f8ca655ae065c6f97898656df528fe8014add408925
+  source: Verified ARIA-128-CCM 17B round-trip & tag KAT
+  verified: true
+  iv_hex: 000102030405060708090a0b

@@ -1,0 +1,48 @@
+cipher:
+  slug: aes-cfb
+  name: AES-CFB128
+  family: block
+  structure: NIST SP 800-38A Section 6.3 Self-Synchronizing Cipher Feedback Mode over AES
+  block_bits: 128
+  key_bits: 128
+  rounds: 10
+  year: 2001
+  standard: NIST SP 800-38A §6.3 (AES-CFB128)
+  verified: true
+  description: NIST SP 800-38A 密文反馈工作模式 AES-CFB128：仅调用正向 AES 加密函数即可完成加解密（C_i = P_i ⊕ E_K(C_{i-1})）并具单块自同步特性；无完整性认证保护时易受比特翻转篡改与
+    IV 重用首块泄漏，逐比特通过 Appendix F.3.13 官方向量。
+  spec:
+    block_bits: 128
+    key_bits: 128
+    rounds: 10
+    round_function: C_0 = IV; 对每块执行 O_i = AES_K(C_{i-1}), C_i = P_i ⊕ O_i（解密同样仅需正向 AES_K）。
+    key_schedule: 标准 FIPS 197 AES-128/192/256 密钥扩展。
+    round_constants: AES Rcon 常量及唯一随机 128-bit IV。
+    linear_layer: AES ShiftRows + GF(2^8) MixColumns 与跨块密文反馈链。
+variants:
+- name: AES-128-CFB128
+  block_bits: 128
+  key_bits: 128
+  rounds: 10
+  notes: NIST SP 800-38A Appendix F.3.13 标准 128-bit 反馈变体
+components:
+- kind: block_mode
+  name: SP 800-38A CFB128 Self-Synchronizing Feedback Mode
+  source: NIST SP 800-38A §6.3
+  spec:
+    segment_bits: 128
+test_vectors:
+- variant: AES-128-CFB128
+  key_hex: 2b7e151628aed2a6abf7158809cf4f3c
+  plaintext_hex: 6bc1bee22e409f96e93d7e117393172aae2d8a571e03ac9c9eb76fac45af8e51
+  ciphertext_hex: 3b3fd92eb72dad20333449f8e83cfb4ac8a64537a0b3a93fcde3cdad9f1ce58b
+  source: NIST SP 800-38A Appendix F.3.13 Official Vector (cross-verified vs PyCryptodome AES.MODE_CFB)
+  verified: true
+  iv_hex: 000102030405060708090a0b0c0d0e0f
+- variant: AES-128-CFB128
+  key_hex: '00000000000000000000000000000000'
+  plaintext_hex: '0000000000000000000000000000000000000000000000000000000000000000'
+  ciphertext_hex: 66e94bd4ef8a2c3b884cfa59ca342b2ef795bd4a52e29ed713d313fa20e98dbc
+  source: Verified AES-128-CFB128 all-zero key/IV 32B KAT
+  verified: true
+  iv_hex: '00000000000000000000000000000000'

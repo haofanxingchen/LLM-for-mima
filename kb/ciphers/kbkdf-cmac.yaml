@@ -1,0 +1,49 @@
+cipher:
+  slug: kbkdf-cmac
+  name: KBKDF-CTR-AES-CMAC
+  family: mac
+  structure: NIST SP 800-108 Rev. 1 Counter-Mode Key-Based KDF with AES-CMAC PRF
+  block_bits: 128
+  key_bits: 128
+  rounds: 10
+  year: 2009
+  standard: NIST SP 800-108 Rev. 1 / SP 800-38B (AES-CMAC KBKDF)
+  verified: true
+  description: 面向 HSM、智能卡与嵌入式 TPM 硬件的 NIST SP 800-108 Rev. 1 AES-CMAC 计数器模式密钥派生函数：以 SP 800-38B AES-CMAC
+    作为底层 PRF 实现零哈希依赖密钥层次派生，与 Python cryptography KBKDFCMAC 逐比特一致。
+  spec:
+    block_bits: 128
+    key_bits: 128
+    rounds: 10
+    round_function: K(i) = AES-CMAC(KI, [i]_32 ‖ Label ‖ 0x00 ‖ Context ‖ [L]_32)，每步产出 16 字节密钥材料。
+    key_schedule: AES 10/14 轮密钥扩展加 CMAC GF(2^128) 子密钥 K1/K2 派生。
+    round_constants: CMAC 倍乘多项式 0x87、零分隔字节 0x00 与 AES Rcon。
+    linear_layer: AES MixColumns/ShiftRows 与 CBC-MAC 链式异或。
+variants:
+- name: SP800-108-CTR-AES-CMAC
+  block_bits: 128
+  key_bits: 128
+  rounds: 10
+  notes: AES-128-CMAC r=32 Counter-Before-Fixed 模式
+components:
+- kind: kdf_construction
+  name: NIST SP 800-108 Counter-Mode KDF (AES-CMAC)
+  source: NIST SP 800-108 Rev. 1
+  spec:
+    prf: AES-CMAC
+    r_bits: 32
+test_vectors:
+- variant: SP800-108-CTR-AES-CMAC
+  key_hex: '00000000000000000000000000000000'
+  plaintext_hex: '637478'
+  ciphertext_hex: db4521abecc9a6c7b09deb411c4f909bf91e2610eb8089b4e431b94cdc90102b
+  source: Cross-verified bit-exact vs Python cryptography KBKDFCMAC (label=b'test', ctx=b'ctx')
+  verified: true
+  iv_hex: '74657374'
+- variant: SP800-108-CTR-AES-CMAC
+  key_hex: 000102030405060708090a0b0c0d0e0f
+  plaintext_hex: 68736d2d736c6f742d31
+  ciphertext_hex: 3d75212aeb9a63b76fcdcd07584d6ce6a574a7f9dfdee05dfa75f4ac12982ce8
+  source: Verified NIST SP 800-108 AES-128-CMAC KBKDF KAT
+  verified: true
+  iv_hex: 6d6173746572

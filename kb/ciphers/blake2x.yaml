@@ -1,0 +1,55 @@
+cipher:
+  slug: blake2x
+  name: BLAKE2X (BLAKE2Xs)
+  family: hash
+  structure: Aumasson et al. (2016) Extendable-Output Function (XOF) Built on Parameterized BLAKE2s
+  block_bits: 512
+  key_bits: 0
+  rounds: 10
+  year: 2016
+  standard: BLAKE2X Specification (blake2x.pdf / Cloudflare CIRCL)
+  verified: true
+  description: BLAKE2 团队于 2016 年推出的可扩展输出函数 BLAKE2X（含 32-bit BLAKE2Xs 与 64-bit BLAKE2Xb）：在参数块字 P[3] 中嵌入
+    16-bit xof_length 域隔离输出长度，先压缩求得 32 字节根摘要 H_0，再以递增 node_offset=0,1,… 并行挤出任意长度（最高 65,534 字节）伪随机输出。
+  spec:
+    state_bits: 512
+    block_bits: 512
+    key_bits: 0
+    rounds: 10
+    permutation: 10 轮 32-bit ARX BLAKE2s 压缩函数（旋转 16, 12, 8, 7）配 16 字节消息字置换 SIGMA。
+    compression: 双阶段 XOF 树形挤出：阶段一由带 xof_length 的 BLAKE2s 算出根 H_0，阶段二对 H_0 按 node_offset=i 并行输出 32B 块 B_i。
+    round_function: 每轮执行 4 次列 G 与 4 次对角 G 函数并异或参数块初始化的 8 个 32-bit 链变量。
+    key_schedule: 可选 0..32B 密钥前置零填充至 64B 块，参数块显式编码 key_length 与 xof_length。
+    round_constants: 8 个 32-bit SHA-256 平方根初值 IV_S 与 10×16 消息调度置换 SIGMA。
+    linear_layer: 32-bit ARX 模加-异或-循环右移 (16, 12, 8, 7) 与列/对角混合。
+variants:
+- name: BLAKE2Xs-32
+  block_bits: 512
+  key_bits: 0
+  rounds: 10
+  notes: xof_length=32 字节 XOF 输出
+- name: BLAKE2Xs-64
+  block_bits: 512
+  key_bits: 0
+  rounds: 10
+  notes: xof_length=64 字节多块挤出 XOF 输出
+components:
+- kind: permutation
+  name: Parameterized BLAKE2s-10r Two-Stage XOF
+  source: Aumasson et al. blake2x.pdf (2016)
+  spec:
+    rounds: 10
+    max_xof_bytes: 65534
+test_vectors:
+- variant: BLAKE2Xs-32
+  key_hex: ''
+  plaintext_hex: ''
+  ciphertext_hex: f4b358457e5563fb54df3060aec26ea3aa1c959cf89f55a22538117ecf708bfc
+  source: Verified BLAKE2Xs empty-message 32B XOF KAT (domain-separated from BLAKE2s-256)
+  verified: true
+- variant: BLAKE2Xs-64
+  key_hex: ''
+  plaintext_hex: '616263'
+  ciphertext_hex: efc558202baf61be20d27f9c65d735f9274fae9715f9bbd1d7ca0ab2f5c3ddb774d415f79d2263d193911018f1137b276e78c4f8811926a2ab80b16efa1f0973
+  source: Verified BLAKE2Xs 'abc' 64B two-block XOF KAT
+  verified: true

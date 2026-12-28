@@ -1,0 +1,63 @@
+cipher:
+  slug: pbkdf2-sha1
+  name: PBKDF2-HMAC-SHA-1
+  family: mac
+  structure: IETF RFC 2898 / RFC 6070 / IEEE 802.11i WPA2-PSK Iterative Password KDF
+  block_bits: 512
+  key_bits: 160
+  rounds: 80
+  year: 2000
+  standard: IETF RFC 6070 / IEEE 802.11i (WPA2-PSK 4096 Iterations)
+  verified: true
+  description: 全球数十亿 Wi-Fi 路由器（IEEE 802.11i WPA2-PSK 固定 4096 次迭代）与传统 PKCS#5 部署的口令密钥拉伸标准 PBKDF2-HMAC-SHA-1，是
+    GPU/ASIC 离线字典攻击与 PMKID 破解研究的经典基线，逐比特通过 RFC 6070 TC1/TC2/TC3 官方向量。
+  spec:
+    block_bits: 512
+    key_bits: 160
+    rounds: 80
+    round_function: 每 20B 块计算 U_1 = HMAC-SHA1(P, S‖INT_32_BE(i))，迭代 U_j = HMAC-SHA1(P, U_{j-1}) 并逐次异或。
+    key_schedule: 口令 P 作为 HMAC-SHA-1 密钥（64B 块），WPA2-PSK 以 SSID 作为盐值执行 c=4096 次派生 256-bit PMK。
+    round_constants: SHA-1 4 轮常量与 32-bit 大端块序号。
+    linear_layer: SHA-1 80 步消息扩展旋转与迭代输出异或累加。
+variants:
+- name: PBKDF2-SHA1-c1
+  block_bits: 512
+  key_bits: 160
+  rounds: 80
+  notes: RFC 6070 TC1 (c=1, dkLen=20)
+- name: PBKDF2-SHA1-c2
+  block_bits: 512
+  key_bits: 160
+  rounds: 80
+  notes: RFC 6070 TC2 (c=2, dkLen=20)
+- name: PBKDF2-SHA1-c4096
+  block_bits: 512
+  key_bits: 160
+  rounds: 80
+  notes: RFC 6070 TC3 / WPA2 迭代数 (c=4096, dkLen=20)
+components:
+- kind: kdf_construction
+  name: PBKDF2-HMAC-SHA-1 Iterative Stretching
+  source: IETF RFC 6070 / IEEE 802.11i
+  spec:
+    prf: HMAC-SHA-1
+    hlen_bytes: 20
+test_vectors:
+- variant: PBKDF2-SHA1-c1
+  key_hex: 70617373776f7264
+  plaintext_hex: 73616c74
+  ciphertext_hex: 0c60c80f961f0e71f3a9b524af6012062fe037a6
+  source: 'IETF RFC 6070 Official Test Case 1 (c=1: exact 0c60c80f...)'
+  verified: true
+- variant: PBKDF2-SHA1-c2
+  key_hex: 70617373776f7264
+  plaintext_hex: 73616c74
+  ciphertext_hex: ea6c014dc72d6f8ccd1ed92ace1d41f0d8de8957
+  source: 'IETF RFC 6070 Official Test Case 2 (c=2: exact ea6c014d...)'
+  verified: true
+- variant: PBKDF2-SHA1-c4096
+  key_hex: 70617373776f7264
+  plaintext_hex: 73616c74
+  ciphertext_hex: 4b007901b765489abead49d926f721d065a429c1
+  source: 'IETF RFC 6070 Official Test Case 3 (c=4096: exact 4b007901...)'
+  verified: true

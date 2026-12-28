@@ -60,9 +60,9 @@ QUICK_CONSOLE_COMMANDS: List[Dict[str, str]] = [
     {"group": "形式化与前沿", "label": "进化区分器 (SPECK32)", "cmd": "evolve-distinguisher speck32 --rounds 3"},
     {"group": "形式化与前沿", "label": "5项盲测发现基准", "cmd": "blind-bench"},
     {"group": "知识库与复现", "label": "语义搜索: 密钥承诺 AEAD", "cmd": 'semantic-search "密钥承诺 AEAD"'},
-    {"group": "知识库与复现", "label": "列出全部 780 篇可复现论文", "cmd": "repro-paper --list"},
-    {"group": "知识库与复现", "label": "查看 215 算法攻击前沿", "cmd": "attack-frontier"},
-    {"group": "知识库与复现", "label": "导出 780 篇 BibTeX 文献", "cmd": "export-bibtex --out docs/bibliography.bib"},
+    {"group": "知识库与复现", "label": "列出全部 810 篇可复现论文", "cmd": "repro-paper --list"},
+    {"group": "知识库与复现", "label": "查看 230 算法攻击前沿", "cmd": "attack-frontier"},
+    {"group": "知识库与复现", "label": "导出 810 篇 BibTeX 文献", "cmd": "export-bibtex --out docs/bibliography.bib"},
     {"group": "知识库与复现", "label": "运行论文复现示例", "cmd": "repro-paper eprint-2024-877"},
 ]
 

@@ -2226,3 +2226,131 @@ standards:
   url: https://doi.org/10.1007/s00145-021-09397-w
   verified: true
   notes: 平台 ciphers/deoxys_i.py 实现完整 ΘCB3 域分隔加解密，与 Deoxys-II 构成双模全覆盖。
+- slug: nist-sp-800-232-ascon-aead128
+  standard_id: NIST SP 800-232 (Ascon-AEAD128)
+  title: Ascon-Based Lightweight Cryptography Standards for Constrained Devices — Finalized Ascon-AEAD128
+  organization: NIST
+  year: 2025
+  status: current
+  algorithms:
+  - Ascon-AEAD128
+  - Ascon-Hash256
+  - Ascon-XOF128
+  scope: 2025 年正式定稿的轻量级密码国家标准 Ascon-AEAD128（小端序、128-bit 速率、IV 0x00001000808C0001）。
+  url: https://csrc.nist.gov/pubs/sp/800/232/final
+  verified: true
+  notes: 平台 ciphers/ascon_aead128.py 实现 SP 800-232 正式版小端加解密并独立校验。
+- slug: spritz-2014-sponge
+  standard_id: Spritz (Rivest-Schuldt 2014)
+  title: Spritz — A Spongy RC4-Like Stream Cipher and Hash Function
+  organization: MIT CSAIL
+  year: 2014
+  status: historical
+  algorithms:
+  - Spritz
+  scope: 海绵风格 256 字节动态置换流密码与哈希方案，用于研究 RC4 类算法偏差演化。
+  url: https://people.csail.mit.edu/rivest/pubs/RS14.pdf
+  verified: true
+  notes: 平台 ciphers/spritz.py 逐比特通过论文 Appendix E 全部 6 组官方向量。
+- slug: blake2x-2016-xof
+  standard_id: BLAKE2X (BLAKE2Xs / BLAKE2Xb)
+  title: BLAKE2X Extendable-Output Function Specification
+  organization: BLAKE2 Team
+  year: 2016
+  status: current
+  algorithms:
+  - BLAKE2Xs
+  - BLAKE2Xb
+  scope: 基于参数块 xof_length 与并行节点偏置的双阶段可扩展输出函数规范。
+  url: https://www.blake2.net/blake2x.pdf
+  verified: true
+  notes: 平台 ciphers/blake2x.py 纯 Python 实现官方双阶段 BLAKE2Xs 挤出引擎。
+- slug: nist-sp-800-108r1-kbkdf-hmac
+  standard_id: NIST SP 800-108 Rev. 1 (KBKDF-HMAC)
+  title: Recommendation for Key Derivation Using Pseudorandom Functions — Counter Mode HMAC
+  organization: NIST
+  year: 2022
+  status: current
+  algorithms:
+  - KBKDF-CTR-HMAC-SHA256
+  scope: 基于 HMAC-SHA-256 的计数器模式密钥派生标准（FIPS 140-3 与 HSM 核心）。
+  url: https://doi.org/10.6028/NIST.SP.800-108r1
+  verified: true
+  notes: 平台 ciphers/kbkdf_ctr.py 与 cryptography KBKDFHMAC 逐比特一致。
+- slug: nist-sp-800-108r1-kbkdf-cmac
+  standard_id: NIST SP 800-108 Rev. 1 (KBKDF-CMAC)
+  title: Recommendation for Key Derivation Using Pseudorandom Functions — Counter Mode AES-CMAC
+  organization: NIST
+  year: 2022
+  status: current
+  algorithms:
+  - KBKDF-CTR-AES-CMAC
+  scope: 基于 SP 800-38B AES-CMAC 的无哈希嵌入式硬件密钥派生标准。
+  url: https://doi.org/10.6028/NIST.SP.800-108
+  verified: true
+  notes: 平台 ciphers/kbkdf_cmac.py 与 cryptography KBKDFCMAC 逐比特一致。
+- slug: rfc-4231-hmac-sha384
+  standard_id: IETF RFC 4231 (HMAC-SHA-384 / HKDF-SHA-384)
+  title: Identifiers and Test Vectors for HMAC-SHA-224, HMAC-SHA-256, HMAC-SHA-384, and HMAC-SHA-512
+  organization: IETF
+  year: 2005
+  status: current
+  algorithms:
+  - HMAC-SHA-384
+  - HKDF-SHA-384
+  scope: SHA-2 家族 128 字节块长高安全 HMAC-SHA-384 与 TLS 1.3 HKDF-SHA-384 标准测试向量规范。
+  url: https://datatracker.ietf.org/doc/html/rfc4231
+  verified: true
+  notes: 平台 ciphers/hmac_sha384.py 与 hkdf_sha384.py 逐比特通过 RFC 4231 与 cryptography 校验。
+- slug: rfc-6070-pbkdf2-sha1
+  standard_id: IETF RFC 6070 / IEEE 802.11i (PBKDF2-SHA1)
+  title: 'PKCS #5: Password-Based Key Derivation Function 2 (PBKDF2) Test Vectors'
+  organization: IETF / IEEE
+  year: 2011
+  status: legacy
+  algorithms:
+  - PBKDF2-HMAC-SHA-1
+  scope: WPA2-PSK（4096 迭代）与历史 PKCS#5 口令派生标准及官方测试向量。
+  url: https://datatracker.ietf.org/doc/html/rfc6070
+  verified: true
+  notes: 平台 ciphers/pbkdf2_sha1.py 逐比特通过 RFC 6070 TC1/2/3 全部官方向量。
+- slug: fips-180-4-sha512-256
+  standard_id: NIST FIPS PUB 180-4 §5.3.6 (SHA-384 / SHA-512/256)
+  title: Secure Hash Standard (SHS) — Truncated 64-Bit SHA-384 and SHA-512/256
+  organization: NIST
+  year: 2015
+  status: current
+  algorithms:
+  - SHA-384
+  - SHA-512/256
+  scope: 抗长度扩展攻击的 64 位原生截断 SHA-2 国家哈希标准。
+  url: https://doi.org/10.6028/NIST.FIPS.180-4
+  verified: true
+  notes: 平台 ciphers/sha384.py 与 sha512_256.py 逐比特通过 FIPS 180-4 与 hashlib 校验。
+- slug: nist-sp-800-38a-cfb-ofb
+  standard_id: NIST SP 800-38A §6.3–6.4 (AES-CFB / AES-OFB)
+  title: 'Recommendation for Block Cipher Modes of Operation: CFB and OFB Modes'
+  organization: NIST
+  year: 2001
+  status: current
+  algorithms:
+  - AES-128-CFB128
+  - AES-128-OFB
+  - SM4-128-CFB128
+  scope: 密文反馈（CFB）与输出反馈（OFB）分组密码经典工作模式国际标准。
+  url: https://doi.org/10.6028/NIST.SP.800-38A
+  verified: true
+  notes: 平台 ciphers/aes_cfb.py 与 aes_ofb.py 逐比特通过 Appendix F.3.13 / F.4.1 与 PyCryptodome 校验。
+- slug: rfc-5528-camellia-ccm
+  standard_id: IETF RFC 5528 / RFC 6209 (Camellia-CCM & ARIA-CCM)
+  title: Camellia and ARIA Counter with CBC-MAC (CCM) Authenticated Encryption Suites
+  organization: IETF
+  year: 2009
+  status: current
+  algorithms:
+  - Camellia-128-CCM
+  - ARIA-128-CCM
+  scope: IPsec/TLS 中基于 Camellia 与 ARIA 分组密码的 CCM 认证加密国际标准。
+  url: https://datatracker.ietf.org/doc/html/rfc5528
+  verified: true
+  notes: 平台 ciphers/camellia_ccm.py 与 aria_ccm.py 完成全家族 CCM 模式覆盖。

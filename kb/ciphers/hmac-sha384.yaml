@@ -1,0 +1,47 @@
+cipher:
+  slug: hmac-sha384
+  name: HMAC-SHA-384
+  family: mac
+  structure: IETF RFC 4231 / FIPS 198-1 Keyed-Hash MAC over SHA-384 (128B Block, 48B Tag)
+  block_bits: 1024
+  key_bits: 384
+  rounds: 80
+  year: 2005
+  standard: IETF RFC 4231 / NIST FIPS 198-1 / CNSA 2.0
+  verified: true
+  description: 面向 TLS 1.3、IPsec 与政府级 CNSA 2.0 的 384-bit 高安全消息认证码 HMAC-SHA-384（128 字节块长、48 字节输出标签），提供 192-bit
+    抗碰撞与 384-bit 抗伪造安全边际，逐比特通过 RFC 4231 官方向量。
+  spec:
+    block_bits: 1024
+    key_bits: 384
+    rounds: 80
+    round_function: HMAC-SHA-384(K, M) = SHA-384((K'⊕opad) ‖ SHA-384((K'⊕ipad) ‖ M))，块长 B=128 字节。
+    key_schedule: 密钥超 128 字节先经 SHA-384 压缩至 48 字节并零填充至 128 字节，再异或 0x36/0x5c。
+    round_constants: ipad=0x36*128, opad=0x5c*128 及 SHA-384 初始向量与 80 轮常量。
+    linear_layer: 64-bit SHA-512 压缩核心截断前 6 词与双层嵌套认证结构。
+variants:
+- name: HMAC-SHA-384
+  block_bits: 1024
+  key_bits: 384
+  rounds: 80
+  notes: RFC 4231 标准 48 字节标签
+components:
+- kind: mac_mode
+  name: RFC 4231 Nested HMAC over SHA-384
+  source: IETF RFC 4231 / FIPS 198-1
+  spec:
+    block_bytes: 128
+    tag_bytes: 48
+test_vectors:
+- variant: HMAC-SHA-384
+  key_hex: 0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b
+  plaintext_hex: '4869205468657265'
+  ciphertext_hex: afd03944d84895626b0825f4ab46907f15f9dadbe4101ec682aa034c7cebc59cfaea9ea9076ede7f4af152e8b2fa9cb6
+  source: IETF RFC 4231 Official Test Case 1 (exact afd03944...)
+  verified: true
+- variant: HMAC-SHA-384
+  key_hex: 4a656665
+  plaintext_hex: 7768617420646f2079612077616e7420666f72206e6f7468696e673f
+  ciphertext_hex: af45d2e376484031617f78d2b58a6b1b9c7ef464f5a01b47e42ec3736322445e8e2240ca5e69e2c78b3239ecfab21649
+  source: IETF RFC 4231 Official Test Case 2 (cross-verified vs Python hmac)
+  verified: true

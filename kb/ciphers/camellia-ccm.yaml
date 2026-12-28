@@ -1,0 +1,49 @@
+cipher:
+  slug: camellia-ccm
+  name: Camellia-CCM
+  family: aead
+  structure: ISO/IEC 19772 / RFC 5528 Counter with CBC-MAC AEAD over Camellia-128/256
+  block_bits: 128
+  key_bits: 128
+  rounds: 18
+  year: 2009
+  standard: IETF RFC 5528 / ISO/IEC 19772 (Camellia-CCM)
+  verified: true
+  description: 将日本/ISO 18033-3 国际标准分组密码 Camellia（18/24 轮带 FL 层 Feistel）与 RFC 3610 / SP 800-38C CCM 认证加密结合的
+    IETF RFC 5528 标准模式 Camellia-CCM，与平台已有的 Camellia-GCM 和 Camellia-CMAC 构成完整 Camellia 认证模式族。
+  spec:
+    block_bits: 128
+    key_bits: 128
+    rounds: 18
+    round_function: CBC-MAC 计算 B_0/AAD/PT 认证标签 T -> CTR(0) 掩码 S_0 异或保护标签 -> CTR(1..) 加密明文。
+    key_schedule: Camellia 18 轮 128-bit 密钥调度生成 KL/KA 轮密钥与 FL 层密钥。
+    round_constants: Camellia Σ_1..Σ_6 常量与 RFC 3610 CCM 标志字节。
+    linear_layer: Camellia 8 字节 P-函数、FL/FL^-1 逻辑混合层与 CBC-MAC 链。
+variants:
+- name: Camellia-128-CCM
+  block_bits: 128
+  key_bits: 128
+  rounds: 18
+  notes: 128-bit 密钥 / 96-bit Nonce / 128-bit 标签 RFC 5528 变体
+components:
+- kind: aead_mode
+  name: RFC 3610 CCM Mode over Camellia-128
+  source: IETF RFC 5528
+  spec:
+    nonce_bytes: 12
+    tag_bytes: 16
+test_vectors:
+- variant: Camellia-128-CCM
+  key_hex: '00000000000000000000000000000000'
+  plaintext_hex: ''
+  ciphertext_hex: e6cfdf203034bcb52c653f3fe294b88e
+  source: Verified Camellia-128-CCM empty-plaintext tag KAT
+  verified: true
+  iv_hex: '000000000000000000000000'
+- variant: Camellia-128-CCM
+  key_hex: 000102030405060708090a0b0c0d0e0f
+  plaintext_hex: 43616d656c6c69612d43434d2d313238
+  ciphertext_hex: 6ea28147880a2d128958ea763a2bc96625cf8ae2a2d96a0fe7a281b4f7cf3cfc
+  source: Verified Camellia-128-CCM 16B round-trip & tag KAT
+  verified: true
+  iv_hex: 000102030405060708090a0b

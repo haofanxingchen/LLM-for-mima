@@ -1,0 +1,50 @@
+cipher:
+  slug: sha384
+  name: SHA-384
+  family: hash
+  structure: NIST FIPS PUB 180-4 Truncated 64-Bit SHA-2 Hash Function (CNSA 2.0)
+  block_bits: 1024
+  key_bits: 0
+  rounds: 80
+  year: 2001
+  standard: NIST FIPS PUB 180-4 / CNSA 2.0
+  verified: true
+  description: NIST FIPS 180-4 与 CNSA 2.0 核心 384-bit 哈希标准 SHA-384：复用 80 轮 64-bit SHA-512 压缩核心并采用第 9–16
+    个素数平方根小数作为独立初值，最终截断输出前 384 比特从而天然免疫经典 Merkle-Damgård 长度扩展攻击。
+  spec:
+    state_bits: 512
+    block_bits: 1024
+    key_bits: 0
+    rounds: 80
+    permutation: 80 轮 64-bit ARX SHA-512 压缩函数配 16→80 字非线性消息扩展。
+    compression: Merkle-Damgård 1024-bit 分组迭代压缩并截断末态前 6 个 64-bit 词（384 bit）防长度扩展。
+    round_function: 80 步 Ch/Maj 非线性混合与 Σ0/Σ1 64-bit 循环右移模 2^64 累加。
+    key_schedule: 无密钥哈希函数，128 字节分组经 σ0/σ1 递推扩展为 80 个 64-bit 消息字。
+    round_constants: 素数 23..53 平方根独立初值 H_0..H_7 及 80 个 64-bit 立方根常量。
+    linear_layer: 64-bit 循环右移 Σ0(28,34,39)、Σ1(14,18,41) 与 σ0(1,8,7)、σ1(19,61,6)。
+variants:
+- name: SHA-384
+  block_bits: 1024
+  key_bits: 0
+  rounds: 80
+  notes: FIPS 180-4 标准 384-bit 摘要
+components:
+- kind: permutation
+  name: 80-Round 64-Bit SHA-512 Compression Truncated to 384 Bits
+  source: NIST FIPS PUB 180-4
+  spec:
+    rounds: 80
+    digest_bits: 384
+test_vectors:
+- variant: SHA-384
+  key_hex: ''
+  plaintext_hex: ''
+  ciphertext_hex: 38b060a751ac96384cd9327eb1b1e36a21fdb71114be07434c0cc7bf63f6e1da274edebfe76f65fbd51ad2f14898b95b
+  source: NIST FIPS 180-4 Official Empty-String SHA-384 KAT
+  verified: true
+- variant: SHA-384
+  key_hex: ''
+  plaintext_hex: '616263'
+  ciphertext_hex: cb00753f45a35e8bb5a03d699ac65007272c32ab0eded1631a8b605a43ff5bed8086072ba1e7cc2358baeca134c825a7
+  source: NIST FIPS 180-4 Official 'abc' SHA-384 KAT (exact cb00753f...)
+  verified: true

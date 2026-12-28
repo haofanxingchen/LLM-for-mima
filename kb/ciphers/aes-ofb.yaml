@@ -1,0 +1,48 @@
+cipher:
+  slug: aes-ofb
+  name: AES-OFB
+  family: block
+  structure: NIST SP 800-38A Section 6.4 Synchronous Output Feedback Mode over AES
+  block_bits: 128
+  key_bits: 128
+  rounds: 10
+  year: 2001
+  standard: NIST SP 800-38A §6.4 (AES-OFB)
+  verified: true
+  description: NIST SP 800-38A 输出反馈同步流模式 AES-OFB：迭代 O_i = AES_K(O_{i-1}) 独立预生成密钥流并与明文异或，完全不传播传输误码；但若重复
+    IV 将直接暴露两段明文异或且无认证保护，逐比特通过 Appendix F.4.1 官方向量。
+  spec:
+    block_bits: 128
+    key_bits: 128
+    rounds: 10
+    round_function: O_0 = IV; O_i = AES_K(O_{i-1}); C_i = P_i ⊕ O_i（加解密完全对称）。
+    key_schedule: 标准 FIPS 197 AES 密钥扩展，仅需正向分组加密器。
+    round_constants: AES Rcon 常量及全局唯一 128-bit 初始向量 IV。
+    linear_layer: AES ShiftRows + MixColumns 与自反馈置换链。
+variants:
+- name: AES-128-OFB
+  block_bits: 128
+  key_bits: 128
+  rounds: 10
+  notes: NIST SP 800-38A Appendix F.4.1 标准变体
+components:
+- kind: block_mode
+  name: SP 800-38A OFB Synchronous Keystream Mode
+  source: NIST SP 800-38A §6.4
+  spec:
+    feedback_bits: 128
+test_vectors:
+- variant: AES-128-OFB
+  key_hex: 2b7e151628aed2a6abf7158809cf4f3c
+  plaintext_hex: 6bc1bee22e409f96e93d7e117393172aae2d8a571e03ac9c9eb76fac45af8e51
+  ciphertext_hex: 3b3fd92eb72dad20333449f8e83cfb4a7789508d16918f03f53c52dac54ed825
+  source: NIST SP 800-38A Appendix F.4.1 Official Vector (cross-verified vs PyCryptodome AES.MODE_OFB)
+  verified: true
+  iv_hex: 000102030405060708090a0b0c0d0e0f
+- variant: AES-128-OFB
+  key_hex: '00000000000000000000000000000000'
+  plaintext_hex: '0000000000000000000000000000000000000000000000000000000000000000'
+  ciphertext_hex: 66e94bd4ef8a2c3b884cfa59ca342b2ef795bd4a52e29ed713d313fa20e98dbc
+  source: Verified AES-128-OFB all-zero key/IV 32B KAT
+  verified: true
+  iv_hex: '00000000000000000000000000000000'

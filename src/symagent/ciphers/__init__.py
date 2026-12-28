@@ -212,6 +212,21 @@ from .sm4_gmac import Sm4GmacCipher
 from .deoxys_i import DeoxysICipher
 from .shake128 import Shake128Cipher
 from .hmac_md5 import HmacMd5Cipher
+from .ascon_aead128 import AsconAead128Sp800232Cipher
+from .spritz import SpritzCipher
+from .blake2x import Blake2xHash
+from .kbkdf_ctr import KbkdfCtrCipher
+from .kbkdf_cmac import KbkdfCmacCipher
+from .hkdf_sha384 import HkdfSha384Cipher
+from .hmac_sha384 import HmacSha384Cipher
+from .pbkdf2_sha1 import Pbkdf2Sha1Cipher
+from .sha384 import Sha384Hash
+from .sha512_256 import Sha512_256Hash
+from .aes_cfb import AesCfbCipher
+from .aes_ofb import AesOfbCipher
+from .camellia_ccm import CamelliaCcmCipher
+from .aria_ccm import AriaCcmCipher
+from .sm4_cfb import Sm4CfbCipher
 
 IMPLEMENTATIONS = {
     "piccolo": PiccoloCipher,
@@ -567,6 +582,36 @@ def create_cipher(slug: str, key_hex: str, variant: Optional[str] = None,
         return Shake128Cipher(key, variant=variant or "SHAKE128-256")
     if slug == "hmac-md5":
         return HmacMd5Cipher(key, variant=variant or "HMAC-MD5")
+    if slug == "ascon-aead128":
+        return AsconAead128Sp800232Cipher(key, nonce, variant=variant or "Ascon-AEAD128-SP800-232", counter=counter)
+    if slug == "spritz":
+        return SpritzCipher(key, nonce, variant=variant or "Spritz", counter=counter)
+    if slug == "blake2x":
+        return Blake2xHash(key, nonce, variant=variant or "BLAKE2Xs-32", counter=counter)
+    if slug == "kbkdf-ctr":
+        return KbkdfCtrCipher(key, nonce, variant=variant or "SP800-108-CTR-HMAC-SHA256", counter=counter)
+    if slug == "kbkdf-cmac":
+        return KbkdfCmacCipher(key, nonce, variant=variant or "SP800-108-CTR-AES-CMAC", counter=counter)
+    if slug == "hkdf-sha384":
+        return HkdfSha384Cipher(key, nonce, variant=variant or "HKDF-SHA-384", counter=counter)
+    if slug == "hmac-sha384":
+        return HmacSha384Cipher(key, variant=variant or "HMAC-SHA-384")
+    if slug == "pbkdf2-sha1":
+        return Pbkdf2Sha1Cipher(key, variant=variant or "PBKDF2-SHA1-c1")
+    if slug == "sha384":
+        return Sha384Hash(key, nonce, variant=variant or "SHA-384", counter=counter)
+    if slug == "sha512-256":
+        return Sha512_256Hash(key, nonce, variant=variant or "SHA-512/256", counter=counter)
+    if slug == "aes-cfb":
+        return AesCfbCipher(key, nonce, variant=variant or "AES-128-CFB128", counter=counter)
+    if slug == "aes-ofb":
+        return AesOfbCipher(key, nonce, variant=variant or "AES-128-OFB", counter=counter)
+    if slug == "camellia-ccm":
+        return CamelliaCcmCipher(key, nonce, variant=variant or "Camellia-128-CCM", counter=counter)
+    if slug == "aria-ccm":
+        return AriaCcmCipher(key, nonce, variant=variant or "ARIA-128-CCM", counter=counter)
+    if slug == "sm4-cfb":
+        return Sm4CfbCipher(key, nonce, variant=variant or "SM4-128-CFB128", counter=counter)
     if slug == "mantis":
         return MantisCipher(key, nonce or bytes(8), variant=variant)
     if slug == "katan":
@@ -693,4 +738,7 @@ def supported() -> list[str]:
                      "scrypt", "argon2", "xaes-256-gcm", "xchacha20-poly1305",
                      "aegis-256", "xsalsa20", "salsa20-8", "siphash-4-8",
                      "snow-v-gcm", "ascon-mac", "hkdf-sm3", "sm4-gmac",
-                     "deoxys-i", "shake128", "hmac-md5"})
+                     "deoxys-i", "shake128", "hmac-md5",
+                     "ascon-aead128", "spritz", "blake2x", "kbkdf-ctr", "kbkdf-cmac",
+                     "hkdf-sha384", "hmac-sha384", "pbkdf2-sha1", "sha384", "sha512-256",
+                     "aes-cfb", "aes-ofb", "camellia-ccm", "aria-ccm", "sm4-cfb"})
