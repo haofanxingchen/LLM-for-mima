@@ -4398,6 +4398,13 @@ def build_parser() -> argparse.ArgumentParser:
     arx_p.add_argument("--json", action="store_true")
     arx_p.set_defaults(func=cmd_arx_dl)
 
+    conn_p = sub.add_parser("connectivity", help="🔗 全 54 个真实密码 S 盒精确 BCT / FBCT / DLCT 连通表与 SPN 比特可分性审计")
+    conn_p.add_argument("--cipher", default="", help="可选过滤特定算法 S 盒名称")
+    conn_p.add_argument("--bits", choices=["4", "8", "all"], default="all")
+    conn_p.add_argument("--division", action="store_true", help="同时运行 PRESENT/GIFT/RECTANGLE 比特级可分性 CP-SAT 积分证明")
+    conn_p.add_argument("--json", action="store_true")
+    conn_p.set_defaults(func=cmd_connectivity)
+
     return p
 
 
@@ -4824,6 +4831,27 @@ def cmd_arx_dl(args: argparse.Namespace) -> int:
         for it in res["arx_dl_items"]:
             b = it["best_output_bit"]
             print(f"  {it['cipher']:10s} ({it['rounds']}r): best bit #{b['bit']:3d} corr={b['correlation']:+.4f} z={b['z_score']:6.2f} confirmed={it['confirmed_biased_bits']:3d}/{it['block_bits']}b")
+    return 0
+
+
+def cmd_connectivity(args: argparse.Namespace) -> int:
+    from .analysis import connectivity_analyzer
+
+    res = connectivity_analyzer.audit_all_sbox_connectivity(bits=args.bits, cipher=args.cipher or None)
+    if args.division:
+        res["spn_division_audit"] = connectivity_analyzer.audit_spn_division_bounds()
+    if args.json:
+        print(json.dumps(res, ensure_ascii=False, indent=2))
+    else:
+        print(f"=== S 盒精确 BCT / FBCT / DLCT 连通表审计 ({res['total_sboxes']} 个 S 盒) | verified={res['verified']} ({res['elapsed_seconds']}s) ===")
+        if res.get("aes_canonical_bounds"):
+            a = res["aes_canonical_bounds"]
+            print(f"  AES 理论对标: DU={a['du']} | BCT={a['bct_uniformity']} | FBCT={a['fbct_uniformity']} | DLCT={a['dlct_uniformity']} | exact={a['matches_eurocrypt2018_2019_tosc2020']}")
+        for sb in (res["sboxes_8bit"] + res["sboxes_4bit"])[:20]:
+            print(f"  {sb['slug']:16s} ({sb['bits']}b): DU={sb['differential_uniformity']:3d} | BCT={str(sb['boomerang_uniformity']):>4s} | FBCT={sb['feistel_boomerang_uniformity']:3d} | DLCT={sb['dlct_uniformity']:3d} (|c|={sb['dlct_max_abs_corr']:.4f})")
+        if "spn_division_audit" in res:
+            for d in res["spn_division_audit"]["items"]:
+                print(f"  [Division] {d['cipher']:10s} {d['rounds']}r ({d['active_bits_count']} active): balanced={d['balanced_bits_found']}/{d['probed_bits']} ({d['status']})")
     return 0
 
 

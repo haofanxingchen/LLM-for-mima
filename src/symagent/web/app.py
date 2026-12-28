@@ -1669,6 +1669,72 @@ def create_app(db_path: Path | None = None) -> Flask:
         r = 3 if r <= 3 else (5 if r >= 5 else 4)
         return jsonify(_get_tweakey_data(r))
 
+    _arx_explorer_cache: Dict[str, Any] = {}
+
+    def _get_arx_explorer_data() -> Dict[str, Any]:
+        if "arx" not in _arx_explorer_cache:
+            from ..analysis import arx_dl_analyzer
+
+            _arx_explorer_cache["arx"] = arx_dl_analyzer.audit_all_arx_dl(samples=2048, seed=2026)
+        return _arx_explorer_cache["arx"]
+
+    def _get_connectivity_data() -> Dict[str, Any]:
+        if "conn" not in _arx_explorer_cache:
+            from ..analysis import connectivity_analyzer
+
+            _arx_explorer_cache["conn"] = connectivity_analyzer.audit_all_sbox_connectivity(bits="all")
+        return _arx_explorer_cache["conn"]
+
+    @app.route("/arx-explorer")
+    def arx_explorer_page():
+        return render_template(
+            "arx_explorer.html",
+            arx=_get_arx_explorer_data(),
+            conn_data=_get_connectivity_data(),
+        )
+
+    @app.route("/api/arx-explorer.json")
+    def api_arx_explorer_json():
+        return jsonify(_get_arx_explorer_data())
+
+    @app.route("/api/connectivity.json")
+    def api_connectivity_json():
+        bits = request.args.get("bits", "all").strip().lower()
+        cipher = request.args.get("cipher", "").strip().lower() or None
+        if bits == "all" and not cipher:
+            return jsonify(_get_connectivity_data())
+        from ..analysis import connectivity_analyzer
+
+        return jsonify(connectivity_analyzer.audit_all_sbox_connectivity(bits=bits, cipher=cipher))
+
+    @app.route("/api/arx-calc.json")
+    def api_arx_calc_json():
+        from ..analysis import arx_dl_analyzer
+
+        try:
+            n = max(2, min(64, int(request.args.get("n", "16"))))
+            a = int(request.args.get("a", "0x8000"), 0)
+            b = int(request.args.get("b", "0x8000"), 0)
+            c = int(request.args.get("c", "0x0000"), 0)
+        except ValueError as exc:
+            return jsonify({"error": f"invalid mask/bitwidth: {exc}"}), 400
+        mask = (1 << n) - 1
+        a &= mask
+        b &= mask
+        c &= mask
+        poss, log2p = arx_dl_analyzer.xdp_add(a, b, c, n)
+        nz, corr = arx_dl_analyzer.lac_add(a, b, c, n)
+        return jsonify({
+            "n": n,
+            "a_hex": hex(a),
+            "b_hex": hex(b),
+            "c_hex": hex(c),
+            "xdp_possible": poss,
+            "xdp_log2_prob": log2p,
+            "lac_nonzero": nz,
+            "lac_correlation": round(corr, 8),
+        })
+
     @app.route("/health")
     def health():
         return jsonify({"ok": True, "platform": cfg["platform"]["name"]})

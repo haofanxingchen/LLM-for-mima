@@ -16,6 +16,7 @@
 | **Exp 6** | Wave-2 宽轨迹 MDS + 条件立方 + 物理 DFA/CPA/SIFA + 量子 MAXDEPTH | 12 扩散层 + 3 条件立方 + 3 物理攻击 + 13 量子原语 | 12/12 CP-SAT 4r 最优、Ascon 3r 320/320 坍缩、AES-128 DFA/CPA/SIFA 3/3 恢复、13 原语量子评估=`True` |
 | **Exp 7** | Wave-3 哈希多步修改/放牧 + Gohr 神经区分器/6r 密钥恢复 + 流密码代数/AO-CICO | 4 哈希攻击 + 5r/6r SPECK32 MLP + 2 流密码代数 + 7 AO/ZK 原语 | 192 中立比特/16 叶钻石树、SPECK32 5r 准确率 **80.0%** & 6r 密钥排名 **#1**、100% LFSR 恢复=`True` |
 | **Exp 8** | Wave-4 TWEAKEY CP-SAT 矩阵 + Lipmaa–Moriai/Wallén + ARX-DL + Feistel 5r 定理 | 9 可调密码 (4r SK vs TK1-3) + 8 ARX 全位扫描 + 65,536 对 Feistel 穷举 | Deoxys 4r `{'SK': 25, 'TK1': 10, 'TK2': 5, 'TK3': 1}` / SKINNY 4r `{'SK': 8, 'TK1': 2, 'TK2': 0, 'TK3': 0}`、XDP+/LAC+ 100% 精确、Feistel 0 命中=`True` |
+| **Exp 9** | Wave-5 全 54×S 盒精确 BCT/FBCT/DLCT 与 SPN 比特可分性积分 | 24×8-bit + 30×4-bit 真实 S 盒 + 3 SPN CP-SAT 积分 | AES `DU=4/BCT=6/FBCT=4/DLCT=16`、4-bit 冠军 MIBS `BCT=6/FBCT=4/DLCT=4`、全核验=`True` |
 
 ---
 
@@ -331,3 +332,45 @@
 | `chacha20` | 2r | `0x80000000` | bit `#14` | `+0.3965` | `17.94` | 25/128 | ✅ |
 
 > **复现单条命令示例**：`symagent tweakey --rounds 4` / `symagent arx-dl --samples 2048`
+
+---
+
+## 实验 9：Wave-5 全 54 个真实 S 盒精确 BCT / FBCT / DLCT 连通表与 SPN 比特级可分性证明
+
+### 9.1 关键理论对照（快速桶归约与 FWHT(DDT) 恒等式经 4-bit 穷举 100% 校验，总耗时 `3.1844s`）
+
+- **AES / SM4 / ARIA / CLEFIA-S1 / ZUC-S1 8-bit 逆元族理论精确命中**：`DU=4, BCT=6 (EUROCRYPT'18), FBCT=4 (ToSC'20), DLCT=16 (EUROCRYPT'19)` (`matches=True`)。
+- **30 个真实 4-bit S 盒回旋镖最优冠军**：`MIBS` 唯一达成 4-bit 理论最优 `BCT=6 / FBCT=4 / DLCT=4`。
+
+| 4-bit / 8-bit 代表 S 盒 | 位宽 | DU | BCT 均匀度 β | FBCT (Feistel) | DLCT 均匀度 | 最大 `|DL corr|` | 阶梯开关 (BCT=2^n) |
+| --- | :---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| **AES / Grøstl / SNOW-3G S1 (Rijndael)** (`aes`) | 8b | 4 | **6** | 4 | 16 | `0.1250` | 0 |
+| **SM4 (GB/T 32907-2016)** (`sm4`) | 8b | 4 | **6** | 4 | 16 | `0.1250` | 0 |
+| **ARIA S1 (RFC 5794)** (`aria_s1`) | 8b | 4 | **6** | 4 | 16 | `0.1250` | 0 |
+| **ARIA S2 (RFC 5794)** (`aria_s2`) | 8b | 4 | **6** | 4 | 16 | `0.1250` | 0 |
+| **ARIA X1 = S1^{-1}** (`aria_x1`) | 8b | 4 | **6** | 4 | 16 | `0.1250` | 0 |
+| **ARIA X2 = S2^{-1}** (`aria_x2`) | 8b | 4 | **6** | 4 | 16 | `0.1250` | 0 |
+| **Kuznyechik Pi (GOST R 34.12-2015)** (`kuznyechik`) | 8b | 8 | **16** | 16 | 48 | `0.3750` | 0 |
+| **Bel-T H (STB 34.101.31)** (`belt`) | 8b | 8 | **20** | 36 | 44 | `0.3438` | 0 |
+| **Whirlpool S-box (ISO/IEC 10118-3)** (`whirlpool`) | 8b | 8 | **18** | 12 | 48 | `0.3750` | 0 |
+| **Streebog Pi (GOST R 34.11-2012)** (`streebog`) | 8b | 8 | **16** | 16 | 48 | `0.3750` | 0 |
+| **CRAFT Involutive (4-bit)** (`craft`) | 4b | 4 | **16** | 8 | 8 | `1.0000` | 2 |
+| **GIFT (4-bit)** (`gift`) | 4b | 6 | **16** | 8 | 8 | `1.0000` | 1 |
+| **Joltik-BC / Piccolo (4-bit)** (`joltik`) | 4b | 4 | **16** | 8 | 8 | `1.0000` | 2 |
+| **KLEIN Involutive (4-bit)** (`klein`) | 4b | 4 | **10** | 4 | 4 | `0.5000` | 0 |
+| **LED (4-bit)** (`led`) | 4b | 4 | **16** | 8 | 8 | `1.0000` | 2 |
+| **MANTIS Involutive Sb0 (4-bit)** (`mantis`) | 4b | 4 | **16** | 8 | 8 | `1.0000` | 2 |
+| **MIBS-64/80 Optimal (4-bit)** (`mibs`) | 4b | 4 | **6** | 4 | 4 | `0.5000` | 0 |
+| **MIDORI Sb0 (4-bit)** (`midori`) | 4b | 4 | **16** | 8 | 8 | `1.0000` | 2 |
+| **NOEKEON Gamma (4-bit)** (`noekeon`) | 4b | 4 | **16** | 8 | 8 | `1.0000` | 2 |
+| **Orthros (4-bit)** (`orthros`) | 4b | 4 | **10** | 4 | 8 | `1.0000` | 0 |
+
+### 9.2 比特级可分性（Bit-Based Division Property）CP-SAT 积分平衡位证明
+
+| SPN 算法 | 证明轮数 | 活跃输入位 | 探测输出位 | 证明平衡位 | 状态 | 耗时(s) |
+| --- | ---: | ---: | ---: | ---: | :---: | ---: |
+| `present` | 4r | 60 | 6 | **6** | `optimal` | 2.456 |
+| `gift` | 4r | 60 | 6 | **6** | `optimal` | 1.908 |
+| `rectangle` | 4r | 60 | 6 | **6** | `optimal` | 2.361 |
+
+> **复现单条命令示例**：`symagent connectivity --division`

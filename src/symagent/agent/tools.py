@@ -1137,7 +1137,7 @@ TOOL_SCHEMAS: List[Dict[str, Any]] = [
         "type": "function",
         "function": {
             "name": "run_advanced_primitive",
-            "description": "Run one of SymAgent's 36 advanced cryptanalytic engines: impossible_boomerang, super_sbox_inbound, quantum_resources, simon_even_mansour, diamond_herding, ml_distinguisher, biclique_partition, branch_number, monomial_prediction, fast_correlation_lfsr, mitm_preimage, invariant_subspace, truncated_diff, sponge_collision_zerosum, dag_linear_and_stats, sbox_invariants_and_equiv, trail_realizability, blind_benchmark, frontier_cipher_analysis, export_formal_models, evolve_distinguisher, spn_hull_clustering, rebound_analyze, mitm_dag_analyze, empirical_verify, audit_8bit_sboxes, dag_formal_prove, wide_trail_audit, conditional_cube_analyze, physical_fault_suite, quantum_maxdepth_eval, hash_collision_suite, neural_distinguisher_train, algebraic_stream_ao_eval, tweakey_cpsat_analyze, or arx_dl_analyze.",
+            "description": "Run one of SymAgent's 37 advanced cryptanalytic engines: impossible_boomerang, super_sbox_inbound, quantum_resources, simon_even_mansour, diamond_herding, ml_distinguisher, biclique_partition, branch_number, monomial_prediction, fast_correlation_lfsr, mitm_preimage, invariant_subspace, truncated_diff, sponge_collision_zerosum, dag_linear_and_stats, sbox_invariants_and_equiv, trail_realizability, blind_benchmark, frontier_cipher_analysis, export_formal_models, evolve_distinguisher, spn_hull_clustering, rebound_analyze, mitm_dag_analyze, empirical_verify, audit_8bit_sboxes, dag_formal_prove, wide_trail_audit, conditional_cube_analyze, physical_fault_suite, quantum_maxdepth_eval, hash_collision_suite, neural_distinguisher_train, algebraic_stream_ao_eval, tweakey_cpsat_analyze, arx_dl_analyze, or sbox_connectivity_audit.",
             "parameters": {
                 "type": "object",
                 "properties": {
@@ -1180,6 +1180,7 @@ TOOL_SCHEMAS: List[Dict[str, Any]] = [
                             "algebraic_stream_ao_eval",
                             "tweakey_cpsat_analyze",
                             "arx_dl_analyze",
+                            "sbox_connectivity_audit",
                         ],
                     },
                     "cipher": {"type": "string", "default": "present"},
@@ -2637,6 +2638,15 @@ def execute_tool(name: str, arguments: Dict[str, Any], ctx: ToolContext) -> Dict
                     res = _ad.sweep_arx_differential_linear(c_ad, rounds=params.get("rounds"), samples=int(params.get("samples", 2048)), seed=int(params.get("seed", 42)))
                 else:
                     res = _ad.audit_all_arx_dl(samples=int(params.get("samples", 2048)), seed=int(params.get("seed", 42)))
+            elif prim == "sbox_connectivity_audit":
+                from ..analysis import connectivity_analyzer as _ca
+
+                res = _ca.audit_all_sbox_connectivity(
+                    bits=str(params.get("bits") or "all"),
+                    cipher=str(params.get("cipher") or "").strip() or None,
+                )
+                if bool(params.get("include_division", False)):
+                    res["spn_division_audit"] = _ca.audit_spn_division_bounds()
             else:
                 return {"ok": False, "result": f"unknown primitive: {prim}"}
             ok_flag = bool(res.get("verified", True))

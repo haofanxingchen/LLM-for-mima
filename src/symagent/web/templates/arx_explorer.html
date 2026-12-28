@@ -1,0 +1,255 @@
+{% extends "base.html" %}
+{% block title %}{{ platform_name }} · ⚡ ARX 模加概率、差分-线性扫描与 54×S 盒 BCT/FBCT/DLCT 矩阵{% endblock %}
+{% block content %}
+<section class="hero">
+  <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:14px;flex-wrap:wrap">
+    <div>
+      <h1>⚡ ARX 模加概率（XDP+/LAC+）、8 算法 DL 扫描 & 54×S 盒 BCT/FBCT/DLCT 矩阵</h1>
+      <p>
+        集成 <strong>Lipmaa–Moriai (FSE 2001)</strong> 精确 $O(n)$ 模加差分概率 <code>XDP+</code>、
+        <strong>Wallén (FSE 2003)</strong> 精确 $O(n)$ 模加线性相关 <code>LAC+</code> 交互计算器、
+        <strong>8 大 ARX 算法新鲜密钥差分-线性全位扫描</strong>、<strong>5 轮双射 Feistel 中间相遇不可能差分定理</strong>，以及基于快速桶归约与 FWHT 恒等式的
+        <strong>全部 54 个真实密码 S 盒（30×4-bit + 24×8-bit）精确 BCT / FBCT / DLCT 连通表审计</strong>。
+      </p>
+    </div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap">
+      <a class="btn" href="{{ url_for('api_arx_explorer_json') }}" target="_blank">📄 ARX JSON</a>
+      <a class="btn-secondary" href="{{ url_for('api_connectivity_json') }}" target="_blank">📄 BCT/FBCT/DLCT JSON</a>
+      <a class="btn-secondary" href="{{ url_for('tweakey_explorer_page') }}">🔑 TWEAKEY 矩阵</a>
+      <a class="btn-secondary" href="{{ url_for('sbox_explorer_page') }}">🧮 S盒与 MDS</a>
+    </div>
+  </div>
+</section>
+
+<div class="grid cols-4" style="margin-bottom:18px">
+  <div class="card stat">
+    <div class="value">{{ arx.lipmaa_moriai_wallen.xdp_exact_matches }}</div>
+    <div class="label">XDP+ / LAC+ 穷举核验</div>
+    <div class="hint">O(n) 公式 vs 2^{2n} 真值表 100% 吻合</div>
+  </div>
+  <div class="card stat">
+    <div class="value">{{ arx.arx_dl_count }}/8 ✅</div>
+    <div class="label">ARX 双半确认偏置</div>
+    <div class="hint">新鲜密钥全状态位自动发现</div>
+  </div>
+  <div class="card stat">
+    <div class="value">{{ conn_data.total_sboxes }} S-boxes</div>
+    <div class="label">精确 BCT / FBCT / DLCT</div>
+    <div class="hint">{{ conn_data.count_4bit }}×4-bit + {{ conn_data.count_8bit }}×8-bit 实时计算</div>
+  </div>
+  <div class="card stat">
+    <div class="value">0 / 65,536</div>
+    <div class="label">5 轮双射 Feistel 命中</div>
+    <div class="hint">Knudsen 5r 不可能差分穷举实证</div>
+  </div>
+</div>
+
+<!-- 1. Interactive Lipmaa-Moriai XDP+ & Wallen LAC+ Calculator -->
+<section class="card" style="margin-bottom:18px">
+  <h2>🧮 交互式模 2^n 加法精确概率计算器（Lipmaa–Moriai XDP+ & Wallén LAC+）</h2>
+  <p class="small muted" style="margin-bottom:10px">
+    输入任意十六进制差分/线性掩码 $(\alpha, \beta, \gamma)$ 或 $(u, v, w)$ 与字长 $n \in \{8, 16, 32, 64\}$，毫秒级返回模 $2^n$ 加法的精确 XOR 差分概率 $2^{-w}$ 与线性相关性 $c$。
+  </p>
+  <form id="arx-calc-form" style="display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end">
+    <div>
+      <label class="small muted">字长 n (bits)</label><br>
+      <select id="calc-n" style="padding:6px 10px">
+        <option value="8">8-bit</option>
+        <option value="16" selected>16-bit (SPECK32)</option>
+        <option value="32">32-bit (ChaCha/TEA)</option>
+        <option value="64">64-bit (SipHash/Threefish)</option>
+      </select>
+    </div>
+    <div>
+      <label class="small muted">输入掩码 α / u (hex)</label><br>
+      <input id="calc-a" value="0x8000" style="width:130px;padding:6px 8px;font-family:monospace">
+    </div>
+    <div>
+      <label class="small muted">输入掩码 β / v (hex)</label><br>
+      <input id="calc-b" value="0x8000" style="width:130px;padding:6px 8px;font-family:monospace">
+    </div>
+    <div>
+      <label class="small muted">输出掩码 γ / w (hex)</label><br>
+      <input id="calc-c" value="0x0000" style="width:130px;padding:6px 8px;font-family:monospace">
+    </div>
+    <button type="submit" class="btn">⚡ 精确计算 XDP+ & LAC+</button>
+  </form>
+  <div id="arx-calc-out" style="margin-top:12px;padding:10px 12px;border-radius:8px;background:rgba(128,128,128,0.08);font-family:monospace;font-size:0.9rem">
+    示例：<code>n=16, (0x8000, 0x8000 -> 0x0000)</code> → <strong>XDP+ = 2^0.0 (确定性最高位差分抵消!)</strong>；点击“精确计算”即可实时求解任意掩码。
+  </div>
+</section>
+
+<!-- 2. 8-Cipher ARX Differential-Linear Sweep -->
+<section class="card" style="margin-bottom:18px">
+  <h2>⚡ 8 大 ARX 原语新鲜密钥全状态位差分-线性（DL）自动扫描</h2>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>ARX 算法</th>
+          <th>分组</th>
+          <th>测试轮数</th>
+          <th>输入差分 Δ_in</th>
+          <th>双半确认偏置位</th>
+          <th>最强偏置输出位</th>
+          <th>实测相关性 c (2^log2)</th>
+          <th>z-score</th>
+          <th>核验</th>
+        </tr>
+      </thead>
+      <tbody>
+      {% for it in arx.arx_dl_items %}
+        {% set b = it.best_output_bit %}
+        <tr>
+          <td><strong>{{ it.cipher.upper() }}</strong></td>
+          <td><code>{{ it.block_bits }}b</code></td>
+          <td><code>{{ it.rounds }}r</code></td>
+          <td><code>{{ it.input_diff_hex }}</code></td>
+          <td><span class="badge info">{{ it.confirmed_biased_bits }} / {{ it.block_bits }}</span></td>
+          <td><code>bit #{{ b.bit }}</code></td>
+          <td><code>{{ "%.4f"|format(b.correlation) }}</code> {% if b.abs_corr_log2 is not none %}<span class="muted small">(2^{{ b.abs_corr_log2 }})</span>{% endif %}</td>
+          <td><strong>{{ b.z_score }}</strong></td>
+          <td>{% if it.verified %}<span class="badge good">✅ 双半确认</span>{% else %}<span class="badge warn">⚠️</span>{% endif %}</td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<!-- 3. 54 Real Cipher S-boxes Exact BCT / FBCT / DLCT Connectivity Matrix -->
+<section class="card" style="margin-bottom:18px">
+  <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px">
+    <div>
+      <h2 style="margin:0">🔗 全部 {{ conn_data.total_sboxes }} 个真实密码 S 盒精确 BCT / FBCT / DLCT 连通表矩阵</h2>
+      <p class="small muted" style="margin:4px 0 0">
+        采用精确桶归约与 FWHT(DDT) 恒等式实时求证，AES 理论基准：<code>DU=4, BCT=6 (EUROCRYPT'18), FBCT=4 (ToSC'20), DLCT=16 (EUROCRYPT'19)</code>
+        {% if conn_data.aes_canonical_bounds and conn_data.aes_canonical_bounds.matches_eurocrypt2018_2019_tosc2020 %}<span class="badge good">✅ 精确吻合</span>{% endif %}
+      </p>
+    </div>
+    <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+      <input id="conn-filter" type="search" placeholder="筛选 S 盒（如 aes / mibs / skinny）…" style="padding:6px 10px;min-width:210px">
+      <button type="button" class="btn-secondary conn-tab active" data-bits="all">全部 ({{ conn_data.total_sboxes }})</button>
+      <button type="button" class="btn-secondary conn-tab" data-bits="8">8-bit ({{ conn_data.count_8bit }})</button>
+      <button type="button" class="btn-secondary conn-tab" data-bits="4">4-bit ({{ conn_data.count_4bit }})</button>
+    </div>
+  </div>
+  <div class="table-wrap">
+    <table id="conn-table">
+      <thead>
+        <tr>
+          <th>S 盒名称</th>
+          <th>位宽</th>
+          <th>DU (DDT)</th>
+          <th>BCT 均匀度 β</th>
+          <th>FBCT 均匀度 (Feistel)</th>
+          <th>DLCT 均匀度 |max|</th>
+          <th>最大 |DL 相关|</th>
+          <th>全偏置 DL 对数</th>
+          <th>阶梯开关 (BCT=2^n)</th>
+        </tr>
+      </thead>
+      <tbody>
+      {% for sb in conn_data.sboxes_8bit + conn_data.sboxes_4bit %}
+        <tr data-bits="{{ sb.bits }}" data-search="{{ (sb.slug + ' ' + sb.name)|lower }}">
+          <td><strong>{{ sb.name }}</strong> <span class="muted small"><code>{{ sb.slug }}</code></span></td>
+          <td><span class="badge info">{{ sb.bits }}-bit</span></td>
+          <td><code>{{ sb.differential_uniformity }}</code></td>
+          <td>
+            {% if sb.boomerang_uniformity is not none %}
+              <span class="badge {{ 'good' if sb.boomerang_uniformity <= 6 else ('info' if sb.boomerang_uniformity <= 10 else 'warn') }}">{{ sb.boomerang_uniformity }}</span>
+            {% else %}<span class="muted">非双射</span>{% endif %}
+          </td>
+          <td><code>{{ sb.feistel_boomerang_uniformity }}</code></td>
+          <td><code>{{ sb.dlct_uniformity }}</code></td>
+          <td><code>{{ "%.4f"|format(sb.dlct_max_abs_corr) }}</code></td>
+          <td><code>{{ sb.dlct_full_bias_pairs }}</code></td>
+          <td><code>{{ sb.ladder_switch_count }}</code></td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<!-- 4. Feistel Miss-in-the-Middle Structural Impossible Differential Catalog -->
+<section class="card">
+  <h2>🧱 Feistel 中间相遇不可能差分结构目录（5 轮双射定理穷举 0/65,536 命中）</h2>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>算法 / 结构</th>
+          <th>架构类型</th>
+          <th>不可能差分轮数</th>
+          <th>输入模式</th>
+          <th>输出模式</th>
+          <th>矛盾核心</th>
+        </tr>
+      </thead>
+      <tbody>
+      {% for f in arx.feistel_mitm.feistel_catalog %}
+        <tr>
+          <td><strong>{{ f.cipher }}</strong></td>
+          <td class="small">{{ f.structure }}</td>
+          <td><span class="badge good">{{ f.id_rounds }}r</span></td>
+          <td><code>{{ f.input_pattern }}</code></td>
+          <td><code>{{ f.output_pattern }}</code></td>
+          <td class="small muted">{{ f.contradiction }}</td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<script>
+(function() {
+  const form = document.getElementById('arx-calc-form');
+  const out = document.getElementById('arx-calc-out');
+  if (form) {
+    form.addEventListener('submit', async (ev) => {
+      ev.preventDefault();
+      const n = document.getElementById('calc-n').value;
+      const a = document.getElementById('calc-a').value.trim();
+      const b = document.getElementById('calc-b').value.trim();
+      const c = document.getElementById('calc-c').value.trim();
+      out.textContent = '计算中...';
+      try {
+        const resp = await fetch(`/api/arx-calc.json?n=${encodeURIComponent(n)}&a=${encodeURIComponent(a)}&b=${encodeURIComponent(b)}&c=${encodeURIComponent(c)}`);
+        const d = await resp.json();
+        if (d.error) { out.textContent = '错误：' + d.error; return; }
+        const xdpTxt = d.xdp_possible ? `2^${d.xdp_log2_prob} (weight=${Math.round(-d.xdp_log2_prob)})` : 'IMPOSSIBLE (prob = 0)';
+        const lacTxt = d.lac_nonzero ? `${d.lac_correlation} (|c|=${Math.abs(d.lac_correlation).toExponential(3)})` : '0.0 (零相关)';
+        out.innerHTML = `<strong>n=${d.n}-bit</strong> | 掩码=(<code>${d.a_hex}</code>, <code>${d.b_hex}</code> → <code>${d.c_hex}</code>)<br>`
+          + `• <strong>Lipmaa–Moriai XDP+</strong>：<code>${xdpTxt}</code><br>`
+          + `• <strong>Wallén LAC+</strong>：<code>${lacTxt}</code>`;
+      } catch (err) {
+        out.textContent = '请求失败：' + err;
+      }
+    });
+  }
+
+  let curBits = 'all';
+  const searchEl = document.getElementById('conn-filter');
+  const rows = Array.from(document.querySelectorAll('#conn-table tbody tr'));
+  function applyFilter() {
+    const q = (searchEl ? searchEl.value : '').trim().toLowerCase();
+    rows.forEach((tr) => {
+      const okBits = (curBits === 'all') || (tr.dataset.bits === curBits);
+      const okQ = !q || (tr.dataset.search || '').includes(q);
+      tr.style.display = (okBits && okQ) ? '' : 'none';
+    });
+  }
+  if (searchEl) searchEl.addEventListener('input', applyFilter);
+  document.querySelectorAll('.conn-tab').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.conn-tab').forEach((b) => b.classList.remove('active'));
+      btn.classList.add('active');
+      curBits = btn.dataset.bits;
+      applyFilter();
+    });
+  });
+})();
+</script>
+{% endblock %}

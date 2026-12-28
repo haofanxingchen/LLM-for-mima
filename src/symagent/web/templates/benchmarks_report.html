@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% block title %}{{ platform_name }} · 📊 平台 7 大可复现科学基准证据报告{% endblock %}
+{% block title %}{{ platform_name }} · 📊 平台 9 大可复现科学基准证据报告{% endblock %}
 {% block content %}
 <section class="hero">
   <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:14px;flex-wrap:wrap">
@@ -31,10 +31,11 @@
 {% set e6 = report.experiment_6_wave2_engines %}
 {% set e7 = report.get("experiment_7_wave3_engines") %}
 {% set e8 = report.get("experiment_8_tweakey_and_arx_dl") %}
+{% set e9 = report.get("experiment_9_connectivity_bct_fbct_dlct") %}
 
 <div class="grid cols-4" style="margin-bottom:18px">
   <div class="card stat">
-    <div class="value">{{ 8 if e8 else (7 if e7 else 6) }} / {{ 8 if e8 else (7 if e7 else 6) }}</div>
+    <div class="value">{{ 9 if e9 else (8 if e8 else (7 if e7 else 6)) }} / {{ 9 if e9 else (8 if e8 else (7 if e7 else 6)) }}</div>
     <div class="label">完整复现实验套件</div>
     <div class="hint">全部实验独立核验通过</div>
   </div>
@@ -269,6 +270,28 @@
       {% endfor %}
       </tbody>
     </table>
+  </div>
+</section>
+{% endif %}
+{% if e9 %}
+<!-- Exp 9 -->
+<section class="card" id="exp9" style="margin-bottom:18px">
+  <h2>实验 9：{{ e9.title }} <span class="badge good">{{ '✅ ALL VERIFIED' if e9.all_verified else '⚠️' }}</span></h2>
+  {% set co = e9.sbox_connectivity %}
+  {% set dv = e9.spn_division_audit %}
+  <div class="grid cols-3" style="margin-bottom:14px">
+    <div class="card">
+      <strong>全 {{ co.total_sboxes }} 个 S 盒精确连通表</strong>
+      <div class="small muted">{{ co.count_8bit }}×8-bit + {{ co.count_4bit }}×4-bit · 耗时 {{ co.elapsed_seconds }}s · <a href="{{ url_for('arx_explorer_page') }}">打开交互式矩阵</a></div>
+    </div>
+    <div class="card">
+      <strong>AES 理论基准 &amp; 4-bit 最优</strong>
+      <div class="small muted">AES: DU={{ co.aes_canonical_bounds.du }}, BCT={{ co.aes_canonical_bounds.bct_uniformity }}, FBCT={{ co.aes_canonical_bounds.fbct_uniformity }}, DLCT={{ co.aes_canonical_bounds.dlct_uniformity }} · 4-bit 冠军 MIBS: BCT=6/FBCT=4/DLCT=4</div>
+    </div>
+    <div class="card">
+      <strong>SPN 比特级可分性 CP-SAT</strong>
+      <div class="small muted">{% for d in dv["items"] %}{{ d.cipher.upper() }} {{ d.rounds }}r={{ d.balanced_bits_found }}/{{ d.probed_bits }} {% endfor %}</div>
+    </div>
   </div>
 </section>
 {% endif %}

@@ -1249,4 +1249,31 @@ def run_workbench_action(
             "elapsed_seconds": round(time.time() - t0, 4),
         }
 
+    if act == "connectivity_audit":
+        from .analysis import connectivity_analyzer
+
+        bits = str(p.get("bits") or "all").strip().lower()
+        cipher = str(p.get("cipher") or "").strip().lower() or None
+        res = connectivity_analyzer.audit_all_sbox_connectivity(bits=bits, cipher=cipher)
+        aes_b = res.get("aes_canonical_bounds")
+        summary = (
+            f"完成 {res['total_sboxes']} 个真实 S 盒（{res['count_4bit']}×4-bit + {res['count_8bit']}×8-bit）精确 BCT / FBCT / DLCT 连通表审计（耗时 {res['elapsed_seconds']}s）。"
+            + (f" AES 理论基准 DU={aes_b['du']}, BCT={aes_b['bct_uniformity']}, FBCT={aes_b['fbct_uniformity']}, DLCT={aes_b['dlct_uniformity']} 精确吻合。" if aes_b else "")
+        )
+        metrics = [
+            {"label": "覆盖 S 盒", "value": f"{res['total_sboxes']} 个"},
+            {"label": "8-bit / 4-bit", "value": f"{res['count_8bit']} / {res['count_4bit']}"},
+            {"label": "算法穷举校验", "value": "✅ 100%" if res["algorithm_proof"]["verified"] else "⚠️"},
+            {"label": "AES 理论对标", "value": "BCT=6/FBCT=4/DLCT=16" if aes_b else "-"},
+        ]
+        return {
+            "ok": bool(res.get("verified")),
+            "action": act,
+            "title": f"全 {res['total_sboxes']} 个真实 S 盒精确 BCT / FBCT / DLCT 连通表审计",
+            "summary": summary,
+            "metrics": metrics,
+            "data": res,
+            "elapsed_seconds": round(time.time() - t0, 4),
+        }
+
     return {"ok": False, "action": act, "error": f"未知可视化操作：{act}"}

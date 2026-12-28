@@ -29,6 +29,7 @@ from .analysis import (
     arx_dl_analyzer,
     cipher_ir,
     conditional_cube,
+    connectivity_analyzer,
     empirical_verifier,
     fault_sidechannel,
     hash_collision_engine,
@@ -409,6 +410,18 @@ MCP_TOOLS: List[Dict[str, Any]] = [
             },
         },
     },
+    {
+        "name": "symagent_connectivity_audit",
+        "description": "Compute exact BCT (EUROCRYPT 2018), FBCT (ToSC 2020), and DLCT (EUROCRYPT 2019) middle-round switching tables across all 54 real cipher S-boxes (30x 4-bit + 24x 8-bit) using fast bucket/FWHT reductions, with optional bit-based division property SPN integral proofs.",
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "bits": {"type": "string", "enum": ["4", "8", "all"], "default": "all"},
+                "cipher": {"type": "string", "description": "Optional cipher/S-box substring filter (e.g. 'aes', 'mibs', 'sm4')."},
+                "include_division": {"type": "boolean", "default": False},
+            },
+        },
+    },
 ]
 
 
@@ -754,6 +767,14 @@ def call_tool(name: str, arguments: Dict[str, Any], *, db_path: Optional[Path] =
             if c:
                 return arx_dl_analyzer.sweep_arx_differential_linear(c, rounds=rounds or None, samples=samples, seed=seed)
             return arx_dl_analyzer.audit_all_arx_dl(samples=samples, seed=seed)
+
+        if name == "symagent_connectivity_audit":
+            bits = str(args.get("bits") or "all").strip().lower()
+            c = str(args.get("cipher") or "").strip().lower() or None
+            res = connectivity_analyzer.audit_all_sbox_connectivity(bits=bits, cipher=c)
+            if bool(args.get("include_division", False)):
+                res["spn_division_audit"] = connectivity_analyzer.audit_spn_division_bounds()
+            return res
 
         raise KeyError(f"unknown MCP tool: {name}")
     finally:
