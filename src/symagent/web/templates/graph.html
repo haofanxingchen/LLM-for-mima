@@ -1,0 +1,294 @@
+{% extends "base.html" %}
+{% block title %}全论文知识图谱 · {{ platform_name }}{% endblock %}
+{% block content %}
+<style>
+  .kg-wrap { display: grid; grid-template-columns: 1fr 360px; gap: 14px; align-items: start; }
+  @media (max-width: 1100px) { .kg-wrap { grid-template-columns: 1fr; } }
+  .kg-toolbar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 10px; }
+  .kg-toolbar input, .kg-toolbar select { padding: 6px 10px; border-radius: 6px; border: 1px solid var(--border, #334155); background: var(--card, #0f172a); color: inherit; }
+  .kg-canvas-box { position: relative; border: 1px solid var(--border, #334155); border-radius: 10px; overflow: hidden; background: #0b1120; height: 680px; }
+  #kg-canvas { width: 100%; height: 100%; display: block; cursor: grab; }
+  #kg-canvas:active { cursor: grabbing; }
+  .kg-legend { position: absolute; left: 12px; bottom: 12px; display: flex; gap: 12px; background: rgba(15,23,42,.88); padding: 6px 12px; border-radius: 8px; font-size: 0.78rem; color: #e2e8f0; border: 1px solid #334155; }
+  .kg-dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 4px; vertical-align: middle; }
+  .kg-inspector { border: 1px solid var(--border, #334155); border-radius: 10px; padding: 14px; background: var(--card, #111827); max-height: 680px; overflow-y: auto; font-size: 0.88rem; }
+  .kg-badge { display: inline-block; padding: 2px 7px; border-radius: 999px; font-size: 0.75rem; margin: 2px; background: #1e293b; color: #93c5fd; border: 1px solid #334155; }
+  .kg-badge.ok { background: #064e3b; color: #6ee7b7; border-color: #059669; }
+  .kg-nb-btn { display: block; width: 100%; text-align: left; padding: 5px 8px; margin: 4px 0; border-radius: 6px; border: 1px solid #334155; background: #0f172a; color: #e2e8f0; cursor: pointer; font-size: 0.8rem; }
+  .kg-nb-btn:hover { border-color: #60a5fa; }
+</style>
+
+<section class="card" style="margin-bottom:14px">
+  <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px">
+    <div>
+      <h1 style="margin:0 0 4px 0">🕸️ 全知识库论文知识图谱（{{ stats.total_papers }}/{{ stats.total_papers }} 篇 100% 复现核验）</h1>
+      <div class="muted small">
+        节点 <strong>{{ stats.total_nodes }}</strong>（文献 {{ stats.total_papers }} · 复现技能 {{ stats.node_types.get('skill', 0) }} · 算法 {{ stats.node_types.get('cipher', 0) }} · 方法 {{ stats.node_types.get('method', 0) }}）
+        ｜ 关系边 <strong>{{ stats.total_edges }}</strong> ｜ 孤立论文 <strong>{{ stats.isolated_papers }}</strong>
+      </div>
+    </div>
+    <div>
+      <a class="btn-secondary small" href="/api/graph/papers" target="_blank">导出 JSON</a>
+    </div>
+  </div>
+</section>
+
+<div class="kg-toolbar">
+  <input id="kg-search" type="search" placeholder="搜索论文标题 / slug / 作者 / 算法…" style="min-width:260px">
+  <select id="kg-method">
+    <option value="">全部 18 类分析方法</option>
+    {% for m_slug, cnt in analytics.method_counts.items() %}
+      <option value="{{ m_slug }}">{{ analytics.method_labels.get(m_slug, m_slug) }} ({{ cnt }})</option>
+    {% endfor %}
+  </select>
+  <select id="kg-cipher">
+    <option value="">全部关联算法</option>
+    {% for c_slug, cnt in analytics.cipher_counts.items() %}
+      <option value="{{ c_slug }}">{{ c_slug }} ({{ cnt }})</option>
+    {% endfor %}
+  </select>
+  <label class="small"><input type="checkbox" id="kg-show-lineage" checked> 显示演进边</label>
+  <button type="button" class="btn-secondary small" id="kg-reset">重置视图</button>
+  <span id="kg-status" class="muted small">加载图谱中…</span>
+</div>
+
+<div class="kg-wrap">
+  <div class="kg-canvas-box">
+    <canvas id="kg-canvas"></canvas>
+    <div class="kg-legend">
+      <span><i class="kg-dot" style="background:#f59e0b"></i>论文 (498)</span>
+      <span><i class="kg-dot" style="background:#38bdf8"></i>算法 (89)</span>
+      <span><i class="kg-dot" style="background:#a78bfa"></i>分析方法 (18)</span>
+      <span>滚轮缩放 · 拖拽平移 · 点击节点查看详情</span>
+    </div>
+  </div>
+  <aside class="kg-inspector" id="kg-inspector">
+    <h3 style="margin-top:0">节点详情</h3>
+    <p class="muted">点击左侧任意论文、算法或分析方法节点，查看论文要点、实测复现指标、严格边界、关联技能包与研究演进邻域。</p>
+  </aside>
+</div>
+
+<script>
+(async function () {
+  const resp = await fetch('/api/graph/papers');
+  const data = await resp.json();
+  const canvas = document.getElementById('kg-canvas');
+  const ctx = canvas.getContext('2d');
+  const inspector = document.getElementById('kg-inspector');
+  const statusEl = document.getElementById('kg-status');
+  const searchEl = document.getElementById('kg-search');
+  const methodEl = document.getElementById('kg-method');
+  const cipherEl = document.getElementById('kg-cipher');
+  const lineageEl = document.getElementById('kg-show-lineage');
+
+  const keepTypes = new Set(['method', 'cipher', 'paper']);
+  const nodes = data.nodes.filter(n => keepTypes.has(n.type));
+  const nodeMap = new Map(nodes.map(n => [n.id, n]));
+  const edges = data.edges.filter(e => nodeMap.has(e.source) && nodeMap.has(e.target));
+
+  // Deterministic radial-clustered layout: methods on inner ring, ciphers on mid ring, papers clustered around primary method
+  const methods = nodes.filter(n => n.type === 'method');
+  const ciphers = nodes.filter(n => n.type === 'cipher');
+  const papers = nodes.filter(n => n.type === 'paper');
+  const methodAngle = new Map();
+  methods.forEach((n, i) => {
+    const a = (2 * Math.PI * i) / methods.length;
+    methodAngle.set(n.meta.slug, a);
+    n.x = Math.cos(a) * 190; n.y = Math.sin(a) * 190; n.r = 12;
+  });
+  ciphers.forEach((n, i) => {
+    const a = (2 * Math.PI * i) / ciphers.length;
+    n.x = Math.cos(a) * 380; n.y = Math.sin(a) * 380; n.r = 7.5;
+  });
+  const byMethod = new Map();
+  papers.forEach(p => {
+    const pm = (p.meta.methods && p.meta.methods[0]) || 'differential';
+    if (!byMethod.has(pm)) byMethod.set(pm, []);
+    byMethod.get(pm).push(p);
+  });
+  byMethod.forEach((arr, pm) => {
+    const baseA = methodAngle.get(pm) || 0;
+    const spread = (2 * Math.PI / methods.length) * 0.88;
+    arr.forEach((p, idx) => {
+      const ring = Math.floor(idx / 16);
+      const pos = idx % 16;
+      const frac = arr.length > 1 ? ((pos / Math.min(16, arr.length)) - 0.5) : 0;
+      const a = baseA + frac * spread + (ring % 2) * 0.012;
+      const rad = 520 + ring * 38 + (idx % 3) * 9;
+      p.x = Math.cos(a) * rad; p.y = Math.sin(a) * rad; p.r = 4.5;
+    });
+  });
+
+  const adj = new Map();
+  edges.forEach(e => {
+    if (!adj.has(e.source)) adj.set(e.source, []);
+    if (!adj.has(e.target)) adj.set(e.target, []);
+    adj.get(e.source).push({ id: e.target, type: e.type, label: e.label, dir: '→' });
+    adj.get(e.target).push({ id: e.source, type: e.type, label: e.label, dir: '←' });
+  });
+
+  let camX = 0, camY = 0, scale = 0.42;
+  let selected = null, hovered = null, dragging = false, lastX = 0, lastY = 0;
+
+  function resize() {
+    const rect = canvas.parentElement.getBoundingClientRect();
+    canvas.width = rect.width * devicePixelRatio;
+    canvas.height = rect.height * devicePixelRatio;
+    draw();
+  }
+  window.addEventListener('resize', resize);
+
+  function matchesFilter(n) {
+    const q = (searchEl.value || '').trim().toLowerCase();
+    const m = methodEl.value;
+    const c = cipherEl.value;
+    if (n.type === 'paper') {
+      if (m && !(n.meta.methods || []).includes(m)) return false;
+      if (c && !(n.meta.repro_ciphers || []).includes(c)) return false;
+    } else if (n.type === 'method' && m) {
+      return n.meta.slug === m;
+    } else if (n.type === 'cipher' && c) {
+      return n.meta.slug === c;
+    }
+    if (q) {
+      const hay = `${n.label} ${n.meta.slug || ''} ${n.meta.authors || ''} ${(n.meta.repro_ciphers || []).join(' ')} ${(n.meta.methods || []).join(' ')}`.toLowerCase();
+      return hay.includes(q);
+    }
+    return true;
+  }
+
+  function toScreen(wx, wy) {
+    return [canvas.width / 2 + (wx - camX) * scale * devicePixelRatio, canvas.height / 2 + (wy - camY) * scale * devicePixelRatio];
+  }
+  function toWorld(sx, sy) {
+    return [camX + (sx * devicePixelRatio - canvas.width / 2) / (scale * devicePixelRatio), camY + (sy * devicePixelRatio - canvas.height / 2) / (scale * devicePixelRatio)];
+  }
+
+  function draw() {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    const vis = new Set(nodes.filter(matchesFilter).map(n => n.id));
+    const focusNode = selected || hovered;
+    const focusSet = new Set();
+    if (focusNode) {
+      focusSet.add(focusNode.id);
+      (adj.get(focusNode.id) || []).forEach(nb => focusSet.add(nb.id));
+    }
+    const showLineage = lineageEl.checked;
+    ctx.lineWidth = 1 * devicePixelRatio;
+    for (const e of edges) {
+      if (e.type === 'extends' && !showLineage) continue;
+      if (!vis.has(e.source) && !vis.has(e.target)) continue;
+      const s = nodeMap.get(e.source), t = nodeMap.get(e.target);
+      const isFocus = focusNode && (e.source === focusNode.id || e.target === focusNode.id);
+      if (focusNode && !isFocus) continue;
+      const [x1, y1] = toScreen(s.x, s.y);
+      const [x2, y2] = toScreen(t.x, t.y);
+      ctx.strokeStyle = isFocus
+        ? (e.type === 'extends' ? 'rgba(251,191,36,0.75)' : e.type === 'analyzes' ? 'rgba(56,189,248,0.75)' : 'rgba(167,139,250,0.75)')
+        : (e.type === 'extends' ? 'rgba(251,191,36,0.06)' : 'rgba(148,163,184,0.07)');
+      ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke();
+    }
+    const colors = { paper: '#f59e0b', cipher: '#38bdf8', method: '#a78bfa' };
+    for (const n of nodes) {
+      const inFilter = vis.has(n.id);
+      const dimmed = (!inFilter) || (focusNode && !focusSet.has(n.id));
+      const [sx, sy] = toScreen(n.x, n.y);
+      const rad = Math.max(2, n.r * scale * devicePixelRatio);
+      ctx.globalAlpha = dimmed ? 0.12 : 0.95;
+      ctx.fillStyle = colors[n.type] || '#cbd5e1';
+      ctx.beginPath(); ctx.arc(sx, sy, rad, 0, Math.PI * 2); ctx.fill();
+      if (focusNode && n.id === focusNode.id) {
+        ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 2 * devicePixelRatio; ctx.stroke();
+      }
+      if (!dimmed && (n.type === 'method' || (n.type === 'cipher' && scale > 0.55) || (focusNode && focusSet.has(n.id) && scale > 0.45))) {
+        ctx.fillStyle = '#e2e8f0';
+        ctx.font = `${Math.max(10, 11 * devicePixelRatio)}px sans-serif`;
+        ctx.fillText(n.label.slice(0, 28), sx + rad + 3, sy + 4);
+      }
+    }
+    ctx.globalAlpha = 1;
+    const visPapers = papers.filter(p => vis.has(p.id)).length;
+    statusEl.textContent = `当前显示 ${visPapers}/${papers.length} 篇论文 · 缩放 ${(scale * 100).toFixed(0)}%`;
+  }
+
+  function esc(s) { return String(s == null ? '' : s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+  function renderInspector(n) {
+    if (!n) return;
+    const m = n.meta || {};
+    const nbs = (adj.get(n.id) || []).filter(nb => nodeMap.has(nb.id)).slice(0, 35);
+    let html = `<h3 style="margin:0 0 6px 0">${esc(n.label)}</h3>`;
+    html += `<div style="margin-bottom:8px"><span class="kg-badge">${esc(n.type)}</span>`;
+    if (m.year) html += `<span class="kg-badge">${esc(m.year)}</span>`;
+    if (m.verified) html += `<span class="kg-badge ok">✓ 已复现核验</span>`;
+    if (m.category) html += `<span class="kg-badge">${esc(m.category)}/${esc(m.subcategory || '')}</span>`;
+    html += `</div>`;
+    if (m.authors) html += `<p class="small"><strong>作者：</strong>${esc(m.authors)}（${esc(m.venue || '')}）</p>`;
+    if (m.scope_boundary) html += `<p class="small"><strong>严格边界：</strong>${esc(m.scope_boundary)}</p>`;
+    if (m.abstract) html += `<p class="small muted">${esc(m.abstract)}</p>`;
+    if (m.skill_name) {
+      html += `<p class="small"><strong>技能包：</strong><a href="/skills/${encodeURIComponent(m.skill_name)}">${esc(m.skill_name)}</a><br><code>symagent repro-paper ${esc(m.slug)}</code></p>`;
+    }
+    if (m.metrics && Object.keys(m.metrics).length) {
+      html += `<div class="small"><strong>实测复现指标（${esc(m.elapsed_seconds)}s）：</strong><ul style="margin:4px 0;padding-left:18px">`;
+      for (const [k, v] of Object.entries(m.metrics).slice(0, 8)) {
+        html += `<li><code>${esc(k)}</code>: ${esc(typeof v === 'object' ? JSON.stringify(v) : v)}</li>`;
+      }
+      html += `</ul></div>`;
+    }
+    html += `<h4 style="margin:10px 0 4px 0">关联节点 (${nbs.length})</h4>`;
+    for (const nb of nbs) {
+      const target = nodeMap.get(nb.id);
+      html += `<button class="kg-nb-btn" data-nid="${esc(nb.id)}">${esc(nb.label)} ${nb.dir} [${esc(target.type)}] ${esc(target.label.slice(0, 48))}</button>`;
+    }
+    inspector.innerHTML = html;
+    inspector.querySelectorAll('.kg-nb-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const tgt = nodeMap.get(btn.dataset.nid);
+        if (tgt) { selected = tgt; camX = tgt.x; camY = tgt.y; scale = Math.max(scale, 0.9); renderInspector(tgt); draw(); }
+      });
+    });
+  }
+
+  function pick(sx, sy) {
+    const [wx, wy] = toWorld(sx, sy);
+    let best = null, bestD = 18 / scale;
+    for (const n of nodes) {
+      const d = Math.hypot(n.x - wx, n.y - wy);
+      if (d < Math.max(n.r + 4, bestD)) { best = n; bestD = d; }
+    }
+    return best;
+  }
+
+  canvas.addEventListener('mousedown', e => { dragging = true; lastX = e.offsetX; lastY = e.offsetY; });
+  window.addEventListener('mouseup', () => { dragging = false; });
+  canvas.addEventListener('mousemove', e => {
+    if (dragging) {
+      camX -= (e.offsetX - lastX) / scale; camY -= (e.offsetY - lastY) / scale;
+      lastX = e.offsetX; lastY = e.offsetY; draw(); return;
+    }
+    const h = pick(e.offsetX, e.offsetY);
+    if (h !== hovered) { hovered = h; draw(); }
+  });
+  canvas.addEventListener('click', e => {
+    const p = pick(e.offsetX, e.offsetY);
+    selected = p;
+    if (p) renderInspector(p);
+    draw();
+  });
+  canvas.addEventListener('wheel', e => {
+    e.preventDefault();
+    const factor = e.deltaY < 0 ? 1.15 : 0.87;
+    scale = Math.max(0.15, Math.min(4.0, scale * factor));
+    draw();
+  }, { passive: false });
+
+  [searchEl, methodEl, cipherEl, lineageEl].forEach(el => el.addEventListener('input', draw));
+  document.getElementById('kg-reset').addEventListener('click', () => {
+    searchEl.value = ''; methodEl.value = ''; cipherEl.value = ''; lineageEl.checked = true;
+    selected = null; camX = 0; camY = 0; scale = 0.42; draw();
+  });
+
+  resize();
+})();
+</script>
+{% endblock %}

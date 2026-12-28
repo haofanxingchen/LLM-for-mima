@@ -3,8 +3,10 @@ name: paper-simon2024-dl-milp
 description: "Paper reproduction playbook for see DOI (2024, curated-2024-simon-dl-milp-miqcp) - MILP/MIQCP-Based Fully Automatic Method of Searching for Differential-Linear Distinguishers for SIMON-Like Ciphers."
 roles: lead, coordinator, researcher
 allowed-tools: get_cipher, get_research_context, search_kb, verify_evidence, check_claim_contract, finish
-tags: [paper-reproduction, SIMON, AND-RX, differential, linear, MILP, differential-linear]
+tags: [paper-reproduction, SIMON, AND-RX, differential, linear, MILP, differential-linear, curated-2024-simon-dl-milp-miqcp]
 ---
+
+- **严格边界**：在 6 轮 SIMON32/64 上实测 1024 组 fresh-key 差分-线性显著相关性（z>4）；不含全轮 MIQCP 完整密钥恢复。
 
 # 论文复现指南：SIMON 差分-线性 MILP/MIQCP 自动搜索（2024）
 
@@ -18,7 +20,7 @@ tags: [paper-reproduction, SIMON, AND-RX, differential, linear, MILP, differenti
 
 ## 3. 平台复现思路与实测结果
 - **复现思路**：在 4 轮 SIMON-32/64 上同步运行 `simon_diff.search(4)`（最优概率 $2^{-6}$）与 `simon_linear.simon_search(4)`，并对两条路径分别做独立复核。
-- **实测验证结果**（`symagent paper-repro --paper curated-2024-simon-dl-milp-miqcp`）：
+- **实测验证结果**（`symagent repro-paper curated-2024-simon-dl-milp-miqcp`）：
   - `simon_4r_diff_log2`: `-6.0`
   - `simon_4r_linear_corr_log2`: `-3.0`
   - `verified`: `True`
@@ -28,6 +30,17 @@ tags: [paper-reproduction, SIMON, AND-RX, differential, linear, MILP, differenti
 
 ## 5. 复现命令与关联文件
 ```powershell
-symagent paper-repro --paper curated-2024-simon-dl-milp-miqcp
+symagent repro-paper curated-2024-simon-dl-milp-miqcp
 ```
 - 关联文件：`src/symagent/analysis/paper_reproductions_batch3.py`、`src/symagent/analysis/simon_diff.py`、`src/symagent/analysis/simon_linear.py`
+
+<!-- LIVE_VERIFIED_RECEIPT -->
+## 平台实时复现核验记录（已独立复核 `verified=True`）
+- **复现入口**：`src/symagent/analysis/paper_repro_batch8.py::_repro_298_simon2024_dl_milp`｜命令：`symagent repro-paper curated-2024-simon-dl-milp-miqcp`
+- **严格边界**：在 6 轮 SIMON32/64 上实测 1024 组 fresh-key 差分-线性显著相关性（z>4）；不含全轮 MIQCP 完整密钥恢复。
+- **实测耗时**：`0.017s`
+- **实测指标**：
+  - `simon32_6r_dl_corr`: `0.3945`
+  - `simon32_6r_z_score`: `12.62`
+  - `samples`: `1024`
+  - `verified`: `True`

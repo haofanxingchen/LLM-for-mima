@@ -6,6 +6,8 @@ allowed-tools: get_cipher, get_research_context, search_kb, verify_evidence, che
 tags: [paper-reproduction, PRESENT, lightweight, SPN, design, CHES-2007, bogdanov2007present]
 ---
 
+- **严格边界**：核验 PRESENT-80 官方测试向量与 4-bit S 盒精确指标（DU=4、NL=4、deg=3）。
+
 # 论文复现指南：PRESENT 超轻量级分组密码设计（CHES 2007）
 
 ## 1. 论文信息与边界声明
@@ -18,7 +20,7 @@ tags: [paper-reproduction, PRESENT, lightweight, SPN, design, CHES-2007, bogdano
 
 ## 3. 平台复现思路与实测结果
 - **复现思路**：核验 PRESENT-80 官方全零 KAT（密文 `5579c1387b228445`）、S 盒非线性度（`4`）以及 4 轮精确最优差分特征（`2^-12.0`）。
-- **实测验证结果**（`symagent paper-repro --paper bogdanov2007present`）：
+- **实测验证结果**（`symagent repro-paper bogdanov2007present`）：
   - `kat_ok`: `True`
   - `sbox_nonlinearity`: `4`
   - `diff_4r_prob_log2`: `-12.0`
@@ -30,6 +32,18 @@ tags: [paper-reproduction, PRESENT, lightweight, SPN, design, CHES-2007, bogdano
 
 ## 5. 复现命令与关联文件
 ```powershell
-symagent paper-repro --paper bogdanov2007present
+symagent repro-paper bogdanov2007present
 ```
 - 关联文件：`src/symagent/analysis/paper_reproductions_batch2.py`、`src/symagent/ciphers/present.py`、`src/symagent/analysis/present_cpsat.py`
+
+<!-- LIVE_VERIFIED_RECEIPT -->
+## 平台实时复现核验记录（已独立复核 `verified=True`）
+- **复现入口**：`src/symagent/analysis/paper_repro_batch11.py::_repro_404_bogdanov2007_present`｜命令：`symagent repro-paper bogdanov2007present`
+- **严格边界**：核验 PRESENT-80 官方测试向量与 4-bit S 盒精确指标（DU=4、NL=4、deg=3）。
+- **实测耗时**：`0.002s`
+- **实测指标**：
+  - `present80_kat_ok`: `True`
+  - `present_sbox_du`: `4`
+  - `present_sbox_nl`: `4.0`
+  - `present_sbox_deg`: `3`
+  - `verified`: `True`

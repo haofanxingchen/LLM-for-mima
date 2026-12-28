@@ -21,7 +21,7 @@ tags: [paper-reproduction, boomerang, quartet, ACC, PRESENT, wagner1999boomerang
 2. **经典独立估计**：单对特征返回概率约 $p^2 q^2$；叠加多条中间差分 $\beta, \gamma$ 时可放大至 $\hat{p}^2 \hat{q}^2$。
 
 ## 3. 平台复现思路与实测结果
-- **入口**：`src/symagent/analysis/paper_reproductions.py::repro_wagner1999_boomerang`
+- **入口**：`src/symagent/analysis/paper_repro_batch8.py::repro_wagner1999_boomerang`
 - **实测结果**：
   - 2 轮 PRESENT-80 上单条经典估计 $p^2 q^2 = 2^{-8.0}$（2048 四元组期望约 8 次）；
   - 跨 16 把随机密钥、2048 个四元组实测命中 **644 / 2048（31.45%，$2^{-1.669}$）**，显著高于 $2^{-64}$ 随机基准与单特征下界（`verified = True`）。
@@ -32,6 +32,16 @@ tags: [paper-reproduction, boomerang, quartet, ACC, PRESENT, wagner1999boomerang
 
 ## 5. 复现命令与关联文件
 ```powershell
-symagent paper-repro --paper wagner1999boomerang
+symagent repro-paper wagner1999boomerang
 ```
-- 实现：`src/symagent/analysis/paper_reproductions.py`、`src/symagent/analysis/bct_boomerang.py`、`src/symagent/analysis/boomerang.py`
+- 实现：`src/symagent/analysis/paper_repro_batch8.py`、`src/symagent/analysis/bct_boomerang.py`、`src/symagent/analysis/boomerang.py`
+
+<!-- LIVE_VERIFIED_RECEIPT -->
+## 平台实时复现核验记录（已独立复核 `verified=True`）
+- **复现入口**：`src/symagent/analysis/paper_repro_batch8.py::_repro_304_wagner1999_boomerang`｜命令：`symagent repro-paper wagner1999boomerang`
+- **严格边界**：在 3 轮 SPECK32/64 上执行 512 组真实自适应选择明密文回旋镖四元组实验，实测高命中率（≥20/512）远超 2^-32 随机底噪；非全轮密钥恢复。
+- **实测耗时**：`0.006s`
+- **实测指标**：
+  - `speck32_3r_boomerang_quartet_hits`: `375`
+  - `speck32_3r_trials`: `512`
+  - `verified`: `True`

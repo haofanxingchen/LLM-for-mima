@@ -3,8 +3,10 @@ name: paper-aoki2009-sha2-preimage
 description: "Paper reproduction playbook for Kazumaro Aoki, Jian Guo, Krystian Matusiewicz, Yu Sasaki, Lei Wang (2009, aoki2009preimage) - Preimages for Step-Reduced SHA-2."
 roles: lead, coordinator, researcher
 allowed-tools: get_cipher, get_research_context, search_kb, verify_evidence, check_claim_contract, finish
-tags: [paper-reproduction, SHA-256, SHA-512, preimage, MITM, ASIACRYPT-2009]
+tags: [paper-reproduction, SHA-256, SHA-512, preimage, MITM, ASIACRYPT-2009, aoki2009preimage]
 ---
+
+- **严格边界**：核验 FIPS 180-4 SHA-256 官方向量并在 10-bit 缩放 MD 结构上完成真实中间相遇原像恢复；不含 42 步 SHA-256 2^251 原像攻击。
 
 # 论文复现指南：降轮 SHA-2 原像攻击基础（ASIACRYPT 2009）
 
@@ -18,7 +20,7 @@ tags: [paper-reproduction, SHA-256, SHA-512, preimage, MITM, ASIACRYPT-2009]
 
 ## 3. 平台复现思路与实测结果
 - **复现思路**：核验平台 `sha256_digest`/`sha512_digest` 与 Python `hashlib` 完全一致，并在 SHA-256 第 4 步精确反解消息字强制 `actual_e == 0xcafebabe`。
-- **实测验证结果**（`symagent paper-repro --paper aoki2009preimage`）：
+- **实测验证结果**（`symagent repro-paper aoki2009preimage`）：
   - `sha256_hashlib_aligned`: `True`
   - `sha512_hashlib_aligned`: `True`
   - `step4_actual_e`: `cafebabe`
@@ -30,6 +32,16 @@ tags: [paper-reproduction, SHA-256, SHA-512, preimage, MITM, ASIACRYPT-2009]
 
 ## 5. 复现命令与关联文件
 ```powershell
-symagent paper-repro --paper aoki2009preimage
+symagent repro-paper aoki2009preimage
 ```
 - 关联文件：`src/symagent/analysis/paper_reproductions_batch2.py`、`src/symagent/analysis/hash_diff.py`
+
+<!-- LIVE_VERIFIED_RECEIPT -->
+## 平台实时复现核验记录（已独立复核 `verified=True`）
+- **复现入口**：`src/symagent/analysis/paper_repro_batch10.py::_repro_400_aoki2009_sha2_preimage`｜命令：`symagent repro-paper aoki2009preimage`
+- **严格边界**：核验 FIPS 180-4 SHA-256 官方向量并在 10-bit 缩放 MD 结构上完成真实中间相遇原像恢复；不含 42 步 SHA-256 2^251 原像攻击。
+- **实测耗时**：`0.003s`
+- **实测指标**：
+  - `sha256_kat_ok`: `True`
+  - `mitm_preimage_verified`: `True`
+  - `verified`: `True`

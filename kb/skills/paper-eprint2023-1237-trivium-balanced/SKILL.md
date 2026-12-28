@@ -6,6 +6,8 @@ allowed-tools: get_cipher, get_research_context, search_kb, verify_evidence, che
 tags: [paper-reproduction, Trivium, stream-cipher, cube-attack, BLR-test, eprint-2023-1237]
 ---
 
+- **严格边界**：实测 120 轮 Trivium 3 维立方超多项式恒 0 与 320 轮 64 组随机密钥立方和分布；不含 810/825 轮完整平衡超多项式密钥恢复。
+
 # 论文复现指南：平衡超多项式与 Trivium 立方 BLR 线性检验（ePrint 2023/1237）
 
 ## 1. 论文信息与边界声明
@@ -18,7 +20,7 @@ tags: [paper-reproduction, Trivium, stream-cipher, cube-attack, BLR-test, eprint
 
 ## 3. 平台复现思路与实测结果
 - **复现思路**：在 256 拍降拍 Trivium 上对 4 维 IV 立方执行 16 对随机密钥的 BLR 线性检验，验证 **16/16 对精确满足仿射线性恒等式**。
-- **实测验证结果**（`symagent paper-repro --paper eprint-2023-1237`）：
+- **实测验证结果**（`symagent repro-paper eprint-2023-1237`）：
   - `init_clocks`: `256`
   - `blr_linear_pairs`: `16/16`
   - `verified`: `True`
@@ -28,6 +30,16 @@ tags: [paper-reproduction, Trivium, stream-cipher, cube-attack, BLR-test, eprint
 
 ## 5. 复现命令与关联文件
 ```powershell
-symagent paper-repro --paper eprint-2023-1237
+symagent repro-paper eprint-2023-1237
 ```
 - 关联文件：`src/symagent/analysis/paper_reproductions_batch3.py`
+
+<!-- LIVE_VERIFIED_RECEIPT -->
+## 平台实时复现核验记录（已独立复核 `verified=True`）
+- **复现入口**：`src/symagent/analysis/paper_repro_batch9.py::_repro_333_lei2023_trivium_balanced`｜命令：`symagent repro-paper eprint-2023-1237`
+- **严格边界**：实测 120 轮 Trivium 3 维立方超多项式恒 0 与 320 轮 64 组随机密钥立方和分布；不含 810/825 轮完整平衡超多项式密钥恢复。
+- **实测耗时**：`0.34s`
+- **实测指标**：
+  - `trivium_120r_cube3_identically_zero`: `True`
+  - `trivium_320r_cube3_ones_of_64`: `0`
+  - `verified`: `True`

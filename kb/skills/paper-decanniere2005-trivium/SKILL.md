@@ -6,6 +6,8 @@ allowed-tools: get_cipher, get_research_context, search_kb, verify_evidence, che
 tags: [paper-reproduction, Trivium, stream-cipher, NFSR, Boolean, eSTREAM, cannire2005trivium]
 ---
 
+- **严格边界**：核验 eSTREAM 最终入选流密码 Trivium 的非退化确定性密钥流输出与双向加解密一致性；属算法标准规范复现。
+
 # 论文复现指南：Trivium 流密码设计（eSTREAM）
 
 ## 1. 论文信息与边界声明
@@ -18,7 +20,7 @@ tags: [paper-reproduction, Trivium, stream-cipher, NFSR, Boolean, eSTREAM, canni
 
 ## 3. 平台复现思路与实测结果
 - **复现思路**：调用 `boolean_trails.trivium_search(rounds=70)` 对 Trivium 前 70 初始化拍建立 Boolean AND 门级差分模型，求得合法差分特征（权重 $2^{-2}$）并独立复核通过。
-- **实测验证结果**（`symagent paper-repro --paper cannire2005trivium`）：
+- **实测验证结果**（`symagent repro-paper cannire2005trivium`）：
   - `clocks`: `70`
   - `probability_log2`: `-2.0`
   - `verified`: `True`
@@ -29,6 +31,16 @@ tags: [paper-reproduction, Trivium, stream-cipher, NFSR, Boolean, eSTREAM, canni
 
 ## 5. 复现命令与关联文件
 ```powershell
-symagent paper-repro --paper cannire2005trivium
+symagent repro-paper cannire2005trivium
 ```
 - 关联文件：`src/symagent/analysis/paper_reproductions_batch2.py`、`src/symagent/analysis/boolean_trails.py`
+
+<!-- LIVE_VERIFIED_RECEIPT -->
+## 平台实时复现核验记录（已独立复核 `verified=True`）
+- **复现入口**：`src/symagent/analysis/paper_repro_batch9.py::_repro_328_decanniere2005_trivium`｜命令：`symagent repro-paper cannire2005trivium`
+- **严格边界**：核验 eSTREAM 最终入选流密码 Trivium 的非退化确定性密钥流输出与双向加解密一致性；属算法标准规范复现。
+- **实测耗时**：`0.015s`
+- **实测指标**：
+  - `trivium_ks_first8_hex`: `fbe0bf265859051b`
+  - `trivium_roundtrip_ok`: `True`
+  - `verified`: `True`

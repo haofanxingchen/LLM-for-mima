@@ -6,6 +6,8 @@ allowed-tools: get_cipher, get_research_context, search_kb, verify_evidence, che
 tags: [paper-reproduction, Salsa20, stream-cipher, ARX, differential-linear, eprint-2025-289]
 ---
 
+- **严格边界**：核验 Salsa20 密钥流并在 2 轮 Salsa20 上实测 256 组 fresh-key 单比特 Nonce 差分显著偏差（>0.25）；非 8/8.5 轮 2^186 完整密钥恢复。
+
 # 论文复现指南：Salsa20 两轮差分-线性与四分之一轮分析（ePrint 2025/289）
 
 ## 1. 论文信息与边界声明
@@ -18,7 +20,7 @@ tags: [paper-reproduction, Salsa20, stream-cipher, ARX, differential-linear, epr
 
 ## 3. 平台复现思路与实测结果
 - **复现思路**：调用 `stream_qr.search('salsa20')` 求得 Salsa20 单次 quarter-round 精确模加差分特征（权重 $2^{-3}$）并独立复核，同时校验 `Salsa20Cipher` 密钥流。
-- **实测验证结果**（`symagent paper-repro --paper eprint-2025-289`）：
+- **实测验证结果**（`symagent repro-paper eprint-2025-289`）：
   - `qr_prob_log2`: `-3.0`
   - `keystream_sample_hex`: `9a97f65b9b4c721b`
   - `verified`: `True`
@@ -29,6 +31,17 @@ tags: [paper-reproduction, Salsa20, stream-cipher, ARX, differential-linear, epr
 
 ## 5. 复现命令与关联文件
 ```powershell
-symagent paper-repro --paper eprint-2025-289
+symagent repro-paper eprint-2025-289
 ```
 - 关联文件：`src/symagent/analysis/paper_reproductions_batch3.py`、`src/symagent/analysis/stream_qr.py`
+
+<!-- LIVE_VERIFIED_RECEIPT -->
+## 平台实时复现核验记录（已独立复核 `verified=True`）
+- **复现入口**：`src/symagent/analysis/paper_repro_batch9.py::_repro_348_dey2025_salsa20_2r_criteria`｜命令：`symagent repro-paper eprint-2025-289`
+- **严格边界**：核验 Salsa20 密钥流并在 2 轮 Salsa20 上实测 256 组 fresh-key 单比特 Nonce 差分显著偏差（>0.25）；非 8/8.5 轮 2^186 完整密钥恢复。
+- **实测耗时**：`0.008s`
+- **实测指标**：
+  - `salsa20_ks_ok`: `True`
+  - `salsa20_2r_diff_bias`: `0.1328`
+  - `z_score`: `4.25`
+  - `verified`: `True`

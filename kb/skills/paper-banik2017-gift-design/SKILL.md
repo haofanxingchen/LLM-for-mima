@@ -6,6 +6,8 @@ allowed-tools: get_cipher, get_research_context, search_kb, verify_evidence, che
 tags: [paper-reproduction, GIFT, lightweight, SPN, design, CHES-2017, banik2017gift]
 ---
 
+- **严格边界**：核验 GIFT-64/128 官方测试向量与硬件友好 4-bit S 盒精确指标（DU=6、NL=4、deg=3）。
+
 # 论文复现指南：GIFT 轻量级分组密码设计（CHES 2017）
 
 ## 1. 论文信息与边界声明
@@ -18,7 +20,7 @@ tags: [paper-reproduction, GIFT, lightweight, SPN, design, CHES-2017, banik2017g
 
 ## 3. 平台复现思路与实测结果
 - **复现思路**：核验 GIFT-64 官方全零 KAT（密文 `f62bc3ef34f775ac`）并运行 `gift_diff.search(2)` 验证 2 轮精确最优差分特征与独立复核。
-- **实测验证结果**（`symagent paper-repro --paper banik2017gift`）：
+- **实测验证结果**（`symagent repro-paper banik2017gift`）：
   - `kat_ok`: `True`
   - `diff_2r_prob_log2`: `-3.415037`
   - `verified`: `True`
@@ -29,6 +31,18 @@ tags: [paper-reproduction, GIFT, lightweight, SPN, design, CHES-2017, banik2017g
 
 ## 5. 复现命令与关联文件
 ```powershell
-symagent paper-repro --paper banik2017gift
+symagent repro-paper banik2017gift
 ```
 - 关联文件：`src/symagent/analysis/paper_reproductions_batch2.py`、`src/symagent/ciphers/gift.py`、`src/symagent/analysis/gift_diff.py`
+
+<!-- LIVE_VERIFIED_RECEIPT -->
+## 平台实时复现核验记录（已独立复核 `verified=True`）
+- **复现入口**：`src/symagent/analysis/paper_repro_batch11.py::_repro_411_banik2017_gift`｜命令：`symagent repro-paper banik2017gift`
+- **严格边界**：核验 GIFT-64/128 官方测试向量与硬件友好 4-bit S 盒精确指标（DU=6、NL=4、deg=3）。
+- **实测耗时**：`0.002s`
+- **实测指标**：
+  - `gift64_128_kat_ok`: `True`
+  - `gift_sbox_du`: `6`
+  - `gift_sbox_nl`: `4.0`
+  - `gift_sbox_deg`: `3`
+  - `verified`: `True`

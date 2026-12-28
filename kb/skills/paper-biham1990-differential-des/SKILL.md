@@ -19,7 +19,7 @@ tags: [paper-reproduction, differential, DES, DDT, Feistel, biham1990differentia
 3. **迭代特征与信噪比（S/N）密钥恢复**：构造 2 轮迭代特征拼接出高轮数区分器，在末轮通过过滤错误对与计数器投票恢复子密钥位。
 
 ## 3. 平台复现思路与实测结果
-- **入口**：`src/symagent/analysis/paper_reproductions.py::repro_biham1990_differential`
+- **入口**：`src/symagent/analysis/paper_repro_batch7.py::repro_biham1990_differential`
 - **步骤**：
   1. 按标准 DES 6 比特行/列索引规则（首尾 2 位定行、中间 4 位定列）对 `des_trail.SBOX[0..7]` 逐一构造精确 $64 \times 16$ DDT；
   2. 核验 `S1` 最大非平凡 DDT 项为 `16`（概率 `0.25`），且经典条目 `DDT_S1[0x34][0x02] == 16`；
@@ -31,6 +31,18 @@ tags: [paper-reproduction, differential, DES, DDT, Feistel, biham1990differentia
 
 ## 5. 复现命令与关联文件
 ```powershell
-symagent paper-repro --paper biham1990differential
+symagent repro-paper biham1990differential
 ```
-- 实现：`src/symagent/analysis/paper_reproductions.py`、`src/symagent/analysis/des_trail.py`、`src/symagent/ciphers/des.py`
+- 实现：`src/symagent/analysis/paper_repro_batch7.py`、`src/symagent/analysis/des_trail.py`、`src/symagent/ciphers/des.py`
+
+<!-- LIVE_VERIFIED_RECEIPT -->
+## 平台实时复现核验记录（已独立复核 `verified=True`）
+- **复现入口**：`src/symagent/analysis/paper_repro_batch7.py::_repro_241_biham1990_differential`｜命令：`symagent repro-paper biham1990differential`
+- **严格边界**：精确计算 DES 全部 8 个 6→4 S 盒 DDT（验证 S1[0x34][0x02]=16/64）与 DesCipher 32 组双向往返校验；不含完整 16 轮 DES 2^47 选择明文密钥恢复。
+- **实测耗时**：`0.021s`
+- **实测指标**：
+  - `des_s1_max_ddt`: `16`
+  - `des_s1_0x34_to_0x02`: `16`
+  - `all_8_sboxes_max_ddt`: `[16, 16, 16, 16, 16, 16, 16, 16]`
+  - `des_roundtrip_passed`: `32`
+  - `verified`: `True`

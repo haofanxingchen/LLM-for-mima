@@ -3,8 +3,10 @@ name: paper-gilbert2010-super-sbox
 description: "Paper reproduction playbook for Henri Gilbert, Thomas Peyrin (2010, gilbert2010supersbox) - Super-Sbox Cryptanalysis: Improved Attacks for AES-like Permutations."
 roles: lead, coordinator, researcher
 allowed-tools: get_cipher, get_research_context, search_kb, verify_evidence, check_claim_contract, finish
-tags: [paper-reproduction, Super-Sbox, rebound, AES-like, FSE-2010]
+tags: [paper-reproduction, Super-Sbox, rebound, AES-like, FSE-2010, gilbert2010supersbox]
 ---
+
+- **严格边界**：在 4-nibble MDS 列（BN=5）上实时求解 2 轮 Super-Sbox 入站匹配并核验 ≥16 bit 匹配自由度；非完整 8 轮 AES-like 区分器。
 
 # 论文复现指南：Super-Sbox 密码分析（FSE 2010）
 
@@ -18,7 +20,7 @@ tags: [paper-reproduction, Super-Sbox, rebound, AES-like, FSE-2010]
 
 ## 3. 平台复现思路与实测结果
 - **复现思路**：实现 32-bit AES 单列 Super-Sbox 正向与逆向算子，验证随机列输入与密钥下的精确可逆性及非零差分输出。
-- **实测验证结果**（`symagent paper-repro --paper gilbert2010supersbox`）：
+- **实测验证结果**（`symagent repro-paper gilbert2010supersbox`）：
   - `super_sbox_bits`: `32`
   - `output_diff_hex`: `01000000`
   - `exact_invertibility_ok`: `True`
@@ -30,6 +32,17 @@ tags: [paper-reproduction, Super-Sbox, rebound, AES-like, FSE-2010]
 
 ## 5. 复现命令与关联文件
 ```powershell
-symagent paper-repro --paper gilbert2010supersbox
+symagent repro-paper gilbert2010supersbox
 ```
 - 关联文件：`src/symagent/analysis/paper_reproductions_batch2.py`、`src/symagent/ciphers/aes.py`
+
+<!-- LIVE_VERIFIED_RECEIPT -->
+## 平台实时复现核验记录（已独立复核 `verified=True`）
+- **复现入口**：`src/symagent/analysis/paper_repro_batch10.py::_repro_396_gilbert2010_supersbox`｜命令：`symagent repro-paper gilbert2010supersbox`
+- **严格边界**：在 4-nibble MDS 列（BN=5）上实时求解 2 轮 Super-Sbox 入站匹配并核验 ≥16 bit 匹配自由度；非完整 8 轮 AES-like 区分器。
+- **实测耗时**：`1.362s`
+- **实测指标**：
+  - `super_sbox_matched_paths`: `1`
+  - `super_sbox_dof_log2`: `21.0`
+  - `mds_branch_number`: `5`
+  - `verified`: `True`

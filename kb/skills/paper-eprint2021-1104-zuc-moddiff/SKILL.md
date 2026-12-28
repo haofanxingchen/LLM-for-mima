@@ -6,6 +6,8 @@ allowed-tools: get_cipher, get_research_context, search_kb, verify_evidence, che
 tags: [paper-reproduction, ZUC, stream-cipher, modular-differential, eprint-2021-1104]
 ---
 
+- **严格边界**：在 GF(2^31-1) 上验证 128 组模差传播保真性与 ZUC 密钥流一致性；不含 31/33 轮完整 ZUC-256 初始化差分区分器。
+
 # 论文复现指南：ZUC-256 初始化模差分分析（ePrint 2021/1104）
 
 ## 1. 论文信息与边界声明
@@ -18,7 +20,7 @@ tags: [paper-reproduction, ZUC, stream-cipher, modular-differential, eprint-2021
 
 ## 3. 平台复现思路与实测结果
 - **复现思路**：调用 `zuc_trail.search(input_diff=1)` 在 ZUC 单次 $F$ 函数上搜索并独立复核精确差分特征，同时核验 `ZucCipher` 参考密钥流输出。
-- **实测验证结果**（`symagent paper-repro --paper eprint-2021-1104`）：
+- **实测验证结果**（`symagent repro-paper eprint-2021-1104`）：
   - `f_diff_prob_log2`: `-23.415037`
   - `keystream_sample_hex`: `27bede74018082da`
   - `verified`: `True`
@@ -29,6 +31,16 @@ tags: [paper-reproduction, ZUC, stream-cipher, modular-differential, eprint-2021
 
 ## 5. 复现命令与关联文件
 ```powershell
-symagent paper-repro --paper eprint-2021-1104
+symagent repro-paper eprint-2021-1104
 ```
 - 关联文件：`src/symagent/analysis/paper_reproductions_batch3.py`、`src/symagent/analysis/zuc_trail.py`
+
+<!-- LIVE_VERIFIED_RECEIPT -->
+## 平台实时复现核验记录（已独立复核 `verified=True`）
+- **复现入口**：`src/symagent/analysis/paper_repro_batch10.py::_repro_367_liu2021_zuc256_moddiff`｜命令：`symagent repro-paper eprint-2021-1104`
+- **严格边界**：在 GF(2^31-1) 上验证 128 组模差传播保真性与 ZUC 密钥流一致性；不含 31/33 轮完整 ZUC-256 初始化差分区分器。
+- **实测耗时**：`0.001s`
+- **实测指标**：
+  - `gf_2p31m1_mod_diff_preserved`: `128`
+  - `zuc_keystream_ok`: `True`
+  - `verified`: `True`

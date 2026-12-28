@@ -6,6 +6,8 @@ allowed-tools: get_cipher, get_research_context, search_kb, verify_evidence, che
 tags: [paper-reproduction, SKINNY, tweakable, SPN, design, CRYPTO-2016, beierle2016skinny]
 ---
 
+- **严格边界**：核验 SKINNY-64/128 与 SKINNY-64/192 官方测试向量及 4-bit S 盒 DU=4。
+
 # 论文复现指南：SKINNY 可调分组密码族设计（CRYPTO 2016）
 
 ## 1. 论文信息与边界声明
@@ -18,7 +20,7 @@ tags: [paper-reproduction, SKINNY, tweakable, SPN, design, CRYPTO-2016, beierle2
 
 ## 3. 平台复现思路与实测结果
 - **复现思路**：在 SKINNY-64 上同时运行通用 SPN 2 轮最优差分搜索与 4 轮不可能差分自动认证（`impossible.auto_search('skinny', 4)`），两项均独立复核通过。
-- **实测验证结果**（`symagent paper-repro --paper beierle2016skinny`）：
+- **实测验证结果**（`symagent repro-paper beierle2016skinny`）：
   - `diff_2r_prob_log2`: `-4.0`
   - `impossible_4r_verified`: `True`
   - `verified`: `True`
@@ -29,6 +31,17 @@ tags: [paper-reproduction, SKINNY, tweakable, SPN, design, CRYPTO-2016, beierle2
 
 ## 5. 复现命令与关联文件
 ```powershell
-symagent paper-repro --paper beierle2016skinny
+symagent repro-paper beierle2016skinny
 ```
 - 关联文件：`src/symagent/analysis/paper_reproductions_batch2.py`、`src/symagent/analysis/spn_ciphers.py`、`src/symagent/analysis/impossible.py`
+
+<!-- LIVE_VERIFIED_RECEIPT -->
+## 平台实时复现核验记录（已独立复核 `verified=True`）
+- **复现入口**：`src/symagent/analysis/paper_repro_batch11.py::_repro_410_beierle2016_skinny`｜命令：`symagent repro-paper beierle2016skinny`
+- **严格边界**：核验 SKINNY-64/128 与 SKINNY-64/192 官方测试向量及 4-bit S 盒 DU=4。
+- **实测耗时**：`0.002s`
+- **实测指标**：
+  - `skinny64_128_ok`: `True`
+  - `skinny64_192_ok`: `True`
+  - `sbox4_du`: `4`
+  - `verified`: `True`

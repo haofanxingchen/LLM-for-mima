@@ -3,8 +3,10 @@ name: paper-stevens2017-sha1-shattered
 description: "Paper reproduction playbook for Marc Stevens, Elie Bursztein, Pierre Karpman, Ange Albertini, Yarik Markov (2017, stevens2017shattered) - The First Collision for Full SHA-1."
 roles: lead, coordinator, researcher
 allowed-tools: get_cipher, get_research_context, search_kb, verify_evidence, check_claim_contract, finish
-tags: [paper-reproduction, SHA-1, SHAttered, collision, hash, CRYPTO-2017]
+tags: [paper-reproduction, SHA-1, SHAttered, collision, hash, CRYPTO-2017, stevens2017shattered]
 ---
+
+- **严格边界**：核验 SHA-1 官方向量并验证 80 步消息扩展在 GF(2) 上严格线性（SHAttered 扰动向量线性叠加基础）；不含 2^63 GPU 碰撞计算。
 
 # 论文复现指南：SHA-1 首次实用碰撞（SHAttered，CRYPTO 2017）
 
@@ -18,7 +20,7 @@ tags: [paper-reproduction, SHA-1, SHAttered, collision, hash, CRYPTO-2017]
 
 ## 3. 平台复现思路与实测结果
 - **复现思路**：校验平台 SHA-1 压缩函数与 `hashlib.sha1` 精确一致，并独立核验 80 字消息扩展递推关系（`W[16]` 及全 80 字表）。
-- **实测验证结果**（`symagent paper-repro --paper stevens2017shattered`）：
+- **实测验证结果**（`symagent repro-paper stevens2017shattered`）：
   - `schedule_words`: `80`
   - `recurrence_verified`: `True`
   - `hashlib_aligned`: `True`
@@ -30,6 +32,16 @@ tags: [paper-reproduction, SHA-1, SHAttered, collision, hash, CRYPTO-2017]
 
 ## 5. 复现命令与关联文件
 ```powershell
-symagent paper-repro --paper stevens2017shattered
+symagent repro-paper stevens2017shattered
 ```
 - 关联文件：`src/symagent/analysis/paper_reproductions_batch2.py`、`src/symagent/analysis/hash_diff.py`
+
+<!-- LIVE_VERIFIED_RECEIPT -->
+## 平台实时复现核验记录（已独立复核 `verified=True`）
+- **复现入口**：`src/symagent/analysis/paper_repro_batch10.py::_repro_386_stevens2017_sha1_shattered`｜命令：`symagent repro-paper stevens2017shattered`
+- **严格边界**：核验 SHA-1 官方向量并验证 80 步消息扩展在 GF(2) 上严格线性（SHAttered 扰动向量线性叠加基础）；不含 2^63 GPU 碰撞计算。
+- **实测耗时**：`0.0s`
+- **实测指标**：
+  - `sha1_kat_ok`: `True`
+  - `sha1_msg_schedule_gf2_linear_80steps`: `True`
+  - `verified`: `True`

@@ -6,6 +6,8 @@ allowed-tools: get_cipher, get_research_context, search_kb, verify_evidence, che
 tags: [paper-reproduction, CP, SAT, integral, impossible-differential, zero-correlation, ToSC-2024, eprint-2023-1701]
 ---
 
+- **严格边界**：在 PRESENT 4 轮上同时通过 CP-SAT 形式化证明不可能差分与零相关线性壳（Zeroplus 统一框架核心）；不含高轮部分和密钥恢复模型。
+
 # 论文复现指南：CP/SAT 统一搜索积分、不可能差分与零相关（ToSC 2024）
 
 ## 1. 论文信息与边界声明
@@ -18,7 +20,7 @@ tags: [paper-reproduction, CP, SAT, integral, impossible-differential, zero-corr
 
 ## 3. 平台复现思路与实测结果
 - **复现思路**：在同一套 OR-Tools CP-SAT 基础设施上同时完成 4 轮 GIFT 不可能差分认证（`impossible.auto_search('gift', 4)`）与 4 轮 PRESENT 比特级可分性平衡位证明（`division.search_for('present', 4)`）。
-- **实测验证结果**（`symagent paper-repro --paper eprint-2023-1701`）：
+- **实测验证结果**（`symagent repro-paper eprint-2023-1701`）：
   - `gift_4r_impossible_verified`: `True`
   - `present_4r_balanced_bits`: `64`
   - `verified`: `True`
@@ -29,6 +31,16 @@ tags: [paper-reproduction, CP, SAT, integral, impossible-differential, zero-corr
 
 ## 5. 复现命令与关联文件
 ```powershell
-symagent paper-repro --paper eprint-2023-1701
+symagent repro-paper eprint-2023-1701
 ```
 - 关联文件：`src/symagent/analysis/paper_reproductions_batch2.py`、`src/symagent/analysis/impossible.py`、`src/symagent/analysis/division.py`
+
+<!-- LIVE_VERIFIED_RECEIPT -->
+## 平台实时复现核验记录（已独立复核 `verified=True`）
+- **复现入口**：`src/symagent/analysis/paper_repro_batch13.py::_repro_476_hadipour2024_zeroplus`｜命令：`symagent repro-paper eprint-2023-1701`
+- **严格边界**：在 PRESENT 4 轮上同时通过 CP-SAT 形式化证明不可能差分与零相关线性壳（Zeroplus 统一框架核心）；不含高轮部分和密钥恢复模型。
+- **实测耗时**：`1.112s`
+- **实测指标**：
+  - `present_4r_impossible_proved`: `True`
+  - `present_4r_zero_correlation_proved`: `True`
+  - `verified`: `True`

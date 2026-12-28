@@ -6,6 +6,8 @@ allowed-tools: get_cipher, get_research_context, search_kb, verify_evidence, che
 tags: [paper-reproduction, Xoodoo, permutation, chi, differential, eprint-2020-346]
 ---
 
+- **严格边界**：精确验证 Xoodoo 3-bit χ 层的正逆向代数次数均为 2 及全 8 元素输入输出双零和划分性质；非 12 轮完整 Xoodoo 零和区分器。
+
 # 论文复现指南：Xoodoo 384-bit 置换降轮分析（ePrint 2020/346）
 
 ## 1. 论文信息与边界声明
@@ -18,7 +20,7 @@ tags: [paper-reproduction, Xoodoo, permutation, chi, differential, eprint-2020-3
 
 ## 3. 平台复现思路与实测结果
 - **复现思路**：调用 `xoodoo_trail.search(1)` 对 Xoodoo 384-bit 置换（128 个 3-bit $\chi$ S 盒 + $\theta/\rho$）完成 1 轮精确差分特征搜索与独立复核。
-- **实测验证结果**（`symagent paper-repro --paper eprint-2020-346`）：
+- **实测验证结果**（`symagent repro-paper eprint-2020-346`）：
   - `diff_1r_prob_log2`: `-2.0`
   - `verified`: `True`
 
@@ -28,6 +30,17 @@ tags: [paper-reproduction, Xoodoo, permutation, chi, differential, eprint-2020-3
 
 ## 5. 复现命令与关联文件
 ```powershell
-symagent paper-repro --paper eprint-2020-346
+symagent repro-paper eprint-2020-346
 ```
 - 关联文件：`src/symagent/analysis/paper_reproductions_batch2.py`、`src/symagent/analysis/xoodoo_trail.py`
+
+<!-- LIVE_VERIFIED_RECEIPT -->
+## 平台实时复现核验记录（已独立复核 `verified=True`）
+- **复现入口**：`src/symagent/analysis/paper_repro_batch9.py::_repro_317_liu2020_xoodoo_zerosum`｜命令：`symagent repro-paper eprint-2020-346`
+- **严格边界**：精确验证 Xoodoo 3-bit χ 层的正逆向代数次数均为 2 及全 8 元素输入输出双零和划分性质；非 12 轮完整 Xoodoo 零和区分器。
+- **实测耗时**：`0.001s`
+- **实测指标**：
+  - `xoodoo_chi3_fwd_deg`: `2`
+  - `xoodoo_chi3_inv_deg`: `2`
+  - `chi3_zerosum_in_out`: `[0, 0]`
+  - `verified`: `True`

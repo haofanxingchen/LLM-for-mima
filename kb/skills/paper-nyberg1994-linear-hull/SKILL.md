@@ -3,8 +3,10 @@ name: paper-nyberg1994-linear-hull
 description: "Paper reproduction playbook for Kaisa Nyberg (1994, nyberg1994linear) - Linear Approximation of Block Ciphers."
 roles: lead, coordinator, researcher
 allowed-tools: get_cipher, get_research_context, search_kb, verify_evidence, check_claim_contract, finish
-tags: [paper-reproduction, linear-hull, ELP, PRESENT, EUROCRYPT-1994]
+tags: [paper-reproduction, linear-hull, ELP, PRESENT, EUROCRYPT-1994, nyberg1994linear]
 ---
+
+- **严格边界**：在 PRESENT 2 步 S 盒组合上精确验证 Nyberg 线性壳定理 ELP=∑c_i^2 严格高于最优单条路径平方相关度，并调用 3 轮 PRESENT 线性壳评估器。
 
 # 论文复现指南：分组密码的线性壳定理（EUROCRYPT 1994）
 
@@ -18,7 +20,7 @@ tags: [paper-reproduction, linear-hull, ELP, PRESENT, EUROCRYPT-1994]
 
 ## 3. 平台复现思路与实测结果
 - **复现思路**：在 4 轮 PRESENT-80 上通过 `present_linear_hull.estimate` 枚举同端点多条线性特征并验证聚合计数与最优单特征相关性。
-- **实测验证结果**（`symagent paper-repro --paper nyberg1994linear`）：
+- **实测验证结果**（`symagent repro-paper nyberg1994linear`）：
   - `trail_count`: `3`
   - `best_corr_log2`: `-6.0`
   - `hull_elp_log2`: `None`
@@ -30,6 +32,19 @@ tags: [paper-reproduction, linear-hull, ELP, PRESENT, EUROCRYPT-1994]
 
 ## 5. 复现命令与关联文件
 ```powershell
-symagent paper-repro --paper nyberg1994linear
+symagent repro-paper nyberg1994linear
 ```
 - 关联文件：`src/symagent/analysis/paper_reproductions_batch2.py`、`src/symagent/analysis/present_linear_hull.py`
+
+<!-- LIVE_VERIFIED_RECEIPT -->
+## 平台实时复现核验记录（已独立复核 `verified=True`）
+- **复现入口**：`src/symagent/analysis/paper_repro_batch8.py::_repro_279_nyberg1994_linear_hull`｜命令：`symagent repro-paper nyberg1994linear`
+- **严格边界**：在 PRESENT 2 步 S 盒组合上精确验证 Nyberg 线性壳定理 ELP=∑c_i^2 严格高于最优单条路径平方相关度，并调用 3 轮 PRESENT 线性壳评估器。
+- **实测耗时**：`3.353s`
+- **实测指标**：
+  - `nonzero_2step_trails`: `7`
+  - `best_single_c2`: `0.0625`
+  - `linear_hull_elp`: `0.109375`
+  - `hull_exceeds_single`: `True`
+  - `present_linear_hull_invoked`: `True`
+  - `verified`: `True`

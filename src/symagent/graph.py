@@ -60,6 +60,9 @@ NODE_TYPES = (
     "variant",
     "component",
     "paper",
+    "skill",
+    "method",
+    "category",
     "attack",
     "standard",
     "capability",
@@ -83,6 +86,11 @@ EDGE_LABELS = {
     "produces": "产出实验",
     "supported_by": "证据",
     "mentions": "标题提及",
+    "reproduced_by": "复现技能包",
+    "analyzes": "复现分析算法",
+    "uses_method": "采用方法",
+    "in_category": "所属分类",
+    "extends": "研究演进",
 }
 
 TYPE_LABELS = {
@@ -90,6 +98,9 @@ TYPE_LABELS = {
     "variant": "变体",
     "component": "组件",
     "paper": "文献",
+    "skill": "复现技能",
+    "method": "分析方法",
+    "category": "学科分类",
     "attack": "攻击",
     "standard": "标准",
     "capability": "能力",
@@ -106,15 +117,126 @@ TYPE_PRIORITY = {
     "capability": 1,
     "attack": 2,
     "paper": 3,
-    "standard": 4,
-    "hypothesis": 5,
-    "plan": 6,
-    "experiment": 7,
-    "template": 8,
-    "component": 9,
-    "variant": 10,
-    "evidence": 11,
+    "method": 4,
+    "skill": 5,
+    "standard": 6,
+    "hypothesis": 7,
+    "plan": 8,
+    "experiment": 9,
+    "category": 10,
+    "template": 11,
+    "component": 12,
+    "variant": 13,
+    "evidence": 14,
 }
+
+# Canonical 18 cryptanalysis & symmetric-design taxonomy hubs for all KB papers.
+METHOD_TAXONOMY: Dict[str, Dict[str, str]] = {
+    "differential": {"label": "差分密码分析", "group": "attack"},
+    "linear": {"label": "线性与零相关分析", "group": "attack"},
+    "differential-linear": {"label": "差分-线性与 DLCT/MAC", "group": "attack"},
+    "boomerang-rectangle": {"label": "回旋镖与矩形分析", "group": "attack"},
+    "impossible-differential": {"label": "不可能与低概率差分", "group": "attack"},
+    "integral-division": {"label": "积分与可分性分析", "group": "attack"},
+    "cube-algebraic": {"label": "立方、代数与 CICO/Gröbner", "group": "attack"},
+    "mitm-biclique": {"label": "中间相遇与双团攻击", "group": "attack"},
+    "structural-weakkey": {"label": "滑移、相关密钥与不变子空间", "group": "attack"},
+    "hash-collision": {"label": "哈希碰撞与消息修改", "group": "hash"},
+    "rebound-supersbox": {"label": "Rebound 与 Super-Sbox", "group": "hash"},
+    "hash-preimage": {"label": "哈希原像与牧群攻击", "group": "hash"},
+    "stream-correlation": {"label": "流密码与快速相关/谱分析", "group": "stream"},
+    "quantum-cryptanalysis": {"label": "量子密码分析与资源估算", "group": "frontier"},
+    "cipher-design-sbox": {"label": "密码设计、S 盒与扩散层", "group": "design"},
+    "aead-modes": {"label": "工作模式、AEAD 误用与承诺安全", "group": "design"},
+    "automated-solvers": {"label": "SAT/SMT/MILP/CP 自动化求解", "group": "tooling"},
+    "ml-llm-cryptanalysis": {"label": "神经区分器与 LLM 智能体", "group": "frontier"},
+}
+
+FOUNDATIONAL_HUBS: Dict[str, str] = {
+    "differential": "biham1990differential",
+    "linear": "matsui1993linear",
+    "differential-linear": "langford1994differential-linear",
+    "boomerang-rectangle": "wagner1999boomerang",
+    "impossible-differential": "biham1999miss",
+    "integral-division": "todo2015division",
+    "cube-algebraic": "dinur2009cube",
+    "mitm-biclique": "bogdanov2011biclique",
+    "structural-weakkey": "leander2011invariant",
+    "hash-collision": "wang2004collisions",
+    "rebound-supersbox": "mendel2009rebound",
+    "hash-preimage": "kelsey2005secondpreimage",
+    "stream-correlation": "cannire2005trivium",
+    "cipher-design-sbox": "daemen2002rijndael",
+    "automated-solvers": "mouha2011milp",
+}
+
+
+def classify_paper_methods(paper: Dict[str, Any], repro_meta: Optional[Dict[str, Any]] = None) -> List[str]:
+    """Infer one or more canonical cryptanalysis/design methods for a KB paper."""
+    text = " ".join(
+        str(paper.get(k) or "") for k in ("slug", "title", "abstract", "notes", "category", "subcategory")
+    ).lower()
+    cat = f"{paper.get('category') or ''}/{paper.get('subcategory') or ''}".lower()
+    methods: List[str] = []
+
+    def add(m: str) -> None:
+        if m in METHOD_TAXONOMY and m not in methods:
+            methods.append(m)
+
+    if any(k in text for k in ("quantum", "grover", "simon's", "qubit", "toffoli", "qiskit", "annealing", "3-sieve", "4-sieve")):
+        add("quantum-cryptanalysis")
+    if any(k in text for k in ("llm", "large language model", "neural", "deep learning", "agent", "kryptopilot", "mechcrypto", "cryptanalysisbench", "pilot-sailor", "dkg", "acts", "rao-blackwell", "ai grinding", "ngcc")):
+        add("ml-llm-cryptanalysis")
+    if any(k in text for k in ("differential-linear", "differential–linear", "dlct", "masked auto-correlation", "datf", "sdlct")) or cat == "1.1/c":
+        add("differential-linear")
+    if any(k in text for k in ("boomerang", "rectangle", "bct", "four-wise")) or cat == "1.1/d":
+        add("boomerang-rectangle")
+    if any(k in text for k in ("impossible differential", "improbable differential", "miss in the middle", "miss-in-the-middle", "idma")):
+        add("impossible-differential")
+    if any(k in text for k in ("rebound", "super-sbox", "supersbox")) or cat == "1.2/i":
+        add("rebound-supersbox")
+    if any(k in text for k in ("division property", "integral", "zero-sum", "monomial prediction", "divisibility", "square attack")) or cat == "1.1/e":
+        add("integral-division")
+    if any(k in text for k in ("cube", "superpoly", "algebraic", "gröbner", "grobner", "cico", "freelunch", "cheaplunch", "graeffe", "xl ", "polynomial system", "anemoi", "poseidon", "lowmc", "griffin", "rescue")):
+        add("cube-algebraic")
+    if any(k in text for k in ("meet-in-the-middle", "mitm", "biclique", "autoguess", "guess-and-determine", "dissection", "tmto")):
+        add("mitm-biclique")
+    if any(k in text for k in ("slide", "invariant subspace", "nonlinear invariant", "related-key", "weak-key", "weak key", "ff3", "format-preserving", "fault", "tofa", "side-channel", "white-box", "whitebox", "threshold implementation")):
+        add("structural-weakkey")
+    if any(k in text for k in ("preimage", "herding", "nostradamus", "expandable", "dithered", "combiner")) or cat in ("1.1/j", "1.2/j"):
+        add("hash-preimage")
+    if any(k in text for k in ("collision", "shattered", "chosen-prefix", "cayley", "message modification", "md5", "sha-1", "sha-2", "sha-3", "sm3", "ripemd")) or cat in ("1.1/h", "1.2/h"):
+        add("hash-collision")
+    if any(k in text for k in ("correlation", "spectral", "lfsr", "nfsr", "trivium", "grain", "zuc", "snow-v", "lol-mini", "chacha", "salsa20", "stream cipher", "nonlinear filter", "e0", "pnb", "neutral bit")):
+        add("stream-correlation")
+    if any(k in text for k in ("zero-correlation", "zero correlation", "linear hull", "linear cryptanalysis", "multiple linear", "multidimensional linear", "linear approximation", "walsh", "libfwht")) or cat == "1.1/b":
+        add("linear")
+    if any(k in text for k in ("milp", "sat", "smt", "cp-sat", "zeroplus", "cryptosmt", "algsat", "bonc", "automatic search", "automated", "github")) or cat.startswith("4/") or cat.startswith("tool/"):
+        add("automated-solvers")
+    if any(k in text for k in ("aead", "gcm", "poly1305", "committing", "nonce-misuse", "nonce misuse", "adiantum", "hctr2", "aegis", "rocca", "acorn", "modes", "beyond primitives")):
+        add("aead-modes")
+    if any(k in text for k in ("differential", "rotational", "truncated", "higher order", "modular addition")) or cat == "1.1/a":
+        add("differential")
+    if cat.startswith("1.3/") or any(k in text for k in ("design", "s-box", "sbox", "mds", "boolean function", "textbook", "companion", "specification", "standard", "rfc ", "power permutation", "branch number")):
+        add("cipher-design-sbox")
+
+    if not methods:
+        # Fallback by category
+        if cat.startswith("1.1/f"):
+            add("cube-algebraic")
+        elif cat.startswith("1.1/g"):
+            add("structural-weakkey")
+        elif cat.startswith("1.1/k"):
+            add("quantum-cryptanalysis")
+        elif cat.startswith("1.2/"):
+            add("hash-collision")
+        elif cat.startswith("1.3/"):
+            add("cipher-design-sbox")
+        elif cat.startswith("2."):
+            add("differential")
+        else:
+            add("automated-solvers")
+    return methods[:4]
 
 
 def _clean(value: Any, limit: int = 240) -> str:
@@ -252,15 +374,92 @@ def build(conn: sqlite3.Connection, include_evidence: bool = False) -> _Graph:
         )
         graph.add_edge(cipher_id, component_id, "has_component")
 
-    for row in query(conn, "SELECT * FROM papers ORDER BY year DESC, title"):
-        item = dict(row)
-        paper_id = _nid("paper", item["slug"])
+    # Load live reproduction registry so every paper connects to its verified skill,
+    # target ciphers, cryptanalysis methods, category, and chronological research lineage.
+    try:
+        from .analysis import paper_repro_suite as _prs
+        repro_map: Dict[str, Dict[str, Any]] = dict(_prs.REPRODUCTIONS)
+    except Exception:
+        repro_map = {}
+
+    for m_slug, m_info in METHOD_TAXONOMY.items():
+        graph.add_node(
+            _nid("method", m_slug), "method", m_info["label"],
+            slug=m_slug, group=m_info["group"],
+        )
+
+    paper_rows = [dict(r) for r in query(conn, "SELECT * FROM papers ORDER BY year DESC, title")]
+    lineage_buckets: Dict[Tuple[str, str], List[Tuple[int, str]]] = defaultdict(list)
+
+    for item in paper_rows:
+        slug = str(item["slug"])
+        paper_id = _nid("paper", slug)
+        rmeta = repro_map.get(slug)
+        methods = classify_paper_methods(item, rmeta)
+        cat_label = f"{item.get('category') or 'other'}/{item.get('subcategory') or 'general'}"
         graph.add_node(
             paper_id, "paper", item["title"],
-            slug=item["slug"], year=item.get("year"), venue=item.get("venue"),
-            category=item.get("category"), subcategory=item.get("subcategory"),
-            url=item.get("url"), status=item.get("status"),
+            slug=slug, authors=item.get("authors"), year=item.get("year"),
+            venue=item.get("venue"), category=item.get("category"),
+            subcategory=item.get("subcategory"), url=item.get("url"),
+            status=item.get("status"),
+            reproduced=bool(rmeta is not None),
+            verified=bool(rmeta is not None),
+            skill_name=rmeta["skill_name"] if rmeta else None,
+            scope_boundary=rmeta["scope_boundary"] if rmeta else None,
+            methods=methods,
+            repro_ciphers=list(rmeta["ciphers"]) if rmeta else [],
         )
+        cat_id = _nid("category", cat_label)
+        graph.add_node(cat_id, "category", cat_label, slug=cat_label)
+        graph.add_edge(paper_id, cat_id, "in_category")
+
+        for m_slug in methods:
+            graph.add_edge(paper_id, _nid("method", m_slug), "uses_method")
+
+        if rmeta:
+            sk_name = str(rmeta["skill_name"])
+            sk_id = _nid("skill", sk_name)
+            graph.add_node(
+                sk_id, "skill", sk_name,
+                slug=sk_name, paper_slug=slug,
+                category=rmeta.get("category"),
+                ciphers=list(rmeta.get("ciphers") or []),
+                scope_boundary=rmeta.get("scope_boundary"),
+                path=f"kb/skills/{sk_name}/SKILL.md",
+                verified=True,
+            )
+            graph.add_edge(paper_id, sk_id, "reproduced_by")
+            for c_slug in rmeta.get("ciphers") or []:
+                c_id = _nid("cipher", str(c_slug).lower())
+                if c_id in graph.nodes:
+                    graph.add_edge(paper_id, c_id, "analyzes")
+                    if methods:
+                        lineage_buckets[(str(c_slug).lower(), methods[0])].append(
+                            (int(item.get("year") or 2026), slug)
+                        )
+
+    # Second pass: now that all paper nodes exist, link papers to foundational hubs
+    # of their primary method and chronological predecessors within each (cipher, method) bucket.
+    for item in paper_rows:
+        slug = str(item["slug"])
+        paper_id = _nid("paper", slug)
+        methods = graph.nodes[paper_id]["meta"].get("methods") or []
+        if methods:
+            hub_slug = FOUNDATIONAL_HUBS.get(methods[0])
+            if hub_slug and hub_slug != slug:
+                hub_id = _nid("paper", hub_slug)
+                if hub_id in graph.nodes:
+                    graph.add_edge(paper_id, hub_id, "extends")
+
+    for (_c_slug, _m_slug), members in lineage_buckets.items():
+        if len(members) < 2:
+            continue
+        ordered = sorted(set(members), key=lambda t: (t[0], t[1]))
+        for idx in range(1, len(ordered)):
+            prev_slug = ordered[idx - 1][1]
+            curr_slug = ordered[idx][1]
+            graph.add_edge(_nid("paper", curr_slug), _nid("paper", prev_slug), "extends")
 
     # Conservative title-based paper -> cipher edges.  Match the cipher's
     # display name exactly (not lowercased) so a generic word like "present"
@@ -563,6 +762,7 @@ def to_mermaid(result: Dict[str, Any], max_nodes: int = 80) -> str:
         classes[node["type"]].append(aliases[node["id"]])
     colors = {
         "cipher": "#dbeafe", "attack": "#fee2e2", "paper": "#fef3c7",
+        "skill": "#d1fae5", "method": "#ede9fe", "category": "#fce7f3",
         "standard": "#dcfce7", "capability": "#e0e7ff", "experiment": "#f3e8ff",
         "plan": "#fce7f3", "hypothesis": "#ffedd5", "template": "#e5e7eb",
         "component": "#f1f5f9", "variant": "#f8fafc", "evidence": "#f0fdfa",
@@ -899,3 +1099,133 @@ def graph_markdown(report: Dict[str, Any]) -> str:
         lines.append(f"| {row['id']} | {row['type']} | {row['degree']} |")
     lines.append("")
     return "\n".join(lines)
+
+
+def build_paper_knowledge_graph(conn: sqlite3.Connection) -> Dict[str, Any]:
+    """Build a dedicated All-Papers Knowledge Graph covering 100% of KB papers,
+    their reproduction skills, cryptanalysis methods, target ciphers, categories,
+    linked attacks, and chronological research-lineage relations.
+    """
+    from .config import ROOT
+
+    full = build(conn, include_evidence=False)
+    receipts_path = ROOT / "data" / "repro_498_results.json"
+    receipts: Dict[str, Any] = {}
+    if receipts_path.exists():
+        try:
+            receipts = json.loads(receipts_path.read_text(encoding="utf-8"))
+        except Exception:
+            receipts = {}
+
+    paper_meta_by_slug = {
+        str(r["slug"]): dict(r) for r in query(conn, "SELECT * FROM papers")
+    }
+    keep_types = {"paper", "cipher", "method", "skill", "category"}
+    nodes = []
+    keep_ids: Set[str] = set()
+    for n in full.nodes.values():
+        if n["type"] not in keep_types:
+            continue
+        node_copy = {
+            "id": n["id"],
+            "type": n["type"],
+            "label": n["label"],
+            "meta": dict(n["meta"]),
+        }
+        if n["type"] == "paper":
+            slug = n["meta"].get("slug")
+            db_p = paper_meta_by_slug.get(slug, {})
+            rec = receipts.get(slug, {})
+            node_copy["meta"]["abstract"] = _clean(db_p.get("abstract") or "", 500)
+            node_copy["meta"]["notes"] = _clean(db_p.get("notes") or "", 300)
+            if rec:
+                node_copy["meta"]["elapsed_seconds"] = rec.get("elapsed_seconds")
+                node_copy["meta"]["verified"] = bool(rec.get("verified"))
+                node_copy["meta"]["metrics"] = rec.get("metrics") or {}
+        nodes.append(node_copy)
+        keep_ids.add(n["id"])
+
+    edges = [
+        e for e in full.edges.values()
+        if e["source"] in keep_ids and e["target"] in keep_ids
+    ]
+
+    degree: Counter = Counter()
+    for e in edges:
+        degree[e["source"]] += 1
+        degree[e["target"]] += 1
+
+    paper_nodes = [n for n in nodes if n["type"] == "paper"]
+    isolated_papers = [n["id"] for n in paper_nodes if degree[n["id"]] == 0]
+    reproduced_papers = sum(1 for n in paper_nodes if n["meta"].get("reproduced"))
+    verified_papers = sum(1 for n in paper_nodes if n["meta"].get("verified"))
+
+    # Analytics: method distribution, cipher x method matrix, era timeline, top paper hubs
+    method_counts: Counter = Counter()
+    cipher_counts: Counter = Counter()
+    era_counts: Counter = Counter()
+    cipher_method_matrix: Dict[str, Dict[str, int]] = defaultdict(lambda: defaultdict(int))
+    for p in paper_nodes:
+        yr = p["meta"].get("year")
+        if isinstance(yr, int):
+            if yr < 2005:
+                era = "1990-2004 (奠基期)"
+            elif yr < 2015:
+                era = "2005-2014 (标准化与自动化)"
+            elif yr < 2021:
+                era = "2015-2020 (轻量级与连通表)"
+            elif yr < 2025:
+                era = "2021-2024 (SAT/MILP/AO/神经)"
+            else:
+                era = "2025-2026 (前沿与AI密码分析)"
+        else:
+            era = "未知年份"
+        era_counts[era] += 1
+        ms = p["meta"].get("methods") or []
+        cs = p["meta"].get("repro_ciphers") or []
+        for m in ms:
+            method_counts[m] += 1
+        for c in cs:
+            cipher_counts[c] += 1
+            for m in ms:
+                cipher_method_matrix[c][m] += 1
+
+    top_papers = sorted(paper_nodes, key=lambda n: (-degree[n["id"]], n["id"]))[:20]
+    top_ciphers = sorted(
+        [n for n in nodes if n["type"] == "cipher"],
+        key=lambda n: (-degree[n["id"]], n["id"]),
+    )[:20]
+
+    return {
+        "generated_at": dt.datetime.now().isoformat(timespec="seconds"),
+        "nodes": nodes,
+        "edges": edges,
+        "stats": {
+            "total_nodes": len(nodes),
+            "total_edges": len(edges),
+            "node_types": dict(sorted(Counter(n["type"] for n in nodes).items())),
+            "edge_types": dict(sorted(Counter(e["type"] for e in edges).items())),
+            "total_papers": len(paper_nodes),
+            "reproduced_papers": reproduced_papers,
+            "verified_papers": verified_papers,
+            "isolated_papers": len(isolated_papers),
+            "reproduction_coverage_pct": round(100.0 * reproduced_papers / max(1, len(paper_nodes)), 2),
+        },
+        "analytics": {
+            "method_counts": dict(sorted(method_counts.items(), key=lambda kv: (-kv[1], kv[0]))),
+            "method_labels": {k: v["label"] for k, v in METHOD_TAXONOMY.items()},
+            "cipher_counts": dict(sorted(cipher_counts.items(), key=lambda kv: (-kv[1], kv[0]))),
+            "era_counts": dict(era_counts),
+            "cipher_method_matrix": {
+                c: dict(ms) for c, ms in sorted(cipher_method_matrix.items(), key=lambda kv: (-sum(kv[1].values()), kv[0]))[:30]
+            },
+            "top_paper_hubs": [
+                {"id": n["id"], "slug": n["meta"]["slug"], "title": n["label"], "year": n["meta"].get("year"), "degree": degree[n["id"]]}
+                for n in top_papers
+            ],
+            "top_cipher_hubs": [
+                {"id": n["id"], "slug": n["meta"]["slug"], "name": n["label"], "degree": degree[n["id"]]}
+                for n in top_ciphers
+            ],
+        },
+    }

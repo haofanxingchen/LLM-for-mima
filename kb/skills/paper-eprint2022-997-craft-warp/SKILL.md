@@ -6,6 +6,8 @@ allowed-tools: get_cipher, get_research_context, search_kb, verify_evidence, che
 tags: [paper-reproduction, CRAFT, WARP, GFN, SPN, lightweight, eprint-2022-997]
 ---
 
+- **严格边界**：核验 CRAFT 与 WARP 双向加解密一致性及两者 4-bit S 盒精确非线性度（NL=4）；不含 WARP 41 轮相关密钥或 33 轮多零相关完整攻击。
+
 # 论文复现指南：CRAFT 与 WARP 分组密码分析（ePrint 2022/997）
 
 ## 1. 论文信息与边界声明
@@ -18,7 +20,7 @@ tags: [paper-reproduction, CRAFT, WARP, GFN, SPN, lightweight, eprint-2022-997]
 
 ## 3. 平台复现思路与实测结果
 - **复现思路**：分别运行 `craft_trail.search(1)`（变换 SPN 模型）与 `warp_trail.search(1)`（32-nibble GFN 模型），完成 1 轮精确差分搜索与独立复核。
-- **实测验证结果**（`symagent paper-repro --paper eprint-2022-997`）：
+- **实测验证结果**（`symagent repro-paper eprint-2022-997`）：
   - `craft_1r_prob_log2`: `-2.0`
   - `warp_1r_prob_log2`: `-2.0`
   - `verified`: `True`
@@ -29,6 +31,18 @@ tags: [paper-reproduction, CRAFT, WARP, GFN, SPN, lightweight, eprint-2022-997]
 
 ## 5. 复现命令与关联文件
 ```powershell
-symagent paper-repro --paper eprint-2022-997
+symagent repro-paper eprint-2022-997
 ```
 - 关联文件：`src/symagent/analysis/paper_reproductions_batch2.py`、`src/symagent/analysis/craft_trail.py`、`src/symagent/analysis/warp_trail.py`
+
+<!-- LIVE_VERIFIED_RECEIPT -->
+## 平台实时复现核验记录（已独立复核 `verified=True`）
+- **复现入口**：`src/symagent/analysis/paper_repro_batch8.py::_repro_284_sun2022_craft_warp`｜命令：`symagent repro-paper eprint-2022-997`
+- **严格边界**：核验 CRAFT 与 WARP 双向加解密一致性及两者 4-bit S 盒精确非线性度（NL=4）；不含 WARP 41 轮相关密钥或 33 轮多零相关完整攻击。
+- **实测耗时**：`0.004s`
+- **实测指标**：
+  - `craft_rt_ok`: `True`
+  - `warp_rt_ok`: `True`
+  - `craft_sbox_nl`: `4.0`
+  - `warp_sbox_nl`: `4.0`
+  - `verified`: `True`

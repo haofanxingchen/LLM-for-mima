@@ -3,8 +3,10 @@ name: paper-khovratovich2010-rotational-arx
 description: "Paper reproduction playbook for Dmitry Khovratovich, Ivica Nikolić (2010, khovratovich2010rotational) - Rotational Cryptanalysis of ARX."
 roles: lead, coordinator, researcher
 allowed-tools: get_cipher, get_research_context, search_kb, verify_evidence, check_claim_contract, finish
-tags: [paper-reproduction, rotational, ARX, modular-addition, FSE-2010]
+tags: [paper-reproduction, rotational, ARX, modular-addition, FSE-2010, khovratovich2010rotational]
 ---
+
+- **严格边界**：在 8-bit 模加 2^16 全部输入对上穷举验证 r=1,2,3 时的精确旋转概率定理 (1+2^{r-n}+2^{-r}+2^{-n})/4（误差 <1e-12）；非完整轮 ARX 密钥恢复。
 
 # 论文复现指南：ARX 密码的旋转密码分析（FSE 2010）
 
@@ -18,7 +20,7 @@ tags: [paper-reproduction, rotational, ARX, modular-addition, FSE-2010]
 
 ## 3. 平台复现思路与实测结果
 - **复现思路**：在 16-bit 模加（旋转量 $r=3$）上对 16,384 对随机输入实测旋转保持率，并与理论闭式解做误差 $<0.015$ 的一致性核验。
-- **实测验证结果**（`symagent paper-repro --paper khovratovich2010rotational`）：
+- **实测验证结果**（`symagent repro-paper khovratovich2010rotational`）：
   - `word_bits`: `16`
   - `rotation`: `3`
   - `predicted_prob`: `0.281284`
@@ -32,6 +34,17 @@ tags: [paper-reproduction, rotational, ARX, modular-addition, FSE-2010]
 
 ## 5. 复现命令与关联文件
 ```powershell
-symagent paper-repro --paper khovratovich2010rotational
+symagent repro-paper khovratovich2010rotational
 ```
 - 关联文件：`src/symagent/analysis/paper_reproductions_batch2.py`、`src/symagent/analysis/arx.py`
+
+<!-- LIVE_VERIFIED_RECEIPT -->
+## 平台实时复现核验记录（已独立复核 `verified=True`）
+- **复现入口**：`src/symagent/analysis/paper_repro_batch7.py::_repro_247_khovratovich2010_rotational`｜命令：`symagent repro-paper khovratovich2010rotational`
+- **严格边界**：在 8-bit 模加 2^16 全部输入对上穷举验证 r=1,2,3 时的精确旋转概率定理 (1+2^{r-n}+2^{-r}+2^{-n})/4（误差 <1e-12）；非完整轮 ARX 密钥恢复。
+- **实测耗时**：`0.099s`
+- **实测指标**：
+  - `n_bits`: `8`
+  - `rotational_checks`: `[{"r": 1, "exact": 0.37793, "theorem": 0.37793}, {"r": 2, "exact": 0.317383, "theorem": 0.317383}, {"r": 3, "exact": 0.290039, "theorem":...`
+  - `all_exact`: `True`
+  - `verified`: `True`

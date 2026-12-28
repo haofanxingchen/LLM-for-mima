@@ -56,3 +56,15 @@ pytest tests/test_bct_boomerang.py
 - 实现：`src/symagent/analysis/bct_boomerang.py`
 - 测试：`tests/test_bct_boomerang.py`
 - 文献条目：`kb/literature/index.yaml`（`cid2018bct`）、`kb/literature/enrichment.yaml`
+
+<!-- LIVE_VERIFIED_RECEIPT -->
+## 平台实时复现核验记录（已独立复核 `verified=True`）
+- **复现入口**：`src/symagent/analysis/paper_repro_batch8.py::_repro_306_cid2018_bct`｜命令：`symagent repro-paper cid2018bct`
+- **严格边界**：精确计算 AES（BU=6）、PRESENT（BU=16）、SKINNY（BU=16）的完整回旋镖连通表 BCT 并验证 BCT ≥ DDT²/2^n 理论下界。
+- **实测耗时**：`1.733s`
+- **实测指标**：
+  - `aes_boomerang_uniformity`: `6`
+  - `present_boomerang_uniformity`: `16`
+  - `skinny_boomerang_uniformity`: `16`
+  - `bct_ddt_lower_bound_exact`: `True`
+  - `verified`: `True`

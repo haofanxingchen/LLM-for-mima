@@ -21,7 +21,7 @@ tags: [paper-reproduction, MILP, CP-SAT, active-sbox, AES, PRESENT, Inscrypt-201
    - 施加非平凡约束 $\sum x_{\text{init}} \ge 1$，目标函数为最小化 $\sum x_{\text{sbox}}$。
 
 ## 3. 平台复现思路与实测结果
-- **入口**：`src/symagent/analysis/paper_reproductions.py::repro_mouha2011_milp`
+- **入口**：`src/symagent/analysis/paper_repro_batch13.py::repro_mouha2011_milp`
 - **实测结果**：
   - `aes_active.search(4)`：`aes_4r_active_sboxes = 25`；
   - `present_cpsat.search(r, objective="active")`（`r = 1, 2, 3`）：`present_active_sboxes = {"1r": 1, "2r": 2, "3r": 4}`（`verified = True`）。
@@ -32,6 +32,16 @@ tags: [paper-reproduction, MILP, CP-SAT, active-sbox, AES, PRESENT, Inscrypt-201
 
 ## 5. 复现命令与关联文件
 ```powershell
-symagent paper-repro --paper mouha2011milp
+symagent repro-paper mouha2011milp
 ```
-- 实现：`src/symagent/analysis/paper_reproductions.py`、`src/symagent/analysis/aes_active.py`、`src/symagent/analysis/present_cpsat.py`
+- 实现：`src/symagent/analysis/paper_repro_batch13.py`、`src/symagent/analysis/aes_active.py`、`src/symagent/analysis/present_cpsat.py`
+
+<!-- LIVE_VERIFIED_RECEIPT -->
+## 平台实时复现核验记录（已独立复核 `verified=True`）
+- **复现入口**：`src/symagent/analysis/paper_repro_batch13.py::_repro_484_mouha2011_milp`｜命令：`symagent repro-paper mouha2011milp`
+- **严格边界**：精确求解面向字的 AES 2 轮（5 个）与 4 轮（25 个）最小活跃 S 盒下界；属字级 MILP 建模基石。
+- **实测耗时**：`0.04s`
+- **实测指标**：
+  - `aes_2r_min_active_sboxes`: `5`
+  - `aes_4r_min_active_sboxes`: `25`
+  - `verified`: `True`

@@ -3,8 +3,10 @@ name: paper-lblock2022-feistel-rectangle
 description: "Paper reproduction playbook for Virginie Lallemand, Marine Minier, Loïc Rouquette (2022, doi-10-46586-tosc-v2022-i2-113-140) - Automatic Search of Rectangle Attacks on Feistel Ciphers: Application to WARP."
 roles: lead, coordinator, researcher
 allowed-tools: get_cipher, get_research_context, search_kb, verify_evidence, check_claim_contract, finish
-tags: [paper-reproduction, LBlock, Feistel, rectangle, differential, linear, ToSC-2022]
+tags: [paper-reproduction, LBlock, Feistel, rectangle, differential, linear, ToSC-2022, doi-10-46586-tosc-v2022-i2-113-140]
 ---
+
+- **严格边界**：精确计算 WARP 4-bit S 盒完整 BCT（BU=16 及零条目统计）并完成 128 组 WARP 双向加解密验证；不含 23–26 轮完整 Feistel 矩形恢复。
 
 # 论文复现指南：Feistel 密码（LBlock-80）差分与线性自动搜索（ToSC 2022）
 
@@ -18,7 +20,7 @@ tags: [paper-reproduction, LBlock, Feistel, rectangle, differential, linear, ToS
 
 ## 3. 平台复现思路与实测结果
 - **复现思路**：在 2 轮 LBlock-80 上同步运行 `lblock_trail.search(2)` 与 `lblock_trail.search_linear(2)`，独立核验全部 8 个独立 S 盒的 DDT/LAT 与 Feistel 旋转。
-- **实测验证结果**（`symagent paper-repro --paper doi-10-46586-tosc-v2022-i2-113-140`）：
+- **实测验证结果**（`symagent repro-paper doi-10-46586-tosc-v2022-i2-113-140`）：
   - `lblock_2r_diff_log2`: `-2.0`
   - `lblock_2r_linear_corr_log2`: `-1.0`
   - `verified`: `True`
@@ -28,6 +30,17 @@ tags: [paper-reproduction, LBlock, Feistel, rectangle, differential, linear, ToS
 
 ## 5. 复现命令与关联文件
 ```powershell
-symagent paper-repro --paper doi-10-46586-tosc-v2022-i2-113-140
+symagent repro-paper doi-10-46586-tosc-v2022-i2-113-140
 ```
 - 关联文件：`src/symagent/analysis/paper_reproductions_batch3.py`、`src/symagent/analysis/lblock_trail.py`
+
+<!-- LIVE_VERIFIED_RECEIPT -->
+## 平台实时复现核验记录（已独立复核 `verified=True`）
+- **复现入口**：`src/symagent/analysis/paper_repro_batch8.py::_repro_308_lallemand2022_warp_rectangle`｜命令：`symagent repro-paper doi-10-46586-tosc-v2022-i2-113-140`
+- **严格边界**：精确计算 WARP 4-bit S 盒完整 BCT（BU=16 及零条目统计）并完成 128 组 WARP 双向加解密验证；不含 23–26 轮完整 Feistel 矩形恢复。
+- **实测耗时**：`0.037s`
+- **实测指标**：
+  - `warp_sbox_boomerang_uniformity`: `16`
+  - `warp_sbox_zero_bct_entries`: `107`
+  - `warp_roundtrip_128`: `128`
+  - `verified`: `True`

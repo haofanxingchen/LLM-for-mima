@@ -87,6 +87,7 @@ def test_40_paper_registry_skills_and_receipts(tmp_path):
     assert audit["duplicates"]["papers"]["title_groups_count"] == 0
 
     all_skills = {s["name"]: s for s in skills.list_skills()}
+    lead_skill_names = {s["name"] for s in skills.for_role("lead")}
     for it in items:
         row = conn.execute("SELECT slug, title FROM papers WHERE slug=?", (it["paper_slug"],)).fetchone()
         assert row is not None, f"paper slug missing from KB: {it['paper_slug']}"
@@ -97,7 +98,7 @@ def test_40_paper_registry_skills_and_receipts(tmp_path):
         assert it["paper_slug"] in skill["content"]
         assert "严格边界" in skill["content"]
         # Ensure paper skills do NOT bloat role prompts
-        assert all(s["name"] != it["skill_name"] for s in skills.for_role("lead"))
+        assert it["skill_name"] not in lead_skill_names
 
     # FTS5 search finds newly generated paper skills
     found = kb.search(conn, "Even-Mansour Simon", kind="skill", limit=5)

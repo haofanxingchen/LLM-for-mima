@@ -18,7 +18,7 @@ tags: [paper-reproduction, differential-linear, PRESENT, CRYPTO-1994, langford19
 2. **总相关性估计**：若 $E_0$ 保持输入差分到中间掩码的奇偶不变概率为 $p$，则整体密文对满足 $\langle \Gamma_{\mathrm{out}}, C \oplus C' \rangle = 0$ 的相关性约为 $p \cdot q^2$（经典 Langford–Hellman 公式），数据复杂度约为 $O(p^{-2} q^{-4})$。
 
 ## 3. 平台复现思路与实测结果
-- **入口**：`src/symagent/analysis/paper_reproductions.py::repro_langford1994_dl`
+- **入口**：`src/symagent/analysis/paper_repro_batch8.py::repro_langford1994_dl`
 - **实测结果**：
   - 选取 PRESENT S 盒上最大相关性差分-线性对：`input_diff = 0000000000000001`、`output_mask = 0000000000000001`，理论绝对相关性 `1.0`；
   - 跨 16 把随机密钥、共 `8192` 对选择明文实测 `observed_abs_corr = 1.0`（`verified = True`）。
@@ -29,6 +29,18 @@ tags: [paper-reproduction, differential-linear, PRESENT, CRYPTO-1994, langford19
 
 ## 5. 复现命令与关联文件
 ```powershell
-symagent paper-repro --paper langford1994differential-linear
+symagent repro-paper langford1994differential-linear
 ```
-- 实现：`src/symagent/analysis/paper_reproductions.py`、`src/symagent/analysis/differential_linear.py`
+- 实现：`src/symagent/analysis/paper_repro_batch8.py`、`src/symagent/analysis/differential_linear.py`
+
+<!-- LIVE_VERIFIED_RECEIPT -->
+## 平台实时复现核验记录（已独立复核 `verified=True`）
+- **复现入口**：`src/symagent/analysis/paper_repro_batch8.py::_repro_294_langford1994_dl`｜命令：`symagent repro-paper langford1994differential-linear`
+- **严格边界**：利用联合 DLCT 模型搜索 3 轮 PRESENT 差分-线性区分器并在 1024 组 fresh-key 上实测验证显著相关性（z>4）；非 8 轮 DES 完整攻击。
+- **实测耗时**：`1.501s`
+- **实测指标**：
+  - `present_3r_dl_in_diff`: `0x6000000000000000`
+  - `present_3r_dl_out_mask`: `0x400000`
+  - `empirical_dl_corr`: `0.4297`
+  - `z_score`: `13.75`
+  - `verified`: `True`

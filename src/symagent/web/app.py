@@ -857,6 +857,15 @@ def create_app(db_path: Path | None = None) -> Flask:
         )
         return jsonify(pack)
 
+    @app.route("/graph")
+    def graph_page():
+        pkg = graph_lib.build_paper_knowledge_graph(get_db())
+        return render_template("graph.html", stats=pkg["stats"], analytics=pkg["analytics"])
+
+    @app.route("/api/graph/papers")
+    def api_graph_papers():
+        return jsonify(graph_lib.build_paper_knowledge_graph(get_db()))
+
     @app.route("/api/graph")
     def api_graph():
         conn = get_db()

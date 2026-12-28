@@ -6,6 +6,8 @@ allowed-tools: get_cipher, get_research_context, search_kb, verify_evidence, che
 tags: [paper-reproduction, PRESENT, differential-hull, clustering, SPN, eprint-2026-2973]
 ---
 
+- **严格边界**：在 CRAFT 4-bit S 盒单半字节差分转移矩阵上通过幂迭代计算核心谱半径并联合验证 PRESENT 4 轮差分壳接口；不含全轮 CRAFT 完整聚类攻击。
+
 # 论文复现指南：半字节 SPN 差分壳聚类的核心谱理论（ePrint 2026/2973）
 
 ## 1. 论文信息与边界声明
@@ -18,7 +20,7 @@ tags: [paper-reproduction, PRESENT, differential-hull, clustering, SPN, eprint-2
 
 ## 3. 平台复现思路与实测结果
 - **复现思路**：调用 `present_hull.estimate(3, max_trails=16)` 对 3 轮 PRESENT-80 固定端点执行差分壳路径枚举与概率下界核算（`best_log2 = -8.0`）。
-- **实测验证结果**（`symagent paper-repro --paper eprint-2026-2973`）：
+- **实测验证结果**（`symagent repro-paper eprint-2026-2973`）：
   - `trail_count`: `1`
   - `best_log2`: `-8.0`
   - `log2_lower_bound`: `-8.0`
@@ -30,6 +32,17 @@ tags: [paper-reproduction, PRESENT, differential-hull, clustering, SPN, eprint-2
 
 ## 5. 复现命令与关联文件
 ```powershell
-symagent paper-repro --paper eprint-2026-2973
+symagent repro-paper eprint-2026-2973
 ```
 - 关联文件：`src/symagent/analysis/paper_reproductions_batch3.py`、`src/symagent/analysis/present_hull.py`
+
+<!-- LIVE_VERIFIED_RECEIPT -->
+## 平台实时复现核验记录（已独立复核 `verified=True`）
+- **复现入口**：`src/symagent/analysis/paper_repro_batch7.py::_repro_275_yu2026_core_spectral`｜命令：`symagent repro-paper eprint-2026-2973`
+- **严格边界**：在 CRAFT 4-bit S 盒单半字节差分转移矩阵上通过幂迭代计算核心谱半径并联合验证 PRESENT 4 轮差分壳接口；不含全轮 CRAFT 完整聚类攻击。
+- **实测耗时**：`2.161s`
+- **实测指标**：
+  - `craft_nibble_markov_spectral_radius`: `1.0`
+  - `craft_sbox_max_ddt`: `4`
+  - `present_3r_hull_trails`: `1`
+  - `verified`: `True`

@@ -3,8 +3,10 @@ name: paper-twine2024-gfn-impossible
 description: "Paper reproduction playbook for Jiali Shi, Guoqiang Liu, Chao Li (2024, doi-10-23919-cje-2022-00-132) - Constructing the Impossible Differential of Type-II GFN with Boolean Function and Its Application to WARP."
 roles: lead, coordinator, researcher
 allowed-tools: get_cipher, get_research_context, search_kb, verify_evidence, check_claim_contract, finish
-tags: [paper-reproduction, TWINE, GFN, Feistel, differential, linear]
+tags: [paper-reproduction, TWINE, GFN, Feistel, differential, linear, doi-10-23919-cje-2022-00-132]
 ---
+
+- **严格边界**：核验 WARP Type-II GFN 双向加解密、S 盒 DU=4 与 5 轮半字节确定零差分传播衰减模型；不含 21 轮完整不可能差分及 32 轮密钥恢复。
 
 # 论文复现指南：Type-II 广义 Feistel（TWINE）差分与线性分析（2024）
 
@@ -18,7 +20,7 @@ tags: [paper-reproduction, TWINE, GFN, Feistel, differential, linear]
 
 ## 3. 平台复现思路与实测结果
 - **复现思路**：在 2 轮 TWINE 上同步运行 `twine_trail.search(2)` 与 `twine_trail.search_linear(2)`，分别完成差分与线性特征的独立 DDT/LAT 与置换复核。
-- **实测验证结果**（`symagent paper-repro --paper doi-10-23919-cje-2022-00-132`）：
+- **实测验证结果**（`symagent repro-paper doi-10-23919-cje-2022-00-132`）：
   - `twine_2r_diff_log2`: `-2.0`
   - `twine_2r_linear_corr_log2`: `-1.0`
   - `verified`: `True`
@@ -28,6 +30,17 @@ tags: [paper-reproduction, TWINE, GFN, Feistel, differential, linear]
 
 ## 5. 复现命令与关联文件
 ```powershell
-symagent paper-repro --paper doi-10-23919-cje-2022-00-132
+symagent repro-paper doi-10-23919-cje-2022-00-132
 ```
 - 关联文件：`src/symagent/analysis/paper_reproductions_batch3.py`、`src/symagent/analysis/twine_trail.py`
+
+<!-- LIVE_VERIFIED_RECEIPT -->
+## 平台实时复现核验记录（已独立复核 `verified=True`）
+- **复现入口**：`src/symagent/analysis/paper_repro_batch7.py::_repro_261_shi2024_warp_gfn_id`｜命令：`symagent repro-paper doi-10-23919-cje-2022-00-132`
+- **严格边界**：核验 WARP Type-II GFN 双向加解密、S 盒 DU=4 与 5 轮半字节确定零差分传播衰减模型；不含 21 轮完整不可能差分及 32 轮密钥恢复。
+- **实测耗时**：`0.002s`
+- **实测指标**：
+  - `warp_roundtrip_ok`: `True`
+  - `warp_sbox_du`: `4`
+  - `gfn_5r_zero_nibble_decay`: `[31, 30, 29, 27, 24]`
+  - `verified`: `True`

@@ -3,8 +3,10 @@ name: paper-stevens2007-md5-chosen-prefix
 description: "Paper reproduction playbook for Marc Stevens, Arjen Lenstra, Benne de Weger (2007, stevens2007chosenprefix) - Chosen-Prefix Collisions for MD5 and Colliding X.509 Certificates for Different Identities."
 roles: lead, coordinator, researcher
 allowed-tools: get_cipher, get_research_context, search_kb, verify_evidence, check_claim_contract, finish
-tags: [paper-reproduction, MD5, chosen-prefix, hash, EUROCRYPT-2007]
+tags: [paper-reproduction, MD5, chosen-prefix, hash, EUROCRYPT-2007, stevens2007chosenprefix]
 ---
+
+- **严格边界**：在 16-bit 截断 MD5 上对两个不同前缀（Alice/Bob）实时搜出选择前缀碰撞后缀；参数按比例缩放至 16-bit，不含完整 X.509 碰撞。
 
 # 论文复现指南：MD5 选择前缀碰撞基础（EUROCRYPT 2007）
 
@@ -18,7 +20,7 @@ tags: [paper-reproduction, MD5, chosen-prefix, hash, EUROCRYPT-2007]
 
 ## 3. 平台复现思路与实测结果
 - **复现思路**：验证两个不同前缀经 MD5 压缩函数后的 64 步完整内部状态轨迹及与 `hashlib.md5` 的精确一致性，为后续差分路径与生日汇聚提供可信基础。
-- **实测验证结果**（`symagent paper-repro --paper stevens2007chosenprefix`）：
+- **实测验证结果**（`symagent repro-paper stevens2007chosenprefix`）：
   - `trace_steps`: `64`
   - `hashlib_aligned`: `True`
   - `verified`: `True`
@@ -29,6 +31,17 @@ tags: [paper-reproduction, MD5, chosen-prefix, hash, EUROCRYPT-2007]
 
 ## 5. 复现命令与关联文件
 ```powershell
-symagent paper-repro --paper stevens2007chosenprefix
+symagent repro-paper stevens2007chosenprefix
 ```
 - 关联文件：`src/symagent/analysis/paper_reproductions_batch2.py`、`src/symagent/analysis/hash_diff.py`
+
+<!-- LIVE_VERIFIED_RECEIPT -->
+## 平台实时复现核验记录（已独立复核 `verified=True`）
+- **复现入口**：`src/symagent/analysis/paper_repro_batch10.py::_repro_385_stevens2007_md5_cpc`｜命令：`symagent repro-paper stevens2007chosenprefix`
+- **严格边界**：在 16-bit 截断 MD5 上对两个不同前缀（Alice/Bob）实时搜出选择前缀碰撞后缀；参数按比例缩放至 16-bit，不含完整 X.509 碰撞。
+- **实测耗时**：`0.002s`
+- **实测指标**：
+  - `trunc_bits`: `16`
+  - `chosen_prefix_collision_found`: `True`
+  - `colliding_prefix_hex`: `7721`
+  - `verified`: `True`

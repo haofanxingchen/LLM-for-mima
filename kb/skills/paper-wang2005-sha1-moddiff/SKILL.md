@@ -18,7 +18,7 @@ tags: [paper-reproduction, SHA-1, hash, message-modification, modular-differenti
 2. **消息修改技术（Message Modification）**：前 16 步直接使用原始消息字 $W_0 \dots W_{15}$，攻击者可以按步顺序反解 $W_t$ 直接把状态变量 $a_{t+1}$ 改写成满足所有比特条件的值（将前 16 步原本需要概率猜测的条件变成**概率 1 确定满足**），大幅压低后续 64 步的碰撞复杂度。
 
 ## 3. 平台复现思路与实测结果
-- **入口**：`src/symagent/analysis/paper_reproductions.py::repro_wang2005_sha1`
+- **入口**：`src/symagent/analysis/paper_repro_batch10.py::repro_wang2005_sha1`
 - **实测结果**：
   - 调用 `hash_diff.modify_sha1_word(block, step=5, target_a=0x12345678)` 反解出 `word_value = 0xe8d7f5a3`；
   - 用修改后的 64 字节消息块重新运行独立 SHA-1 压缩轨迹，验证步骤 5 输出寄存器 `actual_a == "12345678"`（`direct_message_word = True, verified = True`）。
@@ -29,6 +29,17 @@ tags: [paper-reproduction, SHA-1, hash, message-modification, modular-differenti
 
 ## 5. 复现命令与关联文件
 ```powershell
-symagent paper-repro --paper wang2005sha1
+symagent repro-paper wang2005sha1
 ```
-- 实现：`src/symagent/analysis/paper_reproductions.py`、`src/symagent/analysis/hash_diff.py`
+- 实现：`src/symagent/analysis/paper_repro_batch10.py`、`src/symagent/analysis/hash_diff.py`
+
+<!-- LIVE_VERIFIED_RECEIPT -->
+## 平台实时复现核验记录（已独立复核 `verified=True`）
+- **复现入口**：`src/symagent/analysis/paper_repro_batch10.py::_repro_384_wang2005_sha1_moddiff`｜命令：`symagent repro-paper wang2005sha1`
+- **严格边界**：核验 SHA-1 官方向量并实时完成第 0 步精确消息修改命中目标 A1；不含完整 80 步扰动向量多步中和碰撞搜索。
+- **实测耗时**：`0.0s`
+- **实测指标**：
+  - `sha1_kat_ok`: `True`
+  - `sha1_step0_msg_mod_w0`: `0x2b4a220b`
+  - `sha1_step0_hit`: `True`
+  - `verified`: `True`

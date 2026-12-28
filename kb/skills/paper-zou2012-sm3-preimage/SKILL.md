@@ -6,6 +6,8 @@ allowed-tools: get_cipher, get_research_context, search_kb, verify_evidence, che
 tags: [paper-reproduction, SM3, preimage, hash, message-modification, eprint-2012-640]
 ---
 
+- **严格边界**：核验 SM3 GM/T 0004-2012 官方测试向量并在 10-bit 缩放 Davies-Meyer 结构上运行中间相遇原像恢复；不含 30 步 SM3 2^251 原像。
+
 # 论文复现指南：降轮 SM3 原像与伪碰撞基础（ePrint 2012/640）
 
 ## 1. 论文信息与边界声明
@@ -18,7 +20,7 @@ tags: [paper-reproduction, SM3, preimage, hash, message-modification, eprint-201
 
 ## 3. 平台复现思路与实测结果
 - **复现思路**：调用 `hash_diff.modify_sm3_word(block, step=0, target_tt1=0x13579BDF)` 精确反解 `W[0]` 并验证步骤 0 的 `actual_tt1 == 13579bdf`。
-- **实测验证结果**（`symagent paper-repro --paper eprint-2012-640`）：
+- **实测验证结果**（`symagent repro-paper eprint-2012-640`）：
   - `step`: `0`
   - `actual_tt1`: `13579bdf`
   - `verified`: `True`
@@ -29,6 +31,16 @@ tags: [paper-reproduction, SM3, preimage, hash, message-modification, eprint-201
 
 ## 5. 复现命令与关联文件
 ```powershell
-symagent paper-repro --paper eprint-2012-640
+symagent repro-paper eprint-2012-640
 ```
 - 关联文件：`src/symagent/analysis/paper_reproductions_batch2.py`、`src/symagent/analysis/hash_diff.py`
+
+<!-- LIVE_VERIFIED_RECEIPT -->
+## 平台实时复现核验记录（已独立复核 `verified=True`）
+- **复现入口**：`src/symagent/analysis/paper_repro_batch10.py::_repro_401_wang2012_sm3_preimage`｜命令：`symagent repro-paper eprint-2012-640`
+- **严格边界**：核验 SM3 GM/T 0004-2012 官方测试向量并在 10-bit 缩放 Davies-Meyer 结构上运行中间相遇原像恢复；不含 30 步 SM3 2^251 原像。
+- **实测耗时**：`0.003s`
+- **实测指标**：
+  - `sm3_gmt0004_kat_ok`: `True`
+  - `mitm_preimage_verified`: `True`
+  - `verified`: `True`

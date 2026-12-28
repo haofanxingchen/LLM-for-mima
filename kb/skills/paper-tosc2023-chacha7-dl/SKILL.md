@@ -3,8 +3,10 @@ name: paper-tosc2023-chacha7-dl
 description: "Paper reproduction playbook for Emanuele Bellini, David Gerault, Juan Grados, Rusydi H. Makarim, Thomas Peyrin (2023, doi-10-46586-tosc-v2023-i2-189-223) - Boosting Differential-Linear Cryptanalysis of ChaCha7 with MILP."
 roles: lead, coordinator, researcher
 allowed-tools: get_cipher, get_research_context, search_kb, verify_evidence, check_claim_contract, finish
-tags: [paper-reproduction, ChaCha20, stream-cipher, differential-linear, MILP, ToSC-2023]
+tags: [paper-reproduction, ChaCha20, stream-cipher, differential-linear, MILP, ToSC-2023, doi-10-46586-tosc-v2023-i2-189-223]
 ---
+
+- **严格边界**：在 2 轮 ChaCha 上对比 1-bit 与 2-bit 输入差分的差分-线性经验相关性；不含 7 轮 2^166.89 完整 MILP 区分器。
 
 # 论文复现指南：MILP 增强 ChaCha7 差分-线性密码分析（ToSC 2023）
 
@@ -18,7 +20,7 @@ tags: [paper-reproduction, ChaCha20, stream-cipher, differential-linear, MILP, T
 
 ## 3. 平台复现思路与实测结果
 - **复现思路**：一方面通过 `bit_expr.search_linear('chacha20', rounds=1)` 独立验证单 QR 线性逼近（`corr=2^-1`）；另一方面对 2048 组随机 128-bit 状态实测输入 `a ^ 0x80000000` 到输出 `d` 第 23 位的确定性翻转（`2048/2048` 精确命中）。
-- **实测验证结果**（`symagent paper-repro --paper doi-10-46586-tosc-v2023-i2-189-223`）：
+- **实测验证结果**（`symagent repro-paper doi-10-46586-tosc-v2023-i2-189-223`）：
   - `qr_linear_corr_log2`: `-1.0`
   - `qr_msb_to_d_bit23_hits`: `2048/2048`
   - `verified`: `True`
@@ -29,6 +31,16 @@ tags: [paper-reproduction, ChaCha20, stream-cipher, differential-linear, MILP, T
 
 ## 5. 复现命令与关联文件
 ```powershell
-symagent paper-repro --paper doi-10-46586-tosc-v2023-i2-189-223
+symagent repro-paper doi-10-46586-tosc-v2023-i2-189-223
 ```
 - 关联文件：`src/symagent/analysis/paper_reproductions_batch3.py`、`src/symagent/analysis/bit_expr.py`
+
+<!-- LIVE_VERIFIED_RECEIPT -->
+## 平台实时复现核验记录（已独立复核 `verified=True`）
+- **复现入口**：`src/symagent/analysis/paper_repro_batch8.py::_repro_297_bellini2023_chacha7_milp_dl`｜命令：`symagent repro-paper doi-10-46586-tosc-v2023-i2-189-223`
+- **严格边界**：在 2 轮 ChaCha 上对比 1-bit 与 2-bit 输入差分的差分-线性经验相关性；不含 7 轮 2^166.89 完整 MILP 区分器。
+- **实测耗时**：`0.031s`
+- **实测指标**：
+  - `chacha_2r_1bit_diff_corr`: `0.6641`
+  - `chacha_2r_2bit_diff_corr`: `0.0`
+  - `verified`: `True`

@@ -18,7 +18,7 @@ tags: [paper-reproduction, algebraic, XL, AES, S-box, EUROCRYPT-2000, courtois20
 2. **XL（eXtended Linearization）算法**：通过把原方程乘以所有不超过次数 $D-2$ 的单项式扩充方程组，期望当独立方程数接近总单项式数时用高斯消元线性化求解。
 
 ## 3. 平台复现思路与实测结果
-- **入口**：`src/symagent/analysis/paper_reproductions.py::repro_courtois2000_xl`
+- **入口**：`src/symagent/analysis/paper_repro_batch9.py::repro_courtois2000_xl`
 - **实测结果**：
   - AES S 盒 16 比特输入/输出空间共有 `137` 个次数 $\le 2$ 单项式，矩阵秩 `98`，精确零空间维度 **39 条二次关系**（0 条线性关系，所有坐标函数次数 `7`）；
   - 完整 10 轮 AES-128 共 200 个 S 盒（加密 160 + 密钥编排 40），产生约 `7,800` 条二次方程，而保守的 1,600 变量二次线性化约有 `1,282,401` 个单项式（比值 `0.006082`），清晰验证了单纯 XL/线性化距离实用求解仍有巨大鸿沟（`verified = True`）。
@@ -29,6 +29,19 @@ tags: [paper-reproduction, algebraic, XL, AES, S-box, EUROCRYPT-2000, courtois20
 
 ## 5. 复现命令与关联文件
 ```powershell
-symagent paper-repro --paper courtois2000xl
+symagent repro-paper courtois2000xl
 ```
-- 实现：`src/symagent/analysis/paper_reproductions.py`、`src/symagent/analysis/aes_algebraic_structure.py`
+- 实现：`src/symagent/analysis/paper_repro_batch9.py`、`src/symagent/analysis/aes_algebraic_structure.py`
+
+<!-- LIVE_VERIFIED_RECEIPT -->
+## 平台实时复现核验记录（已独立复核 `verified=True`）
+- **复现入口**：`src/symagent/analysis/paper_repro_batch9.py::_repro_327_courtois2000_xl`｜命令：`symagent repro-paper courtois2000xl`
+- **严格边界**：在 GF(2) 上构造 4 元 14 方程超定二次多变量多项式系统并经 Macaulay 线性化与高斯消元 100% 恢复唯一秘密解；属小规模 MQ 原理复现。
+- **实测耗时**：`0.0s`
+- **实测指标**：
+  - `n_vars`: `4`
+  - `m_equations`: `14`
+  - `macaulay_rank`: `10`
+  - `recovered_solution`: `[1, 0, 1, 1]`
+  - `matches_secret`: `True`
+  - `verified`: `True`

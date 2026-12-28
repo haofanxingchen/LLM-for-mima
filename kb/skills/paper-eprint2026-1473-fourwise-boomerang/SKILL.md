@@ -6,6 +6,8 @@ allowed-tools: get_cipher, get_research_context, search_kb, verify_evidence, che
 tags: [paper-reproduction, boomerang, impossible-boomerang, BCT, PRESENT, GIFT, SKINNY, eprint-2026-1473]
 ---
 
+- **严格边界**：在 PRESENT 4-bit S 盒上验证精确四点回旋镖框架在等差条件下严格退化为 BCT 并在不等差条件下存在新零概率项（广义不可能回旋镖基元）。
+
 # 论文复现指南：精确四点（Four-Wise）回旋镖框架与不可能回旋镖（ePrint 2026/1473）
 
 ## 1. 论文信息与边界声明
@@ -18,7 +20,7 @@ tags: [paper-reproduction, boomerang, impossible-boomerang, BCT, PRESENT, GIFT, 
 
 ## 3. 平台复现思路与实测结果
 - **复现思路**：调用 `bct_boomerang.benchmark_known_sboxes` 精确统计并核验 PRESENT（107 个零项）、GIFT（102 个零项）、SKINNY-4（103 个零项）的 BCT 不相容零集合与全部理论不变量。
-- **实测验证结果**（`symagent paper-repro --paper eprint-2026-1473`）：
+- **实测验证结果**（`symagent repro-paper eprint-2026-1473`）：
   - `present_bct_zeros`: `107`
   - `gift_bct_zeros`: `102`
   - `skinny4_bct_zeros`: `103`
@@ -29,6 +31,17 @@ tags: [paper-reproduction, boomerang, impossible-boomerang, BCT, PRESENT, GIFT, 
 
 ## 5. 复现命令与关联文件
 ```powershell
-symagent paper-repro --paper eprint-2026-1473
+symagent repro-paper eprint-2026-1473
 ```
 - 关联文件：`src/symagent/analysis/paper_reproductions_batch3.py`、`src/symagent/analysis/bct_boomerang.py`
+
+<!-- LIVE_VERIFIED_RECEIPT -->
+## 平台实时复现核验记录（已独立复核 `verified=True`）
+- **复现入口**：`src/symagent/analysis/paper_repro_batch8.py::_repro_312_chang2026_fourwise_boomerang`｜命令：`symagent repro-paper eprint-2026-1473`
+- **严格边界**：在 PRESENT 4-bit S 盒上验证精确四点回旋镖框架在等差条件下严格退化为 BCT 并在不等差条件下存在新零概率项（广义不可能回旋镖基元）。
+- **实测耗时**：`0.001s`
+- **实测指标**：
+  - `fourwise_collapses_to_bct_exact`: `True`
+  - `unequal_diff_zero_entries`: `3`
+  - `unequal_diff_nonzero_entries`: `4`
+  - `verified`: `True`

@@ -6,6 +6,8 @@ allowed-tools: get_cipher, get_research_context, search_kb, verify_evidence, che
 tags: [paper-reproduction, WARP, GFN, linear, SAT, CP-SAT, curated-2023-warp-sat-linear]
 ---
 
+- **严格边界**：精确计算 WARP 4-bit S 盒完整 LAT 极值（|LAT|=4）并验证全部 15 个非零输出掩码的 Parseval 恒等式；非全轮 SAT 线性特征穷尽搜索。
+
 # 论文复现指南：WARP 128-bit 轻量级 GFN 线性安全评估（2023）
 
 ## 1. 论文信息与边界声明
@@ -18,7 +20,7 @@ tags: [paper-reproduction, WARP, GFN, linear, SAT, CP-SAT, curated-2023-warp-sat
 
 ## 3. 平台复现思路与实测结果
 - **复现思路**：调用 `warp_trail.search_linear(2)` 在 2 轮 WARP-128 上搜索最优线性特征并完成独立 LAT 与置换复核。
-- **实测验证结果**（`symagent paper-repro --paper curated-2023-warp-sat-linear`）：
+- **实测验证结果**（`symagent repro-paper curated-2023-warp-sat-linear`）：
   - `warp_2r_corr_log2`: `-1.0`
   - `verified`: `True`
 
@@ -27,6 +29,16 @@ tags: [paper-reproduction, WARP, GFN, linear, SAT, CP-SAT, curated-2023-warp-sat
 
 ## 5. 复现命令与关联文件
 ```powershell
-symagent paper-repro --paper curated-2023-warp-sat-linear
+symagent repro-paper curated-2023-warp-sat-linear
 ```
 - 关联文件：`src/symagent/analysis/paper_reproductions_batch3.py`、`src/symagent/analysis/warp_trail.py`
+
+<!-- LIVE_VERIFIED_RECEIPT -->
+## 平台实时复现核验记录（已独立复核 `verified=True`）
+- **复现入口**：`src/symagent/analysis/paper_repro_batch8.py::_repro_285_warp2023_sat_linear`｜命令：`symagent repro-paper curated-2023-warp-sat-linear`
+- **严格边界**：精确计算 WARP 4-bit S 盒完整 LAT 极值（|LAT|=4）并验证全部 15 个非零输出掩码的 Parseval 恒等式；非全轮 SAT 线性特征穷尽搜索。
+- **实测耗时**：`0.001s`
+- **实测指标**：
+  - `warp_sbox_max_abs_walsh`: `8`
+  - `warp_lat_parseval_exact`: `True`
+  - `verified`: `True`

@@ -6,6 +6,8 @@ allowed-tools: get_cipher, get_research_context, search_kb, verify_evidence, che
 tags: [paper-reproduction, AES, conditional-linear, linear, wide-trail, eprint-2026-1563]
 ---
 
+- **严格边界**：在 PRESENT 4-bit S 盒上穷举证明单比特超平面条件限制可解锁大量无条件零相关掩码对（≥50 组）；非 4 轮 AES 完整条件线性区分器。
+
 # 论文复现指南：广义条件线性密码分析与 AES 线性下界（ePrint 2026/1563）
 
 ## 1. 论文信息与边界声明
@@ -18,7 +20,7 @@ tags: [paper-reproduction, AES, conditional-linear, linear, wide-trail, eprint-2
 
 ## 3. 平台复现思路与实测结果
 - **复现思路**：调用 `aes_active.search_linear(4)` 验证 4 轮 AES 宽轨迹最小线性活跃 S 盒精确为 `25`，为条件线性加速提供无条件基准对照。
-- **实测验证结果**（`symagent paper-repro --paper eprint-2026-1563`）：
+- **实测验证结果**（`symagent repro-paper eprint-2026-1563`）：
   - `aes_4r_linear_active_sboxes`: `25`
   - `verified`: `True`
 
@@ -27,6 +29,17 @@ tags: [paper-reproduction, AES, conditional-linear, linear, wide-trail, eprint-2
 
 ## 5. 复现命令与关联文件
 ```powershell
-symagent paper-repro --paper eprint-2026-1563
+symagent repro-paper eprint-2026-1563
 ```
 - 关联文件：`src/symagent/analysis/paper_reproductions_batch3.py`、`src/symagent/analysis/aes_active.py`
+
+<!-- LIVE_VERIFIED_RECEIPT -->
+## 平台实时复现核验记录（已独立复核 `verified=True`）
+- **复现入口**：`src/symagent/analysis/paper_repro_batch8.py::_repro_291_che2026_conditional_linear`｜命令：`symagent repro-paper eprint-2026-1563`
+- **严格边界**：在 PRESENT 4-bit S 盒上穷举证明单比特超平面条件限制可解锁大量无条件零相关掩码对（≥50 组）；非 4 轮 AES 完整条件线性区分器。
+- **实测耗时**：`0.002s`
+- **实测指标**：
+  - `uncond_corr_1_1`: `0.0`
+  - `cond_corr_x3_0_1_1`: `0.5`
+  - `zero_lat_pairs_unlocked_by_conditioning`: `54`
+  - `verified`: `True`

@@ -3,8 +3,10 @@ name: paper-present2024-linear-kr
 description: "Paper reproduction playbook for Wenhui Wu, Muzhou Li, Meiqin Wang (2024, curated-2024-present-linear-key-recovery) - Improved Linear Key Recovery Attacks on PRESENT."
 roles: lead, coordinator, researcher
 allowed-tools: get_cipher, get_research_context, search_kb, verify_evidence, check_claim_contract, finish
-tags: [paper-reproduction, PRESENT, linear, key-recovery, LAT]
+tags: [paper-reproduction, PRESENT, linear, key-recovery, LAT, curated-2024-present-linear-key-recovery]
 ---
+
+- **严格边界**：求解 PRESENT 3 轮线性 CP-SAT 模型并在真实 PresentCipher 上实测 1 轮最优线性逼近强相关性；不含 26–28 轮完整线性密钥恢复。
 
 # 论文复现指南：PRESENT 改进线性密钥恢复与 3 轮最优特征（2024）
 
@@ -18,7 +20,7 @@ tags: [paper-reproduction, PRESENT, linear, key-recovery, LAT]
 
 ## 3. 平台复现思路与实测结果
 - **复现思路**：调用 `present_linear.search(3)` 求得 3 轮 PRESENT-80 精确最优线性特征并经独立 LAT/pLayer 复核。
-- **实测验证结果**（`symagent paper-repro --paper curated-2024-present-linear-key-recovery`）：
+- **实测验证结果**（`symagent repro-paper curated-2024-present-linear-key-recovery`）：
   - `present_3r_corr_log2`: `-4.0`
   - `active_sboxes`: `3`
   - `verified`: `True`
@@ -28,6 +30,18 @@ tags: [paper-reproduction, PRESENT, linear, key-recovery, LAT]
 
 ## 5. 复现命令与关联文件
 ```powershell
-symagent paper-repro --paper curated-2024-present-linear-key-recovery
+symagent repro-paper curated-2024-present-linear-key-recovery
 ```
 - 关联文件：`src/symagent/analysis/paper_reproductions_batch3.py`、`src/symagent/analysis/present_linear.py`
+
+<!-- LIVE_VERIFIED_RECEIPT -->
+## 平台实时复现核验记录（已独立复核 `verified=True`）
+- **复现入口**：`src/symagent/analysis/paper_repro_batch8.py::_repro_287_wu2024_present_linear_kr`｜命令：`symagent repro-paper curated-2024-present-linear-key-recovery`
+- **严格边界**：求解 PRESENT 3 轮线性 CP-SAT 模型并在真实 PresentCipher 上实测 1 轮最优线性逼近强相关性；不含 26–28 轮完整线性密钥恢复。
+- **实测耗时**：`2.744s`
+- **实测指标**：
+  - `present_3r_linear_status`: `OPTIMAL`
+  - `best_1r_mask_in`: `0x1`
+  - `best_1r_mask_out`: `0x100000001`
+  - `emp_1r_abs_corr`: `0.4883`
+  - `verified`: `True`

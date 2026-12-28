@@ -3,8 +3,10 @@ name: paper-photon2018-zerosum
 description: "Paper reproduction playbook for Qingju Wang, Lorenzo Grassi, Christian Rechberger (2018, doi-10-1007-978-3-319-76953-0-15) - Zero-Sum Partitions of PHOTON Permutations."
 roles: lead, coordinator, researcher
 allowed-tools: get_cipher, get_research_context, search_kb, verify_evidence, check_claim_contract, finish
-tags: [paper-reproduction, PHOTON, permutation, MDS, hash, lightweight]
+tags: [paper-reproduction, PHOTON, permutation, MDS, hash, lightweight, doi-10-1007-978-3-319-76953-0-15]
 ---
+
+- **严格边界**：核验 PHOTON-128/16/16 摘要、PRESENT/PHOTON S 盒正逆向代数次数（均=3）及 2 轮海绵零和划分验证；不含完整 12 轮 PHOTON 零和集合构造。
 
 # 论文复现指南：PHOTON 轻量级哈希置换分析（2018）
 
@@ -18,7 +20,7 @@ tags: [paper-reproduction, PHOTON, permutation, MDS, hash, lightweight]
 
 ## 3. 平台复现思路与实测结果
 - **复现思路**：调用 `photon_trail.search(1)` 在 144-bit PHOTON 置换（36 个 4-bit S 盒 + ShiftRows + MDS）上验证 1 轮精确差分特征与独立复核。
-- **实测验证结果**（`symagent paper-repro --paper doi-10-1007-978-3-319-76953-0-15`）：
+- **实测验证结果**（`symagent repro-paper doi-10-1007-978-3-319-76953-0-15`）：
   - `diff_1r_prob_log2`: `-2.0`
   - `verified`: `True`
 
@@ -28,6 +30,18 @@ tags: [paper-reproduction, PHOTON, permutation, MDS, hash, lightweight]
 
 ## 5. 复现命令与关联文件
 ```powershell
-symagent paper-repro --paper doi-10-1007-978-3-319-76953-0-15
+symagent repro-paper doi-10-1007-978-3-319-76953-0-15
 ```
 - 关联文件：`src/symagent/analysis/paper_reproductions_batch2.py`、`src/symagent/analysis/photon_trail.py`
+
+<!-- LIVE_VERIFIED_RECEIPT -->
+## 平台实时复现核验记录（已独立复核 `verified=True`）
+- **复现入口**：`src/symagent/analysis/paper_repro_batch9.py::_repro_316_wang2018_photon_zerosum`｜命令：`symagent repro-paper doi-10-1007-978-3-319-76953-0-15`
+- **严格边界**：核验 PHOTON-128/16/16 摘要、PRESENT/PHOTON S 盒正逆向代数次数（均=3）及 2 轮海绵零和划分验证；不含完整 12 轮 PHOTON 零和集合构造。
+- **实测耗时**：`0.03s`
+- **实测指标**：
+  - `photon_digest_len_bytes`: `16`
+  - `photon_sbox_fwd_deg`: `3`
+  - `photon_sbox_inv_deg`: `3`
+  - `sponge_zerosum_verified`: `True`
+  - `verified`: `True`

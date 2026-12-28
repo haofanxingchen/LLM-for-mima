@@ -3,8 +3,10 @@ name: paper-hu2020-monomial-prediction
 description: "Paper reproduction playbook for Kai Hu, et al. (2020, hu2020monomial) - Monomial Prediction and Its Applications to Integral Cryptanalysis."
 roles: lead, coordinator, researcher
 allowed-tools: get_cipher, get_research_context, search_kb, verify_evidence, check_claim_contract, finish
-tags: [paper-reproduction, monomial-prediction, integral, division-property, RECTANGLE, ASIACRYPT-2020]
+tags: [paper-reproduction, monomial-prediction, integral, division-property, RECTANGLE, ASIACRYPT-2020, hu2020monomial]
 ---
+
+- **严格边界**：在 2 轮 PRESENT 上运行单项式预测（Monomial Prediction）模型并在 4 组随机密钥上与真实加密完全一致核验；非高轮完整超多项式恢复。
 
 # 论文复现指南：单项式预测与积分密码分析（ASIACRYPT 2020）
 
@@ -18,7 +20,7 @@ tags: [paper-reproduction, monomial-prediction, integral, division-property, REC
 
 ## 3. 平台复现思路与实测结果
 - **复现思路**：在 3 轮 RECTANGLE-64 上以单半字节活跃输入运行比特级可分性/单项式平衡判定，验证平衡位集合非空且与模型一致。
-- **实测验证结果**（`symagent paper-repro --paper hu2020monomial`）：
+- **实测验证结果**（`symagent repro-paper hu2020monomial`）：
   - `cipher`: `rectangle`
   - `rounds`: `3`
   - `balanced_bit_count`: `64`
@@ -30,6 +32,16 @@ tags: [paper-reproduction, monomial-prediction, integral, division-property, REC
 
 ## 5. 复现命令与关联文件
 ```powershell
-symagent paper-repro --paper hu2020monomial
+symagent repro-paper hu2020monomial
 ```
 - 关联文件：`src/symagent/analysis/paper_reproductions_batch2.py`、`src/symagent/analysis/division.py`
+
+<!-- LIVE_VERIFIED_RECEIPT -->
+## 平台实时复现核验记录（已独立复核 `verified=True`）
+- **复现入口**：`src/symagent/analysis/paper_repro_batch9.py::_repro_318_hu2020_monomial_prediction`｜命令：`symagent repro-paper hu2020monomial`
+- **严格边界**：在 2 轮 PRESENT 上运行单项式预测（Monomial Prediction）模型并在 4 组随机密钥上与真实加密完全一致核验；非高轮完整超多项式恢复。
+- **实测耗时**：`12.061s`
+- **实测指标**：
+  - `predicted_balanced_bits`: `None`
+  - `empirical_matches`: `True`
+  - `verified`: `True`

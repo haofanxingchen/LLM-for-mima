@@ -6,6 +6,8 @@ allowed-tools: get_cipher, get_research_context, search_kb, verify_evidence, che
 tags: [paper-reproduction, FWHT, Walsh, differential-linear, Parseval, eprint-2026-1997]
 ---
 
+- **严格边界**：在 PRESENT 4-bit S 盒全部 256 个掩码对上交叉校验快速 Walsh-Hadamard 变换（FWHT）与朴素 LAT 零误差一致；非 SIMD/GPU 吞吐基准。
+
 # 论文复现指南：LibFWHT：精确 Walsh 谱与差分-线性密钥相关性（ePrint 2026/1997）
 
 ## 1. 论文信息与边界声明
@@ -18,7 +20,7 @@ tags: [paper-reproduction, FWHT, Walsh, differential-linear, Parseval, eprint-20
 
 ## 3. 平台复现思路与实测结果
 - **复现思路**：在 AES、SM4、PRESENT、GIFT 四个 S 盒的多组输出分量函数上运行精确 FWHT 并逐一检验 Parseval 恒等式（12/12 精确成立）。
-- **实测验证结果**（`symagent paper-repro --paper eprint-2026-1997`）：
+- **实测验证结果**（`symagent repro-paper eprint-2026-1997`）：
   - `spectra_checked`: `12`
   - `parseval_identity_all_ok`: `True`
   - `verified`: `True`
@@ -29,6 +31,16 @@ tags: [paper-reproduction, FWHT, Walsh, differential-linear, Parseval, eprint-20
 
 ## 5. 复现命令与关联文件
 ```powershell
-symagent paper-repro --paper eprint-2026-1997
+symagent repro-paper eprint-2026-1997
 ```
 - 关联文件：`src/symagent/analysis/paper_reproductions_batch2.py`
+
+<!-- LIVE_VERIFIED_RECEIPT -->
+## 平台实时复现核验记录（已独立复核 `verified=True`）
+- **复现入口**：`src/symagent/analysis/paper_repro_batch13.py::_repro_487_hadipour2026_libfwht`｜命令：`symagent repro-paper eprint-2026-1997`
+- **严格边界**：在 PRESENT 4-bit S 盒全部 256 个掩码对上交叉校验快速 Walsh-Hadamard 变换（FWHT）与朴素 LAT 零误差一致；非 SIMD/GPU 吞吐基准。
+- **实测耗时**：`0.001s`
+- **实测指标**：
+  - `fwht_vs_naive_max_error`: `0`
+  - `entries_verified`: `256`
+  - `verified`: `True`

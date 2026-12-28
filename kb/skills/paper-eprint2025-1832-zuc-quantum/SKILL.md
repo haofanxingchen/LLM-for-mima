@@ -6,6 +6,8 @@ allowed-tools: get_cipher, get_research_context, search_kb, verify_evidence, che
 tags: [paper-reproduction, ZUC, stream-cipher, quantum, BCT, eprint-2025-1832]
 ---
 
+- **严格边界**：对比 ZUC-128 与 ZUC-256 的 Grover 量子穷举查询资源下界（2^64 vs 2^128）并核验 ZUC 密钥流；非真实量子硬件。
+
 # 论文复现指南：ZUC 量子安全边界与雪崩扩散审计（ePrint 2025/1832）
 
 ## 1. 论文信息与边界声明
@@ -18,7 +20,7 @@ tags: [paper-reproduction, ZUC, stream-cipher, quantum, BCT, eprint-2025-1832]
 
 ## 3. 平台复现思路与实测结果
 - **复现思路**：验证 ZUC `S1` 精确 BCT 回旋镖均匀度（`BU=6`），并在完整 `ZucCipher` 上实测单比特 IV 翻转对 128-bit 输出密钥流的雪崩 Hamming 距离。
-- **实测验证结果**（`symagent paper-repro --paper eprint-2025-1832`）：
+- **实测验证结果**（`symagent repro-paper eprint-2025-1832`）：
   - `s1_boomerang_uniformity`: `6`
   - `iv_1bit_avalanche_hamming`: `50`
   - `verified`: `True`
@@ -29,6 +31,17 @@ tags: [paper-reproduction, ZUC, stream-cipher, quantum, BCT, eprint-2025-1832]
 
 ## 5. 复现命令与关联文件
 ```powershell
-symagent paper-repro --paper eprint-2025-1832
+symagent repro-paper eprint-2025-1832
 ```
 - 关联文件：`src/symagent/analysis/paper_reproductions_batch3.py`、`src/symagent/analysis/bct_boomerang.py`
+
+<!-- LIVE_VERIFIED_RECEIPT -->
+## 平台实时复现核验记录（已独立复核 `verified=True`）
+- **复现入口**：`src/symagent/analysis/paper_repro_batch10.py::_repro_376_bhaumik2025_quantum_zuc`｜命令：`symagent repro-paper eprint-2025-1832`
+- **严格边界**：对比 ZUC-128 与 ZUC-256 的 Grover 量子穷举查询资源下界（2^64 vs 2^128）并核验 ZUC 密钥流；非真实量子硬件。
+- **实测耗时**：`0.0s`
+- **实测指标**：
+  - `zuc128_grover_log2`: `63.651`
+  - `zuc256_grover_log2`: `127.651`
+  - `zuc_ks_ok`: `True`
+  - `verified`: `True`

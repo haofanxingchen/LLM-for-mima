@@ -3,8 +3,10 @@ name: paper-dinur2011-grain128-dynamic-cube
 description: "Paper reproduction playbook for Itai Dinur, Tim Güneysu, Christof Paar, Adi Shamir, Ralf Zimmermann (2011, src-an-experimentally-verified-attack-on-full-grain-128-using-dedicated-re) - An Experimentally Verified Attack on Full Grain-128 Using Dedicated Reconfigurable Hardware."
 roles: lead, coordinator, researcher
 allowed-tools: get_cipher, get_research_context, search_kb, verify_evidence, check_claim_contract, finish
-tags: [paper-reproduction, Grain-128, stream-cipher, dynamic-cube, NFSR]
+tags: [paper-reproduction, Grain-128, stream-cipher, dynamic-cube, NFSR, src-an-experimentally-verified-attack-on-full-grain-128-using-dedicated-re]
 ---
+
+- **严格边界**：核验 Grain-128 密钥流生成并在 64 轮缩减初始化上运行 3 维立方求和与 BLR 检验；不含全 256 轮硬件动态立方密钥恢复。
 
 # 论文复现指南：Grain-128 动态立方与初始化门级分析（2011）
 
@@ -18,7 +20,7 @@ tags: [paper-reproduction, Grain-128, stream-cipher, dynamic-cube, NFSR]
 
 ## 3. 平台复现思路与实测结果
 - **复现思路**：调用 `boolean_trails.grain_search(rounds=16)` 对 Grain-128 前 16 拍初始化建立 Boolean AND 门级差分模型（求得权重 $2^{-3}$），并校验 `Grain128Cipher` 密钥流生成一致性。
-- **实测验证结果**（`symagent paper-repro --paper src-an-experimentally-verified-attack-on-full-grain-128-using-dedicated-re`）：
+- **实测验证结果**（`symagent repro-paper src-an-experimentally-verified-attack-on-full-grain-128-using-dedicated-re`）：
   - `clocks`: `16`
   - `probability_log2`: `-3.0`
   - `keystream_sample_hex`: `f09b7bf7d7f6b5c2`
@@ -30,6 +32,17 @@ tags: [paper-reproduction, Grain-128, stream-cipher, dynamic-cube, NFSR]
 
 ## 5. 复现命令与关联文件
 ```powershell
-symagent paper-repro --paper src-an-experimentally-verified-attack-on-full-grain-128-using-dedicated-re
+symagent repro-paper src-an-experimentally-verified-attack-on-full-grain-128-using-dedicated-re
 ```
 - 关联文件：`src/symagent/analysis/paper_reproductions_batch3.py`、`src/symagent/analysis/boolean_trails.py`、`src/symagent/ciphers/grain128.py`
+
+<!-- LIVE_VERIFIED_RECEIPT -->
+## 平台实时复现核验记录（已独立复核 `verified=True`）
+- **复现入口**：`src/symagent/analysis/paper_repro_batch9.py::_repro_330_dinur2011_grain128_dynamic_cube`｜命令：`symagent repro-paper src-an-experimentally-verified-attack-on-full-grain-128-using-dedicated-re`
+- **严格边界**：核验 Grain-128 密钥流生成并在 64 轮缩减初始化上运行 3 维立方求和与 BLR 检验；不含全 256 轮硬件动态立方密钥恢复。
+- **实测耗时**：`0.053s`
+- **实测指标**：
+  - `grain128_ks_hex`: `f09b7bf7d7f6b5c2`
+  - `grain128_64r_cube_sum`: `0`
+  - `grain128_cube_verified`: `True`
+  - `verified`: `True`

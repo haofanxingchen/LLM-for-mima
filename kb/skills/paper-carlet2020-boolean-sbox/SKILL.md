@@ -6,6 +6,8 @@ allowed-tools: get_cipher, get_research_context, search_kb, verify_evidence, che
 tags: [paper-reproduction, boolean-function, S-box, nonlinearity, DDT, Walsh, carlet2020boolean-functions]
 ---
 
+- **严格边界**：构造 4 元 Bent 函数并经 FWHT 精确验证平坦 Walsh 谱（|W|=4）、最优非线性度 NL=6 与 Parseval 恒等式。
+
 # 论文复现指南：密码布尔函数理论与 S 盒核心指标（Carlet 2020）
 
 ## 1. 论文信息与边界声明
@@ -18,7 +20,7 @@ tags: [paper-reproduction, boolean-function, S-box, nonlinearity, DDT, Walsh, ca
 
 ## 3. 平台复现思路与实测结果
 - **复现思路**：用 FWHT 与精确 DDT 同步计算 AES、SM4、PRESENT、GIFT 四个代表 S 盒的非线性度与差分均匀度，精确复现 `AES/SM4: (NL=112, DU=4)`、`PRESENT: (NL=4, DU=4)`、`GIFT: (NL=4, DU=6)`。
-- **实测验证结果**（`symagent paper-repro --paper carlet2020boolean-functions`）：
+- **实测验证结果**（`symagent repro-paper carlet2020boolean-functions`）：
   - `sbox_metrics`: `{'aes': {'bits': 8, 'du': 4, 'nl': 112}, 'sm4': {'bits': 8, 'du': 4, 'nl': 112}, 'present': {'bits': 4, 'du': 4, 'nl': 4}, 'gift': {'bits': 4, 'du': 6, 'nl': 4}}`
   - `verified`: `True`
 
@@ -28,6 +30,17 @@ tags: [paper-reproduction, boolean-function, S-box, nonlinearity, DDT, Walsh, ca
 
 ## 5. 复现命令与关联文件
 ```powershell
-symagent paper-repro --paper carlet2020boolean-functions
+symagent repro-paper carlet2020boolean-functions
 ```
 - 关联文件：`src/symagent/analysis/paper_reproductions_batch2.py`、`src/symagent/components.py`
+
+<!-- LIVE_VERIFIED_RECEIPT -->
+## 平台实时复现核验记录（已独立复核 `verified=True`）
+- **复现入口**：`src/symagent/analysis/paper_repro_batch11.py::_repro_414_carlet2020_boolean`｜命令：`symagent repro-paper carlet2020boolean-functions`
+- **严格边界**：构造 4 元 Bent 函数并经 FWHT 精确验证平坦 Walsh 谱（|W|=4）、最优非线性度 NL=6 与 Parseval 恒等式。
+- **实测耗时**：`0.0s`
+- **实测指标**：
+  - `bent_4var_flat_walsh_4`: `True`
+  - `bent_4var_nl`: `6`
+  - `parseval_exact`: `True`
+  - `verified`: `True`

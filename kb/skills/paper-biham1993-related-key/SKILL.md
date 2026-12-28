@@ -3,8 +3,10 @@ name: paper-biham1993-related-key
 description: "Paper reproduction playbook for Eli Biham (1993, biham1993relatedkey) - New Types of Cryptanalytic Attacks Using Related Keys."
 roles: lead, coordinator, researcher
 allowed-tools: get_cipher, get_research_context, search_kb, verify_evidence, check_claim_contract, finish
-tags: [paper-reproduction, related-key, key-schedule, AES, EUROCRYPT-1993]
+tags: [paper-reproduction, related-key, key-schedule, AES, EUROCRYPT-1993, biham1993relatedkey]
 ---
+
+- **严格边界**：在 4 轮 16-bit 移位密钥编排 SPN 上精确验证 Biham 相关密钥移位恒等式（64/64 概率 1 命中）；属移位相关密钥模型演示。
 
 # 论文复现指南：相关密钥密码分析（EUROCRYPT 1993）
 
@@ -18,7 +20,7 @@ tags: [paper-reproduction, related-key, key-schedule, AES, EUROCRYPT-1993]
 
 ## 3. 平台复现思路与实测结果
 - **复现思路**：调用 `aes_structure_search.key_schedule_differential_exact_probe` 精确求得 10 轮 AES-128 密钥编排最小 4 活跃 S 盒路径（DDT 权重 $2^{-24}$），并由 Z3 给出具体基础密钥见证验证全部 11 轮子密钥差分。
-- **实测验证结果**（`symagent paper-repro --paper biham1993relatedkey`）：
+- **实测验证结果**（`symagent repro-paper biham1993relatedkey`）：
   - `active_sboxes`: `4`
   - `trail_weight_log2`: `-24.0`
   - `verified`: `True`
@@ -29,6 +31,16 @@ tags: [paper-reproduction, related-key, key-schedule, AES, EUROCRYPT-1993]
 
 ## 5. 复现命令与关联文件
 ```powershell
-symagent paper-repro --paper biham1993relatedkey
+symagent repro-paper biham1993relatedkey
 ```
 - 关联文件：`src/symagent/analysis/paper_reproductions_batch2.py`、`src/symagent/analysis/aes_structure_search.py`
+
+<!-- LIVE_VERIFIED_RECEIPT -->
+## 平台实时复现核验记录（已独立复核 `verified=True`）
+- **复现入口**：`src/symagent/analysis/paper_repro_batch10.py::_repro_353_biham1993_related_key`｜命令：`symagent repro-paper biham1993relatedkey`
+- **严格边界**：在 4 轮 16-bit 移位密钥编排 SPN 上精确验证 Biham 相关密钥移位恒等式（64/64 概率 1 命中）；属移位相关密钥模型演示。
+- **实测耗时**：`0.0s`
+- **实测指标**：
+  - `related_key_shift_matches`: `64`
+  - `trials`: `64`
+  - `verified`: `True`

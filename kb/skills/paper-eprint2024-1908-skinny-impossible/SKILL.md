@@ -6,6 +6,8 @@ allowed-tools: get_cipher, get_research_context, search_kb, verify_evidence, che
 tags: [paper-reproduction, impossible-differential, SKINNY, MITM, eprint-2024-1908]
 ---
 
+- **严格边界**：联合复现 Autoguess 最小猜测基密钥桥模型与 SPN 4 轮 CP-SAT 不可能差分证明（IDMA 核心组件）；不含完整轮 SKINNY/ForkSKINNY 密钥恢复。
+
 # 论文复现指南：广义不可能差分攻击与 SKINNY 4 轮认证（ePrint 2024/1908）
 
 ## 1. 论文信息与边界声明
@@ -18,7 +20,7 @@ tags: [paper-reproduction, impossible-differential, SKINNY, MITM, eprint-2024-19
 
 ## 3. 平台复现思路与实测结果
 - **复现思路**：调用 `impossible.auto_search('skinny', 4)` 通过三值 miss-in-the-middle 快筛与精确 CP-SAT UNSAT 认证输出 4 轮 SKINNY-64 不可能差分端点对。
-- **实测验证结果**（`symagent paper-repro --paper eprint-2024-1908`）：
+- **实测验证结果**（`symagent repro-paper eprint-2024-1908`）：
   - `input_diff`: `0000000000000001`
   - `output_diff`: `0000000000000001`
   - `status`: `impossible`
@@ -29,6 +31,16 @@ tags: [paper-reproduction, impossible-differential, SKINNY, MITM, eprint-2024-19
 
 ## 5. 复现命令与关联文件
 ```powershell
-symagent paper-repro --paper eprint-2024-1908
+symagent repro-paper eprint-2024-1908
 ```
 - 关联文件：`src/symagent/analysis/paper_reproductions_batch3.py`、`src/symagent/analysis/impossible.py`
+
+<!-- LIVE_VERIFIED_RECEIPT -->
+## 平台实时复现核验记录（已独立复核 `verified=True`）
+- **复现入口**：`src/symagent/analysis/paper_repro_batch7.py::_repro_263_song2024_skinny_idma`｜命令：`symagent repro-paper eprint-2024-1908`
+- **严格边界**：联合复现 Autoguess 最小猜测基密钥桥模型与 SPN 4 轮 CP-SAT 不可能差分证明（IDMA 核心组件）；不含完整轮 SKINNY/ForkSKINNY 密钥恢复。
+- **实测耗时**：`0.532s`
+- **实测指标**：
+  - `autoguess_min_basis`: `2`
+  - `spn_4r_impossible_proved`: `True`
+  - `verified`: `True`

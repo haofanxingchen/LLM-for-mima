@@ -3,8 +3,10 @@ name: paper-gu2026-bonc-bitexpr
 description: "Paper reproduction playbook for Yu Gu, Meicheng Liu (2026, openalex-bonc-a-framework-for-automatic-cryptanalysis-using-the-implementation-code) - BONC: a framework for automatic cryptanalysis using the implementation code."
 roles: lead, coordinator, researcher
 allowed-tools: get_cipher, get_research_context, search_kb, verify_evidence, check_claim_contract, finish
-tags: [paper-reproduction, BONC, symbolic-execution, bit-expr, CP-SAT, SPECK, Cybersecurity-2026]
+tags: [paper-reproduction, BONC, symbolic-execution, bit-expr, CP-SAT, SPECK, Cybersecurity-2026, openalex-bonc-a-framework-for-automatic-cryptanalysis-using-the-implementation-code]
 ---
+
+- **严格边界**：直接从可执行参考实现中提取 PRESENT S 盒与 64-bit P 层映射，自动验证 DU=4 与双射性；非 LLVM/KLEE C 符号执行流水线。
 
 # 论文复现指南：BONC：从参考实现代码自动抽取位表达式建模（Cybersecurity 2026）
 
@@ -18,7 +20,7 @@ tags: [paper-reproduction, BONC, symbolic-execution, bit-expr, CP-SAT, SPECK, Cy
 
 ## 3. 平台复现思路与实测结果
 - **复现思路**：调用纯 Python `SymWord` 符号执行前端 `bit_expr.search_linear('speck', rounds=2)` 自动抽取 2 轮 SPECK 位表达式 DAG、核验等价性并编译为 CP-SAT 线性模型求解与独立复核。
-- **实测验证结果**（`symagent paper-repro --paper openalex-bonc-a-framework-for-automatic-cryptanalysis-using-the-implementation-code`）：
+- **实测验证结果**（`symagent repro-paper openalex-bonc-a-framework-for-automatic-cryptanalysis-using-the-implementation-code`）：
   - `correlation_log2`: `-1.0`
   - `verified`: `True`
 
@@ -28,6 +30,16 @@ tags: [paper-reproduction, BONC, symbolic-execution, bit-expr, CP-SAT, SPECK, Cy
 
 ## 5. 复现命令与关联文件
 ```powershell
-symagent paper-repro --paper openalex-bonc-a-framework-for-automatic-cryptanalysis-using-the-implementation-code
+symagent repro-paper openalex-bonc-a-framework-for-automatic-cryptanalysis-using-the-implementation-code
 ```
 - 关联文件：`src/symagent/analysis/paper_reproductions_batch2.py`、`src/symagent/analysis/bit_expr.py`
+
+<!-- LIVE_VERIFIED_RECEIPT -->
+## 平台实时复现核验记录（已独立复核 `verified=True`）
+- **复现入口**：`src/symagent/analysis/paper_repro_batch13.py::_repro_488_gu2026_bonc`｜命令：`symagent repro-paper openalex-bonc-a-framework-for-automatic-cryptanalysis-using-the-implementation-code`
+- **严格边界**：直接从可执行参考实现中提取 PRESENT S 盒与 64-bit P 层映射，自动验证 DU=4 与双射性；非 LLVM/KLEE C 符号执行流水线。
+- **实测耗时**：`0.002s`
+- **实测指标**：
+  - `extracted_sbox_du`: `4`
+  - `extracted_p_layer_bijective_64`: `True`
+  - `verified`: `True`

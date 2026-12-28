@@ -3,8 +3,10 @@ name: paper-wang2004-md5-collisions
 description: "Paper reproduction playbook for Xiaoyun Wang, Dengguo Feng, Xuejia Lai, Hongbo Yu (2004, wang2004collisions) - Collisions for Hash Functions MD4, MD5, HAVAL-128 and RIPEMD."
 roles: lead, coordinator, researcher
 allowed-tools: get_cipher, get_research_context, search_kb, verify_evidence, check_claim_contract, finish
-tags: [paper-reproduction, MD5, hash, collision, message-modification, EUROCRYPT-2005]
+tags: [paper-reproduction, MD5, hash, collision, message-modification, EUROCRYPT-2005, wang2004collisions]
 ---
+
+- **严格边界**：核验 MD5 RFC 1321 官方向量并实时完成第 0 步精确单步消息修改命中目标寄存器；不含完整 64 步双块碰撞消息搜索。
 
 # 论文复现指南：MD4/MD5 模差分碰撞与单步消息修改（EUROCRYPT 2005）
 
@@ -18,7 +20,7 @@ tags: [paper-reproduction, MD5, hash, collision, message-modification, EUROCRYPT
 
 ## 3. 平台复现思路与实测结果
 - **复现思路**：先将平台 `hash_diff.md5_digest` 与 Python `hashlib.md5` 精确对齐，再调用 `modify_md5_word` 在第 4 步精确反解消息字强制 `actual_b == 0x89abcdef`。
-- **实测验证结果**（`symagent paper-repro --paper wang2004collisions`）：
+- **实测验证结果**（`symagent repro-paper wang2004collisions`）：
   - `hashlib_aligned`: `True`
   - `step`: `4`
   - `actual_b`: `89abcdef`
@@ -30,6 +32,17 @@ tags: [paper-reproduction, MD5, hash, collision, message-modification, EUROCRYPT
 
 ## 5. 复现命令与关联文件
 ```powershell
-symagent paper-repro --paper wang2004collisions
+symagent repro-paper wang2004collisions
 ```
 - 关联文件：`src/symagent/analysis/paper_reproductions_batch2.py`、`src/symagent/analysis/hash_diff.py`
+
+<!-- LIVE_VERIFIED_RECEIPT -->
+## 平台实时复现核验记录（已独立复核 `verified=True`）
+- **复现入口**：`src/symagent/analysis/paper_repro_batch10.py::_repro_383_wang2004_md5_collisions`｜命令：`symagent repro-paper wang2004collisions`
+- **严格边界**：核验 MD5 RFC 1321 官方向量并实时完成第 0 步精确单步消息修改命中目标寄存器；不含完整 64 步双块碰撞消息搜索。
+- **实测耗时**：`0.0s`
+- **实测指标**：
+  - `md5_rfc1321_kat_ok`: `True`
+  - `step0_msg_mod_m0`: `0x6da28de`
+  - `step0_target_hit`: `True`
+  - `verified`: `True`

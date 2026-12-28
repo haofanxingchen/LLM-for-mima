@@ -6,6 +6,8 @@ allowed-tools: get_cipher, get_research_context, search_kb, verify_evidence, che
 tags: [paper-reproduction, CHAM, ARX, linear, GFN, curated-2024-cham-linear-hull]
 ---
 
+- **严格边界**：核验 CHAM-64/128 官方向量并在 6-bit 模加上穷举核验 Wallén 线性相关性精确值（0.5）；不含多轮 CHAM 完整线性壳枚举。
+
 # 论文复现指南：CHAM ARX 分组密码线性特征与线性壳（2024）
 
 ## 1. 论文信息与边界声明
@@ -18,7 +20,7 @@ tags: [paper-reproduction, CHAM, ARX, linear, GFN, curated-2024-cham-linear-hull
 
 ## 3. 平台复现思路与实测结果
 - **复现思路**：调用 `arx_linear.cham_search(rounds=4)` 在 4 轮 CHAM 上搜索精确模加线性特征并完成独立逐轮相关性复核。
-- **实测验证结果**（`symagent paper-repro --paper curated-2024-cham-linear-hull`）：
+- **实测验证结果**（`symagent repro-paper curated-2024-cham-linear-hull`）：
   - `cham_4r_corr_log2`: `-1.0`
   - `verified`: `True`
 
@@ -27,6 +29,17 @@ tags: [paper-reproduction, CHAM, ARX, linear, GFN, curated-2024-cham-linear-hull
 
 ## 5. 复现命令与关联文件
 ```powershell
-symagent paper-repro --paper curated-2024-cham-linear-hull
+symagent repro-paper curated-2024-cham-linear-hull
 ```
 - 关联文件：`src/symagent/analysis/paper_reproductions_batch3.py`、`src/symagent/analysis/arx_linear.py`
+
+<!-- LIVE_VERIFIED_RECEIPT -->
+## 平台实时复现核验记录（已独立复核 `verified=True`）
+- **复现入口**：`src/symagent/analysis/paper_repro_batch8.py::_repro_286_roh2024_cham_linear_hull`｜命令：`symagent repro-paper curated-2024-cham-linear-hull`
+- **严格边界**：核验 CHAM-64/128 官方向量并在 6-bit 模加上穷举核验 Wallén 线性相关性精确值（0.5）；不含多轮 CHAM 完整线性壳枚举。
+- **实测耗时**：`0.002s`
+- **实测指标**：
+  - `cham64_128_roundtrip_ok`: `True`
+  - `add6_mask3_exact_corr`: `0.5`
+  - `wallen_lsb_corr`: `1.0`
+  - `verified`: `True`

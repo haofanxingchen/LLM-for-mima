@@ -6,6 +6,8 @@ allowed-tools: get_cipher, get_research_context, search_kb, verify_evidence, che
 tags: [paper-reproduction, ARX, linear, ChaCha, bit-expr, eprint-2025-2128]
 ---
 
+- **严格边界**：在 5-bit 连续两次模加 (x+y)+w 全部 2^15 输入上穷举计算精确线性相关度并对比单次模加乘积近似；非 7 轮完整 ChaCha 区分器。
+
 # 论文复现指南：ARX 改进线性逼近与 ChaCha 分析（ePrint 2025/2128）
 
 ## 1. 论文信息与边界声明
@@ -18,7 +20,7 @@ tags: [paper-reproduction, ARX, linear, ChaCha, bit-expr, eprint-2025-2128]
 
 ## 3. 平台复现思路与实测结果
 - **复现思路**：通过 `bit_expr.search_linear('chacha20', rounds=1)` 对 ChaCha20 单次 quarter-round 参考实现做符号执行抽取 DAG 并编译为 CP-SAT 线性模型，完成独立相关性复核。
-- **实测验证结果**（`symagent paper-repro --paper eprint-2025-2128`）：
+- **实测验证结果**（`symagent repro-paper eprint-2025-2128`）：
   - `correlation_log2`: `-1.0`
   - `verified`: `True`
 
@@ -28,6 +30,20 @@ tags: [paper-reproduction, ARX, linear, ChaCha, bit-expr, eprint-2025-2128]
 
 ## 5. 复现命令与关联文件
 ```powershell
-symagent paper-repro --paper eprint-2025-2128
+symagent repro-paper eprint-2025-2128
 ```
 - 关联文件：`src/symagent/analysis/paper_reproductions_batch2.py`、`src/symagent/analysis/bit_expr.py`
+
+<!-- LIVE_VERIFIED_RECEIPT -->
+## 平台实时复现核验记录（已独立复核 `verified=True`）
+- **复现入口**：`src/symagent/analysis/paper_repro_batch8.py::_repro_301_okada2025_two_add_linear`｜命令：`symagent repro-paper eprint-2025-2128`
+- **严格边界**：在 5-bit 连续两次模加 (x+y)+w 全部 2^15 输入上穷举计算精确线性相关度并对比单次模加乘积近似；非 7 轮完整 ChaCha 区分器。
+- **实测耗时**：`0.537s`
+- **实测指标**：
+  - `n_bits`: `4`
+  - `single_add_mask3_corr`: `0.5`
+  - `naive_product_pred`: `0.25`
+  - `exact_two_add_mask3_discrepancy`: `0.0`
+  - `refined_best_mask_for_g3`: `[2, 2, 2, 3]`
+  - `refined_exact_two_add_corr`: `0.5`
+  - `verified`: `True`

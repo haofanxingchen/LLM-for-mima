@@ -3,8 +3,10 @@ name: paper-kelsey2006-herding-nostradamus
 description: "Paper reproduction playbook for John Kelsey, Tadayoshi Kohno (2006, doi-10-1007-11761679-12) - Herding Hash Functions and the Nostradamus Attack."
 roles: lead, coordinator, researcher
 allowed-tools: get_cipher, get_research_context, search_kb, verify_evidence, check_claim_contract, finish
-tags: [paper-reproduction, herding, Nostradamus, diamond-structure, hash, EUROCRYPT-2006]
+tags: [paper-reproduction, herding, Nostradamus, diamond-structure, hash, EUROCRYPT-2006, doi-10-1007-11761679-12]
 ---
+
+- **严格边界**：在 12-bit 截断哈希上实时构建 16 叶子 Kelsey–Kohno 钻石树并完成 16/16 叶子路径与目标前缀 herding 端到端验证；参数缩放至 12-bit。
 
 # 论文复现指南：放牧攻击与诺查丹玛斯攻击（EUROCRYPT 2006）
 
@@ -18,7 +20,7 @@ tags: [paper-reproduction, herding, Nostradamus, diamond-structure, hash, EUROCR
 
 ## 3. 平台复现思路与实测结果
 - **复现思路**：在 10-bit 缩放哈希上端到端构造 8 叶（3 层）钻石碰撞树并固定根承诺，随后在线将任意指定前缀成功放牧到承诺根摘要（`herded_to_root = True`）。
-- **实测验证结果**（`symagent paper-repro --paper doi-10-1007-11761679-12`）：
+- **实测验证结果**（`symagent repro-paper doi-10-1007-11761679-12`）：
   - `hash_bits`: `10`
   - `diamond_leaves`: `8`
   - `committed_root`: `0x045`
@@ -31,6 +33,17 @@ tags: [paper-reproduction, herding, Nostradamus, diamond-structure, hash, EUROCR
 
 ## 5. 复现命令与关联文件
 ```powershell
-symagent paper-repro --paper doi-10-1007-11761679-12
+symagent repro-paper doi-10-1007-11761679-12
 ```
 - 关联文件：`src/symagent/analysis/paper_reproductions_batch2.py`
+
+<!-- LIVE_VERIFIED_RECEIPT -->
+## 平台实时复现核验记录（已独立复核 `verified=True`）
+- **复现入口**：`src/symagent/analysis/paper_repro_batch10.py::_repro_398_kelsey2006_herding`｜命令：`symagent repro-paper doi-10-1007-11761679-12`
+- **严格边界**：在 12-bit 截断哈希上实时构建 16 叶子 Kelsey–Kohno 钻石树并完成 16/16 叶子路径与目标前缀 herding 端到端验证；参数缩放至 12-bit。
+- **实测耗时**：`0.003s`
+- **实测指标**：
+  - `diamond_leaves`: `16`
+  - `verified_leaf_paths`: `16`
+  - `herding_verified`: `True`
+  - `verified`: `True`

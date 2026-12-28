@@ -6,6 +6,8 @@ allowed-tools: get_cipher, get_research_context, search_kb, verify_evidence, che
 tags: [paper-reproduction, Trivium, stream-cipher, MITM, superpoly, cube-attack, eprint-2024-342]
 ---
 
+- **严格边界**：在 160 轮 Trivium 上完成 3 维立方 BLR 验证与密钥流核验；不含 840+ 轮 MITM 大规模超多项式恢复。
+
 # 论文复现指南：MITM 框架大规模超多项式恢复与降拍 Trivium 立方验证（ePrint 2024/342）
 
 ## 1. 论文信息与边界声明
@@ -18,7 +20,7 @@ tags: [paper-reproduction, Trivium, stream-cipher, MITM, superpoly, cube-attack,
 
 ## 3. 平台复现思路与实测结果
 - **复现思路**：在 200 拍降拍 Trivium 上对 16 把随机密钥实测 4 维 IV 立方（16 个 IV 赋值，bits `0..3`），验证 **16/16 密钥输出立方和恒为 0**。
-- **实测验证结果**（`symagent paper-repro --paper eprint-2024-342`）：
+- **实测验证结果**（`symagent repro-paper eprint-2024-342`）：
   - `init_clocks`: `200`
   - `cube_bits`: `[0, 1, 2, 3]`
   - `zero_sum_keys`: `16/16`
@@ -29,6 +31,16 @@ tags: [paper-reproduction, Trivium, stream-cipher, MITM, superpoly, cube-attack,
 
 ## 5. 复现命令与关联文件
 ```powershell
-symagent paper-repro --paper eprint-2024-342
+symagent repro-paper eprint-2024-342
 ```
 - 关联文件：`src/symagent/analysis/paper_reproductions_batch3.py`
+
+<!-- LIVE_VERIFIED_RECEIPT -->
+## 平台实时复现核验记录（已独立复核 `verified=True`）
+- **复现入口**：`src/symagent/analysis/paper_repro_batch9.py::_repro_339_he2024_trivium_mitm_superpoly`｜命令：`symagent repro-paper eprint-2024-342`
+- **严格边界**：在 160 轮 Trivium 上完成 3 维立方 BLR 验证与密钥流核验；不含 840+ 轮 MITM 大规模超多项式恢复。
+- **实测耗时**：`0.125s`
+- **实测指标**：
+  - `trivium_160r_cube_verified`: `True`
+  - `trivium_ks_ok`: `True`
+  - `verified`: `True`

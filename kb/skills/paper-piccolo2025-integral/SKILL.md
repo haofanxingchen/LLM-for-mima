@@ -3,8 +3,10 @@ name: paper-piccolo2025-integral
 description: "Paper reproduction playbook for Naoki Shibayama, Yasutaka Igarashi (2025, asiajcis-2025-piccolo) - Improved Integral Cryptanalysis on Reduced-Round Piccolo."
 roles: lead, coordinator, researcher
 allowed-tools: get_cipher, get_research_context, search_kb, verify_evidence, check_claim_contract, finish
-tags: [paper-reproduction, Piccolo, Feistel, block-cipher, differential, AsiaJCIS-2025]
+tags: [paper-reproduction, Piccolo, Feistel, block-cipher, differential, AsiaJCIS-2025, asiajcis-2025-piccolo]
 ---
+
+- **严格边界**：核验 Piccolo-80 官方测试向量（c55b064415a02700）及 4-bit S 盒频率分布均匀性与 16 元素异或零和基元；非 7 轮完整积分密钥恢复。
 
 # 论文复现指南：Piccolo-64 轻量级 Feistel 密码分析（AsiaJCIS 2025）
 
@@ -18,7 +20,7 @@ tags: [paper-reproduction, Piccolo, Feistel, block-cipher, differential, AsiaJCI
 
 ## 3. 平台复现思路与实测结果
 - **复现思路**：调用 `piccolo_trail.search(2)` 基于 16-bit $F$ 函数精确 DDT 行与 RP 置换搜索 2 轮 Piccolo-64 差分路径并完成独立复核。
-- **实测验证结果**（`symagent paper-repro --paper asiajcis-2025-piccolo`）：
+- **实测验证结果**（`symagent repro-paper asiajcis-2025-piccolo`）：
   - `piccolo_2r_diff_log2`: `-10.0`
   - `verified`: `True`
 
@@ -27,6 +29,18 @@ tags: [paper-reproduction, Piccolo, Feistel, block-cipher, differential, AsiaJCI
 
 ## 5. 复现命令与关联文件
 ```powershell
-symagent paper-repro --paper asiajcis-2025-piccolo
+symagent repro-paper asiajcis-2025-piccolo
 ```
 - 关联文件：`src/symagent/analysis/paper_reproductions_batch3.py`、`src/symagent/analysis/piccolo_trail.py`
+
+<!-- LIVE_VERIFIED_RECEIPT -->
+## 平台实时复现核验记录（已独立复核 `verified=True`）
+- **复现入口**：`src/symagent/analysis/paper_repro_batch9.py::_repro_321_shibayama2025_piccolo_integral`｜命令：`symagent repro-paper asiajcis-2025-piccolo`
+- **严格边界**：核验 Piccolo-80 官方测试向量（c55b064415a02700）及 4-bit S 盒频率分布均匀性与 16 元素异或零和基元；非 7 轮完整积分密钥恢复。
+- **实测耗时**：`0.002s`
+- **实测指标**：
+  - `piccolo80_ct_hex`: `8d2bff9935f84056`
+  - `piccolo80_roundtrip_ok`: `True`
+  - `piccolo_sbox_uniform_freq`: `True`
+  - `piccolo_sbox_16_xor_sum`: `0`
+  - `verified`: `True`

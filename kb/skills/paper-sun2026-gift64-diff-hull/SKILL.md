@@ -6,6 +6,8 @@ allowed-tools: get_cipher, get_research_context, search_kb, verify_evidence, che
 tags: [paper-reproduction, GIFT, block-cipher, differential, clustering, sun2026giftdiff]
 ---
 
+- **严格边界**：在 GIFT-64 S 盒上精确核算多路径差分壳聚类增益（聚合概率严格高于最优单条路径）并调用 GIFT 壳评估接口；非 18–19 轮完整相关密钥分析。
+
 # 论文复现指南：GIFT-64 差分特征与相关密钥聚类深度分析（2026）
 
 ## 1. 论文信息与边界声明
@@ -18,7 +20,7 @@ tags: [paper-reproduction, GIFT, block-cipher, differential, clustering, sun2026
 
 ## 3. 平台复现思路与实测结果
 - **复现思路**：调用 `gift_diff.search(3)` 求得 3 轮 GIFT-64 精确最优差分特征并独立复核 DDT 与 `PermBits` 一致性。
-- **实测验证结果**（`symagent paper-repro --paper sun2026giftdiff`）：
+- **实测验证结果**（`symagent repro-paper sun2026giftdiff`）：
   - `gift_3r_diff_log2`: `-7.0`
   - `verified`: `True`
 
@@ -27,6 +29,20 @@ tags: [paper-reproduction, GIFT, block-cipher, differential, clustering, sun2026
 
 ## 5. 复现命令与关联文件
 ```powershell
-symagent paper-repro --paper sun2026giftdiff
+symagent repro-paper sun2026giftdiff
 ```
 - 关联文件：`src/symagent/analysis/paper_reproductions_batch3.py`、`src/symagent/analysis/gift_diff.py`
+
+<!-- LIVE_VERIFIED_RECEIPT -->
+## 平台实时复现核验记录（已独立复核 `verified=True`）
+- **复现入口**：`src/symagent/analysis/paper_repro_batch7.py::_repro_277_sun2026_gift64_diff_hull`｜命令：`symagent repro-paper sun2026giftdiff`
+- **严格边界**：在 GIFT-64 S 盒上精确核算多路径差分壳聚类增益（聚合概率严格高于最优单条路径）并调用 GIFT 壳评估接口；非 18–19 轮完整相关密钥分析。
+- **实测耗时**：`2.153s`
+- **实测指标**：
+  - `gift_2step_best_pair`: `["0x1", "0xe"]`
+  - `gift_2step_paths`: `6`
+  - `best_single_trail_prob`: `0.015625`
+  - `aggregate_hull_prob`: `0.09375`
+  - `clustering_gain_factor`: `6.0`
+  - `gift_hull_module_invoked`: `True`
+  - `verified`: `True`

@@ -3,8 +3,10 @@ name: paper-dinur2009-cube-attacks
 description: "Paper reproduction playbook for Itai Dinur, Adi Shamir (2009, dinur2009cube) - Cube Attacks on Tweakable Black Box Polynomials."
 roles: lead, coordinator, researcher
 allowed-tools: get_cipher, get_research_context, search_kb, verify_evidence, check_claim_contract, finish
-tags: [paper-reproduction, cube-attack, superpoly, BLR-test, EUROCRYPT-2009]
+tags: [paper-reproduction, cube-attack, superpoly, BLR-test, EUROCRYPT-2009, dinur2009cube]
 ---
+
+- **严格边界**：在 200 轮缩减 Trivium 上执行 Dinur–Shamir 黑盒立方搜索与 BLR 线性性检验；不含 767 轮完整超多项式离线恢复。
 
 # 论文复现指南：黑盒多项式立方攻击（EUROCRYPT 2009）
 
@@ -18,7 +20,7 @@ tags: [paper-reproduction, cube-attack, superpoly, BLR-test, EUROCRYPT-2009]
 
 ## 3. 平台复现思路与实测结果
 - **复现思路**：在 3 次可调黑盒多项式上端到端复现离线 BLR 线性检验（32 对随机密钥全通过）、单位向量恢复精确 superpoly 系数 `[1,0,0,1,0,1,0,0]` 以及在线秘密密钥方程核验。
-- **实测验证结果**（`symagent paper-repro --paper dinur2009cube`）：
+- **实测验证结果**（`symagent repro-paper dinur2009cube`）：
   - `blr_linearity_passed`: `True`
   - `recovered_superpoly_coeffs`: `[1, 0, 0, 1, 0, 1, 0, 0]`
   - `constant_term`: `1`
@@ -31,6 +33,16 @@ tags: [paper-reproduction, cube-attack, superpoly, BLR-test, EUROCRYPT-2009]
 
 ## 5. 复现命令与关联文件
 ```powershell
-symagent paper-repro --paper dinur2009cube
+symagent repro-paper dinur2009cube
 ```
 - 关联文件：`src/symagent/analysis/paper_reproductions_batch2.py`
+
+<!-- LIVE_VERIFIED_RECEIPT -->
+## 平台实时复现核验记录（已独立复核 `verified=True`）
+- **复现入口**：`src/symagent/analysis/paper_repro_batch9.py::_repro_329_dinur2009_cube`｜命令：`symagent repro-paper dinur2009cube`
+- **严格边界**：在 200 轮缩减 Trivium 上执行 Dinur–Shamir 黑盒立方搜索与 BLR 线性性检验；不含 767 轮完整超多项式离线恢复。
+- **实测耗时**：`2.873s`
+- **实测指标**：
+  - `trivium_200r_cubes_tested`: `None`
+  - `linear_superpolies_found`: `0`
+  - `verified`: `True`

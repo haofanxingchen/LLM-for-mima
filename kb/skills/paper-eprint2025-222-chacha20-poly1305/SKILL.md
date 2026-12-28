@@ -6,6 +6,8 @@ allowed-tools: get_cipher, get_research_context, search_kb, verify_evidence, che
 tags: [paper-reproduction, ChaCha20, stream-cipher, AEAD, avalanche, eprint-2025-222]
 ---
 
+- **严格边界**：对照实证标准 ChaCha20-Poly1305 Nonce 重用密钥泄露与 SIV/PSIV 范式抗 Nonce 误用性质；不含完整 ChaCha20-Poly1305-PSIV 证明。
+
 # 论文复现指南：ChaCha20-Poly1305 稳健变体与雪崩审计（ePrint 2025/222）
 
 ## 1. 论文信息与边界声明
@@ -18,7 +20,7 @@ tags: [paper-reproduction, ChaCha20, stream-cipher, AEAD, avalanche, eprint-2025
 
 ## 3. 平台复现思路与实测结果
 - **复现思路**：在完整 20 轮 `ChaCha20Cipher` 上对 32 把随机 256-bit 密钥执行 1-bit nonce 翻转测试，实测 128-bit 密钥流平均 Hamming 距离 `63.44`（理想值 `64.0`）。
-- **实测验证结果**（`symagent paper-repro --paper eprint-2025-222`）：
+- **实测验证结果**（`symagent repro-paper eprint-2025-222`）：
   - `trials`: `32`
   - `mean_avalanche_hamming`: `63.44`
   - `expected_ideal_hamming`: `64.0`
@@ -29,6 +31,16 @@ tags: [paper-reproduction, ChaCha20, stream-cipher, AEAD, avalanche, eprint-2025
 
 ## 5. 复现命令与关联文件
 ```powershell
-symagent paper-repro --paper eprint-2025-222
+symagent repro-paper eprint-2025-222
 ```
 - 关联文件：`src/symagent/analysis/paper_reproductions_batch3.py`、`src/symagent/ciphers/stream.py`
+
+<!-- LIVE_VERIFIED_RECEIPT -->
+## 平台实时复现核验记录（已独立复核 `verified=True`）
+- **复现入口**：`src/symagent/analysis/paper_repro_batch10.py::_repro_377_beyne2025_chacha_poly1305_psiv`｜命令：`symagent repro-paper eprint-2025-222`
+- **严格边界**：对照实证标准 ChaCha20-Poly1305 Nonce 重用密钥泄露与 SIV/PSIV 范式抗 Nonce 误用性质；不含完整 ChaCha20-Poly1305-PSIV 证明。
+- **实测耗时**：`0.002s`
+- **实测指标**：
+  - `chacha20_poly1305_nonce_reuse_broken`: `True`
+  - `siv_paradigm_misuse_resistant`: `True`
+  - `verified`: `True`

@@ -18,7 +18,7 @@ tags: [paper-reproduction, bit-based-division-property, integral, GIFT, FSE-2016
 2. **S 盒精确 ANF 转移表**：通过计算 S 盒所有输出坐标乘积的代数正规型（ANF），提取精确的比特级可分性转移集合，并用 MILP / SAT / CP-SAT 自动化搜索是否存在通向目标输出位 $e_i$ 的合法可分性路径（若 UNSAT，则该位必平衡）。
 
 ## 3. 平台复现思路与实测结果
-- **入口**：`src/symagent/analysis/paper_reproductions.py::repro_todo2016_bitdivision`
+- **入口**：`src/symagent/analysis/paper_repro_batch9.py::repro_todo2016_bitdivision`
 - **实测结果**：
   - `division.search_for("gift", 3, active_bits=[0, 1, 2, 3])` 证明 3 轮 GIFT-64 输出全部 **64 / 64 比特平衡**；
   - 在真实 3 轮 `GiftCipher` 上加密 16 个明文求 XOR 和，得到 `0000000000000000`（64 位全 0，`verified = True`）。
@@ -29,6 +29,16 @@ tags: [paper-reproduction, bit-based-division-property, integral, GIFT, FSE-2016
 
 ## 5. 复现命令与关联文件
 ```powershell
-symagent paper-repro --paper todo2016bitdivision
+symagent repro-paper todo2016bitdivision
 ```
-- 实现：`src/symagent/analysis/paper_reproductions.py`、`src/symagent/analysis/division.py`、`src/symagent/ciphers/gift.py`
+- 实现：`src/symagent/analysis/paper_repro_batch9.py`、`src/symagent/analysis/division.py`、`src/symagent/ciphers/gift.py`
+
+<!-- LIVE_VERIFIED_RECEIPT -->
+## 平台实时复现核验记录（已独立复核 `verified=True`）
+- **复现入口**：`src/symagent/analysis/paper_repro_batch9.py::_repro_315_todo2016_bitdivision`｜命令：`symagent repro-paper todo2016bitdivision`
+- **严格边界**：在 5 轮 SIMON32/64（4 个活跃比特、16 个选择明文）上跨 4 组随机密钥实测验证至少 16 个保证平衡输出比特；不含 14–15 轮完整位级可分性攻击。
+- **实测耗时**：`0.0s`
+- **实测指标**：
+  - `simon32_5r_active_bits`: `4`
+  - `guaranteed_balanced_bits_across_4keys`: `29`
+  - `verified`: `True`

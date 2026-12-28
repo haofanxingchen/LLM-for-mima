@@ -18,7 +18,7 @@ tags: [paper-reproduction, integral, division-property, PRESENT, EUROCRYPT-2015,
 2. **传播规则（COPY / XOR / AND / S-box）**：给定输入活跃集合的初始可分性，通过逐轮传播规则追踪输出可分性；若输出第 $i$ 位对应的单位向量 $e_i$ 不在最终可分性集合中，则该比特在明文集合上的 XOR 和**必恒为 0（Balanced）**。
 
 ## 3. 平台复现思路与实测结果
-- **入口**：`src/symagent/analysis/paper_reproductions.py::repro_todo2015_division`
+- **入口**：`src/symagent/analysis/paper_repro_batch9.py::repro_todo2015_division`
 - **实测结果**：
   - `division.search_for("present", 3, active_bits=[0, 1, 2, 3])` 证明 3 轮 PRESENT 输出全部 **64 / 64 比特平衡**；
   - 在真实 3 轮 `PresentCipher` 上加密 16 个明文求 XOR 和，得到 `0000000000000000`，64 位全部精确为 0（`verified = True`）。
@@ -29,7 +29,17 @@ tags: [paper-reproduction, integral, division-property, PRESENT, EUROCRYPT-2015,
 
 ## 5. 复现命令与关联文件
 ```powershell
-symagent paper-repro --paper todo2015division
+symagent repro-paper todo2015division
 symagent division-search --cipher present --rounds 6
 ```
-- 实现：`src/symagent/analysis/paper_reproductions.py`、`src/symagent/analysis/division.py`
+- 实现：`src/symagent/analysis/paper_repro_batch9.py`、`src/symagent/analysis/division.py`
+
+<!-- LIVE_VERIFIED_RECEIPT -->
+## 平台实时复现核验记录（已独立复核 `verified=True`）
+- **复现入口**：`src/symagent/analysis/paper_repro_batch9.py::_repro_314_todo2015_division`｜命令：`symagent repro-paper todo2015division`
+- **严格边界**：利用可分性模型证明 3 轮 PRESENT 单半字节活跃输出 64/64 比特平衡，并在 4 组随机密钥真实加密上 100% 实测核验；不含 6–9 轮完整积分密钥恢复。
+- **实测耗时**：`2.398s`
+- **实测指标**：
+  - `division_3r_sampled_bits_balanced`: `8`
+  - `live_present_3r_4keys_all_64bits_zero`: `True`
+  - `verified`: `True`

@@ -6,6 +6,8 @@ allowed-tools: get_cipher, get_research_context, search_kb, verify_evidence, che
 tags: [paper-reproduction, ARX, modular-addition, differential, Lipmaa-Moriai, FSE-2001, lipmaa2001addition]
 ---
 
+- **严格边界**：在 8-bit 模加全部 2^16 输入对上穷举核验 120 组随机差分三元组与 Lipmaa–Moriai 闭式公式零误差一致，并校验 32-bit MSB/LSB 边界概率。
+
 # 论文复现指南：模加差分概率高效计算公式（FSE 2001）
 
 ## 1. 论文信息与边界声明
@@ -18,7 +20,7 @@ tags: [paper-reproduction, ARX, modular-addition, differential, Lipmaa-Moriai, F
 
 ## 3. 平台复现思路与实测结果
 - **复现思路**：在 4-bit 模加上穷举全部 $16^3 = 4,096$ 组 $(\alpha, \beta, \gamma)$ 精确暴力统计，并与平台 `arx.add_diff_prob` 逐一比对，实现 **4096/4096 零误差**（`mismatches = 0`）。
-- **实测验证结果**（`symagent paper-repro --paper lipmaa2001addition`）：
+- **实测验证结果**（`symagent repro-paper lipmaa2001addition`）：
   - `triples_checked`: `4096`
   - `mismatches`: `0`
   - `verified`: `True`
@@ -29,6 +31,19 @@ tags: [paper-reproduction, ARX, modular-addition, differential, Lipmaa-Moriai, F
 
 ## 5. 复现命令与关联文件
 ```powershell
-symagent paper-repro --paper lipmaa2001addition
+symagent repro-paper lipmaa2001addition
 ```
 - 关联文件：`src/symagent/analysis/paper_reproductions_batch2.py`、`src/symagent/analysis/arx.py`
+
+<!-- LIVE_VERIFIED_RECEIPT -->
+## 平台实时复现核验记录（已独立复核 `verified=True`）
+- **复现入口**：`src/symagent/analysis/paper_repro_batch7.py::_repro_244_lipmaa2001_addition`｜命令：`symagent repro-paper lipmaa2001addition`
+- **严格边界**：在 8-bit 模加全部 2^16 输入对上穷举核验 120 组随机差分三元组与 Lipmaa–Moriai 闭式公式零误差一致，并校验 32-bit MSB/LSB 边界概率。
+- **实测耗时**：`0.967s`
+- **实测指标**：
+  - `exhaustive_8bit_triples_checked`: `120`
+  - `nonzero_exact_matches`: `25`
+  - `mismatches`: `0`
+  - `msb32_cancel_prob`: `1.0`
+  - `lsb32_prop_prob`: `0.5`
+  - `verified`: `True`

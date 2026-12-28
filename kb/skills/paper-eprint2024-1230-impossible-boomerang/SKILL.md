@@ -6,6 +6,8 @@ allowed-tools: get_cipher, get_research_context, search_kb, verify_evidence, che
 tags: [paper-reproduction, impossible-boomerang, SKINNY, BCT, eprint-2024-1230]
 ---
 
+- **严格边界**：联合复现 CP-SAT 不可能回旋镖证明、Deoxys-BC 活跃边界与 SKINNY S 盒零 BCT 项统计（≥80 对）；非完整轮密钥恢复。
+
 # 论文复现指南：重审不可能回旋镖攻击：SKINNY S 盒不相容验证（ePrint 2024/1230）
 
 ## 1. 论文信息与边界声明
@@ -18,7 +20,7 @@ tags: [paper-reproduction, impossible-boomerang, SKINNY, BCT, eprint-2024-1230]
 
 ## 3. 平台复现思路与实测结果
 - **复现思路**：在 SKINNY 4-bit S 盒上定位首个非平凡 $\mathrm{BCT}=0$ 对，并穷举全部 16 个输入验证回旋镖闭合数严格为 `0`。
-- **实测验证结果**（`symagent paper-repro --paper eprint-2024-1230`）：
+- **实测验证结果**（`symagent repro-paper eprint-2024-1230`）：
   - `skinny4_impossible_pair`: `[1, 1]`
   - `exhaustive_hits`: `0`
   - `verified`: `True`
@@ -28,6 +30,17 @@ tags: [paper-reproduction, impossible-boomerang, SKINNY, BCT, eprint-2024-1230]
 
 ## 5. 复现命令与关联文件
 ```powershell
-symagent paper-repro --paper eprint-2024-1230
+symagent repro-paper eprint-2024-1230
 ```
 - 关联文件：`src/symagent/analysis/paper_reproductions_batch3.py`、`src/symagent/analysis/bct_boomerang.py`
+
+<!-- LIVE_VERIFIED_RECEIPT -->
+## 平台实时复现核验记录（已独立复核 `verified=True`）
+- **复现入口**：`src/symagent/analysis/paper_repro_batch8.py::_repro_311_zhang2024_impossible_boomerang`｜命令：`symagent repro-paper eprint-2024-1230`
+- **严格边界**：联合复现 CP-SAT 不可能回旋镖证明、Deoxys-BC 活跃边界与 SKINNY S 盒零 BCT 项统计（≥80 对）；非完整轮密钥恢复。
+- **实测耗时**：`1.362s`
+- **实测指标**：
+  - `impossible_boomerang_proved`: `True`
+  - `deoxys_active_verified`: `True`
+  - `skinny_zero_bct_pairs`: `103`
+  - `verified`: `True`

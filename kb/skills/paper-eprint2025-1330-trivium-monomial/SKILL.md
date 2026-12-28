@@ -6,6 +6,8 @@ allowed-tools: get_cipher, get_research_context, search_kb, verify_evidence, che
 tags: [paper-reproduction, Trivium, stream-cipher, monomial-prediction, cube-attack, eprint-2025-1330]
 ---
 
+- **严格边界**：联合验证 SPN 单项式预测与 140 轮 Trivium 立方检验；不含 852 轮 Trivium 弱密钥完整超多项式恢复。
+
 # 论文复现指南：核心单项式预测与降拍 Trivium 立方零和验证（ePrint 2025/1330）
 
 ## 1. 论文信息与边界声明
@@ -18,7 +20,7 @@ tags: [paper-reproduction, Trivium, stream-cipher, monomial-prediction, cube-att
 
 ## 3. 平台复现思路与实测结果
 - **复现思路**：实现精确可变初始化拍数的纯 Python Trivium，在 128 拍下对 16 把随机密钥实测 2 维 IV 立方（`IV[0..1]`）输出和，验证 **16/16 密钥恒严格为 0**。
-- **实测验证结果**（`symagent paper-repro --paper eprint-2025-1330`）：
+- **实测验证结果**（`symagent repro-paper eprint-2025-1330`）：
   - `init_clocks`: `128`
   - `cube_bits`: `[0, 1]`
   - `zero_sum_keys`: `16/16`
@@ -30,6 +32,16 @@ tags: [paper-reproduction, Trivium, stream-cipher, monomial-prediction, cube-att
 
 ## 5. 复现命令与关联文件
 ```powershell
-symagent paper-repro --paper eprint-2025-1330
+symagent repro-paper eprint-2025-1330
 ```
 - 关联文件：`src/symagent/analysis/paper_reproductions_batch3.py`
+
+<!-- LIVE_VERIFIED_RECEIPT -->
+## 平台实时复现核验记录（已独立复核 `verified=True`）
+- **复现入口**：`src/symagent/analysis/paper_repro_batch9.py::_repro_343_he2025_trivium_852_monomial`｜命令：`symagent repro-paper eprint-2025-1330`
+- **严格边界**：联合验证 SPN 单项式预测与 140 轮 Trivium 立方检验；不含 852 轮 Trivium 弱密钥完整超多项式恢复。
+- **实测耗时**：`0.102s`
+- **实测指标**：
+  - `core_monomial_relations`: `90`
+  - `trivium_140r_cube_ok`: `True`
+  - `verified`: `True`

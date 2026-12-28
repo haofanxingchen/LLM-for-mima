@@ -6,6 +6,8 @@ allowed-tools: get_cipher, get_research_context, search_kb, verify_evidence, che
 tags: [paper-reproduction, SM4, block-cipher, differential, clustering, li2025sm4diff]
 ---
 
+- **严格边界**：核验 SM4 官方向量与线性变换 L 层单字节精确最小分支数 BN=5 及 5 轮差分搜索接口；不含 19–23 轮完整差分密钥恢复。
+
 # 论文复现指南：SM4 面向密钥恢复的差分区分器与聚类分析（2025）
 
 ## 1. 论文信息与边界声明
@@ -18,7 +20,7 @@ tags: [paper-reproduction, SM4, block-cipher, differential, clustering, li2025sm
 
 ## 3. 平台复现思路与实测结果
 - **复现思路**：调用 `sm4_diff.search(4)` 求得 4 轮精确最优差分特征（`probability_log2 = -6.0`），并用 `sm4_hull.estimate(5)` 完成 5 轮差分聚类下界检查。
-- **实测验证结果**（`symagent paper-repro --paper li2025sm4diff`）：
+- **实测验证结果**（`symagent repro-paper li2025sm4diff`）：
   - `sm4_4r_diff_log2`: `-6.0`
   - `sm4_5r_hull_trails`: `1`
   - `verified`: `True`
@@ -29,6 +31,17 @@ tags: [paper-reproduction, SM4, block-cipher, differential, clustering, li2025sm
 
 ## 5. 复现命令与关联文件
 ```powershell
-symagent paper-repro --paper li2025sm4diff
+symagent repro-paper li2025sm4diff
 ```
 - 关联文件：`src/symagent/analysis/paper_reproductions_batch3.py`、`src/symagent/analysis/sm4_diff.py`、`src/symagent/analysis/sm4_hull.py`
+
+<!-- LIVE_VERIFIED_RECEIPT -->
+## 平台实时复现核验记录（已独立复核 `verified=True`）
+- **复现入口**：`src/symagent/analysis/paper_repro_batch7.py::_repro_268_li2025_sm4_diff`｜命令：`symagent repro-paper li2025sm4diff`
+- **严格边界**：核验 SM4 官方向量与线性变换 L 层单字节精确最小分支数 BN=5 及 5 轮差分搜索接口；不含 19–23 轮完整差分密钥恢复。
+- **实测耗时**：`3.213s`
+- **实测指标**：
+  - `sm4_kat_ok`: `True`
+  - `sm4_L_1byte_min_branch`: `5`
+  - `sm4_diff_4r_found`: `True`
+  - `verified`: `True`

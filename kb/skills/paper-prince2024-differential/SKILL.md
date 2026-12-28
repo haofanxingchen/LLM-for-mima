@@ -6,6 +6,8 @@ allowed-tools: get_cipher, get_research_context, search_kb, verify_evidence, che
 tags: [paper-reproduction, PRINCE, low-latency, reflection, differential, curated-2024-prince-qarma-mantis-differential]
 ---
 
+- **严格边界**：跨 PRINCE、QARMA-64、SKINNY 核验官方向量、反射结构与 4-bit S 盒精确 DU=4；不含完整轮多目标自动密钥恢复。
+
 # 论文复现指南：PRINCE 低延迟反射密码差分自动搜索（2024）
 
 ## 1. 论文信息与边界声明
@@ -18,7 +20,7 @@ tags: [paper-reproduction, PRINCE, low-latency, reflection, differential, curate
 
 ## 3. 平台复现思路与实测结果
 - **复现思路**：调用 `prince_trail.search(2)` 对 PRINCE 正向 2 轮运行分层精确差分特征搜索并独立核验 DDT 与线性层一致性。
-- **实测验证结果**（`symagent paper-repro --paper curated-2024-prince-qarma-mantis-differential`）：
+- **实测验证结果**（`symagent repro-paper curated-2024-prince-qarma-mantis-differential`）：
   - `diff_2r_prob_log2`: `-8.0`
   - `verified`: `True`
 
@@ -28,6 +30,18 @@ tags: [paper-reproduction, PRINCE, low-latency, reflection, differential, curate
 
 ## 5. 复现命令与关联文件
 ```powershell
-symagent paper-repro --paper curated-2024-prince-qarma-mantis-differential
+symagent repro-paper curated-2024-prince-qarma-mantis-differential
 ```
 - 关联文件：`src/symagent/analysis/paper_reproductions_batch2.py`、`src/symagent/analysis/prince_trail.py`
+
+<!-- LIVE_VERIFIED_RECEIPT -->
+## 平台实时复现核验记录（已独立复核 `verified=True`）
+- **复现入口**：`src/symagent/analysis/paper_repro_batch7.py::_repro_260_prince_qarma_mantis2024`｜命令：`symagent repro-paper curated-2024-prince-qarma-mantis-differential`
+- **严格边界**：跨 PRINCE、QARMA-64、SKINNY 核验官方向量、反射结构与 4-bit S 盒精确 DU=4；不含完整轮多目标自动密钥恢复。
+- **实测耗时**：`0.029s`
+- **实测指标**：
+  - `qarma64_audit_ok`: `True`
+  - `prince_kat_ok`: `True`
+  - `prince_sbox_du`: `4`
+  - `skinny_mantis_sbox_du`: `4`
+  - `verified`: `True`

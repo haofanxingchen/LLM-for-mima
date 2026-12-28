@@ -21,7 +21,7 @@ tags: [paper-reproduction, DLCT, differential-linear, S-box, AES, PRESENT, baron
 3. **高效计算**：对每个固定 $\Delta_i$，对函数 $f_{\Delta_i}(x) = S(x) \oplus S(x \oplus \Delta_i)$ 做快速 Walsh–Hadamard 变换（FWHT）即可在 $O(n \cdot 2^{2n})$ 时间内算出整张 8-bit DLCT。
 
 ## 3. 平台复现思路与实测结果
-- **入口**：`src/symagent/analysis/paper_reproductions.py::repro_baron2019_dlct`
+- **入口**：`src/symagent/analysis/paper_repro_batch8.py::repro_baron2019_dlct`
 - **实测结果**：
   - **AES 8-bit S 盒**（FWHT 0.044s）：所有 $255 \times 255 = 65,025$ 非平凡对中 `max|DLCT| = 32`（归一化偏差 $2^{-3}$），直方图 `{8: 21420, 16: 18870, 24: 13260, 32: 3315}`，与 LAT 最大值 `32` 同阶；
   - **4 个轻量级 4-bit S 盒**（PRESENT、GIFT、RECTANGLE、SKINNY-4）：全部通过边界恒等 `DLCT[0][m] == DLCT[di][0] == 2^(n-1)` 检验（`verified = True`）。
@@ -32,6 +32,15 @@ tags: [paper-reproduction, DLCT, differential-linear, S-box, AES, PRESENT, baron
 
 ## 5. 复现命令与关联文件
 ```powershell
-symagent paper-repro --paper baron2019dlct
+symagent repro-paper baron2019dlct
 ```
-- 实现：`src/symagent/analysis/paper_reproductions.py`、`src/symagent/analysis/aes_differential_linear.py`
+- 实现：`src/symagent/analysis/paper_repro_batch8.py`、`src/symagent/analysis/aes_differential_linear.py`
+
+<!-- LIVE_VERIFIED_RECEIPT -->
+## 平台实时复现核验记录（已独立复核 `verified=True`）
+- **复现入口**：`src/symagent/analysis/paper_repro_batch8.py::_repro_295_baron2019_dlct`｜命令：`symagent repro-paper baron2019dlct`
+- **严格边界**：在 PRESENT、GIFT、SKINNY 4-bit S 盒上精确构造完整 DLCT 表并验证边界恒等式与非平凡极值；不含多轮完整密钥恢复。
+- **实测耗时**：`0.002s`
+- **实测指标**：
+  - `dlct_profiles`: `{"present": {"diag_ok": true, "max_abs_nontrivial": 8}, "gift": {"diag_ok": true, "max_abs_nontrivial": 8}, "skinny": {"diag_ok": true, "...`
+  - `verified`: `True`

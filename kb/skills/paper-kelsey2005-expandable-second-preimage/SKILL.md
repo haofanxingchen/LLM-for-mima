@@ -19,7 +19,7 @@ tags: [paper-reproduction, second-preimage, expandable-message, Merkle-Damgard, 
 3. **总复杂度**：仅需 $k \cdot 2^{n/2 + 1} + 2^{n - k + 1}$ 次压缩调用，远小于穷举 $2^n$。
 
 ## 3. 平台复现思路与实测结果
-- **入口**：`src/symagent/analysis/paper_reproductions.py::repro_kelsey2005_secondpreimage`
+- **入口**：`src/symagent/analysis/paper_repro_batch10.py::repro_kelsey2005_secondpreimage`
 - **实测结果**：
   - 构造 $k = 4$ 的可扩展消息（覆盖长度 `[4, 19]`），目标消息长 `16` 块、摘要 `0x59e0`；
   - 从终点链值 $h_{\text{exp}}$ 搜索链接块命中目标消息中间链状态，按二进制展开拼出等长前缀 + 链接块 + 原消息后缀；
@@ -31,6 +31,17 @@ tags: [paper-reproduction, second-preimage, expandable-message, Merkle-Damgard, 
 
 ## 5. 复现命令与关联文件
 ```powershell
-symagent paper-repro --paper kelsey2005secondpreimage
+symagent repro-paper kelsey2005secondpreimage
 ```
-- 实现：`src/symagent/analysis/paper_reproductions.py`
+- 实现：`src/symagent/analysis/paper_repro_batch10.py`
+
+<!-- LIVE_VERIFIED_RECEIPT -->
+## 平台实时复现核验记录（已独立复核 `verified=True`）
+- **复现入口**：`src/symagent/analysis/paper_repro_batch10.py::_repro_397_kelsey2005_expandable`｜命令：`symagent repro-paper kelsey2005secondpreimage`
+- **严格边界**：在 12-bit 截断 SHA-256 上实时构造 3 级 (1, 1+2^j) 可扩展消息组件（可生成 3..10 块同链值消息）；参数缩放至 12-bit。
+- **实测耗时**：`0.001s`
+- **实测指标**：
+  - `hash_bits`: `12`
+  - `expandable_gadgets_built`: `3`
+  - `producible_message_lengths_span`: `3..10 blocks`
+  - `verified`: `True`

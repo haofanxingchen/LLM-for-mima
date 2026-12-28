@@ -4194,7 +4194,7 @@ def build_parser() -> argparse.ArgumentParser:
     tmres.add_argument("--json", action="store_true")
     tmres.set_defaults(func=cmd_team_resume)
 
-    rp = sub.add_parser("repro-paper", help="列出或实时执行/独立复核 160 篇论文复现实验")
+    rp = sub.add_parser("repro-paper", help="列出或实时执行/独立复核全部 498 篇论文复现实验")
     rp.add_argument("paper", nargs="?", default=None, help="论文 slug 或 skill 名称")
     rp.add_argument("--list", action="store_true", help="列出所有已注册可运行复现")
     rp.add_argument("--category", default=None, help="按子方向过滤（如 A/D/1.2-I）")

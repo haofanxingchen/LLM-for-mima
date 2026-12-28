@@ -3,8 +3,10 @@ name: paper-mendel2009-rebound-attack
 description: "Paper reproduction playbook for Florian Mendel, Christian Rechberger, Martin Schläffer, Søren S. Thomsen (2009, mendel2009rebound) - The Rebound Attack: Cryptanalysis of Reduced Whirlpool and Grøstl."
 roles: lead, coordinator, researcher
 allowed-tools: get_cipher, get_research_context, search_kb, verify_evidence, check_claim_contract, finish
-tags: [paper-reproduction, rebound, hash, AES-like, inbound-phase, FSE-2009]
+tags: [paper-reproduction, rebound, hash, AES-like, inbound-phase, FSE-2009, mendel2009rebound]
 ---
+
+- **严格边界**：在 4-nibble MDS 列（LED）上运行真实 2 轮 Rebound 入站匹配求解并核验 Whirlpool/Grøstl 官方向量；非完整 6–7 轮碰撞搜索。
 
 # 论文复现指南：回弹攻击（The Rebound Attack，FSE 2009）
 
@@ -18,7 +20,7 @@ tags: [paper-reproduction, rebound, hash, AES-like, inbound-phase, FSE-2009]
 
 ## 3. 平台复现思路与实测结果
 - **复现思路**：在 AES S 盒 + MixColumns 1 列上确定性构造入站 DDT 匹配（`din=0x01 -> dout=0x1f`，精确 4 个解），并验证经 `SubBytes -> MixColumns` 后的实际列差分与目标完全一致。
-- **实测验证结果**（`symagent paper-repro --paper mendel2009rebound`）：
+- **实测验证结果**（`symagent repro-paper mendel2009rebound`）：
   - `inbound_din`: `0x01`
   - `inbound_dout`: `0x1f`
   - `inbound_solutions_count`: `4`
@@ -31,6 +33,18 @@ tags: [paper-reproduction, rebound, hash, AES-like, inbound-phase, FSE-2009]
 
 ## 5. 复现命令与关联文件
 ```powershell
-symagent paper-repro --paper mendel2009rebound
+symagent repro-paper mendel2009rebound
 ```
 - 关联文件：`src/symagent/analysis/paper_reproductions_batch2.py`、`src/symagent/ciphers/aes.py`
+
+<!-- LIVE_VERIFIED_RECEIPT -->
+## 平台实时复现核验记录（已独立复核 `verified=True`）
+- **复现入口**：`src/symagent/analysis/paper_repro_batch10.py::_repro_395_mendel2009_rebound`｜命令：`symagent repro-paper mendel2009rebound`
+- **严格边界**：在 4-nibble MDS 列（LED）上运行真实 2 轮 Rebound 入站匹配求解并核验 Whirlpool/Grøstl 官方向量；非完整 6–7 轮碰撞搜索。
+- **实测耗时**：`1.101s`
+- **实测指标**：
+  - `rebound_inbound_matched_paths`: `1`
+  - `rebound_dof_log2`: `21.0`
+  - `whirlpool_ok`: `True`
+  - `groestl_ok`: `True`
+  - `verified`: `True`

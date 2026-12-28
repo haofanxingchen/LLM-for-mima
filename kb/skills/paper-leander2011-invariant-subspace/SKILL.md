@@ -20,7 +20,7 @@ tags: [paper-reproduction, invariant-subspace, weak-key, AES, CRYPTO-2011, leand
 2. **轮常数是关键变量**：如果轮常数全部落入或几乎落入子空间 $U$（如 PRINTcipher 或弱化轮常数设计的密码），攻击就会穿透全轮。
 
 ## 3. 平台复现思路与实测结果
-- **入口**：`src/symagent/analysis/paper_reproductions.py::repro_leander2011_invariant`
+- **入口**：`src/symagent/analysis/paper_repro_batch10.py::repro_leander2011_invariant`
 - **实测结果**（`trials = 32, seed = 42`）：
   - **无 Rcon 周期密钥 10 轮 AES**：`zero_rcon_10r_preserved = 32/32`（列周期子空间在 SubBytes / ShiftRows / MixColumns 与周期 AddRoundKey 下严格封闭）；
   - **标准 AES-128**：`standard_aes128_broken = 32/32`（第 1 轮密钥扩展引入的 Rcon 立即打破列对称性，`verified = True`）。
@@ -31,6 +31,17 @@ tags: [paper-reproduction, invariant-subspace, weak-key, AES, CRYPTO-2011, leand
 
 ## 5. 复现命令与关联文件
 ```powershell
-symagent paper-repro --paper leander2011invariant
+symagent repro-paper leander2011invariant
 ```
-- 实现：`src/symagent/analysis/paper_reproductions.py`、`src/symagent/analysis/aes_internal_differential.py`
+- 实现：`src/symagent/analysis/paper_repro_batch10.py`、`src/symagent/analysis/aes_internal_differential.py`
+
+<!-- LIVE_VERIFIED_RECEIPT -->
+## 平台实时复现核验记录（已独立复核 `verified=True`）
+- **复现入口**：`src/symagent/analysis/paper_repro_batch10.py::_repro_356_leander2011_invariant`｜命令：`symagent repro-paper leander2011invariant`
+- **严格边界**：实时检测并验证 Midori64 类弱密钥不变子空间（S 盒与线性层共同保不变仿射子空间）；属弱密钥类分析。
+- **实测耗时**：`0.004s`
+- **实测指标**：
+  - `cipher`: `midori`
+  - `invariant_detected`: `True`
+  - `details`: `True`
+  - `verified`: `True`

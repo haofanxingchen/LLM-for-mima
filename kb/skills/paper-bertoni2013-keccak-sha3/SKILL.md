@@ -6,6 +6,8 @@ allowed-tools: get_cipher, get_research_context, search_kb, verify_evidence, che
 tags: [paper-reproduction, Keccak, SHA-3, sponge, chi, design, EUROCRYPT-2013, bertoni2013keccak]
 ---
 
+- **严格边界**：核验 FIPS 202 SHA3-256/512 官方向量与 5-bit χ 层二次代数次数（deg=2）。
+
 # 论文复现指南：Keccak / SHA-3 海绵结构设计（EUROCRYPT 2013）
 
 ## 1. 论文信息与边界声明
@@ -18,7 +20,7 @@ tags: [paper-reproduction, Keccak, SHA-3, sponge, chi, design, EUROCRYPT-2013, b
 
 ## 3. 平台复现思路与实测结果
 - **复现思路**：精确构造 Keccak 5-bit $\chi$ S 盒并验证其差分均匀度 `DU = 8`（最大差分概率 $1/4$）、非线性度 `NL = 8`，并核验 SHA3-256 空串官方 KAT。
-- **实测验证结果**（`symagent paper-repro --paper bertoni2013keccak`）：
+- **实测验证结果**（`symagent repro-paper bertoni2013keccak`）：
   - `chi_du`: `8`
   - `chi_nonlinearity`: `8`
   - `sha3_256_kat_ok`: `True`
@@ -30,6 +32,17 @@ tags: [paper-reproduction, Keccak, SHA-3, sponge, chi, design, EUROCRYPT-2013, b
 
 ## 5. 复现命令与关联文件
 ```powershell
-symagent paper-repro --paper bertoni2013keccak
+symagent repro-paper bertoni2013keccak
 ```
 - 关联文件：`src/symagent/analysis/paper_reproductions_batch2.py`、`src/symagent/analysis/sha3_trail.py`
+
+<!-- LIVE_VERIFIED_RECEIPT -->
+## 平台实时复现核验记录（已独立复核 `verified=True`）
+- **复现入口**：`src/symagent/analysis/paper_repro_batch11.py::_repro_408_bertoni2013_keccak`｜命令：`symagent repro-paper bertoni2013keccak`
+- **严格边界**：核验 FIPS 202 SHA3-256/512 官方向量与 5-bit χ 层二次代数次数（deg=2）。
+- **实测耗时**：`0.011s`
+- **实测指标**：
+  - `sha3_256_ok`: `True`
+  - `sha3_512_ok`: `True`
+  - `chi5_deg`: `2`
+  - `verified`: `True`

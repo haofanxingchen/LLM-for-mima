@@ -18,7 +18,7 @@ tags: [paper-reproduction, impossible-differential, miss-in-the-middle, PRESENT,
 2. **筛除错误密钥**：在密钥恢复阶段，只要某候选子密钥把一对明密文部分加解密成该不可能差分，该候选密钥即可被 100% 确定性排除（无需统计阈值）。
 
 ## 3. 平台复现思路与实测结果
-- **入口**：`src/symagent/analysis/paper_reproductions.py::repro_biham1999_miss`
+- **入口**：`src/symagent/analysis/paper_repro_batch7.py::repro_biham1999_miss`
 - **实测结果**：
   - `impossible.auto_search("present", 4)` 在 0.09s 内找到 4 轮矛盾端点：`input_diff = 0000000000000010`、`output_diff = 0000000000000001`（`split_rounds = [1, 3]`，冲突位 `bit 0`）；
   - 精确 DDT + pLayer CP-SAT 在 0.464s 内返回 `status = impossible`（UNSAT 认证）；
@@ -30,6 +30,17 @@ tags: [paper-reproduction, impossible-differential, miss-in-the-middle, PRESENT,
 
 ## 5. 复现命令与关联文件
 ```powershell
-symagent paper-repro --paper biham1999miss
+symagent repro-paper biham1999miss
 ```
-- 实现：`src/symagent/analysis/paper_reproductions.py`、`src/symagent/analysis/impossible.py`
+- 实现：`src/symagent/analysis/paper_repro_batch7.py`、`src/symagent/analysis/impossible.py`
+
+<!-- LIVE_VERIFIED_RECEIPT -->
+## 平台实时复现核验记录（已独立复核 `verified=True`）
+- **复现入口**：`src/symagent/analysis/paper_repro_batch7.py::_repro_243_biham1999_miss`｜命令：`symagent repro-paper biham1999miss`
+- **严格边界**：使用 CP-SAT 形式化证明 PRESENT 4 轮中间相遇矛盾不可能差分（并验证 3 轮可达对照）及 AES 4 轮 25 活跃 S 盒界；非 IDEA/Khufu 完整密钥恢复。
+- **实测耗时**：`0.651s`
+- **实测指标**：
+  - `present_4r_impossible_proved`: `True`
+  - `present_1r_feasible_sanity`: `True`
+  - `aes_4r_active_sboxes`: `25`
+  - `verified`: `True`

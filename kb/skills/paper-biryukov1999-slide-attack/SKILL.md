@@ -20,7 +20,7 @@ tags: [paper-reproduction, slide-attack, self-similarity, AES, SPN, FSE-1999, bi
 2. **退化为单轮攻击**：由 $(P, P')$ 与 $(C, C')$ 即可直接按“仅 1 轮密码”求解轮密钥 $K$，彻底绕过加密轮数。
 
 ## 3. 平台复现思路与实测结果
-- **入口**：`src/symagent/analysis/paper_reproductions.py::repro_biryukov1999_slide`
+- **入口**：`src/symagent/analysis/paper_repro_batch10.py::repro_biryukov1999_slide`
 - **实测结果**：
   - **16 轮周期密钥 16-bit SPN**：采样 700 个已知明密文对，利用单轮逆变换 $K = P \oplus (S \circ P_{\text{layer}})^{-1}(P')$ 筛选并用 $F_K(C) = C'$ 校验，成功恢复完整主密钥 `true_key = 0xa3b1 == recovered_key = 0xa3b1`；
   - **AES-128 对照**：由于每轮 Rcon 互异且末轮无 MixColumns，10 轮密钥编排严格非周期；单步不动点 $K_{r-1}=K_r$ 在全 $2^{128}$ 密钥空间中恰好只有 `10` 个弱密钥（占比 $2^{-124.68}$），滑动攻击不可迁移（`verified = True`）。
@@ -31,6 +31,17 @@ tags: [paper-reproduction, slide-attack, self-similarity, AES, SPN, FSE-1999, bi
 
 ## 5. 复现命令与关联文件
 ```powershell
-symagent paper-repro --paper biryukov1999slide
+symagent repro-paper biryukov1999slide
 ```
-- 实现：`src/symagent/analysis/paper_reproductions.py`、`src/symagent/analysis/aes_self_similarity.py`
+- 实现：`src/symagent/analysis/paper_repro_batch10.py`、`src/symagent/analysis/aes_self_similarity.py`
+
+<!-- LIVE_VERIFIED_RECEIPT -->
+## 平台实时复现核验记录（已独立复核 `verified=True`）
+- **复现入口**：`src/symagent/analysis/paper_repro_batch10.py::_repro_354_biryukov1999_slide`｜命令：`symagent repro-paper biryukov1999slide`
+- **严格边界**：在任意轮数（100 轮）同轮函数 16-bit SPN 上以单组滑移对 (P,P') 100% 恢复秘密密钥 0xBEEF，演示轮数无关滑移攻击原理。
+- **实测耗时**：`0.0s`
+- **实测指标**：
+  - `cipher_rounds`: `100`
+  - `recovered_key_from_slid_pair`: `0xbeef`
+  - `matches_secret_key`: `True`
+  - `verified`: `True`

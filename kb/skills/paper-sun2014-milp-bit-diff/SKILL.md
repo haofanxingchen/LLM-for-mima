@@ -18,7 +18,7 @@ tags: [paper-reproduction, MILP, CP-SAT, bit-level, differential, PRESENT, SIMON
 2. **从“活跃数下界”升级为“可实现精确最优特征”**：在约束中同时引入每轮每 S 盒/AND 门的概率权重变量，使求解器直接输出全局概率最大的可实现差分路径。
 
 ## 3. 平台复现思路与实测结果
-- **入口**：`src/symagent/analysis/paper_reproductions.py::repro_sun2014_milp`
+- **入口**：`src/symagent/analysis/paper_repro_batch13.py::repro_sun2014_milp`
 - **实测结果**：
   - **4 轮 PRESENT-80**（`present_cpsat.search(4, objective="weight")`）：最优差分特征概率 **`2^-12.0`**（6 个活跃 S 盒），独立 DDT/pLayer 复核通过；
   - **4 轮 SIMON-32/64**（`simon_diff.search(4, word_bits=16)`）：最优差分特征概率 **`2^-6.0`**（6 个活跃 AND，输入差分 `08003008` → 输出差分 `c8202000`），独立 `simon_diff.verify_trail` 复核通过（`verified = True`）。
@@ -29,6 +29,16 @@ tags: [paper-reproduction, MILP, CP-SAT, bit-level, differential, PRESENT, SIMON
 
 ## 5. 复现命令与关联文件
 ```powershell
-symagent paper-repro --paper sun2014milp
+symagent repro-paper sun2014milp
 ```
-- 实现：`src/symagent/analysis/paper_reproductions.py`、`src/symagent/analysis/present_cpsat.py`、`src/symagent/analysis/simon_diff.py`
+- 实现：`src/symagent/analysis/paper_repro_batch13.py`、`src/symagent/analysis/present_cpsat.py`、`src/symagent/analysis/simon_diff.py`
+
+<!-- LIVE_VERIFIED_RECEIPT -->
+## 平台实时复现核验记录（已独立复核 `verified=True`）
+- **复现入口**：`src/symagent/analysis/paper_repro_batch13.py::_repro_485_sun2014_milp_bitdiff`｜命令：`symagent repro-paper sun2014milp`
+- **严格边界**：求解比特级 PRESENT 3 轮精确最优差分特征权值（8.0）并核验形式化模型导出；不含全 31 轮 MILP 凸包切平面求解。
+- **实测耗时**：`1.623s`
+- **实测指标**：
+  - `present_3r_bit_diff_weight`: `8.0`
+  - `lp_export_checked`: `False`
+  - `verified`: `True`

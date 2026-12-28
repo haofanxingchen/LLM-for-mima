@@ -6,6 +6,8 @@ allowed-tools: get_cipher, get_research_context, search_kb, verify_evidence, che
 tags: [paper-reproduction, Ascon, AEAD, sponge, lightweight, NIST, dobraunig2019ascon]
 ---
 
+- **严格边界**：核验 Ascon-Hash 摘要长度与 Ascon-128 AEAD 认证加解密双向一致性。
+
 # 论文复现指南：Ascon 轻量级认证加密与哈希标准（NIST LWC）
 
 ## 1. 论文信息与边界声明
@@ -18,7 +20,7 @@ tags: [paper-reproduction, Ascon, AEAD, sponge, lightweight, NIST, dobraunig2019
 
 ## 3. 平台复现思路与实测结果
 - **复现思路**：调用 `ascon_trail.search_linear(1)` 对 Ascon 320-bit 置换进行 1 轮精确 5-bit LAT + 行线性层 CP-SAT 搜索并完成独立相关性复核。
-- **实测验证结果**（`symagent paper-repro --paper dobraunig2019ascon`）：
+- **实测验证结果**（`symagent repro-paper dobraunig2019ascon`）：
   - `linear_1r_corr_log2`: `-1.0`
   - `verified`: `True`
 
@@ -28,6 +30,16 @@ tags: [paper-reproduction, Ascon, AEAD, sponge, lightweight, NIST, dobraunig2019
 
 ## 5. 复现命令与关联文件
 ```powershell
-symagent paper-repro --paper dobraunig2019ascon
+symagent repro-paper dobraunig2019ascon
 ```
 - 关联文件：`src/symagent/analysis/paper_reproductions_batch2.py`、`src/symagent/analysis/ascon_trail.py`
+
+<!-- LIVE_VERIFIED_RECEIPT -->
+## 平台实时复现核验记录（已独立复核 `verified=True`）
+- **复现入口**：`src/symagent/analysis/paper_repro_batch11.py::_repro_413_dobraunig2019_ascon`｜命令：`symagent repro-paper dobraunig2019ascon`
+- **严格边界**：核验 Ascon-Hash 摘要长度与 Ascon-128 AEAD 认证加解密双向一致性。
+- **实测耗时**：`0.001s`
+- **实测指标**：
+  - `ascon_hash_len`: `64`
+  - `ascon128_aead_rt_ok`: `True`
+  - `verified`: `True`

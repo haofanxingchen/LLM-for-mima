@@ -6,6 +6,8 @@ allowed-tools: get_cipher, get_research_context, search_kb, verify_evidence, che
 tags: [paper-reproduction, ZUC, stream-cipher, Walsh-spectrum, S-box, eprint-2019-1352]
 ---
 
+- **严格边界**：精确分析 ZUC-256 两套 8-bit S 盒（S0/S1）的 Walsh 谱非线性度与差分均匀度并核验密钥流生成；非 2^236 完整 ZUC-256 区分攻击。
+
 # 论文复现指南：ZUC-256 谱分析与 S0/S1 组件评估（ePrint 2019/1352）
 
 ## 1. 论文信息与边界声明
@@ -18,7 +20,7 @@ tags: [paper-reproduction, ZUC, stream-cipher, Walsh-spectrum, S-box, eprint-201
 
 ## 3. 平台复现思路与实测结果
 - **复现思路**：使用 FWHT 与精确 DDT 计算 ZUC 两个 8-bit S 盒 `S0` 与 `S1` 的非线性度与差分均匀度，验证 `S1` 达到最优实用指标（`NL=112, DU=4`）且 `S0` 满足高非线性与低差分均匀度。
-- **实测验证结果**（`symagent paper-repro --paper eprint-2019-1352`）：
+- **实测验证结果**（`symagent repro-paper eprint-2019-1352`）：
   - `s0_nonlinearity`: `96`
   - `s0_du`: `8`
   - `s1_nonlinearity`: `112`
@@ -31,6 +33,19 @@ tags: [paper-reproduction, ZUC, stream-cipher, Walsh-spectrum, S-box, eprint-201
 
 ## 5. 复现命令与关联文件
 ```powershell
-symagent paper-repro --paper eprint-2019-1352
+symagent repro-paper eprint-2019-1352
 ```
 - 关联文件：`src/symagent/analysis/paper_reproductions_batch3.py`、`src/symagent/ciphers/zuc.py`
+
+<!-- LIVE_VERIFIED_RECEIPT -->
+## 平台实时复现核验记录（已独立复核 `verified=True`）
+- **复现入口**：`src/symagent/analysis/paper_repro_batch8.py::_repro_282_yang2019_zuc256_spectral`｜命令：`symagent repro-paper eprint-2019-1352`
+- **严格边界**：精确分析 ZUC-256 两套 8-bit S 盒（S0/S1）的 Walsh 谱非线性度与差分均匀度并核验密钥流生成；非 2^236 完整 ZUC-256 区分攻击。
+- **实测耗时**：`0.114s`
+- **实测指标**：
+  - `zuc_s0_nl`: `96`
+  - `zuc_s1_nl`: `112`
+  - `zuc_s0_du`: `8`
+  - `zuc_s1_du`: `4`
+  - `zuc_keystream_ok`: `True`
+  - `verified`: `True`

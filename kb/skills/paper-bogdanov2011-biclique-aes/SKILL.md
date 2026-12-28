@@ -3,8 +3,10 @@ name: paper-bogdanov2011-biclique-aes
 description: "Paper reproduction playbook for Andrey Bogdanov, Dmitry Khovratovich, Christian Rechberger (2011, bogdanov2011biclique) - Biclique Cryptanalysis of the Full AES."
 roles: lead, coordinator, researcher
 allowed-tools: get_cipher, get_research_context, search_kb, verify_evidence, check_claim_contract, finish
-tags: [paper-reproduction, biclique, MITM, AES, ASIACRYPT-2011]
+tags: [paper-reproduction, biclique, MITM, AES, ASIACRYPT-2011, bogdanov2011biclique]
 ---
+
+- **严格边界**：核验 AES-128 FIPS-197 官方向量并精确核算 10 轮 AES-128 双团划分复杂度增益（>1 bit）；不含 2^126 实际全密钥穷举。
 
 # 论文复现指南：完整 AES 的 Biclique 密码分析（ASIACRYPT 2011）
 
@@ -18,7 +20,7 @@ tags: [paper-reproduction, biclique, MITM, AES, ASIACRYPT-2011]
 
 ## 3. 平台复现思路与实测结果
 - **复现思路**：核验 AES-128 10 轮官方 KAT 与 Biclique 成本模型及边界参数（时间 $2^{126.18}$、加速 1.82 bit），并在平台内明确标注其理论加速边界。
-- **实测验证结果**（`symagent paper-repro --paper bogdanov2011biclique`）：
+- **实测验证结果**（`symagent repro-paper bogdanov2011biclique`）：
   - `aes128_biclique_time_log2`: `126.18`
   - `aes128_biclique_data_log2`: `88.0`
   - `speedup_bits_over_brute_force`: `1.82`
@@ -30,6 +32,17 @@ tags: [paper-reproduction, biclique, MITM, AES, ASIACRYPT-2011]
 
 ## 5. 复现命令与关联文件
 ```powershell
-symagent paper-repro --paper bogdanov2011biclique
+symagent repro-paper bogdanov2011biclique
 ```
 - 关联文件：`src/symagent/analysis/paper_reproductions_batch2.py`、`src/symagent/analysis/aes_integral.py`
+
+<!-- LIVE_VERIFIED_RECEIPT -->
+## 平台实时复现核验记录（已独立复核 `verified=True`）
+- **复现入口**：`src/symagent/analysis/paper_repro_batch10.py::_repro_355_bogdanov2011_biclique_aes`｜命令：`symagent repro-paper bogdanov2011biclique`
+- **严格边界**：核验 AES-128 FIPS-197 官方向量并精确核算 10 轮 AES-128 双团划分复杂度增益（>1 bit）；不含 2^126 实际全密钥穷举。
+- **实测耗时**：`0.0s`
+- **实测指标**：
+  - `aes128_kat_ok`: `True`
+  - `biclique_gain_bits`: `1.7929`
+  - `biclique_time_log2`: `126.2071`
+  - `verified`: `True`

@@ -3,8 +3,10 @@ name: paper-knudsen2002-integral-cryptanalysis
 description: "Paper reproduction playbook for Lars Knudsen, David Wagner (2002, doi-10-1007-3-540-45661-9-9) - Integral Cryptanalysis."
 roles: lead, coordinator, researcher
 allowed-tools: get_cipher, get_research_context, search_kb, verify_evidence, check_claim_contract, finish
-tags: [paper-reproduction, integral, AES, Square, FSE-2002]
+tags: [paper-reproduction, integral, AES, Square, FSE-2002, doi-10-1007-3-540-45661-9-9]
 ---
+
+- **严格边界**：在 3 轮 PRESENT（16 个选择明文）上实测全部 64 输出比特精确异或和为 0，并验证 AES SubBytes 256 字节饱和零和；非全轮 SQUARE 密钥恢复。
 
 # 论文复现指南：积分密码分析统一框架（FSE 2002）
 
@@ -18,7 +20,7 @@ tags: [paper-reproduction, integral, AES, Square, FSE-2002]
 
 ## 3. 平台复现思路与实测结果
 - **复现思路**：调用 `aes_integral.distinguish(3)` 在多把随机密钥下实测 3 完整轮 AES-128 的 256 明文集合，验证全部 16/16 输出字节平衡。
-- **实测验证结果**（`symagent paper-repro --paper doi-10-1007-3-540-45661-9-9`）：
+- **实测验证结果**（`symagent repro-paper doi-10-1007-3-540-45661-9-9`）：
   - `rounds`: `3`
   - `balanced_bytes_count`: `16`
   - `verified`: `True`
@@ -29,6 +31,17 @@ tags: [paper-reproduction, integral, AES, Square, FSE-2002]
 
 ## 5. 复现命令与关联文件
 ```powershell
-symagent paper-repro --paper doi-10-1007-3-540-45661-9-9
+symagent repro-paper doi-10-1007-3-540-45661-9-9
 ```
 - 关联文件：`src/symagent/analysis/paper_reproductions_batch2.py`、`src/symagent/analysis/aes_integral.py`
+
+<!-- LIVE_VERIFIED_RECEIPT -->
+## 平台实时复现核验记录（已独立复核 `verified=True`）
+- **复现入口**：`src/symagent/analysis/paper_repro_batch9.py::_repro_313_knudsen2002_integral`｜命令：`symagent repro-paper doi-10-1007-3-540-45661-9-9`
+- **严格边界**：在 3 轮 PRESENT（16 个选择明文）上实测全部 64 输出比特精确异或和为 0，并验证 AES SubBytes 256 字节饱和零和；非全轮 SQUARE 密钥恢复。
+- **实测耗时**：`0.001s`
+- **实测指标**：
+  - `present_3r_16pt_xor_sum`: `0x0`
+  - `present_3r_all_64_bits_balanced`: `True`
+  - `aes_1r_256_xor_sum`: `0`
+  - `verified`: `True`

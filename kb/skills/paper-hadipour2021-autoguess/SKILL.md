@@ -2,7 +2,7 @@
 name: paper-hadipour2021-autoguess
 description: Paper reproduction playbook for Hadipour & Eichlseder (ACNS 2022 / ePrint 2021/1529) Autoguess automated guess-and-determine and key-bridging solver via CP-SAT.
 roles: lead, theorist, experimenter
-tags: [paper-reproduction, autoguess, guess-and-determine, key-bridge, AES, CP-SAT, eprint-2021-1529]
+tags: [paper-reproduction, autoguess, guess-and-determine, key-bridge, AES, CP-SAT, eprint-2021-1529, eprint-2021-1529-autoguess]
 ---
 
 # 论文复现指南：Autoguess — 自动猜测-确定与密钥桥求解（ACNS 2022 / ePrint 2021/1529）
@@ -40,3 +40,13 @@ tags: [paper-reproduction, autoguess, guess-and-determine, key-bridge, AES, CP-S
 - 实现：[autoguess.py](file:///d:/毕设相关/symagent/src/symagent/analysis/autoguess.py)
 - Agent 工具：`solve_guess_and_determine`、`analyze_cipher_dag`
 - 测试：[test_platform_improvements.py](file:///d:/毕设相关/symagent/tests/test_platform_improvements.py)
+
+<!-- LIVE_VERIFIED_RECEIPT -->
+## 平台实时复现核验记录（已独立复核 `verified=True`）
+- **复现入口**：`src/symagent/analysis/paper_repro_batch10.py::_repro_358_hadipour2021_autoguess`｜命令：`symagent repro-paper eprint-2021-1529-autoguess`
+- **严格边界**：使用 CP-SAT Autoguess 求解 6 变量线性关系网的精确最小猜测基（size=2）并验证全变量可推导闭合；属工具核心建模验证。
+- **实测耗时**：`0.027s`
+- **实测指标**：
+  - `autoguess_min_basis`: `2`
+  - `determined_vars`: `6`
+  - `verified`: `True`

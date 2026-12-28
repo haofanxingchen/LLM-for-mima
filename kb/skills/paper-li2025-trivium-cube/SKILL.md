@@ -6,6 +6,8 @@ allowed-tools: get_cipher, get_research_context, search_kb, verify_evidence, che
 tags: [paper-reproduction, Trivium, stream-cipher, cube-attack, superpoly, li2025trivium]
 ---
 
+- **严格边界**：在 180 轮 Trivium 上复现条件密钥消元立方采样与 BLR 验证；不含 840–855 轮完整嵌套系数求解器密钥恢复。
+
 # 论文复现指南：消元策略立方攻击：855 轮 Trivium 分析基础（2025）
 
 ## 1. 论文信息与边界声明
@@ -18,7 +20,7 @@ tags: [paper-reproduction, Trivium, stream-cipher, cube-attack, superpoly, li202
 
 ## 3. 平台复现思路与实测结果
 - **复现思路**：运行 `boolean_trails.trivium_search(rounds=70)` 验证 Trivium 前 70 拍初始化的 Boolean AND 门差分特征（权重 $2^{-2}$），并校验完整 `TriviumCipher` 密钥流。
-- **实测验证结果**（`symagent paper-repro --paper li2025trivium`）：
+- **实测验证结果**（`symagent repro-paper li2025trivium`）：
   - `clocks`: `70`
   - `probability_log2`: `-2.0`
   - `keystream_sample_hex`: `fbe0bf265859051b`
@@ -30,6 +32,16 @@ tags: [paper-reproduction, Trivium, stream-cipher, cube-attack, superpoly, li202
 
 ## 5. 复现命令与关联文件
 ```powershell
-symagent paper-repro --paper li2025trivium
+symagent repro-paper li2025trivium
 ```
 - 关联文件：`src/symagent/analysis/paper_reproductions_batch3.py`、`src/symagent/analysis/boolean_trails.py`
+
+<!-- LIVE_VERIFIED_RECEIPT -->
+## 平台实时复现核验记录（已独立复核 `verified=True`）
+- **复现入口**：`src/symagent/analysis/paper_repro_batch9.py::_repro_350_li2025_trivium_elimination`｜命令：`symagent repro-paper li2025trivium`
+- **严格边界**：在 180 轮 Trivium 上复现条件密钥消元立方采样与 BLR 验证；不含 840–855 轮完整嵌套系数求解器密钥恢复。
+- **实测耗时**：`0.18s`
+- **实测指标**：
+  - `trivium_180r_cube_verified`: `True`
+  - `conditioned_ones_of_16`: `0`
+  - `verified`: `True`

@@ -6,6 +6,8 @@ allowed-tools: get_cipher, get_research_context, search_kb, verify_evidence, che
 tags: [paper-reproduction, SIMON, SPECK, ARX, AND-RX, lightweight, beaulieu2013simon-speck]
 ---
 
+- **严格边界**：核验 NSA 官方 SIMON32/64 与 SPECK32/64 标准测试向量。
+
 # 论文复现指南：SIMON 与 SPECK 轻量级分组密码族（ePrint 2013/404）
 
 ## 1. 论文信息与边界声明
@@ -18,7 +20,7 @@ tags: [paper-reproduction, SIMON, SPECK, ARX, AND-RX, lightweight, beaulieu2013s
 
 ## 3. 平台复现思路与实测结果
 - **复现思路**：分别对 4 轮 SIMON-32/64（active-AND 模型，最优概率 $2^{-6}$）与 4 轮 SPECK-32/64（精确模加差分 beam search，概率 $2^{-7}$）完成搜索与独立路径复核。
-- **实测验证结果**（`symagent paper-repro --paper beaulieu2013simon-speck`）：
+- **实测验证结果**（`symagent repro-paper beaulieu2013simon-speck`）：
   - `simon32_4r_prob_log2`: `-6.0`
   - `speck32_4r_prob_log2`: `-7.0`
   - `verified`: `True`
@@ -29,6 +31,16 @@ tags: [paper-reproduction, SIMON, SPECK, ARX, AND-RX, lightweight, beaulieu2013s
 
 ## 5. 复现命令与关联文件
 ```powershell
-symagent paper-repro --paper beaulieu2013simon-speck
+symagent repro-paper beaulieu2013simon-speck
 ```
 - 关联文件：`src/symagent/analysis/paper_reproductions_batch2.py`、`src/symagent/analysis/simon_diff.py`、`src/symagent/analysis/arx.py`
+
+<!-- LIVE_VERIFIED_RECEIPT -->
+## 平台实时复现核验记录（已独立复核 `verified=True`）
+- **复现入口**：`src/symagent/analysis/paper_repro_batch11.py::_repro_407_beaulieu2013_simon_speck`｜命令：`symagent repro-paper beaulieu2013simon-speck`
+- **严格边界**：核验 NSA 官方 SIMON32/64 与 SPECK32/64 标准测试向量。
+- **实测耗时**：`0.0s`
+- **实测指标**：
+  - `simon32_64_kat_ok`: `True`
+  - `speck32_64_kat_ok`: `True`
+  - `verified`: `True`

@@ -19,7 +19,7 @@ tags: [paper-reproduction, linear, LAT, piling-up, PRESENT, matsui1993linear]
 3. **算法 1 与算法 2**：由外围轮密钥猜测与线性逼近计数恢复密钥比特（已知明文攻击 KPA）。
 
 ## 3. 平台复现思路与实测结果
-- **入口**：`src/symagent/analysis/paper_reproductions.py::repro_matsui1993_linear`
+- **入口**：`src/symagent/analysis/paper_repro_batch8.py::repro_matsui1993_linear`
 - **实测结果**：
   - `present_linear.search(2)` 求得 2 轮最优线性特征：`input_mask = 0000000000a00000`、`output_mask = 0020000000200020`，理论相关性 `2^-2.0 = 0.25`（独立 LAT 复核通过）；
   - 在 16 把随机密钥、每把 512 个已知明文上实测平均绝对相关性 `empirical_mean_abs_corr = 0.234131`，与理论值 `0.25` 高度吻合。
@@ -30,6 +30,17 @@ tags: [paper-reproduction, linear, LAT, piling-up, PRESENT, matsui1993linear]
 
 ## 5. 复现命令与关联文件
 ```powershell
-symagent paper-repro --paper matsui1993linear
+symagent repro-paper matsui1993linear
 ```
-- 实现：`src/symagent/analysis/paper_reproductions.py`、`src/symagent/analysis/present_linear.py`
+- 实现：`src/symagent/analysis/paper_repro_batch8.py`、`src/symagent/analysis/present_linear.py`
+
+<!-- LIVE_VERIFIED_RECEIPT -->
+## 平台实时复现核验记录（已独立复核 `verified=True`）
+- **复现入口**：`src/symagent/analysis/paper_repro_batch8.py::_repro_278_matsui1993_linear`｜命令：`symagent repro-paper matsui1993linear`
+- **严格边界**：精确核验 Matsui DES S5 经典高偏差线性逼近（0x10→0x0F，匹配 12/64、偏差 -20/64）及 PRESENT 3 轮线性 CP-SAT 求解；不含完整 16 轮 DES 2^43 已知明文恢复。
+- **实测耗时**：`2.717s`
+- **实测指标**：
+  - `des_s5_mask_0x10_to_0x0f_matches`: `12`
+  - `des_s5_bias_over_64`: `-20`
+  - `present_3r_linear_status`: `OPTIMAL`
+  - `verified`: `True`

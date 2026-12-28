@@ -3,8 +3,10 @@ name: paper-liu2026-sm4-linear
 description: "Paper reproduction playbook for Jinpeng Liu, Ling Sun (2026, liu2026sm4linear) - On Optimal Long-Round Linear Approximations and Improved Multiple Linear Attacks on SM4."
 roles: lead, coordinator, researcher
 allowed-tools: get_cipher, get_research_context, search_kb, verify_evidence, check_claim_contract, finish
-tags: [paper-reproduction, SM4, block-cipher, linear, LAT, GB-T-32907]
+tags: [paper-reproduction, SM4, block-cipher, linear, LAT, GB-T-32907, liu2026sm4linear]
 ---
+
+- **严格边界**：核验 SM4 官方测试向量与 8-bit S 盒精确非线性度 NL=112、DU=4；不含 21–25 轮完整多重线性密钥恢复。
 
 # 论文复现指南：SM4 长轮最优线性逼近与多维线性分析（2026）
 
@@ -18,7 +20,7 @@ tags: [paper-reproduction, SM4, block-cipher, linear, LAT, GB-T-32907]
 
 ## 3. 平台复现思路与实测结果
 - **复现思路**：运行 `sm4_linear.sm4_search(rounds=4)` 验证 4 轮 SM4 8-bit LAT 线性特征并独立复核，同时核验 GB/T 32907 官方测试向量（密文 `681edf34d206965e86b3e94f536e4246`）。
-- **实测验证结果**（`symagent paper-repro --paper liu2026sm4linear`）：
+- **实测验证结果**（`symagent repro-paper liu2026sm4linear`）：
   - `sm4_4r_corr_log2`: `-10.415037`
   - `gbt32907_kat_ok`: `True`
   - `verified`: `True`
@@ -29,6 +31,17 @@ tags: [paper-reproduction, SM4, block-cipher, linear, LAT, GB-T-32907]
 
 ## 5. 复现命令与关联文件
 ```powershell
-symagent paper-repro --paper liu2026sm4linear
+symagent repro-paper liu2026sm4linear
 ```
 - 关联文件：`src/symagent/analysis/paper_reproductions_batch3.py`、`src/symagent/analysis/sm4_linear.py`、`src/symagent/ciphers/sm4.py`
+
+<!-- LIVE_VERIFIED_RECEIPT -->
+## 平台实时复现核验记录（已独立复核 `verified=True`）
+- **复现入口**：`src/symagent/analysis/paper_repro_batch8.py::_repro_293_liu2026_sm4_linear`｜命令：`symagent repro-paper liu2026sm4linear`
+- **严格边界**：核验 SM4 官方测试向量与 8-bit S 盒精确非线性度 NL=112、DU=4；不含 21–25 轮完整多重线性密钥恢复。
+- **实测耗时**：`0.057s`
+- **实测指标**：
+  - `sm4_kat_ok`: `True`
+  - `sm4_sbox_nl`: `112`
+  - `sm4_sbox_du`: `4`
+  - `verified`: `True`

@@ -19,7 +19,7 @@ tags: [paper-reproduction, AES, Rijndael, wide-trail, MDS, design, daemen2002rij
 3. **单特征概率界**：AES S 盒最大差分概率 $2^{-6}$、最大线性相关性 $2^{-3}$，故 4 轮单条差分特征概率 $\le 2^{-150}$、线性相关性平方 $\le 2^{-150}$，远低于 $2^{-128}$。
 
 ## 3. 平台复现思路与实测结果
-- **入口**：`src/symagent/analysis/paper_reproductions.py::repro_daemen2002_rijndael`
+- **入口**：`src/symagent/analysis/paper_repro_batch11.py::repro_daemen2002_rijndael`
 - **实测结果**：
   - `aes_active.search(r)`（`r = 1, 2, 3, 4`）求得精确最优下界 `{"1r": 1, "2r": 5, "3r": 9, "4r": 25}`；
   - FIPS-197 Appendix C.1 测试向量 `AesCipher(0001..0f).encrypt_block(0011..ff) == 69c4e0d86a7b0430d8cdb78070b4c55a` 精确通过（`verified = True`）。
@@ -30,6 +30,18 @@ tags: [paper-reproduction, AES, Rijndael, wide-trail, MDS, design, daemen2002rij
 
 ## 5. 复现命令与关联文件
 ```powershell
-symagent paper-repro --paper daemen2002rijndael
+symagent repro-paper daemen2002rijndael
 ```
-- 实现：`src/symagent/analysis/paper_reproductions.py`、`src/symagent/analysis/aes_active.py`、`src/symagent/ciphers/aes.py`
+- 实现：`src/symagent/analysis/paper_repro_batch11.py`、`src/symagent/analysis/aes_active.py`、`src/symagent/ciphers/aes.py`
+
+<!-- LIVE_VERIFIED_RECEIPT -->
+## 平台实时复现核验记录（已独立复核 `verified=True`）
+- **复现入口**：`src/symagent/analysis/paper_repro_batch11.py::_repro_402_daemen2002_rijndael`｜命令：`symagent repro-paper daemen2002rijndael`
+- **严格边界**：精确核验 Rijndael/AES 4 轮宽轨迹最小活跃 S 盒（25）、FIPS-197 官方向量与 SubBytes DU=4/deg=7。
+- **实测耗时**：`0.032s`
+- **实测指标**：
+  - `aes_4r_wide_trail_active_sboxes`: `25`
+  - `aes128_kat_ok`: `True`
+  - `aes_sbox_du`: `4`
+  - `aes_sbox_deg`: `7`
+  - `verified`: `True`

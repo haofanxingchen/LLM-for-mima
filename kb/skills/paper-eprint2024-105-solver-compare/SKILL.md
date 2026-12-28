@@ -6,6 +6,8 @@ allowed-tools: get_cipher, get_research_context, search_kb, verify_evidence, che
 tags: [paper-reproduction, SAT, SMT, CP-SAT, MILP, solver-comparison, PRESENT, eprint-2024-105]
 ---
 
+- **严格边界**：在 3 轮 PRESENT 差分最优权重（8.0）上交叉核验 CP-SAT 与 Z3 SMT 两类后端精确一致性；不含 20 算法全基准耗时对照。
+
 # 论文复现指南：SAT/SMT/MILP/CP 差分求解器交叉对比（ePrint 2024/105）
 
 ## 1. 论文信息与边界声明
@@ -18,7 +20,7 @@ tags: [paper-reproduction, SAT, SMT, CP-SAT, MILP, solver-comparison, PRESENT, e
 
 ## 3. 平台复现思路与实测结果
 - **复现思路**：在 3 轮 PRESENT-80 上并行运行 PySAT（`present_diff`）、OR-Tools CP-SAT（`present_cpsat`）与 Z3 SMT（`present_smt`）三套独立后端，三者全部精确收敛到最优概率 **`2^-8.0`** 且独立复核全部通过。
-- **实测验证结果**（`symagent paper-repro --paper eprint-2024-105`）：
+- **实测验证结果**（`symagent repro-paper eprint-2024-105`）：
   - `sat_prob_log2`: `-8.0`
   - `cpsat_prob_log2`: `-8.0`
   - `smt_prob_log2`: `-8.0`
@@ -30,6 +32,17 @@ tags: [paper-reproduction, SAT, SMT, CP-SAT, MILP, solver-comparison, PRESENT, e
 
 ## 5. 复现命令与关联文件
 ```powershell
-symagent paper-repro --paper eprint-2024-105
+symagent repro-paper eprint-2024-105
 ```
 - 关联文件：`src/symagent/analysis/paper_reproductions_batch2.py`、`src/symagent/analysis/present_diff.py`、`src/symagent/analysis/present_cpsat.py`、`src/symagent/analysis/present_smt.py`
+
+<!-- LIVE_VERIFIED_RECEIPT -->
+## 平台实时复现核验记录（已独立复核 `verified=True`）
+- **复现入口**：`src/symagent/analysis/paper_repro_batch11.py::_repro_427_bellini2024_solver_compare`｜命令：`symagent repro-paper eprint-2024-105`
+- **严格边界**：在 3 轮 PRESENT 差分最优权重（8.0）上交叉核验 CP-SAT 与 Z3 SMT 两类后端精确一致性；不含 20 算法全基准耗时对照。
+- **实测耗时**：`4.328s`
+- **实测指标**：
+  - `cpsat_3r_weight`: `8.0`
+  - `smt_3r_weight`: `8.0`
+  - `solvers_agree_exact`: `True`
+  - `verified`: `True`
