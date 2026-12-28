@@ -1137,7 +1137,7 @@ TOOL_SCHEMAS: List[Dict[str, Any]] = [
         "type": "function",
         "function": {
             "name": "run_advanced_primitive",
-            "description": "Run one of SymAgent's 34 advanced cryptanalytic engines: impossible_boomerang, super_sbox_inbound, quantum_resources, simon_even_mansour, diamond_herding, ml_distinguisher, biclique_partition, branch_number, monomial_prediction, fast_correlation_lfsr, mitm_preimage, invariant_subspace, truncated_diff, sponge_collision_zerosum, dag_linear_and_stats, sbox_invariants_and_equiv, trail_realizability, blind_benchmark, frontier_cipher_analysis, export_formal_models, evolve_distinguisher, spn_hull_clustering, rebound_analyze, mitm_dag_analyze, empirical_verify, audit_8bit_sboxes, dag_formal_prove, wide_trail_audit, conditional_cube_analyze, physical_fault_suite, quantum_maxdepth_eval, hash_collision_suite, neural_distinguisher_train, or algebraic_stream_ao_eval.",
+            "description": "Run one of SymAgent's 35 advanced cryptanalytic engines: impossible_boomerang, super_sbox_inbound, quantum_resources, simon_even_mansour, diamond_herding, ml_distinguisher, biclique_partition, branch_number, monomial_prediction, fast_correlation_lfsr, mitm_preimage, invariant_subspace, truncated_diff, sponge_collision_zerosum, dag_linear_and_stats, sbox_invariants_and_equiv, trail_realizability, blind_benchmark, frontier_cipher_analysis, export_formal_models, evolve_distinguisher, spn_hull_clustering, rebound_analyze, mitm_dag_analyze, empirical_verify, audit_8bit_sboxes, dag_formal_prove, wide_trail_audit, conditional_cube_analyze, physical_fault_suite, quantum_maxdepth_eval, hash_collision_suite, neural_distinguisher_train, algebraic_stream_ao_eval, or tweakey_cpsat_analyze.",
             "parameters": {
                 "type": "object",
                 "properties": {
@@ -1178,6 +1178,7 @@ TOOL_SCHEMAS: List[Dict[str, Any]] = [
                             "hash_collision_suite",
                             "neural_distinguisher_train",
                             "algebraic_stream_ao_eval",
+                            "tweakey_cpsat_analyze",
                         ],
                     },
                     "cipher": {"type": "string", "default": "present"},
@@ -2618,6 +2619,15 @@ def execute_tool(name: str, arguments: Dict[str, Any], ctx: ToolContext) -> Dict
                     cm = _ao.run_courtois_meier_algebraic_attack(lfsr_len=16, seed=seed)
                     ao = _ao.evaluate_ao_groebner_and_freelunch()
                     res = {"courtois_meier": cm, "ao_cico": ao, "verified": bool(cm["verified"] and ao["verified"])}
+            elif prim == "tweakey_cpsat_analyze":
+                from ..analysis import tweakey_analyzer as _tk
+
+                c_tk = str(params.get("cipher") or cipher or "").strip().lower()
+                r_tk = int(params.get("rounds", 5))
+                if c_tk in _tk.TWEAKEY_SPECS:
+                    res = _tk.compare_tweakey_models(c_tk, rounds=r_tk, timeout=float(params.get("timeout", 10.0)))
+                else:
+                    res = _tk.audit_all_tweakey_ciphers(rounds=r_tk, timeout=float(params.get("timeout", 10.0)))
             else:
                 return {"ok": False, "result": f"unknown primitive: {prim}"}
             ok_flag = bool(res.get("verified", True))

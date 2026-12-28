@@ -1,0 +1,172 @@
+{% extends "base.html" %}
+{% block title %}{{ platform_name }} · ⚖️ 对称密码算法横向对比与安全余量分析{% endblock %}
+{% block content %}
+<section class="hero">
+  <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:14px;flex-wrap:wrap">
+    <div>
+      <h1>⚖️ 对称密码算法横向对比分析器（全 {{ all_ciphers|length }} 种已核验算法）</h1>
+      <p>
+        任选 2–4 种算法并排对比结构参数、官方 KAT 验证状态、最新已知攻击前沿（标准单密钥 vs 扩展模型）、安全余量百分比、复杂度 (T/D/M)、出处论文与关联文献/技能规模。
+      </p>
+    </div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap">
+      <a class="btn-secondary" href="{{ url_for('api_compare_json', ciphers=selected_csv) }}" target="_blank">📄 对比结果 JSON</a>
+      <a class="btn-secondary" href="{{ url_for('attack_rounds_page') }}">⚔️ 全算法攻击轮数</a>
+      <a class="btn-secondary" href="{{ url_for('sbox_explorer_page') }}">🧮 S盒与扩散层矩阵</a>
+    </div>
+  </div>
+</section>
+
+<section class="card" style="margin-bottom:18px">
+  <form method="get" action="{{ url_for('compare_page') }}" style="display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end">
+    {% for idx in range(4) %}
+      {% set cur_slug = selected_slugs[idx] if idx < selected_slugs|length else '' %}
+      <div style="flex:1;min-width:180px">
+        <label class="small muted" for="cmp-c{{ idx }}">算法 #{{ idx + 1 }}{% if idx >= 2 %}（可选）{% endif %}</label>
+        <select id="cmp-c{{ idx }}" name="c" style="width:100%">
+          {% if idx >= 2 %}<option value="">— 不选 —</option>{% endif %}
+          {% for c in all_ciphers %}
+            <option value="{{ c.slug }}" {{ 'selected' if c.slug == cur_slug else '' }}>{{ c.name }} ({{ c.slug }} · {{ c.family }})</option>
+          {% endfor %}
+        </select>
+      </div>
+    {% endfor %}
+    <div>
+      <button type="submit" class="btn">⚖️ 立即对比</button>
+    </div>
+  </form>
+  <div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+    <span class="small muted">快捷预设：</span>
+    <a class="badge info" href="{{ url_for('compare_page') }}?c=aes&c=sm4&c=anubis&c=kuznyechik">128b 分组标准对比 (AES / SM4 / Anubis / Kuznyechik)</a>
+    <a class="badge info" href="{{ url_for('compare_page') }}?c=ascon&c=gift-cofb&c=sparkle&c=spook">NIST LWC 轻量 AEAD (Ascon / GIFT-COFB / Sparkle / Spook)</a>
+    <a class="badge info" href="{{ url_for('compare_page') }}?c=skinny&c=deoxys&c=joltik&c=qarmav2">TWEAKEY 调柄家族 (SKINNY / Deoxys / Joltik / QARMAv2)</a>
+    <a class="badge info" href="{{ url_for('compare_page') }}?c=poseidon2&c=anemoi&c=tip5&c=monolith">ZK / AO 素域原语 (Poseidon2 / Anemoi / Tip5 / Monolith)</a>
+    <a class="badge info" href="{{ url_for('compare_page') }}?c=aes-gcm&c=aes-siv&c=aes-ocb2&c=ocb3">AEAD 模式安全对照 (GCM / SIV / OCB2 破译 / OCB3)</a>
+  </div>
+</section>
+
+{% if items %}
+<section class="card">
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th style="width:170px">对比维度</th>
+          {% for it in items %}
+            <th>
+              <a href="{{ url_for('cipher_detail', slug=it.slug) }}" style="font-size:1.05rem"><strong>{{ it.name }}</strong></a>
+              <div class="small muted"><code>{{ it.slug }}</code> · <span class="badge">{{ it.family }}</span></div>
+            </th>
+          {% endfor %}
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>结构与设计年份</strong></td>
+          {% for it in items %}
+            <td class="small">{{ it.structure or '-' }}<div class="muted">{{ it.year or '-' }} · {{ it.standard or '学术设计' }}</div></td>
+          {% endfor %}
+        </tr>
+        <tr>
+          <td><strong>分组 / 密钥 / 总轮数</strong></td>
+          {% for it in items %}
+            <td><code>{{ it.block_bits or 0 }}b</code> / <code>{{ it.key_bits or 0 }}b</code> / <strong>{{ it.rounds or '-' }} 轮</strong></td>
+          {% endfor %}
+        </tr>
+        <tr>
+          <td><strong>官方 KAT 核验</strong></td>
+          {% for it in items %}
+            <td><span class="badge good">✅ {{ it.kat_verified }}/{{ it.kat_total }} 组通过</span></td>
+          {% endfor %}
+        </tr>
+        <tr>
+          <td><strong>最高触及轮数 &amp; 余量</strong></td>
+          {% for it in items %}
+            {% set fr = it.frontier %}
+            <td>
+              <strong>{{ fr.best_rounds_reached }} / {{ fr.best_total_rounds or it.rounds or '-' }} 轮</strong>
+              {% if fr.security_margin_pct is not none %}
+                {% set cls = 'good' if fr.security_margin_pct >= 40 else ('info' if fr.security_margin_pct >= 20 else 'warn') %}
+                <div style="margin-top:4px;display:flex;align-items:center;gap:6px">
+                  <span class="badge {{ cls }}">余量 {{ fr.security_margin_pct }}%</span>
+                  <div class="bar-track" style="flex:1;height:7px"><div class="bar-fill" style="width:{{ fr.security_margin_pct }}%"></div></div>
+                </div>
+              {% endif %}
+            </td>
+          {% endfor %}
+        </tr>
+        <tr>
+          <td><strong>最佳攻击与威胁模型</strong></td>
+          {% for it in items %}
+            {% set fr = it.frontier %}
+            <td>
+              <code>{{ fr.best_attack_type or '-' }}</code>
+              <div style="margin-top:4px"><span class="badge {{ 'good' if fr.best_is_standard else 'warn' }}">{{ fr.best_model or '-' }}</span></div>
+            </td>
+          {% endfor %}
+        </tr>
+        <tr>
+          <td><strong>攻击复杂度 (T / D / M)</strong></td>
+          {% for it in items %}
+            {% set fr = it.frontier %}
+            <td class="small">
+              T: {% if fr.best_time_log2 is not none %}<code>2^{{ fr.best_time_log2 }}</code>{% else %}-{% endif %}<br>
+              D: {% if fr.best_data_log2 is not none %}<code>2^{{ fr.best_data_log2 }}</code>{% else %}-{% endif %} ·
+              M: {% if fr.best_memory_log2 is not none %}<code>2^{{ fr.best_memory_log2 }}</code>{% else %}-{% endif %}
+            </td>
+          {% endfor %}
+        </tr>
+        <tr>
+          <td><strong>标准单密钥前沿</strong></td>
+          {% for it in items %}
+            {% set fr = it.frontier %}
+            <td class="small">
+              {% if fr.standard_rounds_reached %}
+                <strong>{{ fr.standard_rounds_reached }}/{{ fr.standard_total_rounds or it.rounds or '-' }}r</strong> ({{ fr.standard_attack_type or '-' }})
+              {% else %}
+                <span class="muted">同最佳记录</span>
+              {% endif %}
+            </td>
+          {% endfor %}
+        </tr>
+        <tr>
+          <td><strong>出处论文</strong></td>
+          {% for it in items %}
+            {% set fr = it.frontier %}
+            <td class="small">
+              {% if fr.best_source_url %}
+                <a href="{{ fr.best_source_url }}" target="_blank" rel="noreferrer"><strong>{{ fr.best_source_title or fr.best_source_slug }}</strong></a>
+              {% else %}
+                <strong>{{ fr.best_source_title or fr.best_source_slug or '-' }}</strong>
+              {% endif %}
+              <div class="muted">{{ fr.best_source_venue or '' }} ({{ fr.best_year or '-' }})</div>
+            </td>
+          {% endfor %}
+        </tr>
+        <tr>
+          <td><strong>知识库复现文献 &amp; 攻击记录</strong></td>
+          {% for it in items %}
+            <td class="small">
+              <strong>{{ it.attack_count }}</strong> 条攻击记录 · <strong>{{ it.repro_count }}</strong> 篇关联复现论文
+              <div style="margin-top:4px"><a class="badge info" href="{{ url_for('api_bibliography_bib', cipher=it.slug) }}">⬇ 导出该算法 BibTeX</a></div>
+            </td>
+          {% endfor %}
+        </tr>
+        <tr>
+          <td><strong>轮函数规范</strong></td>
+          {% for it in items %}
+            <td class="small">{{ it.spec.get('round_function') or it.spec.get('compression') or it.spec.get('permutation') or '-' }}</td>
+          {% endfor %}
+        </tr>
+        <tr>
+          <td><strong>线性扩散层</strong></td>
+          {% for it in items %}
+            <td class="small">{{ it.spec.get('linear_layer') or '-' }}</td>
+          {% endfor %}
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+{% endif %}
+{% endblock %}

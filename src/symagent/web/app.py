@@ -1552,6 +1552,94 @@ def create_app(db_path: Path | None = None) -> Flask:
             return jsonify({"error": "platform_research_benchmarks.json not generated yet"}), 404
         return jsonify(rep)
 
+    @app.route("/api/bibliography.bib")
+    def api_bibliography_bib():
+        from flask import Response
+        from .. import bibtex_export
+
+        conn = get_db()
+        cipher_f = request.args.get("cipher", "").strip() or None
+        q_f = request.args.get("q", "").strip() or None
+        bib_text, _cnt = bibtex_export.build_bibtex(conn, cipher=cipher_f, q=q_f)
+        fname = f"symagent_{cipher_f}.bib" if cipher_f else "symagent_bibliography.bib"
+        return Response(
+            bib_text,
+            mimetype="application/x-bibtex; charset=utf-8",
+            headers={"Content-Disposition": f'attachment; filename="{fname}"'},
+        )
+
+    def _build_compare_items(conn, slugs):
+        repro_by_cipher: Dict[str, int] = {}
+        for meta in paper_repro_suite.REPRODUCTIONS.values():
+            for cs in meta.get("ciphers") or []:
+                repro_by_cipher[str(cs).lower()] = repro_by_cipher.get(str(cs).lower(), 0) + 1
+        out = []
+        seen = set()
+        for sl in slugs:
+            s = str(sl or "").strip().lower()
+            if not s or s in seen:
+                continue
+            seen.add(s)
+            c_rows = query(conn, "SELECT * FROM ciphers WHERE slug=?", (s,))
+            if not c_rows:
+                continue
+            c = dict(c_rows[0])
+            spec = jload(c.get("spec_json"), {})
+            kat_rows = query(conn, "SELECT verified FROM test_vectors WHERE cipher_slug=?", (s,))
+            atk_rows = query(conn, "SELECT COUNT(*) AS n FROM attacks WHERE cipher_slug=?", (s,))
+            try:
+                frontier = long_horizon_lib.get_cipher_attack_frontier(conn, s)
+            except KeyError:
+                frontier = {}
+            out.append({
+                "slug": s,
+                "name": c.get("name") or s,
+                "family": c.get("family") or "",
+                "structure": c.get("structure") or "",
+                "block_bits": c.get("block_bits"),
+                "key_bits": c.get("key_bits"),
+                "rounds": c.get("rounds"),
+                "year": c.get("year"),
+                "standard": c.get("standard") or "",
+                "spec": spec if isinstance(spec, dict) else {},
+                "kat_total": len(kat_rows),
+                "kat_verified": sum(1 for r in kat_rows if r["verified"]),
+                "attack_count": int(atk_rows[0]["n"]) if atk_rows else 0,
+                "repro_count": repro_by_cipher.get(s, 0),
+                "frontier": frontier,
+            })
+        return out
+
+    @app.route("/compare")
+    def compare_page():
+        conn = get_db()
+        all_ciphers = [dict(r) for r in query(conn, "SELECT slug, name, family FROM ciphers ORDER BY slug")]
+        raw_list = [x.strip().lower() for x in request.args.getlist("c") if x.strip()]
+        if not raw_list and request.args.get("ciphers"):
+            raw_list = [x.strip().lower() for x in request.args.get("ciphers", "").split(",") if x.strip()]
+        if not raw_list:
+            raw_list = ["aes", "sm4", "anubis", "kuznyechik"]
+        items = _build_compare_items(conn, raw_list[:4])
+        selected_slugs = [it["slug"] for it in items]
+        return render_template(
+            "compare.html",
+            all_ciphers=all_ciphers,
+            items=items,
+            selected_slugs=selected_slugs,
+            selected_csv=",".join(selected_slugs),
+        )
+
+    @app.route("/api/compare.json")
+    def api_compare_json():
+        conn = get_db()
+        raw_list = [x.strip().lower() for x in request.args.getlist("c") if x.strip()]
+        if not raw_list and request.args.get("ciphers"):
+            raw_list = [x.strip().lower() for x in request.args.get("ciphers", "").split(",") if x.strip()]
+        if not raw_list:
+            raw_list = ["aes", "sm4", "ascon"]
+        items = _build_compare_items(conn, raw_list[:6])
+        return jsonify({"count": len(items), "items": items})
+
     @app.route("/health")
     def health():
         return jsonify({"ok": True, "platform": cfg["platform"]["name"]})

@@ -277,6 +277,7 @@ def _detect_intents(prompt: str) -> List[str]:
         ("neural_dist", ("神经区分器", "neural distinguisher", "gohr", "深度学习区分", "神经密钥恢复")),
         ("hash_multistep_herding", ("消息修改", "中立比特", "可扩展消息", "钻石放牧", "herding", "nostradamus", "第二原像", "模差分碰撞")),
         ("algebraic_immunity", ("代数免疫", "零化子", "courtois", "annihilator", "freelunch", "macaulay")),
+        ("tweakey_cpsat", ("tweakey", "相关调柄", "调柄密钥", "tk1", "tk2", "tk3", "related-tweakey", "rtk")),
         ("spn_hull", ("差分壳", "线性壳", "多轨迹", "聚类", "hull", "elp")),
         ("empirical_verify", ("实测校准", "新鲜密钥实测", "蒙特卡洛", "empirical", "wilson")),
         ("sbox_audit", ("s盒", "s-box", "sbox", "sboxu", "仿射等价", "ccz", "分支数", "ddt", "lat", "代数免疫", "回旋镖均匀")),
@@ -554,7 +555,7 @@ def build_autonomous_plan(conn: sqlite3.Connection, prompt: str) -> Tuple[Dict[s
     # 9. Unified CipherDAG comprehensive analysis (differential + linear + Autoguess + SAC/BIC)
     _specialized_only = (
         "sbox_audit", "sbox_8bit_audit", "wide_trail", "conditional_cube", "physical_dfa_cpa",
-        "neural_dist", "hash_multistep_herding", "algebraic_immunity",
+        "neural_dist", "hash_multistep_herding", "algebraic_immunity", "tweakey_cpsat",
         "spn_hull", "empirical_verify",
         "super_sbox_rebound", "mitm_preimage", "boomerang", "integral",
         "impossible", "formal_export", "evolve_dl", "realizability", "reproduce_paper",
@@ -725,6 +726,14 @@ def build_autonomous_plan(conn: sqlite3.Connection, prompt: str) -> Tuple[Dict[s
             "精确求解布尔零化子并恢复 16-bit LFSR 初态，同时对 7 种 AO/ZK 原语核算 Macaulay 与 FreeLunch 复杂度。",
             "run_advanced_primitive",
             {"primitive": "algebraic_stream_ao_eval", "cipher": primary or "poseidon2", "params": {"mode": "both"}},
+        )
+    if "tweakey_cpsat" in intents:
+        tk_c = primary if primary in ("deoxys", "skinny", "joltik", "kiasu", "mantis", "qarma64", "qarmav2", "craft", "forkskinny") else ""
+        add_step(
+            f"运行 {tk_c.upper() if tk_c else '全 9 种可调分组密码'} SK vs TK1/TK2/TK3 相关调柄密钥 CP-SAT 活跃 S 盒证明",
+            "基于 Jean–Nikolić–Peyrin TWEAKEY 抵消约束与精确列混合支持表求解并独立核验最小活跃 S 盒下界。",
+            "run_advanced_primitive",
+            {"primitive": "tweakey_cpsat_analyze", "cipher": tk_c, "params": {"rounds": min(8, max(3, r_hint or 5))}},
         )
     if "forgery_mac" in intents and "poly1305" not in ciphers:
         add_step(

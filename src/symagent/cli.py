@@ -4375,6 +4375,21 @@ def build_parser() -> argparse.ArgumentParser:
     ao_p.add_argument("--json", action="store_true")
     ao_p.set_defaults(func=cmd_alg_ao)
 
+    tk_p = sub.add_parser("tweakey", help="🔑 9 大可调分组密码 SK vs TK1/TK2/TK3 相关调柄密钥 CP-SAT 活跃 S 盒证明")
+    tk_p.add_argument("cipher", nargs="?", default="", help="可选算法名 (deoxys/skinny/joltik/kiasu/mantis/qarma64/qarmav2/craft/forkskinny)；留空则全量 9 算法对比")
+    tk_p.add_argument("--rounds", type=int, default=5)
+    tk_p.add_argument("--models", default="", help="可选逗号分隔模型，如 sk,tk1,tk2,tk3")
+    tk_p.add_argument("--timeout", type=float, default=10.0)
+    tk_p.add_argument("--json", action="store_true")
+    tk_p.set_defaults(func=cmd_tweakey)
+
+    bib_p = sub.add_parser("export-bibtex", help="📚 导出全知识库结构化文献为标准 LaTeX BibTeX (.bib)")
+    bib_p.add_argument("--out", default="docs/bibliography.bib")
+    bib_p.add_argument("--cipher", default="")
+    bib_p.add_argument("--query", default="")
+    bib_p.add_argument("--json", action="store_true")
+    bib_p.set_defaults(func=cmd_export_bibtex)
+
     return p
 
 
@@ -4732,6 +4747,48 @@ def cmd_alg_ao(args: argparse.Namespace) -> int:
             ao = res["ao_cico"]
             lc = ao["live_small_field_cico"]
             print(f"  AO/ZK CICO (F_{lc['prime_p']}): 插值精确次数={lc['interpolated_exact_degree']}, 根={lc['cico_roots_found']}, Macaulay秩={ao['macaulay_toy_rank']}")
+    return 0
+
+
+def cmd_tweakey(args: argparse.Namespace) -> int:
+    from .analysis import tweakey_analyzer
+
+    models = [m.strip().lower() for m in str(args.models or "").split(",") if m.strip()] or None
+    if args.cipher:
+        res = tweakey_analyzer.compare_tweakey_models(args.cipher.lower(), rounds=args.rounds, models=models, timeout=args.timeout)
+        if args.json:
+            print(json.dumps(res, ensure_ascii=False, indent=2))
+        else:
+            print(f"=== TWEAKEY CP-SAT 活跃 S 盒证明：{res['name']} ({args.rounds}r) | verified={res['verified']} ===")
+            for m, d in res["models"].items():
+                print(f"  {m:4s}: min_active={d['min_active_sboxes']} | per_round={d['per_round_active']} | tk_lanes={d['active_tweakey_lanes']} | {d['status']} ({d['elapsed_seconds']}s)")
+        return 0
+    res = tweakey_analyzer.audit_all_tweakey_ciphers(rounds=args.rounds, timeout=args.timeout)
+    if args.json:
+        print(json.dumps(res, ensure_ascii=False, indent=2))
+    else:
+        print(f"=== 全部 {res['count']} 种可调分组密码 {args.rounds}r SK vs TK1/TK2/TK3 CP-SAT 活跃 S 盒矩阵 ===")
+        for it in res["items"]:
+            s = it["summary_active_sboxes"]
+            parts = " | ".join(f"{k}={v}" for k, v in s.items())
+            print(f"  {it['cipher']:11s} ({it['block_bits']:3d}b): {parts} | verified={it['verified']}")
+    return 0
+
+
+def cmd_export_bibtex(args: argparse.Namespace) -> int:
+    from . import bibtex_export
+
+    conn = _conn()
+    out_p = Path(args.out)
+    if not out_p.is_absolute():
+        out_p = Path.cwd() / out_p
+    res = bibtex_export.export_bibtex_file(
+        conn, out_p, cipher=args.cipher or None, q=args.query or None
+    )
+    if args.json:
+        print(json.dumps(res, ensure_ascii=False, indent=2))
+    else:
+        print(f"已导出 {res['entries']} 篇 BibTeX 文献至 {res['path']} ({res['bytes']} bytes)")
     return 0
 
 

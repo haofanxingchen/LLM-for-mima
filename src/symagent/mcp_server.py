@@ -39,6 +39,7 @@ from .analysis import (
     sbox_analyzer,
     spn_ciphers,
     spn_hull,
+    tweakey_analyzer,
     wide_trail,
 )
 from .analysis.registry import run_search
@@ -381,6 +382,18 @@ MCP_TOOLS: List[Dict[str, Any]] = [
             },
         },
     },
+    {
+        "name": "symagent_tweakey_analyze",
+        "description": "Prove exact CP-SAT minimum active S-boxes comparing Single-Key (SK) vs Related-Tweakey (TK1/TK2/TK3) for any of 9 tweakable block ciphers (deoxys, skinny, joltik, kiasu, mantis, qarma64, qarmav2, craft, forkskinny), or audit all 9.",
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "cipher": {"type": "string", "description": "Optional tweakable cipher slug (deoxys/skinny/joltik/kiasu/mantis/qarma64/qarmav2/craft/forkskinny). Omit to audit all 9."},
+                "rounds": {"type": "integer", "default": 5},
+                "timeout": {"type": "number", "default": 10.0},
+            },
+        },
+    },
 ]
 
 
@@ -709,6 +722,14 @@ def call_tool(name: str, arguments: Dict[str, Any], *, db_path: Optional[Path] =
             cm = algebraic_stream_ao.run_courtois_meier_algebraic_attack(lfsr_len=16, seed=seed)
             ao = algebraic_stream_ao.evaluate_ao_groebner_and_freelunch()
             return {"courtois_meier": cm, "ao_cico": ao, "verified": bool(cm["verified"] and ao["verified"])}
+
+        if name == "symagent_tweakey_analyze":
+            c = str(args.get("cipher") or "").strip().lower()
+            rounds = int(args.get("rounds") or 5)
+            timeout = float(args.get("timeout") or 10.0)
+            if c:
+                return tweakey_analyzer.compare_tweakey_models(c, rounds=rounds, timeout=timeout)
+            return tweakey_analyzer.audit_all_tweakey_ciphers(rounds=rounds, timeout=timeout)
 
         raise KeyError(f"unknown MCP tool: {name}")
     finally:

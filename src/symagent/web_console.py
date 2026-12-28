@@ -1178,4 +1178,34 @@ def run_workbench_action(
             "elapsed_seconds": round(time.time() - t0, 4),
         }
 
+    if act == "tweakey_cpsat":
+        from .analysis import tweakey_analyzer
+
+        cipher = str(p.get("cipher") or "").strip().lower()
+        rounds = max(1, min(10, int(p.get("rounds") or 5)))
+        if cipher and cipher != "all":
+            res = tweakey_analyzer.compare_tweakey_models(cipher, rounds=rounds, timeout=10.0)
+            s = res["summary_active_sboxes"]
+            summary = f"{res['name']} ({rounds} 轮) CP-SAT 活跃 S 盒最紧下界：" + "，".join(f"{k}={v}" for k, v in s.items()) + "。"
+            metrics = [{"label": k, "value": f"{v} S-boxes"} for k, v in s.items()]
+            title = f"TWEAKEY 相关调柄密钥 CP-SAT 证明：{res['name']} ({rounds} 轮)"
+        else:
+            res = tweakey_analyzer.audit_all_tweakey_ciphers(rounds=rounds, timeout=10.0)
+            summary = f"完成全部 {res['count']} 种可调分组密码在 {rounds} 轮下的单密钥 (SK) vs TK1/TK2/TK3 活跃 S 盒 CP-SAT 证明（全部通过={res['all_verified']}）。"
+            metrics = [
+                {"label": "覆盖算法数", "value": str(res["count"])},
+                {"label": "证明轮数", "value": f"{rounds} 轮"},
+                {"label": "独立核验", "value": "✅ 100%" if res["all_verified"] else "⚠️"},
+            ]
+            title = f"全 {res['count']} 种可调分组密码 TWEAKEY CP-SAT 对比矩阵 ({rounds} 轮)"
+        return {
+            "ok": bool(res.get("verified")),
+            "action": act,
+            "title": title,
+            "summary": summary,
+            "metrics": metrics,
+            "data": res,
+            "elapsed_seconds": round(time.time() - t0, 4),
+        }
+
     return {"ok": False, "action": act, "error": f"未知可视化操作：{act}"}
