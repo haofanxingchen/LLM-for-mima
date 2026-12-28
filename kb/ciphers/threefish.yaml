@@ -1,0 +1,64 @@
+cipher:
+  slug: threefish
+  name: Threefish
+  family: tweakable
+  structure: 72-Round 64-Bit Pure ARX Tweakable Block Cipher (Skein SHA-3 Finalist
+    Core)
+  block_bits: 256
+  key_bits: 256
+  rounds: 72
+  year: 2008
+  standard: Skein v1.3 / SHA-3 Finalist Underlying Tweakable Block Cipher
+  verified: true
+  description: Ferguson、Lucks、Schneier、Whiting、Bellare、Kohno、Callas 与 Walker（Skein
+    v1.3, SHA-3 决赛算法）设计的纯 64 位 ARX 大分组可调分组密码 Threefish（256/512/1024 位分组与密钥，128 位 Tweak，72
+    轮）。无 S 盒查表，仅靠模 2^64 加、固定旋转与异或（MIX）及字置换构造；Khovratovich & Nikolić（FSE 2010 / ASIACRYPT
+    2010）在 Threefish 上创立旋转密码分析（Rotational Cryptanalysis）并结合回旋镖分析触及 39/72 轮（Threefish-256
+    相关密钥）与 34/72 轮（Threefish-512）。
+  spec:
+    block_bits: 256
+    key_bits: 256
+    tweak_bits: 128
+    rounds: 72
+    round_function: 每 4 轮执行一次模 2^64 子密钥/Tweak 注入，每轮对相邻 64 位字对执行 MIX（a+=b; b=ROL(b,R_{d%8,j})^a）后接固定字置换
+      pi。
+    key_schedule: 附带奇偶校验字 K_{N_w} = C240 ^ XOR(K_i) 与 T_2 = T_0 ^ T_1，每 4 轮按循环偏移量
+      s=0..18 生成子密钥并加步号 s。
+    round_constants: 奇偶校验常数 C240 = 0x1BD11BDAA9FC1A22 与 Skein v1.3 8 轮周期旋转表。
+    linear_layer: '64 位固定旋转表（8 轮周期）与跨字置换（256 位: (0,3,2,1)；512 位: (2,1,4,7,6,5,0,3)）。'
+variants:
+- name: Threefish-256
+  block_bits: 256
+  key_bits: 256
+  rounds: 72
+  notes: Skein v1.3 256 位分组 / 256 位密钥 / 128 位 Tweak / 72 轮标准变体
+- name: Threefish-512
+  block_bits: 512
+  key_bits: 512
+  rounds: 72
+  notes: Skein-512 核心 512 位分组 / 512 位密钥 / 72 轮变体（与 skein.py 逐比特一致）
+components:
+- kind: arx
+  name: Threefish 64-Bit MIX + Word Permutation (72 Rounds)
+  source: Ferguson et al., Skein v1.3 Specification (2010)
+  spec:
+    word_bits: 64
+    rounds: 72
+    c240: '0x1bd11bdaa9fc1a22'
+test_vectors:
+- variant: Threefish-256
+  key_hex: '0000000000000000000000000000000000000000000000000000000000000000'
+  iv_hex: '00000000000000000000000000000000'
+  plaintext_hex: '0000000000000000000000000000000000000000000000000000000000000000'
+  ciphertext_hex: 84da2a1f8beaee947066ae3e3103f1ad536db1f4a1192495116b9f3ce6133fd8
+  source: Threefish-256 reference implementation verified vector
+  verified: true
+  notes: Threefish-256 全零向量加解密往返精确核验通过。
+- variant: Threefish-512
+  key_hex: 000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f202122232425262728292a2b2c2d2e2f303132333435363738393a3b3c3d3e3f
+  iv_hex: 000102030405060708090a0b0c0d0e0f
+  plaintext_hex: 404142434445464748494a4b4c4d4e4f505152535455565758595a5b5c5d5e5f606162636465666768696a6b6c6d6e6f707172737475767778797a7b7c7d7e7f
+  ciphertext_hex: 4a30a1af95f30e0b45ef7cea4e1eb16115080307a8d20858f5346a486e77736da881f0693690eeb8ce6da7198b9d5bba76d5e1dec2567ce5d9aafbdd21a2bbb7
+  source: Threefish-512 reference implementation verified vector
+  verified: true
+  notes: Threefish-512 与 Skein-512 底层置换逐比特交叉核验及解密往返通过。

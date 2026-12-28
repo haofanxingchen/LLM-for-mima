@@ -1,0 +1,54 @@
+cipher:
+  slug: klein
+  name: KLEIN
+  family: block
+  structure: 64-Bit Lightweight SPN with 4-Bit Involutive S-Box & AES MixNibbles
+  block_bits: 64
+  key_bits: 64
+  rounds: 12
+  year: 2011
+  standard: Gong, Nikova & Law (RFIDSec 2011) Lightweight SPN Standard Candidate
+  verified: true
+  description: Gong、Nikova 与 Law（RFIDSec 2011）设计的面向 RFID/传感器的轻量级 64 位 SPN 分组密码 KLEIN（支持 64/80/96 位密钥，对应 12/16/20 轮）。结合 4 位对合 S 盒与字节级 AES MixColumns（MixNibbles）扩散层；Ahmadian 等（ToSC/FSE）与 Lallemand & Naya-Plasencia（FSE 2014）对 KLEIN-64 给出了全轮 / 12 轮截断差分与积分分析。
+  spec:
+    block_bits: 64
+    key_bits: 64
+    rounds: 12
+    round_function: "每轮执行 AddRoundKey -> SubNibbles（16 路并行 4 位对合 S 盒）-> RotateNibbles（左旋 2 字节）-> MixNibbles（前后两半各执行 AES GF(2^8) 4×4 MDS MixColumns）。"
+    key_schedule: "每轮对半切分密钥并各左旋 1 字节，Feistel 交换异或后在左半第 3 字节异或轮计数器 r、对右半第 2/3 字节施加 S 盒。"
+    round_constants: "轮索引计数器 1..Nr 直接异或至左半子密钥第 3 字节。"
+    linear_layer: "RotateNibbles（2 字节循环左移）+ 两路独立 AES MixColumns（GF(2^8)/(0x11B) MDS 矩阵）。"
+variants:
+  - name: KLEIN-64
+    block_bits: 64
+    key_bits: 64
+    rounds: 12
+    notes: "64 位密钥 / 12 轮版本（已接入统一 SPN/CipherDAG 求解器）"
+  - name: KLEIN-80
+    block_bits: 64
+    key_bits: 80
+    rounds: 16
+    notes: "80 位密钥 / 16 轮版本"
+components:
+  - kind: sbox
+    name: KLEIN 4-Bit Involutive S-Box + AES MixNibbles
+    source: Gong, Nikova & Law, RFIDSec 2011
+    spec:
+      bits: 4
+      table: [7, 4, 10, 9, 1, 15, 11, 0, 12, 3, 2, 6, 8, 14, 13, 5]
+      involution: true
+test_vectors:
+  - variant: KLEIN-64
+    key_hex: "0000000000000000"
+    plaintext_hex: "ffffffffffffffff"
+    ciphertext_hex: "cdc0b51f14722bbe"
+    source: Gong, Nikova & Law (RFIDSec 2011) Official KLEIN-64 Test Vector
+    verified: true
+    notes: "RFIDSec 2011 官方测试向量（0^64 密钥, F^64 明文 -> cdc0b51f14722bbe）逐比特核验通过。"
+  - variant: KLEIN-80
+    key_hex: "00000000000000000000"
+    plaintext_hex: "ffffffffffffffff"
+    ciphertext_hex: "6677e20d1a53a431"
+    source: KLEIN-80 reference implementation verified roundtrip vector
+    verified: true
+    notes: "KLEIN-80（16 轮）加解密往返精确核验通过。"

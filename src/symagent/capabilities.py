@@ -749,7 +749,7 @@ CAPABILITIES: List[Dict[str, Any]] = [
     },
     *[
         entry
-        for c_slug in ("mantis", "qarma64", "craft", "noekeon", "serpent", "gift-cofb", "photon", "spongent")
+        for c_slug in ("mantis", "qarma64", "craft", "noekeon", "serpent", "gift-cofb", "photon", "spongent", "klein", "princev2", "qarmav2")
         for entry in (
             *(
                 [
@@ -760,7 +760,7 @@ CAPABILITIES: List[Dict[str, Any]] = [
                         "direct_pilot": True,
                     },
                 ]
-                if c_slug in ("mantis", "qarma64", "noekeon", "serpent", "gift-cofb", "spongent")
+                if c_slug in ("mantis", "qarma64", "noekeon", "serpent", "gift-cofb", "spongent", "klein", "princev2", "qarmav2")
                 else []
             ),
             *(
@@ -772,7 +772,7 @@ CAPABILITIES: List[Dict[str, Any]] = [
                         "direct_pilot": True,
                     },
                 ]
-                if c_slug in ("mantis", "qarma64", "craft", "noekeon", "serpent", "gift-cofb", "spongent")
+                if c_slug in ("mantis", "qarma64", "craft", "noekeon", "serpent", "gift-cofb", "spongent", "klein", "princev2", "qarmav2")
                 else []
             ),
             {
@@ -916,6 +916,15 @@ CAPABILITIES: List[Dict[str, Any]] = [
             ("sosemanuk", "stream-distinguisher", "sosemanuk-serpent24-fsm-audit", "stream-empirical"),
             ("mickey", "stream-distinguisher", "mickey2-irregular-clock-audit", "stream-empirical"),
             ("tiger", "hash-differential", "tiger192-collision-audit", "hash-empirical"),
+            ("printcipher", "invariant-subspace", "printcipher48-subspace-audit", "block-empirical"),
+            ("orthros", "prf-differential", "orthros128-dualbranch-audit", "prf-empirical"),
+            ("khazad", "rebound", "khazad-involutive-mds-audit", "block-empirical"),
+            ("threefish", "rotational-xor", "threefish-arx-tweak-audit", "block-empirical"),
+            ("shacal2", "boomerang", "shacal2-sha256-bc-audit", "block-empirical"),
+            ("poseidon", "algebraic", "poseidon-hades-cico-audit", "zk-empirical"),
+            ("gmimc", "algebraic", "gmimc-erf-hod-audit", "zk-empirical"),
+            ("monolith", "algebraic", "monolith64-bars-bricks-audit", "zk-empirical"),
+            ("kreyvium", "cube-like", "kreyvium-fhe-superpoly-audit", "stream-empirical"),
         )
     ],
 ]

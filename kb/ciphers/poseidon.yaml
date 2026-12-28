@@ -1,0 +1,57 @@
+cipher:
+  slug: poseidon
+  name: Poseidon
+  family: hash
+  structure: HADES Arithmetization-Oriented Sponge Permutation over Prime Field F_p
+    (Full+Partial Rounds)
+  block_bits: 192
+  key_bits: 0
+  rounds: 30
+  year: 2021
+  standard: Grassi et al. (USENIX Security 2021 / ZK-SNARK & Filecoin/StarkNet Standard)
+  verified: true
+  description: Grassi、Khovratovich、Rechberger、Roy 与 Schofnegger（USENIX Security 2021）提出的零知识证明（ZK-SNARK/STARK）算术友好海绵哈希原语
+    Poseidon（已被 Filecoin、Polygon、Zcash Orchard、StarkWare 广泛部署）。采用 HADES 设计策略：外层 R_F
+    轮全状态幂映射 S 盒 x^alpha 抵御统计攻击，中层 R_P 轮仅对首元素施加 x^alpha（每轮均乘以稠密 Cauchy MDS 矩阵）大幅削减
+    R1CS/PLONK 乘法门开销；2025-2026 年 Graeffe/结式/Gröbner 基 CICO-2 赏金攻破推进了降轮代数边界分析。
+  spec:
+    block_bits: 192
+    digest_bits: 192
+    rounds: 30
+    round_function: 在 64 位 Goldilocks 素域 p=2^64-2^32+1（t=3, alpha=7）上依次执行 R_F/2=4
+      轮全 S 盒轮 + R_P=22 轮单 S 盒部分轮 + R_F/2=4 轮全 S 盒轮，每轮均含域常数加与稠密 Cauchy MDS 矩阵乘。
+    message_schedule: 算术海绵置换（状态 3 个域元素，通过域加法吸收与截断挤出，无传统密钥调度）。
+    round_constants: SHA-256 域分隔确定性生成的 30×3 素域轮常量向量。
+    linear_layer: F_p 上 3×3 稠密 Cauchy MDS 矩阵 M_{i,j} = (x_i + y_j)^{-1} mod p（精确分支数
+      t+1=4）。
+variants:
+- name: Poseidon-Goldilocks-t3
+  block_bits: 192
+  key_bits: 0
+  rounds: 30
+  notes: Goldilocks 64 位素域 t=3, alpha=7, R_F=8, R_P=22 标准 HADES 置换
+components:
+- kind: ao-permutation
+  name: Poseidon HADES x^7 Power S-Box & Dense Cauchy MDS over Goldilocks F_p
+  source: Grassi et al., USENIX Security 2021 (ePrint 2019/458)
+  spec:
+    prime: 2^64 - 2^32 + 1
+    width_t: 3
+    alpha: 7
+    rf: 8
+    rp: 22
+test_vectors:
+- variant: Poseidon-Goldilocks-t3
+  key_hex: ''
+  plaintext_hex: '000000000000000000000000000000000000000000000000'
+  ciphertext_hex: 8f048054e4fbf5ed33477d634a39534baa2e450cb41a2b3e
+  source: Poseidon-Goldilocks-t3 reference implementation deterministic vector
+  verified: true
+  notes: 全零状态 30 轮 HADES 置换输出确定性核验通过。
+- variant: Poseidon-Goldilocks-t3
+  key_hex: ''
+  plaintext_hex: '010000000000000002000000000000000300000000000000'
+  ciphertext_hex: 16f84c0599cb0aa8d18c57d73e354b63180eed9a05521a4f
+  source: Poseidon-Goldilocks-t3 reference implementation verified vector
+  verified: true
+  notes: 非零域输入 (1, 2, 3) 30 轮置换输出核验通过。

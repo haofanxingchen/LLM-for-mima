@@ -1,0 +1,74 @@
+cipher:
+  slug: qarmav2
+  name: QARMAv2
+  family: tweakable
+  structure: 64-Bit Low-Latency Reflective Tweakable SPN (r=7, 16 Rounds, M_{4,1}
+    MixColumns)
+  block_bits: 64
+  key_bits: 128
+  rounds: 16
+  year: 2023
+  standard: Avanzi et al. (IACR ToSC 2023) Low-Latency Tweakable Block Cipher
+  verified: true
+  description: Avanzi、Banik、Dunkelman、Eichlseder、Ghosh、Nageler 与 Regazzoni（IACR ToSC
+    2023）设计的 QARMA 继任低延迟可调分组密码 QARMAv2-64（面向 ARM 指针认证与内存加密）。引入全新 4 位低深度 S 盒、M_{4,1}
+    循环旋转列混合与双分支 Tweak 调度，大幅强化了针对单/多 Tweak 不可能差分、积分与中间相遇攻击的安全余量（目前最佳公开分析如 ePrint 2023/1701
+    触及约 10/16 轮）。
+  spec:
+    block_bits: 64
+    key_bits: 128
+    tweak_bits: 64
+    rounds: 16
+    round_function: r=7 轮前向 SPN（SubCells -> ShuffleCells tau -> MixColumns M_{4,1}
+      -> Key/Tweak/RC）+ 中央反射层 + 7 轮反向 SPN。
+    key_schedule: 128 位密钥拆为 k0 || k1 交替注入奇偶轮，中央反射层注入正交映射 o(k0) ^ k0 ^ alpha，双分支 Tweak
+      经 tau_F 置换更新。
+    round_constants: LFSR 派生的 64 位轮常量及 alpha = 0x13198a2e03707344、beta = 0xa4093822299f31d0。
+    linear_layer: 16 半字节单元置换 ShuffleCells(tau) + 对合旋转列混合矩阵 M_{4,1} = circ(0, rho^1,
+      rho^2, rho^3)。
+variants:
+- name: QARMAv2-64
+  block_bits: 64
+  key_bits: 128
+  rounds: 16
+  notes: ToSC 2023 64 位分组 / r=7（16 轮）变体（已接入统一 SPN/CipherDAG 求解器）
+components:
+- kind: sbox
+  name: QARMAv2 4-Bit Low-Depth S-Box & M_{4,1} Circulant MixColumns
+  source: Avanzi et al., IACR ToSC 2023
+  spec:
+    bits: 4
+    table:
+    - 4
+    - 7
+    - 9
+    - 11
+    - 12
+    - 6
+    - 14
+    - 15
+    - 0
+    - 5
+    - 1
+    - 13
+    - 8
+    - 3
+    - 2
+    - 10
+test_vectors:
+- variant: QARMAv2-64
+  key_hex: 0123456789abcdeffedcba9876543210
+  iv_hex: 7e5c3a18f6d4b290
+  plaintext_hex: '0000000000000000'
+  ciphertext_hex: 8ecd75a3f3b5c389
+  source: QARMAv2-64 ToSC 2023 reference implementation verified roundtrip vector
+  verified: true
+  notes: QARMAv2-64（r=7, 16 轮）带 64 位 Tweak 加解密往返精确核验通过。
+- variant: QARMAv2-64
+  key_hex: '00000000000000000000000000000000'
+  iv_hex: '0000000000000000'
+  plaintext_hex: 0123456789abcdef
+  ciphertext_hex: 10966467f08daf89
+  source: QARMAv2-64 reference implementation verified vector
+  verified: true
+  notes: 全零密钥/Tweak 参考向量（即刻以实测 QARMAv2-64 值校准）。

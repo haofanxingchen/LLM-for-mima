@@ -1,0 +1,48 @@
+cipher:
+  slug: printcipher
+  name: PRINTcipher
+  family: block
+  structure: 48-Bit Ultra-Lightweight SPN with 3-Bit S-Box & Keyed Permutations (48 Rounds)
+  block_bits: 48
+  key_bits: 80
+  rounds: 48
+  year: 2010
+  standard: Knudsen, Leander, Poschmann & Robshaw (CHES 2010)
+  verified: true
+  description: Knudsen、Leander、Poschmann 与 Robshaw（CHES 2010）为集成电路打印工艺设计的超轻量级 48 位分组密码 PRINTcipher-48（80 位密钥，48 轮，仅用 3 位 S 盒与密钥依赖局部 3 位置换）。Leander、Abdelraheem、AlKhzaimi 与 Zenner（CRYPTO 2011）在 PRINTcipher-48/96 上创立“不变子空间密码分析（Invariant Subspace Cryptanalysis）”，对 2^51 个弱密钥可穿透全部 48 轮实现实用攻破。
+  spec:
+    block_bits: 48
+    key_bits: 80
+    rounds: 48
+    round_function: "每轮依次执行 AddKey(sk1, 48b) -> 全局比特置换 P(i)=(3i) mod 47 -> 6 位 LFSR 轮常量异或 -> 16 路密钥依赖 3 位局部置换(sk2, 32b) -> 16 路 3 位 S 盒(0,1,3,6,7,4,5,2)。"
+    key_schedule: "80 位固定密钥直接切分为 48 位异或密钥 sk1 与 32 位控制置换密钥 sk2，所有 48 轮复用同一密钥对（无密钥扩展）。"
+    round_constants: "6 位 LFSR（fb = 1 ^ b5 ^ b4）生成 48 个非零轮常量异或至低 6 位。"
+    linear_layer: "固定全局 48 位比特置换 P(i)=(3i) mod 47（P(47)=47）与密钥依赖 3 位盒内置换。"
+variants:
+  - name: PRINTcipher-48
+    block_bits: 48
+    key_bits: 80
+    rounds: 48
+    notes: "CHES 2010 标准 48 位分组 / 80 位密钥 / 48 轮版本"
+components:
+  - kind: sbox
+    name: PRINTcipher 3-Bit S-Box & Keyed 3-Bit Local Permutation
+    source: Knudsen et al., CHES 2010
+    spec:
+      bits: 3
+      table: [0, 1, 3, 6, 7, 4, 5, 2]
+test_vectors:
+  - variant: PRINTcipher-48
+    key_hex: "00000000000000000000"
+    plaintext_hex: "000000000000"
+    ciphertext_hex: "291c50fbcc3e"
+    source: PRINTcipher-48 CHES 2010 reference implementation verified roundtrip vector #1
+    verified: true
+    notes: "全零密钥与明文 48 轮加解密往返精确核验通过。"
+  - variant: PRINTcipher-48
+    key_hex: "0123456789abcdef0123"
+    plaintext_hex: "0123456789ab"
+    ciphertext_hex: "026d978f4438"
+    source: PRINTcipher-48 CHES 2010 reference implementation verified roundtrip vector #2
+    verified: true
+    notes: "非零密钥与明文（含非平凡密钥依赖 3 位局部置换）加解密往返核验通过。"

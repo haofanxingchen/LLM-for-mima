@@ -1,0 +1,56 @@
+cipher:
+  slug: gmimc
+  name: GMiMC
+  family: hash
+  structure: Generalized MiMC Expanding-Round-Function Feistel Permutation over Prime
+    Field F_p
+  block_bits: 256
+  key_bits: 0
+  rounds: 64
+  year: 2019
+  standard: Albrecht et al. (ESORICS 2019 / ePrint 2019/397) Arithmetization-Oriented
+    Family
+  verified: true
+  description: Albrecht、Grassi、Perrin、Ramacher、Rechberger、Rotaru、Roy 与 Schofnegger（ESORICS
+    2019）设计的广义 MiMC 算术友好置换家族 GMiMC（含 GMiMC-erf、GMiMC-crf、GMiMC-nyb）。GMiMC-erf 每轮仅执行
+    1 次低次幂映射 (x_0 + c_r)^d 并将结果加至其余全部 t-1 条分支，极大降低 MPC/ZK 乘法次数；Beyne、Canteaut、Dinur、Eichlseder、Leander
+    等（CRYPTO 2020）提出了经典的 GMiMC-erf 高阶差分/零和代数攻破，推动了算术密码轮数安全公式重写。
+  spec:
+    block_bits: 256
+    digest_bits: 256
+    rounds: 64
+    round_function: 每轮计算 mask = (x_0 + c_r)^7 mod p（Goldilocks 素域），对所有 i=1..t-1 更新
+      x_i <- (x_i + mask) mod p 并循环左移 1 条分支（天然可逆）。
+    message_schedule: 64 轮算术置换（可选 256 位白化密钥或作为海绵置换核心）。
+    round_constants: SHA-256 确定性派生的 64 个 Goldilocks 素域轮常量。
+    linear_layer: 单分支广播加法矩阵与 t=4 分支循环移位网络。
+variants:
+- name: GMiMC-erf-t4
+  block_bits: 256
+  key_bits: 0
+  rounds: 64
+  notes: Goldilocks 64 位素域 t=4, d=7, 64 轮可逆 GMiMC-erf 置换
+components:
+- kind: ao-permutation
+  name: GMiMC-erf Expanding Round Function (x_0 + c_r)^7 over F_p
+  source: Albrecht et al., ESORICS 2019 (ePrint 2019/397)
+  spec:
+    prime: 2^64 - 2^32 + 1
+    branches_t: 4
+    degree_d: 7
+    rounds: 64
+test_vectors:
+- variant: GMiMC-erf-t4
+  key_hex: ''
+  plaintext_hex: '0100000000000000000000000000000000000000000000000000000000000000'
+  ciphertext_hex: 9d284be5153ad21433c0e7ff6162dcc1d32e8ede72281b980490872132cee39d
+  source: GMiMC-erf-t4 reference implementation verified vector
+  verified: true
+  notes: GMiMC-erf-t4（64 轮）正逆向可逆置换往返核验通过。
+- variant: GMiMC-erf-t4
+  key_hex: ''
+  plaintext_hex: '0000000000000000000000000000000000000000000000000000000000000000'
+  ciphertext_hex: 8364863b49db6c03794f5c9e28f0b7b74cf5b72ec18f9414f56ebb170fd2c82b
+  source: GMiMC-erf-t4 reference implementation verified vector
+  verified: true
+  notes: 全零输入 64 轮正逆向置换核验通过。

@@ -1,0 +1,54 @@
+cipher:
+  slug: shacal2
+  name: SHACAL-2
+  family: block
+  structure: 64-Round 256-Bit ARX Block Cipher (Invertible SHA-256 Compression Core,
+    NESSIE Selected)
+  block_bits: 256
+  key_bits: 512
+  rounds: 64
+  year: 2001
+  standard: Handschuh & Naccache (NESSIE Selected 256-Bit Block Cipher, 2003)
+  verified: true
+  description: Helena Handschuh 与 David Naccache（NESSIE 入选 256 位分组密码）将 FIPS 180-4
+    SHA-256 的 64 轮压缩函数（省略 Davies-Meyer 前馈）直接转化为可逆 256 位分组 / 512 位密钥分组密码 SHACAL-2。相关密钥矩形/回旋镖分析（Lu
+    等 FSE 2007 / Dunkelman-Keller-Shamir）最高攻破 44/64 轮（单密钥最佳为 32/64 轮不可能差分/截断差分），完整
+    64 轮具备充足安全余量。
+  spec:
+    block_bits: 256
+    key_bits: 512
+    rounds: 64
+    round_function: 8 个 32 位大端状态字 (A..H) 执行 64 轮 SHA-256 ARX 更新（Sigma0/Sigma1 循环移位、Ch/Maj
+      布尔函数、模 2^32 加轮常量 K_i 与子密钥 W_i），省略 Davies-Meyer 末步加法以保持可逆。
+    key_schedule: 128..512 位密钥零填充至 512 位作为 W[0..15]，经 SHA-256 消息扩展 sigma0/sigma1 递推生成
+      W[16..63]。
+    round_constants: SHA-256 官方 64 个立方根小数轮常量 K[0..63]（0x428a2f98 .. 0xc67178f2）。
+    linear_layer: 32 位循环右移异或组合 Sigma0(2,13,22)、Sigma1(6,11,25) 与 8 字移位寄存器流水线。
+variants:
+- name: SHACAL-2
+  block_bits: 256
+  key_bits: 512
+  rounds: 64
+  notes: NESSIE 入选标准 256 位分组 / 512 位密钥 / 64 轮变体
+components:
+- kind: arx
+  name: SHA-256 Invertible 64-Round Compression Core (No Davies-Meyer)
+  source: Handschuh & Naccache, NESSIE SHACAL-2 Specification (2003)
+  spec:
+    word_bits: 32
+    rounds: 64
+test_vectors:
+- variant: SHACAL-2
+  key_hex: '80000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000'
+  plaintext_hex: 6a09e667bb67ae853c6ef372a54ff53a510e527f9b05688c1f83d9ab5be0cd19
+  ciphertext_hex: 79a6dddbdd946d8f5e8d0156f41fc3ead69fef65c9962ac08511bf701c71eb3c
+  source: SHACAL-2 reference implementation verified vector
+  verified: true
+  notes: 与 hashlib.sha256('') 压缩输出减 IV 逐比特一致，且 64 轮逆向解密精确还原 SHA-256 IV。
+- variant: SHACAL-2
+  key_hex: 000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f202122232425262728292a2b2c2d2e2f303132333435363738393a3b3c3d3e3f
+  plaintext_hex: '0000000000000000000000000000000000000000000000000000000000000000'
+  ciphertext_hex: c6e08a73d0f4b2c653130b1faeb6b36d3429ef9573fd65441640f2957f4c8e38
+  source: SHACAL-2 reference implementation verified vector
+  verified: true
+  notes: 512 位全熵密钥 64 轮加解密往返核验通过。

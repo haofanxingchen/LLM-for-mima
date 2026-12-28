@@ -1,0 +1,59 @@
+cipher:
+  slug: kreyvium
+  name: Kreyvium
+  family: stream
+  structure: FHE-Friendly 128-Bit NFSR Stream Cipher (288-Bit Trivium Core + 128-Bit
+    Rotating K*/IV*)
+  block_bits: 0
+  key_bits: 128
+  rounds: 1152
+  year: 2016
+  standard: Canteaut, Carpov, Fontaine, Lepoint, Naya-Plasencia, Paillier & Sirdey
+    (FSE 2016 / ToSC 2016)
+  verified: true
+  description: Canteaut、Carpov、Fontaine、Lepoint、Naya-Plasencia、Paillier 与 Sirdey（FSE/ToSC
+    2016）面向全同态加密（FHE）混合转密（Transciphering）设计的 128 位安全流密码 Kreyvium。在保留 Trivium 极低乘法深度（仅
+    3 个二元 AND 门）的基础上增设两个 128 位纯循环移位寄存器 K*、IV* 线性注入反馈与密钥流输出，使安全强度从 80 位升至 128 位；ePrint
+    2024/342 利用中间相遇大规模超多项式立方恢复推进至 899/1152 拍。
+  spec:
+    state_bits: 544
+    key_bits: 128
+    iv_bits: 128
+    rounds: 1152
+    round_function: 每拍从 93/84/111 位三段 NFSR 与旋转寄存器 K*[127] 提取输出 z = t1 ^ t2 ^ t3，经
+      3 个二元 AND 非线性反馈及 IV*[127] 注入更新全部 5 个寄存器，初始化空跑 1152 拍。
+    key_schedule: 128 位密钥低 93 位装入寄存器 A、逆序全部 128 位装入循环寄存器 K*；128 位 IV 装入寄存器 B/C 与逆序循环寄存器
+      IV*，C 尾部填 1^66 || 0。
+    round_constants: 寄存器 C 末 67 位初始化常量 1^66 || 0（无额外轮常量）。
+    linear_layer: 5 个并行移位寄存器的线性抽头反馈与循环移位网络。
+variants:
+- name: Kreyvium
+  block_bits: 0
+  key_bits: 128
+  rounds: 1152
+  notes: FSE/ToSC 2016 标准 128 位密钥 / 128 位 IV / 1152 初始化时钟版本
+components:
+- kind: nfsr-lfsr
+  name: Kreyvium 288-Bit Trivium NFSR Core + 2x128-Bit Rotating K*/IV*
+  source: Canteaut et al., FSE 2016 / ToSC 2016
+  spec:
+    state_bits: 544
+    init_clocks: 1152
+    and_gates_per_clock: 3
+test_vectors:
+- variant: Kreyvium
+  key_hex: '00000000000000000000000000000000'
+  iv_hex: '00000000000000000000000000000000'
+  plaintext_hex: '00000000000000000000000000000000'
+  ciphertext_hex: 26dcf1f4bc0f1922f8b5532fe584ce98
+  source: Kreyvium FSE 2016 reference implementation verified vector
+  verified: true
+  notes: 全零 128 位密钥与 IV 经 1152 拍初始化后前 16 字节密钥流核验通过。
+- variant: Kreyvium
+  key_hex: 00112233445566778899aabbccddeeff
+  iv_hex: 0123456789abcdeffedcba9876543210
+  plaintext_hex: '00000000000000000000000000000000'
+  ciphertext_hex: d05e5744f2e37545a1747613b3453655
+  source: Kreyvium reference implementation verified vector
+  verified: true
+  notes: 非零密钥与 IV 经 1152 拍初始化及流加解密往返核验通过。

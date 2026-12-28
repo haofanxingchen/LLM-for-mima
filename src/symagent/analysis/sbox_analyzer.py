@@ -693,8 +693,8 @@ def profile_8bit_sbox(sbox: Sequence[int], *, name: str = "", compute_bct: bool 
 
 
 def builtin_8bit_sboxes() -> Dict[str, Tuple[str, List[int]]]:
-    """Return 15 verified 8-bit S-boxes directly from SymAgent's cipher library."""
-    from ..ciphers import aria, belt, clefia, groestl, kuznyechik, sm4, snow_3g, streebog, whirlpool, zuc
+    """Return 19 verified 8-bit S-boxes directly from SymAgent's cipher library."""
+    from ..ciphers import aria, belt, clefia, groestl, khazad, kuznyechik, monolith, skinny, skipjack, sm4, snow_3g, streebog, whirlpool, zuc
 
     return {
         "aes": ("AES / Grøstl / SNOW-3G S1 (Rijndael)", list(groestl.AES_SBOX)),
@@ -712,6 +712,10 @@ def builtin_8bit_sboxes() -> Dict[str, Tuple[str, List[int]]]:
         "zuc_s1": ("ZUC S1 (GB/T 33133)", list(zuc.S1)),
         "clefia_s0": ("CLEFIA S0 (RFC 6114)", list(clefia.S0)),
         "clefia_s1": ("CLEFIA S1 (RFC 6114)", list(clefia.S1)),
+        "skinny8": ("SKINNY-128 / Romulus 8-bit S-box", list(skinny.SBOX8)),
+        "khazad": ("KHAZAD Involutive P/Q 8-bit S-box (NESSIE)", list(khazad.SBOX)),
+        "skipjack": ("Skipjack F-table 8-bit S-box (FIPS 185)", list(skipjack.FTABLE)),
+        "monolith8": ("Monolith-64 Bars 8-bit S-box (ToSC 2024)", list(monolith.SBOX8)),
     }
 
 

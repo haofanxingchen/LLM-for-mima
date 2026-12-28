@@ -1,0 +1,110 @@
+papers:
+  - slug: gong2011klein
+    title: "KLEIN: A New Family of Lightweight Block Ciphers"
+    authors: "Zheng Gong, Svetla Nikova, Yee Wei Law"
+    year: 2011
+    venue: "RFIDSec 2011 (LNCS 7055, pp. 1-18)"
+    url: "https://doi.org/10.1007/978-3-642-25286-0_1"
+    category: "1.3"
+    subcategory: "design-lightweight-spn"
+    tags: [klein, spn, lightweight, mds, involution, rfid]
+    abstract: "Introduces the KLEIN-64/80/96 family of lightweight 64-bit SPN block ciphers combining a 4-bit involutive S-box with AES-style GF(2^8) MixNibbles diffusion and a Feistel key schedule."
+
+  - slug: lallemand2014klein
+    title: "Cryptanalysis of KLEIN"
+    authors: "Virginie Lallemand, María Naya-Plasencia"
+    year: 2014
+    venue: "FSE 2014 (LNCS 8540, pp. 451-470)"
+    url: "https://doi.org/10.1007/978-3-662-46706-0_23"
+    category: "1.1"
+    subcategory: "truncated-differential"
+    tags: [klein, truncated-differential, spn, key-recovery, lightweight]
+    abstract: "Presents improved single-key truncated differential attacks on KLEIN reaching 8/12 rounds of KLEIN-64 (T=2^45.5, D=2^34.3) and 10/16 rounds of KLEIN-80 (T=2^66.5)."
+
+  - slug: knudsen2010printcipher
+    title: "PRINTcipher: A Block Cipher for IC-Printing"
+    authors: "Lars R. Knudsen, Gregor Leander, Axel Poschmann, Matthew J. B. Robshaw"
+    year: 2010
+    venue: "CHES 2010 (LNCS 6225, pp. 16-32)"
+    url: "https://doi.org/10.1007/978-3-642-15031-9_2"
+    category: "1.3"
+    subcategory: "design-lightweight-spn"
+    tags: [printcipher, lightweight, 3bit-sbox, keyed-permutation, invariant-subspace]
+    abstract: "Introduces PRINTcipher-48 and PRINTcipher-96 for IC-printing applications, featuring 3-bit S-boxes, key-dependent local 3-bit permutations, and repeated round keys."
+
+  - slug: barreto2000khazad
+    title: "The Khazad Legacy-Level Block Cipher"
+    authors: "Paulo S. L. M. Barreto, Vincent Rijmen"
+    year: 2000
+    venue: "First Open NESSIE Workshop (2000)"
+    url: "https://www.cosic.esat.kuleuven.be/nessie/workshop/submissions/khazad.zip"
+    category: "1.3"
+    subcategory: "design-spn"
+    tags: [khazad, spn, involution, mds, hadamard, nessie]
+    abstract: "Specifies the NESSIE finalist 64-bit 8-round fully involutive SPN block cipher KHAZAD built from recursive 4-bit P/Q involutions and an involutive 8x8 GF(2^8) Hadamard MDS matrix."
+
+  - slug: muller2003khazad-integral
+    title: "A New Attack Against Khazad"
+    authors: "Frédéric Muller"
+    year: 2003
+    venue: "ASIACRYPT 2003 (LNCS 2894, pp. 347-358)"
+    url: "https://doi.org/10.1007/978-3-540-40061-5_22"
+    category: "1.1"
+    subcategory: "integral-cryptanalysis"
+    tags: [khazad, integral, square-attack, spn, nessie]
+    abstract: "Demonstrates a 5/8-round single-key integral/collision key-recovery attack against KHAZAD (T=2^91, D=2^64), confirming full 8-round KHAZAD retains strong security margin."
+
+  - slug: handschuh2003shacal2
+    title: "SHACAL-2 (NESSIE Selected 256-Bit Block Cipher)"
+    authors: "Helena Handschuh, David Naccache"
+    year: 2003
+    venue: "NESSIE Portfolio Specification (2003)"
+    url: "https://www.cosic.esat.kuleuven.be/nessie/reports/phase2/shacal2-spec.pdf"
+    category: "1.3"
+    subcategory: "design-arx-block"
+    tags: [shacal2, sha256, arx, block-cipher, nessie, 256bit-block]
+    abstract: "Specifies the NESSIE-selected 256-bit block / 512-bit key / 64-round block cipher SHACAL-2 derived directly from the invertible SHA-256 compression core."
+
+  - slug: lu2007shacal2-rectangle
+    title: "Related-Key Rectangle Attack on 42-Round SHACAL-2"
+    authors: "Jiqiang Lu, Jongsung Kim, Nathan Keller, Orr Dunkelman"
+    year: 2006
+    venue: "ISC 2006 (LNCS 4176, pp. 85-100)"
+    url: "https://doi.org/10.1007/11836810_7"
+    category: "1.1"
+    subcategory: "boomerang-rectangle"
+    tags: [shacal2, rectangle, boomerang, related-key, arx]
+    abstract: "Presents related-key rectangle cryptanalysis reaching 42/64 rounds of SHACAL-2 (and follow-up work reaching 44/64 rounds) in time below 2^512 while leaving full 64-round SHACAL-2 secure."
+
+  - slug: albrecht2019gmimc
+    title: "Feistel Structures for MPC, and More (GMiMC)"
+    authors: "Martin R. Albrecht, Lorenzo Grassi, Léo Perrin, Sebastian Ramacher, Christian Rechberger, Dragos Rotaru, Arnab Roy, Markus Schofnegger"
+    year: 2019
+    venue: "ESORICS 2019 (LNCS 11736, pp. 151-171)"
+    url: "https://eprint.iacr.org/2019/397"
+    category: "1.3"
+    subcategory: "design-ao-zk"
+    tags: [gmimc, mimc, feistel, zk, mpc, arithmetization-oriented]
+    abstract: "Introduces the GMiMC family of generalized Feistel arithmetization-oriented permutations over F_p (GMiMC-erf, GMiMC-crf, GMiMC-nyb) minimizing multiplicative complexity in MPC and ZK circuits."
+
+  - slug: beyne2020gmimc-algebraic
+    title: "Out of Oddity — New Cryptanalytic Techniques Against Symmetric Primitives Optimized for Integrity Proof Systems"
+    authors: "Tim Beyne, Anne Canteaut, Itai Dinur, Maria Eichlseder, Gregor Leander, Gaëtan Leurent, María Naya-Plasencia, Léo Perrin, Yu Sasaki, Yosuke Todo, Friedrich Wiemer"
+    year: 2020
+    venue: "CRYPTO 2020 (LNCS 12172, pp. 299-328)"
+    url: "https://eprint.iacr.org/2020/188"
+    category: "1.1"
+    subcategory: "algebraic-zk"
+    tags: [gmimc, poseidon, algebraic-cryptanalysis, higher-order-differential, zk, ao]
+    abstract: "Develops new algebraic, univariate/multivariate interpolation, and higher-order differential attacks on arithmetization-oriented ciphers, breaking reduced- and originally proposed GMiMC-erf instances."
+
+  - slug: canteaut2016kreyvium
+    title: "Stream Ciphers: A Practical Solution for Efficient Homomorphic-Ciphertext Compression (Kreyvium)"
+    authors: "Anne Canteaut, Sergiu Carpov, Caroline Fontaine, Tancrède Lepoint, María Naya-Plasencia, Pascal Paillier, Renaud Sirdey"
+    year: 2016
+    venue: "FSE 2016 (LNCS 9783, pp. 313-333) / Journal of Cryptology"
+    url: "https://eprint.iacr.org/2015/113"
+    category: "1.3"
+    subcategory: "design-fhe-stream"
+    tags: [kreyvium, trivium, fhe, transciphering, stream-cipher, nfsr]
+    abstract: "Introduces the 128-bit FHE-friendly stream cipher Kreyvium extending Trivium with two 128-bit rotating registers K* and IV* to enable low-multiplicative-depth homomorphic transciphering."

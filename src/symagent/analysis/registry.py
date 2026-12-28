@@ -102,6 +102,9 @@ def methods() -> List[Dict[str, str]]:
                 ("gift-cofb", "GIFTb-128 (GIFT-COFB)"),
                 ("photon", "PHOTON-144"),
                 ("spongent", "Spongent-pi[88]"),
+                ("klein", "KLEIN-64"),
+                ("princev2", "PRINCEv2"),
+                ("qarmav2", "QARMAv2-64"),
             )
             for entry in (
                 {

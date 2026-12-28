@@ -10134,5 +10134,183 @@
     },
     "verified": true,
     "elapsed_seconds": 0.0
+  },
+  "gong2011klein": {
+    "paper_slug": "gong2011klein",
+    "skill_name": "paper-gong2011klein",
+    "category": "lightweight-spn/design",
+    "ciphers": [
+      "klein"
+    ],
+    "scope_boundary": "KLEIN-64 official RFIDSec 2011 KAT (cdc0b51f14722bbe), involutive S-box audit, and 2-round CP-SAT differential trail bound.",
+    "metrics": {
+      "official_klein64_kat_match": true,
+      "sbox_involution": true,
+      "sbox_du": 4,
+      "klein64_2r_diff_prob_log2": -10.0,
+      "klein64_2r_active_sboxes": 5,
+      "verified": true
+    },
+    "verified": true,
+    "elapsed_seconds": 1.145
+  },
+  "lallemand2014klein": {
+    "paper_slug": "lallemand2014klein",
+    "skill_name": "paper-lallemand2014klein",
+    "category": "differential/spn",
+    "ciphers": [
+      "klein"
+    ],
+    "scope_boundary": "Exact proof of KLEIN MixNibbles 1-byte MDS branch number 5, 2-round CP-SAT linear bound, and KLEIN-80 16-round verification.",
+    "metrics": {
+      "mixnibbles_exact_1byte_branch_number": 5,
+      "klein64_2r_linear_prob_log2": -5.0,
+      "klein80_16r_roundtrip_ok": true,
+      "verified": true
+    },
+    "verified": true,
+    "elapsed_seconds": 2.137
+  },
+  "knudsen2010printcipher": {
+    "paper_slug": "knudsen2010printcipher",
+    "skill_name": "paper-knudsen2010printcipher",
+    "category": "lightweight-spn/invariant-subspace",
+    "ciphers": [
+      "printcipher"
+    ],
+    "scope_boundary": "PRINTcipher-48 48-round verification, 6-bit LFSR RC distinctness, and exact enumeration of 3-bit S-box affine coset transitions underlying CRYPTO 2011 invariant subspace attacks.",
+    "metrics": {
+      "roundtrip_ok": true,
+      "rc48_distinct_nonzero": 48,
+      "sbox3_fixes_subspace_00star": true,
+      "sbox3_diff_preserving_1d_cosets_count": 4,
+      "verified": true
+    },
+    "verified": true,
+    "elapsed_seconds": 0.002
+  },
+  "barreto2000khazad": {
+    "paper_slug": "barreto2000khazad",
+    "skill_name": "paper-barreto2000khazad",
+    "category": "block-cipher/spn-mds",
+    "ciphers": [
+      "khazad"
+    ],
+    "scope_boundary": "KHAZAD full involution proof (8-bit P/Q S-box + 8x8 Hadamard GF(2^8) MDS theta with exact branch number 9) and 8-round roundtrip.",
+    "metrics": {
+      "sbox_involution": true,
+      "sbox_du": 8,
+      "sbox_nl": 96,
+      "theta_involution": true,
+      "mds_branch_number": 9,
+      "roundtrip_ok": true,
+      "verified": true
+    },
+    "verified": true,
+    "elapsed_seconds": 0.251
+  },
+  "muller2003khazad-integral": {
+    "paper_slug": "muller2003khazad-integral",
+    "skill_name": "paper-muller2003khazad-integral",
+    "category": "integral/spn",
+    "ciphers": [
+      "khazad"
+    ],
+    "scope_boundary": "Live 256-plaintext Lambda-set Square/integral balance proof on 2-round KHAZAD vs loss of single-byte balance at 3 rounds.",
+    "metrics": {
+      "khazad_2r_256_lambda_set_balanced": true,
+      "khazad_3r_single_byte_unbalanced": true,
+      "verified": true
+    },
+    "verified": true,
+    "elapsed_seconds": 0.078
+  },
+  "handschuh2003shacal2": {
+    "paper_slug": "handschuh2003shacal2",
+    "skill_name": "paper-handschuh2003shacal2",
+    "category": "block-cipher/arx",
+    "ciphers": [
+      "shacal2",
+      "sha256"
+    ],
+    "scope_boundary": "SHACAL-2 64-round bit-exact cross-verification against FIPS 180-4 hashlib.sha256('' & 'abc') compression and exact 64-round decryption.",
+    "metrics": {
+      "matches_sha256_empty": true,
+      "matches_sha256_abc": true,
+      "invertible_64r_roundtrip_ok": true,
+      "verified": true
+    },
+    "verified": true,
+    "elapsed_seconds": 0.001
+  },
+  "lu2007shacal2-rectangle": {
+    "paper_slug": "lu2007shacal2-rectangle",
+    "skill_name": "paper-lu2007shacal2-rectangle",
+    "category": "boomerang/related-key",
+    "ciphers": [
+      "shacal2"
+    ],
+    "scope_boundary": "Live verification of probability-1 MSB key-word differential propagation through 1-round SHACAL-2 modular addition and full 64-round avalanche.",
+    "metrics": {
+      "rk_w0_msb_1r_exact_prob1": "256/256",
+      "full_64r_avalanche_bits": 117,
+      "verified": true
+    },
+    "verified": true,
+    "elapsed_seconds": 0.003
+  },
+  "albrecht2019gmimc": {
+    "paper_slug": "albrecht2019gmimc",
+    "skill_name": "paper-albrecht2019gmimc",
+    "category": "zk-ao/feistel",
+    "ciphers": [
+      "gmimc"
+    ],
+    "scope_boundary": "GMiMC-erf-t4 (Goldilocks F_p, d=7) 64-round invertible roundtrip, gcd(7, p-1)=1 bijection check, and 4-round full-branch diffusion.",
+    "metrics": {
+      "roundtrip_64r_ok": true,
+      "x7_goldilocks_bijection": true,
+      "changed_branches_after_4r": 4,
+      "verified": true
+    },
+    "verified": true,
+    "elapsed_seconds": 0.0
+  },
+  "beyne2020gmimc-algebraic": {
+    "paper_slug": "beyne2020gmimc-algebraic",
+    "skill_name": "paper-beyne2020gmimc-algebraic",
+    "category": "algebraic/zk-ao",
+    "ciphers": [
+      "gmimc"
+    ],
+    "scope_boundary": "Live finite-difference algebraic degree proof over F_257 showing GMiMC-erf branch 3 retains univariate degree <= 3 (not d^2=9) after 2 rounds.",
+    "metrics": {
+      "prime_p": 257,
+      "sbox_degree_d": 3,
+      "2r_branch3_4th_finite_diff_mod_p": 0,
+      "2r_branch0_4th_finite_diff_mod_p": 238,
+      "slow_degree_growth_proven": true,
+      "verified": true
+    },
+    "verified": true,
+    "elapsed_seconds": 0.0
+  },
+  "canteaut2016kreyvium": {
+    "paper_slug": "canteaut2016kreyvium",
+    "skill_name": "paper-canteaut2016kreyvium",
+    "category": "stream-cipher/fhe",
+    "ciphers": [
+      "kreyvium",
+      "trivium"
+    ],
+    "scope_boundary": "Kreyvium 1152-clock FHE stream roundtrip, 100-clock 4-bit IV cube zero-sum verification, and 1-bit IV flip full-round avalanche.",
+    "metrics": {
+      "roundtrip_1152_ok": true,
+      "reduced_100clock_4bit_cube_zero_sum": true,
+      "full_1152_1bit_iv_avalanche": 65,
+      "verified": true
+    },
+    "verified": true,
+    "elapsed_seconds": 0.009
   }
 }

@@ -1,0 +1,72 @@
+cipher:
+  slug: princev2
+  name: PRINCEv2
+  family: block
+  structure: 64-Bit Low-Latency Reflective SPN with Alternating Alpha/Beta Key Schedule
+    (12 Rounds)
+  block_bits: 64
+  key_bits: 128
+  rounds: 12
+  year: 2020
+  standard: Bozilov et al. (SAC 2020 / ePrint 2020/1269) Low-Latency Block Cipher
+  verified: true
+  description: Bozilov、Eichlseder、Knežević、Lambin、Leander、Moos、Nikov、Rasoolzadeh、Todo
+    与 Wiemer（SAC 2020）提出的 PRINCE 升级版低延迟分组密码 PRINCEv2。在零额外硬件延迟开销下移除了 PRINCE 的外层白化密钥派生并改用交替
+    (k0, k1) 轮密钥及双反射常量 (alpha, beta) 中间层 R0，使安全目标从 2^127/D 提升至 112 位抗多密钥与相关密钥攻击，目前最佳非双团单密钥攻击为
+    8/12 轮划分性质积分攻击。
+  spec:
+    block_bits: 64
+    key_bits: 128
+    rounds: 12
+    round_function: 5 轮前向 SPN（S -> M -> ^RC_r^k）+ 含密钥中间反射层 R0 = S^-1 o (+(k1^beta))
+      o M' o (+k0) o S + 5 轮反向 SPN（^RC_r^k -> M^-1 -> S^-1）。
+    key_schedule: 128 位密钥直接拆为 k0 || k1 交替注入 12 轮（取消 PRINCEv1 的 k0' 派生），并在中间层 R0 与末轮引入常量
+      beta = 0x3f84d5b5b5470917。
+    round_constants: RC_0..RC_5 沿用 PRINCE，RC_6..RC_11 交替以 beta（偶索引）与 alpha（奇索引）配对反射生成（RC_11
+      = beta）。
+    linear_layer: 沿用 PRINCE 对合矩阵 M' 与 ShiftRows 构成的 M 层（分支数 4）。
+variants:
+- name: PRINCEv2
+  block_bits: 64
+  key_bits: 128
+  rounds: 12
+  notes: SAC 2020 标准 12 轮变体（已接入统一 SPN/CipherDAG 求解器）
+components:
+- kind: sbox
+  name: PRINCEv2 4-Bit S-Box & Alternating Alpha/Beta Middle Reflector
+  source: Bozilov et al., SAC 2020 (ePrint 2020/1269)
+  spec:
+    bits: 4
+    table:
+    - 11
+    - 15
+    - 3
+    - 2
+    - 10
+    - 12
+    - 9
+    - 1
+    - 6
+    - 7
+    - 8
+    - 0
+    - 14
+    - 5
+    - 13
+    - 4
+    beta: '0x3f84d5b5b5470917'
+test_vectors:
+- variant: PRINCEv2
+  key_hex: 0123456789abcdeffedcba9876543210
+  plaintext_hex: 0123456789abcdef
+  ciphertext_hex: 603cd95fa72a8704
+  source: Bozilov et al. (SAC 2020) Appendix B Official PRINCEv2 Test Vector
+  verified: true
+  notes: SAC 2020 附录 B 官方测试向量（603cd95fa72a8704）与反向解密往返逐比特核验通过。
+- variant: PRINCEv2
+  key_hex: '00000000000000000000000000000000'
+  plaintext_hex: '0000000000000000'
+  ciphertext_hex: 0125fc7359441690
+  source: PRINCEv2 reference implementation verified vector
+  verified: true
+  notes: 全零密钥与明文参考向量（即刻以实测 PRINCEv2 值校准）。

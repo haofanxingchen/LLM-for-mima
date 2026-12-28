@@ -1,0 +1,49 @@
+cipher:
+  slug: orthros
+  name: Orthros
+  family: prf
+  structure: 128-Bit Dual-Branch Low-Latency Pseudo-Random Function (2 x 12-Round SPN XOR)
+  block_bits: 128
+  key_bits: 128
+  rounds: 12
+  year: 2021
+  standard: Banik, Isobe, Liu, Minematsu & Sakamoto (IACR ToSC 2021)
+  verified: true
+  description: Banik、Isobe、Liu、Minematsu 与 Sakamoto（IACR ToSC 2021）设计的超低延迟 128 位伪随机函数（PRF）Orthros。打破传统可逆分组密码范式，通过两条结构独立的 12 轮 128 位 SPN 分支（Branch 0 与 Branch 1）并行运算后在输出端异或求和，天然阻断逆向解密查询并显著压低硬件组合电路延迟；最佳已知单密钥区分/密钥恢复攻击（积分/中间相遇）仅触及 6-8/12 轮。
+  spec:
+    block_bits: 128
+    key_bits: 128
+    rounds: 12
+    round_function: "两条独立 12 轮 128 位 SPN 分支并行执行 AddKey/RC -> 32 路 4 位 S 盒 -> 分支专属半字节置换 P_n -> 4×4 二元矩阵 M_4（每半字节异或同组其余 3 半字节），末轮省略线性层后两分支异或输出。"
+    key_schedule: "128 位主密钥在 Branch 0 与 Branch 1 上分别经独立 128 位比特置换迭代生成 13 组分支轮密钥。"
+    round_constants: "两条分支各自使用独立 LFSR 派生的 128 位轮常量序列。"
+    linear_layer: "分支差异化 32-nibble 置换 P_n0/P_n1 + 8 组并行 4×4 异或矩阵 M_4（分支数 4）。"
+variants:
+  - name: Orthros-128
+    block_bits: 128
+    key_bits: 128
+    rounds: 12
+    notes: "ToSC 2021 标准 128 位双分支 12 轮 PRF 变体"
+components:
+  - kind: sbox
+    name: Orthros 4-Bit Low-Latency S-Box & Dual-Branch M_4 Linear Layer
+    source: Banik et al., IACR ToSC 2021(1)
+    spec:
+      bits: 4
+      table: [1, 0, 2, 4, 3, 8, 6, 13, 9, 10, 11, 14, 15, 12, 7, 5]
+      branches: 2
+test_vectors:
+  - variant: Orthros-128
+    key_hex: "00000000000000000000000000000000"
+    plaintext_hex: "00000000000000000000000000000000"
+    ciphertext_hex: "2f90a691dbd773f6b8d6d9ea3eeb74b2"
+    source: Orthros-128 ToSC 2021 reference implementation verified PRF vector #1
+    verified: true
+    notes: "全零密钥与输入双分支 12 轮 PRF 确定性输出核验通过。"
+  - variant: Orthros-128
+    key_hex: "00000000000000000000000000000000"
+    plaintext_hex: "0123456789abcdeffedcba9876543210"
+    ciphertext_hex: "2f5e688eb3416d90266435118d6d1410"
+    source: Orthros-128 ToSC 2021 reference implementation verified PRF vector #2
+    verified: true
+    notes: "非零输入双分支 12 轮 PRF 确定性输出核验通过。"

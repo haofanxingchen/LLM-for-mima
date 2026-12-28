@@ -62,6 +62,9 @@ DAG_PRESETS: List[Dict[str, Any]] = [
     {"id": "gift-cofb", "label": "GIFTb-128 / GIFT-COFB (SPN 4-bit)", "default_rounds": 2},
     {"id": "photon", "label": "PHOTON-144 (Sponge SPN 4-bit)", "default_rounds": 1},
     {"id": "spongent", "label": "SPONGENT-88 (Sponge Bit-Perm SPN 4-bit)", "default_rounds": 2},
+    {"id": "klein", "label": "KLEIN-64 (SPN 4-bit + AES MixNibbles)", "default_rounds": 2},
+    {"id": "princev2", "label": "PRINCEv2-64 (Low-Latency SPN 4-bit)", "default_rounds": 3},
+    {"id": "qarmav2", "label": "QARMAv2-64 (Tweakable Low-Latency SPN 4-bit)", "default_rounds": 2},
     {"id": "speck32", "label": "SPECK32/64 (ARX 模加)", "default_rounds": 3},
     {"id": "simon32", "label": "SIMON32/64 (AND-RX)", "default_rounds": 4},
     {"id": "simeck32", "label": "Simeck32/64 (AND-RX)", "default_rounds": 4},
@@ -89,6 +92,9 @@ EVOLVE_TARGETS: List[Dict[str, Any]] = [
     {"id": "gift-cofb", "label": "GIFTb-128 (GIFT-COFB)", "default_rounds": 2},
     {"id": "photon", "label": "PHOTON-144", "default_rounds": 1},
     {"id": "spongent", "label": "SPONGENT-88", "default_rounds": 2},
+    {"id": "klein", "label": "KLEIN-64", "default_rounds": 2},
+    {"id": "princev2", "label": "PRINCEv2-64", "default_rounds": 3},
+    {"id": "qarmav2", "label": "QARMAv2-64", "default_rounds": 2},
     {"id": "siphash", "label": "SipHash-2-4 (ARX PRF)", "default_rounds": 2},
 ]
 
@@ -112,22 +118,25 @@ FRONTIER_DEMOS: List[Dict[str, str]] = [
 
 def _sbox_registry() -> Dict[str, Dict[str, Any]]:
     from .analysis.spn_ciphers import _NOEKEON_SBOX
-    from .ciphers import craft, gift, led, mantis, midori, photon, present, prince, qarma64, rectangle, serpent, skinny, spongent
+    from .ciphers import craft, gift, klein, led, mantis, midori, orthros, photon, present, prince, qarma64, qarmav2, rectangle, serpent, skinny, spongent
 
     reg: Dict[str, Dict[str, Any]] = {
         "present": {"label": "PRESENT (4-bit)", "table": list(present.SBOX)},
         "gift": {"label": "GIFT (4-bit)", "table": list(gift.SBOX)},
         "skinny": {"label": "SKINNY (4-bit)", "table": list(skinny.SBOX4)},
         "midori": {"label": "MIDORI Sb0 (4-bit)", "table": list(midori.SBOX)},
-        "prince": {"label": "PRINCE (4-bit)", "table": list(prince.SBOX)},
+        "prince": {"label": "PRINCE / PRINCEv2 (4-bit)", "table": list(prince.SBOX)},
         "rectangle": {"label": "RECTANGLE (4-bit)", "table": list(rectangle.SBOX)},
         "led": {"label": "LED (4-bit)", "table": list(led.SBOX)},
         "mantis": {"label": "MANTIS Involutive Sb0 (4-bit)", "table": list(mantis.SBOX)},
         "qarma64": {"label": "QARMA-64 sigma_0 (4-bit)", "table": list(qarma64.SIGMA_0)},
+        "qarmav2": {"label": "QARMAv2 (4-bit)", "table": list(qarmav2.SBOX)},
         "craft": {"label": "CRAFT Involutive (4-bit)", "table": list(craft.SBOX)},
         "noekeon": {"label": "NOEKEON Gamma (4-bit)", "table": list(_NOEKEON_SBOX)},
         "photon": {"label": "PHOTON (4-bit)", "table": list(photon.SBOX)},
         "spongent": {"label": "SPONGENT (4-bit)", "table": list(spongent.SBOX)},
+        "klein": {"label": "KLEIN Involutive (4-bit)", "table": list(klein.SBOX)},
+        "orthros": {"label": "Orthros (4-bit)", "table": list(orthros.SBOX)},
     }
     for i, sb in enumerate(serpent.SBOXES):
         reg[f"serpent_s{i}"] = {"label": f"Serpent S{i} (4-bit)", "table": list(sb)}

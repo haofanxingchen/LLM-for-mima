@@ -32,6 +32,7 @@ from .feal import FealCipher
 from .gift import GiftCipher
 from .gift_cofb import GiftCofbCipher
 from .gimli import GimliHash, GimliPermutation
+from .gmimc import GmimcCipher
 from .grain128 import Grain128Cipher
 from .grain128aead import Grain128AeadCipher
 from .griffin import GriffinPermutation
@@ -46,6 +47,9 @@ from .jh import JhHash
 from .kangarootwelve import KangarooTwelveHash
 from .kasumi import KasumiCipher
 from .katan import KatanCipher
+from .khazad import KhazadCipher
+from .klein import KleinCipher
+from .kreyvium import KreyviumCipher
 from .kuznyechik import KuznyechikCipher
 from .lblock import LblockCipher
 from .lea import LeaCipher
@@ -60,17 +64,23 @@ from .mickey import MickeyCipher
 from .midori import Midori64Cipher
 from .mimc import MimcCipher
 from .misty1 import Misty1Cipher
+from .monolith import MonolithHash
 from .morus import Morus1280Cipher
 from .noekeon import NoekeonCipher
 from .ocb3 import AesOcb3Cipher
+from .orthros import OrthrosPrf
 from .photon import PhotonCipher
 from .photon_beetle import PhotonBeetleAeadCipher
 from .piccolo import PiccoloCipher
 from .poly1305 import Poly1305Mac
+from .poseidon import PoseidonPermutation
 from .poseidon2 import Poseidon2Permutation
 from .present import PresentCipher
 from .prince import PrinceCipher
+from .princev2 import PrinceV2Cipher
+from .printcipher import PrintCipher
 from .qarma64 import Qarma64Cipher
+from .qarmav2 import QarmaV2Cipher
 from .rabbit import RabbitCipher
 from .rc4 import Rc4Cipher
 from .rc5 import Rc5Cipher
@@ -84,6 +94,7 @@ from .rocca_s import RoccaSCipher
 from .romulus import RomulusNCipher
 from .seed import SeedCipher
 from .serpent import SerpentCipher
+from .shacal2 import Shacal2Cipher
 from .simeck import SimeckCipher
 from .simon import SimonCipher, simon_from_variant
 from .siphash import SipHashCipher
@@ -101,6 +112,7 @@ from .speck import SpeckCipher, speck_from_variant
 from .stream import ChaCha20Cipher, Salsa20Cipher
 from .streebog import StreebogHash
 from .tea import TeaCipher
+from .threefish import ThreefishCipher
 from .tiger import TigerHash
 from .tinyjambu import TinyJambuCipher
 from .triple_des import TripleDesCipher
@@ -120,6 +132,8 @@ IMPLEMENTATIONS = {
     "piccolo": PiccoloCipher,
     "present": PresentCipher,
     "prince": PrinceCipher,
+    "princev2": PrinceV2Cipher,
+    "printcipher": PrintCipher,
     "rectangle": RectangleCipher,
     "speck": SpeckCipher,
     "simon": SimonCipher,
@@ -143,6 +157,8 @@ IMPLEMENTATIONS = {
     "idea": IdeaCipher,
     "kasumi": KasumiCipher,
     "katan": KatanCipher,
+    "khazad": KhazadCipher,
+    "klein": KleinCipher,
     "kuznyechik": KuznyechikCipher,
     "lblock": LblockCipher,
     "lea": LeaCipher,
@@ -154,10 +170,12 @@ IMPLEMENTATIONS = {
     "misty1": Misty1Cipher,
     "noekeon": NoekeonCipher,
     "qarma64": Qarma64Cipher,
+    "qarmav2": QarmaV2Cipher,
     "rc5": Rc5Cipher,
     "rc6": Rc6Cipher,
     "seed": SeedCipher,
     "serpent": SerpentCipher,
+    "shacal2": Shacal2Cipher,
     "simeck": SimeckCipher,
     "skinny": SkinnyCipher,
     "skipjack": SkipjackCipher,
@@ -259,6 +277,30 @@ def create_cipher(slug: str, key_hex: str, variant: Optional[str] = None,
         return Misty1Cipher(key, variant=variant)
     if slug == "skipjack":
         return SkipjackCipher(key, variant=variant)
+    if slug == "klein":
+        return KleinCipher(key, variant=variant)
+    if slug == "printcipher":
+        return PrintCipher(key, variant=variant)
+    if slug == "princev2":
+        return PrinceV2Cipher(key, variant=variant)
+    if slug == "qarmav2":
+        return QarmaV2Cipher(key, nonce or bytes(8), variant=variant)
+    if slug == "orthros":
+        return OrthrosPrf(key, nonce, variant, counter=counter)
+    if slug == "khazad":
+        return KhazadCipher(key, variant=variant)
+    if slug == "threefish":
+        return ThreefishCipher(key, nonce or bytes(16), variant=variant)
+    if slug == "shacal2":
+        return Shacal2Cipher(key, variant=variant)
+    if slug == "poseidon":
+        return PoseidonPermutation(key, nonce, variant, counter=counter)
+    if slug == "gmimc":
+        return GmimcCipher(key, nonce, variant, counter=counter)
+    if slug == "monolith":
+        return MonolithHash(key, nonce, variant, counter=counter)
+    if slug == "kreyvium":
+        return KreyviumCipher(key, nonce, variant, counter=counter)
     if slug == "mantis":
         return MantisCipher(key, nonce or bytes(8), variant=variant)
     if slug == "katan":
@@ -362,4 +404,7 @@ def supported() -> list[str]:
                      "spongent", "elephant", "isap", "photon-beetle", "romulus",
                      "ocb3", "morus", "deoxys-ii",
                      "misty1", "3des", "cast128", "skipjack", "feal",
-                     "rabbit", "hc128", "sosemanuk", "mickey", "tiger"})
+                     "rabbit", "hc128", "sosemanuk", "mickey", "tiger",
+                     "klein", "printcipher", "princev2", "qarmav2", "orthros",
+                     "khazad", "threefish", "shacal2", "poseidon", "gmimc",
+                     "monolith", "kreyvium"})

@@ -13,6 +13,7 @@ from .gift_diff import P_TABLE_LSB as _GIFT_FORWARD
 from ..ciphers import craft as _craft
 from ..ciphers import gift as _gift
 from ..ciphers import gift_cofb as _gift_cofb
+from ..ciphers import klein as _klein
 from ..ciphers import led as _led
 from ..ciphers import mantis as _mantis
 from ..ciphers import midori as _midori
@@ -20,7 +21,9 @@ from ..ciphers import noekeon as _noekeon
 from ..ciphers import photon as _photon
 from ..ciphers import present as _present
 from ..ciphers import prince as _prince
+from ..ciphers import princev2 as _princev2
 from ..ciphers import qarma64 as _qarma64
+from ..ciphers import qarmav2 as _qarmav2
 from ..ciphers import rectangle as _rectangle
 from ..ciphers import serpent as _serpent
 from ..ciphers import skinny as _skinny
@@ -318,6 +321,30 @@ SPONGENT88 = spn.SpnSpec(
     perm=_inverse_perm(_spongent.spongent_p_layer_map(88)),
 )
 
+KLEIN64 = spn.SpnSpec(
+    name="KLEIN-64",
+    block_bits=64,
+    sbox=tuple(_klein.SBOX),
+    sbox_bits=4,
+    linear_fn=_klein.klein_linear_layer,
+)
+
+PRINCEV2 = spn.SpnSpec(
+    name="PRINCEv2",
+    block_bits=64,
+    sbox=tuple(_princev2.SBOX),
+    sbox_bits=4,
+    linear_fn=_prince._m_layer,
+)
+
+QARMAV2 = spn.SpnSpec(
+    name="QARMAv2-64",
+    block_bits=64,
+    sbox=tuple(_qarmav2.SBOX),
+    sbox_bits=4,
+    linear_fn=_qarmav2.qarmav2_linear_layer,
+)
+
 SPECS = {
     "rectangle": RECTANGLE,
     "skinny": SKINNY64,
@@ -332,6 +359,9 @@ SPECS = {
     "gift-cofb": GIFT128,
     "photon": PHOTON144,
     "spongent": SPONGENT88,
+    "klein": KLEIN64,
+    "princev2": PRINCEV2,
+    "qarmav2": QARMAV2,
 }
 
 DIVISION_SPECS = {
@@ -358,6 +388,9 @@ ALL_SPN_SPECS = {
     "gift-cofb": GIFT128,
     "photon": PHOTON144,
     "spongent": SPONGENT88,
+    "klein": KLEIN64,
+    "princev2": PRINCEV2,
+    "qarmav2": QARMAV2,
 }
 
 

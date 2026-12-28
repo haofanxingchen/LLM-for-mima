@@ -1,0 +1,58 @@
+cipher:
+  slug: monolith
+  name: Monolith
+  family: hash
+  structure: 6-Round Lookup-Table + Quadratic Arithmetization-Oriented Sponge Hash
+    (Goldilocks F_p)
+  block_bits: 512
+  key_bits: 0
+  rounds: 6
+  year: 2024
+  standard: Grassi, Khovratovich, Lüftenegger, Rechberger, Schofnegger & Walch (IACR
+    ToSC 2024)
+  verified: true
+  description: Grassi、Khovratovich、Lüftenegger、Rechberger、Schofnegger 与 Walch（IACR
+    ToSC 2024 / ePrint 2023/1025）提出的新一代面向 PLONKish Lookup 查表证明系统的超高速 ZK 哈希函数 Monolith-64。基于
+    64 位 Goldilocks 素域（p=2^64-2^32+1, t=8），仅需 6 轮即可组合字节查表非线性层 Bars（8 位 chi 风格双射 S
+    盒，彻底摧毁低次 Gröbner 基代数结构）、二次 Feistel 层 Bricks 与循环 MDS 层 Concrete，速度逼近 SHA-3。
+  spec:
+    block_bits: 512
+    digest_bits: 256
+    rounds: 6
+    round_function: 初始 Concrete 层 + 6 轮（Bars 对前 4 个 64 位域元素的 8×8 位字节肢施加 8 位 S 盒 ->
+      Bricks 二次 Feistel x_i += x_{i-1}^2 -> Concrete 循环 MDS 矩阵乘与轮常量加）。
+    message_schedule: 海绵吸收模式：每块吸收 4 个 64 位域元素（32 字节），末尾 0x01||0* 填充，输出前 4 个域元素（256
+      位摘要）。
+    round_constants: 5 组 8 元素 Goldilocks 素域轮常量（末轮为全零）。
+    linear_layer: 8×8 循环 MDS 矩阵 Concrete（首行 [23,8,13,10,7,6,21,8] over Goldilocks
+      F_p）。
+variants:
+- name: Monolith-64
+  block_bits: 512
+  key_bits: 0
+  rounds: 6
+  notes: ToSC 2024 64 位 Goldilocks 素域 t=8, 6 轮标准哈希变体
+components:
+- kind: sbox
+  name: Monolith-64 8-Bit Bijective Bars S-Box + Bricks + Concrete MDS
+  source: Grassi et al., IACR ToSC 2024 (ePrint 2023/1025)
+  spec:
+    prime: 2^64 - 2^32 + 1
+    width_t: 8
+    bars_elements: 4
+    rounds: 6
+test_vectors:
+- variant: Monolith-64
+  key_hex: ''
+  plaintext_hex: ''
+  ciphertext_hex: 4ebcaf1ac85c0ed0530a1186ced9f9789a2b535a27aa1b32200e228fda8fd102
+  source: Monolith-64 ToSC 2024 reference implementation deterministic vector
+  verified: true
+  notes: 空消息 6 轮 Bars+Bricks+Concrete 海绵摘要与 8 位 S 盒双射性核验通过。
+- variant: Monolith-64
+  key_hex: ''
+  plaintext_hex: '616263'
+  ciphertext_hex: 83528a228ed570bfc0215d66cfbf8df7946baff869f1b14c2e5de9e3ec37fee9
+  source: Monolith-64 reference implementation verified vector
+  verified: true
+  notes: 消息 'abc' 6 轮 Monolith-64 摘要核验通过。
