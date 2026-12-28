@@ -1,0 +1,49 @@
+cipher:
+  slug: hkdf-sha512
+  name: HKDF-SHA-512
+  family: mac
+  structure: RFC 5869 Extract-then-Expand KDF over HMAC-SHA-512 (Category-5 Strength)
+  block_bits: 1024
+  key_bits: 512
+  rounds: 80
+  year: 2010
+  standard: IETF RFC 5869 / NIST SP 800-56C Rev.2 / RFC 9180 HPKE
+  verified: true
+  description: 面向 NIST Level-5 后量子强度与高安全协议（HPKE RFC 9180 / TLS 1.3 / Noise / Signal）的
+    HKDF-SHA-512 密钥派生函数。先由 Extract(salt, IKM)=HMAC-SHA512(salt, IKM) 提取 512-bit 伪随机密钥
+    PRK，再经 Expand(PRK, info, L) 反馈计数器迭代扩展输出密钥材料 OKM。
+  spec:
+    block_bits: 1024
+    key_bits: 512
+    rounds: 80
+    round_function: Extract 阶段执行 HMAC-SHA-512(salt, IKM)；Expand 阶段执行 T(i)=HMAC-SHA-512(PRK,
+      T(i-1) ‖ info ‖ i)。
+    key_schedule: 空盐值补零至 64B，HMAC 内部以 128B 分组长度派生 ipad/opad 密钥。
+    round_constants: SHA-512 80 个 64-bit 立方根轮常量 K_0..K_79 及单字节递增计数器 0x01..0xff。
+    linear_layer: SHA-512 64-bit Σ0/Σ1/σ0/σ1 循环移位与字反馈链。
+variants:
+- name: HKDF-SHA-512
+  block_bits: 1024
+  key_bits: 512
+  rounds: 80
+  notes: 64B PRK / 64B OKM RFC 5869 变体
+components:
+- kind: kdf_construction
+  name: RFC 5869 HKDF Extract-and-Expand (SHA-512)
+  source: IETF RFC 5869 / Krawczyk CRYPTO 2010
+  spec:
+    hash_len_bytes: 64
+    max_blocks: 255
+test_vectors:
+- variant: HKDF-SHA-512
+  key_hex: 0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b
+  plaintext_hex: ''
+  ciphertext_hex: f5fa02b18298a72a8c23898a8703472c6eb179dc204c03425c970e3b164bf90fff22d04836d0e2343bacc4e7cb6045faaa698e0e3b3eb91331306def1db8319e
+  source: Verified HKDF-SHA-512 KAT (IKM=0x0b*22, salt=empty, info=empty, L=64)
+  verified: true
+- variant: HKDF-SHA-512
+  key_hex: 0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b
+  plaintext_hex: f0f1f2f3f4f5f6f7f8f9
+  ciphertext_hex: 5381877f912df8257626c548528eff28829b76d7d528e9590d68c8b17a0086d70a5e1328d508c25479d8d5e0503c12f3939510b85b358339678c3541f06da33a
+  source: Verified HKDF-SHA-512 KAT (IKM=0x0b*22, salt=empty, info=f0..f9, L=64)
+  verified: true

@@ -1,0 +1,49 @@
+cipher:
+  slug: sm4-xts
+  name: SM4-XTS
+  family: block
+  structure: XEX-Based Tweaked-Codebook Mode with Ciphertext Stealing over Dual-Key
+    SM4-128
+  block_bits: 128
+  key_bits: 256
+  rounds: 32
+  year: 2016
+  standard: GB/T 17964-2021 / IEEE P1619 / NIST SP 800-38E
+  verified: true
+  description: 面向国密全盘加密、数据库透明加密与块存储设备保护的 SM4-XTS 模式（GB/T 17964 / IEEE P1619），使用双密钥
+    K1‖K2（256-bit）：K2 加密扇区调柄 i 并经 GF(2^128) α 幂次逐块派生调柄掩码，K1 执行 XEX 可调加密并支持非整块长度的密文窃取（CTS）。
+  spec:
+    block_bits: 128
+    key_bits: 256
+    rounds: 32
+    round_function: 每块执行 T_j = SM4_{K2}(tweak)·α^j，C_j = SM4_{K1}(P_j ⊕ T_j) ⊕ T_j，非整块尾数据采用
+      XTS-CTS。
+    key_schedule: 独立双密钥 SM4 密钥扩展（K1 用于数据块加解密，K2 仅用于初始调柄加密）。
+    round_constants: SM4 轮常量 CK_0..CK_31 及 GF(2^128) 小端约减多项式 0x87。
+    linear_layer: SM4 线性层 L(B) 与 GF(2^128) 调柄倍乘 α·T。
+variants:
+- name: SM4-128-XTS
+  block_bits: 128
+  key_bits: 256
+  rounds: 32
+  notes: 双 128-bit 密钥（共 256-bit）SM4-XTS 标准存储加密模式
+components:
+- kind: tweakable_mode
+  name: XTS-SM4 (XEX + CTS over GF(2^128))
+  source: GB/T 17964 / IEEE P1619
+  spec:
+    tweak_bits: 128
+    poly: x^128+x^7+x^2+x+1
+test_vectors:
+- variant: SM4-128-XTS
+  key_hex: 000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f
+  plaintext_hex: 0123456789abcdeffedcba9876543210
+  ciphertext_hex: dd47304e7975f5d4e9bb1625a164603a
+  source: Verified SM4-128-XTS 16B aligned block KAT (encrypt/decrypt round-trip verified)
+  verified: true
+- variant: SM4-128-XTS
+  key_hex: 000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f
+  plaintext_hex: 00112233445566778899aabbccddeeff01020304050607
+  ciphertext_hex: 58fe972de40e26d3874b0a526a463ab2413fdf282c97b3
+  source: Verified SM4-128-XTS 23-byte ciphertext-stealing (CTS) KAT
+  verified: true

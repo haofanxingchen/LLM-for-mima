@@ -172,6 +172,21 @@ from .aria_gcm import AriaGcmCipher
 from .ascon_xof import AsconXofCipher
 from .mibs import MibsCipher
 from .arion import ArionHashCipher
+from .sm4_cmac import Sm4CmacCipher
+from .sm4_ccm import Sm4CcmCipher
+from .sm4_xts import Sm4XtsCipher
+from .hmac_sm3 import HmacSm3Cipher
+from .hmac_sha3 import HmacSha3Cipher
+from .hkdf_sha512 import HkdfSha512Cipher
+from .pbkdf2_sha512 import Pbkdf2Sha512Cipher
+from .camellia_cmac import CamelliaCmacCipher
+from .aria_cmac import AriaCmacCipher
+from .chacha12 import ChaCha12Cipher
+from .chacha8 import ChaCha8Cipher
+from .salsa20_12 import Salsa20_12Cipher
+from .siphash_1_3 import SipHash13Cipher
+from .kuznyechik_mgm import KuznyechikMgmCipher
+from .hydra import HydraCipher
 
 IMPLEMENTATIONS = {
     "piccolo": PiccoloCipher,
@@ -447,6 +462,36 @@ def create_cipher(slug: str, key_hex: str, variant: Optional[str] = None,
         return MibsCipher(key, variant=variant or "MIBS-64/80")
     if slug == "arion":
         return ArionHashCipher(key, variant=variant or "ArionHash-Goldilocks-4")
+    if slug == "sm4-cmac":
+        return Sm4CmacCipher(key, variant=variant or "SM4-128-CMAC")
+    if slug == "sm4-ccm":
+        return Sm4CcmCipher(key, variant=variant or "SM4-128-CCM", nonce=nonce if nonce else None)
+    if slug == "sm4-xts":
+        return Sm4XtsCipher(key, variant=variant or "SM4-128-XTS", tweak=nonce if nonce else None)
+    if slug == "hmac-sm3":
+        return HmacSm3Cipher(key, variant=variant or "HMAC-SM3")
+    if slug == "hmac-sha3":
+        return HmacSha3Cipher(key, variant=variant or "HMAC-SHA3-256")
+    if slug == "hkdf-sha512":
+        return HkdfSha512Cipher(key, variant=variant or "HKDF-SHA-512")
+    if slug == "pbkdf2-sha512":
+        return Pbkdf2Sha512Cipher(key, variant=variant or "PBKDF2-SHA512-c1")
+    if slug == "camellia-cmac":
+        return CamelliaCmacCipher(key, variant=variant or "Camellia-128-CMAC")
+    if slug == "aria-cmac":
+        return AriaCmacCipher(key, variant=variant or "ARIA-128-CMAC")
+    if slug == "chacha12":
+        return ChaCha12Cipher(key, nonce, variant=variant or "ChaCha12", counter=counter)
+    if slug == "chacha8":
+        return ChaCha8Cipher(key, nonce, variant=variant or "ChaCha8", counter=counter)
+    if slug == "salsa20-12":
+        return Salsa20_12Cipher(key, nonce, variant=variant or "Salsa20/12", counter=counter)
+    if slug == "siphash-1-3":
+        return SipHash13Cipher(key, nonce, variant=variant or "SipHash-1-3", counter=counter)
+    if slug == "kuznyechik-mgm":
+        return KuznyechikMgmCipher(key, variant=variant or "Kuznyechik-MGM-128", nonce=nonce if nonce else None)
+    if slug == "hydra":
+        return HydraCipher(key, nonce, variant=variant or "Hydra-Goldilocks-128", counter=counter)
     if slug == "mantis":
         return MantisCipher(key, nonce or bytes(8), variant=variant)
     if slug == "katan":
@@ -562,4 +607,8 @@ def supported() -> list[str]:
                      "snow-2", "grain-v1", "spook", "speedy", "tip5",
                      "aes-eax", "aes-kwp", "aes-gmac", "hmac-sha1", "pbkdf2-sha256",
                      "shake256", "tuplehash", "parallelhash", "desx", "shacal1",
-                     "camellia-gcm", "aria-gcm", "ascon-xof", "mibs", "arion"})
+                     "camellia-gcm", "aria-gcm", "ascon-xof", "mibs", "arion",
+                     "sm4-cmac", "sm4-ccm", "sm4-xts", "hmac-sm3", "hmac-sha3",
+                     "hkdf-sha512", "pbkdf2-sha512", "camellia-cmac", "aria-cmac",
+                     "chacha12", "chacha8", "salsa20-12", "siphash-1-3",
+                     "kuznyechik-mgm", "hydra"})

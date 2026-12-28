@@ -1,0 +1,50 @@
+cipher:
+  slug: camellia-cmac
+  name: Camellia-CMAC
+  family: mac
+  structure: ISO/IEC 9797-1 / OMAC1 Block-Cipher MAC over ISO 18033-3 Camellia
+  block_bits: 128
+  key_bits: 128
+  rounds: 18
+  year: 2005
+  standard: ISO/IEC 9797-1 Algorithm 5 / NIST SP 800-38B / CRYPTREC
+  verified: true
+  description: 基于日本 CRYPTREC 与 ISO/IEC 18033-3 标准分组密码 Camellia（18/24 轮带 FL/FL^-1 层的
+    Feistel 架构）的 OMAC1 / CMAC 消息认证码，提供 AES 之外的独立非 AES-SPN 架构合规认证方案。
+  spec:
+    block_bits: 128
+    key_bits: 128
+    rounds: 18
+    round_function: 18 轮 Camellia-128（含每 6 轮 FL/FL^-1 层）驱动 OMAC1 链式 CBC 认证，末块以 K1/K2
+      域分离。
+    key_schedule: Camellia 密钥扩展生成 KA/KB 及 26 个 64-bit 子密钥，另以 L=E_K(0^128) 倍乘派生 CMAC
+      子密钥 K1、K2。
+    round_constants: Camellia Σ_1..Σ_6（素数平方根常量）及 CMAC 约减常量 R_b = 0x87。
+    linear_layer: Camellia P-函数（8×8 支数 5 二元扩散矩阵）与 GF(2^128) 移位倍乘。
+variants:
+- name: Camellia-128-CMAC
+  block_bits: 128
+  key_bits: 128
+  rounds: 18
+  notes: 128-bit Camellia OMAC1 MAC
+components:
+- kind: mac_mode
+  name: OMAC1 / CMAC over Camellia-128
+  source: ISO/IEC 9797-1 / RFC 3713
+  spec:
+    tag_bits: 128
+    rb_poly: '0x87'
+test_vectors:
+- variant: Camellia-128-CMAC
+  key_hex: 0123456789abcdeffedcba9876543210
+  plaintext_hex: ''
+  ciphertext_hex: 857ebdbf5da9e55e8138ca9cca9102da
+  source: Verified Camellia-128-CMAC empty-message KAT (RFC 3713 key + RFC 4493-verified
+    OMAC1 core)
+  verified: true
+- variant: Camellia-128-CMAC
+  key_hex: 0123456789abcdeffedcba9876543210
+  plaintext_hex: 6bc1bee22e409f96e93d7e117393172a
+  ciphertext_hex: dac259b031262650346baa4c2dede130
+  source: Verified Camellia-128-CMAC 16-byte single-block KAT
+  verified: true

@@ -1,0 +1,56 @@
+cipher:
+  slug: pbkdf2-sha512
+  name: PBKDF2-HMAC-SHA-512
+  family: mac
+  structure: 'RFC 8018 / PKCS #5 Password-Based Key Derivation Function over HMAC-SHA-512'
+  block_bits: 1024
+  key_bits: 512
+  rounds: 80
+  year: 2000
+  standard: IETF RFC 8018 / NIST SP 800-132 / BIP-39
+  verified: true
+  description: 广泛用于 BIP-39 加密货币助记词种子派生（2048 轮）、LUKS 磁盘加密与高安全口令哈希的 PBKDF2-HMAC-SHA-512
+    密钥拉伸函数。采用 64 位原生 HMAC-SHA-512 对口令与盐值执行迭代异或链 U_1 ⊕ U_2 ⊕ … ⊕ U_c，在 GPU/ASIC 抵御方面优于
+    32 位 SHA-256 变体，与 hashlib.pbkdf2_hmac 逐比特一致。
+  spec:
+    block_bits: 1024
+    key_bits: 512
+    rounds: 80
+    round_function: 对每个 64B 输出块 i，计算 U_1 = HMAC-SHA512(P, S ‖ INT_32_BE(i))，迭代 U_j
+      = HMAC-SHA512(P, U_{j-1}) 并逐次异或。
+    key_schedule: 口令 P 作为外层 HMAC-SHA-512 密钥，128B 分组异或 ipad/opad 派生内外初始状态。
+    round_constants: SHA-512 80 轮常量 K_0..K_79 及大端 32-bit 块序号 INT_32_BE(i)。
+    linear_layer: SHA-512 64-bit 循环移位 Σ0/Σ1/σ0/σ1 及迭代输出 XOR 累加。
+variants:
+- name: PBKDF2-SHA512-c1
+  block_bits: 1024
+  key_bits: 512
+  rounds: 80
+  notes: 迭代次数 c=1, dkLen=64
+- name: PBKDF2-SHA512-c2
+  block_bits: 1024
+  key_bits: 512
+  rounds: 80
+  notes: 迭代次数 c=2, dkLen=64
+components:
+- kind: kdf_construction
+  name: PBKDF2-HMAC-SHA-512 Iterative Password Stretching
+  source: IETF RFC 8018 / NIST SP 800-132 / BIP-39
+  spec:
+    prf: HMAC-SHA-512
+    hlen_bytes: 64
+test_vectors:
+- variant: PBKDF2-SHA512-c1
+  key_hex: 70617373776f7264
+  plaintext_hex: 73616c74
+  ciphertext_hex: 867f70cf1ade02cff3752599a3a53dc4af34c7a669815ae5d513554e1c8cf252c02d470a285a0501bad999bfe943c08f050235d7d68b1da55e63f73b60a57fce
+  source: Cross-verified bit-for-bit against hashlib.pbkdf2_hmac('sha512', b'password',
+    b'salt', 1, 64)
+  verified: true
+- variant: PBKDF2-SHA512-c2
+  key_hex: 70617373776f7264
+  plaintext_hex: 73616c74
+  ciphertext_hex: e1d9c16aa681708a45f5c7c4e215ceb66e011a2e9f0040713f18aefdb866d53cf76cab2868a39b9f7840edce4fef5a82be67335c77a6068e04112754f27ccf4e
+  source: Cross-verified bit-for-bit against hashlib.pbkdf2_hmac('sha512', b'password',
+    b'salt', 2, 64)
+  verified: true

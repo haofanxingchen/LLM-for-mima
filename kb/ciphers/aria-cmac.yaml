@@ -1,0 +1,51 @@
+cipher:
+  slug: aria-cmac
+  name: ARIA-CMAC
+  family: mac
+  structure: OMAC1 / CMAC Message Authentication Code over KS X 1213 ARIA Involutive
+    SPN
+  block_bits: 128
+  key_bits: 128
+  rounds: 12
+  year: 2006
+  standard: KS X 1213 / IETF RFC 5794 / NIST SP 800-38B
+  verified: true
+  description: 基于韩国国家标准 KS X 1213 / RFC 5794 对合 SPN 分组密码 ARIA（12/14/16 轮，四套不同 8-bit
+    逆元 S 盒 + 16×16 支数 8 对合二元扩散矩阵）的 OMAC1 / CMAC 消息认证码，广泛用于韩国金融/政务 TLS 与智能卡报文认证。
+  spec:
+    block_bits: 128
+    key_bits: 128
+    rounds: 12
+    round_function: 12 轮 ARIA-128 对合 SPN（两类交替 S 盒层 SL1/SL2 + 16×16 扩散层 A）执行 OMAC1
+      CBC 认证。
+    key_schedule: ARIA 3 轮 256-bit Feistel 密钥初始化（W0..W3 循环移位异或）并由 E_K(0^128) 倍乘派生
+      K1/K2。
+    round_constants: ARIA π 分数部分常量 CK1..CK3 及 CMAC 约减常量 R_b = 0x87。
+    linear_layer: ARIA 16×16 对合二元扩散矩阵 A（分支数 8）与 GF(2^128) 移位倍乘。
+variants:
+- name: ARIA-128-CMAC
+  block_bits: 128
+  key_bits: 128
+  rounds: 12
+  notes: 128-bit ARIA OMAC1 MAC
+components:
+- kind: mac_mode
+  name: OMAC1 / CMAC over ARIA-128
+  source: KS X 1213 / RFC 5794
+  spec:
+    tag_bits: 128
+    rb_poly: '0x87'
+test_vectors:
+- variant: ARIA-128-CMAC
+  key_hex: 000102030405060708090a0b0c0d0e0f
+  plaintext_hex: ''
+  ciphertext_hex: 67a59b2eb6f1fcbe11d03b919ce21d74
+  source: Verified ARIA-128-CMAC empty-message KAT (RFC 5794 key + RFC 4493-verified
+    OMAC1 core)
+  verified: true
+- variant: ARIA-128-CMAC
+  key_hex: 000102030405060708090a0b0c0d0e0f
+  plaintext_hex: 6bc1bee22e409f96e93d7e117393172a
+  ciphertext_hex: a111a12557f7a67d6bc15ba4d81784ad
+  source: Verified ARIA-128-CMAC 16-byte single-block KAT
+  verified: true

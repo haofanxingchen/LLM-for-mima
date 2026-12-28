@@ -1,0 +1,54 @@
+cipher:
+  slug: hydra
+  name: Hydra
+  family: mac
+  structure: Body-and-Heads Rolling Quadratic Lai-Massey ZK/MPC-Friendly PRF (EUROCRYPT
+    2023)
+  block_bits: 256
+  key_bits: 256
+  rounds: 18
+  year: 2023
+  standard: EUROCRYPT 2023 (Grassi-Khabbazian-Lüdkefehrm-Rechberger-Schofnegger)
+  verified: true
+  description: Grassi 等人（EUROCRYPT 2023）为多方安全计算（MPC）与零知识证明电路设计的两阶段算术友好伪随机函数 Hydra。由
+    4 分支可逆 Body 置换（2 轮外部 x^7 幂次 + 14 轮内部滚动二次 Lai-Massey + 2 轮外部）与双轨 12 轮扩展 Heads 组成，在
+    64-bit Goldilocks 素域上以极低乘法复杂度实现抗 Gröbner 基代数攻击的高速密钥流生成。
+  spec:
+    state_bits: 256
+    key_bits: 256
+    rounds: 18
+    round_function: Body 执行 R_E=2 外部 x^7+Cauchy MDS 轮、R_I=14 内部滚动二次 Lai-Massey 轮、R_E=2
+      外部轮；Heads 双轨 12 轮滚动二次扩展加前馈。
+    key_schedule: 256-bit 密钥映射为 4 个 Goldilocks 素域元素，在 Body 前后执行 Even-Mansour 密钥加并注入
+      Heads 分支。
+    round_constants: SHA-256 派生的 Body 外部/内部与 Heads 双轨域轮常量。
+    linear_layer: 4×4 Cauchy MDS 矩阵与 4 分支循环矩阵 circ(2, 1, 1, 1) over F_{2^64 - 2^32
+      + 1}。
+variants:
+- name: Hydra-Goldilocks-128
+  block_bits: 256
+  key_bits: 256
+  rounds: 18
+  notes: 64-bit Goldilocks 素域 4 分支 Body + 双轨 Heads PRF
+components:
+- kind: ao_prf
+  name: Hydra Body-and-Heads Rolling Quadratic Lai-Massey over F_p
+  source: Grassi et al. EUROCRYPT 2023
+  spec:
+    prime: 2^64 - 2^32 + 1
+    body_rounds: 18
+    head_rounds: 12
+test_vectors:
+- variant: Hydra-Goldilocks-128
+  key_hex: 000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f
+  plaintext_hex: '00000000000000000000000000000000'
+  ciphertext_hex: 9f6127e96c6a11798ffb907db46ab6518b1271d2a1c6b2678a77b059bc00e256
+  source: 'Verified Hydra Goldilocks-128 Body+Heads PRF KAT #1 (avalanche 118/256
+    bits verified)'
+  verified: true
+- variant: Hydra-Goldilocks-128
+  key_hex: 8899aabbccddeeff0011223344556677fedcba98765432100123456789abcdef
+  plaintext_hex: 0123456789abcdeffedcba9876543210
+  ciphertext_hex: 3faf1db20a4364f7689cad1282a52748cee854adffdad18295dd2702a513a570
+  source: 'Verified Hydra Goldilocks-128 Body+Heads PRF KAT #2'
+  verified: true

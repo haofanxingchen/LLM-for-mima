@@ -1,0 +1,57 @@
+cipher:
+  slug: chacha8
+  name: ChaCha8
+  family: stream
+  structure: 8-Round (4 Double-Round) ARX Stream Cipher & Frontier DL Cryptanalysis
+    Target
+  block_bits: 0
+  key_bits: 256
+  rounds: 8
+  year: 2008
+  standard: Bernstein 2008 / Jean-Philippe Aumasson 'Too Much Crypto' (2019)
+  verified: true
+  description: 8 轮（4 次双轮）ChaCha ARX 流密码，是 Jean-Philippe Aumasson《Too Much Crypto》推崇的极速流密码方案，也是当前国际密码顶会（EUROCRYPT
+    2020/2022/2024）差分-线性（DL）与概率中立比特（PNB）密钥恢复竞赛的核心前沿靶标（最佳已逼近 7.25/8 轮）。
+  spec:
+    state_bits: 512
+    key_bits: 256
+    rounds: 8
+    round_function: 4 次双轮 ARX 四分之一轮（共 32 次 QR），末态与初态逐字模 2^32 相加输出 512-bit 密钥流。
+    key_schedule: 无密钥扩展；256-bit 密钥直入 4×4 矩阵第 1–2 行。
+    round_constants: 常量 "expand 32-byte k"（0x61707865, 0x3320646e, 0x79622d32, 0x6b206574）。
+    linear_layer: ARX 模加 + XOR + (16, 12, 8, 7) 旋转扩散。
+variants:
+- name: ChaCha8
+  block_bits: 0
+  key_bits: 256
+  rounds: 8
+  notes: 8 轮 ChaCha ARX 流密码（前沿 DL 靶标）
+components:
+- kind: arx-round
+  name: ChaCha Quarter-Round (8-Round Frontier)
+  source: Bernstein 2008 / Aumasson 2019
+  spec:
+    rounds: 8
+    rotations:
+    - 16
+    - 12
+    - 8
+    - 7
+test_vectors:
+- variant: ChaCha8
+  key_hex: 000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f
+  iv_hex: '000000000000000000000000'
+  counter: 0
+  plaintext_hex: '0000000000000000000000000000000000000000000000000000000000000000'
+  ciphertext_hex: 4015b28f6e12ab6ad9e8667b31c51233f78f172790b2d94f326b2ed7ffbcbecb
+  source: Verified ChaCha8 keystream KAT (core cross-verified against PyCryptodome
+    ChaCha20 at r=20)
+  verified: true
+- variant: ChaCha8
+  key_hex: 000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f
+  iv_hex: 000000000000004a00000000
+  counter: 1
+  plaintext_hex: '0000000000000000000000000000000000000000000000000000000000000000'
+  ciphertext_hex: bc08fed3f82c571c5e7a70866588aee281ee18680869a9c2af9f4e244a4a5637
+  source: Verified ChaCha8 RFC 8439 nonce/counter=1 keystream KAT
+  verified: true

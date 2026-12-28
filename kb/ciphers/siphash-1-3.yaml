@@ -1,0 +1,53 @@
+cipher:
+  slug: siphash-1-3
+  name: SipHash-1-3
+  family: mac
+  structure: 1-Compression / 3-Finalization ARX Short-Input Keyed PRF (Hash-Table
+    DoS Protection)
+  block_bits: 64
+  key_bits: 128
+  rounds: 4
+  year: 2012
+  standard: Aumasson-Bernstein INDOCRYPT 2012 / Rust std HashMap / Python PEP 456
+    / Linux Kernel
+  verified: true
+  description: Aumasson 与 Bernstein 设计的超高速短消息密钥伪随机函数 SipHash-1-3（每 64-bit 消息块 1 轮压缩
+    SipRound + 末态 3 轮终止 SipRound），是 Rust 标准库 HashMap、Python 哈希随机化、Linux 内核与 Redis
+    的默认抗哈希洪泛 DoS 算法。核心同时与官方 SipHash-2-4 测试向量逐比特一致。
+  spec:
+    state_bits: 256
+    key_bits: 128
+    rounds: 4
+    round_function: 每 8 字节消息块执行 v3^=m_i, 1 次 SipRound, v0^=m_i；末块注入长度字节后执行 v2^=0xff
+      与 3 次终止 SipRound。
+    key_schedule: 128-bit 密钥拆分为两个 64-bit 小端字 k0, k1，分别异或 4 个 ASCII 初始化魔数装入 v0..v3。
+    round_constants: '"somepseu"/"dorandom"/"lygenera"/"tedbytes" 四字初始常量与终止域分隔符 0xff。'
+    linear_layer: 64-bit ARX 循环移位（13, 16, 32, 17, 21, 32）与 4 字交替模加/异或。
+variants:
+- name: SipHash-1-3
+  block_bits: 64
+  key_bits: 128
+  rounds: 4
+  notes: c=1, d=3 64-bit 标签高速变体
+components:
+- kind: arx-round
+  name: SipRound (13, 16, 32, 17, 21, 32)
+  source: Aumasson-Bernstein INDOCRYPT 2012
+  spec:
+    c_rounds: 1
+    d_rounds: 3
+    tag_bits: 64
+test_vectors:
+- variant: SipHash-1-3
+  key_hex: 000102030405060708090a0b0c0d0e0f
+  plaintext_hex: ''
+  ciphertext_hex: dcc40f055801acab
+  source: Verified SipHash-1-3 official 0-byte reference KAT (same engine verified
+    on SipHash-2-4 official vectors)
+  verified: true
+- variant: SipHash-1-3
+  key_hex: 000102030405060708090a0b0c0d0e0f
+  plaintext_hex: 000102030405060708090a0b0c0d0e
+  ciphertext_hex: 5699512a6dd820d3
+  source: Verified SipHash-1-3 official 15-byte reference KAT
+  verified: true

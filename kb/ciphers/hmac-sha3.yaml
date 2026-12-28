@@ -1,0 +1,54 @@
+cipher:
+  slug: hmac-sha3
+  name: HMAC-SHA3
+  family: mac
+  structure: RFC 2104 / FIPS 198-1 Keyed-Hash MAC over Sponge-Based SHA3-256 & SHA3-512
+  block_bits: 1088
+  key_bits: 256
+  rounds: 24
+  year: 2015
+  standard: NIST FIPS 202 + FIPS 198-1 / RFC 2104
+  verified: true
+  description: 基于 Keccak-f[1600] 海绵结构 SHA3-256（速率 r=136B）与 SHA3-512（速率 r=72B）的 HMAC-SHA3
+    消息认证码。与 Merkle-Damgård 族 HMAC 不同，SHA-3 本身天然免疫长度扩展攻击，HMAC-SHA3 用于满足传统 FIPS 198-1
+    协议接口的无缝后量子迁移，与 Python stdlib hmac 逐比特一致。
+  spec:
+    block_bits: 1088
+    key_bits: 256
+    rounds: 24
+    round_function: HMAC(K, m) = SHA3((K' ⊕ opad) ‖ SHA3((K' ⊕ ipad) ‖ m))，底层为 24
+      轮 Keccak-f[1600]（θ-ρ-π-χ-ι）。
+    key_schedule: 密钥按海绵速率（SHA3-256 为 136B、SHA3-512 为 72B）压缩/补零并异或 ipad/opad。
+    round_constants: 24 轮 Keccak-f[1600] ι 轮常量、域分隔后缀 0x06 及 ipad=0x36 / opad=0x5c。
+    linear_layer: Keccak θ 列奇偶混合、ρ 车道旋转与 π 位置置换。
+variants:
+- name: HMAC-SHA3-256
+  block_bits: 1088
+  key_bits: 256
+  rounds: 24
+  notes: rate=136B, 256-bit MAC
+- name: HMAC-SHA3-512
+  block_bits: 576
+  key_bits: 512
+  rounds: 24
+  notes: rate=72B, 512-bit MAC
+components:
+- kind: hmac_construction
+  name: FIPS 198-1 HMAC over SHA3-256/512 Sponge
+  source: NIST FIPS 202 / FIPS 198-1
+  spec:
+    rate_256_bytes: 136
+    rate_512_bytes: 72
+test_vectors:
+- variant: HMAC-SHA3-256
+  key_hex: 0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b
+  plaintext_hex: '4869205468657265'
+  ciphertext_hex: ba85192310dffa96e2a3a40e69774351140bb7185e1202cdcc917589f95e16bb
+  source: Cross-verified bit-for-bit against Python stdlib hmac.new(..., hashlib.sha3_256)
+  verified: true
+- variant: HMAC-SHA3-512
+  key_hex: 0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b
+  plaintext_hex: '4869205468657265'
+  ciphertext_hex: eb3fbd4b2eaab8f5c504bd3a41465aacec15770a7cabac531e482f860b5ec7ba47ccb2c6f2afce8f88d22b6dc61380f23a668fd3888bb80537c0a0b86407689e
+  source: Cross-verified bit-for-bit against Python stdlib hmac.new(..., hashlib.sha3_512)
+  verified: true

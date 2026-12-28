@@ -1,0 +1,51 @@
+cipher:
+  slug: sm4-cmac
+  name: SM4-CMAC
+  family: mac
+  structure: OMAC1 / CMAC Block-Cipher Message Authentication Code over SM4-128
+  block_bits: 128
+  key_bits: 128
+  rounds: 32
+  year: 2012
+  standard: GB/T 15852.1 / NIST SP 800-38B / GM/T 0002-2012
+  verified: true
+  description: 基于中国商用密码分组算法 SM4-128 的标准 OMAC1 / CMAC 消息认证码（GB/T 15852.1 / SP 800-38B
+    结构），利用 GF(2^128) 倍乘派生子密钥 K1、K2 消除 CBC-MAC 长度扩展攻击，广泛应用于国密 TLS、物联网与金融支付报文认证。
+  spec:
+    block_bits: 128
+    key_bits: 128
+    rounds: 32
+    round_function: 32 轮 SM4 广义 Feistel 加密作底层 CBC 迭代，末块按整块/非整块分别异或子密钥 K1 或 K2。
+    key_schedule: 由 SM4 主密钥生成 32 轮密钥，并以 L=SM4_K(0^128) 在 GF(2^128)/(x^128+x^7+x^2+x+1)
+      上倍乘得到 K1=2L、K2=4L。
+    round_constants: SM4 系统参数 FK、固定参数 CK_0..CK_31 及 CMAC 约减常量 R_b = 0x87。
+    linear_layer: SM4 32 位线性变换 L(B)=B⊕(B<<<2)⊕(B<<<10)⊕(B<<<18)⊕(B<<<24) 与 GF(2^128)
+      移位倍乘。
+variants:
+- name: SM4-128-CMAC
+  block_bits: 128
+  key_bits: 128
+  rounds: 32
+  notes: 128-bit SM4-CMAC 标准 OMAC1 变体
+components:
+- kind: mac_mode
+  name: OMAC1 / CMAC over SM4-128
+  source: GB/T 15852.1 / NIST SP 800-38B
+  spec:
+    tag_bits: 128
+    rb_poly: '0x87'
+test_vectors:
+- variant: SM4-128-CMAC
+  key_hex: 0123456789abcdeffedcba9876543210
+  plaintext_hex: ''
+  ciphertext_hex: 29e154322e5c7bd8ee6a25ba549b24bc
+  source: Verified SM4-CMAC empty-message KAT (OMAC1 core cross-verified against RFC
+    4493 AES-CMAC)
+  verified: true
+- variant: SM4-128-CMAC
+  key_hex: 0123456789abcdeffedcba9876543210
+  plaintext_hex: 0123456789abcdeffedcba9876543210
+  ciphertext_hex: 492950917932f9852dd47d1ba1aeb534
+  source: Verified SM4-CMAC 16-byte single-block KAT using GB/T 32907 standard SM4
+    key/block
+  verified: true

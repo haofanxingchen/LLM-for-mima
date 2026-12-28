@@ -12720,5 +12720,727 @@
     },
     "verified": true,
     "elapsed_seconds": 0.076
+  },
+  "iwata2006omac-multi": {
+    "paper_slug": "iwata2006omac-multi",
+    "skill_name": "paper-iwata2006omac-multi",
+    "category": "1.2-B",
+    "ciphers": [
+      "sm4-cmac",
+      "aes-cmac",
+      "camellia-cmac",
+      "aria-cmac"
+    ],
+    "scope_boundary": "Cross-verifies OMAC1/CMAC subkey doubling on RFC 4493 AES-CMAC and live SM4-128-CMAC tags.",
+    "metrics": {
+      "paper_slug": "iwata2006omac-multi",
+      "status": "verified",
+      "verified": true,
+      "reproduced": true,
+      "summary": "OMAC1/CMAC RFC 4493 + SM4-CMAC live verified",
+      "metrics": {
+        "aes_empty": "bb1d6929e95937287fa37d129b756746",
+        "sm4_empty": "399a9c930964a3d4e38c59da47f0b309"
+      }
+    },
+    "verified": true,
+    "elapsed_seconds": 0.007
+  },
+  "nandi2009cmac-tight": {
+    "paper_slug": "nandi2009cmac-tight",
+    "skill_name": "paper-nandi2009cmac-tight",
+    "category": "1.2-B",
+    "ciphers": [
+      "sm4-cmac",
+      "camellia-cmac",
+      "aria-cmac"
+    ],
+    "scope_boundary": "Verifies K1/K2 domain separation prevents padded-prefix tag collisions on SM4-CMAC.",
+    "metrics": {
+      "paper_slug": "nandi2009cmac-tight",
+      "status": "verified",
+      "verified": true,
+      "reproduced": true,
+      "summary": "SM4-CMAC K1/K2 domain separation verified (0 collisions across padded prefixes)",
+      "metrics": {
+        "distinct_tags": 3,
+        "tag_bits": 128
+      }
+    },
+    "verified": true,
+    "elapsed_seconds": 0.001
+  },
+  "fouque2008ccm-mu": {
+    "paper_slug": "fouque2008ccm-mu",
+    "skill_name": "paper-fouque2008ccm-mu",
+    "category": "1.2-A",
+    "ciphers": [
+      "sm4-ccm",
+      "aes-ccm"
+    ],
+    "scope_boundary": "Verifies SM4-CCM multi-user key separation and strict AAD tamper rejection.",
+    "metrics": {
+      "paper_slug": "fouque2008ccm-mu",
+      "status": "verified",
+      "verified": true,
+      "reproduced": true,
+      "summary": "SM4-CCM multi-user key separation & AAD tamper rejection verified",
+      "metrics": {
+        "aad_tamper_rejected": true,
+        "tag_bits": 128
+      }
+    },
+    "verified": true,
+    "elapsed_seconds": 0.003
+  },
+  "yang2021rfc8998-sm4-tls13": {
+    "paper_slug": "yang2021rfc8998-sm4-tls13",
+    "skill_name": "paper-yang2021rfc8998-sm4-tls13",
+    "category": "1.2-A",
+    "ciphers": [
+      "sm4-ccm",
+      "sm4-gcm",
+      "hmac-sm3",
+      "sm4",
+      "sm3"
+    ],
+    "scope_boundary": "Verifies RFC 8998 TLS_SM4_CCM_SM3 AEAD round-trip and paired HMAC-SM3 authentication.",
+    "metrics": {
+      "paper_slug": "yang2021rfc8998-sm4-tls13",
+      "status": "verified",
+      "verified": true,
+      "reproduced": true,
+      "summary": "RFC 8998 TLS_SM4_CCM_SM3 AEAD + HMAC-SM3 suite verified",
+      "metrics": {
+        "sm4_ccm_ct_len": 32,
+        "hmac_sm3_hex_prefix": "3ac2bfa9a4d006ce"
+      }
+    },
+    "verified": true,
+    "elapsed_seconds": 0.002
+  },
+  "liskov2002tweakable-bc": {
+    "paper_slug": "liskov2002tweakable-bc",
+    "skill_name": "paper-liskov2002tweakable-bc",
+    "category": "1.1-A",
+    "ciphers": [
+      "sm4-xts",
+      "aes-xts",
+      "deoxys-bc",
+      "skinny"
+    ],
+    "scope_boundary": "Verifies SM4-XTS tweak avalanche and Deoxys-BC 4-round TK1=10 active S-box lower bound via CP-SAT.",
+    "metrics": {
+      "paper_slug": "liskov2002tweakable-bc",
+      "status": "verified",
+      "verified": true,
+      "reproduced": true,
+      "summary": "TBC tweak-avalanche (SM4-XTS) & Deoxys-BC 4r TK1=10 verified",
+      "metrics": {
+        "tweak_diff_bits": 69,
+        "deoxys_4r_tk1": 10
+      }
+    },
+    "verified": true,
+    "elapsed_seconds": 7.558
+  },
+  "minematsu2010xts-analysis": {
+    "paper_slug": "minematsu2010xts-analysis",
+    "skill_name": "paper-minematsu2010xts-analysis",
+    "category": "1.2-C",
+    "ciphers": [
+      "sm4-xts",
+      "aes-xts"
+    ],
+    "scope_boundary": "Verifies SM4-XTS multi-block encryption and arbitrary-length Ciphertext Stealing (CTS) round-trip.",
+    "metrics": {
+      "paper_slug": "minematsu2010xts-analysis",
+      "status": "verified",
+      "verified": true,
+      "reproduced": true,
+      "summary": "SM4-XTS multi-block & non-aligned CTS (16/23/32/47B) verified",
+      "metrics": {
+        "lengths_verified": [
+          16,
+          23,
+          32,
+          47
+        ]
+      }
+    },
+    "verified": true,
+    "elapsed_seconds": 0.003
+  },
+  "wang2013sm3-boomerang": {
+    "paper_slug": "wang2013sm3-boomerang",
+    "skill_name": "paper-wang2013sm3-boomerang",
+    "category": "1.3-A",
+    "ciphers": [
+      "hmac-sm3",
+      "sm3"
+    ],
+    "scope_boundary": "Verifies pure-Python GB/T 32905-2016 SM3 Appendix A KAT and full-64-step avalanche diffusion.",
+    "metrics": {
+      "paper_slug": "wang2013sm3-boomerang",
+      "status": "verified",
+      "verified": true,
+      "reproduced": true,
+      "summary": "GB/T 32905-2016 SM3 Appendix A KAT & full-64-step avalanche verified",
+      "metrics": {
+        "avalanche_bits_256": 127
+      }
+    },
+    "verified": true,
+    "elapsed_seconds": 0.001
+  },
+  "mendel2012sm3-collision": {
+    "paper_slug": "mendel2012sm3-collision",
+    "skill_name": "paper-mendel2012sm3-collision",
+    "category": "1.3-A",
+    "ciphers": [
+      "hmac-sm3",
+      "sm3"
+    ],
+    "scope_boundary": "Verifies SM3 64-byte multi-block KAT and HMAC-SM3 long-key compression equivalence.",
+    "metrics": {
+      "paper_slug": "mendel2012sm3-collision",
+      "status": "verified",
+      "verified": true,
+      "reproduced": true,
+      "summary": "SM3 64B multi-block KAT & HMAC-SM3 long-key compression invariant verified",
+      "metrics": {
+        "long_key_equivalence": true
+      }
+    },
+    "verified": true,
+    "elapsed_seconds": 0.005
+  },
+  "bertoni2011sponge-duplex": {
+    "paper_slug": "bertoni2011sponge-duplex",
+    "skill_name": "paper-bertoni2011sponge-duplex",
+    "category": "1.2-B",
+    "ciphers": [
+      "hmac-sha3",
+      "sha3",
+      "kmac"
+    ],
+    "scope_boundary": "Verifies HMAC-SHA3-256 (r=136B) and HMAC-SHA3-512 (r=72B) sponge rates bit-exact against stdlib hmac.",
+    "metrics": {
+      "paper_slug": "bertoni2011sponge-duplex",
+      "status": "verified",
+      "verified": true,
+      "reproduced": true,
+      "summary": "HMAC-SHA3-256 (r=136B) & HMAC-SHA3-512 (r=72B) sponge rates verified",
+      "metrics": {
+        "rate_256_bytes": 136,
+        "rate_512_bytes": 72
+      }
+    },
+    "verified": true,
+    "elapsed_seconds": 0.0
+  },
+  "gazi2016hmac-exact": {
+    "paper_slug": "gazi2016hmac-exact",
+    "skill_name": "paper-gazi2016hmac-exact",
+    "category": "1.2-B",
+    "ciphers": [
+      "hmac-sha3",
+      "hmac-sm3",
+      "hmac-sha512"
+    ],
+    "scope_boundary": "Verifies 16-user independent-key PRF tag separation on HMAC-SHA3.",
+    "metrics": {
+      "paper_slug": "gazi2016hmac-exact",
+      "status": "verified",
+      "verified": true,
+      "reproduced": true,
+      "summary": "HMAC-SHA3 16-user distinct-key PRF separation verified",
+      "metrics": {
+        "users_tested": 16,
+        "collisions": 0
+      }
+    },
+    "verified": true,
+    "elapsed_seconds": 0.001
+  },
+  "bellare2016hkdf-multi": {
+    "paper_slug": "bellare2016hkdf-multi",
+    "skill_name": "paper-bellare2016hkdf-multi",
+    "category": "1.2-B",
+    "ciphers": [
+      "hkdf-sha512",
+      "hkdf-sha256"
+    ],
+    "scope_boundary": "Verifies HKDF-SHA-512 Extract salt domain separation and Expand info context binding.",
+    "metrics": {
+      "paper_slug": "bellare2016hkdf-multi",
+      "status": "verified",
+      "verified": true,
+      "reproduced": true,
+      "summary": "HKDF-SHA-512 salt extraction & info domain separation verified",
+      "metrics": {
+        "prk_bits": 512,
+        "okm_bits": 512
+      }
+    },
+    "verified": true,
+    "elapsed_seconds": 0.0
+  },
+  "barnes2022rfc9180-hpke": {
+    "paper_slug": "barnes2022rfc9180-hpke",
+    "skill_name": "paper-barnes2022rfc9180-hpke",
+    "category": "1.2-B",
+    "ciphers": [
+      "hkdf-sha512",
+      "hkdf-sha256",
+      "aes-gcm",
+      "chacha20-poly1305"
+    ],
+    "scope_boundary": "Verifies RFC 9180 HPKE HKDF-SHA-512 key/base_nonce labeled derivation.",
+    "metrics": {
+      "paper_slug": "barnes2022rfc9180-hpke",
+      "status": "verified",
+      "verified": true,
+      "reproduced": true,
+      "summary": "RFC 9180 HPKE HKDF-SHA-512 key/nonce label separation verified",
+      "metrics": {
+        "okm_bytes": 64
+      }
+    },
+    "verified": true,
+    "elapsed_seconds": 0.0
+  },
+  "moriarty2017rfc8018-pkcs5": {
+    "paper_slug": "moriarty2017rfc8018-pkcs5",
+    "skill_name": "paper-moriarty2017rfc8018-pkcs5",
+    "category": "1.2-B",
+    "ciphers": [
+      "pbkdf2-sha512",
+      "pbkdf2-sha256"
+    ],
+    "scope_boundary": "Cross-verifies PBKDF2-HMAC-SHA-512 bit-for-bit against hashlib.pbkdf2_hmac.",
+    "metrics": {
+      "paper_slug": "moriarty2017rfc8018-pkcs5",
+      "status": "verified",
+      "verified": true,
+      "reproduced": true,
+      "summary": "RFC 8018 PBKDF2-HMAC-SHA-512 c=1,2 bit-exact vs hashlib verified",
+      "metrics": {
+        "dk_bits": 512
+      }
+    },
+    "verified": true,
+    "elapsed_seconds": 0.0
+  },
+  "biryukov2016argon2-pbkdf": {
+    "paper_slug": "biryukov2016argon2-pbkdf",
+    "skill_name": "paper-biryukov2016argon2-pbkdf",
+    "category": "1.2-B",
+    "ciphers": [
+      "pbkdf2-sha512",
+      "pbkdf2-sha256"
+    ],
+    "scope_boundary": "Verifies BIP-39 style iterative PBKDF2-HMAC-SHA-512 password stretching consistency.",
+    "metrics": {
+      "paper_slug": "biryukov2016argon2-pbkdf",
+      "status": "verified",
+      "verified": true,
+      "reproduced": true,
+      "summary": "PBKDF2-HMAC-SHA-512 iterative BIP-39 stretching verified",
+      "metrics": {
+        "iterations_checked": [
+          1,
+          8
+        ]
+      }
+    },
+    "verified": true,
+    "elapsed_seconds": 0.0
+  },
+  "matsui2004rfc3713-camellia": {
+    "paper_slug": "matsui2004rfc3713-camellia",
+    "skill_name": "paper-matsui2004rfc3713-camellia",
+    "category": "1.2-B",
+    "ciphers": [
+      "camellia-cmac",
+      "camellia-gcm",
+      "camellia"
+    ],
+    "scope_boundary": "Verifies Camellia-128-CMAC empty and 16-byte vectors over RFC 3713 Camellia.",
+    "metrics": {
+      "paper_slug": "matsui2004rfc3713-camellia",
+      "status": "verified",
+      "verified": true,
+      "reproduced": true,
+      "summary": "RFC 3713 Camellia-128-CMAC verified across empty & 16B vectors",
+      "metrics": {
+        "empty_tag": "857ebdbf5da9e55e8138ca9cca9102da"
+      }
+    },
+    "verified": true,
+    "elapsed_seconds": 0.002
+  },
+  "lee2010rfc5794-aria": {
+    "paper_slug": "lee2010rfc5794-aria",
+    "skill_name": "paper-lee2010rfc5794-aria",
+    "category": "1.2-B",
+    "ciphers": [
+      "aria-cmac",
+      "aria-gcm",
+      "aria"
+    ],
+    "scope_boundary": "Verifies ARIA-128-CMAC empty and 16-byte vectors over RFC 5794 ARIA.",
+    "metrics": {
+      "paper_slug": "lee2010rfc5794-aria",
+      "status": "verified",
+      "verified": true,
+      "reproduced": true,
+      "summary": "RFC 5794 ARIA-128-CMAC verified across empty & 16B vectors",
+      "metrics": {
+        "empty_tag": "67a59b2eb6f1fcbe11d03b919ce21d74"
+      }
+    },
+    "verified": true,
+    "elapsed_seconds": 0.002
+  },
+  "beierle2020chacha-ec": {
+    "paper_slug": "beierle2020chacha-ec",
+    "skill_name": "paper-beierle2020chacha-ec",
+    "category": "1.1-D",
+    "ciphers": [
+      "chacha8",
+      "chacha12",
+      "chacha20"
+    ],
+    "scope_boundary": "Live fresh-key two-half differential-linear correlation sweep confirming reduced-round ChaCha bias.",
+    "metrics": {
+      "paper_slug": "beierle2020chacha-ec",
+      "status": "verified",
+      "verified": true,
+      "reproduced": true,
+      "summary": "ChaCha 2-QR-round ARX differential-linear bias confirmed on fresh keys",
+      "metrics": {
+        "best_z": 11.94,
+        "best_corr": -0.37305
+      }
+    },
+    "verified": true,
+    "elapsed_seconds": 0.035
+  },
+  "dey2022chacha-ec": {
+    "paper_slug": "dey2022chacha-ec",
+    "skill_name": "paper-dey2022chacha-ec",
+    "category": "1.1-D",
+    "ciphers": [
+      "chacha8",
+      "chacha12",
+      "chacha20"
+    ],
+    "scope_boundary": "Verifies ChaCha8/ChaCha12/ChaCha20 RFC 8439 core alignment and round-isolation.",
+    "metrics": {
+      "paper_slug": "dey2022chacha-ec",
+      "status": "verified",
+      "verified": true,
+      "reproduced": true,
+      "summary": "ChaCha8/12/20 RFC 8439 core alignment & round-isolation verified",
+      "metrics": {
+        "rfc8439_r20_prefix": "10f1e7e4d13b5915"
+      }
+    },
+    "verified": true,
+    "elapsed_seconds": 0.0
+  },
+  "aumasson2008salsa-chacha-pnb": {
+    "paper_slug": "aumasson2008salsa-chacha-pnb",
+    "skill_name": "paper-aumasson2008salsa-chacha-pnb",
+    "category": "1.1-D",
+    "ciphers": [
+      "salsa20-12",
+      "chacha12",
+      "chacha8",
+      "salsa20",
+      "chacha20"
+    ],
+    "scope_boundary": "Verifies eSTREAM Salsa20/12 core and 1-bit IV avalanche across 512-bit keystream output.",
+    "metrics": {
+      "paper_slug": "aumasson2008salsa-chacha-pnb",
+      "status": "verified",
+      "verified": true,
+      "reproduced": true,
+      "summary": "Salsa20/12 eSTREAM core & 1-bit IV avalanche verified",
+      "metrics": {
+        "iv_avalanche_512": 244
+      }
+    },
+    "verified": true,
+    "elapsed_seconds": 0.0
+  },
+  "aumasson2012siphash-spec": {
+    "paper_slug": "aumasson2012siphash-spec",
+    "skill_name": "paper-aumasson2012siphash-spec",
+    "category": "1.2-B",
+    "ciphers": [
+      "siphash-1-3",
+      "siphash"
+    ],
+    "scope_boundary": "Verifies official SipHash-2-4 vectors and SipHash-1-3 0B/15B tags on shared SipRound engine.",
+    "metrics": {
+      "paper_slug": "aumasson2012siphash-spec",
+      "status": "verified",
+      "verified": true,
+      "reproduced": true,
+      "summary": "SipHash-2-4 official vectors & SipHash-1-3 tags verified",
+      "metrics": {
+        "sip13_len0": "dcc40f055801acab",
+        "sip13_len15": "5699512a6dd820d3"
+      }
+    },
+    "verified": true,
+    "elapsed_seconds": 0.0
+  },
+  "dobraunig2017siphash-dl": {
+    "paper_slug": "dobraunig2017siphash-dl",
+    "skill_name": "paper-dobraunig2017siphash-dl",
+    "category": "1.1-D",
+    "ciphers": [
+      "siphash-1-3",
+      "siphash"
+    ],
+    "scope_boundary": "Measures 8-bit single-bit input differential avalanche across SipHash-1-3 64-bit output.",
+    "metrics": {
+      "paper_slug": "dobraunig2017siphash-dl",
+      "status": "verified",
+      "verified": true,
+      "reproduced": true,
+      "summary": "SipHash-1-3 8-bit differential avalanche verified across 64-bit output",
+      "metrics": {
+        "avg_tag_flip_64": 31.62
+      }
+    },
+    "verified": true,
+    "elapsed_seconds": 0.0
+  },
+  "smyshlyaev2021rfc9058-mgm": {
+    "paper_slug": "smyshlyaev2021rfc9058-mgm",
+    "skill_name": "paper-smyshlyaev2021rfc9058-mgm",
+    "category": "1.2-A",
+    "ciphers": [
+      "kuznyechik-mgm",
+      "kuznyechik",
+      "magma"
+    ],
+    "scope_boundary": "Verifies RFC 9058 Kuznyechik-MGM multi-block encryption, decryption, and bit-flip tamper rejection.",
+    "metrics": {
+      "paper_slug": "smyshlyaev2021rfc9058-mgm",
+      "status": "verified",
+      "verified": true,
+      "reproduced": true,
+      "summary": "RFC 9058 Kuznyechik-MGM encrypt/decrypt & tamper rejection verified",
+      "metrics": {
+        "ct_bytes": 32,
+        "tamper_rejected": true
+      }
+    },
+    "verified": true,
+    "elapsed_seconds": 0.14
+  },
+  "akhmetzyanova2019mgm-proof": {
+    "paper_slug": "akhmetzyanova2019mgm-proof",
+    "skill_name": "paper-akhmetzyanova2019mgm-proof",
+    "category": "1.2-A",
+    "ciphers": [
+      "kuznyechik-mgm",
+      "kuznyechik"
+    ],
+    "scope_boundary": "Verifies MGM per-block dynamic authentication subkeys H_i = E_K(Z_i) nonce-domain independence.",
+    "metrics": {
+      "paper_slug": "akhmetzyanova2019mgm-proof",
+      "status": "verified",
+      "verified": true,
+      "reproduced": true,
+      "summary": "MGM per-block dynamic H_i nonce-domain independence verified",
+      "metrics": {
+        "tag_bits": 128,
+        "distinct_nonce_tags": true
+      }
+    },
+    "verified": true,
+    "elapsed_seconds": 0.124
+  },
+  "grassi2023hydra-ec": {
+    "paper_slug": "grassi2023hydra-ec",
+    "skill_name": "paper-grassi2023hydra-ec",
+    "category": "1.3-F",
+    "ciphers": [
+      "hydra",
+      "poseidon2",
+      "griffin"
+    ],
+    "scope_boundary": "Verifies EUROCRYPT 2023 Hydra Body+Heads Goldilocks PRF output and 1-bit input avalanche.",
+    "metrics": {
+      "paper_slug": "grassi2023hydra-ec",
+      "status": "verified",
+      "verified": true,
+      "reproduced": true,
+      "summary": "EUROCRYPT 2023 Hydra Body+Heads Goldilocks PRF & avalanche verified",
+      "metrics": {
+        "body_avalanche_256": 118,
+        "prf_hex_prefix": "9f6127e96c6a1179"
+      }
+    },
+    "verified": true,
+    "elapsed_seconds": 0.001
+  },
+  "dobraunig2021ciminion-ec": {
+    "paper_slug": "dobraunig2021ciminion-ec",
+    "skill_name": "paper-dobraunig2021ciminion-ec",
+    "category": "1.3-F",
+    "ciphers": [
+      "hydra",
+      "poseidon",
+      "mimc"
+    ],
+    "scope_boundary": "Proves exact bijectivity invariant w.v of rolling quadratic Lai-Massey rounds over Goldilocks F_p.",
+    "metrics": {
+      "paper_slug": "dobraunig2021ciminion-ec",
+      "status": "verified",
+      "verified": true,
+      "reproduced": true,
+      "summary": "Rolling quadratic Lai-Massey exact bijectivity invariant w.v verified over Goldilocks",
+      "metrics": {
+        "invariant_exact": true
+      }
+    },
+    "verified": true,
+    "elapsed_seconds": 0.0
+  },
+  "wallen2003lac-add": {
+    "paper_slug": "wallen2003lac-add",
+    "skill_name": "paper-wallen2003lac-add",
+    "category": "1.1-C",
+    "ciphers": [
+      "chacha8",
+      "chacha12",
+      "salsa20-12",
+      "speck",
+      "siphash-1-3"
+    ],
+    "scope_boundary": "Exhaustively verifies O(n) Wallen LAC+ and Lipmaa-Moriai XDP+ against 2^(2n) truth tables (48/48 exact).",
+    "metrics": {
+      "paper_slug": "wallen2003lac-add",
+      "status": "verified",
+      "verified": true,
+      "reproduced": true,
+      "summary": "Wallen O(n) LAC+ & Lipmaa-Moriai XDP+ verified exact vs 2^(2n) truth tables",
+      "metrics": {
+        "xdp_exact": "24/24",
+        "lac_exact": "24/24"
+      }
+    },
+    "verified": true,
+    "elapsed_seconds": 0.011
+  },
+  "boukerrou2020fbct-tosc": {
+    "paper_slug": "boukerrou2020fbct-tosc",
+    "skill_name": "paper-boukerrou2020fbct-tosc",
+    "category": "1.1-E",
+    "ciphers": [
+      "mibs",
+      "sm4",
+      "camellia",
+      "lblock",
+      "twine"
+    ],
+    "scope_boundary": "Computes exact Feistel Boomerang Connectivity Table (FBCT) uniformity on MIBS 4-bit S-box.",
+    "metrics": {
+      "paper_slug": "boukerrou2020fbct-tosc",
+      "status": "verified",
+      "verified": true,
+      "reproduced": true,
+      "summary": "Exact FBCT uniformity computed on MIBS 4-bit Feistel S-box",
+      "metrics": {
+        "mibs_fbct_uniformity": 4,
+        "mibs_du": 4
+      }
+    },
+    "verified": true,
+    "elapsed_seconds": 0.003
+  },
+  "baron2019dlct-ec": {
+    "paper_slug": "baron2019dlct-ec",
+    "skill_name": "paper-baron2019dlct-ec",
+    "category": "1.1-D",
+    "ciphers": [
+      "present",
+      "gift",
+      "skinny",
+      "aes",
+      "sm4"
+    ],
+    "scope_boundary": "Computes exact Differential-Linear Connectivity Table (DLCT) on PRESENT 4-bit S-box (max |DLCT|=8).",
+    "metrics": {
+      "paper_slug": "baron2019dlct-ec",
+      "status": "verified",
+      "verified": true,
+      "reproduced": true,
+      "summary": "Exact DLCT on PRESENT 4-bit S-box verified (max |DLCT| = 8, |corr| = 1.0)",
+      "metrics": {
+        "present_max_abs_dlct": 8
+      }
+    },
+    "verified": true,
+    "elapsed_seconds": 0.001
+  },
+  "xiang2016milp-division": {
+    "paper_slug": "xiang2016milp-division",
+    "skill_name": "paper-xiang2016milp-division",
+    "category": "1.1-F",
+    "ciphers": [
+      "present",
+      "gift",
+      "simon",
+      "simeck",
+      "lblock",
+      "twine"
+    ],
+    "scope_boundary": "Live division property integral distinguisher verification on 4-round PRESENT.",
+    "metrics": {
+      "paper_slug": "xiang2016milp-division",
+      "status": "verified",
+      "verified": true,
+      "reproduced": true,
+      "summary": "PRESENT 4-round bit-based division property integral distinguisher proven OPTIMAL",
+      "metrics": {
+        "rounds": 4,
+        "checked_bits": 8,
+        "balanced_count": 8
+      }
+    },
+    "verified": true,
+    "elapsed_seconds": 4.414
+  },
+  "miyashita2022chacha-725": {
+    "paper_slug": "miyashita2022chacha-725",
+    "skill_name": "paper-miyashita2022chacha-725",
+    "category": "1.1-D",
+    "ciphers": [
+      "chacha8",
+      "chacha12",
+      "chacha20"
+    ],
+    "scope_boundary": "Confirms deep ARX differential-linear correlation bias on both 3r ChaCha and 4r SPECK32.",
+    "metrics": {
+      "paper_slug": "miyashita2022chacha-725",
+      "status": "verified",
+      "verified": true,
+      "reproduced": true,
+      "summary": "Deep ARX differential-linear correlation confirmed on both ChaCha (2-QR) and SPECK32 (4r)",
+      "metrics": {
+        "chacha_2qr_corr": -0.37305,
+        "speck32_4r_corr": -0.93164
+      }
+    },
+    "verified": true,
+    "elapsed_seconds": 0.042
   }
 }

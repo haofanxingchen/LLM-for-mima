@@ -180,6 +180,16 @@ _CIPHER_ALIASES: Dict[str, str] = {
     "ascon-xof": "ascon-xof", "ascon-xof128": "ascon-xof",
     "mibs": "mibs", "mibs-64": "mibs", "mibs-80": "mibs",
     "arion": "arion", "arionhash": "arion",
+    "sm4-cmac": "sm4-cmac", "sm4-ccm": "sm4-ccm", "sm4-xts": "sm4-xts",
+    "hmac-sm3": "hmac-sm3", "hmac-sha3": "hmac-sha3", "hmac-sha3-256": "hmac-sha3", "hmac-sha3-512": "hmac-sha3",
+    "hkdf-sha512": "hkdf-sha512", "pbkdf2-sha512": "pbkdf2-sha512",
+    "camellia-cmac": "camellia-cmac", "aria-cmac": "aria-cmac",
+    "chacha12": "chacha12", "chacha-12": "chacha12",
+    "chacha8": "chacha8", "chacha-8": "chacha8",
+    "salsa20-12": "salsa20-12", "salsa20/12": "salsa20-12",
+    "siphash-1-3": "siphash-1-3", "siphash13": "siphash-1-3",
+    "kuznyechik-mgm": "kuznyechik-mgm", "mgm": "kuznyechik-mgm",
+    "hydra": "hydra",
 }
 
 _SPN7 = {

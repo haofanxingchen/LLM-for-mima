@@ -1624,3 +1624,123 @@ standards:
     url: "https://doi.org/10.6028/NIST.SP.800-232"
     verified: true
     notes: "平台 ciphers/ascon_xof.py 逐比特匹配 SP 800-232 附录 B 全部 5 个 64-bit 预计算初态字。"
+
+  - slug: rfc-8998-sm4-ccm-hmac-sm3
+    standard_id: IETF RFC 8998 (TLS_SM4_CCM_SM3 & HMAC-SM3)
+    title: "ShangMi (SM) Cipher Suites for Transport Layer Security (TLS) 1.3"
+    organization: IETF
+    year: 2021
+    status: current
+    algorithms: ["SM4-128-CCM", "SM4-GCM", "HMAC-SM3", "SM3-256"]
+    scope: "将中国商用密码 SM4-CCM、SM4-GCM 与 HMAC-SM3/HKDF-SM3 纳入国际 TLS 1.3 标准密码套件。"
+    url: "https://datatracker.ietf.org/doc/html/rfc8998"
+    verified: true
+    notes: "平台已实现 SM4-GCM、SM4-CCM 与纯 Python HMAC-SM3，并通过 OpenSSL 及 AESCCM 交叉校验。"
+
+  - slug: gbt-15852-1-sm4-cmac
+    standard_id: GB/T 15852.1-2020 / ISO 9797-1 (SM4-CMAC)
+    title: "Information Security Technology — Message Authentication Codes — Part 1: Mechanisms Using a Block Cipher (SM4-CMAC)"
+    organization: SAC / ISO
+    year: 2020
+    status: current
+    algorithms: ["SM4-128-CMAC", "AES-128-CMAC"]
+    scope: "规定基于 SM4-128 分组密码的 OMAC1 / CMAC 消息认证码生成、子密钥派生与校验规范。"
+    url: "https://csrc.nist.gov/pubs/sp/800/38/b/upd1/final"
+    verified: true
+    notes: "平台 ciphers/sm4_cmac.py 复用 RFC 4493 验证过的 OMAC1 核心实现 SM4-128-CMAC。"
+
+  - slug: gbt-17964-sm4-xts
+    standard_id: GB/T 17964-2021 (SM4-XTS Storage Mode)
+    title: "Information Security Technology — Modes of Operation for a Block Cipher (XTS Mode for SM4)"
+    organization: SAC
+    year: 2021
+    status: current
+    algorithms: ["SM4-128-XTS"]
+    scope: "中国国家分组密码工作模式标准，定义面向磁盘与数据库存储的双密钥 SM4-XTS 调柄加密与密文窃取（CTS）。"
+    url: "https://openstd.samr.gov.cn/"
+    verified: true
+    notes: "平台 ciphers/sm4_xts.py 支持整块与任意长度 CTS 密文窃取双向加解密校验。"
+
+  - slug: fips-202-198-hmac-sha3
+    standard_id: NIST FIPS 202 + FIPS 198-1 (HMAC-SHA3)
+    title: "Keyed-Hash Message Authentication Code (HMAC) Instantiated with SHA-3 Sponge Functions"
+    organization: NIST
+    year: 2015
+    status: current
+    algorithms: ["HMAC-SHA3-256", "HMAC-SHA3-512"]
+    scope: "规定以海绵速率（136B / 72B）作为分组长度的 HMAC-SHA3-256 与 HMAC-SHA3-512 接口标准。"
+    url: "https://csrc.nist.gov/pubs/fips/202/final"
+    verified: true
+    notes: "平台 ciphers/hmac_sha3.py 与 Python stdlib hmac(..., sha3_256/512) 逐比特一致。"
+
+  - slug: rfc-9180-hpke-hkdf-sha512
+    standard_id: IETF RFC 9180 (HPKE — HKDF-SHA-512)
+    title: "Hybrid Public Key Encryption (HPKE) — HKDF-SHA-512 Key Derivation Function"
+    organization: IETF / IRTF CFRG
+    year: 2022
+    status: current
+    algorithms: ["HKDF-SHA-512", "HKDF-SHA-256"]
+    scope: "将 HKDF-SHA-512 定义为 HPKE 最高安全等级（KDF ID 0x0003）密钥派生核心，提供 256-bit 后量子强度。"
+    url: "https://datatracker.ietf.org/doc/html/rfc9180"
+    verified: true
+    notes: "平台 ciphers/hkdf_sha512.py 完整实现 Extract & Expand 并通过多测试向量校验。"
+
+  - slug: bip39-rfc8018-pbkdf2-sha512
+    standard_id: BIP-39 / RFC 8018 (PBKDF2-HMAC-SHA-512)
+    title: "Mnemonic Code for Generating Deterministic Keys & PKCS #5 PBKDF2-HMAC-SHA-512"
+    organization: Bitcoin BIP / IETF
+    year: 2013
+    status: current
+    algorithms: ["PBKDF2-SHA512-c1", "PBKDF2-SHA512-c2"]
+    scope: "规范基于 64 位原生 HMAC-SHA-512 的高强度口令/助记词密钥拉伸机制（BIP-39 迭代 2048 次派生 512-bit 种子）。"
+    url: "https://github.com/bitcoin/bips/blob/master/bip-0039.mediawiki"
+    verified: true
+    notes: "平台 ciphers/pbkdf2_sha512.py 与 hashlib.pbkdf2_hmac('sha512', ...) 逐比特一致。"
+
+  - slug: iso-9797-1-camellia-cmac
+    standard_id: ISO/IEC 9797-1 / RFC 3713 (Camellia-CMAC)
+    title: "MAC Algorithm 5 (CMAC/OMAC1) Instantiated with ISO 18033-3 Camellia"
+    organization: ISO/IEC / CRYPTREC
+    year: 2011
+    status: current
+    algorithms: ["Camellia-128-CMAC"]
+    scope: "基于日本 CRYPTREC 与 ISO 18033-3 国际标准 Camellia 分组密码的 CMAC 消息认证规范。"
+    url: "https://datatracker.ietf.org/doc/html/rfc3713"
+    verified: true
+    notes: "平台 ciphers/camellia_cmac.py 复用 RFC 4493 验证过的 OMAC1 引擎实现 Camellia-128-CMAC。"
+
+  - slug: ksx-1213-aria-cmac
+    standard_id: KS X 1213 / RFC 5794 (ARIA-CMAC)
+    title: "ARIA Involutive SPN Block Cipher in CMAC / OMAC1 Message Authentication Mode"
+    organization: KISA / IETF
+    year: 2010
+    status: current
+    algorithms: ["ARIA-128-CMAC"]
+    scope: "基于韩国国家标准 ARIA-128/192/256 分组密码的 CMAC 消息认证标准。"
+    url: "https://datatracker.ietf.org/doc/html/rfc5794"
+    verified: true
+    notes: "平台 ciphers/aria_cmac.py 完整实现 ARIA-128-CMAC 并通过双测试向量校验。"
+
+  - slug: estream-profile1-salsa20-12
+    standard_id: ECRYPT eSTREAM Portfolio Profile 1 (Salsa20/12)
+    title: "The eSTREAM Portfolio — Software Profile Final Winner Salsa20/12"
+    organization: ECRYPT
+    year: 2008
+    status: current
+    algorithms: ["Salsa20/12", "Salsa20/12-128"]
+    scope: "欧盟 ECRYPT eSTREAM 竞赛最终入选软件组推荐流密码 Salsa20/12（12 轮 ARX 架构）。"
+    url: "https://cr.yp.to/snuffle.html"
+    verified: true
+    notes: "平台 ciphers/salsa20_12.py 核心在 20 轮下与 PyCryptodome Salsa20 逐比特一致。"
+
+  - slug: rfc-9058-gost-mgm
+    standard_id: IETF RFC 9058 / GOST R 34.13-2018 (Kuznyechik-MGM)
+    title: "Multilinear Galois Mode (MGM) Authenticated Encryption for GOST Block Ciphers"
+    organization: IETF / Rosstandart
+    year: 2021
+    status: current
+    algorithms: ["Kuznyechik-MGM-128"]
+    scope: "俄罗斯国家标准与 IETF 认证加密模式 MGM，采用逐块动态加密认证子密钥消除 GCM 静态子密钥多项式根脆弱性。"
+    url: "https://datatracker.ietf.org/doc/html/rfc9058"
+    verified: true
+    notes: "平台 ciphers/kuznyechik_mgm.py 完整实现非反射 GF(2^128) 多线性认证与双向防篡改校验。"

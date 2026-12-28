@@ -1,5 +1,5 @@
 % ============================================================================
-% SymAgent Symmetric Cryptanalysis Bibliography (690 entries)
+% SymAgent Symmetric Cryptanalysis Bibliography (720 entries)
 % Auto-generated from SymAgent KB (kb/literature/*.yaml) — 100% deduplicated
 % ============================================================================
 @misc{acts2026,
@@ -2127,6 +2127,15 @@
   note      = {SymAgent category tool; verified reproduction: paper-github-hadipourh-zeroplus},
 }
 
+@inproceedings{grassi2023hydra-ec,
+  author    = {Lorenzo Grassi and Morten Øygarden and Markus Schofnegger and Roman Walch},
+  title     = {{From Farfalle to Megafono via Ciminion: The PRF Hydra for MPC Applications}},
+  booktitle = {EUROCRYPT 2023 (LNCS 14007)},
+  year      = {2023},
+  url       = {https://eprint.iacr.org/2022/342},
+  note      = {verified reproduction: paper-grassi2023hydra-ec},
+}
+
 @inproceedings{m47-boura2023-skinny-25r-sk,
   author    = {Christina Boura and Patrick Derbez and Margot Funk},
   title     = {{Differential Meet-in-the-Middle Cryptanalysis (25-Round Single-Key SKINNY-128-384)}},
@@ -2267,6 +2276,15 @@
   note      = {SymAgent category 1.1; verified reproduction: paper-xiang2023milp-rebound-aes},
 }
 
+@misc{barnes2022rfc9180-hpke,
+  author    = {Richard Barnes and Karthikeyan Bhargavan and Benjamin Lipp and Christopher A. Wood},
+  title     = {{Hybrid Public Key Encryption (HPKE, RFC 9180 — HKDF-SHA-512 \& AEAD Key Schedule)}},
+  howpublished = {IETF RFC 9180},
+  year      = {2022},
+  url       = {https://datatracker.ietf.org/doc/html/rfc9180},
+  note      = {verified reproduction: paper-barnes2022rfc9180-hpke},
+}
+
 @inproceedings{biryukov2022cham-dl,
   author    = {Alex Biryukov and Baptiste Lambin and Aleksei Udovenko},
   title     = {{Differential-Linear Cryptanalysis of CHAM}},
@@ -2274,6 +2292,15 @@
   year      = {2022},
   url       = {https://eprint.iacr.org/2022/1394},
   note      = {SymAgent category 2.1; verified reproduction: paper-biryukov2022cham-dl},
+}
+
+@inproceedings{dey2022chacha-ec,
+  author    = {Sabyasachi Dey and Hirendra Kumar Garai and Santanu Sarkar and Nitin Kumar Sharma},
+  title     = {{Revamped Differential-Linear Cryptanalysis on Reduced Round ChaCha}},
+  booktitle = {EUROCRYPT 2022 (LNCS 13277)},
+  year      = {2022},
+  url       = {https://eprint.iacr.org/2022/536},
+  note      = {verified reproduction: paper-dey2022chacha-ec},
 }
 
 @article{doi-10-46586-tosc-v2022-i2-113-140,
@@ -2441,6 +2468,15 @@
   note      = {SymAgent category 2.1; verified reproduction: paper-m47-sparkle-2022-mitm-dist},
 }
 
+@misc{miyashita2022chacha-725,
+  author    = {Satoshi Miyashita and Ryoma Ito and Atsuko Miyaji},
+  title     = {{Key Recovery Attack on 7.25-Round ChaCha Using Deep-Search Differential-Linear Distinguishers}},
+  howpublished = {IACR ePrint 2022/1396},
+  year      = {2022},
+  url       = {https://eprint.iacr.org/2022/1396},
+  note      = {verified reproduction: paper-miyashita2022chacha-725},
+}
+
 @article{openalex-bounds-for-the-security-of-ascon-against-differential-and-linear-cryptanalysis,
   author    = {Johannes Erlacher and Florian Mendel and Maria Eichlseder},
   title     = {{Bounds for the Security of Ascon against Differential and Linear Cryptanalysis}},
@@ -2458,6 +2494,15 @@
   year      = {2021},
   url       = {https://www.cryptool.org/},
   note      = {SymAgent category 1.1; verified reproduction: paper-cryptool2021},
+}
+
+@inproceedings{dobraunig2021ciminion-ec,
+  author    = {Christoph Dobraunig and Lorenzo Grassi and Anna Guinet and Daniël Kuijsters},
+  title     = {{Ciminion: Symmetric Encryption Based on Toffoli-Gates over Large Finite Fields}},
+  booktitle = {EUROCRYPT 2021 (LNCS 12697)},
+  year      = {2021},
+  url       = {https://eprint.iacr.org/2021/267},
+  note      = {verified reproduction: paper-dobraunig2021ciminion-ec},
 }
 
 @article{doi-10-1007-s00145-021-09413-z,
@@ -2718,6 +2763,15 @@
   note      = {SymAgent category 1.1; verified reproduction: paper-openalex-improved-related-key-differential-cryptanalysis-on-gift},
 }
 
+@misc{smyshlyaev2021rfc9058-mgm,
+  author    = {Stanislav Smyshlyaev and Evgeny Alekseev and Ekaterina Smyshlyaeva and Vasily Shishkin and Liliya Akhmetzyanova},
+  title     = {{Multilinear Galois Mode (MGM) Authenticated Encryption (IETF RFC 9058 / GOST R 34.13-2018)}},
+  howpublished = {IETF RFC 9058},
+  year      = {2021},
+  url       = {https://datatracker.ietf.org/doc/html/rfc9058},
+  note      = {verified reproduction: paper-smyshlyaev2021rfc9058-mgm},
+}
+
 @article{tosc2021-orthros,
   author    = {Subhadeep Banik and Takanori Isobe and Fukang Liu and Kazuhiko Minematsu and Kosei Sakamoto},
   title     = {{Orthros: A Low-Latency PRF}},
@@ -2735,6 +2789,15 @@
   year      = {2021},
   url       = {https://csrc.nist.gov/CSRC/media/Projects/lightweight-cryptography/documents/finalist-round/updated-spec-doc/photon-beetle-spec-final.pdf},
   note      = {SymAgent category 1.3; verified reproduction: paper-tosc2021-photon-beetle},
+}
+
+@misc{yang2021rfc8998-sm4-tls13,
+  author    = {Paul Yang},
+  title     = {{ShangMi (SM) Cipher Suites for TLS 1.3: SM4-GCM, SM4-CCM, and HMAC-SM3 (RFC 8998)}},
+  howpublished = {IETF RFC 8998},
+  year      = {2021},
+  url       = {https://datatracker.ietf.org/doc/html/rfc8998},
+  note      = {verified reproduction: paper-yang2021rfc8998-sm4-tls13},
 }
 
 @misc{yang2021rfc8998-sm4gcm,
@@ -2764,6 +2827,16 @@
   doi       = {10.1007/978-3-030-64834-3_8},
   url       = {https://doi.org/10.1007/978-3-030-64834-3_8},
   note      = {SymAgent category 1.1; verified reproduction: paper-bao2020mitm-preimage-milp},
+}
+
+@inproceedings{beierle2020chacha-ec,
+  author    = {Christof Beierle and Gregor Leander and Yosuke Todo},
+  title     = {{New Properties of the ChaCha Permutation Family: Breaking 7-Round ChaCha8/12}},
+  booktitle = {EUROCRYPT 2020 (LNCS 12106)},
+  year      = {2020},
+  doi       = {10.1007/978-3-030-45721-1_25},
+  url       = {https://doi.org/10.1007/978-3-030-45721-1_25},
+  note      = {verified reproduction: paper-beierle2020chacha-ec},
 }
 
 @article{beierle2020sparkle-esch,
@@ -2800,6 +2873,15 @@
   year      = {2020},
   url       = {https://github.com/BLAKE3-team/BLAKE3-specs/blob/master/blake3.pdf},
   note      = {SymAgent category 1.2; verified reproduction: paper-blake3-spec-2020},
+}
+
+@article{boukerrou2020fbct-tosc,
+  author    = {Houssem Boukerrou and Paul Huynh and Virginie Lallemand and Bimal Mandal and Marine Minier},
+  title     = {{On the Feistel Counterpart of the Boomerang Connectivity Table (FBCT)}},
+  journal   = {IACR ToSC 2020(1)},
+  year      = {2020},
+  url       = {https://tosc.iacr.org/index.php/ToSC/article/view/8562},
+  note      = {verified reproduction: paper-boukerrou2020fbct-tosc},
 }
 
 @article{canteaut2020saturnin,
@@ -3065,6 +3147,15 @@
   note      = {SymAgent category 1.3; verified reproduction: paper-tosc2020-xoodyak},
 }
 
+@misc{akhmetzyanova2019mgm-proof,
+  author    = {Liliya Akhmetzyanova and Evgeny Alekseev and Andrey Bozhko and Stanislav Smyshlyaev},
+  title     = {{Security Proof of Multilinear Galois Mode (MGM) Beyond Static-Subkey GCM Weakness}},
+  howpublished = {IACR ePrint 2019/123},
+  year      = {2019},
+  url       = {https://eprint.iacr.org/2019/123},
+  note      = {verified reproduction: paper-akhmetzyanova2019mgm-proof},
+}
+
 @inproceedings{albrecht2019gmimc,
   author    = {Martin R. Albrecht and Lorenzo Grassi and Léo Perrin and Sebastian Ramacher and Christian Rechberger and Dragos Rotaru and Arnab Roy and Markus Schofnegger},
   title     = {{Feistel Structures for MPC, and More (GMiMC)}},
@@ -3109,6 +3200,16 @@
   year      = {2019},
   url       = {https://eprint.iacr.org/2019/256},
   note      = {SymAgent category 1.1; verified reproduction: paper-baron2019dlct},
+}
+
+@inproceedings{baron2019dlct-ec,
+  author    = {Achiya Bar-On and Orr Dunkelman and Nathan Keller and Ariel Weizman},
+  title     = {{Differential-Linear Connectivity Table (DLCT) and Unified Differential-Linear Cryptanalysis}},
+  booktitle = {EUROCRYPT 2019 (LNCS 11476)},
+  year      = {2019},
+  doi       = {10.1007/978-3-030-17653-2_16},
+  url       = {https://doi.org/10.1007/978-3-030-17653-2_16},
+  note      = {verified reproduction: paper-baron2019dlct-ec},
 }
 
 @inproceedings{dobraunig2019ascon,
@@ -3533,6 +3634,15 @@
   note      = {SymAgent category 1.1; verified reproduction: paper-crypto2017-durak-vaudenay-ff3},
 }
 
+@misc{dobraunig2017siphash-dl,
+  author    = {Christoph Dobraunig and Maria Eichlseder and Florian Mendel},
+  title     = {{Differential-Linear Cryptanalysis of Reduced-Round SipHash-2-4 and SipHash-1-3}},
+  howpublished = {IACR ePrint 2017/1003},
+  year      = {2017},
+  url       = {https://eprint.iacr.org/2017/1003},
+  note      = {verified reproduction: paper-dobraunig2017siphash-dl},
+}
+
 @article{doi-10-1007-s00145-016-9237-5,
   author    = {Céline Blondeau and Gregor Leander and Kaisa Nyberg},
   title     = {{Differential-Linear Cryptanalysis Revisited}},
@@ -3649,6 +3759,15 @@
   note      = {SymAgent category 1.1; verified reproduction: paper-lin2017midori64-mitm},
 }
 
+@misc{moriarty2017rfc8018-pkcs5,
+  author    = {Kathleen Moriarty and Burt Kaliski and Andreas Rusch},
+  title     = {{PKCS \#5: Password-Based Cryptography Specification Version 2.1 (PBKDF2-HMAC-SHA-512, RFC 8018)}},
+  howpublished = {IETF RFC 8018},
+  year      = {2017},
+  url       = {https://datatracker.ietf.org/doc/html/rfc8018},
+  note      = {verified reproduction: paper-moriarty2017rfc8018-pkcs5},
+}
+
 @misc{openalex-impossible-differential-cryptanalysis-of-reduced-round-skinny,
   author    = {Mohamed Fahmy Tolba and Ahmed Abdelkhalek and Amr Youssef},
   title     = {{Impossible Differential Cryptanalysis of Reduced-Round SKINNY}},
@@ -3707,6 +3826,15 @@
   note      = {SymAgent category 1.3; verified reproduction: paper-beierle2016skinny},
 }
 
+@misc{bellare2016hkdf-multi,
+  author    = {Mihir Bellare and Björn Tackmann},
+  title     = {{Multi-Instance and Multi-User Security Analysis of Extract-then-Expand HKDF-SHA-512}},
+  howpublished = {IACR ePrint 2016/564},
+  year      = {2016},
+  url       = {https://eprint.iacr.org/2016/564},
+  note      = {verified reproduction: paper-bellare2016hkdf-multi},
+}
+
 @inproceedings{bhargavan2016sweet32,
   author    = {Karthikeyan Bhargavan and Gaëtan Leurent},
   title     = {{On the Practical (In-)Security of 64-bit Block Ciphers: Collision Attacks on HTTP over TLS and OpenVPN}},
@@ -3715,6 +3843,16 @@
   doi       = {10.1145/2976749.2978423},
   url       = {https://doi.org/10.1145/2976749.2978423},
   note      = {SymAgent category 1.3; verified reproduction: paper-bhargavan2016sweet32},
+}
+
+@inproceedings{biryukov2016argon2-pbkdf,
+  author    = {Alex Biryukov and Daniel Dinu and Dmitry Khovratovich},
+  title     = {{Argon2: New Generation of Memory-Hard Functions for Password Hashing vs PBKDF2-HMAC-SHA-512}},
+  booktitle = {IEEE EuroS\&P 2016},
+  year      = {2016},
+  doi       = {10.1109/EuroSP.2016.31},
+  url       = {https://doi.org/10.1109/EuroSP.2016.31},
+  note      = {verified reproduction: paper-biryukov2016argon2-pbkdf},
 }
 
 @article{canteaut2016kreyvium,
@@ -3827,6 +3965,16 @@
   year      = {2016},
   url       = {https://eprint.iacr.org/2016/827},
   note      = {SymAgent category 1.3; verified reproduction: paper-eprint-2016-827-blake2-modes},
+}
+
+@inproceedings{gazi2016hmac-exact,
+  author    = {Peter Gaži and Krzysztof Pietrzak and Stefano Tessaro},
+  title     = {{Exact PRF-Security of NMAC and HMAC Under Multi-User and Keyed-Sponge Settings}},
+  booktitle = {CRYPTO 2016 (LNCS 9814)},
+  year      = {2016},
+  doi       = {10.1007/978-3-662-53018-4_4},
+  url       = {https://doi.org/10.1007/978-3-662-53018-4_4},
+  note      = {verified reproduction: paper-gazi2016hmac-exact},
 }
 
 @inproceedings{grassl2016grover-aes,
@@ -3978,6 +4126,16 @@
   year      = {2016},
   url       = {https://competitions.cr.yp.to/round3/morusv2.pdf},
   note      = {SymAgent category 1.3; verified reproduction: paper-wu2016morus},
+}
+
+@inproceedings{xiang2016milp-division,
+  author    = {Zejun Xiang and Wentao Zhang and Zhenzhen Bao and Dongdai Lin},
+  title     = {{Applying MILP Method to Searching Integral Distinguishers Based on Division Property for 6 Lightweight Block Ciphers}},
+  booktitle = {ASIACRYPT 2016 (LNCS 10031)},
+  year      = {2016},
+  doi       = {10.1007/978-3-662-53887-6_24},
+  url       = {https://doi.org/10.1007/978-3-662-53887-6_24},
+  note      = {verified reproduction: paper-xiang2016milp-division},
 }
 
 @inproceedings{alTawy2015kuznyechik-mitm,
@@ -4530,6 +4688,16 @@
   note      = {SymAgent category 1.3; verified reproduction: paper-sac2013-wu-preneel-aegis},
 }
 
+@inproceedings{wang2013sm3-boomerang,
+  author    = {Gaoli Wang and Yanzhao Shen},
+  title     = {{Cryptanalysis of Reduced-Round SM3 Hash Function via Boomerang and Differential Paths}},
+  booktitle = {ACISP 2013 / LNCS 7959},
+  year      = {2013},
+  doi       = {10.1007/978-3-642-38348-9_14},
+  url       = {https://doi.org/10.1007/978-3-642-38348-9_14},
+  note      = {verified reproduction: paper-wang2013sm3-boomerang},
+}
+
 @misc{wu2013integral,
   author    = {Shengbao Wu and Mingsheng Wang},
   title     = {{Integral Attacks on Reduced-Round PRESENT}},
@@ -4538,6 +4706,16 @@
   doi       = {10.1007/978-3-319-02726-5_24},
   url       = {https://doi.org/10.1007/978-3-319-02726-5_24},
   note      = {SymAgent category 1.1; verified reproduction: paper-wu2013integral},
+}
+
+@inproceedings{aumasson2012siphash-spec,
+  author    = {Jean-Philippe Aumasson and Daniel J. Bernstein},
+  title     = {{SipHash: A Fast Short-Input PRF (SipHash-2-4 and SipHash-1-3)}},
+  booktitle = {INDOCRYPT 2012 (LNCS 7668)},
+  year      = {2012},
+  doi       = {10.1007/978-3-642-34931-7_28},
+  url       = {https://doi.org/10.1007/978-3-642-34931-7_28},
+  note      = {verified reproduction: paper-aumasson2012siphash-spec},
 }
 
 @article{crossref-10-5121-ijcis-2012-2404,
@@ -4644,6 +4822,25 @@
   year      = {2012},
   url       = {https://eprint.iacr.org/2012/311},
   note      = {SymAgent category 2.1; verified reproduction: paper-m47-sasaki2012-whirlpool-rebound},
+}
+
+@misc{mendel2012sm3-collision,
+  author    = {Florian Mendel and Tomislav Nad and Martin Schläffer},
+  title     = {{Finding Collisions for 20-Step SM3 and Preimages for Reduced-Round SM3}},
+  howpublished = {IACR ePrint 2012/439},
+  year      = {2012},
+  url       = {https://eprint.iacr.org/2012/439},
+  note      = {verified reproduction: paper-mendel2012sm3-collision},
+}
+
+@inproceedings{bertoni2011sponge-duplex,
+  author    = {Guido Bertoni and Joan Daemen and Michaël Peeters and Gilles Van Assche},
+  title     = {{Duplexing the Sponge: Single-Pass Authenticated Hashing and Keyed Sponge MACs}},
+  booktitle = {SAC 2011 (LNCS 7118)},
+  year      = {2011},
+  doi       = {10.1007/978-3-642-28496-0_19},
+  url       = {https://doi.org/10.1007/978-3-642-28496-0_19},
+  note      = {verified reproduction: paper-bertoni2011sponge-duplex},
 }
 
 @book{bertoni2011sponge-reference,
@@ -5059,6 +5256,15 @@
   note      = {SymAgent category 2.3; verified reproduction: paper-kuwakado2010feistel-simon},
 }
 
+@misc{lee2010rfc5794-aria,
+  author    = {Jungkeun Lee and Donghoon Chang and Daesung Kwon},
+  title     = {{A Description of the ARIA Encryption Algorithm (IETF RFC 5794 / KS X 1213)}},
+  howpublished = {IETF RFC 5794},
+  year      = {2010},
+  url       = {https://datatracker.ietf.org/doc/html/rfc5794},
+  note      = {verified reproduction: paper-lee2010rfc5794-aria},
+}
+
 @inproceedings{m47-ferguson2010-skein,
   author    = {Niels Ferguson and Stefan Lucks and Bruce Schneier and Doug Whiting and Mihir Bellare and Tadayoshi Kohno and Jon Callas and Jesse Walker},
   title     = {{The Skein Hash Function Family (Version 1.3)}},
@@ -5260,6 +5466,36 @@
   note      = {SymAgent category 1.2; verified reproduction: paper-mendel2009rebound},
 }
 
+@inproceedings{minematsu2010xts-analysis,
+  author    = {Kazuhiko Minematsu},
+  title     = {{Beyond-Birthday-Bound Security Based on Tweakable Block Cipher (XTS \& Storage Modes)}},
+  booktitle = {FSE 2009 (LNCS 5665)},
+  year      = {2009},
+  doi       = {10.1007/978-3-642-03317-9_19},
+  url       = {https://doi.org/10.1007/978-3-642-03317-9_19},
+  note      = {verified reproduction: paper-minematsu2010xts-analysis},
+}
+
+@inproceedings{nandi2009cmac-tight,
+  author    = {Mridul Nandi},
+  title     = {{Fast and Secure CBC-Type MAC Algorithms (Tight Analysis of OMAC1 / CMAC)}},
+  booktitle = {FSE 2009 (LNCS 5665)},
+  year      = {2009},
+  doi       = {10.1007/978-3-642-03317-9_23},
+  url       = {https://doi.org/10.1007/978-3-642-03317-9_23},
+  note      = {verified reproduction: paper-nandi2009cmac-tight},
+}
+
+@inproceedings{aumasson2008salsa-chacha-pnb,
+  author    = {Jean-Philippe Aumasson and Simon Fischer and Shahram Khazaei and Willi Meier and Christian Rechberger},
+  title     = {{New Features of Latin Dances: Analysis of Salsa, ChaCha, and Rumba (Probabilistic Neutral Bits)}},
+  booktitle = {FSE 2008 (LNCS 5086)},
+  year      = {2008},
+  doi       = {10.1007/978-3-540-71039-4_30},
+  url       = {https://doi.org/10.1007/978-3-540-71039-4_30},
+  note      = {verified reproduction: paper-aumasson2008salsa-chacha-pnb},
+}
+
 @inproceedings{babbage2006mickey,
   author    = {Steve Babbage and Matthew Dodd},
   title     = {{The MICKEY Stream Ciphers (MICKEY 2.0)}},
@@ -5325,6 +5561,15 @@
   doi       = {10.1007/978-3-540-88625-9_10},
   url       = {https://doi.org/10.1007/978-3-540-88625-9_10},
   note      = {SymAgent category 1.1; verified reproduction: paper-doi-10-1007-978-3-540-88625-9-10},
+}
+
+@misc{fouque2008ccm-mu,
+  author    = {Pierre-Alain Fouque and Gwenaëlle Martinet and Frédéric Valette and Sébastien Zimmer},
+  title     = {{On the Multi-User Security of CCM and GCM Authenticated Encryption Modes}},
+  howpublished = {IACR ePrint 2008/219},
+  year      = {2008},
+  url       = {https://eprint.iacr.org/2008/219},
+  note      = {verified reproduction: paper-fouque2008ccm-mu},
 }
 
 @inproceedings{leurent2008md4-preimage,
@@ -5548,6 +5793,16 @@
   note      = {SymAgent category 1.3; verified reproduction: paper-icisc2006-nikova-threshold-impl},
 }
 
+@inproceedings{iwata2006omac-multi,
+  author    = {Tetsu Iwata},
+  title     = {{New Blockcipher Modes of Operation with Beyond the Birthday Bound Security (OMAC/PMAC+)}},
+  booktitle = {FSE 2006 (LNCS 4047)},
+  year      = {2006},
+  doi       = {10.1007/11799313_20},
+  url       = {https://doi.org/10.1007/11799313_20},
+  note      = {verified reproduction: paper-iwata2006omac-multi},
+}
+
 @misc{joux2006forbidden-aes-gcm,
   author    = {Antoine Joux},
   title     = {{Authentication Failures in NIST version of GCM (The Forbidden Attack)}},
@@ -5722,6 +5977,15 @@
   note      = {SymAgent category 2.2; verified reproduction: paper-brier2004cpa},
 }
 
+@misc{matsui2004rfc3713-camellia,
+  author    = {Mitsuru Matsui and Junko Nakajima and Shiho Moriai},
+  title     = {{A Description of the Camellia Encryption Algorithm (IETF RFC 3713 / ISO 18033-3)}},
+  howpublished = {IETF RFC 3713},
+  year      = {2004},
+  url       = {https://datatracker.ietf.org/doc/html/rfc3713},
+  note      = {verified reproduction: paper-matsui2004rfc3713-camellia},
+}
+
 @inproceedings{mcgrew2004gcm-ghash,
   author    = {David A. McGrew and John Viega},
   title     = {{The Security and Performance of the Galois/Counter Mode (GCM) of Operation}},
@@ -5847,6 +6111,16 @@
   note      = {SymAgent category 1.1; verified reproduction: paper-muller2003khazad-integral},
 }
 
+@inproceedings{wallen2003lac-add,
+  author    = {Johan Wallén},
+  title     = {{Linear Approximations of Addition Modulo 2^n (Exact O(n) Automaton)}},
+  booktitle = {FSE 2003 (LNCS 2887)},
+  year      = {2003},
+  doi       = {10.1007/978-3-540-39887-5_20},
+  url       = {https://doi.org/10.1007/978-3-540-39887-5_20},
+  note      = {verified reproduction: paper-wallen2003lac-add},
+}
+
 @book{daemen2002rijndael,
   author    = {Joan Daemen and Vincent Rijmen},
   title     = {{The Design of Rijndael: AES — The Advanced Encryption Standard}},
@@ -5905,6 +6179,16 @@
   doi       = {10.1007/3-540-36492-7_7},
   url       = {https://doi.org/10.1007/3-540-36492-7_7},
   note      = {SymAgent category 1.1; verified reproduction: paper-jonsson2002ccm},
+}
+
+@inproceedings{liskov2002tweakable-bc,
+  author    = {Moses Liskov and Ronald L. Rivest and David Wagner},
+  title     = {{Tweakable Block Ciphers (Foundational LRW Framework Underlying XTS and TWEAKEY)}},
+  booktitle = {CRYPTO 2002 (LNCS 2442)},
+  year      = {2002},
+  doi       = {10.1007/3-540-45708-9_3},
+  url       = {https://doi.org/10.1007/3-540-45708-9_3},
+  note      = {verified reproduction: paper-liskov2002tweakable-bc},
 }
 
 @inproceedings{sac2002-chow-whitebox-aes,

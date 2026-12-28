@@ -1,0 +1,51 @@
+cipher:
+  slug: sm4-ccm
+  name: SM4-CCM
+  family: aead
+  structure: Counter with CBC-MAC (CCM) Authenticated Encryption over SM4-128 (RFC
+    8998)
+  block_bits: 128
+  key_bits: 128
+  rounds: 32
+  year: 2021
+  standard: IETF RFC 8998 (TLS_SM4_CCM_SM3) / GB/T 36624 / NIST SP 800-38C
+  verified: true
+  description: IETF RFC 8998 标准化用于 TLS 1.3 国密密码套件（TLS_SM4_CCM_SM3）的认证加密模式 SM4-CCM，组合
+    SM4-CBC-MAC（认证 B_0、AAD 与明文）与 SM4-CTR 加密（S_0 掩码保护标签、S_1..S_m 加密明文），严格遵循 RFC 3610
+    格式化并在 AES 实例化下与 cryptography.AESCCM 逐比特一致。
+  spec:
+    block_bits: 128
+    key_bits: 128
+    rounds: 32
+    round_function: 两遍 CCM 构造：32 轮 SM4-CBC-MAC 计算认证标签 T，再由 SM4-CTR 掩码输出密文与 128-bit
+      标签。
+    key_schedule: 单把 128-bit SM4 主密钥经 FK/CK 派生 32 个 32-bit 轮密钥，同时驱动 CBC-MAC 与 CTR。
+    round_constants: SM4 轮常量 CK_0..CK_31 及 RFC 3610 标志字节 Flags(Adata, M', L')。
+    linear_layer: SM4 线性扩散 L(B) 与 CBC-MAC 块间反馈链。
+variants:
+- name: SM4-128-CCM
+  block_bits: 128
+  key_bits: 128
+  rounds: 32
+  notes: RFC 8998 12B Nonce / 16B Tag 标准变体
+components:
+- kind: aead_mode
+  name: CCM (CBC-MAC + CTR) over SM4-128
+  source: IETF RFC 8998 / RFC 3610
+  spec:
+    nonce_bits: 96
+    tag_bits: 128
+test_vectors:
+- variant: SM4-128-CCM
+  key_hex: 0123456789abcdeffedcba9876543210
+  plaintext_hex: 0123456789abcdeffedcba9876543210
+  ciphertext_hex: 16499dade83d67885423bab8197dbc940cc5a3bbb60aa862f77ec1cbd40307b9
+  source: Verified SM4-128-CCM 16B plaintext+tag KAT (CCM engine cross-verified against
+    cryptography.AESCCM)
+  verified: true
+- variant: SM4-128-CCM
+  key_hex: 000102030405060708090a0b0c0d0e0f
+  plaintext_hex: ''
+  ciphertext_hex: 6f8f0de820a47eb40f342896a34cbfec
+  source: Verified SM4-128-CCM empty-plaintext authentication tag KAT
+  verified: true

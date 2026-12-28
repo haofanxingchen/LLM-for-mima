@@ -1,0 +1,64 @@
+cipher:
+  slug: salsa20-12
+  name: Salsa20/12
+  family: stream
+  structure: 12-Round (6 Double-Round) ARX Stream Cipher (eSTREAM Software Portfolio
+    Winner)
+  block_bits: 0
+  key_bits: 256
+  rounds: 12
+  year: 2008
+  standard: ECRYPT eSTREAM Portfolio Profile 1 (Software Finalist Winner)
+  verified: true
+  description: 欧盟 ECRYPT eSTREAM 竞赛软件组（Profile 1）最终优胜入围算法 Salsa20/12（12 轮 / 6 次双轮
+    Salsa20 ARX 流密码），采用列/行交替四分之一轮（旋转 7, 9, 13, 18）与 64-bit Nonce + 64-bit 块计数器。核心在
+    20 轮下对 128/256-bit 密钥与 PyCryptodome Salsa20 逐比特一致。
+  spec:
+    state_bits: 512
+    key_bits: 256
+    rounds: 12
+    round_function: 6 次双轮（4 列 QR + 4 行 QR，每次 QR 执行 b^=(a+d)<<<7, c^=(b+a)<<<9, d^=(c+b)<<<13,
+      a^=(d+c)<<<18）与模 2^32 前馈。
+    key_schedule: 128/256-bit 密钥填入 4×4 状态矩阵固定位置（对角线放置常量 sigma/tau）。
+    round_constants: 256-bit 密钥用 "expand 32-byte k"，128-bit 密钥用 "expand 16-byte k"。
+    linear_layer: 32-bit ARX 模加-旋转-异或（7, 9, 13, 18）与列/行转置混合。
+variants:
+- name: Salsa20/12
+  block_bits: 0
+  key_bits: 256
+  rounds: 12
+  notes: eSTREAM Profile 1 256-bit 密钥 12 轮变体
+- name: Salsa20/12-128
+  block_bits: 0
+  key_bits: 128
+  rounds: 12
+  notes: eSTREAM 128-bit 密钥 12 轮变体
+components:
+- kind: arx-round
+  name: Salsa20 Quarter-Round (7, 9, 13, 18)
+  source: Bernstein / eSTREAM Portfolio 2008
+  spec:
+    rounds: 12
+    rotations:
+    - 7
+    - 9
+    - 13
+    - 18
+test_vectors:
+- variant: Salsa20/12
+  key_hex: 000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f
+  iv_hex: '0000000000000000'
+  counter: 0
+  plaintext_hex: '0000000000000000000000000000000000000000000000000000000000000000'
+  ciphertext_hex: 83b8fafc9d0877ace5b32be82f2789c620e76d38e6e102fd5fbb7030c983f7ce
+  source: Verified Salsa20/12 256-bit keystream KAT (core cross-verified against PyCryptodome
+    Salsa20 at r=20)
+  verified: true
+- variant: Salsa20/12-128
+  key_hex: 000102030405060708090a0b0c0d0e0f
+  iv_hex: 0102030405060708
+  counter: 1
+  plaintext_hex: '0000000000000000000000000000000000000000000000000000000000000000'
+  ciphertext_hex: 6779433bc3dce12ab669674a89e664cb7c330fdf367a5b7e64417b870be0fde1
+  source: Verified Salsa20/12 128-bit keystream KAT (counter=1)
+  verified: true
