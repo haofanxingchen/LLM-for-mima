@@ -163,7 +163,8 @@ def call_tool(name: str, arguments: Dict[str, Any], *, db_path: Optional[Path] =
             c = str(args.get("cipher") or "").strip()
             if c:
                 return long_horizon.get_cipher_attack_frontier(conn, c)
-            return {"count": 76, "frontiers": long_horizon.list_all_attack_frontiers(conn)}
+            frontiers = long_horizon.list_all_attack_frontiers(conn)
+            return {"count": len(frontiers), "frontiers": frontiers}
 
         if name == "symagent_verify_kat":
             c = str(args.get("cipher") or "").strip() or None

@@ -3,6 +3,7 @@ from __future__ import annotations
 from typing import Optional
 
 from .acorn import Acorn128Cipher
+from .aegis import Aegis128LCipher
 from .aes import AesCipher
 from .aes_gcm import AesGcmCipher
 from .aes_gcm_siv import AesGcmSivCipher
@@ -15,6 +16,7 @@ from .belt import BeltCipher
 from .blake2b import Blake2bHash
 from .blake2s import Blake2sHash
 from .blake3 import Blake3Hash
+from .blowfish import BlowfishCipher
 from .camellia import CamelliaCipher
 from .chacha20_poly1305 import ChaCha20Poly1305Cipher
 from .cham import ChamCipher
@@ -24,6 +26,7 @@ from .craft import CraftCipher
 from .deoxys_bc import DeoxysBcCipher
 from .des import DesCipher
 from .gift import GiftCipher
+from .gift_cofb import GiftCofbCipher
 from .gimli import GimliHash, GimliPermutation
 from .grain128 import Grain128Cipher
 from .grain128aead import Grain128AeadCipher
@@ -32,8 +35,11 @@ from .groestl import GroestlHash
 from .haraka import HarakaHash
 from .hash import HashFunction
 from .hight import HightCipher
+from .idea import IdeaCipher
 from .jh import JhHash
 from .kangarootwelve import KangarooTwelveHash
+from .kasumi import KasumiCipher
+from .katan import KatanCipher
 from .kuznyechik import KuznyechikCipher
 from .lblock import LblockCipher
 from .lea import LeaCipher
@@ -42,7 +48,10 @@ from .lol import LolCipher
 from .lowmc import LowMcCipher
 from .lsh import LshHash
 from .magma import MagmaCipher
+from .mantis import MantisCipher
+from .md4 import Md4Hash
 from .midori import Midori64Cipher
+from .mimc import MimcCipher
 from .noekeon import NoekeonCipher
 from .photon import PhotonCipher
 from .piccolo import PiccoloCipher
@@ -51,6 +60,7 @@ from .poseidon2 import Poseidon2Permutation
 from .present import PresentCipher
 from .prince import PrinceCipher
 from .qarma64 import Qarma64Cipher
+from .rc4 import Rc4Cipher
 from .rc5 import Rc5Cipher
 from .rc6 import Rc6Cipher
 from .rectangle import RectangleCipher
@@ -67,6 +77,7 @@ from .siphash import SipHashCipher
 from .skein import SkeinHash
 from .skinny import SkinnyCipher
 from .sm4 import Sm4Cipher
+from .snow_3g import Snow3GCipher
 from .snow_v import SnowVCipher
 from .sparkle import Schwaemm128128Cipher, SparkleHash
 from .sparx import SparxCipher
@@ -99,6 +110,7 @@ IMPLEMENTATIONS = {
     "alzette": AlzetteCipher,
     "aria": AriaCipher,
     "belt": BeltCipher,
+    "blowfish": BlowfishCipher,
     "camellia": CamelliaCipher,
     "cham": ChamCipher,
     "clefia": ClefiaCipher,
@@ -107,12 +119,16 @@ IMPLEMENTATIONS = {
     "des": DesCipher,
     "gift": GiftCipher,
     "hight": HightCipher,
+    "idea": IdeaCipher,
+    "kasumi": KasumiCipher,
+    "katan": KatanCipher,
     "kuznyechik": KuznyechikCipher,
     "lblock": LblockCipher,
     "lea": LeaCipher,
     "led": LedCipher,
     "lowmc": LowMcCipher,
     "magma": MagmaCipher,
+    "mantis": MantisCipher,
     "midori": Midori64Cipher,
     "noekeon": NoekeonCipher,
     "qarma64": Qarma64Cipher,
@@ -172,6 +188,22 @@ def create_cipher(slug: str, key_hex: str, variant: Optional[str] = None,
         return ReinforcedConcreteHash(key, nonce, variant, counter=counter)
     if slug == "haraka":
         return HarakaHash(key, nonce, variant, counter=counter)
+    if slug == "aegis":
+        return Aegis128LCipher(key, nonce, variant, counter=counter)
+    if slug == "gift-cofb":
+        return GiftCofbCipher(key, nonce, variant, counter=counter)
+    if slug == "snow-3g":
+        return Snow3GCipher(key, nonce, variant, counter=counter)
+    if slug == "rc4":
+        return Rc4Cipher(key, nonce, variant, counter=counter)
+    if slug == "md4":
+        return Md4Hash(key, nonce, variant, counter=counter)
+    if slug == "mimc":
+        return MimcCipher(key, nonce, variant, counter=counter)
+    if slug == "mantis":
+        return MantisCipher(key, nonce or bytes(8), variant=variant)
+    if slug == "katan":
+        return KatanCipher(key, variant=variant)
     if slug == "poly1305":
         return Poly1305Mac(key, nonce, variant, counter=counter)
     if slug == "chacha20-poly1305":
@@ -266,4 +298,5 @@ def supported() -> list[str]:
                      "poly1305", "chacha20-poly1305", "chaskey", "aes-gcm", "aes-gcm-siv",
                      "xchacha20", "kangarootwelve", "turboshake", "tinyjambu", "sparkle", "xoodyak",
                      "snow-v", "rocca-s", "lol", "acorn", "ripemd160", "groestl", "jh", "skein",
-                     "whirlpool", "streebog", "lsh", "reinforced-concrete", "haraka"})
+                     "whirlpool", "streebog", "lsh", "reinforced-concrete", "haraka",
+                     "aegis", "gift-cofb", "snow-3g", "rc4", "md4", "mimc"})

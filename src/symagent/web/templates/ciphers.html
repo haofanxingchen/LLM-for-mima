@@ -24,7 +24,7 @@
 <div class="table-wrap">
   <table id="cipher-table">
     <thead>
-      <tr><th>算法</th><th>结构</th><th>类型</th><th>分组</th><th>密钥</th><th>轮数</th><th>年份</th><th>状态</th><th>快捷操作</th></tr>
+      <tr><th>算法</th><th>结构</th><th>类型</th><th>分组</th><th>密钥</th><th>轮数</th><th>最新攻击轮数与出处论文</th><th>年份</th><th>状态</th><th>快捷操作</th></tr>
     </thead>
     <tbody>
     {% for c in ciphers %}
@@ -35,6 +35,16 @@
         <td>{{ c.block_bits or '-' }}</td>
         <td>{{ c.key_bits or '-' }}</td>
         <td>{{ c.rounds or '-' }}</td>
+        <td class="small">
+          {% set fr = frontiers.get(c.slug) if frontiers else none %}
+          {% if fr and fr.best_attack_type %}
+            <strong>{{ fr.best_rounds_reached }}/{{ fr.best_total_rounds or fr.total_rounds }}r</strong>
+            <span class="badge info">{{ fr.best_model or '-' }}</span> {{ fr.best_attack_type }}
+            {% if fr.best_source_title %}
+              <br><span class="muted" title="{{ fr.best_source_authors or '' }}">{{ fr.best_source_title[:48] }}{% if fr.best_source_title|length > 48 %}…{% endif %} ({{ fr.best_year or '-' }})</span>
+            {% endif %}
+          {% else %}-{% endif %}
+        </td>
         <td>{{ c.year or '-' }}</td>
         <td>
           {% if c.verified %}<span class="badge good">verified</span>{% else %}<span class="badge warn">draft</span>{% endif %}

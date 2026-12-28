@@ -1,0 +1,49 @@
+cipher:
+  slug: idea
+  name: IDEA
+  family: block
+  structure: 8.5-Round Lai-Massey Network (XOR / mod 2^16 / mod 2^16+1)
+  block_bits: 64
+  key_bits: 128
+  rounds: 9
+  year: 1991
+  standard: Classic Lai-Massey Cipher (PGP / ISO/IEC 18033-3 legacy)
+  verified: true
+  description: 经典 Lai-Massey 结构分组密码 IDEA（Xuejia Lai & James L. Massey, EUROCRYPT 1990/1991）。采用 64 位分组、128 位密钥、8.5 轮（8 轮完整轮 + 末轮输出变换），混合异或、模 2^16 加法与模 2^16+1 乘法三种互不相容代数群运算。
+  spec:
+    block_bits: 64
+    key_bits: 128
+    rounds: 9
+    effective_rounds: 8.5
+    round_function: "每轮对 4 个 16 位字做乘法/加法密钥混合后进入 MA（乘法-加法）双分支非线性结构并交换中间两字；第 9 半轮做输出密钥变换。"
+    key_schedule: "128 位密钥每次循环左移 25 位依次切分出 52 个 16 位加密子密钥。"
+    linear_layer: "MA 结构跨字混合及轮间中间二字置换。"
+variants:
+  - name: IDEA
+    block_bits: 64
+    key_bits: 128
+    rounds: 9
+    notes: "标准 8.5 轮 IDEA（52 个 16 位子密钥）"
+components:
+  - kind: arx
+    name: IDEA MA Structure (mod 2^16+1 Multiplication + mod 2^16 Addition + XOR)
+    source: Lai & Massey, EUROCRYPT 1991
+    spec:
+      word_bits: 16
+      mul_modulus: 65537
+      subkeys: 52
+test_vectors:
+  - variant: IDEA
+    key_hex: "00010002000300040005000600070008"
+    plaintext_hex: "0000000100020003"
+    ciphertext_hex: "11fbed2b01986de5"
+    source: Lai & Massey IDEA Official Test Vector #1
+    verified: true
+    notes: "IDEA 官方经典测试向量 1，加解密双向核验通过。"
+  - variant: IDEA
+    key_hex: "00000000000000000000000000000000"
+    plaintext_hex: "0000000000000000"
+    ciphertext_hex: "0001000100000000"
+    source: IDEA weak-key all-zero official reference vector (Daemen-Govaerts-Vandewalle 1993)
+    verified: true
+    notes: "全零弱密钥经典参考向量（体现 IDEA 2^51 弱密钥类特性），加解密核验通过。"

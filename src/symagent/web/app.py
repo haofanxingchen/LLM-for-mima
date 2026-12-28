@@ -236,7 +236,8 @@ def create_app(db_path: Path | None = None) -> Flask:
     def ciphers():
         conn = get_db()
         rows = kb.list_ciphers(conn)
-        return render_template("ciphers.html", ciphers=rows)
+        frontiers = {f["cipher_slug"]: f for f in long_horizon_lib.list_all_attack_frontiers(conn)}
+        return render_template("ciphers.html", ciphers=rows, frontiers=frontiers)
 
     @app.route("/ciphers/<slug>")
     def cipher_detail(slug: str):
@@ -503,7 +504,8 @@ def create_app(db_path: Path | None = None) -> Flask:
         attack_type = request.args.get("type", "").strip()
         verified = request.args.get("verified", "").strip()
         sql = (
-            "SELECT a.*, c.name AS cipher_name, p.title AS source_title, p.url AS source_url "
+            "SELECT a.*, c.name AS cipher_name, p.title AS source_title, "
+            "p.authors AS source_authors, p.venue AS source_venue, p.url AS source_url "
             "FROM attacks a "
             "LEFT JOIN ciphers c ON c.slug=a.cipher_slug "
             "LEFT JOIN papers p ON p.slug=a.source_slug WHERE 1=1"

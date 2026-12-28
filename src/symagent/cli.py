@@ -4194,7 +4194,7 @@ def build_parser() -> argparse.ArgumentParser:
     tmres.add_argument("--json", action="store_true")
     tmres.set_defaults(func=cmd_team_resume)
 
-    rp = sub.add_parser("repro-paper", help="列出或实时执行/独立复核全部 498 篇论文复现实验")
+    rp = sub.add_parser("repro-paper", help="列出或实时执行/独立复核全部 534 篇论文复现实验")
     rp.add_argument("paper", nargs="?", default=None, help="论文 slug 或 skill 名称")
     rp.add_argument("--list", action="store_true", help="列出所有已注册可运行复现")
     rp.add_argument("--category", default=None, help="按子方向过滤（如 A/D/1.2-I）")
@@ -4290,16 +4290,21 @@ def cmd_attack_frontier(args: argparse.Namespace) -> int:
             print(f"=== {data['cipher_name']} ({data['cipher_slug']}) 最新已知最佳攻击复杂度前沿 ===")
             print(f"总轮数: {data['total_rounds']} | 最高触及轮数: {data['best_rounds_reached']} | 安全余量: {data['security_margin_pct']}% | 记录数: {data['attack_count']}")
             if best:
-                print(f"最佳攻击: {best.get('attack_type')} ({best.get('year')}) | Time=2^{best.get('time_log2')} | Data=2^{best.get('data_log2')} | Mem=2^{best.get('memory_log2')} | 出处={best.get('source_slug')}")
+                print(f"最佳攻击: {best.get('attack_type')} [{best.get('model')}] ({best.get('year')}) | Time=2^{best.get('time_log2')} | Data=2^{best.get('data_log2')} | Mem=2^{best.get('memory_log2')}")
+                print(f"出处论文: {best.get('source_title') or best.get('source_slug')} ({best.get('source_authors') or '-'}, {best.get('source_venue') or '-'}) [slug={best.get('source_slug')}]")
                 if best.get("notes"):
                     print(f"说明: {best['notes']}")
+            std = data.get("standard_best_attack") or {}
+            if std and std.get("id") != best.get("id"):
+                print(f"标准单密钥/固定IV前沿: {std.get('rounds_broken') or std.get('distinguisher_rounds')}/{std.get('total_rounds') or data['total_rounds']}r {std.get('attack_type')} ({std.get('year')}) | 论文: {std.get('source_title') or std.get('source_slug')} [{std.get('source_slug')}]")
         return 0
     rows = long_horizon.list_all_attack_frontiers(conn)
     if args.json:
         print(json.dumps(rows, ensure_ascii=False, indent=2))
     else:
         for r in rows:
-            print(f"{r['cipher_slug']:18s} | {r['best_rounds_reached']}/{r['total_rounds']}r (margin {r['security_margin_pct']}%) | {r['best_attack_type'] or '-':18s} | T=2^{r['best_time_log2']} | {r['latest_year']}")
+            title = (r.get("best_source_title") or r.get("best_source_slug") or "-")[:56]
+            print(f"{r['cipher_slug']:20s} | {r['best_rounds_reached']}/{r['total_rounds']}r ({r.get('best_model') or '-':14s}) | {r['best_attack_type'] or '-':22s} | {r.get('best_year') or '-'} | {title} [{r.get('best_source_slug') or '-'}]")
     return 0
 
 

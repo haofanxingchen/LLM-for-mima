@@ -1,0 +1,54 @@
+cipher:
+  slug: md4
+  name: MD4
+  family: hash
+  structure: 3-Round (48-Step) Merkle-Damgård ARX Compression Function
+  block_bits: 512
+  key_bits: 0
+  rounds: 48
+  year: 1990
+  standard: IETF RFC 1320 (Historic / Broken per RFC 6150)
+  verified: true
+  description: Ron Rivest 于 1990 年提出的经典 128 位 Merkle-Damgård 哈希函数 MD4（RFC 1320），是 MD5、RIPEMD、SHA-1/SHA-2 家族的共同鼻祖。共 3 轮 48 步 ARX 压缩。王小云等（EUROCRYPT 2005）以仅约 2^8 次哈希运算彻底攻破其抗碰撞性，Leurent（FSE 2008）给出 2^102 完整原像攻击。
+  spec:
+    block_bits: 512
+    digest_bits: 128
+    rounds: 48
+    round_function: "3 轮每轮 16 步 ARX 变换，非线性布尔函数分别为 F=(b&c)|(~b&d)、G=(b&c)|(b&d)|(c&d)、H=b^c^d，末状态与初值做 Davies-Meyer 模 2^32 加法。"
+    round_constants: "第 1 轮 0x00000000，第 2 轮 0x5A827999，第 3 轮 0x6ED9EBA1。"
+variants:
+  - name: MD4
+    block_bits: 512
+    key_bits: 0
+    rounds: 48
+    notes: "RFC 1320 标准 48 步 128 位哈希（已被彻底攻破）"
+components:
+  - kind: arx
+    name: MD4 48-Step F/G/H ARX Compression
+    source: Rivest, RFC 1320 (1992)
+    spec:
+      steps: 48
+      word_bits: 32
+      digest_bits: 128
+test_vectors:
+  - variant: MD4
+    key_hex: ""
+    plaintext_hex: ""
+    ciphertext_hex: "31d6cfe0d16ae931b73c59d7e0c089c0"
+    source: IETF RFC 1320 Appendix A.5 Official MD4 Test Vector ("")
+    verified: true
+    notes: "RFC 1320 空字符串官方哈希测试向量核验通过。"
+  - variant: MD4
+    key_hex: ""
+    plaintext_hex: "616263"
+    ciphertext_hex: "a448017aaf21d8525fc10ae87aa6729d"
+    source: IETF RFC 1320 Appendix A.5 Official MD4 Test Vector ("abc")
+    verified: true
+    notes: "RFC 1320 字符串 'abc' 官方哈希测试向量核验通过。"
+  - variant: MD4
+    key_hex: ""
+    plaintext_hex: "6d65737361676520646967657374"
+    ciphertext_hex: "d9130a8164549fe818874806e1c7014b"
+    source: IETF RFC 1320 Appendix A.5 Official MD4 Test Vector ("message digest")
+    verified: true
+    notes: "RFC 1320 字符串 'message digest' 官方哈希测试向量核验通过。"

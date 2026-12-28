@@ -77,11 +77,21 @@ def ensure_tables(conn: sqlite3.Connection) -> None:
 
 
 # ---------------------------------------------------------------------------
-# 1. Best-Known Attack Complexity Frontier (76/76 Ciphers)
+# 1. Best-Known Attack Complexity Frontier (All Verified Ciphers + Paper Provenance)
 # ---------------------------------------------------------------------------
 
+def _is_standard_model_attack(row: Dict[str, Any]) -> bool:
+    model = str(row.get("model") or "").lower()
+    atype = str(row.get("attack_type") or "").lower()
+    if any(k in model for k in ("related", "weak", "fault", "chosen-key", "known-key", "nonce", "committing", "free-start")):
+        return False
+    if any(k in atype for k in ("biclique", "fault", "committing", "forgery", "related")):
+        return False
+    return True
+
+
 def get_cipher_attack_frontier(conn: sqlite3.Connection, cipher_slug: str) -> Dict[str, Any]:
-    """Return the latest & strongest published attack complexity frontier for a cipher."""
+    """Return the latest & strongest published attack complexity frontier for a cipher with paper provenance."""
     slug = str(cipher_slug or "").strip().lower()
     cipher = query_one(conn, "SELECT * FROM ciphers WHERE slug=?", (slug,))
     if not cipher:
@@ -90,20 +100,26 @@ def get_cipher_attack_frontier(conn: sqlite3.Connection, cipher_slug: str) -> Di
         dict(r)
         for r in query(
             conn,
-            "SELECT * FROM attacks WHERE cipher_slug=? "
-            "ORDER BY COALESCE(rounds_broken, distinguisher_rounds, 0) DESC, "
-            "COALESCE(year, 0) DESC, COALESCE(time_log2, 9999) ASC",
+            "SELECT a.*, p.title AS source_title, p.authors AS source_authors, "
+            "p.venue AS source_venue, p.year AS source_year, p.url AS source_url "
+            "FROM attacks a LEFT JOIN papers p ON p.slug = a.source_slug "
+            "WHERE a.cipher_slug=? "
+            "ORDER BY COALESCE(a.rounds_broken, a.distinguisher_rounds, 0) DESC, "
+            "COALESCE(a.year, 0) DESC, COALESCE(a.time_log2, 9999) ASC",
             (slug,),
         )
     ]
     total_rounds = cipher["rounds"] or 0
     best_attack = rows[0] if rows else None
+    std_rows = [r for r in rows if _is_standard_model_attack(r)]
+    standard_best = std_rows[0] if std_rows else best_attack
     latest_attack = max(rows, key=lambda r: (r.get("year") or 0, r.get("rounds_broken") or 0)) if rows else None
     best_rounds = 0
     if best_attack:
         best_rounds = int(best_attack.get("rounds_broken") or best_attack.get("distinguisher_rounds") or 0)
         if not total_rounds:
             total_rounds = int(best_attack.get("total_rounds") or 0)
+    std_rounds = int((standard_best or {}).get("rounds_broken") or (standard_best or {}).get("distinguisher_rounds") or 0) if standard_best else 0
     margin_pct: Optional[float] = None
     if total_rounds and total_rounds > 0:
         margin_pct = round(max(0.0, (total_rounds - best_rounds) / float(total_rounds)) * 100.0, 1)
@@ -116,20 +132,23 @@ def get_cipher_attack_frontier(conn: sqlite3.Connection, cipher_slug: str) -> Di
         "total_rounds": total_rounds,
         "attack_count": len(rows),
         "best_rounds_reached": best_rounds,
+        "standard_rounds_reached": std_rounds,
         "security_margin_pct": margin_pct,
         "best_attack": best_attack,
+        "standard_best_attack": standard_best,
         "latest_attack": latest_attack,
         "attacks": rows[:20],
     }
 
 
 def list_all_attack_frontiers(conn: sqlite3.Connection) -> List[Dict[str, Any]]:
-    """Return compact attack-complexity frontier summaries for all ciphers."""
+    """Return compact attack-complexity frontier summaries with exact paper citations for all ciphers."""
     ciphers = query(conn, "SELECT slug FROM ciphers ORDER BY slug")
     out: List[Dict[str, Any]] = []
     for row in ciphers:
         f = get_cipher_attack_frontier(conn, row["slug"])
         best = f["best_attack"] or {}
+        std = f["standard_best_attack"] or {}
         out.append({
             "cipher_slug": f["cipher_slug"],
             "cipher_name": f["cipher_name"],
@@ -137,11 +156,29 @@ def list_all_attack_frontiers(conn: sqlite3.Connection) -> List[Dict[str, Any]]:
             "total_rounds": f["total_rounds"],
             "attack_count": f["attack_count"],
             "best_rounds_reached": f["best_rounds_reached"],
+            "best_total_rounds": best.get("total_rounds") or f["total_rounds"],
+            "best_is_standard": _is_standard_model_attack(best) if best else False,
+            "standard_rounds_reached": f["standard_rounds_reached"],
+            "standard_total_rounds": std.get("total_rounds") or f["total_rounds"],
+            "standard_is_standard": _is_standard_model_attack(std) if std else False,
             "security_margin_pct": f["security_margin_pct"],
+            "best_variant": best.get("variant"),
             "best_attack_type": best.get("attack_type"),
+            "best_model": best.get("model"),
             "best_time_log2": best.get("time_log2"),
             "best_data_log2": best.get("data_log2"),
             "best_memory_log2": best.get("memory_log2"),
+            "best_year": best.get("year"),
+            "best_source_slug": best.get("source_slug"),
+            "best_source_title": best.get("source_title"),
+            "best_source_authors": best.get("source_authors"),
+            "best_source_venue": best.get("source_venue"),
+            "best_source_url": best.get("source_url"),
+            "standard_attack_type": std.get("attack_type"),
+            "standard_model": std.get("model"),
+            "standard_source_slug": std.get("source_slug"),
+            "standard_source_title": std.get("source_title"),
+            "standard_year": std.get("year"),
             "latest_year": (f["latest_attack"] or {}).get("year"),
         })
     return out

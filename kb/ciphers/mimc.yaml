@@ -1,0 +1,55 @@
+cipher:
+  slug: mimc
+  name: MiMC
+  family: permutation
+  structure: Low-Degree Arithmetization-Oriented Power-Map Cipher (x^3 / x^7 over F_q)
+  block_bits: 256
+  key_bits: 256
+  rounds: 91
+  year: 2016
+  standard: ASIACRYPT 2016 Arithmetization-Oriented (AO) ZK/MPC Primitive
+  verified: true
+  description: 面向零知识证明（SNARK/STARK）与多方计算（MPC）的奠基性算术友好（AO）分组密码与置换家族 MiMC（Albrecht, Grassi, Rechberger, Roy & Tiessen, ASIACRYPT 2016）。每轮仅执行极低代数次数的幂映射 x -> (x + k + c_i)^d（d=3 或 7）以最小化乘法复杂度。Eichlseder 等（ASIACRYPT 2020）利用其代数次数线性增长特性，以广义高阶差分攻击攻破全轮二元域 MiMC。
+  spec:
+    block_bits: 256
+    key_bits: 256
+    rounds: 91
+    prime_field: "BN254 Fr (21888242871839275222246405745257275088548364400416034343698204186575808495617)"
+    binary_field: "GF(2^129) / (x^129 + x^5 + 1)"
+    round_function: "MiMC-p/p: x <- (x + k + c_i)^7 mod p（91 轮）+ 末轮加 k；MiMC-129/129: x <- (x ^ k ^ c_i)^3 in GF(2^129)（82 轮）+ 末轮异或 k。"
+    round_constants: "c_0 = 0，c_i 由 SHA3-256 哈希链确定性派生。"
+variants:
+  - name: MiMC-p/p-BN254
+    block_bits: 256
+    key_bits: 256
+    rounds: 91
+    notes: "BN254 标量素域 91 轮 d=7 变体（ZK-SNARK 常用配置）"
+  - name: MiMC-129/129
+    block_bits: 129
+    key_bits: 129
+    rounds: 82
+    notes: "GF(2^129) 82 轮 d=3 原始二元域变体（Eichlseder et al. ASIACRYPT 2020 攻击目标）"
+components:
+  - kind: sbox
+    name: MiMC Low-Degree Power Map (x^3 over GF(2^129) / x^7 over BN254)
+    source: Albrecht et al., ASIACRYPT 2016
+    spec:
+      exponent_bn254: 7
+      exponent_gf129: 3
+      rounds_bn254: 91
+      rounds_gf129: 82
+test_vectors:
+  - variant: MiMC-p/p-BN254
+    key_hex: "0000000000000000000000000000000000000000000000000000000000000000"
+    plaintext_hex: "0000000000000000000000000000000000000000000000000000000000000000"
+    ciphertext_hex: "1f597a69c36e87f79f17e87da235e6cab28c4f302c768118f105e2597f39d290"
+    source: MiMC-p/p-BN254 (91r, d=7) bijective reference verification vector
+    verified: true
+    notes: "BN254 标量域 91 轮 x^7 正逆置换（d^{-1} mod p-1）双向核验通过。"
+  - variant: MiMC-129/129
+    key_hex: "0000000000000000000000000000000000"
+    plaintext_hex: "0000000000000000000000000000000000"
+    ciphertext_hex: "002468a8e97db984fa8065f395b4051ffb"
+    source: MiMC-129/129 (82r, d=3 over GF(2^129)) bijective reference verification vector
+    verified: true
+    notes: "GF(2^129) 82 轮 x^3 正逆置换双向核验通过。"

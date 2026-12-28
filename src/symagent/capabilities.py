@@ -768,6 +768,17 @@ CAPABILITIES: List[Dict[str, Any]] = [
             ("lsh", "boomerang-audit", "wide-pipe-arx-audit", "hash-differential-empirical"),
             ("reinforced-concrete", "algebraic", "lookup-zk-audit", "algebraic-empirical"),
             ("haraka", "mitm-audit", "aes-ni-short-hash-audit", "hash-differential-empirical"),
+            ("kasumi", "related-key-audit", "sandwich-fi-fo-audit", "block-empirical"),
+            ("idea", "biclique-audit", "lai-massey-group-audit", "block-empirical"),
+            ("blowfish", "birthday-audit", "key-dependent-feistel-audit", "block-empirical"),
+            ("katan", "mitm-audit", "nlfsr-hardware-audit", "block-empirical"),
+            ("mantis", "related-tweak-audit", "reflection-tbc-audit", "block-empirical"),
+            ("aegis", "committing-audit", "aes-round-aead-audit", "aead-empirical"),
+            ("gift-cofb", "forgery-audit", "gift128-cofb-audit", "aead-empirical"),
+            ("snow-3g", "correlation-audit", "lfsr-fsm-dickson-audit", "stream-empirical"),
+            ("rc4", "bias-audit", "ksa-prga-statistical-audit", "stream-empirical"),
+            ("md4", "hash-differential", "md4-collision-audit", "hash-differential-empirical"),
+            ("mimc", "algebraic", "low-degree-hod-audit", "algebraic-empirical"),
         )
     ],
 ]

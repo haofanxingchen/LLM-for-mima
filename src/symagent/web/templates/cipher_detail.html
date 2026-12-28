@@ -57,13 +57,33 @@
     <span class="badge {{ 'good' if (frontier.security_margin_pct or 0) >= 25 else 'warn' }}">安全余量：{{ frontier.security_margin_pct if frontier.security_margin_pct is not none else '-' }}%（{{ frontier.best_rounds_reached }}/{{ frontier.total_rounds }} 轮）</span>
   </div>
   <div class="grid cols-4" style="margin-top:10px">
-    <div><span class="muted small">最佳攻击类型</span><br><strong>{{ frontier.best_attack.attack_type }}</strong> ({{ frontier.best_attack.year or '-' }})</div>
+    <div><span class="muted small">最佳攻击类型 / 模型</span><br><strong>{{ frontier.best_attack.attack_type }}</strong> <span class="badge info">{{ frontier.best_attack.model or '-' }}</span> ({{ frontier.best_attack.year or '-' }})</div>
     <div><span class="muted small">时间复杂度</span><br><code>{% if frontier.best_attack.time_log2 is not none %}2^{{ frontier.best_attack.time_log2 }}{% else %}-{% endif %}</code></div>
     <div><span class="muted small">数据复杂度</span><br><code>{% if frontier.best_attack.data_log2 is not none %}2^{{ frontier.best_attack.data_log2 }}{% else %}-{% endif %}</code></div>
     <div><span class="muted small">存储复杂度</span><br><code>{% if frontier.best_attack.memory_log2 is not none %}2^{{ frontier.best_attack.memory_log2 }}{% else %}-{% endif %}</code></div>
   </div>
+  <p class="small" style="margin:8px 0 0">
+    <strong>出处论文：</strong>
+    {% if frontier.best_attack.source_url %}
+      <a href="{{ frontier.best_attack.source_url }}" target="_blank" rel="noreferrer">{{ frontier.best_attack.source_title or frontier.best_attack.source_slug }}</a>
+    {% else %}
+      {{ frontier.best_attack.source_title or frontier.best_attack.source_slug or '-' }}
+    {% endif %}
+    {% if frontier.best_attack.source_authors %} — {{ frontier.best_attack.source_authors }}{% endif %}
+    {% if frontier.best_attack.source_venue %}（{{ frontier.best_attack.source_venue }}）{% endif %}
+    <code>{{ frontier.best_attack.source_slug or '' }}</code>
+  </p>
+  {% if frontier.standard_best_attack and frontier.standard_best_attack.id != frontier.best_attack.id %}
+  <p class="small muted" style="margin:4px 0 0">
+    <strong>标准单密钥/固定 IV 非双团前沿：</strong>
+    {{ frontier.standard_best_attack.rounds_broken or frontier.standard_best_attack.distinguisher_rounds }}/{{ frontier.standard_best_attack.total_rounds or frontier.total_rounds }} 轮
+    {{ frontier.standard_best_attack.attack_type }}（{{ frontier.standard_best_attack.year or '-' }}）｜
+    来源：{{ frontier.standard_best_attack.source_title or frontier.standard_best_attack.source_slug }}
+    (<code>{{ frontier.standard_best_attack.source_slug }}</code>)
+  </p>
+  {% endif %}
   {% if frontier.best_attack.notes %}
-  <p class="small muted" style="margin:8px 0 0">{{ frontier.best_attack.notes }}</p>
+  <p class="small muted" style="margin:6px 0 0">{{ frontier.best_attack.notes }}</p>
   {% endif %}
 </div>
 {% endif %}
@@ -160,11 +180,12 @@
         <td>{% if a.probability_log2 is not none %}2^{{ a.probability_log2 }}{% else %}-{% endif %}</td>
         <td class="small">
           {% if a.source_url %}
-            <a href="{{ a.source_url }}" target="_blank" rel="noreferrer" title="{{ a.source_title or '' }}">{{ a.source_slug or 'source' }}</a>
+            <a href="{{ a.source_url }}" target="_blank" rel="noreferrer"><strong>{{ a.source_title or a.source_slug }}</strong></a>
           {% else %}
-            {{ a.source_slug or '-' }}
+            <strong>{{ a.source_title or a.source_slug or '-' }}</strong>
           {% endif %}
-          ({{ a.year or '-' }})
+          {% if a.source_authors %}<br><span class="muted">{{ a.source_authors }}</span>{% endif %}
+          <br><span class="muted">{{ a.source_venue or '' }} ({{ a.year or '-' }}) · <code>{{ a.source_slug or '-' }}</code></span>
         </td>
         <td>{% if a.verified %}<span class="badge good">verified</span>{% else %}<span class="badge warn">待核验</span>{% endif %}</td>
       </tr>

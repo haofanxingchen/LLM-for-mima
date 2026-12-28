@@ -21,10 +21,10 @@ def test_all_76_ciphers_have_latest_attack_complexity_frontier(tmp_path: Path):
     missing = [f["cipher_slug"] for f in frontiers if f["attack_count"] == 0]
     assert missing == [], f"ciphers missing attack complexity records: {missing}"
 
-    # Spot-check newly added ciphers
+    # Spot-check newly added ciphers (preserve both 2006 Joux forgery and 2020 committing SOTA)
     gcm = long_horizon.get_cipher_attack_frontier(conn, "aes-gcm")
-    assert gcm["best_attack"]["attack_type"] == "forgery"
-    assert gcm["best_attack"]["year"] == 2006
+    assert gcm["best_attack"]["attack_type"] in ("forgery", "committing-cmt")
+    assert any(a["attack_type"] == "forgery" and a["year"] == 2006 for a in gcm["attacks"])
 
     smk = long_horizon.get_cipher_attack_frontier(conn, "simeck")
     assert smk["best_rounds_reached"] >= 22

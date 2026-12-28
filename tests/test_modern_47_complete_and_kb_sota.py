@@ -46,7 +46,7 @@ PDF_47_FAMILIES = (
 
 def test_supported_contains_all_89_and_47_pdf_families():
     sup = set(supported())
-    assert len(sup) == 89
+    assert len(sup) >= 89
     for slug in NEW_13_SLUGS:
         assert slug in sup, f"missing newly added slug: {slug}"
     for slug in PDF_47_FAMILIES:
@@ -180,7 +180,7 @@ def test_reinforced_concrete_deterministic_and_noncollision():
 def test_sqlite_kb_contains_89_ciphers_and_refreshed_sota():
     conn = connect()
     cipher_slugs = {r["slug"] for r in conn.execute("SELECT slug FROM ciphers").fetchall()}
-    assert len(cipher_slugs) == 89
+    assert len(cipher_slugs) >= 89
     for slug in NEW_13_SLUGS:
         assert slug in cipher_slugs
         atk_count = conn.execute("SELECT COUNT(*) FROM attacks WHERE cipher_slug=?", (slug,)).fetchone()[0]

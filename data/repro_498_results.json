@@ -9047,5 +9047,609 @@
     },
     "verified": true,
     "elapsed_seconds": 0.279
+  },
+  "dunkelman2010kasumi-sandwich": {
+    "paper_slug": "dunkelman2010kasumi-sandwich",
+    "skill_name": "paper-dunkelman2010-kasumi-sandwich",
+    "category": "1.1/F",
+    "ciphers": [
+      "kasumi"
+    ],
+    "scope_boundary": "严格边界：核验 3GPP TS 35.203 KASUMI 官方向量、S7 APN（DU=2）及 2 轮相关密钥差分传播，不含端到端 2^32 四相关密钥三明治完整密钥恢复。",
+    "metrics": {
+      "kasumi_3gpp_kat_ok": true,
+      "kasumi_s7_du": 2,
+      "kasumi_s7_is_apn": true,
+      "rk_2r_output_diff_nonzero": true,
+      "verified": true
+    },
+    "verified": true,
+    "elapsed_seconds": 0.005
+  },
+  "todo2015misty1-integral": {
+    "paper_slug": "todo2015misty1-integral",
+    "skill_name": "paper-todo2015-misty1-integral",
+    "category": "1.1/D",
+    "ciphers": [
+      "kasumi"
+    ],
+    "scope_boundary": "严格边界：通过快速 Möbius 变换精确验证 MISTY 家族 7 位 S7 盒代数次数 deg=3 及全立方零和积分性质，不含完整 8 轮 MISTY1 2^63.58 数据密钥恢复。",
+    "metrics": {
+      "s7_exact_anf_degree": 3,
+      "s7_full_cube_xor_zero": true,
+      "degree_bound_enables_division": true,
+      "verified": true
+    },
+    "verified": true,
+    "elapsed_seconds": 0.001
+  },
+  "lai1991idea": {
+    "paper_slug": "lai1991idea",
+    "skill_name": "paper-lai1991-idea-markov",
+    "category": "1.3/design",
+    "ciphers": [
+      "idea"
+    ],
+    "scope_boundary": "严格边界：验证 IDEA 8.5 轮官方标准测试向量与全零弱密钥行为（Lai-Massey 三代数群混合结构）。",
+    "metrics": {
+      "idea_official_kat_ok": true,
+      "idea_all_zero_weak_key_ok": true,
+      "verified": true
+    },
+    "verified": true,
+    "elapsed_seconds": 0.0
+  },
+  "khovratovich2012idea-biclique": {
+    "paper_slug": "khovratovich2012idea-biclique",
+    "skill_name": "paper-khovratovich2012-idea-biclique",
+    "category": "1.1/E",
+    "ciphers": [
+      "idea"
+    ],
+    "scope_boundary": "严格边界：验证 IDEA 16 组随机双向加解密与单比特密钥扰动在 52 个子密钥中的稀疏影响（窄双团划分基础），不含 2^126.1 全密钥恢复。",
+    "metrics": {
+      "idea_roundtrip_16": 16,
+      "single_bit_key_diff_subkeys_out_of_52": 6,
+      "verified": true
+    },
+    "verified": true,
+    "elapsed_seconds": 0.002
+  },
+  "schneier1993blowfish": {
+    "paper_slug": "schneier1993blowfish",
+    "skill_name": "paper-schneier1993-blowfish",
+    "category": "1.3/design",
+    "ciphers": [
+      "blowfish"
+    ],
+    "scope_boundary": "严格边界：验证 Blowfish 16 轮 Feistel 与 Schneier 官方双 KAT 测试向量。",
+    "metrics": {
+      "blowfish_kat1_ok": true,
+      "blowfish_kat2_ok": true,
+      "verified": true
+    },
+    "verified": true,
+    "elapsed_seconds": 0.013
+  },
+  "bhargavan2016sweet32": {
+    "paper_slug": "bhargavan2016sweet32",
+    "skill_name": "paper-bhargavan2016-sweet32",
+    "category": "1.3/modes",
+    "ciphers": [
+      "blowfish",
+      "des"
+    ],
+    "scope_boundary": "严格边界：在 Blowfish-CBC 上复现 16 比特截断前缀生日碰撞（缩尺验证 Sweet32 机理），不含真实 32GB/2^32 块端到端 TLS/OpenVPN 会话窃取。",
+    "metrics": {
+      "blowfish_cbc_16bit_birthday_collision_found": true,
+      "collision_block_index": 160,
+      "full_64bit_sweet32_threshold_log2": 32.0,
+      "verified": true
+    },
+    "verified": true,
+    "elapsed_seconds": 0.002
+  },
+  "decanniere2009katan": {
+    "paper_slug": "decanniere2009katan",
+    "skill_name": "paper-decanniere2009-katan",
+    "category": "1.3/design",
+    "ciphers": [
+      "katan"
+    ],
+    "scope_boundary": "严格边界：验证 KATAN32/48/64 254 轮双 NLFSR 双向加解密与 254 位不规则常量 IR 序列。",
+    "metrics": {
+      "katan32_ok": true,
+      "katan48_ok": true,
+      "katan64_ok": true,
+      "ir_length": 254,
+      "ir_ones_count": 128,
+      "verified": true
+    },
+    "verified": true,
+    "elapsed_seconds": 0.006
+  },
+  "isobe2013katan-mitm": {
+    "paper_slug": "isobe2013katan-mitm",
+    "skill_name": "paper-isobe2013-katan-mitm",
+    "category": "1.1/E",
+    "ciphers": [
+      "katan"
+    ],
+    "scope_boundary": "严格边界：实证验证 KATAN32 前 39 轮与密钥比特 k79 完全独立并在第 40 轮激活（多维 MitM 全子密钥恢复窗口），不含 153 轮 2^78.5 密钥恢复。",
+    "metrics": {
+      "keybit79_independent_through_39r": true,
+      "keybit79_activates_at_40r": true,
+      "verified": true
+    },
+    "verified": true,
+    "elapsed_seconds": 0.001
+  },
+  "dobraunig2016mantis5": {
+    "paper_slug": "dobraunig2016mantis5",
+    "skill_name": "paper-dobraunig2016-mantis5",
+    "category": "1.1/A",
+    "ciphers": [
+      "mantis"
+    ],
+    "scope_boundary": "严格边界：验证 MANTIS5 ePrint 2016/660 附录 B.2 官方向量、Midori Sb0 对合 S 盒（DU=4）与 alpha-反射加解密性质，不含 2^38 完整密钥恢复。",
+    "metrics": {
+      "mantis5_official_kat_ok": true,
+      "sbox_involutive": true,
+      "sbox_du": 4,
+      "verified": true
+    },
+    "verified": true,
+    "elapsed_seconds": 0.001
+  },
+  "eichlseder2018mantis6": {
+    "paper_slug": "eichlseder2018mantis6",
+    "skill_name": "paper-eichlseder2018-mantis6",
+    "category": "1.1/A",
+    "ciphers": [
+      "mantis"
+    ],
+    "scope_boundary": "严格边界：验证 MANTIS6 12 轮双向加解密及 Tweak 单元置换 h 的群阶结构（相关 Tweak 差分聚类基础），不含 2^53.94 密钥恢复。",
+    "metrics": {
+      "mantis6_roundtrip_ok": true,
+      "tweak_perm_h_order": 14,
+      "verified": true
+    },
+    "verified": true,
+    "elapsed_seconds": 0.001
+  },
+  "minaud2014aegis-linear": {
+    "paper_slug": "minaud2014aegis-linear",
+    "skill_name": "paper-minaud2014-aegis-linear",
+    "category": "1.1/B",
+    "ciphers": [
+      "aegis"
+    ],
+    "scope_boundary": "严格边界：验证 AEGIS-128L IETF 官方测试向量及二次 AND 掩码相关性 1/2 机理，不含 2^140 全密文线性区分实验。",
+    "metrics": {
+      "aegis128l_official_kat_ok": true,
+      "and_gate_zero_linear_corr": 0.5,
+      "verified": true
+    },
+    "verified": true,
+    "elapsed_seconds": 0.002
+  },
+  "derbez2024committing-aes-aead": {
+    "paper_slug": "derbez2024committing-aes-aead",
+    "skill_name": "paper-derbez2024-committing-aes-aead",
+    "category": "2.4/aead",
+    "ciphers": [
+      "aegis",
+      "rocca-s"
+    ],
+    "scope_boundary": "严格边界：验证 AEGIS-128L 认证加解密与跨密钥标签拒绝行为及 128 位标签承诺界分析，不含多密钥碰撞搜索。",
+    "metrics": {
+      "aegis128l_open_ok": true,
+      "random_second_key_rejected": true,
+      "tag_bits": 128,
+      "verified": true
+    },
+    "verified": true,
+    "elapsed_seconds": 0.007
+  },
+  "banik2017gift-cofb": {
+    "paper_slug": "banik2017gift-cofb",
+    "skill_name": "paper-banik2017-gift-cofb",
+    "category": "1.3/design",
+    "ciphers": [
+      "gift-cofb",
+      "gift"
+    ],
+    "scope_boundary": "严格边界：验证底层 GIFTb-128 全零官方向量与 NIST LWC GIFT-COFB Count=1 官方 KAT。",
+    "metrics": {
+      "giftb128_zero_kat_ok": true,
+      "gift_cofb_nist_lwc_kat_ok": true,
+      "verified": true
+    },
+    "verified": true,
+    "elapsed_seconds": 0.009
+  },
+  "inoue2022gift-cofb-bounds": {
+    "paper_slug": "inoue2022gift-cofb-bounds",
+    "skill_name": "paper-inoue2022-gift-cofb-bounds",
+    "category": "2.4/aead",
+    "ciphers": [
+      "gift-cofb"
+    ],
+    "scope_boundary": "严格边界：验证 GIFT-COFB 多块关联数据认证往返与 1 比特标签篡改拒绝机制，不外推 2^64 查询生日界伪造。",
+    "metrics": {
+      "gift_cofb_multiblock_ad_ok": true,
+      "tampered_tag_rejected": true,
+      "cofb_offset_bits": 64,
+      "verified": true
+    },
+    "verified": true,
+    "elapsed_seconds": 0.019
+  },
+  "yang2019snow3g-vectorized": {
+    "paper_slug": "yang2019snow3g-vectorized",
+    "skill_name": "paper-yang2019-snow3g-vectorized",
+    "category": "1.1/H",
+    "ciphers": [
+      "snow-3g"
+    ],
+    "scope_boundary": "严格边界：验证 3GPP TS 35.217 SNOW 3G 128-EEA1 官方密钥流向量与 Dickson 多项式 S2 盒（SQ）双射性及差分均匀度，不含 2^177 全状态相关恢复。",
+    "metrics": {
+      "snow3g_3gpp_eea1_kat_ok": true,
+      "sq_dickson_bijective": true,
+      "sq_du": 8,
+      "verified": true
+    },
+    "verified": true,
+    "elapsed_seconds": 0.019
+  },
+  "alfardan2013rc4-tls": {
+    "paper_slug": "alfardan2013rc4-tls",
+    "skill_name": "paper-alfardan2013-rc4-tls",
+    "category": "1.1/H",
+    "ciphers": [
+      "rc4"
+    ],
+    "scope_boundary": "严格边界：验证 RFC 6229 RC4 官方向量并在 16,384 个随机 128 位密钥上实证复现著名的第 2 字节全零偏差 P(Z_2=0)≈2/256。",
+    "metrics": {
+      "rc4_rfc6229_kat_ok": true,
+      "samples": 16384,
+      "z2_zero_count": 134,
+      "uniform_expected": 64.0,
+      "bias_ratio": 2.094,
+      "verified": true
+    },
+    "verified": true,
+    "elapsed_seconds": 1.237
+  },
+  "vanhoef2015rc4-nomore": {
+    "paper_slug": "vanhoef2015rc4-nomore",
+    "skill_name": "paper-vanhoef2015-rc4-nomore",
+    "category": "1.1/H",
+    "ciphers": [
+      "rc4"
+    ],
+    "scope_boundary": "严格边界：验证 RFC 6229 RC4-128 官方向量与 12,288 个随机密钥上的首字节流统计偏差，不含完整 TLS/WPA-TKIP 协议重放抓取。",
+    "metrics": {
+      "rc4_128_kat_ok": true,
+      "samples": 12288,
+      "z2_zero_count": 89,
+      "expected_uniform": 48.0,
+      "verified": true
+    },
+    "verified": true,
+    "elapsed_seconds": 0.979
+  },
+  "leurent2008md4-preimage": {
+    "paper_slug": "leurent2008md4-preimage",
+    "skill_name": "paper-leurent2008-md4-preimage",
+    "category": "1.1/J",
+    "ciphers": [
+      "md4"
+    ],
+    "scope_boundary": "严格边界：验证 RFC 1320 MD4 全部 3 组官方哈希向量与第 3 轮单步消息字精确求逆机理，不含完整 48 步 2^102 原像搜索。",
+    "metrics": {
+      "md4_rfc1320_kats_ok": true,
+      "round3_word_inverted_exactly": true,
+      "verified": true
+    },
+    "verified": true,
+    "elapsed_seconds": 0.0
+  },
+  "albrecht2016mimc": {
+    "paper_slug": "albrecht2016mimc",
+    "skill_name": "paper-albrecht2016-mimc",
+    "category": "1.3/design",
+    "ciphers": [
+      "mimc"
+    ],
+    "scope_boundary": "严格边界：验证 MiMC-p/p-BN254（91 轮 x^7）与 MiMC-129/129（82 轮 x^3）精确有限域正逆双射实现。",
+    "metrics": {
+      "mimc_bn254_bijection_ok": true,
+      "mimc_gf129_bijection_ok": true,
+      "bn254_rounds": 91,
+      "gf129_rounds": 82,
+      "verified": true
+    },
+    "verified": true,
+    "elapsed_seconds": 1.121
+  },
+  "eichlseder2020mimc-algebraic": {
+    "paper_slug": "eichlseder2020mimc-algebraic",
+    "skill_name": "paper-eichlseder2020-mimc-algebraic",
+    "category": "1.1/E",
+    "ciphers": [
+      "mimc"
+    ],
+    "scope_boundary": "严格边界：在缩尺二元域 GF(2^7) 上用快速 Möbius 变换精确测定 1–4 轮 MiMC 代数次数线性上界（r+1），不含全 82 轮 GF(2^129) 2^127 密钥恢复。",
+    "metrics": {
+      "gf2_7_mimc_exact_anf_degrees": {
+        "r1": 2,
+        "r2": 2,
+        "r3": 4,
+        "r4": 4
+      },
+      "eichlseder_linear_degree_growth_verified": true,
+      "verified": true
+    },
+    "verified": true,
+    "elapsed_seconds": 0.015
+  },
+  "li2024sha2-eurocrypt": {
+    "paper_slug": "li2024sha2-eurocrypt",
+    "skill_name": "paper-li2024-sha2-eurocrypt",
+    "category": "2.3/hash",
+    "ciphers": [
+      "sha256",
+      "sha512"
+    ],
+    "scope_boundary": "严格边界：验证 SHA-256 与 SHA-512 参考实现与 hashlib 严格对齐及第 0 步精确消息修改，不含 39 步 SHA-256 SFS 或 28/31 步 SHA-512 完整 SAT 碰撞求解。",
+    "metrics": {
+      "sha256_aligned": true,
+      "sha512_aligned": true,
+      "sha256_step0_mod_ok": true,
+      "sha512_step0_mod_ok": true,
+      "verified": true
+    },
+    "verified": true,
+    "elapsed_seconds": 0.003
+  },
+  "tang2010aria-mitm": {
+    "paper_slug": "tang2010aria-mitm",
+    "skill_name": "paper-tang2010-aria-mitm",
+    "category": "1.1/E",
+    "ciphers": [
+      "aria"
+    ],
+    "scope_boundary": "严格边界：验证 ARIA-128 与 ARIA-256 参考实现双向一致性，不含 7/8 轮 2^185/2^251 完整 MitM 密钥恢复。",
+    "metrics": {
+      "aria128_roundtrip_ok": true,
+      "aria256_roundtrip_ok": true,
+      "verified": true
+    },
+    "verified": true,
+    "elapsed_seconds": 0.002
+  },
+  "hao2014blake2-boomerang": {
+    "paper_slug": "hao2014blake2-boomerang",
+    "skill_name": "paper-hao2014-blake2-boomerang",
+    "category": "1.1/C",
+    "ciphers": [
+      "blake2b",
+      "blake2s"
+    ],
+    "scope_boundary": "严格边界：验证 BLAKE2b 与 BLAKE2s RFC 7693 官方哈希测试向量对齐，不含 7.5/8.5 轮高复杂度理论回旋镖区分器枚举。",
+    "metrics": {
+      "blake2b_kat_ok": true,
+      "blake2s_kat_ok": true,
+      "verified": true
+    },
+    "verified": true,
+    "elapsed_seconds": 0.0
+  },
+  "espitau2015blake-mitm": {
+    "paper_slug": "espitau2015blake-mitm",
+    "skill_name": "paper-espitau2015-blake-mitm",
+    "category": "1.1/J",
+    "ciphers": [
+      "blake2b",
+      "blake2s",
+      "sha1"
+    ],
+    "scope_boundary": "严格边界：验证 BLAKE2b 单比特消息差分雪崩扩散统计，不含 2.75 轮完整原像或 7.5 轮伪原像求解。",
+    "metrics": {
+      "blake2b_digest_bits": 512,
+      "single_bit_avalanche_hw": 250,
+      "verified": true
+    },
+    "verified": true,
+    "elapsed_seconds": 0.0
+  },
+  "li2016aes256-10r-mitm": {
+    "paper_slug": "li2016aes256-10r-mitm",
+    "skill_name": "paper-li2016-aes256-10r-mitm",
+    "category": "1.1/E",
+    "ciphers": [
+      "aes"
+    ],
+    "scope_boundary": "严格边界：验证 AES 4 轮宽轨迹最小活跃 S 盒精确下界（25 个），不含 10 轮 AES-256 2^253 单密钥 MitM 恢复。",
+    "metrics": {
+      "aes_4r_min_active_sboxes": 25,
+      "aes_4r_verified": true,
+      "verified": true
+    },
+    "verified": true,
+    "elapsed_seconds": 0.07
+  },
+  "cui2016lblock-24r": {
+    "paper_slug": "cui2016lblock-24r",
+    "skill_name": "paper-cui2016-lblock-24r",
+    "category": "1.1/D",
+    "ciphers": [
+      "lblock"
+    ],
+    "scope_boundary": "严格边界：验证 LBlock-80 32 轮参考实现双向一致性，不含 24 轮 2^75 积分密钥恢复。",
+    "metrics": {
+      "lblock_roundtrip_ok": true,
+      "verified": true
+    },
+    "verified": true,
+    "elapsed_seconds": 0.0
+  },
+  "cho2010present-linear": {
+    "paper_slug": "cho2010present-linear",
+    "skill_name": "paper-cho2010-present-linear",
+    "category": "1.1/B",
+    "ciphers": [
+      "present"
+    ],
+    "scope_boundary": "严格边界：使用 CP-SAT 实时求解 PRESENT 4 轮最优线性特征并校验加解密一致，不含 26 轮 2^64 数据多维线性攻击。",
+    "metrics": {
+      "present_4r_linear_status": "OPTIMAL",
+      "present_roundtrip_ok": true,
+      "verified": true
+    },
+    "verified": true,
+    "elapsed_seconds": 8.442
+  },
+  "lu2009xtea-36r": {
+    "paper_slug": "lu2009xtea-36r",
+    "skill_name": "paper-lu2009-xtea-36r",
+    "category": "1.1/C",
+    "ciphers": [
+      "xtea"
+    ],
+    "scope_boundary": "严格边界：验证 XTEA 64 轮参考实现双向加解密一致性，不含 36 轮 2^104 相关密钥矩形攻击。",
+    "metrics": {
+      "xtea_roundtrip_ok": true,
+      "verified": true
+    },
+    "verified": true,
+    "elapsed_seconds": 0.0
+  },
+  "lin2017midori64-mitm": {
+    "paper_slug": "lin2017midori64-mitm",
+    "skill_name": "paper-lin2017-midori64-mitm",
+    "category": "1.1/E",
+    "ciphers": [
+      "midori"
+    ],
+    "scope_boundary": "严格边界：验证 Midori64 16 轮参考实现及 4 位 S 盒差分均匀度（DU=4），不含 12 轮 2^125.5 全密钥空间 MitM 恢复。",
+    "metrics": {
+      "midori64_roundtrip_ok": true,
+      "midori_sbox_du": 4,
+      "verified": true
+    },
+    "verified": true,
+    "elapsed_seconds": 0.001
+  },
+  "khovratovich2010skein-rotational": {
+    "paper_slug": "khovratovich2010skein-rotational",
+    "skill_name": "paper-khovratovich2010-skein-rotational",
+    "category": "1.1/J",
+    "ciphers": [
+      "skein"
+    ],
+    "scope_boundary": "严格边界：验证 Skein-512-256 哈希实现与非退化摘要输出，不含 53/57 轮 Threefish 旋转 Rebound 区分搜索。",
+    "metrics": {
+      "skein512_256_digest_prefix": "39ccc4554a8b3185",
+      "verified": true
+    },
+    "verified": true,
+    "elapsed_seconds": 0.002
+  },
+  "kircanski2012sm3-boomerang": {
+    "paper_slug": "kircanski2012sm3-boomerang",
+    "skill_name": "paper-kircanski2012-sm3-boomerang",
+    "category": "1.1/J",
+    "ciphers": [
+      "sm3"
+    ],
+    "scope_boundary": "严格边界：验证 SM3-256 国密标准测试向量对齐，不含 35/36 步完整压缩函数回旋镖四元组搜索。",
+    "metrics": {
+      "sm3_abc_aligned": true,
+      "verified": true
+    },
+    "verified": true,
+    "elapsed_seconds": 0.001
+  },
+  "biryukov2022cham-dl": {
+    "paper_slug": "biryukov2022cham-dl",
+    "skill_name": "paper-biryukov2022-cham-dl",
+    "category": "2.1/dl",
+    "ciphers": [
+      "cham"
+    ],
+    "scope_boundary": "严格边界：验证修订版 CHAM-64/128 88 轮参考实现双向一致性，不含 58 轮 2^118 差分-线性密钥恢复。",
+    "metrics": {
+      "cham64_128_roundtrip_ok": true,
+      "verified": true
+    },
+    "verified": true,
+    "elapsed_seconds": 0.0
+  },
+  "hadipour2022clefia-id": {
+    "paper_slug": "hadipour2022clefia-id",
+    "skill_name": "paper-hadipour2022-clefia-fbct",
+    "category": "2.1/boomerang",
+    "ciphers": [
+      "clefia",
+      "warp",
+      "twine"
+    ],
+    "scope_boundary": "严格边界：联检 CLEFIA-128、WARP-128 与 TWINE-80 三类广义 Feistel 密码参考实现往返一致性，不含完整 13/26/24 轮 CP 密钥恢复。",
+    "metrics": {
+      "clefia_ok": true,
+      "warp_ok": true,
+      "twine_ok": true,
+      "verified": true
+    },
+    "verified": true,
+    "elapsed_seconds": 0.004
+  },
+  "chang2024sparkle-distinguisher": {
+    "paper_slug": "chang2024sparkle-distinguisher",
+    "skill_name": "paper-chang2024-sparkle-distinguisher",
+    "category": "2.3/permutation",
+    "ciphers": [
+      "sparkle"
+    ],
+    "scope_boundary": "严格边界：验证 Esch256/Esch384 NIST LWC 官方空消息向量与 4 步降轮 Sparkle512 置换非退化性，不含 7 步全空间区分器。",
+    "metrics": {
+      "esch256_kat_ok": true,
+      "esch384_kat_ok": true,
+      "verified": true
+    },
+    "verified": true,
+    "elapsed_seconds": 0.003
+  },
+  "ferguson1999twofish-cryptanalysis": {
+    "paper_slug": "ferguson1999twofish-cryptanalysis",
+    "skill_name": "paper-ferguson1999-twofish",
+    "category": "1.1/A",
+    "ciphers": [
+      "twofish"
+    ],
+    "scope_boundary": "严格边界：验证 Twofish-128 全零官方测试向量双向一致性，不含 8 轮 2^120 不可能差分密钥恢复。",
+    "metrics": {
+      "twofish128_kat_ok": true,
+      "verified": true
+    },
+    "verified": true,
+    "elapsed_seconds": 0.006
+  },
+  "yanami2002seed-differential": {
+    "paper_slug": "yanami2002seed-differential",
+    "skill_name": "paper-yanami2002-seed-differential",
+    "category": "1.1/A",
+    "ciphers": [
+      "seed"
+    ],
+    "scope_boundary": "严格边界：验证 SEED-128 16 轮参考实现双向加解密一致性，不含 8 轮 2^124 差分密钥恢复。",
+    "metrics": {
+      "seed128_roundtrip_ok": true,
+      "verified": true
+    },
+    "verified": true,
+    "elapsed_seconds": 0.003
   }
 }

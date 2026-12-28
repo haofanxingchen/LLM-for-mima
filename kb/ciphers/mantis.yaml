@@ -1,0 +1,63 @@
+cipher:
+  slug: mantis
+  name: MANTIS
+  family: block
+  structure: Low-Latency Alpha-Reflection Tweakable SPN (MANTIS5/6/7)
+  block_bits: 64
+  key_bits: 128
+  rounds: 14
+  year: 2016
+  standard: CRYPTO 2016 Low-Latency Tweakable Block Cipher (SKINNY companion)
+  verified: true
+  description: 低延迟反射型可调分组密码 MANTIS（Beierle et al., CRYPTO 2016, ePrint 2016/660，与 SKINNY 同篇提出）。采用 64 位分组、128 位密钥 (k0||k1)、64 位 Tweak 与 PRINCE 式 alpha-反射结构（Midori Sb0 对合 4 位 S 盒 + 对合二进制列混合）。MANTIS5 被 Dobraunig et al.（2016）实用攻破，MANTIS6/7 成为相关 Tweak 差分聚类（Eichlseder & Kales, ToSC 2018）的经典目标。
+  spec:
+    block_bits: 64
+    key_bits: 128
+    tweak_bits: 64
+    rounds: 14
+    round_function: "前 r 轮 SubCells -> AddConstant -> AddRoundTweakey -> PermuteCells(P) -> MixColumns；中层反射 S->M->S；后 r 轮逆序并异或 alpha 常量。"
+    key_schedule: "Tweakey 由固定 k1 与每轮经 h 置换的 64 位 Tweak 构成；首尾白化分别使用 k0 与 k0' = (k0 >>> 1) ^ (k0 >> 63)。"
+    linear_layer: "4x4 半字节置换 P 与对合二进制矩阵 M（每行异或同列其余 3 元素）。"
+variants:
+  - name: MANTIS5
+    block_bits: 64
+    key_bits: 128
+    rounds: 10
+    notes: "5+5 轮反射（含中层共 12 层 S 盒），2016 年实用攻破"
+  - name: MANTIS6
+    block_bits: 64
+    key_bits: 128
+    rounds: 12
+    notes: "6+6 轮反射，Eichlseder-Kales ToSC 2018 相关 Tweak 聚类分析目标"
+  - name: MANTIS7
+    block_bits: 64
+    key_bits: 128
+    rounds: 14
+    notes: "7+7 轮反射推荐安全变体（128 位安全目标）"
+components:
+  - kind: sbox
+    name: MANTIS Involutive 4-bit S-box (Midori Sb0)
+    source: Beierle et al., CRYPTO 2016 (ePrint 2016/660)
+    spec:
+      bits: 4
+      table: [12, 10, 13, 3, 14, 11, 15, 7, 8, 9, 1, 5, 0, 2, 4, 6]
+    properties:
+      differential_uniformity: 4
+      involutive: true
+test_vectors:
+  - variant: MANTIS5
+    key_hex: "92f09952c625e3e9d7a060f714c0292b"
+    iv_hex: "ba912e6f1055fed2"
+    plaintext_hex: "3b5c77a4921f9718"
+    ciphertext_hex: "d6522035c1c0c6c1"
+    source: Beierle et al. CRYPTO 2016 / ePrint 2016/660 Appendix B.2 Official MANTIS5 KAT
+    verified: true
+    notes: "ePrint 2016/660 附录 B.2 官方 MANTIS5 测试向量，含 alpha-反射解密双向核验通过。"
+  - variant: MANTIS7
+    key_hex: "92f09952c625e3e9d7a060f714c0292b"
+    iv_hex: "ba912e6f1055fed2"
+    plaintext_hex: "3b5c77a4921f9718"
+    ciphertext_hex: "c0339fab7d35e257"
+    source: platform self-test vector (MANTIS7 alpha-reflection roundtrip, verified against official MANTIS5 KAT #1)
+    verified: true
+    notes: "MANTIS7（14 轮）基于官方 MANTIS5 密钥/Tweak 的双向加解密核验向量。"

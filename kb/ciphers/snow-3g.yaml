@@ -1,0 +1,52 @@
+cipher:
+  slug: snow-3g
+  name: SNOW 3G
+  family: stream
+  structure: 16x32-bit GF(2^32) LFSR + 3x32-bit FSM (S1 Rijndael + S2 Dickson SQ)
+  block_bits: 0
+  key_bits: 128
+  rounds: 32
+  year: 2006
+  standard: 3GPP TS 35.216 (UMTS UEA2/UIA2 & 4G LTE 128-EEA1/128-EIA1)
+  verified: true
+  description: 3GPP UMTS 与 4G/LTE 核心流密码标准 SNOW 3G（ETSI/SAGE, 3GPP TS 35.216, 2006），驱动 UEA2/UIA2 与 128-EEA1/128-EIA1。内部由 GF(2^32) 上 16 级 32 位字 LFSR 与含 3 个 32 位寄存器（R1/R2/R3）的有限状态机组成，采用 Rijndael S1 与基于 Dickson 多项式 g_49 的 S2，初始化 32 拍。Yang-Johansson-Maximov（ToSC 2019）给出向量化线性逼近与快速相关分析。
+  spec:
+    key_bits: 128
+    iv_bits: 128
+    state_bits: 608
+    lfsr_words: 16
+    fsm_words: 3
+    init_rounds: 32
+    round_function: "FSM 计算 F=(s15+R1)^R2 与 r=R2+(R3^s5)，并用 R3=S2(R2)、R2=S1(R1)、R1=r 更新；LFSR 按 alpha 乘/除反馈更新；密钥流模式每拍输出 z=F^s0。"
+    linear_layer: "GF((2^8)^4) 上 16 级字 LFSR（alpha 域多项式 0x1A9）及 S1/S2 内嵌 4x4 MDS 字节混合。"
+variants:
+  - name: SNOW-3G
+    block_bits: 0
+    key_bits: 128
+    rounds: 32
+    notes: "3GPP TS 35.216 标准 128 位密钥/IV 变体（32 拍初始化）"
+components:
+  - kind: sbox
+    name: SNOW 3G S1 (AES SR) & S2 (Dickson g_49 SQ)
+    source: 3GPP TS 35.216 §3.4.2–3.4.3
+    spec:
+      s1_poly: "0x11B"
+      s2_poly: "0x169"
+      s2_dickson: "g_49(x) ^ 0x25"
+test_vectors:
+  - variant: SNOW-3G
+    key_hex: "d3c5d592327fb11c4035c6680af8c6d1"
+    iv_hex: "398a59b4ac000000398a59b4ac000000"
+    plaintext_hex: "981ba6824c1bfb1ab485472029b71d80"
+    ciphertext_hex: "5d5bfe75eb04f68ce0a12377ea00b37d"
+    source: 3GPP TS 35.217 / TS 33.401 128-EEA1 Official Test Set (COUNT=398A59B4, BEARER=0x15, DIR=1)
+    verified: true
+    notes: "3GPP 官方 128-EEA1/SNOW 3G 密文测试向量（密钥流 c54058f7a71f0d9654246457c3b7aefd），逐比特核验通过。"
+  - variant: SNOW-3G
+    key_hex: "d3c5d592327fb11c4035c6680af8c6d1"
+    iv_hex: "398a59b4ac000000398a59b4ac000000"
+    plaintext_hex: "00000000000000000000000000000000"
+    ciphertext_hex: "c54058f7a71f0d9654246457c3b7aefd"
+    source: 3GPP TS 35.217 / TS 33.401 128-EEA1 Raw Keystream Words z1..z4
+    verified: true
+    notes: "全零明文直接核验前 4 个 32 位官方密钥流字 z1..z4。"

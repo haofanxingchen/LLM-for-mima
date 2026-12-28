@@ -1,0 +1,55 @@
+cipher:
+  slug: blowfish
+  name: Blowfish
+  family: block
+  structure: 16-Round Key-Dependent S-box Feistel Network
+  block_bits: 64
+  key_bits: 128
+  rounds: 16
+  year: 1993
+  standard: Bruce Schneier FSE 1993 (Legacy OpenVPN / bcrypt core)
+  verified: true
+  description: Bruce Schneier 于 FSE 1993 提出的经典 64 位分组 Feistel 密码 Blowfish。支持 32–448 位可变密钥长度与 16 轮 Feistel 加密，采用由圆周率 pi 十六进制小数初始化并经 521 次加密迭代生成的密钥相关 P 数组与 4 张 8->32 位 S 盒。因 64 位分组长度在 CBC 模式下易受 Sweet32（CCS 2016）生日碰撞攻击。
+  spec:
+    block_bits: 64
+    key_bits: 128
+    key_bits_range: "32..448"
+    rounds: 16
+    round_function: "F(xL) = (((S0[a] + S1[b]) mod 2^32) ^ S2[c]) + S3[d] mod 2^32，共 16 轮 Feistel 及末轮 P17/P18 白化。"
+    key_schedule: "用 pi 小数初始化 P[0..17] 与 S0..S3[0..255]，异或密钥后迭代加密全零状态 521 次替换全部 P/S 表项。"
+    linear_layer: "Feistel 左右 32 位交换与 32 位模加/异或混合。"
+variants:
+  - name: Blowfish-64
+    block_bits: 64
+    key_bits: 64
+    rounds: 16
+    notes: "64 位密钥测试变体（Schneier 官方测试向量）"
+  - name: Blowfish-128
+    block_bits: 64
+    key_bits: 128
+    rounds: 16
+    notes: "常用 128 位密钥配置（32–448 位可变）"
+components:
+  - kind: sbox
+    name: Blowfish 4 Key-Dependent 8->32 S-boxes (pi-initialized)
+    source: Schneier, FSE 1993
+    spec:
+      sbox_count: 4
+      in_bits: 8
+      out_bits: 32
+      key_setup_encryptions: 521
+test_vectors:
+  - variant: Blowfish-64
+    key_hex: "0000000000000000"
+    plaintext_hex: "0000000000000000"
+    ciphertext_hex: "4ef997456198dd78"
+    source: Bruce Schneier Official Blowfish Test Vector #1 (all-zero)
+    verified: true
+    notes: "Schneier 官方全零测试向量，加解密双向核验通过。"
+  - variant: Blowfish-64
+    key_hex: "ffffffffffffffff"
+    plaintext_hex: "ffffffffffffffff"
+    ciphertext_hex: "51866fd5b85ecb8a"
+    source: Bruce Schneier Official Blowfish Test Vector #2 (all-one)
+    verified: true
+    notes: "Schneier 官方全 1 测试向量，加解密双向核验通过。"

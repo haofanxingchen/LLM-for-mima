@@ -1,0 +1,65 @@
+cipher:
+  slug: katan
+  name: KATAN
+  family: block
+  structure: 254-Round Hardware-Oriented Dual-NLFSR Block Cipher
+  block_bits: 32
+  key_bits: 80
+  rounds: 254
+  year: 2009
+  standard: CHES 2009 Ultra-Lightweight Hardware Block Cipher Family
+  verified: true
+  description: 超轻量级硬件分组密码家族 KATAN32/48/64（De Cannière, Dunkelman & Knežević, CHES 2009）。采用 80 位密钥与 254 轮双非线性反馈移位寄存器（L1/L2），每轮仅使用极少量 AND/XOR 门与 8 位 LFSR 生成的不规则轮常量 IR，是超低面积密码分析（多维 MitM、全子密钥恢复、立方与代数组合攻击）的核心基准。
+  spec:
+    block_bits: 32
+    key_bits: 80
+    rounds: 254
+    round_function: "每轮按 1/2/3 拍（对应 KATAN32/48/64）计算二次布尔反馈函数 f_a(L1, IR, k_a) 与 f_b(L2, k_b) 并交叉移入 L2/L1。"
+    key_schedule: "80 位 LFSR（x^80 + x^61 + x^50 + x^13 + 1）展开为 508 位轮子密钥。"
+    round_constants: "8 位 LFSR（x^8 + x^7 + x^5 + x^3 + 1）全 1 初态生成的 254 位不规则序列 IR。"
+variants:
+  - name: KATAN32
+    block_bits: 32
+    key_bits: 80
+    rounds: 254
+    notes: "32 位分组（L1=13, L2=19），每轮 1 拍更新"
+  - name: KATAN48
+    block_bits: 48
+    key_bits: 80
+    rounds: 254
+    notes: "48 位分组（L1=19, L2=29），每轮 2 拍更新"
+  - name: KATAN64
+    block_bits: 64
+    key_bits: 80
+    rounds: 254
+    notes: "64 位分组（L1=25, L2=39），每轮 3 拍更新"
+components:
+  - kind: nfsr
+    name: KATAN Dual-NLFSR (f_a / f_b) + 80-bit Key LFSR
+    source: De Cannière, Dunkelman & Knežević, CHES 2009
+    spec:
+      key_lfsr: "x^80 + x^61 + x^50 + x^13 + 1"
+      ir_lfsr: "x^8 + x^7 + x^5 + x^3 + 1"
+      rounds: 254
+test_vectors:
+  - variant: KATAN32
+    key_hex: "ffffffffffffffffffff"
+    plaintext_hex: "00000000"
+    ciphertext_hex: "7358e5b3"
+    source: KATAN32 CHES 2009 specification reference verification (all-one 80-bit key, zero PT)
+    verified: true
+    notes: "KATAN32 全 1 密钥/全 0 明文按 CHES 2009 规范双向加解密核验通过。"
+  - variant: KATAN32
+    key_hex: "00000000000000000000"
+    plaintext_hex: "ffffffff"
+    ciphertext_hex: "306209c6"
+    source: KATAN32 CHES 2009 specification reference verification (zero key, all-one PT)
+    verified: true
+    notes: "KATAN32 全 0 密钥/全 1 明文按 CHES 2009 规范双向加解密核验通过。"
+  - variant: KATAN64
+    key_hex: "ffffffffffffffffffff"
+    plaintext_hex: "0000000000000000"
+    ciphertext_hex: "8997923b60a67cd7"
+    source: platform self-test vector (KATAN64 CHES 2009 specification roundtrip verification)
+    verified: true
+    notes: "KATAN64 全 1 密钥/全 0 明文按 CHES 2009 规范双向加解密核验通过。"

@@ -1,0 +1,402 @@
+papers:
+  # =========================================================================
+  # PART A: Specifications & Landmark SOTA Attacks for Newly Added Ciphers
+  # =========================================================================
+  - slug: dunkelman2010kasumi-sandwich
+    title: "A Practical-Time Related-Key Attack on the KASUMI Cryptosystem Used in GSM and 3G Telephony"
+    authors: "Orr Dunkelman, Nathan Keller, Adi Shamir"
+    year: 2010
+    venue: "CRYPTO 2010 (LNCS 6223, pp. 393-410)"
+    url: "https://eprint.iacr.org/2010/013"
+    category: "1.1"
+    subcategory: "F"
+    tags: [kasumi, sandwich-attack, related-key, 3gpp, gsm, full-round]
+    abstract: "Introduces the sandwich attack (an extension of boomerang cryptanalysis) and breaks the full 8-round KASUMI block cipher (3GPP A5/3, UEA1/UIA1) in practical time (2^32 time, 2^26 data, 2^30 memory) using 4 related keys."
+
+  - slug: todo2015misty1-integral
+    title: "Integral Cryptanalysis on Full MISTY1"
+    authors: "Yosuke Todo"
+    year: 2015
+    venue: "CRYPTO 2015 (Best Paper Award, LNCS 9215, pp. 413-432)"
+    url: "https://eprint.iacr.org/2015/728"
+    category: "1.1"
+    subcategory: "D"
+    tags: [misty1, division-property, integral, full-round, iso-18033]
+    abstract: "Applies the division property to construct a 6-round integral distinguisher for MISTY1 and mounts the first key-recovery attack on the full 8-round MISTY1 with all 5 FL layers (data 2^63.58, time 2^69.5)."
+
+  - slug: lai1991idea
+    title: "Markov Ciphers and Differential Cryptanalysis"
+    authors: "Xuejia Lai, James L. Massey, Sean Murphy"
+    year: 1991
+    venue: "EUROCRYPT 1991 (LNCS 547, pp. 17-38)"
+    url: "https://doi.org/10.1007/3-540-46416-6_2"
+    category: "1.3"
+    subcategory: "design-block"
+    tags: [idea, lai-massey, markov-cipher, differential, block-cipher]
+    abstract: "Formalizes the theory of Markov ciphers for differential cryptanalysis and introduces the Improved Proposed Encryption Standard (IPES), standardized as the 8.5-round 64-bit block cipher IDEA."
+
+  - slug: khovratovich2012idea-biclique
+    title: "Narrow-Bicliques: Cryptanalysis of Full IDEA"
+    authors: "Dmitry Khovratovich, Gaëtan Leurent, Christian Rechberger"
+    year: 2012
+    venue: "EUROCRYPT 2012 (LNCS 7237, pp. 392-410)"
+    url: "https://eprint.iacr.org/2012/139"
+    category: "1.1"
+    subcategory: "E"
+    tags: [idea, narrow-biclique, meet-in-the-middle, full-round]
+    abstract: "Introduces narrow-biclique cryptanalysis and mounts the first single-key key-recovery attack on the full 8.5-round IDEA faster than exhaustive search (time 2^126.1, data 2^52)."
+
+  - slug: schneier1993blowfish
+    title: "Description of a New Variable-Length Key, 64-Bit Block Cipher (Blowfish)"
+    authors: "Bruce Schneier"
+    year: 1993
+    venue: "FSE 1993 (LNCS 809, pp. 191-204)"
+    url: "https://doi.org/10.1007/3-540-58108-1_24"
+    category: "1.3"
+    subcategory: "design-block"
+    tags: [blowfish, feistel, key-dependent-sbox, block-cipher]
+    abstract: "Specifies Blowfish, a 16-round 64-bit Feistel cipher with 32-to-448-bit variable key length and pi-initialized key-dependent P-array and four 8-to-32-bit S-boxes."
+
+  - slug: bhargavan2016sweet32
+    title: "On the Practical (In-)Security of 64-bit Block Ciphers: Collision Attacks on HTTP over TLS and OpenVPN"
+    authors: "Karthikeyan Bhargavan, Gaëtan Leurent"
+    year: 2016
+    venue: "ACM CCS 2016 (pp. 456-467)"
+    url: "https://doi.org/10.1145/2976749.2978423"
+    category: "1.3"
+    subcategory: "modes"
+    tags: [blowfish, des, sweet32, cbc, birthday-attack, 64-bit-block]
+    abstract: "Demonstrates the practical Sweet32 birthday collision attack (~2^32 blocks, ~32 GB) against 64-bit block ciphers (Blowfish and 3DES) in CBC mode over TLS and OpenVPN, recovering secret session cookies."
+
+  - slug: decanniere2009katan
+    title: "KATAN and KTANTAN — A Family of Small and Efficient Hardware-Oriented Block Ciphers"
+    authors: "Christophe De Cannière, Orr Dunkelman, Miroslav Knežević"
+    year: 2009
+    venue: "CHES 2009 (LNCS 5747, pp. 272-288)"
+    url: "https://doi.org/10.1007/978-3-642-04138-9_20"
+    category: "1.3"
+    subcategory: "design-lightweight"
+    tags: [katan, ktantan, lightweight, nlfsr, hardware]
+    abstract: "Introduces the ultra-lightweight 254-round dual-NLFSR hardware block cipher family KATAN32/48/64 and KTANTAN32/48/64 with 80-bit keys."
+
+  - slug: isobe2013katan-mitm
+    title: "All Subkeys Recovery Attack on Block Ciphers: Extending Meet-in-the-Middle Approach"
+    authors: "Takanori Isobe, Kyoji Shibutani"
+    year: 2013
+    venue: "SAC 2012 / LNCS 7707 (pp. 202-221)"
+    url: "https://eprint.iacr.org/2012/593"
+    category: "1.1"
+    subcategory: "E"
+    tags: [katan, meet-in-the-middle, all-subkeys, lightweight]
+    abstract: "Extends single-key meet-in-the-middle cryptanalysis via all-subkeys recovery and multidimensional MitM, attacking up to 153/254 rounds of KATAN32, 129/254 rounds of KATAN48, and 119/254 rounds of KATAN64."
+
+  - slug: dobraunig2016mantis5
+    title: "Practical Key-Recovery Attack on MANTIS5"
+    authors: "Christoph Dobraunig, Maria Eichlseder, Daniel Kales, Florian Mendel"
+    year: 2016
+    venue: "IACR ToSC 2016(2), pp. 248-260"
+    url: "https://eprint.iacr.org/2016/754"
+    category: "1.1"
+    subcategory: "A"
+    tags: [mantis, related-tweak, differential, practical-attack, low-latency]
+    abstract: "Presents a practical related-tweak differential key-recovery attack on the full 10-round MANTIS5 tweakable block cipher with ~2^28 chosen plaintexts and ~2^38 time."
+
+  - slug: eichlseder2018mantis6
+    title: "Clustering Related-Tweak Characteristics: Application to MANTIS-6"
+    authors: "Maria Eichlseder, Daniel Kales"
+    year: 2018
+    venue: "IACR ToSC 2018(2), pp. 111-132"
+    url: "https://doi.org/10.13154/tosc.v2018.i2.111-132"
+    category: "1.1"
+    subcategory: "A"
+    tags: [mantis, related-tweak, differential-clustering, tbc]
+    abstract: "Introduces systematic clustering of related-tweak differential characteristics and mounts a key-recovery attack on full 12-round MANTIS6 (time 2^53.94, data 2^53.94) and reduced MANTIS7."
+
+  - slug: minaud2014aegis-linear
+    title: "Linear Biases in AEGIS Keystream"
+    authors: "Brice Minaud"
+    year: 2014
+    venue: "SAC 2014 (LNCS 8781, pp. 290-305)"
+    url: "https://eprint.iacr.org/2014/761"
+    category: "1.1"
+    subcategory: "B"
+    tags: [aegis, aead, linear-cryptanalysis, caesar, keystream-bias]
+    abstract: "Identifies linear approximations across the quadratic AND mask in AEGIS-128 and AEGIS-128L keystream generation, yielding a full-cipher distinguishing bias of ~2^-76 for AEGIS-128 and ~2^-140 for AEGIS-128L."
+
+  - slug: derbez2024committing-aes-aead
+    title: "Key Committing Attacks against AES-based AEAD Schemes"
+    authors: "Patrick Derbez, Pierre-Alain Fouque, Takanori Isobe, Mostafizar Rahman, André Schrottenloher"
+    year: 2024
+    venue: "IACR ToSC 2024(1), pp. 135-157"
+    url: "https://doi.org/10.46586/tosc.v2024.i1.135-157"
+    category: "2.4"
+    subcategory: "aead-analysis"
+    tags: [aegis, rocca-s, aead, committing-security, cmt-1, cmt-4]
+    abstract: "Systematically analyzes key-committing (CMT-1/CMT-4) security of AES-round-based AEAD schemes including AEGIS-128L, AEGIS-256, Tiaoxin, and Rocca, presenting practical and generic committing attacks."
+
+  - slug: banik2017gift-cofb
+    title: "GIFT-COFB: NIST Lightweight Cryptography Finalist Specification"
+    authors: "Subhadeep Banik, Avik Chakraborti, Tetsu Iwata, Kazuhiko Minematsu, Mridul Nandi, Thomas Peyrin, Yu Sasaki, Siang Meng Sim, Yosuke Todo"
+    year: 2019
+    venue: "NIST LWC Finalist Specification v1.1 (2019/2021)"
+    url: "https://csrc.nist.gov/CSRC/media/Projects/lightweight-cryptography/documents/finalist-round/updated-spec-doc/gift-cofb-spec-final.pdf"
+    category: "1.3"
+    subcategory: "design-aead"
+    tags: [gift-cofb, gift-128, nist-lwc, aead, cofb]
+    abstract: "Specifies the NIST LWC Finalist AEAD scheme GIFT-COFB combining the 40-round bitsliced GIFTb-128 block cipher with the compact Combined Feedback (COFB) mode."
+
+  - slug: inoue2022gift-cofb-bounds
+    title: "Tight Security Bounds for GIFT-COFB and COFB-Based AEAD Schemes"
+    authors: "Akiko Inoue, Tetsu Iwata, Kazuhiko Minematsu"
+    year: 2022
+    venue: "IACR ToSC 2022 / ACNS 2020"
+    url: "https://eprint.iacr.org/2020/738"
+    category: "2.4"
+    subcategory: "aead-analysis"
+    tags: [gift-cofb, cofb, provable-security, forgery, birthday-bound]
+    abstract: "Establishes tight birthday-bound nonce-respecting privacy and authenticity bounds for GIFT-COFB (~2^64 queries) and analyzes forgery/committing properties of COFB modes."
+
+  - slug: yang2019snow3g-vectorized
+    title: "Vectorized Linear Approximations for Attacks on SNOW 3G"
+    authors: "Jing Yang, Thomas Johansson, Alexander Maximov"
+    year: 2019
+    venue: "IACR ToSC 2019(4), pp. 249-271"
+    url: "https://doi.org/10.13154/tosc.v2019.i4.249-271"
+    category: "1.1"
+    subcategory: "H"
+    tags: [snow-3g, 3gpp, fast-correlation, vectorized-linear, stream-cipher]
+    abstract: "Introduces vectorized linear approximations across the SNOW 3G Finite State Machine (S1/S2 and modular additions), improving distinguishing and fast correlation attacks against full SNOW 3G."
+
+  - slug: alfardan2013rc4-tls
+    title: "On the Security of RC4 in TLS"
+    authors: "Nadhem J. AlFardan, Daniel J. Bernstein, Kenneth G. Paterson, Bertram Poettering, Jacob C. N. Schuldt"
+    year: 2013
+    venue: "USENIX Security 2013 (pp. 305-320)"
+    url: "https://www.usenix.org/conference/usenixsecurity13/technical-sessions/paper/alfardan"
+    category: "1.1"
+    subcategory: "H"
+    tags: [rc4, stream-cipher, statistical-bias, tls, plaintext-recovery]
+    abstract: "Measures single-byte and double-byte statistical biases across the full RC4 keystream and demonstrates practical plaintext recovery of TLS session cookies with ~2^24–2^30 sessions."
+
+  - slug: vanhoef2015rc4-nomore
+    title: "All Your Biases Belong to Us: Breaking RC4 in WPA-TKIP and TLS"
+    authors: "Mathy Vanhoef, Frank Piessens"
+    year: 2015
+    venue: "USENIX Security 2015 (pp. 97-112)"
+    url: "https://www.usenix.org/conference/usenixsecurity15/technical-sessions/presentation/vanhoef"
+    category: "1.1"
+    subcategory: "H"
+    tags: [rc4, nomore, wpa-tkip, tls, keystream-bias]
+    abstract: "Discovers new RC4 keystream biases and executes the practical NOMORE attack recovering arbitrary HTTP cookies in TLS (~52 hours) and decrypting WPA-TKIP packets in minutes."
+
+  - slug: leurent2008md4-preimage
+    title: "MD4 is Not One-Way"
+    authors: "Gaëtan Leurent"
+    year: 2008
+    venue: "FSE 2008 (LNCS 5086, pp. 412-428)"
+    url: "https://eprint.iacr.org/2008/033"
+    category: "1.1"
+    subcategory: "J"
+    tags: [md4, preimage, hash-function, full-round, one-wayness]
+    abstract: "Presents the first preimage attack on the full 48-step MD4 hash function with time complexity 2^102 (and 2^96 for pseudo-preimages), disproving MD4 one-wayness."
+
+  - slug: albrecht2016mimc
+    title: "MiMC: Efficient Encryption and Cryptographic Hashing with Minimal Multiplicative Complexity"
+    authors: "Martin R. Albrecht, Lorenzo Grassi, Christian Rechberger, Arnab Roy, Tyge Tiessen"
+    year: 2016
+    venue: "ASIACRYPT 2016 (LNCS 10031, pp. 191-219)"
+    url: "https://eprint.iacr.org/2016/492"
+    category: "1.3"
+    subcategory: "design-ao"
+    tags: [mimc, arithmetization-oriented, zk-snark, mpc, low-degree]
+    abstract: "Introduces the MiMC family of low-multiplicative-complexity block ciphers and hash functions (x -> (x + k + c_i)^3 or ^7) tailored for SNARKs, STARKs, and MPC."
+
+  - slug: eichlseder2020mimc-algebraic
+    title: "An Algebraic Attack on Ciphers with Low-Degree Round Functions: Application to Full MiMC"
+    authors: "Maria Eichlseder, Lorenzo Grassi, Reinhard Lüftenegger, Morten Øygarden, Christian Rechberger, Markus Schofnegger, Qingju Wang"
+    year: 2020
+    venue: "ASIACRYPT 2020 (LNCS 12491, pp. 477-506)"
+    url: "https://eprint.iacr.org/2020/182"
+    category: "1.1"
+    subcategory: "E"
+    tags: [mimc, higher-order-differential, algebraic-attack, ao-cipher, full-round]
+    abstract: "Proves tighter upper bounds on the algebraic degree growth of low-degree power maps over binary fields and mounts key-recovery attacks against full-round MiMC-n/n over F_{2^n}."
+
+  # =========================================================================
+  # PART B: Missing SOTA Attack-Frontier Papers Refreshing Existing Ciphers
+  # =========================================================================
+  - slug: li2024sha2-eurocrypt
+    title: "New Records in Collision Attacks on SHA-2"
+    authors: "Yingxin Li, Fukang Liu, Gaoli Wang"
+    year: 2024
+    venue: "EUROCRYPT 2024 (LNCS 14651, pp. 308-337)"
+    url: "https://eprint.iacr.org/2024/349"
+    category: "2.3"
+    subcategory: "hash-collision"
+    tags: [sha256, sha512, sha-2, collision, sfs-collision, sat, smt]
+    abstract: "Uses SAT/SMT-guided sparse signed differential characteristic search to achieve the first practical 39-step semi-free-start collision on SHA-256, practical 28-step collision on SHA-512, and theoretical 31-step collision on SHA-512 (time 2^115.6)."
+
+  - slug: tang2010aria-mitm
+    title: "A Meet-in-the-Middle Attack on ARIA"
+    authors: "Xuehai Tang, Bing Sun, Ruilin Li, Chao Li"
+    year: 2010
+    venue: "IACR Cryptology ePrint Archive 2010/168"
+    url: "https://eprint.iacr.org/2010/168"
+    category: "1.1"
+    subcategory: "E"
+    tags: [aria, meet-in-the-middle, single-key, block-cipher]
+    abstract: "Constructs 3- and 4-round ARIA distinguishing properties and mounts single-key meet-in-the-middle attacks on 6-round ARIA-128, 7-round ARIA-192 (D=2^120, T=2^185.3), and 8-round ARIA-256 (D=2^56, T=2^251.6)."
+
+  - slug: hao2014blake2-boomerang
+    title: "The Boomerang Attacks on BLAKE and BLAKE2"
+    authors: "Yonglin Hao"
+    year: 2014
+    venue: "IACR Cryptology ePrint Archive 2014/1012"
+    url: "https://eprint.iacr.org/2014/1012"
+    category: "1.1"
+    subcategory: "C"
+    tags: [blake2b, blake2s, boomerang, arx, hash-distinguisher]
+    abstract: "Constructs improved boomerang distinguishers on the compression functions of BLAKE and BLAKE2, reaching 7.5/10 rounds of BLAKE2s (complexity 2^184) and 8.5/12 rounds of BLAKE2b (complexity 2^474)."
+
+  - slug: espitau2015blake-mitm
+    title: "Higher-Order Differential Meet-in-the-Middle Preimage Attacks on SHA-1 and BLAKE"
+    authors: "Thomas Espitau, Pierre-Alain Fouque, Pierre Karpman"
+    year: 2015
+    venue: "CRYPTO 2015 (LNCS 9215, pp. 683-701)"
+    url: "https://eprint.iacr.org/2015/515"
+    category: "1.1"
+    subcategory: "J"
+    tags: [blake2b, blake2s, sha1, preimage, meet-in-the-middle, higher-order-differential]
+    abstract: "Combines higher-order differentials with meet-in-the-middle preimage search to attack 2.75-round BLAKE/BLAKE2 full preimage and up to 7.5-round pseudo-preimage."
+
+  - slug: li2016aes256-10r-mitm
+    title: "Meet-in-the-Middle Attacks on 10-Round AES-256"
+    authors: "Rongjia Li, Chenhui Jin"
+    year: 2016
+    venue: "Designs, Codes and Cryptography 80(3), pp. 459-471 (2016)"
+    url: "https://doi.org/10.1007/s10623-015-0113-3"
+    category: "1.1"
+    subcategory: "E"
+    tags: [aes, aes-256, meet-in-the-middle, single-key]
+    abstract: "Extends single-key Demirci-Selçuk meet-in-the-middle cryptanalysis to 10 out of 14 rounds of AES-256 with data 2^111, time 2^253, and memory 2^211.2."
+
+  - slug: cui2016lblock-24r
+    title: "Integral Cryptanalysis of Reduced-Round LBlock"
+    authors: "Ting Cui, Chenhui Jin, Keting Jia"
+    year: 2016
+    venue: "Science China Information Sciences 59(3), 2016"
+    url: "https://doi.org/10.1007/s11432-015-5312-z"
+    category: "1.1"
+    subcategory: "D"
+    tags: [lblock, integral, key-bridging, single-key, lightweight]
+    abstract: "Combines a 17-round integral distinguisher with subkey bridging relations to achieve a 24/32-round single-key recovery attack on LBlock."
+
+  - slug: cho2010present-linear
+    title: "Linear Cryptanalysis of Reduced-Round PRESENT"
+    authors: "Joo Yeon Cho"
+    year: 2010
+    venue: "CT-RSA 2010 (LNCS 5985, pp. 302-317)"
+    url: "https://doi.org/10.1007/978-3-642-11925-5_21"
+    category: "1.1"
+    subcategory: "B"
+    tags: [present, linear-hull, multidimensional-linear, single-key]
+    abstract: "Exploits linear hull clustering of single-bit linear trails in PRESENT to mount a 26/31-round single-key multidimensional linear attack on PRESENT-80 (the non-biclique single-key benchmark)."
+
+  - slug: lu2009xtea-36r
+    title: "Related-Key Rectangle Attack on 36 Rounds of the XTEA Block Cipher"
+    authors: "Jiqiang Lu"
+    year: 2009
+    venue: "FSE 2009 / International Journal of Information Security 8(1), pp. 1-11"
+    url: "https://doi.org/10.1007/s10207-008-0059-9"
+    category: "1.1"
+    subcategory: "C"
+    tags: [xtea, tea, related-key, rectangle, arx]
+    abstract: "Mounts a related-key rectangle key-recovery attack on 36 out of 64 rounds of XTEA using 2^63.83 chosen plaintexts and 2^104.33 time, establishing the primary RK benchmark for XTEA."
+
+  - slug: lin2017midori64-mitm
+    title: "Meet-in-the-Middle Attacks on Reduced-Round Midori64"
+    authors: "Li Lin, Wenling Wu"
+    year: 2017
+    venue: "IACR ToSC 2017(1), pp. 215-239"
+    url: "https://doi.org/10.13154/tosc.v2017.i1.215-239"
+    category: "1.1"
+    subcategory: "E"
+    tags: [midori, meet-in-the-middle, single-key, full-key-space]
+    abstract: "Establishes 12/16-round single-key (full key-space, non-weak-key) meet-in-the-middle attacks on Midori64, complementing full-round weak-key invariant attacks."
+
+  - slug: khovratovich2010skein-rotational
+    title: "Rotational Rebound Attacks on Reduced Skein"
+    authors: "Dmitry Khovratovich, Ivica Nikolić, Christian Rechberger"
+    year: 2010
+    venue: "ASIACRYPT 2010 (LNCS 6477, pp. 1-19)"
+    url: "https://eprint.iacr.org/2010/396"
+    category: "1.1"
+    subcategory: "J"
+    tags: [skein, threefish, rotational-cryptanalysis, rebound, arx]
+    abstract: "Introduces rotational rebound cryptanalysis for ARX hashes, producing known-key distinguishers on 53/72 rounds of Threefish-256 and 57/72 rounds of Threefish-512 (Skein-512 compression core)."
+
+  - slug: kircanski2012sm3-boomerang
+    title: "Boomerang and Slide-Rotational Analysis of the SM3 Hash Function"
+    authors: "Aleksandar Kircanski, Yanzhao Shen, Gaoli Wang, Amr M. Youssef"
+    year: 2012
+    venue: "SAC 2012 (LNCS 7707, pp. 304-320)"
+    url: "https://doi.org/10.1007/978-3-642-35999-6_20"
+    category: "1.1"
+    subcategory: "J"
+    tags: [sm3, boomerang, hash-distinguisher, slide-rotational]
+    abstract: "Presents 32-to-35-step boomerang distinguishers on the SM3 compression function (later refined up to 36/64 steps), establishing SM3's compression distinguisher frontier alongside 30–32-step preimage attacks."
+
+  - slug: biryukov2022cham-dl
+    title: "Differential-Linear Cryptanalysis of CHAM"
+    authors: "Alex Biryukov, Baptiste Lambin, Aleksei Udovenko"
+    year: 2022
+    venue: "SAC 2022 / IACR Cryptology ePrint Archive 2022"
+    url: "https://eprint.iacr.org/2022/1394"
+    category: "2.1"
+    subcategory: "differential-linear"
+    tags: [cham, arx, differential-linear, single-key, key-recovery]
+    abstract: "Applies automated differential-linear and partitioning cryptanalysis to the revised CHAM family (CHAM-64/128, CHAM-128/128, CHAM-128/256), achieving single-key attacks up to 46–58 rounds."
+
+  - slug: hadipour2022clefia-id
+    title: "Throwing Boomerangs into Feistel Structures: Application to CLEFIA, WARP, LBlock, LBlock-s and TWINE"
+    authors: "Hosein Hadipour, Marcel Nageler, Maria Eichlseder"
+    year: 2022
+    venue: "IACR ToSC 2022(3), pp. 271-302"
+    url: "https://doi.org/10.46586/tosc.v2022.i3.271-302"
+    category: "2.1"
+    subcategory: "boomerang-feistel"
+    tags: [clefia, warp, lblock, twine, boomerang, feistel, cp]
+    abstract: "Develops CP/MILP-based Feistel boomerang connectivity modeling (FBCT), yielding improved single-key rectangle and boomerang attacks on CLEFIA (12–13r), WARP (26/41r SK), LBlock (23–24r), and TWINE (23–24r SK)."
+
+  - slug: chang2024sparkle-distinguisher
+    title: "New Distinguishing Attacks on Round-Reduced Sparkle384 and Sparkle512 Permutations"
+    authors: "Donghoon Chang, Mohona Ghosh, Kishan Chand Gupta, Arpan Jati"
+    year: 2024
+    venue: "IACR / Symmetric Cryptanalysis 2024"
+    url: "https://eprint.iacr.org/2024/580"
+    category: "2.3"
+    subcategory: "permutation-distinguisher"
+    tags: [sparkle, esch256, esch384, schwaemm, distinguisher, arx]
+    abstract: "Constructs improved structural and zero-sum/differential-linear distinguishers on round-reduced Sparkle384 and Sparkle512 permutations up to 6–7 steps (out of 11/12 big steps)."
+
+  - slug: ferguson1999twofish-cryptanalysis
+    title: "Improved Cryptanalysis of Twofish"
+    authors: "Niels Ferguson, Bruce Schneier, John Kelsey, Doug Whiting, David Wagner"
+    year: 1999
+    venue: "Twofish Technical Report #5 (1999) / Lucks FSE 2000"
+    url: "https://www.schneier.com/academic/paperfiles/paper-twofish-tr5.pdf"
+    category: "1.1"
+    subcategory: "A"
+    tags: [twofish, impossible-differential, truncated-differential, feistel]
+    abstract: "Evaluates Twofish against impossible differential and truncated differential attacks, establishing the single-key 8/16-round impossible differential / truncated differential frontier (with 6-round distinguisher)."
+
+  - slug: yanami2002seed-differential
+    title: "Differential Cryptanalysis of a Reduced-Round SEED"
+    authors: "Hitoshi Yanami, Takeshi Shimoyama"
+    year: 2002
+    venue: "SAC 2002 (LNCS 2595, pp. 186-198)"
+    url: "https://doi.org/10.1007/3-540-36492-7_14"
+    category: "1.1"
+    subcategory: "A"
+    tags: [seed, differential, feistel, single-key]
+    abstract: "Constructs a 7-round differential characteristic for the Korean standard 16-round block cipher SEED and mounts an 8/16-round single-key differential attack (later extended to 9–10r impossible differential)."

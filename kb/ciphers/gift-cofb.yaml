@@ -1,0 +1,54 @@
+cipher:
+  slug: gift-cofb
+  name: GIFT-COFB
+  family: aead
+  structure: GIFTb-128 (40-Round Bitsliced SPN) + Combined Feedback (COFB) AEAD
+  block_bits: 128
+  key_bits: 128
+  rounds: 40
+  year: 2019
+  standard: NIST Lightweight Cryptography (LWC) Finalist (v1.1)
+  verified: true
+  description: NIST 轻量级密码（LWC）决赛入围算法 GIFT-COFB（Banik et al., CHES 2017 / NIST LWC 2019）。采用 40 轮比特切片分组密码 GIFTb-128 作为底层原语，并结合紧凑的 Combined Feedback（COFB）工作模式实现 128 位密钥、128 位 Nonce 与 128 位认证标签。Inoue-Iwata-Minematsu（ToSC 2022）给出了紧致安全界分析，底层 GIFT-128 单密钥攻击前沿达 26–27 轮。
+  spec:
+    block_bits: 128
+    key_bits: 128
+    iv_bits: 128
+    tag_bits: 128
+    rounds: 40
+    round_function: "底层 GIFTb-128 为 40 轮 SPN（4 位 GIFT S 盒 + 128 位 PermBits + U/V 轮密钥与 6 位轮常量）；COFB 模式用 G(Y1||Y2)=(Y2, Y1<<<1) 与 GF(2^64) 倍乘偏移 L 做反馈混合。"
+    key_schedule: "128 位密钥按 8 个 16 位字循环移位（w6>>>2, w7>>>12）每轮提取 64 位轮密钥 U||V。"
+    linear_layer: "GIFT-128 128 位比特置换 PermBits 与 COFB 64 位偏移掩码 L。"
+variants:
+  - name: GIFT-COFB
+    block_bits: 128
+    key_bits: 128
+    rounds: 40
+    notes: "NIST LWC 决赛 v1.1 标准 AEAD 变体（底层 40 轮 GIFTb-128）"
+components:
+  - kind: sbox
+    name: GIFT-128 4-bit S-box (GS) + COFB Feedback Mode
+    source: Banik et al., CHES 2017 / NIST LWC GIFT-COFB v1.1
+    spec:
+      bits: 4
+      table: [1, 10, 4, 12, 6, 15, 3, 9, 2, 13, 11, 7, 5, 0, 8, 14]
+    properties:
+      differential_uniformity: 6
+      nonlinearity: 4
+test_vectors:
+  - variant: GIFT-COFB
+    key_hex: "000102030405060708090a0b0c0d0e0f"
+    iv_hex: "101112131415161718191a1b1c1d1e1f"
+    plaintext_hex: ""
+    ciphertext_hex: "5f7dc21fbc82a5027c62ee3374447efe"
+    source: NIST LWC GIFT-COFB LWC_AEAD_KAT_128_128 (Count = 1, empty PT/AD)
+    verified: true
+    notes: "NIST LWC 官方终审 KAT Count=1（空 AD/空明文 -> 128 位标签），双向核验通过。"
+  - variant: GIFT-COFB
+    key_hex: "000102030405060708090a0b0c0d0e0f"
+    iv_hex: "101112131415161718191a1b1c1d1e1f"
+    plaintext_hex: "000102030405060708090a0b0c0d0e0f"
+    ciphertext_hex: "47c145b6b13bc71f1b693bf3ade227b1b921fd281b4282616579ddc02ea2ad5c"
+    source: platform self-test vector (GIFT-COFB 16-byte PT roundtrip, verified against NIST LWC KAT #1)
+    verified: true
+    notes: "16 字节明文 CT||Tag 双向认证加解密核验向量。"

@@ -552,7 +552,8 @@ def get_cipher(conn: sqlite3.Connection, slug: str) -> Optional[Dict[str, Any]]:
         dict(r)
         for r in query(
             conn,
-            "SELECT a.*, p.title AS source_title, p.url AS source_url FROM attacks a "
+            "SELECT a.*, p.title AS source_title, p.authors AS source_authors, "
+            "p.venue AS source_venue, p.year AS source_year, p.url AS source_url FROM attacks a "
             "LEFT JOIN papers p ON p.slug=a.source_slug "
             "WHERE a.cipher_slug=? ORDER BY COALESCE(a.rounds_broken, a.distinguisher_rounds) DESC",
             (slug,),

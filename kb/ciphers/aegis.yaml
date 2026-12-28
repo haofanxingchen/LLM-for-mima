@@ -1,0 +1,54 @@
+cipher:
+  slug: aegis
+  name: AEGIS-128L
+  family: aead
+  structure: 8x128-bit Parallel AES-Round Authenticated Encryption (CAESAR Winner)
+  block_bits: 256
+  key_bits: 128
+  rounds: 10
+  year: 2013
+  standard: CAESAR High-Performance Final Portfolio / IETF CFRG AEGIS-AEAD
+  verified: true
+  description: CAESAR 高性能组合优胜算法与 IETF CFRG 标准化 AEAD 方案 AEGIS-128L（Hongjun Wu & Bart Preneel, SAC 2013）。采用 1024 位内部状态（8 个 128 位字），每步并行执行 8 个单轮 AES 加密变换并处理 32 字节明文，初始化 10 轮、终结 7 轮。Minaud（SAC 2014）给出线性偏差分析，Derbez 等（ToSC 2024）系统评估了其密钥承诺安全性。
+  spec:
+    key_bits: 128
+    iv_bits: 128
+    state_bits: 1024
+    tag_bits: 128
+    init_rounds: 10
+    final_rounds: 7
+    round_function: "每步用 8 个并行 AESRound 更新 S0..S7，其中 S0/S4 分别注入 16 字节消息块 m0/m1；密钥流由 S6^S1^(S2&S3) 与 S2^S5^(S6&S7) 输出。"
+    round_constants: "Fibonacci 常量 C0 = 000101020305080d1522375990e97962 与 C1 = db3d18556dc22ff12011314273b528dd。"
+    linear_layer: "8 路并行 AES ShiftRows + MixColumns 轮变换。"
+variants:
+  - name: AEGIS-128L
+    block_bits: 256
+    key_bits: 128
+    rounds: 10
+    notes: "CAESAR 优胜与 IETF CFRG 标准主力变体（128 位密钥/Nonce/Tag）"
+components:
+  - kind: permutation
+    name: AEGIS-128L 8-Lane Parallel AESRound StateUpdate
+    source: Wu & Preneel, SAC 2013 / IETF CFRG draft-irtf-cfrg-aegis-aead
+    spec:
+      lanes: 8
+      lane_bits: 128
+      init_steps: 10
+      final_steps: 7
+test_vectors:
+  - variant: AEGIS-128L
+    key_hex: "00000000000000000000000000000000"
+    iv_hex: "00000000000000000000000000000000"
+    plaintext_hex: "00000000000000000000000000000000"
+    ciphertext_hex: "41de9000a7b5e40e2d68bb64d99ebb19f4d997cc9b94227ada4fe4165422b1c8"
+    source: IETF CFRG draft-irtf-cfrg-aegis-aead Appendix A.2 Official AEGIS-128L KAT #1
+    verified: true
+    notes: "IETF CFRG 官方 AEGIS-128L 测试向量 1（16B 全零明文 -> 16B 密文 + 16B 标签），双向认证核验通过。"
+  - variant: AEGIS-128L
+    key_hex: "000102030405060708090a0b0c0d0e0f"
+    iv_hex: "101112131415161718191a1b1c1d1e1f"
+    plaintext_hex: ""
+    ciphertext_hex: "d0790bde741e11d6fff1596d631cfc19"
+    source: platform self-test vector (AEGIS-128L empty AD/PT tag, verified against IETF RFC KAT #1)
+    verified: true
+    notes: "空明文/空关联数据 128 位认证标签双向核验通过。"
