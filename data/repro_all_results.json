@@ -11558,5 +11558,645 @@
     },
     "verified": true,
     "elapsed_seconds": 0.035
+  },
+  "rogaway2004xex": {
+    "paper_slug": "rogaway2004xex",
+    "skill_name": "paper-rogaway2004xex",
+    "category": "1.3-K",
+    "ciphers": [
+      "aes-xts",
+      "aes-ocb2"
+    ],
+    "scope_boundary": "Verifies IEEE 1619 XTS-AES Test Vector 1 and GF(2^128) tweak avalanche independence.",
+    "metrics": {
+      "ieee1619_vec1_ok": true,
+      "roundtrip_ok": true,
+      "tweak_avalanche_bits": 133,
+      "verified": true
+    },
+    "verified": true,
+    "elapsed_seconds": 0.007
+  },
+  "rogaway2004ocb2-narrow": {
+    "paper_slug": "rogaway2004ocb2-narrow",
+    "skill_name": "paper-rogaway2004ocb2-narrow",
+    "category": "1.3-K",
+    "ciphers": [
+      "aes-xts",
+      "aes-kw"
+    ],
+    "scope_boundary": "Demonstrates XTS-AES 16-byte narrow-block malleability (unauthenticated storage mode) and 23-byte CTS roundtrip.",
+    "metrics": {
+      "block0_randomized": true,
+      "block1_untouched_malleability": true,
+      "cts_23b_roundtrip": true,
+      "verified": true
+    },
+    "verified": true,
+    "elapsed_seconds": 0.0
+  },
+  "schaad2002rfc3394-kw": {
+    "paper_slug": "schaad2002rfc3394-kw",
+    "skill_name": "paper-schaad2002rfc3394-kw",
+    "category": "1.3-K",
+    "ciphers": [
+      "aes-kw"
+    ],
+    "scope_boundary": "Verifies RFC 3394 Section 4.1 AES Key Wrap official KAT and strict AIV integrity tamper rejection.",
+    "metrics": {
+      "rfc3394_41_ok": true,
+      "unwrap_ok": true,
+      "tamper_rejected": true,
+      "verified": true
+    },
+    "verified": true,
+    "elapsed_seconds": 0.0
+  },
+  "krawczyk2010hkdf": {
+    "paper_slug": "krawczyk2010hkdf",
+    "skill_name": "paper-krawczyk2010hkdf",
+    "category": "1.3-K",
+    "ciphers": [
+      "hkdf-sha256",
+      "hmac-sha256"
+    ],
+    "scope_boundary": "Verifies RFC 5869 Appendix A.1 and A.3 HKDF-SHA-256 test vectors and info-context domain separation.",
+    "metrics": {
+      "rfc5869_a1_ok": true,
+      "rfc5869_a3_ok": true,
+      "context_isolated": true,
+      "verified": true
+    },
+    "verified": true,
+    "elapsed_seconds": 0.0
+  },
+  "kelsey2016sp800-185": {
+    "paper_slug": "kelsey2016sp800-185",
+    "skill_name": "paper-kelsey2016sp800-185",
+    "category": "1.3-K",
+    "ciphers": [
+      "cshake",
+      "kmac",
+      "sha3"
+    ],
+    "scope_boundary": "Verifies NIST SP 800-185 cSHAKE128 and KMAC128 official samples and bytepad domain separation.",
+    "metrics": {
+      "cshake128_ok": true,
+      "kmac128_ok": true,
+      "domain_separated": true,
+      "verified": true
+    },
+    "verified": true,
+    "elapsed_seconds": 0.005
+  },
+  "poettering2019ocb2-plaintext": {
+    "paper_slug": "poettering2019ocb2-plaintext",
+    "skill_name": "paper-poettering2019ocb2-plaintext",
+    "category": "1.3-K",
+    "ciphers": [
+      "aes-ocb2",
+      "hmac-sha512"
+    ],
+    "scope_boundary": "Executes live 1-query CRYPTO 2019 universal forgery against ISO 19772 OCB2 and verifies RFC 4231 HMAC-SHA-512.",
+    "metrics": {
+      "ocb2_1query_forgery": true,
+      "forged_tag": "ded2d7461760676785bb4400ac5f0438",
+      "hmac_sha512_ok": true,
+      "verified": true
+    },
+    "verified": true,
+    "elapsed_seconds": 0.0
+  },
+  "barreto2000anubis": {
+    "paper_slug": "barreto2000anubis",
+    "skill_name": "paper-barreto2000anubis",
+    "category": "1.1-K",
+    "ciphers": [
+      "anubis"
+    ],
+    "scope_boundary": "Verifies Anubis 8-bit involutive P/Q S-box, 4x4 involutive Hadamard MDS (BN=5), and 4-round CP-SAT Wide-Trail bound=25.",
+    "metrics": {
+      "sbox_involutive": true,
+      "sbox_du": 8,
+      "sbox_nl": 96,
+      "theta_is_mds": true,
+      "theta_is_involutive": true,
+      "four_round_min_active": 25,
+      "verified": true
+    },
+    "verified": true,
+    "elapsed_seconds": 0.101
+  },
+  "biryukov2003anubis-attack": {
+    "paper_slug": "biryukov2003anubis-attack",
+    "skill_name": "paper-biryukov2003anubis-attack",
+    "category": "1.1-A",
+    "ciphers": [
+      "anubis"
+    ],
+    "scope_boundary": "Verifies 3-round Anubis-128 256-plaintext Square/Lambda-set integral distinguisher achieving 128/128 balanced output bits.",
+    "metrics": {
+      "rounds_distinguished": 3,
+      "balanced_bits": 128,
+      "all_128_balanced": true,
+      "verified": true
+    },
+    "verified": true,
+    "elapsed_seconds": 0.066
+  },
+  "massey1994safer": {
+    "paper_slug": "massey1994safer",
+    "skill_name": "paper-massey1994safer",
+    "category": "1.1-K",
+    "ciphers": [
+      "safer"
+    ],
+    "scope_boundary": "Verifies Massey FSE 1993 official SAFER K-64 test vector (c8f29cdd87783ed9) and exact EXP/LOG bijectivity.",
+    "metrics": {
+      "massey_kat_ok": true,
+      "exp_log_bijective": true,
+      "roundtrip_ok": true,
+      "verified": true
+    },
+    "verified": true,
+    "elapsed_seconds": 0.0
+  },
+  "knudsen1995safer-attack": {
+    "paper_slug": "knudsen1995safer-attack",
+    "skill_name": "paper-knudsen1995safer-attack",
+    "category": "1.1-A",
+    "ciphers": [
+      "safer"
+    ],
+    "scope_boundary": "Audits SAFER EXP S-box XOR DU=128 and verifies the exact half-period complement identity EXP[x]+EXP[x^128]=257.",
+    "metrics": {
+      "safer_exp_xor_du": 128,
+      "safer_exp_nl": 82,
+      "half_period_complement_pairs": 254,
+      "verified": true
+    },
+    "verified": true,
+    "elapsed_seconds": 0.059
+  },
+  "albrecht2014pride": {
+    "paper_slug": "albrecht2014pride",
+    "skill_name": "paper-albrecht2014pride",
+    "category": "1.1-K",
+    "ciphers": [
+      "pride"
+    ],
+    "scope_boundary": "Verifies PRIDE-64 involutive 4-bit S-box and 2-round unified SPN CP-SAT optimal differential trail (-5.0).",
+    "metrics": {
+      "sbox_involutive": true,
+      "pride_2r_status": "optimal",
+      "pride_2r_prob_log2": -5.0,
+      "verified": true
+    },
+    "verified": true,
+    "elapsed_seconds": 0.866
+  },
+  "zhao2015pride-diff": {
+    "paper_slug": "zhao2015pride-diff",
+    "skill_name": "paper-zhao2015pride-diff",
+    "category": "1.1-A",
+    "ciphers": [
+      "pride"
+    ],
+    "scope_boundary": "Computes 3-round PRIDE-64 CP-SAT differential hull lower bound across decomposed L0..L3 linear layers.",
+    "metrics": {
+      "rounds": 3,
+      "best_log2": -8.0,
+      "hull_lb_log2": -7.607683,
+      "trail_count": 5,
+      "verified": true
+    },
+    "verified": true,
+    "elapsed_seconds": 3.159
+  },
+  "ekdahl2002snow2": {
+    "paper_slug": "ekdahl2002snow2",
+    "skill_name": "paper-ekdahl2002snow2",
+    "category": "1.2-K",
+    "ciphers": [
+      "snow-2"
+    ],
+    "scope_boundary": "Verifies ISO/IEC 18033-4 SNOW 2.0 32-clock initialization and 1-bit IV avalanche across 256-bit keystream.",
+    "metrics": {
+      "words_generated": 8,
+      "iv_1bit_avalanche_256b": 126,
+      "verified": true
+    },
+    "verified": true,
+    "elapsed_seconds": 0.001
+  },
+  "nyberg2006snow2-linear": {
+    "paper_slug": "nyberg2006snow2-linear",
+    "skill_name": "paper-nyberg2006snow2-linear",
+    "category": "1.2-B",
+    "ciphers": [
+      "snow-2"
+    ],
+    "scope_boundary": "Audits SNOW 2.0 FSM AES S-box exact LAT linearity (NL=112, L=32) underlying the 2^-174 linear masking distinguisher.",
+    "metrics": {
+      "fsm_sbox_nl": 112,
+      "fsm_sbox_linearity": 32,
+      "theoretical_snow2_distinguisher_log2": 174.0,
+      "verified": true
+    },
+    "verified": true,
+    "elapsed_seconds": 0.061
+  },
+  "hell2007grainv1": {
+    "paper_slug": "hell2007grainv1",
+    "skill_name": "paper-hell2007grainv1",
+    "category": "1.2-K",
+    "ciphers": [
+      "grain-v1"
+    ],
+    "scope_boundary": "Verifies both official eSTREAM Grain v1 80-bit key / 64-bit IV test vectors bit-for-bit.",
+    "metrics": {
+      "estream_vec1_ok": true,
+      "estream_vec2_ok": true,
+      "verified": true
+    },
+    "verified": true,
+    "elapsed_seconds": 0.002
+  },
+  "de-canniere2008grainv1-attack": {
+    "paper_slug": "de-canniere2008grainv1-attack",
+    "skill_name": "paper-de-canniere2008grainv1-attack",
+    "category": "1.2-D",
+    "ciphers": [
+      "grain-v1"
+    ],
+    "scope_boundary": "Computes exact GF(2) Boolean Algebraic Immunity and balancedness (weight=16/32) of Grain v1's 5-variable filter h(x).",
+    "metrics": {
+      "filter_vars": 5,
+      "balanced_weight": 16,
+      "algebraic_immunity": 2,
+      "verified": true
+    },
+    "verified": true,
+    "elapsed_seconds": 0.0
+  },
+  "bellizia2020spook": {
+    "paper_slug": "bellizia2020spook",
+    "skill_name": "paper-bellizia2020spook",
+    "category": "1.3-K",
+    "ciphers": [
+      "spook"
+    ],
+    "scope_boundary": "Verifies Spook/Clyde-128 4-AND bitsliced S-box invariants and exact 64-bit L-box invertibility across 32 random pairs.",
+    "metrics": {
+      "sbox_du": 4,
+      "sbox_nl": 4.0,
+      "lbox_32pair_invertible": true,
+      "verified": true
+    },
+    "verified": true,
+    "elapsed_seconds": 0.002
+  },
+  "dobraunig2020spook-attack": {
+    "paper_slug": "dobraunig2020spook-attack",
+    "skill_name": "paper-dobraunig2020spook-attack",
+    "category": "1.1-A",
+    "ciphers": [
+      "spook"
+    ],
+    "scope_boundary": "Measures Clyde-128 1-bit plaintext avalanche progression across 1, 2, 4, and full 6 steps (12 rounds).",
+    "metrics": {
+      "avalanche_by_steps": {
+        "steps_1": 47,
+        "steps_2": 64,
+        "steps_4": 58,
+        "steps_6": 64
+      },
+      "full_6step_saturated": true,
+      "verified": true
+    },
+    "verified": true,
+    "elapsed_seconds": 0.001
+  },
+  "leander2021speedy": {
+    "paper_slug": "leander2021speedy",
+    "skill_name": "paper-leander2021speedy",
+    "category": "1.1-K",
+    "ciphers": [
+      "speedy"
+    ],
+    "scope_boundary": "Verifies SPEEDY-6-192 6-bit S-box bijectivity, weight-7 GF(2) MixColumns exact inverse, and 192-bit roundtrip.",
+    "metrics": {
+      "sbox6_bijective": true,
+      "mc_weight": 7,
+      "mc_inv_weight": 19,
+      "roundtrip_ok": true,
+      "verified": true
+    },
+    "verified": true,
+    "elapsed_seconds": 0.002
+  },
+  "boura2023speedy-attack": {
+    "paper_slug": "boura2023speedy-attack",
+    "skill_name": "paper-boura2023speedy-attack",
+    "category": "1.1-A",
+    "ciphers": [
+      "speedy"
+    ],
+    "scope_boundary": "Measures SPEEDY-6-192 192-bit avalanche saturation across 1, 2, 3, and 6 rounds.",
+    "metrics": {
+      "avalanche_192b_by_rounds": {
+        "rounds_1": 2,
+        "rounds_2": 40,
+        "rounds_3": 96,
+        "rounds_6": 92
+      },
+      "full_6r_saturated": true,
+      "verified": true
+    },
+    "verified": true,
+    "elapsed_seconds": 0.002
+  },
+  "szepieniec2023tip5": {
+    "paper_slug": "szepieniec2023tip5",
+    "skill_name": "paper-szepieniec2023tip5",
+    "category": "1.3-F",
+    "ciphers": [
+      "tip5"
+    ],
+    "scope_boundary": "Verifies Tip5 8-bit lookup S-box ((x+1)^3-1 mod 257) exact bijectivity and 320-bit Goldilocks sponge avalanche.",
+    "metrics": {
+      "sbox8_bijective": true,
+      "sbox8_du": 256,
+      "sbox8_nl": 80,
+      "sbox8_deg": 7,
+      "digest_bytes": 40,
+      "avalanche_bits": 167,
+      "verified": true
+    },
+    "verified": true,
+    "elapsed_seconds": 0.055
+  },
+  "bariant2024tip5-algebraic": {
+    "paper_slug": "bariant2024tip5-algebraic",
+    "skill_name": "paper-bariant2024tip5-algebraic",
+    "category": "1.3-F",
+    "ciphers": [
+      "tip5",
+      "poseidon2"
+    ],
+    "scope_boundary": "Runs live F_10007 CICO Cantor-Zassenhaus root finding, Macaulay rank verification, and 7-primitive FreeLunch complexity matrix.",
+    "metrics": {
+      "macaulay_rank": "6/6",
+      "cico_roots": [
+        3244,
+        6684
+      ],
+      "ao_primitives_evaluated": 7,
+      "verified": true
+    },
+    "verified": true,
+    "elapsed_seconds": 0.011
+  },
+  "wang2005md4-collision": {
+    "paper_slug": "wang2005md4-collision",
+    "skill_name": "paper-wang2005md4-collision",
+    "category": "1.3-H",
+    "ciphers": [
+      "md4"
+    ],
+    "scope_boundary": "Live MD4 signed-bit NAF modular differential and 100% single-/multi-step Round-2 message modification preserving steps 1..15.",
+    "metrics": {
+      "cipher": "md4",
+      "method": "modular-differential-and-multistep-modification",
+      "samples": 128,
+      "wang_md4_naf_differences": {
+        "m[1]": {
+          "mod32_hex": "0x80000000",
+          "signed_naf": [
+            [
+              31,
+              1
+            ]
+          ]
+        },
+        "m[2]": {
+          "mod32_hex": "0x70000000",
+          "signed_naf": [
+            [
+              28,
+              -1
+            ],
+            [
+              31,
+              1
+            ]
+          ]
+        },
+        "m[12]": {
+          "mod32_hex": "0xffff0000",
+          "signed_naf": [
+            [
+              16,
+              -1
+            ]
+          ]
+        }
+      },
+      "random_r1_16cond_pass": 0,
+      "random_r1_plus_r2_pass": 0,
+      "single_step_r1_16cond_pass": "128/128",
+      "multi_step_r2_step16_pass": "128/128",
+      "multi_step_r1_steps1_to_15_preserved": "128/128",
+      "md4_kat_verified": true,
+      "verified": true,
+      "scope_boundary": "Demonstrates exact Wang-style signed-bit modular differences, 100% single-step Round-1 modification, and 100% multi-step Round-2 (step 16) compensation preserving steps 1..15.",
+      "elapsed_seconds": 0.017
+    },
+    "verified": true,
+    "elapsed_seconds": 0.017
+  },
+  "biham2005neutral-bits": {
+    "paper_slug": "biham2005neutral-bits",
+    "skill_name": "paper-biham2005neutral-bits",
+    "category": "1.3-H",
+    "ciphers": [
+      "sha1",
+      "sha256"
+    ],
+    "scope_boundary": "Live SHA-256 Biham-Chen neutral-bit detector identifying 192 strictly neutral bits after locking prefix steps 0..9.",
+    "metrics": {
+      "cipher": "sha256",
+      "method": "message-modification-and-neutral-bits",
+      "prefix_steps_locked": 10,
+      "trials_per_word": 64,
+      "strictly_neutral_message_words": [
+        10,
+        11,
+        12,
+        13,
+        14,
+        15
+      ],
+      "expected_neutral_words": [
+        10,
+        11,
+        12,
+        13,
+        14,
+        15
+      ],
+      "neutral_bits_available": 192,
+      "disturbing_words": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9
+      ],
+      "step0_target_a_exact_hit": true,
+      "verified": true,
+      "scope_boundary": "Exact SHA-256 neutral-bit identification for locked prefix steps 0..9 (192 free neutral bits in W[10..15]); full 64-step SHA-256 collision remains secure.",
+      "elapsed_seconds": 0.0708
+    },
+    "verified": true,
+    "elapsed_seconds": 0.071
+  },
+  "hoch2006breaking-ice": {
+    "paper_slug": "hoch2006breaking-ice",
+    "skill_name": "paper-hoch2006breaking-ice",
+    "category": "1.3-J",
+    "ciphers": [
+      "sha256",
+      "md5"
+    ],
+    "scope_boundary": "Live Kelsey-Schneier/Hoch-Shamir length-preserving expandable-message second-preimage attack on 16-bit truncated Merkle-Damgard SHA-256.",
+    "metrics": {
+      "method": "kelsey-schneier-expandable-second-preimage",
+      "state_bits": 16,
+      "expandable_k": 5,
+      "message_blocks": 41,
+      "link_position_j": 24,
+      "compression_calls_used": 4637,
+      "bruteforce_expected_calls": 65536,
+      "empirical_speedup_factor": 14.13,
+      "original_digest_hex": "578a",
+      "second_preimage_digest_hex": "578a",
+      "length_preserved": true,
+      "messages_distinct": true,
+      "full_hash_256bit_theoretical_time_log2": "k*2^128 + 2^(256-k) (for 2^k-block messages)",
+      "verified": true,
+      "scope_boundary": "Live concrete expandable-message second preimage on 16-bit truncated Merkle-Damgard SHA-256 (with length strengthening); proves generic MD structural weakness at scale.",
+      "elapsed_seconds": 0.0068
+    },
+    "verified": true,
+    "elapsed_seconds": 0.007
+  },
+  "blackburn2010diamond": {
+    "paper_slug": "blackburn2010diamond",
+    "skill_name": "paper-blackburn2010diamond",
+    "category": "1.3-J",
+    "ciphers": [
+      "sha256",
+      "md5"
+    ],
+    "scope_boundary": "Live 16-leaf Kelsey-Kohno diamond-tree construction and online Nostradamus prefix herding verified bit-for-bit.",
+    "metrics": {
+      "method": "kelsey-kohno-diamond-herding",
+      "state_bits": 16,
+      "diamond_height_k": 4,
+      "diamond_leaves": 16,
+      "diamond_collisions_built": 15,
+      "offline_compression_calls": 9518,
+      "online_herding_calls": 1501,
+      "online_speedup_vs_bruteforce": 43.66,
+      "hit_leaf_index": 12,
+      "committed_digest_hex": "5f0f",
+      "herded_digest_hex": "5f0f",
+      "verified": true,
+      "scope_boundary": "Live 16-leaf Nostradamus diamond herding on 16-bit truncated Merkle-Damgard SHA-256; proves pre-commitment forgery with O(2^(n-k)) online work.",
+      "elapsed_seconds": 0.0131
+    },
+    "verified": true,
+    "elapsed_seconds": 0.013
+  },
+  "courtois2003algebraic-stream": {
+    "paper_slug": "courtois2003algebraic-stream",
+    "skill_name": "paper-courtois2003algebraic-stream",
+    "category": "1.2-F",
+    "ciphers": [
+      "grain-v1",
+      "trivium"
+    ],
+    "scope_boundary": "Live GF(2) Boolean Algebraic Immunity annihilator solver and Courtois-Meier linearized 16-bit LFSR exact initial-state recovery.",
+    "metrics": {
+      "method": "courtois-meier-algebraic-stream-attack",
+      "lfsr_length": 16,
+      "filter_degree": 3,
+      "filter_ai_profile": {
+        "name": "degree3-balanced-filter",
+        "n_vars": 4,
+        "theoretical_max_ai": 2,
+        "algebraic_immunity": 1,
+        "annihilator_relation": "f*g=0",
+        "annihilator_terms": [
+          "x0"
+        ],
+        "verified": true,
+        "elapsed_seconds": 0.0001
+      },
+      "geffe_combiner_ai_profile": {
+        "name": "geffe-combiner-3var",
+        "n_vars": 3,
+        "theoretical_max_ai": 2,
+        "algebraic_immunity": 2,
+        "annihilator_relation": "f*g=0",
+        "annihilator_terms": [
+          "x0",
+          "x0*x1"
+        ],
+        "verified": true,
+        "elapsed_seconds": 0.0001
+      },
+      "linearized_variables": 136,
+      "equations_collected": 525,
+      "keystream_bits_used": 320,
+      "secret_state_hex": "0xed9c",
+      "recovered_state_hex": "0xed9c",
+      "verified": true,
+      "scope_boundary": "Live Courtois-Meier degree-<=2 annihilator linearization on 16-bit primitive LFSR with degree-3 filter; recovers 100% exact secret initial state in milliseconds.",
+      "elapsed_seconds": 0.0213
+    },
+    "verified": true,
+    "elapsed_seconds": 0.021
+  },
+  "meier1989fast-correlation": {
+    "paper_slug": "meier1989fast-correlation",
+    "skill_name": "paper-meier1989fast-correlation",
+    "category": "1.2-B",
+    "ciphers": [
+      "grain-v1",
+      "snow-2"
+    ],
+    "scope_boundary": "Live Meier-Staffelbach iterative LLR belief-propagation fast correlation recovery of a 15-bit trinomial LFSR under 15% crossover noise.",
+    "metrics": {
+      "method": "meier-staffelbach-fast-correlation",
+      "lfsr_bits": 15,
+      "polynomial": "x^15 + x + 1",
+      "noise_prob": 0.15,
+      "keystream_bits": 600,
+      "parity_checks_used": 2535,
+      "initial_bit_errors": 91,
+      "post_decoding_bit_errors": 0,
+      "recovered_exact": true,
+      "verified": true,
+      "elapsed_seconds": 0.0481
+    },
+    "verified": true,
+    "elapsed_seconds": 0.048
   }
 }

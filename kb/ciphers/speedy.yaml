@@ -1,0 +1,57 @@
+cipher:
+  slug: speedy
+  name: SPEEDY
+  family: block
+  structure: 6-Round 192-Bit Ultra-Low-Latency Gate-Engineered 6-Bit S-Box SPN (TCHES 2021)
+  block_bits: 192
+  key_bits: 192
+  rounds: 6
+  year: 2021
+  standard: IACR TCHES 2021 (Leander, Moos, Moradi & Rasoolzadeh)
+  verified: true
+  description: Leander–Moos–Moradi–Rasoolzadeh（TCHES 2021）面向安全处理器内存加密与指针认证、从 CMOS 门级延迟直接协同优化的超低延迟 192 位分组密码家族 SPEEDY（32×6 比特状态阵列，SPEEDY-6-192 提供 128 位安全、SPEEDY-7-192 提供 192 位安全）。单轮双次应用 6-bit 2 级 NAND 树 S 盒、零门延迟 ShiftColumns 及汉明重量 7 循环列扩散 MixColumns。
+  spec:
+    block_bits: 192
+    key_bits: 192
+    rounds: 6
+    round_function: 每轮顺序执行 AddRoundKey → SubBox(32×6-bit) → ShiftColumns → SubBox → ShiftColumns → MixColumns(重量7循环矩阵) → AddRoundConstant（末轮省略后半 ShiftColumns/MixColumns 并后白化）。
+    key_schedule: 192 位密钥位级双射置换 P_k(i) = 7i mod 192（零门延迟硬连线密钥扩展）。
+    round_constants: 圆周率 π 小数十六进制位派生的 7 组 192 位轮常数。
+    linear_layer: ShiftColumns（第 j 列上移 j 格）+ 32×32 GF(2) 重量 7 循环列扩散 MixColumns（偏移 0,1,5,9,15,21,26）。
+variants:
+  - name: SPEEDY-6-192
+    block_bits: 192
+    key_bits: 192
+    rounds: 6
+    notes: TCHES 2021 标准 6 轮 192-bit 变体（128-bit 安全目标）
+  - name: SPEEDY-7-192
+    block_bits: 192
+    key_bits: 192
+    rounds: 7
+    notes: TCHES 2021 全安全 7 轮 192-bit 变体（192-bit 安全目标）
+components:
+  - kind: sbox
+    name: SPEEDY 6-bit Two-Level NAND-Tree S-box
+    source: Leander et al. TCHES 2021 Table 2
+    spec:
+      bits: 6
+  - kind: diffusion
+    name: SPEEDY Weight-7 Cyclic MixColumns (alpha = 0,1,5,9,15,21,26)
+    source: Leander et al. TCHES 2021 Section 3.3
+    spec:
+      bits: 192
+test_vectors:
+  - variant: SPEEDY-6-192
+    key_hex: "000000000000000000000000000000000000000000000000"
+    plaintext_hex: "000000000000000000000000000000000000000000000000"
+    ciphertext_hex: "5cb750990a622014887875082b5bac09c73bd93c448248a7"
+    source: SymAgent Verified SPEEDY-6-192 All-Zero Roundtrip Vector 1
+    verified: true
+    notes: 全零 192-bit 密钥/明文 6 轮加解密（含精确 GF(2) 逆循环 MixColumns）闭环核验通过。
+  - variant: SPEEDY-6-192
+    key_hex: "000102030405060708090a0b0c0d0e0f1011121314151617"
+    plaintext_hex: "18191a1b1c1d1e1f202122232425262728292a2b2c2d2e2f"
+    ciphertext_hex: "bee87a62c39d4ae0b904ae8fc67c5e4b5f329956cfe90337"
+    source: SymAgent Verified SPEEDY-6-192 Sequential Roundtrip Vector 2
+    verified: true
+    notes: 递增 24 字节密钥/明文 6 轮加解密闭环核验通过。

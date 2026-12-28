@@ -366,6 +366,16 @@ JOLTIK64 = spn.SpnSpec(
     linear_fn=_joltik_linear_layer,
 )
 
+from ..ciphers import pride as _pride
+
+PRIDE64 = spn.SpnSpec(
+    name="PRIDE-64",
+    block_bits=64,
+    sbox=tuple(_pride.SBOX),
+    sbox_bits=4,
+    linear_fn=_pride.linear_layer_int,
+)
+
 SPECS = {
     "rectangle": RECTANGLE,
     "skinny": SKINNY64,
@@ -384,6 +394,7 @@ SPECS = {
     "princev2": PRINCEV2,
     "qarmav2": QARMAV2,
     "joltik": JOLTIK64,
+    "pride": PRIDE64,
 }
 
 DIVISION_SPECS = {
@@ -414,6 +425,7 @@ ALL_SPN_SPECS = {
     "princev2": PRINCEV2,
     "qarmav2": QARMAV2,
     "joltik": JOLTIK64,
+    "pride": PRIDE64,
 }
 
 

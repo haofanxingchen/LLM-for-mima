@@ -212,6 +212,22 @@ DIFFUSION_SPECS: Dict[str, Dict[str, Any]] = {
         "shift_rows": [0, 1, 2, 3],
         "expected_bn": 5,
     },
+    "anubis": {
+        "name": "Anubis Theta (4×4 GF(2^8) Hadamard Involutive MDS)",
+        "size": 4,
+        "bits": 8,
+        "poly": 0x11D,
+        "binary": False,
+        "involutive": True,
+        "matrix": [
+            [1, 2, 4, 6],
+            [2, 1, 6, 4],
+            [4, 6, 1, 2],
+            [6, 4, 2, 1],
+        ],
+        "shift_rows": [0, 1, 2, 3],
+        "expected_bn": 5,
+    },
     "midori": {
         "name": "MIDORI / MANTIS / CRAFT MixColumn (4×4 Binary Involutive)",
         "size": 4,

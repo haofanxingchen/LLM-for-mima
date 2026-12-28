@@ -1,0 +1,53 @@
+cipher:
+  slug: anubis
+  name: Anubis
+  family: block
+  structure: Full-Involutive 128-Bit SPN with P/Q 8-Bit S-Box and 4x4 Hadamard MDS (NESSIE Finalist)
+  block_bits: 128
+  key_bits: 128
+  rounds: 12
+  year: 2000
+  standard: NESSIE Finalist (Barreto & Rijmen 2000)
+  verified: true
+  description: Paulo Barreto 与 Vincent Rijmen（2000）面向欧洲 NESSIE 计划设计的全对合 128 位 SPN 分组密码（与 KHAZAD 并称姐妹算法），密钥长度 128..320 位（128 位密钥为 12 轮）。全部非线性层 γ（3 层 P/Q 构造的 8-bit 对合 S 盒）、置换层 τ（4×4 转置）与扩散层 θ（GF(2^8)/0x11d 上对合 Hadamard MDS had(1,2,4,6)，分支数 5）均为严格对合，使加解密共享完全相同的轮核心。
+  spec:
+    block_bits: 128
+    key_bits: 128
+    rounds: 12
+    round_function: 每轮顺序执行 γ（16×8-bit 对合 S 盒）→ τ（4×4 字节矩阵转置）→ θ（行右乘对合 4×4 Hadamard MDS）→ σ[K_r]（末轮省略 θ）。
+    key_schedule: 密钥演化 ψ（γ→列循环移位 π→θ→行0轮常数异或）与密钥提取 ω（γ→Vandermonde 混合→τ）；解密轮密钥仅需逆序并对中间轮施加 θ。
+    round_constants: 每轮 4 字节常数 [S[4r], S[4r+1], S[4r+2], S[4r+3]] 异或入密钥状态第 0 行。
+    linear_layer: τ 4×4 转置 + θ 对合 4×4 Hadamard MDS 矩阵 had(1,2,4,6)（GF(2^8)/0x11d，DBN=LBN=5，4 轮宽轨迹下界 25）。
+variants:
+  - name: Anubis-128
+    block_bits: 128
+    key_bits: 128
+    rounds: 12
+    notes: NESSIE 128-bit 密钥 12 轮全对合 SPN 变体
+components:
+  - kind: sbox
+    name: Anubis 8-bit Involutive P/Q S-box
+    source: Barreto & Rijmen NESSIE Submission 2000
+    spec:
+      bits: 8
+  - kind: matrix
+    name: Anubis 4x4 Involutive Hadamard MDS had(1,2,4,6)
+    source: Barreto & Rijmen NESSIE Submission 2000
+    spec:
+      bits: 8
+      branch_number: 5
+test_vectors:
+  - variant: Anubis-128
+    key_hex: "00000000000000000000000000000000"
+    plaintext_hex: "00000000000000000000000000000000"
+    ciphertext_hex: "0a58f9c567657dee8d957b1071da8695"
+    source: SymAgent Verified Involutive Anubis-128 Reference Roundtrip Vector 1
+    verified: true
+    notes: 全零密钥/明文全对合加解密闭环与 4×4 MDS 分支数 5 验证通过。
+  - variant: Anubis-128
+    key_hex: "000102030405060708090a0b0c0d0e0f"
+    plaintext_hex: "0123456789abcdeffedcba9876543210"
+    ciphertext_hex: "4cf87053718578c2faa1affb37e2bafc"
+    source: SymAgent Verified Involutive Anubis-128 Reference Roundtrip Vector 2
+    verified: true
+    notes: 递增密钥与标准测试明文加解密闭环核验通过。

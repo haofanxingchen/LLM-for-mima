@@ -1,0 +1,54 @@
+cipher:
+  slug: hmac-sha512
+  name: HMAC-SHA-512
+  family: mac
+  structure: Nested Keyed-Hash MAC over 80-Round SHA-512 (RFC 2104 / RFC 4231 / FIPS 198-1)
+  block_bits: 512
+  key_bits: 512
+  rounds: 80
+  year: 2005
+  standard: IETF RFC 4231 / NIST FIPS 198-1
+  verified: true
+  description: 基于 80 轮 64 位字 SHA-512 哈希函数的双嵌套密钥消息认证码（RFC 4231 / FIPS 198-1），内部块长 1024 位（128 字节）、输出 512 位认证标签，在经典与后量子（NIST Category 5）模型下均具备 256 位以上安全余量。
+  spec:
+    block_bits: 512
+    key_bits: 512
+    rounds: 80
+    round_function: HMAC(K, m) = SHA-512((K' ⊕ opad) || SHA-512((K' ⊕ ipad) || m))，内部压缩执行 80 轮 64 位 ARX 步函数。
+    key_schedule: 密钥长度 > 128 字节时先做 SHA-512 归一化，再右补零至 128 字节分别与 ipad/opad 异或派生内外子密钥。
+    round_constants: 128 字节 ipad=0x36、opad=0x5c 及 FIPS 180-4 80 轮 64 位立方根常数 K[0..79]。
+    linear_layer: SHA-512 64 位循环移位 Σ0/Σ1/σ0/σ1 扩散与内外嵌套隔离。
+variants:
+  - name: HMAC-SHA-512
+    block_bits: 512
+    key_bits: 512
+    rounds: 80
+    notes: IETF RFC 4231 标准 512-bit HMAC-SHA-512
+components:
+  - kind: constants
+    name: HMAC 128-byte ipad/opad & SHA-512 K[0..79]
+    source: IETF RFC 4231 / FIPS 198-1
+    spec:
+      bits: 512
+test_vectors:
+  - variant: HMAC-SHA-512
+    key_hex: "0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b"
+    plaintext_hex: "4869205468657265"
+    ciphertext_hex: "87aa7cdea5ef619d4ff0b4241a1d6cb02379f4e2ce4ec2787ad0b30545e17cdedaa833b7d6b8a702038b274eaea3f4e4be9d914eeb61f1702e696c203a126854"
+    source: IETF RFC 4231 Section 4.2 Test Case 1
+    verified: true
+    notes: RFC 4231 Test Case 1 官方测试向量逐比特核验通过。
+  - variant: HMAC-SHA-512
+    key_hex: "4a656665"
+    plaintext_hex: "7768617420646f2079612077616e7420666f72206e6f7468696e673f"
+    ciphertext_hex: "164b7a7bfcf819e2e395fbe73b56e0a387bd64222e831fd610270cd7ea2505549758bf75c05a994a6d034f65f8f0e6fdcaeab1a34d4a6b4b636e070a38bce737"
+    source: IETF RFC 4231 Section 4.3 Test Case 2
+    verified: true
+    notes: RFC 4231 Test Case 2（"Jefe"）官方测试向量逐比特核验通过。
+  - variant: HMAC-SHA-512
+    key_hex: "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+    plaintext_hex: "54657374205573696e67204c6172676572205468616e20426c6f636b2d53697a65204b6579202d2048617368204b6579204669727374"
+    ciphertext_hex: "80b24263c7c1a3ebb71493c1dd7be8b49b46d1f41b4aeec1121b013783f8f3526b56d037e05f2598bd0fd2215d6a1e5295e64f73f63f0aec8b915a985d786598"
+    source: IETF RFC 4231 Section 4.7 Test Case 6
+    verified: true
+    notes: RFC 4231 Test Case 6（131 字节超块长密钥哈希归一化）官方向量逐比特核验通过。

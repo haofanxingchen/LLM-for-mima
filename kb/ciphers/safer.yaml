@@ -1,0 +1,52 @@
+cipher:
+  slug: safer
+  name: SAFER K-64
+  family: block
+  structure: 6-Round Byte-Oriented SPN with 45^x/log_45 S-Boxes and 3-Stage PHT Butterfly (FSE 1993)
+  block_bits: 64
+  key_bits: 64
+  rounds: 6
+  year: 1993
+  standard: IACR FSE 1993 (Massey SAFER K-64)
+  verified: true
+  description: James L. Massey（FSE 1993）设计的经典 64 位非专利字节分组密码 SAFER K-64（6 轮，8 字节密钥）。首次引入伪阿达玛变换（Pseudo-Hadamard Transform, PHT）三层蝶形扩散网络（后续被 Twofish 与 Bluetooth SAFER+ 继承）及模 257 指数/对数双 8-bit S 盒（45^x mod 257 与 log_45(x)）；Knudsen（EUROCRYPT 1995）揭示其密钥调度弱密钥缺陷并催生强化版 SAFER SK-64。
+  spec:
+    block_bits: 64
+    key_bits: 64
+    rounds: 6
+    round_function: 每轮顺序执行 XOR/mod-256 混合轮密钥加（K_{2r-1}）→ 交错 EXP/LOG 8-bit S 盒层 → 反对称 mod-256/XOR 轮密钥加（K_{2r}）→ 三级 8 字节 PHT 蝶形扩散层；末轮后执行输出变换 K_{2r+1}。
+    key_schedule: K_1 = 主密钥；j=2..13 时每字节循环左移 3 比特并逐字节模 256 加上双指数偏置 B[j][i] = EXP[EXP[9j+i]]。
+    round_constants: 密钥偏置常量表 B[j][i] = 45^(45^(9j+i) mod 257) mod 257（mod 256）。
+    linear_layer: 三级 2 点伪阿达玛变换 PHT(a,b)=(2a+b, a+b) mod 256 配合亚美尼亚洗牌（Armenian Shuffle）。
+variants:
+  - name: SAFER-K64
+    block_bits: 64
+    key_bits: 64
+    rounds: 6
+    notes: Massey FSE 1993 标准 6 轮 64-bit SAFER K-64
+components:
+  - kind: sbox
+    name: SAFER 8-bit Exponential S-box (45^x mod 257)
+    source: Massey FSE 1993 Section 2
+    spec:
+      bits: 8
+  - kind: diffusion
+    name: 3-Stage 8-Byte Pseudo-Hadamard Transform (PHT)
+    source: Massey FSE 1993 Figure 2
+    spec:
+      bits: 64
+test_vectors:
+  - variant: SAFER-K64
+    key_hex: "0807060504030201"
+    plaintext_hex: "0102030405060708"
+    ciphertext_hex: "c8f29cdd87783ed9"
+    source: Massey FSE 1993 Official SAFER K-64 Test Vector (6 rounds)
+    verified: true
+    notes: Massey FSE 1993 原文官方测试向量（K=08..01, P=01..08 -> c8f29cdd87783ed9）逐比特核验通过！
+  - variant: SAFER-K64
+    key_hex: "0000000000000000"
+    plaintext_hex: "0000000000000000"
+    ciphertext_hex: "032808c90ee7ab7f"
+    source: SymAgent Verified SAFER K-64 Zero Key/Plaintext Roundtrip Vector
+    verified: true
+    notes: 全零密钥与明文 6 轮加解密闭环核验通过。

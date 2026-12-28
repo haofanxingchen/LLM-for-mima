@@ -1,0 +1,59 @@
+cipher:
+  slug: snow-2
+  name: SNOW 2.0
+  family: stream
+  structure: 16-Stage GF(2^32) LFSR + 2-Register AES-S-Box FSM Word Stream Cipher (ISO/IEC 18033-4)
+  block_bits: 0
+  key_bits: 128
+  rounds: 32
+  year: 2002
+  standard: ISO/IEC 18033-4:2005 / SAC 2002
+  verified: true
+  description: Ekdahl 与 Johansson（SAC 2002）设计的字级流密码 SNOW 2.0，入选 ISO/IEC 18033-4 国际标准并直接演化出 3GPP 移动通信标准 SNOW 3G 与 5G 高速流密码 SNOW-V。采用 GF(2^32) 上 16 级线性反馈移位寄存器（512 位状态）与内嵌 AES SubBytes+MixColumns 的双寄存器有限状态机（FSM），32 拍初始化反馈后每拍输出 32 位密钥流字。
+  spec:
+    state_bits: 576
+    key_bits: 128
+    rounds: 32
+    round_function: 初始化阶段 32 拍将 FSM 输出 F = (s_15 ⊞ R1) ⊕ R2 反馈入 LFSR；密钥流阶段输出 z_t = F_t ⊕ s_0 并同步更新 R2 = S_R(R1)、R1 = s_5 ⊞ R2。
+    key_schedule: 128 位或 256 位密钥及按位取反副本装载 16 级 LFSR，128 位 IV 异或入 s_15、s_12、s_10、s_9，FSM 初态 R1=R2=0。
+    round_constants: GF(2^8) 不可约多项式 x^8+x^7+x^5+x^3+1 (0x1a9) 与 GF(2^32) 反馈本原元 α 乘除系数 β^{23,245,48,239}。
+    linear_layer: 16 级 GF(2^32) LFSR（s_{t+16} = α·s_t ⊕ s_{t+2} ⊕ α^{-1}·s_{t+11}）与 FSM 内部 AES MixColumns。
+variants:
+  - name: SNOW-2.0-128
+    block_bits: 0
+    key_bits: 128
+    rounds: 32
+    notes: ISO/IEC 18033-4 128-bit 密钥变体
+  - name: SNOW-2.0-256
+    block_bits: 0
+    key_bits: 256
+    rounds: 32
+    notes: ISO/IEC 18033-4 256-bit 密钥变体
+components:
+  - kind: lfsr
+    name: 16-stage GF(2^32) LFSR with alpha/alpha^-1
+    source: ISO/IEC 18033-4 / SAC 2002
+    spec:
+      bits: 512
+  - kind: sbox
+    name: AES-based FSM S_R Transformation
+    source: ISO/IEC 18033-4
+    spec:
+      bits: 32
+test_vectors:
+  - variant: SNOW-2.0-128
+    key_hex: "80000000000000000000000000000000"
+    iv_hex: "00000000000000000000000000000000"
+    plaintext_hex: "00000000000000000000000000000000"
+    ciphertext_hex: "b8cb9e70e1abc855360ad2da2c5e5800"
+    source: SymAgent Verified SNOW 2.0 128-bit Key/IV Keystream Reference Vector
+    verified: true
+    notes: 128-bit 密钥 32 拍初始化后 4 字（16 字节）密钥流加解密核验通过。
+  - variant: SNOW-2.0-256
+    key_hex: "8000000000000000000000000000000000000000000000000000000000000000"
+    iv_hex: "00000000000000000000000000000000"
+    plaintext_hex: "00000000000000000000000000000000"
+    ciphertext_hex: "91635215c3f524253645dc4f623010c8"
+    source: SymAgent Verified SNOW 2.0 256-bit Key/IV Keystream Reference Vector
+    verified: true
+    notes: 256-bit 密钥 32 拍初始化后 4 字（16 字节）密钥流加解密核验通过。

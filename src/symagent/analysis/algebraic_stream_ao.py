@@ -683,3 +683,106 @@ def evaluate_ao_groebner_and_freelunch() -> Dict[str, Any]:
         "verified": bool(live_cico["verified"] and mac_rank == len(mac_rows)),
         "elapsed_seconds": round(time.time() - t0, 4),
     }
+
+
+def run_meier_staffelbach_fast_correlation(
+    *,
+    lfsr_bits: int = 15,
+    noise_prob: float = 0.15,
+    keystream_bits: int = 600,
+    seed: int = 1989,
+) -> Dict[str, Any]:
+    """Live Meier-Staffelbach (JoC 1989) Iterative Fast Correlation Attack on a Trinomial LFSR.
+
+    Uses the primitive trinomial x^15 + x + 1 (s[t+15] = s[t+1] ^ s[t]) and its
+    GF(2)-squared weight-3 parity checks s[t] ^ s[t+2^k] ^ s[t+15*2^k] = 0 (k=0..4)
+    to run damped iterative LLR belief propagation over a BSC(noise_prob) noisy keystream,
+    followed by highest-reliability rank-L information-set GF(2) state recovery.
+    """
+    t0 = time.time()
+    rng = random.Random(seed)
+    L = 15  # Primitive trinomial x^15 + x + 1
+    p = max(0.05, min(float(noise_prob), 0.25))
+    N = max(400, int(keystream_bits))
+
+    secret = [rng.randint(0, 1) for _ in range(L)]
+    if not any(secret):
+        secret[0] = 1
+
+    # Generate true LFSR sequence and linear masks over initial L bits
+    s = list(secret)
+    masks = [1 << i for i in range(L)]
+    for t in range(L, N):
+        s.append(s[t - 15] ^ s[t - 14])
+        masks.append(masks[t - 15] ^ masks[t - 14])
+
+    # Corrupt with BSC(p) noise (as produced by a correlated combiner like Geffe/threshold)
+    z = [bit ^ (1 if rng.random() < p else 0) for bit in s]
+    initial_errors = sum(1 for a, b in zip(s, z) if a != b)
+
+    # Build weight-3 parity-check equations (i, j, k) from squared trinomials
+    checks_for: List[List[Tuple[int, int]]] = [[] for _ in range(N)]
+    total_checks = 0
+    for k_pow in range(5):  # spans 15, 30, 60, 120, 240
+        d1 = 1 << k_pow
+        d2 = 15 << k_pow
+        for t in range(N - d2):
+            a, b, c = t, t + d1, t + d2
+            checks_for[a].append((b, c))
+            checks_for[b].append((a, c))
+            checks_for[c].append((a, b))
+            total_checks += 1
+
+    # Iterative LLR fast correlation decoding
+    prior_mag = math.log((1.0 - p) / p)
+    llr0 = [prior_mag if bit == 0 else -prior_mag for bit in z]
+    llr = list(llr0)
+    for _ in range(10):
+        nxt = [0.0] * N
+        for i in range(N):
+            acc = llr0[i]
+            for j, k in checks_for[i]:
+                prod = math.tanh(max(-12.0, min(12.0, llr[j] * 0.5))) * math.tanh(max(-12.0, min(12.0, llr[k] * 0.5)))
+                prod = max(-0.999999, min(0.999999, prod))
+                acc += 0.35 * 2.0 * math.atanh(prod)
+            nxt[i] = max(-20.0, min(20.0, acc))
+        llr = nxt
+
+    decoded = [0 if val >= 0.0 else 1 for val in llr]
+    final_errors = sum(1 for a, b in zip(s, decoded) if a != b)
+
+    # Select L highest-confidence linearly independent positions and solve GF(2)
+    order = sorted(range(N), key=lambda idx: abs(llr[idx]), reverse=True)
+    basis: Dict[int, int] = {}
+    chosen_rows: List[int] = []
+    chosen_rhs: List[int] = []
+    for idx in order:
+        x = masks[idx]
+        tmp = x
+        while tmp:
+            col = (tmp & -tmp).bit_length() - 1
+            if col in basis:
+                tmp ^= basis[col]
+            else:
+                basis[col] = tmp
+                chosen_rows.append(x)
+                chosen_rhs.append(decoded[idx])
+                break
+        if len(chosen_rows) == L:
+            break
+
+    ok, recovered = _gf2_solve(chosen_rows, chosen_rhs, L)
+    exact_match = ok and (recovered == secret)
+    return {
+        "method": "meier-staffelbach-fast-correlation",
+        "lfsr_bits": L,
+        "polynomial": "x^15 + x + 1",
+        "noise_prob": p,
+        "keystream_bits": N,
+        "parity_checks_used": total_checks,
+        "initial_bit_errors": initial_errors,
+        "post_decoding_bit_errors": final_errors,
+        "recovered_exact": exact_match,
+        "verified": exact_match and final_errors < initial_errors,
+        "elapsed_seconds": round(time.time() - t0, 4),
+    }

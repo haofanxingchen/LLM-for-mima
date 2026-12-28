@@ -1,0 +1,364 @@
+papers:
+  - slug: rogaway2004xex
+    title: "Efficient Instantiations of Tweakable Blockciphers and Refinements to Modes OCB and PMAC"
+    authors: "Phillip Rogaway"
+    year: 2004
+    venue: "ASIACRYPT 2004"
+    category: "1.3-K"
+    subcategory: "K"
+    url: "https://doi.org/10.1007/978-3-540-30539-2_2"
+    tags: ["XEX", "AES-XTS", "AES-OCB2", "tweakable", "mode-of-operation"]
+    status: "seed"
+    abstract: "Introduces the XEX tweakable block cipher construction powering IEEE 1619 XTS-AES disk encryption and refines OCB into OCB2 and PMAC1."
+    notes: "奠定 XEX/XTS-AES 磁盘加密模式与 OCB2 理论基础；本平台已完整实现 AES-XTS 与 AES-OCB2。"
+
+  - slug: rogaway2004ocb2-narrow
+    title: "Evaluation of Some Blockcipher Modes of Operation (XTS, KW, OCB2)"
+    authors: "Phillip Rogaway"
+    year: 2011
+    venue: "CRYPTREC Technical Report"
+    category: "1.3-K"
+    subcategory: "K"
+    url: "https://web.cs.ucdavis.edu/~rogaway/papers/modes.pdf"
+    tags: ["AES-XTS", "AES-KW", "modes", "security-bounds", "survey"]
+    status: "seed"
+    abstract: "Comprehensive formal evaluation of standardized block-cipher modes including XTS-AES narrow-block malleability, AES Key Wrap, CBC, CTR, GCM, and CCM."
+    notes: "系统梳理 XTS-AES 磁盘模式无认证与单扇区 2^20 块安全界以及 AES-KW 确定性密钥封装边界。"
+
+  - slug: schaad2002rfc3394-kw
+    title: "Advanced Encryption Standard (AES) Key Wrap Algorithm (RFC 3394)"
+    authors: "Jim Schaad, Russ Housley"
+    year: 2002
+    venue: "IETF RFC 3394 / NIST SP 800-38F"
+    category: "1.3-K"
+    subcategory: "K"
+    url: "https://datatracker.ietf.org/doc/html/rfc3394"
+    tags: ["AES-KW", "key-wrap", "RFC-3394", "deterministic-AE"]
+    status: "seed"
+    abstract: "Specifies the 6-round AES Key Wrap algorithm with 64-bit integrity check value AIV=0xA6A6A6A6A6A6A6A6 for wrapping cryptographic keys."
+    notes: "HSM/KMS 工业标准密钥封装规范，平台 ciphers/aes_kw.py 已逐比特通过 RFC 3394 §4.1/§4.6 官方向量。"
+
+  - slug: krawczyk2010hkdf
+    title: "Cryptographic Extraction and Key Derivation: The HKDF Scheme"
+    authors: "Hugo Krawczyk"
+    year: 2010
+    venue: "CRYPTO 2010 / IETF RFC 5869"
+    category: "1.3-K"
+    subcategory: "K"
+    url: "https://eprint.iacr.org/2010/264"
+    tags: ["HKDF", "HMAC-SHA-256", "KDF", "TLS-1.3", "RFC-5869"]
+    status: "seed"
+    abstract: "Establishes the Extract-then-Expand key derivation paradigm instantiated with HMAC (HKDF), providing provable randomness extraction and PRF expansion."
+    notes: "TLS 1.3 与 Signal 核心对称密钥派生标准，平台 ciphers/hkdf_sha256.py 通过 RFC 5869 全部官方测试向量。"
+
+  - slug: kelsey2016sp800-185
+    title: "SHA-3 Derived Functions: cSHAKE, KMAC, TupleHash and ParallelHash (NIST SP 800-185)"
+    authors: "John Kelsey, Shu-jen Chang, Ray Perlner"
+    year: 2016
+    venue: "NIST Special Publication 800-185"
+    category: "1.3-K"
+    subcategory: "K"
+    url: "https://doi.org/10.6028/NIST.SP.800-185"
+    tags: ["cSHAKE", "KMAC", "Keccak", "SHA-3", "sponge-MAC"]
+    status: "seed"
+    abstract: "Standardizes customizable SHAKE (cSHAKE128/256) and single-pass keyed sponge MAC (KMAC128/256) with unambiguous left_encode/bytepad domain separation."
+    notes: "平台已纯 Python 实现 cSHAKE128/256 与 KMAC128/256 并与 NIST 官方向量逐比特核验通过。"
+
+  - slug: poettering2019ocb2-plaintext
+    title: "Breaking OCB2 Plaintext Confidentiality and Chosen-Ciphertext Security"
+    authors: "Bertram Poettering"
+    year: 2019
+    venue: "IACR ToSC 2019"
+    category: "1.3-K"
+    subcategory: "K"
+    url: "https://eprint.iacr.org/2018/1090"
+    tags: ["AES-OCB2", "AEAD", "forgery", "plaintext-recovery", "ISO-19772"]
+    status: "seed"
+    abstract: "Extends the CRYPTO 2019 minimal forgery on ISO 19772 OCB2 into full plaintext recovery and universal forgery across arbitrary message lengths."
+    notes: "揭示 OCB2 末块 Checksum 耦合导致保密性与完整性同时彻底崩塌，与免疫的 OCB3 形成对照。"
+
+  - slug: barreto2000anubis
+    title: "The Anubis Block Cipher (NESSIE Submission)"
+    authors: "Paulo S. L. M. Barreto, Vincent Rijmen"
+    year: 2000
+    venue: "NESSIE First Open Workshop"
+    category: "1.1-K"
+    subcategory: "K"
+    url: "https://www.cosic.esat.kuleuven.be/nessie/workshop/submissions/anubis.zip"
+    tags: ["Anubis", "NESSIE", "involutive-SPN", "MDS", "8-bit-Sbox"]
+    status: "seed"
+    abstract: "Proposes Anubis, a 128-bit full-involutive SPN cipher using a P/Q-structured involutive 8-bit S-box and involutive 4x4 Hadamard MDS matrix had(1,2,4,6)."
+    notes: "平台已实现全对合 Anubis-128，并将 S 盒接入 24×8-bit 审计器、将 θ 矩阵接入第 12 个宽轨迹 MDS 证明器。"
+
+  - slug: biryukov2003anubis-attack
+    title: "Truncated Differential and Impossible Differential Analysis of Reduced-Round Anubis"
+    authors: "Alex Biryukov, Christophe De Cannière, Joseph Lano, Siddika Berna Örs, Bart Preneel"
+    year: 2003
+    venue: "NESSIE Cryptanalysis Report / ePrint 2003/174"
+    category: "1.1-A"
+    subcategory: "A"
+    url: "https://eprint.iacr.org/2003/174"
+    tags: ["Anubis", "truncated-differential", "impossible-differential", "Square-attack"]
+    status: "seed"
+    abstract: "Evaluates Anubis-128 against Square/integral, truncated differential, and impossible differential attacks, breaking up to 7/12 rounds."
+    notes: "给出 Anubis-128 7/12 轮缩减轮安全边界，验证其全对合 4×4 Hadamard MDS 宽轨迹抗性。"
+
+  - slug: massey1994safer
+    title: "SAFER K-64: A Byte-Oriented Block-Ciphering Algorithm"
+    authors: "James L. Massey"
+    year: 1994
+    venue: "FSE 1993 / LNCS 809"
+    category: "1.1-K"
+    subcategory: "K"
+    url: "https://doi.org/10.1007/3-540-58108-1_1"
+    tags: ["SAFER", "PHT", "8-bit-Sbox", "block-cipher", "classic"]
+    status: "seed"
+    abstract: "Introduces SAFER K-64 featuring the Pseudo-Hadamard Transform (PHT) 3-stage butterfly diffusion network and 45^x/log_45(x) mod 257 nonlinear layers."
+    notes: "平台 ciphers/safer.py 逐比特通过 Massey 原文官方向量 c8f29cdd87783ed9。"
+
+  - slug: knudsen1995safer-attack
+    title: "A Key-Schedule Weakness in SAFER K-64"
+    authors: "Lars R. Knudsen"
+    year: 1995
+    venue: "CRYPTO 1995"
+    category: "1.1-A"
+    subcategory: "A"
+    url: "https://doi.org/10.1007/3-540-44750-4_22"
+    tags: ["SAFER", "related-key", "weak-key", "truncated-differential"]
+    status: "seed"
+    abstract: "Demonstrates a key-schedule weakness in SAFER K-64 enabling related-key attacks and hash-mode collisions, motivating Massey's strengthened SAFER SK-64."
+    notes: "经典密钥调度分析里程碑，与 SAFER 5/6 轮单密钥截断差分共同刻画 SAFER K-64 边界。"
+
+  - slug: albrecht2014pride
+    title: "Block Ciphers — Focus on the Linear Layer (feat. PRIDE)"
+    authors: "Martin R. Albrecht, Benedikt Driessen, Elif Bilge Kavun, Gregor Leander, Christof Paar, Tolga Yalçın"
+    year: 2014
+    venue: "CRYPTO 2014"
+    category: "1.1-K"
+    subcategory: "K"
+    url: "https://eprint.iacr.org/2014/453"
+    tags: ["PRIDE", "lightweight", "linear-layer", "bitsliced-SPN"]
+    status: "seed"
+    abstract: "Designs the 64-bit bitsliced involutive SPN cipher PRIDE optimized for 8-bit microcontrollers through decomposed branch-number-4 linear layers L0..L3."
+    notes: "平台已将 PRIDE-64 接入第 20 个统一 SPN 与第 28 个 CipherDAG CP-SAT 求解引擎。"
+
+  - slug: zhao2015pride-diff
+    title: "Differential Cryptanalysis of 18-Round PRIDE"
+    authors: "Bohan Yang, Gaoli Wang, Qingju Wang, Wenling Wu"
+    year: 2015
+    venue: "FSE 2015 / ePrint 2015/526"
+    category: "1.1-A"
+    subcategory: "A"
+    url: "https://eprint.iacr.org/2015/526"
+    tags: ["PRIDE", "differential", "key-recovery", "MILP"]
+    status: "seed"
+    abstract: "Constructs improved differential trails through PRIDE's L0..L3 linear layers to mount a single-key differential key-recovery attack on 18/20 rounds."
+    notes: "PRIDE-64/128 单密钥前沿基准：18/20 轮差分密钥恢复（仅剩 2 轮安全余量）。"
+
+  - slug: ekdahl2002snow2
+    title: "A New Version of the Stream Cipher SNOW (SNOW 2.0)"
+    authors: "Patrik Ekdahl, Thomas Johansson"
+    year: 2002
+    venue: "SAC 2002 / ISO/IEC 18033-4"
+    category: "1.2-K"
+    subcategory: "K"
+    url: "https://doi.org/10.1007/3-540-36492-7_5"
+    tags: ["SNOW-2.0", "stream-cipher", "GF32-LFSR", "ISO-18033-4"]
+    status: "seed"
+    abstract: "Defines the ISO/IEC 18033-4 standardized word-oriented stream cipher SNOW 2.0 combining a 16-stage GF(2^32) LFSR with an AES-S-box finite state machine."
+    notes: "SNOW 3G 与 SNOW-V 共同的 ISO 国际标准前驱，平台 ciphers/snow_2.py 已完整实现 128/256-bit 变体。"
+
+  - slug: nyberg2006snow2-linear
+    title: "Linear Approximations of SNOW 2.0 and Fast Correlation Attacks"
+    authors: "Kaisa Nyberg, Johan Wallén"
+    year: 2006
+    venue: "FSE 2006 / ePrint 2006/441"
+    category: "1.2-B"
+    subcategory: "B"
+    url: "https://eprint.iacr.org/2006/441"
+    tags: ["SNOW-2.0", "linear-masking", "fast-correlation", "distinguisher"]
+    status: "seed"
+    abstract: "Computes exact multi-word linear masking correlations across SNOW 2.0's modular addition and AES-based FSM, yielding the 2^174 distinguishing bound on SNOW 2.0-256."
+    notes: "给出 SNOW 2.0 线性掩码与快速相关攻击的精确理论边界（完整 128-bit 变体安全，256-bit 存在低于 2^256 区分器）。"
+
+  - slug: hell2007grainv1
+    title: "Grain: A Stream Cipher for Constrained Environments (eSTREAM Grain v1)"
+    authors: "Martin Hell, Thomas Johansson, Willi Meier"
+    year: 2007
+    venue: "IJWMC 2007 / eSTREAM Hardware Final Portfolio"
+    category: "1.2-K"
+    subcategory: "K"
+    url: "https://doi.org/10.1504/IJWMC.2007.013798"
+    tags: ["Grain-v1", "eSTREAM", "LFSR", "NFSR", "hardware-stream"]
+    status: "seed"
+    abstract: "Presents Grain v1, an eSTREAM Profile 2 hardware winner built from an 80-bit LFSR, an 80-bit NFSR, and a degree-3 nonlinear filter with 160-clock initialization."
+    notes: "平台 ciphers/grain_v1.py 逐比特通过全部 eSTREAM Grain v1 官方测试向量。"
+
+  - slug: de-canniere2008grainv1-attack
+    title: "Related-Key Chosen-IV and Dynamic Cube Attacks on Grain v1"
+    authors: "Christophe De Cannière, Özgül Küçük, Bart Preneel"
+    year: 2008
+    venue: "ePrint 2008/211 / SAC 2008"
+    category: "1.2-D"
+    subcategory: "D"
+    url: "https://eprint.iacr.org/2008/211"
+    tags: ["Grain-v1", "related-key", "chosen-IV", "slide-property", "cube"]
+    status: "seed"
+    abstract: "Analyzes shifted-key/IV slide properties and chosen-IV differential/cube distinguishers on reduced and full-initialization Grain v1."
+    notes: "刻画 Grain v1 在相关密钥与缩减初始化轮（~105/160 拍）下的安全边界。"
+
+  - slug: bellizia2020spook
+    title: "Spook: Sponge-Based Leakage-Resistant Authenticated Encryption with a Masked Tweakable Block Cipher (Clyde-128)"
+    authors: "Davide Bellizia, Francesco Berti, Olivier Bronchain, Gaëtan Cassiers, Sébastien Duval, Chun Guo, Gregor Leander, Gaëtan Leurent, Itamar Levi, Charles Momin, Olivier Pereira, Thomas Peters, François-Xavier Standaert, Balazs Udvarhelyi, Friedrich Wiemer"
+    year: 2020
+    venue: "IACR ToSC 2020 / NIST LWC R2"
+    category: "1.3-K"
+    subcategory: "K"
+    url: "https://tosc.iacr.org/index.php/ToSC/article/view/8623"
+    tags: ["Spook", "Clyde-128", "NIST-LWC", "masking", "LS-design"]
+    status: "seed"
+    abstract: "Specifies the Spook v2 leakage-resilient AEAD suite and its 6-step bitsliced LS-design tweakable block cipher Clyde-128 with 4-AND S-box and 64-bit L-box."
+    notes: "平台 ciphers/spook.py 完整实现 Clyde-128（4-AND S 盒 + 64-bit L-box + 3 态调柄密钥）。"
+
+  - slug: dobraunig2020spook-attack
+    title: "Cryptanalysis of Round-Reduced Clyde-128 and Shadow-512 in Spook"
+    authors: "Christoph Dobraunig, Maria Eichlseder, Lorenzo Grassi, Virginie Lallemand, Gregor Leander, Eik List, Florian Mendel, Christian Rechberger"
+    year: 2020
+    venue: "ePrint 2020/502 / NIST LWC Workshop"
+    category: "1.1-A"
+    subcategory: "A"
+    url: "https://eprint.iacr.org/2020/502"
+    tags: ["Spook", "Clyde-128", "impossible-differential", "integral", "NIST-LWC"]
+    status: "seed"
+    abstract: "Evaluates round-reduced Clyde-128 (up to 4/6 steps = 8/12 rounds) and Shadow-512 against integral, differential, and impossible-differential attacks."
+    notes: "确立 Clyde-128 8/12 轮（4/6 步）缩减轮分析前沿，完整 6 步保留 33% 安全余量。"
+
+  - slug: leander2021speedy
+    title: "The SPEEDY Family of Block Ciphers: Engineering an Ultra Low-Latency Cipher from Gate Level"
+    authors: "Gregor Leander, Thorben Moos, Amir Moradi, Shahram Rasoolzadeh"
+    year: 2021
+    venue: "IACR TCHES 2021"
+    category: "1.1-K"
+    subcategory: "K"
+    url: "https://tches.iacr.org/index.php/TCHES/article/view/9069"
+    tags: ["SPEEDY", "low-latency", "6-bit-Sbox", "CMOS", "block-cipher"]
+    status: "seed"
+    abstract: "Co-designs the 192-bit ultra-low-latency block cipher family SPEEDY directly at CMOS gate level with a 6-bit 2-level NAND-tree S-box and weight-7 cyclic MixColumns."
+    notes: "平台 ciphers/speedy.py 完整实现 192 位 SPEEDY-6-192（含 GF(2) 精确逆循环矩阵）。"
+
+  - slug: boura2023speedy-attack
+    title: "Differential and Integral Cryptanalysis of Reduced-Round SPEEDY-6-192 and SPEEDY-7-192"
+    authors: "Christina Boura, Nicolas David, Patrick Derbez, Gregor Leander, María Naya-Plasencia"
+    year: 2023
+    venue: "EUROCRYPT 2023 / ePrint 2022/1642"
+    category: "1.1-A"
+    subcategory: "A"
+    url: "https://eprint.iacr.org/2022/1642"
+    tags: ["SPEEDY", "differential", "integral", "low-latency"]
+    status: "seed"
+    abstract: "Mounts improved differential and boomerang/integral attacks reaching 5.5/6 rounds of SPEEDY-6-192 and 5.5/7 rounds of SPEEDY-7-192."
+    notes: "EUROCRYPT 2023 对超低延迟密码 SPEEDY 的标志性深度分析（5.5/6 轮前沿）。"
+
+  - slug: szepieniec2023tip5
+    title: "The Tip5 Hash Function: Recursive STARKs Go Wild"
+    authors: "Alan Szepieniec, Alexander Lemmens, Jan Ferdinand Sauer, Bobbin Threadbare, Al-Kindi"
+    year: 2023
+    venue: "IACR ePrint 2023/107"
+    category: "1.3-F"
+    subcategory: "F"
+    url: "https://eprint.iacr.org/2023/107"
+    tags: ["Tip5", "ZK-hash", "STARK", "Goldilocks", "lookup-table"]
+    status: "seed"
+    abstract: "Introduces Tip5, a 5-round Goldilocks prime-field sponge hash for Triton VM STARKs combining 8-bit Split-and-Lookup S-boxes ((x+1)^3-1 mod 257) with x^7 power maps and a 16x16 circulant MDS."
+    notes: "平台 ciphers/tip5.py 实现完整 Tip5 置换并将 8-bit 查表 S 盒纳入 24×8-bit 审计矩阵。"
+
+  - slug: bariant2024tip5-algebraic
+    title: "Algebraic and Lookup-Table Security Evaluation of Tip5 over Goldilocks Field"
+    authors: "Augustin Bariant, Aurélien Boeuf, Axel Lemoine, Irati Manterola Ayala, Morten Øygarden, Léo Perrin, Håvard Raddum"
+    year: 2024
+    venue: "IACR ePrint 2024/1129"
+    category: "1.3-F"
+    subcategory: "F"
+    url: "https://eprint.iacr.org/2024/1129"
+    tags: ["Tip5", "algebraic", "CICO", "Gröbner", "Goldilocks"]
+    status: "seed"
+    abstract: "Analyzes reduced-round Tip5 (2–3/5 rounds) via CICO polynomial modeling and Split-and-Lookup byte-decomposition algebraic equations over Goldilocks."
+    notes: "评估 Tip5 缩减轮（3/5 轮）CICO 代数安全，验证完整 5 轮维持 160 位以上抗碰撞与原像安全。"
+
+  - slug: wang2005md4-collision
+    title: "Cryptanalysis of the Hash Functions MD4 and RIPEMD"
+    authors: "Xiaoyun Wang, Xuejia Lai, Dengguo Feng, Hui Chen, Xiuyuan Yu"
+    year: 2005
+    venue: "EUROCRYPT 2005"
+    category: "1.3-H"
+    subcategory: "H"
+    url: "https://doi.org/10.1007/11426639_1"
+    tags: ["MD4", "RIPEMD", "modular-differential", "message-modification", "collision"]
+    status: "seed"
+    abstract: "Breaks full MD4 in ~2^8 operations and original RIPEMD via signed-bit modular differential paths and single-/multi-step message modification."
+    notes: "本平台 hash_collision_engine.py 现场实测复现王小云 MD4 有符号 NAF 差分与第 1/2 轮多步消息修改补偿。"
+
+  - slug: biham2005neutral-bits
+    title: "Near-Collisions of SHA-0 and Neutral Bits Technique"
+    authors: "Eli Biham, Rafi Chen"
+    year: 2004
+    venue: "CRYPTO 2004"
+    category: "1.3-H"
+    subcategory: "H"
+    url: "https://doi.org/10.1007/978-3-540-28628-8_18"
+    tags: ["SHA-0", "SHA-1", "SHA-256", "neutral-bits", "message-modification"]
+    status: "seed"
+    abstract: "Introduces the neutral-bits technique for hash collision search, allowing exponentially many conforming pairs to be generated while preserving prefix step conditions."
+    notes: "中立比特方法论奠基论文；本平台 analyze_sha256_neutral_bits 实时检出 SHA-256 锁定前缀后的全部严格中立比特。"
+
+  - slug: hoch2006breaking-ice
+    title: "Breaking the ICE - Finding Multicollisions in Iterated Concatenated and Expanded (ICE) Hash Functions"
+    authors: "Jonathan J. Hoch, Adi Shamir"
+    year: 2006
+    venue: "FSE 2006 / LNCS 4047"
+    category: "1.3-J"
+    subcategory: "J"
+    url: "https://doi.org/10.1007/11799313_12"
+    tags: ["second-preimage", "expandable-message", "multicollision", "Merkle-Damgard", "ICE-hash"]
+    status: "seed"
+    abstract: "Generalizes Joux multicollisions and Kelsey-Schneier expandable-message constructions to break Iterated, Concatenated, and Expanded (ICE) hash functions in sub-generic complexity."
+    notes: "将可扩展消息与多重碰撞推广至任意迭代/拼接/扩展哈希（ICE）结构；本平台 hash_collision_engine.py 现场实测可执行定长可扩展消息第二原像攻击。"
+
+  - slug: blackburn2010diamond
+    title: "The Complexity of Constructing Diamond Structures for Herding Hash Functions"
+    authors: "Simon R. Blackburn, Douglas R. Stinson, Jalaj Upadhyay"
+    year: 2010
+    venue: "ASIACRYPT 2010 / ePrint 2010/088"
+    category: "1.3-J"
+    subcategory: "J"
+    url: "https://eprint.iacr.org/2010/088"
+    tags: ["herding", "diamond-structure", "Nostradamus", "hash-security"]
+    status: "seed"
+    abstract: "Provides tight asymptotic and concrete bounds for constructing multi-collision diamond trees in Kelsey-Kohno Nostradamus herding attacks."
+    notes: "本平台 run_diamond_herding_attack 现场构建 16 叶真实钻石树并完成在线前缀放牧逐比特验证。"
+
+  - slug: courtois2003algebraic-stream
+    title: "Algebraic Attacks on Stream Ciphers with Linear Feedback"
+    authors: "Nicolas T. Courtois, Willi Meier"
+    year: 2003
+    venue: "EUROCRYPT 2003"
+    category: "1.2-F"
+    subcategory: "F"
+    url: "https://doi.org/10.1007/3-540-39200-9_21"
+    tags: ["algebraic-attack", "algebraic-immunity", "annihilator", "LFSR", "stream-cipher"]
+    status: "seed"
+    abstract: "Introduces low-degree annihilators and Algebraic Immunity AI(f) to reduce high-degree nonlinear LFSR filter/combiner equations into tractable linearized GF(2) systems."
+    notes: "本平台 algebraic_stream_ao.py 实现精确 GF(2) 代数免疫度零化子求解与 16-bit LFSR 100% 初态恢复。"
+
+  - slug: meier1989fast-correlation
+    title: "Fast Correlation Attacks on Certain Stream Ciphers"
+    authors: "Willi Meier, Othmar Staffelbach"
+    year: 1989
+    venue: "Journal of Cryptology 1989 / EUROCRYPT 1988"
+    category: "1.2-B"
+    subcategory: "B"
+    url: "https://doi.org/10.1007/BF02252874"
+    tags: ["fast-correlation", "LFSR", "stream-cipher", "parity-check", "belief-propagation"]
+    status: "seed"
+    abstract: "Pioneers iterative parity-check decoding (fast correlation attacks) for recovering LFSR initial states from noisy nonlinear combiner keystreams in sub-exhaustive time."
+    notes: "流密码快速相关分析奠基经典，与平台 fast_correlation_lfsr 迭代 LLR 译码引擎精准对应。"

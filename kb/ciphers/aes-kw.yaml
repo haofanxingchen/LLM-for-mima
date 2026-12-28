@@ -1,0 +1,52 @@
+cipher:
+  slug: aes-kw
+  name: AES-KW
+  family: block
+  structure: 6-Round AES Key Wrap Deterministic Authenticated Wrapping (RFC 3394 / NIST SP 800-38F)
+  block_bits: 128
+  key_bits: 128
+  rounds: 6
+  year: 2002
+  standard: IETF RFC 3394 / NIST SP 800-38F
+  verified: true
+  description: 密钥封装与 HSM/KMS 密钥传输标准算法 AES Key Wrap（RFC 3394 / NIST SP 800-38F），将 64 位完整性校验寄存器 A（默认初值 0xA6A6A6A6A6A6A6A6）与 n 个 64 位密钥字经 6n 次 AES-ECB 迭代混合，兼顾确定性加密与 64 位完整性校验（无 Nonce 依赖）。
+  spec:
+    block_bits: 128
+    key_bits: 128
+    rounds: 6
+    round_function: 6 轮遍历 i=1..n，计算 B = AES_KEK(A || R[i])，更新 A = MSB_64(B) ⊕ (n*j + i)、R[i] = LSB_64(B)；解包逆序还原并严格校验 A == IV。
+    key_schedule: 直接复用底层 AES-128/192/256 密钥封装密钥（KEK）扩展。
+    round_constants: 默认 64 位初始完整性向量 AIV = 0xA6A6A6A6A6A6A6A6 与步计数 t = 1..6n。
+    linear_layer: 6 轮广义 Feistel 寄存器旋转混合叠加 AES MixColumns。
+variants:
+  - name: AES-128-KW
+    block_bits: 128
+    key_bits: 128
+    rounds: 6
+    notes: RFC 3394 128-bit KEK 封装 128-bit 密钥数据
+  - name: AES-256-KW
+    block_bits: 256
+    key_bits: 256
+    rounds: 6
+    notes: RFC 3394 256-bit KEK 封装 256-bit 密钥数据
+components:
+  - kind: constants
+    name: RFC 3394 Default Initial Value (0xA6*8)
+    source: IETF RFC 3394 Section 2.2.3.1
+    spec:
+      bits: 64
+test_vectors:
+  - variant: AES-128-KW
+    key_hex: "000102030405060708090a0b0c0d0e0f"
+    plaintext_hex: "00112233445566778899aabbccddeeff"
+    ciphertext_hex: "1fa68b0a8112b447aef34bd8fb5a7b829d3e862371d2cfe5"
+    source: IETF RFC 3394 Section 4.1 Official Test Vector
+    verified: true
+    notes: RFC 3394 §4.1（128-bit KEK 封装 128-bit 密钥）官方向量逐比特核验通过。
+  - variant: AES-256-KW
+    key_hex: "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f"
+    plaintext_hex: "00112233445566778899aabbccddeeff000102030405060708090a0b0c0d0e0f"
+    ciphertext_hex: "28c9f404c4b810f4cbccb35cfb87f8263f5786e2d80ed326cbc7f0e71a99f43bfb988b9b7a02dd21"
+    source: IETF RFC 3394 Section 4.6 Official Test Vector
+    verified: true
+    notes: RFC 3394 §4.6（256-bit KEK 封装 256-bit 密钥）官方向量逐比特核验通过。

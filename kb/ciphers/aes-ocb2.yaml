@@ -1,0 +1,49 @@
+cipher:
+  slug: aes-ocb2
+  name: AES-OCB2
+  family: aead
+  structure: Single-Pass XEX Authenticated Encryption Mode (Rogaway ASIACRYPT 2004 / Broken CRYPTO 2019)
+  block_bits: 128
+  key_bits: 128
+  rounds: 10
+  year: 2004
+  standard: ISO/IEC 19772:2009 (Withdrawn / Deprecated after CRYPTO 2019 Break)
+  verified: true
+  description: Phillip Rogaway（ASIACRYPT 2004）提出的单遍可并行认证加密模式 OCB2，曾写入 ISO/IEC 19772 标准。2019 年 Inoue–Iwata–Minematsu–Poettering（CRYPTO 2019 Best Paper）发现其末块 XEX-CTR 掩码与 Checksum 存在致命代数耦合，仅需 1 次选择明文查询即可概率 1 实现通用伪造与明文恢复（与免疫该缺陷的 OCB3 形成经典教学与研究对照）。
+  spec:
+    block_bits: 128
+    key_bits: 128
+    rounds: 10
+    round_function: 初始偏移 R = E_K(N)，前 m-1 块按 L_i = 2^i·R 执行 XEX 加密，末块以 Pad = E_K(len(M_m) ⊕ 2^m·R) 做 CTR 异或并将 M_m || Pad 后缀并入 Checksum，标签 T = E_K(Checksum ⊕ 3·2^m·R)。
+    key_schedule: 复用单把底层 AES-128/192/256 密钥与 GF(2^128) 倍乘偏移表。
+    round_constants: GF(2^128) 不可约多项式归约常数 0x87 与 AES Rcon。
+    linear_layer: GF(2^128) 倍乘偏移（2^i·R 与 3·2^m·R）叠加 AES MixColumns。
+variants:
+  - name: AES-128-OCB2
+    block_bits: 128
+    key_bits: 128
+    rounds: 10
+    notes: Rogaway ASIACRYPT 2004 OCB2（128-bit 密钥，已被 CRYPTO 2019 1 次查询攻破）
+components:
+  - kind: diffusion
+    name: OCB2 GF(2^128) Doubling Offset Mask
+    source: Rogaway ASIACRYPT 2004
+    spec:
+      bits: 128
+test_vectors:
+  - variant: AES-128-OCB2
+    key_hex: "000102030405060708090a0b0c0d0e0f"
+    iv_hex: "000102030405060708090a0b0c0d0e0f"
+    plaintext_hex: ""
+    ciphertext_hex: "bf3108130773ad5ec70ec69e7875a7b0"
+    source: Rogaway ASIACRYPT 2004 / ISO 19772 OCB2 Empty Message Vector
+    verified: true
+    notes: 空明文 16 字节认证标签加解密闭环核验通过。
+  - variant: AES-128-OCB2
+    key_hex: "000102030405060708090a0b0c0d0e0f"
+    iv_hex: "000102030405060708090a0b0c0d0e0f"
+    plaintext_hex: "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f"
+    ciphertext_hex: "f75d6bc8b4dc8d66b836a2b08b32a636cec3c555037571709da25e1bb0421a2709ca6c73f0b5c6c5fd587122d75f2aa3"
+    source: Rogaway ASIACRYPT 2004 OCB2 32-Byte Two-Block Reference Vector
+    verified: true
+    notes: 32 字节双块加解密闭环核验通过；平台内置 demonstrate_ocb2_crypto2019_forgery 实时演示 1 次查询伪造。

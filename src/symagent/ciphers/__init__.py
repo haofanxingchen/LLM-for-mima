@@ -142,6 +142,21 @@ from .xoodoo import XoodooPermutation
 from .xoodyak import XoodyakCipher
 from .xtea import XteaCipher
 from .zuc import ZucCipher
+from .aes_xts import AesXtsCipher
+from .aes_kw import AesKwCipher
+from .hkdf_sha256 import HkdfSha256Cipher
+from .hmac_sha512 import HmacSha512Cipher
+from .cshake import CshakeCipher
+from .kmac import KmacCipher
+from .aes_ocb2 import AesOcb2Cipher
+from .anubis import AnubisCipher
+from .safer import SaferCipher
+from .pride import PrideCipher
+from .snow_2 import Snow2Cipher
+from .grain_v1 import GrainV1Cipher
+from .spook import SpookCipher
+from .speedy import SpeedyCipher
+from .tip5 import Tip5Cipher
 
 IMPLEMENTATIONS = {
     "piccolo": PiccoloCipher,
@@ -206,6 +221,11 @@ IMPLEMENTATIONS = {
     "kiasu-bc": KiasuBcCipher,
     "forkskinny": ForkSkinnyCipher,
     "pyjamask": PyjamaskCipher,
+    "aes-kw": AesKwCipher,
+    "anubis": AnubisCipher,
+    "safer": SaferCipher,
+    "pride": PrideCipher,
+    "speedy": SpeedyCipher,
 }
 
 HASH_SLUGS = {"md5", "sha1", "sha256", "sha512", "sm3", "sha3", "gimli", "xoodoo", "photon"}
@@ -352,6 +372,36 @@ def create_cipher(slug: str, key_hex: str, variant: Optional[str] = None,
         return SubterraneanHash(key, nonce, variant, counter=counter)
     if slug == "pasta":
         return PastaCipher(key, nonce, variant, counter=counter)
+    if slug == "aes-xts":
+        return AesXtsCipher(key, nonce, variant, counter=counter)
+    if slug == "aes-kw":
+        return AesKwCipher(key)
+    if slug == "hkdf-sha256":
+        return HkdfSha256Cipher(key, nonce, variant, counter=counter)
+    if slug == "hmac-sha512":
+        return HmacSha512Cipher(key, nonce, variant, counter=counter)
+    if slug == "cshake":
+        return CshakeCipher(key, nonce, variant, counter=counter)
+    if slug == "kmac":
+        return KmacCipher(key, nonce, variant, counter=counter)
+    if slug == "aes-ocb2":
+        return AesOcb2Cipher(key, nonce, variant, counter=counter)
+    if slug == "anubis":
+        return AnubisCipher(key)
+    if slug == "safer":
+        return SaferCipher(key)
+    if slug == "pride":
+        return PrideCipher(key)
+    if slug == "snow-2":
+        return Snow2Cipher(key, nonce, variant, counter=counter)
+    if slug == "grain-v1":
+        return GrainV1Cipher(key, nonce, variant, counter=counter)
+    if slug == "spook":
+        return SpookCipher(key, nonce, variant, counter=counter)
+    if slug == "speedy":
+        return SpeedyCipher(key)
+    if slug == "tip5":
+        return Tip5Cipher(key, nonce, variant, counter=counter)
     if slug == "mantis":
         return MantisCipher(key, nonce or bytes(8), variant=variant)
     if slug == "katan":
@@ -461,4 +511,7 @@ def supported() -> list[str]:
                      "monolith", "kreyvium",
                      "aes-cmac", "hmac-sha256", "ghash", "aes-ccm", "aes-siv",
                      "sm4-gcm", "rc2", "md2", "kiasu-bc", "joltik", "forkskinny",
-                     "saturnin", "pyjamask", "subterranean", "pasta"})
+                     "saturnin", "pyjamask", "subterranean", "pasta",
+                     "aes-xts", "aes-kw", "hkdf-sha256", "hmac-sha512", "cshake",
+                     "kmac", "aes-ocb2", "anubis", "safer", "pride",
+                     "snow-2", "grain-v1", "spook", "speedy", "tip5"})

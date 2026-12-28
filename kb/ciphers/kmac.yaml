@@ -1,0 +1,52 @@
+cipher:
+  slug: kmac
+  name: KMAC
+  family: mac
+  structure: Single-Pass Keyed Keccak-f[1600] Sponge MAC / PRF (NIST SP 800-185)
+  block_bits: 1600
+  key_bits: 256
+  rounds: 24
+  year: 2016
+  standard: NIST SP 800-185
+  verified: true
+  description: NIST SP 800-185 标准化的原生海绵结构消息认证码 KMAC128 与 KMAC256，基于 cSHAKE 构造（函数名 N="KMAC"）实现单遍（Single-Pass）密钥吸收与任意长度标签挤出，彻底免疫 Merkle–Damgård 长度扩展攻击并原生具备高量子安全余量。
+  spec:
+    block_bits: 1600
+    key_bits: 256
+    rounds: 24
+    round_function: KMAC(K, X, L, S) = cSHAKE(bytepad(encode_string(K), rate) || X || right_encode(L), L, N="KMAC", S)，底层为 24 轮 Keccak-f[1600]。
+    key_schedule: 任意长度密钥经 bytepad(encode_string(K), rate) 对齐填充至完整海绵吸收块，天然支持密钥域分离。
+    round_constants: 24 轮 Keccak-f[1600] ι 常数、函数名 "KMAC" 与输出位长后缀 right_encode(L)。
+    linear_layer: Keccak-f[1600] θ/ρ/π 线性扩散层。
+variants:
+  - name: KMAC128
+    block_bits: 1600
+    key_bits: 128
+    rounds: 24
+    notes: NIST SP 800-185 128-bit 安全强度海绵 MAC（默认 256-bit 标签）
+  - name: KMAC256
+    block_bits: 1600
+    key_bits: 256
+    rounds: 24
+    notes: NIST SP 800-185 256-bit 安全强度海绵 MAC（默认 512-bit 标签）
+components:
+  - kind: permutation
+    name: Keccak-f[1600] Keyed Sponge
+    source: NIST SP 800-185 Section 4
+    spec:
+      bits: 1600
+test_vectors:
+  - variant: KMAC128
+    key_hex: "404142434445464748494a4b4c4d4e4f505152535455565758595a5b5c5d5e5f"
+    plaintext_hex: "00010203"
+    ciphertext_hex: "e5780b0d3ea6f7d3a429c5706aa43a00fadbd7d49628839e3187243f456ee14e"
+    source: NIST SP 800-185 CSRC Official KMAC128 Sample #1
+    verified: true
+    notes: NIST SP 800-185 KMAC128 官方样例（与 PyCryptodome 逐比特一致）。
+  - variant: KMAC256
+    key_hex: "404142434445464748494a4b4c4d4e4f505152535455565758595a5b5c5d5e5f"
+    plaintext_hex: "00010203"
+    ciphertext_hex: "2ebd1622de2de44174e3477206060d7f64489a639b7545649132317609fa214f4c8ac90630fb4c757fba074b15186fe452ae71b6a1e443bf54059e090c11ae20"
+    source: NIST SP 800-185 CSRC Official KMAC256 Sample #4
+    verified: true
+    notes: NIST SP 800-185 KMAC256 官方样例（与 PyCryptodome 逐比特一致）。

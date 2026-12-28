@@ -1,0 +1,54 @@
+cipher:
+  slug: aes-xts
+  name: AES-XTS
+  family: block
+  structure: XEX-Based Tweaked-Codebook Mode with Ciphertext Stealing (IEEE 1619 / NIST SP 800-38E)
+  block_bits: 128
+  key_bits: 256
+  rounds: 10
+  year: 2007
+  standard: IEEE P1619-2007 / NIST SP 800-38E
+  verified: true
+  description: 面向磁盘与块存储扇区加密的国际标准可调分组密码模式 XTS-AES（IEEE 1619 / NIST SP 800-38E），基于 Rogaway XEX 构造使用双独立 AES 密钥（K1 数据加密、K2 扇区调柄加密）及 GF(2^128) α 乘法掩码与密文窃取（CTS）。不支持认证完整性，单扇区数据单元上限严格限定为 2^20 块（NIST SP 800-38E）以防 XEX 生日界与窄块篡改攻击。
+  spec:
+    block_bits: 128
+    key_bits: 256
+    rounds: 10
+    round_function: 扇区索引 i 经 E_{K2}(i) 生成初始掩码 T_0，第 j 块执行 C_j = E_{K1}(P_j ⊕ T_j) ⊕ T_j，末尾非整块启用密文窃取（CTS）。
+    key_schedule: 双独立密钥分割 K = K1 || K2（XTS-AES-128 为 256 位总密钥，XTS-AES-256 为 512 位总密钥）。
+    round_constants: GF(2^128) 不可约多项式 x^128 + x^7 + x^2 + x + 1（小端归约常数 0x87）与 AES-128 Rcon。
+    linear_layer: GF(2^128) 有限域 α^j 掩码乘法叠加 AES ShiftRows + MixColumns。
+variants:
+  - name: AES-128-XTS
+    block_bits: 128
+    key_bits: 256
+    rounds: 10
+    notes: IEEE 1619 XTS-AES-128（双 128-bit 密钥，总长 256 bits）
+  - name: AES-256-XTS
+    block_bits: 128
+    key_bits: 512
+    rounds: 14
+    notes: IEEE 1619 XTS-AES-256（双 256-bit 密钥，总长 512 bits）
+components:
+  - kind: diffusion
+    name: GF(2^128) XEX alpha-multiplier
+    source: IEEE P1619-2007 Section 5.2
+    spec:
+      bits: 128
+test_vectors:
+  - variant: AES-128-XTS
+    key_hex: "0000000000000000000000000000000000000000000000000000000000000000"
+    iv_hex: "00000000000000000000000000000000"
+    plaintext_hex: "0000000000000000000000000000000000000000000000000000000000000000"
+    ciphertext_hex: "917cf69ebd68b2ec9b9fe9a3eadda692cd43d2f59598ed858c02c2652fbf922e"
+    source: IEEE P1619-2007 Annex B Test Vector 1
+    verified: true
+    notes: IEEE 1619 官方全零 32 字节扇区测试向量逐比特核验通过。
+  - variant: AES-128-XTS
+    key_hex: "2718281828459045235360287471352631415926535897932384626433832795"
+    iv_hex: "00000000000000000000000000000000"
+    plaintext_hex: "000102030405060708090a0b0c0d0e0f10111213141516"
+    ciphertext_hex: "657f1cb8670799e4abde05c9d2712b5d27a7479befa1d4"
+    source: IEEE P1619-2007 Ciphertext Stealing (23-byte CTS roundtrip vector)
+    verified: true
+    notes: 非整块 23 字节密文窃取（CTS）加解密闭环核验通过。

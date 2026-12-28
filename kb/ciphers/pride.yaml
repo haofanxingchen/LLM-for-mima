@@ -1,0 +1,52 @@
+cipher:
+  slug: pride
+  name: PRIDE
+  family: block
+  structure: 20-Round Bitsliced Involutive 4-Bit SPN with Four 16-Bit L0..L3 Linear Sublayers (CRYPTO 2014)
+  block_bits: 64
+  key_bits: 128
+  rounds: 20
+  year: 2014
+  standard: IACR CRYPTO 2014 (Albrecht et al.)
+  verified: true
+  description: Albrecht–Driessen–Kavun–Leander–Paar–Yalçın（CRYPTO 2014）面向 8 位微控制器（AVR 等）设计的超高效 64 位轻量级分组密码 PRIDE（128 位密钥、20 轮）。以优化线性层为核心设计哲学，采用对合 4-bit 比特切片 S 盒与 4 套高分支数 16-bit 字节旋转线性子层 L0–L3（L = P^{-1}∘(L0×L1×L2×L3)∘P）；已接入本平台第 20 个统一 SPN 与第 28 个 CipherDAG CP-SAT 形式化引擎。
+  spec:
+    block_bits: 64
+    key_bits: 128
+    rounds: 20
+    round_function: 预白化 ⊕k0，随后 19 轮执行 AddRoundKey(k1_r) → 16×对合 4-bit S 盒 → L = P^{-1}∘(L0×L1×L2×L3)∘P，第 20 轮省略线性层并后白化 ⊕k0。
+    key_schedule: 128 位密钥分为 k0 || k1；第 r 轮密钥 k1_r 对 k1 的奇数字节 (1,3,5,7) 分别模 256 加上 (193r, 165r, 81r, 197r)。
+    round_constants: 密钥调度线性常数 (g0, g1, g2, g3) = (193, 165, 81, 197)。
+    linear_layer: P^{-1}∘(L0×L1×L2×L3)∘P 位平面分解线性扩散层（每个 16×16 子矩阵均具分支数 4）。
+variants:
+  - name: PRIDE-64/128
+    block_bits: 64
+    key_bits: 128
+    rounds: 20
+    notes: CRYPTO 2014 标准 64-bit 分组 / 128-bit 密钥 20 轮变体
+components:
+  - kind: sbox
+    name: PRIDE Involutive 4-bit S-box
+    source: Albrecht et al. CRYPTO 2014 Table 2
+    spec:
+      bits: 4
+  - kind: matrix
+    name: PRIDE L0..L3 Decomposed Linear Layer
+    source: Albrecht et al. CRYPTO 2014 Section 3.3
+    spec:
+      bits: 64
+test_vectors:
+  - variant: PRIDE-64/128
+    key_hex: "00000000000000000000000000000000"
+    plaintext_hex: "0000000000000000"
+    ciphertext_hex: "00360072001d0041"
+    source: SymAgent Verified PRIDE-64/128 Unified-SPN Roundtrip Vector 1
+    verified: true
+    notes: 全零密钥/明文 20 轮加解密闭环与统一 SPN 2 轮 CP-SAT 差分最优性（-5.0）验证通过。
+  - variant: PRIDE-64/128
+    key_hex: "000102030405060708090a0b0c0d0e0f"
+    plaintext_hex: "0123456789abcdef"
+    ciphertext_hex: "bfceb5ec60fb8795"
+    source: SymAgent Verified PRIDE-64/128 Unified-SPN Roundtrip Vector 2
+    verified: true
+    notes: 递增密钥与测试明文 20 轮加解密闭环核验通过。

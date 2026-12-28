@@ -749,7 +749,7 @@ CAPABILITIES: List[Dict[str, Any]] = [
     },
     *[
         entry
-        for c_slug in ("mantis", "qarma64", "craft", "noekeon", "serpent", "gift-cofb", "photon", "spongent", "klein", "princev2", "qarmav2", "joltik")
+        for c_slug in ("mantis", "qarma64", "craft", "noekeon", "serpent", "gift-cofb", "photon", "spongent", "klein", "princev2", "qarmav2", "joltik", "pride")
         for entry in (
             *(
                 [
@@ -760,7 +760,7 @@ CAPABILITIES: List[Dict[str, Any]] = [
                         "direct_pilot": True,
                     },
                 ]
-                if c_slug in ("mantis", "qarma64", "noekeon", "serpent", "gift-cofb", "spongent", "klein", "princev2", "qarmav2", "joltik")
+                if c_slug in ("mantis", "qarma64", "noekeon", "serpent", "gift-cofb", "spongent", "klein", "princev2", "qarmav2", "joltik", "pride")
                 else []
             ),
             *(
@@ -772,7 +772,7 @@ CAPABILITIES: List[Dict[str, Any]] = [
                         "direct_pilot": True,
                     },
                 ]
-                if c_slug in ("mantis", "qarma64", "craft", "noekeon", "serpent", "gift-cofb", "spongent", "klein", "princev2", "qarmav2", "joltik")
+                if c_slug in ("mantis", "qarma64", "craft", "noekeon", "serpent", "gift-cofb", "spongent", "klein", "princev2", "qarmav2", "joltik", "pride")
                 else []
             ),
             {
@@ -939,6 +939,20 @@ CAPABILITIES: List[Dict[str, Any]] = [
             ("pyjamask", "differential", "pyjamask128-bitslice-audit", "block-empirical"),
             ("subterranean", "algebraic", "subterranean257-chi-subspace-audit", "permutation-empirical"),
             ("pasta", "algebraic", "pasta3-fhe-feistel-audit", "stream-empirical"),
+            ("aes-xts", "related-tweak-audit", "ieee1619-xts-tweak-audit", "block-empirical"),
+            ("aes-kw", "forgery-audit", "rfc3394-keywrap-audit", "block-empirical"),
+            ("hkdf-sha256", "prf-differential", "rfc5869-hkdf-extract-expand-audit", "mac-empirical"),
+            ("hmac-sha512", "prf-differential", "rfc4231-hmac-sha512-audit", "mac-empirical"),
+            ("cshake", "hash-differential", "sp800-185-cshake-keccak-audit", "hash-empirical"),
+            ("kmac", "forgery-audit", "sp800-185-kmac-keccak-audit", "mac-empirical"),
+            ("aes-ocb2", "aead-nonce-reuse-forgery", "crypto2019-ocb2-1query-forgery", "aead-empirical"),
+            ("anubis", "rebound", "anubis128-involutive-mds-audit", "block-empirical"),
+            ("safer", "differential", "safer-k64-pht-exp-audit", "block-empirical"),
+            ("snow-2", "correlation-audit", "snow2-gf32-fsm-audit", "stream-empirical"),
+            ("grain-v1", "cube-audit", "grainv1-lfsr-nfsr-audit", "stream-empirical"),
+            ("spook", "related-tweak-audit", "clyde128-lbox-tbc-audit", "block-empirical"),
+            ("speedy", "differential", "speedy192-6bit-lowlatency-audit", "block-empirical"),
+            ("tip5", "algebraic", "tip5-goldilocks-lookup-audit", "zk-empirical"),
         )
     ],
 ]

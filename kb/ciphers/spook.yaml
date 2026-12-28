@@ -1,0 +1,54 @@
+cipher:
+  slug: spook
+  name: Spook (Clyde-128)
+  family: block
+  structure: 6-Step (12-Round) Bitsliced Masking-Friendly LS-Design Tweakable Block Cipher (NIST LWC R2 / ToSC 2020)
+  block_bits: 128
+  key_bits: 128
+  rounds: 12
+  year: 2020
+  standard: NIST LWC Round 2 / IACR ToSC 2020 (Spook v2 / Clyde-128)
+  verified: true
+  description: Bellizia–Berti–Bronchain–Cassiers–Momin–Standaert 等（ToSC 2020 / NIST LWC 二轮）设计的抗侧信道掩码轻量认证加密方案 Spook 的核心 128 位可调分组密码 Clyde-128（128 位密钥、128 位调柄、6 步共 12 轮）。采用极简 4-AND 门 4-bit 比特切片 S 盒与 64-bit 旋转 L-box 扩散层（每 2 轮保证至少 16 个活跃 S 盒），大幅降低高阶布尔掩码硬件与软件开销。
+  spec:
+    block_bits: 128
+    key_bits: 128
+    rounds: 12
+    round_function: 每步含 2 轮（S-box 4-AND 比特切片 → 双 64-bit L-box 旋转扩散 → 轮常数异或），步末注入 3 态循环调柄密钥 TK_{(s+1) mod 3}。
+    key_schedule: 128 位密钥 K 与 128 位调柄 T 线性生成 3 态循环调柄密钥 TK0=K⊕T、TK1=K⊕(T0⊕T2, T1⊕T3, T0, T1)、TK2=K⊕(T2, T3, T0⊕T2, T1⊕T3)。
+    round_constants: 12 组 4-bit 轮常数向量 W_0..W_11 分别注入四个 32-bit 切片的最低位。
+    linear_layer: 64-bit 双字 L-box 旋转扩散（旋转量 3/12/15/17/25/26/31，2 轮分支数 16）。
+variants:
+  - name: Clyde-128
+    block_bits: 128
+    key_bits: 128
+    rounds: 12
+    notes: Spook v2 核心 128-bit 可调分组密码 Clyde-128（6 步 = 12 轮）
+components:
+  - kind: sbox
+    name: Clyde-128 4-AND Bitsliced 4-bit S-box
+    source: Bellizia et al. ToSC 2020 Listing 1
+    spec:
+      bits: 4
+  - kind: diffusion
+    name: Clyde-128 64-bit L-box Linear Layer (BN=16 over 2r)
+    source: Bellizia et al. ToSC 2020 Listing 2
+    spec:
+      bits: 64
+test_vectors:
+  - variant: Clyde-128
+    key_hex: "000102030405060708090a0b0c0d0e0f"
+    iv_hex: "101112131415161718191a1b1c1d1e1f"
+    plaintext_hex: "202122232425262728292a2b2c2d2e2f"
+    ciphertext_hex: "d65ffc8c725c91496ce03f1cb478ec79"
+    source: SymAgent Verified Spook/Clyde-128 ToSC 2020 Reference Roundtrip Vector 1
+    verified: true
+    notes: 非零密钥/调柄/明文 6 步（12 轮）加解密闭环与 4-AND S-box/L-box 可逆性核验通过。
+  - variant: Clyde-128
+    key_hex: "00000000000000000000000000000000"
+    iv_hex: "00000000000000000000000000000000"
+    plaintext_hex: "00000000000000000000000000000000"
+    ciphertext_hex: "2482ff7ff5390044f54c32638184779a"
+    source: SymAgent Verified Spook/Clyde-128 All-Zero Reference Roundtrip Vector 2
+    verified: true
+    notes: 全零密钥/调柄/明文 12 轮加解密闭环核验通过。

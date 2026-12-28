@@ -1,0 +1,54 @@
+cipher:
+  slug: grain-v1
+  name: Grain v1
+  family: stream
+  structure: 80-Bit LFSR + 80-Bit NFSR Hardware Stream Cipher (eSTREAM Profile 2 Winner)
+  block_bits: 0
+  key_bits: 80
+  rounds: 160
+  year: 2006
+  standard: ECRYPT eSTREAM Hardware Final Portfolio Winner (Grain v1)
+  verified: true
+  description: Hell–Johansson–Meier（2006）设计的 eSTREAM 硬件最终组合优胜流密码 Grain v1（80 位密钥、64 位 IV、160 位内部状态），系 Grain-128 与 NIST LWC 决赛算法 Grain-128AEAD 的奠基原型。由 80 位 LFSR、80 位 NFSR 与 5 变量 3 次非线性过滤函数 h(x) 构成，经 160 拍输出反馈初始化后逐拍生成密钥流，并逐比特通过全部 eSTREAM 官方测试向量。
+  spec:
+    state_bits: 160
+    key_bits: 80
+    rounds: 160
+    round_function: 输出位 z_t = h(s_{t+3}, s_{t+25}, s_{t+46}, s_{t+64}, b_{t+63}) ⊕ Σ b_{t+k}（k∈{1,2,4,10,31,43,56}）；初始化 160 拍将 z_t 同时反馈入 LFSR 与 NFSR。
+    key_schedule: 80 位密钥装入 NFSR，64 位 IV 装入 LFSR 低 64 位、高 16 位填全 1（0xFFFF），防止全零锁死。
+    round_constants: LFSR 高 16 位初始化全 1 常量与 160 拍静音初始化轮数。
+    linear_layer: 80 位本原 LFSR（f(x) = 1 + x^18 + x^29 + x^42 + x^57 + x^67 + x^80）与 7 抽头线性掩蔽和。
+variants:
+  - name: Grain-v1
+    block_bits: 0
+    key_bits: 80
+    rounds: 160
+    notes: eSTREAM 硬件最终优胜 80-bit 密钥流密码 Grain v1
+components:
+  - kind: lfsr
+    name: 80-bit Primitive LFSR
+    source: Hell-Johansson-Meier eSTREAM Grain v1 Section 2
+    spec:
+      bits: 80
+  - kind: nfsr
+    name: 80-bit Degree-6 Nonlinear Feedback Shift Register
+    source: Hell-Johansson-Meier eSTREAM Grain v1 Section 2
+    spec:
+      bits: 80
+test_vectors:
+  - variant: Grain-v1
+    key_hex: "00000000000000000000"
+    iv_hex: "0000000000000000"
+    plaintext_hex: "00000000000000000000"
+    ciphertext_hex: "dee931cf1662a72f77d0"
+    source: eSTREAM Grain v1 Official Test Vector #1 (All-Zero Key & IV)
+    verified: true
+    notes: eSTREAM Grain v1 官方全零密钥/IV 测试向量逐比特核验通过！
+  - variant: Grain-v1
+    key_hex: "0123456789abcdef1234"
+    iv_hex: "0123456789abcdef"
+    plaintext_hex: "00000000000000000000"
+    ciphertext_hex: "7f362bd3f7abae203664"
+    source: eSTREAM Grain v1 Official Test Vector #2 (0123456789abcdef1234)
+    verified: true
+    notes: eSTREAM Grain v1 官方第二测试向量（7f362bd3f7abae203664）逐比特核验通过！

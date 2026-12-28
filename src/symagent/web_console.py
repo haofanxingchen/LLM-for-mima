@@ -80,6 +80,7 @@ DAG_PRESETS: List[Dict[str, Any]] = [
     {"id": "princev2", "label": "PRINCEv2-64 (Low-Latency SPN 4-bit)", "default_rounds": 3},
     {"id": "qarmav2", "label": "QARMAv2-64 (Tweakable Low-Latency SPN 4-bit)", "default_rounds": 2},
     {"id": "joltik", "label": "Joltik-BC-64 (TWEAKEY Involutive MDS SPN 4-bit)", "default_rounds": 2},
+    {"id": "pride", "label": "PRIDE-64 (CRYPTO 2014 Involutive Bitsliced SPN 4-bit)", "default_rounds": 2},
     {"id": "speck32", "label": "SPECK32/64 (ARX 模加)", "default_rounds": 3},
     {"id": "simon32", "label": "SIMON32/64 (AND-RX)", "default_rounds": 4},
     {"id": "simeck32", "label": "Simeck32/64 (AND-RX)", "default_rounds": 4},
@@ -111,6 +112,7 @@ EVOLVE_TARGETS: List[Dict[str, Any]] = [
     {"id": "princev2", "label": "PRINCEv2-64", "default_rounds": 3},
     {"id": "qarmav2", "label": "QARMAv2-64", "default_rounds": 2},
     {"id": "joltik", "label": "Joltik-BC-64", "default_rounds": 2},
+    {"id": "pride", "label": "PRIDE-64", "default_rounds": 2},
     {"id": "siphash", "label": "SipHash-2-4 (ARX PRF)", "default_rounds": 2},
 ]
 
@@ -134,7 +136,7 @@ FRONTIER_DEMOS: List[Dict[str, str]] = [
 
 def _sbox_registry() -> Dict[str, Dict[str, Any]]:
     from .analysis.spn_ciphers import _NOEKEON_SBOX
-    from .ciphers import craft, gift, joltik, klein, led, mantis, midori, orthros, photon, present, prince, qarma64, qarmav2, rectangle, saturnin, serpent, skinny, spongent
+    from .ciphers import craft, gift, joltik, klein, led, mantis, midori, orthros, photon, present, pride, prince, qarma64, qarmav2, rectangle, saturnin, serpent, skinny, spongent, spook
 
     reg: Dict[str, Dict[str, Any]] = {
         "present": {"label": "PRESENT (4-bit)", "table": list(present.SBOX)},
@@ -156,6 +158,8 @@ def _sbox_registry() -> Dict[str, Dict[str, Any]]:
         "joltik": {"label": "Joltik-BC / Piccolo (4-bit)", "table": list(joltik.SBOX)},
         "saturnin_s0": {"label": "Saturnin sigma_0 (4-bit)", "table": list(saturnin.SIGMA_0)},
         "saturnin_s1": {"label": "Saturnin sigma_1 (4-bit)", "table": list(saturnin.SIGMA_1)},
+        "pride": {"label": "PRIDE Involutive (4-bit)", "table": list(pride.SBOX)},
+        "spook_clyde": {"label": "Spook / Clyde-128 4-AND (4-bit)", "table": list(spook.SBOX)},
     }
     for i, sb in enumerate(serpent.SBOXES):
         reg[f"serpent_s{i}"] = {"label": f"Serpent S{i} (4-bit)", "table": list(sb)}

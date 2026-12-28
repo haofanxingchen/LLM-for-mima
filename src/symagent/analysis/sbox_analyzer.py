@@ -693,8 +693,8 @@ def profile_8bit_sbox(sbox: Sequence[int], *, name: str = "", compute_bct: bool 
 
 
 def builtin_8bit_sboxes() -> Dict[str, Tuple[str, List[int]]]:
-    """Return 21 verified 8-bit S-boxes directly from SymAgent's cipher library."""
-    from ..ciphers import aria, belt, clefia, groestl, khazad, kuznyechik, md2, monolith, rc2, skinny, skipjack, sm4, snow_3g, streebog, whirlpool, zuc
+    """Return 24 verified 8-bit S-boxes directly from SymAgent's cipher library."""
+    from ..ciphers import anubis, aria, belt, clefia, groestl, khazad, kuznyechik, md2, monolith, rc2, safer, skinny, skipjack, sm4, snow_3g, streebog, tip5, whirlpool, zuc
 
     return {
         "aes": ("AES / Grøstl / SNOW-3G S1 (Rijndael)", list(groestl.AES_SBOX)),
@@ -718,11 +718,14 @@ def builtin_8bit_sboxes() -> Dict[str, Tuple[str, List[int]]]:
         "monolith8": ("Monolith-64 Bars 8-bit S-box (ToSC 2024)", list(monolith.SBOX8)),
         "rc2_pi": ("RC2 PITABLE 8-bit S-box (RFC 2268)", list(rc2.PITABLE)),
         "md2_pi": ("MD2 Pi-Table 8-bit S-box (RFC 1319)", list(md2._S)),
+        "anubis": ("Anubis Involutive P/Q 8-bit S-box (NESSIE)", list(anubis.SBOX)),
+        "safer_exp": ("SAFER K-64 45^x mod 257 8-bit S-box (FSE 1993)", list(safer.EXP_SBOX)),
+        "tip5": ("Tip5 (x+1)^3-1 mod 257 8-bit S-box (ePrint 2023/107)", list(tip5.TIP5_SBOX8)),
     }
 
 
 def audit_all_8bit_sboxes() -> Dict[str, Any]:
-    """Audit all 15 built-in 8-bit S-boxes via exact DDT + FWHT LAT + ANF degree."""
+    """Audit all 24 built-in 8-bit S-boxes via exact DDT + FWHT LAT + ANF degree."""
     results: List[Dict[str, Any]] = []
     for slug, (label, tbl) in builtin_8bit_sboxes().items():
         prof = profile_8bit_sbox(tbl, name=label)

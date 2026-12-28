@@ -153,12 +153,25 @@ _CIPHER_ALIASES: Dict[str, str] = {
     "pyjamask": "pyjamask", "pyjamask-128": "pyjamask",
     "subterranean": "subterranean", "subterranean-2.0": "subterranean",
     "pasta": "pasta", "pasta-3": "pasta",
+    "aes-xts": "aes-xts", "xts": "aes-xts", "xts-aes": "aes-xts",
+    "aes-kw": "aes-kw", "key-wrap": "aes-kw",
+    "hkdf": "hkdf-sha256", "hkdf-sha256": "hkdf-sha256",
+    "hmac-sha512": "hmac-sha512",
+    "cshake": "cshake", "cshake128": "cshake", "cshake256": "cshake",
+    "kmac": "kmac", "kmac128": "kmac", "kmac256": "kmac",
+    "aes-ocb2": "aes-ocb2", "ocb2": "aes-ocb2",
+    "anubis": "anubis", "safer": "safer", "safer-k64": "safer",
+    "pride": "pride", "snow-2": "snow-2", "snow2": "snow-2", "snow 2.0": "snow-2",
+    "grain-v1": "grain-v1", "grainv1": "grain-v1",
+    "spook": "spook", "clyde": "spook", "clyde-128": "spook",
+    "speedy": "speedy", "speedy-6-192": "speedy",
+    "tip5": "tip5",
 }
 
 _SPN7 = {
     "present", "gift", "rectangle", "skinny", "led", "midori", "prince",
     "mantis", "qarma64", "craft", "noekeon", "serpent", "gift-cofb", "photon",
-    "spongent", "klein", "princev2", "qarmav2", "joltik",
+    "spongent", "klein", "princev2", "qarmav2", "joltik", "pride",
 }
 _DAG_PRESETS = _SPN7 | {"speck", "simon", "simeck", "alzette", "tea", "xtea", "lblock", "twine"}
 _FRONTIER8 = {
@@ -168,7 +181,7 @@ _FRONTIER8 = {
 _SBOX4_SUPPORTED = {
     "present", "gift", "midori", "prince", "skinny", "rectangle", "led",
     "mantis", "qarma64", "qarmav2", "craft", "noekeon", "photon", "spongent",
-    "klein", "orthros", "joltik",
+    "klein", "orthros", "joltik", "pride", "spook",
 }
 _EVOLVE_SUPPORTED = _SPN7 | {"speck", "siphash"}
 
@@ -651,7 +664,7 @@ def build_autonomous_plan(conn: sqlite3.Connection, prompt: str) -> Tuple[Dict[s
             {"primitive": "sponge_collision_zerosum", "cipher": sp_c},
         )
     if "wide_trail" in intents:
-        wt_supported = ("aes", "led", "klein", "midori", "prince", "skinny", "photon", "groestl", "whirlpool", "khazad", "aria")
+        wt_supported = ("aes", "led", "klein", "anubis", "midori", "prince", "skinny", "photon", "groestl", "whirlpool", "khazad", "aria")
         wt_slug = next((c for c in ciphers if c in wt_supported), "")
         add_step(
             f"运行 {'全部 11 种扩散层' if not wt_slug else wt_slug.upper()} 宽轨迹 MDS 与 CP-SAT 活跃 S 盒下界证明",
