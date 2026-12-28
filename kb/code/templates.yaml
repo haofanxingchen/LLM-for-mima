@@ -778,3 +778,43 @@ templates:
     repo_url: "https://web.cs.ucdavis.edu/~rogaway/ocb/"
     path: "src/symagent/ciphers/ocb3.py"
     tags: ["OCB3", "CAESAR", "AEAD", "RFC-7253", "implemented"]
+
+  - slug: symagent-wide-trail-mds
+    name: SymAgent Wide-Trail MDS & 4-Round CP-SAT Optimality Prover
+    category: solver-engine
+    language: Python
+    solver: "OR-Tools CP-SAT"
+    description: "精确计算 11 种主流对称密码扩散矩阵（AES/LED/KLEIN/MIDORI/PRINCE/SKINNY/PHOTON/Grøstl/Whirlpool/KHAZAD/ARIA）的 DBN/LBN、GF(2^m) 全子矩阵 MDS 可逆性，并通过对称破缺 CP-SAT 证明多轮宽轨迹最小活跃 S 盒下界。"
+    repo_url: "https://github.com/haofanxingchen/LLM-for-mima"
+    path: "src/symagent/analysis/wide_trail.py"
+    tags: ["wide-trail", "MDS", "branch-number", "CP-SAT", "implemented"]
+
+  - slug: symagent-conditional-cube
+    name: SymAgent Conditional Cube & Superpoly Degree-Collapse Analyzer
+    category: solver-engine
+    language: Python
+    solver: "Empirical + Algebraic BLR"
+    description: "针对海绵置换 Ascon（3 轮/4 轮对角条件化立方次数坍缩）与硬件流密码 Trivium（缩减轮立方超多项式恢复 + BLR 线性检验 + 新鲜密钥复核）的实时可执行条件立方引擎。"
+    repo_url: "https://github.com/haofanxingchen/LLM-for-mima"
+    path: "src/symagent/analysis/conditional_cube.py"
+    tags: ["conditional-cube", "Ascon", "Trivium", "superpoly", "BLR", "implemented"]
+
+  - slug: symagent-fault-sidechannel
+    name: SymAgent Physical Cryptanalysis Suite (AES-128 DFA / CPA / SIFA)
+    category: physical-attack
+    language: Python
+    solver: "Algebraic + Statistical Correlation"
+    description: "内置三项端到端可执行 AES-128 物理攻击引擎：Piret–Quisquater 第 9 轮 MixColumns 8 故障全 128 位主密钥恢复、含噪汉明重量相关功耗分析（CPA 16/16 字节恢复）与 CHES 2018 无效故障分析（SIFA SEI）。"
+    repo_url: "https://github.com/haofanxingchen/LLM-for-mima"
+    path: "src/symagent/analysis/fault_sidechannel.py"
+    tags: ["DFA", "CPA", "SIFA", "side-channel", "fault-injection", "AES", "implemented"]
+
+  - slug: symagent-quantum-analyzer
+    name: SymAgent Post-Quantum Grover MAXDEPTH, CNS Collision & Simon Q2 Evaluator
+    category: quantum-analysis
+    language: Python
+    solver: "Analytical Circuit Model"
+    description: "面向 13 种对称原语（AES-128/192/256、SM4、ChaCha20、Ascon、Saturnin-256、SHA-256/SHA3-256 等）精确核算无约束及 NIST MAXDEPTH (2^40/2^64/2^96) 并行 Grover T-门与 DW-cost，并集成 BHT vs CNS 量子碰撞与 Simon/GMS Q2 评估。"
+    repo_url: "https://github.com/haofanxingchen/LLM-for-mima"
+    path: "src/symagent/analysis/quantum_analyzer.py"
+    tags: ["quantum", "Grover", "MAXDEPTH", "CNS", "Simon", "post-quantum", "implemented"]

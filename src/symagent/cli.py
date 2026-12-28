@@ -4252,8 +4252,8 @@ def build_parser() -> argparse.ArgumentParser:
     br_p.add_argument("--json", action="store_true")
     br_p.set_defaults(func=cmd_blind_review)
 
-    fr_p = sub.add_parser("attack-frontier", help="📊 查看全部 130 个算法或指定算法的最新已知最佳攻击复杂度前沿与论文出处")
-    fr_p.add_argument("cipher", nargs="?", default=None, help="可选算法 slug（省略则列出全部 130 个算法）")
+    fr_p = sub.add_parser("attack-frontier", help="📊 查看全部 145 个算法或指定算法的最新已知最佳攻击复杂度前沿与论文出处")
+    fr_p.add_argument("cipher", nargs="?", default=None, help="可选算法 slug（省略则列出全部 145 个算法）")
     fr_p.add_argument("--json", action="store_true")
     fr_p.set_defaults(func=cmd_attack_frontier)
 
@@ -4270,8 +4270,8 @@ def build_parser() -> argparse.ArgumentParser:
     ms_p.add_argument("--json", action="store_true")
     ms_p.set_defaults(func=cmd_mission)
 
-    sh_p = sub.add_parser("spn-hull", help="🕸️ 通用 SPN 差分壳 / 线性壳多轨迹聚类估计（支持全部 18 个统一 SPN）")
-    sh_p.add_argument("cipher", help="SPN 算法名（如 present/gift/skinny/princev2/klein/qarmav2）")
+    sh_p = sub.add_parser("spn-hull", help="🕸️ 通用 SPN 差分壳 / 线性壳多轨迹聚类估计（支持全部 19 个统一 SPN）")
+    sh_p.add_argument("cipher", help="SPN 算法名（如 present/gift/skinny/princev2/klein/qarmav2/joltik）")
     sh_p.add_argument("--rounds", type=int, default=2)
     sh_p.add_argument("--linear", action="store_true", help="计算线性壳 ELP 而非差分壳")
     sh_p.add_argument("--max-trails", type=int, default=12)
@@ -4289,7 +4289,7 @@ def build_parser() -> argparse.ArgumentParser:
     rb_p.set_defaults(func=cmd_rebound)
 
     mt_p = sub.add_parser("mitm-dag", help="🤝 基于 CipherDAG 的自动化中间相遇 (MitM) 双向匹配与复杂度分析")
-    mt_p.add_argument("preset", help="26 个 CipherDAG 预设之一")
+    mt_p.add_argument("preset", help="27 个 CipherDAG 预设之一")
     mt_p.add_argument("--rounds", type=int, default=3)
     mt_p.add_argument("--key-bits", type=int, default=128)
     mt_p.add_argument("--timeout", type=float, default=15.0)
@@ -4297,7 +4297,7 @@ def build_parser() -> argparse.ArgumentParser:
     mt_p.set_defaults(func=cmd_mitm_dag)
 
     ev2_p = sub.add_parser("empirical-verify", help="🎲 新鲜随机密钥区分器实测统计校准（差分 / 差分-线性 / 回旋镖四元组）")
-    ev2_p.add_argument("cipher", help="18 个统一 SPN 或 speck32 / simon32")
+    ev2_p.add_argument("cipher", help="19 个统一 SPN 或 speck32 / simon32")
     ev2_p.add_argument("--mode", choices=["diff", "dl", "boomerang"], default="diff")
     ev2_p.add_argument("--rounds", type=int, default=2)
     ev2_p.add_argument("--in-diff", default="0xf", help="十六进制输入差分 / alpha")
@@ -4307,13 +4307,13 @@ def build_parser() -> argparse.ArgumentParser:
     ev2_p.add_argument("--json", action="store_true")
     ev2_p.set_defaults(func=cmd_empirical_verify)
 
-    s8_p = sub.add_parser("audit-sboxes-8bit", help="🔬 19 个真实 8-bit S 盒 FWHT + Möbius ANF 全量密码学指标审计")
-    s8_p.add_argument("--name", default=None, help="可选指定单个 8-bit S 盒（如 aes/sm4/skinny8/khazad/skipjack/monolith8）")
+    s8_p = sub.add_parser("audit-sboxes-8bit", help="🔬 21 个真实 8-bit S 盒 FWHT + Möbius ANF 全量密码学指标审计")
+    s8_p.add_argument("--name", default=None, help="可选指定单个 8-bit S 盒（如 aes/sm4/skinny8/khazad/rc2_pi/md2_pi）")
     s8_p.add_argument("--json", action="store_true")
     s8_p.set_defaults(func=cmd_audit_sboxes_8bit)
 
     dp_p = sub.add_parser("dag-prove", help="🛡️ 基于 CipherDAG 的完备 CP-SAT 形式化不可能差分 / 零相关证明")
-    dp_p.add_argument("preset", help="26 个 CipherDAG 预设之一")
+    dp_p.add_argument("preset", help="27 个 CipherDAG 预设之一")
     dp_p.add_argument("--mode", choices=["impossible", "zero-correlation"], default="impossible")
     dp_p.add_argument("--rounds", type=int, default=2)
     dp_p.add_argument("--in-hex", default="0x1", help="首输入字十六进制值")
@@ -4321,6 +4321,37 @@ def build_parser() -> argparse.ArgumentParser:
     dp_p.add_argument("--timeout", type=float, default=15.0)
     dp_p.add_argument("--json", action="store_true")
     dp_p.set_defaults(func=cmd_dag_prove)
+
+    wt_p = sub.add_parser("wide-trail", help="📐 宽轨迹扩散层精确分支数 / GF(2^m) MDS 验证与 CP-SAT 活跃 S 盒下界证明（11 种扩散矩阵）")
+    wt_p.add_argument("--slug", default=None, help="可选扩散层标识（aes/led/klein/midori/prince/skinny/photon/groestl/whirlpool/khazad/aria），省略则审计全部 11 种")
+    wt_p.add_argument("--rounds", type=int, default=4)
+    wt_p.add_argument("--timeout", type=float, default=10.0)
+    wt_p.add_argument("--json", action="store_true")
+    wt_p.set_defaults(func=cmd_wide_trail)
+
+    cc_p = sub.add_parser("cond-cube", help="🧊 条件立方分析（Ascon 3r/4r 对角条件坍缩 / Trivium 缩减轮超多项式 BLR 检验）")
+    cc_p.add_argument("cipher", choices=["ascon", "trivium"], default="ascon", nargs="?")
+    cc_p.add_argument("--rounds", type=int, default=None, help="Ascon 默认 3（支持 2..4）；Trivium 默认 288")
+    cc_p.add_argument("--cube-dim", type=int, default=4)
+    cc_p.add_argument("--seed", type=int, default=42)
+    cc_p.add_argument("--json", action="store_true")
+    cc_p.set_defaults(func=cmd_cond_cube)
+
+    phy_p = sub.add_parser("dfa-cpa", help="⚡ AES-128 物理密码分析实测（Piret-Quisquater DFA / 汉明重量 CPA / CHES 2018 SIFA）")
+    phy_p.add_argument("--mode", choices=["suite", "dfa", "cpa", "sifa"], default="suite")
+    phy_p.add_argument("--traces", type=int, default=120, help="CPA 功耗曲线条数")
+    phy_p.add_argument("--noise", type=float, default=1.2, help="CPA 高斯噪声标准差")
+    phy_p.add_argument("--seed", type=int, default=42)
+    phy_p.add_argument("--json", action="store_true")
+    phy_p.set_defaults(func=cmd_dfa_cpa)
+
+    qe_p = sub.add_parser("quantum-eval", help="⚛️ 后量子对称密码资源评估（13 原语 Grover+NIST MAXDEPTH / BHT vs CNS / Simon Q2）")
+    qe_p.add_argument("--mode", choices=["portfolio", "grover", "collision", "simon"], default="portfolio")
+    qe_p.add_argument("--cipher", default="aes-128", help="Grover 评估原语（如 aes-128/aes-256/sm4/chacha20/ascon-128/saturnin-256/sha256）")
+    qe_p.add_argument("--digest-bits", type=int, default=256)
+    qe_p.add_argument("--construction", choices=["even-mansour", "fx", "feistel-3r", "cbc-mac"], default="even-mansour")
+    qe_p.add_argument("--json", action="store_true")
+    qe_p.set_defaults(func=cmd_quantum_eval)
 
     return p
 
@@ -4519,6 +4550,97 @@ def cmd_dag_prove(args: argparse.Namespace) -> int:
         proven = bool(res.get("impossible") or res.get("zero_correlation") or res.get("status") in ("impossible", "zero_correlation"))
         print(f"=== CipherDAG {args.preset.upper()} {args.rounds}r 形式化证明 ({args.mode}) ===")
         print(f"状态: {res.get('status')} | 证明不可达: {proven}")
+    return 0
+
+
+def cmd_wide_trail(args: argparse.Namespace) -> int:
+    from .analysis import wide_trail
+    if args.slug:
+        mat = wide_trail.analyze_diffusion_matrix(args.slug.lower())
+        wt = wide_trail.prove_wide_trail_active_bound(args.slug.lower(), rounds=args.rounds, timeout=args.timeout)
+        res = {"matrix": mat, "wide_trail_bound": wt, "verified": bool(mat["verified"] and wt["verified"])}
+        if args.json:
+            print(json.dumps(res, ensure_ascii=False, indent=2))
+        else:
+            print(f"=== 宽轨迹扩散层证明：{mat['name']} ({args.rounds} 轮) ===")
+            print(f"DBN={mat['differential_branch_number']} | LBN={mat['linear_branch_number']} | MDS={mat['is_mds']} | 对合={mat['is_involutive']} | {args.rounds}r 最优活跃 S 盒={wt['min_active_sboxes']} ({wt['per_round_active']}, status={wt['status']})")
+        return 0
+    res = wide_trail.audit_all_diffusion_layers()
+    if args.json:
+        print(json.dumps(res, ensure_ascii=False, indent=2))
+    else:
+        print(f"=== 全部 {res['count']} 种对称密码扩散层 MDS 与 4 轮宽轨迹审计 (MDS={res['mds_count']}, 全核验={res['all_verified']}) ===")
+        for it in res["items"]:
+            print(f"{it['name']:32s} | DBN={it['differential_branch_number']} LBN={it['linear_branch_number']} | MDS={str(it['is_mds']):5s} | inv={str(it['is_involutive']):5s} | 4r={it['four_round_min_active']:2d} {it['four_round_per_round']}")
+    return 0
+
+
+def cmd_cond_cube(args: argparse.Namespace) -> int:
+    from .analysis import conditional_cube
+    rounds = args.rounds if args.rounds is not None else (3 if args.cipher == "ascon" else 288)
+    res = conditional_cube.analyze_conditional_cube(args.cipher, rounds=rounds, cube_dim=args.cube_dim, seed=args.seed)
+    if args.json:
+        print(json.dumps(res, ensure_ascii=False, indent=2))
+    else:
+        print(f"=== 条件立方分析：{res['cipher'].upper()} ({res.get('method')}) ===")
+        if res["cipher"] == "ascon":
+            mc = res.get("mean_balanced_bits_conditioned", 0.0)
+            mp = res.get("mean_balanced_bits_plain", 0.0)
+            gain = round(float(mc) - float(mp), 2)
+            print(f"轮数={res['rounds']} | 立方维数={res['cube_dimension']} | 条件平均平衡位={mc}/320 vs 朴素={mp}/320 (坍缩增益 +{gain} bits) | verified={res['verified']}")
+        else:
+            print(f"初始化轮数={res['init_rounds']}/{res['full_init_rounds']} | BLR={res['blr_passed']}/{res['blr_trials']} | 线性密钥位={len(res['recovered_linear_key_bits'])} | 新鲜密钥校验={res['fresh_key_verified']} | verified={res['verified']}")
+    return 0
+
+
+def cmd_dfa_cpa(args: argparse.Namespace) -> int:
+    from .analysis import fault_sidechannel
+    if args.mode == "dfa":
+        res = fault_sidechannel.run_aes128_dfa_piret_quisquater(seed=args.seed)
+    elif args.mode == "cpa":
+        res = fault_sidechannel.run_aes128_cpa_simulation(num_traces=args.traces, noise_sigma=args.noise, seed=args.seed)
+    elif args.mode == "sifa":
+        res = fault_sidechannel.run_aes_sifa_simulation(seed=args.seed)
+    else:
+        res = fault_sidechannel.run_physical_cryptanalysis_suite(seed=args.seed)
+    if args.json:
+        print(json.dumps(res, ensure_ascii=False, indent=2))
+    else:
+        print(f"=== AES-128 物理侧信道与故障分析 ({args.mode}) | verified={res['verified']} ===")
+        if args.mode == "suite":
+            print(f"  DFA (Piret-Quisquater): {res['dfa_aes128']['total_faults_injected']} 故障恢复完整密钥={res['dfa_aes128']['verified']} | key={res['dfa_aes128']['recovered_master_key_hex']}")
+            print(f"  CPA (Brier-Clavier-Olivier): {res['cpa_aes128']['num_traces']} 条曲线恢复={res['cpa_aes128']['bytes_recovered']}/16 字节 | avg|r|={res['cpa_aes128']['mean_best_correlation']}")
+            print(f"  SIFA (CHES 2018 SEI): {res['sifa_aes_byte']['ineffective_samples']} 样本恢复字节={res['sifa_aes_byte']['recovered_key_byte']} (SEI={res['sifa_aes_byte']['best_sei']})")
+        else:
+            print(json.dumps({k: v for k, v in res.items() if not isinstance(v, (list, dict))}, ensure_ascii=False))
+    return 0
+
+
+def cmd_quantum_eval(args: argparse.Namespace) -> int:
+    from .analysis import quantum_analyzer
+    if args.mode == "grover":
+        res = quantum_analyzer.evaluate_grover_maxdepth(args.cipher.lower())
+    elif args.mode == "collision":
+        res = quantum_analyzer.evaluate_quantum_collision(args.digest_bits)
+    elif args.mode == "simon":
+        res = quantum_analyzer.evaluate_simon_and_gms(args.construction.lower())
+    else:
+        res = quantum_analyzer.audit_quantum_portfolio()
+    if args.json:
+        print(json.dumps(res, ensure_ascii=False, indent=2))
+    else:
+        if args.mode == "portfolio":
+            print(f"=== 后量子对称密码资源全量评估 ({res['grover_count']} 种原语) ===")
+            for g in res["grover_profiles"]:
+                md40 = g["maxdepth_tradeoffs"][0]
+                print(f"{g['name']:18s} | Cat-{g['nist_pq_category']} | 无约束 T=2^{g['unconstrained_t_gates_log2']:<5.1f} DW=2^{g['unconstrained_dw_cost_log2']:<5.1f} | MAXDEPTH 2^40: T=2^{md40['total_t_gates_log2']:<5.1f} DW=2^{md40['dw_cost_log2']:<5.1f}")
+        elif args.mode == "grover":
+            print(f"=== Grover + MAXDEPTH 评估：{res['name']} (NIST Cat-{res['nist_pq_category']}) ===")
+            print(f"无约束: T=2^{res['unconstrained_t_gates_log2']} | Depth=2^{res['unconstrained_t_depth_log2']} | DW=2^{res['unconstrained_dw_cost_log2']}")
+            for m in res["maxdepth_tradeoffs"]:
+                print(f"  MAXDEPTH=2^{m['maxdepth_log2']}: 并行机 2^{m['parallel_machines_log2']} | 总 T-门 2^{m['total_t_gates_log2']} | DW 2^{m['dw_cost_log2']}")
+        else:
+            print(json.dumps(res, ensure_ascii=False, indent=2))
     return 0
 
 

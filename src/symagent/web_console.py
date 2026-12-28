@@ -5,13 +5,15 @@ Powers two seamlessly integrated user workflows inside the browser:
    CLI subcommand via ``sys.executable -m symagent`` (``shell=False`` — no
    arbitrary shell execution), capturing UTF-8 stdout/stderr and exit codes.
 2. **Visual Workbench Engine** (``get_workbench_catalog`` &
-   ``run_workbench_action``): point-and-click execution of all 130 ciphers' live
-   KAT verification, CLAASP CipherDAG analysis (26 presets incl. 18 SPN ciphers),
+   ``run_workbench_action``): point-and-click execution of all 145 ciphers' live
+   KAT verification, CLAASP CipherDAG analysis (27 presets incl. 19 SPN ciphers),
    4-format formal model export with downloadable files, SPN Hull clustering,
    Rebound/Super-Sbox analysis, MitM bidirectional DAG analysis, Empirical
-   fresh-key calibration, 19x 8-bit S-box FWHT+ANF audit, formal UNSAT proving,
+   fresh-key calibration, 21x 8-bit S-box FWHT+ANF audit, formal UNSAT proving,
+   Wide-Trail MDS & 4r CP-SAT optimality, Conditional Cube (Ascon/Trivium),
+   AES-128 Physical DFA/CPA/SIFA recovery, Quantum Grover MAXDEPTH/CNS/Simon,
    AlphaEvolve evolutionary distinguishers, sboxU invariants & affine equivalence,
-   AutoDiVer realizability, 602 runnable paper reproductions, frontier cipher
+   AutoDiVer realizability, 632 runnable paper reproductions, frontier cipher
    demos, and the 5-challenge blind benchmark.
 """
 
@@ -42,12 +44,16 @@ QUICK_CONSOLE_COMMANDS: List[Dict[str, str]] = [
     {"group": "形式化与前沿", "label": "导出 SPECK32 4格式模型", "cmd": "export-model speck32 --rounds 2"},
     {"group": "形式化与前沿", "label": "SPN 差分壳聚类 (PRESENT)", "cmd": "spn-hull present --rounds 2"},
     {"group": "形式化与前沿", "label": "Rebound 回弹分析 (SKINNY)", "cmd": "rebound skinny"},
-    {"group": "形式化与前沿", "label": "19 个 8-bit S盒全量审计", "cmd": "audit-sboxes-8bit"},
+    {"group": "形式化与前沿", "label": "21 个 8-bit S盒全量审计", "cmd": "audit-sboxes-8bit"},
+    {"group": "形式化与前沿", "label": "宽轨迹 MDS 证明 (AES)", "cmd": "wide-trail --slug aes --rounds 4"},
+    {"group": "形式化与前沿", "label": "条件立方坍缩 (Ascon 3r)", "cmd": "cond-cube ascon --rounds 3"},
+    {"group": "形式化与前沿", "label": "AES-128 物理 DFA/CPA/SIFA", "cmd": "dfa-cpa --mode suite"},
+    {"group": "形式化与前沿", "label": "后量子 Grover MAXDEPTH 评估", "cmd": "quantum-eval --mode portfolio"},
     {"group": "形式化与前沿", "label": "进化区分器 (SPECK32)", "cmd": "evolve-distinguisher speck32 --rounds 3"},
     {"group": "形式化与前沿", "label": "5项盲测发现基准", "cmd": "blind-bench"},
     {"group": "知识库与复现", "label": "语义搜索: 密钥承诺 AEAD", "cmd": 'semantic-search "密钥承诺 AEAD"'},
-    {"group": "知识库与复现", "label": "列出全部 602 篇可复现论文", "cmd": "repro-paper --list"},
-    {"group": "知识库与复现", "label": "查看 130 算法攻击前沿", "cmd": "attack-frontier"},
+    {"group": "知识库与复现", "label": "列出全部 632 篇可复现论文", "cmd": "repro-paper --list"},
+    {"group": "知识库与复现", "label": "查看 145 算法攻击前沿", "cmd": "attack-frontier"},
     {"group": "知识库与复现", "label": "运行论文复现示例", "cmd": "repro-paper eprint-2024-877"},
 ]
 
@@ -277,7 +283,7 @@ def get_workbench_catalog(conn: sqlite3.Connection) -> Dict[str, Any]:
             "implemented": c["slug"] in impl_set,
         })
 
-    from .analysis import sbox_analyzer, spn_ciphers
+    from .analysis import quantum_analyzer, sbox_analyzer, spn_ciphers, wide_trail
 
     sboxes = [
         {"id": k, "label": v["label"]}
@@ -291,6 +297,14 @@ def get_workbench_catalog(conn: sqlite3.Connection) -> Dict[str, Any]:
         {"id": slug, "label": f"{spec.name} ({spec.block_bits}b SPN)"}
         for slug, spec in spn_ciphers.ALL_SPN_SPECS.items()
     ]
+    diffusion_layers = [
+        {"id": slug, "label": spec["name"]}
+        for slug, spec in wide_trail.DIFFUSION_SPECS.items()
+    ]
+    quantum_profiles = [
+        {"id": slug, "label": f"{prof['name']} ({prof['key_bits']}b)"}
+        for slug, prof in quantum_analyzer.QUANTUM_CIRCUIT_PROFILES.items()
+    ]
     repros = paper_repro_suite.list_reproductions()
     return {
         "ciphers": ciphers,
@@ -299,6 +313,8 @@ def get_workbench_catalog(conn: sqlite3.Connection) -> Dict[str, Any]:
         "evolve_targets": EVOLVE_TARGETS,
         "sboxes": sboxes,
         "sboxes_8bit": sboxes_8bit,
+        "diffusion_layers": diffusion_layers,
+        "quantum_profiles": quantum_profiles,
         "frontier_demos": FRONTIER_DEMOS,
         "repro_papers": repros,
         "quick_commands": QUICK_CONSOLE_COMMANDS,
@@ -808,6 +824,218 @@ def run_workbench_action(
                 {"label": "轮数", "value": str(rounds)},
                 {"label": "求解状态", "value": str(res.get("status", "-"))},
                 {"label": "形式化证明", "value": "✅ 严格 UNSAT" if proven else "⚠️ 可达 (SAT)"},
+            ],
+            "data": res,
+            "elapsed_seconds": round(time.time() - t0, 4),
+        }
+
+    if act == "wide_trail":
+        from .analysis import wide_trail
+
+        slug = str(p.get("slug") or "").strip().lower()
+        rounds = max(1, min(int(p.get("rounds") or 4), 8))
+        if slug:
+            if slug not in wide_trail.DIFFUSION_SPECS:
+                return {"ok": False, "action": act, "error": f"不支持的扩散层：{slug}"}
+            mat = wide_trail.analyze_diffusion_matrix(slug)
+            wt = wide_trail.prove_wide_trail_active_bound(slug, rounds=rounds, timeout=10.0)
+            res = {"matrix": mat, "wide_trail_bound": wt, "verified": bool(mat["verified"] and wt["verified"])}
+            return {
+                "ok": res["verified"],
+                "action": act,
+                "title": f"宽轨迹扩散层 MDS 与活跃 S 盒证明：{mat['name']} ({rounds} 轮)",
+                "summary": (
+                    f"DBN={mat['differential_branch_number']} / LBN={mat['linear_branch_number']}，"
+                    f"MDS={'✅ 是' if mat['is_mds'] else '否'}，对合={'是' if mat['is_involutive'] else '否'}，"
+                    f"CP-SAT 严格证明 {rounds} 轮最小活跃 S 盒 = {wt['min_active_sboxes']}（逐轮 {wt['per_round_active']}）。"
+                ),
+                "metrics": [
+                    {"label": "分支数 DBN/LBN", "value": f"{mat['differential_branch_number']}/{mat['linear_branch_number']}"},
+                    {"label": "MDS 完备性", "value": "✅ MDS" if mat["is_mds"] else "非 MDS"},
+                    {"label": f"{rounds} 轮最小活跃", "value": str(wt["min_active_sboxes"])},
+                    {"label": "求解状态", "value": str(wt["status"]).upper()},
+                ],
+                "data": res,
+                "elapsed_seconds": round(time.time() - t0, 4),
+            }
+        res = wide_trail.audit_all_diffusion_layers()
+        return {
+            "ok": bool(res.get("all_verified")),
+            "action": act,
+            "title": f"全部 {res['count']} 种对称密码扩散层 MDS 与 4 轮宽轨迹审计矩阵",
+            "summary": f"全部 {res['count']} 种工业/学术扩散层均由 CP-SAT 证明 4 轮最优活跃 S 盒下界（含 {res['mds_count']} 个 MDS、{res['involutive_count']} 个对合矩阵）。",
+            "metrics": [
+                {"label": "扩散层总数", "value": str(res["count"])},
+                {"label": "MDS 矩阵数", "value": str(res["mds_count"])},
+                {"label": "对合矩阵数", "value": str(res["involutive_count"])},
+                {"label": "全量最优证明", "value": "✅ 100%" if res.get("all_verified") else "⚠️"},
+            ],
+            "data": res,
+            "elapsed_seconds": round(time.time() - t0, 4),
+        }
+
+    if act == "conditional_cube":
+        from .analysis import conditional_cube
+
+        cipher = str(p.get("cipher") or "ascon").strip().lower()
+        rounds = int(p.get("rounds") or (3 if cipher == "ascon" else 288))
+        cube_dim = max(2, min(int(p.get("cube_dim") or 4), 6))
+        seed = int(p.get("seed") or 42)
+        res = conditional_cube.analyze_conditional_cube(cipher, rounds=rounds, cube_dim=cube_dim, seed=seed)
+        if cipher == "ascon":
+            mc = float(res.get("mean_balanced_bits_conditioned", 0.0))
+            mp = float(res.get("mean_balanced_bits_plain", 0.0))
+            gain = round(mc - mp, 2)
+            summary = (
+                f"Ascon {res['rounds']} 轮（维数 {res['cube_dimension']}）：对角条件化立方实现平均 "
+                f"{mc}/320 平衡位（对比朴素立方 {mp}/320，坍缩增益 +{gain} bits）。"
+            )
+            metrics = [
+                {"label": "目标算法", "value": f"Ascon-{res['rounds']}r"},
+                {"label": "立方维数", "value": f"dim={res['cube_dimension']}"},
+                {"label": "条件化平衡位", "value": f"{mc}/320"},
+                {"label": "坍缩增益", "value": f"+{gain} bits"},
+            ]
+        else:
+            summary = (
+                f"Trivium {res['init_rounds']}/{res['full_init_rounds']} 初始化轮（dim={res['cube_dimension']}）："
+                f"BLR 线性检验 {res['blr_passed']}/{res['blr_trials']}，恢复线性密钥位 {len(res['recovered_linear_key_bits'])} 个，新鲜密钥校验 {res['fresh_key_verified']}。"
+            )
+            metrics = [
+                {"label": "初始化轮数", "value": f"{res['init_rounds']}/{res['full_init_rounds']}"},
+                {"label": "BLR 检验", "value": f"{res['blr_passed']}/{res['blr_trials']}"},
+                {"label": "恢复密钥位", "value": str(len(res["recovered_linear_key_bits"]))},
+                {"label": "新鲜密钥复核", "value": str(res["fresh_key_verified"])},
+            ]
+        return {
+            "ok": bool(res.get("verified")),
+            "action": act,
+            "title": f"条件立方分析 (Conditional Cube)：{cipher.upper()}",
+            "summary": summary,
+            "metrics": metrics,
+            "data": res,
+            "elapsed_seconds": round(time.time() - t0, 4),
+        }
+
+    if act == "physical_suite":
+        from .analysis import fault_sidechannel
+
+        mode = str(p.get("mode") or "suite").strip().lower()
+        seed = int(p.get("seed") or 42)
+        if mode == "dfa":
+            res = fault_sidechannel.run_aes128_dfa_piret_quisquater(seed=seed)
+            summary = f"第 9 轮 MixColumns 前注入 {res['total_faults_injected']} 个单字节故障，精确恢复完整 AES-128 主密钥 {res['recovered_master_key_hex']}。"
+            metrics = [
+                {"label": "故障数", "value": str(res["total_faults_injected"])},
+                {"label": "每列剩余候选", "value": str(res["remaining_candidates_per_column"])},
+                {"label": "主密钥恢复", "value": "✅ 128/128 bit" if res["verified"] else "⚠️"},
+            ]
+        elif mode == "cpa":
+            res = fault_sidechannel.run_aes128_cpa_simulation(
+                num_traces=max(40, min(int(p.get("num_traces") or 120), 400)),
+                noise_sigma=float(p.get("noise_sigma") or 1.2),
+                seed=seed,
+            )
+            summary = f"在 σ={res['noise_sigma']} 高斯噪声下采样 {res['num_traces']} 条汉明重量功耗曲线，恢复 {res['bytes_recovered']}/16 字节（平均相关系数 |r|={res['mean_best_correlation']}）。"
+            metrics = [
+                {"label": "曲线数量", "value": str(res["num_traces"])},
+                {"label": "恢复字节", "value": f"{res['bytes_recovered']}/16"},
+                {"label": "平均 |r|", "value": str(res["mean_best_correlation"])},
+            ]
+        elif mode == "sifa":
+            res = fault_sidechannel.run_aes_sifa_simulation(seed=seed)
+            summary = f"仅观察 {res['ineffective_samples']} 条无效故障密文，通过平方欧氏失衡 SEI={res['best_sei']}（次优 {res['second_best_sei']}）精确恢复密钥字节 {res['recovered_key_byte']}。"
+            metrics = [
+                {"label": "无效故障样本", "value": str(res["ineffective_samples"])},
+                {"label": "最优 SEI", "value": str(res["best_sei"])},
+                {"label": "恢复密钥字节", "value": str(res["recovered_key_byte"])},
+            ]
+        else:
+            res = fault_sidechannel.run_physical_cryptanalysis_suite(seed=seed)
+            summary = (
+                f"一次性完成 AES-128 三项物理攻击实测复现：DFA 8 故障全密钥恢复={'✅' if res['dfa_aes128']['verified'] else '⚠️'}，"
+                f"CPA {res['cpa_aes128']['bytes_recovered']}/16 字节恢复，SIFA SEI={res['sifa_aes_byte']['best_sei']} 精确恢复。"
+            )
+            metrics = [
+                {"label": "DFA 恢复", "value": "128/128 bit" if res["dfa_aes128"]["verified"] else "失败"},
+                {"label": "CPA 恢复", "value": f"{res['cpa_aes128']['bytes_recovered']}/16 B"},
+                {"label": "SIFA SEI", "value": str(res["sifa_aes_byte"]["best_sei"])},
+                {"label": "全套件核验", "value": "✅ 3/3" if res["verified"] else "⚠️"},
+            ]
+        return {
+            "ok": bool(res.get("verified")),
+            "action": act,
+            "title": f"AES-128 物理侧信道与故障注入分析 ({mode.upper()})",
+            "summary": summary,
+            "metrics": metrics,
+            "data": res,
+            "elapsed_seconds": round(time.time() - t0, 4),
+        }
+
+    if act == "quantum_eval":
+        from .analysis import quantum_analyzer
+
+        mode = str(p.get("mode") or "portfolio").strip().lower()
+        if mode == "grover":
+            c = str(p.get("cipher") or "aes-128").strip().lower()
+            res = quantum_analyzer.evaluate_grover_maxdepth(c)
+            md40 = res["maxdepth_tradeoffs"][0]
+            return {
+                "ok": True,
+                "action": act,
+                "title": f"Grover + NIST MAXDEPTH 量子资源评估：{res['name']}",
+                "summary": f"NIST PQ 等级 Cat-{res['nist_pq_category']}；无约束 T-门 2^{res['unconstrained_t_gates_log2']} / DW 2^{res['unconstrained_dw_cost_log2']}；MAXDEPTH=2^40 下总 T-门升至 2^{md40['total_t_gates_log2']}。",
+                "metrics": [
+                    {"label": "NIST PQ 等级", "value": f"Category {res['nist_pq_category']}"},
+                    {"label": "无约束 T-门", "value": f"2^{res['unconstrained_t_gates_log2']}"},
+                    {"label": "MD=2^40 T-门", "value": f"2^{md40['total_t_gates_log2']}"},
+                    {"label": "MD=2^40 DW", "value": f"2^{md40['dw_cost_log2']}"},
+                ],
+                "data": res,
+                "elapsed_seconds": round(time.time() - t0, 4),
+            }
+        if mode == "collision":
+            dbits = int(p.get("digest_bits") or 256)
+            res = quantum_analyzer.evaluate_quantum_collision(dbits)
+            return {
+                "ok": True,
+                "action": act,
+                "title": f"{dbits}-bit 哈希量子碰撞权衡 (Rho vs BHT vs CNS)",
+                "summary": f"经典 Rho 2^{res['classical_birthday_rho']['time_log2']}，BHT (需 qRAM) 2^{res['quantum_bht_1998']['time_log2']}，无 qRAM CNS 2^{res['quantum_cns_2017']['time_log2']}（经典存储 2^{res['quantum_cns_2017']['classical_memory_log2']}）。",
+                "metrics": [
+                    {"label": "经典 Rho", "value": f"2^{res['classical_birthday_rho']['time_log2']}"},
+                    {"label": "BHT (qRAM)", "value": f"2^{res['quantum_bht_1998']['time_log2']}"},
+                    {"label": "CNS (无 qRAM)", "value": f"2^{res['quantum_cns_2017']['time_log2']}"},
+                ],
+                "data": res,
+                "elapsed_seconds": round(time.time() - t0, 4),
+            }
+        if mode == "simon":
+            cons = str(p.get("construction") or "even-mansour").strip().lower()
+            res = quantum_analyzer.evaluate_simon_and_gms(cons)
+            return {
+                "ok": True,
+                "action": act,
+                "title": f"Simon / Grover-meets-Simon Q2 分析：{res['name']}",
+                "summary": f"经典安全 2^{res['classical_security_log2']} → Q2 叠加查询仅 2^{res['quantum_queries_log2']}（时间 2^{res['quantum_time_log2']}）；Q1 离线模型不受影响。",
+                "metrics": [
+                    {"label": "经典安全", "value": f"2^{res['classical_security_log2']}"},
+                    {"label": "Q2 量子查询", "value": f"2^{res['quantum_queries_log2']}"},
+                    {"label": "Q2 时间", "value": f"2^{res['quantum_time_log2']}"},
+                ],
+                "data": res,
+                "elapsed_seconds": round(time.time() - t0, 4),
+            }
+        res = quantum_analyzer.audit_quantum_portfolio()
+        return {
+            "ok": True,
+            "action": act,
+            "title": f"后量子对称密码全组合评估（{res['grover_count']} 原语 + CNS 碰撞 + Simon Q2）",
+            "summary": f"系统核算 {res['grover_count']} 种对称原语在无约束与 NIST MAXDEPTH (2^40/2^64/2^96) 下的可逆电路开销，并附 256/512-bit 碰撞与 4 类 Q2 Simon 结构对照。",
+            "metrics": [
+                {"label": "Grover 原语数", "value": str(res["grover_count"])},
+                {"label": "碰撞权衡", "value": "256b & 512b"},
+                {"label": "Simon Q2 结构", "value": str(len(res["simon_q2_constructions"]))},
             ],
             "data": res,
             "elapsed_seconds": round(time.time() - t0, 4),

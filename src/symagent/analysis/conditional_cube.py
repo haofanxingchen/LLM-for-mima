@@ -64,6 +64,7 @@ def analyze_ascon_conditional_cube(
     t0 = time.time()
     rng = random.Random(seed)
     dim = max(2, min(int(cube_dim), 8))
+    keys = max(12, int(keys)) if rounds >= 4 else int(keys)
     iv_const = 0x80400C0600000000
     cube_positions = list(range(dim))
 

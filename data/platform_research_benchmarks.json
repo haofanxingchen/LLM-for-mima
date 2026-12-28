@@ -1,11 +1,11 @@
 {
-  "generated_at": "2026-12-28T15:21:06Z",
+  "generated_at": "2026-12-28T16:47:41Z",
   "seed": 2026,
-  "total_elapsed_seconds": 160.358,
+  "total_elapsed_seconds": 258.21,
   "experiment_1_spn_hull": {
-    "title": "18-SPN 差分壳与线性壳多轨迹聚类增益基准",
-    "diff_spn_count": 18,
-    "diff_clustered_count": 5,
+    "title": "19-SPN 差分壳与线性壳多轨迹聚类增益基准",
+    "diff_spn_count": 19,
+    "diff_clustered_count": 6,
     "max_diff_gap_log2": 2.584963,
     "linear_spn_count": 10,
     "linear_clustered_count": 3,
@@ -17,30 +17,30 @@
         "spec_name": "PRESENT",
         "block_bits": 64,
         "rounds": 3,
-        "input_diff": "00000000000f0000",
-        "output_diff": "0000100100001001",
+        "input_diff": "00000000d00d0000",
+        "output_diff": "0000020000000200",
         "best_active": 4,
         "trail_count": 1,
         "best_log2": -8.0,
         "log2_lower_bound": -8.0,
         "gap_log2": 0.0,
         "verified": true,
-        "solve_seconds": 2.6022
+        "solve_seconds": 4.2998
       },
       {
         "cipher": "gift",
         "spec_name": "GIFT-64",
         "block_bits": 64,
         "rounds": 3,
-        "input_diff": "0000000a00000000",
-        "output_diff": "0000000000200010",
+        "input_diff": "000a000000000000",
+        "output_diff": "0008000000020001",
         "best_active": 3,
         "trail_count": 1,
         "best_log2": -7.0,
         "log2_lower_bound": -7.0,
         "gap_log2": 0.0,
         "verified": true,
-        "solve_seconds": 3.258
+        "solve_seconds": 5.6405
       },
       {
         "cipher": "rectangle",
@@ -55,7 +55,7 @@
         "log2_lower_bound": -7.0,
         "gap_log2": 0.0,
         "verified": true,
-        "solve_seconds": 2.3051
+        "solve_seconds": 3.9588
       },
       {
         "cipher": "skinny",
@@ -70,37 +70,37 @@
         "log2_lower_bound": -10.0,
         "gap_log2": 0.0,
         "verified": true,
-        "solve_seconds": 2.0807
+        "solve_seconds": 3.332
       },
       {
         "cipher": "led",
         "spec_name": "LED",
         "block_bits": 64,
         "rounds": 3,
-        "input_diff": "10000b0000f0000f",
-        "output_diff": "a5752def431c6aa9",
+        "input_diff": "00f0000f30000800",
+        "output_diff": "6327aece8ff1e14a",
         "best_active": 9,
         "trail_count": 1,
         "best_log2": -18.0,
         "log2_lower_bound": -18.0,
         "gap_log2": 0.0,
         "verified": true,
-        "solve_seconds": 11.0294
+        "solve_seconds": 15.2117
       },
       {
         "cipher": "midori",
         "spec_name": "MIDORI-64",
         "block_bits": 64,
         "rounds": 3,
-        "input_diff": "0200000000020020",
-        "output_diff": "0111111010110000",
+        "input_diff": "000c00000900c000",
+        "output_diff": "2202202200000222",
         "best_active": 7,
         "trail_count": 12,
         "best_log2": -14.0,
         "log2_lower_bound": -11.830075,
         "gap_log2": 2.169925,
         "verified": true,
-        "solve_seconds": 5.4923
+        "solve_seconds": 8.0421
       },
       {
         "cipher": "prince",
@@ -115,7 +115,7 @@
         "log2_lower_bound": -14.0,
         "gap_log2": 0.0,
         "verified": true,
-        "solve_seconds": 4.0987
+        "solve_seconds": 5.9043
       },
       {
         "cipher": "mantis",
@@ -130,22 +130,22 @@
         "log2_lower_bound": -11.830075,
         "gap_log2": 2.169925,
         "verified": true,
-        "solve_seconds": 4.8593
+        "solve_seconds": 6.311
       },
       {
         "cipher": "qarma64",
         "spec_name": "QARMA-64",
         "block_bits": 64,
         "rounds": 3,
-        "input_diff": "00c00000c0000c00",
-        "output_diff": "e050daa0e5000aa0",
+        "input_diff": "000c00000e00c000",
+        "output_diff": "005e0aa0050e0aad",
         "best_active": 7,
-        "trail_count": 4,
+        "trail_count": 3,
         "best_log2": -14.0,
-        "log2_lower_bound": -13.790547,
-        "gap_log2": 0.209453,
+        "log2_lower_bound": -13.830075,
+        "gap_log2": 0.169925,
         "verified": true,
-        "solve_seconds": 3.5772
+        "solve_seconds": 3.8698
       },
       {
         "cipher": "craft",
@@ -160,7 +160,7 @@
         "log2_lower_bound": -5.415037,
         "gap_log2": 2.584963,
         "verified": true,
-        "solve_seconds": 4.1095
+        "solve_seconds": 4.7598
       },
       {
         "cipher": "noekeon",
@@ -175,7 +175,7 @@
         "log2_lower_bound": -8.0,
         "gap_log2": 0.0,
         "verified": true,
-        "solve_seconds": 5.233
+        "solve_seconds": 6.2934
       },
       {
         "cipher": "serpent",
@@ -190,7 +190,7 @@
         "log2_lower_bound": -6.0,
         "gap_log2": 0.0,
         "verified": true,
-        "solve_seconds": 2.8069
+        "solve_seconds": 3.2833
       },
       {
         "cipher": "gift-cofb",
@@ -205,22 +205,22 @@
         "log2_lower_bound": -3.415037,
         "gap_log2": 0.0,
         "verified": true,
-        "solve_seconds": 3.2713
+        "solve_seconds": 3.6501
       },
       {
         "cipher": "photon",
         "spec_name": "PHOTON-144",
         "block_bits": 144,
         "rounds": 2,
-        "input_diff": "0000000005000000b0000003c00000000000",
-        "output_diff": "e0506050a0b060906010c0e0c050a0f0e080",
+        "input_diff": "00000f00000005000000f000000d00000000",
+        "output_diff": "0e3e000df5000e960004110001bc000a1f00",
         "best_active": 7,
         "trail_count": 1,
         "best_log2": -14.0,
         "log2_lower_bound": -14.0,
         "gap_log2": 0.0,
         "verified": true,
-        "solve_seconds": 14.0063
+        "solve_seconds": 14.0978
       },
       {
         "cipher": "spongent",
@@ -235,7 +235,7 @@
         "log2_lower_bound": -4.0,
         "gap_log2": 0.0,
         "verified": true,
-        "solve_seconds": 2.0401
+        "solve_seconds": 2.3832
       },
       {
         "cipher": "klein",
@@ -250,7 +250,7 @@
         "log2_lower_bound": -17.0,
         "gap_log2": 0.0,
         "verified": true,
-        "solve_seconds": 5.7588
+        "solve_seconds": 6.4696
       },
       {
         "cipher": "princev2",
@@ -265,7 +265,7 @@
         "log2_lower_bound": -14.0,
         "gap_log2": 0.0,
         "verified": true,
-        "solve_seconds": 4.6308
+        "solve_seconds": 4.8848
       },
       {
         "cipher": "qarmav2",
@@ -280,7 +280,22 @@
         "log2_lower_bound": -13.901968,
         "gap_log2": 0.098032,
         "verified": true,
-        "solve_seconds": 3.4077
+        "solve_seconds": 3.6235
+      },
+      {
+        "cipher": "joltik",
+        "spec_name": "Joltik-BC-64",
+        "block_bits": 64,
+        "rounds": 3,
+        "input_diff": "0d000010000b1000",
+        "output_diff": "df92ab6c2819cb75",
+        "best_active": 9,
+        "trail_count": 2,
+        "best_log2": -18.0,
+        "log2_lower_bound": -17.678072,
+        "gap_log2": 0.321928,
+        "verified": true,
+        "solve_seconds": 8.4399
       }
     ],
     "linear_rows": [
@@ -294,31 +309,31 @@
         "log2_sum_squares": -8.0,
         "gap_sq_vs_best": 0.0,
         "verified": true,
-        "solve_seconds": 4.5142
+        "solve_seconds": 4.9221
       },
       {
         "cipher": "gift",
         "rounds": 3,
         "input_mask": "0c00000000000000",
-        "output_mask": "0002000100000004",
+        "output_mask": "0002000100080004",
         "trail_count": 1,
         "best_correlation_log2": -3.0,
         "log2_sum_squares": -6.0,
         "gap_sq_vs_best": 0.0,
         "verified": true,
-        "solve_seconds": 4.2498
+        "solve_seconds": 4.4191
       },
       {
         "cipher": "rectangle",
         "rounds": 3,
-        "input_mask": "0010001800080000",
-        "output_mask": "0001000200000000",
+        "input_mask": "0000000000100010",
+        "output_mask": "0010006000020000",
         "trail_count": 1,
         "best_correlation_log2": -4.0,
         "log2_sum_squares": -8.0,
         "gap_sq_vs_best": 0.0,
         "verified": true,
-        "solve_seconds": 4.2667
+        "solve_seconds": 4.6583
       },
       {
         "cipher": "skinny",
@@ -330,7 +345,7 @@
         "log2_sum_squares": -8.633678,
         "gap_sq_vs_best": 1.366322,
         "verified": true,
-        "solve_seconds": 6.7366
+        "solve_seconds": 9.2408
       },
       {
         "cipher": "midori",
@@ -342,31 +357,31 @@
         "log2_sum_squares": -7.830075,
         "gap_sq_vs_best": 0.169925,
         "verified": true,
-        "solve_seconds": 2.4669
+        "solve_seconds": 4.0619
       },
       {
         "cipher": "prince",
         "rounds": 3,
-        "input_mask": "0000000000000a1a",
-        "output_mask": "2302200002212230",
+        "input_mask": "0663000000000000",
+        "output_mask": "3053037776605506",
         "trail_count": 1,
         "best_correlation_log2": -7.0,
         "log2_sum_squares": -14.0,
         "gap_sq_vs_best": 0.0,
         "verified": true,
-        "solve_seconds": 4.6592
+        "solve_seconds": 10.3086
       },
       {
         "cipher": "princev2",
         "rounds": 3,
-        "input_mask": "0000000008880000",
-        "output_mask": "0024000224204202",
+        "input_mask": "0663000000000000",
+        "output_mask": "3053037776605506",
         "trail_count": 1,
         "best_correlation_log2": -7.0,
         "log2_sum_squares": -14.0,
         "gap_sq_vs_best": 0.0,
         "verified": true,
-        "solve_seconds": 6.1034
+        "solve_seconds": 9.137
       },
       {
         "cipher": "klein",
@@ -378,19 +393,19 @@
         "log2_sum_squares": -10.0,
         "gap_sq_vs_best": 0.0,
         "verified": true,
-        "solve_seconds": 2.8223
+        "solve_seconds": 4.61
       },
       {
         "cipher": "led",
         "rounds": 2,
-        "input_mask": "0000000e70000400",
-        "output_mask": "8060e060b0704040",
+        "input_mask": "0020000700000e00",
+        "output_mask": "90103010d0b0c0e0",
         "trail_count": 1,
         "best_correlation_log2": -5.0,
         "log2_sum_squares": -10.0,
         "gap_sq_vs_best": 0.0,
         "verified": true,
-        "solve_seconds": 3.9349
+        "solve_seconds": 6.2211
       },
       {
         "cipher": "craft",
@@ -402,10 +417,10 @@
         "log2_sum_squares": -2.0,
         "gap_sq_vs_best": 2.0,
         "verified": true,
-        "solve_seconds": 2.4096
+        "solve_seconds": 3.6014
       }
     ],
-    "elapsed_seconds": 126.732
+    "elapsed_seconds": 175.637
   },
   "experiment_2_empirical_calibration": {
     "title": "新鲜密钥区分器实测校准与高轮阴性对照基准",
@@ -511,14 +526,14 @@
       {
         "cipher": "klein",
         "rounds": 2,
-        "input_diff": "0060000000006000",
-        "output_diff": "a0fb5ba03b00a03b",
+        "input_diff": "e050000000000010",
+        "output_diff": "20206040a05050f0",
         "single_trail_log2": -10.0,
         "hull_lb_log2": -10.0,
         "samples": 8192,
-        "hits": 6,
-        "empirical_prob_log2": -10.415,
-        "z_score": 2.45,
+        "hits": 4,
+        "empirical_prob_log2": -11.0,
+        "z_score": 2.0,
         "two_half_confirmed": true,
         "verified": true
       }
@@ -646,11 +661,11 @@
     ],
     "all_diff_confirmed": true,
     "all_neg_clean": true,
-    "elapsed_seconds": 30.496
+    "elapsed_seconds": 46.784
   },
   "experiment_3_rebound_18spn": {
-    "title": "全 18 个统一 SPN 2 轮 Rebound 入站求解与出站自由度基准",
-    "count": 18,
+    "title": "全 19 个统一 SPN 2 轮 Rebound 入站求解与出站自由度基准",
+    "count": 19,
     "all_concrete_pairs_verified": true,
     "rows": [
       {
@@ -665,7 +680,7 @@
         "dof_sufficient": true,
         "concrete_pair_verified": true,
         "verified": true,
-        "elapsed_seconds": 0.0014
+        "elapsed_seconds": 0.002
       },
       {
         "cipher": "gift",
@@ -679,7 +694,7 @@
         "dof_sufficient": true,
         "concrete_pair_verified": true,
         "verified": true,
-        "elapsed_seconds": 0.0013
+        "elapsed_seconds": 0.0016
       },
       {
         "cipher": "rectangle",
@@ -693,7 +708,7 @@
         "dof_sufficient": true,
         "concrete_pair_verified": true,
         "verified": true,
-        "elapsed_seconds": 0.0011
+        "elapsed_seconds": 0.0015
       },
       {
         "cipher": "skinny",
@@ -707,7 +722,7 @@
         "dof_sufficient": true,
         "concrete_pair_verified": true,
         "verified": true,
-        "elapsed_seconds": 0.0013
+        "elapsed_seconds": 0.0016
       },
       {
         "cipher": "led",
@@ -721,7 +736,7 @@
         "dof_sufficient": true,
         "concrete_pair_verified": true,
         "verified": true,
-        "elapsed_seconds": 0.0013
+        "elapsed_seconds": 0.0015
       },
       {
         "cipher": "midori",
@@ -735,7 +750,7 @@
         "dof_sufficient": true,
         "concrete_pair_verified": true,
         "verified": true,
-        "elapsed_seconds": 0.0013
+        "elapsed_seconds": 0.0015
       },
       {
         "cipher": "prince",
@@ -749,7 +764,7 @@
         "dof_sufficient": true,
         "concrete_pair_verified": true,
         "verified": true,
-        "elapsed_seconds": 0.0014
+        "elapsed_seconds": 0.0015
       },
       {
         "cipher": "mantis",
@@ -763,7 +778,7 @@
         "dof_sufficient": true,
         "concrete_pair_verified": true,
         "verified": true,
-        "elapsed_seconds": 0.0013
+        "elapsed_seconds": 0.0014
       },
       {
         "cipher": "qarma64",
@@ -777,7 +792,7 @@
         "dof_sufficient": true,
         "concrete_pair_verified": true,
         "verified": true,
-        "elapsed_seconds": 0.0013
+        "elapsed_seconds": 0.0015
       },
       {
         "cipher": "craft",
@@ -791,7 +806,7 @@
         "dof_sufficient": true,
         "concrete_pair_verified": true,
         "verified": true,
-        "elapsed_seconds": 0.0013
+        "elapsed_seconds": 0.0014
       },
       {
         "cipher": "noekeon",
@@ -819,7 +834,7 @@
         "dof_sufficient": true,
         "concrete_pair_verified": true,
         "verified": true,
-        "elapsed_seconds": 0.0061
+        "elapsed_seconds": 0.0054
       },
       {
         "cipher": "gift-cofb",
@@ -833,7 +848,7 @@
         "dof_sufficient": true,
         "concrete_pair_verified": true,
         "verified": true,
-        "elapsed_seconds": 0.0034
+        "elapsed_seconds": 0.0037
       },
       {
         "cipher": "photon",
@@ -847,7 +862,7 @@
         "dof_sufficient": true,
         "concrete_pair_verified": true,
         "verified": true,
-        "elapsed_seconds": 0.005
+        "elapsed_seconds": 0.0056
       },
       {
         "cipher": "spongent",
@@ -861,7 +876,7 @@
         "dof_sufficient": true,
         "concrete_pair_verified": true,
         "verified": true,
-        "elapsed_seconds": 0.002
+        "elapsed_seconds": 0.0023
       },
       {
         "cipher": "klein",
@@ -875,7 +890,7 @@
         "dof_sufficient": true,
         "concrete_pair_verified": true,
         "verified": true,
-        "elapsed_seconds": 0.0014
+        "elapsed_seconds": 0.0017
       },
       {
         "cipher": "princev2",
@@ -889,7 +904,7 @@
         "dof_sufficient": true,
         "concrete_pair_verified": true,
         "verified": true,
-        "elapsed_seconds": 0.0013
+        "elapsed_seconds": 0.0015
       },
       {
         "cipher": "qarmav2",
@@ -903,18 +918,32 @@
         "dof_sufficient": true,
         "concrete_pair_verified": true,
         "verified": true,
-        "elapsed_seconds": 0.0012
+        "elapsed_seconds": 0.0015
+      },
+      {
+        "cipher": "joltik",
+        "block_bits": 64,
+        "total_rounds": 6,
+        "inbound_rounds": 2,
+        "inbound_dof_log2": 48.0,
+        "outbound_prob_log2": -24.0,
+        "estimated_time_log2": 24.0,
+        "estimated_memory_log2": 16.0,
+        "dof_sufficient": true,
+        "concrete_pair_verified": true,
+        "verified": true,
+        "elapsed_seconds": 0.0017
       }
     ],
-    "elapsed_seconds": 0.038
+    "elapsed_seconds": 0.043
   },
   "experiment_4_sbox8_matrix": {
-    "title": "19 个真实 8-bit S 盒全量密码学指标（DDT/FWHT/Möbius ANF）矩阵",
-    "count": 19,
+    "title": "21 个真实 8-bit S 盒全量密码学指标（DDT/FWHT/Möbius ANF）矩阵",
+    "count": 21,
     "verified": true,
     "optimal_du4_nl112_count": 8,
     "involution_count": 1,
-    "zero_fixed_point_count": 16,
+    "zero_fixed_point_count": 18,
     "items": [
       {
         "name": "AES / Grøstl / SNOW-3G S1 (Rijndael)",
@@ -1609,123 +1638,178 @@
         ],
         "verified": true,
         "slug": "monolith8"
+      },
+      {
+        "name": "RC2 PITABLE 8-bit S-box (RFC 2268)",
+        "bits": 8,
+        "size": 256,
+        "differential_uniformity": 12,
+        "max_diff_prob_log2": -4.415037,
+        "ddt_nonzero_entries": 25758,
+        "linearity": 68,
+        "nonlinearity": 94,
+        "max_linear_corr_log2": -1.912537,
+        "differential_branch_number": 2,
+        "linear_branch_number": 2,
+        "algebraic_degree": 7,
+        "min_coordinate_degree": 7,
+        "fixed_points_count": 0,
+        "opposite_fixed_points_count": 1,
+        "is_involution": false,
+        "cycle_count": 3,
+        "cycle_lengths": [
+          229,
+          14,
+          13
+        ],
+        "verified": true,
+        "slug": "rc2_pi"
+      },
+      {
+        "name": "MD2 Pi-Table 8-bit S-box (RFC 1319)",
+        "bits": 8,
+        "size": 256,
+        "differential_uniformity": 10,
+        "max_diff_prob_log2": -4.678072,
+        "ddt_nonzero_entries": 25639,
+        "linearity": 76,
+        "nonlinearity": 90,
+        "max_linear_corr_log2": -1.752072,
+        "differential_branch_number": 2,
+        "linear_branch_number": 2,
+        "algebraic_degree": 7,
+        "min_coordinate_degree": 7,
+        "fixed_points_count": 0,
+        "opposite_fixed_points_count": 0,
+        "is_involution": false,
+        "cycle_count": 6,
+        "cycle_lengths": [
+          144,
+          42,
+          27,
+          23,
+          17,
+          3
+        ],
+        "verified": true,
+        "slug": "md2_pi"
       }
     ],
-    "elapsed_seconds": 1.228
+    "elapsed_seconds": 1.625
   },
   "experiment_5_dag_formal_and_mitm": {
     "title": "CipherDAG 形式化 UNSAT 证明、4 格式跨求解器导出与 MitM/Biclique 基准",
-    "total_dag_presets": 26,
+    "total_dag_presets": 27,
     "formal_proofs": [
       {
         "preset": "present",
         "rounds": 1,
         "imp_status": "impossible",
         "imp_proven": true,
-        "imp_seconds": 0.1223,
+        "imp_seconds": 0.1705,
         "zc_status": "zero_correlation",
         "zc_proven": true,
-        "zc_seconds": 0.1765
+        "zc_seconds": 0.2329
       },
       {
         "preset": "gift",
         "rounds": 1,
         "imp_status": "impossible",
         "imp_proven": true,
-        "imp_seconds": 0.1242,
+        "imp_seconds": 0.1651,
         "zc_status": "zero_correlation",
         "zc_proven": true,
-        "zc_seconds": 0.1708
+        "zc_seconds": 0.2243
       },
       {
         "preset": "skinny",
         "rounds": 1,
         "imp_status": "impossible",
         "imp_proven": true,
-        "imp_seconds": 0.1431,
+        "imp_seconds": 0.1736,
         "zc_status": "zero_correlation",
         "zc_proven": true,
-        "zc_seconds": 0.1726
+        "zc_seconds": 0.2334
       },
       {
         "preset": "princev2",
         "rounds": 1,
         "imp_status": "impossible",
         "imp_proven": true,
-        "imp_seconds": 0.135,
+        "imp_seconds": 0.1982,
         "zc_status": "zero_correlation",
         "zc_proven": true,
-        "zc_seconds": 0.2122
+        "zc_seconds": 0.2518
       },
       {
         "preset": "klein",
         "rounds": 1,
         "imp_status": "impossible",
         "imp_proven": true,
-        "imp_seconds": 0.1493,
+        "imp_seconds": 0.178,
         "zc_status": "zero_correlation",
         "zc_proven": true,
-        "zc_seconds": 0.2027
+        "zc_seconds": 0.2475
       },
       {
         "preset": "speck32",
         "rounds": 1,
         "imp_status": "impossible",
         "imp_proven": true,
-        "imp_seconds": 0.0051,
+        "imp_seconds": 0.0057,
         "zc_status": "zero_correlation",
         "zc_proven": true,
-        "zc_seconds": 0.0071
+        "zc_seconds": 0.0077
       },
       {
         "preset": "simon32",
         "rounds": 1,
         "imp_status": "impossible",
         "imp_proven": true,
-        "imp_seconds": 0.0162,
+        "imp_seconds": 0.0039,
         "zc_status": "zero_correlation",
         "zc_proven": true,
-        "zc_seconds": 0.0053
+        "zc_seconds": 0.0168
       },
       {
         "preset": "simeck32",
         "rounds": 1,
         "imp_status": "impossible",
         "imp_proven": true,
-        "imp_seconds": 0.0028,
+        "imp_seconds": 0.0036,
         "zc_status": "zero_correlation",
         "zc_proven": true,
-        "zc_seconds": 0.0044
+        "zc_seconds": 0.0058
       },
       {
         "preset": "tea",
         "rounds": 1,
         "imp_status": "impossible",
         "imp_proven": true,
-        "imp_seconds": 0.0081,
+        "imp_seconds": 0.0097,
         "zc_status": "zero_correlation",
         "zc_proven": true,
-        "zc_seconds": 0.0122
+        "zc_seconds": 0.0146
       },
       {
         "preset": "lblock-feistel",
         "rounds": 1,
         "imp_status": "impossible",
         "imp_proven": true,
-        "imp_seconds": 0.0327,
+        "imp_seconds": 0.0396,
         "zc_status": "zero_correlation",
         "zc_proven": true,
-        "zc_seconds": 0.0459
+        "zc_seconds": 0.0626
       },
       {
         "preset": "twine-feistel",
         "rounds": 1,
         "imp_status": "impossible",
         "imp_proven": true,
-        "imp_seconds": 0.0348,
+        "imp_seconds": 0.0499,
         "zc_status": "zero_correlation",
         "zc_proven": true,
-        "zc_seconds": 0.0527
+        "zc_seconds": 0.0657
       }
     ],
     "exports": [
@@ -1998,6 +2082,1071 @@
       }
     ],
     "all_mitm_verified": true,
-    "elapsed_seconds": 3.236
+    "elapsed_seconds": 4.301
+  },
+  "experiment_6_wave2_engines": {
+    "title": "Wave-2 宽轨迹 MDS、条件立方、物理 DFA/CPA/SIFA 与后量子 MAXDEPTH 基准",
+    "wide_trail": {
+      "count": 11,
+      "all_verified": true,
+      "mds_count": 7,
+      "involutive_count": 4,
+      "items": [
+        {
+          "slug": "aes",
+          "name": "AES MixColumns (4×4 GF(2^8) Circulant MDS)",
+          "size": 4,
+          "field": "GF(2^8) / 0x11b",
+          "differential_branch_number": 5,
+          "linear_branch_number": 5,
+          "theoretical_max_bn": 5,
+          "is_mds": true,
+          "is_involutive": false,
+          "expected_bn": 5,
+          "verified": true,
+          "elapsed_seconds": 0.0035,
+          "four_round_min_active": 25,
+          "four_round_per_round": [
+            12,
+            3,
+            2,
+            8
+          ],
+          "four_round_verified": true
+        },
+        {
+          "slug": "led",
+          "name": "LED MixColumnsSerial (4×4 GF(2^4) MDS)",
+          "size": 4,
+          "field": "GF(2^4) / 0x13",
+          "differential_branch_number": 5,
+          "linear_branch_number": 5,
+          "theoretical_max_bn": 5,
+          "is_mds": true,
+          "is_involutive": false,
+          "expected_bn": 5,
+          "verified": true,
+          "elapsed_seconds": 0.0015,
+          "four_round_min_active": 25,
+          "four_round_per_round": [
+            12,
+            8,
+            2,
+            3
+          ],
+          "four_round_verified": true
+        },
+        {
+          "slug": "klein",
+          "name": "KLEIN MixNibbles (4×4 GF(2^8) AES-MDS on 2 half-states)",
+          "size": 4,
+          "field": "GF(2^8) / 0x11b",
+          "differential_branch_number": 5,
+          "linear_branch_number": 5,
+          "theoretical_max_bn": 5,
+          "is_mds": true,
+          "is_involutive": false,
+          "expected_bn": 5,
+          "verified": true,
+          "elapsed_seconds": 0.0042,
+          "four_round_min_active": 25,
+          "four_round_per_round": [
+            12,
+            8,
+            2,
+            3
+          ],
+          "four_round_verified": true
+        },
+        {
+          "slug": "midori",
+          "name": "MIDORI / MANTIS / CRAFT MixColumn (4×4 Binary Involutive)",
+          "size": 4,
+          "field": "GF(2)",
+          "differential_branch_number": 4,
+          "linear_branch_number": 4,
+          "theoretical_max_bn": 5,
+          "is_mds": false,
+          "is_involutive": true,
+          "expected_bn": 4,
+          "verified": true,
+          "elapsed_seconds": 0.0001,
+          "four_round_min_active": 16,
+          "four_round_per_round": [
+            9,
+            3,
+            1,
+            3
+          ],
+          "four_round_verified": true
+        },
+        {
+          "slug": "prince",
+          "name": "PRINCE / PRINCEv2 M0/M1 Matrix (4×4 Binary Involutive)",
+          "size": 4,
+          "field": "GF(2)",
+          "differential_branch_number": 4,
+          "linear_branch_number": 4,
+          "theoretical_max_bn": 5,
+          "is_mds": false,
+          "is_involutive": true,
+          "expected_bn": 4,
+          "verified": true,
+          "elapsed_seconds": 0.0001,
+          "four_round_min_active": 16,
+          "four_round_per_round": [
+            9,
+            3,
+            1,
+            3
+          ],
+          "four_round_verified": true
+        },
+        {
+          "slug": "skinny",
+          "name": "SKINNY / Romulus MixColumns (4×4 Lightweight Binary)",
+          "size": 4,
+          "field": "GF(2)",
+          "differential_branch_number": 2,
+          "linear_branch_number": 2,
+          "theoretical_max_bn": 5,
+          "is_mds": false,
+          "is_involutive": false,
+          "expected_bn": 2,
+          "verified": true,
+          "elapsed_seconds": 0.0,
+          "four_round_min_active": 4,
+          "four_round_per_round": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "four_round_verified": true
+        },
+        {
+          "slug": "photon",
+          "name": "PHOTON-144 MixColumnsSerial (6×6 GF(2^4) MDS)",
+          "size": 6,
+          "field": "GF(2^4) / 0x13",
+          "differential_branch_number": 7,
+          "linear_branch_number": 7,
+          "theoretical_max_bn": 7,
+          "is_mds": true,
+          "is_involutive": false,
+          "expected_bn": 7,
+          "verified": true,
+          "elapsed_seconds": 0.0359,
+          "four_round_min_active": 49,
+          "four_round_per_round": [
+            30,
+            12,
+            2,
+            5
+          ],
+          "four_round_verified": true
+        },
+        {
+          "slug": "groestl",
+          "name": "Grøstl MixBytes (8×8 GF(2^8) Circulant MDS)",
+          "size": 8,
+          "field": "GF(2^8) / 0x11b",
+          "differential_branch_number": 9,
+          "linear_branch_number": 9,
+          "theoretical_max_bn": 9,
+          "is_mds": true,
+          "is_involutive": false,
+          "expected_bn": 9,
+          "verified": true,
+          "elapsed_seconds": 2.4044,
+          "four_round_min_active": 81,
+          "four_round_per_round": [
+            8,
+            1,
+            8,
+            64
+          ],
+          "four_round_verified": true
+        },
+        {
+          "slug": "whirlpool",
+          "name": "Whirlpool MixRows (8×8 GF(2^8) Circulant MDS)",
+          "size": 8,
+          "field": "GF(2^8) / 0x11d",
+          "differential_branch_number": 9,
+          "linear_branch_number": 9,
+          "theoretical_max_bn": 9,
+          "is_mds": true,
+          "is_involutive": false,
+          "expected_bn": 9,
+          "verified": true,
+          "elapsed_seconds": 2.1473,
+          "four_round_min_active": 81,
+          "four_round_per_round": [
+            8,
+            1,
+            8,
+            64
+          ],
+          "four_round_verified": true
+        },
+        {
+          "slug": "khazad",
+          "name": "KHAZAD Theta (8×8 GF(2^8) Hadamard Involutive MDS)",
+          "size": 8,
+          "field": "GF(2^8) / 0x11d",
+          "differential_branch_number": 9,
+          "linear_branch_number": 9,
+          "theoretical_max_bn": 9,
+          "is_mds": true,
+          "is_involutive": true,
+          "expected_bn": 9,
+          "verified": true,
+          "elapsed_seconds": 2.3719,
+          "four_round_min_active": 81,
+          "four_round_per_round": [
+            24,
+            3,
+            6,
+            48
+          ],
+          "four_round_verified": true
+        },
+        {
+          "slug": "aria",
+          "name": "ARIA Diffusion Layer A (16×16 Binary Involutive)",
+          "size": 16,
+          "field": "GF(2)",
+          "differential_branch_number": 8,
+          "linear_branch_number": 8,
+          "theoretical_max_bn": 17,
+          "is_mds": false,
+          "is_involutive": true,
+          "expected_bn": 8,
+          "verified": true,
+          "elapsed_seconds": 0.0301,
+          "four_round_min_active": 16,
+          "four_round_per_round": null,
+          "four_round_verified": true
+        }
+      ],
+      "elapsed_seconds": 30.4391
+    },
+    "conditional_cube": {
+      "ascon_3r": {
+        "cipher": "ascon",
+        "method": "conditional-cube-degree-drop",
+        "rounds": 3,
+        "cube_dimension": 4,
+        "cube_size": 16,
+        "theoretical_degree_plain": 8,
+        "theoretical_degree_conditioned": 4,
+        "mean_balanced_bits_conditioned": 320.0,
+        "mean_balanced_bits_plain": 283.25,
+        "conditioned_result": {
+          "conditioned": true,
+          "keys_tested": 4,
+          "fully_zero_sum_keys": 4,
+          "balanced_bits_per_key": [
+            320,
+            320,
+            320,
+            320
+          ],
+          "min_balanced_bits": 320
+        },
+        "unconditioned_control": {
+          "conditioned": false,
+          "keys_tested": 4,
+          "fully_zero_sum_keys": 0,
+          "balanced_bits_per_key": [
+            293,
+            276,
+            271,
+            293
+          ],
+          "min_balanced_bits": 271
+        },
+        "degree_drop_confirmed": true,
+        "verified": true,
+        "scope_boundary": "Reduced-round Ascon-p (3/12 rounds, dim=4 conditional cube); full 12-round Ascon initialization remains secure.",
+        "elapsed_seconds": 0.0038
+      },
+      "ascon_4r": {
+        "cipher": "ascon",
+        "method": "conditional-cube-degree-drop",
+        "rounds": 4,
+        "cube_dimension": 5,
+        "cube_size": 32,
+        "theoretical_degree_plain": 16,
+        "theoretical_degree_conditioned": 8,
+        "mean_balanced_bits_conditioned": 287.83,
+        "mean_balanced_bits_plain": 166.08,
+        "conditioned_result": {
+          "conditioned": true,
+          "keys_tested": 12,
+          "fully_zero_sum_keys": 3,
+          "balanced_bits_per_key": [
+            264,
+            317,
+            250,
+            266,
+            320,
+            320,
+            320,
+            236,
+            290,
+            307,
+            274,
+            290
+          ],
+          "min_balanced_bits": 236
+        },
+        "unconditioned_control": {
+          "conditioned": false,
+          "keys_tested": 12,
+          "fully_zero_sum_keys": 0,
+          "balanced_bits_per_key": [
+            180,
+            165,
+            184,
+            164,
+            155,
+            161,
+            152,
+            160,
+            166,
+            164,
+            160,
+            182
+          ],
+          "min_balanced_bits": 152
+        },
+        "degree_drop_confirmed": true,
+        "verified": true,
+        "scope_boundary": "Reduced-round Ascon-p (4/12 rounds, dim=5 conditional cube); full 12-round Ascon initialization remains secure.",
+        "elapsed_seconds": 0.0284
+      },
+      "trivium_288r": {
+        "cipher": "trivium",
+        "method": "conditional-cube-superpoly",
+        "init_rounds": 288,
+        "full_init_rounds": 1152,
+        "cube_dimension": 4,
+        "cube_iv_indices": [
+          0,
+          3,
+          6,
+          9
+        ],
+        "constant_term": 0,
+        "blr_passed": 12,
+        "blr_trials": 12,
+        "superpoly_is_linear_or_const": true,
+        "superpoly_is_nonconstant": false,
+        "recovered_linear_key_bits": [],
+        "fresh_key_verified": "8/8",
+        "verified": true,
+        "scope_boundary": "Reduced-round Trivium (288/1152 init rounds, spaced cube dim=4); full 1152-round Trivium remains secure.",
+        "elapsed_seconds": 2.1321
+      },
+      "all_verified": true
+    },
+    "physical_suite": {
+      "method": "physical-cryptanalysis-suite",
+      "dfa_aes128": {
+        "cipher": "aes-128",
+        "method": "dfa-piret-quisquater-2003",
+        "fault_model": "single-byte XOR fault at Round-9 MixColumns input (row 0 of each column)",
+        "total_faults_injected": 8,
+        "remaining_candidates_per_column": [
+          1,
+          1,
+          1,
+          1
+        ],
+        "secret_master_key_hex": "1e5180f383a5dcf31ae239e5999f8e6b",
+        "recovered_master_key_hex": "1e5180f383a5dcf31ae239e5999f8e6b",
+        "k10_exact_match": true,
+        "master_key_recovered_exact": true,
+        "verified": true,
+        "elapsed_seconds": 0.1472
+      },
+      "cpa_aes128": {
+        "cipher": "aes-128",
+        "method": "cpa-hamming-weight-bco2004",
+        "num_traces": 120,
+        "noise_sigma": 1.2,
+        "snr_theoretical": 1.389,
+        "secret_key_hex": "1e5180f383a5dcf31ae239e5999f8e6b",
+        "recovered_key_hex": "1e5180f383a5dcf31ae239e5999f8e6b",
+        "bytes_recovered": 16,
+        "total_bytes": 16,
+        "mean_best_correlation": 0.7803,
+        "mean_second_correlation": 0.3275,
+        "verified": true,
+        "elapsed_seconds": 0.2521
+      },
+      "sifa_aes_byte": {
+        "cipher": "aes-sbox-byte",
+        "method": "sifa-ches2018-sei",
+        "fault_model": "stuck-at-0 on bit 0 of last-round S-box input (ineffective-only observation)",
+        "ineffective_samples": 256,
+        "secret_key_byte": "0x3c",
+        "recovered_key_byte": "0x3c",
+        "best_sei": 0.5,
+        "second_best_sei": 0.0396,
+        "verified": true,
+        "elapsed_seconds": 0.0094
+      },
+      "verified": true,
+      "elapsed_seconds": 0.4088
+    },
+    "quantum_portfolio": {
+      "grover_count": 13,
+      "grover_profiles": [
+        {
+          "cipher": "aes-128",
+          "name": "AES-128",
+          "kind": "block",
+          "key_bits": 128,
+          "block_bits": 128,
+          "oracle_source": "Jaques et al., EUROCRYPT 2020",
+          "single_oracle_qubits": 3328,
+          "grover_iterations_log2": 63.65,
+          "unconstrained_t_gates_log2": 81.38,
+          "unconstrained_t_depth_log2": 71.56,
+          "unconstrained_dw_cost_log2": 83.26,
+          "nist_pq_category": 1,
+          "maxdepth_tradeoffs": [
+            {
+              "maxdepth_log2": 40,
+              "parallel_machines_log2": 63.12,
+              "total_t_gates_log2": 112.94,
+              "total_qubits_log2": 74.82,
+              "dw_cost_log2": 114.82,
+              "g_cost_t_times_d_log2": 152.94
+            },
+            {
+              "maxdepth_log2": 64,
+              "parallel_machines_log2": 15.12,
+              "total_t_gates_log2": 88.94,
+              "total_qubits_log2": 26.82,
+              "dw_cost_log2": 90.82,
+              "g_cost_t_times_d_log2": 152.94
+            },
+            {
+              "maxdepth_log2": 96,
+              "parallel_machines_log2": 0.0,
+              "total_t_gates_log2": 81.38,
+              "total_qubits_log2": 11.7,
+              "dw_cost_log2": 83.26,
+              "g_cost_t_times_d_log2": 152.94
+            }
+          ],
+          "verified": true
+        },
+        {
+          "cipher": "aes-192",
+          "name": "AES-192",
+          "kind": "block",
+          "key_bits": 192,
+          "block_bits": 128,
+          "oracle_source": "Jaques et al., EUROCRYPT 2020",
+          "single_oracle_qubits": 3968,
+          "grover_iterations_log2": 95.65,
+          "unconstrained_t_gates_log2": 113.65,
+          "unconstrained_t_depth_log2": 103.56,
+          "unconstrained_dw_cost_log2": 115.51,
+          "nist_pq_category": 3,
+          "maxdepth_tradeoffs": [
+            {
+              "maxdepth_log2": 40,
+              "parallel_machines_log2": 127.12,
+              "total_t_gates_log2": 177.2,
+              "total_qubits_log2": 139.07,
+              "dw_cost_log2": 179.07,
+              "g_cost_t_times_d_log2": 217.2
+            },
+            {
+              "maxdepth_log2": 64,
+              "parallel_machines_log2": 79.12,
+              "total_t_gates_log2": 153.2,
+              "total_qubits_log2": 91.07,
+              "dw_cost_log2": 155.07,
+              "g_cost_t_times_d_log2": 217.2
+            },
+            {
+              "maxdepth_log2": 96,
+              "parallel_machines_log2": 15.12,
+              "total_t_gates_log2": 121.2,
+              "total_qubits_log2": 27.07,
+              "dw_cost_log2": 123.07,
+              "g_cost_t_times_d_log2": 217.2
+            }
+          ],
+          "verified": true
+        },
+        {
+          "cipher": "aes-256",
+          "name": "AES-256",
+          "kind": "block",
+          "key_bits": 256,
+          "block_bits": 128,
+          "oracle_source": "Jaques et al., EUROCRYPT 2020",
+          "single_oracle_qubits": 7008,
+          "grover_iterations_log2": 127.65,
+          "unconstrained_t_gates_log2": 146.45,
+          "unconstrained_t_depth_log2": 135.63,
+          "unconstrained_dw_cost_log2": 148.4,
+          "nist_pq_category": 5,
+          "maxdepth_tradeoffs": [
+            {
+              "maxdepth_log2": 40,
+              "parallel_machines_log2": 191.26,
+              "total_t_gates_log2": 242.08,
+              "total_qubits_log2": 204.03,
+              "dw_cost_log2": 244.03,
+              "g_cost_t_times_d_log2": 282.08
+            },
+            {
+              "maxdepth_log2": 64,
+              "parallel_machines_log2": 143.26,
+              "total_t_gates_log2": 218.08,
+              "total_qubits_log2": 156.03,
+              "dw_cost_log2": 220.03,
+              "g_cost_t_times_d_log2": 282.08
+            },
+            {
+              "maxdepth_log2": 96,
+              "parallel_machines_log2": 79.26,
+              "total_t_gates_log2": 186.08,
+              "total_qubits_log2": 92.03,
+              "dw_cost_log2": 188.03,
+              "g_cost_t_times_d_log2": 282.08
+            }
+          ],
+          "verified": true
+        },
+        {
+          "cipher": "sm4",
+          "name": "SM4-128",
+          "kind": "block",
+          "key_bits": 128,
+          "block_bits": 128,
+          "oracle_source": "Reversible GF(2^8) S-box + 32r Feistel model",
+          "single_oracle_qubits": 2816,
+          "grover_iterations_log2": 63.65,
+          "unconstrained_t_gates_log2": 81.06,
+          "unconstrained_t_depth_log2": 72.24,
+          "unconstrained_dw_cost_log2": 83.7,
+          "nist_pq_category": 1,
+          "maxdepth_tradeoffs": [
+            {
+              "maxdepth_log2": 40,
+              "parallel_machines_log2": 64.47,
+              "total_t_gates_log2": 113.3,
+              "total_qubits_log2": 75.93,
+              "dw_cost_log2": 115.93,
+              "g_cost_t_times_d_log2": 153.3
+            },
+            {
+              "maxdepth_log2": 64,
+              "parallel_machines_log2": 16.47,
+              "total_t_gates_log2": 89.3,
+              "total_qubits_log2": 27.93,
+              "dw_cost_log2": 91.93,
+              "g_cost_t_times_d_log2": 153.3
+            },
+            {
+              "maxdepth_log2": 96,
+              "parallel_machines_log2": 0.0,
+              "total_t_gates_log2": 81.06,
+              "total_qubits_log2": 11.46,
+              "dw_cost_log2": 83.7,
+              "g_cost_t_times_d_log2": 153.3
+            }
+          ],
+          "verified": true
+        },
+        {
+          "cipher": "chacha20",
+          "name": "ChaCha20-256",
+          "kind": "stream",
+          "key_bits": 256,
+          "block_bits": 512,
+          "oracle_source": "ARX ripple-carry adder reversible circuit model",
+          "single_oracle_qubits": 2048,
+          "grover_iterations_log2": 127.65,
+          "unconstrained_t_gates_log2": 146.14,
+          "unconstrained_t_depth_log2": 137.43,
+          "unconstrained_dw_cost_log2": 148.43,
+          "nist_pq_category": 5,
+          "maxdepth_tradeoffs": [
+            {
+              "maxdepth_log2": 40,
+              "parallel_machines_log2": 194.87,
+              "total_t_gates_log2": 243.58,
+              "total_qubits_log2": 205.87,
+              "dw_cost_log2": 245.87,
+              "g_cost_t_times_d_log2": 283.58
+            },
+            {
+              "maxdepth_log2": 64,
+              "parallel_machines_log2": 146.87,
+              "total_t_gates_log2": 219.58,
+              "total_qubits_log2": 157.87,
+              "dw_cost_log2": 221.87,
+              "g_cost_t_times_d_log2": 283.58
+            },
+            {
+              "maxdepth_log2": 96,
+              "parallel_machines_log2": 82.87,
+              "total_t_gates_log2": 187.58,
+              "total_qubits_log2": 93.87,
+              "dw_cost_log2": 189.87,
+              "g_cost_t_times_d_log2": 283.58
+            }
+          ],
+          "verified": true
+        },
+        {
+          "cipher": "ascon-128",
+          "name": "Ascon-128",
+          "kind": "aead",
+          "key_bits": 128,
+          "block_bits": 128,
+          "oracle_source": "Bitsliced 5-bit Chi Toffoli circuit model",
+          "single_oracle_qubits": 1920,
+          "grover_iterations_log2": 63.65,
+          "unconstrained_t_gates_log2": 80.37,
+          "unconstrained_t_depth_log2": 71.04,
+          "unconstrained_dw_cost_log2": 81.95,
+          "nist_pq_category": 1,
+          "maxdepth_tradeoffs": [
+            {
+              "maxdepth_log2": 40,
+              "parallel_machines_log2": 62.09,
+              "total_t_gates_log2": 111.41,
+              "total_qubits_log2": 72.99,
+              "dw_cost_log2": 112.99,
+              "g_cost_t_times_d_log2": 151.41
+            },
+            {
+              "maxdepth_log2": 64,
+              "parallel_machines_log2": 14.09,
+              "total_t_gates_log2": 87.41,
+              "total_qubits_log2": 24.99,
+              "dw_cost_log2": 88.99,
+              "g_cost_t_times_d_log2": 151.41
+            },
+            {
+              "maxdepth_log2": 96,
+              "parallel_machines_log2": 0.0,
+              "total_t_gates_log2": 80.37,
+              "total_qubits_log2": 10.91,
+              "dw_cost_log2": 81.95,
+              "g_cost_t_times_d_log2": 151.41
+            }
+          ],
+          "verified": true
+        },
+        {
+          "cipher": "present-80",
+          "name": "PRESENT-80",
+          "kind": "block",
+          "key_bits": 80,
+          "block_bits": 64,
+          "oracle_source": "4-bit S-box 4-Toffoli reversible circuit model",
+          "single_oracle_qubits": 1024,
+          "grover_iterations_log2": 39.65,
+          "unconstrained_t_gates_log2": 55.41,
+          "unconstrained_t_depth_log2": 47.61,
+          "unconstrained_dw_cost_log2": 57.61,
+          "nist_pq_category": 0,
+          "maxdepth_tradeoffs": [
+            {
+              "maxdepth_log2": 40,
+              "parallel_machines_log2": 15.21,
+              "total_t_gates_log2": 63.02,
+              "total_qubits_log2": 25.21,
+              "dw_cost_log2": 65.21,
+              "g_cost_t_times_d_log2": 103.02
+            },
+            {
+              "maxdepth_log2": 64,
+              "parallel_machines_log2": 0.0,
+              "total_t_gates_log2": 55.41,
+              "total_qubits_log2": 10.0,
+              "dw_cost_log2": 57.61,
+              "g_cost_t_times_d_log2": 103.02
+            },
+            {
+              "maxdepth_log2": 96,
+              "parallel_machines_log2": 0.0,
+              "total_t_gates_log2": 55.41,
+              "total_qubits_log2": 10.0,
+              "dw_cost_log2": 57.61,
+              "g_cost_t_times_d_log2": 103.02
+            }
+          ],
+          "verified": true
+        },
+        {
+          "cipher": "present-128",
+          "name": "PRESENT-128",
+          "kind": "block",
+          "key_bits": 128,
+          "block_bits": 64,
+          "oracle_source": "4-bit S-box 4-Toffoli reversible circuit model",
+          "single_oracle_qubits": 1920,
+          "grover_iterations_log2": 63.65,
+          "unconstrained_t_gates_log2": 80.07,
+          "unconstrained_t_depth_log2": 71.61,
+          "unconstrained_dw_cost_log2": 82.51,
+          "nist_pq_category": 1,
+          "maxdepth_tradeoffs": [
+            {
+              "maxdepth_log2": 40,
+              "parallel_machines_log2": 63.21,
+              "total_t_gates_log2": 111.68,
+              "total_qubits_log2": 74.12,
+              "dw_cost_log2": 114.12,
+              "g_cost_t_times_d_log2": 151.68
+            },
+            {
+              "maxdepth_log2": 64,
+              "parallel_machines_log2": 15.21,
+              "total_t_gates_log2": 87.68,
+              "total_qubits_log2": 26.12,
+              "dw_cost_log2": 90.12,
+              "g_cost_t_times_d_log2": 151.68
+            },
+            {
+              "maxdepth_log2": 96,
+              "parallel_machines_log2": 0.0,
+              "total_t_gates_log2": 80.07,
+              "total_qubits_log2": 10.91,
+              "dw_cost_log2": 82.51,
+              "g_cost_t_times_d_log2": 151.68
+            }
+          ],
+          "verified": true
+        },
+        {
+          "cipher": "gift-128",
+          "name": "GIFT-128",
+          "kind": "block",
+          "key_bits": 128,
+          "block_bits": 128,
+          "oracle_source": "4-bit S-box reversible circuit model",
+          "single_oracle_qubits": 1792,
+          "grover_iterations_log2": 63.65,
+          "unconstrained_t_gates_log2": 80.78,
+          "unconstrained_t_depth_log2": 71.97,
+          "unconstrained_dw_cost_log2": 82.78,
+          "nist_pq_category": 1,
+          "maxdepth_tradeoffs": [
+            {
+              "maxdepth_log2": 40,
+              "parallel_machines_log2": 63.95,
+              "total_t_gates_log2": 112.75,
+              "total_qubits_log2": 74.75,
+              "dw_cost_log2": 114.75,
+              "g_cost_t_times_d_log2": 152.75
+            },
+            {
+              "maxdepth_log2": 64,
+              "parallel_machines_log2": 15.95,
+              "total_t_gates_log2": 88.75,
+              "total_qubits_log2": 26.75,
+              "dw_cost_log2": 90.75,
+              "g_cost_t_times_d_log2": 152.75
+            },
+            {
+              "maxdepth_log2": 96,
+              "parallel_machines_log2": 0.0,
+              "total_t_gates_log2": 80.78,
+              "total_qubits_log2": 10.81,
+              "dw_cost_log2": 82.78,
+              "g_cost_t_times_d_log2": 152.75
+            }
+          ],
+          "verified": true
+        },
+        {
+          "cipher": "skinny-128-128",
+          "name": "SKINNY-128-128",
+          "kind": "tweakable",
+          "key_bits": 128,
+          "block_bits": 128,
+          "oracle_source": "8-bit NOR/XOR S-box reversible circuit model",
+          "single_oracle_qubits": 2048,
+          "grover_iterations_log2": 63.65,
+          "unconstrained_t_gates_log2": 80.65,
+          "unconstrained_t_depth_log2": 71.97,
+          "unconstrained_dw_cost_log2": 82.97,
+          "nist_pq_category": 1,
+          "maxdepth_tradeoffs": [
+            {
+              "maxdepth_log2": 40,
+              "parallel_machines_log2": 63.95,
+              "total_t_gates_log2": 112.62,
+              "total_qubits_log2": 74.95,
+              "dw_cost_log2": 114.95,
+              "g_cost_t_times_d_log2": 152.62
+            },
+            {
+              "maxdepth_log2": 64,
+              "parallel_machines_log2": 15.95,
+              "total_t_gates_log2": 88.62,
+              "total_qubits_log2": 26.95,
+              "dw_cost_log2": 90.95,
+              "g_cost_t_times_d_log2": 152.62
+            },
+            {
+              "maxdepth_log2": 96,
+              "parallel_machines_log2": 0.0,
+              "total_t_gates_log2": 80.65,
+              "total_qubits_log2": 11.0,
+              "dw_cost_log2": 82.97,
+              "g_cost_t_times_d_log2": 152.62
+            }
+          ],
+          "verified": true
+        },
+        {
+          "cipher": "saturnin-256",
+          "name": "Saturnin-256",
+          "kind": "block",
+          "key_bits": 256,
+          "block_bits": 256,
+          "oracle_source": "Canteaut et al., ToSC 2020 (256-bit PQ design)",
+          "single_oracle_qubits": 5120,
+          "grover_iterations_log2": 127.65,
+          "unconstrained_t_gates_log2": 145.56,
+          "unconstrained_t_depth_log2": 135.56,
+          "unconstrained_dw_cost_log2": 147.88,
+          "nist_pq_category": 5,
+          "maxdepth_tradeoffs": [
+            {
+              "maxdepth_log2": 40,
+              "parallel_machines_log2": 191.12,
+              "total_t_gates_log2": 241.12,
+              "total_qubits_log2": 203.44,
+              "dw_cost_log2": 243.44,
+              "g_cost_t_times_d_log2": 281.12
+            },
+            {
+              "maxdepth_log2": 64,
+              "parallel_machines_log2": 143.12,
+              "total_t_gates_log2": 217.12,
+              "total_qubits_log2": 155.44,
+              "dw_cost_log2": 219.44,
+              "g_cost_t_times_d_log2": 281.12
+            },
+            {
+              "maxdepth_log2": 96,
+              "parallel_machines_log2": 79.12,
+              "total_t_gates_log2": 185.12,
+              "total_qubits_log2": 91.44,
+              "dw_cost_log2": 187.44,
+              "g_cost_t_times_d_log2": 281.12
+            }
+          ],
+          "verified": true
+        },
+        {
+          "cipher": "sha256",
+          "name": "SHA-256",
+          "kind": "hash",
+          "key_bits": 256,
+          "block_bits": 256,
+          "oracle_source": "Amy et al., SAC 2016 reversible SHA-256",
+          "single_oracle_qubits": 2402,
+          "grover_iterations_log2": 127.65,
+          "unconstrained_t_gates_log2": 145.98,
+          "unconstrained_t_depth_log2": 140.14,
+          "unconstrained_dw_cost_log2": 151.37,
+          "nist_pq_category": 5,
+          "maxdepth_tradeoffs": [
+            {
+              "maxdepth_log2": 40,
+              "parallel_machines_log2": 200.29,
+              "total_t_gates_log2": 246.13,
+              "total_qubits_log2": 211.52,
+              "dw_cost_log2": 251.52,
+              "g_cost_t_times_d_log2": 286.13
+            },
+            {
+              "maxdepth_log2": 64,
+              "parallel_machines_log2": 152.29,
+              "total_t_gates_log2": 222.13,
+              "total_qubits_log2": 163.52,
+              "dw_cost_log2": 227.52,
+              "g_cost_t_times_d_log2": 286.13
+            },
+            {
+              "maxdepth_log2": 96,
+              "parallel_machines_log2": 88.29,
+              "total_t_gates_log2": 190.13,
+              "total_qubits_log2": 99.52,
+              "dw_cost_log2": 195.52,
+              "g_cost_t_times_d_log2": 286.13
+            }
+          ],
+          "verified": true
+        },
+        {
+          "cipher": "sha3-256",
+          "name": "SHA3-256",
+          "kind": "hash",
+          "key_bits": 256,
+          "block_bits": 256,
+          "oracle_source": "Amy et al., SAC 2016 Keccak-f[1600]",
+          "single_oracle_qubits": 3200,
+          "grover_iterations_log2": 127.65,
+          "unconstrained_t_gates_log2": 146.69,
+          "unconstrained_t_depth_log2": 135.24,
+          "unconstrained_dw_cost_log2": 146.88,
+          "nist_pq_category": 5,
+          "maxdepth_tradeoffs": [
+            {
+              "maxdepth_log2": 40,
+              "parallel_machines_log2": 190.47,
+              "total_t_gates_log2": 241.92,
+              "total_qubits_log2": 202.12,
+              "dw_cost_log2": 242.12,
+              "g_cost_t_times_d_log2": 281.92
+            },
+            {
+              "maxdepth_log2": 64,
+              "parallel_machines_log2": 142.47,
+              "total_t_gates_log2": 217.92,
+              "total_qubits_log2": 154.12,
+              "dw_cost_log2": 218.12,
+              "g_cost_t_times_d_log2": 281.92
+            },
+            {
+              "maxdepth_log2": 96,
+              "parallel_machines_log2": 78.47,
+              "total_t_gates_log2": 185.92,
+              "total_qubits_log2": 90.12,
+              "dw_cost_log2": 186.12,
+              "g_cost_t_times_d_log2": 281.92
+            }
+          ],
+          "verified": true
+        }
+      ],
+      "collision_tradeoffs": {
+        "256-bit": {
+          "digest_bits": 256,
+          "classical_birthday_rho": {
+            "time_log2": 128.0,
+            "memory_log2": 0.0,
+            "cost_time_x_mem_log2": 128.0,
+            "model": "classical parallel Pollard-rho / van Oorschot-Wiener"
+          },
+          "quantum_bht_1998": {
+            "time_log2": 85.33,
+            "qram_log2": 85.33,
+            "cost_time_x_qram_log2": 170.67,
+            "model": "Q1/Q2 + exponential qRAM (Brassard-Hoyer-Tapp 1998; Bernsteins critique: T*M = 2^{2n/3} > 2^{n/2})"
+          },
+          "quantum_cns_2017": {
+            "time_log2": 102.4,
+            "classical_memory_log2": 51.2,
+            "qubits_linear": true,
+            "model": "Chailloux-Naya-Plasencia-Schrottenloher ASIACRYPT 2017 (no qRAM!)"
+          },
+          "verified": true
+        },
+        "512-bit": {
+          "digest_bits": 512,
+          "classical_birthday_rho": {
+            "time_log2": 256.0,
+            "memory_log2": 0.0,
+            "cost_time_x_mem_log2": 256.0,
+            "model": "classical parallel Pollard-rho / van Oorschot-Wiener"
+          },
+          "quantum_bht_1998": {
+            "time_log2": 170.67,
+            "qram_log2": 170.67,
+            "cost_time_x_qram_log2": 341.33,
+            "model": "Q1/Q2 + exponential qRAM (Brassard-Hoyer-Tapp 1998; Bernsteins critique: T*M = 2^{2n/3} > 2^{n/2})"
+          },
+          "quantum_cns_2017": {
+            "time_log2": 204.8,
+            "classical_memory_log2": 102.4,
+            "qubits_linear": true,
+            "model": "Chailloux-Naya-Plasencia-Schrottenloher ASIACRYPT 2017 (no qRAM!)"
+          },
+          "verified": true
+        }
+      },
+      "simon_q2_constructions": [
+        {
+          "name": "1-Round Even-Mansour E(x)=P(x^k1)^k2",
+          "attack": "Kuwakado-Morii 2012 (Simon's Algorithm)",
+          "model": "Q2 (quantum superposition query to keyed encryption oracle)",
+          "classical_security_log2": 64.0,
+          "quantum_queries_log2": 8.0,
+          "quantum_time_log2": 21.0,
+          "broken_in_q2": true,
+          "construction": "even-mansour",
+          "block_bits": 128,
+          "key_bits": 128,
+          "q1_offline_status": "Secure in Q1 (standard classical-query model; Q2 superposition attacks do not apply to classical oracles)",
+          "verified": true
+        },
+        {
+          "name": "FX Construction E(x)=E_{k0}(x^k1)^k2 (e.g., DESX, PRINCE)",
+          "attack": "Leander-May ASIACRYPT 2017 (Grover-meets-Simon)",
+          "model": "Q2 (quantum superposition query to keyed oracle)",
+          "classical_security_log2": 192.0,
+          "quantum_queries_log2": 72.0,
+          "quantum_time_log2": 85.0,
+          "broken_in_q2": true,
+          "construction": "fx",
+          "block_bits": 128,
+          "key_bits": 128,
+          "q1_offline_status": "Secure in Q1 (standard classical-query model; Q2 superposition attacks do not apply to classical oracles)",
+          "verified": true
+        },
+        {
+          "name": "3-Round Luby-Rackoff Feistel Distinguisher",
+          "attack": "Kuwakado-Morii ISIT 2010 (Simon's Algorithm)",
+          "model": "Q2 (quantum superposition CPA)",
+          "classical_security_log2": 64.0,
+          "quantum_queries_log2": 7.0,
+          "quantum_time_log2": 18.0,
+          "broken_in_q2": true,
+          "construction": "feistel-3r",
+          "block_bits": 128,
+          "key_bits": 128,
+          "q1_offline_status": "Secure in Q1 (standard classical-query model; Q2 superposition attacks do not apply to classical oracles)",
+          "verified": true
+        },
+        {
+          "name": "CBC-MAC / PMAC / GMAC Period Forgery",
+          "attack": "Kaplan-Leurent-Leverrier-Naya-Plasencia CRYPTO 2016",
+          "model": "Q2 (quantum superposition MAC oracle)",
+          "classical_security_log2": 64.0,
+          "quantum_queries_log2": 8.0,
+          "quantum_time_log2": 21.0,
+          "broken_in_q2": true,
+          "construction": "cbc-mac",
+          "block_bits": 128,
+          "key_bits": 128,
+          "q1_offline_status": "Secure in Q1 (standard classical-query model; Q2 superposition attacks do not apply to classical oracles)",
+          "verified": true
+        }
+      ],
+      "verified": true,
+      "elapsed_seconds": 0.0003
+    },
+    "all_verified": true,
+    "elapsed_seconds": 33.013
   }
 }

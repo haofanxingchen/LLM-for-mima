@@ -1137,7 +1137,7 @@ TOOL_SCHEMAS: List[Dict[str, Any]] = [
         "type": "function",
         "function": {
             "name": "run_advanced_primitive",
-            "description": "Run one of SymAgent's 27 advanced cryptanalytic engines: impossible_boomerang, super_sbox_inbound, quantum_resources, simon_even_mansour, diamond_herding, ml_distinguisher, biclique_partition, branch_number, monomial_prediction, fast_correlation_lfsr, mitm_preimage, invariant_subspace, truncated_diff, sponge_collision_zerosum, dag_linear_and_stats, sbox_invariants_and_equiv, trail_realizability, blind_benchmark, frontier_cipher_analysis, export_formal_models, evolve_distinguisher, spn_hull_clustering, rebound_analyze, mitm_dag_analyze, empirical_verify, audit_8bit_sboxes, or dag_formal_prove.",
+            "description": "Run one of SymAgent's 31 advanced cryptanalytic engines: impossible_boomerang, super_sbox_inbound, quantum_resources, simon_even_mansour, diamond_herding, ml_distinguisher, biclique_partition, branch_number, monomial_prediction, fast_correlation_lfsr, mitm_preimage, invariant_subspace, truncated_diff, sponge_collision_zerosum, dag_linear_and_stats, sbox_invariants_and_equiv, trail_realizability, blind_benchmark, frontier_cipher_analysis, export_formal_models, evolve_distinguisher, spn_hull_clustering, rebound_analyze, mitm_dag_analyze, empirical_verify, audit_8bit_sboxes, dag_formal_prove, wide_trail_audit, conditional_cube_analyze, physical_fault_suite, or quantum_maxdepth_eval.",
             "parameters": {
                 "type": "object",
                 "properties": {
@@ -1171,6 +1171,10 @@ TOOL_SCHEMAS: List[Dict[str, Any]] = [
                             "empirical_verify",
                             "audit_8bit_sboxes",
                             "dag_formal_prove",
+                            "wide_trail_audit",
+                            "conditional_cube_analyze",
+                            "physical_fault_suite",
+                            "quantum_maxdepth_eval",
                         ],
                     },
                     "cipher": {"type": "string", "default": "present"},
@@ -2513,6 +2517,65 @@ def execute_tool(name: str, arguments: Dict[str, Any], ctx: ToolContext) -> Dict
                     res = dag.check_zero_correlation(in_d, out_d, timeout=float(params.get("timeout", 15.0)))
                 else:
                     res = dag.check_impossible_differential(in_d, out_d, timeout=float(params.get("timeout", 15.0)))
+            elif prim == "wide_trail_audit":
+                from ..analysis import wide_trail as _wt
+
+                slug = str(params.get("slug") or "").strip().lower()
+                if slug and slug in _wt.DIFFUSION_SPECS:
+                    mat = _wt.analyze_diffusion_matrix(slug)
+                    wtb = _wt.prove_wide_trail_active_bound(slug, rounds=int(params.get("rounds", 4)), timeout=float(params.get("timeout", 10.0)))
+                    res = {"matrix": mat, "wide_trail_bound": wtb, "verified": bool(mat["verified"] and wtb["verified"])}
+                else:
+                    res = _wt.audit_all_diffusion_layers()
+                    res["verified"] = bool(res.get("all_verified", False))
+            elif prim == "conditional_cube_analyze":
+                from ..analysis import conditional_cube as _cc
+
+                c_cc = "trivium" if cipher == "trivium" else "ascon"
+                rounds = int(params.get("rounds", 3 if c_cc == "ascon" else 288))
+                res = _cc.analyze_conditional_cube(
+                    c_cc,
+                    rounds=rounds,
+                    cube_dim=int(params.get("cube_dim", 4)),
+                    seed=int(params.get("seed", 42)),
+                )
+            elif prim == "physical_fault_suite":
+                from ..analysis import fault_sidechannel as _fs
+
+                mode = str(params.get("mode") or "suite").strip().lower()
+                seed = int(params.get("seed", 42))
+                if mode == "dfa":
+                    res = _fs.run_aes128_dfa_piret_quisquater(seed=seed)
+                elif mode == "cpa":
+                    res = _fs.run_aes128_cpa_simulation(
+                        num_traces=int(params.get("num_traces", 120)),
+                        noise_sigma=float(params.get("noise_sigma", 1.2)),
+                        seed=seed,
+                    )
+                elif mode == "sifa":
+                    res = _fs.run_aes_sifa_simulation(seed=seed)
+                else:
+                    res = _fs.run_physical_cryptanalysis_suite(seed=seed)
+            elif prim == "quantum_maxdepth_eval":
+                from ..analysis import quantum_analyzer as _qa
+
+                mode = str(params.get("mode") or "portfolio").strip().lower()
+                if mode == "grover":
+                    q_alias = {
+                        "aes": "aes-128", "ascon": "ascon-128", "present": "present-128",
+                        "gift": "gift-128", "skinny": "skinny-128-128", "saturnin": "saturnin-256",
+                        "sha3": "sha3-256",
+                    }
+                    qc = str(params.get("cipher") or q_alias.get(cipher, cipher)).lower()
+                    if qc not in _qa.QUANTUM_CIRCUIT_PROFILES:
+                        qc = "aes-128"
+                    res = _qa.evaluate_grover_maxdepth(qc)
+                elif mode == "collision":
+                    res = _qa.evaluate_quantum_collision(int(params.get("digest_bits", 256)))
+                elif mode == "simon":
+                    res = _qa.evaluate_simon_and_gms(str(params.get("construction") or "even-mansour").lower())
+                else:
+                    res = _qa.audit_quantum_portfolio()
             else:
                 return {"ok": False, "result": f"unknown primitive: {prim}"}
             ok_flag = bool(res.get("verified", True))

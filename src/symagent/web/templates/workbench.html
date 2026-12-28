@@ -20,7 +20,7 @@
 
 <div class="tabs" role="tablist">
   <button type="button" class="tab-btn active" data-tab="tab-cipher">🔐 算法分析与形式化导出</button>
-  <button type="button" class="tab-btn" data-tab="tab-advanced">⚡ 高级求解器 (Hull / Rebound / MitM / 实测 / 8-bit S盒)</button>
+  <button type="button" class="tab-btn" data-tab="tab-advanced">⚡ 高级求解器 (Hull / Rebound / Wide-Trail / DFA·CPA / 量子)</button>
   <button type="button" class="tab-btn" data-tab="tab-sbox">🧩 S 盒深度对比器</button>
   <button type="button" class="tab-btn" data-tab="tab-repro">📄 {{ catalog.repro_papers|length }} 篇论文一键复现</button>
   <button type="button" class="tab-btn" data-tab="tab-search">🔎 跨语种语义检索</button>
@@ -192,6 +192,68 @@
         </select>
         <label class="small muted">轮 <input id="prove-rounds" type="number" min="1" max="6" value="2" style="width:54px"></label>
         <button type="button" id="btn-prove">🛡️ 形式化证明</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>📐 宽轨迹扩散层 MDS 与 CP-SAT 活跃 S 盒证明</h3>
+      <p class="small muted">覆盖全部 {{ catalog.diffusion_layers|length }} 种扩散矩阵（AES/LED/PHOTON/Grøstl/Whirlpool/ARIA 等），精确验证 GF(2^m) MDS 与 4 轮最小活跃下界。</p>
+      <div class="inline-form">
+        <select id="wt-slug">
+          <option value="">全部 {{ catalog.diffusion_layers|length }} 种扩散层（全量 MDS + 4 轮矩阵）</option>
+          {% for dl in catalog.diffusion_layers %}
+            <option value="{{ dl.id }}">{{ dl.label }}</option>
+          {% endfor %}
+        </select>
+        <label class="small muted">轮 <input id="wt-rounds" type="number" min="2" max="6" value="4" style="width:54px"></label>
+        <button type="button" id="btn-wt">📐 宽轨迹证明</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>🧊 条件立方攻击分析 (Conditional Cube)</h3>
+      <p class="small muted">实测 Ascon 3r/4r 对角条件化立方次数坍缩，或 Trivium 缩减轮立方超多项式线性密钥恢复与 BLR 校验。</p>
+      <div class="inline-form">
+        <select id="cc-cipher">
+          <option value="ascon">Ascon-p (3r/4r 对角条件坍缩)</option>
+          <option value="trivium">Trivium (缩减轮超多项式 BLR)</option>
+        </select>
+        <label class="small muted">轮 <input id="cc-rounds" type="number" min="2" max="400" value="3" style="width:66px"></label>
+        <label class="small muted">维数 <input id="cc-dim" type="number" min="2" max="6" value="4" style="width:54px"></label>
+        <button type="button" id="btn-cc">🧊 条件立方实测</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>⚡ AES-128 物理故障与侧信道实战 (DFA / CPA / SIFA)</h3>
+      <p class="small muted">现场执行 Piret–Quisquater 8 故障全密钥恢复、含噪汉明重量 16/16 字节 CPA、以及 CHES 2018 无效故障 SIFA 恢复。</p>
+      <div class="inline-form">
+        <select id="phy-mode">
+          <option value="suite">全套件 (DFA + CPA + SIFA)</option>
+          <option value="dfa">DFA (第9轮 MixColumns 故障)</option>
+          <option value="cpa">CPA (汉明重量功耗相关)</option>
+          <option value="sifa">SIFA (无效故障 SEI 恢复)</option>
+        </select>
+        <button type="button" id="btn-phy">⚡ 运行物理攻击</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>⚛️ 后量子对称密码资源评估 (Grover MAXDEPTH / CNS / Simon)</h3>
+      <p class="small muted">定量评估 {{ catalog.quantum_profiles|length }} 种对称原语在 NIST MAXDEPTH (2^40/2^64/2^96) 下的量子电路开销、BHT/CNS 碰撞及 Simon Q2 攻击。</p>
+      <div class="inline-form">
+        <select id="qe-mode">
+          <option value="portfolio">全组合 13 原语审计表</option>
+          <option value="grover">单原语 Grover MAXDEPTH</option>
+          <option value="collision">哈希量子碰撞 (BHT vs CNS)</option>
+          <option value="simon">Simon / GMS Q2 结构</option>
+        </select>
+        <select id="qe-cipher">
+          {% for qp in catalog.quantum_profiles %}
+            <option value="{{ qp.id }}">{{ qp.label }}</option>
+          {% endfor %}
+        </select>
+        <button type="button" id="btn-qe">⚛️ 量子评估</button>
       </div>
     </div>
   </div>
@@ -426,6 +488,28 @@
         `</tbody></table></div>`;
     }
 
+    // Wide-Trail 11-layer diffusion audit table
+    if (data.action === 'wide_trail' && data.data && Array.isArray(data.data.items)) {
+      const rows = data.data.items;
+      richEl.innerHTML =
+        `<div class="table-wrap" style="margin-top:12px"><table><thead><tr><th>扩散层</th><th>有限域</th><th>DBN/LBN</th><th>MDS</th><th>对合</th><th>4 轮最小活跃</th><th>逐轮分布</th></tr></thead><tbody>` +
+        rows.map((d) => `<tr><td><strong>${esc(d.name)}</strong></td><td><code>${esc(d.field)}</code></td><td><code>${esc(d.differential_branch_number)}/${esc(d.linear_branch_number)}</code></td><td>${d.is_mds ? '✅ MDS' : '否'}</td><td>${d.is_involutive ? '是' : '否'}</td><td><code>${esc(d.four_round_min_active)}</code></td><td><code>${esc(JSON.stringify(d.four_round_per_round))}</code></td></tr>`).join('') +
+        `</tbody></table></div>`;
+    }
+
+    // Quantum portfolio Grover MAXDEPTH table
+    if (data.action === 'quantum_eval' && data.data && Array.isArray(data.data.grover_profiles)) {
+      const rows = data.data.grover_profiles;
+      richEl.innerHTML =
+        `<div class="table-wrap" style="margin-top:12px"><table><thead><tr><th>原语</th><th>PQ 等级</th><th>单机量子比特</th><th>无约束 T-门</th><th>MD=2^40 T-门</th><th>MD=2^64 T-门</th><th>MD=2^40 DW</th></tr></thead><tbody>` +
+        rows.map((g) => {
+          const m40 = (g.maxdepth_tradeoffs || [])[0] || {};
+          const m64 = (g.maxdepth_tradeoffs || [])[1] || {};
+          return `<tr><td><strong>${esc(g.name)}</strong></td><td>Cat-${esc(g.nist_pq_category)}</td><td><code>${esc(g.single_oracle_qubits)}</code></td><td><code>2^${esc(g.unconstrained_t_gates_log2)}</code></td><td><code>2^${esc(m40.total_t_gates_log2)}</code></td><td><code>2^${esc(m64.total_t_gates_log2)}</code></td><td><code>2^${esc(m40.dw_cost_log2)}</code></td></tr>`;
+        }).join('') +
+        `</tbody></table></div>`;
+    }
+
     // Semantic search results table
     if (data.action === 'semantic_search' && data.data && data.data.results) {
       const concepts = data.data.expanded_concepts || [];
@@ -523,6 +607,26 @@
       mode: document.getElementById('prove-mode').value,
       rounds: Number(document.getElementById('prove-rounds').value),
     }, '正在运行完备 CP-SAT 形式化不可达证明…'));
+  document.getElementById('btn-wt').addEventListener('click', () =>
+    runAction('wide_trail', {
+      slug: document.getElementById('wt-slug').value,
+      rounds: Number(document.getElementById('wt-rounds').value),
+    }, '正在验证 GF(2^m) MDS 子矩阵可逆性与 CP-SAT 宽轨迹下界…'));
+  document.getElementById('btn-cc').addEventListener('click', () =>
+    runAction('conditional_cube', {
+      cipher: document.getElementById('cc-cipher').value,
+      rounds: Number(document.getElementById('cc-rounds').value),
+      cube_dim: Number(document.getElementById('cc-dim').value),
+    }, '正在运行条件立方次数坍缩与超多项式实测…'));
+  document.getElementById('btn-phy').addEventListener('click', () =>
+    runAction('physical_suite', {
+      mode: document.getElementById('phy-mode').value,
+    }, '正在执行 AES-128 物理故障注入 DFA / 侧信道 CPA / SIFA 恢复…'));
+  document.getElementById('btn-qe').addEventListener('click', () =>
+    runAction('quantum_eval', {
+      mode: document.getElementById('qe-mode').value,
+      cipher: document.getElementById('qe-cipher').value,
+    }, '正在核算 Grover MAXDEPTH、BHT/CNS 碰撞与 Simon Q2 量子资源…'));
 
   document.getElementById('btn-sbox').addEventListener('click', () =>
     runAction('sbox_compare', { sbox_a: document.getElementById('sbox-a').value, sbox_b: document.getElementById('sbox-b').value }, '正在计算 sboxU 不变量与精确仿射等价性…'));

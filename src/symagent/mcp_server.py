@@ -1,11 +1,12 @@
 """Zero-dependency MCP (Model Context Protocol) stdio JSON-RPC 2.0 server for SymAgent.
 
 Enables Antigravity (or any MCP-compatible AI agent) to act as the core
-cryptanalysis orchestrator over SymAgent's 130-cipher reference library,
-attack-complexity frontier KB, 602 live paper reproductions, All-602-Papers
-Knowledge Graph, 18-SPN / 26-preset CipherDAG formal solvers, SPN Hull,
-Rebound/Super-Sbox, MitM, Empirical Verification, 19x 8-bit S-box Auditor,
-and long-horizon autonomous discovery missions.
+cryptanalysis orchestrator over SymAgent's 145-cipher reference library,
+attack-complexity frontier KB, 632 live paper reproductions, All-632-Papers
+Knowledge Graph, 19-SPN / 27-preset CipherDAG formal solvers, SPN Hull,
+Rebound/Super-Sbox, MitM, Empirical Verification, 21x 8-bit S-box Auditor,
+Wide-Trail MDS Prover, Conditional Cube, Physical DFA/CPA/SIFA, Quantum
+Grover MAXDEPTH/CNS/Simon Evaluator, and long-horizon autonomous missions.
 
 Launch with:
     symagent mcp
@@ -22,14 +23,18 @@ from . import graph as graph_lib
 from . import health, kb, living_memory, long_horizon
 from .analysis import (
     cipher_ir,
+    conditional_cube,
     empirical_verifier,
+    fault_sidechannel,
     mitm_analyzer,
     model_exporter,
     paper_repro_suite,
+    quantum_analyzer,
     rebound_analyzer,
     sbox_analyzer,
     spn_ciphers,
     spn_hull,
+    wide_trail,
 )
 from .analysis.registry import run_search
 from .config import DB_PATH, load_config
@@ -40,7 +45,7 @@ PROTOCOL_VERSION = "2024-11-05"
 MCP_TOOLS: List[Dict[str, Any]] = [
     {
         "name": "symagent_search_kb",
-        "description": "Search SymAgent's symmetric cryptanalysis KB (130 verified ciphers, 602 papers, 663 SKILL.md playbooks, 341 attack complexity records, 101 standards, 56 method cards, 78 code templates).",
+        "description": "Search SymAgent's symmetric cryptanalysis KB (145 verified ciphers, 632 papers, 693 SKILL.md playbooks, 383 attack complexity records, 115 standards, 56 method cards, 82 code templates).",
         "inputSchema": {
             "type": "object",
             "properties": {
@@ -53,17 +58,17 @@ MCP_TOOLS: List[Dict[str, Any]] = [
     },
     {
         "name": "symagent_cipher_frontier",
-        "description": "Get the latest published best-known attack complexity frontier, paper provenance, security margin %, and attack table for a cipher (or summary for all 130 ciphers if cipher is omitted).",
+        "description": "Get the latest published best-known attack complexity frontier, paper provenance, security margin %, and attack table for a cipher (or summary for all 145 ciphers if cipher is omitted).",
         "inputSchema": {
             "type": "object",
             "properties": {
-                "cipher": {"type": "string", "description": "Cipher slug (e.g., aes-gcm, mantis, gift-cofb, kasumi, princev2, monolith). Omit to list all 130 ciphers."},
+                "cipher": {"type": "string", "description": "Cipher slug (e.g., aes-gcm, joltik, saturnin, forkskinny, princev2, pasta). Omit to list all 145 ciphers."},
             },
         },
     },
     {
         "name": "symagent_verify_kat",
-        "description": "Run live Known Answer Test (KAT) verification for a specific cipher or all 130 verified ciphers (311 KAT vectors).",
+        "description": "Run live Known Answer Test (KAT) verification for a specific cipher or all 145 verified ciphers (345 KAT vectors).",
         "inputSchema": {
             "type": "object",
             "properties": {
@@ -87,7 +92,7 @@ MCP_TOOLS: List[Dict[str, Any]] = [
     },
     {
         "name": "symagent_reproduce_paper",
-        "description": "Run any of SymAgent's 602 live-verifiable paper reproductions by paper slug or skill name, or list available reproductions.",
+        "description": "Run any of SymAgent's 632 live-verifiable paper reproductions by paper slug or skill name, or list available reproductions.",
         "inputSchema": {
             "type": "object",
             "properties": {
@@ -97,7 +102,7 @@ MCP_TOOLS: List[Dict[str, Any]] = [
     },
     {
         "name": "symagent_export_model",
-        "description": "Compile any of 26 CipherDAG presets (all 18 unified SPN ciphers + speck32/simon32/simeck32/alzette/tea/xtea/lblock-feistel/twine-feistel) into DIMACS CNF, SMT-LIB2 (QF_BV), CPLEX LP, and MiniZinc with live PySAT & Z3 verification.",
+        "description": "Compile any of 27 CipherDAG presets (all 19 unified SPN ciphers incl. Joltik-BC + speck32/simon32/simeck32/alzette/tea/xtea/lblock-feistel/twine-feistel) into DIMACS CNF, SMT-LIB2 (QF_BV), CPLEX LP, and MiniZinc with live PySAT & Z3 verification.",
         "inputSchema": {
             "type": "object",
             "properties": {
@@ -110,7 +115,7 @@ MCP_TOOLS: List[Dict[str, Any]] = [
     },
     {
         "name": "symagent_paper_graph",
-        "description": "Query SymAgent's All-602-Papers Knowledge Graph (stats, analytics, or subgraph filtered by cipher, method, or paper slug).",
+        "description": "Query SymAgent's All-632-Papers Knowledge Graph (stats, analytics, or subgraph filtered by cipher, method, or paper slug).",
         "inputSchema": {
             "type": "object",
             "properties": {
@@ -123,11 +128,11 @@ MCP_TOOLS: List[Dict[str, Any]] = [
     },
     {
         "name": "symagent_spn_suite",
-        "description": "Inspect supported unified SPN ciphers (18 ciphers) or run advanced CP-SAT cryptanalysis (differential, linear, integral, impossible-differential, zero-correlation-linear, boomerang, differential-linear, key-recovery).",
+        "description": "Inspect supported unified SPN ciphers (19 ciphers incl. Joltik-BC) or run advanced CP-SAT cryptanalysis (differential, linear, integral, impossible-differential, zero-correlation-linear, boomerang, differential-linear, key-recovery).",
         "inputSchema": {
             "type": "object",
             "properties": {
-                "cipher": {"type": "string", "description": "SPN cipher slug (omit to list all 18 unified SPN ciphers and block sizes)."},
+                "cipher": {"type": "string", "description": "SPN cipher slug (omit to list all 19 unified SPN ciphers and block sizes)."},
                 "method": {"type": "string", "default": "differential"},
                 "rounds": {"type": "integer", "default": 2},
                 "timeout": {"type": "number", "default": 15.0},
@@ -259,17 +264,17 @@ MCP_TOOLS: List[Dict[str, Any]] = [
     },
     {
         "name": "symagent_audit_8bit_sboxes",
-        "description": "Audit all 19 built-in real-world 8-bit S-boxes (AES, SM4, ARIA, Kuznyechik, Whirlpool, Streebog, SNOW 3G, ZUC, CLEFIA, SKINNY-8, KHAZAD, Skipjack, Monolith-8, etc.) via FWHT + Mobius ANF, or profile one specific S-box.",
+        "description": "Audit all 21 built-in real-world 8-bit S-boxes (AES, SM4, ARIA, Kuznyechik, Whirlpool, Streebog, SNOW 3G, ZUC, CLEFIA, SKINNY-8, KHAZAD, Skipjack, Monolith-8, RC2-Pi, MD2-Pi, etc.) via FWHT + Mobius ANF, or profile one specific S-box.",
         "inputSchema": {
             "type": "object",
             "properties": {
-                "name": {"type": "string", "description": "Optional single 8-bit S-box key (e.g., aes, sm4, skinny8, khazad, skipjack, monolith8). Omit to audit all 19."},
+                "name": {"type": "string", "description": "Optional single 8-bit S-box key (e.g., aes, sm4, skinny8, khazad, rc2_pi, md2_pi). Omit to audit all 21."},
             },
         },
     },
     {
         "name": "symagent_dag_prove",
-        "description": "Formally prove impossible differential or zero-correlation linear approximations via CP-SAT UNSAT on any of the 26 CipherDAG presets.",
+        "description": "Formally prove impossible differential or zero-correlation linear approximations via CP-SAT UNSAT on any of the 27 CipherDAG presets.",
         "inputSchema": {
             "type": "object",
             "properties": {
@@ -281,6 +286,57 @@ MCP_TOOLS: List[Dict[str, Any]] = [
                 "timeout": {"type": "number", "default": 15.0},
             },
             "required": ["preset"],
+        },
+    },
+    {
+        "name": "symagent_wide_trail",
+        "description": "Compute exact DBN/LBN, verify GF(2^m) all-submatrix MDS invertibility, and prove multi-round Wide-Trail minimum active S-boxes via CP-SAT for any of 11 built-in diffusion layers (aes, led, klein, midori, prince, skinny, photon, groestl, whirlpool, khazad, aria), or audit all 11.",
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "slug": {"type": "string", "description": "Optional diffusion layer slug (e.g., aes, led, photon, groestl, whirlpool, aria). Omit to audit all 11."},
+                "rounds": {"type": "integer", "default": 4},
+                "timeout": {"type": "number", "default": 10.0},
+            },
+        },
+    },
+    {
+        "name": "symagent_conditional_cube",
+        "description": "Run live Conditional Cube attacks on reduced-round Ascon (3r/4r diagonal degree collapse) or Trivium (reduced-round cube superpoly + BLR linearity verification).",
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "cipher": {"type": "string", "enum": ["ascon", "trivium"], "default": "ascon"},
+                "rounds": {"type": "integer", "default": 3},
+                "cube_dim": {"type": "integer", "default": 4},
+                "seed": {"type": "integer", "default": 42},
+            },
+        },
+    },
+    {
+        "name": "symagent_fault_sidechannel",
+        "description": "Execute live physical cryptanalysis on AES-128: Piret-Quisquater Round-9 MixColumns DFA (full 128-bit master key recovery), noisy Hamming-Weight CPA (16/16 key bytes), CHES 2018 SIFA SEI recovery, or the full physical suite.",
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "mode": {"type": "string", "enum": ["suite", "dfa", "cpa", "sifa"], "default": "suite"},
+                "num_traces": {"type": "integer", "default": 120},
+                "noise_sigma": {"type": "number", "default": 1.2},
+                "seed": {"type": "integer", "default": 42},
+            },
+        },
+    },
+    {
+        "name": "symagent_quantum_eval",
+        "description": "Evaluate concrete post-quantum security: Grover+NIST MAXDEPTH (2^40/2^64/2^96) T-gate & DW-cost across 13 symmetric primitives, BHT vs CNS quantum collision tradeoffs, Simon & Grover-meets-Simon Q2 attacks, or full portfolio audit.",
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "mode": {"type": "string", "enum": ["portfolio", "grover", "collision", "simon"], "default": "portfolio"},
+                "cipher": {"type": "string", "default": "aes-128", "description": "Grover profile slug (e.g., aes-128, aes-256, sm4, chacha20, ascon-128, saturnin-256, sha256, sha3-256)."},
+                "digest_bits": {"type": "integer", "default": 256},
+                "construction": {"type": "string", "enum": ["even-mansour", "fx", "feistel-3r", "cbc-mac"], "default": "even-mansour"},
+            },
         },
     },
 ]
@@ -532,6 +588,50 @@ def call_tool(name: str, arguments: Dict[str, Any], *, db_path: Optional[Path] =
             if mode == "zero-correlation":
                 return dag.check_zero_correlation(in_dict, out_dict, timeout=timeout)
             return dag.check_impossible_differential(in_dict, out_dict, timeout=timeout)
+
+        if name == "symagent_wide_trail":
+            slug = str(args.get("slug") or "").strip().lower()
+            if not slug:
+                return wide_trail.audit_all_diffusion_layers()
+            rounds = max(1, min(8, int(args.get("rounds") or 4)))
+            timeout = float(args.get("timeout") or 10.0)
+            mat_info = wide_trail.analyze_diffusion_matrix(slug)
+            wt_bound = wide_trail.prove_wide_trail_active_bound(slug, rounds=rounds, timeout=timeout)
+            return {"matrix": mat_info, "wide_trail_bound": wt_bound, "verified": bool(mat_info["verified"] and wt_bound["verified"])}
+
+        if name == "symagent_conditional_cube":
+            c = str(args.get("cipher") or "ascon").strip().lower()
+            rounds = int(args.get("rounds") or (3 if c == "ascon" else 288))
+            cube_dim = max(2, min(6, int(args.get("cube_dim") or 4)))
+            seed = int(args.get("seed") or 42)
+            return conditional_cube.analyze_conditional_cube(c, rounds=rounds, cube_dim=cube_dim, seed=seed)
+
+        if name == "symagent_fault_sidechannel":
+            mode = str(args.get("mode") or "suite").strip().lower()
+            seed = int(args.get("seed") or 42)
+            if mode == "dfa":
+                return fault_sidechannel.run_aes128_dfa_piret_quisquater(seed=seed)
+            if mode == "cpa":
+                return fault_sidechannel.run_aes128_cpa_simulation(
+                    num_traces=max(40, min(500, int(args.get("num_traces") or 120))),
+                    noise_sigma=float(args.get("noise_sigma") or 1.2),
+                    seed=seed,
+                )
+            if mode == "sifa":
+                return fault_sidechannel.run_aes_sifa_simulation(seed=seed)
+            return fault_sidechannel.run_physical_cryptanalysis_suite(seed=seed)
+
+        if name == "symagent_quantum_eval":
+            mode = str(args.get("mode") or "portfolio").strip().lower()
+            if mode == "grover":
+                c = str(args.get("cipher") or "aes-128").strip().lower()
+                return quantum_analyzer.evaluate_grover_maxdepth(c)
+            if mode == "collision":
+                return quantum_analyzer.evaluate_quantum_collision(int(args.get("digest_bits") or 256))
+            if mode == "simon":
+                cons = str(args.get("construction") or "even-mansour").strip().lower()
+                return quantum_analyzer.evaluate_simon_and_gms(cons)
+            return quantum_analyzer.audit_quantum_portfolio()
 
         raise KeyError(f"unknown MCP tool: {name}")
     finally:

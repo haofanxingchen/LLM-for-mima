@@ -1216,3 +1216,171 @@ standards:
     url: "https://eprint.iacr.org/2015/113"
     verified: true
     notes: "平台已实现 1152 拍 Kreyvium 并复现降轮 100 拍 4-bit IV 立方零和与全轮雪崩验证。"
+
+  - slug: nist-sp-800-38b-cmac
+    standard_id: NIST SP 800-38B
+    title: "Recommendation for Block Cipher Modes of Operation: The CMAC Mode for Authentication"
+    organization: NIST
+    year: 2005
+    status: current
+    algorithms: ["AES-CMAC", "AES-128-CMAC", "AES-256-CMAC"]
+    scope: "基于分组密码的通用消息认证码 CMAC（OMAC1）联邦标准，通过双子密钥 K1/K2 消除变长 CBC-MAC 拼接伪造漏洞。"
+    url: "https://csrc.nist.gov/pubs/sp/800/38/b/upd1/final"
+    verified: true
+    notes: "平台已实现完整 AES-128-CMAC，逐比特通过全部官方向量并实测验证经典拼接伪造防御与 Q2 Simon 边界。"
+
+  - slug: ietf-rfc-4493-aes-cmac
+    standard_id: RFC 4493
+    title: "The AES-CMAC Algorithm"
+    organization: IETF
+    year: 2006
+    status: current
+    algorithms: ["AES-128-CMAC", "AES-CMAC"]
+    scope: "互联网协议中 AES-128-CMAC 的算法细节、GF(2^128) 子密钥生成（常数 Rb=0x87）及 Section 4 官方测试向量。"
+    url: "https://datatracker.ietf.org/doc/html/rfc4493"
+    verified: true
+    notes: "平台 ciphers/aes_cmac.py 逐比特通过 RFC 4493 Section 4 空消息/16B/40B/64B 全部官方向量。"
+
+  - slug: nist-fips-198-1-hmac
+    standard_id: FIPS 198-1
+    title: "The Keyed-Hash Message Authentication Code (HMAC)"
+    organization: NIST
+    year: 2008
+    status: current
+    algorithms: ["HMAC-SHA-256", "HMAC-SHA-512", "HMAC-SHA3"]
+    scope: "基于密码哈希函数的标准密钥消息认证码 HMAC 联邦标准，采用内外双嵌套 ipad=0x36 / opad=0x5c 防御长度扩展攻击。"
+    url: "https://csrc.nist.gov/pubs/fips/198-1/final"
+    verified: true
+    notes: "平台 ciphers/hmac_sha256.py 通过 RFC 4231 全部测试向量并复现 Bellare CRYPTO 2006 PRF 弱假设证明。"
+
+  - slug: ietf-rfc-2104-hmac
+    standard_id: RFC 2104
+    title: "HMAC: Keyed-Hashing for Message Authentication"
+    organization: IETF
+    year: 1997
+    status: current
+    algorithms: ["HMAC-SHA-256", "HMAC"]
+    scope: "Bellare–Canetti–Krawczyk 奠基性 IETF HMAC 协议规范，定义超过块长密钥哈希归一化规则与截断安全下限。"
+    url: "https://datatracker.ietf.org/doc/html/rfc2104"
+    verified: true
+    notes: "与平台文献 bellare1996hmac / bellare2006hmac-prf 及 hmac_sha256.py 完整联动。"
+
+  - slug: ietf-rfc-4231-hmac-sha2
+    standard_id: RFC 4231
+    title: "Identifiers and Test Vectors for HMAC-SHA-224, HMAC-SHA-256, HMAC-SHA-384, and HMAC-SHA-512"
+    organization: IETF
+    year: 2005
+    status: current
+    algorithms: ["HMAC-SHA-256", "HMAC-SHA-512"]
+    scope: "SHA-2 家族 HMAC 的 OID 标识与 Section 4.2–4.8 官方测试向量（含超过 64 字节长密钥哈希规约测试用例）。"
+    url: "https://datatracker.ietf.org/doc/html/rfc4231"
+    verified: true
+    notes: "平台已逐比特通过 RFC 4231 Test Case 1/2/6 官方测试向量。"
+
+  - slug: nist-sp-800-38c-ccm
+    standard_id: NIST SP 800-38C
+    title: "Recommendation for Block Cipher Modes of Operation: The CCM Mode for Authentication and Confidentiality"
+    organization: NIST
+    year: 2004
+    status: current
+    algorithms: ["AES-CCM", "AES-128-CCM"]
+    scope: "基于 CTR 加密 + CBC-MAC 认证（Encrypt-then-Authenticate-via-MAC-then-Encrypt 变体）的 CCM 认证加密联邦标准。"
+    url: "https://csrc.nist.gov/pubs/sp/800/38/c/upd1/final"
+    verified: true
+    notes: "广泛用于 IEEE 802.11i WPA2、Bluetooth LE 与 TLS 1.3；平台已实现并通过 RFC 3610 全量官方向量。"
+
+  - slug: ietf-rfc-3610-aes-ccm
+    standard_id: RFC 3610
+    title: "Counter with CBC-MAC (CCM)"
+    organization: IETF
+    year: 2003
+    status: current
+    algorithms: ["AES-128-CCM", "AES-128-CCM-8"]
+    scope: "IETF AES-CCM 协议规范与 Section 8 全部 24 组官方测试向量（覆盖 8/10/12/16 字节标签与多长度 AAD）。"
+    url: "https://datatracker.ietf.org/doc/html/rfc3610"
+    verified: true
+    notes: "平台 ciphers/aes_ccm.py 逐比特通过 RFC 3610 Packet Vector #1 与 #4 官方测试向量。"
+
+  - slug: ietf-rfc-5297-aes-siv
+    standard_id: RFC 5297
+    title: "Synthetic Initialization Vector (SIV) Authenticated Encryption Using the Advanced Encryption Standard (AES)"
+    organization: IETF
+    year: 2008
+    status: current
+    algorithms: ["AES-SIV-256", "AES-SIV-384", "AES-SIV-512"]
+    scope: "Rogaway–Shrimpton Nonce 误用免疫确定性认证加密（MRAE）标准 AES-SIV，采用 S2V (AES-CMAC) + CTR 双遍结构。"
+    url: "https://datatracker.ietf.org/doc/html/rfc5297"
+    verified: true
+    notes: "平台 ciphers/aes_siv.py 逐比特通过 RFC 5297 Appendix A.1 与 A.2 确定性/多 AD 官方测试向量。"
+
+  - slug: ietf-rfc-2268-rc2
+    standard_id: RFC 2268
+    title: "A Description of the RC2(r) Encryption Algorithm"
+    organization: IETF
+    year: 1998
+    status: legacy
+    algorithms: ["RC2", "RC2-64", "RC2-128"]
+    scope: "Rivest 设计的 64 位 18 轮（16 Mixing + 2 Mashing）可变有效密钥长度分组密码 RC2 规范与 256 字节 Pi-table。"
+    url: "https://datatracker.ietf.org/doc/html/rfc2268"
+    verified: true
+    notes: "平台 ciphers/rc2.py 通过 RFC 2268 官方向量，sbox_analyzer.py 已纳入 RC2 8-bit PITABLE 审计。"
+
+  - slug: ietf-rfc-1319-md2
+    standard_id: RFC 1319 (Historic RFC 6149)
+    title: "The MD2 Message-Digest Algorithm"
+    organization: IETF
+    year: 1992
+    status: withdrawn
+    algorithms: ["MD2"]
+    scope: "128 位字节级 18 轮 Pi-table 反馈哈希标准 MD2（因原像 2^73 与碰撞 2^63.3 攻破已由 RFC 6149 正式移至历史状态）。"
+    url: "https://datatracker.ietf.org/doc/html/rfc1319"
+    verified: true
+    notes: "平台 ciphers/md2.py 通过 RFC 1319 全部官方向量，sbox_analyzer.py 已纳入 MD2 8-bit Pi S-box 审计。"
+
+  - slug: iso-iec-17825-sca
+    standard_id: ISO/IEC 17825:2024
+    title: "Information Technology — Security Techniques — Testing Methods for the Mitigation of Non-Invasive Attack Classes Against Cryptographic Modules"
+    organization: ISO/IEC
+    year: 2024
+    status: current
+    algorithms: ["AES", "SM4", "DES", "Ascon"]
+    scope: "密码模块非侵入式侧信道攻击（DPA / CPA / 电磁分析 / Welch t-test TVLA）标准化测试方法与泄漏阈值规范。"
+    url: "https://www.iso.org/standard/79660.html"
+    verified: true
+    notes: "与平台 fault_sidechannel.py（实测 AES-128 DFA/CPA/SIFA）及 kocher1999dpa/brier2004cpa 论文复现紧密对应。"
+
+  - slug: nist-pqc-security-categories
+    standard_id: NIST PQC Security Categories (FIPS 203/204/205 Reference)
+    title: "NIST Post-Quantum Cryptography Security Categories 1–5 (Symmetric Grover & Collision MAXDEPTH Baselines)"
+    organization: NIST
+    year: 2024
+    status: current
+    algorithms: ["AES-128", "AES-192", "AES-256", "SHA-256", "SHA3-256", "Saturnin-256"]
+    scope: "定义后量子密码安全等级 1/3/5 对标 AES-128/192/256 密钥搜索、等级 2/4 对标 SHA-256/SHA-384 碰撞，并规定 MAXDEPTH = 2^40/2^64/2^96 电路深度约束。"
+    url: "https://csrc.nist.gov/projects/post-quantum-cryptography"
+    verified: true
+    notes: "平台 quantum_analyzer.py 精确实现全部 13 种对称原语在三种 MAXDEPTH 约束下的 Zalka 并行 Grover T-门与 DW-cost 核算。"
+
+  - slug: nist-lwc-saturnin
+    standard_id: NIST LWC Round 2 / ToSC 2020 (Saturnin)
+    title: "Saturnin: A Suite of Lightweight Symmetric Algorithms for Post-Quantum Security"
+    organization: NIST LWC / IACR ToSC
+    year: 2020
+    status: current
+    algorithms: ["Saturnin-256"]
+    scope: "Canteaut 等设计的 256 位分组 / 256 位密钥后量子轻量级对称套件 Saturnin（4×4×4 超立方状态、GF(2^4) MDS 与双 4-bit S 盒）。"
+    url: "https://tosc.iacr.org/index.php/ToSC/article/view/8696"
+    verified: true
+    notes: "平台已实现可逆 Saturnin-256 分组密码并验证 sigma_0/sigma_1 S 盒、MDS BN=5 与后量子 Category-5 安全边界。"
+
+  - slug: nist-lwc-pyjamask-subterranean
+    standard_id: NIST LWC Round 2 (Pyjamask & Subterranean 2.0)
+    title: "Pyjamask (Masking-Friendly Block Cipher) & Subterranean 2.0 (257-Bit Chi-Permutation Cipher Suite)"
+    organization: NIST LWC / IACR ToSC
+    year: 2020
+    status: current
+    algorithms: ["Pyjamask-128", "Subterranean-2.0-Hash"]
+    scope: "两项具有代表性的 NIST LWC 二轮设计：极低 AND 门抗掩码代价分组密码 Pyjamask-128 与极简 257 位细胞自动机置换 Subterranean 2.0。"
+    url: "https://csrc.nist.gov/Projects/lightweight-cryptography/round-2-candidates"
+    verified: true
+    notes: "平台已完整实现 Pyjamask-128（含 M0..M3 精确逆矩阵）与 Subterranean 2.0 257 位置换并复现其公开分析论文。"

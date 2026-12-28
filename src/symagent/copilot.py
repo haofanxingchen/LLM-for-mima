@@ -60,14 +60,24 @@ QUICK_MISSIONS: List[Dict[str, str]] = [
         "prompt": "运行平台 5 项隐藏真值盲测发现基准（Blind Discovery Benchmark）评估自动分析能力",
     },
     {
-        "title": "19 个真实 8-bit S 盒全量 FWHT+ANF 审计",
+        "title": "21 个真实 8-bit S 盒全量 FWHT+ANF 审计",
         "tag": "8-bit S-box",
-        "prompt": "运行全部 19 个真实 8-bit S 盒（AES/SM4/SKINNY8/KHAZAD/Skipjack/Monolith8）的 FWHT 与 Möbius ANF 密码学指标全量审计",
+        "prompt": "运行全部 21 个真实 8-bit S 盒（AES/SM4/SKINNY8/KHAZAD/RC2/MD2）的 FWHT 与 Möbius ANF 密码学指标全量审计",
     },
     {
         "title": "PRINCEv2 差分壳聚类 + SKINNY 回弹入站求解",
         "tag": "Hull / Rebound",
         "prompt": "估计 PRINCEv2 2 轮差分壳多轨迹聚类增益，并对 SKINNY 执行 2 轮 Rebound 回弹入站状态对求解",
+    },
+    {
+        "title": "宽轨迹 MDS 证明 + AES-128 DFA/CPA/SIFA",
+        "tag": "Wide-Trail / DFA",
+        "prompt": "验证 AES 扩散层 GF(2^8) MDS 性质与 4 轮宽轨迹下界，并实测 AES-128 故障注入 DFA、含噪 CPA 与 SIFA 密钥恢复",
+    },
+    {
+        "title": "Ascon 条件立方坍缩 + 后量子 MAXDEPTH 评估",
+        "tag": "Cond-Cube / PQ",
+        "prompt": "运行 Ascon 3 轮条件立方次数坍缩实测，并评估 AES/Saturnin/SHA-256 在 NIST MAXDEPTH 下的 Grover 量子资源",
     },
 ]
 
@@ -129,12 +139,26 @@ _CIPHER_ALIASES: Dict[str, str] = {
     "gmimc": "gmimc", "monolith": "monolith", "kreyvium": "kreyvium",
     "simeck": "simeck", "simeck32": "simeck",
     "whirlpool": "whirlpool", "groestl": "groestl", "haraka": "haraka",
+    "aes-cmac": "aes-cmac", "cmac": "aes-cmac", "omac": "aes-cmac", "omac1": "aes-cmac",
+    "hmac-sha256": "hmac-sha256", "hmac": "hmac-sha256",
+    "ghash": "ghash",
+    "aes-ccm": "aes-ccm", "ccm": "aes-ccm",
+    "aes-siv": "aes-siv", "siv": "aes-siv",
+    "sm4-gcm": "sm4-gcm",
+    "rc2": "rc2", "md2": "md2",
+    "kiasu": "kiasu-bc", "kiasu-bc": "kiasu-bc",
+    "joltik": "joltik", "joltik-bc": "joltik",
+    "forkskinny": "forkskinny", "forkcipher": "forkskinny",
+    "saturnin": "saturnin", "saturnin-256": "saturnin",
+    "pyjamask": "pyjamask", "pyjamask-128": "pyjamask",
+    "subterranean": "subterranean", "subterranean-2.0": "subterranean",
+    "pasta": "pasta", "pasta-3": "pasta",
 }
 
 _SPN7 = {
     "present", "gift", "rectangle", "skinny", "led", "midori", "prince",
     "mantis", "qarma64", "craft", "noekeon", "serpent", "gift-cofb", "photon",
-    "spongent", "klein", "princev2", "qarmav2",
+    "spongent", "klein", "princev2", "qarmav2", "joltik",
 }
 _DAG_PRESETS = _SPN7 | {"speck", "simon", "simeck", "alzette", "tea", "xtea", "lblock", "twine"}
 _FRONTIER8 = {
@@ -144,7 +168,7 @@ _FRONTIER8 = {
 _SBOX4_SUPPORTED = {
     "present", "gift", "midori", "prince", "skinny", "rectangle", "led",
     "mantis", "qarma64", "qarmav2", "craft", "noekeon", "photon", "spongent",
-    "klein", "orthros",
+    "klein", "orthros", "joltik",
 }
 _EVOLVE_SUPPORTED = _SPN7 | {"speck", "siphash"}
 
@@ -233,7 +257,10 @@ def _detect_intents(prompt: str) -> List[str]:
         ("blind_bench", ("盲测", "blind", "benchmark", "基准测试", "能力评估", "自测")),
         ("formal_export", ("导出", "export", "cnf", "dimacs", "smt-lib", "smt2", "minizinc", "mzn", "cplex", "lp模型", "形式化模型")),
         ("evolve_dl", ("进化", "alphaevolve", "evolve", "演化", "自动发现区分器")),
-        ("sbox_8bit_audit", ("8-bit s盒", "8位s盒", "8-bit s-box", "8bit sbox", "8-bit sbox", "fwht", "19 个真实 8-bit", "全部 8-bit")),
+        ("sbox_8bit_audit", ("8-bit s盒", "8位s盒", "8-bit s-box", "8bit sbox", "8-bit sbox", "fwht", "19 个真实 8-bit", "21 个真实 8-bit", "全部 8-bit")),
+        ("wide_trail", ("宽轨迹", "wide-trail", "wide trail", "mds", "扩散层", "扩散矩阵", "mixcolumns")),
+        ("conditional_cube", ("条件立方", "conditional cube", "对角条件", "次数坍缩", "超多项式", "superpoly")),
+        ("physical_dfa_cpa", ("故障注入", "dfa", "侧信道", "cpa", "dpa", "sifa", "功耗分析", "物理攻击")),
         ("spn_hull", ("差分壳", "线性壳", "多轨迹", "聚类", "hull", "elp")),
         ("empirical_verify", ("实测校准", "新鲜密钥实测", "蒙特卡洛", "empirical", "wilson")),
         ("sbox_audit", ("s盒", "s-box", "sbox", "sboxu", "仿射等价", "ccz", "分支数", "ddt", "lat", "代数免疫", "回旋镖均匀")),
@@ -241,7 +268,7 @@ def _detect_intents(prompt: str) -> List[str]:
         ("reproduce_paper", ("复现", "reproduce", "eprint", "论文复现")),
         ("forgery_mac", ("伪造", "forgery", "密钥重用", "nonce reuse", "nonce重用", "密钥承诺", "committing")),
         ("ao_cico", ("cico", "零知识", "算术化", "插值", "groebner", "zk")),
-        ("quantum", ("量子", "grover", "simon", "bht", "cns", "后量子")),
+        ("quantum", ("量子", "grover", "simon", "bht", "cns", "后量子", "maxdepth")),
         ("fast_correlation", ("快速相关", "fast correlation", "lfsr", "meier", "置信传播")),
         ("mitm_preimage", ("原像", "preimage", "splice", "中间相遇", "mitm")),
         ("invariant_subspace", ("不变子空间", "invariant subspace", "弱密钥陪集")),
@@ -510,7 +537,8 @@ def build_autonomous_plan(conn: sqlite3.Connection, prompt: str) -> Tuple[Dict[s
 
     # 9. Unified CipherDAG comprehensive analysis (differential + linear + Autoguess + SAC/BIC)
     _specialized_only = (
-        "sbox_audit", "sbox_8bit_audit", "spn_hull", "empirical_verify",
+        "sbox_audit", "sbox_8bit_audit", "wide_trail", "conditional_cube", "physical_dfa_cpa",
+        "spn_hull", "empirical_verify",
         "super_sbox_rebound", "mitm_preimage", "boomerang", "integral",
         "impossible", "formal_export", "evolve_dl", "realizability", "reproduce_paper",
     )
@@ -618,12 +646,46 @@ def build_autonomous_plan(conn: sqlite3.Connection, prompt: str) -> Tuple[Dict[s
             "run_advanced_primitive",
             {"primitive": "sponge_collision_zerosum", "cipher": sp_c},
         )
-    if "quantum" in intents:
+    if "wide_trail" in intents:
+        wt_supported = ("aes", "led", "klein", "midori", "prince", "skinny", "photon", "groestl", "whirlpool", "khazad", "aria")
+        wt_slug = next((c for c in ciphers if c in wt_supported), "")
         add_step(
-            f"评估 {(primary or 'aes').upper()} 量子资源（Grover / BHT / CNS）与 Simon 周期恢复",
-            "量化量子查询与 T-门复杂度边界并运行小规模 Even-Mansour Simon 模拟。",
+            f"运行 {'全部 11 种扩散层' if not wt_slug else wt_slug.upper()} 宽轨迹 MDS 与 CP-SAT 活跃 S 盒下界证明",
+            "精确计算 DBN/LBN、穷尽验证 GF(2^m) 全子矩阵 MDS 可逆性，并通过 CP-SAT 证明多轮宽轨迹最优下界。",
             "run_advanced_primitive",
-            {"primitive": "quantum_resources", "cipher": primary or "aes", "params": {"method": "grover"}},
+            {"primitive": "wide_trail_audit", "cipher": wt_slug or "aes", "params": {"slug": wt_slug, "rounds": min(6, max(2, r_hint or 4))}},
+        )
+    if "conditional_cube" in intents:
+        cc_c = "trivium" if primary == "trivium" else "ascon"
+        cc_r = r_hint if r_hint else (3 if cc_c == "ascon" else 288)
+        add_step(
+            f"运行 {cc_c.upper()} 条件立方攻击与超多项式次数坍缩实测",
+            "实测 Ascon 3r/4r 对角条件化立方坍缩或 Trivium 缩减轮立方超多项式 BLR 线性密钥恢复。",
+            "run_advanced_primitive",
+            {"primitive": "conditional_cube_analyze", "cipher": cc_c, "params": {"rounds": cc_r, "cube_dim": 4}},
+        )
+    if "physical_dfa_cpa" in intents:
+        low_p = prompt.lower()
+        pmode = "suite"
+        if "sifa" in low_p and "dfa" not in low_p and "cpa" not in low_p:
+            pmode = "sifa"
+        elif "dfa" in low_p and "cpa" not in low_p and "sifa" not in low_p:
+            pmode = "dfa"
+        elif ("cpa" in low_p or "功耗" in low_p) and "dfa" not in low_p and "sifa" not in low_p:
+            pmode = "cpa"
+        add_step(
+            f"执行 AES-128 物理密码分析实测（{pmode.upper()}：DFA / CPA / SIFA）",
+            "现场模拟 Piret–Quisquater 8 故障全密钥恢复、含噪汉明重量 CPA 与 CHES 2018 SIFA SEI 恢复。",
+            "run_advanced_primitive",
+            {"primitive": "physical_fault_suite", "cipher": "aes", "params": {"mode": pmode}},
+        )
+    if "quantum" in intents:
+        q_mode = "grover" if primary in ("aes", "sm4", "chacha20", "ascon", "present", "gift", "skinny", "saturnin", "sha256", "sha3") and "portfolio" not in prompt.lower() and len(ciphers) == 1 else "portfolio"
+        add_step(
+            f"评估 {(primary or '全组合 13 原语').upper()} 后量子资源（Grover MAXDEPTH / CNS 碰撞 / Simon Q2）",
+            "量化无约束与 NIST MAXDEPTH (2^40/2^64/2^96) 下的可逆电路 T-门与 DW-cost，并对照 Q2 Simon 边界。",
+            "run_advanced_primitive",
+            {"primitive": "quantum_maxdepth_eval", "cipher": primary or "aes", "params": {"mode": q_mode}},
         )
     if "forgery_mac" in intents and "poly1305" not in ciphers:
         add_step(
@@ -750,6 +812,23 @@ def _summarize_step_result(tool: str, ok: bool, res: Any) -> str:
         return f"MitM 分析：时间 `2^{me.get('time_log2')}`、存储 `2^{me.get('memory_log2')}`、匹配位 `{me.get('match_bits')}`、相对穷举加速 **{me.get('gain_bits')} bits**"
     if "realizable" in res:
         return f"{res.get('cipher')} {res.get('rounds')}r 实测命中 `{res.get('total_hits')}/{res.get('total_pairs')}`（实测 `2^{res.get('empirical_prob_log2')}` vs 理论 `2^{res.get('theoretical_prob_log2')}`，离散指数 `{res.get('key_dispersion_index')}`）"
+    if "wide_trail_bound" in res and "matrix" in res:
+        m = res["matrix"]
+        w = res["wide_trail_bound"]
+        return f"{m.get('name')}：DBN=`{m.get('differential_branch_number')}` / LBN=`{m.get('linear_branch_number')}` / MDS=`{m.get('is_mds')}`，CP-SAT 证明 {w.get('rounds')}r 最小活跃 S 盒 = **{w.get('min_active_sboxes')}**（`{w.get('per_round_active')}`）"
+    if "mds_count" in res and "all_verified" in res:
+        return f"已完成全部 **{res.get('count')} 种扩散层** MDS 与 4 轮宽轨迹 CP-SAT 最优证明（MDS=`{res.get('mds_count')}`，对合=`{res.get('involutive_count')}`，100% 核验=`{res.get('all_verified')}`）"
+    if "mean_balanced_bits_conditioned" in res:
+        mc = float(res.get("mean_balanced_bits_conditioned", 0.0))
+        mp = float(res.get("mean_balanced_bits_plain", 0.0))
+        return f"Ascon {res.get('rounds')}r 条件立方（dim={res.get('cube_dimension')}）：条件化平均平衡 **{mc}/320** vs 朴素 `{mp}/320`（坍缩增益 **+{round(mc - mp, 2)} bits**）"
+    if "dfa_aes128" in res and "cpa_aes128" in res:
+        return f"AES-128 物理套件 3/3 通过：DFA {res['dfa_aes128'].get('total_faults_injected')} 故障全恢复=`{res['dfa_aes128'].get('verified')}`、CPA 恢复 **{res['cpa_aes128'].get('bytes_recovered')}/16 B**（|r|=`{res['cpa_aes128'].get('mean_best_correlation')}`）、SIFA SEI=`{res['sifa_aes_byte'].get('best_sei')}`"
+    if "grover_profiles" in res:
+        return f"后量子全组合评估完成：覆盖 **{res.get('grover_count')} 种对称原语** NIST MAXDEPTH (2^40/2^64/2^96) + 256/512b CNS 碰撞 + 4 类 Simon Q2 边界"
+    if "maxdepth_tradeoffs" in res:
+        m40 = res["maxdepth_tradeoffs"][0]
+        return f"{res.get('name')} (NIST Cat-{res.get('nist_pq_category')})：无约束 T-门 `2^{res.get('unconstrained_t_gates_log2')}`，MAXDEPTH=2^40 升至 `2^{m40.get('total_t_gates_log2')}`（DW `2^{m40.get('dw_cost_log2')}`）"
     # Generic concise key/value fallback
     compact = {k: v for k, v in res.items() if k not in ("content", "trail", "sbox_profiles", "generation_history", "results") and not isinstance(v, (list, dict))}
     return json.dumps(compact, ensure_ascii=False)[:180]
