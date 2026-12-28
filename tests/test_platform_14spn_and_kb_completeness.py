@@ -124,23 +124,29 @@ def test_mcp_new_tools_and_dynamic_web_ui(tmp_path):
     conn2.close()
 
     # 3. Dynamic Web UI routes render current live counts (no stale 76/498/89/240 legends)
+    conn3 = init_db(db_path)
+    st = kb.stats(conn3)
+    conn3.close()
+    assert st["papers"] >= 602
+    assert st["ciphers"] >= 130
+
     app = create_app(db_path)
     client = app.test_client()
     r_idx = client.get("/")
     assert r_idx.status_code == 200
     html_idx = r_idx.get_data(as_text=True)
-    assert "534" in html_idx
+    assert str(st["papers"]) in html_idx
     assert "76 个自动调用工具" not in html_idx
 
     r_g = client.get("/graph")
     assert r_g.status_code == 200
     html_g = r_g.get_data(as_text=True)
-    assert "论文 (534)" in html_g
-    assert "算法 (100)" in html_g
+    assert f"论文 ({st['papers']})" in html_g
+    assert f"算法 ({st['ciphers']})" in html_g
     assert "论文 (498)" not in html_g
 
     r_m = client.get("/missions")
     assert r_m.status_code == 200
     html_m = r_m.get_data(as_text=True)
-    assert "100 个已核验算法" in html_m
+    assert f"{st['ciphers']} 个已核验算法" in html_m
     assert "76 个已核验算法" not in html_m
