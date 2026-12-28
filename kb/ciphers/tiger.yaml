@@ -1,0 +1,55 @@
+cipher:
+  slug: tiger
+  name: Tiger
+  family: hash
+  structure: 64-Bit Merkle-Damgård Hash (3 Passes x 8 Rounds = 24 Rounds, 4x256 64-Bit S-Boxes)
+  block_bits: 512
+  key_bits: 0
+  rounds: 24
+  year: 1996
+  standard: Anderson & Biham FSE 1996 (192-Bit 64-Bit-Native Hash Standard)
+  verified: true
+  description: Ross Anderson 与 Eli Biham（FSE 1996）面向 64 位处理器设计的经典 192 位密码哈希函数 Tiger-192。每块 512 位消息执行 3 遍共 24 轮压缩（乘数 5/7/9），依赖 4 张动态生成的 256×64 位 S 盒与强非线性密钥调度；Mendel 等（ASIACRYPT 2006 / FSE 2007）实现了 19/24 轮碰撞与 23/24 轮伪碰撞，Wang & Sasaki（ASIACRYPT 2010）实现了 16/24 轮原像攻击，完整 24 轮标准 IV 碰撞与原像仍未攻破。
+  spec:
+    block_bits: 512
+    digest_bits: 192
+    rounds: 24
+    round_function: "3 个 64 位链接字 (a,b,c) 经 3 遍 × 8 轮（乘数 mul=5,7,9）更新：c^=x_i，a-=even_sbox(c)，b+=odd_sbox(c)，b*=mul，末步采用 Davis-Meyer/Davies-Meyer 混合前馈（a^=aa, b-=bb, c+=cc）。"
+    message_schedule: "遍间执行 16 步可逆非线性密钥调度（含 0xA5A5A5A5A5A5A5A5、0x0123456789ABCDEF 与 19/23 位按位取反移位）；Tiger v1 末尾填 0x01（Tiger2 填 0x80）+ 小端 64 位比特长度。"
+    round_constants: "初始 IV = (0x0123456789ABCDEF, 0xFEDCBA9876543210, 0xF096A5B4C3B2E187) 与 4 张 256×64 位动态 S 盒（T1..T4）。"
+    linear_layer: "模 2^64 乘数（5/7/9）、字节位切分查表及遍间 19/23 位移位消息混合。"
+variants:
+  - name: Tiger-192
+    block_bits: 512
+    key_bits: 0
+    rounds: 24
+    notes: "原始 Anderson & Biham FSE 1996 标准变体（0x01 填充，192 位摘要）"
+  - name: Tiger2-192
+    block_bits: 512
+    key_bits: 0
+    rounds: 24
+    notes: "ISO/SHA 风格 0x80 填充变体（192 位摘要）"
+components:
+  - kind: sbox
+    name: Tiger 4x256 64-Bit Dynamically Generated S-Boxes (T1..T4)
+    source: Anderson & Biham, FSE 1996 (sboxes.c 5-pass generator)
+    spec:
+      tables: 4
+      entries_per_table: 256
+      output_bits: 64
+      passes: 3
+test_vectors:
+  - variant: Tiger-192
+    key_hex: ""
+    plaintext_hex: ""
+    ciphertext_hex: "3293ac630c13f0245f92bbb1766e16167a4e58492dde73f3"
+    source: Anderson & Biham FSE 1996 Official Tiger-192 Empty-String Test Vector
+    verified: true
+    notes: "Tiger('') 官方 192 位哈希测试向量逐比特核验通过。"
+  - variant: Tiger-192
+    key_hex: ""
+    plaintext_hex: "616263"
+    ciphertext_hex: "2aab1484e8c158f2bfb8c5ff41b57a525129131c957b5f93"
+    source: Anderson & Biham FSE 1996 Official Tiger-192 ('abc') Test Vector
+    verified: true
+    notes: "Tiger('abc') 官方 192 位哈希测试向量逐比特核验通过。"

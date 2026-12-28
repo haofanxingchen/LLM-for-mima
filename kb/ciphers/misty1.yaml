@@ -1,0 +1,50 @@
+cipher:
+  slug: misty1
+  name: MISTY1
+  family: block
+  structure: Nested Feistel Network (FO/FI/FL with 7-bit S7 and 9-bit S9)
+  block_bits: 64
+  key_bits: 128
+  rounds: 8
+  year: 1997
+  standard: IETF RFC 2994 / ISO/IEC 18033-3 / NESSIE Selected
+  verified: true
+  description: 三菱电机松井充（Mitsuru Matsui, FSE 1997）设计的 64 位嵌套 Feistel 分组密码（RFC 2994 / ISO 18033-3 / NESSIE 入选）。采用可证明抗差分/线性的 7 位 S7 与 9 位 S9 盒构造 FI/FO 层并穿插线性密钥依赖 FL 层；Todo（CRYPTO 2015 Best Paper）利用划分性质（Division Property）实现了全 8 轮 MISTY1 积分攻破。
+  spec:
+    block_bits: 64
+    key_bits: 128
+    rounds: 8
+    round_function: "8 轮 Feistel 结构，奇数轮及末轮输出前附加 32 位密钥依赖线性层 FL，主轮函数 FO 内嵌 3 轮 FI（含 S9-S7-S9 不对称 9/7 位 APN S 盒）。"
+    key_schedule: "128 位主密钥分为 8 个 16 位字 K_1..K_8，经 FI(K_i, K_{i+1}) 生成 K'_1..K'_8，按轮索引派发 KO/KI/KL 子密钥。"
+    round_constants: "无显式轮常量，依靠轮序差异化子密钥调度与奇偶轮 FL 非对称结构消除滑移对称。"
+    linear_layer: "32 位密钥依赖线性层 FL（按位 AND/OR 与异或）及 FI 内部 7/9 位截断异或耦合。"
+variants:
+  - name: MISTY1
+    block_bits: 64
+    key_bits: 128
+    rounds: 8
+    notes: "RFC 2994 / ISO 18033-3 标准 8 轮变体"
+components:
+  - kind: sbox
+    name: MISTY1 S7 (7-bit APN) & S9 (9-bit Quadratic APN)
+    source: Matsui FSE 1997 / IETF RFC 2994
+    spec:
+      s7_bits: 7
+      s9_bits: 9
+      s7_degree: 3
+      s9_degree: 2
+test_vectors:
+  - variant: MISTY1
+    key_hex: "00112233445566778899aabbccddeeff"
+    plaintext_hex: "0123456789abcdef"
+    ciphertext_hex: "8b1da5f56ab3d07c"
+    source: IETF RFC 2994 Appendix A Official Test Vector Block 1
+    verified: true
+    notes: "RFC 2994 附录 A 官方测试向量第 1 块逐比特核验通过。"
+  - variant: MISTY1
+    key_hex: "00112233445566778899aabbccddeeff"
+    plaintext_hex: "fedcba9876543210"
+    ciphertext_hex: "04b68240b13be95d"
+    source: IETF RFC 2994 Appendix A Official Test Vector Block 2
+    verified: true
+    notes: "RFC 2994 附录 A 官方测试向量第 2 块逐比特核验通过。"

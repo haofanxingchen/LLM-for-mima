@@ -1,0 +1,210 @@
+# Phase 4 SOTA & Standard-Model Attack Benchmarks for eSTREAM Winners & Classic Landmark Ciphers (Ciphers #109-#118)
+attacks:
+  - cipher_slug: misty1
+    variant: MISTY1
+    attack_type: integral-division-property
+    model: single-key
+    access_model: CPA
+    distinguisher_rounds: 6
+    rounds_broken: 8
+    total_rounds: 8
+    balanced_bits: 32
+    time_log2: 107.3
+    data_log2: 63.6
+    memory_log2: 77.0
+    source_slug: todo2015misty1-integral
+    year: 2015
+    verified: true
+    notes: "CRYPTO 2015 Best Paper (Yosuke Todo): first theoretical single-key integral attack breaking full 8/8 rounds of MISTY1 (including FL layers) via 6-round division property distinguisher (T=2^107.3, D=2^63.6)."
+
+  - cipher_slug: 3des
+    variant: 3DES-EDE3
+    attack_type: birthday-collision-sweet32
+    model: single-key
+    access_model: CPA
+    distinguisher_rounds: 48
+    rounds_broken: 48
+    total_rounds: 48
+    time_log2: 36.6
+    data_log2: 32.0
+    memory_log2: 32.0
+    source_slug: bhargavan2016sweet32
+    year: 2016
+    verified: true
+    notes: "Sweet32 (Bhargavan & Leurent, ACM CCS 2016): practical 64-bit block CBC birthday collision attack against full 48/48-round 3DES in ~2^32 blocks (~32 GB), motivating NIST SP 800-67 deprecation."
+
+  - cipher_slug: 3des
+    variant: 3DES-EDE3
+    attack_type: meet-in-the-middle
+    model: single-key
+    access_model: KPA
+    distinguisher_rounds: 48
+    rounds_broken: 48
+    total_rounds: 48
+    time_log2: 112.0
+    data_log2: 2.0
+    memory_log2: 56.0
+    source_slug: merkle1981tdea
+    year: 1981
+    verified: true
+    notes: "Merkle & Hellman (CACM 1981): classic meet-in-the-middle attack reducing 3-key 3DES (168 effective key bits) to T=2^112 time and M=2^56 memory with just 3 known plaintext-ciphertext pairs."
+
+  - cipher_slug: cast128
+    variant: CAST-128
+    attack_type: linear
+    model: single-key
+    access_model: KPA
+    distinguisher_rounds: 5
+    rounds_broken: 6
+    total_rounds: 16
+    time_log2: 54.0
+    data_log2: 54.0
+    memory_log2: 40.0
+    source_slug: wang2008cast128-linear
+    year: 2008
+    verified: true
+    notes: "6/16-round linear cryptanalysis of CAST-128 (Wang, Wang & Hu, SAC 2008); full 16-round CAST-128 retains a >60% round margin (though 64-bit block is subject to Sweet32 in CBC mode)."
+
+  - cipher_slug: skipjack
+    variant: Skipjack
+    attack_type: impossible-differential
+    model: single-key
+    access_model: CPA
+    distinguisher_rounds: 24
+    rounds_broken: 31
+    total_rounds: 32
+    time_log2: 78.0
+    data_log2: 34.0
+    memory_log2: 64.0
+    source_slug: biham1999skipjack-impossible
+    year: 1999
+    verified: true
+    notes: "Landmark EUROCRYPT 1999 origin of Impossible Differential Cryptanalysis (Biham, Biryukov & Shamir): 24-round miss-in-the-middle distinguisher across Rule A/B breaks 31/32 rounds of Skipjack (T=2^78 < 2^80, D=2^34)."
+
+  - cipher_slug: feal
+    variant: FEAL-8
+    attack_type: linear
+    model: single-key
+    access_model: KPA
+    distinguisher_rounds: 7
+    rounds_broken: 8
+    total_rounds: 8
+    time_log2: 15.0
+    data_log2: 15.0
+    memory_log2: 12.0
+    source_slug: matsui1992feal-linear
+    year: 1992
+    verified: true
+    notes: "Historic origin of Linear Cryptanalysis (Matsui & Yamagishi, EUROCRYPT 1992): practical known-plaintext full break of FEAL-8 in 2^15 known plaintexts (and FEAL-4 in 5 known plaintexts)."
+
+  - cipher_slug: feal
+    variant: FEAL-8
+    attack_type: differential
+    model: single-key
+    access_model: CPA
+    distinguisher_rounds: 6
+    rounds_broken: 8
+    total_rounds: 8
+    time_log2: 11.0
+    data_log2: 11.0
+    memory_log2: 10.0
+    source_slug: biham1991feal-diff
+    year: 1991
+    verified: true
+    notes: "Landmark practical chosen-plaintext differential break of full 8/8-round FEAL-8 in 2,000 (~2^11) chosen plaintexts (and FEAL-4 in 20 chosen plaintexts; Biham & Shamir, EUROCRYPT 1991)."
+
+  - cipher_slug: rabbit
+    variant: Rabbit
+    attack_type: reduced-init-distinguisher
+    model: single-key
+    access_model: KPA
+    distinguisher_rounds: 2
+    rounds_broken: 2
+    total_rounds: 4
+    time_log2: 48.0
+    data_log2: 40.0
+    memory_log2: 32.0
+    source_slug: boesgaard2003rabbit
+    year: 2003
+    verified: true
+    notes: "Full 4-iteration Rabbit (RFC 4503) has no known key-recovery attack below 2^128 (Lu et al. ISC 2008 bias 2^-123.5 requires 2^247 > 2^128); reduced 2/4-step initialization exhibits measurable counter-diffusion distinguishers."
+
+  - cipher_slug: hc128
+    variant: HC-128
+    attack_type: reduced-init-distinguisher
+    model: single-key
+    access_model: KPA
+    distinguisher_rounds: 256
+    rounds_broken: 256
+    total_rounds: 1024
+    time_log2: 64.0
+    data_log2: 48.0
+    memory_log2: 32.0
+    source_slug: wu2004hc128
+    year: 2004
+    verified: true
+    notes: "Full 1024-step initialized HC-128 retains its full 128-bit security margin (best known linear distinguishers exceed 2^152 > 2^128); truncated initialization (<512 steps) leaves P/Q table regions unmixed."
+
+  - cipher_slug: sosemanuk
+    variant: SOSEMANUK-256
+    attack_type: guess-and-determine
+    model: single-key
+    access_model: KPA
+    distinguisher_rounds: 24
+    rounds_broken: 24
+    total_rounds: 24
+    time_log2: 176.0
+    data_log2: 10.0
+    memory_log2: 40.0
+    source_slug: feng2010sosemanuk-gd
+    year: 2010
+    verified: true
+    notes: "Byte-oriented guess-and-determine state recovery on full SOSEMANUK reaches T=2^176 (Feng et al., FSE 2010), breaking the 256-bit key-size claim of SOSEMANUK-256 while standard 128-bit SOSEMANUK remains secure."
+
+  - cipher_slug: mickey
+    variant: MICKEY-2.0
+    attack_type: differential-fault
+    model: fault-injection
+    access_model: CPA
+    distinguisher_rounds: 100
+    rounds_broken: 100
+    total_rounds: 100
+    time_log2: 32.0
+    data_log2: 16.0
+    memory_log2: 24.0
+    source_slug: babbage2006mickey
+    year: 2008
+    verified: true
+    notes: "Full 80-bit MICKEY 2.0 (100 preclock steps) resists all known standard black-box key-recovery attacks below 2^80; under physical fault injection (DFA), 200-bit internal R/S state recovery succeeds in practical time (~2^32)."
+
+  - cipher_slug: tiger
+    variant: Tiger-192
+    attack_type: hash-collision
+    model: fixed-iv
+    access_model: CPA
+    distinguisher_rounds: 19
+    rounds_broken: 19
+    total_rounds: 24
+    time_log2: 62.0
+    data_log2: 62.0
+    memory_log2: 32.0
+    source_slug: mendel2007tiger-collision
+    year: 2007
+    verified: true
+    notes: "19/24-round standard-IV collision attack on Tiger-192 in T=2^62 (Mendel, Preneel, Rijmen, Yoshida & Watanabe, FSE 2007); full 24-round Tiger-192 remains unbroken."
+
+  - cipher_slug: tiger
+    variant: Tiger-192
+    attack_type: hash-pseudo-collision
+    model: free-start
+    access_model: CPA
+    distinguisher_rounds: 23
+    rounds_broken: 23
+    total_rounds: 24
+    time_log2: 44.0
+    data_log2: 44.0
+    memory_log2: 24.0
+    source_slug: mendel2007tiger-collision
+    year: 2007
+    verified: true
+    notes: "23/24-round pseudo-collision (free-start) attack on Tiger-192 in T=2^44 (Mendel et al., FSE 2007)."

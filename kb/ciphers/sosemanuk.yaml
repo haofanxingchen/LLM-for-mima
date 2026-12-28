@@ -1,0 +1,58 @@
+cipher:
+  slug: sosemanuk
+  name: SOSEMANUK
+  family: stream
+  structure: Word-Oriented GF(2^32) LFSR + FSM + Serpent-24 Init & S2 Bitslice (eSTREAM SW Winner)
+  block_bits: 0
+  key_bits: 128
+  rounds: 24
+  year: 2005
+  standard: eSTREAM Software Final Portfolio Winner (Profile 1)
+  verified: true
+  description: Berbain、Billet、Canteaut、Courtois、Gilbert、Goubin、Pornin 等设计的 eSTREAM 软件最终组合优胜流密码 SOSEMANUK（融合 SNOW 2.0 架构与 Serpent 组件）。使用 Serpent-24 初始化提取第 12/18/24 轮输出装填 10 字 GF(2^32) LFSR 与 2 字非线性 FSM，每 4 拍经 Serpent S2 比特切片输出 128 位密钥流；Lee 等（ASIACRYPT 2008 / Feng 等 FSE 2010）针对猜测决定（Guess-and-Determine）攻击将其理论复杂度降至 ~2^176（未攻破 128 位安全界，但低于 256 位长密钥界）。
+  spec:
+    state_bits: 384
+    key_bits: 128
+    iv_bits: 128
+    rounds: 24
+    round_function: "10 级 GF(2^32) LFSR（s_{t+10}=s_{t+9}^div_a(s_{t+3})^mul_a(s_t)）耦合 2 字 FSM（R1=R2+mux(lsb(R1),s2,s2^s9), R2=ROL7(0x54655307*R1)），每 4 步经 Serpent S2 比特切片并与旧 LFSR 字异或输出 4×32 位密钥流。"
+    key_schedule: "支持 128..256 位密钥经 Serpent 密钥扩展生成 25 组轮密钥，通过 Serpent-24 加密 128 位 IV 并截取第 12、18、24 轮状态初始化 LFSR 与 FSM。"
+    round_constants: "FSM 乘法常数 M = 0x54655307、GF(2^8) 不可约多项式 0x1A9 与 GF(2^32) 递推本原多项式系数。"
+    linear_layer: "GF(2^32) LFSR 乘/除 alpha 查表递推、Serpent 线性层与 32 路 S2 比特切片。"
+variants:
+  - name: SOSEMANUK
+    block_bits: 0
+    key_bits: 128
+    rounds: 24
+    notes: "eSTREAM Profile 1 标准 128 位密钥 / 128 位 IV 变体"
+  - name: SOSEMANUK-256
+    block_bits: 0
+    key_bits: 256
+    rounds: 24
+    notes: "256 位密钥变体（受 Guess-and-Determine 2^176 攻击影响）"
+components:
+  - kind: lfsr-fsm
+    name: SOSEMANUK 10-Word GF(2^32) LFSR + FSM + Serpent S2
+    source: Berbain et al., eSTREAM SOSEMANUK Specification (2005)
+    spec:
+      lfsr_words: 10
+      fsm_words: 2
+      init_serpent_rounds: 24
+      gf256_poly: "0x1A9"
+test_vectors:
+  - variant: SOSEMANUK
+    key_hex: "00112233445566778899aabbccddeeff"
+    iv_hex: "8899aabbccddeeff0011223344556677"
+    plaintext_hex: "00000000000000000000000000000000"
+    ciphertext_hex: "fa61dbeb71178131a77c714bd2eabf4e"
+    source: eSTREAM SOSEMANUK Official Test Vector (16-Byte Prefix)
+    verified: true
+    notes: "eSTREAM 官方测试向量前 16 字节密钥流逐比特核验通过。"
+  - variant: SOSEMANUK
+    key_hex: "00112233445566778899aabbccddeeff"
+    iv_hex: "8899aabbccddeeff0011223344556677"
+    plaintext_hex: "0000000000000000000000000000000000000000000000000000000000000000"
+    ciphertext_hex: "fa61dbeb71178131a77c714bd2eabf4e1394207a25698aa1308f2f063a0f7606"
+    source: eSTREAM SOSEMANUK Official Test Vector (32-Byte Prefix)
+    verified: true
+    notes: "eSTREAM 官方测试向量前 32 字节密钥流逐比特核验通过。"

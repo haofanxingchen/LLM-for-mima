@@ -1,0 +1,54 @@
+cipher:
+  slug: 3des
+  name: 3DES (TDEA)
+  family: block
+  structure: Triple-DES EDE Cascade of 16-Round Feistel DES (48 Rounds)
+  block_bits: 64
+  key_bits: 168
+  rounds: 48
+  year: 1998
+  standard: NIST SP 800-67 / ANSI X9.52 / ISO/IEC 18033-3 (Deprecated 2023)
+  verified: true
+  description: 三重数据加密算法 Triple-DES / TDEA（NIST SP 800-67），通过 E_{K3}(D_{K2}(E_{K1}(P))) 级联 3 次 16 轮 DES（共 48 轮）克服 56 位 DES 穷举瓶颈。理论上面临 Merkle-Hellman 中间相遇攻击（3-key 有效强度 ~112 位，2-key 仅 ~80-112 位），实用层面受限于 64 位分组长度而遭 Sweet32（2^32 块 CBC 生日碰撞，ACM CCS 2016）攻破，已于 NIST SP 800-67 Rev.2 弃用。
+  spec:
+    block_bits: 64
+    key_bits: 168
+    rounds: 48
+    round_function: "三次 DES 级联（Encrypt-K1 -> Decrypt-K2 -> Encrypt-K3），每层包含 16 轮 Feistel（32->48 位扩展 E、8 张 6->4 位 S 盒、32 位 P 置换）。"
+    key_schedule: "3-key (24 字节含 24 位奇偶校验位，有效 168 位) 或 2-key (16 字节，有效 112 位，K3=K1)，各自执行标准 DES PC-1/循环移位/PC-2 调度。"
+    round_constants: "DES 16 轮循环移位表（1,1,2,2,2,2,2,2,1,2,2,2,2,2,2,1）。"
+    linear_layer: "DES IP/FP 初始与逆初始置换、扩展置换 E 与 32 位比特置换 P。"
+variants:
+  - name: 3DES-EDE3
+    block_bits: 64
+    key_bits: 168
+    rounds: 48
+    notes: "3-key (24 字节含校验位，168 位有效密钥) 标准 TDEA 变体"
+  - name: 3DES-EDE2
+    block_bits: 64
+    key_bits: 112
+    rounds: 48
+    notes: "2-key (16 字节，K3=K1，112 位有效密钥) 变体"
+components:
+  - kind: cascade
+    name: EDE Triple-DES over 8 DES 6x4 S-boxes
+    source: NIST SP 800-67 / FIPS 46-3
+    spec:
+      des_rounds_per_layer: 16
+      layers: 3
+      total_rounds: 48
+test_vectors:
+  - variant: 3DES-EDE3
+    key_hex: "0123456789abcdef23456789abcdef01456789abcdef0123"
+    plaintext_hex: "5468652071756663"
+    ciphertext_hex: "a826fd8ce53b855f"
+    source: NIST SP 800-67 / PyCryptodome DES3 EDE3 exact cross-verification
+    verified: true
+    notes: "3-key EDE3 48 轮标准测试向量逐比特核验通过。"
+  - variant: 3DES-EDE2
+    key_hex: "0123456789abcdef23456789abcdef01"
+    plaintext_hex: "0123456789abcdef"
+    ciphertext_hex: "a6bb373e196b375e"
+    source: NIST SP 800-67 / PyCryptodome DES3 EDE2 exact cross-verification
+    verified: true
+    notes: "2-key EDE2 48 轮标准测试向量逐比特核验通过。"

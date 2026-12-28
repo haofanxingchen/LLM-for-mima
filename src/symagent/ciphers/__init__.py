@@ -18,6 +18,7 @@ from .blake2s import Blake2sHash
 from .blake3 import Blake3Hash
 from .blowfish import BlowfishCipher
 from .camellia import CamelliaCipher
+from .cast128 import Cast128Cipher
 from .chacha20_poly1305 import ChaCha20Poly1305Cipher
 from .cham import ChamCipher
 from .chaskey import ChaskeyMac
@@ -27,6 +28,7 @@ from .deoxys_bc import DeoxysBcCipher
 from .deoxys_ii import DeoxysIICipher
 from .des import DesCipher
 from .elephant import Elephant160Cipher
+from .feal import FealCipher
 from .gift import GiftCipher
 from .gift_cofb import GiftCofbCipher
 from .gimli import GimliHash, GimliPermutation
@@ -35,6 +37,7 @@ from .grain128aead import Grain128AeadCipher
 from .griffin import GriffinPermutation
 from .groestl import GroestlHash
 from .haraka import HarakaHash
+from .hc128 import Hc128Cipher
 from .hash import HashFunction
 from .hight import HightCipher
 from .idea import IdeaCipher
@@ -53,8 +56,10 @@ from .lsh import LshHash
 from .magma import MagmaCipher
 from .mantis import MantisCipher
 from .md4 import Md4Hash
+from .mickey import MickeyCipher
 from .midori import Midori64Cipher
 from .mimc import MimcCipher
+from .misty1 import Misty1Cipher
 from .morus import Morus1280Cipher
 from .noekeon import NoekeonCipher
 from .ocb3 import AesOcb3Cipher
@@ -66,6 +71,7 @@ from .poseidon2 import Poseidon2Permutation
 from .present import PresentCipher
 from .prince import PrinceCipher
 from .qarma64 import Qarma64Cipher
+from .rabbit import RabbitCipher
 from .rc4 import Rc4Cipher
 from .rc5 import Rc5Cipher
 from .rc6 import Rc6Cipher
@@ -83,9 +89,11 @@ from .simon import SimonCipher, simon_from_variant
 from .siphash import SipHashCipher
 from .skein import SkeinHash
 from .skinny import SkinnyCipher
+from .skipjack import SkipjackCipher
 from .sm4 import Sm4Cipher
 from .snow_3g import Snow3GCipher
 from .snow_v import SnowVCipher
+from .sosemanuk import SosemanukCipher
 from .sparkle import Schwaemm128128Cipher, SparkleHash
 from .spongent import SpongentHash
 from .sparx import SparxCipher
@@ -93,7 +101,9 @@ from .speck import SpeckCipher, speck_from_variant
 from .stream import ChaCha20Cipher, Salsa20Cipher
 from .streebog import StreebogHash
 from .tea import TeaCipher
+from .tiger import TigerHash
 from .tinyjambu import TinyJambuCipher
+from .triple_des import TripleDesCipher
 from .trivium import TriviumCipher
 from .turboshake import TurboShakeHash
 from .twine import TwineCipher
@@ -120,11 +130,14 @@ IMPLEMENTATIONS = {
     "belt": BeltCipher,
     "blowfish": BlowfishCipher,
     "camellia": CamelliaCipher,
+    "cast128": Cast128Cipher,
     "cham": ChamCipher,
     "clefia": ClefiaCipher,
     "craft": CraftCipher,
     "deoxys-bc": DeoxysBcCipher,
     "des": DesCipher,
+    "3des": TripleDesCipher,
+    "feal": FealCipher,
     "gift": GiftCipher,
     "hight": HightCipher,
     "idea": IdeaCipher,
@@ -138,6 +151,7 @@ IMPLEMENTATIONS = {
     "magma": MagmaCipher,
     "mantis": MantisCipher,
     "midori": Midori64Cipher,
+    "misty1": Misty1Cipher,
     "noekeon": NoekeonCipher,
     "qarma64": Qarma64Cipher,
     "rc5": Rc5Cipher,
@@ -146,6 +160,7 @@ IMPLEMENTATIONS = {
     "serpent": SerpentCipher,
     "simeck": SimeckCipher,
     "skinny": SkinnyCipher,
+    "skipjack": SkipjackCipher,
     "sparx": SparxCipher,
     "tea": TeaCipher,
     "twine": TwineCipher,
@@ -224,6 +239,26 @@ def create_cipher(slug: str, key_hex: str, variant: Optional[str] = None,
         return Morus1280Cipher(key, nonce, variant, counter=counter)
     if slug == "deoxys-ii":
         return DeoxysIICipher(key, nonce, variant, counter=counter)
+    if slug == "rabbit":
+        return RabbitCipher(key, nonce, variant, counter=counter)
+    if slug == "hc128":
+        return Hc128Cipher(key, nonce, variant, counter=counter)
+    if slug == "sosemanuk":
+        return SosemanukCipher(key, nonce, variant, counter=counter)
+    if slug == "mickey":
+        return MickeyCipher(key, nonce, variant, counter=counter)
+    if slug == "tiger":
+        return TigerHash(key, nonce, variant, counter=counter)
+    if slug == "feal":
+        return FealCipher(key, variant=variant)
+    if slug == "3des":
+        return TripleDesCipher(key, variant=variant)
+    if slug == "cast128":
+        return Cast128Cipher(key, variant=variant)
+    if slug == "misty1":
+        return Misty1Cipher(key, variant=variant)
+    if slug == "skipjack":
+        return SkipjackCipher(key, variant=variant)
     if slug == "mantis":
         return MantisCipher(key, nonce or bytes(8), variant=variant)
     if slug == "katan":
@@ -325,4 +360,6 @@ def supported() -> list[str]:
                      "whirlpool", "streebog", "lsh", "reinforced-concrete", "haraka",
                      "aegis", "gift-cofb", "snow-3g", "rc4", "md4", "mimc",
                      "spongent", "elephant", "isap", "photon-beetle", "romulus",
-                     "ocb3", "morus", "deoxys-ii"})
+                     "ocb3", "morus", "deoxys-ii",
+                     "misty1", "3des", "cast128", "skipjack", "feal",
+                     "rabbit", "hc128", "sosemanuk", "mickey", "tiger"})

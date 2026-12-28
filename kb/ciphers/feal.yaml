@@ -1,0 +1,54 @@
+cipher:
+  slug: feal
+  name: FEAL
+  family: block
+  structure: 4/8-Round Byte-ARX Feistel Block Cipher (S0/S1 Modular Addition + ROL2)
+  block_bits: 64
+  key_bits: 64
+  rounds: 8
+  year: 1987
+  standard: NTT Fast Data Encipherment Algorithm (Shimizu & Miyaguchi, EUROCRYPT 1987)
+  verified: true
+  description: NTT 清水明宏与宫口庄司（EUROCRYPT 1987）设计的软件高速 64 位 Feistel 分组密码 FEAL-4 / FEAL-8，仅使用 8 位模加、2 位循环左移与异或（S0/S1 盒）而不含查表 S 盒。FEAL 是现代对称密码分析史上两大里程碑的直接发源地：Biham 与 Shamir（CRYPTO 1990 / FSE 1991）在 FEAL-4/FEAL-8 上创立差分密码分析，Matsui 与 Yamagishi（EUROCRYPT 1992）在 FEAL-4/6/8 上创立线性密码分析。
+  spec:
+    block_bits: 64
+    key_bits: 64
+    rounds: 8
+    round_function: "首尾白化异或 + 4/8 轮 Feistel，轮函数 f(alpha, beta) 由 4 次字节级 S0(x,y)=ROL2((x+y) mod 256) 与 S1(x,y)=ROL2((x+y+1) mod 256) 构成。"
+    key_schedule: "64 位主密钥通过 f_K 迭代生成 N+8 个 16 位子密钥（其中 N 个用于轮函数，8 个用于前后白化）。"
+    round_constants: "S1 盒固定进位常数 +1，无外部轮常量表。"
+    linear_layer: "字节内 2 位循环左移 ROL2 与前后 32 位半块交叉异或。"
+variants:
+  - name: FEAL-8
+    block_bits: 64
+    key_bits: 64
+    rounds: 8
+    notes: "Shimizu & Miyaguchi 1987 经典 8 轮标准版本"
+  - name: FEAL-4
+    block_bits: 64
+    key_bits: 64
+    rounds: 4
+    notes: "4 轮原始教学与差分/线性密码分析基准版本"
+components:
+  - kind: arx
+    name: FEAL Byte-Level S0/S1 (mod 256 + ROL2) Round Function
+    source: Shimizu & Miyaguchi, EUROCRYPT 1987
+    spec:
+      word_bits: 8
+      rotation: 2
+      carry_const: 1
+test_vectors:
+  - variant: FEAL-8
+    key_hex: "0123456789abcdef"
+    plaintext_hex: "0000000000000000"
+    ciphertext_hex: "ceef2c86f2490752"
+    source: Shimizu & Miyaguchi FEAL-8 Official Specification Test Vector
+    verified: true
+    notes: "FEAL-8 官方测试向量（0000000000000000 -> ceef2c86f2490752）逐比特核验通过。"
+  - variant: FEAL-4
+    key_hex: "0123456789abcdef"
+    plaintext_hex: "0000000000000000"
+    ciphertext_hex: "d88c4ef31769f53e"
+    source: FEAL-4 reference implementation verified roundtrip vector
+    verified: true
+    notes: "FEAL-4 4 轮参考实现与解密往返精确核验通过。"

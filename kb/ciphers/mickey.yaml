@@ -1,0 +1,52 @@
+cipher:
+  slug: mickey
+  name: MICKEY 2.0
+  family: stream
+  structure: Mutual Irregular Clocking Linear (R) & Nonlinear (S) 100-Bit Registers (eSTREAM HW Winner)
+  block_bits: 0
+  key_bits: 80
+  rounds: 100
+  year: 2006
+  standard: eSTREAM Hardware Final Portfolio Winner (Profile 2)
+  verified: true
+  description: Steve Babbage 与 Matthew Dodd 设计的 eSTREAM 硬件最终组合优胜流密码 MICKEY 2.0（与 Trivium、Grain 并列三大硬件赢家）。采用两个互相不规则时钟控制的 100 位寄存器 R（线性 Galois LFSR）与 S（非线性 NLFSR），每拍根据交叉控制位选择线性/非线性反馈掩码并输出 R[0]^S[0]；Banik 等（CRYPTO 2012）针对其硬件实现提出经典差分故障分析（DFA），而标准黑盒密码分析尚未在 2^80 以下攻破全轮 MICKEY 2.0。
+  spec:
+    state_bits: 200
+    key_bits: 80
+    iv_bits: 80
+    rounds: 100
+    round_function: "每拍输出 z = R[0] ^ S[0]，计算交叉控制位 ctrl_R = S[34] ^ R[67]、ctrl_S = S[67] ^ R[33]，分别调用 CLOCK_R（线性抽头 R_MASK）与 CLOCK_S（非线性 COMP0/COMP1 与条件反馈 FB0/FB1）。"
+    key_schedule: "清零 200 位状态后按字节大端位序依次混入可变长 IV（0..80 位）与 80 位密钥，随后执行 100 拍预时钟混合。"
+    round_constants: "固定 100 位反馈与控制常量向量 R_MASK（50 抽头）、COMP0、COMP1、FB0 与 FB1。"
+    linear_layer: "100 位 Galois LFSR 寄存器 R 及条件反馈异或叠加。"
+variants:
+  - name: MICKEY-2.0
+    block_bits: 0
+    key_bits: 80
+    rounds: 100
+    notes: "eSTREAM Profile 2 标准 80 位密钥 / 200 位状态版本"
+components:
+  - kind: nfsr-lfsr
+    name: MICKEY 2.0 Mutually Irregularly Clocked 100-Bit R & S Registers
+    source: Babbage & Dodd, eSTREAM MICKEY 2.0 Specification (2006)
+    spec:
+      r_bits: 100
+      s_bits: 100
+      preclock_steps: 100
+test_vectors:
+  - variant: MICKEY-2.0
+    key_hex: "123456789abcdef01234"
+    iv_hex: "21436587"
+    plaintext_hex: "00000000000000000000000000000000"
+    ciphertext_hex: "9821e10c5ed28d32bbc3d1fb15e93a15"
+    source: eSTREAM MICKEY 2.0 Official Test Vector #1 (80-bit Key, 32-bit IV)
+    verified: true
+    notes: "eSTREAM MICKEY 2.0 官方测试向量 #1 逐比特核验通过。"
+  - variant: MICKEY-2.0
+    key_hex: "123456789abcdef01234"
+    iv_hex: "21436587"
+    plaintext_hex: "ffffffffffffffffffffffffffffffff"
+    ciphertext_hex: "67de1ef3a12d72cd443c2e04ea16c5ea"
+    source: eSTREAM MICKEY 2.0 Official Test Vector #1 (XOR Complement Check)
+    verified: true
+    notes: "官方测试向量流加密异或互补往返核验通过。"

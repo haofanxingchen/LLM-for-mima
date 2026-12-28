@@ -9864,5 +9864,275 @@
     },
     "verified": true,
     "elapsed_seconds": 0.013
+  },
+  "matsui1997misty1": {
+    "paper_slug": "matsui1997misty1",
+    "skill_name": "paper-matsui1997misty1",
+    "category": "block-cipher/feistel",
+    "ciphers": [
+      "misty1"
+    ],
+    "scope_boundary": "MISTY1 RFC 2994 Appendix A official KATs + exact APN (DU=2) proof for 7-bit S7 and sampled DU=2 check for 9-bit S9.",
+    "metrics": {
+      "rfc2994_block1_match": true,
+      "rfc2994_block2_match": true,
+      "s7_exact_du_apn": 2,
+      "s9_sampled_du_apn": 2,
+      "verified": true
+    },
+    "verified": true,
+    "elapsed_seconds": 0.005
+  },
+  "merkle1981tdea": {
+    "paper_slug": "merkle1981tdea",
+    "skill_name": "paper-merkle1981tdea",
+    "category": "mitm/multiple-encryption",
+    "ciphers": [
+      "3des",
+      "des"
+    ],
+    "scope_boundary": "3DES EDE3/EDE2 KATs + live scaled-down Merkle-Hellman Double-DES Meet-in-the-Middle recovery (12-bit keyspace: 2^13 vs 2^24).",
+    "metrics": {
+      "ede3_kat_ok": true,
+      "ede2_kat_ok": true,
+      "double_des_12bit_mitm_recovered": [
+        1443,
+        3185
+      ],
+      "mitm_ops_vs_bruteforce": "2^13 vs 2^24",
+      "verified": true
+    },
+    "verified": true,
+    "elapsed_seconds": 0.062
+  },
+  "adams1997cast128": {
+    "paper_slug": "adams1997cast128",
+    "skill_name": "paper-adams1997cast128",
+    "category": "block-cipher/feistel",
+    "ciphers": [
+      "cast128"
+    ],
+    "scope_boundary": "CAST-128 / CAST-80 / CAST-40 exact verification against all three IETF RFC 2144 Appendix B.1 official KAT vectors.",
+    "metrics": {
+      "rfc2144_128bit_match": true,
+      "rfc2144_80bit_match": true,
+      "rfc2144_40bit_match": true,
+      "verified": true
+    },
+    "verified": true,
+    "elapsed_seconds": 0.0
+  },
+  "wang2008cast128-linear": {
+    "paper_slug": "wang2008cast128-linear",
+    "skill_name": "paper-wang2008cast128-linear",
+    "category": "linear/feistel",
+    "ciphers": [
+      "cast128"
+    ],
+    "scope_boundary": "CAST-128 (16r) & CAST-80 (12r) avalanche & full-round linear mask neutrality audit complementing SAC 2008 6-round linear results.",
+    "metrics": {
+      "cast128_16r_avg_avalanche_bits": 32.0,
+      "cast80_12r_avg_avalanche_bits": 32.2,
+      "full_16r_sample_linear_bias": 0.0176,
+      "verified": true
+    },
+    "verified": true,
+    "elapsed_seconds": 0.008
+  },
+  "biham1999skipjack-impossible": {
+    "paper_slug": "biham1999skipjack-impossible",
+    "skill_name": "paper-biham1999skipjack-impossible",
+    "category": "impossible-differential/landmark",
+    "ciphers": [
+      "skipjack"
+    ],
+    "scope_boundary": "Skipjack NIST FIPS 185 KAT + live deterministic proof of Biham-Biryukov-Shamir's exact 24-round miss-in-the-middle contradiction (12r forward w4=0 vs 12r backward w4!=0).",
+    "metrics": {
+      "nist_kat_match": true,
+      "forward_12r_w4_zero_prob1": "256/256",
+      "backward_12r_w4_nonzero_prob1": "256/256",
+      "contradiction_24r_impossible_verified": true,
+      "verified": true
+    },
+    "verified": true,
+    "elapsed_seconds": 0.011
+  },
+  "shimizu1987feal": {
+    "paper_slug": "shimizu1987feal",
+    "skill_name": "paper-shimizu1987feal",
+    "category": "block-cipher/feistel",
+    "ciphers": [
+      "feal"
+    ],
+    "scope_boundary": "FEAL-8 official Shimizu-Miyaguchi KAT verification and FEAL-4/FEAL-8 encrypt-decrypt roundtrip.",
+    "metrics": {
+      "feal8_official_kat_match": true,
+      "feal8_roundtrip_ok": true,
+      "feal4_roundtrip_ok": true,
+      "verified": true
+    },
+    "verified": true,
+    "elapsed_seconds": 0.0
+  },
+  "biham1991feal-diff": {
+    "paper_slug": "biham1991feal-diff",
+    "skill_name": "paper-biham1991feal-diff",
+    "category": "differential/landmark",
+    "ciphers": [
+      "feal"
+    ],
+    "scope_boundary": "Live reproduction of Biham & Shamir's exact probability-1 FEAL f-function differential (0x80800000 -> 0x02000000) and 2-round FEAL-4 prob-1 characteristic.",
+    "metrics": {
+      "f_0x80800000_to_0x02000000_prob1": "1024/1024",
+      "feal4_2round_prob1_characteristic": "1024/1024",
+      "verified": true
+    },
+    "verified": true,
+    "elapsed_seconds": 0.012
+  },
+  "matsui1992feal-linear": {
+    "paper_slug": "matsui1992feal-linear",
+    "skill_name": "paper-matsui1992feal-linear",
+    "category": "linear/landmark",
+    "ciphers": [
+      "feal"
+    ],
+    "scope_boundary": "Live exhaustive proof of Matsui & Yamagishi's EUROCRYPT 1992 exact prob-1 bit-2 linear equations on S0, S1, and FEAL f-function.",
+    "metrics": {
+      "s0_bit2_exact_linear_65536": 65536,
+      "s1_bit2_exact_linear_65536": 65536,
+      "feal_f_exact_linear_approximation": "2048/2048",
+      "verified": true
+    },
+    "verified": true,
+    "elapsed_seconds": 0.05
+  },
+  "boesgaard2003rabbit": {
+    "paper_slug": "boesgaard2003rabbit",
+    "skill_name": "paper-boesgaard2003rabbit",
+    "category": "stream-cipher/estream",
+    "ciphers": [
+      "rabbit"
+    ],
+    "scope_boundary": "Rabbit exact verification against IETF RFC 4503 Appendix A.1 (no IV) & Appendix A.2 (zero IV) official test vectors.",
+    "metrics": {
+      "rfc4503_a1_no_iv_match": true,
+      "rfc4503_a2_zero_iv_match": true,
+      "keystream_2048bit_hamming_weight": 1020,
+      "verified": true
+    },
+    "verified": true,
+    "elapsed_seconds": 0.001
+  },
+  "wu2004hc128": {
+    "paper_slug": "wu2004hc128",
+    "skill_name": "paper-wu2004hc128",
+    "category": "stream-cipher/estream",
+    "ciphers": [
+      "hc128"
+    ],
+    "scope_boundary": "HC-128 exact verification against eSTREAM Appendix B.2 official 8-word KAT and 1024-step P/Q dynamic table entropy check.",
+    "metrics": {
+      "estream_b2_8words_match": true,
+      "distinct_p_entries": 512,
+      "distinct_q_entries": 512,
+      "verified": true
+    },
+    "verified": true,
+    "elapsed_seconds": 0.005
+  },
+  "berbain2005sosemanuk": {
+    "paper_slug": "berbain2005sosemanuk",
+    "skill_name": "paper-berbain2005sosemanuk",
+    "category": "stream-cipher/estream",
+    "ciphers": [
+      "sosemanuk"
+    ],
+    "scope_boundary": "SOSEMANUK exact verification against eSTREAM official 32-byte KAT and GF(2^32) mul_a/div_a algebraic inverse check.",
+    "metrics": {
+      "estream_32byte_kat_match": true,
+      "gf2_32_mul_div_alpha_inverse_ok": true,
+      "verified": true
+    },
+    "verified": true,
+    "elapsed_seconds": 0.002
+  },
+  "feng2010sosemanuk-gd": {
+    "paper_slug": "feng2010sosemanuk-gd",
+    "skill_name": "paper-feng2010sosemanuk-gd",
+    "category": "stream-cipher/guess-and-determine",
+    "ciphers": [
+      "sosemanuk"
+    ],
+    "scope_boundary": "Verification of SOSEMANUK FSM Trans(z) mod-2^32 bijection and Serpent S2 bitslice invertibility underlying FSE 2010 guess-and-determine equations.",
+    "metrics": {
+      "fsm_trans_bijection_ok": true,
+      "s2_bitslice_invertible_ok": true,
+      "m_const_mod_2_32_inv_hex": "0x1359aab7",
+      "verified": true
+    },
+    "verified": true,
+    "elapsed_seconds": 0.0
+  },
+  "babbage2006mickey": {
+    "paper_slug": "babbage2006mickey",
+    "skill_name": "paper-babbage2006mickey",
+    "category": "stream-cipher/estream",
+    "ciphers": [
+      "mickey"
+    ],
+    "scope_boundary": "MICKEY 2.0 exact verification against eSTREAM official KAT #1 and 1-bit IV flip 100-preclock avalanche audit.",
+    "metrics": {
+      "estream_mickey2_kat_match": true,
+      "iv_1bit_flip_avalanche_hamming": 60,
+      "r_taps_count": 50,
+      "verified": true
+    },
+    "verified": true,
+    "elapsed_seconds": 0.022
+  },
+  "anderson1996tiger": {
+    "paper_slug": "anderson1996tiger",
+    "skill_name": "paper-anderson1996tiger",
+    "category": "hash-function/classic",
+    "ciphers": [
+      "tiger"
+    ],
+    "scope_boundary": "Tiger-192 exact verification of Anderson-Biham 5-pass S-box generation (T1[0]) and official empty-string & 'abc' 192-bit KATs.",
+    "metrics": {
+      "t1_0_matches_official_sboxes_c": true,
+      "tiger_empty_match": true,
+      "tiger_abc_match": true,
+      "tiger2_pad_separated": true,
+      "verified": true
+    },
+    "verified": true,
+    "elapsed_seconds": 0.0
+  },
+  "mendel2007tiger-collision": {
+    "paper_slug": "mendel2007tiger-collision",
+    "skill_name": "paper-mendel2007tiger-collision",
+    "category": "hash-function/collision",
+    "ciphers": [
+      "tiger"
+    ],
+    "scope_boundary": "Verification of Tiger key-schedule MSB differential propagation and 1-pass (8r) vs 3-pass (24r) compression diffusion.",
+    "metrics": {
+      "ks_msb_diff_word_weights": [
+        1,
+        6,
+        5,
+        5,
+        9,
+        10,
+        9,
+        17
+      ],
+      "1pass_8r_avalanche_bits": 96,
+      "3pass_24r_avalanche_bits": 104,
+      "verified": true
+    },
+    "verified": true,
+    "elapsed_seconds": 0.0
   }
 }

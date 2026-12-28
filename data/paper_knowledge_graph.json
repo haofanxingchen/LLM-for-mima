@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-28T21:53:49",
+  "generated_at": "2026-12-28T22:17:26",
   "nodes": [
     {
       "id": "cipher:acorn",
@@ -274,6 +274,22 @@
       }
     },
     {
+      "id": "cipher:3des",
+      "type": "cipher",
+      "label": "3DES (TDEA)",
+      "meta": {
+        "slug": "3des",
+        "family": "block",
+        "structure": "Triple-DES EDE Cascade of 16-Round Feistel DES (48 Rounds)",
+        "block_bits": 64,
+        "key_bits": 168,
+        "rounds": 48,
+        "year": 1998,
+        "standard": "NIST SP 800-67 / ANSI X9.52 / ISO/IEC 18033-3 (Deprecated 2023)",
+        "verified": true
+      }
+    },
+    {
       "id": "cipher:aes",
       "type": "cipher",
       "label": "AES (Rijndael)",
@@ -334,6 +350,22 @@
         "rounds": 16,
         "year": 1993,
         "standard": "Bruce Schneier FSE 1993 (Legacy OpenVPN / bcrypt core)",
+        "verified": true
+      }
+    },
+    {
+      "id": "cipher:cast128",
+      "type": "cipher",
+      "label": "CAST-128",
+      "meta": {
+        "slug": "cast128",
+        "family": "block",
+        "structure": "12/16-Round Feistel Network with 8x32 Bent-Function S-Boxes",
+        "block_bits": 64,
+        "key_bits": 128,
+        "rounds": 16,
+        "year": 1996,
+        "standard": "IETF RFC 2144 / ISO/IEC 18033-3 (CAST5 / OpenPGP Default)",
         "verified": true
       }
     },
@@ -430,6 +462,22 @@
         "rounds": 14,
         "year": 2014,
         "standard": "CAESAR-Deoxys-II",
+        "verified": true
+      }
+    },
+    {
+      "id": "cipher:feal",
+      "type": "cipher",
+      "label": "FEAL",
+      "meta": {
+        "slug": "feal",
+        "family": "block",
+        "structure": "4/8-Round Byte-ARX Feistel Block Cipher (S0/S1 Modular Addition + ROL2)",
+        "block_bits": 64,
+        "key_bits": 64,
+        "rounds": 8,
+        "year": 1987,
+        "standard": "NTT Fast Data Encipherment Algorithm (Shimizu & Miyaguchi, EUROCRYPT 1987)",
         "verified": true
       }
     },
@@ -622,6 +670,22 @@
         "rounds": 16,
         "year": 2015,
         "standard": "ASIACRYPT 2015",
+        "verified": true
+      }
+    },
+    {
+      "id": "cipher:misty1",
+      "type": "cipher",
+      "label": "MISTY1",
+      "meta": {
+        "slug": "misty1",
+        "family": "block",
+        "structure": "Nested Feistel Network (FO/FI/FL with 7-bit S7 and 9-bit S9)",
+        "block_bits": 64,
+        "key_bits": 128,
+        "rounds": 8,
+        "year": 1997,
+        "standard": "IETF RFC 2994 / ISO/IEC 18033-3 / NESSIE Selected",
         "verified": true
       }
     },
@@ -894,6 +958,22 @@
         "rounds": 44,
         "year": 2015,
         "standard": "CHES-2015",
+        "verified": true
+      }
+    },
+    {
+      "id": "cipher:skipjack",
+      "type": "cipher",
+      "label": "Skipjack",
+      "meta": {
+        "slug": "skipjack",
+        "family": "block",
+        "structure": "32-Round Unbalanced Feistel Network (8A-8B-8A-8B Asymmetric Rules)",
+        "block_bits": 64,
+        "key_bits": 80,
+        "rounds": 32,
+        "year": 1998,
+        "standard": "NSA / NIST FIPS 185 (Declassified 1998)",
         "verified": true
       }
     },
@@ -1362,6 +1442,22 @@
       }
     },
     {
+      "id": "cipher:tiger",
+      "type": "cipher",
+      "label": "Tiger",
+      "meta": {
+        "slug": "tiger",
+        "family": "hash",
+        "structure": "64-Bit Merkle-Damgård Hash (3 Passes x 8 Rounds = 24 Rounds, 4x256 64-Bit S-Boxes)",
+        "block_bits": 512,
+        "key_bits": 0,
+        "rounds": 24,
+        "year": 1996,
+        "standard": "Anderson & Biham FSE 1996 (192-Bit 64-Bit-Native Hash Standard)",
+        "verified": true
+      }
+    },
+    {
       "id": "cipher:turboshake",
       "type": "cipher",
       "label": "TurboSHAKE",
@@ -1602,6 +1698,22 @@
       }
     },
     {
+      "id": "cipher:hc128",
+      "type": "cipher",
+      "label": "HC-128",
+      "meta": {
+        "slug": "hc128",
+        "family": "stream",
+        "structure": "Dynamic Dual 512x32-Bit Secret S-Box Stream Cipher (eSTREAM SW Winner)",
+        "block_bits": 0,
+        "key_bits": 128,
+        "rounds": 1024,
+        "year": 2004,
+        "standard": "eSTREAM Software Final Portfolio Winner (Profile 1)",
+        "verified": true
+      }
+    },
+    {
       "id": "cipher:lol",
       "type": "cipher",
       "label": "LOL (LOL-MINI / LOL-DOUBLE)",
@@ -1618,6 +1730,22 @@
       }
     },
     {
+      "id": "cipher:mickey",
+      "type": "cipher",
+      "label": "MICKEY 2.0",
+      "meta": {
+        "slug": "mickey",
+        "family": "stream",
+        "structure": "Mutual Irregular Clocking Linear (R) & Nonlinear (S) 100-Bit Registers (eSTREAM HW Winner)",
+        "block_bits": 0,
+        "key_bits": 80,
+        "rounds": 100,
+        "year": 2006,
+        "standard": "eSTREAM Hardware Final Portfolio Winner (Profile 2)",
+        "verified": true
+      }
+    },
+    {
       "id": "cipher:rc4",
       "type": "cipher",
       "label": "RC4",
@@ -1630,6 +1758,22 @@
         "rounds": 256,
         "year": 1987,
         "standard": "Historic Stream Cipher (RFC 6229 Test Vectors / Prohibited in TLS by RFC 7465)",
+        "verified": true
+      }
+    },
+    {
+      "id": "cipher:rabbit",
+      "type": "cipher",
+      "label": "Rabbit",
+      "meta": {
+        "slug": "rabbit",
+        "family": "stream",
+        "structure": "Coupled Nonlinear Counter System Stream Cipher (513-Bit State, eSTREAM SW Winner)",
+        "block_bits": 0,
+        "key_bits": 128,
+        "rounds": 4,
+        "year": 2003,
+        "standard": "IETF RFC 4503 / ISO/IEC 18033-4 / eSTREAM Software Final Portfolio Winner",
         "verified": true
       }
     },
@@ -1662,6 +1806,22 @@
         "rounds": 16,
         "year": 2019,
         "standard": "5G / 3GPP 256-bit Stream Cipher Candidate (ToSC 2019)",
+        "verified": true
+      }
+    },
+    {
+      "id": "cipher:sosemanuk",
+      "type": "cipher",
+      "label": "SOSEMANUK",
+      "meta": {
+        "slug": "sosemanuk",
+        "family": "stream",
+        "structure": "Word-Oriented GF(2^32) LFSR + FSM + Serpent-24 Init & S2 Bitslice (eSTREAM SW Winner)",
+        "block_bits": 0,
+        "key_bits": 128,
+        "rounds": 24,
+        "year": 2005,
+        "standard": "eSTREAM Software Final Portfolio Winner (Profile 1)",
         "verified": true
       }
     },
@@ -27194,6 +27354,65 @@
       }
     },
     {
+      "id": "paper:feng2010sosemanuk-gd",
+      "type": "paper",
+      "label": "Improved Guess-and-Determine Attacks on SOSEMANUK",
+      "meta": {
+        "slug": "feng2010sosemanuk-gd",
+        "authors": "Xiutao Feng, Jun Liu, Zhaocun Zhou, Chuankun Wu, Dengguo Feng",
+        "year": 2010,
+        "venue": "FSE 2010 (LNCS 6147, pp. 308-323)",
+        "category": "1.1",
+        "subcategory": "guess-and-determine",
+        "url": "https://doi.org/10.1007/978-3-642-13858-4_18",
+        "status": "seed",
+        "reproduced": true,
+        "verified": true,
+        "skill_name": "paper-feng2010sosemanuk-gd",
+        "scope_boundary": "Verification of SOSEMANUK FSM Trans(z) mod-2^32 bijection and Serpent S2 bitslice invertibility underlying FSE 2010 guess-and-determine equations.",
+        "methods": [
+          "mitm-biclique",
+          "cipher-design-sbox"
+        ],
+        "repro_ciphers": [
+          "sosemanuk"
+        ],
+        "abstract": "Presents byte-oriented guess-and-determine state-recovery attacks on SOSEMANUK reaching time complexity ~2^176 (below 256-bit key space while preserving the 128-bit security claim of standard SOSEMANUK).",
+        "notes": "",
+        "elapsed_seconds": 0.0,
+        "metrics": {
+          "fsm_trans_bijection_ok": true,
+          "s2_bitslice_invertible_ok": true,
+          "m_const_mod_2_32_inv_hex": "0x1359aab7",
+          "verified": true
+        }
+      }
+    },
+    {
+      "id": "category:1.1/guess-and-determine",
+      "type": "category",
+      "label": "1.1/guess-and-determine",
+      "meta": {
+        "slug": "1.1/guess-and-determine"
+      }
+    },
+    {
+      "id": "skill:paper-feng2010sosemanuk-gd",
+      "type": "skill",
+      "label": "paper-feng2010sosemanuk-gd",
+      "meta": {
+        "slug": "paper-feng2010sosemanuk-gd",
+        "paper_slug": "feng2010sosemanuk-gd",
+        "category": "stream-cipher/guess-and-determine",
+        "ciphers": [
+          "sosemanuk"
+        ],
+        "scope_boundary": "Verification of SOSEMANUK FSM Trans(z) mod-2^32 bijection and Serpent S2 bitslice invertibility underlying FSE 2010 guess-and-determine equations.",
+        "path": "kb/skills/paper-feng2010sosemanuk-gd/SKILL.md",
+        "verified": true
+      }
+    },
+    {
       "id": "paper:doi-10-1007-978-3-642-17401-8-20",
       "type": "paper",
       "label": "Improved Impossible Differential Cryptanalysis of 7-Round AES-128",
@@ -28337,6 +28556,106 @@
       }
     },
     {
+      "id": "paper:wang2008cast128-linear",
+      "type": "paper",
+      "label": "New Linear Cryptanalytic Results of Reduced-Round of CAST-128 and CAST-256",
+      "meta": {
+        "slug": "wang2008cast128-linear",
+        "authors": "Meiqin Wang, Xiaoyun Wang, Changhui Hu",
+        "year": 2008,
+        "venue": "SAC 2008 (LNCS 5381, pp. 429-441)",
+        "category": "1.1",
+        "subcategory": "linear-cryptanalysis",
+        "url": "https://doi.org/10.1007/978-3-642-04159-4_28",
+        "status": "seed",
+        "reproduced": true,
+        "verified": true,
+        "skill_name": "paper-wang2008cast128-linear",
+        "scope_boundary": "CAST-128 (16r) & CAST-80 (12r) avalanche & full-round linear mask neutrality audit complementing SAC 2008 6-round linear results.",
+        "methods": [
+          "linear"
+        ],
+        "repro_ciphers": [
+          "cast128"
+        ],
+        "abstract": "Presents improved linear and multidimensional linear cryptanalysis of reduced-round CAST-128 reaching 6 rounds with practical data/time improvements over earlier attacks.",
+        "notes": "",
+        "elapsed_seconds": 0.008,
+        "metrics": {
+          "cast128_16r_avg_avalanche_bits": 32.0,
+          "cast80_12r_avg_avalanche_bits": 32.2,
+          "full_16r_sample_linear_bias": 0.0176,
+          "verified": true
+        }
+      }
+    },
+    {
+      "id": "skill:paper-wang2008cast128-linear",
+      "type": "skill",
+      "label": "paper-wang2008cast128-linear",
+      "meta": {
+        "slug": "paper-wang2008cast128-linear",
+        "paper_slug": "wang2008cast128-linear",
+        "category": "linear/feistel",
+        "ciphers": [
+          "cast128"
+        ],
+        "scope_boundary": "CAST-128 (16r) & CAST-80 (12r) avalanche & full-round linear mask neutrality audit complementing SAC 2008 6-round linear results.",
+        "path": "kb/skills/paper-wang2008cast128-linear/SKILL.md",
+        "verified": true
+      }
+    },
+    {
+      "id": "paper:berbain2005sosemanuk",
+      "type": "paper",
+      "label": "SOSEMANUK, a Fast Software-Oriented Stream Cipher",
+      "meta": {
+        "slug": "berbain2005sosemanuk",
+        "authors": "Côme Berbain, Olivier Billet, Anne Canteaut, Nicolas Courtois, Henri Gilbert, Louis Goubin, Aline Gouget, Louis Granboulan, Cédric Lauradoux, Marine Minier, Thomas Pornin, Hervé Sibert",
+        "year": 2008,
+        "venue": "New Stream Cipher Designs — The eSTREAM Finalists (LNCS 4986, pp. 98-118)",
+        "category": "1.3",
+        "subcategory": "design-stream",
+        "url": "https://doi.org/10.1007/978-3-540-68351-3_9",
+        "status": "seed",
+        "reproduced": true,
+        "verified": true,
+        "skill_name": "paper-berbain2005sosemanuk",
+        "scope_boundary": "SOSEMANUK exact verification against eSTREAM official 32-byte KAT and GF(2^32) mul_a/div_a algebraic inverse check.",
+        "methods": [
+          "stream-correlation",
+          "cipher-design-sbox"
+        ],
+        "repro_ciphers": [
+          "sosemanuk"
+        ],
+        "abstract": "Final specification of eSTREAM Software Portfolio winner SOSEMANUK combining a Serpent-24 initialization, 10-word GF(2^32) LFSR, 2-word FSM, and Serpent S2 bitsliced output.",
+        "notes": "",
+        "elapsed_seconds": 0.002,
+        "metrics": {
+          "estream_32byte_kat_match": true,
+          "gf2_32_mul_div_alpha_inverse_ok": true,
+          "verified": true
+        }
+      }
+    },
+    {
+      "id": "skill:paper-berbain2005sosemanuk",
+      "type": "skill",
+      "label": "paper-berbain2005sosemanuk",
+      "meta": {
+        "slug": "paper-berbain2005sosemanuk",
+        "paper_slug": "berbain2005sosemanuk",
+        "category": "stream-cipher/estream",
+        "ciphers": [
+          "sosemanuk"
+        ],
+        "scope_boundary": "SOSEMANUK exact verification against eSTREAM official 32-byte KAT and GF(2^32) mul_a/div_a algebraic inverse check.",
+        "path": "kb/skills/paper-berbain2005sosemanuk/SKILL.md",
+        "verified": true
+      }
+    },
+    {
       "id": "paper:doi-10-1007-978-3-540-78967-3-16",
       "type": "paper",
       "label": "Second Preimage Attacks on Dithered Hash Functions",
@@ -28435,6 +28754,57 @@
       }
     },
     {
+      "id": "paper:babbage2006mickey",
+      "type": "paper",
+      "label": "The MICKEY Stream Ciphers (MICKEY 2.0)",
+      "meta": {
+        "slug": "babbage2006mickey",
+        "authors": "Steve Babbage, Matthew Dodd",
+        "year": 2008,
+        "venue": "New Stream Cipher Designs — The eSTREAM Finalists (LNCS 4986, pp. 191-209)",
+        "category": "1.3",
+        "subcategory": "design-stream",
+        "url": "https://doi.org/10.1007/978-3-540-68351-3_15",
+        "status": "seed",
+        "reproduced": true,
+        "verified": true,
+        "skill_name": "paper-babbage2006mickey",
+        "scope_boundary": "MICKEY 2.0 exact verification against eSTREAM official KAT #1 and 1-bit IV flip 100-preclock avalanche audit.",
+        "methods": [
+          "stream-correlation",
+          "cipher-design-sbox"
+        ],
+        "repro_ciphers": [
+          "mickey"
+        ],
+        "abstract": "Specifies eSTREAM Hardware Final Portfolio winner MICKEY 2.0, built on two mutually irregularly clocked 100-bit linear (R) and nonlinear (S) feedback shift registers.",
+        "notes": "",
+        "elapsed_seconds": 0.022,
+        "metrics": {
+          "estream_mickey2_kat_match": true,
+          "iv_1bit_flip_avalanche_hamming": 60,
+          "r_taps_count": 50,
+          "verified": true
+        }
+      }
+    },
+    {
+      "id": "skill:paper-babbage2006mickey",
+      "type": "skill",
+      "label": "paper-babbage2006mickey",
+      "meta": {
+        "slug": "paper-babbage2006mickey",
+        "paper_slug": "babbage2006mickey",
+        "category": "stream-cipher/estream",
+        "ciphers": [
+          "mickey"
+        ],
+        "scope_boundary": "MICKEY 2.0 exact verification against eSTREAM official KAT #1 and 1-bit IV flip 100-preclock avalanche audit.",
+        "path": "kb/skills/paper-babbage2006mickey/SKILL.md",
+        "verified": true
+      }
+    },
+    {
       "id": "paper:bernstein2008salsa20",
       "type": "paper",
       "label": "The Salsa20 Family of Stream Ciphers",
@@ -28529,6 +28899,75 @@
         ],
         "scope_boundary": "在 16-bit 截断 MD5 上对两个不同前缀（Alice/Bob）实时搜出选择前缀碰撞后缀；参数按比例缩放至 16-bit，不含完整 X.509 碰撞。",
         "path": "kb/skills/paper-stevens2007-md5-chosen-prefix/SKILL.md",
+        "verified": true
+      }
+    },
+    {
+      "id": "paper:mendel2007tiger-collision",
+      "type": "paper",
+      "label": "Collision Attack on 19-Round Tiger and Pseudo-Collision on 23-Round Tiger",
+      "meta": {
+        "slug": "mendel2007tiger-collision",
+        "authors": "Florian Mendel, Bart Preneel, Vincent Rijmen, Hirotaka Yoshida, Dai Watanabe",
+        "year": 2007,
+        "venue": "INDOCRYPT 2006 / FSE 2007 (LNCS 4593, pp. 42-55)",
+        "category": "1.1",
+        "subcategory": "hash-collision",
+        "url": "https://doi.org/10.1007/978-3-540-74619-5_4",
+        "status": "seed",
+        "reproduced": true,
+        "verified": true,
+        "skill_name": "paper-mendel2007tiger-collision",
+        "scope_boundary": "Verification of Tiger key-schedule MSB differential propagation and 1-pass (8r) vs 3-pass (24r) compression diffusion.",
+        "methods": [
+          "hash-collision",
+          "differential",
+          "cipher-design-sbox"
+        ],
+        "repro_ciphers": [
+          "tiger"
+        ],
+        "abstract": "Constructs a 19/24-round standard-IV collision attack on Tiger-192 (T=2^62) and a 23/24-round near/pseudo-collision (T=2^44) via differential trails and message modification.",
+        "notes": "",
+        "elapsed_seconds": 0.0,
+        "metrics": {
+          "ks_msb_diff_word_weights": [
+            1,
+            6,
+            5,
+            5,
+            9,
+            10,
+            9,
+            17
+          ],
+          "1pass_8r_avalanche_bits": 96,
+          "3pass_24r_avalanche_bits": 104,
+          "verified": true
+        }
+      }
+    },
+    {
+      "id": "category:1.1/hash-collision",
+      "type": "category",
+      "label": "1.1/hash-collision",
+      "meta": {
+        "slug": "1.1/hash-collision"
+      }
+    },
+    {
+      "id": "skill:paper-mendel2007tiger-collision",
+      "type": "skill",
+      "label": "paper-mendel2007tiger-collision",
+      "meta": {
+        "slug": "paper-mendel2007tiger-collision",
+        "paper_slug": "mendel2007tiger-collision",
+        "category": "hash-function/collision",
+        "ciphers": [
+          "tiger"
+        ],
+        "scope_boundary": "Verification of Tiger key-schedule MSB differential propagation and 1-pass (8r) vs 3-pass (24r) compression diffusion.",
+        "path": "kb/skills/paper-mendel2007tiger-collision/SKILL.md",
         "verified": true
       }
     },
@@ -29461,6 +29900,57 @@
       }
     },
     {
+      "id": "paper:wu2004hc128",
+      "type": "paper",
+      "label": "A New Stream Cipher HC-256 and eSTREAM Finalist HC-128",
+      "meta": {
+        "slug": "wu2004hc128",
+        "authors": "Hongjun Wu",
+        "year": 2004,
+        "venue": "FSE 2004 (LNCS 3017, pp. 226-244) / eSTREAM Final Portfolio",
+        "category": "1.3",
+        "subcategory": "design-stream",
+        "url": "https://doi.org/10.1007/978-3-540-25937-4_15",
+        "status": "seed",
+        "reproduced": true,
+        "verified": true,
+        "skill_name": "paper-wu2004hc128",
+        "scope_boundary": "HC-128 exact verification against eSTREAM Appendix B.2 official 8-word KAT and 1024-step P/Q dynamic table entropy check.",
+        "methods": [
+          "stream-correlation",
+          "cipher-design-sbox"
+        ],
+        "repro_ciphers": [
+          "hc128"
+        ],
+        "abstract": "Introduces the HC stream cipher family including eSTREAM Software Final Portfolio winner HC-128, driven by two dynamically evolving 512x32-bit secret lookup tables P and Q.",
+        "notes": "",
+        "elapsed_seconds": 0.005,
+        "metrics": {
+          "estream_b2_8words_match": true,
+          "distinct_p_entries": 512,
+          "distinct_q_entries": 512,
+          "verified": true
+        }
+      }
+    },
+    {
+      "id": "skill:paper-wu2004hc128",
+      "type": "skill",
+      "label": "paper-wu2004hc128",
+      "meta": {
+        "slug": "paper-wu2004hc128",
+        "paper_slug": "wu2004hc128",
+        "category": "stream-cipher/estream",
+        "ciphers": [
+          "hc128"
+        ],
+        "scope_boundary": "HC-128 exact verification against eSTREAM Appendix B.2 official 8-word KAT and 1024-step P/Q dynamic table entropy check.",
+        "path": "kb/skills/paper-wu2004hc128/SKILL.md",
+        "verified": true
+      }
+    },
+    {
       "id": "paper:wang2004collisions",
       "type": "paper",
       "label": "Collisions for Hash Functions MD4, MD5, HAVAL-128 and RIPEMD",
@@ -29557,6 +30047,57 @@
         ],
         "scope_boundary": "精确验证 AES 末轮 MixColumns 前单字节故障产生的 255 种合法列差分空间（将 4 字节密钥空间从 2^32 降至 2^7.99）。",
         "path": "kb/skills/paper-ches2003-dfa-aes/SKILL.md",
+        "verified": true
+      }
+    },
+    {
+      "id": "paper:boesgaard2003rabbit",
+      "type": "paper",
+      "label": "Rabbit: A New High-Performance Stream Cipher (RFC 4503)",
+      "meta": {
+        "slug": "boesgaard2003rabbit",
+        "authors": "Martin Boesgaard, Mette Vesterager, Thomas Pedersen, Jesper Christiansen, Ove Scavenius",
+        "year": 2003,
+        "venue": "FSE 2003 (LNCS 2887, pp. 307-329) / IETF RFC 4503 / eSTREAM Winner",
+        "category": "1.3",
+        "subcategory": "design-stream",
+        "url": "https://datatracker.ietf.org/doc/html/rfc4503",
+        "status": "seed",
+        "reproduced": true,
+        "verified": true,
+        "skill_name": "paper-boesgaard2003rabbit",
+        "scope_boundary": "Rabbit exact verification against IETF RFC 4503 Appendix A.1 (no IV) & Appendix A.2 (zero IV) official test vectors.",
+        "methods": [
+          "stream-correlation",
+          "cipher-design-sbox"
+        ],
+        "repro_ciphers": [
+          "rabbit"
+        ],
+        "abstract": "Introduces the eSTREAM Software Final Portfolio winner Rabbit (standardized in RFC 4503 and ISO/IEC 18033-4), using a 513-bit coupled chaotic counter system and 32x32->64 squaring fold g-function.",
+        "notes": "",
+        "elapsed_seconds": 0.001,
+        "metrics": {
+          "rfc4503_a1_no_iv_match": true,
+          "rfc4503_a2_zero_iv_match": true,
+          "keystream_2048bit_hamming_weight": 1020,
+          "verified": true
+        }
+      }
+    },
+    {
+      "id": "skill:paper-boesgaard2003rabbit",
+      "type": "skill",
+      "label": "paper-boesgaard2003rabbit",
+      "meta": {
+        "slug": "paper-boesgaard2003rabbit",
+        "paper_slug": "boesgaard2003rabbit",
+        "category": "stream-cipher/estream",
+        "ciphers": [
+          "rabbit"
+        ],
+        "scope_boundary": "Rabbit exact verification against IETF RFC 4503 Appendix A.1 (no IV) & Appendix A.2 (zero IV) official test vectors.",
+        "path": "kb/skills/paper-boesgaard2003rabbit/SKILL.md",
         "verified": true
       }
     },
@@ -30144,6 +30685,66 @@
       }
     },
     {
+      "id": "paper:biham1999skipjack-impossible",
+      "type": "paper",
+      "label": "Cryptanalysis of Skipjack Reduced to 31 Rounds Using Impossible Differentials",
+      "meta": {
+        "slug": "biham1999skipjack-impossible",
+        "authors": "Eli Biham, Alex Biryukov, Adi Shamir",
+        "year": 1999,
+        "venue": "EUROCRYPT 1999 (LNCS 1592, pp. 12-23)",
+        "category": "1.1",
+        "subcategory": "impossible-differential",
+        "url": "https://doi.org/10.1007/3-540-48910-X_2",
+        "status": "seed",
+        "reproduced": true,
+        "verified": true,
+        "skill_name": "paper-biham1999skipjack-impossible",
+        "scope_boundary": "Skipjack NIST FIPS 185 KAT + live deterministic proof of Biham-Biryukov-Shamir's exact 24-round miss-in-the-middle contradiction (12r forward w4=0 vs 12r backward w4!=0).",
+        "methods": [
+          "impossible-differential",
+          "differential"
+        ],
+        "repro_ciphers": [
+          "skipjack"
+        ],
+        "abstract": "Landmark EUROCRYPT 1999 paper introducing Impossible Differential Cryptanalysis (miss-in-the-middle) and breaking 31 out of 32 rounds of NSA's Skipjack via a 24-round impossible differential across its Rule A/B transition.",
+        "notes": "",
+        "elapsed_seconds": 0.011,
+        "metrics": {
+          "nist_kat_match": true,
+          "forward_12r_w4_zero_prob1": "256/256",
+          "backward_12r_w4_nonzero_prob1": "256/256",
+          "contradiction_24r_impossible_verified": true,
+          "verified": true
+        }
+      }
+    },
+    {
+      "id": "category:1.1/impossible-differential",
+      "type": "category",
+      "label": "1.1/impossible-differential",
+      "meta": {
+        "slug": "1.1/impossible-differential"
+      }
+    },
+    {
+      "id": "skill:paper-biham1999skipjack-impossible",
+      "type": "skill",
+      "label": "paper-biham1999skipjack-impossible",
+      "meta": {
+        "slug": "paper-biham1999skipjack-impossible",
+        "paper_slug": "biham1999skipjack-impossible",
+        "category": "impossible-differential/landmark",
+        "ciphers": [
+          "skipjack"
+        ],
+        "scope_boundary": "Skipjack NIST FIPS 185 KAT + live deterministic proof of Biham-Biryukov-Shamir's exact 24-round miss-in-the-middle contradiction (12r forward w4=0 vs 12r backward w4!=0).",
+        "path": "kb/skills/paper-biham1999skipjack-impossible/SKILL.md",
+        "verified": true
+      }
+    },
+    {
       "id": "paper:ferguson1999twofish-cryptanalysis",
       "type": "paper",
       "label": "Improved Cryptanalysis of Twofish",
@@ -30552,6 +31153,116 @@
       }
     },
     {
+      "id": "paper:adams1997cast128",
+      "type": "paper",
+      "label": "Constructing Symmetric Ciphers Using the CAST Design Procedure (CAST-128 / RFC 2144)",
+      "meta": {
+        "slug": "adams1997cast128",
+        "authors": "Carlisle M. Adams",
+        "year": 1997,
+        "venue": "Designs, Codes and Cryptography 12(3), pp. 283-316 / IETF RFC 2144",
+        "category": "1.3",
+        "subcategory": "design-feistel",
+        "url": "https://datatracker.ietf.org/doc/html/rfc2144",
+        "status": "seed",
+        "reproduced": true,
+        "verified": true,
+        "skill_name": "paper-adams1997cast128",
+        "scope_boundary": "CAST-128 / CAST-80 / CAST-40 exact verification against all three IETF RFC 2144 Appendix B.1 official KAT vectors.",
+        "methods": [
+          "cipher-design-sbox"
+        ],
+        "repro_ciphers": [
+          "cast128"
+        ],
+        "abstract": "Specifies the CAST design methodology and the 64-bit 12/16-round Feistel block cipher CAST-128 (CAST5) using 8x32 bent-function-based S-boxes and key-dependent rotations (IETF RFC 2144).",
+        "notes": "",
+        "elapsed_seconds": 0.0,
+        "metrics": {
+          "rfc2144_128bit_match": true,
+          "rfc2144_80bit_match": true,
+          "rfc2144_40bit_match": true,
+          "verified": true
+        }
+      }
+    },
+    {
+      "id": "category:1.3/design-feistel",
+      "type": "category",
+      "label": "1.3/design-feistel",
+      "meta": {
+        "slug": "1.3/design-feistel"
+      }
+    },
+    {
+      "id": "skill:paper-adams1997cast128",
+      "type": "skill",
+      "label": "paper-adams1997cast128",
+      "meta": {
+        "slug": "paper-adams1997cast128",
+        "paper_slug": "adams1997cast128",
+        "category": "block-cipher/feistel",
+        "ciphers": [
+          "cast128"
+        ],
+        "scope_boundary": "CAST-128 / CAST-80 / CAST-40 exact verification against all three IETF RFC 2144 Appendix B.1 official KAT vectors.",
+        "path": "kb/skills/paper-adams1997cast128/SKILL.md",
+        "verified": true
+      }
+    },
+    {
+      "id": "paper:matsui1997misty1",
+      "type": "paper",
+      "label": "New Block Encryption Algorithm MISTY",
+      "meta": {
+        "slug": "matsui1997misty1",
+        "authors": "Mitsuru Matsui",
+        "year": 1997,
+        "venue": "FSE 1997 (LNCS 1267, pp. 54-68) / IETF RFC 2994",
+        "category": "1.3",
+        "subcategory": "design-feistel",
+        "url": "https://datatracker.ietf.org/doc/html/rfc2994",
+        "status": "seed",
+        "reproduced": true,
+        "verified": true,
+        "skill_name": "paper-matsui1997misty1",
+        "scope_boundary": "MISTY1 RFC 2994 Appendix A official KATs + exact APN (DU=2) proof for 7-bit S7 and sampled DU=2 check for 9-bit S9.",
+        "methods": [
+          "differential",
+          "cipher-design-sbox"
+        ],
+        "repro_ciphers": [
+          "misty1"
+        ],
+        "abstract": "Introduces the nested-Feistel block cipher MISTY1 featuring provably differential/linear-resistant 7-bit S7 and 9-bit S9 APN S-boxes inside FI/FO functions and key-dependent FL layers (standardized as RFC 2994 and ISO/IEC 18033-3).",
+        "notes": "",
+        "elapsed_seconds": 0.005,
+        "metrics": {
+          "rfc2994_block1_match": true,
+          "rfc2994_block2_match": true,
+          "s7_exact_du_apn": 2,
+          "s9_sampled_du_apn": 2,
+          "verified": true
+        }
+      }
+    },
+    {
+      "id": "skill:paper-matsui1997misty1",
+      "type": "skill",
+      "label": "paper-matsui1997misty1",
+      "meta": {
+        "slug": "paper-matsui1997misty1",
+        "paper_slug": "matsui1997misty1",
+        "category": "block-cipher/feistel",
+        "ciphers": [
+          "misty1"
+        ],
+        "scope_boundary": "MISTY1 RFC 2994 Appendix A official KATs + exact APN (DU=2) proof for 7-bit S7 and sampled DU=2 check for 9-bit S9.",
+        "path": "kb/skills/paper-matsui1997misty1/SKILL.md",
+        "verified": true
+      }
+    },
+    {
       "id": "paper:m47-dobbertin1996-ripemd160",
       "type": "paper",
       "label": "RIPEMD-160: A Strengthened Version of RIPEMD",
@@ -30649,6 +31360,57 @@
         ],
         "scope_boundary": "核验 ISO/IEC 10118-3 官方 RIPEMD-128 测试向量及双线 64 步 ARX 压缩架构规范。",
         "path": "kb/skills/paper-fse1996-ripemd128-design/SKILL.md",
+        "verified": true
+      }
+    },
+    {
+      "id": "paper:anderson1996tiger",
+      "type": "paper",
+      "label": "Tiger: A Fast New Hash Function",
+      "meta": {
+        "slug": "anderson1996tiger",
+        "authors": "Ross Anderson, Eli Biham",
+        "year": 1996,
+        "venue": "FSE 1996 (LNCS 1039, pp. 89-97)",
+        "category": "1.3",
+        "subcategory": "design-hash",
+        "url": "https://doi.org/10.1007/3-540-60865-6_46",
+        "status": "seed",
+        "reproduced": true,
+        "verified": true,
+        "skill_name": "paper-anderson1996tiger",
+        "scope_boundary": "Tiger-192 exact verification of Anderson-Biham 5-pass S-box generation (T1[0]) and official empty-string & 'abc' 192-bit KATs.",
+        "methods": [
+          "cipher-design-sbox"
+        ],
+        "repro_ciphers": [
+          "tiger"
+        ],
+        "abstract": "Introduces the 64-bit-native 192-bit cryptographic hash function Tiger (3 passes x 8 rounds = 24 rounds) along with its 5-pass self-bootstrapped 4x256 64-bit S-box generation algorithm.",
+        "notes": "",
+        "elapsed_seconds": 0.0,
+        "metrics": {
+          "t1_0_matches_official_sboxes_c": true,
+          "tiger_empty_match": true,
+          "tiger_abc_match": true,
+          "tiger2_pad_separated": true,
+          "verified": true
+        }
+      }
+    },
+    {
+      "id": "skill:paper-anderson1996tiger",
+      "type": "skill",
+      "label": "paper-anderson1996tiger",
+      "meta": {
+        "slug": "paper-anderson1996tiger",
+        "paper_slug": "anderson1996tiger",
+        "category": "hash-function/classic",
+        "ciphers": [
+          "tiger"
+        ],
+        "scope_boundary": "Tiger-192 exact verification of Anderson-Biham 5-pass S-box generation (T1[0]) and official empty-string & 'abc' 192-bit KATs.",
+        "path": "kb/skills/paper-anderson1996tiger/SKILL.md",
         "verified": true
       }
     },
@@ -31127,6 +31889,56 @@
       }
     },
     {
+      "id": "paper:matsui1992feal-linear",
+      "type": "paper",
+      "label": "A New Method for Known Plaintext Attack of FEAL Cipher",
+      "meta": {
+        "slug": "matsui1992feal-linear",
+        "authors": "Mitsuru Matsui, Atsuhiro Yamagishi",
+        "year": 1992,
+        "venue": "EUROCRYPT 1992 (LNCS 658, pp. 81-91)",
+        "category": "1.1",
+        "subcategory": "linear-cryptanalysis",
+        "url": "https://doi.org/10.1007/3-540-47555-9_7",
+        "status": "seed",
+        "reproduced": true,
+        "verified": true,
+        "skill_name": "paper-matsui1992feal-linear",
+        "scope_boundary": "Live exhaustive proof of Matsui & Yamagishi's EUROCRYPT 1992 exact prob-1 bit-2 linear equations on S0, S1, and FEAL f-function.",
+        "methods": [
+          "linear"
+        ],
+        "repro_ciphers": [
+          "feal"
+        ],
+        "abstract": "Origin of Linear Cryptanalysis: introduces linear approximations of modular-addition S0/S1 boxes to recover full FEAL-4 keys from 5 known plaintexts and full FEAL-8 keys from 2^15 known plaintexts.",
+        "notes": "",
+        "elapsed_seconds": 0.05,
+        "metrics": {
+          "s0_bit2_exact_linear_65536": 65536,
+          "s1_bit2_exact_linear_65536": 65536,
+          "feal_f_exact_linear_approximation": "2048/2048",
+          "verified": true
+        }
+      }
+    },
+    {
+      "id": "skill:paper-matsui1992feal-linear",
+      "type": "skill",
+      "label": "paper-matsui1992feal-linear",
+      "meta": {
+        "slug": "paper-matsui1992feal-linear",
+        "paper_slug": "matsui1992feal-linear",
+        "category": "linear/landmark",
+        "ciphers": [
+          "feal"
+        ],
+        "scope_boundary": "Live exhaustive proof of Matsui & Yamagishi's EUROCRYPT 1992 exact prob-1 bit-2 linear equations on S0, S1, and FEAL f-function.",
+        "path": "kb/skills/paper-matsui1992feal-linear/SKILL.md",
+        "verified": true
+      }
+    },
+    {
       "id": "paper:doi-10-1007-3-540-48071-4-34",
       "type": "paper",
       "label": "Differential Cryptanalysis of the Full 16-round DES",
@@ -31173,6 +31985,63 @@
         ],
         "scope_boundary": "核验 DES 双向加解密与经典 2 轮迭代差分特征（概率 1/234）参考基线；非 2^47 选择明文完整密钥恢复。",
         "path": "kb/skills/paper-crypto1992-des-diff/SKILL.md",
+        "verified": true
+      }
+    },
+    {
+      "id": "paper:biham1991feal-diff",
+      "type": "paper",
+      "label": "Differential Cryptanalysis of Feal and N-Hash",
+      "meta": {
+        "slug": "biham1991feal-diff",
+        "authors": "Eli Biham, Adi Shamir",
+        "year": 1991,
+        "venue": "EUROCRYPT 1991 (LNCS 547, pp. 1-16)",
+        "category": "1.1",
+        "subcategory": "differential-cryptanalysis",
+        "url": "https://doi.org/10.1007/3-540-46416-6_1",
+        "status": "seed",
+        "reproduced": true,
+        "verified": true,
+        "skill_name": "paper-biham1991feal-diff",
+        "scope_boundary": "Live reproduction of Biham & Shamir's exact probability-1 FEAL f-function differential (0x80800000 -> 0x02000000) and 2-round FEAL-4 prob-1 characteristic.",
+        "methods": [
+          "differential"
+        ],
+        "repro_ciphers": [
+          "feal"
+        ],
+        "abstract": "Applies differential cryptanalysis to break full FEAL-4 in 20 chosen plaintexts and full FEAL-8 in 2,000 chosen plaintexts (and up to 31 rounds of FEAL-N faster than exhaustive search).",
+        "notes": "",
+        "elapsed_seconds": 0.012,
+        "metrics": {
+          "f_0x80800000_to_0x02000000_prob1": "1024/1024",
+          "feal4_2round_prob1_characteristic": "1024/1024",
+          "verified": true
+        }
+      }
+    },
+    {
+      "id": "category:1.1/differential-cryptanalysis",
+      "type": "category",
+      "label": "1.1/differential-cryptanalysis",
+      "meta": {
+        "slug": "1.1/differential-cryptanalysis"
+      }
+    },
+    {
+      "id": "skill:paper-biham1991feal-diff",
+      "type": "skill",
+      "label": "paper-biham1991feal-diff",
+      "meta": {
+        "slug": "paper-biham1991feal-diff",
+        "paper_slug": "biham1991feal-diff",
+        "category": "differential/landmark",
+        "ciphers": [
+          "feal"
+        ],
+        "scope_boundary": "Live reproduction of Biham & Shamir's exact probability-1 FEAL f-function differential (0x80800000 -> 0x02000000) and 2-round FEAL-4 prob-1 characteristic.",
+        "path": "kb/skills/paper-biham1991feal-diff/SKILL.md",
         "verified": true
       }
     },
@@ -31283,6 +32152,121 @@
         ],
         "scope_boundary": "精确计算 DES 全部 8 个 6→4 S 盒 DDT（验证 S1[0x34][0x02]=16/64）与 DesCipher 32 组双向往返校验；不含完整 16 轮 DES 2^47 选择明文密钥恢复。",
         "path": "kb/skills/paper-biham1990-differential-des/SKILL.md",
+        "verified": true
+      }
+    },
+    {
+      "id": "paper:shimizu1987feal",
+      "type": "paper",
+      "label": "Fast Data Encipherment Algorithm FEAL",
+      "meta": {
+        "slug": "shimizu1987feal",
+        "authors": "Akihiro Shimizu, Shoji Miyaguchi",
+        "year": 1987,
+        "venue": "EUROCRYPT 1987 (LNCS 304, pp. 267-278)",
+        "category": "1.3",
+        "subcategory": "design-feistel",
+        "url": "https://doi.org/10.1007/3-540-39118-5_24",
+        "status": "seed",
+        "reproduced": true,
+        "verified": true,
+        "skill_name": "paper-shimizu1987feal",
+        "scope_boundary": "FEAL-8 official Shimizu-Miyaguchi KAT verification and FEAL-4/FEAL-8 encrypt-decrypt roundtrip.",
+        "methods": [
+          "differential",
+          "cipher-design-sbox"
+        ],
+        "repro_ciphers": [
+          "feal"
+        ],
+        "abstract": "Introduces NTT's software-oriented 64-bit Feistel cipher FEAL (FEAL-4 / FEAL-8) built purely on bytewise modular addition, 2-bit left rotation, and XOR (S0/S1 boxes).",
+        "notes": "",
+        "elapsed_seconds": 0.0,
+        "metrics": {
+          "feal8_official_kat_match": true,
+          "feal8_roundtrip_ok": true,
+          "feal4_roundtrip_ok": true,
+          "verified": true
+        }
+      }
+    },
+    {
+      "id": "skill:paper-shimizu1987feal",
+      "type": "skill",
+      "label": "paper-shimizu1987feal",
+      "meta": {
+        "slug": "paper-shimizu1987feal",
+        "paper_slug": "shimizu1987feal",
+        "category": "block-cipher/feistel",
+        "ciphers": [
+          "feal"
+        ],
+        "scope_boundary": "FEAL-8 official Shimizu-Miyaguchi KAT verification and FEAL-4/FEAL-8 encrypt-decrypt roundtrip.",
+        "path": "kb/skills/paper-shimizu1987feal/SKILL.md",
+        "verified": true
+      }
+    },
+    {
+      "id": "paper:merkle1981tdea",
+      "type": "paper",
+      "label": "On the Security of Multiple Encryption",
+      "meta": {
+        "slug": "merkle1981tdea",
+        "authors": "Ralph C. Merkle, Martin E. Hellman",
+        "year": 1981,
+        "venue": "Communications of the ACM 24(7), pp. 465-467",
+        "category": "1.1",
+        "subcategory": "meet-in-the-middle",
+        "url": "https://doi.org/10.1145/358699.358718",
+        "status": "seed",
+        "reproduced": true,
+        "verified": true,
+        "skill_name": "paper-merkle1981tdea",
+        "scope_boundary": "3DES EDE3/EDE2 KATs + live scaled-down Merkle-Hellman Double-DES Meet-in-the-Middle recovery (12-bit keyspace: 2^13 vs 2^24).",
+        "methods": [
+          "mitm-biclique"
+        ],
+        "repro_ciphers": [
+          "3des",
+          "des"
+        ],
+        "abstract": "Foundational paper demonstrating why Double-DES succumbs to a 2^56 meet-in-the-middle attack and analyzing two-key and three-key Triple-DES (TDEA), establishing the ~112-bit MitM security ceiling of 3DES.",
+        "notes": "",
+        "elapsed_seconds": 0.062,
+        "metrics": {
+          "ede3_kat_ok": true,
+          "ede2_kat_ok": true,
+          "double_des_12bit_mitm_recovered": [
+            1443,
+            3185
+          ],
+          "mitm_ops_vs_bruteforce": "2^13 vs 2^24",
+          "verified": true
+        }
+      }
+    },
+    {
+      "id": "category:1.1/meet-in-the-middle",
+      "type": "category",
+      "label": "1.1/meet-in-the-middle",
+      "meta": {
+        "slug": "1.1/meet-in-the-middle"
+      }
+    },
+    {
+      "id": "skill:paper-merkle1981tdea",
+      "type": "skill",
+      "label": "paper-merkle1981tdea",
+      "meta": {
+        "slug": "paper-merkle1981tdea",
+        "paper_slug": "merkle1981tdea",
+        "category": "mitm/multiple-encryption",
+        "ciphers": [
+          "3des",
+          "des"
+        ],
+        "scope_boundary": "3DES EDE3/EDE2 KATs + live scaled-down Merkle-Hellman Double-DES Meet-in-the-Middle recovery (12-bit keyspace: 2^13 vs 2^24).",
+        "path": "kb/skills/paper-merkle1981tdea/SKILL.md",
         "verified": true
       }
     }
@@ -47267,6 +48251,36 @@
       "label": "复现分析算法"
     },
     {
+      "source": "paper:feng2010sosemanuk-gd",
+      "target": "category:1.1/guess-and-determine",
+      "type": "in_category",
+      "label": "所属分类"
+    },
+    {
+      "source": "paper:feng2010sosemanuk-gd",
+      "target": "method:mitm-biclique",
+      "type": "uses_method",
+      "label": "采用方法"
+    },
+    {
+      "source": "paper:feng2010sosemanuk-gd",
+      "target": "method:cipher-design-sbox",
+      "type": "uses_method",
+      "label": "采用方法"
+    },
+    {
+      "source": "paper:feng2010sosemanuk-gd",
+      "target": "skill:paper-feng2010sosemanuk-gd",
+      "type": "reproduced_by",
+      "label": "复现技能包"
+    },
+    {
+      "source": "paper:feng2010sosemanuk-gd",
+      "target": "cipher:sosemanuk",
+      "type": "analyzes",
+      "label": "复现分析算法"
+    },
+    {
       "source": "paper:doi-10-1007-978-3-642-17401-8-20",
       "target": "category:1.1/A",
       "type": "in_category",
@@ -47951,6 +48965,60 @@
       "label": "复现分析算法"
     },
     {
+      "source": "paper:wang2008cast128-linear",
+      "target": "category:1.1/linear-cryptanalysis",
+      "type": "in_category",
+      "label": "所属分类"
+    },
+    {
+      "source": "paper:wang2008cast128-linear",
+      "target": "method:linear",
+      "type": "uses_method",
+      "label": "采用方法"
+    },
+    {
+      "source": "paper:wang2008cast128-linear",
+      "target": "skill:paper-wang2008cast128-linear",
+      "type": "reproduced_by",
+      "label": "复现技能包"
+    },
+    {
+      "source": "paper:wang2008cast128-linear",
+      "target": "cipher:cast128",
+      "type": "analyzes",
+      "label": "复现分析算法"
+    },
+    {
+      "source": "paper:berbain2005sosemanuk",
+      "target": "category:1.3/design-stream",
+      "type": "in_category",
+      "label": "所属分类"
+    },
+    {
+      "source": "paper:berbain2005sosemanuk",
+      "target": "method:stream-correlation",
+      "type": "uses_method",
+      "label": "采用方法"
+    },
+    {
+      "source": "paper:berbain2005sosemanuk",
+      "target": "method:cipher-design-sbox",
+      "type": "uses_method",
+      "label": "采用方法"
+    },
+    {
+      "source": "paper:berbain2005sosemanuk",
+      "target": "skill:paper-berbain2005sosemanuk",
+      "type": "reproduced_by",
+      "label": "复现技能包"
+    },
+    {
+      "source": "paper:berbain2005sosemanuk",
+      "target": "cipher:sosemanuk",
+      "type": "analyzes",
+      "label": "复现分析算法"
+    },
+    {
       "source": "paper:doi-10-1007-978-3-540-78967-3-16",
       "target": "category:1.2/J",
       "type": "in_category",
@@ -48005,6 +49073,36 @@
       "label": "复现分析算法"
     },
     {
+      "source": "paper:babbage2006mickey",
+      "target": "category:1.3/design-stream",
+      "type": "in_category",
+      "label": "所属分类"
+    },
+    {
+      "source": "paper:babbage2006mickey",
+      "target": "method:stream-correlation",
+      "type": "uses_method",
+      "label": "采用方法"
+    },
+    {
+      "source": "paper:babbage2006mickey",
+      "target": "method:cipher-design-sbox",
+      "type": "uses_method",
+      "label": "采用方法"
+    },
+    {
+      "source": "paper:babbage2006mickey",
+      "target": "skill:paper-babbage2006mickey",
+      "type": "reproduced_by",
+      "label": "复现技能包"
+    },
+    {
+      "source": "paper:babbage2006mickey",
+      "target": "cipher:mickey",
+      "type": "analyzes",
+      "label": "复现分析算法"
+    },
+    {
       "source": "paper:bernstein2008salsa20",
       "target": "category:1.1/F",
       "type": "in_category",
@@ -48049,6 +49147,42 @@
     {
       "source": "paper:stevens2007chosenprefix",
       "target": "cipher:md5",
+      "type": "analyzes",
+      "label": "复现分析算法"
+    },
+    {
+      "source": "paper:mendel2007tiger-collision",
+      "target": "category:1.1/hash-collision",
+      "type": "in_category",
+      "label": "所属分类"
+    },
+    {
+      "source": "paper:mendel2007tiger-collision",
+      "target": "method:hash-collision",
+      "type": "uses_method",
+      "label": "采用方法"
+    },
+    {
+      "source": "paper:mendel2007tiger-collision",
+      "target": "method:differential",
+      "type": "uses_method",
+      "label": "采用方法"
+    },
+    {
+      "source": "paper:mendel2007tiger-collision",
+      "target": "method:cipher-design-sbox",
+      "type": "uses_method",
+      "label": "采用方法"
+    },
+    {
+      "source": "paper:mendel2007tiger-collision",
+      "target": "skill:paper-mendel2007tiger-collision",
+      "type": "reproduced_by",
+      "label": "复现技能包"
+    },
+    {
+      "source": "paper:mendel2007tiger-collision",
+      "target": "cipher:tiger",
       "type": "analyzes",
       "label": "复现分析算法"
     },
@@ -48575,6 +49709,36 @@
       "label": "复现分析算法"
     },
     {
+      "source": "paper:wu2004hc128",
+      "target": "category:1.3/design-stream",
+      "type": "in_category",
+      "label": "所属分类"
+    },
+    {
+      "source": "paper:wu2004hc128",
+      "target": "method:stream-correlation",
+      "type": "uses_method",
+      "label": "采用方法"
+    },
+    {
+      "source": "paper:wu2004hc128",
+      "target": "method:cipher-design-sbox",
+      "type": "uses_method",
+      "label": "采用方法"
+    },
+    {
+      "source": "paper:wu2004hc128",
+      "target": "skill:paper-wu2004hc128",
+      "type": "reproduced_by",
+      "label": "复现技能包"
+    },
+    {
+      "source": "paper:wu2004hc128",
+      "target": "cipher:hc128",
+      "type": "analyzes",
+      "label": "复现分析算法"
+    },
+    {
       "source": "paper:wang2004collisions",
       "target": "category:1.2/H",
       "type": "in_category",
@@ -48625,6 +49789,36 @@
     {
       "source": "paper:ches2003-piret-quisquater-dfa-aes",
       "target": "cipher:aes",
+      "type": "analyzes",
+      "label": "复现分析算法"
+    },
+    {
+      "source": "paper:boesgaard2003rabbit",
+      "target": "category:1.3/design-stream",
+      "type": "in_category",
+      "label": "所属分类"
+    },
+    {
+      "source": "paper:boesgaard2003rabbit",
+      "target": "method:stream-correlation",
+      "type": "uses_method",
+      "label": "采用方法"
+    },
+    {
+      "source": "paper:boesgaard2003rabbit",
+      "target": "method:cipher-design-sbox",
+      "type": "uses_method",
+      "label": "采用方法"
+    },
+    {
+      "source": "paper:boesgaard2003rabbit",
+      "target": "skill:paper-boesgaard2003rabbit",
+      "type": "reproduced_by",
+      "label": "复现技能包"
+    },
+    {
+      "source": "paper:boesgaard2003rabbit",
+      "target": "cipher:rabbit",
       "type": "analyzes",
       "label": "复现分析算法"
     },
@@ -48947,6 +50141,36 @@
       "label": "复现分析算法"
     },
     {
+      "source": "paper:biham1999skipjack-impossible",
+      "target": "category:1.1/impossible-differential",
+      "type": "in_category",
+      "label": "所属分类"
+    },
+    {
+      "source": "paper:biham1999skipjack-impossible",
+      "target": "method:impossible-differential",
+      "type": "uses_method",
+      "label": "采用方法"
+    },
+    {
+      "source": "paper:biham1999skipjack-impossible",
+      "target": "method:differential",
+      "type": "uses_method",
+      "label": "采用方法"
+    },
+    {
+      "source": "paper:biham1999skipjack-impossible",
+      "target": "skill:paper-biham1999skipjack-impossible",
+      "type": "reproduced_by",
+      "label": "复现技能包"
+    },
+    {
+      "source": "paper:biham1999skipjack-impossible",
+      "target": "cipher:skipjack",
+      "type": "analyzes",
+      "label": "复现分析算法"
+    },
+    {
       "source": "paper:ferguson1999twofish-cryptanalysis",
       "target": "category:1.1/A",
       "type": "in_category",
@@ -49163,6 +50387,60 @@
       "label": "复现分析算法"
     },
     {
+      "source": "paper:adams1997cast128",
+      "target": "category:1.3/design-feistel",
+      "type": "in_category",
+      "label": "所属分类"
+    },
+    {
+      "source": "paper:adams1997cast128",
+      "target": "method:cipher-design-sbox",
+      "type": "uses_method",
+      "label": "采用方法"
+    },
+    {
+      "source": "paper:adams1997cast128",
+      "target": "skill:paper-adams1997cast128",
+      "type": "reproduced_by",
+      "label": "复现技能包"
+    },
+    {
+      "source": "paper:adams1997cast128",
+      "target": "cipher:cast128",
+      "type": "analyzes",
+      "label": "复现分析算法"
+    },
+    {
+      "source": "paper:matsui1997misty1",
+      "target": "category:1.3/design-feistel",
+      "type": "in_category",
+      "label": "所属分类"
+    },
+    {
+      "source": "paper:matsui1997misty1",
+      "target": "method:differential",
+      "type": "uses_method",
+      "label": "采用方法"
+    },
+    {
+      "source": "paper:matsui1997misty1",
+      "target": "method:cipher-design-sbox",
+      "type": "uses_method",
+      "label": "采用方法"
+    },
+    {
+      "source": "paper:matsui1997misty1",
+      "target": "skill:paper-matsui1997misty1",
+      "type": "reproduced_by",
+      "label": "复现技能包"
+    },
+    {
+      "source": "paper:matsui1997misty1",
+      "target": "cipher:misty1",
+      "type": "analyzes",
+      "label": "复现分析算法"
+    },
+    {
       "source": "paper:m47-dobbertin1996-ripemd160",
       "target": "category:1.3/design-hash",
       "type": "in_category",
@@ -49219,6 +50497,30 @@
     {
       "source": "paper:fse1996-dobbertin-ripemd160-128",
       "target": "cipher:ripemd128",
+      "type": "analyzes",
+      "label": "复现分析算法"
+    },
+    {
+      "source": "paper:anderson1996tiger",
+      "target": "category:1.3/design-hash",
+      "type": "in_category",
+      "label": "所属分类"
+    },
+    {
+      "source": "paper:anderson1996tiger",
+      "target": "method:cipher-design-sbox",
+      "type": "uses_method",
+      "label": "采用方法"
+    },
+    {
+      "source": "paper:anderson1996tiger",
+      "target": "skill:paper-anderson1996tiger",
+      "type": "reproduced_by",
+      "label": "复现技能包"
+    },
+    {
+      "source": "paper:anderson1996tiger",
+      "target": "cipher:tiger",
       "type": "analyzes",
       "label": "复现分析算法"
     },
@@ -49475,6 +50777,30 @@
       "label": "复现分析算法"
     },
     {
+      "source": "paper:matsui1992feal-linear",
+      "target": "category:1.1/linear-cryptanalysis",
+      "type": "in_category",
+      "label": "所属分类"
+    },
+    {
+      "source": "paper:matsui1992feal-linear",
+      "target": "method:linear",
+      "type": "uses_method",
+      "label": "采用方法"
+    },
+    {
+      "source": "paper:matsui1992feal-linear",
+      "target": "skill:paper-matsui1992feal-linear",
+      "type": "reproduced_by",
+      "label": "复现技能包"
+    },
+    {
+      "source": "paper:matsui1992feal-linear",
+      "target": "cipher:feal",
+      "type": "analyzes",
+      "label": "复现分析算法"
+    },
+    {
       "source": "paper:doi-10-1007-3-540-48071-4-34",
       "target": "category:1.1/A",
       "type": "in_category",
@@ -49495,6 +50821,30 @@
     {
       "source": "paper:doi-10-1007-3-540-48071-4-34",
       "target": "cipher:des",
+      "type": "analyzes",
+      "label": "复现分析算法"
+    },
+    {
+      "source": "paper:biham1991feal-diff",
+      "target": "category:1.1/differential-cryptanalysis",
+      "type": "in_category",
+      "label": "所属分类"
+    },
+    {
+      "source": "paper:biham1991feal-diff",
+      "target": "method:differential",
+      "type": "uses_method",
+      "label": "采用方法"
+    },
+    {
+      "source": "paper:biham1991feal-diff",
+      "target": "skill:paper-biham1991feal-diff",
+      "type": "reproduced_by",
+      "label": "复现技能包"
+    },
+    {
+      "source": "paper:biham1991feal-diff",
+      "target": "cipher:feal",
       "type": "analyzes",
       "label": "复现分析算法"
     },
@@ -49548,6 +50898,66 @@
     },
     {
       "source": "paper:biham1990differential",
+      "target": "cipher:des",
+      "type": "analyzes",
+      "label": "复现分析算法"
+    },
+    {
+      "source": "paper:shimizu1987feal",
+      "target": "category:1.3/design-feistel",
+      "type": "in_category",
+      "label": "所属分类"
+    },
+    {
+      "source": "paper:shimizu1987feal",
+      "target": "method:differential",
+      "type": "uses_method",
+      "label": "采用方法"
+    },
+    {
+      "source": "paper:shimizu1987feal",
+      "target": "method:cipher-design-sbox",
+      "type": "uses_method",
+      "label": "采用方法"
+    },
+    {
+      "source": "paper:shimizu1987feal",
+      "target": "skill:paper-shimizu1987feal",
+      "type": "reproduced_by",
+      "label": "复现技能包"
+    },
+    {
+      "source": "paper:shimizu1987feal",
+      "target": "cipher:feal",
+      "type": "analyzes",
+      "label": "复现分析算法"
+    },
+    {
+      "source": "paper:merkle1981tdea",
+      "target": "category:1.1/meet-in-the-middle",
+      "type": "in_category",
+      "label": "所属分类"
+    },
+    {
+      "source": "paper:merkle1981tdea",
+      "target": "method:mitm-biclique",
+      "type": "uses_method",
+      "label": "采用方法"
+    },
+    {
+      "source": "paper:merkle1981tdea",
+      "target": "skill:paper-merkle1981tdea",
+      "type": "reproduced_by",
+      "label": "复现技能包"
+    },
+    {
+      "source": "paper:merkle1981tdea",
+      "target": "cipher:3des",
+      "type": "analyzes",
+      "label": "复现分析算法"
+    },
+    {
+      "source": "paper:merkle1981tdea",
       "target": "cipher:des",
       "type": "analyzes",
       "label": "复现分析算法"
@@ -51761,6 +53171,12 @@
       "label": "研究演进"
     },
     {
+      "source": "paper:feng2010sosemanuk-gd",
+      "target": "paper:bogdanov2011biclique",
+      "type": "extends",
+      "label": "研究演进"
+    },
+    {
       "source": "paper:doi-10-1007-978-3-642-17401-8-20",
       "target": "paper:biham1999miss",
       "type": "extends",
@@ -51881,6 +53297,18 @@
       "label": "研究演进"
     },
     {
+      "source": "paper:wang2008cast128-linear",
+      "target": "paper:matsui1993linear",
+      "type": "extends",
+      "label": "研究演进"
+    },
+    {
+      "source": "paper:berbain2005sosemanuk",
+      "target": "paper:cannire2005trivium",
+      "type": "extends",
+      "label": "研究演进"
+    },
+    {
       "source": "paper:doi-10-1007-978-3-540-78967-3-16",
       "target": "paper:kelsey2005secondpreimage",
       "type": "extends",
@@ -51893,6 +53321,12 @@
       "label": "研究演进"
     },
     {
+      "source": "paper:babbage2006mickey",
+      "target": "paper:cannire2005trivium",
+      "type": "extends",
+      "label": "研究演进"
+    },
+    {
       "source": "paper:bernstein2008salsa20",
       "target": "paper:cannire2005trivium",
       "type": "extends",
@@ -51900,6 +53334,12 @@
     },
     {
       "source": "paper:stevens2007chosenprefix",
+      "target": "paper:wang2004collisions",
+      "type": "extends",
+      "label": "研究演进"
+    },
+    {
+      "source": "paper:mendel2007tiger-collision",
       "target": "paper:wang2004collisions",
       "type": "extends",
       "label": "研究演进"
@@ -51989,8 +53429,20 @@
       "label": "研究演进"
     },
     {
+      "source": "paper:wu2004hc128",
+      "target": "paper:cannire2005trivium",
+      "type": "extends",
+      "label": "研究演进"
+    },
+    {
       "source": "paper:ches2003-piret-quisquater-dfa-aes",
       "target": "paper:leander2011invariant",
+      "type": "extends",
+      "label": "研究演进"
+    },
+    {
+      "source": "paper:boesgaard2003rabbit",
+      "target": "paper:cannire2005trivium",
       "type": "extends",
       "label": "研究演进"
     },
@@ -52049,6 +53501,12 @@
       "label": "研究演进"
     },
     {
+      "source": "paper:biham1999skipjack-impossible",
+      "target": "paper:biham1999miss",
+      "type": "extends",
+      "label": "研究演进"
+    },
+    {
       "source": "paper:ferguson1999twofish-cryptanalysis",
       "target": "paper:biham1999miss",
       "type": "extends",
@@ -52085,6 +53543,18 @@
       "label": "研究演进"
     },
     {
+      "source": "paper:adams1997cast128",
+      "target": "paper:daemen2002rijndael",
+      "type": "extends",
+      "label": "研究演进"
+    },
+    {
+      "source": "paper:matsui1997misty1",
+      "target": "paper:biham1990differential",
+      "type": "extends",
+      "label": "研究演进"
+    },
+    {
       "source": "paper:m47-dobbertin1996-ripemd160",
       "target": "paper:wang2004collisions",
       "type": "extends",
@@ -52093,6 +53563,12 @@
     {
       "source": "paper:fse1996-dobbertin-ripemd160-128",
       "target": "paper:wang2004collisions",
+      "type": "extends",
+      "label": "研究演进"
+    },
+    {
+      "source": "paper:anderson1996tiger",
+      "target": "paper:daemen2002rijndael",
       "type": "extends",
       "label": "研究演进"
     },
@@ -52139,7 +53615,19 @@
       "label": "研究演进"
     },
     {
+      "source": "paper:matsui1992feal-linear",
+      "target": "paper:matsui1993linear",
+      "type": "extends",
+      "label": "研究演进"
+    },
+    {
       "source": "paper:doi-10-1007-3-540-48071-4-34",
+      "target": "paper:biham1990differential",
+      "type": "extends",
+      "label": "研究演进"
+    },
+    {
+      "source": "paper:biham1991feal-diff",
       "target": "paper:biham1990differential",
       "type": "extends",
       "label": "研究演进"
@@ -52147,6 +53635,18 @@
     {
       "source": "paper:lai1991idea",
       "target": "paper:biham1990differential",
+      "type": "extends",
+      "label": "研究演进"
+    },
+    {
+      "source": "paper:shimizu1987feal",
+      "target": "paper:biham1990differential",
+      "type": "extends",
+      "label": "研究演进"
+    },
+    {
+      "source": "paper:merkle1981tdea",
+      "target": "paper:bogdanov2011biclique",
       "type": "extends",
       "label": "研究演进"
     },
@@ -54181,6 +55681,12 @@
     {
       "source": "paper:eprint-2009-111",
       "target": "paper:stevens2007chosenprefix",
+      "type": "extends",
+      "label": "研究演进"
+    },
+    {
+      "source": "paper:biham1991feal-diff",
+      "target": "paper:shimizu1987feal",
       "type": "extends",
       "label": "研究演进"
     },
@@ -57947,6 +59453,12 @@
       "label": "标题提及"
     },
     {
+      "source": "paper:todo2015misty1-integral",
+      "target": "cipher:misty1",
+      "type": "mentions",
+      "label": "标题提及"
+    },
+    {
       "source": "paper:lai1991idea",
       "target": "cipher:idea",
       "type": "mentions",
@@ -58275,51 +59787,147 @@
       "target": "cipher:deoxys-bc",
       "type": "mentions",
       "label": "标题提及"
+    },
+    {
+      "source": "paper:matsui1997misty1",
+      "target": "cipher:misty1",
+      "type": "mentions",
+      "label": "标题提及"
+    },
+    {
+      "source": "paper:merkle1981tdea",
+      "target": "cipher:des",
+      "type": "mentions",
+      "label": "标题提及"
+    },
+    {
+      "source": "paper:adams1997cast128",
+      "target": "cipher:cast128",
+      "type": "mentions",
+      "label": "标题提及"
+    },
+    {
+      "source": "paper:wang2008cast128-linear",
+      "target": "cipher:cast128",
+      "type": "mentions",
+      "label": "标题提及"
+    },
+    {
+      "source": "paper:biham1999skipjack-impossible",
+      "target": "cipher:skipjack",
+      "type": "mentions",
+      "label": "标题提及"
+    },
+    {
+      "source": "paper:shimizu1987feal",
+      "target": "cipher:feal",
+      "type": "mentions",
+      "label": "标题提及"
+    },
+    {
+      "source": "paper:biham1991feal-diff",
+      "target": "cipher:feal",
+      "type": "mentions",
+      "label": "标题提及"
+    },
+    {
+      "source": "paper:matsui1992feal-linear",
+      "target": "cipher:feal",
+      "type": "mentions",
+      "label": "标题提及"
+    },
+    {
+      "source": "paper:boesgaard2003rabbit",
+      "target": "cipher:rabbit",
+      "type": "mentions",
+      "label": "标题提及"
+    },
+    {
+      "source": "paper:wu2004hc128",
+      "target": "cipher:hc128",
+      "type": "mentions",
+      "label": "标题提及"
+    },
+    {
+      "source": "paper:berbain2005sosemanuk",
+      "target": "cipher:serpent",
+      "type": "mentions",
+      "label": "标题提及"
+    },
+    {
+      "source": "paper:berbain2005sosemanuk",
+      "target": "cipher:sosemanuk",
+      "type": "mentions",
+      "label": "标题提及"
+    },
+    {
+      "source": "paper:feng2010sosemanuk-gd",
+      "target": "cipher:sosemanuk",
+      "type": "mentions",
+      "label": "标题提及"
+    },
+    {
+      "source": "paper:babbage2006mickey",
+      "target": "cipher:mickey",
+      "type": "mentions",
+      "label": "标题提及"
+    },
+    {
+      "source": "paper:anderson1996tiger",
+      "target": "cipher:tiger",
+      "type": "mentions",
+      "label": "标题提及"
+    },
+    {
+      "source": "paper:mendel2007tiger-collision",
+      "target": "cipher:tiger",
+      "type": "mentions",
+      "label": "标题提及"
     }
   ],
   "stats": {
-    "total_nodes": 1301,
-    "total_edges": 4498,
+    "total_nodes": 1347,
+    "total_edges": 4602,
     "node_types": {
-      "category": 85,
-      "cipher": 108,
+      "category": 91,
+      "cipher": 118,
       "method": 18,
-      "paper": 545,
-      "skill": 545
+      "paper": 560,
+      "skill": 560
     },
     "edge_types": {
-      "analyzes": 726,
-      "extends": 772,
-      "in_category": 545,
-      "mentions": 682,
-      "reproduced_by": 545,
-      "uses_method": 1228
+      "analyzes": 742,
+      "extends": 788,
+      "in_category": 560,
+      "mentions": 699,
+      "reproduced_by": 560,
+      "uses_method": 1253
     },
-    "total_papers": 545,
-    "reproduced_papers": 545,
-    "verified_papers": 545,
+    "total_papers": 560,
+    "reproduced_papers": 560,
+    "verified_papers": 560,
     "isolated_papers": 0,
     "reproduction_coverage_pct": 100.0
   },
   "analytics": {
     "method_counts": {
-      "differential": 185,
-      "cipher-design-sbox": 175,
+      "differential": 190,
+      "cipher-design-sbox": 185,
+      "stream-correlation": 98,
       "automated-solvers": 96,
-      "stream-correlation": 94,
-      "hash-collision": 85,
-      "linear": 75,
+      "hash-collision": 86,
+      "linear": 77,
       "integral-division": 61,
       "aead-modes": 56,
+      "mitm-biclique": 55,
       "structural-weakkey": 54,
-      "mitm-biclique": 53,
       "cube-algebraic": 50,
       "ml-llm-cryptanalysis": 50,
       "boomerang-rectangle": 42,
       "differential-linear": 39,
       "hash-preimage": 38,
       "quantum-cryptanalysis": 33,
-      "impossible-differential": 24,
+      "impossible-differential": 25,
       "rebound-supersbox": 18
     },
     "method_labels": {
@@ -58359,9 +59967,9 @@
       "aes-gcm": 12,
       "grain-128": 12,
       "prince": 11,
+      "des": 10,
       "sm4": 10,
       "craft": 9,
-      "des": 9,
       "poseidon2": 9,
       "simeck": 8,
       "aria": 7,
@@ -58396,6 +60004,7 @@
       "serpent": 4,
       "sha1": 4,
       "alzette": 3,
+      "feal": 3,
       "groestl": 3,
       "hight": 3,
       "lea": 3,
@@ -58411,6 +60020,7 @@
       "acorn": 2,
       "aegis": 2,
       "blowfish": 2,
+      "cast128": 2,
       "clefia": 2,
       "gift-cofb": 2,
       "griffin": 2,
@@ -58433,21 +60043,29 @@
       "seed": 2,
       "skein": 2,
       "snow-v": 2,
+      "sosemanuk": 2,
       "streebog": 2,
+      "tiger": 2,
       "twofish": 2,
       "xchacha20": 2,
       "xtea": 2,
+      "3des": 1,
       "blake3": 1,
       "deoxys-ii": 1,
       "elephant": 1,
+      "hc128": 1,
       "isap": 1,
       "kangarootwelve": 1,
       "magma": 1,
       "md4": 1,
+      "mickey": 1,
+      "misty1": 1,
       "photon-beetle": 1,
+      "rabbit": 1,
       "rc6": 1,
       "reinforced-concrete": 1,
       "romulus": 1,
+      "skipjack": 1,
       "snow-3g": 1,
       "sparx": 1,
       "tea": 1
@@ -58456,8 +60074,8 @@
       "2025-2026 (前沿与AI密码分析)": 148,
       "2021-2024 (SAT/MILP/AO/神经)": 136,
       "2015-2020 (轻量级与连通表)": 117,
-      "2005-2014 (标准化与自动化)": 109,
-      "1990-2004 (奠基期)": 35
+      "2005-2014 (标准化与自动化)": 114,
+      "1990-2004 (奠基期)": 45
     },
     "cipher_method_matrix": {
       "present": {
@@ -58771,6 +60389,16 @@
         "structural-weakkey": 3,
         "hash-collision": 1
       },
+      "des": {
+        "ml-llm-cryptanalysis": 1,
+        "linear": 4,
+        "differential": 4,
+        "automated-solvers": 1,
+        "hash-collision": 1,
+        "aead-modes": 1,
+        "cipher-design-sbox": 3,
+        "mitm-biclique": 1
+      },
       "photon": {
         "mitm-biclique": 1,
         "hash-preimage": 1,
@@ -58812,14 +60440,6 @@
         "integral-division": 2,
         "structural-weakkey": 1,
         "stream-correlation": 1
-      },
-      "chaskey": {
-        "linear": 4,
-        "differential": 4,
-        "differential-linear": 3,
-        "hash-collision": 1,
-        "stream-correlation": 1,
-        "cipher-design-sbox": 2
       }
     },
     "top_paper_hubs": [
@@ -58835,21 +60455,28 @@
         "slug": "cannire2005trivium",
         "title": "Trivium: A Stream Cipher Construction Inspired by Block Cipher Design Principles",
         "year": 2005,
-        "degree": 44
+        "degree": 48
       },
       {
         "id": "paper:daemen2002rijndael",
         "slug": "daemen2002rijndael",
         "title": "The Design of Rijndael: AES — The Advanced Encryption Standard",
         "year": 2002,
-        "degree": 43
+        "degree": 45
       },
       {
         "id": "paper:wang2004collisions",
         "slug": "wang2004collisions",
         "title": "Collisions for Hash Functions MD4, MD5, HAVAL-128 and RIPEMD",
         "year": 2004,
-        "degree": 43
+        "degree": 44
+      },
+      {
+        "id": "paper:biham1990differential",
+        "slug": "biham1990differential",
+        "title": "Differential Cryptanalysis of DES-like Cryptosystems",
+        "year": 1990,
+        "degree": 41
       },
       {
         "id": "paper:langford1994differential-linear",
@@ -58866,11 +60493,11 @@
         "degree": 41
       },
       {
-        "id": "paper:biham1990differential",
-        "slug": "biham1990differential",
-        "title": "Differential Cryptanalysis of DES-like Cryptosystems",
-        "year": 1990,
-        "degree": 38
+        "id": "paper:bogdanov2011biclique",
+        "slug": "bogdanov2011biclique",
+        "title": "Biclique Cryptanalysis of the Full AES",
+        "year": 2011,
+        "degree": 33
       },
       {
         "id": "paper:dinur2009cube",
@@ -58880,25 +60507,18 @@
         "degree": 33
       },
       {
-        "id": "paper:bogdanov2011biclique",
-        "slug": "bogdanov2011biclique",
-        "title": "Biclique Cryptanalysis of the Full AES",
-        "year": 2011,
-        "degree": 31
-      },
-      {
         "id": "paper:matsui1993linear",
         "slug": "matsui1993linear",
         "title": "Linear Cryptanalysis Method for DES Cipher",
         "year": 1993,
-        "degree": 31
+        "degree": 33
       },
       {
         "id": "paper:biham1999miss",
         "slug": "biham1999miss",
         "title": "Miss in the Middle Attacks on IDEA and Khufu",
         "year": 1999,
-        "degree": 30
+        "degree": 31
       },
       {
         "id": "paper:leander2011invariant",
@@ -59026,6 +60646,12 @@
         "degree": 26
       },
       {
+        "id": "cipher:des",
+        "slug": "des",
+        "name": "DES",
+        "degree": 23
+      },
+      {
         "id": "cipher:chacha20",
         "slug": "chacha20",
         "name": "ChaCha20",
@@ -59042,12 +60668,6 @@
         "slug": "idea",
         "name": "IDEA",
         "degree": 22
-      },
-      {
-        "id": "cipher:des",
-        "slug": "des",
-        "name": "DES",
-        "degree": 21
       },
       {
         "id": "cipher:led",

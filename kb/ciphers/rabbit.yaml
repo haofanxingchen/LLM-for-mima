@@ -1,0 +1,57 @@
+cipher:
+  slug: rabbit
+  name: Rabbit
+  family: stream
+  structure: Coupled Nonlinear Counter System Stream Cipher (513-Bit State, eSTREAM SW Winner)
+  block_bits: 0
+  key_bits: 128
+  rounds: 4
+  year: 2003
+  standard: IETF RFC 4503 / ISO/IEC 18033-4 / eSTREAM Software Final Portfolio Winner
+  verified: true
+  description: eSTREAM 软件最终组合优胜者及 IETF RFC 4503 / ISO 18033-4 国际标准流密码 Rabbit（Boesgaard 等, FSE 2003）。采用 513 位内部状态（8×32 位状态字 X、8×32 位耦合计数器 C 与 1 位进位 phi），核心非线性函数 g(u)=LSW((u^2)) ^ MSW((u^2)) 通过平方折半混合实现高速软件加密；Lu 等（FSE 2008）给出 2^-123.5 弱区分偏差（完整 128 位密钥恢复仍未攻破）。
+  spec:
+    state_bits: 513
+    key_bits: 128
+    iv_bits: 64
+    rounds: 4
+    round_function: "每步更新 8 路耦合模 2^32 计数器（含进位 phi），计算 g_j = ((X_j+C_j)^2 mod 2^32) ^ ((X_j+C_j)^2 >> 32) 并按 8/16 位循环左移耦合更新 8 个状态字，每步提取 128 位密钥流。"
+    key_schedule: "128 位密钥切为 8 个 16 位字交错装入 X、C 后空跑 4 步并重混 C_j ^= X_{(j+4) mod 8}；可选 64 位 IV 异或注入 C 后再空跑 4 步。"
+    round_constants: "8 个计数器步进常数 A_j 交替取 0x4D34D34D、0xD34D34D3、0x34D34D34。"
+    linear_layer: "8 路循环移位（ROL8 / ROL16）模 2^32 加法耦合网络与跨字半字异或提取。"
+variants:
+  - name: Rabbit
+    block_bits: 0
+    key_bits: 128
+    rounds: 4
+    notes: "RFC 4503 Appendix A.1（无 IV）及标准 128 位密钥模式"
+  - name: Rabbit-IV
+    block_bits: 0
+    key_bits: 128
+    rounds: 4
+    notes: "RFC 4503 Appendix A.2（64 位 IV 初始化模式）"
+components:
+  - kind: arx
+    name: Rabbit 32x32->64 Squaring Fold g-Function & 513-Bit Counter System
+    source: Boesgaard et al., FSE 2003 / IETF RFC 4503
+    spec:
+      state_bits: 513
+      init_steps: 4
+      output_bits_per_step: 128
+test_vectors:
+  - variant: Rabbit
+    key_hex: "00000000000000000000000000000000"
+    iv_hex: ""
+    plaintext_hex: "00000000000000000000000000000000"
+    ciphertext_hex: "b15754f036a5d6ecf56b45261c4af702"
+    source: IETF RFC 4503 Appendix A.1 Official Test Vector (All-Zero Key, No IV)
+    verified: true
+    notes: "RFC 4503 附录 A.1 官方无 IV 测试向量 S[0] 逐比特核验通过。"
+  - variant: Rabbit-IV
+    key_hex: "00000000000000000000000000000000"
+    iv_hex: "0000000000000000"
+    plaintext_hex: "00000000000000000000000000000000"
+    ciphertext_hex: "c6a7275ef85495d87ccd5d376705b7ed"
+    source: IETF RFC 4503 Appendix A.2 Official Test Vector (All-Zero Key & IV)
+    verified: true
+    notes: "RFC 4503 附录 A.2 官方带 64 位全零 IV 测试向量 S[0] 逐比特核验通过。"

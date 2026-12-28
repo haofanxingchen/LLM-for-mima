@@ -906,6 +906,16 @@ CAPABILITIES: List[Dict[str, Any]] = [
             ("ocb3", "forgery-audit", "aes-ocb3-rfc7253-audit", "aead-empirical"),
             ("morus", "linear", "morus1280-keystream-bias-audit", "aead-empirical"),
             ("deoxys-ii", "aead-differential", "deoxys-bc-siv-audit", "aead-empirical"),
+            ("misty1", "integral", "misty1-division-s7-s9-audit", "block-empirical"),
+            ("3des", "meet-in-the-middle", "tdea-mitm-sweet32-audit", "block-empirical"),
+            ("cast128", "differential", "cast128-feistel-audit", "block-empirical"),
+            ("skipjack", "impossible-differential", "skipjack-ab-rule-audit", "block-empirical"),
+            ("feal", "differential", "feal-diff-linear-audit", "block-empirical"),
+            ("rabbit", "stream-distinguisher", "rabbit-rfc4503-bias-audit", "stream-empirical"),
+            ("hc128", "stream-distinguisher", "hc128-table-leakage-audit", "stream-empirical"),
+            ("sosemanuk", "stream-distinguisher", "sosemanuk-serpent24-fsm-audit", "stream-empirical"),
+            ("mickey", "stream-distinguisher", "mickey2-irregular-clock-audit", "stream-empirical"),
+            ("tiger", "hash-differential", "tiger192-collision-audit", "hash-empirical"),
         )
     ],
 ]

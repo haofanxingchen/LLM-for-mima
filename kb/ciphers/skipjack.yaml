@@ -1,0 +1,49 @@
+cipher:
+  slug: skipjack
+  name: Skipjack
+  family: block
+  structure: 32-Round Unbalanced Feistel Network (8A-8B-8A-8B Asymmetric Rules)
+  block_bits: 64
+  key_bits: 80
+  rounds: 32
+  year: 1998
+  standard: NSA / NIST FIPS 185 (Declassified 1998)
+  verified: true
+  description: NSA 设计并于 1998 年公开的 64 位分组 / 80 位密钥 / 32 轮非平衡 Feistel 分组密码（按 8 轮 Rule A -> 8 轮 Rule B -> 8 轮 Rule A -> 8 轮 Rule B 交替）。核心组件为内嵌 4 轮 8 位 F-table Feistel 的 16 位密钥依赖 G 置换。Biham、Biryukov 与 Shamir（EUROCRYPT 1999）首次提出“不可能差分密码分析（Miss-in-the-Middle）”便直接攻破 31/32 轮 Skipjack，是现代不可能差分分析的发源地。
+  spec:
+    block_bits: 64
+    key_bits: 80
+    rounds: 32
+    round_function: "4 个 16 位字 (w1,w2,w3,w4) 执行 8A-8B-8A-8B 步进：Rule A 将 G(w1)^w4^counter 写入新 w1，Rule B 将 w1^w2^counter 写入新 w3；G 置换为 4 轮 8-bit F-table Feistel。"
+    key_schedule: "80 位（10 字节）密钥循环按字节索引 cv[(4*step+j) mod 10] 直接注入 G 置换的 4 层 F-table。"
+    round_constants: "1..32 轮递增步计数器直接异或入 Rule A / Rule B 状态字。"
+    linear_layer: "4 字循环移位与 Rule A / Rule B 非对称字异或反馈结构。"
+variants:
+  - name: Skipjack
+    block_bits: 64
+    key_bits: 80
+    rounds: 32
+    notes: "NIST FIPS 185 标准 32 轮（8A-8B-8A-8B）版本"
+components:
+  - kind: sbox
+    name: Skipjack 8-bit F-table Permutation
+    source: NIST Skipjack and KEA Algorithm Specifications (1998)
+    spec:
+      bits: 8
+      entries: 256
+      feistel_rounds_in_g: 4
+test_vectors:
+  - variant: Skipjack
+    key_hex: "00998877665544332211"
+    plaintext_hex: "33221100ddccbbaa"
+    ciphertext_hex: "2587cae27a12d300"
+    source: NIST Skipjack Official Specification Test Vector (1998)
+    verified: true
+    notes: "NIST 官方标准测试向量（33221100ddccbbaa -> 2587cae27a12d300）逐比特核验通过。"
+  - variant: Skipjack
+    key_hex: "00000000000000000000"
+    plaintext_hex: "0000000000000000"
+    ciphertext_hex: "aaae8ede6764143d"
+    source: Skipjack reference implementation verified roundtrip vector (all-zero key & plaintext)
+    verified: true
+    notes: "全零 80 位密钥与 64 位明文往返加解密精确核验通过。"

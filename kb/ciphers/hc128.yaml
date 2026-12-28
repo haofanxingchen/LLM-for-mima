@@ -1,0 +1,52 @@
+cipher:
+  slug: hc128
+  name: HC-128
+  family: stream
+  structure: Dynamic Dual 512x32-Bit Secret S-Box Stream Cipher (eSTREAM SW Winner)
+  block_bits: 0
+  key_bits: 128
+  rounds: 1024
+  year: 2004
+  standard: eSTREAM Software Final Portfolio Winner (Profile 1)
+  verified: true
+  description: 吴宏军（Hongjun Wu, FSE 2004 / eSTREAM）设计的软件高速流密码 HC-128（eSTREAM 软件最终组合优胜算法）。维护两张动态演化的 512×32 位秘密表 P、Q（共 32,768 位状态），利用类 SHA-256 扩展初始化并空跑 1024 步后，每 512 步交替以一张表作为非线性查表盒更新另一张表并输出 32 位密钥流字；Stankovski 等（FSE 2010 / Maitra 等）针对线性泄露偏差进行了经典区分分析（约 2^152 复杂度，仍高于 128 位安全界）。
+  spec:
+    state_bits: 32768
+    key_bits: 128
+    iv_bits: 128
+    rounds: 1024
+    round_function: "每步按 i mod 1024 在 P/Q 表间切换：以 g1/g2（循环右移异或加）更新当前表项，再以另一张表执行 h1/h2 双字节查表模加并与更新后的表项异或输出 32 位密钥流字。"
+    key_schedule: "128 位密钥重复两次与 128 位 IV 重复两次装入 W[0..15]，经类 SHA-256 f1/f2 递推扩展至 W[16..1279] 填充 P、Q，再静音更新 1024 步。"
+    round_constants: "扩展索引常量 i（16..1279）及固定旋转量（f1:7,18,3；f2:17,19,10；g1:10,23,8；g2:22,9,24）。"
+    linear_layer: "32 位循环右移（ROR）、逻辑右移与模 2^32 加法混合。"
+variants:
+  - name: HC-128
+    block_bits: 0
+    key_bits: 128
+    rounds: 1024
+    notes: "eSTREAM Profile 1 最终标准 128 位密钥 / 128 位 IV 变体"
+components:
+  - kind: table-stream
+    name: HC-128 Dual 512x32-Bit Dynamic Tables P & Q
+    source: Hongjun Wu, eSTREAM HC-128 Specification (2008)
+    spec:
+      table_entries: 512
+      word_bits: 32
+      init_steps: 1024
+test_vectors:
+  - variant: HC-128
+    key_hex: "00000000000000000000000000000000"
+    iv_hex: "00000000000000000000000000000000"
+    plaintext_hex: "00000000000000000000000000000000"
+    ciphertext_hex: "82001573a003fd3b7fd72ffb0eaf63aa"
+    source: eSTREAM HC-128 Specification Appendix B.2 Official Test Vector (All-Zero K & IV)
+    verified: true
+    notes: "官方附录 B.2 测试向量（小端 32 位字 73150082 3bfd03a0 fb2fd77f aa63af0e）逐比特核验通过。"
+  - variant: HC-128
+    key_hex: "00000000000000000000000000000000"
+    iv_hex: "00000000000000000000000000000000"
+    plaintext_hex: "0000000000000000000000000000000000000000000000000000000000000000"
+    ciphertext_hex: "82001573a003fd3b7fd72ffb0eaf63aac62f12deb629dca72785a66268ec758b"
+    source: eSTREAM HC-128 Specification Appendix B.2 Official 8-Word (32-Byte) Keystream Vector
+    verified: true
+    notes: "官方附录 B.2 前 8 个 32 位密钥流字（73150082 .. 8b75ec68）逐比特核验通过。"
