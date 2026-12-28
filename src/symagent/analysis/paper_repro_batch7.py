@@ -11,7 +11,7 @@ import math
 import random
 from typing import Any, Dict, List, Sequence, Tuple
 
-import networkx as nx
+import heapq
 from pysat.solvers import Glucose3
 
 from ..ciphers import create_cipher
@@ -433,10 +433,14 @@ def _repro_256_dey2023_chacha_reduced() -> Dict[str, Any]:
 
 # #257: arxiv-2405-04735
 def _repro_257_cook2024_simon_neo4j() -> Dict[str, Any]:
-    # Build a directed PDDT graph (NetworkX equivalent of Neo4j property graph) for 4-bit SIMON F(x)=(x<<<1 & x<<<8)^x<<<2
-    G = nx.DiGraph()
+    # Build a directed PDDT property graph (pure-Python Dijkstra equivalent of Neo4j) for 4-bit SIMON F(x)
+    adj: Dict[int, List[Tuple[int, float]]] = {}
+    nodes: set[int] = set()
+    edge_count = 0
+
     def f4(x: int) -> int:
         return (((x << 1) | (x >> 3)) & 0xF) & (((x << 2) | (x >> 2)) & 0xF) ^ (((x << 3) | (x >> 1)) & 0xF)
+
     for dx in range(16):
         counts: Dict[int, int] = {}
         for x in range(16):
@@ -444,16 +448,41 @@ def _repro_257_cook2024_simon_neo4j() -> Dict[str, Any]:
             counts[dy] = counts.get(dy, 0) + 1
         for dy, cnt in counts.items():
             if cnt >= 4:
-                G.add_edge(dx, dy, weight=-math.log2(cnt / 16.0), count=cnt)
-    # Shortest weighted path from dx=1 to dx=4 in PDDT graph
-    path = nx.shortest_path(G, 1, 4, weight="weight")
-    w = nx.shortest_path_length(G, 1, 4, weight="weight")
+                adj.setdefault(dx, []).append((dy, -math.log2(cnt / 16.0)))
+                nodes.add(dx)
+                nodes.add(dy)
+                edge_count += 1
+
+    # Shortest weighted path from dx=1 to dx=4 via Dijkstra (stdlib heapq)
+    dist: Dict[int, float] = {1: 0.0}
+    prev: Dict[int, int] = {}
+    pq: List[Tuple[float, int]] = [(0.0, 1)]
+    while pq:
+        d, u = heapq.heappop(pq)
+        if d > dist.get(u, float("inf")):
+            continue
+        if u == 4:
+            break
+        for v, wt in adj.get(u, []):
+            nd = d + wt
+            if nd < dist.get(v, float("inf")):
+                dist[v] = nd
+                prev[v] = u
+                heapq.heappush(pq, (nd, v))
+    w = dist[4]
+    path: List[int] = []
+    cur: int | None = 4
+    while cur is not None:
+        path.append(cur)
+        cur = prev.get(cur)
+    path.reverse()
+
     # Also verify SIMON32/64 official KAT
     sm = simon_from_variant("SIMON32/64", bytes.fromhex("1918111009080100"))
     kat_ok = sm.encrypt_block(bytes.fromhex("65656877")).hex() == "c69be9bb"
     return {
-        "pddt_graph_nodes": G.number_of_nodes(),
-        "pddt_graph_edges": G.number_of_edges(),
+        "pddt_graph_nodes": len(nodes),
+        "pddt_graph_edges": edge_count,
         "shortest_path_1_to_4": path,
         "shortest_weight": round(float(w), 4),
         "simon32_kat_ok": kat_ok,
