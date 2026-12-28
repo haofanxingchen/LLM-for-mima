@@ -26,6 +26,7 @@ from typing import Any, Dict, List, Optional
 from . import graph as graph_lib
 from . import health, kb, living_memory, long_horizon
 from .analysis import (
+    algebraic_slide_prover,
     algebraic_stream_ao,
     arx_dl_analyzer,
     cipher_ir,
@@ -448,6 +449,16 @@ MCP_TOOLS: List[Dict[str, Any]] = [
             },
         },
     },
+    {
+        "name": "symagent_slide_rx_audit",
+        "description": "Run SymAgent's automated Slide Attack (64r periodic & alternating Feistel), Related-Key/Equivalent-Key/Reflection Symmetry (TEA 4x equiv, DES comp/weak/semi-weak, PRINCE alpha-reflection), Higher-Order BCD Algebraic Degree (56 S-boxes + PRESENT 2r zero-sum), and Exact Rotational-XOR (RX) Differential Prover (18/18 Daum, 4096/4096 RXDP DP, live SPECK32 RX distinguisher).",
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "mode": {"type": "string", "enum": ["all", "slide", "symmetry", "bcd", "rx"], "default": "all"},
+            },
+        },
+    },
 ]
 
 
@@ -825,6 +836,18 @@ def call_tool(name: str, arguments: Dict[str, Any], *, db_path: Optional[Path] =
             if m == "aes":
                 return invariant_subspace_prover.prove_aes128_subspace_trails()
             return invariant_subspace_prover.audit_all_invariants()
+
+        if name == "symagent_slide_rx_audit":
+            m = str(args.get("mode") or "all").strip().lower()
+            if m == "slide":
+                return algebraic_slide_prover.prove_slide_and_advanced_slide()
+            if m == "symmetry":
+                return algebraic_slide_prover.prove_related_key_symmetries()
+            if m == "bcd":
+                return algebraic_slide_prover.prove_higher_order_bcd_degrees()
+            if m == "rx":
+                return algebraic_slide_prover.prove_rx_differential_arx()
+            return algebraic_slide_prover.audit_all_algebraic_slide_rx()
 
         raise KeyError(f"unknown MCP tool: {name}")
     finally:

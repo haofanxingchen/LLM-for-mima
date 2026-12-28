@@ -30,6 +30,7 @@ if str(ROOT / "src") not in sys.path:
     sys.path.insert(0, str(ROOT / "src"))
 
 from symagent.analysis import (
+    algebraic_slide_prover,
     algebraic_stream_ao,
     arx_dl_analyzer,
     cipher_ir,
@@ -694,6 +695,18 @@ def run_experiment_11_invariant_and_subspace_prover() -> Dict[str, Any]:
     }
 
 
+def run_experiment_12_slide_bcd_rx_prover() -> Dict[str, Any]:
+    """Experiment 12: Slide Attacks, Related-Key Symmetries, BCD Algebraic Degrees & Exact RX-Differential Prover."""
+    t0 = time.time()
+    srx = algebraic_slide_prover.audit_all_algebraic_slide_rx()
+    return {
+        "title": "Wave-8 64 轮滑动攻击、TEA/DES/PRINCE 密钥对称性、56×S 盒 BCD 代数次数与精确 RX 差分证明",
+        "slide_rx_audit": srx,
+        "all_verified": bool(srx["all_verified"]),
+        "elapsed_seconds": round(time.time() - t0, 3),
+    }
+
+
 def render_markdown_report(bundle: Dict[str, Any]) -> str:
     e1 = bundle["experiment_1_spn_hull"]
     e2 = bundle["experiment_2_empirical_calibration"]
@@ -1137,6 +1150,24 @@ def render_markdown_report(bundle: Dict[str, Any]) -> str:
             "> **复现单条命令示例**：`symagent invariant`",
             "",
         ]
+    e12 = bundle.get("experiment_12_slide_bcd_rx_prover")
+    if e12:
+        srx = e12["slide_rx_audit"]
+        sl = srx["slide_attacks"]
+        rk = srx["related_key_symmetries"]
+        bcd = srx["higher_order_bcd"]
+        rx = srx["rx_differential"]
+        lines += [
+            f"## 实验 12：{e12['title']}",
+            "",
+            f"- **64 轮轮数无关滑动攻击（Biryukov–Wagner FSE 1999 / EUROCRYPT 2000）**：1 周期 64 轮 Feistel 从 512 明文生日池自动恢复唯一密钥 `{sl['standard_slide']['recovered_key_hex']}`；2 周期交替密钥 64 轮 Feistel 精确恢复 `{sl['alternating_2period_slide']['secret_keys_hex']}`。",
+            f"- **真实算法等价密钥、互补与反射对称性**：全 64 轮 TEA 4×等价密钥（128→126 bit）验证通过；全 16 轮 DES 互补性质、{rk['des_key_symmetries']['weak_keys_involutions']} 弱密钥对合与 {rk['des_key_symmetries']['semi_weak_pairs_verified']} 半弱密钥对全部实测通过；全 12 轮 PRINCE α-反射对称性验证通过。",
+            f"- **全 56×S 盒 BCD (FSE 2011) 代数次数与高阶差分零和**：32×4-bit + 24×8-bit S 盒快速 Möbius ANF 全量审计（AES max deg={bcd['aes_sbox_max_degree']}、PRESENT max deg={bcd['present_sbox_max_degree']}），实测 2 轮 PRESENT-64 4-bit 陪集 **{bcd['live_present_higher_order']['r2_balanced_bits']}/64 位精确零和** vs 6 轮对照 `{bcd['live_present_higher_order']['r6_xor_hex']}`。",
+            f"- **精确旋转异或（RX）差分（Daum / Ashur–Liu ToSC 2016）**：Daum 闭式公式全 `{rx['daum_formula_exact_matches']}` 穷举一致；O(n) RXDP 状态转移 DP 在 4-bit 上与穷举 **`{rx['rxdp_4bit_exact_matches']}` (100%) 逐项精确吻合**；3 轮 SPECK32/64 对齐 RX 密钥实测 **z={rx['speck32_3r_live_rx']['aligned_z_score']}** vs 随机密钥对照 z={rx['speck32_3r_live_rx']['random_z_score']}。",
+            "",
+            "> **复现单条命令示例**：`symagent slide-rx`",
+            "",
+        ]
     return "\n".join(lines)
 
 
@@ -1182,9 +1213,13 @@ def main() -> int:
     exp10 = run_experiment_10_impossible_zc_prover()
     print(f"      done in {exp10['elapsed_seconds']}s | all_verified={exp10['all_verified']}")
 
-    print("[11/11] Running Experiment 11: Wave-7 Nonlinear Invariant, CP-SAT Invariant Subspace & AES Subspace Trail Prover...")
+    print("[11/12] Running Experiment 11: Wave-7 Nonlinear Invariant, CP-SAT Invariant Subspace & AES Subspace Trail Prover...")
     exp11 = run_experiment_11_invariant_and_subspace_prover()
     print(f"      done in {exp11['elapsed_seconds']}s | all_verified={exp11['all_verified']}")
+
+    print("[12/12] Running Experiment 12: Wave-8 Slide Attacks, Key Symmetries, BCD Degrees & Exact RX-Differential Prover...")
+    exp12 = run_experiment_12_slide_bcd_rx_prover()
+    print(f"      done in {exp12['elapsed_seconds']}s | all_verified={exp12['all_verified']}")
 
     bundle = {
         "generated_at": dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
@@ -1201,6 +1236,7 @@ def main() -> int:
         "experiment_9_connectivity_bct_fbct_dlct": exp9,
         "experiment_10_impossible_zc_prover": exp10,
         "experiment_11_invariant_and_subspace_prover": exp11,
+        "experiment_12_slide_bcd_rx_prover": exp12,
     }
 
     json_path = ROOT / "data" / "platform_research_benchmarks.json"

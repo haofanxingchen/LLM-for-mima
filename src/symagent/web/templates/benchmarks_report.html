@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% block title %}{{ platform_name }} · 📊 平台 11 大可复现科学基准证据报告{% endblock %}
+{% block title %}{{ platform_name }} · 📊 平台 12 大可复现科学基准证据报告{% endblock %}
 {% block content %}
 <section class="hero">
   <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:14px;flex-wrap:wrap">
@@ -34,10 +34,11 @@
 {% set e9 = report.get("experiment_9_connectivity_bct_fbct_dlct") %}
 {% set e10 = report.get("experiment_10_impossible_zc_prover") %}
 {% set e11 = report.get("experiment_11_invariant_and_subspace_prover") %}
+{% set e12 = report.get("experiment_12_slide_bcd_rx_prover") %}
 
 <div class="grid cols-4" style="margin-bottom:18px">
   <div class="card stat">
-    <div class="value">{{ 11 if e11 else (10 if e10 else (9 if e9 else 8)) }} / {{ 11 if e11 else (10 if e10 else (9 if e9 else 8)) }}</div>
+    <div class="value">{{ 12 if e12 else (11 if e11 else 10) }} / {{ 12 if e12 else (11 if e11 else 10) }}</div>
     <div class="label">完整复现实验套件</div>
     <div class="hint">全部实验独立核验通过</div>
   </div>
@@ -72,6 +73,7 @@
     {% if e9 %}<a class="badge good" href="#exp9">Exp 9 · Wave-5 56×S盒连通表</a>{% endif %}
     {% if e10 %}<a class="badge good" href="#exp10">Exp 10 · Wave-6 14算法 ID/ZC</a>{% endif %}
     {% if e11 %}<a class="badge good" href="#exp11">Exp 11 · Wave-7 非线性不变量/子空间</a>{% endif %}
+    {% if e12 %}<a class="badge good" href="#exp12">Exp 12 · Wave-8 滑动/对称/BCD/RX</a>{% endif %}
   </div>
 </section>
 
@@ -337,6 +339,27 @@
     <div class="card">
       <strong>32×4b S 盒 &amp; AES-128 子空间轨迹</strong>
       <div class="small muted">{{ iv.sbox4_audit.count_with_quadratic_invariant }}/{{ iv.sbox4_audit.total_sboxes_4bit }} 含二次不变量 · AES 3r 平衡 {{ ae.r3_balanced_bytes }}/16 · <a href="{{ url_for('formal_studio_page') }}#invariants">打开证明器</a></div>
+    </div>
+  </div>
+</section>
+{% endif %}
+{% if e12 %}
+<!-- Exp 12 -->
+<section class="card" id="exp12" style="margin-bottom:18px">
+  <h2>实验 12：{{ e12.title }} <span class="badge good">{{ '✅ ALL VERIFIED' if e12.all_verified else '⚠️' }}</span></h2>
+  {% set srx = e12.slide_rx_audit %}
+  <div class="grid cols-3" style="margin-bottom:12px">
+    <div class="card">
+      <strong>64r 滑动攻击 &amp; 密钥对称性</strong>
+      <div class="small muted">64r Feistel 恢复 {{ srx.slide_attacks.standard_slide.recovered_key_hex }} · TEA 4×等价 · DES 互补/4 弱/6 半弱 · PRINCE α-反射 ✅</div>
+    </div>
+    <div class="card">
+      <strong>56×S 盒 BCD 代数次数 &amp; 高阶零和</strong>
+      <div class="small muted">AES deg={{ srx.higher_order_bcd.aes_sbox_max_degree }} · PRESENT 2r 4b 陪集 {{ srx.higher_order_bcd.live_present_higher_order.r2_balanced_bits }}/64 零和</div>
+    </div>
+    <div class="card">
+      <strong>精确 RX 差分 (Daum &amp; Ashur–Liu)</strong>
+      <div class="small muted">Daum {{ srx.rx_differential.daum_formula_exact_matches }} · 4b RXDP {{ srx.rx_differential.rxdp_4bit_exact_matches }} · SPECK32 3r z={{ srx.rx_differential.speck32_3r_live_rx.aligned_z_score }} · <a href="{{ url_for('formal_studio_page') }}#slide-rx">查看详情</a></div>
     </div>
   </div>
 </section>

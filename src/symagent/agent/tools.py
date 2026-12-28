@@ -1137,7 +1137,7 @@ TOOL_SCHEMAS: List[Dict[str, Any]] = [
         "type": "function",
         "function": {
             "name": "run_advanced_primitive",
-            "description": "Run one of SymAgent's 39 advanced cryptanalytic engines: impossible_boomerang, super_sbox_inbound, quantum_resources, simon_even_mansour, diamond_herding, ml_distinguisher, biclique_partition, branch_number, monomial_prediction, fast_correlation_lfsr, mitm_preimage, invariant_subspace, truncated_diff, sponge_collision_zerosum, dag_linear_and_stats, sbox_invariants_and_equiv, trail_realizability, blind_benchmark, frontier_cipher_analysis, export_formal_models, evolve_distinguisher, spn_hull_clustering, rebound_analyze, mitm_dag_analyze, empirical_verify, audit_8bit_sboxes, dag_formal_prove, wide_trail_audit, conditional_cube_analyze, physical_fault_suite, quantum_maxdepth_eval, hash_collision_suite, neural_distinguisher_train, algebraic_stream_ao_eval, tweakey_cpsat_analyze, arx_dl_analyze, sbox_connectivity_audit, impossible_zc_prove, or invariant_subspace_audit.",
+            "description": "Run one of SymAgent's 40 advanced cryptanalytic engines: impossible_boomerang, super_sbox_inbound, quantum_resources, simon_even_mansour, diamond_herding, ml_distinguisher, biclique_partition, branch_number, monomial_prediction, fast_correlation_lfsr, mitm_preimage, invariant_subspace, truncated_diff, sponge_collision_zerosum, dag_linear_and_stats, sbox_invariants_and_equiv, trail_realizability, blind_benchmark, frontier_cipher_analysis, export_formal_models, evolve_distinguisher, spn_hull_clustering, rebound_analyze, mitm_dag_analyze, empirical_verify, audit_8bit_sboxes, dag_formal_prove, wide_trail_audit, conditional_cube_analyze, physical_fault_suite, quantum_maxdepth_eval, hash_collision_suite, neural_distinguisher_train, algebraic_stream_ao_eval, tweakey_cpsat_analyze, arx_dl_analyze, sbox_connectivity_audit, impossible_zc_prove, invariant_subspace_audit, or algebraic_slide_rx_audit.",
             "parameters": {
                 "type": "object",
                 "properties": {
@@ -1183,6 +1183,7 @@ TOOL_SCHEMAS: List[Dict[str, Any]] = [
                             "sbox_connectivity_audit",
                             "impossible_zc_prove",
                             "invariant_subspace_audit",
+                            "algebraic_slide_rx_audit",
                         ],
                     },
                     "cipher": {"type": "string", "default": "present"},
@@ -2676,6 +2677,20 @@ def execute_tool(name: str, arguments: Dict[str, Any], ctx: ToolContext) -> Dict
                     res = _isp.prove_aes128_subspace_trails()
                 else:
                     res = _isp.audit_all_invariants()
+            elif prim == "algebraic_slide_rx_audit":
+                from ..analysis import algebraic_slide_prover as _asp
+
+                m_srx = str(params.get("mode") or "all").strip().lower()
+                if m_srx == "slide":
+                    res = _asp.prove_slide_and_advanced_slide()
+                elif m_srx == "symmetry":
+                    res = _asp.prove_related_key_symmetries()
+                elif m_srx == "bcd":
+                    res = _asp.prove_higher_order_bcd_degrees()
+                elif m_srx == "rx":
+                    res = _asp.prove_rx_differential_arx()
+                else:
+                    res = _asp.audit_all_algebraic_slide_rx()
             else:
                 return {"ok": False, "result": f"unknown primitive: {prim}"}
             ok_flag = bool(res.get("verified", True))

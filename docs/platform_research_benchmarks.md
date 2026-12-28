@@ -414,3 +414,12 @@
 - **AES-128 子空间轨迹（Grassi–Rechberger–Rønjom EUROCRYPT 2016/2017）**：1 字节对角陪集（256 明文）经 1 轮精确落入列陪集（12/16 恒定字节），3 轮全 **16/16 字节零和平衡** vs 5 轮随机阴性对照 0/16。
 
 > **复现单条命令示例**：`symagent invariant`
+
+## 实验 12：Wave-8 64 轮滑动攻击、TEA/DES/PRINCE 密钥对称性、56×S 盒 BCD 代数次数与精确 RX 差分证明
+
+- **64 轮轮数无关滑动攻击（Biryukov–Wagner FSE 1999 / EUROCRYPT 2000）**：1 周期 64 轮 Feistel 从 512 明文生日池自动恢复唯一密钥 `0xa7`；2 周期交替密钥 64 轮 Feistel 精确恢复 `['0x5c', '0xe3']`。
+- **真实算法等价密钥、互补与反射对称性**：全 64 轮 TEA 4×等价密钥（128→126 bit）验证通过；全 16 轮 DES 互补性质、4/4 弱密钥对合与 6/6 半弱密钥对全部实测通过；全 12 轮 PRINCE α-反射对称性验证通过。
+- **全 56×S 盒 BCD (FSE 2011) 代数次数与高阶差分零和**：32×4-bit + 24×8-bit S 盒快速 Möbius ANF 全量审计（AES max deg=7、PRESENT max deg=3），实测 2 轮 PRESENT-64 4-bit 陪集 **64/64 位精确零和** vs 6 轮对照 `0xa6fcceb2ccb06e00`。
+- **精确旋转异或（RX）差分（Daum / Ashur–Liu ToSC 2016）**：Daum 闭式公式全 `18/18` 穷举一致；O(n) RXDP 状态转移 DP 在 4-bit 上与穷举 **`4096/4096` (100%) 逐项精确吻合**；3 轮 SPECK32/64 对齐 RX 密钥实测 **z=109.33** vs 随机密钥对照 z=0.22。
+
+> **复现单条命令示例**：`symagent slide-rx`

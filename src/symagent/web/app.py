@@ -1751,6 +1751,13 @@ def create_app(db_path: Path | None = None) -> Flask:
             _impossible_zc_cache["inv"] = invariant_subspace_prover.audit_all_invariants()
         return _impossible_zc_cache["inv"]
 
+    def _get_slide_rx_audit_data() -> Dict[str, Any]:
+        if "srx" not in _impossible_zc_cache:
+            from ..analysis import algebraic_slide_prover
+
+            _impossible_zc_cache["srx"] = algebraic_slide_prover.audit_all_algebraic_slide_rx()
+        return _impossible_zc_cache["srx"]
+
     @app.route("/formal-studio")
     def formal_studio_page():
         from ..web_console import DAG_PRESETS
@@ -1760,6 +1767,7 @@ def create_app(db_path: Path | None = None) -> Flask:
             presets=DAG_PRESETS,
             iz=_get_impossible_zc_data(),
             inv=_get_invariant_audit_data(),
+            srx=_get_slide_rx_audit_data(),
         )
 
     @app.route("/api/impossible-zc.json")
@@ -1769,6 +1777,10 @@ def create_app(db_path: Path | None = None) -> Flask:
     @app.route("/api/invariant-audit.json")
     def api_invariant_audit_json():
         return jsonify(_get_invariant_audit_data())
+
+    @app.route("/api/slide-rx-audit.json")
+    def api_slide_rx_audit_json():
+        return jsonify(_get_slide_rx_audit_data())
 
     @app.route("/api/formal-export.json")
     def api_formal_export_json():

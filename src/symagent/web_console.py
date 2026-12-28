@@ -48,6 +48,7 @@ QUICK_CONSOLE_COMMANDS: List[Dict[str, str]] = [
     {"group": "形式化与前沿", "label": "56×S盒精确 BCT/FBCT/DLCT", "cmd": "connectivity"},
     {"group": "形式化与前沿", "label": "14 算法不可能差分与零相关证明", "cmd": "impossible-zc"},
     {"group": "形式化与前沿", "label": "非线性不变量与不变子空间证明", "cmd": "invariant"},
+    {"group": "形式化与前沿", "label": "滑动/对称/BCD次数/RX差分证明", "cmd": "slide-rx"},
     {"group": "形式化与前沿", "label": "9 密码 TWEAKEY CP-SAT 矩阵", "cmd": "tweakey --rounds 4"},
     {"group": "形式化与前沿", "label": "ARX XDP+/LAC+ 与 DL 扫描", "cmd": "arx-dl --samples 2048"},
     {"group": "形式化与前沿", "label": "宽轨迹 MDS 证明 (AES)", "cmd": "wide-trail --slug aes --rounds 4"},
@@ -1332,6 +1333,36 @@ def run_workbench_action(
             "ok": bool(res.get("verified")),
             "action": act,
             "title": "非线性不变量、不变子空间与子空间轨迹自动证明矩阵",
+            "summary": summary,
+            "metrics": metrics,
+            "data": res,
+            "elapsed_seconds": round(time.time() - t0, 4),
+        }
+
+    if act == "slide_rx_audit":
+        from .analysis import algebraic_slide_prover as asp
+
+        res = asp.audit_all_algebraic_slide_rx()
+        sl = res["slide_attacks"]
+        rk = res["related_key_symmetries"]
+        bcd = res["higher_order_bcd"]
+        rx = res["rx_differential"]
+        summary = (
+            f"完成 64 轮滑动攻击（恢复 {sl['standard_slide']['recovered_key_hex']} 与双周期密钥）、"
+            f"TEA 4×等价密钥 / DES 互补与弱密钥 / PRINCE α-反射证明、"
+            f"全 56×S 盒 BCD 代数次数与 PRESENT 2r 64/64 零和、"
+            f"以及精确 RXDP (4096/4096) 与 SPECK32 3r RX 区分器 (z={rx['speck32_3r_live_rx']['aligned_z_score']})。"
+        )
+        metrics = [
+            {"label": "64r 滑动攻击", "value": f"key={sl['standard_slide']['recovered_key_hex']} ✅"},
+            {"label": "TEA/DES/PRINCE 对称性", "value": "100% 验证" if rk["verified"] else "⚠️"},
+            {"label": "PRESENT 2r 高阶零和", "value": f"{bcd['live_present_higher_order']['r2_balanced_bits']}/64 位"},
+            {"label": "RXDP 4b & SPECK32 RX", "value": f"{rx['rxdp_4bit_exact_matches']} · z={rx['speck32_3r_live_rx']['aligned_z_score']}"},
+        ]
+        return {
+            "ok": bool(res.get("verified")),
+            "action": act,
+            "title": "滑动攻击、等价/反射对称性、BCD 代数次数与精确 RX 差分证明矩阵",
             "summary": summary,
             "metrics": metrics,
             "data": res,

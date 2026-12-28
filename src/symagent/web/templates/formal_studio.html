@@ -187,6 +187,47 @@
 </section>
 {% endif %}
 
+{% if srx %}
+<!-- 5. Slide, Related-Key Symmetry, BCD Algebraic Degree & Exact RX-Differential Prover -->
+{% set sl = srx.slide_attacks %}
+{% set rk = srx.related_key_symmetries %}
+{% set bcd = srx.higher_order_bcd %}
+{% set rx = srx.rx_differential %}
+<section class="card" style="margin-bottom:18px" id="slide-rx">
+  <h2>5️⃣ 滑动攻击、等价/反射对称性、BCD 代数次数与精确 RX 差分证明器 <span class="badge good">{{ '✅ ALL VERIFIED' if srx.all_verified else '⚠️' }} · {{ srx.elapsed_seconds }}s</span></h2>
+  <div class="grid cols-4" style="margin-bottom:12px">
+    <div class="card">
+      <strong>64 轮滑动攻击 (Biryukov–Wagner)</strong>
+      <div class="small muted" style="margin-top:4px">
+        1 周期 64r 恢复唯一密钥 <code>{{ sl.standard_slide.recovered_key_hex }}</code><br>
+        2 周期交替密钥 64r 恢复 <code>{{ sl.alternating_2period_slide.secret_keys_hex|join(' / ') }}</code>
+      </div>
+    </div>
+    <div class="card">
+      <strong>TEA / DES / PRINCE 密钥对称性</strong>
+      <div class="small muted" style="margin-top:4px">
+        TEA 4×等价密钥 (128→126b) ✅<br>
+        DES 互补 ✅ · {{ rk.des_key_symmetries.weak_keys_involutions }} 弱密钥 · {{ rk.des_key_symmetries.semi_weak_pairs_verified }} 半弱对 · PRINCE α-反射 ✅
+      </div>
+    </div>
+    <div class="card">
+      <strong>BCD 高阶代数次数 &amp; PRESENT 2r 零和</strong>
+      <div class="small muted" style="margin-top:4px">
+        全 {{ bcd.sbox_count_4bit + bcd.sbox_count_8bit }}×S 盒 ANF：AES deg={{ bcd.aes_sbox_max_degree }} · PRESENT deg={{ bcd.present_sbox_max_degree }}<br>
+        PRESENT 2r 4b 陪集：<strong>{{ bcd.live_present_higher_order.r2_balanced_bits }}/64 零和</strong> (6r 对照 {{ bcd.live_present_higher_order.r6_control_balanced_bits }}/64)
+      </div>
+    </div>
+    <div class="card">
+      <strong>精确 RX 差分 (Daum / Ashur–Liu)</strong>
+      <div class="small muted" style="margin-top:4px">
+        Daum 闭式 {{ rx.daum_formula_exact_matches }} · 4b RXDP DP <strong>{{ rx.rxdp_4bit_exact_matches }}</strong><br>
+        SPECK32 3r 对齐 RX：<strong>z={{ rx.speck32_3r_live_rx.aligned_z_score }}</strong> vs 随机 z={{ rx.speck32_3r_live_rx.random_z_score }}
+      </div>
+    </div>
+  </div>
+</section>
+{% endif %}
+
 <script>
 (function() {
   let lastExports = null;

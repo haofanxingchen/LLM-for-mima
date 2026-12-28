@@ -4418,6 +4418,11 @@ def build_parser() -> argparse.ArgumentParser:
     inv_p.add_argument("--json", action="store_true")
     inv_p.set_defaults(func=cmd_invariant)
 
+    srx_p = sub.add_parser("slide-rx", help="⚡ 滑动攻击、等价/反射密钥对称性、BCD 高阶代数次数与精确 RX 差分自动证明")
+    srx_p.add_argument("--mode", choices=["all", "slide", "symmetry", "bcd", "rx"], default="all")
+    srx_p.add_argument("--json", action="store_true")
+    srx_p.set_defaults(func=cmd_slide_rx)
+
     return p
 
 
@@ -4926,6 +4931,36 @@ def cmd_invariant(args: argparse.Namespace) -> int:
             print(f"  [AES-128 Subspace] r1_const={ae['r1_constant_bytes']}/16 | r3_balanced={ae['r3_balanced_bytes']}/16 | r5_ctrl={ae['r5_control_balanced_bytes']}/16")
         else:
             print(json.dumps(res, ensure_ascii=False, indent=2))
+    return 0
+
+
+def cmd_slide_rx(args: argparse.Namespace) -> int:
+    from .analysis import algebraic_slide_prover as asp
+
+    m = (args.mode or "all").strip().lower()
+    if m == "slide":
+        res = asp.prove_slide_and_advanced_slide()
+    elif m == "symmetry":
+        res = asp.prove_related_key_symmetries()
+    elif m == "bcd":
+        res = asp.prove_higher_order_bcd_degrees()
+    elif m == "rx":
+        res = asp.prove_rx_differential_arx()
+    else:
+        res = asp.audit_all_algebraic_slide_rx()
+
+    if args.json or m != "all":
+        print(json.dumps(res, ensure_ascii=False, indent=2))
+    else:
+        sl = res["slide_attacks"]
+        rk = res["related_key_symmetries"]
+        bcd = res["higher_order_bcd"]
+        rx = res["rx_differential"]
+        print(f"=== 滑动攻击、等价/反射对称性、BCD 代数次数与 RX 差分自动证明 | all_verified={res['all_verified']} ({res['elapsed_seconds']}s) ===")
+        print(f"  [64r Slide] 1-period key={sl['standard_slide']['recovered_key_hex']} | 2-period ok={sl['alternating_2period_slide']['verified']}")
+        print(f"  [Symmetry] TEA 4x equiv={rk['tea_equivalent_keys']['verified']} | DES comp/weak/semi={rk['des_key_symmetries']['verified']} | PRINCE alpha={rk['prince_alpha_reflection']['verified']}")
+        print(f"  [BCD Degree] 56 S-boxes audited (AES deg={bcd['aes_sbox_max_degree']}, PRESENT deg={bcd['present_sbox_max_degree']}) | PRESENT 2r zero-sum={bcd['live_present_higher_order']['r2_balanced_bits']}/64")
+        print(f"  [Exact RX] Daum={rx['daum_formula_exact_matches']} | 4b RXDP={rx['rxdp_4bit_exact_matches']} | SPECK32 3r aligned z={rx['speck32_3r_live_rx']['aligned_z_score']} vs rand z={rx['speck32_3r_live_rx']['random_z_score']}")
     return 0
 
 

@@ -344,6 +344,7 @@ def _detect_intents(prompt: str) -> List[str]:
         ("arx_dl_sweep", ("lipmaa", "moriai", "wallen", "xdp+", "lac+", "模加差分", "arx差分线性", "feistel不可能")),
         ("connectivity_bct_dlct", ("fbct", "dlct", "bct", "回旋镖连通", "差分线性连通", "54个s盒", "连通表")),
         ("impossible_zc_matrix", ("u-method", "截断不可能差分", "零相关证明矩阵", "warp 21", "lblock 14", "twine 14", "不可能差分证明")),
+        ("slide_rx", ("滑动攻击", "slide", "等价密钥", "equivalent key", "弱密钥对合", "α-反射", "reflection", "bcd", "boura-canteaut", "rx差分", "rotational-xor", "旋转异或")),
         ("spn_hull", ("差分壳", "线性壳", "多轨迹", "聚类", "hull", "elp")),
         ("empirical_verify", ("实测校准", "新鲜密钥实测", "蒙特卡洛", "empirical", "wilson")),
         ("sbox_audit", ("s盒", "s-box", "sbox", "sboxu", "仿射等价", "ccz", "分支数", "ddt", "lat", "代数免疫", "回旋镖均匀")),
@@ -822,6 +823,15 @@ def build_autonomous_plan(conn: sqlite3.Connection, prompt: str) -> Tuple[Dict[s
             "结合 OR-Tools CP-SAT 不可行性证明与 5 符号 U-Method 广义 Feistel 传播自动求证最紧不可能差分与零相关轮数。",
             "run_advanced_primitive",
             {"primitive": "impossible_zc_prove", "cipher": primary or "", "params": {}},
+        )
+    if "slide_rx" in intents:
+        srx_low = prompt.lower()
+        srx_mode = "slide" if ("滑动" in srx_low or "slide" in srx_low) else ("symmetries" if ("等价密钥" in srx_low or "反射" in srx_low or "weak" in srx_low) else ("bcd" if ("bcd" in srx_low or "高阶" in srx_low) else ("rx" if ("rx" in srx_low or "旋转" in srx_low or "rotational" in srx_low) else "all")))
+        add_step(
+            f"运行滑动攻击、密钥对称性、BCD 代数次数与精确 RX 差分证明（模式：{srx_mode}）",
+            "现场验证 64 轮滑动/双周期交替滑动、TEA/DES/PRINCE 真实结构对称、56×S 盒 BCD 界与 Ashur–Liu 精确 O(n) RXDP / SPECK32 RX 区分器。",
+            "run_advanced_primitive",
+            {"primitive": "algebraic_slide_rx_audit", "cipher": primary or "speck", "params": {"mode": srx_mode}},
         )
     if "forgery_mac" in intents and "poly1305" not in ciphers:
         add_step(

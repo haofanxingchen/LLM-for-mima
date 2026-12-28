@@ -9032,5 +9032,326 @@
     },
     "all_verified": true,
     "elapsed_seconds": 1.911
+  },
+  "experiment_12_slide_bcd_rx_prover": {
+    "title": "Wave-8 64 轮滑动攻击、TEA/DES/PRINCE 密钥对称性、56×S 盒 BCD 代数次数与精确 RX 差分证明",
+    "slide_rx_audit": {
+      "method": "slide-symmetry-bcd-degree-and-rx-differential-prover",
+      "slide_attacks": {
+        "method": "biryukov-wagner-slide-and-alternating-slide-prover",
+        "reference": "Biryukov-Wagner FSE 1999 / EUROCRYPT 2000; Bar-On et al. EUROCRYPT 2018",
+        "rounds_attacked": 64,
+        "standard_slide": {
+          "pool_size": 512,
+          "filtered_pairs_checked": 8,
+          "secret_key_hex": "0xa7",
+          "recovered_key_hex": "0xa7",
+          "witness": {
+            "p_hex": "0x892b",
+            "p_slid_hex": "0x2b1d",
+            "c_hex": "0x87c2",
+            "c_slid_hex": "0xc2df",
+            "recovered_key_hex": "0xa7"
+          },
+          "verified": true
+        },
+        "alternating_2period_slide": {
+          "secret_keys_hex": [
+            "0x5c",
+            "0xe3"
+          ],
+          "recovered_k0_candidates": [
+            "0x5c"
+          ],
+          "recovered_k1_candidates": [
+            "0xe3"
+          ],
+          "verified": true
+        },
+        "verified": true,
+        "elapsed_seconds": 0.0182
+      },
+      "related_key_symmetries": {
+        "method": "live-related-key-equivalent-and-reflection-symmetry-prover",
+        "tea_equivalent_keys": {
+          "equivalent_class_size": 4,
+          "effective_key_bits": 126,
+          "plaintexts_checked": 32,
+          "verified": true
+        },
+        "des_key_symmetries": {
+          "complementation_verified": true,
+          "weak_keys_involutions": "4/4",
+          "semi_weak_pairs_verified": "6/6",
+          "verified": true
+        },
+        "prince_alpha_reflection": {
+          "alpha_hex": "0xc0ac29b7c97c50dd",
+          "plaintexts_checked": 32,
+          "verified": true
+        },
+        "verified": true,
+        "elapsed_seconds": 0.027
+      },
+      "higher_order_bcd": {
+        "method": "bcd-fse2011-algebraic-degree-and-higher-order-zerosum-prover",
+        "reference": "Lai 1994; Boura-Canteaut-De Cannière FSE 2011",
+        "sbox_count_4bit": 32,
+        "sbox_count_8bit": 24,
+        "aes_sbox_max_degree": 7,
+        "present_sbox_max_degree": 3,
+        "sboxes_8bit_deg7_count": 19,
+        "sboxes_4bit_deg3_count": 32,
+        "bcd_profiles": [
+          {
+            "cipher": "PRESENT-64",
+            "block_bits": 64,
+            "sbox_deg": 3,
+            "gamma": 3,
+            "rounds": [
+              {
+                "round": 1,
+                "bcd_bound": 3,
+                "naive_bound": 3
+              },
+              {
+                "round": 2,
+                "bcd_bound": 9,
+                "naive_bound": 9
+              },
+              {
+                "round": 3,
+                "bcd_bound": 27,
+                "naive_bound": 27
+              },
+              {
+                "round": 4,
+                "bcd_bound": 52,
+                "naive_bound": 63
+              },
+              {
+                "round": 5,
+                "bcd_bound": 60,
+                "naive_bound": 63
+              },
+              {
+                "round": 6,
+                "bcd_bound": 63,
+                "naive_bound": 63
+              }
+            ]
+          },
+          {
+            "cipher": "GIFT-64",
+            "block_bits": 64,
+            "sbox_deg": 3,
+            "gamma": 3,
+            "rounds": [
+              {
+                "round": 1,
+                "bcd_bound": 3,
+                "naive_bound": 3
+              },
+              {
+                "round": 2,
+                "bcd_bound": 9,
+                "naive_bound": 9
+              },
+              {
+                "round": 3,
+                "bcd_bound": 27,
+                "naive_bound": 27
+              },
+              {
+                "round": 4,
+                "bcd_bound": 52,
+                "naive_bound": 63
+              },
+              {
+                "round": 5,
+                "bcd_bound": 60,
+                "naive_bound": 63
+              },
+              {
+                "round": 6,
+                "bcd_bound": 63,
+                "naive_bound": 63
+              }
+            ]
+          },
+          {
+            "cipher": "SKINNY-64",
+            "block_bits": 64,
+            "sbox_deg": 3,
+            "gamma": 3,
+            "rounds": [
+              {
+                "round": 1,
+                "bcd_bound": 3,
+                "naive_bound": 3
+              },
+              {
+                "round": 2,
+                "bcd_bound": 9,
+                "naive_bound": 9
+              },
+              {
+                "round": 3,
+                "bcd_bound": 27,
+                "naive_bound": 27
+              },
+              {
+                "round": 4,
+                "bcd_bound": 52,
+                "naive_bound": 63
+              },
+              {
+                "round": 5,
+                "bcd_bound": 60,
+                "naive_bound": 63
+              },
+              {
+                "round": 6,
+                "bcd_bound": 63,
+                "naive_bound": 63
+              }
+            ]
+          },
+          {
+            "cipher": "AES-128",
+            "block_bits": 128,
+            "sbox_deg": 7,
+            "gamma": 7,
+            "rounds": [
+              {
+                "round": 1,
+                "bcd_bound": 7,
+                "naive_bound": 7
+              },
+              {
+                "round": 2,
+                "bcd_bound": 49,
+                "naive_bound": 49
+              },
+              {
+                "round": 3,
+                "bcd_bound": 117,
+                "naive_bound": 127
+              },
+              {
+                "round": 4,
+                "bcd_bound": 127,
+                "naive_bound": 127
+              },
+              {
+                "round": 5,
+                "bcd_bound": 128,
+                "naive_bound": 127
+              }
+            ]
+          },
+          {
+            "cipher": "Keccak-f[1600]",
+            "block_bits": 1600,
+            "sbox_deg": 2,
+            "gamma": 3,
+            "rounds": [
+              {
+                "round": 1,
+                "bcd_bound": 2,
+                "naive_bound": 2
+              },
+              {
+                "round": 2,
+                "bcd_bound": 4,
+                "naive_bound": 4
+              },
+              {
+                "round": 3,
+                "bcd_bound": 8,
+                "naive_bound": 8
+              },
+              {
+                "round": 4,
+                "bcd_bound": 16,
+                "naive_bound": 16
+              },
+              {
+                "round": 5,
+                "bcd_bound": 32,
+                "naive_bound": 32
+              },
+              {
+                "round": 6,
+                "bcd_bound": 64,
+                "naive_bound": 64
+              },
+              {
+                "round": 7,
+                "bcd_bound": 128,
+                "naive_bound": 128
+              },
+              {
+                "round": 8,
+                "bcd_bound": 256,
+                "naive_bound": 256
+              },
+              {
+                "round": 9,
+                "bcd_bound": 512,
+                "naive_bound": 512
+              },
+              {
+                "round": 10,
+                "bcd_bound": 1024,
+                "naive_bound": 1024
+              },
+              {
+                "round": 11,
+                "bcd_bound": 1408,
+                "naive_bound": 1599
+              },
+              {
+                "round": 12,
+                "bcd_bound": 1536,
+                "naive_bound": 1599
+              }
+            ]
+          }
+        ],
+        "live_present_higher_order": {
+          "coset_dim": 4,
+          "coset_size": 16,
+          "r2_balanced_bits": 64,
+          "r2_xor_hex": "0x0000000000000000",
+          "r6_control_balanced_bits": 33,
+          "r6_xor_hex": "0xa6fcceb2ccb06e00"
+        },
+        "verified": true,
+        "elapsed_seconds": 0.4617
+      },
+      "rx_differential": {
+        "method": "exact-daum-ashur-liu-rx-differential-prover",
+        "reference": "Daum 2005; Khovratovich-Nikolić FSE 2010; Ashur-Liu ToSC 2016",
+        "daum_formula_exact_matches": "18/18",
+        "rxdp_4bit_exact_matches": "4096/4096",
+        "rxdp_16bit_zero_diff_prob": 0.375011,
+        "speck32_3r_live_rx": {
+          "samples": 4096,
+          "aligned_rx_key_hits": 1502,
+          "aligned_z_score": 109.33,
+          "random_key_control_hits": 160,
+          "random_z_score": 0.22,
+          "baseline_prob": 0.03841
+        },
+        "verified": true,
+        "elapsed_seconds": 0.3283
+      },
+      "all_verified": true,
+      "verified": true,
+      "elapsed_seconds": 0.8353
+    },
+    "all_verified": true,
+    "elapsed_seconds": 0.835
   }
 }
