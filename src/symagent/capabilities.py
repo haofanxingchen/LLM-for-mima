@@ -983,6 +983,16 @@ CAPABILITIES: List[Dict[str, Any]] = [
             ("siphash-1-3", "differential-linear", "siphash13-arx-shortprf-audit", "mac-empirical"),
             ("kuznyechik-mgm", "aead-differential", "rfc9058-kuznyechik-mgm-audit", "aead-empirical"),
             ("hydra", "algebraic", "eurocrypt2023-hydra-rolling-audit", "zk-empirical"),
+            ("zuc-256", "correlation-audit", "3gpp-5g-zuc256-lfsr-fsm-audit", "stream-empirical"),
+            ("magma-mgm", "aead-differential", "rfc9058-magma-mgm64-audit", "aead-empirical"),
+            ("aes-ocb1", "forgery-audit", "ccs2001-aes-ocb1-gray-audit", "aead-empirical"),
+            ("aes-cbc-mac", "forgery-audit", "iso9797-ecbc-mac-extension-audit", "mac-empirical"),
+            ("blake2bp", "hash-differential", "rfc7693-blake2bp-4way-tree-audit", "hash-empirical"),
+            ("blake2sp", "hash-differential", "rfc7693-blake2sp-8way-tree-audit", "hash-empirical"),
+            ("xoodyak-aead", "aead-differential", "nist-lwc-xoodyak-cyclist-aead-audit", "aead-empirical"),
+            ("roadrunner", "differential", "lightsec2015-roadrunner-bitslice-audit", "block-empirical"),
+            ("lilliput", "impossible-differential", "africacrypt2015-lilliput-egfn-audit", "block-empirical"),
+            ("rescue-xlix", "algebraic", "eprint2020-rescue-xlix-stark-audit", "zk-empirical"),
         )
     ],
 ]

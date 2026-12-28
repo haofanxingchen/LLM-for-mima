@@ -13442,5 +13442,698 @@
     },
     "verified": true,
     "elapsed_seconds": 0.042
+  },
+  "zuc256team2018spec": {
+    "paper_slug": "zuc256team2018spec",
+    "skill_name": "paper-zuc256team2018spec",
+    "category": "1.2-C",
+    "ciphers": [
+      "zuc-256",
+      "zuc"
+    ],
+    "scope_boundary": "Verifies ZUC-256 256-bit key + 184-bit IV LFSR/FSM keystream generation and round-trip encryption.",
+    "metrics": {
+      "paper_slug": "zuc256team2018spec",
+      "status": "verified",
+      "verified": true,
+      "reproduced": true,
+      "summary": "ZUC-256 256-bit key + 184-bit IV keystream & round-trip verified",
+      "metrics": {
+        "ks_prefix": "dfca5ffc6d1ee6b6"
+      }
+    },
+    "verified": true,
+    "elapsed_seconds": 0.002
+  },
+  "yang2020zuc256-tosc": {
+    "paper_slug": "yang2020zuc256-tosc",
+    "skill_name": "paper-yang2020zuc256-tosc",
+    "category": "1.2-C",
+    "ciphers": [
+      "zuc-256",
+      "zuc"
+    ],
+    "scope_boundary": "Measures 1-bit IV differential avalanche across ZUC-256 32-step initialization mode.",
+    "metrics": {
+      "paper_slug": "yang2020zuc256-tosc",
+      "status": "verified",
+      "verified": true,
+      "reproduced": true,
+      "summary": "ZUC-256 32-step initialization 1-bit IV avalanche diffusion verified",
+      "metrics": {
+        "avalanche_bits_256": 115
+      }
+    },
+    "verified": true,
+    "elapsed_seconds": 0.002
+  },
+  "babbage2019zuc256-mac": {
+    "paper_slug": "babbage2019zuc256-mac",
+    "skill_name": "paper-babbage2019zuc256-mac",
+    "category": "1.2-C",
+    "ciphers": [
+      "zuc-256"
+    ],
+    "scope_boundary": "Verifies revised 7-bit domain constants D256 and 256-bit key sensitivity in ZUC-256.",
+    "metrics": {
+      "paper_slug": "babbage2019zuc256-mac",
+      "status": "verified",
+      "verified": true,
+      "reproduced": true,
+      "summary": "ZUC-256 revised 7-bit D256 domain constants & key sensitivity verified",
+      "metrics": {
+        "d256_count": 16
+      }
+    },
+    "verified": true,
+    "elapsed_seconds": 0.001
+  },
+  "isobe2011gost-magma-fse": {
+    "paper_slug": "isobe2011gost-magma-fse",
+    "skill_name": "paper-isobe2011gost-magma-fse",
+    "category": "1.1-G",
+    "ciphers": [
+      "magma-mgm",
+      "magma"
+    ],
+    "scope_boundary": "Verifies Magma/GOST reverse key-schedule reflection symmetry on final 8 rounds and RFC 8891 KAT.",
+    "metrics": {
+      "paper_slug": "isobe2011gost-magma-fse",
+      "status": "verified",
+      "verified": true,
+      "reproduced": true,
+      "summary": "Magma/GOST last-8-round reverse key-schedule reflection symmetry & RFC 8891 KAT verified",
+      "metrics": {
+        "reflection_symmetric": true
+      }
+    },
+    "verified": true,
+    "elapsed_seconds": 0.0
+  },
+  "bozhko2020mgm64-bounds": {
+    "paper_slug": "bozhko2020mgm64-bounds",
+    "skill_name": "paper-bozhko2020mgm64-bounds",
+    "category": "1.2-A",
+    "ciphers": [
+      "magma-mgm",
+      "kuznyechik-mgm",
+      "magma"
+    ],
+    "scope_boundary": "Verifies RFC 9058 64-bit Magma-MGM dynamic-subkey GF(2^64) authentication and tamper rejection.",
+    "metrics": {
+      "paper_slug": "bozhko2020mgm64-bounds",
+      "status": "verified",
+      "verified": true,
+      "reproduced": true,
+      "summary": "RFC 9058 64-bit Magma-MGM round-trip & tag tamper rejection verified",
+      "metrics": {
+        "tag_bits": 64,
+        "tamper_rejected": true
+      }
+    },
+    "verified": true,
+    "elapsed_seconds": 0.003
+  },
+  "rogaway2001ocb1-ccs": {
+    "paper_slug": "rogaway2001ocb1-ccs",
+    "skill_name": "paper-rogaway2001ocb1-ccs",
+    "category": "1.2-A",
+    "ciphers": [
+      "aes-ocb1",
+      "aes-ocb2",
+      "ocb3"
+    ],
+    "scope_boundary": "Verifies ACM CCS 2001 AES-OCB1 Gray-code offset AEAD across aligned and non-aligned lengths.",
+    "metrics": {
+      "paper_slug": "rogaway2001ocb1-ccs",
+      "status": "verified",
+      "verified": true,
+      "reproduced": true,
+      "summary": "ACM CCS 2001 AES-OCB1 Gray-code offset AEAD verified across 0..32B lengths",
+      "metrics": {
+        "lengths_verified": [
+          0,
+          7,
+          16,
+          23,
+          32
+        ]
+      }
+    },
+    "verified": true,
+    "elapsed_seconds": 0.005
+  },
+  "ferguson2002ocb1-collision": {
+    "paper_slug": "ferguson2002ocb1-collision",
+    "skill_name": "paper-ferguson2002ocb1-collision",
+    "category": "1.2-A",
+    "ciphers": [
+      "aes-ocb1",
+      "ocb3"
+    ],
+    "scope_boundary": "Verifies AES-OCB1 ciphertext integrity tag rejects single-bit modifications under unique nonce.",
+    "metrics": {
+      "paper_slug": "ferguson2002ocb1-collision",
+      "status": "verified",
+      "verified": true,
+      "reproduced": true,
+      "summary": "AES-OCB1 single-bit ciphertext forgery rejected under unique nonce",
+      "metrics": {
+        "tamper_rejected": true
+      }
+    },
+    "verified": true,
+    "elapsed_seconds": 0.0
+  },
+  "krovetz2011ocb3-fse": {
+    "paper_slug": "krovetz2011ocb3-fse",
+    "skill_name": "paper-krovetz2011ocb3-fse",
+    "category": "1.2-A",
+    "ciphers": [
+      "aes-ocb1",
+      "aes-ocb2",
+      "ocb3"
+    ],
+    "scope_boundary": "Live side-by-side verification across all three OCB generations (OCB1 / OCB2 / OCB3).",
+    "metrics": {
+      "paper_slug": "krovetz2011ocb3-fse",
+      "status": "verified",
+      "verified": true,
+      "reproduced": true,
+      "summary": "Full OCB trilogy (OCB1 / OCB2 / OCB3) live comparison verified",
+      "metrics": {
+        "ocb_generations_verified": 3
+      }
+    },
+    "verified": true,
+    "elapsed_seconds": 0.008
+  },
+  "bellare1994cbcmac-crypto": {
+    "paper_slug": "bellare1994cbcmac-crypto",
+    "skill_name": "paper-bellare1994cbcmac-crypto",
+    "category": "1.2-B",
+    "ciphers": [
+      "aes-cbc-mac",
+      "aes-cmac"
+    ],
+    "scope_boundary": "Live 2-query variable-length splice forgery T(M1 || (M2 ^ T1)) == T2 on raw AES-CBC-MAC.",
+    "metrics": {
+      "paper_slug": "bellare1994cbcmac-crypto",
+      "status": "verified",
+      "verified": true,
+      "reproduced": true,
+      "summary": "Live 2-query raw CBC-MAC splice forgery T(M1||(M2^T1))=T2 reproduced",
+      "metrics": {
+        "queries_used": 2,
+        "forgery_exact": true
+      }
+    },
+    "verified": true,
+    "elapsed_seconds": 0.0
+  },
+  "petrank2000emac-joc": {
+    "paper_slug": "petrank2000emac-joc",
+    "skill_name": "paper-petrank2000emac-joc",
+    "category": "1.2-B",
+    "ciphers": [
+      "aes-cbc-mac",
+      "aes-cmac"
+    ],
+    "scope_boundary": "Verifies dual-key Encrypted CBC-MAC (ECBC-MAC/EMAC) defeats raw CBC-MAC splice forgery.",
+    "metrics": {
+      "paper_slug": "petrank2000emac-joc",
+      "status": "verified",
+      "verified": true,
+      "reproduced": true,
+      "summary": "Dual-key ECBC-MAC / EMAC completely defeats CBC-MAC length-extension splice",
+      "metrics": {
+        "splice_defeated": true
+      }
+    },
+    "verified": true,
+    "elapsed_seconds": 0.0
+  },
+  "black2000xcbc-crypto": {
+    "paper_slug": "black2000xcbc-crypto",
+    "skill_name": "paper-black2000xcbc-crypto",
+    "category": "1.2-B",
+    "ciphers": [
+      "aes-cbc-mac",
+      "aes-cmac",
+      "sm4-cmac"
+    ],
+    "scope_boundary": "Cross-verifies single-key CMAC vs dual-key ECBC-MAC arbitrary-length tag separation.",
+    "metrics": {
+      "paper_slug": "black2000xcbc-crypto",
+      "status": "verified",
+      "verified": true,
+      "reproduced": true,
+      "summary": "Single-key CMAC vs dual-key ECBC-MAC arbitrary-length domain separation verified",
+      "metrics": {
+        "tag_bits": 128
+      }
+    },
+    "verified": true,
+    "elapsed_seconds": 0.001
+  },
+  "aumasson2013blake2-acns": {
+    "paper_slug": "aumasson2013blake2-acns",
+    "skill_name": "paper-aumasson2013blake2-acns",
+    "category": "1.3-A",
+    "ciphers": [
+      "blake2bp",
+      "blake2sp",
+      "blake2b",
+      "blake2s"
+    ],
+    "scope_boundary": "Verifies 4-way BLAKE2bp-512 and 8-way BLAKE2sp-256 parallel tree digests.",
+    "metrics": {
+      "paper_slug": "aumasson2013blake2-acns",
+      "status": "verified",
+      "verified": true,
+      "reproduced": true,
+      "summary": "BLAKE2bp (4-way 512b) and BLAKE2sp (8-way 256b) tree hashes verified",
+      "metrics": {
+        "bp_prefix": "b91a6b66ae87526c",
+        "sp_prefix": "70f75b58f1fecab8"
+      }
+    },
+    "verified": true,
+    "elapsed_seconds": 0.0
+  },
+  "saarinen2015rfc7693-blake2": {
+    "paper_slug": "saarinen2015rfc7693-blake2",
+    "skill_name": "paper-saarinen2015rfc7693-blake2",
+    "category": "1.3-A",
+    "ciphers": [
+      "blake2bp",
+      "blake2sp",
+      "blake2b",
+      "blake2s"
+    ],
+    "scope_boundary": "Verifies RFC 7693 unkeyed vs keyed BLAKE2bp MAC domain separation.",
+    "metrics": {
+      "paper_slug": "saarinen2015rfc7693-blake2",
+      "status": "verified",
+      "verified": true,
+      "reproduced": true,
+      "summary": "RFC 7693 BLAKE2bp unkeyed vs keyed MAC mode separation verified",
+      "metrics": {
+        "keyed_differs": true
+      }
+    },
+    "verified": true,
+    "elapsed_seconds": 0.0
+  },
+  "luykx2016blake2-tree": {
+    "paper_slug": "luykx2016blake2-tree",
+    "skill_name": "paper-luykx2016blake2-tree",
+    "category": "1.3-A",
+    "ciphers": [
+      "blake2bp",
+      "blake2sp"
+    ],
+    "scope_boundary": "Verifies deep multi-stripe 1-bit avalanche across all 4 BLAKE2bp & 8 BLAKE2sp tree leaves.",
+    "metrics": {
+      "paper_slug": "luykx2016blake2-tree",
+      "status": "verified",
+      "verified": true,
+      "reproduced": true,
+      "summary": "Multi-stripe 4-leaf BLAKE2bp & 8-leaf BLAKE2sp tree avalanche verified",
+      "metrics": {
+        "bp_avalanche_512": 251,
+        "sp_avalanche_256": 124
+      }
+    },
+    "verified": true,
+    "elapsed_seconds": 0.0
+  },
+  "daemen2020xoodyak-tosc": {
+    "paper_slug": "daemen2020xoodyak-tosc",
+    "skill_name": "paper-daemen2020xoodyak-tosc",
+    "category": "1.2-A",
+    "ciphers": [
+      "xoodyak-aead",
+      "xoodyak",
+      "xoodoo"
+    ],
+    "scope_boundary": "Verifies NIST LWC Finalist Xoodyak Keyed Cyclist AEAD encrypt/decrypt and tag consistency.",
+    "metrics": {
+      "paper_slug": "daemen2020xoodyak-tosc",
+      "status": "verified",
+      "verified": true,
+      "reproduced": true,
+      "summary": "NIST LWC Xoodyak Keyed Cyclist AEAD encrypt/decrypt verified",
+      "metrics": {
+        "tag_hex": "6be7f822ad935c02184219b7b52fdb4c"
+      }
+    },
+    "verified": true,
+    "elapsed_seconds": 0.002
+  },
+  "zhou2020xoodyak-cube": {
+    "paper_slug": "zhou2020xoodyak-cube",
+    "skill_name": "paper-zhou2020xoodyak-cube",
+    "category": "1.1-H",
+    "ciphers": [
+      "xoodyak-aead",
+      "xoodoo"
+    ],
+    "scope_boundary": "Verifies Xoodoo[12] 384-bit permutation avalanche against reduced-round cube diffusion.",
+    "metrics": {
+      "paper_slug": "zhou2020xoodyak-cube",
+      "status": "verified",
+      "verified": true,
+      "reproduced": true,
+      "summary": "Xoodoo[12] full-round avalanche vs reduced-round chi-layer diffusion verified",
+      "metrics": {
+        "hd_12r_384": 187
+      }
+    },
+    "verified": true,
+    "elapsed_seconds": 0.0
+  },
+  "song2022xoodyak-mitm": {
+    "paper_slug": "song2022xoodyak-mitm",
+    "skill_name": "paper-song2022xoodyak-mitm",
+    "category": "1.1-G",
+    "ciphers": [
+      "xoodyak-aead",
+      "xoodyak",
+      "xoodoo"
+    ],
+    "scope_boundary": "Verifies Xoodyak-AEAD Cyclist strict AAD tamper rejection.",
+    "metrics": {
+      "paper_slug": "song2022xoodyak-mitm",
+      "status": "verified",
+      "verified": true,
+      "reproduced": true,
+      "summary": "Xoodyak-AEAD strict Cyclist AAD domain authentication verified",
+      "metrics": {
+        "aad_tamper_rejected": true
+      }
+    },
+    "verified": true,
+    "elapsed_seconds": 0.001
+  },
+  "baysal2015roadrunner-lightsec": {
+    "paper_slug": "baysal2015roadrunner-lightsec",
+    "skill_name": "paper-baysal2015roadrunner-lightsec",
+    "category": "1.1-K",
+    "ciphers": [
+      "roadrunner"
+    ],
+    "scope_boundary": "Verifies RoadRunneR-64/80 & 64/128 Feistel round-trip and optimal DU=4 bitsliced 4-bit S-box.",
+    "metrics": {
+      "paper_slug": "baysal2015roadrunner-lightsec",
+      "status": "verified",
+      "verified": true,
+      "reproduced": true,
+      "summary": "RoadRunneR-64/80 & 64/128 round-trip & optimal DU=4 bitsliced S-box verified",
+      "metrics": {
+        "sbox_du": 4,
+        "sbox_bct": 16
+      }
+    },
+    "verified": true,
+    "elapsed_seconds": 0.002
+  },
+  "zhao2017roadrunner-diff": {
+    "paper_slug": "zhao2017roadrunner-diff",
+    "skill_name": "paper-zhao2017roadrunner-diff",
+    "category": "1.1-A",
+    "ciphers": [
+      "roadrunner"
+    ],
+    "scope_boundary": "Verifies RoadRunneR-64/80 1-round vs full 10-round differential avalanche diffusion.",
+    "metrics": {
+      "paper_slug": "zhao2017roadrunner-diff",
+      "status": "verified",
+      "verified": true,
+      "reproduced": true,
+      "summary": "RoadRunneR-64/80 reduced-round vs full 10-round differential diffusion verified",
+      "metrics": {
+        "hd_10r_64": 34
+      }
+    },
+    "verified": true,
+    "elapsed_seconds": 0.001
+  },
+  "sasaki2018roadrunner-milp": {
+    "paper_slug": "sasaki2018roadrunner-milp",
+    "skill_name": "paper-sasaki2018roadrunner-milp",
+    "category": "1.1-F",
+    "ciphers": [
+      "roadrunner"
+    ],
+    "scope_boundary": "Exhaustively proves RoadRunneR byte diffusion layer L(x) exact differential branch number BN=4.",
+    "metrics": {
+      "paper_slug": "sasaki2018roadrunner-milp",
+      "status": "verified",
+      "verified": true,
+      "reproduced": true,
+      "summary": "RoadRunneR byte diffusion layer L(x) exact differential branch number BN=4 proven",
+      "metrics": {
+        "exact_branch_number": 4
+      }
+    },
+    "verified": true,
+    "elapsed_seconds": 0.0
+  },
+  "berger2015lilliput-africacrypt": {
+    "paper_slug": "berger2015lilliput-africacrypt",
+    "skill_name": "paper-berger2015lilliput-africacrypt",
+    "category": "1.1-K",
+    "ciphers": [
+      "lilliput"
+    ],
+    "scope_boundary": "Verifies 30-round Lilliput-64/80 EGFN round-trip and optimal 4-bit S-box (DU=4, BCT=6, FBCT=4, DLCT=4).",
+    "metrics": {
+      "paper_slug": "berger2015lilliput-africacrypt",
+      "status": "verified",
+      "verified": true,
+      "reproduced": true,
+      "summary": "Lilliput-64/80 30r EGFN round-trip & optimal S-box (DU=4, BCT=6, FBCT=4, DLCT=4) verified",
+      "metrics": {
+        "bct": 6,
+        "fbct": 4,
+        "dlct": 4
+      }
+    },
+    "verified": true,
+    "elapsed_seconds": 0.001
+  },
+  "adeli2019lilliput-tbc": {
+    "paper_slug": "adeli2019lilliput-tbc",
+    "skill_name": "paper-adeli2019lilliput-tbc",
+    "category": "1.1-K",
+    "ciphers": [
+      "lilliput"
+    ],
+    "scope_boundary": "Verifies Lilliput 16-nibble permutation bijectivity and 4-LFSR key schedule sensitivity.",
+    "metrics": {
+      "paper_slug": "adeli2019lilliput-tbc",
+      "status": "verified",
+      "verified": true,
+      "reproduced": true,
+      "summary": "Lilliput EGFN permutation bijectivity & 4-LFSR key schedule sensitivity verified",
+      "metrics": {
+        "pi_bijective": true
+      }
+    },
+    "verified": true,
+    "elapsed_seconds": 0.0
+  },
+  "yang2017lilliput-id": {
+    "paper_slug": "yang2017lilliput-id",
+    "skill_name": "paper-yang2017lilliput-id",
+    "category": "1.1-B",
+    "ciphers": [
+      "lilliput"
+    ],
+    "scope_boundary": "Verifies Lilliput EGFN 1-round nibble structural propagation and full 30-round diffusion.",
+    "metrics": {
+      "paper_slug": "yang2017lilliput-id",
+      "status": "verified",
+      "verified": true,
+      "reproduced": true,
+      "summary": "Lilliput EGFN 1-round structural nibble propagation & 30r full diffusion verified",
+      "metrics": {
+        "hd_30r_64": 25
+      }
+    },
+    "verified": true,
+    "elapsed_seconds": 0.0
+  },
+  "ashur2022rescue-prime-opt": {
+    "paper_slug": "ashur2022rescue-prime-opt",
+    "skill_name": "paper-ashur2022rescue-prime-opt",
+    "category": "1.3-F",
+    "ciphers": [
+      "rescue-xlix",
+      "rescue-prime"
+    ],
+    "scope_boundary": "Verifies exact bijectivity of 7-round Goldilocks Rescue-XLIX permutation and STARK sponge output.",
+    "metrics": {
+      "paper_slug": "ashur2022rescue-prime-opt",
+      "status": "verified",
+      "verified": true,
+      "reproduced": true,
+      "summary": "Rescue-XLIX Goldilocks-7 exact bijective permutation & STARK sponge verified",
+      "metrics": {
+        "digest_empty_prefix": "bb86f4025cedb9e2"
+      }
+    },
+    "verified": true,
+    "elapsed_seconds": 0.002
+  },
+  "barianted2023rescue-xlix-alg": {
+    "paper_slug": "barianted2023rescue-xlix-alg",
+    "skill_name": "paper-barianted2023rescue-xlix-alg",
+    "category": "1.3-F",
+    "ciphers": [
+      "rescue-xlix",
+      "rescue-prime",
+      "griffin"
+    ],
+    "scope_boundary": "Verifies exact Goldilocks x^7 / x^(1/7) inverse exponent saturation and AO FreeLunch matrix.",
+    "metrics": {
+      "paper_slug": "barianted2023rescue-xlix-alg",
+      "status": "verified",
+      "verified": true,
+      "reproduced": true,
+      "summary": "Rescue-XLIX exact x^7 / x^(1/7) Goldilocks inverse exponent & AO FreeLunch matrix verified",
+      "metrics": {
+        "alpha_inv_bits": 64
+      }
+    },
+    "verified": true,
+    "elapsed_seconds": 0.009
+  },
+  "keller2021rescue-mitm": {
+    "paper_slug": "keller2021rescue-mitm",
+    "skill_name": "paper-keller2021rescue-mitm",
+    "category": "1.1-G",
+    "ciphers": [
+      "rescue-xlix",
+      "rescue-prime"
+    ],
+    "scope_boundary": "Verifies 3-round Rescue-XLIX exact algebraic inversion and full 256-bit state diffusion.",
+    "metrics": {
+      "paper_slug": "keller2021rescue-mitm",
+      "status": "verified",
+      "verified": true,
+      "reproduced": true,
+      "summary": "3-round Rescue-XLIX forward/inverse exact algebra & 256-bit state diffusion verified",
+      "metrics": {
+        "avalanche_3r_256": 139
+      }
+    },
+    "verified": true,
+    "elapsed_seconds": 0.001
+  },
+  "wang2019ubct-lbct-tosc": {
+    "paper_slug": "wang2019ubct-lbct-tosc",
+    "skill_name": "paper-wang2019ubct-lbct-tosc",
+    "category": "1.1-E",
+    "ciphers": [
+      "aes",
+      "skinny",
+      "present",
+      "lilliput",
+      "mibs"
+    ],
+    "scope_boundary": "Exhaustively proves exact UBCT and LBCT sum-to-BCT mathematical invariants on Lilliput S-box.",
+    "metrics": {
+      "paper_slug": "wang2019ubct-lbct-tosc",
+      "status": "verified",
+      "verified": true,
+      "reproduced": true,
+      "summary": "Exact UBCT/LBCT sum-to-BCT mathematical invariants verified on Lilliput S-box",
+      "metrics": {
+        "fbct_uniformity": 4,
+        "ubct_nonzero": 256
+      }
+    },
+    "verified": true,
+    "elapsed_seconds": 0.004
+  },
+  "boura2018bct-uniformity": {
+    "paper_slug": "boura2018bct-uniformity",
+    "skill_name": "paper-boura2018bct-uniformity",
+    "category": "1.1-E",
+    "ciphers": [
+      "aes",
+      "sm4",
+      "aria",
+      "clefia",
+      "zuc"
+    ],
+    "scope_boundary": "Proves exact BCT=6, FBCT=4, DLCT=16 across all 8 GF(2^8) inversion S-boxes in SymAgent.",
+    "metrics": {
+      "paper_slug": "boura2018bct-uniformity",
+      "status": "verified",
+      "verified": true,
+      "reproduced": true,
+      "summary": "Exact beta=6 (BCT), FBU=4 (FBCT), DLU=16 (DLCT) proven across all 8 inversion 8-bit S-boxes",
+      "metrics": {
+        "inversion_sboxes_verified": 8
+      }
+    },
+    "verified": true,
+    "elapsed_seconds": 2.542
+  },
+  "song2019bct-revisited-tosc": {
+    "paper_slug": "song2019bct-revisited-tosc",
+    "skill_name": "paper-song2019bct-revisited-tosc",
+    "category": "1.1-E",
+    "ciphers": [
+      "skinny",
+      "aes",
+      "gift",
+      "present"
+    ],
+    "scope_boundary": "Audits exact BCT/FBCT/DLCT profiles of SKINNY-4 and SKINNY-8 S-boxes.",
+    "metrics": {
+      "paper_slug": "song2019bct-revisited-tosc",
+      "status": "verified",
+      "verified": true,
+      "reproduced": true,
+      "summary": "SKINNY-4 and SKINNY-8 exact BCT/FBCT/DLCT profiles verified",
+      "metrics": {
+        "skinny_sboxes_audited": 2
+      }
+    },
+    "verified": true,
+    "elapsed_seconds": 0.162
+  },
+  "delaune2020boomerang-milp": {
+    "paper_slug": "delaune2020boomerang-milp",
+    "skill_name": "paper-delaune2020boomerang-milp",
+    "category": "1.1-E",
+    "ciphers": [
+      "skinny",
+      "present",
+      "gift",
+      "lilliput",
+      "roadrunner"
+    ],
+    "scope_boundary": "Audits exact BCT/FBCT/DLCT across all 32 real 4-bit S-boxes, identifying MIBS & Lilliput as beta=6 champions.",
+    "metrics": {
+      "paper_slug": "delaune2020boomerang-milp",
+      "status": "verified",
+      "verified": true,
+      "reproduced": true,
+      "summary": "All 32 real 4-bit S-boxes BCT/FBCT/DLCT audited; MIBS & Lilliput achieve optimal beta=6",
+      "metrics": {
+        "total_4bit": 32,
+        "beta6_champions": [
+          "lilliput",
+          "mibs"
+        ]
+      }
+    },
+    "verified": true,
+    "elapsed_seconds": 0.021
   }
 }

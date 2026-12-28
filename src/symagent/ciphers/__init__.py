@@ -187,6 +187,16 @@ from .salsa20_12 import Salsa20_12Cipher
 from .siphash_1_3 import SipHash13Cipher
 from .kuznyechik_mgm import KuznyechikMgmCipher
 from .hydra import HydraCipher
+from .zuc_256 import Zuc256Cipher
+from .magma_mgm import MagmaMgmCipher
+from .aes_ocb1 import AesOcb1Cipher
+from .aes_cbc_mac import AesCbcMacCipher
+from .blake2bp import Blake2bpHash
+from .blake2sp import Blake2spHash
+from .xoodyak_aead import XoodyakAeadCipher
+from .roadrunner import RoadRunneRCipher
+from .lilliput import LilliputCipher
+from .rescue_xlix import RescueXlixCipher
 
 IMPLEMENTATIONS = {
     "piccolo": PiccoloCipher,
@@ -492,6 +502,26 @@ def create_cipher(slug: str, key_hex: str, variant: Optional[str] = None,
         return KuznyechikMgmCipher(key, variant=variant or "Kuznyechik-MGM-128", nonce=nonce if nonce else None)
     if slug == "hydra":
         return HydraCipher(key, nonce, variant=variant or "Hydra-Goldilocks-128", counter=counter)
+    if slug == "zuc-256":
+        return Zuc256Cipher(key, nonce, variant=variant or "ZUC-256", counter=counter)
+    if slug == "magma-mgm":
+        return MagmaMgmCipher(key, variant=variant or "Magma-MGM-64", nonce=nonce if nonce else None)
+    if slug == "aes-ocb1":
+        return AesOcb1Cipher(key, variant=variant or "AES-128-OCB1", nonce=nonce if nonce else None)
+    if slug == "aes-cbc-mac":
+        return AesCbcMacCipher(key, variant=variant or "AES-128-ECBC-MAC")
+    if slug == "blake2bp":
+        return Blake2bpHash(key, nonce, variant=variant or "BLAKE2bp-512", counter=counter)
+    if slug == "blake2sp":
+        return Blake2spHash(key, nonce, variant=variant or "BLAKE2sp-256", counter=counter)
+    if slug == "xoodyak-aead":
+        return XoodyakAeadCipher(key, nonce, variant=variant or "Xoodyak-AEAD-128", counter=counter)
+    if slug == "roadrunner":
+        return RoadRunneRCipher(key, variant=variant or "RoadRunneR-64/80")
+    if slug == "lilliput":
+        return LilliputCipher(key, variant=variant or "Lilliput-64/80")
+    if slug == "rescue-xlix":
+        return RescueXlixCipher(key, nonce, variant=variant or "Rescue-XLIX-Goldilocks-7", counter=counter)
     if slug == "mantis":
         return MantisCipher(key, nonce or bytes(8), variant=variant)
     if slug == "katan":
@@ -611,4 +641,7 @@ def supported() -> list[str]:
                      "sm4-cmac", "sm4-ccm", "sm4-xts", "hmac-sm3", "hmac-sha3",
                      "hkdf-sha512", "pbkdf2-sha512", "camellia-cmac", "aria-cmac",
                      "chacha12", "chacha8", "salsa20-12", "siphash-1-3",
-                     "kuznyechik-mgm", "hydra"})
+                     "kuznyechik-mgm", "hydra",
+                     "zuc-256", "magma-mgm", "aes-ocb1", "aes-cbc-mac",
+                     "blake2bp", "blake2sp", "xoodyak-aead", "roadrunner",
+                     "lilliput", "rescue-xlix"})

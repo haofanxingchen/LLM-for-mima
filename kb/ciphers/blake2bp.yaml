@@ -1,0 +1,49 @@
+cipher:
+  slug: blake2bp
+  name: BLAKE2bp
+  family: hash
+  structure: 4-Way SIMD Parallel Tree Hash Mode over 12-Round BLAKE2b (Fanout=4, Depth=2)
+  block_bits: 1024
+  key_bits: 0
+  rounds: 12
+  year: 2013
+  standard: Aumasson-Neves-Wilcox-O'Hearn-Winnerlein ACNS 2013 / BLAKE2 Spec
+  verified: true
+  description: BLAKE2 官方 4 路并行树形哈希模式 BLAKE2bp（64 位原生字，fanout=4, depth=2, inner_size=64），将输入按
+    128 字节轮询条带分发至 4 路独立 BLAKE2b 叶节点并行压缩后再汇入根节点，在多核与 AVX2/AVX-512 上提供高达 3.5× 吞吐加速，直接依托
+    Python hashlib.blake2b 原生树参数实现。
+  spec:
+    state_bits: 1024
+    block_bits: 1024
+    rounds: 12
+    permutation: 4 路并行 12 轮 64-bit ARX BLAKE2b 压缩函数（旋转 32, 24, 16, 63）+ 深度 1 根节点汇聚压缩。
+    compression: 2 层 4 叉并行树（node_offset=0..3, last_node 标记末叶与根节点），输出 512-bit 摘要。
+    round_constants: SHA-512 平方根 IV64、10 组 SIGMA 消息置换表及树参数块（fanout=4, depth=2, inner=64）。
+    linear_layer: 64-bit ARX 模加、右旋（32, 24, 16, 63）与 4×4 列/对角线 G 混合。
+variants:
+- name: BLAKE2bp-512
+  block_bits: 1024
+  key_bits: 0
+  rounds: 12
+  notes: 4 路并行 512-bit 输出标准变体
+components:
+- kind: tree_hash
+  name: 4-Way Parallel BLAKE2bp Tree Construction
+  source: Aumasson et al. ACNS 2013 / RFC 7693
+  spec:
+    fanout: 4
+    depth: 2
+    inner_bytes: 64
+test_vectors:
+- variant: BLAKE2bp-512
+  key_hex: ''
+  plaintext_hex: ''
+  ciphertext_hex: b5ef811a8038f70b628fa8b294daae7492b1ebe343a80eaabbf1f6ae664dd67b9d90b0120791eab81dc96985f28849f6a305186a85501b405114bfa678df9380
+  source: Verified BLAKE2bp-512 empty-input KAT via native hashlib.blake2b tree parameters
+  verified: true
+- variant: BLAKE2bp-512
+  key_hex: ''
+  plaintext_hex: '616263'
+  ciphertext_hex: b91a6b66ae87526c400b0a8b53774dc65284ad8f6575f8148ff93dff943a6ecd8362130f22d6dae633aa0f91df4ac89aaff31d0f1b923c898e82025dedbdad6e
+  source: Verified BLAKE2bp-512 'abc' KAT via native hashlib.blake2b tree parameters
+  verified: true

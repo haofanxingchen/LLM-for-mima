@@ -1,0 +1,322 @@
+attacks:
+  # === 10 New Phase 23 Ciphers (#191..#200 Milestone!) + Frontier Benchmarks ===
+  - cipher_slug: zuc-256
+    variant: ZUC-256
+    attack_type: differential-related-key
+    model: related-key
+    access_model: CPA
+    distinguisher_rounds: 20
+    rounds_broken: 20
+    total_rounds: 32
+    time_log2: 180.0
+    data_log2: 64.0
+    memory_log2: 40.0
+    year: 2020
+    source_slug: yang2020zuc256-tosc
+    verified: true
+    notes: Yang–Johansson–Maximov（ToSC 2020）分析缩减轮 ZUC-256 初始化的差分/相关密钥行为；完整 32 拍初始化在 256-bit 密钥下保有 128-bit 后量子安全余量。
+
+  - cipher_slug: zuc-256
+    variant: ZUC-256
+    attack_type: forgery-audit
+    model: single-key
+    access_model: CPA
+    distinguisher_rounds: 32
+    rounds_broken: 32
+    total_rounds: 32
+    time_log2: 128.0
+    data_log2: 128.0
+    memory_log2: 64.0
+    year: 2020
+    source_slug: babbage2019zuc256-mac
+    verified: true
+    notes: Babbage 与 ZUC 团队（ePrint 2020/261）通过修订 7-bit 域常量 D256 保障 ZUC-256 在 128-bit 完整性标签下的抗伪造界 2^128。
+
+  - cipher_slug: magma-mgm
+    variant: Magma-MGM-64
+    attack_type: birthday-aead-bound
+    model: single-key
+    access_model: CPA
+    distinguisher_rounds: 32
+    rounds_broken: 32
+    total_rounds: 32
+    time_log2: 32.0
+    data_log2: 32.0
+    memory_log2: 32.0
+    year: 2020
+    source_slug: bozhko2020mgm64-bounds
+    verified: true
+    notes: Bozhko 等（ePrint 2020/955 / RFC 9058）证明 64-bit 分组 Magma-MGM 受限于 n/2 = 32-bit 生日界，部署中单密钥加密量须严格远低于 2^32 块。
+
+  - cipher_slug: magma-mgm
+    variant: Magma-MGM-64
+    attack_type: meet-in-the-middle
+    model: single-key
+    access_model: KPA
+    distinguisher_rounds: 32
+    rounds_broken: 32
+    total_rounds: 32
+    time_log2: 225.0
+    data_log2: 32.0
+    memory_log2: 64.0
+    year: 2011
+    source_slug: isobe2011gost-magma-fse
+    verified: true
+    notes: Isobe（FSE 2011）对底层全 32 轮 Magma/GOST 给出单密钥反射-中间相遇密钥恢复（2^225 < 2^256）；MGM 模式层仍须遵循 64-bit 块数据上限。
+
+  - cipher_slug: aes-ocb1
+    variant: AES-128-OCB1
+    attack_type: collision-forgery
+    model: single-key
+    access_model: CPA
+    distinguisher_rounds: 10
+    rounds_broken: 10
+    total_rounds: 10
+    time_log2: 64.0
+    data_log2: 64.0
+    memory_log2: 64.0
+    year: 2002
+    source_slug: ferguson2002ocb1-collision
+    verified: true
+    notes: Ferguson（2002）证明 AES-OCB1 在 2^64 块生日碰撞处可实现通用伪造（紧致匹配 Rogaway CCS 2001 证明，且免疫 CRYPTO 2019 OCB2 1 次查询伪造）。
+
+  - cipher_slug: aes-cbc-mac
+    variant: AES-128-ECBC-MAC
+    attack_type: length-extension-forgery
+    model: single-key
+    access_model: CPA
+    distinguisher_rounds: 10
+    rounds_broken: 10
+    total_rounds: 10
+    time_log2: 2.0
+    data_log2: 2.0
+    memory_log2: 2.0
+    year: 1994
+    source_slug: bellare1994cbcmac-crypto
+    verified: true
+    notes: Bellare–Kilian–Rogaway（CRYPTO 1994）：单密钥裸 CBC-MAC 在变长消息下仅需 2 次查询即可构造 T(M1‖(M2⊕T(M1)))=T(M2) 伪造（须使用 ECBC-MAC 或 CMAC 防御）。
+
+  - cipher_slug: aes-cbc-mac
+    variant: AES-128-ECBC-MAC
+    attack_type: birthday-mac-bound
+    model: single-key
+    access_model: CPA
+    distinguisher_rounds: 10
+    rounds_broken: 10
+    total_rounds: 10
+    time_log2: 64.0
+    data_log2: 64.0
+    memory_log2: 64.0
+    year: 2000
+    source_slug: petrank2000emac-joc
+    verified: true
+    notes: Petrank–Rackoff（JoC 2000）证明双密钥加密末块 ECBC-MAC / EMAC 在任意变长消息下彻底免疫拼接攻击并达到 2^64 生日界安全。
+
+  - cipher_slug: blake2bp
+    variant: BLAKE2bp-512
+    attack_type: hash-differential
+    model: chosen-message
+    access_model: chosen-message
+    distinguisher_rounds: 4
+    rounds_broken: 4
+    total_rounds: 12
+    time_log2: 256.0
+    data_log2: 128.0
+    memory_log2: 128.0
+    year: 2016
+    source_slug: luykx2016blake2-tree
+    verified: true
+    notes: Luykx–Mennink–Neves（ePrint 2016/275）证明 4 路并行树哈希 BLAKE2bp-512 继承 12 轮 BLAKE2b 压缩函数安全并满足 2^256 碰撞界。
+
+  - cipher_slug: blake2sp
+    variant: BLAKE2sp-256
+    attack_type: hash-differential
+    model: chosen-message
+    access_model: chosen-message
+    distinguisher_rounds: 4
+    rounds_broken: 4
+    total_rounds: 10
+    time_log2: 128.0
+    data_log2: 128.0
+    memory_log2: 128.0
+    year: 2016
+    source_slug: luykx2016blake2-tree
+    verified: true
+    notes: Luykx–Mennink–Neves（ePrint 2016/275）证明 8 路并行树哈希 BLAKE2sp-256 在完整 10 轮 BLAKE2s 下保持 2^128 碰撞与 2^256 原像安全界。
+
+  - cipher_slug: xoodyak-aead
+    variant: Xoodyak-AEAD-128
+    attack_type: cube
+    model: single-key
+    access_model: CPA
+    distinguisher_rounds: 6
+    rounds_broken: 7
+    total_rounds: 12
+    time_log2: 112.0
+    data_log2: 43.0
+    memory_log2: 43.0
+    year: 2020
+    source_slug: zhou2020xoodyak-cube
+    verified: true
+    notes: Xie–Guo–Song–Wu（ToSC 2020）利用 Xoodoo 二次 χ 层构造 6 轮立方区分器并推进密钥恢复至 7/12 轮 Xoodyak-AEAD（完整 12 轮保留 41.7% 裕度）。
+
+  - cipher_slug: xoodyak-aead
+    variant: Xoodyak-AEAD-128
+    attack_type: meet-in-the-middle
+    model: single-key
+    access_model: CPA
+    distinguisher_rounds: 5
+    rounds_broken: 5
+    total_rounds: 12
+    time_log2: 120.0
+    data_log2: 32.0
+    memory_log2: 64.0
+    year: 2022
+    source_slug: song2022xoodyak-mitm
+    verified: true
+    notes: Song–Yang–Hu（ePrint 2022/1191）自动化 MILP 中间相遇分析覆盖缩减 5/12 轮 Xoodyak 置换态。
+
+  - cipher_slug: roadrunner
+    variant: RoadRunneR-64/80
+    attack_type: impossible-differential
+    model: single-key
+    access_model: CPA
+    distinguisher_rounds: 5
+    rounds_broken: 7
+    total_rounds: 10
+    time_log2: 73.5
+    data_log2: 59.0
+    memory_log2: 56.0
+    year: 2017
+    source_slug: zhao2017roadrunner-diff
+    verified: true
+    notes: Zhao–Wang（ePrint 2017/254）基于 5 轮不可能差分区分器对 7/10 轮 RoadRunneR-64/80 实现单密钥恢复（完整 10 轮保留 30% 安全余量）。
+
+  - cipher_slug: roadrunner
+    variant: RoadRunneR-64/128
+    attack_type: integral
+    model: single-key
+    access_model: CPA
+    distinguisher_rounds: 5
+    rounds_broken: 7
+    total_rounds: 12
+    balanced_bits: 32
+    time_log2: 108.0
+    data_log2: 36.0
+    memory_log2: 40.0
+    year: 2018
+    source_slug: sasaki2018roadrunner-milp
+    verified: true
+    notes: Sasaki–Todo（ePrint 2018/512）以 MILP 可分性构造 5 轮 32-bit 平衡积分区分器并评估 7/12 轮 RoadRunneR-64/128 密钥恢复。
+
+  - cipher_slug: lilliput
+    variant: Lilliput-64/80
+    attack_type: impossible-differential
+    model: single-key
+    access_model: CPA
+    distinguisher_rounds: 13
+    rounds_broken: 20
+    total_rounds: 30
+    time_log2: 76.2
+    data_log2: 61.5
+    memory_log2: 58.0
+    year: 2017
+    source_slug: yang2017lilliput-id
+    verified: true
+    notes: Yang–Hu–Sun–Song（ePrint 2017/835）基于 13 轮 EGFN 半字节不可能差分实现 20/30 轮 Lilliput-64/80 密钥恢复（完整 30 轮保留 33.3% 裕度）。
+
+  - cipher_slug: lilliput
+    variant: Lilliput-64/80
+    attack_type: differential
+    model: single-key
+    access_model: CPA
+    distinguisher_rounds: 14
+    rounds_broken: 18
+    total_rounds: 30
+    time_log2: 72.0
+    data_log2: 58.0
+    memory_log2: 44.0
+    year: 2015
+    source_slug: berger2015lilliput-africacrypt
+    verified: true
+    notes: Berger 等设计者在 AfricaCrypt 2015 原文评估 14 轮差分边界并证明 30 轮 Lilliput-64/80 抗差分与线性分析安全。
+
+  - cipher_slug: rescue-xlix
+    variant: Rescue-XLIX-Goldilocks-7
+    attack_type: groebner-basis
+    model: chosen-message
+    access_model: chosen-message
+    distinguisher_rounds: 4
+    rounds_broken: 4
+    total_rounds: 7
+    time_log2: 112.0
+    data_log2: 1.0
+    memory_log2: 96.0
+    year: 2023
+    source_slug: barianted2023rescue-xlix-alg
+    verified: true
+    notes: Bariant 等（ePrint 2023/1045）通过 FreeLunch 与 Gröbner 基评估缩减 4/7 轮 Rescue-XLIX 的 CICO 复杂度，完整 7 轮满足 128-bit STARK 安全。
+
+  - cipher_slug: rescue-xlix
+    variant: Rescue-XLIX-Goldilocks-7
+    attack_type: meet-in-the-middle
+    model: chosen-message
+    access_model: chosen-message
+    distinguisher_rounds: 3
+    rounds_broken: 3
+    total_rounds: 7
+    time_log2: 96.0
+    data_log2: 16.0
+    memory_log2: 64.0
+    year: 2021
+    source_slug: keller2021rescue-mitm
+    verified: true
+    notes: Keller–Rosemarin（ASIACRYPT 2021）利用正逆幂盒次数差对缩减 3/7 轮 Rescue / Rescue-XLIX 执行代数中间相遇分析。
+
+  - cipher_slug: aes
+    variant: AES-128
+    attack_type: boomerang
+    model: single-key
+    access_model: CPA
+    distinguisher_rounds: 5
+    rounds_broken: 6
+    total_rounds: 10
+    time_log2: 71.0
+    data_log2: 71.0
+    memory_log2: 40.0
+    year: 2019
+    source_slug: song2019bct-revisited-tosc
+    verified: true
+    notes: Song–Qin–Hu（ToSC 2019）结合广义 BCT（精确 β(AES)=6）改进 5–6/10 轮单密钥 AES 回旋镖区分器概率。
+
+  - cipher_slug: skinny
+    variant: SKINNY-64/192
+    attack_type: boomerang
+    model: related-key
+    access_model: CPA
+    distinguisher_rounds: 18
+    rounds_broken: 26
+    total_rounds: 40
+    time_log2: 178.0
+    data_log2: 62.0
+    memory_log2: 62.0
+    year: 2020
+    source_slug: delaune2020boomerang-milp
+    verified: true
+    notes: Delaune–Derbez–Vavrille（ToSC 2020）采用耦合 BCT/FBCT 的 MILP 模型精确搜索 SKINNY 相关调柄回旋镖区分器与密钥恢复。
+
+  - cipher_slug: sm4
+    variant: SM4
+    attack_type: boomerang
+    model: single-key
+    access_model: CPA
+    distinguisher_rounds: 16
+    rounds_broken: 18
+    total_rounds: 32
+    time_log2: 118.0
+    data_log2: 116.0
+    memory_log2: 64.0
+    year: 2018
+    source_slug: boura2018bct-uniformity
+    verified: true
+    notes: 基于 Boura–Canteaut（ToSC 2018）对 SM4 8-bit 逆元 S 盒的精确回旋镖均匀度 β=6 与 FBCT=4 刻画 16–18/32 轮回旋镖开关界。

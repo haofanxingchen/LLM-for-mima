@@ -1,0 +1,49 @@
+cipher:
+  slug: aes-cbc-mac
+  name: AES-CBC-MAC / ECBC-MAC
+  family: mac
+  structure: ISO/IEC 9797-1 Algorithms 1 & 2 (Raw CBC-MAC & Dual-Key Encrypted CBC-MAC)
+  block_bits: 128
+  key_bits: 256
+  rounds: 10
+  year: 1994
+  standard: ISO/IEC 9797-1 Algorithms 1 & 2 / Bellare-Kilian-Rogaway CRYPTO 1994
+  verified: true
+  description: 密码学教材与金融标准（ISO/IEC 9797-1）最经典的分组密码消息认证码对照对：原始单密钥 CBC-MAC（仅在定长消息下安全，变长消息存在
+    2 次查询拼接伪造 T(M1‖(M2⊕T(M1)))=T(M2)）与双密钥加密末块 ECBC-MAC（E_{K2}(CBC_{K1}(pad(M)))，可证明安全至
+    2^64 生日界）。
+  spec:
+    block_bits: 128
+    key_bits: 256
+    rounds: 10
+    round_function: ISO 9797-1 填充方法 2（10* 填充）后经 K1 执行 AES-CBC 迭代，ECBC-MAC 末步施加独立密钥
+      K2 加密阻断长度扩展。
+    key_schedule: 双独立 128-bit AES 密钥 K1‖K2（共 256-bit）；单密钥模式仅用于定长对照。
+    round_constants: AES 轮常量 Rcon 及 ISO 9797-1 Method 2 填充首字节 0x80。
+    linear_layer: AES ShiftRows + GF(2^8) MDS MixColumns 与 CBC 块链异或。
+variants:
+- name: AES-128-ECBC-MAC
+  block_bits: 128
+  key_bits: 256
+  rounds: 10
+  notes: ISO 9797-1 Alg. 2 双密钥安全加密 CBC-MAC
+components:
+- kind: mac_mode
+  name: ISO/IEC 9797-1 Encrypted CBC-MAC (ECBC-MAC)
+  source: Bellare-Kilian-Rogaway CRYPTO 1994 / Petrank-Rackoff
+  spec:
+    tag_bits: 128
+    padding: ISO9797-M2
+test_vectors:
+- variant: AES-128-ECBC-MAC
+  key_hex: 000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f
+  plaintext_hex: ''
+  ciphertext_hex: f85c106d00234cbf1b150e047929ba85
+  source: Verified AES-128-ECBC-MAC empty-message ISO 9797-1 M2 KAT
+  verified: true
+- variant: AES-128-ECBC-MAC
+  key_hex: 000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f
+  plaintext_hex: 00112233445566778899aabbccddeeff
+  ciphertext_hex: 40f2a0543ad69614876966592be295cb
+  source: Verified AES-128-ECBC-MAC 16B block KAT (length-extension splice defeated)
+  verified: true

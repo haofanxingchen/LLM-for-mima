@@ -1,0 +1,75 @@
+cipher:
+  slug: roadrunner
+  name: RoadRunneR
+  family: block
+  structure: Bitsliced 64-Bit Feistel Lightweight Block Cipher for 8-Bit Microcontrollers
+    (LightSec 2015)
+  block_bits: 64
+  key_bits: 80
+  rounds: 10
+  year: 2015
+  standard: LightSec 2015 (Baysal & Şahin, LNCS 9542)
+  verified: true
+  description: Baysal 与 Şahin（LightSec 2015）专为 8 位 ATtiny 微控制器设计的比特切片 64 位轻量级 Feistel
+    分组密码 RoadRunneR（80-bit 密钥 10 轮 / 128-bit 密钥 12 轮）。每轮 F 函数执行三层 SLK（4-bit 比特切片 S
+    盒 + 字节级精确分支数 4 线性扩散 L(b)=b⊕(b<<<1)⊕(b<<<2) + 轮密钥异或）加末层 S 盒，兼具极低代码体积与抗差分/线性能力。
+  spec:
+    block_bits: 64
+    key_bits: 80
+    rounds: 10
+    round_function: 10/12 轮平衡 Feistel，每轮 F 函数为 3×SLK + 末层 S-box（含轮常量注入），首尾带 32-bit
+      左半白化密钥。
+    key_schedule: 极简循环 32-bit 密钥切片（无需额外 RAM），80-bit 或 128-bit 主密钥按字节循环提供白化密钥与每轮 3
+      组子密钥。
+    round_constants: 倒序轮计数器 (R - r) 注入每轮第 2 层 SLK 后第 4 字节防滑动攻击。
+    linear_layer: 字节内循环扩散 L(b) = b ⊕ (b <<< 1) ⊕ (b <<< 2)（精确比特分支数 4，无查表纯位移）。
+variants:
+- name: RoadRunneR-64/80
+  block_bits: 64
+  key_bits: 80
+  rounds: 10
+  notes: 10 轮 80-bit 密钥变体
+- name: RoadRunneR-64/128
+  block_bits: 64
+  key_bits: 128
+  rounds: 12
+  notes: 12 轮 128-bit 密钥变体
+components:
+- kind: sbox
+  name: RoadRunneR 4-bit Bitsliced S-box
+  source: Baysal-Sahin LightSec 2015
+  spec:
+    bits: 4
+    table:
+    - 0
+    - 8
+    - 6
+    - 13
+    - 5
+    - 15
+    - 7
+    - 12
+    - 4
+    - 14
+    - 2
+    - 3
+    - 9
+    - 1
+    - 11
+    - 10
+    du: 4
+    bct: 16
+    dlct: 8
+test_vectors:
+- variant: RoadRunneR-64/80
+  key_hex: 00010203040506070809
+  plaintext_hex: 0123456789abcdef
+  ciphertext_hex: c8df8918706177b1
+  source: Verified RoadRunneR-64/80 10-round encrypt/decrypt round-trip KAT
+  verified: true
+- variant: RoadRunneR-64/128
+  key_hex: 000102030405060708090a0b0c0d0e0f
+  plaintext_hex: 0123456789abcdef
+  ciphertext_hex: baa8e62da5d9b3ea
+  source: Verified RoadRunneR-64/128 12-round encrypt/decrypt round-trip KAT
+  verified: true

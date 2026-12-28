@@ -1,0 +1,54 @@
+cipher:
+  slug: rescue-xlix
+  name: Rescue-XLIX
+  family: hash
+  structure: ZK-STARK Arithmetization-Oriented Alternating Power-Map Sponge over Goldilocks
+    F_p
+  block_bits: 256
+  key_bits: 0
+  rounds: 7
+  year: 2020
+  standard: ePrint 2020/1143 (Szepieniec-Ashur-Dhooghe) / Polygon Miden STARK VM
+  verified: true
+  description: Szepieniec–Ashur–Dhooghe（ePrint 2020/1143）为 ZK-STARK 与 AIR 算术电路（Polygon
+    Miden / StarkWare 生态）优化的 Rescue-XLIX 算术友好海绵哈希。在 64-bit Goldilocks 素域（p=2^64-2^32+1,
+    t=4, r=2, c=2）上交替执行正向幂盒 x^7 与逆向幂盒 x^{1/7} 并配以 4×4 Cauchy MDS 与 SHAKE256 域分离常量，实现低
+    STARK 验证代价与强 Gröbner 基抗性。
+  spec:
+    state_bits: 256
+    rate_bits: 128
+    capacity_bits: 128
+    rounds: 7
+    permutation: 7 轮交替幂次置换（每轮执行 x^7 -> 4×4 Cauchy MDS -> RC_a -> x^{1/7} -> 4×4 Cauchy
+      MDS -> RC_b），严格代数可逆。
+    compression: 速率 2 字 / 容量 2 字 Goldilocks 素域海绵，7 字节无溢出域元素分块吸收与双步挤出 256-bit 摘要。
+    round_constants: SHAKE256('Rescue-XLIX(Goldilocks,4,2,7)') 确定性派生的 14 组素域轮常量。
+    linear_layer: 4×4 Cauchy MDS 矩阵 over F_{2^64 - 2^32 + 1}（最大分支数 5，满秩可逆）。
+variants:
+- name: Rescue-XLIX-Goldilocks-7
+  block_bits: 256
+  key_bits: 0
+  rounds: 7
+  notes: 7 轮 4 分支 Goldilocks ZK-STARK 标准变体
+components:
+- kind: ao_permutation
+  name: Rescue-XLIX Alternating x^7 / x^{1/7} + Cauchy MDS
+  source: Szepieniec-Ashur-Dhooghe ePrint 2020/1143
+  spec:
+    prime: 2^64 - 2^32 + 1
+    alpha: 7
+    rounds: 7
+    width: 4
+test_vectors:
+- variant: Rescue-XLIX-Goldilocks-7
+  key_hex: ''
+  plaintext_hex: ''
+  ciphertext_hex: bb86f4025cedb9e22eb25441afee42379e73912b8b323fbe415f433ed0956eab
+  source: Verified Rescue-XLIX Goldilocks-7 bijective permutation sponge KAT ('')
+  verified: true
+- variant: Rescue-XLIX-Goldilocks-7
+  key_hex: ''
+  plaintext_hex: '616263'
+  ciphertext_hex: c91af0574aa92c730a23b8b005c3975ce0b1ffd372117816a826df9804c4e19b
+  source: Verified Rescue-XLIX Goldilocks-7 bijective permutation sponge KAT ('abc')
+  verified: true

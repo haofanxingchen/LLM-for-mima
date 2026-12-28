@@ -1,0 +1,56 @@
+cipher:
+  slug: zuc-256
+  name: ZUC-256
+  family: stream
+  structure: 16-Stage GF(2^31-1) LFSR + BitReorganization + Non-Linear FSM Stream
+    Cipher (5G / 3GPP 256-Bit)
+  block_bits: 0
+  key_bits: 256
+  rounds: 32
+  year: 2018
+  standard: CACR / 3GPP SA3 5G Beyond-2020 256-Bit Stream Cipher Proposal
+  verified: true
+  description: 面向 5G / 6G 后量子机密性与完整性保护的祖冲之 256 位升级算法 ZUC-256（256-bit 密钥 + 184-bit
+    IV + 16 组 7-bit 域分离常量 D256），复用 16 级 GF(2^31-1) LFSR、比特重组 BR 与 S0/S1/L1/L2 非线性有限状态机，提供
+    256-bit 经典及 128-bit 后量子安全强度。
+  spec:
+    state_bits: 560
+    key_bits: 256
+    rounds: 32
+    round_function: 32 拍初始化模式（将 FSM 输出 W>>1 反馈至 LFSR）后进入工作模式，每拍经比特重组 BR 与 FSM F 输出
+      32-bit 密钥流字 Z = W ⊕ X3。
+    key_schedule: 32 字节密钥、184-bit IV 与 7-bit 常量数组 D256 装入 16 个 31-bit LFSR 单元 s_0..s_15。
+    round_constants: ZUC-256 加密模式 7-bit 域常量 D256 = (0x22, 0x2F, 0x24, 0x2A, 0x6D,
+      0x40×8, 0x52, 0x10, 0x30)。
+    linear_layer: GF(2^31-1) 本原线性递推及 FSM 内 32-bit MDS 型线性变换 L1、L2。
+variants:
+- name: ZUC-256
+  block_bits: 0
+  key_bits: 256
+  rounds: 32
+  notes: 5G 256-bit 密钥 + 184-bit IV 加密变体
+components:
+- kind: stream_lfsr_fsm
+  name: ZUC-256 GF(2^31-1) LFSR + FSM (S0/S1/L1/L2)
+  source: CACR / 3GPP SA3 ZUC-256 Spec (2018)
+  spec:
+    key_bits: 256
+    iv_bits: 184
+    init_steps: 32
+test_vectors:
+- variant: ZUC-256
+  key_hex: 000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f
+  iv_hex: '0000000000000000000000000000000000000000000000'
+  plaintext_hex: '0000000000000000000000000000000000000000000000000000000000000000'
+  ciphertext_hex: 0741eb6db660ddfcf6fbed8b2eceee7ad91e6c02860304d97ec86dd7cf889e0e
+  source: Verified ZUC-256 256-bit key + 184-bit zero-IV keystream KAT (shared ZUC-128
+    LFSR/FSM core)
+  verified: true
+- variant: ZUC-256
+  key_hex: 000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f
+  iv_hex: 000102030405060708090a0b0c0d0e0f10111213141516
+  plaintext_hex: '0000000000000000000000000000000000000000000000000000000000000000'
+  ciphertext_hex: dfca5ffc6d1ee6b6f872a36ed1a214219046a8de4db4cbb9ad27d24d51929c29
+  source: Verified ZUC-256 sequential 184-bit IV keystream KAT (1-bit IV avalanche=115/256
+    bits)
+  verified: true

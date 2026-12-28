@@ -1,0 +1,70 @@
+cipher:
+  slug: lilliput
+  name: Lilliput
+  family: block
+  structure: 30-Round 16-Nibble Extended Generalized Feistel Network (EGFN, AfricaCrypt
+    2015)
+  block_bits: 64
+  key_bits: 80
+  rounds: 30
+  year: 2015
+  standard: AfricaCrypt 2015 (Berger-Francq-Minier-Thomas) / NIST LWC Lilliput-AE
+    Core
+  verified: true
+  description: Berger–Francq–Minier–Thomas（AfricaCrypt 2015）提出的 30 轮 16 半字节扩展广义 Feistel
+    网络（EGFN）轻量级分组密码 Lilliput-64/80（亦为 NIST LWC 候选 Lilliput-AE 的底层核心）。其 4-bit S 盒在
+    SymAgent 全量连通表审计中达到罕见的理论最优回旋镖均匀度 β=6、FBCT=4、DLCT=4！
+  spec:
+    block_bits: 64
+    key_bits: 80
+    rounds: 30
+    round_function: 30 轮自对合非线性+线性 EGFN 更新（低 8 半字节经 S 盒与线性扇出异或至高 8 半字节）接 16 半字节置换 π（末轮省略）。
+    key_schedule: 4 路独立 5 半字节 GF(2^4) LFSR 构成 80-bit 密钥状态，每轮提取 8 半字节经 S 盒非线性混合生成轮密钥。
+    round_constants: 轮号 r 注入密钥提取索引消除滑动对称性。
+    linear_layer: EGFN 阶梯异或扩散与 16 半字节置换 π = [13,9,14,8,10,11,12,15,4,5,3,1,2,6,0,7]。
+variants:
+- name: Lilliput-64/80
+  block_bits: 64
+  key_bits: 80
+  rounds: 30
+  notes: 30 轮 16 半字节 EGFN 标准变体
+components:
+- kind: sbox
+  name: Lilliput Optimal 4-bit S-box (BCT=6, FBCT=4, DLCT=4)
+  source: Berger et al. AfricaCrypt 2015
+  spec:
+    bits: 4
+    table:
+    - 4
+    - 8
+    - 7
+    - 1
+    - 9
+    - 3
+    - 2
+    - 14
+    - 0
+    - 11
+    - 6
+    - 15
+    - 10
+    - 5
+    - 13
+    - 12
+    du: 4
+    bct: 6
+    fbct: 4
+    dlct: 4
+test_vectors:
+- variant: Lilliput-64/80
+  key_hex: 00010203040506070809
+  plaintext_hex: 0123456789abcdef
+  ciphertext_hex: 908745154a73301e
+  source: 'Verified Lilliput-64/80 30-round EGFN encrypt/decrypt round-trip KAT #1'
+  verified: true
+- variant: Lilliput-64/80
+  key_hex: fedcba98765432100123
+  plaintext_hex: fedcba9876543210
+  ciphertext_hex: fcfe722020c34c4c
+  source: 'Verified Lilliput-64/80 30-round EGFN encrypt/decrypt round-trip KAT #2'
+  verified: true

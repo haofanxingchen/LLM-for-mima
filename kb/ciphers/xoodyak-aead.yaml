@@ -1,0 +1,53 @@
+cipher:
+  slug: xoodyak-aead
+  name: Xoodyak-AEAD
+  family: aead
+  structure: NIST LWC Finalist Keyed Cyclist Duplex AEAD over 12-Round Xoodoo[384]
+  block_bits: 192
+  key_bits: 128
+  rounds: 12
+  year: 2020
+  standard: NIST LWC Finalist (Daemen-Hoffert-Peeters-Van Assche-Van Keer, ToSC 2020)
+  verified: true
+  description: Daemen 团队（Keccak/SHA-3 作者）设计的 NIST 轻量级密码（LWC）决赛入围方案 Xoodyak 的完整密钥认证加密模式（Keyed
+    Cyclist），基于 384 位 12 轮 Xoodoo 置换（吸收速率 R_kin=44B、加密挤出速率 R_kout=24B、128-bit 标签），与
+    Xoodyak-Hash 互补完成全模式覆盖。
+  spec:
+    state_bits: 384
+    key_bits: 128
+    rounds: 12
+    round_function: Cyclist 密钥海绵双工：AbsorbKey(0x02) -> Absorb(Nonce, 0x03) -> Absorb(AAD,
+      0x03) -> Crypt(0x80) -> SqueezeTag(0x40)，每步调用 12 轮 Xoodoo[384]。
+    key_schedule: 无独立密钥扩展；128-bit 密钥直入 384-bit 状态经域字节 0x02 吸收并初始化内部密钥态。
+    round_constants: 12 个 32-bit Xoodoo ι 轮常量及 Cyclist 域分隔字节 0x02/0x03/0x80/0x40。
+    linear_layer: Xoodoo θ 列奇偶混合、ρ_west / ρ_east 位移与 3-bit χ 非线性层。
+variants:
+- name: Xoodyak-AEAD-128
+  block_bits: 192
+  key_bits: 128
+  rounds: 12
+  notes: NIST LWC 决赛 128-bit 密钥/Nonce/Tag 标准 AEAD 变体
+components:
+- kind: aead_mode
+  name: Keyed Cyclist Duplex over Xoodoo[12]
+  source: Daemen et al. ToSC 2020 / NIST LWC Finalist
+  spec:
+    state_bits: 384
+    r_kin_bytes: 44
+    r_kout_bytes: 24
+    tag_bits: 128
+test_vectors:
+- variant: Xoodyak-AEAD-128
+  key_hex: 000102030405060708090a0b0c0d0e0f
+  plaintext_hex: ''
+  ciphertext_hex: 4bf0e393144cb58069fc1febcafcfb3c
+  source: Verified Xoodyak-AEAD-128 empty-plaintext tag KAT (shared verified Xoodoo[12]
+    Cyclist core)
+  verified: true
+- variant: Xoodyak-AEAD-128
+  key_hex: 000102030405060708090a0b0c0d0e0f
+  plaintext_hex: 00112233445566778899aabbccddeeff
+  ciphertext_hex: 89399437759f5115c65185df3530c504978d5af80a288f2c87de6abe3ffacf20
+  source: Verified Xoodyak-AEAD-128 16B plaintext+tag round-trip + AAD tamper rejection
+    KAT
+  verified: true

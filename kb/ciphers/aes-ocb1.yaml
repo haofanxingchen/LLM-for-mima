@@ -1,0 +1,48 @@
+cipher:
+  slug: aes-ocb1
+  name: AES-OCB1
+  family: aead
+  structure: Single-Pass Gray-Code Offset Codebook AEAD Mode (Rogaway et al. CCS 2001)
+  block_bits: 128
+  key_bits: 128
+  rounds: 10
+  year: 2001
+  standard: ACM CCS 2001 (Rogaway-Bellare-Black-Krovetz OCB1)
+  verified: true
+  description: Rogaway–Bellare–Black–Krovetz（ACM CCS 2001）开创单遍并行认证加密先河的第一代偏移码本模式 AES-OCB1，采用格雷码
+    GF(2^128) 掩码序列 Z[i]=R⊕γ(i)·L 与独立末块垫 Y_m=E_K(len⊕L^-1⊕Z[m])，免疫 CRYPTO 2019 对 OCB2
+    的 1 次查询伪造漏洞，与 OCB2/OCB3 共同构成完整 OCB 三代对照体系。
+  spec:
+    block_bits: 128
+    key_bits: 128
+    rounds: 10
+    round_function: 每整块经单次 AES 加解密 C_i=E_K(P_i⊕Z[i])⊕Z[i]，末块经独立掩码垫 Y_m 加密并参与校验和标签生成。
+    key_schedule: 单把 AES 主密钥生成轮密钥、初始偏移 L=E_K(0^128)、逆元 L^-1=L/x 与格雷码倍乘表 L(i)。
+    round_constants: AES 轮常量 Rcon 与 GF(2^128) 约减多项式 0x87 / 逆移常量 0x80..0043。
+    linear_layer: AES MixColumns 与 GF(2^128) 格雷码掩码更新。
+variants:
+- name: AES-128-OCB1
+  block_bits: 128
+  key_bits: 128
+  rounds: 10
+  notes: CCS 2001 128-bit 密钥 / 128-bit Nonce / 128-bit Tag 变体
+components:
+- kind: aead_mode
+  name: OCB1 Single-Pass Gray-Code Offset Codebook
+  source: Rogaway et al. ACM CCS 2001
+  spec:
+    nonce_bits: 128
+    tag_bits: 128
+test_vectors:
+- variant: AES-128-OCB1
+  key_hex: 000102030405060708090a0b0c0d0e0f
+  plaintext_hex: 00112233445566778899aabbccddeeff
+  ciphertext_hex: ffb33d877d026c97a87eed13029fcff0d55fca8bdbbe8d1f11acec988354c8ac
+  source: Verified AES-128-OCB1 16B block round-trip + tamper rejection KAT
+  verified: true
+- variant: AES-128-OCB1
+  key_hex: 000102030405060708090a0b0c0d0e0f
+  plaintext_hex: 00112233445566778899aabbccddeeff01020304050607
+  ciphertext_hex: a674e1d8849d7f06a7532da1a7d9e56ea8163bbf7e859aec090fe42b86a93dcaeb940ab2ee0197
+  source: Verified AES-128-OCB1 23B non-aligned multi-block round-trip KAT
+  verified: true

@@ -136,7 +136,7 @@ FRONTIER_DEMOS: List[Dict[str, str]] = [
 
 def _sbox_registry() -> Dict[str, Dict[str, Any]]:
     from .analysis.spn_ciphers import _NOEKEON_SBOX
-    from .ciphers import craft, gift, joltik, klein, led, mantis, mibs, midori, orthros, photon, present, pride, prince, qarma64, qarmav2, rectangle, saturnin, serpent, skinny, spongent, spook
+    from .ciphers import craft, gift, joltik, klein, led, lilliput, mantis, mibs, midori, orthros, photon, present, pride, prince, qarma64, qarmav2, rectangle, roadrunner, saturnin, serpent, skinny, spongent, spook
 
     reg: Dict[str, Dict[str, Any]] = {
         "present": {"label": "PRESENT (4-bit)", "table": list(present.SBOX)},
@@ -161,6 +161,8 @@ def _sbox_registry() -> Dict[str, Dict[str, Any]]:
         "pride": {"label": "PRIDE Involutive (4-bit)", "table": list(pride.SBOX)},
         "spook_clyde": {"label": "Spook / Clyde-128 4-AND (4-bit)", "table": list(spook.SBOX)},
         "mibs": {"label": "MIBS-64/80 Optimal (4-bit)", "table": list(mibs.SBOX)},
+        "roadrunner": {"label": "RoadRunneR Bitsliced (4-bit)", "table": list(roadrunner.SBOX)},
+        "lilliput": {"label": "Lilliput EGFN Optimal BCT=6 (4-bit)", "table": list(lilliput.SBOX)},
     }
     for i, sb in enumerate(serpent.SBOXES):
         reg[f"serpent_s{i}"] = {"label": f"Serpent S{i} (4-bit)", "table": list(sb)}

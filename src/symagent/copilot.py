@@ -190,6 +190,15 @@ _CIPHER_ALIASES: Dict[str, str] = {
     "siphash-1-3": "siphash-1-3", "siphash13": "siphash-1-3",
     "kuznyechik-mgm": "kuznyechik-mgm", "mgm": "kuznyechik-mgm",
     "hydra": "hydra",
+    "zuc-256": "zuc-256", "zuc256": "zuc-256",
+    "magma-mgm": "magma-mgm",
+    "aes-ocb1": "aes-ocb1", "ocb1": "aes-ocb1",
+    "aes-cbc-mac": "aes-cbc-mac", "cbc-mac": "aes-cbc-mac", "ecbc-mac": "aes-cbc-mac",
+    "blake2bp": "blake2bp", "blake2sp": "blake2sp",
+    "xoodyak-aead": "xoodyak-aead",
+    "roadrunner": "roadrunner",
+    "lilliput": "lilliput",
+    "rescue-xlix": "rescue-xlix",
 }
 
 _SPN7 = {
@@ -205,7 +214,7 @@ _FRONTIER8 = {
 _SBOX4_SUPPORTED = {
     "present", "gift", "midori", "prince", "skinny", "rectangle", "led",
     "mantis", "qarma64", "qarmav2", "craft", "noekeon", "photon", "spongent",
-    "klein", "orthros", "joltik", "pride", "spook", "mibs",
+    "klein", "orthros", "joltik", "pride", "spook", "mibs", "roadrunner", "lilliput",
 }
 _EVOLVE_SUPPORTED = _SPN7 | {"speck", "siphash"}
 

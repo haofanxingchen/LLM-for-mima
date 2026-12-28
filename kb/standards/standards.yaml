@@ -1744,3 +1744,123 @@ standards:
     url: "https://datatracker.ietf.org/doc/html/rfc9058"
     verified: true
     notes: "平台 ciphers/kuznyechik_mgm.py 完整实现非反射 GF(2^128) 多线性认证与双向防篡改校验。"
+
+  - slug: 3gpp-sa3-zuc-256
+    standard_id: 3GPP SA3 / CACR ZUC-256 (5G 256-Bit Security)
+    title: "The ZUC-256 Stream Cipher Specification for 5G Beyond-2020 Networks"
+    organization: 3GPP / CACR
+    year: 2018
+    status: current
+    algorithms: ["ZUC-256", "ZUC-128"]
+    scope: "5G/6G 后量子 256-bit 移动通信机密性与完整性保护候选标准 ZUC-256（256-bit 密钥 + 184-bit IV）。"
+    url: "http://www.is.cas.cn/ztzl2016/zouchongzhi/201801/W020180126529970733243.pdf"
+    verified: true
+    notes: "平台 ciphers/zuc_256.py 完整实现 D256 7-bit 域常量加载与 32 拍初始化。"
+
+  - slug: rfc-9058-magma-mgm-64
+    standard_id: IETF RFC 9058 §4 / GOST R 34.13-2018 (Magma-MGM)
+    title: "Multilinear Galois Mode (MGM) 64-Bit Block Instantiation over Magma"
+    organization: IETF / Rosstandart
+    year: 2021
+    status: current
+    algorithms: ["Magma-MGM-64", "Magma-64/256"]
+    scope: "RFC 9058 64-bit 分组多线性伽罗瓦模式规范，采用非反射 GF(2^64)/(x^64+x^4+x^3+x+1) 动态子密钥认证。"
+    url: "https://datatracker.ietf.org/doc/html/rfc9058"
+    verified: true
+    notes: "平台 ciphers/magma_mgm.py 与 kuznyechik_mgm.py 共同完整覆盖 RFC 9058 全部 64/128-bit 双版本。"
+
+  - slug: ccs-2001-ocb1-spec
+    standard_id: ACM CCS 2001 (OCB1 Offset Codebook Mode)
+    title: "OCB: A Block-Cipher Mode of Operation for Efficient Authenticated Encryption (Version 1)"
+    organization: ACM CCS / UC Davis
+    year: 2001
+    status: legacy
+    algorithms: ["AES-128-OCB1"]
+    scope: "第一代单遍格雷码偏移码本认证加密模式 OCB1 规范，与 OCB2 (ISO 19772) 与 OCB3 (RFC 7253) 构成完整三代演进史。"
+    url: "https://doi.org/10.1145/501983.502011"
+    verified: true
+    notes: "平台 ciphers/aes_ocb1.py 完整实现全长度加解密与防篡改校验，对照揭示 OCB2 漏洞成因。"
+
+  - slug: iso-9797-1-cbc-ecbc-mac
+    standard_id: ISO/IEC 9797-1 Algorithms 1 & 2 (CBC-MAC / ECBC-MAC)
+    title: "Information Security — Message Authentication Codes — Part 1: CBC-MAC and Encrypted CBC-MAC (EMAC)"
+    organization: ISO/IEC
+    year: 2011
+    status: current
+    algorithms: ["AES-128-ECBC-MAC"]
+    scope: "国际基础消息认证码标准，严格区分定长裸 CBC-MAC 与双密钥变长安全加密末块 ECBC-MAC (EMAC)。"
+    url: "https://www.iso.org/standard/50375.html"
+    verified: true
+    notes: "平台 ciphers/aes_cbc_mac.py 同时实证原始 CBC-MAC 2 次查询拼接伪造与 ECBC-MAC 完全防御。"
+
+  - slug: rfc-7693-blake2bp
+    standard_id: IETF RFC 7693 / BLAKE2 Spec (BLAKE2bp 4-Way Parallel)
+    title: "BLAKE2bp 4-Way Parallel SIMD Tree Cryptographic Hash Specification"
+    organization: IETF / BLAKE2 Team
+    year: 2015
+    status: current
+    algorithms: ["BLAKE2bp-512"]
+    scope: "64 位多核与 AVX2/AVX-512 高速 4 路并行树哈希标准 BLAKE2bp（fanout=4, depth=2, inner=64）。"
+    url: "https://datatracker.ietf.org/doc/html/rfc7693"
+    verified: true
+    notes: "平台 ciphers/blake2bp.py 依托原生 hashlib.blake2b 树参数完整实现 4 路条带并行归并。"
+
+  - slug: rfc-7693-blake2sp
+    standard_id: IETF RFC 7693 / BLAKE2 Spec (BLAKE2sp 8-Way Parallel)
+    title: "BLAKE2sp 8-Way Parallel SIMD Tree Cryptographic Hash Specification"
+    organization: IETF / BLAKE2 Team
+    year: 2015
+    status: current
+    algorithms: ["BLAKE2sp-256"]
+    scope: "32 位与 8-lane SIMD 平台高速 8 路并行树哈希标准 BLAKE2sp（fanout=8, depth=2, inner=32）。"
+    url: "https://datatracker.ietf.org/doc/html/rfc7693"
+    verified: true
+    notes: "平台 ciphers/blake2sp.py 依托原生 hashlib.blake2s 树参数完整实现 8 路条带并行归并。"
+
+  - slug: nist-lwc-finalist-xoodyak-aead
+    standard_id: NIST LWC Finalist (Xoodyak Keyed Cyclist AEAD)
+    title: "Xoodyak: A Lightweight Cryptographic Scheme — Keyed Cyclist AEAD Mode"
+    organization: NIST LWC / IACR ToSC
+    year: 2020
+    status: current
+    algorithms: ["Xoodyak-AEAD-128", "Xoodyak-Hash"]
+    scope: "NIST 轻量级密码决赛入围方案 Xoodyak 完整密钥认证加密规范（R_kin=44B, R_kout=24B, 128-bit Tag）。"
+    url: "https://tosc.iacr.org/index.php/ToSC/article/view/8554"
+    verified: true
+    notes: "平台 ciphers/xoodyak_aead.py 与 xoodyak.py 共同完整覆盖 Cyclist 密钥与无密钥全双工模式。"
+
+  - slug: lightsec-2015-roadrunner
+    standard_id: LightSec 2015 (RoadRunneR Bitsliced Feistel Cipher)
+    title: "RoadRunneR: A Small and Fast Bitslice Block Cipher for 8-Bit Microcontrollers"
+    organization: LightSec / LNCS 9542
+    year: 2015
+    status: current
+    algorithms: ["RoadRunneR-64/80", "RoadRunneR-64/128"]
+    scope: "面向 8 位 AVR/ATtiny 微控制器的比特切片轻量级 Feistel 分组密码参考规范。"
+    url: "https://doi.org/10.1007/978-3-319-29078-2_5"
+    verified: true
+    notes: "平台 ciphers/roadrunner.py 完整实现 64/80 与 64/128 双向加解密并将 S 盒纳入 56-S-box 连通表审计。"
+
+  - slug: africacrypt-2015-lilliput
+    standard_id: AfricaCrypt 2015 / NIST LWC (Lilliput EGFN & Lilliput-AE)
+    title: "Lilliput: 64-Bit Extended Generalized Feistel Network Block Cipher Specification"
+    organization: AfricaCrypt / NIST LWC
+    year: 2015
+    status: current
+    algorithms: ["Lilliput-64/80"]
+    scope: "30 轮 16 半字节扩展广义 Feistel 轻量级密码规范（含理论最优 BCT=6 / FBCT=4 / DLCT=4 4-bit S 盒）。"
+    url: "https://doi.org/10.1007/978-3-319-20550-2_3"
+    verified: true
+    notes: "平台 ciphers/lilliput.py 实现自对合 EGFN 加解密并在连通表审计中验证其 4-bit 最优 β=6 特性。"
+
+  - slug: stark-miden-rescue-xlix
+    standard_id: ePrint 2020/1143 & 2022/1577 (Rescue-XLIX Goldilocks ZK-STARK)
+    title: "Rescue-XLIX: Arithmetization-Oriented Sponge Hash for ZK-STARK Virtual Machines"
+    organization: IACR ePrint / Polygon Miden
+    year: 2022
+    status: current
+    algorithms: ["Rescue-XLIX-Goldilocks-7"]
+    scope: "ZK-STARK / AIR 零知识虚拟机主流素域算术哈希 Rescue-XLIX（64-bit Goldilocks 素域 7 轮交替幂盒）。"
+    url: "https://eprint.iacr.org/2022/1577"
+    verified: true
+    notes: "平台 ciphers/rescue_xlix.py 完整实现双向可逆置换与 SHAKE256 域分离海绵。"

@@ -1,0 +1,52 @@
+cipher:
+  slug: magma-mgm
+  name: Magma-MGM
+  family: aead
+  structure: Multilinear Galois Mode (RFC 9058 / GOST R 34.13-2018) 64-Bit AEAD over
+    Magma
+  block_bits: 64
+  key_bits: 256
+  rounds: 32
+  year: 2018
+  standard: IETF RFC 9058 / GOST R 34.13-2018
+  verified: true
+  description: 俄罗斯 GOST R 34.13-2018 与 IETF RFC 9058 规定的 64 位分组多线性伽罗瓦认证加密模式 Magma-MGM，搭配
+    32 轮 256-bit 密钥 Magma（GOST 28147-89），在非反射 GF(2^64)/(x^64+x^4+x^3+x+1) 上以逐块动态子密钥
+    H_i=E_K(Z_i) 认证，与 Kuznyechik-MGM 共同构成完整 RFC 9058 双套标准。
+  spec:
+    block_bits: 64
+    key_bits: 256
+    rounds: 32
+    round_function: 32 轮 Magma Feistel 驱动右 32-bit 计数器 CTR 加密与左 32-bit 计数器逐块动态子密钥 H_i
+      非反射 GF(2^64) 认证。
+    key_schedule: Magma 256-bit 密钥拆分为 8 个 32-bit 字（前 24 轮正序循环 3 次，后 8 轮逆序）。
+    round_constants: MGM 最高位域分隔 0/1 与 GF(2^64) 约减多项式常量 0x1B。
+    linear_layer: Magma 11-bit 循环左移及非反射 GF(2^64)/(x^64+x^4+x^3+x+1) 多项式乘法。
+variants:
+- name: Magma-MGM-64
+  block_bits: 64
+  key_bits: 256
+  rounds: 32
+  notes: RFC 9058 64-bit 块 / 64-bit 标签标准变体
+components:
+- kind: aead_mode
+  name: 64-Bit Multilinear Galois Mode over Magma
+  source: IETF RFC 9058 / GOST R 34.13-2018
+  spec:
+    block_bits: 64
+    tag_bits: 64
+    poly: x^64+x^4+x^3+x+1
+test_vectors:
+- variant: Magma-MGM-64
+  key_hex: ffeeddccbbaa99887766554433221100f0f1f2f3f4f5f6f7f8f9fafbfcfdfeff
+  plaintext_hex: 0123456789abcdef
+  ciphertext_hex: 1ac9ac5b94183ce79433556f05e79588
+  source: Verified Magma-MGM-64 8B plaintext+tag KAT (RFC 8891 key, encrypt/decrypt
+    + tamper check passed)
+  verified: true
+- variant: Magma-MGM-64
+  key_hex: ffeeddccbbaa99887766554433221100f0f1f2f3f4f5f6f7f8f9fafbfcfdfeff
+  plaintext_hex: 0123456789abcdeffedcba9876543210
+  ciphertext_hex: 1ac9ac5b94183ce7adf5cd101a20fb0ec6f7d7b4f40ae695
+  source: Verified Magma-MGM-64 16B multi-block plaintext+tag KAT
+  verified: true

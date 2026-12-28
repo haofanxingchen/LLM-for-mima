@@ -1,15 +1,16 @@
 """Zero-dependency MCP (Model Context Protocol) stdio JSON-RPC 2.0 server for SymAgent.
 
 Enables Antigravity (or any MCP-compatible AI agent) to act as the core
-cryptanalysis orchestrator over SymAgent's 190-cipher reference library (438 KATs),
-attack-complexity frontier KB (443 attacks), 720 live paper reproductions,
-All-720-Papers Knowledge Graph, 20-SPN / 28-preset CipherDAG formal solvers,
+cryptanalysis orchestrator over SymAgent's 200-cipher reference library (458 KATs),
+attack-complexity frontier KB (463 attacks), 750 live paper reproductions,
+All-750-Papers Knowledge Graph, 20-SPN / 28-preset CipherDAG formal solvers,
 9-Cipher TWEAKEY CP-SAT Prover, Exact Lipmaa-Moriai XDP+ / Wallen LAC+ & 8-Cipher
-ARX-DL / Feistel MITM Engine, SPN Hull, Rebound/Super-Sbox, MitM, Empirical
-Verification, 24x 8-bit & 30x 4-bit S-box Auditor, 12-Matrix Wide-Trail MDS
-Prover, Conditional Cube, Physical DFA/CPA/SIFA, Quantum Grover MAXDEPTH/CNS/Simon,
-Wave-3 Hash Multi-Step/Herding, Gohr Neural Distinguisher/Key Recovery, Stream
-Algebraic & AO/ZK CICO FreeLunch, and long-horizon autonomous missions (56/56 = 100%).
+ARX-DL / Feistel MITM Engine, 56-SBox Exact BCT/FBCT/DLCT & SPN Division Prover,
+SPN Hull, Rebound/Super-Sbox, MitM, Empirical Verification, 24x 8-bit & 32x 4-bit
+S-box Auditor, 12-Matrix Wide-Trail MDS Prover, Conditional Cube, Physical
+DFA/CPA/SIFA, Quantum Grover MAXDEPTH/CNS/Simon, Wave-3 Hash Multi-Step/Herding,
+Gohr Neural Distinguisher/Key Recovery, Stream Algebraic & AO/ZK CICO FreeLunch,
+and long-horizon autonomous missions (56/56 = 100%).
 
 Launch with:
     symagent mcp
@@ -54,7 +55,7 @@ PROTOCOL_VERSION = "2024-11-05"
 MCP_TOOLS: List[Dict[str, Any]] = [
     {
         "name": "symagent_search_kb",
-        "description": "Search SymAgent's symmetric cryptanalysis KB (190 verified ciphers, 720 papers, 781 SKILL.md playbooks, 443 attack complexity records, 145 standards, 56/56 implemented method cards, 85 code templates).",
+        "description": "Search SymAgent's symmetric cryptanalysis KB (200 verified ciphers, 750 papers, 811 SKILL.md playbooks, 463 attack complexity records, 155 standards, 56/56 implemented method cards, 85 code templates).",
         "inputSchema": {
             "type": "object",
             "properties": {
@@ -67,17 +68,17 @@ MCP_TOOLS: List[Dict[str, Any]] = [
     },
     {
         "name": "symagent_cipher_frontier",
-        "description": "Get the latest published best-known attack complexity frontier, paper provenance, security margin %, and attack table for a cipher (or summary for all 190 ciphers if cipher is omitted).",
+        "description": "Get the latest published best-known attack complexity frontier, paper provenance, security margin %, and attack table for a cipher (or summary for all 200 ciphers if cipher is omitted).",
         "inputSchema": {
             "type": "object",
             "properties": {
-                "cipher": {"type": "string", "description": "Cipher slug (e.g., sm4-ccm, sm4-xts, hmac-sm3, chacha8, chacha12, salsa20-12, siphash-1-3, kuznyechik-mgm, hydra). Omit to list all 190 ciphers."},
+                "cipher": {"type": "string", "description": "Cipher slug (e.g., zuc-256, magma-mgm, aes-ocb1, aes-cbc-mac, blake2bp, blake2sp, xoodyak-aead, roadrunner, lilliput, rescue-xlix). Omit to list all 200 ciphers."},
             },
         },
     },
     {
         "name": "symagent_verify_kat",
-        "description": "Run live Known Answer Test (KAT) verification for a specific cipher or all 190 verified ciphers (438 KAT vectors).",
+        "description": "Run live Known Answer Test (KAT) verification for a specific cipher or all 200 verified ciphers (458 KAT vectors).",
         "inputSchema": {
             "type": "object",
             "properties": {
