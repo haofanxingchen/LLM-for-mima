@@ -151,6 +151,22 @@ def methods() -> List[Dict[str, str]]:
                     "status": "implemented-planner",
                     "description": f"Conservative key-recovery cost plan from a {c_name} differential trail.",
                 },
+                {
+                    "cipher": c_slug,
+                    "method": "differential-hull",
+                    "engine": "cpsat",
+                    "objective": "hull-lower-bound",
+                    "status": "implemented",
+                    "description": f"Multi-trail CP-SAT differential hull clustering lower bound for {c_name} with independent verification.",
+                },
+                {
+                    "cipher": c_slug,
+                    "method": "linear-hull",
+                    "engine": "cpsat",
+                    "objective": "hull-lower-bound",
+                    "status": "implemented",
+                    "description": f"Multi-trail CP-SAT linear hull squared-correlation potential for {c_name} with independent verification.",
+                },
             )
         ],
         *[
@@ -1592,6 +1608,42 @@ def run_search(cipher: str, method: str, rounds: int, objective: str = "weight",
         step = int(kwargs.pop("step", min(max(0, rounds - 1), 15)))
         target_a = int(kwargs.pop("target_a", 0x12345678))
         return sha2_diff.single_step_message_modify(cipher, block, step, target_a)
+    if cipher in _spn7 and method == "differential-hull":
+        from . import spn_hull
+
+        def _mask(value):
+            if value in (None, ""):
+                return None
+            return int(value, 16) if isinstance(value, str) else int(value)
+
+        return spn_hull.estimate_diff_hull(
+            cipher,
+            rounds,
+            input_diff=_mask(kwargs.pop("input_diff", None)),
+            output_diff=_mask(kwargs.pop("output_diff", None)),
+            max_trails=int(kwargs.pop("max_trails", 12)),
+            timeout=timeout,
+            workers=int(kwargs.pop("workers", 4)),
+            same_weight=bool(kwargs.pop("same_weight", True)),
+        )
+    if cipher in _spn7 and method == "linear-hull":
+        from . import spn_hull
+
+        def _mask(value):
+            if value in (None, ""):
+                return None
+            return int(value, 16) if isinstance(value, str) else int(value)
+
+        return spn_hull.estimate_linear_hull(
+            cipher,
+            rounds,
+            input_mask=_mask(kwargs.pop("input_mask", kwargs.pop("input_diff", None))),
+            output_mask=_mask(kwargs.pop("output_mask", kwargs.pop("output_diff", None))),
+            max_trails=int(kwargs.pop("max_trails", 12)),
+            timeout=timeout,
+            workers=int(kwargs.pop("workers", 4)),
+            same_weight=bool(kwargs.pop("same_weight", True)),
+        )
     if cipher in _spn7 and method == "zero-correlation-linear":
         from . import zero_correlation
 

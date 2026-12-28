@@ -31,7 +31,7 @@ from .spn import SpnSpec, build_ddt, build_lat
 @dataclass
 class DagNode:
     id: str
-    op: str  # INPUT | SBOX | XOR | ROTATE | LINEAR | MOD_ADD | OUTPUT
+    op: str  # INPUT | SBOX | XOR | AND | ROTATE | SHIFT | LINEAR | MOD_ADD | OUTPUT
     bits: int
     inputs: List[str] = field(default_factory=list)
     params: Dict[str, Any] = field(default_factory=dict)
@@ -79,6 +79,11 @@ class CipherDAG:
                 for inp in node.inputs:
                     acc ^= vals[inp]
                 vals[nid] = acc & mask
+            elif node.op == "AND":
+                acc = mask
+                for inp in node.inputs:
+                    acc &= vals[inp]
+                vals[nid] = acc & mask
             elif node.op == "ROTATE":
                 x = vals[node.inputs[0]] & mask
                 amt = int(node.params.get("amount", 0)) % node.bits
@@ -87,6 +92,16 @@ class CipherDAG:
                     vals[nid] = ((x >> amt) | (x << (node.bits - amt))) & mask
                 else:
                     vals[nid] = ((x << amt) | (x >> (node.bits - amt))) & mask
+            elif node.op == "SHIFT":
+                x = vals[node.inputs[0]] & mask
+                amt = int(node.params.get("amount", 0))
+                direction = str(node.params.get("direction", "shl")).lower()
+                if amt >= node.bits:
+                    vals[nid] = 0
+                elif direction == "shr":
+                    vals[nid] = (x >> amt) & mask
+                else:
+                    vals[nid] = (x << amt) & mask
             elif node.op == "MOD_ADD":
                 acc = 0
                 for inp in node.inputs:
@@ -143,6 +158,8 @@ class CipherDAG:
                     rels.append({"name": f"sbox_{nid}", "inputs": [node.inputs[0]], "output": nid})
             elif node.op in ("XOR", "MOD_ADD"):
                 rels.append({"name": f"{node.op.lower()}_{nid}", "vars": list(node.inputs) + [nid], "symmetric": True})
+            elif node.op in ("AND", "SHIFT"):
+                rels.append({"name": f"{node.op.lower()}_{nid}", "inputs": list(node.inputs), "output": nid})
         return rels
 
     def analyze_guess_basis(self, *, known: Sequence[str] = (),
@@ -155,6 +172,8 @@ class CipherDAG:
         )
 
     def search_differential(self, *, nonzero_inputs: Optional[Sequence[str]] = None,
+                            fixed_inputs: Optional[Dict[str, int]] = None,
+                            fixed_outputs: Optional[Dict[str, int]] = None,
                             timeout: float = 30.0, workers: int = 4) -> Dict[str, Any]:
         """Compile the DAG into an OR-Tools CP-SAT XOR-differential characteristic model."""
         t0 = time.time()
@@ -165,10 +184,24 @@ class CipherDAG:
             node = self.nodes[nid]
             bit_vars[nid] = [model.NewBoolVar(f"d_{nid}_{i}") for i in range(node.bits)]
 
-        nz = list(nonzero_inputs) if nonzero_inputs else self.inputs()
-        nz_bits = [b for nid in nz for b in bit_vars[nid]]
-        if nz_bits:
-            model.AddBoolOr(nz_bits)
+        if fixed_inputs:
+            for nid, val in fixed_inputs.items():
+                if nid not in bit_vars:
+                    raise ValueError(f"unknown fixed input node: {nid}")
+                for i, bv in enumerate(bit_vars[nid]):
+                    model.Add(bv == ((int(val) >> i) & 1))
+        else:
+            nz = list(nonzero_inputs) if nonzero_inputs else self.inputs()
+            nz_bits = [b for nid in nz for b in bit_vars[nid]]
+            if nz_bits:
+                model.AddBoolOr(nz_bits)
+
+        if fixed_outputs:
+            for nid, val in fixed_outputs.items():
+                if nid not in bit_vars:
+                    raise ValueError(f"unknown fixed output node: {nid}")
+                for i, bv in enumerate(bit_vars[nid]):
+                    model.Add(bv == ((int(val) >> i) & 1))
 
         obj_terms = []
         sbox_nodes: List[str] = []
@@ -185,6 +218,16 @@ class CipherDAG:
                 for j in range(node.bits):
                     src = [bit_vars[inp][j] for inp in node.inputs]
                     _add_xor_parity(model, src, out_b[j], f"xor_{nid}_{j}")
+            elif node.op == "AND":
+                if len(node.inputs) != 2:
+                    raise NotImplementedError("DAG AND differential supports 2 inputs")
+                a_b = bit_vars[node.inputs[0]]
+                b_b = bit_vars[node.inputs[1]]
+                for j in range(node.bits):
+                    act = model.NewBoolVar(f"and_act_{nid}_{j}")
+                    model.AddMaxEquality(act, [a_b[j], b_b[j]])
+                    model.Add(out_b[j] <= act)
+                    obj_terms.append(SCALE * act)
             elif node.op == "ROTATE":
                 in_b = bit_vars[node.inputs[0]]
                 amt = int(node.params.get("amount", 0)) % node.bits
@@ -192,6 +235,21 @@ class CipherDAG:
                 for j in range(node.bits):
                     src_idx = (j + amt) % node.bits if direction == "ror" else (j - amt) % node.bits
                     model.Add(out_b[j] == in_b[src_idx])
+            elif node.op == "SHIFT":
+                in_b = bit_vars[node.inputs[0]]
+                amt = int(node.params.get("amount", 0))
+                direction = str(node.params.get("direction", "shl")).lower()
+                for j in range(node.bits):
+                    if direction == "shr":
+                        if j + amt < node.bits:
+                            model.Add(out_b[j] == in_b[j + amt])
+                        else:
+                            model.Add(out_b[j] == 0)
+                    else:
+                        if j >= amt:
+                            model.Add(out_b[j] == in_b[j - amt])
+                        else:
+                            model.Add(out_b[j] == 0)
             elif node.op == "LINEAR":
                 in_b = bit_vars[node.inputs[0]]
                 rows = node.params["linear_rows"]
@@ -276,11 +334,25 @@ class CipherDAG:
                 for inp in node.inputs:
                     acc ^= extracted[inp]
                 ok = ok and (val == (acc & mask))
+            elif node.op == "AND":
+                da = extracted[node.inputs[0]]
+                db = extracted[node.inputs[1]]
+                active_mask = (da | db) & mask
+                if (val & (~active_mask & mask)) != 0:
+                    ok = False
+                else:
+                    total_log2 -= float(active_mask.bit_count())
             elif node.op == "ROTATE":
                 x = extracted[node.inputs[0]]
                 amt = int(node.params.get("amount", 0)) % node.bits
                 direction = str(node.params.get("direction", "rol")).lower()
                 exp = (((x >> amt) | (x << (node.bits - amt))) if direction == "ror" else ((x << amt) | (x >> (node.bits - amt)))) & mask
+                ok = ok and (val == exp)
+            elif node.op == "SHIFT":
+                x = extracted[node.inputs[0]]
+                amt = int(node.params.get("amount", 0))
+                direction = str(node.params.get("direction", "shl")).lower()
+                exp = 0 if amt >= node.bits else (((x >> amt) if direction == "shr" else (x << amt)) & mask)
                 ok = ok and (val == exp)
             elif node.op == "LINEAR":
                 x = extracted[node.inputs[0]]
@@ -326,12 +398,14 @@ class CipherDAG:
         }
 
     def search_linear(self, *, nonzero_outputs: Optional[Sequence[str]] = None,
+                      fixed_inputs: Optional[Dict[str, int]] = None,
+                      fixed_outputs: Optional[Dict[str, int]] = None,
                       timeout: float = 30.0, workers: int = 4) -> Dict[str, Any]:
         """Compile the DAG into an exact CP-SAT linear characteristic model (CLAASP-style).
 
         Handles arbitrary fan-out (branching XOR of consumer masks), S-box LAT,
-        transposed GF(2) linear layers (``M^T``), rotations, XOR branching, and
-        exact Wallen/Schulte-Geers carry-automaton linear masks on ``MOD_ADD``.
+        transposed GF(2) linear layers (``M^T``), rotations, shifts, bitwise ``AND``,
+        XOR branching, and exact Wallen/Schulte-Geers carry-automaton linear masks on ``MOD_ADD``.
         """
         t0 = time.time()
         SCALE = 1000
@@ -353,11 +427,24 @@ class CipherDAG:
                 ]
                 consumers_of[src].append((nid, idx))
 
-        # Nonzero mask constraint on target outputs
+        # Nonzero or fixed mask constraints on inputs / outputs
         nz_nodes = list(nonzero_outputs) if nonzero_outputs else self.outputs()
-        nz_bits = [b for nid in nz_nodes for b in out_masks[nid]]
-        if nz_bits:
-            model.AddBoolOr(nz_bits)
+        if fixed_outputs:
+            for nid, val in fixed_outputs.items():
+                if nid not in out_masks:
+                    raise ValueError(f"unknown fixed output mask node: {nid}")
+                for i, bv in enumerate(out_masks[nid]):
+                    model.Add(bv == ((int(val) >> i) & 1))
+        else:
+            nz_bits = [b for nid in nz_nodes for b in out_masks[nid]]
+            if nz_bits:
+                model.AddBoolOr(nz_bits)
+        if fixed_inputs:
+            for nid, val in fixed_inputs.items():
+                if nid not in out_masks:
+                    raise ValueError(f"unknown fixed input mask node: {nid}")
+                for i, bv in enumerate(out_masks[nid]):
+                    model.Add(bv == ((int(val) >> i) & 1))
 
         # Fan-out rule: for every non-OUTPUT node, its output mask equals the XOR of all consumer edge masks
         for nid in self.order:
@@ -394,6 +481,18 @@ class CipherDAG:
                     x_m = edge_masks[(nid, idx)]
                     for j in range(node.bits):
                         model.Add(x_m[j] == y_m[j])
+            elif node.op == "AND":
+                if len(node.inputs) != 2:
+                    raise NotImplementedError("DAG AND linear supports 2 inputs")
+                a_m = edge_masks[(nid, 0)]
+                b_m = edge_masks[(nid, 1)]
+                for j in range(node.bits):
+                    # Exact Walsh-Hadamard spectrum of z = x & y:
+                    # y_m[j] == 0 => a_m[j] = b_m[j] = 0 (weight 0);
+                    # y_m[j] == 1 => a_m[j], b_m[j] free with |corr| = 2^-1 (weight 1).
+                    model.Add(a_m[j] <= y_m[j])
+                    model.Add(b_m[j] <= y_m[j])
+                    obj_terms.append(SCALE * y_m[j])
             elif node.op == "ROTATE":
                 x_m = edge_masks[(nid, 0)]
                 amt = int(node.params.get("amount", 0)) % node.bits
@@ -401,6 +500,21 @@ class CipherDAG:
                 for j in range(node.bits):
                     src_idx = (j + amt) % node.bits if direction == "ror" else (j - amt) % node.bits
                     model.Add(x_m[src_idx] == y_m[j])
+            elif node.op == "SHIFT":
+                x_m = edge_masks[(nid, 0)]
+                amt = int(node.params.get("amount", 0))
+                direction = str(node.params.get("direction", "shl")).lower()
+                for i in range(node.bits):
+                    if direction == "shr":
+                        if i >= amt:
+                            model.Add(x_m[i] == y_m[i - amt])
+                        else:
+                            model.Add(x_m[i] == 0)
+                    else:
+                        if i + amt < node.bits:
+                            model.Add(x_m[i] == y_m[i + amt])
+                        else:
+                            model.Add(x_m[i] == 0)
             elif node.op == "LINEAR":
                 x_m = edge_masks[(nid, 0)]
                 rows = node.params["linear_rows"]
@@ -487,10 +601,29 @@ class CipherDAG:
             elif node.op == "XOR":
                 for idx in range(len(node.inputs)):
                     ok = ok and (ex_edge[(nid, idx)] == ym)
+            elif node.op == "AND":
+                am = ex_edge[(nid, 0)]
+                bm = ex_edge[(nid, 1)]
+                mask = (1 << node.bits) - 1
+                if (am & (~ym & mask)) != 0 or (bm & (~ym & mask)) != 0:
+                    ok = False
+                else:
+                    total_corr_log2 -= float(ym.bit_count())
             elif node.op == "ROTATE":
                 amt = int(node.params.get("amount", 0)) % node.bits
                 direction = str(node.params.get("direction", "rol")).lower()
                 exp_x = arx_linear.pull_ror(ym, amt, node.bits) if direction == "ror" else arx_linear.pull_rol(ym, amt, node.bits)
+                ok = ok and (ex_edge[(nid, 0)] == exp_x)
+            elif node.op == "SHIFT":
+                amt = int(node.params.get("amount", 0))
+                direction = str(node.params.get("direction", "shl")).lower()
+                mask = (1 << node.bits) - 1
+                if amt >= node.bits:
+                    exp_x = 0
+                elif direction == "shr":
+                    exp_x = (ym << amt) & mask
+                else:
+                    exp_x = (ym >> amt) & mask
                 ok = ok and (ex_edge[(nid, 0)] == exp_x)
             elif node.op == "LINEAR":
                 rows = node.params["linear_rows"]
@@ -537,6 +670,62 @@ class CipherDAG:
             "output_masks": {nid: hex(ex_out[nid]) for nid in self.outputs()},
             "verified": bool(ok),
             "solve_seconds": elapsed,
+        }
+
+    def check_impossible_differential(
+        self,
+        fixed_inputs: Dict[str, int],
+        fixed_outputs: Dict[str, int],
+        *,
+        timeout: float = 15.0,
+        workers: int = 4,
+    ) -> Dict[str, Any]:
+        """Formally prove whether a fixed input/output difference pair is impossible over this DAG."""
+        res = self.search_differential(
+            fixed_inputs=fixed_inputs,
+            fixed_outputs=fixed_outputs,
+            timeout=timeout,
+            workers=workers,
+        )
+        impossible = res.get("status") == "infeasible"
+        return {
+            "cipher": self.name,
+            "method": "dag-impossible-differential",
+            "fixed_inputs": {k: hex(int(v)) for k, v in fixed_inputs.items()},
+            "fixed_outputs": {k: hex(int(v)) for k, v in fixed_outputs.items()},
+            "status": "impossible" if impossible else ("possible" if res.get("verified") else res.get("status")),
+            "impossible": impossible,
+            "verified": impossible,
+            "witness": None if impossible else res,
+            "solve_seconds": res.get("solve_seconds"),
+        }
+
+    def check_zero_correlation(
+        self,
+        fixed_inputs: Dict[str, int],
+        fixed_outputs: Dict[str, int],
+        *,
+        timeout: float = 15.0,
+        workers: int = 4,
+    ) -> Dict[str, Any]:
+        """Formally prove whether a fixed input/output linear mask pair has strictly zero correlation."""
+        res = self.search_linear(
+            fixed_inputs=fixed_inputs,
+            fixed_outputs=fixed_outputs,
+            timeout=timeout,
+            workers=workers,
+        )
+        zc = res.get("status") == "infeasible"
+        return {
+            "cipher": self.name,
+            "method": "dag-zero-correlation-linear",
+            "fixed_inputs": {k: hex(int(v)) for k, v in fixed_inputs.items()},
+            "fixed_outputs": {k: hex(int(v)) for k, v in fixed_outputs.items()},
+            "status": "zero_correlation" if zc else ("nonzero_trail_exists" if res.get("verified") else res.get("status")),
+            "zero_correlation": zc,
+            "verified": zc,
+            "witness": None if zc else res,
+            "solve_seconds": res.get("solve_seconds"),
         }
 
     def evaluate_statistical_tests(self, *, samples: int = 128, seed: int = 42) -> Dict[str, Any]:
@@ -726,27 +915,122 @@ def build_feistel_sbox_dag(name: str, rounds: int = 2, *,
     return dag
 
 
+def build_simon32_dag(rounds: int = 3) -> CipherDAG:
+    """Build a reduced-round SIMON32/64 exact AND-RX ``CipherDAG``."""
+    dag = CipherDAG(f"SIMON32-{rounds}r")
+    x = dag.add_node("x0", "INPUT", 16)
+    y = dag.add_node("y0", "INPUT", 16)
+    for r in range(rounds):
+        r1 = dag.add_node(f"r1_{r}", "ROTATE", 16, [x], amount=1, direction="rol")
+        r8 = dag.add_node(f"r8_{r}", "ROTATE", 16, [x], amount=8, direction="rol")
+        r2 = dag.add_node(f"r2_{r}", "ROTATE", 16, [x], amount=2, direction="rol")
+        a = dag.add_node(f"and_{r}", "AND", 16, [r1, r8])
+        x_next = dag.add_node(f"xor_{r}", "XOR", 16, [y, a, r2])
+        x, y = x_next, x
+    dag.add_node("out_x", "OUTPUT", 16, [x])
+    dag.add_node("out_y", "OUTPUT", 16, [y])
+    return dag
+
+
+def build_simeck32_dag(rounds: int = 3) -> CipherDAG:
+    """Build a reduced-round Simeck32/64 exact AND-RX ``CipherDAG`` (CHES 2015)."""
+    dag = CipherDAG(f"SIMECK32-{rounds}r")
+    x = dag.add_node("x0", "INPUT", 16)
+    y = dag.add_node("y0", "INPUT", 16)
+    for r in range(rounds):
+        r5 = dag.add_node(f"r5_{r}", "ROTATE", 16, [x], amount=5, direction="rol")
+        r1 = dag.add_node(f"r1_{r}", "ROTATE", 16, [x], amount=1, direction="rol")
+        a = dag.add_node(f"and_{r}", "AND", 16, [x, r5])
+        x_next = dag.add_node(f"xor_{r}", "XOR", 16, [y, a, r1])
+        x, y = x_next, x
+    dag.add_node("out_x", "OUTPUT", 16, [x])
+    dag.add_node("out_y", "OUTPUT", 16, [y])
+    return dag
+
+
+def build_tea_dag(rounds: int = 2) -> CipherDAG:
+    """Build a reduced-round TEA 64-bit ARX Feistel ``CipherDAG`` (using SHIFT + MOD_ADD + XOR)."""
+    dag = CipherDAG(f"TEA-{rounds}r")
+    v0 = dag.add_node("v0", "INPUT", 32)
+    v1 = dag.add_node("v1", "INPUT", 32)
+    for r in range(rounds):
+        s4 = dag.add_node(f"shl4_{r}", "SHIFT", 32, [v1], amount=4, direction="shl")
+        s5 = dag.add_node(f"shr5_{r}", "SHIFT", 32, [v1], amount=5, direction="shr")
+        f = dag.add_node(f"f_{r}", "XOR", 32, [s4, v1, s5])
+        v0_next = dag.add_node(f"add0_{r}", "MOD_ADD", 32, [v0, f])
+        v0, v1 = v1, v0_next
+    dag.add_node("out_v0", "OUTPUT", 32, [v0])
+    dag.add_node("out_v1", "OUTPUT", 32, [v1])
+    return dag
+
+
+def build_xtea_dag(rounds: int = 2) -> CipherDAG:
+    """Build a reduced-round XTEA 64-bit ARX Feistel ``CipherDAG``."""
+    dag = CipherDAG(f"XTEA-{rounds}r")
+    v0 = dag.add_node("v0", "INPUT", 32)
+    v1 = dag.add_node("v1", "INPUT", 32)
+    for r in range(rounds):
+        s4 = dag.add_node(f"shl4_{r}", "SHIFT", 32, [v1], amount=4, direction="shl")
+        s5 = dag.add_node(f"shr5_{r}", "SHIFT", 32, [v1], amount=5, direction="shr")
+        x45 = dag.add_node(f"x45_{r}", "XOR", 32, [s4, s5])
+        f = dag.add_node(f"f_{r}", "MOD_ADD", 32, [x45, v1])
+        v0_next = dag.add_node(f"add0_{r}", "MOD_ADD", 32, [v0, f])
+        v0, v1 = v1, v0_next
+    dag.add_node("out_v0", "OUTPUT", 32, [v0])
+    dag.add_node("out_v1", "OUTPUT", 32, [v1])
+    return dag
+
+
+def build_twine_feistel_dag(rounds: int = 2) -> CipherDAG:
+    """Build a reduced-round TWINE-style 16-nibble Type-2 GFN ``CipherDAG``."""
+    from ..ciphers import twine as _twine
+
+    return build_feistel_sbox_dag("TWINE-Feistel", rounds=rounds, sbox=list(_twine.SBOX), branch_bits=16)
+
+
+def list_preset_dags() -> List[str]:
+    from .spn_ciphers import ALL_SPN_SPECS
+
+    return sorted(
+        list(ALL_SPN_SPECS)
+        + ["speck32", "simon32", "simeck32", "alzette", "tea", "xtea", "lblock-feistel", "twine-feistel"]
+    )
+
+
+def build_preset_dag(preset: str, rounds: int = 2) -> CipherDAG:
+    """Construct a named preset ``CipherDAG`` (14 SPNs + ARX + AND-RX + Feistel)."""
+    from .spn_ciphers import ALL_SPN_SPECS
+
+    key = str(preset or "present").strip().lower()
+    if key in ("speck", "speck32", "speck32/64"):
+        return build_speck32_dag(rounds=rounds)
+    if key in ("simon", "simon32", "simon32/64"):
+        return build_simon32_dag(rounds=rounds)
+    if key in ("simeck", "simeck32", "simeck32/64"):
+        return build_simeck32_dag(rounds=rounds)
+    if key == "alzette":
+        return build_alzette_dag(rounds=rounds)
+    if key == "tea":
+        return build_tea_dag(rounds=rounds)
+    if key == "xtea":
+        return build_xtea_dag(rounds=rounds)
+    if key in ("feistel", "lblock", "lblock-feistel"):
+        return build_feistel_sbox_dag("LBlock-Feistel", rounds=rounds, branch_bits=16)
+    if key in ("twine", "twine-feistel"):
+        return build_twine_feistel_dag(rounds=rounds)
+    if key in ALL_SPN_SPECS:
+        return build_spn_dag(ALL_SPN_SPECS[key], rounds=rounds)
+    raise ValueError(f"unsupported DAG preset: {preset} (choices: {', '.join(list_preset_dags())})")
+
+
 def analyze_preset_dag(preset: str, rounds: int = 2, *,
                        run_differential: bool = True,
                        run_linear: bool = True,
                        run_autoguess: bool = True,
                        run_stats: bool = True,
                        timeout: float = 20.0) -> Dict[str, Any]:
-    """Build a preset CipherDAG (SPNs / speck32 / alzette / lblock-feistel) and run CLAASP-style compilers."""
-    from .spn_ciphers import ALL_SPN_SPECS
-
-    key = str(preset or "present").strip().lower()
-    if key in ("speck", "speck32", "speck32/64"):
-        dag = build_speck32_dag(rounds=rounds)
-    elif key == "alzette":
-        dag = build_alzette_dag(rounds=rounds)
-    elif key in ("feistel", "lblock", "lblock-feistel"):
-        dag = build_feistel_sbox_dag("LBlock-Feistel", rounds=rounds, branch_bits=16)
-    elif key in ALL_SPN_SPECS:
-        dag = build_spn_dag(ALL_SPN_SPECS[key], rounds=rounds)
-    else:
-        choices = sorted(list(ALL_SPN_SPECS) + ["speck32", "alzette", "lblock-feistel"])
-        raise ValueError(f"unsupported DAG preset: {preset} (choices: {', '.join(choices)})")
+    """Build a preset CipherDAG (14 SPNs / ARX / AND-RX / Feistel) and run CLAASP-style compilers."""
+    dag = build_preset_dag(preset, rounds=rounds)
     out: Dict[str, Any] = {"summary": dag.summary()}
     if run_differential:
         out["differential"] = dag.search_differential(timeout=timeout)

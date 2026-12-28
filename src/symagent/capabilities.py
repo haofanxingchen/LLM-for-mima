@@ -811,6 +811,60 @@ CAPABILITIES: List[Dict[str, Any]] = [
                 "verifier": "key_recovery.plan_from_search", "status": "implemented-planner",
                 "direct_pilot": False,
             },
+            {
+                "cipher": c_slug, "method": "differential-hull", "engine": "cpsat",
+                "kind": "hull-lower-bound", "fixed_endpoints": True,
+                "verifier": "spn_hull.estimate_diff_hull", "status": "implemented",
+                "direct_pilot": True,
+            },
+            {
+                "cipher": c_slug, "method": "linear-hull", "engine": "cpsat",
+                "kind": "hull-lower-bound", "fixed_endpoints": True,
+                "verifier": "spn_hull.estimate_linear_hull", "status": "implemented",
+                "direct_pilot": True,
+            },
+        )
+    ],
+    *[
+        entry
+        for c_slug in ("rectangle", "skinny", "led", "midori", "prince")
+        for entry in (
+            {
+                "cipher": c_slug, "method": "differential-hull", "engine": "cpsat",
+                "kind": "hull-lower-bound", "fixed_endpoints": True,
+                "verifier": "spn_hull.estimate_diff_hull", "status": "implemented",
+                "direct_pilot": True,
+            },
+            {
+                "cipher": c_slug, "method": "linear-hull", "engine": "cpsat",
+                "kind": "hull-lower-bound", "fixed_endpoints": True,
+                "verifier": "spn_hull.estimate_linear_hull", "status": "implemented",
+                "direct_pilot": True,
+            },
+        )
+    ],
+    *[
+        entry
+        for c_slug in ("simon", "simeck", "tea", "xtea")
+        for entry in (
+            {
+                "cipher": c_slug, "method": "linear", "engine": "cipherdag-cpsat",
+                "kind": "linear-characteristic", "fixed_endpoints": True,
+                "verifier": "cipher_ir.analyze_preset_dag", "status": "implemented",
+                "direct_pilot": True,
+            },
+            {
+                "cipher": c_slug, "method": "impossible-differential", "engine": "cipherdag-cpsat",
+                "kind": "impossible-proof", "fixed_endpoints": True,
+                "verifier": "cipher_ir.CipherDAG.check_impossible_differential", "status": "implemented",
+                "direct_pilot": False,
+            },
+            {
+                "cipher": c_slug, "method": "zero-correlation-linear", "engine": "cipherdag-cpsat",
+                "kind": "zero-correlation-proof", "fixed_endpoints": True,
+                "verifier": "cipher_ir.CipherDAG.check_zero_correlation", "status": "implemented",
+                "direct_pilot": False,
+            },
         )
     ],
     *[

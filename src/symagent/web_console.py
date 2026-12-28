@@ -62,8 +62,13 @@ DAG_PRESETS: List[Dict[str, Any]] = [
     {"id": "gift-cofb", "label": "GIFTb-128 / GIFT-COFB (SPN 4-bit)", "default_rounds": 2},
     {"id": "photon", "label": "PHOTON-144 (Sponge SPN 4-bit)", "default_rounds": 1},
     {"id": "speck32", "label": "SPECK32/64 (ARX 模加)", "default_rounds": 3},
+    {"id": "simon32", "label": "SIMON32/64 (AND-RX)", "default_rounds": 4},
+    {"id": "simeck32", "label": "Simeck32/64 (AND-RX)", "default_rounds": 4},
     {"id": "alzette", "label": "Alzette-64 (ARX 盒)", "default_rounds": 2},
+    {"id": "tea", "label": "TEA-64 (SHIFT+ARX Feistel)", "default_rounds": 2},
+    {"id": "xtea", "label": "XTEA-64 (SHIFT+ARX Feistel)", "default_rounds": 2},
     {"id": "lblock-feistel", "label": "LBlock-64 (Feistel)", "default_rounds": 3},
+    {"id": "twine-feistel", "label": "TWINE-64 (GFN S-box)", "default_rounds": 3},
 ]
 
 EVOLVE_TARGETS: List[Dict[str, Any]] = [

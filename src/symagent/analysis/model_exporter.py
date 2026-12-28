@@ -86,9 +86,30 @@ def export_dimacs_cnf(dag: cipher_ir.CipherDAG, *, verify_pysat: bool = True) ->
             for j in range(node.bits):
                 src_idx = (j + amt) % node.bits if direction == "ror" else (j - amt) % node.bits
                 _add_eq_cnf(clauses, in_v[src_idx], out_v[j])
+        elif node.op == "SHIFT":
+            in_v = var_map[node.inputs[0]]
+            amt = int(node.params.get("amount", 0))
+            direction = str(node.params.get("direction", "shl")).lower()
+            for j in range(node.bits):
+                if direction == "shr":
+                    if j + amt < node.bits:
+                        _add_eq_cnf(clauses, in_v[j + amt], out_v[j])
+                    else:
+                        clauses.append([-out_v[j]])
+                else:
+                    if j >= amt:
+                        _add_eq_cnf(clauses, in_v[j - amt], out_v[j])
+                    else:
+                        clauses.append([-out_v[j]])
         elif node.op == "XOR":
             for j in range(node.bits):
                 _add_xor_chain_cnf(clauses, [var_map[inp][j] for inp in node.inputs], out_v[j], next_var)
+        elif node.op == "AND":
+            a_v = var_map[node.inputs[0]]
+            b_v = var_map[node.inputs[1]]
+            for j in range(node.bits):
+                # out_j => (a_j OR b_j)
+                clauses.append([-out_v[j], a_v[j], b_v[j]])
         elif node.op == "LINEAR":
             in_v = var_map[node.inputs[0]]
             for j, rmask in enumerate(node.params["linear_rows"]):
@@ -195,11 +216,20 @@ def export_smtlib2(dag: cipher_ir.CipherDAG, *, verify_z3: bool = True) -> Dict[
             direction = str(node.params.get("direction", "rol")).lower()
             op = "rotate_right" if direction == "ror" else "rotate_left"
             lines.append(f"(assert (= d_{nid} ((_ {op} {amt}) d_{node.inputs[0]})))")
+        elif node.op == "SHIFT":
+            amt = int(node.params.get("amount", 0))
+            direction = str(node.params.get("direction", "shl")).lower()
+            op = "bvlshr" if direction == "shr" else "bvshl"
+            lines.append(f"(assert (= d_{nid} ({op} d_{node.inputs[0]} (_ bv{min(amt, b)} {b}))))")
         elif node.op == "XOR":
             expr = f"d_{node.inputs[0]}"
             for inp in node.inputs[1:]:
                 expr = f"(bvxor {expr} d_{inp})"
             lines.append(f"(assert (= d_{nid} {expr}))")
+        elif node.op == "AND":
+            a_s = f"d_{node.inputs[0]}"
+            b_s = f"d_{node.inputs[1]}"
+            lines.append(f"(assert (= (bvand d_{nid} (bvnot (bvor {a_s} {b_s}))) (_ bv0 {b})))")
         elif node.op == "LINEAR":
             src = f"d_{node.inputs[0]}"
             rows = node.params["linear_rows"]
@@ -326,6 +356,20 @@ def export_cplex_lp(dag: cipher_ir.CipherDAG) -> Dict[str, Any]:
             for j in range(node.bits):
                 src_idx = (j + amt) % node.bits if direction == "ror" else (j - amt) % node.bits
                 constraints.append(f"rot_{nid}_{j}: d_{nid}_{j} - d_{node.inputs[0]}_{src_idx} = 0")
+        elif node.op == "SHIFT":
+            amt = int(node.params.get("amount", 0))
+            direction = str(node.params.get("direction", "shl")).lower()
+            for j in range(node.bits):
+                if direction == "shr":
+                    if j + amt < node.bits:
+                        constraints.append(f"shr_{nid}_{j}: d_{nid}_{j} - d_{node.inputs[0]}_{j + amt} = 0")
+                    else:
+                        constraints.append(f"shr_{nid}_{j}: d_{nid}_{j} = 0")
+                else:
+                    if j >= amt:
+                        constraints.append(f"shl_{nid}_{j}: d_{nid}_{j} - d_{node.inputs[0]}_{j - amt} = 0")
+                    else:
+                        constraints.append(f"shl_{nid}_{j}: d_{nid}_{j} = 0")
         elif node.op == "XOR":
             for j in range(node.bits):
                 dummy = f"k_xor_{aux_idx}"
@@ -333,6 +377,16 @@ def export_cplex_lp(dag: cipher_ir.CipherDAG) -> Dict[str, Any]:
                 integers.append(dummy)
                 lhs = " + ".join([f"d_{inp}_{j}" for inp in node.inputs] + [f"d_{nid}_{j}"])
                 constraints.append(f"xor_{nid}_{j}: {lhs} - 2 {dummy} = 0")
+        elif node.op == "AND":
+            a_id, b_id = node.inputs[0], node.inputs[1]
+            for j in range(node.bits):
+                av = f"w_{nid}_{j}"
+                binaries.append(av)
+                active_vars.append(av)
+                constraints.append(f"and_a_{nid}_{j}: {av} - d_{a_id}_{j} >= 0")
+                constraints.append(f"and_b_{nid}_{j}: {av} - d_{b_id}_{j} >= 0")
+                constraints.append(f"and_u_{nid}_{j}: d_{a_id}_{j} + d_{b_id}_{j} - {av} >= 0")
+                constraints.append(f"and_o_{nid}_{j}: {av} - d_{nid}_{j} >= 0")
         elif node.op == "LINEAR":
             for j, rmask in enumerate(node.params["linear_rows"]):
                 srcs = [f"d_{node.inputs[0]}_{i}" for i in range(node.bits) if (rmask >> i) & 1]
@@ -439,9 +493,26 @@ def export_minizinc(dag: cipher_ir.CipherDAG) -> Dict[str, Any]:
             direction = str(node.params.get("direction", "rol")).lower()
             idx_expr = f"(i + {amt}) mod {b}" if direction == "ror" else f"(i - {amt} + {b}) mod {b}"
             lines.append(f"constraint forall(i in 0..{b - 1})(d_{nid}[i] = d_{node.inputs[0]}[{idx_expr}]);")
+        elif node.op == "SHIFT":
+            amt = int(node.params.get("amount", 0))
+            direction = str(node.params.get("direction", "shl")).lower()
+            for j in range(b):
+                if direction == "shr":
+                    rhs = f"d_{node.inputs[0]}[{j + amt}]" if j + amt < b else "0"
+                else:
+                    rhs = f"d_{node.inputs[0]}[{j - amt}]" if j >= amt else "0"
+                lines.append(f"constraint d_{nid}[{j}] = {rhs};")
         elif node.op == "XOR":
             sum_expr = " + ".join(f"d_{inp}[i]" for inp in node.inputs)
             lines.append(f"constraint forall(i in 0..{b - 1})(({sum_expr}) mod 2 = d_{nid}[i]);")
+        elif node.op == "AND":
+            a_id, b_id = node.inputs[0], node.inputs[1]
+            lines.append(f"array[0..{b - 1}] of var 0..1: w_{nid};")
+            lines.append(
+                f"constraint forall(i in 0..{b - 1})("
+                f"w_{nid}[i] = max(d_{a_id}[i], d_{b_id}[i]) /\\ d_{nid}[i] <= w_{nid}[i]);"
+            )
+            obj_terms.append(f"sum(w_{nid})")
         elif node.op == "LINEAR":
             for j, rmask in enumerate(node.params["linear_rows"]):
                 srcs = [f"d_{node.inputs[0]}[{i}]" for i in range(b) if (rmask >> i) & 1]
@@ -507,19 +578,8 @@ def export_minizinc(dag: cipher_ir.CipherDAG) -> Dict[str, Any]:
 def export_all_formats(preset: str = "present", rounds: int = 2, *,
                        verify_live: bool = True, include_content: bool = False) -> Dict[str, Any]:
     """Compile a preset CipherDAG into DIMACS CNF, SMT-LIB2, CPLEX LP, and MiniZinc."""
-    from .spn_ciphers import ALL_SPN_SPECS
-
     key = str(preset or "present").strip().lower()
-    if key in ("speck", "speck32", "speck32/64"):
-        dag = cipher_ir.build_speck32_dag(rounds=rounds)
-    elif key == "alzette":
-        dag = cipher_ir.build_alzette_dag(rounds=rounds)
-    elif key in ("feistel", "lblock", "lblock-feistel"):
-        dag = cipher_ir.build_feistel_sbox_dag("LBlock-Feistel", rounds=rounds, branch_bits=16)
-    elif key in ALL_SPN_SPECS:
-        dag = cipher_ir.build_spn_dag(ALL_SPN_SPECS[key], rounds=rounds)
-    else:
-        raise ValueError(f"unsupported DAG preset: {preset}")
+    dag = cipher_ir.build_preset_dag(key, rounds=rounds)
 
     cnf = export_dimacs_cnf(dag, verify_pysat=verify_live)
     smt = export_smtlib2(dag, verify_z3=verify_live)
