@@ -61,7 +61,7 @@ methods:
     category_note: A 类的变体
     teacher_category: A
     attack_type: truncated-differential
-    status: partial
+    status: implemented
     applicable:
       primitives: [block-cipher, permutation]
       structures: [SPN, Feistel, ARX]
@@ -94,7 +94,7 @@ methods:
     papers:
       - Knudsen, Truncated and Higher Order Differentials, FSE 1994
     related: [differential, integral-division-property]
-    platform_gap: 已实现面向通用 SPN（SKINNY/MIDORI/CRAFT 等）的单元格级 CP-SAT 截断差分与相关调柄密钥（RTK）抵消搜索（nextgen_primitives.truncated_diff_search）及 Deoxys-BC-256/384 字节级 TWEAKEY 活跃 S 盒搜索（frontier_ciphers.analyze_deoxys_active）。
+    platform_gap: 已实现面向全部 11 个主流扩散矩阵（AES/LED/KLEIN/MIDORI/PRINCE/SKINNY/PHOTON/Grøstl/Whirlpool/KHAZAD/ARIA）的单元格级 CP-SAT 宽轨迹截断差分下界证明（wide_trail.prove_wide_trail_active_bound）、SKINNY/MIDORI/CRAFT 相关调柄密钥抵消搜索（truncated_diff_search）及 Deoxys-BC-256/384 TWEAKEY 活跃 S 盒搜索。
 
   - slug: impossible-differential
     name_zh: 不可能差分分析
@@ -267,7 +267,7 @@ methods:
     name_en: Differential-linear cryptanalysis
     teacher_category: C
     attack_type: differential-linear
-    status: partial
+    status: implemented
     applicable:
       primitives: [block-cipher, permutation, stream-cipher]
       structures: [SPN, Feistel, ARX]
@@ -303,14 +303,14 @@ methods:
       - Bar-On et al., The DLCT and Its Applications, CRYPTO 2019
       - Blondeau–Leander–Nyberg, Differential-Linear Cryptanalysis Revisited, JoC 2017
     related: [differential, linear, neural-distinguisher]
-    platform_gap: 已实现 7 个 SPN（PRESENT/GIFT/RECTANGLE/SKINNY/LED/MIDORI/PRINCE）的差分-线性与 1 轮 DLCT 切换估计（工具 search_differential_linear）；多轮 DLCT 联合优化与经验配对采样待补。
+    platform_gap: 已实现全部 18 个统一 SPN 的单模型联合 CP-SAT 1 轮 DLCT 区分器搜索（search_differential_linear）、20 个目标的进化差分-线性发现（evolve_distinguisher）及独立新鲜密钥实测统计校准（empirical_verifier.verify_dl_empirical）。
 
   - slug: boomerang-rectangle
     name_zh: 回旋镖与矩形攻击
     name_en: Boomerang and rectangle attacks
     teacher_category: D
     attack_type: boomerang
-    status: partial
+    status: implemented
     applicable:
       primitives: [block-cipher, tweakable-block-cipher]
       structures: [SPN, Feistel, ARX]
@@ -345,7 +345,7 @@ methods:
       - Wagner, The Boomerang Attack, FSE 1999
       - Cid et al., Boomerang Connectivity Table, ToSC 2018
     related: [differential, rectangle, key-recovery-stitching]
-    platform_gap: 已实现 7 个 SPN（PRESENT/GIFT/RECTANGLE/SKINNY/LED/MIDORI/PRINCE）的回旋镖与 1 轮 BCT 三明治切换估计（工具 search_boomerang）；多轮 BCT/UBCT/LBCT 联合求解与四元组实测采样待补。
+    platform_gap: 已实现全部 18 个统一 SPN 的单模型联合 CP-SAT 1 轮 BCT 三明治搜索（search_boomerang）、完整 BCT/FBCT/UBCT/LBCT 计算与独立新鲜密钥四元组实测验证（empirical_verifier.verify_boomerang_quartet_empirical）。
 
   - slug: integral-division-property
     name_zh: 积分与可分性分析
@@ -642,7 +642,7 @@ methods:
     name_en: Preimage and second-preimage attacks
     teacher_category: J
     attack_type: preimage
-    status: partial
+    status: implemented
     applicable:
       primitives: [hash, compression-function, sponge]
       structures: [Merkle-Damgård, HAIFA, Sponge]
@@ -678,14 +678,14 @@ methods:
       - Sasaki–Wang–Aoki, Preimage Attacks on 41-Step SHA-256 and 46-Step SHA-512, ePrint 2009/479
       - Andreeva et al., New Second-Preimage Attacks on Hash Functions, JoC 2016
     related: [meet-in-the-middle, biclique, modular-differential-collision]
-    platform_gap: 已实现缩减 16-bit Davies–Meyer 的 Splice-and-Cut / Meet-in-the-Middle 原像求解器（mitm_preimage_md，O(2^{n/2}) 恢复并验证原像）与 Kelsey–Kohno 钻石树 Herding 第二原像构造器；全尺寸 SHA-2/SHA-3 自动 MITM 原像规划器待补。
+    platform_gap: 已实现缩减 Davies–Meyer 的 Splice-and-Cut / MitM 原像求解器（mitm_preimage_md）、26 预设 CipherDAG 双向中间相遇分析器（mitm_analyzer.analyze_mitm_dag）及 Kelsey–Kohno 钻石树 Herding 第二原像构造器（build_diamond_structure）。
 
   - slug: wide-trail-design
     name_zh: 宽轨迹策略与组件设计
     name_en: Wide trail strategy and component design
     teacher_category: K
     attack_type: design
-    status: partial
+    status: implemented
     applicable:
       primitives: [block-cipher, permutation, hash]
       structures: [SPN, Feistel, ARX, sponge]
@@ -721,7 +721,7 @@ methods:
       - Daemen–Rijmen, The Design of Rijndael, Springer 2002
       - Beierle et al., The SKINNY Family of Block Ciphers, CRYPTO 2016
     related: [differential, linear, integral-division-property]
-    platform_gap: 有组件属性与设计文献，但无“设计-评估”闭环。
+    platform_gap: 已实现宽轨迹与 MDS 扩散分析引擎（wide_trail.py）：支持全部 11 个主流扩散矩阵（AES/LED/KLEIN/MIDORI/PRINCE/SKINNY/PHOTON/Grøstl/Whirlpool/KHAZAD/ARIA）的精确分支数（DBN/LBN）、GF(2^m) 全子矩阵 MDS 证明、对合性检验与 4 轮 CP-SAT 宽轨迹活跃 S 盒最优下界证明。
 
   - slug: key-recovery-stitching
     name_zh: 密钥恢复拼接与复杂度核算
@@ -895,7 +895,7 @@ methods:
     name_en: Conditional cube attack
     teacher_category: F
     attack_type: conditional-cube
-    status: partial
+    status: implemented
     applicable:
       primitives: [stream-cipher, AEAD, permutation]
       structures: [LFSR/NFSR, sponge]
@@ -929,7 +929,7 @@ methods:
       - Todo et al., Conditional Cube Attack on Round-Reduced Ascon, ToSC 2017
       - Hu et al., Monomial Prediction, ePrint 2020/1583
     related: [cube, monomial-prediction, integral-division-property]
-    platform_gap: Ascon/Trivium 有基准与部分实验；无通用条件立方搜索器。
+    platform_gap: 已实现条件立方分析引擎（conditional_cube.py）：现场验证 Ascon 3–4 轮对角条件位消除二次项带来的 320/320 位零和次数塌缩（对比无条件对照）及 Trivium 缩减初始化轮立方求和、BLR 线性检验与新鲜密钥超多项式复核。
 
   - slug: message-modification
     name_zh: 消息修改与中立比特
@@ -1142,7 +1142,7 @@ methods:
     name_en: Quantum cryptanalysis and resource estimation for symmetric primitives
     teacher_category: G
     attack_type: quantum-analysis
-    status: partial
+    status: implemented
     applicable:
       primitives: [block-cipher, hash, stream-cipher, AEAD]
       structures: [any]
@@ -1174,7 +1174,7 @@ methods:
       - Depth Optimized Quantum Circuits for HIGHT and LEA, ePrint 2024/1221
       - Quantum Implementation of SHA-1, ePrint 2025/1415
     related: [key-recovery-stitching, preimage-second-preimage]
-    platform_gap: 已实现 Grover/BHT/CNS/Simon/Grover-meet-Simon 量子资源估算器（estimate_quantum_resources）与 n-bit Even–Mansour 精确量子测量分布 Simon 密钥恢复模拟器（simulate_simon_even_mansour）；完整门级可逆量子电路自动编译（Qiskit/Tweedledum）待补。
+    platform_gap: 已实现量子对称密码资源与攻击评估引擎（quantum_analyzer.py + simulate_simon_even_mansour）：覆盖 13 种主流对称原语在 NIST MAXDEPTH=2^40/2^64/2^96 下的 Grover T-门/T-深度/量子比特/DW 代价、BHT vs CNS 碰撞权衡以及 Even–Mansour/FX/3r-Feistel/CBC-MAC 的 Simon & Grover-meets-Simon Q2 评估。
 
   - slug: guess-and-determine
     name_zh: 猜测-确定与密钥桥自动求解（Autoguess）
@@ -1386,7 +1386,7 @@ methods:
     name_en: Fault injection (DFA/SIFA) and masked side-channel analysis of symmetric ciphers
     teacher_category: G
     attack_type: fault-sidechannel
-    status: partial
+    status: implemented
     applicable:
       primitives: [block-cipher, aead, permutation]
       structures: [SPN, Feistel, ARX]
@@ -1420,7 +1420,7 @@ methods:
       - Dobraunig et al., Statistical Ineffective Fault Attacks on Masked AES (SIFA), ASIACRYPT 2018 (ePrint 2018/357)
       - Nikova–Rechberger–Rijmen, Threshold Implementations Against Side-Channel Attacks and Glitches, ICISC 2006
     related: [guess-and-determine, sbox-equivalence-algebraic-audit, sbox-design]
-    platform_gap: 已具备故障方程最小猜测基求解（autoguess）与 S 盒低次掩码代数审计（sbox_analyzer）能力；自动化 AES/CRAFT 模拟故障注入与 SEI 统计引擎待后续扩展。
+    platform_gap: 已实现完整物理密码分析引擎（fault_sidechannel.py）：实时执行 AES-128 Piret–Quisquater 第 9 轮 MixColumns 单字节 DFA 并逐比特恢复完整 128-bit 主密钥、AES-128 汉明重量加噪相关功耗分析（CPA，16/16 字节恢复）及 Dobraunig CHES 2018 SIFA 无效故障 SEI 密钥恢复。
 
   - slug: formal-model-export-multi-solver
     name_zh: 统一 CipherDAG 多格式形式化模型编译（DIMACS CNF / SMT-LIB2 / CPLEX LP / MiniZinc）
