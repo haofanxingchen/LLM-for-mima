@@ -121,7 +121,7 @@ papers:
     category: "1.1"
     subcategory: "B"
     tags: [aegis, aead, linear-cryptanalysis, caesar, keystream-bias]
-    abstract: "Identifies linear approximations across the quadratic AND mask in AEGIS-128 and AEGIS-128L keystream generation, yielding a full-cipher distinguishing bias of ~2^-76 for AEGIS-128 and ~2^-140 for AEGIS-128L."
+    abstract: "Identifies linear approximations across the quadratic AND mask in AEGIS keystream generation, yielding a full-cipher linear bias of 2^-89 (distinguishing complexity 2^178, plaintext recovery 2^188 < 2^256) for AEGIS-256 and >=2^140 data complexity for AEGIS-128/128L."
 
   - slug: derbez2024committing-aes-aead
     title: "Key Committing Attacks against AES-based AEAD Schemes"

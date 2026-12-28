@@ -14,7 +14,7 @@ tags: [paper-reproduction, AEGIS, 1.1-B, minaud2014aegis-linear]
 - **严格边界**：严格边界：验证 AEGIS-128L IETF 官方测试向量及二次 AND 掩码相关性 1/2 机理，不含 2^140 全密文线性区分实验。
 
 ## 2. 论文核心要点
-- **核心摘要与技术贡献**：Identifies linear approximations across the quadratic AND mask in AEGIS-128 and AEGIS-128L keystream generation, yielding a full-cipher distinguishing bias of ~2^-76 for AEGIS-128 and ~2^-140 for AEGIS-128L.
+- **核心摘要与技术贡献**：Identifies linear approximations across the quadratic AND mask in AEGIS keystream generation, yielding a full-cipher linear bias of 2^-89 (distinguishing complexity 2^178, plaintext recovery 2^188 < 2^256) for AEGIS-256 and >=2^140 data complexity for AEGIS-128/128L.
 
 ## 3. 平台复现方案与实测结果（已独立复核 `verified=True`）
 - **复现模块**：`src/symagent/analysis/paper_repro_batch14.py::_repro_509_minaud2014_aegis_linear`（确定性实时计算与自动断言核验）。

@@ -1,6 +1,6 @@
 # SymAgent 全知识库 100 种对称密码算法攻击轮数与论文出处总览
 
-> 更新时间：`2026-12-28T20:04:14`｜算法总数：**100**（100% 实测参考实现与官方 KAT 核验）｜攻击基准记录：**301**｜知识库论文总数：**534**（100% 复现与技能化）。
+> 更新时间：`2026-12-28T20:40:57`｜算法总数：**100**（100% 实测参考实现与官方 KAT 核验）｜攻击基准记录：**301**｜知识库论文总数：**534**（100% 复现与技能化）。
 > **威胁模型声明**：下表严格区分“全模型最高触及轮数”（含相关密钥 RK、弱密钥 WK、双团 Biclique、半自由起始 SFS、Nonce 误用/密钥承诺等）与“标准单密钥 / 固定 IV 非双团前沿”，并逐一注明精确来源论文。
 
 ## 1. 全 100 种算法最新攻击轮数与论文出处总表
@@ -8,7 +8,7 @@
 | # | 算法 | 类型 | 最高攻破/总轮数 | 模型与攻击类型 | 复杂度 (T / D) | 出处论文（作者·会议/年份·Slug） | 标准单密钥/固定 IV 非双团前沿 |
 | ---: | --- | --- | --- | --- | --- | --- | --- |
 | 1 | **ACORN-128 v3** (`acorn`) | aead | **703/1792** | `single-key` · cube | 2^64.0 / 2^32.0 | [Key-Committing, Cube, and SMT State-Recovery Cryptanalysis of ACORN-128 v3](https://eprint.iacr.org/2024/1068)（CAESAR / ToSC AEAD Cryptanalysis Li…, 2024, `m47-acorn-committing-cube-2024`） | 同左（标准模型） |
-| 2 | **AEGIS-128L** (`aegis`) | aead | **10/10** | `nonce-misuse` · committing-cmt | 2^48.0 / 2^4.0 | [Key Committing Attacks against AES-based AEAD Schemes](https://doi.org/10.46586/tosc.v2024.i1.135-157)（Patrick Derbez, Pierre-Alain Fouque…, 2024, `derbez2024committing-aes-aead`） | 10/10r linear-keystream-bias（Linear Biases in AEGIS Keystream, 2014, `minaud2014aegis-linear`） |
+| 2 | **AEGIS-128L** (`aegis`) | aead | **16/16** | `single-key` · linear-keystream-bias | 2^178.0 / 2^178.0 | [Linear Biases in AEGIS Keystream](https://eprint.iacr.org/2014/761)（Brice Minaud, 2014, `minaud2014aegis-linear`） | 同左（标准模型） |
 | 3 | **AES (Rijndael)** (`aes`) | block | **14/14** | `single-key` · biclique | 2^254.42 / 2^40.0 | [Biclique Cryptanalysis of the Full AES](https://eprint.iacr.org/2011/449)（Andrey Bogdanov, Dmitry Khovratovic…, 2011, `bogdanov2011biclique`） | 10/14r meet-in-the-middle（Meet-in-the-Middle Attacks on 10-Round AE…, 2016, `li2016aes256-10r-mitm`） |
 | 4 | **AES-GCM** (`aes-gcm`) | aead | **10/10** | `key-committing` · committing-cmt | 2^20.0 / 2^2.0 | [How to Abuse and Fix Authenticated Encryption Without Key Commitment](https://eprint.iacr.org/2020/1456)（Ange Albertini, Thai Duong, Shay Gu…, 2020, `eprint-2020-1456-committing-aead-albertini`） | 暂无标准单密钥/固定 IV 破译（仅左列模型） |
 | 5 | **AES-GCM-SIV** (`aes-gcm-siv`) | aead | **10/10** | `key-committing` · committing-cmt | 2^64.0 / 2^2.0 | [Efficient Schemes for Committing Authenticated Encryption](https://eprint.iacr.org/2022/268)（Mihir Bellare, Viet Tung Hoang, 2022, `eprint-2022-268-bellare-hoang-committing`） | 暂无标准单密钥/固定 IV 破译（仅左列模型） |

@@ -17,6 +17,7 @@ cipher:
     rounds: 14
     round_function: "前 r 轮 SubCells -> AddConstant -> AddRoundTweakey -> PermuteCells(P) -> MixColumns；中层反射 S->M->S；后 r 轮逆序并异或 alpha 常量。"
     key_schedule: "Tweakey 由固定 k1 与每轮经 h 置换的 64 位 Tweak 构成；首尾白化分别使用 k0 与 k0' = (k0 >>> 1) ^ (k0 >> 63)。"
+    round_constants: "64 位轮常量 RC_1..RC_r 取自 pi 十六进制小数，中层反射常量 alpha = 0x243F6A8885A308D3。"
     linear_layer: "4x4 半字节置换 P 与对合二进制矩阵 M（每行异或同列其余 3 元素）。"
 variants:
   - name: MANTIS5

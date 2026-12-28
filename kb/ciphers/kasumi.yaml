@@ -16,6 +16,7 @@ cipher:
     rounds: 8
     round_function: "奇数轮先 FL 后 FO，偶数轮先 FO 后 FL；FO 为 3 轮内嵌 Feistel，每轮调用含 S9/S7 的非均匀 FI 函数。"
     key_schedule: "128 位主密钥分为 8 个 16 位字 K1..K8 并与常量 C1..C8 异或得 K'，经循环左移生成 KL/KO/KI 子密钥。"
+    round_constants: "8 个 16 位密钥派生常量 C1..C8 = [0x0123, 0x4567, 0x89AB, 0xCDEF, 0xFEDC, 0xBA98, 0x7654, 0x3210]，与 K1..K8 异或生成 K'。"
     linear_layer: "32 位密钥相关 FL 逻辑与/或+1 位循环左移层。"
 variants:
   - name: KASUMI

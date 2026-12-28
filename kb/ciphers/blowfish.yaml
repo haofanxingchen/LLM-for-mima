@@ -17,6 +17,7 @@ cipher:
     rounds: 16
     round_function: "F(xL) = (((S0[a] + S1[b]) mod 2^32) ^ S2[c]) + S3[d] mod 2^32，共 16 轮 Feistel 及末轮 P17/P18 白化。"
     key_schedule: "用 pi 小数初始化 P[0..17] 与 S0..S3[0..255]，异或密钥后迭代加密全零状态 521 次替换全部 P/S 表项。"
+    round_constants: "圆周率 pi 十六进制小数部分初始化 P[0..17]（0x243F6A88, 0x85A308D3, ...）及 S0..S3 共 1042 个 32 位初始常量字。"
     linear_layer: "Feistel 左右 32 位交换与 32 位模加/异或混合。"
 variants:
   - name: Blowfish-64

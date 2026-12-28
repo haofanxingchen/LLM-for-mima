@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-28T20:00:10",
+  "generated_at": "2026-12-28T20:41:05",
   "nodes": [
     {
       "id": "cipher:acorn",
@@ -15975,7 +15975,7 @@
         ],
         "abstract": "Establishes tight birthday-bound nonce-respecting privacy and authenticity bounds for GIFT-COFB (~2^64 queries) and analyzes forgery/committing properties of COFB modes.",
         "notes": "",
-        "elapsed_seconds": 0.011,
+        "elapsed_seconds": 0.01,
         "metrics": {
           "gift_cofb_multiblock_ad_ok": true,
           "tampered_tag_rejected": true,
@@ -17408,7 +17408,7 @@
         ],
         "abstract": "Proves tighter upper bounds on the algebraic degree growth of low-degree power maps over binary fields and mounts key-recovery attacks against full-round MiMC-n/n over F_{2^n}.",
         "notes": "",
-        "elapsed_seconds": 0.006,
+        "elapsed_seconds": 0.005,
         "metrics": {
           "gf2_7_mimc_exact_anf_degrees": {
             "r1": 2,
@@ -21983,7 +21983,7 @@
         ],
         "abstract": "Extends single-key Demirci-Selçuk meet-in-the-middle cryptanalysis to 10 out of 14 rounds of AES-256 with data 2^111, time 2^253, and memory 2^211.2.",
         "notes": "",
-        "elapsed_seconds": 0.035,
+        "elapsed_seconds": 0.031,
         "metrics": {
           "aes_4r_min_active_sboxes": 25,
           "aes_4r_verified": true,
@@ -22032,7 +22032,7 @@
         ],
         "abstract": "Introduces the MiMC family of low-multiplicative-complexity block ciphers and hash functions (x -> (x + k + c_i)^3 or ^7) tailored for SNARKs, STARKs, and MPC.",
         "notes": "",
-        "elapsed_seconds": 0.618,
+        "elapsed_seconds": 0.601,
         "metrics": {
           "mimc_bn254_bijection_ok": true,
           "mimc_gf129_bijection_ok": true,
@@ -22468,7 +22468,7 @@
         ],
         "abstract": "Discovers new RC4 keystream biases and executes the practical NOMORE attack recovering arbitrary HTTP cookies in TLS (~52 hours) and decrypting WPA-TKIP packets in minutes.",
         "notes": "",
-        "elapsed_seconds": 0.499,
+        "elapsed_seconds": 0.487,
         "metrics": {
           "rc4_128_kat_ok": true,
           "samples": 12288,
@@ -23791,7 +23791,7 @@
         "repro_ciphers": [
           "aegis"
         ],
-        "abstract": "Identifies linear approximations across the quadratic AND mask in AEGIS-128 and AEGIS-128L keystream generation, yielding a full-cipher distinguishing bias of ~2^-76 for AEGIS-128 and ~2^-140 for AEGIS-128L.",
+        "abstract": "Identifies linear approximations across the quadratic AND mask in AEGIS keystream generation, yielding a full-cipher linear bias of 2^-89 (distinguishing complexity 2^178, plaintext recovery 2^188 < 2^256) for AEGIS-256 and >=2^140 data complexity for AEGIS-128/128L.",
         "notes": "",
         "elapsed_seconds": 0.001,
         "metrics": {
@@ -24871,7 +24871,7 @@
         ],
         "abstract": "Measures single-byte and double-byte statistical biases across the full RC4 keystream and demonstrates practical plaintext recovery of TLS session cookies with ~2^24–2^30 sessions.",
         "notes": "",
-        "elapsed_seconds": 0.655,
+        "elapsed_seconds": 0.646,
         "metrics": {
           "rc4_rfc6229_kat_ok": true,
           "samples": 16384,
@@ -26496,7 +26496,7 @@
         ],
         "abstract": "Exploits linear hull clustering of single-bit linear trails in PRESENT to mount a 26/31-round single-key multidimensional linear attack on PRESENT-80 (the non-biclique single-key benchmark).",
         "notes": "",
-        "elapsed_seconds": 5.477,
+        "elapsed_seconds": 4.787,
         "metrics": {
           "present_4r_linear_status": "OPTIMAL",
           "present_roundtrip_ok": true,
@@ -56766,12 +56766,6 @@
       "label": "标题提及"
     },
     {
-      "source": "paper:minaud2014aegis-linear",
-      "target": "cipher:aegis",
-      "type": "mentions",
-      "label": "标题提及"
-    },
-    {
       "source": "paper:derbez2024committing-aes-aead",
       "target": "cipher:aegis",
       "type": "mentions",
@@ -56978,7 +56972,7 @@
   ],
   "stats": {
     "total_nodes": 1265,
-    "total_edges": 4410,
+    "total_edges": 4409,
     "node_types": {
       "category": 79,
       "cipher": 100,
@@ -56990,7 +56984,7 @@
       "analyzes": 708,
       "extends": 760,
       "in_category": 534,
-      "mentions": 671,
+      "mentions": 670,
       "reproduced_by": 534,
       "uses_method": 1203
     },

@@ -15,6 +15,8 @@ cipher:
     digest_bits: 128
     rounds: 48
     round_function: "3 轮每轮 16 步 ARX 变换，非线性布尔函数分别为 F=(b&c)|(~b&d)、G=(b&c)|(b&d)|(c&d)、H=b^c^d，末状态与初值做 Davies-Meyer 模 2^32 加法。"
+    message_schedule: "512 位消息块切分为 16 个 32 位小端字 X[0..15]，3 轮按固定置换索引（顺序、步长 4、比特反转序）复用。"
+    padding: "Merkle-Damgård 填充：末尾补 0x80、补零至长度模 512 余 448 比特并追加 64 位小端原始位长。"
     round_constants: "第 1 轮 0x00000000，第 2 轮 0x5A827999，第 3 轮 0x6ED9EBA1。"
 variants:
   - name: MD4

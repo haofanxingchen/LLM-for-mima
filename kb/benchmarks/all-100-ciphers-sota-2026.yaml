@@ -150,20 +150,21 @@ attacks:
     notes: "Key-committing (CMT-1/CMT-4) attacks against full AEGIS-128L (Derbez, Fouque, Isobe, Rahman & Schrottenloher, IACR ToSC 2024(1)); standard nonce-respecting AEAD confidentiality/authenticity remains secure."
 
   - cipher_slug: aegis
-    variant: AEGIS-128L
+    variant: AEGIS-256
     attack_type: linear-keystream-bias
     model: single-key
     access_model: KPA
-    distinguisher_rounds: 10
-    rounds_broken: null
-    total_rounds: 10
-    time_log2: 140.0
-    data_log2: 140.0
+    distinguisher_rounds: 16
+    rounds_broken: 16
+    total_rounds: 16
+    probability_log2: -89.0
+    time_log2: 178.0
+    data_log2: 178.0
     memory_log2: 32.0
     source_slug: minaud2014aegis-linear
     year: 2014
     verified: true
-    notes: "Full-round AEGIS-128L linear keystream distinguisher (Minaud, SAC 2014, ePrint 2014/761): bias ~2^-140 (exceeds 128-bit key security only marginally for AEGIS-128L, ~2^-76 for AEGIS-128)."
+    notes: "Full-round AEGIS-256 linear keystream distinguisher (Minaud, SAC 2014 / ePrint 2018/292): bias 2^-89 yields distinguishing complexity 2^178 (< 2^256 key size; 2^188 for partial plaintext recovery); for AEGIS-128L (128-bit key), the analogous bias requires >= 2^140 blocks and does not beat exhaustive key search."
 
   - cipher_slug: gift-cofb
     variant: GIFT-COFB

@@ -17,6 +17,7 @@ cipher:
     effective_rounds: 8.5
     round_function: "每轮对 4 个 16 位字做乘法/加法密钥混合后进入 MA（乘法-加法）双分支非线性结构并交换中间两字；第 9 半轮做输出密钥变换。"
     key_schedule: "128 位密钥每次循环左移 25 位依次切分出 52 个 16 位加密子密钥。"
+    round_constants: "无独立轮常量（52 个 16 位子密钥全部由 128 位主密钥循环左移 25 位派生；模 65537 乘法中 0x0000 编码 2^16）。"
     linear_layer: "MA 结构跨字混合及轮间中间二字置换。"
 variants:
   - name: IDEA

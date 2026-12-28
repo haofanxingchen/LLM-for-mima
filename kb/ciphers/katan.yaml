@@ -17,6 +17,7 @@ cipher:
     round_function: "每轮按 1/2/3 拍（对应 KATAN32/48/64）计算二次布尔反馈函数 f_a(L1, IR, k_a) 与 f_b(L2, k_b) 并交叉移入 L2/L1。"
     key_schedule: "80 位 LFSR（x^80 + x^61 + x^50 + x^13 + 1）展开为 508 位轮子密钥。"
     round_constants: "8 位 LFSR（x^8 + x^7 + x^5 + x^3 + 1）全 1 初态生成的 254 位不规则序列 IR。"
+    linear_layer: "双移位寄存器 L1/L2 逐拍 1 位移位交叉反馈及固定抽头位选择（KATAN32: L1=13/L2=19, KATAN48: 19/29, KATAN64: 25/39）。"
 variants:
   - name: KATAN32
     block_bits: 32

@@ -25,7 +25,12 @@ variants:
     block_bits: 256
     key_bits: 128
     rounds: 10
-    notes: "CAESAR 优胜与 IETF CFRG 标准主力变体（128 位密钥/Nonce/Tag）"
+    notes: "CAESAR 优胜与 IETF CFRG 标准主力变体（128 位密钥/Nonce/Tag，每步处理 256 位消息）"
+  - name: AEGIS-256
+    block_bits: 256
+    key_bits: 256
+    rounds: 16
+    notes: "IETF CFRG 标准 256 位密钥/256 位 Nonce 变体（6 路 128 位状态共 768 位，16 轮初始化）"
 components:
   - kind: permutation
     name: AEGIS-128L 8-Lane Parallel AESRound StateUpdate

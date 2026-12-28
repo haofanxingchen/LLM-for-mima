@@ -18,6 +18,7 @@ cipher:
     rounds: 40
     round_function: "底层 GIFTb-128 为 40 轮 SPN（4 位 GIFT S 盒 + 128 位 PermBits + U/V 轮密钥与 6 位轮常量）；COFB 模式用 G(Y1||Y2)=(Y2, Y1<<<1) 与 GF(2^64) 倍乘偏移 L 做反馈混合。"
     key_schedule: "128 位密钥按 8 个 16 位字循环移位（w6>>>2, w7>>>12）每轮提取 64 位轮密钥 U||V。"
+    round_constants: "GIFT-128 6 位 LFSR 轮常量序列（c5..c0）每轮异或至状态比特 3,7,11,15,19,23 与常量 1 在比特 127。"
     linear_layer: "GIFT-128 128 位比特置换 PermBits 与 COFB 64 位偏移掩码 L。"
 variants:
   - name: GIFT-COFB

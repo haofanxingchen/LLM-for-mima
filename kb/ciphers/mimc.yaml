@@ -18,6 +18,7 @@ cipher:
     binary_field: "GF(2^129) / (x^129 + x^5 + 1)"
     round_function: "MiMC-p/p: x <- (x + k + c_i)^7 mod p（91 轮）+ 末轮加 k；MiMC-129/129: x <- (x ^ k ^ c_i)^3 in GF(2^129)（82 轮）+ 末轮异或 k。"
     round_constants: "c_0 = 0，c_i 由 SHA3-256 哈希链确定性派生。"
+    linear_layer: "单分支标量幂映射恒等线性层（无额外矩阵扩散；依赖有限域加法与低次幂映射 x -> (x + k + c_i)^d 实现全状态非线性混合）。"
 variants:
   - name: MiMC-p/p-BN254
     block_bits: 256
