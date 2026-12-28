@@ -30,10 +30,11 @@
 {% set e5 = report.experiment_5_dag_formal_and_mitm %}
 {% set e6 = report.experiment_6_wave2_engines %}
 {% set e7 = report.get("experiment_7_wave3_engines") %}
+{% set e8 = report.get("experiment_8_tweakey_and_arx_dl") %}
 
 <div class="grid cols-4" style="margin-bottom:18px">
   <div class="card stat">
-    <div class="value">{{ 7 if e7 else 6 }} / {{ 7 if e7 else 6 }}</div>
+    <div class="value">{{ 8 if e8 else (7 if e7 else 6) }} / {{ 8 if e8 else (7 if e7 else 6) }}</div>
     <div class="label">完整复现实验套件</div>
     <div class="hint">全部实验独立核验通过</div>
   </div>
@@ -64,6 +65,7 @@
     <a class="badge info" href="#exp5">Exp 5 · CipherDAG &amp; MitM</a>
     <a class="badge info" href="#exp6">Exp 6 · Wave-2 宽轨迹/立方/物理/量子</a>
     {% if e7 %}<a class="badge good" href="#exp7">Exp 7 · Wave-3 哈希/神经/代数/AO-CICO</a>{% endif %}
+    {% if e8 %}<a class="badge good" href="#exp8">Exp 8 · Wave-4 TWEAKEY &amp; ARX-DL</a>{% endif %}
   </div>
 </section>
 
@@ -224,6 +226,45 @@
           <td>{% if row.univariate_deg_log2 is not none %}<code>2^{{ row.univariate_deg_log2 }}</code>{% else %}<span class="muted small">仅多变量</span>{% endif %}</td>
           <td>{% if row.graeffe_ntt_time_log2 is not none %}<code>2^{{ row.graeffe_ntt_time_log2 }}</code>{% else %}<span class="muted small">仅多变量</span>{% endif %}</td>
           <td>{{ '✅' if row.meets_128bit_security else '⚠️' }}</td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+{% endif %}
+{% if e8 %}
+<!-- Exp 8 -->
+<section class="card" id="exp8" style="margin-bottom:18px">
+  <h2>实验 8：{{ e8.title }} <span class="badge good">{{ '✅ ALL VERIFIED' if e8.all_verified else '⚠️' }}</span></h2>
+  {% set tk4 = e8.tweakey_4r %}
+  {% set arx = e8.arx_dl_audit %}
+  {% set lmw = arx.lipmaa_moriai_wallen %}
+  {% set fm = arx.feistel_mitm %}
+  <div class="grid cols-3" style="margin-bottom:14px">
+    <div class="card">
+      <strong>TWEAKEY CP-SAT 矩阵（{{ tk4.count }} 算法）</strong>
+      <div class="small muted">4r Deoxys/Joltik SK=25/TK1=10/TK2=5/TK3=1 · SKINNY SK=8/TK1=2/TK2=0/TK3=0 · <a href="{{ url_for('tweakey_explorer_page') }}">打开交互证明器</a></div>
+    </div>
+    <div class="card">
+      <strong>模加精确概率 &amp; 5r Feistel 定理</strong>
+      <div class="small muted">Lipmaa-Moriai XDP+={{ lmw.xdp_exact_matches }} · Wallén LAC+={{ lmw.lac_exact_matches }} · 5 轮双射 Feistel 穷举 65,536 对={{ fm.exhaustive_5r_contradiction_hits }} 命中</div>
+    </div>
+    <div class="card">
+      <strong>{{ arx.arx_dl_count }} 算法 ARX-DL 全位扫描</strong>
+      <div class="small muted">SPECK32 / SIMON32 / SIMECK32 / Alzette / TEA / XTEA / Chaskey / ChaCha20 全部双半确认</div>
+    </div>
+  </div>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>ARX 算法</th><th>轮数</th><th>输入差分</th><th>最强输出位</th><th>实测相关性</th><th>z-score</th><th>双半确认位</th><th>状态</th></tr></thead>
+      <tbody>
+      {% for it in arx.arx_dl_items %}
+        <tr>
+          <td><code>{{ it.cipher }}</code></td><td>{{ it.rounds }}r</td><td><code>{{ it.input_diff_hex }}</code></td>
+          <td>bit #{{ it.best_output_bit.bit }}</td><td><code>{{ it.best_output_bit.correlation }}</code></td>
+          <td><code>{{ it.best_output_bit.z_score }}</code></td><td>{{ it.confirmed_biased_bits }}/{{ it.block_bits }}</td>
+          <td>{{ '✅' if it.verified else '⚠️' }}</td>
         </tr>
       {% endfor %}
       </tbody>

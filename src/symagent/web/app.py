@@ -1640,6 +1640,35 @@ def create_app(db_path: Path | None = None) -> Flask:
         items = _build_compare_items(conn, raw_list[:6])
         return jsonify({"count": len(items), "items": items})
 
+    _tweakey_explorer_cache: Dict[int, Dict[str, Any]] = {}
+
+    def _get_tweakey_data(rounds: int) -> Dict[str, Any]:
+        r = 3 if rounds <= 3 else (5 if rounds >= 5 else 4)
+        if r not in _tweakey_explorer_cache:
+            from ..analysis import tweakey_analyzer
+
+            _tweakey_explorer_cache[r] = tweakey_analyzer.audit_all_tweakey_ciphers(rounds=r, timeout=15.0)
+        return _tweakey_explorer_cache[r]
+
+    @app.route("/tweakey-explorer")
+    def tweakey_explorer_page():
+        try:
+            r = int(request.args.get("rounds", "4"))
+        except ValueError:
+            r = 4
+        r = 3 if r <= 3 else (5 if r >= 5 else 4)
+        data = _get_tweakey_data(r)
+        return render_template("tweakey_explorer.html", data=data, rounds=r)
+
+    @app.route("/api/tweakey-explorer.json")
+    def api_tweakey_explorer_json():
+        try:
+            r = int(request.args.get("rounds", "4"))
+        except ValueError:
+            r = 4
+        r = 3 if r <= 3 else (5 if r >= 5 else 4)
+        return jsonify(_get_tweakey_data(r))
+
     @app.route("/health")
     def health():
         return jsonify({"ok": True, "platform": cfg["platform"]["name"]})

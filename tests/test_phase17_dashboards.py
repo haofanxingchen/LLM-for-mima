@@ -54,7 +54,8 @@ def test_benchmarks_report_page_and_api_7_experiments(tmp_path):
     assert rep["experiment_6_wave2_engines"]["wide_trail"]["count"] >= 12
     assert rep["experiment_6_wave2_engines"]["all_verified"] is True
     assert rep["experiment_7_wave3_engines"]["all_verified"] is True
+    assert rep["experiment_8_tweakey_and_arx_dl"]["all_verified"] is True
 
     md_text = (ROOT / "docs" / "platform_research_benchmarks.md").read_text(encoding="utf-8")
-    assert "## 实验 7：" in md_text
+    assert "## 实验 7：" in md_text and "## 实验 8：" in md_text
     assert "`None`" not in md_text

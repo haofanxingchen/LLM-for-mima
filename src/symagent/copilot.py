@@ -292,6 +292,7 @@ def _detect_intents(prompt: str) -> List[str]:
         ("hash_multistep_herding", ("消息修改", "中立比特", "可扩展消息", "钻石放牧", "herding", "nostradamus", "第二原像", "模差分碰撞")),
         ("algebraic_immunity", ("代数免疫", "零化子", "courtois", "annihilator", "freelunch", "macaulay")),
         ("tweakey_cpsat", ("tweakey", "相关调柄", "调柄密钥", "tk1", "tk2", "tk3", "related-tweakey", "rtk")),
+        ("arx_dl_sweep", ("lipmaa", "moriai", "wallen", "xdp+", "lac+", "模加差分", "arx差分线性", "feistel不可能")),
         ("spn_hull", ("差分壳", "线性壳", "多轨迹", "聚类", "hull", "elp")),
         ("empirical_verify", ("实测校准", "新鲜密钥实测", "蒙特卡洛", "empirical", "wilson")),
         ("sbox_audit", ("s盒", "s-box", "sbox", "sboxu", "仿射等价", "ccz", "分支数", "ddt", "lat", "代数免疫", "回旋镖均匀")),
@@ -569,7 +570,7 @@ def build_autonomous_plan(conn: sqlite3.Connection, prompt: str) -> Tuple[Dict[s
     # 9. Unified CipherDAG comprehensive analysis (differential + linear + Autoguess + SAC/BIC)
     _specialized_only = (
         "sbox_audit", "sbox_8bit_audit", "wide_trail", "conditional_cube", "physical_dfa_cpa",
-        "neural_dist", "hash_multistep_herding", "algebraic_immunity", "tweakey_cpsat",
+        "neural_dist", "hash_multistep_herding", "algebraic_immunity", "tweakey_cpsat", "arx_dl_sweep",
         "spn_hull", "empirical_verify",
         "super_sbox_rebound", "mitm_preimage", "boomerang", "integral",
         "impossible", "formal_export", "evolve_dl", "realizability", "reproduce_paper",
@@ -748,6 +749,13 @@ def build_autonomous_plan(conn: sqlite3.Connection, prompt: str) -> Tuple[Dict[s
             "基于 Jean–Nikolić–Peyrin TWEAKEY 抵消约束与精确列混合支持表求解并独立核验最小活跃 S 盒下界。",
             "run_advanced_primitive",
             {"primitive": "tweakey_cpsat_analyze", "cipher": tk_c, "params": {"rounds": min(8, max(3, r_hint or 5))}},
+        )
+    if "arx_dl_sweep" in intents:
+        add_step(
+            "运行 Lipmaa–Moriai XDP+ / Wallén LAC+ 精确证明、ARX 全位差分-线性扫描与 Feistel 中间相遇审计",
+            "穷举交叉验算模加差分/线性概率、自动定位最强偏置输出位并验证 5 轮双射 Feistel 不可能差分定理。",
+            "run_advanced_primitive",
+            {"primitive": "arx_dl_analyze", "cipher": primary or "", "params": {"samples": 2048}},
         )
     if "forgery_mac" in intents and "poly1305" not in ciphers:
         add_step(

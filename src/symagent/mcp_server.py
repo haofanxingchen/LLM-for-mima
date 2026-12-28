@@ -25,6 +25,7 @@ from . import graph as graph_lib
 from . import health, kb, living_memory, long_horizon
 from .analysis import (
     algebraic_stream_ao,
+    arx_dl_analyzer,
     cipher_ir,
     conditional_cube,
     empirical_verifier,
@@ -394,6 +395,19 @@ MCP_TOOLS: List[Dict[str, Any]] = [
             },
         },
     },
+    {
+        "name": "symagent_arx_dl",
+        "description": "Run exact O(n) Lipmaa-Moriai XDP+ & Wallen LAC+ modular-addition verification, fresh-key ARX Differential-Linear full-state bit-correlation sweep (speck32/simon32/simeck32/alzette/tea/xtea/chaskey/chacha20), and 5-round bijective Feistel miss-in-the-middle proof.",
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "cipher": {"type": "string", "description": "Optional ARX cipher slug. Omit to run the complete 8-cipher ARX-DL + Lipmaa-Moriai/Wallen + Feistel MITM audit."},
+                "rounds": {"type": "integer", "default": 0},
+                "samples": {"type": "integer", "default": 2048},
+                "seed": {"type": "integer", "default": 42},
+            },
+        },
+    },
 ]
 
 
@@ -730,6 +744,15 @@ def call_tool(name: str, arguments: Dict[str, Any], *, db_path: Optional[Path] =
             if c:
                 return tweakey_analyzer.compare_tweakey_models(c, rounds=rounds, timeout=timeout)
             return tweakey_analyzer.audit_all_tweakey_ciphers(rounds=rounds, timeout=timeout)
+
+        if name == "symagent_arx_dl":
+            c = str(args.get("cipher") or "").strip().lower()
+            rounds = int(args.get("rounds") or 0)
+            samples = int(args.get("samples") or 2048)
+            seed = int(args.get("seed") or 42)
+            if c:
+                return arx_dl_analyzer.sweep_arx_differential_linear(c, rounds=rounds or None, samples=samples, seed=seed)
+            return arx_dl_analyzer.audit_all_arx_dl(samples=samples, seed=seed)
 
         raise KeyError(f"unknown MCP tool: {name}")
     finally:

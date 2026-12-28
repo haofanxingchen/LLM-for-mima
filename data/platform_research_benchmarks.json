@@ -3752,5 +3752,1370 @@
     },
     "all_verified": true,
     "elapsed_seconds": 4.508
+  },
+  "experiment_8_tweakey_and_arx_dl": {
+    "title": "Wave-4 9 密码 TWEAKEY CP-SAT 矩阵、Lipmaa-Moriai/Wallén 模加证明与 8 算法 ARX-DL 扫描",
+    "tweakey_4r": {
+      "count": 9,
+      "rounds": 4,
+      "items": [
+        {
+          "cipher": "deoxys",
+          "name": "Deoxys-BC (256 / 384)",
+          "block_bits": 128,
+          "cell_bits": 8,
+          "rounds": 4,
+          "models": {
+            "SK": {
+              "cipher": "deoxys",
+              "name": "Deoxys-BC (256 / 384)",
+              "model": "SK",
+              "rounds": 4,
+              "status": "OPTIMAL",
+              "optimal": true,
+              "min_active_sboxes": 25,
+              "per_round_active": [
+                12,
+                8,
+                2,
+                3
+              ],
+              "active_tweakey_lanes": 0,
+              "reference": "Jean-Nikolic-Peyrin ASIACRYPT 2014 / Cid et al. ToSC 2017",
+              "verified": true,
+              "elapsed_seconds": 0.0578
+            },
+            "TK1": {
+              "cipher": "deoxys",
+              "name": "Deoxys-BC (256 / 384)",
+              "model": "TK1",
+              "rounds": 4,
+              "status": "OPTIMAL",
+              "optimal": true,
+              "min_active_sboxes": 10,
+              "per_round_active": [
+                4,
+                0,
+                1,
+                5
+              ],
+              "active_tweakey_lanes": 1,
+              "reference": "Jean-Nikolic-Peyrin ASIACRYPT 2014 / Cid et al. ToSC 2017",
+              "verified": true,
+              "elapsed_seconds": 4.5157
+            },
+            "TK2": {
+              "cipher": "deoxys",
+              "name": "Deoxys-BC (256 / 384)",
+              "model": "TK2",
+              "rounds": 4,
+              "status": "OPTIMAL",
+              "optimal": true,
+              "min_active_sboxes": 5,
+              "per_round_active": [
+                3,
+                0,
+                0,
+                2
+              ],
+              "active_tweakey_lanes": 2,
+              "reference": "Jean-Nikolic-Peyrin ASIACRYPT 2014 / Cid et al. ToSC 2017",
+              "verified": true,
+              "elapsed_seconds": 0.3265
+            },
+            "TK3": {
+              "cipher": "deoxys",
+              "name": "Deoxys-BC (256 / 384)",
+              "model": "TK3",
+              "rounds": 4,
+              "status": "OPTIMAL",
+              "optimal": true,
+              "min_active_sboxes": 1,
+              "per_round_active": [
+                0,
+                0,
+                0,
+                1
+              ],
+              "active_tweakey_lanes": 1,
+              "reference": "Jean-Nikolic-Peyrin ASIACRYPT 2014 / Cid et al. ToSC 2017",
+              "verified": true,
+              "elapsed_seconds": 0.0437
+            }
+          },
+          "summary_active_sboxes": {
+            "SK": 25,
+            "TK1": 10,
+            "TK2": 5,
+            "TK3": 1
+          },
+          "reference": "Jean-Nikolic-Peyrin ASIACRYPT 2014 / Cid et al. ToSC 2017",
+          "verified": true,
+          "elapsed_seconds": 4.944
+        },
+        {
+          "cipher": "skinny",
+          "name": "SKINNY-64/128 (TK1 / TK2 / TK3)",
+          "block_bits": 128,
+          "cell_bits": 8,
+          "rounds": 4,
+          "models": {
+            "SK": {
+              "cipher": "skinny",
+              "name": "SKINNY-64/128 (TK1 / TK2 / TK3)",
+              "model": "SK",
+              "rounds": 4,
+              "status": "OPTIMAL",
+              "optimal": true,
+              "min_active_sboxes": 8,
+              "per_round_active": [
+                2,
+                2,
+                2,
+                2
+              ],
+              "active_tweakey_lanes": 0,
+              "reference": "Beierle et al. CRYPTO 2016 Table 6",
+              "verified": true,
+              "elapsed_seconds": 0.0469
+            },
+            "TK1": {
+              "cipher": "skinny",
+              "name": "SKINNY-64/128 (TK1 / TK2 / TK3)",
+              "model": "TK1",
+              "rounds": 4,
+              "status": "OPTIMAL",
+              "optimal": true,
+              "min_active_sboxes": 2,
+              "per_round_active": [
+                1,
+                1,
+                0,
+                0
+              ],
+              "active_tweakey_lanes": 1,
+              "reference": "Beierle et al. CRYPTO 2016 Table 6",
+              "verified": true,
+              "elapsed_seconds": 0.045
+            },
+            "TK2": {
+              "cipher": "skinny",
+              "name": "SKINNY-64/128 (TK1 / TK2 / TK3)",
+              "model": "TK2",
+              "rounds": 4,
+              "status": "OPTIMAL",
+              "optimal": true,
+              "min_active_sboxes": 0,
+              "per_round_active": [
+                0,
+                0,
+                0,
+                0
+              ],
+              "active_tweakey_lanes": 1,
+              "reference": "Beierle et al. CRYPTO 2016 Table 6",
+              "verified": true,
+              "elapsed_seconds": 0.0458
+            },
+            "TK3": {
+              "cipher": "skinny",
+              "name": "SKINNY-64/128 (TK1 / TK2 / TK3)",
+              "model": "TK3",
+              "rounds": 4,
+              "status": "OPTIMAL",
+              "optimal": true,
+              "min_active_sboxes": 0,
+              "per_round_active": [
+                0,
+                0,
+                0,
+                0
+              ],
+              "active_tweakey_lanes": 16,
+              "reference": "Beierle et al. CRYPTO 2016 Table 6",
+              "verified": true,
+              "elapsed_seconds": 0.0468
+            }
+          },
+          "summary_active_sboxes": {
+            "SK": 8,
+            "TK1": 2,
+            "TK2": 0,
+            "TK3": 0
+          },
+          "reference": "Beierle et al. CRYPTO 2016 Table 6",
+          "verified": true,
+          "elapsed_seconds": 0.1848
+        },
+        {
+          "cipher": "joltik",
+          "name": "Joltik-BC (64-128 / 64-192)",
+          "block_bits": 64,
+          "cell_bits": 4,
+          "rounds": 4,
+          "models": {
+            "SK": {
+              "cipher": "joltik",
+              "name": "Joltik-BC (64-128 / 64-192)",
+              "model": "SK",
+              "rounds": 4,
+              "status": "OPTIMAL",
+              "optimal": true,
+              "min_active_sboxes": 25,
+              "per_round_active": [
+                12,
+                8,
+                2,
+                3
+              ],
+              "active_tweakey_lanes": 0,
+              "reference": "Jean-Nikolic-Peyrin CAESAR Joltik-BC (TWEAKEY)",
+              "verified": true,
+              "elapsed_seconds": 0.0461
+            },
+            "TK1": {
+              "cipher": "joltik",
+              "name": "Joltik-BC (64-128 / 64-192)",
+              "model": "TK1",
+              "rounds": 4,
+              "status": "OPTIMAL",
+              "optimal": true,
+              "min_active_sboxes": 10,
+              "per_round_active": [
+                4,
+                0,
+                1,
+                5
+              ],
+              "active_tweakey_lanes": 1,
+              "reference": "Jean-Nikolic-Peyrin CAESAR Joltik-BC (TWEAKEY)",
+              "verified": true,
+              "elapsed_seconds": 4.4031
+            },
+            "TK2": {
+              "cipher": "joltik",
+              "name": "Joltik-BC (64-128 / 64-192)",
+              "model": "TK2",
+              "rounds": 4,
+              "status": "OPTIMAL",
+              "optimal": true,
+              "min_active_sboxes": 5,
+              "per_round_active": [
+                3,
+                0,
+                0,
+                2
+              ],
+              "active_tweakey_lanes": 2,
+              "reference": "Jean-Nikolic-Peyrin CAESAR Joltik-BC (TWEAKEY)",
+              "verified": true,
+              "elapsed_seconds": 0.3395
+            },
+            "TK3": {
+              "cipher": "joltik",
+              "name": "Joltik-BC (64-128 / 64-192)",
+              "model": "TK3",
+              "rounds": 4,
+              "status": "OPTIMAL",
+              "optimal": true,
+              "min_active_sboxes": 1,
+              "per_round_active": [
+                0,
+                0,
+                0,
+                1
+              ],
+              "active_tweakey_lanes": 1,
+              "reference": "Jean-Nikolic-Peyrin CAESAR Joltik-BC (TWEAKEY)",
+              "verified": true,
+              "elapsed_seconds": 0.0454
+            }
+          },
+          "summary_active_sboxes": {
+            "SK": 25,
+            "TK1": 10,
+            "TK2": 5,
+            "TK3": 1
+          },
+          "reference": "Jean-Nikolic-Peyrin CAESAR Joltik-BC (TWEAKEY)",
+          "verified": true,
+          "elapsed_seconds": 4.8345
+        },
+        {
+          "cipher": "kiasu",
+          "name": "KIASU-BC (AES + 64-bit Top-2-Row Tweak)",
+          "block_bits": 128,
+          "cell_bits": 8,
+          "rounds": 4,
+          "models": {
+            "SK": {
+              "cipher": "kiasu",
+              "name": "KIASU-BC (AES + 64-bit Top-2-Row Tweak)",
+              "model": "SK",
+              "rounds": 4,
+              "status": "OPTIMAL",
+              "optimal": true,
+              "min_active_sboxes": 25,
+              "per_round_active": [
+                12,
+                8,
+                2,
+                3
+              ],
+              "active_tweakey_lanes": 0,
+              "reference": "Jean-Nikolic-Peyrin CAESAR KIASU-BC / Dobraunig et al. INDOCRYPT 2016",
+              "verified": true,
+              "elapsed_seconds": 0.0468
+            },
+            "TK1": {
+              "cipher": "kiasu",
+              "name": "KIASU-BC (AES + 64-bit Top-2-Row Tweak)",
+              "model": "TK1",
+              "rounds": 4,
+              "status": "OPTIMAL",
+              "optimal": true,
+              "min_active_sboxes": 8,
+              "per_round_active": [
+                4,
+                0,
+                1,
+                3
+              ],
+              "active_tweakey_lanes": 1,
+              "reference": "Jean-Nikolic-Peyrin CAESAR KIASU-BC / Dobraunig et al. INDOCRYPT 2016",
+              "verified": true,
+              "elapsed_seconds": 0.0789
+            }
+          },
+          "summary_active_sboxes": {
+            "SK": 25,
+            "TK1": 8
+          },
+          "reference": "Jean-Nikolic-Peyrin CAESAR KIASU-BC / Dobraunig et al. INDOCRYPT 2016",
+          "verified": true,
+          "elapsed_seconds": 0.1258
+        },
+        {
+          "cipher": "mantis",
+          "name": "MANTIS (64-bit Low-Latency Tweakable)",
+          "block_bits": 64,
+          "cell_bits": 4,
+          "rounds": 4,
+          "models": {
+            "SK": {
+              "cipher": "mantis",
+              "name": "MANTIS (64-bit Low-Latency Tweakable)",
+              "model": "SK",
+              "rounds": 4,
+              "status": "OPTIMAL",
+              "optimal": true,
+              "min_active_sboxes": 16,
+              "per_round_active": [
+                3,
+                1,
+                3,
+                9
+              ],
+              "active_tweakey_lanes": 0,
+              "reference": "Beierle et al. CRYPTO 2016 (MANTIS)",
+              "verified": true,
+              "elapsed_seconds": 0.3629
+            },
+            "TK1": {
+              "cipher": "mantis",
+              "name": "MANTIS (64-bit Low-Latency Tweakable)",
+              "model": "TK1",
+              "rounds": 4,
+              "status": "OPTIMAL",
+              "optimal": true,
+              "min_active_sboxes": 6,
+              "per_round_active": [
+                2,
+                0,
+                2,
+                2
+              ],
+              "active_tweakey_lanes": 2,
+              "reference": "Beierle et al. CRYPTO 2016 (MANTIS)",
+              "verified": true,
+              "elapsed_seconds": 0.4283
+            },
+            "TK2": {
+              "cipher": "mantis",
+              "name": "MANTIS (64-bit Low-Latency Tweakable)",
+              "model": "TK2",
+              "rounds": 4,
+              "status": "OPTIMAL",
+              "optimal": true,
+              "min_active_sboxes": 3,
+              "per_round_active": [
+                0,
+                0,
+                1,
+                2
+              ],
+              "active_tweakey_lanes": 1,
+              "reference": "Beierle et al. CRYPTO 2016 (MANTIS)",
+              "verified": true,
+              "elapsed_seconds": 0.1241
+            }
+          },
+          "summary_active_sboxes": {
+            "SK": 16,
+            "TK1": 6,
+            "TK2": 3
+          },
+          "reference": "Beierle et al. CRYPTO 2016 (MANTIS)",
+          "verified": true,
+          "elapsed_seconds": 0.9155
+        },
+        {
+          "cipher": "qarma64",
+          "name": "QARMA-64 (Reflective Tweakable Block Cipher)",
+          "block_bits": 64,
+          "cell_bits": 4,
+          "rounds": 4,
+          "models": {
+            "SK": {
+              "cipher": "qarma64",
+              "name": "QARMA-64 (Reflective Tweakable Block Cipher)",
+              "model": "SK",
+              "rounds": 4,
+              "status": "OPTIMAL",
+              "optimal": true,
+              "min_active_sboxes": 16,
+              "per_round_active": [
+                3,
+                1,
+                3,
+                9
+              ],
+              "active_tweakey_lanes": 0,
+              "reference": "Avanzi IACR ToSC 2017 (QARMA-64)",
+              "verified": true,
+              "elapsed_seconds": 0.4102
+            },
+            "TK1": {
+              "cipher": "qarma64",
+              "name": "QARMA-64 (Reflective Tweakable Block Cipher)",
+              "model": "TK1",
+              "rounds": 4,
+              "status": "OPTIMAL",
+              "optimal": true,
+              "min_active_sboxes": 5,
+              "per_round_active": [
+                1,
+                1,
+                2,
+                1
+              ],
+              "active_tweakey_lanes": 3,
+              "reference": "Avanzi IACR ToSC 2017 (QARMA-64)",
+              "verified": true,
+              "elapsed_seconds": 0.2439
+            },
+            "TK2": {
+              "cipher": "qarma64",
+              "name": "QARMA-64 (Reflective Tweakable Block Cipher)",
+              "model": "TK2",
+              "rounds": 4,
+              "status": "OPTIMAL",
+              "optimal": true,
+              "min_active_sboxes": 2,
+              "per_round_active": [
+                0,
+                1,
+                1,
+                0
+              ],
+              "active_tweakey_lanes": 3,
+              "reference": "Avanzi IACR ToSC 2017 (QARMA-64)",
+              "verified": true,
+              "elapsed_seconds": 0.1061
+            }
+          },
+          "summary_active_sboxes": {
+            "SK": 16,
+            "TK1": 5,
+            "TK2": 2
+          },
+          "reference": "Avanzi IACR ToSC 2017 (QARMA-64)",
+          "verified": true,
+          "elapsed_seconds": 0.7604
+        },
+        {
+          "cipher": "qarmav2",
+          "name": "QARMAv2-64 (Dual-Tweak Reflective TBC)",
+          "block_bits": 64,
+          "cell_bits": 4,
+          "rounds": 4,
+          "models": {
+            "SK": {
+              "cipher": "qarmav2",
+              "name": "QARMAv2-64 (Dual-Tweak Reflective TBC)",
+              "model": "SK",
+              "rounds": 4,
+              "status": "OPTIMAL",
+              "optimal": true,
+              "min_active_sboxes": 16,
+              "per_round_active": [
+                3,
+                1,
+                3,
+                9
+              ],
+              "active_tweakey_lanes": 0,
+              "reference": "Avanzi et al. IACR ToSC 2023 (QARMAv2)",
+              "verified": true,
+              "elapsed_seconds": 0.3012
+            },
+            "TK1": {
+              "cipher": "qarmav2",
+              "name": "QARMAv2-64 (Dual-Tweak Reflective TBC)",
+              "model": "TK1",
+              "rounds": 4,
+              "status": "OPTIMAL",
+              "optimal": true,
+              "min_active_sboxes": 6,
+              "per_round_active": [
+                3,
+                0,
+                1,
+                2
+              ],
+              "active_tweakey_lanes": 1,
+              "reference": "Avanzi et al. IACR ToSC 2023 (QARMAv2)",
+              "verified": true,
+              "elapsed_seconds": 0.5473
+            },
+            "TK2": {
+              "cipher": "qarmav2",
+              "name": "QARMAv2-64 (Dual-Tweak Reflective TBC)",
+              "model": "TK2",
+              "rounds": 4,
+              "status": "OPTIMAL",
+              "optimal": true,
+              "min_active_sboxes": 2,
+              "per_round_active": [
+                1,
+                0,
+                1,
+                0
+              ],
+              "active_tweakey_lanes": 3,
+              "reference": "Avanzi et al. IACR ToSC 2023 (QARMAv2)",
+              "verified": true,
+              "elapsed_seconds": 0.0921
+            }
+          },
+          "summary_active_sboxes": {
+            "SK": 16,
+            "TK1": 6,
+            "TK2": 2
+          },
+          "reference": "Avanzi et al. IACR ToSC 2023 (QARMAv2)",
+          "verified": true,
+          "elapsed_seconds": 0.9409
+        },
+        {
+          "cipher": "craft",
+          "name": "CRAFT (Involutive Tweakable Block Cipher)",
+          "block_bits": 64,
+          "cell_bits": 4,
+          "rounds": 4,
+          "models": {
+            "SK": {
+              "cipher": "craft",
+              "name": "CRAFT (Involutive Tweakable Block Cipher)",
+              "model": "SK",
+              "rounds": 4,
+              "status": "OPTIMAL",
+              "optimal": true,
+              "min_active_sboxes": 6,
+              "per_round_active": [
+                2,
+                1,
+                1,
+                2
+              ],
+              "active_tweakey_lanes": 0,
+              "reference": "Beierle et al. IACR ToSC 2019 (CRAFT)",
+              "verified": true,
+              "elapsed_seconds": 0.0466
+            },
+            "TK1": {
+              "cipher": "craft",
+              "name": "CRAFT (Involutive Tweakable Block Cipher)",
+              "model": "TK1",
+              "rounds": 4,
+              "status": "OPTIMAL",
+              "optimal": true,
+              "min_active_sboxes": 3,
+              "per_round_active": [
+                1,
+                0,
+                2,
+                0
+              ],
+              "active_tweakey_lanes": 2,
+              "reference": "Beierle et al. IACR ToSC 2019 (CRAFT)",
+              "verified": true,
+              "elapsed_seconds": 0.0473
+            },
+            "TK2": {
+              "cipher": "craft",
+              "name": "CRAFT (Involutive Tweakable Block Cipher)",
+              "model": "TK2",
+              "rounds": 4,
+              "status": "OPTIMAL",
+              "optimal": true,
+              "min_active_sboxes": 2,
+              "per_round_active": [
+                1,
+                0,
+                0,
+                1
+              ],
+              "active_tweakey_lanes": 1,
+              "reference": "Beierle et al. IACR ToSC 2019 (CRAFT)",
+              "verified": true,
+              "elapsed_seconds": 0.0464
+            }
+          },
+          "summary_active_sboxes": {
+            "SK": 6,
+            "TK1": 3,
+            "TK2": 2
+          },
+          "reference": "Beierle et al. IACR ToSC 2019 (CRAFT)",
+          "verified": true,
+          "elapsed_seconds": 0.1405
+        },
+        {
+          "cipher": "forkskinny",
+          "name": "ForkSkinny (Forked SKINNY TBC Branch)",
+          "block_bits": 128,
+          "cell_bits": 8,
+          "rounds": 4,
+          "models": {
+            "SK": {
+              "cipher": "forkskinny",
+              "name": "ForkSkinny (Forked SKINNY TBC Branch)",
+              "model": "SK",
+              "rounds": 4,
+              "status": "OPTIMAL",
+              "optimal": true,
+              "min_active_sboxes": 8,
+              "per_round_active": [
+                2,
+                2,
+                2,
+                2
+              ],
+              "active_tweakey_lanes": 0,
+              "reference": "Andreeva et al. ASIACRYPT 2019 (ForkAE / ForkSkinny)",
+              "verified": true,
+              "elapsed_seconds": 0.0484
+            },
+            "TK1": {
+              "cipher": "forkskinny",
+              "name": "ForkSkinny (Forked SKINNY TBC Branch)",
+              "model": "TK1",
+              "rounds": 4,
+              "status": "OPTIMAL",
+              "optimal": true,
+              "min_active_sboxes": 2,
+              "per_round_active": [
+                1,
+                1,
+                0,
+                0
+              ],
+              "active_tweakey_lanes": 1,
+              "reference": "Andreeva et al. ASIACRYPT 2019 (ForkAE / ForkSkinny)",
+              "verified": true,
+              "elapsed_seconds": 0.0466
+            },
+            "TK2": {
+              "cipher": "forkskinny",
+              "name": "ForkSkinny (Forked SKINNY TBC Branch)",
+              "model": "TK2",
+              "rounds": 4,
+              "status": "OPTIMAL",
+              "optimal": true,
+              "min_active_sboxes": 0,
+              "per_round_active": [
+                0,
+                0,
+                0,
+                0
+              ],
+              "active_tweakey_lanes": 1,
+              "reference": "Andreeva et al. ASIACRYPT 2019 (ForkAE / ForkSkinny)",
+              "verified": true,
+              "elapsed_seconds": 0.0452
+            },
+            "TK3": {
+              "cipher": "forkskinny",
+              "name": "ForkSkinny (Forked SKINNY TBC Branch)",
+              "model": "TK3",
+              "rounds": 4,
+              "status": "OPTIMAL",
+              "optimal": true,
+              "min_active_sboxes": 0,
+              "per_round_active": [
+                0,
+                0,
+                0,
+                0
+              ],
+              "active_tweakey_lanes": 16,
+              "reference": "Andreeva et al. ASIACRYPT 2019 (ForkAE / ForkSkinny)",
+              "verified": true,
+              "elapsed_seconds": 0.0465
+            }
+          },
+          "summary_active_sboxes": {
+            "SK": 8,
+            "TK1": 2,
+            "TK2": 0,
+            "TK3": 0
+          },
+          "reference": "Andreeva et al. ASIACRYPT 2019 (ForkAE / ForkSkinny)",
+          "verified": true,
+          "elapsed_seconds": 0.1873
+        }
+      ],
+      "all_verified": true,
+      "verified": true,
+      "elapsed_seconds": 13.0338
+    },
+    "arx_dl_audit": {
+      "lipmaa_moriai_wallen": {
+        "method": "lipmaa-moriai-xdp-and-wallen-lac-exhaustive-proof",
+        "word_bits_verified": 5,
+        "xdp_exact_matches": "48/48",
+        "lac_exact_matches": "48/48",
+        "verified": true,
+        "elapsed_seconds": 0.0171
+      },
+      "arx_dl_count": 8,
+      "arx_dl_items": [
+        {
+          "cipher": "speck32",
+          "method": "arx-differential-linear-bit-sweep",
+          "block_bits": 32,
+          "rounds": 4,
+          "input_diff_hex": "0x400000",
+          "samples": 2048,
+          "confirmed_biased_bits": 19,
+          "best_output_bit": {
+            "bit": 17,
+            "correlation": -0.93262,
+            "abs_corr_log2": -0.101,
+            "z_score": 42.21,
+            "half_a_corr": -0.9336,
+            "half_b_corr": -0.9316,
+            "two_half_confirmed": true
+          },
+          "top_5_bits": [
+            {
+              "bit": 17,
+              "correlation": -0.93262,
+              "abs_corr_log2": -0.101,
+              "z_score": 42.21,
+              "half_a_corr": -0.9336,
+              "half_b_corr": -0.9316,
+              "two_half_confirmed": true
+            },
+            {
+              "bit": 1,
+              "correlation": 0.89941,
+              "abs_corr_log2": -0.153,
+              "z_score": 40.7,
+              "half_a_corr": 0.8984,
+              "half_b_corr": 0.9004,
+              "two_half_confirmed": true
+            },
+            {
+              "bit": 16,
+              "correlation": 0.89062,
+              "abs_corr_log2": -0.167,
+              "z_score": 40.31,
+              "half_a_corr": 0.8809,
+              "half_b_corr": 0.9004,
+              "two_half_confirmed": true
+            },
+            {
+              "bit": 0,
+              "correlation": 0.81934,
+              "abs_corr_log2": -0.287,
+              "z_score": 37.08,
+              "half_a_corr": 0.8105,
+              "half_b_corr": 0.8281,
+              "two_half_confirmed": true
+            },
+            {
+              "bit": 24,
+              "correlation": -0.79297,
+              "abs_corr_log2": -0.335,
+              "z_score": 35.89,
+              "half_a_corr": -0.7773,
+              "half_b_corr": -0.8086,
+              "two_half_confirmed": true
+            }
+          ],
+          "verified": true,
+          "elapsed_seconds": 0.0185
+        },
+        {
+          "cipher": "simon32",
+          "method": "arx-differential-linear-bit-sweep",
+          "block_bits": 32,
+          "rounds": 5,
+          "input_diff_hex": "0x1",
+          "samples": 2048,
+          "confirmed_biased_bits": 22,
+          "best_output_bit": {
+            "bit": 0,
+            "correlation": 1.0,
+            "abs_corr_log2": 0.0,
+            "z_score": 45.25,
+            "half_a_corr": 1.0,
+            "half_b_corr": 1.0,
+            "two_half_confirmed": true
+          },
+          "top_5_bits": [
+            {
+              "bit": 0,
+              "correlation": 1.0,
+              "abs_corr_log2": 0.0,
+              "z_score": 45.25,
+              "half_a_corr": 1.0,
+              "half_b_corr": 1.0,
+              "two_half_confirmed": true
+            },
+            {
+              "bit": 6,
+              "correlation": -1.0,
+              "abs_corr_log2": 0.0,
+              "z_score": 45.25,
+              "half_a_corr": -1.0,
+              "half_b_corr": -1.0,
+              "two_half_confirmed": true
+            },
+            {
+              "bit": 7,
+              "correlation": 1.0,
+              "abs_corr_log2": 0.0,
+              "z_score": 45.25,
+              "half_a_corr": 1.0,
+              "half_b_corr": 1.0,
+              "two_half_confirmed": true
+            },
+            {
+              "bit": 9,
+              "correlation": 1.0,
+              "abs_corr_log2": 0.0,
+              "z_score": 45.25,
+              "half_a_corr": 1.0,
+              "half_b_corr": 1.0,
+              "two_half_confirmed": true
+            },
+            {
+              "bit": 13,
+              "correlation": 1.0,
+              "abs_corr_log2": 0.0,
+              "z_score": 45.25,
+              "half_a_corr": 1.0,
+              "half_b_corr": 1.0,
+              "two_half_confirmed": true
+            }
+          ],
+          "verified": true,
+          "elapsed_seconds": 0.0236
+        },
+        {
+          "cipher": "simeck32",
+          "method": "arx-differential-linear-bit-sweep",
+          "block_bits": 32,
+          "rounds": 5,
+          "input_diff_hex": "0x1",
+          "samples": 2048,
+          "confirmed_biased_bits": 22,
+          "best_output_bit": {
+            "bit": 3,
+            "correlation": -1.0,
+            "abs_corr_log2": 0.0,
+            "z_score": 45.25,
+            "half_a_corr": -1.0,
+            "half_b_corr": -1.0,
+            "two_half_confirmed": true
+          },
+          "top_5_bits": [
+            {
+              "bit": 3,
+              "correlation": -1.0,
+              "abs_corr_log2": 0.0,
+              "z_score": 45.25,
+              "half_a_corr": -1.0,
+              "half_b_corr": -1.0,
+              "two_half_confirmed": true
+            },
+            {
+              "bit": 4,
+              "correlation": 1.0,
+              "abs_corr_log2": 0.0,
+              "z_score": 45.25,
+              "half_a_corr": 1.0,
+              "half_b_corr": 1.0,
+              "two_half_confirmed": true
+            },
+            {
+              "bit": 8,
+              "correlation": 1.0,
+              "abs_corr_log2": 0.0,
+              "z_score": 45.25,
+              "half_a_corr": 1.0,
+              "half_b_corr": 1.0,
+              "two_half_confirmed": true
+            },
+            {
+              "bit": 9,
+              "correlation": 1.0,
+              "abs_corr_log2": 0.0,
+              "z_score": 45.25,
+              "half_a_corr": 1.0,
+              "half_b_corr": 1.0,
+              "two_half_confirmed": true
+            },
+            {
+              "bit": 12,
+              "correlation": 1.0,
+              "abs_corr_log2": 0.0,
+              "z_score": 45.25,
+              "half_a_corr": 1.0,
+              "half_b_corr": 1.0,
+              "two_half_confirmed": true
+            }
+          ],
+          "verified": true,
+          "elapsed_seconds": 0.0187
+        },
+        {
+          "cipher": "alzette",
+          "method": "arx-differential-linear-bit-sweep",
+          "block_bits": 64,
+          "rounds": 2,
+          "input_diff_hex": "0x8000000000000000",
+          "samples": 2048,
+          "confirmed_biased_bits": 62,
+          "best_output_bit": {
+            "bit": 0,
+            "correlation": 1.0,
+            "abs_corr_log2": 0.0,
+            "z_score": 45.25,
+            "half_a_corr": 1.0,
+            "half_b_corr": 1.0,
+            "two_half_confirmed": true
+          },
+          "top_5_bits": [
+            {
+              "bit": 0,
+              "correlation": 1.0,
+              "abs_corr_log2": 0.0,
+              "z_score": 45.25,
+              "half_a_corr": 1.0,
+              "half_b_corr": 1.0,
+              "two_half_confirmed": true
+            },
+            {
+              "bit": 1,
+              "correlation": 1.0,
+              "abs_corr_log2": 0.0,
+              "z_score": 45.25,
+              "half_a_corr": 1.0,
+              "half_b_corr": 1.0,
+              "two_half_confirmed": true
+            },
+            {
+              "bit": 2,
+              "correlation": 1.0,
+              "abs_corr_log2": 0.0,
+              "z_score": 45.25,
+              "half_a_corr": 1.0,
+              "half_b_corr": 1.0,
+              "two_half_confirmed": true
+            },
+            {
+              "bit": 3,
+              "correlation": 1.0,
+              "abs_corr_log2": 0.0,
+              "z_score": 45.25,
+              "half_a_corr": 1.0,
+              "half_b_corr": 1.0,
+              "two_half_confirmed": true
+            },
+            {
+              "bit": 4,
+              "correlation": 1.0,
+              "abs_corr_log2": 0.0,
+              "z_score": 45.25,
+              "half_a_corr": 1.0,
+              "half_b_corr": 1.0,
+              "two_half_confirmed": true
+            }
+          ],
+          "verified": true,
+          "elapsed_seconds": 0.0126
+        },
+        {
+          "cipher": "tea",
+          "method": "arx-differential-linear-bit-sweep",
+          "block_bits": 64,
+          "rounds": 2,
+          "input_diff_hex": "0x8000000000000000",
+          "samples": 2048,
+          "confirmed_biased_bits": 52,
+          "best_output_bit": {
+            "bit": 0,
+            "correlation": 1.0,
+            "abs_corr_log2": 0.0,
+            "z_score": 45.25,
+            "half_a_corr": 1.0,
+            "half_b_corr": 1.0,
+            "two_half_confirmed": true
+          },
+          "top_5_bits": [
+            {
+              "bit": 0,
+              "correlation": 1.0,
+              "abs_corr_log2": 0.0,
+              "z_score": 45.25,
+              "half_a_corr": 1.0,
+              "half_b_corr": 1.0,
+              "two_half_confirmed": true
+            },
+            {
+              "bit": 1,
+              "correlation": 1.0,
+              "abs_corr_log2": 0.0,
+              "z_score": 45.25,
+              "half_a_corr": 1.0,
+              "half_b_corr": 1.0,
+              "two_half_confirmed": true
+            },
+            {
+              "bit": 2,
+              "correlation": 1.0,
+              "abs_corr_log2": 0.0,
+              "z_score": 45.25,
+              "half_a_corr": 1.0,
+              "half_b_corr": 1.0,
+              "two_half_confirmed": true
+            },
+            {
+              "bit": 3,
+              "correlation": 1.0,
+              "abs_corr_log2": 0.0,
+              "z_score": 45.25,
+              "half_a_corr": 1.0,
+              "half_b_corr": 1.0,
+              "two_half_confirmed": true
+            },
+            {
+              "bit": 4,
+              "correlation": 1.0,
+              "abs_corr_log2": 0.0,
+              "z_score": 45.25,
+              "half_a_corr": 1.0,
+              "half_b_corr": 1.0,
+              "two_half_confirmed": true
+            }
+          ],
+          "verified": true,
+          "elapsed_seconds": 0.0152
+        },
+        {
+          "cipher": "xtea",
+          "method": "arx-differential-linear-bit-sweep",
+          "block_bits": 64,
+          "rounds": 2,
+          "input_diff_hex": "0x8000000000000000",
+          "samples": 2048,
+          "confirmed_biased_bits": 51,
+          "best_output_bit": {
+            "bit": 0,
+            "correlation": 1.0,
+            "abs_corr_log2": 0.0,
+            "z_score": 45.25,
+            "half_a_corr": 1.0,
+            "half_b_corr": 1.0,
+            "two_half_confirmed": true
+          },
+          "top_5_bits": [
+            {
+              "bit": 0,
+              "correlation": 1.0,
+              "abs_corr_log2": 0.0,
+              "z_score": 45.25,
+              "half_a_corr": 1.0,
+              "half_b_corr": 1.0,
+              "two_half_confirmed": true
+            },
+            {
+              "bit": 1,
+              "correlation": 1.0,
+              "abs_corr_log2": 0.0,
+              "z_score": 45.25,
+              "half_a_corr": 1.0,
+              "half_b_corr": 1.0,
+              "two_half_confirmed": true
+            },
+            {
+              "bit": 2,
+              "correlation": 1.0,
+              "abs_corr_log2": 0.0,
+              "z_score": 45.25,
+              "half_a_corr": 1.0,
+              "half_b_corr": 1.0,
+              "two_half_confirmed": true
+            },
+            {
+              "bit": 3,
+              "correlation": 1.0,
+              "abs_corr_log2": 0.0,
+              "z_score": 45.25,
+              "half_a_corr": 1.0,
+              "half_b_corr": 1.0,
+              "two_half_confirmed": true
+            },
+            {
+              "bit": 4,
+              "correlation": 1.0,
+              "abs_corr_log2": 0.0,
+              "z_score": 45.25,
+              "half_a_corr": 1.0,
+              "half_b_corr": 1.0,
+              "two_half_confirmed": true
+            }
+          ],
+          "verified": true,
+          "elapsed_seconds": 0.0151
+        },
+        {
+          "cipher": "chaskey",
+          "method": "arx-differential-linear-bit-sweep",
+          "block_bits": 128,
+          "rounds": 2,
+          "input_diff_hex": "0x800000000000000000000000",
+          "samples": 2048,
+          "confirmed_biased_bits": 94,
+          "best_output_bit": {
+            "bit": 14,
+            "correlation": 1.0,
+            "abs_corr_log2": 0.0,
+            "z_score": 45.25,
+            "half_a_corr": 1.0,
+            "half_b_corr": 1.0,
+            "two_half_confirmed": true
+          },
+          "top_5_bits": [
+            {
+              "bit": 14,
+              "correlation": 1.0,
+              "abs_corr_log2": 0.0,
+              "z_score": 45.25,
+              "half_a_corr": 1.0,
+              "half_b_corr": 1.0,
+              "two_half_confirmed": true
+            },
+            {
+              "bit": 15,
+              "correlation": -1.0,
+              "abs_corr_log2": 0.0,
+              "z_score": 45.25,
+              "half_a_corr": -1.0,
+              "half_b_corr": -1.0,
+              "two_half_confirmed": true
+            },
+            {
+              "bit": 46,
+              "correlation": 1.0,
+              "abs_corr_log2": 0.0,
+              "z_score": 45.25,
+              "half_a_corr": 1.0,
+              "half_b_corr": 1.0,
+              "two_half_confirmed": true
+            },
+            {
+              "bit": 47,
+              "correlation": -1.0,
+              "abs_corr_log2": 0.0,
+              "z_score": 45.25,
+              "half_a_corr": -1.0,
+              "half_b_corr": -1.0,
+              "two_half_confirmed": true
+            },
+            {
+              "bit": 48,
+              "correlation": 1.0,
+              "abs_corr_log2": 0.0,
+              "z_score": 45.25,
+              "half_a_corr": 1.0,
+              "half_b_corr": 1.0,
+              "two_half_confirmed": true
+            }
+          ],
+          "verified": true,
+          "elapsed_seconds": 0.0424
+        },
+        {
+          "cipher": "chacha20",
+          "method": "arx-differential-linear-bit-sweep",
+          "block_bits": 128,
+          "rounds": 2,
+          "input_diff_hex": "0x80000000",
+          "samples": 2048,
+          "confirmed_biased_bits": 25,
+          "best_output_bit": {
+            "bit": 14,
+            "correlation": 0.39648,
+            "abs_corr_log2": -1.335,
+            "z_score": 17.94,
+            "half_a_corr": 0.3965,
+            "half_b_corr": 0.3965,
+            "two_half_confirmed": true
+          },
+          "top_5_bits": [
+            {
+              "bit": 14,
+              "correlation": 0.39648,
+              "abs_corr_log2": -1.335,
+              "z_score": 17.94,
+              "half_a_corr": 0.3965,
+              "half_b_corr": 0.3965,
+              "two_half_confirmed": true
+            },
+            {
+              "bit": 102,
+              "correlation": -0.39258,
+              "abs_corr_log2": -1.349,
+              "z_score": 17.77,
+              "half_a_corr": -0.3984,
+              "half_b_corr": -0.3867,
+              "two_half_confirmed": true
+            },
+            {
+              "bit": 118,
+              "correlation": 0.37988,
+              "abs_corr_log2": -1.396,
+              "z_score": 17.19,
+              "half_a_corr": 0.3613,
+              "half_b_corr": 0.3984,
+              "two_half_confirmed": true
+            },
+            {
+              "bit": 110,
+              "correlation": -0.2793,
+              "abs_corr_log2": -1.84,
+              "z_score": 12.64,
+              "half_a_corr": -0.2773,
+              "half_b_corr": -0.2812,
+              "two_half_confirmed": true
+            },
+            {
+              "bit": 106,
+              "correlation": 0.23242,
+              "abs_corr_log2": -2.105,
+              "z_score": 10.52,
+              "half_a_corr": 0.2168,
+              "half_b_corr": 0.248,
+              "two_half_confirmed": true
+            }
+          ],
+          "verified": true,
+          "elapsed_seconds": 0.0445
+        }
+      ],
+      "feistel_mitm": {
+        "method": "feistel-miss-in-the-middle-impossible-differential",
+        "exhaustive_5r_bijective_feistel_pairs_tested": 65536,
+        "exhaustive_5r_contradiction_hits": 0,
+        "theorem_5r_bijective_proven_zero": true,
+        "feistel_catalog": [
+          {
+            "cipher": "feistel-bijective-generic",
+            "structure": "2-Branch Balanced Feistel (Bijective F)",
+            "id_rounds": 5,
+            "input_pattern": "(a, 0)",
+            "output_pattern": "(0, a)",
+            "contradiction": "F(F(a)) = 0 contradicts bijectivity of F"
+          },
+          {
+            "cipher": "camellia",
+            "structure": "18r Balanced Feistel (Bijective P∘S, no FL)",
+            "id_rounds": 8,
+            "input_pattern": "(a, 0) byte-active",
+            "output_pattern": "(0, a) byte-active",
+            "contradiction": "Camellia 8x8 P-function rank + bijective S-layer miss-in-the-middle"
+          },
+          {
+            "cipher": "mibs",
+            "structure": "32r Balanced Feistel (8-nibble BN=4 M-layer)",
+            "id_rounds": 8,
+            "input_pattern": "(a, 0) nibble-active",
+            "output_pattern": "(0, a) nibble-active",
+            "contradiction": "Bay-Nakahara-Vaudenay INDOCRYPT 2010 8r ID -> 12r KR"
+          },
+          {
+            "cipher": "lblock",
+            "structure": "32r Balanced Feistel (8x4-bit S + nibble P)",
+            "id_rounds": 14,
+            "input_pattern": "(0, a_i) single-nibble",
+            "output_pattern": "(b_j, 0) single-nibble",
+            "contradiction": "Wu-Zhang ACNS 2011 14r nibble miss-in-the-middle -> 22r KR"
+          },
+          {
+            "cipher": "twine",
+            "structure": "36r Type-2 16-Branch GFN",
+            "id_rounds": 14,
+            "input_pattern": "1-nibble active",
+            "output_pattern": "1-nibble active",
+            "contradiction": "Suzaki et al. SAC 2012 14r GFN miss-in-the-middle -> 23r KR"
+          },
+          {
+            "cipher": "clefia",
+            "structure": "18r Type-2 4-Branch GFN (GF(2^8) MDS M0/M1)",
+            "id_rounds": 9,
+            "input_pattern": "(0, a, 0, 0)",
+            "output_pattern": "(0, 0, 0, b)",
+            "contradiction": "Tsunoo et al. FSE 2008 9r MDS miss-in-the-middle -> 13r KR"
+          },
+          {
+            "cipher": "skipjack",
+            "structure": "32r Unbalanced 4-Branch Type-A/B Feistel",
+            "id_rounds": 24,
+            "input_pattern": "Rule A/B switch (r5..r28)",
+            "output_pattern": "Zero-difference word mismatch",
+            "contradiction": "Biham-Biryukov-Shamir EUROCRYPT 1999 24r ID -> 31r KR"
+          },
+          {
+            "cipher": "des",
+            "structure": "16r Balanced Feistel (Non-bijective E->S->P)",
+            "id_rounds": 4,
+            "input_pattern": "(a, 0)",
+            "output_pattern": "(0, b)",
+            "contradiction": "Expansion E + P-box bit-mask non-overlap at round 2/3"
+          }
+        ],
+        "verified": true
+      },
+      "all_verified": true,
+      "verified": true,
+      "elapsed_seconds": 0.2376
+    },
+    "all_verified": true,
+    "elapsed_seconds": 13.271
   }
 }

@@ -31,6 +31,7 @@ if str(ROOT / "src") not in sys.path:
 
 from symagent.analysis import (
     algebraic_stream_ao,
+    arx_dl_analyzer,
     cipher_ir,
     conditional_cube,
     empirical_verifier,
@@ -44,6 +45,7 @@ from symagent.analysis import (
     sbox_analyzer,
     spn_ciphers,
     spn_hull,
+    tweakey_analyzer,
     wide_trail,
 )
 
@@ -134,6 +136,20 @@ def run_experiment_7_wave3_engines() -> Dict[str, Any]:
         "meier_staffelbach": fc,
         "ao_cico_freelunch": ao,
         "all_verified": bool(hc["verified"] and nd["verified"] and cm["verified"] and fc["verified"] and ao["verified"]),
+        "elapsed_seconds": round(time.time() - t0, 3),
+    }
+
+
+def run_experiment_8_tweakey_and_arx_dl() -> Dict[str, Any]:
+    """Experiment 8: 9-Cipher TWEAKEY CP-SAT Active S-Box Matrix + Lipmaa-Moriai/Wallen + 8-Cipher ARX-DL + Feistel 5r Proof."""
+    t0 = time.time()
+    tk4 = tweakey_analyzer.audit_all_tweakey_ciphers(rounds=4, timeout=15.0)
+    arx = arx_dl_analyzer.audit_all_arx_dl(samples=2048, seed=2026)
+    return {
+        "title": "Wave-4 9 密码 TWEAKEY CP-SAT 矩阵、Lipmaa-Moriai/Wallén 模加证明与 8 算法 ARX-DL 扫描",
+        "tweakey_4r": tk4,
+        "arx_dl_audit": arx,
+        "all_verified": bool(tk4["all_verified"] and arx["all_verified"]),
         "elapsed_seconds": round(time.time() - t0, 3),
     }
 
@@ -266,6 +282,20 @@ def run_experiment_7_wave3_engines() -> Dict[str, Any]:
     }
 
 
+def run_experiment_8_tweakey_and_arx_dl() -> Dict[str, Any]:
+    """Experiment 8: 9-Cipher TWEAKEY CP-SAT Active S-Box Matrix + Lipmaa-Moriai/Wallen + 8-Cipher ARX-DL + Feistel 5r Proof."""
+    t0 = time.time()
+    tk4 = tweakey_analyzer.audit_all_tweakey_ciphers(rounds=4, timeout=15.0)
+    arx = arx_dl_analyzer.audit_all_arx_dl(samples=2048, seed=2026)
+    return {
+        "title": "Wave-4 9 密码 TWEAKEY CP-SAT 矩阵、Lipmaa-Moriai/Wallén 模加证明与 8 算法 ARX-DL 扫描",
+        "tweakey_4r": tk4,
+        "arx_dl_audit": arx,
+        "all_verified": bool(tk4["all_verified"] and arx["all_verified"]),
+        "elapsed_seconds": round(time.time() - t0, 3),
+    }
+
+
 def run_experiment_3_rebound_18spn() -> Dict[str, Any]:
     """Experiment 3: Concrete 2-Round Rebound Inbound & Outbound DoF across all 18 unified SPNs."""
     t0 = time.time()
@@ -325,6 +355,20 @@ def run_experiment_7_wave3_engines() -> Dict[str, Any]:
     }
 
 
+def run_experiment_8_tweakey_and_arx_dl() -> Dict[str, Any]:
+    """Experiment 8: 9-Cipher TWEAKEY CP-SAT Active S-Box Matrix + Lipmaa-Moriai/Wallen + 8-Cipher ARX-DL + Feistel 5r Proof."""
+    t0 = time.time()
+    tk4 = tweakey_analyzer.audit_all_tweakey_ciphers(rounds=4, timeout=15.0)
+    arx = arx_dl_analyzer.audit_all_arx_dl(samples=2048, seed=2026)
+    return {
+        "title": "Wave-4 9 密码 TWEAKEY CP-SAT 矩阵、Lipmaa-Moriai/Wallén 模加证明与 8 算法 ARX-DL 扫描",
+        "tweakey_4r": tk4,
+        "arx_dl_audit": arx,
+        "all_verified": bool(tk4["all_verified"] and arx["all_verified"]),
+        "elapsed_seconds": round(time.time() - t0, 3),
+    }
+
+
 def run_experiment_4_sbox8_matrix() -> Dict[str, Any]:
     """Experiment 4: Complete 19 x 8-bit real-world S-box FWHT + Mobius ANF audit matrix."""
     t0 = time.time()
@@ -367,6 +411,20 @@ def run_experiment_7_wave3_engines() -> Dict[str, Any]:
         "meier_staffelbach": fc,
         "ao_cico_freelunch": ao,
         "all_verified": bool(hc["verified"] and nd["verified"] and cm["verified"] and fc["verified"] and ao["verified"]),
+        "elapsed_seconds": round(time.time() - t0, 3),
+    }
+
+
+def run_experiment_8_tweakey_and_arx_dl() -> Dict[str, Any]:
+    """Experiment 8: 9-Cipher TWEAKEY CP-SAT Active S-Box Matrix + Lipmaa-Moriai/Wallen + 8-Cipher ARX-DL + Feistel 5r Proof."""
+    t0 = time.time()
+    tk4 = tweakey_analyzer.audit_all_tweakey_ciphers(rounds=4, timeout=15.0)
+    arx = arx_dl_analyzer.audit_all_arx_dl(samples=2048, seed=2026)
+    return {
+        "title": "Wave-4 9 密码 TWEAKEY CP-SAT 矩阵、Lipmaa-Moriai/Wallén 模加证明与 8 算法 ARX-DL 扫描",
+        "tweakey_4r": tk4,
+        "arx_dl_audit": arx,
+        "all_verified": bool(tk4["all_verified"] and arx["all_verified"]),
         "elapsed_seconds": round(time.time() - t0, 3),
     }
 
@@ -508,6 +566,20 @@ def run_experiment_7_wave3_engines() -> Dict[str, Any]:
     }
 
 
+def run_experiment_8_tweakey_and_arx_dl() -> Dict[str, Any]:
+    """Experiment 8: 9-Cipher TWEAKEY CP-SAT Active S-Box Matrix + Lipmaa-Moriai/Wallen + 8-Cipher ARX-DL + Feistel 5r Proof."""
+    t0 = time.time()
+    tk4 = tweakey_analyzer.audit_all_tweakey_ciphers(rounds=4, timeout=15.0)
+    arx = arx_dl_analyzer.audit_all_arx_dl(samples=2048, seed=2026)
+    return {
+        "title": "Wave-4 9 密码 TWEAKEY CP-SAT 矩阵、Lipmaa-Moriai/Wallén 模加证明与 8 算法 ARX-DL 扫描",
+        "tweakey_4r": tk4,
+        "arx_dl_audit": arx,
+        "all_verified": bool(tk4["all_verified"] and arx["all_verified"]),
+        "elapsed_seconds": round(time.time() - t0, 3),
+    }
+
+
 def run_experiment_6_wave2_engines() -> Dict[str, Any]:
     """Experiment 6: Wave-2 Wide-Trail MDS, Conditional Cube, Physical DFA/CPA/SIFA, and Quantum MAXDEPTH."""
     t0 = time.time()
@@ -567,6 +639,20 @@ def run_experiment_7_wave3_engines() -> Dict[str, Any]:
     }
 
 
+def run_experiment_8_tweakey_and_arx_dl() -> Dict[str, Any]:
+    """Experiment 8: 9-Cipher TWEAKEY CP-SAT Active S-Box Matrix + Lipmaa-Moriai/Wallen + 8-Cipher ARX-DL + Feistel 5r Proof."""
+    t0 = time.time()
+    tk4 = tweakey_analyzer.audit_all_tweakey_ciphers(rounds=4, timeout=15.0)
+    arx = arx_dl_analyzer.audit_all_arx_dl(samples=2048, seed=2026)
+    return {
+        "title": "Wave-4 9 密码 TWEAKEY CP-SAT 矩阵、Lipmaa-Moriai/Wallén 模加证明与 8 算法 ARX-DL 扫描",
+        "tweakey_4r": tk4,
+        "arx_dl_audit": arx,
+        "all_verified": bool(tk4["all_verified"] and arx["all_verified"]),
+        "elapsed_seconds": round(time.time() - t0, 3),
+    }
+
+
 def render_markdown_report(bundle: Dict[str, Any]) -> str:
     e1 = bundle["experiment_1_spn_hull"]
     e2 = bundle["experiment_2_empirical_calibration"]
@@ -575,6 +661,7 @@ def render_markdown_report(bundle: Dict[str, Any]) -> str:
     e5 = bundle["experiment_5_dag_formal_and_mitm"]
     e6 = bundle["experiment_6_wave2_engines"]
     e7 = bundle["experiment_7_wave3_engines"]
+    e8 = bundle.get("experiment_8_tweakey_and_arx_dl")
 
     n_spn = e1["diff_spn_count"]
     n_sb8 = e4["count"]
@@ -606,6 +693,14 @@ def render_markdown_report(bundle: Dict[str, Any]) -> str:
         f"| **Exp 5** | CipherDAG 形式化 UNSAT 证明 + 4 格式导出 + MitM/Biclique | 11 跨家族形式化证明 + 8 跨格式导出 + 12 MitM/Biclique（{e5['total_dag_presets']} 预设） | PySAT+Z3 交叉验证=`{e5['all_exports_verified']}`，12/12 MitM/Biclique 核验=`{e5['all_mitm_verified']}` |",
         f"| **Exp 6** | Wave-2 宽轨迹 MDS + 条件立方 + 物理 DFA/CPA/SIFA + 量子 MAXDEPTH | {wt['count']} 扩散层 + 3 条件立方 + 3 物理攻击 + {qp['grover_count']} 量子原语 | {wt['count']}/{wt['count']} CP-SAT 4r 最优、Ascon 3r 320/320 坍缩、AES-128 DFA/CPA/SIFA 3/3 恢复、{qp['grover_count']} 原语量子评估=`{e6['all_verified']}` |",
         f"| **Exp 7** | Wave-3 哈希多步修改/放牧 + Gohr 神经区分器/6r 密钥恢复 + 流密码代数/AO-CICO | 4 哈希攻击 + 5r/6r SPECK32 MLP + 2 流密码代数 + {len(ao['ao_security_matrix'])} AO/ZK 原语 | 192 中立比特/16 叶钻石树、SPECK32 5r 准确率 **{nd['heldout_fresh_key_test']['accuracy']*100:.1f}%** & 6r 密钥排名 **#{nd['neural_key_recovery']['true_subkey_rank']}**、100% LFSR 恢复=`{e7['all_verified']}` |",
+    ]
+    if e8:
+        tk4 = e8["tweakey_4r"]
+        arx = e8["arx_dl_audit"]
+        lines.append(
+            f"| **Exp 8** | Wave-4 TWEAKEY CP-SAT 矩阵 + Lipmaa–Moriai/Wallén + ARX-DL + Feistel 5r 定理 | {tk4['count']} 可调密码 (4r SK vs TK1-3) + {arx['arx_dl_count']} ARX 全位扫描 + 65,536 对 Feistel 穷举 | Deoxys 4r `{tk4['items'][0]['summary_active_sboxes']}` / SKINNY 4r `{tk4['items'][1]['summary_active_sboxes']}`、XDP+/LAC+ 100% 精确、Feistel 0 命中=`{e8['all_verified']}` |"
+        )
+    lines += [
         "",
         "---",
         "",
@@ -853,38 +948,83 @@ def render_markdown_report(bundle: Dict[str, Any]) -> str:
         "> **复现单条命令示例**：`symagent hash-collision --mode suite` / `symagent neural-dist speck32 --rounds 5` / `symagent alg-ao --mode all`",
         "",
     ]
+    if e8:
+        tk4 = e8["tweakey_4r"]
+        arx = e8["arx_dl_audit"]
+        lmw = arx["lipmaa_moriai_wallen"]
+        fm = arx["feistel_mitm"]
+        lines += [
+            "---",
+            "",
+            "## 实验 8：Wave-4 9 密码 TWEAKEY CP-SAT 矩阵、Lipmaa–Moriai/Wallén 模加证明与 ARX-DL 扫描",
+            "",
+            f"### 8.1 全部 {tk4['count']} 种可调分组密码 4 轮 SK vs TK1/TK2/TK3 活跃 S 盒最紧 CP-SAT 下界（`tweakey_analyzer`）",
+            "",
+            "| 可调分组密码 | 分组/单元 | SK | TK1 | TK2 | TK3 | 权威对照文献 | CP-SAT 核验 |",
+            "| --- | :---: | ---: | ---: | ---: | ---: | --- | :---: |",
+        ]
+        for it in tk4["items"]:
+            s = it["summary_active_sboxes"]
+            lines.append(
+                f"| **{it['name']}** (`{it['cipher']}`) | {it['block_bits']}b/{it['cell_bits']}b | "
+                f"**{s.get('SK', '-')}** | {s.get('TK1', '-')} | {s.get('TK2', '-')} | {s.get('TK3', '-')} | "
+                f"{it['reference']} | {'✅ OPTIMAL' if it['verified'] else '⚠️'} |"
+            )
+        lines += [
+            "",
+            f"### 8.2 Lipmaa–Moriai XDP+ (`{lmw['xdp_exact_matches']}`) / Wallén LAC+ (`{lmw['lac_exact_matches']}`) / 5r 双射 Feistel 穷举 (`{fm['exhaustive_5r_contradiction_hits']}/65536`) 与 {arx['arx_dl_count']} 算法 ARX-DL 全位扫描",
+            "",
+            "| ARX 算法 | 轮数 | 输入差分 | 最强偏置输出位 | 实测相关性 | `z-score` | 双半确认偏置位数 | 状态 |",
+            "| --- | ---: | --- | ---: | ---: | ---: | :---: | :---: |",
+        ]
+        for it in arx["arx_dl_items"]:
+            b = it["best_output_bit"]
+            lines.append(
+                f"| `{it['cipher']}` | {it['rounds']}r | `{it['input_diff_hex']}` | bit `#{b['bit']}` | "
+                f"`{b['correlation']:+.4f}` | `{b['z_score']}` | {it['confirmed_biased_bits']}/{it['block_bits']} | "
+                f"{'✅' if it['verified'] else '⚠️'} |"
+            )
+        lines += [
+            "",
+            "> **复现单条命令示例**：`symagent tweakey --rounds 4` / `symagent arx-dl --samples 2048`",
+            "",
+        ]
     return "\n".join(lines)
 
 
 def main() -> int:
     started = time.time()
-    print("[1/7] Running Experiment 1: 20-SPN Differential & Linear Hull Clustering...")
+    print("[1/8] Running Experiment 1: 20-SPN Differential & Linear Hull Clustering...")
     exp1 = run_experiment_1_spn_hull()
     print(f"      done in {exp1['elapsed_seconds']}s | diff_clustered={exp1['diff_clustered_count']}/{exp1['diff_spn_count']} max_gap=+{exp1['max_diff_gap_log2']}")
 
-    print("[2/7] Running Experiment 2: Fresh-Key Empirical Calibration & Negative Controls...")
+    print("[2/8] Running Experiment 2: Fresh-Key Empirical Calibration & Negative Controls...")
     exp2 = run_experiment_2_empirical_calibration(exp1)
     print(f"      done in {exp2['elapsed_seconds']}s | diff_confirmed={exp2['all_diff_confirmed']} neg_clean={exp2['all_neg_clean']}")
 
-    print("[3/7] Running Experiment 3: 20-SPN Rebound Inbound & Outbound DoF...")
+    print("[3/8] Running Experiment 3: 20-SPN Rebound Inbound & Outbound DoF...")
     exp3 = run_experiment_3_rebound_18spn()
     print(f"      done in {exp3['elapsed_seconds']}s | concrete_pairs_verified={exp3['all_concrete_pairs_verified']}")
 
-    print("[4/7] Running Experiment 4: 24 x 8-Bit Real-World S-Box Audit Matrix...")
+    print("[4/8] Running Experiment 4: 24 x 8-Bit Real-World S-Box Audit Matrix...")
     exp4 = run_experiment_4_sbox8_matrix()
     print(f"      done in {exp4['elapsed_seconds']}s | count={exp4['count']} verified={exp4['verified']}")
 
-    print("[5/7] Running Experiment 5: CipherDAG Formal Prover, 4-Format Export, & MitM/Biclique...")
+    print("[5/8] Running Experiment 5: CipherDAG Formal Prover, 4-Format Export, & MitM/Biclique...")
     exp5 = run_experiment_5_dag_formal_and_mitm()
     print(f"      done in {exp5['elapsed_seconds']}s | exports_verified={exp5['all_exports_verified']} mitm_verified={exp5['all_mitm_verified']}")
 
-    print("[6/7] Running Experiment 6: Wave-2 Wide-Trail MDS (12), Conditional Cube, DFA/CPA/SIFA, & Quantum MAXDEPTH...")
+    print("[6/8] Running Experiment 6: Wave-2 Wide-Trail MDS (12), Conditional Cube, DFA/CPA/SIFA, & Quantum MAXDEPTH...")
     exp6 = run_experiment_6_wave2_engines()
     print(f"      done in {exp6['elapsed_seconds']}s | all_verified={exp6['all_verified']}")
 
-    print("[7/7] Running Experiment 7: Wave-3 Hash Collision/Herding, Gohr Neural 5r/6r KR, & Stream Algebraic/AO-CICO...")
+    print("[7/8] Running Experiment 7: Wave-3 Hash Collision/Herding, Gohr Neural 5r/6r KR, & Stream Algebraic/AO-CICO...")
     exp7 = run_experiment_7_wave3_engines()
     print(f"      done in {exp7['elapsed_seconds']}s | all_verified={exp7['all_verified']}")
+
+    print("[8/8] Running Experiment 8: Wave-4 9-Cipher TWEAKEY CP-SAT & Lipmaa-Moriai/Wallen + ARX-DL...")
+    exp8 = run_experiment_8_tweakey_and_arx_dl()
+    print(f"      done in {exp8['elapsed_seconds']}s | all_verified={exp8['all_verified']}")
 
     bundle = {
         "generated_at": dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
@@ -897,6 +1037,7 @@ def main() -> int:
         "experiment_5_dag_formal_and_mitm": exp5,
         "experiment_6_wave2_engines": exp6,
         "experiment_7_wave3_engines": exp7,
+        "experiment_8_tweakey_and_arx_dl": exp8,
     }
 
     json_path = ROOT / "data" / "platform_research_benchmarks.json"

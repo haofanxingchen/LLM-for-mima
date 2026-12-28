@@ -4390,6 +4390,14 @@ def build_parser() -> argparse.ArgumentParser:
     bib_p.add_argument("--json", action="store_true")
     bib_p.set_defaults(func=cmd_export_bibtex)
 
+    arx_p = sub.add_parser("arx-dl", help="⚡ ARX Lipmaa-Moriai/Wallén 模加概率、全位差分-线性扫描与 Feistel 中间相遇证明")
+    arx_p.add_argument("cipher", nargs="?", default="", help="可选算法名 (speck32/simon32/simeck32/alzette/tea/xtea/chaskey/chacha20)；留空则全量 8 算法 + 模加 + Feistel 审计")
+    arx_p.add_argument("--rounds", type=int, default=0)
+    arx_p.add_argument("--samples", type=int, default=2048)
+    arx_p.add_argument("--seed", type=int, default=42)
+    arx_p.add_argument("--json", action="store_true")
+    arx_p.set_defaults(func=cmd_arx_dl)
+
     return p
 
 
@@ -4789,6 +4797,33 @@ def cmd_export_bibtex(args: argparse.Namespace) -> int:
         print(json.dumps(res, ensure_ascii=False, indent=2))
     else:
         print(f"已导出 {res['entries']} 篇 BibTeX 文献至 {res['path']} ({res['bytes']} bytes)")
+    return 0
+
+
+def cmd_arx_dl(args: argparse.Namespace) -> int:
+    from .analysis import arx_dl_analyzer
+
+    if args.cipher:
+        r_arg = args.rounds if args.rounds > 0 else None
+        res = arx_dl_analyzer.sweep_arx_differential_linear(args.cipher.lower(), rounds=r_arg, samples=args.samples, seed=args.seed)
+        if args.json:
+            print(json.dumps(res, ensure_ascii=False, indent=2))
+        else:
+            b = res["best_output_bit"]
+            print(f"=== ARX 差分-线性全位扫描：{res['cipher'].upper()} ({res['rounds']}r, N={res['samples']}) | verified={res['verified']} ===")
+            print(f"  最强偏置输出位: bit #{b['bit']} | corr={b['correlation']} (2^{b['abs_corr_log2']}) | z={b['z_score']} | 双半确认位={res['confirmed_biased_bits']}/{res['block_bits']}")
+        return 0
+    res = arx_dl_analyzer.audit_all_arx_dl(samples=args.samples, seed=args.seed)
+    if args.json:
+        print(json.dumps(res, ensure_ascii=False, indent=2))
+    else:
+        lmw = res["lipmaa_moriai_wallen"]
+        fm = res["feistel_mitm"]
+        print(f"=== ARX 模加精确概率 + 8 算法 DL 扫描 + Feistel 5r 定理审计 | all_verified={res['all_verified']} ===")
+        print(f"  Lipmaa-Moriai XDP+={lmw['xdp_exact_matches']} | Wallen LAC+={lmw['lac_exact_matches']} | 5r 双射 Feistel 穷举命中={fm['exhaustive_5r_contradiction_hits']}/65536")
+        for it in res["arx_dl_items"]:
+            b = it["best_output_bit"]
+            print(f"  {it['cipher']:10s} ({it['rounds']}r): best bit #{b['bit']:3d} corr={b['correlation']:+.4f} z={b['z_score']:6.2f} confirmed={it['confirmed_biased_bits']:3d}/{it['block_bits']}b")
     return 0
 
 

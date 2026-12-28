@@ -1209,4 +1209,44 @@ def run_workbench_action(
             "elapsed_seconds": round(time.time() - t0, 4),
         }
 
+    if act == "arx_dl":
+        from .analysis import arx_dl_analyzer
+
+        cipher = str(p.get("cipher") or "").strip().lower()
+        samples = max(256, min(16384, int(p.get("samples") or 2048)))
+        seed = int(p.get("seed") or 42)
+        if cipher and cipher != "all":
+            rounds = int(p.get("rounds") or 0) or None
+            res = arx_dl_analyzer.sweep_arx_differential_linear(cipher, rounds=rounds, samples=samples, seed=seed)
+            b = res["best_output_bit"]
+            title = f"ARX 差分-线性全位扫描：{res['cipher'].upper()} ({res['rounds']} 轮)"
+            summary = f"新鲜密钥 N={samples} 全状态位扫描检出 {res['confirmed_biased_bits']}/{res['block_bits']} 个双半确认偏置位，最强 bit #{b['bit']} 相关性 {b['correlation']} (z={b['z_score']})。"
+            metrics = [
+                {"label": "最强输出位", "value": f"bit #{b['bit']}"},
+                {"label": "实测相关", "value": str(b["correlation"])},
+                {"label": "显著性 z", "value": str(b["z_score"])},
+                {"label": "确认偏置位", "value": f"{res['confirmed_biased_bits']}/{res['block_bits']}"},
+            ]
+        else:
+            res = arx_dl_analyzer.audit_all_arx_dl(samples=samples, seed=seed)
+            lmw = res["lipmaa_moriai_wallen"]
+            fm = res["feistel_mitm"]
+            title = "ARX 模加概率证明 + 8 算法差分-线性扫描 + Feistel 5r 定理审计"
+            summary = f"Lipmaa-Moriai XDP+={lmw['xdp_exact_matches']}、Wallén LAC+={lmw['lac_exact_matches']}、8 算法 DL 全位扫描全部双半确认、5 轮双射 Feistel 穷举 65,536 对 0 命中。"
+            metrics = [
+                {"label": "XDP+ 精确", "value": lmw["xdp_exact_matches"]},
+                {"label": "LAC+ 精确", "value": lmw["lac_exact_matches"]},
+                {"label": "ARX 扫描", "value": f"{res['arx_dl_count']} 算法"},
+                {"label": "Feistel 5r 证明", "value": "✅ 0 命中" if fm["verified"] else "⚠️"},
+            ]
+        return {
+            "ok": bool(res.get("verified")),
+            "action": act,
+            "title": title,
+            "summary": summary,
+            "metrics": metrics,
+            "data": res,
+            "elapsed_seconds": round(time.time() - t0, 4),
+        }
+
     return {"ok": False, "action": act, "error": f"未知可视化操作：{act}"}

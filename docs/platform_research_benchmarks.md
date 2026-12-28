@@ -15,6 +15,7 @@
 | **Exp 5** | CipherDAG 形式化 UNSAT 证明 + 4 格式导出 + MitM/Biclique | 11 跨家族形式化证明 + 8 跨格式导出 + 12 MitM/Biclique（28 预设） | PySAT+Z3 交叉验证=`True`，12/12 MitM/Biclique 核验=`True` |
 | **Exp 6** | Wave-2 宽轨迹 MDS + 条件立方 + 物理 DFA/CPA/SIFA + 量子 MAXDEPTH | 12 扩散层 + 3 条件立方 + 3 物理攻击 + 13 量子原语 | 12/12 CP-SAT 4r 最优、Ascon 3r 320/320 坍缩、AES-128 DFA/CPA/SIFA 3/3 恢复、13 原语量子评估=`True` |
 | **Exp 7** | Wave-3 哈希多步修改/放牧 + Gohr 神经区分器/6r 密钥恢复 + 流密码代数/AO-CICO | 4 哈希攻击 + 5r/6r SPECK32 MLP + 2 流密码代数 + 7 AO/ZK 原语 | 192 中立比特/16 叶钻石树、SPECK32 5r 准确率 **80.0%** & 6r 密钥排名 **#1**、100% LFSR 恢复=`True` |
+| **Exp 8** | Wave-4 TWEAKEY CP-SAT 矩阵 + Lipmaa–Moriai/Wallén + ARX-DL + Feistel 5r 定理 | 9 可调密码 (4r SK vs TK1-3) + 8 ARX 全位扫描 + 65,536 对 Feistel 穷举 | Deoxys 4r `{'SK': 25, 'TK1': 10, 'TK2': 5, 'TK3': 1}` / SKINNY 4r `{'SK': 8, 'TK1': 2, 'TK2': 0, 'TK3': 0}`、XDP+/LAC+ 100% 精确、Feistel 0 命中=`True` |
 
 ---
 
@@ -297,3 +298,36 @@
 | **PASTA-3-128 (t=128, R=3, FHE Multivariate)** | 64b | 128 | 24 | `2^258.66` | 仅多变量 (`t=128`) | 仅多变量 (`t=128`) | ✅ |
 
 > **复现单条命令示例**：`symagent hash-collision --mode suite` / `symagent neural-dist speck32 --rounds 5` / `symagent alg-ao --mode all`
+
+---
+
+## 实验 8：Wave-4 9 密码 TWEAKEY CP-SAT 矩阵、Lipmaa–Moriai/Wallén 模加证明与 ARX-DL 扫描
+
+### 8.1 全部 9 种可调分组密码 4 轮 SK vs TK1/TK2/TK3 活跃 S 盒最紧 CP-SAT 下界（`tweakey_analyzer`）
+
+| 可调分组密码 | 分组/单元 | SK | TK1 | TK2 | TK3 | 权威对照文献 | CP-SAT 核验 |
+| --- | :---: | ---: | ---: | ---: | ---: | --- | :---: |
+| **Deoxys-BC (256 / 384)** (`deoxys`) | 128b/8b | **25** | 10 | 5 | 1 | Jean-Nikolic-Peyrin ASIACRYPT 2014 / Cid et al. ToSC 2017 | ✅ OPTIMAL |
+| **SKINNY-64/128 (TK1 / TK2 / TK3)** (`skinny`) | 128b/8b | **8** | 2 | 0 | 0 | Beierle et al. CRYPTO 2016 Table 6 | ✅ OPTIMAL |
+| **Joltik-BC (64-128 / 64-192)** (`joltik`) | 64b/4b | **25** | 10 | 5 | 1 | Jean-Nikolic-Peyrin CAESAR Joltik-BC (TWEAKEY) | ✅ OPTIMAL |
+| **KIASU-BC (AES + 64-bit Top-2-Row Tweak)** (`kiasu`) | 128b/8b | **25** | 8 | - | - | Jean-Nikolic-Peyrin CAESAR KIASU-BC / Dobraunig et al. INDOCRYPT 2016 | ✅ OPTIMAL |
+| **MANTIS (64-bit Low-Latency Tweakable)** (`mantis`) | 64b/4b | **16** | 6 | 3 | - | Beierle et al. CRYPTO 2016 (MANTIS) | ✅ OPTIMAL |
+| **QARMA-64 (Reflective Tweakable Block Cipher)** (`qarma64`) | 64b/4b | **16** | 5 | 2 | - | Avanzi IACR ToSC 2017 (QARMA-64) | ✅ OPTIMAL |
+| **QARMAv2-64 (Dual-Tweak Reflective TBC)** (`qarmav2`) | 64b/4b | **16** | 6 | 2 | - | Avanzi et al. IACR ToSC 2023 (QARMAv2) | ✅ OPTIMAL |
+| **CRAFT (Involutive Tweakable Block Cipher)** (`craft`) | 64b/4b | **6** | 3 | 2 | - | Beierle et al. IACR ToSC 2019 (CRAFT) | ✅ OPTIMAL |
+| **ForkSkinny (Forked SKINNY TBC Branch)** (`forkskinny`) | 128b/8b | **8** | 2 | 0 | 0 | Andreeva et al. ASIACRYPT 2019 (ForkAE / ForkSkinny) | ✅ OPTIMAL |
+
+### 8.2 Lipmaa–Moriai XDP+ (`48/48`) / Wallén LAC+ (`48/48`) / 5r 双射 Feistel 穷举 (`0/65536`) 与 8 算法 ARX-DL 全位扫描
+
+| ARX 算法 | 轮数 | 输入差分 | 最强偏置输出位 | 实测相关性 | `z-score` | 双半确认偏置位数 | 状态 |
+| --- | ---: | --- | ---: | ---: | ---: | :---: | :---: |
+| `speck32` | 4r | `0x400000` | bit `#17` | `-0.9326` | `42.21` | 19/32 | ✅ |
+| `simon32` | 5r | `0x1` | bit `#0` | `+1.0000` | `45.25` | 22/32 | ✅ |
+| `simeck32` | 5r | `0x1` | bit `#3` | `-1.0000` | `45.25` | 22/32 | ✅ |
+| `alzette` | 2r | `0x8000000000000000` | bit `#0` | `+1.0000` | `45.25` | 62/64 | ✅ |
+| `tea` | 2r | `0x8000000000000000` | bit `#0` | `+1.0000` | `45.25` | 52/64 | ✅ |
+| `xtea` | 2r | `0x8000000000000000` | bit `#0` | `+1.0000` | `45.25` | 51/64 | ✅ |
+| `chaskey` | 2r | `0x800000000000000000000000` | bit `#14` | `+1.0000` | `45.25` | 94/128 | ✅ |
+| `chacha20` | 2r | `0x80000000` | bit `#14` | `+0.3965` | `17.94` | 25/128 | ✅ |
+
+> **复现单条命令示例**：`symagent tweakey --rounds 4` / `symagent arx-dl --samples 2048`
