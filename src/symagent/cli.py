@@ -4472,7 +4472,7 @@ def cmd_empirical_verify(args: argparse.Namespace) -> int:
         print(json.dumps(res, ensure_ascii=False, indent=2))
     else:
         print(f"=== {args.cipher.upper()} {args.rounds}r 新鲜密钥实测校准 ({args.mode}) ===")
-        print(f"样本量: {args.samples} | seed={args.seed} | z-score={res.get('z_score')} | 实测概率/相关={res.get('empirical_prob_log2', res.get('empirical_corr'))}")
+        print(f"样本量: {args.samples} | seed={args.seed} | z-score={res.get('z_score', '-')} | 实测概率/相关={res.get('empirical_prob_log2', res.get('empirical_correlation'))} | 双半确认={res.get('two_half_confirmed')}")
     return 0
 
 

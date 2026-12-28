@@ -88,5 +88,5 @@ symagent/
 ## 📚 文档与工程纪律
 
 - **使用说明**：[《SymAgent 用户指南》](docs/用户指南.md)
-- **核心专题**：[多角色团队](docs/team.md) · [有界活记忆](docs/living-memory.md) · [全文库与蒸馏](docs/library-and-distillation.md) · [异步长程计算](docs/async-compute.md) · [CipherLab 借鉴对照](docs/cipherlab-borrowings.md) · [平台能力审计](docs/platform-gaps.md) · [知识库四子库审计](docs/teacher-kb-gaps.md)
+- **核心专题**：[科学基准与可复现证据报告](docs/platform_research_benchmarks.md) · [130 算法攻击轮数与论文出处总表](docs/cipher_attack_rounds.md) · [全 602 篇论文知识图谱](docs/paper_knowledge_graph.md) · [多角色团队](docs/team.md) · [有界活记忆](docs/living-memory.md) · [全文库与蒸馏](docs/library-and-distillation.md) · [异步长程计算](docs/async-compute.md) · [CipherLab 借鉴对照](docs/cipherlab-borrowings.md) · [平台能力审计](docs/platform-gaps.md) · [知识库四子库审计](docs/teacher-kb-gaps.md)
 - **科学边界**：所有缩减轮、小域与经验采样结论均显式标注 `model_boundary` / `scope_boundary`，不外推为全轮破译；负结果同样入库留痕。

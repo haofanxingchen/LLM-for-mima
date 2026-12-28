@@ -716,14 +716,15 @@ def run_workbench_action(
             "title": f"新鲜密钥实测统计校准 ({mode.upper()})：{cipher.upper()} ({rounds} 轮)",
             "summary": (
                 f"采样 {samples} 组独立新鲜密钥样本（seed={seed}），显著性 z={res.get('z_score', '-')}, "
-                f"命中/相关性={res.get('hits', res.get('empirical_corr', '-'))}。"
+                f"命中/相关性={res.get('hits', res.get('quartet_hits', res.get('empirical_correlation', '-')))}，"
+                f"双半样本确认={res.get('two_half_confirmed')}。"
             ),
             "metrics": [
                 {"label": "目标算法", "value": cipher.upper()},
                 {"label": "模式", "value": mode.upper()},
                 {"label": "样本量", "value": str(samples)},
-                {"label": "经验对数概率/相关", "value": str(res.get("empirical_prob_log2", res.get("empirical_corr", "-")))},
-                {"label": "z-score", "value": str(res.get("z_score", "-"))},
+                {"label": "经验对数概率/相关", "value": str(res.get("empirical_prob_log2", res.get("empirical_corr_log2", res.get("empirical_correlation", "-"))))},
+                {"label": "双半确认 / z", "value": f"{'✅' if res.get('two_half_confirmed') else '⚠️'} / {res.get('z_score', '-')}"},
             ],
             "data": res,
             "elapsed_seconds": round(time.time() - t0, 4),
