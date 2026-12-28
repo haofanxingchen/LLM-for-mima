@@ -1,0 +1,45 @@
+cipher:
+  slug: aes-gmac
+  name: AES-GMAC
+  family: mac
+  structure: Galois Message Authentication Code over GF(2^128) (NIST SP 800-38D / RFC 4543)
+  block_bits: 128
+  key_bits: 128
+  rounds: 10
+  year: 2007
+  standard: NIST SP 800-38D §4 / IETF RFC 4543 (IPsec ESP GMAC)
+  verified: true
+  description: AES-GMAC 是 AES-GCM 的纯认证特化模式（明文为空、仅认证 AAD），广泛部署于 IPsec ESP（RFC 4543）与 IEEE 802.1AE MACsec。通过一次性 Nonce 派生掩码 E_K(J_0) 并叠加 GHASH_H(AAD || 0* || len(AAD) || 0) 生成 128 位认证标签，具备极高硬件吞吐率但严格禁止 Nonce 重用（Joux 2006 禁止攻击）。
+  spec:
+    block_bits: 128
+    key_bits: 128
+    rounds: 10
+    round_function: H=AES_K(0^128)，J_0=IV||0^31||1，输出 T = GHASH_H(AAD || pad || len(AAD) || 0) ⊕ AES_K(J_0)。
+    key_schedule: 复用单把 AES-128/192/256 密钥生成 H 与一次性掩码 E_K(J_0)。
+    round_constants: 12-byte Nonce 初始计数块 J_0 末字节 0x01 与 GF(2^128) 不可约多项式 x^128+x^7+x^2+x+1。
+    linear_layer: GF(2^128) Horner 多项式泛哈希与 AES 10 轮扩散层。
+variants:
+  - name: AES-128-GMAC
+    block_bits: 128
+    key_bits: 128
+    rounds: 10
+    notes: NIST SP 800-38D / RFC 4543 标准 128-bit GMAC
+components:
+  - kind: universal_hash
+    name: GF(2^128) GHASH + AES_K(J_0) Mask
+    source: NIST SP 800-38D Section 4
+    spec:
+      poly: "x^128 + x^7 + x^2 + x + 1"
+test_vectors:
+  - variant: AES-128-GMAC
+    key_hex: "233952dee4d5ed5f9b9c6d6ff80ff478"
+    plaintext_hex: "feedfacedeadbeeffeedfacedeadbeefabaddad2"
+    ciphertext_hex: "dd395d11a768ee815d700bc37d754ebb"
+    source: Cross-verified against PyCryptodome AES.MODE_GCM AAD-only (IV=00..0b)
+    verified: true
+  - variant: AES-128-GMAC
+    key_hex: "233952dee4d5ed5f9b9c6d6ff80ff478"
+    plaintext_hex: ""
+    ciphertext_hex: "541ac279bd425870d561353c16c858f6"
+    source: Cross-verified against PyCryptodome AES.MODE_GCM empty-AAD tag
+    verified: true

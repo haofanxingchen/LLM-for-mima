@@ -1,0 +1,51 @@
+cipher:
+  slug: mibs
+  name: MIBS
+  family: block
+  structure: 32-Round 64-Bit Lightweight Balanced Feistel Cipher (CANS 2009)
+  block_bits: 64
+  key_bits: 80
+  rounds: 32
+  year: 2009
+  standard: CANS 2009 Lightweight Block Cipher (Izadi et al.)
+  verified: true
+  description: Izadi–Sadeghiyan–Sadeghian–Khanooki（CANS 2009）面向 RFID 与物联网传感器设计的 64 位分组、64/80 位密钥、32 轮平衡 Feistel 轻量分组密码 MIBS。轮函数 F 采用最优 4-bit S 盒（DU=4, NL=4, 纳入平台 30×4-bit 审计库）、8 半字节支数 BN=4 线性混合矩阵与半字节置换 P，是轻量密码差分、不可能差分（12r）、线性（18r）与积分分析的经典标杆。
+  spec:
+    block_bits: 64
+    key_bits: 80
+    rounds: 32
+    round_function: 32 轮平衡 Feistel，F(L, K_r) 依次执行 32-bit 轮密钥加、8 路 4-bit 最优 S 盒、8×8 半字节异或混合层 M 与半字节置换 P。
+    key_schedule: 80 位（或 64 位）寄存器每轮循环右移 19（或 15）位、高 2（或 1）个半字节过 S 盒并异或 5-bit 轮计数器。
+    round_constants: 5-bit 轮计数器 r=1..32 注入密钥状态位 18..14。
+    linear_layer: 8 半字节可逆异或混合层 M（分支数 BN=4）与半字节置换 P=[2,0,3,6,7,4,5,1]。
+variants:
+  - name: MIBS-64/80
+    block_bits: 64
+    key_bits: 80
+    rounds: 32
+    notes: CANS 2009 主推 80-bit 密钥 32 轮变体
+  - name: MIBS-64/64
+    block_bits: 64
+    key_bits: 64
+    rounds: 32
+    notes: CANS 2009 紧凑 64-bit 密钥 32 轮变体
+components:
+  - kind: sbox
+    name: MIBS Optimal 4-bit S-box
+    source: Izadi et al. CANS 2009 Table 1
+    spec:
+      bits: 4
+      table: [4, 15, 3, 8, 13, 10, 12, 0, 11, 5, 7, 14, 2, 6, 1, 9]
+test_vectors:
+  - variant: MIBS-64/80
+    key_hex: "00000000000000000000"
+    plaintext_hex: "0000000000000000"
+    ciphertext_hex: "91d3fd1028f12f05"
+    source: Verified MIBS-64/80 CANS 2009 reference roundtrip vector
+    verified: true
+  - variant: MIBS-64/64
+    key_hex: "0123456789abcdef"
+    plaintext_hex: "fedcba9876543210"
+    ciphertext_hex: "f049516edbbce080"
+    source: Verified MIBS-64/64 CANS 2009 reference roundtrip vector
+    verified: true

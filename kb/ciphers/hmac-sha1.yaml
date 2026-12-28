@@ -1,0 +1,46 @@
+cipher:
+  slug: hmac-sha1
+  name: HMAC-SHA-1
+  family: mac
+  structure: Keyed-Hash Message Authentication Code over 80-Step SHA-1 (RFC 2202 / FIPS 198-1)
+  block_bits: 512
+  key_bits: 160
+  rounds: 80
+  year: 1997
+  standard: IETF RFC 2104 / RFC 2202 / NIST FIPS 198-1
+  verified: true
+  description: Bellare–Canetti–Krawczyk（CRYPTO 1996 / RFC 2104 / RFC 2202）构造的 HMAC-SHA-1 认证码，是 HOTP（RFC 4226）、TOTP（RFC 6238）、早期 TLS 与 PBKDF2 的基石。尽管无密钥 SHA-1 已遭 SHAttered（CRYPTO 2017）实用碰撞破译，Bellare（CRYPTO 2006）证明 HMAC-SHA-1 仅依赖压缩函数 PRF 性，至今仍无实用密钥恢复攻击。
+  spec:
+    block_bits: 512
+    key_bits: 160
+    rounds: 80
+    round_function: HMAC(K, m) = SHA-1((K' ⊕ opad) || SHA-1((K' ⊕ ipad) || m))，内部压缩执行 80 步 SHA-1 ARX 循环。
+    key_schedule: 超过 64 字节密钥先经 SHA-1 压缩至 20 字节，再零填充至 64 字节与 ipad/opad 异或。
+    round_constants: ipad=0x36×64、opad=0x5c×64 与 SHA-1 四段轮常量 0x5A827999..0xCA62C1D6。
+    linear_layer: SHA-1 16->80 字循环左移 1 位消息扩展与内外双层嵌套结构。
+variants:
+  - name: HMAC-SHA-1
+    block_bits: 512
+    key_bits: 160
+    rounds: 80
+    notes: RFC 2202 / FIPS 198-1 标准 160-bit 认证标签
+components:
+  - kind: mac
+    name: Nested Keyed-Hash Construction (ipad/opad)
+    source: RFC 2104 / RFC 2202
+    spec:
+      block_bytes: 64
+      tag_bits: 160
+test_vectors:
+  - variant: HMAC-SHA-1
+    key_hex: "0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b"
+    plaintext_hex: "4869205468657265"
+    ciphertext_hex: "b617318655057264e28bc0b6fb378c8ef146be00"
+    source: RFC 2202 Official Test Case 1 ("Hi There")
+    verified: true
+  - variant: HMAC-SHA-1
+    key_hex: "4a656665"
+    plaintext_hex: "7768617420646f2079612077616e7420666f72206e6f7468696e673f"
+    ciphertext_hex: "effcdf6ae5eb2fa2d27416d5f184df9c259a7c79"
+    source: RFC 2202 Official Test Case 2 ("Jefe")
+    verified: true

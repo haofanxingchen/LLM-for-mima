@@ -1,0 +1,45 @@
+cipher:
+  slug: aes-kwp
+  name: AES-KWP
+  family: block
+  structure: AES Key Wrap with Padding (RFC 5649 / NIST SP 800-38F)
+  block_bits: 128
+  key_bits: 192
+  rounds: 6
+  year: 2009
+  standard: IETF RFC 5649 / NIST SP 800-38F
+  verified: true
+  description: Housley 与 Dworkin 制定的带填充 AES 密钥封装算法 AES-KWP（RFC 5649 / NIST SP 800-38F），引入替代初值 AIV = 0xA65959A6 || MLI（32 位大端字节长度）并将任意长度密钥材料零填充至 8 字节倍数，单块直接 AES 加密、多块执行 6n 步密钥封装迭代。逐比特通过 RFC 5649 §6 全部官方向量。
+  spec:
+    block_bits: 128
+    key_bits: 192
+    rounds: 6
+    round_function: 单块（n=1）执行 AES_K(AIV||P||0*)；多块（n>=2）执行 6 轮共 6n 步 AES_K(A||R_i) 并异或步计数器 t=nj+i。
+    key_schedule: 128/192/256 位 KEK 复用标准 AES 密钥扩展。
+    round_constants: 32-bit AIV 前缀 0xA65959A6、32-bit 长度 MLI 与 6n 步计数器 t。
+    linear_layer: AES 128-bit 宽轨迹扩散层与 6 轮跨 64-bit 半块全雪崩反馈网络。
+variants:
+  - name: AES-192-KWP
+    block_bits: 128
+    key_bits: 192
+    rounds: 6
+    notes: RFC 5649 §6 官方 192-bit KEK 测试变体
+components:
+  - kind: key_wrap_mode
+    name: RFC 5649 AIV + 6n-step AES Key Wrap with Padding
+    source: IETF RFC 5649 Section 4
+    spec:
+      aiv_prefix: "0xA65959A6"
+test_vectors:
+  - variant: AES-192-KWP
+    key_hex: "5840df6e29b02af1ab493b705bf16ea1ae8338f4dcc176a8"
+    plaintext_hex: "c37b7e6492584340bed12207808941155068f738"
+    ciphertext_hex: "138bdeaa9b8fa7fc61f97742e72248ee5ae6ae5360d1ae6a5f54f373fa543b6a"
+    source: RFC 5649 Section 6 Official Vector 1 (20-octet key data)
+    verified: true
+  - variant: AES-192-KWP
+    key_hex: "5840df6e29b02af1ab493b705bf16ea1ae8338f4dcc176a8"
+    plaintext_hex: "466f7250617369"
+    ciphertext_hex: "afbeb0f07dfbf5419200f2ccb50bb24f"
+    source: RFC 5649 Section 6 Official Vector 2 (7-octet single-block padded)
+    verified: true

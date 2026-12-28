@@ -1,0 +1,51 @@
+cipher:
+  slug: tuplehash
+  name: TupleHash128 / TupleHash256
+  family: hash
+  structure: Domain-Separated Tuple Hash over cSHAKE / Keccak-f[1600] (NIST SP 800-185 §5)
+  block_bits: 1344
+  key_bits: 0
+  rounds: 24
+  year: 2016
+  standard: NIST SP 800-185 §5 (SHA-3 Derived Functions)
+  verified: true
+  description: NIST SP 800-185 §5 定义的元组抗碰撞哈希函数 TupleHash128 与 TupleHash256。通过对每个元组分量显式施加 encode_string(X_i) = left_encode(|X_i|_bits) || X_i 并在尾部附加 right_encode(L) 调用 cSHAKE（N="TupleHash"），彻底消除多字段拼接歧义碰撞（如 ("ab","c") 与 ("a","bc")）。逐比特通过 PyCryptodome TupleHash128/256 对照校验。
+  spec:
+    state_bits: 1600
+    rate_bits: 1344
+    capacity_bits: 256
+    rounds: 24
+    permutation: cSHAKE128/256 底层 24 轮 Keccak-f[1600]，函数名 N="TupleHash" 与域分隔 0x04。
+    compression: 无歧义元组编码 encode_string(X_1)||...||encode_string(X_n)||right_encode(L) 海绵吸收。
+    round_constants: Keccak-f[1600] 24 轮常量与 SP 800-185 bytepad 边界对齐。
+    linear_layer: Keccak-f[1600] θ/ρ/π 三重线性扩散层。
+variants:
+  - name: TupleHash128
+    block_bits: 1344
+    key_bits: 0
+    rounds: 24
+    notes: SP 800-185 TupleHash128 (256-bit 输出，128-bit 抗碰撞)
+  - name: TupleHash256
+    block_bits: 1088
+    key_bits: 0
+    rounds: 24
+    notes: SP 800-185 TupleHash256 (512-bit 输出，256-bit 抗碰撞)
+components:
+  - kind: hash
+    name: Unambiguous Tuple Encoding + cSHAKE128/256
+    source: NIST SP 800-185 Section 5
+    spec:
+      func_name: "TupleHash"
+test_vectors:
+  - variant: TupleHash128
+    key_hex: "4d79205475706c6520417070"
+    plaintext_hex: "616263"
+    ciphertext_hex: "a011c15d27e811be25b9460073a43489b56eeb24b613e28f3d42da2b3a8bb738"
+    source: Cross-verified against PyCryptodome TupleHash128(custom="My Tuple App", ["abc"])
+    verified: true
+  - variant: TupleHash256
+    key_hex: ""
+    plaintext_hex: "616263"
+    ciphertext_hex: "ca7a87aba99f45aecff1ec6fe534e9d691ae31cb8a7aa5d48b26c563aae2099ef7265381acd2da55b679ab903b0c45e933a92d2a8fc65898f2d95ed7a415b650"
+    source: Cross-verified against PyCryptodome TupleHash256(custom="", ["abc"])
+    verified: true

@@ -1,0 +1,58 @@
+cipher:
+  slug: shake256
+  name: SHAKE128 / SHAKE256
+  family: hash
+  structure: Keccak-f[1600] 24-Round Sponge Extendable-Output Function (NIST FIPS 202)
+  block_bits: 1088
+  key_bits: 0
+  rounds: 24
+  year: 2015
+  standard: NIST FIPS 202 (SHA-3 Extendable-Output Functions)
+  verified: true
+  description: NIST FIPS 202 标准化的可扩展输出函数（XOF）SHAKE128（速率 1344 位 / 容量 256 位）与 SHAKE256（速率 1088 位 / 容量 512 位），基于 24 轮 Keccak-f[1600] 海绵置换及 4-bit 域分隔后缀 1111（字节 0x1F）。广泛应用于 ML-KEM (Kyber)、ML-DSA (Dilithium)、SLH-DSA 与 Ed448 等后量子与现代标准。
+  spec:
+    state_bits: 1600
+    rate_bits: 1088
+    capacity_bits: 512
+    rounds: 24
+    permutation: 24 轮 Keccak-f[1600]（θ、ρ、π、χ、ι 五步），域分隔字节 0x1F + pad10*1。
+    compression: 海绵吸收-挤压模式，输出任意长度密钥流或摘要，免疫长度扩展攻击。
+    round_constants: 24 个 64-bit LFSR Iota 轮常量与 25 车道 ρ 旋转偏移表。
+    linear_layer: θ 列奇偶校验扩散、ρ 车道循环移位与 π 车道置换。
+variants:
+  - name: SHAKE256-256
+    block_bits: 1088
+    key_bits: 0
+    rounds: 24
+    notes: FIPS 202 SHAKE256 输出 256-bit 变体
+  - name: SHAKE128-256
+    block_bits: 1344
+    key_bits: 0
+    rounds: 24
+    notes: FIPS 202 SHAKE128 输出 256-bit 变体
+components:
+  - kind: permutation
+    name: Keccak-f[1600] 24-Round Sponge (Domain 0x1F)
+    source: NIST FIPS 202 Section 6.2
+    spec:
+      state_bits: 1600
+      domain_byte: "0x1F"
+test_vectors:
+  - variant: SHAKE256-256
+    key_hex: ""
+    plaintext_hex: ""
+    ciphertext_hex: "46b9dd2b0ba88d13233b3feb743eeb243fcd52ea62b81b82b50c27646ed5762f"
+    source: NIST FIPS 202 / CAVP SHAKE256("") verified vs Python hashlib.shake_256
+    verified: true
+  - variant: SHAKE256-256
+    key_hex: ""
+    plaintext_hex: "616263"
+    ciphertext_hex: "483366601360a8771c6863080cc4114d8db44530f8f1e1ee4f94ea37e78b5739"
+    source: NIST FIPS 202 SHAKE256("abc") verified vs Python hashlib.shake_256
+    verified: true
+  - variant: SHAKE128-256
+    key_hex: ""
+    plaintext_hex: ""
+    ciphertext_hex: "7f9c2ba4e88f827d616045507605853ed73b8093f6efbc88eb1a6eacfa66ef26"
+    source: NIST FIPS 202 SHAKE128("") verified vs Python hashlib.shake_128
+    verified: true

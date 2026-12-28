@@ -1,0 +1,46 @@
+cipher:
+  slug: shacal1
+  name: SHACAL-1
+  family: block
+  structure: 80-Step SHA-1 Compression Adapted 160-Bit ARX Block Cipher (NESSIE Finalist)
+  block_bits: 160
+  key_bits: 512
+  rounds: 80
+  year: 2000
+  standard: NESSIE Phase-2 Finalist (Handschuh-Naccache 2000)
+  verified: true
+  description: Handschuh 与 Naccache（2000）提交至欧洲 NESSIE 项目的 160 位分组、512 位密钥分组密码 SHACAL-1，直接去除 SHA-1 压缩函数的 Davies-Meyer 前馈即可逆化为 80 步分组密码（并演化出入选 NESSIE 最终组合的 SHACAL-2）。本平台实现与标准 SHA-1 单块压缩逐比特等价且完整可逆，也是 Biham–Dunkelman–Keller 相关密钥矩形攻击（70/80 步）与单密钥 49/80 步矩形分析的经典研究基准。
+  spec:
+    block_bits: 160
+    key_bits: 512
+    rounds: 80
+    round_function: 80 步 5×32-bit 广义 Feistel ARX 更新：a' = ROL5(a) + f_t(b,c,d) + e + K_t + W_t (mod 2^32)，c' = ROL30(b)。
+    key_schedule: 512 位主密钥零填充为 16 个 32 位字并按 SHA-1 线性递归 W_t = ROL1(W_{t-3}⊕W_{t-8}⊕W_{t-14}⊕W_{t-16}) 扩展至 80 字。
+    round_constants: SHA-1 四段 20 步常量 0x5A827999、0x6ED9EBA1、0x8F1BBCDC、0xCA62C1D6。
+    linear_layer: 循环移位 ROL5/ROL30、5 字移位寄存器与线性 GF(2) 密钥扩展递归。
+variants:
+  - name: SHACAL-1-160/512
+    block_bits: 160
+    key_bits: 512
+    rounds: 80
+    notes: NESSIE 标准 160-bit 分组 / 512-bit 密钥 80 步变体
+components:
+  - kind: arx_step
+    name: SHA-1 80-Step Invertible Compression Core
+    source: Handschuh-Naccache NESSIE Submission 2000
+    spec:
+      words: 5
+      word_bits: 32
+test_vectors:
+  - variant: SHACAL-1-160/512
+    key_hex: "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f202122232425262728292a2b2c2d2e2f303132333435363738393a3b3c3d3e3f"
+    plaintext_hex: "67452301efcdab8998badcfe10325476c3d2e1f0"
+    ciphertext_hex: "5267527acc5bcd9c95679576f654db1e081774b1"
+    source: Verified via exact SHA-1 single-block compression identity & full inverse roundtrip
+    verified: true
+  - variant: SHACAL-1-160/512
+    key_hex: "80000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+    plaintext_hex: "67452301efcdab8998badcfe10325476c3d2e1f0"
+    ciphertext_hex: "72f480ed6e9d9f84999ae2f1852dc41aec052519"
+    source: Exact SHA-1("") compression identity (IV + CT == da39a3ee5e6b4b0d3255bfef95601890afd80709)
+    verified: true

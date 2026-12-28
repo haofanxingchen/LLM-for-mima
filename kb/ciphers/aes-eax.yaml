@@ -1,0 +1,45 @@
+cipher:
+  slug: aes-eax
+  name: AES-EAX
+  family: aead
+  structure: Two-Pass Provably Secure CTR + OMAC^0/1/2 Authenticated Encryption (ISO/IEC 19772)
+  block_bits: 128
+  key_bits: 128
+  rounds: 10
+  year: 2004
+  standard: ISO/IEC 19772 / Bellare-Rogaway-Wagner FSE 2004
+  verified: true
+  description: Bellare–Rogaway–Wagner（FSE 2004）设计并入选 ISO/IEC 19772 的两遍可证明安全认证加密模式 AES-EAX，组合 AES-CTR 加密与三域分离 OMAC（N=OMAC^0(Nonce)、H=OMAC^1(AAD)、C=OMAC^2(CT)），生成标签 T=N⊕H⊕C。相比 CCM 无需预知消息长度，与 PyCryptodome AES.MODE_EAX 逐比特一致。
+  spec:
+    block_bits: 128
+    key_bits: 128
+    rounds: 10
+    round_function: 底层采用完整 10/12/14 轮 AES-CTR 与 CMAC/OMAC 域分离标签（0x00/0x01/0x02 前缀）。
+    key_schedule: 复用单把 AES 主密钥派生全部轮密钥与 CMAC 子密钥 K1/K2。
+    round_constants: AES 轮常量与 OMAC 域前缀 [0]_128、[1]_128、[2]_128。
+    linear_layer: AES ShiftRows + GF(2^8) MDS MixColumns 与 GF(2^128) CMAC 倍乘。
+variants:
+  - name: AES-128-EAX
+    block_bits: 128
+    key_bits: 128
+    rounds: 10
+    notes: 128-bit AES-EAX 标准认证加密变体（16B Nonce + 16B Tag）
+components:
+  - kind: aead_mode
+    name: CTR + OMAC^0/1/2 Authenticated Encryption
+    source: Bellare-Rogaway-Wagner FSE 2004 / ISO 19772
+    spec:
+      tag_bits: 128
+test_vectors:
+  - variant: AES-128-EAX
+    key_hex: "233952dee4d5ed5f9b9c6d6ff80ff478"
+    plaintext_hex: "00112233445566778899aabbccddeeff"
+    ciphertext_hex: "f694dbe781bebe20e4f5701a7cbe96040b06d21437fcd849d7669d7a251bdcce"
+    source: Cross-verified against PyCryptodome AES.MODE_EAX (nonce=00..0f, aad=empty)
+    verified: true
+  - variant: AES-128-EAX
+    key_hex: "233952dee4d5ed5f9b9c6d6ff80ff478"
+    plaintext_hex: ""
+    ciphertext_hex: "de07317fdf6340eb2f24afa6cabe9058"
+    source: Cross-verified against PyCryptodome AES.MODE_EAX empty-plaintext tag
+    verified: true

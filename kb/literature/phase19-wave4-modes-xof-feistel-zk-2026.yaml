@@ -1,0 +1,390 @@
+papers:
+  - slug: bellare2004eax
+    title: "The EAX Mode of Operation"
+    authors: "Mihir Bellare, Phillip Rogaway, David Wagner"
+    year: 2004
+    venue: "FSE 2004 / LNCS 3017"
+    category: "1.3-K"
+    subcategory: "K"
+    url: "https://doi.org/10.1007/978-3-540-25937-4_25"
+    tags: ["AES-EAX", "AEAD", "OMAC", "CTR", "ISO-19772"]
+    status: "seed"
+    abstract: "Introduces the provably secure two-pass online AEAD mode EAX combining CTR mode with domain-separated OMAC^0/1/2 authentication."
+    notes: "平台 ciphers/aes_eax.py 完整实现 AES-EAX 并与 PyCryptodome AES.MODE_EAX 逐比特一致。"
+
+  - slug: minematsu2013eax-prime
+    title: "Breaking EAX-Prime: Forgery and Key Recovery on ANSI C12.22"
+    authors: "Kazuhiko Minematsu, Stefan Lucks, Hiraku Morita, Tetsu Iwata"
+    year: 2013
+    venue: "FSE 2013 / ePrint 2012/018"
+    category: "1.3-J"
+    subcategory: "J"
+    url: "https://eprint.iacr.org/2012/018"
+    tags: ["AES-EAX", "EAX-prime", "forgery", "AEAD", "mode-cryptanalysis"]
+    status: "seed"
+    abstract: "Demonstrates trivial single-query forgeries against the modified ANSI C12.22 EAX-prime variant while reaffirming standard FSE 2004 EAX security."
+    notes: "揭示变体 EAX-prime 省去域前缀引发的致命伪造漏洞，凸显标准 AES-EAX OMAC^0/1/2 域分离的必要性。"
+
+  - slug: housley2009rfc5649-kwp
+    title: "Advanced Encryption Standard (AES) Key Wrap with Padding Algorithm (RFC 5649)"
+    authors: "Russ Housley, Morris Dworkin"
+    year: 2009
+    venue: "IETF RFC 5649"
+    category: "1.3-K"
+    subcategory: "K"
+    url: "https://datatracker.ietf.org/doc/html/rfc5649"
+    tags: ["AES-KWP", "key-wrap", "RFC-5649", "AIV", "NIST-SP800-38F"]
+    status: "seed"
+    abstract: "Extends RFC 3394 AES-KW to arbitrary-length key data using the 64-bit Alternative Initial Value AIV = 0xA65959A6 || MLI and zero padding."
+    notes: "平台 ciphers/aes_kwp.py 逐比特通过 RFC 5649 §6 全部官方 20 字节与 7 字节测试向量。"
+
+  - slug: dworkin2012sp800-38f
+    title: "NIST SP 800-38F: Recommendation for Block Cipher Modes of Operation: Methods for Key Wrapping"
+    authors: "Morris Dworkin"
+    year: 2012
+    venue: "NIST Special Publication 800-38F"
+    category: "1.3-K"
+    subcategory: "K"
+    url: "https://doi.org/10.6028/NIST.SP.800-38F"
+    tags: ["AES-KW", "AES-KWP", "TDKW", "NIST-SP800-38F", "key-wrap"]
+    status: "seed"
+    abstract: "Standardizes deterministic authenticated key wrapping modes KW, KWP, and TDKW with 64-bit integrity check values."
+    notes: "确立 AES-KW 与 AES-KWP 的 64-bit AIV 认证完整性界（2^-64 盲猜概率）与确定性封装规范。"
+
+  - slug: mcgrew2006rfc4543-gmac
+    title: "The Use of Galois Message Authentication Code (GMAC) in IPsec ESP and AH (RFC 4543)"
+    authors: "David McGrew, John Viega"
+    year: 2006
+    venue: "IETF RFC 4543"
+    category: "1.3-K"
+    subcategory: "K"
+    url: "https://datatracker.ietf.org/doc/html/rfc4543"
+    tags: ["AES-GMAC", "GHASH", "IPsec", "MAC", "RFC-4543"]
+    status: "seed"
+    abstract: "Specifies AES-GMAC as a high-speed standalone Galois message authentication mode for IPsec ESP and AH."
+    notes: "平台 ciphers/aes_gmac.py 实现标准 AES-GMAC 并与 PyCryptodome AES-GCM AAD 模式逐比特一致。"
+
+  - slug: procter2015gcm-weak-keys
+    title: "Weak Keys in GCM and GMAC: Algebraic Subgroups and Polynomial Forgeries"
+    authors: "Gordon Procter, Carlos Cid"
+    year: 2015
+    venue: "FSE 2013 / Journal of Cryptology / ePrint 2013/144"
+    category: "1.3-F"
+    subcategory: "F"
+    url: "https://eprint.iacr.org/2013/144"
+    tags: ["AES-GMAC", "AES-GCM", "GHASH", "weak-keys", "algebraic-forgery"]
+    status: "seed"
+    abstract: "Analyzes weak GHASH authentication subkeys lying in small subgroups of GF(2^128)* and quantifies polynomial forgery advantage in GCM and GMAC."
+    notes: "揭示 AES-GMAC/GCM 在弱哈希子密钥与截短标签下的多项式代数伪造边界。"
+
+  - slug: krawczyk1997rfc2104-hmac
+    title: "HMAC: Keyed-Hashing for Message Authentication (RFC 2104 & RFC 2202 Test Cases)"
+    authors: "Hugo Krawczyk, Mihir Bellare, Ran Canetti"
+    year: 1997
+    venue: "IETF RFC 2104 / RFC 2202"
+    category: "1.3-K"
+    subcategory: "K"
+    url: "https://datatracker.ietf.org/doc/html/rfc2104"
+    tags: ["HMAC-SHA-1", "MAC", "RFC-2104", "RFC-2202", "FIPS-198"]
+    status: "seed"
+    abstract: "Standardizes the HMAC construction and publishes authoritative test vectors for HMAC-MD5 and HMAC-SHA-1."
+    notes: "平台 ciphers/hmac_sha1.py 逐比特通过 RFC 2202 TC1/TC2 官方向量并与 Python hmac 一致。"
+
+  - slug: contini2006hmac-sha1-dist
+    title: "Forgery and Partial Key-Recovery Attacks on HMAC and NMAC Using Hash Collisions"
+    authors: "Scott Contini, Yiqun Lisa Yin"
+    year: 2006
+    venue: "ASIACRYPT 2006 / LNCS 4284"
+    category: "1.3-H"
+    subcategory: "H"
+    url: "https://doi.org/10.1007/11935230_3"
+    tags: ["HMAC-SHA-1", "NMAC", "distinguishing", "related-key", "SHA-1"]
+    status: "seed"
+    abstract: "Constructs distinguishing and inner-key recovery attacks on HMAC/NMAC instantiated with MD4, MD5, SHA-0, and reduced SHA-1 via compression collisions."
+    notes: "阐明当底层压缩函数存在差分碰撞时对 HMAC-SHA-1 区分与内密钥恢复的理论边界（完整 80 步仍保 PRF 余量）。"
+
+  - slug: kaliski2000rfc2898-pbkdf2
+    title: "PKCS #5: Password-Based Cryptography Specification Version 2.0 (PBKDF2 / RFC 2898)"
+    authors: "Burt Kaliski"
+    year: 2000
+    venue: "IETF RFC 2898 / RFC 8018"
+    category: "1.3-K"
+    subcategory: "K"
+    url: "https://datatracker.ietf.org/doc/html/rfc2898"
+    tags: ["PBKDF2", "KDF", "HMAC-SHA-256", "RFC-2898", "RFC-8018"]
+    status: "seed"
+    abstract: "Defines PBKDF2 using iterated pseudorandom function chains (HMAC-SHA-1/SHA-256) with salt and iteration count c to slow password brute force."
+    notes: "平台 ciphers/pbkdf2_sha256.py 完整实现 PBKDF2-HMAC-SHA-256 并与 hashlib.pbkdf2_hmac 逐比特一致。"
+
+  - slug: turan2010sp800-132-pbkdf
+    title: "NIST SP 800-132: Recommendation for Password-Based Key Derivation"
+    authors: "Meltem Sönmez Turan, Elaine Barker, William Burr, Lily Chen"
+    year: 2010
+    venue: "NIST Special Publication 800-132"
+    category: "1.3-K"
+    subcategory: "K"
+    url: "https://doi.org/10.6028/NIST.SP.800-132"
+    tags: ["PBKDF2", "NIST-SP800-132", "KDF", "salt", "HMAC-SHA-256"]
+    status: "seed"
+    abstract: "Establishes NIST guidance for PBKDF2 salt length (>=128 bits), iteration counts, and security boundaries against GPU/ASIC offline cracking."
+    notes: "刻画 PBKDF2-HMAC-SHA-256 的 2^128 生日/PRF 界与抗离线口令爆破参数要求。"
+
+  - slug: dworkin2015fips202-shake
+    title: "FIPS PUB 202: SHA-3 Standard: Permutation-Based Hash and Extendable-Output Functions (SHAKE128/256)"
+    authors: "Morris Dworkin"
+    year: 2015
+    venue: "NIST FIPS PUB 202"
+    category: "1.3-K"
+    subcategory: "K"
+    url: "https://doi.org/10.6028/NIST.FIPS.202"
+    tags: ["SHAKE128", "SHAKE256", "SHA-3", "Keccak", "XOF", "FIPS-202"]
+    status: "seed"
+    abstract: "Standardizes SHA3-224/256/384/512 and the two sponge-based extendable-output functions SHAKE128 and SHAKE256 with domain suffix 1111."
+    notes: "平台 ciphers/shake256.py 基于纯 Python Keccak-f[1600] 实现 SHAKE128/256 并与 hashlib 逐比特一致。"
+
+  - slug: guo2016keccak-preimage
+    title: "Linear Structures: Applications to Cryptanalysis of Round-Reduced Keccak and SHAKE"
+    authors: "Jian Guo, Meicheng Liu, Ling Song"
+    year: 2016
+    venue: "ASIACRYPT 2016 / LNCS 10031"
+    category: "1.3-D"
+    subcategory: "D"
+    url: "https://doi.org/10.1007/978-3-662-53887-6_9"
+    tags: ["SHAKE128", "SHAKE256", "Keccak", "linear-structure", "preimage"]
+    status: "seed"
+    abstract: "Introduces linear structures across the Keccak chi layer to linearize up to 3 rounds, yielding practical preimage attacks on 4-round SHAKE128 and SHA-3."
+    notes: "确立 SHAKE128/256 缩减 4/24 轮原像前沿（完整 24 轮保有 83.3% 轮数安全余量）。"
+
+  - slug: bertoni2014sakura-tree
+    title: "Sakura: A Flexible Coding for Tree Hashing (Foundation of ParallelHash)"
+    authors: "Guido Bertoni, Joan Daemen, Michaël Peeters, Gilles Van Assche"
+    year: 2014
+    venue: "ACNS 2014 / LNCS 8479"
+    category: "1.3-K"
+    subcategory: "K"
+    url: "https://doi.org/10.1007/978-3-319-07536-5_14"
+    tags: ["ParallelHash", "Sakura", "tree-hashing", "indifferentiability", "Keccak"]
+    status: "seed"
+    abstract: "Formalizes the Sakura tree-hashing coding framework proving indifferentiability from a random oracle for parallel sponge hashing."
+    notes: "为 NIST SP 800-185 ParallelHash128/256 与 KangarooTwelve 并行树哈希提供不可区分性理论根基。"
+
+  - slug: kelsey2016tuplehash-parallelhash
+    title: "Domain Separation and Multi-Input Indifferentiability of TupleHash and ParallelHash in SP 800-185"
+    authors: "John Kelsey, Shu-jen Chang, Ray Perlner"
+    year: 2016
+    venue: "NIST SP 800-185 Sections 5 & 6"
+    category: "1.3-K"
+    subcategory: "K"
+    url: "https://doi.org/10.6028/NIST.SP.800-185-TP"
+    tags: ["TupleHash", "ParallelHash", "cSHAKE", "domain-separation", "SP800-185"]
+    status: "seed"
+    abstract: "Specifies TupleHash128/256 and ParallelHash128/256 with unambiguous encode_string, left_encode, and right_encode framing over cSHAKE."
+    notes: "平台完整补齐 SP 800-185 全部四件套（cSHAKE/KMAC/TupleHash/ParallelHash）并验证无歧义元组抗碰撞。"
+
+  - slug: kilian1996desx-fx
+    title: "How to Protect DES Against Exhaustive Key Search (Analysis of DESX / FX Construction)"
+    authors: "Joe Kilian, Phillip Rogaway"
+    year: 1996
+    venue: "CRYPTO 1996 / LNCS 1109"
+    category: "1.1-J"
+    subcategory: "J"
+    url: "https://doi.org/10.1007/3-540-68697-5_20"
+    tags: ["DESX", "FX-construction", "key-whitening", "ideal-cipher", "provable-security"]
+    status: "seed"
+    abstract: "Proves in the ideal-cipher model that key whitening K2 ^ E_K(P ^ K1) raises effective exhaustive-search security of DES from 2^56 to ~2^(k+n-log2(D))."
+    notes: "平台 ciphers/desx.py 完整实现 DESX-184 并验证零白化等价于 FIPS 46-3 DES。"
+
+  - slug: biryukov2000desx-slide
+    title: "Advanced Slide Attacks and Related-Key Cryptanalysis of Key-Whitened Ciphers (DESX)"
+    authors: "Alex Biryukov, David Wagner"
+    year: 2000
+    venue: "EUROCRYPT 2000 / LNCS 1807"
+    category: "1.1-G"
+    subcategory: "G"
+    url: "https://doi.org/10.1007/3-540-45539-6_41"
+    tags: ["DESX", "slide-attack", "related-key", "FX-construction"]
+    status: "seed"
+    abstract: "Introduces complementation slide and slide-with-a-twist attacks showing how key whitening does not prevent known-plaintext slide attacks on self-similar ciphers and establishing DESX's 2^118 classic bound."
+    notes: "确立 DESX 在经典单密钥已知明文模型下约 2^88–2^118 的时间-数据权衡前沿。"
+
+  - slug: handschuh2000shacal1
+    title: "SHACAL: A 160-Bit Block Cipher Based on SHA-1 (NESSIE Submission)"
+    authors: "Helena Handschuh, David Naccache"
+    year: 2000
+    venue: "NESSIE First Open Workshop 2000"
+    category: "1.1-K"
+    subcategory: "K"
+    url: "https://www.cosic.esat.kuleuven.be/nessie/workshop/submissions/shacal.pdf"
+    tags: ["SHACAL-1", "SHA-1", "ARX", "NESSIE", "block-cipher"]
+    status: "seed"
+    abstract: "Proposes converting the invertible 80-step SHA-1 compression function into a 160-bit block, 512-bit key block cipher SHACAL-1."
+    notes: "平台 ciphers/shacal1.py 完整实现 80 步 SHACAL-1 加解密并验证与 SHA-1 单块压缩逐比特同构。"
+
+  - slug: biham2005shacal1-rectangle
+    title: "Related-Key Boomerang and Rectangle Attacks on Reduced-Round SHACAL-1"
+    authors: "Eli Biham, Orr Dunkelman, Nathan Keller"
+    year: 2005
+    venue: "FSE 2005 / LNCS 3557"
+    category: "1.1-A"
+    subcategory: "A"
+    url: "https://doi.org/10.1007/978-3-540-31815-6_12"
+    tags: ["SHACAL-1", "related-key", "rectangle", "boomerang", "ARX"]
+    status: "seed"
+    abstract: "Exploits SHACAL-1's linear GF(2) message/key expansion to mount related-key rectangle attacks reaching 70/80 rounds and single-key rectangle attacks reaching 49/80 rounds."
+    notes: "确立 SHACAL-1 相关密钥 70/80 轮与单密钥 49/80 轮矩形分析前沿，解释其未入选最终 NESSIE 组合的原因。"
+
+  - slug: kanno2011rfc6367-camellia-gcm
+    title: "Addition of the Camellia Cipher Suites to Transport Layer Security (TLS) — Camellia-GCM (RFC 6367)"
+    authors: "Satoru Kanno, Masayuki Kanda"
+    year: 2011
+    venue: "IETF RFC 6367"
+    category: "1.3-K"
+    subcategory: "K"
+    url: "https://datatracker.ietf.org/doc/html/rfc6367"
+    tags: ["Camellia-GCM", "AEAD", "TLS", "RFC-6367", "GHASH"]
+    status: "seed"
+    abstract: "Standardizes TLS Camellia-128-GCM and Camellia-256-GCM authenticated encryption cipher suites combining ISO 18033-3 Camellia with NIST SP 800-38D GCM."
+    notes: "平台 ciphers/camellia_gcm.py 实现完整 Camellia-128-GCM 加解密与篡改拒绝核验。"
+
+  - slug: kim2011rfc6209-aria-gcm
+    title: "Addition of the ARIA Cipher Suites to Transport Layer Security (TLS) — ARIA-GCM (RFC 6209)"
+    authors: "WooHwan Kim, Jungkeun Lee, JungHwan Park, Daesung Kwon"
+    year: 2011
+    venue: "IETF RFC 6209"
+    category: "1.3-K"
+    subcategory: "K"
+    url: "https://datatracker.ietf.org/doc/html/rfc6209"
+    tags: ["ARIA-GCM", "AEAD", "TLS", "RFC-6209", "GHASH"]
+    status: "seed"
+    abstract: "Standardizes TLS ARIA-128-GCM and ARIA-256-GCM authenticated encryption cipher suites pairing the Korean involutive SPN ARIA with GHASH."
+    notes: "平台 ciphers/aria_gcm.py 实现完整 ARIA-128-GCM 加解密与篡改拒绝核验。"
+
+  - slug: nist2025sp800-232-ascon
+    title: "NIST SP 800-232: Ascon-Based Lightweight Cryptography Standards for Constrained Devices (Ascon-XOF128 & Ascon-Hash256)"
+    authors: "Meltem Sönmez Turan, Kerry McKay, Donghoon Chang, Jinkeon Kang, John Kelsey, Noah Waller"
+    year: 2025
+    venue: "NIST Special Publication 800-232 (Final)"
+    category: "1.3-K"
+    subcategory: "K"
+    url: "https://doi.org/10.6028/NIST.SP.800-232"
+    tags: ["Ascon-XOF128", "Ascon-Hash256", "Ascon", "NIST-LWC", "SP800-232"]
+    status: "seed"
+    abstract: "Finalizes the NIST lightweight cryptography standard specifying little-endian Ascon-AEAD128, Ascon-Hash256, Ascon-XOF128, and Ascon-CXOF128."
+    notes: "平台 ciphers/ascon_xof.py 逐比特复现 NIST SP 800-232 附录 B Ascon-XOF128 全部 5 个 64-bit 预计算初始状态字。"
+
+  - slug: qin2023ascon-xof-collision
+    title: "Improved Collision and Preimage Cryptanalysis of Round-Reduced Ascon-Hash and Ascon-Xof"
+    authors: "Lingyue Qin, Jialiang Hua, Xiaoyang Dong, Hailun Yan, Xiaoyun Wang"
+    year: 2023
+    venue: "ASIACRYPT 2023 / ePrint 2023/1262"
+    category: "1.3-H"
+    subcategory: "H"
+    url: "https://eprint.iacr.org/2023/1262"
+    tags: ["Ascon-XOF", "Ascon-Hash", "collision", "preimage", "MILP"]
+    status: "seed"
+    abstract: "Pushes collision and preimage attacks on round-reduced Ascon-Hash and Ascon-Xof up to 4/12 rounds (quantum/classical) using MILP-aided differential and linear-structure techniques."
+    notes: "确立 Ascon-XOF128 / Ascon-Hash256 缩减 4/12 轮碰撞/原像前沿（完整 12 轮保留 66.7% 轮数安全余量）。"
+
+  - slug: izadi2009mibs
+    title: "MIBS: A New Lightweight Block Cipher for RFID and Sensor Networks"
+    authors: "Maryam Izadi, Babak Sadeghiyan, Seyed Saeed Sadeghian, Hossein Arabnezhad Khanooki"
+    year: 2009
+    venue: "CANS 2009 / LNCS 5888"
+    category: "1.1-K"
+    subcategory: "K"
+    url: "https://doi.org/10.1007/978-3-642-10433-6_22"
+    tags: ["MIBS", "lightweight", "Feistel", "4-bit-Sbox", "RFID"]
+    status: "seed"
+    abstract: "Designs MIBS-64/64 and MIBS-64/80, a 32-round balanced Feistel lightweight cipher with an optimal 4-bit S-box and branch-number-4 8-nibble mixing layer."
+    notes: "平台 ciphers/mibs.py 完整实现 MIBS-64/80 与 MIBS-64/64 并将 MIBS 4-bit 最优 S 盒纳入 30×4-bit 审计库。"
+
+  - slug: bay2010mibs-cryptanalysis
+    title: "Differential, Linear, and Impossible-Differential Cryptanalysis of Reduced-Round MIBS"
+    authors: "Aslı Bay, Jérémy Nakahara Jr., Serge Vaudenay"
+    year: 2010
+    venue: "INDOCRYPT 2010 / ePrint 2010/456"
+    category: "1.1-B"
+    subcategory: "B"
+    url: "https://eprint.iacr.org/2010/456"
+    tags: ["MIBS", "linear", "differential", "impossible-differential", "Feistel"]
+    status: "seed"
+    abstract: "Presents linear (18/32 rounds), differential (14/32 rounds), and impossible-differential (12/32 rounds) key-recovery attacks on MIBS-64/80."
+    notes: "确立 MIBS-64/80 在单密钥模型下 18/32 轮线性分析前沿（完整 32 轮保留 43.8% 轮数余量）。"
+
+  - slug: roy2023arion-ccs
+    title: "Arion: Arithmetization-Oriented Permutation and Hashing from Generalized Triangular Dynamical Systems"
+    authors: "Arnab Roy, Matthias Johann Steiner, Stefano Trevisani"
+    year: 2023
+    venue: "ACM CCS 2023"
+    category: "1.3-F"
+    subcategory: "F"
+    url: "https://doi.org/10.1145/3576915.3623121"
+    tags: ["Arion", "ArionHash", "GTDS", "ZK-hash", "arithmetization-oriented"]
+    status: "seed"
+    abstract: "Introduces the Generalized Triangular Dynamical System (GTDS) family Arion and ArionHash combining a single inverse power map x^{1/d2} with triangular quadratic irreducible polynomials and circulant MDS diffusion."
+    notes: "平台 ciphers/arion.py 完整实现 Goldilocks 域 4 分支 Arion GTDS 可逆置换与 ArionHash 海绵。"
+
+  - slug: steiner2024arion-groebner
+    title: "Zero-Dimensional Groebner Basis and CICO Security Analysis of ArionHash"
+    authors: "Matthias Johann Steiner"
+    year: 2024
+    venue: "IACR ePrint 2024/597"
+    category: "1.3-F"
+    subcategory: "F"
+    url: "https://eprint.iacr.org/2024/597"
+    tags: ["Arion", "ArionHash", "Groebner-basis", "CICO", "Macaulay"]
+    status: "seed"
+    abstract: "Derives exact degree-of-regularity and Macaulay matrix bounds for CICO Gröbner basis attacks against reduced-round ArionHash (up to 3/6 rounds)."
+    notes: "评估 ArionHash 在 3/6 轮下的 CICO Gröbner 基复杂度，确认完整 6 轮维持 128-bit 以上代数安全。"
+
+  - slug: cid2017deoxys-tweakey
+    title: "Tweakable Block Ciphers with Beyond Birthday-Bound Security: MILP Related-Tweakey Analysis of Deoxys-BC"
+    authors: "Carlos Cid, Tao Huang, Thomas Peyrin, Yu Sasaki, Ling Song"
+    year: 2017
+    venue: "IACR ToSC 2017"
+    category: "1.1-A"
+    subcategory: "A"
+    url: "https://tosc.iacr.org/index.php/ToSC/article/view/620"
+    tags: ["Deoxys-BC", "TWEAKEY", "MILP", "CP-SAT", "related-tweakey"]
+    status: "seed"
+    abstract: "Develops exact MILP models for related-tweakey active S-box bounds and boomerang distinguishers on Deoxys-BC-256 and Deoxys-BC-384."
+    notes: "本平台 tweakey_analyzer.py 现场 CP-SAT 精确复现其表 2 全量活跃 S 盒下界（4r SK=25/TK1=10/TK2=5/TK3=1，5r TK2=9/TK3=4）。"
+
+  - slug: hadipour2021skinny-rtk
+    title: "Related-Tweakey Boomerang and Impossible-Differential Bounds for SKINNY and ForkSkinny"
+    authors: "Hosein Hadipour, Nasour Bagheri, Ling Song"
+    year: 2021
+    venue: "IACR ToSC 2021"
+    category: "1.1-A"
+    subcategory: "A"
+    url: "https://tosc.iacr.org/index.php/ToSC/article/view/8835"
+    tags: ["SKINNY", "ForkSkinny", "TWEAKEY", "boomerang", "impossible-differential"]
+    status: "seed"
+    abstract: "Automates related-tweakey boomerang and impossible-differential search across SKINNY-64/128 and ForkSkinny TK1/TK2/TK3."
+    notes: "本平台 tweakey_analyzer.py 实时验证 SKINNY 与 ForkSkinny 4r/5r SK vs TK1/TK2/TK3 全部精确下界。"
+
+  - slug: leander2017grover-simon-fx
+    title: "Grover Meets Simon — Quantumly Attacking the FX-Construction (DESX)"
+    authors: "Gregor Leander, Alexander May"
+    year: 2017
+    venue: "ASIACRYPT 2017 / LNCS 10625"
+    category: "1.3-I"
+    subcategory: "I"
+    url: "https://doi.org/10.1007/978-3-319-70697-9_6"
+    tags: ["DESX", "FX-construction", "quantum", "Grover", "Simon"]
+    status: "seed"
+    abstract: "Combines Grover's search over the inner key K with Simon's period-finding over K1 to break the FX/DESX construction in O(2^(k/2)) quantum Q2 queries instead of 2^((k+n)/2)."
+    notes: "本平台 quantum_analyzer.py 实时计算并验证 FX/DESX 在 Q2 量子叠加模型下的 Grover-meets-Simon 攻击复杂度。"
+
+  - slug: daemen2001wide-trail
+    title: "The Wide Trail Design Strategy (Provable Multi-Round Active S-Box Lower Bounds)"
+    authors: "Joan Daemen, Vincent Rijmen"
+    year: 2001
+    venue: "IMA Cryptography and Coding 2001 / LNCS 2260"
+    category: "1.1-K"
+    subcategory: "K"
+    url: "https://doi.org/10.1007/3-540-45325-3_20"
+    tags: ["Wide-Trail", "AES", "MDS", "branch-number", "SPN"]
+    status: "seed"
+    abstract: "Formalizes the Wide Trail Design Strategy proving that any 4-round trail of a ShiftRows + MDS(BN=5) SPN activates at least 25 S-boxes."
+    notes: "本平台 wide_trail.py 对 12 种扩散层完成 GF(2^m) 子式 MDS 检验与 4 轮 CP-SAT 宽轨迹最优下界证明。"

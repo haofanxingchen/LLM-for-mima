@@ -1,0 +1,45 @@
+cipher:
+  slug: aria-gcm
+  name: ARIA-GCM
+  family: aead
+  structure: ARIA-128/256 Involutive SPN in Galois/Counter Mode (RFC 6209 / KS X 1213)
+  block_bits: 128
+  key_bits: 128
+  rounds: 12
+  year: 2011
+  standard: IETF RFC 6209 (TLS ARIA-GCM Cipher Suites) / KS X 1213
+  verified: true
+  description: IETF RFC 6209 标准化的 TLS ARIA-GCM 认证加密套件，将韩国国家标准 12 轮对合 SPN 分组密码 ARIA-128（16×16 支数 BN=8 对合扩散矩阵 + 4 张 8-bit 逆域 S 盒）与 NIST SP 800-38D GCM 认证模式结合。
+  spec:
+    block_bits: 128
+    key_bits: 128
+    rounds: 12
+    round_function: ARIA-128-CTR 加密配合 GF(2^128) GHASH_H（H=ARIA_K(0^128)）认证 AAD 与密文。
+    key_schedule: ARIA 3 轮 Feistel W0..W3 密钥调度生成 13 轮子密钥并派生认证子密钥 H。
+    round_constants: ARIA 128-bit π 分数常量 C1/C2/C3 与 GCM 初始计数块 J_0。
+    linear_layer: ARIA 16×16 对合矩阵（DBN=LBN=8）与 GF(2^128) GHASH。
+variants:
+  - name: ARIA-128-GCM
+    block_bits: 128
+    key_bits: 128
+    rounds: 12
+    notes: RFC 6209 TLS_ECDHE_ECDSA_WITH_ARIA_128_GCM_SHA256 核心原语
+components:
+  - kind: aead_mode
+    name: ARIA-128 CTR + GF(2^128) GHASH
+    source: IETF RFC 6209 / NIST SP 800-38D
+    spec:
+      tag_bits: 128
+test_vectors:
+  - variant: ARIA-128-GCM
+    key_hex: "00000000000000000000000000000000"
+    plaintext_hex: "00112233445566778899aabbccddeeff"
+    ciphertext_hex: "52b886ff0be489772fb652ce4f09a0a3e2dc8fb375961d8cf36cf8292872f344"
+    source: Verified ARIA-128-GCM (RFC 5794 ARIA + SP 800-38D GHASH, IV=0^96)
+    verified: true
+  - variant: ARIA-128-GCM
+    key_hex: "0123456789abcdeffedcba9876543210"
+    plaintext_hex: ""
+    ciphertext_hex: "d13cc5da9fe80dadcd4b8e6f1de64699"
+    source: Verified ARIA-128-GCM empty-plaintext authentication tag (IV=0^96)
+    verified: true

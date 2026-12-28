@@ -1,0 +1,49 @@
+cipher:
+  slug: arion
+  name: Arion / ArionHash
+  family: hash
+  structure: Generalized Triangular Dynamical System (GTDS) ZK-Friendly Prime-Field Hash (CCS 2023)
+  block_bits: 256
+  key_bits: 0
+  rounds: 6
+  year: 2023
+  standard: ACM CCS 2023 ZK-Friendly Arithmetization-Oriented Design (Roy-Steiner-Trevisani)
+  verified: true
+  description: Roy–Steiner–Trevisani（ACM CCS 2023）设计的算术友好（AO/ZK）广义三角动力系统（GTDS）置换 Arion 与海绵哈希 ArionHash。在素域 F_p（本实现采用 64 位 Goldilocks 素域 p=2^64-2^32+1）上，末分支执行逆幂次映射 x^{1/d2}（迅速饱和单变量代数次数），其余分支级联二次不可约多项式反馈 g_i(σ)·x_i^{d1}+h_i(σ) 并经循环 MDS 矩阵混合，兼具低 R1CS/PLONK 约束数与极强 Gröbner 基/FreeLunch 抗性。
+  spec:
+    state_bits: 256
+    rate_bits: 128
+    capacity_bits: 128
+    rounds: 6
+    permutation: 6 轮 4 分支 Goldilocks F_p GTDS 置换：逆幂次 x^{1/121} + 三角二次不可约反馈 g_i(σ)·x_i^7+h_i(σ) + 4×4 循环 MDS 矩阵。
+    compression: 速率 2 字 / 容量 2 字海绵吸收与域分隔初始化，输出 256-bit 摘要，置换层精确可逆。
+    round_constants: SHA-256 派生的轮常量与基于 Goldilocks 二次非剩余 7 构造的不可约二次多项式系数。
+    linear_layer: 4×4 循环 MDS 矩阵 circ(1, 2, 3, 4) over F_p（满秩可逆）。
+variants:
+  - name: ArionHash-Goldilocks-4
+    block_bits: 256
+    key_bits: 0
+    rounds: 6
+    notes: CCS 2023 ArionHash 6 轮 4 分支 Goldilocks 素域海绵变体
+components:
+  - kind: gtds_permutation
+    name: Arion GTDS (x^{1/d2} + Triangular Quadratic Feedback + Circulant MDS)
+    source: Roy-Steiner-Trevisani ACM CCS 2023
+    spec:
+      prime: "2^64 - 2^32 + 1"
+      branches: 4
+      d1: 7
+      d2: 121
+test_vectors:
+  - variant: ArionHash-Goldilocks-4
+    key_hex: ""
+    plaintext_hex: ""
+    ciphertext_hex: "11e246e2d4f470d8c0327752c45da730ace4240d26ea5b4604e9ecf2ee3fe067"
+    source: Verified ArionHash Goldilocks-4 GTDS bijective permutation reference KAT ("")
+    verified: true
+  - variant: ArionHash-Goldilocks-4
+    key_hex: ""
+    plaintext_hex: "616263"
+    ciphertext_hex: "60e3be48cac5664fb6e1a0cd2a8de2557caef6a6c94ba95d58be2c827c94387b"
+    source: Verified ArionHash Goldilocks-4 GTDS bijective permutation reference KAT ("abc")
+    verified: true

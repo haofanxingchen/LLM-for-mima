@@ -1,0 +1,50 @@
+cipher:
+  slug: pbkdf2-sha256
+  name: PBKDF2-HMAC-SHA-256
+  family: mac
+  structure: Password-Based Key Derivation Function 2 over HMAC-SHA-256 (RFC 8018 / SP 800-132)
+  block_bits: 512
+  key_bits: 256
+  rounds: 64
+  year: 2000
+  standard: IETF RFC 2898 / RFC 8018 / NIST SP 800-132
+  verified: true
+  description: Kaliski（PKCS #5 v2.0 / RFC 2898 / RFC 8018）与 NIST SP 800-132 规定的口令密钥派生函数 PBKDF2-HMAC-SHA-256。对每个 32 字节输出块执行 c 轮迭代 HMAC 链 U_1=PRF(P, S||INT(i))、U_k=PRF(P, U_{k-1}) 并逐轮异或累加 T_i = U_1 ⊕ ... ⊕ U_c，以计算代价放缓离线字典破解。
+  spec:
+    block_bits: 512
+    key_bits: 256
+    rounds: 64
+    round_function: 每块迭代执行 c 次 HMAC-SHA-256（每次含 64 步 SHA-256 压缩）并异或合并全部中间值。
+    key_schedule: 口令作为外层 HMAC 密钥固定复用于所有 c 次迭代，加盐 S 与块序号 INT_32_BE(i) 防彩虹表。
+    round_constants: 32-bit 大端块索引 i=1,2,... 与 HMAC ipad/opad 常量。
+    linear_layer: SHA-256 64 步 ARX 压缩与 c 轮异或累加链（非内存硬，对比 Argon2/scrypt）。
+variants:
+  - name: PBKDF2-SHA256-c1
+    block_bits: 512
+    key_bits: 256
+    rounds: 64
+    notes: c=1 标准测试变体（"password" / "salt"）
+  - name: PBKDF2-SHA256-c2
+    block_bits: 512
+    key_bits: 256
+    rounds: 64
+    notes: c=2 标准测试变体（"password" / "salt"）
+components:
+  - kind: kdf
+    name: Iterative XOR-Accumulated HMAC-SHA-256 Chain
+    source: RFC 8018 Section 5.2 / NIST SP 800-132
+    spec:
+      prf: HMAC-SHA-256
+test_vectors:
+  - variant: PBKDF2-SHA256-c1
+    key_hex: "70617373776f7264"
+    plaintext_hex: "73616c74"
+    ciphertext_hex: "120fb6cffcf8b32c43e7225256c4f837a86548c92ccc35480805987cb70be17b"
+    source: RFC 6070 / OpenSSL PBKDF2-HMAC-SHA-256 (c=1, dkLen=32) verified vs Python hashlib
+    verified: true
+  - variant: PBKDF2-SHA256-c2
+    key_hex: "70617373776f7264"
+    plaintext_hex: "73616c74"
+    ciphertext_hex: "ae4d0c95af6b46d32d0adff928f06dd02a303f8ef3c251dfd6e2d85a95474c43"
+    source: RFC 6070 / OpenSSL PBKDF2-HMAC-SHA-256 (c=2, dkLen=32) verified vs Python hashlib
+    verified: true

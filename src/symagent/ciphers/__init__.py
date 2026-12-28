@@ -157,6 +157,21 @@ from .grain_v1 import GrainV1Cipher
 from .spook import SpookCipher
 from .speedy import SpeedyCipher
 from .tip5 import Tip5Cipher
+from .aes_eax import AesEaxCipher
+from .aes_kwp import AesKwpCipher
+from .aes_gmac import AesGmacCipher
+from .hmac_sha1 import HmacSha1Cipher
+from .pbkdf2_sha256 import Pbkdf2Sha256Cipher
+from .shake256 import Shake256Cipher
+from .tuplehash import TupleHashCipher
+from .parallelhash import ParallelHashCipher
+from .desx import DesxCipher
+from .shacal1 import Shacal1Cipher
+from .camellia_gcm import CamelliaGcmCipher
+from .aria_gcm import AriaGcmCipher
+from .ascon_xof import AsconXofCipher
+from .mibs import MibsCipher
+from .arion import ArionHashCipher
 
 IMPLEMENTATIONS = {
     "piccolo": PiccoloCipher,
@@ -402,6 +417,36 @@ def create_cipher(slug: str, key_hex: str, variant: Optional[str] = None,
         return SpeedyCipher(key)
     if slug == "tip5":
         return Tip5Cipher(key, nonce, variant, counter=counter)
+    if slug == "aes-eax":
+        return AesEaxCipher(key, variant=variant or "AES-128-EAX")
+    if slug == "aes-kwp":
+        return AesKwpCipher(key, variant=variant or "AES-192-KWP")
+    if slug == "aes-gmac":
+        return AesGmacCipher(key, variant=variant or "AES-128-GMAC")
+    if slug == "hmac-sha1":
+        return HmacSha1Cipher(key, variant=variant or "HMAC-SHA-1")
+    if slug == "pbkdf2-sha256":
+        return Pbkdf2Sha256Cipher(key, variant=variant or "PBKDF2-SHA256-c1")
+    if slug == "shake256":
+        return Shake256Cipher(key, variant=variant or "SHAKE256-256")
+    if slug == "tuplehash":
+        return TupleHashCipher(key, variant=variant or "TupleHash128")
+    if slug == "parallelhash":
+        return ParallelHashCipher(key, variant=variant or "ParallelHash128")
+    if slug == "desx":
+        return DesxCipher(key, variant=variant or "DESX-184")
+    if slug == "shacal1":
+        return Shacal1Cipher(key, variant=variant or "SHACAL-1-160/512")
+    if slug == "camellia-gcm":
+        return CamelliaGcmCipher(key, variant=variant or "Camellia-128-GCM")
+    if slug == "aria-gcm":
+        return AriaGcmCipher(key, variant=variant or "ARIA-128-GCM")
+    if slug == "ascon-xof":
+        return AsconXofCipher(key, variant=variant or "Ascon-XOF128")
+    if slug == "mibs":
+        return MibsCipher(key, variant=variant or "MIBS-64/80")
+    if slug == "arion":
+        return ArionHashCipher(key, variant=variant or "ArionHash-Goldilocks-4")
     if slug == "mantis":
         return MantisCipher(key, nonce or bytes(8), variant=variant)
     if slug == "katan":
@@ -514,4 +559,7 @@ def supported() -> list[str]:
                      "saturnin", "pyjamask", "subterranean", "pasta",
                      "aes-xts", "aes-kw", "hkdf-sha256", "hmac-sha512", "cshake",
                      "kmac", "aes-ocb2", "anubis", "safer", "pride",
-                     "snow-2", "grain-v1", "spook", "speedy", "tip5"})
+                     "snow-2", "grain-v1", "spook", "speedy", "tip5",
+                     "aes-eax", "aes-kwp", "aes-gmac", "hmac-sha1", "pbkdf2-sha256",
+                     "shake256", "tuplehash", "parallelhash", "desx", "shacal1",
+                     "camellia-gcm", "aria-gcm", "ascon-xof", "mibs", "arion"})

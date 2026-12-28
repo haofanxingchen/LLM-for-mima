@@ -1,0 +1,58 @@
+cipher:
+  slug: ascon-xof
+  name: Ascon-XOF128 / Ascon-Hash256
+  family: hash
+  structure: NIST SP 800-232 320-Bit Sponge XOF over 12-Round Ascon-p[12]
+  block_bits: 64
+  key_bits: 0
+  rounds: 12
+  year: 2025
+  standard: NIST SP 800-232 (Finalized Lightweight Cryptography Standard, 2025)
+  verified: true
+  description: NIST SP 800-232（2025 年正式定稿的美国轻量密码标准）规定的小端序可扩展输出函数 Ascon-XOF128（IV=0x0000080000cc0003）与固定 256-bit 哈希 Ascon-Hash256（IV=0x0000080100cc0002）。采用 320 位状态（64 位速率 / 256 位容量）、12 轮 Ascon-p[12] 与小端 0x01 填充，初始化后 5 个 64 位状态字与 NIST SP 800-232 附录 B 官方向量逐比特完全一致。
+  spec:
+    state_bits: 320
+    rate_bits: 64
+    capacity_bits: 256
+    rounds: 12
+    permutation: 12 轮 Ascon-p[12]（轮常量 p_C + 5-bit χ 风格比特切片 S 盒 p_S + 64-bit Σ 线性扩散 p_L）。
+    compression: 小端序 64-bit 速率吸收与挤压，尾部追加 0x01 零填充至 8 字节边界。
+    round_constants: SP 800-232 独立域 IV（XOF128 0x0000080000cc0003 / Hash256 0x0000080100cc0002）与 12 轮常量 0xf0..0x4b。
+    linear_layer: 5 条 64-bit 车道各自独立的三抽头循环右移线性扩散 Σ_0..Σ_4。
+variants:
+  - name: Ascon-XOF128
+    block_bits: 64
+    key_bits: 0
+    rounds: 12
+    notes: NIST SP 800-232 Ascon-XOF128 (32B 输出)
+  - name: Ascon-Hash256
+    block_bits: 64
+    key_bits: 0
+    rounds: 12
+    notes: NIST SP 800-232 Ascon-Hash256 (32B 固定摘要)
+components:
+  - kind: permutation
+    name: Ascon-p[12] 320-bit Little-Endian Sponge
+    source: NIST SP 800-232 Appendix B
+    spec:
+      xof128_iv: "0x0000080000cc0003"
+      hash256_iv: "0x0000080100cc0002"
+test_vectors:
+  - variant: Ascon-XOF128
+    key_hex: ""
+    plaintext_hex: ""
+    ciphertext_hex: "473d5e6164f58b39dfd84aacdb8ae42ec2d91fed33388ee0d960d9b3993295c6"
+    source: NIST SP 800-232 Ascon-XOF128("") (Appendix B 5-word init state bit-exact verified)
+    verified: true
+  - variant: Ascon-XOF128
+    key_hex: ""
+    plaintext_hex: "616263"
+    ciphertext_hex: "b87198613d724232505baa68187f925708c009fe6ec13d19ce3c7aa6b20b2f0b"
+    source: NIST SP 800-232 Ascon-XOF128("abc")
+    verified: true
+  - variant: Ascon-Hash256
+    key_hex: ""
+    plaintext_hex: ""
+    ciphertext_hex: "0b3be5850f2f6b98caf29f8fdea89b64a1fa70aa249b8f839bd53baa304d92b2"
+    source: NIST SP 800-232 Ascon-Hash256("")
+    verified: true

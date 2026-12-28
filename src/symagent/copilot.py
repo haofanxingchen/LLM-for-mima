@@ -166,6 +166,20 @@ _CIPHER_ALIASES: Dict[str, str] = {
     "spook": "spook", "clyde": "spook", "clyde-128": "spook",
     "speedy": "speedy", "speedy-6-192": "speedy",
     "tip5": "tip5",
+    "aes-eax": "aes-eax", "eax": "aes-eax",
+    "aes-kwp": "aes-kwp", "kwp": "aes-kwp",
+    "aes-gmac": "aes-gmac", "gmac": "aes-gmac",
+    "hmac-sha1": "hmac-sha1", "hmac-sha-1": "hmac-sha1",
+    "pbkdf2": "pbkdf2-sha256", "pbkdf2-sha256": "pbkdf2-sha256",
+    "shake256": "shake256", "shake128": "shake256", "shake": "shake256",
+    "tuplehash": "tuplehash", "tuplehash128": "tuplehash", "tuplehash256": "tuplehash",
+    "parallelhash": "parallelhash", "parallelhash128": "parallelhash", "parallelhash256": "parallelhash",
+    "desx": "desx", "des-x": "desx",
+    "shacal1": "shacal1", "shacal-1": "shacal1",
+    "camellia-gcm": "camellia-gcm", "aria-gcm": "aria-gcm",
+    "ascon-xof": "ascon-xof", "ascon-xof128": "ascon-xof",
+    "mibs": "mibs", "mibs-64": "mibs", "mibs-80": "mibs",
+    "arion": "arion", "arionhash": "arion",
 }
 
 _SPN7 = {
@@ -181,7 +195,7 @@ _FRONTIER8 = {
 _SBOX4_SUPPORTED = {
     "present", "gift", "midori", "prince", "skinny", "rectangle", "led",
     "mantis", "qarma64", "qarmav2", "craft", "noekeon", "photon", "spongent",
-    "klein", "orthros", "joltik", "pride", "spook",
+    "klein", "orthros", "joltik", "pride", "spook", "mibs",
 }
 _EVOLVE_SUPPORTED = _SPN7 | {"speck", "siphash"}
 

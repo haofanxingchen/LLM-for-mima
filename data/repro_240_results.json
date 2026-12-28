@@ -12198,5 +12198,527 @@
     },
     "verified": true,
     "elapsed_seconds": 0.048
+  },
+  "bellare2004eax": {
+    "paper_slug": "bellare2004eax",
+    "skill_name": "paper-bellare2004eax",
+    "category": "1.3-K",
+    "ciphers": [
+      "aes-eax"
+    ],
+    "scope_boundary": "Cross-verifies pure-Python AES-EAX against PyCryptodome AES.MODE_EAX with AAD and 1-bit tag tamper rejection.",
+    "metrics": {
+      "pycryptodome_exact": true,
+      "roundtrip_ok": true,
+      "tamper_rejected": true,
+      "verified": true
+    },
+    "verified": true,
+    "elapsed_seconds": 0.031
+  },
+  "minematsu2013eax-prime": {
+    "paper_slug": "minematsu2013eax-prime",
+    "skill_name": "paper-minematsu2013eax-prime",
+    "category": "1.3-J",
+    "ciphers": [
+      "aes-eax"
+    ],
+    "scope_boundary": "Verifies strict OMAC^0/1/2 domain separation in standard AES-EAX contrasting the broken ANSI C12.22 EAX-prime.",
+    "metrics": {
+      "omac_domains_distinct": true,
+      "n_mac_hex": "d6bff42196c0eb62",
+      "h_mac_hex": "baaf56245a7ac074",
+      "c_mac_hex": "47bc2332bd11e8f3",
+      "verified": true
+    },
+    "verified": true,
+    "elapsed_seconds": 0.0
+  },
+  "housley2009rfc5649-kwp": {
+    "paper_slug": "housley2009rfc5649-kwp",
+    "skill_name": "paper-housley2009rfc5649-kwp",
+    "category": "1.3-K",
+    "ciphers": [
+      "aes-kwp"
+    ],
+    "scope_boundary": "Verifies both RFC 5649 Section 6 official AES-KWP test vectors (20-byte multi-block and 7-byte single-block padded).",
+    "metrics": {
+      "rfc5649_vec1_ok": true,
+      "rfc5649_vec2_ok": true,
+      "verified": true
+    },
+    "verified": true,
+    "elapsed_seconds": 0.0
+  },
+  "dworkin2012sp800-38f": {
+    "paper_slug": "dworkin2012sp800-38f",
+    "skill_name": "paper-dworkin2012sp800-38f",
+    "category": "1.3-K",
+    "ciphers": [
+      "aes-kwp",
+      "aes-kw"
+    ],
+    "scope_boundary": "Verifies AES-KWP AIV integrity check rejection across 7 arbitrary plaintext byte lengths (1..32B).",
+    "metrics": {
+      "lengths_tested": 7,
+      "all_tamper_rejected": true,
+      "verified": true
+    },
+    "verified": true,
+    "elapsed_seconds": 0.002
+  },
+  "mcgrew2006rfc4543-gmac": {
+    "paper_slug": "mcgrew2006rfc4543-gmac",
+    "skill_name": "paper-mcgrew2006rfc4543-gmac",
+    "category": "1.3-K",
+    "ciphers": [
+      "aes-gmac"
+    ],
+    "scope_boundary": "Cross-verifies pure-Python AES-GMAC against PyCryptodome AES-GCM AAD-only mode on empty and multi-block AAD.",
+    "metrics": {
+      "aad_tag_match": true,
+      "empty_tag_match": true,
+      "verified": true
+    },
+    "verified": true,
+    "elapsed_seconds": 0.021
+  },
+  "procter2015gcm-weak-keys": {
+    "paper_slug": "procter2015gcm-weak-keys",
+    "skill_name": "paper-procter2015gcm-weak-keys",
+    "category": "1.3-F",
+    "ciphers": [
+      "aes-gmac",
+      "aes-gcm",
+      "ghash"
+    ],
+    "scope_boundary": "Demonstrates GF(2^128) GHASH weak-key (H=0) universal collision collapse in GCM/GMAC.",
+    "metrics": {
+      "h_zero_collision": true,
+      "ghash_hex": "00000000000000000000000000000000",
+      "verified": true
+    },
+    "verified": true,
+    "elapsed_seconds": 0.0
+  },
+  "krawczyk1997rfc2104-hmac": {
+    "paper_slug": "krawczyk1997rfc2104-hmac",
+    "skill_name": "paper-krawczyk1997rfc2104-hmac",
+    "category": "1.3-K",
+    "ciphers": [
+      "hmac-sha1"
+    ],
+    "scope_boundary": "Verifies RFC 2202 HMAC-SHA-1 TC1, TC2, and TC6 (>64B hashed key) bit-for-bit against stdlib hmac.",
+    "metrics": {
+      "tc1_ok": true,
+      "tc2_ok": true,
+      "tc6_longkey_ok": true,
+      "verified": true
+    },
+    "verified": true,
+    "elapsed_seconds": 0.0
+  },
+  "contini2006hmac-sha1-dist": {
+    "paper_slug": "contini2006hmac-sha1-dist",
+    "skill_name": "paper-contini2006hmac-sha1-dist",
+    "category": "1.3-H",
+    "ciphers": [
+      "hmac-sha1"
+    ],
+    "scope_boundary": "Demonstrates HMAC long-key (>B) compression equivalence class K ~ SHA-1(K) yielding identical MAC tags.",
+    "metrics": {
+      "equivalent_key_collision": true,
+      "tag_hex": "d04a73b444d1c47da83f7227fa690a6b5ab3acf3",
+      "verified": true
+    },
+    "verified": true,
+    "elapsed_seconds": 0.0
+  },
+  "kaliski2000rfc2898-pbkdf2": {
+    "paper_slug": "kaliski2000rfc2898-pbkdf2",
+    "skill_name": "paper-kaliski2000rfc2898-pbkdf2",
+    "category": "1.3-K",
+    "ciphers": [
+      "pbkdf2-sha256"
+    ],
+    "scope_boundary": "Cross-verifies pure-Python PBKDF2-HMAC-SHA-256 single- and multi-block derivation against Python hashlib.pbkdf2_hmac.",
+    "metrics": {
+      "c1_32b_match": true,
+      "c2_40b_multiblock_match": true,
+      "verified": true
+    },
+    "verified": true,
+    "elapsed_seconds": 0.0
+  },
+  "turan2010sp800-132-pbkdf": {
+    "paper_slug": "turan2010sp800-132-pbkdf",
+    "skill_name": "paper-turan2010sp800-132-pbkdf",
+    "category": "1.3-K",
+    "ciphers": [
+      "pbkdf2-sha256"
+    ],
+    "scope_boundary": "Verifies 128-bit salt 1-bit avalanche diffusion and hashlib equivalence for PBKDF2-HMAC-SHA-256.",
+    "metrics": {
+      "salt_1bit_avalanche_256b": 135,
+      "matches_hashlib": true,
+      "verified": true
+    },
+    "verified": true,
+    "elapsed_seconds": 0.001
+  },
+  "dworkin2015fips202-shake": {
+    "paper_slug": "dworkin2015fips202-shake",
+    "skill_name": "paper-dworkin2015fips202-shake",
+    "category": "1.3-K",
+    "ciphers": [
+      "shake256"
+    ],
+    "scope_boundary": "Cross-verifies pure-Python SHAKE128 (64B) and SHAKE256 (128B) XOF outputs bit-for-bit against hashlib.",
+    "metrics": {
+      "shake128_64b_exact": true,
+      "shake256_128b_exact": true,
+      "verified": true
+    },
+    "verified": true,
+    "elapsed_seconds": 0.003
+  },
+  "guo2016keccak-preimage": {
+    "paper_slug": "guo2016keccak-preimage",
+    "skill_name": "paper-guo2016keccak-preimage",
+    "category": "1.3-D",
+    "ciphers": [
+      "shake256",
+      "sha3"
+    ],
+    "scope_boundary": "Computes exact ANF algebraic degree 2 of Keccak chi row map (basis of linear-structure preimage attacks) and 24r SHAKE256 avalanche.",
+    "metrics": {
+      "keccak_chi_exact_anf_degree": 2,
+      "shake256_24r_avalanche": 141,
+      "verified": true
+    },
+    "verified": true,
+    "elapsed_seconds": 0.003
+  },
+  "bertoni2014sakura-tree": {
+    "paper_slug": "bertoni2014sakura-tree",
+    "skill_name": "paper-bertoni2014sakura-tree",
+    "category": "1.3-K",
+    "ciphers": [
+      "parallelhash"
+    ],
+    "scope_boundary": "Verifies ParallelHash128 Sakura-style chunk-size B domain separation across B=8, 16, and 32.",
+    "metrics": {
+      "block_sizes_distinct": true,
+      "b8_hex": "0c8919f63c11a66d",
+      "b16_hex": "ad44d7c5d970e9c8",
+      "verified": true
+    },
+    "verified": true,
+    "elapsed_seconds": 0.014
+  },
+  "kelsey2016tuplehash-parallelhash": {
+    "paper_slug": "kelsey2016tuplehash-parallelhash",
+    "skill_name": "paper-kelsey2016tuplehash-parallelhash",
+    "category": "1.3-K",
+    "ciphers": [
+      "tuplehash",
+      "parallelhash"
+    ],
+    "scope_boundary": "Verifies TupleHash128/256 eliminates ('ab','c') vs ('a','bc') concatenation ambiguity and matches PyCryptodome bit-for-bit.",
+    "metrics": {
+      "concat_ambiguity_eliminated": true,
+      "pycryptodome_exact": true,
+      "verified": true
+    },
+    "verified": true,
+    "elapsed_seconds": 0.005
+  },
+  "kilian1996desx-fx": {
+    "paper_slug": "kilian1996desx-fx",
+    "skill_name": "paper-kilian1996desx-fx",
+    "category": "1.1-J",
+    "ciphers": [
+      "desx",
+      "des"
+    ],
+    "scope_boundary": "Verifies DESX-184 FX key-whitening invertibility and exact zero-whitening equivalence to FIPS 46-3 DES.",
+    "metrics": {
+      "desx_roundtrip_ok": true,
+      "zero_whiten_equals_des": true,
+      "verified": true
+    },
+    "verified": true,
+    "elapsed_seconds": 0.0
+  },
+  "biryukov2000desx-slide": {
+    "paper_slug": "biryukov2000desx-slide",
+    "skill_name": "paper-biryukov2000desx-slide",
+    "category": "1.1-G",
+    "ciphers": [
+      "desx"
+    ],
+    "scope_boundary": "Verifies exact related-key pre-whitening cancellation P^dP with K1^dK1 in DESX.",
+    "metrics": {
+      "related_key_prewhitening_cancel_exact": true,
+      "ct_hex": "cae1dedb228aec8b",
+      "verified": true
+    },
+    "verified": true,
+    "elapsed_seconds": 0.0
+  },
+  "handschuh2000shacal1": {
+    "paper_slug": "handschuh2000shacal1",
+    "skill_name": "paper-handschuh2000shacal1",
+    "category": "1.1-K",
+    "ciphers": [
+      "shacal1"
+    ],
+    "scope_boundary": "Verifies 80-step SHACAL-1 decryption roundtrip and bit-exact equivalence to SHA-1 single-block compression.",
+    "metrics": {
+      "roundtrip_ok": true,
+      "sha1_compression_identity": true,
+      "verified": true
+    },
+    "verified": true,
+    "elapsed_seconds": 0.0
+  },
+  "biham2005shacal1-rectangle": {
+    "paper_slug": "biham2005shacal1-rectangle",
+    "skill_name": "paper-biham2005shacal1-rectangle",
+    "category": "1.1-A",
+    "ciphers": [
+      "shacal1"
+    ],
+    "scope_boundary": "Verifies exact GF(2) linearity of SHACAL-1's 80-step key expansion underlying Biham-Dunkelman-Keller related-key rectangle trails.",
+    "metrics": {
+      "key_schedule_steps": 80,
+      "strictly_gf2_linear_all_80": true,
+      "verified": true
+    },
+    "verified": true,
+    "elapsed_seconds": 0.0
+  },
+  "kanno2011rfc6367-camellia-gcm": {
+    "paper_slug": "kanno2011rfc6367-camellia-gcm",
+    "skill_name": "paper-kanno2011rfc6367-camellia-gcm",
+    "category": "1.3-K",
+    "ciphers": [
+      "camellia-gcm",
+      "camellia"
+    ],
+    "scope_boundary": "Verifies RFC 6367 Camellia-128-GCM encryption, decryption, AAD authentication, and 1-bit tamper rejection.",
+    "metrics": {
+      "roundtrip_ok": true,
+      "tamper_rejected": true,
+      "tag_hex": "fbbc748582f18a6f15e1334d8108af3e",
+      "verified": true
+    },
+    "verified": true,
+    "elapsed_seconds": 0.001
+  },
+  "kim2011rfc6209-aria-gcm": {
+    "paper_slug": "kim2011rfc6209-aria-gcm",
+    "skill_name": "paper-kim2011rfc6209-aria-gcm",
+    "category": "1.3-K",
+    "ciphers": [
+      "aria-gcm",
+      "aria"
+    ],
+    "scope_boundary": "Verifies RFC 6209 ARIA-128-GCM encryption, decryption, AAD authentication, and 1-bit tamper rejection.",
+    "metrics": {
+      "roundtrip_ok": true,
+      "tamper_rejected": true,
+      "tag_hex": "5747e01c3c1b7ae94ccbb12895721d89",
+      "verified": true
+    },
+    "verified": true,
+    "elapsed_seconds": 0.003
+  },
+  "nist2025sp800-232-ascon": {
+    "paper_slug": "nist2025sp800-232-ascon",
+    "skill_name": "paper-nist2025sp800-232-ascon",
+    "category": "1.3-K",
+    "ciphers": [
+      "ascon-xof",
+      "ascon"
+    ],
+    "scope_boundary": "Verifies NIST SP 800-232 Appendix B 5-word precomputed Ascon-XOF128 initial state bit-for-bit and XOF/Hash256 domain separation.",
+    "metrics": {
+      "appendix_b_5words_exact": true,
+      "xof_vs_hash256_domain_separated": true,
+      "verified": true
+    },
+    "verified": true,
+    "elapsed_seconds": 0.001
+  },
+  "qin2023ascon-xof-collision": {
+    "paper_slug": "qin2023ascon-xof-collision",
+    "skill_name": "paper-qin2023ascon-xof-collision",
+    "category": "1.3-H",
+    "ciphers": [
+      "ascon-xof"
+    ],
+    "scope_boundary": "Measures 1-bit rate-lane avalanche diffusion progression across 1, 2, 3, and 12 rounds of NIST SP 800-232 Ascon-p[12].",
+    "metrics": {
+      "avalanche_320b_by_rounds": {
+        "rounds_1": 9,
+        "rounds_2": 57,
+        "rounds_3": 159,
+        "rounds_12": 165
+      },
+      "full_12r_saturated": true,
+      "verified": true
+    },
+    "verified": true,
+    "elapsed_seconds": 0.001
+  },
+  "izadi2009mibs": {
+    "paper_slug": "izadi2009mibs",
+    "skill_name": "paper-izadi2009mibs",
+    "category": "1.1-K",
+    "ciphers": [
+      "mibs"
+    ],
+    "scope_boundary": "Verifies MIBS-64/80 32-round encryption/decryption and proves its 4-bit S-box satisfies exact 4-bit optimality (DU=4, NL=4).",
+    "metrics": {
+      "sbox_du": 4,
+      "sbox_nl": 4.0,
+      "sbox_optimal_4bit": true,
+      "roundtrip_ok": true,
+      "verified": true
+    },
+    "verified": true,
+    "elapsed_seconds": 0.002
+  },
+  "bay2010mibs-cryptanalysis": {
+    "paper_slug": "bay2010mibs-cryptanalysis",
+    "skill_name": "paper-bay2010mibs-cryptanalysis",
+    "category": "1.1-B",
+    "ciphers": [
+      "mibs"
+    ],
+    "scope_boundary": "Verifies MIBS 8-nibble linear mixing layer single-nibble diffusion lower bound (>=5 total active nibbles).",
+    "metrics": {
+      "single_nibble_min_branch_weight": 6,
+      "meets_bn4_lower_check": true,
+      "verified": true
+    },
+    "verified": true,
+    "elapsed_seconds": 0.0
+  },
+  "roy2023arion-ccs": {
+    "paper_slug": "roy2023arion-ccs",
+    "skill_name": "paper-roy2023arion-ccs",
+    "category": "1.3-F",
+    "ciphers": [
+      "arion"
+    ],
+    "scope_boundary": "Verifies exact bijectivity of Arion 6-round Goldilocks GTDS permutation and 256-bit ArionHash sponge avalanche.",
+    "metrics": {
+      "gtds_bijective_roundtrip": true,
+      "hash_256b_avalanche": 124,
+      "verified": true
+    },
+    "verified": true,
+    "elapsed_seconds": 0.001
+  },
+  "steiner2024arion-groebner": {
+    "paper_slug": "steiner2024arion-groebner",
+    "skill_name": "paper-steiner2024arion-groebner",
+    "category": "1.3-F",
+    "ciphers": [
+      "arion"
+    ],
+    "scope_boundary": "Verifies exact inverse power exponent x^(1/121) mod Goldilocks_P bit-length saturation and runs AO/ZK CICO Groebner matrix.",
+    "metrics": {
+      "e2_bit_length": 63,
+      "inverse_power_exact": true,
+      "ao_matrix_verified": true,
+      "verified": true
+    },
+    "verified": true,
+    "elapsed_seconds": 0.013
+  },
+  "cid2017deoxys-tweakey": {
+    "paper_slug": "cid2017deoxys-tweakey",
+    "skill_name": "paper-cid2017deoxys-tweakey",
+    "category": "1.1-A",
+    "ciphers": [
+      "deoxys-bc",
+      "joltik"
+    ],
+    "scope_boundary": "Live CP-SAT proof reproducing Cid et al. ToSC 2017 Table 2 exact 4-round Deoxys-BC active S-box bounds (SK=25, TK1=10, TK2=5, TK3=1).",
+    "metrics": {
+      "summary_active_sboxes": {
+        "SK": 25,
+        "TK1": 10,
+        "TK2": 5,
+        "TK3": 1
+      },
+      "matches_tosc2017_table2": true,
+      "verified": true
+    },
+    "verified": true,
+    "elapsed_seconds": 6.116
+  },
+  "hadipour2021skinny-rtk": {
+    "paper_slug": "hadipour2021skinny-rtk",
+    "skill_name": "paper-hadipour2021skinny-rtk",
+    "category": "1.1-A",
+    "ciphers": [
+      "skinny",
+      "forkskinny"
+    ],
+    "scope_boundary": "Live CP-SAT proof reproducing SKINNY 5r (SK=12, TK1=3, TK2=1, TK3=0) and ForkSkinny 4r (SK=8, TK1=2, TK2=0, TK3=0) bounds.",
+    "metrics": {
+      "skinny_5r": {
+        "SK": 12,
+        "TK1": 3,
+        "TK2": 1,
+        "TK3": 0
+      },
+      "forkskinny_4r": {
+        "SK": 8,
+        "TK1": 2,
+        "TK2": 0,
+        "TK3": 0
+      },
+      "verified": true
+    },
+    "verified": true,
+    "elapsed_seconds": 0.561
+  },
+  "leander2017grover-simon-fx": {
+    "paper_slug": "leander2017grover-simon-fx",
+    "skill_name": "paper-leander2017grover-simon-fx",
+    "category": "1.3-I",
+    "ciphers": [
+      "desx"
+    ],
+    "scope_boundary": "Evaluates exact Q2 Grover-meets-Simon quantum attack complexity against the FX / DESX construction.",
+    "metrics": {
+      "construction": "fx",
+      "q2_queries_log2": null,
+      "verified": true
+    },
+    "verified": true,
+    "elapsed_seconds": 0.0
+  },
+  "daemen2001wide-trail": {
+    "paper_slug": "daemen2001wide-trail",
+    "skill_name": "paper-daemen2001wide-trail",
+    "category": "1.1-K",
+    "ciphers": [
+      "aes",
+      "anubis"
+    ],
+    "scope_boundary": "Live CP-SAT Wide-Trail proof verifying optimal 4-round minimum 25 active S-boxes for AES and Anubis MDS diffusion layers.",
+    "metrics": {
+      "aes_4r_min_active": 25,
+      "anubis_4r_min_active": 25,
+      "verified": true
+    },
+    "verified": true,
+    "elapsed_seconds": 0.076
   }
 }

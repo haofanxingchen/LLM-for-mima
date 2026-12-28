@@ -1,0 +1,52 @@
+cipher:
+  slug: parallelhash
+  name: ParallelHash128 / ParallelHash256
+  family: hash
+  structure: Tree-Parallelizable Sponge Hash over cSHAKE / Keccak-f[1600] (NIST SP 800-185 §6)
+  block_bits: 1344
+  key_bits: 0
+  rounds: 24
+  year: 2016
+  standard: NIST SP 800-185 §6 (SHA-3 Derived Functions)
+  verified: true
+  description: NIST SP 800-185 §6 规定的并行树形哈希函数 ParallelHash128 与 ParallelHash256，与 cSHAKE/KMAC/TupleHash 共同构成 SP 800-185 完整四件套。将长消息切分为 B 字节独立数据块并行执行 cSHAKE 压缩，再经 left_encode(B)||H_0||...||H_{n-1}||right_encode(n)||right_encode(L) 汇入根节点（N="ParallelHash"），兼顾多核/SIMD 吞吐与 Sakura 树哈希不可区分性。
+  spec:
+    state_bits: 1600
+    rate_bits: 1344
+    capacity_bits: 256
+    rounds: 24
+    permutation: 24 轮 Keccak-f[1600] 双层并行海绵（叶节点无域前缀 cSHAKE + 根节点 N="ParallelHash"）。
+    compression: 分块大小 B 字节独立叶哈希并汇总块数 right_encode(n) 与输出位长 right_encode(L)。
+    round_constants: Keccak-f[1600] 24 轮常量与 SP 800-185 bytepad 边界对齐。
+    linear_layer: Keccak-f[1600] θ/ρ/π 线性层与两级树形并行结构。
+variants:
+  - name: ParallelHash128
+    block_bits: 1344
+    key_bits: 0
+    rounds: 24
+    notes: SP 800-185 ParallelHash128 (B=8, 256-bit 输出)
+  - name: ParallelHash256
+    block_bits: 1088
+    key_bits: 0
+    rounds: 24
+    notes: SP 800-185 ParallelHash256 (B=8, 512-bit 输出)
+components:
+  - kind: hash
+    name: Two-Level Parallel Tree Sponge over cSHAKE
+    source: NIST SP 800-185 Section 6
+    spec:
+      func_name: "ParallelHash"
+      default_block_size: 8
+test_vectors:
+  - variant: ParallelHash128
+    key_hex: ""
+    plaintext_hex: "00010203040506071011121314151617"
+    ciphertext_hex: "bb6654c9f741a08acf5680d534bd22cbeefeb0520bddf84e5b6101e8410f62f2"
+    source: NIST SP 800-185 §6 ParallelHash128 (B=8, S="", L=256)
+    verified: true
+  - variant: ParallelHash256
+    key_hex: "506172616c6c656c"
+    plaintext_hex: "00010203040506071011121314151617"
+    ciphertext_hex: "7bb176365225dbdcb1c06ad10cc2469204387a9a5832e692732fb7da054ce7e7e42e7617eb7a3eb6b96fa1ed9d194f2ad2e60e6627a520a396e3e65bc4fdb993"
+    source: NIST SP 800-185 §6 ParallelHash256 (B=8, S="Parallel", L=512)
+    verified: true

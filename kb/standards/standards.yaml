@@ -1504,3 +1504,123 @@ standards:
     url: "https://tches.iacr.org/index.php/TCHES/article/view/9069"
     verified: true
     notes: "平台 ciphers/speedy.py 完整实现 SPEEDY-6-192 双向加解密并记录 EUROCRYPT 2023 5.5/6 轮前沿。"
+
+  - slug: iso-19772-eax
+    standard_id: ISO/IEC 19772 (EAX)
+    title: "Authenticated Encryption Mode EAX (CTR + Domain-Separated OMAC)"
+    organization: ISO/IEC
+    year: 2009
+    status: current
+    algorithms: ["AES-128-EAX", "AES-256-EAX"]
+    scope: "Bellare-Rogaway-Wagner 两遍在线可证明安全 AEAD 模式 EAX 国际标准规范。"
+    url: "https://doi.org/10.1007/978-3-540-25937-4_25"
+    verified: true
+    notes: "平台 ciphers/aes_eax.py 与 PyCryptodome AES.MODE_EAX 逐比特一致核验通过。"
+
+  - slug: rfc-5649-aes-kwp
+    standard_id: IETF RFC 5649 / NIST SP 800-38F (AES-KWP)
+    title: "Advanced Encryption Standard (AES) Key Wrap with Padding Algorithm"
+    organization: IETF / NIST
+    year: 2009
+    status: current
+    algorithms: ["AES-128-KWP", "AES-192-KWP", "AES-256-KWP"]
+    scope: "支持任意长度密钥材料与 64-bit AIV (0xA65959A6 || MLI) 完整性校验的带填充 AES 密钥封装国际标准。"
+    url: "https://datatracker.ietf.org/doc/html/rfc5649"
+    verified: true
+    notes: "平台 ciphers/aes_kwp.py 逐比特通过 RFC 5649 §6 全部官方测试向量。"
+
+  - slug: rfc-4543-aes-gmac
+    standard_id: IETF RFC 4543 / NIST SP 800-38D (AES-GMAC)
+    title: "The Use of Galois Message Authentication Code (GMAC) in IPsec ESP and AH"
+    organization: IETF / NIST
+    year: 2006
+    status: current
+    algorithms: ["AES-128-GMAC", "AES-256-GMAC"]
+    scope: "面向 IPsec ESP 与 MACsec 的高速 GF(2^128) 泛哈希认证码 AES-GMAC 标准规范。"
+    url: "https://datatracker.ietf.org/doc/html/rfc4543"
+    verified: true
+    notes: "平台 ciphers/aes_gmac.py 与 PyCryptodome AES-GCM AAD 模式逐比特交叉校验通过。"
+
+  - slug: rfc-2202-hmac-sha1
+    standard_id: IETF RFC 2104 / RFC 2202 (HMAC-SHA-1)
+    title: "Test Cases for HMAC-MD5 and HMAC-SHA-1"
+    organization: IETF
+    year: 1997
+    status: current
+    algorithms: ["HMAC-SHA-1"]
+    scope: "HOTP/TOTP/TLS/PBKDF2 经典密钥哈希消息认证码 HMAC-SHA-1 规范与官方向量集。"
+    url: "https://datatracker.ietf.org/doc/html/rfc2202"
+    verified: true
+    notes: "平台 ciphers/hmac_sha1.py 逐比特通过 RFC 2202 TC1 与 TC2 官方向量。"
+
+  - slug: rfc-8018-pbkdf2
+    standard_id: IETF RFC 8018 / NIST SP 800-132 (PBKDF2)
+    title: "PKCS #5: Password-Based Cryptography Specification Version 2.1 (PBKDF2)"
+    organization: IETF / NIST
+    year: 2017
+    status: current
+    algorithms: ["PBKDF2-HMAC-SHA-256"]
+    scope: "口令加盐迭代密钥派生标准 PBKDF2（支持 HMAC-SHA-256/512）与安全参数建议。"
+    url: "https://datatracker.ietf.org/doc/html/rfc8018"
+    verified: true
+    notes: "平台 ciphers/pbkdf2_sha256.py 与 Python hashlib.pbkdf2_hmac 逐比特一致。"
+
+  - slug: fips-202-shake
+    standard_id: NIST FIPS PUB 202 (SHAKE128 / SHAKE256)
+    title: "SHA-3 Standard: Extendable-Output Functions SHAKE128 and SHAKE256"
+    organization: NIST
+    year: 2015
+    status: current
+    algorithms: ["SHAKE128", "SHAKE256"]
+    scope: "基于 24 轮 Keccak-f[1600]（域后缀 1111）的可扩展输出函数国家标准，支撑 FIPS 203/204/205 后量子密码。"
+    url: "https://doi.org/10.6028/NIST.FIPS.202"
+    verified: true
+    notes: "平台 ciphers/shake256.py 基于纯 Python Keccak 海绵实现并与 hashlib 逐比特一致。"
+
+  - slug: nist-sp-800-185-tuple-parallel
+    standard_id: NIST SP 800-185 §5–§6 (TupleHash & ParallelHash)
+    title: "SHA-3 Derived Functions: TupleHash128/256 and ParallelHash128/256"
+    organization: NIST
+    year: 2016
+    status: current
+    algorithms: ["TupleHash128", "TupleHash256", "ParallelHash128", "ParallelHash256"]
+    scope: "防多字段拼接歧义的 TupleHash 与支持树形 SIMD 并行的 ParallelHash 官方规范。"
+    url: "https://doi.org/10.6028/NIST.SP.800-185"
+    verified: true
+    notes: "平台完整覆盖 SP 800-185 全部四件套（cSHAKE/KMAC/TupleHash/ParallelHash）并通过 PyCryptodome 校验。"
+
+  - slug: rfc-6367-camellia-gcm
+    standard_id: IETF RFC 6367 (TLS Camellia-GCM)
+    title: "Addition of the Camellia Cipher Suites to Transport Layer Security (TLS)"
+    organization: IETF
+    year: 2011
+    status: current
+    algorithms: ["Camellia-128-GCM", "Camellia-256-GCM"]
+    scope: "将 ISO 18033-3 Camellia 与 NIST SP 800-38D GCM 结合的 TLS 认证加密套件规范。"
+    url: "https://datatracker.ietf.org/doc/html/rfc6367"
+    verified: true
+    notes: "平台 ciphers/camellia_gcm.py 实现完整 Camellia-128-GCM 认证加解密。"
+
+  - slug: rfc-6209-aria-gcm
+    standard_id: IETF RFC 6209 (TLS ARIA-GCM)
+    title: "Addition of the ARIA Cipher Suites to Transport Layer Security (TLS)"
+    organization: IETF
+    year: 2011
+    status: current
+    algorithms: ["ARIA-128-GCM", "ARIA-256-GCM"]
+    scope: "将韩国国家标准 ARIA 与 NIST SP 800-38D GCM 结合的 TLS 认证加密套件规范。"
+    url: "https://datatracker.ietf.org/doc/html/rfc6209"
+    verified: true
+    notes: "平台 ciphers/aria_gcm.py 实现完整 ARIA-128-GCM 认证加解密。"
+
+  - slug: nist-sp-800-232-ascon-xof
+    standard_id: NIST SP 800-232 (2025 Final — Ascon-XOF128 / Ascon-Hash256)
+    title: "Ascon-Based Lightweight Cryptography Standards for Constrained Devices"
+    organization: NIST
+    year: 2025
+    status: current
+    algorithms: ["Ascon-AEAD128", "Ascon-Hash256", "Ascon-XOF128", "Ascon-CXOF128"]
+    scope: "NIST 2025 正式发布的轻量级密码联邦标准，规定小端序 Ascon-XOF128 与 Ascon-Hash256。"
+    url: "https://doi.org/10.6028/NIST.SP.800-232"
+    verified: true
+    notes: "平台 ciphers/ascon_xof.py 逐比特匹配 SP 800-232 附录 B 全部 5 个 64-bit 预计算初态字。"
