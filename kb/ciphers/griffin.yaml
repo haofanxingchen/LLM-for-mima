@@ -34,14 +34,14 @@ test_vectors:
   - variant: Griffin-Goldilocks-t4
     key_hex: ""
     plaintext_hex: "0000000000000000000000000000000000000000000000000000000000000000"
-    ciphertext_hex: "47439d788b17b58959677dfbb3b01e02d03801c9c0df2b07cace09518da6a212"
+    ciphertext_hex: "700d16c2f9ef67cc8e1007dc0f3c71dd777bd3336fefe98270da33d22e8a7a31"
     source: Griffin-Goldilocks-t4 Reference Bijection Vector 1
     verified: true
-    notes: "全零状态正逆置换双射校验通过。"
+    notes: "全零状态正逆置换双射校验通过（ALPHA2=1, BETA2=2 不可约 Horst 修正版）。"
   - variant: Griffin-Goldilocks-t4
     key_hex: ""
     plaintext_hex: "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f"
-    ciphertext_hex: "1b778a160c5022a2a6396bcd4b79dccf5527fe5813f1a5637eb5c6a8623fef1e"
+    ciphertext_hex: "15278e3378d3f2f7a50356beda5420cee4a42a1aa134aec531a5d4b5bb9d73e4"
     source: Griffin-Goldilocks-t4 Reference Bijection Vector 2
     verified: true
-    notes: "递增字节状态正逆置换双射校验通过。"
+    notes: "递增字节状态正逆置换双射校验通过（ALPHA2=1, BETA2=2 不可约 Horst 修正版）。"

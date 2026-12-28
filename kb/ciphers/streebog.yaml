@@ -1,0 +1,51 @@
+cipher:
+  slug: streebog
+  name: Streebog (GOST R 34.11-2012)
+  family: hash
+  structure: 12-Round 512-bit LPSX AES-like Compression with Checksum Sigma
+  block_bits: 512
+  key_bits: 0
+  rounds: 12
+  year: 2012
+  standard: GOST R 34.11-2012 / IETF RFC 6986 / ISO-IEC 10118-3
+  verified: true
+  description: 俄罗斯国家标准密码杂凑函数 Streebog（GOST R 34.11-2012 / RFC 6986 / ISO/IEC 10118-3），提供 256 位与 512 位摘要。采用 12 轮 512 位 AES-like LPSX 压缩函数，复用与 Kuznyechik 相同的 8-bit 置换 S 盒 pi、8x8 字节转置 tau 及 64x64 二元线性矩阵 A，并在末阶段压缩位长计数 N 与消息模 2^512 校验和 Sigma。
+  spec:
+    block_bits: 512
+    digest_bits: 256
+    rounds: 12
+    round_function: "12 轮 X[K_i] o L o P o S：8-bit S 盒 pi -> 8x8 字节转置 tau -> 8 路独立 64x64 二元矩阵 A 线性变换 -> 轮密钥异或（轮密钥由 12 个 512-bit 常数 C[1..12] 迭代 LPS 生成）。"
+    compression: "g_N(h, m) = E(LPS(h XOR N), m) XOR h XOR m；末尾依次用 g_0 压缩总比特数 N 与校验和 Sigma。"
+variants:
+  - name: Streebog-256
+    block_bits: 512
+    key_bits: 0
+    rounds: 12
+  - name: Streebog-512
+    block_bits: 512
+    key_bits: 0
+    rounds: 12
+components:
+  - kind: compression
+    name: Streebog 12-Round LPSX Compression Function
+    source: GOST R 34.11-2012 / IETF RFC 6986
+    spec:
+      rounds: 12
+      state_bits: 512
+      sbox: "Kuznyechik/Streebog Pi (256-entry, hidden TKlog structure)"
+      linear_matrix: "64x64 GF(2) MDS-equivalent matrix A"
+test_vectors:
+  - variant: Streebog-256
+    key_hex: ""
+    plaintext_hex: ""
+    ciphertext_hex: "3f539a213e97c802cc229d474c6aa32a825a360b2a933a949fd925208d9ce1bb"
+    source: IETF RFC 6986 / GOST R 34.11-2012 official KAT (Streebog-256 empty string)
+    verified: true
+    notes: "Streebog-256 空串官方测试向量，逐比特核验通过。"
+  - variant: Streebog-512
+    key_hex: ""
+    plaintext_hex: ""
+    ciphertext_hex: "8e945da209aa869f0455928529bcae4679e9873ab707b55315f56ceb98bef0a7362f715528356ee83cda5f2aac4c6ad2ba3a715c1bcd81cb8e9f90bf4c1c1a8a"
+    source: IETF RFC 6986 / GOST R 34.11-2012 official KAT (Streebog-512 empty string)
+    verified: true
+    notes: "Streebog-512 空串官方测试向量，逐比特核验通过。"

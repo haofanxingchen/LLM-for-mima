@@ -23,6 +23,16 @@ variants:
     key_bits: 0
     rounds: 11
     notes: "基于 Sparkle384 的 256-bit 轻量级哈希函数"
+  - name: Esch384
+    block_bits: 128
+    key_bits: 0
+    rounds: 12
+    notes: "基于 Sparkle512 (8 slim / 12 big) 的 384-bit 轻量级哈希函数（M_4 注入）"
+  - name: Schwaemm128-128
+    block_bits: 128
+    key_bits: 128
+    rounds: 10
+    notes: "基于 Sparkle256 (nb=4, 7 slim / 10 big) 的 128-bit 轻量级 AEAD 算法"
 components:
   - kind: permutation
     name: Sparkle384 Permutation (Alzette + L_6)
@@ -45,3 +55,40 @@ test_vectors:
     source: NIST LWC Esch256 LWC_HASH_KAT_256 (1-byte 0x00 message)
     verified: true
     notes: "Esch256 单字节 0x00 摘要核验通过。"
+  - variant: Esch384
+    key_hex: ""
+    plaintext_hex: ""
+    ciphertext_hex: "2981715e2263ebd0cb6e5c2c99d0776d5e691ee737fde05247895e75d02e7447fd6ab707e2ec8385a539777965e472ee"
+    source: NIST LWC Esch384 LWC_HASH_KAT_384 (Count = 1, empty message)
+    verified: true
+    notes: "Esch384 空消息 48 字节摘要核验通过（NIST LWC 官方终审包 sparkle.zip 对账）。"
+  - variant: Esch384
+    key_hex: ""
+    plaintext_hex: "00"
+    ciphertext_hex: "ca78366c86e82726c19ebd1dbbb1375cef93c570f856ce2ff5da0ca87140dacd65f3e1c5af5f84b3f6390b9ac1a2fa4d"
+    source: NIST LWC Esch384 LWC_HASH_KAT_384 (Count = 2, 1-byte 0x00 message)
+    verified: true
+    notes: "Esch384 单字节 0x00 摘要核验通过。"
+  - variant: Esch384
+    key_hex: ""
+    plaintext_hex: "000102030405060708090a0b0c0d0e0f"
+    ciphertext_hex: "0008f97d6bbb701d5e33fcc178efe3e3d5e77915d4a4daf6e1ae34cd28edb895a053e19d930b50f72837e1a8f5b1f450"
+    source: NIST LWC Esch384 LWC_HASH_KAT_384 (Count = 17, 16-byte message)
+    verified: true
+    notes: "Esch384 单块 16 字节消息摘要核验通过。"
+  - variant: Esch384
+    key_hex: ""
+    plaintext_hex: "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f"
+    ciphertext_hex: "55ba6e68b5ef92458c75e4888b25b31dc6212933b138c9623217af9aaff2a4691b81331de422387d12f170ef088e0ea1"
+    source: NIST LWC Esch384 LWC_HASH_KAT_384 (Count = 33, 32-byte multi-block message)
+    verified: true
+    notes: "Esch384 双块 32 字节多块消息摘要核验通过。"
+  - variant: Schwaemm128-128
+    key_hex: "000102030405060708090a0b0c0d0e0f"
+    nonce_hex: "000102030405060708090a0b0c0d0e0f"
+    plaintext_hex: ""
+    ad_hex: ""
+    ciphertext_hex: "ddce77cdb748e6d053cab7e9190a8349"
+    source: NIST LWC Schwaemm128-128 LWC_AEAD_KAT_128_128 (Count = 1, empty PT/AD)
+    verified: true
+    notes: "Schwaemm128-128 (Sparkle256 nb=4) 空消息/空关联数据官方 NIST KAT 核验通过。"

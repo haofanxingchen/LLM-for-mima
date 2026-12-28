@@ -24,6 +24,18 @@ variants:
   block_bits: 128
   key_bits: 128
   rounds: 18
+- name: Camellia-128
+  block_bits: 128
+  key_bits: 128
+  rounds: 18
+- name: Camellia-192
+  block_bits: 128
+  key_bits: 192
+  rounds: 24
+- name: Camellia-256
+  block_bits: 128
+  key_bits: 256
+  rounds: 24
 components:
 - kind: sbox
   name: Camellia SBOX1

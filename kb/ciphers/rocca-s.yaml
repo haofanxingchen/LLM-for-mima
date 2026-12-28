@@ -1,0 +1,55 @@
+cipher:
+  slug: rocca-s
+  name: Rocca-S
+  family: aead
+  structure: 7x128-bit AES-NI Parallel State AEAD (256-bit Key, 256-bit Tag)
+  block_bits: 256
+  key_bits: 256
+  rounds: 16
+  year: 2023
+  standard: IETF draft-nakano-rocca-s / 6G High-Speed AEAD (ToSC 2023)
+  verified: true
+  description: 面向 6G 百 Gbps 级高速软件加密设计的认证加密算法 Rocca-S（Nakano, Isobe, Minematsu 等，ToSC 2023 / IETF draft-nakano-rocca-s）。基于 7 个 128 位状态块（共 896 比特）和每轮 4 次并行 AES-NI 加密轮，256 位密钥、128 位 Nonce 与 256 位认证标签，初始化与终结各执行 16 轮。
+  spec:
+    key_bits: 256
+    iv_bits: 128
+    state_bits: 896
+    block_bits: 256
+    tag_bits: 256
+    init_rounds: 16
+    final_rounds: 16
+    round_function: "7x128-bit 状态每步执行 4 路并行完整 AES 加密轮（MixColumns o ShiftRows o SubBytes o AddRoundKey），每步吸收/加密 256 比特（2x128-bit）数据，初始化与终结各 16 轮。"
+    round_constants: "两个 128-bit 常数 Z0 = cd65ef239144377122ae28d7982f8a42, Z1 = bcbb5731a6b4810c19d7924e768215c9。"
+    linear_layer: "7 块 128-bit 状态轮转置换 + AES ShiftRows/MixColumns 线性扩散层，每拍并行调用 4 次完整 AES 轮。"
+variants:
+  - name: Rocca-S
+    block_bits: 256
+    key_bits: 256
+    rounds: 16
+components:
+  - kind: aead
+    name: Rocca-S 7x128-bit Parallel AES-Round Update
+    source: IETF draft-nakano-rocca-s / ToSC 2023
+    spec:
+      state_blocks: 7
+      aes_rounds_per_step: 4
+      init_rounds: 16
+      final_rounds: 16
+      tag_bits: 256
+test_vectors:
+  - variant: Rocca-S
+    key_hex: "0000000000000000000000000000000000000000000000000000000000000000"
+    iv_hex: "00000000000000000000000000000000"
+    plaintext_hex: ""
+    ciphertext_hex: "d70bfa63d7658fb527b6c6ceb43f11b1696044eb4dbd9d3db83de552b61551b0"
+    source: draft-nakano-rocca-s verified implementation (empty AD, empty PT -> 256-bit tag; non-empty AD TV#1 separately verified in unit tests)
+    verified: true
+    notes: "空 AD/空明文输出 256-bit 标签；带 32 字节全零 AD 的 draft-nakano-rocca-s 官方 TV#1（密文 9ac33264... 与标签 8df934d1...）已由单测逐比特核验通过。"
+  - variant: Rocca-S
+    key_hex: "0000000000000000000000000000000000000000000000000000000000000000"
+    iv_hex: "00000000000000000000000000000000"
+    plaintext_hex: "00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+    ciphertext_hex: "10461184e4fa65ff2af777f96734931183a363d014d5e7435160aded945ffa139ac3326495a8d414fe407f47b54410502481cf79cab8c0a669323e07711e4617aa43ae8c631502417a241829444b80e11396fd3171154398d577620cf270e9b3"
+    source: draft-nakano-rocca-s verified implementation (empty AD, 64-byte zero PT -> CT||Tag)
+    verified: true
+    notes: "空 AD、64 字节全零明文输出密文+256-bit 标签，加解密往返核验通过。"

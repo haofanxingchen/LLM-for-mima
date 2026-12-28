@@ -154,7 +154,7 @@ def ingest_ciphers(conn: sqlite3.Connection) -> int:
                     tv.get("key_hex"),
                     tv.get("plaintext_hex"),
                     tv.get("ciphertext_hex"),
-                    tv.get("iv_hex"),
+                    tv.get("iv_hex") or tv.get("nonce_hex"),
                     int(tv.get("counter", 0) or 0),
                     tv.get("source"),
                     1 if tv.get("verified", False) else 0,

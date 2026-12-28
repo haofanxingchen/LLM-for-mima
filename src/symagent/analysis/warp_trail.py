@@ -123,11 +123,19 @@ def _build(rounds: int, method: str, objective: str,
             b = x[(r, 2 * j + 1)]
             s = model.NewIntVar(0, 15, f"s_{r}_{j}")
             cost = model.NewIntVar(0, 4000, f"c_{r}_{j}")
-            model.AddAllowedAssignments([a, s, cost], table)
             out = model.NewIntVar(0, 15, f"o_{r}_{j}")
-            model.AddAllowedAssignments([b, s, out], xor_table)
-            temp[2 * j] = a
-            temp[2 * j + 1] = out
+            if method == "differential":
+                # Differential Feistel: odd ^= S(even), even unchanged
+                model.AddAllowedAssignments([a, s, cost], table)
+                model.AddAllowedAssignments([b, s, out], xor_table)
+                temp[2 * j] = a
+                temp[2 * j + 1] = out
+            else:
+                # Linear Feistel: odd mask invariant (dout = b), S-box input mask (din = s) XORed into even
+                model.AddAllowedAssignments([s, b, cost], table)
+                model.AddAllowedAssignments([a, s, out], xor_table)
+                temp[2 * j] = out
+                temp[2 * j + 1] = b
             costs.append(cost)
         for h in range(32):
             model.Add(x[(r + 1, h)] == temp[PERM_INV[h]])
@@ -176,12 +184,16 @@ def _search(rounds: int, method: str, objective: str, timeout: float,
         temp = [nxt[PERM[i]] for i in range(32)]
         sboxes = []
         for j in range(16):
-            din = cells[2 * j]
-            dout = temp[2 * j + 1] ^ cells[2 * j + 1]
+            if method == "differential":
+                din = cells[2 * j]
+                dout = temp[2 * j + 1] ^ cells[2 * j + 1]
+            else:
+                dout = cells[2 * j + 1]
+                din = cells[2 * j] ^ temp[2 * j]
             value = (DDT if method == "differential" else LAT)[din][dout]
             if value == 0:
                 raise RuntimeError(f"invalid {method} transition at round {r} sbox {j}")
-            if din:
+            if din or dout:
                 active += 1
             if method == "differential":
                 log2_abs += math.log2(value / 16.0)
@@ -257,20 +269,25 @@ def verify_trail(method: str, trail: List[Dict[str, Any]],
             din = int(item["din"])
             dout = int(item["dout"])
             j = int(item["index"])
-            if din != cells[2 * j]:
-                return {"ok": False, "message": f"round {entry.get('round')}: input mismatch"}
+            if method == "differential":
+                if din != cells[2 * j]:
+                    return {"ok": False, "message": f"round {entry.get('round')}: input mismatch"}
+            else:
+                if dout != cells[2 * j + 1]:
+                    return {"ok": False, "message": f"round {entry.get('round')}: output mask mismatch"}
             value = table[din][dout]
             if value == 0:
                 return {"ok": False, "message": f"round {entry.get('round')}: invalid transition"}
-            if din:
+            if din or dout:
                 active += 1
             if method == "differential":
                 log2_abs += math.log2(value / 16.0)
+                after[2 * j + 1] ^= dout
             else:
                 log2_abs += math.log2(abs(value) / 16.0)
                 if value < 0:
                     sign = -sign
-            after[2 * j + 1] ^= dout
+                after[2 * j] ^= din
         permuted = [0] * 32
         for i in range(32):
             permuted[PERM[i]] = after[i]

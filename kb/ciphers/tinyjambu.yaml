@@ -24,6 +24,11 @@ variants:
     key_bits: 128
     rounds: 1024
     notes: "NIST LWC 决赛 v2 版本（P_640 / P_1024，64-bit 认证标签）"
+  - name: TinyJAMBU-192
+    block_bits: 128
+    key_bits: 192
+    rounds: 1152
+    notes: "192-bit 密钥变体（P_640 / P_1152，128-bit 状态，64-bit 认证标签）"
 components:
   - kind: nfsr
     name: TinyJAMBU 128-bit Keyed NLFSR Permutation

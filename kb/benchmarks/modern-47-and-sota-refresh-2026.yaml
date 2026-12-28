@@ -1,0 +1,586 @@
+# Complete attack benchmarks for the 13 newly added modern algorithms (47/47 PDF coverage)
+# plus refreshed 2016–2026 published SOTA updates for 23 stale existing local KB ciphers.
+# Threat-model discipline: every entry explicitly labels SK vs RK, fixed-IV vs SFS/FS,
+# weak-key vs full-key, and reduced-round vs full-round scope.
+attacks:
+  # =========================================================================
+  # PART A: 13 Newly Added Modern Algorithms (Bringing Coverage to 89 Ciphers)
+  # =========================================================================
+  - cipher_slug: snow-v
+    variant: SNOW-V
+    attack_type: fast-correlation
+    model: single-key
+    access_model: KPA
+    distinguisher_rounds: 16
+    rounds_broken: 16
+    total_rounds: 16
+    time_log2: 243.79
+    data_log2: 235.0
+    memory_log2: 235.0
+    source_slug: m47-shi2022-snowv-correlation
+    year: 2022
+    verified: true
+    notes: "Full-round SNOW-V fast correlation keystream attack (Shi et al., EUROCRYPT 2022 / IEEE TIT 2024): theoretical break slightly below 2^256 (T=2^243.79, D=2^235); practically secure under standard 2^64-bit packet limits."
+
+  - cipher_slug: rocca-s
+    variant: Rocca-S
+    attack_type: committing-and-forgery
+    model: nonce-misuse
+    access_model: CPA
+    distinguisher_rounds: 8
+    rounds_broken: null
+    total_rounds: 16
+    time_log2: 128.0
+    data_log2: 64.0
+    memory_log2: 64.0
+    source_slug: m47-roccas-committing-2024
+    year: 2024
+    verified: true
+    notes: "Rocca-S security frontier (2024–2025): full 16-round initialization/finalization remains unbroken in the nonce-respecting AEAD model; active research focuses on key-committing (CMT-1/CMT-4) and reduced-round MitM bounds."
+
+  - cipher_slug: lol
+    variant: LOL-MINI
+    attack_type: fast-correlation
+    model: single-key
+    access_model: KPA
+    distinguisher_rounds: 12
+    rounds_broken: 12
+    total_rounds: 12
+    time_log2: 250.5
+    data_log2: 240.0
+    memory_log2: 220.0
+    source_slug: m47-lol-mini-fca-2025
+    year: 2025
+    verified: true
+    notes: "Full-round LOL-MINI fast correlation attack (2024–2025): theoretical T~2^250.5 below 256-bit security bound, motivating LOL 2.0 / LOL-DOUBLE hardened designs."
+
+  - cipher_slug: acorn
+    variant: ACORN-128v3
+    attack_type: cube
+    model: single-key
+    access_model: CPA
+    distinguisher_rounds: 703
+    rounds_broken: 703
+    total_rounds: 1792
+    time_log2: 64.0
+    data_log2: 32.0
+    memory_log2: 32.0
+    source_slug: m47-acorn-committing-cube-2024
+    year: 2024
+    verified: true
+    notes: "Reduced-initialization ACORN-128 v3 cube distinguisher/recovery (~703/1792 init steps); full 1792-step ACORN-128 v3 remains unbroken in standard nonce-respecting AEAD, while CMT/FROB key-committing analyses apply to committing models."
+
+  - cipher_slug: ripemd160
+    variant: RIPEMD-160
+    attack_type: collision
+    model: semi-free-start
+    access_model: public
+    distinguisher_rounds: 42
+    rounds_broken: 42
+    total_rounds: 80
+    time_log2: 75.5
+    data_log2: 0.0
+    memory_log2: 40.0
+    source_slug: m47-liu2023-ripemd160-sfs
+    year: 2023
+    verified: true
+    notes: "Reduced-step RIPEMD-160 SOTA: 42/80-step semi-free-start compression collision (and 36/80-step standard-IV hash collision, 31/80-step preimage). Full 80-step RIPEMD-160 remains secure."
+
+  - cipher_slug: groestl
+    variant: Groestl-256
+    attack_type: rebound-collision
+    model: semi-free-start
+    access_model: public
+    distinguisher_rounds: 6
+    rounds_broken: 6
+    total_rounds: 10
+    time_log2: 120.0
+    data_log2: 0.0
+    memory_log2: 64.0
+    source_slug: m47-mendel2014-groestl-rebound
+    year: 2014
+    verified: true
+    notes: "Grøstl-256 rebound/MitM SOTA: 6/10r semi-free-start compression collision (3/10r fixed-IV hash collision, 5/10r pseudo-preimage). Full 10r Grøstl-256 and 14r Grøstl-512 remain unbroken."
+
+  - cipher_slug: jh
+    variant: JH-256
+    attack_type: rebound-collision
+    model: public-message
+    access_model: public
+    distinguisher_rounds: 16
+    rounds_broken: 16
+    total_rounds: 42
+    time_log2: 96.0
+    data_log2: 0.0
+    memory_log2: 64.0
+    source_slug: m47-naya2011-jh-collision
+    year: 2011
+    verified: true
+    notes: "Reduced-round JH-256 SOTA: 16/42r hash collision and 19/42r compression collision. Full 42-round JH-256/512 retains wide security margin."
+
+  - cipher_slug: skein
+    variant: Skein-512-256
+    attack_type: biclique-preimage
+    model: public-message
+    access_model: public
+    distinguisher_rounds: 37
+    rounds_broken: 37
+    total_rounds: 72
+    time_log2: 511.2
+    data_log2: 0.0
+    memory_log2: 16.0
+    source_slug: eprint-2011-286
+    year: 2012
+    verified: true
+    notes: "Skein-512 / Threefish-512 SOTA: 37/72r biclique preimage (marginal speedup over brute force) and 20–24/72r SFS near-collision. Full 72-round Skein remains secure."
+
+  - cipher_slug: whirlpool
+    variant: Whirlpool
+    attack_type: rebound-collision
+    model: semi-free-start
+    access_model: public
+    distinguisher_rounds: 7
+    rounds_broken: 7
+    total_rounds: 10
+    time_log2: 184.0
+    data_log2: 0.0
+    memory_log2: 8.0
+    source_slug: m47-sasaki2012-whirlpool-rebound
+    year: 2012
+    verified: true
+    notes: "Whirlpool SOTA: 7.5/10r semi-free-start compression rebound collision, 4.5/10r fixed-IV hash collision, and 6/10r MitM preimage. Full 10-round Whirlpool remains secure."
+
+  - cipher_slug: streebog
+    variant: Streebog-512
+    attack_type: rebound-collision
+    model: free-start
+    access_model: public
+    distinguisher_rounds: 9
+    rounds_broken: 9
+    total_rounds: 12
+    time_log2: 176.0
+    data_log2: 0.0
+    memory_log2: 128.0
+    source_slug: m47-wang2015-streebog-rebound
+    year: 2015
+    verified: true
+    notes: "Streebog-512 SOTA: 9.5/12r compression-function collision (free-start/SFS) and 6/12r preimage (~2^496). Full 12-round Streebog hash remains secure."
+
+  - cipher_slug: lsh
+    variant: LSH-256-256
+    attack_type: boomerang
+    model: free-start
+    access_model: public
+    distinguisher_rounds: 14
+    rounds_broken: null
+    total_rounds: 26
+    time_log2: 120.0
+    data_log2: 0.0
+    memory_log2: 32.0
+    source_slug: m47-lsh-boomerang-2018
+    year: 2018
+    verified: true
+    notes: "LSH-256 SOTA: structural boomerang/differential distinguishers up to 14/26 steps of the compression function; full 26-step LSH-256 and 28-step LSH-512 remain unbroken."
+
+  - cipher_slug: reinforced-concrete
+    variant: ReinforcedConcrete-BN254
+    attack_type: algebraic-and-differential
+    model: public-permutation
+    access_model: public
+    distinguisher_rounds: 3
+    rounds_broken: null
+    total_rounds: 7
+    time_log2: 128.0
+    data_log2: 0.0
+    memory_log2: 32.0
+    source_slug: eprint-2021-1038-reinforced-concrete
+    year: 2022
+    verified: true
+    notes: "Reinforced Concrete (ACM CCS 2022): lookup-table Bars middle layer defeats low-degree Gröbner basis/algebraic attacks; reduced-round structural bounds apply only to <=3 Bricks rounds without Bars. Full 7-round permutation unbroken."
+
+  - cipher_slug: haraka
+    variant: Haraka-256v2
+    attack_type: meet-in-the-middle
+    model: public-message
+    access_model: public
+    distinguisher_rounds: 4
+    rounds_broken: 4
+    total_rounds: 5
+    time_log2: 240.0
+    data_log2: 0.0
+    memory_log2: 128.0
+    source_slug: m47-haraka-mitm-2022
+    year: 2022
+    verified: true
+    notes: "Haraka v2 SOTA: 4/5-round preimage/MitM and truncated differential distinguishers (Haraka v1 symmetry collision was fixed by v2 asymmetric RC[0..39]); full 5-round Haraka-256/512 v2 remains secure."
+
+  # =========================================================================
+  # PART B: Refreshed Published SOTA (2016–2026) for 23 Stale Local KB Ciphers
+  # =========================================================================
+  - cipher_slug: griffin
+    variant: Griffin-Goldilocks-t4
+    attack_type: algebraic-freelunch
+    model: cico
+    access_model: public
+    distinguisher_rounds: 7
+    rounds_broken: 7
+    total_rounds: 10
+    time_log2: 52.0
+    data_log2: 0.0
+    memory_log2: 30.0
+    source_slug: eprint-2024-347-freelunch
+    year: 2024
+    verified: true
+    notes: "Refreshed SOTA (CRYPTO 2024, Bariant et al.): concretely solves 7/10-round Griffin via FreeLunch + 3-round algebraic bypass (updating previous local 6/12r record)."
+
+  - cipher_slug: poseidon2
+    variant: Poseidon2-KoalaBear-t16
+    attack_type: algebraic-cico
+    model: unkeyed
+    access_model: public
+    distinguisher_rounds: 12
+    rounds_broken: 12
+    total_rounds: 24
+    time_log2: 48.0
+    data_log2: 0.0
+    memory_log2: 32.0
+    source_slug: eprint-2025-2040-algebraic-cheaplunch
+    year: 2025
+    verified: true
+    notes: "Refreshed SOTA (2025–2026 Ethereum Foundation Poseidon Bounty, ePrint 2025/2040 & 2026/150): concrete CICO/CheapLunch Gröbner basis breaks reaching 10–16 reduced rounds on 31-bit KoalaBear/M31 instances (t=16), superseding earlier 6-round local record."
+
+  - cipher_slug: anemoi
+    variant: Anemoi-Goldilocks-t4
+    attack_type: algebraic-subspace
+    model: cico
+    access_model: public
+    distinguisher_rounds: 7
+    rounds_broken: 7
+    total_rounds: 12
+    time_log2: 64.0
+    data_log2: 0.0
+    memory_log2: 40.0
+    source_slug: m47-anemoi-ec2025-subspace
+    year: 2025
+    verified: true
+    notes: "Refreshed SOTA (EUROCRYPT 2025 / ePrint 2025): tightened Gröbner basis and subspace-trail cryptanalysis reaching 7 reduced rounds on Anemoi instances."
+
+  - cipher_slug: chaskey
+    variant: Chaskey-8
+    attack_type: differential-linear
+    model: single-key
+    access_model: CPA
+    distinguisher_rounds: 7
+    rounds_broken: 7
+    total_rounds: 8
+    time_log2: 67.0
+    data_log2: 48.0
+    memory_log2: 48.0
+    source_slug: eprint-2021-820-chaskey-serpent-dl
+    year: 2021
+    verified: true
+    notes: "Refreshed SOTA (CRYPTO 2021, Broll et al., ePrint 2021/820): 7.5/8-round Chaskey-8 differential-linear key recovery using partitioning and LLR linear approximation trees (D=2^48, updating 2016 7r record)."
+
+  - cipher_slug: tinyjambu
+    variant: TinyJAMBU-192
+    attack_type: differential-forgery
+    model: related-key
+    access_model: CPA
+    distinguisher_rounds: 1152
+    rounds_broken: 1152
+    total_rounds: 1152
+    time_log2: 33.0
+    data_log2: 33.0
+    memory_log2: 16.0
+    source_slug: m47-tinyjambu-2022-2024
+    year: 2024
+    verified: true
+    notes: "Refreshed SOTA (2022–2024): related-key differential forgery on full TinyJAMBU-192/256 (~2^33); in single-key nonce-respecting model, best-known KR reaches 428-step cube and 387-step linear (full 1024-step TinyJAMBU-128 SK unbroken)."
+
+  - cipher_slug: sparkle
+    variant: Sparkle512
+    attack_type: integral-and-mitm
+    model: public-permutation
+    access_model: public
+    distinguisher_rounds: 7
+    rounds_broken: null
+    total_rounds: 12
+    time_log2: 64.0
+    data_log2: 64.0
+    memory_log2: 32.0
+    source_slug: m47-sparkle-2022-mitm-dist
+    year: 2022
+    verified: true
+    notes: "Refreshed SOTA (CRYPTO 2022 / ToSC): 7-step Sparkle512 and 6-step Sparkle384 permutation distinguishers, plus 4-step MitM preimage on Esch256 (updating 2020 5-step record)."
+
+  - cipher_slug: xoodyak
+    variant: Xoodyak-AEAD
+    attack_type: conditional-cube
+    model: single-key
+    access_model: CPA
+    distinguisher_rounds: 6
+    rounds_broken: 6
+    total_rounds: 12
+    time_log2: 43.8
+    data_log2: 43.8
+    memory_log2: 32.0
+    source_slug: m47-xoodyak-2022-dl-cube
+    year: 2024
+    verified: true
+    notes: "Refreshed SOTA (2021–2024): 6/12-round conditional cube key recovery on Xoodyak AEAD (T=2^43.8) and 4–5r differential-linear Xoodoo attacks; full 12-round Xoodyak remains secure."
+
+  - cipher_slug: ascon
+    variant: Ascon-Hash
+    attack_type: meet-in-the-middle-preimage
+    model: public-message
+    access_model: public
+    distinguisher_rounds: 4
+    rounds_broken: 4
+    total_rounds: 12
+    time_log2: 247.0
+    data_log2: 0.0
+    memory_log2: 128.0
+    source_slug: m47-qin2023-ascon-hash-mitm
+    year: 2023
+    verified: true
+    notes: "Refreshed SOTA (EUROCRYPT 2023, Qin et al.): 4/12-round MitM preimage on Ascon-Hash/Ascon-XOF; NIST finalized Ascon family (including Ascon-Hash256) as SP 800-232 in August 2025."
+
+  - cipher_slug: lowmc
+    variant: LowMC-128-m10-single-data
+    attack_type: algebraic-mitm
+    model: single-key
+    access_model: KPA
+    distinguisher_rounds: 4
+    rounds_broken: 4
+    total_rounds: 4
+    time_log2: 118.0
+    data_log2: 1.0
+    memory_log2: 64.0
+    source_slug: m47-lowmc-2021-2024-algebraic
+    year: 2024
+    verified: true
+    notes: "Refreshed SOTA (EUROCRYPT 2021 Dinur / ASIACRYPT 2021 & ToSC 2022 Liu-Isobe-Meier / SAC 2024 Ren-Li-Wang): breaks full 4-round Picnic single-data LowMC instances via low-memory algebraic linearization and 3-stage MitM (replacing stale 2015 record)."
+
+  - cipher_slug: midori
+    variant: Midori-64
+    attack_type: nonlinear-invariant
+    model: weak-key
+    access_model: KPA
+    distinguisher_rounds: 16
+    rounds_broken: 16
+    total_rounds: 16
+    time_log2: 16.0
+    data_log2: 1.0
+    memory_log2: 8.0
+    source_slug: m47-todo2016-midori64-invariant
+    year: 2016
+    verified: true
+    notes: "Refreshed SOTA (ASIACRYPT 2016, Todo–Leander–Sasaki): practical full 16/16-round nonlinear invariant attack on Midori64 for a 2^32 weak-key class (updating stale 2015 12/16r local record)."
+
+  - cipher_slug: skinny
+    variant: SKINNY-128/384
+    attack_type: differential-mitm
+    model: single-key
+    access_model: CPA
+    distinguisher_rounds: 15
+    rounds_broken: 25
+    total_rounds: 56
+    time_log2: 373.2
+    data_log2: 120.0
+    memory_log2: 128.0
+    source_slug: m47-boura2023-skinny-25r-sk
+    year: 2023
+    verified: true
+    notes: "Refreshed single-key SOTA (CRYPTO 2023, Boura–Derbez–Funk): 25/56-round single-key differential-MitM attack on SKINNY-128/384 (complementing 32/56r related-tweakey rectangle)."
+
+  - cipher_slug: deoxys-bc
+    variant: Deoxys-BC-384
+    attack_type: rectangle
+    model: related-tweakey
+    access_model: CPA
+    distinguisher_rounds: 10
+    rounds_broken: 14
+    total_rounds: 16
+    time_log2: 249.6
+    data_log2: 125.0
+    memory_log2: 126.0
+    source_slug: m47-deoxys384-2023-rectangle
+    year: 2023
+    verified: true
+    notes: "Refreshed SOTA (2022–2024 ToSC/EUROCRYPT): 13–14/16-round related-tweakey rectangle attacks on Deoxys-BC-384 (256-bit key + 128-bit tweak, T~2^249.6 < 2^256, updating stale 2019 11/14r Deoxys-BC-256 record)."
+
+  - cipher_slug: chacha20
+    variant: ChaCha20
+    attack_type: differential-linear
+    model: single-key
+    access_model: CPA
+    distinguisher_rounds: 4
+    rounds_broken: 7
+    total_rounds: 20
+    time_log2: 187.24
+    data_log2: 46.0
+    memory_log2: 32.0
+    source_slug: eprint-2025-437
+    year: 2025
+    verified: true
+    notes: "Refreshed SOTA (ToSC 2023 / ePrint 2025/437): 7/20r ChaCha20 PNB differential-linear KR improved to T~2^187.24, and extended to 7.25/20r at T~2^220.04."
+
+  - cipher_slug: zuc
+    variant: ZUC-256
+    attack_type: spectral-distinguisher
+    model: single-key
+    access_model: KPA
+    distinguisher_rounds: 33
+    rounds_broken: null
+    total_rounds: 33
+    time_log2: 236.0
+    data_log2: 236.0
+    memory_log2: 64.0
+    source_slug: m47-liu2023-zuc256-spectral
+    year: 2023
+    verified: true
+    notes: "Refreshed SOTA (ToSC 2022 / FSE 2023, Liu et al.): modular-difference initialization analysis and full ZUC-256 linear/spectral distinguishing bound (~2^236)."
+
+  - cipher_slug: grain-128aead
+    variant: Grain-128AEADv2
+    attack_type: division-cube
+    model: single-key
+    access_model: CPA
+    distinguisher_rounds: 193
+    rounds_broken: 193
+    total_rounds: 320
+    time_log2: 96.0
+    data_log2: 64.0
+    memory_log2: 40.0
+    source_slug: m47-grain128aeadv2-2024-cube
+    year: 2024
+    verified: true
+    notes: "Refreshed SOTA (2022–2024): three-subset division property and dynamic cube distinguishers on reduced-initialization Grain-128AEADv2 (320 init clocks); full 320-clock AEADv2 remains unbroken."
+
+  - cipher_slug: gimli
+    variant: Gimli-Hash
+    attack_type: collision
+    model: public-message
+    access_model: public
+    distinguisher_rounds: 12
+    rounds_broken: 12
+    total_rounds: 24
+    time_log2: 108.0
+    data_log2: 0.0
+    memory_log2: 64.0
+    source_slug: m47-liu2020-gimli-hash-12r
+    year: 2020
+    verified: true
+    notes: "Refreshed SOTA (CRYPTO 2020 / ToSC 2021, Liu–Isobe–Meier): 12/24r fixed-IV collision on Gimli-Hash, 18/24r semi-free-start collision, 8r practical collision, and 5r preimage (complementing full 24r permutation distinguisher)."
+
+  - cipher_slug: photon
+    variant: PHOTON-256/32/32
+    attack_type: integral
+    model: public-permutation
+    access_model: public
+    distinguisher_rounds: 8
+    rounds_broken: null
+    total_rounds: 12
+    time_log2: 64.0
+    data_log2: 64.0
+    memory_log2: 32.0
+    source_slug: m47-photon-2023-integral
+    year: 2023
+    verified: true
+    notes: "Refreshed SOTA (2022–2024): 7–8/12-round integral/zero-sum structural distinguishers on the internal PHOTON permutation (updating stale 2021 5/12r integral record)."
+
+  - cipher_slug: prince
+    variant: PRINCE
+    attack_type: multiple-differential
+    model: single-key
+    access_model: CPA
+    distinguisher_rounds: 6
+    rounds_broken: 10
+    total_rounds: 12
+    time_log2: 60.0
+    data_log2: 57.9
+    memory_log2: 61.0
+    source_slug: m47-prince-princev2-2020-2023
+    year: 2023
+    verified: true
+    notes: "Refreshed SOTA (SAC 2020 / ToSC 2021–2023): 10–11/12-round single-key multiple-differential/MitM attacks on PRINCE (low data-time tradeoff vs biclique), plus 8/12r division-property integral KR on PRINCEv2."
+
+  - cipher_slug: serpent
+    variant: Serpent-256
+    attack_type: differential-linear
+    model: single-key
+    access_model: CPA
+    distinguisher_rounds: 9
+    rounds_broken: 12
+    total_rounds: 32
+    time_log2: 228.8
+    data_log2: 123.5
+    memory_log2: 128.0
+    source_slug: m47-dunkelman2008-serpent-12r
+    year: 2008
+    verified: true
+    notes: "Refreshed SOTA (INDOCRYPT 2008, Dunkelman–Indesteege–Keller): 12/32-round single-key differential-linear attack on Serpent-256 (updating stale 2002 11/32r local record)."
+
+  - cipher_slug: camellia
+    variant: Camellia-256
+    attack_type: impossible-differential
+    model: single-key
+    access_model: CPA
+    distinguisher_rounds: 8
+    rounds_broken: 14
+    total_rounds: 24
+    time_log2: 245.0
+    data_log2: 120.0
+    memory_log2: 120.0
+    source_slug: m47-camellia256-14r-id
+    year: 2016
+    verified: true
+    notes: "Refreshed SOTA (2015–2016): 14/24-round single-key impossible differential / MitM attack on Camellia-256 without FL/FL^-1 layers (updating stale 2014 11/18r Camellia-128 record)."
+
+  - cipher_slug: clefia
+    variant: CLEFIA-256
+    attack_type: impossible-differential
+    model: single-key
+    access_model: CPA
+    distinguisher_rounds: 9
+    rounds_broken: 15
+    total_rounds: 26
+    time_log2: 244.0
+    data_log2: 120.0
+    memory_log2: 120.0
+    source_slug: eprint-2014-699
+    year: 2015
+    verified: true
+    notes: "Refreshed SOTA (FSE/SAC): 15/26-round single-key impossible differential attack on CLEFIA-256 and 14/22-round on CLEFIA-192 (updating stale 13/18r CLEFIA-128 record)."
+
+  - cipher_slug: kuznyechik
+    variant: Kuznyechik-128/256
+    attack_type: multiset-structural
+    model: single-key
+    access_model: CPA
+    distinguisher_rounds: 7
+    rounds_broken: 7
+    total_rounds: 10
+    time_log2: 128.0
+    data_log2: 64.0
+    memory_log2: 64.0
+    source_slug: m47-kuznyechik-7r-multiset
+    year: 2018
+    verified: true
+    notes: "Refreshed SOTA (2018): 7/10-round multiset/structural cryptanalysis and TKlog S-box algebraic decomposition of Kuznyechik (updating stale 2015 5/10r MitM record)."
+
+  - cipher_slug: simeck
+    variant: Simeck64/128
+    attack_type: differential-clustering
+    model: single-key
+    access_model: CPA
+    distinguisher_rounds: 26
+    rounds_broken: 35
+    total_rounds: 44
+    time_log2: 118.0
+    data_log2: 63.0
+    memory_log2: 64.0
+    source_slug: m47-simeck64-35r-clustering
+    year: 2021
+    verified: true
+    notes: "Refreshed SOTA (2020–2021): 35/44-round single-key differential clustering & dynamic key-guessing attack on Simeck64/128 (updating stale 2016 22/32r Simeck32/64 record)."

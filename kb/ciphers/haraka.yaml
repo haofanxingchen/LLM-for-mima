@@ -1,0 +1,52 @@
+cipher:
+  slug: haraka
+  name: Haraka v2
+  family: hash
+  structure: 5-Round AES-NI Short-Input Davies-Meyer Hash (Haraka-256 v2 / Haraka-512 v2)
+  block_bits: 256
+  key_bits: 0
+  rounds: 5
+  year: 2016
+  standard: Post-Quantum Hash-Based Signature Primitive (SPHINCS+ / ToSC 2016)
+  verified: true
+  description: 面向后量子无状态哈希签名（SPHINCS+ 等）设计的超高速短输入杂凑函数 Haraka v2（Kölbl, Lauridsen, Mendel, Rechberger, ToSC 2016）。包含 256 位输入输出的 Haraka-256 v2 与 512 位输入 256 位输出的 Haraka-512 v2；每轮由两层并行 AES-128 轮变换和 32 位列混合层 MIX 构成，共 5 轮并带 Davies-Meyer 前馈，v2 改用 40 个无对称性 128-bit 轮常数修复了 v1 的对称碰撞缺陷。
+  spec:
+    block_bits: 256
+    digest_bits: 256
+    rounds: 5
+    round_function: "5 轮（每轮 2 层并行 AES-128 轮变换 + 32-bit 列混洗 MIX256/MIX512）后接前馈 XOR；Haraka-512 v2 最终截断取 s0[8:16]||s1[8:16]||s2[0:8]||s3[0:8]。"
+    round_constants: "40 个 128-bit 非对称轮常数 RC[0..39]（首项 0x0684704ce620c00ab2c5fef075817b9d）。"
+    compression: "5 轮无密钥 AES-NI 置换加 Davies-Meyer 前馈（P(x) XOR x），Haraka-512 v2 末步截断为 256 位输出。"
+variants:
+  - name: Haraka-256v2
+    block_bits: 256
+    key_bits: 0
+    rounds: 5
+  - name: Haraka-512v2
+    block_bits: 512
+    key_bits: 0
+    rounds: 5
+components:
+  - kind: permutation
+    name: Haraka v2 5-Round AES-NI Permutation + MIX256/MIX512
+    source: Kölbl–Lauridsen–Mendel–Rechberger, ToSC 2016(2)
+    spec:
+      rounds: 5
+      aes_layers_per_round: 2
+      round_constants_count: 40
+      mix512_col_perm: [3, 11, 7, 15, 8, 0, 12, 4, 9, 1, 13, 5, 2, 10, 6, 14]
+test_vectors:
+  - variant: Haraka-256v2
+    key_hex: ""
+    plaintext_hex: "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f"
+    ciphertext_hex: "8027ccb87949774b78d0545fb72bf70c695c2a0923cbd47bba1159efbf2b2c1c"
+    source: Kölbl et al. ToSC 2016 Haraka-256 v2 official KAT (00..1f)
+    verified: true
+    notes: "Haraka-256 v2 官方测试向量（00..1f），逐比特核验通过。"
+  - variant: Haraka-512v2
+    key_hex: ""
+    plaintext_hex: "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f202122232425262728292a2b2c2d2e2f303132333435363738393a3b3c3d3e3f"
+    ciphertext_hex: "be7f723b4e80a99813b292287f306f625a6d57331cae5f34dd9277b0945be2aa"
+    source: Kölbl et al. ToSC 2016 Haraka-512 v2 official KAT (00..3f)
+    verified: true
+    notes: "Haraka-512 v2 官方测试向量（00..3f），逐比特核验通过。"

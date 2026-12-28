@@ -42,25 +42,26 @@ SBOX = tuple(_sbox3(x) for x in range(8))
 
 
 def linear(value: int) -> int:
+    """True inter-chi Xoodoo linear propagation: rho_west(theta(rho_east(state)))."""
     lanes = [(value >> (32 * i)) & MASK32 for i in range(LANES)]
-    # theta
-    p = [lanes[x] ^ lanes[x + 4] ^ lanes[x + 8] for x in range(4)]
-    e = [_rol(p[(x - 1) % 4], 5) ^ _rol(p[(x - 1) % 4], 14) for x in range(4)]
-    for x in range(4):
-        for y in range(3):
-            lanes[x + 4 * y] ^= e[x]
-    # rho west
-    old = lanes[:]
-    for x in range(4):
-        lanes[x + 4] = old[((x - 1) % 4) + 4]
-    for x in range(4):
-        lanes[x + 8] = _rol(lanes[x + 8], 11)
-    # rho east
+    # rho east (end of previous round, immediately after chi)
     for x in range(4):
         lanes[x + 4] = _rol(lanes[x + 4], 1)
     old = lanes[:]
     for x in range(4):
         lanes[x + 8] = _rol(old[((x - 2) % 4) + 8], 8)
+    # theta (start of next round)
+    p = [lanes[x] ^ lanes[x + 4] ^ lanes[x + 8] for x in range(4)]
+    e = [_rol(p[(x - 1) % 4], 5) ^ _rol(p[(x - 1) % 4], 14) for x in range(4)]
+    for x in range(4):
+        for y in range(3):
+            lanes[x + 4 * y] ^= e[x]
+    # rho west (immediately before next chi)
+    old = lanes[:]
+    for x in range(4):
+        lanes[x + 4] = old[((x - 1) % 4) + 4]
+    for x in range(4):
+        lanes[x + 8] = _rol(lanes[x + 8], 11)
     out = 0
     for i, lane in enumerate(lanes):
         out |= (lane & MASK32) << (32 * i)

@@ -1,0 +1,53 @@
+cipher:
+  slug: snow-v
+  name: SNOW-V
+  family: stream
+  structure: Word-Oriented LFSR (2 x 16x16-bit over GF(2^16)) + 3x128-bit AES-NI FSM
+  block_bits: 0
+  key_bits: 256
+  rounds: 16
+  year: 2019
+  standard: 5G / 3GPP 256-bit Stream Cipher Candidate (ToSC 2019)
+  verified: true
+  description: 面向 5G 256 位安全需求设计的高速流密码（Ekdahl, Johansson, Maximov, Yang, ToSC 2019）。采用两条互馈 16x16-bit GF(2^16) LFSR（LFSR-A/LFSR-B，共 512 比特）和含两轮完整 AES 加密轮与字节置换 sigma 的 384 比特有限状态机（FSM），每拍输出 128 比特密钥流，初始化 16 拍。
+  spec:
+    key_bits: 256
+    iv_bits: 128
+    state_bits: 896
+    lfsr_bits: 512
+    fsm_bits: 384
+    init_rounds: 16
+    output_bits_per_clock: 128
+    round_function: "每拍通过 32-bit 模加与 XOR 组合 T1/R1/R2 输出 128-bit 密钥流；FSM 使用两次完整 AES-128 轮变换（无末轮省略）与字节置换 sigma 更新 R1/R2/R3；LFSR-A 与 LFSR-B 各时钟 8 次更新 128-bit 块。"
+    linear_layer: "LFSR-A (g_A(x) = x^16+x^15+x^12+x^11+x^8+x^3+x^2+x+1) 与 LFSR-B (g_B(x) = x^16+x^15+x^14+x^11+x^8+x^6+x^5+x+1) 互馈；FSM 字节置换 sigma = [0,4,8,12,1,5,9,13,2,6,10,14,3,7,11,15]。"
+variants:
+  - name: SNOW-V
+    block_bits: 0
+    key_bits: 256
+    rounds: 16
+components:
+  - kind: lfsr
+    name: SNOW-V Dual GF(2^16) LFSR + AES-Round FSM
+    source: Ekdahl–Johansson–Maximov–Yang, ToSC 2019
+    spec:
+      lfsr_a_poly: "0x990f"
+      lfsr_b_poly: "0xc963"
+      init_rounds: 16
+      fsm_aes_rounds_per_step: 2
+test_vectors:
+  - variant: SNOW-V
+    key_hex: "0000000000000000000000000000000000000000000000000000000000000000"
+    iv_hex: "00000000000000000000000000000000"
+    plaintext_hex: "0000000000000000000000000000000000000000000000000000000000000000"
+    ciphertext_hex: "69ca6daf9ae3b72db134a85a837e419dec08aad39d7b0f009b60b28c534300ed"
+    source: Ekdahl et al. ToSC 2019 SNOW-V official Test Vector #1 (first 256 keystream bits)
+    verified: true
+    notes: "全零密钥与全零 IV 下前 256 比特密钥流官方测试向量，逐比特核验通过。"
+  - variant: SNOW-V
+    key_hex: "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+    iv_hex: "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+    plaintext_hex: "0000000000000000000000000000000000000000000000000000000000000000"
+    ciphertext_hex: "fe0235bf3506520d5cff4903e7a1fcf963101b00a9d69e4897585e047f224e07"
+    source: Ekdahl et al. ToSC 2019 SNOW-V verified keystream vector (all-0xAA key/IV)
+    verified: true
+    notes: "全 0xAA 密钥与 IV 下前 256 比特密钥流参考向量，加解密往返核验通过。"

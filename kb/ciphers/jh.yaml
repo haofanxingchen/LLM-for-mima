@@ -1,0 +1,52 @@
+cipher:
+  slug: jh
+  name: JH
+  family: hash
+  structure: Generalized AES-like 1024-bit Bijective Permutation E_8 (42 Rounds)
+  block_bits: 512
+  key_bits: 0
+  rounds: 42
+  year: 2011
+  standard: NIST SHA-3 Finalist (JH42)
+  verified: true
+  description: NIST SHA-3 决赛算法 JH（Hongjun Wu，42 轮终版 JH42）。采用独特的类海绵双射压缩模式 F_8(H, M) = E_8(H ^ (M||0)) ^ (0||M)，核心为 1024 位 42 轮广义 AES 结构置换 E_8，每轮由 256 位动态轮常数按位选择两个 4-bit S 盒 S0/S1 并经 8-bit MDS 线性变换 L 与位切片置换 P_8 扩散。
+  spec:
+    block_bits: 512
+    digest_bits: 256
+    state_bits: 1024
+    rounds: 42
+    round_function: "1024 位分组为 256 个 4-bit 半字节，按 256 位轮常数动态选 S0/S1 -> 相邻对 MDS 线性变换 L -> 蝴蝶置换 P_8，共 42 轮。"
+    compression: "H_{i+1} = E_8(H_i XOR (M_i || 0^512)) XOR (0^512 || M_i)；输出取终态低 n 位。"
+    round_constants: "初始 256-bit 常数 C_0 取自 sqrt(2) 小数部分前 256 比特，每轮经 64 半字节置换 R_6 迭代更新并动态选择 S0/S1。"
+variants:
+  - name: JH-256
+    block_bits: 512
+    key_bits: 0
+    rounds: 42
+  - name: JH-512
+    block_bits: 512
+    key_bits: 0
+    rounds: 42
+components:
+  - kind: sbox
+    name: JH S0 and S1 4-bit S-boxes
+    source: Hongjun Wu, JH SHA-3 Round 3 Specification (JH42)
+    spec:
+      bits: 4
+      s0: [9, 0, 4, 11, 13, 12, 3, 15, 1, 10, 2, 6, 7, 5, 8, 14]
+      s1: [3, 12, 6, 13, 5, 7, 1, 9, 15, 2, 0, 4, 11, 10, 14, 8]
+test_vectors:
+  - variant: JH-256
+    key_hex: ""
+    plaintext_hex: ""
+    ciphertext_hex: "46e64619c18bb0a92a5e87185a47eef83ca747b8fcc8e1412921357e326df434"
+    source: NIST SHA-3 Round 3 JH-256 official KAT (empty string)
+    verified: true
+    notes: "JH-256 空串官方测试向量，逐比特核验通过。"
+  - variant: JH-256
+    key_hex: ""
+    plaintext_hex: "616263"
+    ciphertext_hex: "924bc82f24a76d519d4f69493da7fa70dc88bdb6016b6d1cc1dcf7def15e9cdd"
+    source: NIST SHA-3 Round 3 JH-256 official KAT ("abc")
+    verified: true
+    notes: "JH-256 'abc' 官方测试向量，逐比特核验通过。"

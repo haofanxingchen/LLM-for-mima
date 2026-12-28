@@ -1,0 +1,53 @@
+cipher:
+  slug: skein
+  name: Skein (Threefish)
+  family: hash
+  structure: UBI Mode over Threefish-512 ARX Tweakable Block Cipher (72 Rounds)
+  block_bits: 512
+  key_bits: 0
+  rounds: 72
+  year: 2010
+  standard: NIST SHA-3 Finalist (v1.3)
+  verified: true
+  description: NIST SHA-3 决赛算法 Skein（Ferguson, Lucks, Schneier 等，v1.3）。基于 64 位纯 ARX 可调分组密码 Threefish（Threefish-512 为 72 轮）与唯一块迭代（UBI）链式模式构建，支持哈希、MAC、KDF 与流加密，是旋转分析（Rotational Cryptanalysis）与 ARX 大状态密码分析的代表算法。
+  spec:
+    block_bits: 512
+    digest_bits: 256
+    rounds: 72
+    round_function: "Threefish-512 每轮 4 路并行 64-bit ARX MIX(x0+x1, ROL(x1, R_{d,j}) ^ y0) 后接 8 字置换 [2,1,4,7,6,5,0,3]，每 4 轮注入一次含 128-bit tweak 与常数 C240 的子密钥。"
+    compression: "UBI(G, M, T) = Threefish_G(T, M) XOR M；依次处理 CFG(type=4)、MSG(type=48) 与 OUT(type=63)。"
+    round_constants: "奇偶校验常数 C240 = 0x1bd11bdaa9fc1a22，8 轮周期旋转常数表 R_{d,j}，每 4 轮子密钥注入计数值 s。"
+variants:
+  - name: Skein-512-256
+    block_bits: 512
+    key_bits: 0
+    rounds: 72
+  - name: Skein-512-512
+    block_bits: 512
+    key_bits: 0
+    rounds: 72
+components:
+  - kind: arx
+    name: Threefish-512 72-Round ARX Tweakable Block Cipher
+    source: Skein Hash Function Family v1.3 (SHA-3 Finalist)
+    spec:
+      word_bits: 64
+      words: 8
+      rounds: 72
+      c240: "0x1bd11bdaa9fc1a22"
+      word_perm: [2, 1, 4, 7, 6, 5, 0, 3]
+test_vectors:
+  - variant: Skein-512-256
+    key_hex: ""
+    plaintext_hex: ""
+    ciphertext_hex: "39ccc4554a8b31853b9de7a1fe638a24cce6b35a55f2431009e18780335d2621"
+    source: Skein v1.3 SHA-3 Round 3 official KAT (Skein-512-256 empty string)
+    verified: true
+    notes: "Skein-512-256 空串官方测试向量，逐比特核验通过。"
+  - variant: Skein-512-512
+    key_hex: ""
+    plaintext_hex: ""
+    ciphertext_hex: "bc5b4c50925519c290cc634277ae3d6257212395cba733bbad37a4af0fa06af41fca7903d06564fea7a2d3730dbdb80c1f85562dfcc070334ea4d1d9e72cba7a"
+    source: Skein v1.3 SHA-3 Round 3 official KAT (Skein-512-512 empty string)
+    verified: true
+    notes: "Skein-512-512 空串官方测试向量，逐比特核验通过。"

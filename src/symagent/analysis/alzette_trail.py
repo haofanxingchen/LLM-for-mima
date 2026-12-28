@@ -17,6 +17,7 @@ from typing import Any, Dict, List, Optional, Tuple
 from . import arx
 
 MASK32 = 0xFFFFFFFF
+ROTS: Tuple[Tuple[int, int], ...] = ((31, 24), (17, 17), (0, 31), (24, 16))
 
 
 def _ror(value: int, amount: int) -> int:
@@ -25,9 +26,10 @@ def _ror(value: int, amount: int) -> int:
     return ((value >> amount) | (value << (32 - amount))) & MASK32
 
 
-def _candidates(dx: int, dy: int, rng: random.Random, keep: int = 8) -> List[Tuple[int, int, float]]:
-    """Return (dx_out, prob) candidates for x + ror(y,31)."""
-    dy_rot = _ror(dy, 31)
+def _candidates(dx: int, dy: int, rng: random.Random, keep: int = 8,
+                rotate_y: int = 31) -> List[Tuple[int, float]]:
+    """Return (dx_out, prob) candidates for x + ror(y, rotate_y)."""
+    dy_rot = _ror(dy, rotate_y)
     base = (dx ^ dy_rot) & MASK32
     raw = {0, dx, dy_rot, base, (dx + dy_rot) & MASK32, (dx - dy_rot) & MASK32}
     for _ in range(max(8, keep * 2)):
@@ -77,11 +79,12 @@ def search(rounds: int = 4, beam_width: int = 20, candidates: int = 8,
     starts = [(1, 0), (0, 1), (3, 0), (0, 3), (0x40, 0), (0, 0x40)]
     states = [(0.0, dx, dy, []) for dx, dy in starts]
     for r in range(1, rounds + 1):
+        rot_y, rot_x = ROTS[(r - 1) % len(ROTS)]
         nxt = []
         for logp, dx, dy, trail in states:
-            for dz, p in _candidates(dx, dy, rng, candidates):
+            for dz, p in _candidates(dx, dy, rng, candidates, rotate_y=rot_y):
                 new_dx = dz
-                new_dy = dy ^ _ror(dz, 24)
+                new_dy = dy ^ _ror(dz, rot_x)
                 entry = {
                     "round": r,
                     "in": f"{dx:08x}{dy:08x}",
@@ -118,19 +121,21 @@ def verify_trail(trail: List[Dict[str, Any]], rounds: Optional[int] = None) -> D
         return {"ok": False, "message": "trail length does not match rounds"}
     total = 0.0
     prev = None
-    for entry in trail:
+    for idx, entry in enumerate(trail):
+        round_no = int(entry.get("round", idx + 1))
+        rot_y, rot_x = ROTS[(round_no - 1) % len(ROTS)]
         dx = int(entry["in"][:8], 16)
         dy = int(entry["in"][8:], 16)
         if prev is not None and (dx, dy) != prev:
-            return {"ok": False, "message": f"round {entry['round']}: boundary mismatch"}
+            return {"ok": False, "message": f"round {round_no}: boundary mismatch"}
         ndx = int(entry["out"][:8], 16)
         ndy = int(entry["out"][8:], 16)
-        p = arx.add_diff_prob(dx, _ror(dy, 31), ndx, 32)
+        p = arx.add_diff_prob(dx, _ror(dy, rot_y), ndx, 32)
         if p <= 0:
-            return {"ok": False, "message": f"round {entry['round']}: zero probability"}
-        expected_dy = dy ^ _ror(ndx, 24)
+            return {"ok": False, "message": f"round {round_no}: zero probability"}
+        expected_dy = dy ^ _ror(ndx, rot_x)
         if expected_dy != ndy:
-            return {"ok": False, "message": f"round {entry['round']}: output mismatch"}
+            return {"ok": False, "message": f"round {round_no}: output mismatch"}
         total += math.log2(p)
         prev = (ndx, ndy)
     return {"ok": True, "probability_log2": round(total, 6), "rounds": len(trail)}

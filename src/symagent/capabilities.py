@@ -747,6 +747,29 @@ CAPABILITIES: List[Dict[str, Any]] = [
         "verifier": "frontier_ciphers.analyze_rescue_prime_algebraic", "status": "implemented",
         "direct_pilot": True,
     },
+    *[
+        {
+            "cipher": c_slug, "method": method, "engine": engine,
+            "kind": kind, "fixed_endpoints": False,
+            "verifier": "health.verify_vectors", "status": "implemented-empirical",
+            "direct_pilot": True,
+        }
+        for c_slug, method, engine, kind in (
+            ("snow-v", "correlation-audit", "aes-lfsr-audit", "stream-empirical"),
+            ("rocca-s", "aead-differential", "aes-ni-aead-audit", "aead-empirical"),
+            ("lol", "correlation-audit", "gf16-lfsr-aes-audit", "stream-empirical"),
+            ("acorn", "cube-audit", "concat-lfsr-audit", "aead-empirical"),
+            ("ripemd160", "hash-differential", "dual-line-arx-audit", "hash-differential-empirical"),
+            ("groestl", "rebound-audit", "aes-like-pq-audit", "hash-differential-empirical"),
+            ("jh", "rebound-audit", "e8-bijection-audit", "hash-differential-empirical"),
+            ("skein", "rotational-audit", "threefish-ubi-audit", "hash-differential-empirical"),
+            ("whirlpool", "rebound-audit", "w-cipher-mp-audit", "hash-differential-empirical"),
+            ("streebog", "rebound-audit", "lpsx-gost-audit", "hash-differential-empirical"),
+            ("lsh", "boomerang-audit", "wide-pipe-arx-audit", "hash-differential-empirical"),
+            ("reinforced-concrete", "algebraic", "lookup-zk-audit", "algebraic-empirical"),
+            ("haraka", "mitm-audit", "aes-ni-short-hash-audit", "hash-differential-empirical"),
+        )
+    ],
 ]
 
 

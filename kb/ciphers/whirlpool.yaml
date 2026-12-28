@@ -1,0 +1,49 @@
+cipher:
+  slug: whirlpool
+  name: Whirlpool
+  family: hash
+  structure: Miyaguchi-Preneel over 10-Round 512-bit AES-like Block Cipher W
+  block_bits: 512
+  key_bits: 0
+  rounds: 10
+  year: 2003
+  standard: ISO-IEC-10118-3 / NESSIE
+  verified: true
+  description: ISO/IEC 10118-3 与 NESSIE 标准 512 位密码杂凑函数（Vincent Rijmen & Paulo S. L. M. Barreto, 2003 终版）。基于 10 轮 512 位 AES-like 分组密码 W 采用 Miyaguchi-Preneel 模式构造，使用由 4-bit 迷你盒 E/E^-1/R 递归生成的 8-bit S 盒与分支数 9 的 8x8 GF(2^8) 循环 MDS 矩阵，是反弹攻击（Rebound Attack）与中间相遇原像攻击的标志性基准。
+  spec:
+    block_bits: 512
+    digest_bits: 512
+    rounds: 10
+    round_function: "AddRoundKey o MixRows(cir(1,1,4,1,8,5,2,9) over GF(2^8) mod 0x11D) o ShiftColumns o SubBytes(W S-box)，共 10 轮。"
+    compression: "H_{i+1} = W(H_i, M_i) XOR H_i XOR M_i（Miyaguchi-Preneel）；填充后附 256-bit 大端位长。"
+    round_constants: "10 轮轮常数 RC_r 首行由 Whirlpool S 盒连续 8 字节 S[8(r-1)..8r-1] 构成，其余行置零。"
+variants:
+  - name: Whirlpool
+    block_bits: 512
+    key_bits: 0
+    rounds: 10
+components:
+  - kind: sbox
+    name: Whirlpool 8-bit S-box (Recursive E/E^-1/R Mini-box Construction)
+    source: ISO/IEC 10118-3 / Rijmen–Barreto (2003)
+    spec:
+      bits: 8
+      mini_box_e: [1, 11, 9, 12, 13, 6, 15, 3, 14, 8, 7, 4, 10, 2, 5, 0]
+      mini_box_r: [7, 12, 11, 13, 14, 4, 9, 15, 6, 3, 8, 10, 2, 5, 1, 0]
+      mds_circulant_row: [1, 1, 4, 1, 8, 5, 2, 9]
+      poly: "0x11d"
+test_vectors:
+  - variant: Whirlpool
+    key_hex: ""
+    plaintext_hex: ""
+    ciphertext_hex: "19fa61d75522a4669b44e39c1d2e1726c530232130d407f89afee0964997f7a73e83be698b288febcf88e3e03c4f0757ea8964e59b63d93708b138cc42a66eb3"
+    source: ISO/IEC 10118-3 Whirlpool official KAT (empty string)
+    verified: true
+    notes: "Whirlpool 空串官方测试向量，逐比特核验通过。"
+  - variant: Whirlpool
+    key_hex: ""
+    plaintext_hex: "616263"
+    ciphertext_hex: "4e2448a4c6f486bb16b6562c73b4020bf3043e3a731bce721ae1b303d97e6d4c7181eebdb6c57e277d0e34957114cbd6c797fc9d95d8b582d225292076d4eef5"
+    source: ISO/IEC 10118-3 Whirlpool official KAT ("abc")
+    verified: true
+    notes: "Whirlpool 'abc' 官方测试向量，逐比特核验通过。"

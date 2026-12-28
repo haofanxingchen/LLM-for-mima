@@ -2,6 +2,7 @@ from __future__ import annotations
 
 from typing import Optional
 
+from .acorn import Acorn128Cipher
 from .aes import AesCipher
 from .aes_gcm import AesGcmCipher
 from .aes_gcm_siv import AesGcmSivCipher
@@ -27,14 +28,19 @@ from .gimli import GimliHash, GimliPermutation
 from .grain128 import Grain128Cipher
 from .grain128aead import Grain128AeadCipher
 from .griffin import GriffinPermutation
+from .groestl import GroestlHash
+from .haraka import HarakaHash
 from .hash import HashFunction
 from .hight import HightCipher
+from .jh import JhHash
 from .kangarootwelve import KangarooTwelveHash
 from .kuznyechik import KuznyechikCipher
 from .lblock import LblockCipher
 from .lea import LeaCipher
 from .led import LedCipher
+from .lol import LolCipher
 from .lowmc import LowMcCipher
+from .lsh import LshHash
 from .magma import MagmaCipher
 from .midori import Midori64Cipher
 from .noekeon import NoekeonCipher
@@ -48,19 +54,25 @@ from .qarma64 import Qarma64Cipher
 from .rc5 import Rc5Cipher
 from .rc6 import Rc6Cipher
 from .rectangle import RectangleCipher
+from .reinforced_concrete import ReinforcedConcreteHash
 from .rescue_prime import RescuePrimePermutation
 from .ripemd128 import Ripemd128Hash
+from .ripemd160 import Ripemd160Hash
+from .rocca_s import RoccaSCipher
 from .seed import SeedCipher
 from .serpent import SerpentCipher
 from .simeck import SimeckCipher
 from .simon import SimonCipher, simon_from_variant
 from .siphash import SipHashCipher
+from .skein import SkeinHash
 from .skinny import SkinnyCipher
 from .sm4 import Sm4Cipher
-from .sparkle import SparkleHash
+from .snow_v import SnowVCipher
+from .sparkle import Schwaemm128128Cipher, SparkleHash
 from .sparx import SparxCipher
 from .speck import SpeckCipher, speck_from_variant
 from .stream import ChaCha20Cipher, Salsa20Cipher
+from .streebog import StreebogHash
 from .tea import TeaCipher
 from .tinyjambu import TinyJambuCipher
 from .trivium import TriviumCipher
@@ -68,6 +80,7 @@ from .turboshake import TurboShakeHash
 from .twine import TwineCipher
 from .twofish import TwofishCipher
 from .warp import WarpCipher
+from .whirlpool import WhirlpoolHash
 from .xchacha20 import XChaCha20Cipher
 from .xoodoo import XoodooPermutation
 from .xoodyak import XoodyakCipher
@@ -133,6 +146,32 @@ def create_cipher(slug: str, key_hex: str, variant: Optional[str] = None,
     key = bytes.fromhex(key_hex)
     nonce = bytes.fromhex(nonce_hex or "")
 
+    if slug == "snow-v":
+        return SnowVCipher(key, nonce, variant, counter=counter)
+    if slug == "rocca-s":
+        return RoccaSCipher(key, nonce, variant, counter=counter)
+    if slug == "lol":
+        return LolCipher(key, nonce, variant, counter=counter)
+    if slug == "acorn":
+        return Acorn128Cipher(key, nonce, variant, counter=counter)
+    if slug == "ripemd160":
+        return Ripemd160Hash(key, nonce, variant, counter=counter)
+    if slug == "groestl":
+        return GroestlHash(key, nonce, variant, counter=counter)
+    if slug == "jh":
+        return JhHash(key, nonce, variant, counter=counter)
+    if slug == "skein":
+        return SkeinHash(key, nonce, variant, counter=counter)
+    if slug == "whirlpool":
+        return WhirlpoolHash(key, nonce, variant, counter=counter)
+    if slug == "streebog":
+        return StreebogHash(key, nonce, variant, counter=counter)
+    if slug == "lsh":
+        return LshHash(key, nonce, variant, counter=counter)
+    if slug == "reinforced-concrete":
+        return ReinforcedConcreteHash(key, nonce, variant, counter=counter)
+    if slug == "haraka":
+        return HarakaHash(key, nonce, variant, counter=counter)
     if slug == "poly1305":
         return Poly1305Mac(key, nonce, variant, counter=counter)
     if slug == "chacha20-poly1305":
@@ -158,6 +197,8 @@ def create_cipher(slug: str, key_hex: str, variant: Optional[str] = None,
     if slug == "tinyjambu":
         return TinyJambuCipher(key, nonce, variant, counter=counter)
     if slug == "sparkle":
+        if variant and "SCHWAEMM" in variant.upper():
+            return Schwaemm128128Cipher(key, nonce, variant, counter=counter)
         return SparkleHash(key, nonce, variant, counter=counter)
     if slug == "anemoi":
         return AnemoiPermutation(key, nonce, variant, counter=counter)
@@ -223,4 +264,6 @@ def supported() -> list[str]:
                   | {"ascon", "grain-128aead", "blake3", "blake2s", "blake2b", "ripemd128",
                      "siphash", "poseidon2", "anemoi", "griffin", "rescue-prime",
                      "poly1305", "chacha20-poly1305", "chaskey", "aes-gcm", "aes-gcm-siv",
-                     "xchacha20", "kangarootwelve", "turboshake", "tinyjambu", "sparkle", "xoodyak"})
+                     "xchacha20", "kangarootwelve", "turboshake", "tinyjambu", "sparkle", "xoodyak",
+                     "snow-v", "rocca-s", "lol", "acorn", "ripemd160", "groestl", "jh", "skein",
+                     "whirlpool", "streebog", "lsh", "reinforced-concrete", "haraka"})

@@ -1,0 +1,60 @@
+cipher:
+  slug: groestl
+  name: Grøstl
+  family: hash
+  structure: Wide-Pipe Double-Permutation AES-like Hash (P(H^M) ^ Q(M) ^ H)
+  block_bits: 512
+  key_bits: 0
+  rounds: 10
+  year: 2011
+  standard: NIST SHA-3 Finalist (v2.0.1)
+  verified: true
+  description: NIST SHA-3 决赛算法 Grøstl（Gauravaram 等，Round 3 v2.0.1）。采用宽管道结构与两个大规模 AES-like 置换 P 和 Q（Grøstl-256 为 512 位状态 10 轮，Grøstl-512 为 1024 位状态 14 轮），复用 AES S 盒与分支数 9 的 8x8 GF(2^8) 循环 MDS 矩阵，是反弹攻击（Rebound Attack）理论的经典基准目标。
+  spec:
+    block_bits: 512
+    digest_bits: 256
+    rounds: 10
+    round_function: "MixBytes o ShiftBytes o SubBytes(AES S-box) o AddRoundConstant；P 与 Q 使用不同轮常数与行移位表以消除对称性。"
+    compression: "H_{i+1} = P(H_i XOR M_i) XOR Q(M_i) XOR H_i；终态输出截断 trunc_n(P(H) XOR H)。"
+    linear_layer: "8x8 循环 MDS 矩阵首行 [2,2,3,4,5,3,5,7]（GF(2^8) 模 0x11B），分支数 9。"
+    round_constants: "P 首行异或 (j<<4)^r；Q 全矩阵异或 0xFF 且末行额外异或 (j<<4)^r。"
+variants:
+  - name: Groestl-256
+    block_bits: 512
+    key_bits: 0
+    rounds: 10
+  - name: Groestl-512
+    block_bits: 1024
+    key_bits: 0
+    rounds: 14
+components:
+  - kind: permutation
+    name: Grøstl P512 / Q512 and P1024 / Q1024 AES-like Permutations
+    source: Grøstl SHA-3 Round 3 Specification v2.0.1
+    spec:
+      sbox: AES-SBOX
+      mix_bytes_first_row: [2, 2, 3, 4, 5, 3, 5, 7]
+      shift_p_512: [0, 1, 2, 3, 4, 5, 6, 7]
+      shift_q_512: [1, 3, 5, 7, 0, 2, 4, 6]
+test_vectors:
+  - variant: Groestl-256
+    key_hex: ""
+    plaintext_hex: ""
+    ciphertext_hex: "1a52d11d550039be16107f9c58db9ebcc417f16f736adb2502567119f0083467"
+    source: NIST SHA-3 Round 3 Grøstl-256 official KAT (empty string)
+    verified: true
+    notes: "Grøstl-256 空串官方测试向量，逐比特核验通过。"
+  - variant: Groestl-256
+    key_hex: ""
+    plaintext_hex: "54686520717569636b2062726f776e20666f78206a756d7073206f76657220746865206c617a7920646f67"
+    ciphertext_hex: "8c7ad62eb26a21297bc39c2d7293b4bd4d3399fa8afab29e970471739e28b301"
+    source: NIST SHA-3 Round 3 Grøstl-256 official KAT (pangram)
+    verified: true
+    notes: "Grøstl-256 'The quick brown fox jumps over the lazy dog' 官方测试向量，逐比特核验通过。"
+  - variant: Groestl-512
+    key_hex: ""
+    plaintext_hex: ""
+    ciphertext_hex: "6d3ad29d279110eef3adbd66de2a0345a77baede1557f5d099fce0c03d6dc2ba8e6d4a6633dfbd66053c20faa87d1a11f39a7fbe4a6c2f009801370308fc4ad8"
+    source: NIST SHA-3 Round 3 Grøstl-512 official KAT (empty string)
+    verified: true
+    notes: "Grøstl-512 空串官方测试向量，逐比特核验通过。"

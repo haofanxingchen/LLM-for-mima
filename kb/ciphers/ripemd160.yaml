@@ -1,0 +1,47 @@
+cipher:
+  slug: ripemd160
+  name: RIPEMD-160
+  family: hash
+  structure: Dual-Line 80-Step Merkle-Damgård ARX Hash (5 Rounds x 16 Steps per Line)
+  block_bits: 512
+  key_bits: 0
+  rounds: 80
+  year: 1996
+  standard: ISO-IEC-10118-3
+  verified: true
+  description: 1996 年设计的 160 位双线密码杂凑函数国际标准（Dobbertin–Bosselaers–Preneel, FSE 1996；ISO/IEC 10118-3），广泛用于 Bitcoin 地址派生的 HASH160(SHA-256)。由左右两条独立 80 步（5 轮 x 16 步）ARX 压缩线并行更新 5x32-bit 链值并交叉合并，迄今完整 80 步未出现实用碰撞攻击。
+  spec:
+    block_bits: 512
+    digest_bits: 160
+    rounds: 80
+    round_function: "左右双线各 5 轮 x 16 步：T = ROL_s(A + F_q(B,C,D) + X[r] + K_q) + E；左线顺序使用 F1..F5，右线逆序使用 F5..F1。"
+    compression: "5x32-bit (160-bit) 链值经双线 80 步压缩后交叉模加合并输出。"
+    round_constants: "左线 (0x00000000, 0x5A827999, 0x6ED9EBA1, 0x8F1BBCDC, 0xA953FD4E)；右线 (0x50A28BE6, 0x5C4DD124, 0x6D703EF3, 0x7A6D76E9, 0x00000000)。"
+variants:
+  - name: RIPEMD-160
+    block_bits: 512
+    key_bits: 0
+    rounds: 80
+components:
+  - kind: compression
+    name: RIPEMD-160 Dual-Line 80-Step ARX Compression Function
+    source: Dobbertin–Bosselaers–Preneel, FSE 1996 & ISO/IEC 10118-3
+    spec:
+      steps_per_line: 80
+      word_bits: 32
+      iv: ["0x67452301", "0xefcdab89", "0x98badcfe", "0x10325476", "0xc3d2e1f0"]
+test_vectors:
+  - variant: RIPEMD-160
+    key_hex: ""
+    plaintext_hex: ""
+    ciphertext_hex: "9c1185a5c5e9fc54612808977ee8f548b2258d31"
+    source: ISO/IEC 10118-3 & Dobbertin–Bosselaers–Preneel official KAT (empty string)
+    verified: true
+    notes: "RIPEMD-160 空串官方测试向量，并与 hashlib 交叉核验通过。"
+  - variant: RIPEMD-160
+    key_hex: ""
+    plaintext_hex: "616263"
+    ciphertext_hex: "8eb208f7e05d987a9b044a8e98c6b087f15a0bfc"
+    source: ISO/IEC 10118-3 & Dobbertin–Bosselaers–Preneel official KAT ("abc")
+    verified: true
+    notes: "RIPEMD-160 'abc' 官方测试向量，并与 hashlib 交叉核验通过。"

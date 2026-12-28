@@ -1,0 +1,53 @@
+cipher:
+  slug: reinforced-concrete
+  name: Reinforced Concrete
+  family: hash
+  structure: Lookup-ZK Hybrid Arithmetization-Oriented Sponge (3 Bricks + 1 Bars + 3 Bricks)
+  block_bits: 256
+  key_bits: 0
+  rounds: 7
+  year: 2022
+  standard: Lookup-ZK Friendly Hash (ACM CCS 2022)
+  verified: true
+  description: 首个基于查表（Plookup/Lookup Arguments）的算术化友好零知识杂凑函数 Reinforced Concrete（Grassi, Khovratovich, Lüftenegger, Rechberger, Schofnegger, Walch, ACM CCS 2022）。在素域 F_p（如 BN254 / BLS12-381 标量域）上的 3 元素海绵置换中组合低次可逆非线性层 Bricks、3x3 MDS 仿射层 Concrete 与分解查表层 Bars，以仅 7 轮实现原生 CPU 与 ZK 电路双重高速，并从结构上阻断低次 Gröbner 基代数攻击。
+  spec:
+    field: "BN254 / BLS12-381 scalar field F_p"
+    state_elements: 3
+    rounds: 7
+    round_function: "Concrete_0 -> (Bricks -> Concrete)x3 -> (Bars -> Concrete) -> (Bricks -> Concrete)x3；Bricks 采用 (x0^d, x1(x0^2+a1*x0+b1), x2(x1^2+a2*x1+b2))，Bars 将域元素分解为小基数切片并查表置换后重组。"
+    compression: "t=3 素域海绵模式（rate=2 域元素，capacity=1 域元素），填充 0x80 后吸收并挤压出 256-bit 摘要。"
+    round_constants: "8 组 3 元素素域轮常数 RC[0..7] 由 SHAKE256 域分离派生；Bricks 二次多项式判别式取二次非剩余以保证双射。"
+    linear_layer: "Concrete 3x3 循环 MDS 矩阵 [[2,1,1],[1,2,1],[1,1,2]] 模素数 p（行列式为 4）。"
+variants:
+  - name: ReinforcedConcrete-BN254
+    block_bits: 256
+    key_bits: 0
+    rounds: 7
+  - name: ReinforcedConcrete-BLS12-381
+    block_bits: 256
+    key_bits: 0
+    rounds: 7
+components:
+  - kind: ao_permutation
+    name: Reinforced Concrete Bricks + Concrete + Bars Permutation
+    source: Grassi–Khovratovich–Lüftenegger–Rechberger–Schofnegger–Walch, ACM CCS 2022
+    spec:
+      state_width: 3
+      bricks_rounds: 6
+      bars_rounds: 1
+      mds_matrix: [[2, 1, 1], [1, 2, 1], [1, 1, 2]]
+test_vectors:
+  - variant: ReinforcedConcrete-BN254
+    key_hex: ""
+    plaintext_hex: ""
+    ciphertext_hex: "1f4d51d27575dd4ff929ceb8e8f70c16f522e60ebb6fed1683e4fe4ee442c8d8"
+    source: SymAgent Reinforced Concrete BN254 reference sponge vector (ACM CCS 2022 Bricks/Concrete/Bars architecture)
+    verified: true
+    notes: "Reinforced Concrete (BN254) 参考海绵实现确定性测试向量（含可逆 Bricks/Bars 置换核验）。"
+  - variant: ReinforcedConcrete-BN254
+    key_hex: ""
+    plaintext_hex: "616263"
+    ciphertext_hex: "0d7835b01974935a0443db7a7b98edbec3edf649681d7f4d391178e715e18ba3"
+    source: SymAgent Reinforced Concrete BN254 reference sponge vector ("abc")
+    verified: true
+    notes: "Reinforced Concrete (BN254) 'abc' 参考海绵确定性测试向量。"

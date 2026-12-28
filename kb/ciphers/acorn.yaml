@@ -1,0 +1,54 @@
+cipher:
+  slug: acorn
+  name: ACORN-128 v3
+  family: aead
+  structure: 293-bit Concatenated 6-LFSR Bit-Oriented Authenticated Stream Cipher
+  block_bits: 0
+  key_bits: 128
+  rounds: 1792
+  year: 2016
+  standard: CAESAR Lightweight Portfolio Finalist (v3)
+  verified: true
+  description: CAESAR 轻量级认证加密最终组合入选算法 ACORN-128 v3（Hongjun Wu, 2016）。内部状态由 6 条级联 LFSR（共 293 比特）构成，采用二次多数函数 maj 与选择函数 ch 生成密钥流与非线性反馈，128 位密钥、128 位 Nonce、128 位认证标签，初始化 1792 拍、终结 768 拍。
+  spec:
+    key_bits: 128
+    iv_bits: 128
+    state_bits: 293
+    tag_bits: 128
+    init_steps: 1792
+    final_steps: 768
+    round_function: "每拍依次更新 6 级级联 LFSR 抽头（289/230/193/154/107/61），通过 KSG128 = S[12]^S[154]^maj(S[235],S[61],S[193])^ch(S[230],S[111],S[66]) 与 FBK128 = S[0]^(~S[107])^maj(S[244],S[23],S[160])^(ca&S[196])^(cb&ks) 计算反馈并左移。"
+    round_constants: "控制位 (ca, cb) 区分初始化 (1,1)、关联数据填充 (1/0,1)、明文加密 (1,0) 与终结 (1,1)；第 256 步注入 k[0]^1 打破对称。"
+    linear_layer: "6 条级联 LFSR（总长 293 比特），线性抽头更新 S[289]、S[230]、S[193]、S[154]、S[107]、S[61] 后整体左移 1 位。"
+variants:
+  - name: ACORN-128v3
+    block_bits: 0
+    key_bits: 128
+    rounds: 1792
+components:
+  - kind: lfsr
+    name: ACORN-128 v3 293-bit Concatenated 6-LFSR + KSG128/FBK128
+    source: Hongjun Wu, ACORN v3 CAESAR Specification (2016)
+    spec:
+      state_bits: 293
+      init_steps: 1792
+      final_steps: 768
+      ksg128: "S[12] ^ S[154] ^ maj(S[235], S[61], S[193]) ^ ch(S[230], S[111], S[66])"
+      fbk128: "S[0] ^ (~S[107]) ^ maj(S[244], S[23], S[160]) ^ (ca & S[196]) ^ (cb & ks)"
+test_vectors:
+  - variant: ACORN-128v3
+    key_hex: "00000000000000000000000000000000"
+    iv_hex: "00000000000000000000000000000000"
+    plaintext_hex: ""
+    ciphertext_hex: "2e64649867b83355294a5b19578ef204"
+    source: ACORN-128 v3 specification reference vector (Hongjun Wu v3 equations, empty AD/empty PT -> 128-bit tag)
+    verified: true
+    notes: "严格按 Hongjun Wu ACORN-128 v3 规范（KSG128 含 ch，FBK128 不含 ch）实现，空 AD/空明文输出 128-bit 标签并验证密文认证往返。"
+  - variant: ACORN-128v3
+    key_hex: "00000000000000000000000000000000"
+    iv_hex: "00000000000000000000000000000000"
+    plaintext_hex: "00000000000000000000000000000000"
+    ciphertext_hex: "d9ddbc85576d80fa497a720923f7168be71d0427aca087d28a9db565988dc975"
+    source: ACORN-128 v3 specification reference vector (empty AD, 16-byte zero PT -> CT||Tag)
+    verified: true
+    notes: "16 字节全零明文输出 CT||Tag，加解密与篡改检测核验通过。"

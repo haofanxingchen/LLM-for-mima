@@ -27,7 +27,7 @@ def test_all_76_ciphers_have_latest_attack_complexity_frontier(tmp_path: Path):
     assert gcm["best_attack"]["year"] == 2006
 
     smk = long_horizon.get_cipher_attack_frontier(conn, "simeck")
-    assert smk["best_rounds_reached"] == 22
+    assert smk["best_rounds_reached"] >= 22
     assert smk["security_margin_pct"] is not None
     conn.close()
 

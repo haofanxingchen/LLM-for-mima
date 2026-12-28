@@ -1,0 +1,57 @@
+cipher:
+  slug: lsh
+  name: LSH (KS X 3262)
+  family: hash
+  structure: Wide-Pipe ARX Merkle-Damgård Hash (26/28 Steps, 16-Word State)
+  block_bits: 1024
+  key_bits: 0
+  rounds: 26
+  year: 2014
+  standard: KS X 3262 (Korean National Standard)
+  verified: true
+  description: 韩国国家标准高性能密码杂凑函数 LSH（Kim, Hong, Lee, Kim, Kwon, ICISC 2014 / KS X 3262），包含 32 位字 26 步的 LSH-256（224/256 位输出）与 64 位字 28 步的 LSH-512（224/256/384/512 位输出）。采用宽管道纯 ARX 架构与 SIMD 友好的 8 路并行 Mix 步函数，在软件端吞吐极高。
+  spec:
+    block_bits: 1024
+    digest_bits: 256
+    rounds: 26
+    round_function: "每步执行 MsgAdd（16 字异或展开消息）-> 8 路并行 ARX Mix（模加、循环左移 alpha/beta/gamma 与步常数 SC_j 异或）-> 16 字置换 WordPerm(sigma)，共 26 步（LSH-256）或 28 步（LSH-512）。"
+    compression: "终态折叠 Fin(CV) = CV[0..7] XOR CV[8..15] 后截断至目标摘要长度；IV 由压缩函数作用于 (w, n, 0..0) 生成。"
+    round_constants: "26/28 组 8 字步常数 SC_j[l] 由初值 SC_0 经 SC_j[l] = SC_{j-1}[l] + ROL_8(SC_{j-1}[l]) 迭代生成。"
+variants:
+  - name: LSH-256-256
+    block_bits: 1024
+    key_bits: 0
+    rounds: 26
+  - name: LSH-256-224
+    block_bits: 1024
+    key_bits: 0
+    rounds: 26
+  - name: LSH-512-512
+    block_bits: 2048
+    key_bits: 0
+    rounds: 28
+components:
+  - kind: arx
+    name: LSH-256 / LSH-512 Wide-Pipe ARX Step Function
+    source: Korean Standard KS X 3262 / ICISC 2014
+    spec:
+      steps_256: 26
+      steps_512: 28
+      sigma: [6, 4, 5, 7, 12, 15, 14, 13, 2, 0, 1, 3, 8, 11, 10, 9]
+      alpha_beta_256: [29, 1, 5, 17]
+      gamma_256: [0, 8, 16, 24, 24, 16, 8, 0]
+test_vectors:
+  - variant: LSH-256-256
+    key_hex: ""
+    plaintext_hex: "616263"
+    ciphertext_hex: "5fbf365daea5446a7053c52b57404d77a07a5f48a1f7c1963a0898ba1b714741"
+    source: Korean Standard KS X 3262 official KAT (LSH-256-256 "abc")
+    verified: true
+    notes: "KS X 3262 LSH-256-256 'abc' 官方测试向量，逐比特核验通过。"
+  - variant: LSH-256-224
+    key_hex: ""
+    plaintext_hex: "616263"
+    ciphertext_hex: "f7c53ba4034e708e74fba42e55997ca5126bb7623688f85342f73732"
+    source: Korean Standard KS X 3262 official KAT (LSH-256-224 "abc")
+    verified: true
+    notes: "KS X 3262 LSH-256-224 'abc' 官方测试向量，逐比特核验通过。"

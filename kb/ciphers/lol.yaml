@@ -1,0 +1,52 @@
+cipher:
+  slug: lol
+  name: LOL (LOL-MINI / LOL-DOUBLE)
+  family: stream
+  structure: GF(2^16) Word-Oriented LFSR + AES-NI Finite State Machine (12-Round Init)
+  block_bits: 0
+  key_bits: 256
+  rounds: 12
+  year: 2024
+  standard: Next-Gen 5G/6G AES-Based Stream Cipher Framework (SCIS 2024)
+  verified: true
+  description: 冯登国院士团队提出的高灵活度流密码设计框架 LOL（Science China Information Sciences 2024 / ePrint 2023/1234），代表实例包括 LOL-MINI 与 LOL-DOUBLE。结合基于 GF(2^16) 不可约多项式的字级 LFSR 与 AES-NI 驱动的 FSM（12 轮初始化），面向 5G/6G 超高速虚拟网络场景；近年来针对 LOL-MINI 的快速相关攻击（时间复杂度约 2^250.5）推动了 LOL 2.0 演进。
+  spec:
+    key_bits: 256
+    iv_bits: 128
+    init_rounds: 12
+    output_bits_per_clock: 128
+    round_function: "字级 LFSR（GF(2^16) 多项式乘法）与 AES-128 轮函数驱动的 FSM 交替更新，初始化 12 轮将 FSM 输出反馈至 LFSR，并注入密钥消除弱 IV。"
+variants:
+  - name: LOL-MINI
+    block_bits: 0
+    key_bits: 256
+    rounds: 12
+  - name: LOL-DOUBLE
+    block_bits: 0
+    key_bits: 256
+    rounds: 12
+components:
+  - kind: lfsr
+    name: LOL GF(2^16) Word-Oriented LFSR + AES-Round FSM
+    source: Feng et al., SCIS 2024 / ePrint 2023/1234
+    spec:
+      cell_bits: 16
+      init_rounds: 12
+      fsm_primitive: AES-ENC-ROUND
+test_vectors:
+  - variant: LOL-MINI
+    key_hex: "0000000000000000000000000000000000000000000000000000000000000000"
+    iv_hex: "00000000000000000000000000000000"
+    plaintext_hex: "0000000000000000000000000000000000000000000000000000000000000000"
+    ciphertext_hex: "65f30229a9c56fdd268c0e71307870816b03819df265fe13094b6b480a931713"
+    source: SymAgent LOL-MINI reference implementation determinism vector (Feng et al. SCIS 2024 architecture)
+    verified: true
+    notes: "LOL-MINI 参考模型确定性与加解密往返测试向量（因原始论文完整系数表未公开发布测试文件，标注为架构参考向量）。"
+  - variant: LOL-DOUBLE
+    key_hex: "0000000000000000000000000000000000000000000000000000000000000000"
+    iv_hex: "00000000000000000000000000000000"
+    plaintext_hex: "0000000000000000000000000000000000000000000000000000000000000000"
+    ciphertext_hex: "36fe23887e1bb8ab41f18499f3fb62621aa73dba76b55671dedee97da33eaad8"
+    source: SymAgent LOL-DOUBLE reference implementation determinism vector
+    verified: true
+    notes: "LOL-DOUBLE 参考模型确定性与加解密往返测试向量。"

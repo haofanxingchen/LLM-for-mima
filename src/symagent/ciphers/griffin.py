@@ -15,8 +15,12 @@ D_EXP = 7
 D_INV = pow(D_EXP, -1, GOLDILOCKS_P - 1)
 
 # Quadratic coefficients (alpha_i, beta_i) chosen with alpha_i^2 - 4*beta_i non-square in F_p
-ALPHA2, BETA2 = 3, 2
+# Fixed from reducible (3, 2) [Delta2 = 1 = 1^2] to spec-compliant irreducible (1, 2) [Delta2 = -7, Legendre = -1].
+ALPHA2, BETA2 = 1, 2
 ALPHA3, BETA3 = 5, 3
+
+assert pow((ALPHA2 * ALPHA2 - 4 * BETA2) % GOLDILOCKS_P, (GOLDILOCKS_P - 1) // 2, GOLDILOCKS_P) == GOLDILOCKS_P - 1
+assert pow((ALPHA3 * ALPHA3 - 4 * BETA3) % GOLDILOCKS_P, (GOLDILOCKS_P - 1) // 2, GOLDILOCKS_P) == GOLDILOCKS_P - 1
 
 # Deterministic round constants (12 rounds x 4 field elements)
 _RC = [
