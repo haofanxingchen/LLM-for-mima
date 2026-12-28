@@ -297,6 +297,59 @@
         <button type="button" id="btn-ao">🧮 运行代数分析</button>
       </div>
     </div>
+
+    <div class="card">
+      <h3>🔑 TWEAKEY 相关调柄密钥 CP-SAT 活跃 S 盒证明</h3>
+      <p class="small muted">基于 Jean–Nikolić–Peyrin TWEAKEY 抵消约束，现场求证 9 大可调分组密码的 SK vs TK1/TK2/TK3 最紧活跃 S 盒下界。</p>
+      <div class="inline-form">
+        <select id="tk-cipher">
+          <option value="all">全部 9 大可调密码对比矩阵</option>
+          <option value="deoxys">Deoxys-BC-256/384</option>
+          <option value="skinny">SKINNY-64/128</option>
+          <option value="joltik">Joltik-BC-64</option>
+          <option value="kiasu">KIASU-BC-128</option>
+          <option value="mantis">MANTIS-64</option>
+          <option value="qarma64">QARMA-64</option>
+          <option value="qarmav2">QARMAv2-64</option>
+          <option value="craft">CRAFT-64</option>
+          <option value="forkskinny">ForkSkinny</option>
+        </select>
+        <label class="small muted">轮 <input id="tk-rounds" type="number" min="3" max="6" value="4" style="width:54px"></label>
+        <button type="button" id="btn-tk">🔑 CP-SAT 证明</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>⚡ ARX 模加概率（XDP+/LAC+）与全位 DL 扫描</h3>
+      <p class="small muted">穷举验证 Lipmaa–Moriai XDP+ / Wallén LAC+、执行 8 大 ARX 算法新鲜密钥 DL 扫描与 5 轮双射 Feistel 定理证明。</p>
+      <div class="inline-form">
+        <select id="arx-cipher">
+          <option value="all">全套 8 算法 + 模加 + Feistel 证明</option>
+          <option value="speck32">SPECK32/64</option>
+          <option value="simon32">SIMON32/64</option>
+          <option value="simeck32">Simeck32/64</option>
+          <option value="alzette">Alzette-64</option>
+          <option value="tea">TEA-64</option>
+          <option value="xtea">XTEA-64</option>
+          <option value="chaskey">Chaskey</option>
+          <option value="chacha20">ChaCha20/8</option>
+        </select>
+        <button type="button" id="btn-arx">⚡ 运行 ARX-DL</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>🔗 全 56×S 盒精确 BCT / FBCT / DLCT 连通表审计</h3>
+      <p class="small muted">毫秒级精确计算 32×4-bit + 24×8-bit 真实密码 S 盒的回旋镖（BCT）、Feistel 回旋镖（FBCT）与差分-线性连通表（DLCT）。</p>
+      <div class="inline-form">
+        <select id="conn-bits">
+          <option value="all">全部 56 个真实 S 盒 (4b+8b)</option>
+          <option value="8">全部 24 个 8-bit S 盒</option>
+          <option value="4">全部 32 个 4-bit S 盒</option>
+        </select>
+        <button type="button" id="btn-conn">🔗 运行连通表审计</button>
+      </div>
+    </div>
   </div>
 </section>
 
@@ -681,6 +734,20 @@
     runAction('algebraic_ao', {
       mode: document.getElementById('ao-mode').value,
     }, '正在计算布尔代数免疫度、恢复 LFSR 初态并求解素域 AO/ZK CICO…'));
+  document.getElementById('btn-tk').addEventListener('click', () =>
+    runAction('tweakey_cpsat', {
+      cipher: document.getElementById('tk-cipher').value,
+      rounds: Number(document.getElementById('tk-rounds').value),
+    }, '正在运行 OR-Tools CP-SAT 相关调柄密钥（TWEAKEY）活跃 S 盒最紧下界证明…'));
+  document.getElementById('btn-arx').addEventListener('click', () =>
+    runAction('arx_dl', {
+      cipher: document.getElementById('arx-cipher').value,
+      samples: 2048,
+    }, '正在运行 Lipmaa-Moriai XDP+ / Wallén LAC+ 证明与新鲜密钥 ARX-DL 全位扫描…'));
+  document.getElementById('btn-conn').addEventListener('click', () =>
+    runAction('connectivity_audit', {
+      bits: document.getElementById('conn-bits').value,
+    }, '正在通过快速桶归约与 FWHT 精确计算全量真实 S 盒 BCT / FBCT / DLCT 连通表…'));
 
   document.getElementById('btn-sbox').addEventListener('click', () =>
     runAction('sbox_compare', { sbox_a: document.getElementById('sbox-a').value, sbox_b: document.getElementById('sbox-b').value }, '正在计算 sboxU 不变量与精确仿射等价性…'));

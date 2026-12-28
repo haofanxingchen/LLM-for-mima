@@ -55,7 +55,7 @@ PROTOCOL_VERSION = "2024-11-05"
 MCP_TOOLS: List[Dict[str, Any]] = [
     {
         "name": "symagent_search_kb",
-        "description": "Search SymAgent's symmetric cryptanalysis KB (200 verified ciphers, 750 papers, 811 SKILL.md playbooks, 463 attack complexity records, 155 standards, 56/56 implemented method cards, 85 code templates).",
+        "description": "Search SymAgent's symmetric cryptanalysis KB (200 verified ciphers, 750 papers, 811 SKILL.md playbooks, 463 attack complexity records, 155 standards, 56/56 implemented method cards, 100 code templates).",
         "inputSchema": {
             "type": "object",
             "properties": {

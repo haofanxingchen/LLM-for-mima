@@ -848,3 +848,153 @@ templates:
     repo_url: "https://github.com/haofanxingchen/LLM-for-mima"
     path: "src/symagent/analysis/algebraic_stream_ao.py"
     tags: ["algebraic-immunity", "Courtois-Meier", "AO-hash", "CICO", "FreeLunch", "implemented"]
+
+  - slug: symagent-tweakey-cpsat-prover
+    name: SymAgent 9-Cipher Generalized TWEAKEY CP-SAT Active S-Box Prover
+    category: solver-engine
+    language: Python
+    solver: "OR-Tools CP-SAT"
+    description: "基于 Jean–Nikolić–Peyrin（ASIACRYPT 2014）TWEAKEY 抵消约束与 Daemen–Rijmen 活跃列割，跨 Deoxys-BC/SKINNY/Joltik/KIASU/MANTIS/QARMA64/QARMAv2/CRAFT/ForkSkinny 9 种可调分组密码求证 SK vs TK1/TK2/TK3 最紧活跃 S 盒下界并独立核验见证轨迹。"
+    repo_url: "https://github.com/haofanxingchen/LLM-for-mima"
+    path: "src/symagent/analysis/tweakey_analyzer.py"
+    tags: ["TWEAKEY", "RTK", "Deoxys", "SKINNY", "CP-SAT", "implemented"]
+
+  - slug: symagent-lipmaa-moriai-xdp
+    name: SymAgent Exact O(n) Lipmaa-Moriai Modular Addition XDP+ Engine
+    category: solver-engine
+    language: Python
+    solver: "Exact Bit-Vector Algebra"
+    description: "精确实现 Lipmaa–Moriai（FSE 2001）Algorithm 2 计算任意字长 n∈[2,64] 模 2^n 加法的精确 XOR 差分概率 XDP+(α,β→γ)，并内置 n=5 全 2^(2n) 真值表穷举交叉校验。"
+    repo_url: "https://github.com/haofanxingchen/LLM-for-mima"
+    path: "src/symagent/analysis/arx_dl_analyzer.py"
+    tags: ["ARX", "Lipmaa-Moriai", "XDP+", "modular-addition", "implemented"]
+
+  - slug: symagent-wallen-lac-automaton
+    name: SymAgent Exact O(n) Wallen Modular Addition Linear Correlation (LAC+) Automaton
+    category: solver-engine
+    language: Python
+    solver: "2-State Carry Transfer Matrix"
+    description: "基于 2 状态进位转移矩阵精确实现 Wallén（FSE 2003）/ Schulte-Geers 模 2^n 加法线性相关性 LAC+(u,v,w) 计算，并经 2^(2n) 真值表穷举核验零误差。"
+    repo_url: "https://github.com/haofanxingchen/LLM-for-mima"
+    path: "src/symagent/analysis/arx_dl_analyzer.py"
+    tags: ["ARX", "Wallen", "LAC+", "linear-correlation", "implemented"]
+
+  - slug: symagent-arx-dl-bit-sweep
+    name: SymAgent 8-Cipher Fresh-Key ARX Differential-Linear Bit-Correlation Sweep
+    category: solver-engine
+    language: Python
+    solver: "Fresh-Key Empirical Statistics"
+    description: "跨 SPECK32/SIMON32/SIMECK32/Alzette/TEA/XTEA/Chaskey/ChaCha20 8 大 ARX 原语执行严格新鲜密钥全状态位差分-线性相关性扫描，内置 z-score 排序与双半独立样本同号确认。"
+    repo_url: "https://github.com/haofanxingchen/LLM-for-mima"
+    path: "src/symagent/analysis/arx_dl_analyzer.py"
+    tags: ["ARX", "differential-linear", "ChaCha", "SPECK", "SIMON", "implemented"]
+
+  - slug: symagent-feistel-5r-mitm-prover
+    name: SymAgent 5-Round Bijective Feistel Miss-in-the-Middle Exhaustive Prover
+    category: solver-engine
+    language: Python
+    solver: "Exhaustive Algebraic Proof"
+    description: "在随机 8-bit 双射 F 函数上穷举验证全部 65,536 输入对的 Knudsen 5 轮 Feistel 不可能差分 (a,0)-/->(0,a) 零命中定理，并汇总 Camellia/MIBS/LBlock/TWINE/CLEFIA/Skipjack 结构目录。"
+    repo_url: "https://github.com/haofanxingchen/LLM-for-mima"
+    path: "src/symagent/analysis/arx_dl_analyzer.py"
+    tags: ["Feistel", "impossible-differential", "miss-in-the-middle", "implemented"]
+
+  - slug: symagent-fast-bucket-bct-8bit
+    name: SymAgent O(N^2) Exact Bucket-Reduction BCT Engine (4-Bit & 8-Bit S-Boxes)
+    category: sbox-analysis
+    language: Python
+    solver: "Exact Bucket Reduction"
+    description: "利用代数恒等式 h_{no}(x)=S^{-1}(S(x)⊕no)⊕x 桶归约将 8-bit 精确回旋镖连通表（EUROCRYPT 2018 BCT）计算从 2^24 降至 O(2^16) 毫秒级，实证全部 8 个 GF(2^8) 逆元 S 盒精确 β=6。"
+    repo_url: "https://github.com/haofanxingchen/LLM-for-mima"
+    path: "src/symagent/analysis/connectivity_analyzer.py"
+    tags: ["BCT", "boomerang", "S-box", "8-bit", "EUROCRYPT-2018", "implemented"]
+
+  - slug: symagent-fast-bucket-fbct-8bit
+    name: SymAgent O(N^2) Exact Feistel Boomerang Connectivity Table (FBCT) Auditor
+    category: sbox-analysis
+    language: Python
+    solver: "Exact Bucket Reduction"
+    description: "基于一阶差分桶归约精确计算全部 56 个真实 4-bit/8-bit S 盒的 Feistel 回旋镖连通表（Boukerrou et al. ToSC 2020 FBCT），自动检测 APN（FBU=0）与 AES/SM4/MIBS/Lilliput 精确 FBU=4。"
+    repo_url: "https://github.com/haofanxingchen/LLM-for-mima"
+    path: "src/symagent/analysis/connectivity_analyzer.py"
+    tags: ["FBCT", "Feistel", "boomerang", "ToSC-2020", "implemented"]
+
+  - slug: symagent-fwht-dlct-8bit
+    name: SymAgent Exact FWHT(DDT) Differential-Linear Connectivity Table (DLCT) Engine
+    category: sbox-analysis
+    language: Python
+    solver: "Fast Walsh-Hadamard Transform"
+    description: "利用恒等式 DLCT(Δ,λ)=FWHT(DDT[Δ,·])[λ]/2 在毫秒内精确计算任意 4–8 bit S 盒全部 256×256 差分-线性连通表（Bar-On et al. EUROCRYPT 2019），实证 AES 精确 DLU=16 与 PRESENT 全偏置 DLU=8。"
+    repo_url: "https://github.com/haofanxingchen/LLM-for-mima"
+    path: "src/symagent/analysis/connectivity_analyzer.py"
+    tags: ["DLCT", "FWHT", "differential-linear", "EUROCRYPT-2019", "implemented"]
+
+  - slug: symagent-bit-division-cpsat
+    name: SymAgent Multi-SPN Bit-Based Division Property Integral CP-SAT Prover
+    category: solver-engine
+    language: Python
+    solver: "OR-Tools CP-SAT"
+    description: "基于 Möbius ANF 单项式预测转移表自动构建 PRESENT/GIFT/RECTANGLE 比特级可分性 CP-SAT 模型，形式化证明 4 轮积分区分器平衡输出位。"
+    repo_url: "https://github.com/haofanxingchen/LLM-for-mima"
+    path: "src/symagent/analysis/connectivity_analyzer.py"
+    tags: ["division-property", "integral", "PRESENT", "GIFT", "CP-SAT", "implemented"]
+
+  - slug: symagent-meier-staffelbach-bp
+    name: SymAgent Meier-Staffelbach Iterative LLR Fast Correlation LFSR Decoder
+    category: stream-cryptanalysis
+    language: Python
+    solver: "Belief-Propagation LLR Decoding"
+    description: "实现 Meier–Staffelbach（JoC 1989）权重 3 校验方程快速相关攻击：在 15% 噪声密钥流上通过多轮迭代对数似然比信念传播将误码从 77 比特降至 0 并 100% 精确恢复 15-bit LFSR 初态。"
+    repo_url: "https://github.com/haofanxingchen/LLM-for-mima"
+    path: "src/symagent/analysis/algebraic_stream_ao.py"
+    tags: ["fast-correlation", "LFSR", "stream-cipher", "Meier-Staffelbach", "implemented"]
+
+  - slug: symagent-ocb-trilogy-auditor
+    name: SymAgent OCB1 / OCB2 (1-Query Forgery) / OCB3 Comparative AEAD Suite
+    category: mode-cryptanalysis
+    language: Python
+    solver: "Algebraic Forgery Verification"
+    description: "完整并列实现 OCB1（CCS 2001）、OCB2（ISO 19772，含 CRYPTO 2019 1 次查询伪造复现）与 OCB3（RFC 7253），直观展示末块掩码耦合缺陷与安全修复边界。"
+    repo_url: "https://github.com/haofanxingchen/LLM-for-mima"
+    path: "src/symagent/ciphers/aes_ocb1.py"
+    tags: ["OCB1", "OCB2", "OCB3", "AEAD", "forgery", "implemented"]
+
+  - slug: symagent-cbcmac-splice-vs-ecbc
+    name: SymAgent Raw CBC-MAC 2-Query Splice Forgery vs Dual-Key ECBC-MAC Defense
+    category: mode-cryptanalysis
+    language: Python
+    solver: "Chosen-Message Forgery"
+    description: "端到端演示 Bellare–Kilian–Rogaway 原始单密钥 CBC-MAC 2 次查询拼接伪造 T(M1‖(M2⊕T1))=T2，并现场核验 ISO 9797-1 Alg. 2 双密钥 ECBC-MAC 与 OMAC1/CMAC 的完全防御。"
+    repo_url: "https://github.com/haofanxingchen/LLM-for-mima"
+    path: "src/symagent/ciphers/aes_cbc_mac.py"
+    tags: ["CBC-MAC", "ECBC-MAC", "CMAC", "length-extension", "implemented"]
+
+  - slug: symagent-gost-mgm-dynamic-subkey
+    name: SymAgent RFC 9058 GOST Multilinear Galois Mode (Kuznyechik-128 & Magma-64)
+    category: cipher-reference
+    language: Python
+    solver: "Non-Reflected GF(2^n) Arithmetic"
+    description: "完整实现 IETF RFC 9058 / GOST R 34.13-2018 全部双版本 MGM（128-bit Kuznyechik-MGM 与 64-bit Magma-MGM），验证逐块动态认证子密钥 H_i=E_K(Z_i) 对静态 GCM 弱点的消除。"
+    repo_url: "https://github.com/haofanxingchen/LLM-for-mima"
+    path: "src/symagent/ciphers/kuznyechik_mgm.py"
+    tags: ["MGM", "RFC-9058", "Kuznyechik", "Magma", "GOST", "AEAD", "implemented"]
+
+  - slug: symagent-zk-stark-goldilocks-suite
+    name: SymAgent Goldilocks Prime-Field ZK/MPC Cipher Suite (Hydra / Arion / Tip5 / Rescue-XLIX)
+    category: zk-cryptanalysis
+    language: Python
+    solver: "Prime-Field Algebra over F_{2^64-2^32+1}"
+    description: "集成四款前沿 64-bit Goldilocks 素域算术友好原语（Hydra 滚动二次 Lai-Massey、Arion GTDS、Tip5 查表混合与 Rescue-XLIX STARK 交替幂盒）及其精确双射求逆与代数安全审计。"
+    repo_url: "https://github.com/haofanxingchen/LLM-for-mima"
+    path: "src/symagent/ciphers/rescue_xlix.py"
+    tags: ["ZK", "STARK", "Goldilocks", "Hydra", "Arion", "Tip5", "Rescue-XLIX", "implemented"]
+
+  - slug: symagent-bibtex-kg-exporter
+    name: SymAgent 750-Paper BibTeX & Interactive Semantic Knowledge Graph Exporter
+    category: research-infrastructure
+    language: Python
+    solver: "Graph Analytics + Citation Export"
+    description: "支持按算法或关键词一键导出全库 750 篇文献的标准 LaTeX BibTeX（docs/bibliography.bib / /api/bibliography.bib），并自动构建 0 孤立论文的全库交互式语义知识图谱。"
+    repo_url: "https://github.com/haofanxingchen/LLM-for-mima"
+    path: "src/symagent/bibtex_export.py"
+    tags: ["BibTeX", "knowledge-graph", "literature", "reproducibility", "implemented"]

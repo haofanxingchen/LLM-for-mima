@@ -5,16 +5,16 @@ Powers two seamlessly integrated user workflows inside the browser:
    CLI subcommand via ``sys.executable -m symagent`` (``shell=False`` — no
    arbitrary shell execution), capturing UTF-8 stdout/stderr and exit codes.
 2. **Visual Workbench Engine** (``get_workbench_catalog`` &
-   ``run_workbench_action``): point-and-click execution of all 145 ciphers' live
-   KAT verification, CLAASP CipherDAG analysis (27 presets incl. 19 SPN ciphers),
+   ``run_workbench_action``): point-and-click execution of all 200 ciphers' live
+   KAT verification, CLAASP CipherDAG analysis (28 presets incl. 20 SPN ciphers),
    4-format formal model export with downloadable files, SPN Hull clustering,
    Rebound/Super-Sbox analysis, MitM bidirectional DAG analysis, Empirical
-   fresh-key calibration, 21x 8-bit S-box FWHT+ANF audit, formal UNSAT proving,
-   Wide-Trail MDS & 4r CP-SAT optimality, Conditional Cube (Ascon/Trivium),
-   AES-128 Physical DFA/CPA/SIFA recovery, Quantum Grover MAXDEPTH/CNS/Simon,
-   AlphaEvolve evolutionary distinguishers, sboxU invariants & affine equivalence,
-   AutoDiVer realizability, 632 runnable paper reproductions, frontier cipher
-   demos, and the 5-challenge blind benchmark.
+   fresh-key calibration, 24x 8-bit & 32x 4-bit S-box FWHT/ANF/BCT/FBCT/DLCT
+   audits, 9-cipher TWEAKEY CP-SAT prover, Lipmaa-Moriai/Wallen ARX-DL & Feistel
+   MITM, formal UNSAT proving, Wide-Trail MDS (12 matrices), Conditional Cube,
+   AES-128 Physical DFA/CPA/SIFA, Quantum Grover MAXDEPTH/CNS/Simon, Wave-3
+   Hash/Gohr Neural/Algebraic AO, 750 runnable paper reproductions, and the
+   5-challenge blind benchmark.
 """
 
 from __future__ import annotations
@@ -44,7 +44,10 @@ QUICK_CONSOLE_COMMANDS: List[Dict[str, str]] = [
     {"group": "形式化与前沿", "label": "导出 SPECK32 4格式模型", "cmd": "export-model speck32 --rounds 2"},
     {"group": "形式化与前沿", "label": "SPN 差分壳聚类 (PRESENT)", "cmd": "spn-hull present --rounds 2"},
     {"group": "形式化与前沿", "label": "Rebound 回弹分析 (SKINNY)", "cmd": "rebound skinny"},
-    {"group": "形式化与前沿", "label": "21 个 8-bit S盒全量审计", "cmd": "audit-sboxes-8bit"},
+    {"group": "形式化与前沿", "label": "24 个 8-bit S盒全量审计", "cmd": "audit-sboxes-8bit"},
+    {"group": "形式化与前沿", "label": "56×S盒精确 BCT/FBCT/DLCT", "cmd": "connectivity"},
+    {"group": "形式化与前沿", "label": "9 密码 TWEAKEY CP-SAT 矩阵", "cmd": "tweakey --rounds 4"},
+    {"group": "形式化与前沿", "label": "ARX XDP+/LAC+ 与 DL 扫描", "cmd": "arx-dl --samples 2048"},
     {"group": "形式化与前沿", "label": "宽轨迹 MDS 证明 (AES)", "cmd": "wide-trail --slug aes --rounds 4"},
     {"group": "形式化与前沿", "label": "条件立方坍缩 (Ascon 3r)", "cmd": "cond-cube ascon --rounds 3"},
     {"group": "形式化与前沿", "label": "AES-128 物理 DFA/CPA/SIFA", "cmd": "dfa-cpa --mode suite"},
@@ -55,8 +58,9 @@ QUICK_CONSOLE_COMMANDS: List[Dict[str, str]] = [
     {"group": "形式化与前沿", "label": "进化区分器 (SPECK32)", "cmd": "evolve-distinguisher speck32 --rounds 3"},
     {"group": "形式化与前沿", "label": "5项盲测发现基准", "cmd": "blind-bench"},
     {"group": "知识库与复现", "label": "语义搜索: 密钥承诺 AEAD", "cmd": 'semantic-search "密钥承诺 AEAD"'},
-    {"group": "知识库与复现", "label": "列出全部 632 篇可复现论文", "cmd": "repro-paper --list"},
-    {"group": "知识库与复现", "label": "查看 145 算法攻击前沿", "cmd": "attack-frontier"},
+    {"group": "知识库与复现", "label": "列出全部 750 篇可复现论文", "cmd": "repro-paper --list"},
+    {"group": "知识库与复现", "label": "查看 200 算法攻击前沿", "cmd": "attack-frontier"},
+    {"group": "知识库与复现", "label": "导出 750 篇 BibTeX 文献", "cmd": "export-bibtex --out docs/bibliography.bib"},
     {"group": "知识库与复现", "label": "运行论文复现示例", "cmd": "repro-paper eprint-2024-877"},
 ]
 
