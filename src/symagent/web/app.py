@@ -1735,6 +1735,67 @@ def create_app(db_path: Path | None = None) -> Flask:
             "lac_correlation": round(corr, 8),
         })
 
+    _impossible_zc_cache: Dict[str, Any] = {}
+
+    def _get_impossible_zc_data() -> Dict[str, Any]:
+        if "iz" not in _impossible_zc_cache:
+            from ..analysis import impossible_zc_analyzer
+
+            _impossible_zc_cache["iz"] = impossible_zc_analyzer.audit_all_impossible_and_zc()
+        return _impossible_zc_cache["iz"]
+
+    @app.route("/formal-studio")
+    def formal_studio_page():
+        from ..web_console import DAG_PRESETS
+
+        return render_template(
+            "formal_studio.html",
+            presets=DAG_PRESETS,
+            iz=_get_impossible_zc_data(),
+        )
+
+    @app.route("/api/impossible-zc.json")
+    def api_impossible_zc_json():
+        return jsonify(_get_impossible_zc_data())
+
+    @app.route("/api/formal-export.json")
+    def api_formal_export_json():
+        from ..analysis import model_exporter
+
+        preset = request.args.get("preset", "speck32").strip().lower()
+        try:
+            rounds = max(1, min(4, int(request.args.get("rounds", "2"))))
+        except ValueError:
+            rounds = 2
+        try:
+            res = model_exporter.export_all_formats(preset, rounds=rounds, verify_live=True, include_content=True)
+            return jsonify(res)
+        except Exception as exc:
+            return jsonify({"error": str(exc)}), 400
+
+    @app.route("/api/formal-download")
+    def api_formal_download():
+        from flask import Response
+        from ..analysis import model_exporter
+
+        preset = request.args.get("preset", "speck32").strip().lower()
+        fmt = request.args.get("fmt", "dimacs_cnf").strip().lower()
+        ext_map = {"dimacs_cnf": "cnf", "smt_lib2": "smt2", "cplex_lp": "lp", "minizinc": "mzn"}
+        if fmt not in ext_map:
+            return jsonify({"error": f"unsupported format {fmt!r}"}), 400
+        try:
+            rounds = max(1, min(4, int(request.args.get("rounds", "2"))))
+            res = model_exporter.export_all_formats(preset, rounds=rounds, verify_live=False, include_content=True)
+            content = res["exports"][fmt]["content"]
+        except Exception as exc:
+            return jsonify({"error": str(exc)}), 400
+        fname = f"{preset}_{rounds}r.{ext_map[fmt]}"
+        return Response(
+            content,
+            mimetype="text/plain; charset=utf-8",
+            headers={"Content-Disposition": f'attachment; filename="{fname}"'},
+        )
+
     @app.route("/health")
     def health():
         return jsonify({"ok": True, "platform": cfg["platform"]["name"]})

@@ -1,0 +1,187 @@
+{% extends "base.html" %}
+{% block title %}{{ platform_name }} · 📐 形式化模型工作坊（4 格式导出）与不可能差分/零相关证明矩阵{% endblock %}
+{% block content %}
+<section class="hero">
+  <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:14px;flex-wrap:wrap">
+    <div>
+      <h1>📐 形式化模型工作坊（DIMACS CNF / SMT-LIB2 / CPLEX LP / MiniZinc）&amp; 不可能差分/零相关证明器</h1>
+      <p>
+        一站式将 <strong>28 个 CLAASP 级 <code>CipherDAG</code> 预设</strong>现场编译为四大工业级求解器标准格式，实时调用 <strong>PySAT (Glucose4)</strong> 与 <strong>Z3</strong> 验算并一键下载；
+        下方同步展示覆盖 <strong>14 种 SPN / GFN 密码</strong>的 <strong>OR-Tools CP-SAT 截断不可能差分与零相关证明</strong>及 <strong>5 符号 U-Method 广义 Feistel 中间相遇自动证明</strong>。
+      </p>
+    </div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap">
+      <a class="btn" href="{{ url_for('api_impossible_zc_json') }}" target="_blank">📄 导出证明 JSON</a>
+      <a class="btn-secondary" href="{{ url_for('tweakey_explorer_page') }}">🔑 TWEAKEY 矩阵</a>
+      <a class="btn-secondary" href="{{ url_for('arx_explorer_page') }}">⚡ ARX 与 BCT/DLCT</a>
+      <a class="btn-secondary" href="{{ url_for('benchmarks_report_page') }}">📊 科学基准报告</a>
+    </div>
+  </div>
+</section>
+
+<!-- 1. Interactive 4-Format Formal Model Studio -->
+<section class="card" style="margin-bottom:18px">
+  <h2>🛠️ 28 预设 CipherDAG 四格式形式化模型编译与在线验算（PySAT + Z3）</h2>
+  <form id="formal-form" style="display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end;margin-bottom:12px">
+    <div>
+      <label class="small muted">选择 CipherDAG 预设</label><br>
+      <select id="fm-preset" style="padding:6px 10px;min-width:220px">
+        {% for pr in presets %}
+          <option value="{{ pr.id }}" {% if pr.id == 'speck32' %}selected{% endif %}>{{ pr.label }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div>
+      <label class="small muted">轮数 (1–4)</label><br>
+      <input id="fm-rounds" type="number" min="1" max="4" value="2" style="width:70px;padding:6px 8px">
+    </div>
+    <button type="submit" class="btn">⚡ 编译 4 格式并实时验算</button>
+    <div id="fm-downloads" style="display:flex;gap:6px;flex-wrap:wrap"></div>
+  </form>
+  <div id="fm-status" class="small muted" style="margin-bottom:10px">
+    选择任意算法与轮数点击编译，即可现场查看 DIMACS CNF、SMT-LIB2 (QF_BV)、CPLEX LP 与 MiniZinc (.mzn) 完整模型代码与 PySAT/Z3 实时校验结果。
+  </div>
+  <div id="fm-tabs" style="display:none;gap:8px;flex-wrap:wrap;margin-bottom:10px">
+    <button type="button" class="btn-secondary fm-tab active" data-fmt="dimacs_cnf">DIMACS CNF (.cnf)</button>
+    <button type="button" class="btn-secondary fm-tab" data-fmt="smt_lib2">SMT-LIB2 (.smt2)</button>
+    <button type="button" class="btn-secondary fm-tab" data-fmt="cplex_lp">CPLEX LP (.lp)</button>
+    <button type="button" class="btn-secondary fm-tab" data-fmt="minizinc">MiniZinc (.mzn)</button>
+  </div>
+  <pre id="fm-code" style="display:none;max-height:360px;overflow:auto;padding:12px;border-radius:8px;background:rgba(0,0,0,0.28);font-size:0.82rem"></pre>
+</section>
+
+<!-- 2. SPN CP-SAT Impossible-Differential & Zero-Correlation Proofs -->
+<section class="card" style="margin-bottom:18px">
+  <h2>🔒 8 大 SPN / 可调密码 CP-SAT 截断不可能差分（ID）与零相关线性（ZC）形式化证明</h2>
+  <p class="small muted" style="margin-bottom:10px">
+    每项均由 OR-Tools CP-SAT 在精确 ShiftRows + MixColumns（及其线性对偶转置 $M^T$）支持表上求证目标对 <code>INFEASIBLE</code>，并同步验证无输出约束对照为 <code>FEASIBLE</code>（总耗时 {{ iz.elapsed_seconds }}s，全部通过={{ iz.all_verified }}）。
+  </p>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>算法</th>
+          <th>不可能差分 (ID) 证明轮数</th>
+          <th>ID 见证单元 (in → out)</th>
+          <th>零相关线性 (ZC) 证明轮数</th>
+          <th>ZC 见证掩码 (in → out)</th>
+          <th>权威参考文献</th>
+          <th>状态</th>
+        </tr>
+      </thead>
+      <tbody>
+      {% for it in iz.spn_items %}
+        <tr>
+          <td><strong>{{ it.name }}</strong> <span class="muted small"><code>{{ it.cipher }}</code></span></td>
+          <td><span class="badge good">{{ it.id_rounds_proven }} 轮 INFEASIBLE</span></td>
+          <td><code>{{ it.id_witness[0] }} → {{ it.id_witness[1] }}</code></td>
+          <td><span class="badge info">{{ it.zc_rounds_proven }} 轮 INFEASIBLE</span></td>
+          <td><code>{{ it.zc_witness[0] }} → {{ it.zc_witness[1] }}</code></td>
+          <td class="small muted">{{ it.reference }}</td>
+          <td>{% if it.verified %}<span class="badge good">✅ PROVEN</span>{% else %}<span class="badge warn">⚠️</span>{% endif %}</td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<!-- 3. GFN 5-Symbol U-Method Miss-in-the-Middle Proofs -->
+<section class="card">
+  <h2>🧩 6 大 Feistel / 广义 Feistel（GFN）5 符号 U-Method 自动不可能差分证明</h2>
+  <p class="small muted" style="margin-bottom:10px">
+    在 5 值符号格 <code>{0, C, N, D(!=C), ?}</code> 上从前向后与从后向前精确传播真实分支置换与 XOR 拓扑，零硬编码自动发现最大不可能差分轮数与相遇矛盾分支。
+  </p>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Feistel / GFN 架构</th>
+          <th>分支数</th>
+          <th>自动求证最大 ID 轮数</th>
+          <th>最深轮不可能对数</th>
+          <th>相遇轮 / 矛盾分支</th>
+          <th>前向 vs 后向符号快照</th>
+          <th>权威参考文献</th>
+        </tr>
+      </thead>
+      <tbody>
+      {% for g in iz.gfn_items %}
+        {% set w = g.witness %}
+        <tr>
+          <td><strong>{{ g.name }}</strong> <span class="muted small"><code>{{ g.cipher }}</code></span></td>
+          <td><code>{{ g.branches }}</code></td>
+          <td><span class="badge good">{{ g.max_proven_id_rounds }} 轮</span></td>
+          <td><code>{{ g.impossible_pairs_at_max_round }}</code></td>
+          <td><code>r={{ w.meet_round }}, branch #{{ w.contradiction_branch }}</code></td>
+          <td class="small">
+            <code>in=#{{ w.input_branch }}→out=#{{ w.output_branch }}</code><br>
+            <span class="muted">fwd: <code>{{ w.fwd_at_meet }}</code> | bwd: <code>{{ w.bwd_at_meet }}</code></span>
+          </td>
+          <td class="small muted">{{ g.reference }}</td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<script>
+(function() {
+  let lastExports = null;
+  let curFmt = 'dimacs_cnf';
+  const form = document.getElementById('formal-form');
+  const statusEl = document.getElementById('fm-status');
+  const tabsEl = document.getElementById('fm-tabs');
+  const codeEl = document.getElementById('fm-code');
+  const dlEl = document.getElementById('fm-downloads');
+
+  function showFormat(fmt) {
+    curFmt = fmt;
+    if (!lastExports || !lastExports[fmt]) return;
+    document.querySelectorAll('.fm-tab').forEach((b) => b.classList.toggle('active', b.dataset.fmt === fmt));
+    const txt = lastExports[fmt].content || '';
+    const lines = txt.split('\n');
+    codeEl.textContent = lines.length > 200 ? lines.slice(0, 200).join('\n') + `\n... (${lines.length} lines total; click download for full file)` : txt;
+    codeEl.style.display = 'block';
+  }
+
+  document.querySelectorAll('.fm-tab').forEach((b) => {
+    b.addEventListener('click', () => showFormat(b.dataset.fmt));
+  });
+
+  if (form) {
+    form.addEventListener('submit', async (ev) => {
+      ev.preventDefault();
+      const preset = document.getElementById('fm-preset').value;
+      const rounds = document.getElementById('fm-rounds').value;
+      statusEl.textContent = `正在编译 ${preset.toUpperCase()} (${rounds} 轮) 四格式模型并调用 PySAT + Z3 现场验算…`;
+      dlEl.innerHTML = '';
+      try {
+        const resp = await fetch(`/api/formal-export.json?preset=${encodeURIComponent(preset)}&rounds=${encodeURIComponent(rounds)}`);
+        const d = await resp.json();
+        if (d.error) { statusEl.textContent = '错误：' + d.error; return; }
+        lastExports = d.exports;
+        const cnf = d.exports.dimacs_cnf;
+        const smt = d.exports.smt_lib2;
+        const lp = d.exports.cplex_lp;
+        const mzn = d.exports.minizinc;
+        statusEl.innerHTML = `✅ 编译并验算完成：<strong>${d.preset.toUpperCase()} (${d.rounds}r)</strong> | `
+          + `CNF: <code>${cnf.variables} vars / ${cnf.clauses} clauses (PySAT=${cnf.pysat_status || cnf.verified})</code> | `
+          + `SMT2: <code>Z3=${smt.z3_status || smt.verified}</code> | `
+          + `LP: <code>${lp.constraints} constraints</code> | `
+          + `MZN: <code>${mzn.constraints} constraints</code>`;
+        const fmts = [['dimacs_cnf', '.cnf'], ['smt_lib2', '.smt2'], ['cplex_lp', '.lp'], ['minizinc', '.mzn']];
+        dlEl.innerHTML = fmts.map(([k, ext]) =>
+          `<a class="btn-secondary small" href="/api/formal-download?preset=${encodeURIComponent(preset)}&rounds=${encodeURIComponent(rounds)}&fmt=${k}">⬇ ${ext}</a>`
+        ).join('');
+        tabsEl.style.display = 'flex';
+        showFormat(curFmt);
+      } catch (err) {
+        statusEl.textContent = '请求失败：' + err;
+      }
+    });
+  }
+})();
+</script>
+{% endblock %}

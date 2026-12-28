@@ -16,7 +16,8 @@
 | **Exp 6** | Wave-2 宽轨迹 MDS + 条件立方 + 物理 DFA/CPA/SIFA + 量子 MAXDEPTH | 12 扩散层 + 3 条件立方 + 3 物理攻击 + 13 量子原语 | 12/12 CP-SAT 4r 最优、Ascon 3r 320/320 坍缩、AES-128 DFA/CPA/SIFA 3/3 恢复、13 原语量子评估=`True` |
 | **Exp 7** | Wave-3 哈希多步修改/放牧 + Gohr 神经区分器/6r 密钥恢复 + 流密码代数/AO-CICO | 4 哈希攻击 + 5r/6r SPECK32 MLP + 2 流密码代数 + 7 AO/ZK 原语 | 192 中立比特/16 叶钻石树、SPECK32 5r 准确率 **80.0%** & 6r 密钥排名 **#1**、100% LFSR 恢复=`True` |
 | **Exp 8** | Wave-4 TWEAKEY CP-SAT 矩阵 + Lipmaa–Moriai/Wallén + ARX-DL + Feistel 5r 定理 | 9 可调密码 (4r SK vs TK1-3) + 8 ARX 全位扫描 + 65,536 对 Feistel 穷举 | Deoxys 4r `{'SK': 25, 'TK1': 10, 'TK2': 5, 'TK3': 1}` / SKINNY 4r `{'SK': 8, 'TK1': 2, 'TK2': 0, 'TK3': 0}`、XDP+/LAC+ 100% 精确、Feistel 0 命中=`True` |
-| **Exp 9** | Wave-5 全 56×S 盒精确 BCT/FBCT/DLCT 与 SPN 比特可分性积分 | 24×8-bit + 32×4-bit 真实 S 盒 + 3 SPN CP-SAT 积分 | AES `DU=4/BCT=6/FBCT=4/DLCT=16`、4-bit 冠军 MIBS `BCT=6/FBCT=4/DLCT=4`、全核验=`True` |
+| **Exp 9** | Wave-5 全 56×S 盒精确 BCT/FBCT/DLCT 与 SPN 比特可分性积分 | 24×8-bit + 32×4-bit 真实 S 盒 + 3 SPN CP-SAT 积分 | AES `DU=4/BCT=6/FBCT=4/DLCT=16`、4-bit 冠军 MIBS/Lilliput `BCT=6/FBCT=4/DLCT=4`、全核验=`True` |
+| **Exp 10** | Wave-6 全 14 种 SPN/GFN 截断不可能差分与零相关线性证明 | 8 SPN (CP-SAT INFEASIBLE) + 6 GFN (5 符号 U-Method) | AES 4r/4r、SKINNY 11r/9r、CRAFT 13r/13r、CLEFIA 9r、LBlock/TWINE 14r、WARP 21r 全核验=`True` |
 
 ---
 
@@ -374,3 +375,33 @@
 | `rectangle` | 4r | 60 | 6 | **6** | `optimal` | 2.298 |
 
 > **复现单条命令示例**：`symagent connectivity --division`
+
+---
+
+## 实验 10：Wave-6 全 14 种 SPN/GFN 截断不可能差分与零相关线性形式化证明
+
+### 10.1 SPN / 可调分组密码 CP-SAT 不可行性证明（`INFEASIBLE` + 阳性对照 `FEASIBLE`，总耗时 `9.5375s`）
+
+| SPN 算法 | 不可能差分 (ID) 证明轮数 | ID 见证 (in → out) | 零相关线性 (ZC) 证明轮数 | ZC 见证 (in → out) | 权威对照 |
+| --- | ---: | :---: | ---: | :---: | --- |
+| **AES-128** (`aes`) | **4r** | `[0]→[0]` | **4r** | `[0]→[0]` | Biham-Keller 2000 (4r ID) / Bogdanov-Rijmen 2011 (4r ZC) |
+| **LED-64** (`led`) | **4r** | `[0]→[0]` | **4r** | `[0]→[0]` | Guo et al. CHES 2011 (4r MDS ID/ZC) |
+| **Anubis-128** (`anubis`) | **4r** | `[0]→[0]` | **4r** | `[0]→[0]` | Barreto-Rijmen NESSIE 2000 (4r Involutive MDS ID/ZC) |
+| **Joltik-BC-64** (`joltik`) | **4r** | `[0]→[0]` | **4r** | `[0]→[0]` | Jean-Nikolic-Peyrin 2014 (4r SK MDS ID/ZC) |
+| **SKINNY-64/128** (`skinny`) | **11r** | `[0]→[8]` | **9r** | `[0]→[0]` | Beierle et al. CRYPTO 2016 / Abdelkhalek ToSC 2017 (11r ID / 9r ZC) |
+| **MIDORI-64** (`midori`) | **6r** | `[0]→[0]` | **6r** | `[0]→[0]` | Banik et al. ASIACRYPT 2015 / Chen-Wang 2016 (6r ID / 6r ZC) |
+| **CRAFT-64** (`craft`) | **13r** | `[8]→[8]` | **13r** | `[4]→[4]` | Beierle et al. ToSC 2019 (13r SK ID / ZC) |
+| **QARMA-64 (Forward)** (`qarma64`) | **6r** | `[0]→[0]` | **6r** | `[0]→[0]` | Avanzi ToSC 2017 (6r Almost-MDS ID/ZC) |
+
+### 10.2 Feistel / GFN 5 符号 U-Method 自动发现最大不可能差分轮数
+
+| GFN 架构 | 分支数 | 自动求证最大 ID 轮数 | 最深轮不可能对数 | 相遇轮 / 矛盾分支 | 权威对照 |
+| --- | ---: | ---: | ---: | :---: | --- |
+| **2-Branch Bijective Feistel** (`feistel-bijective`) | 2 | **5r** | 1 | `r=1, branch #1` | Knudsen 1998 (5r Impossible Differential) |
+| **CLEFIA (4-Word Type-2 GFN)** (`clefia`) | 4 | **9r** | 2 | `r=3, branch #2` | Tsunoo et al. FSE 2008 (9r Impossible Differential) |
+| **LBlock (16-Nibble Feistel)** (`lblock`) | 16 | **14r** | 64 | `r=7, branch #6` | Wu-Zhang ACNS 2011 (14r Impossible Differential) |
+| **TWINE (16-Nibble Type-2 GFN)** (`twine`) | 16 | **14r** | 64 | `r=6, branch #8` | Suzaki et al. SAC 2012 (14r Impossible Differential) |
+| **Lilliput (16-Nibble EGFN)** (`lilliput`) | 16 | **8r** | 24 | `r=3, branch #1` | 8r single-branch U-Method (13r multi-branch cancellation, Yang-Hu-Sun-Song 2017) |
+| **WARP-128 (32-Nibble Type-2 GFN)** (`warp`) | 32 | **21r** | 2 | `r=9, branch #30` | Banik et al. SAC 2020 (21r Impossible Differential) |
+
+> **复现单条命令示例**：`symagent impossible-zc`

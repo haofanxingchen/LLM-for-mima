@@ -1,7 +1,7 @@
 # SymAgent · 智能体对称密码分析与自主研究平台
 
 > **一句话说出你的研究目标，让 AI 自动检索知识库、自主规划多步求解方案、调用密码分析工具并输出可复核证据报告。**
-> 覆盖 **200 个已核验算法（458 组官方 KAT 100% 通过）**、**750 篇结构化文献（750/750 篇 100% 可运行复现 + 全库 BibTeX 导出）**、**155 项国际/国密标准**、**463 条攻击基准（100% 绑定论文出处、区分器轮数与积分平衡位 100% 完整）**、**56/56 张可执行方法卡（100.0% 全部已实现）**、**100 个代码/求解器模板**、**811 套 `SKILL.md` 技能包**、**20 个统一 SPN / 28 个 CipherDAG 形式化求解器（4 格式导出 + 形式化 UNSAT 证明）**、**9 大可调分组密码 TWEAKEY CP-SAT 活跃 S 盒证明器（`/tweakey-explorer`）**、**精确 ARX Lipmaa–Moriai XDP+ / Wallén LAC+ / 8 算法 DL 扫描与全 56×S 盒 BCT/FBCT/DLCT 连通表交互矩阵（`/arx-explorer`）**、**24×8-bit & 32×4-bit S 盒与 12 层宽轨迹 MDS 交互审计矩阵（`/sbox-explorer`）**、**Wave-1/2/3/4/5 全栈密码分析与 9 大可复现科学基准报告（`/benchmarks-report`）**、**全算法攻击轮数（`/attack-rounds`）、横向对比器（`/compare`）与全论文知识图谱（`/graph`，1,840 节点 / 6,283 边 / 0 孤立）**、**37 个高级 Agent 引擎** 与 **29 个原生 MCP 2.3 工具**。
+> 覆盖 **200 个已核验算法（458 组官方 KAT 100% 通过）**、**750 篇结构化文献（750/750 篇 100% 可运行复现 + 全库 BibTeX 导出）**、**155 项国际/国密标准**、**463 条攻击基准（100% 绑定论文出处、区分器轮数与积分平衡位 100% 完整）**、**56/56 张可执行方法卡（100.0% 全部已实现）**、**100 个代码/求解器模板**、**811 套 `SKILL.md` 技能包**、**20 个统一 SPN / 28 个 CipherDAG 形式化求解器 + 14 算法不可能差分/零相关自动证明与 4 格式导出工作坊（`/formal-studio`）**、**9 大可调分组密码 TWEAKEY CP-SAT 活跃 S 盒证明器（`/tweakey-explorer`）**、**精确 ARX Lipmaa–Moriai XDP+ / Wallén LAC+ / 8 算法 DL 扫描与全 56×S 盒 BCT/FBCT/DLCT 连通表交互矩阵（`/arx-explorer`）**、**24×8-bit & 32×4-bit S 盒与 12 层宽轨迹 MDS 交互审计矩阵（`/sbox-explorer`）**、**Wave-1–6 全栈密码分析与 10 大可复现科学基准报告（`/benchmarks-report`）**、**全算法攻击轮数（`/attack-rounds`）、横向对比器（`/compare`）与全论文知识图谱（`/graph`，1,840 节点 / 6,283 边 / 0 孤立）**、**38 个高级 Agent 引擎** 与 **30 个原生 MCP 2.3 工具**。
 
 > 📖 **完整上手手册**：请阅读 [《SymAgent 用户指南》](docs/用户指南.md) —— 安装部署、Web 副驾 / 可视化工作台 / 命令行三种用法、典型研究实战与常见问题排查。
 
@@ -41,8 +41,8 @@ symagent ask                        # 进入交互式多轮副驾（输入 1/2/3
 ## 🧩 三大一体化工作模式
 
 1. **✨ 智能副驾（Web `/copilot` · CLI `symagent ask`）**：自然语言描述目标 → 自动解析算法与意图 → 语义检索知识库 → 规划多步实验 → 调用真实求解器并独立核验 → 输出中文报告（支持一键导出 `.md` 报告与推荐追问）。
-2. **🎛️ 可视化操作工作台与交互仪表盘（Web `/workbench` · `/attack-rounds` · `/compare` · `/sbox-explorer` · `/tweakey-explorer` · `/arx-explorer` · `/benchmarks-report`）**：鼠标点选运行 **200 算法 KAT 验签**、**28 预设 CLAASP `CipherDAG`** 差分/线性/雪崩分析、**4 格式形式化模型编译与一键下载**（`.cnf` / `.smt2` / `.lp` / `.mzn`）、**9 大可调密码 TWEAKEY CP-SAT 交互矩阵**、**ARX Lipmaa-Moriai XDP+ / Wallén LAC+ 交互计算器与 56×S 盒精确 BCT/FBCT/DLCT 矩阵**、**Wave-1–5 全栈密码分析套件**、**24×8-bit & 32×4-bit S 盒与 12 层宽轨迹 MDS 交互矩阵**、**750 篇论文一键复现与 BibTeX 导出（`/api/bibliography.bib`）**、**200 算法攻击轮数与横向对比器** 与 **9 大可复现科学基准可视化报告**。
-3. **⌨️ 命令行工作台（Web `/console` · 任意页面 `` Ctrl+` `` · 本地终端）**：网页内嵌安全终端与本地 `symagent` CLI（含 `spn-hull`、`rebound`、`mitm-dag`、`empirical-verify`、`audit-sboxes-8bit`、`dag-prove`、`wide-trail`、`tweakey`、`arx-dl`、`connectivity`、`cond-cube`、`dfa-cpa`、`quantum-eval`、`hash-collision`、`neural-dist`、`alg-ao`、`export-bibtex`、`attack-frontier` 等子命令）完全一致，随时无缝切换。
+2. **🎛️ 可视化操作工作台与交互仪表盘（Web `/workbench` · `/formal-studio` · `/attack-rounds` · `/compare` · `/sbox-explorer` · `/tweakey-explorer` · `/arx-explorer` · `/benchmarks-report`）**：鼠标点选运行 **200 算法 KAT 验签**、**28 预设 CLAASP `CipherDAG`** 差分/线性/雪崩分析、**4 格式形式化模型实时编译预览与一键下载（`/formal-studio`）**（`.cnf` / `.smt2` / `.lp` / `.mzn`）、**14 算法不可能差分与零相关自动证明矩阵（8 SPN CP-SAT + 6 GFN 5 符号 U-Method）**、**9 大可调密码 TWEAKEY CP-SAT 交互矩阵**、**ARX Lipmaa-Moriai XDP+ / Wallén LAC+ 交互计算器与 56×S 盒精确 BCT/FBCT/DLCT 矩阵**、**Wave-1–6 全栈密码分析套件**、**24×8-bit & 32×4-bit S 盒与 12 层宽轨迹 MDS 交互矩阵**、**750 篇论文一键复现与 BibTeX 导出（`/api/bibliography.bib`）**、**200 算法攻击轮数与横向对比器** 与 **10 大可复现科学基准可视化报告**。
+3. **⌨️ 命令行工作台（Web `/console` · 任意页面 `` Ctrl+` `` · 本地终端）**：网页内嵌安全终端与本地 `symagent` CLI（含 `spn-hull`、`rebound`、`mitm-dag`、`empirical-verify`、`audit-sboxes-8bit`、`dag-prove`、`impossible-zc`、`wide-trail`、`tweakey`、`arx-dl`、`connectivity`、`cond-cube`、`dfa-cpa`、`quantum-eval`、`hash-collision`、`neural-dist`、`alg-ao`、`export-bibtex`、`attack-frontier` 等子命令）完全一致，随时无缝切换。
 
 ---
 
@@ -51,10 +51,10 @@ symagent ask                        # 进入交互式多轮副驾（输入 1/2/3
 | 维度 | 当前实测规模 | 代表能力与模块 |
 | --- | --- | --- |
 | **参考算法动物园** | **200/200 算法 · 458/458 KAT** | 里程碑全覆盖 **NIST SP 800-38A–F + ISO 19772 全模式与完整 OCB1/2/3 三部曲 + CBC/ECBC-MAC**、**国密/5G 全家桶**（SM4-GCM/CCM/CMAC/XTS、HMAC-SM3、ZUC-128 & **5G ZUC-256**）、**俄罗斯 GOST RFC 9058 双 MGM**（Kuznyechik-MGM & Magma-MGM）、**BLAKE2 全家桶**（BLAKE2b/s & 并行树 **BLAKE2bp/sp**）、**NIST SP 800-185 4/4 + SP 800-232 (2025) Ascon-XOF128**、**NIST LWC 全系**（含 Xoodyak Hash/AEAD、Lilliput、RoadRunneR）、**CAESAR + eSTREAM 100%**、**ChaCha20/12/8 & Salsa20/12 & SipHash-1-3** 及 **ZK/STARK 算术友好家族**（Rescue-XLIX/Hydra/Arion/Tip5/Monolith/Poseidon2 等，详见 [200 算法攻击轮数总表](docs/cipher_attack_rounds.md) 与 `/attack-rounds` · `/compare`） |
-| **自动化求解与导出** | **20 SPN · 28 DAG · 9 TWEAKEY · 8 ARX** | `CipherDAG` 精确差分/精确线性/完备 CP-SAT 不可能差分与零相关证明；**9 大可调分组密码 TWEAKEY CP-SAT 活跃 S 盒证明（`/tweakey-explorer`）**；**精确 Lipmaa–Moriai XDP+ / Wallén LAC+ 交互计算器、8 算法 ARX-DL 扫描、5 轮双射 Feistel 定理与 56×S 盒精确 BCT/FBCT/DLCT 矩阵（`/arx-explorer`）**；一键导出并验证 DIMACS CNF / SMT-LIB2 / CPLEX LP / MiniZinc |
-| **高级分析与审计引擎** | **37 个引擎 · 24×8b & 32×4b S 盒 · 12 MDS** | **Wave-1**：SPN 差分/线性壳聚类、Rebound/Super-Sbox、CipherDAG MitM/Biclique、Fresh-Key 实测校准、24×8b & 32×4b S 盒矩阵（`/sbox-explorer`）；**Wave-2**：12 层宽轨迹 MDS、Ascon/Trivium 条件立方、AES-128 物理 DFA/CPA/SIFA、13 原语后量子 Grover MAXDEPTH；**Wave-3**：MD4 多步修改/SHA-256 中立比特/可扩展二原像/16 叶钻石放牧、Gohr MLP 5r/6r 神经密钥恢复、Courtois-Meier & Meier-Staffelbach 流密码代数与 7 原语 AO/ZK CICO；**Wave-4/5**：9 密码 TWEAKEY CP-SAT、ARX-DL & Feistel MITM、**全 56×S 盒精确 BCT/FBCT/DLCT 桶/FWHT 审计与 SPN 比特可分性证明** |
+| **自动化求解与导出** | **20 SPN · 28 DAG · 14 ID/ZC · 9 TWEAKEY** | `CipherDAG` 精确差分/精确线性与 **14 算法不可能差分/零相关自动证明（8 SPN CP-SAT INFEASIBLE + 6 GFN 5 符号 U-Method：Feistel 5r / CLEFIA 9r / LBlock 14r / TWINE 14r / WARP 21r）**；**9 大可调分组密码 TWEAKEY CP-SAT 活跃 S 盒证明（`/tweakey-explorer`）**；**精确 Lipmaa–Moriai XDP+ / Wallén LAC+ 交互计算器、8 算法 ARX-DL 扫描与 56×S 盒精确 BCT/FBCT/DLCT 矩阵（`/arx-explorer`）**；**形式化工作坊（`/formal-studio`）** 一键导出并验证 DIMACS CNF / SMT-LIB2 / CPLEX LP / MiniZinc |
+| **高级分析与审计引擎** | **38 个引擎 · 24×8b & 32×4b S 盒 · 12 MDS** | **Wave-1**：SPN 差分/线性壳聚类、Rebound/Super-Sbox、CipherDAG MitM/Biclique、Fresh-Key 实测校准、24×8b & 32×4b S 盒矩阵（`/sbox-explorer`）；**Wave-2**：12 层宽轨迹 MDS、Ascon/Trivium 条件立方、AES-128 物理 DFA/CPA/SIFA、13 原语后量子 Grover MAXDEPTH；**Wave-3**：MD4 多步修改/SHA-256 中立比特/可扩展二原像/16 叶钻石放牧、Gohr MLP 5r/6r 神经密钥恢复、Courtois-Meier & Meier-Staffelbach 流密码代数与 7 原语 AO/ZK CICO；**Wave-4/5/6**：9 密码 TWEAKEY CP-SAT、ARX-DL & Feistel MITM、**全 56×S 盒精确 BCT/FBCT/DLCT 桶/FWHT 审计与 SPN 比特可分性证明**、**14 算法不可能差分与零相关形式化证明器（`/formal-studio`）** |
 | **知识库与论文复现** | **750 文献 · 750/750 复现 · 811 技能** | 覆盖 A–K 全方向；**155 项国际/国密标准**；**56/56 张方法卡（100.0% 全部已实现）**；**100 个代码/求解器模板**；**750/750 篇 100% 可一键运行复现 + 全库 BibTeX（[`docs/bibliography.bib`](docs/bibliography.bib)）**；**811 套 `SKILL.md` 技能包**；**全论文语义知识图谱（1,840 节点 / 6,283 边 / 0 孤立，`/graph` + `docs/paper_knowledge_graph.html`）** |
-| **多智能体与 MCP 2.3** | **84 工具 · 29 MCP 工具 · 独立盲审** | 8 角色硬白名单与隔离（`standard`/`clean_room`/`zero_import`）、Web 后台串行队列（`/team`）、**两阶段 SHA-256 不可变首稿盲审（`/reviews`）**、长程自主探索循环（`/missions`）、有界活记忆、全文文献库、异步长程计算、证据链哈希校验与 **MCP Server 2.3（29 工具）** |
+| **多智能体与 MCP 2.3** | **85 工具 · 30 MCP 工具 · 独立盲审** | 8 角色硬白名单与隔离（`standard`/`clean_room`/`zero_import`）、Web 后台串行队列（`/team`）、**两阶段 SHA-256 不可变首稿盲审（`/reviews`）**、长程自主探索循环（`/missions`）、有界活记忆、全文文献库、异步长程计算、证据链哈希校验与 **MCP Server 2.3（30 工具）** |
 
 ---
 
@@ -67,9 +67,9 @@ symagent/
 ├─ kb/                          # 知识库唯一事实源（ciphers / literature / standards / benchmarks / methods / skills）
 ├─ src/symagent/
 │  ├─ ciphers/                  # 200 个官方 KAT 核验参考算法实现（458/458 向量）
-│  ├─ analysis/                 # Wave-1–5 全栈引擎（56/56 方法卡 + 56×S盒 BCT/FBCT/DLCT）+ 750 篇实时复现套件
-│  ├─ agent/                    # ReAct 循环、84 工具（37 高级引擎）、枚举自纠、反空转护栏、会话管理
-│  ├─ mcp_server.py             # 原生零依赖 MCP Server 2.3（29 工具）
+│  ├─ analysis/                 # Wave-1–6 全栈引擎（56/56 方法卡 + 56×S盒连通表 + 14算法 ID/ZC 证明）+ 750 篇实时复现套件
+│  ├─ agent/                    # ReAct 循环、85 工具（38 高级引擎）、枚举自纠、反空转护栏、会话管理
+│  ├─ mcp_server.py             # 原生零依赖 MCP Server 2.3（30 工具）
 │  ├─ copilot.py                # 智能副驾引擎
 │  ├─ web_console.py            # 可视化工作台 & 网页命令行后端
 │  ├─ web_jobs.py               # Web 后台串行任务队列
@@ -88,5 +88,5 @@ symagent/
 ## 📚 文档与工程纪律
 
 - **使用说明**：[《SymAgent 用户指南》](docs/用户指南.md)
-- **核心专题**：[7 大科学基准与可复现证据报告](docs/platform_research_benchmarks.md) · [175 算法攻击轮数与论文出处总表](docs/cipher_attack_rounds.md) · [全 690 篇论文知识图谱](docs/paper_knowledge_graph.md) · [全库 690 篇 BibTeX 文献库](docs/bibliography.bib) · [多角色团队](docs/team.md) · [有界活记忆](docs/living-memory.md) · [全文库与蒸馏](docs/library-and-distillation.md) · [异步长程计算](docs/async-compute.md) · [CipherLab 借鉴对照](docs/cipherlab-borrowings.md) · [平台能力审计](docs/platform-gaps.md) · [知识库四子库审计](docs/teacher-kb-gaps.md)
+- **核心专题**：[10 大科学基准与可复现证据报告](docs/platform_research_benchmarks.md) · [200 算法攻击轮数与论文出处总表](docs/cipher_attack_rounds.md) · [全 750 篇论文知识图谱](docs/paper_knowledge_graph.md) · [全库 750 篇 BibTeX 文献库](docs/bibliography.bib) · [多角色团队](docs/team.md) · [有界活记忆](docs/living-memory.md) · [全文库与蒸馏](docs/library-and-distillation.md) · [异步长程计算](docs/async-compute.md) · [CipherLab 借鉴对照](docs/cipherlab-borrowings.md) · [平台能力审计](docs/platform-gaps.md) · [知识库四子库审计](docs/teacher-kb-gaps.md)
 - **科学边界**：所有缩减轮、小域与经验采样结论均显式标注 `model_boundary` / `scope_boundary`，不外推为全轮破译；负结果同样入库留痕。

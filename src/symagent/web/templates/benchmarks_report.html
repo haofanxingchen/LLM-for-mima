@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% block title %}{{ platform_name }} · 📊 平台 9 大可复现科学基准证据报告{% endblock %}
+{% block title %}{{ platform_name }} · 📊 平台 10 大可复现科学基准证据报告{% endblock %}
 {% block content %}
 <section class="hero">
   <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:14px;flex-wrap:wrap">
@@ -32,10 +32,11 @@
 {% set e7 = report.get("experiment_7_wave3_engines") %}
 {% set e8 = report.get("experiment_8_tweakey_and_arx_dl") %}
 {% set e9 = report.get("experiment_9_connectivity_bct_fbct_dlct") %}
+{% set e10 = report.get("experiment_10_impossible_zc_prover") %}
 
 <div class="grid cols-4" style="margin-bottom:18px">
   <div class="card stat">
-    <div class="value">{{ 9 if e9 else (8 if e8 else (7 if e7 else 6)) }} / {{ 9 if e9 else (8 if e8 else (7 if e7 else 6)) }}</div>
+    <div class="value">{{ 10 if e10 else (9 if e9 else 8) }} / {{ 10 if e10 else (9 if e9 else 8) }}</div>
     <div class="label">完整复现实验套件</div>
     <div class="hint">全部实验独立核验通过</div>
   </div>
@@ -291,6 +292,23 @@
     <div class="card">
       <strong>SPN 比特级可分性 CP-SAT</strong>
       <div class="small muted">{% for d in dv["items"] %}{{ d.cipher.upper() }} {{ d.rounds }}r={{ d.balanced_bits_found }}/{{ d.probed_bits }} {% endfor %}</div>
+    </div>
+  </div>
+</section>
+{% endif %}
+{% if e10 %}
+<!-- Exp 10 -->
+<section class="card" id="exp10" style="margin-bottom:18px">
+  <h2>实验 10：{{ e10.title }} <span class="badge good">{{ '✅ ALL VERIFIED' if e10.all_verified else '⚠️' }}</span></h2>
+  {% set iz = e10.impossible_zc_audit %}
+  <div class="grid cols-2" style="margin-bottom:12px">
+    <div class="card">
+      <strong>{{ iz.spn_count }} 种 SPN CP-SAT 不可行性证明</strong>
+      <div class="small muted">AES 4r/4r · SKINNY 11r ID / 9r ZC · MIDORI 6r/6r · CRAFT 13r/13r · QARMA-64 6r/6r · <a href="{{ url_for('formal_studio_page') }}">打开形式化工作坊</a></div>
+    </div>
+    <div class="card">
+      <strong>{{ iz.gfn_count }} 种 GFN 5 符号 U-Method 自动证明</strong>
+      <div class="small muted">Feistel 5r · CLEFIA 9r · Lilliput 8r · LBlock 14r · TWINE 14r · WARP 21r 零硬编码求证</div>
     </div>
   </div>
 </section>

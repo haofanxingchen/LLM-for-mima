@@ -1137,7 +1137,7 @@ TOOL_SCHEMAS: List[Dict[str, Any]] = [
         "type": "function",
         "function": {
             "name": "run_advanced_primitive",
-            "description": "Run one of SymAgent's 37 advanced cryptanalytic engines: impossible_boomerang, super_sbox_inbound, quantum_resources, simon_even_mansour, diamond_herding, ml_distinguisher, biclique_partition, branch_number, monomial_prediction, fast_correlation_lfsr, mitm_preimage, invariant_subspace, truncated_diff, sponge_collision_zerosum, dag_linear_and_stats, sbox_invariants_and_equiv, trail_realizability, blind_benchmark, frontier_cipher_analysis, export_formal_models, evolve_distinguisher, spn_hull_clustering, rebound_analyze, mitm_dag_analyze, empirical_verify, audit_8bit_sboxes, dag_formal_prove, wide_trail_audit, conditional_cube_analyze, physical_fault_suite, quantum_maxdepth_eval, hash_collision_suite, neural_distinguisher_train, algebraic_stream_ao_eval, tweakey_cpsat_analyze, arx_dl_analyze, or sbox_connectivity_audit.",
+            "description": "Run one of SymAgent's 38 advanced cryptanalytic engines: impossible_boomerang, super_sbox_inbound, quantum_resources, simon_even_mansour, diamond_herding, ml_distinguisher, biclique_partition, branch_number, monomial_prediction, fast_correlation_lfsr, mitm_preimage, invariant_subspace, truncated_diff, sponge_collision_zerosum, dag_linear_and_stats, sbox_invariants_and_equiv, trail_realizability, blind_benchmark, frontier_cipher_analysis, export_formal_models, evolve_distinguisher, spn_hull_clustering, rebound_analyze, mitm_dag_analyze, empirical_verify, audit_8bit_sboxes, dag_formal_prove, wide_trail_audit, conditional_cube_analyze, physical_fault_suite, quantum_maxdepth_eval, hash_collision_suite, neural_distinguisher_train, algebraic_stream_ao_eval, tweakey_cpsat_analyze, arx_dl_analyze, sbox_connectivity_audit, or impossible_zc_prove.",
             "parameters": {
                 "type": "object",
                 "properties": {
@@ -1181,6 +1181,7 @@ TOOL_SCHEMAS: List[Dict[str, Any]] = [
                             "tweakey_cpsat_analyze",
                             "arx_dl_analyze",
                             "sbox_connectivity_audit",
+                            "impossible_zc_prove",
                         ],
                     },
                     "cipher": {"type": "string", "default": "present"},
@@ -2647,6 +2648,19 @@ def execute_tool(name: str, arguments: Dict[str, Any], ctx: ToolContext) -> Dict
                 )
                 if bool(params.get("include_division", False)):
                     res["spn_division_audit"] = _ca.audit_spn_division_bounds()
+            elif prim == "impossible_zc_prove":
+                from ..analysis import impossible_zc_analyzer as _iz
+
+                c_iz = str(params.get("cipher") or "").strip().lower()
+                if c_iz in _iz.SPN_TRUNCATED_SPECS:
+                    sp = _iz.SPN_TRUNCATED_SPECS[c_iz]
+                    mode_iz = str(params.get("mode") or "impossible")
+                    r_iz = int(params.get("rounds") or (sp.known_zc_rounds if mode_iz == "zc" else sp.known_id_rounds))
+                    res = _iz.prove_spn_impossible_or_zc(c_iz, r_iz, mode=mode_iz)
+                elif c_iz:
+                    res = _iz.prove_gfn_umethod_impossible(c_iz)
+                else:
+                    res = _iz.audit_all_impossible_and_zc()
             else:
                 return {"ok": False, "result": f"unknown primitive: {prim}"}
             ok_flag = bool(res.get("verified", True))

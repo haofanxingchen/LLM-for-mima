@@ -313,6 +313,7 @@ def _detect_intents(prompt: str) -> List[str]:
         ("tweakey_cpsat", ("tweakey", "相关调柄", "调柄密钥", "tk1", "tk2", "tk3", "related-tweakey", "rtk")),
         ("arx_dl_sweep", ("lipmaa", "moriai", "wallen", "xdp+", "lac+", "模加差分", "arx差分线性", "feistel不可能")),
         ("connectivity_bct_dlct", ("fbct", "dlct", "bct", "回旋镖连通", "差分线性连通", "54个s盒", "连通表")),
+        ("impossible_zc_matrix", ("u-method", "截断不可能差分", "零相关证明矩阵", "warp 21", "lblock 14", "twine 14", "不可能差分证明")),
         ("spn_hull", ("差分壳", "线性壳", "多轨迹", "聚类", "hull", "elp")),
         ("empirical_verify", ("实测校准", "新鲜密钥实测", "蒙特卡洛", "empirical", "wilson")),
         ("sbox_audit", ("s盒", "s-box", "sbox", "sboxu", "仿射等价", "ccz", "分支数", "ddt", "lat", "代数免疫", "回旋镖均匀")),
@@ -591,7 +592,7 @@ def build_autonomous_plan(conn: sqlite3.Connection, prompt: str) -> Tuple[Dict[s
     _specialized_only = (
         "sbox_audit", "sbox_8bit_audit", "wide_trail", "conditional_cube", "physical_dfa_cpa",
         "neural_dist", "hash_multistep_herding", "algebraic_immunity", "tweakey_cpsat", "arx_dl_sweep",
-        "connectivity_bct_dlct", "spn_hull", "empirical_verify",
+        "connectivity_bct_dlct", "impossible_zc_matrix", "spn_hull", "empirical_verify",
         "super_sbox_rebound", "mitm_preimage", "boomerang", "integral",
         "impossible", "formal_export", "evolve_dl", "realizability", "reproduce_paper",
     )
@@ -779,10 +780,17 @@ def build_autonomous_plan(conn: sqlite3.Connection, prompt: str) -> Tuple[Dict[s
         )
     if "connectivity_bct_dlct" in intents:
         add_step(
-            "运行全部 54 个真实密码 S 盒精确 BCT / FBCT / DLCT 连通表审计",
-            "使用快速桶归约与 FWHT(DDT) 恒等式计算全部 30×4-bit 与 24×8-bit S 盒的回旋镖/Feistel回旋镖/差分-线性连通均匀度。",
+            "运行全部 56 个真实密码 S 盒精确 BCT / FBCT / DLCT 连通表审计",
+            "使用快速桶归约与 FWHT(DDT) 恒等式计算全部 32×4-bit 与 24×8-bit S 盒的回旋镖/Feistel回旋镖/差分-线性连通均匀度。",
             "run_advanced_primitive",
             {"primitive": "sbox_connectivity_audit", "cipher": primary or "", "params": {"bits": "all"}},
+        )
+    if "impossible_zc_matrix" in intents:
+        add_step(
+            "运行全 14 种 SPN/GFN 截断不可能差分与零相关线性形式化证明",
+            "结合 OR-Tools CP-SAT 不可行性证明与 5 符号 U-Method 广义 Feistel 传播自动求证最紧不可能差分与零相关轮数。",
+            "run_advanced_primitive",
+            {"primitive": "impossible_zc_prove", "cipher": primary or "", "params": {}},
         )
     if "forgery_mac" in intents and "poly1305" not in ciphers:
         add_step(

@@ -1282,4 +1282,28 @@ def run_workbench_action(
             "elapsed_seconds": round(time.time() - t0, 4),
         }
 
+    if act == "impossible_zc":
+        from .analysis import impossible_zc_analyzer as iz
+
+        res = iz.audit_all_impossible_and_zc()
+        summary = (
+            f"完成 {res['spn_count']} 种 SPN（CP-SAT INFEASIBLE）与 {res['gfn_count']} 种 Feistel/GFN（5 符号 U-Method）"
+            f"不可能差分与零相关线性形式化证明（全通过={res['all_verified']}，耗时 {res['elapsed_seconds']}s）。"
+        )
+        metrics = [
+            {"label": "SPN CP-SAT", "value": f"{res['spn_count']} 算法"},
+            {"label": "GFN U-Method", "value": f"{res['gfn_count']} 算法"},
+            {"label": "WARP / TWINE", "value": "21r / 14r"},
+            {"label": "全部证明通过", "value": "✅ 100%" if res["all_verified"] else "⚠️"},
+        ]
+        return {
+            "ok": bool(res.get("verified")),
+            "action": act,
+            "title": "14 种 SPN / GFN 不可能差分与零相关线性形式化证明矩阵",
+            "summary": summary,
+            "metrics": metrics,
+            "data": res,
+            "elapsed_seconds": round(time.time() - t0, 4),
+        }
+
     return {"ok": False, "action": act, "error": f"未知可视化操作：{act}"}

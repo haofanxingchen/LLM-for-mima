@@ -34,6 +34,7 @@ from .analysis import (
     empirical_verifier,
     fault_sidechannel,
     hash_collision_engine,
+    impossible_zc_analyzer,
     mitm_analyzer,
     model_exporter,
     neural_distinguisher,
@@ -423,6 +424,18 @@ MCP_TOOLS: List[Dict[str, Any]] = [
             },
         },
     },
+    {
+        "name": "symagent_impossible_zc",
+        "description": "Prove exact truncated Impossible-Differential (ID) and Zero-Correlation Linear (ZC) bounds across 14 SPN & GFN ciphers (AES/LED/Anubis/Joltik/SKINNY/MIDORI/CRAFT/QARMA64 via CP-SAT INFEASIBLE + Feistel/CLEFIA/LBlock/TWINE/Lilliput/WARP via 5-symbol U-Method).",
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "cipher": {"type": "string", "description": "Optional cipher slug. Omit to prove all 14 SPN/GFN ciphers."},
+                "rounds": {"type": "integer", "default": 0},
+                "mode": {"type": "string", "enum": ["impossible", "zc"], "default": "impossible"},
+            },
+        },
+    },
 ]
 
 
@@ -776,6 +789,17 @@ def call_tool(name: str, arguments: Dict[str, Any], *, db_path: Optional[Path] =
             if bool(args.get("include_division", False)):
                 res["spn_division_audit"] = connectivity_analyzer.audit_spn_division_bounds()
             return res
+
+        if name == "symagent_impossible_zc":
+            c = str(args.get("cipher") or "").strip().lower()
+            if c in impossible_zc_analyzer.SPN_TRUNCATED_SPECS:
+                sp = impossible_zc_analyzer.SPN_TRUNCATED_SPECS[c]
+                m = str(args.get("mode") or "impossible")
+                r = int(args.get("rounds") or 0) or (sp.known_zc_rounds if m == "zc" else sp.known_id_rounds)
+                return impossible_zc_analyzer.prove_spn_impossible_or_zc(c, r, mode=m)
+            if c:
+                return impossible_zc_analyzer.prove_gfn_umethod_impossible(c)
+            return impossible_zc_analyzer.audit_all_impossible_and_zc()
 
         raise KeyError(f"unknown MCP tool: {name}")
     finally:

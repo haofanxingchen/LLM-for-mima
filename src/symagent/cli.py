@@ -4405,6 +4405,13 @@ def build_parser() -> argparse.ArgumentParser:
     conn_p.add_argument("--json", action="store_true")
     conn_p.set_defaults(func=cmd_connectivity)
 
+    iz_p = sub.add_parser("impossible-zc", help="🔒 全 14 种 SPN/GFN 截断不可能差分与零相关线性形式化证明（CP-SAT + 5 符号 U-Method）")
+    iz_p.add_argument("--cipher", default="", help="可选算法名 (aes/skinny/midori/craft/qarma64/clefia/lblock/twine/lilliput/warp 等)")
+    iz_p.add_argument("--rounds", type=int, default=0)
+    iz_p.add_argument("--mode", choices=["impossible", "zc"], default="impossible")
+    iz_p.add_argument("--json", action="store_true")
+    iz_p.set_defaults(func=cmd_impossible_zc)
+
     return p
 
 
@@ -4852,6 +4859,34 @@ def cmd_connectivity(args: argparse.Namespace) -> int:
         if "spn_division_audit" in res:
             for d in res["spn_division_audit"]["items"]:
                 print(f"  [Division] {d['cipher']:10s} {d['rounds']}r ({d['active_bits_count']} active): balanced={d['balanced_bits_found']}/{d['probed_bits']} ({d['status']})")
+    return 0
+
+
+def cmd_impossible_zc(args: argparse.Namespace) -> int:
+    from .analysis import impossible_zc_analyzer as iz
+
+    c = (args.cipher or "").strip().lower()
+    if c:
+        if c in iz.SPN_TRUNCATED_SPECS:
+            sp = iz.SPN_TRUNCATED_SPECS[c]
+            r = args.rounds if args.rounds > 0 else (sp.known_zc_rounds if args.mode == "zc" else sp.known_id_rounds)
+            res = iz.prove_spn_impossible_or_zc(c, r, mode=args.mode)
+        else:
+            res = iz.prove_gfn_umethod_impossible(c)
+        if args.json:
+            print(json.dumps(res, ensure_ascii=False, indent=2))
+        else:
+            print(json.dumps(res, ensure_ascii=False, indent=2))
+        return 0
+    res = iz.audit_all_impossible_and_zc()
+    if args.json:
+        print(json.dumps(res, ensure_ascii=False, indent=2))
+    else:
+        print(f"=== 全 {res['total_ciphers']} 种 SPN/GFN 不可能差分与零相关线性形式化证明 | all_verified={res['all_verified']} ({res['elapsed_seconds']}s) ===")
+        for x in res["spn_items"]:
+            print(f"  [SPN] {x['cipher']:10s}: ID={x['id_rounds_proven']}r ({x['id_verified']}) | ZC={x['zc_rounds_proven']}r ({x['zc_verified']})")
+        for g in res["gfn_items"]:
+            print(f"  [GFN] {g['cipher']:18s}: max_ID={g['max_proven_id_rounds']}r (pairs={g['impossible_pairs_at_max_round']}, meet=r{g['witness']['meet_round']})")
     return 0
 
 

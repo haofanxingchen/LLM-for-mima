@@ -38,6 +38,7 @@ from symagent.analysis import (
     empirical_verifier,
     fault_sidechannel,
     hash_collision_engine,
+    impossible_zc_analyzer,
     mitm_analyzer,
     model_exporter,
     neural_distinguisher,
@@ -655,7 +656,7 @@ def run_experiment_8_tweakey_and_arx_dl() -> Dict[str, Any]:
 
 
 def run_experiment_9_connectivity_bct_fbct_dlct() -> Dict[str, Any]:
-    """Experiment 9: All 54 Real Cipher S-Boxes Exact BCT/FBCT/DLCT Connectivity Audit + SPN Bit-Division Integral Prover."""
+    """Experiment 9: All 56 Real Cipher S-Boxes Exact BCT/FBCT/DLCT Connectivity Audit + SPN Bit-Division Integral Prover."""
     t0 = time.time()
     conn_audit = connectivity_analyzer.audit_all_sbox_connectivity(bits="all")
     div_audit = connectivity_analyzer.audit_spn_division_bounds(timeout=10.0)
@@ -664,6 +665,18 @@ def run_experiment_9_connectivity_bct_fbct_dlct() -> Dict[str, Any]:
         "sbox_connectivity": conn_audit,
         "spn_division_audit": div_audit,
         "all_verified": bool(conn_audit["verified"] and div_audit["verified"]),
+        "elapsed_seconds": round(time.time() - t0, 3),
+    }
+
+
+def run_experiment_10_impossible_zc_prover() -> Dict[str, Any]:
+    """Experiment 10: 14-Cipher Truncated Impossible-Differential & Zero-Correlation Linear Formal Prover (CP-SAT + 5-Symbol U-Method)."""
+    t0 = time.time()
+    iz = impossible_zc_analyzer.audit_all_impossible_and_zc()
+    return {
+        "title": f"Wave-6 全 {iz['total_ciphers']} 种 SPN/GFN 截断不可能差分与零相关线性形式化证明（CP-SAT + U-Method）",
+        "impossible_zc_audit": iz,
+        "all_verified": bool(iz["all_verified"]),
         "elapsed_seconds": round(time.time() - t0, 3),
     }
 
@@ -678,6 +691,7 @@ def render_markdown_report(bundle: Dict[str, Any]) -> str:
     e7 = bundle["experiment_7_wave3_engines"]
     e8 = bundle.get("experiment_8_tweakey_and_arx_dl")
     e9 = bundle.get("experiment_9_connectivity_bct_fbct_dlct")
+    e10 = bundle.get("experiment_10_impossible_zc_prover")
 
     n_spn = e1["diff_spn_count"]
     n_sb8 = e4["count"]
@@ -721,7 +735,12 @@ def render_markdown_report(bundle: Dict[str, Any]) -> str:
         dv = e9["spn_division_audit"]
         ab = co["aes_canonical_bounds"]
         lines.append(
-            f"| **Exp 9** | Wave-5 全 {co['total_sboxes']}×S 盒精确 BCT/FBCT/DLCT 与 SPN 比特可分性积分 | {co['count_8bit']}×8-bit + {co['count_4bit']}×4-bit 真实 S 盒 + {dv['count']} SPN CP-SAT 积分 | AES `DU={ab['du']}/BCT={ab['bct_uniformity']}/FBCT={ab['fbct_uniformity']}/DLCT={ab['dlct_uniformity']}`、4-bit 冠军 MIBS `BCT=6/FBCT=4/DLCT=4`、全核验=`{e9['all_verified']}` |"
+            f"| **Exp 9** | Wave-5 全 {co['total_sboxes']}×S 盒精确 BCT/FBCT/DLCT 与 SPN 比特可分性积分 | {co['count_8bit']}×8-bit + {co['count_4bit']}×4-bit 真实 S 盒 + {dv['count']} SPN CP-SAT 积分 | AES `DU={ab['du']}/BCT={ab['bct_uniformity']}/FBCT={ab['fbct_uniformity']}/DLCT={ab['dlct_uniformity']}`、4-bit 冠军 MIBS/Lilliput `BCT=6/FBCT=4/DLCT=4`、全核验=`{e9['all_verified']}` |"
+        )
+    if e10:
+        iz = e10["impossible_zc_audit"]
+        lines.append(
+            f"| **Exp 10** | Wave-6 全 {iz['total_ciphers']} 种 SPN/GFN 截断不可能差分与零相关线性证明 | {iz['spn_count']} SPN (CP-SAT INFEASIBLE) + {iz['gfn_count']} GFN (5 符号 U-Method) | AES 4r/4r、SKINNY 11r/9r、CRAFT 13r/13r、CLEFIA 9r、LBlock/TWINE 14r、WARP 21r 全核验=`{e10['all_verified']}` |"
         )
     lines += [
         "",
@@ -1052,6 +1071,41 @@ def render_markdown_report(bundle: Dict[str, Any]) -> str:
             "> **复现单条命令示例**：`symagent connectivity --division`",
             "",
         ]
+    if e10:
+        iz = e10["impossible_zc_audit"]
+        lines += [
+            "---",
+            "",
+            f"## 实验 10：Wave-6 全 {iz['total_ciphers']} 种 SPN/GFN 截断不可能差分与零相关线性形式化证明",
+            "",
+            f"### 10.1 SPN / 可调分组密码 CP-SAT 不可行性证明（`INFEASIBLE` + 阳性对照 `FEASIBLE`，总耗时 `{iz['elapsed_seconds']}s`）",
+            "",
+            "| SPN 算法 | 不可能差分 (ID) 证明轮数 | ID 见证 (in → out) | 零相关线性 (ZC) 证明轮数 | ZC 见证 (in → out) | 权威对照 |",
+            "| --- | ---: | :---: | ---: | :---: | --- |",
+        ]
+        for x in iz["spn_items"]:
+            lines.append(
+                f"| **{x['name']}** (`{x['cipher']}`) | **{x['id_rounds_proven']}r** | `{x['id_witness'][0]}→{x['id_witness'][1]}` | "
+                f"**{x['zc_rounds_proven']}r** | `{x['zc_witness'][0]}→{x['zc_witness'][1]}` | {x['reference']} |"
+            )
+        lines += [
+            "",
+            "### 10.2 Feistel / GFN 5 符号 U-Method 自动发现最大不可能差分轮数",
+            "",
+            "| GFN 架构 | 分支数 | 自动求证最大 ID 轮数 | 最深轮不可能对数 | 相遇轮 / 矛盾分支 | 权威对照 |",
+            "| --- | ---: | ---: | ---: | :---: | --- |",
+        ]
+        for g in iz["gfn_items"]:
+            w = g["witness"]
+            lines.append(
+                f"| **{g['name']}** (`{g['cipher']}`) | {g['branches']} | **{g['max_proven_id_rounds']}r** | "
+                f"{g['impossible_pairs_at_max_round']} | `r={w['meet_round']}, branch #{w['contradiction_branch']}` | {g['reference']} |"
+            )
+        lines += [
+            "",
+            "> **复现单条命令示例**：`symagent impossible-zc`",
+            "",
+        ]
     return "\n".join(lines)
 
 
@@ -1089,9 +1143,13 @@ def main() -> int:
     exp8 = run_experiment_8_tweakey_and_arx_dl()
     print(f"      done in {exp8['elapsed_seconds']}s | all_verified={exp8['all_verified']}")
 
-    print("[9/9] Running Experiment 9: Wave-5 54-SBox Exact BCT/FBCT/DLCT & SPN Bit-Division Integral Prover...")
+    print("[9/10] Running Experiment 9: Wave-5 56-SBox Exact BCT/FBCT/DLCT & SPN Bit-Division Integral Prover...")
     exp9 = run_experiment_9_connectivity_bct_fbct_dlct()
     print(f"      done in {exp9['elapsed_seconds']}s | all_verified={exp9['all_verified']}")
+
+    print("[10/10] Running Experiment 10: Wave-6 14-Cipher Impossible-Differential & Zero-Correlation Prover...")
+    exp10 = run_experiment_10_impossible_zc_prover()
+    print(f"      done in {exp10['elapsed_seconds']}s | all_verified={exp10['all_verified']}")
 
     bundle = {
         "generated_at": dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
@@ -1106,6 +1164,7 @@ def main() -> int:
         "experiment_7_wave3_engines": exp7,
         "experiment_8_tweakey_and_arx_dl": exp8,
         "experiment_9_connectivity_bct_fbct_dlct": exp9,
+        "experiment_10_impossible_zc_prover": exp10,
     }
 
     json_path = ROOT / "data" / "platform_research_benchmarks.json"
