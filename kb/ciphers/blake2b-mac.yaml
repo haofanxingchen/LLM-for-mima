@@ -1,0 +1,48 @@
+cipher:
+  slug: blake2b-mac
+  name: BLAKE2b-MAC
+  family: mac
+  structure: IETF RFC 7693 Single-Pass Native Keyed 64-Bit ARX MAC
+  block_bits: 1024
+  key_bits: 512
+  rounds: 12
+  year: 2015
+  standard: IETF RFC 7693 §2.5 / §3.2 (Keyed BLAKE2b)
+  verified: true
+  description: IETF RFC 7693 定义的 64 位原生单遍带密钥认证码 BLAKE2b-MAC：在参数块中写入密钥字节长 kk 并将零填充的
+    128B 密钥作为首块吸收，天然免疫长度扩展攻击且速度优于 HMAC-SHA-512。
+  spec:
+    state_bits: 512
+    block_bits: 1024
+    key_bits: 512
+    rounds: 12
+    round_function: 12 轮 64-bit ARX ChaCha 风格混合（旋转 32/24/16/63）+ 末块取反终结标志。
+    key_schedule: 1..64 字节密钥写入参数块 kk 并零填充至 128 字节作为首个消息块吸收。
+    round_constants: SHA-512 平方根 IV 与 10 行 16 元消息字置换表 SIGMA。
+    linear_layer: 64-bit 循环右移 (32, 24, 16, 63) 与列/对角线 ARX 扩散。
+variants:
+- name: BLAKE2b-MAC-512
+  block_bits: 1024
+  key_bits: 512
+  rounds: 12
+  notes: RFC 7693 64B 密钥 / 512-bit 标签标准变体
+components:
+- kind: arx_mac
+  name: RFC 7693 Native Keyed BLAKE2b Compression
+  source: IETF RFC 7693
+  spec:
+    rounds: 12
+    key_max_bytes: 64
+test_vectors:
+- variant: BLAKE2b-MAC-512
+  key_hex: 000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f202122232425262728292a2b2c2d2e2f303132333435363738393a3b3c3d3e3f
+  plaintext_hex: ''
+  ciphertext_hex: 10ebb67700b1868efb4417987acf4690ae9d972fb7a590c2f02871799aaa4786b5e996e8f0f4eb981fc214b005f42d2ff4233499391653df7aefcbc13fc51568
+  source: Official BLAKE2b keyed empty-input KAT (cross-verified vs hashlib.blake2b)
+  verified: true
+- variant: BLAKE2b-MAC-512
+  key_hex: 000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f202122232425262728292a2b2c2d2e2f303132333435363738393a3b3c3d3e3f
+  plaintext_hex: '00'
+  ciphertext_hex: 961f6dd1e4dd30f63901690c512e78e4b45e4742ed197c3c5e45c549fd25f2e4187b0bc9fe30492b16b0d0bc4ef9b0f34c7003fac09a5ef1532e69430234cebd
+  source: Official BLAKE2b keyed 1-byte KAT (cross-verified vs hashlib.blake2b)
+  verified: true

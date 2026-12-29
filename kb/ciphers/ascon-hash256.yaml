@@ -1,0 +1,51 @@
+cipher:
+  slug: ascon-hash256
+  name: Ascon-Hash256 (SP 800-232)
+  family: hash
+  structure: NIST SP 800-232 (2025) Finalized Little-Endian Sponge Hash over Ascon-p[12]
+  block_bits: 64
+  key_bits: 0
+  rounds: 12
+  year: 2025
+  standard: NIST SP 800-232 §5.1 (2025 Final Lightweight Hash Standard)
+  verified: true
+  description: 2025 年正式定稿的 NIST SP 800-232 §5.1 轻量级哈希标准 Ascon-Hash256：采用小端字节序、64-bit
+    速率 r=8B、256-bit 容量与官方小端 IV 0x0000080100CC0002，与早期大端 Ascon-Hash v1.2 显式区分。
+  spec:
+    state_bits: 320
+    block_bits: 64
+    key_bits: 0
+    rounds: 12
+    permutation: 320-bit 12 轮 Ascon-p[12] 比特切片置换（5 路 64-bit 状态字）。
+    compression: 64-bit 小端速率海绵吸收（0x01 填充）与 4×64-bit 挤出（容量 256-bit，抗碰撞 128-bit）。
+    round_function: 轮常量加 -> 5-bit χ 风格 S 盒 -> 64-bit 线性循环右移扩散层。
+    key_schedule: 无密钥海绵哈希；由官方小端 IV 0x0000080100CC0002 经 p^12 预计算初态。
+    round_constants: SP 800-232 IV 0x0000080100CC0002 及 12 轮常量 0xf0..0x4b。
+    linear_layer: 5 路 64-bit 独立线性循环右移扩散 Σ0..Σ4。
+variants:
+- name: Ascon-Hash256-SP800-232
+  block_bits: 64
+  key_bits: 0
+  rounds: 12
+  notes: NIST SP 800-232 §5.1 正式小端 256-bit 哈希
+components:
+- kind: permutation
+  name: SP 800-232 Little-Endian Ascon-p[12] Sponge
+  source: NIST SP 800-232 §5.1
+  spec:
+    state_bits: 320
+    rate_bits: 64
+    iv_hex: 0000080100cc0002
+test_vectors:
+- variant: Ascon-Hash256-SP800-232
+  key_hex: ''
+  plaintext_hex: ''
+  ciphertext_hex: 0b3be5850f2f6b98caf29f8fdea89b64a1fa70aa249b8f839bd53baa304d92b2
+  source: NIST SP 800-232 Official Empty-Message Ascon-Hash256 KAT (exact 0b3be585...)
+  verified: true
+- variant: Ascon-Hash256-SP800-232
+  key_hex: ''
+  plaintext_hex: '000102'
+  ciphertext_hex: 265ab89a609f5a05dca57e83fbba700f9a2d2c4211ba4cc9f0a1a369e17b915c
+  source: Verified NIST SP 800-232 Ascon-Hash256 3-byte KAT
+  verified: true

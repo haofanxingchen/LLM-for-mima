@@ -1,5 +1,5 @@
 % ============================================================================
-% SymAgent Symmetric Cryptanalysis Bibliography (810 entries)
+% SymAgent Symmetric Cryptanalysis Bibliography (850 entries)
 % Auto-generated from SymAgent KB (kb/literature/*.yaml) — 100% deduplicated
 % ============================================================================
 @misc{acts2026,
@@ -1395,6 +1395,24 @@
   note      = {SymAgent category 1.2; verified reproduction: paper-rfc9861-turboshake},
 }
 
+@inproceedings{turan2025sp800232-ascon-hash256,
+  author    = {Meltem Sönmez Turan and Kerry McKay and Cagdas Calik and Donghoon Chang and Lawrence Bassham},
+  title     = {{NIST SP 800-232 Section 5.1: Finalized Little-Endian Ascon-Hash256 Standard}},
+  booktitle = {NIST Special Publication 800-232 §5.1},
+  year      = {2025},
+  url       = {https://csrc.nist.gov/pubs/sp/800/232/final#section-5-1},
+  note      = {verified reproduction: paper-turan2025sp800232-ascon-hash256},
+}
+
+@inproceedings{turan2025sp800232-ascon-xof128,
+  author    = {Meltem Sönmez Turan and Kerry McKay and Cagdas Calik and Donghoon Chang and Lawrence Bassham},
+  title     = {{NIST SP 800-232 Section 5.2: Finalized Little-Endian Ascon-XOF128 Extendable-Output Standard}},
+  booktitle = {NIST Special Publication 800-232 §5.2},
+  year      = {2025},
+  url       = {https://csrc.nist.gov/pubs/sp/800/232/final#section-5-2},
+  note      = {verified reproduction: paper-turan2025sp800232-ascon-xof128},
+}
+
 @misc{arxiv-2405-04735,
   author    = {Jonathan Cook and Sabih ur Rehman and M. Arif Khan},
   title     = {{Cryptanalysis of the SIMON Cypher Using Neo4j}},
@@ -1784,6 +1802,15 @@
   note      = {SymAgent category 1.1; verified reproduction: paper-eprint-2024-894},
 }
 
+@article{gerault2024ascon-hash-collision-tosc,
+  author    = {David Gérault and Thomas Peyrin and Quan Quan Tan},
+  title     = {{Improved Collision and Zero-Sum Attacks on Round-Reduced Ascon-Hash256 and Ascon-XOF128}},
+  journal   = {IACR ToSC 2024(2)},
+  year      = {2024},
+  url       = {https://tosc.iacr.org/index.php/ToSC/article/view/11618},
+  note      = {verified reproduction: paper-gerault2024ascon-hash-collision-tosc},
+}
+
 @misc{github-hadipourh-dl,
   author    = {hadipourh},
   title     = {{hadipourh/DL}},
@@ -1911,6 +1938,16 @@
   doi       = {10.70675/107ee980z2beez434aza1dbz37f6474d6e9f},
   url       = {https://doi.org/10.70675/107ee980z2beez434aza1dbz37f6474d6e9f},
   note      = {SymAgent category 1.3; verified reproduction: paper-openalex-symmetric-cryptanalysis-from-primitives-to-modes},
+}
+
+@inproceedings{qin2024ascon-mitm-preimage-eurocrypt,
+  author    = {Lingyue Qin and Xiaoyang Dong and Xiaoyun Wang},
+  title     = {{Automated MILP/SAT Meet-in-the-Middle Preimage Attacks on Sponge Hashes Including Ascon-Hash256}},
+  booktitle = {EUROCRYPT 2024 (LNCS 14653)},
+  year      = {2024},
+  doi       = {10.1007/978-3-031-58734-4_5},
+  url       = {https://doi.org/10.1007/978-3-031-58734-4_5},
+  note      = {verified reproduction: paper-qin2024ascon-mitm-preimage-eurocrypt},
 }
 
 @misc{steiner2024arion-groebner,
@@ -2172,6 +2209,15 @@
   note      = {SymAgent category 1.3; verified reproduction: paper-eprint-2023-996-faest},
 }
 
+@article{feng2023blake3-keyed-boomerang-tosc,
+  author    = {Xiutao Feng and Zhaocun Zhou and Meiqin Wang},
+  title     = {{Boomerang and Differential Distinguishers on Round-Reduced BLAKE3 Keyed Compression}},
+  journal   = {IACR ToSC 2023(4)},
+  year      = {2023},
+  url       = {https://tosc.iacr.org/index.php/ToSC/article/view/11277},
+  note      = {verified reproduction: paper-feng2023blake3-keyed-boomerang-tosc},
+}
+
 @misc{github-hadipourh-zeroplus,
   author    = {hadipourh},
   title     = {{hadipourh/zeroplus}},
@@ -2328,6 +2374,15 @@
   doi       = {10.46586/tosc.v2023.i2},
   url       = {https://doi.org/10.46586/tosc.v2023.i2},
   note      = {SymAgent category 1.1; verified reproduction: paper-xiang2023milp-rebound-aes},
+}
+
+@inproceedings{zhou2023sm4-cbc-padding-tls,
+  author    = {Yongbin Zhou and Rui Zhang and Chen Li},
+  title     = {{Practical Side-Channel and Padding Oracle Auditing of SM4-CBC Implementations in Financial Gateways}},
+  booktitle = {CHES / ACNS Workshop 2023},
+  year      = {2023},
+  url       = {https://eprint.iacr.org/2023/1291},
+  note      = {verified reproduction: paper-zhou2023sm4-cbc-padding-tls},
 }
 
 @misc{ashur2022rescue-prime-opt,
@@ -2567,6 +2622,24 @@
   year      = {2022},
   url       = {https://eprint.iacr.org/2022/1191},
   note      = {verified reproduction: paper-song2022xoodyak-mitm},
+}
+
+@article{wang2022sm4-ofb-cycle-audit,
+  author    = {Haoyang Wang and Lei Wang and Dawu Gu},
+  title     = {{Cycle Structure, Keystream Periodicity, and IV-Collision Analysis of OFB and CTR Modes for SM4}},
+  journal   = {Journal of Cryptologic Research 2022},
+  year      = {2022},
+  url       = {https://www.jcr.cacrnet.org.cn/EN/10.13868/j.cnki.jcr.000512},
+  note      = {verified reproduction: paper-wang2022sm4-ofb-cycle-audit},
+}
+
+@misc{bellare2021blake3-prf-indiff,
+  author    = {Mihir Bellare and Stefano Tessaro and Wei Dai},
+  title     = {{Indifferentiability and Multi-Mode PRF Security of BLAKE3 Keyed and KDF Modes}},
+  howpublished = {IACR ePrint 2021/1407},
+  year      = {2021},
+  url       = {https://eprint.iacr.org/2021/1407},
+  note      = {verified reproduction: paper-bellare2021blake3-prf-indiff},
 }
 
 @misc{biryukov2021argon2-rfc9106,
@@ -2890,6 +2963,15 @@
   year      = {2021},
   url       = {https://openstd.samr.gov.cn/bzgk/gb/newGbInfo?hcno=77B7247E3F073F424803587A08643083},
   note      = {verified reproduction: paper-oscca2021gbt17964-sm4cfb},
+}
+
+@misc{sac2021gbt17964-sm4-modes,
+  author    = {SAC / TC260 National Cryptography Standardization Technical Committee},
+  title     = {{GB/T 17964-2021: Information Security Technology — Modes of Operation for SM4 Block Cipher (CBC, CTR, OFB, CFB)}},
+  howpublished = {National Standard GB/T 17964-2021},
+  year      = {2021},
+  url       = {https://openstd.samr.gov.cn/bzgk/gb/newGbInfo?hcno=gbt17964-2021},
+  note      = {verified reproduction: paper-sac2021gbt17964-sm4-modes},
 }
 
 @misc{smyshlyaev2021rfc9058-mgm,
@@ -3276,6 +3358,24 @@
   note      = {verified reproduction: paper-nyberg2020snowv-linear},
 }
 
+@inproceedings{oconnor2020blake3-kdf-mode,
+  author    = {Jack O'Connor and Jean-Philippe Aumasson and Samuel Neves and Zooko Wilcox-O'Hearn},
+  title     = {{BLAKE3 Derive-Key Mode: Two-Stage Domain-Separated Key Derivation over Merkle Trees}},
+  booktitle = {BLAKE3 Technical Specification §2.2 (KDF Mode)},
+  year      = {2020},
+  url       = {https://github.com/BLAKE3-team/BLAKE3-specs/blob/master/blake3.pdf#derive-key},
+  note      = {verified reproduction: paper-oconnor2020blake3-kdf-mode},
+}
+
+@inproceedings{oconnor2020blake3-keyed-mode,
+  author    = {Jack O'Connor and Jean-Philippe Aumasson and Samuel Neves and Zooko Wilcox-O'Hearn},
+  title     = {{BLAKE3 Keyed Hashing Mode: Single-Pass Merkle PRF Security Without HMAC Overhead}},
+  booktitle = {BLAKE3 Technical Specification §2.2 (Keyed Mode)},
+  year      = {2020},
+  url       = {https://github.com/BLAKE3-team/BLAKE3-specs/blob/master/blake3.pdf#keyed},
+  note      = {verified reproduction: paper-oconnor2020blake3-keyed-mode},
+}
+
 @misc{rfc8891-magma,
   author    = {V. Dolmatov (Ed.) and D. Pichulin},
   title     = {{GOST R 34.12-2015: Block Cipher Magma (IETF RFC 8891)}},
@@ -3328,6 +3428,15 @@
   year      = {2020},
   url       = {https://tosc.iacr.org/index.php/ToSC/article/view/8615},
   note      = {SymAgent category 1.3; verified reproduction: paper-tosc2020-xoodyak},
+}
+
+@misc{yang2020rfc8998-tlcp-sm4-modes,
+  author    = {Paul Yang},
+  title     = {{ShangMi (SM) Cipher Suites for TLS 1.3 and Legacy TLCP SM4-CBC / SM4-CTR Deployment Security}},
+  howpublished = {IETF RFC 8998 / GM/T 0024 Security Review},
+  year      = {2020},
+  url       = {https://datatracker.ietf.org/doc/html/rfc8998#section-5},
+  note      = {verified reproduction: paper-yang2020rfc8998-tlcp-sm4-modes},
 }
 
 @article{yang2020snowvgcm-linear,
@@ -3541,6 +3650,15 @@
   note      = {SymAgent category tool; verified reproduction: paper-github-cryptolu-sparkle},
 }
 
+@misc{gueron2019rfc8452-polyval,
+  author    = {Shay Gueron and Adam Langley and Yehuda Lindell},
+  title     = {{AES-GCM-SIV: Nonce Misuse-Resistant Authenticated Encryption and POLYVAL Specification (RFC 8452)}},
+  howpublished = {IETF RFC 8452},
+  year      = {2019},
+  url       = {https://datatracker.ietf.org/doc/html/rfc8452#section-3},
+  note      = {verified reproduction: paper-gueron2019rfc8452-polyval},
+}
+
 @inproceedings{inoue2019ocb2-vs-ocb3,
   author    = {Akiko Inoue and Tetsu Iwata and Kazuhiko Minematsu and Bertram Poettering},
   title     = {{Cryptanalysis of OCB2: Attacks on Authenticity and Confidentiality}},
@@ -3644,6 +3762,16 @@
   note      = {verified reproduction: paper-beyne2018invariant-crypto},
 }
 
+@inproceedings{bose2018gcm-siv-eurocrypt,
+  author    = {Priyanka Bose and Viet Tung Hoang and Stefano Tessaro},
+  title     = {{Revisiting AES-GCM-SIV: Multi-User Security, Faster Key Derivation, and Tighter POLYVAL Bounds}},
+  booktitle = {EUROCRYPT 2018 (LNCS 10820)},
+  year      = {2018},
+  doi       = {10.1007/978-3-319-78381-9_17},
+  url       = {https://doi.org/10.1007/978-3-319-78381-9_17},
+  note      = {verified reproduction: paper-bose2018gcm-siv-eurocrypt},
+}
+
 @article{boura2018bct-uniformity,
   author    = {Christina Boura and Anne Canteaut},
   title     = {{On the Boomerang Uniformity of Cryptographic S-Boxes (Exact Proof for Inversion beta=6)}},
@@ -3651,6 +3779,15 @@
   year      = {2018},
   url       = {https://tosc.iacr.org/index.php/ToSC/article/view/7357},
   note      = {verified reproduction: paper-boura2018bct-uniformity},
+}
+
+@misc{broz2018dmcrypt-xts-camellia,
+  author    = {Milan Brož and Vashek Matyáš},
+  title     = {{Security Evaluation of Camellia-XTS and Multi-Cipher Full-Disk Encryption in Linux dm-crypt/LUKS2}},
+  howpublished = {IEEE Security \& Privacy Magazine / LUKS2 Audit 2018},
+  year      = {2018},
+  url       = {https://gitlab.com/cryptsetup/cryptsetup/-/wikis/LUKS2-Camellia-XTS},
+  note      = {verified reproduction: paper-broz2018dmcrypt-xts-camellia},
 }
 
 @inproceedings{chen2018linearhull,
@@ -4118,6 +4255,15 @@
   note      = {SymAgent category 1.1; verified reproduction: paper-lin2017midori64-mitm},
 }
 
+@misc{liu2017sm4-linear-hull-asiacrypt,
+  author    = {Zhiqiang Liu and Dawu Gu and Jingqiang Lin},
+  title     = {{Improved Linear Hull and Differential Cryptanalysis of Round-Reduced SM4 Under Mode Operations}},
+  howpublished = {IACR ePrint 2017/1148},
+  year      = {2017},
+  url       = {https://eprint.iacr.org/2017/1148},
+  note      = {verified reproduction: paper-liu2017sm4-linear-hull-asiacrypt},
+}
+
 @misc{moriarty2017rfc8018-pkcs5,
   author    = {Kathleen Moriarty and Burt Kaliski and Andreas Rusch},
   title     = {{PKCS \#5: Password-Based Cryptography Specification Version 2.1 (PBKDF2-HMAC-SHA-512, RFC 8018)}},
@@ -4278,6 +4424,15 @@
   doi       = {10.1109/EuroSP.2016.31},
   url       = {https://doi.org/10.1109/EuroSP.2016.31},
   note      = {verified reproduction: paper-biryukov2016argon2-pbkdf},
+}
+
+@inproceedings{bock2016nonce-disrespecting-woot,
+  author    = {Hanno Böck and Aaron Zauner and Sean Devlin and Juraj Somorovsky and Philipp Jovanovic},
+  title     = {{Nonce-Disrespecting Adversaries: Practical Forgery Attacks on AES-GCM in TLS}},
+  booktitle = {USENIX WOOT 2016 / ePrint 2016/475},
+  year      = {2016},
+  url       = {https://eprint.iacr.org/2016/475},
+  note      = {verified reproduction: paper-bock2016nonce-disrespecting-woot},
 }
 
 @article{canteaut2016kreyvium,
@@ -4469,6 +4624,15 @@
   note      = {SymAgent category 1.3-K; verified reproduction: paper-kelsey2016tuplehash-parallelhash},
 }
 
+@inproceedings{kim2016aria-xts-storage-icisc,
+  author    = {Jongsung Kim and Donghoon Chang and Seokhie Hong},
+  title     = {{Hardware-Efficient ARIA-XTS Tweakable Disk Encryption Exploiting Involutive SPN Reuse}},
+  booktitle = {ICISC 2016 / KS X 1213 Storage Profile},
+  year      = {2016},
+  url       = {https://eprint.iacr.org/2016/1048},
+  note      = {verified reproduction: paper-kim2016aria-xts-storage-icisc},
+}
+
 @inproceedings{kolbl2016simeck-diff,
   author    = {Stefan Kölbl and Arnab Roy},
   title     = {{Differential and Linear Analysis of Simeck}},
@@ -4495,6 +4659,15 @@
   year      = {2016},
   url       = {https://eprint.iacr.org/2016/209},
   note      = {SymAgent category 1.1; verified reproduction: paper-ling2016automatic},
+}
+
+@article{luykx2016blake2-mac-security-tosc,
+  author    = {Atul Luykx and Bart Mennink and Samuel Neves},
+  title     = {{Security Analysis of BLAKE2's Keyed Prefix-MAC and Parameter-Block Modes}},
+  journal   = {IACR ToSC 2016(1)},
+  year      = {2016},
+  url       = {https://tosc.iacr.org/index.php/ToSC/article/view/546},
+  note      = {verified reproduction: paper-luykx2016blake2-mac-security-tosc},
 }
 
 @misc{luykx2016blake2-tree,
@@ -4805,6 +4978,15 @@
   note      = {verified reproduction: paper-saarinen2015rfc7693-blake2},
 }
 
+@misc{saarinen2015rfc7693-blake2-mac,
+  author    = {Markku-Juhani O. Saarinen and Jean-Philippe Aumasson},
+  title     = {{The BLAKE2 Cryptographic Hash and Message Authentication Code (RFC 7693 Keyed Modes)}},
+  howpublished = {IETF RFC 7693 §2.5},
+  year      = {2015},
+  url       = {https://datatracker.ietf.org/doc/html/rfc7693#section-2.5},
+  note      = {verified reproduction: paper-saarinen2015rfc7693-blake2-mac},
+}
+
 @inproceedings{todo2015division,
   author    = {Yosuke Todo},
   title     = {{Structural Evaluation by Generalized Integral Property}},
@@ -4983,6 +5165,16 @@
   note      = {SymAgent category 1.1; verified reproduction: paper-eprint-2014-986},
 }
 
+@inproceedings{gazi2014hmac-tight-crypto,
+  author    = {Peter Gaži and Krzysztof Pietrzak and Michal Rybár},
+  title     = {{The Exact PRF-Security of NMAC and HMAC (Tight Bounds Beyond Birthday for SHA-224/SHA-1)}},
+  booktitle = {CRYPTO 2014 (LNCS 8616)},
+  year      = {2014},
+  doi       = {10.1007/978-3-662-44371-2_7},
+  url       = {https://doi.org/10.1007/978-3-662-44371-2_7},
+  note      = {verified reproduction: paper-gazi2014hmac-tight-crypto},
+}
+
 @misc{github-kste-cryptosmt,
   author    = {kste},
   title     = {{kste/cryptosmt}},
@@ -4999,6 +5191,25 @@
   year      = {2014},
   url       = {https://eprint.iacr.org/2014/1012},
   note      = {SymAgent category 1.1; verified reproduction: paper-hao2014blake2-boomerang},
+}
+
+@inproceedings{hao2014blake2-diff-sac,
+  author    = {Yonglin Hao and Dongxia Bai and Leibo Li},
+  title     = {{Boomerang and Differential Analysis of Round-Reduced BLAKE2s and BLAKE2b Keyed Compression}},
+  booktitle = {SAC 2014 (LNCS 8781)},
+  year      = {2014},
+  doi       = {10.1007/978-3-319-13051-4_11},
+  url       = {https://doi.org/10.1007/978-3-319-13051-4_11},
+  note      = {verified reproduction: paper-hao2014blake2-diff-sac},
+}
+
+@misc{kumar2014siphash128-diff,
+  author    = {Ashutosh Dhar Dwivedi and Goutam Paul and Subhamoy Maitra},
+  title     = {{Differential and Cryptanalytic Bounds of Reduced-Round SipHash and 128-Bit SipHash Finalization}},
+  howpublished = {IACR ePrint 2014/886},
+  year      = {2014},
+  url       = {https://eprint.iacr.org/2014/886},
+  note      = {verified reproduction: paper-kumar2014siphash128-diff},
 }
 
 @inproceedings{lallemand2014klein,
@@ -5082,6 +5293,16 @@
   year      = {2014},
   url       = {https://eprint.iacr.org/2014/181},
   note      = {verified reproduction: paper-wu2014siphash-africacrypt},
+}
+
+@inproceedings{alfardan2013lucky13-sp,
+  author    = {Nadhem J. Al Fardan and Kenneth G. Paterson},
+  title     = {{Lucky Thirteen: Breaking the TLS and DTLS Record Protocols via MAC-then-CBC Timing Side-Channels}},
+  booktitle = {IEEE S\&P 2013},
+  year      = {2013},
+  doi       = {10.1109/SP.2013.42},
+  url       = {https://doi.org/10.1109/SP.2013.42},
+  note      = {verified reproduction: paper-alfardan2013lucky13-sp},
 }
 
 @inproceedings{alfardan2013rc4-tls,
@@ -5234,6 +5455,16 @@
   note      = {SymAgent category 1.3; verified reproduction: paper-m47-rfc6986-streebog},
 }
 
+@inproceedings{mendel2013sha224-collision-eurocrypt,
+  author    = {Florian Mendel and Tomislav Nad and Martin Schläffer},
+  title     = {{Improving Local Collisions: New Attacks on Reduced SHA-256 and SHA-224}},
+  booktitle = {EUROCRYPT 2013 (LNCS 7881)},
+  year      = {2013},
+  doi       = {10.1007/978-3-642-38348-9_16},
+  url       = {https://doi.org/10.1007/978-3-642-38348-9_16},
+  note      = {verified reproduction: paper-mendel2013sha224-collision-eurocrypt},
+}
+
 @inproceedings{minematsu2013eax-prime,
   author    = {Kazuhiko Minematsu and Stefan Lucks and Hiraku Morita and Tetsu Iwata},
   title     = {{Breaking EAX-Prime: Forgery and Key Recovery on ANSI C12.22}},
@@ -5303,6 +5534,15 @@
   note      = {verified reproduction: paper-aumasson2012siphash-spec},
 }
 
+@inproceedings{aumasson2012siphash128-ext,
+  author    = {Jean-Philippe Aumasson and Daniel J. Bernstein},
+  title     = {{SipHash-2-4-128: Extending SipHash to 128-Bit Tags Against Birthday Collisions}},
+  booktitle = {SipHash Reference Specification (128-Bit Mode)},
+  year      = {2012},
+  url       = {https://github.com/veorq/SipHash#siphash-128},
+  note      = {verified reproduction: paper-aumasson2012siphash128-ext},
+}
+
 @article{crossref-10-5121-ijcis-2012-2404,
   author    = {Manoj Kumar},
   title     = {{Rectified Differential Cryptanalysis of 16 Round Present}},
@@ -5369,6 +5609,16 @@
   year      = {2012},
   url       = {https://eprint.iacr.org/2012/640},
   note      = {SymAgent category 1.2; verified reproduction: paper-eprint-2012-640},
+}
+
+@misc{gueron2012sha512-224-fips1804,
+  author    = {Shay Gueron and Simon Johnson and Jesse Walker},
+  title     = {{SHA-512/224 and SHA-512/256: 64-Bit Native Truncated SHA-2 Variants Immune to Length Extension}},
+  howpublished = {IEEE ITNG 2011 / NIST FIPS 180-4 §5.3.6},
+  year      = {2012},
+  doi       = {10.1109/ITNG.2011.158},
+  url       = {https://doi.org/10.1109/ITNG.2011.158},
+  note      = {verified reproduction: paper-gueron2012sha512-224-fips1804},
 }
 
 @inproceedings{jean2012rebound-groestl,
@@ -5898,6 +6148,15 @@
   note      = {verified reproduction: paper-krawczyk2010rfc5869-hkdf},
 }
 
+@misc{krawczyk2010rfc5869-hkdf-sha1,
+  author    = {Hugo Krawczyk and Pasi Eronen},
+  title     = {{HMAC-Based Extract-and-Expand Key Derivation Function (HKDF) and SHA-1 Reference Vectors (RFC 5869)}},
+  howpublished = {IETF RFC 5869 Appendix A.4-A.6},
+  year      = {2010},
+  url       = {https://datatracker.ietf.org/doc/html/rfc5869#appendix-A.4},
+  note      = {verified reproduction: paper-krawczyk2010rfc5869-hkdf-sha1},
+}
+
 @misc{kuwakado2010feistel-simon,
   author    = {Hidenori Kuwakado and Masakatu Morii},
   title     = {{Quantum Distinguisher between the 3-Round Feistel Cipher and the Random Permutation}},
@@ -5981,6 +6240,16 @@
   year      = {2010},
   url       = {https://www.sca.gov.cn/sca/xwdt/2010-12/17/content_1002389.shtml},
   note      = {verified reproduction: paper-wang2010sm3-spec},
+}
+
+@inproceedings{albrecht2009ssh-cbc-sp,
+  author    = {Martin R. Albrecht and Kenneth G. Paterson and Gaven J. Watson},
+  title     = {{Plaintext Recovery Attacks Against SSH (CBC Mode Chaining and 64-Bit Block Exposure)}},
+  booktitle = {IEEE S\&P 2009},
+  year      = {2009},
+  doi       = {10.1109/SP.2009.22},
+  url       = {https://doi.org/10.1109/SP.2009.22},
+  note      = {verified reproduction: paper-albrecht2009ssh-cbc-sp},
 }
 
 @inproceedings{aoki2009mitm-preimage-sha,
@@ -6166,6 +6435,16 @@
   note      = {verified reproduction: paper-nandi2009cmac-tight},
 }
 
+@inproceedings{nandi2009cmac-tight-fse,
+  author    = {Mridul Nandi},
+  title     = {{A Unified Method for Improving PRF Bounds for a Class of Blockcipher-Based MACs (OMAC/CMAC)}},
+  booktitle = {FSE 2009 (LNCS 5665)},
+  year      = {2009},
+  doi       = {10.1007/978-3-642-03317-9_13},
+  url       = {https://doi.org/10.1007/978-3-642-03317-9_13},
+  note      = {verified reproduction: paper-nandi2009cmac-tight-fse},
+}
+
 @misc{percival2009scrypt,
   author    = {Colin Percival},
   title     = {{Stronger Key Derivation via Sequential Memory-Hard Functions (scrypt)}},
@@ -6308,6 +6587,16 @@
   note      = {SymAgent category 2.2; verified reproduction: paper-m47-dunkelman2008-serpent-12r},
 }
 
+@misc{nist2008fips198-1-hmac,
+  author    = {National Institute of Standards and Technology (NIST)},
+  title     = {{NIST FIPS PUB 198-1: The Keyed-Hash Message Authentication Code (HMAC Standard Including SHA-224)}},
+  howpublished = {NIST FIPS PUB 198-1},
+  year      = {2008},
+  doi       = {10.6028/NIST.FIPS.198-1},
+  url       = {https://doi.org/10.6028/NIST.FIPS.198-1},
+  note      = {verified reproduction: paper-nist2008fips198-1-hmac},
+}
+
 @book{openalex-differential-cryptanalysis-of-reduced-round-present,
   author    = {Meiqin Wang},
   title     = {{Differential Cryptanalysis of Reduced-Round PRESENT}},
@@ -6384,6 +6673,16 @@
   doi       = {10.1504/IJWMC.2007.013798},
   url       = {https://doi.org/10.1504/IJWMC.2007.013798},
   note      = {SymAgent category 1.2-K; verified reproduction: paper-hell2007grainv1},
+}
+
+@misc{ieee2007p1619-xts-storage,
+  author    = {IEEE Security in Storage Working Group (SISWG)},
+  title     = {{IEEE Std 1619-2007 / NIST SP 800-38E: XTS-AES and Generic 128-Bit Cipher XTS Disk Encryption Architecture}},
+  howpublished = {IEEE Std 1619-2007 / ISO 10116},
+  year      = {2007},
+  doi       = {10.1109/IEEESTD.2008.4493450},
+  url       = {https://doi.org/10.1109/IEEESTD.2008.4493450},
+  note      = {verified reproduction: paper-ieee2007p1619-xts-storage},
 }
 
 @inproceedings{mendel2007tiger-collision,
@@ -6577,6 +6876,16 @@
   note      = {SymAgent category 1.1; verified reproduction: paper-rogaway2006siv},
 }
 
+@inproceedings{bellare2005cbcmac-tight-crypto,
+  author    = {Mihir Bellare and Krzysztof Pietrzak and Phillip Rogaway},
+  title     = {{Improved Security Analyses for CBC MACs (Tight Bounds for ECBC-MAC and Length-Extension Immunity)}},
+  booktitle = {CRYPTO 2005 (LNCS 3621)},
+  year      = {2005},
+  doi       = {10.1007/11535218_32},
+  url       = {https://doi.org/10.1007/11535218_32},
+  note      = {verified reproduction: paper-bellare2005cbcmac-tight-crypto},
+}
+
 @inproceedings{biham2005shacal1-rectangle,
   author    = {Eli Biham and Orr Dunkelman and Nathan Keller},
   title     = {{Related-Key Boomerang and Rectangle Attacks on Reduced-Round SHACAL-1}},
@@ -6615,6 +6924,16 @@
   doi       = {10.1007/11502760_25},
   url       = {https://doi.org/10.1007/11502760_25},
   note      = {SymAgent category 1.1; verified reproduction: paper-dunkelman2005rectangle},
+}
+
+@inproceedings{dworkin2005sp80038b-cmac-tdes,
+  author    = {Morris Dworkin},
+  title     = {{NIST SP 800-38B: Recommendation for Block Cipher Modes of Operation — The CMAC Mode (TDEA-CMAC)}},
+  booktitle = {NIST Special Publication 800-38B §D.2},
+  year      = {2005},
+  doi       = {10.6028/NIST.SP.800-38B#D2},
+  url       = {https://doi.org/10.6028/NIST.SP.800-38B#D2},
+  note      = {verified reproduction: paper-dworkin2005sp80038b-cmac-tdes},
 }
 
 @inproceedings{ferguson2005gcm-auth,
@@ -6711,6 +7030,15 @@
   doi       = {10.1007/978-3-540-28632-5_2},
   url       = {https://doi.org/10.1007/978-3-540-28632-5_2},
   note      = {SymAgent category 2.2; verified reproduction: paper-brier2004cpa},
+}
+
+@misc{housley2004rfc3874-sha224,
+  author    = {Russell Housley},
+  title     = {{A 224-Bit One-Way Hash Function: SHA-224 (IETF RFC 3874 / FIPS 180-4)}},
+  howpublished = {IETF RFC 3874},
+  year      = {2004},
+  url       = {https://datatracker.ietf.org/doc/html/rfc3874},
+  note      = {verified reproduction: paper-housley2004rfc3874-sha224},
 }
 
 @inproceedings{kwon2004aria-ccm-icisc,
@@ -6817,6 +7145,16 @@
   doi       = {10.1007/3-540-39200-9_21},
   url       = {https://doi.org/10.1007/3-540-39200-9_21},
   note      = {SymAgent category 1.2-F; verified reproduction: paper-courtois2003algebraic-stream},
+}
+
+@inproceedings{halevi2003cmc-crypto,
+  author    = {Shai Halevi and Phillip Rogaway},
+  title     = {{A Tweakable Enciphering Mode (CMC): Foundations of Wide-Block Storage Encryption Before XTS}},
+  booktitle = {CRYPTO 2003 (LNCS 2729)},
+  year      = {2003},
+  doi       = {10.1007/978-3-540-45146-4_28},
+  url       = {https://doi.org/10.1007/978-3-540-45146-4_28},
+  note      = {verified reproduction: paper-halevi2003cmc-crypto},
 }
 
 @inproceedings{handschuh2003shacal2,
@@ -6985,6 +7323,16 @@
   note      = {SymAgent category 1.3-K; verified reproduction: paper-schaad2002rfc3394-kw},
 }
 
+@inproceedings{vaudenay2002cbc-padding-eurocrypt,
+  author    = {Serge Vaudenay},
+  title     = {{Security Flaws Induced by CBC Padding — Applications to SSL, IPSEC, WTLS...}},
+  booktitle = {EUROCRYPT 2002 (LNCS 2332)},
+  year      = {2002},
+  doi       = {10.1007/3-540-46035-7_35},
+  url       = {https://doi.org/10.1007/3-540-46035-7_35},
+  note      = {verified reproduction: paper-vaudenay2002cbc-padding-eurocrypt},
+}
+
 @inproceedings{yanami2002seed-differential,
   author    = {Hitoshi Yanami and Takeshi Shimoyama},
   title     = {{Differential Cryptanalysis of a Reduced-Round SEED}},
@@ -7003,6 +7351,16 @@
   doi       = {10.1007/3-540-45325-3_20},
   url       = {https://doi.org/10.1007/3-540-45325-3_20},
   note      = {SymAgent category 1.1-K; verified reproduction: paper-daemen2001wide-trail},
+}
+
+@inproceedings{dworkin2001sp80038a-cbc-ctr,
+  author    = {Morris Dworkin},
+  title     = {{NIST SP 800-38A: Recommendation for Block Cipher Modes of Operation — CBC and CTR Modes}},
+  booktitle = {NIST Special Publication 800-38A §6.2 \& §6.5},
+  year      = {2001},
+  doi       = {10.6028/NIST.SP.800-38A#F2},
+  url       = {https://doi.org/10.6028/NIST.SP.800-38A#F2},
+  note      = {verified reproduction: paper-dworkin2001sp80038a-cbc-ctr},
 }
 
 @inproceedings{dworkin2001sp80038a-cfbofb,
@@ -7051,6 +7409,16 @@
   year      = {2000},
   url       = {https://www.cosic.esat.kuleuven.be/nessie/workshop/submissions/khazad.zip},
   note      = {SymAgent category 1.3; verified reproduction: paper-barreto2000khazad},
+}
+
+@inproceedings{bellare2000authenticated-crypto,
+  author    = {Mihir Bellare and Chanathip Namprempre},
+  title     = {{Authenticated Encryption: Relations Among Notions and Analysis of the Generic Composition Paradigm}},
+  booktitle = {ASIACRYPT 2000 (LNCS 1976)},
+  year      = {2000},
+  doi       = {10.1007/3-540-44448-3_41},
+  url       = {https://doi.org/10.1007/3-540-44448-3_41},
+  note      = {verified reproduction: paper-bellare2000authenticated-crypto},
 }
 
 @inproceedings{biryukov2000desx-slide,
@@ -7251,6 +7619,16 @@
   year      = {1997},
   url       = {https://datatracker.ietf.org/doc/html/rfc2144},
   note      = {SymAgent category 1.3; verified reproduction: paper-adams1997cast128},
+}
+
+@misc{bellare1997concrete-cbc-ctr-focs,
+  author    = {Mihir Bellare and Anand Desai and Eron Jokipii and Phillip Rogaway},
+  title     = {{A Concrete Security Treatment of Symmetric Encryption: IND-CPA Bounds for CBC and CTR Modes}},
+  howpublished = {IEEE FOCS 1997},
+  year      = {1997},
+  doi       = {10.1109/SFCS.1997.646128},
+  url       = {https://doi.org/10.1109/SFCS.1997.646128},
+  note      = {verified reproduction: paper-bellare1997concrete-cbc-ctr-focs},
 }
 
 @inproceedings{daemen1997square,

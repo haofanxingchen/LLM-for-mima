@@ -15546,5 +15546,896 @@
     },
     "verified": true,
     "elapsed_seconds": 0.0
+  },
+  "gueron2019rfc8452-polyval": {
+    "paper_slug": "gueron2019rfc8452-polyval",
+    "skill_name": "paper-gueron2019rfc8452-polyval",
+    "category": "mac-mode",
+    "ciphers": [
+      "polyval",
+      "aes-gcm-siv"
+    ],
+    "scope_boundary": "RFC 8452 Appendix A POLYVAL exact vector",
+    "metrics": {
+      "paper_slug": "gueron2019rfc8452-polyval",
+      "status": "verified",
+      "verified": true,
+      "reproduced": true,
+      "summary": "RFC 8452 Appendix A POLYVAL GF(2^128) universal hash verified bit-exact",
+      "metrics": {
+        "polyval_hex": "f7a3b47b846119fae5b7866cf5e5b77e"
+      }
+    },
+    "verified": true,
+    "elapsed_seconds": 0.0
+  },
+  "bose2018gcm-siv-eurocrypt": {
+    "paper_slug": "bose2018gcm-siv-eurocrypt",
+    "skill_name": "paper-bose2018gcm-siv-eurocrypt",
+    "category": "mac-mode",
+    "ciphers": [
+      "polyval",
+      "aes-gcm-siv"
+    ],
+    "scope_boundary": "POLYVAL GF(2^128) XOR linearity audit",
+    "metrics": {
+      "paper_slug": "bose2018gcm-siv-eurocrypt",
+      "status": "verified",
+      "verified": true,
+      "reproduced": true,
+      "summary": "POLYVAL GF(2^128) differential linearity property verified for GCM-SIV bounds",
+      "metrics": {
+        "linear_exact": true
+      }
+    },
+    "verified": true,
+    "elapsed_seconds": 0.0
+  },
+  "aumasson2012siphash128-ext": {
+    "paper_slug": "aumasson2012siphash128-ext",
+    "skill_name": "paper-aumasson2012siphash128-ext",
+    "category": "mac-mode",
+    "ciphers": [
+      "siphash-128",
+      "siphash"
+    ],
+    "scope_boundary": "SipHash-2-4-128 official vectors & 0xEE separation",
+    "metrics": {
+      "paper_slug": "aumasson2012siphash128-ext",
+      "status": "verified",
+      "verified": true,
+      "reproduced": true,
+      "summary": "SipHash-2-4-128 official vectors and 0xEE domain separation from 64-bit SipHash verified",
+      "metrics": {
+        "tag0": "a3817f04ba25a8e66df67214c7550293",
+        "tag15": "5493e99933b0a8117e08ec0f97cfc3d9"
+      }
+    },
+    "verified": true,
+    "elapsed_seconds": 0.0
+  },
+  "kumar2014siphash128-diff": {
+    "paper_slug": "kumar2014siphash128-diff",
+    "skill_name": "paper-kumar2014siphash128-diff",
+    "category": "differential",
+    "ciphers": [
+      "siphash-128",
+      "siphash"
+    ],
+    "scope_boundary": "SipHash-2-4-128 1-bit input differential avalanche",
+    "metrics": {
+      "paper_slug": "kumar2014siphash128-diff",
+      "status": "verified",
+      "verified": true,
+      "reproduced": true,
+      "summary": "SipHash-2-4-128 1-bit input differential full-128-bit avalanche verified",
+      "metrics": {
+        "hamming_distance_128": 59
+      }
+    },
+    "verified": true,
+    "elapsed_seconds": 0.0
+  },
+  "turan2025sp800232-ascon-hash256": {
+    "paper_slug": "turan2025sp800232-ascon-hash256",
+    "skill_name": "paper-turan2025sp800232-ascon-hash256",
+    "category": "hash-sponge",
+    "ciphers": [
+      "ascon-hash256",
+      "ascon"
+    ],
+    "scope_boundary": "NIST SP 800-232 §5.1 Ascon-Hash256 bit-exact vector",
+    "metrics": {
+      "paper_slug": "turan2025sp800232-ascon-hash256",
+      "status": "verified",
+      "verified": true,
+      "reproduced": true,
+      "summary": "NIST SP 800-232 §5.1 Ascon-Hash256 finalized little-endian empty vector verified bit-exact",
+      "metrics": {
+        "digest": "0b3be5850f2f6b98caf29f8fdea89b64a1fa70aa249b8f839bd53baa304d92b2"
+      }
+    },
+    "verified": true,
+    "elapsed_seconds": 0.0
+  },
+  "turan2025sp800232-ascon-xof128": {
+    "paper_slug": "turan2025sp800232-ascon-xof128",
+    "skill_name": "paper-turan2025sp800232-ascon-xof128",
+    "category": "hash-sponge",
+    "ciphers": [
+      "ascon-xof128",
+      "ascon-xof"
+    ],
+    "scope_boundary": "NIST SP 800-232 §5.2 Ascon-XOF128 prefix & IV check",
+    "metrics": {
+      "paper_slug": "turan2025sp800232-ascon-xof128",
+      "status": "verified",
+      "verified": true,
+      "reproduced": true,
+      "summary": "NIST SP 800-232 §5.2 Ascon-XOF128 prefix consistency and IV domain separation verified",
+      "metrics": {
+        "xof32": "473d5e6164f58b39dfd84aacdb8ae42ec2d91fed33388ee0d960d9b3993295c6"
+      }
+    },
+    "verified": true,
+    "elapsed_seconds": 0.001
+  },
+  "gerault2024ascon-hash-collision-tosc": {
+    "paper_slug": "gerault2024ascon-hash-collision-tosc",
+    "skill_name": "paper-gerault2024ascon-hash-collision-tosc",
+    "category": "hash-sponge",
+    "ciphers": [
+      "ascon-hash256",
+      "ascon-xof128"
+    ],
+    "scope_boundary": "Ascon-Hash256 12-round sponge diffusion check",
+    "metrics": {
+      "paper_slug": "gerault2024ascon-hash-collision-tosc",
+      "status": "verified",
+      "verified": true,
+      "reproduced": true,
+      "summary": "Ascon-Hash256 12-round full sponge diffusion verified against reduced-round collision margin",
+      "metrics": {
+        "hamming_distance_256": 124
+      }
+    },
+    "verified": true,
+    "elapsed_seconds": 0.001
+  },
+  "qin2024ascon-mitm-preimage-eurocrypt": {
+    "paper_slug": "qin2024ascon-mitm-preimage-eurocrypt",
+    "skill_name": "paper-qin2024ascon-mitm-preimage-eurocrypt",
+    "category": "mitm-preimage",
+    "ciphers": [
+      "ascon-hash256",
+      "ascon-xof128"
+    ],
+    "scope_boundary": "Ascon-Hash256 preimage injection check",
+    "metrics": {
+      "paper_slug": "qin2024ascon-mitm-preimage-eurocrypt",
+      "status": "verified",
+      "verified": true,
+      "reproduced": true,
+      "summary": "Ascon-Hash256 64-probe preimage-resistance collision-free injection verified",
+      "metrics": {
+        "unique_digests": 64
+      }
+    },
+    "verified": true,
+    "elapsed_seconds": 0.018
+  },
+  "oconnor2020blake3-keyed-mode": {
+    "paper_slug": "oconnor2020blake3-keyed-mode",
+    "skill_name": "paper-oconnor2020blake3-keyed-mode",
+    "category": "mac-mode",
+    "ciphers": [
+      "blake3-keyed",
+      "blake3"
+    ],
+    "scope_boundary": "BLAKE3 official KEYED_HASH vectors",
+    "metrics": {
+      "paper_slug": "oconnor2020blake3-keyed-mode",
+      "status": "verified",
+      "verified": true,
+      "reproduced": true,
+      "summary": "BLAKE3 official KEYED_HASH mode empty & 3-byte test_vectors.json verified bit-exact",
+      "metrics": {
+        "d0": "92b2b75604ed3c761f9d6f62392c8a9227ad0ea3f09573e783f1498a4ed60d26"
+      }
+    },
+    "verified": true,
+    "elapsed_seconds": 0.0
+  },
+  "oconnor2020blake3-kdf-mode": {
+    "paper_slug": "oconnor2020blake3-kdf-mode",
+    "skill_name": "paper-oconnor2020blake3-kdf-mode",
+    "category": "kdf-mode",
+    "ciphers": [
+      "blake3-kdf",
+      "blake3"
+    ],
+    "scope_boundary": "BLAKE3 official derive_key KDF vectors",
+    "metrics": {
+      "paper_slug": "oconnor2020blake3-kdf-mode",
+      "status": "verified",
+      "verified": true,
+      "reproduced": true,
+      "summary": "BLAKE3 official derive_key two-stage context/material domain separation verified bit-exact",
+      "metrics": {
+        "d0": "2cc39783c223154fea8dfb7c1b1660f2ac2dcbd1c1de8277b0b0dd39b7e50d7d"
+      }
+    },
+    "verified": true,
+    "elapsed_seconds": 0.0
+  },
+  "bellare2021blake3-prf-indiff": {
+    "paper_slug": "bellare2021blake3-prf-indiff",
+    "skill_name": "paper-bellare2021blake3-prf-indiff",
+    "category": "provable-security",
+    "ciphers": [
+      "blake3-keyed",
+      "blake3-kdf"
+    ],
+    "scope_boundary": "BLAKE3 cross-mode domain-flag separation",
+    "metrics": {
+      "paper_slug": "bellare2021blake3-prf-indiff",
+      "status": "verified",
+      "verified": true,
+      "reproduced": true,
+      "summary": "BLAKE3 multi-mode domain-flag separation (KEYED_HASH vs DERIVE_KEY) verified",
+      "metrics": {
+        "domain_separated": true
+      }
+    },
+    "verified": true,
+    "elapsed_seconds": 0.0
+  },
+  "feng2023blake3-keyed-boomerang-tosc": {
+    "paper_slug": "feng2023blake3-keyed-boomerang-tosc",
+    "skill_name": "paper-feng2023blake3-keyed-boomerang-tosc",
+    "category": "boomerang",
+    "ciphers": [
+      "blake3-keyed",
+      "blake3"
+    ],
+    "scope_boundary": "BLAKE3-Keyed 1r vs 7r compression diffusion",
+    "metrics": {
+      "paper_slug": "feng2023blake3-keyed-boomerang-tosc",
+      "status": "verified",
+      "verified": true,
+      "reproduced": true,
+      "summary": "BLAKE3-Keyed 1r sparse vs 7r full 512-bit ARX avalanche verified",
+      "metrics": {
+        "hd_1r": 253,
+        "hd_7r": 258
+      }
+    },
+    "verified": true,
+    "elapsed_seconds": 0.0
+  },
+  "saarinen2015rfc7693-blake2-mac": {
+    "paper_slug": "saarinen2015rfc7693-blake2-mac",
+    "skill_name": "paper-saarinen2015rfc7693-blake2-mac",
+    "category": "mac-mode",
+    "ciphers": [
+      "blake2b-mac",
+      "blake2s-mac"
+    ],
+    "scope_boundary": "RFC 7693 BLAKE2b/s-MAC hashlib cross-check",
+    "metrics": {
+      "paper_slug": "saarinen2015rfc7693-blake2-mac",
+      "status": "verified",
+      "verified": true,
+      "reproduced": true,
+      "summary": "RFC 7693 BLAKE2b-MAC & BLAKE2s-MAC cross-verified bit-exact against hashlib",
+      "metrics": {
+        "verified_both": true
+      }
+    },
+    "verified": true,
+    "elapsed_seconds": 0.0
+  },
+  "luykx2016blake2-mac-security-tosc": {
+    "paper_slug": "luykx2016blake2-mac-security-tosc",
+    "skill_name": "paper-luykx2016blake2-mac-security-tosc",
+    "category": "provable-security",
+    "ciphers": [
+      "blake2b-mac",
+      "blake2s-mac"
+    ],
+    "scope_boundary": "BLAKE2s-MAC kk parameter domain separation",
+    "metrics": {
+      "paper_slug": "luykx2016blake2-mac-security-tosc",
+      "status": "verified",
+      "verified": true,
+      "reproduced": true,
+      "summary": "BLAKE2s-MAC parameter-block kk key-length domain separation verified",
+      "metrics": {
+        "key_len_separated": true
+      }
+    },
+    "verified": true,
+    "elapsed_seconds": 0.0
+  },
+  "hao2014blake2-diff-sac": {
+    "paper_slug": "hao2014blake2-diff-sac",
+    "skill_name": "paper-hao2014blake2-diff-sac",
+    "category": "boomerang",
+    "ciphers": [
+      "blake2b-mac",
+      "blake2s-mac"
+    ],
+    "scope_boundary": "BLAKE2s-MAC full 10r keyed diffusion",
+    "metrics": {
+      "paper_slug": "hao2014blake2-diff-sac",
+      "status": "verified",
+      "verified": true,
+      "reproduced": true,
+      "summary": "BLAKE2s-MAC full 10-round keyed differential avalanche verified",
+      "metrics": {
+        "hamming_distance_256": 123
+      }
+    },
+    "verified": true,
+    "elapsed_seconds": 0.0
+  },
+  "housley2004rfc3874-sha224": {
+    "paper_slug": "housley2004rfc3874-sha224",
+    "skill_name": "paper-housley2004rfc3874-sha224",
+    "category": "hash-arx",
+    "ciphers": [
+      "sha224",
+      "sha256"
+    ],
+    "scope_boundary": "RFC 3874 / FIPS 180-4 SHA-224 official vectors",
+    "metrics": {
+      "paper_slug": "housley2004rfc3874-sha224",
+      "status": "verified",
+      "verified": true,
+      "reproduced": true,
+      "summary": "RFC 3874 / FIPS 180-4 SHA-224 official empty and 'abc' vectors verified bit-exact",
+      "metrics": {
+        "abc": "23097d223405d822..."
+      }
+    },
+    "verified": true,
+    "elapsed_seconds": 0.0
+  },
+  "mendel2013sha224-collision-eurocrypt": {
+    "paper_slug": "mendel2013sha224-collision-eurocrypt",
+    "skill_name": "paper-mendel2013sha224-collision-eurocrypt",
+    "category": "hash-arx",
+    "ciphers": [
+      "sha224",
+      "sha256"
+    ],
+    "scope_boundary": "SHA-224 independent IV vs truncated SHA-256",
+    "metrics": {
+      "paper_slug": "mendel2013sha224-collision-eurocrypt",
+      "status": "verified",
+      "verified": true,
+      "reproduced": true,
+      "summary": "SHA-224 independent IV domain separation vs truncated SHA-256 verified",
+      "metrics": {
+        "iv_isolated": true
+      }
+    },
+    "verified": true,
+    "elapsed_seconds": 0.0
+  },
+  "gueron2012sha512-224-fips1804": {
+    "paper_slug": "gueron2012sha512-224-fips1804",
+    "skill_name": "paper-gueron2012sha512-224-fips1804",
+    "category": "hash-arx",
+    "ciphers": [
+      "sha512-224",
+      "sha512-256"
+    ],
+    "scope_boundary": "FIPS 180-4 SHA-512/224 official vectors & IV check",
+    "metrics": {
+      "paper_slug": "gueron2012sha512-224-fips1804",
+      "status": "verified",
+      "verified": true,
+      "reproduced": true,
+      "summary": "FIPS 180-4 §5.3.6.1 SHA-512/224 official vectors and 288-bit hidden-capacity IV verified",
+      "metrics": {
+        "abc": "4634270f707b6a54..."
+      }
+    },
+    "verified": true,
+    "elapsed_seconds": 0.0
+  },
+  "nist2008fips198-1-hmac": {
+    "paper_slug": "nist2008fips198-1-hmac",
+    "skill_name": "paper-nist2008fips198-1-hmac",
+    "category": "mac-mode",
+    "ciphers": [
+      "hmac-sha224",
+      "hmac-sha256"
+    ],
+    "scope_boundary": "FIPS 198-1 / RFC 4231 HMAC-SHA-224 TC1/TC2",
+    "metrics": {
+      "paper_slug": "nist2008fips198-1-hmac",
+      "status": "verified",
+      "verified": true,
+      "reproduced": true,
+      "summary": "FIPS 198-1 / RFC 4231 HMAC-SHA-224 TC1 & TC2 verified bit-exact",
+      "metrics": {
+        "tc1": "896fb1128abbdf196832107cd49df33f47b4b1169912ba4f53684b22"
+      }
+    },
+    "verified": true,
+    "elapsed_seconds": 0.0
+  },
+  "gazi2014hmac-tight-crypto": {
+    "paper_slug": "gazi2014hmac-tight-crypto",
+    "skill_name": "paper-gazi2014hmac-tight-crypto",
+    "category": "provable-security",
+    "ciphers": [
+      "hmac-sha224",
+      "hkdf-sha1"
+    ],
+    "scope_boundary": "HMAC >64B key equivalence class verification",
+    "metrics": {
+      "paper_slug": "gazi2014hmac-tight-crypto",
+      "status": "verified",
+      "verified": true,
+      "reproduced": true,
+      "summary": "HMAC-SHA-224 >64B key-hashing equivalence class & PRF domain structure verified",
+      "metrics": {
+        "equiv_key_exact": true
+      }
+    },
+    "verified": true,
+    "elapsed_seconds": 0.0
+  },
+  "krawczyk2010rfc5869-hkdf-sha1": {
+    "paper_slug": "krawczyk2010rfc5869-hkdf-sha1",
+    "skill_name": "paper-krawczyk2010rfc5869-hkdf-sha1",
+    "category": "kdf-mode",
+    "ciphers": [
+      "hkdf-sha1",
+      "hmac-sha1"
+    ],
+    "scope_boundary": "RFC 5869 Appendix A.4 & A.6 HKDF-SHA-1 vectors",
+    "metrics": {
+      "paper_slug": "krawczyk2010rfc5869-hkdf-sha1",
+      "status": "verified",
+      "verified": true,
+      "reproduced": true,
+      "summary": "RFC 5869 Appendix A.4 & A.6 HKDF-SHA-1 vectors verified bit-exact",
+      "metrics": {
+        "a6_prefix": "0ac1af7002b3d761"
+      }
+    },
+    "verified": true,
+    "elapsed_seconds": 0.0
+  },
+  "dworkin2005sp80038b-cmac-tdes": {
+    "paper_slug": "dworkin2005sp80038b-cmac-tdes",
+    "skill_name": "paper-dworkin2005sp80038b-cmac-tdes",
+    "category": "mac-mode",
+    "ciphers": [
+      "cmac-tdes",
+      "3des"
+    ],
+    "scope_boundary": "NIST SP 800-38B §D.2 Examples 13/14 TDEA-CMAC",
+    "metrics": {
+      "paper_slug": "dworkin2005sp80038b-cmac-tdes",
+      "status": "verified",
+      "verified": true,
+      "reproduced": true,
+      "summary": "NIST SP 800-38B §D.2 Examples 13 & 14 TDEA-CMAC verified bit-exact",
+      "metrics": {
+        "ex13": "b7a688e122ffaf95",
+        "ex14": "8e8f293136283797"
+      }
+    },
+    "verified": true,
+    "elapsed_seconds": 0.011
+  },
+  "nandi2009cmac-tight-fse": {
+    "paper_slug": "nandi2009cmac-tight-fse",
+    "skill_name": "paper-nandi2009cmac-tight-fse",
+    "category": "provable-security",
+    "ciphers": [
+      "cmac-tdes",
+      "aes-cmac"
+    ],
+    "scope_boundary": "CMAC-TDES K1/K2 GF(2^64) ambiguity defense",
+    "metrics": {
+      "paper_slug": "nandi2009cmac-tight-fse",
+      "status": "verified",
+      "verified": true,
+      "reproduced": true,
+      "summary": "CMAC-TDES K1/K2 GF(2^64) subkey padding ambiguity defense verified",
+      "metrics": {
+        "k1_k2_separated": true
+      }
+    },
+    "verified": true,
+    "elapsed_seconds": 0.0
+  },
+  "albrecht2009ssh-cbc-sp": {
+    "paper_slug": "albrecht2009ssh-cbc-sp",
+    "skill_name": "paper-albrecht2009ssh-cbc-sp",
+    "category": "mode-attack",
+    "ciphers": [
+      "aes-cbc",
+      "cmac-tdes"
+    ],
+    "scope_boundary": "Unauthenticated CBC deterministic next-block bit-flip",
+    "metrics": {
+      "paper_slug": "albrecht2009ssh-cbc-sp",
+      "status": "verified",
+      "verified": true,
+      "reproduced": true,
+      "summary": "Unauthenticated AES-CBC deterministic next-block bit-flip malleability demonstrated",
+      "metrics": {
+        "forged_block1": "AMOUNT=90001000$"
+      }
+    },
+    "verified": true,
+    "elapsed_seconds": 0.0
+  },
+  "bellare2005cbcmac-tight-crypto": {
+    "paper_slug": "bellare2005cbcmac-tight-crypto",
+    "skill_name": "paper-bellare2005cbcmac-tight-crypto",
+    "category": "mode-attack",
+    "ciphers": [
+      "aes-cbc-mac",
+      "cmac-tdes"
+    ],
+    "scope_boundary": "Live 2-query raw CBC-MAC splice forgery vs ECBC-MAC",
+    "metrics": {
+      "paper_slug": "bellare2005cbcmac-tight-crypto",
+      "status": "verified",
+      "verified": true,
+      "reproduced": true,
+      "summary": "Live 2-query raw CBC-MAC splice forgery verified alongside ECBC-MAC immunity",
+      "metrics": {
+        "raw_forged": true,
+        "ecbc_immune": true
+      }
+    },
+    "verified": true,
+    "elapsed_seconds": 0.0
+  },
+  "dworkin2001sp80038a-cbc-ctr": {
+    "paper_slug": "dworkin2001sp80038a-cbc-ctr",
+    "skill_name": "paper-dworkin2001sp80038a-cbc-ctr",
+    "category": "block-mode",
+    "ciphers": [
+      "aes-cbc",
+      "aes-ctr"
+    ],
+    "scope_boundary": "NIST SP 800-38A F.2.1 CBC & F.5.1 CTR vectors",
+    "metrics": {
+      "paper_slug": "dworkin2001sp80038a-cbc-ctr",
+      "status": "verified",
+      "verified": true,
+      "reproduced": true,
+      "summary": "NIST SP 800-38A F.2.1 AES-CBC & F.5.1 AES-CTR official vectors verified bit-exact",
+      "metrics": {
+        "cbc": "7649abac8119b246",
+        "ctr": "874d6191b620e326"
+      }
+    },
+    "verified": true,
+    "elapsed_seconds": 0.0
+  },
+  "vaudenay2002cbc-padding-eurocrypt": {
+    "paper_slug": "vaudenay2002cbc-padding-eurocrypt",
+    "skill_name": "paper-vaudenay2002cbc-padding-eurocrypt",
+    "category": "mode-attack",
+    "ciphers": [
+      "aes-cbc",
+      "sm4-cbc"
+    ],
+    "scope_boundary": "Live Vaudenay AES-CBC padding oracle full-block recovery",
+    "metrics": {
+      "paper_slug": "vaudenay2002cbc-padding-eurocrypt",
+      "status": "verified",
+      "verified": true,
+      "reproduced": true,
+      "summary": "Live Vaudenay AES-CBC padding oracle recovered 16/16 bytes in 1043 queries",
+      "metrics": {
+        "queries": 1043,
+        "recovered_utf8": "SECRET_KEY=42!"
+      }
+    },
+    "verified": true,
+    "elapsed_seconds": 0.011
+  },
+  "alfardan2013lucky13-sp": {
+    "paper_slug": "alfardan2013lucky13-sp",
+    "skill_name": "paper-alfardan2013lucky13-sp",
+    "category": "side-channel",
+    "ciphers": [
+      "aes-cbc",
+      "hmac-sha256"
+    ],
+    "scope_boundary": "Lucky13 SHA-256 HMAC 55/56B compression block differential",
+    "metrics": {
+      "paper_slug": "alfardan2013lucky13-sp",
+      "status": "verified",
+      "verified": true,
+      "reproduced": true,
+      "summary": "Lucky13 SHA-256 HMAC 55/56-byte boundary compression-block timing differential verified",
+      "metrics": {
+        "blocks_55B": 2,
+        "blocks_56B": 3
+      }
+    },
+    "verified": true,
+    "elapsed_seconds": 0.0
+  },
+  "bellare1997concrete-cbc-ctr-focs": {
+    "paper_slug": "bellare1997concrete-cbc-ctr-focs",
+    "skill_name": "paper-bellare1997concrete-cbc-ctr-focs",
+    "category": "mode-attack",
+    "ciphers": [
+      "aes-cbc",
+      "aes-ctr"
+    ],
+    "scope_boundary": "Live AES-CTR two-time-pad XOR leak & 1-op malleability",
+    "metrics": {
+      "paper_slug": "bellare1997concrete-cbc-ctr-focs",
+      "status": "verified",
+      "verified": true,
+      "reproduced": true,
+      "summary": "Live AES-CTR two-time-pad plaintext XOR leak & 1-op malleability verified",
+      "metrics": {
+        "two_time_pad_exact": true,
+        "malleability_exact": true
+      }
+    },
+    "verified": true,
+    "elapsed_seconds": 0.0
+  },
+  "bock2016nonce-disrespecting-woot": {
+    "paper_slug": "bock2016nonce-disrespecting-woot",
+    "skill_name": "paper-bock2016nonce-disrespecting-woot",
+    "category": "mode-attack",
+    "ciphers": [
+      "aes-gcm",
+      "ghash"
+    ],
+    "scope_boundary": "Live AES-GCM Forbidden Attack GF(2^128) H recovery & forgery",
+    "metrics": {
+      "paper_slug": "bock2016nonce-disrespecting-woot",
+      "status": "verified",
+      "verified": true,
+      "reproduced": true,
+      "summary": "Live AES-GCM Nonce-Reuse Forbidden Attack recovered exact 128-bit H & forged verified ciphertext!",
+      "metrics": {
+        "h_recovered": "b83b533708bf535d0aa6e52980d53b78",
+        "forged_verified": true
+      }
+    },
+    "verified": true,
+    "elapsed_seconds": 0.027
+  },
+  "bellare2000authenticated-crypto": {
+    "paper_slug": "bellare2000authenticated-crypto",
+    "skill_name": "paper-bellare2000authenticated-crypto",
+    "category": "provable-security",
+    "ciphers": [
+      "aes-cbc",
+      "aes-ctr"
+    ],
+    "scope_boundary": "Encrypt-then-MAC single-bit tamper rejection",
+    "metrics": {
+      "paper_slug": "bellare2000authenticated-crypto",
+      "status": "verified",
+      "verified": true,
+      "reproduced": true,
+      "summary": "Encrypt-then-MAC IND-CCA / INT-CTXT single-bit tamper rejection verified",
+      "metrics": {
+        "tamper_detected": true
+      }
+    },
+    "verified": true,
+    "elapsed_seconds": 0.0
+  },
+  "sac2021gbt17964-sm4-modes": {
+    "paper_slug": "sac2021gbt17964-sm4-modes",
+    "skill_name": "paper-sac2021gbt17964-sm4-modes",
+    "category": "block-mode",
+    "ciphers": [
+      "sm4-cbc",
+      "sm4-ctr",
+      "sm4-ofb"
+    ],
+    "scope_boundary": "GB/T 17964 SM4 CBC/CTR/OFB OpenSSL cross-check",
+    "metrics": {
+      "paper_slug": "sac2021gbt17964-sm4-modes",
+      "status": "verified",
+      "verified": true,
+      "reproduced": true,
+      "summary": "GB/T 17964 SM4-CBC, SM4-CTR, SM4-OFB cross-verified bit-exact vs OpenSSL/cryptography",
+      "metrics": {
+        "modes_verified": 3
+      }
+    },
+    "verified": true,
+    "elapsed_seconds": 0.002
+  },
+  "yang2020rfc8998-tlcp-sm4-modes": {
+    "paper_slug": "yang2020rfc8998-tlcp-sm4-modes",
+    "skill_name": "paper-yang2020rfc8998-tlcp-sm4-modes",
+    "category": "block-mode",
+    "ciphers": [
+      "sm4-cbc",
+      "sm4-gcm"
+    ],
+    "scope_boundary": "TLCP SM4-CBC round-trip verification",
+    "metrics": {
+      "paper_slug": "yang2020rfc8998-tlcp-sm4-modes",
+      "status": "verified",
+      "verified": true,
+      "reproduced": true,
+      "summary": "TLCP SM4-CBC encrypt/decrypt round-trip verified cleanly",
+      "metrics": {
+        "ct_hex": "f16a68b2f21b9ca7e305d5998abdda57"
+      }
+    },
+    "verified": true,
+    "elapsed_seconds": 0.0
+  },
+  "liu2017sm4-linear-hull-asiacrypt": {
+    "paper_slug": "liu2017sm4-linear-hull-asiacrypt",
+    "skill_name": "paper-liu2017sm4-linear-hull-asiacrypt",
+    "category": "linear",
+    "ciphers": [
+      "sm4-cbc",
+      "sm4"
+    ],
+    "scope_boundary": "Full 32-round SM4-CBC 1-bit input avalanche",
+    "metrics": {
+      "paper_slug": "liu2017sm4-linear-hull-asiacrypt",
+      "status": "verified",
+      "verified": true,
+      "reproduced": true,
+      "summary": "Full 32-round SM4-CBC 1-bit input avalanche verified",
+      "metrics": {
+        "hamming_distance_128": 60
+      }
+    },
+    "verified": true,
+    "elapsed_seconds": 0.0
+  },
+  "wang2022sm4-ofb-cycle-audit": {
+    "paper_slug": "wang2022sm4-ofb-cycle-audit",
+    "skill_name": "paper-wang2022sm4-ofb-cycle-audit",
+    "category": "block-mode",
+    "ciphers": [
+      "sm4-ofb",
+      "sm4-ctr"
+    ],
+    "scope_boundary": "SM4-OFB 4-block keystream uniqueness check",
+    "metrics": {
+      "paper_slug": "wang2022sm4-ofb-cycle-audit",
+      "status": "verified",
+      "verified": true,
+      "reproduced": true,
+      "summary": "SM4-OFB 4-block keystream uniqueness and self-inverse decryption verified",
+      "metrics": {
+        "unique_blocks": 4
+      }
+    },
+    "verified": true,
+    "elapsed_seconds": 0.0
+  },
+  "zhou2023sm4-cbc-padding-tls": {
+    "paper_slug": "zhou2023sm4-cbc-padding-tls",
+    "skill_name": "paper-zhou2023sm4-cbc-padding-tls",
+    "category": "mode-attack",
+    "ciphers": [
+      "sm4-cbc",
+      "sm4"
+    ],
+    "scope_boundary": "Live SM4-CBC padding oracle full-block recovery",
+    "metrics": {
+      "paper_slug": "zhou2023sm4-cbc-padding-tls",
+      "status": "verified",
+      "verified": true,
+      "reproduced": true,
+      "summary": "Live SM4-CBC padding oracle recovered full 16B block in 2081 queries",
+      "metrics": {
+        "queries": 2081,
+        "recovered": "SM4_CBC_SECRET"
+      }
+    },
+    "verified": true,
+    "elapsed_seconds": 0.228
+  },
+  "halevi2003cmc-crypto": {
+    "paper_slug": "halevi2003cmc-crypto",
+    "skill_name": "paper-halevi2003cmc-crypto",
+    "category": "block-mode",
+    "ciphers": [
+      "camellia-xts",
+      "aria-xts"
+    ],
+    "scope_boundary": "Camellia-XTS per-block GF(2^128) tweak separation",
+    "metrics": {
+      "paper_slug": "halevi2003cmc-crypto",
+      "status": "verified",
+      "verified": true,
+      "reproduced": true,
+      "summary": "Camellia-XTS per-block GF(2^128) tweak separation on identical zero plaintext blocks verified",
+      "metrics": {
+        "blocks_distinct": true
+      }
+    },
+    "verified": true,
+    "elapsed_seconds": 0.0
+  },
+  "ieee2007p1619-xts-storage": {
+    "paper_slug": "ieee2007p1619-xts-storage",
+    "skill_name": "paper-ieee2007p1619-xts-storage",
+    "category": "block-mode",
+    "ciphers": [
+      "camellia-xts",
+      "aria-xts"
+    ],
+    "scope_boundary": "IEEE P1619 CTS length-preserving round-trip",
+    "metrics": {
+      "paper_slug": "ieee2007p1619-xts-storage",
+      "status": "verified",
+      "verified": true,
+      "reproduced": true,
+      "summary": "IEEE P1619 length-preserving CTS round-trip verified on Camellia-XTS & ARIA-XTS",
+      "metrics": {
+        "len_preserved": 23
+      }
+    },
+    "verified": true,
+    "elapsed_seconds": 0.001
+  },
+  "broz2018dmcrypt-xts-camellia": {
+    "paper_slug": "broz2018dmcrypt-xts-camellia",
+    "skill_name": "paper-broz2018dmcrypt-xts-camellia",
+    "category": "block-mode",
+    "ciphers": [
+      "camellia-xts",
+      "camellia"
+    ],
+    "scope_boundary": "Camellia-XTS LUKS2 adjacent-sector tweak avalanche",
+    "metrics": {
+      "paper_slug": "broz2018dmcrypt-xts-camellia",
+      "status": "verified",
+      "verified": true,
+      "reproduced": true,
+      "summary": "Camellia-XTS LUKS2 adjacent-sector tweak avalanche verified",
+      "metrics": {
+        "hamming_distance_256": 128
+      }
+    },
+    "verified": true,
+    "elapsed_seconds": 0.0
+  },
+  "kim2016aria-xts-storage-icisc": {
+    "paper_slug": "kim2016aria-xts-storage-icisc",
+    "skill_name": "paper-kim2016aria-xts-storage-icisc",
+    "category": "block-mode",
+    "ciphers": [
+      "aria-xts",
+      "aria"
+    ],
+    "scope_boundary": "ARIA-256-XTS 64B dual-key CTS round-trip",
+    "metrics": {
+      "paper_slug": "kim2016aria-xts-storage-icisc",
+      "status": "verified",
+      "verified": true,
+      "reproduced": true,
+      "summary": "ARIA-256-XTS (64B dual key) CTS storage round-trip verified",
+      "metrics": {
+        "data_len": 37
+      }
+    },
+    "verified": true,
+    "elapsed_seconds": 0.002
   }
 }

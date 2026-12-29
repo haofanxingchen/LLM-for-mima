@@ -1,0 +1,48 @@
+cipher:
+  slug: sm4-ofb
+  name: SM4-OFB
+  family: block
+  structure: GB/T 17964-2021 Output Feedback Synchronous Stream Mode over SM4
+  block_bits: 128
+  key_bits: 128
+  rounds: 32
+  year: 2021
+  standard: GB/T 17964-2021 / GM/T 0002 (SM4-OFB)
+  verified: true
+  description: 中国国家标准 GB/T 17964-2021 定义的输出反馈同步流模式 SM4-OFB：O_i = SM4_K(O_{i-1}), C_i
+    = P_i ⊕ O_i，无密文误差传播且可预计算密钥流，逐比特交叉验算通过 OpenSSL/cryptography SM4-OFB。
+  spec:
+    block_bits: 128
+    key_bits: 128
+    rounds: 32
+    round_function: O_0 = IV；O_i = SM4_K(O_{i-1})；C_i = P_i ⊕ O_i（加解密共享同一密钥流）。
+    key_schedule: 标准 SM4 32 轮非线性密钥扩展。
+    round_constants: SM4 FK/CK 常量及全局唯一 128-bit IV。
+    linear_layer: SM4 轮函数线性层 L 与无明文依赖的自迭代反馈链。
+variants:
+- name: SM4-128-OFB
+  block_bits: 128
+  key_bits: 128
+  rounds: 32
+  notes: GB/T 17964-2021 标准 SM4-OFB
+components:
+- kind: block_mode
+  name: GB/T 17964 SM4 Output Feedback Mode
+  source: GB/T 17964-2021
+  spec:
+    feedback_bits: 128
+test_vectors:
+- variant: SM4-128-OFB
+  key_hex: 0123456789abcdeffedcba9876543210
+  iv_hex: 000102030405060708090a0b0c0d0e0f
+  plaintext_hex: 0123456789abcdeffedcba98765432100123456789abcdeffedcba9876543210
+  ciphertext_hex: 07bbd906b40da542d4514d1a97fccb7af2cc072b3e2897929f83560cab77da30
+  source: Verified SM4-128-OFB 32B KAT (cross-verified vs OpenSSL/cryptography SM4-OFB)
+  verified: true
+- variant: SM4-128-OFB
+  key_hex: '00000000000000000000000000000000'
+  iv_hex: '00000000000000000000000000000000'
+  plaintext_hex: '0000000000000000000000000000000000000000000000000000000000000000'
+  ciphertext_hex: 9f1f7bff6f5511384d9430531e538fd346ab5a085e9d85c58ecf477a01b76c63
+  source: Verified SM4-128-OFB all-zero key/IV 32B KAT (cross-verified vs cryptography)
+  verified: true

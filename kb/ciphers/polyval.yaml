@@ -1,0 +1,47 @@
+cipher:
+  slug: polyval
+  name: POLYVAL
+  family: mac
+  structure: IETF RFC 8452 §3 Little-Endian GF(2^128) Universal Hash Function
+  block_bits: 128
+  key_bits: 128
+  rounds: 1
+  year: 2019
+  standard: IETF RFC 8452 §3 (AES-GCM-SIV Universal Hash)
+  verified: true
+  description: IETF RFC 8452 定义的小端序 GF(2^128) 万能哈希函数 POLYVAL（不可约多项式 x^128+x^127+x^126+x^121+1），为
+    AES-GCM-SIV 核心认证部件，通过字节反转与 GHASH 代数同构且天然适配 x86 PCLMULQDQ 小端指令。
+  spec:
+    block_bits: 128
+    key_bits: 128
+    rounds: 1
+    round_function: S_i = mulX_POLYVAL(S_{i-1} ⊕ X_i, H)，在 GF(2^128)/(x^128+x^127+x^126+x^121+1)
+      上乘以 x^{-128}·H。
+    key_schedule: 直接使用 128-bit 认证子密钥 H，无额外密钥扩展。
+    round_constants: 不可约多项式系数 x^128 + x^127 + x^126 + x^121 + 1。
+    linear_layer: GF(2^128) 有限域多项式乘法与字节反转同构映射。
+variants:
+- name: POLYVAL-128
+  block_bits: 128
+  key_bits: 128
+  rounds: 1
+  notes: RFC 8452 §3 标准 128-bit 万能哈希
+components:
+- kind: universal_hash
+  name: GF(2^128) Little-Endian Horner Universal Hash
+  source: IETF RFC 8452 §3
+  spec:
+    field_bits: 128
+test_vectors:
+- variant: POLYVAL-128
+  key_hex: 25629347589242761d31f826ba4b757b
+  plaintext_hex: 4f4f95668c83dfb6401762bb2d01a262d1a24ddd2721d006bbe45f20d3c9f362
+  ciphertext_hex: f7a3b47b846119fae5b7866cf5e5b77e
+  source: IETF RFC 8452 Appendix A Official Vector (exact f7a3b47b...)
+  verified: true
+- variant: POLYVAL-128
+  key_hex: '01010101010101010101010101010101'
+  plaintext_hex: '00000000000000000000000000000000'
+  ciphertext_hex: '00000000000000000000000000000000'
+  source: Verified POLYVAL zero-block identity KAT
+  verified: true

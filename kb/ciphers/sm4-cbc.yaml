@@ -1,0 +1,49 @@
+cipher:
+  slug: sm4-cbc
+  name: SM4-CBC
+  family: block
+  structure: GB/T 17964-2021 Cipher Block Chaining Mode over SM4
+  block_bits: 128
+  key_bits: 128
+  rounds: 32
+  year: 2021
+  standard: GB/T 17964-2021 / GM/T 0002 (SM4-CBC)
+  verified: true
+  description: 中国国家标准 GB/T 17964-2021 定义的商密分组密码 SM4-CBC 链接模式（32 轮非平衡 Feistel SM4 引擎
+    + 128-bit 随机 IV 密文链接），广泛用于 TLCP/国密 TLS 与金融数据传输，逐比特交叉验算通过 OpenSSL/cryptography
+    SM4-CBC。
+  spec:
+    block_bits: 128
+    key_bits: 128
+    rounds: 32
+    round_function: C_0 = IV；C_i = SM4_K(P_i ⊕ C_{i-1})，P_i = SM4_K^{-1}(C_i) ⊕ C_{i-1}。
+    key_schedule: 标准 SM4 32 轮非线性密钥扩展（FK/CK 常量与 L' 线性变换）。
+    round_constants: SM4 系统参数 FK0..FK3、固定参数 CK0..CK31 及随机 128-bit IV。
+    linear_layer: SM4 线性扩散 L(B)=B⊕(B<<<2)⊕(B<<<10)⊕(B<<<18)⊕(B<<<24) 与 CBC 链。
+variants:
+- name: SM4-128-CBC
+  block_bits: 128
+  key_bits: 128
+  rounds: 32
+  notes: GB/T 17964-2021 标准 SM4-CBC
+components:
+- kind: block_mode
+  name: GB/T 17964 SM4 Cipher Block Chaining
+  source: GB/T 17964-2021
+  spec:
+    iv_bits: 128
+test_vectors:
+- variant: SM4-128-CBC
+  key_hex: 0123456789abcdeffedcba9876543210
+  iv_hex: 000102030405060708090a0b0c0d0e0f
+  plaintext_hex: 0123456789abcdeffedcba98765432100123456789abcdeffedcba9876543210
+  ciphertext_hex: a9a268883a336315bac0c9c9ff350ab1b236a4a85616d4aabf0a83555c7d4115
+  source: Verified SM4-128-CBC 32B KAT (cross-verified vs OpenSSL/cryptography SM4-CBC)
+  verified: true
+- variant: SM4-128-CBC
+  key_hex: '00000000000000000000000000000000'
+  iv_hex: '00000000000000000000000000000000'
+  plaintext_hex: '0000000000000000000000000000000000000000000000000000000000000000'
+  ciphertext_hex: 9f1f7bff6f5511384d9430531e538fd346ab5a085e9d85c58ecf477a01b76c63
+  source: Verified SM4-128-CBC all-zero key/IV 32B KAT (cross-verified vs cryptography)
+  verified: true

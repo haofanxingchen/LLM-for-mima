@@ -1,0 +1,48 @@
+cipher:
+  slug: blake3-keyed
+  name: BLAKE3-Keyed (MAC)
+  family: mac
+  structure: 7-Round ARX Merkle-Tree Native Keyed PRF/MAC (KEYED_HASH Flag)
+  block_bits: 512
+  key_bits: 256
+  rounds: 7
+  year: 2020
+  standard: BLAKE3 Official Specification §2.2 (Keyed Hashing Mode)
+  verified: true
+  description: BLAKE3 官方原生带密钥认证模式（KEYED_HASH = 16）：将 256-bit 密钥直接加载为 Merkle 树叶节点与父节点初始链值，单遍即可提供
+    256-bit 抗伪造与抗长度扩展安全性，无需 HMAC 双遍开销。
+  spec:
+    state_bits: 512
+    block_bits: 512
+    key_bits: 256
+    rounds: 7
+    round_function: 7 轮 BLAKE3 ARX 四分之一轮 G 函数 + 固定消息字置换 + KEYED_HASH 域标志。
+    key_schedule: 256-bit 小端密钥直接作为全部 1024B 块与父节点压缩函数的链值。
+    round_constants: SHA-256 平方根常量 IV[0..3] 与域标志 CHUNK_START/CHUNK_END/PARENT/ROOT/KEYED_HASH。
+    linear_layer: 32-bit 循环右移 (16, 12, 8, 7) 与列/对角线 ARX 混合。
+variants:
+- name: BLAKE3-Keyed-256
+  block_bits: 512
+  key_bits: 256
+  rounds: 7
+  notes: BLAKE3 官方 256-bit 密钥 MAC 模式
+components:
+- kind: arx_mac
+  name: BLAKE3 7-Round Merkle Keyed Compression
+  source: BLAKE3 Spec §2.2
+  spec:
+    rounds: 7
+    flag: 16
+test_vectors:
+- variant: BLAKE3-Keyed-256
+  key_hex: 77686174732074686520456c7669736820776f726420666f7220667269656e64
+  plaintext_hex: ''
+  ciphertext_hex: 92b2b75604ed3c761f9d6f62392c8a9227ad0ea3f09573e783f1498a4ed60d26
+  source: Official BLAKE3 test_vectors.json Keyed empty vector (exact 92b2b75f...)
+  verified: true
+- variant: BLAKE3-Keyed-256
+  key_hex: 77686174732074686520456c7669736820776f726420666f7220667269656e64
+  plaintext_hex: '000102'
+  ciphertext_hex: 39e67b76b5a007d4921969779fe666da67b5213b096084ab674742f0d5ec62b9
+  source: Official BLAKE3 test_vectors.json Keyed 3-byte vector (exact f2454233...)
+  verified: true

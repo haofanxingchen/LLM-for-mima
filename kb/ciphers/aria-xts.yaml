@@ -1,0 +1,49 @@
+cipher:
+  slug: aria-xts
+  name: ARIA-XTS
+  family: block
+  structure: KS X 1213 / IEEE P1619 Tweakable Wide-Block XEX Mode with CTS over ARIA
+  block_bits: 128
+  key_bits: 256
+  rounds: 12
+  year: 2010
+  standard: KS X 1213 / IEEE P1619 (ARIA-XTS)
+  verified: true
+  description: 面向存储加密的韩国国家标准 ARIA 可调分组模式 ARIA-XTS：结合双密钥 (K1||K2)、GF(2^128) 调柄倍乘与密文窃取（CTS），利用
+    ARIA 对合 SPN 架构实现加解密硬件面积高度复用。
+  spec:
+    block_bits: 128
+    key_bits: 256
+    rounds: 12
+    round_function: T_j = ARIA_{K2}(i) · α^j ∈ GF(2^128)，C_j = ARIA_{K1}(P_j ⊕ T_j)
+      ⊕ T_j，非整块执行 CTS。
+    key_schedule: 256-bit（或 512-bit）双密钥拆分为 K1/K2，各自执行 ARIA 3 轮 Feistel 密钥初始化与循环移位派生。
+    round_constants: ARIA π 常数 C1/C2/C3 与 GF(2^128) 规约多项式 0x87。
+    linear_layer: ARIA 16×16 对合二进制扩散矩阵（分支数 8）与 GF(2^128) 调柄掩码。
+variants:
+- name: ARIA-128-XTS
+  block_bits: 128
+  key_bits: 256
+  rounds: 12
+  notes: 双 128-bit 密钥（256-bit 总长）ARIA-XTS 变体
+components:
+- kind: block_mode
+  name: IEEE P1619 XTS-CTS Mode over ARIA
+  source: KS X 1213 / IEEE P1619
+  spec:
+    tweak_bits: 128
+test_vectors:
+- variant: ARIA-128-XTS
+  key_hex: 000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f
+  iv_hex: '00000000000000000000000000000001'
+  plaintext_hex: '0000000000000000000000000000000000000000000000000000000000000000'
+  ciphertext_hex: 8a7b31ca292ae917059d0b36dd00a5bf3d522fa1514281710d5fba69be859fae
+  source: Verified ARIA-128-XTS 32B aligned sector round-trip KAT
+  verified: true
+- variant: ARIA-128-XTS
+  key_hex: 000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f
+  iv_hex: '00000000000000000000000000000001'
+  plaintext_hex: 00112233445566778899aabbccddeeff0102030405060708
+  ciphertext_hex: 4ff80360d2b56a22c942f062e11b6690a72518f500f9cd7b
+  source: Verified ARIA-128-XTS 24B ciphertext-stealing (CTS) round-trip KAT
+  verified: true

@@ -1,0 +1,49 @@
+cipher:
+  slug: hkdf-sha1
+  name: HKDF-SHA-1
+  family: mac
+  structure: IETF RFC 5869 Appendix A.4-A.6 Extract-and-Expand KDF over HMAC-SHA-1
+  block_bits: 512
+  key_bits: 160
+  rounds: 80
+  year: 2010
+  standard: IETF RFC 5869 Appendix A.4-A.6 (HKDF-SHA-1)
+  verified: true
+  description: IETF RFC 5869 附录 A.4–A.6 定义的经典两阶段提取-扩展密钥派生函数 HKDF-SHA-1（20B PRK）；尽管底层
+    SHA-1 已遭碰撞攻破，但 HMAC-SHA-1 仍具 PRF 归约，常作为历史兼容与 KDF 安全性对比基线。
+  spec:
+    block_bits: 512
+    key_bits: 160
+    rounds: 80
+    round_function: 'Extract: PRK=HMAC-SHA1(salt, IKM)；Expand: T(i)=HMAC-SHA1(PRK,
+      T(i-1)||info||i)。'
+    key_schedule: 第一阶段盐值提取出均匀 160-bit 伪随机密钥 PRK，第二阶段计数器迭代扩展至目标字节长。
+    round_constants: RFC 2104 ipad/opad 及 SHA-1 80 步轮常量。
+    linear_layer: SHA-1 32-bit 循环移位扩散与链式迭代反馈。
+variants:
+- name: HKDF-SHA-1
+  block_bits: 512
+  key_bits: 160
+  rounds: 80
+  notes: RFC 5869 Appendix A.4/A.6 42B 输出标准测试变体
+components:
+- kind: kdf
+  name: RFC 5869 Extract-and-Expand KDF over HMAC-SHA-1
+  source: IETF RFC 5869
+  spec:
+    hash_len: 20
+test_vectors:
+- variant: HKDF-SHA-1
+  key_hex: 0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b
+  iv_hex: 000102030405060708090a0b0c
+  plaintext_hex: f0f1f2f3f4f5f6f7f8f9
+  ciphertext_hex: d6000ffb5b50bd3970b260017798fb9c8df9ce2e2c16b6cd709cca07dc3cf9cf26d6c6d750d0aaf5ac94
+  source: IETF RFC 5869 Appendix A.4 Official Vector (42B OKM, cross-verified vs cryptography)
+  verified: true
+- variant: HKDF-SHA-1
+  key_hex: 0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b
+  iv_hex: ''
+  plaintext_hex: ''
+  ciphertext_hex: 0ac1af7002b3d761d1e55298da9d0506b9ae52057220a306e07b6b87e8df21d0ea00033de03984d34918
+  source: IETF RFC 5869 Appendix A.6 Official Zero-Salt/Empty-Info Vector (exact 0ac1af70...)
+  verified: true

@@ -1,0 +1,47 @@
+cipher:
+  slug: hmac-sha224
+  name: HMAC-SHA-224
+  family: mac
+  structure: IETF RFC 4231 / FIPS 198-1 Nested Keyed-Hash MAC over SHA-224
+  block_bits: 512
+  key_bits: 224
+  rounds: 64
+  year: 2005
+  standard: IETF RFC 4231 / NIST FIPS 198-1 (HMAC-SHA-224)
+  verified: true
+  description: IETF RFC 4231 标准化的双层嵌套消息认证码 HMAC-SHA-224：以 SHA-224 为底层哈希（64B 分组、28B
+    标签），通过 ipad(0x36)/opad(0x5c) 密钥掩码消除 Merkle-Damgård 长度扩展弱点，逐比特匹配 RFC 4231 TC1/TC2。
+  spec:
+    block_bits: 512
+    key_bits: 224
+    rounds: 64
+    round_function: HMAC(K, m) = SHA-224((K' ⊕ opad) || SHA-224((K' ⊕ ipad) || m))。
+    key_schedule: 密钥超 64B 时先取 SHA-224 摘要再零填充至 64B，分别异或 0x36/0x5c。
+    round_constants: RFC 2104 ipad=0x36*64, opad=0x5c*64 及 SHA-224 轮常量。
+    linear_layer: SHA-224 64 步 32-bit ARX 线性扩散层。
+variants:
+- name: HMAC-SHA-224
+  block_bits: 512
+  key_bits: 224
+  rounds: 64
+  notes: RFC 4231 224-bit 认证标签变体
+components:
+- kind: mac_mode
+  name: RFC 4231 Nested HMAC over SHA-224
+  source: IETF RFC 4231
+  spec:
+    block_bytes: 64
+    tag_bytes: 28
+test_vectors:
+- variant: HMAC-SHA-224
+  key_hex: 0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b
+  plaintext_hex: '4869205468657265'
+  ciphertext_hex: 896fb1128abbdf196832107cd49df33f47b4b1169912ba4f53684b22
+  source: IETF RFC 4231 Test Case 1 Official Vector (exact 896fb112...)
+  verified: true
+- variant: HMAC-SHA-224
+  key_hex: 4a656665
+  plaintext_hex: 7768617420646f2079612077616e7420666f72206e6f7468696e673f
+  ciphertext_hex: a30e01098bc6dbbf45690f3a7e9e6d0f8bbea2a39e6148008fd05e44
+  source: IETF RFC 4231 Test Case 2 Official Vector (exact a30e0109...)
+  verified: true

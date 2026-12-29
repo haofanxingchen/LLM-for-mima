@@ -1,0 +1,48 @@
+cipher:
+  slug: aes-ctr
+  name: AES-CTR
+  family: block
+  structure: NIST SP 800-38A §6.5 Parallelizable Counter Mode over AES
+  block_bits: 128
+  key_bits: 128
+  rounds: 10
+  year: 2001
+  standard: NIST SP 800-38A §6.5 (AES-CTR)
+  verified: true
+  description: NIST SP 800-38A §6.5 并行计数器模式 AES-CTR（C_i = P_i ⊕ AES_K(T_0+i)）：仅需正向
+    AES 加密且支持完全并行与随机访问，构成 AES-GCM/CCM/SIV 的加密基石；但严格禁止计数器重用（Two-Time Pad）且无认证时可被逐比特线性篡改。
+  spec:
+    block_bits: 128
+    key_bits: 128
+    rounds: 10
+    round_function: T_i = (T_0 + i) mod 2^128，C_i = P_i ⊕ AES_K(T_i)（加解密完全对称）。
+    key_schedule: 标准 FIPS 197 AES-128/192/256 密钥扩展。
+    round_constants: AES Rcon 常量及全局唯一初始计数器块 T_0。
+    linear_layer: AES 宽轨迹扩散层 + 无跨块串联的并行密钥流异或。
+variants:
+- name: AES-128-CTR
+  block_bits: 128
+  key_bits: 128
+  rounds: 10
+  notes: NIST SP 800-38A Appendix F.5.1 标准变体
+components:
+- kind: block_mode
+  name: SP 800-38A Counter Mode (CTR)
+  source: NIST SP 800-38A §6.5
+  spec:
+    counter_bits: 128
+test_vectors:
+- variant: AES-128-CTR
+  key_hex: 2b7e151628aed2a6abf7158809cf4f3c
+  iv_hex: f0f1f2f3f4f5f6f7f8f9fafbfcfdfeff
+  plaintext_hex: 6bc1bee22e409f96e93d7e117393172aae2d8a571e03ac9c9eb76fac45af8e51
+  ciphertext_hex: 874d6191b620e3261bef6864990db6ce9806f66b7970fdff8617187bb9fffdff
+  source: NIST SP 800-38A Appendix F.5.1 Official Vector (exact 874d6191...)
+  verified: true
+- variant: AES-128-CTR
+  key_hex: '00000000000000000000000000000000'
+  iv_hex: '00000000000000000000000000000000'
+  plaintext_hex: '0000000000000000000000000000000000000000000000000000000000000000'
+  ciphertext_hex: 66e94bd4ef8a2c3b884cfa59ca342b2e58e2fccefa7e3061367f1d57a4e7455a
+  source: Verified AES-128-CTR all-zero key/counter 32B KAT
+  verified: true

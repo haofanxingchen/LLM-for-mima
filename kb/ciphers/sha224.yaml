@@ -1,0 +1,50 @@
+cipher:
+  slug: sha224
+  name: SHA-224
+  family: hash
+  structure: NIST FIPS PUB 180-4 Truncated 32-Bit Merkle-Damgard Hash (112-Bit Security)
+  block_bits: 512
+  key_bits: 0
+  rounds: 64
+  year: 2004
+  standard: NIST FIPS PUB 180-4 / IETF RFC 3874 (SHA-224)
+  verified: true
+  description: NIST FIPS 180-4 与 RFC 3874 标准化的 224-bit 哈希函数 SHA-224：复用 64 轮 32-bit
+    SHA-256 压缩引擎但使用素数 23..53 平方根次 32 位作为独立 IV 并截断末字 H7，设计匹配 3DES-112 与 P-224 安全等级。
+  spec:
+    state_bits: 256
+    block_bits: 512
+    key_bits: 0
+    rounds: 64
+    permutation: 64 步 32-bit SHA-256 ARX 压缩核心（512-bit 消息分组）。
+    compression: 256-bit 内部状态截断输出前 7 个 32-bit 字（224-bit），隐藏 32-bit 内部字增加长度扩展代价。
+    round_function: 64 步 Ch/Maj 布尔函数 + Σ0/Σ1 循环移位 + 模 2^32 加法。
+    key_schedule: 无密钥哈希；16 字消息经 σ0/σ1 扩展为 64 个 32-bit 步消息字。
+    round_constants: 素数 23..53 平方根独立 IV 与 64 个立方根轮常量 K_0..K_63。
+    linear_layer: 32-bit 循环右移 Σ0(2,13,22)/Σ1(6,11,25) 与消息扩展 σ0/σ1。
+variants:
+- name: SHA-224
+  block_bits: 512
+  key_bits: 0
+  rounds: 64
+  notes: FIPS 180-4 / RFC 3874 标准 224-bit 哈希
+components:
+- kind: permutation
+  name: 64-Step SHA-256 Compression Truncated to 224 Bits
+  source: NIST FIPS PUB 180-4
+  spec:
+    rounds: 64
+    digest_bits: 224
+test_vectors:
+- variant: SHA-224
+  key_hex: ''
+  plaintext_hex: ''
+  ciphertext_hex: d14a028c2a3a2bc9476102bb288234c415a2b01f828ea62ac5b3e42f
+  source: NIST FIPS 180-4 / RFC 3874 Official Empty-String SHA-224 KAT
+  verified: true
+- variant: SHA-224
+  key_hex: ''
+  plaintext_hex: '616263'
+  ciphertext_hex: 23097d223405d8228642a477bda255b32aadbce4bda0b3f7e36c9da7
+  source: NIST FIPS 180-4 / RFC 3874 Official 'abc' SHA-224 KAT
+  verified: true

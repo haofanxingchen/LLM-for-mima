@@ -1,0 +1,50 @@
+cipher:
+  slug: siphash-128
+  name: SipHash-2-4-128
+  family: mac
+  structure: 128-Bit Output ARX Short-Input PRF/MAC with Double Finalization
+  block_bits: 64
+  key_bits: 128
+  rounds: 8
+  year: 2012
+  standard: Aumasson-Bernstein SipHash-2-4-128 Reference Spec
+  verified: true
+  description: SipHash-2-4 的 128-bit 输出扩展版本：通过初始化异或 v1^=0xEE 与两阶段终结（v2^=0xEE 输出 h0，v1^=0xDD
+    输出 h1）将抗生日碰撞界由 2^32 提升至 2^64，广泛用于防哈希洪水与短消息 MAC。
+  spec:
+    state_bits: 256
+    block_bits: 64
+    key_bits: 128
+    rounds: 8
+    round_function: 每 64-bit 消息分组吸收执行 c=2 轮 ARX SipRound；终结阶段两度执行 d=4 轮 SipRound 输出
+      128-bit 标签。
+    key_schedule: 128-bit 密钥 (k0,k1) 与魔数常量异或初始化 256-bit 状态，v1 额外异或 0xEE 域隔离。
+    round_constants: 0x736f6d6570736575..0x7465646279746573 及域标志 0xEE / 0xDD。
+    linear_layer: 64-bit ARX 循环左移 (13, 16, 32, 17, 21) 与异或混合。
+variants:
+- name: SipHash-2-4-128
+  block_bits: 64
+  key_bits: 128
+  rounds: 8
+  notes: 官方 128-bit 输出 SipHash-2-4-128
+components:
+- kind: arx_mac
+  name: SipRound ARX Double-Finalization 128-Bit MAC
+  source: siphash.c reference
+  spec:
+    c_rounds: 2
+    d_rounds: 4
+    tag_bits: 128
+test_vectors:
+- variant: SipHash-2-4-128
+  key_hex: 000102030405060708090a0b0c0d0e0f
+  plaintext_hex: ''
+  ciphertext_hex: a3817f04ba25a8e66df67214c7550293
+  source: Official SipHash-2-4-128 empty-message vector (exact a3817f04...)
+  verified: true
+- variant: SipHash-2-4-128
+  key_hex: 000102030405060708090a0b0c0d0e0f
+  plaintext_hex: 000102030405060708090a0b0c0d0e
+  ciphertext_hex: 5493e99933b0a8117e08ec0f97cfc3d9
+  source: Official SipHash-2-4-128 15-byte vector (exact 5493e999...)
+  verified: true

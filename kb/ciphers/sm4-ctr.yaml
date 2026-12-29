@@ -1,0 +1,48 @@
+cipher:
+  slug: sm4-ctr
+  name: SM4-CTR
+  family: block
+  structure: GB/T 17964-2021 Parallel Counter Mode over SM4
+  block_bits: 128
+  key_bits: 128
+  rounds: 32
+  year: 2021
+  standard: GB/T 17964-2021 / GM/T 0002 (SM4-CTR)
+  verified: true
+  description: 中国国家标准 GB/T 17964-2021 定义的商密并行计数器工作模式 SM4-CTR：C_i = P_i ⊕ SM4_K((T_0+i)
+    mod 2^128)，兼具高吞吐并行加解密与零填充开销，逐比特交叉验算通过 OpenSSL/cryptography SM4-CTR。
+  spec:
+    block_bits: 128
+    key_bits: 128
+    rounds: 32
+    round_function: 大端 128-bit 递增计数器经 32 轮 SM4 正向加密生成密钥流与明文逐位异或。
+    key_schedule: 标准 SM4 32 轮非线性密钥扩展。
+    round_constants: SM4 FK/CK 常量及唯一初始计数器块 T_0。
+    linear_layer: SM4 轮函数线性层 L 与并行无反馈计数器流。
+variants:
+- name: SM4-128-CTR
+  block_bits: 128
+  key_bits: 128
+  rounds: 32
+  notes: GB/T 17964-2021 标准 SM4-CTR
+components:
+- kind: block_mode
+  name: GB/T 17964 SM4 Counter Mode
+  source: GB/T 17964-2021
+  spec:
+    counter_bits: 128
+test_vectors:
+- variant: SM4-128-CTR
+  key_hex: 0123456789abcdeffedcba9876543210
+  iv_hex: 000102030405060708090a0b0c0d0e0f
+  plaintext_hex: 0123456789abcdeffedcba98765432100123456789abcdeffedcba9876543210
+  ciphertext_hex: 07bbd906b40da542d4514d1a97fccb7a6e24482cc90831ee244da97df7549f0a
+  source: Verified SM4-128-CTR 32B KAT (cross-verified vs OpenSSL/cryptography SM4-CTR)
+  verified: true
+- variant: SM4-128-CTR
+  key_hex: '00000000000000000000000000000000'
+  iv_hex: '00000000000000000000000000000000'
+  plaintext_hex: '0000000000000000000000000000000000000000000000000000000000000000'
+  ciphertext_hex: 9f1f7bff6f5511384d9430531e538fd3232f0cfe308b49ea6fc88229b5dc858d
+  source: Verified SM4-128-CTR all-zero key/counter 32B KAT (cross-verified vs cryptography)
+  verified: true

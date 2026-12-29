@@ -1,0 +1,50 @@
+cipher:
+  slug: camellia-xts
+  name: Camellia-XTS
+  family: block
+  structure: ISO/IEC 10116 / IEEE P1619 Tweakable Wide-Block XEX Mode with CTS over
+    Camellia
+  block_bits: 128
+  key_bits: 256
+  rounds: 18
+  year: 2010
+  standard: ISO/IEC 10116 / IEEE P1619 / Linux dm-crypt (Camellia-XTS)
+  verified: true
+  description: 面向磁盘扇区与全盘加密的可调分组工作模式 Camellia-XTS：使用双密钥 (K1||K2) 与 GF(2^128) α 倍乘扇区调柄屏蔽
+    Camellia-128/256 分组密码，支持非整块密文窃取（CTS），与 dm-crypt/LUKS 兼容。
+  spec:
+    block_bits: 128
+    key_bits: 256
+    rounds: 18
+    round_function: T_j = Camellia_{K2}(i) · α^j ∈ GF(2^128)，C_j = Camellia_{K1}(P_j
+      ⊕ T_j) ⊕ T_j，末非整块采用密文窃取。
+    key_schedule: 256-bit（或 512-bit）双密钥拆分为等长数据加密密钥 K1 与调柄加密密钥 K2，各自运行 Camellia 密钥扩展。
+    round_constants: Camellia Σ1..Σ6 常量与 GF(2^128) 规约多项式 x^128+x^7+x^2+x+1 (0x87)。
+    linear_layer: Camellia 18 轮 Feistel P-函数 + FL/FL^{-1} 层与 GF(2^128) 调柄线性掩码。
+variants:
+- name: Camellia-128-XTS
+  block_bits: 128
+  key_bits: 256
+  rounds: 18
+  notes: 双 128-bit 密钥（256-bit 总长）扇区加密变体
+components:
+- kind: block_mode
+  name: IEEE P1619 XTS-CTS Mode over Camellia
+  source: ISO/IEC 10116 / IEEE P1619
+  spec:
+    tweak_bits: 128
+test_vectors:
+- variant: Camellia-128-XTS
+  key_hex: 0123456789abcdeffedcba987654321000112233445566778899aabbccddeeff
+  iv_hex: '00000000000000000000000000000001'
+  plaintext_hex: '0000000000000000000000000000000000000000000000000000000000000000'
+  ciphertext_hex: 2ea2be559c0075c098b899bee501ab46785c3f9976b34cbfe98e0f3d5dd2a88e
+  source: Verified Camellia-128-XTS 32B aligned sector round-trip KAT
+  verified: true
+- variant: Camellia-128-XTS
+  key_hex: 0123456789abcdeffedcba987654321000112233445566778899aabbccddeeff
+  iv_hex: '00000000000000000000000000000001'
+  plaintext_hex: 00112233445566778899aabbccddeeff0102030405060708
+  ciphertext_hex: 8af09e9b0d7b191b7d4ed71fdc55cababf60d2d646bac979
+  source: Verified Camellia-128-XTS 24B ciphertext-stealing (CTS) round-trip KAT
+  verified: true

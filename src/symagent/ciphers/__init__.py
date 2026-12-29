@@ -227,6 +227,26 @@ from .aes_ofb import AesOfbCipher
 from .camellia_ccm import CamelliaCcmCipher
 from .aria_ccm import AriaCcmCipher
 from .sm4_cfb import Sm4CfbCipher
+from .polyval import PolyvalMac
+from .siphash_128 import SipHash128Cipher
+from .ascon_hash256 import AsconHash256Hash
+from .ascon_xof128 import AsconXof128Hash
+from .blake3_keyed import Blake3KeyedMac
+from .blake3_kdf import Blake3KdfCipher
+from .blake2b_mac import Blake2bMacCipher
+from .blake2s_mac import Blake2sMacCipher
+from .sha224 import Sha224Hash
+from .sha512_224 import Sha512_224Hash
+from .hmac_sha224 import HmacSha224Cipher
+from .hkdf_sha1 import HkdfSha1Cipher
+from .cmac_tdes import CmacTdesCipher
+from .aes_cbc import AesCbcCipher
+from .aes_ctr import AesCtrCipher
+from .sm4_cbc import Sm4CbcCipher
+from .sm4_ctr import Sm4CtrCipher
+from .sm4_ofb import Sm4OfbCipher
+from .camellia_xts import CamelliaXtsCipher
+from .aria_xts import AriaXtsCipher
 
 IMPLEMENTATIONS = {
     "piccolo": PiccoloCipher,
@@ -612,6 +632,46 @@ def create_cipher(slug: str, key_hex: str, variant: Optional[str] = None,
         return AriaCcmCipher(key, nonce, variant=variant or "ARIA-128-CCM", counter=counter)
     if slug == "sm4-cfb":
         return Sm4CfbCipher(key, nonce, variant=variant or "SM4-128-CFB128", counter=counter)
+    if slug == "polyval":
+        return PolyvalMac(key, nonce, variant=variant or "POLYVAL-128", counter=counter)
+    if slug == "siphash-128":
+        return SipHash128Cipher(key, nonce, variant=variant or "SipHash-2-4-128", counter=counter)
+    if slug == "ascon-hash256":
+        return AsconHash256Hash(key, nonce, variant=variant or "Ascon-Hash256-SP800-232", counter=counter)
+    if slug == "ascon-xof128":
+        return AsconXof128Hash(key, nonce, variant=variant or "Ascon-XOF128-SP800-232", counter=counter)
+    if slug == "blake3-keyed":
+        return Blake3KeyedMac(key, nonce, variant=variant or "BLAKE3-Keyed-256", counter=counter)
+    if slug == "blake3-kdf":
+        return Blake3KdfCipher(key, nonce, variant=variant or "BLAKE3-KDF", counter=counter)
+    if slug == "blake2b-mac":
+        return Blake2bMacCipher(key, nonce, variant=variant or "BLAKE2b-MAC-512", counter=counter)
+    if slug == "blake2s-mac":
+        return Blake2sMacCipher(key, nonce, variant=variant or "BLAKE2s-MAC-256", counter=counter)
+    if slug == "sha224":
+        return Sha224Hash(key, nonce, variant=variant or "SHA-224", counter=counter)
+    if slug == "sha512-224":
+        return Sha512_224Hash(key, nonce, variant=variant or "SHA-512/224", counter=counter)
+    if slug == "hmac-sha224":
+        return HmacSha224Cipher(key, nonce, variant=variant or "HMAC-SHA-224", counter=counter)
+    if slug == "hkdf-sha1":
+        return HkdfSha1Cipher(key, nonce, variant=variant or "HKDF-SHA-1", counter=counter)
+    if slug == "cmac-tdes":
+        return CmacTdesCipher(key, nonce, variant=variant or "TDEA-CMAC-3Key", counter=counter)
+    if slug == "aes-cbc":
+        return AesCbcCipher(key, nonce, variant=variant or "AES-128-CBC", counter=counter)
+    if slug == "aes-ctr":
+        return AesCtrCipher(key, nonce, variant=variant or "AES-128-CTR", counter=counter)
+    if slug == "sm4-cbc":
+        return Sm4CbcCipher(key, nonce, variant=variant or "SM4-128-CBC", counter=counter)
+    if slug == "sm4-ctr":
+        return Sm4CtrCipher(key, nonce, variant=variant or "SM4-128-CTR", counter=counter)
+    if slug == "sm4-ofb":
+        return Sm4OfbCipher(key, nonce, variant=variant or "SM4-128-OFB", counter=counter)
+    if slug == "camellia-xts":
+        return CamelliaXtsCipher(key, nonce, variant=variant or "Camellia-128-XTS", counter=counter)
+    if slug == "aria-xts":
+        return AriaXtsCipher(key, nonce, variant=variant or "ARIA-128-XTS", counter=counter)
     if slug == "mantis":
         return MantisCipher(key, nonce or bytes(8), variant=variant)
     if slug == "katan":
@@ -741,4 +801,9 @@ def supported() -> list[str]:
                      "deoxys-i", "shake128", "hmac-md5",
                      "ascon-aead128", "spritz", "blake2x", "kbkdf-ctr", "kbkdf-cmac",
                      "hkdf-sha384", "hmac-sha384", "pbkdf2-sha1", "sha384", "sha512-256",
-                     "aes-cfb", "aes-ofb", "camellia-ccm", "aria-ccm", "sm4-cfb"})
+                     "aes-cfb", "aes-ofb", "camellia-ccm", "aria-ccm", "sm4-cfb",
+                     "polyval", "siphash-128", "ascon-hash256", "ascon-xof128",
+                     "blake3-keyed", "blake3-kdf", "blake2b-mac", "blake2s-mac",
+                     "sha224", "sha512-224", "hmac-sha224", "hkdf-sha1", "cmac-tdes",
+                     "aes-cbc", "aes-ctr", "sm4-cbc", "sm4-ctr", "sm4-ofb",
+                     "camellia-xts", "aria-xts"})

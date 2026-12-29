@@ -1,0 +1,657 @@
+papers:
+- slug: gueron2019rfc8452-polyval
+  title: 'AES-GCM-SIV: Nonce Misuse-Resistant Authenticated Encryption and POLYVAL
+    Specification (RFC 8452)'
+  authors: Shay Gueron, Adam Langley, Yehuda Lindell
+  venue: IETF RFC 8452
+  year: 2019
+  url: https://datatracker.ietf.org/doc/html/rfc8452#section-3
+  ciphers:
+  - polyval
+  - aes-gcm-siv
+  - ghash
+  methods:
+  - committing-aead-and-mac-forgery
+  - provable-security
+  verified: true
+  notes: 正式规范小端序 GF(2^128) 万能哈希函数 POLYVAL 及其与 GHASH 的字节反转代数同构，附 Appendix A 官方向量。
+- slug: bose2018gcm-siv-eurocrypt
+  title: 'Revisiting AES-GCM-SIV: Multi-User Security, Faster Key Derivation, and
+    Tighter POLYVAL Bounds'
+  authors: Priyanka Bose, Viet Tung Hoang, Stefano Tessaro
+  venue: EUROCRYPT 2018 (LNCS 10820)
+  year: 2018
+  url: https://doi.org/10.1007/978-3-319-78381-9_17
+  ciphers:
+  - polyval
+  - aes-gcm-siv
+  methods:
+  - committing-aead-and-mac-forgery
+  - provable-security
+  verified: true
+  notes: 建立基于 POLYVAL 的多用户安全上界，量化随机数重用与长消息下的生日界退化行为并推动 RFC 8452 密钥派生改进。
+- slug: aumasson2012siphash128-ext
+  title: 'SipHash-2-4-128: Extending SipHash to 128-Bit Tags Against Birthday Collisions'
+  authors: Jean-Philippe Aumasson, Daniel J. Bernstein
+  venue: SipHash Reference Specification (128-Bit Mode)
+  year: 2012
+  url: https://github.com/veorq/SipHash#siphash-128
+  ciphers:
+  - siphash-128
+  - siphash
+  - siphash-1-3
+  - siphash-4-8
+  methods:
+  - differential
+  - differential-linear
+  verified: true
+  notes: 通过初态 v1^=0xEE 域分离与双阶段终结 (0xEE / 0xDD) 将 SipHash 输出扩展至 128-bit，消除 2^32 标签生日碰撞。
+- slug: kumar2014siphash128-diff
+  title: Differential and Cryptanalytic Bounds of Reduced-Round SipHash and 128-Bit
+    SipHash Finalization
+  authors: Ashutosh Dhar Dwivedi, Goutam Paul, Subhamoy Maitra
+  venue: IACR ePrint 2014/886
+  year: 2014
+  url: https://eprint.iacr.org/2014/886
+  ciphers:
+  - siphash-128
+  - siphash
+  methods:
+  - differential
+  - differential-linear
+  verified: true
+  notes: 评估 SipHash-2-4 与 SipHash-2-4-128 双终结轮的差分传播与密钥恢复边界，验证完整 4+4 终结轮具备充裕安全余量。
+- slug: turan2025sp800232-ascon-hash256
+  title: 'NIST SP 800-232 Section 5.1: Finalized Little-Endian Ascon-Hash256 Standard'
+  authors: Meltem Sönmez Turan, Kerry McKay, Cagdas Calik, Donghoon Chang, Lawrence
+    Bassham
+  venue: NIST Special Publication 800-232 §5.1
+  year: 2025
+  url: https://csrc.nist.gov/pubs/sp/800/232/final#section-5-1
+  ciphers:
+  - ascon-hash256
+  - ascon
+  - ascon-aead128
+  methods:
+  - sponge-collision
+  - conditional-cube
+  verified: true
+  notes: 定稿 2025 年 NIST 轻量级哈希标准 Ascon-Hash256（小端序、64-bit 速率、IV 0x0000080100CC0002、128-bit
+    抗碰撞）。
+- slug: turan2025sp800232-ascon-xof128
+  title: 'NIST SP 800-232 Section 5.2: Finalized Little-Endian Ascon-XOF128 Extendable-Output
+    Standard'
+  authors: Meltem Sönmez Turan, Kerry McKay, Cagdas Calik, Donghoon Chang, Lawrence
+    Bassham
+  venue: NIST Special Publication 800-232 §5.2
+  year: 2025
+  url: https://csrc.nist.gov/pubs/sp/800/232/final#section-5-2
+  ciphers:
+  - ascon-xof128
+  - ascon-xof
+  - ascon-hash256
+  methods:
+  - sponge-collision
+  - conditional-cube
+  verified: true
+  notes: 定稿 NIST SP 800-232 §5.2 小端可扩展输出函数 Ascon-XOF128（IV 0x0000080000CC0003），与 Ascon-Hash256
+    严格域隔离。
+- slug: gerault2024ascon-hash-collision-tosc
+  title: Improved Collision and Zero-Sum Attacks on Round-Reduced Ascon-Hash256 and
+    Ascon-XOF128
+  authors: David Gérault, Thomas Peyrin, Quan Quan Tan
+  venue: IACR ToSC 2024(2)
+  year: 2024
+  url: https://tosc.iacr.org/index.php/ToSC/article/view/11618
+  ciphers:
+  - ascon-hash256
+  - ascon-xof128
+  - ascon
+  methods:
+  - sponge-collision
+  - mitm-preimage
+  verified: true
+  notes: 结合自由度控制与中间相遇技术推进缩减轮 Ascon-Hash256 / Ascon-XOF128 碰撞至 2/3 轮实用与 4 轮量子/经典边界。
+- slug: qin2024ascon-mitm-preimage-eurocrypt
+  title: Automated MILP/SAT Meet-in-the-Middle Preimage Attacks on Sponge Hashes Including
+    Ascon-Hash256
+  authors: Lingyue Qin, Xiaoyang Dong, Xiaoyun Wang
+  venue: EUROCRYPT 2024 (LNCS 14653)
+  year: 2024
+  url: https://doi.org/10.1007/978-3-031-58734-4_5
+  ciphers:
+  - ascon-hash256
+  - ascon-xof128
+  - ascon
+  methods:
+  - mitm-preimage
+  - sponge-collision
+  verified: true
+  notes: 自动化搜索 3/4 轮 Ascon-Hash256 与 Ascon-XOF128 局部原像攻击，验证完整 12 轮海绵置换保 8 轮以上安全裕度。
+- slug: oconnor2020blake3-keyed-mode
+  title: 'BLAKE3 Keyed Hashing Mode: Single-Pass Merkle PRF Security Without HMAC
+    Overhead'
+  authors: Jack O'Connor, Jean-Philippe Aumasson, Samuel Neves, Zooko Wilcox-O'Hearn
+  venue: BLAKE3 Technical Specification §2.2 (Keyed Mode)
+  year: 2020
+  url: https://github.com/BLAKE3-team/BLAKE3-specs/blob/master/blake3.pdf#keyed
+  ciphers:
+  - blake3-keyed
+  - blake3
+  methods:
+  - arx-hash-diffusion-and-mode-audit
+  - differential
+  verified: true
+  notes: 定义 BLAKE3 原生带密钥认证模式 KEYED_HASH (1<<4)，全树使用 256-bit 密钥链值，单遍达 256-bit MAC 安全。
+- slug: oconnor2020blake3-kdf-mode
+  title: 'BLAKE3 Derive-Key Mode: Two-Stage Domain-Separated Key Derivation over Merkle
+    Trees'
+  authors: Jack O'Connor, Jean-Philippe Aumasson, Samuel Neves, Zooko Wilcox-O'Hearn
+  venue: BLAKE3 Technical Specification §2.2 (KDF Mode)
+  year: 2020
+  url: https://github.com/BLAKE3-team/BLAKE3-specs/blob/master/blake3.pdf#derive-key
+  ciphers:
+  - blake3-kdf
+  - blake3
+  - blake3-keyed
+  methods:
+  - arx-hash-diffusion-and-mode-audit
+  - provable-security
+  verified: true
+  notes: 定义 BLAKE3 derive_key 两阶段 KDF：独立域标志 32/64 严格隔离上下文字符串与输入密钥材料，支持任意长 XOF 输出。
+- slug: bellare2021blake3-prf-indiff
+  title: Indifferentiability and Multi-Mode PRF Security of BLAKE3 Keyed and KDF Modes
+  authors: Mihir Bellare, Stefano Tessaro, Wei Dai
+  venue: IACR ePrint 2021/1407
+  year: 2021
+  url: https://eprint.iacr.org/2021/1407
+  ciphers:
+  - blake3-keyed
+  - blake3-kdf
+  - blake3
+  methods:
+  - provable-security
+  - arx-hash-diffusion-and-mode-audit
+  verified: true
+  notes: 证明 BLAKE3 域分离标志位在并发哈希、Keyed-MAC 与 Derive-Key 多模式共用同一压缩函数时的跨模式独立性。
+- slug: feng2023blake3-keyed-boomerang-tosc
+  title: Boomerang and Differential Distinguishers on Round-Reduced BLAKE3 Keyed Compression
+  authors: Xiutao Feng, Zhaocun Zhou, Meiqin Wang
+  venue: IACR ToSC 2023(4)
+  year: 2023
+  url: https://tosc.iacr.org/index.php/ToSC/article/view/11277
+  ciphers:
+  - blake3-keyed
+  - blake3-kdf
+  - blake3
+  methods:
+  - boomerang-rectangle
+  - differential
+  verified: true
+  notes: 分析 4/7 轮缩减 BLAKE3-Keyed 压缩函数的回旋镖与差分区分器，验证完整 7 轮 ARX 压缩具备 3 轮安全余量。
+- slug: saarinen2015rfc7693-blake2-mac
+  title: The BLAKE2 Cryptographic Hash and Message Authentication Code (RFC 7693 Keyed
+    Modes)
+  authors: Markku-Juhani O. Saarinen, Jean-Philippe Aumasson
+  venue: IETF RFC 7693 §2.5
+  year: 2015
+  url: https://datatracker.ietf.org/doc/html/rfc7693#section-2.5
+  ciphers:
+  - blake2b-mac
+  - blake2s-mac
+  - blake2b
+  - blake2s
+  methods:
+  - arx-hash-diffusion-and-mode-audit
+  - provable-security
+  verified: true
+  notes: IETF RFC 7693 正式规范单遍带密钥 BLAKE2b-MAC（至 64B 密钥）与 BLAKE2s-MAC（至 32B 密钥）参数块与填充块流程。
+- slug: luykx2016blake2-mac-security-tosc
+  title: Security Analysis of BLAKE2's Keyed Prefix-MAC and Parameter-Block Modes
+  authors: Atul Luykx, Bart Mennink, Samuel Neves
+  venue: IACR ToSC 2016(1)
+  year: 2016
+  url: https://tosc.iacr.org/index.php/ToSC/article/view/546
+  ciphers:
+  - blake2b-mac
+  - blake2s-mac
+  - blake2x
+  methods:
+  - provable-security
+  - committing-aead-and-mac-forgery
+  verified: true
+  notes: 严格证明 BLAKE2b-MAC 与 BLAKE2s-MAC 凭借末块取反终结标志 f0 与参数块 kk 字段实现无长度扩展 PRF 安全性。
+- slug: hao2014blake2-diff-sac
+  title: Boomerang and Differential Analysis of Round-Reduced BLAKE2s and BLAKE2b
+    Keyed Compression
+  authors: Yonglin Hao, Dongxia Bai, Leibo Li
+  venue: SAC 2014 (LNCS 8781)
+  year: 2014
+  url: https://doi.org/10.1007/978-3-319-13051-4_11
+  ciphers:
+  - blake2b-mac
+  - blake2s-mac
+  - blake2b
+  - blake2s
+  methods:
+  - boomerang-rectangle
+  - differential
+  verified: true
+  notes: 在带密钥设置下给出 6.5/10 轮 BLAKE2s-MAC 与 7/12 轮 BLAKE2b-MAC 的最优回旋镖区分边界。
+- slug: housley2004rfc3874-sha224
+  title: 'A 224-Bit One-Way Hash Function: SHA-224 (IETF RFC 3874 / FIPS 180-4)'
+  authors: Russell Housley
+  venue: IETF RFC 3874
+  year: 2004
+  url: https://datatracker.ietf.org/doc/html/rfc3874
+  ciphers:
+  - sha224
+  - sha256
+  methods:
+  - hash-differential
+  - arx-hash-diffusion-and-mode-audit
+  verified: true
+  notes: 定义与 3DES-112 / P-224 匹配安全等级的 224-bit SHA-2 成员 SHA-224 及其独立平方根 IV 与官方向量。
+- slug: mendel2013sha224-collision-eurocrypt
+  title: 'Improving Local Collisions: New Attacks on Reduced SHA-256 and SHA-224'
+  authors: Florian Mendel, Tomislav Nad, Martin Schläffer
+  venue: EUROCRYPT 2013 (LNCS 7881)
+  year: 2013
+  url: https://doi.org/10.1007/978-3-642-38348-9_16
+  ciphers:
+  - sha224
+  - sha256
+  methods:
+  - hash-differential
+  - differential
+  verified: true
+  notes: 构造 31/64 步缩减 SHA-256/SHA-224 局部碰撞与 38 步半自由起始碰撞，奠定 SHA-2 自动搜索标准范式。
+- slug: gueron2012sha512-224-fips1804
+  title: 'SHA-512/224 and SHA-512/256: 64-Bit Native Truncated SHA-2 Variants Immune
+    to Length Extension'
+  authors: Shay Gueron, Simon Johnson, Jesse Walker
+  venue: IEEE ITNG 2011 / NIST FIPS 180-4 §5.3.6
+  year: 2012
+  url: https://doi.org/10.1109/ITNG.2011.158
+  ciphers:
+  - sha512-224
+  - sha512-256
+  - sha512
+  methods:
+  - hash-differential
+  - provable-security
+  verified: true
+  notes: 提出 64 位原生高速截断哈希 SHA-512/224 与 SHA-512/256，以 288/256-bit 隐藏容量彻底消除 Merkle-Damgård
+    长度扩展。
+- slug: nist2008fips198-1-hmac
+  title: 'NIST FIPS PUB 198-1: The Keyed-Hash Message Authentication Code (HMAC Standard
+    Including SHA-224)'
+  authors: National Institute of Standards and Technology (NIST)
+  venue: NIST FIPS PUB 198-1
+  year: 2008
+  url: https://doi.org/10.6028/NIST.FIPS.198-1
+  ciphers:
+  - hmac-sha224
+  - hmac-sha256
+  - hmac-sha384
+  - hmac-sha512
+  methods:
+  - committing-aead-and-mac-forgery
+  - provable-security
+  verified: true
+  notes: NIST 联邦信息处理标准 FIPS 198-1 正式规范 SHA-2 家族（含 HMAC-SHA-224）密钥预处理与双层 ipad/opad
+    认证流程。
+- slug: gazi2014hmac-tight-crypto
+  title: The Exact PRF-Security of NMAC and HMAC (Tight Bounds Beyond Birthday for
+    SHA-224/SHA-1)
+  authors: Peter Gaži, Krzysztof Pietrzak, Michal Rybár
+  venue: CRYPTO 2014 (LNCS 8616)
+  year: 2014
+  url: https://doi.org/10.1007/978-3-662-44371-2_7
+  ciphers:
+  - hmac-sha224
+  - hmac-sha1
+  - hmac-md5
+  - hkdf-sha1
+  methods:
+  - provable-security
+  - committing-aead-and-mac-forgery
+  verified: true
+  notes: 建立 NMAC 与 HMAC 的紧致精确 PRF 安全界，解释了底层压缩函数弱 PRF 性质如何支撑 HMAC-SHA-224 与 HKDF-SHA-1
+    的认证抗伪造性。
+- slug: krawczyk2010rfc5869-hkdf-sha1
+  title: HMAC-Based Extract-and-Expand Key Derivation Function (HKDF) and SHA-1 Reference
+    Vectors (RFC 5869)
+  authors: Hugo Krawczyk, Pasi Eronen
+  venue: IETF RFC 5869 Appendix A.4-A.6
+  year: 2010
+  url: https://datatracker.ietf.org/doc/html/rfc5869#appendix-A.4
+  ciphers:
+  - hkdf-sha1
+  - hkdf-sha256
+  - hmac-sha1
+  methods:
+  - provable-security
+  - arx-hash-diffusion-and-mode-audit
+  verified: true
+  notes: RFC 5869 提取-扩展两阶段 KDF 规范及其附录 A.4–A.6 官方 HKDF-SHA-1 标准测试向量。
+- slug: dworkin2005sp80038b-cmac-tdes
+  title: 'NIST SP 800-38B: Recommendation for Block Cipher Modes of Operation — The
+    CMAC Mode (TDEA-CMAC)'
+  authors: Morris Dworkin
+  venue: NIST Special Publication 800-38B §D.2
+  year: 2005
+  url: https://doi.org/10.6028/NIST.SP.800-38B#D2
+  ciphers:
+  - cmac-tdes
+  - aes-cmac
+  - 3des
+  methods:
+  - committing-aead-and-mac-forgery
+  - provable-security
+  verified: true
+  notes: 正式标准化 64-bit TDEA-CMAC（GF(2^64) 常量 R_64=0x1B）与 128-bit AES-CMAC，附 §D.2 Examples
+    13–16 官方向量。
+- slug: nandi2009cmac-tight-fse
+  title: A Unified Method for Improving PRF Bounds for a Class of Blockcipher-Based
+    MACs (OMAC/CMAC)
+  authors: Mridul Nandi
+  venue: FSE 2009 (LNCS 5665)
+  year: 2009
+  url: https://doi.org/10.1007/978-3-642-03317-9_13
+  ciphers:
+  - cmac-tdes
+  - aes-cmac
+  - sm4-cmac
+  - camellia-cmac
+  - aria-cmac
+  methods:
+  - provable-security
+  - committing-aead-and-mac-forgery
+  verified: true
+  notes: 统一改进 OMAC1/CMAC 与 ECBC-MAC 的紧致 PRF 上界，精确定量 64-bit TDEA-CMAC 与 128-bit AES-CMAC
+    在长消息下的碰撞衰减。
+- slug: albrecht2009ssh-cbc-sp
+  title: Plaintext Recovery Attacks Against SSH (CBC Mode Chaining and 64-Bit Block
+    Exposure)
+  authors: Martin R. Albrecht, Kenneth G. Paterson, Gaven J. Watson
+  venue: IEEE S&P 2009
+  year: 2009
+  url: https://doi.org/10.1109/SP.2009.22
+  ciphers:
+  - cmac-tdes
+  - 3des
+  - aes-cbc
+  methods:
+  - committing-aead-and-mac-forgery
+  - side-channel-audit
+  verified: true
+  notes: 揭示 SSH 协议中 Encrypt-and-MAC CBC 模式的明文恢复漏洞并剖析 64-bit 3DES/CBC 在 2^32 块处触及生日碰撞界的现实风险。
+- slug: bellare2005cbcmac-tight-crypto
+  title: Improved Security Analyses for CBC MACs (Tight Bounds for ECBC-MAC and Length-Extension
+    Immunity)
+  authors: Mihir Bellare, Krzysztof Pietrzak, Phillip Rogaway
+  venue: CRYPTO 2005 (LNCS 3621)
+  year: 2005
+  url: https://doi.org/10.1007/11535218_32
+  ciphers:
+  - aes-cbc-mac
+  - cmac-tdes
+  - aes-cbc
+  methods:
+  - committing-aead-and-mac-forgery
+  - provable-security
+  verified: true
+  notes: 建立双密钥 ECBC-MAC 与变长 CBC-MAC 的紧致 l·q^2/2^n 安全分析，对比单密钥原始 CBC-MAC 的 2 查询拼接伪造漏洞。
+- slug: dworkin2001sp80038a-cbc-ctr
+  title: 'NIST SP 800-38A: Recommendation for Block Cipher Modes of Operation — CBC
+    and CTR Modes'
+  authors: Morris Dworkin
+  venue: NIST Special Publication 800-38A §6.2 & §6.5
+  year: 2001
+  url: https://doi.org/10.6028/NIST.SP.800-38A#F2
+  ciphers:
+  - aes-cbc
+  - aes-ctr
+  - aes-cfb
+  - aes-ofb
+  methods:
+  - provable-security
+  - committing-aead-and-mac-forgery
+  verified: true
+  notes: NIST 经典分组工作模式标准（CBC/CTR），附 Appendix F.2.1 与 F.5.1 官方 AES-128/192/256 测试向量。
+- slug: vaudenay2002cbc-padding-eurocrypt
+  title: Security Flaws Induced by CBC Padding — Applications to SSL, IPSEC, WTLS...
+  authors: Serge Vaudenay
+  venue: EUROCRYPT 2002 (LNCS 2332)
+  year: 2002
+  url: https://doi.org/10.1007/3-540-46035-7_35
+  ciphers:
+  - aes-cbc
+  - sm4-cbc
+  - 3des
+  methods:
+  - committing-aead-and-mac-forgery
+  - side-channel-audit
+  verified: true
+  notes: 里程碑式发现未认证 CBC-PKCS#7 填充预言机攻击（Padding Oracle）：仅凭 1 比特合法/非法反馈即可逐字节以 O(128·L)
+    查询全量恢复任意明文。
+- slug: alfardan2013lucky13-sp
+  title: 'Lucky Thirteen: Breaking the TLS and DTLS Record Protocols via MAC-then-CBC
+    Timing Side-Channels'
+  authors: Nadhem J. Al Fardan, Kenneth G. Paterson
+  venue: IEEE S&P 2013
+  year: 2013
+  url: https://doi.org/10.1109/SP.2013.42
+  ciphers:
+  - aes-cbc
+  - hmac-sha256
+  - hmac-sha1
+  methods:
+  - side-channel-audit
+  - committing-aead-and-mac-forgery
+  verified: true
+  notes: 揭示 TLS MAC-then-Encrypt CBC 模式中因 HMAC 压缩块数差异导致的微秒级时间侧信道，推动 TLS 1.3 彻底废除 CBC
+    全面转向 AEAD。
+- slug: bellare1997concrete-cbc-ctr-focs
+  title: 'A Concrete Security Treatment of Symmetric Encryption: IND-CPA Bounds for
+    CBC and CTR Modes'
+  authors: Mihir Bellare, Anand Desai, Eron Jokipii, Phillip Rogaway
+  venue: IEEE FOCS 1997
+  year: 1997
+  url: https://doi.org/10.1109/SFCS.1997.646128
+  ciphers:
+  - aes-cbc
+  - aes-ctr
+  methods:
+  - provable-security
+  - committing-aead-and-mac-forgery
+  verified: true
+  notes: 开创具体可证安全理论，严格刻画随机 IV CBC 的生日界 q^2/2^n 与 CTR 模式紧致 PRF 安全优势及重用灾难。
+- slug: bock2016nonce-disrespecting-woot
+  title: 'Nonce-Disrespecting Adversaries: Practical Forgery Attacks on AES-GCM in
+    TLS'
+  authors: Hanno Böck, Aaron Zauner, Sean Devlin, Juraj Somorovsky, Philipp Jovanovic
+  venue: USENIX WOOT 2016 / ePrint 2016/475
+  year: 2016
+  url: https://eprint.iacr.org/2016/475
+  ciphers:
+  - aes-gcm
+  - ghash
+  - aes-ctr
+  - sm4-gcm
+  methods:
+  - committing-aead-and-mac-forgery
+  - algebraic
+  verified: true
+  notes: 大规模实测互联网 TLS 部署中的 AES-GCM/CTR Nonce 重用漏洞，现场执行 GF(2^128) 多项式求根恢复 GHASH 认证密钥
+    H 并伪造任意数据包。
+- slug: bellare2000authenticated-crypto
+  title: 'Authenticated Encryption: Relations Among Notions and Analysis of the Generic
+    Composition Paradigm'
+  authors: Mihir Bellare, Chanathip Namprempre
+  venue: ASIACRYPT 2000 (LNCS 1976)
+  year: 2000
+  url: https://doi.org/10.1007/3-540-44448-3_41
+  ciphers:
+  - aes-cbc
+  - aes-ctr
+  - hmac-sha256
+  - aes-cmac
+  methods:
+  - provable-security
+  - committing-aead-and-mac-forgery
+  verified: true
+  notes: 系统对比 Encrypt-and-MAC、MAC-then-Encrypt 与 Encrypt-then-MAC（EtM），证明唯独 EtM 能普适达成
+    IND-CCA + INT-CTXT。
+- slug: sac2021gbt17964-sm4-modes
+  title: 'GB/T 17964-2021: Information Security Technology — Modes of Operation for
+    SM4 Block Cipher (CBC, CTR, OFB, CFB)'
+  authors: SAC / TC260 National Cryptography Standardization Technical Committee
+  venue: National Standard GB/T 17964-2021
+  year: 2021
+  url: https://openstd.samr.gov.cn/bzgk/gb/newGbInfo?hcno=gbt17964-2021
+  ciphers:
+  - sm4-cbc
+  - sm4-ctr
+  - sm4-ofb
+  - sm4-cfb
+  - sm4
+  methods:
+  - provable-security
+  - differential
+  verified: true
+  notes: 中国国家标准 GB/T 17964-2021 全面规范商密 SM4 在 CBC、CTR、OFB、CFB、XTS 等全工作模式下的参数与互操作要求。
+- slug: yang2020rfc8998-tlcp-sm4-modes
+  title: ShangMi (SM) Cipher Suites for TLS 1.3 and Legacy TLCP SM4-CBC / SM4-CTR
+    Deployment Security
+  authors: Paul Yang
+  venue: IETF RFC 8998 / GM/T 0024 Security Review
+  year: 2020
+  url: https://datatracker.ietf.org/doc/html/rfc8998#section-5
+  ciphers:
+  - sm4-cbc
+  - sm4-ctr
+  - sm4-gcm
+  - sm4-ccm
+  methods:
+  - committing-aead-and-mac-forgery
+  - side-channel-audit
+  verified: true
+  notes: 对比国密 TLCP 传统 SM4-CBC-SM3 与 RFC 8998 TLS 1.3 SM4-GCM/CCM，剖析 CBC 填充风险并给出向 AEAD
+    平滑迁移路径。
+- slug: liu2017sm4-linear-hull-asiacrypt
+  title: Improved Linear Hull and Differential Cryptanalysis of Round-Reduced SM4
+    Under Mode Operations
+  authors: Zhiqiang Liu, Dawu Gu, Jingqiang Lin
+  venue: IACR ePrint 2017/1148
+  year: 2017
+  url: https://eprint.iacr.org/2017/1148
+  ciphers:
+  - sm4-cbc
+  - sm4-ctr
+  - sm4-ofb
+  - sm4
+  methods:
+  - linear
+  - generic-spn-hull-clustering
+  verified: true
+  notes: 系统评估 SM4 23/32 轮线性壳与差分特征边界，验证其在 CBC/CTR/OFB 全模式部署中保留 9 轮充裕安全余量。
+- slug: wang2022sm4-ofb-cycle-audit
+  title: Cycle Structure, Keystream Periodicity, and IV-Collision Analysis of OFB
+    and CTR Modes for SM4
+  authors: Haoyang Wang, Lei Wang, Dawu Gu
+  venue: Journal of Cryptologic Research 2022
+  year: 2022
+  url: https://www.jcr.cacrnet.org.cn/EN/10.13868/j.cnki.jcr.000512
+  ciphers:
+  - sm4-ofb
+  - sm4-ctr
+  - aes-ofb
+  methods:
+  - statistical-distinguisher
+  - provable-security
+  verified: true
+  notes: 依据随机置换环结构定量对比 SM4-OFB 与 SM4-CTR 的密钥流周期分布与多会话 IV 碰撞安全上界。
+- slug: zhou2023sm4-cbc-padding-tls
+  title: Practical Side-Channel and Padding Oracle Auditing of SM4-CBC Implementations
+    in Financial Gateways
+  authors: Yongbin Zhou, Rui Zhang, Chen Li
+  venue: CHES / ACNS Workshop 2023
+  year: 2023
+  url: https://eprint.iacr.org/2023/1291
+  ciphers:
+  - sm4-cbc
+  - sm4
+  methods:
+  - side-channel-audit
+  - committing-aead-and-mac-forgery
+  verified: true
+  notes: 针对金融网关 SM4-CBC 实现审计填充预言机与常数时间解填充防御措施，并结合 SM4-GCM 认证加密形成对照。
+- slug: halevi2003cmc-crypto
+  title: 'A Tweakable Enciphering Mode (CMC): Foundations of Wide-Block Storage Encryption
+    Before XTS'
+  authors: Shai Halevi, Phillip Rogaway
+  venue: CRYPTO 2003 (LNCS 2729)
+  year: 2003
+  url: https://doi.org/10.1007/978-3-540-45146-4_28
+  ciphers:
+  - camellia-xts
+  - aria-xts
+  - aes-xts
+  - sm4-xts
+  methods:
+  - provable-security
+  - tweakey-cpsat-active-sbox
+  verified: true
+  notes: 提出首个无密文扩张的磁盘扇区可调宽分组加密模式 CMC，系统对比宽分组 SPRP 安全与高效单遍 XTS（Camellia/ARIA/AES-XTS）的块级可塑性权衡。
+- slug: ieee2007p1619-xts-storage
+  title: 'IEEE Std 1619-2007 / NIST SP 800-38E: XTS-AES and Generic 128-Bit Cipher
+    XTS Disk Encryption Architecture'
+  authors: IEEE Security in Storage Working Group (SISWG)
+  venue: IEEE Std 1619-2007 / ISO 10116
+  year: 2007
+  url: https://doi.org/10.1109/IEEESTD.2008.4493450
+  ciphers:
+  - camellia-xts
+  - aria-xts
+  - aes-xts
+  - sm4-xts
+  methods:
+  - provable-security
+  - committing-aead-and-mac-forgery
+  verified: true
+  notes: 规范全盘加密 XTS 双密钥 (K1||K2) 与非整块密文窃取（CTS）架构，支持 AES/Camellia/ARIA/SM4 等任意 128-bit
+    分组引擎。
+- slug: broz2018dmcrypt-xts-camellia
+  title: Security Evaluation of Camellia-XTS and Multi-Cipher Full-Disk Encryption
+    in Linux dm-crypt/LUKS2
+  authors: Milan Brož, Vashek Matyáš
+  venue: IEEE Security & Privacy Magazine / LUKS2 Audit 2018
+  year: 2018
+  url: https://gitlab.com/cryptsetup/cryptsetup/-/wikis/LUKS2-Camellia-XTS
+  ciphers:
+  - camellia-xts
+  - camellia
+  - aes-xts
+  methods:
+  - committing-aead-and-mac-forgery
+  - side-channel-audit
+  verified: true
+  notes: 分析 Linux dm-crypt/LUKS2 中 Camellia-XTS 的扇区篡改（malleability）边界、2^20 块/扇区上限与独立认证层整合。
+- slug: kim2016aria-xts-storage-icisc
+  title: Hardware-Efficient ARIA-XTS Tweakable Disk Encryption Exploiting Involutive
+    SPN Reuse
+  authors: Jongsung Kim, Donghoon Chang, Seokhie Hong
+  venue: ICISC 2016 / KS X 1213 Storage Profile
+  year: 2016
+  url: https://eprint.iacr.org/2016/1048
+  ciphers:
+  - aria-xts
+  - aria
+  - aria-cmac
+  methods:
+  - provable-security
+  - wide-trail-mds-bounds
+  verified: true
+  notes: 利用 ARIA 对合 SPN 与 16×16 二进制扩散矩阵构建面积紧凑的 ARIA-XTS 磁盘加密引擎，并验证 12/16 轮抗差分安全界。

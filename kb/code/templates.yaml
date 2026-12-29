@@ -1,1000 +1,1673 @@
 templates:
-  - slug: cryptosmt
-    name: CryptoSMT
-    category: sat-smt
-    language: Python
-    solver: "CryptoMiniSat / STP / Boolector / Bitwuzla"
-    description: "对称密码 SAT/SMT 自动化分析框架，支持最优差分/线性路径搜索、概率估计与 Hash 原像搜索。"
-    repo_url: "https://github.com/kste/cryptosmt"
-    path: "external/cryptosmt"
-    tags: ["SAT", "SMT", "differential", "linear", "reference"]
-
-  - slug: claasp
-    name: CLAASP
-    category: sat-smt-milp-cp
-    language: Python
-    solver: "MILP / SAT / SMT / CP"
-    description: "对称密码自动化分析库，可从算法描述自动生成差分、线性、不可能差分模型，并调用多种求解器。"
-    repo_url: "https://github.com/Crypto-TII/claasp"
-    path: "external/claasp"
-    tags: ["MILP", "SAT", "SMT", "CP", "model-generation"]
-
-  - slug: yaarx
-    name: YAARX
-    category: arx
-    language: C / Python
-    solver: "custom"
-    description: "ARX 密码差分分析工具箱，包含模加差分概率、Lipmaa-Moriai 算法与路径搜索工具。"
-    repo_url: "https://github.com/vesselinv/yaarx"
-    path: "external/yaarx"
-    tags: ["ARX", "modular addition", "differential"]
-
-  - slug: grain-of-salt
-    name: Grain of Salt
-    category: stream-cipher
-    language: C
-    solver: "CryptoMiniSat"
-    description: "面向流密码的 SAT 建模工具，可自动生成 Grain、Trivium、Bivium 等算法的 SAT 实例。"
-    repo_url: "https://github.com/msoos/grain-of-salt"
-    path: "external/grain-of-salt"
-    tags: ["stream cipher", "SAT", "Trivium", "Grain"]
-
-  - slug: tools-for-cryptanalysis
-    name: Tools-for-Cryptanalysis
-    category: index
-    language: "mixed"
-    solver: "mixed"
-    description: "密码分析工具索引，汇总 CryptoSMT、YAARX、Grain of Salt、SIMON/SPECK 分析等开源项目。"
-    repo_url: "https://github.com/Deadlyelder/Tools-for-Cryptanalysis"
-    path: "external/tools-for-cryptanalysis"
-    tags: ["index", "tools", "cryptanalysis"]
-
-  - slug: pysat
-    name: PySAT
-    category: sat
-    language: Python
-    solver: "MiniSat / Glucose / CaDiCaL / CryptoMiniSat"
-    description: "Python SAT 工具包，提供增量求解、基数约束、MaxSAT（RC2）等接口；本平台 PRESENT 模型使用 PySAT + RC2。"
-    repo_url: "https://github.com/pysathq/pysat"
-    path: "installed"
-    tags: ["SAT", "MaxSAT", "Python", "implemented"]
-
-  - slug: ortools
-    name: OR-Tools (CP-SAT)
-    category: milp-cp
-    language: Python / C++
-    solver: "GLOP / CP-SAT / SCIP"
-    description: "Google 开源运筹优化库；本平台 18 个统一 SPN 差分/线性/壳/不可能差分/零相关、CipherDAG 形式化证明及 MitM/Autoguess 引擎的核心求解后端。"
-    repo_url: "https://github.com/google/or-tools"
-    path: "installed"
-    tags: ["MILP", "CP", "CP-SAT", "Python", "implemented"]
-
-  - slug: minizinc
-    name: MiniZinc
-    category: cp
-    language: "MiniZinc"
-    solver: "Chuffed / OR-Tools / Gecode"
-    description: "声明式约束建模语言，适合把 S 盒/线性层传播规则写成约束模型。"
-    repo_url: "https://github.com/MiniZinc/MiniZincIDE"
-    path: "planned"
-    tags: ["CP", "MiniZinc", "planned"]
-
-  - slug: nsa-simon-speck
-    name: NSA SIMON/SPECK Reference
-    category: cipher-reference
-    language: C
-    solver: "none"
-    description: "SIMON/SPECK 官方参考实现与测试向量，平台 SPECK 实现已按该向量验证。"
-    repo_url: "https://github.com/nsacyber/simon-speck"
-    path: "reference"
-    tags: ["SIMON", "SPECK", "test vectors"]
-
-  - slug: pycryptodome
-    name: PyCryptodome
-    category: cipher-reference
-    language: Python
-    solver: "none"
-    description: "AES 等标准算法的成熟实现，平台用其做 AES 参考实现与测试向量校验。"
-    repo_url: "https://github.com/Legrandin/pycryptodome"
-    path: "installed"
-    tags: ["AES", "reference", "implemented"]
-
-  - slug: opencode
-    name: OpenCode
-    category: agent-runtime
-    language: TypeScript
-    solver: "LLM tools"
-    description: "开源编码智能体运行时；本平台的工具注册、事件日志、工作区沙箱设计参考其交互模式。"
-    repo_url: "https://github.com/sst/opencode"
-    path: "reference"
-    tags: ["agent", "tool calling", "coding agent"]
-
-  - slug: codex-cli
-    name: OpenAI Codex CLI
-    category: agent-runtime
-    language: Rust / TypeScript
-    solver: "LLM tools"
-    description: "OpenAI 的本地编码智能体；本平台的“规划-执行-复核-记录”循环参考其工具调用与沙箱思路。"
-    repo_url: "https://github.com/openai/codex"
-    path: "reference"
-    tags: ["agent", "tool calling", "coding agent"]
-
-  - slug: ai-scientist
-    name: The AI Scientist
-    category: research-agent
-    language: Python
-    solver: "LLM"
-    description: "端到端自动科研流水线（想法-实验-写作-评审），用于对照本平台的研究循环设计。"
-    repo_url: "https://github.com/SakanaAI/AI-Scientist"
-    path: "reference"
-    tags: ["auto research", "LLM", "pipeline"]
-
-  - slug: agent-laboratory
-    name: Agent Laboratory
-    category: research-agent
-    language: Python
-    solver: "LLM"
-    description: "三阶段科研助手（文献-实验-报告），强调 human-in-the-loop 与可复现实验记录。"
-    repo_url: "https://github.com/SamuelSchmidgall/AgentLaboratory"
-    path: "reference"
-    tags: ["auto research", "LLM", "literature review"]
-
-  - slug: arxiv-mcp-server
-    name: arxiv-mcp-server
-    category: literature
-    language: Python
-    solver: "MCP"
-    description: "本地 arXiv MCP server：搜索论文、读取 LaTeX 分节、生成 BibTeX、订阅主题；可把检索结果转成 kb/literature/inbox.yaml 草稿。"
-    repo_url: "https://github.com/blazickjp/arxiv-mcp-server"
-    path: "candidate"
-    tags: ["arXiv", "MCP", "literature", "BibTeX"]
-
-  - slug: paper-search-mcp
-    name: paper-search-mcp
-    category: literature
-    language: Python
-    solver: "MCP"
-    description: "多源论文检索/下载 MCP server（arXiv 等）；适合补全文献元数据与 PDF 收集流程。"
-    repo_url: "https://github.com/openags/paper-search-mcp"
-    path: "candidate"
-    tags: ["paper search", "MCP", "literature"]
-
-  - slug: zotero-mcp
-    name: zotero-mcp
-    category: reference-manager
-    language: Python
-    solver: "MCP"
-    description: "Zotero 库的 MCP 接口：按主题/作者检索、读笔记、管理 collection；可作为团队共享文献库。"
-    repo_url: "https://github.com/kujenga/zotero-mcp"
-    path: "candidate"
-    tags: ["Zotero", "MCP", "reference manager", "literature"]
-
-  - slug: zotseek
-    name: ZotSeek
-    category: reference-manager
-    language: Python
-    solver: "MCP + embeddings"
-    description: "本地 Zotero 语义检索 + MCP server，支持按含义找论文、直达 PDF 页；适合后续做语义检索层。"
-    repo_url: "https://github.com/introfini/ZotSeek"
-    path: "candidate"
-    tags: ["Zotero", "semantic search", "MCP", "local"]
-
-  - slug: datasette
-    name: Datasette
-    category: kb-search
-    language: Python
-    solver: "SQLite"
-    description: "把 SQLite 数据库发布为可浏览/可查询的 Web UI 与 JSON API，支持 facets、过滤与 CSV 导出；可作为平台 SQL 探索的补充。"
-    repo_url: "https://github.com/simonw/datasette"
-    path: "candidate"
-    tags: ["SQLite", "FTS5", "exploration", "API"]
-
-  - slug: sqlite-utils
-    name: sqlite-utils
-    category: kb-tooling
-    language: Python
-    solver: "SQLite"
-    description: "SQLite 命令行工具：导入/导出 CSV/JSON、建表、全文检索、查询；适合批量整理论文表和攻击表。"
-    repo_url: "https://github.com/simonw/sqlite-utils"
-    path: "candidate"
-    tags: ["SQLite", "CLI", "import", "export"]
-
-  - slug: sand-trail-search
-    name: SAND-Trail-Search
-    category: cryptanalysis
-    language: Python
-    solver: "SAT/MILP"
-    description: "面向对称密码差分/线性轨迹自动搜索的框架；可作为平台 analysis 层的外部求解后端。"
-    repo_url: "https://github.com/sand-bar/SAND-Trail-Search"
-    path: "candidate"
-    tags: ["trail search", "SAT", "MILP", "cryptanalysis"]
-
-  - slug: cryptanalysisbench
-    name: CryptanalysisBench
-    category: auto-research-benchmark
-    language: Python
-    solver: "harbor + LLM agents"
-    description: "NeurIPS 2026 数据集/评测：用形式化安全游戏评测 LLM 智能体能否发现并利用真实密码算法的弱点；含 T1/T2/challenge 分层与 FastAPI 游戏控制器。"
-    repo_url: "https://github.com/ethz-spylab/cryptanalysis-benchmark"
-    path: "candidate"
-    tags: ["LLM", "benchmark", "security games", "auto research"]
-
-  - slug: kryptopilot
-    name: KryptoPilot
-    category: auto-research-agent
-    language: Python
-    solver: "LLM agent"
-    description: "开放世界、知识增强的 LLM 智能体，用于自动化密码利用；与本平台最接近的“知识库 + 工具调用”路线。"
-    repo_url: "https://arxiv.org/abs/2601.09129"
-    path: "candidate"
-    tags: ["LLM agent", "knowledge augmented", "cryptographic exploitation"]
-
-  - slug: alphaevolve
-    name: AlphaEvolve
-    category: auto-research-agent
-    language: Python / Gemini
-    solver: "LLM evolutionary coding"
-    description: "LLM 驱动的进化式编码智能体；ePrint 2025/2161 首次用它自动搜索 PHILOX/THREEFRY 的密码区分器。"
-    repo_url: "https://deepmind.google/blog/alphaevolve-a-gemini-powered-coding-agent-for-designing-advanced-algorithms/"
-    path: "candidate"
-    tags: ["LLM", "evolutionary search", "cryptanalysis", "distinguisher"]
-
-  - slug: zeroplusplus
-    name: zeroPlusPlus / zeroplus
-    category: cp-sat
-    language: Python
-    solver: "SAT / CP"
-    description: "Hadipour 等人的积分/不可能差分/零相关区分器与密钥恢复搜索工具；ePrint 2023/1701 的配套实现。"
-    repo_url: "https://github.com/hadipourh/zeroplus"
-    path: "candidate"
-    tags: ["CP", "SAT", "integral", "impossible differential", "zero-correlation"]
-
-  - slug: urca
-    name: URCA
-    category: reference-implementation
-    language: Python / NumPy
-    solver: "vectorized CPU/GPU implementations"
-    description: "GIFT、PRESENT、SPECK、SIMON 等密码的向量化参考实现；BSD-3-Clause；GIFT 置换/测试向量与官方 GIFT 仓库一致。"
-    repo_url: "https://github.com/ale-depi/urca"
-    path: "candidate"
-    tags: ["GIFT", "PRESENT", "SPECK", "SIMON", "reference", "NumPy"]
-
-  - slug: cascada
-    name: CASCADA
-    category: smt
-    language: Python / C++
-    solver: "bit-vector SMT"
-    description: "Characteristic Automated Search of Cryptographic Algorithms for Distinguishing Attacks；bit-vector SMT 搜索 ARX/SPN 区分器，适合作为 CP-SAT 的独立后端。"
-    repo_url: "https://github.com/ranea/CASCADA"
-    path: "candidate"
-    tags: ["SMT", "ARX", "differential", "linear", "distinguisher"]
-
-  - slug: open-cp-ocp
-    name: Open-CP / OCP
-    category: framework
-    language: Python
-    solver: "SAT / MILP / CP"
-    description: "Open Cryptanalysis Platform；variables/operators/primitives/attacks/solving/visualizations 分层，可借鉴其算子抽象和自动实现生成。"
-    repo_url: "https://github.com/Open-CP/OCP"
-    path: "candidate"
-    tags: ["framework", "SAT", "MILP", "CP", "operators"]
-
-  - slug: ai-scientist-v2
-    name: AI Scientist v2
-    category: research-agent
-    language: Python
-    solver: "LLM agentic tree search"
-    description: "端到端自动科研系统，使用 progressive agentic tree search 和 experiment manager；本平台 campaign/branch 设计的参考。"
-    repo_url: "https://github.com/SakanaAI/AI-Scientist-v2"
-    path: "candidate"
-    tags: ["LLM", "research agent", "tree search", "experiment manager"]
-
-  - slug: paperbench
-    name: PaperBench
-    category: evaluation
-    language: Python
-    solver: "rubric + container execution"
-    description: "OpenAI PaperBench：把论文复现拆成 rubric，在干净容器中重新执行并使用 LLM judge 评分；本平台 reviewer/evidence 的参考。"
-    repo_url: "https://github.com/openai/frontier-evals/tree/main/project/paperbench"
-    path: "candidate"
-    tags: ["evaluation", "rubric", "reproducibility", "LLM judge"]
-
-  - slug: sboxu
-    name: sboxU
-    category: sbox-analysis
-    language: "SageMath / Python"
-    solver: "native"
-    description: "S 盒/向量布尔函数黑盒分析库：差分均匀度、线性度、DDT/LAT、CCZ/EA 等价、逆表与构造搜索；适合补全老师要求的 S 盒属性表。"
-    repo_url: "https://github.com/lpp-crypto/sboxU"
-    path: "candidate"
-    tags: ["S-box", "DDT", "LAT", "differential uniformity", "SageMath"]
-
-  - slug: sboxanalyzer
-    name: S-box Analyzer
-    category: sbox-analysis
-    language: Python
-    solver: "native"
-    description: "Hadipour 的 S 盒分析工具：差分、线性、差分-线性、回旋镖、积分/可分性属性与 MILP/SAT 建模辅助。"
-    repo_url: "https://github.com/hadipourh/sboxanalyzer"
-    path: "candidate"
-    tags: ["S-box", "differential", "linear", "boomerang", "integral"]
-
-  - slug: boomerang-search
-    name: Boomerang Search
-    category: boomerang
-    language: Python
-    solver: "CP/SAT"
-    description: "Hadipour 等人的回旋镖/矩形区分器自动搜索工具，配套 SKINNY/CRAFT 的 improved rectangle attacks；可作为老师模块四的回旋镖模板。"
-    repo_url: "https://github.com/hadipourh/Boomerang"
-    path: "candidate"
-    tags: ["boomerang", "rectangle", "SKINNY", "CRAFT", "distinguisher"]
-
-  - slug: automated-mitm
-    name: Automated Meet-in-the-Middle Attacks Tool
-    category: meet-in-the-middle
-    language: Python
-    solver: "MILP/CP"
-    description: "自动化 MitM 攻击工具，支持 CRAFT、Midori64 等轻量级分组密码，计算 time/data/memory 并给出匹配点；对应 ePrint 2025/1401。"
-    repo_url: "https://github.com/mohammadvaziri/Automated-Meet-in-the-Middle-Attacks-Tool"
-    path: "candidate"
-    tags: ["meet-in-the-middle", "CRAFT", "Midori", "complexity"]
-
-  - slug: impossible-key-recovery
-    name: Impossible Cryptanalysis Key-Recovery Tool
-    category: impossible-differential
-    language: Python
-    solver: "MILP"
-    description: "不可差分分析的外围密钥恢复自动优化工具，配套 ePrint 2025/158；补老师模块四“区分器→密钥恢复拼接”的缺口。"
-    repo_url: "https://github.com/ImpossibleCryptanalysis-2024/Tool"
-    path: "candidate"
-    tags: ["impossible differential", "key recovery", "MILP", "automation"]
-
-  - slug: zero-cp
-    name: zero (CP cryptanalysis tool)
-    category: integral-impossible-zero
-    language: Python
-    solver: "CP-SAT"
-    description: "Hadipour 的 CP 工具，统一搜索 integral、impossible-differential、zero-correlation 攻击并考虑 MitM 密钥恢复；与 zeroPlusPlus 互补。"
-    repo_url: "https://github.com/hadipourh/zero"
-    path: "candidate"
-    tags: ["CP", "integral", "impossible differential", "zero-correlation", "key recovery"]
-
-  - slug: sboxoptimization
-    name: sboxoptimization
-    category: sbox-design
-    language: Python
-    solver: "SAT"
-    description: "用 SAT 求解器优化小函数（S 盒）的密码学指标；适合老师模块四的组件设计与搜索。"
-    repo_url: "https://github.com/Ko-/sboxoptimization"
-    path: "candidate"
-    tags: ["S-box", "SAT", "design", "optimization"]
-
-  - slug: milp-speck
-    name: MILP-SPECK
-    category: milp
-    language: Python
-    solver: "Gurobi/CPLEX/SCIP"
-    description: "SPECK 的 MILP 差分/线性建模脚本；补 ARX 结构 MILP 模板，可与本平台 SPECK carry-DP/beam 基线交叉验证。"
-    repo_url: "https://github.com/fukai6/milp_speck"
-    path: "candidate"
-    tags: ["MILP", "SPECK", "ARX", "differential", "linear"]
-
-  - slug: cryptosmt-boomerang
-    name: CryptoSMT-Boomerang
-    category: sat-smt
-    language: Python
-    solver: "CryptoMiniSat/STP"
-    description: "CryptoSMT 的回旋镖搜索扩展模块；补 SAT/SMT 回旋镖模板。"
-    repo_url: "https://github.com/jesenteh/cryptosmt-boomerang"
-    path: "candidate"
-    tags: ["SAT", "SMT", "boomerang", "CryptoSMT"]
-
-  - slug: cryptominisat
-    name: CryptoMiniSat
-    category: solver
-    language: C++
-    solver: "CryptoMiniSat"
-    description: "支持 XOR 子句的 SAT 求解器；本平台 PRESENT SAT 后端可直接使用。"
-    repo_url: "https://github.com/msoos/cryptominisat"
-    path: "external"
-    tags: ["SAT", "solver", "XOR", "implemented"]
-
-  - slug: cadical
-    name: CaDiCaL
-    category: solver
-    language: C++
-    solver: "CaDiCaL"
-    description: "现代 CDCL SAT 求解器，PySAT 可调用；用于 CNF 级差分/线性搜索。"
-    repo_url: "https://github.com/arminbiere/cadical"
-    path: "external"
-    tags: ["SAT", "solver", "CDCL"]
-
-  - slug: kissat
-    name: Kissat
-    category: solver
-    language: C
-    solver: "Kissat"
-    description: "轻量高性能 SAT 求解器，适合批量 CNF 搜索；可作为 SAT 后端的补充。"
-    repo_url: "https://github.com/arminbiere/kissat"
-    path: "external"
-    tags: ["SAT", "solver", "CDCL"]
-
-  - slug: mpt
-    name: Monomial Prediction Tool (mpt)
-    category: integral-division
-    language: Python
-    solver: "SAT / CP / MILP"
-    description: "基于 monomial prediction 的积分区分器搜索工具，提供 SAT、CP 和 MILP 三种编码，适合 SPN/ARX/Feistel 的 integral 与 division-property 分析。"
-    repo_url: "https://github.com/hadipourh/mpt"
-    path: "external/mpt"
-    tags: ["integral", "monomial prediction", "division property", "SAT", "CP"]
-
-  - slug: milp-division-property
-    name: MILP Division Property
-    category: integral-division
-    language: Python
-    solver: "Gurobi / MILP"
-    description: "Xiang 等人的 MILP division-property 搜索代码，覆盖 SIMON、SIMECK、PRESENT 等轻量级算法的积分区分器。"
-    repo_url: "https://github.com/xiangzejun/MILP_Division_Property"
-    path: "external/milp-division-property"
-    tags: ["integral", "division property", "MILP", "SIMON", "PRESENT"]
-
-  - slug: fast-milp-division
-    name: Fast MILP Division Property
-    category: integral-division
-    language: Python
-    solver: "MILP"
-    description: "Derbez-Lambin 的快速 division-property MILP 模型，使用 lazy constraints 和简化基模型加速积分区分器搜索。"
-    repo_url: "https://github.com/FastMILPDivisionProperty/FastMILPDivision"
-    path: "external/fast-milp-division"
-    tags: ["integral", "division property", "MILP", "lazy constraints"]
-
-  - slug: xoodoosat
-    name: XoodooSat
-    category: permutation-sat
-    language: Python / C++
-    solver: "CryptoMiniSat"
-    description: "Xoodoo 的 SAT 轨迹搜索工具，穷举 3 轮 differential trail cores 并验证 4 轮轨迹；与 AlgSAT 配套。"
-    repo_url: "https://github.com/HuinaLi/XoodooSat"
-    path: "external/xoodoosat"
-    tags: ["Xoodoo", "SAT", "differential", "trail core", "permutation"]
-
-  - slug: xkcp
-    name: XKCP (eXtended Keccak Code Package)
-    category: reference-implementation
-    language: C
-    solver: "none"
-    description: "Keccak/Xoodoo/Xoodyak 的参考实现与测试向量集合，可用于置换/哈希/AEAD 的独立交叉验证。"
-    repo_url: "https://github.com/XKCP/XKCP"
-    path: "external/xkcp"
-    tags: ["Keccak", "Xoodoo", "Xoodyak", "reference", "test vectors"]
-  - slug: belt-highs-integral
-    name: Bel-T integral LP + HiGHS
-    category: milp
-    language: Python / LP
-    solver: "HiGHS"
-    description: "Bel-T-256 2/3 轮 bit-based division property LP 生成与 HiGHS 平衡位搜索；含官方测试向量与 3 轮负结果记录。"
-    repo_url: "https://github.com/mhgharieb/Bel-T-256"
-    path: "scripts/highs_lp_balanced.py"
-    tags: ["MILP", "integral", "Bel-T", "HiGHS", "implemented"]
-
-  - slug: autoguess
-    name: Autoguess
-    category: guess-and-determine
-    language: Python
-    solver: "SAT / SMT / MILP / Groebner"
-    description: "自动求最小猜测基（guess-and-determine）与密钥桥接（key bridging），可用于流密码状态恢复和分组密码外围密钥恢复。"
-    repo_url: "https://github.com/hadipourh/autoguess"
-    path: "external/autoguess"
-    tags: ["guess-and-determine", "key bridging", "SAT", "MILP", "SMT", "CP"]
-
-  - slug: splitandcancel
-    name: splitandcancel
-    category: integral
-    language: Python
-    solver: "SAT + ANF kernel"
-    description: "基于 monomial prediction 的 p+q 拆分积分区分器搜索，后缀精确枚举、前缀 SAT 存在性查询，适合长轮数积分。"
-    repo_url: "https://github.com/hadipourh/splitandcancel"
-    path: "external/splitandcancel"
-    tags: ["integral", "monomial prediction", "SAT", "ANF"]
-
-  - slug: universalattacks
-    name: Universal Attacks
-    category: differential-linear
-    language: Python / C++ / CUDA
-    solver: "CP-MILP"
-    description: "把差分-线性区分器搜索与密钥恢复统一建模，含 DLCT 传播、多维区分器和 GPU 密钥恢复实现。"
-    repo_url: "https://github.com/hadipourh/universalattacks"
-    path: "external/universalattacks"
-    tags: ["differential-linear", "DLCT", "key recovery", "CP", "MILP", "GPU"]
-
-  - slug: generic-key-recovery
-    name: Generic key-recovery stitching (ePrint 2024/288)
-    category: key-recovery
-    language: C++
-    solver: "custom graph search"
-    description: "输入算法描述与差分特征，自动选择预猜测密钥/过滤顺序并输出 Time/Data/Memory 复杂度；可把区分器接到外围密钥恢复轮。"
-    repo_url: "https://eprint.iacr.org/2024/288"
-    path: "external/generic-key-recovery"
-    tags: ["key recovery", "differential", "complexity", "automatic stitching"]
-
-  - slug: neural-speck-simon
-    name: Differential-neural cryptanalysis (SPECK/SIMON)
-    category: neural-distinguisher
-    language: Python / PyTorch
-    solver: "GPU"
-    description: "Gohr 风格差分神经区分器与 SPECK32/64、SIMON32/64 密钥恢复的补充代码，含 DDT 对比与密钥排序。"
-    repo_url: "https://github.com/differential-neural-cryptanalysis/speck32_simon32"
-    path: "external/neural-speck-simon"
-    tags: ["neural distinguisher", "SPECK", "SIMON", "key recovery", "PyTorch"]
-
-  - slug: neural-distinguishers-tinyjambu-gift
-    name: Neural Distinguishers on TinyJAMBU/GIFT-64
-    category: neural-distinguisher
-    language: Python / PyTorch
-    solver: "GPU"
-    description: "TinyJAMBU-128 与 GIFT-64 的神经区分器训练/评估代码，可作为轻量级 AEAD 的神经分析基线。"
-    repo_url: "https://github.com/ASC8384/Neural-Distinguishers"
-    path: "external/neural-distinguishers"
-    tags: ["neural distinguisher", "TinyJAMBU", "GIFT-64", "AEAD"]
-
-  - slug: hashclash
-    name: HashClash
-    category: hash-collision
-    language: C++ / Python
-    solver: "custom"
-    description: "MD5/SHA-1 等 Hash 的碰撞、chosen-prefix collision 与差分路径搜索工具，适合做模差分/消息修改闭环。"
-    repo_url: "https://github.com/cr-marcstevens/hashclash"
-    path: "external/hashclash"
-    tags: ["hash", "collision", "MD5", "SHA-1", "message modification"]
-
-  - slug: keccaktools
-    name: KeccakTools
-    category: permutation-analysis
-    language: C++
-    solver: "custom"
-    description: "Keccak/SHA-3 置换的差分、线性、积分与代数分析工具集合，适合海绵结构区分器实验。"
-    repo_url: "https://github.com/KeccakTeam/KeccakTools"
-    path: "external/keccaktools"
-    tags: ["Keccak", "SHA-3", "permutation", "sponge", "distinguisher"]
-
-  - slug: autodiver
-    name: AutoDiVer (ePrint 2025/096)
-    category: sat
-    language: Python / C++
-    solver: "CaDiCaL / Kissat"
-    description: "基于 SAT 的自动化差分特征可达性验证与密钥条件学习工具（Hu, Derbez, Eichlseder, 2025）；本平台 blind_bench.verify_trail_realizability 借鉴其多密钥实证可达性验证理念。"
-    repo_url: "https://eprint.iacr.org/2025/096"
-    path: "external/autodiver"
-    tags: ["SAT", "differential", "realizability", "key-conditions", "verification"]
-
-  - slug: tagada
-    name: TAGADA
-    category: cp
-    language: Rust / MiniZinc
-    solver: "Chuffed / Gecode / OR-Tools"
-    description: "面向 AES-like 与字节级 SPN 密码的二阶段（截断路径 + 具体实例化）差分分析工具，擅长 AES、SKINNY、Deoxys-BC 的高效 CP 求解。"
-    repo_url: "https://gitlab.inria.fr/tagada/tagada"
-    path: "external/tagada"
-    tags: ["CP", "truncated-differential", "AES", "SKINNY", "Deoxys-BC"]
-
-  - slug: blake3-reference
-    name: BLAKE3 Official Reference & Test Vectors
-    category: cipher-reference
-    language: Rust / Python
-    solver: "none"
-    description: "BLAKE3 官方规范与测试向量仓库；本平台 ciphers/blake3.py 已内置纯 Python 实现并通过官方向量校验。"
-    repo_url: "https://github.com/BLAKE3-team/BLAKE3"
-    path: "src/symagent/ciphers/blake3.py"
-    tags: ["BLAKE3", "ARX", "hash", "test vectors", "implemented"]
-
-  - slug: poseidon2-reference
-    name: Poseidon2 Reference (HorizenLabs / ePrint 2023/323)
-    category: cipher-reference
-    language: Rust / Sage / Python
-    solver: "none"
-    description: "Poseidon2 算术化友好素域置换官方参考实现与 Sage 安全评估脚本；本平台 ciphers/poseidon2.py 与 analysis/ao_cico.py 提供 Goldilocks 双向置换与小素域 CICO 插值分析。"
-    repo_url: "https://github.com/HorizenLabs/poseidon2"
-    path: "src/symagent/ciphers/poseidon2.py"
-    tags: ["Poseidon2", "arithmetization-oriented", "ZK-hash", "CICO", "implemented"]
-
-  # ---------------- Phase 7 Expansion: First-Party SymAgent Solvers & Reference Codebases (60 -> 78) ----------------
-  - slug: symagent-spn-hull
-    name: SymAgent Generic SPN Differential & Linear Hull Engine
-    category: milp-cp
-    language: Python
-    solver: "OR-Tools CP-SAT"
-    description: "内置通用多轨迹解阻断（solution-blocking）差分壳与线性壳聚类下界引擎，原生覆盖全部 18 个统一 SPN 算法并逐条独立验证。"
-    repo_url: "https://github.com/haofanxingchen/LLM-for-mima"
-    path: "src/symagent/analysis/spn_hull.py"
-    tags: ["CP-SAT", "differential-hull", "linear-hull", "SPN", "implemented"]
-
-  - slug: symagent-rebound-analyzer
-    name: SymAgent Concrete Rebound & Super-Sbox Solver
-    category: rebound
-    language: Python
-    solver: "DDT + GF(2) Linear Algebra"
-    description: "内置 1 轮/2 轮具体 Rebound Inbound 起始对求解器与全轮自由度/Outbound 概率评估引擎，支持 18 SPN + AES/Grøstl/Whirlpool/Haraka。"
-    repo_url: "https://github.com/haofanxingchen/LLM-for-mima"
-    path: "src/symagent/analysis/rebound_analyzer.py"
-    tags: ["rebound", "super-sbox", "hash", "AES-like", "implemented"]
-
-  - slug: symagent-mitm-analyzer
-    name: SymAgent Automated CipherDAG MitM & Narrow-Biclique Analyzer
-    category: mitm
-    language: Python
-    solver: "OR-Tools CP-SAT + CipherDAG"
-    description: "基于 CipherDAG 自动计算前/后向分块比例、Autoguess 猜测基大小、经典 MitM 复杂度与窄双团（Narrow-Biclique）加速界。"
-    repo_url: "https://github.com/haofanxingchen/LLM-for-mima"
-    path: "src/symagent/analysis/mitm_analyzer.py"
-    tags: ["MitM", "biclique", "autoguess", "CipherDAG", "implemented"]
-
-  - slug: symagent-empirical-verifier
-    name: SymAgent Fresh-Key Empirical Distinguisher Verifier
-    category: verification
-    language: Python
-    solver: "Two-Half Statistical Verification"
-    description: "采用随机新鲜密钥与两半独立验证协议，实测差分壳概率、差分-线性偏差与回旋镖四元组命中率并输出 z-score 与置信区间。"
-    repo_url: "https://github.com/haofanxingchen/LLM-for-mima"
-    path: "src/symagent/analysis/empirical_verifier.py"
-    tags: ["empirical", "fresh-key", "boomerang", "differential-linear", "implemented"]
-
-  - slug: symagent-cipher-ir-provers
-    name: SymAgent CipherDAG IR (ARX/AND-RX/SHIFT) & Formal Provers
-    category: sat-smt-milp-cp
-    language: Python
-    solver: "OR-Tools CP-SAT"
-    description: "通用对称密码计算图 IR（支持 SBOX/MODADD/AND/SHIFT/LINEAR/XOR/ROT），内置 26 个算法预设及形式化不可能差分与零相关 UNSAT 证明器。"
-    repo_url: "https://github.com/haofanxingchen/LLM-for-mima"
-    path: "src/symagent/analysis/cipher_ir.py"
-    tags: ["CipherDAG", "AND-RX", "impossible-differential", "zero-correlation", "implemented"]
-
-  - slug: symagent-8bit-sbox-auditor
-    name: SymAgent Fast 8-Bit S-Box DDT/FWHT-LAT/ANF Auditor
-    category: sbox
-    language: Python
-    solver: "FWHT + Mobius Transform"
-    description: "O(n^2) 精确 DDT 与 O(n^2 log n) 快速沃尔什-阿达玛变换 LAT 及 ANF 代数次数审计引擎，1 秒内全量评测 19 枚内置 8 位真实密码 S 盒。"
-    repo_url: "https://github.com/haofanxingchen/LLM-for-mima"
-    path: "src/symagent/analysis/sbox_analyzer.py"
-    tags: ["S-box", "8-bit", "FWHT", "DDT", "LAT", "implemented"]
-
-  - slug: symagent-model-exporter-4fmt
-    name: SymAgent 4-Format Formal Model Compiler (CNF / SMT2 / LP / MZN)
-    category: sat-smt-milp-cp
-    language: Python
-    solver: "PySAT / Z3 / CPLEX LP / MiniZinc"
-    description: "将任意 CipherDAG 预设（含 SPN/ARX/AND-RX/SHIFT/Feistel）一键编译导出为标准 DIMACS CNF、SMT-LIB2 QF_BV、CPLEX LP 与 MiniZinc 并用 PySAT/Z3 实测求解。"
-    repo_url: "https://github.com/haofanxingchen/LLM-for-mima"
-    path: "src/symagent/analysis/model_exporter.py"
-    tags: ["DIMACS", "SMT-LIB2", "CPLEX-LP", "MiniZinc", "implemented"]
-
-  - slug: symagent-paper-repro-suite
-    name: SymAgent 602-Paper Automated Cryptanalysis Reproduction Suite
-    category: auto-research-benchmark
-    language: Python
-    solver: "Multi-Engine (CP-SAT / PySAT / Z3 / Pure Python)"
-    description: "覆盖全知识库 602/602 篇论文的确定性可执行复现套件（Batch 1–18），每篇均配有自动验证断言与结构化 SKILL.md 复现手册。"
-    repo_url: "https://github.com/haofanxingchen/LLM-for-mima"
-    path: "src/symagent/analysis/paper_repro_suite.py"
-    tags: ["reproduction", "benchmark", "602-papers", "skills", "implemented"]
-
-  - slug: symagent-knowledge-graph
-    name: SymAgent Interactive Paper & Cipher Knowledge Graph Builder
-    category: kb-tooling
-    language: Python / HTML5 Canvas
-    description: "从 SQLite 知识库动态构建含 1,452+ 节点与 5,056+ 边的论文-算法-方法-技能知识图谱，导出零依赖交互 HTML 视图与 Markdown 图谱。"
-    solver: "SQLite + Force Graph"
-    repo_url: "https://github.com/haofanxingchen/LLM-for-mima"
-    path: "src/symagent/graph.py"
-    tags: ["knowledge-graph", "visualization", "SQLite", "implemented"]
-
-  - slug: rub-hgi-princev2
-    name: RUB-HGI PRINCEv2 Reference & Constant Generator
-    category: cipher-reference
-    language: C / Sage / Python
-    solver: "none"
-    description: "PRINCEv2（SAC 2020）官方参考实现、交替 alpha/beta 轮常量生成脚本与附录 B 测试向量；本平台 ciphers/princev2.py 已逐比特核验通过。"
-    repo_url: "https://github.com/rub-hgi/princev2"
-    path: "src/symagent/ciphers/princev2.py"
-    tags: ["PRINCEv2", "low-latency", "SPN", "implemented"]
-
-  - slug: qarmav2-reference
-    name: QARMAv2 Official Reference Implementation (ToSC 2023)
-    category: cipher-reference
-    language: C / Python
-    solver: "none"
-    description: "Avanzi 等 ToSC 2023 QARMAv2-64/128 低延迟可调分组密码官方参考实现；本平台 ciphers/qarmav2.py 与 spn_ciphers.py 已完整集成。"
-    repo_url: "https://github.com/qarma-cipher/qarmav2"
-    path: "src/symagent/ciphers/qarmav2.py"
-    tags: ["QARMAv2", "tweakable", "low-latency", "implemented"]
-
-  - slug: ascon-c-reference
-    name: Ascon NIST SP 800-232 Official C & Python Reference
-    category: cipher-reference
-    language: C / Python
-    solver: "none"
-    description: "NIST 轻量级密码最终标准 Ascon-128/128a/Hash/XOF 官方参考库；本平台 ciphers/ascon.py 与 ciphers/isap.py 均复用其精确 320 位置换。"
-    repo_url: "https://github.com/ascon/ascon-c"
-    path: "src/symagent/ciphers/ascon.py"
-    tags: ["Ascon", "NIST-LWC", "sponge", "AEAD", "implemented"]
-
-  - slug: nist-lwc-elephant-ref
-    name: Elephant v2 (Dumbo/Jumbo/Delirium) NIST LWC Reference
-    category: cipher-reference
-    language: C / Python
-    solver: "none"
-    description: "NIST LWC 决赛并行轻量 AEAD 方案 Elephant v2 官方参考代码；本平台 ciphers/elephant.py 与 ciphers/spongent.py 实现 Elephant-160-v2。"
-    repo_url: "https://github.com/TimBeyne/Elephant"
-    path: "src/symagent/ciphers/elephant.py"
-    tags: ["Elephant", "Spongent", "NIST-LWC", "AEAD", "implemented"]
-
-  - slug: nist-lwc-romulus-ref
-    name: Romulus v1.3 (Skinny-128-384+) NIST LWC Reference
-    category: cipher-reference
-    language: C / Python
-    solver: "none"
-    description: "NIST LWC 决赛可调分组密码认证加密方案 Romulus v1.3 参考仓库；本平台 ciphers/romulus.py 内置完整 40 轮 Skinny-128-384+ 与 Romulus-N。"
-    repo_url: "https://github.com/romulusae/romulus"
-    path: "src/symagent/ciphers/romulus.py"
-    tags: ["Romulus", "SKINNY", "NIST-LWC", "tweakable", "implemented"]
-
-  - slug: nist-lwc-isap-ref
-    name: ISAP v2.0 Leakage-Resilient AEAD Reference
-    category: cipher-reference
-    language: C / Python
-    solver: "none"
-    description: "NIST LWC 决赛抗侧信道/抗故障方案 ISAP v2.0 官方参考库；本平台 ciphers/isap.py 实现完整 ISAP-A-128a 与逐比特重密钥化。"
-    repo_url: "https://github.com/isap-lwc/isap-code-package"
-    path: "src/symagent/ciphers/isap.py"
-    tags: ["ISAP", "leakage-resilient", "NIST-LWC", "implemented"]
-
-  - slug: monolith-zk-reference
-    name: Monolith-64 Lookup-Table ZK Hash Reference (ToSC 2024)
-    category: cipher-reference
-    language: Rust / Python
-    solver: "none"
-    description: "Grassi 等 ToSC 2024 面向 PLONKish Lookup 系统的 Goldilocks 素域哈希 Monolith 参考代码；本平台 ciphers/monolith.py 提供纯 Python 实现。"
-    repo_url: "https://github.com/HorizenLabs/monolith"
-    path: "src/symagent/ciphers/monolith.py"
-    tags: ["Monolith", "ZK-hash", "Goldilocks", "lookup", "implemented"]
-
-  - slug: estream-portfolio-ref
-    name: eSTREAM Final Portfolio C/Python Reference Suite (7 Winners)
-    category: cipher-reference
-    language: C / Python
-    solver: "none"
-    description: "覆盖 eSTREAM 软件 4 强（Salsa20/Rabbit/HC-128/SOSEMANUK）与硬件 3 强（Trivium/Grain/MICKEY 2.0）的完整官方向量核验参考套件。"
-    repo_url: "https://www.ecrypt.eu.org/stream/"
-    path: "src/symagent/ciphers/sosemanuk.py"
-    tags: ["eSTREAM", "stream-cipher", "KAT", "implemented"]
-
-  - slug: ocb3-rfc7253-ref
-    name: OCB3 RFC 7253 & OCB2 Cryptanalysis Reference Suite
-    category: cipher-reference
-    language: C / Python
-    solver: "none"
-    description: "CAESAR 高性能优胜模式 AES-OCB3（RFC 7253）参考实现与 CRYPTO 2019 Best Paper OCB2 1 次查询伪造对照实验模块。"
-    repo_url: "https://web.cs.ucdavis.edu/~rogaway/ocb/"
-    path: "src/symagent/ciphers/ocb3.py"
-    tags: ["OCB3", "CAESAR", "AEAD", "RFC-7253", "implemented"]
-
-  - slug: symagent-wide-trail-mds
-    name: SymAgent Wide-Trail MDS & 4-Round CP-SAT Optimality Prover
-    category: solver-engine
-    language: Python
-    solver: "OR-Tools CP-SAT"
-    description: "精确计算 11 种主流对称密码扩散矩阵（AES/LED/KLEIN/MIDORI/PRINCE/SKINNY/PHOTON/Grøstl/Whirlpool/KHAZAD/ARIA）的 DBN/LBN、GF(2^m) 全子矩阵 MDS 可逆性，并通过对称破缺 CP-SAT 证明多轮宽轨迹最小活跃 S 盒下界。"
-    repo_url: "https://github.com/haofanxingchen/LLM-for-mima"
-    path: "src/symagent/analysis/wide_trail.py"
-    tags: ["wide-trail", "MDS", "branch-number", "CP-SAT", "implemented"]
-
-  - slug: symagent-conditional-cube
-    name: SymAgent Conditional Cube & Superpoly Degree-Collapse Analyzer
-    category: solver-engine
-    language: Python
-    solver: "Empirical + Algebraic BLR"
-    description: "针对海绵置换 Ascon（3 轮/4 轮对角条件化立方次数坍缩）与硬件流密码 Trivium（缩减轮立方超多项式恢复 + BLR 线性检验 + 新鲜密钥复核）的实时可执行条件立方引擎。"
-    repo_url: "https://github.com/haofanxingchen/LLM-for-mima"
-    path: "src/symagent/analysis/conditional_cube.py"
-    tags: ["conditional-cube", "Ascon", "Trivium", "superpoly", "BLR", "implemented"]
-
-  - slug: symagent-fault-sidechannel
-    name: SymAgent Physical Cryptanalysis Suite (AES-128 DFA / CPA / SIFA)
-    category: physical-attack
-    language: Python
-    solver: "Algebraic + Statistical Correlation"
-    description: "内置三项端到端可执行 AES-128 物理攻击引擎：Piret–Quisquater 第 9 轮 MixColumns 8 故障全 128 位主密钥恢复、含噪汉明重量相关功耗分析（CPA 16/16 字节恢复）与 CHES 2018 无效故障分析（SIFA SEI）。"
-    repo_url: "https://github.com/haofanxingchen/LLM-for-mima"
-    path: "src/symagent/analysis/fault_sidechannel.py"
-    tags: ["DFA", "CPA", "SIFA", "side-channel", "fault-injection", "AES", "implemented"]
-
-  - slug: symagent-quantum-analyzer
-    name: SymAgent Post-Quantum Grover MAXDEPTH, CNS Collision & Simon Q2 Evaluator
-    category: quantum-analysis
-    language: Python
-    solver: "Analytical Circuit Model"
-    description: "面向 13 种对称原语（AES-128/192/256、SM4、ChaCha20、Ascon、Saturnin-256、SHA-256/SHA3-256 等）精确核算无约束及 NIST MAXDEPTH (2^40/2^64/2^96) 并行 Grover T-门与 DW-cost，并集成 BHT vs CNS 量子碰撞与 Simon/GMS Q2 评估。"
-    repo_url: "https://github.com/haofanxingchen/LLM-for-mima"
-    path: "src/symagent/analysis/quantum_analyzer.py"
-    tags: ["quantum", "Grover", "MAXDEPTH", "CNS", "Simon", "post-quantum", "implemented"]
-
-  - slug: symagent-hash-collision-engine
-    name: SymAgent Hash Modular Differential, Multi-Step Modification & Diamond Herding Engine
-    category: solver-engine
-    language: Python
-    solver: "Custom ARX / Meet-in-the-Middle"
-    description: "端到端实现 Wang 等 MD4 有符号比特模差分与多步消息修改补偿、SHA-256 Biham–Chen 中立比特自动检测、Kelsey–Schneier 可扩展消息定长第二原像攻击与 Kelsey–Kohno 钻石结构 Nostradamus 放牧攻击。"
-    repo_url: "https://github.com/haofanxingchen/LLM-for-mima"
-    path: "src/symagent/analysis/hash_collision_engine.py"
-    tags: ["collision", "message-modification", "neutral-bits", "herding", "second-preimage", "implemented"]
-
-  - slug: symagent-neural-distinguisher
-    name: SymAgent Pure-Python Gohr Neural Differential Distinguisher & Key-Recovery Engine
-    category: ml-cryptanalysis
-    language: Python
-    solver: "Pure-Python MLP SGD + Bayesian LLR"
-    description: "零外部依赖纯 Python 复现 Gohr（CRYPTO 2019）差分剥离特征神经区分器：支持 SPECK32/64 5r 与 SIMON32/64 MLP 训练、严格新鲜密钥留出测试、高轮随机阴性对照，以及 6r SPECK32 末轮子密钥贝叶斯对数似然比 Rank-1 恢复。"
-    repo_url: "https://github.com/haofanxingchen/LLM-for-mima"
-    path: "src/symagent/analysis/neural_distinguisher.py"
-    tags: ["neural-distinguisher", "Gohr", "SPECK", "SIMON", "key-recovery", "implemented"]
-
-  - slug: symagent-algebraic-stream-ao
-    name: SymAgent Courtois-Meier Algebraic Immunity & AO/ZK CICO Cantor-Zassenhaus Solver
-    category: algebraic-cryptanalysis
-    language: Python
-    solver: "GF(2) / F_p Linear Algebra + Cantor-Zassenhaus"
-    description: "集成精确 GF(2) 布尔函数代数免疫度与零化子求解、Courtois–Meier LFSR 线性化初态 100% 恢复、F_p 单变量插值 + Cantor–Zassenhaus CICO 全根求解、Macaulay 矩阵秩核验与 7 种 AO/ZK 原语 FreeLunch/Graeffe 复杂度矩阵。"
-    repo_url: "https://github.com/haofanxingchen/LLM-for-mima"
-    path: "src/symagent/analysis/algebraic_stream_ao.py"
-    tags: ["algebraic-immunity", "Courtois-Meier", "AO-hash", "CICO", "FreeLunch", "implemented"]
-
-  - slug: symagent-tweakey-cpsat-prover
-    name: SymAgent 9-Cipher Generalized TWEAKEY CP-SAT Active S-Box Prover
-    category: solver-engine
-    language: Python
-    solver: "OR-Tools CP-SAT"
-    description: "基于 Jean–Nikolić–Peyrin（ASIACRYPT 2014）TWEAKEY 抵消约束与 Daemen–Rijmen 活跃列割，跨 Deoxys-BC/SKINNY/Joltik/KIASU/MANTIS/QARMA64/QARMAv2/CRAFT/ForkSkinny 9 种可调分组密码求证 SK vs TK1/TK2/TK3 最紧活跃 S 盒下界并独立核验见证轨迹。"
-    repo_url: "https://github.com/haofanxingchen/LLM-for-mima"
-    path: "src/symagent/analysis/tweakey_analyzer.py"
-    tags: ["TWEAKEY", "RTK", "Deoxys", "SKINNY", "CP-SAT", "implemented"]
-
-  - slug: symagent-lipmaa-moriai-xdp
-    name: SymAgent Exact O(n) Lipmaa-Moriai Modular Addition XDP+ Engine
-    category: solver-engine
-    language: Python
-    solver: "Exact Bit-Vector Algebra"
-    description: "精确实现 Lipmaa–Moriai（FSE 2001）Algorithm 2 计算任意字长 n∈[2,64] 模 2^n 加法的精确 XOR 差分概率 XDP+(α,β→γ)，并内置 n=5 全 2^(2n) 真值表穷举交叉校验。"
-    repo_url: "https://github.com/haofanxingchen/LLM-for-mima"
-    path: "src/symagent/analysis/arx_dl_analyzer.py"
-    tags: ["ARX", "Lipmaa-Moriai", "XDP+", "modular-addition", "implemented"]
-
-  - slug: symagent-wallen-lac-automaton
-    name: SymAgent Exact O(n) Wallen Modular Addition Linear Correlation (LAC+) Automaton
-    category: solver-engine
-    language: Python
-    solver: "2-State Carry Transfer Matrix"
-    description: "基于 2 状态进位转移矩阵精确实现 Wallén（FSE 2003）/ Schulte-Geers 模 2^n 加法线性相关性 LAC+(u,v,w) 计算，并经 2^(2n) 真值表穷举核验零误差。"
-    repo_url: "https://github.com/haofanxingchen/LLM-for-mima"
-    path: "src/symagent/analysis/arx_dl_analyzer.py"
-    tags: ["ARX", "Wallen", "LAC+", "linear-correlation", "implemented"]
-
-  - slug: symagent-arx-dl-bit-sweep
-    name: SymAgent 8-Cipher Fresh-Key ARX Differential-Linear Bit-Correlation Sweep
-    category: solver-engine
-    language: Python
-    solver: "Fresh-Key Empirical Statistics"
-    description: "跨 SPECK32/SIMON32/SIMECK32/Alzette/TEA/XTEA/Chaskey/ChaCha20 8 大 ARX 原语执行严格新鲜密钥全状态位差分-线性相关性扫描，内置 z-score 排序与双半独立样本同号确认。"
-    repo_url: "https://github.com/haofanxingchen/LLM-for-mima"
-    path: "src/symagent/analysis/arx_dl_analyzer.py"
-    tags: ["ARX", "differential-linear", "ChaCha", "SPECK", "SIMON", "implemented"]
-
-  - slug: symagent-feistel-5r-mitm-prover
-    name: SymAgent 5-Round Bijective Feistel Miss-in-the-Middle Exhaustive Prover
-    category: solver-engine
-    language: Python
-    solver: "Exhaustive Algebraic Proof"
-    description: "在随机 8-bit 双射 F 函数上穷举验证全部 65,536 输入对的 Knudsen 5 轮 Feistel 不可能差分 (a,0)-/->(0,a) 零命中定理，并汇总 Camellia/MIBS/LBlock/TWINE/CLEFIA/Skipjack 结构目录。"
-    repo_url: "https://github.com/haofanxingchen/LLM-for-mima"
-    path: "src/symagent/analysis/arx_dl_analyzer.py"
-    tags: ["Feistel", "impossible-differential", "miss-in-the-middle", "implemented"]
-
-  - slug: symagent-fast-bucket-bct-8bit
-    name: SymAgent O(N^2) Exact Bucket-Reduction BCT Engine (4-Bit & 8-Bit S-Boxes)
-    category: sbox-analysis
-    language: Python
-    solver: "Exact Bucket Reduction"
-    description: "利用代数恒等式 h_{no}(x)=S^{-1}(S(x)⊕no)⊕x 桶归约将 8-bit 精确回旋镖连通表（EUROCRYPT 2018 BCT）计算从 2^24 降至 O(2^16) 毫秒级，实证全部 8 个 GF(2^8) 逆元 S 盒精确 β=6。"
-    repo_url: "https://github.com/haofanxingchen/LLM-for-mima"
-    path: "src/symagent/analysis/connectivity_analyzer.py"
-    tags: ["BCT", "boomerang", "S-box", "8-bit", "EUROCRYPT-2018", "implemented"]
-
-  - slug: symagent-fast-bucket-fbct-8bit
-    name: SymAgent O(N^2) Exact Feistel Boomerang Connectivity Table (FBCT) Auditor
-    category: sbox-analysis
-    language: Python
-    solver: "Exact Bucket Reduction"
-    description: "基于一阶差分桶归约精确计算全部 56 个真实 4-bit/8-bit S 盒的 Feistel 回旋镖连通表（Boukerrou et al. ToSC 2020 FBCT），自动检测 APN（FBU=0）与 AES/SM4/MIBS/Lilliput 精确 FBU=4。"
-    repo_url: "https://github.com/haofanxingchen/LLM-for-mima"
-    path: "src/symagent/analysis/connectivity_analyzer.py"
-    tags: ["FBCT", "Feistel", "boomerang", "ToSC-2020", "implemented"]
-
-  - slug: symagent-fwht-dlct-8bit
-    name: SymAgent Exact FWHT(DDT) Differential-Linear Connectivity Table (DLCT) Engine
-    category: sbox-analysis
-    language: Python
-    solver: "Fast Walsh-Hadamard Transform"
-    description: "利用恒等式 DLCT(Δ,λ)=FWHT(DDT[Δ,·])[λ]/2 在毫秒内精确计算任意 4–8 bit S 盒全部 256×256 差分-线性连通表（Bar-On et al. EUROCRYPT 2019），实证 AES 精确 DLU=16 与 PRESENT 全偏置 DLU=8。"
-    repo_url: "https://github.com/haofanxingchen/LLM-for-mima"
-    path: "src/symagent/analysis/connectivity_analyzer.py"
-    tags: ["DLCT", "FWHT", "differential-linear", "EUROCRYPT-2019", "implemented"]
-
-  - slug: symagent-bit-division-cpsat
-    name: SymAgent Multi-SPN Bit-Based Division Property Integral CP-SAT Prover
-    category: solver-engine
-    language: Python
-    solver: "OR-Tools CP-SAT"
-    description: "基于 Möbius ANF 单项式预测转移表自动构建 PRESENT/GIFT/RECTANGLE 比特级可分性 CP-SAT 模型，形式化证明 4 轮积分区分器平衡输出位。"
-    repo_url: "https://github.com/haofanxingchen/LLM-for-mima"
-    path: "src/symagent/analysis/connectivity_analyzer.py"
-    tags: ["division-property", "integral", "PRESENT", "GIFT", "CP-SAT", "implemented"]
-
-  - slug: symagent-meier-staffelbach-bp
-    name: SymAgent Meier-Staffelbach Iterative LLR Fast Correlation LFSR Decoder
-    category: stream-cryptanalysis
-    language: Python
-    solver: "Belief-Propagation LLR Decoding"
-    description: "实现 Meier–Staffelbach（JoC 1989）权重 3 校验方程快速相关攻击：在 15% 噪声密钥流上通过多轮迭代对数似然比信念传播将误码从 77 比特降至 0 并 100% 精确恢复 15-bit LFSR 初态。"
-    repo_url: "https://github.com/haofanxingchen/LLM-for-mima"
-    path: "src/symagent/analysis/algebraic_stream_ao.py"
-    tags: ["fast-correlation", "LFSR", "stream-cipher", "Meier-Staffelbach", "implemented"]
-
-  - slug: symagent-ocb-trilogy-auditor
-    name: SymAgent OCB1 / OCB2 (1-Query Forgery) / OCB3 Comparative AEAD Suite
-    category: mode-cryptanalysis
-    language: Python
-    solver: "Algebraic Forgery Verification"
-    description: "完整并列实现 OCB1（CCS 2001）、OCB2（ISO 19772，含 CRYPTO 2019 1 次查询伪造复现）与 OCB3（RFC 7253），直观展示末块掩码耦合缺陷与安全修复边界。"
-    repo_url: "https://github.com/haofanxingchen/LLM-for-mima"
-    path: "src/symagent/ciphers/aes_ocb1.py"
-    tags: ["OCB1", "OCB2", "OCB3", "AEAD", "forgery", "implemented"]
-
-  - slug: symagent-cbcmac-splice-vs-ecbc
-    name: SymAgent Raw CBC-MAC 2-Query Splice Forgery vs Dual-Key ECBC-MAC Defense
-    category: mode-cryptanalysis
-    language: Python
-    solver: "Chosen-Message Forgery"
-    description: "端到端演示 Bellare–Kilian–Rogaway 原始单密钥 CBC-MAC 2 次查询拼接伪造 T(M1‖(M2⊕T1))=T2，并现场核验 ISO 9797-1 Alg. 2 双密钥 ECBC-MAC 与 OMAC1/CMAC 的完全防御。"
-    repo_url: "https://github.com/haofanxingchen/LLM-for-mima"
-    path: "src/symagent/ciphers/aes_cbc_mac.py"
-    tags: ["CBC-MAC", "ECBC-MAC", "CMAC", "length-extension", "implemented"]
-
-  - slug: symagent-gost-mgm-dynamic-subkey
-    name: SymAgent RFC 9058 GOST Multilinear Galois Mode (Kuznyechik-128 & Magma-64)
-    category: cipher-reference
-    language: Python
-    solver: "Non-Reflected GF(2^n) Arithmetic"
-    description: "完整实现 IETF RFC 9058 / GOST R 34.13-2018 全部双版本 MGM（128-bit Kuznyechik-MGM 与 64-bit Magma-MGM），验证逐块动态认证子密钥 H_i=E_K(Z_i) 对静态 GCM 弱点的消除。"
-    repo_url: "https://github.com/haofanxingchen/LLM-for-mima"
-    path: "src/symagent/ciphers/kuznyechik_mgm.py"
-    tags: ["MGM", "RFC-9058", "Kuznyechik", "Magma", "GOST", "AEAD", "implemented"]
-
-  - slug: symagent-zk-stark-goldilocks-suite
-    name: SymAgent Goldilocks Prime-Field ZK/MPC Cipher Suite (Hydra / Arion / Tip5 / Rescue-XLIX)
-    category: zk-cryptanalysis
-    language: Python
-    solver: "Prime-Field Algebra over F_{2^64-2^32+1}"
-    description: "集成四款前沿 64-bit Goldilocks 素域算术友好原语（Hydra 滚动二次 Lai-Massey、Arion GTDS、Tip5 查表混合与 Rescue-XLIX STARK 交替幂盒）及其精确双射求逆与代数安全审计。"
-    repo_url: "https://github.com/haofanxingchen/LLM-for-mima"
-    path: "src/symagent/ciphers/rescue_xlix.py"
-    tags: ["ZK", "STARK", "Goldilocks", "Hydra", "Arion", "Tip5", "Rescue-XLIX", "implemented"]
-
-  - slug: symagent-bibtex-kg-exporter
-    name: SymAgent 750-Paper BibTeX & Interactive Semantic Knowledge Graph Exporter
-    category: research-infrastructure
-    language: Python
-    solver: "Graph Analytics + Citation Export"
-    description: "支持按算法或关键词一键导出全库 750 篇文献的标准 LaTeX BibTeX（docs/bibliography.bib / /api/bibliography.bib），并自动构建 0 孤立论文的全库交互式语义知识图谱。"
-    repo_url: "https://github.com/haofanxingchen/LLM-for-mima"
-    path: "src/symagent/bibtex_export.py"
-    tags: ["BibTeX", "knowledge-graph", "literature", "reproducibility", "implemented"]
+- slug: cryptosmt
+  name: CryptoSMT
+  category: sat-smt
+  language: Python
+  solver: CryptoMiniSat / STP / Boolector / Bitwuzla
+  description: 对称密码 SAT/SMT 自动化分析框架，支持最优差分/线性路径搜索、概率估计与 Hash 原像搜索。
+  repo_url: https://github.com/kste/cryptosmt
+  path: external/cryptosmt
+  tags:
+  - SAT
+  - SMT
+  - differential
+  - linear
+  - reference
+- slug: claasp
+  name: CLAASP
+  category: sat-smt-milp-cp
+  language: Python
+  solver: MILP / SAT / SMT / CP
+  description: 对称密码自动化分析库，可从算法描述自动生成差分、线性、不可能差分模型，并调用多种求解器。
+  repo_url: https://github.com/Crypto-TII/claasp
+  path: external/claasp
+  tags:
+  - MILP
+  - SAT
+  - SMT
+  - CP
+  - model-generation
+- slug: yaarx
+  name: YAARX
+  category: arx
+  language: C / Python
+  solver: custom
+  description: ARX 密码差分分析工具箱，包含模加差分概率、Lipmaa-Moriai 算法与路径搜索工具。
+  repo_url: https://github.com/vesselinv/yaarx
+  path: external/yaarx
+  tags:
+  - ARX
+  - modular addition
+  - differential
+- slug: grain-of-salt
+  name: Grain of Salt
+  category: stream-cipher
+  language: C
+  solver: CryptoMiniSat
+  description: 面向流密码的 SAT 建模工具，可自动生成 Grain、Trivium、Bivium 等算法的 SAT 实例。
+  repo_url: https://github.com/msoos/grain-of-salt
+  path: external/grain-of-salt
+  tags:
+  - stream cipher
+  - SAT
+  - Trivium
+  - Grain
+- slug: tools-for-cryptanalysis
+  name: Tools-for-Cryptanalysis
+  category: index
+  language: mixed
+  solver: mixed
+  description: 密码分析工具索引，汇总 CryptoSMT、YAARX、Grain of Salt、SIMON/SPECK 分析等开源项目。
+  repo_url: https://github.com/Deadlyelder/Tools-for-Cryptanalysis
+  path: external/tools-for-cryptanalysis
+  tags:
+  - index
+  - tools
+  - cryptanalysis
+- slug: pysat
+  name: PySAT
+  category: sat
+  language: Python
+  solver: MiniSat / Glucose / CaDiCaL / CryptoMiniSat
+  description: Python SAT 工具包，提供增量求解、基数约束、MaxSAT（RC2）等接口；本平台 PRESENT 模型使用 PySAT +
+    RC2。
+  repo_url: https://github.com/pysathq/pysat
+  path: installed
+  tags:
+  - SAT
+  - MaxSAT
+  - Python
+  - implemented
+- slug: ortools
+  name: OR-Tools (CP-SAT)
+  category: milp-cp
+  language: Python / C++
+  solver: GLOP / CP-SAT / SCIP
+  description: Google 开源运筹优化库；本平台 18 个统一 SPN 差分/线性/壳/不可能差分/零相关、CipherDAG 形式化证明及 MitM/Autoguess
+    引擎的核心求解后端。
+  repo_url: https://github.com/google/or-tools
+  path: installed
+  tags:
+  - MILP
+  - CP
+  - CP-SAT
+  - Python
+  - implemented
+- slug: minizinc
+  name: MiniZinc
+  category: cp
+  language: MiniZinc
+  solver: Chuffed / OR-Tools / Gecode
+  description: 声明式约束建模语言，适合把 S 盒/线性层传播规则写成约束模型。
+  repo_url: https://github.com/MiniZinc/MiniZincIDE
+  path: planned
+  tags:
+  - CP
+  - MiniZinc
+  - planned
+- slug: nsa-simon-speck
+  name: NSA SIMON/SPECK Reference
+  category: cipher-reference
+  language: C
+  solver: none
+  description: SIMON/SPECK 官方参考实现与测试向量，平台 SPECK 实现已按该向量验证。
+  repo_url: https://github.com/nsacyber/simon-speck
+  path: reference
+  tags:
+  - SIMON
+  - SPECK
+  - test vectors
+- slug: pycryptodome
+  name: PyCryptodome
+  category: cipher-reference
+  language: Python
+  solver: none
+  description: AES 等标准算法的成熟实现，平台用其做 AES 参考实现与测试向量校验。
+  repo_url: https://github.com/Legrandin/pycryptodome
+  path: installed
+  tags:
+  - AES
+  - reference
+  - implemented
+- slug: opencode
+  name: OpenCode
+  category: agent-runtime
+  language: TypeScript
+  solver: LLM tools
+  description: 开源编码智能体运行时；本平台的工具注册、事件日志、工作区沙箱设计参考其交互模式。
+  repo_url: https://github.com/sst/opencode
+  path: reference
+  tags:
+  - agent
+  - tool calling
+  - coding agent
+- slug: codex-cli
+  name: OpenAI Codex CLI
+  category: agent-runtime
+  language: Rust / TypeScript
+  solver: LLM tools
+  description: OpenAI 的本地编码智能体；本平台的“规划-执行-复核-记录”循环参考其工具调用与沙箱思路。
+  repo_url: https://github.com/openai/codex
+  path: reference
+  tags:
+  - agent
+  - tool calling
+  - coding agent
+- slug: ai-scientist
+  name: The AI Scientist
+  category: research-agent
+  language: Python
+  solver: LLM
+  description: 端到端自动科研流水线（想法-实验-写作-评审），用于对照本平台的研究循环设计。
+  repo_url: https://github.com/SakanaAI/AI-Scientist
+  path: reference
+  tags:
+  - auto research
+  - LLM
+  - pipeline
+- slug: agent-laboratory
+  name: Agent Laboratory
+  category: research-agent
+  language: Python
+  solver: LLM
+  description: 三阶段科研助手（文献-实验-报告），强调 human-in-the-loop 与可复现实验记录。
+  repo_url: https://github.com/SamuelSchmidgall/AgentLaboratory
+  path: reference
+  tags:
+  - auto research
+  - LLM
+  - literature review
+- slug: arxiv-mcp-server
+  name: arxiv-mcp-server
+  category: literature
+  language: Python
+  solver: MCP
+  description: 本地 arXiv MCP server：搜索论文、读取 LaTeX 分节、生成 BibTeX、订阅主题；可把检索结果转成 kb/literature/inbox.yaml
+    草稿。
+  repo_url: https://github.com/blazickjp/arxiv-mcp-server
+  path: candidate
+  tags:
+  - arXiv
+  - MCP
+  - literature
+  - BibTeX
+- slug: paper-search-mcp
+  name: paper-search-mcp
+  category: literature
+  language: Python
+  solver: MCP
+  description: 多源论文检索/下载 MCP server（arXiv 等）；适合补全文献元数据与 PDF 收集流程。
+  repo_url: https://github.com/openags/paper-search-mcp
+  path: candidate
+  tags:
+  - paper search
+  - MCP
+  - literature
+- slug: zotero-mcp
+  name: zotero-mcp
+  category: reference-manager
+  language: Python
+  solver: MCP
+  description: Zotero 库的 MCP 接口：按主题/作者检索、读笔记、管理 collection；可作为团队共享文献库。
+  repo_url: https://github.com/kujenga/zotero-mcp
+  path: candidate
+  tags:
+  - Zotero
+  - MCP
+  - reference manager
+  - literature
+- slug: zotseek
+  name: ZotSeek
+  category: reference-manager
+  language: Python
+  solver: MCP + embeddings
+  description: 本地 Zotero 语义检索 + MCP server，支持按含义找论文、直达 PDF 页；适合后续做语义检索层。
+  repo_url: https://github.com/introfini/ZotSeek
+  path: candidate
+  tags:
+  - Zotero
+  - semantic search
+  - MCP
+  - local
+- slug: datasette
+  name: Datasette
+  category: kb-search
+  language: Python
+  solver: SQLite
+  description: 把 SQLite 数据库发布为可浏览/可查询的 Web UI 与 JSON API，支持 facets、过滤与 CSV 导出；可作为平台
+    SQL 探索的补充。
+  repo_url: https://github.com/simonw/datasette
+  path: candidate
+  tags:
+  - SQLite
+  - FTS5
+  - exploration
+  - API
+- slug: sqlite-utils
+  name: sqlite-utils
+  category: kb-tooling
+  language: Python
+  solver: SQLite
+  description: SQLite 命令行工具：导入/导出 CSV/JSON、建表、全文检索、查询；适合批量整理论文表和攻击表。
+  repo_url: https://github.com/simonw/sqlite-utils
+  path: candidate
+  tags:
+  - SQLite
+  - CLI
+  - import
+  - export
+- slug: sand-trail-search
+  name: SAND-Trail-Search
+  category: cryptanalysis
+  language: Python
+  solver: SAT/MILP
+  description: 面向对称密码差分/线性轨迹自动搜索的框架；可作为平台 analysis 层的外部求解后端。
+  repo_url: https://github.com/sand-bar/SAND-Trail-Search
+  path: candidate
+  tags:
+  - trail search
+  - SAT
+  - MILP
+  - cryptanalysis
+- slug: cryptanalysisbench
+  name: CryptanalysisBench
+  category: auto-research-benchmark
+  language: Python
+  solver: harbor + LLM agents
+  description: NeurIPS 2026 数据集/评测：用形式化安全游戏评测 LLM 智能体能否发现并利用真实密码算法的弱点；含 T1/T2/challenge
+    分层与 FastAPI 游戏控制器。
+  repo_url: https://github.com/ethz-spylab/cryptanalysis-benchmark
+  path: candidate
+  tags:
+  - LLM
+  - benchmark
+  - security games
+  - auto research
+- slug: kryptopilot
+  name: KryptoPilot
+  category: auto-research-agent
+  language: Python
+  solver: LLM agent
+  description: 开放世界、知识增强的 LLM 智能体，用于自动化密码利用；与本平台最接近的“知识库 + 工具调用”路线。
+  repo_url: https://arxiv.org/abs/2601.09129
+  path: candidate
+  tags:
+  - LLM agent
+  - knowledge augmented
+  - cryptographic exploitation
+- slug: alphaevolve
+  name: AlphaEvolve
+  category: auto-research-agent
+  language: Python / Gemini
+  solver: LLM evolutionary coding
+  description: LLM 驱动的进化式编码智能体；ePrint 2025/2161 首次用它自动搜索 PHILOX/THREEFRY 的密码区分器。
+  repo_url: https://deepmind.google/blog/alphaevolve-a-gemini-powered-coding-agent-for-designing-advanced-algorithms/
+  path: candidate
+  tags:
+  - LLM
+  - evolutionary search
+  - cryptanalysis
+  - distinguisher
+- slug: zeroplusplus
+  name: zeroPlusPlus / zeroplus
+  category: cp-sat
+  language: Python
+  solver: SAT / CP
+  description: Hadipour 等人的积分/不可能差分/零相关区分器与密钥恢复搜索工具；ePrint 2023/1701 的配套实现。
+  repo_url: https://github.com/hadipourh/zeroplus
+  path: candidate
+  tags:
+  - CP
+  - SAT
+  - integral
+  - impossible differential
+  - zero-correlation
+- slug: urca
+  name: URCA
+  category: reference-implementation
+  language: Python / NumPy
+  solver: vectorized CPU/GPU implementations
+  description: GIFT、PRESENT、SPECK、SIMON 等密码的向量化参考实现；BSD-3-Clause；GIFT 置换/测试向量与官方 GIFT
+    仓库一致。
+  repo_url: https://github.com/ale-depi/urca
+  path: candidate
+  tags:
+  - GIFT
+  - PRESENT
+  - SPECK
+  - SIMON
+  - reference
+  - NumPy
+- slug: cascada
+  name: CASCADA
+  category: smt
+  language: Python / C++
+  solver: bit-vector SMT
+  description: Characteristic Automated Search of Cryptographic Algorithms for Distinguishing
+    Attacks；bit-vector SMT 搜索 ARX/SPN 区分器，适合作为 CP-SAT 的独立后端。
+  repo_url: https://github.com/ranea/CASCADA
+  path: candidate
+  tags:
+  - SMT
+  - ARX
+  - differential
+  - linear
+  - distinguisher
+- slug: open-cp-ocp
+  name: Open-CP / OCP
+  category: framework
+  language: Python
+  solver: SAT / MILP / CP
+  description: Open Cryptanalysis Platform；variables/operators/primitives/attacks/solving/visualizations
+    分层，可借鉴其算子抽象和自动实现生成。
+  repo_url: https://github.com/Open-CP/OCP
+  path: candidate
+  tags:
+  - framework
+  - SAT
+  - MILP
+  - CP
+  - operators
+- slug: ai-scientist-v2
+  name: AI Scientist v2
+  category: research-agent
+  language: Python
+  solver: LLM agentic tree search
+  description: 端到端自动科研系统，使用 progressive agentic tree search 和 experiment manager；本平台
+    campaign/branch 设计的参考。
+  repo_url: https://github.com/SakanaAI/AI-Scientist-v2
+  path: candidate
+  tags:
+  - LLM
+  - research agent
+  - tree search
+  - experiment manager
+- slug: paperbench
+  name: PaperBench
+  category: evaluation
+  language: Python
+  solver: rubric + container execution
+  description: OpenAI PaperBench：把论文复现拆成 rubric，在干净容器中重新执行并使用 LLM judge 评分；本平台 reviewer/evidence
+    的参考。
+  repo_url: https://github.com/openai/frontier-evals/tree/main/project/paperbench
+  path: candidate
+  tags:
+  - evaluation
+  - rubric
+  - reproducibility
+  - LLM judge
+- slug: sboxu
+  name: sboxU
+  category: sbox-analysis
+  language: SageMath / Python
+  solver: native
+  description: S 盒/向量布尔函数黑盒分析库：差分均匀度、线性度、DDT/LAT、CCZ/EA 等价、逆表与构造搜索；适合补全老师要求的 S 盒属性表。
+  repo_url: https://github.com/lpp-crypto/sboxU
+  path: candidate
+  tags:
+  - S-box
+  - DDT
+  - LAT
+  - differential uniformity
+  - SageMath
+- slug: sboxanalyzer
+  name: S-box Analyzer
+  category: sbox-analysis
+  language: Python
+  solver: native
+  description: Hadipour 的 S 盒分析工具：差分、线性、差分-线性、回旋镖、积分/可分性属性与 MILP/SAT 建模辅助。
+  repo_url: https://github.com/hadipourh/sboxanalyzer
+  path: candidate
+  tags:
+  - S-box
+  - differential
+  - linear
+  - boomerang
+  - integral
+- slug: boomerang-search
+  name: Boomerang Search
+  category: boomerang
+  language: Python
+  solver: CP/SAT
+  description: Hadipour 等人的回旋镖/矩形区分器自动搜索工具，配套 SKINNY/CRAFT 的 improved rectangle attacks；可作为老师模块四的回旋镖模板。
+  repo_url: https://github.com/hadipourh/Boomerang
+  path: candidate
+  tags:
+  - boomerang
+  - rectangle
+  - SKINNY
+  - CRAFT
+  - distinguisher
+- slug: automated-mitm
+  name: Automated Meet-in-the-Middle Attacks Tool
+  category: meet-in-the-middle
+  language: Python
+  solver: MILP/CP
+  description: 自动化 MitM 攻击工具，支持 CRAFT、Midori64 等轻量级分组密码，计算 time/data/memory 并给出匹配点；对应
+    ePrint 2025/1401。
+  repo_url: https://github.com/mohammadvaziri/Automated-Meet-in-the-Middle-Attacks-Tool
+  path: candidate
+  tags:
+  - meet-in-the-middle
+  - CRAFT
+  - Midori
+  - complexity
+- slug: impossible-key-recovery
+  name: Impossible Cryptanalysis Key-Recovery Tool
+  category: impossible-differential
+  language: Python
+  solver: MILP
+  description: 不可差分分析的外围密钥恢复自动优化工具，配套 ePrint 2025/158；补老师模块四“区分器→密钥恢复拼接”的缺口。
+  repo_url: https://github.com/ImpossibleCryptanalysis-2024/Tool
+  path: candidate
+  tags:
+  - impossible differential
+  - key recovery
+  - MILP
+  - automation
+- slug: zero-cp
+  name: zero (CP cryptanalysis tool)
+  category: integral-impossible-zero
+  language: Python
+  solver: CP-SAT
+  description: Hadipour 的 CP 工具，统一搜索 integral、impossible-differential、zero-correlation
+    攻击并考虑 MitM 密钥恢复；与 zeroPlusPlus 互补。
+  repo_url: https://github.com/hadipourh/zero
+  path: candidate
+  tags:
+  - CP
+  - integral
+  - impossible differential
+  - zero-correlation
+  - key recovery
+- slug: sboxoptimization
+  name: sboxoptimization
+  category: sbox-design
+  language: Python
+  solver: SAT
+  description: 用 SAT 求解器优化小函数（S 盒）的密码学指标；适合老师模块四的组件设计与搜索。
+  repo_url: https://github.com/Ko-/sboxoptimization
+  path: candidate
+  tags:
+  - S-box
+  - SAT
+  - design
+  - optimization
+- slug: milp-speck
+  name: MILP-SPECK
+  category: milp
+  language: Python
+  solver: Gurobi/CPLEX/SCIP
+  description: SPECK 的 MILP 差分/线性建模脚本；补 ARX 结构 MILP 模板，可与本平台 SPECK carry-DP/beam 基线交叉验证。
+  repo_url: https://github.com/fukai6/milp_speck
+  path: candidate
+  tags:
+  - MILP
+  - SPECK
+  - ARX
+  - differential
+  - linear
+- slug: cryptosmt-boomerang
+  name: CryptoSMT-Boomerang
+  category: sat-smt
+  language: Python
+  solver: CryptoMiniSat/STP
+  description: CryptoSMT 的回旋镖搜索扩展模块；补 SAT/SMT 回旋镖模板。
+  repo_url: https://github.com/jesenteh/cryptosmt-boomerang
+  path: candidate
+  tags:
+  - SAT
+  - SMT
+  - boomerang
+  - CryptoSMT
+- slug: cryptominisat
+  name: CryptoMiniSat
+  category: solver
+  language: C++
+  solver: CryptoMiniSat
+  description: 支持 XOR 子句的 SAT 求解器；本平台 PRESENT SAT 后端可直接使用。
+  repo_url: https://github.com/msoos/cryptominisat
+  path: external
+  tags:
+  - SAT
+  - solver
+  - XOR
+  - implemented
+- slug: cadical
+  name: CaDiCaL
+  category: solver
+  language: C++
+  solver: CaDiCaL
+  description: 现代 CDCL SAT 求解器，PySAT 可调用；用于 CNF 级差分/线性搜索。
+  repo_url: https://github.com/arminbiere/cadical
+  path: external
+  tags:
+  - SAT
+  - solver
+  - CDCL
+- slug: kissat
+  name: Kissat
+  category: solver
+  language: C
+  solver: Kissat
+  description: 轻量高性能 SAT 求解器，适合批量 CNF 搜索；可作为 SAT 后端的补充。
+  repo_url: https://github.com/arminbiere/kissat
+  path: external
+  tags:
+  - SAT
+  - solver
+  - CDCL
+- slug: mpt
+  name: Monomial Prediction Tool (mpt)
+  category: integral-division
+  language: Python
+  solver: SAT / CP / MILP
+  description: 基于 monomial prediction 的积分区分器搜索工具，提供 SAT、CP 和 MILP 三种编码，适合 SPN/ARX/Feistel
+    的 integral 与 division-property 分析。
+  repo_url: https://github.com/hadipourh/mpt
+  path: external/mpt
+  tags:
+  - integral
+  - monomial prediction
+  - division property
+  - SAT
+  - CP
+- slug: milp-division-property
+  name: MILP Division Property
+  category: integral-division
+  language: Python
+  solver: Gurobi / MILP
+  description: Xiang 等人的 MILP division-property 搜索代码，覆盖 SIMON、SIMECK、PRESENT 等轻量级算法的积分区分器。
+  repo_url: https://github.com/xiangzejun/MILP_Division_Property
+  path: external/milp-division-property
+  tags:
+  - integral
+  - division property
+  - MILP
+  - SIMON
+  - PRESENT
+- slug: fast-milp-division
+  name: Fast MILP Division Property
+  category: integral-division
+  language: Python
+  solver: MILP
+  description: Derbez-Lambin 的快速 division-property MILP 模型，使用 lazy constraints 和简化基模型加速积分区分器搜索。
+  repo_url: https://github.com/FastMILPDivisionProperty/FastMILPDivision
+  path: external/fast-milp-division
+  tags:
+  - integral
+  - division property
+  - MILP
+  - lazy constraints
+- slug: xoodoosat
+  name: XoodooSat
+  category: permutation-sat
+  language: Python / C++
+  solver: CryptoMiniSat
+  description: Xoodoo 的 SAT 轨迹搜索工具，穷举 3 轮 differential trail cores 并验证 4 轮轨迹；与 AlgSAT
+    配套。
+  repo_url: https://github.com/HuinaLi/XoodooSat
+  path: external/xoodoosat
+  tags:
+  - Xoodoo
+  - SAT
+  - differential
+  - trail core
+  - permutation
+- slug: xkcp
+  name: XKCP (eXtended Keccak Code Package)
+  category: reference-implementation
+  language: C
+  solver: none
+  description: Keccak/Xoodoo/Xoodyak 的参考实现与测试向量集合，可用于置换/哈希/AEAD 的独立交叉验证。
+  repo_url: https://github.com/XKCP/XKCP
+  path: external/xkcp
+  tags:
+  - Keccak
+  - Xoodoo
+  - Xoodyak
+  - reference
+  - test vectors
+- slug: belt-highs-integral
+  name: Bel-T integral LP + HiGHS
+  category: milp
+  language: Python / LP
+  solver: HiGHS
+  description: Bel-T-256 2/3 轮 bit-based division property LP 生成与 HiGHS 平衡位搜索；含官方测试向量与
+    3 轮负结果记录。
+  repo_url: https://github.com/mhgharieb/Bel-T-256
+  path: scripts/highs_lp_balanced.py
+  tags:
+  - MILP
+  - integral
+  - Bel-T
+  - HiGHS
+  - implemented
+- slug: autoguess
+  name: Autoguess
+  category: guess-and-determine
+  language: Python
+  solver: SAT / SMT / MILP / Groebner
+  description: 自动求最小猜测基（guess-and-determine）与密钥桥接（key bridging），可用于流密码状态恢复和分组密码外围密钥恢复。
+  repo_url: https://github.com/hadipourh/autoguess
+  path: external/autoguess
+  tags:
+  - guess-and-determine
+  - key bridging
+  - SAT
+  - MILP
+  - SMT
+  - CP
+- slug: splitandcancel
+  name: splitandcancel
+  category: integral
+  language: Python
+  solver: SAT + ANF kernel
+  description: 基于 monomial prediction 的 p+q 拆分积分区分器搜索，后缀精确枚举、前缀 SAT 存在性查询，适合长轮数积分。
+  repo_url: https://github.com/hadipourh/splitandcancel
+  path: external/splitandcancel
+  tags:
+  - integral
+  - monomial prediction
+  - SAT
+  - ANF
+- slug: universalattacks
+  name: Universal Attacks
+  category: differential-linear
+  language: Python / C++ / CUDA
+  solver: CP-MILP
+  description: 把差分-线性区分器搜索与密钥恢复统一建模，含 DLCT 传播、多维区分器和 GPU 密钥恢复实现。
+  repo_url: https://github.com/hadipourh/universalattacks
+  path: external/universalattacks
+  tags:
+  - differential-linear
+  - DLCT
+  - key recovery
+  - CP
+  - MILP
+  - GPU
+- slug: generic-key-recovery
+  name: Generic key-recovery stitching (ePrint 2024/288)
+  category: key-recovery
+  language: C++
+  solver: custom graph search
+  description: 输入算法描述与差分特征，自动选择预猜测密钥/过滤顺序并输出 Time/Data/Memory 复杂度；可把区分器接到外围密钥恢复轮。
+  repo_url: https://eprint.iacr.org/2024/288
+  path: external/generic-key-recovery
+  tags:
+  - key recovery
+  - differential
+  - complexity
+  - automatic stitching
+- slug: neural-speck-simon
+  name: Differential-neural cryptanalysis (SPECK/SIMON)
+  category: neural-distinguisher
+  language: Python / PyTorch
+  solver: GPU
+  description: Gohr 风格差分神经区分器与 SPECK32/64、SIMON32/64 密钥恢复的补充代码，含 DDT 对比与密钥排序。
+  repo_url: https://github.com/differential-neural-cryptanalysis/speck32_simon32
+  path: external/neural-speck-simon
+  tags:
+  - neural distinguisher
+  - SPECK
+  - SIMON
+  - key recovery
+  - PyTorch
+- slug: neural-distinguishers-tinyjambu-gift
+  name: Neural Distinguishers on TinyJAMBU/GIFT-64
+  category: neural-distinguisher
+  language: Python / PyTorch
+  solver: GPU
+  description: TinyJAMBU-128 与 GIFT-64 的神经区分器训练/评估代码，可作为轻量级 AEAD 的神经分析基线。
+  repo_url: https://github.com/ASC8384/Neural-Distinguishers
+  path: external/neural-distinguishers
+  tags:
+  - neural distinguisher
+  - TinyJAMBU
+  - GIFT-64
+  - AEAD
+- slug: hashclash
+  name: HashClash
+  category: hash-collision
+  language: C++ / Python
+  solver: custom
+  description: MD5/SHA-1 等 Hash 的碰撞、chosen-prefix collision 与差分路径搜索工具，适合做模差分/消息修改闭环。
+  repo_url: https://github.com/cr-marcstevens/hashclash
+  path: external/hashclash
+  tags:
+  - hash
+  - collision
+  - MD5
+  - SHA-1
+  - message modification
+- slug: keccaktools
+  name: KeccakTools
+  category: permutation-analysis
+  language: C++
+  solver: custom
+  description: Keccak/SHA-3 置换的差分、线性、积分与代数分析工具集合，适合海绵结构区分器实验。
+  repo_url: https://github.com/KeccakTeam/KeccakTools
+  path: external/keccaktools
+  tags:
+  - Keccak
+  - SHA-3
+  - permutation
+  - sponge
+  - distinguisher
+- slug: autodiver
+  name: AutoDiVer (ePrint 2025/096)
+  category: sat
+  language: Python / C++
+  solver: CaDiCaL / Kissat
+  description: 基于 SAT 的自动化差分特征可达性验证与密钥条件学习工具（Hu, Derbez, Eichlseder, 2025）；本平台 blind_bench.verify_trail_realizability
+    借鉴其多密钥实证可达性验证理念。
+  repo_url: https://eprint.iacr.org/2025/096
+  path: external/autodiver
+  tags:
+  - SAT
+  - differential
+  - realizability
+  - key-conditions
+  - verification
+- slug: tagada
+  name: TAGADA
+  category: cp
+  language: Rust / MiniZinc
+  solver: Chuffed / Gecode / OR-Tools
+  description: 面向 AES-like 与字节级 SPN 密码的二阶段（截断路径 + 具体实例化）差分分析工具，擅长 AES、SKINNY、Deoxys-BC
+    的高效 CP 求解。
+  repo_url: https://gitlab.inria.fr/tagada/tagada
+  path: external/tagada
+  tags:
+  - CP
+  - truncated-differential
+  - AES
+  - SKINNY
+  - Deoxys-BC
+- slug: blake3-reference
+  name: BLAKE3 Official Reference & Test Vectors
+  category: cipher-reference
+  language: Rust / Python
+  solver: none
+  description: BLAKE3 官方规范与测试向量仓库；本平台 ciphers/blake3.py 已内置纯 Python 实现并通过官方向量校验。
+  repo_url: https://github.com/BLAKE3-team/BLAKE3
+  path: src/symagent/ciphers/blake3.py
+  tags:
+  - BLAKE3
+  - ARX
+  - hash
+  - test vectors
+  - implemented
+- slug: poseidon2-reference
+  name: Poseidon2 Reference (HorizenLabs / ePrint 2023/323)
+  category: cipher-reference
+  language: Rust / Sage / Python
+  solver: none
+  description: Poseidon2 算术化友好素域置换官方参考实现与 Sage 安全评估脚本；本平台 ciphers/poseidon2.py 与 analysis/ao_cico.py
+    提供 Goldilocks 双向置换与小素域 CICO 插值分析。
+  repo_url: https://github.com/HorizenLabs/poseidon2
+  path: src/symagent/ciphers/poseidon2.py
+  tags:
+  - Poseidon2
+  - arithmetization-oriented
+  - ZK-hash
+  - CICO
+  - implemented
+- slug: symagent-spn-hull
+  name: SymAgent Generic SPN Differential & Linear Hull Engine
+  category: milp-cp
+  language: Python
+  solver: OR-Tools CP-SAT
+  description: 内置通用多轨迹解阻断（solution-blocking）差分壳与线性壳聚类下界引擎，原生覆盖全部 18 个统一 SPN 算法并逐条独立验证。
+  repo_url: https://github.com/haofanxingchen/LLM-for-mima
+  path: src/symagent/analysis/spn_hull.py
+  tags:
+  - CP-SAT
+  - differential-hull
+  - linear-hull
+  - SPN
+  - implemented
+- slug: symagent-rebound-analyzer
+  name: SymAgent Concrete Rebound & Super-Sbox Solver
+  category: rebound
+  language: Python
+  solver: DDT + GF(2) Linear Algebra
+  description: 内置 1 轮/2 轮具体 Rebound Inbound 起始对求解器与全轮自由度/Outbound 概率评估引擎，支持 18 SPN
+    + AES/Grøstl/Whirlpool/Haraka。
+  repo_url: https://github.com/haofanxingchen/LLM-for-mima
+  path: src/symagent/analysis/rebound_analyzer.py
+  tags:
+  - rebound
+  - super-sbox
+  - hash
+  - AES-like
+  - implemented
+- slug: symagent-mitm-analyzer
+  name: SymAgent Automated CipherDAG MitM & Narrow-Biclique Analyzer
+  category: mitm
+  language: Python
+  solver: OR-Tools CP-SAT + CipherDAG
+  description: 基于 CipherDAG 自动计算前/后向分块比例、Autoguess 猜测基大小、经典 MitM 复杂度与窄双团（Narrow-Biclique）加速界。
+  repo_url: https://github.com/haofanxingchen/LLM-for-mima
+  path: src/symagent/analysis/mitm_analyzer.py
+  tags:
+  - MitM
+  - biclique
+  - autoguess
+  - CipherDAG
+  - implemented
+- slug: symagent-empirical-verifier
+  name: SymAgent Fresh-Key Empirical Distinguisher Verifier
+  category: verification
+  language: Python
+  solver: Two-Half Statistical Verification
+  description: 采用随机新鲜密钥与两半独立验证协议，实测差分壳概率、差分-线性偏差与回旋镖四元组命中率并输出 z-score 与置信区间。
+  repo_url: https://github.com/haofanxingchen/LLM-for-mima
+  path: src/symagent/analysis/empirical_verifier.py
+  tags:
+  - empirical
+  - fresh-key
+  - boomerang
+  - differential-linear
+  - implemented
+- slug: symagent-cipher-ir-provers
+  name: SymAgent CipherDAG IR (ARX/AND-RX/SHIFT) & Formal Provers
+  category: sat-smt-milp-cp
+  language: Python
+  solver: OR-Tools CP-SAT
+  description: 通用对称密码计算图 IR（支持 SBOX/MODADD/AND/SHIFT/LINEAR/XOR/ROT），内置 26 个算法预设及形式化不可能差分与零相关
+    UNSAT 证明器。
+  repo_url: https://github.com/haofanxingchen/LLM-for-mima
+  path: src/symagent/analysis/cipher_ir.py
+  tags:
+  - CipherDAG
+  - AND-RX
+  - impossible-differential
+  - zero-correlation
+  - implemented
+- slug: symagent-8bit-sbox-auditor
+  name: SymAgent Fast 8-Bit S-Box DDT/FWHT-LAT/ANF Auditor
+  category: sbox
+  language: Python
+  solver: FWHT + Mobius Transform
+  description: O(n^2) 精确 DDT 与 O(n^2 log n) 快速沃尔什-阿达玛变换 LAT 及 ANF 代数次数审计引擎，1 秒内全量评测
+    19 枚内置 8 位真实密码 S 盒。
+  repo_url: https://github.com/haofanxingchen/LLM-for-mima
+  path: src/symagent/analysis/sbox_analyzer.py
+  tags:
+  - S-box
+  - 8-bit
+  - FWHT
+  - DDT
+  - LAT
+  - implemented
+- slug: symagent-model-exporter-4fmt
+  name: SymAgent 4-Format Formal Model Compiler (CNF / SMT2 / LP / MZN)
+  category: sat-smt-milp-cp
+  language: Python
+  solver: PySAT / Z3 / CPLEX LP / MiniZinc
+  description: 将任意 CipherDAG 预设（含 SPN/ARX/AND-RX/SHIFT/Feistel）一键编译导出为标准 DIMACS CNF、SMT-LIB2
+    QF_BV、CPLEX LP 与 MiniZinc 并用 PySAT/Z3 实测求解。
+  repo_url: https://github.com/haofanxingchen/LLM-for-mima
+  path: src/symagent/analysis/model_exporter.py
+  tags:
+  - DIMACS
+  - SMT-LIB2
+  - CPLEX-LP
+  - MiniZinc
+  - implemented
+- slug: symagent-paper-repro-suite
+  name: SymAgent 602-Paper Automated Cryptanalysis Reproduction Suite
+  category: auto-research-benchmark
+  language: Python
+  solver: Multi-Engine (CP-SAT / PySAT / Z3 / Pure Python)
+  description: 覆盖全知识库 602/602 篇论文的确定性可执行复现套件（Batch 1–18），每篇均配有自动验证断言与结构化 SKILL.md
+    复现手册。
+  repo_url: https://github.com/haofanxingchen/LLM-for-mima
+  path: src/symagent/analysis/paper_repro_suite.py
+  tags:
+  - reproduction
+  - benchmark
+  - 602-papers
+  - skills
+  - implemented
+- slug: symagent-knowledge-graph
+  name: SymAgent Interactive Paper & Cipher Knowledge Graph Builder
+  category: kb-tooling
+  language: Python / HTML5 Canvas
+  description: 从 SQLite 知识库动态构建含 1,452+ 节点与 5,056+ 边的论文-算法-方法-技能知识图谱，导出零依赖交互 HTML
+    视图与 Markdown 图谱。
+  solver: SQLite + Force Graph
+  repo_url: https://github.com/haofanxingchen/LLM-for-mima
+  path: src/symagent/graph.py
+  tags:
+  - knowledge-graph
+  - visualization
+  - SQLite
+  - implemented
+- slug: rub-hgi-princev2
+  name: RUB-HGI PRINCEv2 Reference & Constant Generator
+  category: cipher-reference
+  language: C / Sage / Python
+  solver: none
+  description: PRINCEv2（SAC 2020）官方参考实现、交替 alpha/beta 轮常量生成脚本与附录 B 测试向量；本平台 ciphers/princev2.py
+    已逐比特核验通过。
+  repo_url: https://github.com/rub-hgi/princev2
+  path: src/symagent/ciphers/princev2.py
+  tags:
+  - PRINCEv2
+  - low-latency
+  - SPN
+  - implemented
+- slug: qarmav2-reference
+  name: QARMAv2 Official Reference Implementation (ToSC 2023)
+  category: cipher-reference
+  language: C / Python
+  solver: none
+  description: Avanzi 等 ToSC 2023 QARMAv2-64/128 低延迟可调分组密码官方参考实现；本平台 ciphers/qarmav2.py
+    与 spn_ciphers.py 已完整集成。
+  repo_url: https://github.com/qarma-cipher/qarmav2
+  path: src/symagent/ciphers/qarmav2.py
+  tags:
+  - QARMAv2
+  - tweakable
+  - low-latency
+  - implemented
+- slug: ascon-c-reference
+  name: Ascon NIST SP 800-232 Official C & Python Reference
+  category: cipher-reference
+  language: C / Python
+  solver: none
+  description: NIST 轻量级密码最终标准 Ascon-128/128a/Hash/XOF 官方参考库；本平台 ciphers/ascon.py 与
+    ciphers/isap.py 均复用其精确 320 位置换。
+  repo_url: https://github.com/ascon/ascon-c
+  path: src/symagent/ciphers/ascon.py
+  tags:
+  - Ascon
+  - NIST-LWC
+  - sponge
+  - AEAD
+  - implemented
+- slug: nist-lwc-elephant-ref
+  name: Elephant v2 (Dumbo/Jumbo/Delirium) NIST LWC Reference
+  category: cipher-reference
+  language: C / Python
+  solver: none
+  description: NIST LWC 决赛并行轻量 AEAD 方案 Elephant v2 官方参考代码；本平台 ciphers/elephant.py
+    与 ciphers/spongent.py 实现 Elephant-160-v2。
+  repo_url: https://github.com/TimBeyne/Elephant
+  path: src/symagent/ciphers/elephant.py
+  tags:
+  - Elephant
+  - Spongent
+  - NIST-LWC
+  - AEAD
+  - implemented
+- slug: nist-lwc-romulus-ref
+  name: Romulus v1.3 (Skinny-128-384+) NIST LWC Reference
+  category: cipher-reference
+  language: C / Python
+  solver: none
+  description: NIST LWC 决赛可调分组密码认证加密方案 Romulus v1.3 参考仓库；本平台 ciphers/romulus.py 内置完整
+    40 轮 Skinny-128-384+ 与 Romulus-N。
+  repo_url: https://github.com/romulusae/romulus
+  path: src/symagent/ciphers/romulus.py
+  tags:
+  - Romulus
+  - SKINNY
+  - NIST-LWC
+  - tweakable
+  - implemented
+- slug: nist-lwc-isap-ref
+  name: ISAP v2.0 Leakage-Resilient AEAD Reference
+  category: cipher-reference
+  language: C / Python
+  solver: none
+  description: NIST LWC 决赛抗侧信道/抗故障方案 ISAP v2.0 官方参考库；本平台 ciphers/isap.py 实现完整 ISAP-A-128a
+    与逐比特重密钥化。
+  repo_url: https://github.com/isap-lwc/isap-code-package
+  path: src/symagent/ciphers/isap.py
+  tags:
+  - ISAP
+  - leakage-resilient
+  - NIST-LWC
+  - implemented
+- slug: monolith-zk-reference
+  name: Monolith-64 Lookup-Table ZK Hash Reference (ToSC 2024)
+  category: cipher-reference
+  language: Rust / Python
+  solver: none
+  description: Grassi 等 ToSC 2024 面向 PLONKish Lookup 系统的 Goldilocks 素域哈希 Monolith
+    参考代码；本平台 ciphers/monolith.py 提供纯 Python 实现。
+  repo_url: https://github.com/HorizenLabs/monolith
+  path: src/symagent/ciphers/monolith.py
+  tags:
+  - Monolith
+  - ZK-hash
+  - Goldilocks
+  - lookup
+  - implemented
+- slug: estream-portfolio-ref
+  name: eSTREAM Final Portfolio C/Python Reference Suite (7 Winners)
+  category: cipher-reference
+  language: C / Python
+  solver: none
+  description: 覆盖 eSTREAM 软件 4 强（Salsa20/Rabbit/HC-128/SOSEMANUK）与硬件 3 强（Trivium/Grain/MICKEY
+    2.0）的完整官方向量核验参考套件。
+  repo_url: https://www.ecrypt.eu.org/stream/
+  path: src/symagent/ciphers/sosemanuk.py
+  tags:
+  - eSTREAM
+  - stream-cipher
+  - KAT
+  - implemented
+- slug: ocb3-rfc7253-ref
+  name: OCB3 RFC 7253 & OCB2 Cryptanalysis Reference Suite
+  category: cipher-reference
+  language: C / Python
+  solver: none
+  description: CAESAR 高性能优胜模式 AES-OCB3（RFC 7253）参考实现与 CRYPTO 2019 Best Paper OCB2
+    1 次查询伪造对照实验模块。
+  repo_url: https://web.cs.ucdavis.edu/~rogaway/ocb/
+  path: src/symagent/ciphers/ocb3.py
+  tags:
+  - OCB3
+  - CAESAR
+  - AEAD
+  - RFC-7253
+  - implemented
+- slug: symagent-wide-trail-mds
+  name: SymAgent Wide-Trail MDS & 4-Round CP-SAT Optimality Prover
+  category: solver-engine
+  language: Python
+  solver: OR-Tools CP-SAT
+  description: 精确计算 11 种主流对称密码扩散矩阵（AES/LED/KLEIN/MIDORI/PRINCE/SKINNY/PHOTON/Grøstl/Whirlpool/KHAZAD/ARIA）的
+    DBN/LBN、GF(2^m) 全子矩阵 MDS 可逆性，并通过对称破缺 CP-SAT 证明多轮宽轨迹最小活跃 S 盒下界。
+  repo_url: https://github.com/haofanxingchen/LLM-for-mima
+  path: src/symagent/analysis/wide_trail.py
+  tags:
+  - wide-trail
+  - MDS
+  - branch-number
+  - CP-SAT
+  - implemented
+- slug: symagent-conditional-cube
+  name: SymAgent Conditional Cube & Superpoly Degree-Collapse Analyzer
+  category: solver-engine
+  language: Python
+  solver: Empirical + Algebraic BLR
+  description: 针对海绵置换 Ascon（3 轮/4 轮对角条件化立方次数坍缩）与硬件流密码 Trivium（缩减轮立方超多项式恢复 + BLR 线性检验
+    + 新鲜密钥复核）的实时可执行条件立方引擎。
+  repo_url: https://github.com/haofanxingchen/LLM-for-mima
+  path: src/symagent/analysis/conditional_cube.py
+  tags:
+  - conditional-cube
+  - Ascon
+  - Trivium
+  - superpoly
+  - BLR
+  - implemented
+- slug: symagent-fault-sidechannel
+  name: SymAgent Physical Cryptanalysis Suite (AES-128 DFA / CPA / SIFA)
+  category: physical-attack
+  language: Python
+  solver: Algebraic + Statistical Correlation
+  description: 内置三项端到端可执行 AES-128 物理攻击引擎：Piret–Quisquater 第 9 轮 MixColumns 8 故障全 128
+    位主密钥恢复、含噪汉明重量相关功耗分析（CPA 16/16 字节恢复）与 CHES 2018 无效故障分析（SIFA SEI）。
+  repo_url: https://github.com/haofanxingchen/LLM-for-mima
+  path: src/symagent/analysis/fault_sidechannel.py
+  tags:
+  - DFA
+  - CPA
+  - SIFA
+  - side-channel
+  - fault-injection
+  - AES
+  - implemented
+- slug: symagent-quantum-analyzer
+  name: SymAgent Post-Quantum Grover MAXDEPTH, CNS Collision & Simon Q2 Evaluator
+  category: quantum-analysis
+  language: Python
+  solver: Analytical Circuit Model
+  description: 面向 13 种对称原语（AES-128/192/256、SM4、ChaCha20、Ascon、Saturnin-256、SHA-256/SHA3-256
+    等）精确核算无约束及 NIST MAXDEPTH (2^40/2^64/2^96) 并行 Grover T-门与 DW-cost，并集成 BHT vs CNS
+    量子碰撞与 Simon/GMS Q2 评估。
+  repo_url: https://github.com/haofanxingchen/LLM-for-mima
+  path: src/symagent/analysis/quantum_analyzer.py
+  tags:
+  - quantum
+  - Grover
+  - MAXDEPTH
+  - CNS
+  - Simon
+  - post-quantum
+  - implemented
+- slug: symagent-hash-collision-engine
+  name: SymAgent Hash Modular Differential, Multi-Step Modification & Diamond Herding
+    Engine
+  category: solver-engine
+  language: Python
+  solver: Custom ARX / Meet-in-the-Middle
+  description: 端到端实现 Wang 等 MD4 有符号比特模差分与多步消息修改补偿、SHA-256 Biham–Chen 中立比特自动检测、Kelsey–Schneier
+    可扩展消息定长第二原像攻击与 Kelsey–Kohno 钻石结构 Nostradamus 放牧攻击。
+  repo_url: https://github.com/haofanxingchen/LLM-for-mima
+  path: src/symagent/analysis/hash_collision_engine.py
+  tags:
+  - collision
+  - message-modification
+  - neutral-bits
+  - herding
+  - second-preimage
+  - implemented
+- slug: symagent-neural-distinguisher
+  name: SymAgent Pure-Python Gohr Neural Differential Distinguisher & Key-Recovery
+    Engine
+  category: ml-cryptanalysis
+  language: Python
+  solver: Pure-Python MLP SGD + Bayesian LLR
+  description: 零外部依赖纯 Python 复现 Gohr（CRYPTO 2019）差分剥离特征神经区分器：支持 SPECK32/64 5r 与 SIMON32/64
+    MLP 训练、严格新鲜密钥留出测试、高轮随机阴性对照，以及 6r SPECK32 末轮子密钥贝叶斯对数似然比 Rank-1 恢复。
+  repo_url: https://github.com/haofanxingchen/LLM-for-mima
+  path: src/symagent/analysis/neural_distinguisher.py
+  tags:
+  - neural-distinguisher
+  - Gohr
+  - SPECK
+  - SIMON
+  - key-recovery
+  - implemented
+- slug: symagent-algebraic-stream-ao
+  name: SymAgent Courtois-Meier Algebraic Immunity & AO/ZK CICO Cantor-Zassenhaus
+    Solver
+  category: algebraic-cryptanalysis
+  language: Python
+  solver: GF(2) / F_p Linear Algebra + Cantor-Zassenhaus
+  description: 集成精确 GF(2) 布尔函数代数免疫度与零化子求解、Courtois–Meier LFSR 线性化初态 100% 恢复、F_p 单变量插值
+    + Cantor–Zassenhaus CICO 全根求解、Macaulay 矩阵秩核验与 7 种 AO/ZK 原语 FreeLunch/Graeffe 复杂度矩阵。
+  repo_url: https://github.com/haofanxingchen/LLM-for-mima
+  path: src/symagent/analysis/algebraic_stream_ao.py
+  tags:
+  - algebraic-immunity
+  - Courtois-Meier
+  - AO-hash
+  - CICO
+  - FreeLunch
+  - implemented
+- slug: symagent-tweakey-cpsat-prover
+  name: SymAgent 9-Cipher Generalized TWEAKEY CP-SAT Active S-Box Prover
+  category: solver-engine
+  language: Python
+  solver: OR-Tools CP-SAT
+  description: 基于 Jean–Nikolić–Peyrin（ASIACRYPT 2014）TWEAKEY 抵消约束与 Daemen–Rijmen 活跃列割，跨
+    Deoxys-BC/SKINNY/Joltik/KIASU/MANTIS/QARMA64/QARMAv2/CRAFT/ForkSkinny 9 种可调分组密码求证
+    SK vs TK1/TK2/TK3 最紧活跃 S 盒下界并独立核验见证轨迹。
+  repo_url: https://github.com/haofanxingchen/LLM-for-mima
+  path: src/symagent/analysis/tweakey_analyzer.py
+  tags:
+  - TWEAKEY
+  - RTK
+  - Deoxys
+  - SKINNY
+  - CP-SAT
+  - implemented
+- slug: symagent-lipmaa-moriai-xdp
+  name: SymAgent Exact O(n) Lipmaa-Moriai Modular Addition XDP+ Engine
+  category: solver-engine
+  language: Python
+  solver: Exact Bit-Vector Algebra
+  description: 精确实现 Lipmaa–Moriai（FSE 2001）Algorithm 2 计算任意字长 n∈[2,64] 模 2^n 加法的精确
+    XOR 差分概率 XDP+(α,β→γ)，并内置 n=5 全 2^(2n) 真值表穷举交叉校验。
+  repo_url: https://github.com/haofanxingchen/LLM-for-mima
+  path: src/symagent/analysis/arx_dl_analyzer.py
+  tags:
+  - ARX
+  - Lipmaa-Moriai
+  - XDP+
+  - modular-addition
+  - implemented
+- slug: symagent-wallen-lac-automaton
+  name: SymAgent Exact O(n) Wallen Modular Addition Linear Correlation (LAC+) Automaton
+  category: solver-engine
+  language: Python
+  solver: 2-State Carry Transfer Matrix
+  description: 基于 2 状态进位转移矩阵精确实现 Wallén（FSE 2003）/ Schulte-Geers 模 2^n 加法线性相关性 LAC+(u,v,w)
+    计算，并经 2^(2n) 真值表穷举核验零误差。
+  repo_url: https://github.com/haofanxingchen/LLM-for-mima
+  path: src/symagent/analysis/arx_dl_analyzer.py
+  tags:
+  - ARX
+  - Wallen
+  - LAC+
+  - linear-correlation
+  - implemented
+- slug: symagent-arx-dl-bit-sweep
+  name: SymAgent 8-Cipher Fresh-Key ARX Differential-Linear Bit-Correlation Sweep
+  category: solver-engine
+  language: Python
+  solver: Fresh-Key Empirical Statistics
+  description: 跨 SPECK32/SIMON32/SIMECK32/Alzette/TEA/XTEA/Chaskey/ChaCha20 8 大 ARX
+    原语执行严格新鲜密钥全状态位差分-线性相关性扫描，内置 z-score 排序与双半独立样本同号确认。
+  repo_url: https://github.com/haofanxingchen/LLM-for-mima
+  path: src/symagent/analysis/arx_dl_analyzer.py
+  tags:
+  - ARX
+  - differential-linear
+  - ChaCha
+  - SPECK
+  - SIMON
+  - implemented
+- slug: symagent-feistel-5r-mitm-prover
+  name: SymAgent 5-Round Bijective Feistel Miss-in-the-Middle Exhaustive Prover
+  category: solver-engine
+  language: Python
+  solver: Exhaustive Algebraic Proof
+  description: 在随机 8-bit 双射 F 函数上穷举验证全部 65,536 输入对的 Knudsen 5 轮 Feistel 不可能差分 (a,0)-/->(0,a)
+    零命中定理，并汇总 Camellia/MIBS/LBlock/TWINE/CLEFIA/Skipjack 结构目录。
+  repo_url: https://github.com/haofanxingchen/LLM-for-mima
+  path: src/symagent/analysis/arx_dl_analyzer.py
+  tags:
+  - Feistel
+  - impossible-differential
+  - miss-in-the-middle
+  - implemented
+- slug: symagent-fast-bucket-bct-8bit
+  name: SymAgent O(N^2) Exact Bucket-Reduction BCT Engine (4-Bit & 8-Bit S-Boxes)
+  category: sbox-analysis
+  language: Python
+  solver: Exact Bucket Reduction
+  description: 利用代数恒等式 h_{no}(x)=S^{-1}(S(x)⊕no)⊕x 桶归约将 8-bit 精确回旋镖连通表（EUROCRYPT 2018
+    BCT）计算从 2^24 降至 O(2^16) 毫秒级，实证全部 8 个 GF(2^8) 逆元 S 盒精确 β=6。
+  repo_url: https://github.com/haofanxingchen/LLM-for-mima
+  path: src/symagent/analysis/connectivity_analyzer.py
+  tags:
+  - BCT
+  - boomerang
+  - S-box
+  - 8-bit
+  - EUROCRYPT-2018
+  - implemented
+- slug: symagent-fast-bucket-fbct-8bit
+  name: SymAgent O(N^2) Exact Feistel Boomerang Connectivity Table (FBCT) Auditor
+  category: sbox-analysis
+  language: Python
+  solver: Exact Bucket Reduction
+  description: 基于一阶差分桶归约精确计算全部 56 个真实 4-bit/8-bit S 盒的 Feistel 回旋镖连通表（Boukerrou et
+    al. ToSC 2020 FBCT），自动检测 APN（FBU=0）与 AES/SM4/MIBS/Lilliput 精确 FBU=4。
+  repo_url: https://github.com/haofanxingchen/LLM-for-mima
+  path: src/symagent/analysis/connectivity_analyzer.py
+  tags:
+  - FBCT
+  - Feistel
+  - boomerang
+  - ToSC-2020
+  - implemented
+- slug: symagent-fwht-dlct-8bit
+  name: SymAgent Exact FWHT(DDT) Differential-Linear Connectivity Table (DLCT) Engine
+  category: sbox-analysis
+  language: Python
+  solver: Fast Walsh-Hadamard Transform
+  description: 利用恒等式 DLCT(Δ,λ)=FWHT(DDT[Δ,·])[λ]/2 在毫秒内精确计算任意 4–8 bit S 盒全部 256×256
+    差分-线性连通表（Bar-On et al. EUROCRYPT 2019），实证 AES 精确 DLU=16 与 PRESENT 全偏置 DLU=8。
+  repo_url: https://github.com/haofanxingchen/LLM-for-mima
+  path: src/symagent/analysis/connectivity_analyzer.py
+  tags:
+  - DLCT
+  - FWHT
+  - differential-linear
+  - EUROCRYPT-2019
+  - implemented
+- slug: symagent-bit-division-cpsat
+  name: SymAgent Multi-SPN Bit-Based Division Property Integral CP-SAT Prover
+  category: solver-engine
+  language: Python
+  solver: OR-Tools CP-SAT
+  description: 基于 Möbius ANF 单项式预测转移表自动构建 PRESENT/GIFT/RECTANGLE 比特级可分性 CP-SAT 模型，形式化证明
+    4 轮积分区分器平衡输出位。
+  repo_url: https://github.com/haofanxingchen/LLM-for-mima
+  path: src/symagent/analysis/connectivity_analyzer.py
+  tags:
+  - division-property
+  - integral
+  - PRESENT
+  - GIFT
+  - CP-SAT
+  - implemented
+- slug: symagent-meier-staffelbach-bp
+  name: SymAgent Meier-Staffelbach Iterative LLR Fast Correlation LFSR Decoder
+  category: stream-cryptanalysis
+  language: Python
+  solver: Belief-Propagation LLR Decoding
+  description: 实现 Meier–Staffelbach（JoC 1989）权重 3 校验方程快速相关攻击：在 15% 噪声密钥流上通过多轮迭代对数似然比信念传播将误码从
+    77 比特降至 0 并 100% 精确恢复 15-bit LFSR 初态。
+  repo_url: https://github.com/haofanxingchen/LLM-for-mima
+  path: src/symagent/analysis/algebraic_stream_ao.py
+  tags:
+  - fast-correlation
+  - LFSR
+  - stream-cipher
+  - Meier-Staffelbach
+  - implemented
+- slug: symagent-ocb-trilogy-auditor
+  name: SymAgent OCB1 / OCB2 (1-Query Forgery) / OCB3 Comparative AEAD Suite
+  category: mode-cryptanalysis
+  language: Python
+  solver: Algebraic Forgery Verification
+  description: 完整并列实现 OCB1（CCS 2001）、OCB2（ISO 19772，含 CRYPTO 2019 1 次查询伪造复现）与 OCB3（RFC
+    7253），直观展示末块掩码耦合缺陷与安全修复边界。
+  repo_url: https://github.com/haofanxingchen/LLM-for-mima
+  path: src/symagent/ciphers/aes_ocb1.py
+  tags:
+  - OCB1
+  - OCB2
+  - OCB3
+  - AEAD
+  - forgery
+  - implemented
+- slug: symagent-cbcmac-splice-vs-ecbc
+  name: SymAgent Raw CBC-MAC 2-Query Splice Forgery vs Dual-Key ECBC-MAC Defense
+  category: mode-cryptanalysis
+  language: Python
+  solver: Chosen-Message Forgery
+  description: 端到端演示 Bellare–Kilian–Rogaway 原始单密钥 CBC-MAC 2 次查询拼接伪造 T(M1‖(M2⊕T1))=T2，并现场核验
+    ISO 9797-1 Alg. 2 双密钥 ECBC-MAC 与 OMAC1/CMAC 的完全防御。
+  repo_url: https://github.com/haofanxingchen/LLM-for-mima
+  path: src/symagent/ciphers/aes_cbc_mac.py
+  tags:
+  - CBC-MAC
+  - ECBC-MAC
+  - CMAC
+  - length-extension
+  - implemented
+- slug: symagent-gost-mgm-dynamic-subkey
+  name: SymAgent RFC 9058 GOST Multilinear Galois Mode (Kuznyechik-128 & Magma-64)
+  category: cipher-reference
+  language: Python
+  solver: Non-Reflected GF(2^n) Arithmetic
+  description: 完整实现 IETF RFC 9058 / GOST R 34.13-2018 全部双版本 MGM（128-bit Kuznyechik-MGM
+    与 64-bit Magma-MGM），验证逐块动态认证子密钥 H_i=E_K(Z_i) 对静态 GCM 弱点的消除。
+  repo_url: https://github.com/haofanxingchen/LLM-for-mima
+  path: src/symagent/ciphers/kuznyechik_mgm.py
+  tags:
+  - MGM
+  - RFC-9058
+  - Kuznyechik
+  - Magma
+  - GOST
+  - AEAD
+  - implemented
+- slug: symagent-zk-stark-goldilocks-suite
+  name: SymAgent Goldilocks Prime-Field ZK/MPC Cipher Suite (Hydra / Arion / Tip5
+    / Rescue-XLIX)
+  category: zk-cryptanalysis
+  language: Python
+  solver: Prime-Field Algebra over F_{2^64-2^32+1}
+  description: 集成四款前沿 64-bit Goldilocks 素域算术友好原语（Hydra 滚动二次 Lai-Massey、Arion GTDS、Tip5
+    查表混合与 Rescue-XLIX STARK 交替幂盒）及其精确双射求逆与代数安全审计。
+  repo_url: https://github.com/haofanxingchen/LLM-for-mima
+  path: src/symagent/ciphers/rescue_xlix.py
+  tags:
+  - ZK
+  - STARK
+  - Goldilocks
+  - Hydra
+  - Arion
+  - Tip5
+  - Rescue-XLIX
+  - implemented
+- slug: symagent-bibtex-kg-exporter
+  name: SymAgent 750-Paper BibTeX & Interactive Semantic Knowledge Graph Exporter
+  category: research-infrastructure
+  language: Python
+  solver: Graph Analytics + Citation Export
+  description: 支持按算法或关键词一键导出全库 750 篇文献的标准 LaTeX BibTeX（docs/bibliography.bib / /api/bibliography.bib），并自动构建
+    0 孤立论文的全库交互式语义知识图谱。
+  repo_url: https://github.com/haofanxingchen/LLM-for-mima
+  path: src/symagent/bibtex_export.py
+  tags:
+  - BibTeX
+  - knowledge-graph
+  - literature
+  - reproducibility
+  - implemented
+- slug: symagent-impossible-zc-prover-14
+  name: SymAgent 14-Cipher Impossible-Differential & Zero-Correlation Prover (CP-SAT
+    + U-Method)
+  category: formal-prover
+  language: Python
+  solver: OR-Tools CP-SAT + 5-Symbol U-Method
+  description: 面向 8 种 SPN（CP-SAT INFEASIBLE 证明+阳性对照）与 6 种广义 Feistel（Feistel 5r / CLEFIA
+    9r / Lilliput 8r / LBlock 14r / TWINE 14r / WARP 21r）的自动化截断不可能差分与零相关线性形式化证明器。
+  repo_url: https://github.com/haofanxingchen/LLM-for-mima
+  path: src/symagent/analysis/impossible_zc_analyzer.py
+  tags:
+  - impossible-differential
+  - zero-correlation
+  - CP-SAT
+  - U-Method
+  - GFN
+  - implemented
+- slug: symagent-invariant-subspace-prover
+  name: SymAgent Automated Nonlinear Invariant, Invariant Subspace & AES Subspace-Trail
+    Prover
+  category: formal-prover
+  language: Python
+  solver: Exact GF(2)^n Coset Search + OR-Tools CP-SAT
+  description: 穷举 32×4-bit 真实 S 盒 65 个子空间陪集，现场证明 MIDORI-64 全 16 轮二次非线性不变量（2^64 弱密钥）、PRINTcipher-48
+    全 48 轮余维 30 不变仿射子空间及 AES-128 3 轮子空间零和轨迹。
+  repo_url: https://github.com/haofanxingchen/LLM-for-mima
+  path: src/symagent/analysis/invariant_subspace_prover.py
+  tags:
+  - invariant-subspace
+  - nonlinear-invariant
+  - subspace-trail
+  - MIDORI
+  - PRINTcipher
+  - AES
+  - implemented
+- slug: symagent-slide-bcd-rx-prover
+  name: SymAgent Slide/Key-Symmetry, BCD Algebraic Degree & Exact O(n) RX-Differential
+    Prover
+  category: formal-prover
+  language: Python
+  solver: Fast Möbius ANF + Ashur-Liu O(n) RXDP DP
+  description: 集成 64 轮滑动/双周期交替滑动恢复、TEA/DES/PRINCE 真实等价密钥/弱密钥/α-反射验证、56×S 盒 BCD 代数次数界与
+    PRESENT-64 2 轮高阶零和、以及 100% 穷举校准的 O(n) 旋转异或差分引擎与 3r SPECK32 RX 区分器。
+  repo_url: https://github.com/haofanxingchen/LLM-for-mima
+  path: src/symagent/analysis/algebraic_slide_prover.py
+  tags:
+  - slide-attack
+  - equivalent-keys
+  - BCD-bound
+  - rotational-XOR
+  - SPECK32
+  - PRINCE
+  - implemented
+- slug: symagent-sbox56-connectivity-auditor
+  name: SymAgent 56-S-Box Exact BCT / FBCT / DLCT Connectivity Table Auditor
+  category: sbox-analysis
+  language: Python
+  solver: Bucket Reduction + FWHT(DDT)
+  description: 通过快速桶归约与 FWHT(DDT) 恒等式在毫秒级精确求解全库 56 个真实 S 盒（32×4-bit + 24×8-bit）的回旋镖连通表
+    BCT、Feistel 回旋镖 FBCT 与差分-线性连通表 DLCT。
+  repo_url: https://github.com/haofanxingchen/LLM-for-mima
+  path: src/symagent/analysis/connectivity_analyzer.py
+  tags:
+  - BCT
+  - FBCT
+  - DLCT
+  - S-box
+  - FWHT
+  - implemented
+- slug: symagent-argon2-rfc9106-ref
+  name: SymAgent Pure-Python RFC 9106 Argon2d / Argon2i / Argon2id Memory-Hard KDF
+  category: kdf-reference
+  language: Python
+  solver: Pure-Python BLAKE2b + Blake2b-Long
+  description: 完整纯 Python 实现 IETF RFC 9106 全部三种抗内存硬件口令哈希模式（Argon2d/i/id），逐比特匹配 §5.1/5.2/5.3
+    官方向量。
+  repo_url: https://github.com/haofanxingchen/LLM-for-mima
+  path: src/symagent/ciphers/argon2.py
+  tags:
+  - Argon2
+  - RFC-9106
+  - memory-hard
+  - KDF
+  - implemented
+- slug: symagent-scrypt-rfc7914-ref
+  name: SymAgent Pure-Python RFC 7914 scrypt Memory-Hard KDF (Salsa20/8 + ROMix)
+  category: kdf-reference
+  language: Python
+  solver: Pure-Python PBKDF2-SHA256 + SMix
+  description: 完整实现 IETF RFC 7914 scrypt（PBKDF2-HMAC-SHA256 + Salsa20/8 BlockMix +
+    ROMix），逐比特交叉验算通过 Python hashlib.scrypt。
+  repo_url: https://github.com/haofanxingchen/LLM-for-mima
+  path: src/symagent/ciphers/scrypt.py
+  tags:
+  - scrypt
+  - RFC-7914
+  - memory-hard
+  - Salsa20/8
+  - implemented
+- slug: symagent-xaes256gcm-c2sp-ref
+  name: SymAgent C2SP XAES-256-GCM 192-Bit Extended-Nonce Multi-User AEAD
+  category: aead-reference
+  language: Python
+  solver: AES-CMAC Subkey Derivation + AES-256-GCM
+  description: 实现 Filippo Valsorda C2SP 2024 XAES-256-GCM（192-bit 扩展随机 Nonce），消除标准
+    96-bit GCM 随机 Nonce 2^32 生日碰撞风险。
+  repo_url: https://github.com/haofanxingchen/LLM-for-mima
+  path: src/symagent/ciphers/xaes_256_gcm.py
+  tags:
+  - XAES-256-GCM
+  - C2SP
+  - AEAD
+  - extended-nonce
+  - implemented
+- slug: symagent-aegis256-rfc10032-ref
+  name: SymAgent RFC 10032 AEGIS-256 AES-Round Stream AEAD (128/256-Bit Tags)
+  category: aead-reference
+  language: Python
+  solver: 6-State AES-Round Update
+  description: 完整实现 IETF RFC 10032 AEGIS-256（含 128-bit 与 256-bit 标签），逐比特通过 Appendix
+    A.3 TV1/TV3 官方测试向量。
+  repo_url: https://github.com/haofanxingchen/LLM-for-mima
+  path: src/symagent/ciphers/aegis_256.py
+  tags:
+  - AEGIS-256
+  - RFC-10032
+  - AEAD
+  - AES-NI
+  - implemented
+- slug: symagent-sp800232-ascon-full-suite
+  name: SymAgent NIST SP 800-232 (2025) Finalized Little-Endian Ascon Suite (AEAD128
+    / Hash256 / XOF128)
+  category: lwc-reference
+  language: Python
+  solver: Little-Endian Ascon-p[12/8]
+  description: 完整覆盖 2025 年定稿 NIST SP 800-232 轻量级国标三大原语（Ascon-AEAD128、Ascon-Hash256、Ascon-XOF128）官方小端序
+    IV 与域隔离位。
+  repo_url: https://github.com/haofanxingchen/LLM-for-mima
+  path: src/symagent/ciphers/ascon_aead128.py
+  tags:
+  - Ascon
+  - NIST-SP-800-232
+  - LWC
+  - AEAD
+  - XOF
+  - implemented
+- slug: symagent-spritz-rc4-sponge-ref
+  name: SymAgent Rivest-Schuldt Spritz Spongy RC4 Stream Cipher & Hash
+  category: stream-reference
+  language: Python
+  solver: Whip-Crush-Drip Sponge Permutation
+  description: 逐比特复现 Rivest–Schuldt (2014) Spritz 全部 Appendix E 密流与哈希官方向量，用于对照 Banik–Isobe
+    短程字节对偏差区分器。
+  repo_url: https://github.com/haofanxingchen/LLM-for-mima
+  path: src/symagent/ciphers/spritz.py
+  tags:
+  - Spritz
+  - RC4
+  - stream-cipher
+  - statistical-bias
+  - implemented
+- slug: symagent-polyval-rfc8452-ref
+  name: SymAgent IETF RFC 8452 POLYVAL Little-Endian GF(2^128) Universal Hash
+  category: mac-reference
+  language: Python
+  solver: GF(2^128) Byte-Reversed GHASH Isomorphism
+  description: 实现 RFC 8452 §3 小端序 GF(2^128) 万能哈希函数 POLYVAL 并逐比特验证 Appendix A 官方向量与
+    GHASH 同构映射。
+  repo_url: https://github.com/haofanxingchen/LLM-for-mima
+  path: src/symagent/ciphers/polyval.py
+  tags:
+  - POLYVAL
+  - RFC-8452
+  - GF(2^128)
+  - GCM-SIV
+  - implemented
+- slug: symagent-siphash128-double-fin
+  name: SymAgent SipHash-2-4-128 Double-Finalization 128-Bit Short-Input PRF/MAC
+  category: mac-reference
+  language: Python
+  solver: ARX SipRound + 0xEE/0xDD Domain Separation
+  description: 实现官方 128-bit 输出 SipHash-2-4-128（初态 0xEE 与双阶段 0xEE/0xDD 终结），逐比特匹配 siphash.c
+    官方测试向量。
+  repo_url: https://github.com/haofanxingchen/LLM-for-mima
+  path: src/symagent/ciphers/siphash_128.py
+  tags:
+  - SipHash-128
+  - ARX
+  - PRF
+  - MAC
+  - implemented
+- slug: symagent-blake3-keyed-kdf-suite
+  name: SymAgent BLAKE3 Multi-Mode Suite (Hash / Keyed-MAC / Derive-Key KDF)
+  category: mac-reference
+  language: Python
+  solver: 7-Round ARX Merkle Tree with Domain Flags
+  description: 完整实现 BLAKE3 官方三大域分离模式（普通哈希、KEYED_HASH 认证码与两阶段 DERIVE_KEY_CONTEXT/MATERIAL
+    密钥派生）并逐比特对齐 test_vectors.json。
+  repo_url: https://github.com/haofanxingchen/LLM-for-mima
+  path: src/symagent/ciphers/blake3_keyed.py
+  tags:
+  - BLAKE3
+  - MAC
+  - KDF
+  - Merkle-tree
+  - ARX
+  - implemented
+- slug: symagent-cmac-tdes-64bit-audit
+  name: SymAgent NIST SP 800-38B TDEA-CMAC (64-Bit GF(2^64) Subkey Doubling Reference)
+  category: mac-reference
+  language: Python
+  solver: OMAC1 over 3DES with R_64=0x1B
+  description: 实现 64-bit 分组密码 3DES-CMAC 并逐比特校验 NIST SP 800-38B §D.2 Examples 13/14，直观对比
+    64-bit 2^32 生日界与 128-bit AES-CMAC。
+  repo_url: https://github.com/haofanxingchen/LLM-for-mima
+  path: src/symagent/ciphers/cmac_tdes.py
+  tags:
+  - CMAC
+  - 3DES
+  - TDEA
+  - Sweet32
+  - NIST-SP-800-38B
+  - implemented
+- slug: symagent-sm4-full-modes-gbt17964
+  name: SymAgent GB/T 17964 Complete SM4 Modes Suite (CBC / CTR / OFB / CFB / GCM
+    / CCM / CMAC / GMAC / XTS)
+  category: cipher-reference
+  language: Python
+  solver: Pure-Python SM4 + OpenSSL Cross-Audit
+  description: 全量覆盖中国国家标准 GB/T 17964 商密 SM4 九大工作模式，全部逐比特交叉验算通过 OpenSSL/cryptography
+    参考引擎。
+  repo_url: https://github.com/haofanxingchen/LLM-for-mima
+  path: src/symagent/ciphers/sm4_cbc.py
+  tags:
+  - SM4
+  - GB/T-17964
+  - CBC
+  - CTR
+  - OFB
+  - XTS
+  - GM
+  - implemented

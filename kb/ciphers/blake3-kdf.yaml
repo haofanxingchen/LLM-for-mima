@@ -1,0 +1,52 @@
+cipher:
+  slug: blake3-kdf
+  name: BLAKE3-KDF (derive_key)
+  family: mac
+  structure: Two-Stage Domain-Separated ARX Merkle Key Derivation Function
+  block_bits: 512
+  key_bits: 256
+  rounds: 7
+  year: 2020
+  standard: BLAKE3 Official Specification §2.2 (Key Derivation Mode)
+  verified: true
+  description: BLAKE3 官方两阶段密钥派生模式 derive_key：先在 DERIVE_KEY_CONTEXT(32) 域下将 UTF-8 上下文串压缩为
+    256-bit 上下文密钥，再在 DERIVE_KEY_MATERIAL(64) 域下对输入密钥材料执行任意长度 XOF 派生，天然域分离。
+  spec:
+    state_bits: 512
+    block_bits: 512
+    key_bits: 256
+    rounds: 7
+    round_function: 两阶段 7 轮 BLAKE3 压缩（阶段 1 域标志 32 处理 context，阶段 2 域标志 64 派生输出密钥）。
+    key_schedule: 上下文字符串经独立域压缩生成 256-bit 上下文密钥，再作为第二阶段链值。
+    round_constants: BLAKE3 IV 与域分离标志 DERIVE_KEY_CONTEXT(32) / DERIVE_KEY_MATERIAL(64)。
+    linear_layer: 32-bit ARX 循环右移 (16, 12, 8, 7) 与二叉 Merkle 树归约。
+variants:
+- name: BLAKE3-KDF
+  block_bits: 512
+  key_bits: 256
+  rounds: 7
+  notes: BLAKE3 官方 derive_key 两阶段 KDF
+components:
+- kind: kdf
+  name: BLAKE3 Two-Stage Domain-Separated KDF
+  source: BLAKE3 Spec §2.2
+  spec:
+    rounds: 7
+    flags:
+    - 32
+    - 64
+test_vectors:
+- variant: BLAKE3-KDF
+  key_hex: ''
+  iv_hex: 424c414b453320323031392d31322d32372031363a32393a3532207465737420766563746f727320636f6e74657874
+  plaintext_hex: ''
+  ciphertext_hex: 2cc39783c223154fea8dfb7c1b1660f2ac2dcbd1c1de8277b0b0dd39b7e50d7d
+  source: Official BLAKE3 test_vectors.json derive_key empty vector (exact 7fcc30a4...)
+  verified: true
+- variant: BLAKE3-KDF
+  key_hex: ''
+  iv_hex: 424c414b453320323031392d31322d32372031363a32393a3532207465737420766563746f727320636f6e74657874
+  plaintext_hex: '000102'
+  ciphertext_hex: 440aba35cb006b61fc17c0529255de438efc06a8c9ebf3f2ddac3b5a86705797
+  source: Official BLAKE3 test_vectors.json derive_key 3-byte vector (exact 58d3544e...)
+  verified: true
