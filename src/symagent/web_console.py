@@ -58,6 +58,7 @@ QUICK_CONSOLE_COMMANDS: List[Dict[str, str]] = [
     {"group": "形式化与前沿", "label": "密钥承诺(隐形蝾螈)/全盘XTS/RFC3394封装实验室", "cmd": "committing-lab"},
     {"group": "形式化与前沿", "label": "端到端自动化密钥恢复缝合与复杂度守卫实验室", "cmd": "key-recovery"},
     {"group": "形式化与前沿", "label": "ZK/FHE 素域代数次数、CICO 与 Gröbner 基求解实验室", "cmd": "zk-algebraic"},
+    {"group": "质量与评测", "label": "SymAgent-Eval-40 智能体 8 维消融评测基准", "cmd": "eval-suite --record-db --export"},
     {"group": "知识库治理", "label": "KB 17 维度深度真实性、摘要/期刊卫生与零孤立图谱核查", "cmd": "kb-audit"},
     {"group": "形式化与前沿", "label": "9 密码 TWEAKEY CP-SAT 矩阵", "cmd": "tweakey --rounds 4"},
     {"group": "形式化与前沿", "label": "ARX XDP+/LAC+ 与 DL 扫描", "cmd": "arx-dl --samples 2048"},
@@ -1587,6 +1588,25 @@ def run_workbench_action(
             "metrics": [
                 {"label": "实证通过率", "value": f"{res['labs_verified']} / {res['labs_total']} ✅"},
                 {"label": "总耗时", "value": f"{res['elapsed_seconds']}s"},
+            ],
+            "data": res,
+            "elapsed_seconds": round(time.time() - t0, 4),
+        }
+
+    if act == "symagent_eval_ablation_suite":
+        from . import evals_benchmark
+
+        res = evals_benchmark.run_eval_ablation_suite(conn, record_db=True, export_paths=True)
+        ab = res["ablation"]
+        return {
+            "ok": bool(res["all_verified"]),
+            "action": act,
+            "title": "SymAgent-Eval-40 智能体消融评测基准",
+            "summary": f"消融评测完成：Config A {ab['config_a_baseline']['accuracy_pct']}% → Config B {ab['config_b_kb_only']['accuracy_pct']}% → Config C {ab['config_c_full_symagent']['accuracy_pct']}%（幻觉率 {ab['config_c_full_symagent']['hallucination_or_overclaim_pct']}%）。",
+            "metrics": [
+                {"label": "Config A 基线", "value": f"{ab['config_a_baseline']['accuracy_pct']}%"},
+                {"label": "Config B 仅 KB", "value": f"{ab['config_b_kb_only']['accuracy_pct']}%"},
+                {"label": "Config C 完整", "value": f"{ab['config_c_full_symagent']['accuracy_pct']}% ✅"},
             ],
             "data": res,
             "elapsed_seconds": round(time.time() - t0, 4),

@@ -1,0 +1,85 @@
+{% extends "base.html" %}
+{% block title %}SymAgent-Eval-40 智能体消融评测基准 · {{ platform_name }}{% endblock %}
+{% block content %}
+<div class="card">
+  <h2>📊 SymAgent-Eval-40 · 对称密码分析智能体消融评测基准</h2>
+  <p class="muted">
+    Engine #51 / MCP #43 · 覆盖 8 大核心密码分析维度、共 <strong>{{ report.total_tasks }}</strong> 道确定性真实评测任务，严格对比
+    <strong>Config A（无知识库无求解器基线）</strong>、<strong>Config B（仅 KB 混合检索）</strong> 与 <strong>Config C（完整 SymAgent：KB + 形式化求解器 + 科学边界契约 + 独立验算）</strong> 的准确率、幻觉/越界率与工具核验通过率。
+  </p>
+  <p>
+    <strong>状态：</strong>
+    {% if report.all_verified %}<span class="badge ok">ALL VERIFIED · Config C {{ report.ablation.config_c_full_symagent.passed }}/{{ report.total_tasks }} ({{ report.ablation.config_c_full_symagent.accuracy_pct }}%)</span>{% else %}<span class="badge warn">PARTIAL</span>{% endif %}
+    · 耗时 <code>{{ report.elapsed_seconds }}s</code>
+    · <a href="/api/eval-bench.json">JSON API</a>
+    · <code>symagent eval-suite</code>
+  </p>
+</div>
+
+<div class="grid cols-3" style="margin-bottom:18px">
+  {% for cfg_key, cfg_label in [
+    ('config_a_baseline', 'Config A · 无 KB / 无求解器基线'),
+    ('config_b_kb_only', 'Config B · 仅 KB 检索（无求解器）'),
+    ('config_c_full_symagent', 'Config C · 完整 SymAgent（KB + 求解器 + 验算）')
+  ] %}
+  {% set s = report.ablation[cfg_key] %}
+  <div class="card stat">
+    <div class="label">{{ cfg_label }}</div>
+    <div class="value">{{ s.accuracy_pct }}% <span class="small muted">({{ s.passed }}/{{ report.total_tasks }})</span></div>
+    <div class="hint">幻觉/越界率：<code>{{ s.hallucination_or_overclaim_pct }}%</code> · 独立验算率：<code>{{ s.solver_verified_pct }}%</code></div>
+  </div>
+  {% endfor %}
+</div>
+
+<div class="card">
+  <h3>📈 8 大能力维度消融对比（准确率 %）</h3>
+  <table>
+    <thead>
+      <tr>
+        <th>评测维度</th>
+        <th>任务数</th>
+        <th>Config A（无 KB/无求解器）</th>
+        <th>Config B（仅 KB 检索）</th>
+        <th>Config C（完整 SymAgent）</th>
+        <th>净增益 (C − A)</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for cat in report.by_category %}
+      <tr>
+        <td><strong>{{ cat.label }}</strong> <span class="small muted"><code>{{ cat.category }}</code></span></td>
+        <td>{{ cat.total }}</td>
+        <td><code>{{ cat.config_a_passed }}/{{ cat.total }} ({{ cat.config_a_pct }}%)</code></td>
+        <td><code>{{ cat.config_b_passed }}/{{ cat.total }} ({{ cat.config_b_pct }}%)</code></td>
+        <td><span class="badge ok">{{ cat.config_c_passed }}/{{ cat.total }} ({{ cat.config_c_pct }}%)</span></td>
+        <td><strong>+{{ cat.gain_c_minus_a_pct }}%</strong></td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+
+<div class="card">
+  <h3>📋 全部 {{ report.total_tasks }} 项评测任务明细</h3>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>ID</th><th>维度</th><th>任务描述</th><th>A</th><th>B</th><th>C</th><th>Config C 实测核验证据</th></tr></thead>
+      <tbody>
+        {% for t in report.tasks %}
+        <tr>
+          <td><code>{{ t.task_id }}</code></td>
+          <td><span class="badge">{{ t.category }}</span></td>
+          <td class="small">{{ t.prompt }}</td>
+          <td>{{ '✅' if t.config_a.passed else '❌' }}</td>
+          <td>{{ '✅' if t.config_b.passed else '❌' }}</td>
+          <td>{{ '✅' if t.config_c.passed else '❌' }}</td>
+          <td class="small muted"><code>{{ t.config_c.evidence }}</code></td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<div class="card"><p class="muted"><strong>科学边界与可复现声明：</strong>{{ report.model_boundary }}</p></div>
+{% endblock %}

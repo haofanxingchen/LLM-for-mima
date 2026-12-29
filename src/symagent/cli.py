@@ -4476,6 +4476,12 @@ def build_parser() -> argparse.ArgumentParser:
     zk_p.add_argument("--json", action="store_true")
     zk_p.set_defaults(func=cmd_zk_algebraic)
 
+    ev_p = sub.add_parser("eval-suite", help="📊 运行 SymAgent-Eval-40 智能体 8 维 40 题消融评测基准（Config A/B/C 对比并写入实验记录与报告）")
+    ev_p.add_argument("--record-db", action="store_true", help="将 3 组消融实验落库至 SQLite experiments/runs 表")
+    ev_p.add_argument("--export", action="store_true", help="导出 docs/symagent_eval_ablation.md 与 data/symagent_eval_ablation.json")
+    ev_p.add_argument("--json", action="store_true")
+    ev_p.set_defaults(func=cmd_eval_suite)
+
     return p
 
 
@@ -5173,6 +5179,24 @@ def cmd_zk_algebraic(args: argparse.Namespace) -> int:
         for key, item in res["labs"].items():
             mark = "PASS" if item.get("verified") else "FAIL"
             print(f"  [{mark}] {key:38s} | {item.get('title')}")
+    return 0 if res["all_verified"] else 1
+
+
+def cmd_eval_suite(args: argparse.Namespace) -> int:
+    from . import evals_benchmark
+
+    res = evals_benchmark.run_eval_ablation_suite(
+        record_db=bool(args.record_db),
+        export_paths=bool(args.export),
+    )
+    if args.json:
+        print(json.dumps(res, ensure_ascii=False, indent=2))
+    else:
+        ab = res["ablation"]
+        print(f"=== SymAgent-Eval-40 智能体消融评测 ({res['elapsed_seconds']}s) ===")
+        print(f"  Config A (无 KB / 无求解器基线): {ab['config_a_baseline']['passed']}/40 ({ab['config_a_baseline']['accuracy_pct']}%) | 幻觉/越界={ab['config_a_baseline']['hallucination_or_overclaim_pct']}%")
+        print(f"  Config B (仅 KB 检索):           {ab['config_b_kb_only']['passed']}/40 ({ab['config_b_kb_only']['accuracy_pct']}%) | 幻觉/越界={ab['config_b_kb_only']['hallucination_or_overclaim_pct']}%")
+        print(f"  Config C (完整 SymAgent):        {ab['config_c_full_symagent']['passed']}/40 ({ab['config_c_full_symagent']['accuracy_pct']}%) | 幻觉/越界={ab['config_c_full_symagent']['hallucination_or_overclaim_pct']}% | 求解器核验={ab['config_c_full_symagent']['solver_verified_pct']}%")
     return 0 if res["all_verified"] else 1
 
 

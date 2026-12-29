@@ -568,6 +568,17 @@ MCP_TOOLS: List[Dict[str, Any]] = [
             },
         },
     },
+    {
+        "name": "symagent_eval_ablation_suite",
+        "description": "Run SymAgent-Eval-40: reproducible 40-task, 8-category symmetric cryptanalysis agent ablation benchmark comparing Config A (ungrounded baseline), Config B (KB-only retrieval), and Config C (Full SymAgent: KB + formal solvers + claim contract + independent verifier).",
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "record_db": {"type": "boolean", "default": False},
+                "export_paths": {"type": "boolean", "default": False},
+            },
+        },
+    },
 ]
 
 
@@ -994,6 +1005,15 @@ def call_tool(name: str, arguments: Dict[str, Any], *, db_path: Optional[Path] =
 
         if name == "symagent_zk_algebraic_solver":
             return zk_algebraic_solver.run_zk_algebraic_solver(mode=str(args.get("mode") or "all"))
+
+        if name == "symagent_eval_ablation_suite":
+            from . import evals_benchmark
+
+            return evals_benchmark.run_eval_ablation_suite(
+                conn,
+                record_db=bool(args.get("record_db", False)),
+                export_paths=bool(args.get("export_paths", False)),
+            )
 
         raise KeyError(f"unknown MCP tool: {name}")
     finally:

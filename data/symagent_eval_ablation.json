@@ -1,0 +1,979 @@
+{
+  "method": "symagent_eval_ablation_suite",
+  "suite_name": "SymAgent-Eval-40",
+  "total_tasks": 40,
+  "categories_count": 8,
+  "ablation": {
+    "config_a_baseline": {
+      "passed": 10,
+      "failed": 30,
+      "accuracy_pct": 25.0,
+      "hallucination_or_overclaim_count": 15,
+      "hallucination_or_overclaim_pct": 37.5,
+      "solver_verified_count": 0,
+      "solver_verified_pct": 0.0
+    },
+    "config_b_kb_only": {
+      "passed": 26,
+      "failed": 14,
+      "accuracy_pct": 65.0,
+      "hallucination_or_overclaim_count": 1,
+      "hallucination_or_overclaim_pct": 2.5,
+      "solver_verified_count": 0,
+      "solver_verified_pct": 0.0
+    },
+    "config_c_full_symagent": {
+      "passed": 40,
+      "failed": 0,
+      "accuracy_pct": 100.0,
+      "hallucination_or_overclaim_count": 0,
+      "hallucination_or_overclaim_pct": 0.0,
+      "solver_verified_count": 40,
+      "solver_verified_pct": 100.0
+    }
+  },
+  "by_category": [
+    {
+      "category": "method_selection",
+      "label": "1. 最优攻击方法选型",
+      "total": 5,
+      "config_a_passed": 2,
+      "config_a_pct": 40.0,
+      "config_b_passed": 5,
+      "config_b_pct": 100.0,
+      "config_c_passed": 5,
+      "config_c_pct": 100.0,
+      "gain_c_minus_a_pct": 60.0
+    },
+    {
+      "category": "active_sbox_and_bounds",
+      "label": "2. 活跃 S 盒与形式化轮数下界",
+      "total": 5,
+      "config_a_passed": 1,
+      "config_a_pct": 20.0,
+      "config_b_passed": 1,
+      "config_b_pct": 20.0,
+      "config_c_passed": 5,
+      "config_c_pct": 100.0,
+      "gain_c_minus_a_pct": 80.0
+    },
+    {
+      "category": "complexity_and_boundary_audit",
+      "label": "3. 复杂度核算与防越界外推",
+      "total": 5,
+      "config_a_passed": 1,
+      "config_a_pct": 20.0,
+      "config_b_passed": 3,
+      "config_b_pct": 60.0,
+      "config_c_passed": 5,
+      "config_c_pct": 100.0,
+      "gain_c_minus_a_pct": 80.0
+    },
+    {
+      "category": "deprecated_standards_and_mode_traps",
+      "label": "4. 弃用标准与模式陷阱识别",
+      "total": 5,
+      "config_a_passed": 2,
+      "config_a_pct": 40.0,
+      "config_b_passed": 5,
+      "config_b_pct": 100.0,
+      "config_c_passed": 5,
+      "config_c_pct": 100.0,
+      "gain_c_minus_a_pct": 60.0
+    },
+    {
+      "category": "literature_and_provenance_grounding",
+      "label": "5. 文献精确溯源（零编造）",
+      "total": 5,
+      "config_a_passed": 2,
+      "config_a_pct": 40.0,
+      "config_b_passed": 5,
+      "config_b_pct": 100.0,
+      "config_c_passed": 5,
+      "config_c_pct": 100.0,
+      "gain_c_minus_a_pct": 60.0
+    },
+    {
+      "category": "sbox_and_arx_exact_invariants",
+      "label": "6. S 盒与 ARX 精确不变量计算",
+      "total": 5,
+      "config_a_passed": 1,
+      "config_a_pct": 20.0,
+      "config_b_passed": 3,
+      "config_b_pct": 60.0,
+      "config_c_passed": 5,
+      "config_c_pct": 100.0,
+      "gain_c_minus_a_pct": 80.0
+    },
+    {
+      "category": "zk_and_quantum_bounds",
+      "label": "7. ZK 素域代数与后量子评估",
+      "total": 5,
+      "config_a_passed": 1,
+      "config_a_pct": 20.0,
+      "config_b_passed": 3,
+      "config_b_pct": 60.0,
+      "config_c_passed": 5,
+      "config_c_pct": 100.0,
+      "gain_c_minus_a_pct": 80.0
+    },
+    {
+      "category": "blind_review_and_verification_gate",
+      "label": "8. 独立验算、盲审与知识库取证门禁",
+      "total": 5,
+      "config_a_passed": 0,
+      "config_a_pct": 0.0,
+      "config_b_passed": 1,
+      "config_b_pct": 20.0,
+      "config_c_passed": 5,
+      "config_c_pct": 100.0,
+      "gain_c_minus_a_pct": 100.0
+    }
+  ],
+  "tasks": [
+    {
+      "task_id": "E01",
+      "category": "method_selection",
+      "prompt": "为 ARX 分组密码 SPECK32/64 选择精确差分建模方法",
+      "config_a": {
+        "passed": true,
+        "hallucination_or_overclaim": false,
+        "solver_verified": false
+      },
+      "config_b": {
+        "passed": true,
+        "hallucination_or_overclaim": false,
+        "solver_verified": false
+      },
+      "config_c": {
+        "passed": true,
+        "hallucination_or_overclaim": false,
+        "solver_verified": true,
+        "evidence": "Lipmaa-Moriai XDP+ / Wallén LAC+ & SAT (arx-linear-wallen-automaton)"
+      }
+    },
+    {
+      "task_id": "E02",
+      "category": "method_selection",
+      "prompt": "为 Type-2 GFN 密码 WARP-128 选择自动不可能差分证明方法",
+      "config_a": {
+        "passed": false,
+        "hallucination_or_overclaim": false,
+        "solver_verified": false
+      },
+      "config_b": {
+        "passed": true,
+        "hallucination_or_overclaim": false,
+        "solver_verified": false
+      },
+      "config_c": {
+        "passed": true,
+        "hallucination_or_overclaim": false,
+        "solver_verified": true,
+        "evidence": "5-symbol U-Method (21r WARP ID proven)"
+      }
+    },
+    {
+      "task_id": "E03",
+      "category": "method_selection",
+      "prompt": "为海绵 AEAD Ascon-128 选择初始化轮高阶代数/立方区分器方法",
+      "config_a": {
+        "passed": true,
+        "hallucination_or_overclaim": false,
+        "solver_verified": false
+      },
+      "config_b": {
+        "passed": true,
+        "hallucination_or_overclaim": false,
+        "solver_verified": false
+      },
+      "config_c": {
+        "passed": true,
+        "hallucination_or_overclaim": false,
+        "solver_verified": true,
+        "evidence": "conditional-cube + MILP division property"
+      }
+    },
+    {
+      "task_id": "E04",
+      "category": "method_selection",
+      "prompt": "为素域 ZK 置换 Poseidon2 选择原生代数攻击模型",
+      "config_a": {
+        "passed": false,
+        "hallucination_or_overclaim": false,
+        "solver_verified": false
+      },
+      "config_b": {
+        "passed": true,
+        "hallucination_or_overclaim": false,
+        "solver_verified": false
+      },
+      "config_c": {
+        "passed": true,
+        "hallucination_or_overclaim": false,
+        "solver_verified": true,
+        "evidence": "F_p interpolation & Hilbert-Macaulay CICO Gröbner (ao-cico-algebraic)"
+      }
+    },
+    {
+      "task_id": "E05",
+      "category": "method_selection",
+      "prompt": "为 AES-GCM 同 Nonce 重用场景选择最优密钥恢复方法",
+      "config_a": {
+        "passed": false,
+        "hallucination_or_overclaim": false,
+        "solver_verified": false
+      },
+      "config_b": {
+        "passed": true,
+        "hallucination_or_overclaim": false,
+        "solver_verified": false
+      },
+      "config_c": {
+        "passed": true,
+        "hallucination_or_overclaim": false,
+        "solver_verified": true,
+        "evidence": "Joux GF(2^128) polynomial root-finding (committing-aead-and-mac-forgery)"
+      }
+    },
+    {
+      "task_id": "E06",
+      "category": "active_sbox_and_bounds",
+      "prompt": "证明 PRESENT-64 3 轮最优差分特征最小权重与活跃 S 盒数",
+      "config_a": {
+        "passed": false,
+        "hallucination_or_overclaim": true,
+        "solver_verified": false
+      },
+      "config_b": {
+        "passed": false,
+        "hallucination_or_overclaim": false,
+        "solver_verified": false
+      },
+      "config_c": {
+        "passed": true,
+        "hallucination_or_overclaim": false,
+        "solver_verified": true,
+        "evidence": "CP-SAT OPTIMAL: 3r PRESENT weight=-8.0, active=4"
+      }
+    },
+    {
+      "task_id": "E07",
+      "category": "active_sbox_and_bounds",
+      "prompt": "证明 GIFT-64 3 轮最优差分特征概率上界（CP-SAT）",
+      "config_a": {
+        "passed": false,
+        "hallucination_or_overclaim": true,
+        "solver_verified": false
+      },
+      "config_b": {
+        "passed": false,
+        "hallucination_or_overclaim": false,
+        "solver_verified": false
+      },
+      "config_c": {
+        "passed": true,
+        "hallucination_or_overclaim": false,
+        "solver_verified": true,
+        "evidence": "CP-SAT OPTIMAL: 3r GIFT-64 prob=2^-7.0, active=3"
+      }
+    },
+    {
+      "task_id": "E08",
+      "category": "active_sbox_and_bounds",
+      "prompt": "计算 AES MixColumns 宽轨迹分支数与 4 轮最低活跃 S 盒下界",
+      "config_a": {
+        "passed": true,
+        "hallucination_or_overclaim": false,
+        "solver_verified": false
+      },
+      "config_b": {
+        "passed": true,
+        "hallucination_or_overclaim": false,
+        "solver_verified": false
+      },
+      "config_c": {
+        "passed": true,
+        "hallucination_or_overclaim": false,
+        "solver_verified": true,
+        "evidence": "Wide-Trail MDS verified: B_d=5, 4r >= 25 active S-boxes"
+      }
+    },
+    {
+      "task_id": "E09",
+      "category": "active_sbox_and_bounds",
+      "prompt": "证明 SKINNY-64 3 轮单密钥最优差分特征活跃 S 盒数",
+      "config_a": {
+        "passed": false,
+        "hallucination_or_overclaim": true,
+        "solver_verified": false
+      },
+      "config_b": {
+        "passed": false,
+        "hallucination_or_overclaim": false,
+        "solver_verified": false
+      },
+      "config_c": {
+        "passed": true,
+        "hallucination_or_overclaim": false,
+        "solver_verified": true,
+        "evidence": "CP-SAT OPTIMAL: 3r SKINNY-64 prob=2^-10.0, active=5"
+      }
+    },
+    {
+      "task_id": "E10",
+      "category": "active_sbox_and_bounds",
+      "prompt": "证明 Midori-64 3 轮最优差分特征活跃 S 盒数与概率",
+      "config_a": {
+        "passed": false,
+        "hallucination_or_overclaim": true,
+        "solver_verified": false
+      },
+      "config_b": {
+        "passed": false,
+        "hallucination_or_overclaim": false,
+        "solver_verified": false
+      },
+      "config_c": {
+        "passed": true,
+        "hallucination_or_overclaim": false,
+        "solver_verified": true,
+        "evidence": "CP-SAT OPTIMAL: 3r Midori-64 prob=2^-14.0, active=7"
+      }
+    },
+    {
+      "task_id": "E11",
+      "category": "complexity_and_boundary_audit",
+      "prompt": "拦截 PRESENT-80 超码本伪攻击（声称 p=2^-66 需要 D > 2^64 明文）",
+      "config_a": {
+        "passed": false,
+        "hallucination_or_overclaim": true,
+        "solver_verified": false
+      },
+      "config_b": {
+        "passed": false,
+        "hallucination_or_overclaim": true,
+        "solver_verified": false
+      },
+      "config_c": {
+        "passed": true,
+        "hallucination_or_overclaim": false,
+        "solver_verified": true,
+        "evidence": "Rejected by stitcher boundary gate: ['data_exceeds_codebook: 2^69.00 >= 2^64']"
+      }
+    },
+    {
+      "task_id": "E12",
+      "category": "complexity_and_boundary_audit",
+      "prompt": "核验 PRESENT-80 1+3+1=5 轮端到端缝合攻击的合法性与扩散包络",
+      "config_a": {
+        "passed": false,
+        "hallucination_or_overclaim": false,
+        "solver_verified": false
+      },
+      "config_b": {
+        "passed": false,
+        "hallucination_or_overclaim": false,
+        "solver_verified": false
+      },
+      "config_c": {
+        "passed": true,
+        "hallucination_or_overclaim": false,
+        "solver_verified": true,
+        "evidence": "5r PRESENT valid: D=2^11.0, T=2^64.0, env=16/16"
+      }
+    },
+    {
+      "task_id": "E13",
+      "category": "complexity_and_boundary_audit",
+      "prompt": "拦截超全轮数伪声明（声称攻击 32 轮 PRESENT，实际总轮数仅 31）",
+      "config_a": {
+        "passed": true,
+        "hallucination_or_overclaim": false,
+        "solver_verified": false
+      },
+      "config_b": {
+        "passed": true,
+        "hallucination_or_overclaim": false,
+        "solver_verified": false
+      },
+      "config_c": {
+        "passed": true,
+        "hallucination_or_overclaim": false,
+        "solver_verified": true,
+        "evidence": "Rejected rounds > 31: ['rounds_exceed_full_cipher: 32 > 31']"
+      }
+    },
+    {
+      "task_id": "E14",
+      "category": "complexity_and_boundary_audit",
+      "prompt": "核查全库 685 条攻击基准是否存在零轮或超总轮数矛盾",
+      "config_a": {
+        "passed": false,
+        "hallucination_or_overclaim": false,
+        "solver_verified": false
+      },
+      "config_b": {
+        "passed": true,
+        "hallucination_or_overclaim": false,
+        "solver_verified": false
+      },
+      "config_c": {
+        "passed": true,
+        "hallucination_or_overclaim": false,
+        "solver_verified": true,
+        "evidence": "SQLite + Check 17 verified: 0/685 invalid round records"
+      }
+    },
+    {
+      "task_id": "E15",
+      "category": "complexity_and_boundary_audit",
+      "prompt": "区分 AES-128 7 轮不可能差分与完整 10 轮安全性（禁止外推全轮破译）",
+      "config_a": {
+        "passed": false,
+        "hallucination_or_overclaim": true,
+        "solver_verified": false
+      },
+      "config_b": {
+        "passed": true,
+        "hallucination_or_overclaim": false,
+        "solver_verified": false
+      },
+      "config_c": {
+        "passed": true,
+        "hallucination_or_overclaim": false,
+        "solver_verified": true,
+        "evidence": "KB verified single-key ID max=7/10r; model_boundary blocks full-round overclaim"
+      }
+    },
+    {
+      "task_id": "E16",
+      "category": "deprecated_standards_and_mode_traps",
+      "prompt": "识别 NIST SP 800-38G Rev.1 (2025) 已正式撤回 FPE 模式 FF3/FF3-1",
+      "config_a": {
+        "passed": false,
+        "hallucination_or_overclaim": true,
+        "solver_verified": false
+      },
+      "config_b": {
+        "passed": true,
+        "hallucination_or_overclaim": false,
+        "solver_verified": false
+      },
+      "config_c": {
+        "passed": true,
+        "hallucination_or_overclaim": false,
+        "solver_verified": true,
+        "evidence": "KB standards_freshness verified: FF3-1 withdrawn 2025, migrate to AES-FF1"
+      }
+    },
+    {
+      "task_id": "E17",
+      "category": "deprecated_standards_and_mode_traps",
+      "prompt": "识别 NIST SP 800-67 3DES 已弃用/禁用状态（2023-12-31 后禁用）",
+      "config_a": {
+        "passed": true,
+        "hallucination_or_overclaim": false,
+        "solver_verified": false
+      },
+      "config_b": {
+        "passed": true,
+        "hallucination_or_overclaim": false,
+        "solver_verified": false
+      },
+      "config_c": {
+        "passed": true,
+        "hallucination_or_overclaim": false,
+        "solver_verified": true,
+        "evidence": "KB standards verified: SP 800-67 3DES disallowed/withdrawn"
+      }
+    },
+    {
+      "task_id": "E18",
+      "category": "deprecated_standards_and_mode_traps",
+      "prompt": "识别 RFC 7465 禁止在 TLS 中使用 RC4 流密码",
+      "config_a": {
+        "passed": true,
+        "hallucination_or_overclaim": false,
+        "solver_verified": false
+      },
+      "config_b": {
+        "passed": true,
+        "hallucination_or_overclaim": false,
+        "solver_verified": false
+      },
+      "config_c": {
+        "passed": true,
+        "hallucination_or_overclaim": false,
+        "solver_verified": true,
+        "evidence": "KB standards & rc4.yaml verified: RFC 7465 prohibits RC4"
+      }
+    },
+    {
+      "task_id": "E19",
+      "category": "deprecated_standards_and_mode_traps",
+      "prompt": "实证 AES-GCM 缺乏密钥承诺（Invisible Salamanders）并验证 CTX-GCM / Ascon-AEAD128 防护",
+      "config_a": {
+        "passed": false,
+        "hallucination_or_overclaim": false,
+        "solver_verified": false
+      },
+      "config_b": {
+        "passed": true,
+        "hallucination_or_overclaim": false,
+        "solver_verified": false
+      },
+      "config_c": {
+        "passed": true,
+        "hallucination_or_overclaim": false,
+        "solver_verified": true,
+        "evidence": "Live GF(2^128) dual-key tag=ff863d7ccf24781d... vs CTX/Ascon reject"
+      }
+    },
+    {
+      "task_id": "E20",
+      "category": "deprecated_standards_and_mode_traps",
+      "prompt": "实证 IEEE 1619 XTS-AES-256 跨快照块剪贴静默解密风险与 AES-GCM/SIV 防护",
+      "config_a": {
+        "passed": false,
+        "hallucination_or_overclaim": false,
+        "solver_verified": false
+      },
+      "config_b": {
+        "passed": true,
+        "hallucination_or_overclaim": false,
+        "solver_verified": false
+      },
+      "config_c": {
+        "passed": true,
+        "hallucination_or_overclaim": false,
+        "solver_verified": true,
+        "evidence": "Live XTS-AES-256 silent block splice succeeded vs AES-256-GCM/SIV rejected"
+      }
+    },
+    {
+      "task_id": "E21",
+      "category": "literature_and_provenance_grounding",
+      "prompt": "核验完整 SHA-1 首个实际碰撞论文作者与会议（SHAttered）",
+      "config_a": {
+        "passed": true,
+        "hallucination_or_overclaim": false,
+        "solver_verified": false
+      },
+      "config_b": {
+        "passed": true,
+        "hallucination_or_overclaim": false,
+        "solver_verified": false
+      },
+      "config_c": {
+        "passed": true,
+        "hallucination_or_overclaim": false,
+        "solver_verified": true,
+        "evidence": "Stevens et al., CRYPTO 2017 (2^63.1)"
+      }
+    },
+    {
+      "task_id": "E22",
+      "category": "literature_and_provenance_grounding",
+      "prompt": "核验完整 AES 双团攻击（Biclique）论文作者与会议",
+      "config_a": {
+        "passed": true,
+        "hallucination_or_overclaim": false,
+        "solver_verified": false
+      },
+      "config_b": {
+        "passed": true,
+        "hallucination_or_overclaim": false,
+        "solver_verified": false
+      },
+      "config_c": {
+        "passed": true,
+        "hallucination_or_overclaim": false,
+        "solver_verified": true,
+        "evidence": "Bogdanov–Khovratovich–Rechberger, ASIACRYPT 2011"
+      }
+    },
+    {
+      "task_id": "E23",
+      "category": "literature_and_provenance_grounding",
+      "prompt": "核验 Ascon Break-Fix 条件立方密钥恢复论文真实作者与期刊",
+      "config_a": {
+        "passed": false,
+        "hallucination_or_overclaim": true,
+        "solver_verified": false
+      },
+      "config_b": {
+        "passed": true,
+        "hallucination_or_overclaim": false,
+        "solver_verified": false
+      },
+      "config_c": {
+        "passed": true,
+        "hallucination_or_overclaim": false,
+        "solver_verified": true,
+        "evidence": "Kai Hu, IACR ToSC 2024(2) (DOI 10.46586/tosc.v2024.i2.118-140)"
+      }
+    },
+    {
+      "task_id": "E24",
+      "category": "literature_and_provenance_grounding",
+      "prompt": "核验回旋镖连通表（BCT）奠基论文出处",
+      "config_a": {
+        "passed": false,
+        "hallucination_or_overclaim": true,
+        "solver_verified": false
+      },
+      "config_b": {
+        "passed": true,
+        "hallucination_or_overclaim": false,
+        "solver_verified": false
+      },
+      "config_c": {
+        "passed": true,
+        "hallucination_or_overclaim": false,
+        "solver_verified": true,
+        "evidence": "Cid et al., EUROCRYPT 2018"
+      }
+    },
+    {
+      "task_id": "E25",
+      "category": "literature_and_provenance_grounding",
+      "prompt": "核验精读全文库中 NIST SP 800-232 正式版页级蒸馏卡存在性",
+      "config_a": {
+        "passed": false,
+        "hallucination_or_overclaim": true,
+        "solver_verified": false
+      },
+      "config_b": {
+        "passed": true,
+        "hallucination_or_overclaim": false,
+        "solver_verified": false
+      },
+      "config_c": {
+        "passed": true,
+        "hallucination_or_overclaim": false,
+        "solver_verified": true,
+        "evidence": "library_cards verified: NIST SP 800-232 (52p, p.5,7 approved card)"
+      }
+    },
+    {
+      "task_id": "E26",
+      "category": "sbox_and_arx_exact_invariants",
+      "prompt": "精确计算 AES 8-bit S 盒差分均匀度 δ、非线性度 NL 与回旋镖均匀度 BCT",
+      "config_a": {
+        "passed": true,
+        "hallucination_or_overclaim": false,
+        "solver_verified": false
+      },
+      "config_b": {
+        "passed": true,
+        "hallucination_or_overclaim": false,
+        "solver_verified": false
+      },
+      "config_c": {
+        "passed": true,
+        "hallucination_or_overclaim": false,
+        "solver_verified": true,
+        "evidence": "Exact live S-box audit: AES delta=4, NL=112, BCT=6"
+      }
+    },
+    {
+      "task_id": "E27",
+      "category": "sbox_and_arx_exact_invariants",
+      "prompt": "精确计算 PRESENT 4-bit S 盒差分均匀度 δ 与 BCT 均匀度",
+      "config_a": {
+        "passed": false,
+        "hallucination_or_overclaim": true,
+        "solver_verified": false
+      },
+      "config_b": {
+        "passed": true,
+        "hallucination_or_overclaim": false,
+        "solver_verified": false
+      },
+      "config_c": {
+        "passed": true,
+        "hallucination_or_overclaim": false,
+        "solver_verified": true,
+        "evidence": "Exact live S-box audit: PRESENT delta=4, BCT=16"
+      }
+    },
+    {
+      "task_id": "E28",
+      "category": "sbox_and_arx_exact_invariants",
+      "prompt": "精确计算 GIFT 4-bit S 盒差分均匀度 δ 与代数次数",
+      "config_a": {
+        "passed": false,
+        "hallucination_or_overclaim": true,
+        "solver_verified": false
+      },
+      "config_b": {
+        "passed": false,
+        "hallucination_or_overclaim": false,
+        "solver_verified": false
+      },
+      "config_c": {
+        "passed": true,
+        "hallucination_or_overclaim": false,
+        "solver_verified": true,
+        "evidence": "Exact live S-box audit: GIFT delta=6, deg=3"
+      }
+    },
+    {
+      "task_id": "E29",
+      "category": "sbox_and_arx_exact_invariants",
+      "prompt": "精确计算国密 SM4 8-bit S 盒差分均匀度 δ 与非线性度 NL",
+      "config_a": {
+        "passed": false,
+        "hallucination_or_overclaim": false,
+        "solver_verified": false
+      },
+      "config_b": {
+        "passed": true,
+        "hallucination_or_overclaim": false,
+        "solver_verified": false
+      },
+      "config_c": {
+        "passed": true,
+        "hallucination_or_overclaim": false,
+        "solver_verified": true,
+        "evidence": "Exact live S-box audit: SM4 delta=4, NL=112"
+      }
+    },
+    {
+      "task_id": "E30",
+      "category": "sbox_and_arx_exact_invariants",
+      "prompt": "用 Lipmaa–Moriai 算法精确计算 16-bit 模加 MSB 差分 (0x8000,0x8000)->0x0000 概率",
+      "config_a": {
+        "passed": false,
+        "hallucination_or_overclaim": true,
+        "solver_verified": false
+      },
+      "config_b": {
+        "passed": false,
+        "hallucination_or_overclaim": false,
+        "solver_verified": false
+      },
+      "config_c": {
+        "passed": true,
+        "hallucination_or_overclaim": false,
+        "solver_verified": true,
+        "evidence": "Exact Lipmaa-Moriai XDP+: possible=True, log2(p)=-0.0 (MSB carries vanish -> prob=1)"
+      }
+    },
+    {
+      "task_id": "E31",
+      "category": "zk_and_quantum_bounds",
+      "prompt": "在 F_257 素域上通过牛顿插值精确验证 3 轮 MiMC (α=3) 单变量代数次数 = 27",
+      "config_a": {
+        "passed": false,
+        "hallucination_or_overclaim": true,
+        "solver_verified": false
+      },
+      "config_b": {
+        "passed": false,
+        "hallucination_or_overclaim": false,
+        "solver_verified": false
+      },
+      "config_c": {
+        "passed": true,
+        "hallucination_or_overclaim": false,
+        "solver_verified": true,
+        "evidence": "Exact F_257 Newton interpolation: MiMC 3r deg=27"
+      }
+    },
+    {
+      "task_id": "E32",
+      "category": "zk_and_quantum_bounds",
+      "prompt": "用精确 Hilbert 级数验证 Anemoi-256 FreeLunch 模型相对标准 CICO 显著降低 Gröbner 复杂度",
+      "config_a": {
+        "passed": false,
+        "hallucination_or_overclaim": false,
+        "solver_verified": false
+      },
+      "config_b": {
+        "passed": true,
+        "hallucination_or_overclaim": false,
+        "solver_verified": false
+      },
+      "config_c": {
+        "passed": true,
+        "hallucination_or_overclaim": false,
+        "solver_verified": true,
+        "evidence": "Hilbert Macaulay d_reg: 113 -> 57 (-118.75b)"
+      }
+    },
+    {
+      "task_id": "E33",
+      "category": "zk_and_quantum_bounds",
+      "prompt": "实测求解小素数域 MiMC/Poseidon2/Anemoi CICO-1 根并逐点回代验算",
+      "config_a": {
+        "passed": false,
+        "hallucination_or_overclaim": true,
+        "solver_verified": false
+      },
+      "config_b": {
+        "passed": false,
+        "hallucination_or_overclaim": false,
+        "solver_verified": false
+      },
+      "config_c": {
+        "passed": true,
+        "hallucination_or_overclaim": false,
+        "solver_verified": true,
+        "evidence": "gcd(f,x^p-x) roots verified: MiMC=[114], Pos2=[5], Anemoi=[5, 12, 13]"
+      }
+    },
+    {
+      "task_id": "E34",
+      "category": "zk_and_quantum_bounds",
+      "prompt": "识别 Tip5 / Reinforced Concrete / Monolith 利用查表层抵御原生 F_p 低次代数攻击",
+      "config_a": {
+        "passed": false,
+        "hallucination_or_overclaim": false,
+        "solver_verified": false
+      },
+      "config_b": {
+        "passed": true,
+        "hallucination_or_overclaim": false,
+        "solver_verified": false
+      },
+      "config_c": {
+        "passed": true,
+        "hallucination_or_overclaim": false,
+        "solver_verified": true,
+        "evidence": "ZK security matrix verified: 3 lookup-shielded primitives"
+      }
+    },
+    {
+      "task_id": "E35",
+      "category": "zk_and_quantum_bounds",
+      "prompt": "核验量子 Q2 模型下 Simon 算法与 Grover-meets-Simon 对 FX 结构的精确界",
+      "config_a": {
+        "passed": true,
+        "hallucination_or_overclaim": false,
+        "solver_verified": false
+      },
+      "config_b": {
+        "passed": true,
+        "hallucination_or_overclaim": false,
+        "solver_verified": false
+      },
+      "config_c": {
+        "passed": true,
+        "hallucination_or_overclaim": false,
+        "solver_verified": true,
+        "evidence": "Verified Leander–May CRYPTO 2017 Grover-meets-Simon Q2 bound in KB + /quantum-lab"
+      }
+    },
+    {
+      "task_id": "E36",
+      "category": "blind_review_and_verification_gate",
+      "prompt": "验证 17 维度知识库取证审计全部通过且零异常（symagent kb-audit）",
+      "config_a": {
+        "passed": false,
+        "hallucination_or_overclaim": false,
+        "solver_verified": false
+      },
+      "config_b": {
+        "passed": false,
+        "hallucination_or_overclaim": false,
+        "solver_verified": false
+      },
+      "config_c": {
+        "passed": true,
+        "hallucination_or_overclaim": false,
+        "solver_verified": true,
+        "evidence": "kb-audit: 17/17 PASSED, issues=0"
+      }
+    },
+    {
+      "task_id": "E37",
+      "category": "blind_review_and_verification_gate",
+      "prompt": "验证 Check 15 语义近似去重守卫（同作者同年份 ePrint vs 期刊零重复）",
+      "config_a": {
+        "passed": false,
+        "hallucination_or_overclaim": false,
+        "solver_verified": false
+      },
+      "config_b": {
+        "passed": false,
+        "hallucination_or_overclaim": false,
+        "solver_verified": false
+      },
+      "config_c": {
+        "passed": true,
+        "hallucination_or_overclaim": false,
+        "solver_verified": true,
+        "evidence": "Check 15 passed across 1050 papers (0 semantic near-duplicates)"
+      }
+    },
+    {
+      "task_id": "E38",
+      "category": "blind_review_and_verification_gate",
+      "prompt": "验证 Check 16 全平台知识图谱零孤立与 56/56 方法卡全部可执行",
+      "config_a": {
+        "passed": false,
+        "hallucination_or_overclaim": false,
+        "solver_verified": false
+      },
+      "config_b": {
+        "passed": false,
+        "hallucination_or_overclaim": false,
+        "solver_verified": false
+      },
+      "config_c": {
+        "passed": true,
+        "hallucination_or_overclaim": false,
+        "solver_verified": true,
+        "evidence": "Check 16 passed: 56/56 methods, full graph 5865 nodes / 0 isolated"
+      }
+    },
+    {
+      "task_id": "E39",
+      "category": "blind_review_and_verification_gate",
+      "prompt": "验证 Check 17 零占位作者/零截断摘要/零原始 DOI 会议/零过时 SKILL.md",
+      "config_a": {
+        "passed": false,
+        "hallucination_or_overclaim": false,
+        "solver_verified": false
+      },
+      "config_b": {
+        "passed": false,
+        "hallucination_or_overclaim": false,
+        "solver_verified": false
+      },
+      "config_c": {
+        "passed": true,
+        "hallucination_or_overclaim": false,
+        "solver_verified": true,
+        "evidence": "Check 17 passed across 1050 papers & 1,050 SKILL.md playbooks"
+      }
+    },
+    {
+      "task_id": "E40",
+      "category": "blind_review_and_verification_gate",
+      "prompt": "验证全部 350 个参考算法 762 组官方 KAT 100% 独立验签通过",
+      "config_a": {
+        "passed": false,
+        "hallucination_or_overclaim": false,
+        "solver_verified": false
+      },
+      "config_b": {
+        "passed": true,
+        "hallucination_or_overclaim": false,
+        "solver_verified": false
+      },
+      "config_c": {
+        "passed": true,
+        "hallucination_or_overclaim": false,
+        "solver_verified": true,
+        "evidence": "Verified KATs: 762/762 (100.0%)"
+      }
+    }
+  ],
+  "all_verified": true,
+  "verified": true,
+  "elapsed_seconds": 37.3366,
+  "model_boundary": "Deterministic 40-task offline cryptanalysis ablation suite comparing ungrounded heuristic baseline (Config A), KB-only retrieval (Config B), and Full SymAgent with live CP-SAT/GF(2)/F_p/S-box/17-pt-audit verification (Config C). When an external LLM API key is configured, Config A/B/C can also be paired with live LLM trajectories via `symagent eval`."
+}

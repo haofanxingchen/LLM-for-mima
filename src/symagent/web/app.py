@@ -2079,6 +2079,28 @@ def create_app(db_path: Path | None = None) -> Flask:
 
         return jsonify(zk_algebraic_solver.run_zk_algebraic_solver(mode=mode))
 
+    def _get_eval_bench_data(conn, refresh: bool = False) -> Dict[str, Any]:
+        from .. import evals_benchmark
+
+        ck = _sqlite_cache_key(conn)
+        if not refresh and ck is not None and _DB_AUDIT_CACHE.get("eval_key") == ck:
+            return _DB_AUDIT_CACHE["eval_data"]
+        res = evals_benchmark.run_eval_ablation_suite(conn, record_db=False, export_paths=False)
+        if ck is not None:
+            _DB_AUDIT_CACHE["eval_key"] = ck
+            _DB_AUDIT_CACHE["eval_data"] = res
+        return res
+
+    @app.route("/eval-bench")
+    def eval_bench_page():
+        refresh = request.args.get("refresh", "0").strip() in ("1", "true", "yes")
+        return render_template("eval_bench.html", report=_get_eval_bench_data(get_db(), refresh=refresh))
+
+    @app.route("/api/eval-bench.json")
+    def api_eval_bench_json():
+        refresh = request.args.get("refresh", "0").strip() in ("1", "true", "yes")
+        return jsonify(_get_eval_bench_data(get_db(), refresh=refresh))
+
     @app.route("/api/formal-export.json")
     def api_formal_export_json():
         from ..analysis import model_exporter

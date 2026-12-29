@@ -477,6 +477,7 @@ def _detect_intents(prompt: str) -> List[str]:
         ("committing_xts_kw_lab", ("committing-lab", "隐形蝾螈", "invisible salamander", "密钥承诺", "key commitment", "ctx-gcm", "xts篡改", "全盘加密", "密钥封装", "key wrap", "rfc 3394", "sm4-kw", "aes-256-siv")),
         ("key_recovery_stitcher", ("key-recovery", "密钥恢复缝合", "前后加轮", "key recovery stitching", "stitcher", "外围子密钥", "复杂度核算")),
         ("zk_algebraic_solver", ("zk-algebraic", "gröbner", "grobner", "macaulay", "hilbert", "freelunch", "cico求根", "素域插值", "f4复杂度")),
+        ("symagent_eval_ablation", ("eval-suite", "eval-bench", "消融实验", "消融评测", "ablation", "symagent-eval", "幻觉率")),
         ("spn_hull", ("差分壳", "线性壳", "多轨迹", "聚类", "hull", "elp")),
         ("empirical_verify", ("实测校准", "新鲜密钥实测", "蒙特卡洛", "empirical", "wilson")),
         ("sbox_audit", ("s盒", "s-box", "sbox", "sboxu", "仿射等价", "ccz", "分支数", "ddt", "lat", "代数免疫", "回旋镖均匀")),
@@ -1034,6 +1035,13 @@ def build_autonomous_plan(conn: sqlite3.Connection, prompt: str) -> Tuple[Dict[s
             "在 F_p 有限域上实测牛顿插值次数增长、Hilbert 级数 Macaulay 正则次数 d_reg 与 Gröbner F4/F5 + FreeLunch 复杂度，并现场求解小素数域 CICO-1 根。",
             "run_advanced_primitive",
             {"primitive": "zk_algebraic_solver", "cipher": primary or "poseidon2", "params": {"mode": "all"}},
+        )
+    if "symagent_eval_ablation" in intents:
+        add_step(
+            "运行 SymAgent-Eval-40 智能体消融评测基准",
+            "在 8 大维度 40 道确定性对称密码分析任务上对比 Config A/B/C 的准确率、幻觉/越界率与求解器独立验算率。",
+            "run_advanced_primitive",
+            {"primitive": "symagent_eval_ablation_suite", "cipher": primary or "aes", "params": {"record_db": True, "export_paths": True}},
         )
     if "forgery_mac" in intents and "poly1305" not in ciphers:
         add_step(

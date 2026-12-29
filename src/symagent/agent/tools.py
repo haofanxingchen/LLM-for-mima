@@ -1137,7 +1137,7 @@ TOOL_SCHEMAS: List[Dict[str, Any]] = [
         "type": "function",
         "function": {
             "name": "run_advanced_primitive",
-            "description": "Run one of SymAgent's 50 advanced cryptanalytic engines: impossible_boomerang, super_sbox_inbound, quantum_resources, simon_even_mansour, diamond_herding, ml_distinguisher, biclique_partition, branch_number, monomial_prediction, fast_correlation_lfsr, mitm_preimage, invariant_subspace, truncated_diff, sponge_collision_zerosum, dag_linear_and_stats, sbox_invariants_and_equiv, trail_realizability, blind_benchmark, frontier_cipher_analysis, export_formal_models, evolve_distinguisher, spn_hull_clustering, rebound_analyze, mitm_dag_analyze, empirical_verify, audit_8bit_sboxes, dag_formal_prove, wide_trail_audit, conditional_cube_analyze, physical_fault_suite, quantum_maxdepth_eval, hash_collision_suite, neural_distinguisher_train, algebraic_stream_ao_eval, tweakey_cpsat_analyze, arx_dl_analyze, sbox_connectivity_audit, impossible_zc_prove, invariant_subspace_audit, algebraic_slide_rx_audit, aead_mode_security_lab, kb_freshness_audit, fpe_cryptanalysis_lab, sponge_zk_cryptanalysis_lab, telecom_kdf_mode_lab, quantum_circuit_depth_lab, sidechannel_masking_fault_lab, key_wrap_xts_committing_lab, key_recovery_stitcher, or zk_algebraic_solver.",
+            "description": "Run one of SymAgent's 51 advanced cryptanalytic engines: impossible_boomerang, super_sbox_inbound, quantum_resources, simon_even_mansour, diamond_herding, ml_distinguisher, biclique_partition, branch_number, monomial_prediction, fast_correlation_lfsr, mitm_preimage, invariant_subspace, truncated_diff, sponge_collision_zerosum, dag_linear_and_stats, sbox_invariants_and_equiv, trail_realizability, blind_benchmark, frontier_cipher_analysis, export_formal_models, evolve_distinguisher, spn_hull_clustering, rebound_analyze, mitm_dag_analyze, empirical_verify, audit_8bit_sboxes, dag_formal_prove, wide_trail_audit, conditional_cube_analyze, physical_fault_suite, quantum_maxdepth_eval, hash_collision_suite, neural_distinguisher_train, algebraic_stream_ao_eval, tweakey_cpsat_analyze, arx_dl_analyze, sbox_connectivity_audit, impossible_zc_prove, invariant_subspace_audit, algebraic_slide_rx_audit, aead_mode_security_lab, kb_freshness_audit, fpe_cryptanalysis_lab, sponge_zk_cryptanalysis_lab, telecom_kdf_mode_lab, quantum_circuit_depth_lab, sidechannel_masking_fault_lab, key_wrap_xts_committing_lab, key_recovery_stitcher, zk_algebraic_solver, or symagent_eval_ablation_suite.",
             "parameters": {
                 "type": "object",
                 "properties": {
@@ -1194,6 +1194,7 @@ TOOL_SCHEMAS: List[Dict[str, Any]] = [
                             "key_wrap_xts_committing_lab",
                             "key_recovery_stitcher",
                             "zk_algebraic_solver",
+                            "symagent_eval_ablation_suite",
                         ],
                     },
                     "cipher": {"type": "string", "default": "present"},
@@ -2749,6 +2750,14 @@ def execute_tool(name: str, arguments: Dict[str, Any], ctx: ToolContext) -> Dict
                 from ..analysis import zk_algebraic_solver as _zk
 
                 res = _zk.run_zk_algebraic_solver(mode=str(params.get("mode") or "all"))
+            elif prim == "symagent_eval_ablation_suite":
+                from .. import evals_benchmark as _eb
+
+                res = _eb.run_eval_ablation_suite(
+                    ctx.conn,
+                    record_db=bool(params.get("record_db", False)),
+                    export_paths=bool(params.get("export_paths", False)),
+                )
             else:
                 return {"ok": False, "result": f"unknown primitive: {prim}"}
             ok_flag = bool(res.get("verified", True))
