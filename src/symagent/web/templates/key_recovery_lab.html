@@ -4,23 +4,24 @@
 <div class="card">
   <h2>🔑 自动化密钥恢复缝合（Key-Recovery Stitching）与复杂度守卫实验室</h2>
   <p class="muted">
-    Engine #49 / MCP #41 · 端到端自动流水线：CP-SAT 证明区分器 → 精确 GF(2) 前向/后向活跃 S 盒外推 → 实测密文包络交叉验算 → 精确数据/时间/内存复杂度核算与防超码本 (2ⁿ) / 超穷举 (2ᵏ) 科学边界守卫。
+    Engine #49 / MCP #41 · 跨家族端到端自动流水线：覆盖 <strong>4-bit SPN / 8-bit SPN / ARX / GFN 共 {{ report.supported_ciphers|length }} 大密码</strong>与 <strong>差分 / 线性壳 (Matsui-FFT) / 差分-线性 (DL)</strong> 三种攻击范式，实测密文扩散包络交叉验算并强制防超码本 (2ⁿ) / 超穷举 (2ᵏ) 科学边界守卫。
   </p>
   <p>
     <strong>状态：</strong>
     {% if report.all_verified %}<span class="badge ok">ALL VERIFIED ({{ report.labs_verified }}/{{ report.labs_total }})</span>{% else %}<span class="badge warn">PARTIAL</span>{% endif %}
     · 耗时 <code>{{ report.elapsed_seconds }}s</code>
-    · 支持 <strong>{{ report.supported_ciphers|length }}</strong> 个 SPN 算法实时自定义缝合
+    · 支持 <strong>{{ report.supported_ciphers|length }}</strong> 个算法实时自定义缝合
     · <a href="/api/key-recovery-lab.json">JSON API</a>
     · <code>symagent key-recovery</code>
   </p>
 </div>
 
 <div class="card">
-  <h3>🎛️ 交互式自定义缝合求解器（CP-SAT → 前后加轮 → 实时复杂度验算）</h3>
+  <h3>🎛️ 交互式跨家族缝合求解器（24 算法 × 3 种攻击范式）</h3>
   <form id="stitch-form" style="display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end" onsubmit="runCustomStitch(event)">
     <label>算法：<select id="st-cipher">{% for c in report.supported_ciphers %}<option value="{{ c }}" {{ 'selected' if c=='present' else '' }}>{{ c }}</option>{% endfor %}</select></label>
-    <label>区分器轮数 r_dist：<input id="st-dist" type="number" min="1" max="6" value="3" style="width:70px"></label>
+    <label>攻击模式：<select id="st-mode"><option value="differential" selected>Differential（差分）</option><option value="linear_hull">Linear Hull（线性壳 + FFT）</option><option value="differential_linear">Differential-Linear（差分-线性）</option></select></label>
+    <label>区分器轮数（留空取默认）：<input id="st-dist" type="number" min="1" max="24" placeholder="auto" style="width:76px"></label>
     <label>前向加轮 r_in：<input id="st-in" type="number" min="0" max="3" value="1" style="width:70px"></label>
     <label>后向加轮 r_out：<input id="st-out" type="number" min="0" max="3" value="1" style="width:70px"></label>
     <button type="submit" class="btn primary">运行端到端缝合</button>
@@ -52,9 +53,60 @@
   </table>
 </div>
 
+{% if report.labs.cross_family_8bit_arx_gfn_stitch %}
+{% set l5 = report.labs.cross_family_8bit_arx_gfn_stitch %}
+<div class="card">
+  <h3>2. {{ l5.title }}</h3>
+  <p>覆盖家族：<code>{{ l5.families|join(' · ') }}</code> · 合法攻击：<strong>{{ l5.valid_attacks_count }}/{{ l5.ciphers_tested }}</strong> · 全部具体轮包络验算：<code>{{ l5.all_envelopes_empirically_verified }}</code></p>
+  <table>
+    <thead><tr><th>算法</th><th>架构家族</th><th>攻击轮数 / 总轮</th><th>区分器 log₂p</th><th>猜测子密钥</th><th>数据 log₂D</th><th>总时间 log₂T / k</th><th>包络验算</th><th>合法性</th></tr></thead>
+    <tbody>
+      {% for x in l5['items'] %}
+      <tr>
+        <td><strong>{{ x.cipher }}</strong> (<code>{{ x.slug }}</code>)</td>
+        <td><span class="badge info">{{ x.family }}</span></td>
+        <td><code>{{ x.attacked_rounds }}/{{ x.total_rounds }}</code></td>
+        <td><code>2^{{ x.dist_prob_log2 }}</code></td>
+        <td><code>{{ x.guessed_key_bits }}b</code></td>
+        <td><code>{{ x.data_log2 }}</code></td>
+        <td><code>{{ x.time_total_log2 }}</code> / {{ x.key_bits }}b</td>
+        <td>{{ '✅' if x.envelope_ok else '❌' }}</td>
+        <td>{% if x.valid_attack %}<span class="badge ok">VALID</span>{% else %}<span class="badge warn">REJECTED</span>{% endif %}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endif %}
+
+{% if report.labs.linear_hull_and_dl_stitch_comparison %}
+{% set l6 = report.labs.linear_hull_and_dl_stitch_comparison %}
+<div class="card">
+  <h3>3. {{ l6.title }}</h3>
+  <p>Matsui-FFT 加速启用：<code>{{ l6.linear_fft_accelerated }}</code></p>
+  <table>
+    <thead><tr><th>算法</th><th>攻击范式</th><th>攻击轮数</th><th>相关性 log₂</th><th>数据 log₂D</th><th>总时间 log₂T</th><th>FFT 加速收益 (bits)</th><th>合法性</th></tr></thead>
+    <tbody>
+      {% for x in l6['items'] %}
+      <tr>
+        <td><strong>{{ x.cipher }}</strong></td>
+        <td><span class="badge info">{{ x.attack_mode }}</span></td>
+        <td>{{ x.attacked_rounds }}r</td>
+        <td><code>2^{{ x.metric_log2 }}</code></td>
+        <td><code>{{ x.data_log2 }}</code></td>
+        <td><code>{{ x.time_total_log2 }}</code></td>
+        <td><code>+{{ x.fft_gain_bits }}b</code></td>
+        <td>{% if x.valid_attack %}<span class="badge ok">VALID</span>{% else %}<span class="badge warn">REJECTED</span>{% endif %}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endif %}
+
 {% set l2 = report.labs.bitperm_vs_mds_key_explosion %}
 <div class="card">
-  <h3>2. {{ l2.title }}</h3>
+  <h3>4. {{ l2.title }}</h3>
   <ul>
     <li>PRESENT (Bit-Perm) 外围后向猜测子密钥：<code>{{ l2.present_out_subkey_bits }}b</code>（密文过滤 <code>{{ l2.present_ct_filter_bits }}b</code>）</li>
     <li>KLEIN (MDS) 外围后向猜测子密钥：<code>{{ l2.klein_out_subkey_bits }}b</code> · LED (MDS) 外围后向猜测子密钥：<code>{{ l2.led_out_subkey_bits }}b</code>（密文过滤 <code>{{ l2.led_ct_filter_bits }}b</code>）</li>
@@ -64,7 +116,7 @@
 
 {% set l3 = report.labs.anti_overclaim_boundary_gate %}
 <div class="card">
-  <h3>3. {{ l3.title }}</h3>
+  <h3>5. {{ l3.title }}</h3>
   <ul>
     <li>超码本伪攻击（PRESENT 17r, p=2⁻⁶⁶）成功拦截：<code>{{ l3.overclaimed_case_rejected }}</code>（理由：<code>{{ l3.rejection_reasons|join('; ') }}</code>）</li>
     <li>合法 5 轮 GIFT-64 攻击放行：<code>{{ l3.valid_5r_gift_accepted }}</code>（<code>D=2^{{ l3.valid_5r_gift_data_log2 }}</code>, <code>T=2^{{ l3.valid_5r_gift_time_log2 }}</code>）</li>
@@ -73,7 +125,7 @@
 
 {% set l4 = report.labs.low_latency_tweakable_stitch %}
 <div class="card">
-  <h3>4. {{ l4.title }}</h3>
+  <h3>6. {{ l4.title }}</h3>
   <table>
     <thead><tr><th>算法</th><th>攻击轮数</th><th>区分器概率</th><th>数据 log₂D</th><th>总时间 log₂T</th><th>合法性</th></tr></thead>
     <tbody>
@@ -89,13 +141,16 @@
 async function runCustomStitch(ev) {
   ev.preventDefault();
   const c = document.getElementById('st-cipher').value;
+  const am = document.getElementById('st-mode').value;
   const dr = document.getElementById('st-dist').value;
   const ri = document.getElementById('st-in').value;
   const ro = document.getElementById('st-out').value;
   const box = document.getElementById('st-out-box');
   box.style.display = 'block';
-  box.textContent = 'Running CP-SAT distinguisher + exact GF(2) stitching...';
-  const resp = await fetch(`/api/key-recovery/stitch.json?cipher=${encodeURIComponent(c)}&dist_rounds=${dr}&r_in=${ri}&r_out=${ro}`);
+  box.textContent = 'Running end-to-end key-recovery stitching + empirical envelope verification...';
+  const qs = new URLSearchParams({ cipher: c, attack_mode: am, r_in: ri, r_out: ro });
+  if (dr) qs.set('dist_rounds', dr);
+  const resp = await fetch(`/api/key-recovery/stitch.json?${qs.toString()}`);
   const data = await resp.json();
   box.textContent = JSON.stringify(data, null, 2);
 }

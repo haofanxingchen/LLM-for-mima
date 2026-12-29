@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+import json
+import re
 from pathlib import Path
 from typing import Any, Dict
 
@@ -214,12 +216,46 @@ def create_app(db_path: Path | None = None) -> Flask:
         payload = request.get_json(silent=True) or {}
         prompt = str(payload.get("prompt") or "").strip()
         mode = str(payload.get("mode") or "auto").strip()
+        model_override = str(payload.get("model") or "").strip() or None
         if not prompt:
             return jsonify({"error": "missing prompt"}), 400
         try:
-            return jsonify(copilot_lib.execute_copilot_request(conn, prompt, mode=mode, plan_only=False))
+            return jsonify(
+                copilot_lib.execute_copilot_request(
+                    conn, prompt, mode=mode, plan_only=False, model_override=model_override
+                )
+            )
         except Exception as exc:
             return jsonify({"error": str(exc)}), 400
+
+    @app.route("/api/copilot/stream", methods=["POST"])
+    def api_copilot_stream():
+        from flask import Response, stream_with_context
+
+        payload = request.get_json(silent=True) or {}
+        prompt = str(payload.get("prompt") or "").strip()
+        mode = str(payload.get("mode") or "auto").strip()
+        model_override = str(payload.get("model") or "").strip() or None
+        if not prompt:
+            return jsonify({"error": "missing prompt"}), 400
+
+        def _generate():
+            sconn = init_db(db_path) if db_path is not None else init_db()
+            try:
+                for evt in copilot_lib.stream_copilot_request(
+                    sconn, prompt, mode=mode, model_override=model_override
+                ):
+                    yield f"data: {json.dumps(evt, ensure_ascii=False)}\n\n"
+            except Exception as exc:
+                yield f"data: {json.dumps({'type': 'error', 'error': str(exc)}, ensure_ascii=False)}\n\n"
+            finally:
+                sconn.close()
+
+        return Response(
+            stream_with_context(_generate()),
+            mimetype="text/event-stream",
+            headers={"Cache-Control": "no-cache", "X-Accel-Buffering": "no"},
+        )
 
     @app.route("/api/copilot/history")
     def api_copilot_history():
@@ -1352,6 +1388,92 @@ def create_app(db_path: Path | None = None) -> Flask:
             get_db(), q, limit=int(request.args.get("limit", 8)), paper=request.args.get("paper")
         ))
 
+    def _handle_library_upload():
+        import tempfile
+
+        conn = get_db()
+        up = request.files.get("file")
+        if not up or not up.filename:
+            raise ValueError("请选择要上传的 .pdf / .txt / .md 文件")
+        raw_name = Path(up.filename).name
+        suffix = Path(raw_name).suffix.lower()
+        if suffix not in (".pdf", ".txt", ".md", ".markdown", ".tex"):
+            raise ValueError(f"不支持的文件类型 {suffix}（仅支持 .pdf / .txt / .md / .tex）")
+        data_bytes = up.read()
+        if not data_bytes:
+            raise ValueError("上传文件内容为空")
+        if len(data_bytes) > 40 * 1024 * 1024:
+            raise ValueError("单个文件超过 40 MB 上限")
+
+        paper_slug = (request.form.get("paper_slug") or "").strip() or None
+        title = (request.form.get("title") or "").strip() or None
+        authors = (request.form.get("authors") or "").strip() or None
+        year_raw = (request.form.get("year") or "").strip()
+        year = int(year_raw) if year_raw.isdigit() else None
+        venue = (request.form.get("venue") or "").strip() or None
+        auto_distill = (request.form.get("auto_distill") or "1").strip().lower() not in ("0", "false", "no", "off")
+        use_llm = (request.form.get("use_llm") or "1").strip().lower() not in ("0", "false", "no", "off")
+
+        with tempfile.TemporaryDirectory(prefix="symagent_lib_up_") as tmpdir:
+            safe_name = re.sub(r"[^A-Za-z0-9._\-\u4e00-\u9fff]+", "_", raw_name).strip("._") or f"paper{suffix}"
+            tmp_path = Path(tmpdir) / safe_name
+            tmp_path.write_bytes(data_bytes)
+            paper = library_lib.add_file(
+                conn,
+                tmp_path,
+                paper_slug=paper_slug,
+                title=title,
+                authors=authors,
+                year=year,
+                venue=venue,
+            )
+
+        distill_res = None
+        if auto_distill:
+            try:
+                distill_res = library_lib.distill_cards_for_paper(
+                    conn, paper["paper_id"], use_llm=use_llm
+                )
+            except Exception as exc:
+                distill_res = {"ok": False, "error": str(exc), "cards_created": 0}
+        return {"ok": True, "paper": paper, "distill": distill_res}
+
+    @app.route("/library/upload", methods=["POST"])
+    def library_upload_form():
+        try:
+            res = _handle_library_upload()
+            p = res["paper"]
+            d = res.get("distill") or {}
+            flash(
+                f"已归档《{p['title']}》（{p.get('total_pages')} 页），"
+                f"自动提炼待审知识卡 {d.get('cards_created', 0)} 张（引擎：{d.get('engine_used', '-')}）。",
+                "good",
+            )
+        except Exception as exc:
+            flash(f"上传失败：{exc}", "warn")
+        return redirect(url_for("library_page"))
+
+    @app.route("/api/library/upload", methods=["POST"])
+    def api_library_upload():
+        try:
+            return jsonify(_handle_library_upload())
+        except Exception as exc:
+            return jsonify({"ok": False, "error": str(exc)}), 400
+
+    @app.route("/api/library/paper/<paper_id>/distill", methods=["POST"])
+    def api_library_distill(paper_id: str):
+        conn = get_db()
+        payload = request.get_json(silent=True) or {}
+        use_llm = bool(payload.get("use_llm", True))
+        model_override = str(payload.get("model") or "").strip() or None
+        try:
+            res = library_lib.distill_cards_for_paper(
+                conn, paper_id, use_llm=use_llm, model_override=model_override
+            )
+            return jsonify(res)
+        except Exception as exc:
+            return jsonify({"ok": False, "error": str(exc)}), 400
+
     @app.route("/living-memory")
     def living_memory_page():
         return render_template(
@@ -2217,11 +2339,17 @@ def create_app(db_path: Path | None = None) -> Flask:
         from ..analysis import key_recovery_stitcher
 
         cipher = request.args.get("cipher", "present").strip().lower()
+        attack_mode = request.args.get("attack_mode", "differential").strip().lower()
         try:
-            dr = max(1, min(8, int(request.args.get("dist_rounds", "3"))))
+            dr_raw = request.args.get("dist_rounds", "").strip()
+            dr = max(1, min(32, int(dr_raw))) if dr_raw else None
             ri = max(0, min(4, int(request.args.get("r_in", "1"))))
             ro = max(0, min(4, int(request.args.get("r_out", "1"))))
-            return jsonify(key_recovery_stitcher.stitch_spn_key_recovery(cipher, dist_rounds=dr, r_in=ri, r_out=ro))
+            return jsonify(
+                key_recovery_stitcher.stitch_key_recovery(
+                    cipher, dist_rounds=dr, r_in=ri, r_out=ro, attack_mode=attack_mode
+                )
+            )
         except Exception as exc:
             return jsonify({"error": str(exc)}), 400
 
@@ -2289,6 +2417,19 @@ def create_app(db_path: Path | None = None) -> Flask:
     def api_eval_bench_json():
         refresh = request.args.get("refresh", "0").strip() in ("1", "true", "yes")
         return jsonify(_get_eval_bench_data(get_db(), refresh=refresh))
+
+    @app.route("/api/eval-bench/live", methods=["POST"])
+    def api_eval_bench_live():
+        from .. import evals_benchmark
+
+        payload = request.get_json(silent=True) or {}
+        model = str(payload.get("model") or "").strip() or None
+        limit = max(1, min(12, int(payload.get("limit", 4) or 4)))
+        export = bool(payload.get("export", False))
+        res = evals_benchmark.run_live_llm_ablation(
+            get_db(), model=model, limit=limit, export_paths=export
+        )
+        return jsonify(res), (200 if res.get("ok") else 400)
 
     @app.route("/api/formal-export.json")
     def api_formal_export_json():

@@ -33,17 +33,34 @@ def _size(messages: List[Dict[str, Any]]) -> int:
 
 def compact_messages(messages: List[Dict[str, Any]], max_chars: int = 500_000,
                      keep_last: int = 8) -> tuple:
-    """Drop bulky historical tool outputs while keeping recent context."""
+    """Drop bulky historical tool outputs while preserving valid assistant/tool pairing
+    and DeepSeek reasoning_content turn boundaries."""
     before = _size(messages)
     if before <= max_chars or len(messages) <= keep_last + 1:
         return messages, False
     head = messages[0] if messages and messages[0].get("role") == "system" else None
     body = messages[1:] if head else list(messages)
     cut = max(0, len(body) - keep_last)
+    # Never slice right between an assistant(tool_calls) and its matching tool responses.
+    if 0 < cut < len(body) and body[cut].get("role") == "tool":
+        run_start = cut
+        while run_start > 0 and body[run_start - 1].get("role") == "tool":
+            run_start -= 1
+        if (
+            run_start > 0
+            and body[run_start - 1].get("role") == "assistant"
+            and body[run_start - 1].get("tool_calls")
+        ):
+            cut = run_start - 1
     old, tail = body[:cut], body[cut:]
+    last_user_in_tail = -1
+    for i, m in enumerate(tail):
+        if m.get("role") == "user":
+            last_user_in_tail = i
     compacted: List[Dict[str, Any]] = []
     for message in old:
         item = dict(message)
+        item.pop("reasoning_content", None)
         if item.get("role") == "tool":
             content = str(item.get("content") or "")
             item["content"] = f"[compacted tool result: original {len(content)} chars]"
@@ -51,9 +68,15 @@ def compact_messages(messages: List[Dict[str, Any]], max_chars: int = 500_000,
             content = str(item.get("content") or "")
             item["content"] = content[:400]
             # Keep tool_calls so the assistant/tool message pairing remains
-            # valid for the OpenAI-compatible API.
+            # valid for the OpenAI/DeepSeek-compatible API.
         compacted.append(item)
-    out = ([head] if head else []) + compacted + tail
+    cleaned_tail: List[Dict[str, Any]] = []
+    for idx, message in enumerate(tail):
+        item = dict(message)
+        if item.get("role") == "assistant" and last_user_in_tail >= 0 and idx < last_user_in_tail:
+            item.pop("reasoning_content", None)
+        cleaned_tail.append(item)
+    out = ([head] if head else []) + compacted + cleaned_tail
     return out, True
 
 

@@ -1,9 +1,11 @@
 from __future__ import annotations
 
+import inspect
 import json
+import re
 import sqlite3
 import time
-from typing import Any, Dict, List, Optional
+from typing import Any, Callable, Dict, List, Optional, Tuple
 
 from .. import living_memory, roles, usage
 from .. import skills as skills_lib
@@ -11,8 +13,13 @@ from ..config import load_config
 from ..db import jdump
 from ..research import pipeline
 from . import sessions
-from .llm import LLMClient, LLMError
-from .tools import TOOL_SCHEMAS, ToolContext, execute_tool
+from .llm import LLMClient, LLMError, detect_model_profile, sanitize_messages_for_model
+from .tools import (
+    TOOL_SCHEMAS,
+    ToolContext,
+    execute_tool,
+    route_tool_schemas,
+)
 
 # Read-only tools are prone to A->B->A->B oscillation when a model is stuck.
 READ_ONLY_TOOLS = {
@@ -26,26 +33,22 @@ READ_ONLY_TOOLS = {
 
 SYSTEM_PROMPT = """你是 SymAgent 的自主科研规划与执行智能体，服务对象是对称密码分析与设计研究用户。
 
-核心交互原则（用户友好 + 高度自主）：
-- 用户只需用自然语言提出目标（例如“帮我分析 SPECK32 并导出 SAT/SMT 模型”“对比 PRESENT 和 GIFT 的 S 盒”“分析 Deoxys-BC-256 相关调柄密钥”），你应当**主动拆解计划、直接调用工具完成实验与独立复核、输出清晰直观的中文结论与下一步建议**，不要把繁琐的参数或步骤拆解推回给用户。
+核心交互原则（用户友好 + 高度自主 + 零编造）：
+- 用户只需用自然语言提出目标（例如“帮我分析 SPECK32 并导出 SAT/SMT 模型”“对比 PRESENT 和 GIFT 的 S 盒”“为 AES/SM4/SPECK 缝合缩减轮密钥恢复”），你应当**主动拆解计划、直接调用工具完成实验与独立复核、输出清晰直观的中文结论与下一步建议**，不要把繁琐的参数或步骤拆解推回给用户。
 - 优先使用 `semantic_kb_search`（跨语种混合语义+FTS5 检索）与 `get_research_context` 快速定位目标算法、标准、文献、方法卡与历史教训。
-- 任何新结果或分析结论必须经过独立复核，并严格区分：缩减轮特征/区分器 vs hull 下界 vs 完整密钥恢复；绝不编造论文、复杂度或实验数据。
+- 若当前工具列表中未展开所需专用工具，可调用 `load_tool_group` 按需加载（如 `cryptanalysis_solvers`、`formal_dag_repro`、`research_planning`、`library_memory`、`games_oracle`、`compute_workspace`、`blind_review`）。
+- 任何新结果或分析结论必须经过独立复核，并严格区分：缩减轮特征/区分器 vs hull 下界 vs 完整密钥恢复；绝不编造论文、复杂度或实验数据；`feasible` 不能写成 `optimal`，基线复现不能写成“首次/新颖”。
 - 下结论前视需要调用 `check_claim_contract`；结束时调用 `finish`，输出结构化中文报告（核心结论、实测数据、边界说明、推荐下一步）。
 
 当前平台已实现（全量最新能力）：
-- **55/55 算法档案与参考实现**、**149/149 官方/参考测试向量全部通过**，覆盖 7 个全套 SPN（PRESENT/GIFT/RECTANGLE/SKINNY/LED/MIDORI/PRINCE）、AES、ARIA、Deoxys-BC、QARMA-64、Serpent、LowMC、ARX（SPECK/SIMON/LEA/CHAM/SPARX/Alzette/BLAKE2s/BLAKE3/SipHash/Chaskey/ChaCha20/Salsa20）、AEAD（Ascon/Grain-128AEAD/ChaCha20-Poly1305）、流密码（Trivium/Grain/ZUC）、Hash/海绵（MD5/SHA-1/SHA-256/SHA-512/SHA-3/SM3/PHOTON/Gimli/Xoodoo）、算术化友好置换（Poseidon2）与一次性多项式 MAC（Poly1305）；
-- **40 张可执行方法卡（0 reference-only）**、**433 篇零重复核验文献**、**58 项标准规范**、**200 条攻击基准**、**60 个开源工具模板**、**219 份技能包**与 **80 篇可一键运行并独立复核的论文复现**；
-- **76 个 Agent 工具与 21 个高级原语**（`run_advanced_primitive`）：包含 CLAASP 级统一 `CipherDAG`（差分/精确线性 Wallen 自动机/Autoguess/雪崩 SAC+BIC）、多格式形式化模型导出（DIMACS CNF+PySAT / SMT-LIB2+Z3 / CPLEX LP / MiniZinc）、sboxU 级 S 盒 CCZ 不变量与 4-bit 仿射等价求解、AlphaEvolve 进化区分器发现、AutoDiVer 多密钥可达性验证、5 项盲测发现基准（`blind_benchmark`）、不可能回旋镖、Super-Sbox 回弹、LFSR 快速相关置信传播、Splice-and-Cut MITM 原像、仿射不变子空间检测、海绵碰撞/零和与量子资源估算。
+- **350/350 算法档案与参考实现**、**762/762 官方/参考测试向量 100% 通过**，覆盖 SPN/TWEAKEY（AES/PRESENT/GIFT/SKINNY/MIDORI/LED/PRINCE/RECTANGLE/CRAFT/QARMA/Deoxys-BC/ARIA/Serpent/LowMC 等）、ARX（SPECK/SIMON/LEA/CHAM/SPARX/Alzette/ChaCha/Salsa/BLAKE2/BLAKE3/SipHash/Chaskey 等）、GFN/Feistel（DES/3DES/SM4/Camellia/CLEFIA/LBlock/TWINE/WARP/MIBS/Piccolo 等）、AEAD 与工作模式（Ascon-AEAD128/AES-GCM/GCM-SIV/CCM/OCB/XTS/KW/FF1/SM4-GCM 等）、流密码与 3GPP（Trivium/Grain/ZUC/SNOW-3G/SNOW-V/KASUMI-f9 等）、Hash/KDF/MAC（SHA-2/SHA-3/SM3/Ascon-Hash/HKDF/PBKDF2/KMAC/Poly1305/Argon2 等）及 ZK/AO 原语（Poseidon2/MiMC/Anemoi/Rescue/Tip5/Reinforced Concrete/Monolith）；
+- **56/56 可执行方法卡（0 reference-only）**、**1,050 篇严格零重复核验文献与 1,050 篇可一键运行论文复现**、**245 项国际/国密标准规范**、**685 条带出处与访问模型的攻击基准**、**175 个开源代码模板**、**1,116 份 SKILL.md 技能包**、**15 份官方 NIST/IETF 全文 PDF（347 页）与 30 张带页码知识卡**、**0 孤立全平台知识图谱**与 **17 维度 `kb-audit` 取证审计**；
+- **79 个 Agent 工具、40 个统一 `CipherDAG` 预设与 51 个高级分析引擎**（`run_advanced_primitive`）：包含多格式形式化模型导出（DIMACS CNF+PySAT / SMT-LIB2+Z3 / CPLEX LP / MiniZinc）、sboxU 级 S 盒 CCZ/BCT/FBCT/DLCT/ANF 审计、自动化密钥恢复缝合（`key_recovery_stitcher`，覆盖 4-bit/8-bit SPN 与 ARX/GFN + 防超码本/超穷举守卫）、ZK 素域插值与 CICO/Gröbner 求解（`zk_algebraic_solver`）、密钥承诺/XTS/KW 实验室（`key_wrap_xts_committing_lab`）、硬件掩码与实测 TVLA/CPA 侧信道实验室（`sidechannel_masking_fault_lab`）、量子深度与 Simon Q2 实验室（`quantum_circuit_depth_lab`）、FPE/海绵/3GPP/工作模式攻防实验室、AlphaEvolve 进化区分器、Gohr 神经区分器、17 维知识库新鲜度审计（`kb_freshness_audit`）与 `SymAgent-Eval-40` 消融评测（`symagent_eval_ablation_suite`）。
 
 常用高价值工具速查：
-- `semantic_kb_search` / `get_research_context` / `search_skills` / `load_skill`：跨语种语义检索、上下文包与 219 份技能指南；
-- `analyze_cipher_dag` / `run_advanced_primitive(export_formal_models)`：统一 CipherDAG 差分+线性+统计分析与 4 格式求解器模型导出；
-- `run_advanced_primitive(sbox_invariants_and_equiv)` / `analyze_sbox`：sboxU 级 S 盒审计与 4-bit 仿射等价证明；
-- `run_advanced_primitive(evolve_distinguisher)` / `evaluate_distinguisher`：进化差分-线性发现与新鲜密钥独立验证；
-- `run_advanced_primitive(trail_realizability)` / `run_advanced_primitive(blind_benchmark)`：多密钥可达性检验与 5 项盲测基准；
-- `run_advanced_primitive(frontier_cipher_analysis)`：BLAKE3 / SipHash / Deoxys-BC / Poseidon2 / Poly1305 / QARMA-64 / Serpent / LowMC 专属分析；
-- `list_paper_reproductions` / `reproduce_paper`：一键运行 80 篇已注册论文复现实验；
-- `run_experiment` / `run_hull` / `search_boomerang` / `search_differential_linear` / `search_division_property` / `check_impossible_differential` / `plan_key_recovery` / `solve_guess_and_determine` / `start_campaign` / `check_claim_contract` / `finish`。
+- `semantic_kb_search` / `get_research_context` / `get_cipher` / `get_method_card` / `load_skill`：跨语种混合检索、知识包与技能包；
+- `run_advanced_primitive`：一键调用全部 51 个高级引擎（如 `key_recovery_stitcher`、`zk_algebraic_solver`、`key_wrap_xts_committing_lab`、`sidechannel_masking_fault_lab`、`quantum_circuit_depth_lab`、`kb_freshness_audit`、`symagent_eval_ablation_suite`、`export_formal_models`、`sbox_invariants_and_equiv`、`evolve_distinguisher`、`blind_benchmark`、`impossible_zc_audit`、`tweakey_audit`、`sbox_connectivity_audit` 等）；
+- `analyze_cipher_dag` / `analyze_sbox` / `run_experiment` / `check_claim_contract` / `load_tool_group` / `finish`。
 """
 
 
@@ -60,6 +63,22 @@ AUTONOMOUS_GOAL = """自主推进一轮研究，不要只做总结：
 禁止声称“首次/新颖”；feasible 不能写成 optimal。"""
 
 
+def build_system_prompt(
+    conn: Optional[sqlite3.Connection] = None,
+    *,
+    role: Optional[str] = None,
+    skills: Optional[List[str]] = None,
+) -> str:
+    """Build a deterministic, KV-prefix-cache-stable system prompt (no dynamic memory mutations)."""
+    if role:
+        return roles.system_prompt(role, extra_skills=skills, memory_block="")
+    parts = [SYSTEM_PROMPT]
+    skill_block = skills_lib.prompt_block(None, extra=skills)
+    if skill_block:
+        parts.append(skill_block)
+    return "\n\n".join(parts)
+
+
 def _log(conn: sqlite3.Connection, role: str, message: str, payload: Optional[Dict[str, Any]] = None) -> None:
     conn.execute(
         "INSERT INTO events (experiment_id, role, message, payload_json) VALUES (NULL,?,?,?)",
@@ -70,8 +89,6 @@ def _log(conn: sqlite3.Connection, role: str, message: str, payload: Optional[Di
 
 def jaccard_similarity(text_a: str, text_b: str) -> float:
     """Word/character-bigram Jaccard similarity for CipherLab-style duplicate-post/prose guard."""
-    import re
-
     def _toks(s: str) -> set:
         low = (s or "").lower().strip()
         words = set(re.findall(r"[a-z0-9_]+", low))
@@ -86,27 +103,265 @@ def jaccard_similarity(text_a: str, text_b: str) -> float:
     return len(ta & tb) / len(ta | tb)
 
 
-def run_agent(conn: sqlite3.Connection, goal: str, max_tool_rounds: int = 12,
-              max_tokens: int = 0, max_seconds: float = 0.0,
-              system_prompt: Optional[str] = None,
-              initial_message: Optional[str] = None,
-              tools: Optional[List[Dict[str, Any]]] = None,
-              session_id: Optional[int] = None,
-              role: Optional[str] = None,
-              isolation: Optional[str] = None,
-              skills: Optional[List[str]] = None,
-              team_run_id: Optional[int] = None,
-              deadline: Optional[float] = None,
-              max_concurrent_jobs: int = 2,
-              living_memory_enabled: bool = True) -> Dict[str, Any]:
-    cfg = load_config()
-    llm_cfg = cfg["llm"]
-    client = LLMClient(
-        base_url=llm_cfg.get("base_url", ""),
-        api_key=llm_cfg.get("api_key", ""),
-        model=llm_cfg.get("model", ""),
-        timeout=int(llm_cfg.get("timeout", 120) or 120),
+def parse_tool_arguments(raw_args: Any) -> Tuple[Dict[str, Any], Optional[str]]:
+    """Resiliently parse tool-call JSON arguments with DeepSeek edge-case self-healing.
+
+    Handles:
+    - already-parsed dicts / empty strings;
+    - Markdown ```json ... ``` fenced blocks;
+    - trailing commas before '}' or ']';
+    - leading/trailing prose around a balanced JSON object.
+
+    Returns ``(args_dict, error_message_or_None)``. Never silently turns malformed
+    non-empty JSON into ``{}`` without signaling the parse error back to the model.
+    """
+    if isinstance(raw_args, dict):
+        return raw_args, None
+    if raw_args is None:
+        return {}, None
+    text = str(raw_args).strip()
+    if not text or text == "{}":
+        return {}, None
+
+    def _try_load(candidate: str) -> Optional[Dict[str, Any]]:
+        try:
+            obj = json.loads(candidate)
+            return obj if isinstance(obj, dict) else None
+        except json.JSONDecodeError:
+            return None
+
+    parsed = _try_load(text)
+    if parsed is not None:
+        return parsed, None
+
+    # Strip markdown code fences
+    cleaned = re.sub(r"^```(?:json)?\s*", "", text, flags=re.IGNORECASE)
+    cleaned = re.sub(r"\s*```$", "", cleaned).strip()
+    parsed = _try_load(cleaned)
+    if parsed is not None:
+        return parsed, None
+
+    # Strip trailing commas before closing braces/brackets
+    no_trailing = re.sub(r",\s*([}\]])", r"\1", cleaned)
+    parsed = _try_load(no_trailing)
+    if parsed is not None:
+        return parsed, None
+
+    # Extract first balanced {...} JSON object
+    start = no_trailing.find("{")
+    if start >= 0:
+        depth = 0
+        in_str = False
+        esc = False
+        for i in range(start, len(no_trailing)):
+            ch = no_trailing[i]
+            if in_str:
+                if esc:
+                    esc = False
+                elif ch == "\\":
+                    esc = True
+                elif ch == '"':
+                    in_str = False
+                continue
+            if ch == '"':
+                in_str = True
+            elif ch == "{":
+                depth += 1
+            elif ch == "}":
+                depth -= 1
+                if depth == 0:
+                    parsed = _try_load(no_trailing[start:i + 1])
+                    if parsed is not None:
+                        return parsed, None
+                    break
+
+    return {}, f"JSON 解析失败，原始参数片段：{text[:240]}"
+
+
+def extract_fallback_tool_calls(
+    content: str,
+    available_tool_names: set[str],
+    *,
+    step: int = 0,
+) -> List[Dict[str, Any]]:
+    """Fallback parser when a reasoning/DeepSeek model emits tool calls in plain text or DSML tags."""
+    if not content or not available_tool_names:
+        return []
+    extracted: List[Dict[str, Any]] = []
+
+    # Pattern 1: DeepSeek DSML markup <｜DSML｜invoke name="tool_name"> ... <｜DSML｜parameter name="k">v</...>
+    dsml_invokes = re.finditer(
+        r"<[｜|]DSML[｜|]invoke\s+name=[\"']([a-zA-Z0-9_]+)[\"'][^>]*>(.*?)</[｜|]DSML[｜|]invoke>",
+        content,
+        flags=re.DOTALL,
     )
+    for idx, match in enumerate(dsml_invokes):
+        tname = match.group(1).strip()
+        if tname not in available_tool_names:
+            continue
+        body = match.group(2)
+        args: Dict[str, Any] = {}
+        for pm in re.finditer(
+            r"<[｜|]DSML[｜|]parameter\s+name=[\"']([^\"']+)[\"'][^>]*>(.*?)</[｜|]DSML[｜|]parameter>",
+            body,
+            flags=re.DOTALL,
+        ):
+            k = pm.group(1).strip()
+            raw_v = pm.group(2).strip()
+            try:
+                args[k] = json.loads(raw_v)
+            except Exception:
+                args[k] = raw_v
+        extracted.append({
+            "id": f"dsml_call_{step}_{idx}",
+            "type": "function",
+            "function": {"name": tname, "arguments": json.dumps(args, ensure_ascii=False)},
+        })
+    if extracted:
+        return extracted
+
+    # Pattern 2: <tool_call>{ "name": "...", "arguments": {...} }</tool_call> or fenced JSON tool object
+    tag_blocks = re.findall(r"<tool_call>\s*(\{.*?\})\s*</tool_call>", content, flags=re.DOTALL)
+    if not tag_blocks:
+        tag_blocks = re.findall(r"```json\s*(\{.*?\})\s*```", content, flags=re.DOTALL)
+    for idx, blk in enumerate(tag_blocks):
+        obj, err = parse_tool_arguments(blk)
+        if err or not isinstance(obj, dict):
+            continue
+        tname = str(obj.get("name") or obj.get("tool") or "").strip()
+        if tname not in available_tool_names:
+            continue
+        targs = obj.get("arguments")
+        if targs is None:
+            targs = obj.get("params") or {}
+        if isinstance(targs, str):
+            targs, _ = parse_tool_arguments(targs)
+        if not isinstance(targs, dict):
+            targs = {}
+        extracted.append({
+            "id": f"text_call_{step}_{idx}",
+            "type": "function",
+            "function": {"name": tname, "arguments": json.dumps(targs, ensure_ascii=False)},
+        })
+    return extracted
+
+
+def compact_tool_payload(result: Any, max_chars: int = 14000) -> str:
+    """Serialize tool output into guaranteed-valid JSON within ``max_chars`` (no mid-JSON slicing!)."""
+    raw = json.dumps(result, ensure_ascii=False)
+    if len(raw) <= max_chars:
+        return raw
+
+    def _shrink(obj: Any, *, max_list: int, max_str: int, depth: int = 0) -> Any:
+        if depth > 6:
+            return "[nested-truncated]"
+        if isinstance(obj, str):
+            if len(obj) <= max_str:
+                return obj
+            return obj[:max_str] + f"…[+{len(obj) - max_str} chars]"
+        if isinstance(obj, list):
+            if len(obj) <= max_list:
+                return [_shrink(x, max_list=max_list, max_str=max_str, depth=depth + 1) for x in obj]
+            kept = [_shrink(x, max_list=max_list, max_str=max_str, depth=depth + 1) for x in obj[:max_list]]
+            kept.append({"_truncated_items": len(obj) - max_list})
+            return kept
+        if isinstance(obj, dict):
+            out: Dict[str, Any] = {}
+            for k, v in obj.items():
+                out[k] = _shrink(v, max_list=max_list, max_str=max_str, depth=depth + 1)
+            return out
+        return obj
+
+    for max_list, max_str in ((16, 1800), (8, 900), (4, 400), (2, 200)):
+        shrunk = _shrink(result, max_list=max_list, max_str=max_str)
+        encoded = json.dumps(shrunk, ensure_ascii=False)
+        if len(encoded) <= max_chars:
+            return encoded
+
+    # Final ultra-compact valid JSON summary
+    ok_flag = bool(result.get("ok")) if isinstance(result, dict) else True
+    preview = raw[: max(200, max_chars - 240)]
+    return json.dumps(
+        {
+            "ok": ok_flag,
+            "truncated": True,
+            "original_chars": len(raw),
+            "preview": preview,
+        },
+        ensure_ascii=False,
+    )
+
+
+def _init_llm_client(llm_cfg: Dict[str, Any], selected_model: str) -> Any:
+    """Instantiate LLMClient (or monkeypatched test double) safely with backward-compatible kwargs."""
+    kwargs: Dict[str, Any] = {
+        "base_url": llm_cfg.get("base_url", ""),
+        "api_key": llm_cfg.get("api_key", ""),
+        "model": selected_model,
+        "timeout": int(llm_cfg.get("timeout", 180) or 180),
+    }
+    try:
+        sig = inspect.signature(LLMClient.__init__)
+        if "provider" in sig.parameters:
+            kwargs["provider"] = str(llm_cfg.get("provider") or "")
+    except (TypeError, ValueError):
+        pass
+    return LLMClient(**kwargs)
+
+
+def run_agent(
+    conn: sqlite3.Connection,
+    goal: str,
+    max_tool_rounds: int = 12,
+    max_tokens: int = 0,
+    max_seconds: float = 0.0,
+    system_prompt: Optional[str] = None,
+    initial_message: Optional[str] = None,
+    tools: Optional[List[Dict[str, Any]]] = None,
+    session_id: Optional[int] = None,
+    role: Optional[str] = None,
+    isolation: Optional[str] = None,
+    skills: Optional[List[str]] = None,
+    team_run_id: Optional[int] = None,
+    deadline: Optional[float] = None,
+    max_concurrent_jobs: int = 2,
+    living_memory_enabled: bool = True,
+    model_override: Optional[str] = None,
+    dynamic_tools: Optional[bool] = None,
+    stream: Optional[bool] = None,
+    on_event: Optional[Callable[[Dict[str, Any]], None]] = None,
+) -> Dict[str, Any]:
+    def _emit(evt: Dict[str, Any]) -> None:
+        if on_event is not None:
+            try:
+                on_event(evt)
+            except Exception:
+                pass
+
+    cfg = load_config()
+    llm_cfg = dict(cfg.get("llm") or {})
+
+    # Role-based dual-model routing (e.g. DeepSeek-Reasoner for lead/theorist/verifier,
+    # DeepSeek-Chat for scout/experimenter/steward).
+    route_info = roles.route_role_model(role, llm_cfg) if role else None
+    selected_model = (
+        str(model_override).strip()
+        if model_override
+        else (str(route_info["model"]) if route_info and route_info.get("model") else str(llm_cfg.get("model") or ""))
+    )
+    profile = detect_model_profile(
+        selected_model,
+        str(llm_cfg.get("base_url") or ""),
+        str(llm_cfg.get("provider") or ""),
+    )
+    use_stream = bool(llm_cfg.get("stream", False)) if stream is None else bool(stream)
+    req_max_tokens = int(
+        llm_cfg.get("reasoning_max_tokens", 16384)
+        if profile["is_reasoning"]
+        else llm_cfg.get("max_tokens", 8192)
+    )
+
+    client = _init_llm_client(llm_cfg, selected_model)
     role_cfg = roles.get_role(role) if role else None
     isolation = (isolation or (role_cfg["isolation"] if role_cfg else "standard")).lower()
     allowed = roles.allowed_tools(role) if role else None
@@ -114,28 +369,38 @@ def run_agent(conn: sqlite3.Connection, goal: str, max_tool_rounds: int = 12,
     memory_block = ""
     if living_memory_enabled and isolation in living_memory.VISIBILITY:
         memory_block = living_memory.injection_text(isolation=isolation)
+
+    # Keep system prompt 100% STATIC (no dynamic living_memory mutation) so DeepSeek KV
+    # prefix caching hits across turns & sessions!
     if system_prompt is not None:
         sys_prompt = system_prompt
-    elif role:
-        sys_prompt = roles.system_prompt(role, extra_skills=skills, memory_block=memory_block)
     else:
-        parts = [SYSTEM_PROMPT]
-        skill_block = skills_lib.prompt_block(None, extra=skills)
-        if skill_block:
-            parts.append(skill_block)
-        if memory_block:
-            parts.append("## 共享活记忆（有界，按隔离模式过滤）\n" + memory_block)
-        sys_prompt = "\n\n".join(parts)
+        sys_prompt = build_system_prompt(conn, role=role, skills=skills)
 
     base_schemas = TOOL_SCHEMAS if tools is None else tools
     if allowed is not None:
-        tool_schemas = [
+        role_schemas = [
             item for item in base_schemas
             if item.get("function", {}).get("name") in allowed
-            or item.get("function", {}).get("name") in ("finish", "load_skill")
+            or item.get("function", {}).get("name") in ("finish", "load_skill", "load_tool_group")
         ]
     else:
-        tool_schemas = base_schemas
+        role_schemas = list(base_schemas)
+
+    # Intent-aware deterministic tool subset routing (prevents sending all 79 tools every turn)
+    use_dynamic_tools = (
+        bool(llm_cfg.get("dynamic_tool_routing", True))
+        if dynamic_tools is None
+        else bool(dynamic_tools)
+    )
+    active_tool_groups: List[str] = []
+    if tools is None and use_dynamic_tools and len(role_schemas) > 26:
+        tool_schemas, active_tool_groups = route_tool_schemas(goal, role_schemas)
+    else:
+        tool_schemas = sorted(
+            role_schemas,
+            key=lambda item: str((item.get("function") or {}).get("name") or ""),
+        )
 
     started = time.monotonic()
     budget_deadline = (started + float(max_seconds)) if max_seconds and max_seconds > 0 else None
@@ -159,18 +424,34 @@ def run_agent(conn: sqlite3.Connection, goal: str, max_tool_rounds: int = 12,
         base_tools = int(existing.get("tool_calls") or 0)
         sessions.save(conn, int(session_id), messages, base_tokens, base_tools, "running")
     else:
+        first_user_text = initial_message or goal
+        if memory_block and system_prompt is None:
+            first_user_text = (
+                f"{first_user_text}\n\n"
+                f"## 共享活记忆（有界，按隔离模式 {isolation} 过滤）\n{memory_block}"
+            )
         messages = [
             {"role": "system", "content": sys_prompt},
-            {"role": "user", "content": initial_message or goal},
+            {"role": "user", "content": first_user_text},
         ]
         session_id = sessions.create(
-            conn, goal, provider=llm_cfg.get("provider"), model=llm_cfg.get("model"),
+            conn, goal, provider=llm_cfg.get("provider"), model=selected_model,
             role=role, team_run_id=team_run_id, isolation=isolation,
         )
         base_tokens = 0
         base_tools = 0
         sessions.save(conn, session_id, messages, 0, 0, "running")
     ctx.session_id = int(session_id)
+
+    _emit({
+        "type": "session_started",
+        "session_id": session_id,
+        "model": selected_model,
+        "profile": profile["family"],
+        "role": role,
+        "tools_count": len(tool_schemas),
+        "tool_groups": active_tool_groups,
+    })
 
     def persist(status: str = "running", summary: Optional[str] = None,
                 finish: bool = False) -> None:
@@ -180,11 +461,23 @@ def run_agent(conn: sqlite3.Connection, goal: str, max_tool_rounds: int = 12,
         )
 
     _log(conn, "agent", f"收到研究目标：{goal}"
-         + (f"（角色={role}，隔离={isolation}）" if role else ""))
+         + (f"（角色={role}，模型={selected_model}，隔离={isolation}）" if role else f"（模型={selected_model}，工具={len(tool_schemas)}）"))
     tokens_used = 0
     tool_calls_used = 0
     recent_sigs: List[str] = []
     recent_thoughts: List[str] = []
+
+    def _call_model(
+        call_messages: List[Dict[str, Any]],
+        call_tools: Optional[List[Dict[str, Any]]],
+        temp: float,
+    ) -> Dict[str, Any]:
+        call_kwargs: Dict[str, Any] = {"tools": call_tools, "temperature": temp}
+        if req_max_tokens > 0:
+            call_kwargs["max_tokens"] = req_max_tokens
+        if use_stream and hasattr(client, "chat_stream"):
+            return client.chat_stream(call_messages, on_event=_emit, **call_kwargs)
+        return client.chat(call_messages, **call_kwargs)
 
     for step in range(max_tool_rounds):
         now = time.monotonic()
@@ -192,114 +485,183 @@ def run_agent(conn: sqlite3.Connection, goal: str, max_tool_rounds: int = 12,
             summary = f"预算停止：达到 {max_seconds}s 时间上限"
             _log(conn, "agent", summary)
             persist("budget_exceeded", summary, True)
+            _emit({"type": "completed", "status": "budget_exceeded", "summary": summary})
             return {"status": "budget_exceeded", "summary": summary,
                     "tokens_used": tokens_used, "messages": messages,
-                    "session_id": session_id}
+                    "session_id": session_id, "model": selected_model}
         if deadline is not None and now >= deadline:
             summary = "墙钟截止：团队/会话 wall-clock deadline 已到"
             _log(conn, "agent", summary)
             persist("deadline_exceeded", summary, True)
+            _emit({"type": "completed", "status": "deadline_exceeded", "summary": summary})
             return {"status": "deadline_exceeded", "summary": summary,
                     "tokens_used": tokens_used, "messages": messages,
-                    "session_id": session_id}
+                    "session_id": session_id, "model": selected_model}
         if max_tokens > 0 and tokens_used >= max_tokens:
             summary = f"预算停止：达到 {max_tokens} token 上限"
             _log(conn, "agent", summary)
             persist("budget_exceeded", summary, True)
+            _emit({"type": "completed", "status": "budget_exceeded", "summary": summary})
             return {"status": "budget_exceeded", "summary": summary,
                     "tokens_used": tokens_used, "messages": messages,
-                    "session_id": session_id}
+                    "session_id": session_id, "model": selected_model}
+
         messages, _ = sessions.compact_messages(messages, max_chars=200_000, keep_last=12)
+        outbound_messages = sanitize_messages_for_model(
+            messages,
+            model=selected_model,
+            base_url=str(llm_cfg.get("base_url") or ""),
+            provider=str(llm_cfg.get("provider") or ""),
+        )
+        _emit({"type": "llm_step_start", "step": step + 1, "model": selected_model, "tools_count": len(tool_schemas)})
         try:
-            data = client.chat(messages, tools=tool_schemas,
-                               temperature=float(llm_cfg.get("temperature", 0.1)))
+            data = _call_model(
+                outbound_messages,
+                tool_schemas,
+                float(llm_cfg.get("temperature", 0.1)),
+            )
         except LLMError as exc:
             _log(conn, "agent", f"LLM 调用失败：{exc}")
             persist("llm_error", str(exc), True)
+            _emit({"type": "error", "error": str(exc)})
             return {"status": "llm_error", "summary": str(exc), "messages": messages,
-                    "session_id": session_id}
-        usage.record_usage(conn, llm_cfg.get("provider"), llm_cfg.get("model"), "agent", data)
-        tokens_used += int((data.get("usage") or {}).get("total_tokens") or 0)
+                    "session_id": session_id, "model": selected_model}
+
+        usage.record_usage(conn, llm_cfg.get("provider"), selected_model, "agent", data)
+        usage_obj = data.get("usage") or {}
+        tokens_used += int(usage_obj.get("total_tokens") or 0)
         choice = (data.get("choices") or [{}])[0]
-        msg = choice.get("message") or {}
+        msg = dict(choice.get("message") or {})
         messages.append(msg)
-        content = msg.get("content") or ""
+
+        reasoning = str(msg.get("reasoning_content") or "")
+        if reasoning:
+            _log(conn, "agent_reasoning", reasoning[:2000])
+            if not use_stream:
+                _emit({"type": "reasoning_delta", "delta": reasoning})
+
+        content = str(msg.get("content") or "")
         if content:
             _log(conn, "agent", content[:2000])
+            if not use_stream:
+                _emit({"type": "content_delta", "delta": content})
             if recent_thoughts and jaccard_similarity(content, recent_thoughts[-1]) >= 0.78:
                 _log(conn, "agent_loop_guard", "检测到连续高相似文本输出（Jaccard>=0.78），已提醒模型避免空转。")
             recent_thoughts.append(content[:1000])
             recent_thoughts = recent_thoughts[-4:]
+
         calls = msg.get("tool_calls") or []
+        if not calls and content:
+            avail_names = {str((s.get("function") or {}).get("name") or "") for s in tool_schemas}
+            fallback_calls = extract_fallback_tool_calls(content, avail_names, step=step)
+            if fallback_calls:
+                calls = fallback_calls
+                msg["tool_calls"] = fallback_calls
+                _log(conn, "agent", f"从文本/DSML 回退解析到 {len(fallback_calls)} 个工具调用。")
+
         if not calls:
             persist("completed", content, True)
+            _emit({"type": "completed", "status": "completed", "summary": content, "tokens_used": tokens_used})
             return {"status": "completed", "summary": content, "messages": messages,
-                    "session_id": session_id}
+                    "session_id": session_id, "tokens_used": tokens_used, "model": selected_model}
 
         for tc in calls:
             fn = tc.get("function") or {}
-            name = fn.get("name", "")
+            name = str(fn.get("name") or "")
             raw_args = fn.get("arguments", "{}")
-            try:
-                args = json.loads(raw_args) if isinstance(raw_args, str) else (raw_args or {})
-            except json.JSONDecodeError:
-                args = {}
+            args, parse_err = parse_tool_arguments(raw_args)
             _log(conn, "tool_call", f"{name}({raw_args})")
-            sig = name + "|" + json.dumps(args, ensure_ascii=False, sort_keys=True)[:500]
-            guard_reason = None
-            if name != "finish":
-                if len(recent_sigs) >= 2 and recent_sigs[-1] == sig and recent_sigs[-2] == sig:
-                    guard_reason = f"连续第 3 次相同调用 {name} 已拦截（loop_guard）；请改用已有结果、换参数或 finish 总结。"
-                elif (len(recent_sigs) >= 4 and recent_sigs[-1] == recent_sigs[-3]
-                      and recent_sigs[-2] == recent_sigs[-4] and name in READ_ONLY_TOOLS
-                      and recent_sigs[-1].split("|", 1)[0] in READ_ONLY_TOOLS):
-                    guard_reason = f"只读工具 2-周期振荡已拦截（{name} ↔ {recent_sigs[-2].split('|', 1)[0]}，loop_guard）；请基于已读信息行动或 finish。"
-            if guard_reason:
-                result = {"ok": False, "result": guard_reason}
-                _log(conn, "agent_loop_guard", guard_reason, {"tool": name, "args": args})
+            _emit({"type": "tool_call_start", "step": step + 1, "tool": name, "arguments": args})
+
+            if parse_err is not None:
+                result: Dict[str, Any] = {
+                    "ok": False,
+                    "error": "json_parse_error",
+                    "result": (
+                        f"工具 `{name}` 参数 JSON 解析失败（{parse_err}）。"
+                        "请输出严格合法的 JSON 对象（双引号键名、无尾逗号、无 Markdown 代码块）后重试。"
+                    ),
+                }
             else:
-                try:
-                    result = execute_tool(name, args, ctx)
-                except Exception as exc:  # tool errors must not kill the session
-                    result = {"ok": False, "result": f"tool {name} raised {type(exc).__name__}: {exc}"}
-                recent_sigs.append(sig)
-                recent_sigs = recent_sigs[-8:]
+                sig = name + "|" + json.dumps(args, ensure_ascii=False, sort_keys=True)[:500]
+                guard_reason = None
+                if name != "finish":
+                    if len(recent_sigs) >= 2 and recent_sigs[-1] == sig and recent_sigs[-2] == sig:
+                        guard_reason = f"连续第 3 次相同调用 {name} 已拦截（loop_guard）；请改用已有结果、换参数或 finish 总结。"
+                    elif (len(recent_sigs) >= 4 and recent_sigs[-1] == recent_sigs[-3]
+                          and recent_sigs[-2] == recent_sigs[-4] and name in READ_ONLY_TOOLS
+                          and recent_sigs[-1].split("|", 1)[0] in READ_ONLY_TOOLS):
+                        guard_reason = f"只读工具 2-周期振荡已拦截（{name} ↔ {recent_sigs[-2].split('|', 1)[0]}，loop_guard）；请基于已读信息行动或 finish。"
+                if guard_reason:
+                    result = {"ok": False, "result": guard_reason}
+                    _log(conn, "agent_loop_guard", guard_reason, {"tool": name, "args": args})
+                    _emit({"type": "loop_guard", "tool": name, "reason": guard_reason})
+                else:
+                    try:
+                        result = execute_tool(name, args, ctx)
+                    except Exception as exc:  # tool errors must not kill the session
+                        result = {"ok": False, "result": f"tool {name} raised {type(exc).__name__}: {exc}"}
+                    recent_sigs.append(sig)
+                    recent_sigs = recent_sigs[-8:]
+                    # Dynamically unlock extra tool group if requested!
+                    if name == "load_tool_group" and result.get("ok"):
+                        grp = str(args.get("group") or "").strip().lower()
+                        if grp and grp not in active_tool_groups:
+                            active_tool_groups.append(grp)
+                            tool_schemas, active_tool_groups = route_tool_schemas(
+                                goal, role_schemas, active_groups=active_tool_groups
+                            )
+
             tool_calls_used += 1
-            payload = json.dumps(result, ensure_ascii=False)
+            payload = compact_tool_payload(result, max_chars=14000)
             _log(conn, "tool_result", f"{name} -> {payload[:1500]}")
+            _emit({
+                "type": "tool_call_result",
+                "step": step + 1,
+                "tool": name,
+                "ok": bool(result.get("ok")),
+                "preview": payload[:600],
+            })
             messages.append(
                 {
                     "role": "tool",
                     "tool_call_id": tc.get("id", f"call_{step}"),
-                    "content": payload[:20000],
+                    "content": payload,
                 }
             )
             persist("running")
-            if name == "finish":
+            if name == "finish" and parse_err is None:
                 summary = (result.get("result") or {}).get("summary", "")
                 persist("completed", summary, True)
+                _emit({"type": "completed", "status": "completed", "summary": summary, "tokens_used": tokens_used})
                 return {
                     "status": "completed",
                     "summary": summary,
                     "messages": messages,
                     "session_id": session_id,
+                    "tokens_used": tokens_used,
+                    "model": selected_model,
                 }
+
     # Ask for a final summary without allowing more tool calls.
     try:
-        data = client.chat(
+        summary_messages = sanitize_messages_for_model(
             messages + [{"role": "user", "content": "请现在只输出最终总结：做了什么、证据、边界、下一步。不要再调用工具。"}],
-            tools=None,
-            temperature=0.1,
+            model=selected_model,
+            base_url=str(llm_cfg.get("base_url") or ""),
+            provider=str(llm_cfg.get("provider") or ""),
         )
-        usage.record_usage(conn, llm_cfg.get("provider"), llm_cfg.get("model"), "agent_summary", data)
+        data = _call_model(summary_messages, None, 0.1)
+        usage.record_usage(conn, llm_cfg.get("provider"), selected_model, "agent_summary", data)
         content = ((data.get("choices") or [{}])[0].get("message") or {}).get("content", "")
     except LLMError:
         content = ""
     summary = content or "达到最大工具调用轮数"
     _log(conn, "agent", summary[:2000])
     persist("max_rounds", summary, True)
+    _emit({"type": "completed", "status": "max_rounds", "summary": summary, "tokens_used": tokens_used})
     return {"status": "max_rounds", "summary": summary, "messages": messages,
-            "session_id": session_id}
+            "session_id": session_id, "tokens_used": tokens_used, "model": selected_model}
 
 
 def run_offline(conn: sqlite3.Connection, cipher: str = "present", max_rounds: int = 4,

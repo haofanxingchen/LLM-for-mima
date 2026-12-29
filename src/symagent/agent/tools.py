@@ -8,7 +8,7 @@ import sys
 import time
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Any, Dict, List, Optional
+from typing import Any, Dict, List, Optional, Sequence, Tuple
 
 import yaml
 
@@ -1263,7 +1263,222 @@ TOOL_SCHEMAS: List[Dict[str, Any]] = [
             },
         },
     },
+    {
+        "type": "function",
+        "function": {
+            "name": "load_tool_group",
+            "description": "Dynamically unlock an additional specialized tool group into the current agent session (keeps prompt compact for DeepSeek prefix caching). Groups: cryptanalysis_solvers, formal_dag_repro, research_planning, library_memory, games_oracle, compute_workspace, blind_review, all.",
+            "parameters": {
+                "type": "object",
+                "properties": {
+                    "group": {
+                        "type": "string",
+                        "enum": [
+                            "cryptanalysis_solvers",
+                            "formal_dag_repro",
+                            "research_planning",
+                            "library_memory",
+                            "games_oracle",
+                            "compute_workspace",
+                            "blind_review",
+                            "all",
+                        ],
+                    },
+                },
+                "required": ["group"],
+            },
+        },
+    },
 ]
+
+# Deterministic core + domain tool groups for DeepSeek-friendly compact tool routing.
+CORE_TOOL_NAMES: tuple[str, ...] = (
+    "semantic_kb_search",
+    "search_kb",
+    "get_cipher",
+    "get_research_context",
+    "get_method_card",
+    "get_capabilities",
+    "run_advanced_primitive",
+    "analyze_sbox",
+    "analyze_cipher_dag",
+    "run_experiment",
+    "check_claim_contract",
+    "load_skill",
+    "load_tool_group",
+    "finish",
+)
+
+TOOL_GROUPS: Dict[str, tuple[str, ...]] = {
+    "cryptanalysis_solvers": (
+        "search_differential",
+        "run_hull",
+        "sample_diff",
+        "evaluate_distinguisher",
+        "check_impossible_differential",
+        "check_zero_correlation",
+        "search_division_property",
+        "search_boomerang",
+        "search_differential_linear",
+        "search_cube_attack",
+        "plan_key_recovery",
+        "estimate_attack_cost",
+        "solve_guess_and_determine",
+        "evaluate_avalanche",
+        "analyze_sha2_diff",
+        "analyze_rotational_xor",
+    ),
+    "formal_dag_repro": (
+        "analyze_cipher_dag",
+        "list_paper_reproductions",
+        "reproduce_paper",
+        "list_method_cards",
+        "search_skills",
+        "get_knowledge_graph",
+    ),
+    "research_planning": (
+        "list_experiments",
+        "get_experiment",
+        "frontier_scan",
+        "list_hypotheses",
+        "propose_hypothesis",
+        "propose_task",
+        "create_plan",
+        "list_plans",
+        "get_plan",
+        "scaffold_plan",
+        "fill_plan",
+        "run_plan",
+        "run_approved_plans",
+        "start_campaign",
+        "run_campaign",
+        "campaign_tree",
+        "verify_evidence",
+        "list_evidence",
+        "get_research_memory",
+        "extract_kb_record",
+    ),
+    "library_memory": (
+        "library_search",
+        "library_read",
+        "library_cards",
+        "library_card_add",
+        "living_memory_read",
+        "living_memory_append",
+        "living_memory_archive",
+        "get_research_memory",
+        "extract_kb_record",
+    ),
+    "games_oracle": (
+        "start_game",
+        "game_query",
+        "game_submit",
+        "game_submit_key",
+        "game_challenge",
+        "game_guess",
+        "game_replay",
+    ),
+    "compute_workspace": (
+        "read_file",
+        "write_file",
+        "run_python",
+        "get_gpu",
+        "submit_compute_job",
+        "get_compute_job",
+        "list_compute_jobs",
+        "cancel_compute_job",
+    ),
+    "blind_review": (
+        "submit_blind_review_draft",
+        "reconcile_blind_review",
+        "verify_evidence",
+        "list_evidence",
+    ),
+}
+
+_GROUP_TRIGGER_KEYWORDS: Dict[str, tuple[str, ...]] = {
+    "cryptanalysis_solvers": (
+        "差分", "线性", "回旋镖", "不可能", "零相关", "可分", "积分", "立方", "密钥恢复", "猜测",
+        "雪崩", "sha2", "rotational", "rx", "diff", "linear", "hull", "boomerang", "impossible",
+        "division", "integral", "cube", "key recovery", "stitch", "distinguisher", "区分器",
+    ),
+    "formal_dag_repro": (
+        "复现", "论文", "模型", "导出", "sat", "smt", "cnf", "z3", "milp", "dag", "claasp",
+        "reproduce", "paper", "graph", "图谱", "技能", "skill", "方法卡",
+    ),
+    "research_planning": (
+        "计划", "规划", "实验", "假设", "前沿", "推进", "战役", "证据", "抽取", "候选",
+        "plan", "campaign", "hypothesis", "frontier", "experiment", "evidence", "extract",
+    ),
+    "library_memory": (
+        "pdf", "全文", "文献库", "知识卡", "活记忆", "library", "card", "memory", "摘录", "页码",
+    ),
+    "games_oracle": (
+        "游戏", "挑战", "预言机", "game", "oracle", "challenge", "replay", "猜密钥",
+    ),
+    "compute_workspace": (
+        "python", "脚本", "代码", "文件", "作业", "gpu", "异步", "workspace", "script", "job", "read_file", "write_file",
+    ),
+    "blind_review": (
+        "盲审", "核查", "blind", "reconcile", "review",
+    ),
+}
+
+
+def detect_tool_groups(goal: str) -> List[str]:
+    """Deterministically infer relevant specialized tool groups from a Chinese/English goal."""
+    low = (goal or "").lower()
+    matched: List[str] = []
+    for group in sorted(TOOL_GROUPS.keys()):
+        if any(kw in low for kw in _GROUP_TRIGGER_KEYWORDS.get(group, ())):
+            matched.append(group)
+    # Also detect explicit tool names mentioned in the prompt!
+    for group, names in TOOL_GROUPS.items():
+        if group not in matched and any(n in low for n in names):
+            matched.append(group)
+    return matched
+
+
+def route_tool_schemas(
+    goal: str,
+    base_schemas: List[Dict[str, Any]],
+    *,
+    active_groups: Optional[Sequence[str]] = None,
+    max_auto_groups: int = 2,
+) -> Tuple[List[Dict[str, Any]], List[str]]:
+    """Select a compact, deterministically ordered tool subset for DeepSeek precision & KV cache."""
+    selected_groups: List[str] = []
+    for g in detect_tool_groups(goal)[:max_auto_groups]:
+        if g not in selected_groups:
+            selected_groups.append(g)
+    for g in active_groups or ():
+        if g == "all":
+            ordered_all = sorted(
+                base_schemas,
+                key=lambda item: str((item.get("function") or {}).get("name") or ""),
+            )
+            return ordered_all, ["all"]
+        if g in TOOL_GROUPS and g not in selected_groups:
+            selected_groups.append(g)
+
+    wanted_names = set(CORE_TOOL_NAMES)
+    for g in selected_groups:
+        wanted_names.update(TOOL_GROUPS.get(g, ()))
+
+    # Also keep any tool explicitly named verbatim in the goal prompt!
+    low_goal = (goal or "").lower()
+    for item in base_schemas:
+        nm = str((item.get("function") or {}).get("name") or "")
+        if nm and nm in low_goal:
+            wanted_names.add(nm)
+
+    # Preserve deterministic order (alphabetical by name) so KV prefix cache stays stable!
+    filtered = [
+        item for item in base_schemas
+        if str((item.get("function") or {}).get("name") or "") in wanted_names
+    ]
+    filtered.sort(key=lambda item: str((item.get("function") or {}).get("name") or ""))
+    return filtered, selected_groups
 
 
 @dataclass
@@ -1303,6 +1518,10 @@ def validate_tool_arguments(name: str, arguments: Dict[str, Any]) -> Optional[st
     schema = _SCHEMA_BY_NAME.get(name)
     if not schema or not isinstance(arguments, dict):
         return None
+    required = schema.get("required") or []
+    missing = [r for r in required if r not in arguments or arguments.get(r) is None]
+    if missing:
+        return f"工具 '{name}' 缺少必填参数：{missing}。请补全后重新调用。"
     props = schema.get("properties") or {}
     for key, val in arguments.items():
         pspec = props.get(key)
@@ -1319,13 +1538,31 @@ def validate_tool_arguments(name: str, arguments: Dict[str, Any]) -> Optional[st
 
 def execute_tool(name: str, arguments: Dict[str, Any], ctx: ToolContext) -> Dict[str, Any]:
     # Hard role boundary: enforce the allowlist before any side effect.
-    if ctx.role and name not in ("finish", "load_skill") and not roles.tool_allowed(ctx.role, name):
+    if ctx.role and name not in ("finish", "load_skill", "load_tool_group") and not roles.tool_allowed(ctx.role, name):
         return {"ok": False, "result": f"tool '{name}' is not allowed for role '{ctx.role}'"}
     if ctx.deadline is not None and time.monotonic() >= ctx.deadline and name not in ("finish",):
         return {"ok": False, "result": "wall-clock deadline reached; stop calling tools and summarize"}
     arg_err = validate_tool_arguments(name, arguments)
     if arg_err:
         return {"ok": False, "result": arg_err}
+    if name == "load_tool_group":
+        grp = str(arguments.get("group") or "").strip().lower()
+        if grp == "all":
+            tools_list = sorted(
+                str((item.get("function") or {}).get("name") or "") for item in TOOL_SCHEMAS
+            )
+            return {"ok": True, "result": {"group": "all", "unlocked_tools": tools_list, "count": len(tools_list)}}
+        if grp not in TOOL_GROUPS:
+            return {"ok": False, "result": f"unknown tool group: {grp}; choices={sorted(TOOL_GROUPS.keys())}"}
+        return {
+            "ok": True,
+            "result": {
+                "group": grp,
+                "unlocked_tools": list(TOOL_GROUPS[grp]),
+                "count": len(TOOL_GROUPS[grp]),
+                "note": "已动态加载该工具分组，下一轮即可直接调用。",
+            },
+        }
     if name == "submit_blind_review_draft":
         from .. import blind_review
 
@@ -2738,11 +2975,13 @@ def execute_tool(name: str, arguments: Dict[str, Any], ctx: ToolContext) -> Dict
                 from ..analysis import key_recovery_stitcher as _kr
 
                 if params.get("single_cipher"):
-                    res = _kr.stitch_spn_key_recovery(
+                    dr_p = params.get("dist_rounds")
+                    res = _kr.stitch_key_recovery(
                         cipher=str(params.get("single_cipher") or cipher or "present"),
-                        dist_rounds=int(params.get("dist_rounds", 3)),
+                        dist_rounds=int(dr_p) if dr_p is not None else None,
                         r_in=int(params.get("r_in", 1)),
                         r_out=int(params.get("r_out", 1)),
+                        attack_mode=str(params.get("attack_mode") or "differential"),
                     )
                 else:
                     res = _kr.run_key_recovery_stitching_lab(mode=str(params.get("mode") or "all"))

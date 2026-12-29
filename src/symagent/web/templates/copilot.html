@@ -2,15 +2,18 @@
 {% block title %}{{ platform_name }} · ✨ 智能密码分析副驾{% endblock %}
 {% block content %}
 <section class="hero">
-  <h1>✨ 智能密码分析副驾（Autonomous Copilot）</h1>
+  <h1>✨ 智能密码分析副驾（Autonomous Copilot · SSE 实时流式）</h1>
   <p>
-    只需用自然语言说出你的研究目标，SymAgent 会<strong>自动理解意图 → 检索知识库 → 规划多步实验 → 调用真实求解器/分析引擎 → 输出可复核证据报告</strong>，完全无需手动编写脚本或手工拆解步骤。
+    只需用自然语言说出你的研究目标，SymAgent 会<strong>自动理解意图 → 检索知识库 → 规划多步实验 → 调用真实求解器/分析引擎 → 实时流式呈现 DeepSeek 思考链与证据报告</strong>，完全无需手动编写脚本或手工拆解步骤。
   </p>
   <div class="toolbar" style="margin-top:12px;margin-bottom:0">
     {% if llm_status.configured %}
-      <span class="badge good">🤖 LLM 在线就绪：{{ llm_status.model }}</span>
+      <span class="badge good">🤖 LLM 在线就绪：{{ llm_status.model }} ({{ llm_status.profile }})</span>
+      {% if llm_status.supports_prefix_cache %}
+        <span class="badge info">⚡ DeepSeek KV 前缀缓存优化已启用</span>
+      {% endif %}
     {% else %}
-      <span class="badge info">⚡ 本地自主引擎就绪（无需 API Key，离线秒级执行）</span>
+      <span class="badge info">⚡ 本地自主引擎就绪（无需 API Key，SSE 逐步流式执行）</span>
     {% endif %}
     <span class="badge">{{ counts.ciphers }} 算法 · {{ counts.verified_vectors }} KAT</span>
     <span class="badge">{{ counts.papers }} 文献 · {{ counts.repro_total }} 论文复现</span>
@@ -20,7 +23,7 @@
 
 <section class="copilot-box">
   <div class="copilot-input-row">
-    <textarea id="copilot-prompt" placeholder="直接告诉我你想做什么，例如：&#10;• 帮我全面分析 SPECK32 的差分、线性与进化区分器，并导出 SAT CNF 和 SMT-LIB2 模型&#10;• 对比 PRESENT 和 GIFT 的 S 盒分支数、回旋镖均匀度与仿射等价性&#10;• 分析 Deoxys-BC-256 4 轮 RTK 活跃 S 盒并检索相关论文">{{ initial_prompt or '' }}</textarea>
+    <textarea id="copilot-prompt" placeholder="直接告诉我你想做什么，例如：&#10;• 帮我全面分析 SPECK32 的差分、线性与进化区分器，并导出 SAT CNF 和 SMT-LIB2 模型&#10;• 对比 PRESENT 和 GIFT 的 S 盒分支数、回旋镖均匀度与仿射等价性&#10;• 为 AES-128 和 SM4 执行自动化密钥恢复缝合并输出复杂度边界">{{ initial_prompt or '' }}</textarea>
   </div>
   <div class="copilot-controls">
     <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">
@@ -30,14 +33,29 @@
         <option value="local">本地极速自主引擎（完全离线、零等待）</option>
         <option value="llm">强制 LLM ReAct 智能体（需配置 API Key）</option>
       </select>
+      <label class="small muted" for="copilot-model">模型档位：</label>
+      <select id="copilot-model">
+        <option value="">默认自动路由（{{ llm_status.model }}）</option>
+        <option value="deepseek-chat">deepseek-chat（高速工具执行）</option>
+        <option value="deepseek-reasoner">deepseek-reasoner（深度推理 / R1）</option>
+      </select>
     </div>
     <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">
       <button type="button" class="btn-secondary" id="btn-plan">🗺️ 预览自主规划</button>
-      <button type="button" id="btn-run">🚀 一键自主执行</button>
+      <button type="button" id="btn-run">🚀 一键自主执行（SSE 流式）</button>
+      <button type="button" class="btn-secondary" id="btn-cancel" style="display:none">⏹ 取消执行</button>
     </div>
   </div>
   <div id="copilot-loading" class="small muted" style="display:none;margin-top:12px">
-    <span class="spinner"></span><span id="loading-text">正在理解需求、规划步骤并执行求解器验证，请稍候…</span>
+    <span class="spinner"></span><span id="loading-text">正在建立 SSE 实时流、理解需求并调度求解器…</span>
+  </div>
+  <div id="live-stream-panel" style="display:none;margin-top:12px">
+    <details id="live-reasoning-box" open style="display:none;margin-bottom:10px">
+      <summary class="small"><strong>🧠 实时思考链（DeepSeek Reasoning Stream）</strong></summary>
+      <pre id="live-reasoning-pre" class="small" style="white-space:pre-wrap;max-height:220px;overflow:auto;margin-top:6px"></pre>
+    </details>
+    <div id="live-progress-badges" style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:6px"></div>
+    <pre id="live-content-pre" class="small" style="display:none;white-space:pre-wrap;max-height:180px;overflow:auto"></pre>
   </div>
   <div id="copilot-error" class="flash warn" style="display:none;margin-top:12px"></div>
 </section>
@@ -100,10 +118,17 @@
 (function () {
   const promptEl = document.getElementById('copilot-prompt');
   const modeEl = document.getElementById('copilot-mode');
+  const modelEl = document.getElementById('copilot-model');
   const btnPlan = document.getElementById('btn-plan');
   const btnRun = document.getElementById('btn-run');
+  const btnCancel = document.getElementById('btn-cancel');
   const loadingEl = document.getElementById('copilot-loading');
   const loadingText = document.getElementById('loading-text');
+  const streamPanel = document.getElementById('live-stream-panel');
+  const reasoningBox = document.getElementById('live-reasoning-box');
+  const reasoningPre = document.getElementById('live-reasoning-pre');
+  const progressBadges = document.getElementById('live-progress-badges');
+  const contentPre = document.getElementById('live-content-pre');
   const errorEl = document.getElementById('copilot-error');
   const resultSection = document.getElementById('copilot-result');
   const badgesEl = document.getElementById('result-badges');
@@ -111,6 +136,7 @@
   const stepsEl = document.getElementById('result-steps');
   const followWrap = document.getElementById('result-followups-wrap');
   const followEl = document.getElementById('result-followups');
+  let activeAbort = null;
 
   function esc(str) {
     return String(str == null ? '' : str)
@@ -152,9 +178,17 @@
   function setBusy(busy, msg) {
     btnPlan.disabled = busy;
     btnRun.disabled = busy;
+    btnCancel.style.display = busy ? 'inline-block' : 'none';
     loadingEl.style.display = busy ? 'block' : 'none';
     if (msg) loadingText.textContent = msg;
     if (busy) errorEl.style.display = 'none';
+  }
+
+  function addProgressBadge(text, cls) {
+    const span = document.createElement('span');
+    span.className = 'badge ' + (cls || 'info');
+    span.textContent = text;
+    progressBadges.appendChild(span);
   }
 
   function renderResult(data, isPlanOnly) {
@@ -217,29 +251,97 @@
       errorEl.style.display = 'block';
       return;
     }
-    setBusy(true, planOnly ? '正在自主拆解任务并生成执行规划…' : '正在自主规划、调用底层求解器并独立核验结果…');
+    if (activeAbort) activeAbort.abort();
+    activeAbort = new AbortController();
+
+    setBusy(true, planOnly ? '正在自主拆解任务并生成执行规划…' : '正在建立 SSE 实时流并调度求解器…');
+    streamPanel.style.display = planOnly ? 'none' : 'block';
+    reasoningBox.style.display = 'none';
+    reasoningPre.textContent = '';
+    contentPre.style.display = 'none';
+    contentPre.textContent = '';
+    progressBadges.innerHTML = '';
+
     try {
-      const endpoint = planOnly ? '/api/copilot/plan' : '/api/copilot/run';
-      const resp = await fetch(endpoint, {
+      if (planOnly) {
+        const resp = await fetch('/api/copilot/plan', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ prompt, mode: modeEl.value }),
+          signal: activeAbort.signal,
+        });
+        const data = await resp.json();
+        if (!resp.ok) throw new Error(data.error || ('请求失败 HTTP ' + resp.status));
+        renderResult(data, true);
+        return;
+      }
+
+      const resp = await fetch('/api/copilot/stream', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ prompt, mode: modeEl.value }),
+        body: JSON.stringify({ prompt, mode: modeEl.value, model: modelEl.value || null }),
+        signal: activeAbort.signal,
       });
-      const data = await resp.json();
-      if (!resp.ok) {
-        throw new Error(data.error || ('请求失败 HTTP ' + resp.status));
+      if (!resp.ok || !resp.body) {
+        const txt = await resp.text();
+        throw new Error(txt || ('SSE 请求失败 HTTP ' + resp.status));
       }
-      renderResult(data, planOnly);
+      const reader = resp.body.getReader();
+      const decoder = new TextDecoder('utf-8');
+      let buf = '';
+      while (true) {
+        const { value, done } = await reader.read();
+        if (done) break;
+        buf += decoder.decode(value, { stream: true });
+        const frames = buf.split('\n\n');
+        buf = frames.pop() || '';
+        for (const frame of frames) {
+          const line = frame.trim();
+          if (!line.startsWith('data:')) continue;
+          let evt = null;
+          try { evt = JSON.parse(line.slice(5).trim()); } catch (_) { continue; }
+          if (!evt) continue;
+          if (evt.type === 'plan_ready') {
+            addProgressBadge(`🗺️ 规划 ${(evt.plan || []).length} 步`, 'info');
+          } else if (evt.type === 'session_started') {
+            addProgressBadge(`🤖 ${evt.model || 'LLM'} (${evt.tools_count || 0} 工具)`, 'info');
+          } else if (evt.type === 'reasoning_delta') {
+            reasoningBox.style.display = 'block';
+            reasoningPre.textContent += evt.delta || '';
+            reasoningPre.scrollTop = reasoningPre.scrollHeight;
+            loadingText.textContent = '🧠 DeepSeek 正在进行深度思考推导…';
+          } else if (evt.type === 'content_delta') {
+            contentPre.style.display = 'block';
+            contentPre.textContent += evt.delta || '';
+            contentPre.scrollTop = contentPre.scrollHeight;
+          } else if (evt.type === 'tool_call_start' || evt.type === 'step_start') {
+            loadingText.textContent = `⚙️ 正在执行：${evt.tool}…`;
+            addProgressBadge(`⚙️ ${evt.tool}`, '');
+          } else if (evt.type === 'tool_call_result' || evt.type === 'step_done') {
+            addProgressBadge(`${evt.ok ? '✅' : '⚠️'} ${evt.tool}`, evt.ok ? 'good' : 'warn');
+          } else if (evt.type === 'final' && evt.result) {
+            renderResult(evt.result, false);
+          } else if (evt.type === 'error') {
+            throw new Error(evt.error || '流式执行出错');
+          }
+        }
+      }
     } catch (err) {
-      errorEl.textContent = '执行出错：' + (err && err.message ? err.message : String(err));
+      if (err && err.name === 'AbortError') {
+        errorEl.textContent = '已取消当前流式执行。';
+      } else {
+        errorEl.textContent = '执行出错：' + (err && err.message ? err.message : String(err));
+      }
       errorEl.style.display = 'block';
     } finally {
+      activeAbort = null;
       setBusy(false);
     }
   }
 
   btnPlan.addEventListener('click', () => execute(true));
   btnRun.addEventListener('click', () => execute(false));
+  btnCancel.addEventListener('click', () => { if (activeAbort) activeAbort.abort(); });
   promptEl.addEventListener('keydown', (e) => {
     if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') execute(false);
   });

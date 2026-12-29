@@ -258,6 +258,10 @@ CREATE TABLE IF NOT EXISTS llm_usage (
     prompt_tokens INTEGER DEFAULT 0,
     completion_tokens INTEGER DEFAULT 0,
     total_tokens INTEGER DEFAULT 0,
+    cache_hit_tokens INTEGER DEFAULT 0,
+    cache_miss_tokens INTEGER DEFAULT 0,
+    reasoning_tokens INTEGER DEFAULT 0,
+    estimated_cost_usd REAL DEFAULT 0.0,
     created_at TEXT DEFAULT CURRENT_TIMESTAMP
 );
 
@@ -529,6 +533,15 @@ def _migrate(conn: sqlite3.Connection) -> None:
     ):
         if name not in session_columns:
             conn.execute(f"ALTER TABLE agent_sessions ADD COLUMN {name} {ddl}")
+    usage_columns = {row[1] for row in conn.execute("PRAGMA table_info(llm_usage)")}
+    for name, ddl in (
+        ("cache_hit_tokens", "INTEGER DEFAULT 0"),
+        ("cache_miss_tokens", "INTEGER DEFAULT 0"),
+        ("reasoning_tokens", "INTEGER DEFAULT 0"),
+        ("estimated_cost_usd", "REAL DEFAULT 0.0"),
+    ):
+        if name not in usage_columns:
+            conn.execute(f"ALTER TABLE llm_usage ADD COLUMN {name} {ddl}")
     conn.commit()
 
 

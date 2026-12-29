@@ -395,18 +395,25 @@ def ensure_copilot_table(conn: sqlite3.Connection) -> None:
 
 
 def llm_status() -> Dict[str, Any]:
+    from .agent.llm import detect_model_profile
+
     cfg = load_config().get("llm") or {}
     model = str(cfg.get("model") or "").strip()
     base_url = str(cfg.get("base_url") or "").strip()
     api_key = str(cfg.get("api_key") or "").strip()
-    # Local Ollama may not need api_key, remote providers do
+    provider = str(cfg.get("provider") or "default").strip()
     is_local_url = "localhost" in base_url or "127.0.0.1" in base_url
     configured = bool(model and base_url and (api_key or is_local_url))
+    profile = detect_model_profile(model, base_url, provider)
     return {
         "configured": configured,
         "model": model or "(未配置)",
+        "fast_model": str(cfg.get("fast_model") or model or "(未配置)"),
+        "reasoning_model": str(cfg.get("reasoning_model") or model or "(未配置)"),
         "base_url": base_url or "(未配置)",
-        "provider": str(cfg.get("provider") or "default"),
+        "provider": provider,
+        "profile": profile["family"],
+        "supports_prefix_cache": bool(profile["supports_prefix_cache"]),
     }
 
 
@@ -929,7 +936,9 @@ def build_autonomous_plan(conn: sqlite3.Connection, prompt: str) -> Tuple[Dict[s
             {"primitive": "algebraic_stream_ao_eval", "cipher": primary or "poseidon2", "params": {"mode": "both"}},
         )
     if "tweakey_cpsat" in intents:
-        tk_c = primary if primary in ("deoxys", "skinny", "joltik", "kiasu", "mantis", "qarma64", "qarmav2", "craft", "forkskinny") else ""
+        _tk_alias = {"deoxys-bc": "deoxys", "kiasu-bc": "kiasu"}
+        _tk_norm = _tk_alias.get(primary or "", primary or "")
+        tk_c = _tk_norm if _tk_norm in ("deoxys", "skinny", "joltik", "kiasu", "mantis", "qarma64", "qarmav2", "craft", "forkskinny") else ""
         add_step(
             f"运行 {tk_c.upper() if tk_c else '全 9 种可调分组密码'} SK vs TK1/TK2/TK3 相关调柄密钥 CP-SAT 活跃 S 盒证明",
             "基于 Jean–Nikolić–Peyrin TWEAKEY 抵消约束与精确列混合支持表求解并独立核验最小活跃 S 盒下界。",
@@ -1222,7 +1231,220 @@ def _suggest_followups(info: Dict[str, Any]) -> List[str]:
             break
         if d not in out:
             out.append(d)
-    return out[:3]
+    return out
+
+
+def stream_copilot_request(
+    conn: sqlite3.Connection,
+    prompt: str,
+    *,
+    mode: str = "auto",
+    max_tool_rounds: int = 10,
+    model_override: Optional[str] = None,
+    workspace: Optional[Path] = None,
+):
+    """Generator yielding real-time SSE event dicts for Copilot (thinking tokens, tool calls, local steps, final report)."""
+    import queue
+    import threading
+    from .db import connect as _db_connect
+
+    t0 = time.time()
+    ensure_copilot_table(conn)
+    clean_prompt = (prompt or "").strip()
+    if not clean_prompt:
+        yield {"type": "error", "error": "请输入您的研究需求"}
+        return
+
+    info, plan = build_autonomous_plan(conn, clean_prompt)
+    followups = _suggest_followups(info)
+    req_mode = str(mode or "auto").strip().lower()
+    llm_info = llm_status()
+
+    yield {
+        "type": "plan_ready",
+        "understanding": info,
+        "plan": plan,
+        "llm_status": llm_info,
+    }
+
+    engine_used = "local-autonomous"
+    llm_error_note = ""
+    llm_completed = False
+    agent_session_id: Optional[int] = None
+    executed_steps: List[Dict[str, Any]] = []
+    summary_md = ""
+    status = "completed"
+
+    if req_mode == "llm" or (req_mode == "auto" and llm_info["configured"]):
+        from .agent.loop import run_agent
+
+        pre_brief = (
+            f"用户需求：{clean_prompt}\n"
+            f"系统已自动预解析上下文：识别算法={info['ciphers']}，意图={info['intents']}，"
+            f"参考执行步骤={json.dumps([{'title': s['title'], 'tool': s['tool'], 'arguments': s['arguments']} for s in plan], ensure_ascii=False)}\n"
+            "请你作为自主科研智能体直接调用工具完成实验与独立复核（不必反问用户如何规划），完成后调用 finish 给出清晰的中文结构化研究报告与下一步建议。"
+        )
+        # Detect whether SQLite is file-backed so we can stream across a worker thread safely
+        db_file = ""
+        try:
+            db_row = conn.execute("PRAGMA database_list").fetchone()
+            db_file = str(db_row[2] if db_row and len(db_row) >= 3 else "")
+        except Exception:
+            db_file = ""
+
+        if db_file and db_file != ":memory:":
+            ev_q: "queue.Queue[Optional[Dict[str, Any]]]" = queue.Queue()
+            box: Dict[str, Any] = {}
+
+            def _worker() -> None:
+                wconn = _db_connect(Path(db_file))
+                try:
+                    box["ag"] = run_agent(
+                        wconn,
+                        goal=pre_brief,
+                        max_tool_rounds=int(max_tool_rounds),
+                        model_override=model_override,
+                        stream=True,
+                        on_event=ev_q.put,
+                    )
+                except Exception as exc:
+                    box["err"] = str(exc)
+                finally:
+                    wconn.close()
+                    ev_q.put(None)
+
+            th = threading.Thread(target=_worker, daemon=True)
+            th.start()
+            while True:
+                item = ev_q.get()
+                if item is None:
+                    break
+                yield item
+            th.join(timeout=5.0)
+            if "err" in box:
+                llm_error_note = box["err"]
+            else:
+                ag = box.get("ag") or {}
+                agent_session_id = ag.get("session_id")
+                if ag.get("status") in ("completed", "max_rounds"):
+                    llm_completed = True
+                    used_m = ag.get("model") or model_override or llm_info["model"]
+                    engine_used = f"llm-agent ({used_m})"
+                    summary_md = str(ag.get("summary") or "")
+                    executed_steps = _extract_steps_from_agent_messages(ag.get("messages") or [])
+                    status = "completed"
+                else:
+                    llm_error_note = str(ag.get("summary") or ag.get("status") or "LLM unavailable")
+        else:
+            collected: List[Dict[str, Any]] = []
+            try:
+                ag = run_agent(
+                    conn,
+                    goal=pre_brief,
+                    max_tool_rounds=int(max_tool_rounds),
+                    model_override=model_override,
+                    stream=True,
+                    on_event=collected.append,
+                )
+                for ev in collected:
+                    yield ev
+                agent_session_id = ag.get("session_id")
+                if ag.get("status") in ("completed", "max_rounds"):
+                    llm_completed = True
+                    used_m = ag.get("model") or model_override or llm_info["model"]
+                    engine_used = f"llm-agent ({used_m})"
+                    summary_md = str(ag.get("summary") or "")
+                    executed_steps = _extract_steps_from_agent_messages(ag.get("messages") or [])
+                    status = "completed"
+                else:
+                    llm_error_note = str(ag.get("summary") or ag.get("status") or "LLM unavailable")
+            except Exception as exc:
+                llm_error_note = str(exc)
+
+        if not llm_completed and req_mode == "llm":
+            status = "llm_error"
+            summary_md = f"LLM 智能体未完成（{llm_error_note}）。可切换到 `auto` 或 `local` 模式由内置自主引擎执行。"
+
+    if not llm_completed and status != "llm_error":
+        engine_used = "local-autonomous" if not llm_error_note else f"local-autonomous (LLM 回退: {llm_error_note[:60]})"
+        ws = workspace or (DATA_DIR / "copilot_workspace")
+        ws.mkdir(parents=True, exist_ok=True)
+        ctx = agent_tools.ToolContext(conn=conn, workspace=ws)
+        for item in plan:
+            yield {
+                "type": "step_start",
+                "step": item["step"],
+                "title": item["title"],
+                "tool": item["tool"],
+                "arguments": item["arguments"],
+            }
+            st0 = time.time()
+            out = agent_tools.execute_tool(item["tool"], item["arguments"], ctx)
+            ok = bool(out.get("ok"))
+            res = out.get("result")
+            step_rec = {
+                "step": item["step"],
+                "title": item["title"],
+                "reason": item["reason"],
+                "tool": item["tool"],
+                "arguments": item["arguments"],
+                "ok": ok,
+                "highlight": _summarize_step_result(item["tool"], ok, res),
+                "result": res,
+                "elapsed_seconds": round(time.time() - st0, 4),
+            }
+            executed_steps.append(step_rec)
+            yield {
+                "type": "step_done",
+                "step": step_rec["step"],
+                "title": step_rec["title"],
+                "tool": step_rec["tool"],
+                "ok": ok,
+                "highlight": step_rec["highlight"],
+                "elapsed_seconds": step_rec["elapsed_seconds"],
+            }
+        summary_md = _render_report_md(clean_prompt, info, executed_steps, engine_used, followups)
+        status = "completed" if all(s["ok"] for s in executed_steps) else "partial"
+
+    elapsed = round(time.time() - t0, 4)
+    cur = conn.execute(
+        "INSERT INTO copilot_runs (prompt, mode, engine_used, status, ciphers_json, intents_json, "
+        "plan_json, steps_json, summary_md, followups_json, elapsed_seconds, created_at) "
+        "VALUES (?,?,?,?,?,?,?,?,?,?,?,?)",
+        (
+            clean_prompt,
+            req_mode,
+            engine_used,
+            status,
+            jdump(info["ciphers"]),
+            jdump(info["intents"]),
+            jdump(plan),
+            jdump([{k: v for k, v in s.items() if k != "result"} for s in executed_steps]),
+            summary_md,
+            jdump(followups),
+            elapsed,
+            utcnow(),
+        ),
+    )
+    conn.commit()
+    run_id = int(cur.lastrowid)
+    final_payload = {
+        "id": run_id,
+        "prompt": clean_prompt,
+        "mode": req_mode,
+        "engine_used": engine_used,
+        "status": status,
+        "session_id": agent_session_id,
+        "understanding": info,
+        "plan": plan,
+        "steps": executed_steps,
+        "summary_md": summary_md,
+        "followups": followups,
+        "llm_status": llm_info,
+        "elapsed_seconds": elapsed,
+        "verified": bool(status == "completed" and (all(s["ok"] for s in executed_steps) if executed_steps else llm_completed)),
+    }
+    yield {"type": "final", "result": final_payload}[:3]
 
 
 def _render_report_md(
@@ -1319,6 +1541,7 @@ def execute_copilot_request(
     mode: str = "auto",
     plan_only: bool = False,
     max_tool_rounds: int = 10,
+    model_override: Optional[str] = None,
     workspace: Optional[Path] = None,
 ) -> Dict[str, Any]:
     """Plan and autonomously execute a natural-language cryptanalysis request."""
@@ -1368,11 +1591,17 @@ def execute_copilot_request(
                 f"参考执行步骤={json.dumps([{'title': s['title'], 'tool': s['tool'], 'arguments': s['arguments']} for s in plan], ensure_ascii=False)}\n"
                 "请你作为自主科研智能体直接调用工具完成实验与独立复核（不必反问用户如何规划），完成后调用 finish 给出清晰的中文结构化研究报告与下一步建议。"
             )
-            ag = run_agent(conn, goal=pre_brief, max_tool_rounds=int(max_tool_rounds))
+            ag = run_agent(
+                conn,
+                goal=pre_brief,
+                max_tool_rounds=int(max_tool_rounds),
+                model_override=model_override,
+            )
             agent_session_id = ag.get("session_id")
             if ag.get("status") in ("completed", "max_rounds"):
                 llm_completed = True
-                engine_used = f"llm-agent ({llm_info['model']})"
+                used_m = ag.get("model") or model_override or llm_info["model"]
+                engine_used = f"llm-agent ({used_m})"
                 summary_md = str(ag.get("summary") or "")
                 executed_steps = _extract_steps_from_agent_messages(ag.get("messages") or [])
                 status = "completed"
@@ -1468,3 +1697,216 @@ def list_copilot_runs(conn: sqlite3.Connection, limit: int = 20) -> List[Dict[st
         d["followups"] = jload(d.get("followups_json"), [])
         out.append(d)
     return out
+
+
+def stream_copilot_request(
+    conn: sqlite3.Connection,
+    prompt: str,
+    *,
+    mode: str = "auto",
+    max_tool_rounds: int = 10,
+    model_override: Optional[str] = None,
+    workspace: Optional[Path] = None,
+):
+    """Generator yielding real-time SSE event dicts for Copilot (thinking tokens, tool calls, local steps, final report)."""
+    import queue
+    import threading
+    from .db import connect as _db_connect
+
+    t0 = time.time()
+    ensure_copilot_table(conn)
+    clean_prompt = (prompt or "").strip()
+    if not clean_prompt:
+        yield {"type": "error", "error": "请输入您的研究需求"}
+        return
+
+    info, plan = build_autonomous_plan(conn, clean_prompt)
+    followups = _suggest_followups(info)
+    req_mode = str(mode or "auto").strip().lower()
+    llm_info = llm_status()
+
+    yield {
+        "type": "plan_ready",
+        "understanding": info,
+        "plan": plan,
+        "llm_status": llm_info,
+    }
+
+    engine_used = "local-autonomous"
+    llm_error_note = ""
+    llm_completed = False
+    agent_session_id: Optional[int] = None
+    executed_steps: List[Dict[str, Any]] = []
+    summary_md = ""
+    status = "completed"
+
+    if req_mode == "llm" or (req_mode == "auto" and llm_info["configured"]):
+        from .agent.loop import run_agent
+
+        pre_brief = (
+            f"用户需求：{clean_prompt}\n"
+            f"系统已自动预解析上下文：识别算法={info['ciphers']}，意图={info['intents']}，"
+            f"参考执行步骤={json.dumps([{'title': s['title'], 'tool': s['tool'], 'arguments': s['arguments']} for s in plan], ensure_ascii=False)}\n"
+            "请你作为自主科研智能体直接调用工具完成实验与独立复核（不必反问用户如何规划），完成后调用 finish 给出清晰的中文结构化研究报告与下一步建议。"
+        )
+        # Detect whether SQLite is file-backed so we can stream across a worker thread safely
+        db_file = ""
+        try:
+            db_row = conn.execute("PRAGMA database_list").fetchone()
+            db_file = str(db_row[2] if db_row and len(db_row) >= 3 else "")
+        except Exception:
+            db_file = ""
+
+        if db_file and db_file != ":memory:":
+            ev_q: "queue.Queue[Optional[Dict[str, Any]]]" = queue.Queue()
+            box: Dict[str, Any] = {}
+
+            def _worker() -> None:
+                wconn = _db_connect(Path(db_file))
+                try:
+                    box["ag"] = run_agent(
+                        wconn,
+                        goal=pre_brief,
+                        max_tool_rounds=int(max_tool_rounds),
+                        model_override=model_override,
+                        stream=True,
+                        on_event=ev_q.put,
+                    )
+                except Exception as exc:
+                    box["err"] = str(exc)
+                finally:
+                    wconn.close()
+                    ev_q.put(None)
+
+            th = threading.Thread(target=_worker, daemon=True)
+            th.start()
+            while True:
+                item = ev_q.get()
+                if item is None:
+                    break
+                yield item
+            th.join(timeout=5.0)
+            if "err" in box:
+                llm_error_note = box["err"]
+            else:
+                ag = box.get("ag") or {}
+                agent_session_id = ag.get("session_id")
+                if ag.get("status") in ("completed", "max_rounds"):
+                    llm_completed = True
+                    used_m = ag.get("model") or model_override or llm_info["model"]
+                    engine_used = f"llm-agent ({used_m})"
+                    summary_md = str(ag.get("summary") or "")
+                    executed_steps = _extract_steps_from_agent_messages(ag.get("messages") or [])
+                    status = "completed"
+                else:
+                    llm_error_note = str(ag.get("summary") or ag.get("status") or "LLM unavailable")
+        else:
+            collected: List[Dict[str, Any]] = []
+            try:
+                ag = run_agent(
+                    conn,
+                    goal=pre_brief,
+                    max_tool_rounds=int(max_tool_rounds),
+                    model_override=model_override,
+                    stream=True,
+                    on_event=collected.append,
+                )
+                for ev in collected:
+                    yield ev
+                agent_session_id = ag.get("session_id")
+                if ag.get("status") in ("completed", "max_rounds"):
+                    llm_completed = True
+                    used_m = ag.get("model") or model_override or llm_info["model"]
+                    engine_used = f"llm-agent ({used_m})"
+                    summary_md = str(ag.get("summary") or "")
+                    executed_steps = _extract_steps_from_agent_messages(ag.get("messages") or [])
+                    status = "completed"
+                else:
+                    llm_error_note = str(ag.get("summary") or ag.get("status") or "LLM unavailable")
+            except Exception as exc:
+                llm_error_note = str(exc)
+
+        if not llm_completed and req_mode == "llm":
+            status = "llm_error"
+            summary_md = f"LLM 智能体未完成（{llm_error_note}）。可切换到 `auto` 或 `local` 模式由内置自主引擎执行。"
+
+    if not llm_completed and status != "llm_error":
+        engine_used = "local-autonomous" if not llm_error_note else f"local-autonomous (LLM 回退: {llm_error_note[:60]})"
+        ws = workspace or (DATA_DIR / "copilot_workspace")
+        ws.mkdir(parents=True, exist_ok=True)
+        ctx = agent_tools.ToolContext(conn=conn, workspace=ws)
+        for item in plan:
+            yield {
+                "type": "step_start",
+                "step": item["step"],
+                "title": item["title"],
+                "tool": item["tool"],
+                "arguments": item["arguments"],
+            }
+            st0 = time.time()
+            out = agent_tools.execute_tool(item["tool"], item["arguments"], ctx)
+            ok = bool(out.get("ok"))
+            res = out.get("result")
+            step_rec = {
+                "step": item["step"],
+                "title": item["title"],
+                "reason": item["reason"],
+                "tool": item["tool"],
+                "arguments": item["arguments"],
+                "ok": ok,
+                "highlight": _summarize_step_result(item["tool"], ok, res),
+                "result": res,
+                "elapsed_seconds": round(time.time() - st0, 4),
+            }
+            executed_steps.append(step_rec)
+            yield {
+                "type": "step_done",
+                "step": step_rec["step"],
+                "title": step_rec["title"],
+                "tool": step_rec["tool"],
+                "ok": ok,
+                "highlight": step_rec["highlight"],
+                "elapsed_seconds": step_rec["elapsed_seconds"],
+            }
+        summary_md = _render_report_md(clean_prompt, info, executed_steps, engine_used, followups)
+        status = "completed" if all(s["ok"] for s in executed_steps) else "partial"
+
+    elapsed = round(time.time() - t0, 4)
+    cur = conn.execute(
+        "INSERT INTO copilot_runs (prompt, mode, engine_used, status, ciphers_json, intents_json, "
+        "plan_json, steps_json, summary_md, followups_json, elapsed_seconds, created_at) "
+        "VALUES (?,?,?,?,?,?,?,?,?,?,?,?)",
+        (
+            clean_prompt,
+            req_mode,
+            engine_used,
+            status,
+            jdump(info["ciphers"]),
+            jdump(info["intents"]),
+            jdump(plan),
+            jdump([{k: v for k, v in s.items() if k != "result"} for s in executed_steps]),
+            summary_md,
+            jdump(followups),
+            elapsed,
+            utcnow(),
+        ),
+    )
+    conn.commit()
+    run_id = int(cur.lastrowid)
+    final_payload = {
+        "id": run_id,
+        "prompt": clean_prompt,
+        "mode": req_mode,
+        "engine_used": engine_used,
+        "status": status,
+        "session_id": agent_session_id,
+        "understanding": info,
+        "plan": plan,
+        "steps": executed_steps,
+        "summary_md": summary_md,
+        "followups": followups,
+        "llm_status": llm_info,
+        "elapsed_seconds": elapsed,
+        "verified": bool(status == "completed" and (all(s["ok"] for s in executed_steps) if executed_steps else llm_completed)),
+    }
+    yield {"type": "final", "result": final_payload}

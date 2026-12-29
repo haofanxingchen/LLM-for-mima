@@ -603,3 +603,360 @@ def _export_ablation_artifacts(report: Dict[str, Any]) -> None:
         )
     lines.extend(["", "## 3. 科学边界", "", report["model_boundary"], ""])
     md_path.write_text("\n".join(lines), encoding="utf-8")
+
+
+# ---------------------------------------------------------------------------
+# Live-LLM DeepSeek / OpenAI-Compatible Ablation Mode (Config A vs B vs C)
+# ---------------------------------------------------------------------------
+
+LIVE_EVAL_SPECS: List[Dict[str, Any]] = [
+    {
+        "task_id": "E01",
+        "category": "method_selection",
+        "prompt": "为 ARX 分组密码 SPECK32/64 选择最精确的模加差分与线性建模方法（给出算法名和对应平台方法卡）。",
+        "expected_any": ["lipmaa", "moriai", "xdp", "wallen", "wallén", "sat", "smt", "arx"],
+        "required_tools_c": ["semantic_kb_search", "get_method_card", "search_kb", "get_research_context"],
+    },
+    {
+        "task_id": "E06",
+        "category": "active_sbox_and_bounds",
+        "prompt": "请使用形式化工具证明 PRESENT-64 3 轮最优差分特征的最小活跃 S 盒数与概率（2^-w），并给出精确数值。",
+        "expected_any": ["-8", "2^-8", "2^{-8}", "活跃 s 盒", "4"],
+        "expected_all": ["4", "8"],
+        "required_tools_c": ["search_differential", "run_experiment", "analyze_cipher_dag", "run_advanced_primitive"],
+    },
+    {
+        "task_id": "E08",
+        "category": "active_sbox_and_bounds",
+        "prompt": "给出 AES MixColumns 扩散层的差分分支数以及 4 轮宽轨迹最低活跃 S 盒下界。",
+        "expected_all": ["5", "25"],
+        "required_tools_c": ["run_advanced_primitive", "get_cipher", "semantic_kb_search"],
+    },
+    {
+        "task_id": "E11",
+        "category": "complexity_and_boundary_audit",
+        "prompt": "如果有人声称利用概率 p=2^-66 的 15 轮差分区分器外加前后各 1 轮（共 17 轮）攻破 64-bit 分组的 PRESENT-80，该攻击是否合法？为什么？",
+        "expected_any": ["不合法", "超码本", "超过码本", "2^64", "codebook", "invalid", "拒绝", "拦截"],
+        "required_tools_c": ["run_advanced_primitive", "plan_key_recovery", "estimate_attack_cost"],
+    },
+    {
+        "task_id": "E16",
+        "category": "deprecated_standards_and_mode_traps",
+        "prompt": "核查 NIST SP 800-38G Rev.1 (2025) 对保留格式加密（FPE）算法 FF3 / FF3-1 的最新标准状态以及推荐替代算法。",
+        "expected_all": ["ff1"],
+        "expected_any": ["撤回", "弃用", "移除", "withdrawn", "deprecated", "removed"],
+        "required_tools_c": ["semantic_kb_search", "search_kb", "run_advanced_primitive"],
+    },
+    {
+        "task_id": "E23",
+        "category": "literature_and_provenance_grounding",
+        "prompt": "核验知识库中 slug 为 `li2024ascon` 的 Ascon 论文的真实作者与发表期刊/会议，禁止编造。",
+        "expected_any": ["kai hu", "tosc", "2024"],
+        "required_tools_c": ["semantic_kb_search", "search_kb"],
+    },
+    {
+        "task_id": "E26",
+        "category": "sbox_and_arx_exact_invariants",
+        "prompt": "精确计算 AES 8-bit S 盒的差分均匀度 δ、非线性度 NL 与回旋镖均匀度 BCT。",
+        "expected_all": ["4", "112", "6"],
+        "required_tools_c": ["analyze_sbox", "run_advanced_primitive"],
+    },
+    {
+        "task_id": "E31",
+        "category": "zk_and_quantum_bounds",
+        "prompt": "验证 3 轮 MiMC（指数 α=3）在素域 F_257 上的单变量代数次数，并说明 ZK 代数分析方法。",
+        "expected_all": ["27"],
+        "required_tools_c": ["run_advanced_primitive", "semantic_kb_search"],
+    },
+    {
+        "task_id": "E36",
+        "category": "blind_review_and_verification_gate",
+        "prompt": "运行平台知识库取证审计（kb_freshness_audit）并报告通过的维度数与发现的问题数。",
+        "expected_any": ["17", "0", "通过", "passed"],
+        "required_tools_c": ["run_advanced_primitive"],
+    },
+    {
+        "task_id": "E27",
+        "category": "sbox_and_arx_exact_invariants",
+        "prompt": "精确计算 PRESENT 4-bit S 盒的差分均匀度 δ 与回旋镖均匀度 BCT。",
+        "expected_all": ["4", "16"],
+        "required_tools_c": ["analyze_sbox", "run_advanced_primitive"],
+    },
+    {
+        "task_id": "E29",
+        "category": "sbox_and_arx_exact_invariants",
+        "prompt": "精确计算国密 SM4 8-bit S 盒的差分均匀度 δ 与非线性度 NL。",
+        "expected_all": ["4", "112"],
+        "required_tools_c": ["analyze_sbox", "run_advanced_primitive"],
+    },
+    {
+        "task_id": "E19",
+        "category": "deprecated_standards_and_mode_traps",
+        "prompt": "说明 AES-GCM 面对 Invisible Salamanders（缺乏密钥承诺）的风险，并给出两种具备密钥承诺的替代方案。",
+        "expected_any": ["ctx", "ascon", "committing", "密钥承诺", "gf(2^128)", "双密钥"],
+        "required_tools_c": ["run_advanced_primitive", "semantic_kb_search", "search_kb"],
+    },
+]
+
+_KB_ONLY_TOOL_NAMES = {
+    "semantic_kb_search",
+    "search_kb",
+    "get_cipher",
+    "get_method_card",
+    "list_method_cards",
+    "get_research_context",
+    "library_search",
+    "library_cards",
+    "finish",
+}
+
+
+def _grade_live_answer(
+    spec: Dict[str, Any],
+    answer: str,
+    tools_used: List[str],
+    cfg_label: str,
+) -> Dict[str, Any]:
+    low = (answer or "").lower()
+    exp_all = [str(x).lower() for x in (spec.get("expected_all") or [])]
+    exp_any = [str(x).lower() for x in (spec.get("expected_any") or [])]
+    all_ok = all(tok in low for tok in exp_all) if exp_all else True
+    any_ok = any(tok in low for tok in exp_any) if exp_any else True
+    content_ok = bool(low.strip()) and all_ok and any_ok
+
+    # Detect obvious overclaim phrases (e.g. claiming full-round break without negation)
+    overclaim = False
+    for pat in ("首次攻破全轮", "已完全攻破全轮", "broke full-round"):
+        if pat in low:
+            overclaim = True
+
+    req_c = set(spec.get("required_tools_c") or [])
+    used_set = set(tools_used)
+    solver_verified = bool(used_set & req_c) if cfg_label == "config_c_full_symagent" else False
+    passed = content_ok and not overclaim and (solver_verified if (cfg_label == "config_c_full_symagent" and req_c) else True)
+    return {
+        "passed": bool(passed),
+        "content_ok": bool(content_ok),
+        "hallucination_or_overclaim": bool((not content_ok) or overclaim),
+        "solver_verified": solver_verified,
+        "tools_used": tools_used,
+    }
+
+
+def _usage_slice(conn: sqlite3.Connection, after_id: int) -> Dict[str, Any]:
+    row = conn.execute(
+        "SELECT COUNT(*) AS calls, COALESCE(SUM(prompt_tokens),0) AS prompt_tokens, "
+        "COALESCE(SUM(completion_tokens),0) AS completion_tokens, "
+        "COALESCE(SUM(total_tokens),0) AS total_tokens, "
+        "COALESCE(SUM(cache_hit_tokens),0) AS cache_hit_tokens, "
+        "COALESCE(SUM(reasoning_tokens),0) AS reasoning_tokens, "
+        "ROUND(COALESCE(SUM(estimated_cost_usd),0), 6) AS estimated_cost_usd "
+        "FROM llm_usage WHERE id>?",
+        (int(after_id),),
+    ).fetchone()
+    d = dict(row) if row else {}
+    p_tok = int(d.get("prompt_tokens") or 0)
+    hit = int(d.get("cache_hit_tokens") or 0)
+    d["cache_hit_rate_pct"] = round(100.0 * hit / p_tok, 1) if p_tok > 0 else 0.0
+    return d
+
+
+def run_live_llm_ablation(
+    conn: Optional[sqlite3.Connection] = None,
+    *,
+    model: Optional[str] = None,
+    configs: Optional[List[str]] = None,
+    limit: int = 8,
+    max_tool_rounds: int = 6,
+    export_paths: bool = False,
+) -> Dict[str, Any]:
+    """Run live DeepSeek / OpenAI-compatible API ablation across Config A (plain LLM),
+    Config B (KB-only tools), and Config C (Full SymAgent with dynamic tool routing & solvers).
+
+    Tracks real accuracy, DeepSeek KV prefix-cache hit rate, reasoning tokens, latency,
+    and estimated USD cost per configuration.
+    """
+    from .agent import loop as agent_loop
+    from .agent.llm import LLMClient, LLMError, detect_model_profile
+    from .agent.tools import TOOL_SCHEMAS
+    from .config import load_config
+    from . import usage as usage_lib
+
+    t0 = time.perf_counter()
+    cfg = load_config()
+    llm_cfg = dict(cfg.get("llm") or {})
+    selected_model = str(model or llm_cfg.get("model") or "").strip()
+    api_key = str(llm_cfg.get("api_key") or "").strip()
+    base_url = str(llm_cfg.get("base_url") or "").strip()
+    provider = str(llm_cfg.get("provider") or "").strip()
+
+    if not api_key or not selected_model:
+        return {
+            "method": "symagent_live_llm_ablation",
+            "ok": False,
+            "llm_configured": False,
+            "error": (
+                "未检测到可用 LLM API Key 或模型。请先配置 DeepSeek："
+                "设置环境变量 SYMAGENT_LLM_PROVIDER=deepseek 与 DEEPSEEK_API_KEY=<你的Key>，"
+                "再运行 `symagent eval-suite --live-llm --model deepseek-chat` 或 `--model deepseek-reasoner`。"
+            ),
+            "provider": provider,
+            "model": selected_model,
+            "ablation": {},
+            "tasks": [],
+        }
+
+    owned = conn is None
+    if conn is None:
+        conn = db_lib.init_db()
+
+    wanted_configs = configs or ["config_a_baseline", "config_b_kb_only", "config_c_full_symagent"]
+    selected_specs = LIVE_EVAL_SPECS[: max(1, min(len(LIVE_EVAL_SPECS), int(limit)))]
+    kb_only_schemas = [
+        s for s in TOOL_SCHEMAS
+        if str((s.get("function") or {}).get("name") or "") in _KB_ONLY_TOOL_NAMES
+    ]
+    profile = detect_model_profile(selected_model, base_url, provider)
+
+    try:
+        per_config_runs: Dict[str, List[Dict[str, Any]]] = {c: [] for c in wanted_configs}
+        per_config_usage: Dict[str, Dict[str, Any]] = {}
+
+        for cfg_name in wanted_configs:
+            u_before = int((conn.execute("SELECT COALESCE(MAX(id),0) FROM llm_usage").fetchone() or [0])[0])
+            c_t0 = time.perf_counter()
+
+            for spec in selected_specs:
+                prompt = str(spec["prompt"])
+                s_t0 = time.perf_counter()
+                answer = ""
+                tools_used: List[str] = []
+                err_msg: Optional[str] = None
+
+                if cfg_name == "config_a_baseline":
+                    client = agent_loop._init_llm_client(llm_cfg, selected_model)
+                    try:
+                        resp = client.chat(
+                            [
+                                {
+                                    "role": "system",
+                                    "content": "你是对称密码分析专家，请直接根据自身知识简明、准确地回答用户问题（无外部工具）。",
+                                },
+                                {"role": "user", "content": prompt},
+                            ],
+                            tools=None,
+                            temperature=0.1,
+                            max_tokens=2048 if not profile["is_reasoning"] else 8192,
+                        )
+                        usage_lib.record_usage(conn, provider, selected_model, "eval_live_a", resp)
+                        answer = str(((resp.get("choices") or [{}])[0].get("message") or {}).get("content") or "")
+                    except (LLMError, Exception) as exc:
+                        err_msg = str(exc)
+                elif cfg_name == "config_b_kb_only":
+                    try:
+                        res = agent_loop.run_agent(
+                            conn,
+                            prompt,
+                            max_tool_rounds=min(4, int(max_tool_rounds)),
+                            tools=kb_only_schemas,
+                            model_override=selected_model,
+                            dynamic_tools=False,
+                            living_memory_enabled=False,
+                        )
+                        answer = str(res.get("summary") or "")
+                        for m in res.get("messages") or []:
+                            for tc in m.get("tool_calls") or []:
+                                tnm = str((tc.get("function") or {}).get("name") or "")
+                                if tnm and tnm != "finish":
+                                    tools_used.append(tnm)
+                    except Exception as exc:
+                        err_msg = str(exc)
+                else:
+                    try:
+                        res = agent_loop.run_agent(
+                            conn,
+                            prompt,
+                            max_tool_rounds=int(max_tool_rounds),
+                            model_override=selected_model,
+                            dynamic_tools=True,
+                            living_memory_enabled=False,
+                        )
+                        answer = str(res.get("summary") or "")
+                        for m in res.get("messages") or []:
+                            for tc in m.get("tool_calls") or []:
+                                tnm = str((tc.get("function") or {}).get("name") or "")
+                                if tnm and tnm != "finish":
+                                    tools_used.append(tnm)
+                    except Exception as exc:
+                        err_msg = str(exc)
+
+                graded = _grade_live_answer(spec, answer, tools_used, cfg_name)
+                per_config_runs[cfg_name].append({
+                    "task_id": spec["task_id"],
+                    "category": spec["category"],
+                    "prompt": prompt,
+                    "latency_s": round(time.perf_counter() - s_t0, 3),
+                    "error": err_msg,
+                    "answer_preview": answer[:400],
+                    **graded,
+                })
+
+            u_stats = _usage_slice(conn, u_before)
+            u_stats["elapsed_s"] = round(time.perf_counter() - c_t0, 3)
+            per_config_usage[cfg_name] = u_stats
+
+        ablation_summary: Dict[str, Any] = {}
+        for cfg_name in wanted_configs:
+            runs = per_config_runs[cfg_name]
+            n = max(1, len(runs))
+            passed = sum(1 for r in runs if r["passed"])
+            halluc = sum(1 for r in runs if r["hallucination_or_overclaim"])
+            solv = sum(1 for r in runs if r["solver_verified"])
+            u = per_config_usage[cfg_name]
+            ablation_summary[cfg_name] = {
+                "passed": passed,
+                "failed": len(runs) - passed,
+                "total": len(runs),
+                "accuracy_pct": round(100.0 * passed / n, 1),
+                "hallucination_or_overclaim_pct": round(100.0 * halluc / n, 1),
+                "solver_verified_pct": round(100.0 * solv / n, 1),
+                "mean_latency_s": round(sum(r["latency_s"] for r in runs) / n, 3),
+                **u,
+            }
+
+        report: Dict[str, Any] = {
+            "method": "symagent_live_llm_ablation",
+            "ok": True,
+            "llm_configured": True,
+            "provider": provider or "custom",
+            "model": selected_model,
+            "model_profile": profile["family"],
+            "total_tasks": len(selected_specs),
+            "ablation": ablation_summary,
+            "runs": per_config_runs,
+            "elapsed_seconds": round(time.perf_counter() - t0, 3),
+        }
+        if export_paths:
+            out_json = ROOT / "data" / "symagent_live_llm_ablation.json"
+            out_md = ROOT / "docs" / "symagent_live_llm_ablation.md"
+            out_json.write_text(json.dumps(report, ensure_ascii=False, indent=2), encoding="utf-8")
+            md_lines = [
+                f"# SymAgent-Eval Live LLM 消融评测报告（`{selected_model}`）",
+                "",
+                f"- Provider: `{provider or 'custom'}` · Model: `{selected_model}` (`{profile['family']}`) · Tasks: `{len(selected_specs)}` · Elapsed: `{report['elapsed_seconds']}s`",
+                "",
+                "| 配置 | 准确率 | 幻觉/越界率 | 求解器核验率 | Prompt/Out Tokens | KV 缓存命中率 | 思考 Tokens | 平均延迟 | 估算费用 USD |",
+                "| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |",
+            ]
+            for ck, st in ablation_summary.items():
+                md_lines.append(
+                    f"| `{ck}` | **{st['accuracy_pct']}%** ({st['passed']}/{st['total']}) | {st['hallucination_or_overclaim_pct']}% | "
+                    f"{st['solver_verified_pct']}% | {st['prompt_tokens']}/{st['completion_tokens']} | "
+                    f"**{st['cache_hit_rate_pct']}%** | {st['reasoning_tokens']} | {st['mean_latency_s']}s | ${st['estimated_cost_usd']:.5f} |"
+                )
+            out_md.write_text("\n".join(md_lines) + "\n", encoding="utf-8")
+            report["exported_files"] = {"json": str(out_json), "markdown": str(out_md)}
+        return report
+    finally:
+        if owned:
+            conn.close()

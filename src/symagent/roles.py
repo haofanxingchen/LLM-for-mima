@@ -46,7 +46,7 @@ ROLES: Dict[str, Dict[str, Any]] = {
         "isolation": "standard",
         "skills": ["literature-scout"],
         "tools": [
-            "search_kb", "get_cipher", "get_method_card", "list_method_cards", "get_capabilities",
+            "search_kb", "semantic_kb_search", "get_cipher", "get_method_card", "list_method_cards", "get_capabilities",
             "get_research_context", "get_knowledge_graph", "get_research_memory",
             "frontier_scan", "list_hypotheses", "propose_hypothesis", "propose_task",
             "extract_kb_record", "library_search", "library_read", "library_cards",
@@ -66,7 +66,7 @@ ROLES: Dict[str, Dict[str, Any]] = {
         "isolation": "standard",
         "skills": ["cryptanalytic-hypothesis"],
         "tools": [
-            "search_kb", "get_cipher", "get_method_card", "list_method_cards", "get_capabilities",
+            "search_kb", "semantic_kb_search", "get_cipher", "get_method_card", "list_method_cards", "get_capabilities",
             "get_research_context", "get_knowledge_graph", "get_research_memory",
             "list_experiments", "get_experiment", "search_differential", "run_hull",
             "analyze_sbox", "check_impossible_differential", "search_division_property",
@@ -147,7 +147,7 @@ ROLES: Dict[str, Dict[str, Any]] = {
         "isolation": "standard",
         "skills": ["knowledge-steward"],
         "tools": [
-            "search_kb", "get_cipher", "get_method_card", "get_research_context",
+            "search_kb", "semantic_kb_search", "get_cipher", "get_method_card", "get_research_context",
             "get_knowledge_graph", "get_research_memory", "list_experiments", "get_experiment",
             "list_evidence", "verify_evidence", "check_claim_contract", "living_memory_read",
             "living_memory_append", "living_memory_archive", "library_search", "library_read", "library_cards",
@@ -168,7 +168,7 @@ ROLES: Dict[str, Dict[str, Any]] = {
         "tools": [
             "get_research_context", "get_research_memory", "get_cipher", "get_method_card",
             "list_experiments", "get_experiment", "list_evidence", "verify_evidence",
-            "check_claim_contract", "search_kb", "propose_task", "search_skills", "load_skill", "finish",
+            "check_claim_contract", "search_kb", "semantic_kb_search", "propose_task", "search_skills", "load_skill", "finish",
         ],
         "prompt": (
             "你是审稿/契约批评员（@critic）。逐条检查本轮的声明是否有证据支撑："

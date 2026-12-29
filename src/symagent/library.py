@@ -570,6 +570,166 @@ def auto_excerpt_card(conn: sqlite3.Connection, ident: str) -> Dict[str, Any]:
     return {"created": True, "card": card}
 
 
+def distill_cards_for_paper(
+    conn: sqlite3.Connection,
+    ident: str,
+    *,
+    use_llm: bool = True,
+    max_pages: int = 12,
+    model_override: Optional[str] = None,
+) -> Dict[str, Any]:
+    """Distill structured, page-cited *pending* knowledge cards (theorems, attack-round tables,
+    security parameters) using DeepSeek/configured LLM when available, with a deterministic
+    offline heuristic fallback. Created cards are NEVER auto-approved (status='pending').
+    """
+    import json as _json
+
+    paper = get_paper(conn, ident)
+    if not paper:
+        raise ValueError(f"library paper not found: {ident}")
+    total_pages = int(paper.get("total_pages") or 1)
+    page_span = f"1-{min(total_pages, max(1, int(max_pages)))}"
+    excerpt_pack = read_pages(conn, paper["paper_id"], pages=page_span, max_chars=24000)
+    full_text = str(excerpt_pack.get("text") or "")
+    if not full_text.strip():
+        raise ValueError("paper has no extractable text for distillation")
+
+    created_cards: List[Dict[str, Any]] = []
+    engine_used = "heuristic"
+
+    if use_llm:
+        from .config import load_config
+        from .agent.llm import LLMClient, LLMError
+        from . import usage as usage_lib
+
+        llm_cfg = dict(load_config().get("llm") or {})
+        api_key = str(llm_cfg.get("api_key") or "").strip()
+        base_url = str(llm_cfg.get("base_url") or "").strip()
+        sel_model = str(model_override or llm_cfg.get("fast_model") or llm_cfg.get("model") or "").strip()
+        if api_key and sel_model and base_url:
+            try:
+                client = LLMClient(
+                    base_url=base_url,
+                    api_key=api_key,
+                    model=sel_model,
+                    timeout=int(llm_cfg.get("timeout", 120) or 120),
+                    provider=str(llm_cfg.get("provider") or ""),
+                )
+                sys_msg = (
+                    "你是对称密码学文献精读助手。请从给定论文原文（带 [Page N] 标记）中提炼 2 到 3 张结构化知识卡，"
+                    "涵盖：1) 核心定理/贡献与算法参数；2) 攻击轮数、复杂度（Time/Data/Memory）或安全边界表。"
+                    "严格输出 JSON 数组，每项包含字段 title (字符串), pages (如 '1,3-4'), body (中文结构化要点并注明页码)。"
+                    "严禁编造原文中不存在的数字或页码；只输出 JSON 数组，不要额外解释。"
+                )
+                resp = client.chat(
+                    [
+                        {"role": "system", "content": sys_msg},
+                        {
+                            "role": "user",
+                            "content": f"论文标题：{paper['title']}\n总页数：{total_pages}\n\n{full_text[:20000]}",
+                        },
+                    ],
+                    tools=None,
+                    temperature=0.1,
+                    max_tokens=4096,
+                )
+                usage_lib.record_usage(conn, llm_cfg.get("provider"), sel_model, "library_distill", resp)
+                raw_txt = str(((resp.get("choices") or [{}])[0].get("message") or {}).get("content") or "").strip()
+                cleaned = re.sub(r"^```(?:json)?\s*", "", raw_txt, flags=re.IGNORECASE)
+                cleaned = re.sub(r"\s*```$", "", cleaned).strip()
+                arr_start = cleaned.find("[")
+                arr_end = cleaned.rfind("]")
+                if arr_start >= 0 and arr_end > arr_start:
+                    items = _json.loads(cleaned[arr_start:arr_end + 1])
+                    if isinstance(items, list):
+                        for item in items[:4]:
+                            if not isinstance(item, dict):
+                                continue
+                            ctitle = str(item.get("title") or "").strip()
+                            cbody = str(item.get("body") or "").strip()
+                            cpages = str(item.get("pages") or "1").strip()
+                            if not ctitle or not cbody:
+                                continue
+                            try:
+                                parse_page_spec(cpages, total_pages)
+                            except ValueError:
+                                cpages = "1"
+                            card = add_card(
+                                conn,
+                                paper["paper_id"],
+                                ctitle,
+                                cbody,
+                                pages=cpages,
+                                created_by=f"llm:{sel_model}",
+                                approve=False,
+                            )
+                            created_cards.append(card)
+                        if created_cards:
+                            engine_used = f"llm:{sel_model}"
+            except (LLMError, ValueError, Exception):
+                # Gracefully fall back to deterministic heuristic distillation
+                pass
+
+    if not created_cards:
+        # Deterministic offline structured extraction with exact page citations
+        rows = query(
+            conn,
+            "SELECT page,text FROM library_pages WHERE paper_id=? ORDER BY page LIMIT ?",
+            (paper["paper_id"], max(1, int(max_pages))),
+        )
+        highlights: List[str] = []
+        cited_pages: List[int] = []
+        kw_re = re.compile(
+            r"(?:theorem|proposition|lemma|corollary|table\s*\d+|rounds?|complexity|2\^[\{\-]?\d+|"
+            r"differential|linear|boomerang|impossible|integral|cube|key[\s\-]recovery|grover|s[\-\s]?box|"
+            r"security\s+level|standard|withdrawn|deprecated|定理|复杂度|攻击轮数|安全)",
+            re.IGNORECASE,
+        )
+        for row in rows:
+            pg = int(row["page"])
+            text = str(row["text"] or "")
+            for line in text.splitlines():
+                clean = " ".join(line.split())
+                if 28 <= len(clean) <= 260 and kw_re.search(clean):
+                    highlights.append(f"- [p.{pg}] {clean}")
+                    if pg not in cited_pages:
+                        cited_pages.append(pg)
+                    if len(highlights) >= 12:
+                        break
+            if len(highlights) >= 12:
+                break
+
+        if highlights:
+            pages_str = ",".join(str(p) for p in sorted(cited_pages)[:8]) or "1"
+            body = (
+                "离线规则自动提炼的带页码关键句/定理/攻击参数（待人工核验后批准）：\n\n"
+                + "\n".join(highlights)
+            )
+            card = add_card(
+                conn,
+                paper["paper_id"],
+                f"{str(paper['title'])[:110]} — 定理与攻击参数提炼",
+                body,
+                pages=pages_str,
+                created_by="auto-distill-heuristic",
+                approve=False,
+            )
+            created_cards.append(card)
+        else:
+            ex = auto_excerpt_card(conn, paper["paper_id"])
+            if ex.get("card"):
+                created_cards.append(ex["card"])
+
+    return {
+        "ok": True,
+        "paper_id": paper["paper_id"],
+        "title": paper["title"],
+        "engine_used": engine_used,
+        "cards_created": len(created_cards),
+        "cards": created_cards,
+    }
+
+
 def approved_cards_for_paper(conn: sqlite3.Connection, paper_id: str) -> List[Dict[str, Any]]:
     rows = query(
         conn,

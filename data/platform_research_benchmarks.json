@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-29T11:13:18Z",
+  "generated_at": "2026-12-29T14:11:17Z",
   "seed": 2026,
   "total_elapsed_seconds": 187.925,
   "experiment_1_spn_hull": {
@@ -9462,7 +9462,7 @@
         "standards_freshness": 245,
         "papers_metadata_and_dedup": 1050,
         "paper_repro_alignment": 1050,
-        "attack_benchmarks": 655,
+        "attack_benchmarks": 685,
         "code_templates": 175,
         "cipher_capability_coverage": 350,
         "frontier_recency": 318,
@@ -9489,7 +9489,7 @@
       "chaskey8_vs_chaskey12": true
     },
     "all_verified": true,
-    "elapsed_seconds": 5.598
+    "elapsed_seconds": 9.353
   },
   "experiment_15_fpe_sponge_wave11": {
     "title": "Wave-11 4合1 FPE 小域密码分析（/fpe-lab）、4合1 海绵与特征p ZK 实验室（/sponge-lab）、12维深层审计及 15 项新标准原语",
@@ -9530,7 +9530,7 @@
       "aria_cfb_ofb_seed_ctr_cmac": true
     },
     "all_verified": true,
-    "elapsed_seconds": 3.354
+    "elapsed_seconds": 6.554
   },
   "experiment_16_telecom_lab_and_300ciphers": {
     "title": "Wave-12 300 算法里程碑、4合1 3GPP 通信/KDF/宽分组实验室（/telecom-kdf-lab）与 12 维全量取证审计",
@@ -9566,7 +9566,7 @@
       "rijndael256_threefish1024_xxtea_halfsiphash": true
     },
     "all_verified": true,
-    "elapsed_seconds": 3.441
+    "elapsed_seconds": 6.916
   },
   "experiment_17_1000papers_and_quantum_lab": {
     "title": "Wave-13 1,000 篇文献里程碑、315 算法、Engine #46 量子深度/Simon Q2/雪崩实验室（/quantum-lab）与 14 维深度审计",
@@ -9586,7 +9586,7 @@
       "ciphers": 350,
       "papers": 1050,
       "standards": 245,
-      "attacks": 655,
+      "attacks": 685,
       "templates": 175
     },
     "wave13_live_checks": {
@@ -9599,7 +9599,7 @@
       "sha3_kdf_and_hmac_blake2b_stdlib": true
     },
     "all_verified": true,
-    "elapsed_seconds": 4.1
+    "elapsed_seconds": 8.137
   },
   "experiment_18_wave14_masking_1020papers": {
     "title": "Wave-14 330 算法、1,020 严格去重文献、Engine #47 硬件掩码/故障对策实验室（/masking-lab）与 15 维深度审计",
@@ -9625,7 +9625,7 @@
       "ciphers": 350,
       "papers": 1050,
       "standards": 245,
-      "attacks": 655,
+      "attacks": 685,
       "templates": 175
     },
     "wave14_live_checks": {
@@ -9637,7 +9637,7 @@
       "blake2_hmac_hkdf_pbkdf2_exact": true
     },
     "all_verified": true,
-    "elapsed_seconds": 3.266
+    "elapsed_seconds": 6.443
   },
   "experiment_19_wave15_committing_350ciphers_1050papers": {
     "title": "Wave-15 350 算法里程碑、1,050 去重文献、Engine #48 密钥承诺/XTS/封装实验室（/committing-lab）、全平台图谱零孤立与 16 维深度审计",
@@ -9657,13 +9657,13 @@
       "passed_checks": 17,
       "total_checks": 17,
       "total_issues": 0,
-      "full_graph_nodes": 5832,
-      "full_graph_edges": 14730,
+      "full_graph_nodes": 5865,
+      "full_graph_edges": 14794,
       "full_graph_isolated": 0,
       "ciphers": 350,
       "papers": 1050,
       "standards": 245,
-      "attacks": 655,
+      "attacks": 685,
       "templates": 175
     },
     "wave15_live_checks": {
@@ -9674,6 +9674,52 @@
       "serpent_twofish_gcm_sm4_kw_ok": true
     },
     "all_verified": true,
-    "elapsed_seconds": 3.502
+    "elapsed_seconds": 6.668
+  },
+  "experiment_20_wave16_deepseek_kr24_zk_eval40": {
+    "title": "Wave-16 DeepSeek V3/R1 全栈深度适配、24 密码跨架构密钥恢复缝合（Engine #49）、ZK 素域求解（Engine #50）、SymAgent-Eval-40（Engine #51）与 17 维审计",
+    "key_recovery_24": {
+      "labs_verified": 6,
+      "labs_total": 6,
+      "supported_ciphers": 24,
+      "attack_modes": [
+        "differential",
+        "linear_hull",
+        "differential_linear"
+      ],
+      "all_verified": true
+    },
+    "zk_algebraic_lab": {
+      "labs_verified": 4,
+      "labs_total": 4,
+      "all_verified": true
+    },
+    "eval40_ablation": {
+      "total_tasks": 40,
+      "config_a_pct": 25.0,
+      "config_b_pct": 65.0,
+      "config_c_pct": 100.0,
+      "all_verified": true
+    },
+    "deepseek_adapter": {
+      "total_tools": 79,
+      "routed_tools_sample": 30,
+      "checks": {
+        "deepseek_reasoner_profile_ok": true,
+        "deepseek_chat_prefix_cache_ok": true,
+        "dynamic_tool_routing_compacted": true,
+        "dual_model_role_routing_ok": true,
+        "json_and_dsml_self_heal_ok": true,
+        "system_prompt_updated_350_1050": true
+      },
+      "all_passed": true
+    },
+    "kb_audit_17pt": {
+      "passed_checks": 17,
+      "total_checks": 17,
+      "total_issues": 0
+    },
+    "all_verified": true,
+    "elapsed_seconds": 105.06
   }
 }

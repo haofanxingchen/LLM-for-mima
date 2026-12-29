@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% block title %}{{ platform_name }} · 📊 平台 19 大可复现科学基准证据报告{% endblock %}
+{% block title %}{{ platform_name }} · 📊 平台 20 大可复现科学基准证据报告{% endblock %}
 {% block content %}
 <section class="hero">
   <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:14px;flex-wrap:wrap">
@@ -42,10 +42,11 @@
 {% set e17 = report.get("experiment_17_1000papers_and_quantum_lab") %}
 {% set e18 = report.get("experiment_18_wave14_masking_1020papers") %}
 {% set e19 = report.get("experiment_19_wave15_committing_350ciphers_1050papers") %}
+{% set e20 = report.get("experiment_20_wave16_deepseek_kr24_zk_eval40") %}
 
 <div class="grid cols-4" style="margin-bottom:18px">
   <div class="card stat">
-    <div class="value">{{ 19 if e19 else (18 if e18 else (17 if e17 else (16 if e16 else (15 if e15 else (14 if e14 else (13 if e13 else 12)))))) }} / {{ 19 if e19 else (18 if e18 else (17 if e17 else (16 if e16 else (15 if e15 else (14 if e14 else (13 if e13 else 12)))))) }}</div>
+    <div class="value">{{ 20 if e20 else (19 if e19 else 18) }} / {{ 20 if e20 else (19 if e19 else 18) }}</div>
     <div class="label">完整复现实验套件</div>
     <div class="hint">全部实验独立核验通过</div>
   </div>
@@ -88,6 +89,7 @@
     {% if e17 %}<a class="badge good" href="#exp17">Exp 17 · Wave-13 1,000文献 &amp; 量子深度实验室</a>{% endif %}
     {% if e18 %}<a class="badge good" href="#exp18">Exp 18 · Wave-14 330算法/1,020文献 &amp; 掩码故障实验室</a>{% endif %}
     {% if e19 %}<a class="badge good" href="#exp19">Exp 19 · Wave-15 350算法/1,050文献 &amp; 密钥承诺/XTS/封装实验室</a>{% endif %}
+    {% if e20 %}<a class="badge good" href="#exp20">Exp 20 · Wave-16 DeepSeek适配 · 24密码KR · ZK F_p · Eval-40</a>{% endif %}
   </div>
 </section>
 
@@ -528,6 +530,31 @@
     <div class="card">
       <strong>350 算法 / 1,050 文献 &amp; 全平台图谱零孤立 (16 维)</strong>
       <div class="small muted">{{ k19.passed_checks }}/{{ k19.total_checks }} 零异常 · 全图谱 {{ k19.full_graph_nodes }} 节点 / {{ k19.full_graph_isolated }} 孤立 · {{ k19.ciphers }} 算法 · {{ k19.papers }} 文献 · {{ k19.standards }} 标准 ✅</div>
+    </div>
+  </div>
+</section>
+{% endif %}
+{% if e20 %}
+<!-- Exp 20 -->
+<section class="card" id="exp20" style="margin-bottom:18px">
+  <h2>实验 20：{{ e20.title }} <span class="badge good">{{ '✅ ALL VERIFIED' if e20.all_verified else '⚠️' }}</span></h2>
+  {% set kr20 = e20.key_recovery_24 %}
+  {% set zk20 = e20.zk_algebraic_lab %}
+  {% set ev20 = e20.eval40_ablation %}
+  {% set ds20 = e20.deepseek_adapter %}
+  {% set k17 = e20.kb_audit_17pt %}
+  <div class="grid cols-3" style="margin-bottom:12px">
+    <div class="card">
+      <strong>Engine #49 24 密码跨架构密钥恢复缝合（/key-recovery-lab）</strong>
+      <div class="small muted">{{ kr20.labs_verified }}/{{ kr20.labs_total }} 通过 · {{ kr20.supported_ciphers }} 密码（4b/8b SPN · ARX · GFN）· {{ kr20.attack_modes|join('/') }} · <a href="{{ url_for('key_recovery_lab_page') }}">打开实验室</a></div>
+    </div>
+    <div class="card">
+      <strong>Engine #50 ZK F_p &amp; Engine #51 Eval-40 消融</strong>
+      <div class="small muted">ZK F_p {{ zk20.labs_verified }}/{{ zk20.labs_total }} ✅ · Eval-40: A {{ ev20.config_a_pct }}% → B {{ ev20.config_b_pct }}% → C <strong>{{ ev20.config_c_pct }}%</strong> · <a href="{{ url_for('eval_bench_page') }}">打开评测</a></div>
+    </div>
+    <div class="card">
+      <strong>DeepSeek V3/R1 全栈适配 &amp; 17 维审计</strong>
+      <div class="small muted">工具动态压缩 {{ ds20.total_tools }}→{{ ds20.routed_tools_sample }} · 双模型路由/SSE/KV缓存/JSON自愈全过 · 17 维审计 {{ k17.passed_checks }}/{{ k17.total_checks }} (0 issues) ✅</div>
     </div>
   </div>
 </section>

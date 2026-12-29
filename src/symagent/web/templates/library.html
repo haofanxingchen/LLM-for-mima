@@ -3,11 +3,28 @@
 {% block content %}
 <h1>全文文献库与知识卡</h1>
 <p class="muted">
-  通过 <code>symagent library-add &lt;pdf&gt;</code> 归档论文并按页抽取文本；知识卡默认 pending，
-  经 <code>symagent library-card-review &lt;id&gt; --approve</code> 审核后才被 Agent 视为可信引用。
+  支持网页端<strong>拖拽上传本地论文 PDF / TXT / MD</strong>（或 CLI <code>symagent library-add &lt;pdf&gt;</code>），自动按页抽取文本并调用 DeepSeek / 离线规则生成带页码的 <code>pending</code> 知识卡；经人工审核批准后才被 Agent 视为可信引用。
   当前：<strong>{{ stats.papers }}</strong> 篇论文 / <strong>{{ stats.pages }}</strong> 页文本 /
   <strong>{{ stats.total_cards }}</strong> 张知识卡（{{ stats.cards }}）。
 </p>
+
+<div class="card">
+  <h3>📤 拖拽上传论文 PDF 并自动提炼带页码知识卡</h3>
+  <form id="lib-upload-form" method="post" action="{{ url_for('library_upload_form') }}" enctype="multipart/form-data">
+    <div id="drop-zone" style="border:2px dashed #475569;border-radius:10px;padding:18px;text-align:center;cursor:pointer;margin-bottom:12px">
+      <div id="drop-label">将 <code>.pdf</code> / <code>.txt</code> / <code>.md</code> 论文拖拽到此处，或点击选择文件（最大 40 MB）</div>
+      <input id="lib-file-input" type="file" name="file" accept=".pdf,.txt,.md,.markdown,.tex" required style="margin-top:8px">
+    </div>
+    <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center">
+      <label class="small">标题（可选）<input name="title" placeholder="自动从 PDF 提取" size="24"></label>
+      <label class="small">KB slug（可选）<input name="paper_slug" placeholder="如 eprint-2026-xxxx" size="18"></label>
+      <label class="small">年份 <input name="year" placeholder="2026" size="6"></label>
+      <label class="small">会议/标准 <input name="venue" placeholder="CRYPTO / NIST" size="14"></label>
+      <label class="small"><input type="checkbox" name="auto_distill" value="1" checked> 上传后自动提炼 <code>pending</code> 知识卡（DeepSeek / 离线回退）</label>
+      <button type="submit" class="btn primary">📥 上传并归档</button>
+    </div>
+  </form>
+</div>
 
 <div class="card">
   <form method="get" class="inline-form">
@@ -55,7 +72,7 @@
 <h2>已归档论文</h2>
 <div class="table-wrap">
   <table>
-    <thead><tr><th>ID</th><th>标题</th><th>年份</th><th>页数</th><th>KB slug</th><th>解析器</th></tr></thead>
+    <thead><tr><th>ID</th><th>标题</th><th>年份</th><th>页数</th><th>KB slug</th><th>解析器</th><th>操作</th></tr></thead>
     <tbody>
     {% for p in papers %}
       <tr>
@@ -65,13 +82,15 @@
         <td>{{ p.text_pages }}/{{ p.total_pages }}</td>
         <td>{{ p.paper_slug or '-' }}</td>
         <td>{{ p.parser }}</td>
+        <td><button type="button" class="btn-secondary small distill-btn" data-paper-id="{{ p.paper_id }}">✨ 提炼待审卡</button></td>
       </tr>
     {% endfor %}
     </tbody>
   </table>
 </div>
+<div id="distill-msg" class="small muted" style="margin:8px 0"></div>
 {% if not papers %}
-<div class="card"><p>暂无归档论文。运行 <code>symagent library-add path\to\paper.pdf --paper-slug &lt;slug&gt;</code>。</p></div>
+<div class="card"><p>暂无归档论文。直接拖拽上方上传，或运行 <code>symagent library-add path\to\paper.pdf --paper-slug &lt;slug&gt;</code>。</p></div>
 {% endif %}
 
 <h2>知识卡（最新版本）</h2>
@@ -96,6 +115,51 @@
 </div>
 {% endfor %}
 {% if not cards %}
-<div class="card"><p>暂无知识卡。用 <code>symagent library-card-add &lt;paper&gt; --title ... --body ...</code> 创建。</p></div>
+<div class="card"><p>暂无知识卡。用上方“✨ 提炼待审卡”或 <code>symagent library-card-add</code> 创建。</p></div>
 {% endif %}
+
+<script>
+(function () {
+  const dz = document.getElementById('drop-zone');
+  const fi = document.getElementById('lib-file-input');
+  const dl = document.getElementById('drop-label');
+  if (dz && fi) {
+    dz.addEventListener('dragover', (e) => { e.preventDefault(); dz.style.borderColor = '#38bdf8'; });
+    dz.addEventListener('dragleave', () => { dz.style.borderColor = '#475569'; });
+    dz.addEventListener('drop', (e) => {
+      e.preventDefault();
+      dz.style.borderColor = '#475569';
+      if (e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files.length) {
+        fi.files = e.dataTransfer.files;
+        dl.textContent = '已选择文件：' + e.dataTransfer.files[0].name;
+      }
+    });
+    fi.addEventListener('change', () => {
+      if (fi.files && fi.files.length) dl.textContent = '已选择文件：' + fi.files[0].name;
+    });
+  }
+  const msgEl = document.getElementById('distill-msg');
+  document.querySelectorAll('.distill-btn').forEach((btn) => {
+    btn.addEventListener('click', async () => {
+      const pid = btn.getAttribute('data-paper-id');
+      btn.disabled = true;
+      msgEl.textContent = '正在提炼带页码待审知识卡…';
+      try {
+        const resp = await fetch(`/api/library/paper/${encodeURIComponent(pid)}/distill`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ use_llm: true }),
+        });
+        const data = await resp.json();
+        if (!resp.ok || !data.ok) throw new Error(data.error || '提炼失败');
+        msgEl.textContent = `✅ 已生成 ${data.cards_created} 张 pending 待审知识卡（引擎：${data.engine_used}），刷新页面即可审核批准！`;
+      } catch (err) {
+        msgEl.textContent = '❌ 提炼失败：' + (err && err.message ? err.message : String(err));
+      } finally {
+        btn.disabled = false;
+      }
+    });
+  });
+})();
+</script>
 {% endblock %}

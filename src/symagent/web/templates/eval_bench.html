@@ -81,5 +81,37 @@
   </div>
 </div>
 
+<div class="card">
+  <h3>🤖 DeepSeek / 在线 LLM 实时消融评测（<code>--live-llm</code>）</h3>
+  <p class="muted small">
+    配置 <code>DEEPSEEK_API_KEY</code> 后，可直接用真实 <code>deepseek-chat</code> 或 <code>deepseek-reasoner</code> 运行 Config A vs B vs C 消融实验，实时输出准确率、DeepSeek KV 前缀缓存命中率、思考链 Token 与 USD 费用对照表。
+    CLI 命令：<code>symagent eval-suite --live-llm --model deepseek-chat --limit 8 --export</code>
+  </p>
+  <form id="live-eval-form" style="display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end" onsubmit="runLiveEval(event)">
+    <label>模型：<select id="le-model"><option value="">使用当前配置默认模型</option><option value="deepseek-chat">deepseek-chat (V3)</option><option value="deepseek-reasoner">deepseek-reasoner (R1/Thinking)</option></select></label>
+    <label>题数：<input id="le-limit" type="number" min="1" max="12" value="4" style="width:72px"></label>
+    <button type="submit" class="btn primary">运行在线 LLM 消融</button>
+  </form>
+  <pre id="le-out" class="small" style="display:none;margin-top:10px;max-height:280px;overflow:auto"></pre>
+</div>
+
 <div class="card"><p class="muted"><strong>科学边界与可复现声明：</strong>{{ report.model_boundary }}</p></div>
+<script>
+async function runLiveEval(ev) {
+  ev.preventDefault();
+  const box = document.getElementById('le-out');
+  box.style.display = 'block';
+  box.textContent = 'Running live LLM ablation across Config A / B / C...';
+  const resp = await fetch('/api/eval-bench/live', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      model: document.getElementById('le-model').value || null,
+      limit: Number(document.getElementById('le-limit').value || 4),
+    }),
+  });
+  const data = await resp.json();
+  box.textContent = JSON.stringify(data, null, 2);
+}
+</script>
 {% endblock %}

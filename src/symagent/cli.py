@@ -4462,10 +4462,11 @@ def build_parser() -> argparse.ArgumentParser:
     cl_p.add_argument("--json", action="store_true")
     cl_p.set_defaults(func=cmd_committing_lab)
 
-    kr_p = sub.add_parser("key-recovery", help="🔑 端到端自动化密钥恢复缝合与复杂度验证实验室（CP-SAT 区分器 → 前后加轮 GF(2) 外推 → 实测扩散包络 → 防超码本/超穷举守卫）")
-    kr_p.add_argument("--mode", choices=["all", "spn_matrix", "diffusion_comparison", "boundary_gate", "tweakable_stitch"], default="all")
-    kr_p.add_argument("--cipher", default=None, help="可选单算法缝合（如 present/gift/skinny/midori/craft）")
-    kr_p.add_argument("--dist-rounds", type=int, default=3)
+    kr_p = sub.add_parser("key-recovery", help="🔑 端到端自动化密钥恢复缝合与复杂度验证实验室（24 密码：4-bit/8-bit SPN · ARX · GFN · 差分/线性壳 FFT/DL）")
+    kr_p.add_argument("--mode", choices=["all", "spn_matrix", "diffusion_comparison", "boundary_gate", "tweakable_stitch", "cross_family", "linear_dl_modes"], default="all")
+    kr_p.add_argument("--cipher", default=None, help="可选单算法缝合（支持 24 算法：present/gift/aes/sm4/camellia/aria/speck/simon/lea/cham/lblock/twine/warp/clefia 等）")
+    kr_p.add_argument("--attack-mode", choices=["differential", "linear_hull", "differential_linear"], default="differential")
+    kr_p.add_argument("--dist-rounds", type=int, default=None)
     kr_p.add_argument("--r-in", type=int, default=1)
     kr_p.add_argument("--r-out", type=int, default=1)
     kr_p.add_argument("--json", action="store_true")
@@ -4476,9 +4477,12 @@ def build_parser() -> argparse.ArgumentParser:
     zk_p.add_argument("--json", action="store_true")
     zk_p.set_defaults(func=cmd_zk_algebraic)
 
-    ev_p = sub.add_parser("eval-suite", help="📊 运行 SymAgent-Eval-40 智能体 8 维 40 题消融评测基准（Config A/B/C 对比并写入实验记录与报告）")
+    ev_p = sub.add_parser("eval-suite", help="📊 运行 SymAgent-Eval-40 智能体 8 维 40 题消融评测基准（支持离线确定性 & --live-llm 真实 DeepSeek API 消融）")
     ev_p.add_argument("--record-db", action="store_true", help="将 3 组消融实验落库至 SQLite experiments/runs 表")
     ev_p.add_argument("--export", action="store_true", help="导出 docs/symagent_eval_ablation.md 与 data/symagent_eval_ablation.json")
+    ev_p.add_argument("--live-llm", action="store_true", help="调用真实配置的 LLM（如 DeepSeek V3/R1）运行 Config A/B/C 实时消融评测并统计 KV 缓存命中与费用")
+    ev_p.add_argument("--model", default=None, help="覆盖 live-llm 模型名（如 deepseek-chat / deepseek-reasoner）")
+    ev_p.add_argument("--limit", type=int, default=8, help="live-llm 模式评测题数上限（1..12，默认 8）")
     ev_p.add_argument("--json", action="store_true")
     ev_p.set_defaults(func=cmd_eval_suite)
 
@@ -5144,17 +5148,19 @@ def cmd_key_recovery(args: argparse.Namespace) -> int:
     from .analysis import key_recovery_stitcher as krlab
 
     if args.cipher:
-        res = krlab.stitch_spn_key_recovery(
+        res = krlab.stitch_key_recovery(
             cipher=args.cipher,
             dist_rounds=args.dist_rounds,
             r_in=args.r_in,
             r_out=args.r_out,
+            attack_mode=getattr(args, "attack_mode", "differential") or "differential",
         )
         if args.json:
             print(json.dumps(res, ensure_ascii=False, indent=2))
         else:
             c = res["complexity"]
-            print(f"=== {res['cipher_name']} 自动缝合 ({args.r_in}+{args.dist_rounds}+{args.r_out}={res['stitching']['total_attacked_rounds']}r) | valid={c['valid_attack']} | D=2^{c['data_log2']} T=2^{c['time_total_log2']} M=2^{c['memory_log2']} ===")
+            dr_used = res["distinguisher"]["rounds"]
+            print(f"=== {res['cipher_name']} [{res['attack_mode']}] 自动缝合 ({args.r_in}+{dr_used}+{args.r_out}={res['stitching']['total_attacked_rounds']}r) | valid={c['valid_attack']} | D=2^{c['data_log2']} T=2^{c['time_total_log2']} M=2^{c['memory_log2']} ===")
         return 0 if res["verified"] else 1
 
     res = krlab.run_key_recovery_stitching_lab(mode=args.mode or "all")
@@ -5184,6 +5190,27 @@ def cmd_zk_algebraic(args: argparse.Namespace) -> int:
 
 def cmd_eval_suite(args: argparse.Namespace) -> int:
     from . import evals_benchmark
+
+    if getattr(args, "live_llm", False):
+        res = evals_benchmark.run_live_llm_ablation(
+            model=getattr(args, "model", None),
+            limit=int(getattr(args, "limit", 8) or 8),
+            export_paths=bool(args.export),
+        )
+        if args.json:
+            print(json.dumps(res, ensure_ascii=False, indent=2))
+        elif not res.get("ok"):
+            print(f"[Live LLM Eval 未运行] {res.get('error')}")
+            return 2
+        else:
+            print(f"=== SymAgent-Eval Live LLM 消融评测 ({res['model']} · {res['model_profile']} · {res['elapsed_seconds']}s) ===")
+            for ck, st in res["ablation"].items():
+                print(
+                    f"  {ck:24s}: {st['passed']}/{st['total']} ({st['accuracy_pct']}%) | "
+                    f"KV缓存命中={st['cache_hit_rate_pct']}% | 思考tok={st['reasoning_tokens']} | "
+                    f"均延={st['mean_latency_s']}s | 费用=${st['estimated_cost_usd']:.5f}"
+                )
+        return 0 if res.get("ok") else 1
 
     res = evals_benchmark.run_eval_ablation_suite(
         record_db=bool(args.record_db),

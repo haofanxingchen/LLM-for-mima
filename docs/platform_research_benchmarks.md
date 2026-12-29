@@ -1,6 +1,6 @@
 # SymAgent 平台科学基准测试与可复现证据报告（Wave 1 + Wave 2 + Wave 3）
 
-> **生成时间**：`2026-12-29T11:13:18Z` · **随机种子**：`2026` · **总耗时**：`187.925s`
+> **生成时间**：`2026-12-29T14:11:17Z` · **随机种子**：`2026` · **总耗时**：`187.925s`
 > **复现命令**：`python scripts/run_research_benchmarks.py` · **原始 JSON 凭证**：[`data/platform_research_benchmarks.json`](../data/platform_research_benchmarks.json)
 > **科学边界说明**：本报告中全部数值均由 SymAgent 内置真实密码实现与完备 CP-SAT / PySAT / Z3 / FWHT 引擎现场实测生成；所有缩减轮实验仅刻画对应轮数下的精确数学性质与统计行为，绝不外推为全轮破译。
 
@@ -21,12 +21,13 @@
 | **Exp 11** | Wave-7 非线性不变量 / CP-SAT 不变子空间 / AES 子空间轨迹 | 32×4b S 盒 + MIDORI-64 16r + PRINTcipher-48 48r + AES-128 3r | 全自动发现并实测验证=`True` |
 | **Exp 12** | Wave-8 64r 滑动攻击 / 密钥对称 / 56×S 盒 BCD / 精确 RXDP | 64r Feistel + TEA/DES/PRINCE + 56 S 盒 + SPECK32 RX | 全部穷举对齐与实测确认=`True` |
 | **Exp 13** | Wave-9 6 合 1 工作模式/AEAD/哈希实时攻防实验（`/mode-lab`） | CBC 填充预言机 / GCM Forbidden / CBC-MAC / OCB2 / CTR / SHA-256 长度扩展 | 6/6 攻击复现与现代免疫对照全部通过=`True` |
-| **Exp 14** | Wave-10 17 维度知识库真实性与时效性自动审计（`kb-audit`）及 15 项新标准原语 | 350 算法 · 1050 文献 · 245 标准 · 655 基准 · 9 项 Wave-10 现场向量 | **17/17 项 0 异常**（2024–2026 前沿文献 318 篇）& 9/9 原语通过=`True` |
+| **Exp 14** | Wave-10 17 维度知识库真实性与时效性自动审计（`kb-audit`）及 15 项新标准原语 | 350 算法 · 1050 文献 · 245 标准 · 685 基准 · 9 项 Wave-10 现场向量 | **17/17 项 0 异常**（2024–2026 前沿文献 318 篇）& 9/9 原语通过=`True` |
 | **Exp 15** | Wave-11 FPE 小域实验室（`/fpe-lab`）+ 海绵/特征 p ZK 实验室（`/sponge-lab`）+ 12 维深层审计 & 15 原语 | FPE 4 实验 · Sponge/ZK 4 实验 · 350 算法 · 1050 文献 · 8 组 Wave-11 向量 | FPE **4/4** (3r z=5.55), Sponge **4/4** (Ascon 3r 320/320), **17/17** 0 异常=`True` |
 | **Exp 16** | Wave-12 **300 算法里程碑** + 4合1 3GPP 通信/KDF/宽分组实验室（`/telecom-kdf-lab`）+ 12 维全量审计 | Telecom/KDF/Mode 4 实验 · **350** 算法 · **1050** 文献 · 9 组 Wave-12 现场向量 | Telecom/KDF **4/4** (`f9=f63bd72c`, Rijndael256 HD=121, Threefish1024 HD=495), **17/17** 0 异常=`True` |
 | **Exp 17** | Wave-13 **1,000 文献里程碑** + 315 算法 + Engine #46 量子深度/Simon Q2/雪崩实验室（`/quantum-lab`）+ 14 维深度审计 | Quantum/SAC 4 实验 · **350** 算法 · **1050** 文献 · **245** 标准 · 7 组 Wave-13 现场向量 | Quantum/SAC **4/4** (Grover 16 原语, Simon Q2=`True`, GOST §A.1.6=`True`), **17/17** 0 异常=`True` |
 | **Exp 18** | Wave-14 **330 算法 / 1,020 去重文献** + Engine #47 硬件掩码/故障对策实验室（`/masking-lab`）+ 15 维深度审计 | Masking/Fault 4 实验 · **350** 算法 · **1050** 严格去重文献 · **245** 标准 · 6 组 Wave-14 现场向量 | Masking/Fault **4/4** (ISW-2 512 态穷举, SIFA SEI=`0.5`), **17/17** 0 异常=`True` |
 | **Exp 19** | Wave-15 **350 算法里程碑 / 1,050 去重文献** + Engine #48 密钥承诺/XTS/封装实验室（`/committing-lab`）+ 全平台图谱零孤立 & 16 维审计 | Committing/XTS/KW 4 实验 · **350** 算法 · **1050** 严格去重文献 · **245** 标准 · 5 组 Wave-15 现场向量 | AES-GCM 隐形蝾螈=`True` vs CTX/Ascon, KW 篡改拦截 `100/100`, 全图谱孤立=`0`, **17/17** 0 异常=`True` |
+| **Exp 20** | Wave-16 **DeepSeek V3/R1 全栈适配** + **24 密码密钥恢复缝合**（`/key-recovery-lab`）+ **ZK 素域求解**（`/zk-algebraic-lab`）+ **Eval-40 消融**（`/eval-bench`）+ 17 维审计 | 24 密码 KR 6 实验 · ZK F_p 4 实验 · Eval-40 40 题 · DeepSeek 6 项协议核验 | KR **6/6** (24 密码), ZK **4/4**, Eval-40 **25.0%→65.0%→100.0%**, DeepSeek 工具压缩 `79→30`, **17/17** 0 异常=`True` |
 
 ---
 
@@ -444,7 +445,7 @@
 
 ## 实验 14：Wave-10 全库 17 维度真实性与时效性自动审计（kb-audit）及 15 项新标准原语实测
 
-- **8 维度自动化知识库真实性与时效性审计（`kb_freshness_auditor`）**：全部 **17/17** 项零异常通过（`total_issues=0`），覆盖 **350** 算法档案、**245** 项国际/国密标准（校验 SP 800-38G Rev.1 移除 FF3/FF3-1 与 IRTF RFC 10032 正式发布状态）、**1050** 篇 100% 唯一文献与 1-to-1 可运行复现引擎、**655** 条数学一致攻击基准、**175** 个可执行模板与 **318** 篇 2024–2026 前沿论文。
+- **8 维度自动化知识库真实性与时效性审计（`kb_freshness_auditor`）**：全部 **17/17** 项零异常通过（`total_issues=0`），覆盖 **350** 算法档案、**245** 项国际/国密标准（校验 SP 800-38G Rev.1 移除 FF3/FF3-1 与 IRTF RFC 10032 正式发布状态）、**1050** 篇 100% 唯一文献与 1-to-1 可运行复现引擎、**685** 条数学一致攻击基准、**175** 个可执行模板与 **318** 篇 2024–2026 前沿论文。
 - **Wave-10 9 项核心新原语现场验证（9/9 全部通过）**：NIST SP 800-38G Rev.1 **AES-128-FF1**（Sample 1 `2433477484` & Sample 2 `6124200773`）、NIST SP 800-232 §5.3 **Ascon-CXOF128** 四重域隔离、**AEGIS-128** 5 状态封装/解封、IRTF **HChaCha20** §2.2.1 与 NaCl **HSalsa20**、NIST SP 800-108 **Counter/Feedback/Double-Pipeline** 3/3 隔离、RFC 4196 **SEED-128-CBC**（`5ebac6e0...`）、RFC 2286 **HMAC-RIPEMD160**（`24cb4bd6...`）及 **Chaskey-8 vs Chaskey-12** 标签分离。
 
 > **复现单条命令示例**：`symagent kb-audit`
@@ -467,20 +468,28 @@
 ## 实验 17：Wave-13 1,000 篇文献里程碑、315 算法、Engine #46 量子深度/Simon Q2/雪崩实验室（/quantum-lab）与 14 维深度审计
 
 - **4 合 1 量子电路深度、Simon Q2 与跨家族雪崩实验室（`symagent quantum-lab` / `/quantum-lab`）**：**4/4** 全部通过——覆盖 16 款原语 NIST MAXDEPTH Grover T-depth 成本矩阵、GF(2) Simon Q2 实时隐周期恢复=`True`、13 家族 SAC 雪崩统计及 GOST R 34.13-2015 §A.1.6 官方向量命中=`True`。
-- **1,000 篇文献里程碑与 14 维全量取证审计（`kb-audit`）**：全部 **17/17** 零异常（**350** 算法、**1050** 唯一文献与 1-to-1 实时复现、**245** 项国际/国密标准、**655** 条基准、**175** 个代码模板，含新增攻击覆盖/年份卫生与 BibTeX/知识图谱双同步核查），7/7 Wave-13 现场向量（GOST R 34.13-2015 Kuznyechik/Magma、RFC 7836 HMAC-Streebog、SM4-SIV、SM4-OCB3、SEED-GCM、Twofish/Serpent-CTR、HKDF/PBKDF2-SHA3、HMAC-BLAKE2b）全部通过。
+- **1,000 篇文献里程碑与 14 维全量取证审计（`kb-audit`）**：全部 **17/17** 零异常（**350** 算法、**1050** 唯一文献与 1-to-1 实时复现、**245** 项国际/国密标准、**685** 条基准、**175** 个代码模板，含新增攻击覆盖/年份卫生与 BibTeX/知识图谱双同步核查），7/7 Wave-13 现场向量（GOST R 34.13-2015 Kuznyechik/Magma、RFC 7836 HMAC-Streebog、SM4-SIV、SM4-OCB3、SEED-GCM、Twofish/Serpent-CTR、HKDF/PBKDF2-SHA3、HMAC-BLAKE2b）全部通过。
 
 > **复现单条命令示例**：`symagent quantum-lab` · `symagent kb-audit`
 
 ## 实验 18：Wave-14 330 算法、1,020 严格去重文献、Engine #47 硬件掩码/故障对策实验室（/masking-lab）与 15 维深度审计
 
 - **4 合 1 硬件布尔掩码、S 盒乘法复杂度与故障对策攻防实验室（`symagent masking-lab` / `/masking-lab`）**：**4/4** 全部通过——1 阶 DOM-indep 探针均匀=`True` 且检出无寄存器毛刺泄露=`True`；2 阶 3 份额 ISW 穷举全 `512` 态两探针严格均匀=`True`；覆盖 16 原语 S 盒 AND 复杂度矩阵（AES/Ascon=`6.4×`）；双轨冗余拦截 `100/100` 单比特 DFA 故障却遭 CHES 2018 SIFA 无效故障旁路（`SEI=0.5`）。
-- **330 算法 / 1,020 严格去重文献与 15 维深度取证审计（`kb-audit`）**：全部 **17/17** 零异常（含 Check 15 跨 ePrint/期刊语料去重=`True`，**350** 算法、**1050** 严格唯一文献与 1-to-1 实时复现、**245** 项国际/国密标准、**655** 条基准、**175** 个代码模板），6/6 Wave-14 现场向量（AES-256-GCM/CBC/CTR、KMACXOF128/256、Camellia/ARIA-OCB3、SM4-EAX、IDEA-CBC、Blowfish-CTR、HMAC/HKDF/PBKDF2-BLAKE2）全部通过。
+- **330 算法 / 1,020 严格去重文献与 15 维深度取证审计（`kb-audit`）**：全部 **17/17** 零异常（含 Check 15 跨 ePrint/期刊语料去重=`True`，**350** 算法、**1050** 严格唯一文献与 1-to-1 实时复现、**245** 项国际/国密标准、**685** 条基准、**175** 个代码模板），6/6 Wave-14 现场向量（AES-256-GCM/CBC/CTR、KMACXOF128/256、Camellia/ARIA-OCB3、SM4-EAX、IDEA-CBC、Blowfish-CTR、HMAC/HKDF/PBKDF2-BLAKE2）全部通过。
 
 > **复现单条命令示例**：`symagent masking-lab` · `symagent kb-audit`
 
 ## 实验 19：Wave-15 350 算法里程碑、1,050 去重文献、Engine #48 密钥承诺/XTS/封装实验室（/committing-lab）、全平台图谱零孤立与 16 维深度审计
 
 - **4 合 1 密钥承诺（Invisible Salamanders）、全盘 XTS 与 RFC 3394 密钥封装实验室（`symagent committing-lab` / `/committing-lab`）**：**4/4** 全部通过——现场求解 `GF(2^128)` 线性方程构造真实 PyCryptodome AES-GCM 双密钥碰撞=`True`（CTX-GCM 与 SP 800-232 Ascon-AEAD128 均 100% 拦截）；实测 XTS-AES-256 跨快照静默块剪贴=`True`（AES-256-GCM/SIV-512 100% 拒绝）；RFC 3394 AES-256-KW 与国密 SM4-KW 64-bit AIV 拦截 `100/100` 与 `100/100` 随机单比特篡改。
-- **350 算法里程碑 / 1,050 严格去重文献、全平台图谱零孤立与 16 维深度取证审计（`kb-audit`）**：全部 **17/17** 零异常（含 Check 16 全 56 方法卡完整性、规范算法家族与全平台知识图谱 `5832` 节点 / `14730` 边 / **`0` 孤立**；**350** 算法、**1050** 严格唯一文献与 1-to-1 实时复现、**245** 项标准、**655** 条基准、**175** 个模板），5/5 Wave-15 现场向量全通过。
+- **350 算法里程碑 / 1,050 严格去重文献、全平台图谱零孤立与 16 维深度取证审计（`kb-audit`）**：全部 **17/17** 零异常（含 Check 16 全 56 方法卡完整性、规范算法家族与全平台知识图谱 `5865` 节点 / `14794` 边 / **`0` 孤立**；**350** 算法、**1050** 严格唯一文献与 1-to-1 实时复现、**245** 项标准、**685** 条基准、**175** 个模板），5/5 Wave-15 现场向量全通过。
 
 > **复现单条命令示例**：`symagent committing-lab` · `symagent kb-audit`
+
+## 实验 20：Wave-16 DeepSeek V3/R1 全栈深度适配、24 密码跨架构密钥恢复缝合（Engine #49）、ZK 素域求解（Engine #50）、SymAgent-Eval-40（Engine #51）与 17 维审计
+
+- **24 密码跨架构自动化密钥恢复缝合（Engine #49，`/key-recovery-lab`）**：**6/6** 全通过——覆盖 12×4-bit SPN + 4×8-bit SPN（AES/SM4/Camellia/ARIA）+ 4×ARX（SPECK/SIMON/LEA/CHAM）+ 4×GFN（LBlock/TWINE/WARP/CLEFIA）共 **24** 种算法与差分/线性壳 Matsui-FFT/差分-线性三种范式，全部通过具体轮实测包络校验与防超码本/超穷举守卫。
+- **ZK/FHE 素域代数求解（Engine #50，`/zk-algebraic-lab`） & SymAgent-Eval-40 消融（Engine #51，`/eval-bench`）**：ZK F_p 实验室 **4/4** 全通过；SymAgent-Eval-40 达成 **Config A `25.0%` → Config B `65.0%` → Config C `100.0%`**（并新增 `--live-llm` DeepSeek 实时消融模式）。
+- **DeepSeek V3/R1 全栈深度适配 & 17 维审计**：双模型角色路由（`deepseek-reasoner` / `deepseek-chat`）、KV 前缀缓存静态前缀、`reasoning_content` 回合边界清洗、动态工具路由（`79 → 30`）、JSON/DSML 自愈与 Web SSE 流式传输 6/6 自检全过；`kb-audit` **17/17** 零异常（`total_issues=0`）。
+
+> **复现单条命令示例**：`symagent key-recovery` · `symagent zk-algebraic` · `symagent eval-suite` · `symagent kb-audit`

@@ -34,9 +34,15 @@ DEFAULTS: Dict[str, Any] = {
         "api_key": "",
         "api_key_env": "SYMAGENT_LLM_API_KEY",
         "model": "gpt-4o-mini",
+        "fast_model": "",
+        "reasoning_model": "",
         "temperature": 0.1,
-        "max_tokens": 4096,
+        "max_tokens": 8192,
+        "reasoning_max_tokens": 16384,
         "max_tool_rounds": 12,
+        "stream": False,
+        "dynamic_tool_routing": True,
+        "timeout": 180,
     },
     "web": {
         "host": "127.0.0.1",
@@ -98,6 +104,32 @@ def load_config() -> Dict[str, Any]:
         "SYMAGENT_LLM_MODEL",
         provider.get("model", llm.get("model", "")),
     )
+    llm["fast_model"] = os.environ.get(
+        "SYMAGENT_LLM_FAST_MODEL",
+        provider.get("fast_model", llm.get("fast_model", "") or llm["model"]),
+    )
+    llm["reasoning_model"] = os.environ.get(
+        "SYMAGENT_LLM_REASONING_MODEL",
+        provider.get("reasoning_model", llm.get("reasoning_model", "") or llm["model"]),
+    )
+    llm["max_tokens"] = int(
+        os.environ.get("SYMAGENT_LLM_MAX_TOKENS")
+        or provider.get("max_tokens")
+        or llm.get("max_tokens")
+        or 8192
+    )
+    llm["reasoning_max_tokens"] = int(
+        os.environ.get("SYMAGENT_LLM_REASONING_MAX_TOKENS")
+        or provider.get("reasoning_max_tokens")
+        or llm.get("reasoning_max_tokens")
+        or 16384
+    )
+    if "SYMAGENT_LLM_STREAM" in os.environ:
+        llm["stream"] = os.environ["SYMAGENT_LLM_STREAM"].strip().lower() in ("1", "true", "yes", "on")
+    if "SYMAGENT_DYNAMIC_TOOLS" in os.environ:
+        llm["dynamic_tool_routing"] = os.environ["SYMAGENT_DYNAMIC_TOOLS"].strip().lower() in ("1", "true", "yes", "on")
+    llm["supports_prefix_cache"] = bool(provider.get("supports_prefix_cache", "deepseek" in str(llm.get("base_url", "")).lower()))
+    llm["supports_streaming"] = bool(provider.get("supports_streaming", True))
     key_env = os.environ.get(
         "SYMAGENT_LLM_API_KEY_ENV",
         provider.get("api_key_env", llm.get("api_key_env", "SYMAGENT_LLM_API_KEY")),
