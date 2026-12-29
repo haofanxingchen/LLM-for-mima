@@ -1,0 +1,50 @@
+cipher:
+  slug: sha3-384
+  name: SHA3-384
+  family: hash
+  structure: NIST FIPS 202 Sponge Hash over 24-Round Keccak-f[1600] (r=832, c=768)
+  block_bits: 832
+  key_bits: 0
+  rounds: 24
+  year: 2015
+  standard: NIST FIPS 202 §6.1 (SHA3-384)
+  verified: true
+  description: NIST FIPS 202 标准化 384-bit 海绵哈希函数（192-bit 抗碰撞、384-bit 抗原像、容量 c=768），基于
+    24 轮 Keccak-f[1600] 置换与域分隔字节 0x06。
+  spec:
+    state_bits: 1600
+    block_bits: 832
+    key_bits: 0
+    rounds: 24
+    permutation: 24 轮 1600-bit Keccak-p[1600, 24] 置换（θ, ρ, π, χ, ι）。
+    compression: 104 字节速率海绵吸收（0x06 + pad10*1）与 384-bit 摘要挤出（容量 768-bit）。
+    round_function: 24 轮 Keccak-f[1600]（θ/ρ/π/χ/ι），速率 r=832 bit，容量 c=768 bit。
+    key_schedule: 无密钥海绵置换。
+    round_constants: LFSR 派生的 24 轮 ι 常量 RC[0..23] 与 0x06 域填充。
+    linear_layer: θ 列奇偶扩散与 ρ/π 比特重排。
+variants:
+- name: SHA3-384
+  block_bits: 832
+  key_bits: 0
+  rounds: 24
+  notes: NIST FIPS 202 384-bit 海绵哈希
+components:
+- kind: sponge
+  name: Keccak-f[1600] (r=832, c=768)
+  source: NIST FIPS 202
+  spec:
+    rate_bits: 832
+    capacity_bits: 768
+test_vectors:
+- variant: SHA3-384
+  key_hex: ''
+  plaintext_hex: ''
+  ciphertext_hex: 0c63a75b845e4f7d01107d852e4c2485c51a50aaaa94fc61995e71bbee983a2ac3713831264adb47fb6bd1e058d5f004
+  source: NIST FIPS 202 Official SHA3-384 Empty-Message Vector
+  verified: true
+- variant: SHA3-384
+  key_hex: ''
+  plaintext_hex: '616263'
+  ciphertext_hex: ec01498288516fc926459f58e2c6ad8df9b473cb0fc08c2596da7cf0e49be4b298d88cea927ac7f539f1edf228376d25
+  source: NIST FIPS 202 Official SHA3-384 'abc' Vector
+  verified: true

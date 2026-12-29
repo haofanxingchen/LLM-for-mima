@@ -1827,3 +1827,167 @@ templates:
   - MAC
   - EUROCRYPT-2016
   - implemented
+- slug: symagent-fpe-cryptanalysis-lab
+  name: SymAgent 4-in-1 Format-Preserving Encryption (FPE) & Small-Domain Cryptanalysis
+    Lab
+  category: attack-lab
+  language: Python
+  solver: FF3 Split-Tweak Slide / CCS 2016 Feistel Bias / Swap-or-Not / SP 800-38G
+    Rev.1 Audit
+  description: 实时交互式复现 CRYPTO 2017 FF3 分裂 Tweak 100% 2 轮滑动攻击、CCS 2016 小域 Feistel 碰撞统计偏差、SAC
+    2009 Cycle-Walking 与 CRYPTO 2012 Swap-or-Not 双射安全及 NIST SP 800-38G Rev.1 (N>=10^6)
+    合规核查。
+  repo_url: https://github.com/haofanxingchen/LLM-for-mima
+  path: src/symagent/analysis/fpe_cryptanalysis_lab.py
+  tags:
+  - fpe-lab
+  - FF1
+  - FF3
+  - slide-attack
+  - swap-or-not
+  - SP-800-38G
+  - implemented
+- slug: symagent-sponge-zk-cryptanalysis-lab
+  name: SymAgent 4-in-1 Sponge, Permutation & ZK/AO Hash Cryptanalysis Lab
+  category: attack-lab
+  language: Python
+  solver: 15-Mode Domain Separation / Chi-5 & Ascon-p[3] Cube / Char-p Integral /
+    Quantum Bounds
+  description: 实时核验 15 种标准海绵/XOF 域分离与 TupleHash 防歧义碰撞、5-bit chi 立方与 3 轮 Ascon-p[3]
+    320/320 全平衡立方零和、ASIACRYPT 2025 特征 p 积分定理及 7 款 ZK/AO 原语与 12 种海绵量子界矩阵。
+  repo_url: https://github.com/haofanxingchen/LLM-for-mima
+  path: src/symagent/analysis/sponge_zk_cryptanalysis_lab.py
+  tags:
+  - sponge-lab
+  - Ascon
+  - Keccak
+  - characteristic-p
+  - ZK
+  - quantum
+  - implemented
+- slug: symagent-zuc-128-eia3-3gpp-ref
+  name: SymAgent 3GPP TS 35.221 / TS 35.223 128-EIA3 (5G 128-NIA3) ZUC Integrity MAC
+  category: mac-reference
+  language: Python
+  solver: ZUC-128 Keystream + Bit-Level Universal Hash MAC
+  description: 纯 Python 完整实现 3GPP 4G LTE / 5G NR 完整性保护算法 128-EIA3 (128-NIA3)，逐比特通过
+    TS 35.223 Test Set 1 (c8a9595e) 官方向量。
+  repo_url: https://github.com/haofanxingchen/LLM-for-mima
+  path: src/symagent/ciphers/zuc_eia3.py
+  tags:
+  - 128-EIA3
+  - 128-NIA3
+  - ZUC
+  - 3GPP
+  - 5G
+  - MAC
+  - implemented
+- slug: symagent-aes-cbc-cts-rfc3962-ref
+  name: SymAgent NIST SP 800-38A Addendum CBC-CS3 / RFC 3962 Kerberos AES-CBC-CTS
+  category: cipher-reference
+  language: Python
+  solver: Zero-Expansion Ciphertext Stealing (CBC-CS3)
+  description: 实现无填充膨胀的 Kerberos 5 / NIST CBC-CS3 密文窃取模式，逐比特通过 RFC 3962 Appendix B
+    17 字节 'chicken teriyaki' 官方向量。
+  repo_url: https://github.com/haofanxingchen/LLM-for-mima
+  path: src/symagent/ciphers/aes_cbc_cts.py
+  tags:
+  - AES-CBC-CTS
+  - CBC-CS3
+  - RFC-3962
+  - Kerberos
+  - SP-800-38A
+  - implemented
+- slug: symagent-aes-ige-mtproto-ref
+  name: SymAgent Campbell 1978 / Telegram MTProto 2.0 AES-128-IGE Mode Reference
+  category: cipher-reference
+  language: Python
+  solver: Infinite Garble Extension (32-Byte Dual IV)
+  description: 完整实现双向无限乱码扩展模式 AES-IGE，用于实证研究 IEEE S&P 2022 Telegram MTProto 2.0 密文重排与填充定时侧信道攻击。
+  repo_url: https://github.com/haofanxingchen/LLM-for-mima
+  path: src/symagent/ciphers/aes_ige.py
+  tags:
+  - AES-IGE
+  - MTProto
+  - Telegram
+  - mode-audit
+  - implemented
+- slug: symagent-aes-pcbc-kohl1989-ref
+  name: SymAgent Kerberos v4 AES-PCBC Mode & Kohl (CRYPTO 1989) 2-Block Swap Attack
+  category: mode-cryptanalysis
+  language: Python
+  solver: Propagating CBC + Adjacent Ciphertext Block Swap Cancellation
+  description: 实现历史传播链模式 AES-PCBC，并现场演示 Kohl (CRYPTO 1989) 相邻密文块交换后从第 3 块起误码完全抵消的完整性失效缺陷。
+  repo_url: https://github.com/haofanxingchen/LLM-for-mima
+  path: src/symagent/ciphers/aes_pcbc.py
+  tags:
+  - AES-PCBC
+  - Kerberos
+  - Kohl-1989
+  - forgery
+  - implemented
+- slug: symagent-fips202-sha3-384-512-suite
+  name: SymAgent NIST FIPS 202 Complete Standalone SHA3-384 / SHA3-512 & HMAC-SHA3-512
+    Suite
+  category: hash-reference
+  language: Python
+  solver: Keccak-f[1600] r=832/576 Sponge & 72-Byte Block HMAC
+  description: 补齐全部 6/6 独立 NIST FIPS 202 SHA-3/SHAKE 原语并配套 72 字节块长 HMAC-SHA3-512，逐比特对齐
+    hashlib 与 stdlib hmac。
+  repo_url: https://github.com/haofanxingchen/LLM-for-mima
+  path: src/symagent/ciphers/hmac_sha3_512.py
+  tags:
+  - SHA3-384
+  - SHA3-512
+  - HMAC-SHA3-512
+  - FIPS-202
+  - Keccak
+  - implemented
+- slug: symagent-hkdf224-pbkdf2-384-kdf
+  name: SymAgent RFC 5869 HKDF-SHA-224 & SP 800-132 PBKDF2-HMAC-SHA-384 Reference
+  category: kdf-reference
+  language: Python
+  solver: Two-Stage Extract-Expand & Iterated SHA-384 PRF KDF
+  description: 实现 HKDF-SHA-224 与 PBKDF2-HMAC-SHA-384，逐比特通过 OpenSSL cryptography 与
+    Python hashlib 交叉核验。
+  repo_url: https://github.com/haofanxingchen/LLM-for-mima
+  path: src/symagent/ciphers/pbkdf2_sha384.py
+  tags:
+  - HKDF-SHA224
+  - PBKDF2-SHA384
+  - RFC-5869
+  - SP-800-132
+  - KDF
+  - implemented
+- slug: symagent-camellia-aria-cfb-ofb-suite
+  name: SymAgent ISO/IEC 10116 Camellia & ARIA CFB128 / OFB Streaming Modes Reference
+  category: cipher-reference
+  language: Python
+  solver: Pure-Python CFB128 & OFB + OpenSSL Cross-Verification
+  description: 补齐日本 Camellia 与韩国 ARIA 分组密码的 ISO/IEC 10116 密文反馈 CFB128 与输出反馈 OFB 模式，逐比特通过
+    OpenSSL 交叉验算。
+  repo_url: https://github.com/haofanxingchen/LLM-for-mima
+  path: src/symagent/ciphers/camellia_cfb.py
+  tags:
+  - Camellia-CFB
+  - Camellia-OFB
+  - ARIA-CFB
+  - ARIA-OFB
+  - ISO-10116
+  - implemented
+- slug: symagent-seed-ctr-cmac-suite
+  name: SymAgent RFC 4269 SEED-CTR & ISO/IEC 9797-1 Alg. 5 SEED-CMAC Reference
+  category: mac-reference
+  language: Python
+  solver: 128-Bit Counter Mode & OMAC1 Subkey Doubling (K1/K2)
+  description: 完整实现韩国国家标准分组密码 SEED 的并行 CTR 模式与 ISO/IEC 9797-1 Alg. 5 CMAC (OMAC1)
+    消息认证码。
+  repo_url: https://github.com/haofanxingchen/LLM-for-mima
+  path: src/symagent/ciphers/seed_cmac.py
+  tags:
+  - SEED-CTR
+  - SEED-CMAC
+  - OMAC1
+  - RFC-4269
+  - KISA
+  - implemented

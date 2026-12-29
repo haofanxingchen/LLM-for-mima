@@ -1380,6 +1380,7 @@ from .paper_repro_batch24 import REPRODUCTIONS_BATCH24 as _REPRODUCTIONS_BATCH24
 from .paper_repro_batch25 import REPRODUCTIONS_BATCH25 as _REPRODUCTIONS_BATCH25
 from .paper_repro_batch26 import REPRODUCTIONS_BATCH26 as _REPRODUCTIONS_BATCH26
 from .paper_repro_batch27 import REPRODUCTIONS_BATCH27 as _REPRODUCTIONS_BATCH27
+from .paper_repro_batch28 import REPRODUCTIONS_BATCH28 as _REPRODUCTIONS_BATCH28
 
 REPRODUCTIONS.update(_REPRODUCTIONS_BATCH2)
 REPRODUCTIONS.update(_REPRODUCTIONS_BATCH3)
@@ -1407,8 +1408,9 @@ REPRODUCTIONS.update(_REPRODUCTIONS_BATCH24)
 REPRODUCTIONS.update(_REPRODUCTIONS_BATCH25)
 REPRODUCTIONS.update(_REPRODUCTIONS_BATCH26)
 REPRODUCTIONS.update(_REPRODUCTIONS_BATCH27)
+REPRODUCTIONS.update(_REPRODUCTIONS_BATCH28)
 
-# Phase 33: prune aliased duplicate paper slugs (canonical entries retained 1-to-1 with SQLite papers)
+# Phase 33 & Phase 36: prune aliased duplicate paper slugs (canonical entries retained 1-to-1 with SQLite papers)
 PAPER_SLUG_ALIASES: Dict[str, str] = {
     "cid2017deoxys-i-tosc": "tosc2017-cid-deoxys-analysis",
     "eprint-2017-670-grover-meets-simon": "leander2017grover-simon-fx",
@@ -1418,6 +1420,14 @@ PAPER_SLUG_ALIASES: Dict[str, str] = {
     "openalex-differential-cryptanalysis-of-present": "wang2007present",
     "saarinen2015rfc7693-blake2": "rfc7693-blake2-spec",
     "wu2013aegis-sac": "sac2013-wu-preneel-aegis",
+    # Phase 36: cross-domain RFC & NIST SP 800-38A duplicate consolidation
+    "krawczyk2010rfc5869-hkdf-sha1": "krawczyk2010rfc5869-hkdf",
+    "saarinen2015rfc7693-blake2-mac": "rfc7693-blake2-spec",
+    "gueron2019rfc8452-polyval": "rfc8452-aes-gcm-siv",
+    "yang2020rfc8998-tlcp-sm4-modes": "yang2021rfc8998-sm4gcm",
+    "yang2021rfc8998-sm4-tls13": "yang2021rfc8998-sm4gcm",
+    "rfc9861-k12-turboshake-2025": "rfc9861-turboshake",
+    "dworkin2001sp80038a-cbc-ctr": "dworkin2001sp80038a-cfbofb",
 }
 for _dup_slug in PAPER_SLUG_ALIASES:
     REPRODUCTIONS.pop(_dup_slug, None)

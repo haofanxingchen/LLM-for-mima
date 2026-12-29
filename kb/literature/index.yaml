@@ -1,400 +1,579 @@
 papers:
-  # 方向 1.1 A：差分分析
-  - slug: biham1990differential
-    title: "Differential Cryptanalysis of DES-like Cryptosystems"
-    authors: "Eli Biham, Adi Shamir"
-    year: 1990
-    venue: "CRYPTO 1990"
-    category: "1.1"
-    subcategory: "A"
-    tags: ["differential", "DES", "classic"]
-    status: seed
-    notes: "差分密码分析的奠基论文。"
-  - slug: biham1999miss
-    title: "Miss in the Middle Attacks on IDEA and Khufu"
-    authors: "Eli Biham, Alex Biryukov, Adi Shamir"
-    year: 1999
-    venue: "FSE 1999"
-    category: "1.1"
-    subcategory: "A"
-    tags: ["impossible differential", "IDEA", "Khufu"]
-    status: seed
-  - slug: knudsen1994truncated
-    title: "Truncated and Higher Order Differentials"
-    authors: "Lars R. Knudsen"
-    year: 1994
-    venue: "FSE 1994"
-    category: "1.1"
-    subcategory: "A"
-    tags: ["truncated differential", "higher order"]
-    status: seed
-  - slug: khovratovich2010rotational
-    title: "Rotational Cryptanalysis of ARX"
-    authors: "Dmitry Khovratovich, Ivica Nikolić"
-    year: 2010
-    venue: "FSE 2010"
-    category: "1.1"
-    subcategory: "A"
-    tags: ["ARX", "rotational-XOR", "SPECK"]
-    status: seed
-
-  # 方向 1.1 B：线性分析
-  - slug: matsui1993linear
-    title: "Linear Cryptanalysis Method for DES Cipher"
-    authors: "Mitsuru Matsui"
-    year: 1993
-    venue: "EUROCRYPT 1993"
-    category: "1.1"
-    subcategory: "B"
-    tags: ["linear", "DES", "classic"]
-    status: seed
-  - slug: bogdanov2011zero
-    title: "Zero-Correlation Linear Cryptanalysis of Block Ciphers"
-    authors: "Andrey Bogdanov, Vincent Rijmen"
-    year: 2011
-    venue: "ePrint 2011/123"
-    category: "1.1"
-    subcategory: "B"
-    tags: ["zero-correlation", "linear hull"]
-    status: seed
-  - slug: nyberg1994linear
-    title: "Linear Approximation of Block Ciphers"
-    authors: "Kaisa Nyberg"
-    year: 1994
-    venue: "EUROCRYPT 1994"
-    category: "1.1"
-    subcategory: "B"
-    tags: ["linear hull", "multi-path"]
-    status: seed
-
-  # 方向 1.1 C：差分-线性
-  - slug: langford1994differential-linear
-    title: "Differential-Linear Cryptanalysis"
-    authors: "Susan K. Langford, Martin E. Hellman"
-    year: 1994
-    venue: "CRYPTO 1994"
-    category: "1.1"
-    subcategory: "C"
-    tags: ["differential-linear", "DES"]
-    status: seed
-  - slug: baron2019dlct
-    title: "The Differential-Linear Connectivity Table (DLCT) and Its Applications"
-    authors: "Achiya Bar-On, Orr Dunkelman, Nathan Keller, Ariel Weizman"
-    year: 2019
-    venue: "CRYPTO 2019"
-    category: "1.1"
-    subcategory: "C"
-    tags: ["DLCT", "differential-linear", "ARX"]
-    status: seed
-
-  # 方向 1.1 D：回旋镖
-  - slug: wagner1999boomerang
-    title: "The Boomerang Attack"
-    authors: "David Wagner"
-    year: 1999
-    venue: "FSE 1999"
-    category: "1.1"
-    subcategory: "D"
-    tags: ["boomerang", "rectangle"]
-    status: seed
-  - slug: cid2018bct
-    title: "Boomerang Connectivity Table: A New Cryptanalysis Tool"
-    authors: "Carlos Cid, Tao Huang, Thomas Peyrin, Yu Sasaki, Ling Song"
-    year: 2018
-    venue: "CRYPTO 2018"
-    category: "1.1"
-    subcategory: "D"
-    tags: ["BCT", "boomerang", "S-box"]
-    status: seed
-  - slug: dunkelman2005rectangle
-    title: "Related-Key Rectangle Attacks on Reduced Versions of SHACAL-1 and AES-192"
-    authors: "Orr Dunkelman, Nathan Keller, Adi Shamir"
-    year: 2005
-    venue: "FSE 2005"
-    category: "1.1"
-    subcategory: "D"
-    tags: ["rectangle", "related-key"]
-    status: seed
-
-  # 方向 1.1 E：积分与可分性
-  - slug: todo2015division
-    title: "Structural Evaluation by Generalized Integral Property"
-    authors: "Yosuke Todo"
-    year: 2015
-    venue: "EUROCRYPT 2015"
-    category: "1.1"
-    subcategory: "E"
-    tags: ["division property", "integral"]
-    status: seed
-  - slug: todo2016bitdivision
-    title: "Bit-Based Division Property and Application to Simon Family"
-    authors: "Yosuke Todo, Masakatu Morii"
-    year: 2016
-    venue: "FSE 2016"
-    category: "1.1"
-    subcategory: "E"
-    tags: ["bit-based division", "SIMON"]
-    status: seed
-  - slug: hu2020monomial
-    title: "Monomial Prediction and Its Applications to Integral Cryptanalysis"
-    authors: "Kai Hu, et al."
-    year: 2020
-    venue: "ePrint / journal"
-    category: "1.1"
-    subcategory: "E"
-    tags: ["monomial prediction", "integral"]
-    status: seed
-    notes: "作者与正式出处待核验后补全。"
-
-  # 方向 1.1 F：代数/立方/流密码
-  - slug: dinur2009cube
-    title: "Cube Attacks on Tweakable Black Box Polynomials"
-    authors: "Itai Dinur, Adi Shamir"
-    year: 2009
-    venue: "EUROCRYPT 2009"
-    category: "1.1"
-    subcategory: "F"
-    tags: ["cube attack", "superpoly"]
-    status: seed
-  - slug: courtois2000xl
-    title: "Efficient Algorithms for Solving Overdefined Systems of Multivariate Polynomial Equations"
-    authors: "Nicolas T. Courtois, Alexander Klimov, Jacques Patarin, Adi Shamir"
-    year: 2000
-    venue: "EUROCRYPT 2000"
-    category: "1.1"
-    subcategory: "F"
-    tags: ["XL", "algebraic attack"]
-    status: seed
-  - slug: cannire2005trivium
-    title: "Trivium: A Stream Cipher Construction Inspired by Block Cipher Design Principles"
-    authors: "Christophe De Cannière, Bart Preneel"
-    year: 2005
-    venue: "ISC 2006 / eSTREAM"
-    category: "1.1"
-    subcategory: "F"
-    tags: ["Trivium", "stream cipher", "correlation"]
-    status: seed
-
-  # 方向 1.1 G：MitM/不变子空间/相关密钥
-  - slug: bogdanov2011biclique
-    title: "Biclique Cryptanalysis of the Full AES"
-    authors: "Andrey Bogdanov, Dmitry Khovratovich, Christian Rechberger"
-    year: 2011
-    venue: "ASIACRYPT 2011"
-    category: "1.1"
-    subcategory: "G"
-    tags: ["biclique", "AES", "meet-in-the-middle"]
-    status: seed
-    url: "https://eprint.iacr.org/2011/449"
-  - slug: biham1993relatedkey
-    title: "New Types of Cryptanalytic Attacks Using Related Keys"
-    authors: "Eli Biham"
-    year: 1993
-    venue: "EUROCRYPT 1993"
-    category: "1.1"
-    subcategory: "G"
-    tags: ["related-key", "key schedule"]
-    status: seed
-  - slug: biryukov1999slide
-    title: "Slide Attacks"
-    authors: "Alex Biryukov, David Wagner"
-    year: 1999
-    venue: "FSE 1999"
-    category: "1.1"
-    subcategory: "G"
-    tags: ["slide attack", "self-similarity"]
-    status: seed
-  - slug: leander2011invariant
-    title: "A Cryptanalysis Technique to Disprove Security: Invariant Subspaces"
-    authors: "Gregor Leander, Mohamed Ahmed Abdelraheem, Hoda AlKhzaimi, Erik Zenner"
-    year: 2011
-    venue: "CRYPTO 2011"
-    category: "1.1"
-    subcategory: "G"
-    tags: ["invariant subspace", "nonlinear invariant"]
-    status: seed
-
-  # 方向 1.2 H：模差分碰撞
-  - slug: wang2004collisions
-    title: "Collisions for Hash Functions MD4, MD5, HAVAL-128 and RIPEMD"
-    authors: "Xiaoyun Wang, Dengguo Feng, Xuejia Lai, Hongbo Yu"
-    year: 2004
-    venue: "CRYPTO 2004 / ePrint 2004/199"
-    category: "1.2"
-    subcategory: "H"
-    tags: ["MD5", "modular differential", "message modification"]
-    status: seed
-    url: "https://eprint.iacr.org/2004/199"
-  - slug: wang2005sha1
-    title: "Finding Collisions in the Full SHA-1"
-    authors: "Xiaoyun Wang, Yiqun Lisa Yin, Hongbo Yu"
-    year: 2005
-    venue: "CRYPTO 2005"
-    category: "1.2"
-    subcategory: "H"
-    tags: ["SHA-1", "collision", "message modification"]
-    status: seed
-  - slug: stevens2007chosenprefix
-    title: "Chosen-Prefix Collisions for MD5 and Colliding X.509 Certificates for Different Identities"
-    authors: "Marc Stevens, Arjen Lenstra, Benne de Weger"
-    year: 2007
-    venue: "EUROCRYPT 2007"
-    category: "1.2"
-    subcategory: "H"
-    tags: ["MD5", "chosen-prefix", "collision"]
-    status: seed
-  - slug: stevens2017shattered
-    title: "The First Collision for Full SHA-1"
-    authors: "Marc Stevens, Elie Bursztein, Pierre Karpman, Ange Albertini, Yarik Markov"
-    year: 2017
-    venue: "CRYPTO 2017"
-    category: "1.2"
-    subcategory: "H"
-    tags: ["SHA-1", "collision", "SHAttered"]
-    status: seed
-
-  # 方向 1.2 I：回弹攻击
-  - slug: mendel2009rebound
-    title: "The Rebound Attack: Cryptanalysis of Reduced Whirlpool and Grøstl"
-    authors: "Florian Mendel, Christian Rechberger, Martin Schläffer, Søren S. Thomsen"
-    year: 2009
-    venue: "FSE 2009"
-    category: "1.2"
-    subcategory: "I"
-    tags: ["rebound", "Whirlpool", "Grøstl"]
-    status: seed
-  - slug: gilbert2010supersbox
-    title: "Super-Sbox Cryptanalysis: Improved Attacks for AES-like Permutations"
-    authors: "Henri Gilbert, Thomas Peyrin"
-    year: 2010
-    venue: "FSE 2010"
-    category: "1.2"
-    subcategory: "I"
-    tags: ["Super-Sbox", "rebound", "sponge"]
-    status: seed
-
-  # 方向 1.2 J：原像/第二原像
-  - slug: aoki2009preimage
-    title: "Preimages for Step-Reduced SHA-2"
-    authors: "Kazumaro Aoki, Jian Guo, Krystian Matusiewicz, Yu Sasaki, Lei Wang"
-    year: 2009
-    venue: "ASIACRYPT 2009"
-    category: "1.2"
-    subcategory: "J"
-    tags: ["preimage", "SHA-2", "meet-in-the-middle"]
-    status: seed
-  - slug: kelsey2005secondpreimage
-    title: "Second Preimages on n-bit Hash Functions for Much Less than 2^n Work"
-    authors: "John Kelsey, Bruce Schneier"
-    year: 2005
-    venue: "EUROCRYPT 2005"
-    category: "1.2"
-    subcategory: "J"
-    tags: ["second preimage", "herd", "diamond"]
-    status: seed
-
-  # 方向 1.3 K：设计理论
-  - slug: daemen2002rijndael
-    title: "The Design of Rijndael: AES — The Advanced Encryption Standard"
-    authors: "Joan Daemen, Vincent Rijmen"
-    year: 2002
-    venue: "Springer"
-    category: "1.3"
-    subcategory: "K"
-    tags: ["AES", "wide trail", "design"]
-    status: seed
-  - slug: bogdanov2007present
-    title: "PRESENT: An Ultra-Lightweight Block Cipher"
-    authors: "Andrey Bogdanov, Lars R. Knudsen, Gregor Leander, Christof Paar, Axel Poschmann, Matthew J. B. Robshaw, Yannick Seurin, C. Vikkelsoe"
-    year: 2007
-    venue: "CHES 2007"
-    category: "1.3"
-    subcategory: "K"
-    tags: ["PRESENT", "lightweight", "SPN"]
-    status: seed
-  - slug: beaulieu2013simon-speck
-    title: "The SIMON and SPECK Families of Lightweight Block Ciphers"
-    authors: "Ray Beaulieu, Douglas Shors, Jason Smith, Stefan Treatman-Clark, Bryan Weeks, Louis Wingers"
-    year: 2013
-    venue: "ePrint 2013/404"
-    category: "1.3"
-    subcategory: "K"
-    tags: ["SIMON", "SPECK", "ARX", "Feistel"]
-    status: seed
-    url: "https://eprint.iacr.org/2013/404"
-  - slug: bertoni2013keccak
-    title: "Keccak"
-    authors: "Guido Bertoni, Joan Daemen, Michaël Peeters, Gilles Van Assche"
-    year: 2013
-    venue: "EUROCRYPT 2013"
-    category: "1.3"
-    subcategory: "K"
-    tags: ["Keccak", "sponge", "SHA-3"]
-    status: seed
-  - slug: beierle2016skinny
-    title: "The SKINNY Family of Block Ciphers and Its Low-Latency Variant MANTIS"
-    authors: "Christof Beierle, Jérémy Jean, Stefan Kölbl, Gregor Leander, Amir Moradi, Thomas Peyrin, Yu Sasaki, Pascal Sasdrich, Siang Meng Sim"
-    year: 2016
-    venue: "CRYPTO 2016"
-    category: "1.3"
-    subcategory: "K"
-    tags: ["SKINNY", "tweakable", "lightweight"]
-    status: seed
-  - slug: banik2017gift
-    title: "GIFT: A Small Present"
-    authors: "Subhadeep Banik, Sumit Kumar Pandey, Thomas Peyrin, Yu Sasaki, Siang Meng Sim, Yosuke Todo"
-    year: 2017
-    venue: "CHES 2017"
-    category: "1.3"
-    subcategory: "K"
-    tags: ["GIFT", "lightweight", "SPN"]
-    status: seed
-  - slug: dobraunig2019ascon
-    title: "Ascon v1.2"
-    authors: "Christoph Dobraunig, Maria Eichlseder, Florian Mendel, Martin Schläffer"
-    year: 2019
-    venue: "NIST Lightweight Cryptography"
-    category: "1.3"
-    subcategory: "K"
-    tags: ["Ascon", "sponge", "AEAD"]
-    status: seed
-
-  # 模块四：自动化建模
-  - slug: mouha2011milp
-    title: "Differential and Linear Cryptanalysis Using Mixed-Integer Linear Programming"
-    authors: "Nicky Mouha, Qingju Wang, Dawu Gu, Bart Preneel"
-    year: 2011
-    venue: "Inscrypt 2011"
-    category: "4"
-    subcategory: "MILP"
-    tags: ["MILP", "differential", "linear"]
-    status: seed
-  - slug: sun2014milp
-    title: "Automatic Security Evaluation and (Related-key) Differential Characteristic Search"
-    authors: "Siwei Sun, Lei Hu, Peng Wang, Ke Qiu, Xiaoshuang Ma, Ling Song"
-    year: 2014
-    venue: "ASIACRYPT 2014"
-    category: "4"
-    subcategory: "MILP"
-    tags: ["MILP", "SIMON", "PRESENT", "bit-oriented"]
-    status: seed
-  - slug: lipmaa2001addition
-    title: "Efficient Algorithms for Computing Differential Properties of Addition"
-    authors: "Helger Lipmaa, Shiho Moriai"
-    year: 2001
-    venue: "FSE 2001"
-    category: "4"
-    subcategory: "SAT/SMT"
-    tags: ["ARX", "modular addition", "differential probability"]
-    status: seed
-  - slug: bellini2023claasp
-    title: "CLAASP: a Cryptographic Library for the Automated Analysis of Symmetric Primitives"
-    authors: "Emanuele Bellini, David Gerault, Juan Grados, Yun Ju Huang, Mohamed Rachidi, Sharwan Tiwari, Rusydi H. Makarim"
-    year: 2023
-    venue: "ePrint 2023/622 / SAC 2023"
-    category: "4"
-    subcategory: "tool"
-    tags: ["CLAASP", "MILP", "SAT", "SMT", "CP", "automated analysis"]
-    status: verified
-    url: "https://eprint.iacr.org/2023/622"
-    notes: "从 DAG 组件描述自动生成评估代码、统计测试、SAT/SMT/CP/MILP 模型；GPLv3，依赖 SageMath。"
+- slug: biham1990differential
+  title: Differential Cryptanalysis of DES-like Cryptosystems
+  authors: Eli Biham, Adi Shamir
+  year: 1990
+  venue: CRYPTO 1990
+  category: '1.1'
+  subcategory: A
+  tags:
+  - differential
+  - DES
+  - classic
+  status: seed
+  notes: 差分密码分析的奠基论文。
+  abstract: Introduces differential cryptanalysis, analyzing how input XOR differences
+    propagate probabilistically through S-boxes and Feistel rounds to recover DES-like
+    cipher keys.
+- slug: biham1999miss
+  title: Miss in the Middle Attacks on IDEA and Khufu
+  authors: Eli Biham, Alex Biryukov, Adi Shamir
+  year: 1999
+  venue: FSE 1999
+  category: '1.1'
+  subcategory: A
+  tags:
+  - impossible differential
+  - IDEA
+  - Khufu
+  status: seed
+  abstract: Introduces impossible differential (miss-in-the-middle) cryptanalysis,
+    combining two probability-1 truncated differentials that contradict in the middle
+    to sieve wrong keys on IDEA and Khufu.
+- slug: knudsen1994truncated
+  title: Truncated and Higher Order Differentials
+  authors: Lars R. Knudsen
+  year: 1994
+  venue: FSE 1994
+  category: '1.1'
+  subcategory: A
+  tags:
+  - truncated differential
+  - higher order
+  status: seed
+  abstract: Introduces truncated differentials and higher-order differentials (algebraic
+    degree bounds) for attacking reduced-round block ciphers.
+- slug: khovratovich2010rotational
+  title: Rotational Cryptanalysis of ARX
+  authors: Dmitry Khovratovich, Ivica Nikolić
+  year: 2010
+  venue: FSE 2010
+  category: '1.1'
+  subcategory: A
+  tags:
+  - ARX
+  - rotational-XOR
+  - SPECK
+  status: seed
+  abstract: Introduces rotational cryptanalysis for ARX primitives, tracking rotational
+    pair probabilities through modular addition, rotation, and XOR.
+- slug: matsui1993linear
+  title: Linear Cryptanalysis Method for DES Cipher
+  authors: Mitsuru Matsui
+  year: 1993
+  venue: EUROCRYPT 1993
+  category: '1.1'
+  subcategory: B
+  tags:
+  - linear
+  - DES
+  - classic
+  status: seed
+  abstract: Introduces linear cryptanalysis using linear approximations between plaintext,
+    ciphertext, and key bits, achieving the first faster-than-exhaustive known-plaintext
+    attack on full 16-round DES.
+- slug: bogdanov2011zero
+  title: Zero-Correlation Linear Cryptanalysis of Block Ciphers
+  authors: Andrey Bogdanov, Vincent Rijmen
+  year: 2011
+  venue: ePrint 2011/123
+  category: '1.1'
+  subcategory: B
+  tags:
+  - zero-correlation
+  - linear hull
+  status: seed
+  abstract: Introduces zero-correlation linear cryptanalysis, exploiting linear approximations
+    whose exact correlation is zero across all keys as a dual to impossible differentials.
+- slug: nyberg1994linear
+  title: Linear Approximation of Block Ciphers
+  authors: Kaisa Nyberg
+  year: 1994
+  venue: EUROCRYPT 1994
+  category: '1.1'
+  subcategory: B
+  tags:
+  - linear hull
+  - multi-path
+  status: seed
+  abstract: Formalizes linear hull effects in block ciphers, proving that the total
+    linear approximation probability is the sum of squared correlations over all trails
+    sharing input/output masks.
+- slug: langford1994differential-linear
+  title: Differential-Linear Cryptanalysis
+  authors: Susan K. Langford, Martin E. Hellman
+  year: 1994
+  venue: CRYPTO 1994
+  category: '1.1'
+  subcategory: C
+  tags:
+  - differential-linear
+  - DES
+  status: seed
+  abstract: Combines a high-probability upper differential with a lower linear approximation
+    to construct differential-linear distinguishers on 8-round DES.
+- slug: baron2019dlct
+  title: The Differential-Linear Connectivity Table (DLCT) and Its Applications
+  authors: Achiya Bar-On, Orr Dunkelman, Nathan Keller, Ariel Weizman
+  year: 2019
+  venue: CRYPTO 2019
+  category: '1.1'
+  subcategory: C
+  tags:
+  - DLCT
+  - differential-linear
+  - ARX
+  status: seed
+  abstract: Introduces the Differential-Linear Connectivity Table (DLCT) to model
+    exact correlation across S-box boundary layers in differential-linear cryptanalysis.
+- slug: wagner1999boomerang
+  title: The Boomerang Attack
+  authors: David Wagner
+  year: 1999
+  venue: FSE 1999
+  category: '1.1'
+  subcategory: D
+  tags:
+  - boomerang
+  - rectangle
+  status: seed
+  abstract: Introduces the boomerang attack, splitting a cipher into two short subciphers
+    joined via adaptive chosen-plaintext/chosen-ciphertext quartets.
+- slug: cid2018bct
+  title: 'Boomerang Connectivity Table: A New Cryptanalysis Tool'
+  authors: Carlos Cid, Tao Huang, Thomas Peyrin, Yu Sasaki, Ling Song
+  year: 2018
+  venue: CRYPTO 2018
+  category: '1.1'
+  subcategory: D
+  tags:
+  - BCT
+  - boomerang
+  - S-box
+  status: seed
+  abstract: Introduces the Boomerang Connectivity Table (BCT) to precisely capture
+    S-box dependency at the switching boundary of boomerang distinguishers.
+- slug: dunkelman2005rectangle
+  title: Related-Key Rectangle Attacks on Reduced Versions of SHACAL-1 and AES-192
+  authors: Orr Dunkelman, Nathan Keller, Adi Shamir
+  year: 2005
+  venue: FSE 2005
+  category: '1.1'
+  subcategory: D
+  tags:
+  - rectangle
+  - related-key
+  status: seed
+  abstract: Extends the amplified boomerang/rectangle framework to related-key settings,
+    breaking reduced SHACAL-1 and AES-192.
+- slug: todo2015division
+  title: Structural Evaluation by Generalized Integral Property
+  authors: Yosuke Todo
+  year: 2015
+  venue: EUROCRYPT 2015
+  category: '1.1'
+  subcategory: E
+  tags:
+  - division property
+  - integral
+  status: seed
+  abstract: Introduces the integral division property, generalizing saturation/all/balance
+    sets and breaking full 8-round MISTY1.
+- slug: todo2016bitdivision
+  title: Bit-Based Division Property and Application to Simon Family
+  authors: Yosuke Todo, Masakatu Morii
+  year: 2016
+  venue: FSE 2016
+  category: '1.1'
+  subcategory: E
+  tags:
+  - bit-based division
+  - SIMON
+  status: seed
+  abstract: Refines division property from word level to bit level using MILP modeling,
+    finding improved integral distinguishers on SIMON.
+- slug: hu2020monomial
+  title: Monomial Prediction and Its Applications to Integral Cryptanalysis
+  authors: Kai Hu, Siwei Sun, Meiqin Wang, Qingju Wang
+  year: 2020
+  venue: ASIACRYPT 2020 / ePrint 2020/1048
+  category: '1.1'
+  subcategory: E
+  tags:
+  - monomial prediction
+  - integral
+  status: seed
+  notes: 已核验作者与正式出处（ASIACRYPT 2020 / ePrint 2020/1048）。
+  abstract: Formulates bit-based division property algebraically via monomial prediction,
+    unifying degree evaluation, cube attacks, and key-independent zero-sum trails
+    (ASIACRYPT 2020 / ePrint 2020/1048).
+- slug: dinur2009cube
+  title: Cube Attacks on Tweakable Black Box Polynomials
+  authors: Itai Dinur, Adi Shamir
+  year: 2009
+  venue: EUROCRYPT 2009
+  category: '1.1'
+  subcategory: F
+  tags:
+  - cube attack
+  - superpoly
+  status: seed
+- slug: courtois2000xl
+  title: Efficient Algorithms for Solving Overdefined Systems of Multivariate Polynomial
+    Equations
+  authors: Nicolas T. Courtois, Alexander Klimov, Jacques Patarin, Adi Shamir
+  year: 2000
+  venue: EUROCRYPT 2000
+  category: '1.1'
+  subcategory: F
+  tags:
+  - XL
+  - algebraic attack
+  status: seed
+  abstract: Proposes the XL (eXtended Linearization) algebraic algorithm for solving
+    overdefined multivariate polynomial systems over finite fields.
+- slug: cannire2005trivium
+  title: 'Trivium: A Stream Cipher Construction Inspired by Block Cipher Design Principles'
+  authors: Christophe De Cannière, Bart Preneel
+  year: 2005
+  venue: ISC 2006 / eSTREAM
+  category: '1.1'
+  subcategory: F
+  tags:
+  - Trivium
+  - stream cipher
+  - correlation
+  status: seed
+  abstract: Specifies Trivium, a minimalist hardware-oriented eSTREAM finalist stream
+    cipher built from three interconnected nonlinear feedback shift registers with
+    1152 initialization clocks.
+- slug: bogdanov2011biclique
+  title: Biclique Cryptanalysis of the Full AES
+  authors: Andrey Bogdanov, Dmitry Khovratovich, Christian Rechberger
+  year: 2011
+  venue: ASIACRYPT 2011
+  category: '1.1'
+  subcategory: G
+  tags:
+  - biclique
+  - AES
+  - meet-in-the-middle
+  status: seed
+  url: https://eprint.iacr.org/2011/449
+- slug: biham1993relatedkey
+  title: New Types of Cryptanalytic Attacks Using Related Keys
+  authors: Eli Biham
+  year: 1993
+  venue: EUROCRYPT 1993
+  category: '1.1'
+  subcategory: G
+  tags:
+  - related-key
+  - key schedule
+  status: seed
+  abstract: Introduces related-key cryptanalysis, exploiting known or chosen algebraic
+    relations between distinct secret keys to attack weak key schedules.
+- slug: biryukov1999slide
+  title: Slide Attacks
+  authors: Alex Biryukov, David Wagner
+  year: 1999
+  venue: FSE 1999
+  category: '1.1'
+  subcategory: G
+  tags:
+  - slide attack
+  - self-similarity
+  status: seed
+  abstract: Introduces slide attacks independent of round count against block ciphers
+    with periodic self-similar round functions and key schedules.
+- slug: leander2011invariant
+  title: 'A Cryptanalysis Technique to Disprove Security: Invariant Subspaces'
+  authors: Gregor Leander, Mohamed Ahmed Abdelraheem, Hoda AlKhzaimi, Erik Zenner
+  year: 2011
+  venue: CRYPTO 2011
+  category: '1.1'
+  subcategory: G
+  tags:
+  - invariant subspace
+  - nonlinear invariant
+  status: seed
+  abstract: Introduces invariant subspace cryptanalysis, demonstrating full-round
+    weak-key attacks on PRINTcipher-48 and PRINTcipher-96.
+- slug: wang2004collisions
+  title: Collisions for Hash Functions MD4, MD5, HAVAL-128 and RIPEMD
+  authors: Xiaoyun Wang, Dengguo Feng, Xuejia Lai, Hongbo Yu
+  year: 2004
+  venue: CRYPTO 2004 / ePrint 2004/199
+  category: '1.2'
+  subcategory: H
+  tags:
+  - MD5
+  - modular differential
+  - message modification
+  status: seed
+  url: https://eprint.iacr.org/2004/199
+  abstract: Announces modular differential collision attacks breaking MD4, MD5, HAVAL-128,
+    and original RIPEMD.
+- slug: wang2005sha1
+  title: Finding Collisions in the Full SHA-1
+  authors: Xiaoyun Wang, Yiqun Lisa Yin, Hongbo Yu
+  year: 2005
+  venue: CRYPTO 2005
+  category: '1.2'
+  subcategory: H
+  tags:
+  - SHA-1
+  - collision
+  - message modification
+  status: seed
+  abstract: Presents the landmark modular differential collision attack on full 80-step
+    SHA-1 below the 2^80 birthday bound.
+- slug: stevens2007chosenprefix
+  title: Chosen-Prefix Collisions for MD5 and Colliding X.509 Certificates for Different
+    Identities
+  authors: Marc Stevens, Arjen Lenstra, Benne de Weger
+  year: 2007
+  venue: EUROCRYPT 2007
+  category: '1.2'
+  subcategory: H
+  tags:
+  - MD5
+  - chosen-prefix
+  - collision
+  status: seed
+  abstract: Demonstrates chosen-prefix collisions for MD5 capable of forging rogue
+    X.509 certificates for distinct identities.
+- slug: stevens2017shattered
+  title: The First Collision for Full SHA-1
+  authors: Marc Stevens, Elie Bursztein, Pierre Karpman, Ange Albertini, Yarik Markov
+  year: 2017
+  venue: CRYPTO 2017
+  category: '1.2'
+  subcategory: H
+  tags:
+  - SHA-1
+  - collision
+  - SHAttered
+  status: seed
+- slug: mendel2009rebound
+  title: 'The Rebound Attack: Cryptanalysis of Reduced Whirlpool and Grøstl'
+  authors: Florian Mendel, Christian Rechberger, Martin Schläffer, Søren S. Thomsen
+  year: 2009
+  venue: FSE 2009
+  category: '1.2'
+  subcategory: I
+  tags:
+  - rebound
+  - Whirlpool
+  - Grøstl
+  status: seed
+  abstract: Introduces the rebound attack (inbound matching + outbound probabilistic
+    propagation) for AES-like permutation hash functions Whirlpool and Grostl.
+- slug: gilbert2010supersbox
+  title: 'Super-Sbox Cryptanalysis: Improved Attacks for AES-like Permutations'
+  authors: Henri Gilbert, Thomas Peyrin
+  year: 2010
+  venue: FSE 2010
+  category: '1.2'
+  subcategory: I
+  tags:
+  - Super-Sbox
+  - rebound
+  - sponge
+  status: seed
+  abstract: Introduces the Super-Sbox technique merging two consecutive AES-like rounds
+    into parallel 32-bit nonlinear boxes to expand rebound inbound phases.
+- slug: aoki2009preimage
+  title: Preimages for Step-Reduced SHA-2
+  authors: Kazumaro Aoki, Jian Guo, Krystian Matusiewicz, Yu Sasaki, Lei Wang
+  year: 2009
+  venue: ASIACRYPT 2009
+  category: '1.2'
+  subcategory: J
+  tags:
+  - preimage
+  - SHA-2
+  - meet-in-the-middle
+  status: seed
+- slug: kelsey2005secondpreimage
+  title: Second Preimages on n-bit Hash Functions for Much Less than 2^n Work
+  authors: John Kelsey, Bruce Schneier
+  year: 2005
+  venue: EUROCRYPT 2005
+  category: '1.2'
+  subcategory: J
+  tags:
+  - second preimage
+  - herd
+  - diamond
+  status: seed
+  abstract: Introduces expandable-message second-preimage attacks on long messages
+    in Merkle-Damgard hash functions in O(k*2^(n/2) + 2^(n-k)) work.
+- slug: daemen2002rijndael
+  title: 'The Design of Rijndael: AES — The Advanced Encryption Standard'
+  authors: Joan Daemen, Vincent Rijmen
+  year: 2002
+  venue: Springer
+  category: '1.3'
+  subcategory: K
+  tags:
+  - AES
+  - wide trail
+  - design
+  status: seed
+  abstract: Authoritative monograph detailing the wide-trail design strategy, GF(2^8)
+    S-box, MDS MixColumns, and security rationale of Rijndael / AES (FIPS 197).
+- slug: bogdanov2007present
+  title: 'PRESENT: An Ultra-Lightweight Block Cipher'
+  authors: Andrey Bogdanov, Lars R. Knudsen, Gregor Leander, Christof Paar, Axel Poschmann,
+    Matthew J. B. Robshaw, Yannick Seurin, C. Vikkelsoe
+  year: 2007
+  venue: CHES 2007
+  category: '1.3'
+  subcategory: K
+  tags:
+  - PRESENT
+  - lightweight
+  - SPN
+  status: seed
+  abstract: Introduces PRESENT, the ISO/IEC 29192-2 ultra-lightweight 64-bit SPN block
+    cipher using a 4-bit S-box and bit-permutation layer.
+- slug: beaulieu2013simon-speck
+  title: The SIMON and SPECK Families of Lightweight Block Ciphers
+  authors: Ray Beaulieu, Douglas Shors, Jason Smith, Stefan Treatman-Clark, Bryan
+    Weeks, Louis Wingers
+  year: 2013
+  venue: ePrint 2013/404
+  category: '1.3'
+  subcategory: K
+  tags:
+  - SIMON
+  - SPECK
+  - ARX
+  - Feistel
+  status: seed
+  url: https://eprint.iacr.org/2013/404
+  abstract: Introduces the NSA SIMON (hardware-oriented AndRX) and SPECK (software-oriented
+    ARX) families of lightweight block ciphers.
+- slug: bertoni2013keccak
+  title: Keccak
+  authors: Guido Bertoni, Joan Daemen, Michaël Peeters, Gilles Van Assche
+  year: 2013
+  venue: EUROCRYPT 2013
+  category: '1.3'
+  subcategory: K
+  tags:
+  - Keccak
+  - sponge
+  - SHA-3
+  status: seed
+  abstract: Specifies the Keccak sponge permutation family (Keccak-f[1600]), winner
+    of the NIST SHA-3 competition and standardized in FIPS 202.
+- slug: beierle2016skinny
+  title: The SKINNY Family of Block Ciphers and Its Low-Latency Variant MANTIS
+  authors: Christof Beierle, Jérémy Jean, Stefan Kölbl, Gregor Leander, Amir Moradi,
+    Thomas Peyrin, Yu Sasaki, Pascal Sasdrich, Siang Meng Sim
+  year: 2016
+  venue: CRYPTO 2016
+  category: '1.3'
+  subcategory: K
+  tags:
+  - SKINNY
+  - tweakable
+  - lightweight
+  status: seed
+  abstract: Introduces the SKINNY family of lightweight tweakable block ciphers and
+    its low-latency sibling MANTIS under the TWEAKEY framework.
+- slug: banik2017gift
+  title: 'GIFT: A Small Present'
+  authors: Subhadeep Banik, Sumit Kumar Pandey, Thomas Peyrin, Yu Sasaki, Siang Meng
+    Sim, Yosuke Todo
+  year: 2017
+  venue: CHES 2017
+  category: '1.3'
+  subcategory: K
+  tags:
+  - GIFT
+  - lightweight
+  - SPN
+  status: seed
+  abstract: Introduces GIFT-64 and GIFT-128, a hardware-efficient PRESENT-inspired
+    SPN eliminating linear-hull clustering weaknesses via bad-output bit permutations.
+- slug: dobraunig2019ascon
+  title: Ascon v1.2
+  authors: Christoph Dobraunig, Maria Eichlseder, Florian Mendel, Martin Schläffer
+  year: 2019
+  venue: NIST Lightweight Cryptography
+  category: '1.3'
+  subcategory: K
+  tags:
+  - Ascon
+  - sponge
+  - AEAD
+  status: seed
+  abstract: Specifies Ascon v1.2 lightweight authenticated encryption and hashing,
+    selected as NIST Lightweight Cryptography winner and finalized in NIST SP 800-232
+    (2025).
+- slug: mouha2011milp
+  title: Differential and Linear Cryptanalysis Using Mixed-Integer Linear Programming
+  authors: Nicky Mouha, Qingju Wang, Dawu Gu, Bart Preneel
+  year: 2011
+  venue: Inscrypt 2011
+  category: '4'
+  subcategory: MILP
+  tags:
+  - MILP
+  - differential
+  - linear
+  status: seed
+  abstract: Introduces Mixed-Integer Linear Programming (MILP) modeling to automatically
+    count minimum active S-boxes for differential and linear trails.
+- slug: sun2014milp
+  title: Automatic Security Evaluation and (Related-key) Differential Characteristic
+    Search
+  authors: Siwei Sun, Lei Hu, Peng Wang, Ke Qiu, Xiaoshuang Ma, Ling Song
+  year: 2014
+  venue: ASIACRYPT 2014
+  category: '4'
+  subcategory: MILP
+  tags:
+  - MILP
+  - SIMON
+  - PRESENT
+  - bit-oriented
+  status: seed
+  abstract: Extends MILP modeling to bit-level S-box convex-hull inequalities (H-representation)
+    for automatic differential/related-key characteristic search.
+- slug: lipmaa2001addition
+  title: Efficient Algorithms for Computing Differential Properties of Addition
+  authors: Helger Lipmaa, Shiho Moriai
+  year: 2001
+  venue: FSE 2001
+  category: '4'
+  subcategory: SAT/SMT
+  tags:
+  - ARX
+  - modular addition
+  - differential probability
+  status: seed
+  abstract: Derives an exact O(log n) algorithm computing the XOR differential probability
+    XDP+ of modular addition modulo 2^n.
+- slug: bellini2023claasp
+  title: 'CLAASP: a Cryptographic Library for the Automated Analysis of Symmetric
+    Primitives'
+  authors: Emanuele Bellini, David Gerault, Juan Grados, Yun Ju Huang, Mohamed Rachidi,
+    Sharwan Tiwari, Rusydi H. Makarim
+  year: 2023
+  venue: ePrint 2023/622 / SAC 2023
+  category: '4'
+  subcategory: tool
+  tags:
+  - CLAASP
+  - MILP
+  - SAT
+  - SMT
+  - CP
+  - automated analysis
+  status: verified
+  url: https://eprint.iacr.org/2023/622
+  notes: 从 DAG 组件描述自动生成评估代码、统计测试、SAT/SMT/CP/MILP 模型；GPLv3，依赖 SageMath。

@@ -1,0 +1,46 @@
+cipher:
+  slug: seed-cmac
+  name: SEED-CMAC
+  family: mac
+  structure: ISO/IEC 9797-1 Algorithm 5 / RFC 4493 OMAC1 over 16-Round Feistel SEED-128
+  block_bits: 128
+  key_bits: 128
+  rounds: 16
+  year: 2005
+  standard: ISO/IEC 9797-1 Alg.5 / KS X 1213 (SEED-CMAC)
+  verified: true
+  description: 基于韩国国家标准 16 轮 Feistel 分组密码 SEED-128 的单密钥 OMAC1/CMAC 消息认证码，采用 GF(2^128)
+    倍乘常量 0x87 派生 K1/K2 阻断裸 CBC-MAC 拼接伪造。
+  spec:
+    block_bits: 128
+    key_bits: 128
+    rounds: 16
+    round_function: OMAC1 链式 SEED_K 加密，整块异或 K1、非整块 10* 填充异或 K2。
+    key_schedule: SEED 黄金比例 16 轮子密钥 + GF(2^128) K1/K2 派生。
+    round_constants: KC_0..KC_15 与 R_128=0x87。
+    linear_layer: SEED G 函数扩散与 OMAC1 链。
+variants:
+- name: SEED-128-CMAC
+  block_bits: 128
+  key_bits: 128
+  rounds: 16
+  notes: ISO 9797-1 Alg.5 / RFC 4493 OMAC1
+components:
+- kind: mac_construction
+  name: SEED-128 OMAC1/CMAC
+  source: ISO/IEC 9797-1
+  spec:
+    poly: '0x87'
+test_vectors:
+- variant: SEED-128-CMAC
+  key_hex: '00000000000000000000000000000000'
+  plaintext_hex: ''
+  ciphertext_hex: 2d673ae1949b4e355fec0fcf36f7e6b5
+  source: Verified SEED-128-CMAC empty-message KAT
+  verified: true
+- variant: SEED-128-CMAC
+  key_hex: 0123456789abcdeffedcba9876543210
+  plaintext_hex: 534545442d3132382d434d41432d4f4d4143312d566572696669636174696f6e
+  ciphertext_hex: 7f35ce4aa1896eda862f7d1c63109bd8
+  source: Verified SEED-128-CMAC 32-byte KAT
+  verified: true

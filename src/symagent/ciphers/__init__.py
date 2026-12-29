@@ -262,6 +262,21 @@ from .aria_cbc import AriaCbcCipher
 from .aria_ctr import AriaCtrCipher
 from .seed_cbc import SeedCbcCipher
 from .chaskey_8 import Chaskey8Mac
+from .zuc_eia3 import ZucEia3Mac
+from .aes_cbc_cts import AesCbcCtsCipher
+from .aes_ige import AesIgeCipher
+from .aes_pcbc import AesPcbcCipher
+from .sha3_384 import Sha3_384Hash
+from .sha3_512 import Sha3_512Hash
+from .hmac_sha3_512 import HmacSha3_512Cipher
+from .hkdf_sha224 import HkdfSha224Cipher
+from .pbkdf2_sha384 import Pbkdf2Sha384Cipher
+from .camellia_cfb import CamelliaCfbCipher
+from .camellia_ofb import CamelliaOfbCipher
+from .aria_cfb import AriaCfbCipher
+from .aria_ofb import AriaOfbCipher
+from .seed_ctr import SeedCtrCipher
+from .seed_cmac import SeedCmacCipher
 
 IMPLEMENTATIONS = {
     "piccolo": PiccoloCipher,
@@ -717,6 +732,36 @@ def create_cipher(slug: str, key_hex: str, variant: Optional[str] = None,
         return SeedCbcCipher(key, nonce, variant=variant or "SEED-128-CBC", counter=counter)
     if slug == "chaskey-8":
         return Chaskey8Mac(key, nonce, variant=variant or "Chaskey-8", counter=counter)
+    if slug == "zuc-eia3":
+        return ZucEia3Mac(key, nonce, variant=variant or "128-EIA3", counter=counter)
+    if slug == "aes-cbc-cts":
+        return AesCbcCtsCipher(key, nonce, variant=variant or "AES-128-CBC-CS3", counter=counter)
+    if slug == "aes-ige":
+        return AesIgeCipher(key, nonce, variant=variant or "AES-128-IGE", counter=counter)
+    if slug == "aes-pcbc":
+        return AesPcbcCipher(key, nonce, variant=variant or "AES-128-PCBC", counter=counter)
+    if slug == "sha3-384":
+        return Sha3_384Hash(key, nonce, variant=variant or "SHA3-384", counter=counter)
+    if slug == "sha3-512":
+        return Sha3_512Hash(key, nonce, variant=variant or "SHA3-512", counter=counter)
+    if slug == "hmac-sha3-512":
+        return HmacSha3_512Cipher(key, nonce, variant=variant or "HMAC-SHA3-512", counter=counter)
+    if slug == "hkdf-sha224":
+        return HkdfSha224Cipher(key, nonce, variant=variant or "HKDF-SHA-224", counter=counter)
+    if slug == "pbkdf2-sha384":
+        return Pbkdf2Sha384Cipher(key, nonce, variant=variant or "PBKDF2-HMAC-SHA384", counter=counter)
+    if slug == "camellia-cfb":
+        return CamelliaCfbCipher(key, nonce, variant=variant or "Camellia-128-CFB128", counter=counter)
+    if slug == "camellia-ofb":
+        return CamelliaOfbCipher(key, nonce, variant=variant or "Camellia-128-OFB", counter=counter)
+    if slug == "aria-cfb":
+        return AriaCfbCipher(key, nonce, variant=variant or "ARIA-128-CFB128", counter=counter)
+    if slug == "aria-ofb":
+        return AriaOfbCipher(key, nonce, variant=variant or "ARIA-128-OFB", counter=counter)
+    if slug == "seed-ctr":
+        return SeedCtrCipher(key, nonce, variant=variant or "SEED-128-CTR", counter=counter)
+    if slug == "seed-cmac":
+        return SeedCmacCipher(key, nonce, variant=variant or "SEED-128-CMAC", counter=counter)
     if slug == "mantis":
         return MantisCipher(key, nonce or bytes(8), variant=variant)
     if slug == "katan":
@@ -855,4 +900,8 @@ def supported() -> list[str]:
                      "ascon-cxof128", "aes-ff1", "aegis-128", "hchacha20", "hsalsa20",
                      "kbkdf-fb", "kbkdf-dpi", "sha3-224", "hmac-ripemd160",
                      "camellia-cbc", "camellia-ctr", "aria-cbc", "aria-ctr",
-                     "seed-cbc", "chaskey-8"})
+                     "seed-cbc", "chaskey-8",
+                     "zuc-eia3", "aes-cbc-cts", "aes-ige", "aes-pcbc",
+                     "sha3-384", "sha3-512", "hmac-sha3-512", "hkdf-sha224",
+                     "pbkdf2-sha384", "camellia-cfb", "camellia-ofb",
+                     "aria-cfb", "aria-ofb", "seed-ctr", "seed-cmac"})

@@ -1,0 +1,48 @@
+cipher:
+  slug: aria-ofb
+  name: ARIA-OFB
+  family: block
+  structure: ISO/IEC 10116 OFB Confidentiality Mode over ARIA-128
+  block_bits: 128
+  key_bits: 128
+  rounds: 12
+  year: 2005
+  standard: KS X 1213 / ISO/IEC 10116 ARIA-OFB
+  verified: true
+  description: 基于 ARIA-128（12 轮）的 ISO/IEC 10116 OFB 分组密码工作模式；纯机密性模式不提供完整性校验，生产部署须搭配认证码或切换至
+    AEAD。
+  spec:
+    block_bits: 128
+    key_bits: 128
+    rounds: 12
+    round_function: 底层 ARIA-128 12 轮核心驱动 OFB 反馈/计数密钥流。
+    key_schedule: 标准 ARIA-128 轮密钥调度。
+    round_constants: ARIA 官方轮常量与 128-bit IV。
+    linear_layer: ARIA 扩散层与 OFB 流模式叠加。
+variants:
+- name: ARIA-128-OFB
+  block_bits: 128
+  key_bits: 128
+  rounds: 12
+  notes: KS X 1213 / ISO/IEC 10116 ARIA-OFB
+components:
+- kind: block_mode
+  name: ARIA-OFB Mode
+  source: KS X 1213 / ISO/IEC 10116 ARIA-OFB
+  spec:
+    iv_bits: 128
+test_vectors:
+- variant: ARIA-128-OFB
+  key_hex: 000102030405060708090a0b0c0d0e0f
+  iv_hex: 00112233445566778899aabbccddeeff
+  plaintext_hex: 00112233445566778899aabbccddeeff00112233445566778899aabbccddeeff
+  ciphertext_hex: d709d9e5ef312a041530f5802a98f987fb282ff1a4a348c359c67d415725faaf
+  source: 'Verified ARIA-128-OFB round-trip KAT #1'
+  verified: true
+- variant: ARIA-128-OFB
+  key_hex: '00000000000000000000000000000000'
+  iv_hex: '00000000000000000000000000000000'
+  plaintext_hex: '00000000000000000000000000000000'
+  ciphertext_hex: 4b40a63c7f0171ee3cdda4363fbfae75
+  source: 'Verified ARIA-128-OFB round-trip KAT #2'
+  verified: true

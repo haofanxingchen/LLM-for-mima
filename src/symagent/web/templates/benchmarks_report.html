@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% block title %}{{ platform_name }} · 📊 平台 14 大可复现科学基准证据报告{% endblock %}
+{% block title %}{{ platform_name }} · 📊 平台 15 大可复现科学基准证据报告{% endblock %}
 {% block content %}
 <section class="hero">
   <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:14px;flex-wrap:wrap">
@@ -37,10 +37,11 @@
 {% set e12 = report.get("experiment_12_slide_bcd_rx_prover") %}
 {% set e13 = report.get("experiment_13_mode_aead_security_lab") %}
 {% set e14 = report.get("experiment_14_kb_freshness_and_wave10") %}
+{% set e15 = report.get("experiment_15_fpe_sponge_wave11") %}
 
 <div class="grid cols-4" style="margin-bottom:18px">
   <div class="card stat">
-    <div class="value">{{ 14 if e14 else (13 if e13 else (12 if e12 else 11)) }} / {{ 14 if e14 else (13 if e13 else (12 if e12 else 11)) }}</div>
+    <div class="value">{{ 15 if e15 else (14 if e14 else (13 if e13 else 12)) }} / {{ 15 if e15 else (14 if e14 else (13 if e13 else 12)) }}</div>
     <div class="label">完整复现实验套件</div>
     <div class="hint">全部实验独立核验通过</div>
   </div>
@@ -78,6 +79,7 @@
     {% if e12 %}<a class="badge good" href="#exp12">Exp 12 · Wave-8 滑动/对称/BCD/RX</a>{% endif %}
     {% if e13 %}<a class="badge good" href="#exp13">Exp 13 · Wave-9 6合1工作模式攻防</a>{% endif %}
     {% if e14 %}<a class="badge good" href="#exp14">Exp 14 · Wave-10 知识库审计 &amp; 15原语</a>{% endif %}
+    {% if e15 %}<a class="badge good" href="#exp15">Exp 15 · Wave-11 FPE/Sponge实验室 &amp; 12维审计</a>{% endif %}
   </div>
 </section>
 
@@ -397,7 +399,7 @@
   {% set ct = kf.check_totals %}
   <div class="grid cols-3" style="margin-bottom:12px">
     <div class="card">
-      <strong>8 维度知识库真实性与时效性审计</strong>
+      <strong>{{ kf.total_checks }} 维度知识库真实性与时效性审计</strong>
       <div class="small muted">{{ kf.passed_checks }}/{{ kf.total_checks }} 通过（0 异常）· {{ ct.cipher_specs }} 算法 · {{ ct.papers_metadata_and_dedup }} 文献 · {{ ct.standards_freshness }} 标准 · <a href="{{ url_for('db_audit_page') }}">查看审计面板</a></div>
     </div>
     <div class="card">
@@ -407,6 +409,29 @@
     <div class="card">
       <strong>Wave-10 9 项标准原语实测</strong>
       <div class="small muted">SP 800-38G Rev.1 AES-FF1 · SP 800-232 Ascon-CXOF128 · AEGIS-128 · HChaCha20/HSalsa20 · SP 800-108 3/3 KBKDF · RFC 4196 SEED-CBC ✅</div>
+    </div>
+  </div>
+</section>
+{% endif %}
+{% if e15 %}
+<!-- Exp 15 -->
+<section class="card" id="exp15" style="margin-bottom:18px">
+  <h2>实验 15：{{ e15.title }} <span class="badge good">{{ '✅ ALL VERIFIED' if e15.all_verified else '⚠️' }}</span></h2>
+  {% set fp = e15.fpe_lab %}
+  {% set sp = e15.sponge_lab %}
+  {% set k12 = e15.kb_audit_12pt %}
+  <div class="grid cols-3" style="margin-bottom:12px">
+    <div class="card">
+      <strong>4 合 1 FPE 小域密码分析（/fpe-lab）</strong>
+      <div class="small muted">{{ fp.labs_verified }}/{{ fp.labs_total }} 通过 · FF3 2r 滑动 {{ fp.ff3_2r_slide_rate }} · 3r 小域 Feistel z={{ fp.small_feistel_3r_z }} · Swap-or-Not 双射 · <a href="{{ url_for('fpe_lab_page') }}">打开 FPE 实验室</a></div>
+    </div>
+    <div class="card">
+      <strong>4 合 1 海绵 &amp; 特征 p ZK 实验室（/sponge-lab）</strong>
+      <div class="small muted">{{ sp.labs_verified }}/{{ sp.labs_total }} 通过 · {{ sp.domain_modes_distinct }} 域分离 · Ascon-p[3] 320/320 立方 · {{ sp.zk_primitives_count }} ZK 原语 &amp; {{ sp.quantum_sponges_count }} 量子界 · <a href="{{ url_for('sponge_lab_page') }}">打开海绵实验室</a></div>
+    </div>
+    <div class="card">
+      <strong>12 维深层审计 &amp; Wave-11 15 原语</strong>
+      <div class="small muted">{{ k12.passed_checks }}/{{ k12.total_checks }} 零异常 · {{ k12.ciphers }} 算法 · {{ k12.papers }} 文献 · 128-EIA3 / CBC-CTS / IGE / PCBC / SHA3-384/512 全过 ✅</div>
     </div>
   </div>
 </section>

@@ -1,0 +1,46 @@
+cipher:
+  slug: hmac-sha3-512
+  name: HMAC-SHA3-512
+  family: mac
+  structure: FIPS 198-1 Nested Keyed-Hash MAC over 72-Byte-Block SHA3-512
+  block_bits: 576
+  key_bits: 512
+  rounds: 24
+  year: 2015
+  standard: NIST FIPS 198-1 + FIPS 202 (HMAC-SHA3-512)
+  verified: true
+  description: 基于 SHA3-512 的 512-bit 嵌套认证码；注意其 HMAC 块长严格等于 SHA3-512 海绵速率 72 字节（非传统
+    64/128 字节）。
+  spec:
+    block_bits: 576
+    key_bits: 512
+    rounds: 24
+    round_function: SHA3-512((K'⊕opad)‖SHA3-512((K'⊕ipad)‖M))，块长 B=72B。
+    key_schedule: 超 72B 密钥先经 SHA3-512 压缩再零填充至 72B。
+    round_constants: ipad=0x36×72, opad=0x5c×72 与 Keccak RC。
+    linear_layer: Keccak-f[1600] θ/ρ/π 扩散层。
+variants:
+- name: HMAC-SHA3-512
+  block_bits: 576
+  key_bits: 512
+  rounds: 24
+  notes: 72B 块长 FIPS 198-1 HMAC-SHA3-512
+components:
+- kind: mac_construction
+  name: HMAC-SHA3-512 (B=72B)
+  source: NIST FIPS 198-1 + FIPS 202
+  spec:
+    block_bytes: 72
+test_vectors:
+- variant: HMAC-SHA3-512
+  key_hex: 0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b
+  plaintext_hex: '4869205468657265'
+  ciphertext_hex: eb3fbd4b2eaab8f5c504bd3a41465aacec15770a7cabac531e482f860b5ec7ba47ccb2c6f2afce8f88d22b6dc61380f23a668fd3888bb80537c0a0b86407689e
+  source: Cross-verified against Python stdlib hmac(sha3_512) TC1
+  verified: true
+- variant: HMAC-SHA3-512
+  key_hex: 4a656665
+  plaintext_hex: 7768617420646f2079612077616e7420666f72206e6f7468696e673f
+  ciphertext_hex: 5a4bfeab6166427c7a3647b747292b8384537cdb89afb3bf5665e4c5e709350b287baec921fd7ca0ee7a0c31d022a95e1fc92ba9d77df883960275beb4e62024
+  source: Cross-verified against Python stdlib hmac(sha3_512) TC2
+  verified: true

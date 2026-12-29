@@ -264,6 +264,21 @@ _CIPHER_ALIASES: Dict[str, str] = {
     "aria-ctr": "aria-ctr",
     "seed-cbc": "seed-cbc",
     "chaskey-8": "chaskey-8", "chaskey8": "chaskey-8",
+    "zuc-eia3": "zuc-eia3", "128-eia3": "zuc-eia3", "eia3": "zuc-eia3", "128-nia3": "zuc-eia3",
+    "aes-cbc-cts": "aes-cbc-cts", "cbc-cts": "aes-cbc-cts", "cbc-cs3": "aes-cbc-cts",
+    "aes-ige": "aes-ige", "mtproto": "aes-ige",
+    "aes-pcbc": "aes-pcbc", "pcbc": "aes-pcbc",
+    "sha3-384": "sha3-384",
+    "sha3-512": "sha3-512",
+    "hmac-sha3-512": "hmac-sha3-512",
+    "hkdf-sha224": "hkdf-sha224",
+    "pbkdf2-sha384": "pbkdf2-sha384",
+    "camellia-cfb": "camellia-cfb",
+    "camellia-ofb": "camellia-ofb",
+    "aria-cfb": "aria-cfb",
+    "aria-ofb": "aria-ofb",
+    "seed-ctr": "seed-ctr",
+    "seed-cmac": "seed-cmac",
 }
 
 _SPN7 = {
@@ -382,6 +397,8 @@ def _detect_intents(prompt: str) -> List[str]:
         ("slide_rx", ("滑动攻击", "slide", "等价密钥", "equivalent key", "弱密钥对合", "α-反射", "reflection", "bcd", "boura-canteaut", "rx差分", "rotational-xor", "旋转异或")),
         ("mode_security_lab", ("填充预言机", "padding oracle", "forbidden attack", "长度扩展", "length extension", "ocb2伪造", "工作模式安全", "模式攻防", "二次一密", "two-time pad")),
         ("kb_freshness_audit", ("核查kb", "核查知识库", "过期标准", "知识库错漏", "kb-audit", "kb审计", "新鲜度核查", "知识库体检")),
+        ("fpe_lab", ("fpe", "ff1", "ff3", "格式保留", "小域加密", "swap-or-not", "cycle-walking", "800-38g")),
+        ("sponge_zk_lab", ("sponge-lab", "海绵域分离", "特征p积分", "characteristic p", "tuplehash", "ascon-cxof", "zk矩阵", "海绵量子界")),
         ("spn_hull", ("差分壳", "线性壳", "多轨迹", "聚类", "hull", "elp")),
         ("empirical_verify", ("实测校准", "新鲜密钥实测", "蒙特卡洛", "empirical", "wilson")),
         ("sbox_audit", ("s盒", "s-box", "sbox", "sboxu", "仿射等价", "ccz", "分支数", "ddt", "lat", "代数免疫", "回旋镖均匀")),
@@ -879,10 +896,24 @@ def build_autonomous_plan(conn: sqlite3.Connection, prompt: str) -> Tuple[Dict[s
         )
     if "kb_freshness_audit" in intents:
         add_step(
-            "运行知识库 8 维度真实性、去重与时效性自动核查",
-            "全自动校验算法档案一致性、标准弃用与发布状态、文献元数据与严格去重、1-to-1 复现对齐、攻击基准轮数与复杂度合理性及 2024-2026 前沿时效。",
+            "运行知识库 12 维度真实性、去重与时效性自动核查",
+            "全自动校验算法档案一致性、标准弃用与发布状态、文献真实作者与 100% 摘要、跨域名规范 ID 去重、论文-SKILL-凭证三向对齐、攻击基准合理性及 2024-2026 前沿时效。",
             "run_advanced_primitive",
             {"primitive": "kb_freshness_audit", "cipher": primary or "aes", "params": {}},
+        )
+    if "fpe_lab" in intents:
+        add_step(
+            "运行 FPE 格式保留加密与小域密码分析实验室",
+            "现场实证 CRYPTO 2017 FF3 拆分调柄滑动漏洞 vs AES-FF1、ACM CCS 2016 小域 Feistel 偏差 vs N>=10^6、Swap-or-Not/Cycle-Walking 双射及 SP 800-38G Rev.1 多进制合规审计。",
+            "run_advanced_primitive",
+            {"primitive": "fpe_cryptanalysis_lab", "cipher": primary or "aes-ff1", "params": {"mode": "all"}},
+        )
+    if "sponge_zk_lab" in intents:
+        add_step(
+            "运行海绵、置换与 ZK/AO 哈希密码分析实验室",
+            "现场实证 15 路海绵/XOF 域分离与 TupleHash 防御拼接碰撞、χ 层线性结构与 Ascon-p[3] 320/320 零和立方、ASIACRYPT 2025 特征 p 积分与 7 大 ZK 矩阵、以及 12 标准经典/量子安全界。",
+            "run_advanced_primitive",
+            {"primitive": "sponge_zk_cryptanalysis_lab", "cipher": primary or "ascon-cxof128", "params": {"mode": "all"}},
         )
     if "forgery_mac" in intents and "poly1305" not in ciphers:
         add_step(

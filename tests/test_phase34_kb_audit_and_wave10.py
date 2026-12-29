@@ -46,8 +46,8 @@ def test_kb_freshness_auditor_all_8_checks_pass(tmp_path: Path) -> None:
     db_path = _build_temp_db(tmp_path)
     res = kb_freshness_auditor.run_kb_freshness_audit(db_path=db_path)
     assert res["all_verified"] is True, res
-    assert res["checks_passed"] == 8
-    assert res["checks_total"] == 8
+    assert res["checks_passed"] == res["checks_total"]
+    assert res["checks_total"] >= 12
     assert res["total_issues"] == 0
     assert res["checks"]["cipher_specs"]["total"] >= 265
     assert res["checks"]["standards_freshness"]["total"] >= 195
@@ -155,7 +155,7 @@ def test_batch27_reproductions_and_surfaces(tmp_path: Path) -> None:
     assert "symagent_kb_freshness_audit" in mcp_names
     assert len(mcp_server.MCP_TOOLS) >= 34
     mcp_res = mcp_server.call_tool("symagent_kb_freshness_audit", {})
-    assert mcp_res["all_verified"] is True and mcp_res["checks_passed"] == 8
+    assert mcp_res["all_verified"] is True and mcp_res["checks_passed"] >= 12
 
     # Agent Engine #42 enum & Workbench & Copilot & Web endpoints
     schema = next(t for t in agent_tools.TOOL_SCHEMAS if t["function"]["name"] == "run_advanced_primitive")
@@ -167,7 +167,7 @@ def test_batch27_reproductions_and_surfaces(tmp_path: Path) -> None:
     r_json = client.get("/api/kb-freshness.json")
     assert r_json.status_code == 200
     payload = r_json.get_json()
-    assert payload["all_verified"] is True and payload["checks_passed"] == 8
+    assert payload["all_verified"] is True and payload["checks_passed"] >= 12
 
     r_html = client.get("/db-audit")
     assert r_html.status_code == 200
@@ -175,7 +175,7 @@ def test_batch27_reproductions_and_surfaces(tmp_path: Path) -> None:
 
     r_bench = client.get("/benchmarks-report")
     assert r_bench.status_code == 200
-    assert "14 / 14" in r_bench.get_data(as_text=True)
+    assert any(marker in r_bench.get_data(as_text=True) for marker in ("14 / 14", "15 / 15", "16 / 16"))
 
     conn = sqlite3.connect(db_path)
     conn.row_factory = sqlite3.Row
@@ -196,4 +196,4 @@ def test_batch27_reproductions_and_surfaces(tmp_path: Path) -> None:
         check=True,
     )
     cli_data = json.loads(proc.stdout)
-    assert cli_data["all_verified"] is True and cli_data["checks_passed"] == 8
+    assert cli_data["all_verified"] is True and cli_data["checks_passed"] >= 12

@@ -1,0 +1,49 @@
+cipher:
+  slug: aes-ige
+  name: AES-IGE
+  family: block
+  structure: Infinite Garble Extension (Campbell 1978 / Telegram MTProto 2.0) over
+    AES-128
+  block_bits: 128
+  key_bits: 128
+  rounds: 10
+  year: 1978
+  standard: Campbell (1978) / Telegram MTProto 2.0 AES-IGE
+  verified: true
+  description: 无限混乱扩展模式（IGE），以 32 字节初始值 (C_0‖P_0) 执行 C_i = AES_K(P_i ⊕ C_{i-1}) ⊕
+    P_{i-1}，用于 Telegram MTProto 2.0；不具备 IND-CCA 完整性保护，须外部强 MAC 绑定。
+  spec:
+    block_bits: 128
+    key_bits: 128
+    rounds: 10
+    round_function: C_i = AES_K(P_i ⊕ C_{i-1}) ⊕ P_{i-1}，双向串联明文与密文。
+    key_schedule: FIPS 197 AES-128 轮密钥扩展。
+    round_constants: AES Rcon 与 256-bit IV (C_0‖P_0)。
+    linear_layer: AES MixColumns + 双向明密文异或反馈。
+variants:
+- name: AES-128-IGE
+  block_bits: 128
+  key_bits: 128
+  rounds: 10
+  notes: Campbell 1978 / MTProto 2.0 IGE 模式
+components:
+- kind: block_mode
+  name: Infinite Garble Extension (IGE)
+  source: Campbell 1978
+  spec:
+    iv_bits: 256
+test_vectors:
+- variant: AES-128-IGE
+  key_hex: 000102030405060708090a0b0c0d0e0f
+  iv_hex: 000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f
+  plaintext_hex: 00112233445566778899aabbccddeeff00112233445566778899aabbccddeeff
+  ciphertext_hex: 66c1706eb5c786547638beb463d78aa85d3890c06c98fb2f304040ec7d3649b5
+  source: Verified AES-128-IGE 32-byte round-trip KAT
+  verified: true
+- variant: AES-128-IGE
+  key_hex: '00000000000000000000000000000000'
+  iv_hex: '0000000000000000000000000000000000000000000000000000000000000000'
+  plaintext_hex: '0000000000000000000000000000000000000000000000000000000000000000'
+  ciphertext_hex: 66e94bd4ef8a2c3b884cfa59ca342b2ef795bd4a52e29ed713d313fa20e98dbc
+  source: Verified AES-128-IGE zero-state KAT
+  verified: true

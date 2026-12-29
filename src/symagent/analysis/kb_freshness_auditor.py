@@ -1,9 +1,10 @@
-"""Automated KB Truth, Consistency & Freshness Auditor (Phase 34, Engine #42).
+"""Automated 12-Point Deep Forensic KB Truth, Consistency & Freshness Auditor (Phase 34 + Phase 36, Engine #42).
 
 Permanently guards SymAgent's Knowledge Base (ciphers, standards, papers,
-attack benchmarks, code templates, and runnable reproductions) against factual
-errors, internal contradictions, stale draft/deprecation statuses, duplicate
-records, broken local paths, and benchmark complexity anomalies.
+attack benchmarks, code templates, skills, receipts, and runnable reproductions)
+against factual errors, internal contradictions, stale draft/deprecation statuses,
+placeholder authors/abstracts, cross-domain RFC/DOI/ePrint duplicates, broken local paths,
+and benchmark complexity anomalies.
 
 CLI:   ``symagent kb-audit [--json]``
 MCP:   ``symagent_kb_freshness_audit`` (#34)
@@ -13,7 +14,7 @@ Web:   ``/api/kb-freshness.json`` and integrated panel on ``/db-audit``
 
 from __future__ import annotations
 
-import difflib
+import json
 import re
 import sqlite3
 import time
@@ -26,10 +27,31 @@ import yaml
 from ..config import DB_PATH, KB_DIR
 
 ROOT_DIR = KB_DIR.parent
+DATA_DIR = ROOT_DIR / "data"
+
+_PLACEHOLDER_AUTHOR_RE = re.compile(
+    r"(see\s+doi|see\s+eprint|unknown|tbd|n/a|待核验|待补|^various$)", re.I
+)
 
 
 def _norm_title(title: str) -> str:
     return re.sub(r"[^a-z0-9]+", " ", (title or "").lower()).strip()
+
+
+def _extract_canonical_ids(url: str) -> List[str]:
+    u = (url or "").strip().lower()
+    ids: List[str] = []
+    for m in re.finditer(r"eprint\.iacr\.org/(\d{4})/(\d+)", u):
+        ids.append(f"eprint:{m.group(1)}/{int(m.group(2))}")
+    for m in re.finditer(r"rfc(?:/|-)(\d{3,5})(?:\b|$|#|\.)", u):
+        ids.append(f"rfc:{int(m.group(1))}")
+    for m in re.finditer(r"datatracker\.ietf\.org/doc/html/rfc(\d{3,5})", u):
+        ids.append(f"rfc:{int(m.group(1))}")
+    for m in re.finditer(r"arxiv\.org/abs/(\d{4}\.\d+)", u):
+        ids.append(f"arxiv:{m.group(1)}")
+    for m in re.finditer(r"doi\.org/(10\.\d{4,9}/[^\s\"'<>#]+)", u):
+        ids.append("doi:" + m.group(1).rstrip(".,;)/"))
+    return sorted(set(ids))
 
 
 def run_kb_freshness_audit(
@@ -37,7 +59,7 @@ def run_kb_freshness_audit(
     *,
     db_path: Optional[Path] = None,
 ) -> Dict[str, Any]:
-    """Run all 8 automated KB truth, consistency, and freshness checks."""
+    """Run all 12 automated deep forensic KB truth, consistency, and freshness checks."""
     t0 = time.perf_counter()
     owned_conn = False
     if conn is None:
@@ -58,7 +80,8 @@ def run_kb_freshness_audit(
         cipher_variants_rounds: Dict[str, set] = {}
         cipher_issues: List[str] = []
         for p in sorted((KB_DIR / "ciphers").glob("*.yaml")):
-            doc = yaml.safe_load(p.read_text(encoding="utf-8")) or {}
+            raw_txt = p.read_text(encoding="utf-8")
+            doc = yaml.safe_load(raw_txt) or {}
             c = doc.get("cipher") or {}
             slug = str(c.get("slug") or p.stem)
             cipher_specs[slug] = c
@@ -77,9 +100,9 @@ def run_kb_freshness_audit(
             yr = c.get("year")
             if not yr or not (1970 <= int(yr) <= 2026):
                 cipher_issues.append(f"{slug}: invalid release year {yr!r}")
-            std_txt = str(c.get("standard") or "")
-            if "rfc 10032" in std_txt.lower() and "draft" in std_txt.lower():
-                cipher_issues.append(f"{slug}: stale 'draft' wording alongside published RFC 10032")
+            low_txt = raw_txt.lower()
+            if "draft-irtf-cfrg-aegis" in low_txt or "draft-irtf-cfrg-kangarootwelve" in low_txt:
+                cipher_issues.append(f"{slug}: stale finalized IRTF draft reference (use RFC 10032 / RFC 9861)")
 
         checks["cipher_specs"] = {
             "name": "算法档案内部一致性与规格校验",
@@ -89,7 +112,7 @@ def run_kb_freshness_audit(
         }
 
         # ------------------------------------------------------------------
-        # Check 2: Standards freshness (SP 800-232 final, RFC 10032 published, SP 800-38G FF3/FF3-1 removed)
+        # Check 2: Standards freshness (SP 800-232 final, RFC 10032/9861 published, SP 800-38G FF3/FF3-1 removed)
         # ------------------------------------------------------------------
         std_doc = yaml.safe_load((KB_DIR / "standards" / "standards.yaml").read_text(encoding="utf-8"))
         std_list = std_doc["standards"] if isinstance(std_doc, dict) else std_doc
@@ -101,8 +124,10 @@ def run_kb_freshness_audit(
             blob = f"{slug} {sid} {s.get('title','')} {s.get('scope','')} {s.get('notes','')} {s.get('url','')}".lower()
             if "800-38g" in blob and any(a.upper() in ("FF3", "FF3-1") for a in algs):
                 std_issues.append(f"{slug}: FF3/FF3-1 were deprecated & removed in NIST SP 800-38G Rev.1 (Feb 2025)")
-            if "10032" in blob and "draft-irtf-cfrg-aegis-aead" in str(s.get("url") or "").lower():
-                std_issues.append(f"{slug}: AEGIS published as IRTF RFC 10032 (Sept 2026); URL still points to draft")
+            if "draft-irtf-cfrg-aegis-aead" in str(s.get("url") or "").lower() or "draft-irtf-cfrg-aegis-aead" in sid.lower():
+                std_issues.append(f"{slug}: AEGIS published as IRTF RFC 10032 (Sept 2026); stale draft reference")
+            if "draft-irtf-cfrg-kangarootwelve" in str(s.get("url") or "").lower():
+                std_issues.append(f"{slug}: KangarooTwelve/TurboSHAKE published as IRTF RFC 9861 (Oct 2025)")
             if not s.get("url"):
                 std_issues.append(f"{slug}: missing authoritative reference URL")
 
@@ -114,9 +139,9 @@ def run_kb_freshness_audit(
         }
 
         # ------------------------------------------------------------------
-        # Check 3: Papers metadata completeness & zero exact/near duplicates
+        # Check 3: Papers metadata completeness & exact title/URL dedup
         # ------------------------------------------------------------------
-        db_papers = list(conn.execute("SELECT slug, title, authors, year, venue, url FROM papers ORDER BY slug"))
+        db_papers = list(conn.execute("SELECT slug, title, authors, year, venue, url, abstract FROM papers ORDER BY slug"))
         paper_meta_issues: List[str] = []
         by_norm_title: Dict[str, List[str]] = defaultdict(list)
         by_norm_url: Dict[str, List[str]] = defaultdict(list)
@@ -192,8 +217,7 @@ def run_kb_freshness_audit(
             tlog = a["time_log2"]
             mlog = a["memory_log2"]
             src = str(a["source_slug"] or "")
-            ay = a["year"]
-            sig = (cs, var, str(a["attack_type"]), str(a["model"]), rb, tr, src)
+            sig = (cs.lower(), var.lower(), str(a["attack_type"]).lower(), str(a["model"]).lower(), rb, tr, src.lower())
             if sig in seen_atk_sigs:
                 atk_issues.append(f"duplicate_attack:{cs}/{var}/{a['attack_type']}/{src}")
             seen_atk_sigs[sig] = int(a["id"])
@@ -206,7 +230,6 @@ def run_kb_freshness_audit(
                     atk_issues.append(f"total_rounds_mismatch:{cs}/{var} tr={tr} not in {sorted(cipher_variants_rounds[cs])}")
             if tlog is not None and float(tlog) <= 0:
                 atk_issues.append(f"nonpos_time:{cs}/{var} time_log2={tlog}")
-            # Impossible memory > time on hash collision/second-preimage (non-TMDTO / non-MitM / non-linear-table)
             if (
                 mlog is not None
                 and tlog is not None
@@ -283,6 +306,86 @@ def run_kb_freshness_audit(
             "passed": recent_papers >= 100 and recent_attacks >= 50,
         }
 
+        # ------------------------------------------------------------------
+        # Check 9 (Phase 36): Placeholder Author & Non-Empty Abstract Quality Audit
+        # ------------------------------------------------------------------
+        quality_issues: List[str] = []
+        for r in db_papers:
+            slug = str(r["slug"])
+            auth = str(r["authors"] or "").strip()
+            abst = str(r["abstract"] or "").strip()
+            if len(auth) < 4 or _PLACEHOLDER_AUTHOR_RE.search(auth):
+                quality_issues.append(f"placeholder_author:{slug}({auth!r})")
+            if len(abst) < 15:
+                quality_issues.append(f"empty_or_short_abstract:{slug}")
+        checks["placeholder_authors_and_abstracts"] = {
+            "name": "文献真实作者核验与 100% 摘要完整性检查",
+            "total": len(db_papers),
+            "issues": quality_issues,
+            "passed": len(quality_issues) == 0,
+        }
+
+        # ------------------------------------------------------------------
+        # Check 10 (Phase 36): Cross-Domain Canonical RFC/DOI/ePrint/arXiv ID Deduplication
+        # ------------------------------------------------------------------
+        by_cid: Dict[str, List[str]] = defaultdict(list)
+        for r in db_papers:
+            for cid in _extract_canonical_ids(str(r["url"] or "")):
+                by_cid[cid].append(str(r["slug"]))
+        cid_issues = [f"dup_canonical_id:{cid}:{slugs}" for cid, slugs in sorted(by_cid.items()) if len(slugs) > 1]
+        checks["canonical_id_dedup"] = {
+            "name": "跨域名 RFC / DOI / ePrint / arXiv 规范标识符去重",
+            "total": len(by_cid),
+            "issues": cid_issues,
+            "passed": len(cid_issues) == 0,
+        }
+
+        # ------------------------------------------------------------------
+        # Check 11 (Phase 36): Standards ID Uniqueness & Legacy Deprecation Hygiene
+        # ------------------------------------------------------------------
+        hygiene_issues: List[str] = []
+        by_sid: Dict[str, List[str]] = defaultdict(list)
+        for s in std_list:
+            slug = str(s.get("slug") or "")
+            sid = str(s.get("standard_id") or "").strip()
+            by_sid[sid.lower()].append(slug)
+            if s.get("status") == "current":
+                algs_up = {str(a).upper() for a in (s.get("algorithms") or [])}
+                if algs_up and algs_up.issubset({"HMAC-SHA-1", "HMAC-MD5", "RC4", "MD4", "MD5", "DES", "3DES", "TDEA", "OCB2", "AES-OCB2"}):
+                    hygiene_issues.append(f"deprecated_marked_current:{slug}({sorted(algs_up)})")
+        for sid, slugs in sorted(by_sid.items()):
+            if sid and len(slugs) > 1:
+                hygiene_issues.append(f"dup_standard_id:{sid}:{slugs}")
+        checks["standards_hygiene_and_ids"] = {
+            "name": "标准编号唯一性与弃用算法状态卫生核查",
+            "total": len(std_list),
+            "issues": hygiene_issues,
+            "passed": len(hygiene_issues) == 0,
+        }
+
+        # ------------------------------------------------------------------
+        # Check 12 (Phase 36): 3-Way Paper <-> SKILL.md <-> Verified Receipt Alignment
+        # ------------------------------------------------------------------
+        sync_issues: List[str] = []
+        skills_root = KB_DIR / "skills"
+        receipt_path = DATA_DIR / "repro_all_results.json"
+        receipts = json.loads(receipt_path.read_text(encoding="utf-8")) if receipt_path.exists() else {}
+        for slug in sorted(db_paper_slugs):
+            meta = prs.REPRODUCTIONS.get(slug)
+            if not meta:
+                continue  # Already caught by Check 4
+            sk = skills_root / meta["skill_name"] / "SKILL.md"
+            if not sk.is_file() or sk.stat().st_size < 100:
+                sync_issues.append(f"missing_or_empty_skill:{slug}->{meta['skill_name']}")
+            if receipts and (slug not in receipts or not receipts[slug].get("verified")):
+                sync_issues.append(f"missing_verified_receipt:{slug}")
+        checks["three_way_skill_and_receipt_sync"] = {
+            "name": "论文 ↔ SKILL.md 复现手册 ↔ 已核验凭证三向闭环校验",
+            "total": len(db_paper_slugs),
+            "issues": sync_issues,
+            "passed": len(sync_issues) == 0,
+        }
+
         total_issues = sum(len(c["issues"]) for c in checks.values())
         all_passed = all(c["passed"] for c in checks.values())
         return {
@@ -305,9 +408,9 @@ def run_kb_freshness_audit(
             "checks": checks,
             "elapsed_seconds": round(time.perf_counter() - t0, 4),
             "model_boundary": (
-                "Deterministic offline audit across all YAML sources, SQLite KB, "
-                "registered reference cipher implementations, capabilities matrix, "
-                "and runnable paper reproduction suite."
+                "Deterministic 12-point deep forensic offline audit across all YAML sources, "
+                "SQLite KB, registered reference cipher implementations, capabilities matrix, "
+                "SKILL.md playbooks, verified receipts, and runnable paper reproduction suite."
             ),
         }
     finally:

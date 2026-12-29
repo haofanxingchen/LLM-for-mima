@@ -1,0 +1,48 @@
+cipher:
+  slug: hkdf-sha224
+  name: HKDF-SHA-224
+  family: mac
+  structure: IETF RFC 5869 Extract-and-Expand KDF over HMAC-SHA-224
+  block_bits: 512
+  key_bits: 224
+  rounds: 64
+  year: 2010
+  standard: IETF RFC 5869 (HKDF-SHA-224)
+  verified: true
+  description: 基于 HMAC-SHA-224 的两阶段提取-扩展密钥派生函数（PRK 长度 28 字节），与 cryptography 库 HKDF(SHA224)
+    逐比特核验一致。
+  spec:
+    block_bits: 512
+    key_bits: 224
+    rounds: 64
+    round_function: PRK=HMAC-SHA224(salt, IKM); T(i)=HMAC-SHA224(PRK, T(i-1)‖info‖i)。
+    key_schedule: 空盐值零填充至 28 字节。
+    round_constants: SHA-224 独立初值与 64 步常数 K[0..63]。
+    linear_layer: SHA-256 Σ0/Σ1/σ0/σ1 比特旋转异或。
+variants:
+- name: HKDF-SHA-224
+  block_bits: 512
+  key_bits: 224
+  rounds: 64
+  notes: RFC 5869 224-bit Extract-and-Expand KDF
+components:
+- kind: kdf
+  name: RFC 5869 HKDF-SHA-224
+  source: IETF RFC 5869
+  spec:
+    prk_bytes: 28
+test_vectors:
+- variant: HKDF-SHA-224
+  key_hex: 0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b
+  iv_hex: 000102030405060708090a0b0c
+  plaintext_hex: f0f1f2f3f4f5f6f7f8f9
+  ciphertext_hex: 2f21cd7cbc818ca5c561b933728e2e08e154a87e1432399a820dee13aa222d0c
+  source: Cross-verified against cryptography HKDF(SHA224) vector 1
+  verified: true
+- variant: HKDF-SHA-224
+  key_hex: '00000000000000000000000000000000'
+  iv_hex: ''
+  plaintext_hex: ''
+  ciphertext_hex: 2e15849069926c88f7057186705159285a648355e44dfe375053e691dd64aa93
+  source: Cross-verified against cryptography HKDF(SHA224) empty-salt vector 2
+  verified: true

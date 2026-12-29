@@ -161,7 +161,7 @@ attacks:
 - cipher_slug: ascon
   variant: Ascon-p[12]
   attack_type: zero-sum
-  model: single-key
+  model: unkeyed
   distinguisher_rounds: 12
   rounds_broken: null
   total_rounds: 12
@@ -172,7 +172,7 @@ attacks:
   source_slug: eprint-2015-030
   year: 2015
   verified: false
-  notes: Full 12-round zero-sum distinguisher on Ascon-p[12]. 模型=single-key; family=None;
+  notes: Full 12-round zero-sum distinguisher on Ascon-p[12]. 模型=unkeyed; family=None;
     claim=estimate; 出处=Cryptanalysis of Ascon. CryptArena 索引记录，数值需按原文复核。
 - cipher_slug: camellia
   variant: Camellia-128

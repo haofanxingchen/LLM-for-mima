@@ -35,6 +35,7 @@ from .analysis import (
     connectivity_analyzer,
     empirical_verifier,
     fault_sidechannel,
+    fpe_cryptanalysis_lab,
     hash_collision_engine,
     impossible_zc_analyzer,
     invariant_subspace_prover,
@@ -46,6 +47,7 @@ from .analysis import (
     quantum_analyzer,
     rebound_analyzer,
     sbox_analyzer,
+    sponge_zk_cryptanalysis_lab,
     spn_ciphers,
     spn_hull,
     tweakey_analyzer,
@@ -473,8 +475,28 @@ MCP_TOOLS: List[Dict[str, Any]] = [
     },
     {
         "name": "symagent_kb_freshness_audit",
-        "description": "Run SymAgent's 8-point automated KB Truth, Consistency & Freshness Auditor across all ciphers, standards (SP 800-232 / RFC 10032 / SP 800-38G FF3 deprecation), papers (metadata & dedup), 1-to-1 paper reproductions, attack benchmarks (rounds/complexity/sources), local code templates, capabilities coverage, and 2024-2026 frontier recency.",
+        "description": "Run SymAgent's 12-point deep forensic KB Truth, Consistency & Freshness Auditor across all ciphers, standards (SP 800-232 / RFC 10032 / RFC 9861 / SP 800-38G FF3 deprecation / ISO 29167), papers (real authors, 100% abstracts, cross-domain RFC/DOI/ePrint dedup), 3-way paper/SKILL.md/receipt sync, attack benchmarks, local code templates, capabilities coverage, and 2024-2026 frontier recency.",
         "inputSchema": {"type": "object", "properties": {}},
+    },
+    {
+        "name": "symagent_fpe_cryptanalysis_lab",
+        "description": "Run SymAgent's 4-in-1 FPE & Small-Domain Cryptanalysis Lab: Durak-Vaudenay (CRYPTO 2017) FF3 split-tweak 2-round slide equivalence vs NIST SP 800-38G Rev.1 AES-FF1, Bellare-Hoang-Tessaro (CCS 2016) small-domain Feistel distinguisher vs N>=10^6 policy, Cycle-Walking (SAC 2009) & Swap-or-Not (CRYPTO 2012) bijection/uniformity audit, and AES-FF1 multi-radix compliance verification.",
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "mode": {"type": "string", "enum": ["all", "ff3_slide_vs_ff1", "small_domain_feistel", "swap_or_not_cycle_walk", "ff1_sp80038gr1_audit"], "default": "all"},
+            },
+        },
+    },
+    {
+        "name": "symagent_sponge_zk_lab",
+        "description": "Run SymAgent's 4-in-1 Sponge, Permutation & ZK/AO Hash Cryptanalysis Lab: 15-mode domain separation (SP 800-232 / SP 800-185 / FIPS 202 / RFC 9861 / BLAKE3) & TupleHash vs naive concat collision, chi-layer linear structure & 3-round Ascon-p[3] 320/320 zero-sum cube vs 12r control, ASIACRYPT 2025 characteristic-p integral theorem + 7-primitive ZK/AO matrix (Poseidon2/Rescue-XLIX/Anemoi/Griffin/Arion/Tip5/Monolith), and 12-standard classical/quantum sponge bounds.",
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "mode": {"type": "string", "enum": ["all", "sponge_domain_separation", "chi_cube_and_linear_structure", "char_p_integral_zk_matrix", "sponge_generic_quantum_bounds"], "default": "all"},
+            },
+        },
     },
 ]
 
@@ -871,6 +893,12 @@ def call_tool(name: str, arguments: Dict[str, Any], *, db_path: Optional[Path] =
 
         if name == "symagent_kb_freshness_audit":
             return kb_freshness_auditor.run_kb_freshness_audit(conn)
+
+        if name == "symagent_fpe_cryptanalysis_lab":
+            return fpe_cryptanalysis_lab.run_fpe_cryptanalysis_lab(mode=str(args.get("mode") or "all"))
+
+        if name == "symagent_sponge_zk_lab":
+            return sponge_zk_cryptanalysis_lab.run_sponge_zk_cryptanalysis_lab(mode=str(args.get("mode") or "all"))
 
         raise KeyError(f"unknown MCP tool: {name}")
     finally:

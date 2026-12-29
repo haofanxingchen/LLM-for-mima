@@ -1,0 +1,366 @@
+attacks:
+- cipher_slug: zuc-eia3
+  variant: 128-EIA3
+  attack_type: forgery
+  model: single-key
+  access_model: CMA
+  distinguisher_rounds: 32
+  rounds_broken: 32
+  total_rounds: 32
+  time_log2: 32.0
+  data_log2: 32.0
+  memory_log2: 16.0
+  source_slug: fuhr2010eia3
+  year: 2010
+  verified: true
+  notes: Fuhr-Gilbert-Reinhard-Videau (ePrint 2010/618) broke candidate ZUC v1.4 128-EIA3;
+    standardized ZUC v1.6 128-EIA3/5G 128-NIA3 retains 32-bit tag guessing bound 2^-32
+    (Wu-Gong WiSec 2013).
+- cipher_slug: aes-cbc-cts
+  variant: AES-128-CBC-CS3
+  attack_type: mode-audit
+  model: single-key
+  access_model: CPA
+  distinguisher_rounds: 10
+  rounds_broken: 10
+  total_rounds: 10
+  time_log2: 64.0
+  data_log2: 64.0
+  memory_log2: 64.0
+  source_slug: raeburn2005rfc3962-cts
+  year: 2005
+  verified: true
+  notes: RFC 3962 / NIST SP 800-38A Addendum CBC-CS3 eliminates padding-oracle length
+    expansion but remains unauthenticated (malleable without HMAC/AEAD) and subject
+    to 2^64 CBC block-collision birthday bound.
+- cipher_slug: aes-ige
+  variant: AES-128-IGE
+  attack_type: mode-audit
+  model: single-key
+  access_model: CCA
+  distinguisher_rounds: 10
+  rounds_broken: 10
+  total_rounds: 10
+  time_log2: 16.0
+  data_log2: 16.0
+  memory_log2: 10.0
+  source_slug: albrecht2022telegram-sp
+  year: 2022
+  verified: true
+  notes: Albrecht-Mareková-Paterson-Stepanovs (IEEE S&P 2022) demonstrated practical
+    IND-CCA and padding-timing attacks against Telegram MTProto 2.0 AES-IGE when combined
+    with MAC-then-IGE.
+- cipher_slug: aes-pcbc
+  variant: AES-128-PCBC
+  attack_type: forgery
+  model: single-key
+  access_model: CCA
+  distinguisher_rounds: 10
+  rounds_broken: 10
+  total_rounds: 10
+  time_log2: 1.0
+  data_log2: 1.0
+  memory_log2: 1.0
+  source_slug: kohl1989kerberos-pcbc
+  year: 1989
+  verified: true
+  notes: 'Kohl (CRYPTO 1989) 2-block ciphertext swap attack: swapping C_i and C_{i+1}
+    cancels error propagation completely from block P_{i+2} onward, defeating PCBC
+    integrity in O(1).'
+- cipher_slug: sha3-384
+  variant: SHA3-384
+  attack_type: collision
+  model: unkeyed
+  access_model: KPA
+  distinguisher_rounds: 5
+  rounds_broken: 5
+  total_rounds: 24
+  time_log2: 192.0
+  data_log2: 192.0
+  memory_log2: 64.0
+  source_slug: hosoyamada2025pq-sponge-asiacrypt
+  year: 2025
+  verified: true
+  notes: Full 24-round NIST FIPS 202 SHA3-384 (c=768) resists classical collision
+    up to 2^192 and preimage up to 2^384; reduced-round Keccak collision/preimage
+    bounds reach 5-6 rounds.
+- cipher_slug: sha3-512
+  variant: SHA3-512
+  attack_type: collision
+  model: unkeyed
+  access_model: KPA
+  distinguisher_rounds: 5
+  rounds_broken: 5
+  total_rounds: 24
+  time_log2: 256.0
+  data_log2: 256.0
+  memory_log2: 64.0
+  source_slug: hosoyamada2025pq-sponge-asiacrypt
+  year: 2025
+  verified: true
+  notes: Full 24-round NIST FIPS 202 SHA3-512 (c=1024, r=576) retains full 256-bit
+    classical collision resistance and 256-bit post-quantum Grover preimage security.
+- cipher_slug: hmac-sha3-512
+  variant: HMAC-SHA3-512
+  attack_type: forgery
+  model: single-key
+  access_model: CMA
+  distinguisher_rounds: 0
+  rounds_broken: 0
+  total_rounds: 24
+  time_log2: 256.0
+  data_log2: 256.0
+  memory_log2: 64.0
+  source_slug: bellare2006hmac-prf
+  year: 2006
+  verified: true
+  notes: Bellare (CRYPTO 2006) PRF proof over 72-byte rate block Keccak-f[1600]; full
+    24-round HMAC-SHA3-512 has no structural attacks and 256-bit generic security.
+- cipher_slug: hkdf-sha224
+  variant: HKDF-SHA-224
+  attack_type: prf-distinguisher
+  model: single-key
+  access_model: CPA
+  distinguisher_rounds: 0
+  rounds_broken: 0
+  total_rounds: 64
+  time_log2: 112.0
+  data_log2: 112.0
+  memory_log2: 32.0
+  source_slug: bellare2006hmac-prf
+  year: 2006
+  verified: true
+  notes: RFC 5869 HKDF-SHA-224 inherits 224-bit PRK entropy and 112-bit generic multi-key
+    / birthday bound from HMAC-SHA-224; no structural distinguishers against full
+    64-step SHA-224.
+- cipher_slug: pbkdf2-sha384
+  variant: PBKDF2-HMAC-SHA384
+  attack_type: brute-force
+  model: single-key
+  access_model: KPA
+  distinguisher_rounds: 0
+  rounds_broken: 0
+  total_rounds: 80
+  time_log2: 128.0
+  data_log2: 1.0
+  memory_log2: 8.0
+  source_slug: bellare2006hmac-prf
+  year: 2006
+  verified: true
+  notes: NIST SP 800-132 / RFC 8018 PBKDF2-HMAC-SHA384 is CPU-bound (zero memory hardness;
+    GPU/ASIC parallelizable per iteration c) though its 384-bit HMAC PRF core remains
+    unbroken.
+- cipher_slug: camellia-cfb
+  variant: Camellia-128-CFB128
+  attack_type: impossible-differential
+  model: single-key
+  access_model: CPA
+  distinguisher_rounds: 8
+  rounds_broken: 14
+  total_rounds: 18
+  time_log2: 64.0
+  data_log2: 64.0
+  memory_log2: 64.0
+  source_slug: mala2010camellia256-id
+  year: 2010
+  verified: true
+  notes: ISO/IEC 10116 Camellia-128-CFB128 inherits 2^64 feedback-block collision
+    bound and underlying Camellia impossible-differential margin (14/24r on Camellia-256
+    without FL).
+- cipher_slug: camellia-ofb
+  variant: Camellia-128-OFB
+  attack_type: impossible-differential
+  model: single-key
+  access_model: KPA
+  distinguisher_rounds: 8
+  rounds_broken: 14
+  total_rounds: 18
+  time_log2: 64.0
+  data_log2: 64.0
+  memory_log2: 64.0
+  source_slug: mala2010camellia256-id
+  year: 2010
+  verified: true
+  notes: ISO/IEC 10116 Camellia-128-OFB is a synchronous keystream mode vulnerable
+    to two-time-pad XOR leakage under IV reuse and 2^64 cycle/birthday bounds.
+- cipher_slug: aria-cfb
+  variant: ARIA-128-CFB128
+  attack_type: impossible-differential
+  model: single-key
+  access_model: CPA
+  distinguisher_rounds: 4
+  rounds_broken: 7
+  total_rounds: 12
+  time_log2: 64.0
+  data_log2: 64.0
+  memory_log2: 64.0
+  source_slug: shen2019aria256-id
+  year: 2019
+  verified: true
+  notes: KS X 1213 ARIA-128-CFB128 inherits 2^64 CFB block-collision bound; best reduced-round
+    underlying ARIA impossible differential reaches 7/16 rounds on ARIA-256 (Shen-He
+    2019).
+- cipher_slug: aria-ofb
+  variant: ARIA-128-OFB
+  attack_type: impossible-differential
+  model: single-key
+  access_model: KPA
+  distinguisher_rounds: 4
+  rounds_broken: 7
+  total_rounds: 12
+  time_log2: 64.0
+  data_log2: 64.0
+  memory_log2: 64.0
+  source_slug: shen2019aria256-id
+  year: 2019
+  verified: true
+  notes: KS X 1213 ARIA-128-OFB operates as an unauthenticated synchronous stream
+    mode (requires unique IVs and external MAC); underlying 12-round ARIA-128 retains
+    wide safety margin.
+- cipher_slug: seed-ctr
+  variant: SEED-128-CTR
+  attack_type: differential
+  model: single-key
+  access_model: CPA
+  distinguisher_rounds: 6
+  rounds_broken: 8
+  total_rounds: 16
+  time_log2: 64.0
+  data_log2: 64.0
+  memory_log2: 64.0
+  source_slug: sung2011seed8r-diff
+  year: 2011
+  verified: true
+  notes: RFC 4269 / KS X 1213 SEED-128-CTR provides parallelizable confidentiality
+    (malleable without MAC) over 16-round SEED, whose best differential attack reaches
+    8/16 rounds (Sung IPL 2011).
+- cipher_slug: seed-cmac
+  variant: SEED-128-CMAC
+  attack_type: forgery
+  model: single-key
+  access_model: CMA
+  distinguisher_rounds: 6
+  rounds_broken: 8
+  total_rounds: 16
+  time_log2: 64.0
+  data_log2: 64.0
+  memory_log2: 64.0
+  source_slug: sung2011seed8r-diff
+  year: 2011
+  verified: true
+  notes: ISO/IEC 9797-1 Algorithm 5 SEED-128-CMAC (OMAC1) prevents variable-length
+    CBC-MAC splice forgery up to the 2^64 128-bit internal-state birthday collision
+    bound.
+- cipher_slug: aes
+  variant: AES-128
+  attack_type: integral-fft
+  model: single-key
+  access_model: CPA
+  distinguisher_rounds: 4
+  rounds_broken: 6
+  total_rounds: 10
+  time_log2: 42.0
+  data_log2: 34.4
+  memory_log2: 32.0
+  source_slug: dunkelman2024aes6r-fft-eurocrypt
+  year: 2024
+  verified: true
+  notes: Dunkelman-Ghosh-Keller-Leurent-Marmor-Mollimard (EUROCRYPT 2024) Partial
+    Sums + FFT key recovery sets the record complexity on 6-round AES-128.
+- cipher_slug: speedy
+  variant: SPEEDY-6-192
+  attack_type: quasidifferential
+  model: single-key
+  access_model: CPA
+  distinguisher_rounds: 4
+  rounds_broken: 5
+  total_rounds: 6
+  time_log2: 148.0
+  data_log2: 148.0
+  memory_log2: 64.0
+  source_slug: beyne2025speedy-tosc
+  year: 2025
+  verified: true
+  notes: Beyne-Neyt (ToSC 2025) improved single-key differential cryptanalysis of
+    reduced-round SPEEDY-6-192 using quasidifferential hull clustering.
+- cipher_slug: qarma64
+  variant: QARMA-64-5
+  attack_type: differential
+  model: related-tweak
+  access_model: CPA
+  distinguisher_rounds: 6
+  rounds_broken: 6
+  total_rounds: 12
+  time_log2: 46.0
+  data_log2: 44.0
+  memory_log2: 32.0
+  source_slug: avanzi2025pacqarma3-tosc
+  year: 2025
+  verified: true
+  notes: Avanzi-Dunkelman-Ghosh (ToSC 2025) differential cryptanalysis of Arm FEAT_PACQARMA3
+    (reduced 3+3 round QARMA-64 pointer authentication core).
+- cipher_slug: trivium
+  variant: Trivium
+  attack_type: cube
+  model: single-key
+  access_model: CPA
+  distinguisher_rounds: 805
+  rounds_broken: 805
+  total_rounds: 1152
+  time_log2: 41.0
+  data_log2: 39.0
+  memory_log2: 32.0
+  source_slug: zhang2024trivium-superpoly-tosc
+  year: 2024
+  verified: true
+  notes: Zhang-Sun (ToSC 2024) practical-time multi-superpoly cube key-recovery attack
+    on 805-round Trivium.
+- cipher_slug: deoxys-bc
+  variant: Deoxys-BC-256
+  attack_type: impossible-boomerang
+  model: related-tweakey
+  access_model: CPA
+  distinguisher_rounds: 9
+  rounds_broken: 11
+  total_rounds: 14
+  time_log2: 122.0
+  data_log2: 118.0
+  memory_log2: 96.0
+  source_slug: zhang2024ib-revisited-tosc
+  year: 2024
+  verified: true
+  notes: Zhang-Wang-Tang (ToSC 2024) impossible boomerang distinguisher & related-tweakey
+    attack on reduced Deoxys-BC-256.
+- cipher_slug: aes-ff1
+  variant: AES-128-FF1-Radix10
+  attack_type: small-domain-statistical
+  model: single-key
+  access_model: CPA
+  distinguisher_rounds: 10
+  rounds_broken: 10
+  total_rounds: 10
+  time_log2: 24.0
+  data_log2: 24.0
+  memory_log2: 16.0
+  source_slug: bellare2016fpe-feistel-ccs
+  year: 2016
+  verified: true
+  notes: Bellare-Hoang-Tessaro (CCS 2016) & Hoang-Tessaro-Trieu (CRYPTO 2018) message-recovery
+    attacks on small-domain FF1 (N < 10^6), mitigated by NIST SP 800-38G Rev. 1 N
+    >= 10^6 domain floor.
+- cipher_slug: kasumi
+  variant: KASUMI
+  attack_type: related-key-sandwich
+  model: related-key
+  access_model: CPA
+  distinguisher_rounds: 7
+  rounds_broken: 8
+  total_rounds: 8
+  time_log2: 32.0
+  data_log2: 26.0
+  memory_log2: 30.0
+  source_slug: dunkelman2010kasumi-sandwich
+  year: 2010
+  verified: true
+  notes: Dunkelman-Keller-Shamir (CRYPTO 2010) practical-time 4-related-key sandwich
+    attack breaking full 8-round KASUMI in 2^32 time and 2^26 data.

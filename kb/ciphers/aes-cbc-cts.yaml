@@ -1,0 +1,49 @@
+cipher:
+  slug: aes-cbc-cts
+  name: AES-CBC-CTS
+  family: block
+  structure: NIST SP 800-38A Addendum CBC-CS3 / RFC 3962 Ciphertext Stealing over
+    AES-128
+  block_bits: 128
+  key_bits: 128
+  rounds: 10
+  year: 2005
+  standard: IETF RFC 3962 / NIST SP 800-38A Addendum (CBC-CS3)
+  verified: true
+  description: 面向 Kerberos 5（RFC 3962）与 NIST SP 800-38A 增补标准的无填充膨胀 CBC 密文窃取模式（CBC-CS3），对任意
+    ≥16 字节消息输出严格等长密文。
+  spec:
+    block_bits: 128
+    key_bits: 128
+    rounds: 10
+    round_function: 常规 AES-CBC 加密至倒数第二块，对不足整块尾块零填充加密后交换并截断输出。
+    key_schedule: FIPS 197 AES-128 轮密钥扩展。
+    round_constants: AES Rcon 与 128-bit 随机 IV。
+    linear_layer: AES MixColumns + CBC 链与末两块窃取交换。
+variants:
+- name: AES-128-CBC-CS3
+  block_bits: 128
+  key_bits: 128
+  rounds: 10
+  notes: RFC 3962 / NIST CBC-CS3 无填充膨胀模式
+components:
+- kind: block_mode
+  name: NIST CBC-CS3 Ciphertext Stealing
+  source: NIST SP 800-38A Addendum
+  spec:
+    min_bytes: 16
+test_vectors:
+- variant: AES-128-CBC-CS3
+  key_hex: 636869636b656e207465726979616b69
+  iv_hex: '00000000000000000000000000000000'
+  plaintext_hex: 4920776f756c64206c696b652074686520
+  ciphertext_hex: c6353568f2bf8cb4d8a580362da7ff7f97
+  source: IETF RFC 3962 Appendix B Official 17-byte AES-128-CTS Vector (c6353568...)
+  verified: true
+- variant: AES-128-CBC-CS3
+  key_hex: 636869636b656e207465726979616b69
+  iv_hex: '00000000000000000000000000000000'
+  plaintext_hex: 4920776f756c64206c696b65207468652047656e6572616c20476175277320
+  ciphertext_hex: fc00783e0efdb2c1d445d4c8eff7ed2297687268d6ecccc0c07b25e25ecfe5
+  source: IETF RFC 3962 Appendix B Official 31-byte AES-128-CTS Vector
+  verified: true

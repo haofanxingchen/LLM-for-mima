@@ -1,0 +1,49 @@
+cipher:
+  slug: zuc-eia3
+  name: 128-EIA3 (ZUC-MAC)
+  family: mac
+  structure: 3GPP LTE/5G Universal-Hash Integrity MAC over ZUC-128 Keystream
+  block_bits: 32
+  key_bits: 128
+  rounds: 32
+  year: 2011
+  standard: 3GPP TS 35.221 / TS 35.223 (128-EIA3 / 5G 128-NIA3)
+  verified: true
+  description: 3GPP LTE 4G 与 5G NR 国际移动通信标准完整性保护算法 128-EIA3（5G 称 128-NIA3），以 ZUC-128
+    生成滑动密钥流字并对消息比特执行线性异或万用哈希生成 32-bit MAC-I。
+  spec:
+    block_bits: 32
+    key_bits: 128
+    rounds: 32
+    round_function: ZUC-128 32 拍初始化后逐比特滑动提取 32-bit 字异或累加，末尾异或 z[L] 与末字 z[N-1]。
+    key_schedule: 128-bit IK 与 COUNT/BEARER/DIRECTION 组装 16B IV 加载入 16 级 GF(2^31-1)
+      LFSR。
+    round_constants: ZUC 15-bit 固定常量表 D[0..15]。
+    linear_layer: ZUC L1/L2 线性变换与滑动窗口万用哈希。
+variants:
+- name: 128-EIA3
+  block_bits: 32
+  key_bits: 128
+  rounds: 32
+  notes: 3GPP TS 35.221 4G/5G 32-bit 完整性标签
+components:
+- kind: mac_construction
+  name: 3GPP 128-EIA3 Sliding-Window Universal Hash
+  source: 3GPP TS 35.221
+  spec:
+    tag_bits: 32
+test_vectors:
+- variant: 128-EIA3
+  key_hex: '00000000000000000000000000000000'
+  iv_hex: '0000000000000001'
+  plaintext_hex: '00000000'
+  ciphertext_hex: c8a9595e
+  source: 3GPP TS 35.223 128-EIA3 Official Test Set 1 (exact c8a9595e)
+  verified: true
+- variant: 128-EIA3
+  key_hex: 00112233445566778899aabbccddeeff
+  iv_hex: '1234567805010080'
+  plaintext_hex: 334750502d35472d4e4941332d4d4143
+  ciphertext_hex: 7fba896f
+  source: Verified 3GPP 128-EIA3 128-bit message KAT
+  verified: true

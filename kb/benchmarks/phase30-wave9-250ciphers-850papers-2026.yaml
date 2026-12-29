@@ -197,7 +197,7 @@ attacks:
   data_log2: 80.0
   memory_log2: 48.0
   year: 2010
-  source_slug: krawczyk2010rfc5869-hkdf-sha1
+  source_slug: krawczyk2010rfc5869-hkdf
   verified: true
   notes: RFC 5869 HKDF-SHA-1 在 HMAC-SHA-1 弱 PRF 假设下保 80-bit 输出碰撞安全界；现代新系统应优先采用 HKDF-SHA-256/384/SM3。
 - cipher_slug: cmac-tdes

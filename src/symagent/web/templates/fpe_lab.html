@@ -1,0 +1,105 @@
+{% extends "base.html" %}
+{% block title %}{{ platform_name }} · 💳 FPE 格式保留加密与小域密码分析实验室{% endblock %}
+{% block content %}
+<section class="hero">
+  <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:14px;flex-wrap:wrap">
+    <div>
+      <h1>💳 格式保留加密（FPE）与小域密码分析实验室</h1>
+      <p>
+        对照 <strong>NIST SP 800-38G Rev. 1（2025 年 2 月）</strong> 标准演进的实时可复现实验室：现场验证
+        <strong>FF3 拆分调柄 2 轮滑动漏洞（CRYPTO 2017）</strong>、<strong>小域 Feistel 统计偏差（ACM CCS 2016）</strong>、
+        <strong>Cycle-Walking（SAC 2009）与 Swap-or-Not（CRYPTO 2012）</strong>双射均匀性，以及 <strong>AES-128-FF1 多进制合规审计</strong>。
+      </p>
+    </div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap">
+      <a class="btn" href="{{ url_for('api_fpe_lab_json', refresh=1) }}" target="_blank">📄 刷新 JSON 凭证</a>
+      <a class="btn-secondary" href="{{ url_for('mode_lab_page') }}">🛡️ 工作模式实验室</a>
+      <a class="btn-secondary" href="{{ url_for('sponge_lab_page') }}">🧽 海绵与 ZK 实验室</a>
+    </div>
+  </div>
+</section>
+
+<div class="grid cols-4" style="margin-bottom:18px">
+  <div class="card stat">
+    <div class="value">{{ fl.labs_verified }} / {{ fl.labs_total }}</div>
+    <div class="label">FPE 实证通过率</div>
+    <div class="hint">{{ '100% 现场核验通过 ✅' if fl.all_verified else '存在未通过项' }}</div>
+  </div>
+  <div class="card stat">
+    <div class="value">{{ fl.labs.ff3_slide_vs_ff1.ff3_double_round_slide_matches }} / {{ fl.labs.ff3_slide_vs_ff1.trials }}</div>
+    <div class="label">FF3 滑动等价命中</div>
+    <div class="hint">vs AES-FF1 碰撞 {{ fl.labs.ff3_slide_vs_ff1.ff1_slid_tweak_collisions }} 次</div>
+  </div>
+  <div class="card stat">
+    <div class="value">z={{ fl.labs.small_domain_feistel.r3_z_score_vs_ideal_prp }}</div>
+    <div class="label">N=16 小域 3r 偏差</div>
+    <div class="hint">vs 10 轮对照 z={{ fl.labs.small_domain_feistel.r10_z_score_vs_ideal_prp }}</div>
+  </div>
+  <div class="card stat">
+    <div class="value">{{ fl.elapsed_seconds }}s</div>
+    <div class="label">全套 4 项实时耗时</div>
+    <div class="hint">CLI: <code>symagent fpe-lab</code> · MCP #35</div>
+  </div>
+</div>
+
+<section class="grid cols-2" style="gap:16px;margin-bottom:18px">
+  {% set l1 = fl.labs.ff3_slide_vs_ff1 %}
+  <article class="card">
+    <div style="display:flex;justify-content:space-between;align-items:center">
+      <h2 style="margin:0;font-size:1.05rem">1. {{ l1.title }}</h2>
+      <span class="badge good">{{ '✅ VERIFIED' if l1.verified else '⚠️' }}</span>
+    </div>
+    <ul class="small" style="line-height:1.65;margin-top:8px">
+      <li><strong>FF3 拆分调柄对称性</strong>：翻转 <code>TL, TR</code> 第 1 比特使 <code>(T^2)^(i^2) = T^i</code>，双轮滑动命中 <strong>{{ l1.ff3_double_round_slide_matches }}/{{ l1.trials }} (100%)</strong>，链式 4 轮滑动命中 <strong>{{ l1.ff3_chained_slide_hits }}/{{ l1.trials }}</strong>。</li>
+      <li><strong>AES-FF1 防御对照</strong>：完整 10 轮 CBC-MAC 调柄绑定实现 <strong>{{ l1.ff1_slid_tweak_collisions }}</strong> 次滑动碰撞；{{ l1.nist_sp80038g_rev1_status }}。</li>
+    </ul>
+  </article>
+
+  {% set l2 = fl.labs.small_domain_feistel %}
+  <article class="card">
+    <div style="display:flex;justify-content:space-between;align-items:center">
+      <h2 style="margin:0;font-size:1.05rem">2. {{ l2.title }}</h2>
+      <span class="badge good">{{ '✅ VERIFIED' if l2.verified else '⚠️' }}</span>
+    </div>
+    <ul class="small" style="line-height:1.65;margin-top:8px">
+      <li><strong>小域 N={{ l2.domain_size_n }}（{{ l2.samples }} 调柄样本）</strong>：2 轮精确差分命中 <strong>{{ l2.r2_exact_differential_rate }}</strong>；3 轮左半碰撞率 <strong>{{ l2.r3_observed_collision_rate }}</strong>（理论 0.25 vs 理想随机置换 {{ l2.ideal_random_perm_collision_rate }}，<strong>z={{ l2.r3_z_score_vs_ideal_prp }}</strong>）。</li>
+      <li><strong>10 轮对照与标准底线</strong>：10 轮碰撞率 {{ l2.r10_observed_collision_rate }}（z={{ l2.r10_z_score_vs_ideal_prp }}）；NIST SP 800-38G Rev.1 强制要求域规模 <strong>N ≥ {{ "{:,}".format(l2.nist_rev1_min_domain) }}</strong>。</li>
+    </ul>
+  </article>
+
+  {% set l3 = fl.labs.swap_or_not_cycle_walk %}
+  <article class="card">
+    <div style="display:flex;justify-content:space-between;align-items:center">
+      <h2 style="margin:0;font-size:1.05rem">3. {{ l3.title }}</h2>
+      <span class="badge good">{{ '✅ VERIFIED' if l3.verified else '⚠️' }}</span>
+    </div>
+    <ul class="small" style="line-height:1.65;margin-top:8px">
+      <li><strong>Cycle-Walking（Z_{{ l3.cycle_walking_domain }} ⊂ [0..{{ l3.cycle_walking_ambient_space - 1 }}]）</strong>：双射={{ l3.cycle_walking_bijective }}，实测平均步数 <strong>{{ l3.cycle_walking_mean_steps }}</strong>（理论 {{ l3.cycle_walking_theoretical_steps }}）。</li>
+      <li><strong>Swap-or-Not（N={{ l3.swap_or_not_domain }}, {{ l3.swap_or_not_rounds }} 轮）</strong>：严格可逆双射={{ l3.swap_or_not_exact_bijection }}，400 随机密钥卡方检验 <strong>χ²={{ l3.swap_or_not_chi2_df15 }}</strong>（df=15，均匀性通过={{ l3.swap_or_not_uniform_pass }}）。</li>
+    </ul>
+  </article>
+
+  {% set l4 = fl.labs.ff1_sp80038gr1_audit %}
+  <article class="card">
+    <div style="display:flex;justify-content:space-between;align-items:center">
+      <h2 style="margin:0;font-size:1.05rem">4. {{ l4.title }}</h2>
+      <span class="badge good">{{ '✅ VERIFIED' if l4.verified else '⚠️' }}</span>
+    </div>
+    <p class="small muted">NIST Sample 1=<code>{{ l4.nist_sample1_ct }}</code> · Sample 2=<code>{{ l4.nist_sample2_ct }}</code>（精确匹配={{ l4.official_kats_exact }}）</p>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>业务格式</th><th>进制/长</th><th>log₁₀(N)</th><th>SP 800-38G Rev.1</th><th>密文样例</th></tr></thead>
+        <tbody>
+        {% for p in l4.profiles %}
+          <tr>
+            <td>{{ p.name }}</td><td>{{ p.radix }} / {{ p.length }}</td><td><code>{{ p.domain_size_log10 }}</code></td>
+            <td><span class="badge {{ 'good' if p.sp80038g_rev1_compliant else 'bad' }}">{{ '合规 ✅' if p.sp80038g_rev1_compliant else '域过小 ⚠️' }}</span></td>
+            <td><code>{{ p.ciphertext }}</code></td>
+          </tr>
+        {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </article>
+</section>
+{% endblock %}

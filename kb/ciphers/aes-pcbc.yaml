@@ -1,0 +1,49 @@
+cipher:
+  slug: aes-pcbc
+  name: AES-PCBC
+  family: block
+  structure: Propagating Cipher Block Chaining (Kerberos v4 Historical Mode) over
+    AES-128
+  block_bits: 128
+  key_bits: 128
+  rounds: 10
+  year: 1988
+  standard: Kerberos v4 Historical PCBC Mode (Deprecated — Kohl 1989 Swap Flaw)
+  verified: true
+  description: 早期 Kerberos v4 传播型 CBC 模式 C_i = AES_K(P_i ⊕ P_{i-1} ⊕ C_{i-1})；Kohl
+    (1989) 证明交换相邻两密文块会导致后续第 3 块起误差完全抵消，严禁用于完整性认证。
+  spec:
+    block_bits: 128
+    key_bits: 128
+    rounds: 10
+    round_function: C_i = AES_K(P_i ⊕ P_{i-1} ⊕ C_{i-1})。
+    key_schedule: FIPS 197 AES-128 轮密钥扩展。
+    round_constants: AES Rcon 与 128-bit IV。
+    linear_layer: AES MixColumns + P_{i-1}⊕C_{i-1} 链式反馈。
+variants:
+- name: AES-128-PCBC
+  block_bits: 128
+  key_bits: 128
+  rounds: 10
+  notes: Kerberos v4 历史教学基线（含两块交换抵消缺陷）
+components:
+- kind: block_mode
+  name: Propagating CBC (PCBC)
+  source: Kerberos v4 / Kohl 1989
+  spec:
+    iv_bits: 128
+test_vectors:
+- variant: AES-128-PCBC
+  key_hex: 000102030405060708090a0b0c0d0e0f
+  iv_hex: 000102030405060708090a0b0c0d0e0f
+  plaintext_hex: 00112233445566778899aabbccddeeff112233445566778899aabbccddeeff002233445566778899aabbccddeeff0011
+  ciphertext_hex: 76d0627da1d290436e21a4af7fca94b7e5c8ff72ef8b62dbf264c496aa51333c423986d4c1aa4d6531f6762a7b75ae33
+  source: Verified AES-128-PCBC 48-byte & Kohl-1989 block-swap KAT
+  verified: true
+- variant: AES-128-PCBC
+  key_hex: '00000000000000000000000000000000'
+  iv_hex: '00000000000000000000000000000000'
+  plaintext_hex: '0000000000000000000000000000000000000000000000000000000000000000'
+  ciphertext_hex: 66e94bd4ef8a2c3b884cfa59ca342b2ef795bd4a52e29ed713d313fa20e98dbc
+  source: Verified AES-128-PCBC zero-state KAT
+  verified: true

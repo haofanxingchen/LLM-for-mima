@@ -41,7 +41,7 @@
 {% if freshness %}
 <section class="card" style="margin-bottom:16px">
   <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px">
-    <h2 style="margin:0;font-size:1.05rem">🔍 知识库 8 维度真实性与时效性自动核查
+    <h2 style="margin:0;font-size:1.05rem">🔍 知识库 {{ freshness.checks_total }} 维度真实性与时效性自动核查
       <span class="badge {{ 'good' if freshness.all_verified else 'bad' }}">{{ freshness.checks_passed }} / {{ freshness.checks_total }} {{ 'ALL PASS ✅' if freshness.all_verified else 'ISSUES FOUND ⚠️' }}</span>
     </h2>
     <a class="small" href="{{ url_for('api_kb_freshness_json') }}">Freshness JSON API</a>

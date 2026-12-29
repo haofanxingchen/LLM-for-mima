@@ -1,0 +1,48 @@
+cipher:
+  slug: pbkdf2-sha384
+  name: PBKDF2-SHA-384
+  family: mac
+  structure: IETF RFC 8018 / NIST SP 800-132 Iterated Password KDF over HMAC-SHA-384
+  block_bits: 1024
+  key_bits: 384
+  rounds: 80
+  year: 2017
+  standard: IETF RFC 8018 / NIST SP 800-132 (PBKDF2-HMAC-SHA-384)
+  verified: true
+  description: 基于 80 轮 64 位原生 HMAC-SHA-384 的口令密钥派生函数（块长 128B、PRF 输出 48B），与 stdlib
+    hashlib.pbkdf2_hmac('sha384') 逐比特核验一致。
+  spec:
+    block_bits: 1024
+    key_bits: 384
+    rounds: 80
+    round_function: U_1=PRF(P, S‖INT(i)), U_j=PRF(P, U_{j-1}), T_i=⊕U_j。
+    key_schedule: HMAC-SHA-384 128B 密钥扩展。
+    round_constants: SHA-384 专用初值与 80 步 64-bit 常量。
+    linear_layer: SHA-512 64-bit Σ/σ 移位异或扩散。
+variants:
+- name: PBKDF2-HMAC-SHA384
+  block_bits: 1024
+  key_bits: 384
+  rounds: 80
+  notes: RFC 8018 / SP 800-132 1000 迭代基准
+components:
+- kind: kdf
+  name: PBKDF2-HMAC-SHA-384
+  source: IETF RFC 8018
+  spec:
+    prf_bytes: 48
+test_vectors:
+- variant: PBKDF2-HMAC-SHA384
+  key_hex: 70617373776f7264
+  iv_hex: 73616c74
+  plaintext_hex: ''
+  ciphertext_hex: 3bd37e2236941d4a77b1b5b714c6f913fabb6b0841a6d7d8656b99d611e900fe06edb93b5b809efaa9678b635ce513e0
+  source: Cross-verified against hashlib.pbkdf2_hmac('sha384', c=1000) TC1
+  verified: true
+- variant: PBKDF2-HMAC-SHA384
+  key_hex: 70617373776f726450415353574f524470617373776f7264
+  iv_hex: 73616c7453414c5473616c7453414c5473616c7453414c5473616c7453414c5473616c74
+  plaintext_hex: ''
+  ciphertext_hex: 4ead12bc0677849d57ea9343ad48f11865f6737d8338b0aa63ace945d3719b4d409225e3d6856edd7494becf453cfc5a
+  source: Cross-verified against hashlib.pbkdf2_hmac('sha384', c=1000) TC2
+  verified: true

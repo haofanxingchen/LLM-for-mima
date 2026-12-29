@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-29T05:15:52Z",
+  "generated_at": "2026-12-29T07:11:21Z",
   "seed": 2026,
   "total_elapsed_seconds": 187.925,
   "experiment_1_spn_hull": {
@@ -9451,21 +9451,25 @@
     "elapsed_seconds": 0.353
   },
   "experiment_14_kb_freshness_and_wave10": {
-    "title": "Wave-10 全库 8 维度真实性与时效性自动审计（kb-audit）及 15 项新标准原语实测",
+    "title": "Wave-10 全库 12 维度真实性与时效性自动审计（kb-audit）及 15 项新标准原语实测",
     "kb_freshness_audit": {
-      "passed_checks": 8,
-      "total_checks": 8,
+      "passed_checks": 12,
+      "total_checks": 12,
       "total_issues": 0,
       "all_passed": true,
       "check_totals": {
-        "cipher_specs": 265,
-        "standards_freshness": 195,
-        "papers_metadata_and_dedup": 880,
-        "paper_repro_alignment": 880,
-        "attack_benchmarks": 550,
-        "code_templates": 125,
-        "cipher_capability_coverage": 265,
-        "frontier_recency": 240
+        "cipher_specs": 280,
+        "standards_freshness": 205,
+        "papers_metadata_and_dedup": 920,
+        "paper_repro_alignment": 920,
+        "attack_benchmarks": 570,
+        "code_templates": 135,
+        "cipher_capability_coverage": 280,
+        "frontier_recency": 268,
+        "placeholder_authors_and_abstracts": 920,
+        "canonical_id_dedup": 791,
+        "standards_hygiene_and_ids": 205,
+        "three_way_skill_and_receipt_sync": 920
       }
     },
     "wave10_live_checks": {
@@ -9480,6 +9484,47 @@
       "chaskey8_vs_chaskey12": true
     },
     "all_verified": true,
-    "elapsed_seconds": 5.333
+    "elapsed_seconds": 10.56
+  },
+  "experiment_15_fpe_sponge_wave11": {
+    "title": "Wave-11 4合1 FPE 小域密码分析（/fpe-lab）、4合1 海绵与特征p ZK 实验室（/sponge-lab）、12维深层审计及 15 项新标准原语",
+    "fpe_lab": {
+      "labs_verified": 4,
+      "labs_total": 4,
+      "all_verified": true,
+      "ff3_2r_slide_rate": 1.0,
+      "small_feistel_3r_z": 5.55,
+      "swap_or_not_bijective": true
+    },
+    "sponge_lab": {
+      "labs_verified": 4,
+      "labs_total": 4,
+      "all_verified": true,
+      "domain_modes_distinct": 15,
+      "ascon_3r_balanced_bits": 320,
+      "zk_primitives_count": 7,
+      "quantum_sponges_count": 12
+    },
+    "kb_audit_12pt": {
+      "passed_checks": 12,
+      "total_checks": 12,
+      "total_issues": 0,
+      "ciphers": 280,
+      "papers": 920,
+      "standards": 205,
+      "templates": 135
+    },
+    "wave11_live_checks": {
+      "zuc_128_eia3_ts35223": true,
+      "aes_cbc_cts_rfc3962": true,
+      "aes_ige_garble_4of4": true,
+      "aes_pcbc_kohl1989_swap": true,
+      "sha3_384_512_hmac": true,
+      "hkdf224_pbkdf2_384": true,
+      "camellia_cfb_ofb_openssl": true,
+      "aria_cfb_ofb_seed_ctr_cmac": true
+    },
+    "all_verified": true,
+    "elapsed_seconds": 5.666
   }
 }

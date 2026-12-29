@@ -4428,9 +4428,19 @@ def build_parser() -> argparse.ArgumentParser:
     ml_p.add_argument("--json", action="store_true")
     ml_p.set_defaults(func=cmd_mode_lab)
 
-    kba_p = sub.add_parser("kb-audit", help="🔍 8 维度知识库真实性、去重、一致性与标准时效性自动核查")
+    kba_p = sub.add_parser("kb-audit", help="🔍 12 维度知识库真实性、去重、一致性与标准时效性自动核查")
     kba_p.add_argument("--json", action="store_true")
     kba_p.set_defaults(func=cmd_kb_audit)
+
+    fpe_p = sub.add_parser("fpe-lab", help="💳 格式保留加密（FPE）与小域密码分析实验室（FF3 滑动漏洞 vs FF1 / 小域 Feistel / Swap-or-Not & Cycle-Walking / SP 800-38G Rev.1）")
+    fpe_p.add_argument("--mode", choices=["all", "ff3_slide_vs_ff1", "small_domain_feistel", "swap_or_not_cycle_walk", "ff1_sp80038gr1_audit"], default="all")
+    fpe_p.add_argument("--json", action="store_true")
+    fpe_p.set_defaults(func=cmd_fpe_lab)
+
+    spg_p = sub.add_parser("sponge-lab", help="🧽 海绵、置换与 ZK/AO 哈希密码分析实验室（15 路域分离 / χ 立方与线性结构 / 特征 p 积分 & 7 大 ZK 矩阵 / 经典与量子界）")
+    spg_p.add_argument("--mode", choices=["all", "sponge_domain_separation", "chi_cube_and_linear_structure", "char_p_integral_zk_matrix", "sponge_generic_quantum_bounds"], default="all")
+    spg_p.add_argument("--json", action="store_true")
+    spg_p.set_defaults(func=cmd_sponge_lab)
 
     return p
 
@@ -4995,14 +5005,42 @@ def cmd_kb_audit(args: argparse.Namespace) -> int:
         print(json.dumps(res, ensure_ascii=False, indent=2))
     else:
         print(
-            f"=== 知识库 8 维度真实性与时效性自动核查 | passed={res['checks_passed']}/{res['checks_total']} "
+            f"=== 知识库 {res['checks_total']} 维度真实性与时效性自动核查 | passed={res['checks_passed']}/{res['checks_total']} "
             f"| issues={res['total_issues']} ({res['elapsed_seconds']}s) ==="
         )
         for key, item in res["checks"].items():
             mark = "PASS" if item["passed"] else "FAIL"
-            print(f"  [{mark}] {key:28s} total={item['total']} | {item['name']} | issues={len(item['issues'])}")
+            print(f"  [{mark}] {key:32s} total={item['total']} | {item['name']} | issues={len(item['issues'])}")
             for iss in item["issues"][:5]:
                 print(f"         - {iss}")
+    return 0 if res["all_verified"] else 1
+
+
+def cmd_fpe_lab(args: argparse.Namespace) -> int:
+    from .analysis import fpe_cryptanalysis_lab as flab
+
+    res = flab.run_fpe_cryptanalysis_lab(mode=args.mode or "all")
+    if args.json:
+        print(json.dumps(res, ensure_ascii=False, indent=2))
+    else:
+        print(f"=== FPE 格式保留加密与小域密码分析实验室 | verified={res['labs_verified']}/{res['labs_total']} ({res['elapsed_seconds']}s) ===")
+        for key, item in res["labs"].items():
+            mark = "PASS" if item.get("verified") else "FAIL"
+            print(f"  [{mark}] {key:24s} ({item.get('elapsed_seconds')}s) | {item.get('title')}")
+    return 0 if res["all_verified"] else 1
+
+
+def cmd_sponge_lab(args: argparse.Namespace) -> int:
+    from .analysis import sponge_zk_cryptanalysis_lab as slab
+
+    res = slab.run_sponge_zk_cryptanalysis_lab(mode=args.mode or "all")
+    if args.json:
+        print(json.dumps(res, ensure_ascii=False, indent=2))
+    else:
+        print(f"=== 海绵、置换与 ZK/AO 哈希密码分析实验室 | verified={res['labs_verified']}/{res['labs_total']} ({res['elapsed_seconds']}s) ===")
+        for key, item in res["labs"].items():
+            mark = "PASS" if item.get("verified") else "FAIL"
+            print(f"  [{mark}] {key:30s} ({item.get('elapsed_seconds')}s) | {item.get('title')}")
     return 0 if res["all_verified"] else 1
 
 

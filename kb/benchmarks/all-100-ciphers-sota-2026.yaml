@@ -474,23 +474,6 @@ attacks:
   notes: 'Related-key XTEA benchmark: 36/64-round related-key rectangle key recovery
     (Lu, FSE 2009 / IJIS 2009, D=2^63.83, T=2^104.33); single-key SOTA reaches 23–27/64
     rounds.'
-- cipher_slug: midori
-  variant: MIDORI-64
-  attack_type: meet-in-the-middle
-  model: single-key
-  access_model: CPA
-  distinguisher_rounds: 6
-  rounds_broken: 12
-  total_rounds: 16
-  time_log2: 125.5
-  data_log2: 55.5
-  memory_log2: 106.0
-  source_slug: eprint-2015-1165
-  year: 2017
-  verified: true
-  notes: 'Single-key full-key-space (non-weak-key) Midori64 SOTA: 12/16-round MitM
-    key recovery (Lin & Wu, IACR ToSC 2017(1)), complementing full 16/16-round weak-key
-    invariant attack.'
 - cipher_slug: skein
   variant: Skein-512-512
   attack_type: rotational-rebound

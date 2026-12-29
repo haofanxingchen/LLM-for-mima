@@ -248,7 +248,7 @@ def ingest_literature(conn: sqlite3.Connection) -> int:
             "venue": p.get("venue"),
             "category": p.get("category"),
             "subcategory": p.get("subcategory"),
-            "abstract": p.get("abstract"),
+            "abstract": p.get("abstract") or p.get("notes"),
             "url": p.get("url"),
             "file_path": p.get("file_path"),
             "tags": jdump(p.get("tags", [])),

@@ -1,0 +1,120 @@
+{% extends "base.html" %}
+{% block title %}{{ platform_name }} · 🧽 海绵、置换与 ZK/AO 哈希密码分析实验室{% endblock %}
+{% block content %}
+<section class="hero">
+  <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:14px;flex-wrap:wrap">
+    <div>
+      <h1>🧽 海绵、置换与 ZK/AO 哈希密码分析实验室</h1>
+      <p>
+        覆盖 <strong>NIST SP 800-232 (4/4)</strong>、<strong>SP 800-185 (4/4)</strong>、<strong>FIPS 202</strong>、<strong>IRTF RFC 9861</strong>、
+        <strong>BLAKE3</strong> 及 7 大 Goldilocks <strong>ZK/AO 哈希</strong> 的实时交互实验台：验证 15 路严格域分离、χ 层线性结构与 Ascon-p[3] 320/320 零和立方、
+        <strong>ASIACRYPT 2025 最佳论文特征 p 积分定理</strong>与 12 标准经典/量子安全界。
+      </p>
+    </div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap">
+      <a class="btn" href="{{ url_for('api_sponge_lab_json', refresh=1) }}" target="_blank">📄 刷新 JSON 凭证</a>
+      <a class="btn-secondary" href="{{ url_for('fpe_lab_page') }}">💳 FPE 实验室</a>
+      <a class="btn-secondary" href="{{ url_for('mode_lab_page') }}">🛡️ 工作模式实验室</a>
+    </div>
+  </div>
+</section>
+
+<div class="grid cols-4" style="margin-bottom:18px">
+  <div class="card stat">
+    <div class="value">{{ sl.labs_verified }} / {{ sl.labs_total }}</div>
+    <div class="label">海绵/ZK 实证通过率</div>
+    <div class="hint">{{ '100% 现场核验通过 ✅' if sl.all_verified else '存在未通过项' }}</div>
+  </div>
+  <div class="card stat">
+    <div class="value">{{ sl.labs.sponge_domain_separation.modes_tested }} 路</div>
+    <div class="label">严格域分离核验</div>
+    <div class="hint">15/15 互异 · TupleHash 阻断拼接碰撞</div>
+  </div>
+  <div class="card stat">
+    <div class="value">{{ sl.labs.chi_cube_and_linear_structure.ascon_3r_balanced_bits }} / 320</div>
+    <div class="label">Ascon-p[3] 立方零和</div>
+    <div class="hint">2⁵=32 状态全位平衡 vs 12r 随机对照</div>
+  </div>
+  <div class="card stat">
+    <div class="value">{{ sl.elapsed_seconds }}s</div>
+    <div class="label">全套 4 项实时耗时</div>
+    <div class="hint">CLI: <code>symagent sponge-lab</code> · MCP #36</div>
+  </div>
+</div>
+
+<section class="grid cols-2" style="gap:16px;margin-bottom:18px">
+  {% set l1 = sl.labs.sponge_domain_separation %}
+  <article class="card">
+    <div style="display:flex;justify-content:space-between;align-items:center">
+      <h2 style="margin:0;font-size:1.05rem">1. {{ l1.title }}</h2>
+      <span class="badge good">{{ '✅ VERIFIED' if l1.verified else '⚠️' }}</span>
+    </div>
+    <ul class="small" style="line-height:1.65;margin-top:8px">
+      <li><strong>15 路海绵/XOF 域分离</strong>：Ascon-Hash256 / XOF128 / CXOF128(Z="",A,B) / SHA3-224 / SHA3-256 / SHAKE128/256 / cSHAKE128 / KMAC128 / TurboSHAKE128 / KT128 / BLAKE3-Keyed &amp; KDF 两两严格互异（<code>distinct={{ l1.all_pairwise_distinct }}</code>）。</li>
+      <li><strong>拼接歧义碰撞 vs TupleHash128</strong>：朴素 <code>SHA3("alice"‖"bob") == SHA3("ali"‖"cebob")</code> 碰撞 <code>{{ l1.naive_collision_hex }}…</code>，而 SP 800-185 <code>TupleHash128</code> 输出完全分离（<code>immune={{ l1.tuplehash_immune }}</code>）。</li>
+    </ul>
+  </article>
+
+  {% set l2 = sl.labs.chi_cube_and_linear_structure %}
+  <article class="card">
+    <div style="display:flex;justify-content:space-between;align-items:center">
+      <h2 style="margin:0;font-size:1.05rem">2. {{ l2.title }}</h2>
+      <span class="badge good">{{ '✅ VERIFIED' if l2.verified else '⚠️' }}</span>
+    </div>
+    <ul class="small" style="line-height:1.65;margin-top:8px">
+      <li><strong>5-bit χ 层结构</strong>：双射={{ l2.chi5_bijective }}；3 维立方异和=<code>{{ l2.chi5_dim3_cube_xor }}</code>（精确验证 deg=2）；C₅ 最大独立集 {x₀, x₂} 线性结构严格仿射={{ l2.chi5_linear_structure_verified }}。</li>
+      <li><strong>Ascon-p[3] vs Ascon-p[12]</strong>：仅 {{ l2.ascon_cube_dim }} 维立方（32 状态）即在 3 轮实现 <strong>{{ l2.ascon_3r_balanced_bits }}/320 位零和平衡</strong>，完整 12 轮阴性对照非零位 <strong>{{ l2.ascon_12r_control_nonzero_bits }}/320</strong>。</li>
+    </ul>
+  </article>
+</section>
+
+{% set l3 = sl.labs.char_p_integral_zk_matrix %}
+<section class="card" style="margin-bottom:18px">
+  <div style="display:flex;justify-content:space-between;align-items:center">
+    <h2 style="margin:0;font-size:1.05rem">3. {{ l3.title }}</h2>
+    <span class="badge good">{{ '✅ VERIFIED' if l3.verified else '⚠️' }}</span>
+  </div>
+  <p class="small muted" style="margin-top:6px">
+    素域特征 p 零和定理实时验算：F₂₉（低次与 15 次复合求和全 0，x²⁸ 求和={{ l3.char_p_f29.full_deg_p_minus_1_sum }}）&amp; F₂₅₇（x²⁵⁶ 求和={{ l3.char_p_f257.full_deg_p_minus_1_sum }}）均精确吻合 ASIACRYPT 2025 最佳论文定理。
+  </p>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>ZK / AO 原语</th><th>底层素域</th><th>非线性层构造</th><th>查表屏障（抗低次 Gröbner）</th><th>实时扩散核验</th><th>输出样例</th></tr></thead>
+      <tbody>
+      {% for r in l3.zk_matrix %}
+        <tr>
+          <td><strong>{{ r.primitive }}</strong></td><td>{{ r.field }}</td><td><code>{{ r.nonlinear_layer }}</code></td>
+          <td>{{ '🛡️ 有查表层' if r.lookup_barrier else '纯代数幂盒' }}</td>
+          <td>{{ '✅' if r.live_distinct else '⚠️' }}</td>
+          <td><code>{{ r.sample_hex }}</code></td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+
+{% set l4 = sl.labs.sponge_generic_quantum_bounds %}
+<section class="card">
+  <div style="display:flex;justify-content:space-between;align-items:center">
+    <h2 style="margin:0;font-size:1.05rem">4. {{ l4.title }}</h2>
+    <span class="badge good">{{ '✅ VERIFIED' if l4.verified else '⚠️' }}</span>
+  </div>
+  <div class="table-wrap" style="margin-top:8px">
+    <table>
+      <thead><tr><th>标准海绵 / XOF</th><th>标准来源</th><th>状态 b / 速率 r / 容量 c</th><th>轮数</th><th>经典碰撞</th><th>经典原像</th><th>量子 BHT</th><th>量子 CNS</th><th>量子 Grover 原像</th></tr></thead>
+      <tbody>
+      {% for r in l4.matrix %}
+        <tr>
+          <td><strong>{{ r.name }}</strong></td><td class="small">{{ r.standard }}</td>
+          <td><code>{{ r.state_bits }} / {{ r.rate_bits }} / {{ r.capacity_bits }}</code></td><td>{{ r.rounds }}r</td>
+          <td><code>2^{{ r.classical_collision_bits }}</code></td><td><code>2^{{ r.classical_preimage_bits }}</code></td>
+          <td><code>2^{{ r.quantum_bht_collision_bits }}</code></td><td><code>2^{{ r.quantum_cns_collision_bits }}</code></td>
+          <td><code>2^{{ r.quantum_grover_preimage_bits }}</code></td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+{% endblock %}

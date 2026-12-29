@@ -1813,6 +1813,48 @@ def create_app(db_path: Path | None = None) -> Flask:
 
         return jsonify(aead_mode_security_lab.run_mode_security_lab(mode=mode))
 
+    def _get_fpe_lab_data(refresh: bool = False) -> Dict[str, Any]:
+        if refresh or "fpe_lab" not in _impossible_zc_cache:
+            from ..analysis import fpe_cryptanalysis_lab
+
+            _impossible_zc_cache["fpe_lab"] = fpe_cryptanalysis_lab.run_fpe_cryptanalysis_lab("all")
+        return _impossible_zc_cache["fpe_lab"]
+
+    @app.route("/fpe-lab")
+    def fpe_lab_page():
+        return render_template("fpe_lab.html", fl=_get_fpe_lab_data())
+
+    @app.route("/api/fpe-lab.json")
+    def api_fpe_lab_json():
+        mode = request.args.get("mode", "all").strip().lower()
+        refresh = request.args.get("refresh", "0").strip() in ("1", "true", "yes")
+        if mode in ("all", "", "suite"):
+            return jsonify(_get_fpe_lab_data(refresh=refresh))
+        from ..analysis import fpe_cryptanalysis_lab
+
+        return jsonify(fpe_cryptanalysis_lab.run_fpe_cryptanalysis_lab(mode=mode))
+
+    def _get_sponge_lab_data(refresh: bool = False) -> Dict[str, Any]:
+        if refresh or "sponge_lab" not in _impossible_zc_cache:
+            from ..analysis import sponge_zk_cryptanalysis_lab
+
+            _impossible_zc_cache["sponge_lab"] = sponge_zk_cryptanalysis_lab.run_sponge_zk_cryptanalysis_lab("all")
+        return _impossible_zc_cache["sponge_lab"]
+
+    @app.route("/sponge-lab")
+    def sponge_lab_page():
+        return render_template("sponge_lab.html", sl=_get_sponge_lab_data())
+
+    @app.route("/api/sponge-lab.json")
+    def api_sponge_lab_json():
+        mode = request.args.get("mode", "all").strip().lower()
+        refresh = request.args.get("refresh", "0").strip() in ("1", "true", "yes")
+        if mode in ("all", "", "suite"):
+            return jsonify(_get_sponge_lab_data(refresh=refresh))
+        from ..analysis import sponge_zk_cryptanalysis_lab
+
+        return jsonify(sponge_zk_cryptanalysis_lab.run_sponge_zk_cryptanalysis_lab(mode=mode))
+
     @app.route("/api/formal-export.json")
     def api_formal_export_json():
         from ..analysis import model_exporter
