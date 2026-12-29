@@ -1,0 +1,52 @@
+cipher:
+  slug: halfsiphash
+  name: HalfSipHash-2-4
+  family: mac
+  structure: 32-Bit ARX Short-Input PRF (Aumasson & Bernstein Reference Spec)
+  block_bits: 32
+  key_bits: 64
+  rounds: 6
+  year: 2016
+  standard: Aumasson & Bernstein / Linux Kernel & P4 HalfSipHash-2-4
+  verified: true
+  description: SipHash 的 32 位精简 ARX 变体（64-bit 密钥、4×32-bit 状态、旋转量 5/8/16/7/13/16），广泛用于
+    32 位嵌入式哈希表防 HashDoS 与 P4 可编程交换机线速认证。
+  spec:
+    block_bits: 32
+    key_bits: 64
+    rounds: 6
+    round_function: 每 4B 块执行 c=2 轮 32-bit HalfSipRound，终结阶段异或 0xFF/0xEE 执行 d=4 轮。
+    key_schedule: 64-bit 小端密钥 (k0, k1) 异或初始常量 (0, 0, 0x6c796765, 0x74656462)。
+    round_constants: v2=0x6c796765, v3=0x74656462。
+    linear_layer: 32-bit ARX 循环左移 (5, 8, 16, 7, 13, 16)。
+variants:
+- name: HalfSipHash-2-4
+  block_bits: 32
+  key_bits: 64
+  rounds: 6
+  notes: 32-bit 输出 HalfSipHash-2-4
+- name: HalfSipHash-2-4-64
+  block_bits: 32
+  key_bits: 64
+  rounds: 6
+  notes: 64-bit 双终结输出 HalfSipHash-2-4
+components:
+- kind: arx
+  name: 32-Bit HalfSipRound (5,8,16,7,13,16)
+  source: SipHash Reference C
+  spec:
+    c_rounds: 2
+    d_rounds: 4
+test_vectors:
+- variant: HalfSipHash-2-4
+  key_hex: '0001020304050607'
+  plaintext_hex: 000102030405060708090a0b0c0d0e
+  ciphertext_hex: 74fe2b97
+  source: Reference HalfSipHash-2-4 (32-bit) 15-byte message KAT
+  verified: true
+- variant: HalfSipHash-2-4-64
+  key_hex: '0001020304050607'
+  plaintext_hex: 000102030405060708090a0b0c0d0e
+  ciphertext_hex: 217d0bcb4e81c902
+  source: Reference HalfSipHash-2-4 (64-bit) 15-byte message KAT
+  verified: true

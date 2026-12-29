@@ -1,0 +1,48 @@
+cipher:
+  slug: serpent-cbc
+  name: Serpent-CBC
+  family: block
+  structure: CBC Confidentiality Mode over Serpent (128-Bit Block, 32 Rounds)
+  block_bits: 128
+  key_bits: 128
+  rounds: 32
+  year: 1998
+  standard: Anderson-Biham-Knudsen (1998) Serpent-128-CBC (AES Finalist)
+  verified: true
+  description: AES 决赛高安全冗余 32 轮比特切片分组密码 Serpent 的 CBC 模式，单密钥核心保有 20+ 轮安全裕度但 CBC 层仍需独立
+    MAC 保护。
+  spec:
+    block_bits: 128
+    key_bits: 128
+    rounds: 32
+    round_function: C_i = Serpent_K(P_i ⊕ C_{i-1})，32 轮分组核心链式加密。
+    key_schedule: Serpent 标准轮密钥调度。
+    round_constants: Serpent 常量与 128-bit 随机 IV。
+    linear_layer: Serpent 扩散层与 CBC 密文块异或链接。
+variants:
+- name: Serpent-128-CBC
+  block_bits: 128
+  key_bits: 128
+  rounds: 32
+  notes: Anderson-Biham-Knudsen (1998) Serpent-128-CBC (AES Finalist)
+components:
+- kind: block_mode
+  name: Serpent-CBC Mode
+  source: Anderson-Biham-Knudsen (1998) Serpent-128-CBC (AES Finalist)
+  spec:
+    iv_bits: 128
+test_vectors:
+- variant: Serpent-128-CBC
+  key_hex: 000102030405060708090a0b0c0d0e0f
+  iv_hex: 000102030405060708090a0b0c0d0e0f
+  plaintext_hex: 4145532d46696e616c6973742d4342432d4d6f64652d33324279746573212121
+  ciphertext_hex: 46928a427b5e60982609b2b3b3522dfe59c31967c4463950dc4739f70037acee
+  source: 'Cross-verified Serpent-CBC KAT #1'
+  verified: true
+- variant: Serpent-128-CBC
+  key_hex: '00000000000000000000000000000000'
+  iv_hex: '00000000000000000000000000000000'
+  plaintext_hex: '00000000000000000000000000000000'
+  ciphertext_hex: 3620b17ae6a993d09618b8768266bae9
+  source: 'Cross-verified Serpent-CBC KAT #2'
+  verified: true

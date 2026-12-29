@@ -1,0 +1,48 @@
+cipher:
+  slug: blowfish-cbc
+  name: Blowfish-CBC
+  family: block
+  structure: CBC Confidentiality Mode over Blowfish (64-Bit Block, 16 Rounds)
+  block_bits: 64
+  key_bits: 128
+  rounds: 16
+  year: 1993
+  standard: Schneier (1993) Blowfish-CBC (Sweet32 64-Bit Bound)
+  verified: true
+  description: 传统 OpenVPN/SSH 曾广泛部署的 64-bit Feistel 密码 Blowfish-CBC 模式，同受 Sweet32
+    2^32 块生日碰撞限制。
+  spec:
+    block_bits: 64
+    key_bits: 128
+    rounds: 16
+    round_function: C_i = Blowfish_K(P_i ⊕ C_{i-1})，16 轮分组核心链式加密。
+    key_schedule: Blowfish 标准轮密钥调度。
+    round_constants: Blowfish 常量与 64-bit 随机 IV。
+    linear_layer: Blowfish 扩散层与 CBC 密文块异或链接。
+variants:
+- name: Blowfish-CBC
+  block_bits: 64
+  key_bits: 128
+  rounds: 16
+  notes: Schneier (1993) Blowfish-CBC (Sweet32 64-Bit Bound)
+components:
+- kind: block_mode
+  name: Blowfish-CBC Mode
+  source: Schneier (1993) Blowfish-CBC (Sweet32 64-Bit Bound)
+  spec:
+    iv_bits: 64
+test_vectors:
+- variant: Blowfish-CBC
+  key_hex: 000102030405060708090a0b0c0d0e0f
+  iv_hex: 0123456789abcdef
+  plaintext_hex: 537765657433322d3634622d43424321
+  ciphertext_hex: 17d5e6b0d6a7550005df3d7273c65e6c
+  source: 'Cross-verified Blowfish-CBC KAT #1'
+  verified: true
+- variant: Blowfish-CBC
+  key_hex: '00000000000000000000000000000000'
+  iv_hex: '0000000000000000'
+  plaintext_hex: '00000000000000000000000000000000'
+  ciphertext_hex: 4ef997456198dd78e1c030e74c14d261
+  source: 'Cross-verified Blowfish-CBC KAT #2'
+  verified: true

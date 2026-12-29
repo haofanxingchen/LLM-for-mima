@@ -279,6 +279,26 @@ _CIPHER_ALIASES: Dict[str, str] = {
     "aria-ofb": "aria-ofb",
     "seed-ctr": "seed-ctr",
     "seed-cmac": "seed-cmac",
+    "snow-3g-uia2": "snow-3g-uia2", "128-uia2": "snow-3g-uia2", "uia2": "snow-3g-uia2", "128-eia1": "snow-3g-uia2",
+    "kasumi-f9": "kasumi-f9", "umts-f9": "kasumi-f9", "uia1": "kasumi-f9",
+    "ascon-prf": "ascon-prf",
+    "ascon-prfshort": "ascon-prfshort",
+    "xxtea": "xxtea", "btea": "xxtea",
+    "halfsiphash": "halfsiphash",
+    "rijndael-256": "rijndael-256", "rijndael256": "rijndael-256",
+    "threefish-1024": "threefish-1024",
+    "aes-ff3-1": "aes-ff3-1", "ff3-1": "aes-ff3-1", "ff3": "aes-ff3-1",
+    "sm4-cbc-cts": "sm4-cbc-cts",
+    "hmac-sha3-224": "hmac-sha3-224",
+    "hmac-sha3-384": "hmac-sha3-384",
+    "hkdf-sha3-256": "hkdf-sha3-256",
+    "pbkdf2-sha224": "pbkdf2-sha224",
+    "pbkdf2-sm3": "pbkdf2-sm3",
+    "des-cbc": "des-cbc",
+    "3des-cbc": "3des-cbc", "sweet32": "3des-cbc",
+    "blowfish-cbc": "blowfish-cbc",
+    "twofish-cbc": "twofish-cbc",
+    "serpent-cbc": "serpent-cbc",
 }
 
 _SPN7 = {
@@ -399,6 +419,7 @@ def _detect_intents(prompt: str) -> List[str]:
         ("kb_freshness_audit", ("核查kb", "核查知识库", "过期标准", "知识库错漏", "kb-audit", "kb审计", "新鲜度核查", "知识库体检")),
         ("fpe_lab", ("fpe", "ff1", "ff3", "格式保留", "小域加密", "swap-or-not", "cycle-walking", "800-38g")),
         ("sponge_zk_lab", ("sponge-lab", "海绵域分离", "特征p积分", "characteristic p", "tuplehash", "ascon-cxof", "zk矩阵", "海绵量子界")),
+        ("telecom_kdf_lab", ("telecom-kdf-lab", "kasumi-f9", "uia2", "eia3", "pcbc", "sweet32", "hmac等价", "超长密钥", "xxtea", "threefish-1024", "rijndael-256", "3gpp完整性")),
         ("spn_hull", ("差分壳", "线性壳", "多轨迹", "聚类", "hull", "elp")),
         ("empirical_verify", ("实测校准", "新鲜密钥实测", "蒙特卡洛", "empirical", "wilson")),
         ("sbox_audit", ("s盒", "s-box", "sbox", "sboxu", "仿射等价", "ccz", "分支数", "ddt", "lat", "代数免疫", "回旋镖均匀")),
@@ -914,6 +935,13 @@ def build_autonomous_plan(conn: sqlite3.Connection, prompt: str) -> Tuple[Dict[s
             "现场实证 15 路海绵/XOF 域分离与 TupleHash 防御拼接碰撞、χ 层线性结构与 Ascon-p[3] 320/320 零和立方、ASIACRYPT 2025 特征 p 积分与 7 大 ZK 矩阵、以及 12 标准经典/量子安全界。",
             "run_advanced_primitive",
             {"primitive": "sponge_zk_cryptanalysis_lab", "cipher": primary or "ascon-cxof128", "params": {"mode": "all"}},
+        )
+    if "telecom_kdf_lab" in intents:
+        add_step(
+            "运行 3GPP 通信完整性、KDF/HMAC 等价与历史/宽分组模式实验室",
+            "现场实证 3GPP KASUMI-f9/128-UIA2/128-EIA3 重放伪造 vs Ascon-Prf、Kohl 1989 PCBC 块交换/AES-IGE/Sweet32 生日界、RFC 2104 6-HMAC 超长密钥等价 vs KMAC128 以及 XXTEA/Rijndael-256/Threefish-1024 实测。",
+            "run_advanced_primitive",
+            {"primitive": "telecom_kdf_mode_lab", "cipher": primary or "kasumi-f9", "params": {"mode": "all"}},
         )
     if "forgery_mac" in intents and "poly1305" not in ciphers:
         add_step(

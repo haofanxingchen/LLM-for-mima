@@ -4442,6 +4442,11 @@ def build_parser() -> argparse.ArgumentParser:
     spg_p.add_argument("--json", action="store_true")
     spg_p.set_defaults(func=cmd_sponge_lab)
 
+    tk_p = sub.add_parser("telecom-kdf-lab", help="📡 3GPP 通信完整性、KDF/HMAC 等价与历史/宽分组模式实验室（KASUMI-f9/UIA2/EIA3 重放伪造 / PCBC·IGE·CTS·Sweet32 / HMAC 超长密钥等价 vs KMAC / XXTEA·Rijndael-256·Threefish-1024）")
+    tk_p.add_argument("--mode", choices=["all", "telecom_mac_trilogy", "legacy_mode_flaws", "hmac_kdf_equivalence", "wide_block_and_xxtea"], default="all")
+    tk_p.add_argument("--json", action="store_true")
+    tk_p.set_defaults(func=cmd_telecom_kdf_lab)
+
     return p
 
 
@@ -5041,6 +5046,20 @@ def cmd_sponge_lab(args: argparse.Namespace) -> int:
         for key, item in res["labs"].items():
             mark = "PASS" if item.get("verified") else "FAIL"
             print(f"  [{mark}] {key:30s} ({item.get('elapsed_seconds')}s) | {item.get('title')}")
+    return 0 if res["all_verified"] else 1
+
+
+def cmd_telecom_kdf_lab(args: argparse.Namespace) -> int:
+    from .analysis import telecom_kdf_mode_lab as tklab
+
+    res = tklab.run_telecom_kdf_mode_lab(mode=args.mode or "all")
+    if args.json:
+        print(json.dumps(res, ensure_ascii=False, indent=2))
+    else:
+        print(f"=== 3GPP 通信完整性、KDF/HMAC 等价与历史/宽分组模式实验室 | verified={res['labs_verified']}/{res['labs_total']} ({res['elapsed_seconds']}s) ===")
+        for key, item in res["labs"].items():
+            mark = "PASS" if item.get("verified") else "FAIL"
+            print(f"  [{mark}] {key:24s} ({item.get('elapsed_seconds')}s) | {item.get('title')}")
     return 0 if res["all_verified"] else 1
 
 

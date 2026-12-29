@@ -1,0 +1,48 @@
+cipher:
+  slug: 3des-cbc
+  name: 3DES-CBC
+  family: block
+  structure: CBC Confidentiality Mode over 3DES (64-Bit Block, 48 Rounds)
+  block_bits: 64
+  key_bits: 168
+  rounds: 48
+  year: 1993
+  standard: NIST SP 800-67 Rev.2 / RFC 2451 (3DES-EDE3-CBC — Deprecated 2023)
+  verified: true
+  description: 经典 64-bit 三重 DES-EDE3 CBC 模式，Bhargavan–Leurent (CCS 2016 Sweet32) 证明其在
+    32GB (2^32 块) 流量后发生密文块碰撞泄漏 HTTPS Cookie。
+  spec:
+    block_bits: 64
+    key_bits: 168
+    rounds: 48
+    round_function: C_i = 3DES_K(P_i ⊕ C_{i-1})，48 轮分组核心链式加密。
+    key_schedule: 3DES 标准轮密钥调度。
+    round_constants: 3DES 常量与 64-bit 随机 IV。
+    linear_layer: 3DES 扩散层与 CBC 密文块异或链接。
+variants:
+- name: 3DES-EDE3-CBC
+  block_bits: 64
+  key_bits: 168
+  rounds: 48
+  notes: NIST SP 800-67 Rev.2 / RFC 2451 (3DES-EDE3-CBC — Deprecated 2023)
+components:
+- kind: block_mode
+  name: 3DES-CBC Mode
+  source: NIST SP 800-67 Rev.2 / RFC 2451 (3DES-EDE3-CBC — Deprecated 2023)
+  spec:
+    iv_bits: 64
+test_vectors:
+- variant: 3DES-EDE3-CBC
+  key_hex: 0123456789abcdef23456789abcdef01456789abcdef0123
+  iv_hex: 0123456789abcdef
+  plaintext_hex: 537765657433322d3634622d43424321
+  ciphertext_hex: 798bb0195ea9664ffaacd9e3542bf1b0
+  source: 'Cross-verified 3DES-CBC KAT #1'
+  verified: true
+- variant: 3DES-EDE3-CBC
+  key_hex: 0123456789abcdef23456789abcdef01456789abcdef0123
+  iv_hex: '0000000000000000'
+  plaintext_hex: '00000000000000000000000000000000'
+  ciphertext_hex: 4eba739c998bcb60e2d0843176eb09d2
+  source: 'Cross-verified 3DES-CBC KAT #2'
+  verified: true

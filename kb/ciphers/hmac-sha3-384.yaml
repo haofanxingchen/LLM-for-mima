@@ -1,0 +1,46 @@
+cipher:
+  slug: hmac-sha3-384
+  name: HMAC-SHA3-384
+  family: mac
+  structure: FIPS 198-1 Nested Keyed-Hash MAC over 104-Byte-Block SHA3-384
+  block_bits: 832
+  key_bits: 384
+  rounds: 24
+  year: 2015
+  standard: NIST FIPS 198-1 + FIPS 202 (HMAC-SHA3-384)
+  verified: true
+  description: 基于 SHA3-384（速率 104 字节）的 384-bit CNSA 级嵌套 HMAC 认证码，与 HMAC-SHA3-224/256/512
+    构成完整 4/4 FIPS 202 HMAC-SHA3 全家族。
+  spec:
+    block_bits: 832
+    key_bits: 384
+    rounds: 24
+    round_function: SHA3-384((K'⊕opad)‖SHA3-384((K'⊕ipad)‖M))，块长 B=104B。
+    key_schedule: 超 104B 密钥先经 SHA3-384 哈希再零填充至 104B。
+    round_constants: ipad=0x36×104, opad=0x5c×104 与 Keccak RC。
+    linear_layer: Keccak-f[1600] θ/ρ/π 扩散层。
+variants:
+- name: HMAC-SHA3-384
+  block_bits: 832
+  key_bits: 384
+  rounds: 24
+  notes: 104B 块长 FIPS 198-1 HMAC-SHA3-384
+components:
+- kind: mac_construction
+  name: HMAC-SHA3-384 (B=104B)
+  source: NIST FIPS 198-1 + FIPS 202
+  spec:
+    block_bytes: 104
+test_vectors:
+- variant: HMAC-SHA3-384
+  key_hex: 0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b
+  plaintext_hex: '4869205468657265'
+  ciphertext_hex: 68d2dcf7fd4ddd0a2240c8a437305f61fb7334cfb5d0226e1bc27dc10a2e723a20d370b47743130e26ac7e3d532886bd
+  source: Cross-verified against Python stdlib hmac(sha3_384) TC1
+  verified: true
+- variant: HMAC-SHA3-384
+  key_hex: 4a656665
+  plaintext_hex: 7768617420646f2079612077616e7420666f72206e6f7468696e673f
+  ciphertext_hex: f1101f8cbf9766fd6764d2ed61903f21ca9b18f57cf3e1a23ca13508a93243ce48c045dc007f26a21b3f5e0e9df4c20a
+  source: Cross-verified against Python stdlib hmac(sha3_384) TC2
+  verified: true

@@ -52,6 +52,7 @@ QUICK_CONSOLE_COMMANDS: List[Dict[str, str]] = [
     {"group": "形式化与前沿", "label": "模式/AEAD/哈希 6 合 1 攻防实验室", "cmd": "mode-lab"},
     {"group": "形式化与前沿", "label": "FPE 格式保留加密与小域分析实验室", "cmd": "fpe-lab"},
     {"group": "形式化与前沿", "label": "海绵/置换与 ZK/AO 哈希实验室", "cmd": "sponge-lab"},
+    {"group": "形式化与前沿", "label": "3GPP 通信/KDF/历史宽分组模式实验室", "cmd": "telecom-kdf-lab"},
     {"group": "知识库治理", "label": "KB 12 维度深度真实性与时效核查", "cmd": "kb-audit"},
     {"group": "形式化与前沿", "label": "9 密码 TWEAKEY CP-SAT 矩阵", "cmd": "tweakey --rounds 4"},
     {"group": "形式化与前沿", "label": "ARX XDP+/LAC+ 与 DL 扫描", "cmd": "arx-dl --samples 2048"},
@@ -1458,6 +1459,25 @@ def run_workbench_action(
             "ok": bool(res["all_verified"]),
             "action": act,
             "title": "海绵、置换与 ZK/AO 哈希密码分析实验室",
+            "summary": summary,
+            "metrics": metrics,
+            "data": res,
+            "elapsed_seconds": round(time.time() - t0, 4),
+        }
+
+    if act == "telecom_kdf_mode_lab":
+        from .analysis import telecom_kdf_mode_lab as tklab
+
+        res = tklab.run_telecom_kdf_mode_lab(mode=str(params.get("mode") or "all"))
+        summary = f"3GPP 通信完整性、KDF/HMAC 等价与历史/宽分组模式实验室完成：{res['labs_verified']}/{res['labs_total']} 项实证通过（KASUMI-f9/UIA2/EIA3 重放伪造 / PCBC·IGE·CTS·Sweet32 / 6-HMAC 超长密钥等价 vs KMAC128 / XXTEA·Rijndael-256·Threefish-1024）。"
+        metrics = [
+            {"label": "实证通过率", "value": f"{res['labs_verified']} / {res['labs_total']} ✅"},
+            {"label": "总耗时", "value": f"{res['elapsed_seconds']}s"},
+        ]
+        return {
+            "ok": bool(res["all_verified"]),
+            "action": act,
+            "title": "3GPP 通信完整性、KDF/HMAC 等价与历史/宽分组模式实验室",
             "summary": summary,
             "metrics": metrics,
             "data": res,

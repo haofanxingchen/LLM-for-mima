@@ -1,0 +1,48 @@
+cipher:
+  slug: hkdf-sha3-256
+  name: HKDF-SHA3-256
+  family: mac
+  structure: IETF RFC 5869 Extract-and-Expand KDF over FIPS 202 HMAC-SHA3-256
+  block_bits: 1088
+  key_bits: 256
+  rounds: 24
+  year: 2015
+  standard: IETF RFC 5869 + NIST FIPS 202 (HKDF-SHA3-256)
+  verified: true
+  description: 将 RFC 5869 两阶段提取-扩展框架与海绵型 SHA3-256（块长 136B）结合的后量子友好型密钥派生函数，与 cryptography
+    HKDF(SHA3_256) 逐比特核验一致。
+  spec:
+    block_bits: 1088
+    key_bits: 256
+    rounds: 24
+    round_function: PRK=HMAC-SHA3-256(salt, IKM); T(i)=HMAC-SHA3-256(PRK, T(i-1)‖info‖i)。
+    key_schedule: 空盐值补零至 32B，HMAC 块长 B=136B。
+    round_constants: Keccak-f[1600] 24 轮常量。
+    linear_layer: Keccak θ/ρ/π 扩散层。
+variants:
+- name: HKDF-SHA3-256
+  block_bits: 1088
+  key_bits: 256
+  rounds: 24
+  notes: RFC 5869 + SHA3-256 两阶段 KDF
+components:
+- kind: kdf
+  name: HKDF-SHA3-256
+  source: RFC 5869 + FIPS 202
+  spec:
+    prk_bytes: 32
+test_vectors:
+- variant: HKDF-SHA3-256
+  key_hex: 0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b
+  iv_hex: 000102030405060708090a0b0c
+  plaintext_hex: f0f1f2f3f4f5f6f7f8f9
+  ciphertext_hex: 0c5160501d65021deaf2c14f5abce04c5bd2635abceeba61c2edb6e8ed726749
+  source: Cross-verified against cryptography HKDF(SHA3_256) TC1
+  verified: true
+- variant: HKDF-SHA3-256
+  key_hex: '00000000000000000000000000000000'
+  iv_hex: ''
+  plaintext_hex: ''
+  ciphertext_hex: c5c73ae67a8eb9da8a304fbabffd06c4b406f93a7469a89acd171e67b49f1af3
+  source: Cross-verified against cryptography HKDF(SHA3_256) empty-salt TC2
+  verified: true

@@ -1,0 +1,46 @@
+cipher:
+  slug: ascon-prf
+  name: Ascon-Prf
+  family: mac
+  structure: CT-RSA 2024 Variable-Output Keyed Sponge PRF over Ascon-p[12]
+  block_bits: 256
+  key_bits: 128
+  rounds: 12
+  year: 2024
+  standard: CT-RSA 2024 / ToSC 2021 (Ascon-Prf)
+  verified: true
+  description: Dobraunig 等（CT-RSA 2024）形式化证明的轻量级可变长输出海绵伪随机函数 Ascon-Prf，采用 256-bit
+    吸收速率、128-bit 挤出速率及独立 IV=0x80808C0000000000。
+  spec:
+    block_bits: 256
+    key_bits: 128
+    rounds: 12
+    round_function: 12 轮 Ascon-p[12] 吸收 32B 消息块，域分隔 st[4]^=1 后每 12 轮挤出 16B PRF 输出。
+    key_schedule: 128-bit 主密钥载入状态字 (x1, x2) 经初始置换混合。
+    round_constants: Ascon-Prf IV=0x80808C0000000000 与 12 轮常量。
+    linear_layer: Ascon 64-bit 循环移位扩散层 Σ_0..Σ_4。
+variants:
+- name: Ascon-Prf
+  block_bits: 256
+  key_bits: 128
+  rounds: 12
+  notes: CT-RSA 2024 任意长输出轻量级 PRF
+components:
+- kind: sponge
+  name: Ascon-p[12] Keyed PRF Sponge
+  source: CT-RSA 2024
+  spec:
+    iv: '0x80808c0000000000'
+test_vectors:
+- variant: Ascon-Prf
+  key_hex: 90ae1b0b05f651fa1deeb78c5c701e20
+  plaintext_hex: '616263'
+  ciphertext_hex: 4198e92c3f210c7b2d4de08b3a7d61a5f25b2d66c3877bae24736b2caec110e9
+  source: CT-RSA 2024 Ascon-Prf Verified 32-byte Output KAT
+  verified: true
+- variant: Ascon-Prf
+  key_hex: '00000000000000000000000000000000'
+  plaintext_hex: ''
+  ciphertext_hex: 02ba2a553981d28bc00320f8a912fe0bf2e7f1ac0374df3099303db156a9b868
+  source: CT-RSA 2024 Ascon-Prf Empty-Message KAT
+  verified: true

@@ -1855,6 +1855,27 @@ def create_app(db_path: Path | None = None) -> Flask:
 
         return jsonify(sponge_zk_cryptanalysis_lab.run_sponge_zk_cryptanalysis_lab(mode=mode))
 
+    def _get_telecom_kdf_lab_data(refresh: bool = False) -> Dict[str, Any]:
+        if refresh or "telecom_kdf_lab" not in _impossible_zc_cache:
+            from ..analysis import telecom_kdf_mode_lab
+
+            _impossible_zc_cache["telecom_kdf_lab"] = telecom_kdf_mode_lab.run_telecom_kdf_mode_lab("all")
+        return _impossible_zc_cache["telecom_kdf_lab"]
+
+    @app.route("/telecom-kdf-lab")
+    def telecom_kdf_lab_page():
+        return render_template("telecom_kdf_lab.html", report=_get_telecom_kdf_lab_data())
+
+    @app.route("/api/telecom-kdf-lab.json")
+    def api_telecom_kdf_lab_json():
+        mode = request.args.get("mode", "all").strip().lower()
+        refresh = request.args.get("refresh", "0").strip() in ("1", "true", "yes")
+        if mode in ("all", "", "suite"):
+            return jsonify(_get_telecom_kdf_lab_data(refresh=refresh))
+        from ..analysis import telecom_kdf_mode_lab
+
+        return jsonify(telecom_kdf_mode_lab.run_telecom_kdf_mode_lab(mode=mode))
+
     @app.route("/api/formal-export.json")
     def api_formal_export_json():
         from ..analysis import model_exporter

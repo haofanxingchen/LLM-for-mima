@@ -1,0 +1,46 @@
+cipher:
+  slug: hmac-sha3-224
+  name: HMAC-SHA3-224
+  family: mac
+  structure: FIPS 198-1 Nested Keyed-Hash MAC over 144-Byte-Block SHA3-224
+  block_bits: 1152
+  key_bits: 224
+  rounds: 24
+  year: 2015
+  standard: NIST FIPS 198-1 + FIPS 202 (HMAC-SHA3-224)
+  verified: true
+  description: 基于 24 轮 Keccak-f[1600] SHA3-224（速率 144 字节）的 224-bit 嵌套 HMAC 认证码，与 Python
+    stdlib hmac 逐比特核验通过。
+  spec:
+    block_bits: 1152
+    key_bits: 224
+    rounds: 24
+    round_function: SHA3-224((K'⊕opad)‖SHA3-224((K'⊕ipad)‖M))，块长 B=144B。
+    key_schedule: 超 144B 密钥先经 SHA3-224 哈希再零填充至 144B。
+    round_constants: ipad=0x36×144, opad=0x5c×144 与 Keccak RC。
+    linear_layer: Keccak-f[1600] θ/ρ/π 扩散层。
+variants:
+- name: HMAC-SHA3-224
+  block_bits: 1152
+  key_bits: 224
+  rounds: 24
+  notes: 144B 块长 FIPS 198-1 HMAC-SHA3-224
+components:
+- kind: mac_construction
+  name: HMAC-SHA3-224 (B=144B)
+  source: NIST FIPS 198-1 + FIPS 202
+  spec:
+    block_bytes: 144
+test_vectors:
+- variant: HMAC-SHA3-224
+  key_hex: 0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b
+  plaintext_hex: '4869205468657265'
+  ciphertext_hex: 3b16546bbc7be2706a031dcafd56373d9884367641d8c59af3c860f7
+  source: Cross-verified against Python stdlib hmac(sha3_224) TC1
+  verified: true
+- variant: HMAC-SHA3-224
+  key_hex: 4a656665
+  plaintext_hex: 7768617420646f2079612077616e7420666f72206e6f7468696e673f
+  ciphertext_hex: 7fdb8dd88bd2f60d1b798634ad386811c2cfc85bfaf5d52bbace5e66
+  source: Cross-verified against Python stdlib hmac(sha3_224) TC2
+  verified: true

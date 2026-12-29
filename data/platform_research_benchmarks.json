@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-29T07:11:21Z",
+  "generated_at": "2026-12-29T08:44:33Z",
   "seed": 2026,
   "total_elapsed_seconds": 187.925,
   "experiment_1_spn_hull": {
@@ -9458,18 +9458,18 @@
       "total_issues": 0,
       "all_passed": true,
       "check_totals": {
-        "cipher_specs": 280,
-        "standards_freshness": 205,
-        "papers_metadata_and_dedup": 920,
-        "paper_repro_alignment": 920,
-        "attack_benchmarks": 570,
-        "code_templates": 135,
-        "cipher_capability_coverage": 280,
-        "frontier_recency": 268,
-        "placeholder_authors_and_abstracts": 920,
-        "canonical_id_dedup": 791,
-        "standards_hygiene_and_ids": 205,
-        "three_way_skill_and_receipt_sync": 920
+        "cipher_specs": 300,
+        "standards_freshness": 215,
+        "papers_metadata_and_dedup": 970,
+        "paper_repro_alignment": 970,
+        "attack_benchmarks": 595,
+        "code_templates": 145,
+        "cipher_capability_coverage": 300,
+        "frontier_recency": 297,
+        "placeholder_authors_and_abstracts": 970,
+        "canonical_id_dedup": 838,
+        "standards_hygiene_and_ids": 215,
+        "three_way_skill_and_receipt_sync": 970
       }
     },
     "wave10_live_checks": {
@@ -9484,7 +9484,7 @@
       "chaskey8_vs_chaskey12": true
     },
     "all_verified": true,
-    "elapsed_seconds": 10.56
+    "elapsed_seconds": 6.39
   },
   "experiment_15_fpe_sponge_wave11": {
     "title": "Wave-11 4合1 FPE 小域密码分析（/fpe-lab）、4合1 海绵与特征p ZK 实验室（/sponge-lab）、12维深层审计及 15 项新标准原语",
@@ -9509,10 +9509,10 @@
       "passed_checks": 12,
       "total_checks": 12,
       "total_issues": 0,
-      "ciphers": 280,
-      "papers": 920,
-      "standards": 205,
-      "templates": 135
+      "ciphers": 300,
+      "papers": 970,
+      "standards": 215,
+      "templates": 145
     },
     "wave11_live_checks": {
       "zuc_128_eia3_ts35223": true,
@@ -9525,6 +9525,42 @@
       "aria_cfb_ofb_seed_ctr_cmac": true
     },
     "all_verified": true,
-    "elapsed_seconds": 5.666
+    "elapsed_seconds": 3.775
+  },
+  "experiment_16_telecom_lab_and_300ciphers": {
+    "title": "Wave-12 300 算法里程碑、4合1 3GPP 通信/KDF/宽分组实验室（/telecom-kdf-lab）与 12 维全量取证审计",
+    "telecom_kdf_lab": {
+      "labs_verified": 4,
+      "labs_total": 4,
+      "all_verified": true,
+      "kasumi_f9_ts1": "f63bd72c",
+      "eia3_fixed_iv_forgery": true,
+      "pcbc_kohl1989_swap": true,
+      "kmac128_immune": true,
+      "rijndael256_hd": 121,
+      "threefish1024_hd": 495
+    },
+    "kb_audit_12pt": {
+      "passed_checks": 12,
+      "total_checks": 12,
+      "total_issues": 0,
+      "ciphers": 300,
+      "papers": 970,
+      "standards": 215,
+      "templates": 145
+    },
+    "wave12_live_checks": {
+      "kasumi_f9_ts35203_f63bd72c": true,
+      "snow3g_uia2_ts35215": true,
+      "ascon_prf_ctrsa2024_exact": true,
+      "ascon_prfshort_128b": true,
+      "aes_ff3_1_roundtrip": true,
+      "sm4_cbc_cts_zero_expansion": true,
+      "hmac_sha3_224_384_stdlib": true,
+      "hkdf_sha3_256_and_pbkdf2_sm3_sha224": true,
+      "rijndael256_threefish1024_xxtea_halfsiphash": true
+    },
+    "all_verified": true,
+    "elapsed_seconds": 3.803
   }
 }

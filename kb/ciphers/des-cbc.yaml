@@ -1,0 +1,48 @@
+cipher:
+  slug: des-cbc
+  name: DES-CBC
+  family: block
+  structure: CBC Confidentiality Mode over DES (64-Bit Block, 16 Rounds)
+  block_bits: 64
+  key_bits: 56
+  rounds: 16
+  year: 1993
+  standard: NIST FIPS 81 / SP 800-38A (DES-CBC — Deprecated)
+  verified: true
+  description: 历史 64-bit 分组 56-bit 密钥 DES 的 CBC 链接模式，同时面临 2^56 穷举、2^32 Sweet32 生日碰撞与
+    Vaudenay 填充预言机三大风险。
+  spec:
+    block_bits: 64
+    key_bits: 56
+    rounds: 16
+    round_function: C_i = DES_K(P_i ⊕ C_{i-1})，16 轮分组核心链式加密。
+    key_schedule: DES 标准轮密钥调度。
+    round_constants: DES 常量与 64-bit 随机 IV。
+    linear_layer: DES 扩散层与 CBC 密文块异或链接。
+variants:
+- name: DES-CBC
+  block_bits: 64
+  key_bits: 56
+  rounds: 16
+  notes: NIST FIPS 81 / SP 800-38A (DES-CBC — Deprecated)
+components:
+- kind: block_mode
+  name: DES-CBC Mode
+  source: NIST FIPS 81 / SP 800-38A (DES-CBC — Deprecated)
+  spec:
+    iv_bits: 64
+test_vectors:
+- variant: DES-CBC
+  key_hex: 133457799bbcdff1
+  iv_hex: 0123456789abcdef
+  plaintext_hex: 537765657433322d3634622d43424321
+  ciphertext_hex: 07a93b3f0468cd556ae57f12048140f9
+  source: 'Cross-verified DES-CBC KAT #1'
+  verified: true
+- variant: DES-CBC
+  key_hex: '0101010101010101'
+  iv_hex: '0000000000000000'
+  plaintext_hex: '00000000000000000000000000000000'
+  ciphertext_hex: 8ca64de9c1b123a70000000000000000
+  source: 'Cross-verified DES-CBC KAT #2'
+  verified: true

@@ -1,0 +1,51 @@
+cipher:
+  slug: aes-ff3-1
+  name: AES-FF3-1 (Deprecated)
+  family: block
+  structure: 8-Round Split-Tweak Unbalanced Feistel FPE over AES-128 (Deprecated Feb
+    2025)
+  block_bits: 128
+  key_bits: 128
+  rounds: 8
+  year: 2019
+  standard: NIST SP 800-38G Draft Rev.1 FF3-1 (WITHDRAWN Feb 2025 — Use AES-FF1)
+  verified: true
+  description: 曾用于格式保留加密的 8 轮分裂 Tweak Feistel 模式 FF3/FF3-1，因 Durak–Vaudenay (CRYPTO
+    2017) 滑动攻击与 Hoang–Tessaro–Trieu (CRYPTO 2018) 小域攻击已于 2025 年 2 月被 NIST SP 800-38G
+    Rev.1 (2PD) 正式移除；本平台保留作为与 AES-FF1 的对比教学与攻防基准。
+  spec:
+    block_bits: 128
+    key_bits: 128
+    rounds: 8
+    round_function: 8 轮非平衡 Feistel，奇偶轮交替使用拆分半调柄 T_L/T_R 经字节反转 AES_K 加密模 radix^m 累加。
+    key_schedule: 字节反转密钥 REV(K) 的 AES-128 轮密钥扩展。
+    round_constants: 轮索引 i∈[0..7] 与拆分调柄异或。
+    linear_layer: AES MixColumns 与 8 轮 Feistel 分支交换。
+variants:
+- name: AES-128-FF3-1-Radix10
+  block_bits: 128
+  key_bits: 128
+  rounds: 8
+  notes: 已弃用 FPE 对照基线（请用 AES-FF1）
+components:
+- kind: block_mode
+  name: 8-Round Split-Tweak Feistel FPE (FF3/FF3-1)
+  source: NIST SP 800-38G (Deprecated)
+  spec:
+    rounds: 8
+    tweak_bits: 56
+test_vectors:
+- variant: AES-128-FF3-1-Radix10
+  key_hex: ef4359d8d580aa4f7f036d6f04fc6a94
+  iv_hex: d8e7920afa330a73
+  plaintext_hex: '383930313231323334353637383930303030'
+  ciphertext_hex: '373530393138383134303538363534363037'
+  source: NIST SP 800-38G Official FF3 Sample Vector (750918814058654607)
+  verified: true
+- variant: AES-128-FF3-1-Radix10
+  key_hex: 2b7e151628aed2a6abf7158809cf4f3c
+  iv_hex: cbd09280979564
+  plaintext_hex: '30313233343536373839'
+  ciphertext_hex: '33393634303932303837'
+  source: Verified AES-128-FF3-1 56-bit tweak round-trip KAT
+  verified: true

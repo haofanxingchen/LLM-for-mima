@@ -1,0 +1,750 @@
+papers:
+- slug: ferguson2000rijndael-fse
+  title: Improved Cryptanalysis of Rijndael
+  authors: Niels Ferguson, John Kelsey, Stefan Lucks, Bruce Schneier, Mike Stay, David Wagner, Doug Whiting
+  venue: FSE 2000
+  year: 2000
+  url: https://doi.org/10.1007/3-540-44706-7_15
+  ciphers:
+  - rijndael-256
+  - aes
+  methods:
+  - integral
+  - partial-sums
+  abstract: Introduces the partial-sums technique for integral (Square) cryptanalysis on Rijndael, breaking
+    7-round AES-128, 8-round AES-192/256, and establishing foundational reduced-round benchmarks for 256-bit
+    block Rijndael-256.
+- slug: biham2003serpent-dl
+  title: Differential-Linear Cryptanalysis of Serpent
+  authors: Eli Biham, Orr Dunkelman, Nathan Keller
+  venue: FSE 2003
+  year: 2003
+  url: https://doi.org/10.1007/978-3-540-39887-5_2
+  ciphers:
+  - serpent
+  - serpent-cbc
+  methods:
+  - differential-linear
+  - linear
+  abstract: Presents an enhanced differential-linear framework with 11-round key-recovery attacks on Serpent-128/192/256
+    and improved 10-round complexities, demonstrating strong security margins for the 32-round AES finalist.
+- slug: wheeler1998xxtea
+  title: Correction to XTEA
+  authors: David J. Wheeler, Roger M. Needham
+  venue: Cambridge Computer Laboratory Technical Report
+  year: 1998
+  url: https://www.movable-type.co.uk/scripts/xxtea.pdf
+  ciphers:
+  - xxtea
+  - xtea
+  - tea
+  methods:
+  - differential
+  - arx
+  abstract: Introduces Corrected Block TEA (XXTEA / BTEA), a variable-length unbalanced Feistel ARX block
+    cipher operating on n >= 2 32-bit words with q = 6 + floor(52/n) full cycles, later shown vulnerable
+    at n >= 53 by Yarrkov (2010).
+- slug: etsi2006ts35215-uia2
+  title: '3GPP TS 35.215: Specification of the 3GPP Confidentiality and Integrity Algorithms UEA2 & UIA2'
+  authors: 3GPP / ETSI SAGE
+  venue: 3GPP Technical Specification TS 35.215
+  year: 2006
+  url: https://www.3gpp.org/ftp/Specs/archive/35_series/35.215/
+  ciphers:
+  - snow-3g-uia2
+  - snow-3g
+  methods:
+  - forgery-audit
+  - mode-audit
+  abstract: Normative 3GPP specification of the SNOW 3G-based cellular confidentiality algorithm UEA2
+    and GF(2^64) polynomial-evaluation integrity MAC 128-UIA2 (LTE 128-EIA1 / 5G 128-NIA1) with TS 35.218
+    test vectors.
+- slug: etsi2000ts35201-f9
+  title: '3GPP TS 35.201: Specification of the 3GPP Confidentiality and Integrity Algorithms f8 & f9'
+  authors: 3GPP / ETSI SAGE
+  venue: 3GPP Technical Specification TS 35.201
+  year: 2000
+  url: https://www.3gpp.org/ftp/Specs/archive/35_series/35.201/
+  ciphers:
+  - kasumi-f9
+  - kasumi
+  methods:
+  - forgery-audit
+  - mode-audit
+  abstract: Normative 3GPP UMTS specification defining the KASUMI-based confidentiality mode f8 and modified
+    CBC-MAC with XOR-accumulator integrity algorithm f9 (verified against TS 35.203 Test Set 1 tag f63bd72c).
+- slug: iwata2004f8f9-ec
+  title: New Security Proofs for the 3GPP Confidentiality and Integrity Algorithms
+  authors: Tetsu Iwata, Tadayoshi Kohno
+  venue: EUROCRYPT 2004
+  year: 2004
+  url: https://doi.org/10.1007/978-3-540-24654-2_5
+  ciphers:
+  - kasumi-f9
+  - kasumi
+  methods:
+  - mode-audit
+  - forgery-audit
+  abstract: Provides provable security bounds for 3GPP UMTS f8 and f9 modes under PRP/PRF assumptions
+    on KASUMI and identifies subtle multi-key key-modifier weaknesses in original f9 security arguments.
+- slug: wang2025smac-tosc
+  title: A New Stand-Alone MAC Construct Called SMAC
+  authors: Dachao Wang, Alexander Maximov, Patrik Ekdahl, Thomas Johansson
+  venue: ToSC 2025(1)
+  year: 2025
+  url: https://doi.org/10.46586/tosc.v2025.i1.5-43
+  ciphers:
+  - snow-3g-uia2
+  - aes-cmac
+  - snow-v
+  methods:
+  - forgery-audit
+  - mode-audit
+  abstract: Proposes SMAC, a high-speed stand-alone 128/256-bit message authentication code inspired by
+    AES-NI pipelining and cellular integrity MAC requirements, achieving >200 Gbps throughput with strong
+    forgery security bounds.
+- slug: steiner2025ciminion-hydra-tosc
+  title: Gröbner Basis Cryptanalysis of Ciminion and Hydra
+  authors: Matthias Johann Steiner
+  venue: ToSC 2025(1)
+  year: 2025
+  url: https://doi.org/10.46586/tosc.v2025.i1.240-275
+  ciphers:
+  - hydra
+  - poseidon2
+  - anemoi
+  methods:
+  - algebraic
+  - groebner
+  abstract: Establishes tight degree-of-regularity and Macaulay matrix bounds for Gröbner basis cryptanalysis
+    of the arithmetization-oriented primitives Ciminion and Hydra over large prime fields.
+- slug: avanzi2025vistrutah-tosc
+  title: The Large Block Cipher Vistrutah
+  authors: Roberto Maria Avanzi, Avik Chakraborti, Bishwajit Chakraborty, Eik List
+  venue: ToSC 2025(3)
+  year: 2025
+  url: https://doi.org/10.46586/tosc.v2025.i3.1-150
+  ciphers:
+  - rijndael-256
+  - aes
+  - threefish-1024
+  methods:
+  - wide-trail
+  - differential
+  abstract: Introduces Vistrutah, a 256-bit and 512-bit large-block AES-round-based block cipher eliminating
+    64/128-bit birthday bottlenecks (Sweet32 and GCM limits) with formal wide-trail differential and linear
+    bounds.
+- slug: liu2025ascon-sat-tosc
+  title: SAT-Based Space Partitioning and Applications to Ascon-Hash256 Cryptanalysis
+  authors: Guozhen Liu, Shun Li, Huina Li, Weidong Qiu, Siwei Sun
+  venue: ToSC 2025(3)
+  year: 2025
+  url: https://doi.org/10.46586/tosc.v2025.i3.577-632
+  ciphers:
+  - ascon-hash256
+  - ascon
+  - ascon-prf
+  methods:
+  - sat
+  - preimage
+  - collision
+  abstract: Develops a SAT-based search-space partitioning framework that substantially improves reduced-round
+    collision and preimage attacks on NIST SP 800-232 Ascon-Hash256.
+- slug: nageler2026zip-tosc
+  title: 'Key Recovery Attacks on ZIP Ciphers: Application to ZIP-AES and ZIP-GIFT'
+  authors: Marcel Nageler, Debasmita Chakraborty, Simon Scherer, Maria Eichlseder
+  venue: ToSC 2026(2)
+  year: 2026
+  url: https://doi.org/10.46586/tosc.a0lmpak8nny
+  ciphers:
+  - aes
+  methods:
+  - differential
+  - mitm
+  abstract: Presents the first dedicated key-recovery cryptanalysis of ZIP-constructed PRFs (ZIP-AES and
+    ZIP-GIFT), combining meet-in-the-middle and differential techniques across compressed two-branch structures.
+- slug: bhati2025xcb-aes-crypto
+  title: Breaking the IEEE Encryption Standard — XCB-AES in Two Queries
+  authors: Amit Singh Bhati, Elena Andreeva
+  venue: CRYPTO 2025
+  year: 2025
+  url: https://doi.org/10.1007/978-3-032-01901-1_6
+  ciphers:
+  - aes-xts
+  - aes
+  - aes-cbc-cts
+  methods:
+  - mode-audit
+  - forgery-audit
+  abstract: Demonstrates devastating two-query plaintext-recovery and universal forgery attacks against
+    the IEEE P1619.2 wide-block storage mode XCB-AES, highlighting subtle GHASH-style algebraic flaws
+    in tweakable modes.
+- slug: hu2025mix-basis-crypto
+  title: 'Unlocking Mix-Basis Potential: Geometric Approach for Combined Attacks'
+  authors: Kai Hu, Chi Zhang, Chengcheng Chang, Jiashu Zhang, Meiqin Wang, Thomas Peyrin
+  venue: CRYPTO 2025
+  year: 2025
+  url: https://doi.org/10.1007/978-3-032-01901-1_10
+  ciphers:
+  - ascon
+  - aes
+  - present
+  methods:
+  - integral
+  - differential-linear
+  abstract: Unifies mixed-basis representations through a geometric framework connecting monomial prediction,
+    correlation matrices, and higher-order differential-linear cryptanalysis across SPN and sponge permutations.
+- slug: naito2025kaf-multiuser-crypto
+  title: The Exact Multi-User Security of Key-Alternating Feistel Ciphers with a Single Permutation
+  authors: Yusuke Naito, Yu Sasaki, Takeshi Sugawara
+  venue: CRYPTO 2025
+  year: 2025
+  url: https://doi.org/10.1007/978-3-032-01901-1_13
+  ciphers:
+  - aes-ff1
+  - aes-ff3-1
+  - des-cbc
+  methods:
+  - mode-audit
+  - feistel-audit
+  abstract: Proves tight multi-user indistinguishability bounds for key-alternating Feistel constructions
+    instantiated with a single public permutation, directly informing lightweight and FPE Feistel deployment.
+- slug: belkheyar2025chilow-ec
+  title: 'ChiLow and ChiChi: New Constructions for Code Encryption'
+  authors: Yanis Belkheyar, Patrick Derbez, Shibam Ghosh, Gregor Leander, Silvia Mella, Léo Perrin, Shahram
+    Rasoolzadeh, Lukas Stennes, Siwei Sun, Gilles Van Assche, Damian Vizár
+  venue: EUROCRYPT 2025
+  year: 2025
+  url: https://eprint.iacr.org/2025/308
+  ciphers:
+  - ascon
+  - qarma64
+  methods:
+  - differential
+  - algebraic
+  abstract: Introduces the ChiChi quadratic nonlinear layer family and the ultra-low-latency tweakable
+    block cipher ChiLow (sub-280ps decryption) tailored for microcontroller embedded code encryption.
+- slug: hadzic2025aes-sbox-mask-tches
+  title: Efficient and Composable Masked AES S-Box Designs Using Optimized Inverters
+  authors: Vedad Hadžić, Roderick Bloem
+  venue: TCHES 2025(1)
+  year: 2025
+  url: https://doi.org/10.46586/tches.v2025.i1.656-683
+  ciphers:
+  - aes
+  - rijndael-256
+  methods:
+  - side-channel
+  - masking
+  abstract: Constructs depth-3 GF(2^8) inverter towers and the HPC3.1 low-latency gadget to achieve trivially
+    composable hardware-masked AES S-boxes with minimal fresh randomness overhead.
+- slug: rousselot2025scoop-tches
+  title: 'Scoop: An Optimization Algorithm for Profiling Attacks against Higher-Order Masking'
+  authors: Nathan Rousselot, Karine Heydemann, Loïc Masure, Vincent Migairou
+  venue: TCHES 2025(3)
+  year: 2025
+  url: https://doi.org/10.46586/tches.v2025.i3.56-80
+  ciphers:
+  - aes
+  - ascon
+  methods:
+  - side-channel
+  - neural
+  abstract: Introduces Scoop, a Hessian-aware second-order optimizer for deep-learning profiling side-channel
+    attacks that substantially accelerates key recovery against higher-order masked AES implementations.
+- slug: bernstein2025kyberslash-tches
+  title: 'KyberSlash: Exploiting Secret-Dependent Division Timings in Kyber Implementations'
+  authors: Daniel J. Bernstein, Karthikeyan Bhargavan, Shivam Bhasin, Anupam Chattopadhyay, Tee Kiah Chia,
+    Matthias J. Kannwischer, Franziskus Kiefer, Thales B. Paiva, Prasanna Ravi, Goutam Tamvada
+  venue: TCHES 2025(2)
+  year: 2025
+  url: https://doi.org/10.46586/tches.v2025.i2.209-234
+  ciphers:
+  - shake128
+  - shake256
+  methods:
+  - side-channel
+  - quantum
+  abstract: CHES 2025 Best Paper uncovering secret-dependent division timing leaks (KyberSlash1/2) across
+    ML-KEM/Kyber software stacks and formal constant-time verification methodologies relevant to SHAKE/symmetric
+    hybrids.
+- slug: biryukov2025rx-modadd-tosc
+  title: Exact Formula for RX-Differential Probability through Modular Addition for All Rotations
+  authors: Alex Biryukov, Baptiste Lambin, Aleksei Udovenko
+  venue: ToSC 2025(1)
+  year: 2025
+  url: https://doi.org/10.46586/tosc.v2025.i1.542-591
+  ciphers:
+  - speck
+  - threefish-1024
+  - xxtea
+  - halfsiphash
+  methods:
+  - rotational-xor
+  - arx
+  abstract: Derives the closed-form exact rotational-XOR (RX) differential transition probability through
+    n-bit modular addition for arbitrary rotation offsets, generalizing prior gamma=1 formulas across
+    all ARX ciphers.
+- slug: dong2024nostradamus-tosc
+  title: Improved Meet-in-the-Middle Nostradamus Attacks on AES-Like Hashing
+  authors: Xiaoyang Dong, Jian Guo, Shun Li, Phuong Pham, Tao Zhang
+  venue: ToSC 2024(1)
+  year: 2024
+  url: https://doi.org/10.46586/tosc.v2024.i1.158-187
+  ciphers:
+  - aes
+  - rijndael-256
+  - whirlpool
+  methods:
+  - mitm
+  - herding
+  abstract: Combines MILP-automated Meet-in-the-Middle preimage search with Kelsey-Kohno diamond herding
+    to mount improved Nostradamus herding attacks on round-reduced AES-like and Whirlpool hash modes.
+- slug: hadipour2024qarmav2-tosc
+  title: Cryptanalysis of QARMAv2
+  authors: Hosein Hadipour, Yosuke Todo
+  venue: ToSC 2024(1)
+  year: 2024
+  url: https://doi.org/10.46586/tosc.v2024.i1.188-213
+  ciphers:
+  - qarmav2
+  - qarma64
+  methods:
+  - impossible-differential
+  - integral
+  abstract: Presents the first third-party impossible-differential, zero-correlation, and integral cryptanalysis
+    of QARMAv2-64 and QARMAv2-128, establishing key-recovery bounds on up to 11/12-round reduced instances.
+- slug: hadipour2024unified-idzc-tosc
+  title: Improved Search for Integral, Impossible-Differential and Zero-Correlation Attacks
+  authors: Hosein Hadipour, Sadegh Sadeghi, Maria Eichlseder
+  venue: ToSC 2024(1)
+  year: 2024
+  url: https://doi.org/10.46586/tosc.v2024.i1.234-325
+  ciphers:
+  - skinny
+  - warp
+  - aes
+  - lblock
+  methods:
+  - impossible-differential
+  - zero-correlation
+  - integral
+  abstract: Unifies key-recovery optimization for impossible-differential, zero-correlation linear, and
+    integral attacks inside a single CP/MILP solver, breaking new round records across SKINNY, WARP, and
+    ForkSkinny.
+- slug: shen2024multiplex-tosc
+  title: 'Multiplex: TBC-Based Authenticated Encryption with Sponge-Like Rate'
+  authors: Yaobin Shen, Thomas Peters, François-Xavier Standaert
+  venue: ToSC 2024(2)
+  year: 2024
+  url: https://doi.org/10.46586/tosc.v2024.i2.1-34
+  ciphers:
+  - skinny
+  - ascon
+  methods:
+  - mode-audit
+  - tweakey
+  abstract: Designs Multiplex, a tweakable-block-cipher authenticated encryption mode achieving sponge-like
+    high throughput with beyond-birthday security and clean masking resistance.
+- slug: takeuchi2024rocca-tosc
+  title: Key Recovery, Universal Forgery, and Committing Attacks against Revised Rocca
+  authors: Ryo Takeuchi, Yosuke Todo, Tetsu Iwata
+  venue: ToSC 2024(2)
+  year: 2024
+  url: https://doi.org/10.46586/tosc.v2024.i2.85-117
+  ciphers:
+  - rocca-s
+  - aes
+  methods:
+  - forgery-audit
+  - committing-ae
+  abstract: Analyzes the 6G candidate AES-round-based AEAD Revised Rocca, uncovering practical key-committing
+    collisions and nonce-misuse key-recovery and universal forgery vectors.
+- slug: liu2024snow5g-tosc
+  title: Theoretical Linear Cryptanalysis of the 5G Standard Candidate SNOW 5G
+  authors: Yinuo Liu
+  venue: ToSC 2024(2)
+  year: 2024
+  url: https://doi.org/10.46586/tosc.v2024.i2.141-165
+  ciphers:
+  - snow-v
+  - snow-3g
+  - snow-3g-uia2
+  methods:
+  - linear
+  - correlation
+  abstract: Evaluates linear approximations over the LFSR and AES-round FSM of the 3GPP 256-bit 5G candidate
+    SNOW 5G, proving strong resistance against classical linear distinguishing attacks.
+- slug: xiang2024simon-trunc-tosc
+  title: Links between Quantum Distinguishers Based on Simon's Algorithm and Truncated Differentials
+  authors: Zejun Xiang
+  venue: ToSC 2024(2)
+  year: 2024
+  url: https://doi.org/10.46586/tosc.v2024.i2.296-321
+  ciphers:
+  - aes
+  - simon
+  methods:
+  - quantum
+  - truncated-differential
+  abstract: Establishes a formal equivalence connecting probability-1 truncated differentials and periodic
+    structures exploited by Simon's quantum algorithm in Q2 superposition distinguishers.
+- slug: chen2024chosen-prefix-aes-tosc
+  title: Chosen-Prefix Collisions on AES-Like Hashing
+  authors: Shiyao Chen, Xiaoyang Dong, Jian Guo, Tao Zhang
+  venue: ToSC 2024(4)
+  year: 2024
+  url: https://doi.org/10.46586/tosc.v2024.i4.64-96
+  ciphers:
+  - aes
+  - whirlpool
+  - rijndael-256
+  methods:
+  - collision
+  - rebound
+  abstract: Extends rebound and Meet-in-the-Middle techniques to construct chosen-prefix collisions on
+    round-reduced AES-MMO, Whirlpool, and Groestl-like Davies-Meyer compression functions.
+- slug: cho2024frast-tosc
+  title: 'FRAST: TFHE-Friendly Cipher Based on Random S-Boxes'
+  authors: Mingyu Cho, Woohyuk Chung, Jincheol Ha, Jooyoung Lee, Eun-Gyeol Oh, Mincheol Son
+  venue: ToSC 2024(3)
+  year: 2024
+  url: https://doi.org/10.46586/tosc.v2024.i3.1-43
+  ciphers:
+  - aes
+  - poseidon2
+  methods:
+  - algebraic
+  - differential
+  abstract: Introduces FRAST, a transciphering stream cipher designed for TFHE programmable bootstrapping
+    using nonce-derived random 4-bit S-boxes to minimize homomorphic evaluation latency.
+- slug: kramer2024committing-sponges-tosc
+  title: 'Committing AE from Sponges: Security Analysis of the NIST LWC Finalists'
+  authors: Jörn Krämer, Patrick Struck, Maximilian Weishäupl
+  venue: ToSC 2024(4)
+  year: 2024
+  url: https://doi.org/10.46586/tosc.v2024.i4.191-248
+  ciphers:
+  - ascon
+  - xoodyak
+  - photon-beetle
+  - sparkle
+  methods:
+  - committing-ae
+  - mode-audit
+  abstract: Evaluates key- and context-committing security across sponge-based NIST LWC finalists (Ascon,
+    Xoodyak, Elephant, Sparkle, PHOTON-Beetle), quantifying concrete collision bounds and generic fixes.
+- slug: gigerl2024aes-mask2-tches
+  title: 'Smooth Passage with the Guards: Second-Order Hardware Masking of the AES'
+  authors: Barbara Gigerl, Franz Klug, Stefan Mangard, Florian Mendel, Robert Primas
+  venue: TCHES 2024(1)
+  year: 2024
+  url: https://doi.org/10.46586/tches.v2024.i1.309-335
+  ciphers:
+  - aes
+  methods:
+  - side-channel
+  - masking
+  abstract: Uses changing-of-the-guards randomness recycling to realize low-area second-order glitch-extended
+    probing-secure hardware masking of AES without fresh online random bits per S-box.
+- slug: dhooghe2024stati-tches
+  title: 'StaTI: Protecting against Fault Attacks Using Stable Threshold Implementations'
+  authors: Siemen Dhooghe, Artemii Ovchinnikov, Dilara Toprakhisar
+  venue: TCHES 2024(1)
+  year: 2024
+  url: https://doi.org/10.46586/tches.v2024.i1.229-263
+  ciphers:
+  - aes
+  - present
+  - prince
+  methods:
+  - fault
+  - masking
+  abstract: Combines error-detecting linear codes with threshold implementations (StaTI) to jointly protect
+    lightweight block ciphers against combined side-channel and differential fault injection attacks.
+- slug: cassiers2024compress-tches
+  title: 'Compress: Generate Small and Fast Masked Pipelined Circuits'
+  authors: Gaëtan Cassiers, Barbara Gigerl, Stefan Mangard, Charles Momin, Rishub Nagpal
+  venue: TCHES 2024(3)
+  year: 2024
+  url: https://doi.org/10.46586/tches.v2024.i3.472-499
+  ciphers:
+  - aes
+  - skinny
+  - ascon
+  methods:
+  - side-channel
+  - masking
+  abstract: Automates synthesis of compact, formally verified glitch-robust pipelined masked hardware
+    circuits for AES, SKINNY, and Ascon via register-stage compression.
+- slug: hirata2024zeroval-aes-tches
+  title: 'All You Need Is Fault: Zero-Value Attacks on AES and a New lambda-Detection M&M'
+  authors: Haruka Hirata, Daiki Miyahara, Victor Arribas, Yang Li, Noriyuki Miura, Svetla Nikova, Kazuo
+    Sakiyama
+  venue: TCHES 2024(1)
+  year: 2024
+  url: https://doi.org/10.46586/tches.v2024.i1.133-156
+  ciphers:
+  - aes
+  methods:
+  - fault
+  - side-channel
+  abstract: Demonstrates fault-only zero-value key recovery against masked AES implementations and proposes
+    a lightweight lambda-detection M&M countermeasure blocking ineffective-fault leakage.
+- slug: kumar2024timesharing-tches
+  title: 'Time Sharing: A Novel Approach to Low-Latency Masking'
+  authors: Dilip Kumar S. V., Siemen Dhooghe, Josep Balasch, Benedikt Gierlichs, Ingrid Verbauwhede
+  venue: TCHES 2024(3)
+  year: 2024
+  url: https://doi.org/10.46586/tches.v2024.i3.249-272
+  ciphers:
+  - prince
+  - aes
+  - midori
+  methods:
+  - side-channel
+  - masking
+  abstract: Introduces time-sharing dual-phase masking that executes masked low-latency block ciphers
+    (PRINCE, Midori, AES) in half the clock cycles of conventional DOM/HPC gadgets while preserving glitch
+    resistance.
+- slug: tollec2024fault-cpu-tches
+  title: Fault-Resistant Partitioning of Secure CPUs
+  authors: Simon Tollec, Vedad Hadžić, Pascal Nasahl, Mihail Asavoae, Roderick Bloem, Damien Couroussé,
+    Karine Heydemann, Mathieu Jan, Stefan Mangard
+  venue: TCHES 2024(4)
+  year: 2024
+  url: https://doi.org/10.46586/tches.v2024.i4.179-204
+  ciphers:
+  - aes
+  - ascon
+  methods:
+  - fault
+  - formal
+  abstract: Formalizes hardware fault-resistant partitioning for RISC-V secure CPUs executing symmetric
+    crypto routines, proving single- and multi-fault isolation via formal verification.
+- slug: beyne2023integral-atm-tosc
+  title: Integral Cryptanalysis Using Algebraic Transition Matrices
+  authors: Tim Beyne, Michiel Verbauwhede
+  venue: ToSC 2023(4)
+  year: 2023
+  url: https://doi.org/10.46586/tosc.v2023.i4.244-269
+  ciphers:
+  - aes
+  - present
+  - prince
+  - skinny
+  methods:
+  - integral
+  - algebraic
+  abstract: Recasts division property and monomial prediction via algebraic transition matrices, revealing
+    exact integral cancellations missed by bit-level propagation models.
+- slug: leander2023halfloop-tosc
+  title: Cryptanalysis of HALFLOOP Block Ciphers Destroying HALFLOOP-24
+  authors: Gregor Leander, Shahram Rasoolzadeh, Lukas Stennes
+  venue: ToSC 2023(4)
+  year: 2023
+  url: https://doi.org/10.46586/tosc.v2023.i4.58-82
+  ciphers:
+  - aes
+  - aes-ff1
+  methods:
+  - differential
+  - meet-in-the-middle
+  abstract: Breaks the full 10-round 24-bit short-block military radio cipher HALFLOOP-24 in practical
+    time and mounts attacks on HALFLOOP-48/96, exposing severe hazards of tiny-block AES derivatives.
+- slug: liu2023rain-aim-tosc
+  title: Algebraic Attacks on RAIN and AIM Using Equivalent Representations
+  authors: Fukang Liu, Mohammad Mahzoun, Morten Øygarden, Willi Meier
+  venue: ToSC 2023(4)
+  year: 2023
+  url: https://doi.org/10.46586/tosc.v2023.i4.166-186
+  ciphers:
+  - poseidon2
+  - rescue-xlix
+  - anemoi
+  methods:
+  - algebraic
+  - groebner
+  abstract: Exploits low-degree equivalent polynomial representations of power-map S-boxes to mount improved
+    algebraic attacks on the post-quantum signature symmetric primitives RAIN and AIM.
+- slug: chen2023ao-links-tosc
+  title: Towards the Links of Cryptanalytic Methods on MPC/FHE/ZK-Friendly Symmetric-Key Primitives
+  authors: Shiyao Chen, Chun Guo, Jian Guo, Li Liu, Meiqin Wang, Puwen Wei, Zeyu Xu
+  venue: ToSC 2023(2)
+  year: 2023
+  url: https://doi.org/10.46586/tosc.v2023.i2.132-175
+  ciphers:
+  - poseidon2
+  - griffin
+  - anemoi
+  - monolith
+  methods:
+  - integral
+  - impossible-differential
+  - zero-correlation
+  abstract: Generalizes the classical F_2 equivalence between impossible-differential, zero-correlation
+    linear, and integral attacks to odd prime fields F_p for arithmetization-oriented ciphers.
+- slug: dunkelman2023tinyjambu-tosc
+  title: Practical Related-Key Forgery Attacks on Full-Round TinyJAMBU-192/256
+  authors: Orr Dunkelman, Shibam Ghosh, Eran Lambooij
+  venue: ToSC 2023(2)
+  year: 2023
+  url: https://doi.org/10.46586/tosc.v2023.i2.176-188
+  ciphers:
+  - tinyjambu
+  methods:
+  - related-key
+  - forgery-audit
+  abstract: Demonstrates practical-time related-key universal forgery attacks against full-round NIST
+    LWC finalist TinyJAMBU-192 and TinyJAMBU-256 by exploiting key-word rotation periodicity.
+- slug: li2023ascon-preimage-tosc
+  title: Automatic Preimage Attack Framework on Ascon Using a Linearize-and-Guess Approach
+  authors: Huina Li, Le He, Shiyao Chen, Jian Guo, Weidong Qiu
+  venue: ToSC 2023(3)
+  year: 2023
+  url: https://doi.org/10.46586/tosc.v2023.i3.74-100
+  ciphers:
+  - ascon-hash256
+  - ascon-xof128
+  - ascon
+  methods:
+  - preimage
+  - milp
+  - linear-structure
+  abstract: Automates linearize-and-guess algebraic preimage search over Ascon-p via MILP, improving 3-
+    and 4-round preimage complexities for Ascon-Hash and Ascon-Xof.
+- slug: bellini2023neural-pipeline-tosc
+  title: A Cipher-Agnostic Neural Training Pipeline with Automated Finding of Good Input Differences
+  authors: Emanuele Bellini, Matteo Rossi
+  venue: ToSC 2023(3)
+  year: 2023
+  url: https://doi.org/10.46586/tosc.v2023.i3.184-212
+  ciphers:
+  - speck
+  - simon
+  - present
+  - chacha20
+  methods:
+  - neural
+  - differential
+  abstract: Introduces an automated cipher-agnostic neural distinguisher search pipeline combining evolutionary
+    input-difference discovery with staged ResNet/DBitNet training across ARX and SPN ciphers.
+- slug: schrottenloher2023mitm-tosc
+  title: 'Simplified Modeling of MITM Attacks for Block Ciphers: New (Quantum) Attacks'
+  authors: André Schrottenloher, Marc Stevens
+  venue: ToSC 2023(3)
+  year: 2023
+  url: https://doi.org/10.46586/tosc.v2023.i3.146-183
+  ciphers:
+  - aes
+  - skinny
+  - rijndael-256
+  methods:
+  - mitm
+  - quantum
+  - milp
+  abstract: Presents a clean MILP model for classical and quantum Meet-in-the-Middle attacks on AES-like
+    block ciphers, establishing new quantum key-recovery bounds for AES-192/256 and Rijndael-256.
+- slug: dunkelman2023acpkm-tosc
+  title: Attacking the IETF/ISO Standard for Internal Re-keying CTR-ACPKM
+  authors: Orr Dunkelman, Shibam Ghosh, Eran Lambooij
+  venue: ToSC 2023(1)
+  year: 2023
+  url: https://doi.org/10.46586/tosc.v2023.i1.41-66
+  ciphers:
+  - kuznyechik
+  - magma
+  - aes-ctr
+  methods:
+  - mode-audit
+  - differential
+  abstract: Exposes state-entropy loss and distinguishing vulnerabilities in the RFC 8645 / ISO/IEC 10116
+    CTR-ACPKM internal re-keying mode deployed with GOST Magma and Kuznyechik.
+- slug: nageler2023romulus-h-tosc
+  title: Finding Collisions for Round-Reduced Romulus-H
+  authors: Marcel Nageler, Felix Pallua, Maria Eichlseder
+  venue: ToSC 2023(1)
+  year: 2023
+  url: https://doi.org/10.46586/tosc.v2023.i1.67-88
+  ciphers:
+  - skinny
+  methods:
+  - collision
+  - sat
+  - rebound
+  abstract: Constructs practical and theoretical collision attacks on round-reduced NIST LWC finalist
+    Romulus-H (instantiated with Skinny-128-384+) via SAT-assisted differential trail search.
+- slug: xu2023even-mansour-tosc
+  title: Chosen-Key Secure Even-Mansour Cipher from a Single Permutation
+  authors: Shanjie Xu, Qi Da, Chun Guo
+  venue: ToSC 2023(1)
+  year: 2023
+  url: https://doi.org/10.46586/tosc.v2023.i1.244-287
+  ciphers:
+  - ascon
+  - prince
+  methods:
+  - mode-audit
+  - slide
+  abstract: Proves chosen-key indifferentiability bounds for single-permutation iterated Even-Mansour
+    block ciphers and identifies minimal round-key schedules preventing slide/self-similarity attacks.
+- slug: bariant2023trunc-boomerang-ec
+  title: Truncated Boomerang Attacks and Application to AES-Based Ciphers
+  authors: Augustin Bariant, Gaëtan Leurent
+  venue: EUROCRYPT 2023
+  year: 2023
+  url: https://doi.org/10.1007/978-3-031-30634-1_1
+  ciphers:
+  - aes
+  - rijndael-256
+  - skinny
+  methods:
+  - boomerang
+  - truncated-differential
+  abstract: Introduces truncated boomerang distinguishers over byte-oriented AES-like permutations, improving
+    5- and 6-round AES distinguisher complexities and attacking AES-based wide-block constructions.
+- slug: shi2023skinny-dsmitm-ec
+  title: 'Exploiting Non-Full Key Additions: Full-Fledged Automatic Demirci-Selçuk MitM Cryptanalysis
+    of SKINNY'
+  authors: Danping Shi, Siwei Sun, Ling Song, Lei Hu, Qianqian Yang
+  venue: EUROCRYPT 2023
+  year: 2023
+  url: https://doi.org/10.1007/978-3-031-30634-1_3
+  ciphers:
+  - skinny
+  methods:
+  - mitm
+  - milp
+  - tweakey
+  abstract: Automates Demirci-Selçuk Meet-in-the-Middle attacks exploiting partial round-key additions
+    in SKINNY-64/128, setting new single-key round records on SKINNY-128-256 and SKINNY-128-384.
+- slug: hu2023hodl-ascon-ac
+  title: Revisiting Higher-Order Differential-Linear Attacks from an Algebraic Perspective
+  authors: Kai Hu, Thomas Peyrin, Quan Quan Tan, Trevor Yap
+  venue: ASIACRYPT 2023
+  year: 2023
+  url: https://doi.org/10.1007/978-981-99-8727-6_14
+  ciphers:
+  - ascon
+  - ascon-prf
+  - xoodyak
+  methods:
+  - differential-linear
+  - algebraic
+  abstract: Recasts higher-order differential-linear attacks through algebraic normal forms and cube-like
+    correlations, mounting 5- and 6-round distinguishers against Ascon and Xoodoo.
+- slug: yang2022dbct-tosc
+  title: New Properties of the Double Boomerang Connectivity Table
+  authors: Qingyu Yang, Ling Song, Siwei Sun, Danping Shi, Lizhong Hu
+  venue: ToSC 2022(4)
+  year: 2022
+  url: https://doi.org/10.46586/tosc.v2022.i4.208-242
+  ciphers:
+  - aes
+  - skinny
+  - present
+  methods:
+  - boomerang
+  - sbox-audit
+  abstract: Establishes structural invariants and uniformity bounds for the Double Boomerang Connectivity
+    Table (DBCT), tightening multi-round sandwich probability estimation for 4-bit and 8-bit S-box SPNs.

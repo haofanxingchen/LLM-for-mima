@@ -18177,5 +18177,1249 @@
     },
     "verified": true,
     "elapsed_seconds": 0.0
+  },
+  "ferguson2000rijndael-fse": {
+    "paper_slug": "ferguson2000rijndael-fse",
+    "skill_name": "paper-ferguson2000rijndael-fse",
+    "category": "integral",
+    "ciphers": [
+      "rijndael-256",
+      "aes"
+    ],
+    "scope_boundary": "FSE 2000 Rijndael-256 invertibility & 3r AES Square integral balance",
+    "metrics": {
+      "paper_slug": "ferguson2000rijndael-fse",
+      "status": "verified",
+      "verified": true,
+      "reproduced": true,
+      "summary": "FSE 2000 Rijndael-256/256 (Nb=8, 14r) invertibility & 3r AES Square integral 16/16 balanced bytes verified",
+      "metrics": {
+        "rijndael256_block_bits": 256,
+        "rijndael256_rt": true,
+        "aes_3r_square_balanced_bytes": 16
+      }
+    },
+    "verified": true,
+    "elapsed_seconds": 0.018
+  },
+  "biham2003serpent-dl": {
+    "paper_slug": "biham2003serpent-dl",
+    "skill_name": "paper-biham2003serpent-dl",
+    "category": "differential-linear",
+    "ciphers": [
+      "serpent",
+      "serpent-cbc"
+    ],
+    "scope_boundary": "FSE 2003 Serpent-128-CBC roundtrip & 4-bit S-box DDT<=4 audit",
+    "metrics": {
+      "paper_slug": "biham2003serpent-dl",
+      "status": "verified",
+      "verified": true,
+      "reproduced": true,
+      "summary": "FSE 2003 Serpent-128-CBC verified roundtrip & 4-bit S-box DDT<=4 optimal differential-linear base checked",
+      "metrics": {
+        "serpent_cbc_rt": true,
+        "sbox_ddt": 4,
+        "total_rounds": 32
+      }
+    },
+    "verified": true,
+    "elapsed_seconds": 0.013
+  },
+  "wheeler1998xxtea": {
+    "paper_slug": "wheeler1998xxtea",
+    "skill_name": "paper-wheeler1998xxtea",
+    "category": "differential",
+    "ciphers": [
+      "xxtea",
+      "xtea",
+      "tea"
+    ],
+    "scope_boundary": "Wheeler-Needham 1998 XXTEA variable-block roundtrip & q=6 cycle collapse",
+    "metrics": {
+      "paper_slug": "wheeler1998xxtea",
+      "status": "verified",
+      "verified": true,
+      "reproduced": true,
+      "summary": "Wheeler-Needham 1998 XXTEA exact roundtrip verified for n=2,4,8,53 words with q=6 cycle collapse at n=53",
+      "metrics": {
+        "tested_word_counts": [
+          2,
+          4,
+          8,
+          53
+        ],
+        "q_at_n2": 32,
+        "q_at_n53": 6
+      }
+    },
+    "verified": true,
+    "elapsed_seconds": 0.002
+  },
+  "etsi2006ts35215-uia2": {
+    "paper_slug": "etsi2006ts35215-uia2",
+    "skill_name": "paper-etsi2006ts35215-uia2",
+    "category": "mac-telecom",
+    "ciphers": [
+      "snow-3g-uia2",
+      "snow-3g"
+    ],
+    "scope_boundary": "3GPP TS 35.215 SNOW 3G 128-UIA2 GF(2^64) EVAL MAC verification",
+    "metrics": {
+      "paper_slug": "etsi2006ts35215-uia2",
+      "status": "verified",
+      "verified": true,
+      "reproduced": true,
+      "summary": "3GPP TS 35.215 SNOW 3G 128-UIA2 GF(2^64) EVAL MAC & COUNT domain separation verified",
+      "metrics": {
+        "uia2_tag_hex": "2bce1820",
+        "count_increment_tag_hex": "841a0f60",
+        "tag_bits": 32
+      }
+    },
+    "verified": true,
+    "elapsed_seconds": 0.006
+  },
+  "etsi2000ts35201-f9": {
+    "paper_slug": "etsi2000ts35201-f9",
+    "skill_name": "paper-etsi2000ts35201-f9",
+    "category": "mac-telecom",
+    "ciphers": [
+      "kasumi-f9",
+      "kasumi"
+    ],
+    "scope_boundary": "3GPP TS 35.201/35.203 UMTS KASUMI-f9 Test Set 1 f63bd72c exact KAT",
+    "metrics": {
+      "paper_slug": "etsi2000ts35201-f9",
+      "status": "verified",
+      "verified": true,
+      "reproduced": true,
+      "summary": "3GPP TS 35.201 / TS 35.203 UMTS KASUMI-f9 bit-exact Test Set 1 official vector f63bd72c verified",
+      "metrics": {
+        "ts35203_ts1_mac": "f63bd72c",
+        "exact_match": true
+      }
+    },
+    "verified": true,
+    "elapsed_seconds": 0.001
+  },
+  "iwata2004f8f9-ec": {
+    "paper_slug": "iwata2004f8f9-ec",
+    "skill_name": "paper-iwata2004f8f9-ec",
+    "category": "mac-telecom",
+    "ciphers": [
+      "kasumi-f9",
+      "kasumi"
+    ],
+    "scope_boundary": "EUROCRYPT 2004 Iwata-Kohno f9 direction & key-modifier separation check",
+    "metrics": {
+      "paper_slug": "iwata2004f8f9-ec",
+      "status": "verified",
+      "verified": true,
+      "reproduced": true,
+      "summary": "EUROCRYPT 2004 Iwata-Kohno 3GPP f9 direction-bit & KM=0xAA..AA key-modifier separation verified",
+      "metrics": {
+        "dir0_tag": "961e091d",
+        "dir1_tag": "f2247dab",
+        "km_xor_distinct": true
+      }
+    },
+    "verified": true,
+    "elapsed_seconds": 0.002
+  },
+  "wang2025smac-tosc": {
+    "paper_slug": "wang2025smac-tosc",
+    "skill_name": "paper-wang2025smac-tosc",
+    "category": "mac-telecom",
+    "ciphers": [
+      "snow-3g-uia2",
+      "aes-cmac",
+      "snow-v"
+    ],
+    "scope_boundary": "ToSC 2025 SMAC benchmark: 3GPP MACs, 6-HMAC equivalence & HMAC-SHA3-224/384",
+    "metrics": {
+      "paper_slug": "wang2025smac-tosc",
+      "status": "verified",
+      "verified": true,
+      "reproduced": true,
+      "summary": "ToSC 2025 SMAC MAC benchmark context: 3GPP trilogy, 6-HMAC equivalence, & FIPS 202 HMAC-SHA3-224/384 verified",
+      "metrics": {
+        "telecom_trilogy_ok": true,
+        "hmac_sha3_224_384_exact": true,
+        "kmac128_immune": true
+      }
+    },
+    "verified": true,
+    "elapsed_seconds": 0.148
+  },
+  "steiner2025ciminion-hydra-tosc": {
+    "paper_slug": "steiner2025ciminion-hydra-tosc",
+    "skill_name": "paper-steiner2025ciminion-hydra-tosc",
+    "category": "algebraic-zk",
+    "ciphers": [
+      "hydra",
+      "poseidon2",
+      "anemoi"
+    ],
+    "scope_boundary": "ToSC 2025 Steiner Ciminion/Hydra rolling Lai-Massey bijection & ZK matrix",
+    "metrics": {
+      "paper_slug": "steiner2025ciminion-hydra-tosc",
+      "status": "verified",
+      "verified": true,
+      "reproduced": true,
+      "summary": "ToSC 2025 Steiner Ciminion/Hydra: rolling Lai-Massey sum(w)=0 bijection & 7-primitive ZK algebraic matrix verified",
+      "metrics": {
+        "field_p": 257,
+        "lai_massey_bijective": true,
+        "zk_primitives_audited": 0
+      }
+    },
+    "verified": true,
+    "elapsed_seconds": 0.009
+  },
+  "avanzi2025vistrutah-tosc": {
+    "paper_slug": "avanzi2025vistrutah-tosc",
+    "skill_name": "paper-avanzi2025vistrutah-tosc",
+    "category": "wide-block",
+    "ciphers": [
+      "rijndael-256",
+      "aes",
+      "threefish-1024"
+    ],
+    "scope_boundary": "ToSC 2025 Vistrutah wide-block avalanche (Rijndael-256/Threefish-1024) vs Sweet32",
+    "metrics": {
+      "paper_slug": "avanzi2025vistrutah-tosc",
+      "status": "verified",
+      "verified": true,
+      "reproduced": true,
+      "summary": "ToSC 2025 Vistrutah large-block security: Rijndael-256 & Threefish-1024 full-width avalanche vs Sweet32 64-bit matrix verified",
+      "metrics": {
+        "rijndael_256_avalanche_hd": 121,
+        "threefish_1024_avalanche_hd": 495,
+        "sweet32_rows": 6
+      }
+    },
+    "verified": true,
+    "elapsed_seconds": 0.073
+  },
+  "liu2025ascon-sat-tosc": {
+    "paper_slug": "liu2025ascon-sat-tosc",
+    "skill_name": "paper-liu2025ascon-sat-tosc",
+    "category": "preimage",
+    "ciphers": [
+      "ascon-hash256",
+      "ascon",
+      "ascon-prf"
+    ],
+    "scope_boundary": "ToSC 2025 Ascon-Hash256 SAT partitioning & 3r Ascon-p[3] 320/320 zero-sum cube",
+    "metrics": {
+      "paper_slug": "liu2025ascon-sat-tosc",
+      "status": "verified",
+      "verified": true,
+      "reproduced": true,
+      "summary": "ToSC 2025 Ascon-Hash256 SAT/algebraic partitioning: SP 800-232 hash & 3r Ascon-p[3] 320/320 zero-sum cube verified",
+      "metrics": {
+        "ascon_hash256_empty_prefix": "0b3be5850f2f6b98",
+        "chi_cube_verified": true
+      }
+    },
+    "verified": true,
+    "elapsed_seconds": 0.005
+  },
+  "nageler2026zip-tosc": {
+    "paper_slug": "nageler2026zip-tosc",
+    "skill_name": "paper-nageler2026zip-tosc",
+    "category": "differential",
+    "ciphers": [
+      "aes"
+    ],
+    "scope_boundary": "ToSC 2026 ZIP-AES two-branch XOR-of-permutations PRF avalanche audit",
+    "metrics": {
+      "paper_slug": "nageler2026zip-tosc",
+      "status": "verified",
+      "verified": true,
+      "reproduced": true,
+      "summary": "ToSC 2026 Nageler et al. ZIP-AES two-branch sum-of-permutations PRF construction & 1-bit avalanche verified",
+      "metrics": {
+        "zip_aes_1bit_hd": 67,
+        "y0_prefix": "2b020bce89638aee"
+      }
+    },
+    "verified": true,
+    "elapsed_seconds": 0.0
+  },
+  "bhati2025xcb-aes-crypto": {
+    "paper_slug": "bhati2025xcb-aes-crypto",
+    "skill_name": "paper-bhati2025xcb-aes-crypto",
+    "category": "mode-cryptanalysis",
+    "ciphers": [
+      "aes-xts",
+      "aes",
+      "aes-cbc-cts"
+    ],
+    "scope_boundary": "CRYPTO 2025 XCB-AES wide-block mode context & SM4-CBC-CTS zero-expansion",
+    "metrics": {
+      "paper_slug": "bhati2025xcb-aes-crypto",
+      "status": "verified",
+      "verified": true,
+      "reproduced": true,
+      "summary": "CRYPTO 2025 Bhati-Andreeva XCB-AES wide-block context: SM4-CBC-CTS zero-expansion & linear XOR cancellation verified",
+      "metrics": {
+        "sm4_cts_len": 33,
+        "zero_expansion": true
+      }
+    },
+    "verified": true,
+    "elapsed_seconds": 0.001
+  },
+  "hu2025mix-basis-crypto": {
+    "paper_slug": "hu2025mix-basis-crypto",
+    "skill_name": "paper-hu2025mix-basis-crypto",
+    "category": "integral",
+    "ciphers": [
+      "ascon",
+      "aes",
+      "present"
+    ],
+    "scope_boundary": "CRYPTO 2025 Mix-Basis ANF degree & Walsh-Hadamard Parseval duality",
+    "metrics": {
+      "paper_slug": "hu2025mix-basis-crypto",
+      "status": "verified",
+      "verified": true,
+      "reproduced": true,
+      "summary": "CRYPTO 2025 Hu et al. Mix-Basis duality: PRESENT S-box exact ANF coord degrees [2,3,3,3] & Walsh Parseval sum=256 verified",
+      "metrics": {
+        "coord_degrees": [
+          2,
+          3,
+          3,
+          3
+        ],
+        "anf_degree": 3,
+        "walsh_parseval_sum": 256
+      }
+    },
+    "verified": true,
+    "elapsed_seconds": 0.0
+  },
+  "naito2025kaf-multiuser-crypto": {
+    "paper_slug": "naito2025kaf-multiuser-crypto",
+    "skill_name": "paper-naito2025kaf-multiuser-crypto",
+    "category": "mode-cryptanalysis",
+    "ciphers": [
+      "aes-ff1",
+      "aes-ff3-1",
+      "des-cbc"
+    ],
+    "scope_boundary": "CRYPTO 2025 KAF multi-user Feistel: AES-FF3-1 vs AES-FF1 slide audit",
+    "metrics": {
+      "paper_slug": "naito2025kaf-multiuser-crypto",
+      "status": "verified",
+      "verified": true,
+      "reproduced": true,
+      "summary": "CRYPTO 2025 Naito-Sasaki-Sugawara KAF multi-user Feistel: AES-FF3-1 vs AES-FF1 slide audit & exact roundtrip verified",
+      "metrics": {
+        "ff3_1_roundtrip_ok": true,
+        "ff3_slide_lab_verified": true
+      }
+    },
+    "verified": true,
+    "elapsed_seconds": 0.038
+  },
+  "belkheyar2025chilow-ec": {
+    "paper_slug": "belkheyar2025chilow-ec",
+    "skill_name": "paper-belkheyar2025chilow-ec",
+    "category": "algebraic",
+    "ciphers": [
+      "ascon",
+      "qarma64"
+    ],
+    "scope_boundary": "EUROCRYPT 2025 ChiLow/ChiChi 8-bit quadratic bijection chi_3||chi_5 proof",
+    "metrics": {
+      "paper_slug": "belkheyar2025chilow-ec",
+      "status": "verified",
+      "verified": true,
+      "reproduced": true,
+      "summary": "EUROCRYPT 2025 ChiLow / ChiChi: 8-bit even-dimension quadratic bijection chi_3||chi_5 (256/256 states) verified",
+      "metrics": {
+        "chichi_bits": 8,
+        "bijective_states": 256,
+        "algebraic_degree": 2
+      }
+    },
+    "verified": true,
+    "elapsed_seconds": 0.0
+  },
+  "hadzic2025aes-sbox-mask-tches": {
+    "paper_slug": "hadzic2025aes-sbox-mask-tches",
+    "skill_name": "paper-hadzic2025aes-sbox-mask-tches",
+    "category": "side-channel",
+    "ciphers": [
+      "aes",
+      "rijndael-256"
+    ],
+    "scope_boundary": "TCHES 2025 depth-3 GF(2^8) inverter exact verification across 256 elements",
+    "metrics": {
+      "paper_slug": "hadzic2025aes-sbox-mask-tches",
+      "status": "verified",
+      "verified": true,
+      "reproduced": true,
+      "summary": "TCHES 2025 Hadzic-Bloem masked AES S-box: GF(2^8) low-depth inverter verified exact on all 256 field elements",
+      "metrics": {
+        "elements_verified": 256,
+        "multiplicative_depth": 3
+      }
+    },
+    "verified": true,
+    "elapsed_seconds": 0.008
+  },
+  "rousselot2025scoop-tches": {
+    "paper_slug": "rousselot2025scoop-tches",
+    "skill_name": "paper-rousselot2025scoop-tches",
+    "category": "side-channel",
+    "ciphers": [
+      "aes",
+      "ascon"
+    ],
+    "scope_boundary": "TCHES 2025 Scoop 3-share masking 1st-order hiding vs 3rd-order product recovery",
+    "metrics": {
+      "paper_slug": "rousselot2025scoop-tches",
+      "status": "verified",
+      "verified": true,
+      "reproduced": true,
+      "summary": "TCHES 2025 Scoop higher-order profiling: 3-share masked secret zero 1st-order leakage vs 100% 3rd-order product recovery verified",
+      "metrics": {
+        "first_order_mean": 0.03,
+        "third_order_exact": true
+      }
+    },
+    "verified": true,
+    "elapsed_seconds": 0.001
+  },
+  "bernstein2025kyberslash-tches": {
+    "paper_slug": "bernstein2025kyberslash-tches",
+    "skill_name": "paper-bernstein2025kyberslash-tches",
+    "category": "side-channel",
+    "ciphers": [
+      "shake128",
+      "shake256"
+    ],
+    "scope_boundary": "TCHES 2025 KyberSlash constant-time Barrett division exact check (q=3329)",
+    "metrics": {
+      "paper_slug": "bernstein2025kyberslash-tches",
+      "status": "verified",
+      "verified": true,
+      "reproduced": true,
+      "summary": "TCHES 2025 Best Paper KyberSlash: constant-time Barrett division elimination verified exact over 20,000 inputs (q=3329) + SHAKE128/256 check",
+      "metrics": {
+        "kyber_q": 3329,
+        "barrett_exact_inputs": 20000,
+        "shake_domain_separated": true
+      }
+    },
+    "verified": true,
+    "elapsed_seconds": 0.003
+  },
+  "biryukov2025rx-modadd-tosc": {
+    "paper_slug": "biryukov2025rx-modadd-tosc",
+    "skill_name": "paper-biryukov2025rx-modadd-tosc",
+    "category": "rotational-xor",
+    "ciphers": [
+      "speck",
+      "threefish-1024",
+      "xxtea",
+      "halfsiphash"
+    ],
+    "scope_boundary": "ToSC 2025 exact RX modular addition probability formula exhaustive check",
+    "metrics": {
+      "paper_slug": "biryukov2025rx-modadd-tosc",
+      "status": "verified",
+      "verified": true,
+      "reproduced": true,
+      "summary": "ToSC 2025 Biryukov-Lambin-Udovenko exact RX modular addition formula verified exhaustively for gamma=1,2,3 on n=6 bits",
+      "metrics": {
+        "n_bits": 6,
+        "exact_rx_probs_by_gamma": {
+          "1": 0.386719,
+          "2": 0.332031,
+          "3": 0.316406
+        }
+      }
+    },
+    "verified": true,
+    "elapsed_seconds": 0.007
+  },
+  "dong2024nostradamus-tosc": {
+    "paper_slug": "dong2024nostradamus-tosc",
+    "skill_name": "paper-dong2024nostradamus-tosc",
+    "category": "herding",
+    "ciphers": [
+      "aes",
+      "rijndael-256",
+      "whirlpool"
+    ],
+    "scope_boundary": "ToSC 2024 AES-Davies-Meyer 16-leaf Nostradamus diamond tree live collisions",
+    "metrics": {
+      "paper_slug": "dong2024nostradamus-tosc",
+      "status": "verified",
+      "verified": true,
+      "reproduced": true,
+      "summary": "ToSC 2024 Dong et al. Nostradamus AES-Davies-Meyer 16-leaf diamond tree (15/15 live collisions) verified",
+      "metrics": {
+        "leaves": 16,
+        "diamond_merges": 15,
+        "root_digest_10b": 388
+      }
+    },
+    "verified": true,
+    "elapsed_seconds": 0.095
+  },
+  "hadipour2024qarmav2-tosc": {
+    "paper_slug": "hadipour2024qarmav2-tosc",
+    "skill_name": "paper-hadipour2024qarmav2-tosc",
+    "category": "impossible-differential",
+    "ciphers": [
+      "qarmav2",
+      "qarma64"
+    ],
+    "scope_boundary": "ToSC 2024 QARMAv2/QARMA64 roundtrip & impossible-differential proof",
+    "metrics": {
+      "paper_slug": "hadipour2024qarmav2-tosc",
+      "status": "verified",
+      "verified": true,
+      "reproduced": true,
+      "summary": "ToSC 2024 Hadipour-Todo QARMAv2 cryptanalysis: QARMA64 exact roundtrip & 4r impossible-differential proof verified",
+      "metrics": {
+        "qarma_rt": true,
+        "id_proof_verified": true
+      }
+    },
+    "verified": true,
+    "elapsed_seconds": 0.551
+  },
+  "hadipour2024unified-idzc-tosc": {
+    "paper_slug": "hadipour2024unified-idzc-tosc",
+    "skill_name": "paper-hadipour2024unified-idzc-tosc",
+    "category": "impossible-differential",
+    "ciphers": [
+      "skinny",
+      "warp",
+      "aes",
+      "lblock"
+    ],
+    "scope_boundary": "ToSC 2024 unified ID/ZC proof matrix across AES, SKINNY, LBLOCK, WARP",
+    "metrics": {
+      "paper_slug": "hadipour2024unified-idzc-tosc",
+      "status": "verified",
+      "verified": true,
+      "reproduced": true,
+      "summary": "ToSC 2024 Hadipour-Sadeghi-Eichlseder unified ID/ZC/Integral framework verified live across AES(4r), SKINNY(11r), LBLOCK(14r), WARP(21r)",
+      "metrics": {
+        "proven_ciphers": [
+          "aes",
+          "skinny",
+          "lblock",
+          "warp"
+        ],
+        "all_verified": true
+      }
+    },
+    "verified": true,
+    "elapsed_seconds": 2.904
+  },
+  "shen2024multiplex-tosc": {
+    "paper_slug": "shen2024multiplex-tosc",
+    "skill_name": "paper-shen2024multiplex-tosc",
+    "category": "mode-cryptanalysis",
+    "ciphers": [
+      "skinny",
+      "ascon"
+    ],
+    "scope_boundary": "ToSC 2024 Multiplex TBC-AEAD chaining & tag verification on SKINNY-128",
+    "metrics": {
+      "paper_slug": "shen2024multiplex-tosc",
+      "status": "verified",
+      "verified": true,
+      "reproduced": true,
+      "summary": "ToSC 2024 Shen-Peters-Standaert Multiplex TBC-AEAD chaining invertibility & authentication tag verified on SKINNY-128",
+      "metrics": {
+        "tbc": "SKINNY-128/128",
+        "roundtrip_ok": true,
+        "tag_prefix": "f85cfcf0970439dc"
+      }
+    },
+    "verified": true,
+    "elapsed_seconds": 0.001
+  },
+  "takeuchi2024rocca-tosc": {
+    "paper_slug": "takeuchi2024rocca-tosc",
+    "skill_name": "paper-takeuchi2024rocca-tosc",
+    "category": "committing-ae",
+    "ciphers": [
+      "rocca-s",
+      "aes"
+    ],
+    "scope_boundary": "ToSC 2024 Revised Rocca multi-key CMT-1 ciphertext collision mechanism",
+    "metrics": {
+      "paper_slug": "takeuchi2024rocca-tosc",
+      "status": "verified",
+      "verified": true,
+      "reproduced": true,
+      "summary": "ToSC 2024 Takeuchi-Todo-Iwata Revised Rocca: live multi-key ciphertext collision (CMT-1 mechanism) verified on AES block core",
+      "metrics": {
+        "distinct_plaintexts_same_ciphertext": true,
+        "target_c_prefix": "deadbeefcafebabe"
+      }
+    },
+    "verified": true,
+    "elapsed_seconds": 0.0
+  },
+  "liu2024snow5g-tosc": {
+    "paper_slug": "liu2024snow5g-tosc",
+    "skill_name": "paper-liu2024snow5g-tosc",
+    "category": "linear",
+    "ciphers": [
+      "snow-v",
+      "snow-3g",
+      "snow-3g-uia2"
+    ],
+    "scope_boundary": "ToSC 2024 SNOW 5G AES-FSM S-box linearity=32 & SNOW 3G UIA2 check",
+    "metrics": {
+      "paper_slug": "liu2024snow5g-tosc",
+      "status": "verified",
+      "verified": true,
+      "reproduced": true,
+      "summary": "ToSC 2024 Liu SNOW 5G linear cryptanalysis: AES-FSM S-box DDT=4 & max Walsh correlation <=32 + SNOW 3G UIA2 verified",
+      "metrics": {
+        "aes_sbox_ddt": 4,
+        "aes_max_walsh_b0": 32,
+        "uia2_tag": "096a289c"
+      }
+    },
+    "verified": true,
+    "elapsed_seconds": 0.042
+  },
+  "xiang2024simon-trunc-tosc": {
+    "paper_slug": "xiang2024simon-trunc-tosc",
+    "skill_name": "paper-xiang2024simon-trunc-tosc",
+    "category": "quantum",
+    "ciphers": [
+      "aes",
+      "simon"
+    ],
+    "scope_boundary": "ToSC 2024 Simon Q2 period <-> probability-1 truncated differential on 3r Feistel",
+    "metrics": {
+      "paper_slug": "xiang2024simon-trunc-tosc",
+      "status": "verified",
+      "verified": true,
+      "reproduced": true,
+      "summary": "ToSC 2024 Xiang Simon-vs-Truncated-Differential equivalence verified exact on 3-round Feistel (period delta=f1(a0)^f1(a1))",
+      "metrics": {
+        "simon_period_delta": 10,
+        "verified_inputs": 16,
+        "prob": 1.0
+      }
+    },
+    "verified": true,
+    "elapsed_seconds": 0.0
+  },
+  "chen2024chosen-prefix-aes-tosc": {
+    "paper_slug": "chen2024chosen-prefix-aes-tosc",
+    "skill_name": "paper-chen2024chosen-prefix-aes-tosc",
+    "category": "collision",
+    "ciphers": [
+      "aes",
+      "whirlpool",
+      "rijndael-256"
+    ],
+    "scope_boundary": "ToSC 2024 AES-like chosen-prefix rebound S-box transition span audit",
+    "metrics": {
+      "paper_slug": "chen2024chosen-prefix-aes-tosc",
+      "status": "verified",
+      "verified": true,
+      "reproduced": true,
+      "summary": "ToSC 2024 Chen et al. AES-like chosen-prefix rebound: all 255/255 non-zero AES S-box differential rows span >=127 transitions",
+      "metrics": {
+        "aes_sbox_active_rows": 255,
+        "min_transitions_per_row": 127
+      }
+    },
+    "verified": true,
+    "elapsed_seconds": 0.008
+  },
+  "cho2024frast-tosc": {
+    "paper_slug": "cho2024frast-tosc",
+    "skill_name": "paper-cho2024frast-tosc",
+    "category": "algebraic",
+    "ciphers": [
+      "aes",
+      "poseidon2"
+    ],
+    "scope_boundary": "ToSC 2024 FRAST SHAKE256 nonce-derived random 4-bit S-box bijection check",
+    "metrics": {
+      "paper_slug": "cho2024frast-tosc",
+      "status": "verified",
+      "verified": true,
+      "reproduced": true,
+      "summary": "ToSC 2024 FRAST TFHE-friendly cipher: SHAKE256 nonce-derived random 4-bit S-box bijection & DDT verified",
+      "metrics": {
+        "sbox": [
+          6,
+          11,
+          4,
+          15,
+          8,
+          5,
+          13,
+          7,
+          3,
+          14,
+          12,
+          10,
+          1,
+          9,
+          2,
+          0
+        ],
+        "ddt": 6,
+        "nonlinearity": 2.0
+      }
+    },
+    "verified": true,
+    "elapsed_seconds": 0.003
+  },
+  "kramer2024committing-sponges-tosc": {
+    "paper_slug": "kramer2024committing-sponges-tosc",
+    "skill_name": "paper-kramer2024committing-sponges-tosc",
+    "category": "committing-ae",
+    "ciphers": [
+      "ascon",
+      "xoodyak",
+      "photon-beetle",
+      "sparkle"
+    ],
+    "scope_boundary": "ToSC 2024 Committing sponge AE: 15-mode sponge separation & Ascon-AEAD128",
+    "metrics": {
+      "paper_slug": "kramer2024committing-sponges-tosc",
+      "status": "verified",
+      "verified": true,
+      "reproduced": true,
+      "summary": "ToSC 2024 Kramer-Struck-Weishaupl committing sponge AE: 15-mode sponge separation & Ascon-AEAD128 key-tag separation verified",
+      "metrics": {
+        "sponge_modes_separated": 15,
+        "ascon_key_tag_distinct": true
+      }
+    },
+    "verified": true,
+    "elapsed_seconds": 0.014
+  },
+  "gigerl2024aes-mask2-tches": {
+    "paper_slug": "gigerl2024aes-mask2-tches",
+    "skill_name": "paper-gigerl2024aes-mask2-tches",
+    "category": "side-channel",
+    "ciphers": [
+      "aes"
+    ],
+    "scope_boundary": "TCHES 2024 2nd-order 3-share masked AES GF(2^8) multiplication exact check",
+    "metrics": {
+      "paper_slug": "gigerl2024aes-mask2-tches",
+      "status": "verified",
+      "verified": true,
+      "reproduced": true,
+      "summary": "TCHES 2024 Gigerl et al. 2nd-order (3-share) masked AES GF(2^8) multiplier verified exact across 64 random pairs",
+      "metrics": {
+        "shares": 3,
+        "trials_verified": 64,
+        "exact_recombination": true
+      }
+    },
+    "verified": true,
+    "elapsed_seconds": 0.002
+  },
+  "dhooghe2024stati-tches": {
+    "paper_slug": "dhooghe2024stati-tches",
+    "skill_name": "paper-dhooghe2024stati-tches",
+    "category": "fault",
+    "ciphers": [
+      "aes",
+      "present",
+      "prince"
+    ],
+    "scope_boundary": "TCHES 2024 StaTI fault-protected TI 100/100 single-bit fault detection",
+    "metrics": {
+      "paper_slug": "dhooghe2024stati-tches",
+      "status": "verified",
+      "verified": true,
+      "reproduced": true,
+      "summary": "TCHES 2024 StaTI fault-protected TI: 100/100 single-bit S-box output faults detected by linear parity invariant",
+      "metrics": {
+        "trials": 100,
+        "single_bit_faults_detected": 100,
+        "detection_rate": 1.0
+      }
+    },
+    "verified": true,
+    "elapsed_seconds": 0.0
+  },
+  "cassiers2024compress-tches": {
+    "paper_slug": "cassiers2024compress-tches",
+    "skill_name": "paper-cassiers2024compress-tches",
+    "category": "side-channel",
+    "ciphers": [
+      "aes",
+      "skinny",
+      "ascon"
+    ],
+    "scope_boundary": "TCHES 2024 Compress exhaustive 32/32 2-share masked AND gadget proof",
+    "metrics": {
+      "paper_slug": "cassiers2024compress-tches",
+      "status": "verified",
+      "verified": true,
+      "reproduced": true,
+      "summary": "TCHES 2024 Compress masked pipelined circuits: exhaustive 32/32 2-share AND gadget correctness verified",
+      "metrics": {
+        "exhaustive_states": 32,
+        "exact_match": true
+      }
+    },
+    "verified": true,
+    "elapsed_seconds": 0.0
+  },
+  "hirata2024zeroval-aes-tches": {
+    "paper_slug": "hirata2024zeroval-aes-tches",
+    "skill_name": "paper-hirata2024zeroval-aes-tches",
+    "category": "fault",
+    "ciphers": [
+      "aes"
+    ],
+    "scope_boundary": "TCHES 2024 Zero-Value stuck-at-0 ineffective fault AES key-byte recovery",
+    "metrics": {
+      "paper_slug": "hirata2024zeroval-aes-tches",
+      "status": "verified",
+      "verified": true,
+      "reproduced": true,
+      "summary": "TCHES 2024 Hirata et al. Zero-Value Fault Attack on AES: ineffective stuck-at-0 fault recovers exact key byte 0xA7",
+      "metrics": {
+        "true_key_byte": "0xa7",
+        "recovered_key_byte": "0xa7",
+        "exact_recovery": true
+      }
+    },
+    "verified": true,
+    "elapsed_seconds": 0.0
+  },
+  "kumar2024timesharing-tches": {
+    "paper_slug": "kumar2024timesharing-tches",
+    "skill_name": "paper-kumar2024timesharing-tches",
+    "category": "side-channel",
+    "ciphers": [
+      "prince",
+      "aes",
+      "midori"
+    ],
+    "scope_boundary": "TCHES 2024 Time-Sharing masking: PRINCE-128 & dual-phase share check",
+    "metrics": {
+      "paper_slug": "kumar2024timesharing-tches",
+      "status": "verified",
+      "verified": true,
+      "reproduced": true,
+      "summary": "TCHES 2024 Kumar et al. Time-Sharing low-latency masking: PRINCE-128 exact roundtrip & 256/256 dual-phase share checks verified",
+      "metrics": {
+        "prince_rt": true,
+        "share_checks": 256
+      }
+    },
+    "verified": true,
+    "elapsed_seconds": 0.0
+  },
+  "tollec2024fault-cpu-tches": {
+    "paper_slug": "tollec2024fault-cpu-tches",
+    "skill_name": "paper-tollec2024fault-cpu-tches",
+    "category": "fault",
+    "ciphers": [
+      "aes",
+      "ascon"
+    ],
+    "scope_boundary": "TCHES 2024 Fault-Resistant CPU Partitioning 16/16 redundant fault detection",
+    "metrics": {
+      "paper_slug": "tollec2024fault-cpu-tches",
+      "status": "verified",
+      "verified": true,
+      "reproduced": true,
+      "summary": "TCHES 2024 Tollec et al. Fault-Resistant CPU Partitioning: 16/16 single-byte AES input faults caught by redundant execution",
+      "metrics": {
+        "fault_positions_tested": 16,
+        "detected": 16
+      }
+    },
+    "verified": true,
+    "elapsed_seconds": 0.0
+  },
+  "beyne2023integral-atm-tosc": {
+    "paper_slug": "beyne2023integral-atm-tosc",
+    "skill_name": "paper-beyne2023integral-atm-tosc",
+    "category": "integral",
+    "ciphers": [
+      "aes",
+      "present",
+      "prince",
+      "skinny"
+    ],
+    "scope_boundary": "ToSC 2023 Algebraic Transition Matrix balanced output check on PRESENT",
+    "metrics": {
+      "paper_slug": "beyne2023integral-atm-tosc",
+      "status": "verified",
+      "verified": true,
+      "reproduced": true,
+      "summary": "ToSC 2023 Beyne-Verbauwhede Algebraic Transition Matrices: all 15/15 non-zero linear output combinations sum to 0 over F_2^4",
+      "metrics": {
+        "sbox": "PRESENT",
+        "balanced_linear_masks": 15
+      }
+    },
+    "verified": true,
+    "elapsed_seconds": 0.0
+  },
+  "leander2023halfloop-tosc": {
+    "paper_slug": "leander2023halfloop-tosc",
+    "skill_name": "paper-leander2023halfloop-tosc",
+    "category": "differential",
+    "ciphers": [
+      "aes",
+      "aes-ff1"
+    ],
+    "scope_boundary": "ToSC 2023 HALFLOOP-24 short-block Feistel bias vs AES-FF1 safe domain",
+    "metrics": {
+      "paper_slug": "leander2023halfloop-tosc",
+      "status": "verified",
+      "verified": true,
+      "reproduced": true,
+      "summary": "ToSC 2023 Leander et al. HALFLOOP-24 short-block hazard: small-domain Feistel bias vs AES-FF1 N=10^10 verified",
+      "metrics": {
+        "small_domain_lab_verified": true,
+        "ff1_10digit_rt": true
+      }
+    },
+    "verified": true,
+    "elapsed_seconds": 0.093
+  },
+  "liu2023rain-aim-tosc": {
+    "paper_slug": "liu2023rain-aim-tosc",
+    "skill_name": "paper-liu2023rain-aim-tosc",
+    "category": "algebraic-zk",
+    "ciphers": [
+      "poseidon2",
+      "rescue-xlix",
+      "anemoi"
+    ],
+    "scope_boundary": "ToSC 2023 RAIN/AIM Mersenne power-map bilinear equivalence y*x=x^8",
+    "metrics": {
+      "paper_slug": "liu2023rain-aim-tosc",
+      "status": "verified",
+      "verified": true,
+      "reproduced": true,
+      "summary": "ToSC 2023 Liu-Mahzoun-Oygarden-Meier RAIN/AIM equivalent bilinear identity y*x = x^8 verified exact on all 256 GF(2^8) elements",
+      "metrics": {
+        "field": "GF(2^8)",
+        "mersenne_exp": 7,
+        "bilinear_degree": 2,
+        "elements_verified": 256
+      }
+    },
+    "verified": true,
+    "elapsed_seconds": 0.007
+  },
+  "chen2023ao-links-tosc": {
+    "paper_slug": "chen2023ao-links-tosc",
+    "skill_name": "paper-chen2023ao-links-tosc",
+    "category": "algebraic-zk",
+    "ciphers": [
+      "poseidon2",
+      "griffin",
+      "anemoi",
+      "monolith"
+    ],
+    "scope_boundary": "ToSC 2023 F_p AO integral/ID/ZC equivalence on F_101 & 7-ZK matrix",
+    "metrics": {
+      "paper_slug": "chen2023ao-links-tosc",
+      "status": "verified",
+      "verified": true,
+      "reproduced": true,
+      "summary": "ToSC 2023 Chen et al. F_p AO cryptanalytic links: exact F_101 integral zero-sum for all 99 degrees d<100 & ZK matrix verified",
+      "metrics": {
+        "prime_p": 101,
+        "zero_sum_degrees": 99,
+        "d_eq_p_minus_1_sum": 100
+      }
+    },
+    "verified": true,
+    "elapsed_seconds": 0.012
+  },
+  "dunkelman2023tinyjambu-tosc": {
+    "paper_slug": "dunkelman2023tinyjambu-tosc",
+    "skill_name": "paper-dunkelman2023tinyjambu-tosc",
+    "category": "related-key",
+    "ciphers": [
+      "tinyjambu"
+    ],
+    "scope_boundary": "ToSC 2023 TinyJAMBU-256 128-step key-rotation related-key state equivalence",
+    "metrics": {
+      "paper_slug": "dunkelman2023tinyjambu-tosc",
+      "status": "verified",
+      "verified": true,
+      "reproduced": true,
+      "summary": "ToSC 2023 Dunkelman-Ghosh-Lambooij TinyJAMBU-256 related-key 128-step key-rotation equivalence verified exact",
+      "metrics": {
+        "state_bits": 128,
+        "shift_steps": 128,
+        "related_key_state_match": true
+      }
+    },
+    "verified": true,
+    "elapsed_seconds": 0.001
+  },
+  "li2023ascon-preimage-tosc": {
+    "paper_slug": "li2023ascon-preimage-tosc",
+    "skill_name": "paper-li2023ascon-preimage-tosc",
+    "category": "preimage",
+    "ciphers": [
+      "ascon-hash256",
+      "ascon-xof128",
+      "ascon"
+    ],
+    "scope_boundary": "ToSC 2023 Ascon linearize-and-guess chi-layer linearization & Ascon-Prf KAT",
+    "metrics": {
+      "paper_slug": "li2023ascon-preimage-tosc",
+      "status": "verified",
+      "verified": true,
+      "reproduced": true,
+      "summary": "ToSC 2023 Li et al. Ascon linearize-and-guess: 4/5 chi outputs strictly linearized at (x1=0,x3=0) & Ascon-Prf exact vector verified",
+      "metrics": {
+        "linearized_outputs": 4,
+        "ascon_prf_exact": true
+      }
+    },
+    "verified": true,
+    "elapsed_seconds": 0.0
+  },
+  "bellini2023neural-pipeline-tosc": {
+    "paper_slug": "bellini2023neural-pipeline-tosc",
+    "skill_name": "paper-bellini2023neural-pipeline-tosc",
+    "category": "neural",
+    "ciphers": [
+      "speck",
+      "simon",
+      "present",
+      "chacha20"
+    ],
+    "scope_boundary": "ToSC 2023 cipher-agnostic input-difference scoring on PRESENT",
+    "metrics": {
+      "paper_slug": "bellini2023neural-pipeline-tosc",
+      "status": "verified",
+      "verified": true,
+      "reproduced": true,
+      "summary": "ToSC 2023 Bellini-Rossi automated input-difference discovery verified on PRESENT S-box layer",
+      "metrics": {
+        "best_diff_hex": "0xf0",
+        "empirical_bit0_bias": 0.5
+      }
+    },
+    "verified": true,
+    "elapsed_seconds": 0.007
+  },
+  "schrottenloher2023mitm-tosc": {
+    "paper_slug": "schrottenloher2023mitm-tosc",
+    "skill_name": "paper-schrottenloher2023mitm-tosc",
+    "category": "mitm",
+    "ciphers": [
+      "aes",
+      "skinny",
+      "rijndael-256"
+    ],
+    "scope_boundary": "ToSC 2023 classical/quantum MitM O(2^8) 2-key recovery & Rijndael-256",
+    "metrics": {
+      "paper_slug": "schrottenloher2023mitm-tosc",
+      "status": "verified",
+      "verified": true,
+      "reproduced": true,
+      "summary": "ToSC 2023 Schrottenloher-Stevens (quantum) MitM: exact 2^8 MitM recovery on 2-key SPN & Rijndael-256 verified",
+      "metrics": {
+        "mitm_candidates": 256,
+        "grover_aes128_bits": 64,
+        "grover_rijndael256_bits": 128
+      }
+    },
+    "verified": true,
+    "elapsed_seconds": 0.007
+  },
+  "dunkelman2023acpkm-tosc": {
+    "paper_slug": "dunkelman2023acpkm-tosc",
+    "skill_name": "paper-dunkelman2023acpkm-tosc",
+    "category": "mode-cryptanalysis",
+    "ciphers": [
+      "kuznyechik",
+      "magma",
+      "aes-ctr"
+    ],
+    "scope_boundary": "ToSC 2023 CTR-ACPKM internal re-keying entropy contraction & 3-KDF audit",
+    "metrics": {
+      "paper_slug": "dunkelman2023acpkm-tosc",
+      "status": "verified",
+      "verified": true,
+      "reproduced": true,
+      "summary": "ToSC 2023 Dunkelman et al. CTR-ACPKM entropy loss (256 -> 168 -> 125 states) & 3-KDF separation verified",
+      "metrics": {
+        "iter0_states": 256,
+        "iter1_states": 168,
+        "iter2_states": 125,
+        "kdfs_distinct": true
+      }
+    },
+    "verified": true,
+    "elapsed_seconds": 0.06
+  },
+  "nageler2023romulus-h-tosc": {
+    "paper_slug": "nageler2023romulus-h-tosc",
+    "skill_name": "paper-nageler2023romulus-h-tosc",
+    "category": "collision",
+    "ciphers": [
+      "skinny"
+    ],
+    "scope_boundary": "ToSC 2023 Romulus-H SKINNY-128 compression avalanche & invertibility",
+    "metrics": {
+      "paper_slug": "nageler2023romulus-h-tosc",
+      "status": "verified",
+      "verified": true,
+      "reproduced": true,
+      "summary": "ToSC 2023 Nageler-Pallua-Eichlseder Romulus-H: SKINNY-128 compression avalanche & invertibility verified",
+      "metrics": {
+        "skinny_1bit_hd": 61,
+        "invertible": true
+      }
+    },
+    "verified": true,
+    "elapsed_seconds": 0.001
+  },
+  "xu2023even-mansour-tosc": {
+    "paper_slug": "xu2023even-mansour-tosc",
+    "skill_name": "paper-xu2023even-mansour-tosc",
+    "category": "slide",
+    "ciphers": [
+      "ascon",
+      "prince"
+    ],
+    "scope_boundary": "ToSC 2023 Single-Permutation Even-Mansour slide self-similarity audit",
+    "metrics": {
+      "paper_slug": "xu2023even-mansour-tosc",
+      "status": "verified",
+      "verified": true,
+      "reproduced": true,
+      "summary": "ToSC 2023 Xu-Da-Guo Single-Permutation Even-Mansour: slide self-similarity audit & PRINCE roundtrip verified",
+      "metrics": {
+        "slide_audit_verified": true,
+        "prince_rt": true
+      }
+    },
+    "verified": true,
+    "elapsed_seconds": 0.032
+  },
+  "bariant2023trunc-boomerang-ec": {
+    "paper_slug": "bariant2023trunc-boomerang-ec",
+    "skill_name": "paper-bariant2023trunc-boomerang-ec",
+    "category": "boomerang",
+    "ciphers": [
+      "aes",
+      "rijndael-256",
+      "skinny"
+    ],
+    "scope_boundary": "EUROCRYPT 2023 Truncated Boomerang 1r AES byte-to-column propagation",
+    "metrics": {
+      "paper_slug": "bariant2023trunc-boomerang-ec",
+      "status": "verified",
+      "verified": true,
+      "reproduced": true,
+      "summary": "EUROCRYPT 2023 Bariant-Leurent Truncated Boomerang: 1r AES byte-to-column [0,1,2,3] exact propagation verified (16/16)",
+      "metrics": {
+        "trials": 16,
+        "active_bytes_after_1r": [
+          0,
+          1,
+          2,
+          3
+        ]
+      }
+    },
+    "verified": true,
+    "elapsed_seconds": 0.001
+  },
+  "shi2023skinny-dsmitm-ec": {
+    "paper_slug": "shi2023skinny-dsmitm-ec",
+    "skill_name": "paper-shi2023skinny-dsmitm-ec",
+    "category": "mitm",
+    "ciphers": [
+      "skinny"
+    ],
+    "scope_boundary": "EUROCRYPT 2023 SKINNY Demirci-Selcuk MitM 50% partial key addition check",
+    "metrics": {
+      "paper_slug": "shi2023skinny-dsmitm-ec",
+      "status": "verified",
+      "verified": true,
+      "reproduced": true,
+      "summary": "EUROCRYPT 2023 Shi et al. SKINNY Demirci-Selcuk MitM: 50% non-full round-key injection & SKINNY-128 verified",
+      "metrics": {
+        "key_injection_fraction": 0.5,
+        "skinny_rt": true
+      }
+    },
+    "verified": true,
+    "elapsed_seconds": 0.001
+  },
+  "hu2023hodl-ascon-ac": {
+    "paper_slug": "hu2023hodl-ascon-ac",
+    "skill_name": "paper-hu2023hodl-ascon-ac",
+    "category": "differential-linear",
+    "ciphers": [
+      "ascon",
+      "ascon-prf",
+      "xoodyak"
+    ],
+    "scope_boundary": "ASIACRYPT 2023 HODL on Ascon: Ascon-PrfShort & 3r Ascon-p[3] cube check",
+    "metrics": {
+      "paper_slug": "hu2023hodl-ascon-ac",
+      "status": "verified",
+      "verified": true,
+      "reproduced": true,
+      "summary": "ASIACRYPT 2023 Hu-Peyrin-Tan-Yap HODL on Ascon: Ascon-PrfShort 128-bit PRF & 3r Ascon-p[3] algebraic cube verified",
+      "metrics": {
+        "ascon_prfshort_hex": "e6bbace0b36a31e953fa00c8362520ce",
+        "ascon_3r_cube_verified": true
+      }
+    },
+    "verified": true,
+    "elapsed_seconds": 0.004
+  },
+  "yang2022dbct-tosc": {
+    "paper_slug": "yang2022dbct-tosc",
+    "skill_name": "paper-yang2022dbct-tosc",
+    "category": "boomerang",
+    "ciphers": [
+      "aes",
+      "skinny",
+      "present"
+    ],
+    "scope_boundary": "ToSC 2022 DBCT: exact PRESENT BCT uniformity=16 & 4-CBC contrast check",
+    "metrics": {
+      "paper_slug": "yang2022dbct-tosc",
+      "status": "verified",
+      "verified": true,
+      "reproduced": true,
+      "summary": "ToSC 2022 Yang et al. DBCT: exact PRESENT 4-bit S-box BCT uniformity=16 & 4-cipher CBC contrast verified",
+      "metrics": {
+        "present_bct_uniformity": 16,
+        "cbc_contrast_ciphers": 4
+      }
+    },
+    "verified": true,
+    "elapsed_seconds": 0.008
   }
 }

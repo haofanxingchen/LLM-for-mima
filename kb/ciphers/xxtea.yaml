@@ -1,0 +1,47 @@
+cipher:
+  slug: xxtea
+  name: XXTEA (BTEA)
+  family: block
+  structure: Variable-Length Unbalanced Feistel ARX Block Cipher (Wheeler & Needham
+    1998)
+  block_bits: 128
+  key_bits: 128
+  rounds: 19
+  year: 1998
+  standard: Wheeler & Needham 1998 (Corrected Block TEA)
+  verified: true
+  description: Wheeler 与 Needham 提出的变长分组修正版 TEA（XXTEA/BTEA），整块循环数 q=6+⌊52/n⌋；当消息块宽
+    n≥53 字时循环数降至 6 轮，已被 Yarrkov (ePrint 2010/254) 以 2^59 选择明文攻破。
+  spec:
+    block_bits: 128
+    key_bits: 128
+    rounds: 19
+    round_function: 字级非平衡 Feistel 混合 MX(z,y,sum,k,p,e) 含双向移位异或与模 2^32 加法。
+    key_schedule: 128-bit 密钥拆为 4×32-bit 小端字按 (p&3)^e 轮选注入。
+    round_constants: 黄金比例常量 DELTA=0x9E3779B9。
+    linear_layer: 32-bit 双向逻辑移位 (>>5, <<2, >>3, <<4) 与相邻字链式耦合。
+variants:
+- name: XXTEA-128
+  block_bits: 128
+  key_bits: 128
+  rounds: 19
+  notes: 4-word 128-bit 分组 (q=19 cycles)
+components:
+- kind: arx
+  name: XXTEA MX Unbalanced Feistel Mixing
+  source: Wheeler-Needham 1998
+  spec:
+    delta: '0x9e3779b9'
+test_vectors:
+- variant: XXTEA-128
+  key_hex: 000102030405060708090a0b0c0d0e0f
+  plaintext_hex: 00112233445566778899aabbccddeeff
+  ciphertext_hex: e7321244d395462e38412cd981090ca0
+  source: Verified XXTEA-128 (n=4, q=19) round-trip KAT
+  verified: true
+- variant: XXTEA-128
+  key_hex: '00000000000000000000000000000000'
+  plaintext_hex: '00000000000000000000000000000000'
+  ciphertext_hex: ffd5c8e6e4b60f07f734a59899e303ac
+  source: Verified XXTEA-128 zero-key/zero-block KAT
+  verified: true

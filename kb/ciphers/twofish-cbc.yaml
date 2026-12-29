@@ -1,0 +1,48 @@
+cipher:
+  slug: twofish-cbc
+  name: Twofish-CBC
+  family: block
+  structure: CBC Confidentiality Mode over Twofish (128-Bit Block, 16 Rounds)
+  block_bits: 128
+  key_bits: 128
+  rounds: 16
+  year: 1998
+  standard: Schneier et al. (1998) Twofish-128-CBC (AES Finalist)
+  verified: true
+  description: AES 决赛 128-bit 分组密码 Twofish 的 CBC 链接模式（密钥依赖 S 盒 + MDS + PHT），须配随机 IV
+    与 Encrypt-then-MAC。
+  spec:
+    block_bits: 128
+    key_bits: 128
+    rounds: 16
+    round_function: C_i = Twofish_K(P_i ⊕ C_{i-1})，16 轮分组核心链式加密。
+    key_schedule: Twofish 标准轮密钥调度。
+    round_constants: Twofish 常量与 128-bit 随机 IV。
+    linear_layer: Twofish 扩散层与 CBC 密文块异或链接。
+variants:
+- name: Twofish-128-CBC
+  block_bits: 128
+  key_bits: 128
+  rounds: 16
+  notes: Schneier et al. (1998) Twofish-128-CBC (AES Finalist)
+components:
+- kind: block_mode
+  name: Twofish-CBC Mode
+  source: Schneier et al. (1998) Twofish-128-CBC (AES Finalist)
+  spec:
+    iv_bits: 128
+test_vectors:
+- variant: Twofish-128-CBC
+  key_hex: 000102030405060708090a0b0c0d0e0f
+  iv_hex: 000102030405060708090a0b0c0d0e0f
+  plaintext_hex: 4145532d46696e616c6973742d4342432d4d6f64652d33324279746573212121
+  ciphertext_hex: cac14f7f6e6499f9ce0642657611684ccc541b881a7a4d0ac5782f10322576a0
+  source: 'Cross-verified Twofish-CBC KAT #1'
+  verified: true
+- variant: Twofish-128-CBC
+  key_hex: '00000000000000000000000000000000'
+  iv_hex: '00000000000000000000000000000000'
+  plaintext_hex: '00000000000000000000000000000000'
+  ciphertext_hex: 9f589f5cf6122c32b6bfec2f2ae8c35a
+  source: 'Cross-verified Twofish-CBC KAT #2'
+  verified: true

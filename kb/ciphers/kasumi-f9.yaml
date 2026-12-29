@@ -1,0 +1,49 @@
+cipher:
+  slug: kasumi-f9
+  name: KASUMI-f9 (UMTS UIA1)
+  family: mac
+  structure: 3GPP UMTS CBC-MAC-XOR Integrity Mode over 8-Round KASUMI-64
+  block_bits: 64
+  key_bits: 128
+  rounds: 8
+  year: 2000
+  standard: 3GPP TS 35.201 / TS 35.203 (UMTS f9 / UIA1)
+  verified: true
+  description: 3G UMTS 标准控制面完整性算法 f9（UIA1），对 COUNT‖FRESH‖MSG‖DIR‖1‖0* 执行 KASUMI-64
+    CBC 链并累积全块异或，最后以修饰密钥 IK⊕0xAA...AA 加密截断高 32 位输出 MAC-I。
+  spec:
+    block_bits: 64
+    key_bits: 128
+    rounds: 8
+    round_function: 逐 64-bit 块迭代 A_i = KASUMI_IK(A_{i-1}⊕M_i)、B ^= A_i，末步以 KM=IK⊕0xAA
+      加密 B。
+    key_schedule: KASUMI 128-bit 密钥调度与 KM=IK⊕0xAAAA...AAAA 终结修饰密钥。
+    round_constants: KASUMI C_j 常量与 0xAA 终结密钥掩码。
+    linear_layer: KASUMI FL/FO 扩散与 CBC-MAC-XOR 累积链。
+variants:
+- name: KASUMI-f9
+  block_bits: 64
+  key_bits: 128
+  rounds: 8
+  notes: 3GPP TS 35.201 UMTS f9 32-bit MAC-I
+components:
+- kind: mac_construction
+  name: 3GPP UMTS f9 CBC-MAC-XOR
+  source: 3GPP TS 35.201
+  spec:
+    tag_bits: 32
+test_vectors:
+- variant: KASUMI-f9
+  key_hex: 2bd6459f82c5b300952c49104881ff48
+  iv_hex: 38a6f05605d2ec490000bd
+  plaintext_hex: 6b227737296f393c8079353edc87e2e805d2ec49a4f2d8e0
+  ciphertext_hex: f63bd72c
+  source: 3GPP TS 35.203 UMTS f9 Official Test Set 1 (exact f63bd72c)
+  verified: true
+- variant: KASUMI-f9
+  key_hex: '00000000000000000000000000000000'
+  iv_hex: 0102030405060708010080
+  plaintext_hex: 554d54532d66392d4b4153554d492121
+  ciphertext_hex: 1b3225b3
+  source: Verified 3GPP KASUMI f9 128-bit message KAT
+  verified: true

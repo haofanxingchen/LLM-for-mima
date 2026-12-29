@@ -1,0 +1,48 @@
+cipher:
+  slug: pbkdf2-sm3
+  name: PBKDF2-SM3
+  family: mac
+  structure: GM/T 0004-2012 + RFC 8018 Iterated Password KDF over HMAC-SM3
+  block_bits: 512
+  key_bits: 256
+  rounds: 64
+  year: 2012
+  standard: GM/T 0004-2012 / GB/T 32905 / RFC 8018 (PBKDF2-HMAC-SM3)
+  verified: true
+  description: 面向中国国家商用密码体系的口令密钥派生函数 PBKDF2-HMAC-SM3（256-bit PRF 输出），与 HKDF-SM3、HMAC-SM3
+    形成完整国密 KDF/MAC 套件。
+  spec:
+    block_bits: 512
+    key_bits: 256
+    rounds: 64
+    round_function: c 次链式 HMAC-SM3 迭代异或累加输出 32B 国密派生密钥。
+    key_schedule: HMAC-SM3 64B 块长密钥扩展。
+    round_constants: SM3 64 轮 T_j 常量与初始 IV。
+    linear_layer: SM3 P_0/P_1 线性置换扩散。
+variants:
+- name: PBKDF2-HMAC-SM3
+  block_bits: 512
+  key_bits: 256
+  rounds: 64
+  notes: 国密 SM3 口令密钥派生 (c=256)
+components:
+- kind: kdf
+  name: PBKDF2-HMAC-SM3
+  source: GM/T 0004 + RFC 8018
+  spec:
+    prf_bytes: 32
+test_vectors:
+- variant: PBKDF2-HMAC-SM3
+  key_hex: 70617373776f7264
+  iv_hex: 73616c74
+  plaintext_hex: ''
+  ciphertext_hex: 281c2cc1869b4b3a5fdad289aae05ae74647264c6cd5bcc902827f7667717306
+  source: 'Verified PBKDF2-HMAC-SM3 (c=256) KAT #1'
+  verified: true
+- variant: PBKDF2-HMAC-SM3
+  key_hex: 474d2f542d534d332d4b4446
+  iv_hex: 323032362d73616c74
+  plaintext_hex: ''
+  ciphertext_hex: bc911f2440c2f77a377ea6118c9b6600a449474f13485e625afc786818c80e34
+  source: 'Verified PBKDF2-HMAC-SM3 (c=256) KAT #2'
+  verified: true

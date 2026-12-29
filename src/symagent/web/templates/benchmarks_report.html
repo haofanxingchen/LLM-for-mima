@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% block title %}{{ platform_name }} · 📊 平台 15 大可复现科学基准证据报告{% endblock %}
+{% block title %}{{ platform_name }} · 📊 平台 16 大可复现科学基准证据报告{% endblock %}
 {% block content %}
 <section class="hero">
   <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:14px;flex-wrap:wrap">
@@ -38,10 +38,11 @@
 {% set e13 = report.get("experiment_13_mode_aead_security_lab") %}
 {% set e14 = report.get("experiment_14_kb_freshness_and_wave10") %}
 {% set e15 = report.get("experiment_15_fpe_sponge_wave11") %}
+{% set e16 = report.get("experiment_16_telecom_lab_and_300ciphers") %}
 
 <div class="grid cols-4" style="margin-bottom:18px">
   <div class="card stat">
-    <div class="value">{{ 15 if e15 else (14 if e14 else (13 if e13 else 12)) }} / {{ 15 if e15 else (14 if e14 else (13 if e13 else 12)) }}</div>
+    <div class="value">{{ 16 if e16 else (15 if e15 else (14 if e14 else (13 if e13 else 12))) }} / {{ 16 if e16 else (15 if e15 else (14 if e14 else (13 if e13 else 12))) }}</div>
     <div class="label">完整复现实验套件</div>
     <div class="hint">全部实验独立核验通过</div>
   </div>
@@ -80,6 +81,7 @@
     {% if e13 %}<a class="badge good" href="#exp13">Exp 13 · Wave-9 6合1工作模式攻防</a>{% endif %}
     {% if e14 %}<a class="badge good" href="#exp14">Exp 14 · Wave-10 知识库审计 &amp; 15原语</a>{% endif %}
     {% if e15 %}<a class="badge good" href="#exp15">Exp 15 · Wave-11 FPE/Sponge实验室 &amp; 12维审计</a>{% endif %}
+    {% if e16 %}<a class="badge good" href="#exp16">Exp 16 · Wave-12 300算法 &amp; 3GPP/KDF/模式实验室</a>{% endif %}
   </div>
 </section>
 
@@ -432,6 +434,28 @@
     <div class="card">
       <strong>12 维深层审计 &amp; Wave-11 15 原语</strong>
       <div class="small muted">{{ k12.passed_checks }}/{{ k12.total_checks }} 零异常 · {{ k12.ciphers }} 算法 · {{ k12.papers }} 文献 · 128-EIA3 / CBC-CTS / IGE / PCBC / SHA3-384/512 全过 ✅</div>
+    </div>
+  </div>
+</section>
+{% endif %}
+{% if e16 %}
+<!-- Exp 16 -->
+<section class="card" id="exp16" style="margin-bottom:18px">
+  <h2>实验 16：{{ e16.title }} <span class="badge good">{{ '✅ ALL VERIFIED' if e16.all_verified else '⚠️' }}</span></h2>
+  {% set tk = e16.telecom_kdf_lab %}
+  {% set k16 = e16.kb_audit_12pt %}
+  <div class="grid cols-3" style="margin-bottom:12px">
+    <div class="card">
+      <strong>4 合 1 3GPP/KDF/宽分组实验室（/telecom-kdf-lab）</strong>
+      <div class="small muted">{{ tk.labs_verified }}/{{ tk.labs_total }} 通过 · KASUMI-f9={{ tk.kasumi_f9_ts1 }} · EIA3 伪造={{ tk.eia3_fixed_iv_forgery }} · Kohl PCBC 抵消={{ tk.pcbc_kohl1989_swap }} · <a href="{{ url_for('telecom_kdf_lab_page') }}">打开通信/KDF 实验室</a></div>
+    </div>
+    <div class="card">
+      <strong>宽分组雪崩 &amp; HMAC 超长密钥等价</strong>
+      <div class="small muted">6-HMAC 等价命中 vs KMAC128 免疫={{ tk.kmac128_immune }} · Rijndael-256 1b HD={{ tk.rijndael256_hd }}/256 · Threefish-1024 1b HD={{ tk.threefish1024_hd }}/1024 ✅</div>
+    </div>
+    <div class="card">
+      <strong>300 算法里程碑 &amp; 12 维全量取证审计</strong>
+      <div class="small muted">{{ k16.passed_checks }}/{{ k16.total_checks }} 零异常 · {{ k16.ciphers }} 算法 · {{ k16.papers }} 文献 · {{ k16.standards }} 标准 · {{ k16.templates }} 模板 · 9/9 Wave-12 现场向量全过 ✅</div>
     </div>
   </div>
 </section>

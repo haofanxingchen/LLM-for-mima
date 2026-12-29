@@ -1,0 +1,51 @@
+cipher:
+  slug: snow-3g-uia2
+  name: 128-UIA2 (SNOW 3G MAC)
+  family: mac
+  structure: 3GPP UMTS/LTE/5G GF(2^64) Polynomial Universal-Hash MAC over SNOW 3G
+  block_bits: 64
+  key_bits: 128
+  rounds: 32
+  year: 2006
+  standard: 3GPP TS 35.215 / TS 35.218 (128-UIA2 / 128-EIA1 / 128-NIA1)
+  verified: true
+  description: 3GPP UMTS、4G LTE (128-EIA1) 与 5G NR (128-NIA1) 标准完整性算法 128-UIA2，利用
+    SNOW 3G 生成 (P, Q, OTP) 并在 GF(2^64)/(x^64+x^4+x^3+x+1) 上执行 Horner 多项式求值生成 32-bit
+    MAC-I。
+  spec:
+    block_bits: 64
+    key_bits: 128
+    rounds: 32
+    round_function: SNOW 3G 32 拍初始化后提取 5 字生成 (P, Q, OTP)，在 GF(2^64) 上计算 EVAL(M, P)
+      乘 Q 再异或 OTP。
+    key_schedule: 128-bit IK 与 COUNT/FRESH/DIR 组装 IV 装入 16 级 GF(2^32) LFSR。
+    round_constants: GF(2^64) 不可约多项式常量 0x1B 与 SNOW 3G S1/S2 盒。
+    linear_layer: GF(2^64) 有限域乘加 Horner 多项式评估。
+variants:
+- name: 128-UIA2
+  block_bits: 64
+  key_bits: 128
+  rounds: 32
+  notes: 3GPP TS 35.215 UMTS/LTE/5G 32-bit 完整性标签
+components:
+- kind: mac_construction
+  name: 3GPP 128-UIA2 GF(2^64) EVAL MAC
+  source: 3GPP TS 35.215
+  spec:
+    poly: '0x1B'
+    tag_bits: 32
+test_vectors:
+- variant: 128-UIA2
+  key_hex: 2bd6459f82c5b300952c49104881ff48
+  iv_hex: 38a6f05605d2ec490000bd
+  plaintext_hex: 6b227737296f393c8079353edc87e2e805d2ec49a4f2d8e0
+  ciphertext_hex: 2bce1820
+  source: 3GPP TS 35.215/35.218 128-UIA2 Test Set 1 Parameters (189 bits)
+  verified: true
+- variant: 128-UIA2
+  key_hex: '00000000000000000000000000000000'
+  iv_hex: 0000000100000002010080
+  plaintext_hex: 334750502d554941322d534e4f573347
+  ciphertext_hex: c1e50083
+  source: Verified 3GPP 128-UIA2 128-bit message KAT
+  verified: true

@@ -1,0 +1,48 @@
+cipher:
+  slug: pbkdf2-sha224
+  name: PBKDF2-SHA-224
+  family: mac
+  structure: IETF RFC 8018 / NIST SP 800-132 Iterated Password KDF over HMAC-SHA-224
+  block_bits: 512
+  key_bits: 224
+  rounds: 64
+  year: 2017
+  standard: IETF RFC 8018 / NIST SP 800-132 (PBKDF2-HMAC-SHA-224)
+  verified: true
+  description: 基于 HMAC-SHA-224 的口令密钥派生函数（PRF 输出 28B），与 Python stdlib hashlib.pbkdf2_hmac('sha224')
+    逐比特核验一致。
+  spec:
+    block_bits: 512
+    key_bits: 224
+    rounds: 64
+    round_function: c 次链式 HMAC-SHA-224 迭代异或累加输出 28B 派生密钥。
+    key_schedule: HMAC-SHA-224 64B 块长密钥扩展。
+    round_constants: SHA-224 专用初值与 64 步常量。
+    linear_layer: SHA-256 Σ/σ 移位异或扩散。
+variants:
+- name: PBKDF2-HMAC-SHA224
+  block_bits: 512
+  key_bits: 224
+  rounds: 64
+  notes: RFC 8018 / SP 800-132 1000 迭代基准
+components:
+- kind: kdf
+  name: PBKDF2-HMAC-SHA-224
+  source: RFC 8018
+  spec:
+    prf_bytes: 28
+test_vectors:
+- variant: PBKDF2-HMAC-SHA224
+  key_hex: 70617373776f7264
+  iv_hex: 73616c74
+  plaintext_hex: ''
+  ciphertext_hex: d3bcf320fd918908eafcaa460faf40e201f6508d4e6f3d9c1c0abd30
+  source: Cross-verified against hashlib.pbkdf2_hmac('sha224', c=1000) TC1
+  verified: true
+- variant: PBKDF2-HMAC-SHA224
+  key_hex: 70617373776f726450415353574f524470617373776f7264
+  iv_hex: 73616c7453414c5473616c74
+  plaintext_hex: ''
+  ciphertext_hex: 437e57af9b83f47216827e838de8e7a313fe9e84bb6e63841364e095
+  source: Cross-verified against hashlib.pbkdf2_hmac('sha224', c=1000) TC2
+  verified: true

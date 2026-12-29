@@ -50,6 +50,7 @@ from .analysis import (
     sponge_zk_cryptanalysis_lab,
     spn_ciphers,
     spn_hull,
+    telecom_kdf_mode_lab,
     tweakey_analyzer,
     wide_trail,
 )
@@ -498,6 +499,16 @@ MCP_TOOLS: List[Dict[str, Any]] = [
             },
         },
     },
+    {
+        "name": "symagent_telecom_kdf_lab",
+        "description": "Run SymAgent's 4-in-1 3GPP Telecom Integrity, KDF/HMAC Equivalence & Legacy/Wide-Block Mode Lab: 3GPP KASUMI-f9/128-UIA2/128-EIA3 official vectors & fixed-IV XOR forgery vs Ascon-Prf/PrfShort, Kohl (1989) PCBC 2-block swap cancellation / AES-IGE / RFC 3962 & SM4 CBC-CTS / Sweet32 64-vs-128-vs-256-bit birthday matrix, RFC 2104 6-HMAC super-long-key equivalence vs KMAC128 + 6-KDF domain separation, and Yarrkov XXTEA cycle collapse + Rijndael-256/Threefish-1024 wide-block audit.",
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "mode": {"type": "string", "enum": ["all", "telecom_mac_trilogy", "legacy_mode_flaws", "hmac_kdf_equivalence", "wide_block_and_xxtea"], "default": "all"},
+            },
+        },
+    },
 ]
 
 
@@ -899,6 +910,9 @@ def call_tool(name: str, arguments: Dict[str, Any], *, db_path: Optional[Path] =
 
         if name == "symagent_sponge_zk_lab":
             return sponge_zk_cryptanalysis_lab.run_sponge_zk_cryptanalysis_lab(mode=str(args.get("mode") or "all"))
+
+        if name == "symagent_telecom_kdf_lab":
+            return telecom_kdf_mode_lab.run_telecom_kdf_mode_lab(mode=str(args.get("mode") or "all"))
 
         raise KeyError(f"unknown MCP tool: {name}")
     finally:

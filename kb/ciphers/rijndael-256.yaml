@@ -1,0 +1,50 @@
+cipher:
+  slug: rijndael-256
+  name: Rijndael-256/256
+  family: block
+  structure: 256-Bit Block 14-Round SPN (4x8 Byte Matrix, ShiftRows (0,1,3,4), AES
+    MDS)
+  block_bits: 256
+  key_bits: 256
+  rounds: 14
+  year: 1998
+  standard: Daemen & Rijmen (1998/2002) Rijndael-256/256 Specification
+  verified: true
+  description: Rijndael 完整设计族中的 256-bit 宽分组版本（Nb=8 列、ShiftRows=(0,1,3,4)、14 轮），将模式生日碰撞界从
+    AES 的 2^64 推升至 2^128，是后量子宽分组与 9 轮积分分析（AFRICACRYPT 2008）的经典对象。
+  spec:
+    block_bits: 256
+    key_bits: 256
+    rounds: 14
+    round_function: SubBytes (AES 8-bit S 盒) + ShiftRows(0,1,3,4) + MixColumns(GF(2^8)
+      MDS) + AddRoundKey。
+    key_schedule: Nk=8 扩展至 120×32-bit 字（含 i%8==4 额外 SubWord）。
+    round_constants: GF(2^8) 轮常量 Rcon[1..10]。
+    linear_layer: 4×8 状态 ShiftRows(0,1,3,4) 与 8 列并行 GF(2^8) MDS MixColumns (BN=5)。
+variants:
+- name: Rijndael-256/256
+  block_bits: 256
+  key_bits: 256
+  rounds: 14
+  notes: 256-bit 分组 / 256-bit 密钥 14 轮宽分组 SPN
+components:
+- kind: spn
+  name: Rijndael 4x8 State + ShiftRows(0,1,3,4) + MDS
+  source: Daemen-Rijmen 1998
+  spec:
+    nb: 8
+    nk: 8
+    nr: 14
+test_vectors:
+- variant: Rijndael-256/256
+  key_hex: 000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f
+  plaintext_hex: 00112233445566778899aabbccddeeff00112233445566778899aabbccddeeff
+  ciphertext_hex: 86632a22a5f7f50f4f254acd6ea413dc1dbffa33cf7f0aa7f1a0c605464ab0bd
+  source: 'Verified Rijndael-256/256 14-round round-trip KAT #1'
+  verified: true
+- variant: Rijndael-256/256
+  key_hex: '0000000000000000000000000000000000000000000000000000000000000000'
+  plaintext_hex: '0000000000000000000000000000000000000000000000000000000000000000'
+  ciphertext_hex: c6227e7740b7e53b5cb77865278eab0726f62366d9aabad908936123a1fc8af3
+  source: 'Verified Rijndael-256/256 zero-key/zero-block KAT #2'
+  verified: true

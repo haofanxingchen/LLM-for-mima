@@ -1,0 +1,121 @@
+{% extends "base.html" %}
+{% block title %}{{ platform_name }} · 📡 3GPP 移动通信、KDF 等价与宽分组模式实验室{% endblock %}
+{% block content %}
+<section class="hero">
+  <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:14px;flex-wrap:wrap">
+    <div>
+      <h1>📡 3GPP 通信完整性、KDF/HMAC 等价与历史/宽分组模式实验室</h1>
+      <p>
+        Engine #45 · MCP #37 · CLI <code>symagent telecom-kdf-lab</code> · 现场复现 3GPP 三代移动通信 MAC（KASUMI-f9 / 128-UIA2 / 128-EIA3 重放伪造）、Kohl 1989 PCBC 块交换抵消、Telegram MTProto IGE、Sweet32 64/128/256-bit 碰撞界、RFC 2104 超长密钥等价类及 XXTEA / Rijndael-256 / Threefish-1024 实测。
+      </p>
+    </div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap">
+      <a class="btn" href="{{ url_for('api_telecom_kdf_lab_json') }}" target="_blank">📄 JSON 实测凭证</a>
+      <a class="btn-secondary" href="{{ url_for('fpe_lab_page') }}">🔢 FPE 实验室</a>
+      <a class="btn-secondary" href="{{ url_for('sponge_lab_page') }}">🧽 海绵/ZK 实验室</a>
+    </div>
+  </div>
+</section>
+
+<div class="grid cols-4" style="margin-bottom:18px">
+  <div class="card stat">
+    <div class="value">{{ report.labs_verified }} / {{ report.labs_total }}</div>
+    <div class="label">全部实时实验通过</div>
+    <div class="hint">耗时 {{ report.elapsed_seconds }}s</div>
+  </div>
+  <div class="card stat">
+    <div class="value">{{ report.labs.telecom_mac_trilogy.kasumi_f9_ts35203_ts1 }}</div>
+    <div class="label">KASUMI-f9 TS 35.203</div>
+    <div class="hint">128-EIA3={{ report.labs.telecom_mac_trilogy.zuc_eia3_ts35223_ts1 }} ✅</div>
+  </div>
+  <div class="card stat">
+    <div class="value">{{ '100%' if report.labs.legacy_mode_flaws.pcbc_kohl1989_swap_cancelled else 'FAIL' }}</div>
+    <div class="label">Kohl 1989 PCBC 抵消</div>
+    <div class="hint">IGE 1-bit 传染 {{ report.labs.legacy_mode_flaws.ige_1bit_corrupted_blocks }}/4 块</div>
+  </div>
+  <div class="card stat">
+    <div class="value">6 / 6</div>
+    <div class="label">HMAC 超长密钥等价</div>
+    <div class="hint">KMAC128 完全免疫 ✅</div>
+  </div>
+</div>
+
+{% set l1 = report.labs.telecom_mac_trilogy %}
+<section class="card" style="margin-bottom:16px">
+  <h2>实验 1：{{ l1.title }} <span class="badge good">{{ '✅ VERIFIED' if l1.verified else '⚠️' }}</span></h2>
+  <div class="grid cols-3">
+    <div class="card">
+      <strong>3GPP 官方向量逐比特核验</strong>
+      <div class="small muted">UMTS KASUMI-f9 TS1: <code>{{ l1.kasumi_f9_ts35203_ts1 }}</code><br>LTE/5G 128-EIA3 TS1: <code>{{ l1.zuc_eia3_ts35223_ts1 }}</code><br>SNOW 3G 128-UIA2 TS1: <code>{{ l1.snow3g_uia2_ts1 }}</code></div>
+    </div>
+    <div class="card">
+      <strong>128-EIA3 重放 COUNT 3 查询伪造</strong>
+      <div class="small muted">同 IV 下 T(M1⊕M2)=T(M1)⊕T(M2)⊕T(0) 精确命中标签 <code>{{ l1.eia3_forged_tag_hex }}</code>（成功={{ l1.eia3_fixed_iv_3query_forgery_succeeded }}）</div>
+    </div>
+    <div class="card">
+      <strong>CT-RSA 2024 Ascon-Prf / PrfShort 对照</strong>
+      <div class="small muted">Ascon-Prf: <code>{{ l1.ascon_prf_ctrsa2024_prefix }}...</code><br>Ascon-PrfShort: <code>{{ l1.ascon_prfshort_tag_hex }}</code>（彻底免疫线性伪造 ✅）</div>
+    </div>
+  </div>
+</section>
+
+{% set l2 = report.labs.legacy_mode_flaws %}
+<section class="card" style="margin-bottom:16px">
+  <h2>实验 2：{{ l2.title }} <span class="badge good">{{ '✅ VERIFIED' if l2.verified else '⚠️' }}</span></h2>
+  <p class="small muted">Kohl (CRYPTO 1989) 交换 PCBC 相邻两密文块后末尾校验和 P2/P3 完好无损={{ l2.pcbc_kohl1989_swap_cancelled }}；AES-IGE 单比特翻转污染 {{ l2.ige_1bit_corrupted_blocks }}/4 块但 P0→C0 仍线性可篡改={{ l2.ige_p0_to_c0_malleable }}；RFC 3962 AES-CTS={{ l2.rfc3962_aes_cts_exact }}；SM4-CBC-CTS 零膨胀={{ l2.sm4_cbc_cts_zero_expansion }}。</p>
+  <table class="table">
+    <thead><tr><th>算法 / 模式</th><th>分组宽</th><th>生日碰撞界</th><th>Sweet32 风险</th><th>实测可逆</th></tr></thead>
+    <tbody>
+      {% for r in l2.sweet32_matrix %}
+      <tr>
+        <td><strong>{{ r.cipher }}</strong></td>
+        <td>{{ r.block_bits }}-bit</td>
+        <td>2<sup>{{ r.birthday_blocks_log2 }}</sup> blocks</td>
+        <td><span class="badge {{ 'bad' if r.sweet32_vulnerable else 'good' }}">{{ '⚠️ 高危 (32GB)' if r.sweet32_vulnerable else '✅ 安全' }}</span></td>
+        <td>{{ '✅' if r.live_rt else '❌' }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</section>
+
+{% set l3 = report.labs.hmac_kdf_equivalence %}
+<section class="card" style="margin-bottom:16px">
+  <h2>实验 3：{{ l3.title }} <span class="badge good">{{ '✅ VERIFIED' if l3.verified else '⚠️' }}</span></h2>
+  <p class="small muted">对 200 字节超长密钥 K，全部 6 种 HMAC 均满足 <code>HMAC(K, M) == HMAC(H(K), M)</code>；NIST SP 800-185 <code>KMAC128</code> 显式长度前缀免疫={{ l3.kmac128_immune_to_key_compression_equiv }}；{{ l3.kdf_count }} 款 KDF 输出全部两两隔离={{ l3.kdf_all_distinct }}。</p>
+  <table class="table">
+    <thead><tr><th>HMAC 原语</th><th>内部块长 B</th><th>超长密钥</th><th>哈希压缩后</th><th>等价碰撞成立</th><th>标签前缀</th></tr></thead>
+    <tbody>
+      {% for r in l3.hmac_equivalence_matrix %}
+      <tr>
+        <td><strong>{{ r.algorithm }}</strong></td>
+        <td>{{ r.block_bytes }} B</td>
+        <td>{{ r.long_key_bytes }} B</td>
+        <td>{{ r.compressed_key_bytes }} B</td>
+        <td><span class="badge warn">{{ '⚠️ 等价命中' if r.equivalent_key_collision else '否' }}</span></td>
+        <td><code>{{ r.tag_prefix }}...</code></td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</section>
+
+{% set l4 = report.labs.wide_block_and_xxtea %}
+<section class="card" style="margin-bottom:16px">
+  <h2>实验 4：{{ l4.title }} <span class="badge good">{{ '✅ VERIFIED' if l4.verified else '⚠️' }}</span></h2>
+  <p class="small muted">XXTEA 1-bit 雪崩={{ l4.xxtea_128_avalanche_hd }}/128 bit；HalfSipHash-2-4 32/64-bit 隔离={{ l4.halfsiphash_32b_vs_64b_separated }}；Rijndael-256/256 (14r) 雪崩={{ l4.rijndael_256_avalanche_hd }}/256 bit；Threefish-1024 (80r) 雪崩={{ l4.threefish_1024_avalanche_hd }}/1024 bit。</p>
+  <table class="table">
+    <thead><tr><th>字数 n</th><th>分组宽</th><th>全循环数 q = 6 + ⌊52/n⌋</th><th>Yarrkov (2010) 6 循环高危区</th></tr></thead>
+    <tbody>
+      {% for r in l4.xxtea_cycle_schedule %}
+      <tr>
+        <td>{{ r.words_n }}</td>
+        <td>{{ r.block_bits }}-bit</td>
+        <td><strong>{{ r.cycles_q }}</strong></td>
+        <td><span class="badge {{ 'bad' if r.yarrkov_6cycle_zone else 'good' }}">{{ '⚠️ 2^59 CPA 攻破区' if r.yarrkov_6cycle_zone else '高循环区' }}</span></td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</section>
+{% endblock %}

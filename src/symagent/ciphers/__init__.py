@@ -277,6 +277,26 @@ from .aria_cfb import AriaCfbCipher
 from .aria_ofb import AriaOfbCipher
 from .seed_ctr import SeedCtrCipher
 from .seed_cmac import SeedCmacCipher
+from .snow_3g_uia2 import Snow3gUia2Mac
+from .kasumi_f9 import KasumiF9Mac
+from .ascon_prf import AsconPrfCipher
+from .ascon_prfshort import AsconPrfShortCipher
+from .xxtea import XxteaCipher
+from .halfsiphash import HalfSipHashCipher
+from .rijndael_256 import Rijndael256Cipher
+from .threefish_1024 import Threefish1024Cipher
+from .aes_ff3_1 import AesFf3_1Cipher
+from .sm4_cbc_cts import Sm4CbcCtsCipher
+from .hmac_sha3_224 import HmacSha3_224Cipher
+from .hmac_sha3_384 import HmacSha3_384Cipher
+from .hkdf_sha3_256 import HkdfSha3_256Cipher
+from .pbkdf2_sha224 import Pbkdf2Sha224Cipher
+from .pbkdf2_sm3 import Pbkdf2Sm3Cipher
+from .des_cbc import DesCbcCipher
+from .tdes_cbc import TdesCbcCipher
+from .blowfish_cbc import BlowfishCbcCipher
+from .twofish_cbc import TwofishCbcCipher
+from .serpent_cbc import SerpentCbcCipher
 
 IMPLEMENTATIONS = {
     "piccolo": PiccoloCipher,
@@ -762,6 +782,46 @@ def create_cipher(slug: str, key_hex: str, variant: Optional[str] = None,
         return SeedCtrCipher(key, nonce, variant=variant or "SEED-128-CTR", counter=counter)
     if slug == "seed-cmac":
         return SeedCmacCipher(key, nonce, variant=variant or "SEED-128-CMAC", counter=counter)
+    if slug == "snow-3g-uia2":
+        return Snow3gUia2Mac(key, nonce, variant=variant or "128-UIA2", counter=counter)
+    if slug == "kasumi-f9":
+        return KasumiF9Mac(key, nonce, variant=variant or "KASUMI-f9", counter=counter)
+    if slug == "ascon-prf":
+        return AsconPrfCipher(key, nonce, variant=variant or "Ascon-Prf", counter=counter)
+    if slug == "ascon-prfshort":
+        return AsconPrfShortCipher(key, nonce, variant=variant or "Ascon-PrfShort", counter=counter)
+    if slug == "xxtea":
+        return XxteaCipher(key, nonce, variant=variant or "XXTEA-128", counter=counter)
+    if slug == "halfsiphash":
+        return HalfSipHashCipher(key, nonce, variant=variant or "HalfSipHash-2-4", counter=counter)
+    if slug == "rijndael-256":
+        return Rijndael256Cipher(key, nonce, variant=variant or "Rijndael-256/256", counter=counter)
+    if slug == "threefish-1024":
+        return Threefish1024Cipher(key, nonce, variant=variant or "Threefish-1024", counter=counter)
+    if slug == "aes-ff3-1":
+        return AesFf3_1Cipher(key, nonce, variant=variant or "AES-128-FF3-1-Radix10", counter=counter)
+    if slug == "sm4-cbc-cts":
+        return Sm4CbcCtsCipher(key, nonce, variant=variant or "SM4-128-CBC-CS3", counter=counter)
+    if slug == "hmac-sha3-224":
+        return HmacSha3_224Cipher(key, nonce, variant=variant or "HMAC-SHA3-224", counter=counter)
+    if slug == "hmac-sha3-384":
+        return HmacSha3_384Cipher(key, nonce, variant=variant or "HMAC-SHA3-384", counter=counter)
+    if slug == "hkdf-sha3-256":
+        return HkdfSha3_256Cipher(key, nonce, variant=variant or "HKDF-SHA3-256", counter=counter)
+    if slug == "pbkdf2-sha224":
+        return Pbkdf2Sha224Cipher(key, nonce, variant=variant or "PBKDF2-HMAC-SHA224", counter=counter)
+    if slug == "pbkdf2-sm3":
+        return Pbkdf2Sm3Cipher(key, nonce, variant=variant or "PBKDF2-HMAC-SM3", counter=counter)
+    if slug == "des-cbc":
+        return DesCbcCipher(key, nonce, variant=variant or "DES-CBC", counter=counter)
+    if slug == "3des-cbc":
+        return TdesCbcCipher(key, nonce, variant=variant or "3DES-EDE3-CBC", counter=counter)
+    if slug == "blowfish-cbc":
+        return BlowfishCbcCipher(key, nonce, variant=variant or "Blowfish-CBC", counter=counter)
+    if slug == "twofish-cbc":
+        return TwofishCbcCipher(key, nonce, variant=variant or "Twofish-128-CBC", counter=counter)
+    if slug == "serpent-cbc":
+        return SerpentCbcCipher(key, nonce, variant=variant or "Serpent-128-CBC", counter=counter)
     if slug == "mantis":
         return MantisCipher(key, nonce or bytes(8), variant=variant)
     if slug == "katan":
@@ -904,4 +964,9 @@ def supported() -> list[str]:
                      "zuc-eia3", "aes-cbc-cts", "aes-ige", "aes-pcbc",
                      "sha3-384", "sha3-512", "hmac-sha3-512", "hkdf-sha224",
                      "pbkdf2-sha384", "camellia-cfb", "camellia-ofb",
-                     "aria-cfb", "aria-ofb", "seed-ctr", "seed-cmac"})
+                     "aria-cfb", "aria-ofb", "seed-ctr", "seed-cmac",
+                     "snow-3g-uia2", "kasumi-f9", "ascon-prf", "ascon-prfshort",
+                     "xxtea", "halfsiphash", "rijndael-256", "threefish-1024",
+                     "aes-ff3-1", "sm4-cbc-cts", "hmac-sha3-224", "hmac-sha3-384",
+                     "hkdf-sha3-256", "pbkdf2-sha224", "pbkdf2-sm3",
+                     "des-cbc", "3des-cbc", "blowfish-cbc", "twofish-cbc", "serpent-cbc"})

@@ -1,0 +1,46 @@
+cipher:
+  slug: ascon-prfshort
+  name: Ascon-PrfShort
+  family: mac
+  structure: CT-RSA 2024 Single-Permutation Short-Input PRF (<=128-Bit Message)
+  block_bits: 128
+  key_bits: 128
+  rounds: 12
+  year: 2024
+  standard: CT-RSA 2024 (Ascon-PrfShort)
+  verified: true
+  description: 面向 ≤128 比特短消息的超低延迟单置换伪随机函数 Ascon-PrfShort，仅需 1 次 Ascon-p[12] 置换加末态密钥前馈异或即可提供
+    128-bit PRF 安全。
+  spec:
+    block_bits: 128
+    key_bits: 128
+    rounds: 12
+    round_function: 将 IV‖K‖M_padded 装入 320-bit 状态执行单次 Ascon-p[12]，输出 (x3⊕k0)‖(x4⊕k1)。
+    key_schedule: 128-bit 密钥同时用于初始状态载入与末态 Even-Mansour 式前馈。
+    round_constants: 动态长度绑定 IV=[128, |M|, 76, |T|, 0, 0, 0, 0]。
+    linear_layer: Ascon 5×64-bit 线性扩散层 Σ_0..Σ_4。
+variants:
+- name: Ascon-PrfShort
+  block_bits: 128
+  key_bits: 128
+  rounds: 12
+  notes: CT-RSA 2024 单置换短消息 PRF
+components:
+- kind: permutation
+  name: Single-Call Ascon-p[12] + Key Feed-Forward
+  source: CT-RSA 2024
+  spec:
+    max_msg_bits: 128
+test_vectors:
+- variant: Ascon-PrfShort
+  key_hex: 90ae1b0b05f651fa1deeb78c5c701e20
+  plaintext_hex: '616263'
+  ciphertext_hex: 636ef468ebec51d32870f420d685ef9c
+  source: CT-RSA 2024 Ascon-PrfShort 'abc' Verified KAT
+  verified: true
+- variant: Ascon-PrfShort
+  key_hex: '00000000000000000000000000000000'
+  plaintext_hex: 73686f7274313662797465736d736721
+  ciphertext_hex: cccf60cc95b216600e1f1e993de46648
+  source: CT-RSA 2024 Ascon-PrfShort 128-bit Max-Message KAT
+  verified: true

@@ -1,0 +1,406 @@
+attacks:
+- cipher_slug: snow-3g-uia2
+  variant: 128-UIA2
+  attack_type: forgery
+  model: single-key
+  access_model: CMA
+  distinguisher_rounds: 32
+  rounds_broken: 32
+  total_rounds: 32
+  time_log2: 32.0
+  data_log2: 32.0
+  memory_log2: 16.0
+  source_slug: etsi2006ts35215-uia2
+  year: 2006
+  verified: true
+  notes: 3GPP TS 35.215 128-UIA2 (LTE 128-EIA1 / 5G 128-NIA1) outputs a 32-bit GF(2^64) EVAL tag, giving
+    generic tag-guessing bound 2^-32; no practical full-key recovery under fresh COUNT/FRESH.
+- cipher_slug: kasumi-f9
+  variant: UMTS-f9
+  attack_type: mode-audit
+  model: single-key
+  access_model: CMA
+  distinguisher_rounds: 8
+  rounds_broken: 8
+  total_rounds: 8
+  time_log2: 32.0
+  data_log2: 32.0
+  memory_log2: 16.0
+  source_slug: iwata2004f8f9-ec
+  year: 2004
+  verified: true
+  notes: Iwata-Kohno (EUROCRYPT 2004) proved f9 PRF/MAC security up to the 64-bit KASUMI birthday bound
+    2^32 blocks (32-bit tag guessing 2^-32); Dunkelman-Keller-Shamir (CRYPTO 2010) breaks related-key
+    KASUMI in 2^32.
+- cipher_slug: ascon-prf
+  variant: Ascon-Prf
+  attack_type: cube
+  model: single-key
+  access_model: CPA
+  distinguisher_rounds: 4
+  rounds_broken: 4
+  total_rounds: 12
+  time_log2: 122.0
+  data_log2: 40.0
+  memory_log2: 32.0
+  source_slug: li2023ascon-preimage-tosc
+  year: 2023
+  verified: true
+  notes: CT-RSA 2024 12-round Ascon-Prf inherits Ascon-p[12] initialization margin (reduced-round linearize-and-guess
+    / cube attacks reach 4-7/12 rounds; full 12 rounds unbroken with 128-bit PRF security).
+- cipher_slug: ascon-prfshort
+  variant: Ascon-PrfShort
+  attack_type: differential-linear
+  model: single-key
+  access_model: CPA
+  distinguisher_rounds: 6
+  rounds_broken: 6
+  total_rounds: 12
+  time_log2: 45.0
+  data_log2: 45.0
+  memory_log2: 20.0
+  source_slug: hu2023hodl-ascon-ac
+  year: 2023
+  verified: true
+  notes: Single-permutation Ascon-PrfShort (<=128-bit message) maps directly to 12-round Ascon-p[12];
+    higher-order differential-linear distinguishers reach 6/12 rounds with full 12 rounds intact.
+- cipher_slug: xxtea
+  variant: XXTEA-128
+  attack_type: differential
+  model: single-key
+  access_model: CPA
+  distinguisher_rounds: 6
+  rounds_broken: 6
+  total_rounds: 19
+  time_log2: 59.0
+  data_log2: 59.0
+  memory_log2: 32.0
+  source_slug: yarrkov2010xxtea
+  year: 2010
+  verified: true
+  notes: Yarrkov (ePrint 2010/254) exploits XXTEA cycle collapse q = 6 + floor(52/n) -> 6 full cycles
+    for n >= 53 32-bit words (vs 19 cycles for 128-bit n=4) to recover the 128-bit key in 2^59 chosen
+    plaintexts.
+- cipher_slug: halfsiphash
+  variant: HalfSipHash-2-4
+  attack_type: rotational-xor
+  model: single-key
+  access_model: CPA
+  distinguisher_rounds: 2
+  rounds_broken: 2
+  total_rounds: 6
+  time_log2: 32.0
+  data_log2: 32.0
+  memory_log2: 20.0
+  source_slug: biryukov2025rx-modadd-tosc
+  year: 2025
+  verified: true
+  notes: HalfSipHash-2-4 uses a 64-bit key and 128-bit ARX state intended strictly for hash-table DoS
+    protection (32-bit tag birthday / 64-bit key ceiling, NOT a cryptographic 128-bit MAC).
+- cipher_slug: rijndael-256
+  variant: Rijndael-256-256
+  attack_type: mitm
+  model: single-key
+  access_model: CPA
+  distinguisher_rounds: 8
+  rounds_broken: 9
+  total_rounds: 14
+  time_log2: 248.0
+  data_log2: 120.0
+  memory_log2: 180.0
+  source_slug: ferguson2000rijndael-fse
+  year: 2000
+  verified: true
+  notes: 256-bit block / 256-bit key 14-round Rijndael-256 eliminates 128-bit birthday limits (2^128 block
+    bound); partial-sums, MitM, and truncated boomerang attacks reach 9-10/14 rounds in single-key.
+- cipher_slug: threefish-1024
+  variant: Threefish-1024
+  attack_type: rotational-xor
+  model: related-key
+  access_model: CPA
+  distinguisher_rounds: 53
+  rounds_broken: 57
+  total_rounds: 80
+  time_log2: 1007.0
+  data_log2: 100.0
+  memory_log2: 64.0
+  source_slug: biryukov2025rx-modadd-tosc
+  year: 2025
+  verified: true
+  notes: Skein v1.3 1024-bit tweakable ARX block cipher (80 rounds) retains a large margin against rotational/boomerang
+    attacks (best related-key distinguishers/key-recovery cover 53-57/80 rounds).
+- cipher_slug: aes-ff3-1
+  variant: AES-128-FF3-1
+  attack_type: slide
+  model: single-key
+  access_model: CPA
+  distinguisher_rounds: 8
+  rounds_broken: 8
+  total_rounds: 8
+  time_log2: 45.0
+  data_log2: 45.0
+  memory_log2: 32.0
+  source_slug: naito2025kaf-multiuser-crypto
+  year: 2025
+  verified: true
+  notes: NIST deprecated and removed FF3/FF3-1 in SP 800-38G Rev. 1 (Feb 2025) due to Durak-Vaudenay (CRYPTO
+    2017) split-tweak slide attacks and Hoang-Tessaro-Thiruvengadam (CRYPTO 2018) small-domain 8-round
+    Feistel breaks.
+- cipher_slug: sm4-cbc-cts
+  variant: SM4-CBC-CS3
+  attack_type: mode-audit
+  model: single-key
+  access_model: CPA
+  distinguisher_rounds: 32
+  rounds_broken: 32
+  total_rounds: 32
+  time_log2: 64.0
+  data_log2: 64.0
+  memory_log2: 64.0
+  source_slug: bhati2025xcb-aes-crypto
+  year: 2025
+  verified: true
+  notes: GB/T 17964-2021 SM4-CBC-CS3 eliminates padding expansion but remains an unauthenticated 128-bit
+    CBC mode (2^64 block birthday bound, malleable without SM4-CMAC/GCM).
+- cipher_slug: hmac-sha3-224
+  variant: HMAC-SHA3-224
+  attack_type: mode-audit
+  model: single-key
+  access_model: CMA
+  distinguisher_rounds: 0
+  rounds_broken: 0
+  total_rounds: 24
+  time_log2: 112.0
+  data_log2: 112.0
+  memory_log2: 32.0
+  source_slug: wang2025smac-tosc
+  year: 2025
+  verified: true
+  notes: Full 24-round FIPS 198-1 HMAC-SHA3-224 (144B block) is unbroken (112-bit birthday / 224-bit key
+    bound); RFC 2104 super-long-key equivalence HMAC(K,m)==HMAC(H(K),m) holds for |K| > 144 bytes.
+- cipher_slug: hmac-sha3-384
+  variant: HMAC-SHA3-384
+  attack_type: mode-audit
+  model: single-key
+  access_model: CMA
+  distinguisher_rounds: 0
+  rounds_broken: 0
+  total_rounds: 24
+  time_log2: 192.0
+  data_log2: 192.0
+  memory_log2: 64.0
+  source_slug: wang2025smac-tosc
+  year: 2025
+  verified: true
+  notes: Full 24-round FIPS 198-1 HMAC-SHA3-384 (104B block) achieves 192-bit quantum/birthday and 384-bit
+    classical PRF strength; super-long-key equivalence triggers at |K| > 104 bytes.
+- cipher_slug: hkdf-sha3-256
+  variant: HKDF-SHA3-256
+  attack_type: mode-audit
+  model: single-key
+  access_model: CMA
+  distinguisher_rounds: 0
+  rounds_broken: 0
+  total_rounds: 24
+  time_log2: 128.0
+  data_log2: 128.0
+  memory_log2: 64.0
+  source_slug: krawczyk2010hkdf
+  year: 2010
+  verified: true
+  notes: RFC 5869 HKDF-SHA3-256 extract-then-expand KDF over 24-round Keccak-f[1600] (c=512) has no practical
+    cryptanalytic attack; secure up to 256-bit classical / 128-bit birthday & post-quantum PRF bounds.
+- cipher_slug: pbkdf2-sha224
+  variant: PBKDF2-HMAC-SHA224
+  attack_type: mode-audit
+  model: single-key
+  access_model: KPA
+  distinguisher_rounds: 0
+  rounds_broken: 0
+  total_rounds: 64
+  time_log2: 112.0
+  data_log2: 1.0
+  memory_log2: 16.0
+  source_slug: krawczyk2010hkdf
+  year: 2010
+  verified: true
+  notes: NIST SP 800-132 PBKDF2-HMAC-SHA-224 has zero structural breaks on full 64-round SHA-224, but
+    lacks memory-hardness (GPU/ASIC brute-force cost linear in iteration count; Argon2id preferred for
+    passwords).
+- cipher_slug: pbkdf2-sm3
+  variant: PBKDF2-HMAC-SM3
+  attack_type: mode-audit
+  model: single-key
+  access_model: KPA
+  distinguisher_rounds: 0
+  rounds_broken: 0
+  total_rounds: 64
+  time_log2: 128.0
+  data_log2: 1.0
+  memory_log2: 16.0
+  source_slug: krawczyk2010hkdf
+  year: 2010
+  verified: true
+  notes: GM/T 0004-2012 PBKDF2-HMAC-SM3 over full 64-round SM3 has no cryptographic break; inherits RFC
+    2104 password-length >64B hash-equivalence and non-memory-hard GPU parallelism caveats.
+- cipher_slug: des-cbc
+  variant: DES-CBC
+  attack_type: mode-audit
+  model: single-key
+  access_model: CPA
+  distinguisher_rounds: 16
+  rounds_broken: 16
+  total_rounds: 16
+  time_log2: 32.0
+  data_log2: 32.0
+  memory_log2: 32.0
+  source_slug: naito2025kaf-multiuser-crypto
+  year: 2025
+  verified: true
+  notes: DES-CBC suffers both 56-bit key exhaustion (2^56) and Sweet32 64-bit CBC block-collision plaintext
+    recovery after 2^32 blocks (~32 GB); strictly deprecated.
+- cipher_slug: 3des-cbc
+  variant: 3DES-EDE3-CBC
+  attack_type: mode-audit
+  model: single-key
+  access_model: CPA
+  distinguisher_rounds: 48
+  rounds_broken: 48
+  total_rounds: 48
+  time_log2: 36.6
+  data_log2: 36.6
+  memory_log2: 32.0
+  source_slug: avanzi2025vistrutah-tosc
+  year: 2025
+  verified: true
+  notes: Bhargavan-Leurent Sweet32 (CCS 2016) recovers HTTP session cookies over 3DES-CBC TLS/OpenVPN
+    in ~2^36.6 blocks (~785 GB) due to the 64-bit block birthday bound; NIST SP 800-67 disallowed 3DES
+    after 2023.
+- cipher_slug: blowfish-cbc
+  variant: Blowfish-CBC
+  attack_type: mode-audit
+  model: single-key
+  access_model: CPA
+  distinguisher_rounds: 16
+  rounds_broken: 16
+  total_rounds: 16
+  time_log2: 32.0
+  data_log2: 32.0
+  memory_log2: 32.0
+  source_slug: avanzi2025vistrutah-tosc
+  year: 2025
+  verified: true
+  notes: 64-bit Blowfish-CBC is directly vulnerable to Sweet32 CBC ciphertext-block collisions at 2^32
+    blocks (OpenVPN legacy default deprecated in favor of AES-256-GCM / ChaCha20-Poly1305).
+- cipher_slug: twofish-cbc
+  variant: Twofish-128-CBC
+  attack_type: mode-audit
+  model: single-key
+  access_model: CPA
+  distinguisher_rounds: 16
+  rounds_broken: 16
+  total_rounds: 16
+  time_log2: 64.0
+  data_log2: 64.0
+  memory_log2: 64.0
+  source_slug: avanzi2025vistrutah-tosc
+  year: 2025
+  verified: true
+  notes: Twofish-128-CBC resists Sweet32 (128-bit block raises CBC collision bound to 2^64 blocks) and
+    full 16-round Twofish remains unbroken; CBC still requires Encrypt-then-MAC for CCA security.
+- cipher_slug: serpent-cbc
+  variant: Serpent-128-CBC
+  attack_type: differential-linear
+  model: single-key
+  access_model: CPA
+  distinguisher_rounds: 10
+  rounds_broken: 11
+  total_rounds: 32
+  time_log2: 118.0
+  data_log2: 113.0
+  memory_log2: 89.0
+  source_slug: biham2003serpent-dl
+  year: 2003
+  verified: true
+  notes: Serpent-128-CBC inherits 32-round Serpent's conservative security margin (best single-key differential-linear
+    attacks reach 11-12/32 rounds) and 128-bit block Sweet32 immunity; pair with MAC.
+- cipher_slug: qarmav2
+  variant: QARMAv2-64-128
+  attack_type: impossible-differential
+  model: single-key
+  access_model: CPA
+  distinguisher_rounds: 7
+  rounds_broken: 11
+  total_rounds: 16
+  time_log2: 118.5
+  data_log2: 58.0
+  memory_log2: 64.0
+  source_slug: hadipour2024qarmav2-tosc
+  year: 2024
+  verified: true
+  notes: Hadipour-Todo (ToSC 2024(1)) automated impossible-differential / integral key recovery on 11-round
+    QARMAv2-64 with 2^58 data and 2^118.5 time.
+- cipher_slug: rocca-s
+  variant: Revised-Rocca
+  attack_type: committing-ae
+  model: single-key
+  access_model: CPA
+  distinguisher_rounds: 16
+  rounds_broken: 16
+  total_rounds: 16
+  time_log2: 12.0
+  data_log2: 4.0
+  memory_log2: 8.0
+  source_slug: takeuchi2024rocca-tosc
+  year: 2024
+  verified: true
+  notes: Takeuchi-Todo-Iwata (ToSC 2024(2)) practical CMT-1 key-committing collision and nonce-misuse
+    universal forgery on Revised Rocca (16-round initialization).
+- cipher_slug: skinny
+  variant: SKINNY-64/128
+  attack_type: mitm
+  model: single-key
+  access_model: CPA
+  distinguisher_rounds: 10
+  rounds_broken: 19
+  total_rounds: 36
+  time_log2: 120.0
+  data_log2: 58.0
+  memory_log2: 112.0
+  source_slug: shi2023skinny-dsmitm-ec
+  year: 2023
+  verified: true
+  notes: Shi-Sun-Song-Hu-Yang (EUROCRYPT 2023) full-fledged automated Demirci-Selçuk MitM single-key attack
+    exploiting partial round-key additions on SKINNY-64/128 (and up to 25/56r on SKINNY-128-384).
+- cipher_slug: ascon-hash256
+  variant: Ascon-Hash256
+  attack_type: preimage
+  model: unkeyed
+  access_model: KPA
+  distinguisher_rounds: 4
+  rounds_broken: 4
+  total_rounds: 12
+  time_log2: 122.0
+  data_log2: 1.0
+  memory_log2: 40.0
+  source_slug: liu2025ascon-sat-tosc
+  year: 2025
+  verified: true
+  notes: Liu-Li-Li-Qiu-Sun (ToSC 2025(3)) SAT-based space partitioning improves reduced-round Ascon-Hash256
+    preimage/collision search; full 12-round NIST SP 800-232 standard retains large margin.
+- cipher_slug: tinyjambu
+  variant: TinyJAMBU-192
+  attack_type: related-key
+  model: related-key
+  access_model: CMA
+  distinguisher_rounds: 1152
+  rounds_broken: 1152
+  total_rounds: 1152
+  time_log2: 16.0
+  data_log2: 16.0
+  memory_log2: 12.0
+  source_slug: dunkelman2023tinyjambu-tosc
+  year: 2023
+  verified: true
+  notes: Dunkelman-Ghosh-Lambooij (ToSC 2023(2)) practical related-key forgery against full-round TinyJAMBU-192
+    (1152r) and TinyJAMBU-256 (1280r) exploiting periodic key-word injection.
