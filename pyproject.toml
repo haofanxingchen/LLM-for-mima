@@ -22,7 +22,7 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
-dev = ["pytest>=8.0"]
+dev = ["pytest>=8.0", "pytest-xdist>=3.5"]
 literature = ["pypdf>=6.0", "PyMuPDF>=1.24"]
 gpu = ["torch>=2.0"]
 explore = ["datasette>=0.65", "sqlite-utils>=3.36"]
@@ -39,3 +39,8 @@ where = ["src"]
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 addopts = "-q"
+markers = [
+  "fast: sub-second unit & KB integrity checks suitable for quick PR feedback",
+  "slow: long-running solver or full-suite sweeps",
+  "solver: formal CP-SAT / PySAT / Z3 / MILP solver tests",
+]

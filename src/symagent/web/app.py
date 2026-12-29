@@ -16,6 +16,8 @@ from ..research import context as context_lib
 from ..research import pipeline
 
 
+from . import explorer_cache as _ecache
+
 # Module-level caches for deterministic math explorers & DB-mtime-keyed audits/graphs
 # Deterministic explorer matrices depend only on immutable cipher definitions, while
 # DB-backed caches key on (db_file, st_size, st_mtime_ns) so isolated test DBs or
@@ -1572,56 +1574,64 @@ def create_app(db_path: Path | None = None) -> Flask:
 
     _sbox_explorer_cache = _SBOX_EXPLORER_CACHE
 
-    def _get_sbox_explorer_data() -> Dict[str, Any]:
-        if _sbox_explorer_cache:
-            return _sbox_explorer_cache
-        from ..analysis import sbox_analyzer, wide_trail
+    def _get_sbox_explorer_data(refresh: bool = False) -> Dict[str, Any]:
+        def _compute() -> Dict[str, Any]:
+            from ..analysis import sbox_analyzer, wide_trail
 
-        sb8 = sbox_analyzer.audit_all_8bit_sboxes()
-        sb4_rows = []
-        for slug, info in sorted(web_console_lib._sbox_registry().items()):
-            label = str(info["label"])
-            tbl = list(info["table"])
-            inv = sbox_analyzer.sbox_cryptographic_invariants(tbl)
-            sb4_rows.append({
-                "slug": slug,
-                "label": label,
-                "hex_table": "".join(f"{x:x}" for x in tbl),
-                "differential_uniformity": inv["differential_uniformity"],
-                "nonlinearity": inv["nonlinearity"],
-                "linearity": inv["linearity"],
-                "boomerang_uniformity": inv.get("boomerang_uniformity", 0),
-                "differential_branch_number": inv["differential_branch_number"],
-                "linear_branch_number": inv["linear_branch_number"],
-                "algebraic_degree": inv.get("max_component_degree", 0),
-                "min_component_degree": inv.get("min_component_degree", 0),
-                "graph_algebraic_immunity": inv.get("graph_algebraic_immunity", 0),
-                "fixed_points": len(inv.get("fixed_points") or []),
-                "is_involution": inv["is_involution"],
-                "is_optimal_4bit": bool(inv.get("is_optimal_4bit")),
-            })
-        wt = wide_trail.audit_all_diffusion_layers()
-        payload = {
-            "sbox8": sb8,
-            "sbox4": sb4_rows,
-            "wide_trail": wt,
-            "opt8_count": sum(1 for x in sb8["items"] if x["differential_uniformity"] == 4 and x["nonlinearity"] == 112),
-            "inv8_count": sum(1 for x in sb8["items"] if x["is_involution"]),
-            "zero_fp8": sum(1 for x in sb8["items"] if x["fixed_points_count"] == 0),
-            "opt4_count": sum(1 for x in sb4_rows if x["is_optimal_4bit"]),
-            "mds_count": sum(1 for x in wt["items"] if x["is_mds"]),
-        }
-        _sbox_explorer_cache.update(payload)
-        return _sbox_explorer_cache
+            sb8 = sbox_analyzer.audit_all_8bit_sboxes()
+            sb4_rows = []
+            for slug, info in sorted(web_console_lib._sbox_registry().items()):
+                label = str(info["label"])
+                tbl = list(info["table"])
+                inv = sbox_analyzer.sbox_cryptographic_invariants(tbl)
+                sb4_rows.append({
+                    "slug": slug,
+                    "label": label,
+                    "hex_table": "".join(f"{x:x}" for x in tbl),
+                    "differential_uniformity": inv["differential_uniformity"],
+                    "nonlinearity": inv["nonlinearity"],
+                    "linearity": inv["linearity"],
+                    "boomerang_uniformity": inv.get("boomerang_uniformity", 0),
+                    "differential_branch_number": inv["differential_branch_number"],
+                    "linear_branch_number": inv["linear_branch_number"],
+                    "algebraic_degree": inv.get("max_component_degree", 0),
+                    "min_component_degree": inv.get("min_component_degree", 0),
+                    "graph_algebraic_immunity": inv.get("graph_algebraic_immunity", 0),
+                    "fixed_points": len(inv.get("fixed_points") or []),
+                    "is_involution": inv["is_involution"],
+                    "is_optimal_4bit": bool(inv.get("is_optimal_4bit")),
+                })
+            wt = wide_trail.audit_all_diffusion_layers()
+            return {
+                "sbox8": sb8,
+                "sbox4": sb4_rows,
+                "wide_trail": wt,
+                "opt8_count": sum(1 for x in sb8["items"] if x["differential_uniformity"] == 4 and x["nonlinearity"] == 112),
+                "inv8_count": sum(1 for x in sb8["items"] if x["is_involution"]),
+                "zero_fp8": sum(1 for x in sb8["items"] if x["fixed_points_count"] == 0),
+                "opt4_count": sum(1 for x in sb4_rows if x["is_optimal_4bit"]),
+                "mds_count": sum(1 for x in wt["items"] if x["is_mds"]),
+            }
+
+        return _ecache.load_or_compute(
+            "sbox_explorer",
+            ("src/symagent/analysis/sbox_analyzer.py", "src/symagent/analysis/wide_trail.py"),
+            _compute,
+            refresh=refresh,
+            mem_cache=_sbox_explorer_cache,
+            mem_key="sbox_explorer",
+        )
 
     @app.route("/sbox-explorer")
     def sbox_explorer_page():
-        data = _get_sbox_explorer_data()
+        refresh = request.args.get("refresh", "0").strip() in ("1", "true", "yes")
+        data = _get_sbox_explorer_data(refresh=refresh)
         return render_template("sbox_explorer.html", **data)
 
     @app.route("/api/sbox-explorer.json")
     def api_sbox_explorer_json():
-        return jsonify(_get_sbox_explorer_data())
+        refresh = request.args.get("refresh", "0").strip() in ("1", "true", "yes")
+        return jsonify(_get_sbox_explorer_data(refresh=refresh))
 
     def _load_benchmarks_report() -> Dict[str, Any]:
         import json
@@ -1737,13 +1747,22 @@ def create_app(db_path: Path | None = None) -> Flask:
 
     _tweakey_explorer_cache = _TWEAKEY_EXPLORER_CACHE
 
-    def _get_tweakey_data(rounds: int) -> Dict[str, Any]:
+    def _get_tweakey_data(rounds: int, refresh: bool = False) -> Dict[str, Any]:
         r = 3 if rounds <= 3 else (5 if rounds >= 5 else 4)
-        if r not in _tweakey_explorer_cache:
+
+        def _compute() -> Dict[str, Any]:
             from ..analysis import tweakey_analyzer
 
-            _tweakey_explorer_cache[r] = tweakey_analyzer.audit_all_tweakey_ciphers(rounds=r, timeout=15.0)
-        return _tweakey_explorer_cache[r]
+            return tweakey_analyzer.audit_all_tweakey_ciphers(rounds=r, timeout=15.0)
+
+        return _ecache.load_or_compute(
+            f"tweakey_r{r}",
+            ("src/symagent/analysis/tweakey_analyzer.py",),
+            _compute,
+            refresh=refresh,
+            mem_cache=_tweakey_explorer_cache,
+            mem_key=r,
+        )
 
     @app.route("/tweakey-explorer")
     def tweakey_explorer_page():
@@ -1766,19 +1785,35 @@ def create_app(db_path: Path | None = None) -> Flask:
 
     _arx_explorer_cache = _ARX_EXPLORER_CACHE
 
-    def _get_arx_explorer_data() -> Dict[str, Any]:
-        if "arx" not in _arx_explorer_cache:
+    def _get_arx_explorer_data(refresh: bool = False) -> Dict[str, Any]:
+        def _compute() -> Dict[str, Any]:
             from ..analysis import arx_dl_analyzer
 
-            _arx_explorer_cache["arx"] = arx_dl_analyzer.audit_all_arx_dl(samples=2048, seed=2026)
-        return _arx_explorer_cache["arx"]
+            return arx_dl_analyzer.audit_all_arx_dl(samples=2048, seed=2026)
 
-    def _get_connectivity_data() -> Dict[str, Any]:
-        if "conn" not in _arx_explorer_cache:
+        return _ecache.load_or_compute(
+            "arx_explorer",
+            ("src/symagent/analysis/arx_dl_analyzer.py",),
+            _compute,
+            refresh=refresh,
+            mem_cache=_arx_explorer_cache,
+            mem_key="arx",
+        )
+
+    def _get_connectivity_data(refresh: bool = False) -> Dict[str, Any]:
+        def _compute() -> Dict[str, Any]:
             from ..analysis import connectivity_analyzer
 
-            _arx_explorer_cache["conn"] = connectivity_analyzer.audit_all_sbox_connectivity(bits="all")
-        return _arx_explorer_cache["conn"]
+            return connectivity_analyzer.audit_all_sbox_connectivity(bits="all")
+
+        return _ecache.load_or_compute(
+            "sbox_connectivity",
+            ("src/symagent/analysis/connectivity_analyzer.py",),
+            _compute,
+            refresh=refresh,
+            mem_cache=_arx_explorer_cache,
+            mem_key="conn",
+        )
 
     @app.route("/arx-explorer")
     def arx_explorer_page():
@@ -1832,26 +1867,50 @@ def create_app(db_path: Path | None = None) -> Flask:
 
     _impossible_zc_cache = _IMPOSSIBLE_ZC_CACHE
 
-    def _get_impossible_zc_data() -> Dict[str, Any]:
-        if "iz" not in _impossible_zc_cache:
+    def _get_impossible_zc_data(refresh: bool = False) -> Dict[str, Any]:
+        def _compute() -> Dict[str, Any]:
             from ..analysis import impossible_zc_analyzer
 
-            _impossible_zc_cache["iz"] = impossible_zc_analyzer.audit_all_impossible_and_zc()
-        return _impossible_zc_cache["iz"]
+            return impossible_zc_analyzer.audit_all_impossible_and_zc()
 
-    def _get_invariant_audit_data() -> Dict[str, Any]:
-        if "inv" not in _impossible_zc_cache:
+        return _ecache.load_or_compute(
+            "impossible_zc",
+            ("src/symagent/analysis/impossible_zc_analyzer.py",),
+            _compute,
+            refresh=refresh,
+            mem_cache=_impossible_zc_cache,
+            mem_key="iz",
+        )
+
+    def _get_invariant_audit_data(refresh: bool = False) -> Dict[str, Any]:
+        def _compute() -> Dict[str, Any]:
             from ..analysis import invariant_subspace_prover
 
-            _impossible_zc_cache["inv"] = invariant_subspace_prover.audit_all_invariants()
-        return _impossible_zc_cache["inv"]
+            return invariant_subspace_prover.audit_all_invariants()
 
-    def _get_slide_rx_audit_data() -> Dict[str, Any]:
-        if "srx" not in _impossible_zc_cache:
+        return _ecache.load_or_compute(
+            "invariant_audit",
+            ("src/symagent/analysis/invariant_subspace_prover.py",),
+            _compute,
+            refresh=refresh,
+            mem_cache=_impossible_zc_cache,
+            mem_key="inv",
+        )
+
+    def _get_slide_rx_audit_data(refresh: bool = False) -> Dict[str, Any]:
+        def _compute() -> Dict[str, Any]:
             from ..analysis import algebraic_slide_prover
 
-            _impossible_zc_cache["srx"] = algebraic_slide_prover.audit_all_algebraic_slide_rx()
-        return _impossible_zc_cache["srx"]
+            return algebraic_slide_prover.audit_all_algebraic_slide_rx()
+
+        return _ecache.load_or_compute(
+            "slide_rx_audit",
+            ("src/symagent/analysis/algebraic_slide_prover.py",),
+            _compute,
+            refresh=refresh,
+            mem_cache=_impossible_zc_cache,
+            mem_key="srx",
+        )
 
     @app.route("/formal-studio")
     def formal_studio_page():
@@ -2025,11 +2084,19 @@ def create_app(db_path: Path | None = None) -> Flask:
         return jsonify(key_wrap_xts_committing_lab.run_key_wrap_xts_committing_lab(mode=mode))
 
     def _get_key_recovery_lab_data(refresh: bool = False) -> Dict[str, Any]:
-        if refresh or "key_recovery_lab" not in _impossible_zc_cache:
+        def _compute() -> Dict[str, Any]:
             from ..analysis import key_recovery_stitcher
 
-            _impossible_zc_cache["key_recovery_lab"] = key_recovery_stitcher.run_key_recovery_stitching_lab("all")
-        return _impossible_zc_cache["key_recovery_lab"]
+            return key_recovery_stitcher.run_key_recovery_stitching_lab("all")
+
+        return _ecache.load_or_compute(
+            "key_recovery_lab",
+            ("src/symagent/analysis/key_recovery_stitcher.py", "src/symagent/analysis/spn_ciphers.py"),
+            _compute,
+            refresh=refresh,
+            mem_cache=_impossible_zc_cache,
+            mem_key="key_recovery_lab",
+        )
 
     @app.route("/key-recovery-lab")
     def key_recovery_lab_page():
@@ -2059,11 +2126,19 @@ def create_app(db_path: Path | None = None) -> Flask:
             return jsonify({"error": str(exc)}), 400
 
     def _get_zk_algebraic_lab_data(refresh: bool = False) -> Dict[str, Any]:
-        if refresh or "zk_algebraic_lab" not in _impossible_zc_cache:
+        def _compute() -> Dict[str, Any]:
             from ..analysis import zk_algebraic_solver
 
-            _impossible_zc_cache["zk_algebraic_lab"] = zk_algebraic_solver.run_zk_algebraic_solver("all")
-        return _impossible_zc_cache["zk_algebraic_lab"]
+            return zk_algebraic_solver.run_zk_algebraic_solver("all")
+
+        return _ecache.load_or_compute(
+            "zk_algebraic_lab",
+            ("src/symagent/analysis/zk_algebraic_solver.py",),
+            _compute,
+            refresh=refresh,
+            mem_cache=_impossible_zc_cache,
+            mem_key="zk_algebraic_lab",
+        )
 
     @app.route("/zk-algebraic-lab")
     def zk_algebraic_lab_page():
@@ -2085,6 +2160,20 @@ def create_app(db_path: Path | None = None) -> Flask:
         ck = _sqlite_cache_key(conn)
         if not refresh and ck is not None and _DB_AUDIT_CACHE.get("eval_key") == ck:
             return _DB_AUDIT_CACHE["eval_data"]
+        if not refresh:
+            disk_eval = ROOT / "data" / "symagent_eval_ablation.json"
+            if disk_eval.exists():
+                try:
+                    import json as _json
+
+                    cached = _json.loads(disk_eval.read_text(encoding="utf-8"))
+                    if isinstance(cached, dict) and cached.get("total_tasks") == 40 and cached.get("all_verified"):
+                        if ck is not None:
+                            _DB_AUDIT_CACHE["eval_key"] = ck
+                            _DB_AUDIT_CACHE["eval_data"] = cached
+                        return cached
+                except Exception:
+                    pass
         res = evals_benchmark.run_eval_ablation_suite(conn, record_db=False, export_paths=False)
         if ck is not None:
             _DB_AUDIT_CACHE["eval_key"] = ck
