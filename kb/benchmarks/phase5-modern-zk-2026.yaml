@@ -1,230 +1,233 @@
-# Phase 5 SOTA & Standard-Model Attack Benchmarks for Modern Lightweight, Low-Latency, NESSIE & ZK/FHE Ciphers (Ciphers #119-#130)
 attacks:
-  - cipher_slug: klein
-    variant: KLEIN-64
-    attack_type: truncated-differential
-    model: single-key
-    access_model: CPA
-    distinguisher_rounds: 6
-    rounds_broken: 8
-    total_rounds: 12
-    time_log2: 45.5
-    data_log2: 34.3
-    memory_log2: 32.0
-    source_slug: lallemand2014klein
-    year: 2014
-    verified: true
-    notes: "Single-key 8/12-round truncated differential key recovery on KLEIN-64 (Lallemand & Naya-Plasencia, FSE 2014): T=2^45.5, D=2^34.3."
-
-  - cipher_slug: klein
-    variant: KLEIN-80
-    attack_type: truncated-differential
-    model: single-key
-    access_model: CPA
-    distinguisher_rounds: 8
-    rounds_broken: 10
-    total_rounds: 16
-    time_log2: 66.5
-    data_log2: 48.0
-    memory_log2: 40.0
-    source_slug: lallemand2014klein
-    year: 2014
-    verified: true
-    notes: "Single-key 10/16-round truncated differential key recovery on KLEIN-80 (Lallemand & Naya-Plasencia, FSE 2014): T=2^66.5 < 2^80."
-
-  - cipher_slug: printcipher
-    variant: PRINTcipher-48
-    attack_type: invariant-subspace
-    model: weak-key
-    access_model: CPA
-    distinguisher_rounds: 48
-    rounds_broken: 48
-    total_rounds: 48
-    time_log2: 52.0
-    data_log2: 2.0
-    memory_log2: 16.0
-    source_slug: leander2011invariant
-    year: 2011
-    verified: true
-    notes: "Landmark CRYPTO 2011 origin of Invariant Subspace Cryptanalysis (Leander, Abdelraheem, AlKhzaimi & Zenner): breaks full 48/48 rounds of PRINTcipher-48 for a class of 2^51 weak keys using only 2 chosen plaintexts."
-
-  - cipher_slug: princev2
-    variant: PRINCEv2
-    attack_type: integral-division-property
-    model: single-key
-    access_model: CPA
-    distinguisher_rounds: 6
-    rounds_broken: 8
-    total_rounds: 12
-    balanced_bits: 64
-    time_log2: 112.0
-    data_log2: 60.0
-    memory_log2: 64.0
-    source_slug: m47-prince-princev2-2020-2023
-    year: 2023
-    verified: true
-    notes: "Best single-key non-biclique attack on PRINCEv2: 8/12-round division-property integral attack (T=2^112, D=2^60); full 12-round PRINCEv2 maintains 112-bit security goal."
-
-  - cipher_slug: princev2
-    variant: PRINCEv2
-    attack_type: biclique
-    model: single-key
-    access_model: CPA
-    distinguisher_rounds: 12
-    rounds_broken: 12
-    total_rounds: 12
-    time_log2: 127.0
-    data_log2: 40.0
-    memory_log2: 40.0
-    source_slug: curated-2026-princev2-biclique
-    year: 2026
-    verified: true
-    notes: "Full 12/12-round PRINCEv2 biclique analysis (T=2^127.0, marginal speedup over 2^128 exhaustive search, not threatening 112-bit design bound)."
-
-  - cipher_slug: qarmav2
-    variant: QARMAv2-64
-    attack_type: impossible-differential
-    model: related-tweak
-    access_model: CPA
-    distinguisher_rounds: 8
-    rounds_broken: 10
-    total_rounds: 16
-    time_log2: 118.0
-    data_log2: 60.0
-    memory_log2: 64.0
-    source_slug: eprint-2023-1701
-    year: 2024
-    verified: true
-    notes: "10/16-round automated impossible-differential / integral cryptanalysis on QARMAv2-64 (ePrint 2023/1701); full 16-round QARMAv2-64 retains a 37.5% round margin."
-
-  - cipher_slug: orthros
-    variant: Orthros-128
-    attack_type: integral-dual-branch
-    model: single-key
-    access_model: CPA
-    distinguisher_rounds: 6
-    rounds_broken: 8
-    total_rounds: 12
-    balanced_bits: 128
-    time_log2: 116.0
-    data_log2: 88.0
-    memory_log2: 72.0
-    source_slug: tosc2021-orthros
-    year: 2021
-    verified: true
-    notes: "Dual-branch integral / division-property & MitM cryptanalysis on reduced Orthros-128 reaches up to 8/12 rounds (Banik et al., ToSC 2021); full 12-round Orthros retains 33% security margin."
-
-  - cipher_slug: khazad
-    variant: KHAZAD
-    attack_type: integral
-    model: single-key
-    access_model: CPA
-    distinguisher_rounds: 4
-    rounds_broken: 5
-    total_rounds: 8
-    balanced_bits: 64
-    time_log2: 91.0
-    data_log2: 64.0
-    memory_log2: 40.0
-    source_slug: muller2003khazad-integral
-    year: 2003
-    verified: true
-    notes: "5/8-round single-key integral/Square collision attack on KHAZAD (Muller, ASIACRYPT 2003): T=2^91 < 2^128, D=2^64; full 8-round KHAZAD remains unbroken."
-
-  - cipher_slug: threefish
-    variant: Threefish-256
-    attack_type: rotational-boomerang
-    model: related-key
-    access_model: CPA
-    distinguisher_rounds: 35
-    rounds_broken: 39
-    total_rounds: 72
-    time_log2: 242.0
-    data_log2: 242.0
-    memory_log2: 64.0
-    source_slug: khovratovich2010rotational
-    year: 2010
-    verified: true
-    notes: "Landmark FSE 2010 origin of Rotational Cryptanalysis (Khovratovich & Nikolić): rotational-rebound / boomerang related-key distinguisher & key recovery up to 39/72 rounds of Threefish-256."
-
-  - cipher_slug: shacal2
-    variant: SHACAL-2
-    attack_type: rectangle-related-key
-    model: related-key
-    access_model: CPA
-    distinguisher_rounds: 39
-    rounds_broken: 42
-    total_rounds: 64
-    time_log2: 488.0
-    data_log2: 233.0
-    memory_log2: 233.0
-    source_slug: lu2007shacal2-rectangle
-    year: 2006
-    verified: true
-    notes: "42/64-round related-key rectangle attack on SHACAL-2 (Lu, Kim, Keller & Dunkelman, ISC 2006): T=2^488 < 2^512, D=2^233 <= 2^256; full 64-round SHACAL-2 remains secure."
-
-  - cipher_slug: poseidon
-    variant: Poseidon-Goldilocks-t3
-    attack_type: algebraic-cico-grobner
-    model: permutation
-    access_model: CPA
-    distinguisher_rounds: 10
-    rounds_broken: 10
-    total_rounds: 30
-    time_log2: 52.0
-    data_log2: 1.0
-    memory_log2: 40.0
-    source_slug: eprint-2026-150-poseidon2-cico2-bounties
-    year: 2026
-    verified: true
-    notes: "2026 Ethereum Poseidon Initiative CICO-2 bounty attacks via resultant & Gröbner basis solve reduced-round Poseidon instances (up to ~10 rounds on bounty parameters); full 30-round Poseidon-Goldilocks-t3 remains secure."
-
-  - cipher_slug: gmimc
-    variant: GMiMC-erf-t4
-    attack_type: higher-order-differential
-    model: permutation
-    access_model: CPA
-    distinguisher_rounds: 24
-    rounds_broken: 24
-    total_rounds: 64
-    balanced_bits: 256
-    time_log2: 48.0
-    data_log2: 48.0
-    memory_log2: 32.0
-    source_slug: beyne2020gmimc-algebraic
-    year: 2020
-    verified: true
-    notes: "Out of Oddity (Beyne et al., CRYPTO 2020, ePrint 2020/188): algebraic & higher-order differential distinguishers exploit slow degree growth in GMiMC-erf Feistel branches, forcing substantially higher round counts."
-
-  - cipher_slug: monolith
-    variant: Monolith-64
-    attack_type: algebraic-grobner
-    model: permutation
-    access_model: CPA
-    distinguisher_rounds: 3
-    rounds_broken: 3
-    total_rounds: 6
-    time_log2: 96.0
-    data_log2: 2.0
-    memory_log2: 64.0
-    source_slug: eprint-2023-1025-monolith
-    year: 2024
-    verified: true
-    notes: "Monolith-64 ToSC 2024 security analysis: 8-bit Bars lookup layer breaks polynomial modeling so algebraic/Gröbner attacks reach at most 3/6 rounds; full 6-round Monolith-64 preserves 128-bit collision/preimage security."
-
-  - cipher_slug: kreyvium
-    variant: Kreyvium
-    attack_type: cube-superpoly-mitm
-    model: single-key
-    access_model: CPA
-    distinguisher_rounds: 899
-    rounds_broken: 899
-    total_rounds: 1152
-    balanced_bits: 1
-    time_log2: 122.0
-    data_log2: 46.0
-    memory_log2: 64.0
-    source_slug: eprint-2024-342
-    year: 2024
-    verified: true
-    notes: "Massive superpoly recovery via Meet-in-the-Middle cube framework breaks 899/1152 initialization clocks of Kreyvium (ePrint 2024/342); full 1152-clock Kreyvium retains a 22% round margin."
+- cipher_slug: klein
+  variant: KLEIN-64
+  attack_type: truncated-differential
+  model: single-key
+  access_model: CPA
+  distinguisher_rounds: 6
+  rounds_broken: 8
+  total_rounds: 12
+  time_log2: 45.5
+  data_log2: 34.3
+  memory_log2: 32.0
+  source_slug: lallemand2014klein
+  year: 2014
+  verified: true
+  notes: 'Single-key 8/12-round truncated differential key recovery on KLEIN-64 (Lallemand & Naya-Plasencia,
+    FSE 2014): T=2^45.5, D=2^34.3.'
+- cipher_slug: klein
+  variant: KLEIN-80
+  attack_type: truncated-differential
+  model: single-key
+  access_model: CPA
+  distinguisher_rounds: 8
+  rounds_broken: 10
+  total_rounds: 16
+  time_log2: 66.5
+  data_log2: 48.0
+  memory_log2: 40.0
+  source_slug: lallemand2014klein
+  year: 2014
+  verified: true
+  notes: 'Single-key 10/16-round truncated differential key recovery on KLEIN-80 (Lallemand & Naya-Plasencia,
+    FSE 2014): T=2^66.5 < 2^80.'
+- cipher_slug: printcipher
+  variant: PRINTcipher-48
+  attack_type: invariant-subspace
+  model: weak-key
+  access_model: CPA
+  distinguisher_rounds: 48
+  rounds_broken: 48
+  total_rounds: 48
+  time_log2: 52.0
+  data_log2: 2.0
+  memory_log2: 16.0
+  source_slug: leander2011invariant
+  year: 2011
+  verified: true
+  notes: 'Landmark CRYPTO 2011 origin of Invariant Subspace Cryptanalysis (Leander, Abdelraheem, AlKhzaimi
+    & Zenner): breaks full 48/48 rounds of PRINTcipher-48 for a class of 2^51 weak keys using only 2 chosen
+    plaintexts.'
+- cipher_slug: princev2
+  variant: PRINCEv2
+  attack_type: integral-division-property
+  model: single-key
+  access_model: CPA
+  distinguisher_rounds: 6
+  rounds_broken: 8
+  total_rounds: 12
+  balanced_bits: 64
+  time_log2: 112.0
+  data_log2: 60.0
+  memory_log2: 64.0
+  source_slug: m47-prince-princev2-2020-2023
+  year: 2023
+  verified: true
+  notes: 'Best single-key non-biclique attack on PRINCEv2: 8/12-round division-property integral attack (T=2^112,
+    D=2^60); full 12-round PRINCEv2 maintains 112-bit security goal.'
+- cipher_slug: princev2
+  variant: PRINCEv2
+  attack_type: biclique
+  model: single-key
+  access_model: CPA
+  distinguisher_rounds: 12
+  rounds_broken: 12
+  total_rounds: 12
+  time_log2: 127.0
+  data_log2: 40.0
+  memory_log2: 40.0
+  source_slug: curated-2026-princev2-biclique
+  year: 2026
+  verified: true
+  notes: Full 12/12-round PRINCEv2 biclique analysis (T=2^127.0, marginal speedup over 2^128 exhaustive search,
+    not threatening 112-bit design bound).
+- cipher_slug: qarmav2
+  variant: QARMAv2-64
+  attack_type: impossible-differential
+  model: related-tweak
+  access_model: CPA
+  distinguisher_rounds: 8
+  rounds_broken: 10
+  total_rounds: 16
+  time_log2: 118.0
+  data_log2: 60.0
+  memory_log2: 64.0
+  source_slug: hadipour2024unified-idzc-tosc
+  year: 2024
+  verified: true
+  notes: 10/16-round automated impossible-differential / integral cryptanalysis on QARMAv2-64 (ePrint 2023/1701);
+    full 16-round QARMAv2-64 retains a 37.5% round margin.
+- cipher_slug: orthros
+  variant: Orthros-128
+  attack_type: integral-dual-branch
+  model: single-key
+  access_model: CPA
+  distinguisher_rounds: 6
+  rounds_broken: 8
+  total_rounds: 12
+  balanced_bits: 128
+  time_log2: 116.0
+  data_log2: 88.0
+  memory_log2: 72.0
+  source_slug: tosc2021-orthros
+  year: 2021
+  verified: true
+  notes: Dual-branch integral / division-property & MitM cryptanalysis on reduced Orthros-128 reaches up to
+    8/12 rounds (Banik et al., ToSC 2021); full 12-round Orthros retains 33% security margin.
+- cipher_slug: khazad
+  variant: KHAZAD
+  attack_type: integral
+  model: single-key
+  access_model: CPA
+  distinguisher_rounds: 4
+  rounds_broken: 5
+  total_rounds: 8
+  balanced_bits: 64
+  time_log2: 91.0
+  data_log2: 64.0
+  memory_log2: 40.0
+  source_slug: muller2003khazad-integral
+  year: 2003
+  verified: true
+  notes: '5/8-round single-key integral/Square collision attack on KHAZAD (Muller, ASIACRYPT 2003): T=2^91
+    < 2^128, D=2^64; full 8-round KHAZAD remains unbroken.'
+- cipher_slug: threefish
+  variant: Threefish-256
+  attack_type: rotational-boomerang
+  model: related-key
+  access_model: CPA
+  distinguisher_rounds: 35
+  rounds_broken: 39
+  total_rounds: 72
+  time_log2: 242.0
+  data_log2: 242.0
+  memory_log2: 64.0
+  source_slug: khovratovich2010rotational
+  year: 2010
+  verified: true
+  notes: 'Landmark FSE 2010 origin of Rotational Cryptanalysis (Khovratovich & Nikolić): rotational-rebound
+    / boomerang related-key distinguisher & key recovery up to 39/72 rounds of Threefish-256.'
+- cipher_slug: shacal2
+  variant: SHACAL-2
+  attack_type: rectangle-related-key
+  model: related-key
+  access_model: CPA
+  distinguisher_rounds: 39
+  rounds_broken: 42
+  total_rounds: 64
+  time_log2: 488.0
+  data_log2: 233.0
+  memory_log2: 233.0
+  source_slug: lu2007shacal2-rectangle
+  year: 2006
+  verified: true
+  notes: '42/64-round related-key rectangle attack on SHACAL-2 (Lu, Kim, Keller & Dunkelman, ISC 2006): T=2^488
+    < 2^512, D=2^233 <= 2^256; full 64-round SHACAL-2 remains secure.'
+- cipher_slug: poseidon
+  variant: Poseidon-Goldilocks-t3
+  attack_type: algebraic-cico-grobner
+  model: permutation
+  access_model: CPA
+  distinguisher_rounds: 10
+  rounds_broken: 10
+  total_rounds: 30
+  time_log2: 52.0
+  data_log2: 1.0
+  memory_log2: 40.0
+  source_slug: eprint-2026-150-poseidon2-cico2-bounties
+  year: 2026
+  verified: true
+  notes: 2026 Ethereum Poseidon Initiative CICO-2 bounty attacks via resultant & Gröbner basis solve reduced-round
+    Poseidon instances (up to ~10 rounds on bounty parameters); full 30-round Poseidon-Goldilocks-t3 remains
+    secure.
+- cipher_slug: gmimc
+  variant: GMiMC-erf-t4
+  attack_type: higher-order-differential
+  model: permutation
+  access_model: CPA
+  distinguisher_rounds: 24
+  rounds_broken: 24
+  total_rounds: 64
+  balanced_bits: 256
+  time_log2: 48.0
+  data_log2: 48.0
+  memory_log2: 32.0
+  source_slug: beyne2020gmimc-algebraic
+  year: 2020
+  verified: true
+  notes: 'Out of Oddity (Beyne et al., CRYPTO 2020, ePrint 2020/188): algebraic & higher-order differential
+    distinguishers exploit slow degree growth in GMiMC-erf Feistel branches, forcing substantially higher round
+    counts.'
+- cipher_slug: monolith
+  variant: Monolith-64
+  attack_type: algebraic-grobner
+  model: permutation
+  access_model: CPA
+  distinguisher_rounds: 3
+  rounds_broken: 3
+  total_rounds: 6
+  time_log2: 96.0
+  data_log2: 2.0
+  memory_log2: 64.0
+  source_slug: eprint-2023-1025-monolith
+  year: 2024
+  verified: true
+  notes: 'Monolith-64 ToSC 2024 security analysis: 8-bit Bars lookup layer breaks polynomial modeling so algebraic/Gröbner
+    attacks reach at most 3/6 rounds; full 6-round Monolith-64 preserves 128-bit collision/preimage security.'
+- cipher_slug: kreyvium
+  variant: Kreyvium
+  attack_type: cube-superpoly-mitm
+  model: single-key
+  access_model: CPA
+  distinguisher_rounds: 899
+  rounds_broken: 899
+  total_rounds: 1152
+  balanced_bits: 1
+  time_log2: 122.0
+  data_log2: 46.0
+  memory_log2: 64.0
+  source_slug: eprint-2024-342
+  year: 2024
+  verified: true
+  notes: Massive superpoly recovery via Meet-in-the-Middle cube framework breaks 899/1152 initialization clocks
+    of Kreyvium (ePrint 2024/342); full 1152-clock Kreyvium retains a 22% round margin.

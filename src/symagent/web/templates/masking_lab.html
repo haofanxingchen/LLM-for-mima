@@ -1,0 +1,104 @@
+{% extends "base.html" %}
+{% block title %}{{ platform_name }} · 🛡️ 硬件掩码、S 盒乘法复杂度与故障对策实验室{% endblock %}
+{% block content %}
+<section class="hero">
+  <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:14px;flex-wrap:wrap">
+    <div>
+      <h1>🛡️ 硬件掩码探针安全、S 盒乘法复杂度与故障对策攻防实验室</h1>
+      <p>
+        Engine #47 · MCP #39 · CLI <code>symagent masking-lab</code> · 穷举证明 1 阶 DOM-indep 与 2 阶 ISW 三份额布尔掩码探针安全性（含无寄存器毛刺泄露对照）、审计 16 大密码 S 盒 AND 门数与深度、实测双轨冗余拦截 100% 单比特 DFA vs 遭 SIFA 旁路击穿，以及核验全部 Wave-14 后量子 AES-256 / KMACXOF / OCB3 / EAX / BLAKE2 原语。
+      </p>
+    </div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap">
+      <a class="btn" href="{{ url_for('api_masking_lab_json') }}" target="_blank">📄 JSON 实测凭证</a>
+      <a class="btn-secondary" href="{{ url_for('quantum_lab_page') }}">⚛️ 量子深度实验室</a>
+      <a class="btn-secondary" href="{{ url_for('sbox_explorer_page') }}">🧮 S盒与扩散层矩阵</a>
+    </div>
+  </div>
+</section>
+
+<div class="grid cols-4" style="margin-bottom:18px">
+  <div class="card stat">
+    <div class="value">{{ report.labs_verified }} / {{ report.labs_total }}</div>
+    <div class="label">全部实时实验通过</div>
+    <div class="hint">耗时 {{ report.elapsed_seconds }}s</div>
+  </div>
+  <div class="card stat">
+    <div class="value">{{ report.labs.boolean_isw_dom_probing_prover.isw2_3share_states_exhausted }} 态</div>
+    <div class="label">2 阶 ISW 穷举证明</div>
+    <div class="hint">双探针精确均匀 [32,32,32,32] ✅</div>
+  </div>
+  <div class="card stat">
+    <div class="value">{{ report.labs.sbox_multiplicative_complexity_matrix.ciphers_evaluated }} 原语</div>
+    <div class="label">S 盒乘法复杂度矩阵</div>
+    <div class="hint">Chi 深度={{ report.labs.sbox_multiplicative_complexity_matrix.chi_sbox_and_depth }} vs AES 深度=4</div>
+  </div>
+  <div class="card stat">
+    <div class="value">{{ report.labs.fault_countermeasure_dfa_vs_sifa.aes_dual_rail_dfa_blocked }}/{{ report.labs.fault_countermeasure_dfa_vs_sifa.dfa_trials }}</div>
+    <div class="label">双轨拦截 DFA vs SIFA</div>
+    <div class="hint">SIFA SEI={{ report.labs.fault_countermeasure_dfa_vs_sifa.sifa_best_sei }} 仍击穿 ⚠️</div>
+  </div>
+</div>
+
+{% set l1 = report.labs.boolean_isw_dom_probing_prover %}
+<section class="card" style="margin-bottom:16px">
+  <h2>实验 1：{{ l1.title }} <span class="badge good">{{ '✅ VERIFIED' if l1.verified else '⚠️' }}</span></h2>
+  <div class="grid cols-3">
+    <div class="card">
+      <strong>1 阶 DOM-indep（带寄存器隔离）</strong>
+      <div class="small muted">功能正确={{ l1.dom1_functional_correct }} · 单探针严格均匀 [4,4]={{ l1.dom1_single_probe_uniform }} ✅</div>
+    </div>
+    <div class="card">
+      <strong>移除寄存器后的毛刺扩展探针对照</strong>
+      <div class="small muted">检出毛刺联合分布泄露={{ l1.dom1_unregistered_glitch_leak_detected }}（<code>t00⊕t01 = a0·b</code> 暴露秘密位 b ⚠️）</div>
+    </div>
+    <div class="card">
+      <strong>2 阶 ISW 三份额掩码 AND 门</strong>
+      <div class="small muted">穷举 {{ l1.isw2_3share_states_exhausted }} 态 · 任意双探针均匀分布 <code>{{ l1.isw2_pair_distribution_sample }}</code>={{ l1.isw2_two_probe_uniform }} ✅</div>
+    </div>
+  </div>
+</section>
+
+{% set l2 = report.labs.sbox_multiplicative_complexity_matrix %}
+<section class="card" style="margin-bottom:16px">
+  <h2>实验 2：{{ l2.title }} <span class="badge good">{{ '✅ VERIFIED' if l2.verified else '⚠️' }}</span></h2>
+  <table class="table">
+    <thead><tr><th>密码算法</th><th>S 盒位宽</th><th>代数次数</th><th>AND 门数</th><th>AND 深度</th><th>1 阶 DOM 随机位</th><th>2 阶 ISW 随机位</th><th>说明</th></tr></thead>
+    <tbody>
+      {% for r in l2.matrix %}
+      <tr>
+        <td><strong>{{ r.cipher }}</strong></td>
+        <td>{{ r.sbox_bits }}-bit</td>
+        <td>deg {{ r.algebraic_degree }}</td>
+        <td><strong>{{ r.and_count }}</strong></td>
+        <td><span class="badge {{ 'good' if r.and_depth == 1 else ('info' if r.and_depth == 2 else 'warn') }}">depth {{ r.and_depth }}</span></td>
+        <td>{{ r.dom1_random_bits }}b</td>
+        <td>{{ r.isw2_random_bits }}b</td>
+        <td class="small muted">{{ r.note }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</section>
+
+{% set l3 = report.labs.fault_countermeasure_dfa_vs_sifa %}
+<section class="card" style="margin-bottom:16px">
+  <h2>实验 3：{{ l3.title }} <span class="badge good">{{ '✅ VERIFIED' if l3.verified else '⚠️' }}</span></h2>
+  <div class="grid cols-2">
+    <div class="card">
+      <strong>双轨冗余对比 vs 随机单比特 DFA</strong>
+      <div class="small muted">AES-128 拦截 <strong>{{ l3.aes_dual_rail_dfa_blocked }}/{{ l3.dfa_trials }}</strong> · SM4-128 拦截 <strong>{{ l3.sm4_dual_rail_dfa_blocked }}/{{ l3.dfa_trials }}</strong>（100% 抑制有效故障密文 ✅）</div>
+    </div>
+    <div class="card">
+      <strong>CHES 2018 SIFA 无效故障旁路击穿</strong>
+      <div class="small muted">保留 {{ l3.sifa_ineffective_samples }} 条未触发告警的无效故障样本，最优 SEI=<code>{{ l3.sifa_best_sei }}</code>（次优 <code>{{ l3.sifa_second_sei }}</code>）精准恢复密钥字节 <code>{{ l3.sifa_recovered_key_hex }}</code>（真值 <code>{{ l3.sifa_secret_key_hex }}</code>）⚠️</div>
+    </div>
+  </div>
+</section>
+
+{% set l4 = report.labs.wave14_finalist_pq256_parity %}
+<section class="card">
+  <h2>实验 4：{{ l4.title }} <span class="badge good">{{ '✅ VERIFIED' if l4.verified else '⚠️' }}</span></h2>
+  <p class="small muted">NIST SP 800-38D AES-256-GCM TC14={{ l4.aes256_gcm_tc14_exact }} · SP 800-38A AES-256-CBC/CTR={{ l4.aes256_cbc_ctr_nist_exact }} · SP 800-185 KMACXOF128/256={{ l4.kmac_xof_128_256_prefix_ok }} · Camellia/ARIA-OCB3 &amp; SM4-EAX={{ l4.camellia_aria_ocb3_sm4_eax_ok }} · IDEA-CBC &amp; Blowfish-CTR={{ l4.idea_cbc_blowfish_ctr_ok }} · BLAKE2 HMAC/HKDF/PBKDF2={{ l4.blake2_hmac_hkdf_pbkdf2_exact }} ✅</p>
+</section>
+{% endblock %}

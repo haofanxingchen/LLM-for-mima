@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% block title %}{{ platform_name }} · 📊 平台 17 大可复现科学基准证据报告{% endblock %}
+{% block title %}{{ platform_name }} · 📊 平台 18 大可复现科学基准证据报告{% endblock %}
 {% block content %}
 <section class="hero">
   <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:14px;flex-wrap:wrap">
@@ -40,10 +40,11 @@
 {% set e15 = report.get("experiment_15_fpe_sponge_wave11") %}
 {% set e16 = report.get("experiment_16_telecom_lab_and_300ciphers") %}
 {% set e17 = report.get("experiment_17_1000papers_and_quantum_lab") %}
+{% set e18 = report.get("experiment_18_wave14_masking_1020papers") %}
 
 <div class="grid cols-4" style="margin-bottom:18px">
   <div class="card stat">
-    <div class="value">{{ 17 if e17 else (16 if e16 else (15 if e15 else (14 if e14 else (13 if e13 else 12)))) }} / {{ 17 if e17 else (16 if e16 else (15 if e15 else (14 if e14 else (13 if e13 else 12)))) }}</div>
+    <div class="value">{{ 18 if e18 else (17 if e17 else (16 if e16 else (15 if e15 else (14 if e14 else (13 if e13 else 12))))) }} / {{ 18 if e18 else (17 if e17 else (16 if e16 else (15 if e15 else (14 if e14 else (13 if e13 else 12))))) }}</div>
     <div class="label">完整复现实验套件</div>
     <div class="hint">全部实验独立核验通过</div>
   </div>
@@ -83,6 +84,8 @@
     {% if e14 %}<a class="badge good" href="#exp14">Exp 14 · Wave-10 知识库审计 &amp; 15原语</a>{% endif %}
     {% if e15 %}<a class="badge good" href="#exp15">Exp 15 · Wave-11 FPE/Sponge实验室 &amp; 12维审计</a>{% endif %}
     {% if e16 %}<a class="badge good" href="#exp16">Exp 16 · Wave-12 300算法 &amp; 3GPP/KDF/模式实验室</a>{% endif %}
+    {% if e17 %}<a class="badge good" href="#exp17">Exp 17 · Wave-13 1,000文献 &amp; 量子深度实验室</a>{% endif %}
+    {% if e18 %}<a class="badge good" href="#exp18">Exp 18 · Wave-14 330算法/1,020文献 &amp; 掩码故障实验室</a>{% endif %}
   </div>
 </section>
 
@@ -479,6 +482,28 @@
     <div class="card">
       <strong>1,000 文献里程碑 &amp; 14 维全量取证审计</strong>
       <div class="small muted">{{ k17.passed_checks }}/{{ k17.total_checks }} 零异常 · {{ k17.ciphers }} 算法 · {{ k17.papers }} 唯一文献 &amp; 复现 · {{ k17.standards }} 标准 · {{ k17.attacks }} 基准 · {{ k17.templates }} 模板 ✅</div>
+    </div>
+  </div>
+</section>
+{% endif %}
+{% if e18 %}
+<!-- Exp 18 -->
+<section class="card" id="exp18" style="margin-bottom:18px">
+  <h2>实验 18：{{ e18.title }} <span class="badge good">{{ '✅ ALL VERIFIED' if e18.all_verified else '⚠️' }}</span></h2>
+  {% set m18 = e18.masking_lab %}
+  {% set k18 = e18.kb_audit_15pt %}
+  <div class="grid cols-3" style="margin-bottom:12px">
+    <div class="card">
+      <strong>4 合 1 硬件掩码与故障对策实验室（/masking-lab）</strong>
+      <div class="small muted">{{ m18.labs_verified }}/{{ m18.labs_total }} 通过 · DOM-1 毛刺检出={{ m18.dom1_glitch_detected }} · ISW-2 全 {{ m18.isw2_states_exhausted }} 态均匀={{ m18.isw2_two_probe_uniform }} · <a href="{{ url_for('masking_lab_page') }}">打开掩码故障实验室</a></div>
+    </div>
+    <div class="card">
+      <strong>S 盒乘法复杂度 &amp; DFA vs SIFA 对抗</strong>
+      <div class="small muted">{{ m18.sbox_ciphers_evaluated }} 原语 AND 深度矩阵 (AES/Ascon={{ m18.aes_vs_ascon_and_ratio }}×) · 双轨拦截 {{ m18.aes_dfa_blocked }}/100 DFA vs SIFA 旁路 (SEI={{ m18.sifa_best_sei }}) ✅</div>
+    </div>
+    <div class="card">
+      <strong>330 算法 / 1,020 去重文献 &amp; 15 维深度取证审计</strong>
+      <div class="small muted">{{ k18.passed_checks }}/{{ k18.total_checks }} 零异常（含 Check 15 语料去重）· {{ k18.ciphers }} 算法 · {{ k18.papers }} 严格唯一文献 · {{ k18.standards }} 标准 · {{ k18.attacks }} 基准 · {{ k18.templates }} 模板 ✅</div>
     </div>
   </div>
 </section>

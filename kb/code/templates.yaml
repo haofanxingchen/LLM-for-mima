@@ -2224,3 +2224,147 @@ templates:
   - KDF
   - MAC
   - implemented
+- slug: symagent-sidechannel-masking-fault-lab
+  name: 'SymAgent Engine #47 Hardware Masking, S-Box AND-Depth & DFA-vs-SIFA Countermeasure Lab'
+  category: cryptanalysis-engine
+  language: Python
+  solver: Exhaustive 1st/2nd-Order DOM/ISW Probing + 16-SBox AND-Depth + Dual-Rail DFA vs SIFA
+  description: '平台第 47 号核心分析引擎（MCP #39）：穷举验证 1 阶 DOM-indep（含无寄存器毛刺泄露）与 2 阶 ISW 三份额布尔掩码探针安全性、审计 16 原语 S 盒乘法复杂度、实测双轨冗余拦截
+    DFA vs 遭 SIFA 击穿，并核验全部 Wave-14 原语。'
+  repo_url: https://github.com/haofanxingchen/LLM-for-mima
+  path: src/symagent/analysis/sidechannel_masking_fault_lab.py
+  tags:
+  - Masking
+  - DOM
+  - ISW
+  - Glitch
+  - SIFA
+  - DFA
+  - Engine-47
+  - implemented
+- slug: symagent-aes256-pq-gcm-reference
+  name: SymAgent NIST SP 800-38D Post-Quantum L5 AES-256-GCM Reference
+  category: aead-reference
+  language: Python
+  solver: 14-Round AES-256 GCTR + GHASH (NIST TC13/14 Exact)
+  description: 实现满足 NIST 后量子 Level 5 安全等级的 AES-256-GCM，逐比特命中 SP 800-38D TC13/TC14 官方向量。
+  repo_url: https://github.com/haofanxingchen/LLM-for-mima
+  path: src/symagent/ciphers/aes_256_gcm.py
+  tags:
+  - AES-256-GCM
+  - SP-800-38D
+  - Post-Quantum
+  - AEAD
+  - implemented
+- slug: symagent-aes256-pq-cbc-ctr-reference
+  name: SymAgent NIST SP 800-38A Post-Quantum AES-256-CBC & AES-256-CTR Suite
+  category: cipher-reference
+  language: Python
+  solver: 14-Round AES-256 CBC & Parallel CTR (NIST §F.2.5 / §F.5.5 Exact)
+  description: 实现 256-bit 后量子冗余密钥的 AES-256-CBC 与 AES-256-CTR，逐比特命中 SP 800-38A 官方向量。
+  repo_url: https://github.com/haofanxingchen/LLM-for-mima
+  path: src/symagent/ciphers/aes_256_cbc.py
+  tags:
+  - AES-256-CBC
+  - AES-256-CTR
+  - SP-800-38A
+  - Post-Quantum
+  - implemented
+- slug: symagent-sp800185-kmacxof-suite
+  name: SymAgent NIST SP 800-185 KMACXOF128 & KMACXOF256 Reference Suite
+  category: mac-reference
+  language: Python
+  solver: cSHAKE128/256 Extendable-Output Keyed MAC (right_encode(0))
+  description: 实现 NIST SP 800-185 §4.3.1–4.3.2 可扩展输出认证码 KMACXOF128 与 KMACXOF256，与固定长 KMAC 严格域分离。
+  repo_url: https://github.com/haofanxingchen/LLM-for-mima
+  path: src/symagent/ciphers/kmac_xof256.py
+  tags:
+  - KMACXOF128
+  - KMACXOF256
+  - SP-800-185
+  - XOF
+  - implemented
+- slug: symagent-intl-ocb3-camellia-aria
+  name: SymAgent RFC 7253 Camellia-128-OCB3 & ARIA-128-OCB3 AEAD Suite
+  category: aead-reference
+  language: Python
+  solver: Single-Pass RFC 7253 OCB3 over Camellia & ARIA
+  description: 基于经 PyCryptodome 验证的通用 RFC 7253 OCB3 内核，补齐日韩标准分组密码 Camellia 与 ARIA 的单遍 AEAD 模式。
+  repo_url: https://github.com/haofanxingchen/LLM-for-mima
+  path: src/symagent/ciphers/camellia_ocb.py
+  tags:
+  - Camellia-OCB
+  - ARIA-OCB
+  - OCB3
+  - RFC-7253
+  - implemented
+- slug: symagent-sm4-eax-iso19772
+  name: SymAgent ISO/IEC 19772 SM4-128-EAX Two-Pass AEAD Reference
+  category: aead-reference
+  language: Python
+  solver: Domain-Separated OMAC^0/1/2 + CTR over SM4-128 (PyCryptodome Core Parity)
+  description: 实现经 PyCryptodome AES.MODE_EAX 逐比特验证的通用 EAX 内核并以国密 SM4-128 实例化。
+  repo_url: https://github.com/haofanxingchen/LLM-for-mima
+  path: src/symagent/ciphers/sm4_eax.py
+  tags:
+  - SM4-EAX
+  - EAX
+  - ISO-19772
+  - SM4
+  - AEAD
+  - implemented
+- slug: symagent-legacy64-idea-cbc-blowfish-ctr
+  name: SymAgent 64-Bit Sweet32 Contrast Suite (IDEA-128-CBC & Blowfish-CTR)
+  category: cipher-reference
+  language: Python
+  solver: 64-Bit Block IDEA-CBC & Blowfish-CTR Reference
+  description: 提供 OpenPGP 历史算法 IDEA-128-CBC 与 Blowfish-CTR 实现，完善 64-bit Sweet32 生日边界攻防对照库。
+  repo_url: https://github.com/haofanxingchen/LLM-for-mima
+  path: src/symagent/ciphers/idea_cbc.py
+  tags:
+  - IDEA-CBC
+  - Blowfish-CTR
+  - Sweet32
+  - 64-bit
+  - implemented
+- slug: symagent-rfc7693-hmac-blake2s
+  name: SymAgent RFC 2104 + RFC 7693 HMAC-BLAKE2s-256 Reference
+  category: mac-reference
+  language: Python
+  solver: 64B-Block ARX Nested HMAC (stdlib Cross-Verified)
+  description: 补齐 32-bit ARX 哈希 BLAKE2s-256 的嵌套 HMAC 实现，与单遍 BLAKE2s-MAC 及 HMAC-BLAKE2b 构成完整对照。
+  repo_url: https://github.com/haofanxingchen/LLM-for-mima
+  path: src/symagent/ciphers/hmac_blake2s.py
+  tags:
+  - HMAC-BLAKE2s
+  - RFC-7693
+  - MAC
+  - implemented
+- slug: symagent-rfc5869-hkdf-blake2-suite
+  name: SymAgent RFC 5869 HKDF-BLAKE2b & HKDF-BLAKE2s Key Derivation Suite
+  category: kdf-reference
+  language: Python
+  solver: Extract-and-Expand HKDF over BLAKE2b-512 & BLAKE2s-256 (OpenSSL Parity)
+  description: 实现基于 BLAKE2b 与 BLAKE2s 的两阶段 HKDF，逐比特通过 OpenSSL cryptography HKDF 校验。
+  repo_url: https://github.com/haofanxingchen/LLM-for-mima
+  path: src/symagent/ciphers/hkdf_blake2b.py
+  tags:
+  - HKDF-BLAKE2b
+  - HKDF-BLAKE2s
+  - RFC-5869
+  - KDF
+  - implemented
+- slug: symagent-rfc8018-pbkdf2-blake2-suite
+  name: SymAgent RFC 8018 PBKDF2-HMAC-BLAKE2b & PBKDF2-HMAC-BLAKE2s Suite
+  category: kdf-reference
+  language: Python
+  solver: Iterated HMAC-BLAKE2b/2s PBKDF2 (hashlib Cross-Verified)
+  description: 补全 BLAKE2 全家族口令派生原语 PBKDF2-HMAC-BLAKE2b 与 PBKDF2-HMAC-BLAKE2s，逐比特通过 hashlib 校验。
+  repo_url: https://github.com/haofanxingchen/LLM-for-mima
+  path: src/symagent/ciphers/pbkdf2_blake2b.py
+  tags:
+  - PBKDF2-BLAKE2b
+  - PBKDF2-BLAKE2s
+  - RFC-8018
+  - KDF
+  - implemented

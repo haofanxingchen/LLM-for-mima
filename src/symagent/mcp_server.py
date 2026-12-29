@@ -48,6 +48,7 @@ from .analysis import (
     quantum_circuit_depth_lab,
     rebound_analyzer,
     sbox_analyzer,
+    sidechannel_masking_fault_lab,
     sponge_zk_cryptanalysis_lab,
     spn_ciphers,
     spn_hull,
@@ -477,7 +478,7 @@ MCP_TOOLS: List[Dict[str, Any]] = [
     },
     {
         "name": "symagent_kb_freshness_audit",
-        "description": "Run SymAgent's 14-point deep forensic KB Truth, Consistency & Freshness Auditor across all ciphers, standards (SP 800-232 / RFC 10032 / RFC 9861 / SP 800-38G FF3 deprecation / ISO 29167), papers (real authors, 100% abstracts, cross-domain RFC/DOI/ePrint dedup), 3-way paper/SKILL.md/receipt sync, BibTeX & KG sync integrity, attack provenance & year hygiene, local code templates, capabilities coverage, and 2024-2026 frontier recency.",
+        "description": "Run SymAgent's 15-point deep forensic KB Truth, Consistency & Freshness Auditor across all ciphers, standards, papers (real authors, 100% abstracts, cross-domain RFC/DOI/ePrint dedup & semantic ePrint-vs-Journal guard), 3-way paper/SKILL.md/receipt sync, BibTeX & KG sync integrity, attack provenance & year hygiene, local code templates, capabilities coverage, and 2024-2026 frontier recency.",
         "inputSchema": {"type": "object", "properties": {}},
     },
     {
@@ -517,6 +518,16 @@ MCP_TOOLS: List[Dict[str, Any]] = [
             "type": "object",
             "properties": {
                 "mode": {"type": "string", "enum": ["all", "grover_tdepth_nist_matrix", "simon_q2_period_recovery", "cross_family_avalanche_sac", "gost_sm4_blake2_mode_audit"], "default": "all"},
+            },
+        },
+    },
+    {
+        "name": "symagent_masking_fault_lab",
+        "description": "Run SymAgent's 4-in-1 Hardware Side-Channel Masking, S-Box Multiplicative Complexity & Fault Countermeasure Lab: exhaustive 1st-order DOM-indep & 2nd-order ISW (3-share) Boolean AND probing proofs + unregistered glitch leakage, 16-cipher S-box AND-count/AND-depth & masking randomness matrix, dual-rail redundancy DFA blocking vs CHES 2018 SIFA bypass, and Wave-14 PQ AES-256 / KMACXOF / OCB3 / EAX / BLAKE2 parity audit.",
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "mode": {"type": "string", "enum": ["all", "boolean_isw_dom_probing_prover", "sbox_multiplicative_complexity_matrix", "fault_countermeasure_dfa_vs_sifa", "wave14_finalist_pq256_parity"], "default": "all"},
             },
         },
     },
@@ -927,6 +938,9 @@ def call_tool(name: str, arguments: Dict[str, Any], *, db_path: Optional[Path] =
 
         if name == "symagent_quantum_circuit_lab":
             return quantum_circuit_depth_lab.run_quantum_circuit_depth_lab(mode=str(args.get("mode") or "all"))
+
+        if name == "symagent_masking_fault_lab":
+            return sidechannel_masking_fault_lab.run_sidechannel_masking_fault_lab(mode=str(args.get("mode") or "all"))
 
         raise KeyError(f"unknown MCP tool: {name}")
     finally:

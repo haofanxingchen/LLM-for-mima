@@ -1,0 +1,46 @@
+cipher:
+  slug: pbkdf2-blake2s
+  name: PBKDF2-HMAC-BLAKE2s
+  family: mac
+  structure: Iterated HMAC-BLAKE2s Password KDF (RFC 8018)
+  year: 2017
+  block_bits: 512
+  key_bits: 256
+  rounds: 10
+  standard: IETF RFC 8018 + RFC 7693 (PBKDF2-HMAC-BLAKE2s)
+  verified: true
+  description: 以 32-bit 原生 ARX 哈希 BLAKE2s-256 实例化的 RFC 8018 PBKDF2 口令密钥派生函数，逐比特通过
+    Python hashlib.pbkdf2_hmac 校验。
+  spec:
+    block_bits: 512
+    key_bits: 256
+    rounds: 10
+    architecture: kdf-arx
+    round_function: Iterated HMAC-BLAKE2s Password KDF (RFC 8018)
+    key_schedule: 256-bit key schedule (IETF RFC 8018 + RFC 7693 (PBKDF2-HMAC-BLAKE2s))
+    round_constants: RFC 7693 BLAKE2s IV + RFC 8018 big-endian block index INT(i)
+    linear_layer: BLAKE2s 10-round ARX HMAC iterated XOR chain
+variants:
+- name: PBKDF2-HMAC-BLAKE2s
+  block_bits: 512
+  key_bits: 256
+  rounds: 10
+components:
+- kind: kdf
+  name: RFC 8018 Iterated HMAC-BLAKE2s
+  details: hashlib.pbkdf2_hmac parity
+test_vectors:
+- variant: PBKDF2-HMAC-BLAKE2s
+  key_hex: '7077'
+  iv_hex: 73616c74
+  plaintext_hex: 73616c74
+  ciphertext_hex: 3b0d876f2666128d98d33e5b293c9567f9408a1c2745fe1543cc057314c47c2b
+  verified: true
+  source: hashlib.pbkdf2_hmac(blake2s)
+- variant: PBKDF2-HMAC-BLAKE2s
+  key_hex: 70617373776f7264
+  iv_hex: 6e61636c
+  plaintext_hex: 6e61636c
+  ciphertext_hex: 4cf2c061d2fc2e4a80807561f5eed3b3d358916d29469f2c77afbf03b84d44dd
+  verified: true
+  source: hashlib.pbkdf2_hmac(blake2s)

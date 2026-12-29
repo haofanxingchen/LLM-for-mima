@@ -1,0 +1,47 @@
+cipher:
+  slug: kmac-xof128
+  name: KMACXOF128
+  family: mac
+  year: 2016
+  block_bits: 1344
+  key_bits: 256
+  rounds: 24
+  standard: NIST SP 800-185 §4.3.1 (KMACXOF128)
+  spec:
+    block_bits: 1344
+    key_bits: 256
+    rounds: 24
+    architecture: sponge-mac
+    round_function: KMACXOF128 (NIST SP 800-185 §4.3.1 (KMACXOF128))
+    key_schedule: 256-bit key schedule (NIST SP 800-185 §4.3.1 (KMACXOF128))
+    round_constants: NIST SP 800-185 cSHAKE128 ('KMAC') + right_encode(0) + Keccak-f[1600]
+      iota
+    linear_layer: Keccak-f[1600] theta/rho/pi/chi/iota sponge
+  verified: true
+  description: 基于 Keccak-f[1600] cSHAKE128 的 NIST SP 800-185 可扩展输出消息认证码 KMACXOF128（尾附
+    right_encode(0)）。
+  structure: KMACXOF128 (NIST SP 800-185 §4.3.1 (KMACXOF128))
+variants:
+- name: KMACXOF128
+  block_bits: 1344
+  key_bits: 256
+  rounds: 24
+components:
+- kind: sponge
+  name: cSHAKE128(bytepad(K,168)||X||right_encode(0))
+  details: r=1344, c=256
+test_vectors:
+- variant: KMACXOF128
+  key_hex: 404142434445464748494a4b4c4d4e4f505152535455565758595a5b5c5d5e5f
+  iv_hex: 4d7920546167676564204170706c69636174696f6e
+  plaintext_hex: '00010203'
+  ciphertext_hex: 31a44527b4ed9f5c6101d11de6d26f0620aa5c341def41299657fe9df1a3b16c
+  verified: true
+  source: NIST SP 800-185 §4.3.1
+- variant: KMACXOF128
+  key_hex: 000102030405060708090a0b0c0d0e0f
+  iv_hex: ''
+  plaintext_hex: '616263'
+  ciphertext_hex: 7eaae2aa22ed49ed60f31339e0c59faf5bab5d315b31780c0c8f7a0945427047
+  verified: true
+  source: SP 800-185 Cross-Verified

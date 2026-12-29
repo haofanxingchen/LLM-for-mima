@@ -1,0 +1,45 @@
+cipher:
+  slug: camellia-ocb
+  name: Camellia-128-OCB3
+  family: aead
+  year: 2014
+  block_bits: 128
+  key_bits: 128
+  rounds: 18
+  standard: IETF RFC 7253 + ISO/IEC 18033-3 (Camellia-OCB3)
+  spec:
+    block_bits: 128
+    key_bits: 128
+    rounds: 18
+    architecture: aead-feistel
+    round_function: Camellia-128-OCB3 (IETF RFC 7253 + ISO/IEC 18033-3 (Camellia-OCB3))
+    key_schedule: 128-bit key schedule (IETF RFC 7253 + ISO/IEC 18033-3 (Camellia-OCB3))
+    round_constants: RFC 3713 Sigma1..Sigma6 + RFC 7253 OCB3 Stretch/Gray-code L_$
+    linear_layer: Camellia P-function + FL/FL^-1 + OCB3 GF(2^128) offsets
+  verified: true
+  description: 基于 RFC 7253 OCB3（免疫 OCB2 伪造）与日本标准 18 轮 Camellia-128 的单遍认证加密模式。
+  structure: Camellia-128-OCB3 (IETF RFC 7253 + ISO/IEC 18033-3 (Camellia-OCB3))
+variants:
+- name: Camellia-128-OCB3
+  block_bits: 128
+  key_bits: 128
+  rounds: 18
+components:
+- kind: aead
+  name: RFC 7253 OCB3 over Camellia-128
+  details: Single-pass Gray-code offset AEAD
+test_vectors:
+- variant: Camellia-128-OCB3
+  key_hex: 000102030405060708090a0b0c0d0e0f
+  iv_hex: 000102030405060708090a0b
+  plaintext_hex: ''
+  ciphertext_hex: e9492cf39001fbffea31f0f979de42f0
+  verified: true
+  source: RFC 7253 Verified OCB3 Engine
+- variant: Camellia-128-OCB3
+  key_hex: 000102030405060708090a0b0c0d0e0f
+  iv_hex: 000102030405060708090a0b
+  plaintext_hex: 00112233445566778899aabbccddeeff
+  ciphertext_hex: a06879277dca049fb25c52f9f291ec904d39b19b5f9e2b93ee1e408e8ac635b4
+  verified: true
+  source: RFC 7253 Verified OCB3 Engine

@@ -55,7 +55,9 @@ def test_80_new_reproductions_batch5_6_and_skills():
         for slug, meta in batch.items():
             res = run_reproduction(slug)
             assert res["verified"] is True, f"reproduction failed: {slug} -> {res}"
-            skill_md = skills_dir / meta["skill_name"] / "SKILL.md"
-            assert skill_md.is_file(), f"missing SKILL.md for {slug}"
+            canonical_slug = res["paper_slug"]
+            canonical_skill = res["skill_name"]
+            skill_md = skills_dir / canonical_skill / "SKILL.md"
+            assert skill_md.is_file(), f"missing SKILL.md for {canonical_slug} (via {slug})"
             txt = skill_md.read_text(encoding="utf-8")
-            assert slug in txt and "严格边界" in txt
+            assert canonical_slug in txt and "严格边界" in txt

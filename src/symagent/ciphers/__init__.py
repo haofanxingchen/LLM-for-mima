@@ -312,6 +312,21 @@ from .hkdf_sha3_512 import HkdfSha3_512Cipher
 from .pbkdf2_sha3_256 import Pbkdf2Sha3_256Cipher
 from .pbkdf2_sha3_512 import Pbkdf2Sha3_512Cipher
 from .hmac_blake2b import HmacBlake2bCipher
+from .aes_256_gcm import Aes256GcmCipher
+from .aes_256_cbc import Aes256CbcCipher
+from .aes_256_ctr import Aes256CtrCipher
+from .kmac_xof128 import KmacXof128Cipher
+from .kmac_xof256 import KmacXof256Cipher
+from .camellia_ocb import CamelliaOcbCipher
+from .aria_ocb import AriaOcbCipher
+from .sm4_eax import Sm4EaxCipher
+from .idea_cbc import IdeaCbcCipher
+from .blowfish_ctr import BlowfishCtrCipher
+from .hmac_blake2s import HmacBlake2sCipher
+from .hkdf_blake2b import HkdfBlake2bCipher
+from .hkdf_blake2s import HkdfBlake2sCipher
+from .pbkdf2_blake2b import Pbkdf2Blake2bCipher
+from .pbkdf2_blake2s import Pbkdf2Blake2sCipher
 
 IMPLEMENTATIONS = {
     "piccolo": PiccoloCipher,
@@ -867,6 +882,36 @@ def create_cipher(slug: str, key_hex: str, variant: Optional[str] = None,
         return Pbkdf2Sha3_512Cipher(key, nonce, variant=variant or "PBKDF2-HMAC-SHA3-512", counter=counter)
     if slug == "hmac-blake2b":
         return HmacBlake2bCipher(key, nonce, variant=variant or "HMAC-BLAKE2b", counter=counter)
+    if slug == "aes-256-gcm":
+        return Aes256GcmCipher(key, nonce, variant=variant or "AES-256-GCM", counter=counter)
+    if slug == "aes-256-cbc":
+        return Aes256CbcCipher(key, nonce, variant=variant or "AES-256-CBC", counter=counter)
+    if slug == "aes-256-ctr":
+        return Aes256CtrCipher(key, nonce, variant=variant or "AES-256-CTR", counter=counter)
+    if slug == "kmac-xof128":
+        return KmacXof128Cipher(key, nonce, variant=variant or "KMACXOF128", counter=counter)
+    if slug == "kmac-xof256":
+        return KmacXof256Cipher(key, nonce, variant=variant or "KMACXOF256", counter=counter)
+    if slug == "camellia-ocb":
+        return CamelliaOcbCipher(key, nonce, variant=variant or "Camellia-128-OCB3", counter=counter)
+    if slug == "aria-ocb":
+        return AriaOcbCipher(key, nonce, variant=variant or "ARIA-128-OCB3", counter=counter)
+    if slug == "sm4-eax":
+        return Sm4EaxCipher(key, nonce, variant=variant or "SM4-128-EAX", counter=counter)
+    if slug == "idea-cbc":
+        return IdeaCbcCipher(key, nonce, variant=variant or "IDEA-128-CBC", counter=counter)
+    if slug == "blowfish-ctr":
+        return BlowfishCtrCipher(key, nonce, variant=variant or "Blowfish-CTR", counter=counter)
+    if slug == "hmac-blake2s":
+        return HmacBlake2sCipher(key, nonce, variant=variant or "HMAC-BLAKE2s", counter=counter)
+    if slug == "hkdf-blake2b":
+        return HkdfBlake2bCipher(key, nonce, variant=variant or "HKDF-BLAKE2b", counter=counter)
+    if slug == "hkdf-blake2s":
+        return HkdfBlake2sCipher(key, nonce, variant=variant or "HKDF-BLAKE2s", counter=counter)
+    if slug == "pbkdf2-blake2b":
+        return Pbkdf2Blake2bCipher(key, nonce, variant=variant or "PBKDF2-HMAC-BLAKE2b", counter=counter)
+    if slug == "pbkdf2-blake2s":
+        return Pbkdf2Blake2sCipher(key, nonce, variant=variant or "PBKDF2-HMAC-BLAKE2s", counter=counter)
     if slug == "mantis":
         return MantisCipher(key, nonce or bytes(8), variant=variant)
     if slug == "katan":
@@ -1017,4 +1062,7 @@ def supported() -> list[str]:
                      "des-cbc", "3des-cbc", "blowfish-cbc", "twofish-cbc", "serpent-cbc",
                      "kuznyechik-cmac", "kuznyechik-ctr", "kuznyechik-cbc", "magma-cmac", "magma-ctr",
                      "hmac-streebog", "sm4-siv", "sm4-ocb", "seed-gcm", "twofish-ctr",
-                     "serpent-ctr", "hkdf-sha3-512", "pbkdf2-sha3-256", "pbkdf2-sha3-512", "hmac-blake2b"})
+                     "serpent-ctr", "hkdf-sha3-512", "pbkdf2-sha3-256", "pbkdf2-sha3-512", "hmac-blake2b",
+                     "aes-256-gcm", "aes-256-cbc", "aes-256-ctr", "kmac-xof128", "kmac-xof256",
+                     "camellia-ocb", "aria-ocb", "sm4-eax", "idea-cbc", "blowfish-ctr",
+                     "hmac-blake2s", "hkdf-blake2b", "hkdf-blake2s", "pbkdf2-blake2b", "pbkdf2-blake2s"})

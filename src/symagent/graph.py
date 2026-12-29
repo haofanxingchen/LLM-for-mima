@@ -18,6 +18,7 @@ derived view that can be rebuilt at any time.
 from __future__ import annotations
 
 import datetime as dt
+import functools
 import json
 import re
 import sqlite3
@@ -249,13 +250,20 @@ def _nid(kind: str, *parts: Any) -> str:
     return ":".join([kind, *safe])
 
 
+@functools.lru_cache(maxsize=2048)
+def _compiled_word_regex(needle: str) -> re.Pattern[str]:
+    return re.compile(rf"(?<![0-9A-Za-z]){re.escape(needle)}(?![0-9A-Za-z])", re.I)
+
+
 def _word_match(text: str, needle: str) -> bool:
     needle = needle.strip()
     if len(needle) < 3:
         return False
+    if needle.lower() not in text.lower():
+        return False
     if re.fullmatch(r"[0-9A-Za-z-]+", needle):
-        return re.search(rf"(?<![0-9A-Za-z]){re.escape(needle)}(?![0-9A-Za-z])", text, re.I) is not None
-    return needle.lower() in text.lower()
+        return _compiled_word_regex(needle).search(text) is not None
+    return True
 
 
 class _Graph:
@@ -597,9 +605,10 @@ def build(conn: sqlite3.Connection, include_evidence: bool = False) -> _Graph:
     try:
         from . import kb as kb_lib
 
+        all_stds = kb_lib.list_standards(conn)
         for row in ciphers:
             slug = str(row["slug"])
-            for standard in kb_lib.standards_for_cipher(conn, slug, str(row.get("name") or slug)):
+            for standard in kb_lib.standards_for_cipher(conn, slug, str(row.get("name") or slug), standards=all_stds):
                 graph.add_edge(_nid("cipher", slug), _nid("standard", standard["slug"]), "defined_by")
     except Exception:
         pass
@@ -897,10 +906,13 @@ def gaps(conn: sqlite3.Connection, cipher: Optional[str] = None) -> Dict[str, An
         capability_map[row["cipher"]].append(row)
 
     standard_counts: Dict[str, int] = {}
+    all_stds_for_gaps = kb.list_standards(conn)
     for row in cipher_rows:
         slug = str(row["slug"])
         try:
-            standard_counts[slug] = len(kb.standards_for_cipher(conn, slug, str(row.get("name") or slug)))
+            standard_counts[slug] = len(
+                kb.standards_for_cipher(conn, slug, str(row.get("name") or slug), standards=all_stds_for_gaps)
+            )
         except Exception:
             standard_counts[slug] = 0
 
@@ -1109,7 +1121,9 @@ def build_paper_knowledge_graph(conn: sqlite3.Connection) -> Dict[str, Any]:
     from .config import ROOT
 
     full = build(conn, include_evidence=False)
-    receipts_path = ROOT / "data" / "repro_534_results.json"
+    receipts_path = ROOT / "data" / "repro_all_results.json"
+    if not receipts_path.exists():
+        receipts_path = ROOT / "data" / "repro_534_results.json"
     if not receipts_path.exists():
         receipts_path = ROOT / "data" / "repro_498_results.json"
     receipts: Dict[str, Any] = {}

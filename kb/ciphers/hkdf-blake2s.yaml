@@ -1,0 +1,46 @@
+cipher:
+  slug: hkdf-blake2s
+  name: HKDF-BLAKE2s
+  family: mac
+  year: 2015
+  block_bits: 512
+  key_bits: 256
+  rounds: 10
+  standard: IETF RFC 5869 + RFC 7693 (HKDF-BLAKE2s)
+  spec:
+    block_bits: 512
+    key_bits: 256
+    rounds: 10
+    architecture: kdf-arx
+    round_function: HKDF-BLAKE2s (IETF RFC 5869 + RFC 7693 (HKDF-BLAKE2s))
+    key_schedule: 256-bit key schedule (IETF RFC 5869 + RFC 7693 (HKDF-BLAKE2s))
+    round_constants: RFC 7693 BLAKE2s IV + RFC 5869 counter 0x01..
+    linear_layer: BLAKE2s 10-round 32-bit ARX G mixing + HKDF Extract/Expand
+  verified: true
+  description: 以 10 轮 32-bit ARX 哈希 BLAKE2s-256 实例化的 RFC 5869 两阶段提取-扩展密钥派生函数，逐比特通过
+    OpenSSL cryptography HKDF 校验。
+  structure: HKDF-BLAKE2s (IETF RFC 5869 + RFC 7693 (HKDF-BLAKE2s))
+variants:
+- name: HKDF-BLAKE2s
+  block_bits: 512
+  key_bits: 256
+  rounds: 10
+components:
+- kind: kdf
+  name: RFC 5869 Extract-and-Expand over HMAC-BLAKE2s
+  details: OpenSSL HKDF parity
+test_vectors:
+- variant: HKDF-BLAKE2s
+  key_hex: 696b6d
+  iv_hex: 73616c74
+  plaintext_hex: 696e666f
+  ciphertext_hex: 5b429114d70756a16527934cce271d75eff53ce211f8577fe4e7c5ce0f4b23f2
+  verified: true
+  source: OpenSSL cryptography HKDF
+- variant: HKDF-BLAKE2s
+  key_hex: 000102030405060708090a0b0c0d0e0f
+  iv_hex: ''
+  plaintext_hex: '637478'
+  ciphertext_hex: 9c2de9c6254120425e57be8a781b6d408e6622fa6cf70d410935ef3898bbc77d
+  verified: true
+  source: OpenSSL cryptography HKDF

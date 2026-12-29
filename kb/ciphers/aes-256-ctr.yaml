@@ -1,0 +1,46 @@
+cipher:
+  slug: aes-256-ctr
+  name: AES-256-CTR
+  family: block
+  year: 2001
+  block_bits: 128
+  key_bits: 256
+  rounds: 14
+  standard: NIST SP 800-38A §F.5.5 (AES-256-CTR)
+  spec:
+    block_bits: 128
+    key_bits: 256
+    rounds: 14
+    architecture: block-mode
+    round_function: AES-256-CTR (NIST SP 800-38A §F.5.5 (AES-256-CTR))
+    key_schedule: 256-bit key schedule (NIST SP 800-38A §F.5.5 (AES-256-CTR))
+    round_constants: FIPS 197 Rcon + SP 800-38A big-endian 128-bit counter
+    linear_layer: AES ShiftRows + MDS MixColumns + CTR keystream XOR
+  verified: true
+  description: 14 轮 256-bit 后量子冗余密钥的 NIST SP 800-38A AES-256-CTR 并行计数器模式，逐比特通过 §F.5.5
+    官方向量。
+  structure: AES-256-CTR (NIST SP 800-38A §F.5.5 (AES-256-CTR))
+variants:
+- name: AES-256-CTR
+  block_bits: 128
+  key_bits: 256
+  rounds: 14
+components:
+- kind: mode
+  name: 14-Round AES-256 Parallel Counter
+  details: 128-bit big-endian counter
+test_vectors:
+- variant: AES-256-CTR
+  key_hex: 603deb1015ca71be2b73aef0857d77811f352c073b6108d72d9810a30914dff4
+  iv_hex: f0f1f2f3f4f5f6f7f8f9fafbfcfdfeff
+  plaintext_hex: 6bc1bee22e409f96e93d7e117393172a
+  ciphertext_hex: 601ec313775789a5b7a7f504bbf3d228
+  verified: true
+  source: NIST SP 800-38A §F.5.5
+- variant: AES-256-CTR
+  key_hex: 603deb1015ca71be2b73aef0857d77811f352c073b6108d72d9810a30914dff4
+  iv_hex: f0f1f2f3f4f5f6f7f8f9fafbfcfdfeff
+  plaintext_hex: 6bc1bee22e409f96e93d7e117393172a00000000000000000000000000000000
+  ciphertext_hex: 601ec313775789a5b7a7f504bbf3d2285a6e699d536119065433863c8f657b94
+  verified: true
+  source: NIST/PyCryptodome Cross-Verified

@@ -630,11 +630,17 @@ _STANDARD_ALIASES = {
 }
 
 
-def standards_for_cipher(conn: sqlite3.Connection, slug: str, name: str) -> List[Dict[str, Any]]:
+def standards_for_cipher(
+    conn: sqlite3.Connection,
+    slug: str,
+    name: str,
+    standards: Optional[List[Dict[str, Any]]] = None,
+) -> List[Dict[str, Any]]:
     terms = {slug.upper(), name.upper()}
     terms.update(x.upper() for x in _STANDARD_ALIASES.get(slug.lower(), []))
+    all_stds = standards if standards is not None else list_standards(conn)
     out: List[Dict[str, Any]] = []
-    for s in list_standards(conn):
+    for s in all_stds:
         algorithms = [str(a).upper() for a in (s.get("algorithms") or [])]
         if any(t and (t in a or a in t) for t in terms for a in algorithms):
             out.append(s)

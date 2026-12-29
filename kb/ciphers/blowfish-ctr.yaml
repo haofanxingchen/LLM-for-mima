@@ -1,0 +1,45 @@
+cipher:
+  slug: blowfish-ctr
+  name: Blowfish-CTR
+  family: block
+  year: 1993
+  block_bits: 64
+  key_bits: 128
+  rounds: 16
+  standard: Schneier FSE 1993 + SP 800-38A (Blowfish-CTR)
+  spec:
+    block_bits: 64
+    key_bits: 128
+    rounds: 16
+    architecture: block-mode
+    round_function: Blowfish-CTR (Schneier FSE 1993 + SP 800-38A (Blowfish-CTR))
+    key_schedule: 128-bit key schedule (Schneier FSE 1993 + SP 800-38A (Blowfish-CTR))
+    round_constants: Pi fractional hex digits for P-array (18) & 4x256 S-boxes
+    linear_layer: 16-round Feistel F-function + CTR keystream XOR
+  verified: true
+  description: Bruce Schneier 64-bit Blowfish 的计数器流模式，用于 Sweet32 64-bit 2^32 生日边界实验对照。
+  structure: Blowfish-CTR (Schneier FSE 1993 + SP 800-38A (Blowfish-CTR))
+variants:
+- name: Blowfish-CTR
+  block_bits: 64
+  key_bits: 128
+  rounds: 16
+components:
+- kind: mode
+  name: 16-Round Blowfish 64-bit CTR
+  details: 64-bit counter block (PyCryptodome parity)
+test_vectors:
+- variant: Blowfish-CTR
+  key_hex: 000102030405060708090a0b0c0d0e0f
+  iv_hex: 0123456789abcdef
+  plaintext_hex: 00112233445566778899aabbccddeeff
+  ciphertext_hex: 5b3d3e979107eca53ee49e6adda930c1
+  verified: true
+  source: PyCryptodome Blowfish-CTR Parity
+- variant: Blowfish-CTR
+  key_hex: 000102030405060708090a0b0c0d0e0f
+  iv_hex: '0000000000000000'
+  plaintext_hex: '00000000000000000000000000000000'
+  ciphertext_hex: b995f24ddfe87bf0204f9bad8834b77a
+  verified: true
+  source: PyCryptodome Blowfish-CTR Parity

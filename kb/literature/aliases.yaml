@@ -1,16 +1,28 @@
 aliases:
   alich2025alphaevolve: eprint-2025-2161-philox-threefry
   arxiv-2606-10692: arxiv-2606-10692-llm-neural-distinguishers
+  boura2011higherorder-fse: boura2011higher-order-keccak
   cid2017deoxys-i-tosc: tosc2017-cid-deoxys-analysis
   cryptanalysisbench2026: arxiv-2607-18538-cryptanalysisbench
+  daemen2020xoodyak-tosc: tosc2020-xoodyak
   dworkin2001sp80038a-cbc-ctr: dworkin2001sp80038a-cfbofb
   eprint-2008-385: dinur2009cube
   eprint-2009-477: aoki2009preimage
   eprint-2011-449: bogdanov2011biclique
+  eprint-2012-351-siphash: aumasson2012siphash-spec
+  eprint-2013-322-blake2: aumasson2013blake2-acns
+  eprint-2014-722-siphash-diff: dobraunig2014siphash-sac
   eprint-2016-209: ling2016automatic
+  eprint-2016-827-blake2-modes: luykx2016blake2-mac-security-tosc
   eprint-2017-670-grover-meets-simon: leander2017grover-simon-fx
+  eprint-2023-1701: hadipour2024unified-idzc-tosc
+  eprint-2024-1230: zhang2024ib-revisited-tosc
+  eprint-2024-255: hadipour2024dl-boom-crypto
+  eprint-2024-604: dong2024sponge-mitm-crypto
+  eprint-2025-1542-ascon-sat-partition: liu2025ascon-sat-tosc
   eprint-2026-1687: eprint-2026-1687-pilot-sailor
   eprint-2026-3050: eprint-2026-3050-mechcrypto
+  fse1996-dobbertin-ripemd160-128: m47-dobbertin1996-ripemd160
   gueron2019rfc8452-polyval: rfc8452-aes-gcm-siv
   hell2007grainv1: hell2007grain
   krawczyk2010rfc5869-hkdf-sha1: krawczyk2010rfc5869-hkdf
@@ -21,6 +33,7 @@ aliases:
   rfc9861-k12-turboshake-2025: rfc9861-turboshake
   saarinen2015rfc7693-blake2: rfc7693-blake2-spec
   saarinen2015rfc7693-blake2-mac: rfc7693-blake2-spec
+  sac2021gbt17964-sm4-modes: oscca2021gbt17964-sm4cfb
   src-the-first-collision-for-full-sha-1: stevens2017shattered
   wu2013aegis-sac: sac2013-wu-preneel-aegis
   yang2020rfc8998-tlcp-sm4-modes: yang2021rfc8998-sm4gcm

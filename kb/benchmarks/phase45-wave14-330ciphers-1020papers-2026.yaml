@@ -1,0 +1,321 @@
+attacks:
+- cipher_slug: aes-256-gcm
+  variant: AES-256-GCM
+  attack_type: forgery
+  model: single-key
+  access_model: CCA
+  distinguisher_rounds: 14
+  rounds_broken: 14
+  total_rounds: 14
+  time_log2: 32.0
+  data_log2: 2.0
+  memory_log2: 16.0
+  source_slug: joux2006forbidden-aes-gcm
+  year: 2006
+  verified: true
+  notes: 'Even with 256-bit NIST Level 5 key, AES-256-GCM shares SP 800-38D GHASH polynomial structure: any
+    96-bit IV reuse enables Joux''s forbidden attack in 2 messages.'
+- cipher_slug: aes-256-cbc
+  variant: AES-256-CBC
+  attack_type: mode-audit
+  model: single-key
+  access_model: CCA
+  distinguisher_rounds: 14
+  rounds_broken: 14
+  total_rounds: 14
+  time_log2: 11.0
+  data_log2: 11.0
+  memory_log2: 8.0
+  source_slug: vaudenay2002cbc-padding-eurocrypt
+  year: 2002
+  verified: true
+  notes: Unauthenticated AES-256-CBC remains fully vulnerable to Vaudenay's ~2^11-query padding-oracle plaintext
+    recovery regardless of 256-bit key strength; requires Encrypt-then-MAC.
+- cipher_slug: aes-256-ctr
+  variant: AES-256-CTR
+  attack_type: mode-audit
+  model: single-key
+  access_model: CPA
+  distinguisher_rounds: 14
+  rounds_broken: 14
+  total_rounds: 14
+  time_log2: 64.0
+  data_log2: 64.0
+  memory_log2: 32.0
+  source_slug: dworkin2001sp80038a-cfbofb
+  year: 2001
+  verified: true
+  notes: NIST SP 800-38A §F.5.5 AES-256-CTR retains 128-bit block birthday distinguishing limit 2^64 blocks
+    and requires strict counter uniqueness plus external authentication.
+- cipher_slug: kmac-xof128
+  variant: KMACXOF128
+  attack_type: mode-audit
+  model: single-key
+  access_model: CMA
+  distinguisher_rounds: 6
+  rounds_broken: 6
+  total_rounds: 24
+  time_log2: 128.0
+  data_log2: 64.0
+  memory_log2: 64.0
+  source_slug: kelsey2016sp800-185
+  year: 2016
+  verified: true
+  notes: NIST SP 800-185 §4.3.1 KMACXOF128 (r=1344, c=256, right_encode(0)) provides 128-bit extendable-output
+    PRF/MAC security immune to length-extension and HMAC key-compression equivalence.
+- cipher_slug: kmac-xof256
+  variant: KMACXOF256
+  attack_type: mode-audit
+  model: single-key
+  access_model: CMA
+  distinguisher_rounds: 6
+  rounds_broken: 6
+  total_rounds: 24
+  time_log2: 224.0
+  data_log2: 64.0
+  memory_log2: 64.0
+  source_slug: kelsey2016sp800-185
+  year: 2016
+  verified: true
+  notes: NIST SP 800-185 §4.3.2 KMACXOF256 (r=1088, c=512, right_encode(0)) offers 256-bit classical and 128-bit
+    post-quantum extendable-output MAC security; full 24 rounds unbroken.
+- cipher_slug: camellia-ocb
+  variant: Camellia-128-OCB3
+  attack_type: mode-audit
+  model: single-key
+  access_model: CCA
+  distinguisher_rounds: 18
+  rounds_broken: 18
+  total_rounds: 18
+  time_log2: 64.0
+  data_log2: 64.0
+  memory_log2: 64.0
+  source_slug: krovetz2011ocb3-fse
+  year: 2011
+  verified: true
+  notes: 'RFC 7253 OCB3 instantiated with 18-round Camellia-128: single-pass provably secure AEAD up to 2^64-block
+    birthday bound and immune to OCB2 forgery.'
+- cipher_slug: aria-ocb
+  variant: ARIA-128-OCB3
+  attack_type: mode-audit
+  model: single-key
+  access_model: CCA
+  distinguisher_rounds: 12
+  rounds_broken: 12
+  total_rounds: 12
+  time_log2: 64.0
+  data_log2: 64.0
+  memory_log2: 64.0
+  source_slug: krovetz2011ocb3-fse
+  year: 2011
+  verified: true
+  notes: 'RFC 7253 OCB3 instantiated with 12-round involutory ARIA-128: provable single-pass AEAD up to 2^64
+    blocks requiring strict nonce uniqueness.'
+- cipher_slug: sm4-eax
+  variant: SM4-128-EAX
+  attack_type: mode-audit
+  model: single-key
+  access_model: CCA
+  distinguisher_rounds: 32
+  rounds_broken: 32
+  total_rounds: 32
+  time_log2: 64.0
+  data_log2: 64.0
+  memory_log2: 64.0
+  source_slug: bellare2004eax
+  year: 2004
+  verified: true
+  notes: 'ISO/IEC 19772 EAX instantiated with GB/T 32907 SM4-128: OMAC^0/1/2 domain separation avoids EAX-prime
+    flaws and achieves provable 2^64-block AEAD security.'
+- cipher_slug: idea-cbc
+  variant: IDEA-128-CBC
+  attack_type: mode-audit
+  model: single-key
+  access_model: CPA
+  distinguisher_rounds: 8
+  rounds_broken: 8
+  total_rounds: 8
+  time_log2: 32.0
+  data_log2: 32.0
+  memory_log2: 32.0
+  source_slug: bhargavan2016sweet32
+  year: 2016
+  verified: true
+  notes: 64-bit block IDEA-128-CBC hits the Sweet32 (ACM CCS 2016) 2^32-block ciphertext collision bound (~32
+    GB), motivating deprecation in OpenPGP/TLS.
+- cipher_slug: blowfish-ctr
+  variant: Blowfish-CTR
+  attack_type: mode-audit
+  model: single-key
+  access_model: CPA
+  distinguisher_rounds: 16
+  rounds_broken: 16
+  total_rounds: 16
+  time_log2: 32.0
+  data_log2: 32.0
+  memory_log2: 16.0
+  source_slug: bhargavan2016sweet32
+  year: 2016
+  verified: true
+  notes: 64-bit block Blowfish-CTR hits the 2^32-block PRP/PRF distinguishing ceiling (Sweet32-class 64-bit
+    limit); modern deployments migrate to 128-bit AES/ChaCha20.
+- cipher_slug: hmac-blake2s
+  variant: HMAC-BLAKE2s
+  attack_type: mode-audit
+  model: single-key
+  access_model: CMA
+  distinguisher_rounds: 4
+  rounds_broken: 4
+  total_rounds: 10
+  time_log2: 128.0
+  data_log2: 64.0
+  memory_log2: 64.0
+  source_slug: rfc7693-blake2-spec
+  year: 2015
+  verified: true
+  notes: RFC 2104 HMAC over 10-round 32-bit ARX BLAKE2s-256 (64-byte block); full 10 rounds unbroken though
+    single-pass BLAKE2s-MAC halves compression calls.
+- cipher_slug: hkdf-blake2b
+  variant: HKDF-BLAKE2b
+  attack_type: mode-audit
+  model: single-key
+  access_model: CPA
+  distinguisher_rounds: 4
+  rounds_broken: 4
+  total_rounds: 12
+  time_log2: 256.0
+  data_log2: 64.0
+  memory_log2: 64.0
+  source_slug: krawczyk2010hkdf
+  year: 2010
+  verified: true
+  notes: RFC 5869 Extract-and-Expand HKDF instantiated with 12-round BLAKE2b-512; provable PRF/extractor with
+    512-bit PRK width and immune to MD length-extension.
+- cipher_slug: hkdf-blake2s
+  variant: HKDF-BLAKE2s
+  attack_type: mode-audit
+  model: single-key
+  access_model: CPA
+  distinguisher_rounds: 4
+  rounds_broken: 4
+  total_rounds: 10
+  time_log2: 128.0
+  data_log2: 64.0
+  memory_log2: 64.0
+  source_slug: krawczyk2010hkdf
+  year: 2010
+  verified: true
+  notes: RFC 5869 Extract-and-Expand HKDF instantiated with 10-round 32-bit ARX BLAKE2s-256; suited for embedded
+    platforms without SHA-2 hardware.
+- cipher_slug: pbkdf2-blake2b
+  variant: PBKDF2-HMAC-BLAKE2b
+  attack_type: mode-audit
+  model: single-key
+  access_model: KPA
+  distinguisher_rounds: 4
+  rounds_broken: 4
+  total_rounds: 12
+  time_log2: 256.0
+  data_log2: 64.0
+  memory_log2: 32.0
+  source_slug: moriarty2017rfc8018-pkcs5
+  year: 2017
+  verified: true
+  notes: RFC 8018 PBKDF2-HMAC-BLAKE2b leverages 64-bit native ARX BLAKE2b-512; lacks Argon2id memory-hardness
+    so requires high iteration counts.
+- cipher_slug: pbkdf2-blake2s
+  variant: PBKDF2-HMAC-BLAKE2s
+  attack_type: mode-audit
+  model: single-key
+  access_model: KPA
+  distinguisher_rounds: 4
+  rounds_broken: 4
+  total_rounds: 10
+  time_log2: 128.0
+  data_log2: 64.0
+  memory_log2: 32.0
+  source_slug: moriarty2017rfc8018-pkcs5
+  year: 2017
+  verified: true
+  notes: RFC 8018 PBKDF2-HMAC-BLAKE2s provides 256-bit derived key blocks over 32-bit BLAKE2s-256; lacks memory-hardness
+    vs scrypt/Argon2id.
+- cipher_slug: ripemd160
+  variant: RIPEMD-160
+  attack_type: collision
+  model: single-key
+  access_model: KPA
+  distinguisher_rounds: 36
+  rounds_broken: 36
+  total_rounds: 80
+  time_log2: 64.0
+  data_log2: 32.0
+  memory_log2: 32.0
+  source_slug: li2023ripemd160-tosc
+  year: 2023
+  verified: true
+  notes: Li, Liu & Wang (IACR ToSC 2023(4)) automated SAT collision search reaching 36-step RIPEMD-160 collisions
+    and 40-step semi-free-start collisions; full 80 steps unbroken.
+- cipher_slug: aegis
+  variant: AEGIS-128L
+  attack_type: differential
+  model: single-key
+  access_model: CPA
+  distinguisher_rounds: 5
+  rounds_broken: 5
+  total_rounds: 10
+  time_log2: 96.0
+  data_log2: 64.0
+  memory_log2: 48.0
+  source_slug: liu2021aegis-weak-tosc
+  year: 2021
+  verified: true
+  notes: Liu, Isobe, Meier & Sakamoto (IACR ToSC 2021(2)) identified reduced-initialization weak-key distinguishers
+    on AEGIS; full 10-round AEGIS-128L remains intact.
+- cipher_slug: aes-ige
+  variant: AES-128-IGE
+  attack_type: mode-audit
+  model: single-key
+  access_model: CCA
+  distinguisher_rounds: 10
+  rounds_broken: 10
+  total_rounds: 10
+  time_log2: 32.0
+  data_log2: 16.0
+  memory_log2: 16.0
+  source_slug: cogliati2023telegram-tosc
+  year: 2023
+  verified: true
+  notes: Cogliati, Ethan & Jha (IACR ToSC 2023(1)) demonstrated practical algorithm-substitution key exfiltration
+    against Telegram MTProto 2.0 AES-IGE secret chats.
+- cipher_slug: ascon
+  variant: Ascon-128
+  attack_type: side-channel
+  model: single-key
+  access_model: KPA
+  distinguisher_rounds: 12
+  rounds_broken: 12
+  total_rounds: 12
+  time_log2: 20.0
+  data_log2: 10.0
+  memory_log2: 16.0
+  source_slug: you2023ascon-template-tches
+  year: 2023
+  verified: true
+  notes: You, Kuhn, Sarkar & Hao (IACR TCHES 2023(4)) recovered full 128-bit keys from unprotected 32-bit Ascon-128
+    software via low trace-count template power analysis (physical SCA, not black-box).
+- cipher_slug: ascon-aead128
+  variant: Ascon-AEAD128-SP800-232
+  attack_type: side-channel
+  model: single-key
+  access_model: KPA
+  distinguisher_rounds: 12
+  rounds_broken: 12
+  total_rounds: 12
+  time_log2: 32.0
+  data_log2: 16.0
+  memory_log2: 16.0
+  source_slug: cassiers2024ascon-gadgets-tches
+  year: 2024
+  verified: true
+  notes: Cassiers, Standaert & Verhamme (IACR TCHES 2024(3)) quantified glitch/transition physical leakage
+    bounds for SP 800-232 Ascon-AEAD128 and constructed low-latency PINI masked gadgets.

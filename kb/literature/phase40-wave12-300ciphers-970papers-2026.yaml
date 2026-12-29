@@ -41,9 +41,9 @@ papers:
   methods:
   - differential
   - arx
-  abstract: Introduces Corrected Block TEA (XXTEA / BTEA), a variable-length unbalanced Feistel ARX block
-    cipher operating on n >= 2 32-bit words with q = 6 + floor(52/n) full cycles, later shown vulnerable
-    at n >= 53 by Yarrkov (2010).
+  abstract: Introduces Corrected Block TEA (XXTEA / BTEA), a variable-length unbalanced Feistel ARX block cipher
+    operating on n >= 2 32-bit words with q = 6 + floor(52/n) full cycles, later shown vulnerable at n >= 53
+    by Yarrkov (2010).
 - slug: etsi2006ts35215-uia2
   title: '3GPP TS 35.215: Specification of the 3GPP Confidentiality and Integrity Algorithms UEA2 & UIA2'
   authors: 3GPP / ETSI SAGE
@@ -56,9 +56,8 @@ papers:
   methods:
   - forgery-audit
   - mode-audit
-  abstract: Normative 3GPP specification of the SNOW 3G-based cellular confidentiality algorithm UEA2
-    and GF(2^64) polynomial-evaluation integrity MAC 128-UIA2 (LTE 128-EIA1 / 5G 128-NIA1) with TS 35.218
-    test vectors.
+  abstract: Normative 3GPP specification of the SNOW 3G-based cellular confidentiality algorithm UEA2 and GF(2^64)
+    polynomial-evaluation integrity MAC 128-UIA2 (LTE 128-EIA1 / 5G 128-NIA1) with TS 35.218 test vectors.
 - slug: etsi2000ts35201-f9
   title: '3GPP TS 35.201: Specification of the 3GPP Confidentiality and Integrity Algorithms f8 & f9'
   authors: 3GPP / ETSI SAGE
@@ -85,8 +84,8 @@ papers:
   methods:
   - mode-audit
   - forgery-audit
-  abstract: Provides provable security bounds for 3GPP UMTS f8 and f9 modes under PRP/PRF assumptions
-    on KASUMI and identifies subtle multi-key key-modifier weaknesses in original f9 security arguments.
+  abstract: Provides provable security bounds for 3GPP UMTS f8 and f9 modes under PRP/PRF assumptions on KASUMI
+    and identifies subtle multi-key key-modifier weaknesses in original f9 security arguments.
 - slug: wang2025smac-tosc
   title: A New Stand-Alone MAC Construct Called SMAC
   authors: Dachao Wang, Alexander Maximov, Patrik Ekdahl, Thomas Johansson
@@ -100,9 +99,9 @@ papers:
   methods:
   - forgery-audit
   - mode-audit
-  abstract: Proposes SMAC, a high-speed stand-alone 128/256-bit message authentication code inspired by
-    AES-NI pipelining and cellular integrity MAC requirements, achieving >200 Gbps throughput with strong
-    forgery security bounds.
+  abstract: Proposes SMAC, a high-speed stand-alone 128/256-bit message authentication code inspired by AES-NI
+    pipelining and cellular integrity MAC requirements, achieving >200 Gbps throughput with strong forgery
+    security bounds.
 - slug: steiner2025ciminion-hydra-tosc
   title: Gröbner Basis Cryptanalysis of Ciminion and Hydra
   authors: Matthias Johann Steiner
@@ -161,8 +160,8 @@ papers:
   methods:
   - differential
   - mitm
-  abstract: Presents the first dedicated key-recovery cryptanalysis of ZIP-constructed PRFs (ZIP-AES and
-    ZIP-GIFT), combining meet-in-the-middle and differential techniques across compressed two-branch structures.
+  abstract: Presents the first dedicated key-recovery cryptanalysis of ZIP-constructed PRFs (ZIP-AES and ZIP-GIFT),
+    combining meet-in-the-middle and differential techniques across compressed two-branch structures.
 - slug: bhati2025xcb-aes-crypto
   title: Breaking the IEEE Encryption Standard — XCB-AES in Two Queries
   authors: Amit Singh Bhati, Elena Andreeva
@@ -176,9 +175,9 @@ papers:
   methods:
   - mode-audit
   - forgery-audit
-  abstract: Demonstrates devastating two-query plaintext-recovery and universal forgery attacks against
-    the IEEE P1619.2 wide-block storage mode XCB-AES, highlighting subtle GHASH-style algebraic flaws
-    in tweakable modes.
+  abstract: Demonstrates devastating two-query plaintext-recovery and universal forgery attacks against the
+    IEEE P1619.2 wide-block storage mode XCB-AES, highlighting subtle GHASH-style algebraic flaws in tweakable
+    modes.
 - slug: hu2025mix-basis-crypto
   title: 'Unlocking Mix-Basis Potential: Geometric Approach for Combined Attacks'
   authors: Kai Hu, Chi Zhang, Chengcheng Chang, Jiashu Zhang, Meiqin Wang, Thomas Peyrin
@@ -207,8 +206,8 @@ papers:
   methods:
   - mode-audit
   - feistel-audit
-  abstract: Proves tight multi-user indistinguishability bounds for key-alternating Feistel constructions
-    instantiated with a single public permutation, directly informing lightweight and FPE Feistel deployment.
+  abstract: Proves tight multi-user indistinguishability bounds for key-alternating Feistel constructions instantiated
+    with a single public permutation, directly informing lightweight and FPE Feistel deployment.
 - slug: belkheyar2025chilow-ec
   title: 'ChiLow and ChiChi: New Constructions for Code Encryption'
   authors: Yanis Belkheyar, Patrick Derbez, Shibam Ghosh, Gregor Leander, Silvia Mella, Léo Perrin, Shahram
@@ -222,8 +221,8 @@ papers:
   methods:
   - differential
   - algebraic
-  abstract: Introduces the ChiChi quadratic nonlinear layer family and the ultra-low-latency tweakable
-    block cipher ChiLow (sub-280ps decryption) tailored for microcontroller embedded code encryption.
+  abstract: Introduces the ChiChi quadratic nonlinear layer family and the ultra-low-latency tweakable block
+    cipher ChiLow (sub-280ps decryption) tailored for microcontroller embedded code encryption.
 - slug: hadzic2025aes-sbox-mask-tches
   title: Efficient and Composable Masked AES S-Box Designs Using Optimized Inverters
   authors: Vedad Hadžić, Roderick Bloem
@@ -265,9 +264,8 @@ papers:
   methods:
   - side-channel
   - quantum
-  abstract: CHES 2025 Best Paper uncovering secret-dependent division timing leaks (KyberSlash1/2) across
-    ML-KEM/Kyber software stacks and formal constant-time verification methodologies relevant to SHAKE/symmetric
-    hybrids.
+  abstract: CHES 2025 Best Paper uncovering secret-dependent division timing leaks (KyberSlash1/2) across ML-KEM/Kyber
+    software stacks and formal constant-time verification methodologies relevant to SHAKE/symmetric hybrids.
 - slug: biryukov2025rx-modadd-tosc
   title: Exact Formula for RX-Differential Probability through Modular Addition for All Rotations
   authors: Alex Biryukov, Baptiste Lambin, Aleksei Udovenko
@@ -282,9 +280,8 @@ papers:
   methods:
   - rotational-xor
   - arx
-  abstract: Derives the closed-form exact rotational-XOR (RX) differential transition probability through
-    n-bit modular addition for arbitrary rotation offsets, generalizing prior gamma=1 formulas across
-    all ARX ciphers.
+  abstract: Derives the closed-form exact rotational-XOR (RX) differential transition probability through n-bit
+    modular addition for arbitrary rotation offsets, generalizing prior gamma=1 formulas across all ARX ciphers.
 - slug: dong2024nostradamus-tosc
   title: Improved Meet-in-the-Middle Nostradamus Attacks on AES-Like Hashing
   authors: Xiaoyang Dong, Jian Guo, Shun Li, Phuong Pham, Tao Zhang
@@ -298,8 +295,8 @@ papers:
   methods:
   - mitm
   - herding
-  abstract: Combines MILP-automated Meet-in-the-Middle preimage search with Kelsey-Kohno diamond herding
-    to mount improved Nostradamus herding attacks on round-reduced AES-like and Whirlpool hash modes.
+  abstract: Combines MILP-automated Meet-in-the-Middle preimage search with Kelsey-Kohno diamond herding to
+    mount improved Nostradamus herding attacks on round-reduced AES-like and Whirlpool hash modes.
 - slug: hadipour2024qarmav2-tosc
   title: Cryptanalysis of QARMAv2
   authors: Hosein Hadipour, Yosuke Todo
@@ -329,9 +326,8 @@ papers:
   - impossible-differential
   - zero-correlation
   - integral
-  abstract: Unifies key-recovery optimization for impossible-differential, zero-correlation linear, and
-    integral attacks inside a single CP/MILP solver, breaking new round records across SKINNY, WARP, and
-    ForkSkinny.
+  abstract: Unifies key-recovery optimization for impossible-differential, zero-correlation linear, and integral
+    attacks inside a single CP/MILP solver, breaking new round records across SKINNY, WARP, and ForkSkinny.
 - slug: shen2024multiplex-tosc
   title: 'Multiplex: TBC-Based Authenticated Encryption with Sponge-Like Rate'
   authors: Yaobin Shen, Thomas Peters, François-Xavier Standaert
@@ -402,8 +398,8 @@ papers:
   methods:
   - collision
   - rebound
-  abstract: Extends rebound and Meet-in-the-Middle techniques to construct chosen-prefix collisions on
-    round-reduced AES-MMO, Whirlpool, and Groestl-like Davies-Meyer compression functions.
+  abstract: Extends rebound and Meet-in-the-Middle techniques to construct chosen-prefix collisions on round-reduced
+    AES-MMO, Whirlpool, and Groestl-like Davies-Meyer compression functions.
 - slug: cho2024frast-tosc
   title: 'FRAST: TFHE-Friendly Cipher Based on Random S-Boxes'
   authors: Mingyu Cho, Woohyuk Chung, Jincheol Ha, Jooyoung Lee, Eun-Gyeol Oh, Mincheol Son
@@ -416,8 +412,8 @@ papers:
   methods:
   - algebraic
   - differential
-  abstract: Introduces FRAST, a transciphering stream cipher designed for TFHE programmable bootstrapping
-    using nonce-derived random 4-bit S-boxes to minimize homomorphic evaluation latency.
+  abstract: Introduces FRAST, a transciphering stream cipher designed for TFHE programmable bootstrapping using
+    nonce-derived random 4-bit S-boxes to minimize homomorphic evaluation latency.
 - slug: kramer2024committing-sponges-tosc
   title: 'Committing AE from Sponges: Security Analysis of the NIST LWC Finalists'
   authors: Jörn Krämer, Patrick Struck, Maximilian Weishäupl
@@ -432,8 +428,8 @@ papers:
   methods:
   - committing-ae
   - mode-audit
-  abstract: Evaluates key- and context-committing security across sponge-based NIST LWC finalists (Ascon,
-    Xoodyak, Elephant, Sparkle, PHOTON-Beetle), quantifying concrete collision bounds and generic fixes.
+  abstract: Evaluates key- and context-committing security across sponge-based NIST LWC finalists (Ascon, Xoodyak,
+    Elephant, Sparkle, PHOTON-Beetle), quantifying concrete collision bounds and generic fixes.
 - slug: gigerl2024aes-mask2-tches
   title: 'Smooth Passage with the Guards: Second-Order Hardware Masking of the AES'
   authors: Barbara Gigerl, Franz Klug, Stefan Mangard, Florian Mendel, Robert Primas
@@ -475,12 +471,11 @@ papers:
   methods:
   - side-channel
   - masking
-  abstract: Automates synthesis of compact, formally verified glitch-robust pipelined masked hardware
-    circuits for AES, SKINNY, and Ascon via register-stage compression.
+  abstract: Automates synthesis of compact, formally verified glitch-robust pipelined masked hardware circuits
+    for AES, SKINNY, and Ascon via register-stage compression.
 - slug: hirata2024zeroval-aes-tches
   title: 'All You Need Is Fault: Zero-Value Attacks on AES and a New lambda-Detection M&M'
-  authors: Haruka Hirata, Daiki Miyahara, Victor Arribas, Yang Li, Noriyuki Miura, Svetla Nikova, Kazuo
-    Sakiyama
+  authors: Haruka Hirata, Daiki Miyahara, Victor Arribas, Yang Li, Noriyuki Miura, Svetla Nikova, Kazuo Sakiyama
   venue: TCHES 2024(1)
   year: 2024
   url: https://doi.org/10.46586/tches.v2024.i1.133-156
@@ -504,13 +499,12 @@ papers:
   methods:
   - side-channel
   - masking
-  abstract: Introduces time-sharing dual-phase masking that executes masked low-latency block ciphers
-    (PRINCE, Midori, AES) in half the clock cycles of conventional DOM/HPC gadgets while preserving glitch
-    resistance.
+  abstract: Introduces time-sharing dual-phase masking that executes masked low-latency block ciphers (PRINCE,
+    Midori, AES) in half the clock cycles of conventional DOM/HPC gadgets while preserving glitch resistance.
 - slug: tollec2024fault-cpu-tches
   title: Fault-Resistant Partitioning of Secure CPUs
-  authors: Simon Tollec, Vedad Hadžić, Pascal Nasahl, Mihail Asavoae, Roderick Bloem, Damien Couroussé,
-    Karine Heydemann, Mathieu Jan, Stefan Mangard
+  authors: Simon Tollec, Vedad Hadžić, Pascal Nasahl, Mihail Asavoae, Roderick Bloem, Damien Couroussé, Karine
+    Heydemann, Mathieu Jan, Stefan Mangard
   venue: TCHES 2024(4)
   year: 2024
   url: https://doi.org/10.46586/tches.v2024.i4.179-204
@@ -520,8 +514,8 @@ papers:
   methods:
   - fault
   - formal
-  abstract: Formalizes hardware fault-resistant partitioning for RISC-V secure CPUs executing symmetric
-    crypto routines, proving single- and multi-fault isolation via formal verification.
+  abstract: Formalizes hardware fault-resistant partitioning for RISC-V secure CPUs executing symmetric crypto
+    routines, proving single- and multi-fault isolation via formal verification.
 - slug: beyne2023integral-atm-tosc
   title: Integral Cryptanalysis Using Algebraic Transition Matrices
   authors: Tim Beyne, Michiel Verbauwhede
@@ -550,8 +544,8 @@ papers:
   methods:
   - differential
   - meet-in-the-middle
-  abstract: Breaks the full 10-round 24-bit short-block military radio cipher HALFLOOP-24 in practical
-    time and mounts attacks on HALFLOOP-48/96, exposing severe hazards of tiny-block AES derivatives.
+  abstract: Breaks the full 10-round 24-bit short-block military radio cipher HALFLOOP-24 in practical time
+    and mounts attacks on HALFLOOP-48/96, exposing severe hazards of tiny-block AES derivatives.
 - slug: liu2023rain-aim-tosc
   title: Algebraic Attacks on RAIN and AIM Using Equivalent Representations
   authors: Fukang Liu, Mohammad Mahzoun, Morten Øygarden, Willi Meier
@@ -582,8 +576,8 @@ papers:
   - integral
   - impossible-differential
   - zero-correlation
-  abstract: Generalizes the classical F_2 equivalence between impossible-differential, zero-correlation
-    linear, and integral attacks to odd prime fields F_p for arithmetization-oriented ciphers.
+  abstract: Generalizes the classical F_2 equivalence between impossible-differential, zero-correlation linear,
+    and integral attacks to odd prime fields F_p for arithmetization-oriented ciphers.
 - slug: dunkelman2023tinyjambu-tosc
   title: Practical Related-Key Forgery Attacks on Full-Round TinyJAMBU-192/256
   authors: Orr Dunkelman, Shibam Ghosh, Eran Lambooij
@@ -595,8 +589,8 @@ papers:
   methods:
   - related-key
   - forgery-audit
-  abstract: Demonstrates practical-time related-key universal forgery attacks against full-round NIST
-    LWC finalist TinyJAMBU-192 and TinyJAMBU-256 by exploiting key-word rotation periodicity.
+  abstract: Demonstrates practical-time related-key universal forgery attacks against full-round NIST LWC finalist
+    TinyJAMBU-192 and TinyJAMBU-256 by exploiting key-word rotation periodicity.
 - slug: li2023ascon-preimage-tosc
   title: Automatic Preimage Attack Framework on Ascon Using a Linearize-and-Guess Approach
   authors: Huina Li, Le He, Shiyao Chen, Jian Guo, Weidong Qiu
@@ -611,8 +605,8 @@ papers:
   - preimage
   - milp
   - linear-structure
-  abstract: Automates linearize-and-guess algebraic preimage search over Ascon-p via MILP, improving 3-
-    and 4-round preimage complexities for Ascon-Hash and Ascon-Xof.
+  abstract: Automates linearize-and-guess algebraic preimage search over Ascon-p via MILP, improving 3- and
+    4-round preimage complexities for Ascon-Hash and Ascon-Xof.
 - slug: bellini2023neural-pipeline-tosc
   title: A Cipher-Agnostic Neural Training Pipeline with Automated Finding of Good Input Differences
   authors: Emanuele Bellini, Matteo Rossi
@@ -643,8 +637,8 @@ papers:
   - mitm
   - quantum
   - milp
-  abstract: Presents a clean MILP model for classical and quantum Meet-in-the-Middle attacks on AES-like
-    block ciphers, establishing new quantum key-recovery bounds for AES-192/256 and Rijndael-256.
+  abstract: Presents a clean MILP model for classical and quantum Meet-in-the-Middle attacks on AES-like block
+    ciphers, establishing new quantum key-recovery bounds for AES-192/256 and Rijndael-256.
 - slug: dunkelman2023acpkm-tosc
   title: Attacking the IETF/ISO Standard for Internal Re-keying CTR-ACPKM
   authors: Orr Dunkelman, Shibam Ghosh, Eran Lambooij
@@ -658,8 +652,8 @@ papers:
   methods:
   - mode-audit
   - differential
-  abstract: Exposes state-entropy loss and distinguishing vulnerabilities in the RFC 8645 / ISO/IEC 10116
-    CTR-ACPKM internal re-keying mode deployed with GOST Magma and Kuznyechik.
+  abstract: Exposes state-entropy loss and distinguishing vulnerabilities in the RFC 8645 / ISO/IEC 10116 CTR-ACPKM
+    internal re-keying mode deployed with GOST Magma and Kuznyechik.
 - slug: nageler2023romulus-h-tosc
   title: Finding Collisions for Round-Reduced Romulus-H
   authors: Marcel Nageler, Felix Pallua, Maria Eichlseder
@@ -672,8 +666,8 @@ papers:
   - collision
   - sat
   - rebound
-  abstract: Constructs practical and theoretical collision attacks on round-reduced NIST LWC finalist
-    Romulus-H (instantiated with Skinny-128-384+) via SAT-assisted differential trail search.
+  abstract: Constructs practical and theoretical collision attacks on round-reduced NIST LWC finalist Romulus-H
+    (instantiated with Skinny-128-384+) via SAT-assisted differential trail search.
 - slug: xu2023even-mansour-tosc
   title: Chosen-Key Secure Even-Mansour Cipher from a Single Permutation
   authors: Shanjie Xu, Qi Da, Chun Guo
@@ -686,8 +680,8 @@ papers:
   methods:
   - mode-audit
   - slide
-  abstract: Proves chosen-key indifferentiability bounds for single-permutation iterated Even-Mansour
-    block ciphers and identifies minimal round-key schedules preventing slide/self-similarity attacks.
+  abstract: Proves chosen-key indifferentiability bounds for single-permutation iterated Even-Mansour block
+    ciphers and identifies minimal round-key schedules preventing slide/self-similarity attacks.
 - slug: bariant2023trunc-boomerang-ec
   title: Truncated Boomerang Attacks and Application to AES-Based Ciphers
   authors: Augustin Bariant, Gaëtan Leurent
@@ -704,8 +698,7 @@ papers:
   abstract: Introduces truncated boomerang distinguishers over byte-oriented AES-like permutations, improving
     5- and 6-round AES distinguisher complexities and attacking AES-based wide-block constructions.
 - slug: shi2023skinny-dsmitm-ec
-  title: 'Exploiting Non-Full Key Additions: Full-Fledged Automatic Demirci-Selçuk MitM Cryptanalysis
-    of SKINNY'
+  title: 'Exploiting Non-Full Key Additions: Full-Fledged Automatic Demirci-Selçuk MitM Cryptanalysis of SKINNY'
   authors: Danping Shi, Siwei Sun, Ling Song, Lei Hu, Qianqian Yang
   venue: EUROCRYPT 2023
   year: 2023
@@ -716,8 +709,8 @@ papers:
   - mitm
   - milp
   - tweakey
-  abstract: Automates Demirci-Selçuk Meet-in-the-Middle attacks exploiting partial round-key additions
-    in SKINNY-64/128, setting new single-key round records on SKINNY-128-256 and SKINNY-128-384.
+  abstract: Automates Demirci-Selçuk Meet-in-the-Middle attacks exploiting partial round-key additions in SKINNY-64/128,
+    setting new single-key round records on SKINNY-128-256 and SKINNY-128-384.
 - slug: hu2023hodl-ascon-ac
   title: Revisiting Higher-Order Differential-Linear Attacks from an Algebraic Perspective
   authors: Kai Hu, Thomas Peyrin, Quan Quan Tan, Trevor Yap
@@ -731,8 +724,8 @@ papers:
   methods:
   - differential-linear
   - algebraic
-  abstract: Recasts higher-order differential-linear attacks through algebraic normal forms and cube-like
-    correlations, mounting 5- and 6-round distinguishers against Ascon and Xoodoo.
+  abstract: Recasts higher-order differential-linear attacks through algebraic normal forms and cube-like correlations,
+    mounting 5- and 6-round distinguishers against Ascon and Xoodoo.
 - slug: yang2022dbct-tosc
   title: New Properties of the Double Boomerang Connectivity Table
   authors: Qingyu Yang, Ling Song, Siwei Sun, Danping Shi, Lizhong Hu
@@ -746,5 +739,5 @@ papers:
   methods:
   - boomerang
   - sbox-audit
-  abstract: Establishes structural invariants and uniformity bounds for the Double Boomerang Connectivity
-    Table (DBCT), tightening multi-round sandwich probability estimation for 4-bit and 8-bit S-box SPNs.
+  abstract: Establishes structural invariants and uniformity bounds for the Double Boomerang Connectivity Table
+    (DBCT), tightening multi-round sandwich probability estimation for 4-bit and 8-bit S-box SPNs.

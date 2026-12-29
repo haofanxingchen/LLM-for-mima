@@ -28,8 +28,8 @@ attacks:
   year: 2014
   source_slug: kumar2014siphash128-diff
   verified: true
-  notes: Dwivedi–Paul–Maitra（ePrint 2014/886）评估 SipHash-2-4 与 128-bit 终结轮差分边界；完整 2-4-128
-    具备 128-bit 标签消除 2^32 生日碰撞。
+  notes: Dwivedi–Paul–Maitra（ePrint 2014/886）评估 SipHash-2-4 与 128-bit 终结轮差分边界；完整 2-4-128 具备 128-bit 标签消除 2^32
+    生日碰撞。
 - cipher_slug: ascon-hash256
   variant: Ascon-Hash256-SP800-232
   attack_type: collision
@@ -44,8 +44,7 @@ attacks:
   year: 2024
   source_slug: gerault2024ascon-hash-collision-tosc
   verified: true
-  notes: Gérault–Peyrin–Tan（ToSC 2024）针对 4/12 轮缩减 Ascon-Hash256 碰撞分析；完整 12 轮 NIST
-    SP 800-232 标准留有 8 轮余量。
+  notes: Gérault–Peyrin–Tan（ToSC 2024）针对 4/12 轮缩减 Ascon-Hash256 碰撞分析；完整 12 轮 NIST SP 800-232 标准留有 8 轮余量。
 - cipher_slug: ascon-hash256
   variant: Ascon-Hash256-SP800-232
   attack_type: mitm-preimage
@@ -75,8 +74,7 @@ attacks:
   year: 2024
   source_slug: gerault2024ascon-hash-collision-tosc
   verified: true
-  notes: NIST SP 800-232 §5.2 Ascon-XOF128 与 Ascon-Hash256 共享 12 轮 Ascon-p[12] 置换，最优碰撞止于
-    4/12 轮。
+  notes: NIST SP 800-232 §5.2 Ascon-XOF128 与 Ascon-Hash256 共享 12 轮 Ascon-p[12] 置换，最优碰撞止于 4/12 轮。
 - cipher_slug: blake3-keyed
   variant: BLAKE3-Keyed-256
   attack_type: boomerang
@@ -151,8 +149,7 @@ attacks:
   year: 2013
   source_slug: mendel2013sha224-collision-eurocrypt
   verified: true
-  notes: Mendel–Nad–Schläffer（EUROCRYPT 2013）实现 31/64 步缩减 SHA-256/SHA-224 局部碰撞；完整
-    64 步保有 112-bit 抗碰撞性。
+  notes: Mendel–Nad–Schläffer（EUROCRYPT 2013）实现 31/64 步缩减 SHA-256/SHA-224 局部碰撞；完整 64 步保有 112-bit 抗碰撞性。
 - cipher_slug: sha512-224
   variant: SHA-512/224
   attack_type: collision
@@ -167,8 +164,7 @@ attacks:
   year: 2012
   source_slug: gueron2012sha512-224-fips1804
   verified: true
-  notes: SHA-512/224 共享 80 步 64-bit SHA-512 引擎并留存 288-bit 隐藏容量，抗长度扩展且完整 80 步保 112-bit
-    抗碰撞性。
+  notes: SHA-512/224 共享 80 步 64-bit SHA-512 引擎并留存 288-bit 隐藏容量，抗长度扩展且完整 80 步保 112-bit 抗碰撞性。
 - cipher_slug: hmac-sha224
   variant: HMAC-SHA-224
   attack_type: prf-security-bound
@@ -183,8 +179,7 @@ attacks:
   year: 2014
   source_slug: gazi2014hmac-tight-crypto
   verified: true
-  notes: Gaži–Pietrzak–Rybár（CRYPTO 2014）紧致 PRF 证明下 HMAC-SHA-224 完整 64 步具备 112-bit
-    生日抗碰撞与 224-bit 密钥安全界。
+  notes: Gaži–Pietrzak–Rybár（CRYPTO 2014）紧致 PRF 证明下 HMAC-SHA-224 完整 64 步具备 112-bit 生日抗碰撞与 224-bit 密钥安全界。
 - cipher_slug: hkdf-sha1
   variant: HKDF-SHA-1
   attack_type: prf-security-bound
@@ -214,8 +209,8 @@ attacks:
   year: 2009
   source_slug: albrecht2009ssh-cbc-sp
   verified: true
-  notes: Albrecht–Paterson–Watson（IEEE S&P 2009）与 64-bit 分组生日界分析：TDEA-CMAC 在 2^32
-    消息块处触及内部链值碰撞伪造界，远弱于 128-bit AES-CMAC。
+  notes: Albrecht–Paterson–Watson（IEEE S&P 2009）与 64-bit 分组生日界分析：TDEA-CMAC 在 2^32 消息块处触及内部链值碰撞伪造界，远弱于 128-bit
+    AES-CMAC。
 - cipher_slug: aes-cbc
   variant: AES-128-CBC
   attack_type: padding-oracle
@@ -230,8 +225,7 @@ attacks:
   year: 2002
   source_slug: vaudenay2002cbc-padding-eurocrypt
   verified: true
-  notes: Vaudenay（EUROCRYPT 2002）填充预言机攻击：未加 Encrypt-then-MAC 的 AES-128-CBC 仅需 ~128×16
-    = 2^11 次 CCA 查询即可逐字节恢复完整明文分组！
+  notes: Vaudenay（EUROCRYPT 2002）填充预言机攻击：未加 Encrypt-then-MAC 的 AES-128-CBC 仅需 ~128×16 = 2^11 次 CCA 查询即可逐字节恢复完整明文分组！
 - cipher_slug: aes-cbc
   variant: AES-128-CBC
   attack_type: birthday-collision
@@ -276,8 +270,7 @@ attacks:
   year: 2023
   source_slug: zhou2023sm4-cbc-padding-tls
   verified: true
-  notes: 与 AES-CBC 同理，无 Encrypt-then-MAC 保护的 SM4-CBC 暴露 1-bit 填充反馈时可在 ~2^11 次 CCA
-    查询内全量解密；推荐迁移至 SM4-GCM。
+  notes: 与 AES-CBC 同理，无 Encrypt-then-MAC 保护的 SM4-CBC 暴露 1-bit 填充反馈时可在 ~2^11 次 CCA 查询内全量解密；推荐迁移至 SM4-GCM。
 - cipher_slug: sm4-cbc
   variant: SM4-128-CBC
   attack_type: linear
@@ -305,7 +298,7 @@ attacks:
   data_log2: 1.0
   memory_log2: 1.0
   year: 2021
-  source_slug: sac2021gbt17964-sm4-modes
+  source_slug: oscca2021gbt17964-sm4cfb
   verified: true
   notes: GB/T 17964 SM4-CTR 严格禁止计数器块重用，且需结合 SM4-GMAC / HMAC-SM3 防止密文位翻转篡改。
 - cipher_slug: sm4-ofb
@@ -367,8 +360,8 @@ attacks:
   year: 2016
   source_slug: bock2016nonce-disrespecting-woot
   verified: true
-  notes: Böck 等（USENIX WOOT 2016）现场实证 Joux Forbidden Attack：AES-128-GCM 仅需 2 条共享 Nonce
-    密文即在 GF(2^128) 求根恢复 GHASH 密钥 H 并实现任意消息通用伪造！
+  notes: Böck 等（USENIX WOOT 2016）现场实证 Joux Forbidden Attack：AES-128-GCM 仅需 2 条共享 Nonce 密文即在 GF(2^128) 求根恢复
+    GHASH 密钥 H 并实现任意消息通用伪造！
 - cipher_slug: aes-cbc-mac
   variant: AES-128-CBC-MAC
   attack_type: length-extension-forgery
@@ -383,5 +376,5 @@ attacks:
   year: 2005
   source_slug: bellare2005cbcmac-tight-crypto
   verified: true
-  notes: Bellare–Pietrzak–Rogaway（CRYPTO 2005）：变长原始单密钥 CBC-MAC 仅需 2 次查询即可通过 T(M1 ||
-    (M2⊕T1)) = T2 100% 确定性伪造，必须改用双密钥 ECBC-MAC 或 CMAC。
+  notes: Bellare–Pietrzak–Rogaway（CRYPTO 2005）：变长原始单密钥 CBC-MAC 仅需 2 次查询即可通过 T(M1 || (M2⊕T1)) = T2 100% 确定性伪造，必须改用双密钥
+    ECBC-MAC 或 CMAC。

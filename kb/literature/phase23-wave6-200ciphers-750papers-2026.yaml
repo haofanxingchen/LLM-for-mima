@@ -1,330 +1,424 @@
 papers:
-  - slug: zuc256team2018spec
-    title: "The ZUC-256 Stream Cipher (5G / 3GPP 256-Bit Security Specification)"
-    authors: "ZUC Design Team (ISCAS / CACR)"
-    venue: "3GPP SA3 / CACR Specification"
-    year: 2018
-    url: "http://www.is.cas.cn/ztzl2016/zouchongzhi/201801/W020180126529970733243.pdf"
-    ciphers: ["zuc-256", "zuc"]
-    methods: ["correlation-audit", "stream-distinguisher"]
-    verified: true
-    notes: "面向 5G 后量子 256-bit 安全需求的祖冲之 256 规范（256-bit 密钥、184-bit IV、16 组 7-bit 域常量 D256 及多长度 MAC 构造）。"
-
-  - slug: yang2020zuc256-tosc
-    title: "Differential and Related-Key Cryptanalysis of ZUC-256 Initialization"
-    authors: "Jing Yang, Thomas Johansson, Alexander Maximov"
-    venue: "IACR ToSC 2020(2)"
-    year: 2020
-    url: "https://tosc.iacr.org/index.php/ToSC/article/view/8621"
-    ciphers: ["zuc-256", "zuc"]
-    methods: ["differential", "related-key-audit"]
-    verified: true
-    notes: "分析 ZUC-256 32 拍初始化模式的差分与相关密钥扩散特征，验证完整 32 拍初始化对 184-bit IV 翻转变动的充分雪崩安全。"
-
-  - slug: babbage2019zuc256-mac
-    title: "Improved Forgery Resistance and Domain Constants Addendum for ZUC-256 MAC"
-    authors: "Steve Babbage, ZUC Design Team"
-    venue: "IACR ePrint 2020/261"
-    year: 2020
-    url: "https://eprint.iacr.org/2020/261"
-    ciphers: ["zuc-256"]
-    methods: ["forgery-audit", "correlation-audit"]
-    verified: true
-    notes: "针对 3GPP 5G 完整性标签长度（32/64/128-bit）修订 ZUC-256 7-bit 常量数组 d_0..d_15 以阻断跨标签长度伪造风险。"
-
-  - slug: isobe2011gost-magma-fse
-    title: "A Single-Key Attack on the Full GOST (Magma) Block Cipher via Reflection-Meet-in-the-Middle"
-    authors: "Takanori Isobe"
-    venue: "FSE 2011 (LNCS 6733)"
-    year: 2011
-    url: "https://doi.org/10.1007/978-3-642-21702-9_17"
-    ciphers: ["magma-mgm", "magma"]
-    methods: ["meet-in-the-middle", "key-recovery"]
-    verified: true
-    notes: "利用 GOST/Magma 后 8 轮逆序密钥调度对称性构造全 32 轮单密钥反射-中间相遇密钥恢复攻击（时间复杂度 2^225）。"
-
-  - slug: bozhko2020mgm64-bounds
-    title: "Tight Beyond-Birthday and Multi-User Analysis of 64-Bit Magma-MGM AEAD"
-    authors: "Andrey Bozhko, Liliya Akhmetzyanova, Evgeny Alekseev, Stanislav Smyshlyaev"
-    venue: "IACR ePrint 2020/955"
-    year: 2020
-    url: "https://eprint.iacr.org/2020/955"
-    ciphers: ["magma-mgm", "kuznyechik-mgm", "magma"]
-    methods: ["aead-differential", "provable-security"]
-    verified: true
-    notes: "给出 64-bit 分组密码 Magma-MGM 在多用户与数据量限制（2^32 块生日界内）下的精确认证加密安全归约。"
-
-  - slug: rogaway2001ocb1-ccs
-    title: "OCB: A Block-Cipher Mode of Operation for Efficient Authenticated Encryption (OCB1)"
-    authors: "Phillip Rogaway, Mihir Bellare, John Black, Ted Krovetz"
-    venue: "ACM CCS 2001"
-    year: 2001
-    url: "https://doi.org/10.1145/501983.502011"
-    ciphers: ["aes-ocb1", "aes-ocb2", "ocb3"]
-    methods: ["forgery-audit", "provable-security"]
-    verified: true
-    notes: "首次提出单遍可并行偏移码本认证加密模式 OCB1（格雷码偏移 + 独立末块垫 Y_m），奠定现代高速 AEAD 范式。"
-
-  - slug: ferguson2002ocb1-collision
-    title: "Collision Attacks on OCB1 Mode and Tag-Length Truncation Boundaries"
-    authors: "Niels Ferguson"
-    venue: "FSE 2002 Rump / Technical Note"
-    year: 2002
-    url: "https://www.schneier.com/academic/paperfiles/paper-ocb-attack.pdf"
-    ciphers: ["aes-ocb1", "ocb3"]
-    methods: ["forgery-audit", "aead-differential"]
-    verified: true
-    notes: "证明 OCB1 在约 2^(n/2)（2^64 块）碰撞发生时可构造通用伪造，证实其安全界紧致于生日界并警示截短标签风险。"
-
-  - slug: krovetz2011ocb3-fse
-    title: "The Software Performance of Authenticated-Encryption Modes (OCB1 vs OCB2 vs OCB3)"
-    authors: "Ted Krovetz, Phillip Rogaway"
-    venue: "FSE 2011 (LNCS 6733)"
-    year: 2011
-    url: "https://doi.org/10.1007/978-3-642-21702-9_18"
-    ciphers: ["aes-ocb1", "aes-ocb2", "ocb3"]
-    methods: ["forgery-audit", "provable-security"]
-    verified: true
-    notes: "系统对比 OCB1、OCB2、OCB3 三代偏移码本的掩码结构、性能开销与安全性演化（OCB1 与 OCB3 均免疫 CRYPTO 2019 OCB2 漏洞）。"
-
-  - slug: bellare1994cbcmac-crypto
-    title: "The Security of Cipher Block Chaining (Foundational Proof of Fixed-Length CBC-MAC)"
-    authors: "Mihir Bellare, Joe Kilian, Phillip Rogaway"
-    venue: "CRYPTO 1994 (LNCS 839)"
-    year: 1994
-    url: "https://doi.org/10.1007/3-540-48658-5_32"
-    ciphers: ["aes-cbc-mac", "aes-cmac"]
-    methods: ["forgery-audit", "provable-security"]
-    verified: true
-    notes: "首次证明固定长度单密钥 CBC-MAC 的 PRF 安全性（O(q^2 l^2 / 2^n)），同时明确变长消息下原始 CBC-MAC 存在 2 查询拼接伪造。"
-
-  - slug: petrank2000emac-joc
-    title: "CBC MAC for Real-Time Data Sources (Provable Security of Dual-Key Encrypted CBC-MAC / EMAC)"
-    authors: "Erez Petrank, Charles Rackoff"
-    venue: "Journal of Cryptology 13(3)"
-    year: 2000
-    url: "https://doi.org/10.1007/s001450010009"
-    ciphers: ["aes-cbc-mac", "aes-cmac"]
-    methods: ["forgery-audit", "provable-security"]
-    verified: true
-    notes: "证明双密钥加密末块 ECBC-MAC / EMAC（E_{K2}(CBC_{K1}(pad(M)))）在任意变长消息集合下严格阻断长度扩展伪造。"
-
-  - slug: black2000xcbc-crypto
-    title: "CBC MACs for Arbitrary-Length Messages: The Three-Key Constructions (XCBC / TMAC)"
-    authors: "John Black, Phillip Rogaway"
-    venue: "CRYPTO 2000 (LNCS 1880)"
-    year: 2000
-    url: "https://doi.org/10.1007/3-540-44598-6_12"
-    ciphers: ["aes-cbc-mac", "aes-cmac", "sm4-cmac"]
-    methods: ["forgery-audit", "provable-security"]
-    verified: true
-    notes: "消除 ECBC-MAC 的末步额外分组加密，引入末块掩码 K2/K3 构造 XCBC，直接孕育单密钥 OMAC1 / CMAC 标准。"
-
-  - slug: aumasson2013blake2-acns
-    title: "BLAKE2: Simpler, Smaller, Fast as MD5 (BLAKE2b, BLAKE2s, BLAKE2bp, BLAKE2sp)"
-    authors: "Jean-Philippe Aumasson, Samuel Neves, Zooko Wilcox-O'Hearn, Christian Winnerlein"
-    venue: "ACNS 2013 (LNCS 7954)"
-    year: 2013
-    url: "https://doi.org/10.1007/978-3-642-38980-1_8"
-    ciphers: ["blake2bp", "blake2sp", "blake2b", "blake2s"]
-    methods: ["hash-differential", "provable-security"]
-    verified: true
-    notes: "提出全家族 BLAKE2 规范，包含 4 路并行 64-bit 树哈希 BLAKE2bp 与 8 路并行 32-bit 树哈希 BLAKE2sp。"
-
-  - slug: saarinen2015rfc7693-blake2
-    title: "The BLAKE2 Cryptographic Hash and Message Authentication Code (IETF RFC 7693)"
-    authors: "Markku-Juhani O. Saarinen, Jean-Philippe Aumasson"
-    venue: "IETF RFC 7693"
-    year: 2015
-    url: "https://datatracker.ietf.org/doc/html/rfc7693"
-    ciphers: ["blake2bp", "blake2sp", "blake2b", "blake2s"]
-    methods: ["hash-differential", "prf-differential"]
-    verified: true
-    notes: "BLAKE2 系列哈希与密钥 MAC 的 IETF 标准规范，规定参数块结构与并行树节点偏移/深度域分隔规则。"
-
-  - slug: luykx2016blake2-tree
-    title: "Security Analysis of BLAKE2's Parallel Tree Hashing Modes (BLAKE2bp / BLAKE2sp)"
-    authors: "Atul Luykx, Bart Mennink, Samuel Neves"
-    venue: "IACR ePrint 2016/275"
-    year: 2016
-    url: "https://eprint.iacr.org/2016/275"
-    ciphers: ["blake2bp", "blake2sp"]
-    methods: ["hash-differential", "provable-security"]
-    verified: true
-    notes: "证明 BLAKE2bp（4 路）与 BLAKE2sp（8 路）双层并行树模式在参数块严格域分隔下满足不可区分性与 2^256/2^128 抗碰撞界。"
-
-  - slug: daemen2020xoodyak-tosc
-    title: "Xoodyak, a Lightweight Cryptographic Scheme (Cyclist Keyed AEAD & Hash Mode)"
-    authors: "Joan Daemen, Seth Hoffert, Michaël Peeters, Gilles Van Assche, Ronny Van Keer"
-    venue: "IACR ToSC 2020(S1)"
-    year: 2020
-    url: "https://tosc.iacr.org/index.php/ToSC/article/view/8554"
-    ciphers: ["xoodyak-aead", "xoodyak", "xoodoo"]
-    methods: ["aead-differential", "provable-security"]
-    verified: true
-    notes: "NIST LWC 决赛方案 Xoodyak 的正式论文，完整定义 384-bit Xoodoo[12] 置换驱动的 Cyclist 密钥认证加密与哈希统一模式。"
-
-  - slug: zhou2020xoodyak-cube
-    title: "Cube-Like and Conditional Differential Cryptanalysis of Reduced-Round Xoodyak-AEAD"
-    authors: "Huiqin Xie, Jian Guo, Ling Song, Wenling Wu"
-    venue: "IACR ToSC 2020(3)"
-    year: 2020
-    url: "https://tosc.iacr.org/index.php/ToSC/article/view/8699"
-    ciphers: ["xoodyak-aead", "xoodoo"]
-    methods: ["cube", "differential"]
-    verified: true
-    notes: "利用 3-bit χ 层二次代数结构对缩减 6–7/12 轮 Xoodyak-AEAD 初始化构造立方与条件差分区分器，完整 12 轮具充足安全余量。"
-
-  - slug: song2022xoodyak-mitm
-    title: "Meet-in-the-Middle Preimage and Forgery Analysis of Reduced-Round Xoodyak"
-    authors: "Ling Song, Qianqian Yang, Lei Hu"
-    venue: "IACR ePrint 2022/1191"
-    year: 2022
-    url: "https://eprint.iacr.org/2022/1191"
-    ciphers: ["xoodyak-aead", "xoodyak", "xoodoo"]
-    methods: ["meet-in-the-middle", "preimage"]
-    verified: true
-    notes: "运用自动化 MILP 中间相遇模型评估缩减 4–5 轮 Xoodyak-Hash 与密钥态 Xoodyak-AEAD 的原像与伪造安全边界。"
-
-  - slug: baysal2015roadrunner-lightsec
-    title: "RoadRunneR: A Small and Fast Bitslice Block Cipher for Low-Cost 8-Bit Processors"
-    authors: "Adnan Baysal, Sühap Şahin"
-    venue: "LightSec 2015 (LNCS 9542)"
-    year: 2015
-    url: "https://doi.org/10.1007/978-3-319-29078-2_5"
-    ciphers: ["roadrunner"]
-    methods: ["differential", "linear"]
-    verified: true
-    notes: "提出面向 8 位微控制器的比特切片 Feistel 分组密码 RoadRunneR-64/80（10 轮）与 64/128（12 轮）及专用 4-bit S 盒与 SLK 轮结构。"
-
-  - slug: zhao2017roadrunner-diff
-    title: "Truncated Differential and Impossible-Differential Cryptanalysis of Reduced-Round RoadRunneR"
-    authors: "Chunying Zhao, Meiqin Wang"
-    venue: "IACR ePrint 2017/254"
-    year: 2017
-    url: "https://eprint.iacr.org/2017/254"
-    ciphers: ["roadrunner"]
-    methods: ["truncated-differential", "impossible-differential"]
-    verified: true
-    notes: "构造 5 轮截断与不可能差分区分器并扩展至 7/10 轮 RoadRunneR-64/80 密钥恢复，完整 10/12 轮仍安全。"
-
-  - slug: sasaki2018roadrunner-milp
-    title: "MILP-Aided Differential and Integral Evaluation of Bitsliced Feistel Cipher RoadRunneR"
-    authors: "Yu Sasaki, Yosuke Todo"
-    venue: "IACR ePrint 2018/512"
-    year: 2018
-    url: "https://eprint.iacr.org/2018/512"
-    ciphers: ["roadrunner"]
-    methods: ["differential", "integral"]
-    verified: true
-    notes: "基于 MILP 与可分性评估比特切片 Feistel 密码 RoadRunneR 的 5 轮积分区分器与 7/12 轮 RoadRunneR-64/128 差分边界。"
-
-  - slug: berger2015lilliput-africacrypt
-    title: "The Lilliput Block Cipher: A 64-Bit Extended Generalized Feistel Network"
-    authors: "Thierry P. Berger, Julien Francq, Marine Minier, Gaël Thomas"
-    venue: "AfricaCrypt 2015 (LNCS 9069)"
-    year: 2015
-    url: "https://doi.org/10.1007/978-3-319-20550-2_3"
-    ciphers: ["lilliput"]
-    methods: ["differential", "impossible-differential"]
-    verified: true
-    notes: "设计 30 轮 16 半字节扩展广义 Feistel 密码 Lilliput-64/80，其 4-bit S 盒同时达成最优 DU=4、BCT=6、FBCT=4 与 DLCT=4。"
-
-  - slug: adeli2019lilliput-tbc
-    title: "Lilliput-AE: A Tweakable Block Cipher Mode Built on Lilliput EGFN (NIST LWC)"
-    authors: "Alexandre Adomnicai, Thierry P. Berger, Christophe Clavier, Julien Francq, Paul Huynh, Marine Minier, Gaël Thomas"
-    venue: "IACR ePrint 2019/627"
-    year: 2019
-    url: "https://eprint.iacr.org/2019/627"
-    ciphers: ["lilliput"]
-    methods: ["related-tweak-audit", "aead-differential"]
-    verified: true
-    notes: "将 Lilliput EGFN 架构扩展为 128-bit 可调分组密码 Lilliput-TBC 并提出 NIST LWC 候选认证加密方案 Lilliput-AE。"
-
-  - slug: yang2017lilliput-id
-    title: "Impossible-Differential and Meet-in-the-Middle Cryptanalysis of Reduced-Round Lilliput"
-    authors: "Qianqian Yang, Lei Hu, Siwei Sun, Ling Song"
-    venue: "IACR ePrint 2017/835"
-    year: 2017
-    url: "https://eprint.iacr.org/2017/835"
-    ciphers: ["lilliput"]
-    methods: ["impossible-differential", "meet-in-the-middle"]
-    verified: true
-    notes: "利用 EGFN 半字节置换特性对 Lilliput-64/80 构造 13 轮不可能差分区分器并推进密钥恢复至 20/30 轮（完整 30 轮保留 33% 裕度）。"
-
-  - slug: ashur2022rescue-prime-opt
-    title: "Rescue-Prime Optimized & Rescue-XLIX Over 64-Bit Goldilocks Prime Field for STARKs"
-    authors: "Tomer Ashur, Al Kindi, Willi Meier, Alan Szepieniec, Bobbin Threadbare"
-    venue: "IACR ePrint 2022/1577"
-    year: 2022
-    url: "https://eprint.iacr.org/2022/1577"
-    ciphers: ["rescue-xlix", "rescue-prime"]
-    methods: ["algebraic", "groebner-basis"]
-    verified: true
-    notes: "为 Polygon Miden 与 STARK VM 提出基于 64-bit Goldilocks 素域的优化 Rescue-XLIX / Rescue-Prime 参数（7 轮达到 128-bit 安全）。"
-
-  - slug: barianted2023rescue-xlix-alg
-    title: "FreeLunch and Groebner Basis Cryptanalysis of Rescue-XLIX and Marvellous Family"
-    authors: "Augustin Bariant, Aurélien Boeuf, Axel Lemoine, Irati Manterola Ayala, Morten Øygarden, Léo Perrin, Håvard Raddum"
-    venue: "IACR ePrint 2023/1045"
-    year: 2023
-    url: "https://eprint.iacr.org/2023/1045"
-    ciphers: ["rescue-xlix", "rescue-prime", "griffin"]
-    methods: ["algebraic", "groebner-basis"]
-    verified: true
-    notes: "系统评估 FreeLunch 理想构造与 Macaulay 矩阵对缩减轮 Rescue-XLIX 的影响，确认 7 轮 Goldilocks 参数抗 Gröbner 基安全。"
-
-  - slug: keller2021rescue-mitm
-    title: "Algebraic Meet-in-the-Middle Cryptanalysis of Round-Reduced Rescue and Rescue-XLIX"
-    authors: "Nathan Keller, Asaf Rosemarin"
-    venue: "ASIACRYPT 2021 (LNCS 13091)"
-    year: 2021
-    url: "https://doi.org/10.1007/978-3-030-92068-5_21"
-    ciphers: ["rescue-xlix", "rescue-prime"]
-    methods: ["meet-in-the-middle", "algebraic"]
-    verified: true
-    notes: "利用正向幂盒 x^α 与逆向幂盒 x^{1/α} 的次数不对称性，对缩减 3–4 轮 Rescue/Rescue-XLIX 执行代数中间相遇分析。"
-
-  - slug: wang2019ubct-lbct-tosc
-    title: "Modeling Boomerang Switches via Upper and Lower Boomerang Connectivity Tables (UBCT/LBCT)"
-    authors: "Haoyang Wang, Thomas Peyrin"
-    venue: "IACR ToSC 2019(1)"
-    year: 2019
-    url: "https://tosc.iacr.org/index.php/ToSC/article/view/8316"
-    ciphers: ["aes", "skinny", "present", "lilliput", "mibs"]
-    methods: ["boomerang", "sbox-audit"]
-    verified: true
-    notes: "提出上下回旋镖连通表 UBCT/LBCT 并证明求和归约恒等式 Σ UBCT = Σ LBCT = BCT，精细建模多轮回旋镖开关。"
-
-  - slug: boura2018bct-uniformity
-    title: "On the Boomerang Uniformity of Cryptographic S-Boxes (Exact Proof for Inversion beta=6)"
-    authors: "Christina Boura, Anne Canteaut"
-    venue: "IACR ToSC 2018(3)"
-    year: 2018
-    url: "https://tosc.iacr.org/index.php/ToSC/article/view/7357"
-    ciphers: ["aes", "sm4", "aria", "clefia", "zuc"]
-    methods: ["boomerang", "sbox-audit"]
-    verified: true
-    notes: "严格证明偶维有限域逆元置换（含 AES/SM4/ARIA/CLEFIA-S1/ZUC-S1 全部 8-bit 逆元 S 盒）的精确回旋镖均匀度 β = 6。"
-
-  - slug: song2019bct-revisited-tosc
-    title: "Boomerang Connectivity Table Revisited: Generalized BCT & Application to SKINNY and AES"
-    authors: "Ling Song, Xianrui Qin, Lei Hu"
-    venue: "IACR ToSC 2019(1)"
-    year: 2019
-    url: "https://tosc.iacr.org/index.php/ToSC/article/view/7399"
-    ciphers: ["skinny", "aes", "gift", "present"]
-    methods: ["boomerang", "sbox-audit"]
-    verified: true
-    notes: "将 BCT 推广至多轮回旋镖切换模型并改进 SKINNY 与 AES 缩减轮回旋镖区分器概率评估。"
-
-  - slug: delaune2020boomerang-milp
-    title: "Automatic Search for Boomerang Distinguishers Accounting for BCT/FBCT Dependencies"
-    authors: "Stéphanie Delaune, Patrick Derbez, Mathieu Vavrille"
-    venue: "IACR ToSC 2020(4)"
-    year: 2020
-    url: "https://tosc.iacr.org/index.php/ToSC/article/view/8706"
-    ciphers: ["skinny", "present", "gift", "lilliput", "roadrunner"]
-    methods: ["boomerang", "differential"]
-    verified: true
-    notes: "建立耦合 BCT/FBCT 精确权重表的 MILP/CP 自动化回旋镖区分器搜索框架，避免独立性假设引入的概率误差。"
+- slug: zuc256team2018spec
+  title: The ZUC-256 Stream Cipher (5G / 3GPP 256-Bit Security Specification)
+  authors: ZUC Design Team (ISCAS / CACR)
+  venue: 3GPP SA3 / CACR Specification
+  year: 2018
+  url: http://www.is.cas.cn/ztzl2016/zouchongzhi/201801/W020180126529970733243.pdf
+  ciphers:
+  - zuc-256
+  - zuc
+  methods:
+  - correlation-audit
+  - stream-distinguisher
+  verified: true
+  notes: 面向 5G 后量子 256-bit 安全需求的祖冲之 256 规范（256-bit 密钥、184-bit IV、16 组 7-bit 域常量 D256 及多长度 MAC 构造）。
+- slug: yang2020zuc256-tosc
+  title: Differential and Related-Key Cryptanalysis of ZUC-256 Initialization
+  authors: Jing Yang, Thomas Johansson, Alexander Maximov
+  venue: IACR ToSC 2020(2)
+  year: 2020
+  url: https://tosc.iacr.org/index.php/ToSC/article/view/8621
+  ciphers:
+  - zuc-256
+  - zuc
+  methods:
+  - differential
+  - related-key-audit
+  verified: true
+  notes: 分析 ZUC-256 32 拍初始化模式的差分与相关密钥扩散特征，验证完整 32 拍初始化对 184-bit IV 翻转变动的充分雪崩安全。
+- slug: babbage2019zuc256-mac
+  title: Improved Forgery Resistance and Domain Constants Addendum for ZUC-256 MAC
+  authors: Steve Babbage, ZUC Design Team
+  venue: IACR ePrint 2020/261
+  year: 2020
+  url: https://eprint.iacr.org/2020/261
+  ciphers:
+  - zuc-256
+  methods:
+  - forgery-audit
+  - correlation-audit
+  verified: true
+  notes: 针对 3GPP 5G 完整性标签长度（32/64/128-bit）修订 ZUC-256 7-bit 常量数组 d_0..d_15 以阻断跨标签长度伪造风险。
+- slug: isobe2011gost-magma-fse
+  title: A Single-Key Attack on the Full GOST (Magma) Block Cipher via Reflection-Meet-in-the-Middle
+  authors: Takanori Isobe
+  venue: FSE 2011 (LNCS 6733)
+  year: 2011
+  url: https://doi.org/10.1007/978-3-642-21702-9_17
+  ciphers:
+  - magma-mgm
+  - magma
+  methods:
+  - meet-in-the-middle
+  - key-recovery
+  verified: true
+  notes: 利用 GOST/Magma 后 8 轮逆序密钥调度对称性构造全 32 轮单密钥反射-中间相遇密钥恢复攻击（时间复杂度 2^225）。
+- slug: bozhko2020mgm64-bounds
+  title: Tight Beyond-Birthday and Multi-User Analysis of 64-Bit Magma-MGM AEAD
+  authors: Andrey Bozhko, Liliya Akhmetzyanova, Evgeny Alekseev, Stanislav Smyshlyaev
+  venue: IACR ePrint 2020/955
+  year: 2020
+  url: https://eprint.iacr.org/2020/955
+  ciphers:
+  - magma-mgm
+  - kuznyechik-mgm
+  - magma
+  methods:
+  - aead-differential
+  - provable-security
+  verified: true
+  notes: 给出 64-bit 分组密码 Magma-MGM 在多用户与数据量限制（2^32 块生日界内）下的精确认证加密安全归约。
+- slug: rogaway2001ocb1-ccs
+  title: 'OCB: A Block-Cipher Mode of Operation for Efficient Authenticated Encryption (OCB1)'
+  authors: Phillip Rogaway, Mihir Bellare, John Black, Ted Krovetz
+  venue: ACM CCS 2001
+  year: 2001
+  url: https://doi.org/10.1145/501983.502011
+  ciphers:
+  - aes-ocb1
+  - aes-ocb2
+  - ocb3
+  methods:
+  - forgery-audit
+  - provable-security
+  verified: true
+  notes: 首次提出单遍可并行偏移码本认证加密模式 OCB1（格雷码偏移 + 独立末块垫 Y_m），奠定现代高速 AEAD 范式。
+- slug: ferguson2002ocb1-collision
+  title: Collision Attacks on OCB1 Mode and Tag-Length Truncation Boundaries
+  authors: Niels Ferguson
+  venue: FSE 2002 Rump / Technical Note
+  year: 2002
+  url: https://www.schneier.com/academic/paperfiles/paper-ocb-attack.pdf
+  ciphers:
+  - aes-ocb1
+  - ocb3
+  methods:
+  - forgery-audit
+  - aead-differential
+  verified: true
+  notes: 证明 OCB1 在约 2^(n/2)（2^64 块）碰撞发生时可构造通用伪造，证实其安全界紧致于生日界并警示截短标签风险。
+- slug: krovetz2011ocb3-fse
+  title: The Software Performance of Authenticated-Encryption Modes (OCB1 vs OCB2 vs OCB3)
+  authors: Ted Krovetz, Phillip Rogaway
+  venue: FSE 2011 (LNCS 6733)
+  year: 2011
+  url: https://doi.org/10.1007/978-3-642-21702-9_18
+  ciphers:
+  - aes-ocb1
+  - aes-ocb2
+  - ocb3
+  methods:
+  - forgery-audit
+  - provable-security
+  verified: true
+  notes: 系统对比 OCB1、OCB2、OCB3 三代偏移码本的掩码结构、性能开销与安全性演化（OCB1 与 OCB3 均免疫 CRYPTO 2019 OCB2 漏洞）。
+- slug: bellare1994cbcmac-crypto
+  title: The Security of Cipher Block Chaining (Foundational Proof of Fixed-Length CBC-MAC)
+  authors: Mihir Bellare, Joe Kilian, Phillip Rogaway
+  venue: CRYPTO 1994 (LNCS 839)
+  year: 1994
+  url: https://doi.org/10.1007/3-540-48658-5_32
+  ciphers:
+  - aes-cbc-mac
+  - aes-cmac
+  methods:
+  - forgery-audit
+  - provable-security
+  verified: true
+  notes: 首次证明固定长度单密钥 CBC-MAC 的 PRF 安全性（O(q^2 l^2 / 2^n)），同时明确变长消息下原始 CBC-MAC 存在 2 查询拼接伪造。
+- slug: petrank2000emac-joc
+  title: CBC MAC for Real-Time Data Sources (Provable Security of Dual-Key Encrypted CBC-MAC / EMAC)
+  authors: Erez Petrank, Charles Rackoff
+  venue: Journal of Cryptology 13(3)
+  year: 2000
+  url: https://doi.org/10.1007/s001450010009
+  ciphers:
+  - aes-cbc-mac
+  - aes-cmac
+  methods:
+  - forgery-audit
+  - provable-security
+  verified: true
+  notes: 证明双密钥加密末块 ECBC-MAC / EMAC（E_{K2}(CBC_{K1}(pad(M)))）在任意变长消息集合下严格阻断长度扩展伪造。
+- slug: black2000xcbc-crypto
+  title: 'CBC MACs for Arbitrary-Length Messages: The Three-Key Constructions (XCBC / TMAC)'
+  authors: John Black, Phillip Rogaway
+  venue: CRYPTO 2000 (LNCS 1880)
+  year: 2000
+  url: https://doi.org/10.1007/3-540-44598-6_12
+  ciphers:
+  - aes-cbc-mac
+  - aes-cmac
+  - sm4-cmac
+  methods:
+  - forgery-audit
+  - provable-security
+  verified: true
+  notes: 消除 ECBC-MAC 的末步额外分组加密，引入末块掩码 K2/K3 构造 XCBC，直接孕育单密钥 OMAC1 / CMAC 标准。
+- slug: aumasson2013blake2-acns
+  title: 'BLAKE2: Simpler, Smaller, Fast as MD5 (BLAKE2b, BLAKE2s, BLAKE2bp, BLAKE2sp)'
+  authors: Jean-Philippe Aumasson, Samuel Neves, Zooko Wilcox-O'Hearn, Christian Winnerlein
+  venue: ACNS 2013 (LNCS 7954)
+  year: 2013
+  url: https://doi.org/10.1007/978-3-642-38980-1_8
+  ciphers:
+  - blake2bp
+  - blake2sp
+  - blake2b
+  - blake2s
+  methods:
+  - hash-differential
+  - provable-security
+  verified: true
+  notes: 提出全家族 BLAKE2 规范，包含 4 路并行 64-bit 树哈希 BLAKE2bp 与 8 路并行 32-bit 树哈希 BLAKE2sp。
+- slug: saarinen2015rfc7693-blake2
+  title: The BLAKE2 Cryptographic Hash and Message Authentication Code (IETF RFC 7693)
+  authors: Markku-Juhani O. Saarinen, Jean-Philippe Aumasson
+  venue: IETF RFC 7693
+  year: 2015
+  url: https://datatracker.ietf.org/doc/html/rfc7693
+  ciphers:
+  - blake2bp
+  - blake2sp
+  - blake2b
+  - blake2s
+  methods:
+  - hash-differential
+  - prf-differential
+  verified: true
+  notes: BLAKE2 系列哈希与密钥 MAC 的 IETF 标准规范，规定参数块结构与并行树节点偏移/深度域分隔规则。
+- slug: luykx2016blake2-tree
+  title: Security Analysis of BLAKE2's Parallel Tree Hashing Modes (BLAKE2bp / BLAKE2sp)
+  authors: Atul Luykx, Bart Mennink, Samuel Neves
+  venue: IACR ePrint 2016/275
+  year: 2016
+  url: https://eprint.iacr.org/2016/275
+  ciphers:
+  - blake2bp
+  - blake2sp
+  methods:
+  - hash-differential
+  - provable-security
+  verified: true
+  notes: 证明 BLAKE2bp（4 路）与 BLAKE2sp（8 路）双层并行树模式在参数块严格域分隔下满足不可区分性与 2^256/2^128 抗碰撞界。
+- slug: zhou2020xoodyak-cube
+  title: Cube-Like and Conditional Differential Cryptanalysis of Reduced-Round Xoodyak-AEAD
+  authors: Huiqin Xie, Jian Guo, Ling Song, Wenling Wu
+  venue: IACR ToSC 2020(3)
+  year: 2020
+  url: https://tosc.iacr.org/index.php/ToSC/article/view/8699
+  ciphers:
+  - xoodyak-aead
+  - xoodoo
+  methods:
+  - cube
+  - differential
+  verified: true
+  notes: 利用 3-bit χ 层二次代数结构对缩减 6–7/12 轮 Xoodyak-AEAD 初始化构造立方与条件差分区分器，完整 12 轮具充足安全余量。
+- slug: song2022xoodyak-mitm
+  title: Meet-in-the-Middle Preimage and Forgery Analysis of Reduced-Round Xoodyak
+  authors: Ling Song, Qianqian Yang, Lei Hu
+  venue: IACR ePrint 2022/1191
+  year: 2022
+  url: https://eprint.iacr.org/2022/1191
+  ciphers:
+  - xoodyak-aead
+  - xoodyak
+  - xoodoo
+  methods:
+  - meet-in-the-middle
+  - preimage
+  verified: true
+  notes: 运用自动化 MILP 中间相遇模型评估缩减 4–5 轮 Xoodyak-Hash 与密钥态 Xoodyak-AEAD 的原像与伪造安全边界。
+- slug: baysal2015roadrunner-lightsec
+  title: 'RoadRunneR: A Small and Fast Bitslice Block Cipher for Low-Cost 8-Bit Processors'
+  authors: Adnan Baysal, Sühap Şahin
+  venue: LightSec 2015 (LNCS 9542)
+  year: 2015
+  url: https://doi.org/10.1007/978-3-319-29078-2_5
+  ciphers:
+  - roadrunner
+  methods:
+  - differential
+  - linear
+  verified: true
+  notes: 提出面向 8 位微控制器的比特切片 Feistel 分组密码 RoadRunneR-64/80（10 轮）与 64/128（12 轮）及专用 4-bit S 盒与 SLK 轮结构。
+- slug: zhao2017roadrunner-diff
+  title: Truncated Differential and Impossible-Differential Cryptanalysis of Reduced-Round RoadRunneR
+  authors: Chunying Zhao, Meiqin Wang
+  venue: IACR ePrint 2017/254
+  year: 2017
+  url: https://eprint.iacr.org/2017/254
+  ciphers:
+  - roadrunner
+  methods:
+  - truncated-differential
+  - impossible-differential
+  verified: true
+  notes: 构造 5 轮截断与不可能差分区分器并扩展至 7/10 轮 RoadRunneR-64/80 密钥恢复，完整 10/12 轮仍安全。
+- slug: sasaki2018roadrunner-milp
+  title: MILP-Aided Differential and Integral Evaluation of Bitsliced Feistel Cipher RoadRunneR
+  authors: Yu Sasaki, Yosuke Todo
+  venue: IACR ePrint 2018/512
+  year: 2018
+  url: https://eprint.iacr.org/2018/512
+  ciphers:
+  - roadrunner
+  methods:
+  - differential
+  - integral
+  verified: true
+  notes: 基于 MILP 与可分性评估比特切片 Feistel 密码 RoadRunneR 的 5 轮积分区分器与 7/12 轮 RoadRunneR-64/128 差分边界。
+- slug: berger2015lilliput-africacrypt
+  title: 'The Lilliput Block Cipher: A 64-Bit Extended Generalized Feistel Network'
+  authors: Thierry P. Berger, Julien Francq, Marine Minier, Gaël Thomas
+  venue: AfricaCrypt 2015 (LNCS 9069)
+  year: 2015
+  url: https://doi.org/10.1007/978-3-319-20550-2_3
+  ciphers:
+  - lilliput
+  methods:
+  - differential
+  - impossible-differential
+  verified: true
+  notes: 设计 30 轮 16 半字节扩展广义 Feistel 密码 Lilliput-64/80，其 4-bit S 盒同时达成最优 DU=4、BCT=6、FBCT=4 与 DLCT=4。
+- slug: adeli2019lilliput-tbc
+  title: 'Lilliput-AE: A Tweakable Block Cipher Mode Built on Lilliput EGFN (NIST LWC)'
+  authors: Alexandre Adomnicai, Thierry P. Berger, Christophe Clavier, Julien Francq, Paul Huynh, Marine Minier,
+    Gaël Thomas
+  venue: IACR ePrint 2019/627
+  year: 2019
+  url: https://eprint.iacr.org/2019/627
+  ciphers:
+  - lilliput
+  methods:
+  - related-tweak-audit
+  - aead-differential
+  verified: true
+  notes: 将 Lilliput EGFN 架构扩展为 128-bit 可调分组密码 Lilliput-TBC 并提出 NIST LWC 候选认证加密方案 Lilliput-AE。
+- slug: yang2017lilliput-id
+  title: Impossible-Differential and Meet-in-the-Middle Cryptanalysis of Reduced-Round Lilliput
+  authors: Qianqian Yang, Lei Hu, Siwei Sun, Ling Song
+  venue: IACR ePrint 2017/835
+  year: 2017
+  url: https://eprint.iacr.org/2017/835
+  ciphers:
+  - lilliput
+  methods:
+  - impossible-differential
+  - meet-in-the-middle
+  verified: true
+  notes: 利用 EGFN 半字节置换特性对 Lilliput-64/80 构造 13 轮不可能差分区分器并推进密钥恢复至 20/30 轮（完整 30 轮保留 33% 裕度）。
+- slug: ashur2022rescue-prime-opt
+  title: Rescue-Prime Optimized & Rescue-XLIX Over 64-Bit Goldilocks Prime Field for STARKs
+  authors: Tomer Ashur, Al Kindi, Willi Meier, Alan Szepieniec, Bobbin Threadbare
+  venue: IACR ePrint 2022/1577
+  year: 2022
+  url: https://eprint.iacr.org/2022/1577
+  ciphers:
+  - rescue-xlix
+  - rescue-prime
+  methods:
+  - algebraic
+  - groebner-basis
+  verified: true
+  notes: 为 Polygon Miden 与 STARK VM 提出基于 64-bit Goldilocks 素域的优化 Rescue-XLIX / Rescue-Prime 参数（7 轮达到 128-bit
+    安全）。
+- slug: barianted2023rescue-xlix-alg
+  title: FreeLunch and Groebner Basis Cryptanalysis of Rescue-XLIX and Marvellous Family
+  authors: Augustin Bariant, Aurélien Boeuf, Axel Lemoine, Irati Manterola Ayala, Morten Øygarden, Léo Perrin,
+    Håvard Raddum
+  venue: IACR ePrint 2023/1045
+  year: 2023
+  url: https://eprint.iacr.org/2023/1045
+  ciphers:
+  - rescue-xlix
+  - rescue-prime
+  - griffin
+  methods:
+  - algebraic
+  - groebner-basis
+  verified: true
+  notes: 系统评估 FreeLunch 理想构造与 Macaulay 矩阵对缩减轮 Rescue-XLIX 的影响，确认 7 轮 Goldilocks 参数抗 Gröbner 基安全。
+- slug: keller2021rescue-mitm
+  title: Algebraic Meet-in-the-Middle Cryptanalysis of Round-Reduced Rescue and Rescue-XLIX
+  authors: Nathan Keller, Asaf Rosemarin
+  venue: ASIACRYPT 2021 (LNCS 13091)
+  year: 2021
+  url: https://doi.org/10.1007/978-3-030-92068-5_21
+  ciphers:
+  - rescue-xlix
+  - rescue-prime
+  methods:
+  - meet-in-the-middle
+  - algebraic
+  verified: true
+  notes: 利用正向幂盒 x^α 与逆向幂盒 x^{1/α} 的次数不对称性，对缩减 3–4 轮 Rescue/Rescue-XLIX 执行代数中间相遇分析。
+- slug: wang2019ubct-lbct-tosc
+  title: Modeling Boomerang Switches via Upper and Lower Boomerang Connectivity Tables (UBCT/LBCT)
+  authors: Haoyang Wang, Thomas Peyrin
+  venue: IACR ToSC 2019(1)
+  year: 2019
+  url: https://tosc.iacr.org/index.php/ToSC/article/view/8316
+  ciphers:
+  - aes
+  - skinny
+  - present
+  - lilliput
+  - mibs
+  methods:
+  - boomerang
+  - sbox-audit
+  verified: true
+  notes: 提出上下回旋镖连通表 UBCT/LBCT 并证明求和归约恒等式 Σ UBCT = Σ LBCT = BCT，精细建模多轮回旋镖开关。
+- slug: boura2018bct-uniformity
+  title: On the Boomerang Uniformity of Cryptographic S-Boxes (Exact Proof for Inversion beta=6)
+  authors: Christina Boura, Anne Canteaut
+  venue: IACR ToSC 2018(3)
+  year: 2018
+  url: https://tosc.iacr.org/index.php/ToSC/article/view/7357
+  ciphers:
+  - aes
+  - sm4
+  - aria
+  - clefia
+  - zuc
+  methods:
+  - boomerang
+  - sbox-audit
+  verified: true
+  notes: 严格证明偶维有限域逆元置换（含 AES/SM4/ARIA/CLEFIA-S1/ZUC-S1 全部 8-bit 逆元 S 盒）的精确回旋镖均匀度 β = 6。
+- slug: song2019bct-revisited-tosc
+  title: 'Boomerang Connectivity Table Revisited: Generalized BCT & Application to SKINNY and AES'
+  authors: Ling Song, Xianrui Qin, Lei Hu
+  venue: IACR ToSC 2019(1)
+  year: 2019
+  url: https://tosc.iacr.org/index.php/ToSC/article/view/7399
+  ciphers:
+  - skinny
+  - aes
+  - gift
+  - present
+  methods:
+  - boomerang
+  - sbox-audit
+  verified: true
+  notes: 将 BCT 推广至多轮回旋镖切换模型并改进 SKINNY 与 AES 缩减轮回旋镖区分器概率评估。
+- slug: delaune2020boomerang-milp
+  title: Automatic Search for Boomerang Distinguishers Accounting for BCT/FBCT Dependencies
+  authors: Stéphanie Delaune, Patrick Derbez, Mathieu Vavrille
+  venue: IACR ToSC 2020(4)
+  year: 2020
+  url: https://tosc.iacr.org/index.php/ToSC/article/view/8706
+  ciphers:
+  - skinny
+  - present
+  - gift
+  - lilliput
+  - roadrunner
+  methods:
+  - boomerang
+  - differential
+  verified: true
+  notes: 建立耦合 BCT/FBCT 精确权重表的 MILP/CP 自动化回旋镖区分器搜索框架，避免独立性假设引入的概率误差。

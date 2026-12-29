@@ -1,7 +1,6 @@
 papers:
 - slug: eichlseder2025ascon-aead128-acvp
-  title: ACVP Conformance and Little-Endian Security Alignment for NIST SP 800-232
-    Ascon-AEAD128
+  title: ACVP Conformance and Little-Endian Security Alignment for NIST SP 800-232 Ascon-AEAD128
   authors: Maria Eichlseder, Christoph Dobraunig, Florian Mendel, Martin Schläffer
   venue: NIST SP 800-232 / ACVP Draft 2025
   year: 2025
@@ -14,11 +13,9 @@ papers:
   - aead-differential
   - provable-security
   verified: true
-  notes: 详述 2025 年正式定稿 NIST SP 800-232 Ascon-AEAD128 的小端序字节对齐、128-bit 速率 IV 0x00001000808C0001
-    与 ACVP 验证规范。
+  notes: 详述 2025 年正式定稿 NIST SP 800-232 Ascon-AEAD128 的小端序字节对齐、128-bit 速率 IV 0x00001000808C0001 与 ACVP 验证规范。
 - slug: dobraunig2025ascon-sp800232-le
-  title: Endianness and Domain-Separation Refinements in Standardized NIST SP 800-232
-    Ascon-AEAD128
+  title: Endianness and Domain-Separation Refinements in Standardized NIST SP 800-232 Ascon-AEAD128
   authors: Christoph Dobraunig, Meltem Sönmez Turan, Kerry McKay
   venue: NIST Special Publication 800-232 (Final)
   year: 2025
@@ -45,8 +42,7 @@ papers:
   - statistical-distinguisher
   - stream-distinguisher
   verified: true
-  notes: 由 RC4 设计者 Rivest 与 Schuldt 提出的海绵式 RC4 继任算法 Spritz（Whip+Crush 置乱与三层间接寻址输出），附
-    Appendix E 官方测试向量。
+  notes: 由 RC4 设计者 Rivest 与 Schuldt 提出的海绵式 RC4 继任算法 Spritz（Whip+Crush 置乱与三层间接寻址输出），附 Appendix E 官方测试向量。
 - slug: banik2016spritz-fse
   title: Some Results on Spritz (Short-Term Keystream Biases and Distinguishers)
   authors: Subhadeep Banik, Takanori Isobe
@@ -60,8 +56,7 @@ papers:
   - statistical-distinguisher
   - linear
   verified: true
-  notes: 揭示 Spritz 连续输出字节对 (z_t, z_{t+1}) 存在 2^-22.4 级统计偏差，给出 2^44.8 字节单流区分器并推动现代流加密全面转向
-    ARX/AES 架构。
+  notes: 揭示 Spritz 连续输出字节对 (z_t, z_{t+1}) 存在 2^-22.4 级统计偏差，给出 2^44.8 字节单流区分器并推动现代流加密全面转向 ARX/AES 架构。
 - slug: maitra2016spritz-tosc
   title: Observations on Spritz Stream Cipher State Biases and Distinguishing Complexity
   authors: Subhamoy Maitra, Goutam Paul, Santanu Sarkar
@@ -107,8 +102,7 @@ papers:
   verified: true
   notes: 证明 BLAKE2X 通过参数块 xof_length 与节点深度字段实现不同输出长度间的严格不可区分域分离。
 - slug: chen2022sp800108r1
-  title: 'NIST SP 800-108 Rev. 1: Recommendation for Key Derivation Using Pseudorandom
-    Functions (KBKDF)'
+  title: 'NIST SP 800-108 Rev. 1: Recommendation for Key Derivation Using Pseudorandom Functions (KBKDF)'
   authors: Lily Chen
   venue: NIST Special Publication 800-108 Rev. 1
   year: 2022
@@ -123,8 +117,7 @@ papers:
   verified: true
   notes: NIST 正式修订基于 PRF（HMAC/CMAC/KMAC）的计数器、反馈与双流水线密钥派生标准，明确 Label/Context/L 域编码防碰撞要求。
 - slug: chen2009kbkdf-nist
-  title: 'Recommendation for Key Derivation Using Pseudorandom Functions: Counter,
-    Feedback, and Pipeline Modes'
+  title: 'Recommendation for Key Derivation Using Pseudorandom Functions: Counter, Feedback, and Pipeline Modes'
   authors: Lily Chen
   venue: NIST Special Publication 800-108 (2009)
   year: 2009
@@ -138,8 +131,7 @@ papers:
   verified: true
   notes: 奠定计数器模式 KBKDF-HMAC 与 KBKDF-CMAC 在 FIPS 140-3 与 HSM 密钥层次结构中的核心安全归约。
 - slug: rescorla2018rfc8446-hkdf384
-  title: 'The Transport Layer Security (TLS) Protocol Version 1.3: HKDF-SHA-384 Key
-    Schedule'
+  title: 'The Transport Layer Security (TLS) Protocol Version 1.3: HKDF-SHA-384 Key Schedule'
   authors: Eric Rescorla
   venue: IETF RFC 8446
   year: 2018
@@ -152,11 +144,9 @@ papers:
   - provable-security
   - prf-differential
   verified: true
-  notes: 标准化 TLS 1.3 密钥调度树（Early/Handshake/Master Secret + Derive-Secret），将 HKDF-SHA-384
-    确立为 AES-256-GCM 套件默认派生核。
+  notes: 标准化 TLS 1.3 密钥调度树（Early/Handshake/Master Secret + Derive-Secret），将 HKDF-SHA-384 确立为 AES-256-GCM 套件默认派生核。
 - slug: kelly2005rfc4231-hmac384
-  title: Identifiers and Test Vectors for HMAC-SHA-224, HMAC-SHA-256, HMAC-SHA-384,
-    and HMAC-SHA-512 (RFC 4231)
+  title: Identifiers and Test Vectors for HMAC-SHA-224, HMAC-SHA-256, HMAC-SHA-384, and HMAC-SHA-512 (RFC 4231)
   authors: Scott Kelly
   venue: IETF RFC 4231
   year: 2005
@@ -171,8 +161,7 @@ papers:
   verified: true
   notes: 发布 SHA-2 家族 HMAC（含 128B 块长 HMAC-SHA-384）官方互操作测试向量集与 OID 标识规范。
 - slug: josefsson2011rfc6070-pbkdf2
-  title: 'PKCS #5: Password-Based Key Derivation Function 2 (PBKDF2-HMAC-SHA-1) Test
-    Vectors (RFC 6070)'
+  title: 'PKCS #5: Password-Based Key Derivation Function 2 (PBKDF2-HMAC-SHA-1) Test Vectors (RFC 6070)'
   authors: Simon Josefsson
   venue: IETF RFC 6070
   year: 2011
@@ -184,11 +173,9 @@ papers:
   - kdf-bruteforce-audit
   - provable-security
   verified: true
-  notes: 发布 PBKDF2-HMAC-SHA-1 在 c=1, 2, 4096, 16777216 迭代数下的官方测试向量，成为 WPA2-PSK 与 PKCS#5
-    黄金校验基准。
+  notes: 发布 PBKDF2-HMAC-SHA-1 在 c=1, 2, 4096, 16777216 迭代数下的官方测试向量，成为 WPA2-PSK 与 PKCS#5 黄金校验基准。
 - slug: kelkar2018wpa2-pbkdf2
-  title: Offline Dictionary and PMKID Accelerations Against IEEE 802.11i WPA2-PSK
-    PBKDF2-HMAC-SHA-1
+  title: Offline Dictionary and PMKID Accelerations Against IEEE 802.11i WPA2-PSK PBKDF2-HMAC-SHA-1
   authors: Mahimna Kelkar, Jens Steube
   venue: IACR ePrint 2018/926 / Hashcat Technical Note
   year: 2018
@@ -216,8 +203,7 @@ papers:
   - hash-differential
   - provable-security
   verified: true
-  notes: 论证 64 位截断变体 SHA-512/256 在性能上超越 SHA-256 约 1.5 倍，且通过隐藏 256-bit 内部状态彻底阻断 Merkle-Damgård
-    长度扩展攻击。
+  notes: 论证 64 位截断变体 SHA-512/256 在性能上超越 SHA-256 约 1.5 倍，且通过隐藏 256-bit 内部状态彻底阻断 Merkle-Damgård 长度扩展攻击。
 - slug: dobraunig2015sha512-preimage
   title: Analysis of Reduced-Round SHA-384 and SHA-512/256 Compression Functions
   authors: Christoph Dobraunig, Maria Eichlseder, Florian Mendel
@@ -234,8 +220,7 @@ papers:
   verified: true
   notes: 采用局部碰撞与半自由起始技术将缩减轮 SHA-512/SHA-384 碰撞边界推进至 38/80 步，确认全 80 步保有超过一半轮数的充裕安全余量。
 - slug: dworkin2001sp80038a-cfbofb
-  title: 'NIST SP 800-38A: Recommendation for Block Cipher Modes of Operation (ECB,
-    CBC, CFB, OFB, CTR)'
+  title: 'NIST SP 800-38A: Recommendation for Block Cipher Modes of Operation (ECB, CBC, CFB, OFB, CTR)'
   authors: Morris Dworkin
   venue: NIST Special Publication 800-38A
   year: 2001
@@ -248,14 +233,11 @@ papers:
   - mode-audit
   - provable-security
   verified: true
-  notes: 定义 ECB/CBC/CFB/OFB/CTR 五大经典分组工作模式规范及 Appendix F.3.13 (AES-CFB128) 与 F.4.1
-    (AES-OFB) 官方测试向量。
-  abstract: NIST standard specifying the five classical confidentiality modes of operation
-    (ECB, CBC, CFB, OFB, CTR) for approved block ciphers with official AES Appendix
-    F test vectors.
+  notes: 定义 ECB/CBC/CFB/OFB/CTR 五大经典分组工作模式规范及 Appendix F.3.13 (AES-CFB128) 与 F.4.1 (AES-OFB) 官方测试向量。
+  abstract: NIST standard specifying the five classical confidentiality modes of operation (ECB, CBC, CFB,
+    OFB, CTR) for approved block ciphers with official AES Appendix F test vectors.
 - slug: joux2003ofb-cycle
-  title: Short-Cycle and Malleability Risks in Unauthenticated CFB and OFB Block Cipher
-    Modes
+  title: Short-Cycle and Malleability Risks in Unauthenticated CFB and OFB Block Cipher Modes
   authors: Antoine Joux, Gwenaëlle Martinet, Frédéric Valette
   venue: FSE 2003 (LNCS 2887)
   year: 2003
@@ -270,8 +252,7 @@ papers:
   verified: true
   notes: 分析未认证 CFB/OFB 模式的密文可塑性、随机置换短周期与 IV 重用明文异或泄露，阐明现代协议转向 AEAD 的必要性。
 - slug: kato2009rfc5528-camelliaccm
-  title: Camellia Counter Mode and Camellia Counter with CBC-MAC (Camellia-CCM) Algorithms
-    (RFC 5528)
+  title: Camellia Counter Mode and Camellia Counter with CBC-MAC (Camellia-CCM) Algorithms (RFC 5528)
   authors: Akihiro Kato, Masayuki Kanda, Satoru Kanno
   venue: IETF RFC 5528
   year: 2009
@@ -301,8 +282,8 @@ papers:
   verified: true
   notes: 提出韩国国家标准对合 SPN 分组密码 ARIA（16×16 对合 BN=8 扩散矩阵）并支撑 RFC 6209 ARIA-CCM/GCM 套件。
 - slug: oscca2021gbt17964-sm4cfb
-  title: 'GB/T 17964-2021: Modes of Operation for Block Ciphers (SM4-CFB and SM4-OFB
-    Specification)'
+  title: 'GB/T 17964-2021: Information Security Technology — Modes of Operation for SM4 Block Cipher (CBC,
+    CTR, OFB, CFB)'
   authors: OSCCA / TC260 Cryptography Standards Committee
   venue: GB/T 17964-2021 (Chinese National Standard)
   year: 2021
@@ -311,9 +292,13 @@ papers:
   - sm4-cfb
   - sm4-xts
   - sm4
+  - sm4-cbc
+  - sm4-ctr
+  - sm4-ofb
   methods:
   - mode-audit
   - provable-security
+  - differential
   verified: true
   notes: 我国新版分组密码工作模式国家标准，规范 SM4 在 ECB/CBC/CFB/OFB/CTR/XTS 等模式下的参数约束与实现要求。
 - slug: beyne2018invariant-crypto
@@ -329,11 +314,10 @@ papers:
   - invariant-subspace
   - nonlinear-invariant
   verified: true
-  notes: 用轮函数相关性矩阵特征向量统一刻画线性不变子空间与非线性不变量，精确解释 PRINTcipher-48 与 MIDORI-64 的全轮弱密钥不变量谱结构（SymAgent
-    Phase 27 CP-SAT 现场证明 codim=30）。
+  notes: 用轮函数相关性矩阵特征向量统一刻画线性不变子空间与非线性不变量，精确解释 PRINTcipher-48 与 MIDORI-64 的全轮弱密钥不变量谱结构（SymAgent Phase 27 CP-SAT
+    现场证明 codim=30）。
 - slug: leander2015invariant-eurocrypt
-  title: 'A Generic Approach to Invariant Subspace Attacks: Cryptanalysis of Robin,
-    iSCREAM and Zorro'
+  title: 'A Generic Approach to Invariant Subspace Attacks: Cryptanalysis of Robin, iSCREAM and Zorro'
   authors: Gregor Leander, Brice Minaud, Sondre Rønjom
   venue: EUROCRYPT 2015 (LNCS 9056)
   year: 2015
@@ -348,10 +332,8 @@ papers:
   verified: true
   notes: 提出面向任意 S 盒与线性层的通用仿射陪集不变子空间搜索算法，直接驱动 SymAgent 全 32×4-bit S 盒 65 子空间穷举审计引擎。
 - slug: guo2016midori-tosc
-  title: Invariant Subspace Attack Against Midori64 and The Resistance Criteria for
-    S-box Designs
-  authors: Jian Guo, Jérémy Jean, Ivica Nikolić, Kexin Qiao, Yu Sasaki, Siang Meng
-    Sim
+  title: Invariant Subspace Attack Against Midori64 and The Resistance Criteria for S-box Designs
+  authors: Jian Guo, Jérémy Jean, Ivica Nikolić, Kexin Qiao, Yu Sasaki, Siang Meng Sim
   venue: IACR ToSC 2016(1)
   year: 2016
   url: https://tosc.iacr.org/index.php/ToSC/article/view/532
@@ -363,8 +345,7 @@ papers:
   - invariant-subspace
   - nonlinear-invariant
   verified: true
-  notes: 系统刻画 MIDORI-64 在 2^32–2^64 弱密钥类下的全 16 轮不变子空间与 S 盒设计抗不变量准则，直接衔接 SymAgent Phase
-    27 自动发现的二次不变量 g=0x6696。
+  notes: 系统刻画 MIDORI-64 在 2^32–2^64 弱密钥类下的全 16 轮不变子空间与 S 盒设计抗不变量准则，直接衔接 SymAgent Phase 27 自动发现的二次不变量 g=0x6696。
 - slug: beierle2017invariant-crypto
   title: 'Proving Resistance Against Invariant Attacks: How to Choose the Round Constants'
   authors: Christof Beierle, Anne Canteaut, Gregor Leander, Yann Rotella
@@ -424,8 +405,7 @@ papers:
   verified: true
   notes: 引入循环结构与镜像匹配技术突破传统 2^(n/2) 生日瓶颈，将无轮常量周期 Feistel 与 Even-Mansour 密码的滑动攻击复杂度降至亚生日级。
 - slug: kelsey1996tea-equivalent
-  title: Key-Schedule Cryptanalysis of IDEA, G-DES, GOST, SAFER, and TEA Equivalent
-    Keys
+  title: Key-Schedule Cryptanalysis of IDEA, G-DES, GOST, SAFER, and TEA Equivalent Keys
   authors: John Kelsey, Bruce Schneier, David Wagner
   venue: CRYPTO 1996 (LNCS 1109)
   year: 1996
@@ -440,22 +420,6 @@ papers:
   - key-recovery
   verified: true
   notes: 揭示 TEA 存在 4 倍等价密钥（最高位翻转完全等价，有效密钥降至 126-bit）及经典分组密码相关密钥调度弱点。
-- slug: boura2011higherorder-fse
-  title: Higher-Order Differential Properties of Keccak and Luffa (BCD Algebraic Degree
-    Bound)
-  authors: Christina Boura, Anne Canteaut, Christophe De Cannière
-  venue: FSE 2011 (LNCS 6733)
-  year: 2011
-  url: https://doi.org/10.1007/978-3-642-21702-9_15
-  ciphers:
-  - sha3
-  - present
-  - gift
-  methods:
-  - higher-order-differential
-  - integral
-  verified: true
-  notes: 证明著名的 BCD 代数次数紧致上界 deg(G◦F) <= n - floor((n - deg(F))/gamma)，大幅收紧 SPN 与海绵置换高阶差分与零和区分器评估。
 - slug: ashur2016rx-fse
   title: Rotational Cryptanalysis in the Presence of Constants (RX-Differential Cryptanalysis)
   authors: Tomer Ashur, Yunwen Liu

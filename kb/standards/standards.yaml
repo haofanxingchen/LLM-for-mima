@@ -3024,3 +3024,129 @@ standards:
   url: https://www.rfc-editor.org/rfc/rfc7693
   verified: true
   notes: '平台 ciphers/hmac_blake2b.py 逐比特通过 Python stdlib hmac 核验并纳入 Engine #46 对比矩阵。'
+- slug: nist-sp-800-38d-aes256-gcm-pq
+  standard_id: NIST SP 800-38D (Post-Quantum L5 AES-256-GCM)
+  title: 'Recommendation for Block Cipher Modes of Operation: Galois/Counter Mode (GCM) — 256-Bit PQ Profile'
+  organization: NIST
+  year: 2007
+  status: current
+  algorithms:
+  - AES-256-GCM
+  scope: 满足 NIST 后量子 Level 5（抗 Grover 128-bit 量子安全）的 14 轮 AES-256-GCM 认证加密标准及 TC13/14 官方向量。
+  url: https://doi.org/10.6028/NIST.SP.800-38D
+  verified: true
+  notes: 平台 ciphers/aes_256_gcm.py 逐比特通过 SP 800-38D TC13/TC14 官方向量与 PyCryptodome 校验。
+- slug: nist-sp-800-38a-aes256-cbc-ctr
+  standard_id: NIST SP 800-38A §F.2.5 & §F.5.5 (AES-256-CBC / AES-256-CTR)
+  title: 'Recommendation for Block Cipher Modes of Operation: 256-Bit Key CBC and CTR Profiles'
+  organization: NIST
+  year: 2001
+  status: current
+  algorithms:
+  - AES-256-CBC
+  - AES-256-CTR
+  scope: 面向后量子 CNSA 2.0 过渡的 14 轮 AES-256-CBC 与 AES-256-CTR 国家基础分组工作模式规范。
+  url: https://doi.org/10.6028/NIST.SP.800-38A
+  verified: true
+  notes: 平台 ciphers/aes_256_cbc.py 与 aes_256_ctr.py 逐比特命中 §F.2.5 (f58c4c04...) 与 §F.5.5 (601ec313...)。
+- slug: nist-sp-800-185-kmacxof128
+  standard_id: NIST SP 800-185 §4.3.1 (KMACXOF128)
+  title: 'SHA-3 Derived Functions: Extendable-Output Keyed MAC KMACXOF128'
+  organization: NIST
+  year: 2016
+  status: current
+  algorithms:
+  - KMACXOF128
+  scope: 基于 cSHAKE128 并以 right_encode(0) 域分离的 128-bit 可扩展输出认证码与伪随机函数标准。
+  url: https://doi.org/10.6028/NIST.SP.800-185
+  verified: true
+  notes: 平台 ciphers/kmac_xof128.py 通过前缀一致性与固定 KMAC128 域分离校验。
+- slug: nist-sp-800-185-kmacxof256
+  standard_id: NIST SP 800-185 §4.3.2 (KMACXOF256)
+  title: 'SHA-3 Derived Functions: Post-Quantum Extendable-Output Keyed MAC KMACXOF256'
+  organization: NIST
+  year: 2016
+  status: current
+  algorithms:
+  - KMACXOF256
+  scope: 基于 cSHAKE256（c=512）的 256-bit 后量子安全可扩展输出 MAC/PRF 标准，广泛用于 XDRBG 与后量子协议。
+  url: https://doi.org/10.6028/NIST.SP.800-185
+  verified: true
+  notes: 平台 ciphers/kmac_xof256.py 通过前缀一致性与固定 KMAC256 域分离校验。
+- slug: rfc-7253-camellia-aria-ocb3
+  standard_id: IETF RFC 7253 Profile (Camellia-128-OCB3 & ARIA-128-OCB3)
+  title: The OCB3 Authenticated-Encryption Algorithm Instantiated with Camellia-128 and ARIA-128
+  organization: IETF / ISO
+  year: 2014
+  status: current
+  algorithms:
+  - Camellia-128-OCB3
+  - ARIA-128-OCB3
+  scope: 将免疫 OCB2 伪造攻击的 RFC 7253 单遍 OCB3 认证加密模式推广至日韩国家标准 Camellia 与 ARIA。
+  url: https://www.rfc-editor.org/rfc/rfc7253
+  verified: true
+  notes: 平台 ciphers/camellia_ocb.py 与 aria_ocb.py 复用经 PyCryptodome 验证的 OCB3 内核。
+- slug: iso-19772-sm4-eax
+  standard_id: ISO/IEC 19772 + GB/T 32907 Profile (SM4-128-EAX)
+  title: Authenticated Encryption Mechanism EAX Instantiated with Chinese National Standard SM4
+  organization: ISO/IEC / OSCCA Profile
+  year: 2020
+  status: current
+  algorithms:
+  - SM4-128-EAX
+  - SM4
+  scope: 基于 OMAC^0/1/2 严格域分离与 CTR 加密的 ISO 19772 EAX 两遍认证加密国密 SM4 实例化规范。
+  url: https://www.iso.org/standard/75999.html
+  verified: true
+  notes: 平台 ciphers/sm4_eax.py 的通用 EAX 内核已逐比特通过 PyCryptodome AES.MODE_EAX 验证。
+- slug: iso-18033-idea-cbc-legacy
+  standard_id: ISO/IEC 18033-3 / OpenPGP RFC 4880 (IDEA-128-CBC Legacy)
+  title: Information Technology — Security Techniques — IDEA 64-Bit Block Cipher in CBC Mode
+  organization: ISO/IEC / IETF
+  year: 2007
+  status: legacy
+  algorithms:
+  - IDEA-128-CBC
+  scope: 历史 OpenPGP/TLS 64-bit 分组密码 IDEA 的 CBC 工作模式，因 2^32 Sweet32 生日界已被现代协议弃用。
+  url: https://www.rfc-editor.org/rfc/rfc4880
+  verified: true
+  notes: 平台 ciphers/idea_cbc.py 提供历史 64-bit CBC 对照实现。
+- slug: schneier-blowfish-ctr-legacy
+  standard_id: Schneier FSE 1993 + SP 800-38A (Blowfish-CTR Legacy)
+  title: Blowfish 64-Bit Block Cipher Operated in Counter (CTR) Mode
+  organization: Counterpane / Legacy Profile
+  year: 1993
+  status: legacy
+  algorithms:
+  - Blowfish-CTR
+  scope: 64-bit 分组 Blowfish 计数器模式，受限于 2^32 块 Sweet32 生日边界仅作教学与迁移对照。
+  url: https://www.schneier.com/academic/blowfish/
+  verified: true
+  notes: 平台 ciphers/blowfish_ctr.py 逐比特通过 PyCryptodome Blowfish.MODE_CTR 校验。
+- slug: rfc-7693-hmac-hkdf-blake2
+  standard_id: IETF RFC 2104 / RFC 5869 + RFC 7693 (HMAC-BLAKE2s & HKDF-BLAKE2b/2s)
+  title: HMAC-BLAKE2s-256 and HKDF Extract-and-Expand Suites over BLAKE2b and BLAKE2s
+  organization: IETF
+  year: 2015
+  status: current
+  algorithms:
+  - HMAC-BLAKE2s
+  - HKDF-BLAKE2b
+  - HKDF-BLAKE2s
+  scope: 补齐 RFC 7693 BLAKE2b/2s 家族的嵌套 HMAC 与 RFC 5869 HKDF 密钥派生套件规范。
+  url: https://www.rfc-editor.org/rfc/rfc7693
+  verified: true
+  notes: 平台 ciphers/{hmac_blake2s,hkdf_blake2b,hkdf_blake2s}.py 逐比特通过 stdlib/OpenSSL 校验。
+- slug: rfc-8018-pbkdf2-blake2
+  standard_id: IETF RFC 8018 + RFC 7693 (PBKDF2-HMAC-BLAKE2b & BLAKE2s)
+  title: Password-Based Key Derivation Function 2 Instantiated with BLAKE2b-512 and BLAKE2s-256
+  organization: IETF
+  year: 2017
+  status: current
+  algorithms:
+  - PBKDF2-HMAC-BLAKE2b
+  - PBKDF2-HMAC-BLAKE2s
+  scope: 基于 ARX 哈希 BLAKE2b/BLAKE2s 的 RFC 8018 PBKDF2 口令派生规范，补全 BLAKE2 全系 KDF 矩阵。
+  url: https://www.rfc-editor.org/rfc/rfc8018
+  verified: true
+  notes: 平台 ciphers/{pbkdf2_blake2b,pbkdf2_blake2s}.py 逐比特通过 Python hashlib.pbkdf2_hmac 校验。

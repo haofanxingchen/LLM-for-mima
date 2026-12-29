@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-29T09:25:46Z",
+  "generated_at": "2026-12-29T09:54:59Z",
   "seed": 2026,
   "total_elapsed_seconds": 187.925,
   "experiment_1_spn_hull": {
@@ -9451,27 +9451,28 @@
     "elapsed_seconds": 0.353
   },
   "experiment_14_kb_freshness_and_wave10": {
-    "title": "Wave-10 全库 14 维度真实性与时效性自动审计（kb-audit）及 15 项新标准原语实测",
+    "title": "Wave-10 全库 15 维度真实性与时效性自动审计（kb-audit）及 15 项新标准原语实测",
     "kb_freshness_audit": {
-      "passed_checks": 14,
-      "total_checks": 14,
+      "passed_checks": 15,
+      "total_checks": 15,
       "total_issues": 0,
       "all_passed": true,
       "check_totals": {
-        "cipher_specs": 315,
-        "standards_freshness": 225,
-        "papers_metadata_and_dedup": 1000,
-        "paper_repro_alignment": 1000,
-        "attack_benchmarks": 615,
-        "code_templates": 155,
-        "cipher_capability_coverage": 315,
-        "frontier_recency": 304,
-        "placeholder_authors_and_abstracts": 1000,
-        "canonical_id_dedup": 866,
-        "standards_hygiene_and_ids": 225,
-        "three_way_skill_and_receipt_sync": 1000,
-        "attack_provenance_and_year_hygiene": 315,
-        "bibtex_and_kg_sync_integrity": 1000
+        "cipher_specs": 330,
+        "standards_freshness": 235,
+        "papers_metadata_and_dedup": 1020,
+        "paper_repro_alignment": 1020,
+        "attack_benchmarks": 635,
+        "code_templates": 165,
+        "cipher_capability_coverage": 330,
+        "frontier_recency": 309,
+        "placeholder_authors_and_abstracts": 1020,
+        "canonical_id_dedup": 889,
+        "standards_hygiene_and_ids": 235,
+        "three_way_skill_and_receipt_sync": 1020,
+        "attack_provenance_and_year_hygiene": 330,
+        "bibtex_and_kg_sync_integrity": 1020,
+        "semantic_eprint_journal_dedup": 1020
       }
     },
     "wave10_live_checks": {
@@ -9486,7 +9487,7 @@
       "chaskey8_vs_chaskey12": true
     },
     "all_verified": true,
-    "elapsed_seconds": 5.084
+    "elapsed_seconds": 4.934
   },
   "experiment_15_fpe_sponge_wave11": {
     "title": "Wave-11 4合1 FPE 小域密码分析（/fpe-lab）、4合1 海绵与特征p ZK 实验室（/sponge-lab）、12维深层审计及 15 项新标准原语",
@@ -9508,13 +9509,13 @@
       "quantum_sponges_count": 12
     },
     "kb_audit_12pt": {
-      "passed_checks": 14,
-      "total_checks": 14,
+      "passed_checks": 15,
+      "total_checks": 15,
       "total_issues": 0,
-      "ciphers": 315,
-      "papers": 1000,
-      "standards": 225,
-      "templates": 155
+      "ciphers": 330,
+      "papers": 1020,
+      "standards": 235,
+      "templates": 165
     },
     "wave11_live_checks": {
       "zuc_128_eia3_ts35223": true,
@@ -9527,7 +9528,7 @@
       "aria_cfb_ofb_seed_ctr_cmac": true
     },
     "all_verified": true,
-    "elapsed_seconds": 2.842
+    "elapsed_seconds": 2.744
   },
   "experiment_16_telecom_lab_and_300ciphers": {
     "title": "Wave-12 300 算法里程碑、4合1 3GPP 通信/KDF/宽分组实验室（/telecom-kdf-lab）与 12 维全量取证审计",
@@ -9543,13 +9544,13 @@
       "threefish1024_hd": 495
     },
     "kb_audit_12pt": {
-      "passed_checks": 14,
-      "total_checks": 14,
+      "passed_checks": 15,
+      "total_checks": 15,
       "total_issues": 0,
-      "ciphers": 315,
-      "papers": 1000,
-      "standards": 225,
-      "templates": 155
+      "ciphers": 330,
+      "papers": 1020,
+      "standards": 235,
+      "templates": 165
     },
     "wave12_live_checks": {
       "kasumi_f9_ts35203_f63bd72c": true,
@@ -9563,7 +9564,7 @@
       "rijndael256_threefish1024_xxtea_halfsiphash": true
     },
     "all_verified": true,
-    "elapsed_seconds": 2.801
+    "elapsed_seconds": 2.751
   },
   "experiment_17_1000papers_and_quantum_lab": {
     "title": "Wave-13 1,000 篇文献里程碑、315 算法、Engine #46 量子深度/Simon Q2/雪崩实验室（/quantum-lab）与 14 维深度审计",
@@ -9577,14 +9578,14 @@
       "gost_r3413_a16_exact": true
     },
     "kb_audit_14pt": {
-      "passed_checks": 14,
-      "total_checks": 14,
+      "passed_checks": 15,
+      "total_checks": 15,
       "total_issues": 0,
-      "ciphers": 315,
-      "papers": 1000,
-      "standards": 225,
-      "attacks": 615,
-      "templates": 155
+      "ciphers": 330,
+      "papers": 1020,
+      "standards": 235,
+      "attacks": 635,
+      "templates": 165
     },
     "wave13_live_checks": {
       "gost_r3413_a16_kuznyechik_cmac_exact": true,
@@ -9596,6 +9597,44 @@
       "sha3_kdf_and_hmac_blake2b_stdlib": true
     },
     "all_verified": true,
-    "elapsed_seconds": 3.894
+    "elapsed_seconds": 3.543
+  },
+  "experiment_18_wave14_masking_1020papers": {
+    "title": "Wave-14 330 算法、1,020 严格去重文献、Engine #47 硬件掩码/故障对策实验室（/masking-lab）与 15 维深度审计",
+    "masking_lab": {
+      "labs_verified": 4,
+      "labs_total": 4,
+      "all_verified": true,
+      "dom1_probing_uniform": true,
+      "dom1_glitch_detected": true,
+      "isw2_states_exhausted": 512,
+      "isw2_two_probe_uniform": true,
+      "sbox_ciphers_evaluated": 16,
+      "aes_vs_ascon_and_ratio": 6.4,
+      "aes_dfa_blocked": 100,
+      "sifa_bypassed": true,
+      "sifa_best_sei": 0.5
+    },
+    "kb_audit_15pt": {
+      "passed_checks": 15,
+      "total_checks": 15,
+      "total_issues": 0,
+      "semantic_dedup_passed": true,
+      "ciphers": 330,
+      "papers": 1020,
+      "standards": 235,
+      "attacks": 635,
+      "templates": 165
+    },
+    "wave14_live_checks": {
+      "aes256_gcm_tc14_exact": true,
+      "aes256_cbc_ctr_nist_exact": true,
+      "kmac_xof_128_256_prefix_ok": true,
+      "camellia_aria_ocb3_sm4_eax_ok": true,
+      "idea_cbc_blowfish_ctr_ok": true,
+      "blake2_hmac_hkdf_pbkdf2_exact": true
+    },
+    "all_verified": true,
+    "elapsed_seconds": 2.674
   }
 }

@@ -1120,6 +1120,67 @@ def run_experiment_17_1000papers_and_quantum_lab() -> Dict[str, Any]:
     }
 
 
+def run_experiment_18_wave14_masking_1020papers() -> Dict[str, Any]:
+    """Experiment 18: Wave-14 330 Ciphers, 1,020 Strictly Unique Papers, Engine #47 Masking/Fault Lab & 15-Point Audit."""
+    from symagent.analysis import kb_freshness_auditor, sidechannel_masking_fault_lab
+
+    t0 = time.time()
+    mlab = sidechannel_masking_fault_lab.run_sidechannel_masking_fault_lab("all")
+    audit15 = kb_freshness_auditor.run_kb_freshness_audit()
+
+    ciphers_total = audit15["checks"]["cipher_specs"]["total"]
+    papers_total = audit15["checks"]["papers_metadata_and_dedup"]["total"]
+    dedup_ok = bool(audit15["checks"].get("semantic_eprint_journal_dedup", {}).get("passed"))
+    m_labs = mlab["labs"]
+    wave14_lab = m_labs["wave14_finalist_pq256_parity"]
+    all_ok = bool(
+        mlab["all_verified"]
+        and audit15["all_verified"]
+        and audit15["checks_total"] >= 15
+        and dedup_ok
+        and ciphers_total >= 330
+        and papers_total >= 1020
+    )
+    return {
+        "title": "Wave-14 330 算法、1,020 严格去重文献、Engine #47 硬件掩码/故障对策实验室（/masking-lab）与 15 维深度审计",
+        "masking_lab": {
+            "labs_verified": mlab["labs_verified"],
+            "labs_total": mlab["labs_total"],
+            "all_verified": mlab["all_verified"],
+            "dom1_probing_uniform": m_labs["boolean_isw_dom_probing_prover"]["dom1_single_probe_uniform"],
+            "dom1_glitch_detected": m_labs["boolean_isw_dom_probing_prover"]["dom1_unregistered_glitch_leak_detected"],
+            "isw2_states_exhausted": m_labs["boolean_isw_dom_probing_prover"]["isw2_3share_states_exhausted"],
+            "isw2_two_probe_uniform": m_labs["boolean_isw_dom_probing_prover"]["isw2_two_probe_uniform"],
+            "sbox_ciphers_evaluated": m_labs["sbox_multiplicative_complexity_matrix"]["ciphers_evaluated"],
+            "aes_vs_ascon_and_ratio": m_labs["sbox_multiplicative_complexity_matrix"]["aes_vs_ascon_and_ratio"],
+            "aes_dfa_blocked": m_labs["fault_countermeasure_dfa_vs_sifa"]["aes_dual_rail_dfa_blocked"],
+            "sifa_bypassed": m_labs["fault_countermeasure_dfa_vs_sifa"]["naive_duplication_bypassed_by_sifa"],
+            "sifa_best_sei": m_labs["fault_countermeasure_dfa_vs_sifa"]["sifa_best_sei"],
+        },
+        "kb_audit_15pt": {
+            "passed_checks": audit15["checks_passed"],
+            "total_checks": audit15["checks_total"],
+            "total_issues": audit15["total_issues"],
+            "semantic_dedup_passed": dedup_ok,
+            "ciphers": ciphers_total,
+            "papers": papers_total,
+            "standards": audit15["checks"]["standards_freshness"]["total"],
+            "attacks": audit15["checks"]["attack_benchmarks"]["total"],
+            "templates": audit15["checks"]["code_templates"]["total"],
+        },
+        "wave14_live_checks": {
+            "aes256_gcm_tc14_exact": wave14_lab["aes256_gcm_tc14_exact"],
+            "aes256_cbc_ctr_nist_exact": wave14_lab["aes256_cbc_ctr_nist_exact"],
+            "kmac_xof_128_256_prefix_ok": wave14_lab["kmac_xof_128_256_prefix_ok"],
+            "camellia_aria_ocb3_sm4_eax_ok": wave14_lab["camellia_aria_ocb3_sm4_eax_ok"],
+            "idea_cbc_blowfish_ctr_ok": wave14_lab["idea_cbc_blowfish_ctr_ok"],
+            "blake2_hmac_hkdf_pbkdf2_exact": wave14_lab["blake2_hmac_hkdf_pbkdf2_exact"],
+        },
+        "all_verified": all_ok,
+        "elapsed_seconds": round(time.time() - t0, 3),
+    }
+
+
 def render_markdown_report(bundle: Dict[str, Any]) -> str:
     e1 = bundle["experiment_1_spn_hull"]
     e2 = bundle["experiment_2_empirical_calibration"]
@@ -1224,6 +1285,13 @@ def render_markdown_report(bundle: Dict[str, Any]) -> str:
         k14 = e17_s["kb_audit_14pt"]
         lines.append(
             f"| **Exp 17** | Wave-13 **1,000 文献里程碑** + 315 算法 + Engine #46 量子深度/Simon Q2/雪崩实验室（`/quantum-lab`）+ 14 维深度审计 | Quantum/SAC {ql['labs_total']} 实验 · **{k14['ciphers']}** 算法 · **{k14['papers']}** 文献 · **{k14['standards']}** 标准 · 7 组 Wave-13 现场向量 | Quantum/SAC **{ql['labs_verified']}/{ql['labs_total']}** (Grover {ql['grover_primitives_count']} 原语, Simon Q2=`{ql['simon_q2_period_exact']}`, GOST §A.1.6=`{ql['gost_r3413_a16_exact']}`), **{k14['passed_checks']}/{k14['total_checks']}** 0 异常=`{e17_s['all_verified']}` |"
+        )
+    e18_s = bundle.get("experiment_18_wave14_masking_1020papers")
+    if e18_s:
+        ml18 = e18_s["masking_lab"]
+        k15 = e18_s["kb_audit_15pt"]
+        lines.append(
+            f"| **Exp 18** | Wave-14 **330 算法 / 1,020 去重文献** + Engine #47 硬件掩码/故障对策实验室（`/masking-lab`）+ 15 维深度审计 | Masking/Fault {ml18['labs_total']} 实验 · **{k15['ciphers']}** 算法 · **{k15['papers']}** 严格去重文献 · **{k15['standards']}** 标准 · 6 组 Wave-14 现场向量 | Masking/Fault **{ml18['labs_verified']}/{ml18['labs_total']}** (ISW-2 512 态穷举, SIFA SEI=`{ml18['sifa_best_sei']}`), **{k15['passed_checks']}/{k15['total_checks']}** 0 异常=`{e18_s['all_verified']}` |"
         )
     lines += [
         "",
@@ -1694,6 +1762,19 @@ def render_markdown_report(bundle: Dict[str, Any]) -> str:
             "> **复现单条命令示例**：`symagent quantum-lab` · `symagent kb-audit`",
             "",
         ]
+    e18 = bundle.get("experiment_18_wave14_masking_1020papers")
+    if e18:
+        ml18 = e18["masking_lab"]
+        k15 = e18["kb_audit_15pt"]
+        lines += [
+            f"## 实验 18：{e18['title']}",
+            "",
+            f"- **4 合 1 硬件布尔掩码、S 盒乘法复杂度与故障对策攻防实验室（`symagent masking-lab` / `/masking-lab`）**：**{ml18['labs_verified']}/{ml18['labs_total']}** 全部通过——1 阶 DOM-indep 探针均匀=`{ml18['dom1_probing_uniform']}` 且检出无寄存器毛刺泄露=`{ml18['dom1_glitch_detected']}`；2 阶 3 份额 ISW 穷举全 `{ml18['isw2_states_exhausted']}` 态两探针严格均匀=`{ml18['isw2_two_probe_uniform']}`；覆盖 {ml18['sbox_ciphers_evaluated']} 原语 S 盒 AND 复杂度矩阵（AES/Ascon=`{ml18['aes_vs_ascon_and_ratio']}×`）；双轨冗余拦截 `{ml18['aes_dfa_blocked']}/100` 单比特 DFA 故障却遭 CHES 2018 SIFA 无效故障旁路（`SEI={ml18['sifa_best_sei']}`）。",
+            f"- **330 算法 / 1,020 严格去重文献与 15 维深度取证审计（`kb-audit`）**：全部 **{k15['passed_checks']}/{k15['total_checks']}** 零异常（含 Check 15 跨 ePrint/期刊语料去重=`{k15['semantic_dedup_passed']}`，**{k15['ciphers']}** 算法、**{k15['papers']}** 严格唯一文献与 1-to-1 实时复现、**{k15['standards']}** 项国际/国密标准、**{k15['attacks']}** 条基准、**{k15['templates']}** 个代码模板），6/6 Wave-14 现场向量（AES-256-GCM/CBC/CTR、KMACXOF128/256、Camellia/ARIA-OCB3、SM4-EAX、IDEA-CBC、Blowfish-CTR、HMAC/HKDF/PBKDF2-BLAKE2）全部通过。",
+            "",
+            "> **复现单条命令示例**：`symagent masking-lab` · `symagent kb-audit`",
+            "",
+        ]
     return "\n".join(lines)
 
 
@@ -1711,14 +1792,18 @@ def main() -> int:
         print("[16/17] Refreshing Experiment 16: Wave-12 300-Cipher Milestone + Engine #45 Telecom/KDF/Wide-Block Lab...")
         exp16 = run_experiment_16_telecom_lab_and_300ciphers()
         print(f"      done in {exp16['elapsed_seconds']}s | all_verified={exp16['all_verified']}")
-        print("[17/17] Running Experiment 17: Wave-13 1,000-Paper Landmark + Engine #46 Quantum/Avalanche Lab + 14-Point Audit...")
+        print("[17/18] Refreshing Experiment 17: Wave-13 1,000-Paper Landmark + Engine #46 Quantum/Avalanche Lab + 15-Point Audit...")
         exp17 = run_experiment_17_1000papers_and_quantum_lab()
         print(f"      done in {exp17['elapsed_seconds']}s | all_verified={exp17['all_verified']}")
+        print("[18/18] Running Experiment 18: Wave-14 330 Ciphers / 1,020 Unique Papers + Engine #47 Masking/Fault Lab + 15-Point Audit...")
+        exp18 = run_experiment_18_wave14_masking_1020papers()
+        print(f"      done in {exp18['elapsed_seconds']}s | all_verified={exp18['all_verified']}")
         bundle["generated_at"] = dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
         bundle["experiment_14_kb_freshness_and_wave10"] = exp14
         bundle["experiment_15_fpe_sponge_wave11"] = exp15
         bundle["experiment_16_telecom_lab_and_300ciphers"] = exp16
         bundle["experiment_17_1000papers_and_quantum_lab"] = exp17
+        bundle["experiment_18_wave14_masking_1020papers"] = exp18
         json_path.write_text(json.dumps(bundle, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
         md_path = ROOT / "docs" / "platform_research_benchmarks.md"
         md_path.write_text(render_markdown_report(bundle), encoding="utf-8")
@@ -1790,9 +1875,13 @@ def main() -> int:
     exp16 = run_experiment_16_telecom_lab_and_300ciphers()
     print(f"      done in {exp16['elapsed_seconds']}s | all_verified={exp16['all_verified']}")
 
-    print("[17/17] Running Experiment 17: Wave-13 1,000-Paper Landmark + Engine #46 Quantum/Avalanche Lab + 14-Point Audit...")
+    print("[17/18] Running Experiment 17: Wave-13 1,000-Paper Landmark + Engine #46 Quantum/Avalanche Lab + 15-Point Audit...")
     exp17 = run_experiment_17_1000papers_and_quantum_lab()
     print(f"      done in {exp17['elapsed_seconds']}s | all_verified={exp17['all_verified']}")
+
+    print("[18/18] Running Experiment 18: Wave-14 330 Ciphers / 1,020 Unique Papers + Engine #47 Masking/Fault Lab + 15-Point Audit...")
+    exp18 = run_experiment_18_wave14_masking_1020papers()
+    print(f"      done in {exp18['elapsed_seconds']}s | all_verified={exp18['all_verified']}")
 
     bundle = {
         "generated_at": dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
@@ -1815,6 +1904,7 @@ def main() -> int:
         "experiment_15_fpe_sponge_wave11": exp15,
         "experiment_16_telecom_lab_and_300ciphers": exp16,
         "experiment_17_1000papers_and_quantum_lab": exp17,
+        "experiment_18_wave14_masking_1020papers": exp18,
     }
 
     json_path = ROOT / "data" / "platform_research_benchmarks.json"

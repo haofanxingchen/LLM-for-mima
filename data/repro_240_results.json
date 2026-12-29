@@ -1187,26 +1187,6 @@
     "verified": true,
     "elapsed_seconds": 13.295
   },
-  "eprint-2024-255": {
-    "paper_slug": "eprint-2024-255",
-    "skill_name": "paper-eprint-2024-255-dl-boomerang-view",
-    "category": "1.1-C",
-    "ciphers": [
-      "skinny",
-      "lblock",
-      "clefia"
-    ],
-    "scope_boundary": "在 SKINNY-64 上同轮数并列比较联合 1r DLCT 与 1r BCT 区分器，并核验 LBlock 4r 与 CLEFIA 1r 差分特征；不含全 11 密码多轮表枚举。",
-    "metrics": {
-      "skinny_5r_dl_corr_log2": -6.0,
-      "skinny_5r_bct_log2": -16.0,
-      "lblock_4r_diff_log2": -6.0,
-      "clefia_1r_active_bits": 1,
-      "verified": true
-    },
-    "verified": true,
-    "elapsed_seconds": 8.525
-  },
   "eprint-2025-1670": {
     "paper_slug": "eprint-2025-1670",
     "skill_name": "paper-eprint-2025-1670-chacha-mixderive",
@@ -1761,24 +1741,6 @@
     "verified": true,
     "elapsed_seconds": 0.003
   },
-  "eprint-2025-1542-ascon-sat-partition": {
-    "paper_slug": "eprint-2025-1542-ascon-sat-partition",
-    "skill_name": "paper-eprint-2025-1542-ascon-sat-partition",
-    "category": "1.2-J",
-    "ciphers": [
-      "ascon"
-    ],
-    "scope_boundary": "在真实 Ascon-Hash 与 2 轮 Ascon-p 上现场完成 16-bit 截断碰撞、5-bit 立方全 5 行零和证明与 2 轮差分界；不含 3 轮 Ascon-Hash256 完整 SAT 空间划分原像。",
-    "metrics": {
-      "ascon_16bit_collision_evals": 279,
-      "ascon_16bit_collision_digest": "0xc94b",
-      "ascon_2r_5bit_zero_sum_lanes": 5,
-      "ascon_2r_diff_log2": -8.0,
-      "verified": true
-    },
-    "verified": true,
-    "elapsed_seconds": 26.402
-  },
   "eprint-2009-479": {
     "paper_slug": "eprint-2009-479",
     "skill_name": "paper-eprint-2009-479-sasaki-sha2-preimage",
@@ -2158,23 +2120,6 @@
     "verified": true,
     "elapsed_seconds": 0.019
   },
-  "eprint-2016-827-blake2-modes": {
-    "paper_slug": "eprint-2016-827-blake2-modes",
-    "skill_name": "paper-eprint-2016-827-blake2-modes",
-    "category": "1.2-I",
-    "ciphers": [
-      "blake2s"
-    ],
-    "scope_boundary": "核验 RFC 7693 BLAKE2s 无密钥与带密钥 MAC 模式隔离性，并实测 2 轮压缩函数差分扩散。",
-    "metrics": {
-      "blake2s_abc_ok": true,
-      "keyed_differs_from_unkeyed": true,
-      "blake2s_2r_verified": true,
-      "verified": true
-    },
-    "verified": true,
-    "elapsed_seconds": 0.005
-  },
   "rfc5794-aria-spec": {
     "paper_slug": "rfc5794-aria-spec",
     "skill_name": "paper-rfc5794-aria-spec",
@@ -2253,23 +2198,6 @@
         }
       },
       "aria128_meets_nist_cat1": true,
-      "verified": true
-    },
-    "verified": true,
-    "elapsed_seconds": 0.0
-  },
-  "fse1996-dobbertin-ripemd160-128": {
-    "paper_slug": "fse1996-dobbertin-ripemd160-128",
-    "skill_name": "paper-fse1996-ripemd128-design",
-    "category": "1.2-I",
-    "ciphers": [
-      "ripemd128"
-    ],
-    "scope_boundary": "核验 ISO/IEC 10118-3 官方 RIPEMD-128 测试向量及双线 64 步 ARX 压缩架构规范。",
-    "metrics": {
-      "iso10118_kats_passed": 3,
-      "digest_bits": 128,
-      "dual_line_steps": 64,
       "verified": true
     },
     "verified": true,
@@ -3503,22 +3431,6 @@
     "verified": true,
     "elapsed_seconds": 0.008
   },
-  "eprint-2013-322-blake2": {
-    "paper_slug": "eprint-2013-322-blake2",
-    "skill_name": "paper-eprint-2013-322-blake2",
-    "category": "1.2-I",
-    "ciphers": [
-      "blake2b"
-    ],
-    "scope_boundary": "对比 BLAKE2b 1 轮与 3 轮 64-bit ARX 压缩函数差分雪崩增长；非完整 12 轮碰撞。",
-    "metrics": {
-      "blake2b_1r_hw": 216.5,
-      "blake2b_3r_hw": 257.125,
-      "verified": true
-    },
-    "verified": true,
-    "elapsed_seconds": 0.004
-  },
   "eprint-2014-386-chaskey": {
     "paper_slug": "eprint-2014-386-chaskey",
     "skill_name": "paper-eprint-2014-386-chaskey",
@@ -3534,38 +3446,6 @@
     },
     "verified": true,
     "elapsed_seconds": 0.004
-  },
-  "eprint-2012-351-siphash": {
-    "paper_slug": "eprint-2012-351-siphash",
-    "skill_name": "paper-eprint-2012-351-siphash",
-    "category": "1.3-B",
-    "ciphers": [
-      "siphash"
-    ],
-    "scope_boundary": "核验 SipHash-2-4 官方参考标签与 2 轮 SipRound 差分扩散。",
-    "metrics": {
-      "siphash_empty_tag": "310e0edd47db6f72",
-      "siphash_verified": true,
-      "verified": true
-    },
-    "verified": true,
-    "elapsed_seconds": 0.001
-  },
-  "eprint-2014-722-siphash-diff": {
-    "paper_slug": "eprint-2014-722-siphash-diff",
-    "skill_name": "paper-eprint-2014-722-siphash-diff",
-    "category": "1.1-A",
-    "ciphers": [
-      "siphash"
-    ],
-    "scope_boundary": "对比 SipHash 1 轮与 2 轮 SipRound ARX 差分扩散行为；非完整 SipHash-2-4 密钥恢复。",
-    "metrics": {
-      "siphash_1r_verified": true,
-      "siphash_2r_verified": true,
-      "verified": true
-    },
-    "verified": true,
-    "elapsed_seconds": 0.001
   },
   "fse2005-bernstein-poly1305": {
     "paper_slug": "fse2005-bernstein-poly1305",
@@ -5794,25 +5674,6 @@
     "verified": true,
     "elapsed_seconds": 0.001
   },
-  "eprint-2024-1230": {
-    "paper_slug": "eprint-2024-1230",
-    "skill_name": "paper-eprint2024-1230-impossible-boomerang",
-    "category": "1.1-D",
-    "ciphers": [
-      "deoxys-bc",
-      "skinny",
-      "present"
-    ],
-    "scope_boundary": "联合复现 CP-SAT 不可能回旋镖证明、Deoxys-BC 活跃边界与 SKINNY S 盒零 BCT 项统计（≥80 对）；非完整轮密钥恢复。",
-    "metrics": {
-      "impossible_boomerang_proved": true,
-      "deoxys_active_verified": true,
-      "skinny_zero_bct_pairs": 103,
-      "verified": true
-    },
-    "verified": true,
-    "elapsed_seconds": 1.362
-  },
   "eprint-2026-1473": {
     "paper_slug": "eprint-2026-1473",
     "skill_name": "paper-eprint2026-1473-fourwise-boomerang",
@@ -6843,23 +6704,6 @@
     },
     "verified": true,
     "elapsed_seconds": 0.0
-  },
-  "eprint-2024-604": {
-    "paper_slug": "eprint-2024-604",
-    "skill_name": "paper-dong2024-sponge-mitm-framework",
-    "category": "1.1-J",
-    "ciphers": [
-      "ascon",
-      "photon"
-    ],
-    "scope_boundary": "复现缩减 10-bit 分块中间相遇原像求解并核验 Ascon-Hash 官方向量长度；不含高轮 Ascon/PHOTON 完整原像攻击。",
-    "metrics": {
-      "mitm_preimage_verified": true,
-      "ascon_hash_len_hex": 64,
-      "verified": true
-    },
-    "verified": true,
-    "elapsed_seconds": 0.003
   },
   "arxiv-2512-14759": {
     "paper_slug": "arxiv-2512-14759",
@@ -8625,22 +8469,6 @@
     },
     "verified": true,
     "elapsed_seconds": 0.003
-  },
-  "eprint-2023-1701": {
-    "paper_slug": "eprint-2023-1701",
-    "skill_name": "paper-hadipour2024-zeroplus-cp",
-    "category": "4-CP",
-    "ciphers": [
-      "present"
-    ],
-    "scope_boundary": "在 PRESENT 4 轮上同时通过 CP-SAT 形式化证明不可能差分与零相关线性壳（Zeroplus 统一框架核心）；不含高轮部分和密钥恢复模型。",
-    "metrics": {
-      "present_4r_impossible_proved": true,
-      "present_4r_zero_correlation_proved": true,
-      "verified": true
-    },
-    "verified": true,
-    "elapsed_seconds": 1.112
   },
   "arxiv-2601-09129-kryptopilot": {
     "paper_slug": "arxiv-2601-09129-kryptopilot",
@@ -13624,29 +13452,6 @@
     "verified": true,
     "elapsed_seconds": 0.0
   },
-  "daemen2020xoodyak-tosc": {
-    "paper_slug": "daemen2020xoodyak-tosc",
-    "skill_name": "paper-daemen2020xoodyak-tosc",
-    "category": "1.2-A",
-    "ciphers": [
-      "xoodyak-aead",
-      "xoodyak",
-      "xoodoo"
-    ],
-    "scope_boundary": "Verifies NIST LWC Finalist Xoodyak Keyed Cyclist AEAD encrypt/decrypt and tag consistency.",
-    "metrics": {
-      "paper_slug": "daemen2020xoodyak-tosc",
-      "status": "verified",
-      "verified": true,
-      "reproduced": true,
-      "summary": "NIST LWC Xoodyak Keyed Cyclist AEAD encrypt/decrypt verified",
-      "metrics": {
-        "tag_hex": "6be7f822ad935c02184219b7b52fdb4c"
-      }
-    },
-    "verified": true,
-    "elapsed_seconds": 0.002
-  },
   "zhou2020xoodyak-cube": {
     "paper_slug": "zhou2020xoodyak-cube",
     "skill_name": "paper-zhou2020xoodyak-cube",
@@ -15295,42 +15100,6 @@
     "verified": true,
     "elapsed_seconds": 0.002
   },
-  "boura2011higherorder-fse": {
-    "paper_slug": "boura2011higherorder-fse",
-    "skill_name": "paper-boura2011higherorder-fse",
-    "category": "higher-order-differential",
-    "ciphers": [
-      "sha3",
-      "present",
-      "gift"
-    ],
-    "scope_boundary": "BCD FSE 2011 algebraic degree upper bound on PRESENT-64 S-box.",
-    "metrics": {
-      "paper_slug": "boura2011higherorder-fse",
-      "status": "verified",
-      "verified": true,
-      "reproduced": true,
-      "summary": "BCD FSE 2011 algebraic degree bound verified for PRESENT-64 (deg_4r <= 52 < 63)",
-      "metrics": {
-        "present_sbox_degs": [
-          2,
-          3,
-          3,
-          3
-        ],
-        "bcd_degree_seq": [
-          3,
-          9,
-          27,
-          52,
-          60,
-          63
-        ]
-      }
-    },
-    "verified": true,
-    "elapsed_seconds": 0.0
-  },
   "ashur2016rx-fse": {
     "paper_slug": "ashur2016rx-fse",
     "skill_name": "paper-ashur2016rx-fse",
@@ -15958,29 +15727,6 @@
     },
     "verified": true,
     "elapsed_seconds": 0.0
-  },
-  "sac2021gbt17964-sm4-modes": {
-    "paper_slug": "sac2021gbt17964-sm4-modes",
-    "skill_name": "paper-sac2021gbt17964-sm4-modes",
-    "category": "block-mode",
-    "ciphers": [
-      "sm4-cbc",
-      "sm4-ctr",
-      "sm4-ofb"
-    ],
-    "scope_boundary": "GB/T 17964 SM4 CBC/CTR/OFB OpenSSL cross-check",
-    "metrics": {
-      "paper_slug": "sac2021gbt17964-sm4-modes",
-      "status": "verified",
-      "verified": true,
-      "reproduced": true,
-      "summary": "GB/T 17964 SM4-CBC, SM4-CTR, SM4-OFB cross-verified bit-exact vs OpenSSL/cryptography",
-      "metrics": {
-        "modes_verified": 3
-      }
-    },
-    "verified": true,
-    "elapsed_seconds": 0.002
   },
   "liu2017sm4-linear-hull-asiacrypt": {
     "paper_slug": "liu2017sm4-linear-hull-asiacrypt",
@@ -20048,5 +19794,586 @@
     },
     "verified": true,
     "elapsed_seconds": 0.378
+  },
+  "ueno2022reenc-tches": {
+    "paper_slug": "ueno2022reenc-tches",
+    "skill_name": "paper-ueno2022reenc-tches",
+    "category": "side-channel-pq",
+    "ciphers": [
+      "sha3",
+      "shake128",
+      "shake256"
+    ],
+    "scope_boundary": "验证 FO 重加密中 SHAKE256 单比特翻转的完全雪崩与确定性耦合。",
+    "metrics": {
+      "verified": true,
+      "shake256_reenc_1bit_hd": 123
+    },
+    "verified": true,
+    "elapsed_seconds": 0.0
+  },
+  "shahmirzadi2023cubic-mask-tches": {
+    "paper_slug": "shahmirzadi2023cubic-mask-tches",
+    "skill_name": "paper-shahmirzadi2023cubic-mask-tches",
+    "category": "side-channel-masking",
+    "ciphers": [
+      "present",
+      "prince",
+      "gift-64",
+      "skinny"
+    ],
+    "scope_boundary": "实证三份额 2 阶掩码三次单项式 x*y*z 在 128 组随机份额下 100% 代数重构正确。",
+    "metrics": {
+      "verified": true,
+      "cubic_3share_trials": 128,
+      "exact_algebraic_correctness": true
+    },
+    "verified": true,
+    "elapsed_seconds": 0.001
+  },
+  "alexander2023lut-mask3-tches": {
+    "paper_slug": "alexander2023lut-mask3-tches",
+    "skill_name": "paper-alexander2023lut-mask3-tches",
+    "category": "side-channel-masking",
+    "ciphers": [
+      "aes",
+      "sm4",
+      "present"
+    ],
+    "scope_boundary": "实证 3 阶（4 份额）布尔掩码查找表重算在 PRESENT 4-bit S 盒全 16 项精确无误。",
+    "metrics": {
+      "verified": true,
+      "third_order_4share_lut_entries_verified": 16
+    },
+    "verified": true,
+    "elapsed_seconds": 0.0
+  },
+  "heilman2020curlp-tosc": {
+    "paper_slug": "heilman2020curlp-tosc",
+    "skill_name": "paper-heilman2020curlp-tosc",
+    "category": "hash-collision",
+    "ciphers": [
+      "sha3",
+      "keccak"
+    ],
+    "scope_boundary": "对照 Curl-P-27 非标准短轮海绵碰撞与标准 24 轮 SHA3-256 雪崩边界。",
+    "metrics": {
+      "verified": true,
+      "sha3_256_avalanche_hd": 127,
+      "curlp27_broken_rounds": 27
+    },
+    "verified": true,
+    "elapsed_seconds": 0.0
+  },
+  "dobraunig2019suffix-sponge-tosc": {
+    "paper_slug": "dobraunig2019suffix-sponge-tosc",
+    "skill_name": "paper-dobraunig2019suffix-sponge-tosc",
+    "category": "sponge-mac-bounds",
+    "ciphers": [
+      "ascon",
+      "sha3",
+      "kmac-xof128",
+      "kmac-xof256"
+    ],
+    "scope_boundary": "实证后缀密钥海绵与 NIST SP 800-185 KMACXOF128/256 及固定长 KMAC128 四路完全域隔离。",
+    "metrics": {
+      "verified": true,
+      "kmacxof128_vs_fixed_kmac_distinct": true,
+      "kmacxof256_len": 64
+    },
+    "verified": true,
+    "elapsed_seconds": 0.006
+  },
+  "ito2025pi-dlsca-tches": {
+    "paper_slug": "ito2025pi-dlsca-tches",
+    "skill_name": "paper-ito2025pi-dlsca-tches",
+    "category": "side-channel-info-theory",
+    "ciphers": [
+      "aes",
+      "sm4",
+      "ascon"
+    ],
+    "scope_boundary": "精确计算无噪 AES S 盒汉明重量泄露的香农互信息/感知信息 2.5442 bits/trace。",
+    "metrics": {
+      "verified": true,
+      "aes_sbox_hw_mutual_info_bits": 2.5442,
+      "key_entropy_bits": 8.0
+    },
+    "verified": true,
+    "elapsed_seconds": 0.0
+  },
+  "cassiers2024ascon-gadgets-tches": {
+    "paper_slug": "cassiers2024ascon-gadgets-tches",
+    "skill_name": "paper-cassiers2024ascon-gadgets-tches",
+    "category": "side-channel-masking",
+    "ciphers": [
+      "ascon",
+      "ascon-aead128",
+      "ascon-hash256"
+    ],
+    "scope_boundary": "联动 Engine #47 核验 Ascon 5-bit Chi AND 深度=1、5 个 AND 门及 1/2 阶探针安全性。",
+    "metrics": {
+      "verified": true,
+      "ascon_and_depth": 1,
+      "ascon_dom1_random_bits": 5
+    },
+    "verified": true,
+    "elapsed_seconds": 0.0
+  },
+  "you2023ascon-template-tches": {
+    "paper_slug": "you2023ascon-template-tches",
+    "skill_name": "paper-you2023ascon-template-tches",
+    "category": "side-channel-template",
+    "ciphers": [
+      "ascon",
+      "ascon-aead128"
+    ],
+    "scope_boundary": "在 32-bit 无保护 Ascon 模板泄露模型下仅用 33 条曲线 100% 恢复 32-bit 密钥字。",
+    "metrics": {
+      "verified": true,
+      "traces_used": 33,
+      "recovered_k0_hex": "0xdeadbeef"
+    },
+    "verified": true,
+    "elapsed_seconds": 0.0
+  },
+  "cassiers2023prime-mask-tches": {
+    "paper_slug": "cassiers2023prime-mask-tches",
+    "skill_name": "paper-cassiers2023prime-mask-tches",
+    "category": "side-channel-masking",
+    "ciphers": [
+      "aes",
+      "poseidon",
+      "rescue-prime"
+    ],
+    "scope_boundary": "在素域 F_257 上验证 2 份额算术掩码乘法 64 组随机抽样 100% 模正确性。",
+    "metrics": {
+      "verified": true,
+      "prime_p": 257,
+      "arithmetic_masked_mul_trials": 64
+    },
+    "verified": true,
+    "elapsed_seconds": 0.0
+  },
+  "zeitschner2023prolead-sw-tches": {
+    "paper_slug": "zeitschner2023prolead-sw-tches",
+    "skill_name": "paper-zeitschner2023prolead-sw-tches",
+    "category": "side-channel-verification",
+    "ciphers": [
+      "aes",
+      "ascon",
+      "present"
+    ],
+    "scope_boundary": "实证 ARM 寄存器份额覆写转换距离 HD(s0,s1)=HW(s) 的确定性一阶泄露。",
+    "metrics": {
+      "verified": true,
+      "register_overwrite_equals_secret_hw": true
+    },
+    "verified": true,
+    "elapsed_seconds": 0.0
+  },
+  "bock2023whitebox-tches": {
+    "paper_slug": "bock2023whitebox-tches",
+    "skill_name": "paper-bock2023whitebox-tches",
+    "category": "whitebox-cryptography",
+    "ciphers": [
+      "aes",
+      "aes-256-cbc",
+      "sm4"
+    ],
+    "scope_boundary": "核验 NIST SP 800-38A §F.2.5 AES-256-CBC 官方向量并核算白盒 T-box 最小不可压缩表长 163,840 B。",
+    "metrics": {
+      "verified": true,
+      "aes256_cbc_nist_exact": true,
+      "chow_tbox_min_bytes": 163840
+    },
+    "verified": true,
+    "elapsed_seconds": 0.006
+  },
+  "berti2023parallel-gadgets-tches": {
+    "paper_slug": "berti2023parallel-gadgets-tches",
+    "skill_name": "paper-berti2023parallel-gadgets-tches",
+    "category": "side-channel-masking",
+    "ciphers": [
+      "aes",
+      "ascon",
+      "skinny"
+    ],
+    "scope_boundary": "证明跨并行 DOM AND 门复随机位 r 会触发异或抵消暴露 a0&(b^c)，印证并行独立随机数需求。",
+    "metrics": {
+      "verified": true,
+      "shared_randomness_cancellation_proven": true
+    },
+    "verified": true,
+    "elapsed_seconds": 0.0
+  },
+  "li2023ripemd160-tosc": {
+    "paper_slug": "li2023ripemd160-tosc",
+    "skill_name": "paper-li2023ripemd160-tosc",
+    "category": "hash-collision",
+    "ciphers": [
+      "ripemd160",
+      "hmac-ripemd160"
+    ],
+    "scope_boundary": "验证 RIPEMD-160 空串与 abc 官方向量精确匹配及 80 步双分支压缩单比特雪崩。",
+    "metrics": {
+      "verified": true,
+      "ripemd160_empty_exact": true,
+      "ripemd160_abc_abd_hd": 78
+    },
+    "verified": true,
+    "elapsed_seconds": 0.001
+  },
+  "kelsey2024xdrbg-tosc": {
+    "paper_slug": "kelsey2024xdrbg-tosc",
+    "skill_name": "paper-kelsey2024xdrbg-tosc",
+    "category": "xof-drbg-mode",
+    "ciphers": [
+      "shake256",
+      "ascon-xof128",
+      "kmac-xof256"
+    ],
+    "scope_boundary": "基于 SHAKE256 与 SP 800-232 Ascon-XOF128 实测 XDRBG 状态棘轮前向不可逆与输出域分离。",
+    "metrics": {
+      "verified": true,
+      "xdrbg_state_ratchet_distinct": true,
+      "ascon_xof128_xdrbg_len": 64
+    },
+    "verified": true,
+    "elapsed_seconds": 0.001
+  },
+  "cogliati2023telegram-tosc": {
+    "paper_slug": "cogliati2023telegram-tosc",
+    "skill_name": "paper-cogliati2023telegram-tosc",
+    "category": "mode-subversion",
+    "ciphers": [
+      "aes-ige",
+      "aes"
+    ],
+    "scope_boundary": "在 AES-IGE 模式下实证随机填充字节构成不影响合法解密的隐蔽信道（ASA 机制）。",
+    "metrics": {
+      "verified": true,
+      "payload_identical_after_decrypt": true,
+      "ciphertext_covert_channel_distinct": true
+    },
+    "verified": true,
+    "elapsed_seconds": 0.006
+  },
+  "datta2023dbhts-tosc": {
+    "paper_slug": "datta2023dbhts-tosc",
+    "skill_name": "paper-datta2023dbhts-tosc",
+    "category": "mac-provable-security",
+    "ciphers": [
+      "aes-cmac",
+      "sm4-cmac",
+      "aes-256-cbc"
+    ],
+    "scope_boundary": "定量对比 DbHtS (3n/4) 相对 CMAC (n/2) 的 +16b/+32b 增益并实测 SM4-EAX 两遍认证加密。",
+    "metrics": {
+      "verified": true,
+      "dbhts_gain_over_cmac_64b": 16,
+      "dbhts_gain_over_cmac_128b": 32,
+      "sm4_eax_roundtrip_ok": true
+    },
+    "verified": true,
+    "elapsed_seconds": 0.002
+  },
+  "mennink2023duplex-tosc": {
+    "paper_slug": "mennink2023duplex-tosc",
+    "skill_name": "paper-mennink2023duplex-tosc",
+    "category": "sponge-duplex-proof",
+    "ciphers": [
+      "ascon",
+      "xoodyak",
+      "keccak",
+      "sha3"
+    ],
+    "scope_boundary": "实证 NIST SP 800-232 Ascon-AEAD128 全态双工海绵中 AAD 改动同步耦合密文与标签。",
+    "metrics": {
+      "verified": true,
+      "duplex_aad_couples_ct_and_tag": true
+    },
+    "verified": true,
+    "elapsed_seconds": 0.001
+  },
+  "grassi2023bsq-tosc": {
+    "paper_slug": "grassi2023bsq-tosc",
+    "skill_name": "paper-grassi2023bsq-tosc",
+    "category": "zk-algebraic-design",
+    "ciphers": [
+      "poseidon",
+      "neptune",
+      "rescue-prime"
+    ],
+    "scope_boundary": "在 F_257^2 上穷举验证双剪切二次映射的严格满射双射性（66,049/66,049）。",
+    "metrics": {
+      "verified": true,
+      "field_prime": 257,
+      "quadratic_shear_surjective_size": 66049
+    },
+    "verified": true,
+    "elapsed_seconds": 0.026
+  },
+  "wang2024bipbip-tosc": {
+    "paper_slug": "wang2024bipbip-tosc",
+    "skill_name": "paper-wang2024bipbip-tosc",
+    "category": "mitm-cryptanalysis",
+    "ciphers": [
+      "prince",
+      "qarma64",
+      "skinny"
+    ],
+    "scope_boundary": "核算 24-bit BipBip 码本 2^24 与 DS-MitM 可行性并对照 64-bit PRINCE 双向加解密。",
+    "metrics": {
+      "verified": true,
+      "bipbip_block_bits": 24,
+      "prince_64b_ok": true
+    },
+    "verified": true,
+    "elapsed_seconds": 0.0
+  },
+  "dhar2024llraead-tosc": {
+    "paper_slug": "dhar2024llraead-tosc",
+    "skill_name": "paper-dhar2024llraead-tosc",
+    "category": "committing-aead",
+    "ciphers": [
+      "isap",
+      "ascon-aead128",
+      "romulus"
+    ],
+    "scope_boundary": "在 Camellia-OCB3 与 ARIA-OCB3 上实测 (Key, Nonce, AAD) 四元组上下文承诺标签两两完全分离。",
+    "metrics": {
+      "verified": true,
+      "all_4_context_tags_distinct": true,
+      "aria_ocb3_roundtrip_ok": true
+    },
+    "verified": true,
+    "elapsed_seconds": 0.005
+  },
+  "banik2021atom-tosc": {
+    "paper_slug": "banik2021atom-tosc",
+    "skill_name": "paper-banik2021atom-tosc",
+    "category": "stream-cipher-design",
+    "ciphers": [
+      "grain-v1",
+      "trivium"
+    ],
+    "scope_boundary": "实测 Grain-v1 双寄存器流密码单比特 IV 翻转密流雪崩并对照 Atom 双密钥滤波 TMDTO 边界。",
+    "metrics": {
+      "verified": true,
+      "grain_v1_1bit_iv_hd": 69
+    },
+    "verified": true,
+    "elapsed_seconds": 0.002
+  },
+  "bronchain2021moe-tosc": {
+    "paper_slug": "bronchain2021moe-tosc",
+    "skill_name": "paper-bronchain2021moe-tosc",
+    "category": "leakage-resilient-aead",
+    "ciphers": [
+      "aes",
+      "aes-256-gcm"
+    ],
+    "scope_boundary": "逐比特命中 NIST SP 800-38D AES-256-GCM TC14 官方向量并对照木马/泄露弹性加密框架。",
+    "metrics": {
+      "verified": true,
+      "aes256_gcm_tc14_exact": true
+    },
+    "verified": true,
+    "elapsed_seconds": 0.025
+  },
+  "liu2021aegis-weak-tosc": {
+    "paper_slug": "liu2021aegis-weak-tosc",
+    "skill_name": "paper-liu2021aegis-weak-tosc",
+    "category": "aead-weak-keys",
+    "ciphers": [
+      "aegis",
+      "aegis-128",
+      "aegis-256"
+    ],
+    "scope_boundary": "实测完整 10 轮初始化 AEGIS-128L 的单比特 Nonce 标签完全雪崩，对照降轮弱密钥边界。",
+    "metrics": {
+      "verified": true,
+      "aegis128l_1bit_nonce_tag_hd": 67
+    },
+    "verified": true,
+    "elapsed_seconds": 0.003
+  },
+  "guo2021partial-spn-tosc": {
+    "paper_slug": "guo2021partial-spn-tosc",
+    "skill_name": "paper-guo2021partial-spn-tosc",
+    "category": "partial-spn-security",
+    "ciphers": [
+      "poseidon",
+      "lowmc",
+      "zorro"
+    ],
+    "scope_boundary": "在 4 半字节部分非线性层 SPN 模型上实证 1 轮局部扩散与 8 轮全局扩散雪崩对比。",
+    "metrics": {
+      "verified": true,
+      "pspn_1r_hd": 2,
+      "pspn_8r_hd": 9
+    },
+    "verified": true,
+    "elapsed_seconds": 0.0
+  },
+  "banik2021perfect-trees-tosc": {
+    "paper_slug": "banik2021perfect-trees-tosc",
+    "skill_name": "paper-banik2021perfect-trees-tosc",
+    "category": "energy-optimal-design",
+    "ciphers": [
+      "prince",
+      "midori",
+      "gift-64"
+    ],
+    "scope_boundary": "联动 Engine #47 核算 16 原语 S 盒最小 AND 深度（depth 1..4）能耗与掩码开销层级。",
+    "metrics": {
+      "verified": true,
+      "min_and_depth": 1,
+      "max_and_depth": 4
+    },
+    "verified": true,
+    "elapsed_seconds": 0.0
+  },
+  "may2022quantum-period-tosc": {
+    "paper_slug": "may2022quantum-period-tosc",
+    "skill_name": "paper-may2022quantum-period-tosc",
+    "category": "quantum-simon-truncation",
+    "ciphers": [
+      "aes-cbc-mac",
+      "desx",
+      "aes"
+    ],
+    "scope_boundary": "在 8-bit Even-Mansour 预言机上实证输出截断至 1-bit 后依然精确保持唯一隐周期 k1。",
+    "metrics": {
+      "verified": true,
+      "one_bit_truncated_unique_period": "0x5a",
+      "simon_q2_live_verified": true
+    },
+    "verified": true,
+    "elapsed_seconds": 0.001
+  },
+  "boeuf2023monomial-subspace-tosc": {
+    "paper_slug": "boeuf2023monomial-subspace-tosc",
+    "skill_name": "paper-boeuf2023monomial-subspace-tosc",
+    "category": "subspace-trail",
+    "ciphers": [
+      "aes",
+      "rescue",
+      "rescue-prime"
+    ],
+    "scope_boundary": "在 GF(2^8) 上精确枚举 16 元子域 GF(2^4)，实证逆幂盒保持子域封闭而 AES 仿射层彻底破坏该子空间。",
+    "metrics": {
+      "verified": true,
+      "gf16_subfield_size": 16,
+      "monomial_inv_preserves_subfield": true,
+      "aes_affine_destroys_subfield": true
+    },
+    "verified": true,
+    "elapsed_seconds": 0.004
+  },
+  "baudrin2023commutative-tosc": {
+    "paper_slug": "baudrin2023commutative-tosc",
+    "skill_name": "paper-baudrin2023commutative-tosc",
+    "category": "commutative-cryptanalysis",
+    "ciphers": [
+      "aes",
+      "present",
+      "prince"
+    ],
+    "scope_boundary": "精确计算 AES S 盒对 dx=1 的交换子缺陷命中数（<=4），定量刻画差分均匀度上界。",
+    "metrics": {
+      "verified": true,
+      "aes_sbox_commutator_matches_dx1": 4,
+      "strictly_bounded_by_du4": true
+    },
+    "verified": true,
+    "elapsed_seconds": 0.0
+  },
+  "cheng2024eliminate-tches": {
+    "paper_slug": "cheng2024eliminate-tches",
+    "skill_name": "paper-cheng2024eliminate-tches",
+    "category": "side-channel-ise",
+    "ciphers": [
+      "aes",
+      "ascon",
+      "sm4"
+    ],
+    "scope_boundary": "验证微架构清零指令消除份额切换转移汉明距离泄露的对称分布性质。",
+    "metrics": {
+      "verified": true,
+      "cleared_transition_secret_independent": true
+    },
+    "verified": true,
+    "elapsed_seconds": 0.0
+  },
+  "fadaeinia2024static-drp-tches": {
+    "paper_slug": "fadaeinia2024static-drp-tches",
+    "skill_name": "paper-fadaeinia2024static-drp-tches",
+    "category": "side-channel-drp",
+    "ciphers": [
+      "aes",
+      "present",
+      "skinny"
+    ],
+    "scope_boundary": "刻画双轨预充电动态平衡 vs 静态漏电不对称性，并联合核验 Wave-14 IDEA/Blowfish/BLAKE2 全系。",
+    "metrics": {
+      "verified": true,
+      "drp_dynamic_balanced_static_asymmetric": true,
+      "wave14_blake2_and_legacy64_ok": true
+    },
+    "verified": true,
+    "elapsed_seconds": 0.001
+  },
+  "schink2024flash-glitch-tches": {
+    "paper_slug": "schink2024flash-glitch-tches",
+    "skill_name": "paper-schink2024flash-glitch-tches",
+    "category": "fault-countermeasures",
+    "ciphers": [
+      "aes",
+      "aes-256-gcm"
+    ],
+    "scope_boundary": "联动 Engine #47 实测双轨冗余拦截 100/100 单比特 DFA 故障 vs 遭 SIFA 无效故障旁路击穿。",
+    "metrics": {
+      "verified": true,
+      "aes_dfa_blocked": 100,
+      "sifa_best_sei": 0.5
+    },
+    "verified": true,
+    "elapsed_seconds": 0.03
+  },
+  "ravi2024pq-sca-tches": {
+    "paper_slug": "ravi2024pq-sca-tches",
+    "skill_name": "paper-ravi2024pq-sca-tches",
+    "category": "side-channel-pq",
+    "ciphers": [
+      "sha3",
+      "shake128",
+      "shake256"
+    ],
+    "scope_boundary": "验证后量子 KEM 密钥派生 SHAKE128 单比特种子扰动的完全 256-bit 雪崩。",
+    "metrics": {
+      "verified": true,
+      "shake128_1bit_seed_hd": 121
+    },
+    "verified": true,
+    "elapsed_seconds": 0.0
+  },
+  "erata2024quantum-sca-tches": {
+    "paper_slug": "erata2024quantum-sca-tches",
+    "skill_name": "paper-erata2024quantum-sca-tches",
+    "category": "quantum-side-channel",
+    "ciphers": [
+      "aes-256-gcm",
+      "aes-256-ctr"
+    ],
+    "scope_boundary": "核验 NIST SP 800-38A §F.5.5 AES-256-CTR 官方向量并联动 Engine #46 对比 L5 vs L1 量子代价差。",
+    "metrics": {
+      "verified": true,
+      "aes256_ctr_nist_f55_exact": true,
+      "aes256_vs_aes128_md64_gap_bits": 129.09
+    },
+    "verified": true,
+    "elapsed_seconds": 0.0
   }
 }

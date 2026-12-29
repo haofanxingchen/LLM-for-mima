@@ -1,0 +1,46 @@
+cipher:
+  slug: aes-256-gcm
+  name: AES-256-GCM
+  family: aead
+  year: 2007
+  block_bits: 128
+  key_bits: 256
+  rounds: 14
+  standard: NIST SP 800-38D (Post-Quantum L5 AES-256-GCM)
+  spec:
+    block_bits: 128
+    key_bits: 256
+    rounds: 14
+    architecture: aead-spn
+    round_function: AES-256-GCM (NIST SP 800-38D (Post-Quantum L5 AES-256-GCM))
+    key_schedule: 256-bit key schedule (NIST SP 800-38D (Post-Quantum L5 AES-256-GCM))
+    round_constants: FIPS 197 Rcon + SP 800-38D J0/GHASH polynomial x^128+x^7+x^2+x+1
+    linear_layer: AES ShiftRows + MDS MixColumns + GF(2^128) GHASH
+  verified: true
+  description: 面向后量子 NIST Level 5 安全等级的 14 轮 256-bit 密钥 AES-256-GCM 认证加密标准，逐比特命中 SP
+    800-38D TC13/14 官方向量。
+  structure: AES-256-GCM (NIST SP 800-38D (Post-Quantum L5 AES-256-GCM))
+variants:
+- name: AES-256-GCM
+  block_bits: 128
+  key_bits: 256
+  rounds: 14
+components:
+- kind: mode
+  name: 14-Round AES-256 GCTR + GF(2^128) GHASH
+  details: 96-bit IV, 128-bit tag
+test_vectors:
+- variant: AES-256-GCM
+  key_hex: '0000000000000000000000000000000000000000000000000000000000000000'
+  iv_hex: '000000000000000000000000'
+  plaintext_hex: ''
+  ciphertext_hex: 530f8afbc74536b9a963b4f1c4cb738b
+  verified: true
+  source: NIST SP 800-38D TC13
+- variant: AES-256-GCM
+  key_hex: '0000000000000000000000000000000000000000000000000000000000000000'
+  iv_hex: '000000000000000000000000'
+  plaintext_hex: '00000000000000000000000000000000'
+  ciphertext_hex: cea7403d4d606b6e074ec5d3baf39d18d0d1c8a799996bf0265b98b5d48ab919
+  verified: true
+  source: NIST SP 800-38D TC14

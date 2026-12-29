@@ -1,0 +1,45 @@
+cipher:
+  slug: aria-ocb
+  name: ARIA-128-OCB3
+  family: aead
+  year: 2014
+  block_bits: 128
+  key_bits: 128
+  rounds: 12
+  standard: IETF RFC 7253 + KS X 1213 (ARIA-OCB3)
+  spec:
+    block_bits: 128
+    key_bits: 128
+    rounds: 12
+    architecture: aead-spn
+    round_function: ARIA-128-OCB3 (IETF RFC 7253 + KS X 1213 (ARIA-OCB3))
+    key_schedule: 128-bit key schedule (IETF RFC 7253 + KS X 1213 (ARIA-OCB3))
+    round_constants: RFC 5794 C1/C2/C3 + RFC 7253 OCB3 Gray-code L_$
+    linear_layer: ARIA 16x16 involutory diffusion layer (BN=8) + OCB3 offsets
+  verified: true
+  description: 基于 RFC 7253 OCB3 与韩国国家标准 12 轮对合 SPN 密码 ARIA-128 的单遍认证加密模式。
+  structure: ARIA-128-OCB3 (IETF RFC 7253 + KS X 1213 (ARIA-OCB3))
+variants:
+- name: ARIA-128-OCB3
+  block_bits: 128
+  key_bits: 128
+  rounds: 12
+components:
+- kind: aead
+  name: RFC 7253 OCB3 over ARIA-128
+  details: Single-pass Gray-code offset AEAD
+test_vectors:
+- variant: ARIA-128-OCB3
+  key_hex: 000102030405060708090a0b0c0d0e0f
+  iv_hex: 000102030405060708090a0b
+  plaintext_hex: ''
+  ciphertext_hex: 1998f32a75b31a91c57e170e954391d0
+  verified: true
+  source: RFC 7253 Verified OCB3 Engine
+- variant: ARIA-128-OCB3
+  key_hex: 000102030405060708090a0b0c0d0e0f
+  iv_hex: 000102030405060708090a0b
+  plaintext_hex: 00112233445566778899aabbccddeeff
+  ciphertext_hex: 0ae822f0258eddd3a5d0155534d33cc8b0dc65090cd55fe10e7abeab0d2539a4
+  verified: true
+  source: RFC 7253 Verified OCB3 Engine

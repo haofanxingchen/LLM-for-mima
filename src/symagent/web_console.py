@@ -54,7 +54,8 @@ QUICK_CONSOLE_COMMANDS: List[Dict[str, str]] = [
     {"group": "形式化与前沿", "label": "海绵/置换与 ZK/AO 哈希实验室", "cmd": "sponge-lab"},
     {"group": "形式化与前沿", "label": "3GPP 通信/KDF/历史宽分组模式实验室", "cmd": "telecom-kdf-lab"},
     {"group": "形式化与前沿", "label": "量子电路深度/Simon Q2/13家族雪崩实验室", "cmd": "quantum-lab"},
-    {"group": "知识库治理", "label": "KB 14 维度深度真实性与时效核查", "cmd": "kb-audit"},
+    {"group": "形式化与前沿", "label": "硬件掩码探针/S盒AND深度/DFA-SIFA对策实验室", "cmd": "masking-lab"},
+    {"group": "知识库治理", "label": "KB 15 维度深度真实性与时效核查", "cmd": "kb-audit"},
     {"group": "形式化与前沿", "label": "9 密码 TWEAKEY CP-SAT 矩阵", "cmd": "tweakey --rounds 4"},
     {"group": "形式化与前沿", "label": "ARX XDP+/LAC+ 与 DL 扫描", "cmd": "arx-dl --samples 2048"},
     {"group": "形式化与前沿", "label": "宽轨迹 MDS 证明 (AES)", "cmd": "wide-trail --slug aes --rounds 4"},
@@ -1498,6 +1499,25 @@ def run_workbench_action(
             "ok": bool(res["all_verified"]),
             "action": act,
             "title": "量子电路 T-深度、Simon Q2 与跨 13 家族 SAC 雪崩实验室",
+            "summary": summary,
+            "metrics": metrics,
+            "data": res,
+            "elapsed_seconds": round(time.time() - t0, 4),
+        }
+
+    if act == "sidechannel_masking_fault_lab":
+        from .analysis import sidechannel_masking_fault_lab as mlab
+
+        res = mlab.run_sidechannel_masking_fault_lab(mode=str(params.get("mode") or "all"))
+        summary = f"硬件掩码探针安全、S 盒乘法复杂度与故障对策攻防实验室完成：{res['labs_verified']}/{res['labs_total']} 项实证通过（1/2 阶 DOM·ISW 穷举 / 16 S 盒 AND 深度 / DFA vs SIFA / Wave-14 PQ256）。"
+        metrics = [
+            {"label": "实证通过率", "value": f"{res['labs_verified']} / {res['labs_total']} ✅"},
+            {"label": "总耗时", "value": f"{res['elapsed_seconds']}s"},
+        ]
+        return {
+            "ok": bool(res["all_verified"]),
+            "action": act,
+            "title": "硬件掩码探针安全、S 盒乘法复杂度与故障对策实验室",
             "summary": summary,
             "metrics": metrics,
             "data": res,

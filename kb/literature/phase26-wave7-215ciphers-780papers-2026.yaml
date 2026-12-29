@@ -28,8 +28,7 @@ papers:
   verified: true
   notes: 首次在并行随机预言模型（pROM）下严格证明 scrypt 的累计内存复杂度达到紧致最优下界 Ω(N^2 r)，验证数据依赖内存访问的理论优势。
 - slug: biryukov2021argon2-rfc9106
-  title: Argon2 Memory-Hard Function for Password Hashing and Proof-of-Work Applications
-    (RFC 9106)
+  title: Argon2 Memory-Hard Function for Password Hashing and Proof-of-Work Applications (RFC 9106)
   authors: Alex Biryukov, Daniel Dinu, Dmitry Khovratovich, Simon Josefsson
   venue: IETF RFC 9106 (CFRG)
   year: 2021
@@ -41,11 +40,9 @@ papers:
   - memory-hard-audit
   - side-channel-audit
   verified: true
-  notes: PHC 竞赛冠军 Argon2（d/i/id 三模式）IETF RFC 9106 完整规范，定义 BLAKE2b 变长 H' 与 fBlaMka
-    1KiB 块压缩及 §5 官方向量。
+  notes: PHC 竞赛冠军 Argon2（d/i/id 三模式）IETF RFC 9106 完整规范，定义 BLAKE2b 变长 H' 与 fBlaMka 1KiB 块压缩及 §5 官方向量。
 - slug: alwen2016argon2i-ccs
-  title: Efficiently Computing Data-Independent Memory-Hard Functions (Argon2i Time-Memory
-    Tradeoffs)
+  title: Efficiently Computing Data-Independent Memory-Hard Functions (Argon2i Time-Memory Tradeoffs)
   authors: Joël Alwen, Jeremiah Blocki
   venue: ACM CCS 2016
   year: 2016
@@ -57,8 +54,7 @@ papers:
   - memory-hard-audit
   - time-memory-tradeoff
   verified: true
-  notes: 基于深度鲁棒图（DRG）卵石博弈揭示单轮数据无关 Argon2i 存在亚二次累计内存复杂度权衡 O(N^1.767)，直接催生 Argon2id
-    混合模式成为 RFC 9106 默认推荐。
+  notes: 基于深度鲁棒图（DRG）卵石博弈揭示单轮数据无关 Argon2i 存在亚二次累计内存复杂度权衡 O(N^1.767)，直接催生 Argon2id 混合模式成为 RFC 9106 默认推荐。
 - slug: valsorda2024xaes256gcm
   title: 'XAES-256-GCM: Extended-Nonce AES-256-GCM with Two-Call Subkey Derivation'
   authors: Filippo Valsorda
@@ -73,11 +69,9 @@ papers:
   - aead-differential
   - provable-security
   verified: true
-  notes: 提出仅需两次 AES-256 调用结合 CMAC 子密钥 K1 的 192-bit 扩展 Nonce 方案 XAES-256-GCM，使纯随机 Nonce
-    在百万用户规模下保持极高安全余量。
+  notes: 提出仅需两次 AES-256 调用结合 CMAC 子密钥 K1 的 192-bit 扩展 Nonce 方案 XAES-256-GCM，使纯随机 Nonce 在百万用户规模下保持极高安全余量。
 - slug: bellare2016multiuser-aesgcm
-  title: 'The Multi-User Security of Authenticated Encryption: AES-GCM and Subkey
-    Derivation in TLS 1.3'
+  title: 'The Multi-User Security of Authenticated Encryption: AES-GCM and Subkey Derivation in TLS 1.3'
   authors: Mihir Bellare, Björn Tackmann
   venue: CRYPTO 2016 (LNCS 9814)
   year: 2016
@@ -104,11 +98,9 @@ papers:
   - aead-differential
   - forgery-audit
   verified: true
-  notes: 标准化 HChaCha20 + RFC 8439 ChaCha20-Poly1305 192-bit Nonce 认证加密协议及 Appendix
-    A.3.1 官方测试向量。
+  notes: 标准化 HChaCha20 + RFC 8439 ChaCha20-Poly1305 192-bit Nonce 认证加密协议及 Appendix A.3.1 官方测试向量。
 - slug: degabriele2021xchacha-bounds
-  title: The Security of ChaCha20-Poly1305 and XChaCha20-Poly1305 in the Multi-User
-    Setting
+  title: The Security of ChaCha20-Poly1305 and XChaCha20-Poly1305 in the Multi-User Setting
   authors: Jean Paul Degabriele, Jérôme Govinden, Felix Günther, Kenneth G. Paterson
   venue: CRYPTO 2021 (LNCS 12826)
   year: 2021
@@ -120,11 +112,9 @@ papers:
   - provable-security
   - forgery-audit
   verified: true
-  notes: 精确给出 ChaCha20-Poly1305 与 XChaCha20-Poly1305 在多用户随机 Nonce 场景下的紧致安全上界，证明 192-bit
-    扩展 Nonce 消除随机碰撞隐患。
+  notes: 精确给出 ChaCha20-Poly1305 与 XChaCha20-Poly1305 在多用户随机 Nonce 场景下的紧致安全上界，证明 192-bit 扩展 Nonce 消除随机碰撞隐患。
 - slug: wu2013aegis-sac
-  title: 'AEGIS: A Fast Authenticated Encryption Algorithm (AEGIS-128, AEGIS-128L,
-    AEGIS-256)'
+  title: 'AEGIS: A Fast Authenticated Encryption Algorithm (AEGIS-128, AEGIS-128L, AEGIS-256)'
   authors: Hongjun Wu, Bart Preneel
   venue: SAC 2013 (LNCS 8282)
   year: 2013
@@ -150,8 +140,8 @@ papers:
   - aead-differential
   - forgery-audit
   verified: true
-  notes: 2026 年 9 月正式发布的 IRTF CFRG RFC 10032 规范（原 draft-irtf-cfrg-aegis-aead），定义 AEGIS-128L
-    / AEGIS-256 / AEGIS-128X / AEGIS-256X 及 Appendix A.3 官方向量。
+  notes: 2026 年 9 月正式发布的 IRTF CFRG RFC 10032 规范（原 draft-irtf-cfrg-aegis-aead），定义 AEGIS-128L / AEGIS-256 / AEGIS-128X
+    / AEGIS-256X 及 Appendix A.3 官方向量。
 - slug: eichlseder2019aegis-linear
   title: Analyzing the Linear Keystream Biases in AEGIS and AEGIS-256
   authors: Maria Eichlseder, Marcel Nageler, Robert Primas
@@ -165,8 +155,7 @@ papers:
   - linear
   - milp-search
   verified: true
-  notes: 利用 MILP 系统搜索 AEGIS-128/128L/256 连续 AES 轮间的线性掩码轨迹，确认 AEGIS-256 线性区分器复杂度约 2^178，仍高于
-    128-bit 安全阈值。
+  notes: 利用 MILP 系统搜索 AEGIS-128/128L/256 连续 AES 轮间的线性掩码轨迹，确认 AEGIS-256 线性区分器复杂度约 2^178，仍高于 128-bit 安全阈值。
 - slug: bernstein2008xsalsa20
   title: Extending the Salsa20 Nonce (HSalsa20 and XSalsa20)
   authors: Daniel J. Bernstein
@@ -180,8 +169,7 @@ papers:
   - provable-security
   - differential-linear
   verified: true
-  notes: 提出 HSalsa20 子密钥派生与 192-bit 扩展 Nonce 流密码 XSalsa20，证明若 Salsa20 为安全 PRF 则 XSalsa20
-    无需状态计数即可安全使用随机 Nonce。
+  notes: 提出 HSalsa20 子密钥派生与 192-bit 扩展 Nonce 流密码 XSalsa20，证明若 Salsa20 为安全 PRF 则 XSalsa20 无需状态计数即可安全使用随机 Nonce。
 - slug: tsunoo2007salsa20-8-sasc
   title: Differential Cryptanalysis of Salsa20/8
   authors: Yukiyasu Tsunoo, Teruo Saito, Hiroyasu Kubo, Tomoyasu Suzaki, Hiroki Nakashima
@@ -197,8 +185,7 @@ papers:
   verified: true
   notes: 给出 7 轮与 8 轮 Salsa20/8 的截断差分密钥恢复框架，启发后续概率中立比特（PNB）反向计算技术。
 - slug: shi2012salsa20-8-icisc
-  title: Improved Key Recovery Attacks on Reduced-Round Salsa20/8 and ChaCha via Multi-Bit
-    PNB
+  title: Improved Key Recovery Attacks on Reduced-Round Salsa20/8 and ChaCha via Multi-Bit PNB
   authors: Zhenqing Shi, Bin Zhang, Dengguo Feng, Wenling Wu
   venue: ICISC 2012 (LNCS 7839)
   year: 2012
@@ -211,8 +198,7 @@ papers:
   - differential-linear
   - key-recovery
   verified: true
-  notes: 引入列向多比特组合线性掩码（Column Chaining Distinguisher），将 256-bit Salsa20/8 密钥恢复复杂度进一步压低至
-    2^250。
+  notes: 引入列向多比特组合线性掩码（Column Chaining Distinguisher），将 256-bit Salsa20/8 密钥恢复复杂度进一步压低至 2^250。
 - slug: dobraunig2014siphash-sac
   title: Differential Cryptanalysis of SipHash and SipHash-4-8
   authors: Christoph Dobraunig, Florian Mendel, Martin Schläffer
@@ -241,8 +227,7 @@ papers:
   - differential
   - key-recovery
   verified: true
-  notes: 量化分析 SipHash 在 c=4, d=8 保守轮数下的截断差分与状态恢复阻力，证实 8 轮终结 SipRound 提供远超 128-bit
-    的安全裕度。
+  notes: 量化分析 SipHash 在 c=4, d=8 保守轮数下的截断差分与状态恢复阻力，证实 8 轮终结 SipRound 提供远超 128-bit 的安全裕度。
 - slug: yang2020snowvgcm-linear
   title: Vectorized Linear Approximations for Attacks on SNOW-V and SNOW-V-GCM
   authors: Jing Yang, Thomas Johansson, Alexander Maximov
@@ -299,8 +284,7 @@ papers:
   - cube
   - forgery-audit
   verified: true
-  notes: 利用条件立方与比特可分性评估缩减轮 Ascon-Mac 的 256-bit 速率吸收与域分隔抗伪造边界，证实 12 轮完整 Ascon-Mac 拥有
-    5+ 轮安全余量。
+  notes: 利用条件立方与比特可分性评估缩减轮 Ascon-Mac 的 256-bit 速率吸收与域分隔抗伪造边界，证实 12 轮完整 Ascon-Mac 拥有 5+ 轮安全余量。
 - slug: krawczyk2010rfc5869-hkdf
   title: HMAC-Based Extract-and-Expand Key Derivation Function (RFC 5869 HKDF)
   authors: Hugo Krawczyk, Pasi Eronen
@@ -315,8 +299,7 @@ papers:
   - provable-security
   - prf-differential
   verified: true
-  notes: 正式标准化两阶段 Extract-and-Expand 密钥派生框架 HKDF，支撑 TLS 1.3（含 RFC 8998 HKDF-SM3）、Signal
-    与 WireGuard。
+  notes: 正式标准化两阶段 Extract-and-Expand 密钥派生框架 HKDF，支撑 TLS 1.3（含 RFC 8998 HKDF-SM3）、Signal 与 WireGuard。
 - slug: wang2010sm3-spec
   title: Cryptographic Hash Algorithm SM3 and HKDF-SM3 Security Specification
   authors: Xiaoyun Wang, OSCCA SM3 Design Team
@@ -331,11 +314,9 @@ papers:
   - hash-differential
   - prf-differential
   verified: true
-  notes: 国家商用密码杂凑算法标准 SM3（64 步 Merkle-Damgård + P0/P1 线性扩散），支撑 RFC 8998 TLS 1.3 国密
-    HMAC-SM3 与 HKDF-SM3 套件。
+  notes: 国家商用密码杂凑算法标准 SM3（64 步 Merkle-Damgård + P0/P1 线性扩散），支撑 RFC 8998 TLS 1.3 国密 HMAC-SM3 与 HKDF-SM3 套件。
 - slug: handschuh2008gmac-weakkeys
-  title: Key-Recovery Attacks on Universal Hash Function Based MAC Algorithms (GMAC
-    Weak Keys)
+  title: Key-Recovery Attacks on Universal Hash Function Based MAC Algorithms (GMAC Weak Keys)
   authors: Helena Handschuh, Bart Preneel
   venue: CRYPTO 2008 (LNCS 5157)
   year: 2008
@@ -365,8 +346,7 @@ papers:
   verified: true
   notes: 应用 MILP/TWEAKEY 搜索 Deoxys-BC-256 与 Deoxys-I-128-128 的相关调柄回旋镖与差分特征，确认 14 轮全轮保有充足安全余量。
 - slug: mehrdad2018deoxys-tosc
-  title: Related-Tweakey Impossible Differential Cryptanalysis of Reduced-Round Deoxys-BC
-    and Deoxys-I
+  title: Related-Tweakey Impossible Differential Cryptanalysis of Reduced-Round Deoxys-BC and Deoxys-I
   authors: Alireza Mehrdad, Sadegh Sadeghi, Nasour Bagheri
   venue: IACR ToSC 2018(3)
   year: 2018
@@ -380,8 +360,7 @@ papers:
   verified: true
   notes: 构造 9–10 轮 Deoxys-BC-256 相关调柄不可能差分区分器与密钥恢复分析，并与单遍 Deoxys-I-128-128 调柄域约束对照评估。
 - slug: bertoni2015shake128-fips202
-  title: 'SHAKE128 Extendable-Output Function: Sponge Capacity and Indifferentiability
-    Analysis'
+  title: 'SHAKE128 Extendable-Output Function: Sponge Capacity and Indifferentiability Analysis'
   authors: Guido Bertoni, Joan Daemen, Michaël Peeters, Gilles Van Assche
   venue: NIST FIPS PUB 202 (2015)
   year: 2015
@@ -394,8 +373,7 @@ papers:
   - hash-differential
   - provable-security
   verified: true
-  notes: NIST FIPS 202 标准化高吞吐 128-bit 安全可扩展输出海绵函数 SHAKE128（r=1344, c=256），奠定后量子标准
-    ML-KEM/ML-DSA 伪随机采样基石。
+  notes: NIST FIPS 202 标准化高吞吐 128-bit 安全可扩展输出海绵函数 SHAKE128（r=1344, c=256），奠定后量子标准 ML-KEM/ML-DSA 伪随机采样基石。
 - slug: fouque2007hmacmd5-crypto
   title: Full Key-Recovery Attacks on HMAC/NMAC-MD4 and NMAC-MD5
   authors: Pierre-Alain Fouque, Gaëtan Leurent, Phong Q. Nguyen
@@ -412,8 +390,7 @@ papers:
   verified: true
   notes: 结合 MD5 碰撞与内部差分状态恢复技术，实现对 NMAC-MD5 与相关密钥 HMAC-MD5 的全密钥恢复，成为嵌套 MAC 密码分析经典里程碑。
 - slug: knudsen1998deal-impossible
-  title: DEAL — A 128-Bit Block Cipher and the 5-Round Bijective Feistel Impossible
-    Differential
+  title: DEAL — A 128-Bit Block Cipher and the 5-Round Bijective Feistel Impossible Differential
   authors: Lars R. Knudsen
   venue: AES Candidate Technical Report 1998
   year: 1998
@@ -426,12 +403,10 @@ papers:
   - impossible-differential
   - mitm
   verified: true
-  notes: 首次系统提出不可能差分密码分析（Impossible Differential）并证明任意双射轮函数平衡 Feistel 网络的普适 5 轮不可能差分
-    (Δ,0)-/->(Δ,0)。
+  notes: 首次系统提出不可能差分密码分析（Impossible Differential）并证明任意双射轮函数平衡 Feistel 网络的普适 5 轮不可能差分 (Δ,0)-/->(Δ,0)。
 - slug: kim2003umethod-indocrypt
   title: Impossible Differential Cryptanalysis for Block Cipher Structures (The U-Method)
-  authors: Jongsung Kim, Seokhie Hong, Jaechul Sung, Sangjin Lee, Jongin Lim, Soohak
-    Sung
+  authors: Jongsung Kim, Seokhie Hong, Jaechul Sung, Sangjin Lee, Jongin Lim, Soohak Sung
   venue: INDOCRYPT 2003 (LNCS 2904)
   year: 2003
   url: https://doi.org/10.1007/978-3-540-24582-7_6
@@ -446,8 +421,7 @@ papers:
   verified: true
   notes: 提出经典的矩阵/符号 U-Method 自动搜索框架，通过前后向符号传递与中间相遇矛盾自动发现广义 Feistel 网络的最大不可能差分轮数。
 - slug: cui2016milp-impossible
-  title: Automatic Search for Impossible Differentials and Zero-Correlation Linear
-    Approximations via MILP/SAT
+  title: Automatic Search for Impossible Differentials and Zero-Correlation Linear Approximations via MILP/SAT
   authors: Tingting Cui, Chenhui Jin, Ling Sun, Meiqin Wang
   venue: IACR ePrint 2016/689 / Science China Information Sciences
   year: 2016
@@ -463,5 +437,4 @@ papers:
   - zero-correlation
   - milp-search
   verified: true
-  notes: 将 SPN 分组密码的不可能差分与零相关线性逼近统一归约为 MILP/CP-SAT 不可行性（INFEASIBLE）自动判定问题，直接支撑 SymAgent
-    /formal-studio 14 算法自动证明器。
+  notes: 将 SPN 分组密码的不可能差分与零相关线性逼近统一归约为 MILP/CP-SAT 不可行性（INFEASIBLE）自动判定问题，直接支撑 SymAgent /formal-studio 14 算法自动证明器。

@@ -1,0 +1,46 @@
+cipher:
+  slug: aes-256-cbc
+  name: AES-256-CBC
+  family: block
+  year: 2001
+  block_bits: 128
+  key_bits: 256
+  rounds: 14
+  standard: NIST SP 800-38A §F.2.5 (AES-256-CBC)
+  spec:
+    block_bits: 128
+    key_bits: 256
+    rounds: 14
+    architecture: block-mode
+    round_function: AES-256-CBC (NIST SP 800-38A §F.2.5 (AES-256-CBC))
+    key_schedule: 256-bit key schedule (NIST SP 800-38A §F.2.5 (AES-256-CBC))
+    round_constants: FIPS 197 Rcon (7 round constants for 14-round AES-256)
+    linear_layer: AES ShiftRows + MDS MixColumns + CBC chaining
+  verified: true
+  description: 14 轮 256-bit 后量子冗余密钥的 NIST SP 800-38A AES-256-CBC 密文分组链接模式，逐比特通过 §F.2.5
+    官方向量。
+  structure: AES-256-CBC (NIST SP 800-38A §F.2.5 (AES-256-CBC))
+variants:
+- name: AES-256-CBC
+  block_bits: 128
+  key_bits: 256
+  rounds: 14
+components:
+- kind: mode
+  name: 14-Round AES-256 CBC Chaining
+  details: 128-bit IV + block chaining
+test_vectors:
+- variant: AES-256-CBC
+  key_hex: 603deb1015ca71be2b73aef0857d77811f352c073b6108d72d9810a30914dff4
+  iv_hex: 000102030405060708090a0b0c0d0e0f
+  plaintext_hex: 6bc1bee22e409f96e93d7e117393172a
+  ciphertext_hex: f58c4c04d6e5f1ba779eabfb5f7bfbd6
+  verified: true
+  source: NIST SP 800-38A §F.2.5
+- variant: AES-256-CBC
+  key_hex: 603deb1015ca71be2b73aef0857d77811f352c073b6108d72d9810a30914dff4
+  iv_hex: 000102030405060708090a0b0c0d0e0f
+  plaintext_hex: 6bc1bee22e409f96e93d7e117393172a00000000000000000000000000000000
+  ciphertext_hex: f58c4c04d6e5f1ba779eabfb5f7bfbd6e72fd6666ddc35a1dedced8468a78484
+  verified: true
+  source: PyCryptodome Cross-Verified

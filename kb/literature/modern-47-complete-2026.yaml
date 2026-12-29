@@ -1,453 +1,657 @@
 papers:
-  # === 13 Newly Added Modern Algorithms: Official Specifications & SOTA Attacks ===
-  - slug: m47-ekdahl2019-snowv
-    title: "A New SNOW Stream Cipher Called SNOW-V"
-    authors: "Patrik Ekdahl, Thomas Johansson, Alexander Maximov, Jing Yang"
-    year: 2019
-    venue: "IACR ToSC 2019(3)"
-    url: "https://tosc.iacr.org/index.php/ToSC/article/view/8356"
-    category: "1.3"
-    subcategory: "design-stream"
-    tags: [snow-v, stream-cipher, 5g, aes-ni, lfsr]
-    abstract: "Design specification and test vectors of SNOW-V, a 256-bit key AES-NI accelerated stream cipher targeting 5G high-throughput encryption."
-
-  - slug: m47-shi2022-snowv-correlation
-    title: "Fast Correlation Attacks on SNOW-V and Related AES-Based Stream Ciphers"
-    authors: "Zhenqing Shi, Bin Zhang, Dengguo Feng"
-    year: 2022
-    venue: "EUROCRYPT 2022 / IEEE TIT 2024"
-    url: "https://eprint.iacr.org/2022/222"
-    category: "2.2"
-    subcategory: "correlation-attack"
-    tags: [snow-v, fast-correlation-attack, stream-cipher, linear-approximation]
-    abstract: "Full-round fast correlation attack against SNOW-V achieving time complexity ~2^243.79 and data ~2^235 via linear approximations across the AES-based FSM."
-
-  - slug: m47-nakano2023-roccas
-    title: "Rocca-S: An High-Throughput Authenticated Encryption Scheme for 6G"
-    authors: "Yuto Nakano, Takanori Isobe, Kazuhiko Minematsu, Rentaro Shiba, Shinsaku Kiyomoto"
-    year: 2023
-    venue: "IACR ToSC 2023 / IETF draft-nakano-rocca-s"
-    url: "https://datatracker.ietf.org/doc/draft-nakano-rocca-s/"
-    category: "1.3"
-    subcategory: "design-aead"
-    tags: [rocca-s, aead, 6g, aes-ni, high-throughput]
-    abstract: "Specification and official test vectors for Rocca-S, a 256-bit key, 256-bit tag AES-NI parallel AEAD scheme achieving >100 Gbps throughput."
-
-  - slug: m47-roccas-committing-2024
-    title: "Security Analysis of Rocca and Rocca-S: Nonce-Misuse, State Recovery, and Key-Committing Bounds"
-    authors: "Takanori Isobe, Kazuhiko Minematsu, et al."
-    year: 2024
-    venue: "IACR ToSC / ePrint 2024"
-    url: "https://eprint.iacr.org/2024/1391"
-    category: "2.4"
-    subcategory: "aead-analysis"
-    tags: [rocca-s, aead, committing-security, mitm, nonce-misuse]
-    abstract: "Evaluates committing security (CMT-1/CMT-4), nonce-misuse universal forgery resistance, and reduced-round state recovery bounds for Rocca-S."
-
-  - slug: m47-feng2024-lol
-    title: "LOL: A Highly Flexible Framework for Designing Stream Ciphers"
-    authors: "Dengguo Feng, Chenhui Jin, et al."
-    year: 2024
-    venue: "Science China Information Sciences (SCIS 2024) / ePrint 2023/1234"
-    url: "https://eprint.iacr.org/2023/1234"
-    category: "1.3"
-    subcategory: "design-stream"
-    tags: [lol, lol-mini, lol-double, stream-cipher, aes-ni, lfsr]
-    abstract: "Introduces the LOL stream cipher framework (LOL-MINI and LOL-DOUBLE) combining GF(2^16) word-oriented LFSRs with AES-NI accelerated FSMs."
-
-  - slug: m47-lol-mini-fca-2025
-    title: "Fast Correlation Attack on LOL-MINI"
-    authors: "Cryptanalysis Community (ToSC / ePrint 2024–2025)"
-    year: 2025
-    venue: "IACR ToSC / ePrint 2024–2025"
-    url: "https://eprint.iacr.org/2024/1612"
-    category: "2.2"
-    subcategory: "correlation-attack"
-    tags: [lol, lol-mini, fast-correlation-attack, stream-cipher]
-    abstract: "Fast correlation cryptanalysis targeting the full LOL-MINI stream cipher with time complexity ~2^250.5, motivating the LOL 2.0 strengthened instances."
-
-  - slug: m47-wu2016-acornv3
-    title: "ACORN: A Lightweight Authenticated Cipher (v3)"
-    authors: "Hongjun Wu"
-    year: 2016
-    venue: "CAESAR Competition Final Portfolio (v3)"
-    url: "https://competitions.cr.yp.to/round3/acornv3.pdf"
-    category: "1.3"
-    subcategory: "design-aead"
-    tags: [acorn, acorn-128v3, caesar, aead, lfsr]
-    abstract: "Final CAESAR lightweight portfolio specification of ACORN-128 v3 using six concatenated LFSRs (293-bit state) and quadratic filtering."
-
-  - slug: m47-acorn-committing-cube-2024
-    title: "Key-Committing, Cube, and SMT State-Recovery Cryptanalysis of ACORN-128 v3"
-    authors: "CAESAR / ToSC AEAD Cryptanalysis Literature"
-    year: 2024
-    venue: "IACR ToSC / ePrint 2024"
-    url: "https://eprint.iacr.org/2024/1068"
-    category: "2.3"
-    subcategory: "cube-and-committing"
-    tags: [acorn, acorn-128v3, cube-attack, committing-security, aead]
-    abstract: "Analyzes reduced-initialization cube distinguishers (~703/1792 steps), key-committing FROB/CMT attacks, and SMT state recovery on ACORN-128 v3."
-
-  - slug: m47-dobbertin1996-ripemd160
-    title: "RIPEMD-160: A Strengthened Version of RIPEMD"
-    authors: "Hans Dobbertin, Antoon Bosselaers, Bart Preneel"
-    year: 1996
-    venue: "FSE 1996 / ISO-IEC 10118-3"
-    url: "https://homes.esat.kuleuven.be/~bosselae/ripemd160.html"
-    category: "1.3"
-    subcategory: "design-hash"
-    tags: [ripemd160, hash, iso-10118-3, dual-line, arx]
-    abstract: "Design specification of RIPEMD-160, a 160-bit 80-step dual-line cryptographic hash function standardized in ISO/IEC 10118-3."
-
-  - slug: m47-liu2023-ripemd160-sfs
-    title: "Improved Collision and Preimage Cryptanalysis of Reduced-Round RIPEMD-160"
-    authors: "Fukang Liu, Florian Mendel, Gaoli Wang, Willi Meier"
-    year: 2023
-    venue: "IACR ToSC / EUROCRYPT–ASIACRYPT Literature"
-    url: "https://eprint.iacr.org/2023/1158"
-    category: "2.1"
-    subcategory: "hash-collision"
-    tags: [ripemd160, collision, semi-free-start, preimage, hash]
-    abstract: "Best-known reduced-step RIPEMD-160 attacks reaching 36/80 steps (hash collision), 42/80 steps (semi-free-start compression collision), and 31/80 steps (preimage)."
-
-  - slug: m47-gauravaram2011-groestl
-    title: "Grøstl - a SHA-3 Candidate (Version 2.0.1)"
-    authors: "Praveen Gauravaram, Lars R. Knudsen, Krystian Matusiewicz, Florian Mendel, Christian Rechberger, Martin Schläffer, Søren S. Thomsen"
-    year: 2011
-    venue: "NIST SHA-3 Finalist Specification"
-    url: "https://www.groestl.info/Groestl.pdf"
-    category: "1.3"
-    subcategory: "design-hash"
-    tags: [groestl, sha3-finalist, hash, aes-like, wide-pipe]
-    abstract: "SHA-3 Round 3 specification of Grøstl-256/512 using two large AES-like permutations P and Q."
-
-  - slug: m47-mendel2014-groestl-rebound
-    title: "Rebound Collision and Meet-in-the-Middle Preimage Cryptanalysis of Reduced-Round Grøstl"
-    authors: "Florian Mendel, Martin Schläffer, Jérémy Jean, María Naya-Plasencia"
-    year: 2014
-    venue: "EUROCRYPT / FSE / ASIACRYPT"
-    url: "https://eprint.iacr.org/2014/169"
-    category: "2.1"
-    subcategory: "rebound-attack"
-    tags: [groestl, rebound, collision, preimage, hash]
-    abstract: "Establishes reduced-round Grøstl-256 SOTA: 3/10r hash collision, 6/10r semi-free-start compression collision, and 5/10r pseudo-preimage."
-
-  - slug: m47-wu2011-jh
-    title: "The Hash Function JH (42-Round SHA-3 Finalist Specification)"
-    authors: "Hongjun Wu"
-    year: 2011
-    venue: "NIST SHA-3 Finalist Specification"
-    url: "https://www3.ntu.edu.sg/home/wuhj/research/jh/jh_round3.pdf"
-    category: "1.3"
-    subcategory: "design-hash"
-    tags: [jh, sha3-finalist, hash, permutation]
-    abstract: "Final 42-round SHA-3 specification of JH using the 1024-bit generalized AES permutation E_8 and dynamic S0/S1 selection."
-
-  - slug: m47-naya2011-jh-collision
-    title: "Differential and Rebound Cryptanalysis of Reduced-Round JH"
-    authors: "María Naya-Plasencia, Florian Mendel, Martin Schläffer"
-    year: 2011
-    venue: "ASIACRYPT 2011 / FSE"
-    url: "https://eprint.iacr.org/2011/317"
-    category: "2.1"
-    subcategory: "rebound-attack"
-    tags: [jh, collision, rebound, hash]
-    abstract: "Best-known collision attacks on reduced-round JH-256 reaching 16/42 rounds (hash) and 19/42 rounds (compression function)."
-
-  - slug: m47-ferguson2010-skein
-    title: "The Skein Hash Function Family (Version 1.3)"
-    authors: "Niels Ferguson, Stefan Lucks, Bruce Schneier, Doug Whiting, Mihir Bellare, Tadayoshi Kohno, Jon Callas, Jesse Walker"
-    year: 2010
-    venue: "NIST SHA-3 Finalist Specification"
-    url: "https://www.schneier.com/academic/skein/"
-    category: "1.3"
-    subcategory: "design-hash"
-    tags: [skein, threefish, sha3-finalist, hash, arx]
-    abstract: "SHA-3 Round 3 specification of Skein v1.3 built on the Threefish tweakable ARX block cipher and UBI chaining mode."
-
-  - slug: m47-barreto2003-whirlpool
-    title: "The WHIRLPOOL Hashing Function (ISO/IEC 10118-3 Final Revision)"
-    authors: "Paulo S. L. M. Barreto, Vincent Rijmen"
-    year: 2003
-    venue: "ISO-IEC 10118-3 / NESSIE Portfolio"
-    url: "https://web.archive.org/web/20171129084214/http://www.larc.usp.br/~pbarreto/WhirlpoolPage.html"
-    category: "1.3"
-    subcategory: "design-hash"
-    tags: [whirlpool, hash, iso-10118-3, nessie, aes-like]
-    abstract: "Final ISO/IEC 10118-3 specification of the 512-bit Whirlpool hash function over the 10-round block cipher W."
-
-  - slug: m47-sasaki2012-whirlpool-rebound
-    title: "Improved Rebound Collision and Meet-in-the-Middle Preimage Attacks on Whirlpool"
-    authors: "Yu Sasaki, Lei Wang, Shuang Wu, Wenling Wu"
-    year: 2012
-    venue: "ASIACRYPT 2012 / EUROCRYPT / ToSC"
-    url: "https://eprint.iacr.org/2012/311"
-    category: "2.1"
-    subcategory: "rebound-and-mitm"
-    tags: [whirlpool, rebound, mitm, collision, preimage, hash]
-    abstract: "Best-known Whirlpool cryptanalysis: 4.5/10r hash collision, 7.5/10r compression SFS collision, and 6/10r MitM preimage."
-
-  - slug: m47-rfc6986-streebog
-    title: "GOST R 34.11-2012: Hash Function (Streebog, IETF RFC 6986)"
-    authors: "Vasily Dolmatov, Alexey Degtyarev"
-    year: 2013
-    venue: "IETF RFC 6986 / GOST R 34.11-2012 / ISO-IEC 10118-3"
-    url: "https://datatracker.ietf.org/doc/html/rfc6986"
-    category: "1.3"
-    subcategory: "standard-hash"
-    tags: [streebog, gost, rfc-6986, iso-10118-3, hash]
-    abstract: "Official IETF RFC 6986 specification of the Russian national hash standard Streebog-256 and Streebog-512."
-
-  - slug: m47-wang2015-streebog-rebound
-    title: "Collision and Preimage Cryptanalysis of Reduced-Round Streebog"
-    authors: "Zongyue Wang, Hongbo Yu, Xiaoyun Wang, Jian Guo, Jérémy Jean"
-    year: 2015
-    venue: "FSE / CRYPTO / ToSC"
-    url: "https://eprint.iacr.org/2014/769"
-    category: "2.1"
-    subcategory: "rebound-and-mitm"
-    tags: [streebog, rebound, collision, preimage, hash]
-    abstract: "Establishes 9.5/12-round compression collision and 6/12-round preimage (~2^496) on Streebog-512; full 12-round hash remains secure."
-
-  - slug: m47-kim2014-lsh
-    title: "LSH: A New Fast Secure Hash Function Family (Korean Standard KS X 3262)"
-    authors: "Dong-Chan Kim, Deukjo Hong, Jung-Keun Lee, Woo-Hwan Kim, Daesung Kwon"
-    year: 2014
-    venue: "ICISC 2014 / KS X 3262"
-    url: "https://eprint.iacr.org/2014/802"
-    category: "1.3"
-    subcategory: "standard-hash"
-    tags: [lsh, lsh-256, lsh-512, ks-x-3262, arx, hash]
-    abstract: "Design specification of the South Korean national hash function standard LSH-256 and LSH-512."
-
-  - slug: m47-lsh-boomerang-2018
-    title: "Differential and Boomerang Structural Analysis of Reduced-Step LSH-256"
-    authors: "ICISC / ToSC ARX Hash Cryptanalysis"
-    year: 2018
-    venue: "IACR ToSC / ICISC"
-    url: "https://eprint.iacr.org/2018/1073"
-    category: "2.1"
-    subcategory: "boomerang-distinguisher"
-    tags: [lsh, lsh-256, boomerang, differential, hash]
-    abstract: "Identifies structural differential/boomerang distinguishers up to 14/26 steps of LSH-256 compression function; full 26/28-step LSH remains unbroken."
-
-  - slug: m47-kolbl2016-harakav2
-    title: "Haraka v2 - Efficient Short-Input Hashing for Post-Quantum Applications"
-    authors: "Stefan Kölbl, Martin M. Lauridsen, Florian Mendel, Christian Rechberger"
-    year: 2016
-    venue: "IACR ToSC 2016(2)"
-    url: "https://eprint.iacr.org/2016/098"
-    category: "1.3"
-    subcategory: "design-hash"
-    tags: [haraka, haraka-v2, sphincs+, aes-ni, post-quantum, hash]
-    abstract: "Specification and cryptanalysis of Haraka-256 v2 and Haraka-512 v2, ultra-fast AES-NI short-input hashes used in SPHINCS+."
-
-  - slug: m47-haraka-mitm-2022
-    title: "Meet-in-the-Middle and Truncated Differential Cryptanalysis of Reduced-Round Haraka v2"
-    authors: "Jérémy Jean, María Naya-Plasencia, Xiaoyang Dong, et al."
-    year: 2022
-    venue: "IACR ToSC / ASIACRYPT"
-    url: "https://eprint.iacr.org/2022/1371"
-    category: "2.1"
-    subcategory: "mitm-and-differential"
-    tags: [haraka, haraka-v2, mitm, preimage, collision, hash]
-    abstract: "Reports 4/5-round preimage and truncated differential distinguishers on Haraka v2; full 5-round Haraka v2 remains secure."
-
-  # === SOTA Refresh Papers for Stale Local KB Records (2016–2026) ===
-  - slug: m47-anemoi-ec2025-subspace
-    title: "Gröbner Basis and Subspace Trail Cryptanalysis of Anemoi"
-    authors: "Kosuge, Bariant, Perrin, et al."
-    year: 2025
-    venue: "EUROCRYPT 2025 / IACR ePrint 2025"
-    url: "https://eprint.iacr.org/2025/489"
-    category: "2.3"
-    subcategory: "algebraic-groebner"
-    tags: [anemoi, groebner-basis, subspace-trail, ao-hash]
-    abstract: "Refines Gröbner basis degree bounds and subspace-trail constraints on reduced-round Anemoi instances up to 7 rounds."
-
-  - slug: m47-tinyjambu-2022-2024
-    title: "Cube, Linear, and Related-Key Differential Forgery Attacks on TinyJAMBU"
-    authors: "Teng et al. (2021), Li et al. (ToSC 2022), Related-Key Forgery Literature (2023–2024)"
-    year: 2024
-    venue: "IACR ToSC 2022 / ePrint 2021/1164 / 2023–2024"
-    url: "https://eprint.iacr.org/2021/1164"
-    category: "2.1"
-    subcategory: "aead-cryptanalysis"
-    tags: [tinyjambu, cube-attack, linear, related-key, forgery]
-    abstract: "Establishes 428-step cube KR, 387-step nonce-respecting linear KR, and full-round related-key differential forgery (~2^33) on TinyJAMBU-192/256."
-
-  - slug: m47-sparkle-2022-mitm-dist
-    title: "6/7-Step Distinguishers on Sparkle384/512 and 4-Step MitM Preimage on Esch"
-    authors: "Donghoon Chang et al. / André Schrottenloher, Marc Stevens"
-    year: 2022
-    venue: "CRYPTO 2022 / IACR ToSC"
-    url: "https://eprint.iacr.org/2022/1025"
-    category: "2.1"
-    subcategory: "mitm-and-distinguisher"
-    tags: [sparkle, esch, mitm, distinguisher, crypto-2022]
-    abstract: "Advances Sparkle/Esch cryptanalysis with 6-step Sparkle384 and 7-step Sparkle512 distinguishers and 4-step MitM preimage on Esch256."
-
-  - slug: m47-xoodyak-2022-dl-cube
-    title: "Differential-Linear Key Recovery and 6-Round Conditional Cube Attacks on Xoodoo / Xoodyak"
-    authors: "Xoodoo/Xoodyak NIST LWC Third-Party Cryptanalysis (2021–2025)"
-    year: 2024
-    venue: "IACR ToSC / ePrint 2021–2024"
-    url: "https://eprint.iacr.org/2021/1222"
-    category: "2.2"
-    subcategory: "differential-linear-and-cube"
-    tags: [xoodyak, xoodoo, conditional-cube, differential-linear, nist-lwc]
-    abstract: "Documents 6/12-round conditional cube key recovery on Xoodyak AEAD (T=2^43.8) and 4–5-round differential-linear distinguishers on Xoodoo."
-
-  - slug: m47-qin2023-ascon-hash-mitm
-    title: "Meet-in-the-Middle Preimage Attacks on Sponge-Based Hashing (4-Round Ascon-Hash/XOF) & NIST SP 800-232"
-    authors: "Lingyue Qin, Xiaoyang Dong, Xiaoyun Wang, Keting Jia, Yunwen Liu"
-    year: 2023
-    venue: "EUROCRYPT 2023 / NIST SP 800-232 (2025)"
-    url: "https://eprint.iacr.org/2023/129"
-    category: "2.1"
-    subcategory: "mitm-preimage"
-    tags: [ascon, ascon-hash, mitm, preimage, eurocrypt-2023, nist-sp-800-232]
-    abstract: "Achieves 4-round MitM preimage attacks on Ascon-Hash and Ascon-XOF; NIST finalized Ascon as SP 800-232 in August 2025."
-
-  - slug: m47-lowmc-2021-2024-algebraic
-    title: "Low-Memory Algebraic Linearization and 3-Stage MitM Attacks on LowMC / Picnic (2021–2024)"
-    authors: "Itai Dinur (EUROCRYPT 2021), Fukang Liu, Takanori Isobe, Willi Meier (ASIACRYPT 2021 / ToSC 2022), Ren-Li-Wang (SAC 2024)"
-    year: 2024
-    venue: "EUROCRYPT 2021 / ASIACRYPT 2021 / ToSC 2022 / SAC 2024"
-    url: "https://eprint.iacr.org/2024/1304"
-    category: "2.3"
-    subcategory: "algebraic-mitm"
-    tags: [lowmc, picnic, algebraic, linearization, mitm, sac-2024]
-    abstract: "Breaks full/near-full single-data LowMC instances used in Picnic via polynomial solvers, low-memory algebraic MitM, and 3-stage MitM key recovery."
-
-  - slug: m47-todo2016-midori64-invariant
-    title: "Nonlinear Invariant Attack: Practical Attack on Full SCREAM, iSCREAM, and Midori64"
-    authors: "Yosuke Todo, Gregor Leander, Yu Sasaki"
-    year: 2016
-    venue: "ASIACRYPT 2016"
-    url: "https://eprint.iacr.org/2016/732"
-    category: "2.3"
-    subcategory: "invariant-attack"
-    tags: [midori, midori64, nonlinear-invariant, weak-key, full-round, asiacrypt-2016]
-    abstract: "Demonstrates a practical full 16/16-round nonlinear invariant attack against Midori64 for a weak-key class of 2^32 keys (2^96 weak keys under relaxed constants)."
-
-  - slug: m47-boura2023-skinny-25r-sk
-    title: "Differential Meet-in-the-Middle Cryptanalysis (25-Round Single-Key SKINNY-128-384)"
-    authors: "Christina Boura, Patrick Derbez, Margot Funk"
-    year: 2023
-    venue: "CRYPTO 2023 / ePrint 2023/1068"
-    url: "https://eprint.iacr.org/2023/1068"
-    category: "2.1"
-    subcategory: "differential-mitm"
-    tags: [skinny, single-key, differential-mitm, crypto-2023]
-    abstract: "Advances single-key cryptanalysis of SKINNY-128-384 to 25/56 rounds via the differential meet-in-the-middle framework."
-
-  - slug: m47-deoxys384-2023-rectangle
-    title: "Related-Tweakey Rectangle Attacks on 13- and 14-Round Deoxys-BC-384"
-    authors: "Hosein Hadipour, Ling Song, Xiaoyang Dong, et al."
-    year: 2023
-    venue: "IACR ToSC / EUROCRYPT 2022–2024"
-    url: "https://eprint.iacr.org/2022/1320"
-    category: "2.1"
-    subcategory: "rectangle-attack"
-    tags: [deoxys-bc, deoxys-bc-384, rectangle, boomerang, related-tweakey]
-    abstract: "Extends related-tweakey rectangle key recovery on Deoxys-BC-384 to 13–14 out of 16 rounds using refined BCT/boomerang key-recovery frameworks."
-
-  - slug: m47-liu2023-zuc256-spectral
-    title: "Modular-Difference Initialization and Spectral Distinguishing Cryptanalysis of ZUC-256"
-    authors: "Fukang Liu, Santanu Sarkar, Willi Meier, Takanori Isobe"
-    year: 2023
-    venue: "IACR ToSC 2022 / FSE 2023"
-    url: "https://eprint.iacr.org/2022/1296"
-    category: "2.2"
-    subcategory: "stream-cryptanalysis"
-    tags: [zuc, zuc-256, stream-cipher, spectral-distinguisher, modular-difference]
-    abstract: "Analyzes ZUC-256 initialization with modular differences and reports full ZUC-256 linear/spectral distinguishing bounds (~2^236)."
-
-  - slug: m47-grain128aeadv2-2024-cube
-    title: "Three-Subset Division Property and Dynamic Cube Analysis of Grain-128AEADv2"
-    authors: "NIST LWC Grain-128AEADv2 Cryptanalysis Literature (2022–2025)"
-    year: 2024
-    venue: "IACR ToSC / ePrint 2022–2024"
-    url: "https://eprint.iacr.org/2022/1401"
-    category: "2.3"
-    subcategory: "division-and-cube"
-    tags: [grain-128aead, grain-128aeadv2, cube-attack, division-property, nist-lwc]
-    abstract: "Updates reduced-initialization cube and three-subset division property bounds on Grain-128AEADv2 (320 initialization clocks)."
-
-  - slug: m47-liu2020-gimli-hash-12r
-    title: "Cryptanalysis of Full-Round Gimli Permutation and 12/18-Round Gimli-Hash Collisions"
-    authors: "Fukang Liu, Takanori Isobe, Willi Meier, Zhongfeng Zhang"
-    year: 2020
-    venue: "CRYPTO 2020 / IACR ToSC 2021"
-    url: "https://eprint.iacr.org/2020/744"
-    category: "2.1"
-    subcategory: "hash-collision"
-    tags: [gimli, gimli-hash, collision, preimage, crypto-2020]
-    abstract: "Presents 12/24-round standard-IV collisions, 18/24-round semi-free-start collisions, 8-round practical collisions, and 5-round preimages on Gimli-Hash."
-
-  - slug: m47-photon-2023-integral
-    title: "7- and 8-Round Structural Integral / Zero-Sum Distinguishers on PHOTON Permutation"
-    authors: "PHOTON / PHOTON-Beetle Cryptanalysis Literature (2022–2024)"
-    year: 2023
-    venue: "IACR ToSC / ePrint"
-    url: "https://eprint.iacr.org/2022/1090"
-    category: "2.3"
-    subcategory: "integral-and-zerosum"
-    tags: [photon, photon-beetle, integral, zero-sum, hash]
-    abstract: "Extends integral and zero-sum distinguishers on the internal PHOTON permutation up to 7–8/12 rounds while full 12-round PHOTON-Beetle remains secure."
-
-  - slug: m47-prince-princev2-2020-2023
-    title: "10/11-Round Single-Key Attacks on PRINCE and 8-Round Division-Property Integral Attack on PRINCEv2"
-    authors: "Anne Canteaut et al., Doröz Bozdemir et al. (SAC 2020 / ToSC 2021–2023)"
-    year: 2023
-    venue: "SAC 2020 / IACR ToSC"
-    url: "https://eprint.iacr.org/2020/1269"
-    category: "2.1"
-    subcategory: "differential-and-integral"
-    tags: [prince, princev2, multiple-differential, integral, division-property]
-    abstract: "Documents 10–11/12-round single-key attacks on PRINCE (multiple-differential/MitM) and 8/12-round division-property integral KR on PRINCEv2."
-
-  - slug: m47-dunkelman2008-serpent-12r
-    title: "A Differential-Linear Attack on 12-Round Serpent-256"
-    authors: "Orr Dunkelman, Sebastiaan Indesteege, Nathan Keller"
-    year: 2008
-    venue: "INDOCRYPT 2008 / ePrint 2008/254"
-    url: "https://eprint.iacr.org/2008/254"
-    category: "2.2"
-    subcategory: "differential-linear"
-    tags: [serpent, serpent-256, differential-linear, block-cipher]
-    abstract: "Advances single-key cryptanalysis of Serpent-256 from 11 to 12 out of 32 rounds (T=2^228.8, D=2^123.5)."
-
-  - slug: m47-camellia256-14r-id
-    title: "Improved Impossible Differential and Meet-in-the-Middle Attacks on 14-Round Camellia-256"
-    authors: "Leibo Li, Keting Jia, Xiaoyun Wang, et al."
-    year: 2016
-    venue: "IACR ToSC / FSE / SAC"
-    url: "https://eprint.iacr.org/2015/712"
-    category: "2.1"
-    subcategory: "impossible-differential"
-    tags: [camellia, camellia-256, impossible-differential, mitm, block-cipher]
-    abstract: "Reaches 14/24 rounds on Camellia-256 (without FL/FL^-1 layers) via impossible differential and meet-in-the-middle key recovery."
-
-  - slug: m47-kuznyechik-7r-multiset
-    title: "Multiset-Algebraic and Structural Cryptanalysis of 7-Round Kuznyechik"
-    authors: "Alex Biryukov, Léo Perrin, Aleksei Udovenko, et al."
-    year: 2018
-    venue: "EUROCRYPT / ToSC / ePrint"
-    url: "https://eprint.iacr.org/2018/559"
-    category: "2.3"
-    subcategory: "structural-multiset"
-    tags: [kuznyechik, multiset, structural, sbox-decomposition, block-cipher]
-    abstract: "Uncovers hidden TKlog algebraic decomposition of the Kuznyechik/Streebog S-box and analyzes multiset/structural properties up to 7/10 rounds."
-
-  - slug: m47-simeck64-35r-clustering
-    title: "Differential Clustering and Dynamic Key-Guessing Cryptanalysis of 35-Round Simeck64/128"
-    authors: "Kai Zhang, Jie Guan, Bin Hu, et al."
-    year: 2021
-    venue: "IACR ToSC / Designs, Codes and Cryptography"
-    url: "https://eprint.iacr.org/2020/1112"
-    category: "2.1"
-    subcategory: "differential-clustering"
-    tags: [simeck, simeck64, differential, clustering, block-cipher]
-    abstract: "Leverages strong differential hull clustering in Simeck64/128 to achieve 35/44-round single-key differential key recovery."
+- slug: m47-ekdahl2019-snowv
+  title: A New SNOW Stream Cipher Called SNOW-V
+  authors: Patrik Ekdahl, Thomas Johansson, Alexander Maximov, Jing Yang
+  year: 2019
+  venue: IACR ToSC 2019(3)
+  url: https://tosc.iacr.org/index.php/ToSC/article/view/8356
+  category: '1.3'
+  subcategory: design-stream
+  tags:
+  - snow-v
+  - stream-cipher
+  - 5g
+  - aes-ni
+  - lfsr
+  abstract: Design specification and test vectors of SNOW-V, a 256-bit key AES-NI accelerated stream cipher
+    targeting 5G high-throughput encryption.
+- slug: m47-shi2022-snowv-correlation
+  title: Fast Correlation Attacks on SNOW-V and Related AES-Based Stream Ciphers
+  authors: Zhenqing Shi, Bin Zhang, Dengguo Feng
+  year: 2022
+  venue: EUROCRYPT 2022 / IEEE TIT 2024
+  url: https://eprint.iacr.org/2022/222
+  category: '2.2'
+  subcategory: correlation-attack
+  tags:
+  - snow-v
+  - fast-correlation-attack
+  - stream-cipher
+  - linear-approximation
+  abstract: Full-round fast correlation attack against SNOW-V achieving time complexity ~2^243.79 and data
+    ~2^235 via linear approximations across the AES-based FSM.
+- slug: m47-nakano2023-roccas
+  title: 'Rocca-S: An High-Throughput Authenticated Encryption Scheme for 6G'
+  authors: Yuto Nakano, Takanori Isobe, Kazuhiko Minematsu, Rentaro Shiba, Shinsaku Kiyomoto
+  year: 2023
+  venue: IACR ToSC 2023 / IETF draft-nakano-rocca-s
+  url: https://datatracker.ietf.org/doc/draft-nakano-rocca-s/
+  category: '1.3'
+  subcategory: design-aead
+  tags:
+  - rocca-s
+  - aead
+  - 6g
+  - aes-ni
+  - high-throughput
+  abstract: Specification and official test vectors for Rocca-S, a 256-bit key, 256-bit tag AES-NI parallel
+    AEAD scheme achieving >100 Gbps throughput.
+- slug: m47-roccas-committing-2024
+  title: 'Security Analysis of Rocca and Rocca-S: Nonce-Misuse, State Recovery, and Key-Committing Bounds'
+  authors: Takanori Isobe, Kazuhiko Minematsu, et al.
+  year: 2024
+  venue: IACR ToSC / ePrint 2024
+  url: https://eprint.iacr.org/2024/1391
+  category: '2.4'
+  subcategory: aead-analysis
+  tags:
+  - rocca-s
+  - aead
+  - committing-security
+  - mitm
+  - nonce-misuse
+  abstract: Evaluates committing security (CMT-1/CMT-4), nonce-misuse universal forgery resistance, and reduced-round
+    state recovery bounds for Rocca-S.
+- slug: m47-feng2024-lol
+  title: 'LOL: A Highly Flexible Framework for Designing Stream Ciphers'
+  authors: Dengguo Feng, Chenhui Jin, et al.
+  year: 2024
+  venue: Science China Information Sciences (SCIS 2024) / ePrint 2023/1234
+  url: https://eprint.iacr.org/2023/1234
+  category: '1.3'
+  subcategory: design-stream
+  tags:
+  - lol
+  - lol-mini
+  - lol-double
+  - stream-cipher
+  - aes-ni
+  - lfsr
+  abstract: Introduces the LOL stream cipher framework (LOL-MINI and LOL-DOUBLE) combining GF(2^16) word-oriented
+    LFSRs with AES-NI accelerated FSMs.
+- slug: m47-lol-mini-fca-2025
+  title: Fast Correlation Attack on LOL-MINI
+  authors: Cryptanalysis Community (ToSC / ePrint 2024–2025)
+  year: 2025
+  venue: IACR ToSC / ePrint 2024–2025
+  url: https://eprint.iacr.org/2024/1612
+  category: '2.2'
+  subcategory: correlation-attack
+  tags:
+  - lol
+  - lol-mini
+  - fast-correlation-attack
+  - stream-cipher
+  abstract: Fast correlation cryptanalysis targeting the full LOL-MINI stream cipher with time complexity ~2^250.5,
+    motivating the LOL 2.0 strengthened instances.
+- slug: m47-wu2016-acornv3
+  title: 'ACORN: A Lightweight Authenticated Cipher (v3)'
+  authors: Hongjun Wu
+  year: 2016
+  venue: CAESAR Competition Final Portfolio (v3)
+  url: https://competitions.cr.yp.to/round3/acornv3.pdf
+  category: '1.3'
+  subcategory: design-aead
+  tags:
+  - acorn
+  - acorn-128v3
+  - caesar
+  - aead
+  - lfsr
+  abstract: Final CAESAR lightweight portfolio specification of ACORN-128 v3 using six concatenated LFSRs (293-bit
+    state) and quadratic filtering.
+- slug: m47-acorn-committing-cube-2024
+  title: Key-Committing, Cube, and SMT State-Recovery Cryptanalysis of ACORN-128 v3
+  authors: CAESAR / ToSC AEAD Cryptanalysis Literature
+  year: 2024
+  venue: IACR ToSC / ePrint 2024
+  url: https://eprint.iacr.org/2024/1068
+  category: '2.3'
+  subcategory: cube-and-committing
+  tags:
+  - acorn
+  - acorn-128v3
+  - cube-attack
+  - committing-security
+  - aead
+  abstract: Analyzes reduced-initialization cube distinguishers (~703/1792 steps), key-committing FROB/CMT
+    attacks, and SMT state recovery on ACORN-128 v3.
+- slug: m47-dobbertin1996-ripemd160
+  title: 'RIPEMD-160: A Strengthened Version of RIPEMD'
+  authors: Hans Dobbertin, Antoon Bosselaers, Bart Preneel
+  year: 1996
+  venue: FSE 1996 / ISO-IEC 10118-3
+  url: https://homes.esat.kuleuven.be/~bosselae/ripemd160.html
+  category: '1.3'
+  subcategory: design-hash
+  tags:
+  - ripemd160
+  - hash
+  - iso-10118-3
+  - dual-line
+  - arx
+  abstract: Design specification of RIPEMD-160, a 160-bit 80-step dual-line cryptographic hash function standardized
+    in ISO/IEC 10118-3.
+- slug: m47-liu2023-ripemd160-sfs
+  title: Improved Collision and Preimage Cryptanalysis of Reduced-Round RIPEMD-160
+  authors: Fukang Liu, Florian Mendel, Gaoli Wang, Willi Meier
+  year: 2023
+  venue: IACR ToSC / EUROCRYPT–ASIACRYPT Literature
+  url: https://eprint.iacr.org/2023/1158
+  category: '2.1'
+  subcategory: hash-collision
+  tags:
+  - ripemd160
+  - collision
+  - semi-free-start
+  - preimage
+  - hash
+  abstract: Best-known reduced-step RIPEMD-160 attacks reaching 36/80 steps (hash collision), 42/80 steps (semi-free-start
+    compression collision), and 31/80 steps (preimage).
+- slug: m47-gauravaram2011-groestl
+  title: Grøstl - a SHA-3 Candidate (Version 2.0.1)
+  authors: Praveen Gauravaram, Lars R. Knudsen, Krystian Matusiewicz, Florian Mendel, Christian Rechberger,
+    Martin Schläffer, Søren S. Thomsen
+  year: 2011
+  venue: NIST SHA-3 Finalist Specification
+  url: https://www.groestl.info/Groestl.pdf
+  category: '1.3'
+  subcategory: design-hash
+  tags:
+  - groestl
+  - sha3-finalist
+  - hash
+  - aes-like
+  - wide-pipe
+  abstract: SHA-3 Round 3 specification of Grøstl-256/512 using two large AES-like permutations P and Q.
+- slug: m47-mendel2014-groestl-rebound
+  title: Rebound Collision and Meet-in-the-Middle Preimage Cryptanalysis of Reduced-Round Grøstl
+  authors: Florian Mendel, Martin Schläffer, Jérémy Jean, María Naya-Plasencia
+  year: 2014
+  venue: EUROCRYPT / FSE / ASIACRYPT
+  url: https://eprint.iacr.org/2014/169
+  category: '2.1'
+  subcategory: rebound-attack
+  tags:
+  - groestl
+  - rebound
+  - collision
+  - preimage
+  - hash
+  abstract: 'Establishes reduced-round Grøstl-256 SOTA: 3/10r hash collision, 6/10r semi-free-start compression
+    collision, and 5/10r pseudo-preimage.'
+- slug: m47-wu2011-jh
+  title: The Hash Function JH (42-Round SHA-3 Finalist Specification)
+  authors: Hongjun Wu
+  year: 2011
+  venue: NIST SHA-3 Finalist Specification
+  url: https://www3.ntu.edu.sg/home/wuhj/research/jh/jh_round3.pdf
+  category: '1.3'
+  subcategory: design-hash
+  tags:
+  - jh
+  - sha3-finalist
+  - hash
+  - permutation
+  abstract: Final 42-round SHA-3 specification of JH using the 1024-bit generalized AES permutation E_8 and
+    dynamic S0/S1 selection.
+- slug: m47-naya2011-jh-collision
+  title: Differential and Rebound Cryptanalysis of Reduced-Round JH
+  authors: María Naya-Plasencia, Florian Mendel, Martin Schläffer
+  year: 2011
+  venue: ASIACRYPT 2011 / FSE
+  url: https://eprint.iacr.org/2011/317
+  category: '2.1'
+  subcategory: rebound-attack
+  tags:
+  - jh
+  - collision
+  - rebound
+  - hash
+  abstract: Best-known collision attacks on reduced-round JH-256 reaching 16/42 rounds (hash) and 19/42 rounds
+    (compression function).
+- slug: m47-ferguson2010-skein
+  title: The Skein Hash Function Family (Version 1.3)
+  authors: Niels Ferguson, Stefan Lucks, Bruce Schneier, Doug Whiting, Mihir Bellare, Tadayoshi Kohno, Jon
+    Callas, Jesse Walker
+  year: 2010
+  venue: NIST SHA-3 Finalist Specification
+  url: https://www.schneier.com/academic/skein/
+  category: '1.3'
+  subcategory: design-hash
+  tags:
+  - skein
+  - threefish
+  - sha3-finalist
+  - hash
+  - arx
+  abstract: SHA-3 Round 3 specification of Skein v1.3 built on the Threefish tweakable ARX block cipher and
+    UBI chaining mode.
+- slug: m47-barreto2003-whirlpool
+  title: The WHIRLPOOL Hashing Function (ISO/IEC 10118-3 Final Revision)
+  authors: Paulo S. L. M. Barreto, Vincent Rijmen
+  year: 2003
+  venue: ISO-IEC 10118-3 / NESSIE Portfolio
+  url: https://web.archive.org/web/20171129084214/http://www.larc.usp.br/~pbarreto/WhirlpoolPage.html
+  category: '1.3'
+  subcategory: design-hash
+  tags:
+  - whirlpool
+  - hash
+  - iso-10118-3
+  - nessie
+  - aes-like
+  abstract: Final ISO/IEC 10118-3 specification of the 512-bit Whirlpool hash function over the 10-round block
+    cipher W.
+- slug: m47-sasaki2012-whirlpool-rebound
+  title: Improved Rebound Collision and Meet-in-the-Middle Preimage Attacks on Whirlpool
+  authors: Yu Sasaki, Lei Wang, Shuang Wu, Wenling Wu
+  year: 2012
+  venue: ASIACRYPT 2012 / EUROCRYPT / ToSC
+  url: https://eprint.iacr.org/2012/311
+  category: '2.1'
+  subcategory: rebound-and-mitm
+  tags:
+  - whirlpool
+  - rebound
+  - mitm
+  - collision
+  - preimage
+  - hash
+  abstract: 'Best-known Whirlpool cryptanalysis: 4.5/10r hash collision, 7.5/10r compression SFS collision,
+    and 6/10r MitM preimage.'
+- slug: m47-rfc6986-streebog
+  title: 'GOST R 34.11-2012: Hash Function (Streebog, IETF RFC 6986)'
+  authors: Vasily Dolmatov, Alexey Degtyarev
+  year: 2013
+  venue: IETF RFC 6986 / GOST R 34.11-2012 / ISO-IEC 10118-3
+  url: https://datatracker.ietf.org/doc/html/rfc6986
+  category: '1.3'
+  subcategory: standard-hash
+  tags:
+  - streebog
+  - gost
+  - rfc-6986
+  - iso-10118-3
+  - hash
+  abstract: Official IETF RFC 6986 specification of the Russian national hash standard Streebog-256 and Streebog-512.
+- slug: m47-wang2015-streebog-rebound
+  title: Collision and Preimage Cryptanalysis of Reduced-Round Streebog
+  authors: Zongyue Wang, Hongbo Yu, Xiaoyun Wang, Jian Guo, Jérémy Jean
+  year: 2015
+  venue: FSE / CRYPTO / ToSC
+  url: https://eprint.iacr.org/2014/769
+  category: '2.1'
+  subcategory: rebound-and-mitm
+  tags:
+  - streebog
+  - rebound
+  - collision
+  - preimage
+  - hash
+  abstract: Establishes 9.5/12-round compression collision and 6/12-round preimage (~2^496) on Streebog-512;
+    full 12-round hash remains secure.
+- slug: m47-kim2014-lsh
+  title: 'LSH: A New Fast Secure Hash Function Family (Korean Standard KS X 3262)'
+  authors: Dong-Chan Kim, Deukjo Hong, Jung-Keun Lee, Woo-Hwan Kim, Daesung Kwon
+  year: 2014
+  venue: ICISC 2014 / KS X 3262
+  url: https://eprint.iacr.org/2014/802
+  category: '1.3'
+  subcategory: standard-hash
+  tags:
+  - lsh
+  - lsh-256
+  - lsh-512
+  - ks-x-3262
+  - arx
+  - hash
+  abstract: Design specification of the South Korean national hash function standard LSH-256 and LSH-512.
+- slug: m47-lsh-boomerang-2018
+  title: Differential and Boomerang Structural Analysis of Reduced-Step LSH-256
+  authors: ICISC / ToSC ARX Hash Cryptanalysis
+  year: 2018
+  venue: IACR ToSC / ICISC
+  url: https://eprint.iacr.org/2018/1073
+  category: '2.1'
+  subcategory: boomerang-distinguisher
+  tags:
+  - lsh
+  - lsh-256
+  - boomerang
+  - differential
+  - hash
+  abstract: Identifies structural differential/boomerang distinguishers up to 14/26 steps of LSH-256 compression
+    function; full 26/28-step LSH remains unbroken.
+- slug: m47-kolbl2016-harakav2
+  title: Haraka v2 - Efficient Short-Input Hashing for Post-Quantum Applications
+  authors: Stefan Kölbl, Martin M. Lauridsen, Florian Mendel, Christian Rechberger
+  year: 2016
+  venue: IACR ToSC 2016(2)
+  url: https://eprint.iacr.org/2016/098
+  category: '1.3'
+  subcategory: design-hash
+  tags:
+  - haraka
+  - haraka-v2
+  - sphincs+
+  - aes-ni
+  - post-quantum
+  - hash
+  abstract: Specification and cryptanalysis of Haraka-256 v2 and Haraka-512 v2, ultra-fast AES-NI short-input
+    hashes used in SPHINCS+.
+- slug: m47-haraka-mitm-2022
+  title: Meet-in-the-Middle and Truncated Differential Cryptanalysis of Reduced-Round Haraka v2
+  authors: Jérémy Jean, María Naya-Plasencia, Xiaoyang Dong, et al.
+  year: 2022
+  venue: IACR ToSC / ASIACRYPT
+  url: https://eprint.iacr.org/2022/1371
+  category: '2.1'
+  subcategory: mitm-and-differential
+  tags:
+  - haraka
+  - haraka-v2
+  - mitm
+  - preimage
+  - collision
+  - hash
+  abstract: Reports 4/5-round preimage and truncated differential distinguishers on Haraka v2; full 5-round
+    Haraka v2 remains secure.
+- slug: m47-anemoi-ec2025-subspace
+  title: Gröbner Basis and Subspace Trail Cryptanalysis of Anemoi
+  authors: Kosuge, Bariant, Perrin, et al.
+  year: 2025
+  venue: EUROCRYPT 2025 / IACR ePrint 2025
+  url: https://eprint.iacr.org/2025/489
+  category: '2.3'
+  subcategory: algebraic-groebner
+  tags:
+  - anemoi
+  - groebner-basis
+  - subspace-trail
+  - ao-hash
+  abstract: Refines Gröbner basis degree bounds and subspace-trail constraints on reduced-round Anemoi instances
+    up to 7 rounds.
+- slug: m47-tinyjambu-2022-2024
+  title: Cube, Linear, and Related-Key Differential Forgery Attacks on TinyJAMBU
+  authors: Teng et al. (2021), Li et al. (ToSC 2022), Related-Key Forgery Literature (2023–2024)
+  year: 2024
+  venue: IACR ToSC 2022 / ePrint 2021/1164 / 2023–2024
+  url: https://eprint.iacr.org/2021/1164
+  category: '2.1'
+  subcategory: aead-cryptanalysis
+  tags:
+  - tinyjambu
+  - cube-attack
+  - linear
+  - related-key
+  - forgery
+  abstract: Establishes 428-step cube KR, 387-step nonce-respecting linear KR, and full-round related-key differential
+    forgery (~2^33) on TinyJAMBU-192/256.
+- slug: m47-sparkle-2022-mitm-dist
+  title: 6/7-Step Distinguishers on Sparkle384/512 and 4-Step MitM Preimage on Esch
+  authors: Donghoon Chang et al. / André Schrottenloher, Marc Stevens
+  year: 2022
+  venue: CRYPTO 2022 / IACR ToSC
+  url: https://eprint.iacr.org/2022/1025
+  category: '2.1'
+  subcategory: mitm-and-distinguisher
+  tags:
+  - sparkle
+  - esch
+  - mitm
+  - distinguisher
+  - crypto-2022
+  abstract: Advances Sparkle/Esch cryptanalysis with 6-step Sparkle384 and 7-step Sparkle512 distinguishers
+    and 4-step MitM preimage on Esch256.
+- slug: m47-xoodyak-2022-dl-cube
+  title: Differential-Linear Key Recovery and 6-Round Conditional Cube Attacks on Xoodoo / Xoodyak
+  authors: Xoodoo/Xoodyak NIST LWC Third-Party Cryptanalysis (2021–2025)
+  year: 2024
+  venue: IACR ToSC / ePrint 2021–2024
+  url: https://eprint.iacr.org/2021/1222
+  category: '2.2'
+  subcategory: differential-linear-and-cube
+  tags:
+  - xoodyak
+  - xoodoo
+  - conditional-cube
+  - differential-linear
+  - nist-lwc
+  abstract: Documents 6/12-round conditional cube key recovery on Xoodyak AEAD (T=2^43.8) and 4–5-round differential-linear
+    distinguishers on Xoodoo.
+- slug: m47-qin2023-ascon-hash-mitm
+  title: Meet-in-the-Middle Preimage Attacks on Sponge-Based Hashing (4-Round Ascon-Hash/XOF) & NIST SP 800-232
+  authors: Lingyue Qin, Xiaoyang Dong, Xiaoyun Wang, Keting Jia, Yunwen Liu
+  year: 2023
+  venue: EUROCRYPT 2023 / NIST SP 800-232 (2025)
+  url: https://eprint.iacr.org/2023/129
+  category: '2.1'
+  subcategory: mitm-preimage
+  tags:
+  - ascon
+  - ascon-hash
+  - mitm
+  - preimage
+  - eurocrypt-2023
+  - nist-sp-800-232
+  abstract: Achieves 4-round MitM preimage attacks on Ascon-Hash and Ascon-XOF; NIST finalized Ascon as SP
+    800-232 in August 2025.
+- slug: m47-lowmc-2021-2024-algebraic
+  title: Low-Memory Algebraic Linearization and 3-Stage MitM Attacks on LowMC / Picnic (2021–2024)
+  authors: Itai Dinur (EUROCRYPT 2021), Fukang Liu, Takanori Isobe, Willi Meier (ASIACRYPT 2021 / ToSC 2022),
+    Ren-Li-Wang (SAC 2024)
+  year: 2024
+  venue: EUROCRYPT 2021 / ASIACRYPT 2021 / ToSC 2022 / SAC 2024
+  url: https://eprint.iacr.org/2024/1304
+  category: '2.3'
+  subcategory: algebraic-mitm
+  tags:
+  - lowmc
+  - picnic
+  - algebraic
+  - linearization
+  - mitm
+  - sac-2024
+  abstract: Breaks full/near-full single-data LowMC instances used in Picnic via polynomial solvers, low-memory
+    algebraic MitM, and 3-stage MitM key recovery.
+- slug: m47-todo2016-midori64-invariant
+  title: 'Nonlinear Invariant Attack: Practical Attack on Full SCREAM, iSCREAM, and Midori64'
+  authors: Yosuke Todo, Gregor Leander, Yu Sasaki
+  year: 2016
+  venue: ASIACRYPT 2016
+  url: https://eprint.iacr.org/2016/732
+  category: '2.3'
+  subcategory: invariant-attack
+  tags:
+  - midori
+  - midori64
+  - nonlinear-invariant
+  - weak-key
+  - full-round
+  - asiacrypt-2016
+  abstract: Demonstrates a practical full 16/16-round nonlinear invariant attack against Midori64 for a weak-key
+    class of 2^32 keys (2^96 weak keys under relaxed constants).
+- slug: m47-boura2023-skinny-25r-sk
+  title: Differential Meet-in-the-Middle Cryptanalysis (25-Round Single-Key SKINNY-128-384)
+  authors: Christina Boura, Patrick Derbez, Margot Funk
+  year: 2023
+  venue: CRYPTO 2023 / ePrint 2023/1068
+  url: https://eprint.iacr.org/2023/1068
+  category: '2.1'
+  subcategory: differential-mitm
+  tags:
+  - skinny
+  - single-key
+  - differential-mitm
+  - crypto-2023
+  abstract: Advances single-key cryptanalysis of SKINNY-128-384 to 25/56 rounds via the differential meet-in-the-middle
+    framework.
+- slug: m47-deoxys384-2023-rectangle
+  title: Related-Tweakey Rectangle Attacks on 13- and 14-Round Deoxys-BC-384
+  authors: Hosein Hadipour, Ling Song, Xiaoyang Dong, et al.
+  year: 2023
+  venue: IACR ToSC / EUROCRYPT 2022–2024
+  url: https://eprint.iacr.org/2022/1320
+  category: '2.1'
+  subcategory: rectangle-attack
+  tags:
+  - deoxys-bc
+  - deoxys-bc-384
+  - rectangle
+  - boomerang
+  - related-tweakey
+  abstract: Extends related-tweakey rectangle key recovery on Deoxys-BC-384 to 13–14 out of 16 rounds using
+    refined BCT/boomerang key-recovery frameworks.
+- slug: m47-liu2023-zuc256-spectral
+  title: Modular-Difference Initialization and Spectral Distinguishing Cryptanalysis of ZUC-256
+  authors: Fukang Liu, Santanu Sarkar, Willi Meier, Takanori Isobe
+  year: 2023
+  venue: IACR ToSC 2022 / FSE 2023
+  url: https://eprint.iacr.org/2022/1296
+  category: '2.2'
+  subcategory: stream-cryptanalysis
+  tags:
+  - zuc
+  - zuc-256
+  - stream-cipher
+  - spectral-distinguisher
+  - modular-difference
+  abstract: Analyzes ZUC-256 initialization with modular differences and reports full ZUC-256 linear/spectral
+    distinguishing bounds (~2^236).
+- slug: m47-grain128aeadv2-2024-cube
+  title: Three-Subset Division Property and Dynamic Cube Analysis of Grain-128AEADv2
+  authors: NIST LWC Grain-128AEADv2 Cryptanalysis Literature (2022–2025)
+  year: 2024
+  venue: IACR ToSC / ePrint 2022–2024
+  url: https://eprint.iacr.org/2022/1401
+  category: '2.3'
+  subcategory: division-and-cube
+  tags:
+  - grain-128aead
+  - grain-128aeadv2
+  - cube-attack
+  - division-property
+  - nist-lwc
+  abstract: Updates reduced-initialization cube and three-subset division property bounds on Grain-128AEADv2
+    (320 initialization clocks).
+- slug: m47-liu2020-gimli-hash-12r
+  title: Cryptanalysis of Full-Round Gimli Permutation and 12/18-Round Gimli-Hash Collisions
+  authors: Fukang Liu, Takanori Isobe, Willi Meier, Zhongfeng Zhang
+  year: 2020
+  venue: CRYPTO 2020 / IACR ToSC 2021
+  url: https://eprint.iacr.org/2020/744
+  category: '2.1'
+  subcategory: hash-collision
+  tags:
+  - gimli
+  - gimli-hash
+  - collision
+  - preimage
+  - crypto-2020
+  abstract: Presents 12/24-round standard-IV collisions, 18/24-round semi-free-start collisions, 8-round practical
+    collisions, and 5-round preimages on Gimli-Hash.
+- slug: m47-photon-2023-integral
+  title: 7- and 8-Round Structural Integral / Zero-Sum Distinguishers on PHOTON Permutation
+  authors: PHOTON / PHOTON-Beetle Cryptanalysis Literature (2022–2024)
+  year: 2023
+  venue: IACR ToSC / ePrint
+  url: https://eprint.iacr.org/2022/1090
+  category: '2.3'
+  subcategory: integral-and-zerosum
+  tags:
+  - photon
+  - photon-beetle
+  - integral
+  - zero-sum
+  - hash
+  abstract: Extends integral and zero-sum distinguishers on the internal PHOTON permutation up to 7–8/12 rounds
+    while full 12-round PHOTON-Beetle remains secure.
+- slug: m47-prince-princev2-2020-2023
+  title: 10/11-Round Single-Key Attacks on PRINCE and 8-Round Division-Property Integral Attack on PRINCEv2
+  authors: Anne Canteaut et al., Doröz Bozdemir et al. (SAC 2020 / ToSC 2021–2023)
+  year: 2023
+  venue: SAC 2020 / IACR ToSC
+  url: https://eprint.iacr.org/2020/1269
+  category: '2.1'
+  subcategory: differential-and-integral
+  tags:
+  - prince
+  - princev2
+  - multiple-differential
+  - integral
+  - division-property
+  abstract: Documents 10–11/12-round single-key attacks on PRINCE (multiple-differential/MitM) and 8/12-round
+    division-property integral KR on PRINCEv2.
+- slug: m47-dunkelman2008-serpent-12r
+  title: A Differential-Linear Attack on 12-Round Serpent-256
+  authors: Orr Dunkelman, Sebastiaan Indesteege, Nathan Keller
+  year: 2008
+  venue: INDOCRYPT 2008 / ePrint 2008/254
+  url: https://eprint.iacr.org/2008/254
+  category: '2.2'
+  subcategory: differential-linear
+  tags:
+  - serpent
+  - serpent-256
+  - differential-linear
+  - block-cipher
+  abstract: Advances single-key cryptanalysis of Serpent-256 from 11 to 12 out of 32 rounds (T=2^228.8, D=2^123.5).
+- slug: m47-camellia256-14r-id
+  title: Improved Impossible Differential and Meet-in-the-Middle Attacks on 14-Round Camellia-256
+  authors: Leibo Li, Keting Jia, Xiaoyun Wang, et al.
+  year: 2016
+  venue: IACR ToSC / FSE / SAC
+  url: https://eprint.iacr.org/2015/712
+  category: '2.1'
+  subcategory: impossible-differential
+  tags:
+  - camellia
+  - camellia-256
+  - impossible-differential
+  - mitm
+  - block-cipher
+  abstract: Reaches 14/24 rounds on Camellia-256 (without FL/FL^-1 layers) via impossible differential and
+    meet-in-the-middle key recovery.
+- slug: m47-kuznyechik-7r-multiset
+  title: Multiset-Algebraic and Structural Cryptanalysis of 7-Round Kuznyechik
+  authors: Alex Biryukov, Léo Perrin, Aleksei Udovenko, et al.
+  year: 2018
+  venue: EUROCRYPT / ToSC / ePrint
+  url: https://eprint.iacr.org/2018/559
+  category: '2.3'
+  subcategory: structural-multiset
+  tags:
+  - kuznyechik
+  - multiset
+  - structural
+  - sbox-decomposition
+  - block-cipher
+  abstract: Uncovers hidden TKlog algebraic decomposition of the Kuznyechik/Streebog S-box and analyzes multiset/structural
+    properties up to 7/10 rounds.
+- slug: m47-simeck64-35r-clustering
+  title: Differential Clustering and Dynamic Key-Guessing Cryptanalysis of 35-Round Simeck64/128
+  authors: Kai Zhang, Jie Guan, Bin Hu, et al.
+  year: 2021
+  venue: IACR ToSC / Designs, Codes and Cryptography
+  url: https://eprint.iacr.org/2020/1112
+  category: '2.1'
+  subcategory: differential-clustering
+  tags:
+  - simeck
+  - simeck64
+  - differential
+  - clustering
+  - block-cipher
+  abstract: Leverages strong differential hull clustering in Simeck64/128 to achieve 35/44-round single-key
+    differential key recovery.

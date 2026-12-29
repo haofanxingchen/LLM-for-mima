@@ -314,6 +314,23 @@ _CIPHER_ALIASES: Dict[str, str] = {
     "pbkdf2-sha3-256": "pbkdf2-sha3-256",
     "pbkdf2-sha3-512": "pbkdf2-sha3-512",
     "hmac-blake2b": "hmac-blake2b",
+    "aes-256-gcm": "aes-256-gcm",
+    "aes-256-cbc": "aes-256-cbc",
+    "aes-256-ctr": "aes-256-ctr",
+    "kmac-xof128": "kmac-xof128",
+    "kmacxof128": "kmac-xof128",
+    "kmac-xof256": "kmac-xof256",
+    "kmacxof256": "kmac-xof256",
+    "camellia-ocb": "camellia-ocb",
+    "aria-ocb": "aria-ocb",
+    "sm4-eax": "sm4-eax",
+    "idea-cbc": "idea-cbc",
+    "blowfish-ctr": "blowfish-ctr",
+    "hmac-blake2s": "hmac-blake2s",
+    "hkdf-blake2b": "hkdf-blake2b",
+    "hkdf-blake2s": "hkdf-blake2s",
+    "pbkdf2-blake2b": "pbkdf2-blake2b",
+    "pbkdf2-blake2s": "pbkdf2-blake2s",
 }
 
 _SPN7 = {
@@ -436,6 +453,7 @@ def _detect_intents(prompt: str) -> List[str]:
         ("sponge_zk_lab", ("sponge-lab", "海绵域分离", "特征p积分", "characteristic p", "tuplehash", "ascon-cxof", "zk矩阵", "海绵量子界")),
         ("telecom_kdf_lab", ("telecom-kdf-lab", "kasumi-f9", "uia2", "eia3", "pcbc", "sweet32", "hmac等价", "超长密钥", "xxtea", "threefish-1024", "rijndael-256", "3gpp完整性")),
         ("quantum_circuit_lab", ("quantum-lab", "t-depth", "t深度", "simon q2", "量子周期", "严格雪崩", "sac矩阵", "sm4-siv", "sm4-ocb", "kuznyechik-cmac", "gost r 34.13")),
+        ("masking_fault_lab", ("masking-lab", "硬件掩码", "布尔掩码", "dom掩码", "isw", "探针安全", "毛刺泄露", "and深度", "乘法复杂度", "双轨冗余", "故障对策", "kmacxof", "sm4-eax")),
         ("spn_hull", ("差分壳", "线性壳", "多轨迹", "聚类", "hull", "elp")),
         ("empirical_verify", ("实测校准", "新鲜密钥实测", "蒙特卡洛", "empirical", "wilson")),
         ("sbox_audit", ("s盒", "s-box", "sbox", "sboxu", "仿射等价", "ccz", "分支数", "ddt", "lat", "代数免疫", "回旋镖均匀")),
@@ -965,6 +983,13 @@ def build_autonomous_plan(conn: sqlite3.Connection, prompt: str) -> Tuple[Dict[s
             "现场核算 16 算法 NIST PQ L1/L3/L5 Grover T-深度与 MAXDEPTH 惩罚、执行 Even-Mansour/3r Feistel/CBC-MAC Simon Q2 线性代数周期恢复、实测跨 13 大家族 SAC 雪崩及 GOST R 34.13/SM4-SIV/SM4-OCB3。",
             "run_advanced_primitive",
             {"primitive": "quantum_circuit_depth_lab", "cipher": primary or "aes", "params": {"mode": "all"}},
+        )
+    if "masking_fault_lab" in intents:
+        add_step(
+            "运行硬件掩码探针安全、S 盒乘法复杂度与故障对策实验室",
+            "穷举证明 1 阶 DOM-indep（含无寄存器毛刺泄露）与 2 阶 ISW 三份额探针安全、对比 16 原语 S 盒 AND 深度、实测双轨冗余拦截 DFA vs 遭 SIFA 击穿，并校验 Wave-14 PQ256 原语。",
+            "run_advanced_primitive",
+            {"primitive": "sidechannel_masking_fault_lab", "cipher": primary or "aes", "params": {"mode": "all"}},
         )
     if "forgery_mac" in intents and "poly1305" not in ciphers:
         add_step(

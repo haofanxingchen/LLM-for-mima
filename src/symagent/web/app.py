@@ -866,14 +866,35 @@ def create_app(db_path: Path | None = None) -> Flask:
         )
         return jsonify(pack)
 
+    _paper_graph_cache: Dict[str, Any] = {}
+
+    def _get_paper_graph_data(refresh: bool = False) -> Dict[str, Any]:
+        conn = get_db()
+        try:
+            # Key by DB file path + (size, mtime_ns) so isolated test DBs or re-ingests never serve stale data
+            db_file = conn.execute("PRAGMA database_list").fetchone()[2] or ""
+            st = Path(db_file).stat() if db_file and Path(db_file).exists() else None
+            cache_key = (db_file, st.st_size if st else 0, st.st_mtime_ns if st else 0)
+        except Exception:
+            cache_key = None
+        if not refresh and cache_key is not None and _paper_graph_cache.get("key") == cache_key:
+            return _paper_graph_cache["data"]
+        pkg = graph_lib.build_paper_knowledge_graph(conn)
+        if cache_key is not None:
+            _paper_graph_cache["key"] = cache_key
+            _paper_graph_cache["data"] = pkg
+        return pkg
+
     @app.route("/graph")
     def graph_page():
-        pkg = graph_lib.build_paper_knowledge_graph(get_db())
+        refresh = request.args.get("refresh", "0").strip() in ("1", "true", "yes")
+        pkg = _get_paper_graph_data(refresh=refresh)
         return render_template("graph.html", stats=pkg["stats"], analytics=pkg["analytics"])
 
     @app.route("/api/graph/papers")
     def api_graph_papers():
-        return jsonify(graph_lib.build_paper_knowledge_graph(get_db()))
+        refresh = request.args.get("refresh", "0").strip() in ("1", "true", "yes")
+        return jsonify(_get_paper_graph_data(refresh=refresh))
 
     @app.route("/api/graph")
     def api_graph():
@@ -1896,6 +1917,27 @@ def create_app(db_path: Path | None = None) -> Flask:
         from ..analysis import quantum_circuit_depth_lab
 
         return jsonify(quantum_circuit_depth_lab.run_quantum_circuit_depth_lab(mode=mode))
+
+    def _get_masking_lab_data(refresh: bool = False) -> Dict[str, Any]:
+        if refresh or "masking_lab" not in _impossible_zc_cache:
+            from ..analysis import sidechannel_masking_fault_lab
+
+            _impossible_zc_cache["masking_lab"] = sidechannel_masking_fault_lab.run_sidechannel_masking_fault_lab("all")
+        return _impossible_zc_cache["masking_lab"]
+
+    @app.route("/masking-lab")
+    def masking_lab_page():
+        return render_template("masking_lab.html", report=_get_masking_lab_data())
+
+    @app.route("/api/masking-lab.json")
+    def api_masking_lab_json():
+        mode = request.args.get("mode", "all").strip().lower()
+        refresh = request.args.get("refresh", "0").strip() in ("1", "true", "yes")
+        if mode in ("all", "", "suite"):
+            return jsonify(_get_masking_lab_data(refresh=refresh))
+        from ..analysis import sidechannel_masking_fault_lab
+
+        return jsonify(sidechannel_masking_fault_lab.run_sidechannel_masking_fault_lab(mode=mode))
 
     @app.route("/api/formal-export.json")
     def api_formal_export_json():

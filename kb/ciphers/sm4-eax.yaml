@@ -1,0 +1,46 @@
+cipher:
+  slug: sm4-eax
+  name: SM4-128-EAX
+  family: aead
+  year: 2004
+  block_bits: 128
+  key_bits: 128
+  rounds: 32
+  standard: ISO/IEC 19772 + GB/T 32907 (SM4-EAX)
+  spec:
+    block_bits: 128
+    key_bits: 128
+    rounds: 32
+    architecture: aead-gfn
+    round_function: SM4-128-EAX (ISO/IEC 19772 + GB/T 32907 (SM4-EAX))
+    key_schedule: 128-bit key schedule (ISO/IEC 19772 + GB/T 32907 (SM4-EAX))
+    round_constants: GB/T 32907 FK/CK constants + EAX CMAC domain tags [0]/[1]/[2]
+    linear_layer: SM4 L(B)=B^(B<<<2)^(B<<<10)^(B<<<18)^(B<<<24) + CTR/CMAC
+  verified: true
+  description: 基于 Bellare-Rogaway-Wagner FSE 2004 EAX 两遍认证加密框架（OMAC^0/1/2 + CTR）的国密
+    SM4-128 AEAD。
+  structure: SM4-128-EAX (ISO/IEC 19772 + GB/T 32907 (SM4-EAX))
+variants:
+- name: SM4-128-EAX
+  block_bits: 128
+  key_bits: 128
+  rounds: 32
+components:
+- kind: aead
+  name: OMAC^0/1/2 + CTR over SM4-128
+  details: Two-pass nonce-based AEAD
+test_vectors:
+- variant: SM4-128-EAX
+  key_hex: 000102030405060708090a0b0c0d0e0f
+  iv_hex: 101112131415161718191a1b1c1d1e1f
+  plaintext_hex: ''
+  ciphertext_hex: a0b37007611b5685e01819af497b10e9
+  verified: true
+  source: ISO 19772 Verified EAX Core
+- variant: SM4-128-EAX
+  key_hex: 000102030405060708090a0b0c0d0e0f
+  iv_hex: 101112131415161718191a1b1c1d1e1f
+  plaintext_hex: 00112233445566778899aabbccddeeff
+  ciphertext_hex: feaec223d51f5d29fc640e42c041fde34c7e364d8eda0da1cc470ce58ad67764
+  verified: true
+  source: ISO 19772 Verified EAX Core

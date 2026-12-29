@@ -1,0 +1,45 @@
+cipher:
+  slug: hmac-blake2s
+  name: HMAC-BLAKE2s
+  family: mac
+  year: 2015
+  block_bits: 512
+  key_bits: 256
+  rounds: 10
+  standard: IETF RFC 2104 + RFC 7693 (HMAC-BLAKE2s-256)
+  spec:
+    block_bits: 512
+    key_bits: 256
+    rounds: 10
+    architecture: mac-arx
+    round_function: HMAC-BLAKE2s (IETF RFC 2104 + RFC 7693 (HMAC-BLAKE2s-256))
+    key_schedule: 256-bit key schedule (IETF RFC 2104 + RFC 7693 (HMAC-BLAKE2s-256))
+    round_constants: RFC 7693 BLAKE2s IV (SHA-256 sqrts) + RFC 2104 ipad 0x36 / opad
+      0x5c
+    linear_layer: BLAKE2s 10-round ARX ChaCha-like G mixing + HMAC
+  verified: true
+  description: 基于 10 轮 32-bit ARX 哈希 BLAKE2s-256（64 字节块长）的 RFC 2104 嵌套 HMAC 认证码，逐比特通过
+    Python stdlib hmac 核验。
+  structure: HMAC-BLAKE2s (IETF RFC 2104 + RFC 7693 (HMAC-BLAKE2s-256))
+variants:
+- name: HMAC-BLAKE2s
+  block_bits: 512
+  key_bits: 256
+  rounds: 10
+components:
+- kind: mac
+  name: 64B-Block Nested HMAC over BLAKE2s-256
+  details: stdlib hmac cross-verified
+test_vectors:
+- variant: HMAC-BLAKE2s
+  key_hex: 6b6579
+  plaintext_hex: 6d7367
+  ciphertext_hex: 7732085652cb630ef3c124b68f2470f5f6209189c913dabc862b2b062f0242c8
+  verified: true
+  source: stdlib hmac.new(blake2s)
+- variant: HMAC-BLAKE2s
+  key_hex: 000102030405060708090a0b0c0d0e0f
+  plaintext_hex: 54686520717569636b2062726f776e20666f78
+  ciphertext_hex: a9f882057ed0420fea83cc3b19de52cdfb6db51a3dbe9b4b6447a77734a09fa9
+  verified: true
+  source: stdlib hmac.new(blake2s)

@@ -1,11 +1,11 @@
-"""Automated 14-Point Deep Forensic KB Truth, Consistency & Freshness Auditor (Phase 34 + Phase 36 + Phase 42, Engine #42).
+"""Automated 15-Point Deep Forensic KB Truth, Consistency & Freshness Auditor (Phase 34 + Phase 36 + Phase 42 + Phase 45, Engine #42).
 
 Permanently guards SymAgent's Knowledge Base (ciphers, standards, papers,
 attack benchmarks, code templates, skills, receipts, BibTeX, knowledge graph,
 and runnable reproductions) against factual errors, internal contradictions,
 stale draft/deprecation statuses, placeholder authors/abstracts, cross-domain
-RFC/DOI/ePrint duplicates, broken local paths, attack/paper year drifts,
-uncovered ciphers, and benchmark complexity anomalies.
+RFC/DOI/ePrint duplicates, semantic ePrint-vs-Journal near-duplicates, broken
+local paths, attack/paper year drifts, uncovered ciphers, and benchmark anomalies.
 
 CLI:   ``symagent kb-audit [--json]``
 MCP:   ``symagent_kb_freshness_audit`` (#34)
@@ -60,7 +60,7 @@ def run_kb_freshness_audit(
     *,
     db_path: Optional[Path] = None,
 ) -> Dict[str, Any]:
-    """Run all 14 automated deep forensic KB truth, consistency, and freshness checks."""
+    """Run all 15 automated deep forensic KB truth, consistency, and freshness checks."""
     t0 = time.perf_counter()
     owned_conn = False
     if conn is None:
@@ -454,6 +454,51 @@ def run_kb_freshness_audit(
             "passed": len(kg_bib_issues) == 0,
         }
 
+        # ------------------------------------------------------------------
+        # Check 15 (Phase 45): Semantic ePrint-vs-Journal Near-Duplicate Guard
+        # ------------------------------------------------------------------
+        _STOP = {
+            "a", "an", "the", "of", "on", "in", "to", "for", "and", "with",
+            "from", "by", "via", "using", "new", "improved", "section",
+        }
+        sem_rows = []
+        for r in db_papers:
+            slug = str(r["slug"])
+            title = str(r["title"] or "")
+            auth = str(r["authors"] or "")
+            yr = int(r["year"] or 0)
+            toks = {t for t in re.sub(r"[^a-z0-9]+", " ", title.lower()).split() if len(t) > 1 and t not in _STOP}
+            first_part = re.split(r"[,;&]| and ", auth.strip())[0].strip()
+            name_words = re.findall(r"[a-zA-Z]+", first_part)
+            surname = name_words[-1].lower() if name_words else ""
+            # Distinguish explicit section/variant numbers (e.g. "5.1" vs "5.2", "224" vs "256")
+            num_sig = tuple(sorted(set(re.findall(r"\b\d+(?:\.\d+)?\b", title))))
+            sem_rows.append((slug, yr, surname, toks, num_sig))
+
+        sem_issues: List[str] = []
+        for i in range(len(sem_rows)):
+            s1, y1, fa1, k1, n1 = sem_rows[i]
+            if not fa1 or len(k1) < 4:
+                continue
+            for j in range(i + 1, len(sem_rows)):
+                s2, y2, fa2, k2, n2 = sem_rows[j]
+                if fa1 != fa2 or abs(y1 - y2) > 1 or len(k2) < 4:
+                    continue
+                inter = len(k1 & k2)
+                union = len(k1 | k2)
+                cont = inter / min(len(k1), len(k2))
+                jacc = inter / union if union else 0.0
+                # If both share same first author, same/adjacent year, >=90% title token containment,
+                # strong overall Jaccard (>=0.45) or both >=6 content tokens, and don't name distinct sections -> flag!
+                if cont >= 0.90 and (jacc >= 0.45 or (len(k1) >= 6 and len(k2) >= 6)) and (n1 == n2 or not n1 or not n2):
+                    sem_issues.append(f"semantic_near_dup:{s1}({y1})<->{s2}({y2}):cont={cont:.2f},jacc={jacc:.2f}")
+        checks["semantic_eprint_journal_dedup"] = {
+            "name": "同作者同年份 ePrint 预印本与期刊版语义近似去重守卫",
+            "total": len(db_papers),
+            "issues": sem_issues,
+            "passed": len(sem_issues) == 0,
+        }
+
         total_issues = sum(len(c["issues"]) for c in checks.values())
         all_passed = all(c["passed"] for c in checks.values())
         return {
@@ -476,10 +521,10 @@ def run_kb_freshness_audit(
             "checks": checks,
             "elapsed_seconds": round(time.perf_counter() - t0, 4),
             "model_boundary": (
-                "Deterministic 14-point deep forensic offline audit across all YAML sources, "
+                "Deterministic 15-point deep forensic offline audit across all YAML sources, "
                 "SQLite KB, registered reference cipher implementations, capabilities matrix, "
                 "SKILL.md playbooks, verified receipts, BibTeX bibliography, knowledge graph, "
-                "attack/paper year hygiene, and runnable paper reproduction suite."
+                "attack/paper year hygiene, semantic ePrint-vs-Journal dedup, and runnable paper reproduction suite."
             ),
         }
     finally:

@@ -13,8 +13,8 @@ attacks:
   year: 2016
   source_slug: eprint-2016-197-quantum-period-finding
   verified: true
-  notes: Kaplan 等（CRYPTO 2016）在 Q2 量子叠加查询模型下通过 Simon 周期查找以 O(n) 量子查询攻破全轮 CBC-MAC/AES-CMAC
-    伪造抗性；经典查询下遵循 Iwata–Kurosawa（FSE 2003）2^64 生日界。
+  notes: Kaplan 等（CRYPTO 2016）在 Q2 量子叠加查询模型下通过 Simon 周期查找以 O(n) 量子查询攻破全轮 CBC-MAC/AES-CMAC 伪造抗性；经典查询下遵循 Iwata–Kurosawa（FSE
+    2003）2^64 生日界。
 - cipher_slug: aes-cmac
   variant: AES-128-CMAC
   attack_type: birthday-collision-forgery
@@ -44,8 +44,7 @@ attacks:
   year: 2006
   source_slug: bellare2006hmac-prf
   verified: true
-  notes: Bellare（CRYPTO 2006）证明 HMAC-SHA-256 的 PRF 安全仅依赖压缩函数弱 PRF 性，在 2^128 内部状态生日界内无已知实用攻破（较
-    MD5/SHA-1 抗碰撞失效免疫）。
+  notes: Bellare（CRYPTO 2006）证明 HMAC-SHA-256 的 PRF 安全仅依赖压缩函数弱 PRF 性，在 2^128 内部状态生日界内无已知实用攻破（较 MD5/SHA-1 抗碰撞失效免疫）。
 - cipher_slug: ghash
   variant: GHASH-128
   attack_type: weak-key-forgery
@@ -60,8 +59,8 @@ attacks:
   year: 2013
   source_slug: procter2013ghash-weak
   verified: true
-  notes: Procter–Cid（FSE 2013）与 Ferguson（2005）指出 GHASH 在 GF(2^128) 低阶子群弱密钥或截断短标签+长消息下可显著加速多项式伪造与密钥
-    H 恢复；Nonce 重用则触发 2 查询全破。
+  notes: Procter–Cid（FSE 2013）与 Ferguson（2005）指出 GHASH 在 GF(2^128) 低阶子群弱密钥或截断短标签+长消息下可显著加速多项式伪造与密钥 H 恢复；Nonce
+    重用则触发 2 查询全破。
 - cipher_slug: ghash
   variant: GHASH-128
   attack_type: short-tag-forgery
@@ -91,8 +90,7 @@ attacks:
   year: 2002
   source_slug: jonsson2002ccm
   verified: true
-  notes: Jonsson（SAC 2002）证明 AES-CCM 在 Nonce 唯一模型下紧致达到 2^64 块生日安全界（Nonce 重用立即泄露 CTR
-    密钥流）。
+  notes: Jonsson（SAC 2002）证明 AES-CCM 在 Nonce 唯一模型下紧致达到 2^64 块生日安全界（Nonce 重用立即泄露 CTR 密钥流）。
 - cipher_slug: aes-siv
   variant: AES-SIV-256
   attack_type: birthday-mrae-bound
@@ -107,8 +105,7 @@ attacks:
   year: 2006
   source_slug: rogaway2006siv
   verified: true
-  notes: Rogaway–Shrimpton（EUROCRYPT 2006 / RFC 5297）证明 AES-SIV 即使在完全 Nonce 误用/确定性加密下仍维持
-    2^64 S2V/CTR 生日安全界，仅泄露重复明文相等性。
+  notes: Rogaway–Shrimpton（EUROCRYPT 2006 / RFC 5297）证明 AES-SIV 即使在完全 Nonce 误用/确定性加密下仍维持 2^64 S2V/CTR 生日安全界，仅泄露重复明文相等性。
 - cipher_slug: sm4-gcm
   variant: SM4-GCM
   attack_type: nonce-reuse-forgery
@@ -123,8 +120,8 @@ attacks:
   year: 2021
   source_slug: yang2021rfc8998-sm4gcm
   verified: true
-  notes: 与 AES-GCM 共享 NIST SP 800-38D GHASH 结构：单次 Nonce 重用即触发 Joux Forbidden Attack
-    恢复 H 并在 O(1) 时间内任意伪造；Nonce 唯一模型下遵循底层 SM4（24/32 轮前沿）与 2^64 生日界。
+  notes: 与 AES-GCM 共享 NIST SP 800-38D GHASH 结构：单次 Nonce 重用即触发 Joux Forbidden Attack 恢复 H 并在 O(1) 时间内任意伪造；Nonce
+    唯一模型下遵循底层 SM4（24/32 轮前沿）与 2^64 生日界。
 - cipher_slug: rc2
   variant: RC2-64
   attack_type: related-key-differential
@@ -139,8 +136,7 @@ attacks:
   year: 1997
   source_slug: kelsey1997related-key-tea
   verified: true
-  notes: Kelsey–Schneier–Wagner（ICICS 1997）相关密钥里程碑：仅需 1 个相关密钥选择明文对与 2^34 计算即攻破全 18
-    轮 RC2-64。
+  notes: Kelsey–Schneier–Wagner（ICICS 1997）相关密钥里程碑：仅需 1 个相关密钥选择明文对与 2^34 计算即攻破全 18 轮 RC2-64。
 - cipher_slug: rc2
   variant: RC2-64
   attack_type: differential
@@ -170,8 +166,7 @@ attacks:
   year: 2010
   source_slug: knudsen2010md2
   verified: true
-  notes: Knudsen–Mathiassen–Muller–Thomsen（JoC 2010）首次以 2^63.3 压缩调用快于 2^64 生日界攻破完整
-    18 轮 MD2 碰撞抗性。
+  notes: Knudsen–Mathiassen–Muller–Thomsen（JoC 2010）首次以 2^63.3 压缩调用快于 2^64 生日界攻破完整 18 轮 MD2 碰撞抗性。
 - cipher_slug: md2
   variant: MD2
   attack_type: preimage
@@ -201,8 +196,7 @@ attacks:
   year: 2016
   source_slug: dobraunig2016kiasu
   verified: true
-  notes: Dobraunig–Eichlseder–Mendel（FSE 2016）利用 64 位静态上两行 Tweak 注入弱点，以 Demirci–Selcuk
-    MitM 攻破 8/10 轮 KIASU-BC。
+  notes: Dobraunig–Eichlseder–Mendel（FSE 2016）利用 64 位静态上两行 Tweak 注入弱点，以 Demirci–Selcuk MitM 攻破 8/10 轮 KIASU-BC。
 - cipher_slug: kiasu-bc
   variant: KIASU-BC
   attack_type: impossible-differential
@@ -217,8 +211,7 @@ attacks:
   year: 2016
   source_slug: tolba2016kiasu-impossible
   verified: true
-  notes: Tolba–Abdelkhalek–Youssef（AFRICACRYPT 2016）构造 5 轮相关 Tweak 不可能差分攻破 8/10 轮
-    KIASU-BC。
+  notes: Tolba–Abdelkhalek–Youssef（AFRICACRYPT 2016）构造 5 轮相关 Tweak 不可能差分攻破 8/10 轮 KIASU-BC。
 - cipher_slug: joltik
   variant: Joltik-BC-64-64
   attack_type: impossible-boomerang
@@ -231,10 +224,9 @@ attacks:
   data_log2: 56.0
   memory_log2: 48.0
   year: 2024
-  source_slug: eprint-2024-1230
+  source_slug: zhang2024ib-revisited-tosc
   verified: true
-  notes: ePrint 2024/1230 不可能回旋镖攻击与相关调柄密钥分析触及 Joltik-BC-64-64 13/24 轮（单密钥前沿 10/24
-    轮）。
+  notes: ePrint 2024/1230 不可能回旋镖攻击与相关调柄密钥分析触及 Joltik-BC-64-64 13/24 轮（单密钥前沿 10/24 轮）。
 - cipher_slug: joltik
   variant: Joltik-BC-64-64
   attack_type: impossible-differential
@@ -310,8 +302,7 @@ attacks:
   year: 2020
   source_slug: dobraunig2020pyjamask-attack
   verified: true
-  notes: Dobraunig 等（NIST LWC Workshop 2020 / ePrint 2020/1191）差分与积分评估触及 7/14 轮 Pyjamask-128（50%
-    安全余量）。
+  notes: Dobraunig 等（NIST LWC Workshop 2020 / ePrint 2020/1191）差分与积分评估触及 7/14 轮 Pyjamask-128（50% 安全余量）。
 - cipher_slug: subterranean
   variant: Subterranean-2.0-Hash
   attack_type: preimage
@@ -326,8 +317,7 @@ attacks:
   year: 2021
   source_slug: liu2021subterranean-attack
   verified: true
-  notes: Liu–Isobe–Meier–Yang（ToSC 2021）利用 χ 细胞自动机线性空间逆推技术攻破 5/8 空白轮缩减版 Subterranean
-    2.0 哈希原像。
+  notes: Liu–Isobe–Meier–Yang（ToSC 2021）利用 χ 细胞自动机线性空间逆推技术攻破 5/8 空白轮缩减版 Subterranean 2.0 哈希原像。
 - cipher_slug: pasta
   variant: PASTA-3
   attack_type: algebraic-groebner
@@ -342,8 +332,8 @@ attacks:
   year: 2023
   source_slug: tches2023-dobraunig-pasta
   verified: true
-  notes: Dobraunig 等（USENIX Security 2023）Gröbner 基与线性化代数分析：缩减 2/3 轮可低于 2^128，完整 3
-    轮 PASTA-3（乘法深度 4）维持 128 位安全。
+  notes: Dobraunig 等（USENIX Security 2023）Gröbner 基与线性化代数分析：缩减 2/3 轮可低于 2^128，完整 3 轮 PASTA-3（乘法深度 4）维持 128
+    位安全。
 - cipher_slug: aes
   variant: AES-128
   attack_type: dfa-physical
@@ -358,8 +348,8 @@ attacks:
   year: 2003
   source_slug: ches2003-piret-quisquater-dfa-aes
   verified: true
-  notes: Piret–Quisquater（CHES 2003）第 9 轮 MixColumns 前单字节故障注入（每列 2 故障共 8 故障），离线 O(2^18)
-    精确恢复完整 AES-128 128-bit 主密钥（已在本平台 fault_sidechannel.py 实测 100% 复现）。
+  notes: Piret–Quisquater（CHES 2003）第 9 轮 MixColumns 前单字节故障注入（每列 2 故障共 8 故障），离线 O(2^18) 精确恢复完整 AES-128 128-bit
+    主密钥（已在本平台 fault_sidechannel.py 实测 100% 复现）。
 - cipher_slug: aes
   variant: AES-128
   attack_type: cpa-side-channel
@@ -374,8 +364,7 @@ attacks:
   year: 2004
   source_slug: brier2004cpa
   verified: true
-  notes: Brier–Clavier–Olivier（CHES 2004）汉明重量相关功耗分析（CPA）：未掩码实现仅需 ~100 条功耗曲线即可逐字节恢复完整
-    AES-128 密钥（已在本平台实测复现）。
+  notes: Brier–Clavier–Olivier（CHES 2004）汉明重量相关功耗分析（CPA）：未掩码实现仅需 ~100 条功耗曲线即可逐字节恢复完整 AES-128 密钥（已在本平台实测复现）。
 - cipher_slug: aes
   variant: AES-128
   attack_type: quantum-grover
@@ -390,8 +379,8 @@ attacks:
   year: 2020
   source_slug: jaques2020aes-grover
   verified: true
-  notes: Jaques 等（EUROCRYPT 2020）Grover 可逆电路评估：无深度限制约 2^81 T-门（~1664×2 逻辑量子比特）；NIST
-    MAXDEPTH=2^40 下 T-门代价升至 2^113。
+  notes: Jaques 等（EUROCRYPT 2020）Grover 可逆电路评估：无深度限制约 2^81 T-门（~1664×2 逻辑量子比特）；NIST MAXDEPTH=2^40 下 T-门代价升至
+    2^113。
 - cipher_slug: kasumi
   variant: KASUMI
   attack_type: impossible-differential
@@ -406,8 +395,7 @@ attacks:
   year: 2010
   source_slug: dunkelman2010kasumi-sandwich
   verified: true
-  notes: 标准单密钥模型下 KASUMI 前沿为 6/8 轮不可能差分（对比 Dunkelman–Keller–Shamir CRYPTO 2010 相关密钥三明治
-    2^32 破译全 8 轮，凸显单密钥与相关密钥模型差异）。
+  notes: 标准单密钥模型下 KASUMI 前沿为 6/8 轮不可能差分（对比 Dunkelman–Keller–Shamir CRYPTO 2010 相关密钥三明治 2^32 破译全 8 轮，凸显单密钥与相关密钥模型差异）。
 - cipher_slug: led
   variant: LED-64
   attack_type: rebound-super-sbox
@@ -422,8 +410,7 @@ attacks:
   year: 2015
   source_slug: eprint-2015-429
   verified: true
-  notes: 缩减轮 LED 密码分析（ePrint 2015/429）与已知密钥回弹/Super-Sbox 区分器覆盖 LED-64 的 12/32 轮（3
-    个完整 Step），单密钥前沿为 16/32 轮（MitM）。
+  notes: 缩减轮 LED 密码分析（ePrint 2015/429）与已知密钥回弹/Super-Sbox 区分器覆盖 LED-64 的 12/32 轮（3 个完整 Step），单密钥前沿为 16/32 轮（MitM）。
 - cipher_slug: groestl
   variant: Groestl-256
   attack_type: rebound
@@ -453,8 +440,7 @@ attacks:
   year: 2009
   source_slug: mendel2009rebound
   verified: true
-  notes: Mendel 等（FSE 2009）与 Lamberger 等（FSE 2010 Super-Sbox）对缩减 5–6/10 轮 Whirlpool
-    压缩函数的回弹碰撞基准。
+  notes: Mendel 等（FSE 2009）与 Lamberger 等（FSE 2010 Super-Sbox）对缩减 5–6/10 轮 Whirlpool 压缩函数的回弹碰撞基准。
 - cipher_slug: misty1
   variant: MISTY1
   attack_type: integral
@@ -560,8 +546,7 @@ attacks:
   year: 2003
   source_slug: ches2003-piret-quisquater-dfa-aes
   verified: true
-  notes: Piret–Quisquater（CHES 2003）明确将 SPN 故障攻击推广至对合 MDS 分组密码 KHAZAD，物理模型仅需少量故障即恢复完整密钥（黑盒单密钥前沿为
-    5/8 轮）。
+  notes: Piret–Quisquater（CHES 2003）明确将 SPN 故障攻击推广至对合 MDS 分组密码 KHAZAD，物理模型仅需少量故障即恢复完整密钥（黑盒单密钥前沿为 5/8 轮）。
 - cipher_slug: noekeon
   variant: NOEKEON-Direct
   attack_type: differential
@@ -592,8 +577,7 @@ attacks:
   year: 2023
   source_slug: m47-prince-princev2-2020-2023
   verified: true
-  notes: PRINCEv2 交替 (α, β) 常数与新中层彻底修复 PRINCE 反射对称性弱点，单密钥可分性积分分析触及 8/12 轮（全 64-bit
-    平衡区分器）。
+  notes: PRINCEv2 交替 (α, β) 常数与新中层彻底修复 PRINCE 反射对称性弱点，单密钥可分性积分分析触及 8/12 轮（全 64-bit 平衡区分器）。
 - cipher_slug: blake3
   variant: BLAKE3-256
   attack_type: quantum-collision-cns
@@ -608,8 +592,7 @@ attacks:
   year: 2017
   source_slug: chailloux2017cns
   verified: true
-  notes: 通用无 qRAM 量子碰撞（CNS 2017）对 256 位输出 BLAKE3-256 给出 2^{2n/5}=2^{102.4} 理论界（经典缩减轮碰撞前沿为
-    4/7 轮）。
+  notes: 通用无 qRAM 量子碰撞（CNS 2017）对 256 位输出 BLAKE3-256 给出 2^{2n/5}=2^{102.4} 理论界（经典缩减轮碰撞前沿为 4/7 轮）。
 - cipher_slug: siphash
   variant: SipHash-2-4
   attack_type: differential-linear
@@ -624,8 +607,7 @@ attacks:
   year: 2019
   source_slug: eprint-2019-865-siphash-reduced
   verified: true
-  notes: 缩减轮 SipHash 差分-线性分析（ePrint 2019/865）：覆盖 4/6 轮（2 压缩 + 2 终结），完整 SipHash-2-4
-    无低于 2^128 密钥恢复攻击。
+  notes: 缩减轮 SipHash 差分-线性分析（ePrint 2019/865）：覆盖 4/6 轮（2 压缩 + 2 终结），完整 SipHash-2-4 无低于 2^128 密钥恢复攻击。
 - cipher_slug: lowmc
   variant: LowMC-128-128-m10-r20
   attack_type: quantum-grover

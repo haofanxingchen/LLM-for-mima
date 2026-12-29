@@ -1383,6 +1383,7 @@ from .paper_repro_batch27 import REPRODUCTIONS_BATCH27 as _REPRODUCTIONS_BATCH27
 from .paper_repro_batch28 import REPRODUCTIONS_BATCH28 as _REPRODUCTIONS_BATCH28
 from .paper_repro_batch29 import REPRODUCTIONS_BATCH29 as _REPRODUCTIONS_BATCH29
 from .paper_repro_batch30 import REPRODUCTIONS_BATCH30 as _REPRODUCTIONS_BATCH30
+from .paper_repro_batch31 import REPRODUCTIONS_BATCH31 as _REPRODUCTIONS_BATCH31
 
 REPRODUCTIONS.update(_REPRODUCTIONS_BATCH2)
 REPRODUCTIONS.update(_REPRODUCTIONS_BATCH3)
@@ -1413,6 +1414,7 @@ REPRODUCTIONS.update(_REPRODUCTIONS_BATCH27)
 REPRODUCTIONS.update(_REPRODUCTIONS_BATCH28)
 REPRODUCTIONS.update(_REPRODUCTIONS_BATCH29)
 REPRODUCTIONS.update(_REPRODUCTIONS_BATCH30)
+REPRODUCTIONS.update(_REPRODUCTIONS_BATCH31)
 
 # Phase 33 & Phase 36: prune aliased duplicate paper slugs (canonical entries retained 1-to-1 with SQLite papers)
 PAPER_SLUG_ALIASES: Dict[str, str] = {
@@ -1432,6 +1434,20 @@ PAPER_SLUG_ALIASES: Dict[str, str] = {
     "yang2021rfc8998-sm4-tls13": "yang2021rfc8998-sm4gcm",
     "rfc9861-k12-turboshake-2025": "rfc9861-turboshake",
     "dworkin2001sp80038a-cbc-ctr": "dworkin2001sp80038a-cfbofb",
+    # Phase 45: deep semantic ePrint-vs-Journal & duplicate-standard consolidation (13 pairs)
+    "eprint-2012-351-siphash": "aumasson2012siphash-spec",
+    "eprint-2014-722-siphash-diff": "dobraunig2014siphash-sac",
+    "eprint-2025-1542-ascon-sat-partition": "liu2025ascon-sat-tosc",
+    "fse1996-dobbertin-ripemd160-128": "m47-dobbertin1996-ripemd160",
+    "eprint-2024-604": "dong2024sponge-mitm-crypto",
+    "eprint-2013-322-blake2": "aumasson2013blake2-acns",
+    "boura2011higherorder-fse": "boura2011higher-order-keccak",
+    "eprint-2023-1701": "hadipour2024unified-idzc-tosc",
+    "daemen2020xoodyak-tosc": "tosc2020-xoodyak",
+    "eprint-2024-1230": "zhang2024ib-revisited-tosc",
+    "eprint-2024-255": "hadipour2024dl-boom-crypto",
+    "eprint-2016-827-blake2-modes": "luykx2016blake2-mac-security-tosc",
+    "sac2021gbt17964-sm4-modes": "oscca2021gbt17964-sm4cfb",
 }
 for _dup_slug in PAPER_SLUG_ALIASES:
     REPRODUCTIONS.pop(_dup_slug, None)
