@@ -352,3 +352,164 @@ def run_sidechannel_masking_fault_lab(mode: str = "all") -> Dict[str, Any]:
             "dual-rail DFA blocking against CHES 2018 SIFA bypass, and verifies all 15 Wave-14 primitives."
         ),
     }
+
+
+def analyze_power_traces(
+    csv_text: Optional[str] = None,
+    *,
+    demo_key_byte: int = 0x2B,
+    num_traces: int = 240,
+    num_samples: int = 32,
+    leak_sample: int = 14,
+    noise_std: float = 1.1,
+    seed: int = 2026,
+) -> Dict[str, Any]:
+    """Run real Non-Specific Fixed-vs-Random TVLA Welch's t-test and 256-hypothesis
+    AES SubBytes Hamming-Weight CPA on uploaded CSV power traces or a built-in realistic
+    AES leakage trace generator.
+
+    Expected CSV rows (optional header):
+        group,pt_byte,s0,s1,...,s_{T-1}
+    where `group` is 'fixed' (or '0') vs 'random' (or '1') and `pt_byte` is int/hex 0..255.
+    """
+    import csv as _csv
+    import io as _io
+    import math as _math
+    import random as _random
+    from ..ciphers.rijndael_256 import _SBOX as _AES_SBOX
+
+    t0 = time.perf_counter()
+    fixed_traces: List[List[float]] = []
+    rand_traces: List[List[float]] = []
+    all_pts: List[int] = []
+    all_traces: List[List[float]] = []
+    mode_used = "uploaded_csv"
+
+    if csv_text and csv_text.strip():
+        reader = _csv.reader(_io.StringIO(csv_text.strip()))
+        for row in reader:
+            if not row or len(row) < 3:
+                continue
+            g_raw = row[0].strip().lower()
+            if g_raw in ("group", "label", "set") or g_raw.startswith("#"):
+                continue
+            try:
+                pt = int(row[1].strip(), 0) & 0xFF
+                samples = [float(x.strip()) for x in row[2:] if x.strip() != ""]
+            except ValueError:
+                continue
+            if not samples:
+                continue
+            if g_raw in ("fixed", "f", "0"):
+                fixed_traces.append(samples)
+            else:
+                rand_traces.append(samples)
+            all_pts.append(pt)
+            all_traces.append(samples)
+    else:
+        mode_used = "simulated_aes_hw_traces"
+        rng = _random.Random(int(seed))
+        k_true = int(demo_key_byte) & 0xFF
+        t_len = max(8, min(128, int(num_samples)))
+        leak_t = max(0, min(t_len - 1, int(leak_sample)))
+        n_tot = max(40, min(1000, int(num_traces)))
+        fixed_pt = 0x53  # HW(SBOX[0x53 ^ 0x2B]) = HW(SBOX[0x78]) = HW(0xBC) = 5 -> distinct from mean 4.0
+        for i in range(n_tot):
+            is_fixed = (i % 2 == 0)
+            pt = fixed_pt if is_fixed else rng.randrange(256)
+            hw = _AES_SBOX[pt ^ k_true].bit_count()
+            tr = [round(rng.gauss(0.0, noise_std), 4) for _ in range(t_len)]
+            tr[leak_t] = round(tr[leak_t] + 1.8 * (hw - 4.0) + (1.4 if is_fixed else 0.0), 4)
+            if is_fixed:
+                fixed_traces.append(tr)
+            else:
+                rand_traces.append(tr)
+            all_pts.append(pt)
+            all_traces.append(tr)
+
+    if len(all_traces) < 10:
+        raise ValueError("Need at least 10 valid trace rows (format: group,pt_byte,s0,s1,...)")
+
+    t_len = min(len(tr) for tr in all_traces)
+    # 1. Non-Specific Fixed-vs-Random TVLA Welch's t-test
+    t_series: List[float] = []
+    if len(fixed_traces) >= 2 and len(rand_traces) >= 2:
+        nf = float(len(fixed_traces))
+        nr = float(len(rand_traces))
+        for j in range(t_len):
+            mf = sum(tr[j] for tr in fixed_traces) / nf
+            mr = sum(tr[j] for tr in rand_traces) / nr
+            vf = sum((tr[j] - mf) ** 2 for tr in fixed_traces) / max(1.0, nf - 1.0)
+            vr = sum((tr[j] - mr) ** 2 for tr in rand_traces) / max(1.0, nr - 1.0)
+            denom = _math.sqrt(vf / nf + vr / nr)
+            t_val = (mf - mr) / denom if denom > 1e-12 else 0.0
+            t_series.append(round(t_val, 4))
+    else:
+        t_series = [0.0] * t_len
+
+    tvla_peak_idx = max(range(t_len), key=lambda j: abs(t_series[j]))
+    tvla_max_abs = round(abs(t_series[tvla_peak_idx]), 4)
+    tvla_leak = tvla_max_abs > 4.5
+
+    # 2. Correlation Power Analysis (CPA) over all 256 AES key-byte hypotheses
+    n_all = float(len(all_traces))
+    tr_means = [sum(all_traces[i][j] for i in range(len(all_traces))) / n_all for j in range(t_len)]
+    tr_centered = [[all_traces[i][j] - tr_means[j] for j in range(t_len)] for i in range(len(all_traces))]
+    tr_norms = [_math.sqrt(sum(tr_centered[i][j] ** 2 for i in range(len(all_traces)))) for j in range(t_len)]
+
+    key_scores: List[tuple[float, int, int, List[float]]] = []
+    for k in range(256):
+        hws = [_AES_SBOX[pt ^ k].bit_count() for pt in all_pts]
+        hm = sum(hws) / n_all
+        hc = [h - hm for h in hws]
+        h_norm = _math.sqrt(sum(x * x for x in hc))
+        if h_norm < 1e-12:
+            corrs = [0.0] * t_len
+        else:
+            corrs = []
+            for j in range(t_len):
+                if tr_norms[j] < 1e-12:
+                    corrs.append(0.0)
+                else:
+                    cov = sum(hc[i] * tr_centered[i][j] for i in range(len(all_traces)))
+                    corrs.append(cov / (h_norm * tr_norms[j]))
+        p_idx = max(range(t_len), key=lambda j: abs(corrs[j]))
+        key_scores.append((abs(corrs[p_idx]), k, p_idx, corrs))
+
+    key_scores.sort(key=lambda x: -x[0])
+    best_r, best_k, best_idx, best_series = key_scores[0]
+    runner_r, runner_k, _, runner_series = key_scores[1]
+
+    top5 = [
+        {"key_byte_hex": f"0x{k:02x}", "max_abs_corr": round(r, 4), "peak_sample": idx}
+        for r, k, idx, _ in key_scores[:5]
+    ]
+    demo_recovered_exact = (best_k == (int(demo_key_byte) & 0xFF)) if mode_used == "simulated_aes_hw_traces" else None
+
+    return {
+        "mode": mode_used,
+        "traces_total": len(all_traces),
+        "traces_fixed": len(fixed_traces),
+        "traces_random": len(rand_traces),
+        "samples_per_trace": t_len,
+        "tvla": {
+            "threshold": 4.5,
+            "max_abs_t": tvla_max_abs,
+            "peak_sample": tvla_peak_idx,
+            "leakage_detected": tvla_leak,
+            "t_series": t_series,
+        },
+        "cpa": {
+            "recovered_key_hex": f"0x{best_k:02x}",
+            "max_abs_corr": round(best_r, 4),
+            "runner_up_key_hex": f"0x{runner_k:02x}",
+            "runner_up_corr": round(runner_r, 4),
+            "peak_sample": best_idx,
+            "top5": top5,
+            "best_series": [round(x, 4) for x in best_series],
+            "runner_up_series": [round(x, 4) for x in runner_series],
+            "demo_key_exact_match": demo_recovered_exact,
+        },
+        "verified": bool(tvla_leak and (demo_recovered_exact is not False)),
+        "elapsed_seconds": round(time.perf_counter() - t0, 4),
+    }

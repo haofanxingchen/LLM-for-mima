@@ -12,6 +12,12 @@
     <option value="paper" {{ 'selected' if only == 'paper' else '' }}>全部论文复现</option>
     <option value="role" {{ 'selected' if only == 'role' else '' }}>角色方法技能</option>
   </select>
+  <select name="tier">
+    <option value="" {{ 'selected' if not tier else '' }}>全部复现深度</option>
+    <option value="Tier-1" {{ 'selected' if tier == 'Tier-1' else '' }}>Tier-1 · 形式化求解 / 全原语</option>
+    <option value="Tier-2" {{ 'selected' if tier == 'Tier-2' else '' }}>Tier-2 · 缩减轮实证 / 采样</option>
+    <option value="Tier-3" {{ 'selected' if tier == 'Tier-3' else '' }}>Tier-3 · 组件 / 机理验证</option>
+  </select>
   <button type="submit">筛选</button>
 </form>
 
@@ -31,6 +37,7 @@
         <div>
           <a href="{{ url_for('skill_detail', slug=s.name) }}"><strong>{{ s.name }}</strong></a>
           {% if s.runnable %}<span class="badge good">可运行复现</span>{% elif s.is_paper %}<span class="badge info">论文复现</span>{% else %}<span class="badge">角色技能</span>{% endif %}
+          {% if s.repro_tier_short %}<span class="badge" title="{{ s.repro_tier_label }}">{{ s.repro_tier_short }}</span>{% endif %}
         </div>
         {% if s.runnable %}
           <button type="button" class="btn-secondary small run-skill-repro" data-skill="{{ s.name }}" style="padding:3px 10px;font-size:0.78rem;white-space:nowrap">▶ 运行复现</button>

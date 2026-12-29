@@ -336,17 +336,21 @@ def create_app(db_path: Path | None = None) -> Flask:
 
         q = request.args.get("q", "").strip().lower()
         only = request.args.get("only", "").strip().lower()
+        tier_filter = request.args.get("tier", "").strip()
         repro_by_skill = {
             it["skill_name"]: it for it in paper_repro_suite.list_reproductions()
         }
         items = []
         for s in skills_lib.list_skills():
             is_p = skills_lib.is_paper_skill(s)
+            rep_meta = repro_by_skill.get(s["name"])
             if only == "paper" and not is_p:
                 continue
             if only == "role" and is_p:
                 continue
-            if only == "runnable" and s["name"] not in repro_by_skill:
+            if only == "runnable" and not rep_meta:
+                continue
+            if tier_filter and (not rep_meta or rep_meta.get("repro_tier_short") != tier_filter):
                 continue
             if q and q not in (s["name"] + " " + s["description"] + " " + " ".join(s["tags"])).lower():
                 continue
@@ -356,8 +360,10 @@ def create_app(db_path: Path | None = None) -> Flask:
                 "tags": s["tags"],
                 "roles": s["roles"],
                 "is_paper": is_p,
-                "runnable": s["name"] in repro_by_skill,
-                "paper_slug": repro_by_skill[s["name"]]["paper_slug"] if s["name"] in repro_by_skill else None,
+                "runnable": bool(rep_meta),
+                "paper_slug": rep_meta["paper_slug"] if rep_meta else None,
+                "repro_tier_short": rep_meta.get("repro_tier_short") if rep_meta else None,
+                "repro_tier_label": rep_meta.get("repro_tier_label") if rep_meta else None,
             })
         return render_template(
             "skills.html",
@@ -366,6 +372,7 @@ def create_app(db_path: Path | None = None) -> Flask:
             total_runnable=len(repro_by_skill),
             q=request.args.get("q", ""),
             only=only,
+            tier=tier_filter,
         )
 
     @app.route("/skills/<slug>")
@@ -915,6 +922,80 @@ def create_app(db_path: Path | None = None) -> Flask:
     def api_graph_papers():
         refresh = request.args.get("refresh", "0").strip() in ("1", "true", "yes")
         return jsonify(_get_paper_graph_data(refresh=refresh))
+
+    def _filter_paper_subgraph() -> Dict[str, Any]:
+        pkg = _get_paper_graph_data(refresh=False)
+        method_f = request.args.get("method", "").strip().lower()
+        cipher_f = request.args.get("cipher", "").strip().lower()
+        tier_f = request.args.get("tier", "").strip()
+        try:
+            y_min = int(request.args.get("year_min")) if request.args.get("year_min") else None
+            y_max = int(request.args.get("year_max")) if request.args.get("year_max") else None
+        except ValueError:
+            y_min = y_max = None
+
+        matched_paper_ids = set()
+        for n in pkg["nodes"]:
+            if n["type"] != "paper":
+                continue
+            m = n.get("meta") or {}
+            if method_f and method_f not in [str(x).lower() for x in (m.get("methods") or [])]:
+                continue
+            if cipher_f and cipher_f not in [str(x).lower() for x in (m.get("repro_ciphers") or [])]:
+                continue
+            if tier_f and (n.get("repro_tier_short") or m.get("repro_tier_short")) != tier_f:
+                continue
+            yr = m.get("year")
+            if y_min is not None and (not isinstance(yr, int) or yr < y_min):
+                continue
+            if y_max is not None and (not isinstance(yr, int) or yr > y_max):
+                continue
+            matched_paper_ids.add(n["id"])
+
+        keep_ids = set(matched_paper_ids)
+        sub_edges = []
+        for e in pkg["edges"]:
+            if e["source"] in matched_paper_ids or e["target"] in matched_paper_ids:
+                sub_edges.append(e)
+                keep_ids.add(e["source"])
+                keep_ids.add(e["target"])
+        sub_nodes = [n for n in pkg["nodes"] if n["id"] in keep_ids]
+        return {
+            "filters": {"method": method_f or None, "cipher": cipher_f or None, "tier": tier_f or None, "year_min": y_min, "year_max": y_max},
+            "papers_matched": len(matched_paper_ids),
+            "nodes_count": len(sub_nodes),
+            "edges_count": len(sub_edges),
+            "nodes": sub_nodes,
+            "edges": sub_edges,
+        }
+
+    @app.route("/api/graph/subgraph.json")
+    def api_graph_subgraph_json():
+        return jsonify(_filter_paper_subgraph())
+
+    @app.route("/api/graph/subgraph.dot")
+    def api_graph_subgraph_dot():
+        from flask import Response
+
+        sub = _filter_paper_subgraph()
+        lines = ["digraph SymAgentSubgraph {", '  rankdir=LR;', '  node [shape=box, fontsize=10];']
+        for n in sub["nodes"][:400]:
+            nid = str(n["id"]).replace('"', "'")
+            lbl = str(n.get("label") or nid).replace('"', "'").replace("\n", " ")[:60]
+            lines.append(f'  "{nid}" [label="{lbl} ({n["type"]})"];')
+        kept = {n["id"] for n in sub["nodes"][:400]}
+        for e in sub["edges"]:
+            if e["source"] in kept and e["target"] in kept:
+                s = str(e["source"]).replace('"', "'")
+                t = str(e["target"]).replace('"', "'")
+                et = str(e.get("type") or "").replace('"', "'")
+                lines.append(f'  "{s}" -> "{t}" [label="{et}"];')
+        lines.append("}")
+        return Response(
+            "\n".join(lines),
+            mimetype="text/vnd.graphviz; charset=utf-8",
+            headers={"Content-Disposition": 'attachment; filename="symagent_subgraph.dot"'},
+        )
 
     @app.route("/api/graph")
     def api_graph():
@@ -2061,6 +2142,25 @@ def create_app(db_path: Path | None = None) -> Flask:
         from ..analysis import sidechannel_masking_fault_lab
 
         return jsonify(sidechannel_masking_fault_lab.run_sidechannel_masking_fault_lab(mode=mode))
+
+    @app.route("/api/masking-lab/trace-analyze", methods=["POST"])
+    def api_masking_lab_trace_analyze():
+        from ..analysis import sidechannel_masking_fault_lab
+
+        body = request.get_json(silent=True) or {}
+        csv_text = body.get("csv_text")
+        if not csv_text and "file" in request.files:
+            csv_text = request.files["file"].read().decode("utf-8", errors="replace")
+        try:
+            res = sidechannel_masking_fault_lab.analyze_power_traces(
+                csv_text=csv_text,
+                demo_key_byte=int(body.get("demo_key_byte", 0x2B)),
+                num_traces=int(body.get("num_traces", 240)),
+                num_samples=int(body.get("num_samples", 32)),
+            )
+            return jsonify(res)
+        except Exception as exc:
+            return jsonify({"error": str(exc)}), 400
 
     def _get_committing_lab_data(refresh: bool = False) -> Dict[str, Any]:
         if refresh or "committing_lab" not in _impossible_zc_cache:

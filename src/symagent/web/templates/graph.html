@@ -27,8 +27,10 @@
         ｜ 关系边 <strong>{{ stats.total_edges }}</strong> ｜ 孤立论文 <strong>{{ stats.isolated_papers }}</strong>
       </div>
     </div>
-    <div>
-      <a class="btn-secondary small" href="/api/graph/papers" target="_blank">导出 JSON</a>
+    <div style="display:flex;gap:8px;flex-wrap:wrap">
+      <a class="btn-secondary small" id="kg-export-json" href="/api/graph/subgraph.json" target="_blank">⬇ 导出筛选子图 JSON</a>
+      <a class="btn-secondary small" id="kg-export-dot" href="/api/graph/subgraph.dot" target="_blank">⬇ 导出子图 DOT</a>
+      <a class="btn-secondary small" href="/api/graph/papers" target="_blank">全图 JSON</a>
     </div>
   </div>
 </section>
@@ -47,6 +49,14 @@
       <option value="{{ c_slug }}">{{ c_slug }} ({{ cnt }})</option>
     {% endfor %}
   </select>
+  <select id="kg-tier">
+    <option value="">全部复现深度分级</option>
+    {% for tk, cnt in (analytics.repro_tiers or {}).items() %}
+      <option value="{{ tk }}">{{ tk }} ({{ cnt }})</option>
+    {% endfor %}
+  </select>
+  <input id="kg-ymin" type="number" placeholder="起始年" style="width:82px" min="1975" max="2026">
+  <input id="kg-ymax" type="number" placeholder="结束年" style="width:82px" min="1975" max="2026">
   <label class="small"><input type="checkbox" id="kg-show-lineage" checked> 显示演进边</label>
   <button type="button" class="btn-secondary small" id="kg-reset">重置视图</button>
   <span id="kg-status" class="muted small">加载图谱中…</span>
@@ -79,7 +89,24 @@
   const searchEl = document.getElementById('kg-search');
   const methodEl = document.getElementById('kg-method');
   const cipherEl = document.getElementById('kg-cipher');
+  const tierEl = document.getElementById('kg-tier');
+  const yminEl = document.getElementById('kg-ymin');
+  const ymaxEl = document.getElementById('kg-ymax');
+  const expJsonEl = document.getElementById('kg-export-json');
+  const expDotEl = document.getElementById('kg-export-dot');
   const lineageEl = document.getElementById('kg-show-lineage');
+
+  function updateExportLinks() {
+    const p = new URLSearchParams();
+    if (methodEl.value) p.set('method', methodEl.value);
+    if (cipherEl.value) p.set('cipher', cipherEl.value);
+    if (tierEl && tierEl.value) p.set('tier', tierEl.value);
+    if (yminEl && yminEl.value) p.set('year_min', yminEl.value);
+    if (ymaxEl && ymaxEl.value) p.set('year_max', ymaxEl.value);
+    const qs = p.toString() ? '?' + p.toString() : '';
+    if (expJsonEl) expJsonEl.href = '/api/graph/subgraph.json' + qs;
+    if (expDotEl) expDotEl.href = '/api/graph/subgraph.dot' + qs;
+  }
 
   const keepTypes = new Set(['method', 'cipher', 'paper']);
   const nodes = data.nodes.filter(n => keepTypes.has(n.type));
@@ -142,9 +169,15 @@
     const q = (searchEl.value || '').trim().toLowerCase();
     const m = methodEl.value;
     const c = cipherEl.value;
+    const tierF = tierEl ? tierEl.value : '';
+    const yMin = yminEl && yminEl.value ? Number(yminEl.value) : null;
+    const yMax = ymaxEl && ymaxEl.value ? Number(ymaxEl.value) : null;
     if (n.type === 'paper') {
       if (m && !(n.meta.methods || []).includes(m)) return false;
       if (c && !(n.meta.repro_ciphers || []).includes(c)) return false;
+      if (tierF && (n.repro_tier_short || n.meta.repro_tier_short) !== tierF) return false;
+      if (yMin && (!n.meta.year || Number(n.meta.year) < yMin)) return false;
+      if (yMax && (!n.meta.year || Number(n.meta.year) > yMax)) return false;
     } else if (n.type === 'method' && m) {
       return n.meta.slug === m;
     } else if (n.type === 'cipher' && c) {
@@ -282,12 +315,18 @@
     draw();
   }, { passive: false });
 
-  [searchEl, methodEl, cipherEl, lineageEl].forEach(el => el.addEventListener('input', draw));
+  [searchEl, methodEl, cipherEl, tierEl, yminEl, ymaxEl, lineageEl].filter(Boolean).forEach(el => el.addEventListener('input', () => { updateExportLinks(); draw(); }));
   document.getElementById('kg-reset').addEventListener('click', () => {
-    searchEl.value = ''; methodEl.value = ''; cipherEl.value = ''; lineageEl.checked = true;
+    searchEl.value = ''; methodEl.value = ''; cipherEl.value = '';
+    if (tierEl) tierEl.value = '';
+    if (yminEl) yminEl.value = '';
+    if (ymaxEl) ymaxEl.value = '';
+    lineageEl.checked = true;
+    updateExportLinks();
     selected = null; camX = 0; camY = 0; scale = 0.42; draw();
   });
 
+  updateExportLinks();
   resize();
 })();
 </script>
