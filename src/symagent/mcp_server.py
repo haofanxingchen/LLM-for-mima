@@ -38,6 +38,7 @@ from .analysis import (
     hash_collision_engine,
     impossible_zc_analyzer,
     invariant_subspace_prover,
+    kb_freshness_auditor,
     mitm_analyzer,
     model_exporter,
     neural_distinguisher,
@@ -470,6 +471,11 @@ MCP_TOOLS: List[Dict[str, Any]] = [
             },
         },
     },
+    {
+        "name": "symagent_kb_freshness_audit",
+        "description": "Run SymAgent's 8-point automated KB Truth, Consistency & Freshness Auditor across all ciphers, standards (SP 800-232 / RFC 10032 / SP 800-38G FF3 deprecation), papers (metadata & dedup), 1-to-1 paper reproductions, attack benchmarks (rounds/complexity/sources), local code templates, capabilities coverage, and 2024-2026 frontier recency.",
+        "inputSchema": {"type": "object", "properties": {}},
+    },
 ]
 
 
@@ -862,6 +868,9 @@ def call_tool(name: str, arguments: Dict[str, Any], *, db_path: Optional[Path] =
 
         if name == "symagent_mode_security_lab":
             return aead_mode_security_lab.run_mode_security_lab(mode=str(args.get("mode") or "all"))
+
+        if name == "symagent_kb_freshness_audit":
+            return kb_freshness_auditor.run_kb_freshness_audit(conn)
 
         raise KeyError(f"unknown MCP tool: {name}")
     finally:

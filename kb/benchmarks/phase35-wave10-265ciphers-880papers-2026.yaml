@@ -1,0 +1,382 @@
+attacks:
+- cipher_slug: ascon-cxof128
+  variant: Ascon-CXOF128-SP800-232
+  attack_type: sfs-collision
+  model: unkeyed
+  access_model: KPA
+  distinguisher_rounds: 4
+  rounds_broken: 4
+  total_rounds: 12
+  time_log2: 103.0
+  data_log2: 40.0
+  memory_log2: 40.0
+  year: 2025
+  source_slug: eprint-2025-1542-ascon-sat-partition
+  verified: true
+  notes: Liu 等（ToSC 2025 / ePrint 2025/1542）SAT 空间划分将 4/12 轮 Ascon 海绵 SFS 碰撞轨迹权重降至
+    250；NIST SP 800-232 §5.3 Ascon-CXOF128 完整 12 轮留有 8 轮安全余量。
+- cipher_slug: aes-ff1
+  variant: AES-128-FF1-Radix10
+  attack_type: small-domain-message-recovery
+  model: single-key
+  access_model: KPA
+  distinguisher_rounds: 10
+  rounds_broken: 10
+  total_rounds: 10
+  time_log2: 32.0
+  data_log2: 20.0
+  memory_log2: 20.0
+  year: 2016
+  source_slug: bellare2016fpe-feistel-ccs
+  verified: true
+  notes: Bellare–Hoang–Tessaro（ACM CCS 2016）证明小域（N < 10^6）下 10 轮 FF1 存在实用级消息恢复攻击；NIST
+    SP 800-38G Rev.1（2025）通过强制 radix^minlen >= 10^6 并移除 FF3/FF3-1 维持 FF1 安全性。
+- cipher_slug: aegis-128
+  variant: AEGIS-128
+  attack_type: multidimensional-linear
+  model: single-key
+  access_model: KPA
+  distinguisher_rounds: 10
+  rounds_broken: 10
+  total_rounds: 10
+  time_log2: 126.46
+  data_log2: 126.46
+  memory_log2: 64.0
+  year: 2025
+  source_slug: liu2025aegis-multidim-tosc
+  verified: true
+  notes: Liu–Tian–Yang（ToSC 2025(3)）针对完整 5 状态 AEGIS-128 给出 2^126.46 复杂度多维线性密钥流区分器（低于
+    2^128 理论界），现代部署建议采用 IRTF RFC 10032 AEGIS-128L 或 AEGIS-256。
+- cipher_slug: hchacha20
+  variant: HChaCha20
+  attack_type: differential-linear
+  model: single-key
+  access_model: CPA
+  distinguisher_rounds: 7
+  rounds_broken: 7
+  total_rounds: 20
+  time_log2: 216.0
+  data_log2: 48.0
+  memory_log2: 32.0
+  year: 2024
+  source_slug: xu2024chacha-dl-tosc
+  verified: true
+  notes: Xu 等（ToSC 2024(2)）推进 7.25/20 轮 ChaCha 核心差分-线性与 PNB 密钥恢复；完整 20 轮无前馈 HChaCha20
+    子密钥派生留有 12.75 轮充裕安全余量。
+- cipher_slug: hsalsa20
+  variant: HSalsa20
+  attack_type: differential-linear
+  model: single-key
+  access_model: CPA
+  distinguisher_rounds: 8
+  rounds_broken: 8
+  total_rounds: 20
+  time_log2: 244.0
+  data_log2: 32.0
+  memory_log2: 24.0
+  year: 2025
+  source_slug: eprint-2025-289
+  verified: true
+  notes: Dey–Maitra–Sarkar–Sharma（ToSC 2025(1)）两轮 PNB 准则显著改进 8/20 轮 Salsa20 核心密钥恢复；完整
+    20 轮 NaCl HSalsa20 仍保有 12 轮余量。
+- cipher_slug: kbkdf-fb
+  variant: SP800-108-FB-HMAC-SHA256
+  attack_type: prf-security-bound
+  model: single-key
+  access_model: CPA
+  distinguisher_rounds: 64
+  rounds_broken: 64
+  total_rounds: 64
+  time_log2: 127.0
+  data_log2: 64.0
+  memory_log2: 64.0
+  year: 2009
+  source_slug: chen2009kbkdf-nist
+  verified: true
+  notes: NIST SP 800-108 §4.2 Feedback 模式通过前块输出 K(i-1) 链式反馈消除弱熵输入周期性，在底层 HMAC-SHA-256
+    为 PRF 时维持 128-bit 可证明密钥派生界。
+- cipher_slug: kbkdf-dpi
+  variant: SP800-108-DPI-HMAC-SHA256
+  attack_type: prf-security-bound
+  model: single-key
+  access_model: CPA
+  distinguisher_rounds: 64
+  rounds_broken: 64
+  total_rounds: 64
+  time_log2: 127.0
+  data_log2: 64.0
+  memory_log2: 64.0
+  year: 2022
+  source_slug: chen2022sp800108r1
+  verified: true
+  notes: NIST SP 800-108 Rev.1 §4.3 Double-Pipeline 模式分离内部状态链 A(i) 与输出链 K(i)，防止输出密钥部分泄露反推下一状态。
+- cipher_slug: sha3-224
+  variant: SHA3-224
+  attack_type: collision
+  model: unkeyed
+  access_model: KPA
+  distinguisher_rounds: 6
+  rounds_broken: 6
+  total_rounds: 24
+  time_log2: 107.0
+  data_log2: 32.0
+  memory_log2: 32.0
+  year: 2024
+  source_slug: eprint-2024-1136
+  verified: true
+  notes: Zhang–Hou–Liu（CRYPTO 2024 / ePrint 2024/1136）通过概率线性化与最大差密度子空间实现 6/24 轮 SHA3-224
+    碰撞分析。
+- cipher_slug: sha3-224
+  variant: SHA3-224
+  attack_type: preimage
+  model: unkeyed
+  access_model: KPA
+  distinguisher_rounds: 5
+  rounds_broken: 5
+  total_rounds: 24
+  time_log2: 221.0
+  data_log2: 32.0
+  memory_log2: 64.0
+  year: 2025
+  source_slug: eprint-2025-439-sha3-preimage
+  verified: true
+  notes: Zhang–Hou–Liu（EUROCRYPT 2025 / ePrint 2025/439）首次利用内部差分实现 5/24 轮标准 SHA3-224
+    原像攻击（低于 2^224 穷举界）。
+- cipher_slug: hmac-ripemd160
+  variant: HMAC-RIPEMD160
+  attack_type: sfs-collision
+  model: single-key
+  access_model: CPA
+  distinguisher_rounds: 36
+  rounds_broken: 36
+  total_rounds: 80
+  time_log2: 72.0
+  data_log2: 32.0
+  memory_log2: 32.0
+  year: 2023
+  source_slug: m47-liu2023-ripemd160-sfs
+  verified: true
+  notes: Liu 等（ePrint 2023/1158）推进 RIPEMD-160 压缩函数 36/80 步 SFS 碰撞边界；完整 80 步双分支并行结构下
+    HMAC-RIPEMD160（RFC 2286/2857）保持 PRF 安全。
+- cipher_slug: camellia-cbc
+  variant: Camellia-128-CBC
+  attack_type: impossible-differential
+  model: single-key
+  access_model: CPA
+  distinguisher_rounds: 7
+  rounds_broken: 11
+  total_rounds: 18
+  time_log2: 119.5
+  data_log2: 118.0
+  memory_log2: 93.0
+  year: 2008
+  source_slug: lu2008camellia-misty1-ctrsa
+  verified: true
+  notes: Lu–Kim–Keller–Dunkelman（CT-RSA 2008）对 11/18 轮无 FL 层 Camellia-128 给出不可能差分攻击；RFC
+    4312 Camellia-CBC 须使用随机不可预测 IV 并搭配 Encrypt-then-MAC。
+- cipher_slug: camellia-ctr
+  variant: Camellia-128-CTR
+  attack_type: impossible-differential
+  model: single-key
+  access_model: CPA
+  distinguisher_rounds: 7
+  rounds_broken: 11
+  total_rounds: 18
+  time_log2: 119.5
+  data_log2: 118.0
+  memory_log2: 93.0
+  year: 2008
+  source_slug: lu2008camellia-misty1-ctrsa
+  verified: true
+  notes: Camellia-128-CTR（RFC 5528）共享 18 轮底层 Camellia 块密码，严格禁止计数器重用且须配 MAC/AEAD 防线性比特篡改。
+- cipher_slug: aria-cbc
+  variant: ARIA-128-CBC
+  attack_type: impossible-differential
+  model: single-key
+  access_model: CPA
+  distinguisher_rounds: 4
+  rounds_broken: 7
+  total_rounds: 12
+  time_log2: 121.0
+  data_log2: 119.0
+  memory_log2: 64.0
+  year: 2008
+  source_slug: li2008aria-id-eprint
+  verified: true
+  notes: Li–Sun–Zhang–Li（ePrint 2008/227）针对 7/12 轮 ARIA-128 给出不可能差分攻击；RFC 6209 ARIA-CBC
+    须防止可预测 IV 与填充预言机泄露。
+- cipher_slug: aria-ctr
+  variant: ARIA-128-CTR
+  attack_type: impossible-differential
+  model: single-key
+  access_model: CPA
+  distinguisher_rounds: 4
+  rounds_broken: 7
+  total_rounds: 12
+  time_log2: 121.0
+  data_log2: 119.0
+  memory_log2: 64.0
+  year: 2008
+  source_slug: li2008aria-id-eprint
+  verified: true
+  notes: ARIA-128-CTR 复用 12 轮对合 ARIA 分组核心，计数器严格唯一且无完整性保护时易受线性密文篡改。
+- cipher_slug: seed-cbc
+  variant: SEED-128-CBC
+  attack_type: differential
+  model: single-key
+  access_model: CPA
+  distinguisher_rounds: 6
+  rounds_broken: 7
+  total_rounds: 16
+  time_log2: 124.0
+  data_log2: 122.0
+  memory_log2: 64.0
+  year: 2002
+  source_slug: yanami2002seed-differential
+  verified: true
+  notes: Yanami–Shimoyama（2002）针对 7/16 轮 SEED 给出差分攻击；RFC 4196 SEED-CBC 须搭配独立随机 IV
+    与 HMAC/CMAC 认证。
+- cipher_slug: chaskey-8
+  variant: Chaskey-8
+  attack_type: differential-linear
+  model: single-key
+  access_model: CPA
+  distinguisher_rounds: 6
+  rounds_broken: 7
+  total_rounds: 8
+  time_log2: 67.0
+  data_log2: 48.0
+  memory_log2: 32.0
+  year: 2016
+  source_slug: eprint-2015-968-chaskey-dl
+  verified: true
+  notes: Leurent（EUROCRYPT 2016 / ePrint 2015/968）通过模加划分技术（partitioning）攻破 7/8 轮原版
+    Chaskey-8（D=2^48, T=2^67），直接促使设计者升级至 12 轮 ISO/IEC 29192-6 Chaskey-12。
+- cipher_slug: sha256
+  variant: SHA-256
+  attack_type: collision
+  model: public-message
+  access_model: KPA
+  distinguisher_rounds: 39
+  rounds_broken: 39
+  total_rounds: 64
+  time_log2: 98.7
+  data_log2: 20.0
+  memory_log2: 20.0
+  year: 2026
+  source_slug: porechna2026sha256-39step
+  verified: true
+  notes: Porechna 等（arXiv:2611.38903, 2026）利用自由状态字与爪形列表将 39/64 步 SHA-256 双块碰撞降至 T=2^98.7、仅需
+    1 MiB 内存（完整 64 步依然安全）。
+- cipher_slug: sha256
+  variant: SHA-256
+  attack_type: collision
+  model: public-message
+  access_model: KPA
+  distinguisher_rounds: 31
+  rounds_broken: 31
+  total_rounds: 64
+  time_log2: 46.0
+  data_log2: 20.0
+  memory_log2: 20.0
+  year: 2024
+  source_slug: li2024sha256-31step-asiacrypt
+  verified: true
+  notes: Li–Liu–Wang–Dong–Sun（ASIACRYPT 2024）给出首个具体 31/64 步标准 IV SHA-256 实用碰撞对（约 1.2
+    小时求得）。
+- cipher_slug: ascon-hash256
+  variant: Ascon-Hash256-SP800-232
+  attack_type: sfs-collision
+  model: unkeyed
+  access_model: KPA
+  distinguisher_rounds: 4
+  rounds_broken: 4
+  total_rounds: 12
+  time_log2: 103.0
+  data_log2: 32.0
+  memory_log2: 32.0
+  year: 2025
+  source_slug: eprint-2025-1542-ascon-sat-partition
+  verified: true
+  notes: Liu 等（ToSC 2025 / ePrint 2025/1542）基于组合项链 SAT 空间划分将 4/12 轮 Ascon-Hash256
+    SFS 碰撞差分权重由 295 降至 250。
+- cipher_slug: chacha8
+  variant: ChaCha8
+  attack_type: differential-linear
+  model: single-key
+  access_model: CPA
+  distinguisher_rounds: 7
+  rounds_broken: 7
+  total_rounds: 8
+  time_log2: 216.0
+  data_log2: 48.0
+  memory_log2: 32.0
+  year: 2024
+  source_slug: xu2024chacha-dl-tosc
+  verified: true
+  notes: Xu–Xu–Tan–Qi（ToSC 2024(2)）将 7.25/8 轮 ChaCha 后向线性相关从 2^-16.85 提升至 2^-11.25
+    并给出 7.5⊕ 轮等价区分器。
+- cipher_slug: sha3
+  variant: SHA3-256
+  attack_type: preimage
+  model: public-message
+  access_model: KPA
+  distinguisher_rounds: 5
+  rounds_broken: 5
+  total_rounds: 24
+  time_log2: 253.0
+  data_log2: 32.0
+  memory_log2: 64.0
+  year: 2025
+  source_slug: eprint-2025-439-sha3-preimage
+  verified: true
+  notes: Zhang–Hou–Liu（EUROCRYPT 2025 / ePrint 2025/439）利用内部差分首次实现 5/24 轮标准 SHA3-256
+    原像攻击。
+- cipher_slug: salsa20-8
+  variant: Salsa20/8
+  attack_type: differential-linear
+  model: single-key
+  access_model: CPA
+  distinguisher_rounds: 5
+  rounds_broken: 8
+  total_rounds: 8
+  time_log2: 244.0
+  data_log2: 32.0
+  memory_log2: 24.0
+  year: 2025
+  source_slug: eprint-2025-289
+  verified: true
+  notes: Dey–Maitra–Sarkar–Sharma（ToSC 2025(1)）引入两轮 PNB 筛选准则刷新全 8/8 轮 Salsa20/8 密钥恢复复杂度（低于既有
+    2^250 界）。
+- cipher_slug: anemoi
+  variant: Anemoi-Goldilocks-t4
+  attack_type: algebraic-groebner
+  model: unkeyed
+  access_model: KPA
+  distinguisher_rounds: 5
+  rounds_broken: 5
+  total_rounds: 12
+  time_log2: 80.0
+  data_log2: 16.0
+  memory_log2: 48.0
+  year: 2024
+  source_slug: eprint-2024-250-anemoi-six-worlds
+  verified: true
+  notes: Koschatko–Lüftenegger–Rechberger（ToSC 2024(4)）对比六类 Gröbner 基建模评估降轮 Anemoi
+    CICO 代数复杂度，验证全 12 轮（t=4）安全余量。
+- cipher_slug: tip5
+  variant: Tip5-Goldilocks
+  attack_type: collision
+  model: unkeyed
+  access_model: KPA
+  distinguisher_rounds: 2
+  rounds_broken: 2
+  total_rounds: 5
+  time_log2: 48.0
+  data_log2: 24.0
+  memory_log2: 24.0
+  year: 2024
+  source_slug: liu2024tip5-monolith-collision-tosc
+  verified: true
+  notes: Liu–Koschatko–Grassi 等（ToSC 2024(4)）拆解查表型 Split-and-Lookup S 盒给出 2/5 轮 Tip5
+    碰撞分析；完整 5 轮维持 128-bit ZK 哈希安全界。

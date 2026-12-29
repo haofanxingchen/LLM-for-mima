@@ -7,16 +7,17 @@ cipher:
   key_bits: 256
   rounds: 16
   year: 2013
-  standard: IETF RFC 10032 / draft-irtf-cfrg-aegis-aead (Wu & Preneel SAC 2013)
+  standard: IRTF RFC 10032 (Sept 2026) / Wu & Preneel SAC 2013
   verified: true
-  description: 面向 256-bit 密钥与 256-bit Nonce 后量子安全场景的 IETF RFC 10032 超高速认证加密算法 AEGIS-256：维护 6×128-bit 状态寄存器，每拍并行执行
-    6 次单轮 AES 加密更新，支持 128-bit 与 256-bit 双标签规格，经 Appendix A.3 官方向量逐比特核验。
+  description: 面向 256-bit 密钥与 256-bit Nonce 后量子安全场景的 IETF RFC 10032 超高速认证加密算法 AEGIS-256：维护
+    6×128-bit 状态寄存器，每拍并行执行 6 次单轮 AES 加密更新，支持 128-bit 与 256-bit 双标签规格，经 Appendix A.3
+    官方向量逐比特核验。
   spec:
     state_bits: 768
     key_bits: 256
     rounds: 16
-    round_function: 16 步初始化循环注入 K_0/K_1/K_0⊕N_0/K_1⊕N_1 -> 16B AD/PT 吸收与密流 z=S_1⊕S_4⊕S_5⊕(S_2&S_3) ->
-      7 步终结并挤出 128/256-bit 标签。
+    round_function: 16 步初始化循环注入 K_0/K_1/K_0⊕N_0/K_1⊕N_1 -> 16B AD/PT 吸收与密流 z=S_1⊕S_4⊕S_5⊕(S_2&S_3)
+      -> 7 步终结并挤出 128/256-bit 标签。
     key_schedule: 256-bit 密钥拆分为 K_0‖K_1 直接载入 6 级状态并与 Fibonacci 常量 C_0/C_1 混合。
     round_constants: Fibonacci 常量 C_0=000101020305080d... 与 C_1=db3d18556dc22ff1...。
     linear_layer: 单轮 AES SubBytes + ShiftRows + MixColumns 并行流水线与 128-bit 状态环形移位。
@@ -49,7 +50,8 @@ test_vectors:
   key_hex: '1001000000000000000000000000000000000000000000000000000000000000'
   plaintext_hex: '00000000000000000000000000000000'
   ciphertext_hex: 754fc3d8c973246dcc6d741412a4b2363fe91994768b332ed7f570a19ec5896e
-  source: 'IETF RFC 10032 Appendix A.3 Official TV1 (128-bit tag: exact 754fc3d8... / 3fe91994...)'
+  source: 'IETF RFC 10032 Appendix A.3 Official TV1 (128-bit tag: exact 754fc3d8...
+    / 3fe91994...)'
   verified: true
   iv_hex: '1000020000000000000000000000000000000000000000000000000000000000'
 - variant: AEGIS-256-256

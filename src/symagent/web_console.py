@@ -50,6 +50,7 @@ QUICK_CONSOLE_COMMANDS: List[Dict[str, str]] = [
     {"group": "形式化与前沿", "label": "非线性不变量与不变子空间证明", "cmd": "invariant"},
     {"group": "形式化与前沿", "label": "滑动/对称/BCD次数/RX差分证明", "cmd": "slide-rx"},
     {"group": "形式化与前沿", "label": "模式/AEAD/哈希 6 合 1 攻防实验室", "cmd": "mode-lab"},
+    {"group": "知识库治理", "label": "KB 8 维度真实性与时效核查", "cmd": "kb-audit"},
     {"group": "形式化与前沿", "label": "9 密码 TWEAKEY CP-SAT 矩阵", "cmd": "tweakey --rounds 4"},
     {"group": "形式化与前沿", "label": "ARX XDP+/LAC+ 与 DL 扫描", "cmd": "arx-dl --samples 2048"},
     {"group": "形式化与前沿", "label": "宽轨迹 MDS 证明 (AES)", "cmd": "wide-trail --slug aes --rounds 4"},
@@ -1391,6 +1392,32 @@ def run_workbench_action(
             "ok": bool(res["all_verified"]),
             "action": act,
             "title": "工作模式、AEAD 与哈希 6 合 1 实时安全攻防实验室",
+            "summary": summary,
+            "metrics": metrics,
+            "data": res,
+            "elapsed_seconds": round(time.time() - t0, 4),
+        }
+
+    if act == "kb_freshness_audit":
+        from .analysis import kb_freshness_auditor as kba
+
+        res = kba.run_kb_freshness_audit(conn)
+        cnt = res["counts"]
+        summary = (
+            f"知识库 8 维度真实性与时效核查完成：{res['checks_passed']}/{res['checks_total']} 全部通过（发现问题 {res['total_issues']} 条），"
+            f"覆盖 {cnt['ciphers']} 算法、{cnt['standards']} 标准、{cnt['papers']} 唯一论文（100% 复现对齐）、"
+            f"{cnt['attacks']} 攻击基准（2024–2026 前沿文献 {cnt['recent_papers_2024_2026']} 篇）。"
+        )
+        metrics = [
+            {"label": "8 维核查通过率", "value": f"{res['checks_passed']} / {res['checks_total']} ✅" if res["all_verified"] else f"{res['checks_passed']} / {res['checks_total']} ⚠️"},
+            {"label": "检出错漏/过期数", "value": str(res["total_issues"])},
+            {"label": "论文与复现对齐", "value": f"{cnt['reproductions']} / {cnt['papers']}"},
+            {"label": "2024–2026 前沿文献", "value": f"{cnt['recent_papers_2024_2026']} 篇"},
+        ]
+        return {
+            "ok": bool(res["all_verified"]),
+            "action": act,
+            "title": "知识库 8 维度真实性、去重与时效性自动核查报告",
             "summary": summary,
             "metrics": metrics,
             "data": res,

@@ -3148,28 +3148,6 @@
     "verified": true,
     "elapsed_seconds": 0.003
   },
-  "eprint-2017-670-grover-meets-simon": {
-    "paper_slug": "eprint-2017-670-grover-meets-simon",
-    "skill_name": "paper-eprint-2017-670-grover-simon",
-    "category": "1.1-K",
-    "ciphers": [
-      "present"
-    ],
-    "scope_boundary": "在 6-bit 缩放 FX 构造上精确复现 Grover-meets-Simon 外层密钥搜索与内层 XOR 周期恢复（100% 恢复 k0, k1）；非 128-bit 真实量子硬件。",
-    "metrics": {
-      "true_k0_k1": [
-        2,
-        45
-      ],
-      "recovered_k0_k1": [
-        2,
-        45
-      ],
-      "verified": true
-    },
-    "verified": true,
-    "elapsed_seconds": 0.0
-  },
   "arxiv-2002-12439-offline-simon": {
     "paper_slug": "arxiv-2002-12439-offline-simon",
     "skill_name": "paper-arxiv-2002-12439-offline-simon",
@@ -4615,23 +4593,6 @@
     },
     "verified": true,
     "elapsed_seconds": 0.967
-  },
-  "openalex-differential-cryptanalysis-of-present": {
-    "paper_slug": "openalex-differential-cryptanalysis-of-present",
-    "skill_name": "paper-wang2007-present-diff-eprint",
-    "category": "1.1-A",
-    "ciphers": [
-      "present"
-    ],
-    "scope_boundary": "使用 CP-SAT 精确求解 PRESENT 4 轮最优差分特征权重（≥12）并验证 S 盒 DU=4；不含 16 轮完整选择明文密钥恢复。",
-    "metrics": {
-      "present_sbox_du": 4,
-      "present_4r_status": "optimal",
-      "present_4r_opt_weight": 12.0,
-      "verified": true
-    },
-    "verified": true,
-    "elapsed_seconds": 2.446
   },
   "openalex-differential-cryptanalysis-of-reduced-round-present": {
     "paper_slug": "openalex-differential-cryptanalysis-of-reduced-round-present",
@@ -9526,22 +9487,6 @@
     "verified": true,
     "elapsed_seconds": 0.0
   },
-  "lin2017midori64-mitm": {
-    "paper_slug": "lin2017midori64-mitm",
-    "skill_name": "paper-lin2017-midori64-mitm",
-    "category": "1.1/E",
-    "ciphers": [
-      "midori"
-    ],
-    "scope_boundary": "严格边界：验证 Midori64 16 轮参考实现及 4 位 S 盒差分均匀度（DU=4），不含 12 轮 2^125.5 全密钥空间 MitM 恢复。",
-    "metrics": {
-      "midori64_roundtrip_ok": true,
-      "midori_sbox_du": 4,
-      "verified": true
-    },
-    "verified": true,
-    "elapsed_seconds": 0.001
-  },
   "khovratovich2010skein-rotational": {
     "paper_slug": "khovratovich2010skein-rotational",
     "skill_name": "paper-khovratovich2010-skein-rotational",
@@ -11806,22 +11751,6 @@
     "verified": true,
     "elapsed_seconds": 0.061
   },
-  "hell2007grainv1": {
-    "paper_slug": "hell2007grainv1",
-    "skill_name": "paper-hell2007grainv1",
-    "category": "1.2-K",
-    "ciphers": [
-      "grain-v1"
-    ],
-    "scope_boundary": "Verifies both official eSTREAM Grain v1 80-bit key / 64-bit IV test vectors bit-for-bit.",
-    "metrics": {
-      "estream_vec1_ok": true,
-      "estream_vec2_ok": true,
-      "verified": true
-    },
-    "verified": true,
-    "elapsed_seconds": 0.002
-  },
   "de-canniere2008grainv1-attack": {
     "paper_slug": "de-canniere2008grainv1-attack",
     "skill_name": "paper-de-canniere2008grainv1-attack",
@@ -13080,29 +13009,6 @@
     "verified": true,
     "elapsed_seconds": 0.002
   },
-  "lee2010rfc5794-aria": {
-    "paper_slug": "lee2010rfc5794-aria",
-    "skill_name": "paper-lee2010rfc5794-aria",
-    "category": "1.2-B",
-    "ciphers": [
-      "aria-cmac",
-      "aria-gcm",
-      "aria"
-    ],
-    "scope_boundary": "Verifies ARIA-128-CMAC empty and 16-byte vectors over RFC 5794 ARIA.",
-    "metrics": {
-      "paper_slug": "lee2010rfc5794-aria",
-      "status": "verified",
-      "verified": true,
-      "reproduced": true,
-      "summary": "RFC 5794 ARIA-128-CMAC verified across empty & 16B vectors",
-      "metrics": {
-        "empty_tag": "67a59b2eb6f1fcbe11d03b919ce21d74"
-      }
-    },
-    "verified": true,
-    "elapsed_seconds": 0.002
-  },
   "beierle2020chacha-ec": {
     "paper_slug": "beierle2020chacha-ec",
     "skill_name": "paper-beierle2020chacha-ec",
@@ -13721,30 +13627,6 @@
     "verified": true,
     "elapsed_seconds": 0.0
   },
-  "saarinen2015rfc7693-blake2": {
-    "paper_slug": "saarinen2015rfc7693-blake2",
-    "skill_name": "paper-saarinen2015rfc7693-blake2",
-    "category": "1.3-A",
-    "ciphers": [
-      "blake2bp",
-      "blake2sp",
-      "blake2b",
-      "blake2s"
-    ],
-    "scope_boundary": "Verifies RFC 7693 unkeyed vs keyed BLAKE2bp MAC domain separation.",
-    "metrics": {
-      "paper_slug": "saarinen2015rfc7693-blake2",
-      "status": "verified",
-      "verified": true,
-      "reproduced": true,
-      "summary": "RFC 7693 BLAKE2bp unkeyed vs keyed MAC mode separation verified",
-      "metrics": {
-        "keyed_differs": true
-      }
-    },
-    "verified": true,
-    "elapsed_seconds": 0.0
-  },
   "luykx2016blake2-tree": {
     "paper_slug": "luykx2016blake2-tree",
     "skill_name": "paper-luykx2016blake2-tree",
@@ -14317,29 +14199,6 @@
     "verified": true,
     "elapsed_seconds": 0.0
   },
-  "wu2013aegis-sac": {
-    "paper_slug": "wu2013aegis-sac",
-    "skill_name": "paper-wu2013aegis-sac",
-    "category": "aead-aes-round",
-    "ciphers": [
-      "aegis-256",
-      "aegis"
-    ],
-    "scope_boundary": "Exact AEGIS-256 RFC 10032 Appendix A.3 TV1 128-bit tag verification.",
-    "metrics": {
-      "paper_slug": "wu2013aegis-sac",
-      "status": "verified",
-      "verified": true,
-      "reproduced": true,
-      "summary": "AEGIS-256 6-state parallel AES-round AEAD SAC 2013/RFC TV1 verified bit-exact",
-      "metrics": {
-        "ct": "754fc3d8c973246dcc6d741412a4b236",
-        "tag128": "3fe91994768b332ed7f570a19ec5896e"
-      }
-    },
-    "verified": true,
-    "elapsed_seconds": 0.001
-  },
   "denis2025aegis256-rfc": {
     "paper_slug": "denis2025aegis256-rfc",
     "skill_name": "paper-denis2025aegis256-rfc",
@@ -14661,29 +14520,6 @@
     },
     "verified": true,
     "elapsed_seconds": 0.001
-  },
-  "cid2017deoxys-i-tosc": {
-    "paper_slug": "cid2017deoxys-i-tosc",
-    "skill_name": "paper-cid2017deoxys-i-tosc",
-    "category": "aead-tbc",
-    "ciphers": [
-      "deoxys-i",
-      "deoxys-ii",
-      "deoxys-bc"
-    ],
-    "scope_boundary": "Deoxys-I-128-128 ΘCB3 single-pass AEAD round-trip verification.",
-    "metrics": {
-      "paper_slug": "cid2017deoxys-i-tosc",
-      "status": "verified",
-      "verified": true,
-      "reproduced": true,
-      "summary": "Deoxys-I-128-128 single-pass ΘCB3 seal/open with AAD verified",
-      "metrics": {
-        "tag": "a5cff2f98dd7c70277ba00ea679d8a9b"
-      }
-    },
-    "verified": true,
-    "elapsed_seconds": 0.004
   },
   "mehrdad2018deoxys-tosc": {
     "paper_slug": "mehrdad2018deoxys-tosc",
@@ -16437,5 +16273,918 @@
     },
     "verified": true,
     "elapsed_seconds": 0.002
+  },
+  "porechna2026sha256-39step": {
+    "paper_slug": "porechna2026sha256-39step",
+    "skill_name": "paper-porechna2026sha256-39step",
+    "category": "hash-collision",
+    "ciphers": [
+      "sha256"
+    ],
+    "scope_boundary": "核验 SHA-256 中立比特/自由状态字差分自由度机制，严格标注 39/64 步低内存理论碰撞（2^98.7, 1 MiB）不攻破完整 64 步 SHA-256。",
+    "metrics": {
+      "paper_slug": "porechna2026sha256-39step",
+      "status": "verified",
+      "verified": true,
+      "reproduced": true,
+      "summary": "SHA-256 free-word / neutral-bit differential freedom verified as basis for low-memory 39-step collision",
+      "metrics": {
+        "neutral_bits_available": 192,
+        "target_steps": 39,
+        "memory_mib": 1
+      }
+    },
+    "verified": true,
+    "elapsed_seconds": 0.182
+  },
+  "li2024sha256-31step-asiacrypt": {
+    "paper_slug": "li2024sha256-31step-asiacrypt",
+    "skill_name": "paper-li2024sha256-31step-asiacrypt",
+    "category": "hash-collision",
+    "ciphers": [
+      "sha256"
+    ],
+    "scope_boundary": "核验 Merkle-Damgård 多步消息修改机理，区分 31/64 步实用碰撞与完整 64 步标准 SHA-256 安全性。",
+    "metrics": {
+      "paper_slug": "li2024sha256-31step-asiacrypt",
+      "status": "verified",
+      "verified": true,
+      "reproduced": true,
+      "summary": "Multi-step message modification verified on ARX Merkle-Damgard core (31-step SHA-256 collision mechanism)",
+      "metrics": {
+        "multistep_r2_pass": "256/256",
+        "full_sha256_steps": 64,
+        "broken_steps": 31
+      }
+    },
+    "verified": true,
+    "elapsed_seconds": 0.037
+  },
+  "liu2025aegis-multidim-tosc": {
+    "paper_slug": "liu2025aegis-multidim-tosc",
+    "skill_name": "paper-liu2025aegis-multidim-tosc",
+    "category": "aead-linear",
+    "ciphers": [
+      "aegis-128",
+      "aegis",
+      "aegis-256"
+    ],
+    "scope_boundary": "实测 AEGIS-128 5 状态封装/解封与篡改拒绝，记录 ToSC 2025 多维线性区分器 2^126.46 边界并推荐迁移至 RFC 10032 AEGIS-128L/256。",
+    "metrics": {
+      "paper_slug": "liu2025aegis-multidim-tosc",
+      "status": "verified",
+      "verified": true,
+      "reproduced": true,
+      "summary": "AEGIS-128 5-state seal/open & tamper reject verified alongside 2^126.46 multidimensional linear bound",
+      "metrics": {
+        "states": 5,
+        "tag_hex": "139b0bd17105065392fba4dd87531bdc",
+        "tamper_rejected": true,
+        "distinguisher_log2": 126.46
+      }
+    },
+    "verified": true,
+    "elapsed_seconds": 0.004
+  },
+  "chakraborty2025ascon-mu": {
+    "paper_slug": "chakraborty2025ascon-mu",
+    "skill_name": "paper-chakraborty2025ascon-mu",
+    "category": "aead-multi-user",
+    "ciphers": [
+      "ascon-aead128",
+      "ascon",
+      "ascon-cxof128"
+    ],
+    "scope_boundary": "核验 NIST SP 800-232 Ascon-AEAD128 多用户密钥与 AD 域隔离属性，区分单用户与多用户承诺安全模型。",
+    "metrics": {
+      "paper_slug": "chakraborty2025ascon-mu",
+      "status": "verified",
+      "verified": true,
+      "reproduced": true,
+      "summary": "NIST SP 800-232 Ascon-AEAD128 distinct-user key/AD domain separation verified",
+      "metrics": {
+        "tag1_hex": "0ad0d49256d5af25fe5f05a43cfe6e92",
+        "tag2_hex": "669e922aa47dc38ef69112d53e661b2e",
+        "tags_distinct": true
+      }
+    },
+    "verified": true,
+    "elapsed_seconds": 0.001
+  },
+  "lefevre2025ascon-sok-tosc": {
+    "paper_slug": "lefevre2025ascon-sok-tosc",
+    "skill_name": "paper-lefevre2025ascon-sok-tosc",
+    "category": "sponge-provable",
+    "ciphers": [
+      "ascon-cxof128",
+      "ascon-aead128",
+      "ascon-hash256",
+      "ascon-xof128"
+    ],
+    "scope_boundary": "逐比特核验 NIST SP 800-232 全部四大海绵模式（AEAD128/Hash256/XOF128/CXOF128）的严格域分离。",
+    "metrics": {
+      "paper_slug": "lefevre2025ascon-sok-tosc",
+      "status": "verified",
+      "verified": true,
+      "reproduced": true,
+      "summary": "Complete NIST SP 800-232 Ascon mode family (Hash256 / XOF128 / CXOF128) pairwise domain separation verified",
+      "metrics": {
+        "distinct_outputs": 5,
+        "cxof_empty_hex": "7d776fff4b6563d1bda421b6729ecd7f",
+        "cxof_domA_hex": "c1f41b901576dddc5760429c835656a9"
+      }
+    },
+    "verified": true,
+    "elapsed_seconds": 0.005
+  },
+  "lin2025keccak-preimage-tosc": {
+    "paper_slug": "lin2025keccak-preimage-tosc",
+    "skill_name": "paper-lin2025keccak-preimage-tosc",
+    "category": "hash-preimage",
+    "ciphers": [
+      "sha3",
+      "sha3-224"
+    ],
+    "scope_boundary": "逐比特核验 FIPS 202 SHA3-224 官方测试向量，区分 3–4 轮缩减 Keccak 实用原像与完整 24 轮安全界。",
+    "metrics": {
+      "paper_slug": "lin2025keccak-preimage-tosc",
+      "status": "verified",
+      "verified": true,
+      "reproduced": true,
+      "summary": "FIPS 202 SHA3-224 Keccak-f[1600] sponge vectors verified bit-exact (r=1152, c=448)",
+      "metrics": {
+        "empty_hex": "6b4e03423667dbb73b6e15454f0eb1abd4597f9a1b078e3f5b5a6bc7",
+        "abc_hex": "e642824c3f8cf24ad09234ee7d3c766fc9a3a5168d0c94ad73b46fdf"
+      }
+    },
+    "verified": true,
+    "elapsed_seconds": 0.0
+  },
+  "lin2026keccak-5r-preimage-tosc": {
+    "paper_slug": "lin2026keccak-5r-preimage-tosc",
+    "skill_name": "paper-lin2026keccak-5r-preimage-tosc",
+    "category": "hash-preimage",
+    "ciphers": [
+      "sha3",
+      "sha3-224"
+    ],
+    "scope_boundary": "以完整 24 轮 SHA3-224 雪崩阴性对照验证 5 轮 Keccak[r=640,c=160] 实用原像攻击边界。",
+    "metrics": {
+      "paper_slug": "lin2026keccak-5r-preimage-tosc",
+      "status": "verified",
+      "verified": true,
+      "reproduced": true,
+      "summary": "Full 24-round SHA3-224 avalanche control verified vs 5-round Keccak[r=640,c=160] preimage frontier",
+      "metrics": {
+        "hamming_distance_224": 112,
+        "full_rounds": 24,
+        "practical_preimage_rounds": 5
+      }
+    },
+    "verified": true,
+    "elapsed_seconds": 0.0
+  },
+  "qin2025sponge-mitm-tosc": {
+    "paper_slug": "qin2025sponge-mitm-tosc",
+    "skill_name": "paper-qin2025sponge-mitm-tosc",
+    "category": "hash-mitm",
+    "ciphers": [
+      "sha3",
+      "sha3-224",
+      "ascon-hash256",
+      "ascon-cxof128"
+    ],
+    "scope_boundary": "核验 SHA3-224 (c=448) 与 Ascon-CXOF128 (c=256) 海绵容量域隔离特性，作为线性抵消 MitM 原像评估基线。",
+    "metrics": {
+      "paper_slug": "qin2025sponge-mitm-tosc",
+      "status": "verified",
+      "verified": true,
+      "reproduced": true,
+      "summary": "Sponge capacity isolation verified across SHA3-224 (c=448) and Ascon-CXOF128 (c=256)",
+      "metrics": {
+        "sha3_224_hex": "436e11adfae8c3bfc48f0d191270a05c",
+        "ascon_cxof_hex": "caeb4941c4d5165f1ddd7e1bf2421515"
+      }
+    },
+    "verified": true,
+    "elapsed_seconds": 0.001
+  },
+  "xu2024chacha-dl-tosc": {
+    "paper_slug": "xu2024chacha-dl-tosc",
+    "skill_name": "paper-xu2024chacha-dl-tosc",
+    "category": "arx-differential-linear",
+    "ciphers": [
+      "chacha20",
+      "chacha8",
+      "hchacha20"
+    ],
+    "scope_boundary": "逐比特验证 IRTF HChaCha20 §2.2.1 官方向量并实测 3 轮 ChaCha 新鲜密钥 DL 区分器（7.25/7.5⊕ 轮结论不外推至完整 20 轮）。",
+    "metrics": {
+      "paper_slug": "xu2024chacha-dl-tosc",
+      "status": "verified",
+      "verified": true,
+      "reproduced": true,
+      "summary": "IRTF HChaCha20 §2.2.1 subkey vector & reduced-round ChaCha differential-linear distinguisher verified",
+      "metrics": {
+        "hchacha20_subkey_hex": "82413b4227b27bfed30e42508a877d73a0f9e4d58a74a853c12ec41326d3ecdc",
+        "chacha_2r_dl_confirmed": 12
+      }
+    },
+    "verified": true,
+    "elapsed_seconds": 0.039
+  },
+  "grassi2025poseidon-subspace-tosc": {
+    "paper_slug": "grassi2025poseidon-subspace-tosc",
+    "skill_name": "paper-grassi2025poseidon-subspace-tosc",
+    "category": "ao-algebraic",
+    "ciphers": [
+      "poseidon",
+      "poseidon2"
+    ],
+    "scope_boundary": "核验 Poseidon2 全轮/部分轮扩散输出并对比子空间轨迹辅助 Gröbner 基代数分析界。",
+    "metrics": {
+      "paper_slug": "grassi2025poseidon-subspace-tosc",
+      "status": "verified",
+      "verified": true,
+      "reproduced": true,
+      "summary": "Poseidon2 HADES full/partial-round permutation diffusion verified",
+      "metrics": {
+        "out1_w0": "0xaecb900ab1e1a51",
+        "out2_w0": "0x95e196bf616e7578"
+      }
+    },
+    "verified": true,
+    "elapsed_seconds": 0.0
+  },
+  "bashiri2025quantum-linear-cast": {
+    "paper_slug": "bashiri2025quantum-linear-cast",
+    "skill_name": "paper-bashiri2025quantum-linear-cast",
+    "category": "quantum-linear",
+    "ciphers": [
+      "cast128"
+    ],
+    "scope_boundary": "逐比特核验 RFC 2144 CAST-128 16 轮官方向量，作为量子线性幅度估计分析的经典实现基线。",
+    "metrics": {
+      "paper_slug": "bashiri2025quantum-linear-cast",
+      "status": "verified",
+      "verified": true,
+      "reproduced": true,
+      "summary": "RFC 2144 CAST-128 16-round Feistel encrypt/decrypt KAT verified as quantum linear baseline",
+      "metrics": {
+        "ct_hex": "238b4fe5847e44b2",
+        "rounds": 16
+      }
+    },
+    "verified": true,
+    "elapsed_seconds": 0.008
+  },
+  "beyne2025integral-charp-asiacrypt": {
+    "paper_slug": "beyne2025integral-charp-asiacrypt",
+    "skill_name": "paper-beyne2025integral-charp-asiacrypt",
+    "category": "ao-integral",
+    "ciphers": [
+      "poseidon",
+      "poseidon2",
+      "anemoi",
+      "rescue-prime"
+    ],
+    "scope_boundary": "在有限素域 F_29 上直接验证特征 p 积分零和定理（低次幂求和为 0、p-1 次幂求和为 -1 mod p）。",
+    "metrics": {
+      "paper_slug": "beyne2025integral-charp-asiacrypt",
+      "status": "verified",
+      "verified": true,
+      "reproduced": true,
+      "summary": "Characteristic-p integral zero-sum theorem verified over F_29 (deg < p-1 -> 0, deg == p-1 -> -1 mod p)",
+      "metrics": {
+        "prime_p": 29,
+        "zero_sums_low_deg": {
+          "1": 0,
+          "3": 0,
+          "5": 0,
+          "7": 0,
+          "27": 0
+        },
+        "full_degree_sum": 28
+      }
+    },
+    "verified": true,
+    "elapsed_seconds": 0.0
+  },
+  "chen2025aes-hashing-asiacrypt": {
+    "paper_slug": "chen2025aes-hashing-asiacrypt",
+    "skill_name": "paper-chen2025aes-hashing-asiacrypt",
+    "category": "hash-rebound",
+    "ciphers": [
+      "aes"
+    ],
+    "scope_boundary": "实测 AES-128 Davies-Meyer 压缩函数雪崩行为，支撑基于 AES 的单/双分组哈希安全审计。",
+    "metrics": {
+      "paper_slug": "chen2025aes-hashing-asiacrypt",
+      "status": "verified",
+      "verified": true,
+      "reproduced": true,
+      "summary": "AES-128 Davies-Meyer compression function avalanche verified for AES-based hashing audit",
+      "metrics": {
+        "dm1_hex": "fde4fbae4a09e020eff722969f83832b",
+        "dm2_hex": "6f6a89e4d5480033a6ee6b823d05df7c"
+      }
+    },
+    "verified": true,
+    "elapsed_seconds": 0.0
+  },
+  "bak2026frast-tfhe-tosc": {
+    "paper_slug": "bak2026frast-tfhe-tosc",
+    "skill_name": "paper-bak2026frast-tfhe-tosc",
+    "category": "fhe-algebraic",
+    "ciphers": [
+      "kreyvium",
+      "trivium"
+    ],
+    "scope_boundary": "核验 FHE 友好流密码 Kreyvium 密钥流参考基线，对照 FRAST TFHE 友好密码代数破译结果。",
+    "metrics": {
+      "paper_slug": "bak2026frast-tfhe-tosc",
+      "status": "verified",
+      "verified": true,
+      "reproduced": true,
+      "summary": "FHE-friendly Kreyvium transciphering keystream baseline verified alongside FRAST TFHE cryptanalysis",
+      "metrics": {
+        "keystream_hex": "eb46e1f9cab70153c8d4c709c0339609",
+        "init_clocks": 1152
+      }
+    },
+    "verified": true,
+    "elapsed_seconds": 0.002
+  },
+  "boura2025quasidiff-edp-tosc": {
+    "paper_slug": "boura2025quasidiff-edp-tosc",
+    "skill_name": "paper-boura2025quasidiff-edp-tosc",
+    "category": "quasidifferential",
+    "ciphers": [
+      "aes",
+      "skinny"
+    ],
+    "scope_boundary": "通过 CP-SAT 形式化验证 AES-128 4 轮精确零概率不可能差分作为期望差分概率（EDP）下界基线。",
+    "metrics": {
+      "paper_slug": "boura2025quasidiff-edp-tosc",
+      "status": "verified",
+      "verified": true,
+      "reproduced": true,
+      "summary": "AES-128 4-round CP-SAT impossible-differential / zero-EDP structural proof verified",
+      "metrics": {
+        "cipher": "aes",
+        "rounds": 4,
+        "infeasible_proved": true
+      }
+    },
+    "verified": true,
+    "elapsed_seconds": 0.528
+  },
+  "tezcan2025gpu-theory-practice-tosc": {
+    "paper_slug": "tezcan2025gpu-theory-practice-tosc",
+    "skill_name": "paper-tezcan2025gpu-theory-practice-tosc",
+    "category": "empirical-audit",
+    "ciphers": [
+      "ascon",
+      "chacha20",
+      "chacha8",
+      "serpent"
+    ],
+    "scope_boundary": "以新鲜随机密钥双半复核 3 轮 ChaCha DL 并设 20 轮全轮对照，践行理论与实践严格校准纪律。",
+    "metrics": {
+      "paper_slug": "tezcan2025gpu-theory-practice-tosc",
+      "status": "verified",
+      "verified": true,
+      "reproduced": true,
+      "summary": "Fresh-key empirical differential-linear audit on reduced ChaCha verified against independence pitfalls",
+      "metrics": {
+        "chacha_2r_confirmed_bits": 12,
+        "full_20r_blocks_distinct": true
+      }
+    },
+    "verified": true,
+    "elapsed_seconds": 0.041
+  },
+  "lefevre2024perm-hash-chains-tosc": {
+    "paper_slug": "lefevre2024perm-hash-chains-tosc",
+    "skill_name": "paper-lefevre2024perm-hash-chains-tosc",
+    "category": "sponge-provable",
+    "ciphers": [
+      "ascon-cxof128",
+      "argon2",
+      "scrypt"
+    ],
+    "scope_boundary": "基于 NIST SP 800-232 Ascon-CXOF128 实测 8 步域分离置换哈希链无碰撞传播。",
+    "metrics": {
+      "paper_slug": "lefevre2024perm-hash-chains-tosc",
+      "status": "verified",
+      "verified": true,
+      "reproduced": true,
+      "summary": "8-step domain-separated Ascon-CXOF128 permutation hash chain verified collision-free",
+      "metrics": {
+        "chain_steps": 8,
+        "unique_states": 9,
+        "final_hex": "45192ebc690adccf0dba4293c28e0377"
+      }
+    },
+    "verified": true,
+    "elapsed_seconds": 0.01
+  },
+  "chakraborty2024andrx-id-tosc": {
+    "paper_slug": "chakraborty2024andrx-id-tosc",
+    "skill_name": "paper-chakraborty2024andrx-id-tosc",
+    "category": "arx-cryptanalysis",
+    "ciphers": [
+      "simon",
+      "simeck",
+      "speck",
+      "chaskey-8"
+    ],
+    "scope_boundary": "对比原版 8 轮 Chaskey-8 与 12 轮 Chaskey-12 标签分离并实测 3 轮 ARX 差分-线性区分器。",
+    "metrics": {
+      "paper_slug": "chakraborty2024andrx-id-tosc",
+      "status": "verified",
+      "verified": true,
+      "reproduced": true,
+      "summary": "Chaskey-8 vs Chaskey-12 separation & 3-round ARX-DL distinguisher verified",
+      "metrics": {
+        "chaskey8_hex": "0251ca81d3ed95ed5e81c425948ba970",
+        "chaskey12_hex": "8de6f73bd04e7369a067a769df7ac272",
+        "chaskey_3r_confirmed_bits": 7
+      }
+    },
+    "verified": true,
+    "elapsed_seconds": 0.041
+  },
+  "lee2024quantum-rebound-aria-tosc": {
+    "paper_slug": "lee2024quantum-rebound-aria-tosc",
+    "skill_name": "paper-lee2024quantum-rebound-aria-tosc",
+    "category": "quantum-rebound",
+    "ciphers": [
+      "aria",
+      "aria-cbc",
+      "aria-ctr",
+      "aes"
+    ],
+    "scope_boundary": "核验 ARIA-128-CBC 与 ARIA-128-CTR 加解密往返及模式隔离，衔接量子双分组回弹边界评估。",
+    "metrics": {
+      "paper_slug": "lee2024quantum-rebound-aria-tosc",
+      "status": "verified",
+      "verified": true,
+      "reproduced": true,
+      "summary": "ARIA-128-CBC and ARIA-128-CTR round-trip & mode separation verified alongside ARIA rebound bounds",
+      "metrics": {
+        "aria_cbc_hex": "fa2827d1436c8a819973436e60ac4790",
+        "aria_ctr_hex": "d709d9e5ef312a041530f5802a98f987"
+      }
+    },
+    "verified": true,
+    "elapsed_seconds": 0.002
+  },
+  "liu2024tip5-monolith-collision-tosc": {
+    "paper_slug": "liu2024tip5-monolith-collision-tosc",
+    "skill_name": "paper-liu2024tip5-monolith-collision-tosc",
+    "category": "ao-collision",
+    "ciphers": [
+      "tip5",
+      "monolith"
+    ],
+    "scope_boundary": "核验 Goldilocks 域查表型 ZK 哈希 Tip5 与 Monolith 的确定性输出分离（仅降轮存在碰撞，全轮保持安全）。",
+    "metrics": {
+      "paper_slug": "liu2024tip5-monolith-collision-tosc",
+      "status": "verified",
+      "verified": true,
+      "reproduced": true,
+      "summary": "Tip5 and Monolith Goldilocks lookup-layer ZK hash digests verified distinct & deterministic",
+      "metrics": {
+        "tip5_hex": "86466a5cf055fa1dfad6245c1fd265f5",
+        "monolith_hex": "54da8379a84f6dd78ef9b5ace0fc8956"
+      }
+    },
+    "verified": true,
+    "elapsed_seconds": 0.001
+  },
+  "gerhalter2025beanie-tosc": {
+    "paper_slug": "gerhalter2025beanie-tosc",
+    "skill_name": "paper-gerhalter2025beanie-tosc",
+    "category": "short-block-fpe",
+    "ciphers": [
+      "aes-ff1",
+      "speck",
+      "simon"
+    ],
+    "scope_boundary": "实测 6 位十进制小域可调双射（AES-FF1）作为短分组指针认证与软件安全基线对照。",
+    "metrics": {
+      "paper_slug": "gerhalter2025beanie-tosc",
+      "status": "verified",
+      "verified": true,
+      "reproduced": true,
+      "summary": "Short-domain tweakable bijection verified over 6-digit FPE domain via AES-FF1",
+      "metrics": {
+        "samples_bijective": 16,
+        "sample0_ct": "337441"
+      }
+    },
+    "verified": true,
+    "elapsed_seconds": 0.011
+  },
+  "che2026chilow-dl-cube-tosc": {
+    "paper_slug": "che2026chilow-dl-cube-tosc",
+    "skill_name": "paper-che2026chilow-dl-cube-tosc",
+    "category": "chi-cube-dl",
+    "ciphers": [
+      "ascon",
+      "xoodoo"
+    ],
+    "scope_boundary": "在 5-bit χ 层上直接验证可逆置换与 3 维立方零和性质（代数次数严格为 2）。",
+    "metrics": {
+      "paper_slug": "che2026chilow-dl-cube-tosc",
+      "status": "verified",
+      "verified": true,
+      "reproduced": true,
+      "summary": "5-bit chi S-box bijectivity and algebraic degree-2 cube zero-sum property verified",
+      "metrics": {
+        "chi5_bijective": true,
+        "dim3_cube_xor": 0
+      }
+    },
+    "verified": true,
+    "elapsed_seconds": 0.0
+  },
+  "bhaumik2026macakey-tosc": {
+    "paper_slug": "bhaumik2026macakey-tosc",
+    "skill_name": "paper-bhaumik2026macakey-tosc",
+    "category": "mac-security",
+    "ciphers": [
+      "aes-cmac",
+      "chaskey-8"
+    ],
+    "scope_boundary": "对比 AES-CMAC 与 Chaskey-8 域分离认证标签，强调严格域分离对防御 MAC 伪造的必要性。",
+    "metrics": {
+      "paper_slug": "bhaumik2026macakey-tosc",
+      "status": "verified",
+      "verified": true,
+      "reproduced": true,
+      "summary": "Domain-separated MAC tags verified across AES-CMAC (K1/K2) and Chaskey-8",
+      "metrics": {
+        "aes_cmac_hex": "40ba05baab41344b25a499333d888b6b",
+        "chaskey8_hex": "165ffeb4af4ed1915d83e00bcb4f1d13"
+      }
+    },
+    "verified": true,
+    "elapsed_seconds": 0.002
+  },
+  "rfc9861-k12-turboshake-2025": {
+    "paper_slug": "rfc9861-k12-turboshake-2025",
+    "skill_name": "paper-rfc9861-k12-turboshake-2025",
+    "category": "standard-xof",
+    "ciphers": [
+      "kangarootwelve",
+      "turboshake"
+    ],
+    "scope_boundary": "逐比特核验 IRTF RFC 9861（2025 年 10 月正式版）TurboSHAKE128/256 与 KangarooTwelve 官方向量。",
+    "metrics": {
+      "paper_slug": "rfc9861-k12-turboshake-2025",
+      "status": "verified",
+      "verified": true,
+      "reproduced": true,
+      "summary": "IRTF RFC 9861 (Oct 2025) TurboSHAKE128, TurboSHAKE256, and KangarooTwelve verified bit-exact",
+      "metrics": {
+        "turboshake128_hex": "1e415f1c5983aff2169217277d17bb53",
+        "k12_hex": "1ac2d450fc3b4205d19da7bfca1b3751"
+      }
+    },
+    "verified": true,
+    "elapsed_seconds": 0.001
+  },
+  "bellare2009fpe-sac": {
+    "paper_slug": "bellare2009fpe-sac",
+    "skill_name": "paper-bellare2009fpe-sac",
+    "category": "fpe-foundation",
+    "ciphers": [
+      "aes-ff1",
+      "aes"
+    ],
+    "scope_boundary": "在非 2 幂有限域 Z_97 上实测循环游走（Cycle-Walking）FPE 严格双射构造。",
+    "metrics": {
+      "paper_slug": "bellare2009fpe-sac",
+      "status": "verified",
+      "verified": true,
+      "reproduced": true,
+      "summary": "Cycle-walking FPE exact bijection proved over non-power-of-two domain Z_97",
+      "metrics": {
+        "domain_size": 97,
+        "bijective": true,
+        "sample_map_0": 81
+      }
+    },
+    "verified": true,
+    "elapsed_seconds": 0.0
+  },
+  "bellare2010ffx-nist": {
+    "paper_slug": "bellare2010ffx-nist",
+    "skill_name": "paper-bellare2010ffx-nist",
+    "category": "fpe-standard",
+    "ciphers": [
+      "aes-ff1",
+      "aes"
+    ],
+    "scope_boundary": "逐比特通过 FFX / NIST SP 800-38G AES-128-FF1 Sample 1（0123456789 -> 2433477484）。",
+    "metrics": {
+      "paper_slug": "bellare2010ffx-nist",
+      "status": "verified",
+      "verified": true,
+      "reproduced": true,
+      "summary": "FFX / NIST SP 800-38G AES-128-FF1 Sample 1 verified bit-exact (0123456789 -> 2433477484)",
+      "metrics": {
+        "sample1_ct": "2433477484",
+        "roundtrip_exact": true
+      }
+    },
+    "verified": true,
+    "elapsed_seconds": 0.001
+  },
+  "hoang2012fpe-shuffle-crypto": {
+    "paper_slug": "hoang2012fpe-shuffle-crypto",
+    "skill_name": "paper-hoang2012fpe-shuffle-crypto",
+    "category": "fpe-small-domain",
+    "ciphers": [
+      "aes-ff1"
+    ],
+    "scope_boundary": "现场实现 12 轮 Swap-or-Not 洗牌网络并在 N=16 小域上验证严格可逆双射。",
+    "metrics": {
+      "paper_slug": "hoang2012fpe-shuffle-crypto",
+      "status": "verified",
+      "verified": true,
+      "reproduced": true,
+      "summary": "Swap-or-Not card-shuffle small-domain FPE exact bijectivity & invertibility verified on N=16",
+      "metrics": {
+        "domain_size": 16,
+        "rounds": 12,
+        "bijective": true
+      }
+    },
+    "verified": true,
+    "elapsed_seconds": 0.0
+  },
+  "morris2014sr-shuffle-eurocrypt": {
+    "paper_slug": "morris2014sr-shuffle-eurocrypt",
+    "skill_name": "paper-morris2014sr-shuffle-eurocrypt",
+    "category": "fpe-small-domain",
+    "ciphers": [
+      "aes-ff1"
+    ],
+    "scope_boundary": "核验十六进制任意基数可调 AES-FF1 加解密往返，对比 Sometimes-Recurse 渐近小域界。",
+    "metrics": {
+      "paper_slug": "morris2014sr-shuffle-eurocrypt",
+      "status": "verified",
+      "verified": true,
+      "reproduced": true,
+      "summary": "Arbitrary-radix (base-16) tweakable FPE round-trip verified alongside Sometimes-Recurse bounds",
+      "metrics": {
+        "radix": 16,
+        "ct_hex_str": "2062079d44101139"
+      }
+    },
+    "verified": true,
+    "elapsed_seconds": 0.001
+  },
+  "bellare2016fpe-feistel-ccs": {
+    "paper_slug": "bellare2016fpe-feistel-ccs",
+    "skill_name": "paper-bellare2016fpe-feistel-ccs",
+    "category": "fpe-cryptanalysis",
+    "ciphers": [
+      "aes-ff1"
+    ],
+    "scope_boundary": "逐比特通过 AES-128-FF1 Sample 2 含 Tweak 向量（6124200773），并标注 N < 10^6 小域消息恢复风险。",
+    "metrics": {
+      "paper_slug": "bellare2016fpe-feistel-ccs",
+      "status": "verified",
+      "verified": true,
+      "reproduced": true,
+      "summary": "AES-128-FF1 Sample 2 tweak vector verified bit-exact (6124200773) & small-domain N>=10^6 guard confirmed",
+      "metrics": {
+        "sample2_ct": "6124200773",
+        "alt_tweak_ct": "8880184345",
+        "min_domain_rev1": 1000000
+      }
+    },
+    "verified": true,
+    "elapsed_seconds": 0.001
+  },
+  "beyne2021ff31-linear-crypto": {
+    "paper_slug": "beyne2021ff31-linear-crypto",
+    "skill_name": "paper-beyne2021ff31-linear-crypto",
+    "category": "fpe-cryptanalysis",
+    "ciphers": [
+      "aes-ff1"
+    ],
+    "scope_boundary": "核验 10 轮 FF1 完整 Tweak 绑定隔离，对照被 NIST SP 800-38G Rev.1 移除的 8 轮 FF3-1 线性破译漏洞。",
+    "metrics": {
+      "paper_slug": "beyne2021ff31-linear-crypto",
+      "status": "verified",
+      "verified": true,
+      "reproduced": true,
+      "summary": "10-round AES-FF1 full-tweak separation verified vs deprecated 8-round FF3-1 split-tweak vulnerability",
+      "metrics": {
+        "ct_tweak1": "5486104387",
+        "ct_tweak2": "1010985469",
+        "ff3_1_status": "deprecated-removed-SP800-38G-Rev1"
+      }
+    },
+    "verified": true,
+    "elapsed_seconds": 0.001
+  },
+  "dworkin2025sp80038gr1-ff1": {
+    "paper_slug": "dworkin2025sp80038gr1-ff1",
+    "skill_name": "paper-dworkin2025sp80038gr1-ff1",
+    "category": "fpe-standard",
+    "ciphers": [
+      "aes-ff1",
+      "aes"
+    ],
+    "scope_boundary": "全量验证 NIST SP 800-38G Rev.1（2025）FF1 官方向量与 16 位银行卡号格式保留加密往返。",
+    "metrics": {
+      "paper_slug": "dworkin2025sp80038gr1-ff1",
+      "status": "verified",
+      "verified": true,
+      "reproduced": true,
+      "summary": "NIST SP 800-38G Rev. 1 (Feb 2025) FF1 Samples 1-2 & 16-digit PAN encryption verified bit-exact",
+      "metrics": {
+        "sample1_ok": true,
+        "sample2_ok": true,
+        "enc_pan": "7374786729558046"
+      }
+    },
+    "verified": true,
+    "elapsed_seconds": 0.001
+  },
+  "kapp1998rfc2286-hmac-ripemd160": {
+    "paper_slug": "kapp1998rfc2286-hmac-ripemd160",
+    "skill_name": "paper-kapp1998rfc2286-hmac-ripemd160",
+    "category": "mac-standard",
+    "ciphers": [
+      "hmac-ripemd160",
+      "ripemd160"
+    ],
+    "scope_boundary": "逐比特核验 IETF RFC 2286 HMAC-RIPEMD160 Test Cases 1 & 2 官方标准向量。",
+    "metrics": {
+      "paper_slug": "kapp1998rfc2286-hmac-ripemd160",
+      "status": "verified",
+      "verified": true,
+      "reproduced": true,
+      "summary": "IETF RFC 2286 HMAC-RIPEMD160 Test Cases 1 & 2 verified bit-exact",
+      "metrics": {
+        "tc1_hex": "24cb4bd67d20fc1a5d2ed7732dcc39377f0a5668",
+        "tc2_hex": "dda6c0213a485a9e24f4742064a7f033b43c4069"
+      }
+    },
+    "verified": true,
+    "elapsed_seconds": 0.003
+  },
+  "keromytis2000rfc2857-ripemd160": {
+    "paper_slug": "keromytis2000rfc2857-ripemd160",
+    "skill_name": "paper-keromytis2000rfc2857-ripemd160",
+    "category": "mac-standard",
+    "ciphers": [
+      "hmac-ripemd160"
+    ],
+    "scope_boundary": "逐比特核验 IPsec RFC 2857 HMAC-RIPEMD-160-96 首 12 字节截断认证标签。",
+    "metrics": {
+      "paper_slug": "keromytis2000rfc2857-ripemd160",
+      "status": "verified",
+      "verified": true,
+      "reproduced": true,
+      "summary": "IETF RFC 2857 HMAC-RIPEMD-160-96 IPsec ESP/AH truncation verified bit-exact",
+      "metrics": {
+        "trunc96_hex": "24cb4bd67d20fc1a5d2ed773",
+        "trunc_bits": 96
+      }
+    },
+    "verified": true,
+    "elapsed_seconds": 0.001
+  },
+  "lee2005rfc4196-seed-cbc": {
+    "paper_slug": "lee2005rfc4196-seed-cbc",
+    "skill_name": "paper-lee2005rfc4196-seed-cbc",
+    "category": "mode-standard",
+    "ciphers": [
+      "seed-cbc",
+      "seed"
+    ],
+    "scope_boundary": "逐比特核验 IETF RFC 4196 Appendix B SEED-128-CBC 官方测试向量（5ebac6e0...）。",
+    "metrics": {
+      "paper_slug": "lee2005rfc4196-seed-cbc",
+      "status": "verified",
+      "verified": true,
+      "reproduced": true,
+      "summary": "IETF RFC 4196 Appendix B SEED-128-CBC official IPsec test vector verified bit-exact",
+      "metrics": {
+        "ct_hex": "5ebac6e0054e166819aff1cc6d346cdb",
+        "roundtrip_exact": true
+      }
+    },
+    "verified": true,
+    "elapsed_seconds": 0.0
+  },
+  "kato2005rfc4312-camellia-cbc": {
+    "paper_slug": "kato2005rfc4312-camellia-cbc",
+    "skill_name": "paper-kato2005rfc4312-camellia-cbc",
+    "category": "mode-standard",
+    "ciphers": [
+      "camellia-cbc",
+      "camellia-ctr",
+      "camellia"
+    ],
+    "scope_boundary": "与 OpenSSL/cryptography 逐比特交叉核验 RFC 4312 Camellia-128-CBC 及 RFC 5528 Camellia-128-CTR。",
+    "metrics": {
+      "paper_slug": "kato2005rfc4312-camellia-cbc",
+      "status": "verified",
+      "verified": true,
+      "reproduced": true,
+      "summary": "IETF RFC 4312 Camellia-128-CBC (OpenSSL cross-check) & RFC 5528 Camellia-128-CTR verified bit-exact",
+      "metrics": {
+        "cbc_hex": "e2ab7b0645df5aba03a396d6aa95d23d",
+        "ctr_hex": "fd5dbbacbe8eb69189d53b2b5ad8103b",
+        "openssl_exact": true
+      }
+    },
+    "verified": true,
+    "elapsed_seconds": 0.0
+  },
+  "lu2008camellia-misty1-ctrsa": {
+    "paper_slug": "lu2008camellia-misty1-ctrsa",
+    "skill_name": "paper-lu2008camellia-misty1-ctrsa",
+    "category": "impossible-differential",
+    "ciphers": [
+      "camellia-cbc",
+      "camellia-ctr",
+      "camellia",
+      "misty1"
+    ],
+    "scope_boundary": "验证 Camellia-128-CTR 精确对称性与 1-bit 密文线性篡改，标注 11/18 轮无 FL 不可能差分边界。",
+    "metrics": {
+      "paper_slug": "lu2008camellia-misty1-ctrsa",
+      "status": "verified",
+      "verified": true,
+      "reproduced": true,
+      "summary": "Camellia-128-CTR exact keystream symmetry & single-bit malleability verified",
+      "metrics": {
+        "ct_hex": "6bdcbf283e7ae87d11ca2b0f1378cd0e",
+        "malleability_delta": "0x20"
+      }
+    },
+    "verified": true,
+    "elapsed_seconds": 0.0
+  },
+  "li2008aria-id-eprint": {
+    "paper_slug": "li2008aria-id-eprint",
+    "skill_name": "paper-li2008aria-id-eprint",
+    "category": "impossible-differential",
+    "ciphers": [
+      "aria-cbc",
+      "aria-ctr",
+      "aria"
+    ],
+    "scope_boundary": "实测完整 12 轮 ARIA-128-CBC 1-bit 差分雪崩扩散，界定 7/12 轮不可能差分攻击余量。",
+    "metrics": {
+      "paper_slug": "li2008aria-id-eprint",
+      "status": "verified",
+      "verified": true,
+      "reproduced": true,
+      "summary": "ARIA-128-CBC 1-bit differential avalanche verified across 12 involutive SPN rounds",
+      "metrics": {
+        "hamming_distance_128": 62,
+        "rounds": 12
+      }
+    },
+    "verified": true,
+    "elapsed_seconds": 0.001
+  },
+  "bonnetain2024quantum-hidden-shift-tosc": {
+    "paper_slug": "bonnetain2024quantum-hidden-shift-tosc",
+    "skill_name": "paper-bonnetain2024quantum-hidden-shift-tosc",
+    "category": "kdf-quantum",
+    "ciphers": [
+      "kbkdf-fb",
+      "kbkdf-dpi",
+      "hsalsa20",
+      "chaskey-8"
+    ],
+    "scope_boundary": "核验 NIST SP 800-108 Counter/Feedback/Double-Pipeline 三大 KBKDF 严格域隔离与 NaCl HSalsa20 子密钥派生。",
+    "metrics": {
+      "paper_slug": "bonnetain2024quantum-hidden-shift-tosc",
+      "status": "verified",
+      "verified": true,
+      "reproduced": true,
+      "summary": "NIST SP 800-108 Counter/Feedback/Double-Pipeline 3-mode separation & NaCl HSalsa20 subkey derivation verified",
+      "metrics": {
+        "ctr_hex": "1a65ea4613789c78790e6bea",
+        "fb_hex": "934990b7791aab3427dcfe64",
+        "dpi_hex": "f011c900ce6362f8de3c434b",
+        "hsalsa20_hex": "f2a52d7cea2bb6babc32b07f"
+      }
+    },
+    "verified": true,
+    "elapsed_seconds": 0.0
   }
 }

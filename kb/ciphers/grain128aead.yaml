@@ -5,11 +5,12 @@ cipher:
   structure: LFSR/NFSR
   block_bits: 0
   key_bits: 128
-  rounds: 256
+  rounds: 320
   year: 2018
-  standard: NIST LWC round-2 candidate
+  standard: NIST LWC Finalist (Grain-128AEADv2)
   verified: true
-  description: 基于 Grain-128 的认证加密算法，128 比特密钥、96 比特 IV，128 比特 LFSR 与 128 比特 NFSR 组成 256 比特状态，使用预输出函数生成密钥流并计算 64 比特认证标签。
+  description: 基于 Grain-128 的认证加密算法，128 比特密钥、96 比特 IV，128 比特 LFSR 与 128 比特 NFSR 组成
+    256 比特状态，使用预输出函数生成密钥流并计算 64 比特认证标签。
   spec:
     key_bits: 128
     iv_bits: 96
@@ -17,19 +18,26 @@ cipher:
     lfsr_bits: 128
     nfsr_bits: 128
     tag_bits: 64
-    init_clocks: 256
+    init_clocks: 320
     output: 1 比特密钥流/拍；认证阶段复用状态
     round_function:
     - 256 比特状态：128 比特 LFSR + 128 比特 NFSR
     - 每拍更新 LFSR/NFSR 反馈，预输出函数 h(x) 选择状态位并做非线性组合
-    - 初始化 256 拍；ADDKEY 阶段再注入 128 比特密钥；认证阶段复用状态生成标签
+    - Grain-128AEADv2 初始化 320 拍（含 64 拍密钥重注入；初版 Grain-128AEAD 为 384 拍）；认证阶段复用状态生成 64-bit
+      标签
     round_constants: 初始化填充 LFSR = nonce || 1^31 || 0，NFSR = key；无独立轮常数表
     linear_layer: LFSR 线性反馈抽头 {96,81,70,38,7,0}；NFSR 非线性反馈 + h 函数（AND/XOR）
 variants:
 - name: Grain-128AEADv2
   block_bits: 0
   key_bits: 128
-  rounds: 256
+  rounds: 320
+  notes: NIST LWC 决赛定稿版（320 拍初始化）
+- name: Grain-128AEAD
+  block_bits: 0
+  key_bits: 128
+  rounds: 384
+  notes: 初版 Grain-128AEAD（384 拍初始化）
 components:
 - kind: lfsr
   name: Grain-128AEADv2 LFSR/NFSR feedback

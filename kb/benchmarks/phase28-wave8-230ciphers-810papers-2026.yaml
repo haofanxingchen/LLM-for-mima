@@ -13,7 +13,8 @@ attacks:
   year: 2025
   source_slug: eichlseder2025ascon-aead128-acvp
   verified: true
-  notes: NIST SP 800-232 (2025) 定稿 Ascon-AEAD128 与 v1.2 置换代数同构，最优初始化密钥恢复止于 7/12 轮，保有 5 轮充裕安全余量。
+  notes: NIST SP 800-232 (2025) 定稿 Ascon-AEAD128 与 v1.2 置换代数同构，最优初始化密钥恢复止于 7/12 轮，保有
+    5 轮充裕安全余量。
 - cipher_slug: spritz
   variant: Spritz
   attack_type: statistical-distinguisher
@@ -28,7 +29,8 @@ attacks:
   year: 2016
   source_slug: banik2016spritz-fse
   verified: true
-  notes: Banik–Isobe（FSE 2016）发现 Spritz 连续字节对短程偏差，仅需 2^44.8 字节密流即可区分（大幅低于 128-bit 安全目标）。
+  notes: Banik–Isobe（FSE 2016）发现 Spritz 连续字节对短程偏差，仅需 2^44.8 字节密流即可区分（大幅低于 128-bit
+    安全目标）。
 - cipher_slug: spritz
   variant: Spritz
   attack_type: state-bias-distinguisher
@@ -58,7 +60,8 @@ attacks:
   year: 2016
   source_slug: luykx2016blake2x-indiff
   verified: true
-  notes: Luykx–Mennink–Neves（2016）证明 BLAKE2Xs 在完整 10 轮 BLAKE2s 置换与 xof_length 域隔离下满足 128-bit 不可区分安全界。
+  notes: Luykx–Mennink–Neves（2016）证明 BLAKE2Xs 在完整 10 轮 BLAKE2s 置换与 xof_length 域隔离下满足
+    128-bit 不可区分安全界。
 - cipher_slug: kbkdf-ctr
   variant: SP800-108-CTR-HMAC-SHA256
   attack_type: prf-security-bound
@@ -73,7 +76,8 @@ attacks:
   year: 2022
   source_slug: chen2022sp800108r1
   verified: true
-  notes: NIST SP 800-108 Rev. 1 Counter-Mode HMAC-SHA-256 在底层 PRF 假设下保 128-bit 抗碰撞与 256-bit 密钥提取强度。
+  notes: NIST SP 800-108 Rev. 1 Counter-Mode HMAC-SHA-256 在底层 PRF 假设下保 128-bit 抗碰撞与
+    256-bit 密钥提取强度。
 - cipher_slug: kbkdf-cmac
   variant: SP800-108-CTR-AES-CMAC
   attack_type: birthday-prf-bound
@@ -118,7 +122,8 @@ attacks:
   year: 2005
   source_slug: kelly2005rfc4231-hmac384
   verified: true
-  notes: HMAC-SHA-384（RFC 4231 / CNSA 2.0）在单密钥 PRF 安全模型下具有 192-bit 生日抗碰撞与 384-bit 标签抗伪造强度。
+  notes: HMAC-SHA-384（RFC 4231 / CNSA 2.0）在单密钥 PRF 安全模型下具有 192-bit 生日抗碰撞与 384-bit
+    标签抗伪造强度。
 - cipher_slug: pbkdf2-sha1
   variant: PBKDF2-SHA1-c4096
   attack_type: offline-gpu-dictionary
@@ -133,7 +138,8 @@ attacks:
   year: 2018
   source_slug: kelkar2018wpa2-pbkdf2
   verified: true
-  notes: 无内存困难性的 PBKDF2-HMAC-SHA-1 (c=4096) 在现代 GPU/ASIC 上可高速并行爆破弱口令（仅需 KB 级内存），现已被 Argon2id/scrypt 替代。
+  notes: 无内存困难性的 PBKDF2-HMAC-SHA-1 (c=4096) 在现代 GPU/ASIC 上可高速并行爆破弱口令（仅需 KB 级内存），现已被
+    Argon2id/scrypt 替代。
 - cipher_slug: sha384
   variant: SHA-384
   attack_type: collision
@@ -148,8 +154,8 @@ attacks:
   year: 2015
   source_slug: dobraunig2015sha512-preimage
   verified: true
-  notes: Dobraunig–Eichlseder–Mendel（ASIACRYPT 2015）对缩减 38/80 步 SHA-512/SHA-384 压缩函数给出半自由起始碰撞分析，全 80 步安全余量超
-    52%。
+  notes: Dobraunig–Eichlseder–Mendel（ASIACRYPT 2015）对缩减 38/80 步 SHA-512/SHA-384 压缩函数给出半自由起始碰撞分析，全
+    80 步安全余量超 52%。
 - cipher_slug: sha512-256
   variant: SHA-512/256
   attack_type: collision
@@ -209,7 +215,8 @@ attacks:
   year: 2009
   source_slug: kato2009rfc5528-camelliaccm
   verified: true
-  notes: Camellia-128-CCM（RFC 5528）在 18 轮 Camellia 支撑下具备 64-bit 生日界认证加密安全（须严禁 Nonce 重复）。
+  notes: Camellia-128-CCM（RFC 5528）在 18 轮 Camellia 支撑下具备 64-bit 生日界认证加密安全（须严禁 Nonce
+    重复）。
 - cipher_slug: aria-ccm
   variant: ARIA-128-CCM
   attack_type: birthday-aead-bound
@@ -224,7 +231,8 @@ attacks:
   year: 2004
   source_slug: kwon2004aria-ccm-icisc
   verified: true
-  notes: ARIA-128-CCM（RFC 6209 / KS X 1213）底层 12 轮对合 SPN 具有 BN=8 扩散，模式层受限于 128-bit CCM 生日界 2^64 块。
+  notes: ARIA-128-CCM（RFC 6209 / KS X 1213）底层 12 轮对合 SPN 具有 BN=8 扩散，模式层受限于 128-bit
+    CCM 生日界 2^64 块。
 - cipher_slug: sm4-cfb
   variant: SM4-128-CFB128
   attack_type: malleability-birthday
@@ -239,7 +247,8 @@ attacks:
   year: 2021
   source_slug: oscca2021gbt17964-sm4cfb
   verified: true
-  notes: GB/T 17964-2021 SM4-CFB128 仅提供机密性、受 2^64 块生日碰撞限制，需要完整性保护的场景应采用 SM4-GCM 或 SM4-CCM。
+  notes: GB/T 17964-2021 SM4-CFB128 仅提供机密性、受 2^64 块生日碰撞限制，需要完整性保护的场景应采用 SM4-GCM 或
+    SM4-CCM。
 - cipher_slug: midori
   variant: MIDORI-64
   attack_type: nonlinear-invariant
@@ -254,8 +263,8 @@ attacks:
   year: 2016
   source_slug: guo2016midori-tosc
   verified: true
-  notes: Todo–Leander–Sasaki（ASIACRYPT 2016）对全 16 轮 MIDORI-64 提出 2^64 弱密钥类概率 1 二次非线性不变量区分器（SymAgent Phase
-    27 现场自动求证 g=0x6696）。
+  notes: Todo–Leander–Sasaki（ASIACRYPT 2016）对全 16 轮 MIDORI-64 提出 2^64 弱密钥类概率 1 二次非线性不变量区分器（SymAgent
+    Phase 27 现场自动求证 g=0x6696）。
 - cipher_slug: printcipher
   variant: PRINTcipher-48
   attack_type: invariant-subspace
@@ -267,11 +276,11 @@ attacks:
   time_log2: 1.0
   data_log2: 1.0
   memory_log2: 1.0
-  year: 2011
+  year: 2018
   source_slug: beyne2018invariant-crypto
   verified: true
-  notes: Leander 等（CRYPTO 2011）对全 48 轮 PRINTcipher-48 给出概率 1 不变子空间区分器（SymAgent Phase 27 CP-SAT 现场求证 codim=30
-    弱密钥全 48 轮 500/500 命中）。
+  notes: Beyne（CRYPTO 2018）几何不变量框架系统推广 Leander 等（CRYPTO 2011）对全 48 轮 PRINTcipher-48
+    的概率 1 不变子空间攻击（SymAgent Phase 27 CP-SAT 现场求证 codim=30 弱密钥全 48 轮 500/500 命中）。
 - cipher_slug: aes
   variant: AES-128
   attack_type: subspace-trail
@@ -286,7 +295,8 @@ attacks:
   year: 2017
   source_slug: grassi2017multiple8-eurocrypt
   verified: true
-  notes: Grassi–Rechberger–Rønjom（EUROCRYPT 2017）基于子空间轨迹首次发现 5 轮 AES 独立于密钥与 S 盒的 8 倍数碰撞区分器（仅需 2^32 明文）。
+  notes: Grassi–Rechberger–Rønjom（EUROCRYPT 2017）基于子空间轨迹首次发现 5 轮 AES 独立于密钥与 S 盒的 8
+    倍数碰撞区分器（仅需 2^32 明文）。
 - cipher_slug: tea
   variant: TEA
   attack_type: equivalent-keys
@@ -301,5 +311,5 @@ attacks:
   year: 1996
   source_slug: kelsey1996tea-equivalent
   verified: true
-  notes: Kelsey–Schneier–Wagner（CRYPTO 1996）证明全 64 轮 TEA 每把密钥均存在 3 把完全等价密钥（翻转 K0/K1 或 K2/K3 最高位加密函数逐比特恒等），有效密钥空间降至
-    2^126。
+  notes: Kelsey–Schneier–Wagner（CRYPTO 1996）证明全 64 轮 TEA 每把密钥均存在 3 把完全等价密钥（翻转 K0/K1
+    或 K2/K3 最高位加密函数逐比特恒等），有效密钥空间降至 2^126。

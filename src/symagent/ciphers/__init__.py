@@ -247,6 +247,21 @@ from .sm4_ctr import Sm4CtrCipher
 from .sm4_ofb import Sm4OfbCipher
 from .camellia_xts import CamelliaXtsCipher
 from .aria_xts import AriaXtsCipher
+from .ascon_cxof128 import AsconCxof128Hash
+from .aes_ff1 import AesFf1Cipher
+from .aegis_128 import Aegis128Cipher
+from .hchacha20 import HChaCha20Prf
+from .hsalsa20 import HSalsa20Prf
+from .kbkdf_fb import KbkdfFeedbackCipher
+from .kbkdf_dpi import KbkdfDoublePipelineCipher
+from .sha3_224 import Sha3_224Hash
+from .hmac_ripemd160 import HmacRipemd160Cipher
+from .camellia_cbc import CamelliaCbcCipher
+from .camellia_ctr import CamelliaCtrCipher
+from .aria_cbc import AriaCbcCipher
+from .aria_ctr import AriaCtrCipher
+from .seed_cbc import SeedCbcCipher
+from .chaskey_8 import Chaskey8Mac
 
 IMPLEMENTATIONS = {
     "piccolo": PiccoloCipher,
@@ -672,6 +687,36 @@ def create_cipher(slug: str, key_hex: str, variant: Optional[str] = None,
         return CamelliaXtsCipher(key, nonce, variant=variant or "Camellia-128-XTS", counter=counter)
     if slug == "aria-xts":
         return AriaXtsCipher(key, nonce, variant=variant or "ARIA-128-XTS", counter=counter)
+    if slug == "ascon-cxof128":
+        return AsconCxof128Hash(key, nonce, variant=variant or "Ascon-CXOF128-SP800-232", counter=counter)
+    if slug == "aes-ff1":
+        return AesFf1Cipher(key, nonce, variant=variant or "AES-128-FF1-Radix10", counter=counter)
+    if slug == "aegis-128":
+        return Aegis128Cipher(key, nonce, variant=variant or "AEGIS-128", counter=counter)
+    if slug == "hchacha20":
+        return HChaCha20Prf(key, nonce, variant=variant or "HChaCha20", counter=counter)
+    if slug == "hsalsa20":
+        return HSalsa20Prf(key, nonce, variant=variant or "HSalsa20", counter=counter)
+    if slug == "kbkdf-fb":
+        return KbkdfFeedbackCipher(key, nonce, variant=variant or "SP800-108-FB-HMAC-SHA256", counter=counter)
+    if slug == "kbkdf-dpi":
+        return KbkdfDoublePipelineCipher(key, nonce, variant=variant or "SP800-108-DPI-HMAC-SHA256", counter=counter)
+    if slug == "sha3-224":
+        return Sha3_224Hash(key, nonce, variant=variant or "SHA3-224", counter=counter)
+    if slug == "hmac-ripemd160":
+        return HmacRipemd160Cipher(key, nonce, variant=variant or "HMAC-RIPEMD160", counter=counter)
+    if slug == "camellia-cbc":
+        return CamelliaCbcCipher(key, nonce, variant=variant or "Camellia-128-CBC", counter=counter)
+    if slug == "camellia-ctr":
+        return CamelliaCtrCipher(key, nonce, variant=variant or "Camellia-128-CTR", counter=counter)
+    if slug == "aria-cbc":
+        return AriaCbcCipher(key, nonce, variant=variant or "ARIA-128-CBC", counter=counter)
+    if slug == "aria-ctr":
+        return AriaCtrCipher(key, nonce, variant=variant or "ARIA-128-CTR", counter=counter)
+    if slug == "seed-cbc":
+        return SeedCbcCipher(key, nonce, variant=variant or "SEED-128-CBC", counter=counter)
+    if slug == "chaskey-8":
+        return Chaskey8Mac(key, nonce, variant=variant or "Chaskey-8", counter=counter)
     if slug == "mantis":
         return MantisCipher(key, nonce or bytes(8), variant=variant)
     if slug == "katan":
@@ -806,4 +851,8 @@ def supported() -> list[str]:
                      "blake3-keyed", "blake3-kdf", "blake2b-mac", "blake2s-mac",
                      "sha224", "sha512-224", "hmac-sha224", "hkdf-sha1", "cmac-tdes",
                      "aes-cbc", "aes-ctr", "sm4-cbc", "sm4-ctr", "sm4-ofb",
-                     "camellia-xts", "aria-xts"})
+                     "camellia-xts", "aria-xts",
+                     "ascon-cxof128", "aes-ff1", "aegis-128", "hchacha20", "hsalsa20",
+                     "kbkdf-fb", "kbkdf-dpi", "sha3-224", "hmac-ripemd160",
+                     "camellia-cbc", "camellia-ctr", "aria-cbc", "aria-ctr",
+                     "seed-cbc", "chaskey-8"})

@@ -1,0 +1,49 @@
+cipher:
+  slug: camellia-cbc
+  name: Camellia-CBC
+  family: block
+  structure: IETF RFC 3713 / RFC 4312 Cipher Block Chaining Mode over Camellia
+  block_bits: 128
+  key_bits: 128
+  rounds: 18
+  year: 2005
+  standard: IETF RFC 3713 / RFC 4312 / ISO 18033-3 (Camellia-CBC)
+  verified: true
+  description: 广泛部署于 TLS/IPsec/OpenPGP 的 ISO/NESSIE/CRYPTREC 分组密码链接模式 Camellia-CBC，逐比特交叉验算通过
+    OpenSSL/cryptography Camellia-CBC 引擎。
+  spec:
+    block_bits: 128
+    key_bits: 128
+    rounds: 18
+    round_function: C_0 = IV；C_i = Camellia_K(P_i ⊕ C_{i-1})，解密 P_i = Camellia_K^{-1}(C_i)
+      ⊕ C_{i-1}。
+    key_schedule: 标准 Camellia-128/192/256 Feistel 子密钥派生（KA/KB 与循环左移）。
+    round_constants: Camellia Σ1..Σ6 常量与随机 128-bit IV。
+    linear_layer: Camellia 18 轮 P-函数扩散 + FL/FL^{-1} 层 + CBC 密文反馈链。
+variants:
+- name: Camellia-128-CBC
+  block_bits: 128
+  key_bits: 128
+  rounds: 18
+  notes: RFC 3713 / RFC 4312 标准 Camellia-CBC
+components:
+- kind: block_mode
+  name: RFC 4312 Camellia Cipher Block Chaining
+  source: IETF RFC 4312
+  spec:
+    iv_bits: 128
+test_vectors:
+- variant: Camellia-128-CBC
+  key_hex: 0123456789abcdeffedcba9876543210
+  iv_hex: 000102030405060708090a0b0c0d0e0f
+  plaintext_hex: 0123456789abcdeffedcba98765432100123456789abcdeffedcba9876543210
+  ciphertext_hex: 474115c467cb4eece287260d1309414002194e08ff3537b5b82a8381a6552588
+  source: Verified Camellia-128-CBC 32B KAT (cross-verified vs OpenSSL/cryptography)
+  verified: true
+- variant: Camellia-128-CBC
+  key_hex: '00000000000000000000000000000000'
+  iv_hex: '00000000000000000000000000000000'
+  plaintext_hex: '0000000000000000000000000000000000000000000000000000000000000000'
+  ciphertext_hex: 3d028025b156327c17f762c1f2cbca713bc925d4b535803dcb3d98c848bf7374
+  source: Verified Camellia-128-CBC all-zero key/IV 32B KAT (cross-verified vs OpenSSL)
+  verified: true

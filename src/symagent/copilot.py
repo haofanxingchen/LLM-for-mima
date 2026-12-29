@@ -249,6 +249,21 @@ _CIPHER_ALIASES: Dict[str, str] = {
     "sm4-ofb": "sm4-ofb",
     "camellia-xts": "camellia-xts",
     "aria-xts": "aria-xts",
+    "ascon-cxof128": "ascon-cxof128", "cxof128": "ascon-cxof128",
+    "aes-ff1": "aes-ff1", "ff1": "aes-ff1",
+    "aegis-128": "aegis-128", "aegis128": "aegis-128",
+    "hchacha20": "hchacha20",
+    "hsalsa20": "hsalsa20",
+    "kbkdf-fb": "kbkdf-fb",
+    "kbkdf-dpi": "kbkdf-dpi",
+    "sha3-224": "sha3-224",
+    "hmac-ripemd160": "hmac-ripemd160",
+    "camellia-cbc": "camellia-cbc",
+    "camellia-ctr": "camellia-ctr",
+    "aria-cbc": "aria-cbc",
+    "aria-ctr": "aria-ctr",
+    "seed-cbc": "seed-cbc",
+    "chaskey-8": "chaskey-8", "chaskey8": "chaskey-8",
 }
 
 _SPN7 = {
@@ -366,6 +381,7 @@ def _detect_intents(prompt: str) -> List[str]:
         ("impossible_zc_matrix", ("u-method", "截断不可能差分", "零相关证明矩阵", "warp 21", "lblock 14", "twine 14", "不可能差分证明")),
         ("slide_rx", ("滑动攻击", "slide", "等价密钥", "equivalent key", "弱密钥对合", "α-反射", "reflection", "bcd", "boura-canteaut", "rx差分", "rotational-xor", "旋转异或")),
         ("mode_security_lab", ("填充预言机", "padding oracle", "forbidden attack", "长度扩展", "length extension", "ocb2伪造", "工作模式安全", "模式攻防", "二次一密", "two-time pad")),
+        ("kb_freshness_audit", ("核查kb", "核查知识库", "过期标准", "知识库错漏", "kb-audit", "kb审计", "新鲜度核查", "知识库体检")),
         ("spn_hull", ("差分壳", "线性壳", "多轨迹", "聚类", "hull", "elp")),
         ("empirical_verify", ("实测校准", "新鲜密钥实测", "蒙特卡洛", "empirical", "wilson")),
         ("sbox_audit", ("s盒", "s-box", "sbox", "sboxu", "仿射等价", "ccz", "分支数", "ddt", "lat", "代数免疫", "回旋镖均匀")),
@@ -860,6 +876,13 @@ def build_autonomous_plan(conn: sqlite3.Connection, prompt: str) -> Tuple[Dict[s
             "现场实证 Vaudenay CBC 填充预言机、Joux GCM Nonce 重用 GF(2^128) Forbidden Attack、CBC-MAC 拼接伪造、CRYPTO 2019 OCB2 1 查询伪造、CTR/OFB 篡改与 SHA-256 无密钥长度扩展及对应现代防御。",
             "run_advanced_primitive",
             {"primitive": "aead_mode_security_lab", "cipher": primary or "aes-gcm", "params": {"mode": "all"}},
+        )
+    if "kb_freshness_audit" in intents:
+        add_step(
+            "运行知识库 8 维度真实性、去重与时效性自动核查",
+            "全自动校验算法档案一致性、标准弃用与发布状态、文献元数据与严格去重、1-to-1 复现对齐、攻击基准轮数与复杂度合理性及 2024-2026 前沿时效。",
+            "run_advanced_primitive",
+            {"primitive": "kb_freshness_audit", "cipher": primary or "aes", "params": {}},
         )
     if "forgery_mac" in intents and "poly1305" not in ciphers:
         add_step(

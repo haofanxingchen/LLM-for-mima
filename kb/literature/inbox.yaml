@@ -204,9 +204,9 @@ papers:
   notes: Crossref DOI 元数据草稿；需人工分类与核验。
 - slug: crossref-10-1017-9781009607872-007
   title: Multiple linear cryptanalysis
-  authors: ''
+  authors: Tim Beyne, Vincent Rijmen
   year: 2025
-  venue: Linear Cryptanalysis
+  venue: Linear Cryptanalysis (Cambridge University Press)
   category: inbox
   subcategory: unclassified
   abstract: ''
@@ -216,13 +216,14 @@ papers:
   - crossref
   - inbox
   - book-chapter
-  status: draft
-  notes: Crossref DOI 元数据草稿；需人工分类与核验。
+  status: verified
+  notes: Cambridge University Press 2025 专著《Linear Cryptanalysis》核心章节（Tim Beyne &
+    Vincent Rijmen，已补全核验作者）。
 - slug: crossref-10-1017-9781009607872-005
   title: Statistics of linear cryptanalysis
-  authors: ''
+  authors: Tim Beyne, Vincent Rijmen
   year: 2025
-  venue: Linear Cryptanalysis
+  venue: Linear Cryptanalysis (Cambridge University Press)
   category: inbox
   subcategory: unclassified
   abstract: ''
@@ -232,8 +233,9 @@ papers:
   - crossref
   - inbox
   - book-chapter
-  status: draft
-  notes: Crossref DOI 元数据草稿；需人工分类与核验。
+  status: verified
+  notes: Cambridge University Press 2025 专著《Linear Cryptanalysis》核心章节（Tim Beyne &
+    Vincent Rijmen，已补全核验作者）。
 - slug: arxiv-2405-04735
   title: Cryptanalysis of the SIMON Cypher Using Neo4j
   authors: Jonathan Cook, Sabih ur Rehman, M. Arif Khan

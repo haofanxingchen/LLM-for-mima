@@ -89,4 +89,5 @@ def test_mode_lab_web_routes_and_exp13_report() -> None:
 
     r_bench = client.get("/benchmarks-report")
     assert r_bench.status_code == 200
-    assert "13 / 13" in r_bench.get_data(as_text=True)
+    bench_html = r_bench.get_data(as_text=True)
+    assert "实验 13" in bench_html and ("13 / 13" in bench_html or "14 / 14" in bench_html)

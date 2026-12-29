@@ -11,7 +11,7 @@ standards:
   scope: AES-128/192/256 的分组格式、轮函数、密钥编排、测试向量。
   url: https://csrc.nist.gov/pubs/fips/197/final
   verified: true
-  notes: AES 的权威标准；最新更新版为 FIPS 197-upd1。
+  notes: AES 权威国家标准；2023 年 5 月发布 FIPS 197-upd1 修订版。
 - slug: fips-180-4
   standard_id: FIPS 180-4
   title: Secure Hash Standard (SHS)
@@ -29,7 +29,8 @@ standards:
   scope: SHA-1 与 SHA-2 家族的消息填充、压缩函数、初始值、测试向量。
   url: https://csrc.nist.gov/pubs/fips/180-4/final
   verified: true
-  notes: SHA-1 已不推荐用于抗碰撞场景；SHA-2 仍广泛部署。
+  notes: SHA-2 家族（SHA-224/256/384/512/512-224/512-256）仍为现行核心标准；NIST 已宣布 SHA-1 将于 2030
+    年 12 月 31 日全面停用。
 - slug: fips-202
   standard_id: FIPS 202
   title: 'SHA-3 Standard: Permutation-Based Hash and Extendable-Output Functions'
@@ -88,7 +89,7 @@ standards:
   scope: ECB/CBC/CFB/OFB/CTR 等分组密码工作模式。
   url: https://csrc.nist.gov/pubs/sp/800/38/a/final
   verified: true
-  notes: 攻击实验若涉及工作模式，需引用对应模式标准。
+  notes: AES 工作模式现行有效；底层 DES 已撤销、3DES/TDEA 自 2023 年底起在 NIST SP 800-131A 下禁止用于加密保护。
 - slug: nist-sp-800-38d
   standard_id: NIST SP 800-38D
   title: 'Recommendation for Block Cipher Modes of Operation: Galois/Counter Mode
@@ -188,7 +189,8 @@ standards:
   scope: 64/128 比特分组密码的规范与参数。
   url: https://www.iso.org/standard/54531.html
   verified: true
-  notes: 具体算法清单以标准目录/最新修订为准；SM4 通过后续修订纳入。
+  notes: 现行 128-bit 算法包括 AES/Camellia/SM4/SEED；64-bit TDEA 已受 Sweet32 限制，MISTY1 已于
+    CRYPTO 2015 被全轮积分攻破并从新版标准中淘汰。
 - slug: iso-iec-29192-2
   standard_id: ISO/IEC 29192-2:2019
   title: 'Information technology — Lightweight cryptography — Part 2: Block ciphers'
@@ -758,20 +760,21 @@ standards:
   verified: true
   notes: 补齐存储/磁盘加密模式标准，与 Adiantum/HCTR2 宽分组模式形成对照。
 - slug: nist-sp-800-38g-fpe
-  standard_id: NIST SP 800-38G
+  standard_id: NIST SP 800-38G Rev. 1 (2PD, Feb 2025)
   title: 'Recommendation for Block Cipher Modes of Operation: Methods for Format-Preserving
     Encryption'
   organization: NIST
-  year: 2016
+  year: 2025
   status: current
   algorithms:
   - FF1
-  - FF3-1
   - AES
-  scope: 格式保留加密（FPE）FF1 / FF3-1 的非平衡 Feistel 构造与小域安全要求。
+  scope: 格式保留加密（FPE）：2025 年 2 月发布的 NIST SP 800-38G Rev. 1 (2PD) 已正式移除/弃用 FF3 与 FF3-1，仅保留
+    FF1 作为唯一核准模式（最小域长 ≥ 10^6）。
   url: https://csrc.nist.gov/pubs/sp/800/38/g/final
   verified: true
-  notes: 补齐 FPE 方向标准；原 FF3 因 Durak-Vaudenay CRYPTO 2017 攻击已被 FF3-1 取代。
+  notes: 已更新至 2025 年 2 月 Rev. 1 2PD 状态：原 FF3（CRYPTO 2017）及 FF3-1（Beyne 等调柄分析）均已被 NIST
+    移除，仅 FF1 获批。
 - slug: rfc-5794-aria
   standard_id: RFC 5794 / KS X 1213
   title: A Description of the ARIA Encryption Algorithm (Korean Standard & ISO/IEC
@@ -2211,18 +2214,20 @@ standards:
   verified: true
   notes: 平台 ciphers/xchacha20_poly1305.py 逐比特通过 Appendix A.3.1 官方向量。
 - slug: rfc-10032-aegis-256
-  standard_id: IETF RFC 10032 (AEGIS-256)
-  title: The AEGIS Family of Authenticated Encryption Algorithms
-  organization: IETF CFRG
-  year: 2025
+  standard_id: IRTF RFC 10032 (Sept 2026)
+  title: The AEGIS Authenticated Encryption Algorithms (AEGIS-128L / AEGIS-256 / AEGIS-128X
+    / AEGIS-256X)
+  organization: IRTF CFRG
+  year: 2026
   status: current
   algorithms:
   - AEGIS-256
   - AEGIS-128L
   scope: 6×128-bit 并行 AES 轮超高速后量子 256-bit 认证加密算法 AEGIS-256 国际标准。
-  url: https://datatracker.ietf.org/doc/draft-irtf-cfrg-aegis-aead
+  url: https://www.rfc-editor.org/rfc/rfc10032
   verified: true
-  notes: 平台 ciphers/aegis_256.py 逐比特通过 Appendix A.3 TV1(128/256) 与 TV3 官方向量。
+  notes: 2026 年 9 月正式发布为 Informational RFC 10032（原 draft-irtf-cfrg-aegis-aead）；平台
+    ciphers/aegis_256.py 逐比特通过 Appendix A.3 TV1(128/256) 与 TV3。
 - slug: nacl-xsalsa20
   standard_id: NaCl / libsodium XSalsa20
   title: Extending the Salsa20 Nonce to 192 Bits (XSalsa20)
@@ -2558,3 +2563,142 @@ standards:
   url: https://doi.org/10.1109/IEEESTD.2008.4493450
   verified: true
   notes: 平台 ciphers/sm4_{cbc,ctr,ofb}.py 与 {camellia,aria}_xts.py 全量交叉验算通过。
+- slug: nist-sp-800-232-ascon-cxof128
+  standard_id: NIST SP 800-232 §5.3 (Ascon-CXOF128)
+  title: 'Ascon-Based Lightweight Cryptography Standards: Customized XOF (Ascon-CXOF128)'
+  organization: NIST
+  year: 2025
+  status: current
+  algorithms:
+  - Ascon-CXOF128-SP800-232
+  scope: 2025 年 8 月正式定稿的 NIST SP 800-232 定制化可扩展输出函数 Ascon-CXOF128（支持最长 2048-bit 自定义域标签
+    Z）。
+  url: https://doi.org/10.6028/NIST.SP.800-232
+  verified: true
+  notes: 平台 ciphers/ascon_cxof128.py 逐比特通过 SP 800-232 §5.3 小端 IV 0x0000080000CC0004
+    与域分隔验证。
+- slug: nist-sp-800-38g-r1-aes-ff1
+  standard_id: NIST SP 800-38G Rev. 1 (2PD, Feb 2025 — AES-FF1)
+  title: 'Recommendation for Block Cipher Modes of Operation: Methods for Format-Preserving
+    Encryption (FF1 Only)'
+  organization: NIST
+  year: 2025
+  status: current
+  algorithms:
+  - AES-128-FF1-Radix10
+  scope: 2025 年 2 月第二公开草案正式移除 FF3/FF3-1，仅保留 10 轮非平衡 Feistel FF1 并要求域规模 radix^minlen
+    >= 10^6。
+  url: https://csrc.nist.gov/pubs/sp/800/38/g/r1/2pd
+  verified: true
+  notes: 平台 ciphers/aes_ff1.py 逐比特通过 NIST 官方 Sample 1 (2433477484) 与 Sample 2 (6124200773)。
+- slug: sac-2013-aegis-128
+  standard_id: CAESAR Finalist / SAC 2013 (AEGIS-128)
+  title: 'AEGIS-128: High-Speed 5-State AES-Round Authenticated Encryption'
+  organization: CAESAR / IACR
+  year: 2013
+  status: legacy
+  algorithms:
+  - AEGIS-128
+  scope: 5 状态 128-bit 密钥 AEGIS 原始成员；2025 年 ToSC 多维线性区分器达 2^126.46，新协议优先选用 IRTF RFC
+    10032 AEGIS-128L/256。
+  url: https://doi.org/10.1007/978-3-662-43414-7_10
+  verified: true
+  notes: 平台 ciphers/aegis_128.py 完成 AEGIS-128 / AEGIS-128L / AEGIS-256 全家族覆盖。
+- slug: irtf-cfrg-hchacha20
+  standard_id: IRTF CFRG draft-irtf-cfrg-xchacha §2.2 (HChaCha20)
+  title: HChaCha20 Subkey Derivation Core for Extended-Nonce XChaCha20
+  organization: IRTF CFRG
+  year: 2020
+  status: current
+  algorithms:
+  - HChaCha20
+  scope: 无前馈 20 轮 ChaCha 子密钥派生核心，提取首尾两行 (0..3, 12..15) 输出 256-bit 一次性子密钥。
+  url: https://datatracker.ietf.org/doc/html/draft-irtf-cfrg-xchacha
+  verified: true
+  notes: 平台 ciphers/hchacha20.py 逐比特通过 §2.2.1 官方测试向量 82413b42...。
+- slug: nacl-hsalsa20-core
+  standard_id: NaCl / libsodium crypto_core_hsalsa20
+  title: HSalsa20 Subkey Derivation Primitive for 192-Bit Nonce XSalsa20
+  organization: NaCl / Bernstein
+  year: 2008
+  status: current
+  algorithms:
+  - HSalsa20
+  scope: 无前馈 20 轮 Salsa20 子密钥派生核心，提取对角与中间字 (0,5,10,15,6,7,8,9) 输出 256-bit 子密钥。
+  url: https://cr.yp.to/snuffle/xsalsa-20110204.pdf
+  verified: true
+  notes: 平台 ciphers/hsalsa20.py 与 XSalsa20 形成完整 Salsa20 扩展 Nonce 闭环。
+- slug: nist-sp-800-108r1-kbkdf-fb-dpi
+  standard_id: NIST SP 800-108 Rev. 1 §4.2–4.3 (KBKDF Feedback & Double-Pipeline)
+  title: 'Recommendation for Key Derivation Using Pseudorandom Functions: Feedback
+    and Double-Pipeline Modes'
+  organization: NIST
+  year: 2022
+  status: current
+  algorithms:
+  - SP800-108-FB-HMAC-SHA256
+  - SP800-108-DPI-HMAC-SHA256
+  scope: NIST SP 800-108 Rev.1 反馈模式与双流水线模式 PRF 密钥派生标准，与 Counter 模式共同构成完整 3/3 KBKDF
+    标准体系。
+  url: https://doi.org/10.6028/NIST.SP.800-108r1
+  verified: true
+  notes: 平台 ciphers/kbkdf_fb.py 与 kbkdf_dpi.py 完整补齐 SP 800-108 全三类 KBKDF 模式。
+- slug: fips-202-sha3-224
+  standard_id: NIST FIPS 202 §6.1 (SHA3-224)
+  title: 'SHA-3 Standard: SHA3-224 Sponge Hash Function (r=1152, c=448)'
+  organization: NIST
+  year: 2015
+  status: current
+  algorithms:
+  - SHA3-224
+  scope: 基于 24 轮 Keccak-f[1600] 置换的 224-bit 国家标准海绵哈希函数（112-bit 抗碰撞安全）。
+  url: https://csrc.nist.gov/pubs/fips/202/final
+  verified: true
+  notes: 平台 ciphers/sha3_224.py 逐比特通过 FIPS 202 官方空串与 'abc' 向量并交叉核验 hashlib.sha3_224。
+- slug: rfc-2286-2857-hmac-ripemd160
+  standard_id: IETF RFC 2286 / RFC 2857 (HMAC-RIPEMD160)
+  title: Test Cases for HMAC-RIPEMD160 and Its Use within IPsec ESP and AH
+  organization: IETF
+  year: 1998
+  status: legacy
+  algorithms:
+  - HMAC-RIPEMD160
+  scope: 结合 80 步双分支 RIPEMD-160 与 RFC 2104 HMAC 的 160-bit 消息认证码标准。
+  url: https://www.rfc-editor.org/rfc/rfc2286
+  verified: true
+  notes: 平台 ciphers/hmac_ripemd160.py 逐比特通过 RFC 2286 Test Cases 1 & 2 官方测试向量。
+- slug: rfc-4312-4196-6209-cbc-ctr-modes
+  standard_id: IETF RFC 4312 / RFC 5528 / RFC 6209 / RFC 4196 (Camellia / ARIA / SEED
+    CBC & CTR)
+  title: IPsec and TLS CBC/CTR Confidentiality Modes for Camellia, ARIA, and SEED
+  organization: IETF
+  year: 2005
+  status: current
+  algorithms:
+  - Camellia-128-CBC
+  - Camellia-128-CTR
+  - ARIA-128-CBC
+  - ARIA-128-CTR
+  - SEED-128-CBC
+  scope: 覆盖日本 Camellia、韩国 ARIA 与韩国 SEED 三大国际/区域 128-bit 分组密码的 RFC 标准 CBC 与 CTR 模式。
+  url: https://www.rfc-editor.org/rfc/rfc4312
+  verified: true
+  notes: 平台 ciphers/{camellia,aria}_{cbc,ctr}.py 与 seed_cbc.py 全量通过 OpenSSL 与 RFC
+    4196 Appendix B 向量校验。
+- slug: irtf-rfc-9861-k12-turboshake
+  standard_id: IRTF RFC 9861 (Oct 2025 — KangarooTwelve & TurboSHAKE)
+  title: 'KangarooTwelve and TurboSHAKE: 12-Round Keccak-p[1600,12] Extendable-Output
+    Functions'
+  organization: IRTF CFRG
+  year: 2025
+  status: current
+  algorithms:
+  - TurboSHAKE128
+  - TurboSHAKE256
+  - KangarooTwelve
+  - KT128
+  - KT256
+  scope: 2025 年 10 月正式发布的 IRTF CFRG RFC 9861，标准化 12 轮高速海绵 XOF TurboSHAKE 与树哈希 KT128/KT256。
+  url: https://www.rfc-editor.org/rfc/rfc9861
+  verified: true
+  notes: 与平台 ciphers/turboshake.py 及 kangarootwelve.py 逐比特对齐。

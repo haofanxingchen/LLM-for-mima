@@ -1,0 +1,48 @@
+cipher:
+  slug: hmac-ripemd160
+  name: HMAC-RIPEMD160
+  family: mac
+  structure: IETF RFC 2286 Nested Keyed-Hash MAC over ISO/IEC 10118-3 RIPEMD-160
+  block_bits: 512
+  key_bits: 160
+  rounds: 80
+  year: 1998
+  standard: IETF RFC 2286 (HMAC-RIPEMD160)
+  verified: true
+  description: IETF RFC 2286 标准化的双线 MD 家族嵌套消息认证码 HMAC-RIPEMD160（64B 块长、20B 输出标签），底层采用
+    80 步双并行流水线 RIPEMD-160，逐比特匹配 RFC 2286 Test Case 1/2 官方向量。
+  spec:
+    block_bits: 512
+    key_bits: 160
+    rounds: 80
+    round_function: HMAC(K, m) = RIPEMD160((K' ⊕ opad) || RIPEMD160((K' ⊕ ipad) ||
+      m))。
+    key_schedule: 密钥超 64B 时先取 RIPEMD-160 压缩至 20B 再零填充至 64B，分别异或 0x36/0x5c。
+    round_constants: RFC 2104 ipad/opad 及 RIPEMD-160 左右双线 5 轮常量。
+    linear_layer: RIPEMD-160 80 步左右独立循环左移与消息字重排扩散。
+variants:
+- name: HMAC-RIPEMD160
+  block_bits: 512
+  key_bits: 160
+  rounds: 80
+  notes: IETF RFC 2286 标准 160-bit 认证标签
+components:
+- kind: mac_mode
+  name: RFC 2286 Nested HMAC over RIPEMD-160
+  source: IETF RFC 2286
+  spec:
+    block_bytes: 64
+    tag_bytes: 20
+test_vectors:
+- variant: HMAC-RIPEMD160
+  key_hex: 0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b
+  plaintext_hex: '4869205468657265'
+  ciphertext_hex: 24cb4bd67d20fc1a5d2ed7732dcc39377f0a5668
+  source: IETF RFC 2286 Test Case 1 Official Vector (exact 24cb4bd6...)
+  verified: true
+- variant: HMAC-RIPEMD160
+  key_hex: 4a656665
+  plaintext_hex: 7768617420646f2079612077616e7420666f72206e6f7468696e673f
+  ciphertext_hex: dda6c0213a485a9e24f4742064a7f033b43c4069
+  source: IETF RFC 2286 Test Case 2 Official Vector (exact dda6c021...)
+  verified: true

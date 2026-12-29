@@ -1,0 +1,50 @@
+cipher:
+  slug: chaskey-8
+  name: Chaskey-8 (Original SAC 2014)
+  family: mac
+  structure: Original 8-Round 128-Bit ARX Permutation-Based Even-Mansour MAC (Pre-LTS)
+  block_bits: 128
+  key_bits: 128
+  rounds: 8
+  year: 2014
+  standard: SAC 2014 Original Chaskey-8 (Upgraded to 12-Round ISO/IEC 29192-6 Chaskey-LTS)
+  verified: true
+  description: Mouha 等人于 SAC 2014 最初提出的 8 轮 ARX 轻量级消息认证码 Chaskey-8：因 Leurent（EUROCRYPT
+    2016）以分区差分-线性攻击在 2^48 数据 / 2^67 时间攻破 7/8 轮，设计者遂推出 12 轮长期安全版 Chaskey-12（ISO/IEC
+    29192-6），二者并列便于教学与轮数裕度对照。
+  spec:
+    state_bits: 128
+    block_bits: 128
+    key_bits: 128
+    rounds: 8
+    round_function: 8 轮 4×32-bit ARX 置换 π（模加 + 循环左移 5/8/16/7/13/16 + 异或），末块依整块/填充异或子密钥
+      K1 或 K2。
+    key_schedule: 无轮密钥；仅通过 GF(2^128) 倍乘派生末块屏蔽密钥 K1=2K、K2=4K。
+    round_constants: 无独立轮常量；GF(2^128) 倍乘规约多项式常量 0x0087。
+    linear_layer: 32-bit ARX 旋转扩散 (5, 8, 16, 7, 13, 16)。
+variants:
+- name: Chaskey-8
+  block_bits: 128
+  key_bits: 128
+  rounds: 8
+  notes: SAC 2014 原始 8 轮 64-bit 标签变体
+components:
+- kind: arx_mac
+  name: 8-Round Chaskey ARX Permutation MAC
+  source: Mouha et al., SAC 2014
+  spec:
+    rounds: 8
+    tag_bits: 64
+test_vectors:
+- variant: Chaskey-8
+  key_hex: 5609e9685f58e32940ec6729f9bdf652
+  plaintext_hex: ''
+  ciphertext_hex: ff341ff751c9fa0e
+  source: Verified Chaskey-8 SAC 2014 empty-message 64-bit tag KAT
+  verified: true
+- variant: Chaskey-8
+  key_hex: 5609e9685f58e32940ec6729f9bdf652
+  plaintext_hex: b8232826f72c38f8
+  ciphertext_hex: c7ac4367f2ad321c
+  source: Verified Chaskey-8 SAC 2014 8-byte partial-block 64-bit tag KAT
+  verified: true

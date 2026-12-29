@@ -1379,6 +1379,7 @@ from .paper_repro_batch23 import REPRODUCTIONS_BATCH23 as _REPRODUCTIONS_BATCH23
 from .paper_repro_batch24 import REPRODUCTIONS_BATCH24 as _REPRODUCTIONS_BATCH24
 from .paper_repro_batch25 import REPRODUCTIONS_BATCH25 as _REPRODUCTIONS_BATCH25
 from .paper_repro_batch26 import REPRODUCTIONS_BATCH26 as _REPRODUCTIONS_BATCH26
+from .paper_repro_batch27 import REPRODUCTIONS_BATCH27 as _REPRODUCTIONS_BATCH27
 
 REPRODUCTIONS.update(_REPRODUCTIONS_BATCH2)
 REPRODUCTIONS.update(_REPRODUCTIONS_BATCH3)
@@ -1405,6 +1406,22 @@ REPRODUCTIONS.update(_REPRODUCTIONS_BATCH23)
 REPRODUCTIONS.update(_REPRODUCTIONS_BATCH24)
 REPRODUCTIONS.update(_REPRODUCTIONS_BATCH25)
 REPRODUCTIONS.update(_REPRODUCTIONS_BATCH26)
+REPRODUCTIONS.update(_REPRODUCTIONS_BATCH27)
+
+# Phase 33: prune aliased duplicate paper slugs (canonical entries retained 1-to-1 with SQLite papers)
+PAPER_SLUG_ALIASES: Dict[str, str] = {
+    "cid2017deoxys-i-tosc": "tosc2017-cid-deoxys-analysis",
+    "eprint-2017-670-grover-meets-simon": "leander2017grover-simon-fx",
+    "hell2007grainv1": "hell2007grain",
+    "lee2010rfc5794-aria": "rfc5794-aria-spec",
+    "lin2017midori64-mitm": "eprint-2015-1165",
+    "openalex-differential-cryptanalysis-of-present": "wang2007present",
+    "saarinen2015rfc7693-blake2": "rfc7693-blake2-spec",
+    "wu2013aegis-sac": "sac2013-wu-preneel-aegis",
+}
+for _dup_slug in PAPER_SLUG_ALIASES:
+    REPRODUCTIONS.pop(_dup_slug, None)
+
 
 
 def reproduction_stats() -> Dict[str, Any]:
@@ -1474,8 +1491,9 @@ def run_reproduction_batch(
 
 
 def run_reproduction(paper_slug: str) -> Dict[str, Any]:
-    """Execute and verify a single registered paper reproduction by paper slug or skill name."""
+    """Execute and verify a single registered paper reproduction by paper slug, legacy alias, or skill name."""
     key = str(paper_slug or "").strip()
+    key = PAPER_SLUG_ALIASES.get(key, key)
     meta = REPRODUCTIONS.get(key)
     resolved_slug = key
     if meta is None:

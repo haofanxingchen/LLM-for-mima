@@ -28,7 +28,8 @@ attacks:
   year: 2016
   source_slug: alwen2016argon2i-ccs
   verified: true
-  notes: Alwen–Blocki（ACM CCS 2016）对单轮纯数据无关 Argon2i 给出深度鲁棒图卵石时空权衡 O(N^1.767)，促使 RFC 9106 默认推荐多轮 Argon2id。
+  notes: Alwen–Blocki（ACM CCS 2016）对单轮纯数据无关 Argon2i 给出深度鲁棒图卵石时空权衡 O(N^1.767)，促使 RFC
+    9106 默认推荐多轮 Argon2id。
 - cipher_slug: argon2
   variant: Argon2id-RFC9106
   attack_type: memory-hard-audit
@@ -43,7 +44,8 @@ attacks:
   year: 2021
   source_slug: biryukov2021argon2-rfc9106
   verified: true
-  notes: RFC 9106 推荐配置 Argon2id（首轮前半数据无关抗缓存侧信道、后续全数据依赖抗 TMTO）在 t>=3 轮下兼具抗侧信道与高累计内存复杂度（256-bit 输出生日碰撞界 2^128）。
+  notes: RFC 9106 推荐配置 Argon2id（首轮前半数据无关抗缓存侧信道、后续全数据依赖抗 TMTO）在 t>=3 轮下兼具抗侧信道与高累计内存复杂度（256-bit
+    输出生日碰撞界 2^128）。
 - cipher_slug: xaes-256-gcm
   variant: XAES-256-GCM
   attack_type: multi-user-aead-bound
@@ -58,7 +60,8 @@ attacks:
   year: 2024
   source_slug: valsorda2024xaes256gcm
   verified: true
-  notes: C2SP XAES-256-GCM 通过每 Nonce 两次 AES-256 派生独立 256-bit 会话密钥，在 192-bit 随机 Nonce 场景下消除 2^48 生日碰撞限制并抵御多用户退化。
+  notes: C2SP XAES-256-GCM 通过每 Nonce 两次 AES-256 派生独立 256-bit 会话密钥，在 192-bit 随机 Nonce
+    场景下消除 2^48 生日碰撞限制并抵御多用户退化。
 - cipher_slug: xchacha20-poly1305
   variant: XChaCha20-Poly1305
   attack_type: multi-user-aead-bound
@@ -73,7 +76,8 @@ attacks:
   year: 2021
   source_slug: degabriele2021xchacha-bounds
   verified: true
-  notes: Degabriele 等（CRYPTO 2021）给出 XChaCha20-Poly1305 在多用户随机 192-bit Nonce 下的紧致安全界，完整 20 轮无实用攻击。
+  notes: Degabriele 等（CRYPTO 2021）给出 XChaCha20-Poly1305 在多用户随机 192-bit Nonce 下的紧致安全界，完整
+    20 轮无实用攻击。
 - cipher_slug: aegis-256
   variant: AEGIS-256-128
   attack_type: linear
@@ -88,8 +92,8 @@ attacks:
   year: 2019
   source_slug: eichlseder2019aegis-linear
   verified: true
-  notes: Eichlseder–Nageler–Primas（ToSC 2019）通过 MILP 找到 AEGIS-256 密流线性偏差 2^-89（需 2^178 数据区分），无密钥恢复且保留
-    128+ bit 后量子余量。
+  notes: Eichlseder–Nageler–Primas（ToSC 2019）通过 MILP 找到 AEGIS-256 密流线性偏差 2^-89（需 2^178
+    数据区分），无密钥恢复且保留 128+ bit 后量子余量。
 - cipher_slug: aegis-256
   variant: AEGIS-256-256
   attack_type: forgery-audit
@@ -101,10 +105,11 @@ attacks:
   time_log2: 178.0
   data_log2: 128.0
   memory_log2: 64.0
-  year: 2025
+  year: 2026
   source_slug: denis2025aegis256-rfc
   verified: true
-  notes: IETF RFC 10032 AEGIS-256-256 提供 256-bit 标签与 256-bit Nonce，在单密钥 Nonce 唯一前提下最低已知统计区分界为 2^178（远高于 128-bit 后量子安全阈值）。
+  notes: IETF RFC 10032 AEGIS-256-256 提供 256-bit 标签与 256-bit Nonce，在单密钥 Nonce 唯一前提下最低已知统计区分界为
+    2^178（远高于 128-bit 后量子安全阈值）。
 - cipher_slug: xsalsa20
   variant: XSalsa20
   attack_type: differential-linear
@@ -119,7 +124,8 @@ attacks:
   year: 2008
   source_slug: bernstein2008xsalsa20
   verified: true
-  notes: XSalsa20 安全性规约至 20 轮 Salsa20 核心（最优已知密钥恢复止于 8/20 轮），剩余 12 轮安全余量且 192-bit Nonce 免疫随机碰撞。
+  notes: XSalsa20 安全性规约至 20 轮 Salsa20 核心（最优已知密钥恢复止于 8/20 轮），剩余 12 轮安全余量且 192-bit Nonce
+    免疫随机碰撞。
 - cipher_slug: salsa20-8
   variant: Salsa20/8
   attack_type: differential-linear
@@ -134,7 +140,8 @@ attacks:
   year: 2012
   source_slug: shi2012salsa20-8-icisc
   verified: true
-  notes: Shi–Zhang–Feng–Wu（ICISC 2012）采用列链多比特区分器与概率中立比特（PNB）将全 8 轮 256-bit Salsa20/8 密钥恢复时间复杂度降至 2^250。
+  notes: Shi–Zhang–Feng–Wu（ICISC 2012）采用列链多比特区分器与概率中立比特（PNB）将全 8 轮 256-bit Salsa20/8
+    密钥恢复时间复杂度降至 2^250。
 - cipher_slug: salsa20-8
   variant: Salsa20/8
   attack_type: differential
@@ -164,7 +171,8 @@ attacks:
   year: 2014
   source_slug: dobraunig2014siphash-sac
   verified: true
-  notes: Dobraunig–Mendel–Schläffer（SAC 2014）给出 SipHash 缩减至 4 轮终结的差分特征，完整 SipHash-4-8（c=4, d=8 共 12 轮）拥有极高安全余量。
+  notes: Dobraunig–Mendel–Schläffer（SAC 2014）给出 SipHash 缩减至 4 轮终结的差分特征，完整 SipHash-4-8（c=4,
+    d=8 共 12 轮）拥有极高安全余量。
 - cipher_slug: siphash-4-8
   variant: SipHash-4-8
   attack_type: key-recovery
@@ -194,8 +202,8 @@ attacks:
   year: 2020
   source_slug: yang2020snowvgcm-linear
   verified: true
-  notes: Yang–Johansson–Maximov（ToSC 2020）评估 SNOW-V / SNOW-V-GCM 向量化线性逼近，全 16 拍 AEAD 初始化保持远高于 128-bit
-    后量子安全余量。
+  notes: Yang–Johansson–Maximov（ToSC 2020）评估 SNOW-V / SNOW-V-GCM 向量化线性逼近，全 16 拍 AEAD
+    初始化保持远高于 128-bit 后量子安全余量。
 - cipher_slug: ascon-mac
   variant: Ascon-Mac
   attack_type: cube
@@ -210,8 +218,8 @@ attacks:
   year: 2023
   source_slug: chang2023asconmac-forge
   verified: true
-  notes: Chang–Ghosh–Gupta（ePrint 2023/1258）对缩减至 6/12 轮的 Ascon-Mac 给出条件立方/伪造分析界，完整 12 轮 Ascon-Mac 保留 6
-    轮安全裕度。
+  notes: Chang–Ghosh–Gupta（ePrint 2023/1258）对缩减至 6/12 轮的 Ascon-Mac 给出条件立方/伪造分析界，完整
+    12 轮 Ascon-Mac 保留 6 轮安全裕度。
 - cipher_slug: hkdf-sm3
   variant: HKDF-SM3
   attack_type: prf-security-bound
@@ -226,7 +234,8 @@ attacks:
   year: 2010
   source_slug: krawczyk2010rfc5869-hkdf
   verified: true
-  notes: Krawczyk（RFC 5869 / CRYPTO 2010）证明 HKDF 提取-扩展范式在底层压缩函数 PRF 假设下受限于 256-bit 内部状态生日界 2^128，无低于生日界的结构性攻击。
+  notes: Krawczyk（RFC 5869 / CRYPTO 2010）证明 HKDF 提取-扩展范式在底层压缩函数 PRF 假设下受限于 256-bit
+    内部状态生日界 2^128，无低于生日界的结构性攻击。
 - cipher_slug: sm4-gmac
   variant: SM4-GMAC
   attack_type: weak-key-forgery
@@ -241,7 +250,8 @@ attacks:
   year: 2008
   source_slug: handschuh2008gmac-weakkeys
   verified: true
-  notes: Handschuh–Preneel（CRYPTO 2008）揭示基于 GHASH 的 GMAC/SM4-GMAC 在弱认证子密钥 H（子群阶小）与 Nonce 重用下的多项式求根伪造风险。
+  notes: Handschuh–Preneel（CRYPTO 2008）揭示基于 GHASH 的 GMAC/SM4-GMAC 在弱认证子密钥 H（子群阶小）与
+    Nonce 重用下的多项式求根伪造风险。
 - cipher_slug: deoxys-i
   variant: Deoxys-I-128-128
   attack_type: impossible-differential
@@ -256,8 +266,8 @@ attacks:
   year: 2018
   source_slug: mehrdad2018deoxys-tosc
   verified: true
-  notes: Mehrdad–Sadeghi–Bagheri（ToSC 2018）对底层 Deoxys-BC-256 给出 10/14 轮相关调柄不可能差分密钥恢复；单遍 Deoxys-I-128-128
-    在全 14 轮下保留 4 轮安全余量。
+  notes: Mehrdad–Sadeghi–Bagheri（ToSC 2018）对底层 Deoxys-BC-256 给出 10/14 轮相关调柄不可能差分密钥恢复；单遍
+    Deoxys-I-128-128 在全 14 轮下保留 4 轮安全余量。
 - cipher_slug: shake128
   variant: SHAKE128-256
   attack_type: collision
@@ -272,8 +282,8 @@ attacks:
   year: 2015
   source_slug: bertoni2015shake128-fips202
   verified: true
-  notes: SHAKE128（r=1344, c=256）在 6/24 轮缩减 Keccak-f[1600] 存在实用/理论碰撞分析，完整 24 轮保留 18 轮巨大安全余量并达到 128-bit
-    抗碰撞界。
+  notes: SHAKE128（r=1344, c=256）在 6/24 轮缩减 Keccak-f[1600] 存在实用/理论碰撞分析，完整 24 轮保留 18
+    轮巨大安全余量并达到 128-bit 抗碰撞界。
 - cipher_slug: hmac-md5
   variant: HMAC-MD5
   attack_type: related-key-recovery
@@ -288,7 +298,8 @@ attacks:
   year: 2007
   source_slug: fouque2007hmacmd5-crypto
   verified: true
-  notes: Fouque–Leurent–Nguyen（CRYPTO 2007）结合 MD5 碰撞与内部差分特征给出相关密钥 HMAC-MD5 与 NMAC-MD5 全密钥恢复攻击（2^51）。
+  notes: Fouque–Leurent–Nguyen（CRYPTO 2007）结合 MD5 碰撞与内部差分特征给出相关密钥 HMAC-MD5 与 NMAC-MD5
+    全密钥恢复攻击（2^51）。
 - cipher_slug: clefia
   variant: CLEFIA-128
   attack_type: impossible-differential
@@ -303,5 +314,5 @@ attacks:
   year: 2003
   source_slug: kim2003umethod-indocrypt
   verified: true
-  notes: 由 Kim 等 U-Method 符号框架及 SymAgent /formal-studio 5 符号 U-Method 自动证实 4 分支 Type-2 GFN CLEFIA 精确存在
-    9 轮不可能差分区分器并支撑 12/18 轮密钥恢复。
+  notes: 由 Kim 等 U-Method 符号框架及 SymAgent /formal-studio 5 符号 U-Method 自动证实 4 分支 Type-2
+    GFN CLEFIA 精确存在 9 轮不可能差分区分器并支撑 12/18 轮密钥恢复。

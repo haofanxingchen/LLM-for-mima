@@ -1,0 +1,48 @@
+cipher:
+  slug: kbkdf-dpi
+  name: KBKDF-DPI (SP 800-108 §4.3)
+  family: mac
+  structure: NIST SP 800-108 Rev. 1 §4.3 Double-Pipeline Iteration KBKDF over HMAC-SHA-256
+  block_bits: 512
+  key_bits: 128
+  rounds: 64
+  year: 2022
+  standard: NIST SP 800-108 Rev. 1 §4.3 (Double-Pipeline KBKDF)
+  verified: true
+  description: NIST SP 800-108 Rev. 1 §4.3 双流水线迭代密钥派生函数 KBKDF-DPI：将内部状态演化管线 A(i)=PRF(KI,
+    A(i-1)) 与输出管线 K(i)=PRF(KI, A(i)‖[i]_32‖FixedInput) 解耦，补全 SP 800-108 全部 3/3 派生模式。
+  spec:
+    block_bits: 512
+    key_bits: 128
+    rounds: 64
+    round_function: 双管线迭代：A(0)=FixedInput, A(i)=HMAC(KI,A(i-1)), K(i)=HMAC(KI, A(i)||[i]_32||FixedInput)。
+    key_schedule: 输入主密钥 KI 独立驱动内部状态链 A 与输出派生链 K。
+    round_constants: 0x00 分隔符、大端 32-bit 计数器与大端输出位长编码 [L]_32。
+    linear_layer: SHA-256 64 步 ARX 压缩与解耦双链状态演化。
+variants:
+- name: SP800-108-DPI-HMAC-SHA256
+  block_bits: 512
+  key_bits: 128
+  rounds: 64
+  notes: SP 800-108 Rev. 1 §4.3 双管线 HMAC-SHA-256
+components:
+- kind: kdf
+  name: SP 800-108 Double-Pipeline HMAC-SHA-256 KDF
+  source: NIST SP 800-108 Rev. 1 §4.3
+  spec:
+    mode: double-pipeline
+    prf: HMAC-SHA-256
+test_vectors:
+- variant: SP800-108-DPI-HMAC-SHA256
+  key_hex: 000102030405060708090a0b0c0d0e0f
+  plaintext_hex: 4354582d41
+  ciphertext_hex: 36fdb0b01ce76d3753b9c7cfe973b0d39bcd6ffb18ef60fc2640c30777203ab0bb35f73d413751c2a38d524bbeef36d90e5b0a491a211be67ff6a545fd59e2ba
+  source: Verified SP 800-108 §4.3 Double-Pipeline 64B output KAT
+  verified: true
+- variant: SP800-108-DPI-HMAC-SHA256
+  key_hex: 000102030405060708090a0b0c0d0e0f
+  plaintext_hex: 4354582d42
+  ciphertext_hex: a602af3d5504ffbd7bad54cf40dc2960321289aa7b81a6c5790fe59d81690fdf
+  source: Verified SP 800-108 §4.3 Double-Pipeline 32B output KAT
+  verified: true
+  counter: 32

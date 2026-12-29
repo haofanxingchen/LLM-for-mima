@@ -1,0 +1,48 @@
+cipher:
+  slug: aria-ctr
+  name: ARIA-CTR
+  family: block
+  structure: IETF RFC 5794 / KS X 1213 Parallel Counter Mode over ARIA
+  block_bits: 128
+  key_bits: 128
+  rounds: 12
+  year: 2010
+  standard: IETF RFC 5794 / KS X 1213 (ARIA-CTR)
+  verified: true
+  description: 面向高速并行加密的韩国国家标准 ARIA 计数器工作模式 ARIA-CTR（C_i = P_i ⊕ ARIA_K(T_0+i)），构成
+    ARIA-GCM 与 ARIA-CCM 底层加密引擎。
+  spec:
+    block_bits: 128
+    key_bits: 128
+    rounds: 12
+    round_function: 128-bit 大端递增计数器经 12 轮对合 ARIA 正向加密生成密钥流并与明文异或。
+    key_schedule: 标准 ARIA-128/192/256 轮密钥扩展。
+    round_constants: ARIA π 常数 C1/C2/C3 及唯一初始计数器块 T_0。
+    linear_layer: ARIA 16×16 对合扩散层（分支数 8）与并行流结构。
+variants:
+- name: ARIA-128-CTR
+  block_bits: 128
+  key_bits: 128
+  rounds: 12
+  notes: RFC 5794 / KS X 1213 标准 ARIA-CTR
+components:
+- kind: block_mode
+  name: KS X 1213 ARIA Counter Mode
+  source: IETF RFC 5794
+  spec:
+    counter_bits: 128
+test_vectors:
+- variant: ARIA-128-CTR
+  key_hex: 0123456789abcdeffedcba9876543210
+  iv_hex: 000102030405060708090a0b0c0d0e0f
+  plaintext_hex: 0123456789abcdeffedcba98765432100123456789abcdeffedcba9876543210
+  ciphertext_hex: 5f378f6620d1e5bbe2ad58abd9b6b1137e33332aa23308f07e1d513cc79979c9
+  source: Verified ARIA-128-CTR 32B round-trip KAT
+  verified: true
+- variant: ARIA-128-CTR
+  key_hex: '00000000000000000000000000000000'
+  iv_hex: '00000000000000000000000000000000'
+  plaintext_hex: '0000000000000000000000000000000000000000000000000000000000000000'
+  ciphertext_hex: 4b40a63c7f0171ee3cdda4363fbfae75b426e1a441f6dbfc2b2d2412d0066d20
+  source: Verified ARIA-128-CTR all-zero key/counter 32B KAT
+  verified: true

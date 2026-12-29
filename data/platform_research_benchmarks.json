@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-28T17:35:07Z",
+  "generated_at": "2026-12-29T05:15:52Z",
   "seed": 2026,
   "total_elapsed_seconds": 187.925,
   "experiment_1_spn_hull": {
@@ -9449,5 +9449,37 @@
     },
     "all_verified": true,
     "elapsed_seconds": 0.353
+  },
+  "experiment_14_kb_freshness_and_wave10": {
+    "title": "Wave-10 全库 8 维度真实性与时效性自动审计（kb-audit）及 15 项新标准原语实测",
+    "kb_freshness_audit": {
+      "passed_checks": 8,
+      "total_checks": 8,
+      "total_issues": 0,
+      "all_passed": true,
+      "check_totals": {
+        "cipher_specs": 265,
+        "standards_freshness": 195,
+        "papers_metadata_and_dedup": 880,
+        "paper_repro_alignment": 880,
+        "attack_benchmarks": 550,
+        "code_templates": 125,
+        "cipher_capability_coverage": 265,
+        "frontier_recency": 240
+      }
+    },
+    "wave10_live_checks": {
+      "aes_ff1_sp80038gr1": true,
+      "ascon_cxof128_sp800232": true,
+      "aegis128_5state": true,
+      "hchacha20_cfrg_vec": true,
+      "hsalsa20_nacl": true,
+      "kbkdf_3modes_separated": true,
+      "seed_cbc_rfc4196": true,
+      "hmac_ripemd160_rfc2286": true,
+      "chaskey8_vs_chaskey12": true
+    },
+    "all_verified": true,
+    "elapsed_seconds": 5.333
   }
 }

@@ -1,0 +1,715 @@
+papers:
+- slug: porechna2026sha256-39step
+  title: 'Free State Words, Claws and Lists: A Collision Attack on 39-Step SHA-256
+    in One MiB'
+  authors: Dariia Porechna, Jeremy Benisek, Mitchell Travers, Brian Carpenter, Pontus
+    Olovsson, Damian Kuthoore, Jordan Newman
+  venue: arXiv:2611.38903
+  year: 2026
+  url: https://arxiv.org/abs/2611.38903
+  tags:
+  - sha256
+  - collision
+  - low-memory
+  - differential
+  - frontier-2026
+  ciphers:
+  - sha256
+  abstract: Presents a two-block collision attack on 39-step SHA-256 running in ~2^98.7
+    compression-function equivalents using only 1 MiB of memory via free state words,
+    claw finding, and list-merging techniques.
+- slug: li2024sha256-31step-asiacrypt
+  title: The First Practical Collision for 31-Step SHA-256
+  authors: Yingxin Li, Fukang Liu, Gaoli Wang, Xiaoyang Dong, Siwei Sun
+  venue: ASIACRYPT 2024
+  year: 2024
+  url: https://doi.org/10.1007/978-981-96-0941-3_8
+  tags:
+  - sha256
+  - collision
+  - practical
+  - differential
+  - frontier-2024
+  ciphers:
+  - sha256
+  abstract: Demonstrates the first concrete practical colliding message pair for 31-step
+    SHA-256 from standard IV, breaking the decade-long 28-step practical collision
+    record in ~1.2 hours with low memory.
+- slug: liu2025aegis-multidim-tosc
+  title: Multidimensional Linear Cryptanalysis of AEGIS
+  authors: Yi-Nuo Liu, Tian Tian, Jing Yang
+  venue: IACR ToSC 2025(3)
+  year: 2025
+  url: https://doi.org/10.46586/tosc.v2025.i3.368-399
+  tags:
+  - aegis-128
+  - aegis
+  - aegis-256
+  - linear
+  - multidimensional-linear
+  - frontier-2025
+  ciphers:
+  - aegis-128
+  - aegis
+  - aegis-256
+  abstract: Develops an improved truncated bit-level model for AEGIS AES-round keystream
+    correlations and achieves a multidimensional linear distinguisher on full AEGIS-128
+    in 2^126.46 data and time.
+- slug: chakraborty2025ascon-mu
+  title: AsconAEAD128 Revisited in the Multi-user Setting
+  authors: Bishwajit Chakraborty, Mridul Nandi, Soumit Pal, Thomas Peyrin, Quan Quan
+    Tan
+  venue: IACR ePrint 2025/949
+  year: 2025
+  url: https://eprint.iacr.org/2025/949
+  tags:
+  - ascon-aead128
+  - ascon
+  - multi-user
+  - committing-aead
+  - frontier-2025
+  ciphers:
+  - ascon-aead128
+  - ascon
+  - ascon-cxof128
+  abstract: Evaluates NIST SP 800-232 Ascon-AEAD128 and multi-user mu-Ascon variants
+    under committing security (CMT-4) and key-binding attacks, proposing hardened
+    256-bit key instantiations.
+- slug: lefevre2025ascon-sok-tosc
+  title: 'SoK: Security of the Ascon Modes'
+  authors: Charlotte Lefevre, Bart Mennink
+  venue: IACR ToSC 2025(1)
+  year: 2025
+  url: https://doi.org/10.46586/tosc.v2025.i1.138-210
+  tags:
+  - ascon-cxof128
+  - ascon-aead128
+  - ascon-hash256
+  - ascon-xof128
+  - provable-security
+  - frontier-2025
+  ciphers:
+  - ascon-cxof128
+  - ascon-aead128
+  - ascon-hash256
+  - ascon-xof128
+  - ascon
+  abstract: Systematizes provable security bounds across the complete NIST SP 800-232
+    Ascon mode family (Ascon-AEAD128, Ascon-Hash256, Ascon-XOF128, Ascon-CXOF128,
+    and Ascon-Mac) in single-user and multi-user settings.
+- slug: lin2025keccak-preimage-tosc
+  title: Practical Preimage Attacks on 3-Round Keccak-256 and 4-Round Keccak[r=640,
+    c=160]
+  authors: Xiaoen Lin, Le He, Hongbo Yu
+  venue: IACR ToSC 2025(1)
+  year: 2025
+  url: https://doi.org/10.46586/tosc.v2025.i1.328-356
+  tags:
+  - sha3
+  - sha3-224
+  - keccak
+  - preimage
+  - linear-structures
+  - frontier-2025
+  ciphers:
+  - sha3
+  - sha3-224
+  abstract: Uses refined polynomial linear structures and degree-reduction techniques
+    to demonstrate practical preimages for 3-round Keccak-256 and 4-round Keccak[r=640,c=160].
+- slug: lin2026keccak-5r-preimage-tosc
+  title: Practical Preimage Attack on 5-Round Keccak[r=640, c=160]
+  authors: Xiaoen Lin, Zhengrong Lu, Yantian Shen, Chongxu Ren, Hongbo Yu, Enming
+    Dong, Wenhao Wu
+  venue: IACR ToSC 2026(1)
+  year: 2026
+  url: https://doi.org/10.46586/tosc.v2026.i1.189-211
+  tags:
+  - sha3
+  - sha3-224
+  - keccak
+  - preimage
+  - practical
+  - frontier-2026
+  ciphers:
+  - sha3
+  - sha3-224
+  abstract: Extends practical preimage attacks on reduced Keccak sponges to 5 rounds
+    for Keccak[r=640,c=160] via multi-round linear-structure chaining and algebraic
+    equation linearization.
+- slug: qin2025sponge-mitm-tosc
+  title: Linear Cancellations in the MitM Attacks on Sponge Functions
+  authors: Lingyue Qin, Boxin Zhao, Qingliang Hou, Keting Jia, Gaoli Wang, Xiaoyang
+    Dong
+  venue: IACR ToSC 2025(3)
+  year: 2025
+  url: https://doi.org/10.46586/tosc.v2025.i3.633-692
+  tags:
+  - sha3
+  - sha3-224
+  - ascon-hash256
+  - ascon-cxof128
+  - mitm
+  - preimage
+  - frontier-2025
+  ciphers:
+  - sha3
+  - sha3-224
+  - ascon-hash256
+  - ascon-cxof128
+  - xoodyak
+  abstract: Introduces automated MILP modeling of linear cancellations inside Meet-in-the-Middle
+    preimage attacks on sponge hash functions including SHA-3/SHA3-224, Ascon-Hash256,
+    and Xoodyak.
+- slug: xu2024chacha-dl-tosc
+  title: Differential-Linear Cryptanalysis of Reduced Round ChaCha
+  authors: Zhichao Xu, Hong Xu, Lin Tan, Wenfeng Qi
+  venue: IACR ToSC 2024(2)
+  year: 2024
+  url: https://doi.org/10.46586/tosc.v2024.i2.166-189
+  tags:
+  - chacha20
+  - chacha8
+  - hchacha20
+  - differential-linear
+  - pnb
+  - frontier-2024
+  ciphers:
+  - chacha20
+  - chacha8
+  - hchacha20
+  abstract: Improves 7.25-round and 7.5-round differential-linear distinguishers and
+    PNB key recovery on ChaCha (boosting backward linear correlation from 2^-16.85
+    to 2^-11.25), also bounding reduced HChaCha20 subkey derivation.
+- slug: grassi2025poseidon-subspace-tosc
+  title: 'Poseidon and Neptune: Grobner Basis Cryptanalysis Exploiting Subspace Trails'
+  authors: Lorenzo Grassi, Karin Koschatko, Christian Rechberger
+  venue: IACR ToSC 2025(2)
+  year: 2025
+  url: https://doi.org/10.46586/tosc.v2025.i2.34-86
+  tags:
+  - poseidon
+  - poseidon2
+  - algebraic
+  - groebner-basis
+  - subspace-trail
+  - frontier-2025
+  ciphers:
+  - poseidon
+  - poseidon2
+  abstract: Combines invariant subspace trails across HADES partial rounds with Groebner
+    basis degree-of-regularity analysis to refine algebraic security margins of Poseidon
+    and Neptune.
+- slug: bashiri2025quantum-linear-cast
+  title: Improved Quantum Linear Attacks and Application to CAST
+  authors: Kaveh Bashiri, Xavier Bonnetain, Akinori Hosoyamada, Nathalie Lang, Andre
+    Schrottenloher
+  venue: IACR ToSC 2025(2)
+  year: 2025
+  url: https://doi.org/10.46586/tosc.v2025.i2.124-165
+  tags:
+  - cast128
+  - quantum
+  - linear
+  - grover
+  - frontier-2025
+  ciphers:
+  - cast128
+  abstract: Formulates quantum amplitude-estimation linear key-recovery frameworks
+    that improve Q1/Q2 attack complexities on Feistel ciphers including reduced CAST-128.
+- slug: beyne2025integral-charp-asiacrypt
+  title: Integral Cryptanalysis in Characteristic p
+  authors: Tim Beyne, Michiel Verbauwhede
+  venue: ASIACRYPT 2025 (Best Paper) / ePrint 2025/932
+  year: 2025
+  url: https://eprint.iacr.org/2025/932
+  tags:
+  - poseidon
+  - poseidon2
+  - anemoi
+  - rescue-prime
+  - integral
+  - algebraic
+  - frontier-2025
+  ciphers:
+  - poseidon
+  - poseidon2
+  - anemoi
+  - rescue-prime
+  abstract: Generalizes integral cryptanalysis and division-like properties to prime
+    fields F_p via multiplicative characters and Newton polygons, yielding improved
+    integral distinguishers on ZK-friendly AO ciphers.
+- slug: chen2025aes-hashing-asiacrypt
+  title: Scrutinizing the Security of AES-Based Hashing and One-Way Functions
+  authors: Shiyao Chen, Jian Guo, Eik List, Danping Shi, Tianyu Zhang
+  venue: ASIACRYPT 2025 / ePrint 2025/792
+  year: 2025
+  url: https://eprint.iacr.org/2025/792
+  tags:
+  - aes
+  - hashing
+  - rebound
+  - collision
+  - frontier-2025
+  ciphers:
+  - aes
+  abstract: Audits single-block and double-block AES-based Davies-Meyer/Hirose/PGV
+    compression functions and one-way constructions with improved rebound and MitM
+    cryptanalysis.
+- slug: bak2026frast-tfhe-tosc
+  title: Cryptanalysis of TFHE-Friendly Cipher FRAST
+  authors: A. Bak, S. Ghosh, F. Liu, W. Meier, J. Ni, L. Perrin
+  venue: IACR ToSC 2026(1)
+  year: 2026
+  url: https://doi.org/10.46586/tosc.v2026.i1.119-147
+  tags:
+  - kreyvium
+  - tfhe
+  - algebraic
+  - fhe-friendly
+  - frontier-2026
+  ciphers:
+  - kreyvium
+  - trivium
+  abstract: Analyzes the TFHE-friendly symmetric cipher FRAST across algebraic, linear,
+    and invariant-subspace models, contrasting FHE transciphering margins against
+    Kreyvium and Trivium.
+- slug: boura2025quasidiff-edp-tosc
+  title: 'Extending the Quasidifferential Framework: From Fixed-Key to Expected Differential
+    Probability'
+  authors: Christina Boura, Patrick Derbez, Baptiste Germon
+  venue: IACR ToSC 2025(1)
+  year: 2025
+  url: https://doi.org/10.46586/tosc.v2025.i1.515-541
+  tags:
+  - aes
+  - skinny
+  - quasidifferential
+  - related-key
+  - frontier-2025
+  ciphers:
+  - aes
+  - skinny
+  abstract: Extends Beyne-Rijmen quasidifferential trails from fixed-key probabilities
+    to exact Expected Differential Probabilities (EDP), refining related-key differential
+    analyses of AES and SKINNY.
+- slug: tezcan2025gpu-theory-practice-tosc
+  title: 'Cryptanalysis: Theory Versus Practice: Correcting Cryptanalysis Results
+    on Ascon, ChaCha, and Serpent Using GPUs'
+  authors: Cihangir Tezcan
+  venue: IACR ToSC 2025(3)
+  year: 2025
+  url: https://doi.org/10.46586/tosc.v2025.i3.729-754
+  tags:
+  - ascon
+  - chacha20
+  - chacha8
+  - serpent
+  - empirical
+  - differential-linear
+  - frontier-2025
+  ciphers:
+  - ascon
+  - chacha20
+  - chacha8
+  - serpent
+  abstract: Uses massive GPU verification to experimentally audit claimed distinguishers
+    on Ascon, ChaCha, and Serpent, uncovering independence-assumption pitfalls and
+    reinforcing fresh-key empirical verification.
+- slug: lefevre2024perm-hash-chains-tosc
+  title: Permutation-Based Hash Chains with Application to Password Hashing
+  authors: Charlotte Lefevre, Bart Mennink
+  venue: IACR ToSC 2024(4)
+  year: 2024
+  url: https://doi.org/10.46586/tosc.v2024.i4.249-286
+  tags:
+  - ascon-cxof128
+  - pbkdf2-sha256
+  - argon2
+  - scrypt
+  - permutation
+  - password-hashing
+  - frontier-2024
+  ciphers:
+  - ascon-cxof128
+  - argon2
+  - scrypt
+  abstract: Proves indifferentiability and collision/preimage bounds for permutation-based
+    iterated hash chains applied to memory-hard and lightweight password hashing.
+- slug: chakraborty2024andrx-id-tosc
+  title: Finding Complete Impossible Differential Attacks on AndRX Ciphers and Efficient
+    Distinguishers for ARX Designs
+  authors: Debasmita Chakraborty, Hosein Hadipour, Phuong Hoa Nguyen, Maria Eichlseder
+  venue: IACR ToSC 2024(3)
+  year: 2024
+  url: https://doi.org/10.46586/tosc.v2024.i3.84-176
+  tags:
+  - simon
+  - simeck
+  - speck
+  - chaskey-8
+  - impossible-differential
+  - arx
+  - frontier-2024
+  ciphers:
+  - simon
+  - simeck
+  - speck
+  - chaskey-8
+  abstract: Automates end-to-end impossible differential key-recovery search on SIMON/Simeck
+    AndRX designs and extends efficient ARX distinguisher search across SPECK and
+    Chaskey-like permutations.
+- slug: lee2024quantum-rebound-aria-tosc
+  title: Improved Quantum Rebound Attacks on Double Block Length Hashing with Round-Reduced
+    AES-256 and ARIA-256
+  authors: Dongjae Lee, Seokhie Hong
+  venue: IACR ToSC 2024(3)
+  year: 2024
+  url: https://doi.org/10.46586/tosc.v2024.i3.238-265
+  tags:
+  - aria
+  - aria-cbc
+  - aria-ctr
+  - aes
+  - quantum
+  - rebound
+  - frontier-2024
+  ciphers:
+  - aria
+  - aria-cbc
+  - aria-ctr
+  - aes
+  abstract: Optimizes quantum rebound inbound-matching circuits for double-block-length
+    hashing instantiated with round-reduced AES-256 and ARIA-256.
+- slug: liu2024tip5-monolith-collision-tosc
+  title: 'Opening the Blackbox: Collision Attacks on Round-Reduced Tip5, Tip4, Tip4''
+    and Monolith'
+  authors: Fukang Liu, Katharina Koschatko, Lorenzo Grassi, Hailun Yan, Shiyao Chen,
+    Subhadeep Banik, Willi Meier
+  venue: IACR ToSC 2024(4)
+  year: 2024
+  url: https://doi.org/10.46586/tosc.v2024.i4.97-137
+  tags:
+  - tip5
+  - monolith
+  - collision
+  - algebraic
+  - zk-hash
+  - frontier-2024
+  ciphers:
+  - tip5
+  - monolith
+  abstract: Decomposes lookup-table Bars/Split-and-Lookup S-box layers in Tip5 and
+    Monolith to mount improved collision and CICO attacks on reduced rounds.
+- slug: gerhalter2025beanie-tosc
+  title: BEANIE - A 32-bit Cipher for Cryptographic Mitigations against Software Attacks
+  authors: Simon Gerhalter, Samir Hodzic, Marcel Medwed, Marcel Nageler, Artur Folwarczny,
+    Ventzislav Nikov, Jan Hoogerbrugge, Tobias Schneider, Gary McConville, Maria Eichlseder
+  venue: IACR ToSC 2025(4)
+  year: 2025
+  url: https://doi.org/10.46586/tosc.v2025.i4.31-69
+  tags:
+  - aes-ff1
+  - lightweight
+  - short-block
+  - fpe
+  - frontier-2025
+  ciphers:
+  - aes-ff1
+  - speck
+  - simon
+  abstract: Designs and cryptanalyzes BEANIE, a 32-bit short-block tweakable cipher
+    targeting pointer-authentication and software memory-safety mitigations alongside
+    small-domain FPE.
+- slug: che2026chilow-dl-cube-tosc
+  title: Differential-Linear Cryptanalysis and Cube Attacks on ChiLow
+  authors: Cheng Che, Tian Tian
+  venue: IACR ToSC 2026(1)
+  year: 2026
+  url: https://doi.org/10.46586/tosc.v2026.i1.293-317
+  tags:
+  - ascon
+  - differential-linear
+  - cube
+  - low-latency
+  - chi-layer
+  - frontier-2026
+  ciphers:
+  - ascon
+  - xoodoo
+  abstract: Applies differential-linear and cube cryptanalysis to the chi-layer low-latency
+    tweakable cipher ChiLow, illuminating algebraic degree growth shared by Keccak/Ascon/Xoodoo
+    chi S-boxes.
+- slug: bhaumik2026macakey-tosc
+  title: Breaking and Fixing MacaKey
+  authors: Ritam Bhaumik, Bishwajit Chakraborty, Chandranan Dhar
+  venue: IACR ToSC 2026(1)
+  year: 2026
+  url: https://doi.org/10.46586/tosc.v2026.i1.76-94
+  tags:
+  - aes-cmac
+  - chaskey-8
+  - mac
+  - forgery
+  - mode-security
+  - frontier-2026
+  ciphers:
+  - aes-cmac
+  - chaskey-8
+  abstract: Demonstrates structural forgery attacks on the MacaKey MAC construction
+    and specifies a provably secure domain-separated fix.
+- slug: rfc9861-k12-turboshake-2025
+  title: KangarooTwelve and TurboSHAKE (IRTF RFC 9861)
+  authors: Benoit Viguier, David Wong, Gilles Van Assche, Quynh Dang, Joan Daemen
+  venue: IRTF CFRG RFC 9861
+  year: 2025
+  url: https://www.rfc-editor.org/rfc/rfc9861
+  tags:
+  - kangarootwelve
+  - turboshake
+  - xof
+  - standard
+  - frontier-2025
+  ciphers:
+  - kangarootwelve
+  - turboshake
+  abstract: Final published IRTF CFRG specification defining 12-round Keccak-p[1600,12]
+    extendable-output functions TurboSHAKE128/256 and tree-hashed KT128/KT256 (KangarooTwelve).
+- slug: bellare2009fpe-sac
+  title: Format-Preserving Encryption
+  authors: Mihir Bellare, Thomas Ristenpart, Phillip Rogaway, Till Stegers
+  venue: SAC 2009
+  year: 2009
+  url: https://doi.org/10.1007/978-3-642-13959-8_19
+  tags:
+  - aes-ff1
+  - fpe
+  - feistel
+  - provable-security
+  ciphers:
+  - aes-ff1
+  - aes
+  abstract: Establishes the foundational formal security model for Format-Preserving
+    Encryption (FPE), introducing rank-then-encipher, cycle-walking, and unbalanced
+    Feistel constructions over arbitrary finite domains.
+- slug: bellare2010ffx-nist
+  title: The FFX Mode of Operation for Format-Preserving Encryption (Draft 1.1)
+  authors: Mihir Bellare, Phillip Rogaway, Terence Spies
+  venue: NIST Modes Development Proposal 2010
+  year: 2010
+  url: https://web.cs.ucdavis.edu/~rogaway/papers/ffx.pdf
+  tags:
+  - aes-ff1
+  - fpe
+  - ffx
+  - standard
+  ciphers:
+  - aes-ff1
+  - aes
+  abstract: Specifies the FFX unbalanced-Feistel tweakable FPE framework with CBC-MAC
+    PRF round function over arbitrary radix strings, directly forming the basis of
+    NIST SP 800-38G FF1.
+- slug: hoang2012fpe-shuffle-crypto
+  title: An Enciphering Scheme Based on a Card Shuffle
+  authors: Viet Tung Hoang, Ben Morris, Phillip Rogaway
+  venue: CRYPTO 2012
+  year: 2012
+  url: https://doi.org/10.1007/978-3-642-32009-5_1
+  tags:
+  - aes-ff1
+  - fpe
+  - small-domain
+  - swap-or-not
+  ciphers:
+  - aes-ff1
+  abstract: Introduces Swap-or-Not, the first small-domain FPE construction achieving
+    full CCA security even when the adversary queries nearly the entire domain.
+- slug: morris2014sr-shuffle-eurocrypt
+  title: 'Sometimes-Recurse Shuffle: Almost-Random Permutations in Logarithmic Expected
+    Time'
+  authors: Ben Morris, Phillip Rogaway
+  venue: EUROCRYPT 2014
+  year: 2014
+  url: https://doi.org/10.1007/978-3-642-55220-5_18
+  tags:
+  - aes-ff1
+  - fpe
+  - small-domain
+  - provable-security
+  ciphers:
+  - aes-ff1
+  abstract: Constructs the Sometimes-Recurse shuffle achieving nearly optimal small-domain
+    permutation security beyond the birthday bound of classical Feistel FPE modes.
+- slug: bellare2016fpe-feistel-ccs
+  title: Message-Recovery Attacks on Feistel-Based Format-Preserving Encryption
+  authors: Mihir Bellare, Viet Tung Hoang, Stefano Tessaro
+  venue: ACM CCS 2016
+  year: 2016
+  url: https://doi.org/10.1145/2976749.2978390
+  tags:
+  - aes-ff1
+  - fpe
+  - small-domain
+  - message-recovery
+  - feistel
+  ciphers:
+  - aes-ff1
+  abstract: Demonstrates practical message-recovery attacks against 10-round FF1 and
+    8-round FF3 over small domains (N < 10^6), prompting NIST SP 800-38G Rev. 1 to
+    raise FF1's minimum domain size to 1,000,000.
+- slug: beyne2021ff31-linear-crypto
+  title: Linear Cryptanalysis of FF3-1 and FEA
+  authors: Tim Beyne
+  venue: CRYPTO 2021
+  year: 2021
+  url: https://doi.org/10.1007/978-3-030-84242-5_2
+  tags:
+  - aes-ff1
+  - fpe
+  - linear
+  - ff3-1
+  ciphers:
+  - aes-ff1
+  abstract: Applies generalized linear cryptanalysis to break NIST's revised FF3-1
+    FPE mode and Korean FEA-1/FEA-2, directly driving the removal of FF3/FF3-1 in
+    NIST SP 800-38G Rev. 1 (2025) in favor of FF1.
+- slug: dworkin2025sp80038gr1-ff1
+  title: 'NIST SP 800-38G Rev. 1 (2PD): Format-Preserving Encryption Standard (FF1)'
+  authors: Morris Dworkin, Nicky Mouha
+  venue: NIST Special Publication 800-38G Rev. 1 (2PD)
+  year: 2025
+  url: https://csrc.nist.gov/pubs/sp/800/38/g/r1/2pd
+  tags:
+  - aes-ff1
+  - fpe
+  - standard
+  - frontier-2025
+  ciphers:
+  - aes-ff1
+  - aes
+  abstract: Second Public Draft (Feb 2025) of NIST SP 800-38G Rev. 1 removing FF3/FF3-1
+    after Durak-Vaudenay and Beyne attacks and retaining AES-FF1 with radix^minlen
+    >= 10^6 as the sole NIST-approved FPE mode.
+- slug: kapp1998rfc2286-hmac-ripemd160
+  title: Test Cases for HMAC-RIPEMD160 and HMAC-RIPEMD128 (IETF RFC 2286)
+  authors: Jan Kapp
+  venue: IETF RFC 2286
+  year: 1998
+  url: https://www.rfc-editor.org/rfc/rfc2286
+  tags:
+  - hmac-ripemd160
+  - ripemd160
+  - mac
+  - standard
+  ciphers:
+  - hmac-ripemd160
+  - ripemd160
+  abstract: Publishes the canonical IETF test vectors and implementation specification
+    for HMAC-RIPEMD160 and HMAC-RIPEMD128 over 64-byte hash blocks.
+- slug: keromytis2000rfc2857-ripemd160
+  title: The Use of HMAC-RIPEMD-160-96 within ESP and AH (IETF RFC 2857)
+  authors: Angelos D. Keromytis, Niels Provos
+  venue: IETF RFC 2857
+  year: 2000
+  url: https://www.rfc-editor.org/rfc/rfc2857
+  tags:
+  - hmac-ripemd160
+  - ipsec
+  - mac
+  - standard
+  ciphers:
+  - hmac-ripemd160
+  abstract: Standardizes 96-bit truncated HMAC-RIPEMD-160 for IPsec ESP/AH packet
+    authentication and analyzes key-length and truncation bounds.
+- slug: lee2005rfc4196-seed-cbc
+  title: The SEED Cipher Algorithm and Its Use with IPsec (IETF RFC 4196)
+  authors: Hyangjin Lee, Jaehoon Yoon, Sangrae Lee, Jongin Lim
+  venue: IETF RFC 4196
+  year: 2005
+  url: https://www.rfc-editor.org/rfc/rfc4196
+  tags:
+  - seed-cbc
+  - seed
+  - cbc
+  - ipsec
+  - standard
+  ciphers:
+  - seed-cbc
+  - seed
+  abstract: Specifies SEED-128 in CBC mode for IPsec ESP and IKE, including Appendix
+    B official reference encryption test vectors.
+- slug: kato2005rfc4312-camellia-cbc
+  title: The Camellia Cipher Algorithm and Its Use With IPsec (IETF RFC 4312)
+  authors: Akihiro Kato, Shiho Moriai, Masayuki Kanda
+  venue: IETF RFC 4312
+  year: 2005
+  url: https://www.rfc-editor.org/rfc/rfc4312
+  tags:
+  - camellia-cbc
+  - camellia-ctr
+  - camellia
+  - ipsec
+  - standard
+  ciphers:
+  - camellia-cbc
+  - camellia-ctr
+  - camellia
+  abstract: Standardizes Camellia-128/192/256-CBC for IPsec ESP/IKE and documents
+    IV unpredictability and block-boundary security requirements.
+- slug: lu2008camellia-misty1-ctrsa
+  title: Improving the Efficiency of Impossible Differential Cryptanalysis of Reduced
+    Camellia and MISTY1
+  authors: Jiqiang Lu, Jongsung Kim, Nathan Keller, Orr Dunkelman
+  venue: CT-RSA 2008
+  year: 2008
+  url: https://doi.org/10.1007/978-3-540-79267-3_23
+  tags:
+  - camellia-cbc
+  - camellia-ctr
+  - camellia
+  - misty1
+  - impossible-differential
+  ciphers:
+  - camellia-cbc
+  - camellia-ctr
+  - camellia
+  - misty1
+  abstract: Refines impossible differential key-recovery complexity on 11-round Camellia-128
+    (without FL/FL^-1) and reduced MISTY1 using early-abort key sieving.
+- slug: li2008aria-id-eprint
+  title: New Impossible Differential Cryptanalysis of ARIA
+  authors: Ruilin Li, Bing Sun, Peng Zhang, Chao Li
+  venue: IACR ePrint 2008/227
+  year: 2008
+  url: https://eprint.iacr.org/2008/227
+  tags:
+  - aria-cbc
+  - aria-ctr
+  - aria
+  - impossible-differential
+  ciphers:
+  - aria-cbc
+  - aria-ctr
+  - aria
+  abstract: Constructs 4-round impossible differentials across ARIA's involutive 16x16
+    BN=8 diffusion layer to mount 7-round key-recovery attacks on ARIA-128/192/256.
+- slug: bonnetain2024quantum-hidden-shift-tosc
+  title: Single-Query Quantum Hidden Shift Attacks
+  authors: Xavier Bonnetain, Andre Schrottenloher
+  venue: IACR ToSC 2024(3)
+  year: 2024
+  url: https://doi.org/10.46586/tosc.v2024.i3.266-297
+  tags:
+  - kbkdf-fb
+  - kbkdf-dpi
+  - chaskey-8
+  - quantum
+  - hidden-shift
+  - frontier-2024
+  ciphers:
+  - chaskey-8
+  - kbkdf-fb
+  - kbkdf-dpi
+  - aes
+  abstract: Analyzes single-query quantum hidden-shift and Kuperberg/Simon attack
+    regimes against symmetric MACs, Even-Mansour/Chaskey constructions, and PRF-based
+    key derivation modes.

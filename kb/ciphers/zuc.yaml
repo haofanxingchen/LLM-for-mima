@@ -9,7 +9,8 @@ cipher:
   year: 2011
   standard: GB/T 33133.1-2016 / 3GPP TS 35.221
   verified: true
-  description: 中国商用流密码标准，3GPP LTE 与 5G 空口加密/完整性算法 128-EEA3、128-EIA3 的 核心。16 级 LFSR 定义在 GF(2^31-1) 上，配合非线性函数 F 与 32 比特字输出。
+  description: 中国商用流密码标准，3GPP LTE 与 5G 空口加密/完整性算法 128-EEA3、128-EIA3 的 核心。16 级 LFSR
+    定义在 GF(2^31-1) 上，配合非线性函数 F 与 32 比特字输出。
   spec:
     key_bits: 128
     iv_bits: 128
@@ -23,6 +24,11 @@ variants:
   block_bits: 0
   key_bits: 128
   rounds: 32
+- name: ZUC-256
+  block_bits: 0
+  key_bits: 256
+  rounds: 33
+  notes: 5G 3GPP 256-bit 变体（32 拍初始化 + 1 拍弃用字）
 components:
 - kind: sbox
   name: ZUC S0

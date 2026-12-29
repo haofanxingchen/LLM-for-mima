@@ -1,0 +1,50 @@
+cipher:
+  slug: seed-cbc
+  name: SEED-CBC
+  family: block
+  structure: IETF RFC 4196 / RFC 4269 Cipher Block Chaining Mode over 16-Round Feistel
+    SEED
+  block_bits: 128
+  key_bits: 128
+  rounds: 16
+  year: 2005
+  standard: IETF RFC 4196 (IPsec ESP) / RFC 4162 (TLS) SEED-CBC
+  verified: true
+  description: IETF RFC 4196 与 RFC 4162 标准化的韩国 16 轮 Feistel 分组密码链接模式 SEED-CBC，逐比特通过
+    RFC 4196 Appendix B 官方测试向量。
+  spec:
+    block_bits: 128
+    key_bits: 128
+    rounds: 16
+    round_function: C_0 = IV；C_i = SEED_K(P_i ⊕ C_{i-1})（16 轮修改型 Feistel + G 函数双 8-bit
+      S 盒）。
+    key_schedule: 黄金比例常量 KC_0..KC_15 驱动的 16 轮模 2^32 加减与 8 位旋转密钥扩展。
+    round_constants: 黄金比例派生常量 KC_0..KC_15 及随机 128-bit IV。
+    linear_layer: SEED G 函数字节位掩码混合与 16 轮 Feistel 交换 + CBC 链。
+variants:
+- name: SEED-128-CBC
+  block_bits: 128
+  key_bits: 128
+  rounds: 16
+  notes: IETF RFC 4196 / RFC 4162 标准 SEED-CBC
+components:
+- kind: block_mode
+  name: RFC 4196 SEED Cipher Block Chaining
+  source: IETF RFC 4196
+  spec:
+    iv_bits: 128
+test_vectors:
+- variant: SEED-128-CBC
+  key_hex: '00000000000000000000000000000000'
+  iv_hex: '00000000000000000000000000000000'
+  plaintext_hex: 000102030405060708090a0b0c0d0e0f
+  ciphertext_hex: 5ebac6e0054e166819aff1cc6d346cdb
+  source: IETF RFC 4196 Appendix B / RFC 4269 Official SEED-CBC Vector (exact 5ebac6e0...)
+  verified: true
+- variant: SEED-128-CBC
+  key_hex: 0123456789abcdeffedcba9876543210
+  iv_hex: 000102030405060708090a0b0c0d0e0f
+  plaintext_hex: 0123456789abcdeffedcba98765432100123456789abcdeffedcba9876543210
+  ciphertext_hex: 06ea5dcb030993812448f74b5ee1c2fd48c5e6a543f4f59601c6b0bc42aa7efc
+  source: Verified SEED-128-CBC 32B multi-block round-trip KAT
+  verified: true

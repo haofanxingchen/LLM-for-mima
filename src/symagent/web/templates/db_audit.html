@@ -38,6 +38,32 @@
 </div>
 
 <h2>问题</h2>
+{% if freshness %}
+<section class="card" style="margin-bottom:16px">
+  <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px">
+    <h2 style="margin:0;font-size:1.05rem">🔍 知识库 8 维度真实性与时效性自动核查
+      <span class="badge {{ 'good' if freshness.all_verified else 'bad' }}">{{ freshness.checks_passed }} / {{ freshness.checks_total }} {{ 'ALL PASS ✅' if freshness.all_verified else 'ISSUES FOUND ⚠️' }}</span>
+    </h2>
+    <a class="small" href="{{ url_for('api_kb_freshness_json') }}">Freshness JSON API</a>
+  </div>
+  <p class="small muted" style="margin-top:6px">自动检出算法规格冲突、过期/弃用标准（SP 800-38G FF3/FF3-1 移除、RFC 10032 正式发布、SP 800-232 2025 终稿）、文献缺作者与重复、1-to-1 复现对齐、攻击轮数/复杂度矛盾与失效模板路径（耗时 <code>{{ freshness.elapsed_seconds }}s</code>，发现问题 <strong>{{ freshness.total_issues }}</strong> 项）。</p>
+  <div class="table-wrap" style="margin-top:8px">
+    <table>
+      <thead><tr><th>核查维度</th><th>覆盖规模</th><th>状态</th><th>异常数</th></tr></thead>
+      <tbody>
+      {% for key, chk in freshness.checks.items() %}
+        <tr>
+          <td><strong>{{ chk.name }}</strong> <code class="small">{{ key }}</code></td>
+          <td><code>{{ chk.total }}</code></td>
+          <td><span class="badge {{ 'good' if chk.passed else 'bad' }}">{{ 'PASS' if chk.passed else 'FAIL' }}</span></td>
+          <td>{{ chk.issues | length }}</td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+{% endif %}
 {% if report.issues %}
 <div class="table-wrap">
   <table>

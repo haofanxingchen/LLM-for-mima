@@ -76,8 +76,10 @@ def test_80_new_reproductions_and_skill_md_files():
         for slug, meta in batch.items():
             res = run_reproduction(slug)
             assert res["verified"] is True, f"reproduction failed: {slug} -> {res}"
-            skill_md = skills_dir / meta["skill_name"] / "SKILL.md"
-            assert skill_md.is_file(), f"missing SKILL.md for {slug}: {skill_md}"
+            canonical_slug = res["paper_slug"]
+            canonical_skill = res["skill_name"]
+            skill_md = skills_dir / canonical_skill / "SKILL.md"
+            assert skill_md.is_file(), f"missing SKILL.md for {canonical_slug}: {skill_md}"
             text = skill_md.read_text(encoding="utf-8")
-            assert slug in text
-            assert f"name: {meta['skill_name']}" in text
+            assert canonical_slug in text
+            assert f"name: {canonical_skill}" in text

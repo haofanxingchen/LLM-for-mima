@@ -1,0 +1,51 @@
+cipher:
+  slug: sha3-224
+  name: SHA3-224
+  family: hash
+  structure: NIST FIPS PUB 202 24-Round Keccak-p[1600] Sponge Hash (r=1152, c=448)
+  block_bits: 1152
+  key_bits: 0
+  rounds: 24
+  year: 2015
+  standard: NIST FIPS PUB 202 (SHA3-224)
+  verified: true
+  description: NIST FIPS 202 标准化的 224-bit SHA-3 海绵哈希函数 SHA3-224（速率 144 字节、容量 448 比特、域分隔字节
+    0x06），补齐 FIPS 202 全系列定长哈希与 XOF 原语，天然免疫长度扩展攻击。
+  spec:
+    state_bits: 1600
+    block_bits: 1152
+    key_bits: 0
+    rounds: 24
+    permutation: 24 轮 1600-bit Keccak-p[1600, 24] 置换（θ, ρ, π, χ, ι）。
+    compression: 144 字节速率海绵吸收（0x06 + pad10*1）与 224-bit 摘要挤出（容量 448-bit）。
+    round_function: 每轮执行线性扩散 θ/ρ/π、二次非线性 χ 与轮常量异或 ι。
+    key_schedule: 无密钥海绵置换，通过 0x06 域后缀与 SHAKE128/256 (0x1F) 隔离。
+    round_constants: 24 个 LFSR 派生 64-bit ι 轮常量。
+    linear_layer: 列奇偶校验扩散 θ 与车道循环位移置换 ρ/π。
+variants:
+- name: SHA3-224
+  block_bits: 1152
+  key_bits: 0
+  rounds: 24
+  notes: NIST FIPS 202 标准 224-bit SHA-3 哈希
+components:
+- kind: permutation
+  name: 24-Round Keccak-p[1600] Sponge (r=1152, c=448)
+  source: NIST FIPS PUB 202
+  spec:
+    rounds: 24
+    rate_bytes: 144
+    digest_bits: 224
+test_vectors:
+- variant: SHA3-224
+  key_hex: ''
+  plaintext_hex: ''
+  ciphertext_hex: 6b4e03423667dbb73b6e15454f0eb1abd4597f9a1b078e3f5b5a6bc7
+  source: NIST FIPS 202 Official Empty-String SHA3-224 KAT
+  verified: true
+- variant: SHA3-224
+  key_hex: ''
+  plaintext_hex: '616263'
+  ciphertext_hex: e642824c3f8cf24ad09234ee7d3c766fc9a3a5168d0c94ad73b46fdf
+  source: NIST FIPS 202 Official 'abc' SHA3-224 KAT
+  verified: true

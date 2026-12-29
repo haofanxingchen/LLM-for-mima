@@ -25,10 +25,11 @@ attacks:
   time_log2: 80.0
   data_log2: 48.0
   memory_log2: 32.0
-  year: 2022
+  year: 2014
   source_slug: kumar2014siphash128-diff
   verified: true
-  notes: SipHash-2-4-128 缩减 4/8 终结轮差分区分；完整 2-4-128 具备 128-bit 标签消除 2^32 生日碰撞。
+  notes: Dwivedi–Paul–Maitra（ePrint 2014/886）评估 SipHash-2-4 与 128-bit 终结轮差分边界；完整 2-4-128
+    具备 128-bit 标签消除 2^32 生日碰撞。
 - cipher_slug: ascon-hash256
   variant: Ascon-Hash256-SP800-232
   attack_type: collision
@@ -179,11 +180,11 @@ attacks:
   time_log2: 112.0
   data_log2: 112.0
   memory_log2: 64.0
-  year: 2006
+  year: 2014
   source_slug: gazi2014hmac-tight-crypto
   verified: true
-  notes: Bellare（CRYPTO 2006）弱 PRF 证明下 HMAC-SHA-224 完整 64 步具备 112-bit 生日抗碰撞与 224-bit
-    密钥安全界。
+  notes: Gaži–Pietrzak–Rybár（CRYPTO 2014）紧致 PRF 证明下 HMAC-SHA-224 完整 64 步具备 112-bit
+    生日抗碰撞与 224-bit 密钥安全界。
 - cipher_slug: hkdf-sha1
   variant: HKDF-SHA-1
   attack_type: prf-security-bound
@@ -210,11 +211,11 @@ attacks:
   time_log2: 32.0
   data_log2: 32.0
   memory_log2: 32.0
-  year: 2016
+  year: 2009
   source_slug: albrecht2009ssh-cbc-sp
   verified: true
-  notes: 64-bit 分组密码 TDEA-CMAC 在 2^32 消息块即触及内部链值生日碰撞伪造界（Sweet32 同源 64-bit 局限），远弱于
-    128-bit AES-CMAC。
+  notes: Albrecht–Paterson–Watson（IEEE S&P 2009）与 64-bit 分组生日界分析：TDEA-CMAC 在 2^32
+    消息块处触及内部链值碰撞伪造界，远弱于 128-bit AES-CMAC。
 - cipher_slug: aes-cbc
   variant: AES-128-CBC
   attack_type: padding-oracle
@@ -363,11 +364,11 @@ attacks:
   time_log2: 10.0
   data_log2: 1.0
   memory_log2: 8.0
-  year: 2006
+  year: 2016
   source_slug: bock2016nonce-disrespecting-woot
   verified: true
-  notes: Joux（2006）Forbidden Attack：AES-128-GCM 仅需 2 条共享 Nonce 的密文即在 GF(2^128) 多项式求根恢复
-    GHASH 密钥 H 并实现任意消息通用伪造！
+  notes: Böck 等（USENIX WOOT 2016）现场实证 Joux Forbidden Attack：AES-128-GCM 仅需 2 条共享 Nonce
+    密文即在 GF(2^128) 求根恢复 GHASH 密钥 H 并实现任意消息通用伪造！
 - cipher_slug: aes-cbc-mac
   variant: AES-128-CBC-MAC
   attack_type: length-extension-forgery
@@ -379,8 +380,8 @@ attacks:
   time_log2: 2.0
   data_log2: 2.0
   memory_log2: 2.0
-  year: 1994
+  year: 2005
   source_slug: bellare2005cbcmac-tight-crypto
   verified: true
-  notes: Bellare–Kilian–Rogaway（CRYPTO 1994）：变长原始单密钥 CBC-MAC 仅需 2 次查询即可通过 T(M1 ||
-    (M2⊕T1)) = T2 100% 确定性伪造，必须改用 ECBC-MAC 或 CMAC。
+  notes: Bellare–Pietrzak–Rogaway（CRYPTO 2005）：变长原始单密钥 CBC-MAC 仅需 2 次查询即可通过 T(M1 ||
+    (M2⊕T1)) = T2 100% 确定性伪造，必须改用双密钥 ECBC-MAC 或 CMAC。

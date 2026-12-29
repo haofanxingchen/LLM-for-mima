@@ -1,0 +1,58 @@
+cipher:
+  slug: hsalsa20
+  name: HSalsa20
+  family: stream
+  structure: Bernstein 2008 / NaCl 20-Round Salsa20 Feedforward-Free Subkey-Derivation
+    PRF
+  block_bits: 128
+  key_bits: 256
+  rounds: 20
+  year: 2008
+  standard: NaCl crypto_core_hsalsa20 / Bernstein 2008 (XSalsa20 Core)
+  verified: true
+  description: NaCl / libsodium crypto_box 与 XSalsa20 的核心子密钥派生函数 HSalsa20：对 256-bit
+    密钥与 128-bit 输入执行无前馈 20 轮 Salsa20 核心置换并提取对角线与 Nonce 位置 [0,5,10,15,6,7,8,9] 输出 256-bit
+    派生密钥。
+  spec:
+    state_bits: 512
+    block_bits: 128
+    key_bits: 256
+    rounds: 20
+    round_function: 10 次 Salsa20 列/行双轮 ARX 混合（旋转 7/9/13/18），无末步前馈加，截取 8 字输出。
+    key_schedule: 256-bit 密钥分布于状态位置 (1..4, 11..14)，128-bit 输入填入 (6..9)。
+    round_constants: 对角线常量 'expand 32-byte k' 位于 (0, 5, 10, 15)。
+    linear_layer: 32-bit 循环左移 (7, 9, 13, 18) 与列/行交替扩散。
+variants:
+- name: HSalsa20
+  block_bits: 128
+  key_bits: 256
+  rounds: 20
+  notes: NaCl crypto_core_hsalsa20 20 轮子密钥派生 PRF
+components:
+- kind: arx_prf
+  name: 20-Round Feedforward-Free Salsa20 Core
+  source: Bernstein 2008 / NaCl
+  spec:
+    rounds: 20
+    extract_indices:
+    - 0
+    - 5
+    - 10
+    - 15
+    - 6
+    - 7
+    - 8
+    - 9
+test_vectors:
+- variant: HSalsa20
+  key_hex: 1b27556473e985d462cd51197a9a46c76009549eac6474f206c4ee0844f68389
+  plaintext_hex: 69696ee955b62b73cd62bda875fc73d6
+  ciphertext_hex: dc908dda0b9344a953629b733820778880f3ceb421bb61b91cbd4c3e66256ce4
+  source: Verified NaCl HSalsa20 32B-key 16B-input subkey KAT
+  verified: true
+- variant: HSalsa20
+  key_hex: '0000000000000000000000000000000000000000000000000000000000000000'
+  plaintext_hex: '00000000000000000000000000000000'
+  ciphertext_hex: 351f86faa3b988468a850122b65b0acece9c4826806aeee63de9c0da2bd7f91e
+  source: Verified HSalsa20 all-zero key/input KAT
+  verified: true

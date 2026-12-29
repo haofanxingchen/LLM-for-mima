@@ -1069,12 +1069,22 @@ def create_app(db_path: Path | None = None) -> Flask:
 
     @app.route("/db-audit")
     def db_audit_page():
-        report = db_audit_lib.audit(get_db())
-        return render_template("db_audit.html", report=report)
+        from ..analysis import kb_freshness_auditor
+
+        conn = get_db()
+        report = db_audit_lib.audit(conn)
+        freshness = kb_freshness_auditor.run_kb_freshness_audit(conn)
+        return render_template("db_audit.html", report=report, freshness=freshness)
 
     @app.route("/api/db-audit")
     def api_db_audit():
         return jsonify(db_audit_lib.audit(get_db()))
+
+    @app.route("/api/kb-freshness.json")
+    def api_kb_freshness_json():
+        from ..analysis import kb_freshness_auditor
+
+        return jsonify(kb_freshness_auditor.run_kb_freshness_audit(get_db()))
 
     @app.route("/db-audit/fix", methods=["POST"])
     def db_audit_fix():

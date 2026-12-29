@@ -1415,11 +1415,11 @@ templates:
   - Rescue-XLIX
   - implemented
 - slug: symagent-bibtex-kg-exporter
-  name: SymAgent 750-Paper BibTeX & Interactive Semantic Knowledge Graph Exporter
+  name: SymAgent Full-KB BibTeX & Interactive Semantic Knowledge Graph Exporter
   category: research-infrastructure
   language: Python
   solver: Graph Analytics + Citation Export
-  description: 支持按算法或关键词一键导出全库 750 篇文献的标准 LaTeX BibTeX（docs/bibliography.bib / /api/bibliography.bib），并自动构建
+  description: 支持按算法或关键词一键导出全库所有核验文献的标准 LaTeX BibTeX（docs/bibliography.bib / /api/bibliography.bib），并自动构建
     0 孤立论文的全库交互式语义知识图谱。
   repo_url: https://github.com/haofanxingchen/LLM-for-mima
   path: src/symagent/bibtex_export.py
@@ -1670,4 +1670,160 @@ templates:
   - OFB
   - XTS
   - GM
+  - implemented
+- slug: symagent-kb-freshness-auditor
+  name: SymAgent 8-Point Automated KB Truth, Consistency & Freshness Auditor
+  category: verification-audit
+  language: Python
+  solver: 8-Point Automated Spec/Benchmark/Standard/Repro Auditor
+  description: 对知识库全量算法档案、标准时效性（SP 800-38G Rev.1 / RFC 10032）、文献去重、论文-复现 1-to-1 对齐、攻击基准数学合理性与前沿时效性执行一键自动审计。
+  repo_url: https://github.com/haofanxingchen/LLM-for-mima
+  path: src/symagent/analysis/kb_freshness_auditor.py
+  tags:
+  - kb-audit
+  - freshness
+  - verification
+  - standards
+  - implemented
+- slug: symagent-mode-aead-security-lab
+  name: SymAgent 6-in-1 Live Mode-of-Operation, AEAD & Hash Security/Forgery Lab
+  category: attack-lab
+  language: Python
+  solver: GF(2^128) Forbidden / Padding Oracle / OCB2 / SHA-256 Extension
+  description: 实时复现 6 大经典工作模式/AEAD/哈希攻击（CBC 填充预言机、GCM Nonce 重用 Forbidden、CBC-MAC 拼接伪造、CRYPTO
+    2019 OCB2 单查询伪造、CTR 篡改、SHA-256 无密钥长度扩展）及现代免疫原语对照。
+  repo_url: https://github.com/haofanxingchen/LLM-for-mima
+  path: src/symagent/analysis/aead_mode_security_lab.py
+  tags:
+  - mode-lab
+  - aead
+  - padding-oracle
+  - forbidden-attack
+  - ocb2
+  - length-extension
+  - implemented
+- slug: symagent-aes-ff1-sp80038gr1
+  name: SymAgent NIST SP 800-38G Rev. 1 AES-FF1 Format-Preserving Encryption Reference
+  category: cipher-reference
+  language: Python
+  solver: 10-Round Unbalanced Feistel + AES-CBC-MAC PRF
+  description: 完整实现 NIST SP 800-38G Rev. 1 唯一现行 FPE 模式 AES-FF1（支持任意进制与 Tweak），逐比特匹配
+    NIST Sample 1/2 官方向量。
+  repo_url: https://github.com/haofanxingchen/LLM-for-mima
+  path: src/symagent/ciphers/aes_ff1.py
+  tags:
+  - AES-FF1
+  - FPE
+  - NIST-SP-800-38G
+  - Feistel
+  - implemented
+- slug: symagent-ascon-cxof128-sp800232
+  name: SymAgent NIST SP 800-232 §5.3 Ascon-CXOF128 Customized XOF Reference
+  category: hash-reference
+  language: Python
+  solver: Little-Endian Ascon-p[12] Customized Sponge
+  description: 补齐 NIST SP 800-232 (2025) 全部 4/4 标准成员的最后一块拼图：支持自定义域分离串 Z 的小端序 Ascon-CXOF128。
+  repo_url: https://github.com/haofanxingchen/LLM-for-mima
+  path: src/symagent/ciphers/ascon_cxof128.py
+  tags:
+  - Ascon-CXOF128
+  - NIST-SP-800-232
+  - XOF
+  - lightweight
+  - implemented
+- slug: symagent-aegis128-sac2013-ref
+  name: SymAgent AEGIS-128 5-State AES-Round AEAD Reference
+  category: aead-reference
+  language: Python
+  solver: 5-State AES-Round Parallel Update
+  description: 实现 SAC 2013 原始 5 状态 AEGIS-128 认证加密，与 AEGIS-128L/AEGIS-256 共同支持 ToSC
+    2025 多维线性偏差边界对比研究。
+  repo_url: https://github.com/haofanxingchen/LLM-for-mima
+  path: src/symagent/ciphers/aegis_128.py
+  tags:
+  - AEGIS-128
+  - AEAD
+  - AES-NI
+  - linear-bias
+  - implemented
+- slug: symagent-hchacha20-hsalsa20-subkey
+  name: SymAgent HChaCha20 & HSalsa20 Extended-Nonce Subkey Derivation Reference
+  category: kdf-reference
+  language: Python
+  solver: 20-Round Feedforward-Free ARX Subkey Extractor
+  description: 实现 IRTF CFRG HChaCha20（逐比特通过 §2.2.1 官方向量）与 NaCl HSalsa20 无前馈子密钥派生核心，支持
+    192-bit Nonce 扩展分析。
+  repo_url: https://github.com/haofanxingchen/LLM-for-mima
+  path: src/symagent/ciphers/hchacha20.py
+  tags:
+  - HChaCha20
+  - HSalsa20
+  - XChaCha20
+  - ARX
+  - subkey
+  - implemented
+- slug: symagent-kbkdf-sp800108-trilogy
+  name: SymAgent NIST SP 800-108 Rev. 1 Complete KBKDF Suite (Counter / Feedback /
+    Double-Pipeline)
+  category: kdf-reference
+  language: Python
+  solver: HMAC-SHA-256 Feedback & Double-Pipeline PRF KDF
+  description: 完整覆盖 NIST SP 800-108 Rev. 1 全部三大 PRF 密钥派生模式（Counter、Feedback、Double-Pipeline），支持域分隔与状态链隔离审计。
+  repo_url: https://github.com/haofanxingchen/LLM-for-mima
+  path: src/symagent/ciphers/kbkdf_fb.py
+  tags:
+  - KBKDF
+  - NIST-SP-800-108
+  - Feedback
+  - Double-Pipeline
+  - KDF
+  - implemented
+- slug: symagent-hmac-ripemd160-rfc2286
+  name: SymAgent RFC 2286 / RFC 2857 HMAC-RIPEMD160 Dual-Branch MAC Reference
+  category: mac-reference
+  language: Python
+  solver: 80-Step Dual-Line RIPEMD-160 + RFC 2104 HMAC
+  description: 基于双分支并行 RIPEMD-160 构造 RFC 2286 HMAC-RIPEMD160，逐比特校验 Test Cases 1 &
+    2 官方向量。
+  repo_url: https://github.com/haofanxingchen/LLM-for-mima
+  path: src/symagent/ciphers/hmac_ripemd160.py
+  tags:
+  - HMAC-RIPEMD160
+  - RFC-2286
+  - MAC
+  - IPsec
+  - implemented
+- slug: symagent-seed-camellia-aria-cbc-ctr
+  name: SymAgent International Block Cipher Modes Suite (SEED-CBC, Camellia-CBC/CTR,
+    ARIA-CBC/CTR)
+  category: cipher-reference
+  language: Python
+  solver: Pure-Python Block Modes + OpenSSL / RFC 4196 Cross-Verification
+  description: 统一覆盖日韩国际标准分组密码 Camellia、ARIA 与 SEED 的 RFC 标准 CBC/CTR 工作模式，逐比特通过 OpenSSL
+    与 RFC 4196 Appendix B 官方向量。
+  repo_url: https://github.com/haofanxingchen/LLM-for-mima
+  path: src/symagent/ciphers/seed_cbc.py
+  tags:
+  - SEED-CBC
+  - Camellia-CBC
+  - ARIA-CBC
+  - RFC-4196
+  - RFC-4312
+  - implemented
+- slug: symagent-chaskey8-vs-chaskey12-audit
+  name: SymAgent Chaskey-8 vs Chaskey-12 (ISO 29192-6) ARX Partitioned-DL Security
+    Contrast
+  category: mac-reference
+  language: Python
+  solver: 8-Round vs 12-Round ARX Permutation MAC
+  description: 独立实现 SAC 2014 原版 8 轮 Chaskey-8，用于直接对照 EUROCRYPT 2016 7/8 轮划分差分-线性攻击及
+    ISO 29192-6 12 轮加固版 Chaskey-LTS。
+  repo_url: https://github.com/haofanxingchen/LLM-for-mima
+  path: src/symagent/ciphers/chaskey_8.py
+  tags:
+  - Chaskey-8
+  - Chaskey-12
+  - ARX
+  - MAC
+  - EUROCRYPT-2016
   - implemented

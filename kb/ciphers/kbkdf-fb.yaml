@@ -1,0 +1,50 @@
+cipher:
+  slug: kbkdf-fb
+  name: KBKDF-Feedback (SP 800-108 §4.2)
+  family: mac
+  structure: NIST SP 800-108 Rev. 1 §4.2 Feedback-Mode Key-Based KDF over HMAC-SHA-256
+  block_bits: 512
+  key_bits: 128
+  rounds: 64
+  year: 2022
+  standard: NIST SP 800-108 Rev. 1 §4.2 (Feedback Mode KBKDF)
+  verified: true
+  description: NIST SP 800-108 Rev. 1 §4.2 反馈模式密钥派生函数 KBKDF-Feedback：通过顺序链式反馈 K(i)=HMAC-SHA-256(KI,
+    K(i-1)‖[i]_32‖Label‖0x00‖Context‖[L]_32) 派生任意长度子密钥，支持可选初始向量 IV。
+  spec:
+    block_bits: 512
+    key_bits: 128
+    rounds: 64
+    round_function: 每块将前一块派生输出 K(i-1) 与 32-bit 计数器及固定上下文字段串联输入 HMAC-SHA-256。
+    key_schedule: 输入主密钥 KI 作为每轮 HMAC-SHA-256 的固定认证键。
+    round_constants: 0x00 域分隔字节、大端计数器 [i]_32 与大端输出位长 [L]_32。
+    linear_layer: SHA-256 64 步 ARX 压缩与串行输出反馈链。
+variants:
+- name: SP800-108-FB-HMAC-SHA256
+  block_bits: 512
+  key_bits: 128
+  rounds: 64
+  notes: SP 800-108 Rev. 1 §4.2 反馈模式 HMAC-SHA-256
+components:
+- kind: kdf
+  name: SP 800-108 Feedback-Mode HMAC-SHA-256 KDF
+  source: NIST SP 800-108 Rev. 1 §4.2
+  spec:
+    mode: feedback
+    prf: HMAC-SHA-256
+test_vectors:
+- variant: SP800-108-FB-HMAC-SHA256
+  key_hex: 000102030405060708090a0b0c0d0e0f
+  iv_hex: '0000000000000000000000000000000000000000000000000000000000000000'
+  plaintext_hex: 4354582d41
+  ciphertext_hex: 1d3c4926da36e0ecb4c344b5725f65c73d5507774e0b28b100d66c58cae01f45607f29ef79c9dcc27b21eabf437ff61a534845e01c6c58433a9d384330117584
+  source: Verified SP 800-108 §4.2 Feedback-Mode 64B output KAT (with 32B IV)
+  verified: true
+- variant: SP800-108-FB-HMAC-SHA256
+  key_hex: 000102030405060708090a0b0c0d0e0f
+  iv_hex: ''
+  plaintext_hex: 4354582d42
+  ciphertext_hex: eebc0c14aa205d68ded3cb242794af19f7e2f605bc3765bdff44fbb8ea6b7106
+  source: Verified SP 800-108 §4.2 Feedback-Mode 32B output KAT (empty IV)
+  verified: true
+  counter: 32

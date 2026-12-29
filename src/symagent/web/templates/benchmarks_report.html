@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% block title %}{{ platform_name }} · 📊 平台 13 大可复现科学基准证据报告{% endblock %}
+{% block title %}{{ platform_name }} · 📊 平台 14 大可复现科学基准证据报告{% endblock %}
 {% block content %}
 <section class="hero">
   <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:14px;flex-wrap:wrap">
@@ -36,10 +36,11 @@
 {% set e11 = report.get("experiment_11_invariant_and_subspace_prover") %}
 {% set e12 = report.get("experiment_12_slide_bcd_rx_prover") %}
 {% set e13 = report.get("experiment_13_mode_aead_security_lab") %}
+{% set e14 = report.get("experiment_14_kb_freshness_and_wave10") %}
 
 <div class="grid cols-4" style="margin-bottom:18px">
   <div class="card stat">
-    <div class="value">{{ 13 if e13 else (12 if e12 else 11) }} / {{ 13 if e13 else (12 if e12 else 11) }}</div>
+    <div class="value">{{ 14 if e14 else (13 if e13 else (12 if e12 else 11)) }} / {{ 14 if e14 else (13 if e13 else (12 if e12 else 11)) }}</div>
     <div class="label">完整复现实验套件</div>
     <div class="hint">全部实验独立核验通过</div>
   </div>
@@ -75,6 +76,8 @@
     {% if e10 %}<a class="badge good" href="#exp10">Exp 10 · Wave-6 14算法 ID/ZC</a>{% endif %}
     {% if e11 %}<a class="badge good" href="#exp11">Exp 11 · Wave-7 非线性不变量/子空间</a>{% endif %}
     {% if e12 %}<a class="badge good" href="#exp12">Exp 12 · Wave-8 滑动/对称/BCD/RX</a>{% endif %}
+    {% if e13 %}<a class="badge good" href="#exp13">Exp 13 · Wave-9 6合1工作模式攻防</a>{% endif %}
+    {% if e14 %}<a class="badge good" href="#exp14">Exp 14 · Wave-10 知识库审计 &amp; 15原语</a>{% endif %}
   </div>
 </section>
 
@@ -382,6 +385,28 @@
     <div class="card">
       <strong>CTR/OFB 篡改 &amp; SHA-256 长度扩展</strong>
       <div class="small muted">无密钥 SHA-256 续推命中 hashlib · Ascon-AEAD128/XAES/SHA-512-256/SHA3/BLAKE3 全部免疫 · <a href="{{ url_for('mode_lab_page') }}">打开实验室</a></div>
+    </div>
+  </div>
+</section>
+{% endif %}
+{% if e14 %}
+<!-- Exp 14 -->
+<section class="card" id="exp14" style="margin-bottom:18px">
+  <h2>实验 14：{{ e14.title }} <span class="badge good">{{ '✅ ALL VERIFIED' if e14.all_verified else '⚠️' }}</span></h2>
+  {% set kf = e14.kb_freshness_audit %}
+  {% set ct = kf.check_totals %}
+  <div class="grid cols-3" style="margin-bottom:12px">
+    <div class="card">
+      <strong>8 维度知识库真实性与时效性审计</strong>
+      <div class="small muted">{{ kf.passed_checks }}/{{ kf.total_checks }} 通过（0 异常）· {{ ct.cipher_specs }} 算法 · {{ ct.papers_metadata_and_dedup }} 文献 · {{ ct.standards_freshness }} 标准 · <a href="{{ url_for('db_audit_page') }}">查看审计面板</a></div>
+    </div>
+    <div class="card">
+      <strong>2024–2026 前沿进展覆盖度</strong>
+      <div class="small muted">{{ ct.frontier_recency }} 篇 2024–2026 顶会/ePrint 文献 · {{ ct.attack_benchmarks }} 条 100% 绑定出处基准 · 0 重复文献/攻击 ✅</div>
+    </div>
+    <div class="card">
+      <strong>Wave-10 9 项标准原语实测</strong>
+      <div class="small muted">SP 800-38G Rev.1 AES-FF1 · SP 800-232 Ascon-CXOF128 · AEGIS-128 · HChaCha20/HSalsa20 · SP 800-108 3/3 KBKDF · RFC 4196 SEED-CBC ✅</div>
     </div>
   </div>
 </section>

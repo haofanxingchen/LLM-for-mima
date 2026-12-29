@@ -1,0 +1,54 @@
+cipher:
+  slug: aes-ff1
+  name: AES-FF1 (FPE)
+  family: block
+  structure: NIST SP 800-38G Rev. 1 10-Round Unbalanced Feistel Format-Preserving
+    Encryption over AES
+  block_bits: 128
+  key_bits: 128
+  rounds: 10
+  year: 2016
+  standard: NIST SP 800-38G Rev. 1 (2PD, Feb 2025 — Sole Approved FPE Mode)
+  verified: true
+  description: NIST SP 800-38G 唯一保留获批的格式保留加密算法 FF1（2025 年 2 月 Rev. 1 2PD 正式移除了存在调柄脆弱性的
+    FF3/FF3-1）：通过 10 轮非平衡 Feistel 模 radix^m 加法与 AES-CBC-MAC PRF 将任意基数字符串等长可逆映射回原字符集，逐比特通过
+    Appendix A Sample 1/2。
+  spec:
+    block_bits: 128
+    key_bits: 128
+    rounds: 10
+    round_function: 10 轮 Feistel：R = AES-CBC-MAC_K(P || T || 0* || i || B)，扩展 S 并计算
+      C = (NUM(A) + S) mod radix^m。
+    key_schedule: 标准 FIPS 197 AES-128/192/256 密钥扩展 + 每轮固定参数块 P 绑定基数与长度。
+    round_constants: SP 800-38G 固定头 P=[1,2,1,radix,10,u,n,t] 与轮索引 i=0..9。
+    linear_layer: AES 宽轨迹扩散层 + 10 轮非平衡 Feistel 模幂混合。
+variants:
+- name: AES-128-FF1-Radix10
+  block_bits: 128
+  key_bits: 128
+  rounds: 10
+  notes: NIST SP 800-38G 十进制格式保留加密（最小域 ≥ 10^6）
+components:
+- kind: fpe_mode
+  name: SP 800-38G FF1 10-Round Feistel over AES-CBC-MAC
+  source: NIST SP 800-38G Rev. 1
+  spec:
+    feistel_rounds: 10
+    radix: 10
+test_vectors:
+- variant: AES-128-FF1-Radix10
+  key_hex: 2b7e151628aed2a6abf7158809cf4f3c
+  iv_hex: ''
+  plaintext_hex: '30313233343536373839'
+  ciphertext_hex: '32343333343737343834'
+  source: NIST SP 800-38G Appendix A Official Sample 1 ('0123456789' -> '2433477484'
+    exact!)
+  verified: true
+- variant: AES-128-FF1-Radix10
+  key_hex: 2b7e151628aed2a6abf7158809cf4f3c
+  iv_hex: '39383736353433323130'
+  plaintext_hex: '30313233343536373839'
+  ciphertext_hex: '36313234323030373733'
+  source: NIST SP 800-38G Appendix A Official Sample 2 (with 10B tweak -> '6124200773'
+    exact!)
+  verified: true

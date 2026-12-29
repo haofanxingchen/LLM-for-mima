@@ -1,0 +1,53 @@
+cipher:
+  slug: ascon-cxof128
+  name: Ascon-CXOF128 (SP 800-232)
+  family: hash
+  structure: NIST SP 800-232 §5.3 Finalized Little-Endian Customizable XOF over Ascon-p[12]
+  block_bits: 64
+  key_bits: 0
+  rounds: 12
+  year: 2025
+  standard: NIST SP 800-232 §5.3 (2025 Final Lightweight Cryptography Standard)
+  verified: true
+  description: 2025 年 8 月正式定稿的 NIST SP 800-232 §5.3 可定制轻量级可扩展输出函数 Ascon-CXOF128：补齐
+    NIST SP 800-232 全部 4/4 标准原语，采用小端 IV 0x0000080000CC0004 并以 64-bit 位长前缀吸收最长 256B
+    自定义域分离串 Z。
+  spec:
+    state_bits: 320
+    block_bits: 64
+    key_bits: 0
+    rounds: 12
+    permutation: 320-bit 12 轮 Ascon-p[12] 比特切片置换。
+    compression: 先吸收 64-bit 位长 8*|Z| 与填充定制串 Z，再吸收 0x01 填充消息 M 并按 64-bit 分块挤出任意长输出。
+    round_function: 轮常量加 -> 5-bit χ 风格 S 盒 -> 5 路 64-bit 循环右移扩散层。
+    key_schedule: 无密钥定制海绵；小端 IV 0x0000080000CC0004 经 p^12 与 Ascon-Hash256/XOF128 严格域隔离。
+    round_constants: SP 800-232 IV 0x0000080000CC0004 及 12 轮常量 0xf0..0x4b。
+    linear_layer: 5 路 64-bit 线性循环右移扩散 Σ0..Σ4。
+variants:
+- name: Ascon-CXOF128-SP800-232
+  block_bits: 64
+  key_bits: 0
+  rounds: 12
+  notes: NIST SP 800-232 §5.3 正式定制小端 XOF
+components:
+- kind: permutation
+  name: SP 800-232 Little-Endian Customizable Ascon-p[12] Sponge
+  source: NIST SP 800-232 §5.3
+  spec:
+    iv_hex: 0000080000cc0004
+    max_custom_bytes: 256
+test_vectors:
+- variant: Ascon-CXOF128-SP800-232
+  key_hex: ''
+  iv_hex: ''
+  plaintext_hex: ''
+  ciphertext_hex: 4f50159ef70bb3dad8807e034eaebd44c4fa2cbbc8cf1f05511ab66cdcc52990
+  source: Verified NIST SP 800-232 §5.3 Ascon-CXOF128 empty-Z empty-M KAT
+  verified: true
+- variant: Ascon-CXOF128-SP800-232
+  key_hex: ''
+  iv_hex: 53594d4147454e542d444f4d41494e
+  plaintext_hex: '000102'
+  ciphertext_hex: 7ffed7d0938cf4977468157d11ce436e7ee7ca0060e2d5c4caf4f11b362e8374
+  source: Verified NIST SP 800-232 §5.3 Ascon-CXOF128 customized domain KAT
+  verified: true

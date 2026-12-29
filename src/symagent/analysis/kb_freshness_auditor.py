@@ -1,0 +1,315 @@
+"""Automated KB Truth, Consistency & Freshness Auditor (Phase 34, Engine #42).
+
+Permanently guards SymAgent's Knowledge Base (ciphers, standards, papers,
+attack benchmarks, code templates, and runnable reproductions) against factual
+errors, internal contradictions, stale draft/deprecation statuses, duplicate
+records, broken local paths, and benchmark complexity anomalies.
+
+CLI:   ``symagent kb-audit [--json]``
+MCP:   ``symagent_kb_freshness_audit`` (#34)
+Agent: ``run_advanced_primitive(primitive="kb_freshness_audit")`` (#42)
+Web:   ``/api/kb-freshness.json`` and integrated panel on ``/db-audit``
+"""
+
+from __future__ import annotations
+
+import difflib
+import re
+import sqlite3
+import time
+from collections import defaultdict
+from pathlib import Path
+from typing import Any, Dict, List, Optional
+
+import yaml
+
+from ..config import DB_PATH, KB_DIR
+
+ROOT_DIR = KB_DIR.parent
+
+
+def _norm_title(title: str) -> str:
+    return re.sub(r"[^a-z0-9]+", " ", (title or "").lower()).strip()
+
+
+def run_kb_freshness_audit(
+    conn: Optional[sqlite3.Connection] = None,
+    *,
+    db_path: Optional[Path] = None,
+) -> Dict[str, Any]:
+    """Run all 8 automated KB truth, consistency, and freshness checks."""
+    t0 = time.perf_counter()
+    owned_conn = False
+    if conn is None:
+        conn = sqlite3.connect(db_path or DB_PATH)
+        conn.row_factory = sqlite3.Row
+        owned_conn = True
+
+    try:
+        from .. import capabilities, ciphers as ciphers_pkg
+        from . import paper_repro_suite as prs
+
+        checks: Dict[str, Dict[str, Any]] = {}
+
+        # ------------------------------------------------------------------
+        # Check 1: Cipher specs internal consistency (rounds, variants, KATs, stale draft tags)
+        # ------------------------------------------------------------------
+        cipher_specs: Dict[str, Dict[str, Any]] = {}
+        cipher_variants_rounds: Dict[str, set] = {}
+        cipher_issues: List[str] = []
+        for p in sorted((KB_DIR / "ciphers").glob("*.yaml")):
+            doc = yaml.safe_load(p.read_text(encoding="utf-8")) or {}
+            c = doc.get("cipher") or {}
+            slug = str(c.get("slug") or p.stem)
+            cipher_specs[slug] = c
+            vset = {int(v["rounds"]) for v in (doc.get("variants") or []) if v.get("rounds") is not None}
+            if c.get("rounds") is not None:
+                vset.add(int(c["rounds"]))
+            cipher_variants_rounds[slug] = vset
+            spec = c.get("spec") or {}
+            if spec.get("init_clocks") is not None and c.get("rounds") is not None:
+                if int(spec["init_clocks"]) != int(c["rounds"]):
+                    cipher_issues.append(f"{slug}: cipher.rounds={c['rounds']} != spec.init_clocks={spec['init_clocks']}")
+            vnames = {v.get("name") for v in (doc.get("variants") or []) if v.get("name")}
+            for tv in doc.get("test_vectors") or []:
+                if tv.get("variant") and vnames and tv["variant"] not in vnames:
+                    cipher_issues.append(f"{slug}: test_vector variant {tv['variant']!r} missing from variants")
+            yr = c.get("year")
+            if not yr or not (1970 <= int(yr) <= 2026):
+                cipher_issues.append(f"{slug}: invalid release year {yr!r}")
+            std_txt = str(c.get("standard") or "")
+            if "rfc 10032" in std_txt.lower() and "draft" in std_txt.lower():
+                cipher_issues.append(f"{slug}: stale 'draft' wording alongside published RFC 10032")
+
+        checks["cipher_specs"] = {
+            "name": "算法档案内部一致性与规格校验",
+            "total": len(cipher_specs),
+            "issues": cipher_issues,
+            "passed": len(cipher_issues) == 0,
+        }
+
+        # ------------------------------------------------------------------
+        # Check 2: Standards freshness (SP 800-232 final, RFC 10032 published, SP 800-38G FF3/FF3-1 removed)
+        # ------------------------------------------------------------------
+        std_doc = yaml.safe_load((KB_DIR / "standards" / "standards.yaml").read_text(encoding="utf-8"))
+        std_list = std_doc["standards"] if isinstance(std_doc, dict) else std_doc
+        std_issues: List[str] = []
+        for s in std_list:
+            slug = str(s.get("slug") or "")
+            sid = str(s.get("standard_id") or "")
+            algs = [str(a) for a in (s.get("algorithms") or [])]
+            blob = f"{slug} {sid} {s.get('title','')} {s.get('scope','')} {s.get('notes','')} {s.get('url','')}".lower()
+            if "800-38g" in blob and any(a.upper() in ("FF3", "FF3-1") for a in algs):
+                std_issues.append(f"{slug}: FF3/FF3-1 were deprecated & removed in NIST SP 800-38G Rev.1 (Feb 2025)")
+            if "10032" in blob and "draft-irtf-cfrg-aegis-aead" in str(s.get("url") or "").lower():
+                std_issues.append(f"{slug}: AEGIS published as IRTF RFC 10032 (Sept 2026); URL still points to draft")
+            if not s.get("url"):
+                std_issues.append(f"{slug}: missing authoritative reference URL")
+
+        checks["standards_freshness"] = {
+            "name": "国际/国密标准时效性与弃用状态核查",
+            "total": len(std_list),
+            "issues": std_issues,
+            "passed": len(std_issues) == 0,
+        }
+
+        # ------------------------------------------------------------------
+        # Check 3: Papers metadata completeness & zero exact/near duplicates
+        # ------------------------------------------------------------------
+        db_papers = list(conn.execute("SELECT slug, title, authors, year, venue, url FROM papers ORDER BY slug"))
+        paper_meta_issues: List[str] = []
+        by_norm_title: Dict[str, List[str]] = defaultdict(list)
+        by_norm_url: Dict[str, List[str]] = defaultdict(list)
+        paper_year_map: Dict[str, int] = {}
+        for r in db_papers:
+            slug = str(r["slug"])
+            title = str(r["title"] or "")
+            authors = str(r["authors"] or "").strip()
+            url = str(r["url"] or "").strip()
+            yr = r["year"]
+            if yr is not None:
+                paper_year_map[slug] = int(yr)
+            if not authors:
+                paper_meta_issues.append(f"{slug}: missing authors")
+            if not yr or not (1970 <= int(yr) <= 2026):
+                paper_meta_issues.append(f"{slug}: invalid year {yr!r}")
+            if not url:
+                paper_meta_issues.append(f"{slug}: missing URL")
+            if "10032" in title and "draft-irtf-cfrg-aegis-aead" in url:
+                paper_meta_issues.append(f"{slug}: stale draft URL for published RFC 10032")
+            nt = _norm_title(title)
+            if nt:
+                by_norm_title[nt].append(slug)
+            if url:
+                by_norm_url[url.lower().rstrip("/")].append(slug)
+
+        exact_dup_titles = [f"dup_title:{slugs}" for slugs in by_norm_title.values() if len(slugs) > 1]
+        exact_dup_urls = [f"dup_url:{slugs}" for slugs in by_norm_url.values() if len(slugs) > 1]
+        paper_all_issues = paper_meta_issues + exact_dup_titles + exact_dup_urls
+
+        checks["papers_metadata_and_dedup"] = {
+            "name": "文献元数据完整性与严格去重校验",
+            "total": len(db_papers),
+            "issues": paper_all_issues,
+            "passed": len(paper_all_issues) == 0,
+        }
+
+        # ------------------------------------------------------------------
+        # Check 4: 100% 1-to-1 Paper <-> Runnable Reproduction Alignment
+        # ------------------------------------------------------------------
+        db_paper_slugs = {str(r["slug"]) for r in db_papers}
+        repro_slugs = set(prs.REPRODUCTIONS.keys())
+        missing_repro = sorted(db_paper_slugs - repro_slugs)
+        orphan_repro = sorted(repro_slugs - db_paper_slugs)
+        repro_issues = [f"missing_repro:{s}" for s in missing_repro] + [f"orphan_repro:{s}" for s in orphan_repro]
+        checks["paper_repro_alignment"] = {
+            "name": "论文与可运行复现引擎 1-to-1 对齐校验",
+            "total": len(db_paper_slugs),
+            "issues": repro_issues,
+            "passed": len(repro_issues) == 0,
+        }
+
+        # ------------------------------------------------------------------
+        # Check 5: Attack Benchmarks Mathematical, Round & Citation Consistency
+        # ------------------------------------------------------------------
+        db_attacks = list(
+            conn.execute(
+                """
+                SELECT id, cipher_slug, variant, attack_type, model, rounds_broken, total_rounds,
+                       distinguisher_rounds, time_log2, data_log2, memory_log2, year, source_slug
+                FROM attacks ORDER BY id
+                """
+            )
+        )
+        atk_issues: List[str] = []
+        seen_atk_sigs: Dict[tuple, int] = {}
+        for a in db_attacks:
+            cs = str(a["cipher_slug"])
+            var = str(a["variant"] or "")
+            rb = a["rounds_broken"]
+            tr = a["total_rounds"]
+            dr = a["distinguisher_rounds"]
+            tlog = a["time_log2"]
+            mlog = a["memory_log2"]
+            src = str(a["source_slug"] or "")
+            ay = a["year"]
+            sig = (cs, var, str(a["attack_type"]), str(a["model"]), rb, tr, src)
+            if sig in seen_atk_sigs:
+                atk_issues.append(f"duplicate_attack:{cs}/{var}/{a['attack_type']}/{src}")
+            seen_atk_sigs[sig] = int(a["id"])
+            if rb is not None and tr is not None and int(rb) > int(tr):
+                atk_issues.append(f"rb>tr:{cs}/{var} ({rb}>{tr})")
+            if dr is not None and rb is not None and int(dr) > int(rb):
+                atk_issues.append(f"dr>rb:{cs}/{var} ({dr}>{rb})")
+            if tr is not None and cs in cipher_variants_rounds and cipher_variants_rounds[cs]:
+                if int(tr) not in cipher_variants_rounds[cs]:
+                    atk_issues.append(f"total_rounds_mismatch:{cs}/{var} tr={tr} not in {sorted(cipher_variants_rounds[cs])}")
+            if tlog is not None and float(tlog) <= 0:
+                atk_issues.append(f"nonpos_time:{cs}/{var} time_log2={tlog}")
+            # Impossible memory > time on hash collision/second-preimage (non-TMDTO / non-MitM / non-linear-table)
+            if (
+                mlog is not None
+                and tlog is not None
+                and float(mlog) > float(tlog) + 1.0
+                and str(a["attack_type"]) in ("collision", "second-preimage", "preimage")
+            ):
+                atk_issues.append(f"impossible_hash_mem>time:{cs}/{var} mem={mlog} > time={tlog}")
+            if not src or src not in db_paper_slugs:
+                atk_issues.append(f"broken_source_slug:{cs}/{var} src={src!r}")
+
+        checks["attack_benchmarks"] = {
+            "name": "攻击基准数学合理性、轮数对齐与论文出处核查",
+            "total": len(db_attacks),
+            "issues": atk_issues,
+            "passed": len(atk_issues) == 0,
+        }
+
+        # ------------------------------------------------------------------
+        # Check 6: Code Templates Local Paths & Fresh Descriptions
+        # ------------------------------------------------------------------
+        tpl_doc = yaml.safe_load((KB_DIR / "code" / "templates.yaml").read_text(encoding="utf-8"))
+        tpl_list = tpl_doc["templates"] if isinstance(tpl_doc, dict) else tpl_doc
+        tpl_issues: List[str] = []
+        for t in tpl_list:
+            pstr = str(t.get("path") or "")
+            if pstr.startswith(("src/", "scripts/", "kb/", "docs/")):
+                if not (ROOT_DIR / pstr).exists():
+                    tpl_issues.append(f"missing_local_path:{t.get('slug')}->{pstr}")
+            desc = f"{t.get('name','')} {t.get('description','')}"
+            if re.search(r"\b750[-\s]*(Paper|篇)", desc, re.I):
+                tpl_issues.append(f"stale_count_750:{t.get('slug')}")
+
+        checks["code_templates"] = {
+            "name": "可执行代码模板路径存在性与描述时效校验",
+            "total": len(tpl_list),
+            "issues": tpl_issues,
+            "passed": len(tpl_issues) == 0,
+        }
+
+        # ------------------------------------------------------------------
+        # Check 7: Cipher Reference Implementations & Capabilities 100% Coverage
+        # ------------------------------------------------------------------
+        db_cipher_slugs = {str(r[0]) for r in conn.execute("SELECT slug FROM ciphers")}
+        impl_slugs = set(ciphers_pkg.supported())
+        cap_rows = capabilities.matrix()
+        cap_ciphers = {
+            str(r["cipher"])
+            for r in cap_rows
+            if r.get("cipher") and str(r.get("method") or "") not in ("vector-verify", "component-check")
+        }
+        cov_issues: List[str] = []
+        for s in sorted(db_cipher_slugs - impl_slugs):
+            cov_issues.append(f"unimplemented_cipher:{s}")
+        for s in sorted(db_cipher_slugs - cap_ciphers):
+            cov_issues.append(f"missing_capability:{s}")
+        checks["cipher_capability_coverage"] = {
+            "name": "参考算法实现与分析能力矩阵 100% 覆盖校验",
+            "total": len(db_cipher_slugs),
+            "issues": cov_issues,
+            "passed": len(cov_issues) == 0,
+        }
+
+        # ------------------------------------------------------------------
+        # Check 8: Benchmark SOTA Recency Summary (2024-2026 Frontier Coverage)
+        # ------------------------------------------------------------------
+        recent_papers = sum(1 for y in paper_year_map.values() if y >= 2024)
+        recent_attacks = sum(1 for a in db_attacks if (a["year"] or 0) >= 2024)
+        checks["frontier_recency"] = {
+            "name": "2024–2026 前沿文献与攻击进展覆盖度",
+            "total": recent_papers,
+            "recent_papers_2024_2026": recent_papers,
+            "recent_attacks_2024_2026": recent_attacks,
+            "issues": [] if (recent_papers >= 100 and recent_attacks >= 50) else ["low_recent_coverage"],
+            "passed": recent_papers >= 100 and recent_attacks >= 50,
+        }
+
+        total_issues = sum(len(c["issues"]) for c in checks.values())
+        all_passed = all(c["passed"] for c in checks.values())
+        return {
+            "method": "kb_freshness_audit",
+            "checks_total": len(checks),
+            "checks_passed": sum(1 for c in checks.values() if c["passed"]),
+            "total_issues": total_issues,
+            "all_verified": all_passed,
+            "verified": all_passed,
+            "counts": {
+                "ciphers": len(db_cipher_slugs),
+                "standards": len(std_list),
+                "papers": len(db_paper_slugs),
+                "reproductions": len(repro_slugs),
+                "attacks": len(db_attacks),
+                "code_templates": len(tpl_list),
+                "recent_papers_2024_2026": recent_papers,
+                "recent_attacks_2024_2026": recent_attacks,
+            },
+            "checks": checks,
+            "elapsed_seconds": round(time.perf_counter() - t0, 4),
+            "model_boundary": (
+                "Deterministic offline audit across all YAML sources, SQLite KB, "
+                "registered reference cipher implementations, capabilities matrix, "
+                "and runnable paper reproduction suite."
+            ),
+        }
+    finally:
+        if owned_conn:
+            conn.close()

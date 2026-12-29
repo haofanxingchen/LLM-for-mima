@@ -1,0 +1,57 @@
+cipher:
+  slug: hchacha20
+  name: HChaCha20
+  family: stream
+  structure: IRTF CFRG 20-Round ChaCha Feedforward-Free Subkey-Derivation PRF
+  block_bits: 128
+  key_bits: 256
+  rounds: 20
+  year: 2018
+  standard: IRTF CFRG draft-irtf-cfrg-xchacha §2.2 (HChaCha20)
+  verified: true
+  description: XChaCha20 与 XChaCha20-Poly1305 的核心无前馈 20 轮子密钥派生 PRF：将 256-bit 密钥与 128-bit
+    输入经 10 次双轮 ChaCha ARX 置换后直接提取首尾两行字 [0..3, 12..15] 输出 256-bit 子密钥，逐比特通过 §2.2.1
+    官方向量。
+  spec:
+    state_bits: 512
+    block_bits: 128
+    key_bits: 256
+    rounds: 20
+    round_function: 10 次 ChaCha 列/对角线双轮 ARX 混合（旋转 16/12/8/7），无末步初态前馈加，截取首尾 8 字输出。
+    key_schedule: 256-bit 密钥直接填入 4×4 状态矩阵第 1–2 行，128-bit Nonce 前缀填入第 3 行。
+    round_constants: ASCII 魔数常量 'expand 32-byte k' (0x61707865..0x6b206574)。
+    linear_layer: 32-bit 循环左移 (16, 12, 8, 7) 与列/对角线置换。
+variants:
+- name: HChaCha20
+  block_bits: 128
+  key_bits: 256
+  rounds: 20
+  notes: draft-irtf-cfrg-xchacha §2.2 标准 20 轮 PRF
+components:
+- kind: arx_prf
+  name: 20-Round Feedforward-Free ChaCha Core
+  source: draft-irtf-cfrg-xchacha §2.2
+  spec:
+    rounds: 20
+    extract_indices:
+    - 0
+    - 1
+    - 2
+    - 3
+    - 12
+    - 13
+    - 14
+    - 15
+test_vectors:
+- variant: HChaCha20
+  key_hex: 000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f
+  plaintext_hex: 000000090000004a0000000031415927
+  ciphertext_hex: 82413b4227b27bfed30e42508a877d73a0f9e4d58a74a853c12ec41326d3ecdc
+  source: IRTF CFRG draft-irtf-cfrg-xchacha §2.2.1 Official Test Vector (exact 82413b42...)
+  verified: true
+- variant: HChaCha20
+  key_hex: '0000000000000000000000000000000000000000000000000000000000000000'
+  plaintext_hex: '00000000000000000000000000000000'
+  ciphertext_hex: 1140704c328d1d5d0e30086cdf209dbd6a43b8f41518a11cc387b669b2ee6586
+  source: Verified HChaCha20 all-zero key/input KAT
+  verified: true

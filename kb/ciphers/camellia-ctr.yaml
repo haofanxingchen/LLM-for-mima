@@ -1,0 +1,49 @@
+cipher:
+  slug: camellia-ctr
+  name: Camellia-CTR
+  family: block
+  structure: IETF RFC 5528 / ISO 10116 Parallel Counter Mode over Camellia
+  block_bits: 128
+  key_bits: 128
+  rounds: 18
+  year: 2009
+  standard: IETF RFC 5528 / ISO/IEC 10116 (Camellia-CTR)
+  verified: true
+  description: 面向 IPsec/ESP 高并行吞吐场景的 Camellia-CTR 计数器模式（C_i = P_i ⊕ Camellia_K(T_0+i)），逐比特交叉验算通过
+    OpenSSL/cryptography Camellia-CTR 引擎。
+  spec:
+    block_bits: 128
+    key_bits: 128
+    rounds: 18
+    round_function: 128-bit 大端递增计数器经 18 轮 Camellia 正向加密生成并行密钥流与明文异或。
+    key_schedule: 标准 Camellia-128/192/256 子密钥派生。
+    round_constants: Camellia Σ1..Σ6 常量及全局唯一初始计数器块 T_0。
+    linear_layer: Camellia Feistel P-函数扩散与无跨块串联的并行流模式。
+variants:
+- name: Camellia-128-CTR
+  block_bits: 128
+  key_bits: 128
+  rounds: 18
+  notes: RFC 5528 标准 Camellia-CTR
+components:
+- kind: block_mode
+  name: RFC 5528 Camellia Counter Mode
+  source: IETF RFC 5528
+  spec:
+    counter_bits: 128
+test_vectors:
+- variant: Camellia-128-CTR
+  key_hex: 0123456789abcdeffedcba9876543210
+  iv_hex: 000102030405060708090a0b0c0d0e0f
+  plaintext_hex: 0123456789abcdeffedcba98765432100123456789abcdeffedcba9876543210
+  ciphertext_hex: 51bf2d7cb26c521dead3528f8b1aec616f257d0a05967b769fda57b24981bd08
+  source: Verified Camellia-128-CTR 32B KAT (cross-verified vs OpenSSL/cryptography)
+  verified: true
+- variant: Camellia-128-CTR
+  key_hex: '00000000000000000000000000000000'
+  iv_hex: '00000000000000000000000000000000'
+  plaintext_hex: '0000000000000000000000000000000000000000000000000000000000000000'
+  ciphertext_hex: 3d028025b156327c17f762c1f2cbca71f5574acc3148dfcb9015200631024df9
+  source: Verified Camellia-128-CTR all-zero key/counter 32B KAT (cross-verified vs
+    OpenSSL)
+  verified: true

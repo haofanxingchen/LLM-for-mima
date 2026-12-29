@@ -1,324 +1,318 @@
 attacks:
-  # === 15 New Phase 16 Ciphers (146..160) Attack Benchmarks ===
-  - cipher_slug: aes-xts
-    variant: AES-128-XTS
-    attack_type: birthday-malleability-bound
-    model: single-key
-    access_model: CPA
-    distinguisher_rounds: 10
-    rounds_broken: 10
-    total_rounds: 10
-    time_log2: 64.0
-    data_log2: 64.0
-    memory_log2: 64.0
-    year: 2011
-    source_slug: rogaway2004ocb2-narrow
-    verified: true
-    notes: Rogaway（2004/2011）指出 XTS-AES 在 XEX 框架下达到 2^64 块生日界，且因不提供认证保护存在单 16B 窄块密文篡改（malleability）；NIST SP 800-38E 将单扇区数据单元限制在 2^20 块以内。
-
-  - cipher_slug: aes-kw
-    variant: AES-128-KW
-    attack_type: birthday-wrap-bound
-    model: single-key
-    access_model: CPA
-    distinguisher_rounds: 6
-    rounds_broken: 6
-    total_rounds: 6
-    time_log2: 64.0
-    data_log2: 64.0
-    memory_log2: 64.0
-    year: 2002
-    source_slug: schaad2002rfc3394-kw
-    verified: true
-    notes: RFC 3394 / NIST SP 800-38F AES Key Wrap 提供 64-bit 完整性校验值 AIV（单次盲猜伪造成功概率 2^-64），完整 6 轮在底层 AES-128 安全假设下无低于 2^64 的结构攻破。
-
-  - cipher_slug: hkdf-sha256
-    variant: HKDF-SHA-256
-    attack_type: distinguishing-birthday
-    model: single-key
-    access_model: CPA
-    distinguisher_rounds: 64
-    rounds_broken: 64
-    total_rounds: 64
-    time_log2: 128.0
-    data_log2: 128.0
-    memory_log2: 128.0
-    year: 2010
-    source_slug: krawczyk2010hkdf
-    verified: true
-    notes: Krawczyk（CRYPTO 2010 / RFC 5869）证明 HKDF-SHA-256 在 HMAC-SHA-256 伪随机性下维持 2^128 内部碰撞/区分界，完整 64 轮无实用攻破。
-
-  - cipher_slug: hmac-sha512
-    variant: HMAC-SHA-512
-    attack_type: distinguishing-birthday
-    model: single-key
-    access_model: CPA
-    distinguisher_rounds: 80
-    rounds_broken: 80
-    total_rounds: 80
-    time_log2: 256.0
-    data_log2: 256.0
-    memory_log2: 256.0
-    year: 2006
-    source_slug: bellare2006hmac-prf
-    verified: true
-    notes: Bellare（CRYPTO 2006）证明 HMAC-SHA-512 仅依赖压缩函数弱 PRF 性，经典与后量子安全界均高达 2^256（NIST Category 5）。
-
-  - cipher_slug: cshake
-    variant: cSHAKE128
-    attack_type: preimage
-    model: chosen-message
-    access_model: chosen-message
-    distinguisher_rounds: 4
-    rounds_broken: 4
-    total_rounds: 24
-    time_log2: 121.0
-    data_log2: 1.0
-    memory_log2: 40.0
-    year: 2016
-    source_slug: kelsey2016sp800-185
-    verified: true
-    notes: 继承 24 轮 Keccak-f[1600] 海绵安全性：缩减 4/24 轮原像前沿低于 2^128（完整 24 轮保有 >83% 轮数安全余量与严格域分离）。
-
-  - cipher_slug: kmac
-    variant: KMAC128
-    attack_type: cube
-    model: single-key
-    access_model: CPA
-    distinguisher_rounds: 6
-    rounds_broken: 7
-    total_rounds: 24
-    time_log2: 112.0
-    data_log2: 64.0
-    memory_log2: 48.0
-    year: 2016
-    source_slug: kelsey2016sp800-185
-    verified: true
-    notes: 基于 24 轮 Keccak-f[1600] 密钥海绵结构，缩减轮立方密钥恢复前沿约 7/24 轮（完整 24 轮保留 >70% 余量，天然免疫长度扩展攻击）。
-
-  - cipher_slug: aes-ocb2
-    variant: AES-128-OCB2
-    attack_type: universal-forgery
-    model: single-key
-    access_model: CPA
-    distinguisher_rounds: 10
-    rounds_broken: 10
-    total_rounds: 10
-    time_log2: 1.0
-    data_log2: 1.0
-    memory_log2: 1.0
-    year: 2019
-    source_slug: inoue2019ocb2-vs-ocb3
-    verified: true
-    notes: Inoue–Iwata–Minematsu–Poettering（CRYPTO 2019 最佳论文）仅需 1 次选择明文查询（O(1)）即以概率 1 攻破完整 ISO 19772 AES-OCB2 认证完整性（已在本平台 aes_ocb2.py 实测复现）。
-
-  - cipher_slug: aes-ocb2
-    variant: AES-128-OCB2
-    attack_type: plaintext-recovery
-    model: single-key
-    access_model: CCA
-    distinguisher_rounds: 10
-    rounds_broken: 10
-    total_rounds: 10
-    time_log2: 4.0
-    data_log2: 4.0
-    memory_log2: 4.0
-    year: 2019
-    source_slug: poettering2019ocb2-plaintext
-    verified: true
-    notes: Poettering（ToSC 2019）进一步将 OCB2 1 次查询伪造推广为选择密文全明文恢复攻击，促成 ISO/IEC 19772 正式撤销 OCB2。
-
-  - cipher_slug: anubis
-    variant: Anubis-128
-    attack_type: truncated-differential
-    model: single-key
-    access_model: CPA
-    distinguisher_rounds: 4
-    rounds_broken: 7
-    total_rounds: 12
-    time_log2: 118.0
-    data_log2: 112.0
-    memory_log2: 88.0
-    year: 2003
-    source_slug: biryukov2003anubis-attack
-    verified: true
-    notes: Biryukov 等（NESSIE 2003 / ePrint 2003/174）结合截断差分与 Square 积分分析触及 Anubis-128 的 7/12 轮（完整 12 轮保有 41.7% 余量）。
-
-  - cipher_slug: anubis
-    variant: Anubis-128
-    attack_type: integral
-    model: single-key
-    access_model: CPA
-    distinguisher_rounds: 4
-    rounds_broken: 6
-    total_rounds: 12
-    balanced_bits: 128
-    time_log2: 72.0
-    data_log2: 35.0
-    memory_log2: 40.0
-    year: 2003
-    source_slug: biryukov2003anubis-attack
-    verified: true
-    notes: 基于 4 轮全 128-bit Square 积分平衡区分器攻破 6/12 轮 Anubis-128。
-
-  - cipher_slug: safer
-    variant: SAFER-K64
-    attack_type: related-key-differential
-    model: related-key
-    access_model: CPA
-    distinguisher_rounds: 6
-    rounds_broken: 6
-    total_rounds: 6
-    time_log2: 44.0
-    data_log2: 44.0
-    memory_log2: 32.0
-    year: 1995
-    source_slug: knudsen1995safer-attack
-    verified: true
-    notes: Knudsen（CRYPTO 1995）发现 SAFER K-64 密钥调度弱点，在相关密钥/哈希模式下触及全 6 轮（单密钥模型约 5/6 轮截断差分）。
-
-  - cipher_slug: safer
-    variant: SAFER-K64
-    attack_type: truncated-differential
-    model: single-key
-    access_model: CPA
-    distinguisher_rounds: 4
-    rounds_broken: 5
-    total_rounds: 6
-    time_log2: 61.0
-    data_log2: 45.0
-    memory_log2: 32.0
-    year: 1995
-    source_slug: knudsen1995safer-attack
-    verified: true
-    notes: 标准单密钥模型下截断差分触及 5/6 轮 SAFER K-64（凸显其相对相关密钥模型的边界差异）。
-
-  - cipher_slug: pride
-    variant: PRIDE-64/128
-    attack_type: differential
-    model: single-key
-    access_model: CPA
-    distinguisher_rounds: 15
-    rounds_broken: 18
-    total_rounds: 20
-    time_log2: 112.0
-    data_log2: 62.0
-    memory_log2: 56.0
-    year: 2015
-    source_slug: zhao2015pride-diff
-    verified: true
-    notes: Yang–Wang–Wang–Wu（FSE 2015 / ePrint 2015/526）构造 15 轮高概率差分路径攻破 18/20 轮 PRIDE-64/128（仅余 10% 安全余量）。
-
-  - cipher_slug: snow-2
-    variant: SNOW-2.0-256
-    attack_type: linear
-    model: single-key
-    access_model: KPA
-    distinguisher_rounds: 32
-    rounds_broken: 32
-    total_rounds: 32
-    time_log2: 174.0
-    data_log2: 174.0
-    memory_log2: 120.0
-    year: 2006
-    source_slug: nyberg2006snow2-linear
-    verified: true
-    notes: Nyberg–Wallén（FSE 2006）给出完整 SNOW 2.0 线性掩码区分器（复杂度 2^174 < 2^256 破译 256-bit 区分安全，而 128-bit 变体仍安全）。
-
-  - cipher_slug: grain-v1
-    variant: Grain-v1
-    attack_type: cube
-    model: related-key
-    access_model: CPA
-    distinguisher_rounds: 105
-    rounds_broken: 105
-    total_rounds: 160
-    time_log2: 64.0
-    data_log2: 40.0
-    memory_log2: 32.0
-    year: 2008
-    source_slug: de-canniere2008grainv1-attack
-    verified: true
-    notes: De Cannière 等（2008）与动态立方/选择 IV 分析触及缩减 105/160 拍初始化 Grain v1；完整 160 拍单密钥无低于 2^80 实用攻破。
-
-  - cipher_slug: spook
-    variant: Clyde-128
-    attack_type: integral
-    model: single-key
-    access_model: CPA
-    distinguisher_rounds: 6
-    rounds_broken: 8
-    total_rounds: 12
-    balanced_bits: 128
-    time_log2: 112.0
-    data_log2: 96.0
-    memory_log2: 64.0
-    year: 2020
-    source_slug: dobraunig2020spook-attack
-    verified: true
-    notes: Dobraunig 等（NIST LWC Workshop 2020 / ePrint 2020/502）通过 3 步（6 轮）积分区分器攻破 4 步（8/12 轮）Clyde-128（完整 6 步保留 33% 余量）。
-
-  - cipher_slug: speedy
-    variant: SPEEDY-6-192
-    attack_type: differential
-    model: single-key
-    access_model: CPA
-    distinguisher_rounds: 4
-    rounds_broken: 5
-    total_rounds: 6
-    time_log2: 118.0
-    data_log2: 104.0
-    memory_log2: 88.0
-    year: 2023
-    source_slug: boura2023speedy-attack
-    verified: true
-    notes: Boura–David–Derbez–Leander–Naya-Plasencia（EUROCRYPT 2023）差分与回旋镖分析触及 5–5.5/6 轮 SPEEDY-6-192（128-bit 安全目标边界）。
-
-  - cipher_slug: tip5
-    variant: Tip5-Goldilocks
-    attack_type: algebraic-cico
-    model: chosen-message
-    access_model: chosen-message
-    distinguisher_rounds: 3
-    rounds_broken: 3
-    total_rounds: 5
-    time_log2: 124.0
-    data_log2: 1.0
-    memory_log2: 64.0
-    year: 2024
-    source_slug: bariant2024tip5-algebraic
-    verified: true
-    notes: Bariant 等（ePrint 2024/1129）对缩减 3/5 轮 Tip5 给出 CICO 代数评估，完整 5 轮 Goldilocks 查表海绵保留 40% 轮数余量。
-
-  # === Complementing Existing Hash / Stream Benchmarks with Wave-3 Landmarks ===
-  - cipher_slug: md4
-    variant: MD4
-    attack_type: collision
-    model: chosen-message
-    access_model: chosen-message
-    distinguisher_rounds: 48
-    rounds_broken: 48
-    total_rounds: 48
-    time_log2: 8.0
-    data_log2: 1.0
-    memory_log2: 16.0
-    year: 2005
-    source_slug: wang2005md4-collision
-    verified: true
-    notes: 王小云等（EUROCRYPT 2005）利用有符号比特模差分与多步消息修改仅需 2^8 次 MD4 计算即产生完整 48 步碰撞（已在本平台 hash_collision_engine.py 实测复现多步修改补偿）。
-
-  - cipher_slug: sha1
-    variant: SHA-1
-    attack_type: near-collision-neutral-bits
-    model: chosen-message
-    access_model: chosen-message
-    distinguisher_rounds: 80
-    rounds_broken: 80
-    total_rounds: 80
-    time_log2: 63.1
-    data_log2: 1.0
-    memory_log2: 40.0
-    year: 2004
-    source_slug: biham2005neutral-bits
-    verified: true
-    notes: Biham–Chen（CRYPTO 2004）首创中立比特技术并奠定后续 SHA-1 碰撞加速框架（本平台 analyze_sha256_neutral_bits 已实现自动化中立比特检测）。
+- cipher_slug: aes-xts
+  variant: AES-128-XTS
+  attack_type: birthday-malleability-bound
+  model: single-key
+  access_model: CPA
+  distinguisher_rounds: 10
+  rounds_broken: 10
+  total_rounds: 10
+  time_log2: 64.0
+  data_log2: 64.0
+  memory_log2: 64.0
+  year: 2011
+  source_slug: rogaway2004ocb2-narrow
+  verified: true
+  notes: Rogaway（2004/2011）指出 XTS-AES 在 XEX 框架下达到 2^64 块生日界，且因不提供认证保护存在单 16B 窄块密文篡改（malleability）；NIST
+    SP 800-38E 将单扇区数据单元限制在 2^20 块以内。
+- cipher_slug: aes-kw
+  variant: AES-128-KW
+  attack_type: birthday-wrap-bound
+  model: single-key
+  access_model: CPA
+  distinguisher_rounds: 6
+  rounds_broken: 6
+  total_rounds: 6
+  time_log2: 64.0
+  data_log2: 64.0
+  memory_log2: 64.0
+  year: 2002
+  source_slug: schaad2002rfc3394-kw
+  verified: true
+  notes: RFC 3394 / NIST SP 800-38F AES Key Wrap 提供 64-bit 完整性校验值 AIV（单次盲猜伪造成功概率 2^-64），完整
+    6 轮在底层 AES-128 安全假设下无低于 2^64 的结构攻破。
+- cipher_slug: hkdf-sha256
+  variant: HKDF-SHA-256
+  attack_type: distinguishing-birthday
+  model: single-key
+  access_model: CPA
+  distinguisher_rounds: 64
+  rounds_broken: 64
+  total_rounds: 64
+  time_log2: 128.0
+  data_log2: 128.0
+  memory_log2: 128.0
+  year: 2010
+  source_slug: krawczyk2010hkdf
+  verified: true
+  notes: Krawczyk（CRYPTO 2010 / RFC 5869）证明 HKDF-SHA-256 在 HMAC-SHA-256 伪随机性下维持 2^128
+    内部碰撞/区分界，完整 64 轮无实用攻破。
+- cipher_slug: hmac-sha512
+  variant: HMAC-SHA-512
+  attack_type: distinguishing-birthday
+  model: single-key
+  access_model: CPA
+  distinguisher_rounds: 80
+  rounds_broken: 80
+  total_rounds: 80
+  time_log2: 256.0
+  data_log2: 256.0
+  memory_log2: 256.0
+  year: 2006
+  source_slug: bellare2006hmac-prf
+  verified: true
+  notes: Bellare（CRYPTO 2006）证明 HMAC-SHA-512 仅依赖压缩函数弱 PRF 性，经典与后量子安全界均高达 2^256（NIST
+    Category 5）。
+- cipher_slug: cshake
+  variant: cSHAKE128
+  attack_type: preimage
+  model: chosen-message
+  access_model: chosen-message
+  distinguisher_rounds: 4
+  rounds_broken: 4
+  total_rounds: 24
+  time_log2: 121.0
+  data_log2: 1.0
+  memory_log2: 40.0
+  year: 2016
+  source_slug: kelsey2016sp800-185
+  verified: true
+  notes: 继承 24 轮 Keccak-f[1600] 海绵安全性：缩减 4/24 轮原像前沿低于 2^128（完整 24 轮保有 >83% 轮数安全余量与严格域分离）。
+- cipher_slug: kmac
+  variant: KMAC128
+  attack_type: cube
+  model: single-key
+  access_model: CPA
+  distinguisher_rounds: 6
+  rounds_broken: 7
+  total_rounds: 24
+  time_log2: 112.0
+  data_log2: 64.0
+  memory_log2: 48.0
+  year: 2016
+  source_slug: kelsey2016sp800-185
+  verified: true
+  notes: 基于 24 轮 Keccak-f[1600] 密钥海绵结构，缩减轮立方密钥恢复前沿约 7/24 轮（完整 24 轮保留 >70% 余量，天然免疫长度扩展攻击）。
+- cipher_slug: aes-ocb2
+  variant: AES-128-OCB2
+  attack_type: universal-forgery
+  model: single-key
+  access_model: CPA
+  distinguisher_rounds: 10
+  rounds_broken: 10
+  total_rounds: 10
+  time_log2: 1.0
+  data_log2: 1.0
+  memory_log2: 1.0
+  year: 2019
+  source_slug: inoue2019ocb2-vs-ocb3
+  verified: true
+  notes: Inoue–Iwata–Minematsu–Poettering（CRYPTO 2019 最佳论文）仅需 1 次选择明文查询（O(1)）即以概率
+    1 攻破完整 ISO 19772 AES-OCB2 认证完整性（已在本平台 aes_ocb2.py 实测复现）。
+- cipher_slug: aes-ocb2
+  variant: AES-128-OCB2
+  attack_type: plaintext-recovery
+  model: single-key
+  access_model: CCA
+  distinguisher_rounds: 10
+  rounds_broken: 10
+  total_rounds: 10
+  time_log2: 4.0
+  data_log2: 4.0
+  memory_log2: 4.0
+  year: 2019
+  source_slug: poettering2019ocb2-plaintext
+  verified: true
+  notes: Poettering（ToSC 2019）进一步将 OCB2 1 次查询伪造推广为选择密文全明文恢复攻击，促成 ISO/IEC 19772 正式撤销
+    OCB2。
+- cipher_slug: anubis
+  variant: Anubis-128
+  attack_type: truncated-differential
+  model: single-key
+  access_model: CPA
+  distinguisher_rounds: 4
+  rounds_broken: 7
+  total_rounds: 12
+  time_log2: 118.0
+  data_log2: 112.0
+  memory_log2: 88.0
+  year: 2003
+  source_slug: biryukov2003anubis-attack
+  verified: true
+  notes: Biryukov 等（NESSIE 2003 / ePrint 2003/174）结合截断差分与 Square 积分分析触及 Anubis-128
+    的 7/12 轮（完整 12 轮保有 41.7% 余量）。
+- cipher_slug: anubis
+  variant: Anubis-128
+  attack_type: integral
+  model: single-key
+  access_model: CPA
+  distinguisher_rounds: 4
+  rounds_broken: 6
+  total_rounds: 12
+  balanced_bits: 128
+  time_log2: 72.0
+  data_log2: 35.0
+  memory_log2: 40.0
+  year: 2003
+  source_slug: biryukov2003anubis-attack
+  verified: true
+  notes: 基于 4 轮全 128-bit Square 积分平衡区分器攻破 6/12 轮 Anubis-128。
+- cipher_slug: safer
+  variant: SAFER-K64
+  attack_type: related-key-differential
+  model: related-key
+  access_model: CPA
+  distinguisher_rounds: 6
+  rounds_broken: 6
+  total_rounds: 6
+  time_log2: 44.0
+  data_log2: 44.0
+  memory_log2: 32.0
+  year: 1995
+  source_slug: knudsen1995safer-attack
+  verified: true
+  notes: Knudsen（CRYPTO 1995）发现 SAFER K-64 密钥调度弱点，在相关密钥/哈希模式下触及全 6 轮（单密钥模型约 5/6 轮截断差分）。
+- cipher_slug: safer
+  variant: SAFER-K64
+  attack_type: truncated-differential
+  model: single-key
+  access_model: CPA
+  distinguisher_rounds: 4
+  rounds_broken: 5
+  total_rounds: 6
+  time_log2: 61.0
+  data_log2: 45.0
+  memory_log2: 32.0
+  year: 1995
+  source_slug: knudsen1995safer-attack
+  verified: true
+  notes: 标准单密钥模型下截断差分触及 5/6 轮 SAFER K-64（凸显其相对相关密钥模型的边界差异）。
+- cipher_slug: pride
+  variant: PRIDE-64/128
+  attack_type: differential
+  model: single-key
+  access_model: CPA
+  distinguisher_rounds: 15
+  rounds_broken: 18
+  total_rounds: 20
+  time_log2: 112.0
+  data_log2: 62.0
+  memory_log2: 56.0
+  year: 2015
+  source_slug: zhao2015pride-diff
+  verified: true
+  notes: Yang–Wang–Wang–Wu（FSE 2015 / ePrint 2015/526）构造 15 轮高概率差分路径攻破 18/20 轮 PRIDE-64/128（仅余
+    10% 安全余量）。
+- cipher_slug: snow-2
+  variant: SNOW-2.0-256
+  attack_type: linear
+  model: single-key
+  access_model: KPA
+  distinguisher_rounds: 32
+  rounds_broken: 32
+  total_rounds: 32
+  time_log2: 174.0
+  data_log2: 174.0
+  memory_log2: 120.0
+  year: 2006
+  source_slug: nyberg2006snow2-linear
+  verified: true
+  notes: Nyberg–Wallén（FSE 2006）给出完整 SNOW 2.0 线性掩码区分器（复杂度 2^174 < 2^256 破译 256-bit
+    区分安全，而 128-bit 变体仍安全）。
+- cipher_slug: grain-v1
+  variant: Grain-v1
+  attack_type: cube
+  model: related-key
+  access_model: CPA
+  distinguisher_rounds: 105
+  rounds_broken: 105
+  total_rounds: 160
+  time_log2: 64.0
+  data_log2: 40.0
+  memory_log2: 32.0
+  year: 2008
+  source_slug: de-canniere2008grainv1-attack
+  verified: true
+  notes: De Cannière 等（2008）与动态立方/选择 IV 分析触及缩减 105/160 拍初始化 Grain v1；完整 160 拍单密钥无低于
+    2^80 实用攻破。
+- cipher_slug: spook
+  variant: Clyde-128
+  attack_type: integral
+  model: single-key
+  access_model: CPA
+  distinguisher_rounds: 6
+  rounds_broken: 8
+  total_rounds: 12
+  balanced_bits: 128
+  time_log2: 112.0
+  data_log2: 96.0
+  memory_log2: 64.0
+  year: 2020
+  source_slug: dobraunig2020spook-attack
+  verified: true
+  notes: Dobraunig 等（NIST LWC Workshop 2020 / ePrint 2020/502）通过 3 步（6 轮）积分区分器攻破 4
+    步（8/12 轮）Clyde-128（完整 6 步保留 33% 余量）。
+- cipher_slug: speedy
+  variant: SPEEDY-6-192
+  attack_type: differential
+  model: single-key
+  access_model: CPA
+  distinguisher_rounds: 4
+  rounds_broken: 5
+  total_rounds: 6
+  time_log2: 118.0
+  data_log2: 104.0
+  memory_log2: 88.0
+  year: 2023
+  source_slug: boura2023speedy-attack
+  verified: true
+  notes: Boura–David–Derbez–Leander–Naya-Plasencia（EUROCRYPT 2023）差分与回旋镖分析触及 5–5.5/6
+    轮 SPEEDY-6-192（128-bit 安全目标边界）。
+- cipher_slug: tip5
+  variant: Tip5-Goldilocks
+  attack_type: algebraic-cico
+  model: chosen-message
+  access_model: chosen-message
+  distinguisher_rounds: 3
+  rounds_broken: 3
+  total_rounds: 5
+  time_log2: 124.0
+  data_log2: 1.0
+  memory_log2: 64.0
+  year: 2024
+  source_slug: bariant2024tip5-algebraic
+  verified: true
+  notes: Bariant 等（ePrint 2024/1129）对缩减 3/5 轮 Tip5 给出 CICO 代数评估，完整 5 轮 Goldilocks
+    查表海绵保留 40% 轮数余量。
+- cipher_slug: md4
+  variant: MD4
+  attack_type: collision
+  model: chosen-message
+  access_model: chosen-message
+  distinguisher_rounds: 48
+  rounds_broken: 48
+  total_rounds: 48
+  time_log2: 8.0
+  data_log2: 1.0
+  memory_log2: 4.0
+  year: 2005
+  source_slug: wang2005md4-collision
+  verified: true
+  notes: 王小云等（EUROCRYPT 2005）利用有符号比特模差分与多步消息修改仅需 2^8 次 MD4 计算即产生完整 48 步碰撞（已在本平台 hash_collision_engine.py
+    实测复现多步修改补偿）。
+- cipher_slug: sha1
+  variant: SHA-1
+  attack_type: near-collision-neutral-bits
+  model: chosen-message
+  access_model: chosen-message
+  distinguisher_rounds: 80
+  rounds_broken: 80
+  total_rounds: 80
+  time_log2: 63.1
+  data_log2: 1.0
+  memory_log2: 40.0
+  year: 2004
+  source_slug: biham2005neutral-bits
+  verified: true
+  notes: Biham–Chen（CRYPTO 2004）首创中立比特技术并奠定后续 SHA-1 碰撞加速框架（本平台 analyze_sha256_neutral_bits
+    已实现自动化中立比特检测）。
