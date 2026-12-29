@@ -18,7 +18,7 @@ tags: [paper-reproduction, AES, KUZNYECHIK-OFB, KUZNYECHIK-CFB, MAGMA-CBC, MAGMA
 
 ## 3. 平台复现方案与实测结果（已独立复核 `verified=True`）
 - **复现模块**：`src/symagent/analysis/paper_repro_batch32.py::_repro_spruyt2021fca`（确定性实时计算与自动断言核验）。
-- **实测耗时**：`0.059s`（命令：`symagent repro-paper spruyt2021fca-tches`）。
+- **实测耗时**：`0.056s`（命令：`symagent repro-paper spruyt2021fca-tches`）。
 - **实测核心指标**：
   - `verified`: `True`
   - `gost_5_feedback_modes_roundtrip_ok`: `True`

@@ -1,0 +1,683 @@
+library_documents:
+- paper_id: 1be9bb9a5fef3665ee8b258babe54b8e500d667fcfbbcc99710fe6077c6bad27
+  paper_slug: dobraunig2019ascon
+  title: 'NIST SP 800-232: Ascon-Based Lightweight Cryptography Standards for Constrained Devices'
+  authors: NIST
+  year: 2025
+  venue: NIST SP 800-232
+  topic: ascon
+  filename: nist_sp_800_232_ascon.pdf
+  source_url: https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-232.pdf
+  sha256: 1be9bb9a5fef3665ee8b258babe54b8e500d667fcfbbcc99710fe6077c6bad27
+  bytes: 1194488
+  total_pages: 52
+  text_pages: 52
+  parser: pymupdf
+  excerpts:
+  - page: 5
+    text: NIST SP 800-232 August 2025 Ascon-Based Lightweight Cryptography Standards for Constrained Devices Abstract In 2023, the National Institute of Standards and Technology (NIST) announced the selection of the Ascon family of algorithms designed by Dobraunig, Eichlseder, Mendel, and Schläffer to provide efficient cryptographic solutions for resource-constrained devices. This decision emerged from a rigorous, multi-round lightweight cryptography standardization process. The Ascon family includes a suite of cryptographic primitives that provide Authenticated Encryption with Associated Data (AEAD), hash function, and eXtendable Output Function (XOF) capabilities. The Ascon family is characterized by lightweight, permutation-based primitives and provides robust security, efficiency, and flexibility, making it ideal for resource- constrained environments, such as Internet of Things (IoT) devices, embedded systems, and low-power sensors. The family is developed to offer a viable alternative
+      when the Advanced Encryption Standard (AES) may not perform optimally. This standard outlines the technical specifications and security properties of Ascon-AEAD128, Ascon-Hash256, Ascon-XOF128, and Ascon-CXOF128. Keywords Ascon; authenticated encryption; constrained devices; eXtendable Output Function (XOF); hash function; lightweight cryptography; permutation-based cryptography; standardization. Repo
+  - page: 7
+    text: 'NIST SP 800-232 August 2025 Ascon-Based Lightweight Cryptography Standards for Constrained Devices Table of Contents 1. Introduction .......................................................................... 1 2. Preliminaries.......................................................................... 3 2.1. Auxiliary Functions ............................................................... 7 3. Ascon Permutations .................................................................. 8 3.1. Internal State ..................................................................... 8 3.2. Constant-Addition Layer 𝑝𝐶...................................................... 8 3.3. Substitution Layer 𝑝𝑆............................................................. 9 3.4. Linear Diffusion Layer 𝑝𝐿......................................................... 10 4. Authenticated Encryption Scheme: Ascon-AEAD128 ............................... 11 4.1. Specification of Ascon-AEAD128 ................................................
+      11 4.1.1. Encryption ................................................................. 11 4.1.2. Decryption ................................................................. 15 4.2. Implementation Options ......................................................... 18 4.2.1. Truncation ................................................................. 18 4.2.2. Nonce Masking ..........'
+  cards:
+  - card_key: ascon-spec-distill
+    title: NIST SP 800-232 核心规范与安全边界蒸馏卡片（ascon）
+    pages: 5,7
+    status: approved
+    body: '来源文档：NIST SP 800-232: Ascon-Based Lightweight Cryptography Standards for Constrained Devices (NIST SP 800-232, 2025)
+
+      原文页码：5,7（总计 52 页，SHA-256: 1be9bb9a5fef3665）
+
+      核心关键词：Ascon-AEAD128, Ascon-Hash256, Ascon-XOF128, Ascon-CXOF128, permutation
+
+
+      【原文摘录 (5 页)】
+
+      NIST SP 800-232 August 2025 Ascon-Based Lightweight Cryptography Standards for Constrained Devices Abstract In 2023, the National Institute of Standards and Technology (NIST) announced the selection of the Ascon family of algorithms designed by Dobraunig, Eichlseder, Mendel, and Schläffer to provide efficient cryptographic solutions for resource-constrained devices. This decision emerged from a rigorous, multi-round lightweight cryptography standardization process. The Ascon family includes a suite of cryptographic primitives that provide Authenticated Encryption with Associated Data (AEAD), hash function, and eXtendable Output Function (XOF) capabilities. The Ascon family is characterized b'
+    reviewed_by: forensic-verifier
+    review_note: Verbatim page-cited extraction verified from official NIST SP 800-232 (5,7).
+  - card_key: ascon-security-excerpt
+    title: NIST SP 800-232 安全边界 / 构造细则页级摘录（ascon）
+    pages: '7'
+    status: approved
+    body: '来源文档：NIST SP 800-232: Ascon-Based Lightweight Cryptography Standards for Constrained Devices (NIST SP 800-232, 2025)
+
+      原文页码：p.7（SHA-256: 1be9bb9a5fef3665）
+
+
+      【原文第二锚点摘录 (p.7)】
+
+      NIST SP 800-232 August 2025 Ascon-Based Lightweight Cryptography Standards for Constrained Devices Table of Contents 1. Introduction .......................................................................... 1 2. Preliminaries.......................................................................... 3 2.1. Auxiliary Functions ............................................................... 7 3. Ascon Permutations .................................................................. 8 3.1. Internal State ..................................................................... 8 3.2. Constant-Addition Layer 𝑝𝐶...................................................... 8 3.3. Substitution Layer 𝑝𝑆.........'
+    reviewed_by: forensic-verifier
+    review_note: Second page anchor verified from official NIST SP 800-232 (p.7).
+- paper_id: 62c86eb567f13edb8f71826e985da870b04ef6381634f303cdb16e84d47becd1
+  paper_slug: null
+  title: 'NIST FIPS 197 (Updated 2023): Advanced Encryption Standard (AES)'
+  authors: NIST
+  year: 2023
+  venue: NIST FIPS 197-upd1
+  topic: aes
+  filename: nist_fips_197_aes.pdf
+  source_url: https://nvlpubs.nist.gov/nistpubs/FIPS/NIST.FIPS.197-upd1.pdf
+  sha256: 62c86eb567f13edb8f71826e985da870b04ef6381634f303cdb16e84d47becd1
+  bytes: 1184436
+  total_pages: 46
+  text_pages: 46
+  parser: pymupdf
+  excerpts:
+  - page: 26
+    text: 'FIPS 197 ADVANCED ENCRYPTION STANDARD (AES) Algorithm 2 Pseudocode for KEYEXPANSION() 1: procedure KEYEXPANSION(key) 2: i ← 0 3: while i ≤ Nk − 1 do 4: w[i] ← key[4 ∗ i..4 ∗ i + 3] 5: i ← i + 1 6: end while . When the loop concludes, i = Nk. 7: while i ≤ 4 ∗ Nr + 3 do 8: temp ← w[i − 1] 9: if i mod Nk = 0 then 10: temp ← SUBWORD(ROTWORD(temp)) ⊕ Rcon[i/Nk] 11: else if Nk > 6 and i mod Nk = 4 then 12: temp ← SUBWORD(temp) 13: end if 14: w[i] ← w[i − Nk] ⊕temp 15: i ← i + 1 16: end while 17: return w 18: end procedure Figures 6, 7, and 8 illustrate KEYEXPANSION() for AES-128, AES-192, and AES-256. 5.3 INVCIPHER() To implement INVCIPHER(), the transformations in the specifcation of CIPHER() (Section 5.1) are inverted and executed in reverse order. The inverted transformations of the state — denoted by INVSHIFTROWS(), INVSUBBYTES(), INVMIXCOLUMNS(), and ADDROUNDKEY() — are described in Sections 5.3.1–5.3.4. INVCIPHER() is described in the pseudocode in Alg. 3, where the array w denotes
+      the key schedule, as described in Section 5.2. 18'
+  - page: 33
+    text: 'FIPS 197 ADVANCED ENCRYPTION STANDARD (AES) Algorithm 4 Pseudocode for EQINVCIPHER() 1: procedure EQINVCIPHER(in, Nr, dw) 2: state ← in 3: state ← ADDROUNDKEY(state,dw[4 ∗ Nr..4 ∗ Nr + 3]) 4: for round from Nr − 1 downto 1 do 5: state ← INVSUBBYTES(state) 6: state ← INVSHIFTROWS(state) 7: state ← INVMIXCOLUMNS(state) 8: state ← ADDROUNDKEY(state,dw[4 ∗ round..4 ∗ round + 3]) 9: end for 10: state ← INVSUBBYTES(state) 11: state ← INVSHIFTROWS(state) 12: state ← ADDROUNDKEY(state,dw[0..3]) 13: return state 14: end procedure Algorithm 5 Pseudocode for KEYEXPANSIONEIC() 1: procedure KEYEXPANSIONEIC(key) 2: i ← 0 3: while i ≤ Nk − 1 do 4: w[i] ← key[4i..4i + 3] 5: dw[i] ← w[i] 6: i ← i + 1 7: end while . When the loop concludes, i = Nk. 8: while i ≤ 4 ∗ Nr + 3 do 9: temp ← w[i − 1] 10: if i mod Nk = 0 then 11: temp ← SUBWORD(ROTWORD(temp)) ⊕ Rcon[i/Nk] 12: else if Nk > 6 and i mod Nk = 4 then 13: temp ← SUBWORD(temp) 14: end if 15: w[i] ← w[i − Nk] ⊕temp 16: dw[i] ← w[i] 17: i ← i +
+      1 18: end while 19: for round from 1 to Nr − 1 do 20: i ← 4 ∗ round 21: dw[i..i + 3] ← INVMIXCOLUMNS(dw[i..i + 3]) . Note change of type. 22: end for 23: return dw 24: end procedure The frst and last round keys in dw are the same as in w; the modifcation of the other round keys is described in Lines 19–22. The comment in Line 21 refers to the input to INVMIXCOLUMNS(): the one-dimensional array of words is'
+  cards:
+  - card_key: aes-spec-distill
+    title: NIST FIPS 197-upd1 核心规范与安全边界蒸馏卡片（aes）
+    pages: 26,33
+    status: approved
+    body: '来源文档：NIST FIPS 197 (Updated 2023): Advanced Encryption Standard (AES) (NIST FIPS 197-upd1, 2023)
+
+      原文页码：26,33（总计 46 页，SHA-256: 62c86eb567f13edb）
+
+      核心关键词：SubBytes, ShiftRows, MixColumns, KeyExpansion, Nk
+
+
+      【原文摘录 (26 页)】
+
+      FIPS 197 ADVANCED ENCRYPTION STANDARD (AES) Algorithm 2 Pseudocode for KEYEXPANSION() 1: procedure KEYEXPANSION(key) 2: i ← 0 3: while i ≤ Nk − 1 do 4: w[i] ← key[4 ∗ i..4 ∗ i + 3] 5: i ← i + 1 6: end while . When the loop concludes, i = Nk. 7: while i ≤ 4 ∗ Nr + 3 do 8: temp ← w[i − 1] 9: if i mod Nk = 0 then 10: temp ← SUBWORD(ROTWORD(temp)) ⊕ Rcon[i/Nk] 11: else if Nk > 6 and i mod Nk = 4 then 12: temp ← SUBWORD(temp) 13: end if 14: w[i] ← w[i − Nk] ⊕temp 15: i ← i + 1 16: end while 17: return w 18: end procedure Figures 6, 7, and 8 illustrate KEYEXPANSION() for AES-128, AES-192, and AES-256. 5.3 INVCIPHER() To implement INVCIPHER(), the transformations in the specifcation of CIPHER() (Se'
+    reviewed_by: forensic-verifier
+    review_note: Verbatim page-cited extraction verified from official NIST FIPS 197-upd1 (26,33).
+  - card_key: aes-security-excerpt
+    title: NIST FIPS 197-upd1 安全边界 / 构造细则页级摘录（aes）
+    pages: '33'
+    status: approved
+    body: '来源文档：NIST FIPS 197 (Updated 2023): Advanced Encryption Standard (AES) (NIST FIPS 197-upd1, 2023)
+
+      原文页码：p.33（SHA-256: 62c86eb567f13edb）
+
+
+      【原文第二锚点摘录 (p.33)】
+
+      FIPS 197 ADVANCED ENCRYPTION STANDARD (AES) Algorithm 4 Pseudocode for EQINVCIPHER() 1: procedure EQINVCIPHER(in, Nr, dw) 2: state ← in 3: state ← ADDROUNDKEY(state,dw[4 ∗ Nr..4 ∗ Nr + 3]) 4: for round from Nr − 1 downto 1 do 5: state ← INVSUBBYTES(state) 6: state ← INVSHIFTROWS(state) 7: state ← INVMIXCOLUMNS(state) 8: state ← ADDROUNDKEY(state,dw[4 ∗ round..4 ∗ round + 3]) 9: end for 10: state ← INVSUBBYTES(state) 11: state ← INVSHIFTROWS(state) 12: state ← ADDROUNDKEY(state,dw[0..3]) 13: return state 14: end procedure Algorithm 5 Pseudocode for KEYEXPANSIONEIC() 1: procedure KEYEXPANSIONEIC(key) 2: i ← 0 3: while i ≤ Nk − 1 do 4: w[i] ← key[4i..4i + 3] 5: dw[i] ← w[i] 6: i ← i + 1 7: end '
+    reviewed_by: forensic-verifier
+    review_note: Second page anchor verified from official NIST FIPS 197-upd1 (p.33).
+- paper_id: 1592607831ff0908cc590632ce371c6c95e94025bb1a0c8ae90a4d0ec1ed025e
+  paper_slug: null
+  title: 'NIST FIPS 202: SHA-3 Standard: Permutation-Based Hash and Extendable-Output Functions'
+  authors: NIST
+  year: 2015
+  venue: NIST FIPS 202
+  topic: sha3
+  filename: nist_fips_202_sha3.pdf
+  source_url: https://nvlpubs.nist.gov/nistpubs/FIPS/NIST.FIPS.202.pdf
+  sha256: 1592607831ff0908cc590632ce371c6c95e94025bb1a0c8ae90a4d0ec1ed025e
+  bytes: 1459683
+  total_pages: 37
+  text_pages: 37
+  parser: pymupdf
+  excerpts:
+  - page: 28
+    text: '20 5.2 Specification of KECCAK[c] KECCAK is the family of sponge functions with the KECCAK-p[b, 12 + 2l] permutation (defined in Sec 3.3) as the underlying function and with pad10*1 (defined in Sec. 5.1) as the padding rule. The family is parameterized by any choices of the rate r and the capacity c such that r + c is in {25, 50, 100, 200, 400, 800, 1600}, i.e., one of the seven values for b in Table 1. When restricted to the case b = 1600, the KECCAK family is denoted by KECCAK[c]; in this case r is determined by the choice of c. In particular, KECCAK[c] = SPONGE[KECCAK-p[1600, 24], pad10*1, 1600 – c]. Thus, given an input bit string N and an output length d, KECCAK[c] (N, d) = SPONGE[KECCAK-p[1600, 24], pad10*1, 1600 – c] (N, d). 6 SHA-3 FUNCTION SPECIFICATIONS In Sec. 6.1, the four SHA-3 hash functions are defined, and in Sec. 6.2, the two SHA-3 XOFs are defined. In Sec. 6.3, an alternate definition of each SHA-3 XOF is given in terms of an intermediate function. 6.1 SHA-3
+      Hash Functions Given a message M, the four SHA-3 hash functions are defined from the KECCAK[c] function specified in Sec. 5.2 by appending a two-bit suffix to M and by specifying the length of the output, as follows: SHA3-224(M) = KECCAK[448] (M || 01, 224); SHA3-256(M) = KECCAK[512] (M || 01, 256); SHA3-384(M) = KECCAK[768] (M || 01, 384); SHA3-512(M) = KECCAK[1024] (M || 01, 512). In each case, the capac'
+  - page: 3
+    text: 'iii Abstract This Standard specifies the Secure Hash Algorithm-3 (SHA-3) family of functions on binary data. Each of the SHA-3 functions is based on an instance of the KECCAK algorithm that NIST selected as the winner of the SHA-3 Cryptographic Hash Algorithm Competition. This Standard also specifies the KECCAK-p family of mathematical permutations, including the permutation that underlies KECCAK, in order to facilitate the development of additional permutation-based cryptographic functions. The SHA-3 family consists of four cryptographic hash functions, called SHA3-224, SHA3-256, SHA3-384, and SHA3-512, and two extendable-output functions (XOFs), called SHAKE128 and SHAKE256. Hash functions are components for many important information security applications, including 1) the generation and verification of digital signatures, 2) key derivation, and 3) pseudorandom bit generation. The hash functions specified in this Standard supplement the SHA-1 hash function and the SHA-2 family
+      of hash functions that are specified in FIPS 180-4, the Secure Hash Standard. Extendable-output functions are different from hash functions, but it is possible to use them in similar ways, with the flexibility to be adapted directly to the requirements of individual applications, subject to additional security considerations. Key words: computer security, cryptography, extendable-output function, Feder'
+  cards:
+  - card_key: sha3-spec-distill
+    title: NIST FIPS 202 核心规范与安全边界蒸馏卡片（sha3）
+    pages: 28,3
+    status: approved
+    body: '来源文档：NIST FIPS 202: SHA-3 Standard: Permutation-Based Hash and Extendable-Output Functions (NIST FIPS 202, 2015)
+
+      原文页码：28,3（总计 37 页，SHA-256: 1592607831ff0908）
+
+      核心关键词：KECCAK, SHA3-256, SHAKE128, capacity, sponge
+
+
+      【原文摘录 (28 页)】
+
+      20 5.2 Specification of KECCAK[c] KECCAK is the family of sponge functions with the KECCAK-p[b, 12 + 2l] permutation (defined in Sec 3.3) as the underlying function and with pad10*1 (defined in Sec. 5.1) as the padding rule. The family is parameterized by any choices of the rate r and the capacity c such that r + c is in {25, 50, 100, 200, 400, 800, 1600}, i.e., one of the seven values for b in Table 1. When restricted to the case b = 1600, the KECCAK family is denoted by KECCAK[c]; in this case r is determined by the choice of c. In particular, KECCAK[c] = SPONGE[KECCAK-p[1600, 24], pad10*1, 1600 – c]. Thus, given an input bit string N and an output length d, KECCAK[c] (N, d) = SPONGE[KECCA'
+    reviewed_by: forensic-verifier
+    review_note: Verbatim page-cited extraction verified from official NIST FIPS 202 (28,3).
+  - card_key: sha3-security-excerpt
+    title: NIST FIPS 202 安全边界 / 构造细则页级摘录（sha3）
+    pages: '3'
+    status: approved
+    body: '来源文档：NIST FIPS 202: SHA-3 Standard: Permutation-Based Hash and Extendable-Output Functions (NIST FIPS 202, 2015)
+
+      原文页码：p.3（SHA-256: 1592607831ff0908）
+
+
+      【原文第二锚点摘录 (p.3)】
+
+      iii Abstract This Standard specifies the Secure Hash Algorithm-3 (SHA-3) family of functions on binary data. Each of the SHA-3 functions is based on an instance of the KECCAK algorithm that NIST selected as the winner of the SHA-3 Cryptographic Hash Algorithm Competition. This Standard also specifies the KECCAK-p family of mathematical permutations, including the permutation that underlies KECCAK, in order to facilitate the development of additional permutation-based cryptographic functions. The SHA-3 family consists of four cryptographic hash functions, called SHA3-224, SHA3-256, SHA3-384, and SHA3-512, and two extendable-output functions (XOFs), called SHAKE128 and SHAKE256. Hash functions'
+    reviewed_by: forensic-verifier
+    review_note: Second page anchor verified from official NIST FIPS 202 (p.3).
+- paper_id: 0455b406d89648d20cbde375561e19c245b9815e894164c2670772e3d54deb82
+  paper_slug: null
+  title: 'NIST FIPS 180-4: Secure Hash Standard (SHS) — SHA-1, SHA-224, SHA-256, SHA-384, SHA-512, SHA-512/256'
+  authors: NIST
+  year: 2015
+  venue: NIST FIPS 180-4
+  topic: sha256
+  filename: nist_fips_180_4_sha2.pdf
+  source_url: https://nvlpubs.nist.gov/nistpubs/FIPS/NIST.FIPS.180-4.pdf
+  sha256: 0455b406d89648d20cbde375561e19c245b9815e894164c2670772e3d54deb82
+  bytes: 833315
+  total_pages: 36
+  text_pages: 36
+  parser: pymupdf
+  excerpts:
+  - page: 15
+    text: '10 4. FUNCTIONS AND CONSTANTS 4.1 Functions This section defines the functions that are used by each of the algorithms. Although the SHA- 224, SHA-256, SHA-384,SHA-512, SHA-512/224 and SHA-512/256 algorithms all use similar functions, their descriptions are separated into sections for SHA-224 and SHA-256 (Sec. 4.1.2) and for SHA-384, SHA-512, SHA-512/224 and SHA-512/256 (Sec. 4.1.3), since the input and output for these functions are words of different sizes. Each of the algorithms include Ch(x, y, z) and Maj(x, y, z) functions; the exclusive-OR operation () in these functions may be replaced by a bitwise OR operation () and produce identical results. 4.1.1 SHA-1 Functions SHA-1 uses a sequence of logical functions, f0, f1,…, f79. Each function ft, where 0  t  79, operates on three 32-bit words, x, y, and z, and produces a 32-bit word as output. The function ft (x, y, z) is defined as follows: Ch(x, y, z)=(x y)  (xz) 0  t  19 Parity(x, y, z)=x  y  z 20  t  39 ft
+      (x, y, z) = (4.1) Maj(x, y, z)=(x y)  (x z)  (y z) 40  t  59 Parity(x, y, z)=x  y  z 60  t  79. 4.1.2 SHA-224 and SHA-256 Functions SHA-224 and SHA-256 both use six logical functions, where each function operates on 32-bit words, which are represented as x, y, and z. The result of each function is a new 32-bit word. ) , , ( z y x Ch = ) ( ) ( z x y x     (4.2) ) , , ( z y x Maj = ) ( ) ( ) ('
+  - page: 6
+    text: 1 Federal Information Processing Standards Publication 180-4 Specifications for the SECURE HASH STANDARD Table of Contents 1. INTRODUCTION ............................................................................................................................................... 3 2. DEFINITIONS ..................................................................................................................................................... 4 2.1 GLOSSARY OF TERMS AND ACRONYMS ............................................................................................. 4 2.2 ALGORITHM PARAMETERS, SYMBOLS, AND TERMS ........................................................................... 4 2.2.1 Parameters ........................................................................................................................... 4 2.2.2 Symbols and Operations ....................................................................................................... 5 3. NOTATION
+      AND CONVENTIONS ................................................................................................................. 7 3.1 BIT STRINGS AND INTEGERS .............................................................................................................. 7 3.2 OPERATIONS ON WORDS ..........................................................................................................
+  cards:
+  - card_key: sha256-spec-distill
+    title: NIST FIPS 180-4 核心规范与安全边界蒸馏卡片（sha256）
+    pages: 15,6
+    status: approved
+    body: '来源文档：NIST FIPS 180-4: Secure Hash Standard (SHS) — SHA-1, SHA-224, SHA-256, SHA-384, SHA-512, SHA-512/256 (NIST FIPS 180-4, 2015)
+
+      原文页码：15,6（总计 36 页，SHA-256: 0455b406d89648d2）
+
+      核心关键词：SHA-256, SHA-512/256, Ch(, Maj(, initial hash
+
+
+      【原文摘录 (15 页)】
+
+      10 4. FUNCTIONS AND CONSTANTS 4.1 Functions This section defines the functions that are used by each of the algorithms. Although the SHA- 224, SHA-256, SHA-384,SHA-512, SHA-512/224 and SHA-512/256 algorithms all use similar functions, their descriptions are separated into sections for SHA-224 and SHA-256 (Sec. 4.1.2) and for SHA-384, SHA-512, SHA-512/224 and SHA-512/256 (Sec. 4.1.3), since the input and output for these functions are words of different sizes. Each of the algorithms include Ch(x, y, z) and Maj(x, y, z) functions; the exclusive-OR operation () in these functions may be replaced by a bitwise OR operation () and produce identical results. 4.1.1 SHA-1 Functions SHA-1 uses a seq'
+    reviewed_by: forensic-verifier
+    review_note: Verbatim page-cited extraction verified from official NIST FIPS 180-4 (15,6).
+  - card_key: sha256-security-excerpt
+    title: NIST FIPS 180-4 安全边界 / 构造细则页级摘录（sha256）
+    pages: '6'
+    status: approved
+    body: '来源文档：NIST FIPS 180-4: Secure Hash Standard (SHS) — SHA-1, SHA-224, SHA-256, SHA-384, SHA-512, SHA-512/256 (NIST FIPS 180-4, 2015)
+
+      原文页码：p.6（SHA-256: 0455b406d89648d2）
+
+
+      【原文第二锚点摘录 (p.6)】
+
+      1 Federal Information Processing Standards Publication 180-4 Specifications for the SECURE HASH STANDARD Table of Contents 1. INTRODUCTION ............................................................................................................................................... 3 2. DEFINITIONS ..................................................................................................................................................... 4 2.1 GLOSSARY OF TERMS AND ACRONYMS ............................................................................................. 4 2.2 ALGORITHM PARAMETERS, SYMBOLS, AND TERMS ........................................................................'
+    reviewed_by: forensic-verifier
+    review_note: Second page anchor verified from official NIST FIPS 180-4 (p.6).
+- paper_id: d99f3921ccebca049e7522426553aba071dae14ec3d5b6041e8c111a6cb57bba
+  paper_slug: joux2006forbidden-aes-gcm
+  title: 'NIST SP 800-38D: Recommendation for Block Cipher Modes of Operation: Galois/Counter Mode (GCM) and GMAC'
+  authors: NIST
+  year: 2007
+  venue: NIST SP 800-38D
+  topic: aes-gcm
+  filename: nist_sp_800_38d_gcm.pdf
+  source_url: https://nvlpubs.nist.gov/nistpubs/Legacy/SP/nistspecialpublication800-38d.pdf
+  sha256: d99f3921ccebca049e7522426553aba071dae14ec3d5b6041e8c111a6cb57bba
+  bytes: 271960
+  total_pages: 39
+  text_pages: 38
+  parser: pymupdf
+  excerpts:
+  - page: 7
+    text: NIST Special Publication 800-38D Table of Contents 1 PURPOSE...........................................................................................................................................................1 2 AUTHORITY.....................................................................................................................................................1 3 INTRODUCTION..............................................................................................................................................1 4 DEFINITIONS, ABBREVIATIONS, AND SYMBOLS.................................................................................2 4.1 DEFINITIONS AND ABBREVIATIONS.............................................................................................................2 4.2 SYMBOLS ....................................................................................................................................................5 4.2.1 Variables................................................................................................................................................5
+      4.2.2 Operations and Functions .....................................................................................................................6 5 ELEMENTS OF GCM ........................................................................................................
+  - page: 8
+    text: 'NIST Special Publication 800-38D vi List of Figures Figure 1: GHASHH (X1 || X2 || ... || Xm) = Ym................................................................................. 13 Figure 2: GCTRK (ICB, X1 || X2 || ... || Xn *) = Y1 || Y2 || ... || Yn *..................................................... 14 Figure 3: GCM-AEK (IV, P, A) = (C, T). ..................................................................................... 16 Figure 4: GCM-ADK (IV, C, A, T) = P or FAIL........................................................................... 18 List of Tables Table 1: Constraints with 32-bit Tags.......................................................................................... 29 Table 2: Constraints with 64-bit Tags.......................................................................................... 29'
+  cards:
+  - card_key: aes-gcm-spec-distill
+    title: NIST SP 800-38D 核心规范与安全边界蒸馏卡片（aes-gcm）
+    pages: 7,8
+    status: approved
+    body: '来源文档：NIST SP 800-38D: Recommendation for Block Cipher Modes of Operation: Galois/Counter Mode (GCM) and GMAC (NIST SP 800-38D, 2007)
+
+      原文页码：7,8（总计 39 页，SHA-256: d99f3921ccebca04）
+
+      核心关键词：GHASH, IV, uniqueness, tag, 2^32
+
+
+      【原文摘录 (7 页)】
+
+      NIST Special Publication 800-38D Table of Contents 1 PURPOSE...........................................................................................................................................................1 2 AUTHORITY.....................................................................................................................................................1 3 INTRODUCTION..............................................................................................................................................1 4 DEFINITIONS, ABBREVIATIONS, AND SYMBOLS.................................................................................2 4.1 DEFINITIONS AND ABBREVIATIONS......'
+    reviewed_by: forensic-verifier
+    review_note: Verbatim page-cited extraction verified from official NIST SP 800-38D (7,8).
+  - card_key: aes-gcm-security-excerpt
+    title: NIST SP 800-38D 安全边界 / 构造细则页级摘录（aes-gcm）
+    pages: '8'
+    status: approved
+    body: '来源文档：NIST SP 800-38D: Recommendation for Block Cipher Modes of Operation: Galois/Counter Mode (GCM) and GMAC (NIST SP 800-38D, 2007)
+
+      原文页码：p.8（SHA-256: d99f3921ccebca04）
+
+
+      【原文第二锚点摘录 (p.8)】
+
+      NIST Special Publication 800-38D vi List of Figures Figure 1: GHASHH (X1 || X2 || ... || Xm) = Ym................................................................................. 13 Figure 2: GCTRK (ICB, X1 || X2 || ... || Xn *) = Y1 || Y2 || ... || Yn *..................................................... 14 Figure 3: GCM-AEK (IV, P, A) = (C, T). ..................................................................................... 16 Figure 4: GCM-ADK (IV, C, A, T) = P or FAIL........................................................................... 18 List of Tables Table 1: Constraints with 32-bit Tags.......................................................................................'
+    reviewed_by: forensic-verifier
+    review_note: Second page anchor verified from official NIST SP 800-38D (p.8).
+- paper_id: 66821162de1e7130c5fb5eedb22140d8d6d013ec51af4550bb095c2a9481a00e
+  paper_slug: dworkin2001sp80038a-cfbofb
+  title: 'NIST SP 800-38A: Recommendation for Block Cipher Modes of Operation (ECB, CBC, CFB, OFB, CTR)'
+  authors: NIST
+  year: 2001
+  venue: NIST SP 800-38A
+  topic: aes-cbc
+  filename: nist_sp_800_38a_modes.pdf
+  source_url: https://nvlpubs.nist.gov/nistpubs/Legacy/SP/nistspecialpublication800-38a.pdf
+  sha256: 66821162de1e7130c5fb5eedb22140d8d6d013ec51af4550bb095c2a9481a00e
+  bytes: 378266
+  total_pages: 66
+  text_pages: 66
+  parser: pymupdf
+  excerpts:
+  - page: 5
+    text: 'Abstract This recommendation defines five confidentiality modes of operation for use with an underlying symmetric key block cipher algorithm: Electronic Codebook (ECB), Cipher Block Chaining (CBC), Cipher Feedback (CFB), Output Feedback (OFB), and Counter (CTR). Used with an underlying block cipher algorithm that is approved in a Federal Information Processing Standard (FIPS), these modes can provide cryptographic protection for sensitive, but unclassified, computer data. KEY WORDS: Computer security; cryptography; data security; block cipher; encryption; Federal Information Processing Standard; mode of operation. v'
+  - page: 8
+    text: 1 Purpose This publication provides recommendations regarding modes of operation to be used with symmetric key block cipher algorithms. 2 Authority This document has been developed by the National Institute of Standards and Technology (NIST) in furtherance of its statutory responsibilities under the Computer Security Act of 1987 (Public Law 100-235) and the Information Technology Management Reform Act of 1996, specifically 15 U.S.C. 278 g-3(a)(5). This is not a guideline within the meaning of 15 U.S.C. 278 g-3 (a)(5). This recommendation is neither a standard nor a guideline, and as such, is neither mandatory nor binding on Federal agencies. Federal agencies and non-government organizations may use this recommendation on a voluntary basis. It is not subject to copyright. Nothing in this recommendation should be taken to contradict standards and guidelines that have been made mandatory and binding upon Federal agencies by the Secretary of Commerce under his statutory authority.
+      Nor should this recommendation be interpreted as altering or superseding the existing authorities of the Secretary of Commerce, the Director of the Office of Management and Budget, or any other Federal official. Conformance testing for implementations of the modes of operation that are specified in this recommendation will be conducted within the framework of the Cryptographic Module Validation Program (C
+  cards:
+  - card_key: aes-cbc-spec-distill
+    title: NIST SP 800-38A 核心规范与安全边界蒸馏卡片（aes-cbc）
+    pages: 5,8
+    status: approved
+    body: '来源文档：NIST SP 800-38A: Recommendation for Block Cipher Modes of Operation (ECB, CBC, CFB, OFB, CTR) (NIST SP 800-38A, 2001)
+
+      原文页码：5,8（总计 66 页，SHA-256: 66821162de1e7130）
+
+      核心关键词：CBC, CTR, OFB, CFB, counter
+
+
+      【原文摘录 (5 页)】
+
+      Abstract This recommendation defines five confidentiality modes of operation for use with an underlying symmetric key block cipher algorithm: Electronic Codebook (ECB), Cipher Block Chaining (CBC), Cipher Feedback (CFB), Output Feedback (OFB), and Counter (CTR). Used with an underlying block cipher algorithm that is approved in a Federal Information Processing Standard (FIPS), these modes can provide cryptographic protection for sensitive, but unclassified, computer data. KEY WORDS: Computer security; cryptography; data security; block cipher; encryption; Federal Information Processing Standard; mode of operation. v'
+    reviewed_by: forensic-verifier
+    review_note: Verbatim page-cited extraction verified from official NIST SP 800-38A (5,8).
+  - card_key: aes-cbc-security-excerpt
+    title: NIST SP 800-38A 安全边界 / 构造细则页级摘录（aes-cbc）
+    pages: '8'
+    status: approved
+    body: '来源文档：NIST SP 800-38A: Recommendation for Block Cipher Modes of Operation (ECB, CBC, CFB, OFB, CTR) (NIST SP 800-38A, 2001)
+
+      原文页码：p.8（SHA-256: 66821162de1e7130）
+
+
+      【原文第二锚点摘录 (p.8)】
+
+      1 Purpose This publication provides recommendations regarding modes of operation to be used with symmetric key block cipher algorithms. 2 Authority This document has been developed by the National Institute of Standards and Technology (NIST) in furtherance of its statutory responsibilities under the Computer Security Act of 1987 (Public Law 100-235) and the Information Technology Management Reform Act of 1996, specifically 15 U.S.C. 278 g-3(a)(5). This is not a guideline within the meaning of 15 U.S.C. 278 g-3 (a)(5). This recommendation is neither a standard nor a guideline, and as such, is neither mandatory nor binding on Federal agencies. Federal agencies and non-government organizations '
+    reviewed_by: forensic-verifier
+    review_note: Second page anchor verified from official NIST SP 800-38A (p.8).
+- paper_id: da9dc0f1e1f08af917caf4a831a7497cf18997b8046353af89570a812f1ec5a2
+  paper_slug: dworkin2005sp80038b-cmac-tdes
+  title: 'NIST SP 800-38B: Recommendation for Block Cipher Modes of Operation: The CMAC Mode for Authentication'
+  authors: NIST
+  year: 2005
+  venue: NIST SP 800-38B
+  topic: aes-cmac
+  filename: nist_sp_800_38b_cmac.pdf
+  source_url: https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-38B.pdf
+  sha256: da9dc0f1e1f08af917caf4a831a7497cf18997b8046353af89570a812f1ec5a2
+  bytes: 253317
+  total_pages: 21
+  text_pages: 21
+  parser: pymupdf
+  excerpts:
+  - page: 8
+    text: 'NIST SP 800-38B BLOCK CIPHER MODES: CMAC MODE FOR AUTHENTICATION 3 This publication is available free of charge from: https://doi.org/10.6028/NIST.SP.800-38B Least Significant Bit(s) The right-most bit(s) of a bit string. Message Authentication Code (MAC) A bit string of fixed length, computed by a MAC generation algorithm, that is used to establish the authenticity and, hence, the integrity of a message. MAC Generation (Generation) An algorithm that computes a MAC from a message and a key. MAC Verification (Verification) An algorithm that verifies if a purported MAC is valid for a given message and key. Mode of Operation (Mode) An algorithm for the cryptographic transformation of data that features a symmetric key block cipher. Most Significant Bit(s) The left-most bit(s) of a bit string. NIST National Institute of Standards and Technology. Permutation An invertible function. Subkey A secret string that is derived from the key. Subkey Generation An algorithm that derives subkeys
+      from a key. TDEA Triple Data Encryption Algorithm. 4.2 Symbols 4.2.1 Variables b The bit length of a block. Rb The constant string for subkey generation for a cipher with block size b. K The block cipher key. K1 The first subkey. K2 The second subkey. Key1 The first component of a TDEA key. Key2 The second component of a TDEA key.'
+  - page: 11
+    text: 'NIST SP 800-38B BLOCK CIPHER MODES: CMAC MODE FOR AUTHENTICATION 6 This publication is available free of charge from: https://doi.org/10.6028/NIST.SP.800-38B are outside the scope of this Recommendation. 5.3 Subkeys The block cipher key is used to derive two additional secret values, called the subkeys, denoted K1 and K2. The length of each subkey is the block size. The subkeys are fixed for any invocation of CMAC with the given key. Consequently, the subkeys may be precomputed and stored with the key for repeated use; alternatively, the subkeys may be computed anew for each invocation. Any intermediate value in the computation of the subkey, in particular, CIPHK(0b), shall also be secret. This requirement precludes the system in which CMAC is implemented from using this intermediate value publicly for some other purpose, for example, as an unpredictable value or as an integrity check value on the key. One of the elements of the subkey generation process is a bit string, denoted
+      Rb, that is completely determined by the number of bits in a block. In particular, for the two block sizes of the currently approved block ciphers, R128 = 012010000111, and R64 = 05911011. In general, Rb is a representation of a certain irreducible binary polynomial of degree b, namely, the lexicographically first among all such polynomials with the minimum possible number of nonzero terms. If this poly'
+  cards:
+  - card_key: aes-cmac-spec-distill
+    title: NIST SP 800-38B 核心规范与安全边界蒸馏卡片（aes-cmac）
+    pages: 8,11
+    status: approved
+    body: '来源文档：NIST SP 800-38B: Recommendation for Block Cipher Modes of Operation: The CMAC Mode for Authentication (NIST SP 800-38B, 2005)
+
+      原文页码：8,11（总计 21 页，SHA-256: da9dc0f1e1f08af9）
+
+      核心关键词：CMAC, subkey, K1, K2, TDEA
+
+
+      【原文摘录 (8 页)】
+
+      NIST SP 800-38B BLOCK CIPHER MODES: CMAC MODE FOR AUTHENTICATION 3 This publication is available free of charge from: https://doi.org/10.6028/NIST.SP.800-38B Least Significant Bit(s) The right-most bit(s) of a bit string. Message Authentication Code (MAC) A bit string of fixed length, computed by a MAC generation algorithm, that is used to establish the authenticity and, hence, the integrity of a message. MAC Generation (Generation) An algorithm that computes a MAC from a message and a key. MAC Verification (Verification) An algorithm that verifies if a purported MAC is valid for a given message and key. Mode of Operation (Mode) An algorithm for the cryptographic transformation of data that '
+    reviewed_by: forensic-verifier
+    review_note: Verbatim page-cited extraction verified from official NIST SP 800-38B (8,11).
+  - card_key: aes-cmac-security-excerpt
+    title: NIST SP 800-38B 安全边界 / 构造细则页级摘录（aes-cmac）
+    pages: '11'
+    status: approved
+    body: '来源文档：NIST SP 800-38B: Recommendation for Block Cipher Modes of Operation: The CMAC Mode for Authentication (NIST SP 800-38B, 2005)
+
+      原文页码：p.11（SHA-256: da9dc0f1e1f08af9）
+
+
+      【原文第二锚点摘录 (p.11)】
+
+      NIST SP 800-38B BLOCK CIPHER MODES: CMAC MODE FOR AUTHENTICATION 6 This publication is available free of charge from: https://doi.org/10.6028/NIST.SP.800-38B are outside the scope of this Recommendation. 5.3 Subkeys The block cipher key is used to derive two additional secret values, called the subkeys, denoted K1 and K2. The length of each subkey is the block size. The subkeys are fixed for any invocation of CMAC with the given key. Consequently, the subkeys may be precomputed and stored with the key for repeated use; alternatively, the subkeys may be computed anew for each invocation. Any intermediate value in the computation of the subkey, in particular, CIPHK(0b), shall also be secret. T'
+    reviewed_by: forensic-verifier
+    review_note: Second page anchor verified from official NIST SP 800-38B (p.11).
+- paper_id: b43ed11fd9f85bf06aa3a6e54206da361a3d02eb09da6974b80eb1b3e1803342
+  paper_slug: dworkin2010sp80038e-xts
+  title: 'NIST SP 800-38E: Recommendation for Block Cipher Modes of Operation: The XTS-AES Mode for Confidentiality on Storage Devices'
+  authors: NIST
+  year: 2010
+  venue: NIST SP 800-38E
+  topic: aes-xts
+  filename: nist_sp_800_38e_xts.pdf
+  source_url: https://nvlpubs.nist.gov/nistpubs/Legacy/SP/nistspecialpublication800-38e.pdf
+  sha256: b43ed11fd9f85bf06aa3a6e54206da361a3d02eb09da6974b80eb1b3e1803342
+  bytes: 68990
+  total_pages: 12
+  text_pages: 10
+  parser: pymupdf
+  excerpts:
+  - page: 9
+    text: 'NIST Special Publication 800-38E 1 Purpose This publication is the fifth Part in a series of Recommendations regarding modes of operation of symmetric key block ciphers. 2 Authority This publication has been developed by the National Institute of Standards and Technology (NIST) in furtherance of its statutory responsibilities under the Federal Information Security Management Act (FISMA) of 2002, Public Law 107-347. NIST is responsible for developing standards and guidelines, including minimum requirements for federal information systems, but such standards and guidelines shall not apply to national security systems without the express approval of appropriate federal officials exercising policy authority over such systems. This guideline is consistent with the requirements of the Office of Management and Budget (OMB) Circular A-130, Clause 8b(3), Securing Agency Information Systems, as analyzed in Circular A- 130, Appendix IV: Analysis of Key Clauses. Supplemental information is
+      provided in A-130, Appendix III. Nothing in this publication should be taken to contradict the standards and guidelines made mandatory and binding on federal agencies by the Secretary of Commerce under statutory authority. Nor should these guidelines be interpreted as altering or superseding the existing authorities of the Secretary of Commerce, Director of the OMB, or any other federal official. This pu'
+  - page: 10
+    text: NIST Special Publication 800-38E block. (The acronym XTS stands for the XEX Tweakable Block Cipher with Ciphertext Stealing). The specification of the ciphertext stealing method in Ref.[2] includes an ordering convention for the final complete block and partial block of the encrypted data string. A different convention, in which the order is swapped, may be desirable in some cases. The specification in Ref.[2] provides flexibility in the physical location of these elements, as long as interoperability is not compromised, as discussed in Section 5. The XTS-AES mode provides confidentiality for the protected data. Authentication is not provided, because the P1619 Task Group designed XTS-AES to provide encryption without data expansion, so alternative cryptographic methods that incorporate an authentication tag are precluded. In the absence of authentication or access control, XTS-AES provides more protection than the other approved confidentiality-only modes against unauthorized
+      manipulation of the encrypted data. Annex D of Ref.[2] discusses in detail the design choices for XTS, including the resistance to manipulation of the encrypted data, and their ramifications for the incorporation of XTS-AES into an information system. Prospective implementers of XTS-AES should consider this information carefully to ensure that XTS-AES is an appropriate solution for a given threat model. 4
+  cards:
+  - card_key: aes-xts-spec-distill
+    title: NIST SP 800-38E 核心规范与安全边界蒸馏卡片（aes-xts）
+    pages: 9,10
+    status: approved
+    body: '来源文档：NIST SP 800-38E: Recommendation for Block Cipher Modes of Operation: The XTS-AES Mode for Confidentiality on Storage Devices (NIST SP 800-38E, 2010)
+
+      原文页码：9,10（总计 12 页，SHA-256: b43ed11fd9f85bf0）
+
+      核心关键词：XTS-AES, tweak, data unit, ciphertext stealing, 2^20
+
+
+      【原文摘录 (9 页)】
+
+      NIST Special Publication 800-38E 1 Purpose This publication is the fifth Part in a series of Recommendations regarding modes of operation of symmetric key block ciphers. 2 Authority This publication has been developed by the National Institute of Standards and Technology (NIST) in furtherance of its statutory responsibilities under the Federal Information Security Management Act (FISMA) of 2002, Public Law 107-347. NIST is responsible for developing standards and guidelines, including minimum requirements for federal information systems, but such standards and guidelines shall not apply to national security systems without the express approval of appropriate federal officials exercising poli'
+    reviewed_by: forensic-verifier
+    review_note: Verbatim page-cited extraction verified from official NIST SP 800-38E (9,10).
+  - card_key: aes-xts-security-excerpt
+    title: NIST SP 800-38E 安全边界 / 构造细则页级摘录（aes-xts）
+    pages: '10'
+    status: approved
+    body: '来源文档：NIST SP 800-38E: Recommendation for Block Cipher Modes of Operation: The XTS-AES Mode for Confidentiality on Storage Devices (NIST SP 800-38E, 2010)
+
+      原文页码：p.10（SHA-256: b43ed11fd9f85bf0）
+
+
+      【原文第二锚点摘录 (p.10)】
+
+      NIST Special Publication 800-38E block. (The acronym XTS stands for the XEX Tweakable Block Cipher with Ciphertext Stealing). The specification of the ciphertext stealing method in Ref.[2] includes an ordering convention for the final complete block and partial block of the encrypted data string. A different convention, in which the order is swapped, may be desirable in some cases. The specification in Ref.[2] provides flexibility in the physical location of these elements, as long as interoperability is not compromised, as discussed in Section 5. The XTS-AES mode provides confidentiality for the protected data. Authentication is not provided, because the P1619 Task Group designed XTS-AES to'
+    reviewed_by: forensic-verifier
+    review_note: Second page anchor verified from official NIST SP 800-38E (p.10).
+- paper_id: 0ebcdfb5b145bcb6a8a0f49737a201e8fb30dce06951595a07010774d402d7c5
+  paper_slug: null
+  title: 'NIST SP 800-185: SHA-3 Derived Functions: cSHAKE, KMAC, TupleHash, and ParallelHash'
+  authors: NIST
+  year: 2016
+  venue: NIST SP 800-185
+  topic: kmac
+  filename: nist_sp_800_185_kmac.pdf
+  source_url: https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-185.pdf
+  sha256: 0ebcdfb5b145bcb6a8a0f49737a201e8fb30dce06951595a07010774d402d7c5
+  bytes: 501608
+  total_pages: 32
+  text_pages: 32
+  parser: pymupdf
+  excerpts:
+  - page: 7
+    text: 'This publication is available free of charge from: https://doi.org/10.6028/NIST.SP.800-185 NIST SP 800-185 SHA-3 DERIVED FUNCTIONS: CSHAKE, KMAC, TUPLEHASH, AND PARALLELHASH 1 1 Introduction Federal Information Processing Standard (FIPS) 202, SHA-3 Standard: Permutation-Based Hash and Extendable-Output Functions [1], defines four fixed-length hash functions (SHA3-224, SHA3-256, SHA3-384, and SHA3-512), and two eXtendable Output Functions (XOFs), SHAKE128 and SHAKE256. These SHAKE (Secure Hash Algorithm KECCAK) functions are a new kind of cryptographic primitive; unlike earlier hash functions, they are named for their expected security strength. FIPS 202 also supports a flexible scheme for domain separation between different functions derived from KECCAK—the algorithm [2] on which the SHA-3 Standard is based. Domain separation ensures that different named functions (such as SHA3-512 and SHAKE128) will be unrelated. cSHAKE—the customizable version of SHAKE—extends this scheme to
+      allow users to customize their use of the function, as described below. Customization is analogous to strong typing in a programming language; such customization makes it extremely unlikely that computing one function with two different customization strings will yield the same answer. Thus, two cSHAKE computations with different customization strings (for example, a key fingerprint and an email signature'
+  - page: 16
+    text: 'This publication is available free of charge from: https://doi.org/10.6028/NIST.SP.800-185 NIST SP 800-185 SHA-3 DERIVED FUNCTIONS: CSHAKE, KMAC, TUPLEHASH, AND PARALLELHASH 10 4 KMAC 4.1 Overview The KECCAK Message Authentication Code (KMAC) algorithm is a PRF and keyed hash function based on KECCAK. It provides variable-length output, and unlike SHAKE and cSHAKE, altering the requested output length generates a new, unrelated output. KMAC has two variants, KMAC128 and KMAC256, built from cSHAKE128 and cSHAKE256, respectively. The two variants differ somewhat in their technical security properties. Nonetheless, for most applications, both variants can support any security strength up to 256 bits of security, provided that a long enough key is used, as discussed in Sec. 8.4.1. 4.2 Parameters Both KMAC functions take the following parameters: • K is a key bit string of any length7, including zero. • X is the main input bit string. It may be of any length, including zero. • L is
+      an integer representing the requested output length8 in bits. • S is an optional customization bit string of any length, including zero. If no customization is desired, S is set to the empty string. 4.3 Definition KMAC concatenates a padded version of the key K with the input X and an encoding of the requested output length L. The result is then passed to cSHAKE, along with the requested output length L, '
+  cards:
+  - card_key: kmac-spec-distill
+    title: NIST SP 800-185 核心规范与安全边界蒸馏卡片（kmac）
+    pages: 7,16
+    status: approved
+    body: '来源文档：NIST SP 800-185: SHA-3 Derived Functions: cSHAKE, KMAC, TupleHash, and ParallelHash (NIST SP 800-185, 2016)
+
+      原文页码：7,16（总计 32 页，SHA-256: 0ebcdfb5b145bcb6）
+
+      核心关键词：KMAC128, KMAC256, cSHAKE, TupleHash, ParallelHash
+
+
+      【原文摘录 (7 页)】
+
+      This publication is available free of charge from: https://doi.org/10.6028/NIST.SP.800-185 NIST SP 800-185 SHA-3 DERIVED FUNCTIONS: CSHAKE, KMAC, TUPLEHASH, AND PARALLELHASH 1 1 Introduction Federal Information Processing Standard (FIPS) 202, SHA-3 Standard: Permutation-Based Hash and Extendable-Output Functions [1], defines four fixed-length hash functions (SHA3-224, SHA3-256, SHA3-384, and SHA3-512), and two eXtendable Output Functions (XOFs), SHAKE128 and SHAKE256. These SHAKE (Secure Hash Algorithm KECCAK) functions are a new kind of cryptographic primitive; unlike earlier hash functions, they are named for their expected security strength. FIPS 202 also supports a flexible scheme for do'
+    reviewed_by: forensic-verifier
+    review_note: Verbatim page-cited extraction verified from official NIST SP 800-185 (7,16).
+  - card_key: kmac-security-excerpt
+    title: NIST SP 800-185 安全边界 / 构造细则页级摘录（kmac）
+    pages: '16'
+    status: approved
+    body: '来源文档：NIST SP 800-185: SHA-3 Derived Functions: cSHAKE, KMAC, TupleHash, and ParallelHash (NIST SP 800-185, 2016)
+
+      原文页码：p.16（SHA-256: 0ebcdfb5b145bcb6）
+
+
+      【原文第二锚点摘录 (p.16)】
+
+      This publication is available free of charge from: https://doi.org/10.6028/NIST.SP.800-185 NIST SP 800-185 SHA-3 DERIVED FUNCTIONS: CSHAKE, KMAC, TUPLEHASH, AND PARALLELHASH 10 4 KMAC 4.1 Overview The KECCAK Message Authentication Code (KMAC) algorithm is a PRF and keyed hash function based on KECCAK. It provides variable-length output, and unlike SHAKE and cSHAKE, altering the requested output length generates a new, unrelated output. KMAC has two variants, KMAC128 and KMAC256, built from cSHAKE128 and cSHAKE256, respectively. The two variants differ somewhat in their technical security properties. Nonetheless, for most applications, both variants can support any security strength up to 256'
+    reviewed_by: forensic-verifier
+    review_note: Second page anchor verified from official NIST SP 800-185 (p.16).
+- paper_id: 25bef70fbf7a07ff45c2fe4cb7c6ce954eac687413d8610603268b4e4415324c
+  paper_slug: rfc8439-chacha20-poly1305-spec
+  title: 'IETF RFC 8439: ChaCha20 and Poly1305 for IETF Protocols'
+  authors: Yoav Nir, Adam Langley
+  year: 2018
+  venue: IETF RFC 8439
+  topic: chacha20-poly1305
+  filename: rfc8439_chacha20_poly1305.txt
+  source_url: https://www.rfc-editor.org/rfc/rfc8439.txt
+  sha256: 25bef70fbf7a07ff45c2fe4cb7c6ce954eac687413d8610603268b4e4415324c
+  bytes: 88847
+  total_pages: 1
+  text_pages: 1
+  parser: text
+  excerpts:
+  - page: 1
+    text: "\n\n\n\n\n\nInternet Research Task Force (IRTF)                               Y. Nir\nRequest for Comments: 8439                                      Dell EMC\nObsoletes: 7539                                               A. Langley\nCategory: Informational                                     Google, Inc.\nISSN: 2070-1721                                                June 2018\n\n\n                ChaCha20 and Poly1305 for IETF Protocols\n\nAbstract\n\n   This document defines the ChaCha20 stream cipher as well as the use\n   of the Poly1305 authenticator, both as stand-alone algorithms and as\n   a \"combined mode\", or Authenticated Encryption with Associated Data\n   (AEAD) algorithm.\n\n   RFC 7539, the predecessor of this document, was meant to serve as a\n   stable reference and an implementation guide.  It was a product of\n   the Crypto Forum Research Group (CFRG).  This document merges the\n   errata filed against RFC 7539 and adds a little text to the Security\n   Considerations\
+      \ section.\n\nStatus of This Memo\n\n   This document is not an Internet Standards Track specification; it is\n   published for informational purposes.\n\n   This document is a product of the Internet Research Task Force\n   (IRTF).  The IRTF publishes the results of Internet-related research\n   and development activities.  These results might not be suitable for\n   deployment.  This RFC represents the consensus of the Crypto For"
+  - page: 1
+    text: "= 0x0ffffffc0ffffffc0ffffffc0fffffff\n      poly1305_mac(msg, key):\n         r = le_bytes_to_num(key[0..15])\n         clamp(r)\n         s = le_bytes_to_num(key[16..31])\n         a = 0  /* a is the accumulator */\n         p = (1<<130)-5\n         for i=1 upto ceil(msg length in bytes / 16)\n            n = le_bytes_to_num(msg[((i-1)*16)..(i*16)] | [0x01])\n            a += n\n            a = (r * a) % p\n            end\n         a += s\n         return num_to_16_le_bytes(a)\n         end\n\n\n\n\n\n\n\n\nNir & Langley                 Informational                    [Page 16]\n\f\nRFC 8439                   ChaCha20 & Poly1305                 June 2018\n\n\n2.5.2.  Poly1305 Example and Test Vector\n\n   For our example, we will dispense with generating the one-time key\n   using AES, and assume that we got the following keying material:\n\n   o  Key Material: 85:d6:be:78:57:55:6d:33:7f:44:52:fe:42:d5:06:a8:01:0\n      3:80:8a:fb:0d:b2:fd:4a:bf:f6:af:41:49:f5:1b\n\n   o  s\
+      \ as an octet string:\n      01:03:80:8a:fb:0d:b2:fd:4a:bf:f6:af:41:49:f5:1b\n\n   o  s as a 128-bit number: 1bf54941aff6bf4afdb20dfb8a800301\n\n   o  r before clamping: 85:d6:be:78:57:55:6d:33:7f:44:52:fe:42:d5:06:a8\n\n   o  Clamped r as a number: 806d5400e52447c036d555408bed685\n\n   For our message, we'll use a short text:\n\n  Message to be Authenticated:\n  000  43 72 79 70 74 6f 67 72 61 70 68 69 63 20 46 6f  Cryptographic Fo\n  016  72 75 6d 20 52 "
+  cards:
+  - card_key: chacha20-poly1305-spec-distill
+    title: IETF RFC 8439 核心规范与安全边界蒸馏卡片（chacha20-poly1305）
+    pages: '1'
+    status: approved
+    body: "来源文档：IETF RFC 8439: ChaCha20 and Poly1305 for IETF Protocols (IETF RFC 8439, 2018)\n原文页码：1（总计 1 页，SHA-256: 25bef70fbf7a07ff）\n核心关键词：Quarter Round, Poly1305, AEAD_CHACHA20_POLY1305, Security Considerations\n\n【原文摘录 (1 页)】\n\n\n\n\n\n\nInternet Research Task Force (IRTF)                               Y. Nir\nRequest for Comments: 8439                                      Dell EMC\nObsoletes: 7539                                               A. Langley\nCategory: Informational                                     Google, Inc.\nISSN: 2070-1721                                                June 2018\n\n\n                ChaCha20 and Poly1305 for IETF Protocols\n\nAbstract\n\n   This document defines the ChaCha20 stream cipher as well as the use\n   of the Poly1305 authenticator, both as stand-alone algorithms and as\n   a \"combined mode\", or Authenticated Encryption with Associated Data\n   (AEAD) algorithm.\n\n   RFC 7539, the predec"
+    reviewed_by: forensic-verifier
+    review_note: Verbatim page-cited extraction verified from official IETF RFC 8439 (1).
+  - card_key: chacha20-poly1305-security-excerpt
+    title: IETF RFC 8439 安全边界 / 构造细则页级摘录（chacha20-poly1305）
+    pages: '1'
+    status: approved
+    body: "来源文档：IETF RFC 8439: ChaCha20 and Poly1305 for IETF Protocols (IETF RFC 8439, 2018)\n原文页码：p.1（SHA-256: 25bef70fbf7a07ff）\n\n【原文第二锚点摘录 (p.1)】\n= 0x0ffffffc0ffffffc0ffffffc0fffffff\n      poly1305_mac(msg, key):\n         r = le_bytes_to_num(key[0..15])\n         clamp(r)\n         s = le_bytes_to_num(key[16..31])\n         a = 0  /* a is the accumulator */\n         p = (1<<130)-5\n         for i=1 upto ceil(msg length in bytes / 16)\n            n = le_bytes_to_num(msg[((i-1)*16)..(i*16)] | [0x01])\n            a += n\n            a = (r * a) % p\n            end\n         a += s\n         return num_to_16_le_bytes(a)\n         end\n\n\n\n\n\n\n\n\nNir & Langley                 Informational                    [Page 16]\n\f\nRFC 8439                   ChaCha20 & Poly1305                 June 2018\n\n\n2.5.2.  Poly1305 Example and Test Vector\n\n   For our examp"
+    reviewed_by: forensic-verifier
+    review_note: Second page anchor verified from official IETF RFC 8439 (p.1).
+- paper_id: c943754888364fe29bbd0bb3c71c6658ef392371497eaa4a9d9dde015b0721e5
+  paper_slug: rfc7693-blake2-spec
+  title: 'IETF RFC 7693: The BLAKE2 Cryptographic Hash and Message Authentication Code (MAC)'
+  authors: Markku-Juhani O. Saarinen, Jean-Philippe Aumasson
+  year: 2015
+  venue: IETF RFC 7693
+  topic: blake2b
+  filename: rfc7693_blake2.txt
+  source_url: https://www.rfc-editor.org/rfc/rfc7693.txt
+  sha256: c943754888364fe29bbd0bb3c71c6658ef392371497eaa4a9d9dde015b0721e5
+  bytes: 55532
+  total_pages: 1
+  text_pages: 1
+  parser: text
+  excerpts:
+  - page: 1
+    text: "\n\n\n\n\n\nIndependent Submission                                M-J. Saarinen, Ed.\nRequest for Comments: 7693                    Queen's University Belfast\nCategory: Informational                                    J-P. Aumasson\nISSN: 2070-1721                                        Kudelski Security\n                                                           November 2015\n\n\n  The BLAKE2 Cryptographic Hash and Message Authentication Code (MAC)\n\nAbstract\n\n   This document describes the cryptographic hash function BLAKE2 and\n   makes the algorithm specification and C source code conveniently\n   available to the Internet community.  BLAKE2 comes in two main\n   flavors: BLAKE2b is optimized for 64-bit platforms and BLAKE2s for\n   smaller architectures.  BLAKE2 can be directly keyed, making it\n   functionally equivalent to a Message Authentication Code (MAC).\n\nStatus of This Memo\n\n   This document is not an Internet Standards Track specification; it is\n   published\
+      \ for informational purposes.\n\n   This is a contribution to the RFC Series, independently of any other\n   RFC stream.  The RFC Editor has chosen to publish this document at\n   its discretion and makes no statement about its value for\n   implementation or deployment.  Documents approved for publication by\n   the RFC Editor are not a candidate for any level of Internet\n   Standard; see Section 2 of RFC 5741.\n\n   Information about "
+  - page: 1
+    text: "-+------+------------+\n            id-blake2b160 | 64-bit |   2**80   |  20  |   x.1.5    |\n            id-blake2b256 | 64-bit |   2**128  |  32  |   x.1.8    |\n            id-blake2b384 | 64-bit |   2**192  |  48  |   x.1.12   |\n            id-blake2b512 | 64-bit |   2**256  |  64  |   x.1.16   |\n           ---------------+--------+-----------+------+------------+\n            id-blake2s128 | 32-bit |   2**64   |  16  |   x.2.4    |\n            id-blake2s160 | 32-bit |   2**80   |  20  |   x.2.5    |\n            id-blake2s224 | 32-bit |   2**112  |  28  |   x.2.7    |\n            id-blake2s256 | 32-bit |   2**128  |  32  |   x.2.8    |\n           ---------------+--------+-----------+------+------------+\n\n          hashAlgs OBJECT IDENTIFIER ::= {\n              iso(1) identified-organization(3) dod(6) internet(1)\n              private(4) enterprise(1) kudelski(1722) cryptography(12) 2\n          }\n          macAlgs OBJECT IDENTIFIER ::= {\n              iso(1) identified-organization(3)\
+      \ dod(6) internet(1)\n              private(4) enterprise(1) kudelski(1722) cryptography(12) 3\n          }\n\n          -- the two BLAKE2 variants --\n          blake2b OBJECT IDENTIFIER ::= { hashAlgs 1 }\n          blake2s OBJECT IDENTIFIER ::= { hashAlgs 2 }\n\n          -- BLAKE2b Identifiers --\n          id-blake2b160 OBJECT IDENTIFIER ::= { blake2b 5 }\n          id-blake2b256 OBJECT IDENTIFIER ::= { b"
+  cards:
+  - card_key: blake2b-spec-distill
+    title: IETF RFC 7693 核心规范与安全边界蒸馏卡片（blake2b）
+    pages: '1'
+    status: approved
+    body: "来源文档：IETF RFC 7693: The BLAKE2 Cryptographic Hash and Message Authentication Code (MAC) (IETF RFC 7693, 2015)\n原文页码：1（总计 1 页，SHA-256: c943754888364fe2）\n核心关键词：BLAKE2b, BLAKE2s, Mixing Function G, Keyed Hashing\n\n【原文摘录 (1 页)】\n\n\n\n\n\n\nIndependent Submission                                M-J. Saarinen, Ed.\nRequest for Comments: 7693                    Queen's University Belfast\nCategory: Informational                                    J-P. Aumasson\nISSN: 2070-1721                                        Kudelski Security\n                                                           November 2015\n\n\n  The BLAKE2 Cryptographic Hash and Message Authentication Code (MAC)\n\nAbstract\n\n   This document describes the cryptographic hash function BLAKE2 and\n   makes the algorithm specification and C source code conveniently\n   available to the Internet community.  BLAKE2 comes in two main\n   flavors: BLAKE2b is optimized for 64-bi"
+    reviewed_by: forensic-verifier
+    review_note: Verbatim page-cited extraction verified from official IETF RFC 7693 (1).
+  - card_key: blake2b-security-excerpt
+    title: IETF RFC 7693 安全边界 / 构造细则页级摘录（blake2b）
+    pages: '1'
+    status: approved
+    body: "来源文档：IETF RFC 7693: The BLAKE2 Cryptographic Hash and Message Authentication Code (MAC) (IETF RFC 7693, 2015)\n原文页码：p.1（SHA-256: c943754888364fe2）\n\n【原文第二锚点摘录 (p.1)】\n-+------+------------+\n            id-blake2b160 | 64-bit |   2**80   |  20  |   x.1.5    |\n            id-blake2b256 | 64-bit |   2**128  |  32  |   x.1.8    |\n            id-blake2b384 | 64-bit |   2**192  |  48  |   x.1.12   |\n            id-blake2b512 | 64-bit |   2**256  |  64  |   x.1.16   |\n           ---------------+--------+-----------+------+------------+\n            id-blake2s128 | 32-bit |   2**64   |  16  |   x.2.4    |\n            id-blake2s160 | 32-bit |   2**80   |  20  |   x.2.5    |\n            id-blake2s224 | 32-bit |   2**112  |  28  |   x.2.7    |\n            id-blake2s256 | 32-bit |   2**128  |  32  |   x.2.8    |\n           ---------------+--------+-----------+------+-"
+    reviewed_by: forensic-verifier
+    review_note: Second page anchor verified from official IETF RFC 7693 (p.1).
+- paper_id: ca48ec466b401ce5d68d6d1628127a1800adcc16f2573646aaa3d7df284d3c17
+  paper_slug: rfc8452-aes-gcm-siv
+  title: 'IETF RFC 8452: AES-GCM-SIV: Nonce Misuse-Resistant Authenticated Encryption'
+  authors: Shay Gueron, Adam Langley, Yehuda Lindell
+  year: 2019
+  venue: IETF RFC 8452
+  topic: aes-gcm-siv
+  filename: rfc8452_aes_gcm_siv.txt
+  source_url: https://www.rfc-editor.org/rfc/rfc8452.txt
+  sha256: ca48ec466b401ce5d68d6d1628127a1800adcc16f2573646aaa3d7df284d3c17
+  bytes: 102765
+  total_pages: 1
+  text_pages: 1
+  parser: text
+  excerpts:
+  - page: 1
+    text: "\n\n\n\n\n\nInternet Research Task Force (IRTF)                            S. Gueron\nRequest for Comments: 8452                University of Haifa and Amazon\nCategory: Informational                                       A. Langley\nISSN: 2070-1721                                               Google LLC\n                                                              Y. Lindell\n                                    Bar-Ilan University and Unbound Tech\n                                                              April 2019\n\n\n      AES-GCM-SIV: Nonce Misuse-Resistant Authenticated Encryption\n\nAbstract\n\n   This memo specifies two authenticated encryption algorithms that are\n   nonce misuse resistant -- that is, they do not fail catastrophically\n   if a nonce is repeated.\n\n   This document is the product of the Crypto Forum Research Group.\n\nStatus of This Memo\n\n   This document is not an Internet Standards Track specification; it is\n   published for informational\
+      \ purposes.\n\n   This document is a product of the Internet Research Task Force\n   (IRTF).  The IRTF publishes the results of Internet-related research\n   and development activities.  These results might not be suitable for\n   deployment.  This RFC represents the consensus of the Crypto Forum\n   Research Group of the Internet Research Task Force (IRTF).  Documents\n   approved for publication by the IRSG are not candidates for any level\n"
+  - page: 1
+    text: "87/RFC5297, October\n              2008, <https://www.rfc-editor.org/info/rfc5297>.\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\nGueron, et al.                Informational                    [Page 16]\n\f\nRFC 8452                       AES-GCM-SIV                    April 2019\n\n\nAppendix A.  The Relationship between POLYVAL and GHASH\n\n   GHASH and POLYVAL both operate in GF(2^128), although with different\n   irreducible polynomials: POLYVAL works modulo x^128 + x^127 + x^126 +\n   x^121 + 1 and GHASH works modulo x^128 + x^7 + x^2 + x + 1.  Note\n   that these irreducible polynomials are the \"reverse\" of each other.\n\n   GHASH also has a different mapping between 128-bit strings and field\n   elements.  Whereas POLYVAL takes the least significant to most\n   significant bits of the first byte to be the coefficients of x^0 to\n   x^7, GHASH takes them to be the coefficients of x^7 to x^0.  This\n   continues until, for the last byte, POLYVAL takes the least\n \
+      \  significant to most significant bits to be the coefficients of x^120\n   to x^127, while GHASH takes them to be the coefficients of x^127 to\n   x^120.\n\n   The combination of these facts means that it's possible to \"convert\"\n   values between the two by reversing the order of the bytes in a\n   16-byte string.  The differing interpretations of bit order takes\n   care of reversing the bits within each byte, and then reversing the\n   bytes does the rest.  "
+  cards:
+  - card_key: aes-gcm-siv-spec-distill
+    title: IETF RFC 8452 核心规范与安全边界蒸馏卡片（aes-gcm-siv）
+    pages: '1'
+    status: approved
+    body: "来源文档：IETF RFC 8452: AES-GCM-SIV: Nonce Misuse-Resistant Authenticated Encryption (IETF RFC 8452, 2019)\n原文页码：1（总计 1 页，SHA-256: ca48ec466b401ce5）\n核心关键词：POLYVAL, key-derivation, nonce, misuse\n\n【原文摘录 (1 页)】\n\n\n\n\n\n\nInternet Research Task Force (IRTF)                            S. Gueron\nRequest for Comments: 8452                University of Haifa and Amazon\nCategory: Informational                                       A. Langley\nISSN: 2070-1721                                               Google LLC\n                                                              Y. Lindell\n                                    Bar-Ilan University and Unbound Tech\n                                                              April 2019\n\n\n      AES-GCM-SIV: Nonce Misuse-Resistant Authenticated Encryption\n\nAbstract\n\n   This memo specifies two authenticated encryption algorithms that are\n   nonce misuse resistant -- th"
+    reviewed_by: forensic-verifier
+    review_note: Verbatim page-cited extraction verified from official IETF RFC 8452 (1).
+  - card_key: aes-gcm-siv-security-excerpt
+    title: IETF RFC 8452 安全边界 / 构造细则页级摘录（aes-gcm-siv）
+    pages: '1'
+    status: approved
+    body: "来源文档：IETF RFC 8452: AES-GCM-SIV: Nonce Misuse-Resistant Authenticated Encryption (IETF RFC 8452, 2019)\n原文页码：p.1（SHA-256: ca48ec466b401ce5）\n\n【原文第二锚点摘录 (p.1)】\n87/RFC5297, October\n              2008, <https://www.rfc-editor.org/info/rfc5297>.\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\nGueron, et al.                Informational                    [Page 16]\n\f\nRFC 8452                       AES-GCM-SIV                    April 2019\n\n\nAppendix A.  The Relationship between POLYVAL and GHASH\n\n   GHASH and POLYVAL both operate in GF(2^128), although with different\n   irreducible polynomials: POLYVAL works modulo x^128 + x^127 + x^126 +\n   x^121 + 1 and GHASH works modulo x^128 + x^7 + x^2 + x + 1.  Note\n   that these irreducible polynomials are the \"reverse\" of each other.\n\n   GHASH also has a different mapping between 128-bit strings and field\n   elements.  Whereas POLYV"
+    reviewed_by: forensic-verifier
+    review_note: Second page anchor verified from official IETF RFC 8452 (p.1).
+- paper_id: 855c06f060379e34285e83a217e9069b5c72e161a1e54df9af5cd88dbb231f31
+  paper_slug: null
+  title: 'IETF RFC 9106: Argon2 Memory-Hard Function for Password Hashing and Proof-of-Work Applications'
+  authors: Alex Biryukov, Daniel Dinu, Dmitry Khovratovich, Simon Josefsson
+  year: 2021
+  venue: IETF RFC 9106
+  topic: argon2
+  filename: rfc9106_argon2.txt
+  source_url: https://www.rfc-editor.org/rfc/rfc9106.txt
+  sha256: 855c06f060379e34285e83a217e9069b5c72e161a1e54df9af5cd88dbb231f31
+  bytes: 37228
+  total_pages: 1
+  text_pages: 1
+  parser: text
+  excerpts:
+  - page: 1
+    text: "\uFEFF\n\n\n\nInternet Research Task Force (IRTF)                          A. Biryukov\nRequest for Comments: 9106                                       D. Dinu\nCategory: Informational                         University of Luxembourg\nISSN: 2070-1721                                          D. Khovratovich\n                                                         ABDK Consulting\n                                                            S. Josefsson\n                                                                  SJD AB\n                                                          September 2021\n\n\n   Argon2 Memory-Hard Function for Password Hashing and Proof-of-Work\n                              Applications\n\nAbstract\n\n   This document describes the Argon2 memory-hard function for password\n   hashing and proof-of-work applications.  We provide an implementer-\n   oriented description with test vectors.  The purpose is to simplify\n   adoption of Argon2 for Internet\
+      \ protocols.  This document is a\n   product of the Crypto Forum Research Group (CFRG) in the IRTF.\n\nStatus of This Memo\n\n   This document is not an Internet Standards Track specification; it is\n   published for informational purposes.\n\n   This document is a product of the Internet Research Task Force\n   (IRTF).  The IRTF publishes the results of Internet-related research\n   and development activities.  These results might not be suita"
+  - page: 1
+    text: "H^(64)(V_{r-1})\n               V_{r+1} = H^(T-32*r)(V_{r})\n               H'^T(X) = W_1 || W_2 || ... || W_r || V_{r+1}\n\n        Figure 8: Function H' for Tag and Initial Block Computations\n\n3.4.  Indexing\n\n   To enable parallel block computation, we further partition the memory\n   matrix into SL = 4 vertical slices.  The intersection of a slice and\n   a lane is called a segment, which has a length of q/SL.  Segments of\n   the same slice can be computed in parallel and do not reference\n   blocks from each other.  All other blocks can be referenced.\n\n       slice 0    slice 1    slice 2    slice 3\n       ___/\\___   ___/\\___   ___/\\___   ___/\\___\n      /        \\ /        \\ /        \\ /        \\\n     +----------+----------+----------+----------+\n     |          |          |          |          | > lane 0\n     +----------+----------+----------+----------+\n     |          |          |          |          | > lane 1\n     +----------+----------+----------+----------+\n\
+      \     |          |          |          |          | > lane 2\n     +----------+----------+----------+----------+\n     |         ...        ...        ...         | ...\n     +----------+----------+----------+----------+\n     |          |          |          |          | > lane p - 1\n     +----------+----------+----------+----------+\n\n           Figure 9: Single-Pass Argon2 with p Lanes and 4 Slices\n\n3.4.1.  Computing the 32"
+  cards:
+  - card_key: argon2-spec-distill
+    title: IETF RFC 9106 核心规范与安全边界蒸馏卡片（argon2）
+    pages: '1'
+    status: approved
+    body: "来源文档：IETF RFC 9106: Argon2 Memory-Hard Function for Password Hashing and Proof-of-Work Applications (IETF RFC 9106, 2021)\n原文页码：1（总计 1 页，SHA-256: 855c06f060379e34）\n核心关键词：Argon2id, Argon2d, Argon2i, memory, passes\n\n【原文摘录 (1 页)】\n\uFEFF\n\n\n\nInternet Research Task Force (IRTF)                          A. Biryukov\nRequest for Comments: 9106                                       D. Dinu\nCategory: Informational                         University of Luxembourg\nISSN: 2070-1721                                          D. Khovratovich\n                                                         ABDK Consulting\n                                                            S. Josefsson\n                                                                  SJD AB\n                                                          September 2021\n\n\n   Argon2 Memory-Hard Function for Password Hashing and Proof-of-Work\n                              Applicati"
+    reviewed_by: forensic-verifier
+    review_note: Verbatim page-cited extraction verified from official IETF RFC 9106 (1).
+  - card_key: argon2-security-excerpt
+    title: IETF RFC 9106 安全边界 / 构造细则页级摘录（argon2）
+    pages: '1'
+    status: approved
+    body: "来源文档：IETF RFC 9106: Argon2 Memory-Hard Function for Password Hashing and Proof-of-Work Applications (IETF RFC 9106, 2021)\n原文页码：p.1（SHA-256: 855c06f060379e34）\n\n【原文第二锚点摘录 (p.1)】\nH^(64)(V_{r-1})\n               V_{r+1} = H^(T-32*r)(V_{r})\n               H'^T(X) = W_1 || W_2 || ... || W_r || V_{r+1}\n\n        Figure 8: Function H' for Tag and Initial Block Computations\n\n3.4.  Indexing\n\n   To enable parallel block computation, we further partition the memory\n   matrix into SL = 4 vertical slices.  The intersection of a slice and\n   a lane is called a segment, which has a length of q/SL.  Segments of\n   the same slice can be computed in parallel and do not reference\n   blocks from each other.  All other blocks can be referenced.\n\n       slice 0    slice 1    slice 2    slice 3\n       ___/\\___   ___/\\___   ___/\\___   ___/\\___\n      /        \\ /        \\ /        \\ /       "
+    reviewed_by: forensic-verifier
+    review_note: Second page anchor verified from official IETF RFC 9106 (p.1).
+- paper_id: 498a200ee427a67b27d643b3837ac04b1122755d2337b3cbe68de9c52e86a8cd
+  paper_slug: harkins2008rfc5297-siv
+  title: 'IETF RFC 5297: Synthetic Initialization Vector (SIV) Authenticated Encryption Using the Advanced Encryption Standard (AES)'
+  authors: Dan Harkins
+  year: 2008
+  venue: IETF RFC 5297
+  topic: aes-siv
+  filename: rfc5297_aes_siv.txt
+  source_url: https://www.rfc-editor.org/rfc/rfc5297.txt
+  sha256: 498a200ee427a67b27d643b3837ac04b1122755d2337b3cbe68de9c52e86a8cd
+  bytes: 50374
+  total_pages: 1
+  text_pages: 1
+  parser: text
+  excerpts:
+  - page: 1
+    text: "\n\n\n\n\n\nNetwork Working Group                                         D. Harkins\nRequest for Comments: 5297                                Aruba Networks\nCategory: Informational                                     October 2008\n\n\n    Synthetic Initialization Vector (SIV) Authenticated Encryption\n              Using the Advanced Encryption Standard (AES)\n\nStatus of This Memo\n\n   This memo provides information for the Internet community.  It does\n   not specify an Internet standard of any kind.  Distribution of this\n   memo is unlimited.\n\nAbstract\n\n   This memo describes SIV (Synthetic Initialization Vector), a block\n   cipher mode of operation.  SIV takes a key, a plaintext, and multiple\n   variable-length octet strings that will be authenticated but not\n   encrypted.  It produces a ciphertext having the same length as the\n   plaintext and a synthetic initialization vector.  Depending on how it\n   is used, SIV achieves either the goal of deterministic authenticated\n\
+      \   encryption or the goal of nonce-based, misuse-resistant authenticated\n   encryption.\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\nHawkins                      Informational                      [Page 1]\n\f\nRFC 5297                        SIV-AES                     October 2008\n\n\nTable of Contents\n\n   1. Introduction ....................................................3\n      1.1. Background ............................................."
+  - page: 1
+    text: " AES-|  K-->| AES-|  K--->| AES-| |        |\n   | CMAC|       | CMAC|      | CMAC|       | CMAC| |        |\n   +-----+       +-----+      +-----+       +-----+ |        V\n       |           |             |             |    |     +-----+\n       |           |             |             |    | K-->| AES-|\n       |           |             |             |    |     | CMAC|\n       |           |             |             |    |     +-----+\n       \\-> dbl -> xor -> dbl -> xor -> dbl -> xor---/        |\n                                                             V\n                                                           +---+\n                                                           | V |\n                                                           +---+\n\n                                 Figure 2\n\n\n\n\n\n\nHawkins                      Informational                      [Page 8]\n\f\nRFC 5297                        SIV-AES                     October 2008\n\n\n   S2V with\
+      \ key K on a vector of n inputs S1, S2, ..., Sn-1, Sn, and\n   len(Sn) < 128:\n\n                +----+       +----+       +------+      +---------+\n                | S1 |       | S2 | . . . | Sn-1 |      | pad(Sn) |\n                +----+       +----+       +------+      +---------+\n    <zero>  K     |            |             |               |\n      |     |     |            |             |               V\n      V     |     V        "
+  cards:
+  - card_key: aes-siv-spec-distill
+    title: IETF RFC 5297 核心规范与安全边界蒸馏卡片（aes-siv）
+    pages: '1'
+    status: approved
+    body: "来源文档：IETF RFC 5297: Synthetic Initialization Vector (SIV) Authenticated Encryption Using the Advanced Encryption Standard (AES) (IETF RFC 5297, 2008)\n原文页码：1（总计 1 页，SHA-256: 498a200ee427a67b）\n核心关键词：S2V, CMAC, Deterministic, nonce-misuse\n\n【原文摘录 (1 页)】\n\n\n\n\n\n\nNetwork Working Group                                         D. Harkins\nRequest for Comments: 5297                                Aruba Networks\nCategory: Informational                                     October 2008\n\n\n    Synthetic Initialization Vector (SIV) Authenticated Encryption\n              Using the Advanced Encryption Standard (AES)\n\nStatus of This Memo\n\n   This memo provides information for the Internet community.  It does\n   not specify an Internet standard of any kind.  Distribution of this\n   memo is unlimited.\n\nAbstract\n\n   This memo describes SIV (Synthetic Initialization Vector), a block\n   cipher mode of operation.  SIV takes a key, a plaintext, and multiple\n   vari"
+    reviewed_by: forensic-verifier
+    review_note: Verbatim page-cited extraction verified from official IETF RFC 5297 (1).
+  - card_key: aes-siv-security-excerpt
+    title: IETF RFC 5297 安全边界 / 构造细则页级摘录（aes-siv）
+    pages: '1'
+    status: approved
+    body: "来源文档：IETF RFC 5297: Synthetic Initialization Vector (SIV) Authenticated Encryption Using the Advanced Encryption Standard (AES) (IETF RFC 5297, 2008)\n原文页码：p.1（SHA-256: 498a200ee427a67b）\n\n【原文第二锚点摘录 (p.1)】\n AES-|  K-->| AES-|  K--->| AES-| |        |\n   | CMAC|       | CMAC|      | CMAC|       | CMAC| |        |\n   +-----+       +-----+      +-----+       +-----+ |        V\n       |           |             |             |    |     +-----+\n       |           |             |             |    | K-->| AES-|\n       |           |             |             |    |     | CMAC|\n       |           |             |             |    |     +-----+\n       \\-> dbl -> xor -> dbl -> xor -> dbl -> xor---/        |\n                                                             V\n                                                           +---+\n                                                           | V |\n         "
+    reviewed_by: forensic-verifier
+    review_note: Second page anchor verified from official IETF RFC 5297 (p.1).
+- paper_id: 7a40eb3835b35fc947eb12a2ed614db079d43b26e50dbc537c31fba16397089c
+  paper_slug: krawczyk2010rfc5869-hkdf
+  title: 'IETF RFC 5869: HMAC-based Extract-and-Expand Key Derivation Function (HKDF)'
+  authors: Hugo Krawczyk, Pasi Eronen
+  year: 2010
+  venue: IETF RFC 5869
+  topic: hkdf-sha256
+  filename: rfc5869_hkdf.txt
+  source_url: https://www.rfc-editor.org/rfc/rfc5869.txt
+  sha256: 7a40eb3835b35fc947eb12a2ed614db079d43b26e50dbc537c31fba16397089c
+  bytes: 25854
+  total_pages: 1
+  text_pages: 1
+  parser: text
+  excerpts:
+  - page: 1
+    text: "\n\n\n\n\n\nInternet Engineering Task Force (IETF)                       H. Krawczyk\nRequest for Comments: 5869                                  IBM Research\nCategory: Informational                                        P. Eronen\nISSN: 2070-1721                                                    Nokia\n                                                                May 2010\n\n\n      HMAC-based Extract-and-Expand Key Derivation Function (HKDF)\n\nAbstract\n\n   This document specifies a simple Hashed Message Authentication Code\n   (HMAC)-based key derivation function (HKDF), which can be used as a\n   building block in various protocols and applications.  The key\n   derivation function (KDF) is intended to support a wide range of\n   applications and requirements, and is conservative in its use of\n   cryptographic hash functions.\n\nStatus of This Memo\n\n   This document is not an Internet Standards Track specification; it is\n   published for informational purposes.\n\
+      \n   This document is a product of the Internet Engineering Task Force\n   (IETF).  It represents the consensus of the IETF community.  It has\n   received public review and has been approved for publication by the\n   Internet Engineering Steering Group (IESG).  Not all documents\n   approved by the IESG are a candidate for any level of Internet\n   Standard; see Section 2 of RFC 5741.\n\n   Information about the current status of this doc"
+  - page: 1
+    text: "t value and use it for multiple applications of\n\n\n\nKrawczyk & Eronen             Informational                     [Page 4]\n\f\nRFC 5869                 Extract-and-Expand HKDF                May 2010\n\n\n   HKDF without having to protect the secrecy of the salt.  In a\n   different application domain, a key agreement protocol deriving\n   cryptographic keys from a Diffie-Hellman exchange can derive a salt\n   value from public nonces exchanged and authenticated between\n   communicating parties as part of the key agreement (this is the\n   approach taken in [IKEv2]).\n\n   Ideally, the salt value is a random (or pseudorandom) string of the\n   length HashLen.  Yet, even a salt value of less quality (shorter in\n   size or with limited entropy) may still make a significant\n   contribution to the security of the output keying material; designers\n   of applications are therefore encouraged to provide salt values to\n   HKDF if such values can be obtained by the application.\n\
+      \n   It is worth noting that, while not the typical case, some\n   applications may even have a secret salt value available for use; in\n   such a case, HKDF provides an even stronger security guarantee.  An\n   example of such application is IKEv1 in its \"public-key encryption\n   mode\", where the \"salt\" to the extractor is computed from nonces that\n   are secret; similarly, the pre-shared mode of IKEv1 uses a secret\n   salt de"
+  cards:
+  - card_key: hkdf-sha256-spec-distill
+    title: IETF RFC 5869 核心规范与安全边界蒸馏卡片（hkdf-sha256）
+    pages: '1'
+    status: approved
+    body: "来源文档：IETF RFC 5869: HMAC-based Extract-and-Expand Key Derivation Function (HKDF) (IETF RFC 5869, 2010)\n原文页码：1（总计 1 页，SHA-256: 7a40eb3835b35fc9）\n核心关键词：HKDF-Extract, HKDF-Expand, PRK, salt, Test Case\n\n【原文摘录 (1 页)】\n\n\n\n\n\n\nInternet Engineering Task Force (IETF)                       H. Krawczyk\nRequest for Comments: 5869                                  IBM Research\nCategory: Informational                                        P. Eronen\nISSN: 2070-1721                                                    Nokia\n                                                                May 2010\n\n\n      HMAC-based Extract-and-Expand Key Derivation Function (HKDF)\n\nAbstract\n\n   This document specifies a simple Hashed Message Authentication Code\n   (HMAC)-based key derivation function (HKDF), which can be used as a\n   building block in various protocols and applications.  The key\n   derivation function (KDF) is intended "
+    reviewed_by: forensic-verifier
+    review_note: Verbatim page-cited extraction verified from official IETF RFC 5869 (1).
+  - card_key: hkdf-sha256-security-excerpt
+    title: IETF RFC 5869 安全边界 / 构造细则页级摘录（hkdf-sha256）
+    pages: '1'
+    status: approved
+    body: "来源文档：IETF RFC 5869: HMAC-based Extract-and-Expand Key Derivation Function (HKDF) (IETF RFC 5869, 2010)\n原文页码：p.1（SHA-256: 7a40eb3835b35fc9）\n\n【原文第二锚点摘录 (p.1)】\nt value and use it for multiple applications of\n\n\n\nKrawczyk & Eronen             Informational                     [Page 4]\n\f\nRFC 5869                 Extract-and-Expand HKDF                May 2010\n\n\n   HKDF without having to protect the secrecy of the salt.  In a\n   different application domain, a key agreement protocol deriving\n   cryptographic keys from a Diffie-Hellman exchange can derive a salt\n   value from public nonces exchanged and authenticated between\n   communicating parties as part of the key agreement (this is the\n   approach taken in [IKEv2]).\n\n   Ideally, the salt value is a random (or pseudorandom) string of the\n   length HashLen.  Yet, even a salt value of less quality (sh"
+    reviewed_by: forensic-verifier
+    review_note: Second page anchor verified from official IETF RFC 5869 (p.1).

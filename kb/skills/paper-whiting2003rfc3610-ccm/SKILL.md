@@ -18,7 +18,7 @@ tags: [paper-reproduction, AES-CCM, AES-256-CCM, aead-standard, whiting2003rfc36
 
 ## 3. 平台复现方案与实测结果（已独立复核 `verified=True`）
 - **复现模块**：`src/symagent/analysis/paper_repro_batch32.py::_repro_whiting2003rfc3610`（确定性实时计算与自动断言核验）。
-- **实测耗时**：`0.038s`（命令：`symagent repro-paper whiting2003rfc3610-ccm`）。
+- **实测耗时**：`0.006s`（命令：`symagent repro-paper whiting2003rfc3610-ccm`）。
 - **实测核心指标**：
   - `verified`: `True`
   - `aes256_ccm_roundtrip_and_tamper_reject`: `True`

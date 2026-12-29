@@ -1338,15 +1338,17 @@ REPRODUCTIONS: Dict[str, Dict[str, Any]] = {
 
 
 def list_reproductions() -> List[Dict[str, Any]]:
-    """Return metadata for all registered runnable paper reproductions."""
+    """Return metadata for all registered runnable paper reproductions (including 3-tier depth classification)."""
     items = []
     for slug, meta in REPRODUCTIONS.items():
+        tier = classify_reproduction_tier(slug, meta)
         items.append({
             "paper_slug": slug,
             "skill_name": meta["skill_name"],
             "category": meta["category"],
             "ciphers": list(meta["ciphers"]),
             "scope_boundary": meta["scope_boundary"],
+            **tier,
         })
     return items
 
@@ -1456,19 +1458,75 @@ for _dup_slug in PAPER_SLUG_ALIASES:
 
 
 
+def classify_reproduction_tier(slug: str, meta: Dict[str, Any]) -> Dict[str, str]:
+    """Deterministically classify each reproduction into 3 transparent scientific depth tiers:
+    - tier1_solver_or_full_attack: invokes formal CP-SAT/SAT/SMT/MILP/Gröbner/GF(2^128) solver or full-primitive KAT/attack
+    - tier2_reduced_round_empirical: empirical statistical/differential/linear/cube/boomerang/SCA sampling on reduced rounds
+    - tier3_component_or_mechanism: algebraic S-box/MDS invariant, security bound, mode property, or design mechanism verification
+    """
+    import inspect
+
+    sb = str(meta.get("scope_boundary") or "").lower()
+    cat = str(meta.get("category") or "").lower()
+    runner = meta.get("runner")
+    src = ""
+    try:
+        src = inspect.getsource(runner).lower() if runner is not None else ""
+    except Exception:
+        src = ""
+    hay = f"{slug.lower()} {sb} {src}"
+
+    tier1_markers = (
+        "cp_model", "cpsat", "cp-sat", "pysat", "z3", "milp", "sat求解", "sat solver",
+        "groebner", "gröbner", "u-method", "infeasible", "search_differential", "search_linear",
+        "prove_spn", "prove_gfn", "solve_tweakey", "biclique", "gf(2^128)", "invisible salamander",
+        "forbidden attack", "poly1305", "cico", "key_recovery_stitch", "kat", "官方测试向量",
+        "official vector", "rfc ", "sp 800-", "fips ", "3gpp", "gost r",
+    )
+    tier2_markers = (
+        "缩减轮", "reduced-round", "reduced round", "empirical", "实证", "采样", "sample",
+        "cube", "立方", "boomerang", "回旋镖", "differential-linear", "差分-线性", "integral",
+        "积分", "neural", "神经", "side-channel", "dfa", "cpa", "sifa", "masking", "掩码",
+        "fault", "故障", "avalanche", "雪崩", "collision", "碰撞", "preimage", "原像", "slide",
+        "滑动", "padding oracle", "forgery", "伪造",
+    )
+    if any(m in hay for m in tier1_markers):
+        return {
+            "repro_tier": "tier1_solver_or_full_attack",
+            "repro_tier_short": "Tier-1",
+            "repro_tier_label": "Tier 1 · 形式化求解器 / 官方全原语或端到端攻击复现",
+        }
+    if any(m in hay for m in tier2_markers):
+        return {
+            "repro_tier": "tier2_reduced_round_empirical",
+            "repro_tier_short": "Tier-2",
+            "repro_tier_label": "Tier 2 · 缩减轮实证 / 统计区分或物理攻防复现",
+        }
+    return {
+        "repro_tier": "tier3_component_or_mechanism",
+        "repro_tier_short": "Tier-3",
+        "repro_tier_label": "Tier 3 · 核心组件性质 / 数学边界与设计机理验证",
+    }
+
+
 def reproduction_stats() -> Dict[str, Any]:
     """Return summary coverage statistics across all registered runnable paper reproductions."""
     by_category: Dict[str, int] = {}
     by_cipher: Dict[str, int] = {}
-    for meta in REPRODUCTIONS.values():
+    by_tier: Dict[str, int] = {}
+    for slug, meta in REPRODUCTIONS.items():
         cat = str(meta.get("category") or "other")
         by_category[cat] = by_category.get(cat, 0) + 1
+        tier_info = classify_reproduction_tier(slug, meta)
+        tkey = tier_info["repro_tier"]
+        by_tier[tkey] = by_tier.get(tkey, 0) + 1
         for c in meta.get("ciphers") or []:
             by_cipher[c] = by_cipher.get(c, 0) + 1
     return {
         "total_reproductions": len(REPRODUCTIONS),
         "unique_ciphers_covered": len(by_cipher),
         "by_category": dict(sorted(by_category.items())),
+        "by_tier": dict(sorted(by_tier.items())),
         "top_ciphers": dict(sorted(by_cipher.items(), key=lambda kv: (-kv[1], kv[0]))[:20]),
     }
 
@@ -1542,12 +1600,14 @@ def run_reproduction(paper_slug: str) -> Dict[str, Any]:
     metrics = meta["runner"]()
     elapsed = round(time.time() - t0, 3)
     verified = bool(metrics.get("verified"))
+    tier = classify_reproduction_tier(resolved_slug, meta)
     return {
         "paper_slug": resolved_slug,
         "skill_name": meta["skill_name"],
         "category": meta["category"],
         "ciphers": list(meta["ciphers"]),
         "scope_boundary": meta["scope_boundary"],
+        **tier,
         "metrics": metrics,
         "verified": verified,
         "elapsed_seconds": elapsed,

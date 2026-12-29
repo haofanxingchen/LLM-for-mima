@@ -18,7 +18,7 @@ tags: [paper-reproduction, AES-SIV, AES-256-SIV, SM4-SIV, mrae-standard, harkins
 
 ## 3. 平台复现方案与实测结果（已独立复核 `verified=True`）
 - **复现模块**：`src/symagent/analysis/paper_repro_batch32.py::_repro_harkins2008rfc5297`（确定性实时计算与自动断言核验）。
-- **实测耗时**：`0.002s`（命令：`symagent repro-paper harkins2008rfc5297-siv`）。
+- **实测耗时**：`0.001s`（命令：`symagent repro-paper harkins2008rfc5297-siv`）。
 - **实测核心指标**：
   - `verified`: `True`
   - `siv512_deterministic_and_aad_isolated`: `True`

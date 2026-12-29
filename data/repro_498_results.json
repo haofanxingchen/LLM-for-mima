@@ -20387,13 +20387,16 @@
       "chacha20-poly1305"
     ],
     "scope_boundary": "联动 Engine #48 在真实 PyCryptodome AES-GCM 构造双密钥碰撞并验证 CTX 变换 100% 阻断。",
+    "repro_tier": "tier2_reduced_round_empirical",
+    "repro_tier_short": "Tier-2",
+    "repro_tier_label": "Tier 2 · 缩减轮实证 / 统计区分或物理攻防复现",
     "metrics": {
       "verified": true,
       "gcm_dual_key_collision_live": true,
       "ctx_transform_blocks_collision": true
     },
     "verified": true,
-    "elapsed_seconds": 0.142
+    "elapsed_seconds": 0.033
   },
   "harkins2008rfc5297-siv": {
     "paper_slug": "harkins2008rfc5297-siv",
@@ -20405,12 +20408,15 @@
       "sm4-siv"
     ],
     "scope_boundary": "验证 RFC 5297 AES-SIV-512 确定性合成 IV、双 AES-256 密钥加解密往返与 AAD 隔离。",
+    "repro_tier": "tier1_solver_or_full_attack",
+    "repro_tier_short": "Tier-1",
+    "repro_tier_label": "Tier 1 · 形式化求解器 / 官方全原语或端到端攻击复现",
     "metrics": {
       "verified": true,
       "siv512_deterministic_and_aad_isolated": true
     },
     "verified": true,
-    "elapsed_seconds": 0.002
+    "elapsed_seconds": 0.001
   },
   "whiting2003rfc3610-ccm": {
     "paper_slug": "whiting2003rfc3610-ccm",
@@ -20421,12 +20427,15 @@
       "aes-256-ccm"
     ],
     "scope_boundary": "验证 RFC 3610 AES-256-CCM 认证加密往返与单比特标签篡改严格拒绝。",
+    "repro_tier": "tier1_solver_or_full_attack",
+    "repro_tier_short": "Tier-1",
+    "repro_tier_label": "Tier 1 · 形式化求解器 / 官方全原语或端到端攻击复现",
     "metrics": {
       "verified": true,
       "aes256_ccm_roundtrip_and_tamper_reject": true
     },
     "verified": true,
-    "elapsed_seconds": 0.038
+    "elapsed_seconds": 0.006
   },
   "dworkin2010sp80038e-xts": {
     "paper_slug": "dworkin2010sp80038e-xts",
@@ -20437,6 +20446,9 @@
       "aes-256-xts"
     ],
     "scope_boundary": "联动 Engine #48 验证 XTS-AES-256 扇区/块 Tweak 隔离及无完整性静默块剪贴篡改。",
+    "repro_tier": "tier3_component_or_mechanism",
+    "repro_tier_short": "Tier-3",
+    "repro_tier_label": "Tier 3 · 核心组件性质 / 数学边界与设计机理验证",
     "metrics": {
       "verified": true,
       "tweak_isolation_ok": true,
@@ -20455,12 +20467,15 @@
       "aes-gcm"
     ],
     "scope_boundary": "在 RFC 7253 AES-256-OCB3 上实测 AAD 变化引发标签完全分离而密文保持独立的结构特征。",
+    "repro_tier": "tier1_solver_or_full_attack",
+    "repro_tier_short": "Tier-1",
+    "repro_tier_label": "Tier 1 · 形式化求解器 / 官方全原语或端到端攻击复现",
     "metrics": {
       "verified": true,
       "aes256_ocb3_aad_tag_separation_ok": true
     },
     "verified": true,
-    "elapsed_seconds": 0.023
+    "elapsed_seconds": 0.006
   },
   "choi2024tweak-prf-tosc": {
     "paper_slug": "choi2024tweak-prf-tosc",
@@ -20472,6 +20487,9 @@
       "skinny"
     ],
     "scope_boundary": "逐比特命中 NIST SP 800-38B §D.3 Example 9 & 10 AES-256-CMAC 官方向量。",
+    "repro_tier": "tier1_solver_or_full_attack",
+    "repro_tier_short": "Tier-1",
+    "repro_tier_label": "Tier 1 · 形式化求解器 / 官方全原语或端到端攻击复现",
     "metrics": {
       "verified": true,
       "aes256_cmac_sp80038b_ex9_10_exact": true
@@ -20488,6 +20506,9 @@
       "grain-v1"
     ],
     "scope_boundary": "实测全初始化 Grain-128AEAD 单比特 IV 翻转认证标签的完全雪崩，对照降轮动态立方区分器。",
+    "repro_tier": "tier2_reduced_round_empirical",
+    "repro_tier_short": "Tier-2",
+    "repro_tier_label": "Tier 2 · 缩减轮实证 / 统计区分或物理攻防复现",
     "metrics": {
       "verified": true,
       "grain128aead_1bit_iv_tag_hd": 32
@@ -20505,6 +20526,9 @@
       "aes-256-gcm"
     ],
     "scope_boundary": "实证裸 XTS-AES-256 遭跨快照块剪贴静默篡改，而叠加 CMAC 认证包装 100% 捕获篡改。",
+    "repro_tier": "tier2_reduced_round_empirical",
+    "repro_tier_short": "Tier-2",
+    "repro_tier_label": "Tier 2 · 缩减轮实证 / 统计区分或物理攻防复现",
     "metrics": {
       "verified": true,
       "bare_xts_spliced": true,
@@ -20523,6 +20547,9 @@
       "aes"
     ],
     "scope_boundary": "在素域 F_257 上实证 2 份额算术掩码平方运算 128 组随机抽样 100% 代数重构准确。",
+    "repro_tier": "tier2_reduced_round_empirical",
+    "repro_tier_short": "Tier-2",
+    "repro_tier_label": "Tier 2 · 缩减轮实证 / 统计区分或物理攻防复现",
     "metrics": {
       "verified": true,
       "prime_field_p257_masked_square_128_trials_exact": true
@@ -20541,6 +20568,9 @@
       "ascon"
     ],
     "scope_boundary": "穷举验证 0 实时随机数的 3 份额非完备阈值实现（TI）精确实现 3-bit 二次 Chi 映射。",
+    "repro_tier": "tier3_component_or_mechanism",
+    "repro_tier_short": "Tier-3",
+    "repro_tier_label": "Tier 3 · 核心组件性质 / 数学边界与设计机理验证",
     "metrics": {
       "verified": true,
       "zero_fresh_randomness_3share_ti_chi_exact": true
@@ -20558,6 +20588,9 @@
       "present"
     ],
     "scope_boundary": "精确计算 AES S 盒汉明重量泄露的定量香农互信息 2.5442 bits 与剩余熵 5.4558 bits。",
+    "repro_tier": "tier3_component_or_mechanism",
+    "repro_tier_short": "Tier-3",
+    "repro_tier_label": "Tier 3 · 核心组件性质 / 数学边界与设计机理验证",
     "metrics": {
       "verified": true,
       "aes_sbox_hw_leakage_bits": 2.5442,
@@ -20576,6 +20609,9 @@
       "aes-192-ctr"
     ],
     "scope_boundary": "逐比特核验 NIST SP 800-38A §F.5.3 AES-192-CTR 官方向量与 4-bit S 盒全双射查找表。",
+    "repro_tier": "tier1_solver_or_full_attack",
+    "repro_tier_short": "Tier-1",
+    "repro_tier_label": "Tier 1 · 形式化求解器 / 官方全原语或端到端攻击复现",
     "metrics": {
       "verified": true,
       "aes192_ctr_sp80038a_f53_exact": true
@@ -20593,6 +20629,9 @@
       "deoxys-bc"
     ],
     "scope_boundary": "核验 NIST SP 800-38A §F.2.3 AES-192-CBC 官方向量与 3 级联 TNT 可调分组密码严格可逆性。",
+    "repro_tier": "tier1_solver_or_full_attack",
+    "repro_tier_short": "Tier-1",
+    "repro_tier_label": "Tier 1 · 形式化求解器 / 官方全原语或端到端攻击复现",
     "metrics": {
       "verified": true,
       "aes192_cbc_f23_exact": true,
@@ -20611,6 +20650,9 @@
       "aes-256-gcm"
     ],
     "scope_boundary": "实测 256-bit 宽分组 Rijndael-256 单比特翻转雪崩与严格可逆性（Samvadini-AEAD 底层宽块）。",
+    "repro_tier": "tier2_reduced_round_empirical",
+    "repro_tier_short": "Tier-2",
+    "repro_tier_label": "Tier 2 · 缩减轮实证 / 统计区分或物理攻防复现",
     "metrics": {
       "verified": true,
       "rijndael256_1bit_hd": 121
@@ -20628,6 +20670,9 @@
       "aes"
     ],
     "scope_boundary": "在含噪汉明重量模型下量化 Fisher 线性判别分析（LDA）投影信噪比分离度（SNR > 80）。",
+    "repro_tier": "tier3_component_or_mechanism",
+    "repro_tier_short": "Tier-3",
+    "repro_tier_label": "Tier 3 · 核心组件性质 / 数学边界与设计机理验证",
     "metrics": {
       "verified": true,
       "fisher_lda_snr": 154.15
@@ -20645,6 +20690,9 @@
       "sm4-kw"
     ],
     "scope_boundary": "核验 NIST SP 800-38D TC8 AES-192-GCM 官方向量与 MDS 列混合单字节故障 4 字节扩散。",
+    "repro_tier": "tier1_solver_or_full_attack",
+    "repro_tier_short": "Tier-1",
+    "repro_tier_label": "Tier 1 · 形式化求解器 / 官方全原语或端到端攻击复现",
     "metrics": {
       "verified": true,
       "aes192_gcm_tc8_exact": true,
@@ -20663,6 +20711,9 @@
       "ascon"
     ],
     "scope_boundary": "联动 Engine #47 验证 1 阶 DOM/HPC 与 2 阶 ISW 三份额布尔掩码探针均匀性。",
+    "repro_tier": "tier2_reduced_round_empirical",
+    "repro_tier_short": "Tier-2",
+    "repro_tier_label": "Tier 2 · 缩减轮实证 / 统计区分或物理攻防复现",
     "metrics": {
       "verified": true,
       "hpc_dom1_and_isw2_verified": true
@@ -20680,6 +20731,9 @@
       "sm4-kw"
     ],
     "scope_boundary": "在 GF(2^8) 上穷举 256 组掩码验证 [2,1,2] 内积编码掩码 s = x0 ^ alpha*x1 严格精确重构。",
+    "repro_tier": "tier2_reduced_round_empirical",
+    "repro_tier_short": "Tier-2",
+    "repro_tier_label": "Tier 2 · 缩减轮实证 / 统计区分或物理攻防复现",
     "metrics": {
       "verified": true,
       "inner_product_masking_gf256_exact": true
@@ -20697,6 +20751,9 @@
       "ascon"
     ],
     "scope_boundary": "在小梅森素域 F_31 上穷举对比 x^3 非双射与 x^7 严格置换（gcd(7,30)=1）代数性质。",
+    "repro_tier": "tier2_reduced_round_empirical",
+    "repro_tier_short": "Tier-2",
+    "repro_tier_label": "Tier 2 · 缩减轮实证 / 统计区分或物理攻防复现",
     "metrics": {
       "verified": true,
       "f31_cube_image_size": 11,
@@ -20715,12 +20772,15 @@
       "aes-192-cbc"
     ],
     "scope_boundary": "实测 AES 决赛选手 Serpent-128-GCM 与 Twofish-128-GCM 认证加密往返并对照 QFT 线性密钥恢复加速。",
+    "repro_tier": "tier3_component_or_mechanism",
+    "repro_tier_short": "Tier-3",
+    "repro_tier_label": "Tier 3 · 核心组件性质 / 数学边界与设计机理验证",
     "metrics": {
       "verified": true,
       "serpent_and_twofish_gcm_ok": true
     },
     "verified": true,
-    "elapsed_seconds": 0.018
+    "elapsed_seconds": 0.016
   },
   "daemen2023shake-commit": {
     "paper_slug": "daemen2023shake-commit",
@@ -20733,6 +20793,9 @@
       "kmac-xof256"
     ],
     "scope_boundary": "基于 FIPS 202 SHAKE256 实测上下文承诺 AEAD 标签在密钥与 Nonce 变化下的完全隔离。",
+    "repro_tier": "tier1_solver_or_full_attack",
+    "repro_tier_short": "Tier-1",
+    "repro_tier_label": "Tier 1 · 形式化求解器 / 官方全原语或端到端攻击复现",
     "metrics": {
       "verified": true,
       "shake256_committing_tags_distinct": true
@@ -20750,6 +20813,9 @@
       "aes-256-eax"
     ],
     "scope_boundary": "实测 AES-256-EAX 认证加密往返与 256 元 AES 塔域逆元 S 盒全双射性。",
+    "repro_tier": "tier3_component_or_mechanism",
+    "repro_tier_short": "Tier-3",
+    "repro_tier_label": "Tier 3 · 核心组件性质 / 数学边界与设计机理验证",
     "metrics": {
       "verified": true,
       "aes256_eax_and_sbox_ok": true
@@ -20767,6 +20833,9 @@
       "aes"
     ],
     "scope_boundary": "联动 Engine #47 核算 Ascon 5-bit Chi AND 深度=1 及 2 阶 ISW 随机比特开销（15 bits/S-box）。",
+    "repro_tier": "tier2_reduced_round_empirical",
+    "repro_tier_short": "Tier-2",
+    "repro_tier_label": "Tier 2 · 缩减轮实证 / 统计区分或物理攻防复现",
     "metrics": {
       "verified": true,
       "ascon_isw2_random_bits": 15
@@ -20785,6 +20854,9 @@
       "midori"
     ],
     "scope_boundary": "穷举验证 1 阶 2 份额二次单项式加线性项 (a&b)^c 掩码分解在全 8 种输入组合下严格正确。",
+    "repro_tier": "tier2_reduced_round_empirical",
+    "repro_tier_short": "Tier-2",
+    "repro_tier_label": "Tier 2 · 缩减轮实证 / 统计区分或物理攻防复现",
     "metrics": {
       "verified": true,
       "first_order_quadratic_sharing_exact": true
@@ -20803,6 +20875,9 @@
       "gift"
     ],
     "scope_boundary": "精确验证 AES ShiftRows 置换 4 次迭代回到恒等映射（ShiftRows^4 = I），确立 Fixslicing 四轮周期基础。",
+    "repro_tier": "tier3_component_or_mechanism",
+    "repro_tier_short": "Tier-3",
+    "repro_tier_label": "Tier 3 · 核心组件性质 / 数学边界与设计机理验证",
     "metrics": {
       "verified": true,
       "shiftrows_order_4_fixslicing_exact": true
@@ -20820,6 +20895,9 @@
       "ascon"
     ],
     "scope_boundary": "定量演示顺序寄存器覆写导致转换距离 HD(s0,s1)=HW(s) 直接泄露秘密位，印证掩码指令集扩展必要性。",
+    "repro_tier": "tier2_reduced_round_empirical",
+    "repro_tier_short": "Tier-2",
+    "repro_tier_label": "Tier 2 · 缩减轮实证 / 统计区分或物理攻防复现",
     "metrics": {
       "verified": true,
       "sequential_overwrite_reveals_secret": true
@@ -20839,6 +20917,9 @@
       "pbkdf2-sha512-256"
     ],
     "scope_boundary": "验证 8 份额布尔共享重构并联合核验 Wave-15 SHA-512/256 HMAC/HKDF/PBKDF2 三件套与 stdlib 一致。",
+    "repro_tier": "tier3_component_or_mechanism",
+    "repro_tier_short": "Tier-3",
+    "repro_tier_label": "Tier 3 · 核心组件性质 / 数学边界与设计机理验证",
     "metrics": {
       "verified": true,
       "sha512_256_trilogy_ok": true,
@@ -20860,12 +20941,15 @@
       "magma-cfb"
     ],
     "scope_boundary": "全量验证 GOST R 34.13-2015 Kuznyechik-OFB/CFB 与 Magma-CBC/OFB/CFB 五种反馈模式加解密往返。",
+    "repro_tier": "tier1_solver_or_full_attack",
+    "repro_tier_short": "Tier-1",
+    "repro_tier_label": "Tier 1 · 形式化求解器 / 官方全原语或端到端攻击复现",
     "metrics": {
       "verified": true,
       "gost_5_feedback_modes_roundtrip_ok": true
     },
     "verified": true,
-    "elapsed_seconds": 0.059
+    "elapsed_seconds": 0.056
   },
   "richter2021fiver-tches": {
     "paper_slug": "richter2021fiver-tches",
@@ -20877,6 +20961,9 @@
       "sm4-kw"
     ],
     "scope_boundary": "联动 Engine #48 实测 RFC 3394 AES-256-KW 与国密 SM4-KW 64-bit AIV 捕获 100/100 单比特故障注入。",
+    "repro_tier": "tier1_solver_or_full_attack",
+    "repro_tier_short": "Tier-1",
+    "repro_tier_label": "Tier 1 · 形式化求解器 / 官方全原语或端到端攻击复现",
     "metrics": {
       "verified": true,
       "aes256_kw_caught": 100,
@@ -20896,6 +20983,9 @@
       "hmac-sha512-256"
     ],
     "scope_boundary": "实证 Fujisaki-Okamoto 哈希重加密校验捕获 100/100 单比特密文故障，刻画跳过校验点的故障威胁模型。",
+    "repro_tier": "tier2_reduced_round_empirical",
+    "repro_tier_short": "Tier-2",
+    "repro_tier_label": "Tier 2 · 缩减轮实证 / 统计区分或物理攻防复现",
     "metrics": {
       "verified": true,
       "fo_hash_check_catches_1bit_faults": 100

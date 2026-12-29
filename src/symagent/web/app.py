@@ -1536,6 +1536,40 @@ def create_app(db_path: Path | None = None) -> Flask:
         except KeyError:
             abort(404)
 
+    @app.route("/api/ciphers/<slug>/evolution.json")
+    def api_cipher_evolution(slug: str):
+        conn = get_db()
+        c = query(conn, "SELECT slug, name, rounds, family FROM ciphers WHERE slug=?", (slug.strip().lower(),))
+        if not c:
+            return jsonify({"error": f"unknown cipher: {slug}"}), 404
+        cinfo = dict(c[0])
+        rows = query(
+            conn,
+            "SELECT a.id, a.variant, a.attack_type, a.model, a.access_model, "
+            "a.rounds_broken, a.distinguisher_rounds, a.total_rounds, a.time_log2, "
+            "a.data_log2, a.memory_log2, a.year, a.source_slug, a.notes, "
+            "p.title AS source_title, p.venue AS source_venue "
+            "FROM attacks a LEFT JOIN papers p ON p.slug = a.source_slug "
+            "WHERE a.cipher_slug=? ORDER BY COALESCE(a.year, 9999) ASC, COALESCE(a.rounds_broken, a.distinguisher_rounds, 0) ASC",
+            (cinfo["slug"],),
+        )
+        timeline = []
+        running_max = 0
+        for r in rows:
+            item = dict(r)
+            reached = item["rounds_broken"] if item["rounds_broken"] is not None else (item["distinguisher_rounds"] or 0)
+            if reached > running_max:
+                running_max = reached
+            item["rounds_reached"] = reached
+            item["cumulative_best_rounds"] = running_max
+            timeline.append(item)
+        return jsonify({
+            "cipher": cinfo,
+            "count": len(timeline),
+            "methods": sorted({x["attack_type"] for x in timeline if x.get("attack_type")}),
+            "timeline": timeline,
+        })
+
     _sbox_explorer_cache = _SBOX_EXPLORER_CACHE
 
     def _get_sbox_explorer_data() -> Dict[str, Any]:

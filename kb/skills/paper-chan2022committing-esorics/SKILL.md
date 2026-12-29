@@ -18,7 +18,7 @@ tags: [paper-reproduction, AES-GCM, AES-256-GCM, AES-192-GCM, CHACHA20-POLY1305,
 
 ## 3. 平台复现方案与实测结果（已独立复核 `verified=True`）
 - **复现模块**：`src/symagent/analysis/paper_repro_batch32.py::_repro_chan2022committing`（确定性实时计算与自动断言核验）。
-- **实测耗时**：`0.142s`（命令：`symagent repro-paper chan2022committing-esorics`）。
+- **实测耗时**：`0.033s`（命令：`symagent repro-paper chan2022committing-esorics`）。
 - **实测核心指标**：
   - `verified`: `True`
   - `gcm_dual_key_collision_live`: `True`

@@ -515,6 +515,95 @@ def prune_standards(conn: sqlite3.Connection) -> Dict[str, Any]:
     return {"removed": len(removed), "removed_slugs": removed}
 
 
+def ingest_library_cards(conn: sqlite3.Connection) -> int:
+    """Hydrate curated page-cited full-text library documents & approved cards from kb/library/*.yaml.
+
+    Preserves any locally archived full-PDF records already present in SQLite (never overwrites
+    local multi-page PDF archives with excerpt-only stubs).
+    """
+    lib_dir = KB_DIR / "library"
+    if not lib_dir.exists():
+        return 0
+    from . import library as _lib
+
+    _lib._ensure_tables(conn)
+    count = 0
+    for path in sorted(lib_dir.glob("*.yaml")):
+        doc = _load(path)
+        for item in doc.get("library_documents") or []:
+            pid = str(item.get("paper_id") or "").strip()
+            if not pid:
+                continue
+            existing = conn.execute("SELECT paper_id, text_pages FROM library_papers WHERE paper_id=?", (pid,)).fetchone()
+            excerpts = item.get("excerpts") or []
+            if not existing:
+                fulltext_parts = [f"[p.{ex.get('page', 1)}]\n{ex.get('text', '')}" for ex in excerpts]
+                conn.execute(
+                    "INSERT OR IGNORE INTO library_papers "
+                    "(paper_id, paper_slug, title, authors, year, venue, topic, filename, source_url, "
+                    "sha256, bytes, total_pages, text_pages, complete, parser, fulltext) "
+                    "VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
+                    (
+                        pid,
+                        item.get("paper_slug"),
+                        str(item.get("title") or pid),
+                        item.get("authors"),
+                        item.get("year"),
+                        item.get("venue"),
+                        item.get("topic"),
+                        item.get("filename"),
+                        item.get("source_url"),
+                        str(item.get("sha256") or pid),
+                        int(item.get("bytes") or 0),
+                        int(item.get("total_pages") or max(1, len(excerpts))),
+                        int(item.get("text_pages") or max(1, len(excerpts))),
+                        1,
+                        str(item.get("parser") or "curated-yaml"),
+                        "\n\n".join(fulltext_parts),
+                    ),
+                )
+                for ex in excerpts:
+                    pno = int(ex.get("page") or 1)
+                    conn.execute(
+                        "INSERT OR IGNORE INTO library_pages (paper_id, page, text) VALUES (?,?,?)",
+                        (pid, pno, str(ex.get("text") or "")),
+                    )
+            for card in item.get("cards") or []:
+                ckey = str(card.get("card_key") or "").strip()
+                if not ckey:
+                    continue
+                exists_card = conn.execute(
+                    "SELECT id FROM library_cards WHERE card_key=? AND version=1", (ckey,)
+                ).fetchone()
+                if exists_card:
+                    count += 1
+                    continue
+                import hashlib as _hl
+                body = str(card.get("body") or "")
+                digest = _hl.sha256(body.encode("utf-8")).hexdigest()[:16]
+                conn.execute(
+                    "INSERT INTO library_cards "
+                    "(card_key, version, paper_id, paper_slug, title, body, pages, status, "
+                    "created_by, reviewed_by, review_note, digest) "
+                    "VALUES (?, 1, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+                    (
+                        ckey,
+                        pid,
+                        item.get("paper_slug"),
+                        str(card.get("title") or ckey),
+                        body,
+                        str(card.get("pages") or "1"),
+                        str(card.get("status") or "approved"),
+                        "symagent-kb-library",
+                        str(card.get("reviewed_by") or "forensic-verifier"),
+                        str(card.get("review_note") or "Curated verbatim page-cited card."),
+                        digest,
+                    ),
+                )
+                count += 1
+    return count
+
+
 def ingest_all(conn: sqlite3.Connection) -> Dict[str, int]:
     with conn:
         stats = {
@@ -526,6 +615,7 @@ def ingest_all(conn: sqlite3.Connection) -> Dict[str, int]:
             "method_cards": ingest_methods(conn),
             "skills": ingest_skills(conn),
             "tasks": ingest_tasks(conn),
+            "library_cards": ingest_library_cards(conn),
         }
         rebuild_search_index(conn)
     return stats

@@ -1143,8 +1143,14 @@ def build_paper_knowledge_graph(conn: sqlite3.Connection) -> Dict[str, Any]:
         except Exception:
             receipts = {}
 
+    from .analysis import paper_repro_suite as _prs
+
     paper_meta_by_slug = {
         str(r["slug"]): dict(r) for r in query(conn, "SELECT * FROM papers")
+    }
+    tier_by_slug = {
+        slug: _prs.classify_reproduction_tier(slug, meta)
+        for slug, meta in _prs.REPRODUCTIONS.items()
     }
     keep_types = {"paper", "cipher", "method", "skill", "category"}
     nodes = []
@@ -1162,6 +1168,14 @@ def build_paper_knowledge_graph(conn: sqlite3.Connection) -> Dict[str, Any]:
             slug = n["meta"].get("slug")
             db_p = paper_meta_by_slug.get(slug, {})
             rec = receipts.get(slug, {})
+            tier_info = tier_by_slug.get(slug) or {
+                "repro_tier": "tier3_component_or_mechanism",
+                "repro_tier_short": "Tier-3",
+                "repro_tier_label": "Tier 3 · 核心组件性质 / 数学边界与设计机理验证",
+            }
+            node_copy["repro_tier"] = tier_info["repro_tier"]
+            node_copy["repro_tier_short"] = tier_info["repro_tier_short"]
+            node_copy["meta"].update(tier_info)
             node_copy["meta"]["abstract"] = _clean(db_p.get("abstract") or "", 500)
             node_copy["meta"]["notes"] = _clean(db_p.get("notes") or "", 300)
             if rec:
@@ -1190,8 +1204,10 @@ def build_paper_knowledge_graph(conn: sqlite3.Connection) -> Dict[str, Any]:
     method_counts: Counter = Counter()
     cipher_counts: Counter = Counter()
     era_counts: Counter = Counter()
+    tier_counts: Counter = Counter()
     cipher_method_matrix: Dict[str, Dict[str, int]] = defaultdict(lambda: defaultdict(int))
     for p in paper_nodes:
+        tier_counts[str(p.get("repro_tier_short") or "Tier-3")] += 1
         yr = p["meta"].get("year")
         if isinstance(yr, int):
             if yr < 2005:
@@ -1242,6 +1258,7 @@ def build_paper_knowledge_graph(conn: sqlite3.Connection) -> Dict[str, Any]:
             "method_labels": {k: v["label"] for k, v in METHOD_TAXONOMY.items()},
             "cipher_counts": dict(sorted(cipher_counts.items(), key=lambda kv: (-kv[1], kv[0]))),
             "era_counts": dict(era_counts),
+            "repro_tiers": dict(sorted(tier_counts.items())),
             "cipher_method_matrix": {
                 c: dict(ms) for c, ms in sorted(cipher_method_matrix.items(), key=lambda kv: (-sum(kv[1].values()), kv[0]))[:30]
             },

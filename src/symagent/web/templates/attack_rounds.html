@@ -25,6 +25,25 @@
   <div class="card stat"><div class="value">{{ std_count }} / {{ ext_count }}</div><div class="label">标准模型 / 扩展模型</div><div class="hint">单密钥标准前沿 vs 相关密钥/协议</div></div>
 </div>
 
+<section class="card" style="margin-bottom:18px">
+  <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px">
+    <div>
+      <h3 style="margin:0">📈 重点算法多方法攻击演化曲线（年份 × 触及轮数）</h3>
+      <div class="small muted">选择任意核心密码，实时绘制历年差分 / 线性 / 不可能差分 / 积分 / 回旋镖 / 立方 / 代数 / 量子攻击轮数演化谱系</div>
+    </div>
+    <div style="display:flex;gap:8px;align-items:center">
+      <select id="evo-cipher">
+        {% for fc in ['aes','present','gift','skinny','sm4','ascon','chacha20','speck','simon','sha256','sha3','sm3','craft','camellia','lblock','twine','prince','midori','poseidon2','blake3','trivium'] %}
+          <option value="{{ fc }}">{{ fc|upper }}</option>
+        {% endfor %}
+      </select>
+      <a id="evo-json-link" class="btn-secondary small" href="/api/ciphers/aes/evolution.json" target="_blank">JSON</a>
+    </div>
+  </div>
+  <div id="evo-chart-wrap" style="overflow-x:auto"></div>
+  <div id="evo-legend" class="small muted" style="margin-top:6px"></div>
+</section>
+
 <section class="card">
   <div class="toolbar" style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px">
     <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;flex:1">
@@ -173,6 +192,59 @@
   famEl.addEventListener('change', applyFilterSort);
   modelEl.addEventListener('change', applyFilterSort);
   sortEl.addEventListener('change', applyFilterSort);
+
+  // Interactive SVG Attack Evolution Timeline
+  const evoSel = document.getElementById('evo-cipher');
+  const evoWrap = document.getElementById('evo-chart-wrap');
+  const evoLeg = document.getElementById('evo-legend');
+  const evoLink = document.getElementById('evo-json-link');
+  const palette = ['#2563eb','#dc2626','#16a34a','#d97706','#7c3aed','#0891b2','#db2777','#4f46e5','#65a30d'];
+
+  async function loadEvolution(slug) {
+    if (!evoWrap) return;
+    evoLink.href = `/api/ciphers/${encodeURIComponent(slug)}/evolution.json`;
+    const resp = await fetch(evoLink.href);
+    const data = await resp.json();
+    const pts = (data.timeline || []).filter(x => x.year && x.rounds_reached > 0);
+    if (!pts.length) {
+      evoWrap.innerHTML = '<p class="muted small">暂无年份演化记录。</p>';
+      evoLeg.textContent = '';
+      return;
+    }
+    const W = 760, H = 210, padL = 48, padR = 24, padT = 18, padB = 30;
+    const minY = Math.min(...pts.map(p => p.year)) - 1;
+    const maxY = Math.max(...pts.map(p => p.year)) + 1;
+    const maxR = Math.max(Number(data.cipher.rounds || 0), ...pts.map(p => p.rounds_reached)) || 1;
+    const sx = y => padL + ((y - minY) / Math.max(1, maxY - minY)) * (W - padL - padR);
+    const sy = r => H - padB - (r / maxR) * (H - padT - padB);
+    const methods = data.methods || [];
+    const mColor = m => palette[Math.max(0, methods.indexOf(m)) % palette.length];
+    const linePts = pts.map(p => `${sx(p.year).toFixed(1)},${sy(p.cumulative_best_rounds).toFixed(1)}`).join(' ');
+    let svg = `<svg viewBox="0 0 ${W} ${H}" style="width:100%;max-width:${W}px;height:auto;background:var(--surface-2,#f8fafc);border-radius:8px">`;
+    if (data.cipher.rounds) {
+      const fy = sy(data.cipher.rounds).toFixed(1);
+      svg += `<line x1="${padL}" y1="${fy}" x2="${W-padR}" y2="${fy}" stroke="#94a3b8" stroke-dasharray="4 4"/>`;
+      svg += `<text x="${W-padR-4}" y="${Number(fy)-4}" text-anchor="end" font-size="10" fill="#64748b">全轮 ${data.cipher.rounds}r</text>`;
+    }
+    svg += `<polyline fill="none" stroke="#2563eb" stroke-width="2" opacity="0.65" points="${linePts}"/>`;
+    pts.forEach(p => {
+      const cx = sx(p.year).toFixed(1), cy = sy(p.rounds_reached).toFixed(1);
+      const col = mColor(p.attack_type);
+      const tip = `${p.year} | ${p.attack_type} (${p.model}) | ${p.rounds_reached}/${p.total_rounds || data.cipher.rounds}r | ${p.source_slug}`;
+      svg += `<circle cx="${cx}" cy="${cy}" r="5" fill="${col}" stroke="#fff" stroke-width="1.5"><title>${tip}</title></circle>`;
+    });
+    svg += `<text x="${padL}" y="${H-8}" font-size="11" fill="#64748b">${minY+1}</text>`;
+    svg += `<text x="${W-padR}" y="${H-8}" text-anchor="end" font-size="11" fill="#64748b">${maxY-1}</text>`;
+    svg += `<text x="8" y="${padT+8}" font-size="11" fill="#64748b">${maxR}r</text>`;
+    svg += `<text x="8" y="${H-padB}" font-size="11" fill="#64748b">0r</text></svg>`;
+    evoWrap.innerHTML = svg;
+    evoLeg.innerHTML = `<strong>${data.cipher.name}</strong>（共 ${data.count} 条记录，覆盖 ${methods.length} 类攻击方法）：` +
+      methods.map(m => `<span style="display:inline-block;margin-right:8px"><span style="color:${mColor(m)}">●</span> ${m}</span>`).join('');
+  }
+  if (evoSel) {
+    evoSel.addEventListener('change', () => loadEvolution(evoSel.value));
+    loadEvolution(evoSel.value);
+  }
 })();
 </script>
 {% endblock %}
