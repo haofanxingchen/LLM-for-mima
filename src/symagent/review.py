@@ -12,7 +12,7 @@ import sqlite3
 from typing import Any, Dict, List
 
 from . import contracts, evidence, usage
-from .agent.llm import LLMClient, LLMError
+from .agent.llm import LLMClient, LLMError, chat_json_safe, create_llm_client
 from .config import load_config
 from .db import query
 from .research import pipeline
@@ -96,27 +96,21 @@ def review_experiment(conn: sqlite3.Connection, ident: str, timeout: float = 180
         },
         "evidence": _latest_evidence(conn, int(exp["id"])),
     }
-    client = LLMClient(llm.get("base_url", ""), llm.get("api_key", ""),
-                       llm.get("model", ""), timeout=int(timeout))
+    client, used_model = create_llm_client(LLMClient, llm, tier="reasoning", timeout=int(timeout))
     try:
-        data = client.chat(
+        data, parsed_rev, text = chat_json_safe(
+            client,
             [{"role": "system", "content": REVIEW_PROMPT},
              {"role": "user", "content": json.dumps(context, ensure_ascii=False)}],
             temperature=0.1,
-            max_tokens=min(int(llm.get("max_tokens", 4096)), max(512, budget_tokens)),
+            max_tokens=min(int(llm.get("max_tokens", 8192)), max(512, budget_tokens)),
         )
     except LLMError as exc:
         return {"ok": False, "error": str(exc)}
-    usage.record_usage(conn, llm.get("provider"), llm.get("model"), "review", data)
-    text = ((data.get("choices") or [{}])[0].get("message") or {}).get("content", "")
-    text = text.strip()
-    if text.startswith("```"):
-        text = text.strip("`")
-        if text.startswith("json"):
-            text = text[4:].strip()
-    try:
-        review = json.loads(text)
-    except json.JSONDecodeError:
+    usage.record_usage(conn, llm.get("provider"), used_model, "review", data)
+    if isinstance(parsed_rev, dict):
+        review = parsed_rev
+    else:
         review = {"verdict": "revise", "summary": "reviewer returned non-JSON",
                   "raw": text[:2000]}
     eid = evidence.record_evidence(

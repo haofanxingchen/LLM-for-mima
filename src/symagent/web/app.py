@@ -1486,6 +1486,83 @@ def create_app(db_path: Path | None = None) -> Flask:
     def api_living_memory():
         return jsonify({"status": living_memory_lib.status(), "files": living_memory_lib.read_all()})
 
+    @app.route("/settings")
+    def settings_page():
+        from .. import config as config_lib
+
+        conn = get_db()
+        return render_template(
+            "settings.html",
+            settings=config_lib.masked_llm_settings(),
+            providers=config_lib.list_providers(),
+            usage_summary=usage_lib.summary(conn),
+        )
+
+    @app.route("/api/settings", methods=["GET", "POST"])
+    def api_settings():
+        from .. import config as config_lib
+
+        if request.method == "GET":
+            return jsonify({
+                "ok": True,
+                "settings": config_lib.masked_llm_settings(),
+                "providers": config_lib.list_providers(),
+            })
+        payload = request.get_json(silent=True) or {}
+        try:
+            updated = config_lib.save_llm_settings(payload)
+            return jsonify({"ok": True, "settings": updated})
+        except Exception as exc:
+            return jsonify({"ok": False, "error": str(exc)}), 400
+
+    @app.route("/api/settings/test-llm", methods=["POST"])
+    def api_settings_test_llm():
+        import time as _time
+        from ..agent.llm import LLMClient, LLMError, detect_model_profile
+
+        payload = request.get_json(silent=True) or {}
+        tier = str(payload.get("tier") or "default").strip().lower()
+        model_override = str(payload.get("model") or "").strip() or None
+        cfg = load_config().get("llm") or {}
+        if not (cfg.get("api_key") and (model_override or cfg.get("model"))):
+            return jsonify({"ok": False, "error": "未配置 API Key 或模型名称"}), 400
+        client = LLMClient.from_config(cfg, tier=tier, timeout=45, model_override=model_override)
+        profile = detect_model_profile(client.model, client.base_url, client.provider)
+        t0 = _time.perf_counter()
+        try:
+            data = client.chat(
+                [{"role": "user", "content": "Reply with exactly: SYMAGENT_LLM_OK"}],
+                temperature=0.0,
+            )
+            elapsed_ms = round((_time.perf_counter() - t0) * 1000.0, 1)
+            rec = usage_lib.record_usage(get_db(), cfg.get("provider"), client.model, "settings_test", data)
+            msg = ((data.get("choices") or [{}])[0].get("message") or {})
+            return jsonify({
+                "ok": True,
+                "model": client.model,
+                "tier": tier,
+                "profile": profile["family"],
+                "latency_ms": elapsed_ms,
+                "reply": str(msg.get("content") or "")[:300],
+                "has_reasoning_content": bool(msg.get("reasoning_content")),
+                "reasoning_preview": str(msg.get("reasoning_content") or "")[:200],
+                "usage": rec,
+            })
+        except LLMError as exc:
+            return jsonify({"ok": False, "model": client.model, "error": str(exc)}), 502
+
+    @app.route("/api/export/thesis-pack.zip")
+    def api_export_thesis_pack():
+        from flask import Response
+        from .. import thesis_export
+
+        zip_bytes, _meta = thesis_export.build_thesis_pack_zip(get_db())
+        return Response(
+            zip_bytes,
+            mimetype="application/zip",
+            headers={"Content-Disposition": 'attachment; filename="symagent-thesis-reproducibility-pack.zip"'},
+        )
+
     @app.route("/team")
     def team_page():
         conn = get_db()
@@ -1494,6 +1571,80 @@ def create_app(db_path: Path | None = None) -> Flask:
                                role_tiers=roles_lib.ROLE_MODEL_TIERS,
                                web_jobs=web_jobs_lib.list_jobs(conn, limit=30),
                                skills=skills_lib.list_skills())
+
+    @app.route("/api/team/<int:run_id>/retry-step", methods=["POST"])
+    def api_team_retry_step(run_id: int):
+        payload = request.get_json(silent=True) or {}
+        role_name = str(payload.get("role") or "").strip() or None
+        resume_now = bool(payload.get("resume", False))
+        try:
+            res = team_lib.retry_step(get_db(), run_id, role_name=role_name, resume_now=resume_now)
+            return jsonify(res)
+        except Exception as exc:
+            return jsonify({"ok": False, "error": str(exc)}), 400
+
+    @app.route("/api/team/stream", methods=["POST"])
+    def api_team_stream():
+        import queue
+        import threading
+        from flask import Response, stream_with_context
+
+        payload = request.get_json(silent=True) or {}
+        run_id = payload.get("run_id")
+        goal = str(payload.get("goal") or "").strip()
+        roles_str = str(payload.get("roles") or "").strip() or None
+        cipher = str(payload.get("cipher") or "").strip() or None
+        if not run_id and not goal:
+            return jsonify({"error": "missing goal or run_id"}), 400
+
+        def _generate():
+            sconn = init_db(db_path) if db_path is not None else init_db()
+            try:
+                if run_id:
+                    rid = int(run_id)
+                else:
+                    seq = team_lib.parse_roles(roles_str)
+                    created = team_lib.create_run(sconn, goal, seq, cipher=cipher)
+                    rid = int(created["id"])
+
+                db_row = sconn.execute("PRAGMA database_list").fetchone()
+                db_file = str(db_row[2] if db_row and len(db_row) >= 3 else "")
+                if db_file and db_file != ":memory:":
+                    ev_q: "queue.Queue[Any]" = queue.Queue()
+
+                    def _worker() -> None:
+                        wconn = init_db(Path(db_file))
+                        try:
+                            team_lib.run_existing(wconn, rid, resume=True, stream=True, on_event=ev_q.put)
+                        except Exception as exc:
+                            ev_q.put({"type": "error", "error": str(exc)})
+                        finally:
+                            wconn.close()
+                            ev_q.put(None)
+
+                    th = threading.Thread(target=_worker, daemon=True)
+                    th.start()
+                    while True:
+                        item = ev_q.get()
+                        if item is None:
+                            break
+                        yield f"data: {json.dumps(item, ensure_ascii=False)}\n\n"
+                    th.join(timeout=5.0)
+                else:
+                    events: list = []
+                    team_lib.run_existing(sconn, rid, resume=True, stream=True, on_event=events.append)
+                    for ev in events:
+                        yield f"data: {json.dumps(ev, ensure_ascii=False)}\n\n"
+            except Exception as exc:
+                yield f"data: {json.dumps({'type': 'error', 'error': str(exc)}, ensure_ascii=False)}\n\n"
+            finally:
+                sconn.close()
+
+        return Response(
+            stream_with_context(_generate()),
+            mimetype="text/event-stream",
+            headers={"Cache-Control": "no-cache", "X-Accel-Buffering": "no"},
+        )
 
     @app.route("/api/web-jobs")
     def api_web_jobs():
@@ -2349,6 +2500,24 @@ def create_app(db_path: Path | None = None) -> Flask:
                 key_recovery_stitcher.stitch_key_recovery(
                     cipher, dist_rounds=dr, r_in=ri, r_out=ro, attack_mode=attack_mode
                 )
+            )
+        except Exception as exc:
+            return jsonify({"error": str(exc)}), 400
+
+    @app.route("/api/key-recovery/joint.json")
+    def api_key_recovery_joint():
+        from ..analysis import key_recovery_stitcher
+
+        cipher = request.args.get("cipher", "present").strip().lower()
+        sweep = request.args.get("sweep", "0").strip().lower() in ("1", "true", "yes")
+        try:
+            tr = max(3, min(8, int(request.args.get("total_rounds", "5"))))
+            if sweep:
+                return jsonify(key_recovery_stitcher.joint_sweep_spn_splits(cipher, total_rounds=tr))
+            ri = max(0, min(3, int(request.args.get("r_in", "1"))))
+            ro = max(0, min(3, int(request.args.get("r_out", "1"))))
+            return jsonify(
+                key_recovery_stitcher.joint_optimize_spn_key_recovery(cipher, total_rounds=tr, r_in=ri, r_out=ro)
             )
         except Exception as exc:
             return jsonify({"error": str(exc)}), 400

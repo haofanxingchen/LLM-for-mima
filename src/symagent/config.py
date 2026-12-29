@@ -42,6 +42,7 @@ DEFAULTS: Dict[str, Any] = {
         "max_tool_rounds": 12,
         "stream": False,
         "dynamic_tool_routing": True,
+        "hybrid_deepseek": False,
         "timeout": 180,
     },
     "web": {
@@ -128,6 +129,8 @@ def load_config() -> Dict[str, Any]:
         llm["stream"] = os.environ["SYMAGENT_LLM_STREAM"].strip().lower() in ("1", "true", "yes", "on")
     if "SYMAGENT_DYNAMIC_TOOLS" in os.environ:
         llm["dynamic_tool_routing"] = os.environ["SYMAGENT_DYNAMIC_TOOLS"].strip().lower() in ("1", "true", "yes", "on")
+    if "SYMAGENT_HYBRID_DEEPSEEK" in os.environ:
+        llm["hybrid_deepseek"] = os.environ["SYMAGENT_HYBRID_DEEPSEEK"].strip().lower() in ("1", "true", "yes", "on")
     llm["supports_prefix_cache"] = bool(provider.get("supports_prefix_cache", "deepseek" in str(llm.get("base_url", "")).lower()))
     llm["supports_streaming"] = bool(provider.get("supports_streaming", True))
     key_env = os.environ.get(
@@ -160,3 +163,118 @@ def sandbox_env() -> Dict[str, str]:
 def ensure_dirs() -> None:
     for path in (DATA_DIR, DATA_DIR / "artifacts", DATA_DIR / "reports", WORKSPACE_DIR):
         path.mkdir(parents=True, exist_ok=True)
+
+
+def list_providers() -> Dict[str, Dict[str, Any]]:
+    """Return provider presets from configs/providers.yaml."""
+    if not PROVIDERS_PATH.exists():
+        return {}
+    raw = yaml.safe_load(PROVIDERS_PATH.read_text(encoding="utf-8")) or {}
+    return dict(raw.get("providers") or {})
+
+
+def mask_secret(secret: str) -> str:
+    s = str(secret or "").strip()
+    if not s:
+        return ""
+    if len(s) <= 8:
+        return "*" * len(s)
+    return f"{s[:4]}…{s[-4:]}"
+
+
+def masked_llm_settings() -> Dict[str, Any]:
+    """Return active LLM settings with API key strictly masked (safe for Web UI / JSON API)."""
+    from .agent.llm import detect_model_profile
+
+    cfg = load_config()
+    llm = dict(cfg.get("llm") or {})
+    raw_key = str(llm.pop("api_key", "") or "")
+    profile = detect_model_profile(
+        str(llm.get("model") or ""),
+        str(llm.get("base_url") or ""),
+        str(llm.get("provider") or ""),
+    )
+    return {
+        **llm,
+        "key_present": bool(raw_key),
+        "key_masked": mask_secret(raw_key),
+        "profile": profile["family"],
+        "is_deepseek": bool(profile["is_deepseek"]),
+        "is_reasoning": bool(profile["is_reasoning"]),
+    }
+
+
+def save_llm_settings(
+    updates: Dict[str, Any],
+    *,
+    config_path: Path | None = None,
+    env_path: Path | None = None,
+) -> Dict[str, Any]:
+    """Persist non-secret LLM preferences to platform.yaml and optional API key to gitignored .env."""
+    target_cfg = Path(config_path or CONFIG_PATH)
+    raw: Dict[str, Any] = {}
+    if target_cfg.exists():
+        raw = yaml.safe_load(target_cfg.read_text(encoding="utf-8")) or {}
+    llm_sec = dict(raw.get("llm") or {})
+
+    allowed_str = ("provider", "base_url", "model", "fast_model", "reasoning_model", "api_key_env")
+    for k in allowed_str:
+        if k in updates and updates[k] is not None:
+            val = str(updates[k]).strip()
+            if val or k == "provider":
+                llm_sec[k] = val
+    for k in ("max_tokens", "reasoning_max_tokens", "max_tool_rounds", "timeout"):
+        if k in updates and updates[k] not in (None, ""):
+            llm_sec[k] = max(1, int(updates[k]))
+    if "temperature" in updates and updates["temperature"] not in (None, ""):
+        llm_sec["temperature"] = max(0.0, min(2.0, float(updates["temperature"])))
+    for k in ("dynamic_tool_routing", "stream", "hybrid_deepseek"):
+        if k in updates and updates[k] is not None:
+            v = updates[k]
+            llm_sec[k] = v if isinstance(v, bool) else str(v).strip().lower() in ("1", "true", "yes", "on")
+
+    # Never store raw API key in platform.yaml
+    llm_sec.pop("api_key", None)
+    raw["llm"] = llm_sec
+    target_cfg.parent.mkdir(parents=True, exist_ok=True)
+    target_cfg.write_text(yaml.safe_dump(raw, allow_unicode=True, sort_keys=False), encoding="utf-8")
+
+    # Also update active process env overrides only for explicitly changed values when env vars shadow platform.yaml
+    env_map = {
+        "provider": "SYMAGENT_LLM_PROVIDER",
+        "base_url": "SYMAGENT_LLM_BASE_URL",
+        "model": "SYMAGENT_LLM_MODEL",
+        "fast_model": "SYMAGENT_LLM_FAST_MODEL",
+        "reasoning_model": "SYMAGENT_LLM_REASONING_MODEL",
+    }
+    for k, ek in env_map.items():
+        if k in updates and updates[k] is not None and ek in os.environ:
+            os.environ[ek] = str(updates[k]).strip()
+
+    new_key = str(updates.get("api_key") or "").strip()
+    if new_key:
+        providers = list_providers()
+        prov = str(llm_sec.get("provider") or "").strip()
+        key_env = str(
+            llm_sec.get("api_key_env")
+            or (providers.get(prov) or {}).get("api_key_env")
+            or "DEEPSEEK_API_KEY"
+        ).strip()
+        if not key_env.replace("_", "").isalnum():
+            raise ValueError(f"invalid api_key_env: {key_env}")
+        os.environ[key_env] = new_key
+        t_env = Path(env_path or ENV_PATH)
+        lines = t_env.read_text(encoding="utf-8").splitlines() if t_env.exists() else []
+        replaced = False
+        out_lines = []
+        for ln in lines:
+            if ln.strip().startswith(f"{key_env}="):
+                out_lines.append(f"{key_env}={new_key}")
+                replaced = True
+            else:
+                out_lines.append(ln)
+        if not replaced:
+            out_lines.append(f"{key_env}={new_key}")
+        t_env.write_text("\n".join(out_lines) + "\n", encoding="utf-8")
+
+    return masked_llm_settings()

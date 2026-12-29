@@ -599,7 +599,7 @@ def distill_cards_for_paper(
 
     if use_llm:
         from .config import load_config
-        from .agent.llm import LLMClient, LLMError
+        from .agent.llm import LLMClient, LLMError, chat_json_safe
         from . import usage as usage_lib
 
         llm_cfg = dict(load_config().get("llm") or {})
@@ -608,20 +608,15 @@ def distill_cards_for_paper(
         sel_model = str(model_override or llm_cfg.get("fast_model") or llm_cfg.get("model") or "").strip()
         if api_key and sel_model and base_url:
             try:
-                client = LLMClient(
-                    base_url=base_url,
-                    api_key=api_key,
-                    model=sel_model,
-                    timeout=int(llm_cfg.get("timeout", 120) or 120),
-                    provider=str(llm_cfg.get("provider") or ""),
-                )
+                client = LLMClient.from_config(llm_cfg, tier="fast", model_override=sel_model)
                 sys_msg = (
                     "你是对称密码学文献精读助手。请从给定论文原文（带 [Page N] 标记）中提炼 2 到 3 张结构化知识卡，"
                     "涵盖：1) 核心定理/贡献与算法参数；2) 攻击轮数、复杂度（Time/Data/Memory）或安全边界表。"
-                    "严格输出 JSON 数组，每项包含字段 title (字符串), pages (如 '1,3-4'), body (中文结构化要点并注明页码)。"
-                    "严禁编造原文中不存在的数字或页码；只输出 JSON 数组，不要额外解释。"
+                    "严格输出 JSON 对象：{\"cards\": [{\"title\": ..., \"pages\": \"1,3-4\", \"body\": ...}]}。"
+                    "严禁编造原文中不存在的数字或页码；只输出合法 JSON。"
                 )
-                resp = client.chat(
+                resp, parsed, _ = chat_json_safe(
+                    client,
                     [
                         {"role": "system", "content": sys_msg},
                         {
@@ -629,19 +624,12 @@ def distill_cards_for_paper(
                             "content": f"论文标题：{paper['title']}\n总页数：{total_pages}\n\n{full_text[:20000]}",
                         },
                     ],
-                    tools=None,
                     temperature=0.1,
                     max_tokens=4096,
                 )
                 usage_lib.record_usage(conn, llm_cfg.get("provider"), sel_model, "library_distill", resp)
-                raw_txt = str(((resp.get("choices") or [{}])[0].get("message") or {}).get("content") or "").strip()
-                cleaned = re.sub(r"^```(?:json)?\s*", "", raw_txt, flags=re.IGNORECASE)
-                cleaned = re.sub(r"\s*```$", "", cleaned).strip()
-                arr_start = cleaned.find("[")
-                arr_end = cleaned.rfind("]")
-                if arr_start >= 0 and arr_end > arr_start:
-                    items = _json.loads(cleaned[arr_start:arr_end + 1])
-                    if isinstance(items, list):
+                items = parsed.get("cards") if isinstance(parsed, dict) else (parsed if isinstance(parsed, list) else None)
+                if isinstance(items, list):
                         for item in items[:4]:
                             if not isinstance(item, dict):
                                 continue

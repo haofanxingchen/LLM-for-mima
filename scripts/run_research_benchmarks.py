@@ -1288,7 +1288,7 @@ def run_experiment_20_wave16_deepseek_kr24_zk_eval40() -> Dict[str, Any]:
     ab = ev["ablation"]
     all_ok = bool(
         kr["all_verified"]
-        and kr["labs_total"] == 6
+        and kr["labs_total"] >= 7
         and len(kr["supported_ciphers"]) == 24
         and zk["all_verified"]
         and ev["all_verified"]

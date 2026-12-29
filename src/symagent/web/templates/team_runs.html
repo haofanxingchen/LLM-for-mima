@@ -66,10 +66,31 @@
 <div class="card small muted">后台队列暂无记录，可在上方提交一条研究作业立即体验。</div>
 {% endif %}
 
-<h2>团队运行记录（CLI / 队列）</h2>
+<div class="card" style="margin-bottom:20px">
+  <h2 style="margin-top:0">⚡ 实时 SSE 流式多角色团队协同（DeepSeek 双模型自动分档）</h2>
+  <div class="form-grid">
+    <label class="full">团队研究目标
+      <input id="ts-goal" placeholder="例如：对 PRESENT-80 4 轮差分与密钥恢复进行侦察、建模、实验与独立核查">
+    </label>
+    <label>角色序列（逗号分隔）
+      <input id="ts-roles" value="scout,theorist,experimenter,verifier,steward">
+    </label>
+    <label>目标算法（可选）
+      <input id="ts-cipher" placeholder="如 present / aes / sm4 / speck">
+    </label>
+  </div>
+  <div class="form-actions" style="margin-top:10px">
+    <button type="button" id="ts-start">⚡ 启动 SSE 流式团队</button>
+    <span id="ts-status" class="small muted"></span>
+  </div>
+  <div id="ts-badges" style="display:flex;gap:6px;flex-wrap:wrap;margin-top:10px"></div>
+  <pre id="ts-log" class="small" style="display:none;margin-top:8px;max-height:240px;overflow:auto;white-space:pre-wrap"></pre>
+</div>
+
+<h2>团队运行记录（CLI / 队列 / SSE）</h2>
 <div class="table-wrap">
   <table>
-    <thead><tr><th>#</th><th>状态</th><th>slug</th><th>角色序列</th><th>目标</th><th>创建</th></tr></thead>
+    <thead><tr><th>#</th><th>状态</th><th>slug</th><th>角色序列</th><th>目标</th><th>创建</th><th>操作</th></tr></thead>
     <tbody>
     {% for row in runs %}
       <tr>
@@ -79,6 +100,7 @@
         <td>{{ row.roles | join(' → ') }}</td>
         <td>{{ row.goal[:80] }}</td>
         <td>{{ row.created_at }}</td>
+        <td>{% if row.status != 'completed' %}<button type="button" class="btn-secondary small team-retry-btn" data-id="{{ row.id }}">🔄 重置失败步</button>{% else %}-{% endif %}</td>
       </tr>
     {% endfor %}
     </tbody>
@@ -138,6 +160,76 @@
       location.reload();
     });
   });
+  document.querySelectorAll('.team-retry-btn').forEach((b) => {
+    b.addEventListener('click', async () => {
+      const rid = b.getAttribute('data-id');
+      await fetch(`/api/team/${rid}/retry-step`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}' });
+      location.reload();
+    });
+  });
+  const tsBtn = document.getElementById('ts-start');
+  if (tsBtn) {
+    tsBtn.addEventListener('click', async () => {
+      const goal = document.getElementById('ts-goal').value.trim();
+      const rolesStr = document.getElementById('ts-roles').value.trim();
+      const cipher = document.getElementById('ts-cipher').value.trim();
+      const st = document.getElementById('ts-status');
+      const badges = document.getElementById('ts-badges');
+      const logEl = document.getElementById('ts-log');
+      if (!goal) { st.textContent = '请先输入团队研究目标'; return; }
+      tsBtn.disabled = true;
+      badges.innerHTML = '';
+      logEl.style.display = 'block';
+      logEl.textContent = '';
+      st.textContent = '正在建立多角色 SSE 实时流…';
+      try {
+        const resp = await fetch('/api/team/stream', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ goal, roles: rolesStr, cipher: cipher || null }),
+        });
+        const reader = resp.body.getReader();
+        const dec = new TextDecoder('utf-8');
+        let buf = '';
+        while (true) {
+          const { value, done } = await reader.read();
+          if (done) break;
+          buf += dec.decode(value, { stream: true });
+          const frames = buf.split('\n\n');
+          buf = frames.pop() || '';
+          for (const f of frames) {
+            const ln = f.trim();
+            if (!ln.startsWith('data:')) continue;
+            let ev = null;
+            try { ev = JSON.parse(ln.slice(5).trim()); } catch (_) { continue; }
+            if (!ev) continue;
+            if (ev.type === 'role_start') {
+              const s = document.createElement('span');
+              s.className = 'badge info';
+              s.textContent = `▶ ${ev.role} (${ev.model || ev.tier})`;
+              badges.appendChild(s);
+              logEl.textContent += `\n[${ev.role}] 开始执行 (tier=${ev.tier}, model=${ev.model})…\n`;
+            } else if (ev.type === 'role_done') {
+              const s = document.createElement('span');
+              s.className = 'badge ' + (ev.status === 'completed' ? 'good' : 'warn');
+              s.textContent = `${ev.status === 'completed' ? '✅' : '⚠️'} ${ev.role}`;
+              badges.appendChild(s);
+              logEl.textContent += `[${ev.role}] ${ev.status}: ${ev.summary_preview || ''}\n`;
+            } else if (ev.type === 'team_paused' || ev.type === 'error') {
+              st.textContent = '⚠️ 团队暂停：' + (ev.error || '');
+              logEl.textContent += `\n[PAUSED] ${ev.error || ''}\n`;
+            } else if (ev.type === 'team_completed') {
+              st.textContent = `✅ 团队协同完成（${ev.handoff_count} 步交接）`;
+            }
+          }
+        }
+      } catch (err) {
+        st.textContent = '❌ 流式异常：' + (err && err.message ? err.message : String(err));
+      } finally {
+        tsBtn.disabled = false;
+      }
+    });
+  }
 })();
 </script>
 {% endblock %}

@@ -14,7 +14,7 @@ from pathlib import Path
 from typing import Any, Dict, List, Optional
 
 from . import evidence, usage
-from .agent.llm import LLMClient, LLMError
+from .agent.llm import LLMClient, LLMError, create_llm_client
 from .config import WORKSPACE_DIR, load_config, sandbox_env
 from .db import jdump, jload, query, query_one
 from .research import pipeline
@@ -658,7 +658,7 @@ def fill_plan(conn: sqlite3.Connection, ident: str, run: bool = False,
     if not (llm.get("api_key") and llm.get("model")):
         return {"ok": False, "error": "LLM not configured; set .env / provider"}
     spec = plan.get("spec") or {}
-    client = LLMClient(llm.get("base_url", ""), llm.get("api_key", ""), llm.get("model", ""), timeout=int(timeout))
+    client, used_model = create_llm_client(LLMClient, llm, tier="reasoning", timeout=int(timeout))
     feedback = ""
     attempts = max(1, min(int(attempts), 4))
     last: Dict[str, Any] = {"ok": False, "error": "no attempt"}
@@ -696,7 +696,7 @@ Hard requirements:
             )
         except LLMError as exc:
             return {"ok": False, "error": str(exc), "attempts": attempt - 1}
-        usage.record_usage(conn, llm.get("provider"), llm.get("model"), "plan_fill", data)
+        usage.record_usage(conn, llm.get("provider"), used_model, "plan_fill", data)
         calls += 1
         spent_tokens += int((data.get("usage") or {}).get("total_tokens") or 0)
         text = ((data.get("choices") or [{}])[0].get("message") or {}).get("content", "")

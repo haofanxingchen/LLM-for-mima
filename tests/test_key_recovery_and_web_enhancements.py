@@ -28,8 +28,8 @@ def test_key_recovery_stitcher_24_ciphers_and_linear_dl_modes():
     assert dl["complexity"]["valid_attack"] is True
 
     lab = krs.run_key_recovery_stitching_lab("all")
-    assert lab["labs_total"] == 6
-    assert lab["labs_verified"] == 6
+    assert lab["labs_total"] == 7
+    assert lab["labs_verified"] == 7
     assert lab["all_verified"] is True
 
 

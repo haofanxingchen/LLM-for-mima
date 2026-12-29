@@ -17,7 +17,7 @@ import datetime as dt
 import re
 import sqlite3
 from pathlib import Path
-from typing import Any, Dict, List, Optional
+from typing import Any, Callable, Dict, List, Optional
 
 from . import living_memory, roles
 from .agent import loop as loop_lib
@@ -214,7 +214,16 @@ def _handoff_prompt(run: Dict[str, Any], role: str, step_index: int) -> str:
 def run_existing(conn: sqlite3.Connection, ident: Any, *, resume: bool = False,
                  max_tool_rounds: Optional[int] = None, max_tokens: Optional[int] = None,
                  max_seconds_per_role: Optional[float] = None,
-                 total_seconds: Optional[float] = None) -> Dict[str, Any]:
+                 total_seconds: Optional[float] = None,
+                 stream: bool = False,
+                 on_event: Optional[Callable[[Dict[str, Any]], None]] = None) -> Dict[str, Any]:
+    def _emit(evt: Dict[str, Any]) -> None:
+        if on_event is not None:
+            try:
+                on_event(evt)
+            except Exception:
+                pass
+
     run = _load(conn, ident)
     if not run:
         raise ValueError(f"team run not found: {ident}")
@@ -234,10 +243,12 @@ def run_existing(conn: sqlite3.Connection, ident: Any, *, resume: bool = False,
 
     cfg = load_config()
     llm_cfg = cfg.get("llm", {})
+    _emit({"type": "team_started", "run_id": run["id"], "slug": run["slug"], "roles": seq, "goal": run["goal"]})
     if not (llm_cfg.get("api_key") and llm_cfg.get("model")):
         run["status"] = "paused"
         state["last_error"] = "LLM not configured (SYMAGENT_LLM_API_KEY / SYMAGENT_LLM_MODEL)"
         _save_state(conn, run["id"], state, "paused", state["last_error"])
+        _emit({"type": "team_paused", "run_id": run["id"], "error": state["last_error"]})
         return {**run, "state": state, "status": "paused", "error": state["last_error"]}
 
     try:
@@ -253,6 +264,7 @@ def run_existing(conn: sqlite3.Connection, ident: Any, *, resume: bool = False,
         if role in done_roles:
             continue
         role_cfg = roles.get_role(role)
+        route_info = roles.route_role_model(role, llm_cfg)
         now = dt.datetime.now().timestamp()
         remaining_total = (global_deadline - now) if global_deadline else None
         if remaining_total is not None and remaining_total <= 10:
@@ -260,28 +272,47 @@ def run_existing(conn: sqlite3.Connection, ident: Any, *, resume: bool = False,
             _save_state(conn, run["id"], state, "paused", state["last_error"])
             run["state"] = state
             _write_blackboard({**run, "state": state, "status": "paused"})
+            _emit({"type": "team_paused", "run_id": run["id"], "role": role, "error": state["last_error"]})
             return {**run, "status": "paused", "error": state["last_error"]}
         step_seconds = per_role_seconds
         if remaining_total is not None:
             step_seconds = min(step_seconds, max(5.0, remaining_total - 2.0))
         prompt = _handoff_prompt(run, role, idx)
         started_iso = utcnow()
+        _emit({
+            "type": "role_start",
+            "run_id": run["id"],
+            "step_index": idx + 1,
+            "total_roles": len(seq),
+            "role": role,
+            "title": role_cfg["title"],
+            "isolation": role_cfg["isolation"],
+            "tier": route_info["tier"],
+            "model": route_info["model"],
+        })
         try:
-            result = loop_lib.run_agent(
-                conn,
-                prompt,
-                max_tool_rounds=int(options.get("max_tool_rounds") or 6),
-                max_tokens=int(options.get("max_tokens") or 0),
-                max_seconds=step_seconds,
-                role=role,
-                isolation=role_cfg["isolation"],
-                team_run_id=int(run["id"]),
-            )
+            call_kwargs: Dict[str, Any] = {
+                "max_tool_rounds": int(options.get("max_tool_rounds") or 6),
+                "max_tokens": int(options.get("max_tokens") or 0),
+                "max_seconds": step_seconds,
+                "role": role,
+                "isolation": role_cfg["isolation"],
+                "team_run_id": int(run["id"]),
+            }
+            if on_event is not None or stream:
+                call_kwargs["stream"] = bool(stream)
+                call_kwargs["on_event"] = (
+                    (lambda ev, _r=role: _emit({**ev, "team_role": _r}))
+                    if on_event is not None
+                    else None
+                )
+            result = loop_lib.run_agent(conn, prompt, **call_kwargs)
             status = result.get("status") or "unknown"
             summary = result.get("summary") or ""
             step = {
                 "role": role,
                 "status": status,
+                "model": result.get("model") or route_info["model"],
                 "session_id": result.get("session_id"),
                 "summary": summary,
                 "started_at": started_iso,
@@ -291,6 +322,7 @@ def run_existing(conn: sqlite3.Connection, ident: Any, *, resume: bool = False,
             step = {
                 "role": role,
                 "status": "error",
+                "model": route_info["model"],
                 "session_id": None,
                 "error": f"{type(exc).__name__}: {exc}",
                 "summary": "",
@@ -302,15 +334,27 @@ def run_existing(conn: sqlite3.Connection, ident: Any, *, resume: bool = False,
         _save_state(conn, run["id"], state, "running")
         run["state"] = state
         _write_blackboard({**run, "state": state, "status": "running"})
+        _emit({
+            "type": "role_done",
+            "run_id": run["id"],
+            "role": role,
+            "status": step["status"],
+            "model": step.get("model"),
+            "session_id": step.get("session_id"),
+            "summary_preview": str(step.get("summary") or step.get("error") or "")[:400],
+        })
         if step["status"] not in OK_STEP_STATUSES:
             state["last_error"] = f"role {role} ended with status {step['status']}; run paused for resume"
             _save_state(conn, run["id"], state, "paused", state["last_error"])
             run["state"] = state
             _write_blackboard({**run, "state": state, "status": "paused"})
+            _emit({"type": "team_paused", "run_id": run["id"], "role": role, "error": state["last_error"]})
             return {**run, "status": "paused", "error": state["last_error"]}
         if role == "steward":
             try:
-                state.setdefault("memory_sync", []).append(living_memory.sync_from_db(conn))
+                sync_res = living_memory.sync_from_db(conn)
+                state.setdefault("memory_sync", []).append(sync_res)
+                _emit({"type": "memory_synced", "run_id": run["id"], "sync": sync_res})
             except Exception as exc:
                 state.setdefault("memory_sync", []).append({"error": str(exc)})
             _save_state(conn, run["id"], state, "running")
@@ -321,7 +365,55 @@ def run_existing(conn: sqlite3.Connection, ident: Any, *, resume: bool = False,
     _save_state(conn, run["id"], state, "completed", final_summary, finished=True)
     run.update({"status": "completed", "state": state, "summary": final_summary})
     _write_blackboard(run)
+    _emit({"type": "team_completed", "run_id": run["id"], "summary": final_summary[:1000], "handoff_count": len(completed)})
     return run
+
+
+def retry_step(
+    conn: sqlite3.Connection,
+    ident: Any,
+    *,
+    role_name: Optional[str] = None,
+    resume_now: bool = False,
+    on_event: Optional[Callable[[Dict[str, Any]], None]] = None,
+) -> Dict[str, Any]:
+    """Reset a failed/paused role step in a team run so it can be cleanly re-executed."""
+    run_row = _load(conn, ident)
+    if not run_row:
+        raise ValueError(f"team run not found: {ident}")
+    state = run_row["state"]
+    steps: List[Dict[str, Any]] = list(state.get("steps") or [])
+    target = str(role_name or "").strip().lower() or None
+    removed: List[Dict[str, Any]] = []
+    kept: List[Dict[str, Any]] = []
+    if target:
+        for s in steps:
+            if str(s.get("role") or "").lower() == target and s.get("status") not in OK_STEP_STATUSES:
+                removed.append(s)
+            elif str(s.get("role") or "").lower() == target:
+                # Explicit retry of a named role drops its previous attempt as well
+                removed.append(s)
+            else:
+                kept.append(s)
+    else:
+        for s in steps:
+            if s.get("status") not in OK_STEP_STATUSES:
+                removed.append(s)
+            else:
+                kept.append(s)
+    state["steps"] = kept
+    state.pop("last_error", None)
+    _save_state(conn, run_row["id"], state, "pending", run_row.get("summary"))
+    updated = get_run(conn, run_row["id"]) or {}
+    if resume_now:
+        return run_existing(conn, run_row["id"], resume=True, on_event=on_event)
+    return {
+        "ok": True,
+        "run_id": run_row["id"],
+        "removed_steps": len(removed),
+        "remaining_steps": len(kept),
+        "run": updated,
+    }
 
 
 def run(conn: sqlite3.Connection, goal: str, roles_seq: Optional[List[str]] = None,

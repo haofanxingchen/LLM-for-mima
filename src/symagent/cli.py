@@ -2351,29 +2351,46 @@ def cmd_verify(args: argparse.Namespace) -> int:
 
 
 def cmd_llm(args: argparse.Namespace) -> int:
+    from .agent.llm import LLMClient, LLMError, detect_model_profile
+
     cfg = load_config()
     llm = cfg.get("llm", {})
+    profile = detect_model_profile(
+        str(llm.get("model") or ""),
+        str(llm.get("base_url") or ""),
+        str(llm.get("provider") or ""),
+    )
     info = {
         "provider": llm.get("provider") or "(custom)",
         "base_url": llm.get("base_url"),
         "model": llm.get("model"),
+        "fast_model": llm.get("fast_model"),
+        "reasoning_model": llm.get("reasoning_model"),
+        "profile": profile["family"],
+        "supports_prefix_cache": profile["supports_prefix_cache"],
+        "dynamic_tool_routing": llm.get("dynamic_tool_routing", True),
         "api_key_env": llm.get("api_key_env"),
         "key_present": bool(llm.get("api_key")),
     }
     print(json.dumps(info, ensure_ascii=False, indent=2))
     if not args.test:
         return 0
-    from .agent.llm import LLMClient, LLMError
-
-    client = LLMClient(llm.get("base_url", ""), llm.get("api_key", ""), llm.get("model", ""))
+    client = LLMClient.from_config(llm)
     try:
         data = client.chat(
             [{"role": "user", "content": "Reply with exactly: SYMAGENT_LLM_OK"}],
             temperature=0,
         )
-        usage.record_usage(_conn(), llm.get("provider"), llm.get("model"), "llm_test", data)
-        content = ((data.get("choices") or [{}])[0].get("message") or {}).get("content", "")
-        print(f"test: ok, reply={content[:200]}")
+        rec = usage.record_usage(_conn(), llm.get("provider"), client.model, "llm_test", data)
+        msg = ((data.get("choices") or [{}])[0].get("message") or {})
+        content = str(msg.get("content") or "")
+        rc = str(msg.get("reasoning_content") or "")
+        extra = ""
+        if rec:
+            extra = f" | cache_hit={rec.get('cache_hit_tokens', 0)} reasoning_tok={rec.get('reasoning_tokens', 0)} cost=${rec.get('estimated_cost_usd', 0):.6f}"
+        if rc:
+            extra += f" | reasoning_preview={rc[:80]!r}"
+        print(f"test: ok, reply={content[:200]}{extra}")
         return 0
     except LLMError as exc:
         print(f"test: failed: {exc}")
@@ -4462,10 +4479,11 @@ def build_parser() -> argparse.ArgumentParser:
     cl_p.add_argument("--json", action="store_true")
     cl_p.set_defaults(func=cmd_committing_lab)
 
-    kr_p = sub.add_parser("key-recovery", help="🔑 端到端自动化密钥恢复缝合与复杂度验证实验室（24 密码：4-bit/8-bit SPN · ARX · GFN · 差分/线性壳 FFT/DL）")
-    kr_p.add_argument("--mode", choices=["all", "spn_matrix", "diffusion_comparison", "boundary_gate", "tweakable_stitch", "cross_family", "linear_dl_modes"], default="all")
+    kr_p = sub.add_parser("key-recovery", help="🔑 端到端自动化密钥恢复缝合与联合 CP-SAT 寻优实验室（24 密码：4-bit/8-bit SPN · ARX · GFN · 差分/线性壳 FFT/DL · Joint CP-SAT）")
+    kr_p.add_argument("--mode", choices=["all", "spn_matrix", "diffusion_comparison", "boundary_gate", "tweakable_stitch", "cross_family", "linear_dl_modes", "joint_cpsat"], default="all")
     kr_p.add_argument("--cipher", default=None, help="可选单算法缝合（支持 24 算法：present/gift/aes/sm4/camellia/aria/speck/simon/lea/cham/lblock/twine/warp/clefia 等）")
     kr_p.add_argument("--attack-mode", choices=["differential", "linear_hull", "differential_linear"], default="differential")
+    kr_p.add_argument("--joint", action="store_true", help="使用 ToSC 级联合目标 CP-SAT 求解器同时优化区分器概率与外围猜测子密钥")
     kr_p.add_argument("--dist-rounds", type=int, default=None)
     kr_p.add_argument("--r-in", type=int, default=1)
     kr_p.add_argument("--r-out", type=int, default=1)
@@ -4485,6 +4503,11 @@ def build_parser() -> argparse.ArgumentParser:
     ev_p.add_argument("--limit", type=int, default=8, help="live-llm 模式评测题数上限（1..12，默认 8）")
     ev_p.add_argument("--json", action="store_true")
     ev_p.set_defaults(func=cmd_eval_suite)
+
+    tp_p = sub.add_parser("export-thesis-pack", help="📦 一键导出论文/毕设实验附录压缩包（LaTeX booktabs 表格 + SVG 图表 + 1,050 BibTeX + 20 基准 JSON/MD + SHA-256 清单）")
+    tp_p.add_argument("--out", default="data/reports/symagent_thesis_pack.zip", help="输出 ZIP 路径")
+    tp_p.add_argument("--json", action="store_true")
+    tp_p.set_defaults(func=cmd_export_thesis_pack)
 
     return p
 
@@ -5148,6 +5171,24 @@ def cmd_key_recovery(args: argparse.Namespace) -> int:
     from .analysis import key_recovery_stitcher as krlab
 
     if args.cipher:
+        if getattr(args, "joint", False):
+            tot_r = int(args.r_in) + int(args.r_out) + int(args.dist_rounds or 3)
+            res = krlab.joint_optimize_spn_key_recovery(
+                cipher=args.cipher,
+                total_rounds=tot_r,
+                r_in=args.r_in,
+                r_out=args.r_out,
+            )
+            if args.json:
+                print(json.dumps(res, ensure_ascii=False, indent=2))
+            else:
+                print(
+                    f"=== {res['cipher_name']} Joint CP-SAT ({args.r_in}+{res['split']['r_dist']}+{args.r_out}={tot_r}r) "
+                    f"| status={res['solver_status']} | p=2^{res['joint_dist_prob_log2']} | "
+                    f"outer_sk={res['joint_outer_subkey_bits']}b (saved {res['subkey_bits_saved']}b vs naive) | "
+                    f"T=2^{res['joint_time_total_log2']} ==="
+                )
+            return 0 if res["verified"] else 1
         res = krlab.stitch_key_recovery(
             cipher=args.cipher,
             dist_rounds=args.dist_rounds,
@@ -5225,6 +5266,21 @@ def cmd_eval_suite(args: argparse.Namespace) -> int:
         print(f"  Config B (仅 KB 检索):           {ab['config_b_kb_only']['passed']}/40 ({ab['config_b_kb_only']['accuracy_pct']}%) | 幻觉/越界={ab['config_b_kb_only']['hallucination_or_overclaim_pct']}%")
         print(f"  Config C (完整 SymAgent):        {ab['config_c_full_symagent']['passed']}/40 ({ab['config_c_full_symagent']['accuracy_pct']}%) | 幻觉/越界={ab['config_c_full_symagent']['hallucination_or_overclaim_pct']}% | 求解器核验={ab['config_c_full_symagent']['solver_verified_pct']}%")
     return 0 if res["all_verified"] else 1
+
+
+def cmd_export_thesis_pack(args: argparse.Namespace) -> int:
+    from . import thesis_export
+
+    out_p = Path(args.out)
+    _data, meta = thesis_export.build_thesis_pack_zip(_conn(), out_path=out_p)
+    if args.json:
+        print(json.dumps(meta, ensure_ascii=False, indent=2))
+    else:
+        print(
+            f"=== 论文/毕设实验附录包已导出：{meta['output_path']} ===\n"
+            f"  文件数：{meta['files_count']} | 大小：{meta['bytes']} bytes | SHA-256：{meta['sha256'][:16]}…"
+        )
+    return 0
 
 
 def main(argv: Optional[list[str]] = None) -> int:

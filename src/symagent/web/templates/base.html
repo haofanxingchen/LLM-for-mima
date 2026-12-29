@@ -58,10 +58,12 @@
         </div>
         <div class="nav-dropcol">
           <div class="nav-dropcol-title">证据与系统</div>
+          <a href="{{ url_for('settings_page') }}">⚙️ 模型与系统配置</a>
           <a href="{{ url_for('evidence_page') }}">证据链</a>
-          <a href="{{ url_for('usage_page') }}">LLM 用量</a>
+          <a href="{{ url_for('usage_page') }}">LLM 用量与缓存</a>
           <a href="{{ url_for('db_audit_page') }}">数据库审计</a>
           <a href="{{ url_for('validation_page') }}">数据质量</a>
+          <a href="/api/export/thesis-pack.zip">📦 论文附录包 (.zip)</a>
           <a href="/api/stats">JSON API</a>
         </div>
       </div>

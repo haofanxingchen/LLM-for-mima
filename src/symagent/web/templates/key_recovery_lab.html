@@ -136,6 +136,31 @@
   </table>
 </div>
 
+{% if report.labs.joint_cpsat_kr_optimizer %}
+{% set l7 = report.labs.joint_cpsat_kr_optimizer %}
+<div class="card">
+  <h3>7. {{ l7.title }}</h3>
+  <p class="muted small">单模型 CP-SAT 同步建模内部 DDT 概率与外围 GF(2) 活跃单元扩散，自动避开会触发子密钥爆炸的区分器边界。</p>
+  <table>
+    <thead><tr><th>算法</th><th>轮数切分</th><th>CP-SAT 状态</th><th>联合区分器 log₂p</th><th>联合外围猜测</th><th>朴素外围猜测</th><th>节省子密钥位</th><th>联合总时间 log₂T</th></tr></thead>
+    <tbody>
+      {% for x in l7['items'] %}
+      <tr>
+        <td><strong>{{ x.cipher }}</strong></td>
+        <td><code>{{ x.split }}</code></td>
+        <td><span class="badge ok">{{ x.solver_status }}</span></td>
+        <td><code>2^{{ x.joint_dist_prob_log2 }}</code></td>
+        <td><code>{{ x.joint_outer_subkey_bits }}b</code></td>
+        <td><code>{{ x.naive_outer_subkey_bits }}b</code></td>
+        <td><strong>{{ '+' if x.subkey_bits_saved >= 0 else '' }}{{ x.subkey_bits_saved }}b</strong></td>
+        <td><code>2^{{ x.joint_time_total_log2 }}</code></td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endif %}
+
 <div class="card"><p class="muted"><strong>科学边界：</strong>{{ report.model_boundary }}</p></div>
 <script>
 async function runCustomStitch(ev) {

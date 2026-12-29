@@ -20,7 +20,7 @@ from typing import Any, Dict, List, Optional
 import yaml
 
 from . import explore, usage
-from .agent.llm import LLMClient, LLMError
+from .agent.llm import LLMClient, LLMError, chat_json_safe, create_llm_client
 from .config import KB_DIR, load_config
 from .db import init_db
 
@@ -197,28 +197,21 @@ def _llm_plan(conn, hypotheses: List[Dict[str, Any]], timeout: float = 120.0) ->
         "recent_experiments": recent_experiments,
         "hint": "不要重复 recent_experiments 中已经完成且没有新参数的实验。",
     }
-    client = LLMClient(llm.get("base_url", ""), llm.get("api_key", ""), llm.get("model", ""), timeout=int(timeout))
+    client, used_model = create_llm_client(LLMClient, llm, tier="reasoning", timeout=int(timeout))
     try:
-        data = client.chat(
+        data, plan, text = chat_json_safe(
+            client,
             [
                 {"role": "system", "content": PLANNER_PROMPT},
                 {"role": "user", "content": json.dumps(context, ensure_ascii=False)},
             ],
             temperature=0.2,
-            max_tokens=int(llm.get("max_tokens", 4096)),
+            max_tokens=int(llm.get("max_tokens", 8192)),
         )
     except LLMError as exc:
         return {"error": str(exc)}
-    usage.record_usage(conn, llm.get("provider"), llm.get("model"), "planner", data)
-    text = ((data.get("choices") or [{}])[0].get("message") or {}).get("content", "")
-    text = text.strip()
-    if text.startswith("```"):
-        text = text.strip("`")
-        if text.startswith("json"):
-            text = text[4:].strip()
-    try:
-        plan = json.loads(text)
-    except json.JSONDecodeError:
+    usage.record_usage(conn, llm.get("provider"), used_model, "planner", data)
+    if not isinstance(plan, dict):
         return {"error": "LLM returned non-JSON", "raw": text[:2000]}
     rec = plan.get("recommended") or {}
     direct_available = any(c.get("has_pilot") and not c.get("proxy") for c in candidates)

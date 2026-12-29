@@ -22,7 +22,7 @@ from typing import Any, Dict, List, Optional
 import yaml
 
 from . import capabilities, contracts, evidence, kb, memory, novelty, plans, review, usage
-from .agent.llm import LLMClient, LLMError
+from .agent.llm import LLMClient, LLMError, chat_json_safe, create_llm_client
 from .ciphers import supported
 from .config import KB_DIR, load_config
 from .db import init_db, query
@@ -411,27 +411,19 @@ def start(conn: sqlite3.Connection, title: str, goal: str, steps: int = 3,
     if not (llm.get("api_key") and llm.get("model")):
         return {"ok": False, "error": "LLM not configured"}
     context = _context(conn, goal)
-    client = LLMClient(llm.get("base_url", ""), llm.get("api_key", ""),
-                       llm.get("model", ""), timeout=int(timeout))
+    client, used_model = create_llm_client(LLMClient, llm, tier="reasoning", timeout=int(timeout))
     try:
-        data = client.chat(
+        data, brief, text = chat_json_safe(
+            client,
             [{"role": "system", "content": CAMPAIGN_PROMPT},
              {"role": "user", "content": json.dumps(context, ensure_ascii=False)}],
             temperature=0.2,
-            max_tokens=min(int(llm.get("max_tokens", 4096)), max(512, budget_tokens)),
+            max_tokens=min(int(llm.get("max_tokens", 8192)), max(512, budget_tokens)),
         )
     except LLMError as exc:
         return {"ok": False, "error": str(exc)}
-    usage.record_usage(conn, llm.get("provider"), llm.get("model"), "campaign_plan", data)
-    text = ((data.get("choices") or [{}])[0].get("message") or {}).get("content", "")
-    text = text.strip()
-    if text.startswith("```"):
-        text = text.strip("`")
-        if text.startswith("json"):
-            text = text[4:].strip()
-    try:
-        brief = json.loads(text)
-    except json.JSONDecodeError:
+    usage.record_usage(conn, llm.get("provider"), used_model, "campaign_plan", data)
+    if not isinstance(brief, dict):
         return {"ok": False, "error": "LLM returned non-JSON", "raw": text[:2000]}
 
     raw_steps = (brief.get("steps") or [])[:max(1, min(int(steps), 4))]
@@ -532,27 +524,19 @@ def suggest_branches(conn: sqlite3.Connection, ident: str, n: int = 2,
         ],
         "requested_branches": max(1, min(int(n), 4)),
     }
-    client = LLMClient(llm.get("base_url", ""), llm.get("api_key", ""),
-                       llm.get("model", ""), timeout=int(timeout))
+    client, used_model = create_llm_client(LLMClient, llm, tier="reasoning", timeout=int(timeout))
     try:
-        data = client.chat(
+        data, payload, text = chat_json_safe(
+            client,
             [{"role": "system", "content": BRANCH_PROMPT},
              {"role": "user", "content": json.dumps(context, ensure_ascii=False)}],
             temperature=0.2,
-            max_tokens=min(int(llm.get("max_tokens", 4096)), max(512, budget_tokens)),
+            max_tokens=min(int(llm.get("max_tokens", 8192)), max(512, budget_tokens)),
         )
     except LLMError as exc:
         return {"ok": False, "error": str(exc)}
-    usage.record_usage(conn, llm.get("provider"), llm.get("model"), "campaign_branches", data)
-    text = ((data.get("choices") or [{}])[0].get("message") or {}).get("content", "")
-    text = text.strip()
-    if text.startswith("```"):
-        text = text.strip("`")
-        if text.startswith("json"):
-            text = text[4:].strip()
-    try:
-        payload = json.loads(text)
-    except json.JSONDecodeError:
+    usage.record_usage(conn, llm.get("provider"), used_model, "campaign_branches", data)
+    if not isinstance(payload, dict):
         return {"ok": False, "error": "LLM returned non-JSON", "raw": text[:2000]}
     branches = payload.get("branches") or []
     stamp = dt.datetime.now().strftime("%Y%m%d%H%M%S")
@@ -648,29 +632,22 @@ def _reflect(conn: sqlite3.Connection, campaign: Dict[str, Any], plan: Dict[str,
         "reviewer": review_result,
         "claim_contract": contract_result,
     }
-    client = LLMClient(llm.get("base_url", ""), llm.get("api_key", ""),
-                       llm.get("model", ""), timeout=int(timeout))
+    client, used_model = create_llm_client(LLMClient, llm, tier="reasoning", timeout=int(timeout))
     try:
-        data = client.chat(
+        data, ref_obj, text = chat_json_safe(
+            client,
             [{"role": "system", "content": REFLECT_PROMPT},
              {"role": "user", "content": json.dumps(context, ensure_ascii=False)}],
             temperature=0.2,
-            max_tokens=min(int(llm.get("max_tokens", 4096)), max(512, budget_tokens)),
+            max_tokens=min(int(llm.get("max_tokens", 8192)), max(512, budget_tokens)),
         )
     except LLMError:
         return None
-    usage.record_usage(conn, llm.get("provider"), llm.get("model"), "campaign_reflect", data)
-    text = ((data.get("choices") or [{}])[0].get("message") or {}).get("content", "")
-    text = text.strip()
-    if text.startswith("```"):
-        text = text.strip("`")
-        if text.startswith("json"):
-            text = text[4:].strip()
-    try:
-        return json.loads(text)
-    except json.JSONDecodeError:
-        return {"assessment": "LLM reflection was not valid JSON", "raw": text[:2000],
-                "decision": "needs_human", "next_step": None}
+    usage.record_usage(conn, llm.get("provider"), used_model, "campaign_reflect", data)
+    if isinstance(ref_obj, dict):
+        return ref_obj
+    return {"assessment": "LLM reflection was not valid JSON", "raw": text[:2000],
+            "decision": "needs_human", "next_step": None}
 
 
 def observe(conn: sqlite3.Connection, ident: str, timeout: float = 120.0,
@@ -706,27 +683,21 @@ def observe(conn: sqlite3.Connection, ident: str, timeout: float = 120.0,
         ],
         "capabilities": capabilities.matrix(),
     }
-    client = LLMClient(llm.get("base_url", ""), llm.get("api_key", ""),
-                       llm.get("model", ""), timeout=int(timeout))
+    client, used_model = create_llm_client(LLMClient, llm, tier="fast", timeout=int(timeout))
     try:
-        data = client.chat(
+        data, obs_obj, text = chat_json_safe(
+            client,
             [{"role": "system", "content": OBSERVER_PROMPT},
              {"role": "user", "content": json.dumps(context, ensure_ascii=False)}],
             temperature=0.1,
-            max_tokens=min(int(llm.get("max_tokens", 4096)), max(512, budget_tokens)),
+            max_tokens=min(int(llm.get("max_tokens", 8192)), max(512, budget_tokens)),
         )
     except LLMError as exc:
         return {"ok": False, "error": str(exc)}
-    usage.record_usage(conn, llm.get("provider"), llm.get("model"), "campaign_observe", data)
-    text = ((data.get("choices") or [{}])[0].get("message") or {}).get("content", "")
-    text = text.strip()
-    if text.startswith("```"):
-        text = text.strip("`")
-        if text.startswith("json"):
-            text = text[4:].strip()
-    try:
-        observation = json.loads(text)
-    except json.JSONDecodeError:
+    usage.record_usage(conn, llm.get("provider"), used_model, "campaign_observe", data)
+    if isinstance(obs_obj, dict):
+        observation = obs_obj
+    else:
         observation = {"state": "observer returned non-JSON", "raw": text[:2000],
                        "should_stop": False, "needs_human": True}
     observation["time"] = dt.datetime.now().isoformat(timespec="seconds")

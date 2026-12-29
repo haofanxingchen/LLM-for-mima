@@ -1,0 +1,19 @@
+services:
+  symagent:
+    build: .
+    container_name: symagent
+    ports:
+      - "8000:8000"
+    environment:
+      SYMAGENT_LLM_PROVIDER: ${SYMAGENT_LLM_PROVIDER:-deepseek}
+      DEEPSEEK_API_KEY: ${DEEPSEEK_API_KEY:-}
+      SYMAGENT_LLM_MODEL: ${SYMAGENT_LLM_MODEL:-deepseek-chat}
+      SYMAGENT_LLM_REASONING_MODEL: ${SYMAGENT_LLM_REASONING_MODEL:-deepseek-reasoner}
+      SYMAGENT_LLM_FAST_MODEL: ${SYMAGENT_LLM_FAST_MODEL:-deepseek-chat}
+    volumes:
+      - symagent_data:/app/data
+      - ./workspace:/app/workspace
+    restart: unless-stopped
+
+volumes:
+  symagent_data:

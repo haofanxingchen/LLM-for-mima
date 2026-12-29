@@ -1,9 +1,11 @@
 from __future__ import annotations
 
 import email.utils
+import inspect
 import json
+import re
 import time
-from typing import Any, Callable, Dict, List, Optional
+from typing import Any, Callable, Dict, List, Optional, Tuple
 
 import requests
 
@@ -258,6 +260,7 @@ class LLMClient:
         temperature: float = 0.1,
         max_tokens: Optional[int] = None,
         stream: bool = False,
+        response_format: Optional[Dict[str, Any]] = None,
     ) -> Dict[str, Any]:
         profile = detect_model_profile(self.model, self.base_url, self.provider)
         sanitized = sanitize_messages_for_model(
@@ -286,6 +289,22 @@ class LLMClient:
         if tools:
             payload["tools"] = tools
             payload["tool_choice"] = "auto"
+
+        if response_format:
+            # DeepSeek requires the word "json" in messages when response_format=json_object is used.
+            if response_format.get("type") == "json_object":
+                has_json_word = any(
+                    "json" in str(m.get("content") or "").lower()
+                    for m in sanitized
+                )
+                if not has_json_word and sanitized:
+                    sanitized = list(sanitized)
+                    sanitized[-1] = {
+                        **sanitized[-1],
+                        "content": f"{sanitized[-1].get('content') or ''}\n\nRespond with a valid JSON object.",
+                    }
+                    payload["messages"] = sanitized
+            payload["response_format"] = response_format
 
         if stream:
             payload["stream"] = True
@@ -332,6 +351,7 @@ class LLMClient:
         tools: Optional[List[Dict[str, Any]]] = None,
         temperature: float = 0.1,
         max_tokens: Optional[int] = None,
+        response_format: Optional[Dict[str, Any]] = None,
     ) -> Dict[str, Any]:
         if not self.model:
             raise LLMError("no model configured; set SYMAGENT_LLM_MODEL")
@@ -342,6 +362,7 @@ class LLMClient:
             temperature=temperature,
             max_tokens=max_tokens,
             stream=False,
+            response_format=response_format,
         )
         resp = self._post_once(url, payload, self._headers(), stream=False)
         if resp.status_code >= 400:
@@ -353,6 +374,52 @@ class LLMClient:
         if "error" in data:
             raise LLMError(f"LLM error: {data['error']}")
         return data
+
+    def chat_json(
+        self,
+        messages: List[Dict[str, Any]],
+        *,
+        temperature: float = 0.1,
+        max_tokens: Optional[int] = None,
+    ) -> Dict[str, Any]:
+        """Request strict JSON-object output (native DeepSeek/OpenAI `response_format`),
+        with transparent fallback if an OpenAI-compatible proxy rejects `response_format`."""
+        try:
+            return self.chat(
+                messages,
+                tools=None,
+                temperature=temperature,
+                max_tokens=max_tokens,
+                response_format={"type": "json_object"},
+            )
+        except LLMError as exc:
+            err_l = str(exc).lower()
+            if "response_format" in err_l or "json_object" in err_l or "http 400" in err_l:
+                return self.chat(messages, tools=None, temperature=temperature, max_tokens=max_tokens)
+            raise
+
+    @classmethod
+    def from_config(
+        cls,
+        llm_cfg: Optional[Dict[str, Any]] = None,
+        *,
+        tier: str = "default",
+        timeout: Optional[int] = None,
+        model_override: Optional[str] = None,
+    ) -> "LLMClient":
+        """Build an LLMClient from platform config with DeepSeek fast/reasoning tier routing."""
+        if llm_cfg is None:
+            from ..config import load_config
+
+            llm_cfg = load_config().get("llm") or {}
+        model = str(model_override or resolve_tier_model(llm_cfg, tier=tier))
+        return cls(
+            base_url=str(llm_cfg.get("base_url") or ""),
+            api_key=str(llm_cfg.get("api_key") or ""),
+            model=model,
+            timeout=int(timeout if timeout is not None else (llm_cfg.get("timeout") or 180)),
+            provider=str(llm_cfg.get("provider") or ""),
+        )
 
     def chat_stream(
         self,
@@ -490,3 +557,92 @@ class LLMClient:
             "choices": [{"index": 0, "message": msg, "finish_reason": finish_reason or "stop"}],
             "usage": usage_data,
         }
+
+
+def resolve_tier_model(llm_cfg: Dict[str, Any], tier: str = "default") -> str:
+    """Resolve model name by tier: 'reasoning' -> reasoning_model, 'fast' -> fast_model, else model."""
+    default_m = str(llm_cfg.get("model") or "").strip()
+    t = str(tier or "default").strip().lower()
+    if t == "reasoning":
+        return str(llm_cfg.get("reasoning_model") or default_m).strip()
+    if t == "fast":
+        return str(llm_cfg.get("fast_model") or default_m).strip()
+    return default_m
+
+
+def create_llm_client(
+    client_cls: Any,
+    llm_cfg: Dict[str, Any],
+    *,
+    tier: str = "default",
+    timeout: Optional[int] = None,
+    model_override: Optional[str] = None,
+) -> Tuple[Any, str]:
+    """Instantiate `client_cls` (real LLMClient or monkeypatched test double) with DeepSeek tier routing."""
+    model = str(model_override or resolve_tier_model(llm_cfg, tier=tier))
+    t_out = int(timeout if timeout is not None else (llm_cfg.get("timeout") or 180))
+    kwargs: Dict[str, Any] = {"timeout": t_out}
+    try:
+        sig = inspect.signature(client_cls.__init__)
+        if "provider" in sig.parameters:
+            kwargs["provider"] = str(llm_cfg.get("provider") or "")
+    except (TypeError, ValueError):
+        pass
+    client = client_cls(
+        str(llm_cfg.get("base_url") or ""),
+        str(llm_cfg.get("api_key") or ""),
+        model,
+        **kwargs,
+    )
+    return client, model
+
+
+def parse_json_payload(text: str) -> Tuple[Optional[Any], Optional[str]]:
+    """Resiliently extract & parse a JSON object or array from LLM output (strips fences/trailing commas)."""
+    raw = str(text or "").strip()
+    if not raw:
+        return None, "empty response"
+
+    def _try(s: str) -> Optional[Any]:
+        try:
+            return json.loads(s)
+        except json.JSONDecodeError:
+            return None
+
+    res = _try(raw)
+    if res is not None:
+        return res, None
+    cleaned = re.sub(r"^```(?:json)?\s*", "", raw, flags=re.IGNORECASE)
+    cleaned = re.sub(r"\s*```$", "", cleaned).strip()
+    res = _try(cleaned)
+    if res is not None:
+        return res, None
+    no_trail = re.sub(r",\s*([}\]])", r"\1", cleaned)
+    res = _try(no_trail)
+    if res is not None:
+        return res, None
+    for open_c, close_c in (("{", "}"), ("[", "]")):
+        s_idx = no_trail.find(open_c)
+        e_idx = no_trail.rfind(close_c)
+        if s_idx >= 0 and e_idx > s_idx:
+            res = _try(no_trail[s_idx:e_idx + 1])
+            if res is not None:
+                return res, None
+    return None, "non-JSON LLM response"
+
+
+def chat_json_safe(
+    client: Any,
+    messages: List[Dict[str, Any]],
+    *,
+    temperature: float = 0.1,
+    max_tokens: Optional[int] = None,
+) -> Tuple[Dict[str, Any], Optional[Any], str]:
+    """Call `client.chat_json` (or `client.chat` on test doubles) and return `(raw_data, parsed_json, raw_text)`."""
+    if hasattr(client, "chat_json"):
+        data = client.chat_json(messages, temperature=temperature, max_tokens=max_tokens)
+    else:
+        data = client.chat(messages, temperature=temperature, max_tokens=max_tokens)
+    text = str(((data.get("choices") or [{}])[0].get("message") or {}).get("content") or "")
+    parsed, _ = parse_json_payload(text)
+    return data, parsed, text

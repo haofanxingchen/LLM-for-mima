@@ -1300,6 +1300,229 @@ def stitch_key_recovery(
     )
 
 
+def joint_optimize_spn_key_recovery(
+    cipher: str = "present",
+    *,
+    total_rounds: int = 5,
+    r_in: int = 1,
+    r_out: int = 1,
+    key_weight_factor: float = 0.5,
+    timeout: float = 10.0,
+    empirical_trials: int = 32,
+) -> Dict[str, Any]:
+    """ToSC-style Joint CP-SAT Distinguisher + Outer Key-Recovery Optimizer.
+
+    Instead of picking an arbitrary minimum-weight distinguisher first and hoping
+    its boundary cells don't explode outer subkey guesses, this builds a SINGLE
+    CP-SAT model that jointly optimizes:
+        min  w_dist(Delta_in -> Delta_out) + lambda * (k_in(Delta_in) + k_out(Delta_out))
+    subject to exact DDT transitions, exact GF(2) linear-layer propagation inside
+    the distinguisher, and exact backward/forward cell-dependency envelopes across
+    r_in and r_out outer key-recovery rounds.
+    """
+    from ortools.sat.python import cp_model
+
+    t0 = time.perf_counter()
+    cslug = str(cipher or "present").strip().lower()
+    if cslug not in spn_ciphers.ALL_SPN_SPECS:
+        raise ValueError(f"Joint CP-SAT optimizer supports 4-bit SPN specs; got {cipher}")
+    r_dist = int(total_rounds) - int(r_in) - int(r_out)
+    if r_dist < 1:
+        raise ValueError(f"Invalid split: r_in({r_in}) + r_out({r_out}) >= total_rounds({total_rounds})")
+
+    spec = spn_ciphers.ALL_SPN_SPECS[cslug]
+    groups = spec.groups_resolved
+    n_bits = spec.block_bits
+    n_cells = len(groups)
+    sbits = spec.sbox_bits
+    fwd_adj, bwd_adj, fwd_rows, _ = _cell_dependency_graph(spec)
+
+    # Precompute exact DDT allowed tuples (in_bits..., out_bits..., weight_half_bits)
+    ddt = spn.build_ddt(spec.sbox)
+    s_size = 1 << sbits
+    ddt_tuples: List[Tuple[int, ...]] = []
+    max_w_int = 0
+    for dx in range(s_size):
+        for dy in range(s_size):
+            cnt = ddt[dx][dy]
+            if cnt <= 0:
+                continue
+            w_log2 = -math.log2(cnt / float(s_size))
+            w_int = int(round(w_log2 * 10))  # 0.1-bit precision integer
+            if w_int > max_w_int:
+                max_w_int = w_int
+            in_b = [(dx >> k) & 1 for k in range(sbits)]
+            out_b = [(dy >> k) & 1 for k in range(sbits)]
+            ddt_tuples.append(tuple(in_b + out_b + [w_int]))
+
+    model = cp_model.CpModel()
+    x = [[model.NewBoolVar(f"x_{r}_{b}") for b in range(n_bits)] for r in range(r_dist + 1)]
+    y = [[model.NewBoolVar(f"y_{r}_{b}") for b in range(n_bits)] for r in range(r_dist)]
+    w_vars = []
+
+    # Non-zero input differential
+    model.Add(sum(x[0]) >= 1)
+
+    for r in range(r_dist):
+        for ci, grp in enumerate(groups):
+            wv = model.NewIntVar(0, max_w_int, f"w_{r}_{ci}")
+            w_vars.append(wv)
+            in_vars = [x[r][b] for b in grp]
+            out_vars = [y[r][b] for b in grp]
+            model.AddAllowedAssignments(in_vars + out_vars + [wv], ddt_tuples)
+
+        # Exact GF(2) linear layer propagation y[r] -> x[r+1]
+        for out_bit in range(n_bits):
+            row = fwd_rows[out_bit]
+            src_bits = []
+            tmp = row
+            while tmp:
+                lsb = tmp & -tmp
+                src_bits.append(lsb.bit_length() - 1)
+                tmp ^= lsb
+            if len(src_bits) == 1:
+                model.Add(x[r + 1][out_bit] == y[r][src_bits[0]])
+            else:
+                parity_terms = [y[r][b] for b in src_bits] + [x[r + 1][out_bit]]
+                k_var = model.NewIntVar(0, len(parity_terms) // 2, f"par_{r}_{out_bit}")
+                model.Add(sum(parity_terms) == 2 * k_var)
+
+    # Boundary cell activity indicators at x[0] and x[r_dist]
+    bwd_cells = [[model.NewBoolVar(f"bwd_{s}_{c}") for c in range(n_cells)] for s in range(int(r_in) + 1)]
+    fwd_cells = [[model.NewBoolVar(f"fwd_{s}_{c}") for c in range(n_cells)] for s in range(int(r_out) + 1)]
+    for ci, grp in enumerate(groups):
+        for b in grp:
+            model.Add(bwd_cells[0][ci] >= x[0][b])
+            model.Add(fwd_cells[0][ci] >= x[r_dist][b])
+        model.Add(bwd_cells[0][ci] <= sum(x[0][b] for b in grp))
+        model.Add(fwd_cells[0][ci] <= sum(x[r_dist][b] for b in grp))
+
+    for s in range(1, int(r_in) + 1):
+        for c_cur in range(n_cells):
+            for c_prev in bwd_adj[c_cur]:
+                model.Add(bwd_cells[s][c_prev] >= bwd_cells[s - 1][c_cur])
+    for s in range(1, int(r_out) + 1):
+        for c_cur in range(n_cells):
+            for c_next in fwd_adj[c_cur]:
+                model.Add(fwd_cells[s][c_next] >= fwd_cells[s - 1][c_cur])
+
+    outer_subkey_terms = []
+    for s in range(1, int(r_in) + 1):
+        outer_subkey_terms.extend(bwd_cells[s])
+    for s in range(1, int(r_out) + 1):
+        outer_subkey_terms.extend(fwd_cells[s])
+
+    lam_int = max(1, int(round(float(key_weight_factor) * sbits * 10)))
+    # Encode the codebook validity bound directly inside CP-SAT to prune infeasible high-weight branches!
+    max_codebook_w = max(20, (n_bits - 6) * 10)
+    model.Add(sum(w_vars) <= max_codebook_w)
+    model.Minimize(sum(w_vars) + lam_int * sum(outer_subkey_terms))
+
+    solver = cp_model.CpSolver()
+    solver.parameters.max_time_in_seconds = float(timeout)
+    solver.parameters.num_search_workers = 4
+    solver.parameters.random_seed = 2026
+    status = solver.Solve(model)
+    status_name = solver.StatusName(status)
+    if status not in (cp_model.OPTIMAL, cp_model.FEASIBLE):
+        raise RuntimeError(f"Joint CP-SAT failed for {cslug} ({r_in}+{r_dist}+{r_out}): {status_name}")
+
+    delta_in = sum((1 << b) for b in range(n_bits) if solver.Value(x[0][b]))
+    delta_out = sum((1 << b) for b in range(n_bits) if solver.Value(x[r_dist][b]))
+    prob_log2 = -round(sum(solver.Value(v) for v in w_vars) / 10.0, 3)
+
+    joint_stitch = stitch_spn_key_recovery(
+        cslug,
+        dist_rounds=r_dist,
+        r_in=int(r_in),
+        r_out=int(r_out),
+        dist_prob_log2=prob_log2,
+        delta_in=delta_in,
+        delta_out=delta_out,
+        empirical_trials=empirical_trials,
+    )
+    naive_stitch = stitch_spn_key_recovery(
+        cslug,
+        dist_rounds=r_dist,
+        r_in=int(r_in),
+        r_out=int(r_out),
+        timeout=min(float(timeout), 6.0),
+        empirical_trials=empirical_trials,
+    )
+    naive_sk = naive_stitch["stitching"]["raw_subkey_bits_in"] + naive_stitch["stitching"]["raw_subkey_bits_out"]
+    joint_sk = joint_stitch["stitching"]["raw_subkey_bits_in"] + joint_stitch["stitching"]["raw_subkey_bits_out"]
+
+    return {
+        "cipher": cslug,
+        "cipher_name": joint_stitch["cipher_name"],
+        "split": {"r_in": int(r_in), "r_dist": r_dist, "r_out": int(r_out), "total_rounds": int(total_rounds)},
+        "solver_status": status_name,
+        "joint_optimal_or_feasible": status in (cp_model.OPTIMAL, cp_model.FEASIBLE),
+        "joint_dist_prob_log2": prob_log2,
+        "joint_outer_subkey_bits": joint_sk,
+        "naive_outer_subkey_bits": naive_sk,
+        "subkey_bits_saved": naive_sk - joint_sk,
+        "joint_time_total_log2": joint_stitch["complexity"]["time_total_log2"],
+        "naive_time_total_log2": naive_stitch["complexity"]["time_total_log2"],
+        "time_gain_bits": round(naive_stitch["complexity"]["time_total_log2"] - joint_stitch["complexity"]["time_total_log2"], 2),
+        "joint_stitch": joint_stitch,
+        "verified": bool(joint_stitch["verified"] and joint_stitch["complexity"]["valid_attack"]),
+        "elapsed_seconds": round(time.perf_counter() - t0, 4),
+    }
+
+
+def joint_sweep_spn_splits(
+    cipher: str = "present",
+    *,
+    total_rounds: int = 5,
+    timeout_per_split: float = 6.0,
+) -> Dict[str, Any]:
+    """Automatically sweep valid (r_in, r_dist, r_out) splits using the Joint CP-SAT optimizer
+    and pick the split with minimum total key-recovery time complexity."""
+    t0 = time.perf_counter()
+    splits: List[Dict[str, Any]] = []
+    for ri in range(0, 3):
+        for ro in range(0, 3):
+            rd = int(total_rounds) - ri - ro
+            if rd < 2:
+                continue
+            try:
+                res = joint_optimize_spn_key_recovery(
+                    cipher,
+                    total_rounds=total_rounds,
+                    r_in=ri,
+                    r_out=ro,
+                    timeout=timeout_per_split,
+                    empirical_trials=16,
+                )
+                splits.append({
+                    "split": f"{ri}+{rd}+{ro}",
+                    "r_in": ri,
+                    "r_dist": rd,
+                    "r_out": ro,
+                    "solver_status": res["solver_status"],
+                    "dist_prob_log2": res["joint_dist_prob_log2"],
+                    "outer_subkey_bits": res["joint_outer_subkey_bits"],
+                    "data_log2": res["joint_stitch"]["complexity"]["data_log2"],
+                    "time_total_log2": res["joint_time_total_log2"],
+                    "valid_attack": res["joint_stitch"]["complexity"]["valid_attack"],
+                    "verified": res["verified"],
+                })
+            except Exception:
+                continue
+    valid = [s for s in splits if s["valid_attack"] and s["verified"]]
+    best = min(valid, key=lambda x: (x["time_total_log2"], x["data_log2"])) if valid else None
+    return {
+        "cipher": str(cipher).lower(),
+        "total_rounds": int(total_rounds),
+        "splits_evaluated": len(splits),
+        "best_split": best,
+        "splits": splits,
+        "verified": best is not None,
+        "elapsed_seconds": round(time.perf_counter() - t0, 4),
+    }
+
+
 def run_key_recovery_stitching_lab(mode: str = "all") -> Dict[str, Any]:
     """Run SymAgent Engine #49: 6-in-1 Automated Key-Recovery Stitching & Complexity Verification Lab
     covering 24 ciphers across 4-bit SPN, 8-bit SPN, ARX, GFN and Differential/Linear-Hull/DL modes."""
@@ -1471,6 +1694,35 @@ def run_key_recovery_stitching_lab(mode: str = "all") -> Dict[str, Any]:
                 for r in cmp_rows
             ],
             "verified": bool(all_ok and fft_used),
+        }
+
+    if m in ("all", "suite", "joint_cpsat", "joint"):
+        # Lab 7: ToSC-style Joint CP-SAT Distinguisher + Outer Key-Recovery Optimizer
+        j_cases = [
+            joint_optimize_spn_key_recovery("present", total_rounds=5, r_in=1, r_out=1, timeout=15.0, empirical_trials=24),
+            joint_optimize_spn_key_recovery("gift", total_rounds=5, r_in=1, r_out=1, timeout=15.0, empirical_trials=24),
+            joint_optimize_spn_key_recovery("skinny", total_rounds=4, r_in=1, r_out=1, timeout=15.0, empirical_trials=24),
+        ]
+        all_j_ok = all(x["verified"] for x in j_cases)
+        labs["joint_cpsat_kr_optimizer"] = {
+            "title": "ToSC 级联合目标 CP-SAT 求解器（区分器概率 + 外围猜测子密钥同步全局寻优）",
+            "ciphers_tested": len(j_cases),
+            "items": [
+                {
+                    "cipher": x["cipher_name"],
+                    "split": f"{x['split']['r_in']}+{x['split']['r_dist']}+{x['split']['r_out']}",
+                    "solver_status": x["solver_status"],
+                    "joint_dist_prob_log2": x["joint_dist_prob_log2"],
+                    "joint_outer_subkey_bits": x["joint_outer_subkey_bits"],
+                    "naive_outer_subkey_bits": x["naive_outer_subkey_bits"],
+                    "subkey_bits_saved": x["subkey_bits_saved"],
+                    "joint_time_total_log2": x["joint_time_total_log2"],
+                    "naive_time_total_log2": x["naive_time_total_log2"],
+                    "verified": x["verified"],
+                }
+                for x in j_cases
+            ],
+            "verified": all_j_ok,
         }
 
     if not labs:

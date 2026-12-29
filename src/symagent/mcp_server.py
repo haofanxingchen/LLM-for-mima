@@ -1,16 +1,13 @@
 """Zero-dependency MCP (Model Context Protocol) stdio JSON-RPC 2.0 server for SymAgent.
 
 Enables Antigravity (or any MCP-compatible AI agent) to act as the core
-cryptanalysis orchestrator over SymAgent's 200-cipher reference library (458 KATs),
-attack-complexity frontier KB (463 attacks), 750 live paper reproductions,
-All-750-Papers Knowledge Graph, 20-SPN / 28-preset CipherDAG formal solvers,
-9-Cipher TWEAKEY CP-SAT Prover, Exact Lipmaa-Moriai XDP+ / Wallen LAC+ & 8-Cipher
-ARX-DL / Feistel MITM Engine, 56-SBox Exact BCT/FBCT/DLCT & SPN Division Prover,
-SPN Hull, Rebound/Super-Sbox, MitM, Empirical Verification, 24x 8-bit & 32x 4-bit
-S-box Auditor, 12-Matrix Wide-Trail MDS Prover, Conditional Cube, Physical
-DFA/CPA/SIFA, Quantum Grover MAXDEPTH/CNS/Simon, Wave-3 Hash Multi-Step/Herding,
-Gohr Neural Distinguisher/Key Recovery, Stream Algebraic & AO/ZK CICO FreeLunch,
-and long-horizon autonomous missions (56/56 = 100%).
+cryptanalysis orchestrator over SymAgent's 350-cipher reference library (762 KATs),
+attack-complexity frontier KB (685 attacks), 1,050 live paper reproductions,
+All-1,050-Papers Knowledge Graph & 0-isolated Full Platform Graph, 20-SPN / 40-preset
+CipherDAG formal solvers, 24-cipher Cross-Family Key-Recovery Stitcher (4-bit/8-bit SPN,
+ARX, GFN + Linear-Hull FFT / DL + Joint CP-SAT optimizer), ZK/FHE F_p Algebraic Solver,
+SymAgent-Eval-40 Ablation Suite, 17-Point Forensic KB Audit, DeepSeek V3/R1 cache/cost
+telemetry, controlled full-text PDF library distillation, and 9 interactive labs (56/56 = 100%).
 
 Launch with:
     symagent mcp
@@ -68,7 +65,7 @@ PROTOCOL_VERSION = "2024-11-05"
 MCP_TOOLS: List[Dict[str, Any]] = [
     {
         "name": "symagent_search_kb",
-        "description": "Search SymAgent's symmetric cryptanalysis KB (200 verified ciphers, 750 papers, 811 SKILL.md playbooks, 463 attack complexity records, 155 standards, 56/56 implemented method cards, 100 code templates).",
+        "description": "Search SymAgent's symmetric cryptanalysis KB (350 verified ciphers, 1,050 unique papers, 1,116 SKILL.md playbooks, 685 attack complexity records, 245 standards, 56/56 implemented method cards, 175 code templates).",
         "inputSchema": {
             "type": "object",
             "properties": {
@@ -81,17 +78,17 @@ MCP_TOOLS: List[Dict[str, Any]] = [
     },
     {
         "name": "symagent_cipher_frontier",
-        "description": "Get the latest published best-known attack complexity frontier, paper provenance, security margin %, and attack table for a cipher (or summary for all 200 ciphers if cipher is omitted).",
+        "description": "Get the latest published best-known attack complexity frontier, paper provenance, security margin %, and attack table for a cipher (or summary for all 350 ciphers if cipher is omitted).",
         "inputSchema": {
             "type": "object",
             "properties": {
-                "cipher": {"type": "string", "description": "Cipher slug (e.g., zuc-256, magma-mgm, aes-ocb1, aes-cbc-mac, blake2bp, blake2sp, xoodyak-aead, roadrunner, lilliput, rescue-xlix). Omit to list all 200 ciphers."},
+                "cipher": {"type": "string", "description": "Cipher slug (e.g., aes, sm4, present, ascon-aead128, aes-256-gcm, speck, warp). Omit to list all 350 ciphers."},
             },
         },
     },
     {
         "name": "symagent_verify_kat",
-        "description": "Run live Known Answer Test (KAT) verification for a specific cipher or all 200 verified ciphers (458 KAT vectors).",
+        "description": "Run live Known Answer Test (KAT) verification for a specific cipher or all 350 verified ciphers (762 KAT vectors).",
         "inputSchema": {
             "type": "object",
             "properties": {
@@ -115,7 +112,7 @@ MCP_TOOLS: List[Dict[str, Any]] = [
     },
     {
         "name": "symagent_reproduce_paper",
-        "description": "Run any of SymAgent's 690 live-verifiable paper reproductions by paper slug or skill name, or list available reproductions.",
+        "description": "Run any of SymAgent's 1,050 live-verifiable paper reproductions by paper slug or skill name, or list available reproductions.",
         "inputSchema": {
             "type": "object",
             "properties": {
@@ -546,13 +543,14 @@ MCP_TOOLS: List[Dict[str, Any]] = [
     },
     {
         "name": "symagent_key_recovery_stitcher",
-        "description": "Run SymAgent's End-to-End Automated Key-Recovery Stitching & Complexity Verification Engine: proves a CP-SAT differential distinguisher, propagates active cells backward/forward through exact GF(2) linear layers, empirically cross-checks diffusion envelopes, computes data/time/memory complexities, and enforces hard codebook (2^n) & brute-force (2^k) anti-overclaim gates.",
+        "description": "Run SymAgent's 24-cipher End-to-End Automated Key-Recovery Stitching & Joint CP-SAT Optimizer: covers 12×4-bit SPN, 4×8-bit SPN (AES/SM4/Camellia/ARIA), 4×ARX (SPECK/SIMON/LEA/CHAM), and 4×GFN (LBlock/TWINE/WARP/CLEFIA) across differential, linear_hull (Matsui-FFT), and differential_linear modes with hard D<2^n and T<2^k boundary gates.",
         "inputSchema": {
             "type": "object",
             "properties": {
-                "mode": {"type": "string", "enum": ["all", "spn_matrix", "diffusion_comparison", "boundary_gate", "tweakable_stitch"], "default": "all"},
-                "cipher": {"type": "string", "description": "Optional single SPN cipher slug (e.g. present, gift, skinny, midori, craft) to stitch directly"},
-                "dist_rounds": {"type": "integer", "default": 3},
+                "mode": {"type": "string", "enum": ["all", "spn_matrix", "diffusion_comparison", "boundary_gate", "tweakable_stitch", "cross_family", "linear_dl_modes", "joint_cpsat"], "default": "all"},
+                "cipher": {"type": "string", "description": "Optional single cipher slug among 24 supported ciphers (e.g. present, gift, aes, sm4, speck, simon, twine, warp, clefia)"},
+                "attack_mode": {"type": "string", "enum": ["differential", "linear_hull", "differential_linear"], "default": "differential"},
+                "dist_rounds": {"type": "integer"},
                 "r_in": {"type": "integer", "default": 1},
                 "r_out": {"type": "integer", "default": 1},
             },
@@ -576,6 +574,29 @@ MCP_TOOLS: List[Dict[str, Any]] = [
             "properties": {
                 "record_db": {"type": "boolean", "default": False},
                 "export_paths": {"type": "boolean", "default": False},
+            },
+        },
+    },
+    {
+        "name": "symagent_library_distill",
+        "description": "Distill page-cited *pending* theorem & attack-complexity knowledge cards from an archived PDF/TXT paper in SymAgent's controlled library (uses DeepSeek fast model when configured, offline heuristic fallback otherwise; never auto-approves).",
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "paper": {"type": "string", "description": "Library paper_id prefix, paper_slug, or title substring"},
+                "use_llm": {"type": "boolean", "default": True},
+                "max_pages": {"type": "integer", "default": 12},
+            },
+            "required": ["paper"],
+        },
+    },
+    {
+        "name": "symagent_usage_stats",
+        "description": "Return LLM token usage, DeepSeek KV prefix-cache hit rate %, reasoning tokens, estimated USD cost, and cache savings summary.",
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "since": {"type": "string", "description": "Optional ISO date filter (e.g. 2026-12-01)"},
             },
         },
     },
@@ -995,11 +1016,13 @@ def call_tool(name: str, arguments: Dict[str, Any], *, db_path: Optional[Path] =
 
         if name == "symagent_key_recovery_stitcher":
             if args.get("cipher"):
-                return key_recovery_stitcher.stitch_spn_key_recovery(
+                dr_val = args.get("dist_rounds")
+                return key_recovery_stitcher.stitch_key_recovery(
                     cipher=str(args["cipher"]),
-                    dist_rounds=int(args.get("dist_rounds") or 3),
+                    dist_rounds=int(dr_val) if dr_val is not None else None,
                     r_in=int(args.get("r_in") if args.get("r_in") is not None else 1),
                     r_out=int(args.get("r_out") if args.get("r_out") is not None else 1),
+                    attack_mode=str(args.get("attack_mode") or "differential"),
                 )
             return key_recovery_stitcher.run_key_recovery_stitching_lab(mode=str(args.get("mode") or "all"))
 
@@ -1014,6 +1037,21 @@ def call_tool(name: str, arguments: Dict[str, Any], *, db_path: Optional[Path] =
                 record_db=bool(args.get("record_db", False)),
                 export_paths=bool(args.get("export_paths", False)),
             )
+
+        if name == "symagent_library_distill":
+            from . import library as library_lib
+
+            return library_lib.distill_cards_for_paper(
+                conn,
+                str(args["paper"]),
+                use_llm=bool(args.get("use_llm", True)),
+                max_pages=int(args.get("max_pages") or 12),
+            )
+
+        if name == "symagent_usage_stats":
+            from . import usage as usage_lib
+
+            return usage_lib.summary(conn, since=args.get("since"))
 
         raise KeyError(f"unknown MCP tool: {name}")
     finally:

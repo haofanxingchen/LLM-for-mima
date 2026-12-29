@@ -328,6 +328,7 @@ def run_agent(
     living_memory_enabled: bool = True,
     model_override: Optional[str] = None,
     dynamic_tools: Optional[bool] = None,
+    hybrid_deepseek: Optional[bool] = None,
     stream: Optional[bool] = None,
     on_event: Optional[Callable[[Dict[str, Any]], None]] = None,
 ) -> Dict[str, Any]:
@@ -341,13 +342,29 @@ def run_agent(
     cfg = load_config()
     llm_cfg = dict(cfg.get("llm") or {})
 
+    use_hybrid = (
+        bool(hybrid_deepseek)
+        if hybrid_deepseek is not None
+        else (
+            str(model_override or "").strip().lower() == "hybrid-deepseek"
+            or (bool(llm_cfg.get("hybrid_deepseek", False)) and not role and not model_override)
+        )
+    )
+    eff_override = None if str(model_override or "").strip().lower() == "hybrid-deepseek" else model_override
+
     # Role-based dual-model routing (e.g. DeepSeek-Reasoner for lead/theorist/verifier,
     # DeepSeek-Chat for scout/experimenter/steward).
     route_info = roles.route_role_model(role, llm_cfg) if role else None
+    fast_model = str(llm_cfg.get("fast_model") or llm_cfg.get("model") or "")
+    reasoning_model = str(llm_cfg.get("reasoning_model") or llm_cfg.get("model") or "")
     selected_model = (
-        str(model_override).strip()
-        if model_override
-        else (str(route_info["model"]) if route_info and route_info.get("model") else str(llm_cfg.get("model") or ""))
+        str(eff_override).strip()
+        if eff_override
+        else (
+            reasoning_model
+            if use_hybrid
+            else (str(route_info["model"]) if route_info and route_info.get("model") else str(llm_cfg.get("model") or ""))
+        )
     )
     profile = detect_model_profile(
         selected_model,
@@ -355,13 +372,22 @@ def run_agent(
         str(llm_cfg.get("provider") or ""),
     )
     use_stream = bool(llm_cfg.get("stream", False)) if stream is None else bool(stream)
-    req_max_tokens = int(
-        llm_cfg.get("reasoning_max_tokens", 16384)
-        if profile["is_reasoning"]
-        else llm_cfg.get("max_tokens", 8192)
-    )
 
-    client = _init_llm_client(llm_cfg, selected_model)
+    client_cache: Dict[str, Any] = {selected_model: _init_llm_client(llm_cfg, selected_model)}
+
+    def _get_client_for(model_name: str) -> Any:
+        if model_name not in client_cache:
+            client_cache[model_name] = _init_llm_client(llm_cfg, model_name)
+        return client_cache[model_name]
+
+    def _step_model_for(step_idx: int, *, is_final_summary: bool = False) -> Tuple[str, str]:
+        if not use_hybrid:
+            return selected_model, "single"
+        if step_idx == 0:
+            return reasoning_model, "hybrid_plan"
+        if is_final_summary:
+            return reasoning_model, "hybrid_review"
+        return fast_model, "hybrid_act"
     role_cfg = roles.get_role(role) if role else None
     isolation = (isolation or (role_cfg["isolation"] if role_cfg else "standard")).lower()
     allowed = roles.allowed_tools(role) if role else None
@@ -471,13 +497,26 @@ def run_agent(
         call_messages: List[Dict[str, Any]],
         call_tools: Optional[List[Dict[str, Any]]],
         temp: float,
+        *,
+        model_name: str,
     ) -> Dict[str, Any]:
+        step_profile = detect_model_profile(
+            model_name,
+            str(llm_cfg.get("base_url") or ""),
+            str(llm_cfg.get("provider") or ""),
+        )
+        step_max_tokens = int(
+            llm_cfg.get("reasoning_max_tokens", 16384)
+            if step_profile["is_reasoning"]
+            else llm_cfg.get("max_tokens", 8192)
+        )
         call_kwargs: Dict[str, Any] = {"tools": call_tools, "temperature": temp}
-        if req_max_tokens > 0:
-            call_kwargs["max_tokens"] = req_max_tokens
-        if use_stream and hasattr(client, "chat_stream"):
-            return client.chat_stream(call_messages, on_event=_emit, **call_kwargs)
-        return client.chat(call_messages, **call_kwargs)
+        if step_max_tokens > 0:
+            call_kwargs["max_tokens"] = step_max_tokens
+        step_client = _get_client_for(model_name)
+        if use_stream and hasattr(step_client, "chat_stream"):
+            return step_client.chat_stream(call_messages, on_event=_emit, **call_kwargs)
+        return step_client.chat(call_messages, **call_kwargs)
 
     for step in range(max_tool_rounds):
         now = time.monotonic()
@@ -506,28 +545,32 @@ def run_agent(
                     "tokens_used": tokens_used, "messages": messages,
                     "session_id": session_id, "model": selected_model}
 
+        step_model, step_phase = _step_model_for(step)
         messages, _ = sessions.compact_messages(messages, max_chars=200_000, keep_last=12)
         outbound_messages = sanitize_messages_for_model(
             messages,
-            model=selected_model,
+            model=step_model,
             base_url=str(llm_cfg.get("base_url") or ""),
             provider=str(llm_cfg.get("provider") or ""),
         )
-        _emit({"type": "llm_step_start", "step": step + 1, "model": selected_model, "tools_count": len(tool_schemas)})
+        if use_hybrid:
+            _emit({"type": "model_switch", "step": step + 1, "model": step_model, "phase": step_phase})
+        _emit({"type": "llm_step_start", "step": step + 1, "model": step_model, "phase": step_phase, "tools_count": len(tool_schemas)})
         try:
             data = _call_model(
                 outbound_messages,
                 tool_schemas,
                 float(llm_cfg.get("temperature", 0.1)),
+                model_name=step_model,
             )
         except LLMError as exc:
             _log(conn, "agent", f"LLM 调用失败：{exc}")
             persist("llm_error", str(exc), True)
             _emit({"type": "error", "error": str(exc)})
             return {"status": "llm_error", "summary": str(exc), "messages": messages,
-                    "session_id": session_id, "model": selected_model}
+                    "session_id": session_id, "model": step_model}
 
-        usage.record_usage(conn, llm_cfg.get("provider"), selected_model, "agent", data)
+        usage.record_usage(conn, llm_cfg.get("provider"), step_model, "agent", data)
         usage_obj = data.get("usage") or {}
         tokens_used += int(usage_obj.get("total_tokens") or 0)
         choice = (data.get("choices") or [{}])[0]
@@ -645,14 +688,15 @@ def run_agent(
 
     # Ask for a final summary without allowing more tool calls.
     try:
+        final_model, _ = _step_model_for(max_tool_rounds, is_final_summary=True)
         summary_messages = sanitize_messages_for_model(
             messages + [{"role": "user", "content": "请现在只输出最终总结：做了什么、证据、边界、下一步。不要再调用工具。"}],
-            model=selected_model,
+            model=final_model,
             base_url=str(llm_cfg.get("base_url") or ""),
             provider=str(llm_cfg.get("provider") or ""),
         )
-        data = _call_model(summary_messages, None, 0.1)
-        usage.record_usage(conn, llm_cfg.get("provider"), selected_model, "agent_summary", data)
+        data = _call_model(summary_messages, None, 0.1, model_name=final_model)
+        usage.record_usage(conn, llm_cfg.get("provider"), final_model, "agent_summary", data)
         content = ((data.get("choices") or [{}])[0].get("message") or {}).get("content", "")
     except LLMError:
         content = ""

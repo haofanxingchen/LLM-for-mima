@@ -30,7 +30,7 @@ from typing import Any, Dict, Iterable, List, Optional, Tuple
 import yaml
 
 from . import evidence, usage
-from .agent.llm import LLMClient, LLMError
+from .agent.llm import LLMClient, LLMError, chat_json_safe, create_llm_client
 from .config import KB_DIR, load_config
 from .db import jload, query, query_one
 
@@ -243,20 +243,19 @@ def _call_llm(conn: sqlite3.Connection, paper: Dict[str, Any], ciphers: Dict[str
             "abstract": (paper.get("abstract") or "")[:6000],
         },
     }
-    client = LLMClient(llm.get("base_url", ""), llm.get("api_key", ""),
-                       llm.get("model", ""), timeout=int(timeout))
+    client, used_model = create_llm_client(LLMClient, llm, tier="fast", timeout=int(timeout))
     try:
-        data = client.chat(
+        data, parsed_obj, text = chat_json_safe(
+            client,
             [{"role": "system", "content": EXTRACT_PROMPT},
              {"role": "user", "content": json.dumps(context, ensure_ascii=False)}],
             temperature=0.1,
-            max_tokens=min(int(llm.get("max_tokens", 4096)), max(512, budget_tokens)),
+            max_tokens=min(int(llm.get("max_tokens", 8192)), max(512, budget_tokens)),
         )
     except LLMError as exc:
         return [], str(exc)
-    usage.record_usage(conn, llm.get("provider"), llm.get("model"), "kb_extract", data)
-    text = ((data.get("choices") or [{}])[0].get("message") or {}).get("content", "")
-    parsed = _parse_json(text) or {}
+    usage.record_usage(conn, llm.get("provider"), used_model, "kb_extract", data)
+    parsed = parsed_obj if isinstance(parsed_obj, dict) else (_parse_json(text) or {})
     records = parsed.get("records") or []
     return [r for r in records if isinstance(r, dict)], None
 
