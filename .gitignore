@@ -20,6 +20,7 @@ data/backups/*
 data/literature_auto/*
 !data/literature_auto/.gitkeep
 data/library/*
+data/library_downloads/*
 data/downloads/*
 data/compute_jobs/*
 data/copilot_workspace/

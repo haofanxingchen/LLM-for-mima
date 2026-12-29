@@ -974,6 +974,6 @@
   ],
   "all_verified": true,
   "verified": true,
-  "elapsed_seconds": 37.3366,
+  "elapsed_seconds": 39.8327,
   "model_boundary": "Deterministic 40-task offline cryptanalysis ablation suite comparing ungrounded heuristic baseline (Config A), KB-only retrieval (Config B), and Full SymAgent with live CP-SAT/GF(2)/F_p/S-box/17-pt-audit verification (Config C). When an external LLM API key is configured, Config A/B/C can also be paired with live LLM trajectories via `symagent eval`."
 }
