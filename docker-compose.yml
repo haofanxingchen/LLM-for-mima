@@ -10,6 +10,9 @@ services:
       SYMAGENT_LLM_MODEL: ${SYMAGENT_LLM_MODEL:-deepseek-chat}
       SYMAGENT_LLM_REASONING_MODEL: ${SYMAGENT_LLM_REASONING_MODEL:-deepseek-reasoner}
       SYMAGENT_LLM_FAST_MODEL: ${SYMAGENT_LLM_FAST_MODEL:-deepseek-chat}
+      SYMAGENT_LLM_FALLBACK_PROVIDERS: ${SYMAGENT_LLM_FALLBACK_PROVIDERS:-}
+      SYMAGENT_HYBRID_DEEPSEEK: ${SYMAGENT_HYBRID_DEEPSEEK:-false}
+      SYMAGENT_WEB_TOKEN: ${SYMAGENT_WEB_TOKEN:-}
     volumes:
       - symagent_data:/app/data
       - ./workspace:/app/workspace

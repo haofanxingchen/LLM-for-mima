@@ -14,6 +14,51 @@ providers:
       - "deepseek-chat"
       - "deepseek-reasoner"
 
+  siliconflow:
+    name: SiliconFlow (DeepSeek 备用节点)
+    base_url: "https://api.siliconflow.cn/v1"
+    api_key_env: "SILICONFLOW_API_KEY"
+    model: "deepseek-ai/DeepSeek-V3"
+    fast_model: "deepseek-ai/DeepSeek-V3"
+    reasoning_model: "deepseek-ai/DeepSeek-R1"
+    max_tokens: 8192
+    reasoning_max_tokens: 16384
+    supports_prefix_cache: false
+    supports_streaming: true
+    models:
+      - "deepseek-ai/DeepSeek-V3"
+      - "deepseek-ai/DeepSeek-R1"
+
+  volcengine:
+    name: Volcengine Ark (火山方舟 DeepSeek)
+    base_url: "https://ark.cn-beijing.volces.com/api/v3"
+    api_key_env: "ARK_API_KEY"
+    model: "deepseek-v3-250324"
+    fast_model: "deepseek-v3-250324"
+    reasoning_model: "deepseek-r1-250120"
+    max_tokens: 8192
+    reasoning_max_tokens: 16384
+    supports_prefix_cache: true
+    supports_streaming: true
+    models:
+      - "deepseek-v3-250324"
+      - "deepseek-r1-250120"
+
+  openrouter:
+    name: OpenRouter (多模型中继)
+    base_url: "https://openrouter.ai/api/v1"
+    api_key_env: "OPENROUTER_API_KEY"
+    model: "deepseek/deepseek-chat-v3-0324"
+    fast_model: "deepseek/deepseek-chat-v3-0324"
+    reasoning_model: "deepseek/deepseek-r1"
+    max_tokens: 8192
+    reasoning_max_tokens: 16384
+    supports_prefix_cache: true
+    supports_streaming: true
+    models:
+      - "deepseek/deepseek-chat-v3-0324"
+      - "deepseek/deepseek-r1"
+
   openai:
     name: OpenAI
     base_url: "https://api.openai.com/v1"

@@ -31,15 +31,57 @@ def _size(messages: List[Dict[str, Any]]) -> int:
     return len(json.dumps(messages, ensure_ascii=False))
 
 
+def _compact_tool_digest(raw_content: str) -> str:
+    """Extract a compact fact-preserving digest from bulky JSON tool output so
+    key cryptanalytic metrics (rounds, prob, verified, ok, error) survive compaction."""
+    orig_len = len(raw_content)
+    try:
+        obj = json.loads(raw_content)
+    except Exception:
+        return f"[compacted tool result: original {orig_len} chars; head={raw_content[:120]!r}]"
+    if not isinstance(obj, dict):
+        return f"[compacted tool result: original {orig_len} chars]"
+    keep_keys = (
+        "ok", "verified", "all_verified", "status", "solver_status", "cipher", "cipher_name",
+        "method", "rounds", "probability_log2", "correlation_log2", "active_sboxes",
+        "data_log2", "time_total_log2", "valid_attack", "error", "count", "summary",
+    )
+    digest: Dict[str, Any] = {"_note": "[compacted tool result]", "_compacted": True, "_orig_chars": orig_len}
+    for k in keep_keys:
+        if k in obj and obj[k] is not None:
+            v = obj[k]
+            digest[k] = v[:140] if isinstance(v, str) else v
+    nested = obj.get("result")
+    if isinstance(nested, dict):
+        for k in keep_keys:
+            if k in nested and nested[k] is not None and k not in digest:
+                v = nested[k]
+                digest[k] = v[:140] if isinstance(v, str) else v
+    return json.dumps(digest, ensure_ascii=False)
+
+
 def compact_messages(messages: List[Dict[str, Any]], max_chars: int = 500_000,
                      keep_last: int = 8) -> tuple:
-    """Drop bulky historical tool outputs while preserving valid assistant/tool pairing
-    and DeepSeek reasoning_content turn boundaries."""
+    """Drop bulky historical tool outputs while preserving:
+    1. System prompt (`messages[0]`) and initial user goal (`messages[1]`) verbatim
+       for DeepSeek KV prefix cache stability;
+    2. Fact-preserving JSON digests of compacted middle tool outputs;
+    3. Valid assistant/tool pairing and DeepSeek reasoning_content turn boundaries."""
     before = _size(messages)
-    if before <= max_chars or len(messages) <= keep_last + 1:
+    if before <= max_chars or len(messages) <= keep_last + 2:
         return messages, False
-    head = messages[0] if messages and messages[0].get("role") == "system" else None
-    body = messages[1:] if head else list(messages)
+    prefix: List[Dict[str, Any]] = []
+    idx_start = 0
+    if messages and messages[0].get("role") == "system":
+        prefix.append(messages[0])
+        idx_start = 1
+    # Pin the first user goal message verbatim so KV prefix cache stays intact!
+    if idx_start < len(messages) and messages[idx_start].get("role") == "user":
+        prefix.append(messages[idx_start])
+        idx_start += 1
+    body = list(messages[idx_start:])
+    if len(body) <= keep_last:
+        return messages, False
     cut = max(0, len(body) - keep_last)
     # Never slice right between an assistant(tool_calls) and its matching tool responses.
     if 0 < cut < len(body) and body[cut].get("role") == "tool":
@@ -63,7 +105,7 @@ def compact_messages(messages: List[Dict[str, Any]], max_chars: int = 500_000,
         item.pop("reasoning_content", None)
         if item.get("role") == "tool":
             content = str(item.get("content") or "")
-            item["content"] = f"[compacted tool result: original {len(content)} chars]"
+            item["content"] = _compact_tool_digest(content)
         elif item.get("role") == "assistant":
             content = str(item.get("content") or "")
             item["content"] = content[:400]
@@ -76,7 +118,7 @@ def compact_messages(messages: List[Dict[str, Any]], max_chars: int = 500_000,
         if item.get("role") == "assistant" and last_user_in_tail >= 0 and idx < last_user_in_tail:
             item.pop("reasoning_content", None)
         cleaned_tail.append(item)
-    out = ([head] if head else []) + compacted + cleaned_tail
+    out = prefix + compacted + cleaned_tail
     return out, True
 
 

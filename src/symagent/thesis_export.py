@@ -239,7 +239,12 @@ def build_thesis_pack_zip(
         kr_cache_p = ROOT / "data" / "explorer_cache" / "key_recovery_lab.json"
         if kr_cache_p.exists():
             raw_kr = json.loads(kr_cache_p.read_text(encoding="utf-8"))
-            kr_report = raw_kr.get("data") if isinstance(raw_kr, dict) and "data" in raw_kr else raw_kr
+            if isinstance(raw_kr, dict) and isinstance(raw_kr.get("payload"), dict):
+                kr_report = raw_kr["payload"]
+            elif isinstance(raw_kr, dict) and isinstance(raw_kr.get("data"), dict):
+                kr_report = raw_kr["data"]
+            else:
+                kr_report = raw_kr
         else:
             from .analysis import key_recovery_stitcher
 
@@ -252,6 +257,18 @@ def build_thesis_pack_zip(
         files["tables/platform_scale_summary.tex"] = render_platform_scale_latex(stats).encode("utf-8")
         files["figures/eval40_ablation_chart.svg"] = render_eval40_ablation_svg(eval_report).encode("utf-8")
         files["figures/flagship_security_margin.svg"] = render_security_margin_svg(conn).encode("utf-8")
+
+        # Include publication-ready SVG + LaTeX TikZ propagation figure from PRESENT-80 SPN matrix item
+        try:
+            from .analysis import key_recovery_stitcher as _kr
+
+            spn_items = ((kr_report.get("labs") or {}).get("spn_end_to_end_matrix") or {}).get("items") or []
+            sample_item = spn_items[0] if spn_items else None
+            if sample_item:
+                files["figures/key_recovery_present_propagation.svg"] = _kr.render_attack_svg(sample_item).encode("utf-8")
+                files["figures/key_recovery_present_propagation.tex"] = _kr.render_attack_tikz(sample_item).encode("utf-8")
+        except Exception:
+            pass
 
         # Include curated docs/receipts if present
         for arc_name, src_path in (

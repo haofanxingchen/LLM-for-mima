@@ -600,6 +600,33 @@ MCP_TOOLS: List[Dict[str, Any]] = [
             },
         },
     },
+    {
+        "name": "symagent_audit_custom_cipher",
+        "description": "Zero-code Custom SPN Cipher Designer & Automated Security Auditor: takes a YAML/JSON spec (or template name: present_custom_sbox, gift64_variant, mini32_toy_spn) and runs S-box DDT/LAT/BCT/FBCT/ANF audit, concrete SAC avalanche curve, CipherDAG Mermaid, CP-SAT differential & linear trails, key-recovery stitching with SVG/LaTeX TikZ diagram, and SMT-LIB2/DIMACS CNF export.",
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "spec": {"type": "string", "description": "YAML/JSON cipher spec text or template name (present_custom_sbox / gift64_variant / mini32_toy_spn)"},
+                "dist_rounds": {"type": "integer", "default": 3},
+                "r_in": {"type": "integer", "default": 1},
+                "r_out": {"type": "integer", "default": 1},
+            },
+            "required": ["spec"],
+        },
+    },
+    {
+        "name": "symagent_library_extract_attacks",
+        "description": "Extract structured *unverified* attack-record candidates with page numbers from an archived library PDF/TXT paper and diff them against existing KB best attack rounds (flagging potential new records or duplicates).",
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "paper_id": {"type": "string", "description": "Library paper_id prefix or paper_slug"},
+                "mode": {"type": "string", "enum": ["auto", "llm", "heuristic"], "default": "auto"},
+                "apply": {"type": "boolean", "default": False},
+            },
+            "required": ["paper_id"],
+        },
+    },
 ]
 
 
@@ -1052,6 +1079,28 @@ def call_tool(name: str, arguments: Dict[str, Any], *, db_path: Optional[Path] =
             from . import usage as usage_lib
 
             return usage_lib.summary(conn, since=args.get("since"))
+
+        if name == "symagent_audit_custom_cipher":
+            from .analysis import custom_cipher_auditor
+
+            raw_spec = str(args["spec"]).strip()
+            spec_in = custom_cipher_auditor.CUSTOM_CIPHER_TEMPLATES.get(raw_spec, raw_spec)
+            return custom_cipher_auditor.audit_custom_cipher(
+                spec_in,
+                dist_rounds=int(args.get("dist_rounds") or 3),
+                r_in=int(args.get("r_in") if args.get("r_in") is not None else 1),
+                r_out=int(args.get("r_out") if args.get("r_out") is not None else 1),
+            )
+
+        if name == "symagent_library_extract_attacks":
+            from . import kb_extract as kb_extract_lib
+
+            return kb_extract_lib.extract_from_library_paper(
+                conn,
+                str(args["paper_id"]),
+                mode=str(args.get("mode") or "auto"),
+                apply=bool(args.get("apply", False)),
+            )
 
         raise KeyError(f"unknown MCP tool: {name}")
     finally:

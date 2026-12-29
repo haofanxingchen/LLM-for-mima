@@ -5,16 +5,16 @@ Powers two seamlessly integrated user workflows inside the browser:
    CLI subcommand via ``sys.executable -m symagent`` (``shell=False`` — no
    arbitrary shell execution), capturing UTF-8 stdout/stderr and exit codes.
 2. **Visual Workbench Engine** (``get_workbench_catalog`` &
-   ``run_workbench_action``): point-and-click execution of all 200 ciphers' live
-   KAT verification, CLAASP CipherDAG analysis (28 presets incl. 20 SPN ciphers),
+   ``run_workbench_action``): point-and-click execution of all 350 ciphers' live
+   KAT verification, CLAASP CipherDAG analysis (40 presets incl. 20 SPN ciphers),
    4-format formal model export with downloadable files, SPN Hull clustering,
    Rebound/Super-Sbox analysis, MitM bidirectional DAG analysis, Empirical
    fresh-key calibration, 24x 8-bit & 32x 4-bit S-box FWHT/ANF/BCT/FBCT/DLCT
    audits, 9-cipher TWEAKEY CP-SAT prover, Lipmaa-Moriai/Wallen ARX-DL & Feistel
    MITM, formal UNSAT proving, Wide-Trail MDS (12 matrices), Conditional Cube,
-   AES-128 Physical DFA/CPA/SIFA, Quantum Grover MAXDEPTH/CNS/Simon, Wave-3
-   Hash/Gohr Neural/Algebraic AO, 750 runnable paper reproductions, and the
-   5-challenge blind benchmark.
+   AES-128 Physical DFA/CPA/SIFA, Quantum Grover MAXDEPTH/CNS/Simon, Wave-3–18
+   Hash/Gohr Neural/Algebraic AO/Key-Recovery Stitcher/Custom Cipher Auditor,
+   1,050 runnable paper reproductions, and the 5-challenge blind benchmark.
 """
 
 from __future__ import annotations

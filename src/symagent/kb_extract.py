@@ -728,3 +728,195 @@ def _fmt_num(value: Any) -> str:
         return f"{float(value):.2f}"
     except (TypeError, ValueError):
         return str(value)
+
+
+def compare_candidate_with_kb(conn: sqlite3.Connection, candidate: Dict[str, Any]) -> Dict[str, Any]:
+    """Compare a proposed attack-record candidate against existing verified KB best rounds."""
+    cslug = str(candidate.get("cipher_slug") or "").strip().lower()
+    atype = str(candidate.get("attack_type") or "").strip().lower()
+    cand_rounds = candidate.get("rounds_broken") or candidate.get("distinguisher_rounds")
+
+    cipher_row = query_one(conn, "SELECT id, slug, name, rounds FROM ciphers WHERE slug=?", (cslug,))
+    if not cipher_row:
+        return {
+            "cipher_found": False,
+            "existing_best_rounds": None,
+            "existing_same_type_best_rounds": None,
+            "delta_rounds": None,
+            "diff_status": "unknown_cipher",
+            "summary": f"KB 中未找到算法 {cslug}",
+        }
+
+    rows = query(
+        conn,
+        "SELECT id, attack_type, rounds_broken, distinguisher_rounds, time_log2, data_log2, source_slug, year "
+        "FROM attacks WHERE cipher_slug=?",
+        (cslug,),
+    )
+    overall_best: Optional[int] = None
+    overall_best_src: Optional[str] = None
+    same_type_best: Optional[int] = None
+    same_type_src: Optional[str] = None
+
+    for r in rows:
+        rr = r["rounds_broken"] if r["rounds_broken"] is not None else r["distinguisher_rounds"]
+        if rr is None:
+            continue
+        rr_i = int(rr)
+        if overall_best is None or rr_i > overall_best:
+            overall_best = rr_i
+            overall_best_src = r["source_slug"]
+        if str(r["attack_type"] or "").lower() == atype:
+            if same_type_best is None or rr_i > same_type_best:
+                same_type_best = rr_i
+                same_type_src = r["source_slug"]
+
+    dup = find_duplicate(conn, candidate)
+    delta_overall = (int(cand_rounds) - overall_best) if (cand_rounds is not None and overall_best is not None) else None
+    delta_same = (int(cand_rounds) - same_type_best) if (cand_rounds is not None and same_type_best is not None) else None
+
+    if dup:
+        status = "duplicate"
+        msg = f"与既有攻击 #{dup['id']} ({dup.get('source_slug') or '-'}) 重复"
+    elif overall_best is None:
+        status = "new_cipher_coverage"
+        msg = f"{cipher_row['name']} 尚无攻击记录，新增 {cand_rounds}r ({atype})"
+    elif delta_overall is not None and delta_overall > 0:
+        status = "new_record"
+        msg = f"🔥 刷新全算法最优轮数：+{delta_overall}r（{overall_best}r → {cand_rounds}r，原纪录 {overall_best_src or '-'}）"
+    elif delta_same is not None and delta_same > 0:
+        status = "improves_attack_type"
+        msg = f"⬆️ 刷新 {atype} 同类最优：+{delta_same}r（{same_type_best}r → {cand_rounds}r）"
+    else:
+        status = "matches_or_below"
+        msg = f"未超既有全局最优 {overall_best}r（同类型最优 {same_type_best if same_type_best is not None else '-'}r），可用于复杂度/模型对照"
+
+    return {
+        "cipher_found": True,
+        "cipher_name": cipher_row["name"],
+        "total_rounds": cipher_row["rounds"],
+        "candidate_rounds": cand_rounds,
+        "existing_best_rounds": overall_best,
+        "existing_best_source": overall_best_src,
+        "existing_same_type_best_rounds": same_type_best,
+        "existing_same_type_source": same_type_src,
+        "delta_rounds": delta_overall,
+        "delta_same_type": delta_same,
+        "duplicate_id": dup["id"] if dup else None,
+        "diff_status": status,
+        "summary": msg,
+    }
+
+
+def extract_from_library_paper(
+    conn: sqlite3.Connection,
+    paper_id: str,
+    *,
+    mode: str = "auto",
+    apply: bool = False,
+    candidates_path: Optional[str] = None,
+    timeout: float = 120.0,
+) -> Dict[str, Any]:
+    """Full-text PDF/MD/TXT library paper -> structured attack-record candidates + live KB best-rounds diff.
+
+    Always keeps candidates ``verified: false`` and never writes into ``attacks`` automatically.
+    """
+    from . import library as library_lib
+
+    paper = library_lib.get_paper(conn, paper_id)
+    if not paper:
+        return {"ok": False, "error": f"library paper not found: {paper_id}", "records": [], "duplicates": [], "errors": []}
+
+    pages = query(
+        conn,
+        "SELECT page, text FROM library_pages WHERE paper_id=? ORDER BY page ASC",
+        (paper["paper_id"],),
+    )
+    kw_re = re.compile(
+        r"\b(round|rounds|attack|distinguisher|key[- ]?recovery|differential|linear|integral|impossible|"
+        r"boomerang|mitm|collision|preimage|cube|complexity|time|data|memory)\b|2\^\d+|轮|区分器|密钥恢复|复杂度",
+        re.IGNORECASE,
+    )
+    selected_chunks: List[str] = []
+    page_texts: Dict[int, str] = {}
+    used_chars = 0
+    for idx, p in enumerate(pages):
+        pno = int(p["page"])
+        ptxt = str(p["text"] or "").strip()
+        page_texts[pno] = ptxt
+        if not ptxt:
+            continue
+        if idx < 2 or kw_re.search(ptxt):
+            chunk = f"[Page {pno}]\n{ptxt[:2200]}"
+            if used_chars + len(chunk) <= 10500:
+                selected_chunks.append(chunk)
+                used_chars += len(chunk)
+
+    combined_text = "\n\n".join(selected_chunks) if selected_chunks else str(paper.get("fulltext") or "")[:9000]
+    synthetic_paper = {
+        "slug": paper.get("paper_slug") or f"lib-{str(paper['paper_id'])[:12]}",
+        "title": paper.get("title") or paper.get("filename") or "Untitled Library Paper",
+        "year": paper.get("year"),
+        "venue": paper.get("venue") or "library-pdf",
+        "abstract": combined_text,
+    }
+    ciphers = _cipher_index(conn)
+    raw: List[Dict[str, Any]] = []
+    errors: List[Dict[str, Any]] = []
+    engine_used = "heuristic"
+
+    if mode in ("auto", "llm"):
+        raw, err = _call_llm(conn, synthetic_paper, ciphers, timeout=timeout, budget_tokens=3000)
+        if mode == "llm" and err:
+            errors.append({"paper": synthetic_paper["slug"], "error": err})
+        elif raw:
+            engine_used = "llm"
+        elif mode == "auto":
+            raw = heuristic_extract(synthetic_paper, ciphers)
+            if err and not raw:
+                errors.append({"paper": synthetic_paper["slug"], "error": err})
+    else:
+        raw = heuristic_extract(synthetic_paper, ciphers)
+
+    def _find_source_page(quote: str) -> Optional[int]:
+        q_snip = " ".join((quote or "").split())[:60].lower()
+        if not q_snip:
+            return 1 if page_texts else None
+        for pno, txt in page_texts.items():
+            if q_snip[:28] in " ".join(txt.split()).lower():
+                return pno
+        return 1 if page_texts else None
+
+    records: List[Dict[str, Any]] = []
+    duplicates: List[Dict[str, Any]] = []
+    for cand in raw:
+        val = validate_record(cand, ciphers, synthetic_paper)
+        if not val["ok"]:
+            errors.append({"paper": synthetic_paper["slug"], "cipher": cand.get("cipher_slug"), "errors": val["errors"]})
+            continue
+        rec = val["record"]
+        rec["extracted_by"] = engine_used
+        rec["library_paper_id"] = paper["paper_id"]
+        rec["source_page"] = _find_source_page(rec.get("quote") or "")
+        rec["kb_diff"] = compare_candidate_with_kb(conn, rec)
+        if rec["kb_diff"].get("diff_status") == "duplicate":
+            rec["duplicate_of"] = rec["kb_diff"].get("duplicate_id")
+            duplicates.append(rec)
+        else:
+            records.append(rec)
+
+    out: Dict[str, Any] = {
+        "ok": True,
+        "paper_id": paper["paper_id"],
+        "paper_title": paper.get("title"),
+        "pages_scanned": len(selected_chunks),
+        "total_pages": paper.get("total_pages"),
+        "engine": engine_used,
+        "records": records,
+        "duplicates": duplicates,
+        "errors": errors,
+        "new_record_count": sum(1 for r in records if (r.get("kb_diff") or {}).get("diff_status") == "new_record"),
+    }
+    if apply and records:
+        out["candidates"] = append_candidates(records, Path(candidates_path) if candidates_path else None)
+    return out

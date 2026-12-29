@@ -4487,6 +4487,8 @@ def build_parser() -> argparse.ArgumentParser:
     kr_p.add_argument("--dist-rounds", type=int, default=None)
     kr_p.add_argument("--r-in", type=int, default=1)
     kr_p.add_argument("--r-out", type=int, default=1)
+    kr_p.add_argument("--tikz-out", default=None, help="将 ToSC 级 LaTeX TikZ 状态传播图导出至文件")
+    kr_p.add_argument("--svg-out", default=None, help="将矢量 SVG 状态传播图导出至文件")
     kr_p.add_argument("--json", action="store_true")
     kr_p.set_defaults(func=cmd_key_recovery)
 
@@ -4504,10 +4506,25 @@ def build_parser() -> argparse.ArgumentParser:
     ev_p.add_argument("--json", action="store_true")
     ev_p.set_defaults(func=cmd_eval_suite)
 
-    tp_p = sub.add_parser("export-thesis-pack", help="📦 一键导出论文/毕设实验附录压缩包（LaTeX booktabs 表格 + SVG 图表 + 1,050 BibTeX + 20 基准 JSON/MD + SHA-256 清单）")
+    tp_p = sub.add_parser("export-thesis-pack", help="📦 一键导出论文/毕设实验附录压缩包（LaTeX booktabs 表格 + SVG/TikZ 图表 + 1,050 BibTeX + 20 基准 JSON/MD + SHA-256 清单）")
     tp_p.add_argument("--out", default="data/reports/symagent_thesis_pack.zip", help="输出 ZIP 路径")
     tp_p.add_argument("--json", action="store_true")
     tp_p.set_defaults(func=cmd_export_thesis_pack)
+
+    ac_p = sub.add_parser("audit-custom", help="🧬 自定义密码零代码安全体检（支持 YAML/JSON 文件或模板名：present_custom_sbox / gift64_variant / mini32_toy_spn）")
+    ac_p.add_argument("spec", help="YAML/JSON 文件路径或内置模板名")
+    ac_p.add_argument("--rounds", type=int, default=3, help="CP-SAT 区分器轮数")
+    ac_p.add_argument("--r-in", type=int, default=1)
+    ac_p.add_argument("--r-out", type=int, default=1)
+    ac_p.add_argument("--json", action="store_true")
+    ac_p.set_defaults(func=cmd_audit_custom)
+
+    le_p = sub.add_parser("library-extract-attacks", help="🔍 从全文库 PDF 自动抽取结构化攻击候补并与 KB 现存最优轮数做 Diff 对比")
+    le_p.add_argument("paper_id", help="全文库 paper_id（前缀即可）或 paper_slug")
+    le_p.add_argument("--mode", choices=["auto", "llm", "heuristic"], default="auto")
+    le_p.add_argument("--apply", action="store_true", help="将未核验候补写入 kb/benchmarks/candidates.yaml")
+    le_p.add_argument("--json", action="store_true")
+    le_p.set_defaults(func=cmd_library_extract_attacks)
 
     return p
 
@@ -5171,6 +5188,7 @@ def cmd_key_recovery(args: argparse.Namespace) -> int:
     from .analysis import key_recovery_stitcher as krlab
 
     if args.cipher:
+        amode = getattr(args, "attack_mode", "differential") or "differential"
         if getattr(args, "joint", False):
             tot_r = int(args.r_in) + int(args.r_out) + int(args.dist_rounds or 3)
             res = krlab.joint_optimize_spn_key_recovery(
@@ -5178,13 +5196,18 @@ def cmd_key_recovery(args: argparse.Namespace) -> int:
                 total_rounds=tot_r,
                 r_in=args.r_in,
                 r_out=args.r_out,
+                attack_mode=amode,
             )
+            if getattr(args, "tikz_out", None):
+                Path(args.tikz_out).write_text(krlab.render_attack_tikz(res), encoding="utf-8")
+            if getattr(args, "svg_out", None):
+                Path(args.svg_out).write_text(krlab.render_attack_svg(res), encoding="utf-8")
             if args.json:
                 print(json.dumps(res, ensure_ascii=False, indent=2))
             else:
                 print(
-                    f"=== {res['cipher_name']} Joint CP-SAT ({args.r_in}+{res['split']['r_dist']}+{args.r_out}={tot_r}r) "
-                    f"| status={res['solver_status']} | p=2^{res['joint_dist_prob_log2']} | "
+                    f"=== {res['cipher_name']} Joint CP-SAT [{res['attack_mode']}] ({args.r_in}+{res['split']['r_dist']}+{args.r_out}={tot_r}r) "
+                    f"| status={res['solver_status']} | metric=2^{res['joint_dist_prob_log2']} | "
                     f"outer_sk={res['joint_outer_subkey_bits']}b (saved {res['subkey_bits_saved']}b vs naive) | "
                     f"T=2^{res['joint_time_total_log2']} ==="
                 )
@@ -5194,8 +5217,12 @@ def cmd_key_recovery(args: argparse.Namespace) -> int:
             dist_rounds=args.dist_rounds,
             r_in=args.r_in,
             r_out=args.r_out,
-            attack_mode=getattr(args, "attack_mode", "differential") or "differential",
+            attack_mode=amode,
         )
+        if getattr(args, "tikz_out", None):
+            Path(args.tikz_out).write_text(krlab.render_attack_tikz(res), encoding="utf-8")
+        if getattr(args, "svg_out", None):
+            Path(args.svg_out).write_text(krlab.render_attack_svg(res), encoding="utf-8")
         if args.json:
             print(json.dumps(res, ensure_ascii=False, indent=2))
         else:
@@ -5281,6 +5308,59 @@ def cmd_export_thesis_pack(args: argparse.Namespace) -> int:
             f"  文件数：{meta['files_count']} | 大小：{meta['bytes']} bytes | SHA-256：{meta['sha256'][:16]}…"
         )
     return 0
+
+
+def cmd_audit_custom(args: argparse.Namespace) -> int:
+    from .analysis import custom_cipher_auditor
+
+    target = str(args.spec).strip()
+    if target in custom_cipher_auditor.CUSTOM_CIPHER_TEMPLATES:
+        spec_in: Any = custom_cipher_auditor.CUSTOM_CIPHER_TEMPLATES[target]
+    elif Path(target).is_file():
+        spec_in = Path(target).read_text(encoding="utf-8")
+    else:
+        spec_in = target
+    res = custom_cipher_auditor.audit_custom_cipher(
+        spec_in,
+        dist_rounds=args.rounds,
+        r_in=args.r_in,
+        r_out=args.r_out,
+    )
+    if args.json:
+        print(json.dumps(res, ensure_ascii=False, indent=2))
+    else:
+        sb = res["sbox_audit"]
+        dt = res["differential_trail"]
+        lt = res["linear_trail"]
+        print(
+            f"=== 自定义密码体检：{res['spec']['name']} ({res['spec']['block_bits']}b / {res['spec']['total_rounds']}r) | "
+            f"DU={sb['differential_uniformity']} LIN={sb['linearity']} BU={sb['boomerang_uniformity']} deg={sb['algebraic_degree']} | "
+            f"Diff({dt['rounds']}r)=2^{dt['probability_log2']} | Lin({lt.get('rounds', dt['rounds'])}r)=2^{lt.get('correlation_log2')} | "
+            f"verified={res['verified']} ({res['elapsed_seconds']}s) ==="
+        )
+        for line in res["findings"]:
+            print("  " + line)
+    return 0 if res["verified"] else 1
+
+
+def cmd_library_extract_attacks(args: argparse.Namespace) -> int:
+    res = kb_extract.extract_from_library_paper(
+        _conn(), args.paper_id, mode=args.mode, apply=bool(args.apply)
+    )
+    if args.json:
+        print(json.dumps(res, ensure_ascii=False, indent=2))
+    else:
+        if not res.get("ok"):
+            print(f"ERROR: {res.get('error')}")
+            return 1
+        print(
+            f"=== 全文攻击抽取：{res.get('paper_title')} | engine={res['engine']} | "
+            f"新候补={len(res['records'])} (刷新纪录={res['new_record_count']}) | 重复={len(res['duplicates'])} ==="
+        )
+        for r in res["records"]:
+            d = r.get("kb_diff") or {}
+            print(f"  - {r['cipher_slug']} {r['attack_type']} {r.get('rounds_broken') or r.get('distinguisher_rounds')}r (p.{r.get('source_page')}) -> {d.get('summary')}")
+    return 0 if res.get("ok") else 1
 
 
 def main(argv: Optional[list[str]] = None) -> int:

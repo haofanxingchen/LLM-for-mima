@@ -1306,17 +1306,18 @@ def joint_optimize_spn_key_recovery(
     total_rounds: int = 5,
     r_in: int = 1,
     r_out: int = 1,
+    attack_mode: str = "differential",
     key_weight_factor: float = 0.5,
     timeout: float = 10.0,
     empirical_trials: int = 32,
 ) -> Dict[str, Any]:
     """ToSC-style Joint CP-SAT Distinguisher + Outer Key-Recovery Optimizer.
 
-    Instead of picking an arbitrary minimum-weight distinguisher first and hoping
-    its boundary cells don't explode outer subkey guesses, this builds a SINGLE
-    CP-SAT model that jointly optimizes:
+    Supports both ``differential`` (exact DDT + M propagation) and ``linear`` /
+    ``linear_hull`` (exact LAT correlation + M^T mask propagation).
+    Builds a SINGLE CP-SAT model that jointly optimizes:
         min  w_dist(Delta_in -> Delta_out) + lambda * (k_in(Delta_in) + k_out(Delta_out))
-    subject to exact DDT transitions, exact GF(2) linear-layer propagation inside
+    subject to exact S-box transitions, exact GF(2) linear-layer propagation inside
     the distinguisher, and exact backward/forward cell-dependency envelopes across
     r_in and r_out outer key-recovery rounds.
     """
@@ -1326,6 +1327,9 @@ def joint_optimize_spn_key_recovery(
     cslug = str(cipher or "present").strip().lower()
     if cslug not in spn_ciphers.ALL_SPN_SPECS:
         raise ValueError(f"Joint CP-SAT optimizer supports 4-bit SPN specs; got {cipher}")
+    amode_raw = str(attack_mode or "differential").strip().lower()
+    is_linear = amode_raw in ("linear", "linear_hull")
+    stitch_mode = "linear_hull" if is_linear else "differential"
     r_dist = int(total_rounds) - int(r_in) - int(r_out)
     if r_dist < 1:
         raise ValueError(f"Invalid split: r_in({r_in}) + r_out({r_out}) >= total_rounds({total_rounds})")
@@ -1337,30 +1341,55 @@ def joint_optimize_spn_key_recovery(
     sbits = spec.sbox_bits
     fwd_adj, bwd_adj, fwd_rows, _ = _cell_dependency_graph(spec)
 
-    # Precompute exact DDT allowed tuples (in_bits..., out_bits..., weight_half_bits)
-    ddt = spn.build_ddt(spec.sbox)
+    # Precompute exact DDT or LAT allowed tuples (in_bits..., out_bits..., weight_0.1_bits)
     s_size = 1 << sbits
-    ddt_tuples: List[Tuple[int, ...]] = []
+    sbox_tuples: List[Tuple[int, ...]] = []
     max_w_int = 0
-    for dx in range(s_size):
-        for dy in range(s_size):
-            cnt = ddt[dx][dy]
-            if cnt <= 0:
-                continue
-            w_log2 = -math.log2(cnt / float(s_size))
-            w_int = int(round(w_log2 * 10))  # 0.1-bit precision integer
-            if w_int > max_w_int:
-                max_w_int = w_int
-            in_b = [(dx >> k) & 1 for k in range(sbits)]
-            out_b = [(dy >> k) & 1 for k in range(sbits)]
-            ddt_tuples.append(tuple(in_b + out_b + [w_int]))
+    if is_linear:
+        lat = spn.build_lat(spec.sbox)
+        for u in range(s_size):
+            for v in range(s_size):
+                val = abs(lat[u][v])
+                if val <= 0:
+                    continue
+                w_log2 = -math.log2(val / float(s_size))
+                w_int = int(round(w_log2 * 10))
+                if w_int > max_w_int:
+                    max_w_int = w_int
+                in_b = [(u >> k) & 1 for k in range(sbits)]
+                out_b = [(v >> k) & 1 for k in range(sbits)]
+                sbox_tuples.append(tuple(in_b + out_b + [w_int]))
+    else:
+        ddt = spn.build_ddt(spec.sbox)
+        for dx in range(s_size):
+            for dy in range(s_size):
+                cnt = ddt[dx][dy]
+                if cnt <= 0:
+                    continue
+                w_log2 = -math.log2(cnt / float(s_size))
+                w_int = int(round(w_log2 * 10))  # 0.1-bit precision integer
+                if w_int > max_w_int:
+                    max_w_int = w_int
+                in_b = [(dx >> k) & 1 for k in range(sbits)]
+                out_b = [(dy >> k) & 1 for k in range(sbits)]
+                sbox_tuples.append(tuple(in_b + out_b + [w_int]))
+
+    # Transpose rows M^T for linear mask propagation (y[r][j] = XOR_{i: M[i,j]=1} x[r+1][i])
+    trans_rows: List[List[int]] = [[] for _ in range(n_bits)]
+    for out_bit in range(n_bits):
+        tmp = fwd_rows[out_bit]
+        while tmp:
+            lsb = tmp & -tmp
+            j = lsb.bit_length() - 1
+            trans_rows[j].append(out_bit)
+            tmp ^= lsb
 
     model = cp_model.CpModel()
     x = [[model.NewBoolVar(f"x_{r}_{b}") for b in range(n_bits)] for r in range(r_dist + 1)]
     y = [[model.NewBoolVar(f"y_{r}_{b}") for b in range(n_bits)] for r in range(r_dist)]
     w_vars = []
 
-    # Non-zero input differential
+    # Non-zero input difference / linear mask
     model.Add(sum(x[0]) >= 1)
 
     for r in range(r_dist):
@@ -1369,23 +1398,34 @@ def joint_optimize_spn_key_recovery(
             w_vars.append(wv)
             in_vars = [x[r][b] for b in grp]
             out_vars = [y[r][b] for b in grp]
-            model.AddAllowedAssignments(in_vars + out_vars + [wv], ddt_tuples)
+            model.AddAllowedAssignments(in_vars + out_vars + [wv], sbox_tuples)
 
-        # Exact GF(2) linear layer propagation y[r] -> x[r+1]
-        for out_bit in range(n_bits):
-            row = fwd_rows[out_bit]
-            src_bits = []
-            tmp = row
-            while tmp:
-                lsb = tmp & -tmp
-                src_bits.append(lsb.bit_length() - 1)
-                tmp ^= lsb
-            if len(src_bits) == 1:
-                model.Add(x[r + 1][out_bit] == y[r][src_bits[0]])
-            else:
-                parity_terms = [y[r][b] for b in src_bits] + [x[r + 1][out_bit]]
-                k_var = model.NewIntVar(0, len(parity_terms) // 2, f"par_{r}_{out_bit}")
-                model.Add(sum(parity_terms) == 2 * k_var)
+        if is_linear:
+            # Exact GF(2) transposed linear-mask propagation: y[r] = M^T * x[r+1]
+            for in_bit in range(n_bits):
+                dst_bits = trans_rows[in_bit]
+                if len(dst_bits) == 1:
+                    model.Add(y[r][in_bit] == x[r + 1][dst_bits[0]])
+                else:
+                    parity_terms = [x[r + 1][b] for b in dst_bits] + [y[r][in_bit]]
+                    k_var = model.NewIntVar(0, len(parity_terms) // 2, f"lpar_{r}_{in_bit}")
+                    model.Add(sum(parity_terms) == 2 * k_var)
+        else:
+            # Exact GF(2) linear layer propagation y[r] -> x[r+1]
+            for out_bit in range(n_bits):
+                row = fwd_rows[out_bit]
+                src_bits = []
+                tmp = row
+                while tmp:
+                    lsb = tmp & -tmp
+                    src_bits.append(lsb.bit_length() - 1)
+                    tmp ^= lsb
+                if len(src_bits) == 1:
+                    model.Add(x[r + 1][out_bit] == y[r][src_bits[0]])
+                else:
+                    parity_terms = [y[r][b] for b in src_bits] + [x[r + 1][out_bit]]
+                    k_var = model.NewIntVar(0, len(parity_terms) // 2, f"par_{r}_{out_bit}")
+                    model.Add(sum(parity_terms) == 2 * k_var)
 
     # Boundary cell activity indicators at x[0] and x[r_dist]
     bwd_cells = [[model.NewBoolVar(f"bwd_{s}_{c}") for c in range(n_cells)] for s in range(int(r_in) + 1)]
@@ -1414,7 +1454,7 @@ def joint_optimize_spn_key_recovery(
 
     lam_int = max(1, int(round(float(key_weight_factor) * sbits * 10)))
     # Encode the codebook validity bound directly inside CP-SAT to prune infeasible high-weight branches!
-    max_codebook_w = max(20, (n_bits - 6) * 10)
+    max_codebook_w = max(15, ((n_bits - 4) // 2) * 10) if is_linear else max(20, (n_bits - 6) * 10)
     model.Add(sum(w_vars) <= max_codebook_w)
     model.Minimize(sum(w_vars) + lam_int * sum(outer_subkey_terms))
 
@@ -1425,27 +1465,36 @@ def joint_optimize_spn_key_recovery(
     status = solver.Solve(model)
     status_name = solver.StatusName(status)
     if status not in (cp_model.OPTIMAL, cp_model.FEASIBLE):
-        raise RuntimeError(f"Joint CP-SAT failed for {cslug} ({r_in}+{r_dist}+{r_out}): {status_name}")
+        raise RuntimeError(f"Joint CP-SAT ({stitch_mode}) failed for {cslug} ({r_in}+{r_dist}+{r_out}): {status_name}")
 
     delta_in = sum((1 << b) for b in range(n_bits) if solver.Value(x[0][b]))
     delta_out = sum((1 << b) for b in range(n_bits) if solver.Value(x[r_dist][b]))
     prob_log2 = -round(sum(solver.Value(v) for v in w_vars) / 10.0, 3)
+
+    # Record per-round active cells inside the distinguisher for SVG/TikZ propagation figures
+    dist_round_cells: List[List[int]] = []
+    for r in range(r_dist + 1):
+        state_val = sum((1 << b) for b in range(n_bits) if solver.Value(x[r][b]))
+        dist_round_cells.append(_state_active_cells(state_val, groups))
 
     joint_stitch = stitch_spn_key_recovery(
         cslug,
         dist_rounds=r_dist,
         r_in=int(r_in),
         r_out=int(r_out),
+        attack_mode=stitch_mode,
         dist_prob_log2=prob_log2,
         delta_in=delta_in,
         delta_out=delta_out,
         empirical_trials=empirical_trials,
     )
+    joint_stitch["distinguisher"]["round_active_cells"] = dist_round_cells
     naive_stitch = stitch_spn_key_recovery(
         cslug,
         dist_rounds=r_dist,
         r_in=int(r_in),
         r_out=int(r_out),
+        attack_mode=stitch_mode,
         timeout=min(float(timeout), 6.0),
         empirical_trials=empirical_trials,
     )
@@ -1455,6 +1504,7 @@ def joint_optimize_spn_key_recovery(
     return {
         "cipher": cslug,
         "cipher_name": joint_stitch["cipher_name"],
+        "attack_mode": stitch_mode,
         "split": {"r_in": int(r_in), "r_dist": r_dist, "r_out": int(r_out), "total_rounds": int(total_rounds)},
         "solver_status": status_name,
         "joint_optimal_or_feasible": status in (cp_model.OPTIMAL, cp_model.FEASIBLE),
@@ -1465,16 +1515,206 @@ def joint_optimize_spn_key_recovery(
         "joint_time_total_log2": joint_stitch["complexity"]["time_total_log2"],
         "naive_time_total_log2": naive_stitch["complexity"]["time_total_log2"],
         "time_gain_bits": round(naive_stitch["complexity"]["time_total_log2"] - joint_stitch["complexity"]["time_total_log2"], 2),
+        "dist_round_cells": dist_round_cells,
         "joint_stitch": joint_stitch,
         "verified": bool(joint_stitch["verified"] and joint_stitch["complexity"]["valid_attack"]),
         "elapsed_seconds": round(time.perf_counter() - t0, 4),
     }
 
 
+def _extract_propagation_rows(result: Dict[str, Any]) -> Tuple[Dict[str, Any], int, List[Dict[str, Any]]]:
+    """Normalize a stitch or joint-optimize dict into ordered round cell rows for SVG/TikZ rendering."""
+    stitch = result.get("joint_stitch") if isinstance(result.get("joint_stitch"), dict) else result
+    st = stitch.get("stitching") or {}
+    ds = stitch.get("distinguisher") or {}
+    cslug = str(stitch.get("cipher") or "present").lower()
+
+    if cslug in spn_ciphers.ALL_SPN_SPECS:
+        num_cells = len(spn_ciphers.ALL_SPN_SPECS[cslug].groups_resolved)
+    elif cslug in EXTENDED_CIPHER_SPECS:
+        num_cells = int(EXTENDED_CIPHER_SPECS[cslug]["num_cells"])
+    else:
+        max_idx = max(
+            [0]
+            + list(st.get("plaintext_active_cells") or [])
+            + list(st.get("ciphertext_active_cells") or [])
+        )
+        num_cells = max(4, max_idx + 1)
+
+    rows: List[Dict[str, Any]] = []
+    bwd_layers = list(st.get("backward_layers") or [])
+    for layer in reversed(bwd_layers):
+        off = int(layer.get("round_offset", -1))
+        rows.append({
+            "label": f"r_in ({off})",
+            "phase": "r_in",
+            "active": set(int(c) for c in (layer.get("active_cells") or [])),
+            "note": f"sk={layer.get('subkey_bits', 0)}b",
+        })
+
+    dist_rounds = int(ds.get("rounds") or 1)
+    round_cells = ds.get("round_active_cells") or result.get("dist_round_cells")
+    if isinstance(round_cells, list) and round_cells:
+        for r_idx, clist in enumerate(round_cells):
+            rows.append({
+                "label": f"dist R{r_idx}",
+                "phase": "dist",
+                "active": set(int(c) for c in clist),
+                "note": f"{len(clist)} active" + (f" (p=2^{ds.get('probability_log2')})" if r_idx == len(round_cells) - 1 else ""),
+            })
+    else:
+        # Derive endpoint active cells from hex if available
+        in_set: set[int] = set()
+        out_set: set[int] = set()
+        if cslug in spn_ciphers.ALL_SPN_SPECS and ds.get("delta_in_hex"):
+            groups = spn_ciphers.ALL_SPN_SPECS[cslug].groups_resolved
+            in_set = set(_state_active_cells(int(str(ds["delta_in_hex"]), 16), groups))
+            out_set = set(_state_active_cells(int(str(ds["delta_out_hex"]), 16), groups))
+        elif cslug in EXTENDED_CIPHER_SPECS:
+            in_set = set(EXTENDED_CIPHER_SPECS[cslug]["default_dist"]["in_cells"])
+            out_set = set(EXTENDED_CIPHER_SPECS[cslug]["default_dist"]["out_cells"])
+        rows.append({"label": "dist Δ_in", "phase": "dist", "active": in_set, "note": f"{len(in_set)} active"})
+        rows.append({
+            "label": f"dist Δ_out ({dist_rounds}r)",
+            "phase": "dist",
+            "active": out_set,
+            "note": f"log₂={ds.get('probability_log2')}",
+        })
+
+    for layer in (st.get("forward_layers") or []):
+        off = int(layer.get("round_offset", dist_rounds + 1))
+        rows.append({
+            "label": f"r_out (R{off})",
+            "phase": "r_out",
+            "active": set(int(c) for c in (layer.get("post_linear_active") or layer.get("active_cells") or [])),
+            "note": f"sk={layer.get('subkey_bits', 0)}b",
+        })
+
+    return stitch, num_cells, rows
+
+
+def render_attack_svg(result: Dict[str, Any]) -> str:
+    """Render a crisp publication-grade SVG active-cell state propagation diagram."""
+    stitch, num_cells, rows = _extract_propagation_rows(result)
+    st = stitch.get("stitching") or {}
+    ds = stitch.get("distinguisher") or {}
+    cx = stitch.get("complexity") or {}
+    cname = str(stitch.get("cipher_name") or stitch.get("cipher") or "Cipher")
+    amode = str(stitch.get("attack_mode") or "differential")
+
+    cell_w = 22 if num_cells <= 16 else 14
+    cell_gap = 4 if num_cells <= 16 else 2
+    left_pad = 128
+    right_pad = 156
+    row_h = 28
+    top_pad = 78
+    grid_w = num_cells * (cell_w + cell_gap)
+    width = max(620, left_pad + grid_w + right_pad)
+    height = top_pad + len(rows) * row_h + 44
+
+    phase_color = {"r_in": "#f59e0b", "dist": "#38bdf8", "r_out": "#f43f5e"}
+    valid_badge = "#22c55e" if cx.get("valid_attack") else "#ef4444"
+    valid_txt = "VALID" if cx.get("valid_attack") else "REJECTED"
+
+    svg = [
+        f'<svg xmlns="http://www.w3.org/2000/svg" width="{width}" height="{height}" viewBox="0 0 {width} {height}">',
+        '<rect width="100%" height="100%" fill="#0b1220" rx="8"/>',
+        f'<text x="18" y="26" fill="#f8fafc" font-family="sans-serif" font-size="14" font-weight="bold">{cname} Key-Recovery Propagation ({st.get("r_in", 0)}+{ds.get("rounds", 0)}+{st.get("r_out", 0)}={st.get("total_attacked_rounds", 0)}/{stitch.get("total_cipher_rounds", "?")}r · {amode})</text>',
+        f'<rect x="{width - 96}" y="11" width="78" height="20" rx="4" fill="{valid_badge}"/><text x="{width - 57}" y="25" text-anchor="middle" fill="#0b1220" font-family="monospace" font-size="11" font-weight="bold">{valid_txt}</text>',
+        f'<text x="18" y="46" fill="#94a3b8" font-family="monospace" font-size="11">metric=2^{ds.get("probability_log2")} · D=2^{cx.get("data_log2")} · T=2^{cx.get("time_total_log2")} · M=2^{cx.get("memory_log2")} · sk={st.get("effective_subkey_bits_guessed", 0)}b · filter={st.get("ciphertext_filter_bits", 0)}b</text>',
+        '<rect x="18" y="56" width="10" height="10" rx="2" fill="#f59e0b"/><text x="32" y="65" fill="#cbd5e1" font-family="sans-serif" font-size="10">r_in 猜测子密钥</text>',
+        '<rect x="132" y="56" width="10" height="10" rx="2" fill="#38bdf8"/><text x="146" y="65" fill="#cbd5e1" font-family="sans-serif" font-size="10">区分器活跃 S 盒</text>',
+        '<rect x="248" y="56" width="10" height="10" rx="2" fill="#f43f5e"/><text x="262" y="65" fill="#cbd5e1" font-family="sans-serif" font-size="10">r_out 猜测子密钥</text>',
+        '<rect x="366" y="56" width="10" height="10" rx="2" fill="#1e293b" stroke="#475569"/><text x="380" y="65" fill="#cbd5e1" font-family="sans-serif" font-size="10">非活跃 / 过滤单元</text>',
+    ]
+
+    for r_i, row in enumerate(rows):
+        y = top_pad + r_i * row_h
+        active = row["active"]
+        fill_act = phase_color.get(row["phase"], "#38bdf8")
+        svg.append(f'<text x="18" y="{y + 14}" fill="#e2e8f0" font-family="monospace" font-size="11">{row["label"]}</text>')
+        for c in range(num_cells):
+            x = left_pad + c * (cell_w + cell_gap)
+            is_act = c in active
+            fill = fill_act if is_act else "#1e293b"
+            stroke = "#f8fafc" if is_act else "#334155"
+            svg.append(f'<rect x="{x}" y="{y}" width="{cell_w}" height="18" rx="3" fill="{fill}" stroke="{stroke}" stroke-width="0.8"/>')
+            if num_cells <= 16:
+                svg.append(
+                    f'<text x="{x + cell_w / 2:.1f}" y="{y + 12.5}" text-anchor="middle" '
+                    f'fill="{"#0b1220" if is_act else "#64748b"}" font-family="monospace" font-size="9">{c}</text>'
+                )
+        svg.append(f'<text x="{left_pad + grid_w + 10}" y="{y + 14}" fill="#94a3b8" font-family="monospace" font-size="10">{row["note"]}</text>')
+
+    svg.append(
+        f'<text x="18" y="{height - 14}" fill="#64748b" font-family="sans-serif" font-size="10">'
+        f'Generated by SymAgent Engine #49 · Cell indices 0..{num_cells - 1}</text>'
+    )
+    svg.append("</svg>")
+    return "\n".join(svg)
+
+
+def render_attack_tikz(result: Dict[str, Any]) -> str:
+    """Render publication-ready LaTeX TikZ code for ToSC/FSE/thesis state propagation figures."""
+    stitch, num_cells, rows = _extract_propagation_rows(result)
+    st = stitch.get("stitching") or {}
+    ds = stitch.get("distinguisher") or {}
+    cx = stitch.get("complexity") or {}
+    cname = str(stitch.get("cipher_name") or stitch.get("cipher") or "Cipher")
+    amode = str(stitch.get("attack_mode") or "differential")
+    cell_cm = 0.44 if num_cells <= 16 else 0.28
+
+    lines = [
+        "% Auto-generated by SymAgent Engine #49 (ToSC-style Key-Recovery Propagation Figure)",
+        "% Preamble: \\usepackage{tikz}",
+        r"\definecolor{krIn}{HTML}{F59E0B}",
+        r"\definecolor{krDist}{HTML}{38BDF8}",
+        r"\definecolor{krOut}{HTML}{F43F5E}",
+        r"\definecolor{krIdle}{HTML}{E2E8F0}",
+        r"\begin{figure}[htbp]",
+        r"\centering",
+        r"\begin{tikzpicture}[x=1cm,y=-0.62cm,every node/.style={font=\scriptsize\ttfamily}]",
+    ]
+    style_map = {"r_in": "krIn", "dist": "krDist", "r_out": "krOut"}
+    for r_i, row in enumerate(rows):
+        lbl = str(row["label"]).replace("_", r"\_").replace("Δ", r"$\Delta$")
+        lines.append(f"  \\node[anchor=east] at (-0.2,{r_i}) {{{lbl}}};")
+        col = style_map.get(row["phase"], "krDist")
+        for c in range(num_cells):
+            x0 = c * (cell_cm + 0.06)
+            fill = col if c in row["active"] else "krIdle"
+            txt = str(c) if num_cells <= 16 else ""
+            lines.append(
+                f"  \\draw[fill={fill},draw=black!50] ({x0:.2f},{r_i - 0.34:.2f}) rectangle ({x0 + cell_cm:.2f},{r_i + 0.34:.2f});"
+            )
+            if txt:
+                lines.append(f"  \\node at ({x0 + cell_cm / 2:.2f},{r_i}) {{{txt}}};")
+        note = str(row["note"]).replace("_", r"\_").replace("₂", "$_2$")
+        end_x = num_cells * (cell_cm + 0.06) + 0.15
+        lines.append(f"  \\node[anchor=west,text=black!75] at ({end_x:.2f},{r_i}) {{{note}}};")
+
+    caption = (
+        f"Automated {amode.replace('_', '-')} key-recovery state propagation on {cname} "
+        f"({st.get('r_in', 0)}+{ds.get('rounds', 0)}+{st.get('r_out', 0)}="
+        f"{st.get('total_attacked_rounds', 0)}/{stitch.get('total_cipher_rounds', '?')} rounds; "
+        f"$D=2^{{{cx.get('data_log2')}}}$, $T=2^{{{cx.get('time_total_log2')}}}$, "
+        f"$k_{{\\text{{guess}}}}={st.get('effective_subkey_bits_guessed', 0)}$ bits)."
+    )
+    lines += [
+        r"\end{tikzpicture}",
+        f"\\caption{{{caption}}}",
+        f"\\label{{fig:kr-{str(stitch.get('cipher') or 'cipher').lower()}-{amode.replace('_', '-')}}}",
+        r"\end{figure}",
+        "",
+    ]
+    return "\n".join(lines)
+
+
 def joint_sweep_spn_splits(
     cipher: str = "present",
     *,
     total_rounds: int = 5,
+    attack_mode: str = "differential",
     timeout_per_split: float = 6.0,
 ) -> Dict[str, Any]:
     """Automatically sweep valid (r_in, r_dist, r_out) splits using the Joint CP-SAT optimizer
@@ -1492,6 +1732,7 @@ def joint_sweep_spn_splits(
                     total_rounds=total_rounds,
                     r_in=ri,
                     r_out=ro,
+                    attack_mode=attack_mode,
                     timeout=timeout_per_split,
                     empirical_trials=16,
                 )
@@ -1500,6 +1741,7 @@ def joint_sweep_spn_splits(
                     "r_in": ri,
                     "r_dist": rd,
                     "r_out": ro,
+                    "attack_mode": res["attack_mode"],
                     "solver_status": res["solver_status"],
                     "dist_prob_log2": res["joint_dist_prob_log2"],
                     "outer_subkey_bits": res["joint_outer_subkey_bits"],
@@ -1514,6 +1756,7 @@ def joint_sweep_spn_splits(
     best = min(valid, key=lambda x: (x["time_total_log2"], x["data_log2"])) if valid else None
     return {
         "cipher": str(cipher).lower(),
+        "attack_mode": str(attack_mode or "differential").lower(),
         "total_rounds": int(total_rounds),
         "splits_evaluated": len(splits),
         "best_split": best,

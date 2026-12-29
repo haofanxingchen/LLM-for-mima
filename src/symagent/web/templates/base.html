@@ -40,6 +40,7 @@
           <a href="{{ url_for('quantum_lab_page') }}">⚛️ 量子深度与雪崩实验室</a>
           <a href="{{ url_for('masking_lab_page') }}">🛡️ 掩码与故障对策实验室</a>
           <a href="{{ url_for('committing_lab_page') }}">🔐 密钥承诺/XTS/封装实验室</a>
+          <a href="{{ url_for('designer_page') }}">🧬 自定义密码零代码体检</a>
           <a href="{{ url_for('key_recovery_lab_page') }}">🔑 自动化密钥恢复缝合实验室</a>
           <a href="{{ url_for('zk_algebraic_lab_page') }}">🧮 ZK 素域 Gröbner/CICO 实验室</a>
           <a href="{{ url_for('benchmarks_report_page') }}">📊 科学基准证据报告</a>
@@ -68,6 +69,7 @@
         </div>
       </div>
     </div>
+    <button type="button" class="nav-term-btn" id="global-cmdk-toggle" title="全局快捷命令面板 (Ctrl+K)">⌘K 速跳</button>
     <button type="button" class="nav-term-btn" id="global-cli-toggle" title="随时打开/收起命令行终端 (Ctrl+`)">⌨️ 终端</button>
     <form class="nav-search" action="{{ url_for('search_page') }}" method="get">
       <input name="q" value="{{ request.args.get('q', '') }}" placeholder="搜索算法/文献/方法…" aria-label="搜索知识库">
@@ -107,6 +109,17 @@
     <button type="button" id="drawer-run" style="padding:6px 12px;font-size:0.84rem">运行</button>
   </div>
 </aside>
+
+<div id="cmdk-modal" style="display:none;position:fixed;inset:0;background:rgba(2,6,23,0.72);z-index:9999;align-items:flex-start;justify-content:center;padding-top:11vh">
+  <div style="width:min(640px,92vw);background:var(--card,#0f172a);border:1px solid var(--border,#334155);border-radius:12px;box-shadow:0 20px 60px rgba(0,0,0,0.6);overflow:hidden">
+    <div style="display:flex;align-items:center;gap:8px;padding:10px 14px;border-bottom:1px solid var(--border,#334155)">
+      <span style="color:var(--accent,#38bdf8)">⌘K</span>
+      <input id="cmdk-input" type="text" autocomplete="off" placeholder="秒搜 350 算法 / 51 实验室 / 1,050 文献，或直接提问 Copilot… (Esc 关闭)" style="flex:1;background:transparent;border:none;color:var(--text,#f8fafc);font-size:0.95rem;outline:none">
+      <button type="button" id="cmdk-close" class="btn-secondary small" style="padding:2px 8px">Esc</button>
+    </div>
+    <div id="cmdk-list" style="max-height:52vh;overflow:auto;padding:6px"></div>
+  </div>
+</div>
 
 <footer>
   SymAgent · 智能体对称密码分析与自主研究平台 · 支持 Web 可视化操作 + 网页/本地命令行双模式
@@ -196,6 +209,58 @@
   });
   document.addEventListener('keydown', (e) => {
     if (e.ctrlKey && e.key === '`') { e.preventDefault(); toggleDrawer(); }
+    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); openCmdk(); }
+    if (e.key === 'Escape') { closeCmdk(); }
+  });
+
+  // Global Ctrl+K Command Palette
+  const cmdkModal = document.getElementById('cmdk-modal');
+  const cmdkInput = document.getElementById('cmdk-input');
+  const cmdkList = document.getElementById('cmdk-list');
+  const cmdkToggle = document.getElementById('global-cmdk-toggle');
+  const cmdkClose = document.getElementById('cmdk-close');
+  let cmdkItems = [];
+  let cmdkSel = 0;
+  let cmdkTimer = null;
+
+  function renderCmdk() {
+    if (!cmdkItems.length) {
+      cmdkList.innerHTML = '<div class="small muted" style="padding:12px">无匹配结果</div>';
+      return;
+    }
+    cmdkList.innerHTML = cmdkItems.map((it, i) =>
+      `<a href="${esc(it.url)}" style="display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 10px;border-radius:6px;text-decoration:none;color:inherit;background:${i === cmdkSel ? 'rgba(56,189,248,0.16)' : 'transparent'}">` +
+      `<div><div style="font-weight:600;font-size:0.9rem">${esc(it.title)}</div><div class="small muted">${esc(it.desc || '')}</div></div>` +
+      `<span class="badge">${esc(it.kind || '')}</span></a>`
+    ).join('');
+  }
+  async function fetchCmdk(q) {
+    try {
+      const resp = await fetch('/api/quick-jump?q=' + encodeURIComponent(q || ''));
+      const data = await resp.json();
+      cmdkItems = data.items || [];
+      cmdkSel = 0;
+      renderCmdk();
+    } catch (_) {}
+  }
+  function openCmdk() {
+    cmdkModal.style.display = 'flex';
+    cmdkInput.value = '';
+    fetchCmdk('');
+    setTimeout(() => cmdkInput.focus(), 40);
+  }
+  function closeCmdk() { cmdkModal.style.display = 'none'; }
+  if (cmdkToggle) cmdkToggle.addEventListener('click', openCmdk);
+  if (cmdkClose) cmdkClose.addEventListener('click', closeCmdk);
+  cmdkModal.addEventListener('click', (e) => { if (e.target === cmdkModal) closeCmdk(); });
+  cmdkInput.addEventListener('input', () => {
+    clearTimeout(cmdkTimer);
+    cmdkTimer = setTimeout(() => fetchCmdk(cmdkInput.value.trim()), 120);
+  });
+  cmdkInput.addEventListener('keydown', (e) => {
+    if (e.key === 'ArrowDown' && cmdkItems.length) { e.preventDefault(); cmdkSel = (cmdkSel + 1) % cmdkItems.length; renderCmdk(); }
+    else if (e.key === 'ArrowUp' && cmdkItems.length) { e.preventDefault(); cmdkSel = (cmdkSel - 1 + cmdkItems.length) % cmdkItems.length; renderCmdk(); }
+    else if (e.key === 'Enter' && cmdkItems[cmdkSel]) { e.preventDefault(); window.location.href = cmdkItems[cmdkSel].url; }
   });
 })();
 </script>

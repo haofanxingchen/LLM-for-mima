@@ -17,16 +17,36 @@
 </div>
 
 <div class="card">
-  <h3>🎛️ 交互式跨家族缝合求解器（24 算法 × 3 种攻击范式）</h3>
+  <h3>🎛️ 交互式跨家族缝合求解器（24 算法 × 3 种攻击范式 + SVG / LaTeX TikZ 论文图）</h3>
   <form id="stitch-form" style="display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end" onsubmit="runCustomStitch(event)">
     <label>算法：<select id="st-cipher">{% for c in report.supported_ciphers %}<option value="{{ c }}" {{ 'selected' if c=='present' else '' }}>{{ c }}</option>{% endfor %}</select></label>
     <label>攻击模式：<select id="st-mode"><option value="differential" selected>Differential（差分）</option><option value="linear_hull">Linear Hull（线性壳 + FFT）</option><option value="differential_linear">Differential-Linear（差分-线性）</option></select></label>
     <label>区分器轮数（留空取默认）：<input id="st-dist" type="number" min="1" max="24" placeholder="auto" style="width:76px"></label>
     <label>前向加轮 r_in：<input id="st-in" type="number" min="0" max="3" value="1" style="width:70px"></label>
     <label>后向加轮 r_out：<input id="st-out" type="number" min="0" max="3" value="1" style="width:70px"></label>
-    <button type="submit" class="btn primary">运行端到端缝合</button>
+    <button type="submit" class="btn primary">运行端到端缝合 + 出图</button>
+    <button type="button" class="btn-secondary" onclick="copyTikz('st-tikz-box')">📋 复制 LaTeX TikZ</button>
   </form>
+  <div id="st-svg-box" style="margin-top:12px;overflow:auto;display:none"></div>
+  <details id="st-tikz-wrap" style="margin-top:8px;display:none"><summary class="small">查看 / 复制 ToSC 论文级 LaTeX TikZ 代码</summary><pre id="st-tikz-box" class="small" style="max-height:240px;overflow:auto"></pre></details>
   <pre id="st-out-box" class="small" style="margin-top:10px;display:none;max-height:280px;overflow:auto"></pre>
+</div>
+
+<div class="card">
+  <h3>🎯 交互式 Joint CP-SAT 联合目标求解器（差分 / 线性壳 + 自动切分寻优）</h3>
+  <form id="joint-form" style="display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end" onsubmit="runJointSolve(event, false)">
+    <label>SPN 算法：<select id="jt-cipher">{% for c in ['present','gift','skinny','midori','rectangle','craft','prince','qarma64','klein','led','joltik','pride'] %}<option value="{{ c }}" {{ 'selected' if c=='present' else '' }}>{{ c }}</option>{% endfor %}</select></label>
+    <label>攻击模式：<select id="jt-mode"><option value="differential" selected>Differential（DDT + M）</option><option value="linear">Linear Hull（LAT + Mᵀ）</option></select></label>
+    <label>总攻击轮数：<input id="jt-total" type="number" min="3" max="8" value="5" style="width:68px"></label>
+    <label>r_in：<input id="jt-in" type="number" min="0" max="3" value="1" style="width:60px"></label>
+    <label>r_out：<input id="jt-out" type="number" min="0" max="3" value="1" style="width:60px"></label>
+    <button type="submit" class="btn primary">运行 Joint CP-SAT + 逐轮传播图</button>
+    <button type="button" class="btn-secondary" onclick="runJointSolve(event, true)">🔄 自动扫描全切分</button>
+    <button type="button" class="btn-secondary" onclick="copyTikz('jt-tikz-box')">📋 复制 TikZ</button>
+  </form>
+  <div id="jt-svg-box" style="margin-top:12px;overflow:auto;display:none"></div>
+  <details id="jt-tikz-wrap" style="margin-top:8px;display:none"><summary class="small">查看 / 复制 Joint CP-SAT 逐轮 TikZ 代码</summary><pre id="jt-tikz-box" class="small" style="max-height:240px;overflow:auto"></pre></details>
+  <pre id="jt-out-box" class="small" style="margin-top:10px;display:none;max-height:280px;overflow:auto"></pre>
 </div>
 
 {% set l1 = report.labs.spn_end_to_end_matrix %}
@@ -163,6 +183,11 @@
 
 <div class="card"><p class="muted"><strong>科学边界：</strong>{{ report.model_boundary }}</p></div>
 <script>
+function copyTikz(elId) {
+  const txt = (document.getElementById(elId)?.textContent || '').trim();
+  if (!txt) return;
+  navigator.clipboard?.writeText(txt).catch(() => {});
+}
 async function runCustomStitch(ev) {
   ev.preventDefault();
   const c = document.getElementById('st-cipher').value;
@@ -171,13 +196,40 @@ async function runCustomStitch(ev) {
   const ri = document.getElementById('st-in').value;
   const ro = document.getElementById('st-out').value;
   const box = document.getElementById('st-out-box');
+  const svgBox = document.getElementById('st-svg-box');
+  const tikzWrap = document.getElementById('st-tikz-wrap');
+  const tikzBox = document.getElementById('st-tikz-box');
   box.style.display = 'block';
-  box.textContent = 'Running end-to-end key-recovery stitching + empirical envelope verification...';
-  const qs = new URLSearchParams({ cipher: c, attack_mode: am, r_in: ri, r_out: ro });
+  box.textContent = 'Running end-to-end key-recovery stitching + SVG/TikZ diagram generation...';
+  const qs = new URLSearchParams({ cipher: c, attack_mode: am, r_in: ri, r_out: ro, include_diagrams: '1' });
   if (dr) qs.set('dist_rounds', dr);
   const resp = await fetch(`/api/key-recovery/stitch.json?${qs.toString()}`);
   const data = await resp.json();
-  box.textContent = JSON.stringify(data, null, 2);
+  if (data.diagram_svg) { svgBox.style.display = 'block'; svgBox.innerHTML = data.diagram_svg; }
+  if (data.diagram_tikz) { tikzWrap.style.display = 'block'; tikzBox.textContent = data.diagram_tikz; }
+  const copy = { ...data }; delete copy.diagram_svg; delete copy.diagram_tikz;
+  box.textContent = JSON.stringify(copy, null, 2);
+}
+async function runJointSolve(ev, sweep) {
+  if (ev) ev.preventDefault();
+  const c = document.getElementById('jt-cipher').value;
+  const am = document.getElementById('jt-mode').value;
+  const tr = document.getElementById('jt-total').value;
+  const ri = document.getElementById('jt-in').value;
+  const ro = document.getElementById('jt-out').value;
+  const box = document.getElementById('jt-out-box');
+  const svgBox = document.getElementById('jt-svg-box');
+  const tikzWrap = document.getElementById('jt-tikz-wrap');
+  const tikzBox = document.getElementById('jt-tikz-box');
+  box.style.display = 'block';
+  box.textContent = sweep ? 'Sweeping all valid (r_in, r_dist, r_out) splits via Joint CP-SAT...' : 'Solving Joint CP-SAT + rendering propagation figure...';
+  const qs = new URLSearchParams({ cipher: c, attack_mode: am, total_rounds: tr, r_in: ri, r_out: ro, sweep: sweep ? '1' : '0', include_diagrams: '1' });
+  const resp = await fetch(`/api/key-recovery/joint.json?${qs.toString()}`);
+  const data = await resp.json();
+  if (data.diagram_svg) { svgBox.style.display = 'block'; svgBox.innerHTML = data.diagram_svg; } else { svgBox.style.display = 'none'; }
+  if (data.diagram_tikz) { tikzWrap.style.display = 'block'; tikzBox.textContent = data.diagram_tikz; } else { tikzWrap.style.display = 'none'; }
+  const copy = { ...data }; delete copy.diagram_svg; delete copy.diagram_tikz;
+  box.textContent = JSON.stringify(copy, null, 2);
 }
 </script>
 {% endblock %}

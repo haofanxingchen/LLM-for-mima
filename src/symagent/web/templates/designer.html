@@ -1,0 +1,149 @@
+{% extends "base.html" %}
+{% block title %}自定义密码零代码设计 & 一键安全体检 · {{ platform_name }}{% endblock %}
+{% block content %}
+<div class="card">
+  <h2>🧬 自定义密码零代码设计 &amp; 一键安全体检工作台（Custom Cipher Designer）</h2>
+  <p class="muted">
+    直接编辑 S 盒与比特置换的 YAML/JSON 声明，一键完成：<strong>S 盒 DDT/LAT/BCT/FBCT/ANF 密码学审计</strong> →
+    <strong>实测雪崩扩散（SAC）曲线</strong> → <strong>CipherDAG 拓扑编译</strong> → <strong>CP-SAT 差分 &amp; 线性特征精确搜索</strong> →
+    <strong>密钥恢复缝合 + SVG / LaTeX TikZ 传播图</strong> → <strong>SMT-LIB2 / DIMACS CNF 形式化模型导出</strong> →
+    <strong>与 PRESENT / GIFT / SKINNY / MIDORI 横向基准对比</strong>。
+  </p>
+  <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px">
+    <span class="small muted" style="align-self:center">快速加载模板：</span>
+    {% for tid, tpl in templates.items() %}
+      <button type="button" class="btn-secondary small" onclick="loadTemplate('{{ tid }}')">{{ tpl.name }}</button>
+    {% endfor %}
+  </div>
+</div>
+
+<div class="grid cols-2">
+  <div class="card">
+    <h3 style="margin-top:0">📝 密码规范（YAML / JSON）</h3>
+    <textarea id="spec-editor" rows="16" style="width:100%;font-family:monospace;font-size:0.84rem;background:var(--bg);color:var(--text);border:1px solid var(--border);border-radius:6px;padding:10px">{{ default_yaml }}</textarea>
+    <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end;margin-top:10px">
+      <label class="small">区分器轮数：<input id="d-rounds" type="number" min="2" max="8" value="3" style="width:60px"></label>
+      <label class="small">r_in：<input id="d-rin" type="number" min="0" max="2" value="1" style="width:56px"></label>
+      <label class="small">r_out：<input id="d-rout" type="number" min="0" max="2" value="1" style="width:56px"></label>
+      <button type="button" class="btn primary" id="run-audit-btn" onclick="runCustomAudit()">🚀 一键安全体检</button>
+      <span id="audit-status" class="small muted"></span>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3 style="margin-top:0">📊 诊断结论与 S 盒 / 雪崩指标</h3>
+    <div id="audit-summary" class="small muted">点击左侧「🚀 一键安全体检」立即执行全链路分析。</div>
+    <div id="audit-findings" style="margin-top:10px"></div>
+    <div id="audit-sac" style="margin-top:12px"></div>
+  </div>
+</div>
+
+<div class="card" id="viz-card" style="display:none">
+  <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px">
+    <h3 style="margin:0">🖼️ 密钥恢复传播图（SVG 预览 + LaTeX TikZ 论文代码）</h3>
+    <button type="button" class="btn-secondary small" onclick="copyText('custom-tikz')">📋 复制 LaTeX TikZ</button>
+  </div>
+  <div id="custom-svg" style="margin-top:10px;overflow:auto"></div>
+  <details style="margin-top:8px"><summary class="small">查看 LaTeX TikZ 源码</summary><pre id="custom-tikz" class="small" style="max-height:240px;overflow:auto"></pre></details>
+</div>
+
+<div class="card" id="bench-card" style="display:none">
+  <h3 style="margin-top:0">⚖️ 横向安全基准对比（Custom vs PRESENT / GIFT / SKINNY / MIDORI）</h3>
+  <div class="table-wrap"><table id="bench-table"></table></div>
+</div>
+
+<div class="card" id="formal-card" style="display:none">
+  <h3 style="margin-top:0">📐 自动导出的形式化模型 &amp; CipherDAG Mermaid</h3>
+  <div class="grid cols-2">
+    <div>
+      <div style="display:flex;justify-content:space-between;align-items:center"><strong class="small">SMT-LIB2（QF_BV）</strong><button type="button" class="btn-secondary small" onclick="copyText('custom-smt2')">复制</button></div>
+      <pre id="custom-smt2" class="small" style="max-height:260px;overflow:auto"></pre>
+    </div>
+    <div>
+      <div style="display:flex;justify-content:space-between;align-items:center"><strong class="small">DIMACS CNF + CipherDAG Mermaid</strong><button type="button" class="btn-secondary small" onclick="copyText('custom-cnf')">复制 CNF</button></div>
+      <pre id="custom-cnf" class="small" style="max-height:140px;overflow:auto"></pre>
+      <pre id="custom-mermaid" class="small" style="max-height:110px;overflow:auto"></pre>
+    </div>
+  </div>
+</div>
+
+<script>
+const TEMPLATES = {{ templates_json|safe }};
+function loadTemplate(id) {
+  const tpl = TEMPLATES[id];
+  if (!tpl) return;
+  const lines = [
+    `name: "${tpl.name}"`,
+    `block_bits: ${tpl.block_bits}`,
+    `key_bits: ${tpl.key_bits}`,
+    `total_rounds: ${tpl.total_rounds}`,
+    `permutation_preset: "${tpl.permutation_preset}"`,
+    `sbox: [${tpl.sbox.join(', ')}]`,
+    `notes: "${tpl.notes || ''}"`,
+  ];
+  document.getElementById('spec-editor').value = lines.join('\n');
+}
+function copyText(id) {
+  const t = document.getElementById(id)?.textContent || '';
+  if (t) navigator.clipboard?.writeText(t).catch(() => {});
+}
+async function runCustomAudit() {
+  const btn = document.getElementById('run-audit-btn');
+  const st = document.getElementById('audit-status');
+  btn.disabled = true;
+  st.textContent = '正在执行 S盒审计 + 雪崩测试 + CP-SAT 差分/线性求解 + 缝合出图…';
+  try {
+    const resp = await fetch('/api/designer/audit', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        spec_text: document.getElementById('spec-editor').value,
+        dist_rounds: parseInt(document.getElementById('d-rounds').value || '3', 10),
+        r_in: parseInt(document.getElementById('d-rin').value || '1', 10),
+        r_out: parseInt(document.getElementById('d-rout').value || '1', 10),
+      }),
+    });
+    const data = await resp.json();
+    if (!resp.ok || data.error) {
+      st.textContent = '❌ ' + (data.error || 'Audit failed');
+      return;
+    }
+    st.textContent = `✅ 体检完成（耗时 ${data.elapsed_seconds}s · 全部独立验算=${data.verified}）`;
+    const sb = data.sbox_audit || {};
+    const dt = data.differential_trail || {};
+    const lt = data.linear_trail || {};
+    const cx = (data.key_recovery_stitch || {}).complexity || {};
+    document.getElementById('audit-summary').innerHTML = `
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px">
+        <span class="badge ${sb.differential_uniformity <= 4 ? 'good' : 'warn'}">DU = ${sb.differential_uniformity}</span>
+        <span class="badge ${sb.linearity <= 8 ? 'good' : 'warn'}">LIN = ${sb.linearity}</span>
+        <span class="badge info">BU = ${sb.boomerang_uniformity} · FBCT = ${sb.fbct_uniformity}</span>
+        <span class="badge info">ANF deg = ${sb.algebraic_degree}</span>
+        <span class="badge good">差分(${dt.rounds}r) = 2^${dt.probability_log2}</span>
+        <span class="badge good">线性(${lt.rounds || dt.rounds}r) |c| = 2^${lt.correlation_log2 ?? '-'}</span>
+        <span class="badge ${cx.valid_attack ? 'good' : 'warn'}">KR: D=2^${cx.data_log2}, T=2^${cx.time_total_log2}</span>
+      </div>`;
+    document.getElementById('audit-findings').innerHTML = '<ul>' + (data.findings || []).map(f => `<li>${f}</li>`).join('') + '</ul>';
+    document.getElementById('audit-sac').innerHTML = '<strong>雪崩扩散（SAC）曲线：</strong>' +
+      (data.avalanche_curve || []).map(p => `<div class="small">R${p.round}: 平均翻转 ${p.mean_hamming_weight}/${data.spec.block_bits} bit (ratio=${p.sac_ratio}, gap=${p.ideal_gap})</div>`).join('');
+
+    document.getElementById('viz-card').style.display = 'block';
+    document.getElementById('custom-svg').innerHTML = data.diagram_svg || '';
+    document.getElementById('custom-tikz').textContent = data.diagram_tikz || '';
+
+    document.getElementById('bench-card').style.display = 'block';
+    const bRows = (data.benchmarks || []).map((b, i) => `<tr style="${i === 0 ? 'font-weight:bold' : ''}"><td>${b.cipher}</td><td>${b.block_bits}b</td><td>${b.sbox_du}</td><td>${b.sbox_lin}</td><td>${b.sbox_bu}</td><td>${b.sbox_deg}</td><td>${b.diff_w_per_r}</td><td>${b.lin_c_per_r}</td><td>${b.total_rounds}r</td></tr>`).join('');
+    document.getElementById('bench-table').innerHTML = `<thead><tr><th>算法</th><th>分组</th><th>DU</th><th>LIN</th><th>BU</th><th>ANF 次</th><th>差分权重/轮</th><th>线性相关性/轮</th><th>总轮数</th></tr></thead><tbody>${bRows}</tbody>`;
+
+    document.getElementById('formal-card').style.display = 'block';
+    document.getElementById('custom-smt2').textContent = (data.formal_models || {}).smt2 || '';
+    document.getElementById('custom-cnf').textContent = (data.formal_models || {}).cnf_preview || '';
+    document.getElementById('custom-mermaid').textContent = data.dag_mermaid || '';
+  } catch (err) {
+    st.textContent = '❌ 请求异常：' + (err && err.message ? err.message : err);
+  } finally {
+    btn.disabled = false;
+  }
+}
+</script>
+{% endblock %}

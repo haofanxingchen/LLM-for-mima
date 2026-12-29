@@ -304,6 +304,11 @@ def _init_llm_client(llm_cfg: Dict[str, Any], selected_model: str) -> Any:
         sig = inspect.signature(LLMClient.__init__)
         if "provider" in sig.parameters:
             kwargs["provider"] = str(llm_cfg.get("provider") or "")
+        if "fallbacks" in sig.parameters:
+            from ..config import resolve_fallback_endpoints
+
+            tier = "reasoning" if selected_model == str(llm_cfg.get("reasoning_model") or "") else "default"
+            kwargs["fallbacks"] = resolve_fallback_endpoints(llm_cfg, tier=tier)
     except (TypeError, ValueError):
         pass
     return LLMClient(**kwargs)
@@ -546,7 +551,10 @@ def run_agent(
                     "session_id": session_id, "model": selected_model}
 
         step_model, step_phase = _step_model_for(step)
-        messages, _ = sessions.compact_messages(messages, max_chars=200_000, keep_last=12)
+        ctx_budget = max(16000, int(llm_cfg.get("context_budget_chars", 96000) or 96000))
+        messages, compacted_flag = sessions.compact_messages(messages, max_chars=ctx_budget, keep_last=10)
+        if compacted_flag:
+            _emit({"type": "context_compacted", "step": step + 1, "budget_chars": ctx_budget, "messages_count": len(messages)})
         outbound_messages = sanitize_messages_for_model(
             messages,
             model=step_model,
@@ -570,7 +578,12 @@ def run_agent(
             return {"status": "llm_error", "summary": str(exc), "messages": messages,
                     "session_id": session_id, "model": step_model}
 
-        usage.record_usage(conn, llm_cfg.get("provider"), step_model, "agent", data)
+        used_prov = (data.get("_failover") or {}).get("to_provider") or llm_cfg.get("provider")
+        used_mod = (data.get("_failover") or {}).get("to_model") or step_model
+        if data.get("_failover"):
+            _log(conn, "agent_failover", f"主模型故障转移：{data['_failover'].get('from_model')} -> {used_prov}/{used_mod}")
+            _emit({"type": "llm_failover", **data["_failover"]})
+        usage.record_usage(conn, used_prov, used_mod, "agent", data)
         usage_obj = data.get("usage") or {}
         tokens_used += int(usage_obj.get("total_tokens") or 0)
         choice = (data.get("choices") or [{}])[0]

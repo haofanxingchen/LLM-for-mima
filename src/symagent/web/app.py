@@ -1,11 +1,14 @@
 from __future__ import annotations
 
+import hmac
 import json
+import os
 import re
 from pathlib import Path
 from typing import Any, Dict
+from urllib.parse import urlparse
 
-from flask import Flask, abort, flash, g, jsonify, redirect, render_template, request, url_for
+from flask import Flask, Response, abort, flash, g, jsonify, make_response, redirect, render_template, request, url_for
 
 from .. import blind_review as blind_review_lib, campaign as campaign_lib, capabilities, contracts, copilot as copilot_lib, coverage as coverage_lib, db_audit as db_audit_lib, evidence as evidence_lib, game as game_lib, graph as graph_lib, health as health_lib, kb, kb_extract as kb_extract_lib, library as library_lib, literature as literature_lib, living_memory as living_memory_lib, long_horizon as long_horizon_lib, memory as memory_lib, novelty as novelty_lib, plans as plans_lib, review as review_lib, roles as roles_lib, scorecard as scorecard_lib, team as team_lib, usage as usage_lib, web_console as web_console_lib, web_jobs as web_jobs_lib
 from .. import skills as skills_lib
@@ -127,6 +130,188 @@ def create_app(db_path: Path | None = None) -> Flask:
             "sbox4_total": len(web_console_lib._sbox_registry()),
             "sbox8_total": len(sbox_analyzer.builtin_8bit_sboxes()),
         }
+
+    @app.before_request
+    def _security_guard():
+        # 1. Optional server/LAN deployment authentication via SYMAGENT_WEB_TOKEN
+        #    (off by default for localhost zero-friction usage; set env var to enforce).
+        expected = (os.environ.get("SYMAGENT_WEB_TOKEN") or str((cfg.get("web") or {}).get("auth_token") or "")).strip()
+        path = request.path or "/"
+        if expected:
+            if path not in ("/login", "/logout", "/api/health") and not path.startswith("/static/"):
+                auth_hdr = (request.headers.get("Authorization") or "").strip()
+                bearer = auth_hdr[7:].strip() if auth_hdr.lower().startswith("bearer ") else ""
+                supplied = (
+                    bearer
+                    or (request.headers.get("X-SymAgent-Token") or "").strip()
+                    or (request.cookies.get("symagent_token") or "").strip()
+                )
+                if not supplied or not hmac.compare_digest(supplied, expected):
+                    if path.startswith("/api/"):
+                        return jsonify({"ok": False, "error": "unauthorized: set Bearer token or X-SymAgent-Token"}), 401
+                    return redirect(url_for("login_page", next=request.full_path))
+
+        # 2. Cross-origin CSRF guard on mutating API routes when browser Origin header is present
+        if request.method in ("POST", "PUT", "DELETE", "PATCH") and path.startswith("/api/"):
+            origin = (request.headers.get("Origin") or "").strip()
+            if origin:
+                orig_host = urlparse(origin).netloc.lower()
+                req_host = (request.host or "").lower()
+                if orig_host and req_host and orig_host != req_host:
+                    return jsonify({"ok": False, "error": f"cross-origin request blocked ({orig_host} != {req_host})"}), 403
+
+    @app.route("/login", methods=["GET", "POST"])
+    def login_page():
+        expected = (os.environ.get("SYMAGENT_WEB_TOKEN") or str((cfg.get("web") or {}).get("auth_token") or "")).strip()
+        if not expected:
+            return redirect(url_for("index"))
+        err = ""
+        if request.method == "POST":
+            tok = (request.form.get("token") or "").strip()
+            if tok and hmac.compare_digest(tok, expected):
+                nxt = (request.form.get("next") or "/").strip()
+                if not nxt.startswith("/") or nxt.startswith("//"):
+                    nxt = "/"
+                resp = make_response(redirect(nxt))
+                resp.set_cookie("symagent_token", tok, httponly=True, samesite="Lax")
+                return resp
+            err = "访问口令无效，请核对 SYMAGENT_WEB_TOKEN。"
+        nxt_q = request.args.get("next") or "/"
+        html = (
+            "<!DOCTYPE html><html lang='zh-CN'><head><meta charset='utf-8'><title>SymAgent 登录</title>"
+            "<style>body{background:#0b1220;color:#e2e8f0;font-family:sans-serif;display:flex;justify-content:center;align-items:center;min-height:100vh;margin:0}"
+            ".box{background:#111c30;border:1px solid #243554;border-radius:10px;padding:28px;width:360px}"
+            "input,button{width:100%;box-sizing:border-box;padding:10px;margin-top:10px;border-radius:6px;border:1px solid #334155}"
+            "input{background:#0b1220;color:#f8fafc}button{background:#38bdf8;color:#0b1220;font-weight:bold;border:none;cursor:pointer}</style>"
+            "</head><body><div class='box'><h2>🔐 SymAgent 访问鉴权</h2>"
+            "<p style='font-size:0.88rem;color:#94a3b8'>当前实例已开启 <code>SYMAGENT_WEB_TOKEN</code> 保护。</p>"
+            + (f"<p style='color:#f87171;font-size:0.86rem'>{err}</p>" if err else "")
+            + f"<form method='post'><input type='hidden' name='next' value='{nxt_q}'>"
+            "<input type='password' name='token' placeholder='输入访问口令 (SYMAGENT_WEB_TOKEN)' autofocus required>"
+            "<button type='submit'>解锁进入</button></form></div></body></html>"
+        )
+        return Response(html, mimetype="text/html")
+
+    @app.route("/logout")
+    def logout_page():
+        resp = make_response(redirect(url_for("login_page")))
+        resp.delete_cookie("symagent_token")
+        return resp
+
+    @app.route("/api/health")
+    def api_health():
+        return jsonify({
+            "ok": True,
+            "platform": cfg["platform"]["name"],
+            "version": cfg["platform"]["version"],
+            "auth_enabled": bool((os.environ.get("SYMAGENT_WEB_TOKEN") or str((cfg.get("web") or {}).get("auth_token") or "")).strip()),
+        })
+
+    @app.route("/api/quick-jump")
+    def api_quick_jump():
+        """Global Ctrl+K command palette search across pages, 350 ciphers, and 1,050 papers."""
+        q = (request.args.get("q") or "").strip()
+        ql = q.lower()
+        conn = get_db()
+        pages = [
+            {"title": "✨ 智能副驾 Copilot", "url": "/copilot", "kind": "page", "desc": "DeepSeek R1/V3 混合编排 · 实时 SSE 流式研究"},
+            {"title": "🧬 自定义密码零代码体检 (Designer)", "url": "/designer", "kind": "page", "desc": "YAML/JSON 自定义 SPN 一键 S 盒/雪崩/CP-SAT/TikZ 体检"},
+            {"title": "🔑 自动化密钥恢复缝合 & Joint CP-SAT 实验室", "url": "/key-recovery-lab", "kind": "page", "desc": "24 算法 × 3 范式 + SVG/LaTeX TikZ 论文传播图"},
+            {"title": "⚙️ 模型与系统配置中心 (/settings)", "url": "/settings", "kind": "page", "desc": "DeepSeek 路由、Failover 容灾链、连通性测试"},
+            {"title": "👥 多角色研究团队 (/team)", "url": "/team", "kind": "page", "desc": "SSE 实时多角色协同与失败单步重试"},
+            {"title": "📚 全文 PDF 文献库 (/library)", "url": "/library", "kind": "page", "desc": "拖放 PDF 上传、知识卡蒸馏、攻击轮数 KB Diff 抽取"},
+            {"title": "🧮 ZK 素域 Gröbner / CICO 实验室", "url": "/zk-algebraic-lab", "kind": "page", "desc": "MiMC / Poseidon2 / Anemoi 素域求根与复杂度"},
+            {"title": "🧪 SymAgent-Eval-40 消融评测", "url": "/eval-bench", "kind": "page", "desc": "Config A/B/C 40 题对照与 --live-llm 评测"},
+            {"title": "📊 科学基准证据报告", "url": "/benchmarks-report", "kind": "page", "desc": "20 项全核验基准报告"},
+            {"title": "⚔️ 全算法攻击轮数总览", "url": "/attack-rounds", "kind": "page", "desc": "350 算法最优轮数与安全裕度"},
+            {"title": "🕸️ 全平台知识图谱", "url": "/graph", "kind": "page", "desc": "0 孤立节点算法-文献-攻击关联图"},
+            {"title": "📊 LLM 用量与 DeepSeek 缓存监控", "url": "/usage", "kind": "page", "desc": "KV 缓存命中率与费用统计"},
+            {"title": "📦 下载论文/毕设附录包 (.zip)", "url": "/api/export/thesis-pack.zip", "kind": "page", "desc": "LaTeX 表格 + SVG/TikZ 图 + 1,050 BibTeX + SHA-256"},
+        ]
+        matched_pages = [
+            p for p in pages
+            if not ql or ql in p["title"].lower() or ql in p["desc"].lower() or ql in p["url"].lower()
+        ][:8]
+        items = list(matched_pages)
+        if ql:
+            c_rows = query(
+                conn,
+                "SELECT slug, name, family, block_bits, rounds FROM ciphers "
+                "WHERE lower(slug) LIKE ? OR lower(name) LIKE ? OR lower(family) LIKE ? "
+                "ORDER BY CASE WHEN lower(slug)=? THEN 0 WHEN lower(slug) LIKE ? THEN 1 ELSE 2 END, name LIMIT 8",
+                (f"%{ql}%", f"%{ql}%", f"%{ql}%", ql, f"{ql}%"),
+            )
+            for r in c_rows:
+                items.append({
+                    "title": f"🔐 {r['name']} ({r['slug']})",
+                    "url": f"/ciphers/{r['slug']}",
+                    "kind": "cipher",
+                    "desc": f"{r['family'] or '-'} · {r['block_bits'] or '-'}b · {r['rounds'] or '-'}r",
+                })
+            p_rows = query(
+                conn,
+                "SELECT slug, title, year, venue FROM papers "
+                "WHERE lower(slug) LIKE ? OR lower(title) LIKE ? ORDER BY year DESC LIMIT 6",
+                (f"%{ql}%", f"%{ql}%"),
+            )
+            for r in p_rows:
+                items.append({
+                    "title": f"📄 {str(r['title'])[:72]}",
+                    "url": f"/literature?q={r['slug']}",
+                    "kind": "paper",
+                    "desc": f"{r['year'] or '-'} · {r['venue'] or '-'} · {r['slug']}",
+                })
+            items.append({
+                "title": f"🚀 发给智能副驾分析：{q[:48]}",
+                "url": url_for("copilot_page", prompt=q, autorun=1),
+                "kind": "copilot",
+                "desc": "立即启动自动规划、求解器核验与证据报告生成",
+            })
+        return jsonify({"ok": True, "query": q, "items": items})
+
+    @app.route("/designer")
+    def designer_page():
+        import yaml as _yaml
+        from ..analysis import custom_cipher_auditor
+
+        tpls = custom_cipher_auditor.CUSTOM_CIPHER_TEMPLATES
+        default_tpl = tpls["present_custom_sbox"]
+        default_yaml = _yaml.safe_dump(default_tpl, allow_unicode=True, sort_keys=False)
+        return render_template(
+            "designer.html",
+            templates=tpls,
+            templates_json=json.dumps(tpls, ensure_ascii=False),
+            default_yaml=default_yaml,
+        )
+
+    @app.route("/api/designer/audit", methods=["POST"])
+    def api_designer_audit():
+        from ..analysis import custom_cipher_auditor
+
+        payload = request.get_json(silent=True) or {}
+        spec_raw = payload.get("spec") if "spec" in payload else payload.get("spec_text")
+        if not spec_raw:
+            return jsonify({"ok": False, "error": "missing spec or spec_text"}), 400
+        try:
+            dr = max(2, min(8, int(payload.get("dist_rounds") or 3)))
+            ri = max(0, min(2, int(payload.get("r_in") if payload.get("r_in") is not None else 1)))
+            ro = max(0, min(2, int(payload.get("r_out") if payload.get("r_out") is not None else 1)))
+            res = custom_cipher_auditor.audit_custom_cipher(spec_raw, dist_rounds=dr, r_in=ri, r_out=ro)
+            return jsonify(res)
+        except Exception as exc:
+            return jsonify({"ok": False, "error": str(exc)}), 400
+
+    @app.route("/api/library/<paper_id>/extract-attacks", methods=["POST"])
+    def api_library_extract_attacks(paper_id: str):
+        payload = request.get_json(silent=True) or {}
+        mode = str(payload.get("mode") or "auto").strip().lower()
+        if mode not in ("auto", "llm", "heuristic"):
+            mode = "auto"
+        apply_flag = bool(payload.get("apply", False))
+        res = kb_extract_lib.extract_from_library_paper(
+            get_db(), paper_id, mode=mode, apply=apply_flag
+        )
+        return jsonify(res), (200 if res.get("ok") else 404)
 
     @app.route("/")
     def index():
@@ -2491,16 +2676,19 @@ def create_app(db_path: Path | None = None) -> Flask:
 
         cipher = request.args.get("cipher", "present").strip().lower()
         attack_mode = request.args.get("attack_mode", "differential").strip().lower()
+        include_diagrams = request.args.get("include_diagrams", "0").strip().lower() in ("1", "true", "yes")
         try:
             dr_raw = request.args.get("dist_rounds", "").strip()
             dr = max(1, min(32, int(dr_raw))) if dr_raw else None
             ri = max(0, min(4, int(request.args.get("r_in", "1"))))
             ro = max(0, min(4, int(request.args.get("r_out", "1"))))
-            return jsonify(
-                key_recovery_stitcher.stitch_key_recovery(
-                    cipher, dist_rounds=dr, r_in=ri, r_out=ro, attack_mode=attack_mode
-                )
+            res = key_recovery_stitcher.stitch_key_recovery(
+                cipher, dist_rounds=dr, r_in=ri, r_out=ro, attack_mode=attack_mode
             )
+            if include_diagrams:
+                res["diagram_svg"] = key_recovery_stitcher.render_attack_svg(res)
+                res["diagram_tikz"] = key_recovery_stitcher.render_attack_tikz(res)
+            return jsonify(res)
         except Exception as exc:
             return jsonify({"error": str(exc)}), 400
 
@@ -2509,16 +2697,53 @@ def create_app(db_path: Path | None = None) -> Flask:
         from ..analysis import key_recovery_stitcher
 
         cipher = request.args.get("cipher", "present").strip().lower()
+        attack_mode = request.args.get("attack_mode", "differential").strip().lower()
         sweep = request.args.get("sweep", "0").strip().lower() in ("1", "true", "yes")
+        include_diagrams = request.args.get("include_diagrams", "0").strip().lower() in ("1", "true", "yes")
         try:
             tr = max(3, min(8, int(request.args.get("total_rounds", "5"))))
             if sweep:
-                return jsonify(key_recovery_stitcher.joint_sweep_spn_splits(cipher, total_rounds=tr))
+                return jsonify(
+                    key_recovery_stitcher.joint_sweep_spn_splits(cipher, total_rounds=tr, attack_mode=attack_mode)
+                )
             ri = max(0, min(3, int(request.args.get("r_in", "1"))))
             ro = max(0, min(3, int(request.args.get("r_out", "1"))))
-            return jsonify(
-                key_recovery_stitcher.joint_optimize_spn_key_recovery(cipher, total_rounds=tr, r_in=ri, r_out=ro)
+            res = key_recovery_stitcher.joint_optimize_spn_key_recovery(
+                cipher, total_rounds=tr, r_in=ri, r_out=ro, attack_mode=attack_mode
             )
+            if include_diagrams:
+                res["diagram_svg"] = key_recovery_stitcher.render_attack_svg(res)
+                res["diagram_tikz"] = key_recovery_stitcher.render_attack_tikz(res)
+            return jsonify(res)
+        except Exception as exc:
+            return jsonify({"error": str(exc)}), 400
+
+    @app.route("/api/key-recovery/diagram.<fmt>")
+    def api_key_recovery_diagram(fmt: str):
+        from ..analysis import key_recovery_stitcher
+
+        cipher = request.args.get("cipher", "present").strip().lower()
+        attack_mode = request.args.get("attack_mode", "differential").strip().lower()
+        joint = request.args.get("joint", "0").strip().lower() in ("1", "true", "yes")
+        try:
+            ri = max(0, min(3, int(request.args.get("r_in", "1"))))
+            ro = max(0, min(3, int(request.args.get("r_out", "1"))))
+            dr_raw = request.args.get("dist_rounds", "").strip()
+            dr = max(1, min(32, int(dr_raw))) if dr_raw else None
+            if joint:
+                tr = max(3, min(8, int(request.args.get("total_rounds") or (ri + ro + (dr or 3)))))
+                res = key_recovery_stitcher.joint_optimize_spn_key_recovery(
+                    cipher, total_rounds=tr, r_in=ri, r_out=ro, attack_mode=attack_mode
+                )
+            else:
+                res = key_recovery_stitcher.stitch_key_recovery(
+                    cipher, dist_rounds=dr, r_in=ri, r_out=ro, attack_mode=attack_mode
+                )
+            if fmt == "svg":
+                return Response(key_recovery_stitcher.render_attack_svg(res), mimetype="image/svg+xml")
+            if fmt == "tex":
+                return Response(key_recovery_stitcher.render_attack_tikz(res), mimetype="text/plain; charset=utf-8")
+            return jsonify({"error": "fmt must be svg or tex"}), 400
         except Exception as exc:
             return jsonify({"error": str(exc)}), 400
 

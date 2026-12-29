@@ -237,6 +237,7 @@ class LLMClient:
         max_retries: int = 2,
         retry_backoff: float = 1.5,
         provider: str = "",
+        fallbacks: Optional[List[Dict[str, Any]]] = None,
     ):
         self.base_url = base_url.rstrip("/")
         self.api_key = api_key
@@ -245,6 +246,10 @@ class LLMClient:
         self.timeout = timeout
         self.max_retries = max(0, int(max_retries))
         self.retry_backoff = max(0.0, float(retry_backoff))
+        self.fallbacks: List[Dict[str, Any]] = [dict(fb) for fb in (fallbacks or []) if isinstance(fb, dict) and fb.get("base_url") and fb.get("model")]
+        self.last_used_provider: str = provider
+        self.last_used_model: str = model
+        self.failover_events: List[Dict[str, Any]] = []
         self.profile = detect_model_profile(model, self.base_url, provider)
 
     def _headers(self) -> Dict[str, str]:
@@ -345,7 +350,18 @@ class LLMClient:
             return resp
         raise LLMError(f"LLM request failed: {last_exc}")
 
-    def chat(
+    @staticmethod
+    def _is_failover_eligible(exc: Exception) -> bool:
+        msg = str(exc).lower()
+        return any(
+            marker in msg
+            for marker in (
+                "http 429", "http 500", "http 502", "http 503", "http 504",
+                "rate limit", "overloaded", "request failed", "timed out", "connection",
+            )
+        )
+
+    def _chat_direct(
         self,
         messages: List[Dict[str, Any]],
         tools: Optional[List[Dict[str, Any]]] = None,
@@ -373,7 +389,64 @@ class LLMClient:
             raise LLMError(f"LLM returned non-JSON: {resp.text[:800]}") from exc
         if "error" in data:
             raise LLMError(f"LLM error: {data['error']}")
+        self.last_used_provider = self.provider
+        self.last_used_model = self.model
         return data
+
+    def chat(
+        self,
+        messages: List[Dict[str, Any]],
+        tools: Optional[List[Dict[str, Any]]] = None,
+        temperature: float = 0.1,
+        max_tokens: Optional[int] = None,
+        response_format: Optional[Dict[str, Any]] = None,
+    ) -> Dict[str, Any]:
+        try:
+            return self._chat_direct(
+                messages,
+                tools=tools,
+                temperature=temperature,
+                max_tokens=max_tokens,
+                response_format=response_format,
+            )
+        except LLMError as primary_exc:
+            if not self.fallbacks or not self._is_failover_eligible(primary_exc):
+                raise
+            last_err: Exception = primary_exc
+            for fb in self.fallbacks:
+                fb_client = LLMClient(
+                    base_url=str(fb["base_url"]),
+                    api_key=str(fb.get("api_key") or ""),
+                    model=str(fb["model"]),
+                    timeout=self.timeout,
+                    max_retries=min(1, self.max_retries),
+                    retry_backoff=self.retry_backoff,
+                    provider=str(fb.get("provider") or ""),
+                )
+                try:
+                    data = fb_client._chat_direct(
+                        messages,
+                        tools=tools,
+                        temperature=temperature,
+                        max_tokens=max_tokens,
+                        response_format=response_format,
+                    )
+                    ev = {
+                        "from_provider": self.provider or self.base_url,
+                        "from_model": self.model,
+                        "to_provider": fb_client.provider or fb_client.base_url,
+                        "to_model": fb_client.model,
+                        "reason": str(primary_exc)[:240],
+                    }
+                    self.failover_events.append(ev)
+                    self.last_used_provider = fb_client.provider
+                    self.last_used_model = fb_client.model
+                    data = dict(data)
+                    data["_failover"] = ev
+                    return data
+                except LLMError as fb_exc:
+                    last_err = fb_exc
+            raise last_err
 
     def chat_json(
         self,
@@ -407,21 +480,23 @@ class LLMClient:
         timeout: Optional[int] = None,
         model_override: Optional[str] = None,
     ) -> "LLMClient":
-        """Build an LLMClient from platform config with DeepSeek fast/reasoning tier routing."""
-        if llm_cfg is None:
-            from ..config import load_config
+        """Build an LLMClient from platform config with DeepSeek fast/reasoning tier routing + failover chain."""
+        from ..config import load_config, resolve_fallback_endpoints
 
+        if llm_cfg is None:
             llm_cfg = load_config().get("llm") or {}
         model = str(model_override or resolve_tier_model(llm_cfg, tier=tier))
+        fallbacks = resolve_fallback_endpoints(llm_cfg, tier=tier)
         return cls(
             base_url=str(llm_cfg.get("base_url") or ""),
             api_key=str(llm_cfg.get("api_key") or ""),
             model=model,
             timeout=int(timeout if timeout is not None else (llm_cfg.get("timeout") or 180)),
             provider=str(llm_cfg.get("provider") or ""),
+            fallbacks=fallbacks,
         )
 
-    def chat_stream(
+    def _chat_stream_direct(
         self,
         messages: List[Dict[str, Any]],
         tools: Optional[List[Dict[str, Any]]] = None,
@@ -457,6 +532,8 @@ class LLMClient:
                 resp.close()
             if "error" in data:
                 raise LLMError(f"LLM error: {data['error']}")
+            self.last_used_provider = self.provider
+            self.last_used_model = self.model
             return data
 
         content_parts: List[str] = []
@@ -551,12 +628,71 @@ class LLMClient:
         if tool_calls_by_index:
             msg["tool_calls"] = [tool_calls_by_index[k] for k in sorted(tool_calls_by_index)]
 
+        self.last_used_provider = self.provider
+        self.last_used_model = self.model
         return {
             "id": response_id,
             "model": response_model,
             "choices": [{"index": 0, "message": msg, "finish_reason": finish_reason or "stop"}],
             "usage": usage_data,
         }
+
+    def chat_stream(
+        self,
+        messages: List[Dict[str, Any]],
+        tools: Optional[List[Dict[str, Any]]] = None,
+        temperature: float = 0.1,
+        max_tokens: Optional[int] = None,
+        on_event: Optional[Callable[[Dict[str, Any]], None]] = None,
+    ) -> Dict[str, Any]:
+        try:
+            return self._chat_stream_direct(
+                messages,
+                tools=tools,
+                temperature=temperature,
+                max_tokens=max_tokens,
+                on_event=on_event,
+            )
+        except LLMError as primary_exc:
+            if not self.fallbacks or not self._is_failover_eligible(primary_exc):
+                raise
+            last_err: Exception = primary_exc
+            for fb in self.fallbacks:
+                fb_client = LLMClient(
+                    base_url=str(fb["base_url"]),
+                    api_key=str(fb.get("api_key") or ""),
+                    model=str(fb["model"]),
+                    timeout=self.timeout,
+                    max_retries=min(1, self.max_retries),
+                    retry_backoff=self.retry_backoff,
+                    provider=str(fb.get("provider") or ""),
+                )
+                try:
+                    ev = {
+                        "from_provider": self.provider or self.base_url,
+                        "from_model": self.model,
+                        "to_provider": fb_client.provider or fb_client.base_url,
+                        "to_model": fb_client.model,
+                        "reason": str(primary_exc)[:240],
+                    }
+                    if on_event:
+                        on_event({"type": "llm_failover", **ev})
+                    data = fb_client._chat_stream_direct(
+                        messages,
+                        tools=tools,
+                        temperature=temperature,
+                        max_tokens=max_tokens,
+                        on_event=on_event,
+                    )
+                    self.failover_events.append(ev)
+                    self.last_used_provider = fb_client.provider
+                    self.last_used_model = fb_client.model
+                    data = dict(data)
+                    data["_failover"] = ev
+                    return data
+                except LLMError as fb_exc:
+                    last_err = fb_exc
+            raise last_err
 
 
 def resolve_tier_model(llm_cfg: Dict[str, Any], tier: str = "default") -> str:
@@ -586,6 +722,10 @@ def create_llm_client(
         sig = inspect.signature(client_cls.__init__)
         if "provider" in sig.parameters:
             kwargs["provider"] = str(llm_cfg.get("provider") or "")
+        if "fallbacks" in sig.parameters:
+            from ..config import resolve_fallback_endpoints
+
+            kwargs["fallbacks"] = resolve_fallback_endpoints(llm_cfg, tier=tier)
     except (TypeError, ValueError):
         pass
     client = client_cls(

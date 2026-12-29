@@ -41,10 +41,11 @@ jobs:
         run: |
           symagent init
 
-      - name: Validate KB and run doctor check
+      - name: Validate KB, verify ciphers, and run 17-dim KB audit
         run: |
           symagent validate
           symagent verify
+          symagent kb-audit
 
       - name: Run pytest
         run: |

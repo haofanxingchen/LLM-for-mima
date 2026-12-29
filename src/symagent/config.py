@@ -43,6 +43,8 @@ DEFAULTS: Dict[str, Any] = {
         "stream": False,
         "dynamic_tool_routing": True,
         "hybrid_deepseek": False,
+        "fallback_providers": [],
+        "context_budget_chars": 96000,
         "timeout": 180,
     },
     "web": {
@@ -131,6 +133,18 @@ def load_config() -> Dict[str, Any]:
         llm["dynamic_tool_routing"] = os.environ["SYMAGENT_DYNAMIC_TOOLS"].strip().lower() in ("1", "true", "yes", "on")
     if "SYMAGENT_HYBRID_DEEPSEEK" in os.environ:
         llm["hybrid_deepseek"] = os.environ["SYMAGENT_HYBRID_DEEPSEEK"].strip().lower() in ("1", "true", "yes", "on")
+    if "SYMAGENT_LLM_FALLBACK_PROVIDERS" in os.environ:
+        raw_fb = os.environ["SYMAGENT_LLM_FALLBACK_PROVIDERS"]
+        llm["fallback_providers"] = [p.strip() for p in raw_fb.split(",") if p.strip()]
+    elif isinstance(llm.get("fallback_providers"), str):
+        llm["fallback_providers"] = [p.strip() for p in llm["fallback_providers"].split(",") if p.strip()]
+    elif not isinstance(llm.get("fallback_providers"), list):
+        llm["fallback_providers"] = []
+    if "SYMAGENT_CONTEXT_BUDGET_CHARS" in os.environ:
+        try:
+            llm["context_budget_chars"] = max(16000, int(os.environ["SYMAGENT_CONTEXT_BUDGET_CHARS"]))
+        except ValueError:
+            pass
     llm["supports_prefix_cache"] = bool(provider.get("supports_prefix_cache", "deepseek" in str(llm.get("base_url", "")).lower()))
     llm["supports_streaming"] = bool(provider.get("supports_streaming", True))
     key_env = os.environ.get(
@@ -171,6 +185,51 @@ def list_providers() -> Dict[str, Dict[str, Any]]:
         return {}
     raw = yaml.safe_load(PROVIDERS_PATH.read_text(encoding="utf-8")) or {}
     return dict(raw.get("providers") or {})
+
+
+def resolve_fallback_endpoints(llm_cfg: Dict[str, Any], *, tier: str = "default") -> list[Dict[str, str]]:
+    """Resolve configured fallback provider names into ready-to-call endpoint dicts."""
+    names = llm_cfg.get("fallback_providers") or []
+    if isinstance(names, str):
+        names = [p.strip() for p in names.split(",") if p.strip()]
+    if not names:
+        return []
+    presets = list_providers()
+    active_prov = str(llm_cfg.get("provider") or "").strip().lower()
+    t = str(tier or "default").strip().lower()
+    endpoints: list[Dict[str, str]] = []
+    seen: set[str] = set()
+    for raw_name in names:
+        pname = str(raw_name or "").strip().lower()
+        if not pname or pname == active_prov or pname in seen:
+            continue
+        preset = presets.get(pname)
+        if not isinstance(preset, dict):
+            continue
+        base_url = str(preset.get("base_url") or "").strip()
+        if not base_url:
+            continue
+        key_env = str(preset.get("api_key_env") or "").strip()
+        api_key = os.environ.get(key_env, "") if key_env else ""
+        # Require a key for cloud providers; local ollama works without a key.
+        if not api_key and pname != "ollama":
+            continue
+        if t == "reasoning":
+            model = str(preset.get("reasoning_model") or preset.get("model") or "").strip()
+        elif t == "fast":
+            model = str(preset.get("fast_model") or preset.get("model") or "").strip()
+        else:
+            model = str(preset.get("model") or "").strip()
+        if not model:
+            continue
+        seen.add(pname)
+        endpoints.append({
+            "provider": pname,
+            "base_url": base_url,
+            "api_key": api_key,
+            "model": model,
+        })
+    return endpoints
 
 
 def mask_secret(secret: str) -> str:
@@ -223,9 +282,15 @@ def save_llm_settings(
             val = str(updates[k]).strip()
             if val or k == "provider":
                 llm_sec[k] = val
-    for k in ("max_tokens", "reasoning_max_tokens", "max_tool_rounds", "timeout"):
+    for k in ("max_tokens", "reasoning_max_tokens", "max_tool_rounds", "timeout", "context_budget_chars"):
         if k in updates and updates[k] not in (None, ""):
             llm_sec[k] = max(1, int(updates[k]))
+    if "fallback_providers" in updates and updates["fallback_providers"] is not None:
+        raw_fb = updates["fallback_providers"]
+        if isinstance(raw_fb, str):
+            llm_sec["fallback_providers"] = [p.strip() for p in raw_fb.split(",") if p.strip()]
+        elif isinstance(raw_fb, list):
+            llm_sec["fallback_providers"] = [str(p).strip() for p in raw_fb if str(p).strip()]
     if "temperature" in updates and updates["temperature"] not in (None, ""):
         llm_sec["temperature"] = max(0.0, min(2.0, float(updates["temperature"])))
     for k in ("dynamic_tool_routing", "stream", "hybrid_deepseek"):
