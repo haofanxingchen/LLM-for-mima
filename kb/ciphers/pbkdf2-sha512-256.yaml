@@ -1,0 +1,45 @@
+cipher:
+  slug: pbkdf2-sha512-256
+  name: PBKDF2-HMAC-SHA-512/256
+  family: mac
+  year: 2012
+  block_bits: 256
+  key_bits: 256
+  rounds: 80
+  standard: RFC 8018 / NIST SP 800-132
+  verified: true
+  description: 基于 64-bit 抗长度扩展 SHA-512/256 的 RFC 8018 迭代口令密钥派生函数，与 hashlib.pbkdf2_hmac
+    逐比特一致。
+  structure: RFC 8018 iterated HMAC-SHA-512/256 XOR chain
+  spec:
+    block_bits: 256
+    key_bits: 256
+    rounds: 80
+    architecture: mac
+    round_function: RFC 8018 iterated HMAC-SHA-512/256 XOR chain
+    key_schedule: Password-keyed HMAC + INT(i) salt binding
+    round_constants: FIPS 180-4 SHA-512/256 IV + big-endian block counter
+    linear_layer: 64-bit ARX SHA-512 compression + iterated XOR
+variants:
+- name: PBKDF2-HMAC-SHA-512/256
+  block_bits: 256
+  key_bits: 256
+  rounds: 80
+components:
+- kind: mode
+  name: RFC 8018 iterated HMAC-SHA-512/256 XOR chain
+  details: RFC 8018 / NIST SP 800-132
+test_vectors:
+- variant: PBKDF2-HMAC-SHA-512/256
+  key_hex: 70617373776f7264
+  plaintext_hex: 73616c74
+  ciphertext_hex: f7e4fb1d98c78b615f585f974af8cd97651a244f4c5004189d136fed65652fa0
+  verified: true
+  source: stdlib pbkdf2_hmac SHA-512/256 c=1000 KAT
+- variant: PBKDF2-HMAC-SHA-512/256
+  key_hex: 70617373776f7264
+  iv_hex: 73616c74
+  plaintext_hex: ''
+  ciphertext_hex: f7e4fb1d98c78b615f585f974af8cd97651a244f4c5004189d136fed65652fa0
+  verified: true
+  source: stdlib pbkdf2_hmac SHA-512/256 nonce-salt KAT

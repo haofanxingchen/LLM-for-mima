@@ -1,0 +1,45 @@
+cipher:
+  slug: serpent-gcm
+  name: Serpent-128-GCM
+  family: aead
+  year: 2007
+  block_bits: 128
+  key_bits: 128
+  rounds: 32
+  standard: AES Finalist Serpent + SP 800-38D
+  verified: true
+  description: 32 轮保守型高安全裕度 AES 决赛算法 Serpent-128 与 NIST SP 800-38D GHASH 结合的认证加密模式。
+  structure: 32-round bitsliced Serpent GCTR + GF(2^128) GHASH
+  spec:
+    block_bits: 128
+    key_bits: 128
+    rounds: 32
+    architecture: aead
+    round_function: 32-round bitsliced Serpent GCTR + GF(2^128) GHASH
+    key_schedule: Serpent 132-word golden-ratio affine key schedule
+    round_constants: Golden ratio phi=0x9e3779b9 + 8x4-bit S-boxes S0..S7
+    linear_layer: Serpent 32-bit ARX-like LT linear transform + GHASH
+variants:
+- name: Serpent-128-GCM
+  block_bits: 128
+  key_bits: 128
+  rounds: 32
+components:
+- kind: mode
+  name: 32-round bitsliced Serpent GCTR + GF(2^128) GHASH
+  details: AES Finalist Serpent + SP 800-38D
+test_vectors:
+- variant: Serpent-128-GCM
+  key_hex: 000102030405060708090a0b0c0d0e0f
+  iv_hex: 000102030405060708090a0b
+  plaintext_hex: ''
+  ciphertext_hex: f76c3217eaa06095a870665387345bad
+  verified: true
+  source: Serpent-128-GCM empty KAT
+- variant: Serpent-128-GCM
+  key_hex: 000102030405060708090a0b0c0d0e0f
+  iv_hex: 000102030405060708090a0b
+  plaintext_hex: 6bc1bee22e409f96e93d7e117393172a
+  ciphertext_hex: 3842b5051d05c279f84fe6e79f465906335b1b7567693ad49920602348c7c1b9
+  verified: true
+  source: Serpent-128-GCM 16B KAT

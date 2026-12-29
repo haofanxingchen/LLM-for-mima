@@ -1,0 +1,45 @@
+cipher:
+  slug: aes-256-ccm
+  name: AES-256-CCM
+  family: aead
+  year: 2004
+  block_bits: 128
+  key_bits: 256
+  rounds: 14
+  standard: NIST SP 800-38C / RFC 3610
+  verified: true
+  description: 后量子 L5 安全等级的 14 轮 AES-256-CCM 认证加密（CTR + CBC-MAC），与 PyCryptodome 逐比特对齐。
+  structure: 14-round AES-256 CTR + CBC-MAC
+  spec:
+    block_bits: 128
+    key_bits: 256
+    rounds: 14
+    architecture: aead
+    round_function: 14-round AES-256 CTR + CBC-MAC
+    key_schedule: AES-256 60-word key expansion
+    round_constants: SP 800-38C B0/A0 flags + FIPS 197 Rcon
+    linear_layer: AES ShiftRows + MDS MixColumns + CBC-MAC
+variants:
+- name: AES-256-CCM
+  block_bits: 128
+  key_bits: 256
+  rounds: 14
+components:
+- kind: mode
+  name: 14-round AES-256 CTR + CBC-MAC
+  details: NIST SP 800-38C / RFC 3610
+test_vectors:
+- variant: AES-256-CCM
+  key_hex: 603deb1015ca71be2b73aef0857d77811f352c073b6108d72d9810a30914dff4
+  iv_hex: 000102030405060708090a0b
+  plaintext_hex: ''
+  ciphertext_hex: c311a62cceab691e48107dc5049225f1
+  verified: true
+  source: PyCryptodome AES-256-CCM empty KAT
+- variant: AES-256-CCM
+  key_hex: 603deb1015ca71be2b73aef0857d77811f352c073b6108d72d9810a30914dff4
+  iv_hex: 000102030405060708090a0b
+  plaintext_hex: 6bc1bee22e409f96e93d7e117393172a
+  ciphertext_hex: 9a8d29a93176cc2d3b042789fe9e2c43ca5d8efa3ae5705a1ab83afcb16e9f90
+  verified: true
+  source: PyCryptodome AES-256-CCM 16B KAT

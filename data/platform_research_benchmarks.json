@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-29T09:54:59Z",
+  "generated_at": "2026-12-29T10:47:00Z",
   "seed": 2026,
   "total_elapsed_seconds": 187.925,
   "experiment_1_spn_hull": {
@@ -9451,28 +9451,29 @@
     "elapsed_seconds": 0.353
   },
   "experiment_14_kb_freshness_and_wave10": {
-    "title": "Wave-10 全库 15 维度真实性与时效性自动审计（kb-audit）及 15 项新标准原语实测",
+    "title": "Wave-10 全库 16 维度真实性与时效性自动审计（kb-audit）及 15 项新标准原语实测",
     "kb_freshness_audit": {
-      "passed_checks": 15,
-      "total_checks": 15,
+      "passed_checks": 16,
+      "total_checks": 16,
       "total_issues": 0,
       "all_passed": true,
       "check_totals": {
-        "cipher_specs": 330,
-        "standards_freshness": 235,
-        "papers_metadata_and_dedup": 1020,
-        "paper_repro_alignment": 1020,
-        "attack_benchmarks": 635,
-        "code_templates": 165,
-        "cipher_capability_coverage": 330,
-        "frontier_recency": 309,
-        "placeholder_authors_and_abstracts": 1020,
-        "canonical_id_dedup": 889,
-        "standards_hygiene_and_ids": 235,
-        "three_way_skill_and_receipt_sync": 1020,
-        "attack_provenance_and_year_hygiene": 330,
-        "bibtex_and_kg_sync_integrity": 1020,
-        "semantic_eprint_journal_dedup": 1020
+        "cipher_specs": 350,
+        "standards_freshness": 245,
+        "papers_metadata_and_dedup": 1050,
+        "paper_repro_alignment": 1050,
+        "attack_benchmarks": 655,
+        "code_templates": 175,
+        "cipher_capability_coverage": 350,
+        "frontier_recency": 318,
+        "placeholder_authors_and_abstracts": 1050,
+        "canonical_id_dedup": 919,
+        "standards_hygiene_and_ids": 245,
+        "three_way_skill_and_receipt_sync": 1050,
+        "attack_provenance_and_year_hygiene": 350,
+        "bibtex_and_kg_sync_integrity": 1050,
+        "semantic_eprint_journal_dedup": 1050,
+        "platform_graph_and_method_card_integrity": 56
       }
     },
     "wave10_live_checks": {
@@ -9487,7 +9488,7 @@
       "chaskey8_vs_chaskey12": true
     },
     "all_verified": true,
-    "elapsed_seconds": 4.934
+    "elapsed_seconds": 5.51
   },
   "experiment_15_fpe_sponge_wave11": {
     "title": "Wave-11 4合1 FPE 小域密码分析（/fpe-lab）、4合1 海绵与特征p ZK 实验室（/sponge-lab）、12维深层审计及 15 项新标准原语",
@@ -9509,13 +9510,13 @@
       "quantum_sponges_count": 12
     },
     "kb_audit_12pt": {
-      "passed_checks": 15,
-      "total_checks": 15,
+      "passed_checks": 16,
+      "total_checks": 16,
       "total_issues": 0,
-      "ciphers": 330,
-      "papers": 1020,
-      "standards": 235,
-      "templates": 165
+      "ciphers": 350,
+      "papers": 1050,
+      "standards": 245,
+      "templates": 175
     },
     "wave11_live_checks": {
       "zuc_128_eia3_ts35223": true,
@@ -9528,7 +9529,7 @@
       "aria_cfb_ofb_seed_ctr_cmac": true
     },
     "all_verified": true,
-    "elapsed_seconds": 2.744
+    "elapsed_seconds": 3.45
   },
   "experiment_16_telecom_lab_and_300ciphers": {
     "title": "Wave-12 300 算法里程碑、4合1 3GPP 通信/KDF/宽分组实验室（/telecom-kdf-lab）与 12 维全量取证审计",
@@ -9544,13 +9545,13 @@
       "threefish1024_hd": 495
     },
     "kb_audit_12pt": {
-      "passed_checks": 15,
-      "total_checks": 15,
+      "passed_checks": 16,
+      "total_checks": 16,
       "total_issues": 0,
-      "ciphers": 330,
-      "papers": 1020,
-      "standards": 235,
-      "templates": 165
+      "ciphers": 350,
+      "papers": 1050,
+      "standards": 245,
+      "templates": 175
     },
     "wave12_live_checks": {
       "kasumi_f9_ts35203_f63bd72c": true,
@@ -9564,7 +9565,7 @@
       "rijndael256_threefish1024_xxtea_halfsiphash": true
     },
     "all_verified": true,
-    "elapsed_seconds": 2.751
+    "elapsed_seconds": 3.447
   },
   "experiment_17_1000papers_and_quantum_lab": {
     "title": "Wave-13 1,000 篇文献里程碑、315 算法、Engine #46 量子深度/Simon Q2/雪崩实验室（/quantum-lab）与 14 维深度审计",
@@ -9578,14 +9579,14 @@
       "gost_r3413_a16_exact": true
     },
     "kb_audit_14pt": {
-      "passed_checks": 15,
-      "total_checks": 15,
+      "passed_checks": 16,
+      "total_checks": 16,
       "total_issues": 0,
-      "ciphers": 330,
-      "papers": 1020,
-      "standards": 235,
-      "attacks": 635,
-      "templates": 165
+      "ciphers": 350,
+      "papers": 1050,
+      "standards": 245,
+      "attacks": 655,
+      "templates": 175
     },
     "wave13_live_checks": {
       "gost_r3413_a16_kuznyechik_cmac_exact": true,
@@ -9597,7 +9598,7 @@
       "sha3_kdf_and_hmac_blake2b_stdlib": true
     },
     "all_verified": true,
-    "elapsed_seconds": 3.543
+    "elapsed_seconds": 4.138
   },
   "experiment_18_wave14_masking_1020papers": {
     "title": "Wave-14 330 算法、1,020 严格去重文献、Engine #47 硬件掩码/故障对策实验室（/masking-lab）与 15 维深度审计",
@@ -9616,15 +9617,15 @@
       "sifa_best_sei": 0.5
     },
     "kb_audit_15pt": {
-      "passed_checks": 15,
-      "total_checks": 15,
+      "passed_checks": 16,
+      "total_checks": 16,
       "total_issues": 0,
       "semantic_dedup_passed": true,
-      "ciphers": 330,
-      "papers": 1020,
-      "standards": 235,
-      "attacks": 635,
-      "templates": 165
+      "ciphers": 350,
+      "papers": 1050,
+      "standards": 245,
+      "attacks": 655,
+      "templates": 175
     },
     "wave14_live_checks": {
       "aes256_gcm_tc14_exact": true,
@@ -9635,6 +9636,43 @@
       "blake2_hmac_hkdf_pbkdf2_exact": true
     },
     "all_verified": true,
-    "elapsed_seconds": 2.674
+    "elapsed_seconds": 3.358
+  },
+  "experiment_19_wave15_committing_350ciphers_1050papers": {
+    "title": "Wave-15 350 算法里程碑、1,050 去重文献、Engine #48 密钥承诺/XTS/封装实验室（/committing-lab）、全平台图谱零孤立与 16 维深度审计",
+    "committing_lab": {
+      "labs_verified": 4,
+      "labs_total": 4,
+      "all_verified": true,
+      "gcm_invisible_salamanders_live": true,
+      "ctx_gcm_rejects_wrong_key": true,
+      "ascon_rejects_wrong_key": true,
+      "xts_silent_splice_live": true,
+      "gcm_siv_reject_splice": true,
+      "aes256_kw_1bit_caught": 100,
+      "sm4_kw_1bit_caught": 100
+    },
+    "kb_audit_16pt": {
+      "passed_checks": 16,
+      "total_checks": 16,
+      "total_issues": 0,
+      "full_graph_nodes": 5832,
+      "full_graph_edges": 14673,
+      "full_graph_isolated": 0,
+      "ciphers": 350,
+      "papers": 1050,
+      "standards": 245,
+      "attacks": 655,
+      "templates": 175
+    },
+    "wave15_live_checks": {
+      "aes192_nist_trilogy_exact": true,
+      "aes256_6mode_pq_suite_exact": true,
+      "gost_r3413_5mode_roundtrip_ok": true,
+      "sha512_256_mac_kdf_exact": true,
+      "serpent_twofish_gcm_sm4_kw_ok": true
+    },
+    "all_verified": true,
+    "elapsed_seconds": 3.577
   }
 }

@@ -1,0 +1,45 @@
+cipher:
+  slug: twofish-gcm
+  name: Twofish-128-GCM
+  family: aead
+  year: 2007
+  block_bits: 128
+  key_bits: 128
+  rounds: 16
+  standard: AES Finalist Twofish + SP 800-38D
+  verified: true
+  description: 16 轮密钥相关 S 盒 AES 决赛算法 Twofish-128 与 NIST SP 800-38D GHASH 结合的认证加密模式。
+  structure: 16-round Twofish Feistel GCTR + GF(2^128) GHASH
+  spec:
+    block_bits: 128
+    key_bits: 128
+    rounds: 16
+    architecture: aead
+    round_function: 16-round Twofish Feistel GCTR + GF(2^128) GHASH
+    key_schedule: RS(12,8) key-dependent S-box + 40-word PHT key schedule
+    round_constants: q0/q1 permutations + RS/MDS GF(2^8) matrices
+    linear_layer: Twofish 4x4 MDS + Pseudo-Hadamard Transform + GHASH
+variants:
+- name: Twofish-128-GCM
+  block_bits: 128
+  key_bits: 128
+  rounds: 16
+components:
+- kind: mode
+  name: 16-round Twofish Feistel GCTR + GF(2^128) GHASH
+  details: AES Finalist Twofish + SP 800-38D
+test_vectors:
+- variant: Twofish-128-GCM
+  key_hex: 000102030405060708090a0b0c0d0e0f
+  iv_hex: 000102030405060708090a0b
+  plaintext_hex: ''
+  ciphertext_hex: 3b5381cd49f5d6519f05fd5f71aefb97
+  verified: true
+  source: Twofish-128-GCM empty KAT
+- variant: Twofish-128-GCM
+  key_hex: 000102030405060708090a0b0c0d0e0f
+  iv_hex: 000102030405060708090a0b
+  plaintext_hex: 6bc1bee22e409f96e93d7e117393172a
+  ciphertext_hex: 0d703ce7b5244e9f10b5b674ec89ec5ad542173b20af75fadb9e25b077c681e3
+  verified: true
+  source: Twofish-128-GCM 16B KAT

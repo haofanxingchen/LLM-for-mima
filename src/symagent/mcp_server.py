@@ -49,6 +49,7 @@ from .analysis import (
     rebound_analyzer,
     sbox_analyzer,
     sidechannel_masking_fault_lab,
+    key_wrap_xts_committing_lab,
     sponge_zk_cryptanalysis_lab,
     spn_ciphers,
     spn_hull,
@@ -478,7 +479,7 @@ MCP_TOOLS: List[Dict[str, Any]] = [
     },
     {
         "name": "symagent_kb_freshness_audit",
-        "description": "Run SymAgent's 15-point deep forensic KB Truth, Consistency & Freshness Auditor across all ciphers, standards, papers (real authors, 100% abstracts, cross-domain RFC/DOI/ePrint dedup & semantic ePrint-vs-Journal guard), 3-way paper/SKILL.md/receipt sync, BibTeX & KG sync integrity, attack provenance & year hygiene, local code templates, capabilities coverage, and 2024-2026 frontier recency.",
+        "description": "Run SymAgent's 16-point deep forensic KB Truth, Consistency & Freshness Auditor across all ciphers (canonical families), standards, papers (real authors, 100% abstracts, cross-domain RFC/DOI/ePrint dedup & semantic ePrint-vs-Journal guard), 3-way paper/SKILL.md/receipt sync, BibTeX & KG sync integrity, 56/56 method cards completeness & 0-isolated Full Platform Graph, attack provenance & year hygiene, local code templates, capabilities coverage, and 2024-2026 frontier recency.",
         "inputSchema": {"type": "object", "properties": {}},
     },
     {
@@ -528,6 +529,16 @@ MCP_TOOLS: List[Dict[str, Any]] = [
             "type": "object",
             "properties": {
                 "mode": {"type": "string", "enum": ["all", "boolean_isw_dom_probing_prover", "sbox_multiplicative_complexity_matrix", "fault_countermeasure_dfa_vs_sifa", "wave14_finalist_pq256_parity"], "default": "all"},
+            },
+        },
+    },
+    {
+        "name": "symagent_committing_xts_kw_lab",
+        "description": "Run SymAgent's 4-in-1 Committing AEAD ('Invisible Salamanders'), XTS Disk Encryption & RFC 3394 Key-Wrap Lab: live GF(2^128) multi-key collision against real PyCryptodome AES-GCM vs CTX-GCM & NIST SP 800-232 Ascon-AEAD128, IEEE 1619 XTS-AES-256 silent block-splicing vs AES-256-GCM/SIV, RFC 3394 64-bit AIV tamper detection (100/100 caught on AES-256-KW & SM4-KW), and Wave-15 350-cipher parity audit.",
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "mode": {"type": "string", "enum": ["all", "aead_invisible_salamanders_committing_lab", "xts_malleability_and_tweak_isolation_lab", "rfc3394_key_wrap_integrity_lab", "wave15_350cipher_pq_gost_parity"], "default": "all"},
             },
         },
     },
@@ -941,6 +952,9 @@ def call_tool(name: str, arguments: Dict[str, Any], *, db_path: Optional[Path] =
 
         if name == "symagent_masking_fault_lab":
             return sidechannel_masking_fault_lab.run_sidechannel_masking_fault_lab(mode=str(args.get("mode") or "all"))
+
+        if name == "symagent_committing_xts_kw_lab":
+            return key_wrap_xts_committing_lab.run_key_wrap_xts_committing_lab(mode=str(args.get("mode") or "all"))
 
         raise KeyError(f"unknown MCP tool: {name}")
     finally:

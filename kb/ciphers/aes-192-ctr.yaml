@@ -1,0 +1,45 @@
+cipher:
+  slug: aes-192-ctr
+  name: AES-192-CTR
+  family: block
+  year: 2001
+  block_bits: 128
+  key_bits: 192
+  rounds: 12
+  standard: NIST SP 800-38A §6.5
+  verified: true
+  description: NIST SP 800-38A §F.5.3 标准 12 轮 AES-192-CTR 计数器工作模式。
+  structure: 12-round AES-192 CTR keystream
+  spec:
+    block_bits: 128
+    key_bits: 192
+    rounds: 12
+    architecture: block
+    round_function: 12-round AES-192 CTR keystream
+    key_schedule: AES-192 52-word key expansion
+    round_constants: FIPS 197 Rcon + 128-bit big-endian counter
+    linear_layer: AES ShiftRows + MDS MixColumns + CTR XOR
+variants:
+- name: AES-192-CTR
+  block_bits: 128
+  key_bits: 192
+  rounds: 12
+components:
+- kind: mode
+  name: 12-round AES-192 CTR keystream
+  details: NIST SP 800-38A §6.5
+test_vectors:
+- variant: AES-192-CTR
+  key_hex: 8e73b0f7da0e6452c810f32b809079e562f8ead2522c6b7b
+  iv_hex: f0f1f2f3f4f5f6f7f8f9fafbfcfdfeff
+  plaintext_hex: 6bc1bee22e409f96e93d7e117393172a
+  ciphertext_hex: 1abc932417521ca24f2b0459fe7e6e0b
+  verified: true
+  source: NIST SP 800-38A §F.5.3 Block 1
+- variant: AES-192-CTR
+  key_hex: 8e73b0f7da0e6452c810f32b809079e562f8ead2522c6b7b
+  iv_hex: f0f1f2f3f4f5f6f7f8f9fafbfcfdfeff
+  plaintext_hex: 6bc1bee22e409f96e93d7e117393172aae2d8a571e03ac9c9eb76fac45af8e51
+  ciphertext_hex: 1abc932417521ca24f2b0459fe7e6e0b090339ec0aa6faefd5ccc2c6f4ce8e94
+  verified: true
+  source: NIST SP 800-38A §F.5.3 Blocks 1-2

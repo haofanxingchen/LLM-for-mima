@@ -2368,3 +2368,144 @@ templates:
   - RFC-8018
   - KDF
   - implemented
+- slug: symagent-key-wrap-xts-committing-lab
+  name: 'SymAgent Engine #48 Committing AEAD (''Invisible Salamanders''), XTS & Key-Wrap Lab'
+  category: cryptanalysis-engine
+  language: Python
+  solver: GF(2^128) AES-GCM Multi-Key Solver + IEEE 1619 XTS Splice + RFC 3394 AIV Tamper Audit
+  description: '平台第 48 号核心分析引擎（MCP #40）：现场求解 GF(2^128) 线性方程构造真实 PyCryptodome AES-GCM 多密钥“隐形蝾螈”碰撞并对比 CTX-GCM/Ascon-AEAD128，演示
+    XTS-AES-256 静默块剪贴与 RFC 3394 AES-KW/SM4-KW 64-bit AIV 篡改拦截。'
+  repo_url: https://github.com/haofanxingchen/LLM-for-mima
+  path: src/symagent/analysis/key_wrap_xts_committing_lab.py
+  tags:
+  - Committing-AEAD
+  - Invisible-Salamanders
+  - XTS
+  - Key-Wrap
+  - Engine-48
+  - implemented
+- slug: symagent-aes192-nist-trilogy
+  name: SymAgent NIST SP 800-38A/D AES-192-GCM, AES-192-CBC & AES-192-CTR Suite
+  category: aead-reference
+  language: Python
+  solver: 12-Round AES-192 GCM/CBC/CTR (NIST TC7/TC8 & §F.2.3/§F.5.3 Exact)
+  description: 补齐 192-bit 密钥长度的 AES-192-GCM/CBC/CTR 官方标准实现，逐比特命中 NIST SP 800-38A/D 测试向量。
+  repo_url: https://github.com/haofanxingchen/LLM-for-mima
+  path: src/symagent/ciphers/aes_192_gcm.py
+  tags:
+  - AES-192-GCM
+  - AES-192-CBC
+  - AES-192-CTR
+  - SP-800-38D
+  - implemented
+- slug: symagent-aes256-pq-ccm-eax-ocb
+  name: SymAgent Post-Quantum AES-256-CCM, AES-256-EAX & AES-256-OCB3 AEAD Suite
+  category: aead-reference
+  language: Python
+  solver: 14-Round AES-256 CCM / EAX / RFC 7253 OCB3 (PyCryptodome Parity)
+  description: 面向后量子 Level 5 的 AES-256-CCM、AES-256-EAX 与 RFC 7253 AES-256-OCB3 认证加密全系参考实现。
+  repo_url: https://github.com/haofanxingchen/LLM-for-mima
+  path: src/symagent/ciphers/aes_256_ocb.py
+  tags:
+  - AES-256-CCM
+  - AES-256-EAX
+  - AES-256-OCB
+  - AEAD
+  - implemented
+- slug: symagent-sp80038b-aes256-cmac
+  name: SymAgent NIST SP 800-38B §D.3 AES-256-CMAC Reference
+  category: mac-reference
+  language: Python
+  solver: 14-Round AES-256 OMAC1 / CMAC (SP 800-38B Ex 9/10 Exact)
+  description: NIST SP 800-38B §D.3 AES-256-CMAC 消息认证码实现，逐比特通过官方向量与 PyCryptodome CMAC 校验。
+  repo_url: https://github.com/haofanxingchen/LLM-for-mima
+  path: src/symagent/ciphers/aes_256_cmac.py
+  tags:
+  - AES-256-CMAC
+  - SP-800-38B
+  - MAC
+  - implemented
+- slug: symagent-sp80038e-aes256-xts
+  name: SymAgent IEEE P1619 / SP 800-38E XTS-AES-256 (512-Bit Dual-Key) Storage Mode
+  category: cipher-reference
+  language: Python
+  solver: 512-Bit Dual-Key XTS-AES-256 + Ciphertext Stealing (OpenSSL Parity)
+  description: 实现 512-bit 双密钥全盘加密标准 XTS-AES-256，与 OpenSSL cryptography XTS 逐比特一致。
+  repo_url: https://github.com/haofanxingchen/LLM-for-mima
+  path: src/symagent/ciphers/aes_256_xts.py
+  tags:
+  - AES-256-XTS
+  - XTS
+  - SP-800-38E
+  - Storage
+  - implemented
+- slug: symagent-rfc5297-aes256-siv512
+  name: SymAgent RFC 5297 AES-SIV-512 Deterministic MRAE Reference
+  category: aead-reference
+  language: Python
+  solver: Dual AES-256 S2V + CTR Deterministic Misuse-Resistant AEAD
+  description: 实现最高安全等级的 RFC 5297 AES-SIV-512（512-bit 双密钥）抗 Nonce 误用 AEAD，与 PyCryptodome 逐比特一致。
+  repo_url: https://github.com/haofanxingchen/LLM-for-mima
+  path: src/symagent/ciphers/aes_256_siv.py
+  tags:
+  - AES-256-SIV
+  - AES-SIV-512
+  - RFC-5297
+  - MRAE
+  - implemented
+- slug: symagent-gost-r3413-kuznyechik-ofb-cfb
+  name: SymAgent GOST R 34.13-2015 Kuznyechik-OFB & Kuznyechik-CFB128 Reference
+  category: cipher-reference
+  language: Python
+  solver: GOST R 34.13-2015 §5.3/§5.4 128-Bit OFB & CFB over Kuznyechik
+  description: 补齐俄标 GOST R 34.13-2015 库兹涅奇克的 OFB 与 CFB-128 工作模式参考实现。
+  repo_url: https://github.com/haofanxingchen/LLM-for-mima
+  path: src/symagent/ciphers/kuznyechik_ofb.py
+  tags:
+  - Kuznyechik-OFB
+  - Kuznyechik-CFB
+  - GOST
+  - implemented
+- slug: symagent-gost-r3413-magma-cbc-ofb-cfb
+  name: SymAgent GOST R 34.13-2015 Magma-CBC, Magma-OFB & Magma-CFB64 Suite
+  category: cipher-reference
+  language: Python
+  solver: GOST R 34.13-2015 64-Bit CBC / OFB / CFB over Magma
+  description: 补齐俄标 GOST R 34.13-2015 64-bit 分组密码 Magma 的 CBC、OFB 与 CFB 工作模式全家桶。
+  repo_url: https://github.com/haofanxingchen/LLM-for-mima
+  path: src/symagent/ciphers/magma_cbc.py
+  tags:
+  - Magma-CBC
+  - Magma-OFB
+  - Magma-CFB
+  - GOST
+  - implemented
+- slug: symagent-sha512-256-mac-kdf-trilogy
+  name: SymAgent FIPS 180-4 HMAC / HKDF / PBKDF2-SHA-512/256 Reference Trilogy
+  category: kdf-reference
+  language: Python
+  solver: Length-Extension-Immune SHA-512/256 HMAC, HKDF & PBKDF2 (stdlib/OpenSSL Parity)
+  description: 提供抗长度扩展 64-bit 高速 SHA-512/256 的完整 HMAC、HKDF 与 PBKDF2 三件套，逐比特通过 stdlib 与 OpenSSL 校验。
+  repo_url: https://github.com/haofanxingchen/LLM-for-mima
+  path: src/symagent/ciphers/hkdf_sha512_256.py
+  tags:
+  - HMAC-SHA-512/256
+  - HKDF-SHA-512/256
+  - PBKDF2-SHA-512/256
+  - KDF
+  - implemented
+- slug: symagent-sm4-kw-and-finalist-gcm
+  name: SymAgent RFC 3394 SM4-128-KW & AES-Finalist Serpent-GCM / Twofish-GCM Suite
+  category: aead-reference
+  language: Python
+  solver: RFC 3394 64-Bit AIV SM4-KW + SP 800-38D Serpent/Twofish GHASH AEAD
+  description: 实现国密 SM4 实例化 RFC 3394 密钥封装（SM4-KW）及 AES 决赛选手 Serpent-128-GCM / Twofish-128-GCM 认证加密。
+  repo_url: https://github.com/haofanxingchen/LLM-for-mima
+  path: src/symagent/ciphers/sm4_kw.py
+  tags:
+  - SM4-KW
+  - Serpent-GCM
+  - Twofish-GCM
+  - Key-Wrap
+  - AEAD
+  - implemented

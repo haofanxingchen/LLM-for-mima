@@ -331,6 +331,26 @@ _CIPHER_ALIASES: Dict[str, str] = {
     "hkdf-blake2s": "hkdf-blake2s",
     "pbkdf2-blake2b": "pbkdf2-blake2b",
     "pbkdf2-blake2s": "pbkdf2-blake2s",
+    "aes-192-gcm": "aes-192-gcm",
+    "aes-192-cbc": "aes-192-cbc",
+    "aes-192-ctr": "aes-192-ctr",
+    "aes-256-ccm": "aes-256-ccm",
+    "aes-256-eax": "aes-256-eax",
+    "aes-256-ocb": "aes-256-ocb", "aes-256-ocb3": "aes-256-ocb",
+    "aes-256-cmac": "aes-256-cmac",
+    "aes-256-xts": "aes-256-xts", "xts-aes-256": "aes-256-xts",
+    "aes-256-siv": "aes-256-siv", "aes-siv-512": "aes-256-siv",
+    "kuznyechik-ofb": "kuznyechik-ofb",
+    "kuznyechik-cfb": "kuznyechik-cfb",
+    "magma-cbc": "magma-cbc",
+    "magma-ofb": "magma-ofb",
+    "magma-cfb": "magma-cfb",
+    "hmac-sha512-256": "hmac-sha512-256",
+    "hkdf-sha512-256": "hkdf-sha512-256",
+    "pbkdf2-sha512-256": "pbkdf2-sha512-256",
+    "serpent-gcm": "serpent-gcm",
+    "twofish-gcm": "twofish-gcm",
+    "sm4-kw": "sm4-kw",
 }
 
 _SPN7 = {
@@ -454,6 +474,7 @@ def _detect_intents(prompt: str) -> List[str]:
         ("telecom_kdf_lab", ("telecom-kdf-lab", "kasumi-f9", "uia2", "eia3", "pcbc", "sweet32", "hmac等价", "超长密钥", "xxtea", "threefish-1024", "rijndael-256", "3gpp完整性")),
         ("quantum_circuit_lab", ("quantum-lab", "t-depth", "t深度", "simon q2", "量子周期", "严格雪崩", "sac矩阵", "sm4-siv", "sm4-ocb", "kuznyechik-cmac", "gost r 34.13")),
         ("masking_fault_lab", ("masking-lab", "硬件掩码", "布尔掩码", "dom掩码", "isw", "探针安全", "毛刺泄露", "and深度", "乘法复杂度", "双轨冗余", "故障对策", "kmacxof", "sm4-eax")),
+        ("committing_xts_kw_lab", ("committing-lab", "隐形蝾螈", "invisible salamander", "密钥承诺", "key commitment", "ctx-gcm", "xts篡改", "全盘加密", "密钥封装", "key wrap", "rfc 3394", "sm4-kw", "aes-256-siv")),
         ("spn_hull", ("差分壳", "线性壳", "多轨迹", "聚类", "hull", "elp")),
         ("empirical_verify", ("实测校准", "新鲜密钥实测", "蒙特卡洛", "empirical", "wilson")),
         ("sbox_audit", ("s盒", "s-box", "sbox", "sboxu", "仿射等价", "ccz", "分支数", "ddt", "lat", "代数免疫", "回旋镖均匀")),
@@ -990,6 +1011,13 @@ def build_autonomous_plan(conn: sqlite3.Connection, prompt: str) -> Tuple[Dict[s
             "穷举证明 1 阶 DOM-indep（含无寄存器毛刺泄露）与 2 阶 ISW 三份额探针安全、对比 16 原语 S 盒 AND 深度、实测双轨冗余拦截 DFA vs 遭 SIFA 击穿，并校验 Wave-14 PQ256 原语。",
             "run_advanced_primitive",
             {"primitive": "sidechannel_masking_fault_lab", "cipher": primary or "aes", "params": {"mode": "all"}},
+        )
+    if "committing_xts_kw_lab" in intents:
+        add_step(
+            "运行密钥承诺（Invisible Salamanders）、全盘 XTS 与 RFC 3394 密钥封装实验室",
+            "现场求解 GF(2^128) 线性方程构造真实 AES-GCM 双密钥碰撞并对照 CTX-GCM/Ascon-AEAD128，实测 XTS-AES-256 静默块剪贴与 RFC 3394 AES-KW/SM4-KW 64-bit AIV 完整性防护，并核验 Wave-15 350 算法里程碑。",
+            "run_advanced_primitive",
+            {"primitive": "key_wrap_xts_committing_lab", "cipher": primary or "aes", "params": {"mode": "all"}},
         )
     if "forgery_mac" in intents and "poly1305" not in ciphers:
         add_step(

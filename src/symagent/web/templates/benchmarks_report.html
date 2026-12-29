@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% block title %}{{ platform_name }} · 📊 平台 18 大可复现科学基准证据报告{% endblock %}
+{% block title %}{{ platform_name }} · 📊 平台 19 大可复现科学基准证据报告{% endblock %}
 {% block content %}
 <section class="hero">
   <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:14px;flex-wrap:wrap">
@@ -41,10 +41,11 @@
 {% set e16 = report.get("experiment_16_telecom_lab_and_300ciphers") %}
 {% set e17 = report.get("experiment_17_1000papers_and_quantum_lab") %}
 {% set e18 = report.get("experiment_18_wave14_masking_1020papers") %}
+{% set e19 = report.get("experiment_19_wave15_committing_350ciphers_1050papers") %}
 
 <div class="grid cols-4" style="margin-bottom:18px">
   <div class="card stat">
-    <div class="value">{{ 18 if e18 else (17 if e17 else (16 if e16 else (15 if e15 else (14 if e14 else (13 if e13 else 12))))) }} / {{ 18 if e18 else (17 if e17 else (16 if e16 else (15 if e15 else (14 if e14 else (13 if e13 else 12))))) }}</div>
+    <div class="value">{{ 19 if e19 else (18 if e18 else (17 if e17 else (16 if e16 else (15 if e15 else (14 if e14 else (13 if e13 else 12)))))) }} / {{ 19 if e19 else (18 if e18 else (17 if e17 else (16 if e16 else (15 if e15 else (14 if e14 else (13 if e13 else 12)))))) }}</div>
     <div class="label">完整复现实验套件</div>
     <div class="hint">全部实验独立核验通过</div>
   </div>
@@ -86,6 +87,7 @@
     {% if e16 %}<a class="badge good" href="#exp16">Exp 16 · Wave-12 300算法 &amp; 3GPP/KDF/模式实验室</a>{% endif %}
     {% if e17 %}<a class="badge good" href="#exp17">Exp 17 · Wave-13 1,000文献 &amp; 量子深度实验室</a>{% endif %}
     {% if e18 %}<a class="badge good" href="#exp18">Exp 18 · Wave-14 330算法/1,020文献 &amp; 掩码故障实验室</a>{% endif %}
+    {% if e19 %}<a class="badge good" href="#exp19">Exp 19 · Wave-15 350算法/1,050文献 &amp; 密钥承诺/XTS/封装实验室</a>{% endif %}
   </div>
 </section>
 
@@ -504,6 +506,28 @@
     <div class="card">
       <strong>330 算法 / 1,020 去重文献 &amp; 15 维深度取证审计</strong>
       <div class="small muted">{{ k18.passed_checks }}/{{ k18.total_checks }} 零异常（含 Check 15 语料去重）· {{ k18.ciphers }} 算法 · {{ k18.papers }} 严格唯一文献 · {{ k18.standards }} 标准 · {{ k18.attacks }} 基准 · {{ k18.templates }} 模板 ✅</div>
+    </div>
+  </div>
+</section>
+{% endif %}
+{% if e19 %}
+<!-- Exp 19 -->
+<section class="card" id="exp19" style="margin-bottom:18px">
+  <h2>实验 19：{{ e19.title }} <span class="badge good">{{ '✅ ALL VERIFIED' if e19.all_verified else '⚠️' }}</span></h2>
+  {% set c19 = e19.committing_lab %}
+  {% set k19 = e19.kb_audit_16pt %}
+  <div class="grid cols-3" style="margin-bottom:12px">
+    <div class="card">
+      <strong>4 合 1 密钥承诺/XTS/封装实验室（/committing-lab）</strong>
+      <div class="small muted">{{ c19.labs_verified }}/{{ c19.labs_total }} 通过 · AES-GCM 隐形蝾螈={{ c19.gcm_invisible_salamanders_live }} vs CTX/Ascon 拦截 · <a href="{{ url_for('committing_lab_page') }}">打开实验室</a></div>
+    </div>
+    <div class="card">
+      <strong>全盘 XTS 篡改对照 &amp; RFC 3394 AIV</strong>
+      <div class="small muted">XTS 静默块剪贴={{ c19.xts_silent_splice_live }} (GCM/SIV 拒收={{ c19.gcm_siv_reject_splice }}) · AES-KW {{ c19.aes256_kw_1bit_caught }}/100 &amp; SM4-KW {{ c19.sm4_kw_1bit_caught }}/100 拦截 ✅</div>
+    </div>
+    <div class="card">
+      <strong>350 算法 / 1,050 文献 &amp; 全平台图谱零孤立 (16 维)</strong>
+      <div class="small muted">{{ k19.passed_checks }}/{{ k19.total_checks }} 零异常 · 全图谱 {{ k19.full_graph_nodes }} 节点 / {{ k19.full_graph_isolated }} 孤立 · {{ k19.ciphers }} 算法 · {{ k19.papers }} 文献 · {{ k19.standards }} 标准 ✅</div>
     </div>
   </div>
 </section>

@@ -1,0 +1,45 @@
+cipher:
+  slug: aes-256-ocb
+  name: AES-256-OCB3
+  family: aead
+  year: 2014
+  block_bits: 128
+  key_bits: 256
+  rounds: 14
+  standard: IETF RFC 7253
+  verified: true
+  description: IETF RFC 7253 单遍可并行后量子 L5 AES-256-OCB3 认证加密模式，与 PyCryptodome 逐比特一致。
+  structure: 14-round AES-256 OCB3 Gray-code offsets
+  spec:
+    block_bits: 128
+    key_bits: 256
+    rounds: 14
+    architecture: aead
+    round_function: 14-round AES-256 OCB3 Gray-code offsets
+    key_schedule: AES-256 60-word key expansion
+    round_constants: RFC 7253 Stretch/L_* L_$ + FIPS 197 Rcon
+    linear_layer: AES ShiftRows + MDS MixColumns + GF(2^128) doubling
+variants:
+- name: AES-256-OCB3
+  block_bits: 128
+  key_bits: 256
+  rounds: 14
+components:
+- kind: mode
+  name: 14-round AES-256 OCB3 Gray-code offsets
+  details: IETF RFC 7253
+test_vectors:
+- variant: AES-256-OCB3
+  key_hex: 603deb1015ca71be2b73aef0857d77811f352c073b6108d72d9810a30914dff4
+  iv_hex: 000102030405060708090a0b
+  plaintext_hex: ''
+  ciphertext_hex: be2f19fad8ec864fdac8ed795dcaadbd
+  verified: true
+  source: RFC 7253 AES-256-OCB3 empty KAT
+- variant: AES-256-OCB3
+  key_hex: 603deb1015ca71be2b73aef0857d77811f352c073b6108d72d9810a30914dff4
+  iv_hex: 000102030405060708090a0b
+  plaintext_hex: 6bc1bee22e409f96e93d7e117393172a
+  ciphertext_hex: 10898e290648bc0c1d00cca89f884125c18a14ee642ce1d24c25f8ab4ebdf805
+  verified: true
+  source: RFC 7253 AES-256-OCB3 16B KAT

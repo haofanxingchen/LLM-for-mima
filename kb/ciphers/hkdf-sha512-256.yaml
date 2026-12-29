@@ -1,0 +1,46 @@
+cipher:
+  slug: hkdf-sha512-256
+  name: HKDF-SHA-512/256
+  family: mac
+  year: 2012
+  block_bits: 256
+  key_bits: 256
+  rounds: 80
+  standard: RFC 5869 + FIPS 180-4
+  verified: true
+  description: 基于 SHA-512/256 的 RFC 5869 Extract-and-Expand 密钥派生函数，与 OpenSSL HKDF
+    逐比特一致。
+  structure: RFC 5869 HKDF-Extract + HKDF-Expand over HMAC-SHA-512/256
+  spec:
+    block_bits: 256
+    key_bits: 256
+    rounds: 80
+    architecture: mac
+    round_function: RFC 5869 HKDF-Extract + HKDF-Expand over HMAC-SHA-512/256
+    key_schedule: Salt-keyed PRK extraction + counter-chained expansion
+    round_constants: FIPS 180-4 SHA-512/256 IV + RFC 5869 counter 0x01..
+    linear_layer: 64-bit ARX SHA-512 compression + HMAC feedback
+variants:
+- name: HKDF-SHA-512/256
+  block_bits: 256
+  key_bits: 256
+  rounds: 80
+components:
+- kind: mode
+  name: RFC 5869 HKDF-Extract + HKDF-Expand over HMAC-SHA-512/256
+  details: RFC 5869 + FIPS 180-4
+test_vectors:
+- variant: HKDF-SHA-512/256
+  key_hex: 0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b
+  iv_hex: '00000000000000000000000000'
+  plaintext_hex: ''
+  ciphertext_hex: fa6ff45b2fc4f0f49883d9c4c9f9edfb53cebb3f9faac571319c7bd17d371a0a
+  verified: true
+  source: OpenSSL HKDF-SHA-512/256 empty info KAT
+- variant: HKDF-SHA-512/256
+  key_hex: 0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b
+  iv_hex: 000102030405060708090a0b0c
+  plaintext_hex: f0f1f2f3f4f5f6f7f8f9
+  ciphertext_hex: 789a93e567a1861de449342b2d674c0df737fd8adce2a8e1843237c1938ac413
+  verified: true
+  source: OpenSSL HKDF-SHA-512/256 RFC5869-TC1-style KAT

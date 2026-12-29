@@ -1939,6 +1939,27 @@ def create_app(db_path: Path | None = None) -> Flask:
 
         return jsonify(sidechannel_masking_fault_lab.run_sidechannel_masking_fault_lab(mode=mode))
 
+    def _get_committing_lab_data(refresh: bool = False) -> Dict[str, Any]:
+        if refresh or "committing_lab" not in _impossible_zc_cache:
+            from ..analysis import key_wrap_xts_committing_lab
+
+            _impossible_zc_cache["committing_lab"] = key_wrap_xts_committing_lab.run_key_wrap_xts_committing_lab("all")
+        return _impossible_zc_cache["committing_lab"]
+
+    @app.route("/committing-lab")
+    def committing_lab_page():
+        return render_template("committing_lab.html", report=_get_committing_lab_data())
+
+    @app.route("/api/committing-lab.json")
+    def api_committing_lab_json():
+        mode = request.args.get("mode", "all").strip().lower()
+        refresh = request.args.get("refresh", "0").strip() in ("1", "true", "yes")
+        if mode in ("all", "", "suite"):
+            return jsonify(_get_committing_lab_data(refresh=refresh))
+        from ..analysis import key_wrap_xts_committing_lab
+
+        return jsonify(key_wrap_xts_committing_lab.run_key_wrap_xts_committing_lab(mode=mode))
+
     @app.route("/api/formal-export.json")
     def api_formal_export_json():
         from ..analysis import model_exporter

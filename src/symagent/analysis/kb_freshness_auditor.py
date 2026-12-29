@@ -60,7 +60,7 @@ def run_kb_freshness_audit(
     *,
     db_path: Optional[Path] = None,
 ) -> Dict[str, Any]:
-    """Run all 15 automated deep forensic KB truth, consistency, and freshness checks."""
+    """Run all 16 automated deep forensic KB truth, consistency, and freshness checks."""
     t0 = time.perf_counter()
     owned_conn = False
     if conn is None:
@@ -499,6 +499,48 @@ def run_kb_freshness_audit(
             "passed": len(sem_issues) == 0,
         }
 
+        # ------------------------------------------------------------------
+        # Check 16 (Phase 49): Method Cards Completeness, Canonical Families & Zero-Isolated Full Platform Graph
+        # ------------------------------------------------------------------
+        from .. import graph as graph_lib
+
+        plat_issues: List[str] = []
+        canon_families = {
+            "block", "stream", "hash", "aead", "mac", "permutation",
+            "tweakable", "prf", "component",
+        }
+        for r in conn.execute("SELECT slug, family FROM ciphers").fetchall():
+            fam = str(r["family"] or "").strip().lower()
+            if fam not in canon_families:
+                plat_issues.append(f"non_canonical_cipher_family:{r['slug']}={fam!r}")
+
+        mc_rows = conn.execute("SELECT slug, status, spec_json FROM method_cards").fetchall()
+        for r in mc_rows:
+            if str(r["status"] or "") != "implemented":
+                plat_issues.append(f"method_card_not_implemented:{r['slug']}={r['status']}")
+            try:
+                sp = json.loads(r["spec_json"] or "{}")
+            except Exception:
+                sp = {}
+            if not isinstance(sp, dict) or len(sp) < 3:
+                plat_issues.append(f"method_card_thin_spec:{r['slug']}")
+
+        full_g = graph_lib.build(conn, include_evidence=False).to_dict(include_edges=False)
+        full_iso = int(full_g["stats"].get("isolated", 0))
+        if full_iso > 0:
+            plat_issues.append(
+                f"full_platform_graph_isolated_nodes:{full_iso} (sample={full_g['stats'].get('isolated_ids', [])[:5]})"
+            )
+        checks["platform_graph_and_method_card_integrity"] = {
+            "name": "全方法卡可执行完整性、算法家族规范性与全平台图谱零孤立校验",
+            "total": len(mc_rows),
+            "full_graph_nodes": full_g["stats"]["nodes"],
+            "full_graph_edges": full_g["stats"]["edges"],
+            "full_graph_isolated": full_iso,
+            "issues": plat_issues,
+            "passed": len(plat_issues) == 0,
+        }
+
         total_issues = sum(len(c["issues"]) for c in checks.values())
         all_passed = all(c["passed"] for c in checks.values())
         return {
@@ -515,16 +557,18 @@ def run_kb_freshness_audit(
                 "reproductions": len(repro_slugs),
                 "attacks": len(db_attacks),
                 "code_templates": len(tpl_list),
+                "method_cards": len(mc_rows),
                 "recent_papers_2024_2026": recent_papers,
                 "recent_attacks_2024_2026": recent_attacks,
             },
             "checks": checks,
             "elapsed_seconds": round(time.perf_counter() - t0, 4),
             "model_boundary": (
-                "Deterministic 15-point deep forensic offline audit across all YAML sources, "
+                "Deterministic 16-point deep forensic offline audit across all YAML sources, "
                 "SQLite KB, registered reference cipher implementations, capabilities matrix, "
-                "SKILL.md playbooks, verified receipts, BibTeX bibliography, knowledge graph, "
-                "attack/paper year hygiene, semantic ePrint-vs-Journal dedup, and runnable paper reproduction suite."
+                "method cards, SKILL.md playbooks, verified receipts, BibTeX bibliography, "
+                "paper & full platform knowledge graphs (0 isolated), attack/paper year hygiene, "
+                "semantic ePrint-vs-Journal dedup, and runnable paper reproduction suite."
             ),
         }
     finally:

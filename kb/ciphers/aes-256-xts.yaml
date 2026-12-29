@@ -1,0 +1,46 @@
+cipher:
+  slug: aes-256-xts
+  name: XTS-AES-256
+  family: block
+  year: 2010
+  block_bits: 128
+  key_bits: 512
+  rounds: 14
+  standard: IEEE P1619 / NIST SP 800-38E
+  verified: true
+  description: IEEE P1619 与 NIST SP 800-38E 全盘加密标准 XTS-AES-256（512-bit 双密钥 K1||K2），与
+    OpenSSL 逐比特一致。
+  structure: XEX tweakable AES-256 + ciphertext stealing
+  spec:
+    block_bits: 128
+    key_bits: 512
+    rounds: 14
+    architecture: block
+    round_function: XEX tweakable AES-256 + ciphertext stealing
+    key_schedule: Dual 256-bit AES keys K1 (data) || K2 (tweak)
+    round_constants: GF(2^128) primitive polynomial x^128+x^7+x^2+x+1 (alpha=2)
+    linear_layer: AES ShiftRows + MDS MixColumns + LE GF(2^128) alpha^j
+variants:
+- name: XTS-AES-256
+  block_bits: 128
+  key_bits: 512
+  rounds: 14
+components:
+- kind: mode
+  name: XEX tweakable AES-256 + ciphertext stealing
+  details: IEEE P1619 / NIST SP 800-38E
+test_vectors:
+- variant: XTS-AES-256
+  key_hex: 000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f202122232425262728292a2b2c2d2e2f303132333435363738393a3b3c3d3e3f
+  iv_hex: '01000000000000000000000000000000'
+  plaintext_hex: 6bc1bee22e409f96e93d7e117393172a
+  ciphertext_hex: 50d30c6bf4f97ef0a45d3daea555b998
+  verified: true
+  source: OpenSSL XTS-AES-256 1-block KAT
+- variant: XTS-AES-256
+  key_hex: 000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f202122232425262728292a2b2c2d2e2f303132333435363738393a3b3c3d3e3f
+  iv_hex: '01000000000000000000000000000000'
+  plaintext_hex: 6bc1bee22e409f96e93d7e117393172aae2d8a571e03ac9c9eb76fac45af8e51
+  ciphertext_hex: 50d30c6bf4f97ef0a45d3daea555b998474ae86492b0c8a599131a0fdc02f7ae
+  verified: true
+  source: OpenSSL XTS-AES-256 2-block KAT

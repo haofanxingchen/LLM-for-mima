@@ -536,6 +536,16 @@ def build(conn: sqlite3.Connection, include_evidence: bool = False) -> _Graph:
         for slug, names in cipher_names.items():
             if any(_word_match(haystack, name) for name in names):
                 graph.add_edge(_nid("cipher", slug), template_id, "implemented_by")
+        tpl_methods = classify_paper_methods({
+            "slug": item.get("slug"),
+            "title": item.get("name"),
+            "abstract": item.get("description"),
+            "notes": item.get("tags"),
+            "category": item.get("category"),
+            "subcategory": item.get("solver"),
+        })
+        for m_slug in tpl_methods:
+            graph.add_edge(template_id, _nid("method", m_slug), "uses_method")
 
     experiment_rows = [dict(r) for r in query(conn, "SELECT * FROM experiments ORDER BY id")]
     for item in experiment_rows:

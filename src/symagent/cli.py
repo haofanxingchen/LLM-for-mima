@@ -4428,7 +4428,7 @@ def build_parser() -> argparse.ArgumentParser:
     ml_p.add_argument("--json", action="store_true")
     ml_p.set_defaults(func=cmd_mode_lab)
 
-    kba_p = sub.add_parser("kb-audit", help="🔍 15 维度知识库真实性、去重、一致性与标准时效性自动核查")
+    kba_p = sub.add_parser("kb-audit", help="🔍 16 维度知识库真实性、去重、一致性、全图谱零孤立与标准时效性自动核查")
     kba_p.add_argument("--json", action="store_true")
     kba_p.set_defaults(func=cmd_kb_audit)
 
@@ -4456,6 +4456,11 @@ def build_parser() -> argparse.ArgumentParser:
     ml_p.add_argument("--mode", choices=["all", "boolean_isw_dom_probing_prover", "sbox_multiplicative_complexity_matrix", "fault_countermeasure_dfa_vs_sifa", "wave14_finalist_pq256_parity"], default="all")
     ml_p.add_argument("--json", action="store_true")
     ml_p.set_defaults(func=cmd_masking_lab)
+
+    cl_p = sub.add_parser("committing-lab", help="🔐 密钥承诺（Invisible Salamanders）、全盘 XTS 篡改与 RFC 3394 密钥封装攻防实验室（AES-GCM GF(2^128) 双密钥碰撞 vs CTX/Ascon / XTS 块剪贴 / AES-KW·SM4-KW AIV / Wave-15 350 算法）")
+    cl_p.add_argument("--mode", choices=["all", "aead_invisible_salamanders_committing_lab", "xts_malleability_and_tweak_isolation_lab", "rfc3394_key_wrap_integrity_lab", "wave15_350cipher_pq_gost_parity"], default="all")
+    cl_p.add_argument("--json", action="store_true")
+    cl_p.set_defaults(func=cmd_committing_lab)
 
     return p
 
@@ -5098,6 +5103,20 @@ def cmd_masking_lab(args: argparse.Namespace) -> int:
         for key, item in res["labs"].items():
             mark = "PASS" if item.get("verified") else "FAIL"
             print(f"  [{mark}] {key:36s} ({item.get('elapsed_seconds')}s) | {item.get('title')}")
+    return 0 if res["all_verified"] else 1
+
+
+def cmd_committing_lab(args: argparse.Namespace) -> int:
+    from .analysis import key_wrap_xts_committing_lab as clab
+
+    res = clab.run_key_wrap_xts_committing_lab(mode=args.mode or "all")
+    if args.json:
+        print(json.dumps(res, ensure_ascii=False, indent=2))
+    else:
+        print(f"=== 密钥承诺（Invisible Salamanders）、全盘 XTS 与 RFC 3394 密钥封装实验室 | verified={res['labs_verified']}/{res['labs_total']} ({res['elapsed_seconds']}s) ===")
+        for key, item in res["labs"].items():
+            mark = "PASS" if item.get("verified") else "FAIL"
+            print(f"  [{mark}] {key:42s} ({item.get('elapsed_seconds')}s) | {item.get('title')}")
     return 0 if res["all_verified"] else 1
 
 

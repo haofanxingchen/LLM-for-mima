@@ -1,0 +1,45 @@
+cipher:
+  slug: aes-256-eax
+  name: AES-256-EAX
+  family: aead
+  year: 2004
+  block_bits: 128
+  key_bits: 256
+  rounds: 14
+  standard: Bellare-Rogaway-Wagner (FSE 2004)
+  verified: true
+  description: 面向后量子 L5 的 14 轮 AES-256-EAX 两遍认证加密（CTR + OMAC/CMAC），支持任意长度 Nonce。
+  structure: 14-round AES-256 CTR + 3x OMAC domain tags
+  spec:
+    block_bits: 128
+    key_bits: 256
+    rounds: 14
+    architecture: aead
+    round_function: 14-round AES-256 CTR + 3x OMAC domain tags
+    key_schedule: AES-256 60-word key expansion
+    round_constants: EAX domain tags [0]/[1]/[2] + FIPS 197 Rcon
+    linear_layer: AES ShiftRows + MDS MixColumns + CMAC
+variants:
+- name: AES-256-EAX
+  block_bits: 128
+  key_bits: 256
+  rounds: 14
+components:
+- kind: mode
+  name: 14-round AES-256 CTR + 3x OMAC domain tags
+  details: Bellare-Rogaway-Wagner (FSE 2004)
+test_vectors:
+- variant: AES-256-EAX
+  key_hex: 603deb1015ca71be2b73aef0857d77811f352c073b6108d72d9810a30914dff4
+  iv_hex: 000102030405060708090a0b0c0d0e0f
+  plaintext_hex: ''
+  ciphertext_hex: ab85cf8bc1a942aeb68d77ea491eb8fa
+  verified: true
+  source: PyCryptodome AES-256-EAX empty KAT
+- variant: AES-256-EAX
+  key_hex: 603deb1015ca71be2b73aef0857d77811f352c073b6108d72d9810a30914dff4
+  iv_hex: 000102030405060708090a0b0c0d0e0f
+  plaintext_hex: 6bc1bee22e409f96e93d7e117393172a
+  ciphertext_hex: a0f68cf2aa9f518ac3074b8812595fcec5237933da3b5d044c88af02ff2e3b62
+  verified: true
+  source: PyCryptodome AES-256-EAX 16B KAT

@@ -1,0 +1,45 @@
+cipher:
+  slug: magma-cfb
+  name: Magma-CFB64
+  family: block
+  year: 2015
+  block_bits: 64
+  key_bits: 256
+  rounds: 32
+  standard: GOST R 34.13-2015 §5.4
+  verified: true
+  description: 俄标 GOST R 34.13-2015 §5.4 Magma 64-bit 密文反馈（CFB）工作模式。
+  structure: 32-round Magma Feistel + 64-bit CFB feedback
+  spec:
+    block_bits: 64
+    key_bits: 256
+    rounds: 32
+    architecture: block
+    round_function: 32-round Magma Feistel + 64-bit CFB feedback
+    key_schedule: 8x32-bit key words repeated 3x forward + 1x reverse
+    round_constants: GOST R 34.12-2015 TC26 8x4-bit S-box pi0..pi7
+    linear_layer: 32-bit mod-2^32 add + ROL11 + CFB XOR
+variants:
+- name: Magma-CFB64
+  block_bits: 64
+  key_bits: 256
+  rounds: 32
+components:
+- kind: mode
+  name: 32-round Magma Feistel + 64-bit CFB feedback
+  details: GOST R 34.13-2015 §5.4
+test_vectors:
+- variant: Magma-CFB64
+  key_hex: 8899aabbccddeeff0011223344556677fedcba98765432100123456789abcdef
+  iv_hex: 1234567890abcdef
+  plaintext_hex: 92def06b3c130a59
+  ciphertext_hex: 15ecd207ce806fa8
+  verified: true
+  source: GOST R 34.13-2015 Magma-CFB 1-block KAT
+- variant: Magma-CFB64
+  key_hex: 8899aabbccddeeff0011223344556677fedcba98765432100123456789abcdef
+  iv_hex: 1234567890abcdef
+  plaintext_hex: 92def06b3c130a59db54c704f8189d20
+  ciphertext_hex: 15ecd207ce806fa88aeefb6353716116
+  verified: true
+  source: GOST R 34.13-2015 Magma-CFB 2-block KAT

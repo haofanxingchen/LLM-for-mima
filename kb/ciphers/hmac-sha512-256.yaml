@@ -1,0 +1,43 @@
+cipher:
+  slug: hmac-sha512-256
+  name: HMAC-SHA-512/256
+  family: mac
+  year: 2012
+  block_bits: 256
+  key_bits: 256
+  rounds: 80
+  standard: FIPS 180-4 / RFC 2104
+  verified: true
+  description: 基于抗长度扩展截断型 SHA-512/256 的高速 64-bit HMAC 认证码，与 Python stdlib 逐比特一致。
+  structure: RFC 2104 double-pass HMAC over 80-round SHA-512/256
+  spec:
+    block_bits: 256
+    key_bits: 256
+    rounds: 80
+    architecture: mac
+    round_function: RFC 2104 double-pass HMAC over 80-round SHA-512/256
+    key_schedule: 128-byte block ipad(0x36)/opad(0x5c) key schedule
+    round_constants: FIPS 180-4 SHA-512/256 IV + 80 cube-root K_t constants
+    linear_layer: 64-bit ARX Sigma0/Sigma1/sigma0/sigma1 message schedule
+variants:
+- name: HMAC-SHA-512/256
+  block_bits: 256
+  key_bits: 256
+  rounds: 80
+components:
+- kind: mode
+  name: RFC 2104 double-pass HMAC over 80-round SHA-512/256
+  details: FIPS 180-4 / RFC 2104
+test_vectors:
+- variant: HMAC-SHA-512/256
+  key_hex: '0000000000000000000000000000000000000000'
+  plaintext_hex: ''
+  ciphertext_hex: b79c9951df595274582dc094a1ba46c33e4a36878b2d83cb8553f0fe467dcdcf
+  verified: true
+  source: stdlib hmac SHA-512/256 empty KAT
+- variant: HMAC-SHA-512/256
+  key_hex: 0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b
+  plaintext_hex: '4869205468657265'
+  ciphertext_hex: 9f9126c3d9c3c330d760425ca8a217e31feae31bfe70196ff81642b868402eab
+  verified: true
+  source: stdlib hmac SHA-512/256 RFC2202-style KAT

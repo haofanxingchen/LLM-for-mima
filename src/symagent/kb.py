@@ -614,6 +614,7 @@ def list_standards(conn: sqlite3.Connection, organization: Optional[str] = None,
 
 
 _STANDARD_ALIASES = {
+    "3des": ["3DES", "TDEA", "TDES", "Triple-DES"],
     "sha256": ["SHA-256", "SHA-2"],
     "sha512": ["SHA-512", "SHA-2"],
     "sha3": ["SHA-3", "SHAKE", "Keccak"],

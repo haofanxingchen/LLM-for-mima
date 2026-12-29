@@ -1,0 +1,43 @@
+cipher:
+  slug: sm4-kw
+  name: SM4-128-KW
+  family: aead
+  year: 2012
+  block_bits: 128
+  key_bits: 128
+  rounds: 32
+  standard: GB/T 32907 + RFC 3394 / SP 800-38F
+  verified: true
+  description: 采用国密 SM4 实例化 RFC 3394 / NIST SP 800-38F 6 轮 64-bit AIV（0xA6×8）确定性认证密钥封装标准。
+  structure: 6-round RFC 3394 Key Wrap over 32-round SM4
+  spec:
+    block_bits: 128
+    key_bits: 128
+    rounds: 32
+    architecture: aead
+    round_function: 6-round RFC 3394 Key Wrap over 32-round SM4
+    key_schedule: SM4 32-round CK key schedule (128-bit KEK)
+    round_constants: RFC 3394 AIV=0xA6A6A6A6A6A6A6A6 + GB/T 32907 FK/CK
+    linear_layer: SM4 L(B)=B^(B<<<2)^(B<<<10)^(B<<<18)^(B<<<24) + 64b register wrap
+variants:
+- name: SM4-128-KW
+  block_bits: 128
+  key_bits: 128
+  rounds: 32
+components:
+- kind: mode
+  name: 6-round RFC 3394 Key Wrap over 32-round SM4
+  details: GB/T 32907 + RFC 3394 / SP 800-38F
+test_vectors:
+- variant: SM4-128-KW
+  key_hex: 000102030405060708090a0b0c0d0e0f
+  plaintext_hex: 00112233445566778899aabbccddeeff
+  ciphertext_hex: c72e8dbfefe856259fff77de2023b380a9e2d0b8acb9b6f6
+  verified: true
+  source: RFC 3394 SM4-128-KW 128-bit key wrap KAT
+- variant: SM4-128-KW
+  key_hex: 000102030405060708090a0b0c0d0e0f
+  plaintext_hex: 00112233445566778899aabbccddeeff000102030405060708090a0b0c0d0e0f
+  ciphertext_hex: 0ec314e1cfa8fecf50cf0286cef658b9432aecc5ab78eb2d263b3b0ab5deb087817e995b00725cf7
+  verified: true
+  source: RFC 3394 SM4-128-KW 256-bit key wrap KAT

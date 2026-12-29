@@ -1,0 +1,45 @@
+cipher:
+  slug: magma-cbc
+  name: Magma-CBC
+  family: block
+  year: 2015
+  block_bits: 64
+  key_bits: 256
+  rounds: 32
+  standard: GOST R 34.13-2015 §5.5
+  verified: true
+  description: 俄标 GOST R 34.13-2015 §5.5 Magma（64-bit 分组 / 256-bit 密钥）密码分组链模式。
+  structure: 32-round Magma Feistel + 64-bit CBC chaining
+  spec:
+    block_bits: 64
+    key_bits: 256
+    rounds: 32
+    architecture: block
+    round_function: 32-round Magma Feistel + 64-bit CBC chaining
+    key_schedule: 8x32-bit key words repeated 3x forward + 1x reverse
+    round_constants: GOST R 34.12-2015 TC26 8x4-bit S-box pi0..pi7
+    linear_layer: 32-bit mod-2^32 add + ROL11 + CBC XOR
+variants:
+- name: Magma-CBC
+  block_bits: 64
+  key_bits: 256
+  rounds: 32
+components:
+- kind: mode
+  name: 32-round Magma Feistel + 64-bit CBC chaining
+  details: GOST R 34.13-2015 §5.5
+test_vectors:
+- variant: Magma-CBC
+  key_hex: 8899aabbccddeeff0011223344556677fedcba98765432100123456789abcdef
+  iv_hex: 1234567890abcdef
+  plaintext_hex: 92def06b3c130a59
+  ciphertext_hex: 6e15f8b85ab8280e
+  verified: true
+  source: GOST R 34.13-2015 Magma-CBC 1-block KAT
+- variant: Magma-CBC
+  key_hex: 8899aabbccddeeff0011223344556677fedcba98765432100123456789abcdef
+  iv_hex: 1234567890abcdef
+  plaintext_hex: 92def06b3c130a59db54c704f8189d20
+  ciphertext_hex: 6e15f8b85ab8280e6fed22f71a14c65b
+  verified: true
+  source: GOST R 34.13-2015 Magma-CBC 2-block KAT

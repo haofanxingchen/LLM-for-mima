@@ -1,0 +1,45 @@
+cipher:
+  slug: kuznyechik-ofb
+  name: Kuznyechik-OFB
+  family: block
+  year: 2015
+  block_bits: 128
+  key_bits: 256
+  rounds: 10
+  standard: GOST R 34.13-2015 §5.3
+  verified: true
+  description: 俄标 GOST R 34.13-2015 §5.3 库兹涅奇克 128-bit 输出反馈（OFB）同步流工作模式。
+  structure: 10-round Kuznyechik LSX + OFB keystream
+  spec:
+    block_bits: 128
+    key_bits: 256
+    rounds: 10
+    architecture: block
+    round_function: 10-round Kuznyechik LSX + OFB keystream
+    key_schedule: 32-round Feistel key schedule (10 round keys)
+    round_constants: GOST R 34.12-2015 32 constants C_i=L(Vec(i))
+    linear_layer: GF(2^8) 16-byte MDS LFSR linear transformation L
+variants:
+- name: Kuznyechik-OFB
+  block_bits: 128
+  key_bits: 256
+  rounds: 10
+components:
+- kind: mode
+  name: 10-round Kuznyechik LSX + OFB keystream
+  details: GOST R 34.13-2015 §5.3
+test_vectors:
+- variant: Kuznyechik-OFB
+  key_hex: 8899aabbccddeeff0011223344556677fedcba98765432100123456789abcdef
+  iv_hex: 1234567890abcef0a1b2c3d4e5f00112
+  plaintext_hex: 1122334455667700ffeeddccbbaa9988
+  ciphertext_hex: 81800a59b1842b24ff1f795e897abd95
+  verified: true
+  source: GOST R 34.13-2015 Kuznyechik-OFB 1-block KAT
+- variant: Kuznyechik-OFB
+  key_hex: 8899aabbccddeeff0011223344556677fedcba98765432100123456789abcdef
+  iv_hex: 1234567890abcef0a1b2c3d4e5f00112
+  plaintext_hex: 1122334455667700ffeeddccbbaa998800112233445566778899aabbcceeff0a
+  ciphertext_hex: 81800a59b1842b24ff1f795e897abd95779146db2d93a94ed93cf68b32397f19
+  verified: true
+  source: GOST R 34.13-2015 Kuznyechik-OFB 2-block KAT

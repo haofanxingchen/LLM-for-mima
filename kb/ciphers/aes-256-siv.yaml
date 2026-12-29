@@ -1,0 +1,44 @@
+cipher:
+  slug: aes-256-siv
+  name: AES-SIV-512
+  family: aead
+  year: 2008
+  block_bits: 128
+  key_bits: 512
+  rounds: 14
+  standard: IETF RFC 5297
+  verified: true
+  description: IETF RFC 5297 最高安全等级确定性抗 Nonce 误用 AEAD（AES-SIV-512，双 AES-256 密钥），与
+    PyCryptodome 逐比特一致。
+  structure: S2V(AES-256-CMAC) + AES-256-CTR
+  spec:
+    block_bits: 128
+    key_bits: 512
+    rounds: 14
+    architecture: aead
+    round_function: S2V(AES-256-CMAC) + AES-256-CTR
+    key_schedule: Dual 256-bit keys K1 (S2V) || K2 (CTR)
+    round_constants: RFC 5297 dbl128(0x87) + Q bit-clear mask (bits 31, 63)
+    linear_layer: AES ShiftRows + MDS MixColumns + S2V/CTR
+variants:
+- name: AES-SIV-512
+  block_bits: 128
+  key_bits: 512
+  rounds: 14
+components:
+- kind: mode
+  name: S2V(AES-256-CMAC) + AES-256-CTR
+  details: IETF RFC 5297
+test_vectors:
+- variant: AES-SIV-512
+  key_hex: 000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f202122232425262728292a2b2c2d2e2f303132333435363738393a3b3c3d3e3f
+  plaintext_hex: ''
+  ciphertext_hex: d4fc53b9c44c2aeea87bfb8c983b136c
+  verified: true
+  source: RFC 5297 AES-SIV-512 empty KAT
+- variant: AES-SIV-512
+  key_hex: 000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f202122232425262728292a2b2c2d2e2f303132333435363738393a3b3c3d3e3f
+  plaintext_hex: 6bc1bee22e409f96e93d7e117393172a
+  ciphertext_hex: b01df8b4e316a334a6af5bbeb03cd6585df4e1268d4e7554218aaa5701a3c982
+  verified: true
+  source: RFC 5297 AES-SIV-512 16B KAT

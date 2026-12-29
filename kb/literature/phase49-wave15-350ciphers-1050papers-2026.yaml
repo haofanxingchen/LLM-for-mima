@@ -1,0 +1,470 @@
+papers:
+- slug: chan2022committing-esorics
+  title: On Committing Authenticated-Encryption
+  authors: John Chan, Phillip Rogaway
+  venue: ESORICS 2022
+  year: 2022
+  url: https://doi.org/10.1007/978-3-031-17146-8_14
+  ciphers:
+  - aes-gcm
+  - aes-256-gcm
+  - aes-192-gcm
+  - chacha20-poly1305
+  methods:
+  - mode-audit
+  - forgery-audit
+  abstract: Formalizes key- and context-committing authenticated encryption (cAE) and introduces the generic
+    zero-ciphertext-expansion CTX transform binding (K, N, A, T) via a collision-resistant hash.
+- slug: harkins2008rfc5297-siv
+  title: Synthetic Initialization Vector (SIV) Authenticated Encryption Using the Advanced Encryption Standard
+    (AES) (RFC 5297)
+  authors: Dan Harkins
+  venue: IETF RFC 5297
+  year: 2008
+  url: https://doi.org/10.17487/RFC5297
+  ciphers:
+  - aes-siv
+  - aes-256-siv
+  - sm4-siv
+  methods:
+  - mode-audit
+  - standard
+  abstract: Specifies RFC 5297 AES-SIV-256/384/512 deterministic misuse-resistant authenticated encryption
+    combining S2V (CMAC-based PRF) and AES-CTR with dual independent keys.
+- slug: whiting2003rfc3610-ccm
+  title: Counter with CBC-MAC (CCM) (RFC 3610)
+  authors: Doug Whiting, Russ Housley, Niels Ferguson
+  venue: IETF RFC 3610
+  year: 2003
+  url: https://doi.org/10.17487/RFC3610
+  ciphers:
+  - aes-ccm
+  - aes-256-ccm
+  methods:
+  - mode-audit
+  - standard
+  abstract: Defines the RFC 3610 Counter with CBC-MAC (CCM) generic authenticated encryption algorithm for
+    128-bit block ciphers including AES-128/192/256 with configurable nonce and tag lengths.
+- slug: dworkin2010sp80038e-xts
+  title: 'NIST SP 800-38E: Recommendation for Block Cipher Modes of Operation: The XTS-AES Mode for Confidentiality
+    on Storage Devices'
+  authors: Morris Dworkin
+  venue: NIST SP 800-38E
+  year: 2010
+  url: https://doi.org/10.6028/NIST.SP.800-38E
+  ciphers:
+  - aes-xts
+  - aes-256-xts
+  methods:
+  - mode-audit
+  - standard
+  abstract: Approves IEEE Std 1619-2007 XTS-AES-128 and XTS-AES-256 (512-bit dual key) for block-oriented storage
+    confidentiality, imposing a 2^20 AES-block data unit ceiling and noting lack of authentication.
+- slug: chen2023aez-commit-tosc
+  title: Key Committing Security of AEZ and More
+  authors: Yu Long Chen, Antonio Flórez-Gutiérrez, Akiko Inoue, Ryoma Ito, Tetsu Iwata, Kazuhiko Minematsu,
+    Nicky Mouha, Yusuke Naito, Ferdinand Sibleyras, Yosuke Todo
+  venue: IACR ToSC 2023(4)
+  year: 2023
+  url: https://doi.org/10.46586/tosc.v2023.i4.452-488
+  ciphers:
+  - aes-256-ocb
+  - aes-256-siv
+  - aes-gcm
+  methods:
+  - mode-audit
+  - forgery-audit
+  abstract: Analyzes key- and context-committing security of robust authenticated encryption designs (AEZ,
+    OCB, SIV-like modes), showing structural conditions under which multi-key collisions arise or are prevented.
+- slug: choi2024tweak-prf-tosc
+  title: 'Building PRFs from TPRPs: Beyond the Block and the Tweak Length Bounds'
+  authors: Wonseok Choi, Jooyoung Lee, Yeongmin Lee
+  venue: IACR ToSC 2024(1)
+  year: 2024
+  url: https://doi.org/10.46586/tosc.v2024.i1.35-70
+  ciphers:
+  - aes-256-cmac
+  - deoxys-bc
+  - skinny
+  methods:
+  - mode-audit
+  - provable-security
+  abstract: Constructs tweakable-PRP-based pseudorandom functions achieving beyond-birthday security surpassing
+    both the block length and tweak length barriers.
+- slug: liu2024grain-dyncube-tosc
+  title: Dynamic Cube Attacks against Grain-128AEAD
+  authors: Chen Liu, Tian Tian
+  venue: IACR ToSC 2024(2)
+  year: 2024
+  url: https://doi.org/10.46586/tosc.v2024.i2.190-221
+  ciphers:
+  - grain-128aead
+  - grain-v1
+  methods:
+  - cube
+  - algebraic
+  abstract: Develops improved dynamic cube distinguishers and key-recovery attacks on round-reduced NIST LWC
+    finalist Grain-128AEAD by crafting conditional dynamic cube variables that nullify NFSR feedback terms.
+- slug: inoue2025xts-aead-tosc
+  title: How to Implement Authenticated Encryption on XTS-Enabled Devices
+  authors: Akiko Inoue, Kazuhiko Minematsu, Rei Ueno, Naofumi Homma
+  venue: IACR ToSC 2025(4)
+  year: 2025
+  url: https://doi.org/10.46586/tosc.v2025.i4.167-198
+  ciphers:
+  - aes-256-xts
+  - aes-xts
+  - aes-256-gcm
+  methods:
+  - mode-audit
+  - aead
+  abstract: Proposes provably secure authenticated encryption constructions built directly atop existing hardware
+    XTS-AES engines, closing the silent block-splice malleability gap of unauthenticated XTS storage.
+- slug: balon2025mid-psquare-tches
+  title: 'mid-pSquare: Leveraging the Strong Side-Channel Security of Prime-Field Masking in Software'
+  authors: Brieuc Balon, Lorenzo Grassi, Pierrick Méaux, Thorben Moos, François-Xavier Standaert, Matthias
+    Johann Steiner
+  venue: IACR TCHES 2025(4)
+  year: 2025
+  url: https://doi.org/10.46586/tches.v2025.i4.486-519
+  ciphers:
+  - poseidon
+  - rescue-prime
+  - aes
+  methods:
+  - side-channel
+  - masking
+  abstract: Introduces mid-pSquare software masking over prime fields, exploiting quadratic algebraic structure
+    and arithmetic masking to achieve stronger physical noise amplification than Boolean masking.
+- slug: wu2025randfree-mask-tches
+  title: Extending Randomness-Free First-Order Masking Schemes and Applications to Masking-Friendly S-boxes
+  authors: Lixuan Wu, Yanhong Fan, Weijia Wang, Bart Preneel, Meiqin Wang
+  venue: IACR TCHES 2025(1)
+  year: 2025
+  url: https://doi.org/10.46586/tches.v2025.i1.340-366
+  ciphers:
+  - present
+  - gift
+  - skinny
+  - ascon
+  methods:
+  - side-channel
+  - masking
+  abstract: Generalizes first-order glitch-resistant hardware masking constructions requiring zero online fresh
+    randomness and applies them to lightweight 4-bit and 5-bit masking-friendly S-boxes.
+- slug: hadzic2024quantile-tches
+  title: 'Quantile: Quantifying Information Leakage'
+  authors: Vedad Hadžić, Gaëtan Cassiers, Robert Primas, Stefan Mangard, Roderick Bloem
+  venue: IACR TCHES 2024(1)
+  year: 2024
+  url: https://doi.org/10.46586/tches.v2024.i1.433-456
+  ciphers:
+  - aes
+  - prince
+  - present
+  methods:
+  - side-channel
+  - formal-verification
+  abstract: Presents Quantile, a formal tool that computes quantitative mutual-information and worst-case probing
+    leakage bounds for masked hardware circuits of AES and PRINCE.
+- slug: bon2024fhe-bool-tches
+  title: Optimized Homomorphic Evaluation of Boolean Functions
+  authors: Nicolas Bon, David Pointcheval, Matthieu Rivain
+  venue: IACR TCHES 2024(3)
+  year: 2024
+  url: https://doi.org/10.46586/tches.v2024.i3.302-341
+  ciphers:
+  - ascon
+  - aes
+  - aes-192-ctr
+  methods:
+  - implementation
+  - sbox-analysis
+  abstract: Optimizes TFHE/FHEW homomorphic evaluation of complex Boolean functions and S-boxes, benchmarking
+    full encrypted evaluation of AES and Ascon transciphering circuits.
+- slug: jha2024tnt-lrw-ec
+  title: 'Tight Security of TNT and Beyond: Attacks, Proofs and Possibilities for the Cascaded LRW Paradigm'
+  authors: Ashwin Jha, Mustafa Khairallah, Mridul Nandi, Abishanka Saha
+  venue: EUROCRYPT 2024
+  year: 2024
+  url: https://doi.org/10.1007/978-3-031-58716-0_9
+  ciphers:
+  - aes-192-cbc
+  - aes-256-xts
+  - deoxys-bc
+  methods:
+  - mode-audit
+  - provable-security
+  abstract: Establishes tight beyond-birthday security bounds and matching distinguishing attacks for the Tweak-aNd-Tweak
+    (TNT) and cascaded LRW tweakable block cipher constructions.
+- slug: avanzi2024samvadini-crypto
+  title: 'Samvadini-AEAD: An Efficient, Robust, and Fully Committing AEAD Mode for Large Block Ciphers'
+  authors: Roberto Avanzi, Avik Chakraborti, Bishwajit Chakraborty, Eik List
+  venue: CRYPTO 2024
+  year: 2024
+  url: https://doi.org/10.1007/978-3-031-68385-5_10
+  ciphers:
+  - rijndael-256
+  - aes-256-ocb
+  - aes-256-gcm
+  methods:
+  - aead
+  - mode-audit
+  abstract: Designs Samvadini-AEAD, a high-speed nonce-misuse-tolerant and fully context-committing authenticated
+    encryption mode specifically tailored for 256-bit and wider block ciphers.
+- slug: cassiers2023lda-sca-tches
+  title: 'Efficient Regression-Based Linear Discriminant Analysis for Side-Channel Security Evaluations: Towards
+    Analytical Attacks against 32-bit Implementations'
+  authors: Gaëtan Cassiers, Henri Devillez, François-Xavier Standaert, Balazs Udvarhelyi
+  venue: IACR TCHES 2023(3)
+  year: 2023
+  url: https://doi.org/10.46586/tches.v2023.i3.270-293
+  ciphers:
+  - ascon
+  - isap
+  - aes
+  methods:
+  - side-channel
+  - key-recovery
+  abstract: Combines regression-based linear discriminant analysis with soft analytical side-channel attacks
+    (SASCA) to evaluate physical security of 32-bit software Ascon and ISAP implementations.
+- slug: yu2023mitm-dfa-tches
+  title: Automatic Search of Meet-in-the-Middle Differential Fault Analysis on AES-like Ciphers
+  authors: Qingyuan Yu
+  venue: IACR TCHES 2023(4)
+  year: 2023
+  url: https://doi.org/10.46586/tches.v2023.i4.1-31
+  ciphers:
+  - aes
+  - aes-192-gcm
+  - sm4-kw
+  methods:
+  - fault
+  - mitm
+  - automated-search
+  abstract: Formulates an MILP-based automated search for meet-in-the-middle differential fault analysis on
+    AES-like SPN ciphers, reducing required fault injections and key-recovery time.
+- slug: knichel2022hpc-tches
+  title: 'Generic Hardware Private Circuits: Towards Automated Generation of Composable Secure Gadgets'
+  authors: David Knichel, Pascal Sasdrich, Amir Moradi
+  venue: IACR TCHES 2022(1)
+  year: 2022
+  url: https://doi.org/10.46586/tches.v2022.i1.323-344
+  ciphers:
+  - aes
+  - present
+  - ascon
+  methods:
+  - side-channel
+  - masking
+  abstract: Generalizes Hardware Private Circuits (HPC1/HPC2) to automatically synthesize arbitrary-order PINI-composable
+    masked hardware gadgets resistant to physical glitches.
+- slug: wu2022code-mask-tches
+  title: 'On Efficient and Secure Code-based Masking: A Pragmatic Evaluation'
+  authors: Qianmei Wu, Wei Cheng, Sylvain Guilley, Fan Zhang, Wei Fu
+  venue: IACR TCHES 2022(3)
+  year: 2022
+  url: https://doi.org/10.46586/tches.v2022.i3.192-222
+  ciphers:
+  - aes
+  - sm4
+  - sm4-kw
+  methods:
+  - side-channel
+  - masking
+  abstract: Evaluates linear code-based and inner-product masking schemes in software and hardware, quantifying
+    dual-distance security order improvements over classical Boolean masking.
+- slug: masure2023mersenne-ec
+  title: Effective and Efficient Masking with Low Noise Using Small-Mersenne-Prime Ciphers
+  authors: Loïc Masure, Pierrick Méaux, Thorben Moos, François-Xavier Standaert
+  venue: EUROCRYPT 2023
+  year: 2023
+  url: https://doi.org/10.1007/978-3-031-30634-1_20
+  ciphers:
+  - poseidon
+  - aes
+  - ascon
+  methods:
+  - side-channel
+  - masking
+  - algebraic
+  abstract: Demonstrates that symmetric primitives designed over small Mersenne prime fields achieve superior
+    masking efficiency and higher physical security order under low-noise leakage models.
+- slug: schrottenloher2023qft-crypto
+  title: Quantum Linear Key-Recovery Attacks Using the QFT
+  authors: André Schrottenloher
+  venue: CRYPTO 2023
+  year: 2023
+  url: https://doi.org/10.1007/978-3-031-38554-4_9
+  ciphers:
+  - serpent-gcm
+  - twofish-gcm
+  - aes-192-cbc
+  methods:
+  - quantum
+  - linear
+  abstract: Applies the Quantum Fourier Transform (QFT) inside Matsui Algorithm 2 linear key-recovery to achieve
+    quadratic speedups over classical FFT key-recovery on block ciphers.
+- slug: daemen2023shake-commit
+  title: Committing Authenticated Encryption Based on SHAKE
+  authors: Joan Daemen, Silvia Mella, Gilles Van Assche
+  venue: IACR ePrint 2023/1494
+  year: 2023
+  url: https://eprint.iacr.org/2023/1494
+  ciphers:
+  - shake128
+  - shake256
+  - kmac-xof128
+  - kmac-xof256
+  methods:
+  - aead
+  - sponge
+  - mode-audit
+  abstract: Constructs full key- and context-committing authenticated encryption modes directly from standardized
+    FIPS 202 SHAKE128/256 extendable-output sponge functions.
+- slug: shahmirzadi2021aes-1st-tches
+  title: New First-Order Secure AES Performance Records
+  authors: Aein Rezaei Shahmirzadi, Dušan Božilov, Amir Moradi
+  venue: IACR TCHES 2021(2)
+  year: 2021
+  url: https://doi.org/10.46586/tches.v2021.i2.304-327
+  ciphers:
+  - aes
+  - aes-192-gcm
+  - aes-256-eax
+  methods:
+  - side-channel
+  - masking
+  - implementation
+  abstract: Sets first-order glitch-extended probing-secure hardware area and latency records for the AES S-box
+    using optimized tower-field sharing with minimal fresh randomness.
+- slug: shahmirzadi2021secorder-tches
+  title: Second-Order SCA Security with almost no Fresh Randomness
+  authors: Aein Rezaei Shahmirzadi, Amir Moradi
+  venue: IACR TCHES 2021(3)
+  year: 2021
+  url: https://doi.org/10.46586/tches.v2021.i3.708-755
+  ciphers:
+  - ascon
+  - present
+  - aes
+  methods:
+  - side-channel
+  - masking
+  abstract: Constructs 2nd-order glitch-resistant hardware masked gadgets for cubic and quadratic S-boxes using
+    dramatically reduced fresh randomness budgets verified by SILVER.
+- slug: shahmirzadi2021reconsolidating-tches
+  title: Re-Consolidating First-Order Masking Schemes - Nullifying Fresh Randomness
+  authors: Aein Rezaei Shahmirzadi, Amir Moradi
+  venue: IACR TCHES 2021(1)
+  year: 2021
+  url: https://doi.org/10.46586/tches.v2021.i1.305-342
+  ciphers:
+  - present
+  - skinny
+  - prince
+  - midori
+  methods:
+  - side-channel
+  - masking
+  abstract: Proves conditions enabling randomness-free first-order glitch-resistant masking of 3-bit and 4-bit
+    S-boxes via carefully balanced sharing decompositions.
+- slug: adomnicai2021fixslicing-tches
+  title: 'Fixslicing AES-like Ciphers: New Bitsliced AES Speed Records on ARM-Cortex M and RISC-V'
+  authors: Alexandre Adomnicai, Thomas Peyrin
+  venue: IACR TCHES 2021(1)
+  year: 2021
+  url: https://doi.org/10.46586/tches.v2021.i1.402-425
+  ciphers:
+  - aes
+  - aes-192-ctr
+  - aes-256-ctr
+  - gift
+  methods:
+  - implementation
+  - side-channel
+  abstract: Introduces the fixslicing representation for AES and GIFT, eliminating ShiftRows data movement
+    in software bitslicing to deliver constant-time speed records on ARM Cortex-M and RISC-V.
+- slug: gao2021ise-mask-tches
+  title: An Instruction Set Extension to Support Software-Based Masking
+  authors: Si Gao, Johann Großschädl, Ben Marshall, Dan Page, Thinh Pham
+  venue: IACR TCHES 2021(4)
+  year: 2021
+  url: https://doi.org/10.46586/tches.v2021.i4.283-325
+  ciphers:
+  - aes
+  - sm4
+  - ascon
+  methods:
+  - side-channel
+  - masking
+  - implementation
+  abstract: Designs RISC-V instruction-set extensions for secure masked Boolean/arithmetic operations that
+    suppress microarchitectural register-overwrite and bus-transition leakage.
+- slug: bronchain2021many-shares-tches
+  title: Breaking Masked Implementations with Many Shares on 32-bit Software Platforms or When the Security
+    Order Does Not Matter
+  authors: Olivier Bronchain, François-Xavier Standaert
+  venue: IACR TCHES 2021(3)
+  year: 2021
+  url: https://doi.org/10.46586/tches.v2021.i3.202-234
+  ciphers:
+  - aes
+  - ascon
+  - hmac-sha512-256
+  - hkdf-sha512-256
+  - pbkdf2-sha512-256
+  methods:
+  - side-channel
+  - masking
+  abstract: Shows that in low-noise 32-bit microcontrollers, soft analytical side-channel attacks can break
+    high-order software masking even with up to 16 shares unless sufficient physical noise is present.
+- slug: spruyt2021fca-tches
+  title: 'Fault Injection as an Oscilloscope: Fault Correlation Analysis'
+  authors: Albert Spruyt, Alyssa Milburn, Łukasz Chmielewski
+  venue: IACR TCHES 2021(1)
+  year: 2021
+  url: https://doi.org/10.46586/tches.v2021.i1.192-216
+  ciphers:
+  - aes
+  - kuznyechik-ofb
+  - kuznyechik-cfb
+  - magma-cbc
+  - magma-ofb
+  - magma-cfb
+  methods:
+  - fault
+  - side-channel
+  abstract: Introduces Fault Correlation Analysis (FCA), correlating data-dependent voltage-glitch susceptibility
+    with key-dependent intermediate Hamming weights to recover keys without power probes.
+- slug: richter2021fiver-tches
+  title: FIVER - Robust Verification of Countermeasures against Fault Injections
+  authors: Jan Richter-Brockmann, Aein Rezaei Shahmirzadi, Pascal Sasdrich, Amir Moradi, Tim Güneysu
+  venue: IACR TCHES 2021(4)
+  year: 2021
+  url: https://doi.org/10.46586/tches.v2021.i4.447-473
+  ciphers:
+  - aes
+  - present
+  - sm4-kw
+  methods:
+  - fault
+  - formal-verification
+  abstract: Introduces FIVER, an automated gate-level formal verification framework checking dual-rail and
+    error-detecting hardware countermeasures against arbitrary multi-bit transient and stuck-at faults.
+- slug: pessl2021lattice-fault-tches
+  title: Fault Attacks on CCA-secure Lattice KEMs
+  authors: Peter Pessl, Lukas Prokop
+  venue: IACR TCHES 2021(2)
+  year: 2021
+  url: https://doi.org/10.46586/tches.v2021.i2.37-60
+  ciphers:
+  - sha3
+  - shake128
+  - shake256
+  - hmac-sha512-256
+  methods:
+  - fault
+  - post-quantum
+  abstract: Demonstrates single-fault key-recovery attacks against Fujisaki-Okamoto CCA-secure lattice KEM
+    decapsulation bypassing symmetric re-encryption and hash-equality verification checks.

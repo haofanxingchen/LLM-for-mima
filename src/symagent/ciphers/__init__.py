@@ -327,6 +327,26 @@ from .hkdf_blake2b import HkdfBlake2bCipher
 from .hkdf_blake2s import HkdfBlake2sCipher
 from .pbkdf2_blake2b import Pbkdf2Blake2bCipher
 from .pbkdf2_blake2s import Pbkdf2Blake2sCipher
+from .aes_192_gcm import Aes192GcmCipher
+from .aes_192_cbc import Aes192CbcCipher
+from .aes_192_ctr import Aes192CtrCipher
+from .aes_256_ccm import Aes256CcmCipher
+from .aes_256_eax import Aes256EaxCipher
+from .aes_256_ocb import Aes256OcbCipher
+from .aes_256_cmac import Aes256CmacCipher
+from .aes_256_xts import Aes256XtsCipher
+from .aes_256_siv import Aes256SivCipher
+from .kuznyechik_ofb import KuznyechikOfbCipher
+from .kuznyechik_cfb import KuznyechikCfbCipher
+from .magma_cbc import MagmaCbcCipher
+from .magma_ofb import MagmaOfbCipher
+from .magma_cfb import MagmaCfbCipher
+from .hmac_sha512_256 import HmacSha512_256Cipher
+from .hkdf_sha512_256 import HkdfSha512_256Cipher
+from .pbkdf2_sha512_256 import Pbkdf2Sha512_256Cipher
+from .serpent_gcm import SerpentGcmCipher
+from .twofish_gcm import TwofishGcmCipher
+from .sm4_kw import Sm4KwCipher
 
 IMPLEMENTATIONS = {
     "piccolo": PiccoloCipher,
@@ -912,6 +932,46 @@ def create_cipher(slug: str, key_hex: str, variant: Optional[str] = None,
         return Pbkdf2Blake2bCipher(key, nonce, variant=variant or "PBKDF2-HMAC-BLAKE2b", counter=counter)
     if slug == "pbkdf2-blake2s":
         return Pbkdf2Blake2sCipher(key, nonce, variant=variant or "PBKDF2-HMAC-BLAKE2s", counter=counter)
+    if slug == "aes-192-gcm":
+        return Aes192GcmCipher(key, nonce, variant=variant or "AES-192-GCM", counter=counter)
+    if slug == "aes-192-cbc":
+        return Aes192CbcCipher(key, nonce, variant=variant or "AES-192-CBC", counter=counter)
+    if slug == "aes-192-ctr":
+        return Aes192CtrCipher(key, nonce, variant=variant or "AES-192-CTR", counter=counter)
+    if slug == "aes-256-ccm":
+        return Aes256CcmCipher(key, nonce, variant=variant or "AES-256-CCM", counter=counter)
+    if slug == "aes-256-eax":
+        return Aes256EaxCipher(key, nonce, variant=variant or "AES-256-EAX", counter=counter)
+    if slug == "aes-256-ocb":
+        return Aes256OcbCipher(key, nonce, variant=variant or "AES-256-OCB3", counter=counter)
+    if slug == "aes-256-cmac":
+        return Aes256CmacCipher(key, nonce, variant=variant or "AES-256-CMAC", counter=counter)
+    if slug == "aes-256-xts":
+        return Aes256XtsCipher(key, nonce, variant=variant or "XTS-AES-256", counter=counter)
+    if slug == "aes-256-siv":
+        return Aes256SivCipher(key, nonce, variant=variant or "AES-SIV-512", counter=counter)
+    if slug == "kuznyechik-ofb":
+        return KuznyechikOfbCipher(key, nonce, variant=variant or "Kuznyechik-OFB", counter=counter)
+    if slug == "kuznyechik-cfb":
+        return KuznyechikCfbCipher(key, nonce, variant=variant or "Kuznyechik-CFB128", counter=counter)
+    if slug == "magma-cbc":
+        return MagmaCbcCipher(key, nonce, variant=variant or "Magma-CBC", counter=counter)
+    if slug == "magma-ofb":
+        return MagmaOfbCipher(key, nonce, variant=variant or "Magma-OFB", counter=counter)
+    if slug == "magma-cfb":
+        return MagmaCfbCipher(key, nonce, variant=variant or "Magma-CFB64", counter=counter)
+    if slug == "hmac-sha512-256":
+        return HmacSha512_256Cipher(key, nonce, variant=variant or "HMAC-SHA-512/256", counter=counter)
+    if slug == "hkdf-sha512-256":
+        return HkdfSha512_256Cipher(key, nonce, variant=variant or "HKDF-SHA-512/256", counter=counter)
+    if slug == "pbkdf2-sha512-256":
+        return Pbkdf2Sha512_256Cipher(key, nonce, variant=variant or "PBKDF2-HMAC-SHA-512/256", counter=counter)
+    if slug == "serpent-gcm":
+        return SerpentGcmCipher(key, nonce, variant=variant or "Serpent-128-GCM", counter=counter)
+    if slug == "twofish-gcm":
+        return TwofishGcmCipher(key, nonce, variant=variant or "Twofish-128-GCM", counter=counter)
+    if slug == "sm4-kw":
+        return Sm4KwCipher(key, nonce, variant=variant or "SM4-128-KW", counter=counter)
     if slug == "mantis":
         return MantisCipher(key, nonce or bytes(8), variant=variant)
     if slug == "katan":
@@ -1065,4 +1125,8 @@ def supported() -> list[str]:
                      "serpent-ctr", "hkdf-sha3-512", "pbkdf2-sha3-256", "pbkdf2-sha3-512", "hmac-blake2b",
                      "aes-256-gcm", "aes-256-cbc", "aes-256-ctr", "kmac-xof128", "kmac-xof256",
                      "camellia-ocb", "aria-ocb", "sm4-eax", "idea-cbc", "blowfish-ctr",
-                     "hmac-blake2s", "hkdf-blake2b", "hkdf-blake2s", "pbkdf2-blake2b", "pbkdf2-blake2s"})
+                     "hmac-blake2s", "hkdf-blake2b", "hkdf-blake2s", "pbkdf2-blake2b", "pbkdf2-blake2s",
+                     "aes-192-gcm", "aes-192-cbc", "aes-192-ctr", "aes-256-ccm", "aes-256-eax",
+                     "aes-256-ocb", "aes-256-cmac", "aes-256-xts", "aes-256-siv", "kuznyechik-ofb",
+                     "kuznyechik-cfb", "magma-cbc", "magma-ofb", "magma-cfb", "hmac-sha512-256",
+                     "hkdf-sha512-256", "pbkdf2-sha512-256", "serpent-gcm", "twofish-gcm", "sm4-kw"})

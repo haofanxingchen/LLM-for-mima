@@ -1,0 +1,69 @@
+{% extends "base.html" %}
+{% block title %}密钥承诺、全盘 XTS 与密钥封装攻防实验室 · {{ platform_name }}{% endblock %}
+{% block content %}
+<div class="card">
+  <h2>🔐 密钥承诺（Invisible Salamanders）、全盘 XTS 与 RFC 3394 密钥封装攻防实验室</h2>
+  <p class="muted">
+    Engine #48 / MCP #40 · 4 合 1 实时密码分析实验室：现场用 <code>GF(2¹²⁸)</code> 线性求解构造真实 PyCryptodome AES-GCM 双密钥碰撞密文（CRYPTO 2018 / USENIX Security 2022），对比 CTX-GCM 与 NIST SP 800-232 Ascon-AEAD128；实测 IEEE 1619 XTS-AES-256 静默剪贴重放与 RFC 3394 AES-KW / SM4-KW 64-bit AIV 完整性防护。
+  </p>
+  <p>
+    <strong>状态：</strong>
+    {% if report.all_verified %}<span class="badge ok">ALL VERIFIED ({{ report.labs_verified }}/{{ report.labs_total }})</span>{% else %}<span class="badge warn">PARTIAL</span>{% endif %}
+    · 耗时 <code>{{ report.elapsed_seconds }}s</code>
+    · <a href="/api/committing-lab.json">JSON API</a>
+    · <code>symagent committing-lab</code>
+  </p>
+</div>
+
+{% set l1 = report.labs.aead_invisible_salamanders_committing_lab %}
+<div class="card">
+  <h3>1. {{ l1.title }}</h3>
+  <p>
+    <strong>AES-GCM 双密钥同时验签通过：</strong><code>{{ l1.aes_gcm_dual_key_decrypt_succeeded }}</code> ·
+    <strong>CTX-GCM 拦截异密钥：</strong><code>{{ l1.ctx_gcm_rejects_wrong_key }}</code> ·
+    <strong>Ascon-AEAD128 拦截异密钥：</strong><code>{{ l1.ascon_aead128_rejects_wrong_key }}</code>
+  </p>
+  <table>
+    <tbody>
+      <tr><th>共享密文 C (32B)</th><td><code>{{ l1.shared_ciphertext_hex }}</code></td></tr>
+      <tr><th>共享标签 T (16B)</th><td><code>{{ l1.shared_tag_hex }}</code></td></tr>
+      <tr><th>K1 解密明文前 16B</th><td><code>{{ l1.k1_decrypted_prefix_ascii }}</code></td></tr>
+      <tr><th>K2 解密明文前 16B (hex)</th><td><code>{{ l1.k2_decrypted_hex_prefix }}</code></td></tr>
+    </tbody>
+  </table>
+</div>
+
+{% set l2 = report.labs.xts_malleability_and_tweak_isolation_lab %}
+<div class="card">
+  <h3>2. {{ l2.title }}</h3>
+  <ul>
+    <li>扇区内不同块号 Tweak 密文分离：<code>{{ l2.intra_sector_block_tweak_distinct }}</code></li>
+    <li>跨扇区 Tweak 密文分离：<code>{{ l2.inter_sector_tweak_distinct }}</code></li>
+    <li>XTS-AES-256 跨快照块剪贴静默解密成功（无完整性保护）：<code>{{ l2.xts_silent_block_splice_succeeded }}</code>（篡改后还原明文：<code>{{ l2.spliced_plaintext_preview }}</code>）</li>
+    <li>AES-256-GCM 拦截块剪贴：<code>{{ l2.aes256_gcm_rejects_splice }}</code> · AES-SIV-512 拦截块剪贴：<code>{{ l2.aes256_siv_rejects_splice }}</code></li>
+  </ul>
+</div>
+
+{% set l3 = report.labs.rfc3394_key_wrap_integrity_lab %}
+<div class="card">
+  <h3>3. {{ l3.title }}</h3>
+  <ul>
+    <li>RFC 3394 §4.1 官方向量精确匹配：<code>{{ l3.rfc3394_s41_official_exact }}</code></li>
+    <li>AES-256-KW 与国密 SM4-KW 封装/解封往返一致：<code>{{ l3.aes256_and_sm4_kw_roundtrip_ok }}</code></li>
+    <li>64-bit AIV (<code>0xA6A6A6A6A6A6A6A6</code>) 随机单比特篡改拦截：AES-256-KW <strong>{{ l3.aes256_kw_1bit_tamper_caught }}/{{ l3.tamper_trials }}</strong> · SM4-KW <strong>{{ l3.sm4_kw_1bit_tamper_caught }}/{{ l3.tamper_trials }}</strong></li>
+  </ul>
+</div>
+
+{% set l4 = report.labs.wave15_350cipher_pq_gost_parity %}
+<div class="card">
+  <h3>4. {{ l4.title }}</h3>
+  <ul>
+    <li>NIST SP 800-38A/D AES-192 三联（GCM/CBC/CTR）：<code>{{ l4.aes192_nist_trilogy_exact }}</code></li>
+    <li>后量子 AES-256 6 模式（CMAC/CCM/EAX/OCB3/XTS/SIV-512）：<code>{{ l4.aes256_6mode_pq_suite_exact }}</code></li>
+    <li>GOST R 34.13-2015 Kuznyechik-OFB/CFB &amp; Magma-CBC/OFB/CFB：<code>{{ l4.gost_r3413_5mode_roundtrip_ok }}</code></li>
+    <li>SHA-512/256 HMAC/HKDF/PBKDF2 套件：<code>{{ l4.sha512_256_mac_kdf_exact }}</code> · Serpent/Twofish-GCM &amp; SM4-KW：<code>{{ l4.serpent_twofish_gcm_sm4_kw_ok }}</code></li>
+  </ul>
+</div>
+
+<div class="card"><p class="muted"><strong>科学边界：</strong>{{ report.model_boundary }}</p></div>
+{% endblock %}

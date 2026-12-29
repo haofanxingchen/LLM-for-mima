@@ -1,0 +1,45 @@
+cipher:
+  slug: aes-192-gcm
+  name: AES-192-GCM
+  family: aead
+  year: 2007
+  block_bits: 128
+  key_bits: 192
+  rounds: 12
+  standard: NIST SP 800-38D
+  verified: true
+  description: 12 轮 192-bit 密钥 AES-192-GCM 认证加密标准，逐比特命中 NIST SP 800-38D TC7/TC8 官方向量。
+  structure: 12-round AES-192 GCTR + GF(2^128) GHASH
+  spec:
+    block_bits: 128
+    key_bits: 192
+    rounds: 12
+    architecture: aead
+    round_function: 12-round AES-192 GCTR + GF(2^128) GHASH
+    key_schedule: AES-192 52-word key expansion
+    round_constants: FIPS 197 Rcon + SP 800-38D polynomial x^128+x^7+x^2+x+1
+    linear_layer: AES ShiftRows + MDS MixColumns + GHASH
+variants:
+- name: AES-192-GCM
+  block_bits: 128
+  key_bits: 192
+  rounds: 12
+components:
+- kind: mode
+  name: 12-round AES-192 GCTR + GF(2^128) GHASH
+  details: NIST SP 800-38D
+test_vectors:
+- variant: AES-192-GCM
+  key_hex: '000000000000000000000000000000000000000000000000'
+  iv_hex: '000000000000000000000000'
+  plaintext_hex: ''
+  ciphertext_hex: cd33b28ac773f74ba00ed1f312572435
+  verified: true
+  source: NIST SP 800-38D TC7
+- variant: AES-192-GCM
+  key_hex: '000000000000000000000000000000000000000000000000'
+  iv_hex: '000000000000000000000000'
+  plaintext_hex: '00000000000000000000000000000000'
+  ciphertext_hex: 98e7247c07f0fe411c267e4384b0f6002ff58d80033927ab8ef4d4587514f0fb
+  verified: true
+  source: NIST SP 800-38D TC8

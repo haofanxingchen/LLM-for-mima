@@ -3150,3 +3150,135 @@ standards:
   url: https://www.rfc-editor.org/rfc/rfc8018
   verified: true
   notes: 平台 ciphers/{pbkdf2_blake2b,pbkdf2_blake2s}.py 逐比特通过 Python hashlib.pbkdf2_hmac 校验。
+- slug: nist-sp-800-38d-aes192-gcm
+  standard_id: NIST SP 800-38D §B (AES-192-GCM)
+  organization: NIST
+  title: 'Recommendation for Block Cipher Modes of Operation: Galois/Counter Mode (GCM) — AES-192 Profile'
+  year: 2007
+  status: current
+  algorithms:
+  - AES-192-GCM
+  scope: NIST SP 800-38D 12 轮 192-bit 密钥 AES-GCM 认证加密档案（TC7/TC8 官方向量）。
+  url: https://doi.org/10.6028/NIST.SP.800-38D
+  verified: true
+  notes: 平台 ciphers/aes_192_gcm.py 逐比特通过 SP 800-38D TC7/TC8 向量校验。
+- slug: nist-sp-800-38a-aes192-cbc-ctr
+  standard_id: NIST SP 800-38A §F.2.3 & §F.5.3 (AES-192-CBC / CTR)
+  organization: NIST
+  title: Recommendation for Block Cipher Modes of Operation — AES-192 CBC and CTR Modes
+  year: 2001
+  status: current
+  algorithms:
+  - AES-192-CBC
+  - AES-192-CTR
+  scope: NIST SP 800-38A 192-bit 密钥 CBC 与 CTR 工作模式规范，补齐 AES-128/192/256 全密钥长度矩阵。
+  url: https://doi.org/10.6028/NIST.SP.800-38A
+  verified: true
+  notes: 平台 ciphers/aes_192_{cbc,ctr}.py 逐比特通过 §F.2.3 与 §F.5.3 官方向量。
+- slug: nist-sp-800-38c-aes256-ccm
+  standard_id: NIST SP 800-38C / RFC 3610 (AES-256-CCM)
+  organization: NIST / IETF
+  title: Counter with CBC-MAC (CCM) Mode — Post-Quantum L5 AES-256-CCM Profile
+  year: 2004
+  status: current
+  algorithms:
+  - AES-256-CCM
+  scope: NIST SP 800-38C 与 RFC 3610 14 轮 256-bit AES-CCM 认证加密规范。
+  url: https://doi.org/10.6028/NIST.SP.800-38C
+  verified: true
+  notes: 平台 ciphers/aes_256_ccm.py 与 PyCryptodome AES.MODE_CCM 逐比特一致。
+- slug: nist-sp-800-38b-aes256-cmac
+  standard_id: NIST SP 800-38B §D.3 (AES-256-CMAC)
+  organization: NIST
+  title: 'Recommendation for Block Cipher Modes of Operation: The CMAC Mode — AES-256 Profile'
+  year: 2005
+  status: current
+  algorithms:
+  - AES-256-CMAC
+  scope: NIST SP 800-38B §D.3 256-bit 密钥 AES-CMAC 消息认证码规范（Example 9/10 官方向量）。
+  url: https://doi.org/10.6028/NIST.SP.800-38B
+  verified: true
+  notes: 平台 ciphers/aes_256_cmac.py 逐比特通过 Example 9/10 及 PyCryptodome CMAC 校验。
+- slug: nist-sp-800-38e-xts-aes256
+  standard_id: NIST SP 800-38E / IEEE P1619 (XTS-AES-256)
+  organization: NIST / IEEE
+  title: The XTS-AES Mode for Confidentiality on Storage Devices — 512-Bit Dual-Key XTS-AES-256 Profile
+  year: 2010
+  status: current
+  algorithms:
+  - XTS-AES-256
+  - AES-256-XTS
+  scope: 面向全盘/扇区加密的 512-bit 双密钥 XTS-AES-256 存储机密性标准。
+  url: https://doi.org/10.6028/NIST.SP.800-38E
+  verified: true
+  notes: '平台 ciphers/aes_256_xts.py 与 OpenSSL cryptography XTS 逐比特一致，且 Engine #48 现场演示其无完整性剪贴篡改缺陷。'
+- slug: ietf-rfc5297-aes-siv-512
+  standard_id: IETF RFC 5297 §6.3 (AES-SIV-512)
+  organization: IETF
+  title: Synthetic Initialization Vector (SIV) Authenticated Encryption — AES-SIV-512 (Dual AES-256)
+  year: 2008
+  status: current
+  algorithms:
+  - AES-SIV-512
+  - AES-256-SIV
+  - AES-256-OCB3
+  - AES-256-EAX
+  scope: 最高后量子密钥等级的确定性抗 Nonce 误用 AEAD（RFC 5297 AES-SIV-512）及 AES-256-OCB3/EAX 认证加密套件。
+  url: https://doi.org/10.17487/RFC5297
+  verified: true
+  notes: 平台 ciphers/aes_256_{siv,ocb,eax}.py 全部与 PyCryptodome 逐比特一致。
+- slug: gost-r3413-2015-kuznyechik-ofb-cfb
+  standard_id: GOST R 34.13-2015 §5.3 & §5.4 (Kuznyechik-OFB / CFB)
+  organization: Rosstandart / TC26
+  title: GOST R 34.13-2015 Block Cipher Modes of Operation — Kuznyechik OFB and CFB-128
+  year: 2015
+  status: current
+  algorithms:
+  - Kuznyechik-OFB
+  - Kuznyechik-CFB128
+  scope: 俄罗斯联邦标准 GOST R 34.13-2015 库兹涅奇克 128-bit 分组 OFB 与 CFB 工作模式规范。
+  url: https://datatracker.ietf.org/doc/html/rfc7801
+  verified: true
+  notes: 与已实现的 Kuznyechik-CBC/CTR/CMAC/MGM 构成完整 GOST 128-bit 模式全家桶。
+- slug: gost-r3413-2015-magma-cbc-ofb-cfb
+  standard_id: GOST R 34.13-2015 §5.3–5.5 (Magma-CBC / OFB / CFB)
+  organization: Rosstandart / TC26
+  title: GOST R 34.13-2015 Block Cipher Modes of Operation — Magma 64-Bit CBC, OFB and CFB
+  year: 2015
+  status: current
+  algorithms:
+  - Magma-CBC
+  - Magma-OFB
+  - Magma-CFB64
+  scope: 俄罗斯联邦标准 GOST R 34.13-2015 Magma 64-bit 分组 CBC/OFB/CFB 工作模式规范（受 2^32 块界限制）。
+  url: https://datatracker.ietf.org/doc/html/rfc8891
+  verified: true
+  notes: 与已实现的 Magma-CTR/CMAC/MGM 构成完整 GOST 64-bit 模式全家桶。
+- slug: fips180-4-sha512-256-mac-kdf
+  standard_id: NIST FIPS 180-4 + RFC 2104/5869/8018 (HMAC/HKDF/PBKDF2-SHA-512/256)
+  organization: NIST / IETF
+  title: Length-Extension-Immune Truncated SHA-512/256 MAC and KDF Profile Suite
+  year: 2012
+  status: current
+  algorithms:
+  - HMAC-SHA-512/256
+  - HKDF-SHA-512/256
+  - PBKDF2-HMAC-SHA-512/256
+  scope: 基于 64-bit 高速抗长度扩展 SHA-512/256 的完整 HMAC、HKDF 与 PBKDF2 认证/派生套件。
+  url: https://doi.org/10.6028/NIST.FIPS.180-4
+  verified: true
+  notes: 平台三件套实现逐比特通过 Python stdlib 与 OpenSSL cryptography 校验。
+- slug: rfc3394-sm4-kw-and-finalist-gcm
+  standard_id: IETF RFC 3394 / SP 800-38F & SP 800-38D (SM4-KW & Serpent/Twofish-GCM)
+  organization: IETF / OSCCA / NIST
+  title: Authenticated Key Wrap over SM4 (SM4-KW) and AES-Finalist GCM Profiles (Serpent-GCM / Twofish-GCM)
+  year: 2012
+  status: current
+  algorithms:
+  - SM4-128-KW
+  - Serpent-128-GCM
+  - Twofish-128-GCM
+  scope: 国密 SM4 RFC 3394 64-bit AIV 密钥封装及 AES 决赛选手 Serpent/Twofish 的 GCM 认证加密档案。
+  url: https://doi.org/10.17487/RFC3394
+  verified: true
+  notes: '平台 ciphers/{sm4_kw,serpent_gcm,twofish_gcm}.py 全部实现并通过 Engine #48 现场篡改检测实测。'

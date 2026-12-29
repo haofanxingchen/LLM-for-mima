@@ -1,0 +1,45 @@
+cipher:
+  slug: aes-192-cbc
+  name: AES-192-CBC
+  family: block
+  year: 2001
+  block_bits: 128
+  key_bits: 192
+  rounds: 12
+  standard: NIST SP 800-38A §6.2
+  verified: true
+  description: NIST SP 800-38A §F.2.3 标准 12 轮 AES-192-CBC 分组密码链模式。
+  structure: 12-round AES-192 CBC chaining
+  spec:
+    block_bits: 128
+    key_bits: 192
+    rounds: 12
+    architecture: block
+    round_function: 12-round AES-192 CBC chaining
+    key_schedule: AES-192 52-word key expansion
+    round_constants: FIPS 197 Rcon (8 round constants)
+    linear_layer: AES ShiftRows + MDS MixColumns + CBC XOR chain
+variants:
+- name: AES-192-CBC
+  block_bits: 128
+  key_bits: 192
+  rounds: 12
+components:
+- kind: mode
+  name: 12-round AES-192 CBC chaining
+  details: NIST SP 800-38A §6.2
+test_vectors:
+- variant: AES-192-CBC
+  key_hex: 8e73b0f7da0e6452c810f32b809079e562f8ead2522c6b7b
+  iv_hex: 000102030405060708090a0b0c0d0e0f
+  plaintext_hex: 6bc1bee22e409f96e93d7e117393172a
+  ciphertext_hex: 4f021db243bc633d7178183a9fa071e8
+  verified: true
+  source: NIST SP 800-38A §F.2.3 Block 1
+- variant: AES-192-CBC
+  key_hex: 8e73b0f7da0e6452c810f32b809079e562f8ead2522c6b7b
+  iv_hex: 000102030405060708090a0b0c0d0e0f
+  plaintext_hex: 6bc1bee22e409f96e93d7e117393172aae2d8a571e03ac9c9eb76fac45af8e51
+  ciphertext_hex: 4f021db243bc633d7178183a9fa071e8b4d9ada9ad7dedf4e5e738763f69145a
+  verified: true
+  source: NIST SP 800-38A §F.2.3 Blocks 1-2
