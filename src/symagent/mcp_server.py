@@ -26,6 +26,7 @@ from typing import Any, Dict, List, Optional
 from . import graph as graph_lib
 from . import health, kb, living_memory, long_horizon
 from .analysis import (
+    aead_mode_security_lab,
     algebraic_slide_prover,
     algebraic_stream_ao,
     arx_dl_analyzer,
@@ -459,6 +460,16 @@ MCP_TOOLS: List[Dict[str, Any]] = [
             },
         },
     },
+    {
+        "name": "symagent_mode_security_lab",
+        "description": "Run SymAgent's live 6-in-1 Mode-of-Operation, AEAD & Hash Security/Forgery Lab: Vaudenay CBC Padding Oracle (AES & SM4) vs Encrypt-then-MAC, Joux AES-GCM Nonce-Reuse GF(2^128) Forbidden Attack vs AES-GCM-SIV, Raw CBC-MAC 2-query splice forgery vs ECBC-MAC/CMAC, CRYPTO 2019 OCB2 1-query forgery vs OCB1/OCB3, CTR/OFB two-time-pad & malleability vs SP 800-232 Ascon-AEAD128/XAES-256-GCM, and keyless SHA-256 Length-Extension vs SHA-512/256/SHA3/Ascon-Hash256/BLAKE3-Keyed/HMAC.",
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "mode": {"type": "string", "enum": ["all", "cbc_padding", "gcm_forbidden", "cbcmac_splice", "ocb2_forgery", "ctr_malleability", "length_extension"], "default": "all"},
+            },
+        },
+    },
 ]
 
 
@@ -848,6 +859,9 @@ def call_tool(name: str, arguments: Dict[str, Any], *, db_path: Optional[Path] =
             if m == "rx":
                 return algebraic_slide_prover.prove_rx_differential_arx()
             return algebraic_slide_prover.audit_all_algebraic_slide_rx()
+
+        if name == "symagent_mode_security_lab":
+            return aead_mode_security_lab.run_mode_security_lab(mode=str(args.get("mode") or "all"))
 
         raise KeyError(f"unknown MCP tool: {name}")
     finally:

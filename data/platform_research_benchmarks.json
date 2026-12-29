@@ -9353,5 +9353,101 @@
     },
     "all_verified": true,
     "elapsed_seconds": 0.835
+  },
+  "experiment_13_mode_aead_security_lab": {
+    "title": "Wave-9 工作模式、AEAD 与哈希 6 合 1 实时攻防实验（CBC 填充预言机 / GCM Forbidden / CBC-MAC / OCB2 / CTR / SHA-256 长度扩展）",
+    "mode_lab": {
+      "method": "aead_mode_security_lab",
+      "mode": "all",
+      "labs_run": 6,
+      "labs_verified": 6,
+      "all_verified": true,
+      "verified": true,
+      "elapsed_seconds": 0.3533,
+      "labs": {
+        "cbc_padding": {
+          "lab": "cbc_padding_oracle",
+          "title": "Vaudenay CBC 填充预言机攻击（AES-128-CBC & SM4-128-CBC）vs Encrypt-then-MAC 防御",
+          "paper": "Vaudenay (EUROCRYPT 2002) / Zhou et al. (2023)",
+          "aes_queries": 1199,
+          "sm4_queries": 2191,
+          "recovered_plaintext_utf8": "VAUDENAY_CBC_OK",
+          "aes_exact_match": true,
+          "sm4_exact_match": true,
+          "etm_defense_rejected_tamper": true,
+          "elapsed_seconds": 0.2993,
+          "verified": true
+        },
+        "gcm_forbidden": {
+          "lab": "gcm_forbidden_attack",
+          "title": "Joux AES-GCM Nonce 重用 Forbidden Attack（GF(2^128) 恢复 H 并任意伪造）vs AES-GCM-SIV 防御",
+          "paper": "Joux (2006) / Böck et al. (USENIX WOOT 2016) / RFC 8452",
+          "recovered_h_hex": "b83b533708bf535d0aa6e52980d53b78",
+          "true_h_matches": true,
+          "forged_plaintext_verified": "TRANSFER_$99999!",
+          "gcm_siv_resists_two_time_pad": true,
+          "elapsed_seconds": 0.0389,
+          "verified": true
+        },
+        "cbcmac_splice": {
+          "lab": "cbcmac_splice_forgery",
+          "title": "原始 CBC-MAC 2 查询拼接伪造 vs 双密钥 ECBC-MAC 与 SP 800-38B CMAC 防御",
+          "paper": "Bellare–Kilian–Rogaway (CRYPTO 1994 / 2005) / Iwata–Kurosawa (FSE 2003)",
+          "queries_used": 2,
+          "raw_cbcmac_forged": true,
+          "forged_tag_hex": "2fc1c8cf8528d854dce452c6b24e00ab",
+          "ecbc_mac_immune": true,
+          "cmac_immune": true,
+          "elapsed_seconds": 0.0004,
+          "verified": true
+        },
+        "ocb2_forgery": {
+          "lab": "ocb2_crypto2019_forgery",
+          "title": "ISO 19772 OCB2 1 次查询极简伪造（CRYPTO 2019 最佳论文）vs OCB1 / OCB3 (RFC 7253) 免疫",
+          "paper": "Inoue–Iwata–Minematsu–Poettering (CRYPTO 2019 Best Paper)",
+          "queries_used": 1,
+          "ocb2_forged_verified": true,
+          "ocb2_forged_tag_hex": "ded2d7461760676785bb4400ac5f0438",
+          "ocb1_rejected_forgery": true,
+          "ocb3_rejected_forgery": true,
+          "elapsed_seconds": 0.0125,
+          "verified": true
+        },
+        "ctr_malleability": {
+          "lab": "ctr_ofb_malleability",
+          "title": "AES-CTR / SM4-OFB 二次一密泄漏与 1 步比特翻转篡改 vs SP 800-232 Ascon-AEAD128 & XAES-256-GCM",
+          "paper": "Bellare et al. (FOCS 1997) / NIST SP 800-232 (2025) / C2SP (2024)",
+          "two_time_pad_xor_exact": true,
+          "aes_ctr_forged_utf8": "PAY_EVE___$99900",
+          "sm4_ofb_forged_utf8": "PAY_EVE___$99900",
+          "ascon_aead128_rejected_1bit_flip": true,
+          "xaes_256_gcm_rejected_1bit_flip": true,
+          "elapsed_seconds": 0.001,
+          "verified": true
+        },
+        "length_extension": {
+          "lab": "sha256_length_extension",
+          "title": "Merkle-Damgård SHA-256 无密钥长度扩展伪造 vs SHA-512/256 · SHA3 · Ascon-Hash256 · BLAKE3-Keyed · HMAC 免疫",
+          "paper": "FIPS 180-4 §5.3.6 / FIPS 202 / NIST SP 800-232 / Bellare (CRYPTO 2006)",
+          "secret_key_known_to_attacker": false,
+          "orig_digest_prefix": "9b6a0ed8c6881cb8",
+          "forged_digest_hex": "2697f932e3e45f2e917c5c92ed5ea35bb6bb874455a9a7c4b7b702ad9e06b5f1",
+          "matches_victim_hashlib_sha256": true,
+          "hmac_rejects_extension": true,
+          "immune_primitives_verified": [
+            "SHA-512/256 (256b hidden capacity)",
+            "SHA3-256 (Keccak 512b sponge capacity)",
+            "Ascon-Hash256 (SP 800-232 256b capacity)",
+            "BLAKE3-Keyed (KEYED_HASH flag + ROOT)",
+            "HMAC-SHA-256 (nested opad/ipad)"
+          ],
+          "elapsed_seconds": 0.0011,
+          "verified": true
+        }
+      },
+      "model_boundary": "All 6 mode/AEAD/hash attacks execute live against real AES-128, SM4-128, PyCryptodome AES-GCM, ISO 19772 OCB2, and hashlib SHA-256 without knowing the secret keys (for length extension / padding oracle / OCB2 / CBC-MAC / GCM H-recovery), and pair every attack with live verification of modern cryptographic defenses."
+    },
+    "all_verified": true,
+    "elapsed_seconds": 0.353
   }
 }

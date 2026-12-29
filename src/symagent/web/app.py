@@ -1782,6 +1782,27 @@ def create_app(db_path: Path | None = None) -> Flask:
     def api_slide_rx_audit_json():
         return jsonify(_get_slide_rx_audit_data())
 
+    def _get_mode_lab_data(refresh: bool = False) -> Dict[str, Any]:
+        if refresh or "mode_lab" not in _impossible_zc_cache:
+            from ..analysis import aead_mode_security_lab
+
+            _impossible_zc_cache["mode_lab"] = aead_mode_security_lab.run_mode_security_lab("all")
+        return _impossible_zc_cache["mode_lab"]
+
+    @app.route("/mode-lab")
+    def mode_lab_page():
+        return render_template("mode_lab.html", ml=_get_mode_lab_data())
+
+    @app.route("/api/mode-lab.json")
+    def api_mode_lab_json():
+        mode = request.args.get("mode", "all").strip().lower()
+        refresh = request.args.get("refresh", "0").strip() in ("1", "true", "yes")
+        if mode in ("all", "", "suite"):
+            return jsonify(_get_mode_lab_data(refresh=refresh))
+        from ..analysis import aead_mode_security_lab
+
+        return jsonify(aead_mode_security_lab.run_mode_security_lab(mode=mode))
+
     @app.route("/api/formal-export.json")
     def api_formal_export_json():
         from ..analysis import model_exporter

@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% block title %}{{ platform_name }} · 📊 平台 12 大可复现科学基准证据报告{% endblock %}
+{% block title %}{{ platform_name }} · 📊 平台 13 大可复现科学基准证据报告{% endblock %}
 {% block content %}
 <section class="hero">
   <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:14px;flex-wrap:wrap">
@@ -35,10 +35,11 @@
 {% set e10 = report.get("experiment_10_impossible_zc_prover") %}
 {% set e11 = report.get("experiment_11_invariant_and_subspace_prover") %}
 {% set e12 = report.get("experiment_12_slide_bcd_rx_prover") %}
+{% set e13 = report.get("experiment_13_mode_aead_security_lab") %}
 
 <div class="grid cols-4" style="margin-bottom:18px">
   <div class="card stat">
-    <div class="value">{{ 12 if e12 else (11 if e11 else 10) }} / {{ 12 if e12 else (11 if e11 else 10) }}</div>
+    <div class="value">{{ 13 if e13 else (12 if e12 else 11) }} / {{ 13 if e13 else (12 if e12 else 11) }}</div>
     <div class="label">完整复现实验套件</div>
     <div class="hint">全部实验独立核验通过</div>
   </div>
@@ -360,6 +361,27 @@
     <div class="card">
       <strong>精确 RX 差分 (Daum &amp; Ashur–Liu)</strong>
       <div class="small muted">Daum {{ srx.rx_differential.daum_formula_exact_matches }} · 4b RXDP {{ srx.rx_differential.rxdp_4bit_exact_matches }} · SPECK32 3r z={{ srx.rx_differential.speck32_3r_live_rx.aligned_z_score }} · <a href="{{ url_for('formal_studio_page') }}#slide-rx">查看详情</a></div>
+    </div>
+  </div>
+</section>
+{% endif %}
+{% if e13 %}
+<!-- Exp 13 -->
+<section class="card" id="exp13" style="margin-bottom:18px">
+  <h2>实验 13：{{ e13.title }} <span class="badge good">{{ '✅ ALL VERIFIED' if e13.all_verified else '⚠️' }}</span></h2>
+  {% set ml = e13.mode_lab %}
+  <div class="grid cols-3" style="margin-bottom:12px">
+    <div class="card">
+      <strong>CBC 填充预言机 &amp; GCM Forbidden</strong>
+      <div class="small muted">AES {{ ml.labs.cbc_padding.aes_queries }}q / SM4 {{ ml.labs.cbc_padding.sm4_queries }}q 全块恢复 · GCM GF(2¹²⁸) 精确恢复 H 并伪造验签 ✅</div>
+    </div>
+    <div class="card">
+      <strong>CBC-MAC 拼接 &amp; CRYPTO 2019 OCB2</strong>
+      <div class="small muted">原始 CBC-MAC (2q) 与 OCB2 (1q) 现场伪造 · ECBC/CMAC/OCB1/OCB3 全部拒绝 ✅</div>
+    </div>
+    <div class="card">
+      <strong>CTR/OFB 篡改 &amp; SHA-256 长度扩展</strong>
+      <div class="small muted">无密钥 SHA-256 续推命中 hashlib · Ascon-AEAD128/XAES/SHA-512-256/SHA3/BLAKE3 全部免疫 · <a href="{{ url_for('mode_lab_page') }}">打开实验室</a></div>
     </div>
   </div>
 </section>

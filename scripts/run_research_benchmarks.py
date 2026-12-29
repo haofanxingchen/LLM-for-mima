@@ -30,6 +30,7 @@ if str(ROOT / "src") not in sys.path:
     sys.path.insert(0, str(ROOT / "src"))
 
 from symagent.analysis import (
+    aead_mode_security_lab,
     algebraic_slide_prover,
     algebraic_stream_ao,
     arx_dl_analyzer,
@@ -707,6 +708,18 @@ def run_experiment_12_slide_bcd_rx_prover() -> Dict[str, Any]:
     }
 
 
+def run_experiment_13_mode_aead_security_lab() -> Dict[str, Any]:
+    """Experiment 13: 6-in-1 Live Mode-of-Operation, AEAD & Hash Security/Forgery Lab."""
+    t0 = time.time()
+    ml = aead_mode_security_lab.run_mode_security_lab("all")
+    return {
+        "title": "Wave-9 工作模式、AEAD 与哈希 6 合 1 实时攻防实验（CBC 填充预言机 / GCM Forbidden / CBC-MAC / OCB2 / CTR / SHA-256 长度扩展）",
+        "mode_lab": ml,
+        "all_verified": bool(ml["all_verified"]),
+        "elapsed_seconds": round(time.time() - t0, 3),
+    }
+
+
 def render_markdown_report(bundle: Dict[str, Any]) -> str:
     e1 = bundle["experiment_1_spn_hull"]
     e2 = bundle["experiment_2_empirical_calibration"]
@@ -1168,6 +1181,21 @@ def render_markdown_report(bundle: Dict[str, Any]) -> str:
             "> **复现单条命令示例**：`symagent slide-rx`",
             "",
         ]
+    e13 = bundle.get("experiment_13_mode_aead_security_lab")
+    if e13:
+        ml = e13["mode_lab"]
+        labs = ml["labs"]
+        lines += [
+            f"## 实验 13：{e13['title']}",
+            "",
+            f"- **CBC 填充预言机（Vaudenay EUROCRYPT 2002）vs Encrypt-then-MAC**：AES-128-CBC 仅用 **{labs['cbc_padding']['aes_queries']}** 次查询、SM4-128-CBC 仅用 **{labs['cbc_padding']['sm4_queries']}** 次查询即全块恢复 `{labs['cbc_padding']['recovered_plaintext_utf8']}`；Encrypt-then-MAC 100% 拦截篡改。",
+            f"- **AES-GCM Nonce 重用 Forbidden Attack（Joux 2006 / WOOT 2016）vs AES-GCM-SIV**：2 条共享 Nonce 密文精准恢复 128-bit GHASH 密钥 `H={labs['gcm_forbidden']['recovered_h_hex']}` 并伪造通过真实 PyCryptodome 验签的新明文 `{labs['gcm_forbidden']['forged_plaintext_verified']}`；RFC 8452 AES-GCM-SIV 免疫二次一密泄露。",
+            f"- **原始 CBC-MAC 2 查询拼接伪造 vs ECBC-MAC / CMAC** & **OCB2 1 查询极简伪造（CRYPTO 2019）vs OCB1 / OCB3**：原始 CBC-MAC 与 ISO 19772 OCB2 现场 100% 伪造通过，ECBC-MAC、SP 800-38B CMAC、OCB1 与 RFC 7253 OCB3 全部拒绝。",
+            f"- **CTR/OFB 篡改 vs SP 800-232 Ascon-AEAD128 & XAES-256-GCM** & **SHA-256 无密钥长度扩展 vs SHA-512/256 / SHA-3 / Ascon-Hash256 / BLAKE3-Keyed / HMAC**：无密钥纯 Python SHA-256 状态续推精准命中 `hashlib.sha256`（`{labs['length_extension']['forged_digest_hex'][:16]}...`），5 大现代原语全部免疫。",
+            "",
+            "> **复现单条命令示例**：`symagent mode-lab`",
+            "",
+        ]
     return "\n".join(lines)
 
 
@@ -1217,9 +1245,13 @@ def main() -> int:
     exp11 = run_experiment_11_invariant_and_subspace_prover()
     print(f"      done in {exp11['elapsed_seconds']}s | all_verified={exp11['all_verified']}")
 
-    print("[12/12] Running Experiment 12: Wave-8 Slide Attacks, Key Symmetries, BCD Degrees & Exact RX-Differential Prover...")
+    print("[12/13] Running Experiment 12: Wave-8 Slide Attacks, Key Symmetries, BCD Degrees & Exact RX-Differential Prover...")
     exp12 = run_experiment_12_slide_bcd_rx_prover()
     print(f"      done in {exp12['elapsed_seconds']}s | all_verified={exp12['all_verified']}")
+
+    print("[13/13] Running Experiment 13: Wave-9 6-in-1 Mode-of-Operation, AEAD & Hash Security/Forgery Lab...")
+    exp13 = run_experiment_13_mode_aead_security_lab()
+    print(f"      done in {exp13['elapsed_seconds']}s | all_verified={exp13['all_verified']}")
 
     bundle = {
         "generated_at": dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
@@ -1237,6 +1269,7 @@ def main() -> int:
         "experiment_10_impossible_zc_prover": exp10,
         "experiment_11_invariant_and_subspace_prover": exp11,
         "experiment_12_slide_bcd_rx_prover": exp12,
+        "experiment_13_mode_aead_security_lab": exp13,
     }
 
     json_path = ROOT / "data" / "platform_research_benchmarks.json"

@@ -49,6 +49,7 @@ QUICK_CONSOLE_COMMANDS: List[Dict[str, str]] = [
     {"group": "形式化与前沿", "label": "14 算法不可能差分与零相关证明", "cmd": "impossible-zc"},
     {"group": "形式化与前沿", "label": "非线性不变量与不变子空间证明", "cmd": "invariant"},
     {"group": "形式化与前沿", "label": "滑动/对称/BCD次数/RX差分证明", "cmd": "slide-rx"},
+    {"group": "形式化与前沿", "label": "模式/AEAD/哈希 6 合 1 攻防实验室", "cmd": "mode-lab"},
     {"group": "形式化与前沿", "label": "9 密码 TWEAKEY CP-SAT 矩阵", "cmd": "tweakey --rounds 4"},
     {"group": "形式化与前沿", "label": "ARX XDP+/LAC+ 与 DL 扫描", "cmd": "arx-dl --samples 2048"},
     {"group": "形式化与前沿", "label": "宽轨迹 MDS 证明 (AES)", "cmd": "wide-trail --slug aes --rounds 4"},
@@ -1363,6 +1364,33 @@ def run_workbench_action(
             "ok": bool(res.get("verified")),
             "action": act,
             "title": "滑动攻击、等价/反射对称性、BCD 代数次数与精确 RX 差分证明矩阵",
+            "summary": summary,
+            "metrics": metrics,
+            "data": res,
+            "elapsed_seconds": round(time.time() - t0, 4),
+        }
+
+    if act == "mode_security_lab":
+        from .analysis import aead_mode_security_lab as mlab
+
+        res = mlab.run_mode_security_lab(mode=str(params.get("mode") or "all"))
+        labs = res["labs"]
+        summary = (
+            f"现场完成 {res['labs_verified']}/{res['labs_run']} 项工作模式、AEAD 与哈希攻防对照验证（耗时 {res['elapsed_seconds']}s）："
+            f"CBC 填充预言机全块恢复（AES/SM4）vs EtM、AES-GCM Nonce 重用 GF(2^128) H 恢复与伪造 vs GCM-SIV、"
+            f"原始 CBC-MAC 2 查询拼接伪造 vs ECBC/CMAC、OCB2 1 查询伪造 vs OCB1/3、CTR/OFB 篡改 vs Ascon-AEAD128/XAES-256-GCM、"
+            f"以及无密钥 SHA-256 长度扩展伪造 vs SHA-512/256 & SHA-3 & BLAKE3-Keyed & HMAC。"
+        )
+        metrics = [
+            {"label": "攻防实证通过率", "value": f"{res['labs_verified']} / {res['labs_run']} ✅"},
+            {"label": "AES/SM4 填充预言机", "value": f"{labs['cbc_padding']['aes_queries']} / {labs['cbc_padding']['sm4_queries']} queries" if "cbc_padding" in labs else "—"},
+            {"label": "GCM Forbidden 恢复 H", "value": "精确恢复+伪造验签 ✅" if labs.get("gcm_forbidden", {}).get("verified") else "—"},
+            {"label": "SHA-256 无密钥长度扩展", "value": "命中 hashlib ✅" if labs.get("length_extension", {}).get("verified") else "—"},
+        ]
+        return {
+            "ok": bool(res["all_verified"]),
+            "action": act,
+            "title": "工作模式、AEAD 与哈希 6 合 1 实时安全攻防实验室",
             "summary": summary,
             "metrics": metrics,
             "data": res,

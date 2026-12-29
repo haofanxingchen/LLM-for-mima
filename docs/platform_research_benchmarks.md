@@ -423,3 +423,12 @@
 - **精确旋转异或（RX）差分（Daum / Ashur–Liu ToSC 2016）**：Daum 闭式公式全 `18/18` 穷举一致；O(n) RXDP 状态转移 DP 在 4-bit 上与穷举 **`4096/4096` (100%) 逐项精确吻合**；3 轮 SPECK32/64 对齐 RX 密钥实测 **z=109.33** vs 随机密钥对照 z=0.22。
 
 > **复现单条命令示例**：`symagent slide-rx`
+
+## 实验 13：Wave-9 工作模式、AEAD 与哈希 6 合 1 实时攻防实验（CBC 填充预言机 / GCM Forbidden / CBC-MAC / OCB2 / CTR / SHA-256 长度扩展）
+
+- **CBC 填充预言机（Vaudenay EUROCRYPT 2002）vs Encrypt-then-MAC**：AES-128-CBC 仅用 **1199** 次查询、SM4-128-CBC 仅用 **2191** 次查询即全块恢复 `VAUDENAY_CBC_OK`；Encrypt-then-MAC 100% 拦截篡改。
+- **AES-GCM Nonce 重用 Forbidden Attack（Joux 2006 / WOOT 2016）vs AES-GCM-SIV**：2 条共享 Nonce 密文精准恢复 128-bit GHASH 密钥 `H=b83b533708bf535d0aa6e52980d53b78` 并伪造通过真实 PyCryptodome 验签的新明文 `TRANSFER_$99999!`；RFC 8452 AES-GCM-SIV 免疫二次一密泄露。
+- **原始 CBC-MAC 2 查询拼接伪造 vs ECBC-MAC / CMAC** & **OCB2 1 查询极简伪造（CRYPTO 2019）vs OCB1 / OCB3**：原始 CBC-MAC 与 ISO 19772 OCB2 现场 100% 伪造通过，ECBC-MAC、SP 800-38B CMAC、OCB1 与 RFC 7253 OCB3 全部拒绝。
+- **CTR/OFB 篡改 vs SP 800-232 Ascon-AEAD128 & XAES-256-GCM** & **SHA-256 无密钥长度扩展 vs SHA-512/256 / SHA-3 / Ascon-Hash256 / BLAKE3-Keyed / HMAC**：无密钥纯 Python SHA-256 状态续推精准命中 `hashlib.sha256`（`2697f932e3e45f2e...`），5 大现代原语全部免疫。
+
+> **复现单条命令示例**：`symagent mode-lab`

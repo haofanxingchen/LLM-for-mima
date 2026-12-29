@@ -1,0 +1,158 @@
+{% extends "base.html" %}
+{% block title %}{{ platform_name }} · 🛡️ 工作模式、AEAD 与哈希安全攻防实验室{% endblock %}
+{% block content %}
+<section class="hero">
+  <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:14px;flex-wrap:wrap">
+    <div>
+      <h1>🛡️ 工作模式、AEAD 与哈希 6 合 1 实时攻防实验室</h1>
+      <p>
+        面向工程安全与密码分析研究的交互式实时演练台：全部 6 项经典攻防均在服务端真实调用
+        AES-128、SM4-128、PyCryptodome AES-GCM、ISO 19772 OCB2、OCB1/3、NIST SP 800-232 Ascon-AEAD128 / Hash256、
+        C2SP XAES-256-GCM、BLAKE3-Keyed 与 <code>hashlib.sha256</code> 现场执行并逐比特核验。
+      </p>
+    </div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap">
+      <button type="button" class="btn" id="ml-run-all">⚡ 现场重新执行全部 6 项攻防</button>
+      <a class="btn-secondary" href="{{ url_for('api_mode_lab_json') }}" target="_blank">📄 JSON API</a>
+      <a class="btn-secondary" href="{{ url_for('formal_studio_page') }}">📐 形式化证明工作坊</a>
+    </div>
+  </div>
+</section>
+
+<div class="grid cols-4" style="margin-bottom:18px">
+  <div class="card stat">
+    <div class="value" id="ml-stat-pass">{{ ml.labs_verified }} / {{ ml.labs_run }}</div>
+    <div class="label">现场攻防通过率</div>
+    <div class="hint">{{ '100% 实证通过 ✅' if ml.all_verified else '存在未通过项' }}</div>
+  </div>
+  <div class="card stat">
+    <div class="value">{{ ml.labs.cbc_padding.aes_queries }} / {{ ml.labs.cbc_padding.sm4_queries }}</div>
+    <div class="label">CBC 填充预言机查询数</div>
+    <div class="hint">AES-128-CBC &amp; SM4-128-CBC 逐字节全块恢复</div>
+  </div>
+  <div class="card stat">
+    <div class="value">GF(2¹²⁸) H</div>
+    <div class="label">GCM Forbidden Attack</div>
+    <div class="hint">2 条共享 Nonce 密文即恢复认证键并任意伪造</div>
+  </div>
+  <div class="card stat">
+    <div class="value" id="ml-stat-time">{{ ml.elapsed_seconds }}s</div>
+    <div class="label">全套 6 项实时执行耗时</div>
+    <div class="hint">CLI: <code>symagent mode-lab</code> · MCP #33</div>
+  </div>
+</div>
+
+<div id="ml-live-banner" class="card" style="margin-bottom:16px;display:none"></div>
+
+<section class="grid cols-2" style="gap:16px;margin-bottom:18px">
+  {% set l1 = ml.labs.cbc_padding %}
+  <article class="card">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:8px">
+      <h2 style="margin:0;font-size:1.05rem">1. Vaudenay CBC 填充预言机 vs Encrypt-then-MAC</h2>
+      <span class="badge good">{{ '✅ VERIFIED' if l1.verified else '⚠️' }}</span>
+    </div>
+    <p class="small muted">{{ l1.paper }} · 耗时 <code>{{ l1.elapsed_seconds }}s</code></p>
+    <ul class="small" style="line-height:1.65">
+      <li><strong>攻击实测</strong>：仅凭 1-bit PKCS#7 填充合法性反馈，在不知密钥下逐字节恢复完整 16B 明文 <code>{{ l1.recovered_plaintext_utf8 }}</code>（AES-128-CBC 用 <strong>{{ l1.aes_queries }}</strong> 次查询，SM4-128-CBC 用 <strong>{{ l1.sm4_queries }}</strong> 次查询，vs 暴力 2¹²⁸）。</li>
+      <li><strong>现代防御对照</strong>：Encrypt-then-MAC（HMAC-SHA-256 校验 IV‖CT）在进入解密前即拦截 1-bit IV 篡改（<code>rejected={{ l1.etm_defense_rejected_tamper }}</code>）。</li>
+    </ul>
+  </article>
+
+  {% set l2 = ml.labs.gcm_forbidden %}
+  <article class="card">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:8px">
+      <h2 style="margin:0;font-size:1.05rem">2. Joux AES-GCM Nonce 重用 Forbidden Attack vs GCM-SIV</h2>
+      <span class="badge good">{{ '✅ VERIFIED' if l2.verified else '⚠️' }}</span>
+    </div>
+    <p class="small muted">{{ l2.paper }} · 耗时 <code>{{ l2.elapsed_seconds }}s</code></p>
+    <ul class="small" style="line-height:1.65">
+      <li><strong>攻击实测</strong>：2 条共享 Nonce 密文解 GF(2¹²⁸) 方程精准恢复 128-bit GHASH 密钥 <code>H={{ l2.recovered_h_hex[:16] }}…</code>（与真值 <code>AES_K(0¹²⁸)</code> 100% 吻合），并成功伪造通过 PyCryptodome 真实验签的新明文 <code>{{ l2.forged_plaintext_verified }}</code>！</li>
+      <li><strong>现代防御对照</strong>：IETF RFC 8452 AES-GCM-SIV 通过合成 IV/POLYVAL 抵抗 Nonce 重用二次一密泄露（<code>resists={{ l2.gcm_siv_resists_two_time_pad }}</code>）。</li>
+    </ul>
+  </article>
+
+  {% set l3 = ml.labs.cbcmac_splice %}
+  <article class="card">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:8px">
+      <h2 style="margin:0;font-size:1.05rem">3. 原始 CBC-MAC 2 查询拼接伪造 vs ECBC-MAC &amp; CMAC</h2>
+      <span class="badge good">{{ '✅ VERIFIED' if l3.verified else '⚠️' }}</span>
+    </div>
+    <p class="small muted">{{ l3.paper }} · 耗时 <code>{{ l3.elapsed_seconds }}s</code></p>
+    <ul class="small" style="line-height:1.65">
+      <li><strong>攻击实测</strong>：仅需 {{ l3.queries_used }} 次查询构造 <code>M1 ‖ (M2 ⊕ T1)</code> 即 100% 确定性伪造原始单密钥 AES-CBC-MAC 标签 <code>{{ l3.forged_tag_hex[:16] }}…</code>。</li>
+      <li><strong>现代防御对照</strong>：ISO 9797-1 双密钥 ECBC-MAC（<code>immune={{ l3.ecbc_mac_immune }}</code>）与 NIST SP 800-38B AES-CMAC（<code>immune={{ l3.cmac_immune }}</code>）均完全免疫该拼接攻击。</li>
+    </ul>
+  </article>
+
+  {% set l4 = ml.labs.ocb2_forgery %}
+  <article class="card">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:8px">
+      <h2 style="margin:0;font-size:1.05rem">4. ISO 19772 OCB2 1 次查询极简伪造 vs OCB1 / OCB3</h2>
+      <span class="badge good">{{ '✅ VERIFIED' if l4.verified else '⚠️' }}</span>
+    </div>
+    <p class="small muted">{{ l4.paper }} · 耗时 <code>{{ l4.elapsed_seconds }}s</code></p>
+    <ul class="small" style="line-height:1.65">
+      <li><strong>攻击实测</strong>：单次加密查询 <code>len(128) ‖ 0¹²⁸</code> 直接拼出通过真实 <code>aes_ocb2_decrypt</code> 验签的 1 块伪造标签 <code>{{ l4.ocb2_forged_tag_hex[:16] }}…</code>（概率 1！）。</li>
+      <li><strong>现代防御对照</strong>：原始 OCB1（CCS 2001，<code>rejected={{ l4.ocb1_rejected_forgery }}</code>）与标准化 OCB3（RFC 7253，<code>rejected={{ l4.ocb3_rejected_forgery }}</code>）均彻底拒绝该伪造。</li>
+    </ul>
+  </article>
+
+  {% set l5 = ml.labs.ctr_malleability %}
+  <article class="card">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:8px">
+      <h2 style="margin:0;font-size:1.05rem">5. CTR / OFB 二次一密与比特翻转篡改 vs 现代 AEAD</h2>
+      <span class="badge good">{{ '✅ VERIFIED' if l5.verified else '⚠️' }}</span>
+    </div>
+    <p class="small muted">{{ l5.paper }} · 耗时 <code>{{ l5.elapsed_seconds }}s</code></p>
+    <ul class="small" style="line-height:1.65">
+      <li><strong>攻击实测</strong>：重用计数器精确泄漏 <code>P1 ⊕ P2</code>，且 1 步异或即可把 AES-CTR 与 SM4-OFB 密文精准改写为 <code>{{ l5.aes_ctr_forged_utf8 }}</code>。</li>
+      <li><strong>现代防御对照</strong>：NIST SP 800-232 Ascon-AEAD128（<code>rejected={{ l5.ascon_aead128_rejected_1bit_flip }}</code>）与 C2SP 192-bit Nonce XAES-256-GCM（<code>rejected={{ l5.xaes_256_gcm_rejected_1bit_flip }}</code>）均秒级拦截 1-bit 密文篡改。</li>
+    </ul>
+  </article>
+
+  {% set l6 = ml.labs.length_extension %}
+  <article class="card">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:8px">
+      <h2 style="margin:0;font-size:1.05rem">6. SHA-256 无密钥长度扩展伪造 vs 现代免疫哈希/MAC</h2>
+      <span class="badge good">{{ '✅ VERIFIED' if l6.verified else '⚠️' }}</span>
+    </div>
+    <p class="small muted">{{ l6.paper }} · 耗时 <code>{{ l6.elapsed_seconds }}s</code></p>
+    <ul class="small" style="line-height:1.65">
+      <li><strong>攻击实测</strong>：完全不知 16B 密钥，仅凭原始摘要 <code>{{ l6.orig_digest_prefix }}…</code> 重建 SHA-256 内部 8 寄存器并前推压缩，伪造出 <code>&amp;role=admin</code> 合法摘要 <code>{{ l6.forged_digest_hex[:16] }}…</code>（与 <code>hashlib.sha256</code> 逐比特吻合！）。</li>
+      <li><strong>现代防御对照</strong>：{{ l6.immune_primitives_verified | join(' · ') }} 全部天然免疫。</li>
+    </ul>
+  </article>
+</section>
+
+<section class="card">
+  <h2>科学边界与工程建议</h2>
+  <p class="small muted">{{ ml.model_boundary }}</p>
+</section>
+
+<script>
+(function(){
+  const btn = document.getElementById('ml-run-all');
+  const banner = document.getElementById('ml-live-banner');
+  if (!btn) return;
+  btn.addEventListener('click', async () => {
+    btn.disabled = true;
+    banner.style.display = 'block';
+    banner.innerHTML = '⏳ 正在服务端现场重新执行全部 6 项工作模式、AEAD 与哈希攻防实验…';
+    try {
+      const resp = await fetch('/api/mode-lab.json?refresh=1');
+      const d = await resp.json();
+      document.getElementById('ml-stat-pass').textContent = `${d.labs_verified} / ${d.labs_run}`;
+      document.getElementById('ml-stat-time').textContent = `${d.elapsed_seconds}s`;
+      banner.innerHTML = `✅ 实时重跑完成：<strong>${d.labs_verified}/${d.labs_run} 全部验证通过</strong>（耗时 <code>${d.elapsed_seconds}s</code>）`
+        + ` · AES/SM4 填充预言机 <code>${d.labs.cbc_padding.aes_queries}/${d.labs.cbc_padding.sm4_queries}</code> 次查询`
+        + ` · GCM 恢复 H=<code>${d.labs.gcm_forbidden.recovered_h_hex.slice(0,16)}…</code>`
+        + ` · SHA-256 无密钥扩展 <code>${d.labs.length_extension.forged_digest_hex.slice(0,16)}…</code>`;
+    } catch (e) {
+      banner.textContent = '执行异常：' + e;
+    } finally {
+      btn.disabled = false;
+    }
+  });
+})();
+</script>
+{% endblock %}

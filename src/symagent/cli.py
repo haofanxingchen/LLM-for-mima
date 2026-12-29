@@ -4423,6 +4423,11 @@ def build_parser() -> argparse.ArgumentParser:
     srx_p.add_argument("--json", action="store_true")
     srx_p.set_defaults(func=cmd_slide_rx)
 
+    ml_p = sub.add_parser("mode-lab", help="🛡️ 工作模式与 AEAD/哈希安全攻防实验室（CBC 填充预言机 / GCM Forbidden / CBC-MAC / OCB2 / CTR 可塑性 / SHA-256 长度扩展）")
+    ml_p.add_argument("--mode", choices=["all", "cbc_padding", "gcm_forbidden", "cbcmac_splice", "ocb2_forgery", "ctr_malleability", "length_extension"], default="all")
+    ml_p.add_argument("--json", action="store_true")
+    ml_p.set_defaults(func=cmd_mode_lab)
+
     return p
 
 
@@ -4961,6 +4966,20 @@ def cmd_slide_rx(args: argparse.Namespace) -> int:
         print(f"  [Symmetry] TEA 4x equiv={rk['tea_equivalent_keys']['verified']} | DES comp/weak/semi={rk['des_key_symmetries']['verified']} | PRINCE alpha={rk['prince_alpha_reflection']['verified']}")
         print(f"  [BCD Degree] 56 S-boxes audited (AES deg={bcd['aes_sbox_max_degree']}, PRESENT deg={bcd['present_sbox_max_degree']}) | PRESENT 2r zero-sum={bcd['live_present_higher_order']['r2_balanced_bits']}/64")
         print(f"  [Exact RX] Daum={rx['daum_formula_exact_matches']} | 4b RXDP={rx['rxdp_4bit_exact_matches']} | SPECK32 3r aligned z={rx['speck32_3r_live_rx']['aligned_z_score']} vs rand z={rx['speck32_3r_live_rx']['random_z_score']}")
+    return 0
+
+
+def cmd_mode_lab(args: argparse.Namespace) -> int:
+    from .analysis import aead_mode_security_lab as mlab
+
+    res = mlab.run_mode_security_lab(mode=args.mode or "all")
+    if args.json:
+        print(json.dumps(res, ensure_ascii=False, indent=2))
+    else:
+        print(f"=== 工作模式、AEAD 与哈希安全攻防实验室 | verified={res['labs_verified']}/{res['labs_run']} ({res['elapsed_seconds']}s) ===")
+        for key, item in res["labs"].items():
+            mark = "PASS" if item.get("verified") else "FAIL"
+            print(f"  [{mark}] {key:18s} ({item.get('elapsed_seconds')}s) | {item.get('title')}")
     return 0
 
 

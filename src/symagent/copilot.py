@@ -365,6 +365,7 @@ def _detect_intents(prompt: str) -> List[str]:
         ("connectivity_bct_dlct", ("fbct", "dlct", "bct", "回旋镖连通", "差分线性连通", "54个s盒", "连通表")),
         ("impossible_zc_matrix", ("u-method", "截断不可能差分", "零相关证明矩阵", "warp 21", "lblock 14", "twine 14", "不可能差分证明")),
         ("slide_rx", ("滑动攻击", "slide", "等价密钥", "equivalent key", "弱密钥对合", "α-反射", "reflection", "bcd", "boura-canteaut", "rx差分", "rotational-xor", "旋转异或")),
+        ("mode_security_lab", ("填充预言机", "padding oracle", "forbidden attack", "长度扩展", "length extension", "ocb2伪造", "工作模式安全", "模式攻防", "二次一密", "two-time pad")),
         ("spn_hull", ("差分壳", "线性壳", "多轨迹", "聚类", "hull", "elp")),
         ("empirical_verify", ("实测校准", "新鲜密钥实测", "蒙特卡洛", "empirical", "wilson")),
         ("sbox_audit", ("s盒", "s-box", "sbox", "sboxu", "仿射等价", "ccz", "分支数", "ddt", "lat", "代数免疫", "回旋镖均匀")),
@@ -852,6 +853,13 @@ def build_autonomous_plan(conn: sqlite3.Connection, prompt: str) -> Tuple[Dict[s
             "现场验证 64 轮滑动/双周期交替滑动、TEA/DES/PRINCE 真实结构对称、56×S 盒 BCD 界与 Ashur–Liu 精确 O(n) RXDP / SPECK32 RX 区分器。",
             "run_advanced_primitive",
             {"primitive": "algebraic_slide_rx_audit", "cipher": primary or "speck", "params": {"mode": srx_mode}},
+        )
+    if "mode_security_lab" in intents:
+        add_step(
+            "运行工作模式、AEAD 与哈希 6 合 1 实时攻防安全实验室",
+            "现场实证 Vaudenay CBC 填充预言机、Joux GCM Nonce 重用 GF(2^128) Forbidden Attack、CBC-MAC 拼接伪造、CRYPTO 2019 OCB2 1 查询伪造、CTR/OFB 篡改与 SHA-256 无密钥长度扩展及对应现代防御。",
+            "run_advanced_primitive",
+            {"primitive": "aead_mode_security_lab", "cipher": primary or "aes-gcm", "params": {"mode": "all"}},
         )
     if "forgery_mac" in intents and "poly1305" not in ciphers:
         add_step(
