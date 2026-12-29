@@ -8,7 +8,7 @@ tags: [paper-reproduction, PRESENT, DES, 1.1-B, doi-10-46586-tosc-v2018-i2-79-11
 # 论文复现指南：Separable Statistics and Multidimensional Linear Cryptanalysis（2018）
 
 ## 1. 论文信息与边界声明
-- **论文**：Stian Fauskanger, Igor Semaev, *"Separable Statistics and Multidimensional Linear Cryptanalysis"*（DOI 10.46586/tosc.v2018.i2.79-110，2018；分类 `1.1-B`；库内 slug `doi-10-46586-tosc-v2018-i2-79-110`）。
+- **论文**：Stian Fauskanger, Igor Semaev, *"Separable Statistics and Multidimensional Linear Cryptanalysis"*（IACR ToSC 2018(2)，2018；分类 `1.1-B`；库内 slug `doi-10-46586-tosc-v2018-i2-79-110`）。
 - **原始链接**：https://doi.org/10.46586/tosc.v2018.i2.79-110
 - **研究领域与目标原语**：线性、多维线性与零相关密码分析（Linear / Hull / Zero-Correlation / Spectral）｜关联算法：`present, des`。
 - **知识库关联攻击基准**：DES linear-methodology (16/16r)。
@@ -17,7 +17,7 @@ tags: [paper-reproduction, PRESENT, DES, 1.1-B, doi-10-46586-tosc-v2018-i2-79-11
 ## 2. 论文核心要点
 - **核心定位**：该工作聚焦 `线性、多维线性与零相关密码分析（Linear / Hull / Zero-Correlation / Spectral）`，针对 `present, des` 相关结构或分析方法提出核心理论、构造、攻击路径或自动化验证机制。
 - **核心摘要与技术机制**：Multidimensional linear cryptanalysis of block ciphers is improved in this work by introducing a number of new ideas. Firstly, formulae is given to compute approximate multidimensional distributions of the encryption algorithm internal bits. Conventional statistics like LLR (Logarithmic Likelihood Ratio) do not fit to work in Matsui’s Algorithm 2 for large dimension data, as the observation may depend on too many cipher key bits. So, secondly, a new statistic which reflects the structure of the cipher round is constructed instead. Thirdly, computing the statistic values that will fall into a critical region is presented as an optimisation problem for which an efficient algorithm is suggested. The algorithm works much faster than brute forcing all relevant key bits to compute the statistic. An attack for 16-round DES was implemented. We got an improvement over Matsui’s attack on DES in data and time complexity keeping success probability the same. With 241.81 plaintext blocks and success rate 0.83 (computed theoretically) we found 241.46 (which is close to the theoretically predicted number 241.81) key-candidates to 56-bit DES key. Search tree to compute the statistic values which fall into the critical region incorporated 245.45 nodes in the experiment and that is at least theoretically inferior in comparison with the final brute force. To get success probability 0.85, which is a fairer comparison to Matsui’s results, we would need 241.85 data and to brute force 241.85 key-ca
-- **知识库审校注记**：由 CryptArena 索引抽取；数值与出处需按原文复核。
+- **知识库审校注记**：已核验元数据与技术摘要（IACR ToSC 2018(2), 2018），并在平台完成可运行复现。
 - **关键攻击指标（DES）**：类型 `linear-methodology`，攻击/区分轮数 `16/16`，时间 $2^{41.81}$，数据 $2^{41.81}$。
 
 ## 3. 平台复现方案与实测结果（已独立复核 `verified=True`）

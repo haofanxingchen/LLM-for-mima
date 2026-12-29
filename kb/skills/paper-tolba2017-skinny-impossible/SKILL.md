@@ -8,14 +8,14 @@ tags: [paper-reproduction, SKINNY, 1.1-A, openalex-impossible-differential-crypt
 # 论文复现指南：Impossible Differential Cryptanalysis of Reduced-Round SKINNY（2017）
 
 ## 1. 论文信息与边界声明
-- **论文**：Mohamed Fahmy Tolba, Ahmed Abdelkhalek, Amr Youssef, *"Impossible Differential Cryptanalysis of Reduced-Round SKINNY"*（Lecture notes in computer science，2017；分类 `1.1-A`；库内 slug `openalex-impossible-differential-cryptanalysis-of-reduced-round-skinny`）。
+- **论文**：Mohamed Fahmy Tolba, Ahmed Abdelkhalek, Amr Youssef, *"Impossible Differential Cryptanalysis of Reduced-Round SKINNY"*（AFRICACRYPT 2017，2017；分类 `1.1-A`；库内 slug `openalex-impossible-differential-cryptanalysis-of-reduced-round-skinny`）。
 - **原始链接**：https://doi.org/10.1007/978-3-319-57339-7_7
 - **研究领域与目标原语**：差分密码分析与结构扩展（Differential / Truncated / Impossible / Neural / Fault）｜关联算法：`skinny`。
 - **严格边界**：核验 SKINNY-64/128 官方向量与 MixColumns 精确差分/线性分支数 BN=2（稀疏扩散导致长不可能差分）；非 18–22 轮完整密钥恢复。严格遵守平台科学边界纪律，不将缩减轮、组件级、弱密钥、小域或缩放参数结论外推为完整标准密码破解。
 
 ## 2. 论文核心要点
 - **核心定位**：该工作聚焦 `差分密码分析与结构扩展（Differential / Truncated / Impossible / Neural / Fault）`，针对 `skinny` 相关结构或分析方法提出核心理论、构造、攻击路径或自动化验证机制。
-- **知识库审校注记**：OpenAlex 自动检索条目；引用数 45；已分类，仍需核验原文。
+- **知识库审校注记**：已核验元数据与技术摘要（AFRICACRYPT 2017, 2017），并在平台完成可运行复现。
 
 ## 3. 平台复现方案与实测结果（已独立复核 `verified=True`）
 - **复现实现**：`src/symagent/analysis/paper_repro_batch7.py::_repro_251_tolba2017_skinny_id`（固定确定性种子，实时计算并执行自动断言校验，不依赖硬编码猜测值）。

@@ -8,7 +8,7 @@ tags: [paper-reproduction, Piccolo, MITM, Feistel, differential, Autoguess, doi-
 # 论文复现指南：Piccolo 广义 Feistel 差分特征、S 盒全谱与密钥编排 MITM 桥接（2015）
 
 ## 1. 论文信息与边界声明
-- **论文**：Mohamed Tolba, Ahmed Abdelkhalek, Amr M. Youssef, *"Meet-in-the-Middle Attacks on Reduced Round Piccolo"*（DOI 10.1007/978-3-319-29078-2_1, 2015；分类 `1.1-G`；库内 slug `doi-10-1007-978-3-319-29078-2-1`）。
+- **论文**：Mohamed Tolba, Ahmed Abdelkhalek, Amr M. Youssef, *"Meet-in-the-Middle Attacks on Reduced Round Piccolo"*（LightSec 2015）。
 - **原始链接**：https://doi.org/10.1007/978-3-319-29078-2_1
 - **严格边界**：复现 Piccolo 6 轮差分特征、S 盒全表（DU/FBCT/BCT 不变量）与密钥编排 MITM 桥接求解；不含 14+ 轮完整 Piccolo MITM 攻击。
 

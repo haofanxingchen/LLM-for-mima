@@ -8,7 +8,7 @@ tags: [paper-reproduction, Feistel, FBCT, boomerang, TWINE, LBlock, Piccolo, doi
 # 论文复现指南：Feistel 密码回旋镖分析：FBCT 均匀度与 TWINE/LBlock/Piccolo 实测（2023）
 
 ## 1. 论文信息与边界声明
-- **论文**：Xavier Bonnetain, Virginie Lallemand, *"On Boomerang Attacks on Quadratic Feistel Ciphers"*（DOI 10.46586/tosc.v2023.i3.101-145, 2023；分类 `1.1-D`；库内 slug `doi-10-46586-tosc-v2023-i3-101-145`）。
+- **论文**：Xavier Bonnetain, Virginie Lallemand, *"On Boomerang Attacks on Quadratic Feistel Ciphers"*（IACR ToSC 2023(3)）。
 - **原始链接**：https://doi.org/10.46586/tosc.v2023.i3.101-145
 - **严格边界**：精确计算 TWINE/LBlock/Piccolo Feistel S 盒的 FBCT 与回旋镖均匀度，并验证 TWINE 6 轮差分特征；不含多轮二次 Feistel 切换表自动化。
 

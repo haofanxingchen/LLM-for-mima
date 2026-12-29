@@ -1,6 +1,6 @@
 ---
 name: paper-baek2024-ascon-hash-preimage
-description: "Paper reproduction playbook for et al. (2024, baek2024ascon) - Algebraic and Guess-and-Determine Preimage Analysis on Reduced Ascon-Hash256"
+description: "Paper reproduction playbook for Seungjun Baek, Giyoon Kim, Jongsung Kim (2024, baek2024ascon) - Algebraic and Guess-and-Determine Preimage Analysis on Reduced Ascon-Hash256"
 roles: lead, coordinator, researcher
 allowed-tools: get_cipher, get_research_context, search_kb, verify_evidence, check_claim_contract, finish
 tags: [paper-reproduction, ASCON, 1.2-J, baek2024ascon]
@@ -9,7 +9,7 @@ tags: [paper-reproduction, ASCON, 1.2-J, baek2024ascon]
 # 论文复现指南：Algebraic and Guess-and-Determine Preimage Analysis on Reduced Ascon-Hash256（2024）
 
 ## 1. 论文信息与边界声明
-- **论文**：et al., *"Algebraic and Guess-and-Determine Preimage Analysis on Reduced Ascon-Hash256"*（ePrint 2024/371，2024，库内 slug `baek2024ascon`，链接 `https://eprint.iacr.org/2024/371`）。
+- **论文**：Seungjun Baek, Giyoon Kim, Jongsung Kim, *"Algebraic and Guess-and-Determine Preimage Analysis on Reduced Ascon-Hash256"*（ePrint 2024/371，2024，库内 slug `baek2024ascon`，链接 `https://eprint.iacr.org/2024/371`）。
 - **分类与目标原语**：`1.2-J`（杂凑原像与海绵结构分析）｜涉及原语：`ascon`。
 - **严格边界**：核验 Ascon-Hash 官方参考实现输出与 2 轮差分特征边界；非降轮 Ascon-Hash256 完整原像求解。严格遵循平台声明契约，不将降轮、组件级、误用场景或缩放模型结论外推为完整标准密码破解。
 

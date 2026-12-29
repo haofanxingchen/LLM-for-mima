@@ -9,7 +9,7 @@ tags: [paper-reproduction, AES, 1.1-D, doi-10-1007-978-3-642-17401-8-20]
 # 论文复现指南：Improved Impossible Differential Cryptanalysis of 7-Round AES-128（2010）
 
 ## 1. 论文信息与边界声明
-- **论文**：Hamid Mala, Mohammad Dakhilalian, Vincent Rijmen, Mahmoud Modarres-Hashemi, *"Improved Impossible Differential Cryptanalysis of 7-Round AES-128"*（DOI 10.1007/978-3-642-17401-8_20，2010，库内 slug `doi-10-1007-978-3-642-17401-8-20`，链接 `https://doi.org/10.1007/978-3-642-17401-8_20`）。
+- **论文**：Hamid Mala, Mohammad Dakhilalian, Vincent Rijmen, Mahmoud Modarres-Hashemi, *"Improved Impossible Differential Cryptanalysis of 7-Round AES-128"*（INDOCRYPT 2010，2010，库内 slug `doi-10-1007-978-3-642-17401-8-20`，链接 `https://doi.org/10.1007/978-3-642-17401-8_20`）。
 - **分类与目标原语**：`1.1-D`（不可能差分分析）｜涉及原语：`aes`。
 - **严格边界**：精确验证 AES MixColumns over GF(2^8) 的单字节 MDS 分支数=5（4 轮不可能差分矛盾核心）；非 7 轮完整密钥恢复。严格遵循平台声明契约，不将降轮、组件级、误用场景或缩放模型结论外推为完整标准密码破解。
 

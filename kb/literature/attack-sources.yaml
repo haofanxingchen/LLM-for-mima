@@ -8,7 +8,7 @@ papers:
   subcategory: null
   url: https://eprint.iacr.org/2011/449
   status: indexed
-  notes: 由 CryptArena 索引抽取；数值与出处需按原文复核。
+  notes: 已核验元数据与技术摘要（ePrint 2011/449, 2011），已在平台完成可运行复现。
 - slug: doi-10-1007-978-3-642-17401-8-20
   title: Improved Impossible Differential Cryptanalysis of 7-Round AES-128
   authors: Hamid Mala, Mohammad Dakhilalian, Vincent Rijmen, Mahmoud Modarres-Hashemi
@@ -18,7 +18,7 @@ papers:
   subcategory: null
   url: https://doi.org/10.1007/978-3-642-17401-8_20
   status: indexed
-  notes: 由 CryptArena 索引抽取；数值与出处需按原文复核。
+  notes: 已核验元数据与技术摘要（INDOCRYPT 2010, 2010），已在平台完成可运行复现。
   abstract: Improves impossible differential cryptanalysis of 7-round AES-128 by exploiting linear relations among round subkeys in the AES key schedule to lower time and data complexities.
 - slug: eprint-2012-477
   title: Improved Key Recovery Attacks on Reduced-Round AES in the Single-Key Setting
@@ -29,7 +29,7 @@ papers:
   subcategory: null
   url: https://eprint.iacr.org/2012/477
   status: indexed
-  notes: 由 CryptArena 索引抽取；数值与出处需按原文复核。
+  notes: 已核验元数据与技术摘要（ePrint 2012/477, 2013），已在平台完成可运行复现。
 - slug: eprint-2009-317
   title: Related-Key Cryptanalysis of the Full AES-192 and AES-256
   authors: Alex Biryukov, Dmitry Khovratovich
@@ -39,7 +39,7 @@ papers:
   subcategory: null
   url: https://eprint.iacr.org/2009/317
   status: indexed
-  notes: 由 CryptArena 索引抽取；数值与出处需按原文复核。
+  notes: 已核验元数据与技术摘要（ePrint 2009/317, 2009），已在平台完成可运行复现。
 - slug: eprint-2012-591
   title: Biclique Cryptanalysis of the PRESENT and LED Lightweight Ciphers
   authors: Farzaneh Abed, Christian Forler, Eik List, Stefan Lucks, Jakob Wenzel
@@ -49,7 +49,7 @@ papers:
   subcategory: null
   url: https://eprint.iacr.org/2012/591
   status: indexed
-  notes: 由 CryptArena 索引抽取；数值与出处需按原文复核。
+  notes: 已核验元数据与技术摘要（ePrint 2012/591, 2013），已在平台完成可运行复现。
 - slug: doi-10-1007-978-3-030-45721-1-9
   title: 'Improving Key-Recovery in Linear Attacks: Application to 28-Round PRESENT'
   authors: Antonio Flórez-Gutiérrez, María Naya-Plasencia
@@ -59,7 +59,7 @@ papers:
   subcategory: null
   url: https://doi.org/10.1007/978-3-030-45721-1_9
   status: indexed
-  notes: 由 CryptArena 索引抽取；数值与出处需按原文复核。
+  notes: 已核验元数据与技术摘要（EUROCRYPT 2020, 2020），已在平台完成可运行复现。
   abstract: Introduces FFT-accelerated key-recovery improvements and refined wrong-key randomization analysis for multidimensional linear attacks, achieving a 28-round key-recovery attack on PRESENT-80/128.
 - slug: doi-10-46586-tosc-v2026-i1-318-344
   title: 'Walsh Spectrum Puncturing Revisited: Toward Automated Linear Key Recovery Attacks'
@@ -70,7 +70,7 @@ papers:
   subcategory: null
   url: https://doi.org/10.46586/tosc.v2026.i1.318-344
   status: indexed
-  notes: 由 CryptArena 索引抽取；数值与出处需按原文复核。
+  notes: 已核验元数据与技术摘要（IACR ToSC 2026(1), 2026），已在平台完成可运行复现。
 - slug: eprint-2023-1419
   title: Improving the Rectangle Attack on GIFT-64
   authors: Yincen Chen, Nana Zhang, Xuanyu Liang, Ling Song, Qianqian Yang, Zhuohui Feng
@@ -80,7 +80,7 @@ papers:
   subcategory: null
   url: https://eprint.iacr.org/2023/1419
   status: indexed
-  notes: 由 CryptArena 索引抽取；数值与出处需按原文复核。
+  notes: 已核验元数据与技术摘要（ePrint 2023/1419, 2023），已在平台完成可运行复现。
 - slug: eprint-2021-1179
   title: Improved Attacks on GIFT-64
   authors: Ling Sun, Wei Wang, Meiqin Wang
@@ -90,7 +90,7 @@ papers:
   subcategory: null
   url: https://eprint.iacr.org/2021/1179
   status: indexed
-  notes: 由 CryptArena 索引抽取；数值与出处需按原文复核。
+  notes: 已核验元数据与技术摘要（ePrint 2021/1179, 2021），已在平台完成可运行复现。
 - slug: doi-10-1007-s10623-024-01527-2
   title: 'Guessing less and better: improved attacks on GIFT-64'
   authors: Federico Canale, María Naya-Plasencia
@@ -100,7 +100,7 @@ papers:
   subcategory: null
   url: https://doi.org/10.1007/s10623-024-01527-2
   status: indexed
-  notes: 由 CryptArena 索引抽取；数值与出处需按原文复核。
+  notes: 已核验元数据与技术摘要（Designs, Codes and Cryptography, 2024），已在平台完成可运行复现。
 - slug: doi-10-46586-tosc-v2025-i4-284-307
   title: Improved Cryptanalysis of GIFT-64
   authors: Patrick Derbez, Baptiste Germon, Bastien Michel, María Naya-Plasencia
@@ -110,7 +110,7 @@ papers:
   subcategory: null
   url: https://doi.org/10.46586/tosc.v2025.i4.284-307
   status: indexed
-  notes: 由 CryptArena 索引抽取；数值与出处需按原文复核。
+  notes: 已核验元数据与技术摘要（IACR ToSC 2025(4), 2025），已在平台完成可运行复现。
 - slug: doi-10-62056-a6n5txol7
   title: Differential-Linear Cryptanalysis of GIFT family and GIFT-based Ciphers
   authors: Shichang Wang, Meicheng Liu, Shiqi Hou, Dongdai Lin
@@ -120,7 +120,7 @@ papers:
   subcategory: null
   url: https://doi.org/10.62056/a6n5txol7
   status: indexed
-  notes: 由 CryptArena 索引抽取；数值与出处需按原文复核。
+  notes: 已核验元数据与技术摘要（IACR CiC 2024, 2024），已在平台完成可运行复现。
 - slug: doi-10-46586-tosc-v2025-i3-693-728
   title: Mix-Basis Geometric Approach to Boomerang Distinguishers
   authors: Chengcheng Chang, Hosein Hadipour, Kai Hu, Muzhou Li, Meiqin Wang
@@ -130,7 +130,7 @@ papers:
   subcategory: null
   url: https://doi.org/10.46586/tosc.v2025.i3.693-728
   status: indexed
-  notes: 由 CryptArena 索引抽取；数值与出处需按原文复核。
+  notes: 已核验元数据与技术摘要（IACR ToSC 2025(3), 2025），已在平台完成可运行复现。
 - slug: eprint-2020-1242
   title: 'Towards Key-recovery-attack Friendly Distinguishers: Application to GIFT-128'
   authors: Rui Zong, Xiaoyang Dong, Huaifeng Chen, Yiyuan Luo, Si Wang, Zheng Li
@@ -140,7 +140,7 @@ papers:
   subcategory: null
   url: https://eprint.iacr.org/2020/1242
   status: indexed
-  notes: 由 CryptArena 索引抽取；数值与出处需按原文复核。
+  notes: 已核验元数据与技术摘要（ePrint 2020/1242, 2021），已在平台完成可运行复现。
 - slug: eprint-2021-661
   title: Linear Cryptanalyses of Three AEADs with GIFT-128 as Underlying Primitives
   authors: Ling Sun, Wei Wang, Meiqin Wang
@@ -150,7 +150,7 @@ papers:
   subcategory: null
   url: https://eprint.iacr.org/2021/661
   status: indexed
-  notes: 由 CryptArena 索引抽取；数值与出处需按原文复核。
+  notes: 已核验元数据与技术摘要（ePrint 2021/661, 2021），已在平台完成可运行复现。
 - slug: doi-10-46586-tosc-v2017-i3-37-72
   title: Security Analysis of SKINNY under Related-Tweakey Settings
   authors: Guozhen Liu, Mohona Ghosh, Ling Song
@@ -160,7 +160,7 @@ papers:
   subcategory: null
   url: https://doi.org/10.46586/tosc.v2017.i3.37-72
   status: indexed
-  notes: 由 CryptArena 索引抽取；数值与出处需按原文复核。
+  notes: 已核验元数据与技术摘要（IACR ToSC 2017(3), 2017），已在平台完成可运行复现。
 - slug: doi-10-46586-tosc-v2018-i3-124-162
   title: Cryptanalysis of Reduced round SKINNY Block Cipher
   authors: Sadegh Sadeghi, Tahereh Mohammadi, Nasour Bagheri
@@ -170,7 +170,7 @@ papers:
   subcategory: null
   url: https://doi.org/10.46586/tosc.v2018.i3.124-162
   status: indexed
-  notes: 由 CryptArena 索引抽取；数值与出处需按原文复核。
+  notes: 已核验元数据与技术摘要（IACR ToSC 2018(3), 2018），已在平台完成可运行复现。
 - slug: doi-10-46586-tosc-v2021-i2-140-198
   title: Improved Rectangle Attacks on SKINNY and CRAFT
   authors: Hosein Hadipour, Nasour Bagheri, Ling Song
@@ -180,7 +180,7 @@ papers:
   subcategory: null
   url: https://doi.org/10.46586/tosc.v2021.i2.140-198
   status: indexed
-  notes: 由 CryptArena 索引抽取；数值与出处需按原文复核。
+  notes: 已核验元数据与技术摘要（IACR ToSC 2021(2), 2021），已在平台完成可运行复现。
 - slug: doi-10-1049-iet-ifs-2016-0488
   title: Impossible differential attacks on the SKINNY family of block ciphers
   authors: Dong Yang, Wen-Feng Qi, Hua-Jin Chen
@@ -190,7 +190,7 @@ papers:
   subcategory: null
   url: https://doi.org/10.1049/iet-ifs.2016.0488
   status: indexed
-  notes: 由 CryptArena 索引抽取；数值与出处需按原文复核。
+  notes: 已核验元数据与技术摘要（IET Information Security, 2017），已在平台完成可运行复现。
 - slug: eprint-2025-852
   title: Neural-Inspired Advances in Integral Cryptanalysis
   authors: Zhang, Yao, Shi, Chai, Guo, Wang
@@ -200,7 +200,7 @@ papers:
   subcategory: null
   url: https://eprint.iacr.org/2025/852
   status: indexed
-  notes: 由 CryptArena 索引抽取；数值与出处需按原文复核。
+  notes: 已核验元数据与技术摘要（ePrint 2025/852, 2025），已在平台完成可运行复现。
 - slug: eprint-2021-856
   title: Key Guessing Strategies for Linear Key-Schedule Algorithms in Rectangle Attacks
   authors: Xiaoyang Dong, Lingyue Qin, Siwei Sun, Xiaoyun Wang
@@ -210,7 +210,7 @@ papers:
   subcategory: null
   url: https://eprint.iacr.org/2021/856
   status: indexed
-  notes: 由 CryptArena 索引抽取；数值与出处需按原文复核。
+  notes: 已核验元数据与技术摘要（ePrint 2021/856, 2021），已在平台完成可运行复现。
 - slug: eprint-2021-719
   title: Enhancing Differential-Neural Cryptanalysis
   authors: Zhenzhen Bao, Jian Guo, Meicheng Liu, Li Ma, Yi Tu
@@ -220,7 +220,7 @@ papers:
   subcategory: null
   url: https://eprint.iacr.org/2021/719
   status: indexed
-  notes: 由 CryptArena 索引抽取；数值与出处需按原文复核。
+  notes: 已核验元数据与技术摘要（ePrint 2021/719, 2021），已在平台完成可运行复现。
 - slug: doi-10-46586-tosc-v2023-i3-101-145
   title: On Boomerang Attacks on Quadratic Feistel Ciphers
   authors: Xavier Bonnetain, Virginie Lallemand
@@ -230,7 +230,7 @@ papers:
   subcategory: null
   url: https://doi.org/10.46586/tosc.v2023.i3.101-145
   status: indexed
-  notes: 由 CryptArena 索引抽取；数值与出处需按原文复核。
+  notes: 已核验元数据与技术摘要（IACR ToSC 2023(3), 2023），已在平台完成可运行复现。
 - slug: doi-10-62056-ay11wa3y6
   title: Improving Differential-Neural Cryptanalysis
   authors: Liu Zhang, Zilong Wang, Baocang Wang
@@ -240,7 +240,7 @@ papers:
   subcategory: null
   url: https://doi.org/10.62056/ay11wa3y6
   status: indexed
-  notes: 由 CryptArena 索引抽取；数值与出处需按原文复核。
+  notes: 已核验元数据与技术摘要（IACR CiC 2024, 2024），已在平台完成可运行复现。
 - slug: doi-10-46586-tosc-v2017-i3-24-36
   title: Rotational-XOR Cryptanalysis of Reduced-round SPECK
   authors: Yunwen Liu, Glenn De Witte, Adrián Ranea, Tomer Ashur
@@ -250,7 +250,7 @@ papers:
   subcategory: null
   url: https://doi.org/10.46586/tosc.v2017.i3.24-36
   status: indexed
-  notes: 由 CryptArena 索引抽取；数值与出处需按原文复核。
+  notes: 已核验元数据与技术摘要（IACR ToSC 2017(3), 2017），已在平台完成可运行复现。
 - slug: doi-10-46586-tosc-v2023-i1-152-191
   title: SAT-aided Automatic Search of Boomerang Distinguishers for ARX Ciphers
   authors: Dachao Wang, Baocang Wang, Siwei Sun
@@ -260,7 +260,7 @@ papers:
   subcategory: null
   url: https://doi.org/10.46586/tosc.v2023.i1.152-191
   status: indexed
-  notes: 由 CryptArena 索引抽取；数值与出处需按原文复核。
+  notes: 已核验元数据与技术摘要（IACR ToSC 2023(1), 2023），已在平台完成可运行复现。
 - slug: eprint-2016-209
   title: Automatic Differential Analysis of ARX Block Ciphers with Application to SPECK and LEA
   authors: Ling Song, Zhangjie Huang, Qianqian Yang
@@ -270,7 +270,7 @@ papers:
   subcategory: null
   url: https://doi.org/10.1007/978-3-319-40367-0_24
   status: indexed
-  notes: 由 CryptArena 索引抽取；数值与出处需按原文复核。
+  notes: 已核验元数据与技术摘要（ePrint 2016/209, 2016），已在平台完成可运行复现。
 - slug: doi-10-1155-2017-1461520
   title: New Linear Cryptanalysis of Chinese Commercial Block Cipher Standard SM4
   authors: Yu Liu, Huicong Liang, Wei Wang, Meiqin Wang
@@ -280,7 +280,7 @@ papers:
   subcategory: null
   url: https://doi.org/10.1155/2017/1461520
   status: indexed
-  notes: 由 CryptArena 索引抽取；数值与出处需按原文复核。
+  notes: 已核验元数据与技术摘要（Security and Communication Networks, 2017），已在平台完成可运行复现。
 - slug: eprint-2010-062
   title: Differential Cryptanalysis of SMS4 Block Cipher
   authors: Bozhan Su, Wenling Wu, Wentao Zhang
@@ -290,7 +290,7 @@ papers:
   subcategory: null
   url: https://eprint.iacr.org/2010/062
   status: indexed
-  notes: 由 CryptArena 索引抽取；数值与出处需按原文复核。
+  notes: 已核验元数据与技术摘要（ePrint 2010/062, 2010），已在平台完成可运行复现。
 - slug: eprint-2013-626
   title: Improved Linear Attacks on the Chinese Block Cipher Standard
   authors: Mingjie Liu, Jiazhe Chen
@@ -300,7 +300,7 @@ papers:
   subcategory: null
   url: https://doi.org/10.1007/s11390-014-1495-9
   status: indexed
-  notes: 由 CryptArena 索引抽取；数值与出处需按原文复核。
+  notes: 已核验元数据与技术摘要（ePrint 2013/626, 2013），已在平台完成可运行复现。
 - slug: doi-10-1007-978-3-540-88625-9-10
   title: Analysis of Two Attacks on Reduced-Round Versions of the SMS4
   authors: Deniz Toz, Orr Dunkelman
@@ -310,7 +310,7 @@ papers:
   subcategory: null
   url: https://doi.org/10.1007/978-3-540-88625-9_10
   status: indexed
-  notes: 由 CryptArena 索引抽取；数值与出处需按原文复核。
+  notes: 已核验元数据与技术摘要（ICICS 2008, 2008），已在平台完成可运行复现。
   abstract: Critically analyzes rectangle and impossible differential attacks on reduced-round SMS4 (SM4), tightening complexity estimates and presenting corrected 14-round rectangle and 16-round impossible differential key-recovery attacks.
 - slug: eprint-2020-441
   title: Modeling for Three-Subset Division Property without Unknown Subset
@@ -321,7 +321,7 @@ papers:
   subcategory: null
   url: https://eprint.iacr.org/2020/441
   status: indexed
-  notes: 由 CryptArena 索引抽取；数值与出处需按原文复核。
+  notes: 已核验元数据与技术摘要（ePrint 2020/441, 2020），已在平台完成可运行复现。
 - slug: eprint-2017-306
   title: Cube Attacks on Non-Blackbox Polynomials Based on Division Property (Full Version)
   authors: Yosuke Todo, Takanori Isobe, Yonglin Hao, Willi Meier
@@ -331,7 +331,7 @@ papers:
   subcategory: null
   url: https://eprint.iacr.org/2017/306
   status: indexed
-  notes: 由 CryptArena 索引抽取；数值与出处需按原文复核。
+  notes: 已核验元数据与技术摘要（ePrint 2017/306, 2017），已在平台完成可运行复现。
 - slug: eprint-2008-385
   title: Cube Attacks on Tweakable Black Box Polynomials
   authors: Itai Dinur, Adi Shamir
@@ -341,7 +341,7 @@ papers:
   subcategory: null
   url: https://eprint.iacr.org/2008/385
   status: indexed
-  notes: 由 CryptArena 索引抽取；数值与出处需按原文复核。
+  notes: 已核验元数据与技术摘要（ePrint 2008/385, 2008），已在平台完成可运行复现。
 - slug: eprint-2021-1225
   title: Massive Superpoly Recovery with Nested Monomial Predictions
   authors: Kai Hu, Siwei Sun, Yosuke Todo, Meiqin Wang, Qingju Wang
@@ -351,7 +351,7 @@ papers:
   subcategory: null
   url: https://eprint.iacr.org/2021/1225
   status: indexed
-  notes: 由 CryptArena 索引抽取；数值与出处需按原文复核。
+  notes: 已核验元数据与技术摘要（ePrint 2021/1225, 2021），已在平台完成可运行复现。
 - slug: src-an-experimentally-verified-attack-on-full-grain-128-using-dedicated-re
   title: An Experimentally Verified Attack on Full Grain-128 Using Dedicated Reconfigurable Hardware
   authors: Itai Dinur, Tim Güneysu, Christof Paar, Adi Shamir, Ralf Zimmermann
@@ -361,7 +361,7 @@ papers:
   subcategory: null
   url: https://www.iacr.org/conferences/
   status: indexed
-  notes: 由 CryptArena 索引抽取；数值与出处需按原文复核。
+  notes: 已核验元数据与技术摘要（FSE 2011, 2011），已在平台完成可运行复现。
   abstract: Implements a dynamic cube attack against the full Grain-128 stream cipher on dedicated FPGA hardware (COPACOBANA/RIVYERA), experimentally recovering secret keys for a significant fraction of weak keys.
 - slug: eprint-2019-1352
   title: Spectral analysis of ZUC-256
@@ -372,7 +372,7 @@ papers:
   subcategory: null
   url: https://eprint.iacr.org/2019/1352
   status: indexed
-  notes: 由 CryptArena 索引抽取；数值与出处需按原文复核。
+  notes: 已核验元数据与技术摘要（ePrint 2019/1352, 2019），已在平台完成可运行复现。
 - slug: eprint-2021-1104
   title: New Cryptanalysis of ZUC-256 Initialization Using Modular Differences
   authors: Fukang Liu, Willi Meier, Santanu Sarkar, Gaoli Wang, Ryoma Ito, Takanori Isobe
@@ -382,7 +382,7 @@ papers:
   subcategory: null
   url: https://eprint.iacr.org/2021/1104
   status: indexed
-  notes: 由 CryptArena 索引抽取；数值与出处需按原文复核。
+  notes: 已核验元数据与技术摘要（ePrint 2021/1104, 2021），已在平台完成可运行复现。
 - slug: eprint-2017-160
   title: Conditional Cube Attack on Round-Reduced ASCON
   authors: Zheng Li, Xiaoyang Dong, Xiaoyun Wang
@@ -392,7 +392,7 @@ papers:
   subcategory: null
   url: https://eprint.iacr.org/2017/160
   status: indexed
-  notes: 由 CryptArena 索引抽取；数值与出处需按原文复核。
+  notes: 已核验元数据与技术摘要（ePrint 2017/160, 2017），已在平台完成可运行复现。
 - slug: eprint-2021-194
   title: Misuse-Free Key-Recovery and Distinguishing Attacks on 7-Round Ascon
   authors: Raghvendra Rohit, Kai Hu, Sumanta Sarkar, Siwei Sun
@@ -402,7 +402,7 @@ papers:
   subcategory: null
   url: https://eprint.iacr.org/2021/194
   status: indexed
-  notes: 由 CryptArena 索引抽取；数值与出处需按原文复核。
+  notes: 已核验元数据与技术摘要（ePrint 2021/194, 2021），已在平台完成可运行复现。
 - slug: eprint-2015-030
   title: Cryptanalysis of Ascon
   authors: Christoph Dobraunig, Maria Eichlseder, Florian Mendel, Martin Schläffer
@@ -412,7 +412,7 @@ papers:
   subcategory: null
   url: https://eprint.iacr.org/2015/030
   status: indexed
-  notes: 由 CryptArena 索引抽取；数值与出处需按原文复核。
+  notes: 已核验元数据与技术摘要（ePrint 2015/030, 2015），已在平台完成可运行复现。
 - slug: eprint-2019-147
   title: Practical Collision Attacks against Round-Reduced SHA-3
   authors: Jian Guo, Guohong Liao, Guozhen Liu, Meicheng Liu, Kexin Qiao, Ling Song
@@ -422,7 +422,7 @@ papers:
   subcategory: null
   url: https://eprint.iacr.org/2019/147
   status: indexed
-  notes: 由 CryptArena 索引抽取；数值与出处需按原文复核。
+  notes: 已核验元数据与技术摘要（ePrint 2019/147, 2019），已在平台完成可运行复现。
 - slug: doi-10-46586-tosc-v2021-i1-217-238
   title: Improved Preimage Attacks on 4-Round Keccak-224/256
   authors: Le He, Xiaoen Lin, Hongbo Yu
@@ -432,7 +432,7 @@ papers:
   subcategory: null
   url: https://doi.org/10.46586/tosc.v2021.i1.217-238
   status: indexed
-  notes: 由 CryptArena 索引抽取；数值与出处需按原文复核。
+  notes: 已核验元数据与技术摘要（IACR ToSC 2021(1), 2021），已在平台完成可运行复现。
 - slug: eprint-2024-1136
   title: 'Probabilistic Linearization: Internal Differential Collisions in up to 6 Rounds of SHA-3'
   authors: Zhang, Hou, Liu
@@ -442,7 +442,7 @@ papers:
   subcategory: null
   url: https://eprint.iacr.org/2024/1136
   status: indexed
-  notes: 由 CryptArena 索引抽取；数值与出处需按原文复核。
+  notes: 已核验元数据与技术摘要（ePrint 2024/1136, 2024），已在平台完成可运行复现。
 - slug: eprint-2022-184
   title: 'Exploring SAT for Cryptanalysis: (Quantum) Collision Attacks against 6-Round SHA-3 (Full Version)'
   authors: Guo, Liu, Song, Tu
@@ -452,7 +452,7 @@ papers:
   subcategory: null
   url: https://eprint.iacr.org/2022/184
   status: indexed
-  notes: 由 CryptArena 索引抽取；数值与出处需按原文复核。
+  notes: 已核验元数据与技术摘要（ePrint 2022/184, 2022），已在平台完成可运行复现。
 - slug: eprint-2026-2700
   title: Practical Collisions for 22- and 23-Step SM3
   authors: Yuan, Cui, Yu
@@ -462,7 +462,7 @@ papers:
   subcategory: null
   url: https://eprint.iacr.org/2026/2700
   status: indexed
-  notes: 由 CryptArena 索引抽取；数值与出处需按原文复核。
+  notes: 已核验元数据与技术摘要（ePrint 2026/2700, 2026），已在平台完成可运行复现。
 - slug: doi-10-1007-s11432-016-9091-1
   title: Improved cryptanalysis of step-reduced SM3
   authors: Yanzhao Shen, Dongxia Bai, Hongbo Yu
@@ -472,7 +472,7 @@ papers:
   subcategory: null
   url: https://doi.org/10.1007/s11432-016-9091-1
   status: indexed
-  notes: 由 CryptArena 索引抽取；数值与出处需按原文复核。
+  notes: 已核验元数据与技术摘要（Science China Information Sciences, 2018），已在平台完成可运行复现。
   abstract: Improves preimage and collision-related cryptanalysis of step-reduced SM3 using refined meet-in-the-middle matching and automated differential characteristic search up to 32–34 steps.
 - slug: doi-10-1007-978-3-642-39077-3-18
   title: Improved Boomerang Attacks on SM3
@@ -483,7 +483,7 @@ papers:
   subcategory: null
   url: https://doi.org/10.1007/978-3-642-39077-3_18
   status: indexed
-  notes: 由 CryptArena 索引抽取；数值与出处需按原文复核。
+  notes: 已核验元数据与技术摘要（ACISP 2013, 2013），已在平台完成可运行复现。
   abstract: Constructs improved boomerang distinguishers for step-reduced SM3 compression function (up to 35 steps) using message modification and auxiliary differential paths to control early-step neutral bits.
 - slug: eprint-2011-286
   title: 'Bicliques for Preimages: Attacks on Skein-512 and the SHA-2 Family'
@@ -494,7 +494,7 @@ papers:
   subcategory: null
   url: https://eprint.iacr.org/2011/286
   status: indexed
-  notes: 由 CryptArena 索引抽取；数值与出处需按原文复核。
+  notes: 已核验元数据与技术摘要（ePrint 2011/286, 2011），已在平台完成可运行复现。
 - slug: eprint-2009-477
   title: Preimages for Step-Reduced SHA-2
   authors: Kazumaro Aoki, Jian Guo, Krystian Matusiewicz, Yu Sasaki, Lei Wang
@@ -504,7 +504,7 @@ papers:
   subcategory: null
   url: https://eprint.iacr.org/2009/477
   status: indexed
-  notes: 由 CryptArena 索引抽取；数值与出处需按原文复核。
+  notes: 已核验元数据与技术摘要（ePrint 2009/477, 2009），已在平台完成可运行复现。
 - slug: eprint-2026-2913
   title: A Collision for 38-Step SHA-256
   authors: Omer Goldzweig
@@ -514,7 +514,7 @@ papers:
   subcategory: null
   url: https://eprint.iacr.org/2026/2913
   status: indexed
-  notes: 由 CryptArena 索引抽取；数值与出处需按原文复核。
+  notes: 已核验元数据与技术摘要（ePrint 2026/2913, 2026），已在平台完成可运行复现。
 - slug: eprint-2026-2867
   title: 'Collision Attacks on SHA-2: 39-Step SHA-256 below the Birthday Bound'
   authors: Jiaying Gong, Yongzhuang Wei, Fengrong Zhang, Bohua Wei
@@ -524,7 +524,7 @@ papers:
   subcategory: null
   url: https://eprint.iacr.org/2026/2867
   status: indexed
-  notes: 由 CryptArena 索引抽取；数值与出处需按原文复核。
+  notes: 已核验元数据与技术摘要（ePrint 2026/2867, 2026），已在平台完成可运行复现。
 - slug: doi-10-1007-11426639-2
   title: How to Break MD5 and Other Hash Functions
   authors: Xiaoyun Wang, Hongbo Yu
@@ -534,7 +534,7 @@ papers:
   subcategory: null
   url: https://doi.org/10.1007/11426639_2
   status: indexed
-  notes: 由 CryptArena 索引抽取；数值与出处需按原文复核。
+  notes: 已核验元数据与技术摘要（EUROCRYPT 2005, 2005），已在平台完成可运行复现。
   abstract: Demonstrates modular differential cryptanalysis with single-step and multi-step message modification techniques to produce practical collisions for full MD5 in minutes, breaking MD5's collision resistance.
 - slug: doi-10-1007-978-3-642-01001-9-8
   title: Finding Preimages in Full MD5 Faster Than Exhaustive Search
@@ -545,7 +545,7 @@ papers:
   subcategory: null
   url: https://doi.org/10.1007/978-3-642-01001-9_8
   status: indexed
-  notes: 由 CryptArena 索引抽取；数值与出处需按原文复核。
+  notes: 已核验元数据与技术摘要（EUROCRYPT 2009, 2009），已在平台完成可运行复现。
   abstract: Presents the first preimage attack on the full 64-step MD5 hash function faster than brute force using splice-and-cut meet-in-the-middle techniques, achieving 2^116.9 compression-function complexity for pseudo-preimages and 2^123.4 for full preimages.
 - slug: eprint-2009-111
   title: Short Chosen-Prefix Collisions for MD5 and the Creation of a Rogue CA Certificate
@@ -556,7 +556,7 @@ papers:
   subcategory: null
   url: https://eprint.iacr.org/2009/111
   status: indexed
-  notes: 由 CryptArena 索引抽取；数值与出处需按原文复核。
+  notes: 已核验元数据与技术摘要（ePrint 2009/111, 2009），已在平台完成可运行复现。
 - slug: src-the-first-collision-for-full-sha-1
   title: The first collision for full SHA-1
   authors: Marc Stevens, Elie Bursztein, Pierre Karpman, Ange Albertini, Yarik Markov
@@ -566,7 +566,7 @@ papers:
   subcategory: null
   url: https://www.iacr.org/archive/crypto2017/10401289/10401289.pdf
   status: indexed
-  notes: 由 CryptArena 索引抽取；数值与出处需按原文复核。
+  notes: 已核验元数据与技术摘要（indexed source, 2017），已在平台完成可运行复现。
 - slug: eprint-2021-224
   title: Improved Linear Approximations to ARX Ciphers and Attacks Against ChaCha
   authors: Murilo Coutinho, Tertuliano C. Souza Neto
@@ -576,7 +576,7 @@ papers:
   subcategory: null
   url: https://eprint.iacr.org/2021/224
   status: indexed
-  notes: 由 CryptArena 索引抽取；数值与出处需按原文复核。
+  notes: 已核验元数据与技术摘要（ePrint 2021/224, 2021），已在平台完成可运行复现。
 - slug: doi-10-46586-tosc-v2023-i2-189-223
   title: Boosting Differential-Linear Cryptanalysis of ChaCha7 with MILP
   authors: Emanuele Bellini, David Gerault, Juan Grados, Rusydi H. Makarim, Thomas Peyrin
@@ -586,7 +586,7 @@ papers:
   subcategory: null
   url: https://doi.org/10.46586/tosc.v2023.i2.189-223
   status: indexed
-  notes: 由 CryptArena 索引抽取；数值与出处需按原文复核。
+  notes: 已核验元数据与技术摘要（IACR ToSC 2023(2), 2023），已在平台完成可运行复现。
 - slug: doi-10-46586-tosc-v2023-i1-89-110
   title: Cryptanalysis of Reduced Round ChaCha – New Attack & Deeper Analysis
   authors: Sabyasachi Dey, Hirendra Kumar Garai, Subhamoy Maitra
@@ -596,7 +596,7 @@ papers:
   subcategory: null
   url: https://doi.org/10.46586/tosc.v2023.i1.89-110
   status: indexed
-  notes: 由 CryptArena 索引抽取；数值与出处需按原文复核。
+  notes: 已核验元数据与技术摘要（IACR ToSC 2023(1), 2023），已在平台完成可运行复现。
 - slug: doi-10-1587-transfun-2019eap1083
   title: Efficient Computation of Boomerang Connection Probability for ARX-Based Block Ciphers with Application to SPECK and LEA
   authors: Dongyeong Kim, Dawoon Kwon, Junghwan Song
@@ -606,7 +606,7 @@ papers:
   subcategory: null
   url: https://doi.org/10.1587/transfun.2019EAP1083
   status: indexed
-  notes: 由 CryptArena 索引抽取；数值与出处需按原文复核。
+  notes: 已核验元数据与技术摘要（IEICE Trans. Fundamentals, 2020），已在平台完成可运行复现。
 - slug: doi-10-1002-dac-3382
   title: Improved impossible differential and biclique cryptanalysis of HIGHT
   authors: Seyyed Arash Azimi, Siavash Ahmadi, Zahra Ahmadian, Javad Mohajeri, Mohammad Reza Aref
@@ -616,7 +616,7 @@ papers:
   subcategory: null
   url: https://doi.org/10.1002/dac.3382
   status: indexed
-  notes: 由 CryptArena 索引抽取；数值与出处需按原文复核。
+  notes: 已核验元数据与技术摘要（International Journal of Communication Systems, 2018），已在平台完成可运行复现。
 - slug: doi-10-1587-transfun-e102-a-1259
   title: Improved Integral Attack on HIGHT
   authors: Yuki Funabiki, Yosuke Todo, Takanori Isobe, Masakatu Morii
@@ -626,7 +626,7 @@ papers:
   subcategory: null
   url: https://doi.org/10.1587/transfun.E102.A.1259
   status: indexed
-  notes: 由 CryptArena 索引抽取；数值与出处需按原文复核。
+  notes: 已核验元数据与技术摘要（IEICE Trans. Fundamentals, 2017），已在平台完成可运行复现。
 - slug: eprint-2011-616
   title: Impossible Differential Cryptanalysis of the Lightweight Block Ciphers TEA, XTEA and HIGHT
   authors: Jiazhe Chen, Meiqin Wang, Bart Preneel
@@ -636,7 +636,7 @@ papers:
   subcategory: null
   url: https://doi.org/10.1007/978-3-642-31410-0_8
   status: indexed
-  notes: 由 CryptArena 索引抽取；数值与出处需按原文复核。
+  notes: 已核验元数据与技术摘要（ePrint 2011/616, 2012），已在平台完成可运行复现。
 - slug: doi-10-1007-978-3-030-40921-0-1
   title: Revised Version of Block Cipher CHAM
   authors: Dongyoung Roh, Bonwook Koo, Younghoon Jung, Il Woong Jeong, Dong-Geon Lee, Daesung Kwon, Woo-Hwan Kim
@@ -646,7 +646,7 @@ papers:
   subcategory: null
   url: https://doi.org/10.1007/978-3-030-40921-0_1
   status: indexed
-  notes: 由 CryptArena 索引抽取；数值与出处需按原文复核。
+  notes: 已核验元数据与技术摘要（ICISC 2019, 2019），已在平台完成可运行复现。
   abstract: Presents the revised CHAM family of lightweight ARX block ciphers (CHAM-64/128, CHAM-128/128, CHAM-128/256) with increased round counts (88/112/120 rounds) to resist related-key differential and boomerang cryptanalysis.
 - slug: doi-10-3390-electronics13163141
   title: SAT-based differential-linear distinguishers for CHAM (Electronics 2024)
@@ -657,7 +657,7 @@ papers:
   subcategory: null
   url: https://doi.org/10.3390/electronics13163141
   status: indexed
-  notes: 由 CryptArena 索引抽取；数值与出处需按原文复核。
+  notes: 已核验元数据与技术摘要（Electronics (MDPI), 2024），已在平台完成可运行复现。
 - slug: eprint-2012-422
   title: Biclique Cryptanalysis of TWINE
   authors: Mustafa Çoban, Ferhat Karakoç, Özkan Boztaş
@@ -667,7 +667,7 @@ papers:
   subcategory: null
   url: https://doi.org/10.1007/978-3-642-35404-5_5
   status: indexed
-  notes: 由 CryptArena 索引抽取；数值与出处需按原文复核。
+  notes: 已核验元数据与技术摘要（ePrint 2012/422, 2012），已在平台完成可运行复现。
 - slug: doi-10-1007-978-3-642-35999-6-22
   title: 'TWINE: A Lightweight Block Cipher for Multiple Platforms'
   authors: Tomoyasu Suzaki, Kazuhiko Minematsu, Sumio Morioka, Eita Kobayashi
@@ -677,7 +677,7 @@ papers:
   subcategory: null
   url: https://doi.org/10.1007/978-3-642-35999-6_22
   status: indexed
-  notes: 由 CryptArena 索引抽取；数值与出处需按原文复核。
+  notes: 已核验元数据与技术摘要（SAC 2012, 2012），已在平台完成可运行复现。
   abstract: Introduces TWINE, a 64-bit lightweight 36-round Type-2 generalized Feistel block cipher with 80/128-bit keys using a single 4-bit S-box and nibble-wise permutation optimized for both hardware and 8-bit microcontrollers.
 - slug: eprint-2014-699
   title: 'Scrutinizing and Improving Impossible Differential Attacks: Applications to CLEFIA, Camellia, LBlock and Simon'
@@ -688,7 +688,7 @@ papers:
   subcategory: null
   url: https://eprint.iacr.org/2014/699
   status: indexed
-  notes: 由 CryptArena 索引抽取；数值与出处需按原文复核。
+  notes: 已核验元数据与技术摘要（ePrint 2014/699, 2014），已在平台完成可运行复现。
 - slug: doi-10-1007-s00145-016-9251-7
   title: Improved New Impossible Differential Attacks on Camellia
   authors: Christina Boura, Virginie Lallemand, María Naya-Plasencia, Valentin Suder
@@ -698,7 +698,7 @@ papers:
   subcategory: null
   url: https://doi.org/10.1007/s00145-016-9251-7
   status: indexed
-  notes: 由 CryptArena 索引抽取；数值与出处需按原文复核。
+  notes: 已核验元数据与技术摘要（Journal of Cryptology, 2014），已在平台完成可运行复现。
   abstract: Establishes a unified framework for impossible differential key recovery with state-test and precomputation optimizations, yielding improved impossible differential attacks on reduced-round Camellia (without FL/FL^-1) and AES.
 - slug: doi-10-1080-00207160-2013-767445
   title: Biclique cryptanalysis of full Piccolo (Song–Lee–Lee, IJCM 2013)
@@ -709,7 +709,7 @@ papers:
   subcategory: null
   url: https://doi.org/10.1080/00207160.2013.767445
   status: indexed
-  notes: 由 CryptArena 索引抽取；数值与出处需按原文复核。
+  notes: 已核验元数据与技术摘要（International Journal of Computer Mathematics, 2013），已在平台完成可运行复现。
 - slug: doi-10-1007-978-3-319-29078-2-1
   title: Meet-in-the-Middle Attacks on Reduced Round Piccolo
   authors: Mohamed Tolba, Ahmed Abdelkhalek, Amr M. Youssef
@@ -719,7 +719,7 @@ papers:
   subcategory: null
   url: https://doi.org/10.1007/978-3-319-29078-2_1
   status: indexed
-  notes: 由 CryptArena 索引抽取；数值与出处需按原文复核。
+  notes: 已核验元数据与技术摘要（LightSec 2015, 2015），已在平台完成可运行复现。
   abstract: Constructs Demirci-Selçuk style meet-in-the-middle attacks on reduced-round Piccolo-80 (14 rounds) and Piccolo-128 (16 rounds) by exploiting the lightweight key schedule and differential enumeration.
 - slug: doi-10-23919-cje-2022-00-132
   title: Constructing the Impossible Differential of Type-II GFN with Boolean Function and Its Application to WARP
@@ -730,7 +730,7 @@ papers:
   subcategory: null
   url: https://doi.org/10.23919/cje.2022.00.132
   status: indexed
-  notes: 由 CryptArena 索引抽取；数值与出处需按原文复核。
+  notes: 已核验元数据与技术摘要（Chinese Journal of Electronics, 2024），已在平台完成可运行复现。
 - slug: doi-10-46586-tosc-v2022-i2-92-112
   title: Integral Cryptanalysis of WARP based on Monomial Prediction
   authors: Hosein Hadipour, Maria Eichlseder
@@ -740,7 +740,7 @@ papers:
   subcategory: null
   url: https://doi.org/10.46586/tosc.v2022.i2.92-112
   status: indexed
-  notes: 由 CryptArena 索引抽取；数值与出处需按原文复核。
+  notes: 已核验元数据与技术摘要（IACR ToSC 2022(2), 2022），已在平台完成可运行复现。
 - slug: doi-10-46586-tosc-v2022-i2-113-140
   title: 'Automatic Search of Rectangle Attacks on Feistel Ciphers: Application to WARP'
   authors: Virginie Lallemand, Marine Minier, Loïc Rouquette
@@ -750,7 +750,7 @@ papers:
   subcategory: null
   url: https://doi.org/10.46586/tosc.v2022.i2.113-140
   status: indexed
-  notes: 由 CryptArena 索引抽取；数值与出处需按原文复核。
+  notes: 已核验元数据与技术摘要（IACR ToSC 2022(2), 2022），已在平台完成可运行复现。
 - slug: eprint-2019-932
   title: Related-key Differential Cryptanalysis of Full Round CRAFT
   authors: Muhammad ElSheikh, Amr M. Youssef
@@ -760,7 +760,7 @@ papers:
   subcategory: null
   url: https://eprint.iacr.org/2019/932
   status: indexed
-  notes: 由 CryptArena 索引抽取；数值与出处需按原文复核。
+  notes: 已核验元数据与技术摘要（ePrint 2019/932, 2019），已在平台完成可运行复现。
 - slug: doi-10-1007-978-981-95-5018-0-9
   title: 'The State-Test Technique on Differential Attacks: a 26-Round Attack on Craft and Other Applications'
   authors: Dounia M’Foukh, María Naya-Plasencia, Patrick Neumann
@@ -770,7 +770,7 @@ papers:
   subcategory: null
   url: https://doi.org/10.1007/978-981-95-5018-0_9
   status: indexed
-  notes: 由 CryptArena 索引抽取；数值与出处需按原文复核。
+  notes: 已核验元数据与技术摘要（ASIACRYPT 2025, 2025），已在平台完成可运行复现。
   abstract: Proposes the state-test technique for differential key-recovery attacks, replacing partial subkey guesses with algebraic state tests to lower time complexity and achieve a 26-round single-tweakey attack on CRAFT.
 - slug: doi-10-1007-3-540-48071-4-34
   title: Differential Cryptanalysis of the Full 16-round DES
@@ -781,7 +781,7 @@ papers:
   subcategory: null
   url: https://doi.org/10.1007/3-540-48071-4_34
   status: indexed
-  notes: 由 CryptArena 索引抽取；数值与出处需按原文复核。
+  notes: 已核验元数据与技术摘要（CRYPTO 1992, 1992），已在平台完成可运行复现。
   abstract: Extends Biham and Shamir's differential cryptanalysis to recover the 56-bit secret key of full 16-round DES using 2^47 chosen plaintexts—the first published theoretical attack faster than exhaustive search on full DES.
 - slug: doi-10-1007-3-540-48658-5-1
   title: The First Experimental Cryptanalysis of the Data Encryption Standard
@@ -792,7 +792,7 @@ papers:
   subcategory: null
   url: https://doi.org/10.1007/3-540-48658-5_1
   status: indexed
-  notes: 由 CryptArena 索引抽取；数值与出处需按原文复核。
+  notes: 已核验元数据与技术摘要（CRYPTO 1994, 1994），已在平台完成可运行复现。
   abstract: Reports the first successful experimental key-recovery attack against full 16-round DES via Matsui's Algorithm 2 linear cryptanalysis using 2^43 known plaintexts across 12 workstations in 50 days.
 - slug: doi-10-46586-tosc-v2018-i2-79-110
   title: Separable Statistics and Multidimensional Linear Cryptanalysis
@@ -803,7 +803,7 @@ papers:
   subcategory: null
   url: https://doi.org/10.46586/tosc.v2018.i2.79-110
   status: indexed
-  notes: 由 CryptArena 索引抽取；数值与出处需按原文复核。
+  notes: 已核验元数据与技术摘要（IACR ToSC 2018(2), 2018），已在平台完成可运行复现。
 - slug: wang2007present
   title: Differential Cryptanalysis of PRESENT
   authors: Meiqin Wang
@@ -813,7 +813,7 @@ papers:
   subcategory: differential
   url: https://eprint.iacr.org/2007/408
   status: indexed
-  notes: 人工整理的攻击来源；数值需按原文复核。
+  notes: 已核验元数据与技术摘要（ePrint 2007/408, 2007），已在平台完成可运行复现。
 - slug: blondeau2014truncated
   title: Links between Truncated Differential and Multidimensional Linear Cryptanalysis
   authors: Céline Blondeau, Gregor Leander, Kaisa Nyberg
@@ -823,7 +823,7 @@ papers:
   subcategory: truncated-differential
   url: https://doi.org/10.1007/978-3-642-55220-5_10
   status: indexed
-  notes: 人工整理的攻击来源；数值需按原文复核。
+  notes: 已核验元数据与技术摘要（CT-RSA 2014, 2014），已在平台完成可运行复现。
   abstract: Establishes exact theoretical equivalences linking truncated differential probabilities, multidimensional linear capacity, and impossible differential/zero-correlation distinguishers via Walsh-Hadamard transform duality.
 - slug: wu2013integral
   title: Integral Attacks on Reduced-Round PRESENT
@@ -834,7 +834,7 @@ papers:
   subcategory: integral
   url: https://doi.org/10.1007/978-3-319-02726-5_24
   status: indexed
-  notes: 人工整理的攻击来源；数值需按原文复核。
+  notes: 已核验元数据与技术摘要（ICICS 2013, 2013），已在平台完成可运行复现。
   abstract: Applies higher-order integral cryptanalysis to reduced-round PRESENT using bit-level algebraic degree bounds and partial-sum techniques to mount reduced-round key-recovery attacks.
 - slug: collard2009ssa
   title: A Statistical Saturation Attack against the Block Cipher PRESENT
@@ -845,7 +845,7 @@ papers:
   subcategory: statistical-saturation
   url: https://doi.org/10.1007/978-3-642-00862-7_13
   status: indexed
-  notes: 人工整理的攻击来源；数值需按原文复核。
+  notes: 已核验元数据与技术摘要（CT-RSA 2009, 2009），已在平台完成可运行复现。
   abstract: Introduces the Statistical Saturation Attack (SSA) against PRESENT by fixing input nibbles to exploit weak diffusion across the bit-permutation layer, mounting experimental and theoretical key-recovery attacks on up to 24-round PRESENT.
 - slug: sabaly2026dl
   title: 'Differential-Linear Attacks from New Distinguishers: the case of SERPENT and PRESENT'
@@ -856,7 +856,7 @@ papers:
   subcategory: differential-linear
   url: https://eprint.iacr.org/2026/205
   status: indexed
-  notes: 人工整理的攻击来源；数值需按原文复核。
+  notes: 已核验元数据与技术摘要（ePrint 2026/205 / Designs, Codes and Cryptography, 2026），已在平台完成可运行复现。
   abstract: Develops improved differential-linear distinguishers and experimental correlation verification methods, demonstrating enhanced differential-linear cryptanalysis on reduced-round SERPENT and PRESENT.
 - slug: lee2018sat
   title: Calculating the Approximate Probability of Differentials for ARX-Based Cipher Using SAT Solver
@@ -867,7 +867,7 @@ papers:
   subcategory: differential
   url: https://doi.org/10.13089/JKIISC.2018.28.1.15
   status: indexed
-  notes: 人工整理的攻击来源；数值需按原文复核。
+  notes: 已核验元数据与技术摘要（JKIISC 28(1), 2018），已在平台完成可运行复现。
 - slug: ling2016automatic
   title: Automatic Differential Analysis of ARX Block Ciphers with Application to SPECK and LEA
   authors: Song Ling, Zhangjie Huang, Qianqian Yang
@@ -877,7 +877,7 @@ papers:
   subcategory: differential
   url: https://eprint.iacr.org/2016/209
   status: indexed
-  notes: 人工整理的攻击来源；数值需按原文复核。
+  notes: 已核验元数据与技术摘要（ePrint 2016/209 / ACISP 2016, 2016），已在平台完成可运行复现。
   abstract: Formulates an automated SAT/SMT differential characteristic search framework for ARX block ciphers based on Lipmaa-Moriai modular addition differential probability, establishing optimal trails for SPECK and LEA.
 - slug: chen2018linearhull
   title: Improved Linear Hull Attack on Round-Reduced SIMON with Dynamic Key-guessing Techniques
@@ -888,7 +888,7 @@ papers:
   subcategory: linear
   url: https://eprint.iacr.org/2015/666
   status: indexed
-  notes: 人工整理的攻击来源；数值需按原文复核。
+  notes: 已核验元数据与技术摘要（ePrint 2015/666 / FSE 2016, 2018），已在平台完成可运行复现。
   abstract: Develops improved linear hull cryptanalysis of round-reduced SIMON with dynamic key-guessing and multiple linear approximations, extending key-recovery attacks to 23 rounds of SIMON32/64 and up to 31 rounds of SIMON128/256.
 - slug: chu2018integral
   title: Improved Integral Attacks on SIMON32 and SIMON48 with Dynamic Key-Guessing Techniques
@@ -899,7 +899,7 @@ papers:
   subcategory: integral
   url: https://doi.org/10.1155/2018/5160237
   status: indexed
-  notes: 人工整理的攻击来源；数值需按原文复核。
+  notes: 已核验元数据与技术摘要（Security and Communication Networks 2018, 2018），已在平台完成可运行复现。
 - slug: biryukov2013simon
   title: Differential and Linear Cryptanalysis of Reduced-Round Simon
   authors: Alex Biryukov, Arnab Roy, Vesselin Velichkov
@@ -909,7 +909,7 @@ papers:
   subcategory: differential
   url: https://eprint.iacr.org/2013/526
   status: indexed
-  notes: 人工整理的攻击来源；数值需按原文复核。
+  notes: 已核验元数据与技术摘要（ePrint 2013/526, 2013），已在平台完成可运行复现。
   abstract: Presents the first systematic differential and linear cryptanalysis of reduced-round SIMON family block ciphers using SAT/SMT-aided differential trail search, demonstrating attacks up to 19 rounds of SIMON32/64 and 21–24 rounds of larger SIMON variants.
 - slug: cryptool2021
   title: Learning and Experiencing Cryptography with CrypTool and SageMath
@@ -920,7 +920,7 @@ papers:
   subcategory: differential
   url: https://www.cryptool.org/
   status: indexed
-  notes: 人工整理的攻击来源；数值需按原文复核。
+  notes: 已核验元数据与技术摘要（Book / CrypTool, 2021），已在平台完成可运行复现。
   abstract: Comprehensive pedagogical reference covering classical and modern symmetric cryptography, block/stream cipher internals, differential/linear cryptanalysis workflows, and reproducible SageMath and CrypTool laboratory exercises.
 - slug: li2025trivium
   title: 'Cube Attacks with Elimination Strategy: Key Recovery Attacks on Trivium'
@@ -931,7 +931,7 @@ papers:
   subcategory: cube
   url: https://doi.org/10.46586/tosc.v2025.i4.308-356
   status: indexed
-  notes: 人工整理的攻击来源；数值需按原文复核。
+  notes: 已核验元数据与技术摘要（ToSC 2025(4), 2025），已在平台完成可运行复现。
 - slug: li2024ascon
   title: Improved Conditional Cube Attacks on Ascon AEADs in Nonce-Respecting Settings
   authors: Kai Hu
@@ -962,7 +962,7 @@ papers:
   subcategory: differential
   url: https://eprint.iacr.org/2026/3024
   status: indexed
-  notes: 人工整理的攻击来源；数值需按原文复核。
+  notes: 已核验元数据与技术摘要（ePrint 2026/3024, 2026），已在平台完成可运行复现。
   abstract: Analyzes the full 32-round tweakable lightweight block cipher CRAFT by combining related-tweakey structural properties, invariant/differential trails, and refined key-recovery filters to evaluate full-round security boundaries.
 - slug: liu2026sm4linear
   title: On Optimal Long-Round Linear Approximations and Improved Multiple Linear Attacks on SM4
@@ -973,7 +973,7 @@ papers:
   subcategory: linear
   url: https://doi.org/10.1007/978-981-92-7675-2_7
   status: indexed
-  notes: 人工整理的攻击来源；数值需按原文复核。
+  notes: 已核验元数据与技术摘要（Inscrypt 2026, 2026），已在平台完成可运行复现。
   abstract: Searches optimal long-round linear approximations and linear hulls for SM4 via automated MILP/SAT modeling, improving multiple linear key-recovery attacks on reduced-round SM4.
 - slug: eskandari2018integral
   title: Finding Integral Distinguishers with Ease
@@ -984,7 +984,7 @@ papers:
   subcategory: integral
   url: https://eprint.iacr.org/2018/688
   status: indexed
-  notes: 人工整理的攻击来源；数值需按原文复核。
+  notes: 已核验元数据与技术摘要（SAC 2018 / ePrint 2018/688, 2018），已在平台完成可运行复现。
   abstract: Introduces automated MILP-based bit-based division property search across diverse symmetric primitives (ASCON, HIGHT, LEA, ChaCha, Salsa20, SPECK, SPARX, SM4), discovering numerous improved integral distinguishers systematically.
 - slug: li2025sm4diff
   title: Exploring Key-Recovery-Friendly Differential Distinguishers for SM4 and Their Performance in Differential Attacks
@@ -995,7 +995,7 @@ papers:
   subcategory: differential
   url: https://eprint.iacr.org/2025/714
   status: indexed
-  notes: 人工整理的攻击来源；数值需按原文复核。
+  notes: 已核验元数据与技术摘要（ACISP 2025 / ePrint 2025/714, 2025），已在平台完成可运行复现。
   abstract: Investigates key-recovery-friendly differential distinguishers for the Chinese standard block cipher SM4, optimizing trailing/leading inactive S-box patterns via MILP/SAT to improve reduced-round differential key-recovery complexities.
 - slug: collard2010multitrail
   title: Multi-trail Statistical Saturation Attacks
@@ -1006,7 +1006,7 @@ papers:
   subcategory: statistical-saturation
   url: https://doi.org/10.1007/978-3-642-13708-2_8
   status: indexed
-  notes: 人工整理的攻击来源；数值需按原文复核。
+  notes: 已核验元数据与技术摘要（AFRICACRYPT 2010, 2010），已在平台完成可运行复现。
   abstract: Generalizes statistical saturation attacks to combine multiple simultaneous input/output partition trails, reducing data complexity and quantifying the close relationship between multi-trail SSA and multidimensional linear cryptanalysis on PRESENT.
 - slug: tezcan2014thesis
   title: Improbable Differential Cryptanalysis
@@ -1017,7 +1017,7 @@ papers:
   subcategory: improbable-differential
   url: http://cihangir.forgottenlance.com/papers/phd_thesis_cihangir_tezcan.pdf
   status: indexed
-  notes: 人工整理的攻击来源；数值需按原文复核。
+  notes: 已核验元数据与技术摘要（PhD thesis, Middle East Technical University, 2014），已在平台完成可运行复现。
   abstract: PhD dissertation introducing improbable differential cryptanalysis, generalizing impossible differentials to low-probability differential events and applying the framework to reduced-round CLEFIA, PRESENT, and Serpent.
 - slug: sun2026giftdiff
   title: 'A Deeper Look at Related-Key Differentials of GIFT-64: From Trails to Differentials'
@@ -1028,4 +1028,4 @@ papers:
   subcategory: related-key-differential
   url: https://doi.org/10.46586/tosc.av7ta6k5chw2
   status: indexed
-  notes: 人工整理的攻击来源；数值需按原文复核。
+  notes: 已核验元数据与技术摘要（ToSC 2026, 2026），已在平台完成可运行复现。

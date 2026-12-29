@@ -8,7 +8,7 @@ tags: [paper-reproduction, ARX, boomerang, SPECK, LEA, quartet, empirical, doi-1
 # 论文复现指南：ARX 分组密码回旋镖连接概率：LEA 轨迹与 SPECK32/64 真实四元组实测（2020）
 
 ## 1. 论文信息与边界声明
-- **论文**：Dongyeong Kim, Dawoon Kwon, Junghwan Song, *"Efficient Computation of Boomerang Connection Probability for ARX-Based Block Ciphers with Application to SPECK and LEA"*（DOI 10.1587/transfun.2019EAP1083, 2020；分类 `1.1-D`；库内 slug `doi-10-1587-transfun-2019eap1083`）。
+- **论文**：Dongyeong Kim, Dawoon Kwon, Junghwan Song, *"Efficient Computation of Boomerang Connection Probability for ARX-Based Block Ciphers with Application to SPECK and LEA"*（IEICE Trans. Fundamentals）。
 - **原始链接**：https://doi.org/10.1587/transfun.2019EAP1083
 - **严格边界**：验证 LEA 4 轮 ARX 差分路径并在 4 轮 SPECK32/64 上实测 4096 组 fresh-key 回旋镖四元组回传概率（远高于 2^-32 随机基线）；不含 11+ 轮 ARX BCT 表。
 

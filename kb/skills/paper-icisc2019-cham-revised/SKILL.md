@@ -9,7 +9,7 @@ tags: [paper-reproduction, CHAM, 1.3-B, doi-10-1007-978-3-030-40921-0-1]
 # 论文复现指南：Revised Version of Block Cipher CHAM（2019）
 
 ## 1. 论文信息与边界声明
-- **论文**：Dongyoung Roh, Bonwook Koo, Younghoon Jung, Il Woong Jeong, Dong-Geon Lee, Daesung Kwon, Woo-Hwan Kim, *"Revised Version of Block Cipher CHAM"*（DOI 10.1007/978-3-030-40921-0_1，2019，库内 slug `doi-10-1007-978-3-030-40921-0-1`，链接 `https://doi.org/10.1007/978-3-030-40921-0_1`）。
+- **论文**：Dongyoung Roh, Bonwook Koo, Younghoon Jung, Il Woong Jeong, Dong-Geon Lee, Daesung Kwon, Woo-Hwan Kim, *"Revised Version of Block Cipher CHAM"*（ICISC 2019，2019，库内 slug `doi-10-1007-978-3-030-40921-0-1`，链接 `https://doi.org/10.1007/978-3-030-40921-0_1`）。
 - **分类与目标原语**：`1.3-B`｜涉及原语：`cham`。
 - **严格边界**：核验 CHAM-64/128 修订版 88 轮 ARX GFN 双向加解密一致性。严格遵循平台声明契约，不将降轮、组件级、误用场景或缩放模型结论外推为完整标准密码破解。
 

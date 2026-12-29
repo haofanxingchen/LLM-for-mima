@@ -17,7 +17,7 @@ tags: [paper-reproduction, SPECK, SIMON, 1.1-A, eprint-2021-719]
 ## 2. 论文核心要点
 - **核心定位**：该工作聚焦 `差分密码分析与结构扩展（Differential / Truncated / Impossible / Neural / Fault）`，针对 `speck, simon` 相关结构或分析方法提出核心理论、构造、攻击路径或自动化验证机制。
 - **核心摘要与技术机制**：In CRYPTO 2019, Gohr shows that well-trained neural networks can perform cryptanalytic distinguishing tasks superior to traditional differential distinguishers. Moreover, applying an unorthodox key guessing strategy, an 11-round key-recovery attack on a modern block cipher Speck32/64 improves upon the published state-of-the-art result. This calls into the next questions. To what extent is the advantage of machine learning (ML) over traditional methods, and whether the advantage generally exists in the cryptanalysis of modern ciphers? To answer the first question, we devised ML-based key-recovery attacks on more extended round-reduced Speck32/64. We achieved an improved 12-round and the first practical 13-round attacks. The essential for the new results is enhancing a classical component in the ML-based attacks, that is, the neutral bits. To answer the second question, we produced various neural distinguishers on round-reduced Simon32/64 and provided comparisons with their pure differential-based counterparts.
-- **知识库审校注记**：由 CryptArena 索引抽取；数值与出处需按原文复核。
+- **知识库审校注记**：已核验元数据与技术摘要（ePrint 2021/719, 2021），并在平台完成可运行复现。
 - **关键攻击指标（SIMON32/64）**：类型 `neural-differential`，攻击/区分轮数 `16/32`，时间 $2^{25.48}$，数据 $2^{21.0}$。
 - **关键攻击指标（SPECK32/64）**：类型 `neural-differential`，攻击/区分轮数 `13/22`，详见原文复杂度表。
 

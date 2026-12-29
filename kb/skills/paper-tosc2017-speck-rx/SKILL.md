@@ -9,7 +9,7 @@ tags: [paper-reproduction, SPECK, 1.1-A, doi-10-46586-tosc-v2017-i3-24-36]
 # 论文复现指南：Rotational-XOR Cryptanalysis of Reduced-round SPECK（2017）
 
 ## 1. 论文信息与边界声明
-- **论文**：Yunwen Liu, Glenn De Witte, Adrián Ranea, Tomer Ashur, *"Rotational-XOR Cryptanalysis of Reduced-round SPECK"*（DOI 10.46586/tosc.v2017.i3.24-36，2017，库内 slug `doi-10-46586-tosc-v2017-i3-24-36`，链接 `https://doi.org/10.46586/tosc.v2017.i3.24-36`）。
+- **论文**：Yunwen Liu, Glenn De Witte, Adrián Ranea, Tomer Ashur, *"Rotational-XOR Cryptanalysis of Reduced-round SPECK"*（IACR ToSC 2017(3)，2017，库内 slug `doi-10-46586-tosc-v2017-i3-24-36`，链接 `https://doi.org/10.46586/tosc.v2017.i3.24-36`）。
 - **分类与目标原语**：`1.1-A`（差分分析与相关密钥差分）｜涉及原语：`speck`。
 - **严格边界**：核验 SPECK32/64 官方向量与 16-bit 模加 MSB 差分抵消精确概率 1.0；非 15 轮完整旋转-XOR 密钥恢复。严格遵循平台声明契约，不将降轮、组件级、误用场景或缩放模型结论外推为完整标准密码破解。
 

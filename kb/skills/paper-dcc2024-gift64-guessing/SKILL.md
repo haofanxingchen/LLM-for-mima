@@ -9,7 +9,7 @@ tags: [paper-reproduction, GIFT, 1.1-A, doi-10-1007-s10623-024-01527-2]
 # 论文复现指南：Guessing less and better: improved attacks on GIFT-64（2024）
 
 ## 1. 论文信息与边界声明
-- **论文**：Federico Canale, María Naya-Plasencia, *"Guessing less and better: improved attacks on GIFT-64"*（DOI 10.1007/s10623-024-01527-2，2024，库内 slug `doi-10-1007-s10623-024-01527-2`，链接 `https://doi.org/10.1007/s10623-024-01527-2`）。
+- **论文**：Federico Canale, María Naya-Plasencia, *"Guessing less and better: improved attacks on GIFT-64"*（Designs, Codes and Cryptography，2024，库内 slug `doi-10-1007-s10623-024-01527-2`，链接 `https://doi.org/10.1007/s10623-024-01527-2`）。
 - **分类与目标原语**：`1.1-A`（差分分析与相关密钥差分）｜涉及原语：`gift`。
 - **严格边界**：核验 GIFT-64 双向加解密一致性与单比特差分全轮雪崩权重；非 26 轮完整密钥猜测攻击。严格遵循平台声明契约，不将降轮、组件级、误用场景或缩放模型结论外推为完整标准密码破解。
 

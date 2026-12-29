@@ -9,7 +9,7 @@ tags: [paper-reproduction, SHA3, 1.2-J, doi-10-46586-tosc-v2021-i1-217-238]
 # 论文复现指南：Improved Preimage Attacks on 4-Round Keccak-224/256（2021）
 
 ## 1. 论文信息与边界声明
-- **论文**：Le He, Xiaoen Lin, Hongbo Yu, *"Improved Preimage Attacks on 4-Round Keccak-224/256"*（DOI 10.46586/tosc.v2021.i1.217-238，2021，库内 slug `doi-10-46586-tosc-v2021-i1-217-238`，链接 `https://doi.org/10.46586/tosc.v2021.i1.217-238`）。
+- **论文**：Le He, Xiaoen Lin, Hongbo Yu, *"Improved Preimage Attacks on 4-Round Keccak-224/256"*（IACR ToSC 2021(1)，2021，库内 slug `doi-10-46586-tosc-v2021-i1-217-238`，链接 `https://doi.org/10.46586/tosc.v2021.i1.217-238`）。
 - **分类与目标原语**：`1.2-J`｜涉及原语：`sha3`。
 - **严格边界**：核验 FIPS 202 SHA3-224 与 SHA3-256 官方空消息向量；非 4 轮完整原像求解。严格遵循平台声明契约，不将降轮、组件级、误用场景或缩放模型结论外推为完整标准密码破解。
 

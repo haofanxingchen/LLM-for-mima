@@ -11,7 +11,7 @@ tags: [paper-reproduction, CHAM, ARX, differential, SAT, differential-linear, do
 # 论文复现指南：CHAM 的 SAT 差分-线性与 ARX 差分搜索（Electronics 2024）
 
 ## 1. 论文信息与边界声明
-- **论文**：Dongyoung Roh, *"SAT-based differential-linear distinguishers for CHAM (Electronics 2024)"*（DOI 10.3390/electronics13163141，2024，库内 slug `doi-10-3390-electronics13163141`，链接 `https://doi.org/10.3390/electronics13163141`）。
+- **论文**：Dongyoung Roh, *"SAT-based differential-linear distinguishers for CHAM (Electronics 2024)"*（Electronics (MDPI)，2024，库内 slug `doi-10-3390-electronics13163141`，链接 `https://doi.org/10.3390/electronics13163141`）。
 - **复现边界**：4-round CHAM-128 ARX differential trail beam search & independent probability verification。严格遵循平台声明契约，不将降轮、组件级或缩放模型结论外推为完整标准密码破解。
 
 ## 2. 论文核心思想

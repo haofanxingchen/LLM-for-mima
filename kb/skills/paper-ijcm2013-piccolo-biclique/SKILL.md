@@ -9,7 +9,7 @@ tags: [paper-reproduction, PICCOLO, 1.1-F, doi-10-1080-00207160-2013-767445]
 # 论文复现指南：Biclique cryptanalysis of full Piccolo (Song–Lee–Lee, IJCM 2013)（2013）
 
 ## 1. 论文信息与边界声明
-- **论文**：Junghwan Song, Kwanhyung Lee, Hwanjin Lee, *"Biclique cryptanalysis of full Piccolo (Song–Lee–Lee, IJCM 2013)"*（DOI 10.1080/00207160.2013.767445，2013，库内 slug `doi-10-1080-00207160-2013-767445`，链接 `https://doi.org/10.1080/00207160.2013.767445`）。
+- **论文**：Junghwan Song, Kwanhyung Lee, Hwanjin Lee, *"Biclique cryptanalysis of full Piccolo (Song–Lee–Lee, IJCM 2013)"*（International Journal of Computer Mathematics，2013，库内 slug `doi-10-1080-00207160-2013-767445`，链接 `https://doi.org/10.1080/00207160.2013.767445`）。
 - **分类与目标原语**：`1.1-F`｜涉及原语：`piccolo`。
 - **严格边界**：核验 Piccolo-80 双向加解密一致性；非完整双团穷举攻击。严格遵循平台声明契约，不将降轮、组件级、误用场景或缩放模型结论外推为完整标准密码破解。
 

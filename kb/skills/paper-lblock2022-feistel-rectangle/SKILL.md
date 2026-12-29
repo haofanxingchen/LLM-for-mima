@@ -11,7 +11,7 @@ tags: [paper-reproduction, LBlock, Feistel, rectangle, differential, linear, ToS
 # 论文复现指南：Feistel 密码（LBlock-80）差分与线性自动搜索（ToSC 2022）
 
 ## 1. 论文信息与边界声明
-- **论文**：Virginie Lallemand, Marine Minier, Loïc Rouquette, *"Automatic Search of Rectangle Attacks on Feistel Ciphers: Application to WARP"*（DOI 10.46586/tosc.v2022.i2.113-140，2022，库内 slug `doi-10-46586-tosc-v2022-i2-113-140`，链接 `https://doi.org/10.46586/tosc.v2022.i2.113-140`）。
+- **论文**：Virginie Lallemand, Marine Minier, Loïc Rouquette, *"Automatic Search of Rectangle Attacks on Feistel Ciphers: Application to WARP"*（IACR ToSC 2022(2)，2022，库内 slug `doi-10-46586-tosc-v2022-i2-113-140`，链接 `https://doi.org/10.46586/tosc.v2022.i2.113-140`）。
 - **复现边界**：2-round LBlock-80 8-S-box Feistel differential & linear trail independent verification。严格遵循平台声明契约，不将降轮、组件级或缩放模型结论外推为完整标准密码破解。
 
 ## 2. 论文核心思想

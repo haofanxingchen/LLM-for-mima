@@ -8,7 +8,7 @@ tags: [paper-reproduction, CRAFT, differential, state-test, key-recovery, CP-SAT
 # 论文复现指南：CRAFT 差分分析的 State-Test 密钥恢复复杂度建模（2025）
 
 ## 1. 论文信息与边界声明
-- **论文**：Dounia M’Foukh, María Naya-Plasencia, Patrick Neumann, *"The State-Test Technique on Differential Attacks: a 26-Round Attack on Craft and Other Applications"*（DOI 10.1007/978-981-95-5018-0_9, 2025；分类 `1.1-A`；库内 slug `doi-10-1007-978-981-95-5018-0-9`）。
+- **论文**：Dounia M’Foukh, María Naya-Plasencia, Patrick Neumann, *"The State-Test Technique on Differential Attacks: a 26-Round Attack on Craft and Other Applications"*（ASIACRYPT 2025）。
 - **原始链接**：https://doi.org/10.1007/978-981-95-5018-0_9
 - **严格边界**：复现 CRAFT 6/8 轮精确 CP-SAT 差分特征与 10 轮外层密钥恢复复杂度模型；不含论文 26 轮完整 tweakey State-Test 攻击。
 

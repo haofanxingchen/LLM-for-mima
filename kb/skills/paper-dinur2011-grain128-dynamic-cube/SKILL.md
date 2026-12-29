@@ -11,7 +11,7 @@ tags: [paper-reproduction, Grain-128, stream-cipher, dynamic-cube, NFSR, src-an-
 # 论文复现指南：Grain-128 动态立方与初始化门级分析（2011）
 
 ## 1. 论文信息与边界声明
-- **论文**：Itai Dinur, Tim Güneysu, Christof Paar, Adi Shamir, Ralf Zimmermann, *"An Experimentally Verified Attack on Full Grain-128 Using Dedicated Reconfigurable Hardware"*（indexed source，2011，库内 slug `src-an-experimentally-verified-attack-on-full-grain-128-using-dedicated-re`，链接 `https://www.iacr.org/conferences/`）。
+- **论文**：Itai Dinur, Tim Güneysu, Christof Paar, Adi Shamir, Ralf Zimmermann, *"An Experimentally Verified Attack on Full Grain-128 Using Dedicated Reconfigurable Hardware"*（FSE 2011，2011，库内 slug `src-an-experimentally-verified-attack-on-full-grain-128-using-dedicated-re`，链接 `https://www.iacr.org/conferences/`）。
 - **复现边界**：Grain-128 first 16 initialization clocks Boolean AND-gate differential + keystream sanity check; not full 256-clock dynamic cube。严格遵循平台声明契约，不将降轮、组件级或缩放模型结论外推为完整标准密码破解。
 
 ## 2. 论文核心思想

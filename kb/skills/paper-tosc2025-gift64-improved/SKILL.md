@@ -8,7 +8,7 @@ tags: [paper-reproduction, GIFT-64, differential, hull, key-recovery, CP-SAT, do
 # 论文复现指南：GIFT-64 改进差分分析、差分壳聚类与外层密钥恢复（2025）
 
 ## 1. 论文信息与边界声明
-- **论文**：Patrick Derbez, Baptiste Germon, Bastien Michel, María Naya-Plasencia, *"Improved Cryptanalysis of GIFT-64"*（DOI 10.46586/tosc.v2025.i4.284-307, 2025；分类 `1.1-A`；库内 slug `doi-10-46586-tosc-v2025-i4-284-307`）。
+- **论文**：Patrick Derbez, Baptiste Germon, Bastien Michel, María Naya-Plasencia, *"Improved Cryptanalysis of GIFT-64"*（IACR ToSC 2025(4)）。
 - **原始链接**：https://doi.org/10.46586/tosc.v2025.i4.284-307
 - **严格边界**：复现 GIFT-64 5 轮 CP-SAT 差分特征、4 轮差分壳聚类与 5+1 轮密钥恢复成本核算；不含论文高轮全密钥恢复攻击。
 

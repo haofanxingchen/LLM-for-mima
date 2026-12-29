@@ -8,7 +8,7 @@ tags: [paper-reproduction, GIFT, differential-linear, DLCT, empirical, fresh-key
 # 论文复现指南：GIFT 族密码 4 轮联合 DLCT 区分器与 Fresh-Key 实证相关性核验（2024）
 
 ## 1. 论文信息与边界声明
-- **论文**：Shichang Wang, Meicheng Liu, Shiqi Hou, Dongdai Lin, *"Differential-Linear Cryptanalysis of GIFT family and GIFT-based Ciphers"*（DOI 10.62056/a6n5txol7, 2024；分类 `1.1-C`；库内 slug `doi-10-62056-a6n5txol7`）。
+- **论文**：Shichang Wang, Meicheng Liu, Shiqi Hou, Dongdai Lin, *"Differential-Linear Cryptanalysis of GIFT family and GIFT-based Ciphers"*（IACR CiC 2024）。
 - **原始链接**：https://doi.org/10.62056/a6n5txol7
 - **严格边界**：用联合 1r DLCT CP-SAT 求解 GIFT-64 4 轮差分-线性区分器，并在 4096 组 fresh-key 样本上直接实证显著相关性；不含 10+ 轮密钥恢复。
 

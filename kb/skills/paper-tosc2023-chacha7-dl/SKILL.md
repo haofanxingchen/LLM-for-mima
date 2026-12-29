@@ -11,7 +11,7 @@ tags: [paper-reproduction, ChaCha20, stream-cipher, differential-linear, MILP, T
 # 论文复现指南：MILP 增强 ChaCha7 差分-线性密码分析（ToSC 2023）
 
 ## 1. 论文信息与边界声明
-- **论文**：Emanuele Bellini, David Gerault, Juan Grados, Rusydi H. Makarim, Thomas Peyrin, *"Boosting Differential-Linear Cryptanalysis of ChaCha7 with MILP"*（DOI 10.46586/tosc.v2023.i2.189-223，2023，库内 slug `doi-10-46586-tosc-v2023-i2-189-223`，链接 `https://doi.org/10.46586/tosc.v2023.i2.189-223`）。
+- **论文**：Emanuele Bellini, David Gerault, Juan Grados, Rusydi H. Makarim, Thomas Peyrin, *"Boosting Differential-Linear Cryptanalysis of ChaCha7 with MILP"*（IACR ToSC 2023(2)，2023，库内 slug `doi-10-46586-tosc-v2023-i2-189-223`，链接 `https://doi.org/10.46586/tosc.v2023.i2.189-223`）。
 - **复现边界**：ChaCha20 single quarter-round bit-expr linear trail + deterministic MSB->bit23 DL propagation check。严格遵循平台声明契约，不将降轮、组件级或缩放模型结论外推为完整标准密码破解。
 
 ## 2. 论文核心思想

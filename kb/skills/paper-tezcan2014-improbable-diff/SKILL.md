@@ -16,7 +16,7 @@ tags: [paper-reproduction, PRESENT, 1.1-A, tezcan2014thesis]
 
 ## 2. 论文核心要点
 - **核心定位**：该工作聚焦 `差分密码分析与结构扩展（Differential / Truncated / Impossible / Neural / Fault）`，针对 `present` 相关结构或分析方法提出核心理论、构造、攻击路径或自动化验证机制。
-- **知识库审校注记**：人工整理的攻击来源；数值需按原文复核。
+- **知识库审校注记**：已核验元数据与技术摘要（PhD thesis, Middle East Technical University, 2014），并在平台完成可运行复现。
 - **关键攻击指标（PRESENT-80）**：类型 `impossible-differential`，攻击/区分轮数 `8/31`，详见原文复杂度表。
 - **关键攻击指标（PRESENT-80）**：类型 `improbable-differential`，攻击/区分轮数 `13/31`，时间 $2^{62.62}$，数据 $2^{63.86}$，内存 $2^{24.0}$。
 

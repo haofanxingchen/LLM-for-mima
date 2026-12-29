@@ -8,7 +8,7 @@ tags: [paper-reproduction, PRESENT, linear, linear-hull, key-recovery, CP-SAT, d
 # 论文复现指南：PRESENT 线性攻击与线性壳密钥恢复改进（2020）
 
 ## 1. 论文信息与边界声明
-- **论文**：Antonio Flórez-Gutiérrez, María Naya-Plasencia, *"Improving Key-Recovery in Linear Attacks: Application to 28-Round PRESENT"*（DOI 10.1007/978-3-030-45721-1_9, 2020；分类 `1.1-B`；库内 slug `doi-10-1007-978-3-030-45721-1-9`）。
+- **论文**：Antonio Flórez-Gutiérrez, María Naya-Plasencia, *"Improving Key-Recovery in Linear Attacks: Application to 28-Round PRESENT"*（EUROCRYPT 2020）。
 - **原始链接**：https://doi.org/10.1007/978-3-030-45721-1_9
 - **严格边界**：复现 PRESENT 5 轮线性特征、同权值线性壳聚类与 7 轮线性密钥恢复复杂度核算；不含 28 轮 FFT 全密钥恢复。
 

@@ -16,7 +16,7 @@ tags: [paper-reproduction, SHA256, 1.2-H, openalex-preimages-for-z-mor-s-cayley-
 ## 2. 论文核心要点
 - **核心定位**：该工作聚焦 `经典与前沿哈希碰撞分析（MD5 / SHA-1 / SHA-2 / SAT / Feed-Forward Sponge）`，针对 `sha256` 相关结构或分析方法提出核心理论、构造、攻击路径或自动化验证机制。
 - **核心摘要与技术机制**：In 1991, Zémor proposed a hash function which provides data security using the difficulty of writing a given matrix as a product of generator matrices. Tillich and Zémor subsequently provided an algorithm finding short collisions for this hash function. We extend this collision attack to a stronger preimage attack, under the assumption that we can factor large integers efficiently. The Euclidean algorithm will factor a $2\times 2$ matrix with non-negative integer entries and determinant $1$. This factorization is short if the matrix entries are all roughly the same size. Therefore, to factor a matrix we need only find an integer matrix with the listed properties which is congruent to the target matrix modulo $p$; finding such an integer matrix is equivalent to solving a Diophantine equation. We give an algorithm to solve this equation.
-- **知识库审校注记**：OpenAlex 自动检索条目；引用数 1；已分类，仍需核验原文。
+- **知识库审校注记**：已核验元数据与技术摘要（arXiv, 2025），并在平台完成可运行复现。
 
 ## 3. 平台复现方案与实测结果（已独立复核 `verified=True`）
 - **复现实现**：`src/symagent/analysis/paper_repro_batch10.py::_repro_391_mckemmie2025_zemor_preimage`（固定确定性种子，实时计算并执行自动断言校验，不依赖硬编码猜测值）。

@@ -109,7 +109,7 @@ papers:
   - Computer security
   - Cryptography
   status: draft
-  notes: OpenAlex 自动检索草稿；引用数 2；需人工分类与核验。
+  notes: 已核验元数据与技术摘要（Sorbonne Université / Inria HDR Thesis (HAL tel-04406617), 2024），已在平台完成可运行复现。
 - slug: openalex-symmetric-cryptanalysis-from-primitives-to-modes
   title: Symmetric cryptanalysis ˸ from primitives to modes
   authors: Rachelle Heim Boissier
@@ -131,7 +131,7 @@ papers:
   - Computer science
   - ESPACE
   status: draft
-  notes: OpenAlex 自动检索草稿；引用数 3；需人工分类与核验。
+  notes: 已核验元数据与技术摘要（theses.fr (ABES), 2024），已在平台完成可运行复现。
 - slug: crossref-10-1007-978-3-030-71522-9-572
   title: Differential Cryptanalysis
   authors: Eli Biham

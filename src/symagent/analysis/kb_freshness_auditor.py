@@ -603,8 +603,28 @@ def run_kb_freshness_audit(
             elif nt:
                 seen_curr_std_titles[nt] = sid
 
+        # Guard all paper-* SKILL.md playbooks against stale placeholder strings or raw DOI venues
+        _SKILL_STALE_PATS = (
+            "由 CryptArena 索引抽取",
+            "人工整理的攻击来源",
+            "OpenAlex 自动检索",
+            "First, I must specially",
+            "for et al. (",
+            "- **论文**：et al.,",
+            "（DOI 10.",
+            "（indexed source",
+        )
+        skills_root = KB_DIR / "skills"
+        if skills_root.exists():
+            for sk_file in sorted(skills_root.glob("paper-*/SKILL.md")):
+                sk_txt = sk_file.read_text(encoding="utf-8", errors="ignore")
+                for pat in _SKILL_STALE_PATS:
+                    if pat in sk_txt:
+                        hyg_issues.append(f"stale_skill_md:{sk_file.parent.name}:{pat}")
+                        break
+
         checks["abstract_venue_author_and_round_hygiene"] = {
-            "name": "文献摘要/真实会议期刊/非占位作者、零轮攻击与现行标准标题唯一性守卫",
+            "name": "文献摘要/真实会议期刊/非占位作者、SKILL.md 同步、零轮攻击与现行标准标题唯一性守卫",
             "total": len(db_papers),
             "issues": hyg_issues,
             "passed": len(hyg_issues) == 0,

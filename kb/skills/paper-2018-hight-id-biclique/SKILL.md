@@ -8,7 +8,7 @@ tags: [paper-reproduction, HIGHT, biclique, ARX, BitTrail, key-partition, doi-10
 # 论文复现指南：HIGHT 缩减轮差分轨迹与全 32 轮 Biclique 密钥划分复杂度核算（2018）
 
 ## 1. 论文信息与边界声明
-- **论文**：Seyyed Arash Azimi, Siavash Ahmadi, Zahra Ahmadian, Javad Mohajeri, Mohammad Reza Aref, *"Improved impossible differential and biclique cryptanalysis of HIGHT"*（DOI 10.1002/dac.3382, 2018；分类 `1.1-G`；库内 slug `doi-10-1002-dac-3382`）。
+- **论文**：Seyyed Arash Azimi, Siavash Ahmadi, Zahra Ahmadian, Javad Mohajeri, Mohammad Reza Aref, *"Improved impossible differential and biclique cryptanalysis of HIGHT"*（International Journal of Communication Systems）。
 - **原始链接**：https://doi.org/10.1002/dac.3382
 - **严格边界**：复现 HIGHT 4 轮 BitTrail 活跃门差分验证与 32 轮 Biclique 密钥划分复杂度核算（增益 > 1 bit）；不含全状态具体 biclique 差分路径构造。
 

@@ -9,7 +9,7 @@ tags: [paper-reproduction, SM4, 1.1-A, doi-10-1007-978-3-540-88625-9-10]
 # 论文复现指南：Analysis of Two Attacks on Reduced-Round Versions of the SMS4（2008）
 
 ## 1. 论文信息与边界声明
-- **论文**：Deniz Toz, Orr Dunkelman, *"Analysis of Two Attacks on Reduced-Round Versions of the SMS4"*（DOI 10.1007/978-3-540-88625-9_10，2008，库内 slug `doi-10-1007-978-3-540-88625-9-10`，链接 `https://doi.org/10.1007/978-3-540-88625-9_10`）。
+- **论文**：Deniz Toz, Orr Dunkelman, *"Analysis of Two Attacks on Reduced-Round Versions of the SMS4"*（ICICS 2008，2008，库内 slug `doi-10-1007-978-3-540-88625-9-10`，链接 `https://doi.org/10.1007/978-3-540-88625-9_10`）。
 - **分类与目标原语**：`1.1-A`｜涉及原语：`sm4`。
 - **严格边界**：实测 SM4 全轮单比特差分雪崩权重；非降轮积分/差分完整密钥恢复。严格遵循平台声明契约，不将降轮、组件级、误用场景或缩放模型结论外推为完整标准密码破解。
 

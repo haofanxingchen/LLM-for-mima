@@ -11,7 +11,7 @@ tags: [paper-reproduction, ARX, LEA, SPARX, boomerang, differential, ToSC-2023, 
 # 论文复现指南：ARX 分组密码（LEA 与 SPARX）自动化差分搜索（ToSC 2023）
 
 ## 1. 论文信息与边界声明
-- **论文**：Dachao Wang, Baocang Wang, Siwei Sun, *"SAT-aided Automatic Search of Boomerang Distinguishers for ARX Ciphers"*（DOI 10.46586/tosc.v2023.i1.152-191，2023，库内 slug `doi-10-46586-tosc-v2023-i1-152-191`，链接 `https://doi.org/10.46586/tosc.v2023.i1.152-191`）。
+- **论文**：Dachao Wang, Baocang Wang, Siwei Sun, *"SAT-aided Automatic Search of Boomerang Distinguishers for ARX Ciphers"*（IACR ToSC 2023(1)，2023，库内 slug `doi-10-46586-tosc-v2023-i1-152-191`，链接 `https://doi.org/10.46586/tosc.v2023.i1.152-191`）。
 - **复现边界**：3-round LEA-128 & 3-round SPARX ARX exact modular-addition differential verification。严格遵循平台声明契约，不将降轮、组件级或缩放模型结论外推为完整标准密码破解。
 
 ## 2. 论文核心思想

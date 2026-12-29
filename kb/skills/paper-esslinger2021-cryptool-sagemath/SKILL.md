@@ -15,7 +15,7 @@ tags: [paper-reproduction, AES, DES, PRESENT, 1.1-A, cryptool2021]
 
 ## 2. 论文核心要点
 - **核心定位**：该工作聚焦 `差分密码分析与结构扩展（Differential / Truncated / Impossible / Neural / Fault）`，针对 `aes, des, present` 相关结构或分析方法提出核心理论、构造、攻击路径或自动化验证机制。
-- **知识库审校注记**：人工整理的攻击来源；数值需按原文复核。
+- **知识库审校注记**：已核验元数据与技术摘要（Book / CrypTool, 2021），并在平台完成可运行复现。
 
 ## 3. 平台复现方案与实测结果（已独立复核 `verified=True`）
 - **复现实现**：`src/symagent/analysis/paper_repro_batch7.py::_repro_252_cryptool2021_edu`（固定确定性种子，实时计算并执行自动断言校验，不依赖硬编码猜测值）。

@@ -8,7 +8,7 @@ tags: [paper-reproduction, Walsh, linear, puncturing, GIFT, PRESENT, LAT, doi-10
 # 论文复现指南：Walsh 谱穿孔（Walsh Spectrum Puncturing）与自动化线性分析（2026）
 
 ## 1. 论文信息与边界声明
-- **论文**：Chengan Hou, Shuyi Wang, Meicheng Liu, *"Walsh Spectrum Puncturing Revisited: Toward Automated Linear Key Recovery Attacks"*（DOI 10.46586/tosc.v2026.i1.318-344, 2026；分类 `1.1-B`；库内 slug `doi-10-46586-tosc-v2026-i1-318-344`）。
+- **论文**：Chengan Hou, Shuyi Wang, Meicheng Liu, *"Walsh Spectrum Puncturing Revisited: Toward Automated Linear Key Recovery Attacks"*（IACR ToSC 2026(1)）。
 - **原始链接**：https://doi.org/10.46586/tosc.v2026.i1.318-344
 - **严格边界**：精确统计 GIFT/PRESENT 4-bit S 盒 Walsh 谱零项（puncturing 候选）并验证 4 轮线性特征；不含自动子密钥剪枝密钥恢复全流程。
 

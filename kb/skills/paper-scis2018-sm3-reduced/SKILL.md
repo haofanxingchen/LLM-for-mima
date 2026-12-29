@@ -9,7 +9,7 @@ tags: [paper-reproduction, SM3, 1.2-I, doi-10-1007-s11432-016-9091-1]
 # 论文复现指南：Improved cryptanalysis of step-reduced SM3（2018）
 
 ## 1. 论文信息与边界声明
-- **论文**：Yanzhao Shen, Dongxia Bai, Hongbo Yu, *"Improved cryptanalysis of step-reduced SM3"*（DOI 10.1007/s11432-016-9091-1，2018，库内 slug `doi-10-1007-s11432-016-9091-1`，链接 `https://doi.org/10.1007/s11432-016-9091-1`）。
+- **论文**：Yanzhao Shen, Dongxia Bai, Hongbo Yu, *"Improved cryptanalysis of step-reduced SM3"*（Science China Information Sciences，2018，库内 slug `doi-10-1007-s11432-016-9091-1`，链接 `https://doi.org/10.1007/s11432-016-9091-1`）。
 - **分类与目标原语**：`1.2-I`（杂凑函数碰撞与压缩函数分析）｜涉及原语：`sm3`。
 - **严格边界**：核验 SM3 GM/T 0004-2012 官方向量并追踪前 16 步压缩函数内部寄存器轨迹；非完整 64 步碰撞。严格遵循平台声明契约，不将降轮、组件级、误用场景或缩放模型结论外推为完整标准密码破解。
 

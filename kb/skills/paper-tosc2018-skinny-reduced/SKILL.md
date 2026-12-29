@@ -9,7 +9,7 @@ tags: [paper-reproduction, SKINNY, 1.1-A, doi-10-46586-tosc-v2018-i3-124-162]
 # 论文复现指南：Cryptanalysis of Reduced round SKINNY Block Cipher（2018）
 
 ## 1. 论文信息与边界声明
-- **论文**：Sadegh Sadeghi, Tahereh Mohammadi, Nasour Bagheri, *"Cryptanalysis of Reduced round SKINNY Block Cipher"*（DOI 10.46586/tosc.v2018.i3.124-162，2018，库内 slug `doi-10-46586-tosc-v2018-i3-124-162`，链接 `https://doi.org/10.46586/tosc.v2018.i3.124-162`）。
+- **论文**：Sadegh Sadeghi, Tahereh Mohammadi, Nasour Bagheri, *"Cryptanalysis of Reduced round SKINNY Block Cipher"*（IACR ToSC 2018(3)，2018，库内 slug `doi-10-46586-tosc-v2018-i3-124-162`，链接 `https://doi.org/10.46586/tosc.v2018.i3.124-162`）。
 - **分类与目标原语**：`1.1-A`｜涉及原语：`skinny`。
 - **严格边界**：核验 SKINNY-64/128 官方标准测试向量（6ceda1f43de92b9e）；非降轮完整密钥恢复。严格遵循平台声明契约，不将降轮、组件级、误用场景或缩放模型结论外推为完整标准密码破解。
 

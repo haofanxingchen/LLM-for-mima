@@ -8,7 +8,7 @@ tags: [paper-reproduction, SM4, linear, S-box, FWHT, hull, CP-SAT, doi-10-1155-2
 # 论文复现指南：SM4 国密分组密码线性分析：S 盒 FWHT 指标、线性特征与差分壳（2017）
 
 ## 1. 论文信息与边界声明
-- **论文**：Yu Liu, Huicong Liang, Wei Wang, Meiqin Wang, *"New Linear Cryptanalysis of Chinese Commercial Block Cipher Standard SM4"*（DOI 10.1155/2017/1461520, 2017；分类 `1.1-B`；库内 slug `doi-10-1155-2017-1461520`）。
+- **论文**：Yu Liu, Huicong Liang, Wei Wang, Meiqin Wang, *"New Linear Cryptanalysis of Chinese Commercial Block Cipher Standard SM4"*（Security and Communication Networks）。
 - **原始链接**：https://doi.org/10.1155/2017/1461520
 - **严格边界**：精确计算 SM4 8-bit S 盒 FWHT 非线性度（112）与 DU（4），并验证 4 轮 CP-SAT 线性特征与 6 轮差分壳；不含 22+ 轮多维线性密钥恢复。
 

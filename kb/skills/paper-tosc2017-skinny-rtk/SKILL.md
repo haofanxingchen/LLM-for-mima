@@ -9,7 +9,7 @@ tags: [paper-reproduction, SKINNY, 1.1-A, doi-10-46586-tosc-v2017-i3-37-72]
 # 论文复现指南：Security Analysis of SKINNY under Related-Tweakey Settings（2017）
 
 ## 1. 论文信息与边界声明
-- **论文**：Guozhen Liu, Mohona Ghosh, Ling Song, *"Security Analysis of SKINNY under Related-Tweakey Settings"*（DOI 10.46586/tosc.v2017.i3.37-72，2017，库内 slug `doi-10-46586-tosc-v2017-i3-37-72`，链接 `https://doi.org/10.46586/tosc.v2017.i3.37-72`）。
+- **论文**：Guozhen Liu, Mohona Ghosh, Ling Song, *"Security Analysis of SKINNY under Related-Tweakey Settings"*（IACR ToSC 2017(3)，2017，库内 slug `doi-10-46586-tosc-v2017-i3-37-72`，链接 `https://doi.org/10.46586/tosc.v2017.i3.37-72`）。
 - **分类与目标原语**：`1.1-A`（差分分析与相关密钥差分）｜涉及原语：`skinny`。
 - **严格边界**：精确核验 SKINNY 4-bit S 盒的 DU=4 与 BCT 均匀度=16（Cid et al. EUROCRYPT 2018 BCT 经典回旋镖阶梯效应）；非完整多轮相关调柄密钥恢复。严格遵循平台声明契约，不将降轮、组件级、误用场景或缩放模型结论外推为完整标准密码破解。
 

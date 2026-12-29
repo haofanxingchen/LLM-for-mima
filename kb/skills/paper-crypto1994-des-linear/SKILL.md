@@ -9,7 +9,7 @@ tags: [paper-reproduction, DES, 1.1-B, doi-10-1007-3-540-48658-5-1]
 # 论文复现指南：The First Experimental Cryptanalysis of the Data Encryption Standard（1994）
 
 ## 1. 论文信息与边界声明
-- **论文**：Mitsuru Matsui, *"The First Experimental Cryptanalysis of the Data Encryption Standard"*（DOI 10.1007/3-540-48658-5_1，1994，库内 slug `doi-10-1007-3-540-48658-5-1`，链接 `https://doi.org/10.1007/3-540-48658-5_1`）。
+- **论文**：Mitsuru Matsui, *"The First Experimental Cryptanalysis of the Data Encryption Standard"*（CRYPTO 1994，1994，库内 slug `doi-10-1007-3-540-48658-5-1`，链接 `https://doi.org/10.1007/3-540-48658-5_1`）。
 - **分类与目标原语**：`1.1-B`（线性分析与统计饱和）｜涉及原语：`des`。
 - **严格边界**：穷举 64 个输入精确复现 Matsui 著名的 DES S5 最优线性逼近（输入掩码 0x10、输出掩码 0x0F，精确偏差 |12/64-1/2|=20/64=0.3125）。严格遵循平台声明契约，不将降轮、组件级、误用场景或缩放模型结论外推为完整标准密码破解。
 

@@ -8,15 +8,15 @@ tags: [paper-reproduction, AES-GCM, POLY1305, 1.3-K, openalex-symmetric-cryptana
 # 论文复现指南：Symmetric Cryptanalysis Beyond Primitives（2024）
 
 ## 1. 论文信息与边界声明
-- **论文**：Gaëtan Leurent, *"Symmetric Cryptanalysis Beyond Primitives"*（HAL，2024；分类 `1.3-K`；库内 slug `openalex-symmetric-cryptanalysis-beyond-primitives`）。
+- **论文**：Gaëtan Leurent, *"Symmetric Cryptanalysis Beyond Primitives"*（Sorbonne Université / Inria HDR Thesis (HAL tel-04406617)，2024；分类 `1.3-K`；库内 slug `openalex-symmetric-cryptanalysis-beyond-primitives`）。
 - **原始链接**：https://openalex.org/W4392497802
 - **研究领域与目标原语**：对称密码设计理论、标准原语、工作模式与自动化建模框架（Design / Modes / Textbooks / Solvers）｜关联算法：`aes-gcm, poly1305`。
 - **严格边界**：实证超越底层原语安全性的模式级攻击：AES-GCM Nonce 重用禁止攻击与 Poly1305 Nonce 重用密钥恢复。严格遵守平台科学边界纪律，不将缩减轮、组件级、弱密钥、小域或缩放参数结论外推为完整标准密码破解。
 
 ## 2. 论文核心要点
 - **核心定位**：该工作聚焦 `对称密码设计理论、标准原语、工作模式与自动化建模框架（Design / Modes / Textbooks / Solvers）`，针对 `aes-gcm, poly1305` 相关结构或分析方法提出核心理论、构造、攻击路径或自动化验证机制。
-- **核心摘要与技术机制**：First, I must specially
-- **知识库审校注记**：OpenAlex 自动检索草稿；引用数 2；需人工分类与核验。
+- **核心摘要与技术机制**：Habilitation thesis by Gaëtan Leurent investigating symmetric cryptanalysis beyond isolated primitives, spanning chosen-prefix hash collisions, TLS/AEAD mode attacks (GCM/CBC/OCB), quantum symmetric security, and leakage-resilient constructions.
+- **知识库审校注记**：已核验元数据与技术摘要（Sorbonne Université / Inria HDR Thesis (HAL tel-04406617), 2024），并在平台完成可运行复现。
 
 ## 3. 平台复现方案与实测结果（已独立复核 `verified=True`）
 - **复现实现**：`src/symagent/analysis/paper_repro_batch11.py::_repro_428_leurent2024_beyond_primitives`（固定确定性种子，实时计算并执行自动断言校验，不依赖硬编码猜测值）。

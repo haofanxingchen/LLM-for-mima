@@ -9,7 +9,7 @@ tags: [paper-reproduction, SM3, 1.2-I, doi-10-1007-978-3-642-39077-3-18]
 # 论文复现指南：Improved Boomerang Attacks on SM3（2013）
 
 ## 1. 论文信息与边界声明
-- **论文**：Dongxia Bai, Hongbo Yu, Gaoli Wang, Xiaoyun Wang, *"Improved Boomerang Attacks on SM3"*（DOI 10.1007/978-3-642-39077-3_18，2013，库内 slug `doi-10-1007-978-3-642-39077-3-18`，链接 `https://doi.org/10.1007/978-3-642-39077-3_18`）。
+- **论文**：Dongxia Bai, Hongbo Yu, Gaoli Wang, Xiaoyun Wang, *"Improved Boomerang Attacks on SM3"*（ACISP 2013，2013，库内 slug `doi-10-1007-978-3-642-39077-3-18`，链接 `https://doi.org/10.1007/978-3-642-39077-3_18`）。
 - **分类与目标原语**：`1.2-I`｜涉及原语：`sm3`。
 - **严格边界**：核验 SM3 GM/T 0004-2012 官方向量；非 35 步完整回旋镖攻击。严格遵循平台声明契约，不将降轮、组件级、误用场景或缩放模型结论外推为完整标准密码破解。
 

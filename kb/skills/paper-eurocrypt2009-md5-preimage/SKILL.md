@@ -9,7 +9,7 @@ tags: [paper-reproduction, MD5, 1.2-J, doi-10-1007-978-3-642-01001-9-8]
 # 论文复现指南：Finding Preimages in Full MD5 Faster Than Exhaustive Search（2009）
 
 ## 1. 论文信息与边界声明
-- **论文**：Yu Sasaki, Kazumaro Aoki, *"Finding Preimages in Full MD5 Faster Than Exhaustive Search"*（DOI 10.1007/978-3-642-01001-9_8，2009，库内 slug `doi-10-1007-978-3-642-01001-9-8`，链接 `https://doi.org/10.1007/978-3-642-01001-9_8`）。
+- **论文**：Yu Sasaki, Kazumaro Aoki, *"Finding Preimages in Full MD5 Faster Than Exhaustive Search"*（EUROCRYPT 2009，2009，库内 slug `doi-10-1007-978-3-642-01001-9-8`，链接 `https://doi.org/10.1007/978-3-642-01001-9_8`）。
 - **分类与目标原语**：`1.2-J`｜涉及原语：`md5`。
 - **严格边界**：核验 MD5 RFC 1321 空消息官方向量；非 2^123.4 完整原像攻击。严格遵循平台声明契约，不将降轮、组件级、误用场景或缩放模型结论外推为完整标准密码破解。
 

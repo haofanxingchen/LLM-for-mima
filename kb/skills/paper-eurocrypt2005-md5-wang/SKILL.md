@@ -9,7 +9,7 @@ tags: [paper-reproduction, MD5, 1.2-I, doi-10-1007-11426639-2]
 # 论文复现指南：How to Break MD5 and Other Hash Functions（2005）
 
 ## 1. 论文信息与边界声明
-- **论文**：Xiaoyun Wang, Hongbo Yu, *"How to Break MD5 and Other Hash Functions"*（DOI 10.1007/11426639_2，2005，库内 slug `doi-10-1007-11426639-2`，链接 `https://doi.org/10.1007/11426639_2`）。
+- **论文**：Xiaoyun Wang, Hongbo Yu, *"How to Break MD5 and Other Hash Functions"*（EUROCRYPT 2005，2005，库内 slug `doi-10-1007-11426639-2`，链接 `https://doi.org/10.1007/11426639_2`）。
 - **分类与目标原语**：`1.2-I`（杂凑函数碰撞与压缩函数分析）｜涉及原语：`md5`。
 - **严格边界**：核验 MD5 RFC 1321 官方向量与 32-bit 模加 MSB 差分概率 1.0 基元（王小云模差分路径核心）；不含完整 64 步碰撞消息对搜索。严格遵循平台声明契约，不将降轮、组件级、误用场景或缩放模型结论外推为完整标准密码破解。
 

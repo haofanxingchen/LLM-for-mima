@@ -8,7 +8,7 @@ tags: [paper-reproduction, boomerang, BCT, UBCT, LBCT, RECTANGLE, LED, PRINCE, d
 # 论文复现指南：混合基几何回旋镖分析：RECTANGLE/LED/PRINCE 联合 BCT 与全表不变量（2025）
 
 ## 1. 论文信息与边界声明
-- **论文**：Chengcheng Chang, Hosein Hadipour, Kai Hu, Muzhou Li, Meiqin Wang, *"Mix-Basis Geometric Approach to Boomerang Distinguishers"*（DOI 10.46586/tosc.v2025.i3.693-728, 2025；分类 `1.1-D`；库内 slug `doi-10-46586-tosc-v2025-i3-693-728`）。
+- **论文**：Chengcheng Chang, Hosein Hadipour, Kai Hu, Muzhou Li, Meiqin Wang, *"Mix-Basis Geometric Approach to Boomerang Distinguishers"*（IACR ToSC 2025(3)）。
 - **原始链接**：https://doi.org/10.46586/tosc.v2025.i3.693-728
 - **严格边界**：在 RECTANGLE/LED/PRINCE 上求解 3 轮联合 BCT 区分器并核验全部 BCT/UBCT/LBCT/FBCT 恒等式；不含几何混合基全状态高轮展开。
 

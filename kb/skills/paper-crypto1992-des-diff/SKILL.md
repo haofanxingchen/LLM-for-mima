@@ -9,7 +9,7 @@ tags: [paper-reproduction, DES, 1.1-A, doi-10-1007-3-540-48071-4-34]
 # 论文复现指南：Differential Cryptanalysis of the Full 16-round DES（1992）
 
 ## 1. 论文信息与边界声明
-- **论文**：Eli Biham, Adi Shamir, *"Differential Cryptanalysis of the Full 16-round DES"*（DOI 10.1007/3-540-48071-4_34，1992，库内 slug `doi-10-1007-3-540-48071-4-34`，链接 `https://doi.org/10.1007/3-540-48071-4_34`）。
+- **论文**：Eli Biham, Adi Shamir, *"Differential Cryptanalysis of the Full 16-round DES"*（CRYPTO 1992，1992，库内 slug `doi-10-1007-3-540-48071-4-34`，链接 `https://doi.org/10.1007/3-540-48071-4_34`）。
 - **分类与目标原语**：`1.1-A`（差分分析与相关密钥差分）｜涉及原语：`des`。
 - **严格边界**：核验 DES 双向加解密与经典 2 轮迭代差分特征（概率 1/234）参考基线；非 2^47 选择明文完整密钥恢复。严格遵循平台声明契约，不将降轮、组件级、误用场景或缩放模型结论外推为完整标准密码破解。
 

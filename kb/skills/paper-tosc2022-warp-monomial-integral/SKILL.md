@@ -8,7 +8,7 @@ tags: [paper-reproduction, WARP, monomial-prediction, integral, ANF, division-pr
 # 论文复现指南：WARP 单项式传播关系与差分/线性基础核验（2022）
 
 ## 1. 论文信息与边界声明
-- **论文**：Hosein Hadipour, Maria Eichlseder, *"Integral Cryptanalysis of WARP based on Monomial Prediction"*（DOI 10.46586/tosc.v2022.i2.92-112, 2022；分类 `1.1-E`；库内 slug `doi-10-46586-tosc-v2022-i2-92-112`）。
+- **论文**：Hosein Hadipour, Maria Eichlseder, *"Integral Cryptanalysis of WARP based on Monomial Prediction"*（IACR ToSC 2022(2)）。
 - **原始链接**：https://doi.org/10.46586/tosc.v2022.i2.92-112
 - **严格边界**：提取 WARP 4-bit S 盒完整 ANF 单项式传播关系并验证 WARP 6 轮差分/线性特征；不含 32 轮完整单项式预测积分攻击。
 

@@ -9,7 +9,7 @@ tags: [paper-reproduction, CAMELLIA, 1.1-D, doi-10-1007-s00145-016-9251-7]
 # 论文复现指南：Improved New Impossible Differential Attacks on Camellia（2014）
 
 ## 1. 论文信息与边界声明
-- **论文**：Christina Boura, Virginie Lallemand, María Naya-Plasencia, Valentin Suder, *"Improved New Impossible Differential Attacks on Camellia"*（DOI 10.1007/s00145-016-9251-7，2014，库内 slug `doi-10-1007-s00145-016-9251-7`，链接 `https://doi.org/10.1007/s00145-016-9251-7`）。
+- **论文**：Christina Boura, Virginie Lallemand, María Naya-Plasencia, Valentin Suder, *"Improved New Impossible Differential Attacks on Camellia"*（Journal of Cryptology，2014，库内 slug `doi-10-1007-s00145-016-9251-7`，链接 `https://doi.org/10.1007/s00145-016-9251-7`）。
 - **分类与目标原语**：`1.1-D`｜涉及原语：`camellia`。
 - **严格边界**：核验 RFC 3713 Camellia-128 与 Camellia-256 官方向量；非 11–14 轮完整不可能差分攻击。严格遵循平台声明契约，不将降轮、组件级、误用场景或缩放模型结论外推为完整标准密码破解。
 

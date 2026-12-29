@@ -46,6 +46,22 @@ def test_17point_kb_audit_and_check17_hygiene():
         # Verify zero attacks have rounds_broken == 0
         z_cnt = conn.execute("SELECT COUNT(*) FROM attacks WHERE rounds_broken = 0").fetchone()[0]
         assert z_cnt == 0
+
+        # Verify synchronized SKILL.md playbooks have no stale placeholder strings
+        from symagent.config import KB_DIR
+
+        leurent_sk = (KB_DIR / "skills" / "paper-leurent2024-beyond-primitives" / "SKILL.md").read_text(encoding="utf-8")
+        assert "First, I must specially" not in leurent_sk
+        assert "OpenAlex 自动检索" not in leurent_sk
+        assert "Sorbonne Université" in leurent_sk
+
+        baek_sk = (KB_DIR / "skills" / "paper-baek2024-ascon-hash-preimage" / "SKILL.md").read_text(encoding="utf-8")
+        assert "Seungjun Baek" in baek_sk
+        assert "for et al. (" not in baek_sk
+
+        md5_sk = (KB_DIR / "skills" / "paper-eurocrypt2005-md5-wang" / "SKILL.md").read_text(encoding="utf-8")
+        assert "EUROCRYPT 2005" in md5_sk
+        assert "（DOI 10." not in md5_sk
     finally:
         conn.close()
 

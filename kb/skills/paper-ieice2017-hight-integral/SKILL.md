@@ -9,7 +9,7 @@ tags: [paper-reproduction, HIGHT, 1.1-E, doi-10-1587-transfun-e102-a-1259]
 # 论文复现指南：Improved Integral Attack on HIGHT（2017）
 
 ## 1. 论文信息与边界声明
-- **论文**：Yuki Funabiki, Yosuke Todo, Takanori Isobe, Masakatu Morii, *"Improved Integral Attack on HIGHT"*（DOI 10.1587/transfun.E102.A.1259，2017，库内 slug `doi-10-1587-transfun-e102-a-1259`，链接 `https://doi.org/10.1587/transfun.E102.A.1259`）。
+- **论文**：Yuki Funabiki, Yosuke Todo, Takanori Isobe, Masakatu Morii, *"Improved Integral Attack on HIGHT"*（IEICE Trans. Fundamentals，2017，库内 slug `doi-10-1587-transfun-e102-a-1259`，链接 `https://doi.org/10.1587/transfun.E102.A.1259`）。
 - **分类与目标原语**：`1.1-E`（积分、立方与可分性分析）｜涉及原语：`hight`。
 - **严格边界**：核验 HIGHT 64-bit ARX GFN 双向加解密一致性；非 26 轮完整积分攻击。严格遵循平台声明契约，不将降轮、组件级、误用场景或缩放模型结论外推为完整标准密码破解。
 

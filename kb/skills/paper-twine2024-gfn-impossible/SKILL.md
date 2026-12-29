@@ -11,7 +11,7 @@ tags: [paper-reproduction, TWINE, GFN, Feistel, differential, linear, doi-10-239
 # 论文复现指南：Type-II 广义 Feistel（TWINE）差分与线性分析（2024）
 
 ## 1. 论文信息与边界声明
-- **论文**：Jiali Shi, Guoqiang Liu, Chao Li, *"Constructing the Impossible Differential of Type-II GFN with Boolean Function and Its Application to WARP"*（DOI 10.23919/cje.2022.00.132，2024，库内 slug `doi-10-23919-cje-2022-00-132`，链接 `https://doi.org/10.23919/cje.2022.00.132`）。
+- **论文**：Jiali Shi, Guoqiang Liu, Chao Li, *"Constructing the Impossible Differential of Type-II GFN with Boolean Function and Its Application to WARP"*（Chinese Journal of Electronics，2024，库内 slug `doi-10-23919-cje-2022-00-132`，链接 `https://doi.org/10.23919/cje.2022.00.132`）。
 - **复现边界**：2-round TWINE nibble GFN differential & linear trail independent verification。严格遵循平台声明契约，不将降轮、组件级或缩放模型结论外推为完整标准密码破解。
 
 ## 2. 论文核心思想

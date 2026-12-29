@@ -8,7 +8,7 @@ tags: [paper-reproduction, SKINNY, CRAFT, rectangle, boomerang, BCT, FBCT, doi-1
 # 论文复现指南：SKINNY-64 与 CRAFT 矩形攻击的 BCT/UBCT/LBCT 联合建模（2021）
 
 ## 1. 论文信息与边界声明
-- **论文**：Hosein Hadipour, Nasour Bagheri, Ling Song, *"Improved Rectangle Attacks on SKINNY and CRAFT"*（DOI 10.46586/tosc.v2021.i2.140-198, 2021；分类 `1.1-D`；库内 slug `doi-10-46586-tosc-v2021-i2-140-198`）。
+- **论文**：Hosein Hadipour, Nasour Bagheri, Ling Song, *"Improved Rectangle Attacks on SKINNY and CRAFT"*（IACR ToSC 2021(2)）。
 - **原始链接**：https://doi.org/10.46586/tosc.v2021.i2.140-198
 - **严格边界**：复现 SKINNY-64 5 轮联合 BCT 区分器与 CRAFT S 盒精确 BCT/UBCT/LBCT/FBCT 谱；不含完整相关密钥矩形攻击。
 
