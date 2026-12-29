@@ -475,6 +475,8 @@ def _detect_intents(prompt: str) -> List[str]:
         ("quantum_circuit_lab", ("quantum-lab", "t-depth", "t深度", "simon q2", "量子周期", "严格雪崩", "sac矩阵", "sm4-siv", "sm4-ocb", "kuznyechik-cmac", "gost r 34.13")),
         ("masking_fault_lab", ("masking-lab", "硬件掩码", "布尔掩码", "dom掩码", "isw", "探针安全", "毛刺泄露", "and深度", "乘法复杂度", "双轨冗余", "故障对策", "kmacxof", "sm4-eax")),
         ("committing_xts_kw_lab", ("committing-lab", "隐形蝾螈", "invisible salamander", "密钥承诺", "key commitment", "ctx-gcm", "xts篡改", "全盘加密", "密钥封装", "key wrap", "rfc 3394", "sm4-kw", "aes-256-siv")),
+        ("key_recovery_stitcher", ("key-recovery", "密钥恢复缝合", "前后加轮", "key recovery stitching", "stitcher", "外围子密钥", "复杂度核算")),
+        ("zk_algebraic_solver", ("zk-algebraic", "gröbner", "grobner", "macaulay", "hilbert", "freelunch", "cico求根", "素域插值", "f4复杂度")),
         ("spn_hull", ("差分壳", "线性壳", "多轨迹", "聚类", "hull", "elp")),
         ("empirical_verify", ("实测校准", "新鲜密钥实测", "蒙特卡洛", "empirical", "wilson")),
         ("sbox_audit", ("s盒", "s-box", "sbox", "sboxu", "仿射等价", "ccz", "分支数", "ddt", "lat", "代数免疫", "回旋镖均匀")),
@@ -1018,6 +1020,20 @@ def build_autonomous_plan(conn: sqlite3.Connection, prompt: str) -> Tuple[Dict[s
             "现场求解 GF(2^128) 线性方程构造真实 AES-GCM 双密钥碰撞并对照 CTX-GCM/Ascon-AEAD128，实测 XTS-AES-256 静默块剪贴与 RFC 3394 AES-KW/SM4-KW 64-bit AIV 完整性防护，并核验 Wave-15 350 算法里程碑。",
             "run_advanced_primitive",
             {"primitive": "key_wrap_xts_committing_lab", "cipher": primary or "aes", "params": {"mode": "all"}},
+        )
+    if "key_recovery_stitcher" in intents:
+        add_step(
+            "运行自动化密钥恢复缝合与复杂度验证实验室",
+            "联动 CP-SAT 区分器与精确 GF(2) 前向/后向活跃细胞外推，交叉验算实测扩散包络并自动核算数据/时间/内存复杂度与科学边界。",
+            "run_advanced_primitive",
+            {"primitive": "key_recovery_stitcher", "cipher": primary or "present", "params": {"mode": "all"}},
+        )
+    if "zk_algebraic_solver" in intents:
+        add_step(
+            "运行 ZK/FHE 素域代数次数、CICO 与 Gröbner 基求解实验室",
+            "在 F_p 有限域上实测牛顿插值次数增长、Hilbert 级数 Macaulay 正则次数 d_reg 与 Gröbner F4/F5 + FreeLunch 复杂度，并现场求解小素数域 CICO-1 根。",
+            "run_advanced_primitive",
+            {"primitive": "zk_algebraic_solver", "cipher": primary or "poseidon2", "params": {"mode": "all"}},
         )
     if "forgery_mac" in intents and "poly1305" not in ciphers:
         add_step(

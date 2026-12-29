@@ -56,6 +56,8 @@ QUICK_CONSOLE_COMMANDS: List[Dict[str, str]] = [
     {"group": "形式化与前沿", "label": "量子电路深度/Simon Q2/13家族雪崩实验室", "cmd": "quantum-lab"},
     {"group": "形式化与前沿", "label": "硬件掩码探针/S盒AND深度/DFA-SIFA对策实验室", "cmd": "masking-lab"},
     {"group": "形式化与前沿", "label": "密钥承诺(隐形蝾螈)/全盘XTS/RFC3394封装实验室", "cmd": "committing-lab"},
+    {"group": "形式化与前沿", "label": "端到端自动化密钥恢复缝合与复杂度守卫实验室", "cmd": "key-recovery"},
+    {"group": "形式化与前沿", "label": "ZK/FHE 素域代数次数、CICO 与 Gröbner 基求解实验室", "cmd": "zk-algebraic"},
     {"group": "知识库治理", "label": "KB 17 维度深度真实性、摘要/期刊卫生与零孤立图谱核查", "cmd": "kb-audit"},
     {"group": "形式化与前沿", "label": "9 密码 TWEAKEY CP-SAT 矩阵", "cmd": "tweakey --rounds 4"},
     {"group": "形式化与前沿", "label": "ARX XDP+/LAC+ 与 DL 扫描", "cmd": "arx-dl --samples 2048"},
@@ -104,6 +106,18 @@ DAG_PRESETS: List[Dict[str, Any]] = [
     {"id": "xtea", "label": "XTEA-64 (SHIFT+ARX Feistel)", "default_rounds": 2},
     {"id": "lblock-feistel", "label": "LBlock-64 (Feistel)", "default_rounds": 3},
     {"id": "twine-feistel", "label": "TWINE-64 (GFN S-box)", "default_rounds": 3},
+    {"id": "speck64", "label": "SPECK64/128 (2×32-bit ARX)", "default_rounds": 2},
+    {"id": "chaskey", "label": "Chaskey-128 (4×32-bit ARX 置换)", "default_rounds": 1},
+    {"id": "lea", "label": "LEA-128 (4×32-bit ARX 分组)", "default_rounds": 2},
+    {"id": "cham64", "label": "CHAM-64/128 (4×16-bit ARX)", "default_rounds": 2},
+    {"id": "hight", "label": "HIGHT-64 (8×8-bit ARX GFN)", "default_rounds": 2},
+    {"id": "chacha-qr", "label": "ChaCha20 Quarter-Round (4×32-bit ARX)", "default_rounds": 1},
+    {"id": "sipround-32", "label": "HalfSipHash SipRound (4×32-bit ARX)", "default_rounds": 1},
+    {"id": "ascon-slice", "label": "Ascon-p 切片 (5×16-bit χ+Σ 海绵置换)", "default_rounds": 2},
+    {"id": "xoodoo-slice", "label": "Xoodoo-p 切片 (3×16-bit θ+ρ+χ 置换)", "default_rounds": 2},
+    {"id": "warp-gfn", "label": "WARP-128 (Type-2 GFN S-box)", "default_rounds": 2},
+    {"id": "piccolo-gfn", "label": "Piccolo-64 (Type-2 GFN S-box)", "default_rounds": 2},
+    {"id": "mibs-feistel", "label": "MIBS-64 (Feistel S-box)", "default_rounds": 2},
 ]
 
 EVOLVE_TARGETS: List[Dict[str, Any]] = [
@@ -1540,6 +1554,40 @@ def run_workbench_action(
             "title": "密钥承诺（Invisible Salamanders）、全盘 XTS 与密钥封装攻防实验室",
             "summary": summary,
             "metrics": metrics,
+            "data": res,
+            "elapsed_seconds": round(time.time() - t0, 4),
+        }
+
+    if act == "key_recovery_stitcher":
+        from .analysis import key_recovery_stitcher as krlab
+
+        res = krlab.run_key_recovery_stitching_lab(mode=str(params.get("mode") or "all"))
+        return {
+            "ok": bool(res["all_verified"]),
+            "action": act,
+            "title": "自动化密钥恢复缝合与复杂度验证实验室",
+            "summary": f"端到端密钥恢复缝合完成：{res['labs_verified']}/{res['labs_total']} 项实证通过（CP-SAT 区分器 → 前后加轮 GF(2) 外推 → 实测扩散包络 → 科学边界防越界守卫）。",
+            "metrics": [
+                {"label": "实证通过率", "value": f"{res['labs_verified']} / {res['labs_total']} ✅"},
+                {"label": "总耗时", "value": f"{res['elapsed_seconds']}s"},
+            ],
+            "data": res,
+            "elapsed_seconds": round(time.time() - t0, 4),
+        }
+
+    if act == "zk_algebraic_solver":
+        from .analysis import zk_algebraic_solver as zklab
+
+        res = zklab.run_zk_algebraic_solver(mode=str(params.get("mode") or "all"))
+        return {
+            "ok": bool(res["all_verified"]),
+            "action": act,
+            "title": "ZK / FHE 素域代数次数、CICO 与 Gröbner 基求解实验室",
+            "summary": f"素域代数求解完成：{res['labs_verified']}/{res['labs_total']} 项实证通过（F_257 精确牛顿插值 / Hilbert 级数 Macaulay d_reg & FreeLunch / 实测 gcd(f, x^p-x) CICO-1 求根）。",
+            "metrics": [
+                {"label": "实证通过率", "value": f"{res['labs_verified']} / {res['labs_total']} ✅"},
+                {"label": "总耗时", "value": f"{res['elapsed_seconds']}s"},
+            ],
             "data": res,
             "elapsed_seconds": round(time.time() - t0, 4),
         }

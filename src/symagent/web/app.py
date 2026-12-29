@@ -1990,6 +1990,61 @@ def create_app(db_path: Path | None = None) -> Flask:
 
         return jsonify(key_wrap_xts_committing_lab.run_key_wrap_xts_committing_lab(mode=mode))
 
+    def _get_key_recovery_lab_data(refresh: bool = False) -> Dict[str, Any]:
+        if refresh or "key_recovery_lab" not in _impossible_zc_cache:
+            from ..analysis import key_recovery_stitcher
+
+            _impossible_zc_cache["key_recovery_lab"] = key_recovery_stitcher.run_key_recovery_stitching_lab("all")
+        return _impossible_zc_cache["key_recovery_lab"]
+
+    @app.route("/key-recovery-lab")
+    def key_recovery_lab_page():
+        return render_template("key_recovery_lab.html", report=_get_key_recovery_lab_data())
+
+    @app.route("/api/key-recovery-lab.json")
+    def api_key_recovery_lab_json():
+        mode = request.args.get("mode", "all").strip().lower()
+        refresh = request.args.get("refresh", "0").strip() in ("1", "true", "yes")
+        if mode in ("all", "", "suite"):
+            return jsonify(_get_key_recovery_lab_data(refresh=refresh))
+        from ..analysis import key_recovery_stitcher
+
+        return jsonify(key_recovery_stitcher.run_key_recovery_stitching_lab(mode=mode))
+
+    @app.route("/api/key-recovery/stitch.json")
+    def api_key_recovery_stitch_single():
+        from ..analysis import key_recovery_stitcher
+
+        cipher = request.args.get("cipher", "present").strip().lower()
+        try:
+            dr = max(1, min(8, int(request.args.get("dist_rounds", "3"))))
+            ri = max(0, min(4, int(request.args.get("r_in", "1"))))
+            ro = max(0, min(4, int(request.args.get("r_out", "1"))))
+            return jsonify(key_recovery_stitcher.stitch_spn_key_recovery(cipher, dist_rounds=dr, r_in=ri, r_out=ro))
+        except Exception as exc:
+            return jsonify({"error": str(exc)}), 400
+
+    def _get_zk_algebraic_lab_data(refresh: bool = False) -> Dict[str, Any]:
+        if refresh or "zk_algebraic_lab" not in _impossible_zc_cache:
+            from ..analysis import zk_algebraic_solver
+
+            _impossible_zc_cache["zk_algebraic_lab"] = zk_algebraic_solver.run_zk_algebraic_solver("all")
+        return _impossible_zc_cache["zk_algebraic_lab"]
+
+    @app.route("/zk-algebraic-lab")
+    def zk_algebraic_lab_page():
+        return render_template("zk_algebraic_lab.html", report=_get_zk_algebraic_lab_data())
+
+    @app.route("/api/zk-algebraic-lab.json")
+    def api_zk_algebraic_lab_json():
+        mode = request.args.get("mode", "all").strip().lower()
+        refresh = request.args.get("refresh", "0").strip() in ("1", "true", "yes")
+        if mode in ("all", "", "suite"):
+            return jsonify(_get_zk_algebraic_lab_data(refresh=refresh))
+        from ..analysis import zk_algebraic_solver
+
+        return jsonify(zk_algebraic_solver.run_zk_algebraic_solver(mode=mode))
+
     @app.route("/api/formal-export.json")
     def api_formal_export_json():
         from ..analysis import model_exporter

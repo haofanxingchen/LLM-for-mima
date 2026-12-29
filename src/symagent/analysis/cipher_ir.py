@@ -988,22 +988,260 @@ def build_twine_feistel_dag(rounds: int = 2) -> CipherDAG:
     return build_feistel_sbox_dag("TWINE-Feistel", rounds=rounds, sbox=list(_twine.SBOX), branch_bits=16)
 
 
+def build_chaskey_dag(rounds: int = 2) -> CipherDAG:
+    """Build a reduced-round Chaskey 128-bit 4-word ARX permutation ``CipherDAG`` (ISO/IEC 29192-6)."""
+    dag = CipherDAG(f"CHASKEY-{rounds}r")
+    v0 = dag.add_node("v0", "INPUT", 32)
+    v1 = dag.add_node("v1", "INPUT", 32)
+    v2 = dag.add_node("v2", "INPUT", 32)
+    v3 = dag.add_node("v3", "INPUT", 32)
+    for r in range(rounds):
+        v0 = dag.add_node(f"add0_{r}", "MOD_ADD", 32, [v0, v1])
+        v1r = dag.add_node(f"rol5_{r}", "ROTATE", 32, [v1], amount=5, direction="rol")
+        v1 = dag.add_node(f"xor1_{r}", "XOR", 32, [v1r, v0])
+        v0 = dag.add_node(f"rol16_{r}", "ROTATE", 32, [v0], amount=16, direction="rol")
+        v2 = dag.add_node(f"add2_{r}", "MOD_ADD", 32, [v2, v3])
+        v3r = dag.add_node(f"rol8_{r}", "ROTATE", 32, [v3], amount=8, direction="rol")
+        v3 = dag.add_node(f"xor3_{r}", "XOR", 32, [v3r, v2])
+        v0 = dag.add_node(f"add03_{r}", "MOD_ADD", 32, [v0, v3])
+        v3r2 = dag.add_node(f"rol13_{r}", "ROTATE", 32, [v3], amount=13, direction="rol")
+        v3 = dag.add_node(f"xor30_{r}", "XOR", 32, [v3r2, v0])
+        v2 = dag.add_node(f"add21_{r}", "MOD_ADD", 32, [v2, v1])
+        v1r2 = dag.add_node(f"rol7_{r}", "ROTATE", 32, [v1], amount=7, direction="rol")
+        v1 = dag.add_node(f"xor12_{r}", "XOR", 32, [v1r2, v2])
+        v2 = dag.add_node(f"rol16b_{r}", "ROTATE", 32, [v2], amount=16, direction="rol")
+    for idx, node in enumerate((v0, v1, v2, v3)):
+        dag.add_node(f"out_v{idx}", "OUTPUT", 32, [node])
+    return dag
+
+
+def build_lea_dag(rounds: int = 2) -> CipherDAG:
+    """Build a reduced-round LEA-128 4x32-bit ARX ``CipherDAG`` (WISA 2013 / ISO 29192-2)."""
+    dag = CipherDAG(f"LEA-{rounds}r")
+    x0 = dag.add_node("x0", "INPUT", 32)
+    x1 = dag.add_node("x1", "INPUT", 32)
+    x2 = dag.add_node("x2", "INPUT", 32)
+    x3 = dag.add_node("x3", "INPUT", 32)
+    for r in range(rounds):
+        s0 = dag.add_node(f"add0_{r}", "MOD_ADD", 32, [x0, x1])
+        n0 = dag.add_node(f"rol9_{r}", "ROTATE", 32, [s0], amount=9, direction="rol")
+        s1 = dag.add_node(f"add1_{r}", "MOD_ADD", 32, [x1, x2])
+        n1 = dag.add_node(f"ror5_{r}", "ROTATE", 32, [s1], amount=5, direction="ror")
+        s2 = dag.add_node(f"add2_{r}", "MOD_ADD", 32, [x2, x3])
+        n2 = dag.add_node(f"ror3_{r}", "ROTATE", 32, [s2], amount=3, direction="ror")
+        x0, x1, x2, x3 = n0, n1, n2, x0
+    for idx, node in enumerate((x0, x1, x2, x3)):
+        dag.add_node(f"out_x{idx}", "OUTPUT", 32, [node])
+    return dag
+
+
+def build_cham64_dag(rounds: int = 2) -> CipherDAG:
+    """Build a reduced-round CHAM-64/128 4x16-bit ARX ``CipherDAG`` (ICISC 2017/2019)."""
+    dag = CipherDAG(f"CHAM64-{rounds}r")
+    x0 = dag.add_node("x0", "INPUT", 16)
+    x1 = dag.add_node("x1", "INPUT", 16)
+    x2 = dag.add_node("x2", "INPUT", 16)
+    x3 = dag.add_node("x3", "INPUT", 16)
+    for r in range(rounds):
+        rot_in = 1 if (r % 2 == 0) else 8
+        rot_out = 8 if (r % 2 == 0) else 1
+        r1 = dag.add_node(f"rin_{r}", "ROTATE", 16, [x1], amount=rot_in, direction="rol")
+        s = dag.add_node(f"add_{r}", "MOD_ADD", 16, [x0, r1])
+        nxt = dag.add_node(f"rout_{r}", "ROTATE", 16, [s], amount=rot_out, direction="rol")
+        x0, x1, x2, x3 = x1, x2, x3, nxt
+    for idx, node in enumerate((x0, x1, x2, x3)):
+        dag.add_node(f"out_x{idx}", "OUTPUT", 16, [node])
+    return dag
+
+
+def build_hight_dag(rounds: int = 2) -> CipherDAG:
+    """Build a reduced-round HIGHT 8x8-bit ARX GFN ``CipherDAG`` (CHES 2006 / ISO 18033-3)."""
+    dag = CipherDAG(f"HIGHT-{rounds}r")
+    x = [dag.add_node(f"x{i}", "INPUT", 8) for i in range(8)]
+    for r in range(rounds):
+        # F0(u) = ROL(u,1) ^ ROL(u,2) ^ ROL(u,7); F1(u) = ROL(u,3) ^ ROL(u,4) ^ ROL(u,6)
+        def _f0(u: str, tag: str) -> str:
+            a = dag.add_node(f"{tag}_r1_{r}", "ROTATE", 8, [u], amount=1, direction="rol")
+            b = dag.add_node(f"{tag}_r2_{r}", "ROTATE", 8, [u], amount=2, direction="rol")
+            c = dag.add_node(f"{tag}_r7_{r}", "ROTATE", 8, [u], amount=7, direction="rol")
+            return dag.add_node(f"{tag}_f0_{r}", "XOR", 8, [a, b, c])
+
+        def _f1(u: str, tag: str) -> str:
+            a = dag.add_node(f"{tag}_r3_{r}", "ROTATE", 8, [u], amount=3, direction="rol")
+            b = dag.add_node(f"{tag}_r4_{r}", "ROTATE", 8, [u], amount=4, direction="rol")
+            c = dag.add_node(f"{tag}_r6_{r}", "ROTATE", 8, [u], amount=6, direction="rol")
+            return dag.add_node(f"{tag}_f1_{r}", "XOR", 8, [a, b, c])
+
+        y0 = dag.add_node(f"y0_{r}", "XOR", 8, [x[7], _f0(x[6], "b6")])
+        y2 = dag.add_node(f"y2_{r}", "MOD_ADD", 8, [x[1], _f1(x[0], "b0")])
+        y4 = dag.add_node(f"y4_{r}", "XOR", 8, [x[3], _f0(x[2], "b2")])
+        y6 = dag.add_node(f"y6_{r}", "MOD_ADD", 8, [x[5], _f1(x[4], "b4")])
+        x = [y0, x[0], y2, x[2], y4, x[4], y6, x[6]]
+    for i, node in enumerate(x):
+        dag.add_node(f"out_x{i}", "OUTPUT", 8, [node])
+    return dag
+
+
+def build_chacha_qr_dag(rounds: int = 1) -> CipherDAG:
+    """Build a reduced-round ChaCha20 4x32-bit Quarter-Round ARX ``CipherDAG`` (RFC 8439)."""
+    dag = CipherDAG(f"CHACHA-QR-{rounds}r")
+    a = dag.add_node("a0", "INPUT", 32)
+    b = dag.add_node("b0", "INPUT", 32)
+    c = dag.add_node("c0", "INPUT", 32)
+    d = dag.add_node("d0", "INPUT", 32)
+    for r in range(rounds):
+        a = dag.add_node(f"add_ab1_{r}", "MOD_ADD", 32, [a, b])
+        dx1 = dag.add_node(f"xor_da1_{r}", "XOR", 32, [d, a])
+        d = dag.add_node(f"rol_d16_{r}", "ROTATE", 32, [dx1], amount=16, direction="rol")
+        c = dag.add_node(f"add_cd1_{r}", "MOD_ADD", 32, [c, d])
+        bx1 = dag.add_node(f"xor_bc1_{r}", "XOR", 32, [b, c])
+        b = dag.add_node(f"rol_b12_{r}", "ROTATE", 32, [bx1], amount=12, direction="rol")
+        a = dag.add_node(f"add_ab2_{r}", "MOD_ADD", 32, [a, b])
+        dx2 = dag.add_node(f"xor_da2_{r}", "XOR", 32, [d, a])
+        d = dag.add_node(f"rol_d8_{r}", "ROTATE", 32, [dx2], amount=8, direction="rol")
+        c = dag.add_node(f"add_cd2_{r}", "MOD_ADD", 32, [c, d])
+        bx2 = dag.add_node(f"xor_bc2_{r}", "XOR", 32, [b, c])
+        b = dag.add_node(f"rol_b7_{r}", "ROTATE", 32, [bx2], amount=7, direction="rol")
+    for lbl, node in (("a", a), ("b", b), ("c", c), ("d", d)):
+        dag.add_node(f"out_{lbl}", "OUTPUT", 32, [node])
+    return dag
+
+
+def build_sipround32_dag(rounds: int = 1) -> CipherDAG:
+    """Build a reduced-round HalfSipHash 4x32-bit SipRound ARX ``CipherDAG``."""
+    dag = CipherDAG(f"SIPROUND32-{rounds}r")
+    v0 = dag.add_node("v0", "INPUT", 32)
+    v1 = dag.add_node("v1", "INPUT", 32)
+    v2 = dag.add_node("v2", "INPUT", 32)
+    v3 = dag.add_node("v3", "INPUT", 32)
+    for r in range(rounds):
+        v0 = dag.add_node(f"add01_{r}", "MOD_ADD", 32, [v0, v1])
+        v1r = dag.add_node(f"rol1_5_{r}", "ROTATE", 32, [v1], amount=5, direction="rol")
+        v1 = dag.add_node(f"xor10_{r}", "XOR", 32, [v1r, v0])
+        v0 = dag.add_node(f"rol0_16_{r}", "ROTATE", 32, [v0], amount=16, direction="rol")
+        v2 = dag.add_node(f"add23_{r}", "MOD_ADD", 32, [v2, v3])
+        v3r = dag.add_node(f"rol3_8_{r}", "ROTATE", 32, [v3], amount=8, direction="rol")
+        v3 = dag.add_node(f"xor32_{r}", "XOR", 32, [v3r, v2])
+        v0 = dag.add_node(f"add03_{r}", "MOD_ADD", 32, [v0, v3])
+        v3r2 = dag.add_node(f"rol3_7_{r}", "ROTATE", 32, [v3], amount=7, direction="rol")
+        v3 = dag.add_node(f"xor30_{r}", "XOR", 32, [v3r2, v0])
+        v2 = dag.add_node(f"add21_{r}", "MOD_ADD", 32, [v2, v1])
+        v1r2 = dag.add_node(f"rol1_13_{r}", "ROTATE", 32, [v1], amount=13, direction="rol")
+        v1 = dag.add_node(f"xor12_{r}", "XOR", 32, [v1r2, v2])
+        v2 = dag.add_node(f"rol2_16_{r}", "ROTATE", 32, [v2], amount=16, direction="rol")
+    for idx, node in enumerate((v0, v1, v2, v3)):
+        dag.add_node(f"out_v{idx}", "OUTPUT", 32, [node])
+    return dag
+
+
+def build_ascon_slice_dag(rounds: int = 2) -> CipherDAG:
+    """Build a reduced-width 5x16-bit Ascon-p (chi S-box + Sigma diffusion) ``CipherDAG`` (NIST SP 800-232)."""
+    dag = CipherDAG(f"ASCON-SLICE-{rounds}r")
+    x = [dag.add_node(f"x{i}", "INPUT", 16) for i in range(5)]
+    rots = ((19 % 16, 28 % 16), (61 % 16, 39 % 16), (1, 6), (10, 17 % 16), (7, 41 % 16))
+    for r in range(rounds):
+        # Quadratic chi layer (difference-equivalent to Ascon's 5-bit S-box core: t_i = x_i ^ (x_{i+1} & x_{i+2}))
+        t = []
+        for i in range(5):
+            a = dag.add_node(f"and{i}_{r}", "AND", 16, [x[(i + 1) % 5], x[(i + 2) % 5]])
+            t.append(dag.add_node(f"chi{i}_{r}", "XOR", 16, [x[i], a]))
+        # Linear diffusion Sigma_i(t_i) = t_i ^ ROR(t_i, r0) ^ ROR(t_i, r1)
+        nx = []
+        for i in range(5):
+            r0, r1 = rots[i]
+            ra = dag.add_node(f"ra{i}_{r}", "ROTATE", 16, [t[i]], amount=r0, direction="ror")
+            rb = dag.add_node(f"rb{i}_{r}", "ROTATE", 16, [t[i]], amount=r1, direction="ror")
+            nx.append(dag.add_node(f"sig{i}_{r}", "XOR", 16, [t[i], ra, rb]))
+        x = nx
+    for i, node in enumerate(x):
+        dag.add_node(f"out_x{i}", "OUTPUT", 16, [node])
+    return dag
+
+
+def build_xoodoo_slice_dag(rounds: int = 2) -> CipherDAG:
+    """Build a reduced-width 3x16-bit Xoodoo (theta + rho + chi) ``CipherDAG`` (ToSC 2018)."""
+    dag = CipherDAG(f"XOODOO-SLICE-{rounds}r")
+    a0 = dag.add_node("a0", "INPUT", 16)
+    a1 = dag.add_node("a1", "INPUT", 16)
+    a2 = dag.add_node("a2", "INPUT", 16)
+    for r in range(rounds):
+        p = dag.add_node(f"par_{r}", "XOR", 16, [a0, a1, a2])
+        e1 = dag.add_node(f"e1_{r}", "ROTATE", 16, [p], amount=5, direction="rol")
+        e2 = dag.add_node(f"e2_{r}", "ROTATE", 16, [p], amount=14, direction="rol")
+        e = dag.add_node(f"e_{r}", "XOR", 16, [e1, e2])
+        t0 = dag.add_node(f"t0_{r}", "XOR", 16, [a0, e])
+        t1 = dag.add_node(f"t1_{r}", "ROTATE", 16, [dag.add_node(f"t1x_{r}", "XOR", 16, [a1, e])], amount=1, direction="rol")
+        t2 = dag.add_node(f"t2_{r}", "ROTATE", 16, [dag.add_node(f"t2x_{r}", "XOR", 16, [a2, e])], amount=11, direction="rol")
+        # 3-bit chi layer
+        c0 = dag.add_node(f"c0_{r}", "XOR", 16, [t0, dag.add_node(f"and0_{r}", "AND", 16, [t1, t2])])
+        c1 = dag.add_node(f"c1_{r}", "XOR", 16, [t1, dag.add_node(f"and1_{r}", "AND", 16, [t2, t0])])
+        c2 = dag.add_node(f"c2_{r}", "XOR", 16, [t2, dag.add_node(f"and2_{r}", "AND", 16, [t0, t1])])
+        a0, a1, a2 = c0, c1, c2
+    for i, node in enumerate((a0, a1, a2)):
+        dag.add_node(f"out_a{i}", "OUTPUT", 16, [node])
+    return dag
+
+
+def build_warp_gfn_dag(rounds: int = 2) -> CipherDAG:
+    """Build a reduced-round WARP Type-2 GFN S-box ``CipherDAG`` (SAC 2020)."""
+    from ..ciphers import warp as _warp
+
+    return build_feistel_sbox_dag("WARP-GFN", rounds=rounds, sbox=list(_warp.SBOX), branch_bits=16)
+
+
+def build_piccolo_gfn_dag(rounds: int = 2) -> CipherDAG:
+    """Build a reduced-round Piccolo Type-2 GFN S-box ``CipherDAG`` (CHES 2011)."""
+    from ..ciphers import piccolo as _piccolo
+
+    return build_feistel_sbox_dag("PICCOLO-GFN", rounds=rounds, sbox=list(_piccolo.SBOX), branch_bits=16)
+
+
+def build_mibs_feistel_dag(rounds: int = 2) -> CipherDAG:
+    """Build a reduced-round MIBS 32-bit Feistel S-box ``CipherDAG`` (CANS 2009)."""
+    from ..ciphers import mibs as _mibs
+
+    return build_feistel_sbox_dag("MIBS-Feistel", rounds=rounds, sbox=list(_mibs.SBOX), branch_bits=16)
+
+
+def build_speck64_dag(rounds: int = 2) -> CipherDAG:
+    """Build a reduced-round SPECK64/128 2x32-bit ARX ``CipherDAG`` (NSA 2013)."""
+    dag = CipherDAG(f"SPECK64-{rounds}r")
+    x = dag.add_node("x0", "INPUT", 32)
+    y = dag.add_node("y0", "INPUT", 32)
+    for r in range(rounds):
+        xr = dag.add_node(f"xr{r}", "ROTATE", 32, [x], amount=8, direction="ror")
+        x_next = dag.add_node(f"add{r}", "MOD_ADD", 32, [xr, y])
+        yr = dag.add_node(f"yr{r}", "ROTATE", 32, [y], amount=3, direction="rol")
+        y_next = dag.add_node(f"xor{r}", "XOR", 32, [yr, x_next])
+        x, y = x_next, y_next
+    dag.add_node("out_x", "OUTPUT", 32, [x])
+    dag.add_node("out_y", "OUTPUT", 32, [y])
+    return dag
+
+
 def list_preset_dags() -> List[str]:
     from .spn_ciphers import ALL_SPN_SPECS
 
     return sorted(
         list(ALL_SPN_SPECS)
-        + ["speck32", "simon32", "simeck32", "alzette", "tea", "xtea", "lblock-feistel", "twine-feistel"]
+        + [
+            "speck32", "speck64", "simon32", "simeck32", "alzette",
+            "tea", "xtea", "lblock-feistel", "twine-feistel",
+            "chaskey", "lea", "cham64", "hight", "chacha-qr", "sipround-32",
+            "ascon-slice", "xoodoo-slice", "warp-gfn", "piccolo-gfn", "mibs-feistel",
+        ]
     )
 
 
 def build_preset_dag(preset: str, rounds: int = 2) -> CipherDAG:
-    """Construct a named preset ``CipherDAG`` (14 SPNs + ARX + AND-RX + Feistel)."""
+    """Construct a named preset ``CipherDAG`` (20 SPNs + 20 ARX/AND-RX/Sponge/GFN/Feistel = 40 presets)."""
     from .spn_ciphers import ALL_SPN_SPECS
 
     key = str(preset or "present").strip().lower()
     if key in ("speck", "speck32", "speck32/64"):
         return build_speck32_dag(rounds=rounds)
+    if key in ("speck64", "speck64/128"):
+        return build_speck64_dag(rounds=rounds)
     if key in ("simon", "simon32", "simon32/64"):
         return build_simon32_dag(rounds=rounds)
     if key in ("simeck", "simeck32", "simeck32/64"):
@@ -1018,6 +1256,28 @@ def build_preset_dag(preset: str, rounds: int = 2) -> CipherDAG:
         return build_feistel_sbox_dag("LBlock-Feistel", rounds=rounds, branch_bits=16)
     if key in ("twine", "twine-feistel"):
         return build_twine_feistel_dag(rounds=rounds)
+    if key == "chaskey":
+        return build_chaskey_dag(rounds=rounds)
+    if key == "lea":
+        return build_lea_dag(rounds=rounds)
+    if key in ("cham", "cham64"):
+        return build_cham64_dag(rounds=rounds)
+    if key == "hight":
+        return build_hight_dag(rounds=rounds)
+    if key in ("chacha", "chacha20", "chacha-qr"):
+        return build_chacha_qr_dag(rounds=rounds)
+    if key in ("siphash", "halfsiphash", "sipround", "sipround-32"):
+        return build_sipround32_dag(rounds=rounds)
+    if key in ("ascon", "ascon-p", "ascon-slice"):
+        return build_ascon_slice_dag(rounds=rounds)
+    if key in ("xoodoo", "xoodoo-p", "xoodoo-slice"):
+        return build_xoodoo_slice_dag(rounds=rounds)
+    if key in ("warp", "warp-gfn"):
+        return build_warp_gfn_dag(rounds=rounds)
+    if key in ("piccolo", "piccolo-gfn"):
+        return build_piccolo_gfn_dag(rounds=rounds)
+    if key in ("mibs", "mibs-feistel"):
+        return build_mibs_feistel_dag(rounds=rounds)
     if key in ALL_SPN_SPECS:
         return build_spn_dag(ALL_SPN_SPECS[key], rounds=rounds)
     raise ValueError(f"unsupported DAG preset: {preset} (choices: {', '.join(list_preset_dags())})")

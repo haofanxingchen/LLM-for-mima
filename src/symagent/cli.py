@@ -4462,6 +4462,20 @@ def build_parser() -> argparse.ArgumentParser:
     cl_p.add_argument("--json", action="store_true")
     cl_p.set_defaults(func=cmd_committing_lab)
 
+    kr_p = sub.add_parser("key-recovery", help="🔑 端到端自动化密钥恢复缝合与复杂度验证实验室（CP-SAT 区分器 → 前后加轮 GF(2) 外推 → 实测扩散包络 → 防超码本/超穷举守卫）")
+    kr_p.add_argument("--mode", choices=["all", "spn_matrix", "diffusion_comparison", "boundary_gate", "tweakable_stitch"], default="all")
+    kr_p.add_argument("--cipher", default=None, help="可选单算法缝合（如 present/gift/skinny/midori/craft）")
+    kr_p.add_argument("--dist-rounds", type=int, default=3)
+    kr_p.add_argument("--r-in", type=int, default=1)
+    kr_p.add_argument("--r-out", type=int, default=1)
+    kr_p.add_argument("--json", action="store_true")
+    kr_p.set_defaults(func=cmd_key_recovery)
+
+    zk_p = sub.add_parser("zk-algebraic", help="🧮 ZK/FHE 素域 (F_p) 代数次数、CICO 求根与 Hilbert/Macaulay Gröbner F4 复杂度实验室")
+    zk_p.add_argument("--mode", choices=["all", "interpolation", "groebner", "live_cico", "security_matrix"], default="all")
+    zk_p.add_argument("--json", action="store_true")
+    zk_p.set_defaults(func=cmd_zk_algebraic)
+
     return p
 
 
@@ -5117,6 +5131,48 @@ def cmd_committing_lab(args: argparse.Namespace) -> int:
         for key, item in res["labs"].items():
             mark = "PASS" if item.get("verified") else "FAIL"
             print(f"  [{mark}] {key:42s} ({item.get('elapsed_seconds')}s) | {item.get('title')}")
+    return 0 if res["all_verified"] else 1
+
+
+def cmd_key_recovery(args: argparse.Namespace) -> int:
+    from .analysis import key_recovery_stitcher as krlab
+
+    if args.cipher:
+        res = krlab.stitch_spn_key_recovery(
+            cipher=args.cipher,
+            dist_rounds=args.dist_rounds,
+            r_in=args.r_in,
+            r_out=args.r_out,
+        )
+        if args.json:
+            print(json.dumps(res, ensure_ascii=False, indent=2))
+        else:
+            c = res["complexity"]
+            print(f"=== {res['cipher_name']} 自动缝合 ({args.r_in}+{args.dist_rounds}+{args.r_out}={res['stitching']['total_attacked_rounds']}r) | valid={c['valid_attack']} | D=2^{c['data_log2']} T=2^{c['time_total_log2']} M=2^{c['memory_log2']} ===")
+        return 0 if res["verified"] else 1
+
+    res = krlab.run_key_recovery_stitching_lab(mode=args.mode or "all")
+    if args.json:
+        print(json.dumps(res, ensure_ascii=False, indent=2))
+    else:
+        print(f"=== 端到端自动化密钥恢复缝合实验室 | verified={res['labs_verified']}/{res['labs_total']} ({res['elapsed_seconds']}s) ===")
+        for key, item in res["labs"].items():
+            mark = "PASS" if item.get("verified") else "FAIL"
+            print(f"  [{mark}] {key:36s} | {item.get('title')}")
+    return 0 if res["all_verified"] else 1
+
+
+def cmd_zk_algebraic(args: argparse.Namespace) -> int:
+    from .analysis import zk_algebraic_solver as zklab
+
+    res = zklab.run_zk_algebraic_solver(mode=args.mode or "all")
+    if args.json:
+        print(json.dumps(res, ensure_ascii=False, indent=2))
+    else:
+        print(f"=== ZK / FHE 素域代数次数、CICO 与 Gröbner 基实验室 | verified={res['labs_verified']}/{res['labs_total']} ({res['elapsed_seconds']}s) ===")
+        for key, item in res["labs"].items():
+            mark = "PASS" if item.get("verified") else "FAIL"
+            print(f"  [{mark}] {key:38s} | {item.get('title')}")
     return 0 if res["all_verified"] else 1
 
 

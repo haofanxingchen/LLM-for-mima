@@ -50,6 +50,8 @@ from .analysis import (
     sbox_analyzer,
     sidechannel_masking_fault_lab,
     key_wrap_xts_committing_lab,
+    key_recovery_stitcher,
+    zk_algebraic_solver,
     sponge_zk_cryptanalysis_lab,
     spn_ciphers,
     spn_hull,
@@ -542,6 +544,30 @@ MCP_TOOLS: List[Dict[str, Any]] = [
             },
         },
     },
+    {
+        "name": "symagent_key_recovery_stitcher",
+        "description": "Run SymAgent's End-to-End Automated Key-Recovery Stitching & Complexity Verification Engine: proves a CP-SAT differential distinguisher, propagates active cells backward/forward through exact GF(2) linear layers, empirically cross-checks diffusion envelopes, computes data/time/memory complexities, and enforces hard codebook (2^n) & brute-force (2^k) anti-overclaim gates.",
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "mode": {"type": "string", "enum": ["all", "spn_matrix", "diffusion_comparison", "boundary_gate", "tweakable_stitch"], "default": "all"},
+                "cipher": {"type": "string", "description": "Optional single SPN cipher slug (e.g. present, gift, skinny, midori, craft) to stitch directly"},
+                "dist_rounds": {"type": "integer", "default": 3},
+                "r_in": {"type": "integer", "default": 1},
+                "r_out": {"type": "integer", "default": 1},
+            },
+        },
+    },
+    {
+        "name": "symagent_zk_algebraic_solver",
+        "description": "Run SymAgent's 4-in-1 ZK/FHE Prime-Field (F_p) Algebraic Degree, CICO & Gröbner-Basis Complexity Solver: exact F_257 Newton interpolation degree tracking, exact Hilbert-series Macaulay regularity degree d_reg & F4/F5/FreeLunch complexity across 8 AO/ZK primitives, and live small-field gcd(f(x), x^p-x) CICO-1 root solving on MiMC, Poseidon2, and Anemoi.",
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "mode": {"type": "string", "enum": ["all", "interpolation", "groebner", "live_cico", "security_matrix"], "default": "all"},
+            },
+        },
+    },
 ]
 
 
@@ -955,6 +981,19 @@ def call_tool(name: str, arguments: Dict[str, Any], *, db_path: Optional[Path] =
 
         if name == "symagent_committing_xts_kw_lab":
             return key_wrap_xts_committing_lab.run_key_wrap_xts_committing_lab(mode=str(args.get("mode") or "all"))
+
+        if name == "symagent_key_recovery_stitcher":
+            if args.get("cipher"):
+                return key_recovery_stitcher.stitch_spn_key_recovery(
+                    cipher=str(args["cipher"]),
+                    dist_rounds=int(args.get("dist_rounds") or 3),
+                    r_in=int(args.get("r_in") if args.get("r_in") is not None else 1),
+                    r_out=int(args.get("r_out") if args.get("r_out") is not None else 1),
+                )
+            return key_recovery_stitcher.run_key_recovery_stitching_lab(mode=str(args.get("mode") or "all"))
+
+        if name == "symagent_zk_algebraic_solver":
+            return zk_algebraic_solver.run_zk_algebraic_solver(mode=str(args.get("mode") or "all"))
 
         raise KeyError(f"unknown MCP tool: {name}")
     finally:

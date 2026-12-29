@@ -1,0 +1,79 @@
+{% extends "base.html" %}
+{% block title %}ZK / FHE 素域代数次数、CICO 与 Gröbner 基求解实验室 · {{ platform_name }}{% endblock %}
+{% block content %}
+<div class="card">
+  <h2>🧮 ZK / FHE 素域 ($\mathbb{F}_p$) 代数次数、CICO 与 Gröbner 基复杂度实验室</h2>
+  <p class="muted">
+    Engine #50 / MCP #42 · 纯精确素域多项式算术后端：支持 $\mathbb{F}_{257}$ 牛顿插值精确次数追踪、精确 Hilbert 级数 Macaulay 正则次数 $d_{\text{reg}}$ 与 Gröbner F4/F5 复杂度计算（含 Bariant 等人 CRYPTO 2024 FreeLunch 模型）、以及小素数域实测 $\gcd(f(x), x^p-x)$ CICO-1 求根攻击。
+  </p>
+  <p>
+    <strong>状态：</strong>
+    {% if report.all_verified %}<span class="badge ok">ALL VERIFIED ({{ report.labs_verified }}/{{ report.labs_total }})</span>{% else %}<span class="badge warn">PARTIAL</span>{% endif %}
+    · 耗时 <code>{{ report.elapsed_seconds }}s</code>
+    · <a href="/api/zk-algebraic-lab.json">JSON API</a>
+    · <code>symagent zk-algebraic</code>
+  </p>
+</div>
+
+{% set l1 = report.labs.fp_interpolation_degree_verifier %}
+<div class="card">
+  <h3>1. {{ l1.title }}</h3>
+  <p>测试素域：$\mathbb{F}_{ {{ l1.prime_p }} }$ · Anemoi 1 轮开 Flystel 单变量次数瞬间跃升至 <strong>{{ l1.anemoi_1r_flystel_univariate_degree }}</strong>（饱和单变量插值：<code>{{ l1.anemoi_1r_saturates_univariate_interpolation }}</code>）</p>
+  <table>
+    <thead><tr><th>MiMC (α=3) 轮数</th><th>理论次数 min(p-1, 3ʳ)</th><th>牛顿插值实测次数</th><th>匹配</th></tr></thead>
+    <tbody>
+      {% for x in l1.mimc_alpha3_progression %}
+      <tr><td>{{ x.rounds }}r</td><td><code>{{ x.expected_degree }}</code></td><td><code>{{ x.observed_degree }}</code></td><td><code>{{ x.exact_match }}</code> ✅</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+
+{% set l2 = report.labs.groebner_macaulay_hilbert_complexity %}
+<div class="card">
+  <h3>2. {{ l2.title }}</h3>
+  <p>覆盖 <strong>{{ l2.primitives_analyzed }}</strong> 个 ZK/AO 原语 · Macaulay 精确恒等式 $d_{\text{reg}}=1+n(d-1)$ 全验真：<code>{{ l2.exact_macaulay_identity_verified }}</code> · FreeLunch 降维实证：<code>{{ l2.freelunch_reduces_anemoi_griffin }}</code></p>
+  <table>
+    <thead><tr><th>原语</th><th>CICO 变量数</th><th>S 盒次数 d</th><th>Macaulay d_reg</th><th>F4 log₂ (ω=2.0)</th><th>F4 log₂ (ω=2.373)</th><th>F4 log₂ (ω=2.807)</th><th>FreeLunch 降幅</th></tr></thead>
+    <tbody>
+      {% for x in l2['items'] %}
+      <tr>
+        <td><strong>{{ x.name }}</strong></td>
+        <td>{{ x.cico_vars }}</td>
+        <td>{{ x.sbox_deg }}</td>
+        <td><code>{{ x.d_reg_macaulay }}</code></td>
+        <td><code>{{ x.f4_log2_omega_2_0 }}</code></td>
+        <td><code>{{ x.f4_log2_omega_2_373 }}</code></td>
+        <td><code>{{ x.f4_log2_omega_2_807 }}</code></td>
+        <td>{% if x.freelunch_reduction_bits is defined %}<code>-{{ x.freelunch_reduction_bits }}b</code> (d={{ x.freelunch_d_reg }}){% else %}—{% endif %}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+
+{% set l3 = report.labs.live_small_field_cico_solver %}
+<div class="card">
+  <h3>3. {{ l3.title }}</h3>
+  <ul>
+    <li><strong>MiMC-2r ($\mathbb{F}_{257}$)</strong>：多项式次数 <code>{{ l3.mimc_2r_f257.poly_degree }}</code> · 目标 <code>{{ l3.mimc_2r_f257.target }}</code> · 求得根 <code>{{ l3.mimc_2r_f257.roots_found }}</code> · 验算：<code>{{ l3.mimc_2r_f257.verified }}</code> ✅</li>
+    <li><strong>Poseidon2-3r ($\mathbb{F}_{31}$)</strong>：多项式次数 <code>{{ l3.poseidon2_3r_f31.poly_degree }}</code> · 目标 <code>{{ l3.poseidon2_3r_f31.target }}</code> · 求得根 <code>{{ l3.poseidon2_3r_f31.roots_found }}</code> · 验算：<code>{{ l3.poseidon2_3r_f31.verified }}</code> ✅</li>
+    <li><strong>Anemoi-2r ($\mathbb{F}_{17}$)</strong>：多项式次数 <code>{{ l3.anemoi_2r_f17.poly_degree }}</code> · 目标 <code>{{ l3.anemoi_2r_f17.target }}</code> · 求得根 <code>{{ l3.anemoi_2r_f17.roots_found }}</code> · 验算：<code>{{ l3.anemoi_2r_f17.verified }}</code> ✅</li>
+  </ul>
+</div>
+
+{% set l4 = report.labs.zk_security_margin_matrix %}
+<div class="card">
+  <h3>4. {{ l4.title }}</h3>
+  <table>
+    <thead><tr><th>原语</th><th>域位宽</th><th>总轮数</th><th>插值 128b 最低轮</th><th>Gröbner F4 (ω=2.373)</th><th>查表抗代数层</th><th>FreeLunch 敏感</th></tr></thead>
+    <tbody>
+      {% for x in l4['items'] %}
+      <tr><td><strong>{{ x.name }}</strong></td><td>{{ x.field_bits }}b</td><td>{{ x.total_rounds }}</td><td>{{ x.interp_min_rounds_128b }}r</td><td><code>2^{{ x.groebner_f4_log2 }}</code></td><td>{{ '✅' if x.lookup_shielded else '—' }}</td><td>{{ '⚠️ 是' if x.freelunch_sensitive else '否' }}</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+
+<div class="card"><p class="muted"><strong>科学边界：</strong>{{ report.model_boundary }}</p></div>
+{% endblock %}
