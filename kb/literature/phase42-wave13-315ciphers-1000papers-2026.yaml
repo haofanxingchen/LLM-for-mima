@@ -1,0 +1,480 @@
+papers:
+- slug: florez2024sum-zip-ac
+  title: General Practical Cryptanalysis of the Sum of Round-Reduced Block Ciphers and ZIP-AES
+  authors: Antonio Flórez-Gutiérrez, Lorenzo Grassi, Gregor Leander, Ferdinand Sibleyras, Yosuke Todo
+  venue: ASIACRYPT 2024
+  year: 2024
+  url: https://doi.org/10.1007/978-981-96-0947-5_10
+  ciphers:
+  - aes
+  - aes-ctr
+  methods:
+  - integral
+  - impossible-differential
+  - mode-audit
+  abstract: Presents practical cryptanalytic distinguishers and key-recovery attacks on the XOR sum of round-reduced
+    block ciphers (CENC / XORP / EDM) and ZIP-AES, breaking 5-round sum-of-AES practically.
+- slug: choi2024mac-nmr-ac
+  title: Toward Full n-bit Security and Nonce Misuse Resistance of Block Cipher-Based MACs
+  authors: Wonseok Choi, Jooyoung Lee, Yeongmin Lee
+  venue: ASIACRYPT 2024
+  year: 2024
+  url: https://doi.org/10.1007/978-981-96-0947-5_9
+  ciphers:
+  - aes-cmac
+  - kuznyechik-cmac
+  - sm4-cmac
+  methods:
+  - mode-audit
+  - forgery-audit
+  abstract: Analyzes block-cipher-based MACs achieving beyond-birthday-bound and full n-bit security under
+    nonce reuse and faulty nonces, contrasting standard CMAC/PMAC birthday bounds.
+- slug: boura2024scarf-ac
+  title: Multiple-Tweak Differential Attack Against SCARF
+  authors: Christina Boura, Shahram Rasoolzadeh, Dhiman Saha, Yosuke Todo
+  venue: ASIACRYPT 2024
+  year: 2024
+  url: https://doi.org/10.1007/978-981-96-0941-3_11
+  ciphers:
+  - scarf
+  - prince
+  methods:
+  - differential
+  - related-key
+  abstract: Introduces a multiple-tweak differential cryptanalysis against the cache-randomization tweakable
+    cipher SCARF, evaluating reduced-round tweak-schedule diffusion margins.
+- slug: chen2024aes-preimage-ec
+  title: Diving Deep into the Preimage Security of AES-like Hashing
+  authors: Shiyao Chen, Jian Guo, Eik List, Danping Shi, Tianyu Zhang
+  venue: EUROCRYPT 2024
+  year: 2024
+  url: https://doi.org/10.1007/978-3-031-58716-0_14
+  ciphers:
+  - aes
+  - whirlpool
+  - grostl
+  methods:
+  - mitm
+  - preimage
+  - milp
+  abstract: Refines MILP-aided meet-in-the-middle preimage attacks on Davies-Meyer and Miyaguchi-Preneel AES-like
+    hash functions, advancing reduced-round preimage complexities on AES, Whirlpool, and Grøstl.
+- slug: dinur2024xor-perm-ec
+  title: Tight Indistinguishability Bounds for the XOR of Independent Random Permutations by Fourier Analysis
+  authors: Itai Dinur
+  venue: EUROCRYPT 2024
+  year: 2024
+  url: https://doi.org/10.1007/978-3-031-58716-0_2
+  ciphers:
+  - aes
+  - aes-ctr
+  - aes-gcm
+  methods:
+  - mode-audit
+  - linear
+  abstract: Applies Boolean Fourier analysis to establish tight multi-query indistinguishability bounds for
+    the XOR of two or more independent random permutations underlying beyond-birthday-bound PRF modes.
+- slug: dong2024sponge-mitm-crypto
+  title: Generic Meet-in-the-Middle Attack Frameworks on Sponge Constructions
+  authors: Xiaoyang Dong, Boxin Zhao, Lingyue Qin, Qingliang Hou, Shun Zhang, Xiaoyun Wang
+  venue: CRYPTO 2024
+  year: 2024
+  url: https://doi.org/10.1007/978-3-031-68385-5_1
+  ciphers:
+  - ascon
+  - sha3
+  - keccak
+  - xoodyak
+  methods:
+  - mitm
+  - preimage
+  - milp
+  abstract: Formalizes unified MILP/SAT meet-in-the-middle preimage and second-preimage frameworks across sponge-based
+    hash functions including Ascon-Hash, Keccak/SHA-3, and Xoodyak.
+- slug: hadipour2024dl-boom-crypto
+  title: Revisiting Differential-Linear Attacks via a Boomerang Perspective
+  authors: Hosein Hadipour, Patrick Derbez, Maria Eichlseder
+  venue: CRYPTO 2024
+  year: 2024
+  url: https://doi.org/10.1007/978-3-031-68385-5_2
+  ciphers:
+  - ascon
+  - serpent
+  - skinny
+  - present
+  methods:
+  - differential-linear
+  - boomerang
+  - milp
+  abstract: Unifies differential-linear cryptanalysis and boomerang connectivity tables (DLCT/BCT), enabling
+    tighter correlation estimation and automated MILP/CP search for ARX and SPN ciphers.
+- slug: tan2022mind-your-path-tosc
+  title: 'Mind Your Path: On (Key) Dependencies in Differential Characteristics'
+  authors: Quan Quan Tan, Thomas Peyrin
+  venue: IACR ToSC 2022(4) (Best Paper)
+  year: 2022
+  url: https://doi.org/10.46586/tosc.v2022.i4.179-207
+  ciphers:
+  - gift-64
+  - skinny
+  - present
+  methods:
+  - differential
+  - sat
+  - milp
+  abstract: Demonstrates how round-key schedule dependencies invalidate Markov independence assumptions in
+    automated differential trails and introduces key-dependent SAT/MILP verification constraints.
+- slug: saha2022fault-aead-tosc
+  title: 'Exploring Integrity of AEADs with Faults: Definitions and Constructions'
+  authors: Sayandeep Saha, Mustafa Khairallah, Thomas Peyrin
+  venue: IACR ToSC 2022(4)
+  year: 2022
+  url: https://doi.org/10.46586/tosc.v2022.i4.291-324
+  ciphers:
+  - ascon
+  - aes-gcm
+  - sm4-ocb
+  methods:
+  - fault
+  - mode-audit
+  - forgery-audit
+  abstract: Establishes formal integrity security notions (INT-CTXT under fault injection) for authenticated
+    encryption modes and analyzes fault-induced forgery amplification across AEAD designs.
+- slug: hosoyamada2022rocca-tosc
+  title: Cryptanalysis of Rocca and Feasibility of Its Security Claim
+  authors: Akinori Hosoyamada, Akiko Inoue, Ryoma Ito, Tetsu Iwata, Kazuhiko Minematsu, Ferdinand Sibleyras,
+    Yosuke Todo
+  venue: IACR ToSC 2022(3)
+  year: 2022
+  url: https://doi.org/10.46586/tosc.v2022.i3.123-151
+  ciphers:
+  - rocca-s
+  - aegis
+  methods:
+  - differential
+  - key-recovery
+  - forgery-audit
+  abstract: Performs comprehensive cryptanalysis of the 6G AES-NI authenticated encryption scheme Rocca, uncovering
+    key-recovery and state-recovery vulnerabilities that motivated the redesigned Rocca-S.
+- slug: mehrdad2022bigchi-tosc
+  title: Differential Trail Search in Cryptographic Primitives with Big-Circle Chi
+  authors: Alireza Mehrdad, Silvia Mella, Lorenzo Grassi, Joan Daemen
+  venue: IACR ToSC 2022(2)
+  year: 2022
+  url: https://doi.org/10.46586/tosc.v2022.i2.253-288
+  ciphers:
+  - keccak
+  - subterranean
+  - xoodoo
+  methods:
+  - differential
+  - trail-search
+  abstract: Develops tree-search and branch-and-bound algorithms for bounding minimum differential trail weights
+    in permutations employing large cyclic quadratic chi maps such as Subterranean 2.0.
+- slug: grassi2022inv-quad-tosc
+  title: 'Invertible Quadratic Non-Linear Layers for MPC-/FHE-/ZK-Friendly Schemes over F_p^n: Application
+    to Poseidon'
+  authors: Lorenzo Grassi, Silvia Onofri, Marco Pedicini, Luca Sozzi
+  venue: IACR ToSC 2022(3)
+  year: 2022
+  url: https://doi.org/10.46586/tosc.v2022.i3.20-72
+  ciphers:
+  - poseidon
+  - neptune
+  - rescue-prime
+  methods:
+  - algebraic
+  - groebner
+  - interpolation
+  abstract: Constructs invertible quadratic S-boxes over prime fields F_p^n (Neptune / Poseidon variants) and
+    evaluates their algebraic degree growth against interpolation and Gröbner-basis attacks.
+- slug: bardeh2022aes-kr-tosc
+  title: New Key-Recovery Attack on Reduced-Round AES
+  authors: Navid Ghaedi Bardeh, Vincent Rijmen
+  venue: IACR ToSC 2022(2)
+  year: 2022
+  url: https://doi.org/10.46586/tosc.v2022.i2.43-62
+  ciphers:
+  - aes
+  - rijndael-256
+  methods:
+  - impossible-differential
+  - integral
+  - key-recovery
+  abstract: Introduces an improved exchange-attack key-recovery method on 6-round AES-128 reducing time complexity
+    to 2^78.7 with minimal memory requirements compared to classical meet-in-the-middle attacks.
+- slug: dansarie2021sodark-tosc
+  title: Cryptanalysis of the SoDark Cipher for HF Radio Automatic Link Establishment
+  authors: Marcus Dansarie
+  venue: IACR ToSC 2021(3)
+  year: 2021
+  url: https://doi.org/10.46586/tosc.v2021.i3.36-53
+  ciphers:
+  - des
+  - des-cbc
+  - skipjack
+  methods:
+  - differential
+  - meet-in-the-middle
+  - key-recovery
+  abstract: Cryptanalyzes the proprietary 24-bit block cipher SoDark used in MIL-STD-188-141 HF radio linking
+    protection, demonstrating practical key recovery via structural differential and codebook attacks.
+- slug: yang2021snowv-tosc
+  title: Improved Guess-and-Determine and Distinguishing Attacks on SNOW-V
+  authors: Jing Yang, Thomas Johansson, Alexander Maximov
+  venue: IACR ToSC 2021(3)
+  year: 2021
+  url: https://doi.org/10.46586/tosc.v2021.i3.54-83
+  ciphers:
+  - snow-v
+  - snow-v-gcm
+  methods:
+  - linear
+  - guess-and-determine
+  - distinguisher
+  abstract: Analyzes the 5G-candidate stream cipher SNOW-V using improved guess-and-determine paths and linear
+    approximations across its AES-round FSM and dual-LFSR state, refining security margins.
+- slug: andreeva2021fork-ctr-tosc
+  title: '1, 2, 3, Fork: Counter Mode Variants based on a Generalized Forkcipher'
+  authors: Elena Andreeva, Amit Singh Bhati, Bart Preneel, Damian Vizár
+  venue: IACR ToSC 2021(3)
+  year: 2021
+  url: https://doi.org/10.46586/tosc.v2021.i3.1-35
+  ciphers:
+  - forkskinny
+  - skinny
+  - aes-ctr
+  methods:
+  - mode-audit
+  - tweakable
+  abstract: Generalizes the forkcipher primitive to multi-branch expanding TBCs and proves security bounds
+    for forkcipher counter modes (PAEF/SAEF/fCTR) suited for short IoT packets.
+- slug: cogliati2021ctet-tosc
+  title: 'CTET+: A Beyond-Birthday-Bound Secure Tweakable Enciphering Scheme Using a Single Pseudorandom Permutation'
+  authors: Benoît Cogliati, Jordan Ethan, Virginie Lallemand, ByeongHak Lee, Jooyoung Lee, Marine Minier
+  venue: IACR ToSC 2021(4)
+  year: 2021
+  url: https://doi.org/10.46586/tosc.v2021.i4.1-35
+  ciphers:
+  - aes-xts
+  - sm4-xts
+  - aes-siv
+  methods:
+  - mode-audit
+  - tweakable
+  abstract: Designs CTET+, a wide-block tweakable enciphering scheme for disk encryption achieving beyond-birthday-bound
+    SPRP security over a single block cipher, contrasting XTS/EME birthday limits.
+- slug: sun2021sat-accel-tosc
+  title: Accelerating the Search of Differential and Linear Characteristics with the SAT Method
+  authors: Ling Sun, Wei Wang, Meiqin Wang
+  venue: IACR ToSC 2021(1)
+  year: 2021
+  url: https://doi.org/10.46586/tosc.v2021.i1.269-315
+  ciphers:
+  - speck
+  - simon
+  - present
+  - gift-64
+  methods:
+  - sat
+  - differential
+  - linear
+  abstract: Introduces Matsui-style sequential encoding and partial cardinality constraints in SAT models for
+    ARX and SPN differential/linear trail search, dramatically accelerating solver convergence.
+- slug: chakraborti2020tem-bbb-tosc
+  title: On the Composition of Single-Keyed Tweakable Even-Mansour for Achieving BBB Security
+  authors: Avik Chakraborti, Mridul Nandi, Suprita Talnikar, Kan Yasuda
+  venue: IACR ToSC 2020(2)
+  year: 2020
+  url: https://doi.org/10.46586/tosc.v2020.i2.1-39
+  ciphers:
+  - deoxys
+  - aes-xts
+  - prince
+  methods:
+  - mode-audit
+  - tweakable
+  - slide
+  abstract: Proves beyond-birthday-bound security for composed single-keyed Tweakable Even-Mansour constructions
+    and identifies minimal round counts needed to defeat birthday and slide distinguishers.
+- slug: pijnenburg2020kas-ae-tosc
+  title: Key Assignment Schemes with Authenticated Encryption, Revisited
+  authors: Jeroen Pijnenburg, Bertram Poettering
+  venue: IACR ToSC 2020(2)
+  year: 2020
+  url: https://doi.org/10.46586/tosc.v2020.i2.40-67
+  ciphers:
+  - aes-gcm
+  - sm4-siv
+  - hkdf-sha3-512
+  methods:
+  - mode-audit
+  - kdf-audit
+  abstract: Formalizes hierarchical key assignment combined with authenticated encryption and proves domain-separation
+    requirements between derived node keys and AEAD nonces.
+- slug: chakraborty2020sponge-ae-tosc
+  title: On the Security of Sponge-Type Authenticated Encryption Modes
+  authors: Bishwajit Chakraborty, Ashwin Jha, Mridul Nandi
+  venue: IACR ToSC 2020(2)
+  year: 2020
+  url: https://doi.org/10.46586/tosc.v2020.i2.93-119
+  ciphers:
+  - ascon
+  - ascon-aead128
+  - xoodyak-aead
+  - photon-beetle
+  methods:
+  - mode-audit
+  - forgery-audit
+  abstract: Provides unified multi-user and nonce-respecting/misuse security bounds for duplex sponge AEAD
+    modes (MonkeyDuplex, Beetle, Ascon-style keyed initialization and finalization).
+- slug: xiang2020linear-layers-tosc
+  title: Optimizing Implementations of Linear Layers
+  authors: Zejun Xiang, Xiangyong Zeng, Da Lin, Zhenzhen Bao, Shasha Zhang
+  venue: IACR ToSC 2020(2)
+  year: 2020
+  url: https://doi.org/10.46586/tosc.v2020.i2.120-145
+  ciphers:
+  - aes
+  - kuznyechik
+  - midori
+  - skinny
+  methods:
+  - linear
+  - wide-trail
+  - implementation
+  abstract: Proposes heuristics decomposing MDS and near-MDS binary diffusion matrices into minimal-XOR elementary
+    operations, improving gate counts for AES, Midori, SKINNY, and Kuznyechik linear layers.
+- slug: aly2020ao-design-tosc
+  title: Design of Symmetric-Key Primitives for Advanced Cryptographic Protocols
+  authors: Abdelrahaman Aly, Tomer Ashur, Eli Ben-Sasson, Siemen Dhooghe, Alan Szepieniec
+  venue: IACR ToSC 2020(3)
+  year: 2020
+  url: https://doi.org/10.46586/tosc.v2020.i3.1-45
+  ciphers:
+  - rescue
+  - rescue-prime
+  - poseidon
+  - mimc
+  methods:
+  - algebraic
+  - groebner
+  - interpolation
+  abstract: Introduces the Marvellous design strategy (Vision and Rescue) over prime and binary extension fields,
+    balancing forward/inverse power maps against Gröbner-basis and interpolation attacks.
+- slug: bouillaguet2020pcg-tosc
+  title: Practical Seed-Recovery for the PCG Pseudo-Random Number Generator
+  authors: Charles Bouillaguet, Florette Martinez, Julia Sauvage
+  venue: IACR ToSC 2020(3)
+  year: 2020
+  url: https://doi.org/10.46586/tosc.v2020.i3.175-196
+  ciphers:
+  - chacha20
+  - salsa20
+  methods:
+  - algebraic
+  - distinguisher
+  - key-recovery
+  abstract: Demonstrates practical full-state recovery on non-cryptographic LCG-based PCG generators from short
+    output windows, motivating cryptographic CSPRNGs such as ChaCha20.
+- slug: boura2020milp-sbox-tosc
+  title: Efficient MILP Modelings for S-boxes and Linear Layers of SPN Ciphers
+  authors: Christina Boura, Daniel Coggia
+  venue: IACR ToSC 2020(3)
+  year: 2020
+  url: https://doi.org/10.46586/tosc.v2020.i3.327-361
+  ciphers:
+  - present
+  - gift-64
+  - skinny
+  - aes
+  methods:
+  - milp
+  - differential
+  - linear
+  abstract: Develops compact convex-hull inequality reduction techniques for 4-bit and 8-bit S-box DDT/LAT
+    tables and word-oriented diffusion layers, speeding up exact MILP trail search.
+- slug: delaune2020fastest-boom-tosc
+  title: Catching the Fastest Boomerangs - Application to SKINNY
+  authors: Stéphanie Delaune, Patrick Derbez, Mathieu Vavrille
+  venue: IACR ToSC 2020(4)
+  year: 2020
+  url: https://doi.org/10.46586/tosc.v2020.i4.104-129
+  ciphers:
+  - skinny
+  - deoxys
+  - craft
+  methods:
+  - boomerang
+  - rectangle
+  - milp
+  abstract: Formulates a two-step CP/MILP boomerang distinguisher search incorporating exact BCT/UBCT/LBCT
+    probabilities, finding optimal 18-to-22-round boomerang/rectangle attacks on SKINNY.
+- slug: derbez2020div-prec-tosc
+  title: Increasing Precision of Division Property
+  authors: Patrick Derbez, Pierre-Alain Fouque
+  venue: IACR ToSC 2020(4)
+  year: 2020
+  url: https://doi.org/10.46586/tosc.v2020.i4.173-194
+  ciphers:
+  - simon
+  - present
+  - gift-64
+  - aes
+  methods:
+  - division-property
+  - integral
+  - milp
+  abstract: Sharpens bit-based division property propagation via three-subset parity-set tracking and MILP
+    pruning, tightening integral distinguisher bounds on SIMON, PRESENT, and GIFT.
+- slug: nagpal2022single-cycle-tches
+  title: Riding the Waves Towards Generic Single-Cycle Masking in Hardware
+  authors: Rishub Nagpal, Barbara Gigerl, Robert Primas, Stefan Mangard
+  venue: IACR TCHES 2022(4)
+  year: 2022
+  url: https://doi.org/10.46586/tches.v2022.i4.693-717
+  ciphers:
+  - ascon
+  - prince
+  - aes
+  methods:
+  - side-channel
+  - masking
+  - implementation
+  abstract: Proposes glitch-extended probing-secure single-cycle hardware masking using dual-rail wave-dynamic
+    logic, achieving low-latency side-channel protection for PRINCE and Ascon S-boxes.
+- slug: dolmatov2016rfc7836-streebog
+  title: Guidelines for the Cryptographic Algorithms to Accompany the Usage of Standards GOST R 34.10-2012
+    and GOST R 34.11-2012
+  authors: Vasily Dolmatov, Alexey Degtyarev
+  venue: IETF RFC 7836
+  year: 2016
+  url: https://www.rfc-editor.org/rfc/rfc7836
+  ciphers:
+  - hmac-streebog
+  - streebog
+  methods:
+  - mode-audit
+  - kdf-audit
+  - mac
+  abstract: Specifies HMAC-Streebog-256/512, PBKDF2-HMAC-Streebog, and KDF_GOSTR3411_2012_256 accompanying
+    GOST R 34.11-2012 (Streebog) for TLS and CMS interoperability.
+- slug: smyshlyaev2016gost-r3413
+  title: 'GOST R 34.13-2015: Block Cipher Modes of Operation for Kuznyechik and Magma'
+  authors: Stanislav Smyshlyaev, Evgeny Alekseev, Igor Oshkin, Vladislav Popov
+  venue: TC26 / GOST R 34.13-2015
+  year: 2015
+  url: https://www.tc26.ru/en/standard/gost/GOST_R_3413-2015_eng.pdf
+  ciphers:
+  - kuznyechik-cmac
+  - kuznyechik-ctr
+  - kuznyechik-cbc
+  - magma-cmac
+  - magma-ctr
+  - kuznyechik
+  - magma
+  methods:
+  - mode-audit
+  - forgery-audit
+  abstract: Normative Russian federal specification defining ECB, CTR, OFB, CBC, CFB, and OMAC1/CMAC block
+    cipher modes and official test vectors for 128-bit Kuznyechik and 64-bit Magma.

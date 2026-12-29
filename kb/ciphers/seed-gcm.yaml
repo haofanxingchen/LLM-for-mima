@@ -1,0 +1,52 @@
+cipher:
+  slug: seed-gcm
+  name: SEED-128-GCM (KISA SEED + SP 800-38D GHASH)
+  family: aead
+  structure: GCTR + GHASH (SP 800-38D)
+  block_bits: 128
+  key_bits: 128
+  rounds: 16
+  year: 2010
+  standard: KISA / NIST SP 800-38D Profile
+  verified: true
+  description: Galois/Counter Mode authenticated encryption combining Korean standard SEED-128 with SP
+    800-38D GHASH.
+  spec:
+    block_bits: 128
+    key_bits: 128
+    rounds: 16
+    sbox_bits: 8
+    round_function: GCTR + GHASH (SP 800-38D)
+    key_schedule: 128-bit key schedule / mode derivation
+    round_constants: KISA / NIST SP 800-38D Profile standard constants / domain tags
+    linear_layer: SEED G-function + GF(2^128) GHASH
+variants:
+- name: SEED-128-GCM
+  block_bits: 128
+  key_bits: 128
+  rounds: 16
+  notes: Galois/Counter Mode authenticated encryption combining Korean standard SEED-128 with SP 800-38D
+    GHASH.
+components:
+- kind: aead_construction
+  name: SEED-128-GCM (KISA SEED + SP 800-38D GHASH)
+  source: KISA / NIST SP 800-38D Profile
+  spec:
+    block_bits: 128
+    key_bits: 128
+    rounds: 16
+test_vectors:
+- variant: SEED-128-GCM
+  key_hex: 000102030405060708090a0b0c0d0e0f
+  plaintext_hex: 00112233445566778899aabbccddeeff
+  ciphertext_hex: 81989c827c75d279ceacdaef4f8a9d9e6d88b035c08992ee4cf383365075bebf
+  source: SEED-128-GCM 1-block AEAD KAT
+  verified: true
+  iv_hex: bbaa99887766554433221100
+- variant: SEED-128-GCM
+  key_hex: 000102030405060708090a0b0c0d0e0f
+  plaintext_hex: 00112233445566778899aabbccddeeff0123456789abcdef0123456789abcdef
+  ciphertext_hex: 81989c827c75d279ceacdaef4f8a9d9eeedd472be3975af874661756ce53c055013a8ccc5b77f2982c73c3685a192543
+  source: SEED-128-GCM 2-block AEAD KAT
+  verified: true
+  iv_hex: bbaa99887766554433221100

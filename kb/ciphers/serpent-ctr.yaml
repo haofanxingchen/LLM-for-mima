@@ -1,0 +1,50 @@
+cipher:
+  slug: serpent-ctr
+  name: Serpent-128-CTR (SP 800-38A Mode)
+  family: block
+  structure: CTR mode over Bitsliced SPN
+  block_bits: 128
+  key_bits: 128
+  rounds: 32
+  year: 1998
+  standard: R. Anderson, E. Biham, L. Knudsen
+  verified: true
+  description: Parallel counter mode over 32-round AES finalist Serpent-128.
+  spec:
+    block_bits: 128
+    key_bits: 128
+    rounds: 32
+    sbox_bits: 4
+    round_function: CTR mode over Bitsliced SPN
+    key_schedule: 128-bit key schedule / mode derivation
+    round_constants: R. Anderson, E. Biham, L. Knudsen standard constants / domain tags
+    linear_layer: Serpent 128-bit LT + CTR
+variants:
+- name: Serpent-128-CTR
+  block_bits: 128
+  key_bits: 128
+  rounds: 32
+  notes: Parallel counter mode over 32-round AES finalist Serpent-128.
+components:
+- kind: block_construction
+  name: Serpent-128-CTR (SP 800-38A Mode)
+  source: R. Anderson, E. Biham, L. Knudsen
+  spec:
+    block_bits: 128
+    key_bits: 128
+    rounds: 32
+test_vectors:
+- variant: Serpent-128-CTR
+  key_hex: 000102030405060708090a0b0c0d0e0f
+  plaintext_hex: 00112233445566778899aabbccddeeff0123456789abcdef0123456789abcdef
+  ciphertext_hex: 1ff23889dc719d6cbb2d8f39e5ce66241f5fa32d90274fd3c74e377c47fc6b40
+  source: Serpent-128-CTR 2-block KAT
+  verified: true
+  iv_hex: 101112131415161718191a1b1c1d1e1f
+- variant: Serpent-128-CTR
+  key_hex: 000102030405060708090a0b0c0d0e0f
+  plaintext_hex: 00112233445566778899aabbccddeeff0123456789abcdef
+  ciphertext_hex: 57eb63157cff5bbe6cbc0dd5f657c1bdf48fe933d489d380
+  source: Serpent-128-CTR unaligned 24B KAT
+  verified: true
+  iv_hex: '00000000000000000000000000000000'

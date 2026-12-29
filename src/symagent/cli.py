@@ -4428,7 +4428,7 @@ def build_parser() -> argparse.ArgumentParser:
     ml_p.add_argument("--json", action="store_true")
     ml_p.set_defaults(func=cmd_mode_lab)
 
-    kba_p = sub.add_parser("kb-audit", help="🔍 12 维度知识库真实性、去重、一致性与标准时效性自动核查")
+    kba_p = sub.add_parser("kb-audit", help="🔍 14 维度知识库真实性、去重、一致性与标准时效性自动核查")
     kba_p.add_argument("--json", action="store_true")
     kba_p.set_defaults(func=cmd_kb_audit)
 
@@ -4446,6 +4446,11 @@ def build_parser() -> argparse.ArgumentParser:
     tk_p.add_argument("--mode", choices=["all", "telecom_mac_trilogy", "legacy_mode_flaws", "hmac_kdf_equivalence", "wide_block_and_xxtea"], default="all")
     tk_p.add_argument("--json", action="store_true")
     tk_p.set_defaults(func=cmd_telecom_kdf_lab)
+
+    ql_p = sub.add_parser("quantum-lab", help="⚛️ 量子电路 T-深度、Simon Q2 周期恢复与跨 13 家族 SAC 雪崩实验室（16 算法 NIST PQ 深度 / Even-Mansour·Feistel·CBC-MAC Q2 / 13 家族 SAC / GOST·SM4-SIV·OCB3）")
+    ql_p.add_argument("--mode", choices=["all", "grover_tdepth_nist_matrix", "simon_q2_period_recovery", "cross_family_avalanche_sac", "gost_sm4_blake2_mode_audit"], default="all")
+    ql_p.add_argument("--json", action="store_true")
+    ql_p.set_defaults(func=cmd_quantum_lab)
 
     return p
 
@@ -5060,6 +5065,20 @@ def cmd_telecom_kdf_lab(args: argparse.Namespace) -> int:
         for key, item in res["labs"].items():
             mark = "PASS" if item.get("verified") else "FAIL"
             print(f"  [{mark}] {key:24s} ({item.get('elapsed_seconds')}s) | {item.get('title')}")
+    return 0 if res["all_verified"] else 1
+
+
+def cmd_quantum_lab(args: argparse.Namespace) -> int:
+    from .analysis import quantum_circuit_depth_lab as qlab
+
+    res = qlab.run_quantum_circuit_depth_lab(mode=args.mode or "all")
+    if args.json:
+        print(json.dumps(res, ensure_ascii=False, indent=2))
+    else:
+        print(f"=== 量子电路 T-深度、Simon Q2 与跨 13 家族 SAC 雪崩实验室 | verified={res['labs_verified']}/{res['labs_total']} ({res['elapsed_seconds']}s) ===")
+        for key, item in res["labs"].items():
+            mark = "PASS" if item.get("verified") else "FAIL"
+            print(f"  [{mark}] {key:28s} ({item.get('elapsed_seconds')}s) | {item.get('title')}")
     return 0 if res["all_verified"] else 1
 
 

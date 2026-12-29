@@ -56,8 +56,8 @@ def test_phase36_12point_deep_forensic_kb_audit(tmp_path: Path) -> None:
     db_path = _build_temp_db(tmp_path)
     res = kb_freshness_auditor.run_kb_freshness_audit(db_path=db_path)
     assert res["all_verified"] is True, res
-    assert res["checks_passed"] == 12
-    assert res["checks_total"] == 12
+    assert res["checks_passed"] >= 12
+    assert res["checks_passed"] == res["checks_total"]
     assert res["total_issues"] == 0
     assert res["checks"]["cipher_specs"]["total"] >= 280
     assert res["checks"]["standards_freshness"]["total"] >= 205

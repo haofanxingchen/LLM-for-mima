@@ -352,8 +352,7 @@ templates:
   category: framework
   language: Python
   solver: SAT / MILP / CP
-  description: Open Cryptanalysis Platform；variables/operators/primitives/attacks/solving/visualizations
-    分层，可借鉴其算子抽象和自动实现生成。
+  description: Open Cryptanalysis Platform；variables/operators/primitives/attacks/solving/visualizations 分层，可借鉴其算子抽象和自动实现生成。
   repo_url: https://github.com/Open-CP/OCP
   path: candidate
   tags:
@@ -461,8 +460,8 @@ templates:
   category: integral-impossible-zero
   language: Python
   solver: CP-SAT
-  description: Hadipour 的 CP 工具，统一搜索 integral、impossible-differential、zero-correlation 攻击并考虑 MitM 密钥恢复；与
-    zeroPlusPlus 互补。
+  description: Hadipour 的 CP 工具，统一搜索 integral、impossible-differential、zero-correlation 攻击并考虑 MitM 密钥恢复；与 zeroPlusPlus
+    互补。
   repo_url: https://github.com/hadipourh/zero
   path: candidate
   tags:
@@ -553,8 +552,8 @@ templates:
   category: integral-division
   language: Python
   solver: SAT / CP / MILP
-  description: 基于 monomial prediction 的积分区分器搜索工具，提供 SAT、CP 和 MILP 三种编码，适合 SPN/ARX/Feistel 的 integral 与
-    division-property 分析。
+  description: 基于 monomial prediction 的积分区分器搜索工具，提供 SAT、CP 和 MILP 三种编码，适合 SPN/ARX/Feistel 的 integral 与 division-property
+    分析。
   repo_url: https://github.com/hadipourh/mpt
   path: external/mpt
   tags:
@@ -791,8 +790,8 @@ templates:
   category: cipher-reference
   language: Rust / Sage / Python
   solver: none
-  description: Poseidon2 算术化友好素域置换官方参考实现与 Sage 安全评估脚本；本平台 ciphers/poseidon2.py 与 analysis/ao_cico.py 提供
-    Goldilocks 双向置换与小素域 CICO 插值分析。
+  description: Poseidon2 算术化友好素域置换官方参考实现与 Sage 安全评估脚本；本平台 ciphers/poseidon2.py 与 analysis/ao_cico.py 提供 Goldilocks
+    双向置换与小素域 CICO 插值分析。
   repo_url: https://github.com/HorizenLabs/poseidon2
   path: src/symagent/ciphers/poseidon2.py
   tags:
@@ -891,8 +890,8 @@ templates:
   category: sat-smt-milp-cp
   language: Python
   solver: PySAT / Z3 / CPLEX LP / MiniZinc
-  description: 将任意 CipherDAG 预设（含 SPN/ARX/AND-RX/SHIFT/Feistel）一键编译导出为标准 DIMACS CNF、SMT-LIB2 QF_BV、CPLEX
-    LP 与 MiniZinc 并用 PySAT/Z3 实测求解。
+  description: 将任意 CipherDAG 预设（含 SPN/ARX/AND-RX/SHIFT/Feistel）一键编译导出为标准 DIMACS CNF、SMT-LIB2 QF_BV、CPLEX LP
+    与 MiniZinc 并用 PySAT/Z3 实测求解。
   repo_url: https://github.com/haofanxingchen/LLM-for-mima
   path: src/symagent/analysis/model_exporter.py
   tags:
@@ -946,8 +945,7 @@ templates:
   category: cipher-reference
   language: C / Python
   solver: none
-  description: Avanzi 等 ToSC 2023 QARMAv2-64/128 低延迟可调分组密码官方参考实现；本平台 ciphers/qarmav2.py 与 spn_ciphers.py
-    已完整集成。
+  description: Avanzi 等 ToSC 2023 QARMAv2-64/128 低延迟可调分组密码官方参考实现；本平台 ciphers/qarmav2.py 与 spn_ciphers.py 已完整集成。
   repo_url: https://github.com/qarma-cipher/qarmav2
   path: src/symagent/ciphers/qarmav2.py
   tags:
@@ -960,8 +958,8 @@ templates:
   category: cipher-reference
   language: C / Python
   solver: none
-  description: NIST 轻量级密码最终标准 Ascon-128/128a/Hash/XOF 官方参考库；本平台 ciphers/ascon.py 与 ciphers/isap.py 均复用其精确
-    320 位置换。
+  description: NIST 轻量级密码最终标准 Ascon-128/128a/Hash/XOF 官方参考库；本平台 ciphers/ascon.py 与 ciphers/isap.py 均复用其精确 320
+    位置换。
   repo_url: https://github.com/ascon/ascon-c
   path: src/symagent/ciphers/ascon.py
   tags:
@@ -975,8 +973,8 @@ templates:
   category: cipher-reference
   language: C / Python
   solver: none
-  description: NIST LWC 决赛并行轻量 AEAD 方案 Elephant v2 官方参考代码；本平台 ciphers/elephant.py 与 ciphers/spongent.py
-    实现 Elephant-160-v2。
+  description: NIST LWC 决赛并行轻量 AEAD 方案 Elephant v2 官方参考代码；本平台 ciphers/elephant.py 与 ciphers/spongent.py 实现
+    Elephant-160-v2。
   repo_url: https://github.com/TimBeyne/Elephant
   path: src/symagent/ciphers/elephant.py
   tags:
@@ -990,8 +988,8 @@ templates:
   category: cipher-reference
   language: C / Python
   solver: none
-  description: NIST LWC 决赛可调分组密码认证加密方案 Romulus v1.3 参考仓库；本平台 ciphers/romulus.py 内置完整 40 轮 Skinny-128-384+
-    与 Romulus-N。
+  description: NIST LWC 决赛可调分组密码认证加密方案 Romulus v1.3 参考仓库；本平台 ciphers/romulus.py 内置完整 40 轮 Skinny-128-384+ 与
+    Romulus-N。
   repo_url: https://github.com/romulusae/romulus
   path: src/symagent/ciphers/romulus.py
   tags:
@@ -1107,8 +1105,8 @@ templates:
   category: quantum-analysis
   language: Python
   solver: Analytical Circuit Model
-  description: 面向 13 种对称原语（AES-128/192/256、SM4、ChaCha20、Ascon、Saturnin-256、SHA-256/SHA3-256 等）精确核算无约束及
-    NIST MAXDEPTH (2^40/2^64/2^96) 并行 Grover T-门与 DW-cost，并集成 BHT vs CNS 量子碰撞与 Simon/GMS Q2 评估。
+  description: 面向 13 种对称原语（AES-128/192/256、SM4、ChaCha20、Ascon、Saturnin-256、SHA-256/SHA3-256 等）精确核算无约束及 NIST
+    MAXDEPTH (2^40/2^64/2^96) 并行 Grover T-门与 DW-cost，并集成 BHT vs CNS 量子碰撞与 Simon/GMS Q2 评估。
   repo_url: https://github.com/haofanxingchen/LLM-for-mima
   path: src/symagent/analysis/quantum_analyzer.py
   tags:
@@ -1156,8 +1154,8 @@ templates:
   category: algebraic-cryptanalysis
   language: Python
   solver: GF(2) / F_p Linear Algebra + Cantor-Zassenhaus
-  description: 集成精确 GF(2) 布尔函数代数免疫度与零化子求解、Courtois–Meier LFSR 线性化初态 100% 恢复、F_p 单变量插值 + Cantor–Zassenhaus
-    CICO 全根求解、Macaulay 矩阵秩核验与 7 种 AO/ZK 原语 FreeLunch/Graeffe 复杂度矩阵。
+  description: 集成精确 GF(2) 布尔函数代数免疫度与零化子求解、Courtois–Meier LFSR 线性化初态 100% 恢复、F_p 单变量插值 + Cantor–Zassenhaus CICO
+    全根求解、Macaulay 矩阵秩核验与 7 种 AO/ZK 原语 FreeLunch/Graeffe 复杂度矩阵。
   repo_url: https://github.com/haofanxingchen/LLM-for-mima
   path: src/symagent/analysis/algebraic_stream_ao.py
   tags:
@@ -1203,8 +1201,7 @@ templates:
   category: solver-engine
   language: Python
   solver: 2-State Carry Transfer Matrix
-  description: 基于 2 状态进位转移矩阵精确实现 Wallén（FSE 2003）/ Schulte-Geers 模 2^n 加法线性相关性 LAC+(u,v,w) 计算，并经 2^(2n)
-    真值表穷举核验零误差。
+  description: 基于 2 状态进位转移矩阵精确实现 Wallén（FSE 2003）/ Schulte-Geers 模 2^n 加法线性相关性 LAC+(u,v,w) 计算，并经 2^(2n) 真值表穷举核验零误差。
   repo_url: https://github.com/haofanxingchen/LLM-for-mima
   path: src/symagent/analysis/arx_dl_analyzer.py
   tags:
@@ -1234,8 +1231,8 @@ templates:
   category: solver-engine
   language: Python
   solver: Exhaustive Algebraic Proof
-  description: 在随机 8-bit 双射 F 函数上穷举验证全部 65,536 输入对的 Knudsen 5 轮 Feistel 不可能差分 (a,0)-/->(0,a) 零命中定理，并汇总
-    Camellia/MIBS/LBlock/TWINE/CLEFIA/Skipjack 结构目录。
+  description: 在随机 8-bit 双射 F 函数上穷举验证全部 65,536 输入对的 Knudsen 5 轮 Feistel 不可能差分 (a,0)-/->(0,a) 零命中定理，并汇总 Camellia/MIBS/LBlock/TWINE/CLEFIA/Skipjack
+    结构目录。
   repo_url: https://github.com/haofanxingchen/LLM-for-mima
   path: src/symagent/analysis/arx_dl_analyzer.py
   tags:
@@ -1248,8 +1245,8 @@ templates:
   category: sbox-analysis
   language: Python
   solver: Exact Bucket Reduction
-  description: 利用代数恒等式 h_{no}(x)=S^{-1}(S(x)⊕no)⊕x 桶归约将 8-bit 精确回旋镖连通表（EUROCRYPT 2018 BCT）计算从 2^24 降至
-    O(2^16) 毫秒级，实证全部 8 个 GF(2^8) 逆元 S 盒精确 β=6。
+  description: 利用代数恒等式 h_{no}(x)=S^{-1}(S(x)⊕no)⊕x 桶归约将 8-bit 精确回旋镖连通表（EUROCRYPT 2018 BCT）计算从 2^24 降至 O(2^16)
+    毫秒级，实证全部 8 个 GF(2^8) 逆元 S 盒精确 β=6。
   repo_url: https://github.com/haofanxingchen/LLM-for-mima
   path: src/symagent/analysis/connectivity_analyzer.py
   tags:
@@ -1279,8 +1276,8 @@ templates:
   category: sbox-analysis
   language: Python
   solver: Fast Walsh-Hadamard Transform
-  description: 利用恒等式 DLCT(Δ,λ)=FWHT(DDT[Δ,·])[λ]/2 在毫秒内精确计算任意 4–8 bit S 盒全部 256×256 差分-线性连通表（Bar-On et
-    al. EUROCRYPT 2019），实证 AES 精确 DLU=16 与 PRESENT 全偏置 DLU=8。
+  description: 利用恒等式 DLCT(Δ,λ)=FWHT(DDT[Δ,·])[λ]/2 在毫秒内精确计算任意 4–8 bit S 盒全部 256×256 差分-线性连通表（Bar-On et al.
+    EUROCRYPT 2019），实证 AES 精确 DLU=16 与 PRESENT 全偏置 DLU=8。
   repo_url: https://github.com/haofanxingchen/LLM-for-mima
   path: src/symagent/analysis/connectivity_analyzer.py
   tags:
@@ -1309,8 +1306,8 @@ templates:
   category: stream-cryptanalysis
   language: Python
   solver: Belief-Propagation LLR Decoding
-  description: 实现 Meier–Staffelbach（JoC 1989）权重 3 校验方程快速相关攻击：在 15% 噪声密钥流上通过多轮迭代对数似然比信念传播将误码从 77 比特降至 0
-    并 100% 精确恢复 15-bit LFSR 初态。
+  description: 实现 Meier–Staffelbach（JoC 1989）权重 3 校验方程快速相关攻击：在 15% 噪声密钥流上通过多轮迭代对数似然比信念传播将误码从 77 比特降至 0 并 100%
+    精确恢复 15-bit LFSR 初态。
   repo_url: https://github.com/haofanxingchen/LLM-for-mima
   path: src/symagent/analysis/algebraic_stream_ao.py
   tags:
@@ -1339,8 +1336,8 @@ templates:
   category: mode-cryptanalysis
   language: Python
   solver: Chosen-Message Forgery
-  description: 端到端演示 Bellare–Kilian–Rogaway 原始单密钥 CBC-MAC 2 次查询拼接伪造 T(M1‖(M2⊕T1))=T2，并现场核验 ISO 9797-1
-    Alg. 2 双密钥 ECBC-MAC 与 OMAC1/CMAC 的完全防御。
+  description: 端到端演示 Bellare–Kilian–Rogaway 原始单密钥 CBC-MAC 2 次查询拼接伪造 T(M1‖(M2⊕T1))=T2，并现场核验 ISO 9797-1 Alg.
+    2 双密钥 ECBC-MAC 与 OMAC1/CMAC 的完全防御。
   repo_url: https://github.com/haofanxingchen/LLM-for-mima
   path: src/symagent/ciphers/aes_cbc_mac.py
   tags:
@@ -1371,8 +1368,8 @@ templates:
   category: zk-cryptanalysis
   language: Python
   solver: Prime-Field Algebra over F_{2^64-2^32+1}
-  description: 集成四款前沿 64-bit Goldilocks 素域算术友好原语（Hydra 滚动二次 Lai-Massey、Arion GTDS、Tip5 查表混合与 Rescue-XLIX
-    STARK 交替幂盒）及其精确双射求逆与代数安全审计。
+  description: 集成四款前沿 64-bit Goldilocks 素域算术友好原语（Hydra 滚动二次 Lai-Massey、Arion GTDS、Tip5 查表混合与 Rescue-XLIX STARK
+    交替幂盒）及其精确双射求逆与代数安全审计。
   repo_url: https://github.com/haofanxingchen/LLM-for-mima
   path: src/symagent/ciphers/rescue_xlix.py
   tags:
@@ -1389,8 +1386,8 @@ templates:
   category: research-infrastructure
   language: Python
   solver: Graph Analytics + Citation Export
-  description: 支持按算法或关键词一键导出全库所有核验文献的标准 LaTeX BibTeX（docs/bibliography.bib / /api/bibliography.bib），并自动构建
-    0 孤立论文的全库交互式语义知识图谱。
+  description: 支持按算法或关键词一键导出全库所有核验文献的标准 LaTeX BibTeX（docs/bibliography.bib / /api/bibliography.bib），并自动构建 0
+    孤立论文的全库交互式语义知识图谱。
   repo_url: https://github.com/haofanxingchen/LLM-for-mima
   path: src/symagent/bibtex_export.py
   tags:
@@ -1404,8 +1401,8 @@ templates:
   category: formal-prover
   language: Python
   solver: OR-Tools CP-SAT + 5-Symbol U-Method
-  description: 面向 8 种 SPN（CP-SAT INFEASIBLE 证明+阳性对照）与 6 种广义 Feistel（Feistel 5r / CLEFIA 9r / Lilliput
-    8r / LBlock 14r / TWINE 14r / WARP 21r）的自动化截断不可能差分与零相关线性形式化证明器。
+  description: 面向 8 种 SPN（CP-SAT INFEASIBLE 证明+阳性对照）与 6 种广义 Feistel（Feistel 5r / CLEFIA 9r / Lilliput 8r /
+    LBlock 14r / TWINE 14r / WARP 21r）的自动化截断不可能差分与零相关线性形式化证明器。
   repo_url: https://github.com/haofanxingchen/LLM-for-mima
   path: src/symagent/analysis/impossible_zc_analyzer.py
   tags:
@@ -1420,8 +1417,8 @@ templates:
   category: formal-prover
   language: Python
   solver: Exact GF(2)^n Coset Search + OR-Tools CP-SAT
-  description: 穷举 32×4-bit 真实 S 盒 65 个子空间陪集，现场证明 MIDORI-64 全 16 轮二次非线性不变量（2^64 弱密钥）、PRINTcipher-48 全 48
-    轮余维 30 不变仿射子空间及 AES-128 3 轮子空间零和轨迹。
+  description: 穷举 32×4-bit 真实 S 盒 65 个子空间陪集，现场证明 MIDORI-64 全 16 轮二次非线性不变量（2^64 弱密钥）、PRINTcipher-48 全 48 轮余维
+    30 不变仿射子空间及 AES-128 3 轮子空间零和轨迹。
   repo_url: https://github.com/haofanxingchen/LLM-for-mima
   path: src/symagent/analysis/invariant_subspace_prover.py
   tags:
@@ -1454,8 +1451,8 @@ templates:
   category: sbox-analysis
   language: Python
   solver: Bucket Reduction + FWHT(DDT)
-  description: 通过快速桶归约与 FWHT(DDT) 恒等式在毫秒级精确求解全库 56 个真实 S 盒（32×4-bit + 24×8-bit）的回旋镖连通表 BCT、Feistel 回旋镖
-    FBCT 与差分-线性连通表 DLCT。
+  description: 通过快速桶归约与 FWHT(DDT) 恒等式在毫秒级精确求解全库 56 个真实 S 盒（32×4-bit + 24×8-bit）的回旋镖连通表 BCT、Feistel 回旋镖 FBCT
+    与差分-线性连通表 DLCT。
   repo_url: https://github.com/haofanxingchen/LLM-for-mima
   path: src/symagent/analysis/connectivity_analyzer.py
   tags:
@@ -1499,8 +1496,8 @@ templates:
   category: aead-reference
   language: Python
   solver: AES-CMAC Subkey Derivation + AES-256-GCM
-  description: 实现 Filippo Valsorda C2SP 2024 XAES-256-GCM（192-bit 扩展随机 Nonce），消除标准 96-bit GCM 随机 Nonce
-    2^32 生日碰撞风险。
+  description: 实现 Filippo Valsorda C2SP 2024 XAES-256-GCM（192-bit 扩展随机 Nonce），消除标准 96-bit GCM 随机 Nonce 2^32
+    生日碰撞风险。
   repo_url: https://github.com/haofanxingchen/LLM-for-mima
   path: src/symagent/ciphers/xaes_256_gcm.py
   tags:
@@ -1528,8 +1525,7 @@ templates:
   category: lwc-reference
   language: Python
   solver: Little-Endian Ascon-p[12/8]
-  description: 完整覆盖 2025 年定稿 NIST SP 800-232 轻量级国标三大原语（Ascon-AEAD128、Ascon-Hash256、Ascon-XOF128）官方小端序
-    IV 与域隔离位。
+  description: 完整覆盖 2025 年定稿 NIST SP 800-232 轻量级国标三大原语（Ascon-AEAD128、Ascon-Hash256、Ascon-XOF128）官方小端序 IV 与域隔离位。
   repo_url: https://github.com/haofanxingchen/LLM-for-mima
   path: src/symagent/ciphers/ascon_aead128.py
   tags:
@@ -1601,8 +1597,8 @@ templates:
   category: mac-reference
   language: Python
   solver: OMAC1 over 3DES with R_64=0x1B
-  description: 实现 64-bit 分组密码 3DES-CMAC 并逐比特校验 NIST SP 800-38B §D.2 Examples 13/14，直观对比 64-bit 2^32 生日界与
-    128-bit AES-CMAC。
+  description: 实现 64-bit 分组密码 3DES-CMAC 并逐比特校验 NIST SP 800-38B §D.2 Examples 13/14，直观对比 64-bit 2^32 生日界与 128-bit
+    AES-CMAC。
   repo_url: https://github.com/haofanxingchen/LLM-for-mima
   path: src/symagent/ciphers/cmac_tdes.py
   tags:
@@ -1613,8 +1609,7 @@ templates:
   - NIST-SP-800-38B
   - implemented
 - slug: symagent-sm4-full-modes-gbt17964
-  name: SymAgent GB/T 17964 Complete SM4 Modes Suite (CBC / CTR / OFB / CFB / GCM / CCM / CMAC / GMAC
-    / XTS)
+  name: SymAgent GB/T 17964 Complete SM4 Modes Suite (CBC / CTR / OFB / CFB / GCM / CCM / CMAC / GMAC / XTS)
   category: cipher-reference
   language: Python
   solver: Pure-Python SM4 + OpenSSL Cross-Audit
@@ -1649,8 +1644,8 @@ templates:
   category: attack-lab
   language: Python
   solver: GF(2^128) Forbidden / Padding Oracle / OCB2 / SHA-256 Extension
-  description: 实时复现 6 大经典工作模式/AEAD/哈希攻击（CBC 填充预言机、GCM Nonce 重用 Forbidden、CBC-MAC 拼接伪造、CRYPTO 2019 OCB2
-    单查询伪造、CTR 篡改、SHA-256 无密钥长度扩展）及现代免疫原语对照。
+  description: 实时复现 6 大经典工作模式/AEAD/哈希攻击（CBC 填充预言机、GCM Nonce 重用 Forbidden、CBC-MAC 拼接伪造、CRYPTO 2019 OCB2 单查询伪造、CTR
+    篡改、SHA-256 无密钥长度扩展）及现代免疫原语对照。
   repo_url: https://github.com/haofanxingchen/LLM-for-mima
   path: src/symagent/analysis/aead_mode_security_lab.py
   tags:
@@ -1768,8 +1763,7 @@ templates:
   category: mac-reference
   language: Python
   solver: 8-Round vs 12-Round ARX Permutation MAC
-  description: 独立实现 SAC 2014 原版 8 轮 Chaskey-8，用于直接对照 EUROCRYPT 2016 7/8 轮划分差分-线性攻击及 ISO 29192-6 12 轮加固版
-    Chaskey-LTS。
+  description: 独立实现 SAC 2014 原版 8 轮 Chaskey-8，用于直接对照 EUROCRYPT 2016 7/8 轮划分差分-线性攻击及 ISO 29192-6 12 轮加固版 Chaskey-LTS。
   repo_url: https://github.com/haofanxingchen/LLM-for-mima
   path: src/symagent/ciphers/chaskey_8.py
   tags:
@@ -1818,8 +1812,8 @@ templates:
   category: mac-reference
   language: Python
   solver: ZUC-128 Keystream + Bit-Level Universal Hash MAC
-  description: 纯 Python 完整实现 3GPP 4G LTE / 5G NR 完整性保护算法 128-EIA3 (128-NIA3)，逐比特通过 TS 35.223 Test Set
-    1 (c8a9595e) 官方向量。
+  description: 纯 Python 完整实现 3GPP 4G LTE / 5G NR 完整性保护算法 128-EIA3 (128-NIA3)，逐比特通过 TS 35.223 Test Set 1 (c8a9595e)
+    官方向量。
   repo_url: https://github.com/haofanxingchen/LLM-for-mima
   path: src/symagent/ciphers/zuc_eia3.py
   tags:
@@ -1879,8 +1873,7 @@ templates:
   category: hash-reference
   language: Python
   solver: Keccak-f[1600] r=832/576 Sponge & 72-Byte Block HMAC
-  description: 补齐全部 6/6 独立 NIST FIPS 202 SHA-3/SHAKE 原语并配套 72 字节块长 HMAC-SHA3-512，逐比特对齐 hashlib 与 stdlib
-    hmac。
+  description: 补齐全部 6/6 独立 NIST FIPS 202 SHA-3/SHAKE 原语并配套 72 字节块长 HMAC-SHA3-512，逐比特对齐 hashlib 与 stdlib hmac。
   repo_url: https://github.com/haofanxingchen/LLM-for-mima
   path: src/symagent/ciphers/hmac_sha3_512.py
   tags:
@@ -1973,8 +1966,7 @@ templates:
   category: mac-reference
   language: Python
   solver: 12-Round Ascon-p Keyed Sponge PRF & Single-Call Short PRF
-  description: 实现 CT-RSA 2024 Ascon-Prf（逐比特对齐官方向量 4198e92c3f210c7b...）与极速单置换 Ascon-PrfShort（<=128-bit
-    输入）。
+  description: 实现 CT-RSA 2024 Ascon-Prf（逐比特对齐官方向量 4198e92c3f210c7b...）与极速单置换 Ascon-PrfShort（<=128-bit 输入）。
   repo_url: https://github.com/haofanxingchen/LLM-for-mima
   path: src/symagent/ciphers/ascon_prf.py
   tags:
@@ -2004,8 +1996,7 @@ templates:
   category: cipher-reference
   language: Python
   solver: Variable-Block Unbalanced Feistel ARX & 32/64-bit Short-Input PRF
-  description: 实现 Wheeler-Needham 1998 XXTEA（含 Yarrkov 2010 q=6+floor(52/n) 循环坍缩分析）与 Aumasson-Bernstein
-    HalfSipHash-2-4。
+  description: 实现 Wheeler-Needham 1998 XXTEA（含 Yarrkov 2010 q=6+floor(52/n) 循环坍缩分析）与 Aumasson-Bernstein HalfSipHash-2-4。
   repo_url: https://github.com/haofanxingchen/LLM-for-mima
   path: src/symagent/ciphers/xxtea.py
   tags:
@@ -2019,8 +2010,7 @@ templates:
   category: cipher-reference
   language: Python
   solver: 8-Round Split-Tweak Balanced Feistel FPE (NIST Vector Exact)
-  description: 逐比特复现已被 SP 800-38G Rev.1 移除的 8 轮拆分调柄 FPE 算法 AES-FF3-1（命中官方向量 750918814058654607），与 AES-FF1
-    构成对照。
+  description: 逐比特复现已被 SP 800-38G Rev.1 移除的 8 轮拆分调柄 FPE 算法 AES-FF3-1（命中官方向量 750918814058654607），与 AES-FF1 构成对照。
   repo_url: https://github.com/haofanxingchen/LLM-for-mima
   path: src/symagent/ciphers/aes_ff3_1.py
   tags:
@@ -2077,8 +2067,8 @@ templates:
   category: cipher-reference
   language: Python
   solver: 64-Bit Legacy vs 128-Bit AES-Finalist CBC Reference
-  description: 提供 DES-CBC、3DES-CBC、Blowfish-CBC 三款 64-bit 高危 Sweet32 历史模式与 Twofish-CBC、Serpent-CBC 两款
-    128-bit AES 决赛选手模式对照实现。
+  description: 提供 DES-CBC、3DES-CBC、Blowfish-CBC 三款 64-bit 高危 Sweet32 历史模式与 Twofish-CBC、Serpent-CBC 两款 128-bit
+    AES 决赛选手模式对照实现。
   repo_url: https://github.com/haofanxingchen/LLM-for-mima
   path: src/symagent/ciphers/serpent_cbc.py
   tags:
@@ -2088,4 +2078,149 @@ templates:
   - Twofish-CBC
   - Serpent-CBC
   - Sweet32
+  - implemented
+- slug: symagent-quantum-circuit-depth-lab
+  name: 'SymAgent Engine #46 Quantum Circuit Depth, Simon Q2 & Cross-Family SAC Avalanche Lab'
+  category: cryptanalysis-engine
+  language: Python
+  solver: NIST MAXDEPTH Grover T-Depth Matrix + Live GF(2) Simon Q2 + Multi-Family SAC/BIC Audit
+  description: '平台第 46 号核心分析引擎（MCP #38）：覆盖 AES/SM4/Kuznyechik/Ascon/SHA3/Present Grover T-depth 成本矩阵、实时 GF(2)
+    Simon Q2 周期恢复攻击、跨家族雪崩/SAC 统计与 GOST/SM4/BLAKE2 模式实测。'
+  repo_url: https://github.com/haofanxingchen/LLM-for-mima
+  path: src/symagent/analysis/quantum_circuit_depth_lab.py
+  tags:
+  - Quantum
+  - Grover
+  - Simon-Q2
+  - Avalanche
+  - SAC
+  - Engine-46
+  - implemented
+- slug: symagent-gost-r3413-kuznyechik-cmac
+  name: SymAgent GOST R 34.13-2015 Kuznyechik-CMAC (OMAC1) Reference
+  category: mac-reference
+  language: Python
+  solver: 128-bit GF(2^128) Rb=0x87 OMAC1 over Kuznyechik
+  description: 逐比特复现俄罗斯联邦标准 GOST R 34.13-2015 §5.6 Kuznyechik-CMAC，精确命中 §A.1.6 官方测试向量 336f4d296059fbe34ddeb35b37749c67。
+  repo_url: https://github.com/haofanxingchen/LLM-for-mima
+  path: src/symagent/ciphers/kuznyechik_cmac.py
+  tags:
+  - Kuznyechik-CMAC
+  - GOST-R-34.13
+  - OMAC1
+  - MAC
+  - implemented
+- slug: symagent-gost-r3413-kuznyechik-ctr-cbc
+  name: SymAgent GOST R 34.13-2015 Kuznyechik-CTR & Kuznyechik-CBC Reference
+  category: cipher-reference
+  language: Python
+  solver: 128-bit GOST CTR & CBC Modes over Kuznyechik
+  description: 完整实现 GOST R 34.13-2015 §5.2 Kuznyechik-CTR 与 §5.5 Kuznyechik-CBC 128-bit 分组工作模式。
+  repo_url: https://github.com/haofanxingchen/LLM-for-mima
+  path: src/symagent/ciphers/kuznyechik_ctr.py
+  tags:
+  - Kuznyechik-CTR
+  - Kuznyechik-CBC
+  - GOST-R-34.13
+  - implemented
+- slug: symagent-gost-r3413-magma-cmac-ctr
+  name: SymAgent GOST R 34.13-2015 Magma-CMAC & Magma-CTR Reference
+  category: cipher-reference
+  language: Python
+  solver: 64-bit Rb=0x1B OMAC1 & CTR over Magma
+  description: 实现 64-bit 俄罗斯标准分组密码 Magma 的 OMAC1/CMAC 与 CTR 工作模式，用于对比 2^32 64-bit 生日边界与 128-bit Kuznyechik。
+  repo_url: https://github.com/haofanxingchen/LLM-for-mima
+  path: src/symagent/ciphers/magma_cmac.py
+  tags:
+  - Magma-CMAC
+  - Magma-CTR
+  - GOST-R-34.13
+  - 64-bit
+  - implemented
+- slug: symagent-rfc7836-hmac-streebog
+  name: SymAgent RFC 7836 HMAC-Streebog-256 / 512 Reference
+  category: mac-reference
+  language: Python
+  solver: 64-Byte Block RFC 2104 HMAC over GOST R 34.11-2012 Streebog
+  description: 按 IETF RFC 7836 实现基于 Streebog-256 与 Streebog-512 的双变体 HMAC 认证码。
+  repo_url: https://github.com/haofanxingchen/LLM-for-mima
+  path: src/symagent/ciphers/hmac_streebog.py
+  tags:
+  - HMAC-Streebog
+  - RFC-7836
+  - GOST
+  - MAC
+  - implemented
+- slug: symagent-sm4-siv-nmr-aead
+  name: SymAgent SM4-SIV-256 Nonce-Misuse-Resistant AEAD Reference
+  category: aead-reference
+  language: Python
+  solver: RFC 5297 S2V (SM4-CMAC) + SM4-CTR Deterministic AEAD
+  description: 实现基于国密 SM4 的 256-bit 双密钥抗 Nonce 重用认证加密模式 SM4-SIV（S2V + CTR），即使 Nonce 重复亦不泄露明文异或。
+  repo_url: https://github.com/haofanxingchen/LLM-for-mima
+  path: src/symagent/ciphers/sm4_siv.py
+  tags:
+  - SM4-SIV
+  - SIV
+  - NMR-AEAD
+  - SM4
+  - implemented
+- slug: symagent-sm4-ocb3-rfc7253
+  name: SymAgent SM4-128-OCB3 (RFC 7253 Verified Engine) Reference
+  category: aead-reference
+  language: Python
+  solver: Single-Pass RFC 7253 OCB3 Engine Instantiated with SM4
+  description: 完整实现经 PyCryptodome AES-OCB3 逐比特验证的通用 RFC 7253 OCB3 内核，并以国密 SM4 实例化为高性能单遍认证加密算法。
+  repo_url: https://github.com/haofanxingchen/LLM-for-mima
+  path: src/symagent/ciphers/sm4_ocb.py
+  tags:
+  - SM4-OCB
+  - OCB3
+  - RFC-7253
+  - AEAD
+  - SM4
+  - implemented
+- slug: symagent-seed-gcm-kisa
+  name: SymAgent KISA SEED-128-GCM Authenticated Encryption Reference
+  category: aead-reference
+  language: Python
+  solver: SP 800-38D GHASH + GCTR over 16-Round KISA SEED-128
+  description: 补齐韩国国家标准 SEED 分组密码的并行认证加密模式 SEED-128-GCM，并支持 GHASH Forbidden Attack 演示对比。
+  repo_url: https://github.com/haofanxingchen/LLM-for-mima
+  path: src/symagent/ciphers/seed_gcm.py
+  tags:
+  - SEED-GCM
+  - KISA
+  - GCM
+  - AEAD
+  - implemented
+- slug: symagent-aes-finalist-ctr-suite
+  name: SymAgent Twofish-128-CTR & Serpent-128-CTR Reference Suite
+  category: cipher-reference
+  language: Python
+  solver: SP 800-38A Parallel CTR over AES Finalists Twofish & Serpent
+  description: 为两位 128-bit AES 决赛高冗余分组密码 Twofish 与 Serpent 提供标准并行计数器模式 CTR 实现。
+  repo_url: https://github.com/haofanxingchen/LLM-for-mima
+  path: src/symagent/ciphers/serpent_ctr.py
+  tags:
+  - Twofish-CTR
+  - Serpent-CTR
+  - AES-Finalist
+  - CTR
+  - implemented
+- slug: symagent-sha3-kdf-and-hmac-blake2b
+  name: SymAgent Complete SHA-3 KDF Suite (HKDF-SHA3-512, PBKDF2-SHA3-256/512) & HMAC-BLAKE2b
+  category: kdf-reference
+  language: Python
+  solver: Keccak-f[1600] HKDF/PBKDF2 + 128B-Block ARX HMAC-BLAKE2b
+  description: 补齐 HKDF-SHA3-512、PBKDF2-SHA3-256/512 与 HMAC-BLAKE2b 四款现代化 KDF/MAC 原语，全部逐比特通过 OpenSSL/stdlib
+    核验。
+  repo_url: https://github.com/haofanxingchen/LLM-for-mima
+  path: src/symagent/ciphers/hkdf_sha3_512.py
+  tags:
+  - HKDF-SHA3-512
+  - PBKDF2-SHA3
+  - HMAC-BLAKE2b
+  - KDF
+  - MAC
   - implemented

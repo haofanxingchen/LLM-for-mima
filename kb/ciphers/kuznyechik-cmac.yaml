@@ -1,0 +1,48 @@
+cipher:
+  slug: kuznyechik-cmac
+  name: Kuznyechik-CMAC (GOST R 34.13-2015 OMAC1)
+  family: mac
+  structure: CMAC / OMAC1 over SPN
+  block_bits: 128
+  key_bits: 256
+  rounds: 10
+  year: 2015
+  standard: TC26 / Rosstandart
+  verified: true
+  description: Russian national standard GOST R 34.13-2015 §5.6 OMAC1/CMAC over 10-round 128-bit SPN Kuznyechik.
+  spec:
+    block_bits: 128
+    key_bits: 256
+    rounds: 10
+    sbox_bits: 8
+    round_function: CMAC / OMAC1 over SPN
+    key_schedule: 256-bit key schedule / mode derivation
+    round_constants: TC26 / Rosstandart standard constants / domain tags
+    linear_layer: Kuznyechik GF(2^8) 16-byte MDS L + OMAC1 K1/K2 (0x87)
+variants:
+- name: Kuznyechik-CMAC
+  block_bits: 128
+  key_bits: 256
+  rounds: 10
+  notes: Russian national standard GOST R 34.13-2015 §5.6 OMAC1/CMAC over 10-round 128-bit SPN Kuznyechik.
+components:
+- kind: mac_construction
+  name: Kuznyechik-CMAC (GOST R 34.13-2015 OMAC1)
+  source: TC26 / Rosstandart
+  spec:
+    block_bits: 128
+    key_bits: 256
+    rounds: 10
+test_vectors:
+- variant: Kuznyechik-CMAC
+  key_hex: 8899aabbccddeeff0011223344556677fedcba98765432100123456789abcdef
+  plaintext_hex: 1122334455667700ffeeddccbbaa998800112233445566778899aabbcceeff0a112233445566778899aabbcceeff0a002233445566778899aabbcceeff0a0011
+  ciphertext_hex: 336f4d296059fbe34ddeb35b37749c67
+  source: GOST R 34.13-2015 §A.1.6 (prefix 336f4d296059fbe3)
+  verified: true
+- variant: Kuznyechik-CMAC
+  key_hex: 8899aabbccddeeff0011223344556677fedcba98765432100123456789abcdef
+  plaintext_hex: 00112233445566778899aabbccddeeff
+  ciphertext_hex: 819576462ed5132ba9cf0c34168c2859
+  source: GOST R 34.13-2015 Kuznyechik-CMAC single-block KAT
+  verified: true

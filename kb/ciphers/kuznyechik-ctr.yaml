@@ -1,0 +1,50 @@
+cipher:
+  slug: kuznyechik-ctr
+  name: Kuznyechik-CTR (GOST R 34.13-2015)
+  family: block
+  structure: CTR mode over SPN
+  block_bits: 128
+  key_bits: 256
+  rounds: 10
+  year: 2015
+  standard: TC26 / Rosstandart
+  verified: true
+  description: GOST R 34.13-2015 counter mode over Kuznyechik-128/256.
+  spec:
+    block_bits: 128
+    key_bits: 256
+    rounds: 10
+    sbox_bits: 8
+    round_function: CTR mode over SPN
+    key_schedule: 256-bit key schedule / mode derivation
+    round_constants: TC26 / Rosstandart standard constants / domain tags
+    linear_layer: MDS / Mode chaining
+variants:
+- name: Kuznyechik-CTR
+  block_bits: 128
+  key_bits: 256
+  rounds: 10
+  notes: GOST R 34.13-2015 counter mode over Kuznyechik-128/256.
+components:
+- kind: block_construction
+  name: Kuznyechik-CTR (GOST R 34.13-2015)
+  source: TC26 / Rosstandart
+  spec:
+    block_bits: 128
+    key_bits: 256
+    rounds: 10
+test_vectors:
+- variant: Kuznyechik-CTR
+  key_hex: 8899aabbccddeeff0011223344556677fedcba98765432100123456789abcdef
+  plaintext_hex: 00112233445566778899aabbccddeeff0123456789abcdef0123456789abcdef
+  ciphertext_hex: 72f87cae80794f108595fbf8acdf009ce3c1fa86532bfd5890971e9068feb89f
+  source: GOST R 34.13-2015 §5.2 Kuznyechik-CTR 2-block KAT
+  verified: true
+  iv_hex: 101112131415161718191a1b1c1d1e1f
+- variant: Kuznyechik-CTR
+  key_hex: 8899aabbccddeeff0011223344556677fedcba98765432100123456789abcdef
+  plaintext_hex: 00112233445566778899aabbccddeeff0123456789abcdef
+  ciphertext_hex: 9ed94aa1158a4ed69b64698014d3b5de7fd20019306d89e3
+  source: GOST R 34.13-2015 §5.2 Kuznyechik-CTR 64-bit IV KAT
+  verified: true
+  iv_hex: 0123456789abcdef

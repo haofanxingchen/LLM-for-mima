@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% block title %}{{ platform_name }} · 📊 平台 16 大可复现科学基准证据报告{% endblock %}
+{% block title %}{{ platform_name }} · 📊 平台 17 大可复现科学基准证据报告{% endblock %}
 {% block content %}
 <section class="hero">
   <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:14px;flex-wrap:wrap">
@@ -39,10 +39,11 @@
 {% set e14 = report.get("experiment_14_kb_freshness_and_wave10") %}
 {% set e15 = report.get("experiment_15_fpe_sponge_wave11") %}
 {% set e16 = report.get("experiment_16_telecom_lab_and_300ciphers") %}
+{% set e17 = report.get("experiment_17_1000papers_and_quantum_lab") %}
 
 <div class="grid cols-4" style="margin-bottom:18px">
   <div class="card stat">
-    <div class="value">{{ 16 if e16 else (15 if e15 else (14 if e14 else (13 if e13 else 12))) }} / {{ 16 if e16 else (15 if e15 else (14 if e14 else (13 if e13 else 12))) }}</div>
+    <div class="value">{{ 17 if e17 else (16 if e16 else (15 if e15 else (14 if e14 else (13 if e13 else 12)))) }} / {{ 17 if e17 else (16 if e16 else (15 if e15 else (14 if e14 else (13 if e13 else 12)))) }}</div>
     <div class="label">完整复现实验套件</div>
     <div class="hint">全部实验独立核验通过</div>
   </div>
@@ -456,6 +457,28 @@
     <div class="card">
       <strong>300 算法里程碑 &amp; 12 维全量取证审计</strong>
       <div class="small muted">{{ k16.passed_checks }}/{{ k16.total_checks }} 零异常 · {{ k16.ciphers }} 算法 · {{ k16.papers }} 文献 · {{ k16.standards }} 标准 · {{ k16.templates }} 模板 · 9/9 Wave-12 现场向量全过 ✅</div>
+    </div>
+  </div>
+</section>
+{% endif %}
+{% if e17 %}
+<!-- Exp 17 -->
+<section class="card" id="exp17" style="margin-bottom:18px">
+  <h2>实验 17：{{ e17.title }} <span class="badge good">{{ '✅ ALL VERIFIED' if e17.all_verified else '⚠️' }}</span></h2>
+  {% set ql = e17.quantum_lab %}
+  {% set k17 = e17.kb_audit_14pt %}
+  <div class="grid cols-3" style="margin-bottom:12px">
+    <div class="card">
+      <strong>4 合 1 量子深度与雪崩实验室（/quantum-lab）</strong>
+      <div class="small muted">{{ ql.labs_verified }}/{{ ql.labs_total }} 通过 · Grover {{ ql.grover_primitives_count }} 原语 MAXDEPTH · Simon Q2 隐周期恢复={{ ql.simon_q2_period_exact }} · <a href="{{ url_for('quantum_lab_page') }}">打开量子实验室</a></div>
+    </div>
+    <div class="card">
+      <strong>跨家族 SAC 雪崩 &amp; GOST/SM4/BLAKE2 实测</strong>
+      <div class="small muted">{{ ql.avalanche_ciphers_count }} 家族 SAC 雪崩 · GOST R 34.13-2015 §A.1.6 Kuznyechik-CMAC={{ ql.gost_r3413_a16_exact }} · 7/7 Wave-13 现场向量全过 ✅</div>
+    </div>
+    <div class="card">
+      <strong>1,000 文献里程碑 &amp; 14 维全量取证审计</strong>
+      <div class="small muted">{{ k17.passed_checks }}/{{ k17.total_checks }} 零异常 · {{ k17.ciphers }} 算法 · {{ k17.papers }} 唯一文献 &amp; 复现 · {{ k17.standards }} 标准 · {{ k17.attacks }} 基准 · {{ k17.templates }} 模板 ✅</div>
     </div>
   </div>
 </section>

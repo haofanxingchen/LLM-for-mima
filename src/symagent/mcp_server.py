@@ -45,6 +45,7 @@ from .analysis import (
     neural_distinguisher,
     paper_repro_suite,
     quantum_analyzer,
+    quantum_circuit_depth_lab,
     rebound_analyzer,
     sbox_analyzer,
     sponge_zk_cryptanalysis_lab,
@@ -476,7 +477,7 @@ MCP_TOOLS: List[Dict[str, Any]] = [
     },
     {
         "name": "symagent_kb_freshness_audit",
-        "description": "Run SymAgent's 12-point deep forensic KB Truth, Consistency & Freshness Auditor across all ciphers, standards (SP 800-232 / RFC 10032 / RFC 9861 / SP 800-38G FF3 deprecation / ISO 29167), papers (real authors, 100% abstracts, cross-domain RFC/DOI/ePrint dedup), 3-way paper/SKILL.md/receipt sync, attack benchmarks, local code templates, capabilities coverage, and 2024-2026 frontier recency.",
+        "description": "Run SymAgent's 14-point deep forensic KB Truth, Consistency & Freshness Auditor across all ciphers, standards (SP 800-232 / RFC 10032 / RFC 9861 / SP 800-38G FF3 deprecation / ISO 29167), papers (real authors, 100% abstracts, cross-domain RFC/DOI/ePrint dedup), 3-way paper/SKILL.md/receipt sync, BibTeX & KG sync integrity, attack provenance & year hygiene, local code templates, capabilities coverage, and 2024-2026 frontier recency.",
         "inputSchema": {"type": "object", "properties": {}},
     },
     {
@@ -506,6 +507,16 @@ MCP_TOOLS: List[Dict[str, Any]] = [
             "type": "object",
             "properties": {
                 "mode": {"type": "string", "enum": ["all", "telecom_mac_trilogy", "legacy_mode_flaws", "hmac_kdf_equivalence", "wide_block_and_xxtea"], "default": "all"},
+            },
+        },
+    },
+    {
+        "name": "symagent_quantum_circuit_lab",
+        "description": "Run SymAgent's 4-in-1 Quantum Circuit Depth, Simon Q2 Period Recovery, Cross-Family SAC Avalanche & GOST/SM4/BLAKE2 Mode Lab: 16-cipher NIST PQ Level 1/3/5 Grover T-depth & MAXDEPTH penalties, live F_2 Gaussian-elimination Simon Q2 period recovery (Even-Mansour, 3r Feistel, CBC-MAC), 13-family Strict Avalanche Criterion (64b..1024b), and GOST R 34.13-2015 §A.1.6 Kuznyechik-CMAC / SM4-SIV vs SM4-OCB3 / SEED-GCM / HMAC-BLAKE2b audit.",
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "mode": {"type": "string", "enum": ["all", "grover_tdepth_nist_matrix", "simon_q2_period_recovery", "cross_family_avalanche_sac", "gost_sm4_blake2_mode_audit"], "default": "all"},
             },
         },
     },
@@ -913,6 +924,9 @@ def call_tool(name: str, arguments: Dict[str, Any], *, db_path: Optional[Path] =
 
         if name == "symagent_telecom_kdf_lab":
             return telecom_kdf_mode_lab.run_telecom_kdf_mode_lab(mode=str(args.get("mode") or "all"))
+
+        if name == "symagent_quantum_circuit_lab":
+            return quantum_circuit_depth_lab.run_quantum_circuit_depth_lab(mode=str(args.get("mode") or "all"))
 
         raise KeyError(f"unknown MCP tool: {name}")
     finally:

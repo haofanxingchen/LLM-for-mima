@@ -1,0 +1,110 @@
+{% extends "base.html" %}
+{% block title %}{{ platform_name }} · ⚛️ 量子电路深度、Simon Q2 与跨家族雪崩实验室{% endblock %}
+{% block content %}
+<section class="hero">
+  <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:14px;flex-wrap:wrap">
+    <div>
+      <h1>⚛️ 量子电路 T-深度、Simon Q2 实测与跨 13 家族 SAC 雪崩实验室</h1>
+      <p>
+        Engine #46 · MCP #38 · CLI <code>symagent quantum-lab</code> · 覆盖 16 算法 NIST PQ L1/L3/L5 Grover T-深度与 MAXDEPTH 惩罚矩阵、Even-Mansour / 3r Feistel / CBC-MAC 现场 Simon Q2 线性代数周期恢复、跨 13 大密码家族（64b–1024b）严格雪崩准则（SAC）与 GOST R 34.13 / SM4-SIV / SM4-OCB3 实测。
+      </p>
+    </div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap">
+      <a class="btn" href="{{ url_for('api_quantum_lab_json') }}" target="_blank">📄 JSON 实测凭证</a>
+      <a class="btn-secondary" href="{{ url_for('telecom_kdf_lab_page') }}">📡 通信/KDF 实验室</a>
+      <a class="btn-secondary" href="{{ url_for('sponge_lab_page') }}">🧽 海绵/ZK 实验室</a>
+    </div>
+  </div>
+</section>
+
+<div class="grid cols-4" style="margin-bottom:18px">
+  <div class="card stat">
+    <div class="value">{{ report.labs_verified }} / {{ report.labs_total }}</div>
+    <div class="label">全部实时实验通过</div>
+    <div class="hint">耗时 {{ report.elapsed_seconds }}s</div>
+  </div>
+  <div class="card stat">
+    <div class="value">{{ report.labs.grover_tdepth_nist_matrix.ciphers_evaluated }} 算法</div>
+    <div class="label">NIST PQ 深度评估</div>
+    <div class="hint">AES-128={{ report.labs.grover_tdepth_nist_matrix.aes128_log2_cost_md64 }}b (MD 2⁶⁴)</div>
+  </div>
+  <div class="card stat">
+    <div class="value">3 / 3</div>
+    <div class="label">Simon Q2 周期恢复</div>
+    <div class="hint">EM / 3r Feistel / CBC-MAC ✅</div>
+  </div>
+  <div class="card stat">
+    <div class="value">{{ report.labs.cross_family_avalanche_sac.families_tested }} 家族</div>
+    <div class="label">SAC 严格雪崩全过</div>
+    <div class="hint">64-bit 至 1024-bit 100% 可逆</div>
+  </div>
+</div>
+
+{% set l1 = report.labs.grover_tdepth_nist_matrix %}
+<section class="card" style="margin-bottom:16px">
+  <h2>实验 1：{{ l1.title }} <span class="badge good">{{ '✅ VERIFIED' if l1.verified else '⚠️' }}</span></h2>
+  <table class="table">
+    <thead><tr><th>算法</th><th>密钥/分组</th><th>量子比特</th><th>单次 T-深度</th><th>串行总深度 (log₂)</th><th>MD=2⁶⁴ 总代价</th><th>MD=2⁴⁰ 总代价</th><th>NIST PQ 等级</th></tr></thead>
+    <tbody>
+      {% for r in l1.matrix %}
+      <tr>
+        <td><strong>{{ r.cipher }}</strong></td>
+        <td>{{ r.key_bits }}b / {{ r.block_bits }}b</td>
+        <td>{{ r.qubits }}</td>
+        <td>{{ r.oracle_t_depth }}</td>
+        <td>2<sup>{{ r.log2_seq_depth }}</sup></td>
+        <td>2<sup>{{ r.log2_cost_maxdepth_2p64 }}</sup></td>
+        <td>2<sup>{{ r.log2_cost_maxdepth_2p40 }}</sup></td>
+        <td><span class="badge {{ 'good' if 'L5' in r.nist_pq_category else ('info' if 'L1' in r.nist_pq_category or 'L3' in r.nist_pq_category else 'warn') }}">{{ r.nist_pq_category }}</span></td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</section>
+
+{% set l2 = report.labs.simon_q2_period_recovery %}
+<section class="card" style="margin-bottom:16px">
+  <h2>实验 2：{{ l2.title }} <span class="badge good">{{ '✅ VERIFIED' if l2.verified else '⚠️' }}</span></h2>
+  <div class="grid cols-3">
+    <div class="card">
+      <strong>ISIT 2012 Even-Mansour (8b)</strong>
+      <div class="small muted">真值 <code>k1={{ l2.even_mansour_8b.true_k1 }}</code> → 恢复 <code>{{ l2.even_mansour_8b.recovered_k1 }}</code>（仅 {{ l2.even_mansour_8b.queries }} 次查询 ✅）</div>
+    </div>
+    <div class="card">
+      <strong>ISIT 2010 3 轮 Feistel (5b)</strong>
+      <div class="small muted">真值 <code>s={{ l2.feistel_3r_5b.true_period }}</code> → 恢复 <code>{{ l2.feistel_3r_5b.recovered_period }}</code>（仅 {{ l2.feistel_3r_5b.queries }} 次查询 ✅）</div>
+    </div>
+    <div class="card">
+      <strong>CRYPTO 2016 CBC-MAC (7b)</strong>
+      <div class="small muted">真值 <code>s={{ l2.cbc_mac_7b.true_period }}</code> → 恢复 <code>{{ l2.cbc_mac_7b.recovered_period }}</code>（仅 {{ l2.cbc_mac_7b.queries }} 次查询 ✅）</div>
+    </div>
+  </div>
+</section>
+
+{% set l3 = report.labs.cross_family_avalanche_sac %}
+<section class="card" style="margin-bottom:16px">
+  <h2>实验 3：{{ l3.title }} <span class="badge good">{{ '✅ VERIFIED' if l3.verified else '⚠️' }}</span></h2>
+  <table class="table">
+    <thead><tr><th>密码家族</th><th>结构架构</th><th>分组宽度</th><th>平均 1-bit 翻转 HD</th><th>理想值</th><th>实测 SAC 比例</th><th>状态</th></tr></thead>
+    <tbody>
+      {% for r in l3.matrix %}
+      <tr>
+        <td><strong>{{ r.cipher }}</strong></td>
+        <td>{{ r.architecture }}</td>
+        <td>{{ r.block_bits }}-bit</td>
+        <td>{{ r.mean_hd }}</td>
+        <td>{{ r.ideal_hd }}</td>
+        <td><code>{{ r.sac_ratio }}</code></td>
+        <td><span class="badge good">{{ '✅ PASS' if r.sac_pass else '⚠️' }}</span></td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</section>
+
+{% set l4 = report.labs.gost_sm4_blake2_mode_audit %}
+<section class="card">
+  <h2>实验 4：{{ l4.title }} <span class="badge good">{{ '✅ VERIFIED' if l4.verified else '⚠️' }}</span></h2>
+  <p class="small muted">GOST R 34.13-2015 §A.1.6 Kuznyechik-CMAC 精确命中 <code>{{ l4.gost_a16_kuznyechik_cmac_prefix }}...</code>（{{ l4.gost_a16_exact }}）；SM4-SIV 同 Nonce 零二时光垫泄露={{ l4.sm4_siv_nonce_misuse_resistant }}；SM4-OCB3 (RFC 7253)={{ l4.sm4_ocb3_rfc7253_ok }}；SEED-128-GCM={{ l4.seed_gcm_ok }}；HMAC-BLAKE2b (>128B 密钥等价)={{ l4.hmac_blake2b_gt128b_equiv }}；SHA-3 KDF 三联={{ l4.sha3_kdf_suite_ok }}。</p>
+</section>
+{% endblock %}

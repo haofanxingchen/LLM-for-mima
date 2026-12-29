@@ -1,10 +1,11 @@
-"""Automated 12-Point Deep Forensic KB Truth, Consistency & Freshness Auditor (Phase 34 + Phase 36, Engine #42).
+"""Automated 14-Point Deep Forensic KB Truth, Consistency & Freshness Auditor (Phase 34 + Phase 36 + Phase 42, Engine #42).
 
 Permanently guards SymAgent's Knowledge Base (ciphers, standards, papers,
-attack benchmarks, code templates, skills, receipts, and runnable reproductions)
-against factual errors, internal contradictions, stale draft/deprecation statuses,
-placeholder authors/abstracts, cross-domain RFC/DOI/ePrint duplicates, broken local paths,
-and benchmark complexity anomalies.
+attack benchmarks, code templates, skills, receipts, BibTeX, knowledge graph,
+and runnable reproductions) against factual errors, internal contradictions,
+stale draft/deprecation statuses, placeholder authors/abstracts, cross-domain
+RFC/DOI/ePrint duplicates, broken local paths, attack/paper year drifts,
+uncovered ciphers, and benchmark complexity anomalies.
 
 CLI:   ``symagent kb-audit [--json]``
 MCP:   ``symagent_kb_freshness_audit`` (#34)
@@ -59,7 +60,7 @@ def run_kb_freshness_audit(
     *,
     db_path: Optional[Path] = None,
 ) -> Dict[str, Any]:
-    """Run all 12 automated deep forensic KB truth, consistency, and freshness checks."""
+    """Run all 14 automated deep forensic KB truth, consistency, and freshness checks."""
     t0 = time.perf_counter()
     owned_conn = False
     if conn is None:
@@ -386,6 +387,73 @@ def run_kb_freshness_audit(
             "passed": len(sync_issues) == 0,
         }
 
+        # ------------------------------------------------------------------
+        # Check 13 (Phase 42): Attack Coverage, Year Hygiene & URL Scheme Integrity
+        # ------------------------------------------------------------------
+        prov_issues: List[str] = []
+        attacked_ciphers = {str(a["cipher_slug"]) for a in db_attacks}
+        for s in sorted(db_cipher_slugs - attacked_ciphers):
+            prov_issues.append(f"cipher_without_attack:{s}")
+        for a in db_attacks:
+            cs = str(a["cipher_slug"])
+            var = str(a["variant"] or "")
+            ayr = a["year"]
+            src = str(a["source_slug"] or "")
+            if ayr is None or not (1970 <= int(ayr) <= 2026):
+                prov_issues.append(f"invalid_attack_year:{cs}/{var}:{ayr!r}")
+            elif src in paper_year_map and abs(int(ayr) - int(paper_year_map[src])) > 3:
+                prov_issues.append(
+                    f"attack_paper_year_drift:{cs}/{var}({ayr})_vs_{src}({paper_year_map[src]})"
+                )
+        for r in db_papers:
+            u = str(r["url"] or "").strip()
+            if u and not u.startswith(("https://", "http://")):
+                prov_issues.append(f"bad_paper_url_scheme:{r['slug']}:{u[:40]}")
+        for s in std_list:
+            u = str(s.get("url") or "").strip()
+            if u and not u.startswith(("https://", "http://")):
+                prov_issues.append(f"bad_std_url_scheme:{s.get('slug')}:{u[:40]}")
+        checks["attack_provenance_and_year_hygiene"] = {
+            "name": "全算法攻击覆盖率、攻防年份偏移与 URL 协议卫生校验",
+            "total": len(db_cipher_slugs),
+            "issues": prov_issues,
+            "passed": len(prov_issues) == 0,
+        }
+
+        # ------------------------------------------------------------------
+        # Check 14 (Phase 42): BibTeX & Paper Knowledge Graph Sync Integrity
+        # ------------------------------------------------------------------
+        kg_bib_issues: List[str] = []
+        bib_path = ROOT_DIR / "docs" / "bibliography.bib"
+        if not bib_path.is_file():
+            kg_bib_issues.append("missing_bibliography_bib")
+        else:
+            bib_txt = bib_path.read_text(encoding="utf-8")
+            bib_entries = len(re.findall(r"(?m)^@\w+\{", bib_txt))
+            if bib_entries != len(db_paper_slugs):
+                kg_bib_issues.append(f"bibtex_count_mismatch:{bib_entries}!={len(db_paper_slugs)}")
+        kg_path = DATA_DIR / "paper_knowledge_graph.json"
+        if not kg_path.is_file():
+            kg_bib_issues.append("missing_paper_knowledge_graph_json")
+        else:
+            kg_doc = json.loads(kg_path.read_text(encoding="utf-8"))
+            kg_stats = kg_doc.get("stats") or {}
+            kg_papers = int(kg_stats.get("total_papers") or 0)
+            kg_cov = float(kg_stats.get("reproduction_coverage_pct") or 0.0)
+            kg_iso = int(kg_stats.get("isolated_papers") or 0)
+            if kg_papers != len(db_paper_slugs):
+                kg_bib_issues.append(f"kg_paper_count_mismatch:{kg_papers}!={len(db_paper_slugs)}")
+            if kg_cov < 100.0:
+                kg_bib_issues.append(f"kg_repro_coverage_below_100:{kg_cov}")
+            if kg_iso != 0:
+                kg_bib_issues.append(f"kg_isolated_papers_nonzero:{kg_iso}")
+        checks["bibtex_and_kg_sync_integrity"] = {
+            "name": "BibTeX 文献库与论文知识图谱全量同步一致性校验",
+            "total": len(db_paper_slugs),
+            "issues": kg_bib_issues,
+            "passed": len(kg_bib_issues) == 0,
+        }
+
         total_issues = sum(len(c["issues"]) for c in checks.values())
         all_passed = all(c["passed"] for c in checks.values())
         return {
@@ -408,9 +476,10 @@ def run_kb_freshness_audit(
             "checks": checks,
             "elapsed_seconds": round(time.perf_counter() - t0, 4),
             "model_boundary": (
-                "Deterministic 12-point deep forensic offline audit across all YAML sources, "
+                "Deterministic 14-point deep forensic offline audit across all YAML sources, "
                 "SQLite KB, registered reference cipher implementations, capabilities matrix, "
-                "SKILL.md playbooks, verified receipts, and runnable paper reproduction suite."
+                "SKILL.md playbooks, verified receipts, BibTeX bibliography, knowledge graph, "
+                "attack/paper year hygiene, and runnable paper reproduction suite."
             ),
         }
     finally:

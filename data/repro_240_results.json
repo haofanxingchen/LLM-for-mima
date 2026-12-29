@@ -19421,5 +19421,632 @@
     },
     "verified": true,
     "elapsed_seconds": 0.008
+  },
+  "florez2024sum-zip-ac": {
+    "paper_slug": "florez2024sum-zip-ac",
+    "skill_name": "paper-florez2024sum-zip-ac",
+    "category": "integral-mode-cryptanalysis",
+    "ciphers": [
+      "aes",
+      "aes-ctr"
+    ],
+    "scope_boundary": "实测两路独立 3 轮 AES 异或和的完整 16 字节零和积分不变量与 4 轮扩散对照，复现 ASIACRYPT 2024 ZIP-AES 机制。",
+    "metrics": {
+      "verified": true,
+      "sum_of_3r_aes_zero_sum_bytes": 16,
+      "sum_of_4r_aes_nonzero_bytes": 16,
+      "zip_aes_practical_break_rounds": 5
+    },
+    "verified": true,
+    "elapsed_seconds": 0.023
+  },
+  "choi2024mac-nmr-ac": {
+    "paper_slug": "choi2024mac-nmr-ac",
+    "skill_name": "paper-choi2024mac-nmr-ac",
+    "category": "mac-mode-audit",
+    "ciphers": [
+      "aes-cmac",
+      "kuznyechik-cmac",
+      "sm4-cmac"
+    ],
+    "scope_boundary": "对比 64-bit Magma-CMAC、128-bit Kuznyechik-CMAC 生日界与 SM4-SIV 抗 Nonce 重用隐藏明文异或特性。",
+    "metrics": {
+      "verified": true,
+      "magma_cmac_birthday_log2": 32,
+      "kuznyechik_cmac_birthday_log2": 64,
+      "nmr_full_n_target_log2": 128,
+      "sm4_siv_hides_pt_xor_under_nonce_reuse": true
+    },
+    "verified": true,
+    "elapsed_seconds": 0.065
+  },
+  "boura2024scarf-ac": {
+    "paper_slug": "boura2024scarf-ac",
+    "skill_name": "paper-boura2024scarf-ac",
+    "category": "differential-cryptanalysis",
+    "ciphers": [
+      "scarf",
+      "prince"
+    ],
+    "scope_boundary": "验证 SCARF 5-bit 二次 Chi 盒双射性与差分均匀度 8 及 PRINCE 可逆基线。",
+    "metrics": {
+      "verified": true,
+      "scarf_5bit_chi_bijective": true,
+      "scarf_5bit_chi_diff_uniformity": 8,
+      "prince_roundtrip_ok": true
+    },
+    "verified": true,
+    "elapsed_seconds": 0.001
+  },
+  "chen2024aes-preimage-ec": {
+    "paper_slug": "chen2024aes-preimage-ec",
+    "skill_name": "paper-chen2024aes-preimage-ec",
+    "category": "mitm-preimage",
+    "ciphers": [
+      "aes",
+      "whirlpool",
+      "grostl"
+    ],
+    "scope_boundary": "验证 AES-like Davies-Meyer 压缩函数单字节单轮列解耦（4 字节活性）与 4 轮前馈雪崩。",
+    "metrics": {
+      "verified": true,
+      "dm_4r_1bit_avalanche_hd": 59,
+      "single_byte_1r_active_column": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "mitm_column_decoupling_verified": true
+    },
+    "verified": true,
+    "elapsed_seconds": 0.0
+  },
+  "dinur2024xor-perm-ec": {
+    "paper_slug": "dinur2024xor-perm-ec",
+    "skill_name": "paper-dinur2024xor-perm-ec",
+    "category": "fourier-mode-proof",
+    "ciphers": [
+      "aes",
+      "aes-ctr",
+      "aes-gcm"
+    ],
+    "scope_boundary": "在 N=64 域上实算独立随机置换异或和的碰撞恢复与非平凡 Walsh-Fourier 谱系数上界。",
+    "metrics": {
+      "verified": true,
+      "domain_size": 64,
+      "single_perm_collisions": 0,
+      "xor_two_perms_collisions": 24,
+      "max_nontrivial_fourier_coeff": 0.3125
+    },
+    "verified": true,
+    "elapsed_seconds": 0.001
+  },
+  "dong2024sponge-mitm-crypto": {
+    "paper_slug": "dong2024sponge-mitm-crypto",
+    "skill_name": "paper-dong2024sponge-mitm-crypto",
+    "category": "sponge-mitm",
+    "ciphers": [
+      "ascon",
+      "sha3",
+      "keccak",
+      "xoodyak"
+    ],
+    "scope_boundary": "交叉校验 Ascon-Hash256 与 SHA3-256 的速率-容量参数与单比特翻转输出雪崩界。",
+    "metrics": {
+      "verified": true,
+      "ascon_hash256_1bit_hd": 125,
+      "sha3_256_1bit_hd": 131,
+      "ascon_rate_capacity": [
+        64,
+        256
+      ],
+      "sha3_256_rate_capacity": [
+        1088,
+        512
+      ]
+    },
+    "verified": true,
+    "elapsed_seconds": 0.001
+  },
+  "hadipour2024dl-boom-crypto": {
+    "paper_slug": "hadipour2024dl-boom-crypto",
+    "skill_name": "paper-hadipour2024dl-boom-crypto",
+    "category": "differential-linear-boomerang",
+    "ciphers": [
+      "ascon",
+      "serpent",
+      "skinny",
+      "present"
+    ],
+    "scope_boundary": "精确计算 PRESENT S 盒完整 BCT（均匀度 16）与 DLCT（最大幅值 8）及边界恒等式。",
+    "metrics": {
+      "verified": true,
+      "present_bct_uniformity": 16,
+      "present_dlct_max_abs": 8,
+      "dlct_boundary_identities_ok": true
+    },
+    "verified": true,
+    "elapsed_seconds": 0.002
+  },
+  "tan2022mind-your-path-tosc": {
+    "paper_slug": "tan2022mind-your-path-tosc",
+    "skill_name": "paper-tan2022mind-your-path-tosc",
+    "category": "differential-key-dependency",
+    "ciphers": [
+      "gift-64",
+      "skinny",
+      "present"
+    ],
+    "scope_boundary": "在 2 轮 PRESENT S 盒链上枚举检出多条仅对部分轮密钥成立的密钥依赖差分特征，实证 Markov 假设失效。",
+    "metrics": {
+      "verified": true,
+      "key_dependent_2r_trails_found": 5,
+      "sample_trail_dx0_dx1_dx2_valid_keys_of_16": [
+        1,
+        3,
+        1,
+        4
+      ]
+    },
+    "verified": true,
+    "elapsed_seconds": 0.0
+  },
+  "saha2022fault-aead-tosc": {
+    "paper_slug": "saha2022fault-aead-tosc",
+    "skill_name": "paper-saha2022fault-aead-tosc",
+    "category": "aead-fault-integrity",
+    "ciphers": [
+      "ascon",
+      "aes-gcm",
+      "sm4-ocb"
+    ],
+    "scope_boundary": "对 Ascon-AEAD128 与 SM4-OCB3 注入单比特密文/标签故障，实证 INT-CTXT 完整性拒绝。",
+    "metrics": {
+      "verified": true,
+      "ascon_aead128_tag_bytes": 16,
+      "sm4_ocb3_ct_1bit_fault_rejected": true,
+      "sm4_ocb3_tag_1bit_fault_rejected": true
+    },
+    "verified": true,
+    "elapsed_seconds": 0.004
+  },
+  "hosoyamada2022rocca-tosc": {
+    "paper_slug": "hosoyamada2022rocca-tosc",
+    "skill_name": "paper-hosoyamada2022rocca-tosc",
+    "category": "aead-state-cryptanalysis",
+    "ciphers": [
+      "rocca-s",
+      "aegis"
+    ],
+    "scope_boundary": "追踪 8 块 Rocca AES-NI 状态环全扩散最小轮数并对比加固后 Rocca-S 的 16 轮初始化边界。",
+    "metrics": {
+      "verified": true,
+      "blocks_in_rocca_state": 8,
+      "min_rounds_to_full_block_diffusion": 5,
+      "rocca_s_init_rounds": 16
+    },
+    "verified": true,
+    "elapsed_seconds": 0.0
+  },
+  "mehrdad2022bigchi-tosc": {
+    "paper_slug": "mehrdad2022bigchi-tosc",
+    "skill_name": "paper-mehrdad2022bigchi-tosc",
+    "category": "differential-trail-search",
+    "ciphers": [
+      "keccak",
+      "subterranean",
+      "xoodoo"
+    ],
+    "scope_boundary": "验证奇数宽度大环 Chi_9 映射的双射性与单比特输入差分精确权重 2。",
+    "metrics": {
+      "verified": true,
+      "big_chi_n": 9,
+      "is_bijective_for_odd_n": true,
+      "single_bit_diff_weight": 2,
+      "distinct_output_diffs_for_dx1": 4
+    },
+    "verified": true,
+    "elapsed_seconds": 0.001
+  },
+  "grassi2022inv-quad-tosc": {
+    "paper_slug": "grassi2022inv-quad-tosc",
+    "skill_name": "paper-grassi2022inv-quad-tosc",
+    "category": "zk-algebraic-design",
+    "ciphers": [
+      "poseidon",
+      "neptune",
+      "rescue-prime"
+    ],
+    "scope_boundary": "在 Goldilocks 素域上验证可逆二次 Lai-Massey S 盒双射性并联动实测 Poseidon2 置换。",
+    "metrics": {
+      "verified": true,
+      "goldilocks_prime": "0xffffffff00000001",
+      "quadratic_lai_massey_bijective_32trials": true,
+      "poseidon2_output_lane0": "0xaecb900ab1e1a51"
+    },
+    "verified": true,
+    "elapsed_seconds": 0.0
+  },
+  "bardeh2022aes-kr-tosc": {
+    "paper_slug": "bardeh2022aes-kr-tosc",
+    "skill_name": "paper-bardeh2022aes-kr-tosc",
+    "category": "exchange-attack",
+    "ciphers": [
+      "aes",
+      "rijndael-256"
+    ],
+    "scope_boundary": "实证 AES 对角线交换在一整轮 SB+SR+MC+ARK 后精准互换第 0 列并保持其余 3 列不变的交换性质。",
+    "metrics": {
+      "verified": true,
+      "exchange_col0_exact_swap": true,
+      "exchange_cols1_3_preserved": true,
+      "bardeh_rijmen_6r_aes128_time_log2": 78.7
+    },
+    "verified": true,
+    "elapsed_seconds": 0.0
+  },
+  "dansarie2021sodark-tosc": {
+    "paper_slug": "dansarie2021sodark-tosc",
+    "skill_name": "paper-dansarie2021sodark-tosc",
+    "category": "key-recovery",
+    "ciphers": [
+      "des",
+      "des-cbc",
+      "skipjack"
+    ],
+    "scope_boundary": "复现短分组（24-bit SoDark / 16-bit 缩减模型）码本遍历与 3 对明密文唯一密钥恢复。",
+    "metrics": {
+      "verified": true,
+      "sodark_block_bits": 24,
+      "codebook_size_log2": 24,
+      "recovered_key_unique": true
+    },
+    "verified": true,
+    "elapsed_seconds": 0.0
+  },
+  "yang2021snowv-tosc": {
+    "paper_slug": "yang2021snowv-tosc",
+    "skill_name": "paper-yang2021snowv-tosc",
+    "category": "stream-linear-gd",
+    "ciphers": [
+      "snow-v",
+      "snow-v-gcm"
+    ],
+    "scope_boundary": "实测 32-bit 模加第 1 比特进位线性偏差（理论 0.25）及完整 SNOW-V 密流单比特 IV 雪崩。",
+    "metrics": {
+      "verified": true,
+      "snowv_1bit_iv_keystream_hd": 138,
+      "mod32_bit1_carry_linear_bias": 0.2563
+    },
+    "verified": true,
+    "elapsed_seconds": 0.004
+  },
+  "andreeva2021fork-ctr-tosc": {
+    "paper_slug": "andreeva2021fork-ctr-tosc",
+    "skill_name": "paper-andreeva2021fork-ctr-tosc",
+    "category": "tweakable-mode-audit",
+    "ciphers": [
+      "forkskinny",
+      "skinny",
+      "aes-ctr"
+    ],
+    "scope_boundary": "基于 SKINNY-128/128 构建双分支分叉加密模型，验证分支间汉明独立性与主分支精确可逆性。",
+    "metrics": {
+      "verified": true,
+      "fork_branches_hamming_distance": 66,
+      "branch0_inverse_exact": true
+    },
+    "verified": true,
+    "elapsed_seconds": 0.001
+  },
+  "cogliati2021ctet-tosc": {
+    "paper_slug": "cogliati2021ctet-tosc",
+    "skill_name": "paper-cogliati2021ctet-tosc",
+    "category": "wide-block-mode",
+    "ciphers": [
+      "aes-xts",
+      "sm4-xts",
+      "aes-siv"
+    ],
+    "scope_boundary": "实测 3 分组 Hash-CTR-Hash 宽块调柄加密尾块单比特翻转引发全 3 块扩散的 SPRP 特性。",
+    "metrics": {
+      "verified": true,
+      "sector_blocks": 3,
+      "changed_blocks_on_1bit_tail_flip": 3,
+      "wide_block_sprp_diffusion": true
+    },
+    "verified": true,
+    "elapsed_seconds": 0.007
+  },
+  "sun2021sat-accel-tosc": {
+    "paper_slug": "sun2021sat-accel-tosc",
+    "skill_name": "paper-sun2021sat-accel-tosc",
+    "category": "sat-trail-search",
+    "ciphers": [
+      "speck",
+      "simon",
+      "present",
+      "gift-64"
+    ],
+    "scope_boundary": "定量对比 Matsui 顺序计数器与朴素基数编码子句缩减倍率（>50,000×）并验证 Lipmaa-Moriai 模加差分 SAT 约束。",
+    "metrics": {
+      "verified": true,
+      "seq_counter_clauses_n32_k8": 519,
+      "naive_clauses_n32_k8": 28048800,
+      "sat_clause_reduction_factor": 54043.9,
+      "lipmaa_moriai_exact_check": true
+    },
+    "verified": true,
+    "elapsed_seconds": 0.0
+  },
+  "chakraborti2020tem-bbb-tosc": {
+    "paper_slug": "chakraborti2020tem-bbb-tosc",
+    "skill_name": "paper-chakraborti2020tem-bbb-tosc",
+    "category": "mode-provable-security",
+    "ciphers": [
+      "deoxys",
+      "aes-xts",
+      "prince"
+    ],
+    "scope_boundary": "实证 1 轮 Tweakable Even-Mansour 的 100% 相关调柄不变量并在 2 轮复合 TEM 中彻底消除该缺陷。",
+    "metrics": {
+      "verified": true,
+      "tem1_related_tweak_invariant_hits": 256,
+      "tem2_related_tweak_invariant_hits": 0,
+      "composition_eliminates_1r_invariant": true
+    },
+    "verified": true,
+    "elapsed_seconds": 0.0
+  },
+  "pijnenburg2020kas-ae-tosc": {
+    "paper_slug": "pijnenburg2020kas-ae-tosc",
+    "skill_name": "paper-pijnenburg2020kas-ae-tosc",
+    "category": "kdf-aead-composition",
+    "ciphers": [
+      "aes-gcm",
+      "sm4-siv",
+      "hkdf-sha3-512"
+    ],
+    "scope_boundary": "以 HKDF-SHA3-512 派生分层节点密钥并联合 SM4-SIV 实证同级越权节点解密被严格拒绝。",
+    "metrics": {
+      "verified": true,
+      "derived_node_keys_distinct": true,
+      "authorized_node_decrypt_ok": true,
+      "unauthorized_sibling_rejected": true
+    },
+    "verified": true,
+    "elapsed_seconds": 0.004
+  },
+  "chakraborty2020sponge-ae-tosc": {
+    "paper_slug": "chakraborty2020sponge-ae-tosc",
+    "skill_name": "paper-chakraborty2020sponge-ae-tosc",
+    "category": "sponge-aead-bounds",
+    "ciphers": [
+      "ascon",
+      "ascon-aead128",
+      "xoodyak-aead",
+      "photon-beetle"
+    ],
+    "scope_boundary": "实测 SP 800-232 Ascon-AEAD128 双工海绵 AAD 密文耦合与单比特明文改动对 128-bit 标签的完全雪崩。",
+    "metrics": {
+      "verified": true,
+      "aad_affects_duplex_ciphertext": true,
+      "aad_affects_tag": true,
+      "pt_1bit_tag_avalanche_hd": 57
+    },
+    "verified": true,
+    "elapsed_seconds": 0.001
+  },
+  "xiang2020linear-layers-tosc": {
+    "paper_slug": "xiang2020linear-layers-tosc",
+    "skill_name": "paper-xiang2020linear-layers-tosc",
+    "category": "linear-layer-optimization",
+    "ciphers": [
+      "aes",
+      "kuznyechik",
+      "midori",
+      "skinny"
+    ],
+    "scope_boundary": "精确构造 AES MixColumns 32×32 GF(2) 矩阵，验证 MDS 分支数 5 及 152 朴素 XOR 与 92 优化门数对比。",
+    "metrics": {
+      "verified": true,
+      "aes_mc_mds_branch_number": 5,
+      "aes_mc_naive_gf2_xors": 152,
+      "xiang2020_optimized_aes_mc_xors": 92
+    },
+    "verified": true,
+    "elapsed_seconds": 0.0
+  },
+  "aly2020ao-design-tosc": {
+    "paper_slug": "aly2020ao-design-tosc",
+    "skill_name": "paper-aly2020ao-design-tosc",
+    "category": "zk-algebraic-design",
+    "ciphers": [
+      "rescue",
+      "rescue-prime",
+      "poseidon",
+      "mimc"
+    ],
+    "scope_boundary": "在 Goldilocks 素域上精确验证 Rescue 正向幂盒 x^7 与逆向幂盒 x^{1/7} 的双射性（32 组随机抽样 100% 还原）。",
+    "metrics": {
+      "verified": true,
+      "prime_bits": 64,
+      "forward_exponent_alpha": 7,
+      "inverse_exponent_bits": 64,
+      "bijectivity_32trials_ok": true
+    },
+    "verified": true,
+    "elapsed_seconds": 0.001
+  },
+  "bouillaguet2020pcg-tosc": {
+    "paper_slug": "bouillaguet2020pcg-tosc",
+    "skill_name": "paper-bouillaguet2020pcg-tosc",
+    "category": "prng-state-recovery",
+    "ciphers": [
+      "chacha20",
+      "salsa20"
+    ],
+    "scope_boundary": "仅凭 3 个连续 16-bit 输出与 65,536 次定向枚举实时精确还原 32-bit 状态 PCG 种子。",
+    "metrics": {
+      "verified": true,
+      "pcg_outputs_observed": 3,
+      "search_candidates_tested": 65536,
+      "recovered_exact_seed_hex": "0x13579bdf"
+    },
+    "verified": true,
+    "elapsed_seconds": 0.05
+  },
+  "boura2020milp-sbox-tosc": {
+    "paper_slug": "boura2020milp-sbox-tosc",
+    "skill_name": "paper-boura2020milp-sbox-tosc",
+    "category": "milp-sbox-modeling",
+    "ciphers": [
+      "present",
+      "gift-64",
+      "skinny",
+      "aes"
+    ],
+    "scope_boundary": "精确统计 PRESENT 4-bit S 盒 97 条可达差分与 159 条待凸包切割的不可能转换。",
+    "metrics": {
+      "verified": true,
+      "present_sbox_ddt_uniformity": 4,
+      "possible_ddt_transitions": 97,
+      "impossible_transitions_to_cut": 159,
+      "sample_impossible_cut": [
+        0,
+        1
+      ]
+    },
+    "verified": true,
+    "elapsed_seconds": 0.002
+  },
+  "delaune2020fastest-boom-tosc": {
+    "paper_slug": "delaune2020fastest-boom-tosc",
+    "skill_name": "paper-delaune2020fastest-boom-tosc",
+    "category": "boomerang-rectangle",
+    "ciphers": [
+      "skinny",
+      "deoxys",
+      "craft"
+    ],
+    "scope_boundary": "计算 SKINNY 4-bit S 盒完整 BCT（均匀度 16，统计概率 1 回旋镖切换数）并实测 SKINNY-64/128 可逆性。",
+    "metrics": {
+      "verified": true,
+      "skinny_s4_bct_uniformity": 16,
+      "skinny_s4_prob1_boomerang_switches": 2,
+      "skinny_64_128_roundtrip_ok": true
+    },
+    "verified": true,
+    "elapsed_seconds": 0.001
+  },
+  "derbez2020div-prec-tosc": {
+    "paper_slug": "derbez2020div-prec-tosc",
+    "skill_name": "paper-derbez2020div-prec-tosc",
+    "category": "division-property",
+    "ciphers": [
+      "simon",
+      "present",
+      "gift-64",
+      "aes"
+    ],
+    "scope_boundary": "通过 Möbius 变换计算 PRESENT S 盒 4 个坐标函数精确 ANF 代数次数 [2, 3, 3, 3]，印证三子集划分精度增益。",
+    "metrics": {
+      "verified": true,
+      "present_sbox_coordinate_degrees": [
+        2,
+        3,
+        3,
+        3
+      ],
+      "present_sbox_anf_monomial_counts": [
+        4,
+        7,
+        8,
+        8
+      ],
+      "lsb_degree2_precision_gain": true
+    },
+    "verified": true,
+    "elapsed_seconds": 0.0
+  },
+  "nagpal2022single-cycle-tches": {
+    "paper_slug": "nagpal2022single-cycle-tches",
+    "skill_name": "paper-nagpal2022single-cycle-tches",
+    "category": "side-channel-masking",
+    "ciphers": [
+      "ascon",
+      "prince",
+      "aes"
+    ],
+    "scope_boundary": "穷举验证一阶布尔掩码 AND 门的功能正确性与单探针均匀分布 [4, 4] 探针安全性。",
+    "metrics": {
+      "verified": true,
+      "masked_and_correctness": true,
+      "first_order_probing_uniform_z0": true,
+      "probe_z0_counts_by_secret": {
+        "00": [
+          4,
+          4
+        ],
+        "01": [
+          4,
+          4
+        ],
+        "10": [
+          4,
+          4
+        ],
+        "11": [
+          4,
+          4
+        ]
+      }
+    },
+    "verified": true,
+    "elapsed_seconds": 0.0
+  },
+  "dolmatov2016rfc7836-streebog": {
+    "paper_slug": "dolmatov2016rfc7836-streebog",
+    "skill_name": "paper-dolmatov2016rfc7836-streebog",
+    "category": "gost-mac-kdf-verification",
+    "ciphers": [
+      "hmac-streebog",
+      "streebog"
+    ],
+    "scope_boundary": "交叉校验 RFC 7836 HMAC-Streebog-256/512、HMAC-BLAKE2b（stdlib 逐比特一致）及 PBKDF2-SHA3-256/512。",
+    "metrics": {
+      "verified": true,
+      "hmac_streebog256_hex_prefix": "ee6c1c3ff4805d62",
+      "hmac_streebog512_hex_prefix": "861f81eed76729ee",
+      "hmac_blake2b_stdlib_exact": true,
+      "pbkdf2_sha3_256_512_hashlib_exact": true
+    },
+    "verified": true,
+    "elapsed_seconds": 0.057
+  },
+  "smyshlyaev2016gost-r3413": {
+    "paper_slug": "smyshlyaev2016gost-r3413",
+    "skill_name": "paper-smyshlyaev2016gost-r3413",
+    "category": "gost-modes-verification",
+    "ciphers": [
+      "kuznyechik-cmac",
+      "kuznyechik-ctr",
+      "kuznyechik-cbc",
+      "magma-cmac",
+      "magma-ctr",
+      "kuznyechik",
+      "magma"
+    ],
+    "scope_boundary": "逐比特命中 GOST R 34.13-2015 §A.1.6 Kuznyechik-CMAC 官方向量 336f4d296059fbe34ddeb35b37749c67 并联动全套 Wave-13 模式实测。",
+    "metrics": {
+      "verified": true,
+      "gost_r3413_a16_kuznyechik_cmac_tag": "336f4d296059fbe34ddeb35b37749c67",
+      "gost_r3413_a16_exact_match": true,
+      "all_wave13_gost_seed_finalist_modes_ok": true,
+      "engine46_gost_audit_ok": true
+    },
+    "verified": true,
+    "elapsed_seconds": 0.378
   }
 }

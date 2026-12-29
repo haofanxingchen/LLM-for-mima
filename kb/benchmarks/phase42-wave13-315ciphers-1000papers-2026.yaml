@@ -1,0 +1,322 @@
+attacks:
+- cipher_slug: kuznyechik-cmac
+  variant: Kuznyechik-CMAC
+  attack_type: forgery
+  model: single-key
+  access_model: CMA
+  distinguisher_rounds: 10
+  rounds_broken: 10
+  total_rounds: 10
+  time_log2: 64.0
+  data_log2: 64.0
+  memory_log2: 64.0
+  source_slug: smyshlyaev2016gost-r3413
+  year: 2015
+  verified: true
+  notes: GOST R 34.13-2015 §5.6 128-bit OMAC1/CMAC over Kuznyechik achieves 64-bit birthday collision bound
+    (2^64 blocks); platform KAT matches §A.1.6 vector 336f4d296059fbe34ddeb35b37749c67.
+- cipher_slug: kuznyechik-ctr
+  variant: Kuznyechik-CTR
+  attack_type: mode-audit
+  model: single-key
+  access_model: CPA
+  distinguisher_rounds: 10
+  rounds_broken: 10
+  total_rounds: 10
+  time_log2: 64.0
+  data_log2: 64.0
+  memory_log2: 32.0
+  source_slug: smyshlyaev2016gost-r3413
+  year: 2015
+  verified: true
+  notes: GOST R 34.13-2015 §5.2 128-bit CTR mode over Kuznyechik has generic PRP/PRF birthday distinguishing
+    bound 2^64 blocks and requires strict nonce uniqueness.
+- cipher_slug: kuznyechik-cbc
+  variant: Kuznyechik-CBC
+  attack_type: mode-audit
+  model: single-key
+  access_model: CPA
+  distinguisher_rounds: 10
+  rounds_broken: 10
+  total_rounds: 10
+  time_log2: 64.0
+  data_log2: 64.0
+  memory_log2: 64.0
+  source_slug: smyshlyaev2016gost-r3413
+  year: 2015
+  verified: true
+  notes: GOST R 34.13-2015 §5.5 128-bit CBC mode over Kuznyechik has 2^64-block ciphertext collision bound
+    and requires unpredictable IVs plus external authentication.
+- cipher_slug: magma-cmac
+  variant: Magma-CMAC
+  attack_type: forgery
+  model: single-key
+  access_model: CMA
+  distinguisher_rounds: 32
+  rounds_broken: 32
+  total_rounds: 32
+  time_log2: 32.0
+  data_log2: 32.0
+  memory_log2: 32.0
+  source_slug: smyshlyaev2016gost-r3413
+  year: 2015
+  verified: true
+  notes: GOST R 34.13-2015 §5.6 64-bit Magma-CMAC (Rb=0x1B) hits the 64-bit birthday internal-state collision
+    bound at 2^32 blocks (~32 GB), motivating rekeying or migration to Kuznyechik-CMAC.
+- cipher_slug: magma-ctr
+  variant: Magma-CTR
+  attack_type: mode-audit
+  model: single-key
+  access_model: CPA
+  distinguisher_rounds: 32
+  rounds_broken: 32
+  total_rounds: 32
+  time_log2: 32.0
+  data_log2: 32.0
+  memory_log2: 16.0
+  source_slug: smyshlyaev2016gost-r3413
+  year: 2015
+  verified: true
+  notes: GOST R 34.13-2015 §5.2 64-bit Magma-CTR reaches the 2^32-block birthday/PRP distinguishing limit (Sweet32-class
+    64-bit ceiling), mandating frequent key rotation.
+- cipher_slug: hmac-streebog
+  variant: HMAC-Streebog-256
+  attack_type: rebound
+  model: single-key
+  access_model: CMA
+  distinguisher_rounds: 6
+  rounds_broken: 6
+  total_rounds: 12
+  time_log2: 192.0
+  data_log2: 64.0
+  memory_log2: 64.0
+  source_slug: dolmatov2016rfc7836-streebog
+  year: 2016
+  verified: true
+  notes: RFC 7836 HMAC-Streebog-256/512 wraps 12-round AES-like GOST R 34.11-2012 Streebog in RFC 2104 nested
+    MAC; full 12-round keyed HMAC retains full 256-bit security.
+- cipher_slug: sm4-siv
+  variant: SM4-SIV-256
+  attack_type: mode-audit
+  model: single-key
+  access_model: CCA
+  distinguisher_rounds: 32
+  rounds_broken: 32
+  total_rounds: 32
+  time_log2: 64.0
+  data_log2: 64.0
+  memory_log2: 64.0
+  source_slug: rogaway2006siv
+  year: 2006
+  verified: true
+  notes: 'RFC 5297-style deterministic S2V+CTR nonce-misuse-resistant AEAD over SM4 (K1||K2=256-bit): degrades
+    gracefully to equality leakage under repeated nonces with 2^64-block CMAC/CTR birthday bound.'
+- cipher_slug: sm4-ocb
+  variant: SM4-128-OCB3
+  attack_type: mode-audit
+  model: single-key
+  access_model: CCA
+  distinguisher_rounds: 32
+  rounds_broken: 32
+  total_rounds: 32
+  time_log2: 64.0
+  data_log2: 64.0
+  memory_log2: 64.0
+  source_slug: krovetz2011ocb3-fse
+  year: 2011
+  verified: true
+  notes: 'RFC 7253 OCB3 instantiated with SM4 (verified bit-exact OCB3 engine against PyCryptodome AES-OCB):
+    provably secure single-pass AEAD up to 2^64 blocks and immune to OCB2 Inoue-Minematsu forgery.'
+- cipher_slug: seed-gcm
+  variant: SEED-128-GCM
+  attack_type: forgery
+  model: single-key
+  access_model: CCA
+  distinguisher_rounds: 16
+  rounds_broken: 16
+  total_rounds: 16
+  time_log2: 32.0
+  data_log2: 2.0
+  memory_log2: 16.0
+  source_slug: joux2006forbidden-aes-gcm
+  year: 2006
+  verified: true
+  notes: 'SEED-128-GCM inherits NIST SP 800-38D GHASH polynomial structure: any 96-bit IV reuse enables Joux''s
+    forbidden attack recovering H=E_K(0^128) from 2 ciphertexts for universal forgery.'
+- cipher_slug: twofish-ctr
+  variant: Twofish-128-CTR
+  attack_type: truncated-differential
+  model: single-key
+  access_model: CPA
+  distinguisher_rounds: 6
+  rounds_broken: 6
+  total_rounds: 16
+  time_log2: 110.0
+  data_log2: 48.0
+  memory_log2: 32.0
+  source_slug: ferguson1999twofish-cryptanalysis
+  year: 1999
+  verified: true
+  notes: Twofish-128-CTR combines the 16-round AES finalist (best single-key distinguishers reach 6 rounds)
+    with standard 2^64-block 128-bit CTR rekeying limits.
+- cipher_slug: serpent-ctr
+  variant: Serpent-128-CTR
+  attack_type: differential-linear
+  model: single-key
+  access_model: CPA
+  distinguisher_rounds: 9
+  rounds_broken: 11
+  total_rounds: 32
+  time_log2: 124.0
+  data_log2: 118.0
+  memory_log2: 89.0
+  source_slug: fse2003-biham-dunkelman-keller-serpent-dl
+  year: 2003
+  verified: true
+  notes: Serpent-128-CTR inherits the conservative 32-round Serpent security margin (best single-key attacks
+    reach 11-12/32 rounds) alongside 128-bit CTR nonce-uniqueness constraints.
+- cipher_slug: hkdf-sha3-512
+  variant: HKDF-SHA3-512
+  attack_type: mode-audit
+  model: single-key
+  access_model: CPA
+  distinguisher_rounds: 6
+  rounds_broken: 6
+  total_rounds: 24
+  time_log2: 256.0
+  data_log2: 64.0
+  memory_log2: 64.0
+  source_slug: krawczyk2010hkdf
+  year: 2010
+  verified: true
+  notes: 'RFC 5869 Extract-and-Expand KDF instantiated with FIPS 202 SHA3-512 (72-byte sponge block): provably
+    secure PRF/extractor immune to Merkle-Damgard length-extension attacks.'
+- cipher_slug: pbkdf2-sha3-256
+  variant: PBKDF2-HMAC-SHA3-256
+  attack_type: mode-audit
+  model: single-key
+  access_model: KPA
+  distinguisher_rounds: 6
+  rounds_broken: 6
+  total_rounds: 24
+  time_log2: 128.0
+  data_log2: 64.0
+  memory_log2: 32.0
+  source_slug: moriarty2017rfc8018-pkcs5
+  year: 2017
+  verified: true
+  notes: RFC 8018 PBKDF2-HMAC-SHA3-256 uses 24-round Keccak-f[1600] r=1088; secure against hash collisions
+    and length-extension but lacks memory-hardness compared to Argon2id/scrypt.
+- cipher_slug: pbkdf2-sha3-512
+  variant: PBKDF2-HMAC-SHA3-512
+  attack_type: mode-audit
+  model: single-key
+  access_model: KPA
+  distinguisher_rounds: 6
+  rounds_broken: 6
+  total_rounds: 24
+  time_log2: 256.0
+  data_log2: 64.0
+  memory_log2: 32.0
+  source_slug: moriarty2017rfc8018-pkcs5
+  year: 2017
+  verified: true
+  notes: RFC 8018 PBKDF2-HMAC-SHA3-512 derives 512-bit master keys per block via 24-round Keccak-f[1600] r=576;
+    requires high iteration counts (e.g. >=210k) for password stretching.
+- cipher_slug: hmac-blake2b
+  variant: HMAC-BLAKE2b
+  attack_type: mode-audit
+  model: single-key
+  access_model: CMA
+  distinguisher_rounds: 4
+  rounds_broken: 4
+  total_rounds: 12
+  time_log2: 256.0
+  data_log2: 64.0
+  memory_log2: 64.0
+  source_slug: rfc7693-blake2-spec
+  year: 2015
+  verified: true
+  notes: RFC 2104 HMAC instantiated with RFC 7693 12-round BLAKE2b-512 (128-byte block); full 12 rounds unbroken,
+    though native single-pass BLAKE2b-MAC avoids the double compression overhead.
+- cipher_slug: aes
+  variant: AES-128
+  attack_type: impossible-differential
+  model: single-key
+  access_model: CPA
+  distinguisher_rounds: 5
+  rounds_broken: 6
+  total_rounds: 10
+  time_log2: 78.7
+  data_log2: 72.8
+  memory_log2: 32.0
+  source_slug: bardeh2022aes-kr-tosc
+  year: 2022
+  verified: true
+  notes: Bardeh & Rijmen (IACR ToSC 2022(2)) present a low-memory exchange-attack key recovery on 6-round AES-128
+    in 2^78.7 time and 2^72.8 chosen plaintexts.
+- cipher_slug: aes
+  variant: AES-128
+  attack_type: integral
+  model: single-key
+  access_model: CPA
+  distinguisher_rounds: 5
+  rounds_broken: 5
+  total_rounds: 10
+  balanced_bits: 128
+  time_log2: 48.0
+  data_log2: 48.0
+  memory_log2: 32.0
+  source_slug: florez2024sum-zip-ac
+  year: 2024
+  verified: true
+  notes: Flórez-Gutiérrez et al. (ASIACRYPT 2024) break the XOR sum of 5-round AES permutations and ZIP-AES
+    practically via integral/zero-sum mixture differentials.
+- cipher_slug: snow-v
+  variant: SNOW-V
+  attack_type: linear
+  model: single-key
+  access_model: KPA
+  distinguisher_rounds: 4
+  rounds_broken: 4
+  total_rounds: 16
+  time_log2: 240.0
+  data_log2: 128.0
+  memory_log2: 128.0
+  source_slug: yang2021snowv-tosc
+  year: 2021
+  verified: true
+  notes: Yang, Johansson & Maximov (IACR ToSC 2021(3)) establish improved guess-and-determine and linear distinguishing
+    complexities for reduced-FSM SNOW-V.
+- cipher_slug: rocca-s
+  variant: Rocca-S
+  attack_type: differential
+  model: single-key
+  access_model: CPA
+  distinguisher_rounds: 6
+  rounds_broken: 6
+  total_rounds: 16
+  time_log2: 128.0
+  data_log2: 64.0
+  memory_log2: 64.0
+  source_slug: hosoyamada2022rocca-tosc
+  year: 2022
+  verified: true
+  notes: Hosoyamada et al. (IACR ToSC 2022(3)) analyzed original Rocca initialization and state update flaws,
+    driving the hardened 16-round initialization of Rocca-S.
+- cipher_slug: skinny
+  variant: SKINNY-64/128
+  attack_type: boomerang
+  model: related-tweakey
+  access_model: CPA
+  distinguisher_rounds: 18
+  rounds_broken: 22
+  total_rounds: 36
+  time_log2: 116.0
+  data_log2: 60.0
+  memory_log2: 60.0
+  source_slug: delaune2020fastest-boom-tosc
+  year: 2020
+  verified: true
+  notes: Delaune, Derbez & Vavrille (IACR ToSC 2020(4)) automated exact BCT/UBCT/LBCT boomerang search yielding
+    18-round distinguishers and 22-round rectangle attacks on SKINNY-64/128.

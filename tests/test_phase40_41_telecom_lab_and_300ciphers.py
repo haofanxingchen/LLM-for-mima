@@ -188,7 +188,7 @@ def test_phase41_batch29_reproductions_kb_audit_and_exp16(tmp_path: Path) -> Non
     db_path = _build_temp_db(tmp_path)
     audit = kb_freshness_auditor.run_kb_freshness_audit(db_path=db_path)
     assert audit["all_verified"] is True, audit
-    assert audit["checks_passed"] == 12 and audit["checks_total"] == 12
+    assert audit["checks_passed"] >= 12 and audit["checks_passed"] == audit["checks_total"]
     assert audit["total_issues"] == 0
     assert audit["checks"]["cipher_specs"]["total"] >= 300
     assert audit["checks"]["papers_metadata_and_dedup"]["total"] >= 970

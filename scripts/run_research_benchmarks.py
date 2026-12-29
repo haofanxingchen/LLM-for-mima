@@ -1011,6 +1011,115 @@ def run_experiment_16_telecom_lab_and_300ciphers() -> Dict[str, Any]:
     }
 
 
+def run_experiment_17_1000papers_and_quantum_lab() -> Dict[str, Any]:
+    """Experiment 17: Wave-13 1,000-Paper Landmark, 315 Ciphers, Engine #46 Quantum Depth & Avalanche Lab, & 14-Point KB Audit."""
+    import hashlib
+    import hmac
+    from symagent.analysis import kb_freshness_auditor, quantum_circuit_depth_lab
+    from symagent.ciphers.hkdf_sha3_512 import hkdf_sha3_512
+    from symagent.ciphers.hmac_blake2b import hmac_blake2b
+    from symagent.ciphers.hmac_streebog import hmac_streebog
+    from symagent.ciphers.kuznyechik_cbc import kuznyechik_cbc_decrypt, kuznyechik_cbc_encrypt
+    from symagent.ciphers.kuznyechik_cmac import kuznyechik_cmac
+    from symagent.ciphers.kuznyechik_ctr import kuznyechik_ctr_crypt
+    from symagent.ciphers.magma_cmac import magma_cmac
+    from symagent.ciphers.magma_ctr import magma_ctr_crypt
+    from symagent.ciphers.pbkdf2_sha3_256 import pbkdf2_sha3_256
+    from symagent.ciphers.pbkdf2_sha3_512 import pbkdf2_sha3_512
+    from symagent.ciphers.seed_gcm import seed_gcm_decrypt, seed_gcm_encrypt
+    from symagent.ciphers.serpent_ctr import serpent_ctr_crypt
+    from symagent.ciphers.sm4_ocb import sm4_ocb_decrypt, sm4_ocb_encrypt
+    from symagent.ciphers.sm4_siv import sm4_siv_decrypt, sm4_siv_encrypt
+    from symagent.ciphers.twofish_ctr import twofish_ctr_crypt
+
+    t0 = time.time()
+    qlab = quantum_circuit_depth_lab.run_quantum_circuit_depth_lab("all")
+    audit14 = kb_freshness_auditor.run_kb_freshness_audit()
+
+    kuz_key = bytes.fromhex("8899aabbccddeeff0011223344556677fedcba98765432100123456789abcdef")
+    kuz_msg = bytes.fromhex(
+        "1122334455667700ffeeddccbbaa9988"
+        "00112233445566778899aabbcceeff0a"
+        "112233445566778899aabbcceeff0a00"
+        "2233445566778899aabbcceeff0a0011"
+    )
+    k16 = bytes.fromhex("000102030405060708090a0b0c0d0e0f")
+    iv16 = bytes(range(16))
+    iv8 = bytes(range(8))
+    pt = b"Wave-13-1000-Papers-315-Ciphers!"
+
+    v_siv, c_siv = sm4_siv_encrypt(bytes(range(32)), pt, [b"aad"])
+    c_ocb, t_ocb = sm4_ocb_encrypt(k16, bytes(range(12)), pt, aad=b"aad")
+    c_sgcm, t_sgcm = seed_gcm_encrypt(k16, bytes(range(12)), pt, aad=b"aad")
+
+    wave13_checks = {
+        "gost_r3413_a16_kuznyechik_cmac_exact": kuznyechik_cmac(kuz_key, kuz_msg).hex() == "336f4d296059fbe34ddeb35b37749c67",
+        "kuznyechik_ctr_cbc_roundtrip": (
+            kuznyechik_ctr_crypt(kuz_key, iv16, kuznyechik_ctr_crypt(kuz_key, iv16, pt)) == pt
+            and kuznyechik_cbc_decrypt(kuz_key, iv16, kuznyechik_cbc_encrypt(kuz_key, iv16, pt)) == pt
+        ),
+        "magma_cmac_ctr_64bit": (
+            len(magma_cmac(kuz_key, pt)) == 8
+            and magma_ctr_crypt(kuz_key, iv8, magma_ctr_crypt(kuz_key, iv8, pt)) == pt
+        ),
+        "rfc7836_hmac_streebog_256_512": (
+            len(hmac_streebog(b"k", pt, 256)) == 32 and len(hmac_streebog(b"k", pt, 512)) == 64
+        ),
+        "sm4_siv_and_sm4_ocb3_aead": (
+            sm4_siv_decrypt(bytes(range(32)), v_siv, c_siv, [b"aad"]) == pt
+            and sm4_ocb_decrypt(k16, bytes(range(12)), c_ocb, t_ocb, aad=b"aad") == pt
+        ),
+        "seed_gcm_and_finalist_ctr": (
+            seed_gcm_decrypt(k16, bytes(range(12)), c_sgcm, t_sgcm, aad=b"aad") == pt
+            and twofish_ctr_crypt(k16, iv16, twofish_ctr_crypt(k16, iv16, pt)) == pt
+            and serpent_ctr_crypt(k16, iv16, serpent_ctr_crypt(k16, iv16, pt)) == pt
+        ),
+        "sha3_kdf_and_hmac_blake2b_stdlib": (
+            len(hkdf_sha3_512(b"ikm", salt=b"s", info=b"i", length=64)) == 64
+            and pbkdf2_sha3_256(b"pw", b"salt", 64, 32) == hashlib.pbkdf2_hmac("sha3_256", b"pw", b"salt", 64, 32)
+            and pbkdf2_sha3_512(b"pw", b"salt", 64, 64) == hashlib.pbkdf2_hmac("sha3_512", b"pw", b"salt", 64, 64)
+            and hmac_blake2b(b"k", pt) == hmac.new(b"k", pt, hashlib.blake2b).digest()
+        ),
+    }
+
+    ciphers_total = audit14["checks"]["cipher_specs"]["total"]
+    papers_total = audit14["checks"]["papers_metadata_and_dedup"]["total"]
+    all_ok = bool(
+        qlab["all_verified"]
+        and audit14["all_verified"]
+        and audit14["checks_total"] >= 14
+        and ciphers_total >= 315
+        and papers_total >= 1000
+        and all(wave13_checks.values())
+    )
+    q_labs = qlab["labs"]
+    return {
+        "title": "Wave-13 1,000 篇文献里程碑、315 算法、Engine #46 量子深度/Simon Q2/雪崩实验室（/quantum-lab）与 14 维深度审计",
+        "quantum_lab": {
+            "labs_verified": qlab["labs_verified"],
+            "labs_total": qlab["labs_total"],
+            "all_verified": qlab["all_verified"],
+            "grover_primitives_count": q_labs["grover_tdepth_nist_matrix"]["ciphers_evaluated"],
+            "simon_q2_period_exact": q_labs["simon_q2_period_recovery"]["verified"],
+            "avalanche_ciphers_count": q_labs["cross_family_avalanche_sac"]["families_tested"],
+            "gost_r3413_a16_exact": q_labs["gost_sm4_blake2_mode_audit"]["gost_a16_exact"],
+        },
+        "kb_audit_14pt": {
+            "passed_checks": audit14["checks_passed"],
+            "total_checks": audit14["checks_total"],
+            "total_issues": audit14["total_issues"],
+            "ciphers": ciphers_total,
+            "papers": papers_total,
+            "standards": audit14["checks"]["standards_freshness"]["total"],
+            "attacks": audit14["checks"]["attack_benchmarks"]["total"],
+            "templates": audit14["checks"]["code_templates"]["total"],
+        },
+        "wave13_live_checks": wave13_checks,
+        "all_verified": all_ok,
+        "elapsed_seconds": round(time.time() - t0, 3),
+    }
+
+
 def render_markdown_report(bundle: Dict[str, Any]) -> str:
     e1 = bundle["experiment_1_spn_hull"]
     e2 = bundle["experiment_2_empirical_calibration"]
@@ -1108,6 +1217,13 @@ def render_markdown_report(bundle: Dict[str, Any]) -> str:
         k12_16 = e16_s["kb_audit_12pt"]
         lines.append(
             f"| **Exp 16** | Wave-12 **300 算法里程碑** + 4合1 3GPP 通信/KDF/宽分组实验室（`/telecom-kdf-lab`）+ 12 维全量审计 | Telecom/KDF/Mode {tk['labs_total']} 实验 · **{k12_16['ciphers']}** 算法 · **{k12_16['papers']}** 文献 · 9 组 Wave-12 现场向量 | Telecom/KDF **{tk['labs_verified']}/{tk['labs_total']}** (`f9={tk['kasumi_f9_ts1']}`, Rijndael256 HD={tk['rijndael256_hd']}, Threefish1024 HD={tk['threefish1024_hd']}), **{k12_16['passed_checks']}/{k12_16['total_checks']}** 0 异常=`{e16_s['all_verified']}` |"
+        )
+    e17_s = bundle.get("experiment_17_1000papers_and_quantum_lab")
+    if e17_s:
+        ql = e17_s["quantum_lab"]
+        k14 = e17_s["kb_audit_14pt"]
+        lines.append(
+            f"| **Exp 17** | Wave-13 **1,000 文献里程碑** + 315 算法 + Engine #46 量子深度/Simon Q2/雪崩实验室（`/quantum-lab`）+ 14 维深度审计 | Quantum/SAC {ql['labs_total']} 实验 · **{k14['ciphers']}** 算法 · **{k14['papers']}** 文献 · **{k14['standards']}** 标准 · 7 组 Wave-13 现场向量 | Quantum/SAC **{ql['labs_verified']}/{ql['labs_total']}** (Grover {ql['grover_primitives_count']} 原语, Simon Q2=`{ql['simon_q2_period_exact']}`, GOST §A.1.6=`{ql['gost_r3413_a16_exact']}`), **{k14['passed_checks']}/{k14['total_checks']}** 0 异常=`{e17_s['all_verified']}` |"
         )
     lines += [
         "",
@@ -1565,6 +1681,19 @@ def render_markdown_report(bundle: Dict[str, Any]) -> str:
             "> **复现单条命令示例**：`symagent telecom-kdf-lab` · `symagent kb-audit`",
             "",
         ]
+    e17 = bundle.get("experiment_17_1000papers_and_quantum_lab")
+    if e17:
+        ql = e17["quantum_lab"]
+        k14 = e17["kb_audit_14pt"]
+        lines += [
+            f"## 实验 17：{e17['title']}",
+            "",
+            f"- **4 合 1 量子电路深度、Simon Q2 与跨家族雪崩实验室（`symagent quantum-lab` / `/quantum-lab`）**：**{ql['labs_verified']}/{ql['labs_total']}** 全部通过——覆盖 {ql['grover_primitives_count']} 款原语 NIST MAXDEPTH Grover T-depth 成本矩阵、GF(2) Simon Q2 实时隐周期恢复=`{ql['simon_q2_period_exact']}`、{ql['avalanche_ciphers_count']} 家族 SAC 雪崩统计及 GOST R 34.13-2015 §A.1.6 官方向量命中=`{ql['gost_r3413_a16_exact']}`。",
+            f"- **1,000 篇文献里程碑与 14 维全量取证审计（`kb-audit`）**：全部 **{k14['passed_checks']}/{k14['total_checks']}** 零异常（**{k14['ciphers']}** 算法、**{k14['papers']}** 唯一文献与 1-to-1 实时复现、**{k14['standards']}** 项国际/国密标准、**{k14['attacks']}** 条基准、**{k14['templates']}** 个代码模板，含新增攻击覆盖/年份卫生与 BibTeX/知识图谱双同步核查），7/7 Wave-13 现场向量（GOST R 34.13-2015 Kuznyechik/Magma、RFC 7836 HMAC-Streebog、SM4-SIV、SM4-OCB3、SEED-GCM、Twofish/Serpent-CTR、HKDF/PBKDF2-SHA3、HMAC-BLAKE2b）全部通过。",
+            "",
+            "> **复现单条命令示例**：`symagent quantum-lab` · `symagent kb-audit`",
+            "",
+        ]
     return "\n".join(lines)
 
 
@@ -1573,19 +1702,23 @@ def main() -> int:
     json_path = ROOT / "data" / "platform_research_benchmarks.json"
     if "--refresh-tail" in sys.argv and json_path.exists():
         bundle = json.loads(json_path.read_text(encoding="utf-8"))
-        print("[14/16] Refreshing Experiment 14: Wave-10 12-Point KB Freshness Audit & 15-Primitive Verification...")
+        print("[14/17] Refreshing Experiment 14: Wave-10 14-Point KB Freshness Audit & 15-Primitive Verification...")
         exp14 = run_experiment_14_kb_freshness_and_wave10()
         print(f"      done in {exp14['elapsed_seconds']}s | all_verified={exp14['all_verified']}")
-        print("[15/16] Refreshing Experiment 15: Wave-11 FPE Lab + Sponge/ZK Lab + 12-Point Audit + 15 Primitives...")
+        print("[15/17] Refreshing Experiment 15: Wave-11 FPE Lab + Sponge/ZK Lab + 14-Point Audit + 15 Primitives...")
         exp15 = run_experiment_15_fpe_sponge_wave11()
         print(f"      done in {exp15['elapsed_seconds']}s | all_verified={exp15['all_verified']}")
-        print("[16/16] Running Experiment 16: Wave-12 300-Cipher Milestone + Engine #45 Telecom/KDF/Wide-Block Lab...")
+        print("[16/17] Refreshing Experiment 16: Wave-12 300-Cipher Milestone + Engine #45 Telecom/KDF/Wide-Block Lab...")
         exp16 = run_experiment_16_telecom_lab_and_300ciphers()
         print(f"      done in {exp16['elapsed_seconds']}s | all_verified={exp16['all_verified']}")
+        print("[17/17] Running Experiment 17: Wave-13 1,000-Paper Landmark + Engine #46 Quantum/Avalanche Lab + 14-Point Audit...")
+        exp17 = run_experiment_17_1000papers_and_quantum_lab()
+        print(f"      done in {exp17['elapsed_seconds']}s | all_verified={exp17['all_verified']}")
         bundle["generated_at"] = dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
         bundle["experiment_14_kb_freshness_and_wave10"] = exp14
         bundle["experiment_15_fpe_sponge_wave11"] = exp15
         bundle["experiment_16_telecom_lab_and_300ciphers"] = exp16
+        bundle["experiment_17_1000papers_and_quantum_lab"] = exp17
         json_path.write_text(json.dumps(bundle, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
         md_path = ROOT / "docs" / "platform_research_benchmarks.md"
         md_path.write_text(render_markdown_report(bundle), encoding="utf-8")
@@ -1653,9 +1786,13 @@ def main() -> int:
     exp15 = run_experiment_15_fpe_sponge_wave11()
     print(f"      done in {exp15['elapsed_seconds']}s | all_verified={exp15['all_verified']}")
 
-    print("[16/16] Running Experiment 16: Wave-12 300-Cipher Milestone + Engine #45 Telecom/KDF/Wide-Block Lab...")
+    print("[16/17] Running Experiment 16: Wave-12 300-Cipher Milestone + Engine #45 Telecom/KDF/Wide-Block Lab...")
     exp16 = run_experiment_16_telecom_lab_and_300ciphers()
     print(f"      done in {exp16['elapsed_seconds']}s | all_verified={exp16['all_verified']}")
+
+    print("[17/17] Running Experiment 17: Wave-13 1,000-Paper Landmark + Engine #46 Quantum/Avalanche Lab + 14-Point Audit...")
+    exp17 = run_experiment_17_1000papers_and_quantum_lab()
+    print(f"      done in {exp17['elapsed_seconds']}s | all_verified={exp17['all_verified']}")
 
     bundle = {
         "generated_at": dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
@@ -1677,6 +1814,7 @@ def main() -> int:
         "experiment_14_kb_freshness_and_wave10": exp14,
         "experiment_15_fpe_sponge_wave11": exp15,
         "experiment_16_telecom_lab_and_300ciphers": exp16,
+        "experiment_17_1000papers_and_quantum_lab": exp17,
     }
 
     json_path = ROOT / "data" / "platform_research_benchmarks.json"

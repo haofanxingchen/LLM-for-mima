@@ -1,0 +1,50 @@
+cipher:
+  slug: pbkdf2-sha3-512
+  name: PBKDF2-HMAC-SHA3-512 (SP 800-132 / FIPS 202)
+  family: mac
+  structure: Iterated Password KDF over Sponge
+  block_bits: 576
+  key_bits: 512
+  rounds: 24
+  year: 2020
+  standard: NIST SP 800-132 / FIPS 202
+  verified: true
+  description: Iterated password-based KDF over 72-byte block HMAC-SHA3-512 (64-byte derived key).
+  spec:
+    block_bits: 576
+    key_bits: 512
+    rounds: 24
+    sbox_bits: 5
+    round_function: Iterated Password KDF over Sponge
+    key_schedule: 512-bit key schedule / mode derivation
+    round_constants: NIST SP 800-132 / FIPS 202 standard constants / domain tags
+    linear_layer: Keccak-f[1600] + RFC 8018 PBKDF2
+variants:
+- name: PBKDF2-HMAC-SHA3-512
+  block_bits: 576
+  key_bits: 512
+  rounds: 24
+  notes: Iterated password-based KDF over 72-byte block HMAC-SHA3-512 (64-byte derived key).
+components:
+- kind: mac_construction
+  name: PBKDF2-HMAC-SHA3-512 (SP 800-132 / FIPS 202)
+  source: NIST SP 800-132 / FIPS 202
+  spec:
+    block_bits: 576
+    key_bits: 512
+    rounds: 24
+test_vectors:
+- variant: PBKDF2-HMAC-SHA3-512
+  key_hex: 70617373776f7264
+  plaintext_hex: 73616c742d736861332d353132
+  ciphertext_hex: b7410ca532f3727b3601dec3dc3e096c0d866a8cd8f6264509b5d8816874c18c57d65c4819aad4b69256fa8d6fe5c508e063936e8ea0f090f8c91f28155c614d
+  source: Python hashlib.pbkdf2_hmac(sha3_512, c=256) exact KAT
+  verified: true
+  iv_hex: 73616c742d736861332d353132
+- variant: PBKDF2-HMAC-SHA3-512
+  key_hex: 000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f
+  plaintext_hex: 101112131415161718191a1b1c1d1e1f
+  ciphertext_hex: 82a3bf0a5f6b4247ac4f701909c0a33cf7dd00e09ccb3e8f89a28ff8805fb5aaf809811176c0c0a3726d794d08cf8f4f6990e306cdfd8301442487cf56cc1a2d
+  source: Python hashlib.pbkdf2_hmac(sha3_512, c=256) KAT 2
+  verified: true
+  iv_hex: 101112131415161718191a1b1c1d1e1f

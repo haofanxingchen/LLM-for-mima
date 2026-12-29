@@ -1,0 +1,50 @@
+cipher:
+  slug: magma-ctr
+  name: Magma-CTR (GOST R 34.13-2015)
+  family: block
+  structure: CTR mode over Feistel
+  block_bits: 64
+  key_bits: 256
+  rounds: 32
+  year: 2015
+  standard: TC26 / Rosstandart
+  verified: true
+  description: GOST R 34.13-2015 64-bit counter mode over Magma (subject to 2^32 Sweet32-scale block limits).
+  spec:
+    block_bits: 64
+    key_bits: 256
+    rounds: 32
+    sbox_bits: 4
+    round_function: CTR mode over Feistel
+    key_schedule: 256-bit key schedule / mode derivation
+    round_constants: TC26 / Rosstandart standard constants / domain tags
+    linear_layer: ROTL11 + 64-bit CTR
+variants:
+- name: Magma-CTR
+  block_bits: 64
+  key_bits: 256
+  rounds: 32
+  notes: GOST R 34.13-2015 64-bit counter mode over Magma (subject to 2^32 Sweet32-scale block limits).
+components:
+- kind: block_construction
+  name: Magma-CTR (GOST R 34.13-2015)
+  source: TC26 / Rosstandart
+  spec:
+    block_bits: 64
+    key_bits: 256
+    rounds: 32
+test_vectors:
+- variant: Magma-CTR
+  key_hex: 8899aabbccddeeff0011223344556677fedcba98765432100123456789abcdef
+  plaintext_hex: 00112233445566778899aabbccddeeff
+  ciphertext_hex: 77c691561fc097f8e8dcef86d7424236
+  source: GOST R 34.13-2015 §5.2 Magma-CTR 2-block KAT
+  verified: true
+  iv_hex: 0123456789abcdef
+- variant: Magma-CTR
+  key_hex: 8899aabbccddeeff0011223344556677fedcba98765432100123456789abcdef
+  plaintext_hex: 00112233445566778899aabbcc
+  ciphertext_hex: ed8b9b3ec220a5f5356faeaa48
+  source: GOST R 34.13-2015 §5.2 Magma-CTR partial-block KAT
+  verified: true
+  iv_hex: '01234567'

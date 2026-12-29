@@ -218,8 +218,8 @@ standards:
   notes: 具体算法清单以标准目录为准。
 - slug: iso-iec-29167-21
   standard_id: ISO/IEC 29167-21:2018
-  title: 'Information technology — Automatic identification and data capture techniques — Part 21: Crypto
-    suite SIMON security services'
+  title: 'Information technology — Automatic identification and data capture techniques — Part 21: Crypto suite
+    SIMON security services'
   organization: ISO/IEC
   year: 2018
   status: current
@@ -231,8 +231,8 @@ standards:
   notes: 2018 年正式发布；与 ISO/IEC 29167-22:2018 (SPECK) 配套用于 RFID 空中接口安全服务。
 - slug: iso-iec-29167-22
   standard_id: ISO/IEC 29167-22:2018
-  title: 'Information technology — Automatic identification and data capture techniques — Part 22: Crypto
-    suite SPECK security services'
+  title: 'Information technology — Automatic identification and data capture techniques — Part 22: Crypto suite
+    SPECK security services'
   organization: ISO/IEC
   year: 2018
   status: current
@@ -741,8 +741,8 @@ standards:
   notes: 平台已内置 LowMC-128-m10-r20 可逆实现及 2 轮 128 位精确高阶积分平衡验证。
 - slug: nist-sp-800-38e-xts
   standard_id: NIST SP 800-38E
-  title: 'Recommendation for Block Cipher Modes of Operation: The XTS-AES Mode for Confidentiality on
-    Storage Devices'
+  title: 'Recommendation for Block Cipher Modes of Operation: The XTS-AES Mode for Confidentiality on Storage
+    Devices'
   organization: NIST
   year: 2010
   status: current
@@ -828,8 +828,8 @@ standards:
   notes: 平台已通过 3GPP TS 35.203 Test Set 1 官方向量核验并复现 Dunkelman-Keller-Shamir CRYPTO 2010 全 8 轮相关密钥三明治攻击。
 - slug: 3gpp-ts-35-216-snow-3g
   standard_id: 3GPP TS 35.216
-  title: 'Specification of the 3GPP Confidentiality and Integrity Algorithms UEA2 & UIA2; Document 2:
-    SNOW 3G Specification'
+  title: 'Specification of the 3GPP Confidentiality and Integrity Algorithms UEA2 & UIA2; Document 2: SNOW
+    3G Specification'
   organization: 3GPP / ETSI SAGE
   year: 2006
   status: current
@@ -879,8 +879,7 @@ standards:
   - AEGIS-128L
   - AEGIS-256
   - AEGIS-128X
-  scope: CAESAR 高性能优胜算法与 2026 年 9 月正式发布的 IRTF RFC 10032 标准，定义 8 路并行 AES-Round 的 AEGIS-128L（1024 位状态）与
-    AEGIS-256/128X/256X。
+  scope: CAESAR 高性能优胜算法与 2026 年 9 月正式发布的 IRTF RFC 10032 标准，定义 8 路并行 AES-Round 的 AEGIS-128L（1024 位状态）与 AEGIS-256/128X/256X。
   url: https://www.rfc-editor.org/rfc/rfc10032
   verified: true
   notes: 原 draft-irtf-cfrg-aegis-aead 已于 2026 年 9 月正式定稿为 RFC 10032；平台逐比特通过官方 AEGIS-128L 认证加解密测试向量。
@@ -972,8 +971,8 @@ standards:
   algorithms:
   - Elephant-160-v2
   - Spongent-pi[160]
-  scope: NIST LWC 决赛入围并行 Encrypt-then-MAC 轻量认证加密方案 Elephant-160 v2（Dumbo），基于 Spongent-pi[160] 与 20 字节
-    LFSR 掩码。
+  scope: NIST LWC 决赛入围并行 Encrypt-then-MAC 轻量认证加密方案 Elephant-160 v2（Dumbo），基于 Spongent-pi[160] 与 20 字节 LFSR
+    掩码。
   url: https://tosc.iacr.org/index.php/ToSC/article/view/8613
   verified: true
   notes: 平台已实现 Elephant-160-v2 完整 AEAD 并复现 64 步 LFSR 掩码唯一性与伪造拒验。
@@ -1111,8 +1110,7 @@ standards:
   - CAST-128
   - CAST-80
   - CAST5
-  scope: Carlisle Adams 设计的 64 位 Feistel 分组密码 CAST-128（40..128 位密钥、12/16 轮、8×32 Bent 函数 S 盒）规范与附录 B.1
-    官方向量。
+  scope: Carlisle Adams 设计的 64 位 Feistel 分组密码 CAST-128（40..128 位密钥、12/16 轮、8×32 Bent 函数 S 盒）规范与附录 B.1 官方向量。
   url: https://datatracker.ietf.org/doc/html/rfc2144
   verified: true
   notes: 平台已逐比特通过 RFC 2144 附录 B.1 全部 128/80/40 位密钥官方测试向量。
@@ -1477,8 +1475,8 @@ standards:
   notes: '平台 ciphers/aes_ccm.py 逐比特通过 RFC 3610 Packet Vector #1 与 #4 官方测试向量。'
 - slug: ietf-rfc-5297-aes-siv
   standard_id: RFC 5297
-  title: Synthetic Initialization Vector (SIV) Authenticated Encryption Using the Advanced Encryption
-    Standard (AES)
+  title: Synthetic Initialization Vector (SIV) Authenticated Encryption Using the Advanced Encryption Standard
+    (AES)
   organization: IETF
   year: 2008
   status: current
@@ -1534,8 +1532,7 @@ standards:
   notes: 与平台 fault_sidechannel.py（实测 AES-128 DFA/CPA/SIFA）及 kocher1999dpa/brier2004cpa 论文复现紧密对应。
 - slug: nist-pqc-security-categories
   standard_id: NIST PQC Security Categories (FIPS 203/204/205 Reference)
-  title: NIST Post-Quantum Cryptography Security Categories 1–5 (Symmetric Grover & Collision MAXDEPTH
-    Baselines)
+  title: NIST Post-Quantum Cryptography Security Categories 1–5 (Symmetric Grover & Collision MAXDEPTH Baselines)
   organization: NIST
   year: 2024
   status: current
@@ -1562,8 +1559,8 @@ standards:
   scope: Canteaut 等设计的 256 位分组 / 256 位密钥后量子轻量级对称套件 Saturnin（4×4×4 超立方状态、GF(2^4) MDS 与双 4-bit S 盒）。
   url: https://tosc.iacr.org/index.php/ToSC/article/view/8696
   verified: true
-  notes: 平台已实现可逆 Saturnin-256 分组密码并验证 sigma_0/sigma_1 S 盒、MDS BN=5 与后量子 Category-5 安全边界。（NIST LWC 已于 2023
-    年结束评选并最终标准化 Ascon 为 NIST SP 800-232，此处归档为学术设计规范。）
+  notes: 平台已实现可逆 Saturnin-256 分组密码并验证 sigma_0/sigma_1 S 盒、MDS BN=5 与后量子 Category-5 安全边界。（NIST LWC 已于 2023 年结束评选并最终标准化
+    Ascon 为 NIST SP 800-232，此处归档为学术设计规范。）
 - slug: nist-lwc-pyjamask-subterranean
   standard_id: NIST LWC Round 2 (Pyjamask & Subterranean 2.0)
   title: Pyjamask (Masking-Friendly Block Cipher) & Subterranean 2.0 (257-Bit Chi-Permutation Cipher Suite)
@@ -1691,8 +1688,8 @@ standards:
   scope: 面向高阶布尔掩码抗侧信道防护的 NIST LWC 二轮方案 Spook v2 及其 128 位 6 步 LS-设计可调分组密码 Clyde-128。
   url: https://tosc.iacr.org/index.php/ToSC/article/view/8623
   verified: true
-  notes: 平台 ciphers/spook.py 完整实现 Clyde-128 4-AND S 盒、64-bit L-box 及其精确逆变换。（NIST LWC 已于 2023 年结束评选并最终标准化
-    Ascon 为 NIST SP 800-232，此处归档为学术设计规范。）
+  notes: 平台 ciphers/spook.py 完整实现 Clyde-128 4-AND S 盒、64-bit L-box 及其精确逆变换。（NIST LWC 已于 2023 年结束评选并最终标准化 Ascon
+    为 NIST SP 800-232，此处归档为学术设计规范。）
 - slug: tches-2021-speedy
   standard_id: TCHES 2021 (SPEEDY)
   title: The SPEEDY Family of Ultra-Low-Latency 192-Bit Block Ciphers
@@ -1757,8 +1754,8 @@ standards:
   scope: HOTP/TOTP/TLS/PBKDF2 经典密钥哈希消息认证码 HMAC-SHA-1 规范与官方向量集。
   url: https://datatracker.ietf.org/doc/html/rfc2202
   verified: true
-  notes: 历史标准（NIST 已宣布底层 SHA-1 将于 2030 年 12 月 31 日全面停用，新协议应使用 HMAC-SHA-256/384/512 或 KMAC）；平台逐比特通过 RFC
-    2202 TC1/TC2 向量。
+  notes: 历史标准（NIST 已宣布底层 SHA-1 将于 2030 年 12 月 31 日全面停用，新协议应使用 HMAC-SHA-256/384/512 或 KMAC）；平台逐比特通过 RFC 2202
+    TC1/TC2 向量。
 - slug: rfc-8018-pbkdf2
   standard_id: IETF RFC 8018 / NIST SP 800-132 (PBKDF2)
   title: 'PKCS #5: Password-Based Cryptography Specification Version 2.1 (PBKDF2)'
@@ -1857,8 +1854,8 @@ standards:
   notes: 平台已实现 SM4-GCM、SM4-CCM 与纯 Python HMAC-SM3，并通过 OpenSSL 及 AESCCM 交叉校验。
 - slug: gbt-15852-1-sm4-cmac
   standard_id: GB/T 15852.1-2020 / ISO 9797-1 (SM4-CMAC)
-  title: 'Information Security Technology — Message Authentication Codes — Part 1: Mechanisms Using a
-    Block Cipher (SM4-CMAC)'
+  title: 'Information Security Technology — Message Authentication Codes — Part 1: Mechanisms Using a Block
+    Cipher (SM4-CMAC)'
   organization: SAC / ISO
   year: 2020
   status: current
@@ -2009,8 +2006,7 @@ standards:
   notes: 平台 ciphers/aes_ocb1.py 完整实现全长度加解密与防篡改校验，对照揭示 OCB2 漏洞成因。
 - slug: iso-9797-1-cbc-ecbc-mac
   standard_id: ISO/IEC 9797-1 Algorithms 1 & 2 (CBC-MAC / ECBC-MAC)
-  title: 'Information Security — Message Authentication Codes — Part 1: CBC-MAC and Encrypted CBC-MAC
-    (EMAC)'
+  title: 'Information Security — Message Authentication Codes — Part 1: CBC-MAC and Encrypted CBC-MAC (EMAC)'
   organization: ISO/IEC
   year: 2011
   status: current
@@ -2161,8 +2157,8 @@ standards:
   scope: 6×128-bit 并行 AES 轮超高速后量子 256-bit 认证加密算法 AEGIS-256 国际标准。
   url: https://www.rfc-editor.org/rfc/rfc10032
   verified: true
-  notes: 2026 年 9 月正式发布为 Informational RFC 10032（原 draft-irtf-cfrg-aegis-aead）；平台 ciphers/aegis_256.py
-    逐比特通过 Appendix A.3 TV1(128/256) 与 TV3。
+  notes: 2026 年 9 月正式发布为 Informational RFC 10032（原 draft-irtf-cfrg-aegis-aead）；平台 ciphers/aegis_256.py 逐比特通过
+    Appendix A.3 TV1(128/256) 与 TV3。
 - slug: nacl-xsalsa20
   standard_id: NaCl / libsodium XSalsa20
   title: Extending the Salsa20 Nonce to 192 Bits (XSalsa20)
@@ -2503,8 +2499,8 @@ standards:
   notes: 平台 ciphers/ascon_cxof128.py 逐比特通过 SP 800-232 §5.3 小端 IV 0x0000080000CC0004 与域分隔验证。
 - slug: nist-sp-800-38g-r1-aes-ff1
   standard_id: NIST SP 800-38G Rev. 1 (2PD, Feb 2025 — AES-FF1)
-  title: 'Recommendation for Block Cipher Modes of Operation: Methods for Format-Preserving Encryption
-    (FF1 Only)'
+  title: 'Recommendation for Block Cipher Modes of Operation: Methods for Format-Preserving Encryption (FF1
+    Only)'
   organization: NIST
   year: 2025
   status: current
@@ -2552,8 +2548,7 @@ standards:
   notes: 平台 ciphers/hsalsa20.py 与 XSalsa20 形成完整 Salsa20 扩展 Nonce 闭环。
 - slug: nist-sp-800-108r1-kbkdf-fb-dpi
   standard_id: NIST SP 800-108 Rev. 1 §4.2–4.3 (KBKDF Feedback & Double-Pipeline)
-  title: 'Recommendation for Key Derivation Using Pseudorandom Functions: Feedback and Double-Pipeline
-    Modes'
+  title: 'Recommendation for Key Derivation Using Pseudorandom Functions: Feedback and Double-Pipeline Modes'
   organization: NIST
   year: 2022
   status: current
@@ -2650,8 +2645,8 @@ standards:
   notes: 平台 ciphers/aes_cbc_cts.py 逐比特通过 RFC 3962 Appendix B 17 字节官方测试向量 (c6353568...)。
 - slug: nist-sp-800-38a-addendum-cts
   standard_id: NIST SP 800-38A Addendum (CBC-CS1/CS2/CS3)
-  title: 'Recommendation for Block Cipher Modes of Operation: Three Variants of Ciphertext Stealing for
-    CBC Mode'
+  title: 'Recommendation for Block Cipher Modes of Operation: Three Variants of Ciphertext Stealing for CBC
+    Mode'
   organization: NIST
   year: 2010
   status: current
@@ -2776,8 +2771,8 @@ standards:
   algorithms:
   - KASUMI-f9
   - KASUMI
-  scope: 3G UMTS 移动通信信令完整性认证标准 f9（基于 KASUMI 的双密钥修改 CBC-MAC 与异或累加器），受限于 64-bit 分组与 KASUMI 相关密钥风险，4G/5G
-    已演进至 UIA2/EIA2/EIA3。
+  scope: 3G UMTS 移动通信信令完整性认证标准 f9（基于 KASUMI 的双密钥修改 CBC-MAC 与异或累加器），受限于 64-bit 分组与 KASUMI 相关密钥风险，4G/5G 已演进至
+    UIA2/EIA2/EIA3。
   url: https://www.3gpp.org/ftp/Specs/archive/35_series/35.201/
   verified: true
   notes: 平台 ciphers/kasumi_f9.py 逐比特命中 3GPP TS 35.203 Test Set 1 官方向量 f63bd72c。
@@ -2797,16 +2792,16 @@ standards:
   notes: 平台 ciphers/ascon_prf.py 逐比特命中官方参考向量 4198e92c3f210c7b...，并配套 ascon_prfshort.py。
 - slug: nist-sp-800-38g-ff3-1-removed
   standard_id: NIST SP 800-38G (FF3 / FF3-1 — Deprecated & Removed in Rev. 1)
-  title: 'Recommendation for Block Cipher Modes of Operation: Methods for Format-Preserving Encryption
-    (FF3-1 Removal)'
+  title: 'Recommendation for Block Cipher Modes of Operation: Methods for Format-Preserving Encryption (FF3-1
+    Removal)'
   organization: NIST
   year: 2025
   status: deprecated
   algorithms:
   - AES-FF3-1
   - AES-FF1
-  scope: NIST 在 2025 年 2 月发布的 SP 800-38G Rev. 1 (2PD) 中正式移除 8 轮拆分调柄 FPE 算法 FF3/FF3-1（因 CRYPTO 2017 滑动漏洞与
-    CRYPTO 2018 小域 Feistel 缺陷），仅保留 10 轮 FF1。
+  scope: NIST 在 2025 年 2 月发布的 SP 800-38G Rev. 1 (2PD) 中正式移除 8 轮拆分调柄 FPE 算法 FF3/FF3-1（因 CRYPTO 2017 滑动漏洞与 CRYPTO
+    2018 小域 Feistel 缺陷），仅保留 10 轮 FF1。
   url: https://doi.org/10.6028/NIST.SP.800-38Gr1.2pd
   verified: true
   notes: '平台 ciphers/aes_ff3_1.py 精确命中 NIST FF3 官方向量 750918814058654607，供 Engine #43 FPE 攻防教学与合规审计对照。'
@@ -2873,8 +2868,8 @@ standards:
   - 3DES-CBC
   - DES-CBC
   - Blowfish-CBC
-  scope: 受 Sweet32（ACM CCS 2016）64-bit 分组 2^32 生日碰撞攻击影响，NIST SP 800-67 Rev. 2 与 SP 800-131A Rev. 2 自 2023
-    年底起全面禁止 3DES 用于新数据加密。
+  scope: 受 Sweet32（ACM CCS 2016）64-bit 分组 2^32 生日碰撞攻击影响，NIST SP 800-67 Rev. 2 与 SP 800-131A Rev. 2 自 2023 年底起全面禁止
+    3DES 用于新数据加密。
   url: https://doi.org/10.6028/NIST.SP.800-67r2
   verified: true
   notes: '平台 ciphers/{des,tdes,blowfish}_cbc.py 供 Engine #45 现场演示 Sweet32 64-bit vs 128/256-bit 安全边界。'
@@ -2894,3 +2889,138 @@ standards:
   url: https://www.schneier.com/academic/skein/
   verified: true
   notes: 平台 ciphers/threefish_1024.py 与 rijndael_256.py 通过全部可逆性与全宽雪崩实测。
+- slug: gost-r-34-13-2015-kuznyechik-cmac
+  standard_id: GOST R 34.13-2015 §5.6 & §A.1.6 (Kuznyechik-CMAC)
+  title: Information Technology — Cryptographic Data Security — Modes of Operation for Block Ciphers (Kuznyechik
+    OMAC1/CMAC)
+  organization: Rosstandart / TC26
+  year: 2015
+  status: current
+  algorithms:
+  - Kuznyechik-CMAC
+  - Kuznyechik
+  scope: 俄罗斯联邦分组密码工作模式国家标准中基于 128-bit Kuznyechik 的 OMAC1/CMAC 认证码规范及 §A.1.6 官方向量。
+  url: https://www.tc26.ru/en/standard/gost/GOST_R_3413-2015_eng.pdf
+  verified: true
+  notes: 平台 ciphers/kuznyechik_cmac.py 逐比特命中 GOST R 34.13-2015 §A.1.6 官方向量 336f4d296059fbe34ddeb35b37749c67。
+- slug: gost-r-34-13-2015-kuznyechik-ctr-cbc
+  standard_id: GOST R 34.13-2015 §5.2 & §5.5 (Kuznyechik-CTR / CBC)
+  title: GOST R 34.13-2015 Counter (CTR) and Cipher Block Chaining (CBC) Modes for Kuznyechik
+  organization: Rosstandart / TC26
+  year: 2015
+  status: current
+  algorithms:
+  - Kuznyechik-CTR
+  - Kuznyechik-CBC
+  scope: 基于 128-bit Kuznyechik 的计数器模式（CTR）与密文分组链接模式（CBC）俄罗斯国家标准。
+  url: https://www.tc26.ru/en/standard/gost/GOST_R_3413-2015_eng.pdf
+  verified: true
+  notes: 平台 ciphers/kuznyechik_ctr.py 与 kuznyechik_cbc.py 完成 128-bit GOST 模式全量实测。
+- slug: gost-r-34-13-2015-magma-cmac-ctr
+  standard_id: GOST R 34.13-2015 §5.2 & §5.6 (Magma-CMAC / Magma-CTR)
+  title: GOST R 34.13-2015 OMAC1/CMAC and CTR Modes for 64-bit Magma
+  organization: Rosstandart / TC26
+  year: 2015
+  status: legacy
+  algorithms:
+  - Magma-CMAC
+  - Magma-CTR
+  - Magma
+  scope: 面向 64-bit Magma（GOST 28147-89 继任者）的 OMAC1（Rb=0x1B）与 CTR 工作模式标准，受限于 2^32 生日边界需严格轮换密钥。
+  url: https://www.tc26.ru/en/standard/gost/GOST_R_3413-2015_eng.pdf
+  verified: true
+  notes: '平台 ciphers/magma_cmac.py 与 magma_ctr.py 已接入 Engine #46 对比 64-bit vs 128-bit GOST 边界。'
+- slug: rfc-7836-hmac-streebog
+  standard_id: IETF RFC 7836 (HMAC-Streebog-256 / 512)
+  title: Guidelines for the Cryptographic Algorithms to Accompany GOST R 34.10-2012 and GOST R 34.11-2012
+  organization: IETF / TC26
+  year: 2016
+  status: current
+  algorithms:
+  - HMAC-Streebog-256
+  - HMAC-Streebog-512
+  - Streebog
+  scope: 将 GOST R 34.11-2012 Streebog-256/512 接入 RFC 2104 嵌套 HMAC 的 IETF 互操作规范。
+  url: https://www.rfc-editor.org/rfc/rfc7836
+  verified: true
+  notes: '平台 ciphers/hmac_streebog.py 完整支持 256/512 双变体并接入 Engine #46 核验。'
+- slug: rfc-5297-sm4-siv-profile
+  standard_id: IETF RFC 5297 Profile (SM4-SIV-256 Nonce-Misuse-Resistant AEAD)
+  title: Synthetic Initialization Vector (SIV) Authenticated Encryption Instantiated with SM4
+  organization: IETF / OSCCA Profile
+  year: 2022
+  status: current
+  algorithms:
+  - SM4-SIV-256
+  - SM4
+  scope: 将 RFC 5297 S2V+CTR 抗 Nonce 重用确定性认证加密机制实例化于国密 SM4（256-bit 拆分双密钥）的工程安全规范。
+  url: https://www.rfc-editor.org/rfc/rfc5297
+  verified: true
+  notes: '平台 ciphers/sm4_siv.py 完整实现 S2V 向量认证与 CTR 加密并在 Engine #46 验证确定性抗重用特性。'
+- slug: rfc-7253-sm4-ocb3-profile
+  standard_id: IETF RFC 7253 / ISO 19772 Profile (SM4-128-OCB3)
+  title: The OCB3 Authenticated-Encryption Algorithm Instantiated with SM4
+  organization: IETF / ISO
+  year: 2021
+  status: current
+  algorithms:
+  - SM4-128-OCB3
+  - SM4
+  scope: 基于 RFC 7253 OCB3（免疫 OCB2 伪造攻击）的国密 SM4 单遍认证加密工作模式规范。
+  url: https://www.rfc-editor.org/rfc/rfc7253
+  verified: true
+  notes: 平台 ciphers/sm4_ocb.py 的通用 OCB3 内核已逐比特交叉验证通过 PyCryptodome AES-OCB3。
+- slug: kisa-seed-gcm-profile
+  standard_id: NIST SP 800-38D + KISA SEED (SEED-128-GCM)
+  title: Galois/Counter Mode (GCM) Authenticated Encryption Instantiated with KISA SEED-128
+  organization: KISA / NIST
+  year: 2015
+  status: current
+  algorithms:
+  - SEED-128-GCM
+  - SEED
+  scope: 将韩国国家标准 128-bit Feistel 密码 SEED 与 SP 800-38D GHASH/GCTR 结合的并行 AEAD 规范。
+  url: https://doi.org/10.6028/NIST.SP.800-38D
+  verified: true
+  notes: 平台 ciphers/seed_gcm.py 补齐 SEED-ECB/CBC/CTR/CMAC/GCM 完整模式矩阵。
+- slug: nist-sp-800-38a-twofish-serpent-ctr
+  standard_id: NIST SP 800-38A §6.5 (Twofish-CTR / Serpent-CTR)
+  title: Counter Mode (CTR) Operation for AES Finalists Twofish-128 and Serpent-128
+  organization: NIST / Counterpane / Cambridge
+  year: 2001
+  status: current
+  algorithms:
+  - Twofish-128-CTR
+  - Serpent-128-CTR
+  scope: 面向两位 128-bit AES 决赛高安全冗余密码 Twofish（16 轮）与 Serpent（32 轮）的 SP 800-38A 并行计数器模式规范。
+  url: https://doi.org/10.6028/NIST.SP.800-38A
+  verified: true
+  notes: 平台 ciphers/twofish_ctr.py 与 serpent_ctr.py 与对应 CBC 实现共同构成 AES 决赛选手模式矩阵。
+- slug: nist-sp-800-56c-hkdf-pbkdf2-sha3
+  standard_id: NIST SP 800-56C Rev. 2 + SP 800-132 (HKDF-SHA3-512 & PBKDF2-SHA3)
+  title: 'SHA-3 Key Derivation Suites: HKDF-SHA3-512, PBKDF2-HMAC-SHA3-256 and PBKDF2-HMAC-SHA3-512'
+  organization: NIST / IETF
+  year: 2020
+  status: current
+  algorithms:
+  - HKDF-SHA3-512
+  - PBKDF2-HMAC-SHA3-256
+  - PBKDF2-HMAC-SHA3-512
+  scope: 基于 FIPS 202 Keccak 海绵哈希的完整 SHA-3 密钥派生与口令拉伸标准套件，全面摆脱 Merkle-Damgard 长度扩展缺陷。
+  url: https://doi.org/10.6028/NIST.SP.800-56Cr2
+  verified: true
+  notes: 平台 ciphers/{hkdf_sha3_512,pbkdf2_sha3_256,pbkdf2_sha3_512}.py 全量逐比特通过 OpenSSL cryptography / hashlib
+    核验。
+- slug: rfc-7693-rfc-2104-hmac-blake2b
+  standard_id: IETF RFC 2104 + RFC 7693 (HMAC-BLAKE2b)
+  title: Keyed-Hash Message Authentication Code (HMAC) Instantiated with BLAKE2b-512
+  organization: IETF
+  year: 2015
+  status: current
+  algorithms:
+  - HMAC-BLAKE2b
+  - BLAKE2b
+  scope: 基于 128 字节块长 ARX 哈希 BLAKE2b-512 的 RFC 2104 嵌套 HMAC 认证码规范，便于与原生单遍 BLAKE2b-MAC 进行性能与结构对比。
+  url: https://www.rfc-editor.org/rfc/rfc7693
+  verified: true
+  notes: '平台 ciphers/hmac_blake2b.py 逐比特通过 Python stdlib hmac 核验并纳入 Engine #46 对比矩阵。'

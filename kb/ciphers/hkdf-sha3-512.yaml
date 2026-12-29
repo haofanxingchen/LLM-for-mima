@@ -1,0 +1,51 @@
+cipher:
+  slug: hkdf-sha3-512
+  name: HKDF-SHA3-512 (RFC 5869 / SP 800-56C Rev. 2)
+  family: mac
+  structure: Extract-Expand KDF over Sponge
+  block_bits: 576
+  key_bits: 512
+  rounds: 24
+  year: 2020
+  standard: H. Krawczyk / NIST FIPS 202
+  verified: true
+  description: Two-stage RFC 5869 HKDF instantiated with 72-byte rate HMAC-SHA3-512, offering 256-bit
+    PQ PRF margin.
+  spec:
+    block_bits: 576
+    key_bits: 512
+    rounds: 24
+    sbox_bits: 5
+    round_function: Extract-Expand KDF over Sponge
+    key_schedule: 512-bit key schedule / mode derivation
+    round_constants: H. Krawczyk / NIST FIPS 202 standard constants / domain tags
+    linear_layer: Keccak-f[1600] theta/rho/pi + RFC 5869
+variants:
+- name: HKDF-SHA3-512
+  block_bits: 576
+  key_bits: 512
+  rounds: 24
+  notes: Two-stage RFC 5869 HKDF instantiated with 72-byte rate HMAC-SHA3-512, offering 256-bit PQ PRF
+    margin.
+components:
+- kind: mac_construction
+  name: HKDF-SHA3-512 (RFC 5869 / SP 800-56C Rev. 2)
+  source: H. Krawczyk / NIST FIPS 202
+  spec:
+    block_bits: 576
+    key_bits: 512
+    rounds: 24
+test_vectors:
+- variant: HKDF-SHA3-512
+  key_hex: 000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f
+  plaintext_hex: 6374782d353132
+  ciphertext_hex: e10080091c838321f89b0b759d3b744c3b263a16039e6e479d5dd4f108e2eed4e28385eb235e735f2a50f13d0980d35266fd8fe950e9d1aa02f53053c401964e
+  source: OpenSSL cryptography HKDF(SHA3_512) cross-verified KAT
+  verified: true
+  iv_hex: 101112131415161718191a1b1c1d1e1f
+- variant: HKDF-SHA3-512
+  key_hex: 000102030405060708090a0b0c0d0e0f
+  plaintext_hex: ''
+  ciphertext_hex: 43b6654fc1b9806cd2202db18744ebfb84b3c64bff685cefafad83c6e331e38f7cf71d4fff9e58b4f4c941b927eeee4318b1a86e28b00e2dce3dbf87ab2d3d6f
+  source: OpenSSL cryptography HKDF(SHA3_512) zero-salt KAT
+  verified: true

@@ -53,7 +53,8 @@ QUICK_CONSOLE_COMMANDS: List[Dict[str, str]] = [
     {"group": "形式化与前沿", "label": "FPE 格式保留加密与小域分析实验室", "cmd": "fpe-lab"},
     {"group": "形式化与前沿", "label": "海绵/置换与 ZK/AO 哈希实验室", "cmd": "sponge-lab"},
     {"group": "形式化与前沿", "label": "3GPP 通信/KDF/历史宽分组模式实验室", "cmd": "telecom-kdf-lab"},
-    {"group": "知识库治理", "label": "KB 12 维度深度真实性与时效核查", "cmd": "kb-audit"},
+    {"group": "形式化与前沿", "label": "量子电路深度/Simon Q2/13家族雪崩实验室", "cmd": "quantum-lab"},
+    {"group": "知识库治理", "label": "KB 14 维度深度真实性与时效核查", "cmd": "kb-audit"},
     {"group": "形式化与前沿", "label": "9 密码 TWEAKEY CP-SAT 矩阵", "cmd": "tweakey --rounds 4"},
     {"group": "形式化与前沿", "label": "ARX XDP+/LAC+ 与 DL 扫描", "cmd": "arx-dl --samples 2048"},
     {"group": "形式化与前沿", "label": "宽轨迹 MDS 证明 (AES)", "cmd": "wide-trail --slug aes --rounds 4"},
@@ -1478,6 +1479,25 @@ def run_workbench_action(
             "ok": bool(res["all_verified"]),
             "action": act,
             "title": "3GPP 通信完整性、KDF/HMAC 等价与历史/宽分组模式实验室",
+            "summary": summary,
+            "metrics": metrics,
+            "data": res,
+            "elapsed_seconds": round(time.time() - t0, 4),
+        }
+
+    if act == "quantum_circuit_depth_lab":
+        from .analysis import quantum_circuit_depth_lab as qlab
+
+        res = qlab.run_quantum_circuit_depth_lab(mode=str(params.get("mode") or "all"))
+        summary = f"量子电路 T-深度、Simon Q2 周期恢复与跨 13 家族 SAC 雪崩实验室完成：{res['labs_verified']}/{res['labs_total']} 项实证通过（16 算法 NIST PQ 深度 / Even-Mansour·Feistel·CBC-MAC Q2 恢复 / 13 家族 SAC / GOST·SM4-SIV·OCB3）。"
+        metrics = [
+            {"label": "实证通过率", "value": f"{res['labs_verified']} / {res['labs_total']} ✅"},
+            {"label": "总耗时", "value": f"{res['elapsed_seconds']}s"},
+        ]
+        return {
+            "ok": bool(res["all_verified"]),
+            "action": act,
+            "title": "量子电路 T-深度、Simon Q2 与跨 13 家族 SAC 雪崩实验室",
             "summary": summary,
             "metrics": metrics,
             "data": res,

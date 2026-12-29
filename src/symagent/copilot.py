@@ -299,6 +299,21 @@ _CIPHER_ALIASES: Dict[str, str] = {
     "blowfish-cbc": "blowfish-cbc",
     "twofish-cbc": "twofish-cbc",
     "serpent-cbc": "serpent-cbc",
+    "kuznyechik-cmac": "kuznyechik-cmac", "kuznyechik-omac": "kuznyechik-cmac",
+    "kuznyechik-ctr": "kuznyechik-ctr",
+    "kuznyechik-cbc": "kuznyechik-cbc",
+    "magma-cmac": "magma-cmac", "magma-omac": "magma-cmac",
+    "magma-ctr": "magma-ctr",
+    "hmac-streebog": "hmac-streebog", "hmac-gost": "hmac-streebog",
+    "sm4-siv": "sm4-siv",
+    "sm4-ocb": "sm4-ocb", "sm4-ocb3": "sm4-ocb",
+    "seed-gcm": "seed-gcm",
+    "twofish-ctr": "twofish-ctr",
+    "serpent-ctr": "serpent-ctr",
+    "hkdf-sha3-512": "hkdf-sha3-512",
+    "pbkdf2-sha3-256": "pbkdf2-sha3-256",
+    "pbkdf2-sha3-512": "pbkdf2-sha3-512",
+    "hmac-blake2b": "hmac-blake2b",
 }
 
 _SPN7 = {
@@ -420,6 +435,7 @@ def _detect_intents(prompt: str) -> List[str]:
         ("fpe_lab", ("fpe", "ff1", "ff3", "格式保留", "小域加密", "swap-or-not", "cycle-walking", "800-38g")),
         ("sponge_zk_lab", ("sponge-lab", "海绵域分离", "特征p积分", "characteristic p", "tuplehash", "ascon-cxof", "zk矩阵", "海绵量子界")),
         ("telecom_kdf_lab", ("telecom-kdf-lab", "kasumi-f9", "uia2", "eia3", "pcbc", "sweet32", "hmac等价", "超长密钥", "xxtea", "threefish-1024", "rijndael-256", "3gpp完整性")),
+        ("quantum_circuit_lab", ("quantum-lab", "t-depth", "t深度", "simon q2", "量子周期", "严格雪崩", "sac矩阵", "sm4-siv", "sm4-ocb", "kuznyechik-cmac", "gost r 34.13")),
         ("spn_hull", ("差分壳", "线性壳", "多轨迹", "聚类", "hull", "elp")),
         ("empirical_verify", ("实测校准", "新鲜密钥实测", "蒙特卡洛", "empirical", "wilson")),
         ("sbox_audit", ("s盒", "s-box", "sbox", "sboxu", "仿射等价", "ccz", "分支数", "ddt", "lat", "代数免疫", "回旋镖均匀")),
@@ -917,7 +933,7 @@ def build_autonomous_plan(conn: sqlite3.Connection, prompt: str) -> Tuple[Dict[s
         )
     if "kb_freshness_audit" in intents:
         add_step(
-            "运行知识库 12 维度真实性、去重与时效性自动核查",
+            "运行知识库 14 维度真实性、去重与时效性自动核查",
             "全自动校验算法档案一致性、标准弃用与发布状态、文献真实作者与 100% 摘要、跨域名规范 ID 去重、论文-SKILL-凭证三向对齐、攻击基准合理性及 2024-2026 前沿时效。",
             "run_advanced_primitive",
             {"primitive": "kb_freshness_audit", "cipher": primary or "aes", "params": {}},
@@ -942,6 +958,13 @@ def build_autonomous_plan(conn: sqlite3.Connection, prompt: str) -> Tuple[Dict[s
             "现场实证 3GPP KASUMI-f9/128-UIA2/128-EIA3 重放伪造 vs Ascon-Prf、Kohl 1989 PCBC 块交换/AES-IGE/Sweet32 生日界、RFC 2104 6-HMAC 超长密钥等价 vs KMAC128 以及 XXTEA/Rijndael-256/Threefish-1024 实测。",
             "run_advanced_primitive",
             {"primitive": "telecom_kdf_mode_lab", "cipher": primary or "kasumi-f9", "params": {"mode": "all"}},
+        )
+    if "quantum_circuit_lab" in intents:
+        add_step(
+            "运行量子电路 T-深度、Simon Q2 周期恢复与跨 13 家族 SAC 雪崩实验室",
+            "现场核算 16 算法 NIST PQ L1/L3/L5 Grover T-深度与 MAXDEPTH 惩罚、执行 Even-Mansour/3r Feistel/CBC-MAC Simon Q2 线性代数周期恢复、实测跨 13 大家族 SAC 雪崩及 GOST R 34.13/SM4-SIV/SM4-OCB3。",
+            "run_advanced_primitive",
+            {"primitive": "quantum_circuit_depth_lab", "cipher": primary or "aes", "params": {"mode": "all"}},
         )
     if "forgery_mac" in intents and "poly1305" not in ciphers:
         add_step(

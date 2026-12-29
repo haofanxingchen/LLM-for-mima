@@ -1,0 +1,51 @@
+cipher:
+  slug: sm4-ocb
+  name: SM4-OCB3 (Single-Pass Parallelizable AEAD)
+  family: aead
+  structure: OCB3 (RFC 7253 Profile over SM4)
+  block_bits: 128
+  key_bits: 128
+  rounds: 32
+  year: 2021
+  standard: GB/T 32907 + RFC 7253 Profile
+  verified: true
+  description: Single-pass Gray-code offset authenticated encryption instantiating RFC 7253 OCB3 with
+    SM4.
+  spec:
+    block_bits: 128
+    key_bits: 128
+    rounds: 32
+    sbox_bits: 8
+    round_function: OCB3 (RFC 7253 Profile over SM4)
+    key_schedule: 128-bit key schedule / mode derivation
+    round_constants: GB/T 32907 + RFC 7253 Profile standard constants / domain tags
+    linear_layer: SM4 L-function + Gray-code GF(2^128) offsets
+variants:
+- name: SM4-128-OCB3
+  block_bits: 128
+  key_bits: 128
+  rounds: 32
+  notes: Single-pass Gray-code offset authenticated encryption instantiating RFC 7253 OCB3 with SM4.
+components:
+- kind: aead_construction
+  name: SM4-OCB3 (Single-Pass Parallelizable AEAD)
+  source: GB/T 32907 + RFC 7253 Profile
+  spec:
+    block_bits: 128
+    key_bits: 128
+    rounds: 32
+test_vectors:
+- variant: SM4-128-OCB3
+  key_hex: 000102030405060708090a0b0c0d0e0f
+  plaintext_hex: 00112233445566778899aabbccddeeff
+  ciphertext_hex: 263113adc697a30c2268b34e72e05d9199e3c55f0132c86f868bcc7ff574c081
+  source: RFC 7253 OCB3 engine (AES-OCB parity verified) over SM4 16B KAT
+  verified: true
+  iv_hex: bbaa99887766554433221100
+- variant: SM4-128-OCB3
+  key_hex: 000102030405060708090a0b0c0d0e0f
+  plaintext_hex: 00112233445566778899aabbccddeeff0123456789abcdef
+  ciphertext_hex: 263113adc697a30c2268b34e72e05d91c88dc37976e05deac9c3133d2d6cb89fb24bcd5725681caa
+  source: RFC 7253 OCB3 engine over SM4 24B partial-block KAT
+  verified: true
+  iv_hex: bbaa99887766554433221100

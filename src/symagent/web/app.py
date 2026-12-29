@@ -1876,6 +1876,27 @@ def create_app(db_path: Path | None = None) -> Flask:
 
         return jsonify(telecom_kdf_mode_lab.run_telecom_kdf_mode_lab(mode=mode))
 
+    def _get_quantum_lab_data(refresh: bool = False) -> Dict[str, Any]:
+        if refresh or "quantum_lab" not in _impossible_zc_cache:
+            from ..analysis import quantum_circuit_depth_lab
+
+            _impossible_zc_cache["quantum_lab"] = quantum_circuit_depth_lab.run_quantum_circuit_depth_lab("all")
+        return _impossible_zc_cache["quantum_lab"]
+
+    @app.route("/quantum-lab")
+    def quantum_lab_page():
+        return render_template("quantum_lab.html", report=_get_quantum_lab_data())
+
+    @app.route("/api/quantum-lab.json")
+    def api_quantum_lab_json():
+        mode = request.args.get("mode", "all").strip().lower()
+        refresh = request.args.get("refresh", "0").strip() in ("1", "true", "yes")
+        if mode in ("all", "", "suite"):
+            return jsonify(_get_quantum_lab_data(refresh=refresh))
+        from ..analysis import quantum_circuit_depth_lab
+
+        return jsonify(quantum_circuit_depth_lab.run_quantum_circuit_depth_lab(mode=mode))
+
     @app.route("/api/formal-export.json")
     def api_formal_export_json():
         from ..analysis import model_exporter

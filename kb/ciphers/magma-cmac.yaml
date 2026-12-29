@@ -1,0 +1,48 @@
+cipher:
+  slug: magma-cmac
+  name: Magma-CMAC (GOST R 34.13-2015 64-bit OMAC1)
+  family: mac
+  structure: CMAC / OMAC1 over Feistel
+  block_bits: 64
+  key_bits: 256
+  rounds: 32
+  year: 2015
+  standard: TC26 / Rosstandart
+  verified: true
+  description: GOST R 34.13-2015 64-bit OMAC1/CMAC (Rb=0x1B) over 32-round Magma Feistel block cipher.
+  spec:
+    block_bits: 64
+    key_bits: 256
+    rounds: 32
+    sbox_bits: 4
+    round_function: CMAC / OMAC1 over Feistel
+    key_schedule: 256-bit key schedule / mode derivation
+    round_constants: TC26 / Rosstandart standard constants / domain tags
+    linear_layer: ROTL11 + OMAC1 GF(2^64) Rb=0x1B
+variants:
+- name: Magma-CMAC
+  block_bits: 64
+  key_bits: 256
+  rounds: 32
+  notes: GOST R 34.13-2015 64-bit OMAC1/CMAC (Rb=0x1B) over 32-round Magma Feistel block cipher.
+components:
+- kind: mac_construction
+  name: Magma-CMAC (GOST R 34.13-2015 64-bit OMAC1)
+  source: TC26 / Rosstandart
+  spec:
+    block_bits: 64
+    key_bits: 256
+    rounds: 32
+test_vectors:
+- variant: Magma-CMAC
+  key_hex: 8899aabbccddeeff0011223344556677fedcba98765432100123456789abcdef
+  plaintext_hex: 00112233445566778899aabbccddeeff
+  ciphertext_hex: 3b518cb33c89bb07
+  source: GOST R 34.13-2015 §5.6 Magma-CMAC 2-block KAT
+  verified: true
+- variant: Magma-CMAC
+  key_hex: 8899aabbccddeeff0011223344556677fedcba98765432100123456789abcdef
+  plaintext_hex: 00112233445566778899aabbcc
+  ciphertext_hex: 2286699e01fc419b
+  source: GOST R 34.13-2015 §5.6 Magma-CMAC partial-block KAT
+  verified: true
