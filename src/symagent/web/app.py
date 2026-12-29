@@ -16,6 +16,32 @@ from ..research import context as context_lib
 from ..research import pipeline
 
 
+# Module-level caches for deterministic math explorers & DB-mtime-keyed audits/graphs
+# Deterministic explorer matrices depend only on immutable cipher definitions, while
+# DB-backed caches key on (db_file, st_size, st_mtime_ns) so isolated test DBs or
+# re-ingests never serve stale data.
+_PAPER_GRAPH_CACHE: Dict[str, Any] = {}
+_DB_AUDIT_CACHE: Dict[str, Any] = {}
+_SBOX_EXPLORER_CACHE: Dict[str, Any] = {}
+_TWEAKEY_EXPLORER_CACHE: Dict[int, Dict[str, Any]] = {}
+_ARX_EXPLORER_CACHE: Dict[str, Any] = {}
+_IMPOSSIBLE_ZC_CACHE: Dict[str, Any] = {}
+
+
+def _sqlite_cache_key(conn) -> tuple[str, int, int] | None:
+    try:
+        db_file = conn.execute("PRAGMA database_list").fetchone()[2] or ""
+        if not db_file:
+            return None
+        p = Path(db_file)
+        if not p.exists():
+            return None
+        st = p.stat()
+        return (str(p.resolve()), st.st_size, st.st_mtime_ns)
+    except Exception:
+        return None
+
+
 def create_app(db_path: Path | None = None) -> Flask:
     app = Flask(__name__, template_folder="templates", static_folder="static")
     cfg = load_config()
@@ -866,23 +892,15 @@ def create_app(db_path: Path | None = None) -> Flask:
         )
         return jsonify(pack)
 
-    _paper_graph_cache: Dict[str, Any] = {}
-
     def _get_paper_graph_data(refresh: bool = False) -> Dict[str, Any]:
         conn = get_db()
-        try:
-            # Key by DB file path + (size, mtime_ns) so isolated test DBs or re-ingests never serve stale data
-            db_file = conn.execute("PRAGMA database_list").fetchone()[2] or ""
-            st = Path(db_file).stat() if db_file and Path(db_file).exists() else None
-            cache_key = (db_file, st.st_size if st else 0, st.st_mtime_ns if st else 0)
-        except Exception:
-            cache_key = None
-        if not refresh and cache_key is not None and _paper_graph_cache.get("key") == cache_key:
-            return _paper_graph_cache["data"]
+        cache_key = _sqlite_cache_key(conn)
+        if not refresh and cache_key is not None and _PAPER_GRAPH_CACHE.get("key") == cache_key:
+            return _PAPER_GRAPH_CACHE["data"]
         pkg = graph_lib.build_paper_knowledge_graph(conn)
         if cache_key is not None:
-            _paper_graph_cache["key"] = cache_key
-            _paper_graph_cache["data"] = pkg
+            _PAPER_GRAPH_CACHE["key"] = cache_key
+            _PAPER_GRAPH_CACHE["data"] = pkg
         return pkg
 
     @app.route("/graph")
@@ -1088,13 +1106,24 @@ def create_app(db_path: Path | None = None) -> Flask:
     def api_validation():
         return jsonify(health_lib.report(get_db()))
 
-    @app.route("/db-audit")
-    def db_audit_page():
+    def _get_kb_freshness_cached(conn, refresh: bool = False) -> Dict[str, Any]:
         from ..analysis import kb_freshness_auditor
 
+        ck = _sqlite_cache_key(conn)
+        if not refresh and ck is not None and _DB_AUDIT_CACHE.get("fresh_key") == ck:
+            return _DB_AUDIT_CACHE["fresh_data"]
+        res = kb_freshness_auditor.run_kb_freshness_audit(conn)
+        if ck is not None:
+            _DB_AUDIT_CACHE["fresh_key"] = ck
+            _DB_AUDIT_CACHE["fresh_data"] = res
+        return res
+
+    @app.route("/db-audit")
+    def db_audit_page():
         conn = get_db()
+        refresh = request.args.get("refresh", "0").strip() in ("1", "true", "yes")
         report = db_audit_lib.audit(conn)
-        freshness = kb_freshness_auditor.run_kb_freshness_audit(conn)
+        freshness = _get_kb_freshness_cached(conn, refresh=refresh)
         return render_template("db_audit.html", report=report, freshness=freshness)
 
     @app.route("/api/db-audit")
@@ -1103,9 +1132,8 @@ def create_app(db_path: Path | None = None) -> Flask:
 
     @app.route("/api/kb-freshness.json")
     def api_kb_freshness_json():
-        from ..analysis import kb_freshness_auditor
-
-        return jsonify(kb_freshness_auditor.run_kb_freshness_audit(get_db()))
+        refresh = request.args.get("refresh", "0").strip() in ("1", "true", "yes")
+        return jsonify(_get_kb_freshness_cached(get_db(), refresh=refresh))
 
     @app.route("/db-audit/fix", methods=["POST"])
     def db_audit_fix():
@@ -1115,6 +1143,8 @@ def create_app(db_path: Path | None = None) -> Flask:
             fix_fts=request.form.get("fix_fts") == "1",
             optimize=True,
         )
+        _DB_AUDIT_CACHE.clear()
+        _PAPER_GRAPH_CACHE.clear()
         flash(f"数据库维护完成：{result}", "good")
         return redirect(url_for("db_audit_page"))
 
@@ -1506,7 +1536,7 @@ def create_app(db_path: Path | None = None) -> Flask:
         except KeyError:
             abort(404)
 
-    _sbox_explorer_cache: Dict[str, Any] = {}
+    _sbox_explorer_cache = _SBOX_EXPLORER_CACHE
 
     def _get_sbox_explorer_data() -> Dict[str, Any]:
         if _sbox_explorer_cache:
@@ -1671,7 +1701,7 @@ def create_app(db_path: Path | None = None) -> Flask:
         items = _build_compare_items(conn, raw_list[:6])
         return jsonify({"count": len(items), "items": items})
 
-    _tweakey_explorer_cache: Dict[int, Dict[str, Any]] = {}
+    _tweakey_explorer_cache = _TWEAKEY_EXPLORER_CACHE
 
     def _get_tweakey_data(rounds: int) -> Dict[str, Any]:
         r = 3 if rounds <= 3 else (5 if rounds >= 5 else 4)
@@ -1700,7 +1730,7 @@ def create_app(db_path: Path | None = None) -> Flask:
         r = 3 if r <= 3 else (5 if r >= 5 else 4)
         return jsonify(_get_tweakey_data(r))
 
-    _arx_explorer_cache: Dict[str, Any] = {}
+    _arx_explorer_cache = _ARX_EXPLORER_CACHE
 
     def _get_arx_explorer_data() -> Dict[str, Any]:
         if "arx" not in _arx_explorer_cache:
@@ -1766,7 +1796,7 @@ def create_app(db_path: Path | None = None) -> Flask:
             "lac_correlation": round(corr, 8),
         })
 
-    _impossible_zc_cache: Dict[str, Any] = {}
+    _impossible_zc_cache = _IMPOSSIBLE_ZC_CACHE
 
     def _get_impossible_zc_data() -> Dict[str, Any]:
         if "iz" not in _impossible_zc_cache:

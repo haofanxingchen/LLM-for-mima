@@ -1,6 +1,6 @@
 # SymAgent 全知识库论文知识图谱总览（498/498 篇 · 100% 复现与技能化）
 
-> 生成时间：`2026-12-29T18:44:02`｜知识库论文总数：**1050**｜已完成可运行复现：**1050/1050（100.0%）**｜独立复核通过：**1050/1050**｜孤立论文节点：**0**。
+> 生成时间：`2026-12-29T19:10:51`｜知识库论文总数：**1050**｜已完成可运行复现：**1050/1050（100.0%）**｜独立复核通过：**1050/1050**｜孤立论文节点：**0**。
 > 交互式离线可视化图谱：[paper_knowledge_graph.html](paper_knowledge_graph.html)｜结构化图谱数据：`data/paper_knowledge_graph.json`｜平台 Web 入口：`/graph`。
 
 ## 1. 图谱拓扑规模
@@ -8,7 +8,7 @@
 | 维度 | 数量 | 说明 |
 | --- | ---: | --- |
 | 总节点数 | 2589 | 论文 1050 · 复现技能 1050 · 算法 350 · 方法 18 · 分类 121 |
-| 总关系边数 | 9228 | 含 `reproduced_by` / `analyzes` / `uses_method` / `in_category` / `extends` / `mentions` |
+| 总关系边数 | 9285 | 含 `reproduced_by` / `analyzes` / `uses_method` / `in_category` / `extends` / `mentions` |
 | 论文复现覆盖率 | 100.0% | 全部 1050 篇论文均已注册确定性代码复现与 `SKILL.md` |
 | 孤立论文节点 | 0 | 全部论文均与算法、方法、分类、技能包及上下游演进脉络连通 |
 
@@ -63,23 +63,23 @@ flowchart LR
 
 | 方法标识 | 中文名称 | 关联论文数 |
 | --- | --- | ---: |
-| `cipher-design-sbox` | 密码设计、S 盒与扩散层 | 333 |
-| `differential` | 差分密码分析 | 283 |
-| `automated-solvers` | SAT/SMT/MILP/CP 自动化求解 | 208 |
-| `hash-collision` | 哈希碰撞与消息修改 | 160 |
-| `stream-correlation` | 流密码与快速相关/谱分析 | 156 |
+| `cipher-design-sbox` | 密码设计、S 盒与扩散层 | 336 |
+| `differential` | 差分密码分析 | 286 |
+| `automated-solvers` | SAT/SMT/MILP/CP 自动化求解 | 215 |
+| `stream-correlation` | 流密码与快速相关/谱分析 | 162 |
+| `hash-collision` | 哈希碰撞与消息修改 | 161 |
 | `aead-modes` | 工作模式、AEAD 误用与承诺安全 | 148 |
-| `structural-weakkey` | 滑移、相关密钥与不变子空间 | 110 |
-| `linear` | 线性与零相关分析 | 103 |
-| `cube-algebraic` | 立方、代数与 CICO/Gröbner | 96 |
+| `structural-weakkey` | 滑移、相关密钥与不变子空间 | 112 |
+| `linear` | 线性与零相关分析 | 106 |
+| `cube-algebraic` | 立方、代数与 CICO/Gröbner | 99 |
 | `integral-division` | 积分与可分性分析 | 81 |
-| `mitm-biclique` | 中间相遇与双团攻击 | 78 |
+| `mitm-biclique` | 中间相遇与双团攻击 | 81 |
 | `hash-preimage` | 哈希原像与牧群攻击 | 64 |
-| `boomerang-rectangle` | 回旋镖与矩形分析 | 61 |
-| `quantum-cryptanalysis` | 量子密码分析与资源估算 | 59 |
-| `ml-llm-cryptanalysis` | 神经区分器与 LLM 智能体 | 55 |
+| `boomerang-rectangle` | 回旋镖与矩形分析 | 63 |
+| `quantum-cryptanalysis` | 量子密码分析与资源估算 | 60 |
+| `ml-llm-cryptanalysis` | 神经区分器与 LLM 智能体 | 56 |
 | `differential-linear` | 差分-线性与 DLCT/MAC | 50 |
-| `impossible-differential` | 不可能与低概率差分 | 38 |
+| `impossible-differential` | 不可能与低概率差分 | 40 |
 | `rebound-supersbox` | Rebound 与 Super-Sbox | 35 |
 
 ## 4. 论文年代演进分布
@@ -96,56 +96,56 @@ flowchart LR
 
 | 排名 | 年份 | 论文标题 | 库内 Slug | 度 |
 | ---: | ---: | --- | --- | ---: |
-| 1 | 2002 | The Design of Rijndael: AES — The Advanced Encryption Standard | `daemen2002rijndael` | 95 |
-| 2 | 2011 | Differential and Linear Cryptanalysis Using Mixed-Integer Linear Programming | `mouha2011milp` | 94 |
+| 1 | 2011 | Differential and Linear Cryptanalysis Using Mixed-Integer Linear Programming | `mouha2011milp` | 96 |
+| 2 | 2002 | The Design of Rijndael: AES — The Advanced Encryption Standard | `daemen2002rijndael` | 95 |
 | 3 | 2004 | Collisions for Hash Functions MD4, MD5, HAVAL-128 and RIPEMD | `wang2004collisions` | 90 |
 | 4 | 2005 | Trivium: A Stream Cipher Construction Inspired by Block Cipher Design Principles | `cannire2005trivium` | 78 |
-| 5 | 2011 | A Cryptanalysis Technique to Disprove Security: Invariant Subspaces | `leander2011invariant` | 74 |
-| 6 | 2009 | Cube Attacks on Tweakable Black Box Polynomials | `dinur2009cube` | 70 |
+| 5 | 2009 | Cube Attacks on Tweakable Black Box Polynomials | `dinur2009cube` | 76 |
+| 6 | 2011 | A Cryptanalysis Technique to Disprove Security: Invariant Subspaces | `leander2011invariant` | 74 |
 | 7 | 2015 | Structural Evaluation by Generalized Integral Property | `todo2015division` | 67 |
-| 8 | 1990 | Differential Cryptanalysis of DES-like Cryptosystems | `biham1990differential` | 61 |
-| 9 | 1999 | The Boomerang Attack | `wagner1999boomerang` | 58 |
-| 10 | 1994 | Differential-Linear Cryptanalysis | `langford1994differential-linear` | 53 |
-| 11 | 2011 | Biclique Cryptanalysis of the Full AES | `bogdanov2011biclique` | 51 |
-| 12 | 1999 | Miss in the Middle Attacks on IDEA and Khufu | `biham1999miss` | 42 |
+| 8 | 1999 | The Boomerang Attack | `wagner1999boomerang` | 60 |
+| 9 | 1990 | Differential Cryptanalysis of DES-like Cryptosystems | `biham1990differential` | 55 |
+| 10 | 2011 | Biclique Cryptanalysis of the Full AES | `bogdanov2011biclique` | 54 |
+| 11 | 1994 | Differential-Linear Cryptanalysis | `langford1994differential-linear` | 53 |
+| 12 | 1999 | Miss in the Middle Attacks on IDEA and Khufu | `biham1999miss` | 43 |
 | 13 | 2009 | The Rebound Attack: Cryptanalysis of Reduced Whirlpool and Grøstl | `mendel2009rebound` | 41 |
-| 14 | 1993 | Linear Cryptanalysis Method for DES Cipher | `matsui1993linear` | 37 |
-| 15 | 2005 | Second Preimages on n-bit Hash Functions for Much Less than 2^n Work | `kelsey2005secondpreimage` | 31 |
+| 14 | 1993 | Linear Cryptanalysis Method for DES Cipher | `matsui1993linear` | 36 |
+| 15 | 2005 | Second Preimages on n-bit Hash Functions for Much Less than 2^n Work | `kelsey2005secondpreimage` | 28 |
 | 16 | 2023 | Efficient Algorithms for Modeling SBoxes Using MILP | `arxiv-2306-02642` | 21 |
 | 17 | 2008 | New Stream Cipher Designs: The eSTREAM Finalists | `robshaw2008estream-book` | 21 |
-| 18 | 2024 | Improved Search for Integral, Impossible-Differential and Zero-Correlation Attacks | `hadipour2024unified-idzc-tosc` | 20 |
-| 19 | 2023 | Status Report on the Final Round of the NIST Lightweight Cryptography Standardization Process (NISTIR 8454) | `nist2023lwc-report` | 20 |
-| 20 | 2020 | XChaCha20-Poly1305: 192-Bit Extended-Nonce Authenticated Encryption | `arciszewski2020xchacha-aead` | 19 |
+| 18 | 2018 | On the Boomerang Uniformity of Cryptographic S-Boxes (Exact Proof for Inversion beta=6) | `boura2018bct-uniformity` | 20 |
+| 19 | 2024 | Improved Search for Integral, Impossible-Differential and Zero-Correlation Attacks | `hadipour2024unified-idzc-tosc` | 20 |
+| 20 | 2023 | Status Report on the Final Round of the NIST Lightweight Cryptography Standardization Process (NISTIR 8454) | `nist2023lwc-report` | 20 |
 
 ## 6. 核心算法 × 分析方法覆盖矩阵（Top 25 算法）
 
 | 算法 | 关联论文数 | 主要覆盖方法（论文数） |
 | --- | ---: | --- |
-| `present` | 147 | 差分密码分析(53), SAT/SMT/MILP/CP 自动化求解(49), 密码设计、S 盒与扩散层(36), 线性与零相关分析(31), 积分与可分性分析(26) |
-| `aes` | 166 | 密码设计、S 盒与扩散层(59), SAT/SMT/MILP/CP 自动化求解(35), 滑移、相关密钥与不变子空间(31), 差分密码分析(30), Rebound 与 Super-Sbox(19) |
+| `present` | 147 | 差分密码分析(53), SAT/SMT/MILP/CP 自动化求解(49), 密码设计、S 盒与扩散层(37), 线性与零相关分析(34), 积分与可分性分析(26) |
+| `aes` | 166 | 密码设计、S 盒与扩散层(59), SAT/SMT/MILP/CP 自动化求解(36), 滑移、相关密钥与不变子空间(31), 差分密码分析(30), Rebound 与 Super-Sbox(19) |
 | `skinny` | 74 | SAT/SMT/MILP/CP 自动化求解(28), 差分密码分析(26), 密码设计、S 盒与扩散层(23), 回旋镖与矩形分析(19), 线性与零相关分析(10) |
 | `ascon` | 62 | 密码设计、S 盒与扩散层(22), 工作模式、AEAD 误用与承诺安全(14), 滑移、相关密钥与不变子空间(13), SAT/SMT/MILP/CP 自动化求解(13), 立方、代数与 CICO/Gröbner(11) |
-| `gift` | 35 | 差分密码分析(19), SAT/SMT/MILP/CP 自动化求解(14), 密码设计、S 盒与扩散层(11), 滑移、相关密钥与不变子空间(8), 线性与零相关分析(8) |
+| `gift` | 35 | 差分密码分析(19), SAT/SMT/MILP/CP 自动化求解(15), 密码设计、S 盒与扩散层(12), 滑移、相关密钥与不变子空间(8), 线性与零相关分析(8) |
 | `sha3` | 33 | 哈希碰撞与消息修改(19), 密码设计、S 盒与扩散层(11), 哈希原像与牧群攻击(11), SAT/SMT/MILP/CP 自动化求解(8), 差分密码分析(8) |
 | `sha256` | 34 | 哈希碰撞与消息修改(25), 哈希原像与牧群攻击(14), 密码设计、S 盒与扩散层(7), 差分密码分析(6), SAT/SMT/MILP/CP 自动化求解(5) |
 | `chacha20` | 23 | 流密码与快速相关/谱分析(20), 差分密码分析(16), 差分-线性与 DLCT/MAC(11), 线性与零相关分析(8), 神经区分器与 LLM 智能体(2) |
 | `prince` | 30 | 差分密码分析(10), 密码设计、S 盒与扩散层(9), SAT/SMT/MILP/CP 自动化求解(8), 中间相遇与双团攻击(6), 滑移、相关密钥与不变子空间(5) |
-| `simon` | 24 | 差分密码分析(14), SAT/SMT/MILP/CP 自动化求解(10), 积分与可分性分析(6), 密码设计、S 盒与扩散层(6), 差分-线性与 DLCT/MAC(3) |
+| `simon` | 24 | 差分密码分析(14), SAT/SMT/MILP/CP 自动化求解(11), 积分与可分性分析(6), 密码设计、S 盒与扩散层(6), 差分-线性与 DLCT/MAC(3) |
+| `trivium` | 19 | 流密码与快速相关/谱分析(18), 立方、代数与 CICO/Gröbner(13), 积分与可分性分析(6), 密码设计、S 盒与扩散层(5), SAT/SMT/MILP/CP 自动化求解(3) |
+| `aes-gcm` | 25 | 工作模式、AEAD 误用与承诺安全(21), 密码设计、S 盒与扩散层(10), 神经区分器与 LLM 智能体(5), SAT/SMT/MILP/CP 自动化求解(5), 哈希碰撞与消息修改(4) |
 | `led` | 24 | Rebound 与 Super-Sbox(11), 密码设计、S 盒与扩散层(7), 差分密码分析(7), SAT/SMT/MILP/CP 自动化求解(5), 中间相遇与双团攻击(5) |
-| `trivium` | 19 | 流密码与快速相关/谱分析(17), 立方、代数与 CICO/Gröbner(13), 积分与可分性分析(6), 密码设计、S 盒与扩散层(5), SAT/SMT/MILP/CP 自动化求解(3) |
-| `aes-gcm` | 25 | 工作模式、AEAD 误用与承诺安全(21), 密码设计、S 盒与扩散层(10), 神经区分器与 LLM 智能体(5), SAT/SMT/MILP/CP 自动化求解(5), 哈希碰撞与消息修改(3) |
+| `sm4` | 24 | 密码设计、S 盒与扩散层(10), 差分密码分析(7), SAT/SMT/MILP/CP 自动化求解(6), 工作模式、AEAD 误用与承诺安全(5), 滑移、相关密钥与不变子空间(5) |
+| `speck` | 24 | 差分密码分析(17), SAT/SMT/MILP/CP 自动化求解(9), 神经区分器与 LLM 智能体(6), 密码设计、S 盒与扩散层(6), 线性与零相关分析(3) |
 | `midori` | 24 | 密码设计、S 盒与扩散层(10), SAT/SMT/MILP/CP 自动化求解(7), 神经区分器与 LLM 智能体(6), 滑移、相关密钥与不变子空间(6), 差分密码分析(5) |
-| `speck` | 24 | 差分密码分析(17), SAT/SMT/MILP/CP 自动化求解(8), 神经区分器与 LLM 智能体(6), 密码设计、S 盒与扩散层(6), 线性与零相关分析(3) |
-| `sm4` | 24 | 密码设计、S 盒与扩散层(9), 差分密码分析(7), 工作模式、AEAD 误用与承诺安全(5), 滑移、相关密钥与不变子空间(5), 线性与零相关分析(5) |
 | `poseidon2` | 21 | 立方、代数与 CICO/Gröbner(13), 密码设计、S 盒与扩散层(7), 哈希碰撞与消息修改(3), 流密码与快速相关/谱分析(3), SAT/SMT/MILP/CP 自动化求解(2) |
 | `aria` | 16 | 密码设计、S 盒与扩散层(8), 差分密码分析(7), 不可能与低概率差分(5), 积分与可分性分析(4), SAT/SMT/MILP/CP 自动化求解(3) |
+| `des` | 22 | 差分密码分析(8), 密码设计、S 盒与扩散层(7), 线性与零相关分析(6), SAT/SMT/MILP/CP 自动化求解(3), 量子密码分析与资源估算(2) |
 | `craft` | 12 | 差分密码分析(7), 密码设计、S 盒与扩散层(5), 流密码与快速相关/谱分析(4), 神经区分器与 LLM 智能体(3), 线性与零相关分析(3) |
-| `des` | 22 | 差分密码分析(8), 密码设计、S 盒与扩散层(7), 线性与零相关分析(5), SAT/SMT/MILP/CP 自动化求解(3), 量子密码分析与资源估算(2) |
-| `grain-128` | 13 | 流密码与快速相关/谱分析(13), 密码设计、S 盒与扩散层(4), 立方、代数与 CICO/Gröbner(3), 量子密码分析与资源估算(3), 工作模式、AEAD 误用与承诺安全(2) |
+| `grain-128` | 13 | 流密码与快速相关/谱分析(13), 立方、代数与 CICO/Gröbner(4), 密码设计、S 盒与扩散层(4), 量子密码分析与资源估算(3), 工作模式、AEAD 误用与承诺安全(2) |
+| `sm3` | 10 | 哈希碰撞与消息修改(10), 哈希原像与牧群攻击(5), 密码设计、S 盒与扩散层(3), 回旋镖与矩形分析(3), 神经区分器与 LLM 智能体(2) |
 | `xoodoo` | 11 | 立方、代数与 CICO/Gröbner(6), 差分密码分析(5), 工作模式、AEAD 误用与承诺安全(3), 差分-线性与 DLCT/MAC(2), 量子密码分析与资源估算(2) |
 | `camellia` | 16 | 差分密码分析(7), 不可能与低概率差分(6), 密码设计、S 盒与扩散层(5), 量子密码分析与资源估算(2), 工作模式、AEAD 误用与承诺安全(2) |
 | `zuc` | 11 | 流密码与快速相关/谱分析(10), 密码设计、S 盒与扩散层(5), 量子密码分析与资源估算(2), 哈希碰撞与消息修改(2), 滑移、相关密钥与不变子空间(2) |
-| `qarma64` | 13 | 密码设计、S 盒与扩散层(5), SAT/SMT/MILP/CP 自动化求解(4), 差分密码分析(4), 线性与零相关分析(3), 流密码与快速相关/谱分析(3) |
 
 ## 7. 全量 1050 篇论文知识图谱索引（含 SKILL.md 与复现状态）
 
@@ -218,8 +218,8 @@ flowchart LR
 | 65 | 2026 | `1.1/G` | Cryptanalysis of the Lightweight Stream Cipher RRSC (`eprint-2026-601`) | `aes` | 流密码与快速相关/谱分析 | ✅ | [paper-shivarama2026-rrsc-stream](../kb/skills/paper-shivarama2026-rrsc-stream/SKILL.md) |
 | 66 | 2026 | `1.1/G` | Weak-key cryptanalysis of Blink (`eprint-2026-624`) | `midori` | 滑移、相关密钥与不变子空间 | ✅ | [paper-beyne2026-blink-weakkey](../kb/skills/paper-beyne2026-blink-weakkey/SKILL.md) |
 | 67 | 2026 | `1.1/E` | Delving Deep into Security Guarantees against Integral Distinguishers with Applications to PRESENT, TWINE and LBLOCK (`eprint-2026-961`) | `present`, `twine`, `lblock` | 积分与可分性分析 | ✅ | [paper-eprint-2026-961-integral-present-twine-lblock](../kb/skills/paper-eprint-2026-961-integral-present-twine-lblock/SKILL.md) |
-| 68 | 2026 | `1.1/B` | On Optimal Long-Round Linear Approximations and Improved Multiple Linear Attacks on SM4 (`liu2026sm4linear`) | `sm4` | 线性与零相关分析 | ✅ | [paper-liu2026-sm4-linear](../kb/skills/paper-liu2026-sm4-linear/SKILL.md) |
-| 69 | 2026 | `1.1/C` | Differential-Linear Attacks from New Distinguishers: the case of SERPENT and PRESENT (`sabaly2026dl`) | `present` | 差分-线性与 DLCT/MAC, 差分密码分析 | ✅ | [paper-sabaly2026-present-dl](../kb/skills/paper-sabaly2026-present-dl/SKILL.md) |
+| 68 | 2026 | `1.1/B` | On Optimal Long-Round Linear Approximations and Improved Multiple Linear Attacks on SM4 (`liu2026sm4linear`) | `sm4` | 线性与零相关分析, SAT/SMT/MILP/CP 自动化求解 | ✅ | [paper-liu2026-sm4-linear](../kb/skills/paper-liu2026-sm4-linear/SKILL.md) |
+| 69 | 2026 | `1.1/C` | Differential-Linear Attacks from New Distinguishers: the case of SERPENT and PRESENT (`sabaly2026dl`) | `present` | 差分-线性与 DLCT/MAC, 流密码与快速相关/谱分析 | ✅ | [paper-sabaly2026-present-dl](../kb/skills/paper-sabaly2026-present-dl/SKILL.md) |
 | 70 | 2026 | `1.1/A` | A Deeper Look at Related-Key Differentials of GIFT-64: From Trails to Differentials (`sun2026giftdiff`) | `gift` | 滑移、相关密钥与不变子空间, SAT/SMT/MILP/CP 自动化求解 | ✅ | [paper-sun2026-gift64-diff-hull](../kb/skills/paper-sun2026-gift64-diff-hull/SKILL.md) |
 | 71 | 2026 | `1.2/H` | FrogBard-512: Design and Experimental Evaluation of a Four-Voice Permutation-Based Hash Function (`arxiv-2606-21779`) | `aes` | 哈希原像与牧群攻击, 哈希碰撞与消息修改 | ✅ | [paper-melo2026-frogbard512-hash](../kb/skills/paper-melo2026-frogbard512-hash/SKILL.md) |
 | 72 | 2026 | `1.2/I` | Classical Free-Start Collision Attacks on Full-Round AES-256-DM and AES-256-MMO (`curated-2026-aes256-freestart-superbox`) | `aes` | Rebound 与 Super-Sbox, 中间相遇与双团攻击 | ✅ | [paper-curated-2026-aes256-freestart](../kb/skills/paper-curated-2026-aes256-freestart/SKILL.md) |
@@ -315,7 +315,7 @@ flowchart LR
 | 162 | 2025 | `1.1/G` | Improved Differential Meet-In-The-Middle Cryptanalysis on SIMON and Piccolo (Full Version) (`curated-2025-differential-mitm-simon-piccolo`) | `simon`, `piccolo` | 中间相遇与双团攻击, SAT/SMT/MILP/CP 自动化求解 | ✅ | [paper-2025-diff-mitm-simon-piccolo](../kb/skills/paper-2025-diff-mitm-simon-piccolo/SKILL.md) |
 | 163 | 2025 | `1.1/C` | Improving the Differential-Linear Attack with Applications to GIFT-COFB, GIFT-64 and HyENA (`curated-2025-gift-dl-improved`) | `gift` | 差分-线性与 DLCT/MAC, 差分密码分析 | ✅ | [paper-2025-gift-dl-improved](../kb/skills/paper-2025-gift-dl-improved/SKILL.md) |
 | 164 | 2025 | `1.1/A` | ToFA: Towards Fault Analysis of GIFT and GIFT-like Ciphers Leveraging Truncated Impossible Differentials (`curated-2025-gift-tofa-fault`) | `gift` | 不可能与低概率差分, 滑移、相关密钥与不变子空间 | ✅ | [paper-gift2025-fault-dfa](../kb/skills/paper-gift2025-fault-dfa/SKILL.md) |
-| 165 | 2025 | `1.1/A` | The State-Test Technique on Differential Attacks: a 26-Round Attack on Craft and Other Applications (`doi-10-1007-978-981-95-5018-0-9`) | `craft` | 差分密码分析 | ✅ | [paper-2025-craft-state-test-diff](../kb/skills/paper-2025-craft-state-test-diff/SKILL.md) |
+| 165 | 2025 | `1.1/A` | The State-Test Technique on Differential Attacks: a 26-Round Attack on Craft and Other Applications (`doi-10-1007-978-981-95-5018-0-9`) | `craft` | 立方、代数与 CICO/Gröbner, 差分密码分析 | ✅ | [paper-2025-craft-state-test-diff](../kb/skills/paper-2025-craft-state-test-diff/SKILL.md) |
 | 166 | 2025 | `1.1/D` | Mix-Basis Geometric Approach to Boomerang Distinguishers (`doi-10-46586-tosc-v2025-i3-693-728`) | `rectangle`, `led`, `prince` | 回旋镖与矩形分析, 流密码与快速相关/谱分析 | ✅ | [paper-tosc2025-mix-basis-boomerang](../kb/skills/paper-tosc2025-mix-basis-boomerang/SKILL.md) |
 | 167 | 2025 | `1.1/A` | Improved Cryptanalysis of GIFT-64 (`doi-10-46586-tosc-v2025-i4-284-307`) | `gift` | 中间相遇与双团攻击, 滑移、相关密钥与不变子空间 | ✅ | [paper-tosc2025-gift64-improved](../kb/skills/paper-tosc2025-gift64-improved/SKILL.md) |
 | 168 | 2025 | `1.1/A` | AutoDiVer: Automatically Verifying Differential Characteristics and Learning Key Conditions (`eprint-2025-096-autodiver`) | `present`, `rectangle` | 回旋镖与矩形分析, SAT/SMT/MILP/CP 自动化求解 | ✅ | [paper-eprint-2025-096-autodiver](../kb/skills/paper-eprint-2025-096-autodiver/SKILL.md) |
@@ -342,7 +342,7 @@ flowchart LR
 | 189 | 2025 | `1.1/F` | Improved Cryptanalysis of ChaCha: Beating PNBs with Bit Puncturing (`eprint-2025-437`) | `chacha20` | 差分-线性与 DLCT/MAC, 流密码与快速相关/谱分析 | ✅ | [paper-eprint-2025-437-chacha-pnb](../kb/skills/paper-eprint-2025-437-chacha-pnb/SKILL.md) |
 | 190 | 2025 | `1.1/F` | Algebraic Cryptanalysis of Small-Scale Variants of Stream Cipher E0 (`eprint-2025-466`) | `trivium` | 立方、代数与 CICO/Gröbner, 流密码与快速相关/谱分析 | ✅ | [paper-dolejs2025-e0-algebraic](../kb/skills/paper-dolejs2025-e0-algebraic/SKILL.md) |
 | 191 | 2025 | `1.1/E` | Neural-Inspired Advances in Integral Cryptanalysis (`eprint-2025-852`) | `present` | 神经区分器与 LLM 智能体, 积分与可分性分析 | ✅ | [paper-eprint-2025-852-neural-integral](../kb/skills/paper-eprint-2025-852-neural-integral/SKILL.md) |
-| 192 | 2025 | `1.1/A` | Exploring Key-Recovery-Friendly Differential Distinguishers for SM4 and Their Performance in Differential Attacks (`li2025sm4diff`) | `sm4` | 差分密码分析 | ✅ | [paper-li2025-sm4-diff](../kb/skills/paper-li2025-sm4-diff/SKILL.md) |
+| 192 | 2025 | `1.1/A` | Exploring Key-Recovery-Friendly Differential Distinguishers for SM4 and Their Performance in Differential Attacks (`li2025sm4diff`) | `sm4` | SAT/SMT/MILP/CP 自动化求解, 差分密码分析 | ✅ | [paper-li2025-sm4-diff](../kb/skills/paper-li2025-sm4-diff/SKILL.md) |
 | 193 | 2025 | `1.1/F` | Cube Attacks with Elimination Strategy: Key Recovery Attacks on Trivium (`li2025trivium`) | `trivium` | 积分与可分性分析, 立方、代数与 CICO/Gröbner | ✅ | [paper-li2025-trivium-cube](../kb/skills/paper-li2025-trivium-cube/SKILL.md) |
 | 194 | 2025 | `1.2/H` | Lightweight Hash Function Design for the Internet of Things: Structure and SAT-Based Cryptanalysis (`curated-2025-iot-hash-sat`) | `present` | 哈希碰撞与消息修改, SAT/SMT/MILP/CP 自动化求解 | ✅ | [paper-iothash2025-sat-cryptanalysis](../kb/skills/paper-iothash2025-sat-cryptanalysis/SKILL.md) |
 | 195 | 2025 | `1.2/J` | Preimage-type Attacks for Reduced Ascon-Hash: Application to Ed25519 (`eprint-2025-1259-ascon-preimage`) | `ascon` | 哈希原像与牧群攻击 | ✅ | [paper-eprint-2025-1259-ascon-preimage](../kb/skills/paper-eprint-2025-1259-ascon-preimage/SKILL.md) |
@@ -455,7 +455,7 @@ flowchart LR
 | 302 | 2024 | `1.3/K` | Symmetric Cryptography, Volume 2: Cryptanalysis and Future Directions (`boura2024symmetric-cryptography-2`) | `present` | 中间相遇与双团攻击, 密码设计、S 盒与扩散层 | ✅ | [paper-boura2024-symmetric-vol2](../kb/skills/paper-boura2024-symmetric-vol2/SKILL.md) |
 | 303 | 2024 | `1.3/K` | Differential cryptanalysis with SAT, SMT, MILP, and CP: a detailed comparison for bit-oriented primitives (`eprint-2024-105`) | `present` | 流密码与快速相关/谱分析, SAT/SMT/MILP/CP 自动化求解 | ✅ | [paper-eprint2024-105-solver-compare](../kb/skills/paper-eprint2024-105-solver-compare/SKILL.md) |
 | 304 | 2024 | `1.3/design-stream` | LOL: A Highly Flexible Framework for Designing Stream Ciphers (`m47-feng2024-lol`) | `lol` | 流密码与快速相关/谱分析, 密码设计、S 盒与扩散层 | ✅ | [paper-feng2024-lol-design](../kb/skills/paper-feng2024-lol-design/SKILL.md) |
-| 305 | 2024 | `1.3/K` | Symmetric Cryptanalysis Beyond Primitives (`openalex-symmetric-cryptanalysis-beyond-primitives`) | `aes-gcm`, `poly1305` | 工作模式、AEAD 误用与承诺安全, 密码设计、S 盒与扩散层 | ✅ | [paper-leurent2024-beyond-primitives](../kb/skills/paper-leurent2024-beyond-primitives/SKILL.md) |
+| 305 | 2024 | `1.3/K` | Symmetric Cryptanalysis Beyond Primitives (`openalex-symmetric-cryptanalysis-beyond-primitives`) | `aes-gcm`, `poly1305` | 量子密码分析与资源估算, 哈希碰撞与消息修改 | ✅ | [paper-leurent2024-beyond-primitives](../kb/skills/paper-leurent2024-beyond-primitives/SKILL.md) |
 | 306 | 2024 | `1.3/K` | Symmetric cryptanalysis ˸ from primitives to modes (`openalex-symmetric-cryptanalysis-from-primitives-to-modes`) | `aes-gcm`, `aes-gcm-siv` | SAT/SMT/MILP/CP 自动化求解, 工作模式、AEAD 误用与承诺安全 | ✅ | [paper-boissier2024-primitives-to-modes](../kb/skills/paper-boissier2024-primitives-to-modes/SKILL.md) |
 | 307 | 2024 | `1.3-F/F` | Algebraic and Lookup-Table Security Evaluation of Tip5 over Goldilocks Field (`bariant2024tip5-algebraic`) | `tip5`, `poseidon2` | 立方、代数与 CICO/Gröbner | ✅ | [paper-bariant2024tip5-algebraic](../kb/skills/paper-bariant2024tip5-algebraic/SKILL.md) |
 | 308 | 2024 | `1.3-F/F` | Zero-Dimensional Groebner Basis and CICO Security Analysis of ArionHash (`steiner2024arion-groebner`) | `arion` | 立方、代数与 CICO/Gröbner | ✅ | [paper-steiner2024arion-groebner](../kb/skills/paper-steiner2024arion-groebner/SKILL.md) |
@@ -619,7 +619,7 @@ flowchart LR
 | 466 | 2021 | `-/-` | Accelerating the Search of Differential and Linear Characteristics with the SAT Method (`sun2021sat-accel-tosc`) | `speck`, `simon`, `present`, `gift-64` | SAT/SMT/MILP/CP 自动化求解, 差分密码分析 | ✅ | [paper-sun2021sat-accel-tosc](../kb/skills/paper-sun2021sat-accel-tosc/SKILL.md) |
 | 467 | 2021 | `-/-` | Improved Guess-and-Determine and Distinguishing Attacks on SNOW-V (`yang2021snowv-tosc`) | `snow-v`, `snow-v-gcm` | 中间相遇与双团攻击, 流密码与快速相关/谱分析 | ✅ | [paper-yang2021snowv-tosc](../kb/skills/paper-yang2021snowv-tosc/SKILL.md) |
 | 468 | 2021 | `-/-` | Secure Keyed Hashing on Programmable Switches (`yoo2021halfsiphash-p4`) | `siphash`, `siphash-1-3` | 哈希碰撞与消息修改 | ✅ | [paper-yoo2021halfsiphash-p4](../kb/skills/paper-yoo2021halfsiphash-p4/SKILL.md) |
-| 469 | 2021 | `1.1/A` | Learning and Experiencing Cryptography with CrypTool and SageMath (`cryptool2021`) | `aes`, `des`, `present` | 差分密码分析 | ✅ | [paper-esslinger2021-cryptool-sagemath](../kb/skills/paper-esslinger2021-cryptool-sagemath/SKILL.md) |
+| 469 | 2021 | `1.1/A` | Learning and Experiencing Cryptography with CrypTool and SageMath (`cryptool2021`) | `aes`, `des`, `present` | 流密码与快速相关/谱分析, 线性与零相关分析 | ✅ | [paper-esslinger2021-cryptool-sagemath](../kb/skills/paper-esslinger2021-cryptool-sagemath/SKILL.md) |
 | 470 | 2021 | `1.1/E` | Internal Symmetries and Linear Properties: Full-permutation Distinguishers and Improved Collisions on Gimli (`doi-10-1007-s00145-021-09413-z`) | `gimli` | 积分与可分性分析, 中间相遇与双团攻击 | ✅ | [paper-joc2021-gimli-symmetries](../kb/skills/paper-joc2021-gimli-symmetries/SKILL.md) |
 | 471 | 2021 | `1.1/J` | Improved Preimage Attacks on 4-Round Keccak-224/256 (`doi-10-46586-tosc-v2021-i1-217-238`) | `sha3` | 哈希原像与牧群攻击, 密码设计、S 盒与扩散层 | ✅ | [paper-tosc2021-keccak-4r-preimage](../kb/skills/paper-tosc2021-keccak-4r-preimage/SKILL.md) |
 | 472 | 2021 | `1.1/D` | Improved Rectangle Attacks on SKINNY and CRAFT (`doi-10-46586-tosc-v2021-i2-140-198`) | `skinny`, `craft` | 回旋镖与矩形分析, 流密码与快速相关/谱分析 | ✅ | [paper-tosc2021-skinny-craft-rectangle](../kb/skills/paper-tosc2021-skinny-craft-rectangle/SKILL.md) |
@@ -640,7 +640,7 @@ flowchart LR
 | 487 | 2021 | `1.1/D` | Key Guessing Strategies for Linear Key-Schedule Algorithms in Rectangle Attacks (`eprint-2021-856`) | `skinny` | 回旋镖与矩形分析, 滑移、相关密钥与不变子空间 | ✅ | [paper-dong2021-skinny-linear-ks-rect](../kb/skills/paper-dong2021-skinny-linear-ks-rect/SKILL.md) |
 | 488 | 2021 | `1.1/B` | MILP-aided Cryptanalysis of Some Block Ciphers (`handle-2021-elsheikh-thesis`) | `belt` | 积分与可分性分析, 线性与零相关分析 | ✅ | [paper-elsheikh2021-milp-belt](../kb/skills/paper-elsheikh2021-milp-belt/SKILL.md) |
 | 489 | 2021 | `1.1/J` | Cryptanalysis of Round-Reduced Subterranean 2.0 (`liu2021subterranean-attack`) | `subterranean` | 立方、代数与 CICO/Gröbner, 哈希原像与牧群攻击 | ✅ | [paper-liu2021subterranean-attack](../kb/skills/paper-liu2021subterranean-attack/SKILL.md) |
-| 490 | 2021 | `1.1/A` | Improved (Related-key) Differential Cryptanalysis on GIFT (`openalex-improved-related-key-differential-cryptanalysis-on-gift`) | `gift` | 滑移、相关密钥与不变子空间, 差分密码分析 | ✅ | [paper-ji2021-gift-rk-diff](../kb/skills/paper-ji2021-gift-rk-diff/SKILL.md) |
+| 490 | 2021 | `1.1/A` | Improved (Related-key) Differential Cryptanalysis on GIFT (`openalex-improved-related-key-differential-cryptanalysis-on-gift`) | `gift` | 滑移、相关密钥与不变子空间, SAT/SMT/MILP/CP 自动化求解 | ✅ | [paper-ji2021-gift-rk-diff](../kb/skills/paper-ji2021-gift-rk-diff/SKILL.md) |
 | 491 | 2021 | `1.1-A/A` | Related-Tweakey Boomerang and Impossible-Differential Bounds for SKINNY and ForkSkinny (`hadipour2021skinny-rtk`) | `skinny`, `forkskinny` | 回旋镖与矩形分析, 差分密码分析 | ✅ | [paper-hadipour2021skinny-rtk](../kb/skills/paper-hadipour2021skinny-rtk/SKILL.md) |
 | 492 | 2021 | `1.1-K/K` | The SPEEDY Family of Block Ciphers: Engineering an Ultra Low-Latency Cipher from Gate Level (`leander2021speedy`) | `speedy` | 密码设计、S 盒与扩散层 | ✅ | [paper-leander2021speedy](../kb/skills/paper-leander2021speedy/SKILL.md) |
 | 493 | 2021 | `1.3/K` | Poseidon: A New Hash Function for Zero-Knowledge Proof Systems (`eprint-2019-458-poseidon`) | `poseidon2` | 立方、代数与 CICO/Gröbner, 密码设计、S 盒与扩散层 | ✅ | [paper-eprint-2019-458-poseidon](../kb/skills/paper-eprint-2019-458-poseidon/SKILL.md) |
@@ -719,7 +719,7 @@ flowchart LR
 | 566 | 2019 | `1.1/G` | Quantum Attacks without Superposition Queries: the Offline Simon's Algorithm (`arxiv-2002-12439-offline-simon`) | `present` | 量子密码分析与资源估算 | ✅ | [paper-arxiv-2002-12439-offline-simon](../kb/skills/paper-arxiv-2002-12439-offline-simon/SKILL.md) |
 | 567 | 2019 | `1.1/C` | The Differential-Linear Connectivity Table (DLCT) and Its Applications (`baron2019dlct`) | `present`, `gift`, `skinny` | 差分-线性与 DLCT/MAC, 流密码与快速相关/谱分析 | ✅ | [paper-baron2019-dlct](../kb/skills/paper-baron2019-dlct/SKILL.md) |
 | 568 | 2019 | `1.1/E` | Integral Attacks on Round-Reduced Bel-T-256 (`doi-10-1007-978-3-030-10970-7-4`) | `belt` | 积分与可分性分析 | ✅ | [paper-2019-belt256-integral](../kb/skills/paper-2019-belt256-integral/SKILL.md) |
-| 569 | 2019 | `1.1/A` | Revised Version of Block Cipher CHAM (`doi-10-1007-978-3-030-40921-0-1`) | `cham` | 差分密码分析 | ✅ | [paper-icisc2019-cham-revised](../kb/skills/paper-icisc2019-cham-revised/SKILL.md) |
+| 569 | 2019 | `1.1/A` | Revised Version of Block Cipher CHAM (`doi-10-1007-978-3-030-40921-0-1`) | `cham` | 回旋镖与矩形分析, 滑移、相关密钥与不变子空间 | ✅ | [paper-icisc2019-cham-revised](../kb/skills/paper-icisc2019-cham-revised/SKILL.md) |
 | 570 | 2019 | `1.1/B` | Spectral analysis of ZUC-256 (`eprint-2019-1352`) | `zuc` | 流密码与快速相关/谱分析, 线性与零相关分析 | ✅ | [paper-eprint2019-1352-zuc-spectral](../kb/skills/paper-eprint2019-1352-zuc-spectral/SKILL.md) |
 | 571 | 2019 | `1.1/H` | Practical Collision Attacks against Round-Reduced SHA-3 (`eprint-2019-147`) | `sha3` | 哈希碰撞与消息修改, SAT/SMT/MILP/CP 自动化求解 | ✅ | [paper-eprint-2019-147-sha3-collision](../kb/skills/paper-eprint-2019-147-sha3-collision/SKILL.md) |
 | 572 | 2019 | `1.1/H` | Practical Key-recovery Attacks on Round-Reduced Ketje Jr, Xoodoo-AE and Xoodyak (`eprint-2019-447`) | `xoodyak`, `xoodoo` | 立方、代数与 CICO/Gröbner, 哈希碰撞与消息修改 | ✅ | [paper-eprint-2019-447-xoodoo-ae](../kb/skills/paper-eprint-2019-447-xoodoo-ae/SKILL.md) |
@@ -755,14 +755,14 @@ flowchart LR
 | 602 | 2018 | `1.1/K` | Xoodoo Cookbook (`daemen2018xoodoo`) | `xoodoo` | 量子密码分析与资源估算 | ✅ | [paper-daemen2018-xoodoo](../kb/skills/paper-daemen2018-xoodoo/SKILL.md) |
 | 603 | 2018 | `1.1/G` | Improved impossible differential and biclique cryptanalysis of HIGHT (`doi-10-1002-dac-3382`) | `hight` | 不可能与低概率差分, 中间相遇与双团攻击 | ✅ | [paper-2018-hight-id-biclique](../kb/skills/paper-2018-hight-id-biclique/SKILL.md) |
 | 604 | 2018 | `1.1/E` | Zero-Sum Partitions of PHOTON Permutations (`doi-10-1007-978-3-319-76953-0-15`) | `photon`, `ascon` | 积分与可分性分析, 密码设计、S 盒与扩散层 | ✅ | [paper-photon2018-zerosum](../kb/skills/paper-photon2018-zerosum/SKILL.md) |
-| 605 | 2018 | `1.1/J` | Improved cryptanalysis of step-reduced SM3 (`doi-10-1007-s11432-016-9091-1`) | `sm3` | 哈希原像与牧群攻击, 哈希碰撞与消息修改 | ✅ | [paper-scis2018-sm3-reduced](../kb/skills/paper-scis2018-sm3-reduced/SKILL.md) |
+| 605 | 2018 | `1.1/J` | Improved cryptanalysis of step-reduced SM3 (`doi-10-1007-s11432-016-9091-1`) | `sm3` | 中间相遇与双团攻击, 哈希原像与牧群攻击 | ✅ | [paper-scis2018-sm3-reduced](../kb/skills/paper-scis2018-sm3-reduced/SKILL.md) |
 | 606 | 2018 | `1.1/B` | Related-Key Differential Attack on Round-Reduced Bel-T-256 (`doi-10-1587-transfun-e101-a-859`) | `belt` | 滑移、相关密钥与不变子空间, 线性与零相关分析 | ✅ | [paper-ieice2018-belt-rk](../kb/skills/paper-ieice2018-belt-rk/SKILL.md) |
 | 607 | 2018 | `1.1/B` | Separable Statistics and Multidimensional Linear Cryptanalysis (`doi-10-46586-tosc-v2018-i2-79-110`) | `present`, `des` | 线性与零相关分析, SAT/SMT/MILP/CP 自动化求解 | ✅ | [paper-fauskanger2018-separable-multilinear](../kb/skills/paper-fauskanger2018-separable-multilinear/SKILL.md) |
 | 608 | 2018 | `1.1/A` | Cryptanalysis of Reduced round SKINNY Block Cipher (`doi-10-46586-tosc-v2018-i3-124-162`) | `skinny` | 不可能与低概率差分, 流密码与快速相关/谱分析 | ✅ | [paper-tosc2018-skinny-reduced](../kb/skills/paper-tosc2018-skinny-reduced/SKILL.md) |
 | 609 | 2018 | `1.1/A` | Clustering Related-Tweak Characteristics: Application to MANTIS-6 (`eichlseder2018mantis6`) | `mantis` | 差分密码分析 | ✅ | [paper-eichlseder2018-mantis6](../kb/skills/paper-eichlseder2018-mantis6/SKILL.md) |
 | 610 | 2018 | `1.1/D` | Differential Cryptanalysis of Round-Reduced Sparx-64/128 (`eprint-2018-332`) | `sparx` | 回旋镖与矩形分析, 差分密码分析 | ✅ | [paper-eprint-2018-332-sparx64-diff](../kb/skills/paper-eprint-2018-332-sparx64-diff/SKILL.md) |
 | 611 | 2018 | `1.1/G` | Statistical Ineffective Fault Attacks on Masked AES with Fault Countermeasures (`eprint-2018-357-sifa`) | `aes` | 滑移、相关密钥与不变子空间 | ✅ | [paper-eprint-2018-357-sifa-aes](../kb/skills/paper-eprint-2018-357-sifa-aes/SKILL.md) |
-| 612 | 2018 | `1.1/E` | Finding Integral Distinguishers with Ease (`eskandari2018integral`) | `aes` | 积分与可分性分析 | ✅ | [paper-eskandari2018-integral](../kb/skills/paper-eskandari2018-integral/SKILL.md) |
+| 612 | 2018 | `1.1/E` | Finding Integral Distinguishers with Ease (`eskandari2018integral`) | `aes` | 积分与可分性分析, 流密码与快速相关/谱分析 | ✅ | [paper-eskandari2018-integral](../kb/skills/paper-eskandari2018-integral/SKILL.md) |
 | 613 | 2018 | `1.1/A` | Calculating the Approximate Probability of Differentials for ARX-Based Cipher Using SAT Solver (`lee2018sat`) | `speck` | SAT/SMT/MILP/CP 自动化求解, 差分密码分析 | ✅ | [paper-lee2018-arx-sat](../kb/skills/paper-lee2018-arx-sat/SKILL.md) |
 | 614 | 2018 | `1.2/G` | ChaCha20 and Poly1305 for IETF Protocols (RFC 8439) (`rfc8439-chacha20-poly1305-spec`) | `chacha20-poly1305` | 流密码与快速相关/谱分析, 工作模式、AEAD 误用与承诺安全 | ✅ | [paper-rfc8439-chacha20-poly1305](../kb/skills/paper-rfc8439-chacha20-poly1305/SKILL.md) |
 | 615 | 2018 | `1.3/K` | Adiantum: length-preserving encryption for entry-level processors (`eprint-2018-720-adiantum`) | `xchacha20`, `aes` | 流密码与快速相关/谱分析, 工作模式、AEAD 误用与承诺安全 | ✅ | [paper-crowley2018-adiantum](../kb/skills/paper-crowley2018-adiantum/SKILL.md) |
@@ -825,7 +825,7 @@ flowchart LR
 | 672 | 2016 | `1.1/G` | Breaking Symmetric Cryptosystems using Quantum Period Finding (`eprint-2016-197-quantum-period-finding`) | `present` | 量子密码分析与资源估算 | ✅ | [paper-eprint-2016-197-quantum-period](../kb/skills/paper-eprint-2016-197-quantum-period/SKILL.md) |
 | 673 | 2016 | `1.1/differential-linear` | Differential and Linear Analysis of Simeck (`kolbl2016simeck-diff`) | `simeck` | 差分-线性与 DLCT/MAC, SAT/SMT/MILP/CP 自动化求解 | ✅ | [paper-kolbl2016-simeck-diff](../kb/skills/paper-kolbl2016-simeck-diff/SKILL.md) |
 | 674 | 2016 | `1.1/E` | Meet-in-the-Middle Attacks on 10-Round AES-256 (`li2016aes256-10r-mitm`) | `aes` | 积分与可分性分析, 中间相遇与双团攻击 | ✅ | [paper-li2016-aes256-10r-mitm](../kb/skills/paper-li2016-aes256-10r-mitm/SKILL.md) |
-| 675 | 2016 | `1.1/A` | Automatic Differential Analysis of ARX Block Ciphers with Application to SPECK and LEA (`ling2016automatic`) | `speck` | 差分密码分析 | ✅ | [paper-ling2016-speck-auto](../kb/skills/paper-ling2016-speck-auto/SKILL.md) |
+| 675 | 2016 | `1.1/A` | Automatic Differential Analysis of ARX Block Ciphers with Application to SPECK and LEA (`ling2016automatic`) | `speck` | SAT/SMT/MILP/CP 自动化求解, 差分密码分析 | ✅ | [paper-ling2016-speck-auto](../kb/skills/paper-ling2016-speck-auto/SKILL.md) |
 | 676 | 2016 | `1.1/differential` | Differential Analysis on Simeck and SIMON with Dynamic Key-Guessing Techniques (`qiao2016simeck-dynamic`) | `simeck`, `simon` | 差分密码分析 | ✅ | [paper-qiao2016-simeck-dynamic](../kb/skills/paper-qiao2016-simeck-dynamic/SKILL.md) |
 | 677 | 2016 | `1.1/E` | Bit-Based Division Property and Application to Simon Family (`todo2016bitdivision`) | `simon` | 积分与可分性分析, SAT/SMT/MILP/CP 自动化求解 | ✅ | [paper-todo2016-bit-division](../kb/skills/paper-todo2016-bit-division/SKILL.md) |
 | 678 | 2016 | `1.1/A` | Impossible Differential Cryptanalysis of Reduced-Round KIASU-BC (`tolba2016kiasu-impossible`) | `kiasu-bc`, `aes` | 不可能与低概率差分, 差分密码分析 | ✅ | [paper-tolba2016kiasu-impossible](../kb/skills/paper-tolba2016kiasu-impossible/SKILL.md) |
@@ -855,7 +855,7 @@ flowchart LR
 | 702 | 2015 | `-/-` | Observations on Spritz Stream Cipher State Biases and Distinguishing Complexity (`maitra2016spritz-tosc`) | `spritz`, `rc4` | 流密码与快速相关/谱分析 | ✅ | [paper-maitra2016spritz-tosc](../kb/skills/paper-maitra2016spritz-tosc/SKILL.md) |
 | 703 | 2015 | `-/-` | GOST R 34.13-2015: Block Cipher Modes of Operation for Kuznyechik and Magma (`smyshlyaev2016gost-r3413`) | `kuznyechik-cmac`, `kuznyechik-ctr`, `kuznyechik-cbc`, `magma-cmac`, `magma-ctr`, `kuznyechik`, `magma` | 工作模式、AEAD 误用与承诺安全, 密码设计、S 盒与扩散层 | ✅ | [paper-smyshlyaev2016gost-r3413](../kb/skills/paper-smyshlyaev2016gost-r3413/SKILL.md) |
 | 704 | 2015 | `1.1/mitm` | Meet-in-the-Middle Attacks on Reduced-Round Kuznyechik (`alTawy2015kuznyechik-mitm`) | `kuznyechik` | 中间相遇与双团攻击, 密码设计、S 盒与扩散层 | ✅ | [paper-altawy2015-kuznyechik-mitm](../kb/skills/paper-altawy2015-kuznyechik-mitm/SKILL.md) |
-| 705 | 2015 | `1.1/G` | Meet-in-the-Middle Attacks on Reduced Round Piccolo (`doi-10-1007-978-3-319-29078-2-1`) | `piccolo` | 中间相遇与双团攻击 | ✅ | [paper-2015-piccolo-mitm](../kb/skills/paper-2015-piccolo-mitm/SKILL.md) |
+| 705 | 2015 | `1.1/G` | Meet-in-the-Middle Attacks on Reduced Round Piccolo (`doi-10-1007-978-3-319-29078-2-1`) | `piccolo` | 中间相遇与双团攻击, 差分密码分析 | ✅ | [paper-2015-piccolo-mitm](../kb/skills/paper-2015-piccolo-mitm/SKILL.md) |
 | 706 | 2015 | `1.1/H` | Fault-based Attacks on the Bel-T Block Cipher Family (`doi-10-7873-date-2015-0046`) | `belt` | 滑移、相关密钥与不变子空间, 哈希碰撞与消息修改 | ✅ | [paper-date2015-belt-fault](../kb/skills/paper-date2015-belt-fault/SKILL.md) |
 | 707 | 2015 | `1.1/E` | Cryptanalysis of Ascon (`eprint-2015-030`) | `ascon` | 积分与可分性分析, 立方、代数与 CICO/Gröbner | ✅ | [paper-eprint-2015-030-ascon](../kb/skills/paper-eprint-2015-030-ascon/SKILL.md) |
 | 708 | 2015 | `1.1/G` | Meet-in-the-Middle Attacks on Reduced-Round Midori-64 (`eprint-2015-1165`) | `midori` | 中间相遇与双团攻击 | ✅ | [paper-eprint-2015-1165-midori64-mitm](../kb/skills/paper-eprint-2015-1165-midori64-mitm/SKILL.md) |
@@ -880,7 +880,7 @@ flowchart LR
 | 727 | 2014 | `-/-` | Sometimes-Recurse Shuffle: Almost-Random Permutations in Logarithmic Expected Time (`morris2014sr-shuffle-eurocrypt`) | `aes-ff1` | 工作模式、AEAD 误用与承诺安全 | ✅ | [paper-morris2014sr-shuffle-eurocrypt](../kb/skills/paper-morris2014sr-shuffle-eurocrypt/SKILL.md) |
 | 728 | 2014 | `-/-` | Spritz — A Spongy RC4-Like Stream Cipher and Hash Function (`rivest2014spritz`) | `spritz`, `rc4` | 流密码与快速相关/谱分析 | ✅ | [paper-rivest2014spritz](../kb/skills/paper-rivest2014spritz/SKILL.md) |
 | 729 | 2014 | `-/-` | Differential Cryptanalysis and State-Recovery Bounds on Reduced-Round SipHash-4-8 (`wu2014siphash-africacrypt`) | `siphash-4-8`, `siphash` | 差分密码分析 | ✅ | [paper-wu2014siphash-africacrypt](../kb/skills/paper-wu2014siphash-africacrypt/SKILL.md) |
-| 730 | 2014 | `1.1/A` | Links between Truncated Differential and Multidimensional Linear Cryptanalysis (`blondeau2014truncated`) | `present` | 线性与零相关分析, 差分密码分析 | ✅ | [paper-blondeau2014-truncated-ml](../kb/skills/paper-blondeau2014-truncated-ml/SKILL.md) |
+| 730 | 2014 | `1.1/A` | Links between Truncated Differential and Multidimensional Linear Cryptanalysis (`blondeau2014truncated`) | `present` | 不可能与低概率差分, 流密码与快速相关/谱分析 | ✅ | [paper-blondeau2014-truncated-ml](../kb/skills/paper-blondeau2014-truncated-ml/SKILL.md) |
 | 731 | 2014 | `1.1/A` | Improved New Impossible Differential Attacks on Camellia (`doi-10-1007-s00145-016-9251-7`) | `camellia` | 不可能与低概率差分, 差分密码分析 | ✅ | [paper-joc2016-camellia-id](../kb/skills/paper-joc2016-camellia-id/SKILL.md) |
 | 732 | 2014 | `1.1/B` | Linear hulls with correlation zero and linear cryptanalysis of block ciphers (`doi-10-1007-s10623-012-9697-z`) | `present`, `gift`, `skinny` | 流密码与快速相关/谱分析, 线性与零相关分析 | ✅ | [paper-dcc2014-zero-correlation-hulls](../kb/skills/paper-dcc2014-zero-correlation-hulls/SKILL.md) |
 | 733 | 2014 | `1.1/H` | Branching Heuristics in Differential Collision Search with Applications to SHA-512 (`eprint-2014-302`) | `sha512` | 中间相遇与双团攻击, 哈希碰撞与消息修改 | ✅ | [paper-eichlseder2014-sha512-branching](../kb/skills/paper-eichlseder2014-sha512-branching/SKILL.md) |
@@ -890,7 +890,7 @@ flowchart LR
 | 737 | 2014 | `1.1/C` | The Boomerang Attacks on BLAKE and BLAKE2 (`hao2014blake2-boomerang`) | `blake2b`, `blake2s` | 差分-线性与 DLCT/MAC, 回旋镖与矩形分析 | ✅ | [paper-hao2014-blake2-boomerang](../kb/skills/paper-hao2014-blake2-boomerang/SKILL.md) |
 | 738 | 2014 | `1.1/truncated-differential` | Cryptanalysis of KLEIN (`lallemand2014klein`) | `klein` | 差分密码分析 | ✅ | [paper-lallemand2014klein](../kb/skills/paper-lallemand2014klein/SKILL.md) |
 | 739 | 2014 | `1.1/B` | Linear Biases in AEGIS Keystream (`minaud2014aegis-linear`) | `aegis` | 线性与零相关分析, 工作模式、AEAD 误用与承诺安全 | ✅ | [paper-minaud2014-aegis-linear](../kb/skills/paper-minaud2014-aegis-linear/SKILL.md) |
-| 740 | 2014 | `1.1/A` | Differential cryptanalysis of PRESENT-like cipher (`openalex-differential-cryptanalysis-of-present-like-cipher`) | `present`, `gift` | 差分密码分析 | ✅ | [paper-liu2014-present-like-diff](../kb/skills/paper-liu2014-present-like-diff/SKILL.md) |
+| 740 | 2014 | `1.1/A` | Differential cryptanalysis of PRESENT-like cipher (`openalex-differential-cryptanalysis-of-present-like-cipher`) | `present`, `gift` | 差分密码分析, 密码设计、S 盒与扩散层 | ✅ | [paper-liu2014-present-like-diff](../kb/skills/paper-liu2014-present-like-diff/SKILL.md) |
 | 741 | 2014 | `1.1/A` | Improbable Differential Cryptanalysis (`tezcan2014thesis`) | `present` | 不可能与低概率差分, 差分密码分析 | ✅ | [paper-tezcan2014-improbable-diff](../kb/skills/paper-tezcan2014-improbable-diff/SKILL.md) |
 | 742 | 2014 | `1.1-K/K` | Block Ciphers — Focus on the Linear Layer (feat. PRIDE) (`albrecht2014pride`) | `pride` | SAT/SMT/MILP/CP 自动化求解, 密码设计、S 盒与扩散层 | ✅ | [paper-albrecht2014pride](../kb/skills/paper-albrecht2014pride/SKILL.md) |
 | 743 | 2014 | `1.2/I` | Collision Attack on 5 Rounds of Grøstl (`eprint-2014-305-grostl5`) | `led`, `photon` | Rebound 与 Super-Sbox, 哈希碰撞与消息修改 | ✅ | [paper-eprint-2014-305-grostl5-collision](../kb/skills/paper-eprint-2014-305-grostl5-collision/SKILL.md) |
@@ -907,7 +907,7 @@ flowchart LR
 | 754 | 2013 | `-/-` | Cryptanalysis of Reduced-Round SM3 Hash Function via Boomerang and Differential Paths (`wang2013sm3-boomerang`) | `hmac-sm3`, `sm3` | 回旋镖与矩形分析, 哈希碰撞与消息修改 | ✅ | [paper-wang2013sm3-boomerang](../kb/skills/paper-wang2013sm3-boomerang/SKILL.md) |
 | 755 | 2013 | `-/-` | The Weakness of Integrity Protection for LTE (`wu2013lte-integrity-wisec`) | `zuc-eia3`, `snow-3g`, `aes-cmac` | 流密码与快速相关/谱分析 | ✅ | [paper-wu2013lte-integrity-wisec](../kb/skills/paper-wu2013lte-integrity-wisec/SKILL.md) |
 | 756 | 2013 | `1.1/H` | On the Security of RC4 in TLS (`alfardan2013rc4-tls`) | `rc4` | 哈希碰撞与消息修改 | ✅ | [paper-alfardan2013-rc4-tls](../kb/skills/paper-alfardan2013-rc4-tls/SKILL.md) |
-| 757 | 2013 | `1.1/A` | Differential and Linear Cryptanalysis of Reduced-Round Simon (`biryukov2013simon`) | `simon` | 线性与零相关分析, 差分密码分析 | ✅ | [paper-biryukov2013-simon](../kb/skills/paper-biryukov2013-simon/SKILL.md) |
+| 757 | 2013 | `1.1/A` | Differential and Linear Cryptanalysis of Reduced-Round Simon (`biryukov2013simon`) | `simon` | 线性与零相关分析, SAT/SMT/MILP/CP 自动化求解 | ✅ | [paper-biryukov2013-simon](../kb/skills/paper-biryukov2013-simon/SKILL.md) |
 | 758 | 2013 | `1.1/I` | Collision Attacks on Up to 5 Rounds of SHA-3 Using Generalized Internal Differentials (`dinur2013keccak-collision`) | `sha3` | Rebound 与 Super-Sbox, 立方、代数与 CICO/Gröbner | ✅ | [paper-dinur2013keccak-collision](../kb/skills/paper-dinur2013keccak-collision/SKILL.md) |
 | 759 | 2013 | `1.1/H` | Improved Boomerang Attacks on SM3 (`doi-10-1007-978-3-642-39077-3-18`) | `sm3` | 回旋镖与矩形分析, 哈希碰撞与消息修改 | ✅ | [paper-sm3-boomerang2013](../kb/skills/paper-sm3-boomerang2013/SKILL.md) |
 | 760 | 2013 | `1.1/G` | Biclique cryptanalysis of full Piccolo (Song–Lee–Lee, IJCM 2013) (`doi-10-1080-00207160-2013-767445`) | `piccolo` | 中间相遇与双团攻击 | ✅ | [paper-ijcm2013-piccolo-biclique](../kb/skills/paper-ijcm2013-piccolo-biclique/SKILL.md) |
@@ -917,7 +917,7 @@ flowchart LR
 | 764 | 2013 | `1.1/E` | All Subkeys Recovery Attack on Block Ciphers: Extending Meet-in-the-Middle Approach (`isobe2013katan-mitm`) | `katan` | 积分与可分性分析, 中间相遇与双团攻击 | ✅ | [paper-isobe2013-katan-mitm](../kb/skills/paper-isobe2013-katan-mitm/SKILL.md) |
 | 765 | 2013 | `1.1/I` | Multiple Limited-Birthday Distinguishers and Applications (`jean2013rebound-photon`) | `photon`, `led`, `aes` | Rebound 与 Super-Sbox, 密码设计、S 盒与扩散层 | ✅ | [paper-jean2013rebound-photon](../kb/skills/paper-jean2013rebound-photon/SKILL.md) |
 | 766 | 2013 | `1.1/F` | On Weak Keys and Forgery Attacks Against Polynomial-Based MAC Schemes (`procter2013ghash-weak`) | `ghash`, `poly1305` | 立方、代数与 CICO/Gröbner, 滑移、相关密钥与不变子空间 | ✅ | [paper-procter2013ghash-weak](../kb/skills/paper-procter2013ghash-weak/SKILL.md) |
-| 767 | 2013 | `1.1/E` | Integral Attacks on Reduced-Round PRESENT (`wu2013integral`) | `present` | 积分与可分性分析 | ✅ | [paper-wu2013-present-integral](../kb/skills/paper-wu2013-present-integral/SKILL.md) |
+| 767 | 2013 | `1.1/E` | Integral Attacks on Reduced-Round PRESENT (`wu2013integral`) | `present` | 积分与可分性分析, 立方、代数与 CICO/Gröbner | ✅ | [paper-wu2013-present-integral](../kb/skills/paper-wu2013-present-integral/SKILL.md) |
 | 768 | 2013 | `1.3/K` | The SIMON and SPECK Families of Lightweight Block Ciphers (`beaulieu2013simon-speck`) | `simon`, `speck` | 密码设计、S 盒与扩散层 | ✅ | [paper-beaulieu2013-simon-speck](../kb/skills/paper-beaulieu2013-simon-speck/SKILL.md) |
 | 769 | 2013 | `1.3/K` | Keccak (`bertoni2013keccak`) | `sha3` | 哈希碰撞与消息修改, 密码设计、S 盒与扩散层 | ✅ | [paper-bertoni2013-keccak-sha3](../kb/skills/paper-bertoni2013-keccak-sha3/SKILL.md) |
 | 770 | 2013 | `1.3/analysis-lightweight-hash` | SPONGENT: The Design Space of Lightweight Cryptographic Hashing (`bogdanov2013spongent-tc`) | `spongent` | Rebound 与 Super-Sbox, 积分与可分性分析 | ✅ | [paper-bogdanov2013spongent-tc](../kb/skills/paper-bogdanov2013spongent-tc/SKILL.md) |
@@ -931,7 +931,7 @@ flowchart LR
 | 778 | 2012 | `-/-` | Finding Collisions for 20-Step SM3 and Preimages for Reduced-Round SM3 (`mendel2012sm3-collision`) | `hmac-sm3`, `sm3` | 哈希原像与牧群攻击, 哈希碰撞与消息修改 | ✅ | [paper-mendel2012sm3-collision](../kb/skills/paper-mendel2012sm3-collision/SKILL.md) |
 | 779 | 2012 | `-/-` | Improved Key Recovery Attacks on Reduced-Round Salsa20/8 and ChaCha via Multi-Bit PNB (`shi2012salsa20-8-icisc`) | `salsa20-8`, `salsa20-12`, `chacha8` | 流密码与快速相关/谱分析 | ✅ | [paper-shi2012salsa20-8-icisc](../kb/skills/paper-shi2012salsa20-8-icisc/SKILL.md) |
 | 780 | 2012 | `1.1/A` | Rectified Differential Cryptanalysis of 16 Round Present (`crossref-10-5121-ijcis-2012-2404`) | `present` | 差分密码分析 | ✅ | [paper-ijcis2012-present-rectified](../kb/skills/paper-ijcis2012-present-rectified/SKILL.md) |
-| 781 | 2012 | `1.1/A` | TWINE: A Lightweight Block Cipher for Multiple Platforms (`doi-10-1007-978-3-642-35999-6-22`) | `twine` | 差分密码分析 | ✅ | [paper-sac2012-twine](../kb/skills/paper-sac2012-twine/SKILL.md) |
+| 781 | 2012 | `1.1/A` | TWINE: A Lightweight Block Cipher for Multiple Platforms (`doi-10-1007-978-3-642-35999-6-22`) | `twine` | 差分密码分析, 密码设计、S 盒与扩散层 | ✅ | [paper-sac2012-twine](../kb/skills/paper-sac2012-twine/SKILL.md) |
 | 782 | 2012 | `1.1/A` | Impossible Differential Cryptanalysis of the Lightweight Block Ciphers TEA, XTEA and HIGHT (`eprint-2011-616`) | `tea`, `xtea` | 不可能与低概率差分, 差分密码分析 | ✅ | [paper-eprint-2011-616-tea-xtea-id](../kb/skills/paper-eprint-2011-616-tea-xtea-id/SKILL.md) |
 | 783 | 2012 | `1.1/G` | Biclique Cryptanalysis of TWINE (`eprint-2012-422`) | `twine` | 中间相遇与双团攻击 | ✅ | [paper-eprint-2012-422-twine-biclique](../kb/skills/paper-eprint-2012-422-twine-biclique/SKILL.md) |
 | 784 | 2012 | `1.1/I` | Improved Rebound Attack on the Finalist Grøstl (`jean2012rebound-groestl`) | `groestl` | Rebound 与 Super-Sbox, 哈希碰撞与消息修改 | ✅ | [paper-jean2012rebound-groestl](../kb/skills/paper-jean2012rebound-groestl/SKILL.md) |
@@ -959,7 +959,7 @@ flowchart LR
 | 806 | 2011 | `1.1/I` | How to Improve Rebound Attacks (`naya-plasencia2011generic-rebound`) | `aes`, `skinny`, `led` | Rebound 与 Super-Sbox | ✅ | [paper-naya-plasencia2011generic-rebound](../kb/skills/paper-naya-plasencia2011generic-rebound/SKILL.md) |
 | 807 | 2011 | `1.1/I` | Meet-in-the-Middle Preimage Attacks on AES Hashing Modes and an Application to Whirlpool (`sasaki2011rebound-whirlpool`) | `whirlpool`, `aes` | Rebound 与 Super-Sbox, 中间相遇与双团攻击 | ✅ | [paper-sasaki2011rebound-whirlpool](../kb/skills/paper-sasaki2011rebound-whirlpool/SKILL.md) |
 | 808 | 2011 | `1.1/I` | Updated Differential Analysis of Grøstl (`schlaffer2011groestl-rebound`) | `groestl` | Rebound 与 Super-Sbox, 哈希碰撞与消息修改 | ✅ | [paper-schlaffer2011groestl-rebound](../kb/skills/paper-schlaffer2011groestl-rebound/SKILL.md) |
-| 809 | 2011 | `1.1/F` | An Experimentally Verified Attack on Full Grain-128 Using Dedicated Reconfigurable Hardware (`src-an-experimentally-verified-attack-on-full-grain-128-using-dedicated-re`) | `grain-128` | 流密码与快速相关/谱分析 | ✅ | [paper-dinur2011-grain128-dynamic-cube](../kb/skills/paper-dinur2011-grain128-dynamic-cube/SKILL.md) |
+| 809 | 2011 | `1.1/F` | An Experimentally Verified Attack on Full Grain-128 Using Dedicated Reconfigurable Hardware (`src-an-experimentally-verified-attack-on-full-grain-128-using-dedicated-re`) | `grain-128` | 立方、代数与 CICO/Gröbner, 滑移、相关密钥与不变子空间 | ✅ | [paper-dinur2011-grain128-dynamic-cube](../kb/skills/paper-dinur2011-grain128-dynamic-cube/SKILL.md) |
 | 810 | 2011 | `1.3/K` | Cryptographic Sponge Functions (CSF v0.1) (`bertoni2011sponge-reference`) | `sha3`, `ascon`, `spongent` | 工作模式、AEAD 误用与承诺安全, 密码设计、S 盒与扩散层 | ✅ | [paper-bertoni2011sponge-reference](../kb/skills/paper-bertoni2011sponge-reference/SKILL.md) |
 | 811 | 2011 | `1.3/design-lightweight-hash` | SPONGENT: A Lightweight Hash Function (`bogdanov2011spongent`) | `spongent` | Rebound 与 Super-Sbox, 差分密码分析 | ✅ | [paper-bogdanov2011spongent](../kb/skills/paper-bogdanov2011spongent/SKILL.md) |
 | 812 | 2011 | `1.3/design-lightweight-spn` | KLEIN: A New Family of Lightweight Block Ciphers (`gong2011klein`) | `klein` | 密码设计、S 盒与扩散层 | ✅ | [paper-gong2011klein](../kb/skills/paper-gong2011klein/SKILL.md) |
@@ -981,7 +981,7 @@ flowchart LR
 | 828 | 2010 | `-/-` | Cryptographic Hash Algorithm SM3 and HKDF-SM3 Security Specification (`wang2010sm3-spec`) | `hkdf-sm3`, `hmac-sm3`, `sm3` | 哈希碰撞与消息修改, 密码设计、S 盒与扩散层 | ✅ | [paper-wang2010sm3-spec](../kb/skills/paper-wang2010sm3-spec/SKILL.md) |
 | 829 | 2010 | `-/-` | Cryptanalysis of XXTEA (`yarrkov2010xxtea`) | `tea`, `xtea` | 差分密码分析 | ✅ | [paper-yarrkov2010xxtea](../kb/skills/paper-yarrkov2010xxtea/SKILL.md) |
 | 830 | 2010 | `1.1/B` | Linear Cryptanalysis of Reduced-Round PRESENT (`cho2010present-linear`) | `present` | 中间相遇与双团攻击, 线性与零相关分析 | ✅ | [paper-cho2010-present-linear](../kb/skills/paper-cho2010-present-linear/SKILL.md) |
-| 831 | 2010 | `1.1/E` | Multi-trail Statistical Saturation Attacks (`collard2010multitrail`) | `present` | 积分与可分性分析, SAT/SMT/MILP/CP 自动化求解 | ✅ | [paper-collard2010-multitrail](../kb/skills/paper-collard2010-multitrail/SKILL.md) |
+| 831 | 2010 | `1.1/E` | Multi-trail Statistical Saturation Attacks (`collard2010multitrail`) | `present` | 积分与可分性分析, 线性与零相关分析 | ✅ | [paper-collard2010-multitrail](../kb/skills/paper-collard2010-multitrail/SKILL.md) |
 | 832 | 2010 | `1.1/A` | Improved Impossible Differential Cryptanalysis of 7-Round AES-128 (`doi-10-1007-978-3-642-17401-8-20`) | `aes` | 不可能与低概率差分, 差分密码分析 | ✅ | [paper-aes128-7r-impossible](../kb/skills/paper-aes128-7r-impossible/SKILL.md) |
 | 833 | 2010 | `1.1/J` | Improved Single-Key Attacks on 8-Round AES-192 and AES-256 (`dunkelman2010aes-mitm`) | `aes`, `midori`, `led` | 中间相遇与双团攻击, 哈希原像与牧群攻击 | ✅ | [paper-dunkelman2010aes-mitm](../kb/skills/paper-dunkelman2010aes-mitm/SKILL.md) |
 | 834 | 2010 | `1.1/F` | A Practical-Time Related-Key Attack on the KASUMI Cryptosystem Used in GSM and 3G Telephony (`dunkelman2010kasumi-sandwich`) | `kasumi` | 回旋镖与矩形分析, 滑移、相关密钥与不变子空间 | ✅ | [paper-dunkelman2010-kasumi-sandwich](../kb/skills/paper-dunkelman2010-kasumi-sandwich/SKILL.md) |
@@ -1015,15 +1015,15 @@ flowchart LR
 | 862 | 2009 | `-/-` | Stronger Key Derivation via Sequential Memory-Hard Functions (scrypt) (`percival2009scrypt`) | `scrypt`, `salsa20-8` | 流密码与快速相关/谱分析 | ✅ | [paper-percival2009scrypt](../kb/skills/paper-percival2009scrypt/SKILL.md) |
 | 863 | 2009 | `1.1/J` | Meet-in-the-Middle Preimage Attacks Against Reduced SHA-0 and SHA-1 (`aoki2009mitm-preimage-sha`) | `shacal2`, `sha256`, `sha1` | 中间相遇与双团攻击, 哈希原像与牧群攻击 | ✅ | [paper-aoki2009mitm-preimage-sha](../kb/skills/paper-aoki2009mitm-preimage-sha/SKILL.md) |
 | 864 | 2009 | `1.1/E` | A Statistical Saturation Attack against the Block Cipher PRESENT (`collard2009ssa`) | `present` | 积分与可分性分析, SAT/SMT/MILP/CP 自动化求解 | ✅ | [paper-collard2009-present-ssa](../kb/skills/paper-collard2009-present-ssa/SKILL.md) |
-| 865 | 2009 | `1.1/F` | Cube Attacks on Tweakable Black Box Polynomials (`dinur2009cube`) | `trivium` | 立方、代数与 CICO/Gröbner | ✅ | [paper-dinur2009-cube-attacks](../kb/skills/paper-dinur2009-cube-attacks/SKILL.md) |
-| 866 | 2009 | `1.1/J` | Finding Preimages in Full MD5 Faster Than Exhaustive Search (`doi-10-1007-978-3-642-01001-9-8`) | `md5` | 哈希原像与牧群攻击, 哈希碰撞与消息修改 | ✅ | [paper-eurocrypt2009-md5-preimage](../kb/skills/paper-eurocrypt2009-md5-preimage/SKILL.md) |
+| 865 | 2009 | `1.1/F` | Cube Attacks on Tweakable Black Box Polynomials (`dinur2009cube`) | `trivium` | 神经区分器与 LLM 智能体, 立方、代数与 CICO/Gröbner | ✅ | [paper-dinur2009-cube-attacks](../kb/skills/paper-dinur2009-cube-attacks/SKILL.md) |
+| 866 | 2009 | `1.1/J` | Finding Preimages in Full MD5 Faster Than Exhaustive Search (`doi-10-1007-978-3-642-01001-9-8`) | `md5` | 中间相遇与双团攻击, 哈希原像与牧群攻击 | ✅ | [paper-eurocrypt2009-md5-preimage](../kb/skills/paper-eurocrypt2009-md5-preimage/SKILL.md) |
 | 867 | 2009 | `1.1/H` | Short Chosen-Prefix Collisions for MD5 and the Creation of a Rogue CA Certificate (`eprint-2009-111`) | `md5` | 哈希碰撞与消息修改, 差分密码分析 | ✅ | [paper-eprint-2009-111-md5-cpc](../kb/skills/paper-eprint-2009-111-md5-cpc/SKILL.md) |
 | 868 | 2009 | `1.1/D` | Related-Key Cryptanalysis of the Full AES-192 and AES-256 (`eprint-2009-317`) | `aes` | 回旋镖与矩形分析, 滑移、相关密钥与不变子空间 | ✅ | [paper-eprint-2009-317-aes-rk](../kb/skills/paper-eprint-2009-317-aes-rk/SKILL.md) |
 | 869 | 2009 | `1.1/I` | Rebound Distinguishers: Results on the Full Whirlpool Compression Function (`lamberger2009rebound-whirlpool`) | `whirlpool` | Rebound 与 Super-Sbox, 哈希碰撞与消息修改 | ✅ | [paper-lamberger2009rebound-whirlpool](../kb/skills/paper-lamberger2009rebound-whirlpool/SKILL.md) |
 | 870 | 2009 | `1.1/C` | Related-Key Rectangle Attack on 36 Rounds of the XTEA Block Cipher (`lu2009xtea-36r`) | `xtea` | 差分-线性与 DLCT/MAC, 回旋镖与矩形分析 | ✅ | [paper-lu2009-xtea-36r](../kb/skills/paper-lu2009-xtea-36r/SKILL.md) |
 | 871 | 2009 | `1.1/I` | Improved Cryptanalysis of the Reduced Grøstl Compression Function, ECHO Permutation and AES Block Cipher (`mendel2009echo-rebound`) | `aes`, `groestl` | Rebound 与 Super-Sbox, 哈希碰撞与消息修改 | ✅ | [paper-mendel2009echo-rebound](../kb/skills/paper-mendel2009echo-rebound/SKILL.md) |
 | 872 | 2009 | `1.1-K/K` | MIBS: A New Lightweight Block Cipher for RFID and Sensor Networks (`izadi2009mibs`) | `mibs` | 密码设计、S 盒与扩散层 | ✅ | [paper-izadi2009mibs](../kb/skills/paper-izadi2009mibs/SKILL.md) |
-| 873 | 2009 | `1.2/J` | Preimages for Step-Reduced SHA-2 (`aoki2009preimage`) | `sha256` | 哈希原像与牧群攻击, 哈希碰撞与消息修改 | ✅ | [paper-aoki2009-sha2-preimage](../kb/skills/paper-aoki2009-sha2-preimage/SKILL.md) |
+| 873 | 2009 | `1.2/J` | Preimages for Step-Reduced SHA-2 (`aoki2009preimage`) | `sha256` | 中间相遇与双团攻击, 哈希原像与牧群攻击 | ✅ | [paper-aoki2009-sha2-preimage](../kb/skills/paper-aoki2009-sha2-preimage/SKILL.md) |
 | 874 | 2009 | `1.2/J` | Preimage Attacks on 41-Step SHA-256 and 46-Step SHA-512 (`eprint-2009-479`) | `sha256`, `sha512` | 中间相遇与双团攻击, 哈希原像与牧群攻击 | ✅ | [paper-eprint-2009-479-sasaki-sha2-preimage](../kb/skills/paper-eprint-2009-479-sasaki-sha2-preimage/SKILL.md) |
 | 875 | 2009 | `1.2/I` | The Rebound Attack: Cryptanalysis of Reduced Whirlpool and Grøstl (`mendel2009rebound`) | `whirlpool`, `groestl`, `led` | Rebound 与 Super-Sbox | ✅ | [paper-mendel2009-rebound-attack](../kb/skills/paper-mendel2009-rebound-attack/SKILL.md) |
 | 876 | 2009 | `1.3/design-lightweight` | KATAN and KTANTAN — A Family of Small and Efficient Hardware-Oriented Block Ciphers (`decanniere2009katan`) | `katan` | 流密码与快速相关/谱分析, 密码设计、S 盒与扩散层 | ✅ | [paper-decanniere2009-katan](../kb/skills/paper-decanniere2009-katan/SKILL.md) |
@@ -1039,7 +1039,7 @@ flowchart LR
 | 886 | 2008 | `-/-` | NIST FIPS PUB 198-1: The Keyed-Hash Message Authentication Code (HMAC Standard Including SHA-224) (`nist2008fips198-1-hmac`) | `hmac-sha224`, `hmac-sha256` | 哈希碰撞与消息修改, 密码设计、S 盒与扩散层 | ✅ | [paper-nist2008fips198-1-hmac](../kb/skills/paper-nist2008fips198-1-hmac/SKILL.md) |
 | 887 | 2008 | `1.1/F` | The ChaCha Family of Stream Ciphers (`bernstein2008chacha`) | `chacha20` | 流密码与快速相关/谱分析, 密码设计、S 盒与扩散层 | ✅ | [paper-bernstein2008-chacha](../kb/skills/paper-bernstein2008-chacha/SKILL.md) |
 | 888 | 2008 | `1.1/F` | The Salsa20 Family of Stream Ciphers (`bernstein2008salsa20`) | `salsa20` | 流密码与快速相关/谱分析 | ✅ | [paper-bernstein2008-salsa20](../kb/skills/paper-bernstein2008-salsa20/SKILL.md) |
-| 889 | 2008 | `1.1/A` | Analysis of Two Attacks on Reduced-Round Versions of the SMS4 (`doi-10-1007-978-3-540-88625-9-10`) | `sm4` | 差分密码分析 | ✅ | [paper-sms4-reduced2008](../kb/skills/paper-sms4-reduced2008/SKILL.md) |
+| 889 | 2008 | `1.1/A` | Analysis of Two Attacks on Reduced-Round Versions of the SMS4 (`doi-10-1007-978-3-540-88625-9-10`) | `sm4` | 回旋镖与矩形分析, 不可能与低概率差分 | ✅ | [paper-sms4-reduced2008](../kb/skills/paper-sms4-reduced2008/SKILL.md) |
 | 890 | 2008 | `1.1/J` | MD4 is Not One-Way (`leurent2008md4-preimage`) | `md4` | 哈希原像与牧群攻击 | ✅ | [paper-leurent2008-md4-preimage](../kb/skills/paper-leurent2008-md4-preimage/SKILL.md) |
 | 891 | 2008 | `1.1/C` | New Impossible Differential Attacks on AES (`lu2008aes-impossible`) | `aes`, `present` | 差分-线性与 DLCT/MAC, 不可能与低概率差分 | ✅ | [paper-lu2008aes-impossible](../kb/skills/paper-lu2008aes-impossible/SKILL.md) |
 | 892 | 2008 | `1.1/A` | Differential Cryptanalysis of Reduced-Round PRESENT (`openalex-differential-cryptanalysis-of-reduced-round-present`) | `present` | 差分密码分析 | ✅ | [paper-wang2008-present-reduced-diff](../kb/skills/paper-wang2008-present-reduced-diff/SKILL.md) |
@@ -1082,7 +1082,7 @@ flowchart LR
 | 929 | 2005 | `-/-` | The SEED Cipher Algorithm and Its Use with IPsec (IETF RFC 4196) (`lee2005rfc4196-seed-cbc`) | `seed-cbc`, `seed` | 密码设计、S 盒与扩散层 | ✅ | [paper-lee2005rfc4196-seed-cbc](../kb/skills/paper-lee2005rfc4196-seed-cbc/SKILL.md) |
 | 930 | 2005 | `-/-` | Advanced Encryption Standard (AES) Encryption for Kerberos 5 (`raeburn2005rfc3962-cts`) | `aes-cbc-cts`, `aes`, `pbkdf2-sha1` | 密码设计、S 盒与扩散层 | ✅ | [paper-raeburn2005rfc3962-cts](../kb/skills/paper-raeburn2005rfc3962-cts/SKILL.md) |
 | 931 | 2005 | `1.1/F` | Trivium: A Stream Cipher Construction Inspired by Block Cipher Design Principles (`cannire2005trivium`) | `trivium` | 流密码与快速相关/谱分析, 密码设计、S 盒与扩散层 | ✅ | [paper-decanniere2005-trivium](../kb/skills/paper-decanniere2005-trivium/SKILL.md) |
-| 932 | 2005 | `1.1/H` | How to Break MD5 and Other Hash Functions (`doi-10-1007-11426639-2`) | `md5` | 哈希碰撞与消息修改 | ✅ | [paper-eurocrypt2005-md5-wang](../kb/skills/paper-eurocrypt2005-md5-wang/SKILL.md) |
+| 932 | 2005 | `1.1/H` | How to Break MD5 and Other Hash Functions (`doi-10-1007-11426639-2`) | `md5` | 哈希碰撞与消息修改, 差分密码分析 | ✅ | [paper-eurocrypt2005-md5-wang](../kb/skills/paper-eurocrypt2005-md5-wang/SKILL.md) |
 | 933 | 2005 | `1.1/D` | Related-Key Rectangle Attacks on Reduced Versions of SHACAL-1 and AES-192 (`dunkelman2005rectangle`) | `aes`, `present` | 回旋镖与矩形分析, 滑移、相关密钥与不变子空间 | ✅ | [paper-dunkelman2005-rectangle](../kb/skills/paper-dunkelman2005-rectangle/SKILL.md) |
 | 934 | 2005 | `1.1/F` | Authentication Weaknesses in GCM (`ferguson2005gcm-auth`) | `ghash`, `aes-gcm` | 工作模式、AEAD 误用与承诺安全 | ✅ | [paper-ferguson2005gcm-auth](../kb/skills/paper-ferguson2005gcm-auth/SKILL.md) |
 | 935 | 2005 | `1.1-A/A` | Related-Key Boomerang and Rectangle Attacks on Reduced-Round SHACAL-1 (`biham2005shacal1-rectangle`) | `shacal1` | 回旋镖与矩形分析, 滑移、相关密钥与不变子空间 | ✅ | [paper-biham2005shacal1-rectangle](../kb/skills/paper-biham2005shacal1-rectangle/SKILL.md) |

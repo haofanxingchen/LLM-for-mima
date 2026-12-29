@@ -16,6 +16,7 @@ cipher:
     steps: 80
     compression: 80 步，使用模 2^32 加法、选择/多数函数与循环移位
     message_schedule: 16 个 32 比特字扩展为 80 个字
+  notes: Deprecated hash function (NIST SP 800-131A disallowed for digital signatures; SHAttered CRYPTO 2017 practical collision at 2^63.1, chosen-prefix collision 2020). Retained strictly as a collision-cryptanalysis benchmark.
 variants:
 - name: SHA-1
   block_bits: 512

@@ -16,6 +16,7 @@ cipher:
     steps: 64
     compression: 4 轮 × 16 步，使用模 2^32 加法、布尔函数与循环移位
     padding: 0x80 + 0x00... + 64 比特消息长度
+  notes: Deprecated and cryptographically broken hash function (RFC 6151); practical collisions demonstrated by Wang & Yu (EUROCRYPT 2005) and chosen-prefix collisions in seconds. Retained strictly as a collision-cryptanalysis benchmark.
 variants:
 - name: MD5
   block_bits: 512

@@ -20393,7 +20393,7 @@
       "ctx_transform_blocks_collision": true
     },
     "verified": true,
-    "elapsed_seconds": 0.033
+    "elapsed_seconds": 0.142
   },
   "harkins2008rfc5297-siv": {
     "paper_slug": "harkins2008rfc5297-siv",
@@ -20426,7 +20426,7 @@
       "aes256_ccm_roundtrip_and_tamper_reject": true
     },
     "verified": true,
-    "elapsed_seconds": 0.007
+    "elapsed_seconds": 0.038
   },
   "dworkin2010sp80038e-xts": {
     "paper_slug": "dworkin2010sp80038e-xts",
@@ -20460,7 +20460,7 @@
       "aes256_ocb3_aad_tag_separation_ok": true
     },
     "verified": true,
-    "elapsed_seconds": 0.006
+    "elapsed_seconds": 0.023
   },
   "choi2024tweak-prf-tosc": {
     "paper_slug": "choi2024tweak-prf-tosc",
@@ -20720,7 +20720,7 @@
       "serpent_and_twofish_gcm_ok": true
     },
     "verified": true,
-    "elapsed_seconds": 0.017
+    "elapsed_seconds": 0.018
   },
   "daemen2023shake-commit": {
     "paper_slug": "daemen2023shake-commit",
@@ -20755,7 +20755,7 @@
       "aes256_eax_and_sbox_ok": true
     },
     "verified": true,
-    "elapsed_seconds": 0.003
+    "elapsed_seconds": 0.002
   },
   "shahmirzadi2021secorder-tches": {
     "paper_slug": "shahmirzadi2021secorder-tches",
@@ -20865,7 +20865,7 @@
       "gost_5_feedback_modes_roundtrip_ok": true
     },
     "verified": true,
-    "elapsed_seconds": 0.06
+    "elapsed_seconds": 0.059
   },
   "richter2021fiver-tches": {
     "paper_slug": "richter2021fiver-tches",

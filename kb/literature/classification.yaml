@@ -1,6 +1,3 @@
-# 文献 A–K 启发式分类层（scripts/classify_literature.py 生成；可手工修正）
-# 依据：已关联攻击记录的 attack_type（高置信）或标题/摘要关键词（中置信）；
-# 可在本文件手工修正，或运行 `symagent ingest` 生效。
 overrides:
 - slug: eprint-2026-2965
   subcategory: G
@@ -12,6 +9,8 @@ overrides:
   category: '1.3'
   basis: manual-review=modes-and-design
   confidence: high
+  venue: Sorbonne Université / Inria HDR Thesis (HAL tel-04406617)
+  abstract: Habilitation thesis by Gaëtan Leurent investigating symmetric cryptanalysis beyond isolated primitives, spanning chosen-prefix hash collisions, TLS/AEAD mode attacks (GCM/CBC/OCB), quantum symmetric security, and leakage-resilient constructions.
 - slug: openalex-symmetric-cryptanalysis-from-primitives-to-modes
   subcategory: K
   category: '1.3'
@@ -37,21 +36,27 @@ overrides:
   category: '1.1'
   basis: subcategory-synonym=preimage
   confidence: high
+  authors: Seungjun Baek, Giyoon Kim, Jongsung Kim
+  venue: IACR ePrint 2024/371
+  abstract: Presents improved algebraic and guess-and-determine preimage attacks on round-reduced Ascon-Hash256 and Ascon-Xof by linearizing the first round of the Ascon permutation and solving low-degree algebraic equation systems over GF(2), refining preimage margins on 2- to 4-round Ascon sponge hashing.
 - slug: biryukov2013simon
   subcategory: A
   category: '1.1'
   basis: subcategory-synonym=differential
   confidence: high
+  abstract: Presents the first systematic differential and linear cryptanalysis of reduced-round SIMON family block ciphers using SAT/SMT-aided differential trail search, demonstrating attacks up to 19 rounds of SIMON32/64 and 21–24 rounds of larger SIMON variants.
 - slug: blondeau2014truncated
   subcategory: A
   category: '1.1'
   basis: subcategory-synonym=truncated-differential
   confidence: high
+  abstract: Establishes exact theoretical equivalences linking truncated differential probabilities, multidimensional linear capacity, and impossible differential/zero-correlation distinguishers via Walsh-Hadamard transform duality.
 - slug: chen2018linearhull
   subcategory: B
   category: '1.1'
   basis: subcategory-synonym=linear
   confidence: high
+  abstract: Develops improved linear hull cryptanalysis of round-reduced SIMON with dynamic key-guessing and multiple linear approximations, extending key-recovery attacks to 23 rounds of SIMON32/64 and up to 31 rounds of SIMON128/256.
 - slug: chu2018integral
   subcategory: E
   category: '1.1'
@@ -62,16 +67,19 @@ overrides:
   category: '1.1'
   basis: subcategory-synonym=statistical-saturation
   confidence: high
+  abstract: Introduces the Statistical Saturation Attack (SSA) against PRESENT by fixing input nibbles to exploit weak diffusion across the bit-permutation layer, mounting experimental and theoretical key-recovery attacks on up to 24-round PRESENT.
 - slug: collard2010multitrail
   subcategory: E
   category: '1.1'
   basis: subcategory-synonym=statistical-saturation
   confidence: high
+  abstract: Generalizes statistical saturation attacks to combine multiple simultaneous input/output partition trails, reducing data complexity and quantifying the close relationship between multi-trail SSA and multidimensional linear cryptanalysis on PRESENT.
 - slug: craft2026full
   subcategory: A
   category: '1.1'
   basis: subcategory-synonym=differential
   confidence: high
+  abstract: Analyzes the full 32-round tweakable lightweight block cipher CRAFT by combining related-tweakey structural properties, invariant/differential trails, and refined key-recovery filters to evaluate full-round security boundaries.
 - slug: crossref-10-1007-978-3-030-71522-9-572
   subcategory: A
   category: '1.1'
@@ -92,6 +100,7 @@ overrides:
   category: '1.1'
   basis: subcategory-synonym=differential
   confidence: high
+  abstract: Comprehensive pedagogical reference covering classical and modern symmetric cryptography, block/stream cipher internals, differential/linear cryptanalysis workflows, and reproducible SageMath and CrypTool laboratory exercises.
 - slug: curated-2024-neural-differential-survey
   subcategory: A
   category: '1.1'
@@ -112,71 +121,98 @@ overrides:
   category: '1.1'
   basis: attack_type=biclique
   confidence: high
+  venue: International Journal of Communication Systems
 - slug: doi-10-1007-11426639-2
   subcategory: H
   category: '1.1'
   basis: attack_type=collision
   confidence: high
+  venue: EUROCRYPT 2005
+  abstract: Demonstrates modular differential cryptanalysis with single-step and multi-step message modification techniques to produce practical collisions for full MD5 in minutes, breaking MD5's collision resistance.
 - slug: doi-10-1007-3-540-48071-4-34
   subcategory: A
   category: '1.1'
   basis: attack_type=differential
   confidence: high
+  venue: CRYPTO 1992
+  abstract: Extends Biham and Shamir's differential cryptanalysis to recover the 56-bit secret key of full 16-round DES using 2^47 chosen plaintexts—the first published theoretical attack faster than exhaustive search on full DES.
 - slug: doi-10-1007-3-540-48658-5-1
   subcategory: B
   category: '1.1'
   basis: attack_type=linear
   confidence: high
+  venue: CRYPTO 1994
+  abstract: Reports the first successful experimental key-recovery attack against full 16-round DES via Matsui's Algorithm 2 linear cryptanalysis using 2^43 known plaintexts across 12 workstations in 50 days.
 - slug: doi-10-1007-978-3-030-40921-0-1
   subcategory: A
   category: '1.1'
   basis: attack_type=differential
   confidence: high
+  venue: ICISC 2019
+  abstract: Presents the revised CHAM family of lightweight ARX block ciphers (CHAM-64/128, CHAM-128/128, CHAM-128/256) with increased round counts (88/112/120 rounds) to resist related-key differential and boomerang cryptanalysis.
 - slug: doi-10-1007-978-3-030-45721-1-9
   subcategory: B
   category: '1.1'
   basis: attack_type=linear
   confidence: high
+  venue: EUROCRYPT 2020
+  abstract: Introduces FFT-accelerated key-recovery improvements and refined wrong-key randomization analysis for multidimensional linear attacks, achieving a 28-round key-recovery attack on PRESENT-80/128.
 - slug: doi-10-1007-978-3-319-29078-2-1
   subcategory: G
   category: '1.1'
   basis: attack_type=meet-in-the-middle
   confidence: high
+  venue: LightSec 2015
+  abstract: Constructs Demirci-Selçuk style meet-in-the-middle attacks on reduced-round Piccolo-80 (14 rounds) and Piccolo-128 (16 rounds) by exploiting the lightweight key schedule and differential enumeration.
 - slug: doi-10-1007-978-3-540-88625-9-10
   subcategory: A
   category: '1.1'
   basis: attack_type=impossible-differential
   confidence: high
+  venue: ICICS 2008
+  abstract: Critically analyzes rectangle and impossible differential attacks on reduced-round SMS4 (SM4), tightening complexity estimates and presenting corrected 14-round rectangle and 16-round impossible differential key-recovery attacks.
 - slug: doi-10-1007-978-3-642-01001-9-8
   subcategory: J
   category: '1.1'
   basis: attack_type=preimage
   confidence: high
+  venue: EUROCRYPT 2009
+  abstract: Presents the first preimage attack on the full 64-step MD5 hash function faster than brute force using splice-and-cut meet-in-the-middle techniques, achieving 2^116.9 compression-function complexity for pseudo-preimages and 2^123.4 for full preimages.
 - slug: doi-10-1007-978-3-642-17401-8-20
   subcategory: A
   category: '1.1'
   basis: attack_type=impossible-differential
   confidence: high
+  venue: INDOCRYPT 2010
+  abstract: Improves impossible differential cryptanalysis of 7-round AES-128 by exploiting linear relations among round subkeys in the AES key schedule to lower time and data complexities.
 - slug: doi-10-1007-978-3-642-35999-6-22
   subcategory: A
   category: '1.1'
   basis: attack_type=impossible-differential
   confidence: high
+  venue: SAC 2012
+  abstract: Introduces TWINE, a 64-bit lightweight 36-round Type-2 generalized Feistel block cipher with 80/128-bit keys using a single 4-bit S-box and nibble-wise permutation optimized for both hardware and 8-bit microcontrollers.
 - slug: doi-10-1007-978-3-642-39077-3-18
   subcategory: H
   category: '1.1'
   basis: attack_type=boomerang on hash target
   confidence: high
+  venue: ACISP 2013
+  abstract: Constructs improved boomerang distinguishers for step-reduced SM3 compression function (up to 35 steps) using message modification and auxiliary differential paths to control early-step neutral bits.
 - slug: doi-10-1007-978-981-95-5018-0-9
   subcategory: A
   category: '1.1'
   basis: attack_type=differential
   confidence: high
+  venue: ASIACRYPT 2025
+  abstract: Proposes the state-test technique for differential key-recovery attacks, replacing partial subkey guesses with algebraic state tests to lower time complexity and achieve a 26-round single-tweakey attack on CRAFT.
 - slug: doi-10-1007-s00145-016-9251-7
   subcategory: A
   category: '1.1'
   basis: attack_type=impossible-differential
   confidence: high
+  venue: Journal of Cryptology
+  abstract: Establishes a unified framework for impossible differential key recovery with state-test and precomputation optimizations, yielding improved impossible differential attacks on reduced-round Camellia (without FL/FL^-1) and AES.
 - slug: doi-10-1007-s00145-022-09440-4
   subcategory: H
   category: '1.1'
@@ -187,131 +223,158 @@ overrides:
   category: '1.1'
   basis: attack_type=differential
   confidence: high
+  venue: Designs, Codes and Cryptography
 - slug: doi-10-1007-s11432-016-9091-1
   subcategory: J
   category: '1.1'
   basis: attack_type=preimage
   confidence: high
+  venue: Science China Information Sciences
+  abstract: Improves preimage and collision-related cryptanalysis of step-reduced SM3 using refined meet-in-the-middle matching and automated differential characteristic search up to 32–34 steps.
 - slug: doi-10-1049-iet-ifs-2016-0488
   subcategory: A
   category: '1.1'
   basis: attack_type=impossible-differential
   confidence: high
+  venue: IET Information Security
 - slug: doi-10-1080-00207160-2013-767445
   subcategory: G
   category: '1.1'
   basis: attack_type=biclique
   confidence: high
+  venue: International Journal of Computer Mathematics
 - slug: doi-10-1155-2017-1461520
   subcategory: B
   category: '1.1'
   basis: attack_type=linear
   confidence: high
+  venue: Security and Communication Networks
 - slug: doi-10-1587-transfun-2019eap1083
   subcategory: D
   category: '1.1'
   basis: attack_type=boomerang
   confidence: high
+  venue: IEICE Trans. Fundamentals
 - slug: doi-10-1587-transfun-e102-a-1259
   subcategory: E
   category: '1.1'
   basis: attack_type=integral
   confidence: high
+  venue: IEICE Trans. Fundamentals
 - slug: doi-10-23919-cje-2022-00-132
   subcategory: A
   category: '1.1'
   basis: attack_type=impossible-differential
   confidence: high
+  venue: Chinese Journal of Electronics
 - slug: doi-10-3390-electronics13163141
   subcategory: C
   category: '1.1'
   basis: attack_type=differential-linear
   confidence: high
+  venue: Electronics (MDPI)
 - slug: doi-10-46586-tosc-v2017-i3-24-36
   subcategory: A
   category: '1.1'
   basis: attack_type=differential
   confidence: high
+  venue: IACR ToSC 2017(3)
 - slug: doi-10-46586-tosc-v2017-i3-37-72
   subcategory: A
   category: '1.1'
   basis: attack_type=impossible-differential
   confidence: high
+  venue: IACR ToSC 2017(3)
 - slug: doi-10-46586-tosc-v2018-i2-79-110
   subcategory: B
   category: '1.1'
   basis: attack_type=linear-methodology
   confidence: high
+  venue: IACR ToSC 2018(2)
 - slug: doi-10-46586-tosc-v2018-i3-124-162
   subcategory: A
   category: '1.1'
   basis: attack_type=impossible-differential
   confidence: high
+  venue: IACR ToSC 2018(3)
 - slug: doi-10-46586-tosc-v2021-i1-217-238
   subcategory: J
   category: '1.1'
   basis: attack_type=preimage
   confidence: high
+  venue: IACR ToSC 2021(1)
 - slug: doi-10-46586-tosc-v2021-i2-140-198
   subcategory: D
   category: '1.1'
   basis: attack_type=rectangle
   confidence: high
+  venue: IACR ToSC 2021(2)
 - slug: doi-10-46586-tosc-v2022-i2-113-140
   subcategory: D
   category: '1.1'
   basis: attack_type=rectangle
   confidence: high
+  venue: IACR ToSC 2022(2)
 - slug: doi-10-46586-tosc-v2022-i2-92-112
   subcategory: E
   category: '1.1'
   basis: attack_type=integral
   confidence: high
+  venue: IACR ToSC 2022(2)
 - slug: doi-10-46586-tosc-v2023-i1-152-191
   subcategory: D
   category: '1.1'
   basis: attack_type=boomerang
   confidence: high
+  venue: IACR ToSC 2023(1)
 - slug: doi-10-46586-tosc-v2023-i1-89-110
   subcategory: A
   category: '1.1'
   basis: attack_type=differential
   confidence: high
+  venue: IACR ToSC 2023(1)
 - slug: doi-10-46586-tosc-v2023-i2-189-223
   subcategory: C
   category: '1.1'
   basis: attack_type=differential-linear
   confidence: high
+  venue: IACR ToSC 2023(2)
 - slug: doi-10-46586-tosc-v2023-i3-101-145
   subcategory: D
   category: '1.1'
   basis: attack_type=rectangle
   confidence: high
+  venue: IACR ToSC 2023(3)
 - slug: doi-10-46586-tosc-v2025-i3-693-728
   subcategory: D
   category: '1.1'
   basis: attack_type=boomerang
   confidence: high
+  venue: IACR ToSC 2025(3)
 - slug: doi-10-46586-tosc-v2025-i4-284-307
   subcategory: A
   category: '1.1'
   basis: attack_type=differential
   confidence: high
+  venue: IACR ToSC 2025(4)
 - slug: doi-10-46586-tosc-v2026-i1-318-344
   subcategory: B
   category: '1.1'
   basis: attack_type=linear
   confidence: high
+  venue: IACR ToSC 2026(1)
 - slug: doi-10-62056-a6n5txol7
   subcategory: C
   category: '1.1'
   basis: attack_type=differential-linear
   confidence: high
+  venue: IACR CiC 2024
 - slug: doi-10-62056-ay11wa3y6
   subcategory: A
   category: '1.1'
   basis: attack_type=neural-differential
   confidence: high
+  venue: IACR CiC 2024
 - slug: eprint-2009-111
   subcategory: H
   category: '1.1'
@@ -652,6 +715,7 @@ overrides:
   category: '1.1'
   basis: subcategory-synonym=integral
   confidence: high
+  abstract: Introduces automated MILP-based bit-based division property search across diverse symmetric primitives (ASCON, HIGHT, LEA, ChaCha, Salsa20, SPECK, SPARX, SM4), discovering numerous improved integral distinguishers systematically.
 - slug: lee2018sat
   subcategory: A
   category: '1.1'
@@ -662,11 +726,14 @@ overrides:
   category: '1.1'
   basis: subcategory-synonym=conditional-cube
   confidence: high
+  authors: Kai Hu
+  venue: IACR ToSC 2024(2)
 - slug: li2025sm4diff
   subcategory: A
   category: '1.1'
   basis: subcategory-synonym=differential
   confidence: high
+  abstract: Investigates key-recovery-friendly differential distinguishers for the Chinese standard block cipher SM4, optimizing trailing/leading inactive S-box patterns via MILP/SAT to improve reduced-round differential key-recovery complexities.
 - slug: li2025trivium
   subcategory: F
   category: '1.1'
@@ -677,6 +744,7 @@ overrides:
   category: '1.1'
   basis: subcategory-synonym=differential
   confidence: high
+  abstract: Formulates an automated SAT/SMT differential characteristic search framework for ARX block ciphers based on Lipmaa-Moriai modular addition differential probability, establishing optimal trails for SPECK and LEA.
 - slug: lipmaa2001addition
   subcategory: A
   category: '1.1'
@@ -687,16 +755,20 @@ overrides:
   category: '1.1'
   basis: subcategory-synonym=linear
   confidence: high
+  abstract: Searches optimal long-round linear approximations and linear hulls for SM4 via automated MILP/SAT modeling, improving multiple linear key-recovery attacks on reduced-round SM4.
 - slug: sabaly2026dl
   subcategory: C
   category: '1.1'
   basis: subcategory-synonym=differential-linear
   confidence: high
+  abstract: Develops improved differential-linear distinguishers and experimental correlation verification methods, demonstrating enhanced differential-linear cryptanalysis on reduced-round SERPENT and PRESENT.
 - slug: src-an-experimentally-verified-attack-on-full-grain-128-using-dedicated-re
   subcategory: F
   category: '1.1'
   basis: attack_type=cube
   confidence: high
+  venue: FSE 2011
+  abstract: Implements a dynamic cube attack against the full Grain-128 stream cipher on dedicated FPGA hardware (COPACOBANA/RIVYERA), experimentally recovering secret keys for a significant fraction of weak keys.
 - slug: sun2026giftdiff
   subcategory: A
   category: '1.1'
@@ -707,6 +779,7 @@ overrides:
   category: '1.1'
   basis: subcategory-synonym=improbable-differential
   confidence: high
+  abstract: PhD dissertation introducing improbable differential cryptanalysis, generalizing impossible differentials to low-probability differential events and applying the framework to reduced-round CLEFIA, PRESENT, and Serpent.
 - slug: wang2007present
   subcategory: A
   category: '1.1'
@@ -717,3 +790,4 @@ overrides:
   category: '1.1'
   basis: subcategory-synonym=integral
   confidence: high
+  abstract: Applies higher-order integral cryptanalysis to reduced-round PRESENT using bit-level algebraic degree bounds and partial-sum techniques to mount reduced-round key-recovery attacks.

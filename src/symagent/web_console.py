@@ -56,7 +56,7 @@ QUICK_CONSOLE_COMMANDS: List[Dict[str, str]] = [
     {"group": "形式化与前沿", "label": "量子电路深度/Simon Q2/13家族雪崩实验室", "cmd": "quantum-lab"},
     {"group": "形式化与前沿", "label": "硬件掩码探针/S盒AND深度/DFA-SIFA对策实验室", "cmd": "masking-lab"},
     {"group": "形式化与前沿", "label": "密钥承诺(隐形蝾螈)/全盘XTS/RFC3394封装实验室", "cmd": "committing-lab"},
-    {"group": "知识库治理", "label": "KB 16 维度深度真实性与全图谱零孤立核查", "cmd": "kb-audit"},
+    {"group": "知识库治理", "label": "KB 17 维度深度真实性、摘要/期刊卫生与零孤立图谱核查", "cmd": "kb-audit"},
     {"group": "形式化与前沿", "label": "9 密码 TWEAKEY CP-SAT 矩阵", "cmd": "tweakey --rounds 4"},
     {"group": "形式化与前沿", "label": "ARX XDP+/LAC+ 与 DL 扫描", "cmd": "arx-dl --samples 2048"},
     {"group": "形式化与前沿", "label": "宽轨迹 MDS 证明 (AES)", "cmd": "wide-trail --slug aes --rounds 4"},

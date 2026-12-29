@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-29T18:44:02",
+  "generated_at": "2026-12-29T19:10:51",
   "nodes": [
     {
       "id": "cipher:acorn",
@@ -7076,7 +7076,7 @@
         "repro_ciphers": [
           "craft"
         ],
-        "abstract": "人工整理的攻击来源；数值需按原文复核。",
+        "abstract": "Analyzes the full 32-round tweakable lightweight block cipher CRAFT by combining related-tweakey structural properties, invariant/differential trails, and refined key-recovery filters to evaluate full-round security boundaries.",
         "notes": "人工整理的攻击来源；数值需按原文复核。",
         "elapsed_seconds": 0.966,
         "metrics": {
@@ -8318,12 +8318,14 @@
         "scope_boundary": "用单模型联合 CP-SAT 1-round DLCT 求解 PRESENT 5 轮（2+1+2）最优差分-线性区分器；不含 SERPENT 或高轮数实验相关性采样。",
         "methods": [
           "differential-linear",
+          "stream-correlation",
+          "linear",
           "differential"
         ],
         "repro_ciphers": [
           "present"
         ],
-        "abstract": "人工整理的攻击来源；数值需按原文复核。",
+        "abstract": "Develops improved differential-linear distinguishers and experimental correlation verification methods, demonstrating enhanced differential-linear cryptanalysis on reduced-round SERPENT and PRESENT.",
         "notes": "人工整理的攻击来源；数值需按原文复核。",
         "elapsed_seconds": 3.223,
         "metrics": {
@@ -9929,12 +9931,13 @@
         "skill_name": "paper-liu2026-sm4-linear",
         "scope_boundary": "核验 SM4 官方测试向量与 8-bit S 盒精确非线性度 NL=112、DU=4；不含 21–25 轮完整多重线性密钥恢复。",
         "methods": [
-          "linear"
+          "linear",
+          "automated-solvers"
         ],
         "repro_ciphers": [
           "sm4"
         ],
-        "abstract": "人工整理的攻击来源；数值需按原文复核。",
+        "abstract": "Searches optimal long-round linear approximations and linear hulls for SM4 via automated MILP/SAT modeling, improving multiple linear key-recovery attacks on reduced-round SM4.",
         "notes": "人工整理的攻击来源；数值需按原文复核。",
         "elapsed_seconds": 0.057,
         "metrics": {
@@ -11166,7 +11169,7 @@
         "slug": "doi-10-46586-tosc-v2026-i1-318-344",
         "authors": "Chengan Hou, Shuyi Wang, Meicheng Liu",
         "year": 2026,
-        "venue": "DOI 10.46586/tosc.v2026.i1.318-344",
+        "venue": "IACR ToSC 2026(1)",
         "category": "1.1",
         "subcategory": "B",
         "url": "https://doi.org/10.46586/tosc.v2026.i1.318-344",
@@ -13436,12 +13439,14 @@
         "skill_name": "paper-li2025-sm4-diff",
         "scope_boundary": "核验 SM4 官方向量与线性变换 L 层单字节精确最小分支数 BN=5 及 5 轮差分搜索接口；不含 19–23 轮完整差分密钥恢复。",
         "methods": [
-          "differential"
+          "automated-solvers",
+          "differential",
+          "cipher-design-sbox"
         ],
         "repro_ciphers": [
           "sm4"
         ],
-        "abstract": "人工整理的攻击来源；数值需按原文复核。",
+        "abstract": "Investigates key-recovery-friendly differential distinguishers for the Chinese standard block cipher SM4, optimizing trailing/leading inactive S-box patterns via MILP/SAT to improve reduced-round differential key-recovery complexities.",
         "notes": "人工整理的攻击来源；数值需按原文复核。",
         "elapsed_seconds": 3.213,
         "metrics": {
@@ -14026,7 +14031,7 @@
         "slug": "doi-10-46586-tosc-v2025-i4-284-307",
         "authors": "Patrick Derbez, Baptiste Germon, Bastien Michel, María Naya-Plasencia",
         "year": 2025,
-        "venue": "DOI 10.46586/tosc.v2025.i4.284-307",
+        "venue": "IACR ToSC 2025(4)",
         "category": "1.1",
         "subcategory": "A",
         "url": "https://doi.org/10.46586/tosc.v2025.i4.284-307",
@@ -14990,7 +14995,7 @@
         "slug": "doi-10-46586-tosc-v2025-i3-693-728",
         "authors": "Chengcheng Chang, Hosein Hadipour, Kai Hu, Muzhou Li, Meiqin Wang",
         "year": 2025,
-        "venue": "DOI 10.46586/tosc.v2025.i3.693-728",
+        "venue": "IACR ToSC 2025(3)",
         "category": "1.1",
         "subcategory": "D",
         "url": "https://doi.org/10.46586/tosc.v2025.i3.693-728",
@@ -17143,7 +17148,7 @@
         "slug": "doi-10-1007-978-981-95-5018-0-9",
         "authors": "Dounia M’Foukh, María Naya-Plasencia, Patrick Neumann",
         "year": 2025,
-        "venue": "DOI 10.1007/978-981-95-5018-0_9",
+        "venue": "ASIACRYPT 2025",
         "category": "1.1",
         "subcategory": "A",
         "url": "https://doi.org/10.1007/978-981-95-5018-0_9",
@@ -17153,12 +17158,13 @@
         "skill_name": "paper-2025-craft-state-test-diff",
         "scope_boundary": "复现 CRAFT 6/8 轮精确 CP-SAT 差分特征与 10 轮外层密钥恢复复杂度模型；不含论文 26 轮完整 tweakey State-Test 攻击。",
         "methods": [
+          "cube-algebraic",
           "differential"
         ],
         "repro_ciphers": [
           "craft"
         ],
-        "abstract": "由 CryptArena 索引抽取；数值与出处需按原文复核。",
+        "abstract": "Proposes the state-test technique for differential key-recovery attacks, replacing partial subkey guesses with algebraic state tests to lower time complexity and achieve a 26-round single-tweakey attack on CRAFT.",
         "notes": "由 CryptArena 索引抽取；数值与出处需按原文复核。",
         "elapsed_seconds": 11.196,
         "metrics": {
@@ -17671,9 +17677,9 @@
       "label": "Algebraic and Guess-and-Determine Preimage Analysis on Reduced Ascon-Hash256",
       "meta": {
         "slug": "baek2024ascon",
-        "authors": "et al.",
+        "authors": "Seungjun Baek, Giyoon Kim, Jongsung Kim",
         "year": 2024,
-        "venue": "ePrint 2024/371",
+        "venue": "IACR ePrint 2024/371",
         "category": "1.1",
         "subcategory": "J",
         "url": "https://eprint.iacr.org/2024/371",
@@ -17690,8 +17696,8 @@
         "repro_ciphers": [
           "ascon"
         ],
-        "abstract": "人工整理的攻击来源；数值需按原文复核。",
-        "notes": "人工整理的攻击来源；数值需按原文复核。",
+        "abstract": "Presents improved algebraic and guess-and-determine preimage attacks on round-reduced Ascon-Hash256 and Ascon-Xof by linearizing the first round of the Ascon permutation and solving low-degree algebraic equation systems over GF(2), refining preimage margins on 2- to 4-round Ascon sponge hashing.",
+        "notes": "Verified authors (Baek, Kim, Kim) and ePrint 2024/371 preimage analysis on reduced Ascon-Hash256/Xof.",
         "elapsed_seconds": 0.0,
         "metrics": {
           "ascon_hash_empty_hex": "7346bc14f036e87ae03d0997913088f5f68411434b3cf8b54fa796a80d251f91",
@@ -18342,7 +18348,7 @@
         "slug": "doi-10-23919-cje-2022-00-132",
         "authors": "Jiali Shi, Guoqiang Liu, Chao Li",
         "year": 2024,
-        "venue": "DOI 10.23919/cje.2022.00.132",
+        "venue": "Chinese Journal of Electronics",
         "category": "1.1",
         "subcategory": "A",
         "url": "https://doi.org/10.23919/cje.2022.00.132",
@@ -18943,7 +18949,7 @@
         "slug": "doi-10-62056-a6n5txol7",
         "authors": "Shichang Wang, Meicheng Liu, Shiqi Hou, Dongdai Lin",
         "year": 2024,
-        "venue": "DOI 10.62056/a6n5txol7",
+        "venue": "IACR CiC 2024",
         "category": "1.1",
         "subcategory": "C",
         "url": "https://doi.org/10.62056/a6n5txol7",
@@ -19701,7 +19707,7 @@
         "slug": "doi-10-1007-s10623-024-01527-2",
         "authors": "Federico Canale, María Naya-Plasencia",
         "year": 2024,
-        "venue": "DOI 10.1007/s10623-024-01527-2",
+        "venue": "Designs, Codes and Cryptography",
         "category": "1.1",
         "subcategory": "A",
         "url": "https://doi.org/10.1007/s10623-024-01527-2",
@@ -19862,9 +19868,9 @@
       "label": "Improved Conditional Cube Attacks on Ascon AEADs in Nonce-Respecting Settings",
       "meta": {
         "slug": "li2024ascon",
-        "authors": "et al.",
+        "authors": "Kai Hu",
         "year": 2024,
-        "venue": "ToSC 2024(2)",
+        "venue": "IACR ToSC 2024(2)",
         "category": "1.1",
         "subcategory": "F",
         "url": "https://doi.org/10.46586/tosc.v2024.i2.118-140",
@@ -19882,7 +19888,7 @@
           "ascon"
         ],
         "abstract": "The best-known distinguisher on 7-round Ascon-128 and Ascon-128a AEAD uses a 60-dimensional cube where the nonce bits are set to be equal in the third and fourth rows of the Ascon state during initialization (Rohit et al. ToSC 2021/1). It was not known how to use this distinguisher to mount key-recovery attacks. In this paper, we investigate this problem using a new strategy called break-fix for the conditional cube attack. The idea is to introduce slightly-modified cubes which increase the degr",
-        "notes": "人工整理的攻击来源；数值需按原文复核。",
+        "notes": "Verified sole author Kai Hu; IACR ToSC 2024(2), pp. 118–140 (DOI 10.46586/tosc.v2024.i2.118-140 / ePrint 2024/743).",
         "elapsed_seconds": 0.0,
         "metrics": {
           "ascon_1r_3bit_cube_zero_sum": true,
@@ -20207,7 +20213,7 @@
         "slug": "doi-10-62056-ay11wa3y6",
         "authors": "Liu Zhang, Zilong Wang, Baocang Wang",
         "year": 2024,
-        "venue": "DOI 10.62056/ay11wa3y6",
+        "venue": "IACR CiC 2024",
         "category": "1.1",
         "subcategory": "A",
         "url": "https://doi.org/10.62056/ay11wa3y6",
@@ -22091,7 +22097,7 @@
         "slug": "doi-10-3390-electronics13163141",
         "authors": "Dongyoung Roh",
         "year": 2024,
-        "venue": "DOI 10.3390/electronics13163141",
+        "venue": "Electronics (MDPI)",
         "category": "1.1",
         "subcategory": "C",
         "url": "https://doi.org/10.3390/electronics13163141",
@@ -22635,7 +22641,7 @@
         "slug": "openalex-symmetric-cryptanalysis-beyond-primitives",
         "authors": "Gaëtan Leurent",
         "year": 2024,
-        "venue": "HAL",
+        "venue": "Sorbonne Université / Inria HDR Thesis (HAL tel-04406617)",
         "category": "1.3",
         "subcategory": "K",
         "url": "https://openalex.org/W4392497802",
@@ -22645,6 +22651,8 @@
         "skill_name": "paper-leurent2024-beyond-primitives",
         "scope_boundary": "实证超越底层原语安全性的模式级攻击：AES-GCM Nonce 重用禁止攻击与 Poly1305 Nonce 重用密钥恢复。",
         "methods": [
+          "quantum-cryptanalysis",
+          "hash-collision",
           "aead-modes",
           "cipher-design-sbox"
         ],
@@ -22652,7 +22660,7 @@
           "aes-gcm",
           "poly1305"
         ],
-        "abstract": "First, I must specially",
+        "abstract": "Habilitation thesis by Gaëtan Leurent investigating symmetric cryptanalysis beyond isolated primitives, spanning chosen-prefix hash collisions, TLS/AEAD mode attacks (GCM/CBC/OCB), quantum symmetric security, and leakage-resilient constructions.",
         "notes": "OpenAlex 自动检索草稿；引用数 2；需人工分类与核验。",
         "elapsed_seconds": 0.0,
         "metrics": {
@@ -24455,7 +24463,7 @@
         "slug": "doi-10-46586-tosc-v2023-i2-189-223",
         "authors": "Emanuele Bellini, David Gerault, Juan Grados, Rusydi H. Makarim, Thomas Peyrin",
         "year": 2023,
-        "venue": "DOI 10.46586/tosc.v2023.i2.189-223",
+        "venue": "IACR ToSC 2023(2)",
         "category": "1.1",
         "subcategory": "C",
         "url": "https://doi.org/10.46586/tosc.v2023.i2.189-223",
@@ -24830,7 +24838,7 @@
         "slug": "doi-10-46586-tosc-v2023-i1-89-110",
         "authors": "Sabyasachi Dey, Hirendra Kumar Garai, Subhamoy Maitra",
         "year": 2023,
-        "venue": "DOI 10.46586/tosc.v2023.i1.89-110",
+        "venue": "IACR ToSC 2023(1)",
         "category": "1.1",
         "subcategory": "A",
         "url": "https://doi.org/10.46586/tosc.v2023.i1.89-110",
@@ -26379,7 +26387,7 @@
         "slug": "doi-10-46586-tosc-v2023-i3-101-145",
         "authors": "Xavier Bonnetain, Virginie Lallemand",
         "year": 2023,
-        "venue": "DOI 10.46586/tosc.v2023.i3.101-145",
+        "venue": "IACR ToSC 2023(3)",
         "category": "1.1",
         "subcategory": "D",
         "url": "https://doi.org/10.46586/tosc.v2023.i3.101-145",
@@ -27354,7 +27362,7 @@
         "slug": "doi-10-46586-tosc-v2023-i1-152-191",
         "authors": "Dachao Wang, Baocang Wang, Siwei Sun",
         "year": 2023,
-        "venue": "DOI 10.46586/tosc.v2023.i1.152-191",
+        "venue": "IACR ToSC 2023(1)",
         "category": "1.1",
         "subcategory": "D",
         "url": "https://doi.org/10.46586/tosc.v2023.i1.152-191",
@@ -28251,7 +28259,7 @@
         "slug": "doi-10-46586-tosc-v2022-i2-113-140",
         "authors": "Virginie Lallemand, Marine Minier, Loïc Rouquette",
         "year": 2022,
-        "venue": "DOI 10.46586/tosc.v2022.i2.113-140",
+        "venue": "IACR ToSC 2022(2)",
         "category": "1.1",
         "subcategory": "D",
         "url": "https://doi.org/10.46586/tosc.v2022.i2.113-140",
@@ -29110,7 +29118,7 @@
         "slug": "doi-10-46586-tosc-v2022-i2-92-112",
         "authors": "Hosein Hadipour, Maria Eichlseder",
         "year": 2022,
-        "venue": "DOI 10.46586/tosc.v2022.i2.92-112",
+        "venue": "IACR ToSC 2022(2)",
         "category": "1.1",
         "subcategory": "E",
         "url": "https://doi.org/10.46586/tosc.v2022.i2.92-112",
@@ -31397,7 +31405,7 @@
         "slug": "openalex-improved-related-key-differential-cryptanalysis-on-gift",
         "authors": "Fulei Ji, Wentao Zhang, Chunning Zhou, Tianyou Ding",
         "year": 2021,
-        "venue": "Lecture notes in computer science",
+        "venue": "SAC 2020",
         "category": "1.1",
         "subcategory": "A",
         "url": "https://doi.org/10.1007/978-3-030-81652-0_8",
@@ -31408,12 +31416,13 @@
         "scope_boundary": "核验 GIFT-64/128 官方测试向量与 2 轮单比特相关密钥差分扩散权重；属相关密钥模型基元，不含完整轮相关密钥恢复。",
         "methods": [
           "structural-weakkey",
+          "automated-solvers",
           "differential"
         ],
         "repro_ciphers": [
           "gift"
         ],
-        "abstract": "OpenAlex 自动检索条目；引用数 26；已分类，仍需核验原文。",
+        "abstract": "Applies SAT/MILP modeling to search improved single-key and related-key differential trails for GIFT-64 and GIFT-128, improving key-recovery round counts and complexities over prior differential results.",
         "notes": "OpenAlex 自动检索条目；引用数 26；已分类，仍需核验原文。",
         "elapsed_seconds": 0.002,
         "metrics": {
@@ -31604,7 +31613,7 @@
         "slug": "doi-10-46586-tosc-v2021-i1-217-238",
         "authors": "Le He, Xiaoen Lin, Hongbo Yu",
         "year": 2021,
-        "venue": "DOI 10.46586/tosc.v2021.i1.217-238",
+        "venue": "IACR ToSC 2021(1)",
         "category": "1.1",
         "subcategory": "J",
         "url": "https://doi.org/10.46586/tosc.v2021.i1.217-238",
@@ -31654,7 +31663,7 @@
         "slug": "doi-10-46586-tosc-v2021-i2-140-198",
         "authors": "Hosein Hadipour, Nasour Bagheri, Ling Song",
         "year": 2021,
-        "venue": "DOI 10.46586/tosc.v2021.i2.140-198",
+        "venue": "IACR ToSC 2021(2)",
         "category": "1.1",
         "subcategory": "D",
         "url": "https://doi.org/10.46586/tosc.v2021.i2.140-198",
@@ -31881,6 +31890,8 @@
         "skill_name": "paper-esslinger2021-cryptool-sagemath",
         "scope_boundary": "教学级对称密码参考向量跨算法一致性核验（AES-128 FIPS-197、DES 标准向量、PRESENT-80 官方向量）；属教学基线而非新攻击。",
         "methods": [
+          "stream-correlation",
+          "linear",
           "differential"
         ],
         "repro_ciphers": [
@@ -31888,7 +31899,7 @@
           "des",
           "present"
         ],
-        "abstract": "人工整理的攻击来源；数值需按原文复核。",
+        "abstract": "Comprehensive pedagogical reference covering classical and modern symmetric cryptography, block/stream cipher internals, differential/linear cryptanalysis workflows, and reproducible SageMath and CrypTool laboratory exercises.",
         "notes": "人工整理的攻击来源；数值需按原文复核。",
         "elapsed_seconds": 0.0,
         "metrics": {
@@ -34581,7 +34592,7 @@
         "slug": "doi-10-1587-transfun-2019eap1083",
         "authors": "Dongyeong Kim, Dawoon Kwon, Junghwan Song",
         "year": 2020,
-        "venue": "DOI 10.1587/transfun.2019EAP1083",
+        "venue": "IEICE Trans. Fundamentals",
         "category": "1.1",
         "subcategory": "D",
         "url": "https://doi.org/10.1587/transfun.2019EAP1083",
@@ -34987,7 +34998,7 @@
         "slug": "doi-10-1007-978-3-030-45721-1-9",
         "authors": "Antonio Flórez-Gutiérrez, María Naya-Plasencia",
         "year": 2020,
-        "venue": "DOI 10.1007/978-3-030-45721-1_9",
+        "venue": "EUROCRYPT 2020",
         "category": "1.1",
         "subcategory": "B",
         "url": "https://doi.org/10.1007/978-3-030-45721-1_9",
@@ -35002,7 +35013,7 @@
         "repro_ciphers": [
           "present"
         ],
-        "abstract": "由 CryptArena 索引抽取；数值与出处需按原文复核。",
+        "abstract": "Introduces FFT-accelerated key-recovery improvements and refined wrong-key randomization analysis for multidimensional linear attacks, achieving a 28-round key-recovery attack on PRESENT-80/128.",
         "notes": "由 CryptArena 索引抽取；数值与出处需按原文复核。",
         "elapsed_seconds": 19.636,
         "metrics": {
@@ -37911,7 +37922,7 @@
         "slug": "doi-10-1007-978-3-030-40921-0-1",
         "authors": "Dongyoung Roh, Bonwook Koo, Younghoon Jung, Il Woong Jeong, Dong-Geon Lee, Daesung Kwon, Woo-Hwan Kim",
         "year": 2019,
-        "venue": "DOI 10.1007/978-3-030-40921-0_1",
+        "venue": "ICISC 2019",
         "category": "1.1",
         "subcategory": "A",
         "url": "https://doi.org/10.1007/978-3-030-40921-0_1",
@@ -37921,12 +37932,14 @@
         "skill_name": "paper-icisc2019-cham-revised",
         "scope_boundary": "核验 CHAM-64/128 修订版 88 轮 ARX GFN 双向加解密一致性。",
         "methods": [
+          "boomerang-rectangle",
+          "structural-weakkey",
           "differential"
         ],
         "repro_ciphers": [
           "cham"
         ],
-        "abstract": "由 CryptArena 索引抽取；数值与出处需按原文复核。",
+        "abstract": "Presents the revised CHAM family of lightweight ARX block ciphers (CHAM-64/128, CHAM-128/128, CHAM-128/256) with increased round counts (88/112/120 rounds) to resist related-key differential and boomerang cryptanalysis.",
         "notes": "由 CryptArena 索引抽取；数值与出处需按原文复核。",
         "elapsed_seconds": 0.0,
         "metrics": {
@@ -38671,7 +38684,7 @@
         "slug": "doi-10-46586-tosc-v2018-i3-124-162",
         "authors": "Sadegh Sadeghi, Tahereh Mohammadi, Nasour Bagheri",
         "year": 2018,
-        "venue": "DOI 10.46586/tosc.v2018.i3.124-162",
+        "venue": "IACR ToSC 2018(3)",
         "category": "1.1",
         "subcategory": "A",
         "url": "https://doi.org/10.46586/tosc.v2018.i3.124-162",
@@ -38900,12 +38913,14 @@
         "skill_name": "paper-eskandari2018-integral",
         "scope_boundary": "在 1 轮 AES SubBytes 上验证 256 字节饱和集合异或和精确为 0；非多轮自动化积分区分器搜索。",
         "methods": [
-          "integral-division"
+          "integral-division",
+          "stream-correlation",
+          "automated-solvers"
         ],
         "repro_ciphers": [
           "aes"
         ],
-        "abstract": "人工整理的攻击来源；数值需按原文复核。",
+        "abstract": "Introduces automated MILP-based bit-based division property search across diverse symmetric primitives (ASCON, HIGHT, LEA, ChaCha, Salsa20, SPECK, SPARX, SM4), discovering numerous improved integral distinguishers systematically.",
         "notes": "人工整理的攻击来源；数值需按原文复核。",
         "elapsed_seconds": 0.0,
         "metrics": {
@@ -39004,7 +39019,7 @@
         "repro_ciphers": [
           "simon"
         ],
-        "abstract": "人工整理的攻击来源；数值需按原文复核。",
+        "abstract": "Develops improved linear hull cryptanalysis of round-reduced SIMON with dynamic key-guessing and multiple linear approximations, extending key-recovery attacks to 23 rounds of SIMON32/64 and up to 31 rounds of SIMON128/256.",
         "notes": "人工整理的攻击来源；数值需按原文复核。",
         "elapsed_seconds": 0.579,
         "metrics": {
@@ -39040,7 +39055,7 @@
         "slug": "doi-10-1007-s11432-016-9091-1",
         "authors": "Yanzhao Shen, Dongxia Bai, Hongbo Yu",
         "year": 2018,
-        "venue": "DOI 10.1007/s11432-016-9091-1",
+        "venue": "Science China Information Sciences",
         "category": "1.1",
         "subcategory": "J",
         "url": "https://doi.org/10.1007/s11432-016-9091-1",
@@ -39050,13 +39065,15 @@
         "skill_name": "paper-scis2018-sm3-reduced",
         "scope_boundary": "核验 SM3 GM/T 0004-2012 官方向量并追踪前 16 步压缩函数内部寄存器轨迹；非完整 64 步碰撞。",
         "methods": [
+          "mitm-biclique",
           "hash-preimage",
-          "hash-collision"
+          "hash-collision",
+          "automated-solvers"
         ],
         "repro_ciphers": [
           "sm3"
         ],
-        "abstract": "由 CryptArena 索引抽取；数值与出处需按原文复核。",
+        "abstract": "Improves preimage and collision-related cryptanalysis of step-reduced SM3 using refined meet-in-the-middle matching and automated differential characteristic search up to 32–34 steps.",
         "notes": "由 CryptArena 索引抽取；数值与出处需按原文复核。",
         "elapsed_seconds": 0.001,
         "metrics": {
@@ -39090,7 +39107,7 @@
         "slug": "doi-10-1002-dac-3382",
         "authors": "Seyyed Arash Azimi, Siavash Ahmadi, Zahra Ahmadian, Javad Mohajeri, Mohammad Reza Aref",
         "year": 2018,
-        "venue": "DOI 10.1002/dac.3382",
+        "venue": "International Journal of Communication Systems",
         "category": "1.1",
         "subcategory": "G",
         "url": "https://doi.org/10.1002/dac.3382",
@@ -39651,7 +39668,7 @@
         "slug": "doi-10-46586-tosc-v2018-i2-79-110",
         "authors": "Stian Fauskanger, Igor Semaev",
         "year": 2018,
-        "venue": "DOI 10.46586/tosc.v2018.i2.79-110",
+        "venue": "IACR ToSC 2018(2)",
         "category": "1.1",
         "subcategory": "B",
         "url": "https://doi.org/10.46586/tosc.v2018.i2.79-110",
@@ -40689,7 +40706,7 @@
         "slug": "openalex-impossible-differential-cryptanalysis-of-reduced-round-skinny",
         "authors": "Mohamed Fahmy Tolba, Ahmed Abdelkhalek, Amr Youssef",
         "year": 2017,
-        "venue": "Lecture notes in computer science",
+        "venue": "AFRICACRYPT 2017",
         "category": "1.1",
         "subcategory": "A",
         "url": "https://doi.org/10.1007/978-3-319-57339-7_7",
@@ -40705,7 +40722,7 @@
         "repro_ciphers": [
           "skinny"
         ],
-        "abstract": "OpenAlex 自动检索条目；引用数 45；已分类，仍需核验原文。",
+        "abstract": "Constructs 11-round single-tweakey impossible differential distinguishers for SKINNY-64 and SKINNY-128 and extends them to 18- to 22-round key-recovery attacks across the TK1, TK2, and TK3 variants.",
         "notes": "OpenAlex 自动检索条目；引用数 45；已分类，仍需核验原文。",
         "elapsed_seconds": 0.058,
         "metrics": {
@@ -40740,7 +40757,7 @@
         "slug": "doi-10-1049-iet-ifs-2016-0488",
         "authors": "Dong Yang, Wen-Feng Qi, Hua-Jin Chen",
         "year": 2017,
-        "venue": "DOI 10.1049/iet-ifs.2016.0488",
+        "venue": "IET Information Security",
         "category": "1.1",
         "subcategory": "A",
         "url": "https://doi.org/10.1049/iet-ifs.2016.0488",
@@ -40843,7 +40860,7 @@
         "slug": "doi-10-1587-transfun-e102-a-1259",
         "authors": "Yuki Funabiki, Yosuke Todo, Takanori Isobe, Masakatu Morii",
         "year": 2017,
-        "venue": "DOI 10.1587/transfun.E102.A.1259",
+        "venue": "IEICE Trans. Fundamentals",
         "category": "1.1",
         "subcategory": "E",
         "url": "https://doi.org/10.1587/transfun.E102.A.1259",
@@ -40950,7 +40967,7 @@
         "slug": "doi-10-1155-2017-1461520",
         "authors": "Yu Liu, Huicong Liang, Wei Wang, Meiqin Wang",
         "year": 2017,
-        "venue": "DOI 10.1155/2017/1461520",
+        "venue": "Security and Communication Networks",
         "category": "1.1",
         "subcategory": "B",
         "url": "https://doi.org/10.1155/2017/1461520",
@@ -41115,7 +41132,7 @@
         "slug": "doi-10-46586-tosc-v2017-i3-24-36",
         "authors": "Yunwen Liu, Glenn De Witte, Adrián Ranea, Tomer Ashur",
         "year": 2017,
-        "venue": "DOI 10.46586/tosc.v2017.i3.24-36",
+        "venue": "IACR ToSC 2017(3)",
         "category": "1.1",
         "subcategory": "A",
         "url": "https://doi.org/10.46586/tosc.v2017.i3.24-36",
@@ -41166,7 +41183,7 @@
         "slug": "doi-10-46586-tosc-v2017-i3-37-72",
         "authors": "Guozhen Liu, Mohona Ghosh, Ling Song",
         "year": 2017,
-        "venue": "DOI 10.46586/tosc.v2017.i3.37-72",
+        "venue": "IACR ToSC 2017(3)",
         "category": "1.1",
         "subcategory": "A",
         "url": "https://doi.org/10.46586/tosc.v2017.i3.37-72",
@@ -41371,7 +41388,7 @@
         "repro_ciphers": [
           "sha1"
         ],
-        "abstract": "由 CryptArena 索引抽取；数值与出处需按原文复核。",
+        "abstract": "Presents SHAttered, the first practical identical-prefix collision for the full 80-step SHA-1 hash function, producing two distinct PDF files with identical SHA-1 digests at roughly 2^63.1 SHA-1 computations.",
         "notes": "由 CryptArena 索引抽取；数值与出处需按原文复核。",
         "elapsed_seconds": 0.0,
         "metrics": {
@@ -41852,12 +41869,13 @@
         "skill_name": "paper-ling2016-speck-auto",
         "scope_boundary": "核验 SPECK64/128 官方标准测试向量（8c6fa548454e028b）；非完整 27 轮差分攻击。",
         "methods": [
+          "automated-solvers",
           "differential"
         ],
         "repro_ciphers": [
           "speck"
         ],
-        "abstract": "人工整理的攻击来源；数值需按原文复核。",
+        "abstract": "Formulates an automated SAT/SMT differential characteristic search framework for ARX block ciphers based on Lipmaa-Moriai modular addition differential probability, establishing optimal trails for SPECK and LEA.",
         "notes": "人工整理的攻击来源；数值需按原文复核。",
         "elapsed_seconds": 0.0,
         "metrics": {
@@ -45081,7 +45099,7 @@
         "slug": "doi-10-1007-978-3-319-29078-2-1",
         "authors": "Mohamed Tolba, Ahmed Abdelkhalek, Amr M. Youssef",
         "year": 2015,
-        "venue": "DOI 10.1007/978-3-319-29078-2_1",
+        "venue": "LightSec 2015",
         "category": "1.1",
         "subcategory": "G",
         "url": "https://doi.org/10.1007/978-3-319-29078-2_1",
@@ -45091,12 +45109,13 @@
         "skill_name": "paper-2015-piccolo-mitm",
         "scope_boundary": "复现 Piccolo 6 轮差分特征、S 盒全表（DU/FBCT/BCT 不变量）与密钥编排 MITM 桥接求解；不含 14+ 轮完整 Piccolo MITM 攻击。",
         "methods": [
-          "mitm-biclique"
+          "mitm-biclique",
+          "differential"
         ],
         "repro_ciphers": [
           "piccolo"
         ],
-        "abstract": "由 CryptArena 索引抽取；数值与出处需按原文复核。",
+        "abstract": "Constructs Demirci-Selçuk style meet-in-the-middle attacks on reduced-round Piccolo-80 (14 rounds) and Piccolo-128 (16 rounds) by exploiting the lightweight key schedule and differential enumeration.",
         "notes": "由 CryptArena 索引抽取；数值与出处需按原文复核。",
         "elapsed_seconds": 36.771,
         "metrics": {
@@ -46333,7 +46352,7 @@
         "slug": "openalex-differential-cryptanalysis-of-present-like-cipher",
         "authors": "Guoqiang Liu, Chenhui Jin",
         "year": 2014,
-        "venue": "Designs Codes and Cryptography",
+        "venue": "Designs, Codes and Cryptography",
         "category": "1.1",
         "subcategory": "A",
         "url": "https://doi.org/10.1007/s10623-014-9965-1",
@@ -46343,13 +46362,14 @@
         "skill_name": "paper-liu2014-present-like-diff",
         "scope_boundary": "对比 PRESENT 与 GIFT 两类 4-bit S 盒的精确 DDT 频谱与高概率转移计数差异（DU 同为 4 但 DDT=4 分布不同）；非完整轮密钥恢复。",
         "methods": [
-          "differential"
+          "differential",
+          "cipher-design-sbox"
         ],
         "repro_ciphers": [
           "present",
           "gift"
         ],
-        "abstract": "OpenAlex 自动检索条目；引用数 14；已分类，仍需核验原文。",
+        "abstract": "Analyzes the differential security of PRESENT-like bit-permutation SPN block ciphers, bounding active S-box growth and differential clustering across 4-bit S-box and bit-permutation layers.",
         "notes": "OpenAlex 自动检索条目；引用数 14；已分类，仍需核验原文。",
         "elapsed_seconds": 0.004,
         "metrics": {
@@ -46402,7 +46422,7 @@
         "repro_ciphers": [
           "present"
         ],
-        "abstract": "人工整理的攻击来源；数值需按原文复核。",
+        "abstract": "PhD dissertation introducing improbable differential cryptanalysis, generalizing impossible differentials to low-probability differential events and applying the framework to reduced-round CLEFIA, PRESENT, and Serpent.",
         "notes": "人工整理的攻击来源；数值需按原文复核。",
         "elapsed_seconds": 0.53,
         "metrics": {
@@ -46436,7 +46456,7 @@
         "slug": "doi-10-1007-s00145-016-9251-7",
         "authors": "Christina Boura, Virginie Lallemand, María Naya-Plasencia, Valentin Suder",
         "year": 2014,
-        "venue": "DOI 10.1007/s00145-016-9251-7",
+        "venue": "Journal of Cryptology",
         "category": "1.1",
         "subcategory": "A",
         "url": "https://doi.org/10.1007/s00145-016-9251-7",
@@ -46452,7 +46472,7 @@
         "repro_ciphers": [
           "camellia"
         ],
-        "abstract": "由 CryptArena 索引抽取；数值与出处需按原文复核。",
+        "abstract": "Establishes a unified framework for impossible differential key recovery with state-test and precomputation optimizations, yielding improved impossible differential attacks on reduced-round Camellia (without FL/FL^-1) and AES.",
         "notes": "由 CryptArena 索引抽取；数值与出处需按原文复核。",
         "elapsed_seconds": 0.0,
         "metrics": {
@@ -46670,13 +46690,15 @@
         "skill_name": "paper-blondeau2014-truncated-ml",
         "scope_boundary": "在 PRESENT 4-bit S 盒完整 LAT 上精确验证每一非零输出掩码的 Parseval 恒等式（sum W^2 = 256）。",
         "methods": [
+          "impossible-differential",
+          "stream-correlation",
           "linear",
           "differential"
         ],
         "repro_ciphers": [
           "present"
         ],
-        "abstract": "人工整理的攻击来源；数值需按原文复核。",
+        "abstract": "Establishes exact theoretical equivalences linking truncated differential probabilities, multidimensional linear capacity, and impossible differential/zero-correlation distinguishers via Walsh-Hadamard transform duality.",
         "notes": "人工整理的攻击来源；数值需按原文复核。",
         "elapsed_seconds": 0.001,
         "metrics": {
@@ -47449,7 +47471,7 @@
         "slug": "doi-10-1080-00207160-2013-767445",
         "authors": "Junghwan Song, Kwanhyung Lee, Hwanjin Lee",
         "year": 2013,
-        "venue": "DOI 10.1080/00207160.2013.767445",
+        "venue": "International Journal of Computer Mathematics",
         "category": "1.1",
         "subcategory": "G",
         "url": "https://doi.org/10.1080/00207160.2013.767445",
@@ -47677,12 +47699,13 @@
         "scope_boundary": "核验 SIMON32/64 与 SIMON64/128 官方 NSA 测试向量；非完整多轮差分/线性攻击。",
         "methods": [
           "linear",
+          "automated-solvers",
           "differential"
         ],
         "repro_ciphers": [
           "simon"
         ],
-        "abstract": "人工整理的攻击来源；数值需按原文复核。",
+        "abstract": "Presents the first systematic differential and linear cryptanalysis of reduced-round SIMON family block ciphers using SAT/SMT-aided differential trail search, demonstrating attacks up to 19 rounds of SIMON32/64 and 21–24 rounds of larger SIMON variants.",
         "notes": "人工整理的攻击来源；数值需按原文复核。",
         "elapsed_seconds": 0.0,
         "metrics": {
@@ -47765,7 +47788,7 @@
         "slug": "doi-10-1007-978-3-642-39077-3-18",
         "authors": "Dongxia Bai, Hongbo Yu, Gaoli Wang, Xiaoyun Wang",
         "year": 2013,
-        "venue": "DOI 10.1007/978-3-642-39077-3_18",
+        "venue": "ACISP 2013",
         "category": "1.1",
         "subcategory": "H",
         "url": "https://doi.org/10.1007/978-3-642-39077-3_18",
@@ -47776,12 +47799,14 @@
         "scope_boundary": "核验 SM3 GM/T 0004-2012 官方向量；非 35 步完整回旋镖攻击。",
         "methods": [
           "boomerang-rectangle",
-          "hash-collision"
+          "hash-collision",
+          "stream-correlation",
+          "differential"
         ],
         "repro_ciphers": [
           "sm3"
         ],
-        "abstract": "由 CryptArena 索引抽取；数值与出处需按原文复核。",
+        "abstract": "Constructs improved boomerang distinguishers for step-reduced SM3 compression function (up to 35 steps) using message modification and auxiliary differential paths to control early-step neutral bits.",
         "notes": "由 CryptArena 索引抽取；数值与出处需按原文复核。",
         "elapsed_seconds": 0.0,
         "metrics": {
@@ -47976,12 +48001,13 @@
         "skill_name": "paper-wu2013-present-integral",
         "scope_boundary": "在 1 轮 PRESENT 4-bit S 盒上验证全 16 元素异或和精确为 0（积分平衡性基元）；非 7 轮完整积分攻击。",
         "methods": [
-          "integral-division"
+          "integral-division",
+          "cube-algebraic"
         ],
         "repro_ciphers": [
           "present"
         ],
-        "abstract": "人工整理的攻击来源；数值需按原文复核。",
+        "abstract": "Applies higher-order integral cryptanalysis to reduced-round PRESENT using bit-level algebraic degree bounds and partial-sum techniques to mount reduced-round key-recovery attacks.",
         "notes": "人工整理的攻击来源；数值需按原文复核。",
         "elapsed_seconds": 0.0,
         "metrics": {
@@ -49244,7 +49270,7 @@
         "slug": "doi-10-1007-978-3-642-35999-6-22",
         "authors": "Tomoyasu Suzaki, Kazuhiko Minematsu, Sumio Morioka, Eita Kobayashi",
         "year": 2012,
-        "venue": "DOI 10.1007/978-3-642-35999-6_22",
+        "venue": "SAC 2012",
         "category": "1.1",
         "subcategory": "A",
         "url": "https://doi.org/10.1007/978-3-642-35999-6_22",
@@ -49254,12 +49280,13 @@
         "skill_name": "paper-sac2012-twine",
         "scope_boundary": "核验 TWINE-80 与 TWINE-128 16-nibble GFN 双向加解密一致性。",
         "methods": [
-          "differential"
+          "differential",
+          "cipher-design-sbox"
         ],
         "repro_ciphers": [
           "twine"
         ],
-        "abstract": "由 CryptArena 索引抽取；数值与出处需按原文复核。",
+        "abstract": "Introduces TWINE, a 64-bit lightweight 36-round Type-2 generalized Feistel block cipher with 80/128-bit keys using a single 4-bit S-box and nibble-wise permutation optimized for both hardware and 8-bit microcontrollers.",
         "notes": "由 CryptArena 索引抽取；数值与出处需按原文复核。",
         "elapsed_seconds": 0.001,
         "metrics": {
@@ -49611,7 +49638,7 @@
         "slug": "src-an-experimentally-verified-attack-on-full-grain-128-using-dedicated-re",
         "authors": "Itai Dinur, Tim Güneysu, Christof Paar, Adi Shamir, Ralf Zimmermann",
         "year": 2011,
-        "venue": "indexed source",
+        "venue": "FSE 2011",
         "category": "1.1",
         "subcategory": "F",
         "url": "https://www.iacr.org/conferences/",
@@ -49621,12 +49648,14 @@
         "skill_name": "paper-dinur2011-grain128-dynamic-cube",
         "scope_boundary": "核验 Grain-128 密钥流生成并在 64 轮缩减初始化上运行 3 维立方求和与 BLR 检验；不含全 256 轮硬件动态立方密钥恢复。",
         "methods": [
+          "cube-algebraic",
+          "structural-weakkey",
           "stream-correlation"
         ],
         "repro_ciphers": [
           "grain-128"
         ],
-        "abstract": "由 CryptArena 索引抽取；数值与出处需按原文复核。",
+        "abstract": "Implements a dynamic cube attack against the full Grain-128 stream cipher on dedicated FPGA hardware (COPACOBANA/RIVYERA), experimentally recovering secret keys for a significant fraction of weak keys.",
         "notes": "由 CryptArena 索引抽取；数值与出处需按原文复核。",
         "elapsed_seconds": 0.053,
         "metrics": {
@@ -49676,7 +49705,7 @@
         "repro_ciphers": [
           "aes"
         ],
-        "abstract": "由 CryptArena 索引抽取；数值与出处需按原文复核。",
+        "abstract": "Introduces biclique cryptanalysis on full-round AES-128 (10r), AES-192 (12r), and AES-256 (14r), recovering the full secret key with complexities 2^126.1, 2^189.7, and 2^254.4 respectively—the first single-key attacks faster than brute force on full AES.",
         "notes": "由 CryptArena 索引抽取；数值与出处需按原文复核。",
         "elapsed_seconds": 0.0,
         "metrics": {
@@ -51908,7 +51937,7 @@
         "slug": "doi-10-1007-978-3-642-17401-8-20",
         "authors": "Hamid Mala, Mohammad Dakhilalian, Vincent Rijmen, Mahmoud Modarres-Hashemi",
         "year": 2010,
-        "venue": "DOI 10.1007/978-3-642-17401-8_20",
+        "venue": "INDOCRYPT 2010",
         "category": "1.1",
         "subcategory": "A",
         "url": "https://doi.org/10.1007/978-3-642-17401-8_20",
@@ -51924,7 +51953,7 @@
         "repro_ciphers": [
           "aes"
         ],
-        "abstract": "由 CryptArena 索引抽取；数值与出处需按原文复核。",
+        "abstract": "Improves impossible differential cryptanalysis of 7-round AES-128 by exploiting linear relations among round subkeys in the AES key schedule to lower time and data complexities.",
         "notes": "由 CryptArena 索引抽取；数值与出处需按原文复核。",
         "elapsed_seconds": 0.0,
         "metrics": {
@@ -52074,12 +52103,13 @@
         "scope_boundary": "精确计算 PRESENT S 盒完整 LAT Walsh 极值（8）与非线性度（4）；非多轨统计饱和全攻击。",
         "methods": [
           "integral-division",
+          "linear",
           "automated-solvers"
         ],
         "repro_ciphers": [
           "present"
         ],
-        "abstract": "人工整理的攻击来源；数值需按原文复核。",
+        "abstract": "Generalizes statistical saturation attacks to combine multiple simultaneous input/output partition trails, reducing data complexity and quantifying the close relationship between multi-trail SSA and multidimensional linear cryptanalysis on PRESENT.",
         "notes": "人工整理的攻击来源；数值需按原文复核。",
         "elapsed_seconds": 0.001,
         "metrics": {
@@ -52842,7 +52872,7 @@
         "repro_ciphers": [
           "present"
         ],
-        "abstract": "人工整理的攻击来源；数值需按原文复核。",
+        "abstract": "Introduces the Statistical Saturation Attack (SSA) against PRESENT by fixing input nibbles to exploit weak diffusion across the bit-permutation layer, mounting experimental and theoretical key-recovery attacks on up to 24-round PRESENT.",
         "notes": "人工整理的攻击来源；数值需按原文复核。",
         "elapsed_seconds": 0.001,
         "metrics": {
@@ -53104,12 +53134,14 @@
         "skill_name": "paper-dinur2009-cube-attacks",
         "scope_boundary": "在 200 轮缩减 Trivium 上执行 Dinur–Shamir 黑盒立方搜索与 BLR 线性性检验；不含 767 轮完整超多项式离线恢复。",
         "methods": [
-          "cube-algebraic"
+          "ml-llm-cryptanalysis",
+          "cube-algebraic",
+          "stream-correlation"
         ],
         "repro_ciphers": [
           "trivium"
         ],
-        "abstract": "由 CryptArena 索引抽取；数值与出处需按原文复核。",
+        "abstract": "Introduces cube attacks against black-box cryptographic polynomials over GF(2), showing how summing output bits over carefully chosen public-variable cubes extracts linear superpolies in secret key bits; demonstrated on 767-round Trivium.",
         "notes": "由 CryptArena 索引抽取；数值与出处需按原文复核。",
         "elapsed_seconds": 2.873,
         "metrics": {
@@ -53200,7 +53232,7 @@
         "slug": "doi-10-1007-978-3-642-01001-9-8",
         "authors": "Yu Sasaki, Kazumaro Aoki",
         "year": 2009,
-        "venue": "DOI 10.1007/978-3-642-01001-9_8",
+        "venue": "EUROCRYPT 2009",
         "category": "1.1",
         "subcategory": "J",
         "url": "https://doi.org/10.1007/978-3-642-01001-9_8",
@@ -53210,13 +53242,14 @@
         "skill_name": "paper-eurocrypt2009-md5-preimage",
         "scope_boundary": "核验 MD5 RFC 1321 空消息官方向量；非 2^123.4 完整原像攻击。",
         "methods": [
+          "mitm-biclique",
           "hash-preimage",
           "hash-collision"
         ],
         "repro_ciphers": [
           "md5"
         ],
-        "abstract": "由 CryptArena 索引抽取；数值与出处需按原文复核。",
+        "abstract": "Presents the first preimage attack on the full 64-step MD5 hash function faster than brute force using splice-and-cut meet-in-the-middle techniques, achieving 2^116.9 compression-function complexity for pseudo-preimages and 2^123.4 for full preimages.",
         "notes": "由 CryptArena 索引抽取；数值与出处需按原文复核。",
         "elapsed_seconds": 0.0,
         "metrics": {
@@ -53638,13 +53671,14 @@
         "skill_name": "paper-aoki2009-sha2-preimage",
         "scope_boundary": "核验 FIPS 180-4 SHA-256 官方向量并在 10-bit 缩放 MD 结构上完成真实中间相遇原像恢复；不含 42 步 SHA-256 2^251 原像攻击。",
         "methods": [
+          "mitm-biclique",
           "hash-preimage",
           "hash-collision"
         ],
         "repro_ciphers": [
           "sha256"
         ],
-        "abstract": "由 CryptArena 索引抽取；数值与出处需按原文复核。",
+        "abstract": "Introduces the splice-and-cut meet-in-the-middle preimage framework with initial-structure and partial-matching techniques, achieving preimage attacks faster than exhaustive search on 43-step SHA-256 and 46-step SHA-512.",
         "notes": "由 CryptArena 索引抽取；数值与出处需按原文复核。",
         "elapsed_seconds": 0.003,
         "metrics": {
@@ -54104,7 +54138,7 @@
         "slug": "doi-10-1007-978-3-540-88625-9-10",
         "authors": "Deniz Toz, Orr Dunkelman",
         "year": 2008,
-        "venue": "DOI 10.1007/978-3-540-88625-9_10",
+        "venue": "ICICS 2008",
         "category": "1.1",
         "subcategory": "A",
         "url": "https://doi.org/10.1007/978-3-540-88625-9_10",
@@ -54114,12 +54148,14 @@
         "skill_name": "paper-sms4-reduced2008",
         "scope_boundary": "实测 SM4 全轮单比特差分雪崩权重；非降轮积分/差分完整密钥恢复。",
         "methods": [
+          "boomerang-rectangle",
+          "impossible-differential",
           "differential"
         ],
         "repro_ciphers": [
           "sm4"
         ],
-        "abstract": "由 CryptArena 索引抽取；数值与出处需按原文复核。",
+        "abstract": "Critically analyzes rectangle and impossible differential attacks on reduced-round SMS4 (SM4), tightening complexity estimates and presenting corrected 14-round rectangle and 16-round impossible differential key-recovery attacks.",
         "notes": "由 CryptArena 索引抽取；数值与出处需按原文复核。",
         "elapsed_seconds": 0.0,
         "metrics": {
@@ -54152,7 +54188,7 @@
         "slug": "openalex-differential-cryptanalysis-of-reduced-round-present",
         "authors": "Meiqin Wang",
         "year": 2008,
-        "venue": "Springer eBooks",
+        "venue": "AFRICACRYPT 2008",
         "category": "1.1",
         "subcategory": "A",
         "url": "https://doi.org/10.1007/978-3-540-68164-9_4",
@@ -54167,7 +54203,7 @@
         "repro_ciphers": [
           "present"
         ],
-        "abstract": "OpenAlex 自动检索条目；引用数 108；已分类，仍需核验原文。",
+        "abstract": "Presents the landmark differential cryptanalysis of reduced-round PRESENT, enumerating 5- to 15-round differential characteristics and mounting a 16-round key-recovery attack using 2^64 chosen plaintexts.",
         "notes": "OpenAlex 自动检索条目；引用数 108；已分类，仍需核验原文。",
         "elapsed_seconds": 1.683,
         "metrics": {
@@ -56851,7 +56887,7 @@
         "slug": "doi-10-1007-11426639-2",
         "authors": "Xiaoyun Wang, Hongbo Yu",
         "year": 2005,
-        "venue": "DOI 10.1007/11426639_2",
+        "venue": "EUROCRYPT 2005",
         "category": "1.1",
         "subcategory": "H",
         "url": "https://doi.org/10.1007/11426639_2",
@@ -56861,12 +56897,13 @@
         "skill_name": "paper-eurocrypt2005-md5-wang",
         "scope_boundary": "核验 MD5 RFC 1321 官方向量与 32-bit 模加 MSB 差分概率 1.0 基元（王小云模差分路径核心）；不含完整 64 步碰撞消息对搜索。",
         "methods": [
-          "hash-collision"
+          "hash-collision",
+          "differential"
         ],
         "repro_ciphers": [
           "md5"
         ],
-        "abstract": "由 CryptArena 索引抽取；数值与出处需按原文复核。",
+        "abstract": "Demonstrates modular differential cryptanalysis with single-step and multi-step message modification techniques to produce practical collisions for full MD5 in minutes, breaking MD5's collision resistance.",
         "notes": "由 CryptArena 索引抽取；数值与出处需按原文复核。",
         "elapsed_seconds": 0.0,
         "metrics": {
@@ -62433,7 +62470,7 @@
         "slug": "doi-10-1007-3-540-48658-5-1",
         "authors": "Mitsuru Matsui",
         "year": 1994,
-        "venue": "DOI 10.1007/3-540-48658-5_1",
+        "venue": "CRYPTO 1994",
         "category": "1.1",
         "subcategory": "B",
         "url": "https://doi.org/10.1007/3-540-48658-5_1",
@@ -62449,7 +62486,7 @@
         "repro_ciphers": [
           "des"
         ],
-        "abstract": "由 CryptArena 索引抽取；数值与出处需按原文复核。",
+        "abstract": "Reports the first successful experimental key-recovery attack against full 16-round DES via Matsui's Algorithm 2 linear cryptanalysis using 2^43 known plaintexts across 12 workstations in 50 days.",
         "notes": "由 CryptArena 索引抽取；数值与出处需按原文复核。",
         "elapsed_seconds": 0.0,
         "metrics": {
@@ -63022,7 +63059,7 @@
         "slug": "doi-10-1007-3-540-48071-4-34",
         "authors": "Eli Biham, Adi Shamir",
         "year": 1992,
-        "venue": "DOI 10.1007/3-540-48071-4_34",
+        "venue": "CRYPTO 1992",
         "category": "1.1",
         "subcategory": "A",
         "url": "https://doi.org/10.1007/3-540-48071-4_34",
@@ -63037,7 +63074,7 @@
         "repro_ciphers": [
           "des"
         ],
-        "abstract": "由 CryptArena 索引抽取；数值与出处需按原文复核。",
+        "abstract": "Extends Biham and Shamir's differential cryptanalysis to recover the 56-bit secret key of full 16-round DES using 2^47 chosen plaintexts—the first published theoretical attack faster than exhaustive search on full DES.",
         "notes": "由 CryptArena 索引抽取；数值与出处需按原文复核。",
         "elapsed_seconds": 0.0,
         "metrics": {
@@ -65196,6 +65233,18 @@
     },
     {
       "source": "paper:sabaly2026dl",
+      "target": "method:stream-correlation",
+      "type": "uses_method",
+      "label": "采用方法"
+    },
+    {
+      "source": "paper:sabaly2026dl",
+      "target": "method:linear",
+      "type": "uses_method",
+      "label": "采用方法"
+    },
+    {
+      "source": "paper:sabaly2026dl",
       "target": "method:differential",
       "type": "uses_method",
       "label": "采用方法"
@@ -66241,6 +66290,12 @@
     {
       "source": "paper:liu2026sm4linear",
       "target": "method:linear",
+      "type": "uses_method",
+      "label": "采用方法"
+    },
+    {
+      "source": "paper:liu2026sm4linear",
+      "target": "method:automated-solvers",
       "type": "uses_method",
       "label": "采用方法"
     },
@@ -68586,7 +68641,19 @@
     },
     {
       "source": "paper:li2025sm4diff",
+      "target": "method:automated-solvers",
+      "type": "uses_method",
+      "label": "采用方法"
+    },
+    {
+      "source": "paper:li2025sm4diff",
       "target": "method:differential",
+      "type": "uses_method",
+      "label": "采用方法"
+    },
+    {
+      "source": "paper:li2025sm4diff",
+      "target": "method:cipher-design-sbox",
       "type": "uses_method",
       "label": "采用方法"
     },
@@ -70953,6 +71020,12 @@
       "target": "category:1.1/A",
       "type": "in_category",
       "label": "所属分类"
+    },
+    {
+      "source": "paper:doi-10-1007-978-981-95-5018-0-9",
+      "target": "method:cube-algebraic",
+      "type": "uses_method",
+      "label": "采用方法"
     },
     {
       "source": "paper:doi-10-1007-978-981-95-5018-0-9",
@@ -74715,6 +74788,18 @@
       "target": "category:1.3/K",
       "type": "in_category",
       "label": "所属分类"
+    },
+    {
+      "source": "paper:openalex-symmetric-cryptanalysis-beyond-primitives",
+      "target": "method:quantum-cryptanalysis",
+      "type": "uses_method",
+      "label": "采用方法"
+    },
+    {
+      "source": "paper:openalex-symmetric-cryptanalysis-beyond-primitives",
+      "target": "method:hash-collision",
+      "type": "uses_method",
+      "label": "采用方法"
     },
     {
       "source": "paper:openalex-symmetric-cryptanalysis-beyond-primitives",
@@ -80724,6 +80809,12 @@
     },
     {
       "source": "paper:openalex-improved-related-key-differential-cryptanalysis-on-gift",
+      "target": "method:automated-solvers",
+      "type": "uses_method",
+      "label": "采用方法"
+    },
+    {
+      "source": "paper:openalex-improved-related-key-differential-cryptanalysis-on-gift",
       "target": "method:differential",
       "type": "uses_method",
       "label": "采用方法"
@@ -81051,6 +81142,18 @@
       "target": "category:1.1/A",
       "type": "in_category",
       "label": "所属分类"
+    },
+    {
+      "source": "paper:cryptool2021",
+      "target": "method:stream-correlation",
+      "type": "uses_method",
+      "label": "采用方法"
+    },
+    {
+      "source": "paper:cryptool2021",
+      "target": "method:linear",
+      "type": "uses_method",
+      "label": "采用方法"
     },
     {
       "source": "paper:cryptool2021",
@@ -84942,6 +85045,18 @@
     },
     {
       "source": "paper:doi-10-1007-978-3-030-40921-0-1",
+      "target": "method:boomerang-rectangle",
+      "type": "uses_method",
+      "label": "采用方法"
+    },
+    {
+      "source": "paper:doi-10-1007-978-3-030-40921-0-1",
+      "target": "method:structural-weakkey",
+      "type": "uses_method",
+      "label": "采用方法"
+    },
+    {
+      "source": "paper:doi-10-1007-978-3-030-40921-0-1",
       "target": "method:differential",
       "type": "uses_method",
       "label": "采用方法"
@@ -85590,6 +85705,18 @@
     },
     {
       "source": "paper:eskandari2018integral",
+      "target": "method:stream-correlation",
+      "type": "uses_method",
+      "label": "采用方法"
+    },
+    {
+      "source": "paper:eskandari2018integral",
+      "target": "method:automated-solvers",
+      "type": "uses_method",
+      "label": "采用方法"
+    },
+    {
+      "source": "paper:eskandari2018integral",
       "target": "skill:paper-eskandari2018-integral",
       "type": "reproduced_by",
       "label": "复现技能包"
@@ -85662,6 +85789,12 @@
     },
     {
       "source": "paper:doi-10-1007-s11432-016-9091-1",
+      "target": "method:mitm-biclique",
+      "type": "uses_method",
+      "label": "采用方法"
+    },
+    {
+      "source": "paper:doi-10-1007-s11432-016-9091-1",
       "target": "method:hash-preimage",
       "type": "uses_method",
       "label": "采用方法"
@@ -85669,6 +85802,12 @@
     {
       "source": "paper:doi-10-1007-s11432-016-9091-1",
       "target": "method:hash-collision",
+      "type": "uses_method",
+      "label": "采用方法"
+    },
+    {
+      "source": "paper:doi-10-1007-s11432-016-9091-1",
+      "target": "method:automated-solvers",
       "type": "uses_method",
       "label": "采用方法"
     },
@@ -87459,6 +87598,12 @@
       "target": "category:1.1/A",
       "type": "in_category",
       "label": "所属分类"
+    },
+    {
+      "source": "paper:ling2016automatic",
+      "target": "method:automated-solvers",
+      "type": "uses_method",
+      "label": "采用方法"
     },
     {
       "source": "paper:ling2016automatic",
@@ -89454,6 +89599,12 @@
     },
     {
       "source": "paper:doi-10-1007-978-3-319-29078-2-1",
+      "target": "method:differential",
+      "type": "uses_method",
+      "label": "采用方法"
+    },
+    {
+      "source": "paper:doi-10-1007-978-3-319-29078-2-1",
       "target": "skill:paper-2015-piccolo-mitm",
       "type": "reproduced_by",
       "label": "复现技能包"
@@ -90180,6 +90331,12 @@
     },
     {
       "source": "paper:openalex-differential-cryptanalysis-of-present-like-cipher",
+      "target": "method:cipher-design-sbox",
+      "type": "uses_method",
+      "label": "采用方法"
+    },
+    {
+      "source": "paper:openalex-differential-cryptanalysis-of-present-like-cipher",
       "target": "skill:paper-liu2014-present-like-diff",
       "type": "reproduced_by",
       "label": "复现技能包"
@@ -90357,6 +90514,18 @@
       "target": "category:1.1/A",
       "type": "in_category",
       "label": "所属分类"
+    },
+    {
+      "source": "paper:blondeau2014truncated",
+      "target": "method:impossible-differential",
+      "type": "uses_method",
+      "label": "采用方法"
+    },
+    {
+      "source": "paper:blondeau2014truncated",
+      "target": "method:stream-correlation",
+      "type": "uses_method",
+      "label": "采用方法"
     },
     {
       "source": "paper:blondeau2014truncated",
@@ -90984,6 +91153,12 @@
     },
     {
       "source": "paper:biryukov2013simon",
+      "target": "method:automated-solvers",
+      "type": "uses_method",
+      "label": "采用方法"
+    },
+    {
+      "source": "paper:biryukov2013simon",
       "target": "method:differential",
       "type": "uses_method",
       "label": "采用方法"
@@ -91039,6 +91214,18 @@
     {
       "source": "paper:doi-10-1007-978-3-642-39077-3-18",
       "target": "method:hash-collision",
+      "type": "uses_method",
+      "label": "采用方法"
+    },
+    {
+      "source": "paper:doi-10-1007-978-3-642-39077-3-18",
+      "target": "method:stream-correlation",
+      "type": "uses_method",
+      "label": "采用方法"
+    },
+    {
+      "source": "paper:doi-10-1007-978-3-642-39077-3-18",
+      "target": "method:differential",
       "type": "uses_method",
       "label": "采用方法"
     },
@@ -91147,6 +91334,12 @@
     {
       "source": "paper:wu2013integral",
       "target": "method:integral-division",
+      "type": "uses_method",
+      "label": "采用方法"
+    },
+    {
+      "source": "paper:wu2013integral",
+      "target": "method:cube-algebraic",
       "type": "uses_method",
       "label": "采用方法"
     },
@@ -91968,6 +92161,12 @@
     },
     {
       "source": "paper:doi-10-1007-978-3-642-35999-6-22",
+      "target": "method:cipher-design-sbox",
+      "type": "uses_method",
+      "label": "采用方法"
+    },
+    {
+      "source": "paper:doi-10-1007-978-3-642-35999-6-22",
       "target": "skill:paper-sac2012-twine",
       "type": "reproduced_by",
       "label": "复现技能包"
@@ -92187,6 +92386,18 @@
       "target": "category:1.1/F",
       "type": "in_category",
       "label": "所属分类"
+    },
+    {
+      "source": "paper:src-an-experimentally-verified-attack-on-full-grain-128-using-dedicated-re",
+      "target": "method:cube-algebraic",
+      "type": "uses_method",
+      "label": "采用方法"
+    },
+    {
+      "source": "paper:src-an-experimentally-verified-attack-on-full-grain-128-using-dedicated-re",
+      "target": "method:structural-weakkey",
+      "type": "uses_method",
+      "label": "采用方法"
     },
     {
       "source": "paper:src-an-experimentally-verified-attack-on-full-grain-128-using-dedicated-re",
@@ -93768,6 +93979,12 @@
     },
     {
       "source": "paper:collard2010multitrail",
+      "target": "method:linear",
+      "type": "uses_method",
+      "label": "采用方法"
+    },
+    {
+      "source": "paper:collard2010multitrail",
       "target": "method:automated-solvers",
       "type": "uses_method",
       "label": "采用方法"
@@ -94362,7 +94579,19 @@
     },
     {
       "source": "paper:dinur2009cube",
+      "target": "method:ml-llm-cryptanalysis",
+      "type": "uses_method",
+      "label": "采用方法"
+    },
+    {
+      "source": "paper:dinur2009cube",
       "target": "method:cube-algebraic",
+      "type": "uses_method",
+      "label": "采用方法"
+    },
+    {
+      "source": "paper:dinur2009cube",
+      "target": "method:stream-correlation",
       "type": "uses_method",
       "label": "采用方法"
     },
@@ -94419,6 +94648,12 @@
       "target": "category:1.1/J",
       "type": "in_category",
       "label": "所属分类"
+    },
+    {
+      "source": "paper:doi-10-1007-978-3-642-01001-9-8",
+      "target": "method:mitm-biclique",
+      "type": "uses_method",
+      "label": "采用方法"
     },
     {
       "source": "paper:doi-10-1007-978-3-642-01001-9-8",
@@ -94689,6 +94924,12 @@
       "target": "category:1.2/J",
       "type": "in_category",
       "label": "所属分类"
+    },
+    {
+      "source": "paper:aoki2009preimage",
+      "target": "method:mitm-biclique",
+      "type": "uses_method",
+      "label": "采用方法"
     },
     {
       "source": "paper:aoki2009preimage",
@@ -94977,6 +95218,18 @@
       "target": "category:1.1/A",
       "type": "in_category",
       "label": "所属分类"
+    },
+    {
+      "source": "paper:doi-10-1007-978-3-540-88625-9-10",
+      "target": "method:boomerang-rectangle",
+      "type": "uses_method",
+      "label": "采用方法"
+    },
+    {
+      "source": "paper:doi-10-1007-978-3-540-88625-9-10",
+      "target": "method:impossible-differential",
+      "type": "uses_method",
+      "label": "采用方法"
     },
     {
       "source": "paper:doi-10-1007-978-3-540-88625-9-10",
@@ -96625,6 +96878,12 @@
     {
       "source": "paper:doi-10-1007-11426639-2",
       "target": "method:hash-collision",
+      "type": "uses_method",
+      "label": "采用方法"
+    },
+    {
+      "source": "paper:doi-10-1007-11426639-2",
+      "target": "method:differential",
       "type": "uses_method",
       "label": "采用方法"
     },
@@ -100980,7 +101239,7 @@
     },
     {
       "source": "paper:li2025sm4diff",
-      "target": "paper:biham1990differential",
+      "target": "paper:mouha2011milp",
       "type": "extends",
       "label": "研究演进"
     },
@@ -101292,7 +101551,7 @@
     },
     {
       "source": "paper:doi-10-1007-978-981-95-5018-0-9",
-      "target": "paper:biham1990differential",
+      "target": "paper:dinur2009cube",
       "type": "extends",
       "label": "研究演进"
     },
@@ -102630,7 +102889,7 @@
     },
     {
       "source": "paper:cryptool2021",
-      "target": "paper:biham1990differential",
+      "target": "paper:cannire2005trivium",
       "type": "extends",
       "label": "研究演进"
     },
@@ -103176,7 +103435,7 @@
     },
     {
       "source": "paper:doi-10-1007-978-3-030-40921-0-1",
-      "target": "paper:biham1990differential",
+      "target": "paper:wagner1999boomerang",
       "type": "extends",
       "label": "研究演进"
     },
@@ -103290,7 +103549,7 @@
     },
     {
       "source": "paper:doi-10-1007-s11432-016-9091-1",
-      "target": "paper:kelsey2005secondpreimage",
+      "target": "paper:bogdanov2011biclique",
       "type": "extends",
       "label": "研究演进"
     },
@@ -103560,7 +103819,7 @@
     },
     {
       "source": "paper:ling2016automatic",
-      "target": "paper:biham1990differential",
+      "target": "paper:mouha2011milp",
       "type": "extends",
       "label": "研究演进"
     },
@@ -104004,7 +104263,7 @@
     },
     {
       "source": "paper:blondeau2014truncated",
-      "target": "paper:matsui1993linear",
+      "target": "paper:biham1999miss",
       "type": "extends",
       "label": "研究演进"
     },
@@ -104304,7 +104563,7 @@
     },
     {
       "source": "paper:src-an-experimentally-verified-attack-on-full-grain-128-using-dedicated-re",
-      "target": "paper:cannire2005trivium",
+      "target": "paper:dinur2009cube",
       "type": "extends",
       "label": "研究演进"
     },
@@ -104634,7 +104893,7 @@
     },
     {
       "source": "paper:doi-10-1007-978-3-642-01001-9-8",
-      "target": "paper:kelsey2005secondpreimage",
+      "target": "paper:bogdanov2011biclique",
       "type": "extends",
       "label": "研究演进"
     },
@@ -104682,7 +104941,7 @@
     },
     {
       "source": "paper:aoki2009preimage",
-      "target": "paper:kelsey2005secondpreimage",
+      "target": "paper:bogdanov2011biclique",
       "type": "extends",
       "label": "研究演进"
     },
@@ -104724,7 +104983,7 @@
     },
     {
       "source": "paper:doi-10-1007-978-3-540-88625-9-10",
-      "target": "paper:biham1990differential",
+      "target": "paper:wagner1999boomerang",
       "type": "extends",
       "label": "研究演进"
     },
@@ -105827,14 +106086,8 @@
       "label": "研究演进"
     },
     {
-      "source": "paper:cryptool2021",
-      "target": "paper:grassi2017multiple8-eurocrypt",
-      "type": "extends",
-      "label": "研究演进"
-    },
-    {
       "source": "paper:baudrin2023commutative-tosc",
-      "target": "paper:cryptool2021",
+      "target": "paper:grassi2017multiple8-eurocrypt",
       "type": "extends",
       "label": "研究演进"
     },
@@ -106085,7 +106338,7 @@
       "label": "研究演进"
     },
     {
-      "source": "paper:cryptool2021",
+      "source": "paper:baudrin2023commutative-tosc",
       "target": "paper:openalex-differential-cryptanalysis-of-present-like-cipher",
       "type": "extends",
       "label": "研究演进"
@@ -106505,12 +106758,6 @@
       "label": "研究演进"
     },
     {
-      "source": "paper:craft2026full",
-      "target": "paper:doi-10-1007-978-981-95-5018-0-9",
-      "type": "extends",
-      "label": "研究演进"
-    },
-    {
       "source": "paper:arxiv-2002-12439-offline-simon",
       "target": "paper:eprint-2016-197-quantum-period-finding",
       "type": "extends",
@@ -106757,7 +107004,7 @@
       "label": "研究演进"
     },
     {
-      "source": "paper:dinur2009cube",
+      "source": "paper:eprint-2023-1237",
       "target": "paper:courtois2003algebraic-stream",
       "type": "extends",
       "label": "研究演进"
@@ -106799,8 +107046,14 @@
       "label": "研究演进"
     },
     {
-      "source": "paper:cho2024frast-tosc",
+      "source": "paper:cryptool2021",
       "target": "paper:eprint-2018-720-adiantum",
+      "type": "extends",
+      "label": "研究演进"
+    },
+    {
+      "source": "paper:cho2024frast-tosc",
+      "target": "paper:cryptool2021",
       "type": "extends",
       "label": "研究演进"
     },
@@ -106879,6 +107132,12 @@
     {
       "source": "paper:arxiv-2407-15126",
       "target": "paper:schrottenloher2023mitm-tosc",
+      "type": "extends",
+      "label": "研究演进"
+    },
+    {
+      "source": "paper:eprint-2026-3118",
+      "target": "paper:dinur2009cube",
       "type": "extends",
       "label": "研究演进"
     },
@@ -107309,14 +107568,8 @@
       "label": "研究演进"
     },
     {
-      "source": "paper:aoki2009preimage",
-      "target": "paper:doi-10-1007-978-3-540-78967-3-16",
-      "type": "extends",
-      "label": "研究演进"
-    },
-    {
       "source": "paper:blackburn2010diamond",
-      "target": "paper:aoki2009preimage",
+      "target": "paper:doi-10-1007-978-3-540-78967-3-16",
       "type": "extends",
       "label": "研究演进"
     },
@@ -107741,14 +107994,8 @@
       "label": "研究演进"
     },
     {
-      "source": "paper:src-an-experimentally-verified-attack-on-full-grain-128-using-dedicated-re",
-      "target": "paper:robshaw2008estream-book",
-      "type": "extends",
-      "label": "研究演进"
-    },
-    {
       "source": "paper:eprint-2023-417",
-      "target": "paper:src-an-experimentally-verified-attack-on-full-grain-128-using-dedicated-re",
+      "target": "paper:robshaw2008estream-book",
       "type": "extends",
       "label": "研究演进"
     },
@@ -107837,14 +108084,8 @@
       "label": "研究演进"
     },
     {
-      "source": "paper:blondeau2014truncated",
-      "target": "paper:crossref-10-3233-978-1-60750-844-1-29",
-      "type": "extends",
-      "label": "研究演进"
-    },
-    {
       "source": "paper:doi-10-46586-tosc-v2018-i2-79-110",
-      "target": "paper:blondeau2014truncated",
+      "target": "paper:crossref-10-3233-978-1-60750-844-1-29",
       "type": "extends",
       "label": "研究演进"
     },
@@ -108377,32 +108618,20 @@
       "label": "研究演进"
     },
     {
-      "source": "paper:ling2016automatic",
+      "source": "paper:biryukov2025rx-modadd-tosc",
       "target": "paper:ashur2016rx-fse",
       "type": "extends",
       "label": "研究演进"
     },
     {
-      "source": "paper:biryukov2025rx-modadd-tosc",
-      "target": "paper:ling2016automatic",
-      "type": "extends",
-      "label": "研究演进"
-    },
-    {
-      "source": "paper:doi-10-1007-978-3-540-88625-9-10",
-      "target": "paper:nyberg1993diff-uniform",
-      "type": "extends",
-      "label": "研究演进"
-    },
-    {
-      "source": "paper:eprint-2010-062",
-      "target": "paper:doi-10-1007-978-3-540-88625-9-10",
+      "source": "paper:cheng2024eliminate-tches",
+      "target": "paper:wu2022code-mask-tches",
       "type": "extends",
       "label": "研究演进"
     },
     {
       "source": "paper:li2025sm4diff",
-      "target": "paper:eprint-2010-062",
+      "target": "paper:cheng2024eliminate-tches",
       "type": "extends",
       "label": "研究演进"
     },
@@ -108505,6 +108734,12 @@
     {
       "source": "paper:m47-lol-mini-fca-2025",
       "target": "paper:m47-feng2024-lol",
+      "type": "extends",
+      "label": "研究演进"
+    },
+    {
+      "source": "paper:lee2018sat",
+      "target": "paper:ling2016automatic",
       "type": "extends",
       "label": "研究演进"
     },
@@ -108743,6 +108978,12 @@
       "label": "研究演进"
     },
     {
+      "source": "paper:eprint-2025-2140",
+      "target": "paper:src-an-experimentally-verified-attack-on-full-grain-128-using-dedicated-re",
+      "type": "extends",
+      "label": "研究演进"
+    },
+    {
       "source": "paper:liu2024tip5-monolith-collision-tosc",
       "target": "paper:bariant2024tip5-algebraic",
       "type": "extends",
@@ -108965,8 +109206,14 @@
       "label": "研究演进"
     },
     {
-      "source": "paper:eprint-2023-111",
+      "source": "paper:cryptool2021",
       "target": "paper:biryukov2017lightweight-survey",
+      "type": "extends",
+      "label": "研究演进"
+    },
+    {
+      "source": "paper:eprint-2023-111",
+      "target": "paper:cryptool2021",
       "type": "extends",
       "label": "研究演进"
     },
@@ -109217,8 +109464,14 @@
       "label": "研究演进"
     },
     {
-      "source": "paper:tezcan2014thesis",
+      "source": "paper:blondeau2014truncated",
       "target": "paper:bogdanov2011zero",
+      "type": "extends",
+      "label": "研究演进"
+    },
+    {
+      "source": "paper:tezcan2014thesis",
+      "target": "paper:blondeau2014truncated",
       "type": "extends",
       "label": "研究演进"
     },
@@ -109607,72 +109860,6 @@
       "label": "研究演进"
     },
     {
-      "source": "paper:ferguson2005gcm-auth",
-      "target": "paper:mcgrew2004gcm-ghash",
-      "type": "extends",
-      "label": "研究演进"
-    },
-    {
-      "source": "paper:joux2006forbidden-aes-gcm",
-      "target": "paper:ferguson2005gcm-auth",
-      "type": "extends",
-      "label": "研究演进"
-    },
-    {
-      "source": "paper:nist-sp800-38d-aes-gcm",
-      "target": "paper:joux2006forbidden-aes-gcm",
-      "type": "extends",
-      "label": "研究演进"
-    },
-    {
-      "source": "paper:bellare2016multiuser-aesgcm",
-      "target": "paper:nist-sp800-38d-aes-gcm",
-      "type": "extends",
-      "label": "研究演进"
-    },
-    {
-      "source": "paper:bock2016nonce-disrespecting-woot",
-      "target": "paper:bellare2016multiuser-aesgcm",
-      "type": "extends",
-      "label": "研究演进"
-    },
-    {
-      "source": "paper:pijnenburg2020kas-ae-tosc",
-      "target": "paper:bock2016nonce-disrespecting-woot",
-      "type": "extends",
-      "label": "研究演进"
-    },
-    {
-      "source": "paper:barnes2022rfc9180-hpke",
-      "target": "paper:pijnenburg2020kas-ae-tosc",
-      "type": "extends",
-      "label": "研究演进"
-    },
-    {
-      "source": "paper:eprint-2022-268-bellare-hoang-committing",
-      "target": "paper:barnes2022rfc9180-hpke",
-      "type": "extends",
-      "label": "研究演进"
-    },
-    {
-      "source": "paper:dinur2024xor-perm-ec",
-      "target": "paper:eprint-2022-268-bellare-hoang-committing",
-      "type": "extends",
-      "label": "研究演进"
-    },
-    {
-      "source": "paper:openalex-symmetric-cryptanalysis-beyond-primitives",
-      "target": "paper:dinur2024xor-perm-ec",
-      "type": "extends",
-      "label": "研究演进"
-    },
-    {
-      "source": "paper:valsorda2024xaes256gcm",
-      "target": "paper:openalex-symmetric-cryptanalysis-beyond-primitives",
-      "type": "extends",
-      "label": "研究演进"
-    },
-    {
       "source": "paper:boura2024symmetric-cryptography-1",
       "target": "paper:knudsen2011block-cipher-companion",
       "type": "extends",
@@ -109733,14 +109920,62 @@
       "label": "研究演进"
     },
     {
-      "source": "paper:valsorda2024xaes256gcm",
+      "source": "paper:ferguson2005gcm-auth",
+      "target": "paper:mcgrew2004gcm-ghash",
+      "type": "extends",
+      "label": "研究演进"
+    },
+    {
+      "source": "paper:joux2006forbidden-aes-gcm",
+      "target": "paper:ferguson2005gcm-auth",
+      "type": "extends",
+      "label": "研究演进"
+    },
+    {
+      "source": "paper:nist-sp800-38d-aes-gcm",
+      "target": "paper:joux2006forbidden-aes-gcm",
+      "type": "extends",
+      "label": "研究演进"
+    },
+    {
+      "source": "paper:bellare2016multiuser-aesgcm",
+      "target": "paper:nist-sp800-38d-aes-gcm",
+      "type": "extends",
+      "label": "研究演进"
+    },
+    {
+      "source": "paper:bock2016nonce-disrespecting-woot",
       "target": "paper:bellare2016multiuser-aesgcm",
       "type": "extends",
       "label": "研究演进"
     },
     {
-      "source": "paper:cheng2024eliminate-tches",
-      "target": "paper:wu2022code-mask-tches",
+      "source": "paper:pijnenburg2020kas-ae-tosc",
+      "target": "paper:bock2016nonce-disrespecting-woot",
+      "type": "extends",
+      "label": "研究演进"
+    },
+    {
+      "source": "paper:barnes2022rfc9180-hpke",
+      "target": "paper:pijnenburg2020kas-ae-tosc",
+      "type": "extends",
+      "label": "研究演进"
+    },
+    {
+      "source": "paper:eprint-2022-268-bellare-hoang-committing",
+      "target": "paper:barnes2022rfc9180-hpke",
+      "type": "extends",
+      "label": "研究演进"
+    },
+    {
+      "source": "paper:dinur2024xor-perm-ec",
+      "target": "paper:eprint-2022-268-bellare-hoang-committing",
+      "type": "extends",
+      "label": "研究演进"
+    },
+    {
+      "source": "paper:valsorda2024xaes256gcm",
+      "target": "paper:bellare2016multiuser-aesgcm",
       "type": "extends",
       "label": "研究演进"
     },
@@ -109841,8 +110076,14 @@
       "label": "研究演进"
     },
     {
-      "source": "paper:eprint-2009-479",
+      "source": "paper:aoki2009preimage",
       "target": "paper:aoki2009mitm-preimage-sha",
+      "type": "extends",
+      "label": "研究演进"
+    },
+    {
+      "source": "paper:eprint-2009-479",
+      "target": "paper:aoki2009preimage",
       "type": "extends",
       "label": "研究演进"
     },
@@ -110105,14 +110346,8 @@
       "label": "研究演进"
     },
     {
-      "source": "paper:cryptool2021",
-      "target": "paper:kocher1999dpa",
-      "type": "extends",
-      "label": "研究演进"
-    },
-    {
       "source": "paper:dansarie2021sodark-tosc",
-      "target": "paper:cryptool2021",
+      "target": "paper:kocher1999dpa",
       "type": "extends",
       "label": "研究演进"
     },
@@ -110131,6 +110366,12 @@
     {
       "source": "paper:oscca2021gbt17964-sm4cfb",
       "target": "paper:minematsu2010xts-analysis",
+      "type": "extends",
+      "label": "研究演进"
+    },
+    {
+      "source": "paper:cryptool2021",
+      "target": "paper:menezes1996hac",
       "type": "extends",
       "label": "研究演进"
     },
@@ -110267,6 +110508,12 @@
       "label": "研究演进"
     },
     {
+      "source": "paper:boura2018bct-uniformity",
+      "target": "paper:doi-10-1007-978-3-540-88625-9-10",
+      "type": "extends",
+      "label": "研究演进"
+    },
+    {
       "source": "paper:boukerrou2020fbct-tosc",
       "target": "paper:boura2018bct-uniformity",
       "type": "extends",
@@ -110371,18 +110618,6 @@
     {
       "source": "paper:chen2018linearhull",
       "target": "paper:biryukov2013simon",
-      "type": "extends",
-      "label": "研究演进"
-    },
-    {
-      "source": "paper:mendel2012sm3-collision",
-      "target": "paper:eprint-2012-640",
-      "type": "extends",
-      "label": "研究演进"
-    },
-    {
-      "source": "paper:doi-10-1007-s11432-016-9091-1",
-      "target": "paper:mendel2012sm3-collision",
       "type": "extends",
       "label": "研究演进"
     },
@@ -110639,6 +110874,12 @@
       "label": "研究演进"
     },
     {
+      "source": "paper:mendel2012sm3-collision",
+      "target": "paper:eprint-2012-640",
+      "type": "extends",
+      "label": "研究演进"
+    },
+    {
       "source": "paper:percival2009scrypt",
       "target": "paper:tsunoo2007salsa20-8-sasc",
       "type": "extends",
@@ -110735,6 +110976,12 @@
       "label": "研究演进"
     },
     {
+      "source": "paper:eprint-2010-062",
+      "target": "paper:nyberg1993diff-uniform",
+      "type": "extends",
+      "label": "研究演进"
+    },
+    {
       "source": "paper:turan2010sp800-132-pbkdf",
       "target": "paper:kaliski2000rfc2898-pbkdf2",
       "type": "extends",
@@ -110747,14 +110994,8 @@
       "label": "研究演进"
     },
     {
-      "source": "paper:doi-10-1007-978-3-642-01001-9-8",
-      "target": "paper:hoch2006breaking-ice",
-      "type": "extends",
-      "label": "研究演进"
-    },
-    {
       "source": "paper:blackburn2010diamond",
-      "target": "paper:doi-10-1007-978-3-642-01001-9-8",
+      "target": "paper:hoch2006breaking-ice",
       "type": "extends",
       "label": "研究演进"
     },
@@ -111563,6 +111804,24 @@
       "label": "标题提及"
     },
     {
+      "source": "paper:doi-10-1007-978-3-540-88625-9-10",
+      "target": "cipher:present",
+      "type": "mentions",
+      "label": "标题提及"
+    },
+    {
+      "source": "paper:doi-10-1007-978-3-540-88625-9-10",
+      "target": "cipher:rectangle",
+      "type": "mentions",
+      "label": "标题提及"
+    },
+    {
+      "source": "paper:doi-10-1007-978-3-540-88625-9-10",
+      "target": "cipher:sm4",
+      "type": "mentions",
+      "label": "标题提及"
+    },
+    {
       "source": "paper:eprint-2020-441",
       "target": "cipher:grain-128aead",
       "type": "mentions",
@@ -112121,7 +112380,19 @@
       "label": "标题提及"
     },
     {
+      "source": "paper:doi-10-1007-978-981-95-5018-0-9",
+      "target": "cipher:craft",
+      "type": "mentions",
+      "label": "标题提及"
+    },
+    {
       "source": "paper:doi-10-1007-3-540-48071-4-34",
+      "target": "cipher:des",
+      "type": "mentions",
+      "label": "标题提及"
+    },
+    {
+      "source": "paper:doi-10-1007-3-540-48658-5-1",
       "target": "cipher:des",
       "type": "mentions",
       "label": "标题提及"
@@ -112211,6 +112482,18 @@
       "label": "标题提及"
     },
     {
+      "source": "paper:biryukov2013simon",
+      "target": "cipher:aria",
+      "type": "mentions",
+      "label": "标题提及"
+    },
+    {
+      "source": "paper:biryukov2013simon",
+      "target": "cipher:simon",
+      "type": "mentions",
+      "label": "标题提及"
+    },
+    {
       "source": "paper:li2025trivium",
       "target": "cipher:aria",
       "type": "mentions",
@@ -112254,6 +112537,12 @@
     },
     {
       "source": "paper:craft2026full",
+      "target": "cipher:aria",
+      "type": "mentions",
+      "label": "标题提及"
+    },
+    {
+      "source": "paper:craft2026full",
       "target": "cipher:craft",
       "type": "mentions",
       "label": "标题提及"
@@ -112265,8 +112554,68 @@
       "label": "标题提及"
     },
     {
+      "source": "paper:eskandari2018integral",
+      "target": "cipher:hight",
+      "type": "mentions",
+      "label": "标题提及"
+    },
+    {
+      "source": "paper:eskandari2018integral",
+      "target": "cipher:lea",
+      "type": "mentions",
+      "label": "标题提及"
+    },
+    {
+      "source": "paper:eskandari2018integral",
+      "target": "cipher:sm4",
+      "type": "mentions",
+      "label": "标题提及"
+    },
+    {
+      "source": "paper:eskandari2018integral",
+      "target": "cipher:sparx",
+      "type": "mentions",
+      "label": "标题提及"
+    },
+    {
+      "source": "paper:eskandari2018integral",
+      "target": "cipher:speck",
+      "type": "mentions",
+      "label": "标题提及"
+    },
+    {
+      "source": "paper:eskandari2018integral",
+      "target": "cipher:salsa20",
+      "type": "mentions",
+      "label": "标题提及"
+    },
+    {
       "source": "paper:li2025sm4diff",
       "target": "cipher:sm4",
+      "type": "mentions",
+      "label": "标题提及"
+    },
+    {
+      "source": "paper:collard2010multitrail",
+      "target": "cipher:present",
+      "type": "mentions",
+      "label": "标题提及"
+    },
+    {
+      "source": "paper:tezcan2014thesis",
+      "target": "cipher:clefia",
+      "type": "mentions",
+      "label": "标题提及"
+    },
+    {
+      "source": "paper:tezcan2014thesis",
+      "target": "cipher:present",
+      "type": "mentions",
+      "label": "标题提及"
+    },
+    {
+      "source": "paper:tezcan2014thesis",
+      "target": "cipher:serpent",
       "type": "mentions",
       "label": "标题提及"
     },
@@ -113717,6 +114066,18 @@
       "label": "标题提及"
     },
     {
+      "source": "paper:dinur2009cube",
+      "target": "cipher:aria",
+      "type": "mentions",
+      "label": "标题提及"
+    },
+    {
+      "source": "paper:dinur2009cube",
+      "target": "cipher:trivium",
+      "type": "mentions",
+      "label": "标题提及"
+    },
+    {
       "source": "paper:courtois2000xl",
       "target": "cipher:aria",
       "type": "mentions",
@@ -113779,6 +114140,18 @@
     {
       "source": "paper:mendel2009rebound",
       "target": "cipher:whirlpool",
+      "type": "mentions",
+      "label": "标题提及"
+    },
+    {
+      "source": "paper:aoki2009preimage",
+      "target": "cipher:sha256",
+      "type": "mentions",
+      "label": "标题提及"
+    },
+    {
+      "source": "paper:aoki2009preimage",
+      "target": "cipher:sha512",
       "type": "mentions",
       "label": "标题提及"
     },
@@ -118740,6 +119113,12 @@
     },
     {
       "source": "paper:openalex-impossible-differential-cryptanalysis-of-reduced-round-skinny",
+      "target": "cipher:aria",
+      "type": "mentions",
+      "label": "标题提及"
+    },
+    {
+      "source": "paper:openalex-impossible-differential-cryptanalysis-of-reduced-round-skinny",
       "target": "cipher:skinny",
       "type": "mentions",
       "label": "标题提及"
@@ -118891,7 +119270,7 @@
   ],
   "stats": {
     "total_nodes": 2589,
-    "total_edges": 9228,
+    "total_edges": 9285,
     "node_types": {
       "category": 121,
       "cipher": 350,
@@ -118901,11 +119280,11 @@
     },
     "edge_types": {
       "analyzes": 1944,
-      "extends": 1742,
+      "extends": 1739,
       "in_category": 1050,
-      "mentions": 1324,
+      "mentions": 1347,
       "reproduced_by": 1050,
-      "uses_method": 2118
+      "uses_method": 2155
     },
     "total_papers": 1050,
     "reproduced_papers": 1050,
@@ -118915,23 +119294,23 @@
   },
   "analytics": {
     "method_counts": {
-      "cipher-design-sbox": 333,
-      "differential": 283,
-      "automated-solvers": 208,
-      "hash-collision": 160,
-      "stream-correlation": 156,
+      "cipher-design-sbox": 336,
+      "differential": 286,
+      "automated-solvers": 215,
+      "stream-correlation": 162,
+      "hash-collision": 161,
       "aead-modes": 148,
-      "structural-weakkey": 110,
-      "linear": 103,
-      "cube-algebraic": 96,
+      "structural-weakkey": 112,
+      "linear": 106,
+      "cube-algebraic": 99,
       "integral-division": 81,
-      "mitm-biclique": 78,
+      "mitm-biclique": 81,
       "hash-preimage": 64,
-      "boomerang-rectangle": 61,
-      "quantum-cryptanalysis": 59,
-      "ml-llm-cryptanalysis": 55,
+      "boomerang-rectangle": 63,
+      "quantum-cryptanalysis": 60,
+      "ml-llm-cryptanalysis": 56,
       "differential-linear": 50,
-      "impossible-differential": 38,
+      "impossible-differential": 40,
       "rebound-supersbox": 35
     },
     "method_labels": {
@@ -119295,12 +119674,12 @@
     "cipher_method_matrix": {
       "present": {
         "ml-llm-cryptanalysis": 24,
-        "stream-correlation": 22,
+        "stream-correlation": 25,
         "differential": 53,
-        "linear": 31,
-        "cipher-design-sbox": 36,
+        "linear": 34,
+        "cipher-design-sbox": 37,
         "integral-division": 26,
-        "cube-algebraic": 11,
+        "cube-algebraic": 12,
         "mitm-biclique": 9,
         "aead-modes": 2,
         "boomerang-rectangle": 16,
@@ -119310,21 +119689,21 @@
         "differential-linear": 16,
         "hash-preimage": 2,
         "hash-collision": 3,
-        "impossible-differential": 8,
+        "impossible-differential": 9,
         "rebound-supersbox": 1
       },
       "aes": {
         "differential": 30,
         "cipher-design-sbox": 59,
         "ml-llm-cryptanalysis": 8,
-        "stream-correlation": 12,
-        "linear": 8,
+        "stream-correlation": 14,
+        "linear": 9,
         "quantum-cryptanalysis": 13,
         "structural-weakkey": 31,
         "rebound-supersbox": 19,
         "mitm-biclique": 19,
         "hash-collision": 12,
-        "automated-solvers": 35,
+        "automated-solvers": 36,
         "hash-preimage": 8,
         "aead-modes": 16,
         "integral-division": 12,
@@ -119371,11 +119750,11 @@
       },
       "gift": {
         "structural-weakkey": 8,
-        "automated-solvers": 14,
+        "automated-solvers": 15,
         "differential": 19,
         "boomerang-rectangle": 7,
         "quantum-cryptanalysis": 2,
-        "cipher-design-sbox": 11,
+        "cipher-design-sbox": 12,
         "ml-llm-cryptanalysis": 1,
         "integral-division": 3,
         "linear": 8,
@@ -119408,7 +119787,7 @@
         "ml-llm-cryptanalysis": 3,
         "cube-algebraic": 1,
         "hash-preimage": 14,
-        "mitm-biclique": 4,
+        "mitm-biclique": 5,
         "stream-correlation": 2,
         "aead-modes": 1,
         "quantum-cryptanalysis": 2
@@ -119448,12 +119827,36 @@
         "stream-correlation": 2,
         "linear": 3,
         "mitm-biclique": 2,
-        "automated-solvers": 10,
+        "automated-solvers": 11,
         "differential": 14,
         "ml-llm-cryptanalysis": 3,
         "impossible-differential": 1,
         "quantum-cryptanalysis": 1,
         "boomerang-rectangle": 1
+      },
+      "trivium": {
+        "cube-algebraic": 13,
+        "stream-correlation": 18,
+        "ml-llm-cryptanalysis": 2,
+        "integral-division": 6,
+        "structural-weakkey": 2,
+        "aead-modes": 2,
+        "automated-solvers": 3,
+        "cipher-design-sbox": 5,
+        "mitm-biclique": 2,
+        "hash-preimage": 1
+      },
+      "aes-gcm": {
+        "ml-llm-cryptanalysis": 5,
+        "automated-solvers": 5,
+        "aead-modes": 21,
+        "cube-algebraic": 2,
+        "mitm-biclique": 2,
+        "quantum-cryptanalysis": 1,
+        "hash-collision": 4,
+        "cipher-design-sbox": 10,
+        "structural-weakkey": 2,
+        "stream-correlation": 1
       },
       "led": {
         "ml-llm-cryptanalysis": 2,
@@ -119471,28 +119874,31 @@
         "differential-linear": 1,
         "hash-preimage": 3
       },
-      "trivium": {
-        "cube-algebraic": 13,
-        "stream-correlation": 17,
-        "ml-llm-cryptanalysis": 1,
-        "integral-division": 6,
-        "structural-weakkey": 2,
-        "aead-modes": 2,
-        "automated-solvers": 3,
-        "cipher-design-sbox": 5,
-        "mitm-biclique": 2,
-        "hash-preimage": 1
-      },
-      "aes-gcm": {
-        "ml-llm-cryptanalysis": 5,
-        "automated-solvers": 5,
-        "aead-modes": 21,
-        "cube-algebraic": 2,
-        "mitm-biclique": 2,
+      "sm4": {
+        "ml-llm-cryptanalysis": 4,
+        "automated-solvers": 6,
+        "aead-modes": 5,
+        "quantum-cryptanalysis": 1,
+        "hash-collision": 2,
+        "structural-weakkey": 5,
+        "linear": 5,
+        "differential": 7,
         "cipher-design-sbox": 10,
-        "hash-collision": 3,
-        "structural-weakkey": 2,
-        "stream-correlation": 1
+        "boomerang-rectangle": 3,
+        "differential-linear": 1,
+        "stream-correlation": 1,
+        "impossible-differential": 1
+      },
+      "speck": {
+        "ml-llm-cryptanalysis": 6,
+        "automated-solvers": 9,
+        "cipher-design-sbox": 6,
+        "linear": 3,
+        "differential": 17,
+        "structural-weakkey": 3,
+        "impossible-differential": 1,
+        "stream-correlation": 2,
+        "boomerang-rectangle": 3
       },
       "midori": {
         "linear": 3,
@@ -119508,31 +119914,6 @@
         "integral-division": 1,
         "stream-correlation": 2,
         "hash-preimage": 1
-      },
-      "speck": {
-        "ml-llm-cryptanalysis": 6,
-        "automated-solvers": 8,
-        "cipher-design-sbox": 6,
-        "linear": 3,
-        "differential": 17,
-        "structural-weakkey": 3,
-        "impossible-differential": 1,
-        "stream-correlation": 2,
-        "boomerang-rectangle": 3
-      },
-      "sm4": {
-        "ml-llm-cryptanalysis": 4,
-        "automated-solvers": 4,
-        "aead-modes": 5,
-        "quantum-cryptanalysis": 1,
-        "hash-collision": 2,
-        "structural-weakkey": 5,
-        "linear": 5,
-        "differential": 7,
-        "cipher-design-sbox": 9,
-        "boomerang-rectangle": 2,
-        "differential-linear": 1,
-        "stream-correlation": 1
       },
       "poseidon2": {
         "ml-llm-cryptanalysis": 1,
@@ -119561,35 +119942,36 @@
         "aead-modes": 2,
         "mitm-biclique": 1
       },
-      "craft": {
-        "ml-llm-cryptanalysis": 3,
-        "stream-correlation": 4,
-        "differential": 7,
-        "linear": 3,
-        "cipher-design-sbox": 5,
-        "boomerang-rectangle": 3,
-        "automated-solvers": 3,
-        "integral-division": 1,
-        "structural-weakkey": 3,
-        "impossible-differential": 1
-      },
       "des": {
         "ml-llm-cryptanalysis": 1,
-        "linear": 5,
+        "linear": 6,
         "differential": 8,
         "quantum-cryptanalysis": 2,
+        "stream-correlation": 2,
         "structural-weakkey": 1,
         "automated-solvers": 3,
         "hash-collision": 1,
         "aead-modes": 2,
         "cipher-design-sbox": 7,
         "impossible-differential": 1,
-        "stream-correlation": 1,
         "mitm-biclique": 1
+      },
+      "craft": {
+        "ml-llm-cryptanalysis": 3,
+        "stream-correlation": 4,
+        "differential": 7,
+        "linear": 3,
+        "cipher-design-sbox": 5,
+        "cube-algebraic": 1,
+        "boomerang-rectangle": 3,
+        "automated-solvers": 3,
+        "integral-division": 1,
+        "structural-weakkey": 3,
+        "impossible-differential": 1
       },
       "grain-128": {
         "integral-division": 1,
-        "cube-algebraic": 3,
+        "cube-algebraic": 4,
         "stream-correlation": 13,
         "aead-modes": 2,
         "quantum-cryptanalysis": 3,
@@ -119598,6 +119980,20 @@
         "linear": 1,
         "automated-solvers": 2,
         "hash-collision": 1,
+        "structural-weakkey": 2
+      },
+      "sm3": {
+        "quantum-cryptanalysis": 1,
+        "ml-llm-cryptanalysis": 2,
+        "hash-collision": 10,
+        "aead-modes": 1,
+        "cipher-design-sbox": 3,
+        "hash-preimage": 5,
+        "mitm-biclique": 1,
+        "automated-solvers": 1,
+        "boomerang-rectangle": 3,
+        "differential": 2,
+        "stream-correlation": 1,
         "structural-weakkey": 1
       },
       "xoodoo": {
@@ -119655,17 +120051,6 @@
         "ml-llm-cryptanalysis": 1,
         "impossible-differential": 1
       },
-      "sm3": {
-        "quantum-cryptanalysis": 1,
-        "ml-llm-cryptanalysis": 2,
-        "hash-collision": 10,
-        "aead-modes": 1,
-        "cipher-design-sbox": 3,
-        "hash-preimage": 5,
-        "boomerang-rectangle": 3,
-        "differential": 1,
-        "structural-weakkey": 1
-      },
       "whirlpool": {
         "rebound-supersbox": 6,
         "mitm-biclique": 5,
@@ -119713,18 +120098,18 @@
     },
     "top_paper_hubs": [
       {
+        "id": "paper:mouha2011milp",
+        "slug": "mouha2011milp",
+        "title": "Differential and Linear Cryptanalysis Using Mixed-Integer Linear Programming",
+        "year": 2011,
+        "degree": 96
+      },
+      {
         "id": "paper:daemen2002rijndael",
         "slug": "daemen2002rijndael",
         "title": "The Design of Rijndael: AES — The Advanced Encryption Standard",
         "year": 2002,
         "degree": 95
-      },
-      {
-        "id": "paper:mouha2011milp",
-        "slug": "mouha2011milp",
-        "title": "Differential and Linear Cryptanalysis Using Mixed-Integer Linear Programming",
-        "year": 2011,
-        "degree": 94
       },
       {
         "id": "paper:wang2004collisions",
@@ -119741,18 +120126,18 @@
         "degree": 78
       },
       {
+        "id": "paper:dinur2009cube",
+        "slug": "dinur2009cube",
+        "title": "Cube Attacks on Tweakable Black Box Polynomials",
+        "year": 2009,
+        "degree": 76
+      },
+      {
         "id": "paper:leander2011invariant",
         "slug": "leander2011invariant",
         "title": "A Cryptanalysis Technique to Disprove Security: Invariant Subspaces",
         "year": 2011,
         "degree": 74
-      },
-      {
-        "id": "paper:dinur2009cube",
-        "slug": "dinur2009cube",
-        "title": "Cube Attacks on Tweakable Black Box Polynomials",
-        "year": 2009,
-        "degree": 70
       },
       {
         "id": "paper:todo2015division",
@@ -119762,18 +120147,25 @@
         "degree": 67
       },
       {
-        "id": "paper:biham1990differential",
-        "slug": "biham1990differential",
-        "title": "Differential Cryptanalysis of DES-like Cryptosystems",
-        "year": 1990,
-        "degree": 61
-      },
-      {
         "id": "paper:wagner1999boomerang",
         "slug": "wagner1999boomerang",
         "title": "The Boomerang Attack",
         "year": 1999,
-        "degree": 58
+        "degree": 60
+      },
+      {
+        "id": "paper:biham1990differential",
+        "slug": "biham1990differential",
+        "title": "Differential Cryptanalysis of DES-like Cryptosystems",
+        "year": 1990,
+        "degree": 55
+      },
+      {
+        "id": "paper:bogdanov2011biclique",
+        "slug": "bogdanov2011biclique",
+        "title": "Biclique Cryptanalysis of the Full AES",
+        "year": 2011,
+        "degree": 54
       },
       {
         "id": "paper:langford1994differential-linear",
@@ -119783,18 +120175,11 @@
         "degree": 53
       },
       {
-        "id": "paper:bogdanov2011biclique",
-        "slug": "bogdanov2011biclique",
-        "title": "Biclique Cryptanalysis of the Full AES",
-        "year": 2011,
-        "degree": 51
-      },
-      {
         "id": "paper:biham1999miss",
         "slug": "biham1999miss",
         "title": "Miss in the Middle Attacks on IDEA and Khufu",
         "year": 1999,
-        "degree": 42
+        "degree": 43
       },
       {
         "id": "paper:mendel2009rebound",
@@ -119808,14 +120193,14 @@
         "slug": "matsui1993linear",
         "title": "Linear Cryptanalysis Method for DES Cipher",
         "year": 1993,
-        "degree": 37
+        "degree": 36
       },
       {
         "id": "paper:kelsey2005secondpreimage",
         "slug": "kelsey2005secondpreimage",
         "title": "Second Preimages on n-bit Hash Functions for Much Less than 2^n Work",
         "year": 2005,
-        "degree": 31
+        "degree": 28
       },
       {
         "id": "paper:arxiv-2306-02642",
@@ -119832,6 +120217,13 @@
         "degree": 21
       },
       {
+        "id": "paper:boura2018bct-uniformity",
+        "slug": "boura2018bct-uniformity",
+        "title": "On the Boomerang Uniformity of Cryptographic S-Boxes (Exact Proof for Inversion beta=6)",
+        "year": 2018,
+        "degree": 20
+      },
+      {
         "id": "paper:hadipour2024unified-idzc-tosc",
         "slug": "hadipour2024unified-idzc-tosc",
         "title": "Improved Search for Integral, Impossible-Differential and Zero-Correlation Attacks",
@@ -119844,13 +120236,6 @@
         "title": "Status Report on the Final Round of the NIST Lightweight Cryptography Standardization Process (NISTIR 8454)",
         "year": 2023,
         "degree": 20
-      },
-      {
-        "id": "paper:arciszewski2020xchacha-aead",
-        "slug": "arciszewski2020xchacha-aead",
-        "title": "XChaCha20-Poly1305: 192-Bit Extended-Nonce Authenticated Encryption",
-        "year": 2020,
-        "degree": 19
       }
     ],
     "top_cipher_hubs": [
@@ -119858,7 +120243,7 @@
         "id": "cipher:present",
         "slug": "present",
         "name": "PRESENT",
-        "degree": 266
+        "degree": 269
       },
       {
         "id": "cipher:aes",
@@ -119882,7 +120267,7 @@
         "id": "cipher:aria",
         "slug": "aria",
         "name": "ARIA",
-        "degree": 97
+        "degree": 101
       },
       {
         "id": "cipher:gift",
@@ -119894,25 +120279,25 @@
         "id": "cipher:sha256",
         "slug": "sha256",
         "name": "SHA-256",
-        "degree": 49
+        "degree": 50
       },
       {
         "id": "cipher:des",
         "slug": "des",
         "name": "DES",
-        "degree": 46
+        "degree": 47
       },
       {
         "id": "cipher:sm4",
         "slug": "sm4",
         "name": "SM4",
-        "degree": 42
+        "degree": 44
       },
       {
         "id": "cipher:simon",
         "slug": "simon",
         "name": "SIMON",
-        "degree": 41
+        "degree": 42
       },
       {
         "id": "cipher:prince",
@@ -119924,7 +120309,7 @@
         "id": "cipher:speck",
         "slug": "speck",
         "name": "SPECK",
-        "degree": 39
+        "degree": 40
       },
       {
         "id": "cipher:aes-gcm",
@@ -119948,7 +120333,7 @@
         "id": "cipher:trivium",
         "slug": "trivium",
         "name": "Trivium",
-        "degree": 35
+        "degree": 36
       },
       {
         "id": "cipher:sha3",

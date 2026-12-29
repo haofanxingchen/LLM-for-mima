@@ -479,7 +479,7 @@ MCP_TOOLS: List[Dict[str, Any]] = [
     },
     {
         "name": "symagent_kb_freshness_audit",
-        "description": "Run SymAgent's 16-point deep forensic KB Truth, Consistency & Freshness Auditor across all ciphers (canonical families), standards, papers (real authors, 100% abstracts, cross-domain RFC/DOI/ePrint dedup & semantic ePrint-vs-Journal guard), 3-way paper/SKILL.md/receipt sync, BibTeX & KG sync integrity, 56/56 method cards completeness & 0-isolated Full Platform Graph, attack provenance & year hygiene, local code templates, capabilities coverage, and 2024-2026 frontier recency.",
+        "description": "Run SymAgent's 17-point deep forensic KB Truth, Consistency & Freshness Auditor across all ciphers (canonical families), standards (unique current titles), papers (real authors, 100% rich abstracts, real conference/journal venues, cross-domain RFC/DOI/ePrint dedup & semantic ePrint-vs-Journal guard), 3-way paper/SKILL.md/receipt sync, BibTeX & KG sync integrity, 56/56 method cards completeness & 0-isolated Full Platform Graph, attack provenance & round/year hygiene, local code templates, capabilities coverage, and 2024-2026 frontier recency.",
         "inputSchema": {"type": "object", "properties": {}},
     },
     {

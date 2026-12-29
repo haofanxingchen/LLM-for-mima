@@ -966,7 +966,7 @@ TOOL_SCHEMAS: List[Dict[str, Any]] = [
         "type": "function",
         "function": {
             "name": "search_skills",
-            "description": "Search the 120+ skill playbooks (including paper-reproduction playbooks for AES, PRESENT, GIFT, BCT, DLCT, Division Property, MITM, ARX, Hash, Stream ciphers) by keyword or tag, then call load_skill to read the full playbook.",
+            "description": "Search the 1,100+ skill playbooks (including paper-reproduction playbooks for AES, PRESENT, GIFT, BCT, DLCT, Division Property, MITM, ARX, Hash, Stream, Masking, and Committing AEAD) by keyword or tag, then call load_skill to read the full playbook.",
             "parameters": {
                 "type": "object",
                 "properties": {
@@ -1127,7 +1127,7 @@ TOOL_SCHEMAS: List[Dict[str, Any]] = [
             "parameters": {
                 "type": "object",
                 "properties": {
-                    "paper": {"type": "string", "description": "Canonical KB paper slug or skill name (use list_paper_reproductions to see all 80)"},
+                    "paper": {"type": "string", "description": "Canonical KB paper slug or skill name (use list_paper_reproductions to see all 1,050+ verified papers)"},
                 },
                 "required": ["paper"],
             },

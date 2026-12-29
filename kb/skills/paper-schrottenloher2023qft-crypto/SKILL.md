@@ -18,7 +18,7 @@ tags: [paper-reproduction, SERPENT-GCM, TWOFISH-GCM, AES-192-CBC, quantum-linear
 
 ## 3. 平台复现方案与实测结果（已独立复核 `verified=True`）
 - **复现模块**：`src/symagent/analysis/paper_repro_batch32.py::_repro_schrottenloher2023qft`（确定性实时计算与自动断言核验）。
-- **实测耗时**：`0.017s`（命令：`symagent repro-paper schrottenloher2023qft-crypto`）。
+- **实测耗时**：`0.018s`（命令：`symagent repro-paper schrottenloher2023qft-crypto`）。
 - **实测核心指标**：
   - `verified`: `True`
   - `serpent_and_twofish_gcm_ok`: `True`

@@ -541,6 +541,75 @@ def run_kb_freshness_audit(
             "passed": len(plat_issues) == 0,
         }
 
+        # ------------------------------------------------------------------
+        # Check 17 (Phase 53): Abstract, Venue, Author & Attack-Round Hygiene
+        # ------------------------------------------------------------------
+        hyg_issues: List[str] = []
+        _BAD_ABSTRACT_PATS = (
+            "由 cryptarena 索引抽取",
+            "人工整理的攻击来源",
+            "openalex 自动检索",
+            "需按原文复核",
+            "仍需核验原文",
+            "first, i must specially",
+        )
+        _BAD_VENUES = {
+            "indexed source",
+            "springer ebooks",
+            "lecture notes in computer science",
+            "hal",
+            "unknown",
+            "tbd",
+        }
+        for r in conn.execute(
+            "SELECT slug, authors, venue, abstract FROM papers"
+        ).fetchall():
+            slug = str(r["slug"] or "")
+            auth = str(r["authors"] or "").strip()
+            ven = str(r["venue"] or "").strip()
+            abstr = str(r["abstract"] or "").strip()
+            if auth.lower() in ("et al.", "et al", "unknown", "tbd") or auth.lower().startswith("et al."):
+                hyg_issues.append(f"placeholder_author_etal:{slug}={auth!r}")
+            low_abs = abstr.lower()
+            if len(abstr) < 30 or any(p in low_abs for p in _BAD_ABSTRACT_PATS):
+                hyg_issues.append(f"placeholder_or_truncated_abstract:{slug}:len={len(abstr)}")
+            if not ven or ven.startswith("DOI ") or ven.lower() in _BAD_VENUES:
+                hyg_issues.append(f"raw_doi_or_placeholder_venue:{slug}={ven!r}")
+
+        # Guard against bogus zero-round attacks or rounds_broken > total_rounds / dist > broken
+        for r in conn.execute(
+            "SELECT id, cipher_slug, rounds_broken, total_rounds, distinguisher_rounds FROM attacks"
+        ).fetchall():
+            rb = r["rounds_broken"]
+            tr = r["total_rounds"]
+            dr = r["distinguisher_rounds"]
+            if rb == 0:
+                hyg_issues.append(f"zero_rounds_broken:{r['cipher_slug']}:id={r['id']}")
+            if isinstance(rb, (int, float)) and isinstance(tr, (int, float)) and tr > 0 and rb > tr:
+                hyg_issues.append(f"rounds_broken_gt_total:{r['cipher_slug']}:{rb}>{tr}")
+            if isinstance(dr, (int, float)) and isinstance(rb, (int, float)) and dr > rb:
+                hyg_issues.append(f"dist_gt_broken:{r['cipher_slug']}:{dr}>{rb}")
+
+        # Guard against duplicate titles among current/active standards
+        seen_curr_std_titles: Dict[str, str] = {}
+        for s in std_list:
+            st = str(s.get("status") or "").lower()
+            if st not in ("current", "active"):
+                continue
+            sid = str(s.get("slug") or "")
+            nt = re.sub(r"[^a-z0-9]+", " ", str(s.get("title") or "").lower()).strip()
+            if nt in seen_curr_std_titles:
+                hyg_issues.append(f"duplicate_current_standard_title:{seen_curr_std_titles[nt]}=={sid}")
+            elif nt:
+                seen_curr_std_titles[nt] = sid
+
+        checks["abstract_venue_author_and_round_hygiene"] = {
+            "name": "文献摘要/真实会议期刊/非占位作者、零轮攻击与现行标准标题唯一性守卫",
+            "total": len(db_papers),
+            "issues": hyg_issues,
+            "passed": len(hyg_issues) == 0,
+        }
+
         total_issues = sum(len(c["issues"]) for c in checks.values())
         all_passed = all(c["passed"] for c in checks.values())
         return {
@@ -564,10 +633,11 @@ def run_kb_freshness_audit(
             "checks": checks,
             "elapsed_seconds": round(time.perf_counter() - t0, 4),
             "model_boundary": (
-                "Deterministic 16-point deep forensic offline audit across all YAML sources, "
+                "Deterministic 17-point deep forensic offline audit across all YAML sources, "
                 "SQLite KB, registered reference cipher implementations, capabilities matrix, "
                 "method cards, SKILL.md playbooks, verified receipts, BibTeX bibliography, "
-                "paper & full platform knowledge graphs (0 isolated), attack/paper year hygiene, "
+                "paper & full platform knowledge graphs (0 isolated), attack/paper year & round hygiene, "
+                "non-placeholder abstracts/venues/authors, unique current standard titles, "
                 "semantic ePrint-vs-Journal dedup, and runnable paper reproduction suite."
             ),
         }

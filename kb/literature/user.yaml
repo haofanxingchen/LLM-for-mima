@@ -3,10 +3,10 @@ papers:
   title: Differential Cryptanalysis of Reduced-Round PRESENT
   authors: Meiqin Wang
   year: 2008
-  venue: Springer eBooks
+  venue: AFRICACRYPT 2008
   category: '1.1'
   subcategory: A
-  abstract: ''
+  abstract: Presents the landmark differential cryptanalysis of reduced-round PRESENT, enumerating 5- to 15-round differential characteristics and mounting a 16-round key-recovery attack using 2^64 chosen plaintexts.
   url: https://doi.org/10.1007/978-3-540-68164-9_4
   file_path: null
   tags:
@@ -26,12 +26,7 @@ papers:
   venue: IACR Cryptology ePrint Archive
   category: '1.1'
   subcategory: A
-  abstract: Abstract. PRESENT is proposed by A.Bogdanov et al. in CHES 2007 for extremely
-    constrained environments such as RFID tags and sensor networks. In this paper,
-    we find out the differential characteristics for r-round(5 ≤ r ≤ 15), then give
-    the differential cryptanalysis on reduced-round variants of PRESENT. We attack
-    16-round PRESENT using 2 64 chosen plaintexts, 2 32 6-bit counters, and 2 65 memory
-    accesses. 1
+  abstract: Abstract. PRESENT is proposed by A.Bogdanov et al. in CHES 2007 for extremely constrained environments such as RFID tags and sensor networks. In this paper, we find out the differential characteristics for r-round(5 ≤ r ≤ 15), then give the differential cryptanalysis on reduced-round variants of PRESENT. We attack 16-round PRESENT using 2 64 chosen plaintexts, 2 32 6-bit counters, and 2 65 memory accesses. 1
   url: https://openalex.org/W2120255721
   file_path: null
   tags:
@@ -63,10 +58,10 @@ papers:
   title: Differential cryptanalysis of PRESENT-like cipher
   authors: Guoqiang Liu, Chenhui Jin
   year: 2014
-  venue: Designs Codes and Cryptography
+  venue: Designs, Codes and Cryptography
   category: '1.1'
   subcategory: A
-  abstract: ''
+  abstract: Analyzes the differential security of PRESENT-like bit-permutation SPN block ciphers, bounding active S-box growth and differential clustering across 4-bit S-box and bit-permutation layers.
   url: https://doi.org/10.1007/s10623-014-9965-1
   file_path: null
   tags:
@@ -80,20 +75,13 @@ papers:
   status: indexed
   notes: OpenAlex 自动检索条目；引用数 14；已分类，仍需核验原文。
 - slug: eprint-2026-2973
-  title: 'A Core-Spectral Theory of Differential Hull Clustering in Nibble SPNs: Improved
-    Differential Distinguishers for CRAFT'
+  title: 'A Core-Spectral Theory of Differential Hull Clustering in Nibble SPNs: Improved Differential Distinguishers for CRAFT'
   authors: Weipeng Yu
   year: 2026
   venue: ePrint 2026/2973
   category: '1.1'
   subcategory: A
-  abstract: 'Differential hull clustering, i.e., the phenomenon that the differential
-    probability of a cipher can exceed its best single trail by many orders of magnitude,
-    has long been observed, but a structural explanation of where the clustering comes
-    from has been missing. This paper gives such an explanation for four-bit nibble
-    SPNs: the core-restricted clustering gap is governed by the recurrent cores of
-    the round function, i.e. the irreducible recurrent components of the differential
-    transition....'
+  abstract: 'Differential hull clustering, i.e., the phenomenon that the differential probability of a cipher can exceed its best single trail by many orders of magnitude, has long been observed, but a structural explanation of where the clustering comes from has been missing. This paper gives such an explanation for four-bit nibble SPNs: the core-restricted clustering gap is governed by the recurrent cores of the round function, i.e. the irreducible recurrent components of the differential transition....'
   url: https://eprint.iacr.org/2026/2973
   file_path: null
   tags:
@@ -104,10 +92,10 @@ papers:
   title: Improved (Related-key) Differential Cryptanalysis on GIFT
   authors: Fulei Ji, Wentao Zhang, Chunning Zhou, Tianyou Ding
   year: 2021
-  venue: Lecture notes in computer science
+  venue: SAC 2020
   category: '1.1'
   subcategory: A
-  abstract: ''
+  abstract: Applies SAT/MILP modeling to search improved single-key and related-key differential trails for GIFT-64 and GIFT-128, improving key-recovery round counts and complexities over prior differential results.
   url: https://doi.org/10.1007/978-3-030-81652-0_8
   file_path: null
   tags:
@@ -127,13 +115,7 @@ papers:
   venue: ePrint 2021/1586
   category: '1.1'
   subcategory: A
-  abstract: The SM4 block cipher is a Chinese national standard and an ISO international
-    standard. Since white-box cryptography has many real-life applications nowadays,
-    a few white-box implementations of SM4 has been proposed, among which a type of
-    constructions is  dominated, that uses a linear or affine diagonal block encoding
-    to protect the original three 32-bit branches entering a round function and uses
-    its inverse as the input encoding to the S-box layer. In this paper, we analyse
-    the security of...
+  abstract: The SM4 block cipher is a Chinese national standard and an ISO international standard. Since white-box cryptography has many real-life applications nowadays, a few white-box implementations of SM4 has been proposed, among which a type of constructions is  dominated, that uses a linear or affine diagonal block encoding to protect the original three 32-bit branches entering a round function and uses its inverse as the input encoding to the S-box layer. In this paper, we analyse the security of...
   url: https://eprint.iacr.org/2021/1586
   file_path: null
   tags:
@@ -141,19 +123,13 @@ papers:
   status: indexed
   notes: 由 SymAgent 自动更新生成；更新时间 2025-04-05，已分类，仍需核验原文。
 - slug: eprint-2025-1664
-  title: 'Quantum Synthesis of Large S-Boxes: Heuristic and MILP-Based Transpiled-Depth
-    Optimization'
+  title: 'Quantum Synthesis of Large S-Boxes: Heuristic and MILP-Based Transpiled-Depth Optimization'
   authors: Tarun Yadav, Shweta Singh, Sudha Yadav
   year: 2025
   venue: ePrint 2025/1664
   category: '4'
   subcategory: tooling
-  abstract: Quantum cryptanalysis of block ciphers with Grover’s search requires synthesis
-    of round function, where the non-linear S-boxes dominate the circuit cost. Efficient
-    quantum implementations of these S-boxes are a bottleneck for cryptanalysis. In
-    this work, we address this problem and present new generic strategy for synthesis
-    of quantum circuit for large S-boxes that reduces the NISQ-era transpiled depth  after
-    decomposition into the hardware-oriented universal basis gate set u+cx. We...
+  abstract: Quantum cryptanalysis of block ciphers with Grover’s search requires synthesis of round function, where the non-linear S-boxes dominate the circuit cost. Efficient quantum implementations of these S-boxes are a bottleneck for cryptanalysis. In this work, we address this problem and present new generic strategy for synthesis of quantum circuit for large S-boxes that reduces the NISQ-era transpiled depth  after decomposition into the hardware-oriented universal basis gate set u+cx. We...
   url: https://eprint.iacr.org/2025/1664
   file_path: null
   tags:
@@ -167,10 +143,7 @@ papers:
   venue: Cryptology and Information Security Series
   category: '1.1'
   subcategory: A
-  abstract: In this article, the theory of multidimensional linear attacks on block
-    ciphers is developed and the basic attack algorithms and their complexity estimates
-    are presented. As an application, Cho's multidimensional linear distinguisher
-    for the block cipher PRESENT is discussed in detail.
+  abstract: In this article, the theory of multidimensional linear attacks on block ciphers is developed and the basic attack algorithms and their complexity estimates are presented. As an application, Cho's multidimensional linear distinguisher for the block cipher PRESENT is discussed in detail.
   url: https://doi.org/10.3233/978-1-60750-844-1-29
   file_path: null
   tags:
@@ -180,19 +153,12 @@ papers:
   notes: Crossref DOI 元数据草稿；已分类，仍需核验原文。
 - slug: eprint-2026-3079
   title: Thermodynamic Objective for Differential Trail Clustering
-  authors: Yunjae Hwang, Deukjo Hong, Seokhie Hong, Dongjae Lee, Jaechul Sung, Byoungjin
-    Seok
+  authors: Yunjae Hwang, Deukjo Hong, Seokhie Hong, Dongjae Lee, Jaechul Sung, Byoungjin Seok
   year: 2026
   venue: ePrint 2026/3079
   category: '1.1'
   subcategory: A
-  abstract: Differential search seeks input and output differences whose trails have
-    a large combined probability. We develop a thermodynamic approach based on statistical
-    mechanics under the model with independent round keys. For example, trail weights
-    correspond to energies, and the sum of trail probabilities for fixed input and
-    output differences is a partition function. The corresponding free energy balances
-    mean trail weight against entropy and explains how many weaker trails can outweigh
-    a...
+  abstract: Differential search seeks input and output differences whose trails have a large combined probability. We develop a thermodynamic approach based on statistical mechanics under the model with independent round keys. For example, trail weights correspond to energies, and the sum of trail probabilities for fixed input and output differences is a partition function. The corresponding free energy balances mean trail weight against entropy and explains how many weaker trails can outweigh a...
   url: https://eprint.iacr.org/2026/3079
   file_path: null
   tags:
@@ -203,10 +169,10 @@ papers:
   title: Impossible Differential Cryptanalysis of Reduced-Round SKINNY
   authors: Mohamed Fahmy Tolba, Ahmed Abdelkhalek, Amr Youssef
   year: 2017
-  venue: Lecture notes in computer science
+  venue: AFRICACRYPT 2017
   category: '1.1'
   subcategory: A
-  abstract: ''
+  abstract: Constructs 11-round single-tweakey impossible differential distinguishers for SKINNY-64 and SKINNY-128 and extends them to 18- to 22-round key-recovery attacks across the TK1, TK2, and TK3 variants.
   url: https://doi.org/10.1007/978-3-319-57339-7_7
   file_path: null
   tags:
@@ -226,13 +192,7 @@ papers:
   venue: ePrint 2026/2471
   category: '1.1'
   subcategory: F
-  abstract: 'Integral distinguishers can reveal more than a zero-sum property: the
-    number of ones in an output component may be divisible by a high power of $2$,
-    rather than merely being even. To exploit this divisibility, we relate linear,
-    integral, differential-linear, and restricted differential sums through two-way
-    conversions with explicit divisibility guarantees and data complexity, recovering
-    established links as special cases. We derive exact random-permutation probabilities
-    and rigorous bounds...'
+  abstract: 'Integral distinguishers can reveal more than a zero-sum property: the number of ones in an output component may be divisible by a high power of $2$, rather than merely being even. To exploit this divisibility, we relate linear, integral, differential-linear, and restricted differential sums through two-way conversions with explicit divisibility guarantees and data complexity, recovering established links as special cases. We derive exact random-permutation probabilities and rigorous bounds...'
   url: https://eprint.iacr.org/2026/2471
   file_path: null
   tags:
@@ -246,13 +206,7 @@ papers:
   venue: ePrint 2026/2013
   category: '1.1'
   subcategory: A
-  abstract: "Standard differential-linear (SDL) cryptanalysis has matured rapidly,\
-    \ now backed by the SDL connectivity table (SDLCT) framework, multi-round middle-part\
-    \ extensions, and automated CP-based search models. The rotational differential-linear\
-    \ (RDL) variant lacks even an SDLCT counterpart, and the analogous combination\
-    \ of internal differentials with linear approximations, which we call internal\
-    \ differential-linear (IDL) cryptanalysis, has never been formulated.\r\n\r\n\
-    We unify SDL, RDL, and IDL in a..."
+  abstract: "Standard differential-linear (SDL) cryptanalysis has matured rapidly, now backed by the SDL connectivity table (SDLCT) framework, multi-round middle-part extensions, and automated CP-based search models. The rotational differential-linear (RDL) variant lacks even an SDLCT counterpart, and the analogous combination of internal differentials with linear approximations, which we call internal differential-linear (IDL) cryptanalysis, has never been formulated.\r\n\r\nWe unify SDL, RDL, and IDL in a..."
   url: https://eprint.iacr.org/2026/2013
   file_path: null
   tags:
@@ -266,25 +220,8 @@ papers:
   venue: IACR Transactions on Symmetric Cryptology
   category: '1.1'
   subcategory: A
-  abstract: 'The NIST Lightweight Cryptography project aims to standardize symmetric
-    cryptographic designs, including authenticated encryption and hashing, suitable
-    for constrained devices. One essential criterion for the evaluation of the 10
-    finalists is the evidence for their security against attacks like linear and differential
-    cryptanalysis. For Ascon, one of the finalists and previous winner of the CAESAR
-    competition in the ‘lightweight’ category, there is a large gap between the proven
-    bounds and the best known characteristics found with heuristic tools: The bounds
-    only cover up to 3 rounds with 15 differentially and 13 linearly active S-boxes,
-    insufficient for proving a level of security for the full constructions. In this
-    paper, we propose a new modeling strategy for SAT solvers and derive strong bounds
-    for the round-reduced Ascon permutation. We prove that 4 rounds already ensure
-    that any single characteristic has a differential probability or squared correlation
-    of at most 2−72, and 6 rounds at most 2−108. This is significantly below the bound
-    that could be exploited within the query limit for keyed Ascon modes. These bounds
-    are probably not tight. To achieve this result, we propose a new search strategy
-    of dividing the search space into a large number of subproblems based on ‘girdle
-    patterns’, and show how to exploit the rotational symmetry of Ascon using necklace
-    theory. Additionally, we evaluate and optimize several aspects of the pure SAT
-    model, including the counter impleme'
+  abstract: 'The NIST Lightweight Cryptography project aims to standardize symmetric cryptographic designs, including authenticated encryption and hashing, suitable for constrained devices. One essential criterion for the evaluation of the 10 finalists is the evidence for their security against attacks like linear and differential cryptanalysis. For Ascon, one of the finalists and previous winner of the CAESAR competition in the ‘lightweight’ category, there is a large gap between the proven bounds and the best known characteristics found with heuristic tools: The bounds only cover up to 3 rounds with 15 differentially and 13 linearly active S-boxes, insufficient for proving a level of security for the full constructions. In this paper, we propose a new modeling strategy for SAT solvers and derive strong bounds for the round-reduced Ascon permutation. We prove that 4 rounds already ensure that any single characteristic has a differential probability or squared correlation of at most 2−72,
+    and 6 rounds at most 2−108. This is significantly below the bound that could be exploited within the query limit for keyed Ascon modes. These bounds are probably not tight. To achieve this result, we propose a new search strategy of dividing the search space into a large number of subproblems based on ‘girdle patterns’, and show how to exploit the rotational symmetry of Ascon using necklace theory. Additionally, we evaluate and optimize several aspects of the pure SAT model, including the counter impleme'
   url: https://doi.org/10.46586/tosc.v2022.i1.64-87
   file_path: null
   tags:
@@ -304,25 +241,8 @@ papers:
   venue: arXiv
   category: '4'
   subcategory: tooling
-  abstract: Mixed Integer Linear Programming (MILP) is a well-known approach for the
-    cryptanalysis of a symmetric cipher. A number of MILP-based security analyses
-    have been reported for non-linear (SBoxes) and linear layers. Researchers proposed
-    word- and bit-wise SBox modeling techniques using a set of inequalities which
-    helps in searching differential trails for a cipher. In this paper, we propose
-    two new techniques to reduce the number of inequalities to represent the valid
-    differential transitions for SBoxes. Our first technique chooses the best greedy
-    solution with a random tiebreaker and achieves improved results for the 4-bit
-    SBoxes of MIBS, LBlock, and Serpent over the existing results of Sun et al. [25].
-    Subset addition, our second approach, is an improvement over the algorithm proposed
-    by Boura and Coggia. Subset addition technique is faster than Boura and Coggia
-    [10] and also improves the count of inequalities. Our algorithm emulates the existing
-    results for the 4-bit SBoxes of Minalpher, LBlock, Serpent, Prince, and Rectangle.
-    The subset addition method also works for 5-bit and 6-bit SBoxes. We improve the
-    boundary of minimum number inequalities from the existing results for 5-bit SBoxes
-    of ASCON and SC2000. Application of subset addition technique for 6-bit SBoxes
-    of APN, FIDES, and SC2000 enhances the existing results. By applying multithreading,
-    we reduced the execution time needed to find the minimum inequality set over the
-    existing techniques.
+  abstract: Mixed Integer Linear Programming (MILP) is a well-known approach for the cryptanalysis of a symmetric cipher. A number of MILP-based security analyses have been reported for non-linear (SBoxes) and linear layers. Researchers proposed word- and bit-wise SBox modeling techniques using a set of inequalities which helps in searching differential trails for a cipher. In this paper, we propose two new techniques to reduce the number of inequalities to represent the valid differential transitions for SBoxes. Our first technique chooses the best greedy solution with a random tiebreaker and achieves improved results for the 4-bit SBoxes of MIBS, LBlock, and Serpent over the existing results of Sun et al. [25]. Subset addition, our second approach, is an improvement over the algorithm proposed by Boura and Coggia. Subset addition technique is faster than Boura and Coggia [10] and also improves the count of inequalities. Our algorithm emulates the existing results for the 4-bit SBoxes of
+    Minalpher, LBlock, Serpent, Prince, and Rectangle. The subset addition method also works for 5-bit and 6-bit SBoxes. We improve the boundary of minimum number inequalities from the existing results for 5-bit SBoxes of ASCON and SC2000. Application of subset addition technique for 6-bit SBoxes of APN, FIDES, and SC2000 enhances the existing results. By applying multithreading, we reduced the execution time needed to find the minimum inequality set over the existing techniques.
   url: http://arxiv.org/abs/2306.02642v1
   file_path: null
   tags:
@@ -337,13 +257,7 @@ papers:
   venue: ePrint 2026/2998
   category: '1.2'
   subcategory: H
-  abstract: "Feed-forward sponge variants have recently been proposed in independent\
-    \ lines of work to overcome the capacity bound limitation of the sponge construction\
-    \ and to strengthen provable (second-)preimage security.  Representative examples\
-    \ include Sponge-DM, Sponge-DM$^{c}$, Sponge-EDM$^{c}$, and Sponge-F$^{P,pd}$.\r\
-    \nWhile these designs improve generic security guarantees, their behavior under\
-    \ dedicated cryptanalysis remains largely unexplored.\r\nFocusing on differential\
-    \ collision attacks, we..."
+  abstract: "Feed-forward sponge variants have recently been proposed in independent lines of work to overcome the capacity bound limitation of the sponge construction and to strengthen provable (second-)preimage security.  Representative examples include Sponge-DM, Sponge-DM$^{c}$, Sponge-EDM$^{c}$, and Sponge-F$^{P,pd}$.\r\nWhile these designs improve generic security guarantees, their behavior under dedicated cryptanalysis remains largely unexplored.\r\nFocusing on differential collision attacks, we..."
   url: https://eprint.iacr.org/2026/2998
   file_path: null
   tags:
@@ -351,19 +265,13 @@ papers:
   status: indexed
   notes: 由 SymAgent 自动更新生成；更新时间 2026-11-23，已分类，仍需核验原文。
 - slug: eprint-2026-1271
-  title: Boosting Efficiency and Security in Arithmetization-Oriented Hashing for
-    Zero-Knowledge Proof Systems
+  title: Boosting Efficiency and Security in Arithmetization-Oriented Hashing for Zero-Knowledge Proof Systems
   authors: Stefano Trevisani, Elena Andreeva, Rishiraj Bhattacharyya, Arnab Roy
   year: 2026
   venue: ePrint 2026/1271
   category: '1.2'
   subcategory: H
-  abstract: Cryptographic compression functions are a core component of vector commitment
-    schemes, including Merkle tree commitments, which are widely used in modern ZK-SNARK
-    and STARK frameworks. Arithmetization-Oriented (AO) compression functions minimize
-    multiplicative complexity over the framework's native field F_p, making them significantly
-    more efficient than bit-oriented designs in algebraic circuits. To date, AO compression
-    functions have been almost exclusively constructed by applying the...
+  abstract: Cryptographic compression functions are a core component of vector commitment schemes, including Merkle tree commitments, which are widely used in modern ZK-SNARK and STARK frameworks. Arithmetization-Oriented (AO) compression functions minimize multiplicative complexity over the framework's native field F_p, making them significantly more efficient than bit-oriented designs in algebraic circuits. To date, AO compression functions have been almost exclusively constructed by applying the...
   url: https://eprint.iacr.org/2026/1271
   file_path: null
   tags:
@@ -371,20 +279,13 @@ papers:
   status: indexed
   notes: 由 SymAgent 自动更新生成；更新时间 2026-06-17，已分类，仍需核验原文。
 - slug: eprint-2026-856
-  title: 'MERIDIAN-v3.1: A Toroid-Inspired Block Cipher, Hash Function and AEAD for
-    Constrained'
+  title: 'MERIDIAN-v3.1: A Toroid-Inspired Block Cipher, Hash Function and AEAD for Constrained'
   authors: Basker Palaniswamy, Paolo Palmieri
   year: 2026
   venue: ePrint 2026/856
   category: '1.3'
   subcategory: K
-  abstract: 'MERIDIAN-v3.1 is a family built from one round function: a 16-round block
-    cipher with the AES-128 interface and the FIPS-197 S-box, keyless permutations
-    P₂, P₄ and the 32-round P₄×, sponge hashes Hash-256 (P₄) and Hash-512 (P₄×), both
-    with capacity 384, a keyed-duplex AEAD with a 256-bit tag and a leakage-resilient
-    tag check, a nonce-misuse-resistant SIV mode, and v3.1-GCM. The 4×4 byte state
-    is read as the torus ℤ₄×ℤ₄. A round applies the S-box with a rotation steered
-    by two backward...'
+  abstract: 'MERIDIAN-v3.1 is a family built from one round function: a 16-round block cipher with the AES-128 interface and the FIPS-197 S-box, keyless permutations P₂, P₄ and the 32-round P₄×, sponge hashes Hash-256 (P₄) and Hash-512 (P₄×), both with capacity 384, a keyed-duplex AEAD with a 256-bit tag and a leakage-resilient tag check, a nonce-misuse-resistant SIV mode, and v3.1-GCM. The 4×4 byte state is read as the torus ℤ₄×ℤ₄. A round applies the S-box with a rotation steered by two backward...'
   url: https://eprint.iacr.org/2026/856
   file_path: null
   tags:
@@ -398,25 +299,8 @@ papers:
   venue: Vestnik MEI
   category: '1.2'
   subcategory: H
-  abstract: 'Nowadays, we are witnessing rapid development of digitalization and network
-    technologies, which intensely use cryptographic algorithms like ciphers, hash
-    functions, and digital signatures. To ensure information security, it is important
-    to use strong cryptographic primitives. Their strength is determined by cryptanalysis.
-    The article addresses methods for cryptographic analysis of hash functions. The
-    aim of the study is to develop a method for analyzing cryptographic hash functions
-    based on neural networks. To this end, the following tasks were set forth: - defining
-    target requirements for cryptographic hash functions for which cryptographic analysis
-    using artificial neural networks (ANN) is possible; - searching for an algorithm
-    for analyzing hash functions using ANN; - determining the ANN type for analyzing
-    cryptographic hash functions. The existing methods for analyzing iterative cryptographic
-    hash functions are classified. A method for analyzing hash functions using neural
-    networks is proposed. The type of artificial neural networks suitable for performing
-    hash function analysis is determined. A method for evaluating the strength of
-    cryptographic hash functions using neural networks is described. The application
-    field of the study results obtained is quite extensive in nature. It includes
-    both the use of ANN to analyze specific hashing functions for resistance to finding
-    a preimage, resistance to searching for collisions of the first and second kind,
-    and the comparison of'
+  abstract: 'Nowadays, we are witnessing rapid development of digitalization and network technologies, which intensely use cryptographic algorithms like ciphers, hash functions, and digital signatures. To ensure information security, it is important to use strong cryptographic primitives. Their strength is determined by cryptanalysis. The article addresses methods for cryptographic analysis of hash functions. The aim of the study is to develop a method for analyzing cryptographic hash functions based on neural networks. To this end, the following tasks were set forth: - defining target requirements for cryptographic hash functions for which cryptographic analysis using artificial neural networks (ANN) is possible; - searching for an algorithm for analyzing hash functions using ANN; - determining the ANN type for analyzing cryptographic hash functions. The existing methods for analyzing iterative cryptographic hash functions are classified. A method for analyzing hash functions using neural
+    networks is proposed. The type of artificial neural networks suitable for performing hash function analysis is determined. A method for evaluating the strength of cryptographic hash functions using neural networks is described. The application field of the study results obtained is quite extensive in nature. It includes both the use of ANN to analyze specific hashing functions for resistance to finding a preimage, resistance to searching for collisions of the first and second kind, and the comparison of'
   url: https://doi.org/10.24160/1993-6982-2025-5-146-152
   file_path: null
   tags:
@@ -436,17 +320,7 @@ papers:
   venue: arXiv
   category: '1.2'
   subcategory: H
-  abstract: In 1991, Zémor proposed a hash function which provides data security using
-    the difficulty of writing a given matrix as a product of generator matrices. Tillich
-    and Zémor subsequently provided an algorithm finding short collisions for this
-    hash function. We extend this collision attack to a stronger preimage attack,
-    under the assumption that we can factor large integers efficiently. The Euclidean
-    algorithm will factor a $2\times 2$ matrix with non-negative integer entries and
-    determinant $1$. This factorization is short if the matrix entries are all roughly
-    the same size. Therefore, to factor a matrix we need only find an integer matrix
-    with the listed properties which is congruent to the target matrix modulo $p$;
-    finding such an integer matrix is equivalent to solving a Diophantine equation.
-    We give an algorithm to solve this equation.
+  abstract: In 1991, Zémor proposed a hash function which provides data security using the difficulty of writing a given matrix as a product of generator matrices. Tillich and Zémor subsequently provided an algorithm finding short collisions for this hash function. We extend this collision attack to a stronger preimage attack, under the assumption that we can factor large integers efficiently. The Euclidean algorithm will factor a $2\times 2$ matrix with non-negative integer entries and determinant $1$. This factorization is short if the matrix entries are all roughly the same size. Therefore, to factor a matrix we need only find an integer matrix with the listed properties which is congruent to the target matrix modulo $p$; finding such an integer matrix is equivalent to solving a Diophantine equation. We give an algorithm to solve this equation.
   url: https://doi.org/10.48550/arxiv.2511.15842
   file_path: null
   tags:
@@ -460,34 +334,14 @@ papers:
   status: indexed
   notes: OpenAlex 自动检索条目；引用数 1；已分类，仍需核验原文。
 - slug: openalex-analysis-of-the-cryptographic-strength-of-the-sha-256-hash-function-using-the-sa
-  title: Analysis of the cryptographic strength of the SHA-256 hash function using
-    the SAT approach
-  authors: Vadim V. Davydov, M. D. Pikhtovnikov, Anastasia Pavlovna Kiryanova, Олег
-    Сергеевич Заикин
+  title: Analysis of the cryptographic strength of the SHA-256 hash function using the SAT approach
+  authors: Vadim V. Davydov, M. D. Pikhtovnikov, Anastasia Pavlovna Kiryanova, Олег Сергеевич Заикин
   year: 2025
-  venue: Scientific and technical journal of information technologies mechanics and
-    optics
+  venue: Scientific and technical journal of information technologies mechanics and optics
   category: '1.2'
   subcategory: H
-  abstract: Cryptographic hash functions play a significant role in modern information
-    security systems by ensuring data integrity and enabling efficient data compression.
-    One of the most important and widely used cryptographic hash functions is SHA-256
-    that belongs to the SHA-2 family. In this regard, the study of SHA-256 cryptographic
-    resistance using modern cryptanalysis approaches to preimage and collision attacks
-    with an emphasis on the practical feasibility of such attacks is an urgent scientific
-    task. To search for preimages of round-reduced versions of the SHA-256 compression
-    function, the logical cryptanalysis was applied, i.e., cryptanalysis problems
-    were reduced to the Boolean satisfiability problem (SAT). For collision attacks,
-    a combination of logical and differential cryptanalysis was utilized. The work
-    presents a comparison between various methods for reducing the SHA-256 compression
-    function to SAT and evaluates their efficiency. As a result of the work, preimages
-    for 17- and 18-round SHA-256 compression functions were found for the first time
-    as well as preimages for a weakened 19-round compression function. Basic differential
-    paths were constructed, which facilitated faster finding of collisions for the
-    18-round compression function. Known differential paths were reduced in SAT leading
-    to finding collisions for the 19-round compression function. The work demonstrates
-    the possibility of combining two cryptanalysis methods to enhance the efficiency
-    of analyzing cryptograp
+  abstract: Cryptographic hash functions play a significant role in modern information security systems by ensuring data integrity and enabling efficient data compression. One of the most important and widely used cryptographic hash functions is SHA-256 that belongs to the SHA-2 family. In this regard, the study of SHA-256 cryptographic resistance using modern cryptanalysis approaches to preimage and collision attacks with an emphasis on the practical feasibility of such attacks is an urgent scientific task. To search for preimages of round-reduced versions of the SHA-256 compression function, the logical cryptanalysis was applied, i.e., cryptanalysis problems were reduced to the Boolean satisfiability problem (SAT). For collision attacks, a combination of logical and differential cryptanalysis was utilized. The work presents a comparison between various methods for reducing the SHA-256 compression function to SAT and evaluates their efficiency. As a result of the work, preimages for 17-
+    and 18-round SHA-256 compression functions were found for the first time as well as preimages for a weakened 19-round compression function. Basic differential paths were constructed, which facilitated faster finding of collisions for the 18-round compression function. Known differential paths were reduced in SAT leading to finding collisions for the 19-round compression function. The work demonstrates the possibility of combining two cryptanalysis methods to enhance the efficiency of analyzing cryptograp
   url: https://doi.org/10.17586/2226-1494-2025-25-3-428-437
   file_path: null
   tags:
@@ -500,31 +354,14 @@ papers:
   status: indexed
   notes: OpenAlex 自动检索条目；引用数 1；已分类，仍需核验原文。
 - slug: arxiv-2606-21779
-  title: 'FrogBard-512: Design and Experimental Evaluation of a Four-Voice Permutation-Based
-    Hash Function'
+  title: 'FrogBard-512: Design and Experimental Evaluation of a Four-Voice Permutation-Based Hash Function'
   authors: Victor Duarte Melo
   year: 2026
   venue: arXiv
   category: '1.2'
   subcategory: H
-  abstract: FrogBard-512 is an experimental 512-bit hash function based on a custom
-    2048-bit permutation organized as four 512-bit voices. The sequential mode uses
-    a 1024-bit rate, a 1024-bit capacity, 128-byte message blocks, and a 16-round
-    permutation. Each round combines public round constants, four AES-derived affine-equivalent
-    byte substitutions, ARX quarter-rounds, a parity-dependent cross-voice mixing
-    layer, and fixed lane permutations. The design also includes a separately domain-separated
-    tree mode with 1 MiB leaves, multithreaded processing, and an AVX2 backend for
-    four independent equal-length messages. This paper gives a self-contained description
-    of the construction, constant generation, padding, finalization, tree encoding,
-    implementation profiles, and conformance vectors. It also reports an experimental
-    evaluation covering fixed-vector tests, streaming equivalence, permutation inversion,
-    scalar and SIMD agreement, sanitizer runs, Valgrind-based memory and race analysis,
-    randomized API testing, libFuzzer, AFL++, reduced-round diffusion measurements,
-    and large-stream statistical testing with PractRand and Dieharder. The reported
-    results provide evidence of implementation consistency and the absence of obvious
-    statistical defects in the tested configurations. They do not establish collision
-    resistance, preimage resistance, indifferentiability, or structural security.
-    FrogBard-512 remains a research prototype and has not undergone independent cryptanalysis.
+  abstract: FrogBard-512 is an experimental 512-bit hash function based on a custom 2048-bit permutation organized as four 512-bit voices. The sequential mode uses a 1024-bit rate, a 1024-bit capacity, 128-byte message blocks, and a 16-round permutation. Each round combines public round constants, four AES-derived affine-equivalent byte substitutions, ARX quarter-rounds, a parity-dependent cross-voice mixing layer, and fixed lane permutations. The design also includes a separately domain-separated tree mode with 1 MiB leaves, multithreaded processing, and an AVX2 backend for four independent equal-length messages. This paper gives a self-contained description of the construction, constant generation, padding, finalization, tree encoding, implementation profiles, and conformance vectors. It also reports an experimental evaluation covering fixed-vector tests, streaming equivalence, permutation inversion, scalar and SIMD agreement, sanitizer runs, Valgrind-based memory and race analysis, randomized
+    API testing, libFuzzer, AFL++, reduced-round diffusion measurements, and large-stream statistical testing with PractRand and Dieharder. The reported results provide evidence of implementation consistency and the absence of obvious statistical defects in the tested configurations. They do not establish collision resistance, preimage resistance, indifferentiability, or structural security. FrogBard-512 remains a research prototype and has not undergone independent cryptanalysis.
   url: http://arxiv.org/abs/2606.21779v1
   file_path: null
   tags:
@@ -539,13 +376,7 @@ papers:
   venue: ePrint 2026/3050
   category: '4'
   subcategory: LLM-agent
-  abstract: 'Evaluating large batches of cryptographic submissions demands sustained
-    scrutiny across mathematical design, security proofs, concrete parameters, and
-    implementation code. Although large language model (LLM) agents have begun uncovering
-    genuine flaws in public competitions, general-purpose coding agents remain brittle
-    in cryptanalysis: they routinely miss implicit security notions and community
-    conventions, drift outside the intended parameter or threat-model scope, and lose
-    consistency...'
+  abstract: 'Evaluating large batches of cryptographic submissions demands sustained scrutiny across mathematical design, security proofs, concrete parameters, and implementation code. Although large language model (LLM) agents have begun uncovering genuine flaws in public competitions, general-purpose coding agents remain brittle in cryptanalysis: they routinely miss implicit security notions and community conventions, drift outside the intended parameter or threat-model scope, and lose consistency...'
   url: https://eprint.iacr.org/2026/3050
   file_path: null
   tags:
@@ -553,19 +384,13 @@ papers:
   status: indexed
   notes: 由 SymAgent 自动更新生成；更新时间 2026-11-25，已分类，仍需核验原文。
 - slug: eprint-2026-1687
-  title: 'Theoretical Open Problems in Symmetric Cryptography: Verifiable LLM-Guided
-    Analysis'
+  title: 'Theoretical Open Problems in Symmetric Cryptography: Verifiable LLM-Guided Analysis'
   authors: Yufei Yuan, Yaoda Hu, Yixin Zhang, Lei Zhang, Wenling Wu
   year: 2026
   venue: ePrint 2026/1687
   category: '4'
   subcategory: LLM-agent
-  abstract: "We present the Pilot--Sailor Framework, an LLM-guided system for studying\
-    \ theoretical open problems in symmetric cryptography. Pilot proposes intermediate\
-    \ statements and proof plans. Sailor attempts formal proofs, and the proof assistant\
-    \ admits only checked declarations to the verified context.\r\nWe apply this methodology\
-    \ to Boolean-function theory and symmetric cryptanalysis through fourteen mathematical\
-    \ case studies, comprising complete resolutions, corrected formulations, counterexamples,..."
+  abstract: "We present the Pilot--Sailor Framework, an LLM-guided system for studying theoretical open problems in symmetric cryptography. Pilot proposes intermediate statements and proof plans. Sailor attempts formal proofs, and the proof assistant admits only checked declarations to the verified context.\r\nWe apply this methodology to Boolean-function theory and symmetric cryptanalysis through fourteen mathematical case studies, comprising complete resolutions, corrected formulations, counterexamples,..."
   url: https://eprint.iacr.org/2026/1687
   file_path: null
   tags:
@@ -579,13 +404,7 @@ papers:
   venue: ePrint 2026/3229
   category: '1.2'
   subcategory: J
-  abstract: We present a practical preimage attack on the 31-step reduced MD5 compression
-    function for any fixed chaining value, including the standard RFC 1321 initialization
-    vector (IV). In the literature, Aumasson, Meier, and Mendel (SAC 2008 slides)
-    sketched a 31-step attack exploiting the single occurrence of M₁₂ at cost ≈ 2⁹⁶
-    compressions, while their paper gave a 32-step pseudo-preimage at ≈ 2⁹⁶ trials
-    with constrained chaining values. Working in the standard chaining-register notation
-    Qₜ, we...
+  abstract: We present a practical preimage attack on the 31-step reduced MD5 compression function for any fixed chaining value, including the standard RFC 1321 initialization vector (IV). In the literature, Aumasson, Meier, and Mendel (SAC 2008 slides) sketched a 31-step attack exploiting the single occurrence of M₁₂ at cost ≈ 2⁹⁶ compressions, while their paper gave a 32-step pseudo-preimage at ≈ 2⁹⁶ trials with constrained chaining values. Working in the standard chaining-register notation Qₜ, we...
   url: https://eprint.iacr.org/2026/3229
   file_path: null
   tags:
@@ -593,19 +412,13 @@ papers:
   status: indexed
   notes: 由 SymAgent 自动更新生成；更新时间 2026-12-09，已分类，仍需核验原文。
 - slug: eprint-2026-3118
-  title: Differential Fault Analysis and Reduced-Round Cube Cryptanalysis of Draco
-    V1
+  title: Differential Fault Analysis and Reduced-Round Cube Cryptanalysis of Draco V1
   authors: Akhilesh Siddhanti
   year: 2026
   venue: ePrint 2026/3118
   category: '1.1'
   subcategory: E
-  abstract: "Lightweight stream ciphers such as Draco V1 reduce volatile\r\nstorage\
-    \ by keeping the internal state small and reusing key bits dur-\r\ning keystream\
-    \ generation. This design motivates 2 questions: what alge-\r\nbraic relations\
-    \ remain after reduced initialization, and what can single-\r\nbit faults reveal\
-    \ after full initialization? We address these questions using\r\nchosen-IVqueriesanddifferentialfaultanalysis,respectively.Forreduced\r\
-    \ninitialization, exact Boolean differentiation and..."
+  abstract: "Lightweight stream ciphers such as Draco V1 reduce volatile\r\nstorage by keeping the internal state small and reusing key bits dur-\r\ning keystream generation. This design motivates 2 questions: what alge-\r\nbraic relations remain after reduced initialization, and what can single-\r\nbit faults reveal after full initialization? We address these questions using\r\nchosen-IVqueriesanddifferentialfaultanalysis,respectively.Forreduced\r\ninitialization, exact Boolean differentiation and..."
   url: https://eprint.iacr.org/2026/3118
   file_path: null
   tags:
@@ -613,20 +426,13 @@ papers:
   status: indexed
   notes: 由 SymAgent 自动更新生成；更新时间 2026-11-29，已分类，仍需核验原文。
 - slug: eprint-2026-1563
-  title: A Generalized Framework for Conditional Linear Cryptanalysis and Its Application
-    to AES-Like Ciphers
+  title: A Generalized Framework for Conditional Linear Cryptanalysis and Its Application to AES-Like Ciphers
   authors: Cheng Che, Tian Tian, Jing Yang, Fan Yang
   year: 2026
   venue: ePrint 2026/1563
   category: '1.1'
   subcategory: B
-  abstract: Conditional linear cryptanalysis represents an extension of linear cryptanalysis
-    and has been applied to DES and AES. Notably, it enables the construction of a
-    linear distinguisher for 4-round AES, which is considered unattainable through
-    standard linear cryptanalysis. The underlying principle is that the correlation
-    of a linear approximation can be improved when the data is restricted to a specific
-    subspace or subset, thereby allowing more effective linear cryptanalysis. The
-    critical...
+  abstract: Conditional linear cryptanalysis represents an extension of linear cryptanalysis and has been applied to DES and AES. Notably, it enables the construction of a linear distinguisher for 4-round AES, which is considered unattainable through standard linear cryptanalysis. The underlying principle is that the correlation of a linear approximation can be improved when the data is restricted to a specific subspace or subset, thereby allowing more effective linear cryptanalysis. The critical...
   url: https://eprint.iacr.org/2026/1563
   file_path: null
   tags:
@@ -640,25 +446,8 @@ papers:
   venue: PORTO@Iris
   category: '1.1'
   subcategory: A
-  abstract: 'Symmetric cryptography plays a key role in our daily lives, securing
-    the vast array of devices and applications we utilize, facilitating secure and
-    fast communications, as well as safeguarding data at rest. Motivated by the pursuit
-    of enhanced efficiency and robustness, researchers recently have worked on novel
-    designs for symmetric ciphers. A notable example is NIST''s call in 2019, which
-    introduced 56 candidates for the standardization of lightweight symmetric ciphers.
-    The evolution of these designs inevitably leads to the emergence of new attack
-    vectors, giving cryptanalysts two primary objectives: crafting specialized methods
-    to break novel designs, and developing automated frameworks for fast blackbox
-    analysis of symmetric ciphers to uncover possible weaknesses. This thesis focuses
-    on the latter aspect, drawing inspiration from Aron Gohr''s pioneering work presented
-    at CRYPTO 2019. Gohr demonstrated an attack on the SPECK cipher improving the
-    existing state of the art, employing neural networks with minimal prior knowledge
-    on the cipher structure. Expanding Gohr''s contributions, we first analyze what
-    we can expect from neural networks in symmetric cryptanalysis. Subsequently, we
-    analyze why Gohr''s approach excelled in the case of the SPECK cipher but encountered
-    limitations with other designs. This investigation results in the formulation
-    of a comprehensive framework for analyzing symmetric ciphers in the context of
-    differential cryptanalysis by means of neural networks. T'
+  abstract: 'Symmetric cryptography plays a key role in our daily lives, securing the vast array of devices and applications we utilize, facilitating secure and fast communications, as well as safeguarding data at rest. Motivated by the pursuit of enhanced efficiency and robustness, researchers recently have worked on novel designs for symmetric ciphers. A notable example is NIST''s call in 2019, which introduced 56 candidates for the standardization of lightweight symmetric ciphers. The evolution of these designs inevitably leads to the emergence of new attack vectors, giving cryptanalysts two primary objectives: crafting specialized methods to break novel designs, and developing automated frameworks for fast blackbox analysis of symmetric ciphers to uncover possible weaknesses. This thesis focuses on the latter aspect, drawing inspiration from Aron Gohr''s pioneering work presented at CRYPTO 2019. Gohr demonstrated an attack on the SPECK cipher improving the existing state of the art,
+    employing neural networks with minimal prior knowledge on the cipher structure. Expanding Gohr''s contributions, we first analyze what we can expect from neural networks in symmetric cryptanalysis. Subsequently, we analyze why Gohr''s approach excelled in the case of the SPECK cipher but encountered limitations with other designs. This investigation results in the formulation of a comprehensive framework for analyzing symmetric ciphers in the context of differential cryptanalysis by means of neural networks. T'
   url: https://openalex.org/W7217901059
   file_path: null
   tags:
@@ -675,29 +464,11 @@ papers:
   title: Automatic MILP-based Impossible Differential Security Cryptanalysis of RAIN-64
   authors: Huacheng Zhang, Yiyu Wu, Guanglun Huang
   year: 2024
-  venue: IEEE International Conference on Frontiers Technology of Information and
-    Computer (ICFTIC)
+  venue: IEEE International Conference on Frontiers Technology of Information and Computer (ICFTIC)
   category: '1.1'
   subcategory: A
-  abstract: Impossible differential cryptanalysis is an efficient cryptanalysis method
-    in the field of block ciphers, and Mixed Integer Linear Programming (MILP) is
-    widely used in the automatic search for impossible differentials (IDs) characteristics.
-    In this paper, we study the two-dimensional binary impossible differential model
-    which proposed by Liu et al. Based on this model, we add a new state difference
-    to obtain an improved version. The new model can provide a more detailed process
-    of the changes in state differences in the impossible differential trail. At the
-    same time, in terms of applicability, our model is suitable for AES-like ciphers
-    with SPN structures in block ciphers. RAIN is a lightweight block cipher with
-    a SP-network structure that ensures security while also considering implementation
-    at both the software and hardware levels. Compared to the previous model's search
-    for impossible differential characteristics of RAIN-64, our improved model identified
-    one additional round of impossible differential characteristics. In the new model,
-    we determined the 6-round and 7-round impossible differential characteristics
-    of RAIN-64, finding a total of 23,468 characteristics for 6 rounds and 152 characteristics
-    for 7 rounds. Additionally, utilizing the key schedule and key-bridging techniques
-    of RAIN-64, We proposed a 10-round impossible differential attack (IDA) on RAIN-64,
-    where the time complexity and data complexity of the attack are 2124.07and 252.
-    Therefore, we have conclude
+  abstract: Impossible differential cryptanalysis is an efficient cryptanalysis method in the field of block ciphers, and Mixed Integer Linear Programming (MILP) is widely used in the automatic search for impossible differentials (IDs) characteristics. In this paper, we study the two-dimensional binary impossible differential model which proposed by Liu et al. Based on this model, we add a new state difference to obtain an improved version. The new model can provide a more detailed process of the changes in state differences in the impossible differential trail. At the same time, in terms of applicability, our model is suitable for AES-like ciphers with SPN structures in block ciphers. RAIN is a lightweight block cipher with a SP-network structure that ensures security while also considering implementation at both the software and hardware levels. Compared to the previous model's search for impossible differential characteristics of RAIN-64, our improved model identified one additional round
+    of impossible differential characteristics. In the new model, we determined the 6-round and 7-round impossible differential characteristics of RAIN-64, finding a total of 23,468 characteristics for 6 rounds and 152 characteristics for 7 rounds. Additionally, utilizing the key schedule and key-bridging techniques of RAIN-64, We proposed a 10-round impossible differential attack (IDA) on RAIN-64, where the time complexity and data complexity of the attack are 2124.07and 252. Therefore, we have conclude
   url: https://doi.org/10.1109/icftic64248.2024.10913125
   file_path: null
   tags:
@@ -714,8 +485,7 @@ papers:
   title: Truncated Differential and Differential-Linear Cryptanalysis of Gaston
   authors: Aslı Başak Civek, Cihangir Tezcan
   year: 2026
-  venue: 2026 19th International Conference on Information Security and Cryptology
-    (ISCTürkiye)
+  venue: 2026 19th International Conference on Information Security and Cryptology (ISCTürkiye)
   category: '1.1'
   subcategory: C
   abstract: ''
@@ -733,25 +503,8 @@ papers:
   venue: Cybersecurity
   category: '4'
   subcategory: tooling
-  abstract: The security analysis of symmetric ciphers is a time-consuming and labor-intensive
-    process that traditionally relies on manual derivation and mathematical modeling
-    for specific algorithms. This paper introduces a fully automated analysis software
-    framework designed to evaluate the security of any round-based symmetric cipher
-    constructed from common primitives like S-boxes, bit permutations, and XOR operations.
-    Our approach leverages the LLVM compiler infrastructure and the KLEE symbolic
-    execution engine to automatically convert C implementations of cryptographic algorithms
-    into a structured representation of state bits and update functions. By employing
-    a frontend that uses custom annotations to identify round functions, it translates
-    the algorithm into a series of Bit Expressions, and we introduce multiple modular
-    backends that process those Expressions to applicable form of performing various
-    types of analyzing methods. We demonstrate the tool’s effectiveness by implementing
-    a differential and linear cryptanalysis backend with help of SAT solver, Division
-    Property integral cryptanalysis backend with help of MILP solver, and a degree
-    estimation backend based on Numeric Mapping method. As an experimental result,
-    we apply these automated analysis techniques to several finalists from the NIST
-    Lightweight Cryptography (LWC) competition, successfully reproducing and improving
-    some existing cryptanalytic results. This work significantly lowers the barrier
-    for cryptographic researc
+  abstract: The security analysis of symmetric ciphers is a time-consuming and labor-intensive process that traditionally relies on manual derivation and mathematical modeling for specific algorithms. This paper introduces a fully automated analysis software framework designed to evaluate the security of any round-based symmetric cipher constructed from common primitives like S-boxes, bit permutations, and XOR operations. Our approach leverages the LLVM compiler infrastructure and the KLEE symbolic execution engine to automatically convert C implementations of cryptographic algorithms into a structured representation of state bits and update functions. By employing a frontend that uses custom annotations to identify round functions, it translates the algorithm into a series of Bit Expressions, and we introduce multiple modular backends that process those Expressions to applicable form of performing various types of analyzing methods. We demonstrate the tool’s effectiveness by implementing
+    a differential and linear cryptanalysis backend with help of SAT solver, Division Property integral cryptanalysis backend with help of MILP solver, and a degree estimation backend based on Numeric Mapping method. As an experimental result, we apply these automated analysis techniques to several finalists from the NIST Lightweight Cryptography (LWC) competition, successfully reproducing and improving some existing cryptanalytic results. This work significantly lowers the barrier for cryptographic researc
   url: https://doi.org/10.1186/s42400-026-00556-9
   file_path: null
   tags:
@@ -771,13 +524,7 @@ papers:
   venue: ePrint 2026/3157
   category: '1.3'
   subcategory: K
-  abstract: The resistance of S-boxes to differential and linear cryptanalysis is
-    commonly evaluated through differential uniformity and linearity. However, for
-    ciphers with limited diffusion layers, such as bit permutations, their differential
-    and linear branch numbers (DBN and LBN) provide important complementary criteria.
-    While these quantities have been extensively studied for linear functions, especially
-    through the notion of MDS functions, this work aims at studying them in the nonlinear
-    and...
+  abstract: The resistance of S-boxes to differential and linear cryptanalysis is commonly evaluated through differential uniformity and linearity. However, for ciphers with limited diffusion layers, such as bit permutations, their differential and linear branch numbers (DBN and LBN) provide important complementary criteria. While these quantities have been extensively studied for linear functions, especially through the notion of MDS functions, this work aims at studying them in the nonlinear and...
   url: https://eprint.iacr.org/2026/3157
   file_path: null
   tags:
@@ -791,17 +538,7 @@ papers:
   venue: ePrint 2026/1672
   category: '1.3'
   subcategory: K
-  abstract: Large-state ARX-based S-boxes have become a key component of modern lightweight
-    cryptographic designs, yet deriving tight security bounds for their differential
-    and linear properties remains challenging. In this paper, we study the security
-    of Alzette, the 64-bit ARX-based S-box used in the SPARKLE permutation, and present
-    a general framework for the analysis and design of large-state ARX S-boxes. We
-    introduce SMCS, a hybrid search strategy that combines MILP-based optimization
-    with SMT-based model checking, enabling tight bounds on maximum expected differential
-    probabilities and linear correlations. We refine existing bounds for Alzette and
-    establish tight linear bounds (resp. differential bounds) for up to 15 rounds
-    (resp. 14 rounds). We also present the first bit-based SMT model for optimal long-trail
-    decomposition and apply it to derive more accurate bounds for SPARX-128 and SPARKLE.
+  abstract: Large-state ARX-based S-boxes have become a key component of modern lightweight cryptographic designs, yet deriving tight security bounds for their differential and linear properties remains challenging. In this paper, we study the security of Alzette, the 64-bit ARX-based S-box used in the SPARKLE permutation, and present a general framework for the analysis and design of large-state ARX S-boxes. We introduce SMCS, a hybrid search strategy that combines MILP-based optimization with SMT-based model checking, enabling tight bounds on maximum expected differential probabilities and linear correlations. We refine existing bounds for Alzette and establish tight linear bounds (resp. differential bounds) for up to 15 rounds (resp. 14 rounds). We also present the first bit-based SMT model for optimal long-trail decomposition and apply it to derive more accurate bounds for SPARX-128 and SPARKLE.
   url: https://eprint.iacr.org/2026/1672
   file_path: null
   tags:

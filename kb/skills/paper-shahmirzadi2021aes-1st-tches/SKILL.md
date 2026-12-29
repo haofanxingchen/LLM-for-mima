@@ -18,7 +18,7 @@ tags: [paper-reproduction, AES, AES-192-GCM, AES-256-EAX, side-channel-masking, 
 
 ## 3. 平台复现方案与实测结果（已独立复核 `verified=True`）
 - **复现模块**：`src/symagent/analysis/paper_repro_batch32.py::_repro_shahmirzadi2021aes_1st`（确定性实时计算与自动断言核验）。
-- **实测耗时**：`0.003s`（命令：`symagent repro-paper shahmirzadi2021aes-1st-tches`）。
+- **实测耗时**：`0.002s`（命令：`symagent repro-paper shahmirzadi2021aes-1st-tches`）。
 - **实测核心指标**：
   - `verified`: `True`
   - `aes256_eax_and_sbox_ok`: `True`

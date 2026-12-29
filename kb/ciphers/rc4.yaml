@@ -12,41 +12,42 @@ cipher:
   description: Ron Rivest 于 1987 年设计的经典字节级动态置换流密码 RC4（ARCFOUR）。由 256 步密钥调度算法（KSA）与伪随机生成算法（PRGA）构成。因密钥流存在显著单字节与双字节统计偏差（Fluhrer-Mantin-Shamir 2001、AlFardan 等 USENIX 2013、Vanhoef-Piessens USENIX 2015 NOMORE），已被 RFC 7465 全面禁止用于 TLS。
   spec:
     key_bits: 128
-    key_bits_range: "8..2048"
+    key_bits_range: 8..2048
     state_bytes: 256
     rounds: 256
-    round_function: "KSA 执行 256 次置换交换；PRGA 每步更新 i=(i+1)&255, j=(j+S[i])&255，交换 S[i],S[j] 并输出 S[(S[i]+S[j])&255]。"
-    round_constants: "无外部轮常量；KSA 初始状态固定为恒等字节置换 S[i] = i（i = 0..255）。"
+    round_function: KSA 执行 256 次置换交换；PRGA 每步更新 i=(i+1)&255, j=(j+S[i])&255，交换 S[i],S[j] 并输出 S[(S[i]+S[j])&255]。
+    round_constants: 无外部轮常量；KSA 初始状态固定为恒等字节置换 S[i] = i（i = 0..255）。
+  notes: Prohibited legacy stream cipher (IETF RFC 7465 bans RC4 in TLS); vulnerable to Fluhrer-Mantin-Shamir (2001) and AlFardan et al. (2013) keystream biases. Retained strictly as a stream-cryptanalysis benchmark.
 variants:
-  - name: RC4-40
-    block_bits: 0
-    key_bits: 40
-    rounds: 256
-    notes: "RFC 6229 40 位密钥测试变体"
-  - name: RC4-128
-    block_bits: 0
-    key_bits: 128
-    rounds: 256
-    notes: "传统 TLS/WEP 128 位密钥配置（已被 RFC 7465 废弃）"
+- name: RC4-40
+  block_bits: 0
+  key_bits: 40
+  rounds: 256
+  notes: RFC 6229 40 位密钥测试变体
+- name: RC4-128
+  block_bits: 0
+  key_bits: 128
+  rounds: 256
+  notes: 传统 TLS/WEP 128 位密钥配置（已被 RFC 7465 废弃）
 components:
-  - kind: permutation
-    name: RC4 256-Byte KSA/PRGA Dynamic S-box
-    source: Rivest 1987 / RFC 6229
-    spec:
-      state_entries: 256
-      ksa_steps: 256
+- kind: permutation
+  name: RC4 256-Byte KSA/PRGA Dynamic S-box
+  source: Rivest 1987 / RFC 6229
+  spec:
+    state_entries: 256
+    ksa_steps: 256
 test_vectors:
-  - variant: RC4-40
-    key_hex: "0102030405"
-    plaintext_hex: "00000000000000000000000000000000"
-    ciphertext_hex: "b2396305f03dc027ccc3524a0a1118a8"
-    source: IETF RFC 6229 §2 Official RC4 40-bit Key Test Vector (offset 0)
-    verified: true
-    notes: "RFC 6229 官方 40 位密钥偏移 0 密钥流向量，与 PyCryptodome 交叉核验通过。"
-  - variant: RC4-128
-    key_hex: "0102030405060708090a0b0c0d0e0f10"
-    plaintext_hex: "00000000000000000000000000000000"
-    ciphertext_hex: "9ac7cc9a609d1ef7b2932899cde41b97"
-    source: IETF RFC 6229 Official RC4 128-bit Key Test Vector (offset 0)
-    verified: true
-    notes: "RFC 6229 官方 128 位密钥测试向量，加解密双向核验通过。"
+- variant: RC4-40
+  key_hex: '0102030405'
+  plaintext_hex: '00000000000000000000000000000000'
+  ciphertext_hex: b2396305f03dc027ccc3524a0a1118a8
+  source: IETF RFC 6229 §2 Official RC4 40-bit Key Test Vector (offset 0)
+  verified: true
+  notes: RFC 6229 官方 40 位密钥偏移 0 密钥流向量，与 PyCryptodome 交叉核验通过。
+- variant: RC4-128
+  key_hex: 0102030405060708090a0b0c0d0e0f10
+  plaintext_hex: '00000000000000000000000000000000'
+  ciphertext_hex: 9ac7cc9a609d1ef7b2932899cde41b97
+  source: IETF RFC 6229 Official RC4 128-bit Key Test Vector (offset 0)
+  verified: true
+  notes: RFC 6229 官方 128 位密钥测试向量，加解密双向核验通过。

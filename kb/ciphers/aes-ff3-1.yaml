@@ -2,17 +2,14 @@ cipher:
   slug: aes-ff3-1
   name: AES-FF3-1 (Deprecated)
   family: block
-  structure: 8-Round Split-Tweak Unbalanced Feistel FPE over AES-128 (Deprecated Feb
-    2025)
+  structure: 8-Round Split-Tweak Unbalanced Feistel FPE over AES-128 (Deprecated Feb 2025)
   block_bits: 128
   key_bits: 128
   rounds: 8
   year: 2019
   standard: NIST SP 800-38G Draft Rev.1 FF3-1 (WITHDRAWN Feb 2025 — Use AES-FF1)
   verified: true
-  description: 曾用于格式保留加密的 8 轮分裂 Tweak Feistel 模式 FF3/FF3-1，因 Durak–Vaudenay (CRYPTO
-    2017) 滑动攻击与 Hoang–Tessaro–Trieu (CRYPTO 2018) 小域攻击已于 2025 年 2 月被 NIST SP 800-38G
-    Rev.1 (2PD) 正式移除；本平台保留作为与 AES-FF1 的对比教学与攻防基准。
+  description: 曾用于格式保留加密的 8 轮分裂 Tweak Feistel 模式 FF3/FF3-1，因 Durak–Vaudenay (CRYPTO 2017) 滑动攻击与 Hoang–Tessaro–Trieu (CRYPTO 2018) 小域攻击已于 2025 年 2 月被 NIST SP 800-38G Rev.1 (2PD) 正式移除；本平台保留作为与 AES-FF1 的对比教学与攻防基准。
   spec:
     block_bits: 128
     key_bits: 128
@@ -21,6 +18,7 @@ cipher:
     key_schedule: 字节反转密钥 REV(K) 的 AES-128 轮密钥扩展。
     round_constants: 轮索引 i∈[0..7] 与拆分调柄异或。
     linear_layer: AES MixColumns 与 8 轮 Feistel 分支交换。
+  notes: 'Withdrawn FPE mode: NIST formally withdrew FF3 and FF3-1 in SP 800-38G Rev.1 (2025) following Durak-Vaudenay (CRYPTO 2017) and Hoang-Tessaro-Thiruvengadam (CRYPTO 2018) small-domain attacks; migrate to AES-FF1.'
 variants:
 - name: AES-128-FF3-1-Radix10
   block_bits: 128

@@ -20,6 +20,7 @@ cipher:
     round_constants: 循环移位表 [1,1,2,2,2,2,2,2,1,2,2,2,2,2,2,1]；无独立轮常数表
     linear_layer: E 扩展置换、P 置换、初始/逆初始置换
     rounds_note: 16 轮 Feistel；有效密钥 56 比特
+  notes: Withdrawn legacy cipher (NIST FIPS 46-3 withdrawn 2005); 56-bit key is practically broken by exhaustive search, differential (Biham-Shamir 1992), and linear (Matsui 1994) cryptanalysis. Retained strictly as a cryptanalytic benchmark.
 variants:
 - name: DES
   block_bits: 64

@@ -4252,8 +4252,8 @@ def build_parser() -> argparse.ArgumentParser:
     br_p.add_argument("--json", action="store_true")
     br_p.set_defaults(func=cmd_blind_review)
 
-    fr_p = sub.add_parser("attack-frontier", help="📊 查看全部 145 个算法或指定算法的最新已知最佳攻击复杂度前沿与论文出处")
-    fr_p.add_argument("cipher", nargs="?", default=None, help="可选算法 slug（省略则列出全部 145 个算法）")
+    fr_p = sub.add_parser("attack-frontier", help="📊 查看全库已注册算法或指定算法的最新已知最佳攻击复杂度前沿与论文出处")
+    fr_p.add_argument("cipher", nargs="?", default=None, help="可选算法 slug（省略则列出全库全部算法）")
     fr_p.add_argument("--json", action="store_true")
     fr_p.set_defaults(func=cmd_attack_frontier)
 
@@ -4428,7 +4428,7 @@ def build_parser() -> argparse.ArgumentParser:
     ml_p.add_argument("--json", action="store_true")
     ml_p.set_defaults(func=cmd_mode_lab)
 
-    kba_p = sub.add_parser("kb-audit", help="🔍 16 维度知识库真实性、去重、一致性、全图谱零孤立与标准时效性自动核查")
+    kba_p = sub.add_parser("kb-audit", help="🔍 17 维度知识库真实性、去重、摘要/期刊卫生、全图谱零孤立与标准时效性自动核查")
     kba_p.add_argument("--json", action="store_true")
     kba_p.set_defaults(func=cmd_kb_audit)
 
