@@ -766,6 +766,7 @@ def search_linear(spec: SpnSpec, rounds: int, objective: str = "weight",
     solver = cp_model.CpSolver()
     solver.parameters.max_time_in_seconds = max(1.0, float(timeout))
     solver.parameters.num_search_workers = max(1, int(workers))
+    solver.parameters.random_seed = 2026
     if verbose:
         solver.parameters.log_search_progress = True
     status_code = solver.Solve(model.model)
@@ -852,6 +853,7 @@ def search(spec: SpnSpec, rounds: int, objective: str = "weight",
     solver = cp_model.CpSolver()
     solver.parameters.max_time_in_seconds = max(1.0, float(timeout))
     solver.parameters.num_search_workers = max(1, int(workers))
+    solver.parameters.random_seed = 2026
     if verbose:
         solver.parameters.log_search_progress = True
     status_code = solver.Solve(model.model)

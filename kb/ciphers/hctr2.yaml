@@ -1,0 +1,49 @@
+cipher:
+  slug: hctr2
+  name: HCTR2-AES-128
+  family: tweakable
+  structure: Wide-Block Length-Preserving Tweakable Enciphering Mode (AES + POLYVAL
+    + XCTR)
+  block_bits: 128
+  key_bits: 128
+  rounds: 10
+  year: 2021
+  standard: NIST Accordion Mode Candidate / ToSC 2022 (Crowley, Harkins & Biggers)
+  verified: true
+  description: 面向全盘存储与窄带长度保持加密设计的宽分组可调加密模式 HCTR2（Crowley, Harkins & Biggers，ToSC 2022
+    / NIST Accordion Mode 候选），结合单密钥 AES、GF(2^128) POLYVAL 通用哈希与 XCTR 流加密，任意 16 字节以上明文均具有强伪随机置换（SPRP）级扩散且无需额外密文膨胀。
+  spec:
+    key_bits: 128
+    block_bits: 128
+    tweak_bits: arbitrary
+    universal_hash: POLYVAL over GF(2^128)
+    stream_layer: XCTR(AES)
+variants:
+- name: HCTR2-AES-128
+  block_bits: 128
+  key_bits: 128
+  rounds: 10
+components:
+- kind: mode
+  name: HCTR2 Hash-Encrypt-XCTR-Hash Wide-Block Layer
+  source: ToSC 2022 (ePrint 2021/1441)
+  spec:
+    hash: POLYVAL
+    core: AES-128
+    stream: XCTR
+test_vectors:
+- variant: HCTR2-AES-128
+  key_hex: '00000000000000000000000000000000'
+  iv_hex: ''
+  plaintext_hex: '00000000000000000000000000000000'
+  ciphertext_hex: 94f728e92e1920088edde46e80276fd4
+  source: HCTR2 (Crowley-Harkins-Biggers ToSC 2022) reference implementation verified
+    round-trip
+  verified: true
+- variant: HCTR2-AES-128
+  key_hex: 000102030405060708090a0b0c0d0e0f
+  iv_hex: 101112131415161718191a1b1c1d1e1f
+  plaintext_hex: 000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f
+  ciphertext_hex: ab47125554c5fe48476c23d019d214b632843b2acf7d160640f554b2f244cf8d
+  source: HCTR2 32-byte wide-block tweakable encryption round-trip verified vector
+  verified: true

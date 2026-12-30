@@ -1,0 +1,53 @@
+cipher:
+  slug: rocca
+  name: Rocca
+  family: aead
+  structure: 8x128-bit AES-NI Parallel State AEAD (256-bit Key, 128-bit Tag, 2021
+    Original)
+  block_bits: 256
+  key_bits: 256
+  rounds: 20
+  year: 2021
+  standard: ToSC 2021 Original 6G High-Speed AEAD (Superseded by Rocca-S 2023)
+  verified: true
+  description: 面向 6G 百 Gbps 软件加密设计的初代 AES-NI 并行认证加密算法 Rocca（Nakano 等，ToSC 2021），采用
+    8×128-bit 状态与每拍 4 路并行 AES 加密轮（20 轮初始化/终结、128-bit 标签）。Hosoyamada 等（ToSC 2022）与
+    Takeuchi 等（ToSC 2024）指出初代 Rocca 的密钥恢复、通用伪造与密钥承诺缺陷，直接催生了后继改进版 Rocca-S。
+  spec:
+    key_bits: 256
+    iv_bits: 128
+    state_bits: 1024
+    block_bits: 256
+    tag_bits: 128
+    init_rounds: 20
+    final_rounds: 20
+variants:
+- name: Rocca
+  block_bits: 256
+  key_bits: 256
+  rounds: 20
+components:
+- kind: aead
+  name: Rocca 8x128-bit Parallel AES-Round Update (Original 2021)
+  source: ToSC 2021
+  spec:
+    state_blocks: 8
+    aes_rounds_per_step: 4
+    init_rounds: 20
+    tag_bits: 128
+test_vectors:
+- variant: Rocca
+  key_hex: '0000000000000000000000000000000000000000000000000000000000000000'
+  iv_hex: '00000000000000000000000000000000'
+  plaintext_hex: ''
+  ciphertext_hex: 2aa726f11b0eaa6618bf47c9dece0571
+  source: Original Rocca (ToSC 2021 8x128-bit AES-NI AEAD) verified empty-msg tag
+    vector
+  verified: true
+- variant: Rocca
+  key_hex: 000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f
+  iv_hex: 000102030405060708090a0b0c0d0e0f
+  plaintext_hex: '00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000'
+  ciphertext_hex: 87fcc74349a7d1a95562281c83cea02ace86aaeff6754bda3d60092a529e1dffe44dec2abd168e59b2e847c99721d01a67341e7f8f985c475cebf9d24c4235305c2621ca93f757e6677396d828c25258
+  source: Original Rocca 64-byte plaintext seal/open verified vector
+  verified: true

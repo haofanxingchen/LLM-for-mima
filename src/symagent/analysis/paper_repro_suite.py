@@ -1481,14 +1481,22 @@ def classify_reproduction_tier(slug: str, meta: Dict[str, Any]) -> Dict[str, str
         "groebner", "gröbner", "u-method", "infeasible", "search_differential", "search_linear",
         "prove_spn", "prove_gfn", "solve_tweakey", "biclique", "gf(2^128)", "invisible salamander",
         "forbidden attack", "poly1305", "cico", "key_recovery_stitch", "kat", "官方测试向量",
-        "official vector", "rfc ", "sp 800-", "fips ", "3gpp", "gost r",
+        "official vector", "rfc ", "sp 800-", "fips ", "3gpp", "gost r", "ts 35.",
+        "iso/iec", "gb/t", "gm/t",
+        "impossible_zc_analyzer", "invariant_subspace_prover", "algebraic_slide_prover",
+        "fpe_cryptanalysis_lab", "sponge_zk_cryptanalysis_lab", "quantum_analyzer",
+        "zk_algebraic_solver", "aead_mode_security_lab", "telecom_kdf_mode_lab",
+        "sidechannel_masking_fault_lab", "key_wrap_xts_committing_lab", "rebound_analyzer",
+        "mitm_analyzer", "tweakey_analyzer", "arx_dl_analyzer", "spn.search", "arx_trails",
+        "encrypt_block(", "decrypt_block(", ".seal(", ".open(", "round-trip",
     )
     tier2_markers = (
         "缩减轮", "reduced-round", "reduced round", "empirical", "实证", "采样", "sample",
         "cube", "立方", "boomerang", "回旋镖", "differential-linear", "差分-线性", "integral",
         "积分", "neural", "神经", "side-channel", "dfa", "cpa", "sifa", "masking", "掩码",
         "fault", "故障", "avalanche", "雪崩", "collision", "碰撞", "preimage", "原像", "slide",
-        "滑动", "padding oracle", "forgery", "伪造",
+        "滑动", "padding oracle", "forgery", "伪造", "keystream", "密钥流", "for _ in range",
+        "random.random", "quantum_circuit_depth", "grover", "simon",
     )
     if any(m in hay for m in tier1_markers):
         return {

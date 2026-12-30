@@ -1241,6 +1241,7 @@ def stream_copilot_request(
     mode: str = "auto",
     max_tool_rounds: int = 10,
     model_override: Optional[str] = None,
+    session_id: Optional[int] = None,
     workspace: Optional[Path] = None,
 ):
     """Generator yielding real-time SSE event dicts for Copilot (thinking tokens, tool calls, local steps, final report)."""
@@ -1265,6 +1266,7 @@ def stream_copilot_request(
         "understanding": info,
         "plan": plan,
         "llm_status": llm_info,
+        "resumed_session_id": session_id,
     }
 
     engine_used = "local-autonomous"
@@ -1301,9 +1303,10 @@ def stream_copilot_request(
                 try:
                     box["ag"] = run_agent(
                         wconn,
-                        goal=pre_brief,
+                        goal=pre_brief if session_id is None else clean_prompt,
                         max_tool_rounds=int(max_tool_rounds),
                         model_override=model_override,
+                        session_id=session_id,
                         stream=True,
                         on_event=ev_q.put,
                     )
@@ -1340,9 +1343,10 @@ def stream_copilot_request(
             try:
                 ag = run_agent(
                     conn,
-                    goal=pre_brief,
+                    goal=pre_brief if session_id is None else clean_prompt,
                     max_tool_rounds=int(max_tool_rounds),
                     model_override=model_override,
+                    session_id=session_id,
                     stream=True,
                     on_event=collected.append,
                 )
@@ -1542,6 +1546,7 @@ def execute_copilot_request(
     plan_only: bool = False,
     max_tool_rounds: int = 10,
     model_override: Optional[str] = None,
+    session_id: Optional[int] = None,
     workspace: Optional[Path] = None,
 ) -> Dict[str, Any]:
     """Plan and autonomously execute a natural-language cryptanalysis request."""
@@ -1593,9 +1598,10 @@ def execute_copilot_request(
             )
             ag = run_agent(
                 conn,
-                goal=pre_brief,
+                goal=pre_brief if session_id is None else clean_prompt,
                 max_tool_rounds=int(max_tool_rounds),
                 model_override=model_override,
+                session_id=session_id,
             )
             agent_session_id = ag.get("session_id")
             if ag.get("status") in ("completed", "max_rounds"):
@@ -1706,6 +1712,7 @@ def stream_copilot_request(
     mode: str = "auto",
     max_tool_rounds: int = 10,
     model_override: Optional[str] = None,
+    session_id: Optional[int] = None,
     workspace: Optional[Path] = None,
 ):
     """Generator yielding real-time SSE event dicts for Copilot (thinking tokens, tool calls, local steps, final report)."""
@@ -1730,6 +1737,7 @@ def stream_copilot_request(
         "understanding": info,
         "plan": plan,
         "llm_status": llm_info,
+        "resumed_session_id": session_id,
     }
 
     engine_used = "local-autonomous"
@@ -1766,9 +1774,10 @@ def stream_copilot_request(
                 try:
                     box["ag"] = run_agent(
                         wconn,
-                        goal=pre_brief,
+                        goal=pre_brief if session_id is None else clean_prompt,
                         max_tool_rounds=int(max_tool_rounds),
                         model_override=model_override,
+                        session_id=session_id,
                         stream=True,
                         on_event=ev_q.put,
                     )
@@ -1805,9 +1814,10 @@ def stream_copilot_request(
             try:
                 ag = run_agent(
                     conn,
-                    goal=pre_brief,
+                    goal=pre_brief if session_id is None else clean_prompt,
                     max_tool_rounds=int(max_tool_rounds),
                     model_override=model_override,
+                    session_id=session_id,
                     stream=True,
                     on_event=collected.append,
                 )

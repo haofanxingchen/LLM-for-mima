@@ -1,0 +1,51 @@
+cipher:
+  slug: aegis-128x2
+  name: AEGIS-128X2
+  family: aead
+  structure: 2-Lane Parallel 8x128-bit AES-Round Vectorized AEAD (512-bit/step)
+  block_bits: 512
+  key_bits: 128
+  rounds: 10
+  year: 2024
+  standard: IRTF RFC 10032 Family / High-Throughput SIMD AEAD
+  verified: true
+  description: AEGIS 家族面向 AVX2/VAES/NEON 向量化指令集设计的 2 路并行高速认证加密算法 AEGIS-128X2，并行维护两条域分离的
+    8×128-bit AEGIS-128L 状态通道，每拍处理 64 字节（512 比特）数据并在终结阶段异或两条通道输出 128-bit 认证标签。
+  spec:
+    key_bits: 128
+    iv_bits: 128
+    lanes: 2
+    state_bits: 2048
+    init_rounds: 10
+    final_rounds: 7
+    tag_bits: 128
+variants:
+- name: AEGIS-128X2
+  block_bits: 512
+  key_bits: 128
+  rounds: 10
+components:
+- kind: aead
+  name: AEGIS-128X2 Dual-Lane Parallel AES State Update
+  source: IRTF RFC 10032 Family
+  spec:
+    lanes: 2
+    blocks_per_lane: 8
+    init_rounds: 10
+    final_rounds: 7
+test_vectors:
+- variant: AEGIS-128X2
+  key_hex: '00000000000000000000000000000000'
+  iv_hex: '00000000000000000000000000000000'
+  plaintext_hex: ''
+  ciphertext_hex: c191fc4ff59f0a67cc01d2bcb6715095
+  source: AEGIS-128X2 (IRTF RFC 10032 family 2-lane SIMD) reference implementation
+    verified vector
+  verified: true
+- variant: AEGIS-128X2
+  key_hex: 000102030405060708090a0b0c0d0e0f
+  iv_hex: 101112131415161718191a1b1c1d1e1f
+  plaintext_hex: '00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000'
+  ciphertext_hex: 6bf229247244dfbfe32d854a0e851646d1af4fc19dc46a1bf71229546b6eb222d02b6ea5bc4f4cbe1e7504612f49cadee851810520670b7fb013edf83ffb3016fde515e58e0d25809dc7a1eb52e42ee5
+  source: AEGIS-128X2 64-byte full-lane block seal/open verified vector
+  verified: true

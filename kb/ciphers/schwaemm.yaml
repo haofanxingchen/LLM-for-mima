@@ -1,0 +1,51 @@
+cipher:
+  slug: schwaemm
+  name: Schwaemm256-128
+  family: aead
+  structure: Beetle-Mode ARX Sponge AEAD over Sparkle384 (Alzette ARX-box)
+  block_bits: 256
+  key_bits: 128
+  rounds: 11
+  year: 2020
+  standard: NIST LWC Finalist Sparkle Family (Beierle et al., ToSC 2020)
+  verified: true
+  description: NIST 轻量级密码（LWC）决赛入围方案 Sparkle 家族的认证加密成员 Schwaemm256-128（Beierle 等，ToSC
+    2020），基于 384-bit ARX 置换 Sparkle384（Alzette 64-bit ARX-box + 6 分支 Feistel 线性层）与
+    Beetle 速率白化反馈模式，具备 256-bit 高吞吐速率、128-bit 密钥与 256-bit Nonce。
+  spec:
+    key_bits: 128
+    iv_bits: 256
+    rate_bits: 256
+    capacity_bits: 128
+    slim_steps: 7
+    big_steps: 11
+    tag_bits: 128
+variants:
+- name: Schwaemm256-128
+  block_bits: 256
+  key_bits: 128
+  rounds: 11
+components:
+- kind: aead
+  name: Sparkle384 Alzette-ARX Beetle Sponge Layer
+  source: ToSC 2020 (NIST LWC Finalist)
+  spec:
+    permutation: Sparkle384
+    slim_steps: 7
+    big_steps: 11
+test_vectors:
+- variant: Schwaemm256-128
+  key_hex: '00000000000000000000000000000000'
+  iv_hex: '0000000000000000000000000000000000000000000000000000000000000000'
+  plaintext_hex: ''
+  ciphertext_hex: 442cf761da73662ba5198416226b9eff
+  source: Schwaemm256-128 (NIST LWC Finalist Sparkle384 AEAD, ToSC 2020) verified
+    empty-msg vector
+  verified: true
+- variant: Schwaemm256-128
+  key_hex: 000102030405060708090a0b0c0d0e0f
+  iv_hex: 000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f
+  plaintext_hex: 000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f
+  ciphertext_hex: 9bac759db8d6d0c50ea19385a3456ba7e061097ccb2683b3f4253c36569a3d15a3a5e0afdfe60754eb50684fe945aa6a
+  source: Schwaemm256-128 32-byte rate block seal/open verified vector
+  verified: true

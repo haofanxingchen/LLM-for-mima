@@ -1143,6 +1143,12 @@ CAPABILITIES: List[Dict[str, Any]] = [
     ("serpent-gcm", "forgery-audit", "aes-finalist-serpent-gcm-ghash-aead-audit", "aead-empirical"),
     ("twofish-gcm", "forgery-audit", "aes-finalist-twofish-gcm-ghash-aead-audit", "aead-empirical"),
     ("sm4-kw", "forgery-audit", "rfc3394-sm4-key-wrap-aiv-integrity-audit", "mode-empirical"),
+    ("hctr2", "mode-audit", "tosc2022-hctr2-accordion-polyval-xctr-audit", "mode-empirical"),
+    ("aegis-128x2", "linear", "rfc10032-aegis128x2-2lane-simd-aead-audit", "aead-empirical"),
+    ("ciminion", "algebraic", "ec2021-ciminion-toffoli-groebner-audit", "ao-algebraic"),
+    ("neptune", "algebraic", "tosc2025-neptune-subspace-groebner-audit", "ao-algebraic"),
+    ("schwaemm", "differential", "tosc2020-schwaemm256-128-sparkle384-aead-audit", "aead-empirical"),
+    ("rocca", "forgery-audit", "tosc2022-rocca-6g-aead-key-recovery-audit", "aead-empirical"),
         )
     ],
 ]

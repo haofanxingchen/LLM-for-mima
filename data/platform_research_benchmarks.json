@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-29T14:11:17Z",
+  "generated_at": "2026-12-30T03:35:50Z",
   "seed": 2026,
   "total_elapsed_seconds": 187.925,
   "experiment_1_spn_hull": {
@@ -9458,19 +9458,19 @@
       "total_issues": 0,
       "all_passed": true,
       "check_totals": {
-        "cipher_specs": 350,
+        "cipher_specs": 356,
         "standards_freshness": 245,
         "papers_metadata_and_dedup": 1050,
         "paper_repro_alignment": 1050,
-        "attack_benchmarks": 685,
+        "attack_benchmarks": 691,
         "code_templates": 175,
-        "cipher_capability_coverage": 350,
+        "cipher_capability_coverage": 356,
         "frontier_recency": 318,
         "placeholder_authors_and_abstracts": 1050,
         "canonical_id_dedup": 919,
         "standards_hygiene_and_ids": 245,
         "three_way_skill_and_receipt_sync": 1050,
-        "attack_provenance_and_year_hygiene": 350,
+        "attack_provenance_and_year_hygiene": 356,
         "bibtex_and_kg_sync_integrity": 1050,
         "semantic_eprint_journal_dedup": 1050,
         "platform_graph_and_method_card_integrity": 56,
@@ -9489,7 +9489,7 @@
       "chaskey8_vs_chaskey12": true
     },
     "all_verified": true,
-    "elapsed_seconds": 9.353
+    "elapsed_seconds": 6.077
   },
   "experiment_15_fpe_sponge_wave11": {
     "title": "Wave-11 4合1 FPE 小域密码分析（/fpe-lab）、4合1 海绵与特征p ZK 实验室（/sponge-lab）、12维深层审计及 15 项新标准原语",
@@ -9514,7 +9514,7 @@
       "passed_checks": 17,
       "total_checks": 17,
       "total_issues": 0,
-      "ciphers": 350,
+      "ciphers": 356,
       "papers": 1050,
       "standards": 245,
       "templates": 175
@@ -9530,7 +9530,7 @@
       "aria_cfb_ofb_seed_ctr_cmac": true
     },
     "all_verified": true,
-    "elapsed_seconds": 6.554
+    "elapsed_seconds": 3.944
   },
   "experiment_16_telecom_lab_and_300ciphers": {
     "title": "Wave-12 300 算法里程碑、4合1 3GPP 通信/KDF/宽分组实验室（/telecom-kdf-lab）与 12 维全量取证审计",
@@ -9549,7 +9549,7 @@
       "passed_checks": 17,
       "total_checks": 17,
       "total_issues": 0,
-      "ciphers": 350,
+      "ciphers": 356,
       "papers": 1050,
       "standards": 245,
       "templates": 175
@@ -9566,7 +9566,7 @@
       "rijndael256_threefish1024_xxtea_halfsiphash": true
     },
     "all_verified": true,
-    "elapsed_seconds": 6.916
+    "elapsed_seconds": 4.045
   },
   "experiment_17_1000papers_and_quantum_lab": {
     "title": "Wave-13 1,000 篇文献里程碑、315 算法、Engine #46 量子深度/Simon Q2/雪崩实验室（/quantum-lab）与 14 维深度审计",
@@ -9583,10 +9583,10 @@
       "passed_checks": 17,
       "total_checks": 17,
       "total_issues": 0,
-      "ciphers": 350,
+      "ciphers": 356,
       "papers": 1050,
       "standards": 245,
-      "attacks": 685,
+      "attacks": 691,
       "templates": 175
     },
     "wave13_live_checks": {
@@ -9599,7 +9599,7 @@
       "sha3_kdf_and_hmac_blake2b_stdlib": true
     },
     "all_verified": true,
-    "elapsed_seconds": 8.137
+    "elapsed_seconds": 4.533
   },
   "experiment_18_wave14_masking_1020papers": {
     "title": "Wave-14 330 算法、1,020 严格去重文献、Engine #47 硬件掩码/故障对策实验室（/masking-lab）与 15 维深度审计",
@@ -9622,10 +9622,10 @@
       "total_checks": 17,
       "total_issues": 0,
       "semantic_dedup_passed": true,
-      "ciphers": 350,
+      "ciphers": 356,
       "papers": 1050,
       "standards": 245,
-      "attacks": 685,
+      "attacks": 691,
       "templates": 175
     },
     "wave14_live_checks": {
@@ -9637,7 +9637,7 @@
       "blake2_hmac_hkdf_pbkdf2_exact": true
     },
     "all_verified": true,
-    "elapsed_seconds": 6.443
+    "elapsed_seconds": 3.693
   },
   "experiment_19_wave15_committing_350ciphers_1050papers": {
     "title": "Wave-15 350 算法里程碑、1,050 去重文献、Engine #48 密钥承诺/XTS/封装实验室（/committing-lab）、全平台图谱零孤立与 16 维深度审计",
@@ -9657,13 +9657,13 @@
       "passed_checks": 17,
       "total_checks": 17,
       "total_issues": 0,
-      "full_graph_nodes": 5865,
-      "full_graph_edges": 14794,
+      "full_graph_nodes": 5907,
+      "full_graph_edges": 14860,
       "full_graph_isolated": 0,
-      "ciphers": 350,
+      "ciphers": 356,
       "papers": 1050,
       "standards": 245,
-      "attacks": 685,
+      "attacks": 691,
       "templates": 175
     },
     "wave15_live_checks": {
@@ -9674,13 +9674,13 @@
       "serpent_twofish_gcm_sm4_kw_ok": true
     },
     "all_verified": true,
-    "elapsed_seconds": 6.668
+    "elapsed_seconds": 3.795
   },
   "experiment_20_wave16_deepseek_kr24_zk_eval40": {
     "title": "Wave-16 DeepSeek V3/R1 全栈深度适配、24 密码跨架构密钥恢复缝合（Engine #49）、ZK 素域求解（Engine #50）、SymAgent-Eval-40（Engine #51）与 17 维审计",
     "key_recovery_24": {
-      "labs_verified": 6,
-      "labs_total": 6,
+      "labs_verified": 7,
+      "labs_total": 7,
       "supported_ciphers": 24,
       "attack_modes": [
         "differential",
@@ -9702,8 +9702,8 @@
       "all_verified": true
     },
     "deepseek_adapter": {
-      "total_tools": 79,
-      "routed_tools_sample": 30,
+      "total_tools": 83,
+      "routed_tools_sample": 33,
       "checks": {
         "deepseek_reasoner_profile_ok": true,
         "deepseek_chat_prefix_cache_ok": true,
@@ -9720,6 +9720,42 @@
       "total_issues": 0
     },
     "all_verified": true,
-    "elapsed_seconds": 105.06
+    "elapsed_seconds": 71.514
+  },
+  "experiment_21_wave17_19_joint_tikz_designer_356ciphers": {
+    "title": "Wave-17–19 356 算法 / 774 KAT / 691 全核验攻击、差分&线性 Joint CP-SAT (SVG/TikZ)、4 架构自定义密码体检与 83 Agent / 47 MCP 工具闭环",
+    "kb_milestone": {
+      "ciphers": 356,
+      "verified_vectors": 774,
+      "attacks": 691,
+      "unverified_attacks": 0,
+      "kb_audit_passed": 17,
+      "kb_audit_total": 17,
+      "kb_audit_issues": 0
+    },
+    "joint_cpsat_and_diagrams": {
+      "present_diff_status": "OPTIMAL",
+      "present_diff_sk_saved_bits": 16,
+      "present_lin_status": "OPTIMAL",
+      "present_lin_sk_saved_bits": 32,
+      "svg_generated": true,
+      "tikz_generated": true
+    },
+    "custom_cipher_designer_4arch": {
+      "spn4_verified": true,
+      "arx_verified": true,
+      "feistel_verified": true,
+      "sbox8_verified": true,
+      "sbox8_nl": 112,
+      "all_4arch_verified": true
+    },
+    "platform_tooling_and_pack": {
+      "agent_tools_total": 83,
+      "mcp_tools_total": 47,
+      "thesis_pack_files": 14,
+      "thesis_pack_bytes": 157858
+    },
+    "all_verified": true,
+    "elapsed_seconds": 9.92
   }
 }

@@ -224,5 +224,5 @@ def test_phase47_48_batch31_dedup_aliases_15pt_audit_and_exp18(tmp_path: Path) -
     bpage = client.get("/benchmarks-report")
     assert bpage.status_code == 200
     bhtml = bpage.get_data(as_text=True)
-    assert any(marker in bhtml for marker in ("18 / 18", "19 / 19", "20 / 20"))
+    assert any(marker in bhtml for marker in ("18 / 18", "19 / 19", "20 / 20", "21 / 21"))
     assert "exp18" in bhtml

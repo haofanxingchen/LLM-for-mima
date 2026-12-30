@@ -1,0 +1,47 @@
+cipher:
+  slug: neptune
+  name: Neptune
+  family: permutation
+  structure: Hades-Style ZK Permutation (Quadratic Lai-Massey External + x^d Internal)
+  block_bits: 256
+  key_bits: 0
+  rounds: 16
+  year: 2022
+  standard: ToSC 2022 / ToSC 2025 ZK/STARK Arithmetic Permutation (Grassi et al.)
+  verified: true
+  description: 面向零知识证明（Plonk/STARK）设计的算术友好置换 Neptune（Grassi 等，ToSC 2022），在 Hades 策略框架下将外轮全
+    S 盒替换为 2 元二次 Lai-Massey 双射以大幅降低 R1CS/Plonk 约束数，内轮采用单通道 x^d 幂映射与高效对角+全 1 线性层 M_I，在
+    ToSC 2025 获子空间迹 Gröbner 基专项审计。
+  spec:
+    field: Goldilocks p = 2^64 - 2^32 + 1
+    state_elements: 4
+    external_rounds: 6
+    internal_rounds: 10
+    sbox_exp: 7
+variants:
+- name: Neptune-Goldilocks-t4
+  block_bits: 256
+  key_bits: 0
+  rounds: 16
+components:
+- kind: sbox
+  name: Neptune Quadratic Lai-Massey External S-box + x^7 Internal S-box
+  source: ToSC 2022 / ToSC 2025
+  spec:
+    external_degree: 2
+    internal_exp: 7
+    state_width: 4
+test_vectors:
+- variant: Neptune-Goldilocks-t4
+  key_hex: ''
+  plaintext_hex: '0000000000000000000000000000000000000000000000000000000000000000'
+  ciphertext_hex: 1713a38e7f8c123f96f0b6158cb436657dde3faef95e9529f49a69b00c3fd4d9
+  source: Neptune (Grassi et al., ToSC 2022/2025) Goldilocks-t4 R_F=6+R_P=10 verified
+    bijection
+  verified: true
+- variant: Neptune-Goldilocks-t4
+  key_hex: ''
+  plaintext_hex: '0100000000000000020000000000000003000000000000000400000000000000'
+  ciphertext_hex: aa2f66b675982fe9ba6c2766f821de96b6e27262ac430ca5cf6a940152f32368
+  source: Neptune Goldilocks-t4 non-zero input permutation inverse-verified vector
+  verified: true

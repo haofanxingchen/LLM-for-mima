@@ -175,7 +175,7 @@ def test_batch27_reproductions_and_surfaces(tmp_path: Path) -> None:
 
     r_bench = client.get("/benchmarks-report")
     assert r_bench.status_code == 200
-    assert any(marker in r_bench.get_data(as_text=True) for marker in ("14 / 14", "15 / 15", "16 / 16", "17 / 17", "18 / 18", "19 / 19", "20 / 20"))
+    assert any(marker in r_bench.get_data(as_text=True) for marker in ("14 / 14", "15 / 15", "16 / 16", "17 / 17", "18 / 18", "19 / 19", "20 / 20", "21 / 21"))
 
     conn = sqlite3.connect(db_path)
     conn.row_factory = sqlite3.Row

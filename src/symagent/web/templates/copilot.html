@@ -40,6 +40,10 @@
         <option value="deepseek-chat">deepseek-chat（高速工具执行）</option>
         <option value="deepseek-reasoner">deepseek-reasoner（深度推理 / R1）</option>
       </select>
+      <span id="active-session-pill" class="badge info" style="display:{{ 'inline-block' if initial_session_id else 'none' }}">
+        🔗 续聊会话 #<span id="active-session-num">{{ initial_session_id or '' }}</span>
+        <button type="button" id="btn-clear-session" style="background:none;border:none;color:inherit;cursor:pointer;padding:0 0 0 4px" title="切回全新会话">✕</button>
+      </span>
     </div>
     <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">
       <button type="button" class="btn-secondary" id="btn-plan">🗺️ 预览自主规划</button>
@@ -105,7 +109,12 @@
         <td class="small">{{ (r.ciphers or [])|join(', ') or '通用' }}</td>
         <td><span class="badge {{ 'good' if r.status == 'completed' else 'warn' }}">{{ r.status }} ({{ (r.steps or [])|length }})</span></td>
         <td class="small muted">{{ r.elapsed_seconds }}s</td>
-        <td><button type="button" class="btn-secondary small replay-btn" data-prompt="{{ r.prompt }}">再次运行</button></td>
+        <td style="display:flex;gap:6px;flex-wrap:wrap">
+          <button type="button" class="btn-secondary small replay-btn" data-prompt="{{ r.prompt }}">再次运行</button>
+          {% if r.session_id %}
+            <button type="button" class="btn-secondary small resume-btn" data-sid="{{ r.session_id }}">🔗 继续多轮追问 (#{{ r.session_id }})</button>
+          {% endif %}
+        </td>
       </tr>
     {% endfor %}
     </tbody>
@@ -113,6 +122,17 @@
 </div>
 {% else %}
 <div class="card small muted">暂无执行记录，点击上方任意任务卡片或输入一句话即可立即开始！</div>
+{% endif %}
+
+{% if recent_sessions %}
+<h3 style="margin-top:20px">💬 最近 Agent 多轮会话（点击可带上下文继续追问）</h3>
+<div style="display:flex;gap:8px;flex-wrap:wrap">
+  {% for s in recent_sessions %}
+    <button type="button" class="btn-secondary small resume-btn" data-sid="{{ s.id }}" title="{{ s.goal }}">
+      🔗 会话 #{{ s.id }} · {{ (s.goal or '')[:32] }}{% if (s.goal or '')|length > 32 %}…{% endif %} ({{ s.model or 'auto' }})
+    </button>
+  {% endfor %}
+</div>
 {% endif %}
 
 <script>
@@ -137,7 +157,29 @@
   const stepsEl = document.getElementById('result-steps');
   const followWrap = document.getElementById('result-followups-wrap');
   const followEl = document.getElementById('result-followups');
+  const sessionPill = document.getElementById('active-session-pill');
+  const sessionNum = document.getElementById('active-session-num');
+  const btnClearSession = document.getElementById('btn-clear-session');
+  let activeSessionId = {{ initial_session_id|tojson if initial_session_id else 'null' }};
   let activeAbort = null;
+
+  function setSession(sid) {
+    activeSessionId = sid ? Number(sid) : null;
+    if (activeSessionId) {
+      sessionNum.textContent = String(activeSessionId);
+      sessionPill.style.display = 'inline-block';
+    } else {
+      sessionNum.textContent = '';
+      sessionPill.style.display = 'none';
+    }
+  }
+  if (btnClearSession) btnClearSession.addEventListener('click', () => setSession(null));
+
+  function sanitizeSvg(svgStr) {
+    const s = String(svgStr || '').trim();
+    if (!s.startsWith('<svg')) return '';
+    return s.replace(/<script[\s\S]*?<\/script>/gi, '').replace(/\son\w+="[^"]*"/gi, '');
+  }
 
   function esc(str) {
     return String(str == null ? '' : str)
@@ -200,18 +242,28 @@
       `<span class="badge ${data.verified ? 'good' : 'warn'}">${isPlanOnly ? '规划预览' : (data.verified ? '✅ 全部独立核验' : esc(data.status))}</span>`,
       `<span class="badge">耗时: ${esc(data.elapsed_seconds)}s</span>`,
       ciphers.length ? `<span class="badge">识别算法: ${esc(ciphers.join(', ').toUpperCase())}</span>` : '',
+      (!isPlanOnly && data.session_id) ? `<button type="button" class="btn-secondary small" style="padding:3px 10px;font-size:0.78rem" onclick="window._copilotResume(${Number(data.session_id)})">🔗 在会话 #${esc(data.session_id)} 继续追问</button>` : '',
       (!isPlanOnly && data.id) ? `<a class="btn-secondary small" style="padding:3px 10px;font-size:0.78rem" href="/api/copilot/export/${esc(data.id)}">📥 导出 .md 报告</a>` : ''
     ].join('');
+    if (!isPlanOnly && data.session_id) setSession(data.session_id);
 
     reportEl.innerHTML = renderSimpleMd(data.summary_md || '');
 
     const list = isPlanOnly ? (data.plan || []) : (data.steps || []);
-    stepsEl.innerHTML = list.map((s) => {
+    stepsEl.innerHTML = list.map((s, idx) => {
       const cls = isPlanOnly ? 'step-planned' : (s.ok ? '' : 'step-err');
       const icon = isPlanOnly ? '🗺️' : (s.ok ? '✅' : '⚠️');
       const body = isPlanOnly ? (s.reason || '') : (s.highlight || '');
       const timing = isPlanOnly ? '待执行' : `${s.elapsed_seconds}s`;
       const detailObj = isPlanOnly ? { tool: s.tool, arguments: s.arguments } : { arguments: s.arguments, result: s.result };
+      const resObj = (!isPlanOnly && s.result && typeof s.result === 'object') ? s.result : {};
+      const inlineSvg = sanitizeSvg(resObj.diagram_svg);
+      const inlineTikz = typeof resObj.diagram_tikz === 'string' && resObj.diagram_tikz.trim() ? resObj.diagram_tikz : '';
+      const vizBlock = (inlineSvg || inlineTikz) ? `
+        <div style="margin:10px 0;padding:10px;border:1px solid var(--border);border-radius:8px;background:rgba(15,23,42,0.5)">
+          ${inlineSvg ? `<div style="overflow:auto">${inlineSvg}</div>` : ''}
+          ${inlineTikz ? `<details style="margin-top:6px"><summary class="small">📐 查看 / 复制 LaTeX TikZ 代码</summary><pre id="cp-tikz-${idx}" class="small" style="max-height:220px;overflow:auto">${esc(inlineTikz)}</pre><button type="button" class="btn-secondary small" onclick="navigator.clipboard?.writeText(document.getElementById('cp-tikz-${idx}').textContent)">📋 复制 TikZ</button></details>` : ''}
+        </div>` : '';
       return `
         <div class="step-card ${cls}">
           <div class="step-head">
@@ -219,6 +271,7 @@
             <span class="small muted"><code>${esc(s.tool)}</code> · ${esc(timing)}</span>
           </div>
           <div class="step-highlight">${esc(body)}</div>
+          ${vizBlock}
           <details>
             <summary>查看工具参数与实测返回 JSON</summary>
             <pre>${esc(JSON.stringify(detailObj, null, 2))}</pre>
@@ -280,7 +333,7 @@
       const resp = await fetch('/api/copilot/stream', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ prompt, mode: modeEl.value, model: modelEl.value || null }),
+        body: JSON.stringify({ prompt, mode: modeEl.value, model: modelEl.value || null, session_id: activeSessionId }),
         signal: activeAbort.signal,
       });
       if (!resp.ok || !resp.body) {
@@ -305,7 +358,14 @@
           if (evt.type === 'plan_ready') {
             addProgressBadge(`🗺️ 规划 ${(evt.plan || []).length} 步`, 'info');
           } else if (evt.type === 'session_started') {
+            if (evt.session_id) setSession(evt.session_id);
             addProgressBadge(`🤖 ${evt.model || 'LLM'} (${evt.tools_count || 0} 工具)`, 'info');
+          } else if (evt.type === 'model_switch') {
+            addProgressBadge(`🔀 ${evt.phase}: ${evt.model}`, 'info');
+          } else if (evt.type === 'llm_failover') {
+            addProgressBadge(`🛡️ 容灾切换 → ${evt.to_provider}/${evt.to_model}`, 'warn');
+          } else if (evt.type === 'context_compacted') {
+            addProgressBadge(`🗜️ 保缓存压缩 (${evt.messages_count} 消息)`, '');
           } else if (evt.type === 'reasoning_delta') {
             reasoningBox.style.display = 'block';
             reasoningPre.textContent += evt.delta || '';
@@ -350,6 +410,19 @@
     el.addEventListener('click', () => {
       promptEl.value = el.getAttribute('data-prompt') || '';
       execute(false);
+    });
+  });
+
+  window._copilotResume = function (sid) {
+    setSession(sid);
+    promptEl.focus();
+    promptEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  };
+  document.querySelectorAll('.resume-btn').forEach((el) => {
+    el.addEventListener('click', () => {
+      setSession(el.getAttribute('data-sid'));
+      promptEl.focus();
+      promptEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
     });
   });
 

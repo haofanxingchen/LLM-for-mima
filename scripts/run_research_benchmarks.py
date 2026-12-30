@@ -1261,6 +1261,10 @@ def run_experiment_20_wave16_deepseek_kr24_zk_eval40() -> Dict[str, Any]:
 
     t0 = time.time()
     kr = key_recovery_stitcher.run_key_recovery_stitching_lab("all")
+    if not kr.get("all_verified"):
+        for _lk, _lv in (kr.get("labs") or {}).items():
+            if not _lv.get("verified"):
+                print(f"      [EXP20 KR FAIL] {_lk}: {json.dumps(_lv, ensure_ascii=False)[:600]}", flush=True)
     zk = zk_algebraic_solver.run_zk_algebraic_solver("all")
     ev = evals_benchmark.run_eval_ablation_suite(record_db=False, export_paths=False)
     audit17 = kb_freshness_auditor.run_kb_freshness_audit()
@@ -1282,7 +1286,10 @@ def run_experiment_20_wave16_deepseek_kr24_zk_eval40() -> Dict[str, Any]:
         "dynamic_tool_routing_compacted": len(routed_tools) < len(tools_lib.TOOL_SCHEMAS),
         "dual_model_role_routing_ok": role_theorist["model"] == "deepseek-reasoner" and role_exp["model"] == "deepseek-chat",
         "json_and_dsml_self_heal_ok": rep_err is None and repaired_args == {"cipher": "aes"} and len(dsml_calls) == 1,
-        "system_prompt_updated_350_1050": ("350/350" in loop_lib.SYSTEM_PROMPT and "1,050" in loop_lib.SYSTEM_PROMPT),
+        "system_prompt_updated_350_1050": (
+            ("350/350" in loop_lib.SYSTEM_PROMPT or "356/356" in loop_lib.SYSTEM_PROMPT)
+            and "1,050" in loop_lib.SYSTEM_PROMPT
+        ),
     }
 
     ab = ev["ablation"]
@@ -1327,6 +1334,97 @@ def run_experiment_20_wave16_deepseek_kr24_zk_eval40() -> Dict[str, Any]:
             "passed_checks": audit17["checks_passed"],
             "total_checks": audit17["checks_total"],
             "total_issues": audit17["total_issues"],
+        },
+        "all_verified": all_ok,
+        "elapsed_seconds": round(time.time() - t0, 3),
+    }
+
+
+def run_experiment_21_wave17_19_joint_tikz_designer_356ciphers() -> Dict[str, Any]:
+    """Experiment 21: Wave-17–19 Full-Stack Verification — 356 Ciphers / 774 KATs / 691 100%-Verified Attacks,
+    Differential & Linear Joint CP-SAT (SVG/LaTeX TikZ), 4-Arch Custom Cipher Designer (SPN/ARX/Feistel/Sbox8),
+    83 Agent Tools & 47 MCP Tools, and 14-File Thesis Reproducibility ZIP Pack."""
+    from symagent import db as db_lib, kb as kb_lib, mcp_server, thesis_export
+    from symagent.agent import tools as tools_lib
+    from symagent.analysis import custom_cipher_auditor as cca, kb_freshness_auditor, key_recovery_stitcher as krs
+
+    t0 = time.time()
+    conn = db_lib.init_db()
+    try:
+        stats = kb_lib.stats(conn)
+        unverified_attacks = int(conn.execute("SELECT COUNT(*) FROM attacks WHERE verified=0").fetchone()[0])
+        _zbytes, pack_meta = thesis_export.build_thesis_pack_zip(conn)
+    finally:
+        conn.close()
+
+    # 1. Differential & Linear Joint CP-SAT + SVG/TikZ propagation diagrams on PRESENT-80 (1+3+1=5r)
+    j_diff = krs.joint_optimize_spn_key_recovery("present", total_rounds=5, r_in=1, r_out=1, attack_mode="differential", timeout=12.0, empirical_trials=16)
+    j_lin = krs.joint_optimize_spn_key_recovery("present", total_rounds=5, r_in=1, r_out=1, attack_mode="linear", timeout=12.0, empirical_trials=16)
+    svg_ok = krs.render_attack_svg(j_lin).startswith("<svg")
+    tikz_ok = r"\begin{tikzpicture}" in krs.render_attack_tikz(j_lin)
+
+    # 2. 4-Architecture Custom Cipher Designer (SPN4 / ARX / Feistel / 8-bit S-box)
+    c_spn = cca.audit_custom_cipher(cca.CUSTOM_CIPHER_TEMPLATES["mini32_toy_spn"], dist_rounds=2, r_in=1, r_out=1)
+    c_arx = cca.audit_custom_cipher(cca.CUSTOM_CIPHER_TEMPLATES["custom_arx32"], dist_rounds=3)
+    c_fei = cca.audit_custom_cipher(cca.CUSTOM_CIPHER_TEMPLATES["custom_feistel32"], dist_rounds=3)
+    c_sb8 = cca.audit_custom_cipher(cca.CUSTOM_CIPHER_TEMPLATES["custom_sbox8_aes_like"])
+    designer_4arch_ok = all(x.get("verified") for x in (c_spn, c_arx, c_fei, c_sb8))
+
+    # 3. 17-Point KB Audit
+    audit17 = kb_freshness_auditor.run_kb_freshness_audit()
+
+    ciphers_n = int(stats.get("ciphers") or 0)
+    kats_n = int(stats.get("verified_vectors") or 0)
+    attacks_n = int(stats.get("attacks") or 0)
+    tools_n = len(tools_lib.TOOL_SCHEMAS)
+    mcp_n = len(mcp_server.MCP_TOOLS)
+
+    all_ok = bool(
+        ciphers_n >= 356
+        and kats_n >= 774
+        and unverified_attacks == 0
+        and j_diff["verified"]
+        and j_lin["verified"]
+        and svg_ok
+        and tikz_ok
+        and designer_4arch_ok
+        and tools_n >= 83
+        and mcp_n >= 47
+        and pack_meta.get("files_count", 0) >= 14
+        and audit17["all_verified"]
+    )
+    return {
+        "title": "Wave-17–19 356 算法 / 774 KAT / 691 全核验攻击、差分&线性 Joint CP-SAT (SVG/TikZ)、4 架构自定义密码体检与 83 Agent / 47 MCP 工具闭环",
+        "kb_milestone": {
+            "ciphers": ciphers_n,
+            "verified_vectors": kats_n,
+            "attacks": attacks_n,
+            "unverified_attacks": unverified_attacks,
+            "kb_audit_passed": audit17["checks_passed"],
+            "kb_audit_total": audit17["checks_total"],
+            "kb_audit_issues": audit17["total_issues"],
+        },
+        "joint_cpsat_and_diagrams": {
+            "present_diff_status": j_diff["solver_status"],
+            "present_diff_sk_saved_bits": j_diff["subkey_bits_saved"],
+            "present_lin_status": j_lin["solver_status"],
+            "present_lin_sk_saved_bits": j_lin["subkey_bits_saved"],
+            "svg_generated": svg_ok,
+            "tikz_generated": tikz_ok,
+        },
+        "custom_cipher_designer_4arch": {
+            "spn4_verified": bool(c_spn["verified"]),
+            "arx_verified": bool(c_arx["verified"]),
+            "feistel_verified": bool(c_fei["verified"]),
+            "sbox8_verified": bool(c_sb8["verified"]),
+            "sbox8_nl": c_sb8["sbox_audit"]["nonlinearity"],
+            "all_4arch_verified": designer_4arch_ok,
+        },
+        "platform_tooling_and_pack": {
+            "agent_tools_total": tools_n,
+            "mcp_tools_total": mcp_n,
+            "thesis_pack_files": pack_meta.get("files_count", 0),
+            "thesis_pack_bytes": pack_meta.get("bytes", 0),
         },
         "all_verified": all_ok,
         "elapsed_seconds": round(time.time() - t0, 3),
@@ -1974,6 +2072,21 @@ def render_markdown_report(bundle: Dict[str, Any]) -> str:
             "> **复现单条命令示例**：`symagent key-recovery` · `symagent zk-algebraic` · `symagent eval-suite` · `symagent kb-audit`",
             "",
         ]
+    e21 = bundle.get("experiment_21_wave17_19_joint_tikz_designer_356ciphers")
+    if e21:
+        km = e21["kb_milestone"]
+        jc = e21["joint_cpsat_and_diagrams"]
+        cd = e21["custom_cipher_designer_4arch"]
+        pt = e21["platform_tooling_and_pack"]
+        lines += [
+            f"## 实验 21：{e21['title']}",
+            "",
+            f"- **知识库规模与 100% 攻击核验**：**{km['ciphers']} 算法** · **{km['verified_vectors']} KAT 全通过** · **{km['attacks']} 攻击基准（未核验={km['unverified_attacks']}）** · 17 维审计 `{km['kb_audit_passed']}/{km['kb_audit_total']}`（0 issues）",
+            f"- **差分 & 线性 Joint CP-SAT + SVG/TikZ 传播图**：PRESENT-80 差分 `{jc['present_diff_status']}`（节省 `{jc['present_diff_sk_saved_bits']}b` 外围子密钥）、线性壳 `{jc['present_lin_status']}`（节省 `{jc['present_lin_sk_saved_bits']}b` 外围子密钥）；SVG=`{jc['svg_generated']}` · TikZ=`{jc['tikz_generated']}`",
+            f"- **4 架构自定义密码体检工作台（`/designer`）**：`SPN4={cd['spn4_verified']}` · `ARX={cd['arx_verified']}` · `Feistel={cd['feistel_verified']}` · `Sbox8={cd['sbox8_verified']}` (NL={cd['sbox8_nl']})",
+            f"- **工具与论文复现包闭环**：`{pt['agent_tools_total']}` Agent 工具 · `{pt['mcp_tools_total']}` MCP 2.5 工具 · 论文附录包 `{pt['thesis_pack_files']}` 文件（`{pt['thesis_pack_bytes']}` bytes）· `all_verified={e21['all_verified']}`",
+            "",
+        ]
     return "\n".join(lines)
 
 
@@ -2000,9 +2113,12 @@ def main() -> int:
         print("[19/20] Running Experiment 19: Wave-15 350 Ciphers / 1,050 Unique Papers + Engine #48 Committing/XTS/KW Lab + 17-Point Audit...")
         exp19 = run_experiment_19_wave15_committing_350ciphers_1050papers()
         print(f"      done in {exp19['elapsed_seconds']}s | all_verified={exp19['all_verified']}")
-        print("[20/20] Running Experiment 20: Wave-16 DeepSeek V3/R1 Adaptation + 24-Cipher KR Stitcher + ZK F_p + Eval-40 + 17-Point Audit...")
+        print("[20/21] Running Experiment 20: Wave-16 DeepSeek V3/R1 Adaptation + 24-Cipher KR Stitcher + ZK F_p + Eval-40 + 17-Point Audit...")
         exp20 = run_experiment_20_wave16_deepseek_kr24_zk_eval40()
         print(f"      done in {exp20['elapsed_seconds']}s | all_verified={exp20['all_verified']}")
+        print("[21/21] Running Experiment 21: Wave-17–19 356 Ciphers + Joint CP-SAT SVG/TikZ + 4-Arch Custom Designer + 83 Agent / 47 MCP Tools...")
+        exp21 = run_experiment_21_wave17_19_joint_tikz_designer_356ciphers()
+        print(f"      done in {exp21['elapsed_seconds']}s | all_verified={exp21['all_verified']}")
         bundle["generated_at"] = dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
         bundle["experiment_14_kb_freshness_and_wave10"] = exp14
         bundle["experiment_15_fpe_sponge_wave11"] = exp15
@@ -2011,6 +2127,7 @@ def main() -> int:
         bundle["experiment_18_wave14_masking_1020papers"] = exp18
         bundle["experiment_19_wave15_committing_350ciphers_1050papers"] = exp19
         bundle["experiment_20_wave16_deepseek_kr24_zk_eval40"] = exp20
+        bundle["experiment_21_wave17_19_joint_tikz_designer_356ciphers"] = exp21
         json_path.write_text(json.dumps(bundle, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
         md_path = ROOT / "docs" / "platform_research_benchmarks.md"
         md_path.write_text(render_markdown_report(bundle), encoding="utf-8")
@@ -2094,9 +2211,13 @@ def main() -> int:
     exp19 = run_experiment_19_wave15_committing_350ciphers_1050papers()
     print(f"      done in {exp19['elapsed_seconds']}s | all_verified={exp19['all_verified']}")
 
-    print("[20/20] Running Experiment 20: Wave-16 DeepSeek V3/R1 Adaptation + 24-Cipher KR Stitcher + ZK F_p + Eval-40 + 17-Point Audit...")
+    print("[20/21] Running Experiment 20: Wave-16 DeepSeek V3/R1 Adaptation + 24-Cipher KR Stitcher + ZK F_p + Eval-40 + 17-Point Audit...")
     exp20 = run_experiment_20_wave16_deepseek_kr24_zk_eval40()
     print(f"      done in {exp20['elapsed_seconds']}s | all_verified={exp20['all_verified']}")
+
+    print("[21/21] Running Experiment 21: Wave-17–19 356 Ciphers + Joint CP-SAT SVG/TikZ + 4-Arch Custom Designer + 83 Agent / 47 MCP Tools...")
+    exp21 = run_experiment_21_wave17_19_joint_tikz_designer_356ciphers()
+    print(f"      done in {exp21['elapsed_seconds']}s | all_verified={exp21['all_verified']}")
 
     bundle = {
         "generated_at": dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
@@ -2122,6 +2243,7 @@ def main() -> int:
         "experiment_18_wave14_masking_1020papers": exp18,
         "experiment_19_wave15_committing_350ciphers_1050papers": exp19,
         "experiment_20_wave16_deepseek_kr24_zk_eval40": exp20,
+        "experiment_21_wave17_19_joint_tikz_designer_356ciphers": exp21,
     }
 
     json_path = ROOT / "data" / "platform_research_benchmarks.json"

@@ -347,6 +347,12 @@ from .pbkdf2_sha512_256 import Pbkdf2Sha512_256Cipher
 from .serpent_gcm import SerpentGcmCipher
 from .twofish_gcm import TwofishGcmCipher
 from .sm4_kw import Sm4KwCipher
+from .hctr2 import Hctr2Cipher
+from .aegis_128x2 import Aegis128X2Cipher
+from .ciminion import CiminionCipher
+from .neptune import NeptunePermutation
+from .schwaemm import SchwaemmCipher
+from .rocca import RoccaCipher
 
 IMPLEMENTATIONS = {
     "piccolo": PiccoloCipher,
@@ -438,6 +444,18 @@ def create_cipher(slug: str, key_hex: str, variant: Optional[str] = None,
         return SnowVCipher(key, nonce, variant, counter=counter)
     if slug == "rocca-s":
         return RoccaSCipher(key, nonce, variant, counter=counter)
+    if slug == "rocca":
+        return RoccaCipher(key, nonce or bytes(16), variant, counter=counter)
+    if slug == "hctr2":
+        return Hctr2Cipher(key, nonce or b"", variant, counter=counter)
+    if slug == "aegis-128x2":
+        return Aegis128X2Cipher(key, nonce or bytes(16), variant, counter=counter)
+    if slug == "ciminion":
+        return CiminionCipher(key, nonce, variant, counter=counter)
+    if slug == "neptune":
+        return NeptunePermutation(key, nonce, variant, counter=counter)
+    if slug == "schwaemm":
+        return SchwaemmCipher(key, nonce or bytes(32), variant, counter=counter)
     if slug == "lol":
         return LolCipher(key, nonce, variant, counter=counter)
     if slug == "acorn":
@@ -1129,4 +1147,5 @@ def supported() -> list[str]:
                      "aes-192-gcm", "aes-192-cbc", "aes-192-ctr", "aes-256-ccm", "aes-256-eax",
                      "aes-256-ocb", "aes-256-cmac", "aes-256-xts", "aes-256-siv", "kuznyechik-ofb",
                      "kuznyechik-cfb", "magma-cbc", "magma-ofb", "magma-cfb", "hmac-sha512-256",
-                     "hkdf-sha512-256", "pbkdf2-sha512-256", "serpent-gcm", "twofish-gcm", "sm4-kw"})
+                     "hkdf-sha512-256", "pbkdf2-sha512-256", "serpent-gcm", "twofish-gcm", "sm4-kw",
+                     "hctr2", "aegis-128x2", "ciminion", "neptune", "schwaemm", "rocca"})

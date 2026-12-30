@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% block title %}{{ platform_name }} · 📊 平台 20 大可复现科学基准证据报告{% endblock %}
+{% block title %}{{ platform_name }} · 📊 平台 21 大可复现科学基准证据报告{% endblock %}
 {% block content %}
 <section class="hero">
   <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:14px;flex-wrap:wrap">
@@ -43,10 +43,11 @@
 {% set e18 = report.get("experiment_18_wave14_masking_1020papers") %}
 {% set e19 = report.get("experiment_19_wave15_committing_350ciphers_1050papers") %}
 {% set e20 = report.get("experiment_20_wave16_deepseek_kr24_zk_eval40") %}
+{% set e21 = report.get("experiment_21_wave17_19_joint_tikz_designer_356ciphers") %}
 
 <div class="grid cols-4" style="margin-bottom:18px">
   <div class="card stat">
-    <div class="value">{{ 20 if e20 else (19 if e19 else 18) }} / {{ 20 if e20 else (19 if e19 else 18) }}</div>
+    <div class="value">{{ 21 if e21 else (20 if e20 else 19) }} / {{ 21 if e21 else (20 if e20 else 19) }}</div>
     <div class="label">完整复现实验套件</div>
     <div class="hint">全部实验独立核验通过</div>
   </div>
@@ -555,6 +556,30 @@
     <div class="card">
       <strong>DeepSeek V3/R1 全栈适配 &amp; 17 维审计</strong>
       <div class="small muted">工具动态压缩 {{ ds20.total_tools }}→{{ ds20.routed_tools_sample }} · 双模型路由/SSE/KV缓存/JSON自愈全过 · 17 维审计 {{ k17.passed_checks }}/{{ k17.total_checks }} (0 issues) ✅</div>
+    </div>
+  </div>
+</section>
+{% endif %}
+{% if e21 %}
+<!-- Exp 21 -->
+<section class="card" id="exp21" style="margin-bottom:18px">
+  <h2>实验 21：{{ e21.title }} <span class="badge good">{{ '✅ ALL VERIFIED' if e21.all_verified else '⚠️' }}</span></h2>
+  {% set km21 = e21.kb_milestone %}
+  {% set jc21 = e21.joint_cpsat_and_diagrams %}
+  {% set cd21 = e21.custom_cipher_designer_4arch %}
+  {% set pt21 = e21.platform_tooling_and_pack %}
+  <div class="grid cols-3" style="margin-bottom:12px">
+    <div class="card">
+      <strong>356 算法 / 774 KAT / 100% 攻击核验</strong>
+      <div class="small muted">{{ km21.ciphers }} 算法（含 HCTR2 / AEGIS-128X2 / Ciminion / Neptune / Schwaemm / Rocca）· {{ km21.verified_vectors }} KAT · {{ km21.attacks }} 攻击（0 未核验）· 17 维审计 {{ km21.kb_audit_passed }}/{{ km21.kb_audit_total }} ✅</div>
+    </div>
+    <div class="card">
+      <strong>差分 &amp; 线性 Joint CP-SAT + SVG/TikZ</strong>
+      <div class="small muted">PRESENT 差分 {{ jc21.present_diff_status }}（省 {{ jc21.present_diff_sk_saved_bits }}b）、线性壳 {{ jc21.present_lin_status }}（省 {{ jc21.present_lin_sk_saved_bits }}b）· SVG/TikZ 自动出图 · <a href="{{ url_for('key_recovery_lab_page') }}">打开实验室</a></div>
+    </div>
+    <div class="card">
+      <strong>4 架构自定义体检 &amp; 83 Agent / 47 MCP</strong>
+      <div class="small muted">SPN4/ARX/Feistel/Sbox8(NL={{ cd21.sbox8_nl }}) 全过 · {{ pt21.agent_tools_total }} Agent 工具 · {{ pt21.mcp_tools_total }} MCP · 论文包 {{ pt21.thesis_pack_files }} 文件 · <a href="{{ url_for('designer_page') }}">打开设计工作台</a></div>
     </div>
   </div>
 </section>

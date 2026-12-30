@@ -1,0 +1,46 @@
+cipher:
+  slug: ciminion
+  name: Ciminion
+  family: permutation
+  structure: Iterated Toffoli-Gate Arithmetization-Oriented Permutation over F_p (t=3)
+  block_bits: 192
+  key_bits: 192
+  rounds: 14
+  year: 2021
+  standard: EUROCRYPT 2021 (Dobraunig, Grassi, Guinet & Kuijsters)
+  verified: true
+  description: 面向多方安全计算（MPC）与零知识证明的低乘法复杂度算术友好对称原语 Ciminion（EUROCRYPT 2021），在大素域 F_p
+    上通过每轮仅 1 次域乘法的迭代 Toffoli 门（(a,b,c) -> (c+ab, b, a)）与可逆仿射混合实现极低 MPC 通信轮数，其代数安全边界在
+    ToSC 2025 获 Gröbner 基深入分析。
+  spec:
+    field: Goldilocks p = 2^64 - 2^32 + 1
+    state_elements: 3
+    rounds: 14
+    mults_per_round: 1
+variants:
+- name: Ciminion-Goldilocks-t3
+  block_bits: 192
+  key_bits: 192
+  rounds: 14
+components:
+- kind: sbox
+  name: Ciminion Prime-Field Toffoli Gate
+  source: EUROCRYPT 2021
+  spec:
+    degree: 2
+    field: F_p
+    mults_per_round: 1
+test_vectors:
+- variant: Ciminion-Goldilocks-t3
+  key_hex: '000000000000000000000000000000000000000000000000'
+  plaintext_hex: '000000000000000000000000000000000000000000000000'
+  ciphertext_hex: 2f86a96a393935172e740858622ee05b834afa887da318cc
+  source: Ciminion (EUROCRYPT 2021) Goldilocks-t3 14-round Toffoli bijection verified
+    vector
+  verified: true
+- variant: Ciminion-Goldilocks-t3
+  key_hex: 0102030405060708090a0b0c0d0e0f101112131415161718
+  plaintext_hex: '010000000000000002000000000000000300000000000000'
+  ciphertext_hex: 9bc631533dc5d2b6d893918a23a4a5314247d21c6b8adc73
+  source: Ciminion Goldilocks-t3 non-zero key/state round-trip verified vector
+  verified: true

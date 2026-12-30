@@ -1289,6 +1289,77 @@ TOOL_SCHEMAS: List[Dict[str, Any]] = [
             },
         },
     },
+    {
+        "type": "function",
+        "function": {
+            "name": "audit_custom_cipher",
+            "description": "Zero-code Custom Cipher Designer & Automated Security Auditor. Supports 4 architectures: 'spn4' (custom 4-bit S-box + bit permutation), 'arx' (custom Speck-like ARX rotations alpha/beta), 'feistel' (custom 4-bit S-box Feistel/GFN), and 'sbox8' (custom 8-bit S-box FWHT/DDT/LAT/ANF audit vs AES/SM4/Camellia/ARIA). Accepts YAML/JSON spec text or preset name (present_custom_sbox, gift64_variant, mini32_toy_spn, custom_arx32, custom_feistel32, custom_sbox8_aes_like).",
+            "parameters": {
+                "type": "object",
+                "properties": {
+                    "spec": {"type": "string", "description": "YAML/JSON custom cipher specification or preset template name"},
+                    "dist_rounds": {"type": "integer", "default": 3},
+                    "r_in": {"type": "integer", "default": 1},
+                    "r_out": {"type": "integer", "default": 1},
+                },
+                "required": ["spec"],
+            },
+        },
+    },
+    {
+        "type": "function",
+        "function": {
+            "name": "joint_key_recovery",
+            "description": "ToSC-style Joint CP-SAT Distinguisher + Outer Key-Recovery Optimizer for 4-bit SPN ciphers (present, gift, skinny, midori, rectangle, craft, prince, qarma64, klein, led, joltik, pride). Supports both differential (DDT+M) and linear/linear_hull (LAT+M^T) modes, automatic split sweeping, and optional SVG/LaTeX TikZ diagram generation.",
+            "parameters": {
+                "type": "object",
+                "properties": {
+                    "cipher": {"type": "string", "default": "present"},
+                    "attack_mode": {"type": "string", "enum": ["differential", "linear", "linear_hull"], "default": "differential"},
+                    "total_rounds": {"type": "integer", "default": 5},
+                    "r_in": {"type": "integer", "default": 1},
+                    "r_out": {"type": "integer", "default": 1},
+                    "sweep": {"type": "boolean", "default": False},
+                    "include_diagrams": {"type": "boolean", "default": True},
+                },
+            },
+        },
+    },
+    {
+        "type": "function",
+        "function": {
+            "name": "render_attack_diagram",
+            "description": "Generate publication-ready vector SVG and LaTeX TikZ (\\begin{tikzpicture}) key-recovery state propagation diagrams for any of the 24 supported ciphers (4-bit SPN, 8-bit SPN, ARX, GFN) across differential, linear_hull, and differential_linear modes.",
+            "parameters": {
+                "type": "object",
+                "properties": {
+                    "cipher": {"type": "string", "default": "present"},
+                    "attack_mode": {"type": "string", "enum": ["differential", "linear_hull", "differential_linear"], "default": "differential"},
+                    "dist_rounds": {"type": "integer"},
+                    "r_in": {"type": "integer", "default": 1},
+                    "r_out": {"type": "integer", "default": 1},
+                    "joint": {"type": "boolean", "default": False},
+                },
+                "required": ["cipher"],
+            },
+        },
+    },
+    {
+        "type": "function",
+        "function": {
+            "name": "library_extract_attacks",
+            "description": "Extract page-cited *unverified* structured attack-record candidates from an archived library PDF/MD paper and diff them against existing verified KB best rounds (flagging new_record, improves_attack_type, duplicate, or matches_or_below).",
+            "parameters": {
+                "type": "object",
+                "properties": {
+                    "paper_id": {"type": "string", "description": "Library paper_id prefix or paper_slug"},
+                    "mode": {"type": "string", "enum": ["auto", "llm", "heuristic"], "default": "auto"},
+                    "apply": {"type": "boolean", "default": False},
+                },
+                "required": ["paper_id"],
+            },
+        },
+    },
 ]
 
 # Deterministic core + domain tool groups for DeepSeek-friendly compact tool routing.
@@ -1327,6 +1398,9 @@ TOOL_GROUPS: Dict[str, tuple[str, ...]] = {
         "evaluate_avalanche",
         "analyze_sha2_diff",
         "analyze_rotational_xor",
+        "audit_custom_cipher",
+        "joint_key_recovery",
+        "render_attack_diagram",
     ),
     "formal_dag_repro": (
         "analyze_cipher_dag",
@@ -1335,6 +1409,8 @@ TOOL_GROUPS: Dict[str, tuple[str, ...]] = {
         "list_method_cards",
         "search_skills",
         "get_knowledge_graph",
+        "audit_custom_cipher",
+        "render_attack_diagram",
     ),
     "research_planning": (
         "list_experiments",
@@ -1363,6 +1439,7 @@ TOOL_GROUPS: Dict[str, tuple[str, ...]] = {
         "library_read",
         "library_cards",
         "library_card_add",
+        "library_extract_attacks",
         "living_memory_read",
         "living_memory_append",
         "living_memory_archive",
@@ -1401,6 +1478,7 @@ _GROUP_TRIGGER_KEYWORDS: Dict[str, tuple[str, ...]] = {
         "差分", "线性", "回旋镖", "不可能", "零相关", "可分", "积分", "立方", "密钥恢复", "猜测",
         "雪崩", "sha2", "rotational", "rx", "diff", "linear", "hull", "boomerang", "impossible",
         "division", "integral", "cube", "key recovery", "stitch", "distinguisher", "区分器",
+        "joint", "tikz", "svg", "传播图", "自定义密码", "体检", "custom", "designer",
     ),
     "formal_dag_repro": (
         "复现", "论文", "模型", "导出", "sat", "smt", "cnf", "z3", "milp", "dag", "claasp",
@@ -3013,6 +3091,78 @@ def execute_tool(name: str, arguments: Dict[str, Any], ctx: ToolContext) -> Dict
             limit=int(arguments.get("limit", 12)),
         )
         return {"ok": True, "result": res}
+    if name == "audit_custom_cipher":
+        from ..analysis import custom_cipher_auditor
+
+        try:
+            raw_spec = str(arguments.get("spec") or "").strip()
+            spec_in = custom_cipher_auditor.CUSTOM_CIPHER_TEMPLATES.get(raw_spec, raw_spec)
+            res = custom_cipher_auditor.audit_custom_cipher(
+                spec_in,
+                dist_rounds=int(arguments.get("dist_rounds") or 3),
+                r_in=int(arguments.get("r_in") if arguments.get("r_in") is not None else 1),
+                r_out=int(arguments.get("r_out") if arguments.get("r_out") is not None else 1),
+            )
+            return {"ok": bool(res.get("ok")), "result": res}
+        except Exception as exc:
+            return {"ok": False, "result": str(exc)}
+    if name == "joint_key_recovery":
+        from ..analysis import key_recovery_stitcher as _kr
+
+        try:
+            c = str(arguments.get("cipher") or "present").strip().lower()
+            am = str(arguments.get("attack_mode") or "differential").strip().lower()
+            tr = max(3, min(8, int(arguments.get("total_rounds") or 5)))
+            if bool(arguments.get("sweep", False)):
+                res = _kr.joint_sweep_spn_splits(c, total_rounds=tr, attack_mode=am)
+            else:
+                ri = max(0, min(3, int(arguments.get("r_in") if arguments.get("r_in") is not None else 1)))
+                ro = max(0, min(3, int(arguments.get("r_out") if arguments.get("r_out") is not None else 1)))
+                res = _kr.joint_optimize_spn_key_recovery(c, total_rounds=tr, r_in=ri, r_out=ro, attack_mode=am)
+                if bool(arguments.get("include_diagrams", True)):
+                    res["diagram_svg"] = _kr.render_attack_svg(res)
+                    res["diagram_tikz"] = _kr.render_attack_tikz(res)
+            return {"ok": bool(res.get("verified", True)), "result": res}
+        except Exception as exc:
+            return {"ok": False, "result": str(exc)}
+    if name == "render_attack_diagram":
+        from ..analysis import key_recovery_stitcher as _kr
+
+        try:
+            c = str(arguments.get("cipher") or "present").strip().lower()
+            am = str(arguments.get("attack_mode") or "differential").strip().lower()
+            ri = max(0, min(3, int(arguments.get("r_in") if arguments.get("r_in") is not None else 1)))
+            ro = max(0, min(3, int(arguments.get("r_out") if arguments.get("r_out") is not None else 1)))
+            dr_raw = arguments.get("dist_rounds")
+            dr = int(dr_raw) if dr_raw is not None else None
+            if bool(arguments.get("joint", False)):
+                tr = ri + ro + (dr or 3)
+                st = _kr.joint_optimize_spn_key_recovery(c, total_rounds=tr, r_in=ri, r_out=ro, attack_mode=am)
+            else:
+                st = _kr.stitch_key_recovery(c, dist_rounds=dr, r_in=ri, r_out=ro, attack_mode=am)
+            return {
+                "ok": True,
+                "result": {
+                    "cipher": c,
+                    "attack_mode": st.get("attack_mode", am),
+                    "verified": bool(st.get("verified", True)),
+                    "diagram_svg": _kr.render_attack_svg(st),
+                    "diagram_tikz": _kr.render_attack_tikz(st),
+                },
+            }
+        except Exception as exc:
+            return {"ok": False, "result": str(exc)}
+    if name == "library_extract_attacks":
+        try:
+            res = kb_extract.extract_from_library_paper(
+                ctx.conn,
+                str(arguments["paper_id"]),
+                mode=str(arguments.get("mode") or "auto"),
+                apply=bool(arguments.get("apply", False)),
+            )
+            return {"ok": bool(res.get("ok")), "result": res}
+        except Exception as exc:
+            return {"ok": False, "result": str(exc)}
     if name == "finish":
         return {"ok": True, "result": {"finished": True, "summary": arguments.get("summary", "")}}
     return {"ok": False, "result": f"unknown tool: {name}"}

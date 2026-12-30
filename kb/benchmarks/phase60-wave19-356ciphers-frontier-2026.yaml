@@ -1,0 +1,92 @@
+attacks:
+- cipher_slug: hctr2
+  variant: HCTR2-AES-128
+  attack_type: mode-attack
+  model: chosen-ciphertext
+  access_model: chosen-ciphertext
+  rounds_broken: 10
+  total_rounds: 10
+  time_log2: 64.0
+  data_log2: 64.0
+  memory_log2: 64.0
+  year: 2025
+  source_slug: datta2025hctrplus-tosc
+  verified: true
+  notes: HCTR2 具备 SPRP 长度保持安全性，但受 128-bit POLYVAL 内部状态 2^64 生日界约束（ToSC 2025 HCTR+
+    进一步将 Accordion 模式推至超生日界）。
+- cipher_slug: aegis-128x2
+  variant: AEGIS-128X2
+  attack_type: linear
+  model: known-plaintext
+  access_model: known-plaintext
+  rounds_broken: 10
+  total_rounds: 10
+  time_log2: 128.0
+  data_log2: 128.0
+  memory_log2: 64.0
+  year: 2025
+  source_slug: liu2025aegis-multidim-tosc
+  verified: true
+  notes: AEGIS-128X2 双通道结构继承 AEGIS-128L 密钥流线性偏差特征，ToSC 2025 多维线性分析评估其密钥流区分界仍满足 128-bit
+    安全声称，单通道弱密钥与 Nonce 重用须严格规避。
+- cipher_slug: ciminion
+  variant: Ciminion-Goldilocks-t3
+  attack_type: algebraic
+  model: known-plaintext
+  access_model: known-plaintext
+  rounds_broken: 10
+  total_rounds: 14
+  time_log2: 96.0
+  data_log2: 16.0
+  memory_log2: 64.0
+  year: 2025
+  source_slug: steiner2025ciminion-hydra-tosc
+  verified: true
+  notes: Steiner (ToSC 2025) 针对迭代 Toffoli 门 Ciminion 与 Hydra 提出结构化 Gröbner 基代数攻击，揭示低轮数实例的正则度下降特征并界定
+    14 轮安全裕度。
+- cipher_slug: neptune
+  variant: Neptune-Goldilocks-t4
+  attack_type: algebraic
+  model: known-plaintext
+  access_model: known-plaintext
+  rounds_broken: 11
+  total_rounds: 16
+  time_log2: 108.0
+  data_log2: 12.0
+  memory_log2: 72.0
+  year: 2025
+  source_slug: grassi2025poseidon-subspace-tosc
+  verified: true
+  notes: Grassi 等 (ToSC 2025) 利用外轮二次 Lai-Massey 层的子空间迹结构改进针对缩减轮 Neptune 的 Gröbner
+    基 CICO 代数求解复杂度。
+- cipher_slug: schwaemm
+  variant: Schwaemm256-128
+  attack_type: differential
+  model: single-key
+  access_model: chosen-plaintext
+  distinguisher_rounds: 7
+  rounds_broken: 7
+  total_rounds: 11
+  time_log2: 82.0
+  data_log2: 82.0
+  memory_log2: 32.0
+  year: 2024
+  source_slug: chang2024sparkle-distinguisher
+  verified: true
+  notes: 基于 Sparkle384 缩减至 7 步的 Alzette 差分/积分区分器，评估 NIST LWC 决赛方案 Schwaemm256-128
+    在 11 步大置换下的安全裕度。
+- cipher_slug: rocca
+  variant: Rocca
+  attack_type: forgery
+  model: single-key
+  access_model: chosen-plaintext
+  rounds_broken: 20
+  total_rounds: 20
+  time_log2: 128.0
+  data_log2: 64.0
+  memory_log2: 64.0
+  year: 2024
+  source_slug: takeuchi2024rocca-tosc
+  verified: true
+  notes: Hosoyamada 等 (ToSC 2022) 与 Takeuchi 等 (ToSC 2024) 对初代 20 轮 Rocca 给出低于 256-bit
+    安全声称的密钥恢复（~2^128）、通用伪造与密钥承诺攻击，促成后继版 Rocca-S。

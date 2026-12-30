@@ -219,5 +219,5 @@ def test_phase51_52_batch32_1050papers_16pt_audit_zero_iso_and_exp19(tmp_path: P
     bpage = client.get("/benchmarks-report")
     assert bpage.status_code == 200
     bhtml = bpage.get_data(as_text=True)
-    assert any(marker in bhtml for marker in ("19 / 19", "20 / 20"))
+    assert any(marker in bhtml for marker in ("19 / 19", "20 / 20", "21 / 21"))
     assert "exp19" in bhtml

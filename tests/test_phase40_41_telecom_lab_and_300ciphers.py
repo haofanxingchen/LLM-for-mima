@@ -208,5 +208,5 @@ def test_phase41_batch29_reproductions_kb_audit_and_exp16(tmp_path: Path) -> Non
     bpage = client.get("/benchmarks-report")
     assert bpage.status_code == 200
     bhtml = bpage.get_data(as_text=True)
-    assert any(marker in bhtml for marker in ("16 / 16", "17 / 17", "18 / 18", "19 / 19", "20 / 20"))
+    assert any(marker in bhtml for marker in ("16 / 16", "17 / 17", "18 / 18", "19 / 19", "20 / 20", "21 / 21"))
     assert "exp16" in bhtml

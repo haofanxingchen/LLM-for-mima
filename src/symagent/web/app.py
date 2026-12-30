@@ -353,9 +353,11 @@ def create_app(db_path: Path | None = None) -> Flask:
             quick_missions=copilot_lib.QUICK_MISSIONS,
             llm_status=copilot_lib.llm_status(),
             history=copilot_lib.list_copilot_runs(conn, limit=15),
+            recent_sessions=agent_session_lib.list_sessions(conn, limit=10),
             counts=_live_counts(conn),
             initial_prompt=initial_prompt,
             autorun=autorun,
+            initial_session_id=request.args.get("session_id", "").strip(),
         )
 
     @app.route("/api/copilot/export/<int:run_id>")
@@ -402,12 +404,14 @@ def create_app(db_path: Path | None = None) -> Flask:
         prompt = str(payload.get("prompt") or "").strip()
         mode = str(payload.get("mode") or "auto").strip()
         model_override = str(payload.get("model") or "").strip() or None
+        raw_sid = payload.get("session_id")
+        sid = int(raw_sid) if raw_sid not in (None, "") else None
         if not prompt:
             return jsonify({"error": "missing prompt"}), 400
         try:
             return jsonify(
                 copilot_lib.execute_copilot_request(
-                    conn, prompt, mode=mode, plan_only=False, model_override=model_override
+                    conn, prompt, mode=mode, plan_only=False, model_override=model_override, session_id=sid
                 )
             )
         except Exception as exc:
@@ -421,6 +425,8 @@ def create_app(db_path: Path | None = None) -> Flask:
         prompt = str(payload.get("prompt") or "").strip()
         mode = str(payload.get("mode") or "auto").strip()
         model_override = str(payload.get("model") or "").strip() or None
+        raw_sid = payload.get("session_id")
+        sid = int(raw_sid) if raw_sid not in (None, "") else None
         if not prompt:
             return jsonify({"error": "missing prompt"}), 400
 
@@ -428,7 +434,7 @@ def create_app(db_path: Path | None = None) -> Flask:
             sconn = init_db(db_path) if db_path is not None else init_db()
             try:
                 for evt in copilot_lib.stream_copilot_request(
-                    sconn, prompt, mode=mode, model_override=model_override
+                    sconn, prompt, mode=mode, model_override=model_override, session_id=sid
                 ):
                     yield f"data: {json.dumps(evt, ensure_ascii=False)}\n\n"
             except Exception as exc:

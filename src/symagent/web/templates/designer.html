@@ -2,12 +2,12 @@
 {% block title %}自定义密码零代码设计 & 一键安全体检 · {{ platform_name }}{% endblock %}
 {% block content %}
 <div class="card">
-  <h2>🧬 自定义密码零代码设计 &amp; 一键安全体检工作台（Custom Cipher Designer）</h2>
+  <h2>🧬 自定义密码零代码设计 &amp; 一键安全体检工作台（4 架构：SPN / ARX / Feistel / 8-bit S 盒）</h2>
   <p class="muted">
-    直接编辑 S 盒与比特置换的 YAML/JSON 声明，一键完成：<strong>S 盒 DDT/LAT/BCT/FBCT/ANF 密码学审计</strong> →
-    <strong>实测雪崩扩散（SAC）曲线</strong> → <strong>CipherDAG 拓扑编译</strong> → <strong>CP-SAT 差分 &amp; 线性特征精确搜索</strong> →
-    <strong>密钥恢复缝合 + SVG / LaTeX TikZ 传播图</strong> → <strong>SMT-LIB2 / DIMACS CNF 形式化模型导出</strong> →
-    <strong>与 PRESENT / GIFT / SKINNY / MIDORI 横向基准对比</strong>。
+    支持 <strong>4 种密码架构</strong>（<code>spn4</code> / <code>arx</code> / <code>feistel</code> / <code>sbox8</code>）的 YAML/JSON 声明式体检：
+    自动执行 <strong>S 盒 DDT/LAT/BCT/FWHT/ANF 审计</strong> → <strong>实测雪崩（SAC）曲线</strong> → <strong>CipherDAG 拓扑</strong> →
+    <strong>CP-SAT / Lipmaa-Moriai XDP+ 精确轨迹搜索</strong> → <strong>密钥恢复缝合 + SVG/TikZ 图</strong> →
+    <strong>SMT-LIB2/CNF 导出</strong> → <strong>与标准算法横向安全对比</strong>。
   </p>
   <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px">
     <span class="small muted" style="align-self:center">快速加载模板：</span>
@@ -72,15 +72,12 @@ const TEMPLATES = {{ templates_json|safe }};
 function loadTemplate(id) {
   const tpl = TEMPLATES[id];
   if (!tpl) return;
-  const lines = [
-    `name: "${tpl.name}"`,
-    `block_bits: ${tpl.block_bits}`,
-    `key_bits: ${tpl.key_bits}`,
-    `total_rounds: ${tpl.total_rounds}`,
-    `permutation_preset: "${tpl.permutation_preset}"`,
-    `sbox: [${tpl.sbox.join(', ')}]`,
-    `notes: "${tpl.notes || ''}"`,
-  ];
+  const lines = [];
+  for (const [k, v] of Object.entries(tpl)) {
+    if (Array.isArray(v)) lines.push(`${k}: [${v.join(', ')}]`);
+    else if (typeof v === 'string') lines.push(`${k}: "${v.replace(/"/g, '\\"')}"`);
+    else lines.push(`${k}: ${v}`);
+  }
   document.getElementById('spec-editor').value = lines.join('\n');
 }
 function copyText(id) {

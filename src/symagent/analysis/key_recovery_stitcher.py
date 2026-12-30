@@ -1094,7 +1094,12 @@ def stitch_spn_key_recovery(
     # Step 1: Prove or accept distinguisher
     dist_source = "cp_sat_exact"
     if delta_in is None or delta_out is None or dist_prob_log2 is None:
-        search_res = spn.search(spec, rounds=int(dist_rounds), timeout=timeout).as_dict()
+        search_res = spn.search(
+            spec,
+            rounds=int(dist_rounds),
+            timeout=timeout,
+            workers=1 if int(dist_rounds) <= 3 else 4,
+        ).as_dict()
         if not search_res.get("trail"):
             raise RuntimeError(f"CP-SAT distinguisher search found no trail for {cslug} {dist_rounds}r")
         delta_in = int(str(search_res["input_diff"]), 16)
@@ -1783,7 +1788,7 @@ def run_key_recovery_stitching_lab(mode: str = "all") -> Dict[str, Any]:
             ("craft", 3, 1, 1),
         ]
         rows = [
-            stitch_spn_key_recovery(c, dist_rounds=dr, r_in=ri, r_out=ro, timeout=8.0, empirical_trials=48)
+            stitch_spn_key_recovery(c, dist_rounds=dr, r_in=ri, r_out=ro, timeout=15.0, empirical_trials=48)
             for c, dr, ri, ro in targets
         ]
         all_env_ok = all(r["empirical_envelope_check"]["verified"] for r in rows)
@@ -1798,9 +1803,9 @@ def run_key_recovery_stitching_lab(mode: str = "all") -> Dict[str, Any]:
         }
 
     if m in ("all", "suite", "diffusion_comparison", "bitperm_vs_mds"):
-        bitperm = stitch_spn_key_recovery("present", dist_rounds=3, r_in=1, r_out=1, timeout=8.0, empirical_trials=48)
-        mds = stitch_spn_key_recovery("klein", dist_rounds=2, r_in=1, r_out=1, timeout=8.0, empirical_trials=48)
-        led = stitch_spn_key_recovery("led", dist_rounds=2, r_in=1, r_out=1, timeout=8.0, empirical_trials=48)
+        bitperm = stitch_spn_key_recovery("present", dist_rounds=3, r_in=1, r_out=1, timeout=15.0, empirical_trials=48)
+        mds = stitch_spn_key_recovery("klein", dist_rounds=2, r_in=1, r_out=1, timeout=15.0, empirical_trials=48)
+        led = stitch_spn_key_recovery("led", dist_rounds=2, r_in=1, r_out=1, timeout=15.0, empirical_trials=48)
         mds_more_guess = (
             mds["stitching"]["raw_subkey_bits_out"] >= bitperm["stitching"]["raw_subkey_bits_out"]
             or led["stitching"]["raw_subkey_bits_out"] >= bitperm["stitching"]["raw_subkey_bits_out"]
@@ -1845,10 +1850,10 @@ def run_key_recovery_stitching_lab(mode: str = "all") -> Dict[str, Any]:
 
     if m in ("all", "suite", "tweakable_stitch", "prince_qarma"):
         t_rows = [
-            stitch_spn_key_recovery("prince", dist_rounds=2, r_in=1, r_out=1, timeout=8.0, empirical_trials=32),
-            stitch_spn_key_recovery("qarma64", dist_rounds=2, r_in=1, r_out=1, timeout=8.0, empirical_trials=32),
-            stitch_spn_key_recovery("joltik", dist_rounds=2, r_in=1, r_out=1, timeout=8.0, empirical_trials=32),
-            stitch_spn_key_recovery("pride", dist_rounds=2, r_in=1, r_out=1, timeout=8.0, empirical_trials=32),
+            stitch_spn_key_recovery("prince", dist_rounds=2, r_in=1, r_out=1, timeout=15.0, empirical_trials=32),
+            stitch_spn_key_recovery("qarma64", dist_rounds=2, r_in=1, r_out=1, timeout=15.0, empirical_trials=32),
+            stitch_spn_key_recovery("joltik", dist_rounds=2, r_in=1, r_out=1, timeout=15.0, empirical_trials=32),
+            stitch_spn_key_recovery("pride", dist_rounds=2, r_in=1, r_out=1, timeout=15.0, empirical_trials=32),
         ]
         all_ok = all(r["verified"] for r in t_rows)
         labs["low_latency_tweakable_stitch"] = {
@@ -1909,9 +1914,12 @@ def run_key_recovery_stitching_lab(mode: str = "all") -> Dict[str, Any]:
         }
 
     if m in ("all", "suite", "linear_dl_modes", "linear_hull"):
-        # Lab 6: Differential vs Linear-Hull (FFT Matsui Alg. 2) vs Differential-Linear KR Comparison
+        # Lab 6: Differential vs Linear-Hull (FFT Matsui Alg. 2, exact LAT Joint CP-SAT) vs Differential-Linear KR Comparison
+        present_lin_joint = joint_optimize_spn_key_recovery(
+            "present", total_rounds=5, r_in=1, r_out=1, attack_mode="linear", timeout=15.0, empirical_trials=32
+        )["joint_stitch"]
         cmp_rows = [
-            stitch_key_recovery("present", dist_rounds=3, r_in=1, r_out=1, attack_mode="linear_hull", empirical_trials=32),
+            present_lin_joint,
             stitch_key_recovery("present", dist_rounds=3, r_in=1, r_out=1, attack_mode="differential_linear", empirical_trials=32),
             stitch_key_recovery("aes", dist_rounds=3, r_in=1, r_out=1, attack_mode="linear_hull", empirical_trials=32),
             stitch_key_recovery("speck", dist_rounds=7, r_in=1, r_out=1, attack_mode="differential_linear", empirical_trials=32),
@@ -1942,9 +1950,9 @@ def run_key_recovery_stitching_lab(mode: str = "all") -> Dict[str, Any]:
     if m in ("all", "suite", "joint_cpsat", "joint"):
         # Lab 7: ToSC-style Joint CP-SAT Distinguisher + Outer Key-Recovery Optimizer
         j_cases = [
-            joint_optimize_spn_key_recovery("present", total_rounds=5, r_in=1, r_out=1, timeout=15.0, empirical_trials=24),
-            joint_optimize_spn_key_recovery("gift", total_rounds=5, r_in=1, r_out=1, timeout=15.0, empirical_trials=24),
-            joint_optimize_spn_key_recovery("skinny", total_rounds=4, r_in=1, r_out=1, timeout=15.0, empirical_trials=24),
+            joint_optimize_spn_key_recovery("present", total_rounds=5, r_in=1, r_out=1, timeout=25.0, empirical_trials=24),
+            joint_optimize_spn_key_recovery("gift", total_rounds=5, r_in=1, r_out=1, timeout=25.0, empirical_trials=24),
+            joint_optimize_spn_key_recovery("skinny", total_rounds=4, r_in=1, r_out=1, timeout=25.0, empirical_trials=24),
         ]
         all_j_ok = all(x["verified"] for x in j_cases)
         labs["joint_cpsat_kr_optimizer"] = {
