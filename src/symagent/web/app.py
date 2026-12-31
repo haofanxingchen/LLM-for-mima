@@ -3629,6 +3629,112 @@ def create_app(db_path: Path | None = None) -> Flask:
             headers={"Content-Disposition": 'attachment; filename="literature_review.md"'},
         )
 
+    @app.route("/projects")
+    def projects_page():
+        from .. import projects as _proj
+
+        conn = get_db()
+        items = _proj.list_projects(conn, limit=100)
+        return render_template("projects.html", projects=items)
+
+    @app.route("/projects/<int:project_id>")
+    def project_detail_page(project_id: int):
+        from .. import director as _dir, projects as _proj
+
+        conn = get_db()
+        proj = _proj.get_project(conn, project_id)
+        if not proj:
+            abort(404)
+        recent_runs = _dir.list_director_runs(conn, limit=8)
+        return render_template("project_detail.html", project=proj, recent_director_runs=recent_runs)
+
+    @app.route("/api/projects", methods=["GET", "POST"])
+    def api_projects():
+        from .. import projects as _proj
+
+        conn = get_db()
+        if request.method == "POST":
+            body = request.get_json(silent=True) or {}
+            res = _proj.create_project(
+                conn,
+                str(body.get("title") or ""),
+                description=str(body.get("description") or ""),
+                target_ciphers=body.get("target_ciphers"),
+                tags=body.get("tags") or [],
+                notes_md=str(body.get("notes_md") or ""),
+                status=str(body.get("status") or "active"),
+            )
+            return jsonify(res), (201 if res.get("ok") else 400)
+        status_filter = (request.args.get("status") or "").strip() or None
+        items = _proj.list_projects(conn, status=status_filter, limit=100)
+        return jsonify({"ok": True, "count": len(items), "projects": items})
+
+    @app.route("/api/projects/<int:project_id>", methods=["GET", "PATCH", "DELETE"])
+    def api_project_detail(project_id: int):
+        from .. import projects as _proj
+
+        conn = get_db()
+        if request.method == "DELETE":
+            res = _proj.delete_project(conn, project_id)
+            return jsonify(res), (200 if res.get("ok") else 404)
+        if request.method == "PATCH":
+            body = request.get_json(silent=True) or {}
+            res = _proj.update_project(
+                conn,
+                project_id,
+                title=body.get("title"),
+                description=body.get("description"),
+                status=body.get("status"),
+                target_ciphers=body.get("target_ciphers"),
+                notes_md=body.get("notes_md"),
+            )
+            return jsonify(res), (200 if res.get("ok") else 404)
+        proj = _proj.get_project(conn, project_id)
+        if not proj:
+            return jsonify({"ok": False, "error": "not found"}), 404
+        return jsonify({"ok": True, "project": proj})
+
+    @app.route("/api/projects/<int:project_id>/items", methods=["POST"])
+    def api_project_attach_item(project_id: int):
+        from .. import projects as _proj
+
+        conn = get_db()
+        body = request.get_json(silent=True) or {}
+        res = _proj.attach_item(
+            conn,
+            project_id,
+            kind=str(body.get("kind") or ""),
+            item_ref=str(body.get("item_ref") or ""),
+            title=str(body.get("title") or ""),
+            url=str(body.get("url") or ""),
+            meta=body.get("meta") if isinstance(body.get("meta"), dict) else {},
+        )
+        return jsonify(res), (200 if res.get("ok") else 400)
+
+    @app.route("/api/projects/<int:project_id>/items/<int:item_id>/delete", methods=["POST", "DELETE"])
+    def api_project_detach_item(project_id: int, item_id: int):
+        from .. import projects as _proj
+
+        conn = get_db()
+        res = _proj.detach_item(conn, project_id, item_id)
+        return jsonify(res), (200 if res.get("ok") else 404)
+
+    @app.route("/api/projects/<int:project_id>/bundle.zip")
+    def api_project_bundle_zip(project_id: int):
+        from .. import projects as _proj
+
+        conn = get_db()
+        style = (request.args.get("style") or "zh_thesis").strip()
+        try:
+            blob = _proj.export_project_bundle_zip(conn, project_id, paper_style=style)
+        except KeyError:
+            abort(404)
+        return Response(
+            blob,
+            mimetype="application/zip",
+            headers={"Content-Disposition": f'attachment; filename="symagent_project_{project_id}.zip"'},
+        )
+
     @app.route("/health")
     def health():
         return jsonify({"ok": True, "platform": cfg["platform"]["name"]})

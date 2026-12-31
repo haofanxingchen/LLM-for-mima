@@ -1,0 +1,169 @@
+{% extends "base.html" %}
+{% block title %}{{ project.title }} · 科研课题项目{% endblock %}
+{% block content %}
+<p class="small muted"><a href="{{ url_for('projects_page') }}">📁 科研课题项目</a> / #{{ project.id }} {{ project.slug }}</p>
+
+<section class="hero">
+  <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:14px;flex-wrap:wrap">
+    <div>
+      <h1>📁 {{ project.title }} <span class="badge info">{{ project.status }} · 就绪度 {{ project.readiness.readiness_pct }}%</span></h1>
+      <p>{{ project.description or '聚焦对称密码分析全链路研究与论文成稿归档。' }}</p>
+      <div class="small muted">
+        目标算法：{% if project.target_ciphers %}{% for cs in project.target_ciphers %}<a class="badge" href="/ciphers/{{ cs }}" style="margin-right:4px">{{ cs }}</a>{% endfor %}{% else %}未指定{% endif %}
+      </div>
+    </div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap">
+      <a class="btn primary" href="/api/projects/{{ project.id }}/bundle.zip">📦 一键导出完整课题包 (.zip)</a>
+      <a class="btn-secondary" href="/lit-review?ciphers={{ project.target_ciphers|join(',') }}&q={{ project.title|urlencode }}">📚 生成相关工作综述</a>
+      <a class="btn-secondary" href="/director?goal={{ project.title|urlencode }}">🏛️ 启动 AI 科研团队</a>
+      <a class="btn-secondary" href="/research-gate?goal={{ project.title|urlencode }}">🧭 立项查重与监控</a>
+    </div>
+  </div>
+</section>
+
+<div class="grid cols-2" style="margin-bottom:18px">
+  <section class="card">
+    <h2 style="margin-top:0">✅ 5 阶段科研就绪清单（{{ project.readiness.done_count }}/{{ project.readiness.total_count }}）</h2>
+    <div style="margin:8px 0 14px;background:var(--border);height:8px;border-radius:999px;overflow:hidden">
+      <div style="height:100%;width:{{ project.readiness.readiness_pct }}%;background:var(--good)"></div>
+    </div>
+    <ul style="list-style:none;padding:0;margin:0;display:grid;gap:8px">
+      {% for chk in project.readiness.checks %}
+      <li style="padding:8px 10px;border:1px solid var(--border);border-radius:8px;display:flex;justify-content:space-between;align-items:center;gap:8px">
+        <div>
+          <strong>{{ '✅' if chk.done else '⬜' }} {{ chk.label }}</strong>
+          {% if not chk.done %}<div class="small muted">{{ chk.action_hint }}</div>{% endif %}
+        </div>
+        <span class="badge {{ 'good' if chk.done else 'warn' }}">{{ '已完成' if chk.done else '待推进' }}</span>
+      </li>
+      {% endfor %}
+    </ul>
+  </section>
+
+  <section class="card">
+    <h2 style="margin-top:0">📎 快速关联研究产物</h2>
+    <form id="proj-attach-form">
+      <div class="form-grid">
+        <label>产物类型
+          <select id="att-kind">
+            <option value="director_run">🏛️ AI 团队研究运行 (director_run)</option>
+            <option value="cipher">🔐 目标算法 (cipher)</option>
+            <option value="paper">📄 知识库论文 (paper)</option>
+            <option value="watchlist">🔔 防撞车监控 (watchlist)</option>
+            <option value="prior_art">🧭 立项查重记录 (prior_art)</option>
+            <option value="note">📝 里程碑备注 (note)</option>
+          </select>
+        </label>
+        <label>引用编号 / Slug
+          <input id="att-ref" required placeholder="例如：1 或 ascon-aead128 或 eprint-2026-1837">
+        </label>
+        <label class="full">自定义标题（可选，留空自动推断）
+          <input id="att-title" placeholder="例如：Ascon-AEAD128 首轮并行求解结果">
+        </label>
+      </div>
+      <div style="margin-top:10px;display:flex;gap:10px;align-items:center">
+        <button type="submit" class="btn small">➕ 关联到本课题</button>
+        <span id="att-msg" class="small muted"></span>
+      </div>
+    </form>
+
+    {% if recent_director_runs %}
+    <div style="margin-top:14px">
+      <div class="small muted" style="margin-bottom:6px">快捷一键关联最近的 AI 团队研究：</div>
+      <div style="display:flex;gap:6px;flex-wrap:wrap">
+        {% for r in recent_director_runs[:5] %}
+        <button type="button" class="btn-secondary small quick-attach-run" data-ref="{{ r.id }}" data-title="AI 团队 #{{ r.id }}：{{ r.topic[:32] }}">+ Run #{{ r.id }}</button>
+        {% endfor %}
+      </div>
+    </div>
+    {% endif %}
+  </section>
+</div>
+
+<section class="card" style="margin-bottom:18px">
+  <h2 style="margin-top:0">🗂️ 已关联研究产物（{{ project['items']|length }}）</h2>
+  {% if project['items'] %}
+  <div class="table-wrap">
+    <table data-sortable>
+      <thead><tr><th>类型</th><th>标题与链接</th><th>引用标识</th><th>关联时间</th><th>操作</th></tr></thead>
+      <tbody>
+        {% for it in project['items'] %}
+        <tr>
+          <td><span class="badge">{{ it.kind }}</span></td>
+          <td>{% if it.url %}<a href="{{ it.url }}"><strong>{{ it.title }}</strong></a>{% else %}<strong>{{ it.title }}</strong>{% endif %}</td>
+          <td><code>{{ it.item_ref }}</code></td>
+          <td class="small muted">{{ it.created_at[:16].replace('T',' ') }}</td>
+          <td><button type="button" class="btn-secondary small detach-item-btn" data-item-id="{{ it.id }}">移除</button></td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <p class="muted small">暂未关联任何研究产物，可在上方快速添加目标算法、AI 团队运行或防撞车监控。</p>
+  {% endif %}
+</section>
+
+<section class="card">
+  <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:8px">
+    <h2 style="margin:0">📝 课题研究笔记（Markdown · 导出课题包时自动打包）</h2>
+    <div style="display:flex;gap:8px;align-items:center">
+      <select id="proj-status">
+        {% for st in ('active','drafting','submitted','archived') %}
+        <option value="{{ st }}" {{ 'selected' if project.status == st else '' }}>{{ st }}</option>
+        {% endfor %}
+      </select>
+      <button type="button" class="btn primary small" id="proj-save-notes">💾 保存笔记与状态</button>
+    </div>
+  </div>
+  <textarea id="proj-notes-md" rows="10" style="width:100%;font-family:monospace" placeholder="记录关键差分/线性路径发现、导师修改意见、审稿人关注点、实验参数边界…">{{ project.notes_md or '' }}</textarea>
+  <div id="proj-save-msg" class="small muted" style="margin-top:6px"></div>
+</section>
+
+<script>
+(function(){
+  var pid = {{ project.id }};
+  async function attach(kind, ref, title) {
+    var resp = await fetch('/api/projects/' + pid + '/items', {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({kind: kind, item_ref: String(ref), title: title || ''})
+    });
+    var d = await resp.json();
+    if (d.ok) { window.location.reload(); }
+    else { document.getElementById('att-msg').textContent = '失败：' + (d.error || 'unknown'); }
+  }
+  var af = document.getElementById('proj-attach-form');
+  if (af) af.addEventListener('submit', function(e){
+    e.preventDefault();
+    attach(document.getElementById('att-kind').value, document.getElementById('att-ref').value, document.getElementById('att-title').value);
+  });
+  document.querySelectorAll('.quick-attach-run').forEach(function(b){
+    b.addEventListener('click', function(){ attach('director_run', b.getAttribute('data-ref'), b.getAttribute('data-title')); });
+  });
+  document.querySelectorAll('.detach-item-btn').forEach(function(b){
+    b.addEventListener('click', async function(){
+      var iid = b.getAttribute('data-item-id');
+      var resp = await fetch('/api/projects/' + pid + '/items/' + iid + '/delete', {method: 'POST'});
+      if (resp.ok) window.location.reload();
+    });
+  });
+  var sb = document.getElementById('proj-save-notes');
+  if (sb) sb.addEventListener('click', async function(){
+    var msg = document.getElementById('proj-save-msg');
+    msg.textContent = '正在保存…';
+    var resp = await fetch('/api/projects/' + pid, {
+      method: 'PATCH',
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({
+        status: document.getElementById('proj-status').value,
+        notes_md: document.getElementById('proj-notes-md').value
+      })
+    });
+    var d = await resp.json();
+    msg.textContent = d.ok ? '✅ 已保存笔记与课题状态' : ('❌ 保存失败：' + (d.error || ''));
+    if (d.ok && window.symagentToast) window.symagentToast('课题笔记与状态已保存', 'good');
+  });
+})();
+</script>
+{% endblock %}

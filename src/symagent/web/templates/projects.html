@@ -1,0 +1,104 @@
+{% extends "base.html" %}
+{% block title %}📁 科研课题项目工作台 · {{ platform_name }}{% endblock %}
+{% block content %}
+<section class="hero">
+  <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:14px;flex-wrap:wrap">
+    <div>
+      <h1>📁 持久科研课题项目工作台（Research Projects Hub）</h1>
+      <p>
+        将同一篇论文或毕业设计章节下的 <strong>AI 科研团队运行、立项查重记录、防撞车监控、目标算法、文献综述与研究笔记</strong> 集中归档到一个持久化课题空间，实时跟踪 5 阶段科研就绪度，并一键导出含 Overleaf LaTeX、1-to-1 BibTeX、离线 <code>reproduce.py</code> 与 SHA-256 校验清单的完整交付包。
+      </p>
+    </div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap">
+      <a class="btn-secondary" href="{{ url_for('director_page') }}">🏛️ AI 科研团队</a>
+      <a class="btn-secondary" href="{{ url_for('lit_review_page') }}">📚 自动化综述</a>
+    </div>
+  </div>
+</section>
+
+<section class="card" style="margin-bottom:18px">
+  <h2 style="margin-top:0">➕ 新建科研课题项目</h2>
+  <form id="proj-create-form">
+    <div class="form-grid">
+      <label>课题名称
+        <input id="p-title" required placeholder="例如：Ascon-AEAD128 与 Ascon-80pq 的差分-线性与密钥承诺边界研究">
+      </label>
+      <label>目标算法 Slug（逗号分隔，自动生成相关工作综述与 LaTeX 表）
+        <input id="p-ciphers" placeholder="例如：ascon, ascon-aead128, ascon-80pq">
+      </label>
+      <label class="full">课题简介 / 研究动机（可选）
+        <input id="p-desc" placeholder="简述拟攻克的轮数目标、威胁模型或论文投稿计划（如 ToSC / 毕设第三章）">
+      </label>
+    </div>
+    <div style="margin-top:10px;display:flex;gap:10px;align-items:center">
+      <button type="submit" class="btn primary">📁 创建课题工作台</button>
+      <span id="p-create-msg" class="small muted"></span>
+    </div>
+  </form>
+</section>
+
+<section class="card">
+  <h2 style="margin-top:0">🗂️ 已有科研课题（{{ projects|length }}）</h2>
+  {% if projects %}
+  <div class="grid cols-2">
+    {% for p in projects %}
+    <div class="card" style="padding:14px">
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px">
+        <div>
+          <a href="{{ url_for('project_detail_page', project_id=p.id) }}" style="font-size:1.05rem;font-weight:700">{{ p.title }}</a>
+          <div class="small muted" style="margin-top:2px">#{{ p.id }} · <code>{{ p.slug }}</code> · 更新于 {{ p.updated_at[:16].replace('T',' ') }}</div>
+        </div>
+        <span class="badge {{ 'good' if p.readiness.readiness_pct >= 80 else ('info' if p.readiness.readiness_pct >= 40 else 'warn') }}">{{ p.status }} · {{ p.readiness.readiness_pct }}%</span>
+      </div>
+      {% if p.description %}<p class="small" style="margin:8px 0">{{ p.description }}</p>{% endif %}
+      <div style="margin:8px 0;background:var(--border);height:6px;border-radius:999px;overflow:hidden">
+        <div style="height:100%;width:{{ p.readiness.readiness_pct }}%;background:var(--accent)"></div>
+      </div>
+      <div class="small muted">
+        目标算法：{% if p.target_ciphers %}{% for cs in p.target_ciphers %}<code>{{ cs }}</code> {% endfor %}{% else %}未指定{% endif %}
+        · 关联产物 <strong>{{ p.item_count }}</strong> 项
+      </div>
+      <div class="small muted" style="margin-top:4px">下一步建议：{{ p.readiness.next_action }}</div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px">
+        <a class="btn small" href="{{ url_for('project_detail_page', project_id=p.id) }}">打开课题工作台</a>
+        <a class="btn-secondary small" href="/api/projects/{{ p.id }}/bundle.zip">📦 导出交付包 (.zip)</a>
+        {% if p.target_ciphers %}
+        <a class="btn-secondary small" href="/lit-review?ciphers={{ p.target_ciphers|join(',') }}">📚 综述 &amp; LaTeX</a>
+        {% endif %}
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+  {% else %}
+  <p class="muted">暂无课题项目。使用上方表单创建你的第一个科研课题工作台，把 AI 团队实验、查重监控与论文草稿统一管理起来。</p>
+  {% endif %}
+</section>
+
+<script>
+(function(){
+  var f = document.getElementById('proj-create-form');
+  if (!f) return;
+  f.addEventListener('submit', async function(e){
+    e.preventDefault();
+    var msg = document.getElementById('p-create-msg');
+    msg.textContent = '正在创建…';
+    try {
+      var resp = await fetch('/api/projects', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({
+          title: document.getElementById('p-title').value,
+          target_ciphers: document.getElementById('p-ciphers').value,
+          description: document.getElementById('p-desc').value
+        })
+      });
+      var d = await resp.json();
+      if (!d.ok) { msg.textContent = '创建失败：' + (d.error || 'unknown'); return; }
+      window.location.href = '/projects/' + d.project.id;
+    } catch (err) {
+      msg.textContent = '网络错误：' + err;
+    }
+  });
+})();
+</script>
+{% endblock %}

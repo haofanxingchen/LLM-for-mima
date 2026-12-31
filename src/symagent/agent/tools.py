@@ -1467,6 +1467,26 @@ TOOL_SCHEMAS: List[Dict[str, Any]] = [
             },
         },
     },
+    {
+        "type": "function",
+        "function": {
+            "name": "manage_research_project",
+            "description": "Create, list, inspect, or attach research artifacts (director_run, cipher, paper, watchlist, prior_art, note) to a persistent SymAgent Research Project workspace with 5-stage readiness tracking.",
+            "parameters": {
+                "type": "object",
+                "properties": {
+                    "action": {"type": "string", "enum": ["list", "create", "get", "attach", "update_notes"], "default": "list"},
+                    "project_id": {"type": "integer"},
+                    "title": {"type": "string"},
+                    "description": {"type": "string"},
+                    "target_ciphers": {"type": "string", "description": "Comma-separated cipher slugs"},
+                    "kind": {"type": "string", "enum": ["director_run", "prior_art", "watchlist", "cipher", "paper", "experiment", "note"]},
+                    "item_ref": {"type": "string"},
+                    "notes_md": {"type": "string"},
+                },
+            },
+        },
+    },
 ]
 
 # Deterministic core + domain tool groups for DeepSeek-friendly compact tool routing.
@@ -1527,6 +1547,7 @@ TOOL_GROUPS: Dict[str, tuple[str, ...]] = {
         "recommend_research_topics",
         "draft_research_paper",
         "generate_literature_review",
+        "manage_research_project",
         "list_experiments",
         "get_experiment",
         "frontier_scan",
@@ -3381,6 +3402,44 @@ def execute_tool(name: str, arguments: Dict[str, Any], ctx: ToolContext) -> Dict
                 limit_papers=int(arguments.get("limit_papers") or 35),
             )
             return {"ok": bool(res.get("ok")), "result": res}
+        except Exception as exc:
+            return {"ok": False, "result": str(exc)}
+    if name == "manage_research_project":
+        from .. import projects as _proj
+
+        try:
+            act = str(arguments.get("action") or "list").strip().lower()
+            if act == "list":
+                return {"ok": True, "result": {"projects": _proj.list_projects(ctx.conn)}}
+            if act == "create":
+                res = _proj.create_project(
+                    ctx.conn,
+                    str(arguments.get("title") or ""),
+                    description=str(arguments.get("description") or ""),
+                    target_ciphers=arguments.get("target_ciphers"),
+                    notes_md=str(arguments.get("notes_md") or ""),
+                )
+                return {"ok": bool(res.get("ok")), "result": res}
+            if act == "get":
+                proj = _proj.get_project(ctx.conn, arguments.get("project_id") or arguments.get("title"))
+                return {"ok": proj is not None, "result": proj or "project not found"}
+            if act == "attach":
+                res = _proj.attach_item(
+                    ctx.conn,
+                    int(arguments["project_id"]),
+                    kind=str(arguments.get("kind") or "note"),
+                    item_ref=str(arguments.get("item_ref") or ""),
+                    title=str(arguments.get("title") or ""),
+                )
+                return {"ok": bool(res.get("ok")), "result": res}
+            if act == "update_notes":
+                res = _proj.update_project(
+                    ctx.conn,
+                    int(arguments["project_id"]),
+                    notes_md=str(arguments.get("notes_md") or ""),
+                )
+                return {"ok": bool(res.get("ok")), "result": res}
+            return {"ok": False, "result": f"unknown action: {act}"}
         except Exception as exc:
             return {"ok": False, "result": str(exc)}
     if name == "finish":

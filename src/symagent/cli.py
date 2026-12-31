@@ -4686,6 +4686,19 @@ def build_parser() -> argparse.ArgumentParser:
     lr_p.add_argument("--json", action="store_true")
     lr_p.set_defaults(func=cmd_lit_review)
 
+    prj_p = sub.add_parser("project", help="📁 持久科研课题项目工作台（list / create / show / attach / export）")
+    prj_p.add_argument("action", nargs="?", default="list", choices=["list", "create", "show", "attach", "export"])
+    prj_p.add_argument("target", nargs="?", default="", help="课题标题（create）或课题 ID/Slug（show/attach/export）")
+    prj_p.add_argument("--ciphers", default="", help="目标算法 slug，逗号分隔")
+    prj_p.add_argument("--desc", default="", help="课题简介")
+    prj_p.add_argument("--kind", default="note", help="关联产物类型（director_run/cipher/paper/watchlist/prior_art/note）")
+    prj_p.add_argument("--ref", default="", help="关联产物编号或 slug")
+    prj_p.add_argument("--title", default="", help="关联产物显示标题")
+    prj_p.add_argument("--out", default="", help="导出课题 .zip 交付包路径")
+    prj_p.add_argument("--style", default="zh_thesis", choices=["zh_thesis", "iacr_lncs", "ieee_trans"])
+    prj_p.add_argument("--json", action="store_true")
+    prj_p.set_defaults(func=cmd_project)
+
     return p
 
 
@@ -5871,6 +5884,72 @@ def cmd_lit_review(args: argparse.Namespace) -> int:
     else:
         print(f"  已写出：md={args.out_md or '-'} | tex={args.out_tex or '-'} | bib={args.out_bib or '-'}")
     return 0
+
+
+def cmd_project(args: argparse.Namespace) -> int:
+    from . import projects as _proj
+
+    conn = _conn()
+    kb.ensure_kb_initialized(conn, verbose=not getattr(args, "json", False))
+    act = str(args.action or "list").strip().lower()
+    if act == "list":
+        items = _proj.list_projects(conn)
+        if args.json:
+            print(json.dumps({"ok": True, "projects": items}, ensure_ascii=False, indent=2))
+            return 0
+        print(f"=== 📁 科研课题项目（共 {len(items)} 个）===")
+        for p in items:
+            print(f"  #{p['id']} [{p['status']} | {p['readiness']['readiness_pct']:5.1f}%] {p['title']} (ciphers={p['target_ciphers']}, items={p['item_count']})")
+        return 0
+    if act == "create":
+        res = _proj.create_project(conn, args.target, description=args.desc, target_ciphers=args.ciphers)
+        if args.json:
+            print(json.dumps(res, ensure_ascii=False, indent=2))
+        elif res.get("ok"):
+            p = res["project"]
+            print(f"✅ 已创建科研课题 #{p['id']} ({p['slug']})：{p['title']}（就绪度 {p['readiness']['readiness_pct']}%）")
+        else:
+            print(f"❌ {res.get('error')}", file=sys.stderr)
+        return 0 if res.get("ok") else 1
+    if act == "show":
+        proj = _proj.get_project(conn, args.target)
+        if not proj:
+            print(f"❌ 未找到课题：{args.target}", file=sys.stderr)
+            return 1
+        if args.json:
+            print(json.dumps({"ok": True, "project": proj}, ensure_ascii=False, indent=2))
+            return 0
+        rd = proj["readiness"]
+        print(f"=== 📁 #{proj['id']} {proj['title']} [{proj['status']} | 就绪度 {rd['readiness_pct']}%] ===")
+        print(f"  目标算法：{proj['target_ciphers']} | 关联产物：{proj['item_count']} 项")
+        for chk in rd["checks"]:
+            print(f"  [{'x' if chk['done'] else ' '}] {chk['label']}")
+        return 0
+    if act == "attach":
+        proj = _proj.get_project(conn, args.target)
+        if not proj:
+            print(f"❌ 未找到课题：{args.target}", file=sys.stderr)
+            return 1
+        res = _proj.attach_item(conn, proj["id"], kind=args.kind, item_ref=args.ref, title=args.title)
+        if args.json:
+            print(json.dumps(res, ensure_ascii=False, indent=2))
+        elif res.get("ok"):
+            print(f"✅ 已关联 {args.kind}:{args.ref} 至课题 #{proj['id']}（最新就绪度 {res['project']['readiness']['readiness_pct']}%）")
+        else:
+            print(f"❌ {res.get('error')}", file=sys.stderr)
+        return 0 if res.get("ok") else 1
+    if act == "export":
+        proj = _proj.get_project(conn, args.target)
+        if not proj:
+            print(f"❌ 未找到课题：{args.target}", file=sys.stderr)
+            return 1
+        blob = _proj.export_project_bundle_zip(conn, proj["id"], paper_style=args.style)
+        out_p = Path(args.out or f"data/project_{proj['id']}_{proj['slug']}.zip")
+        out_p.parent.mkdir(parents=True, exist_ok=True)
+        out_p.write_bytes(blob)
+        print(f"📦 已导出完整科研课题交付包：{out_p} ({len(blob):,} bytes)")
+        return 0
+    return 1
 
 
 def main(argv: Optional[list[str]] = None) -> int:

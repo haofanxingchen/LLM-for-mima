@@ -768,6 +768,23 @@ MCP_TOOLS: List[Dict[str, Any]] = [
             },
         },
     },
+    {
+        "name": "symagent_project_workspace",
+        "description": "Manage persistent SymAgent Research Projects (list, create, get, attach director runs / ciphers / watchlists / papers / notes, update notes, and track 5-stage readiness).",
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "action": {"type": "string", "enum": ["list", "create", "get", "attach", "update_notes"], "default": "list"},
+                "project_id": {"type": "integer"},
+                "title": {"type": "string"},
+                "description": {"type": "string"},
+                "target_ciphers": {"type": "string"},
+                "kind": {"type": "string"},
+                "item_ref": {"type": "string"},
+                "notes_md": {"type": "string"},
+            },
+        },
+    },
 ]
 
 
@@ -1380,6 +1397,36 @@ def call_tool(name: str, arguments: Dict[str, Any], *, db_path: Optional[Path] =
                 since_year=int(args["since_year"]) if args.get("since_year") else None,
                 limit_papers=int(args.get("limit_papers") or 35),
             )
+
+        if name == "symagent_project_workspace":
+            from . import projects as _proj
+
+            act = str(args.get("action") or "list").strip().lower()
+            if act == "list":
+                items = _proj.list_projects(conn)
+                return {"ok": True, "count": len(items), "projects": items}
+            if act == "create":
+                return _proj.create_project(
+                    conn,
+                    str(args.get("title") or ""),
+                    description=str(args.get("description") or ""),
+                    target_ciphers=args.get("target_ciphers"),
+                    notes_md=str(args.get("notes_md") or ""),
+                )
+            if act == "get":
+                p = _proj.get_project(conn, args.get("project_id") or args.get("title"))
+                return {"ok": p is not None, "project": p}
+            if act == "attach":
+                return _proj.attach_item(
+                    conn,
+                    int(args["project_id"]),
+                    kind=str(args.get("kind") or "note"),
+                    item_ref=str(args.get("item_ref") or ""),
+                    title=str(args.get("title") or ""),
+                )
+            if act == "update_notes":
+                return _proj.update_project(conn, int(args["project_id"]), notes_md=str(args.get("notes_md") or ""))
+            return {"ok": False, "error": f"unknown action: {act}"}
 
         raise KeyError(f"unknown MCP tool: {name}")
     finally:
