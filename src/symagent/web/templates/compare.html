@@ -11,6 +11,8 @@
     </div>
     <div style="display:flex;gap:8px;flex-wrap:wrap">
       <button type="button" class="btn primary" id="cmp-copy-latex">📐 复制 Overleaf LaTeX 对比表</button>
+      <a class="btn-secondary" href="{{ url_for('portfolio_page', ciphers=selected_csv) }}">📊 组合深度评估</a>
+      {% if selected_slugs %}<a class="btn-secondary" href="{{ url_for('playground_page', cipher=selected_slugs[0]) }}">⚡ 实时雪崩调试</a>{% endif %}
       <a class="btn-secondary" href="{{ url_for('lit_review_page', ciphers=selected_csv) }}">📚 生成多算法综述</a>
       <a class="btn-secondary" href="{{ url_for('api_compare_json', ciphers=selected_csv) }}" target="_blank">📄 对比结果 JSON</a>
       <a class="btn-secondary" href="{{ url_for('attack_rounds_page') }}">⚔️ 全算法攻击轮数</a>
@@ -44,6 +46,7 @@
     <a class="badge info" href="{{ url_for('compare_page') }}?c=skinny&c=deoxys&c=joltik&c=qarmav2">TWEAKEY 调柄家族 (SKINNY / Deoxys / Joltik / QARMAv2)</a>
     <a class="badge info" href="{{ url_for('compare_page') }}?c=poseidon2&c=anemoi&c=tip5&c=monolith">ZK / AO 素域原语 (Poseidon2 / Anemoi / Tip5 / Monolith)</a>
     <a class="badge info" href="{{ url_for('compare_page') }}?c=aes-gcm&c=aes-siv&c=aes-ocb2&c=ocb3">AEAD 模式安全对照 (GCM / SIV / OCB2 破译 / OCB3)</a>
+    <a class="badge info" href="{{ url_for('compare_page') }}?c=chilow&c=chichi&c=vistrutah&c=qarmav2-128">2025–2026 前沿超低延迟与宽分组 (ChiLow / ChiChi / Vistrutah / QARMAv2-128)</a>
   </div>
 </section>
 
@@ -164,6 +167,16 @@
           <td><strong>线性扩散层</strong></td>
           {% for it in items %}
             <td class="small">{{ it.spec.get('linear_layer') or '-' }}</td>
+          {% endfor %}
+        </tr>
+        <tr>
+          <td><strong>一键快捷分析</strong></td>
+          {% for it in items %}
+            <td class="small" style="white-space:nowrap">
+              <a class="badge info" href="{{ url_for('cipher_dossier_page', slug=it.slug) }}">🛡️ 档案</a>
+              <a class="badge info" href="{{ url_for('playground_page', cipher=it.slug) }}">⚡ 雪崩</a>
+              <a class="badge info" href="{{ url_for('director_page', topic='研究 ' ~ it.name ~ ' (' ~ it.slug ~ ') 的密码分析前沿', autorun=1) }}">🏛️ 团队</a>
+            </td>
           {% endfor %}
         </tr>
       </tbody>

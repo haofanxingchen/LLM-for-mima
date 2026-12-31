@@ -254,7 +254,8 @@ def create_app(db_path: Path | None = None) -> Flask:
             {"title": "🔥 家族 × 攻击方法安全热力图 (/heatmap)", "url": "/heatmap", "kind": "page", "desc": "跨密码家族 × 10 大攻击方法覆盖度与安全裕度矩阵（支持 CSV/LaTeX 导出）"},
             {"title": "🎯 数据库审计与空白猎手 (/db-audit)", "url": "/db-audit", "kind": "page", "desc": "100% KB 就绪度评分卡导出（MD/LaTeX）与研究空白自动扫描"},
             {"title": "🕸️ 全平台知识图谱", "url": "/graph", "kind": "page", "desc": "0 孤立节点算法-文献-攻击关联图"},
-            {"title": "📊 LLM 用量、预算上限与缓存监控", "url": "/usage", "kind": "page", "desc": "DeepSeek 预算熔断护栏、KV 缓存命中率与费用预估"},
+            {"title": "📊 LLM 用量、预算上限与缓存监控", "url": "/usage", "kind": "page", "desc": "DeepSeek 预算熔断护栏、KV 缓存命中率与 AI 团队成本模拟器"},
+            {"title": "🏆 工程就绪度评分卡 (/scorecard)", "url": "/scorecard", "kind": "page", "desc": "KB 100% 就绪度 / 证据链 / 广度 / 自主闭环实时拆解 + 一键基线核验与 LaTeX 导出"},
             {"title": "📦 下载论文/毕设附录包 (.zip)", "url": "/api/export/thesis-pack.zip", "kind": "page", "desc": "LaTeX 表格 + SVG/TikZ 图 + 1,050 BibTeX + SHA-256"},
         ]
         matched_pages = [
@@ -1479,12 +1480,47 @@ def create_app(db_path: Path | None = None) -> Flask:
 
     @app.route("/scorecard")
     def scorecard_page():
-        path = ROOT / "docs" / "scorecard.md"
-        if path.exists():
-            md = path.read_text(encoding="utf-8")
-        else:
-            md = scorecard_lib.to_markdown(scorecard_lib.build(get_db(), include_graph=False))
-        return render_template("scorecard.html", markdown=md)
+        conn = get_db()
+        sc = scorecard_lib.build(conn, include_graph=False)
+        md = scorecard_lib.to_markdown(sc)
+        return render_template("scorecard.html", scorecard=sc, markdown=md)
+
+    @app.route("/api/scorecard/quick-baseline", methods=["POST"])
+    def api_scorecard_quick_baseline():
+        from .. import evidence as _ev
+        from .. import memory as _mem
+        from ..research import pipeline as _pipe
+
+        conn = get_db()
+        exp = _pipe.run_experiment(conn, "present", method="differential", max_rounds=2, timeout=8.0, engine="cpsat")
+        exp_id = int(exp.get("id") or 0)
+        if exp_id:
+            best = exp.get("best_result") or {}
+            repro_ok = bool(best.get("verified") or (best.get("verification") or {}).get("ok"))
+            _ev.record_evidence(
+                conn,
+                "reproduction_check",
+                {
+                    "ok": repro_ok,
+                    "cipher": "present",
+                    "rounds": 2,
+                    "method": "differential",
+                    "source": "scorecard_quick_baseline",
+                },
+                experiment_id=exp_id,
+            )
+        try:
+            _mem.sync_from_db(conn)
+        except Exception:
+            pass
+        sc = scorecard_lib.build(conn, include_graph=False)
+        return jsonify({
+            "ok": True,
+            "experiment_id": exp_id,
+            "status": exp.get("status"),
+            "scores": sc["scores"],
+            "experiments": sc["experiments"],
+        })
 
     @app.route("/games")
     def games_page():
@@ -3901,6 +3937,46 @@ def create_app(db_path: Path | None = None) -> Flask:
         est_chat = _usage.estimate_director_run_cost_usd(researchers=5, model="deepseek-chat")
         est_reasoner = _usage.estimate_director_run_cost_usd(researchers=5, model="deepseek-reasoner")
         return jsonify({"ok": True, "budget": st, "preflight_estimates": {"deepseek-chat": est_chat, "deepseek-reasoner": est_reasoner}})
+
+    @app.route("/api/usage/simulate")
+    def api_usage_simulate():
+        from .. import usage as _usage
+
+        conn = get_db()
+        researchers = max(1, min(12, int(request.args.get("researchers", "5") or 5)))
+        rounds = max(1, min(10, int(request.args.get("rounds", "3") or 3)))
+        model = str(request.args.get("model") or "deepseek-chat").strip() or "deepseek-chat"
+        try:
+            cache_rate = float(request.args.get("cache_hit_rate", "0.65") or 0.65)
+        except ValueError:
+            cache_rate = 0.65
+        if cache_rate > 1.0:
+            cache_rate = cache_rate / 100.0
+        cache_rate = max(0.0, min(0.95, cache_rate))
+
+        primary = _usage.estimate_director_run_cost_usd(
+            researchers=researchers,
+            rounds_per_researcher=rounds,
+            model=model,
+            cache_hit_rate=cache_rate,
+        )
+        alt_model = "deepseek-reasoner" if "reasoner" not in model.lower() else "deepseek-chat"
+        compare = _usage.estimate_director_run_cost_usd(
+            researchers=researchers,
+            rounds_per_researcher=rounds,
+            model=alt_model,
+            cache_hit_rate=cache_rate,
+        )
+        budget = _usage.check_budget_status(conn)
+        rem_cap = budget.get("remaining_total_usd")
+        within_budget = True if rem_cap is None else (primary["estimated_cost_usd"] <= float(rem_cap))
+        return jsonify({
+            "ok": True,
+            "estimate": primary,
+            "comparison": compare,
+            "budget": budget,
+            "within_budget": within_budget,
+        })
 
     @app.route("/api/scorecard/export.md")
     def api_scorecard_export_md():

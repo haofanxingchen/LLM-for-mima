@@ -1,8 +1,95 @@
 {% extends "base.html" %}
-{% block title %}{{ platform_name }} · 评分卡{% endblock %}
+{% block title %}🏆 研究就绪度评分卡 · {{ platform_name }}{% endblock %}
 {% block content %}
-<h1>研究就绪度评分卡</h1>
-<p class="muted">这是平台工程就绪度，不是密码安全性或攻击能力指标。</p>
-<div class="card"><pre style="white-space:pre-wrap">{{ markdown }}</pre></div>
-<p><a href="/api/scorecard">JSON API</a> · <code>symagent scorecard --out docs/scorecard.md</code></p>
+<section class="hero">
+  <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:14px;flex-wrap:wrap">
+    <div>
+      <h1>🏆 平台工程就绪度评分卡（总分 {{ scorecard.scores.overall }} / 100）</h1>
+      <p>
+        实时透明拆解 <strong>知识库就绪度（40%）</strong>、<strong>实验证据链（30%）</strong>、<strong>实验广度（20%）</strong> 与 <strong>自主研究闭环（10%）</strong>。注：本评分衡量平台工程与可复现基础设施完备度，而非密码安全性或攻击能力指标。
+      </p>
+    </div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap">
+      <button type="button" class="btn primary" id="sc-quick-baseline-btn">🚀 一键运行基线核验实验（点亮证据链评分）</button>
+      <a class="btn-secondary small" href="/api/scorecard/export.tex">📐 导出 Overleaf LaTeX 表</a>
+      <a class="btn-secondary small" href="/api/scorecard/export.md">⬇️ 导出 Markdown</a>
+      <a class="btn-secondary small" href="/api/scorecard" target="_blank">📄 JSON API</a>
+    </div>
+  </div>
+</section>
+
+<div id="sc-baseline-banner" class="flash" style="display:none;margin-bottom:14px"></div>
+
+{% set ss = scorecard.scores.sub_scores %}
+<div class="grid cols-4" style="margin-bottom:14px">
+  <div class="card stat">
+    <div class="value" style="color:var(--good)">{{ ss.kb }}%</div>
+    <div class="label">📚 知识库就绪度（权重 40%）</div>
+    <div class="bar-track" style="margin-top:8px;height:7px"><div class="bar-fill" style="width:{{ ss.kb }}%"></div></div>
+    <div class="small muted" style="margin-top:6px">{{ scorecard.kb.ciphers }} 算法 · {{ scorecard.kb.test_vectors }} KAT · {{ scorecard.kb.attacks }} 攻击</div>
+  </div>
+  <div class="card stat">
+    <div class="value">{{ ss.evidence }}%</div>
+    <div class="label">🔐 实验证据链（权重 30%）</div>
+    <div class="bar-track" style="margin-top:8px;height:7px"><div class="bar-fill" style="width:{{ ss.evidence }}%"></div></div>
+    <div class="small muted" style="margin-top:6px">已完成 {{ scorecard.experiments.completed }} · 复现核验 {{ scorecard.experiments.with_reproduction }} · 契约通过 {{ scorecard.experiments.contract_pass }}</div>
+  </div>
+  <div class="card stat">
+    <div class="value">{{ ss.breadth }}%</div>
+    <div class="label">🧭 求解与实验广度（权重 20%）</div>
+    <div class="bar-track" style="margin-top:8px;height:7px"><div class="bar-fill" style="width:{{ ss.breadth }}%"></div></div>
+    <div class="small muted" style="margin-top:6px">内置能力方法覆率 + 已运行实验算法数</div>
+  </div>
+  <div class="card stat">
+    <div class="value">{{ ss.autonomy }}%</div>
+    <div class="label">🤖 自主研究闭环（权重 10%）</div>
+    <div class="bar-track" style="margin-top:8px;height:7px"><div class="bar-fill" style="width:{{ ss.autonomy }}%"></div></div>
+    <div class="small muted" style="margin-top:6px">研究记忆 / 查新扫描 / 盲审 Rubric 闭环</div>
+  </div>
+</div>
+
+<section class="card" style="margin-bottom:14px">
+  <h2 style="margin-top:0;font-size:1.05rem">💡 为何全新环境「知识库就绪度 = 100%」而「实验证据链」初始为 0%？</h2>
+  <p class="small muted" style="margin:0">
+    SymAgent 严格区分 <strong>静态核验知识库（380 算法 / 822 KAT / 832 核验攻击 / 1,050 文献，默认即 100.0%）</strong> 与 <strong>当前本地会话产生的动态研究实验记录（<code>experiments</code> 与 <code>evidence</code> 表）</strong>，绝不预塞虚假实验分数。点击上方 <strong>「🚀 一键运行基线核验实验」</strong> 将立即在本地运行一次真实 PRESENT 2 轮 CP-SAT 差分基线并自动写入证据包与独立复现记录，几秒内即可实时点亮实验证据链评分。
+  </p>
+</section>
+
+<details class="card" open>
+  <summary style="cursor:pointer;font-weight:700">📋 完整 Markdown 审计报告（可直接引用至论文评估章节）</summary>
+  <pre style="white-space:pre-wrap;margin-top:10px">{{ markdown }}</pre>
+</details>
+
+<p class="small muted" style="margin-top:10px">CLI 导出：<code>symagent scorecard --out docs/scorecard.md</code></p>
+
+<script>
+(function () {
+  const btn = document.getElementById('sc-quick-baseline-btn');
+  const banner = document.getElementById('sc-baseline-banner');
+  if (!btn) return;
+  btn.addEventListener('click', async () => {
+    btn.disabled = true;
+    banner.style.display = 'block';
+    banner.className = 'flash';
+    banner.textContent = '正在实时运行 PRESENT 2 轮 CP-SAT 差分基线实验并生成 SHA-256 证据链与复现记录…';
+    try {
+      const resp = await fetch('/api/scorecard/quick-baseline', { method: 'POST' });
+      const d = await resp.json();
+      if (d && d.ok) {
+        banner.className = 'flash good';
+        banner.textContent = `✅ 基线实验 #${d.experiment_id} 已完成（状态：${d.status}），总分更新为 ${d.scores.overall}（KB ${d.scores.sub_scores.kb}% · 证据链 ${d.scores.sub_scores.evidence}%）。正在刷新页面…`;
+        setTimeout(() => window.location.reload(), 900);
+      } else {
+        banner.className = 'flash warn';
+        banner.textContent = '⚠️ 基线运行异常：' + ((d && d.error) || '未知错误');
+        btn.disabled = false;
+      }
+    } catch (e) {
+      banner.className = 'flash warn';
+      banner.textContent = '⚠️ 请求失败：' + e;
+      btn.disabled = false;
+    }
+  });
+})();
+</script>
 {% endblock %}

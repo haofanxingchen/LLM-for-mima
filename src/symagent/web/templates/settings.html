@@ -4,7 +4,7 @@
 <section class="hero">
   <h1>⚙️ 模型与系统配置中心（DeepSeek V3/R1 深适配）</h1>
   <p>
-    在线切换大模型提供商、配置 <strong>DeepSeek 双模型角色路由</strong>（<code>deepseek-reasoner</code> 负责推理规划与独立核查，<code>deepseek-chat</code> 负责高速工具执行）、开关 88 工具动态路由与 <strong>R1 规划 → V3 执行 → R1 复核</strong> 混合模式，并一键测试连通性与 KV 缓存状态。API Key 严格脱敏展示，绝不写入 Git 跟踪文件。
+    在线切换大模型提供商、配置 <strong>DeepSeek 双模型角色路由</strong>（<code>deepseek-reasoner</code> 负责推理规划与独立核查，<code>deepseek-chat</code> 负责高速工具执行）、开关全栈工具动态路由与 <strong>R1 规划 → V3 执行 → R1 复核</strong> 混合模式，并一键测试连通性与 KV 缓存状态。API Key 严格脱敏展示，绝不写入 Git 跟踪文件。
   </p>
   <div class="toolbar" style="margin-top:10px;margin-bottom:0">
     <span class="badge {{ 'good' if settings.key_present else 'warn' }}">API Key：{{ '已配置 (' + settings.key_masked + ')' if settings.key_present else '未配置' }}</span>
@@ -56,7 +56,7 @@
     </div>
 
     <div style="display:flex;gap:18px;flex-wrap:wrap;margin:14px 0">
-      <label class="small"><input id="s-dyn-tools" type="checkbox" {{ 'checked' if settings.dynamic_tool_routing else '' }}> 启用 88 工具动态意图路由（推荐 DeepSeek 开启，显著提升函数调用准确率与缓存命中）</label>
+      <label class="small"><input id="s-dyn-tools" type="checkbox" {{ 'checked' if settings.dynamic_tool_routing else '' }}> 启用全栈 Agent 工具动态意图路由（推荐 DeepSeek 开启，显著提升函数调用准确率与 KV 缓存命中）</label>
       <label class="small"><input id="s-hybrid" type="checkbox" {{ 'checked' if settings.hybrid_deepseek else '' }}> 启用「R1 规划 → V3 执行 → R1 复核」混合双阶段编排（Hybrid DeepSeek）</label>
       <label class="small"><input id="s-stream" type="checkbox" {{ 'checked' if settings.stream else '' }}> 默认开启底层 SSE 流式保活（防止长思考超时）</label>
     </div>
@@ -73,6 +73,27 @@
   <div id="settings-msg" class="small" style="margin-top:10px"></div>
   <pre id="settings-test-out" class="small" style="display:none;margin-top:10px;max-height:240px;overflow:auto"></pre>
 </div>
+
+<div class="card" style="margin-bottom:18px" id="settings-budget-box">
+  <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">
+    <h3 style="margin:0">🛡️ DeepSeek 费用上限护栏与团队运行预估速览</h3>
+    <a class="btn-secondary small" href="{{ url_for('usage_page') }}">🎛️ 打开完整成本模拟器</a>
+  </div>
+  <div id="settings-budget-text" class="small muted" style="margin-top:8px">正在读取预算护栏与 V3/R1 预估费用…</div>
+</div>
+<script>
+fetch('/api/usage/budget').then(r => r.json()).then(d => {
+  var el = document.getElementById('settings-budget-text');
+  if (!el || !d || !d.ok) return;
+  var b = d.budget || {};
+  var ch = (d.preflight_estimates || {})['deepseek-chat'] || {};
+  var rs = (d.preflight_estimates || {})['deepseek-reasoner'] || {};
+  el.innerHTML =
+    '累计消耗：<strong>$' + Number(b.total_spent_usd || 0).toFixed(4) + '</strong>｜今日消耗：<strong>$' + Number(b.today_spent_usd || 0).toFixed(4) + '</strong>｜' +
+    '总预算上限：<code>' + (b.max_cost_usd != null ? ('$' + b.max_cost_usd) : '未限额') + '</code>｜日上限：<code>' + (b.daily_limit_usd != null ? ('$' + b.daily_limit_usd) : '未限额') + '</code><br>' +
+    '5 人 AI 科研团队典型预估（65% KV 缓存）：<code>deepseek-chat</code> 约 <strong>$' + Number(ch.estimated_cost_usd || 0).toFixed(4) + '</strong> · <code>deepseek-reasoner</code> 约 <strong>$' + Number(rs.estimated_cost_usd || 0).toFixed(4) + '</strong> USD。';
+}).catch(() => {});
+</script>
 
 <div class="card">
   <h3>📋 预置提供商速查（<code>configs/providers.yaml</code>）</h3>

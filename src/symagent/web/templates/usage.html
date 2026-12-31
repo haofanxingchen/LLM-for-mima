@@ -14,12 +14,38 @@
 <section class="card" style="margin-top:14px" id="usage-budget-card">
   <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">
     <div>
-      <h2 style="margin:0;font-size:1.05rem">🛡️ DeepSeek / LLM 费用上限护栏与运行前成本估算</h2>
+      <h2 style="margin:0;font-size:1.05rem">🛡️ DeepSeek / LLM 费用上限护栏与 AI 科研团队交互式成本模拟器</h2>
       <div class="small muted">在 <code>.env</code> 中配置 <code>SYMAGENT_MAX_COST_USD</code> 或 <code>SYMAGENT_DAILY_BUDGET_USD</code> 即可启用自动熔断，防止无人值守研究超支。</div>
     </div>
-    <a class="btn-secondary small" href="/api/usage/budget" target="_blank">📄 Budget JSON</a>
+    <div style="display:flex;gap:8px;flex-wrap:wrap">
+      <a class="btn-secondary small" href="{{ url_for('settings_page') }}">⚙️ 模型配置中心</a>
+      <a class="btn-secondary small" href="/api/usage/budget" target="_blank">📄 Budget JSON</a>
+    </div>
   </div>
   <div id="usage-budget-body" class="small muted" style="margin-top:8px">加载费用护栏与 5 人 AI 科研团队预估成本中…</div>
+
+  <div style="margin-top:12px;padding-top:12px;border-top:1px solid var(--line)">
+    <div style="display:flex;gap:12px;flex-wrap:wrap;align-items:flex-end">
+      <label class="small" style="min-width:170px">模拟模型（Model）
+        <select id="sim-model" style="width:100%">
+          <option value="deepseek-chat" selected>deepseek-chat (V3 高性价比)</option>
+          <option value="deepseek-reasoner">deepseek-reasoner (R1 深度推理)</option>
+        </select>
+      </label>
+      <label class="small" style="min-width:140px">研究员人数：<strong id="sim-res-val">5</strong> 人
+        <input id="sim-res" type="range" min="2" max="8" value="5" style="width:100%">
+      </label>
+      <label class="small" style="min-width:140px">每人交互轮次：<strong id="sim-rds-val">3</strong> 轮
+        <input id="sim-rds" type="range" min="1" max="6" value="3" style="width:100%">
+      </label>
+      <label class="small" style="min-width:160px">DeepSeek KV 缓存命中：<strong id="sim-cache-val">65%</strong>
+        <input id="sim-cache" type="range" min="0" max="90" step="5" value="65" style="width:100%">
+      </label>
+    </div>
+    <div id="sim-output" class="small" style="margin-top:10px;padding:10px;border-radius:8px;background:rgba(15,23,42,0.28);border:1px solid var(--line)">
+      正在计算模拟成本…
+    </div>
+  </div>
 </section>
 <script>
 (function(){
@@ -27,13 +53,41 @@
     var el = document.getElementById('usage-budget-body');
     if (!el || !d || !d.ok) return;
     var b = d.budget || {};
-    var c = (d.preflight_estimates || {})['deepseek-chat'] || {};
     el.innerHTML =
       '当前累计费用：<strong>$' + (b.total_spent_usd || 0).toFixed(4) + '</strong>｜今日费用：<strong>$' + (b.today_spent_usd || 0).toFixed(4) + '</strong>｜' +
       '总上限：<code>' + (b.max_cost_usd !== null && b.max_cost_usd !== undefined ? ('$' + b.max_cost_usd) : '未设置') + '</code>｜' +
-      '日上限：<code>' + (b.daily_limit_usd !== null && b.daily_limit_usd !== undefined ? ('$' + b.daily_limit_usd) : '未设置') + '</code><br>' +
-      'DeepSeek V3/R1 典型 5 研究员团队单次运行预估（假设 65% KV 缓存命中）：<strong>$' + (c.estimated_cost_usd || 0).toFixed(4) + '</strong>（未缓存约 $' + (c.uncached_cost_usd || 0).toFixed(4) + '，缓存立省 $' + (c.estimated_savings_usd || 0).toFixed(4) + '）';
+      '日上限：<code>' + (b.daily_limit_usd !== null && b.daily_limit_usd !== undefined ? ('$' + b.daily_limit_usd) : '未设置') + '</code>';
   }).catch(() => {});
+
+  var mEl = document.getElementById('sim-model');
+  var rEl = document.getElementById('sim-res');
+  var dEl = document.getElementById('sim-rds');
+  var cEl = document.getElementById('sim-cache');
+  var outEl = document.getElementById('sim-output');
+
+  function runSim() {
+    document.getElementById('sim-res-val').textContent = rEl.value;
+    document.getElementById('sim-rds-val').textContent = dEl.value;
+    document.getElementById('sim-cache-val').textContent = cEl.value + '%';
+    var url = '/api/usage/simulate?model=' + encodeURIComponent(mEl.value) +
+      '&researchers=' + encodeURIComponent(rEl.value) +
+      '&rounds=' + encodeURIComponent(dEl.value) +
+      '&cache_hit_rate=' + encodeURIComponent((Number(cEl.value) / 100.0).toFixed(2));
+    fetch(url).then(r => r.json()).then(res => {
+      if (!res || !res.ok) return;
+      var e = res.estimate || {};
+      var cmp = res.comparison || {};
+      var savePct = e.uncached_cost_usd > 0 ? Math.round((e.estimated_savings_usd / e.uncached_cost_usd) * 100) : 0;
+      outEl.innerHTML =
+        '<strong>预估单次 AI 科研团队成本（' + e.model + ' · ' + e.estimated_calls + ' 次调用）</strong>：' +
+        '<span class="badge good" style="font-size:0.9rem">$' + Number(e.estimated_cost_usd || 0).toFixed(4) + ' USD</span> ' +
+        '<span class="muted">（未开启 KV 缓存约 $' + Number(e.uncached_cost_usd || 0).toFixed(4) + '，缓存立省 <strong>$' + Number(e.estimated_savings_usd || 0).toFixed(4) + ' / ' + savePct + '%</strong>）</span><br>' +
+        '<span class="muted">对照模型 <code>' + cmp.model + '</code> 同配置预估：$' + Number(cmp.estimated_cost_usd || 0).toFixed(4) + ' USD · ' +
+        (res.within_budget ? '<span style="color:var(--good)">✅ 在当前预算护栏内</span>' : '<span style="color:var(--warn)">⚠️ 超出当前剩余预算上限</span>') + '</span>';
+    }).catch(() => {});
+  }
+  [mEl, rEl, dEl, cEl].forEach(el => el && el.addEventListener('input', runSim));
+  runSim();
 })();
 </script>
 
