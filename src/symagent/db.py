@@ -467,6 +467,30 @@ CREATE INDEX IF NOT EXISTS idx_library_cards_status ON library_cards(status, pap
 CREATE INDEX IF NOT EXISTS idx_compute_jobs_status ON compute_jobs(status, created_at);
 CREATE INDEX IF NOT EXISTS idx_team_runs_status ON team_runs(status, created_at);
 
+-- Machine-callable cipher capability & dispatch index (rebuilt during kb-sync).
+-- Lets Web UI, CLI, MCP 2.9, and DeepSeek Agent query exact solver support,
+-- aliases, safety margin, PQ readiness, and lifecycle badges in O(1) SQL.
+CREATE TABLE IF NOT EXISTS cipher_action_index (
+    cipher_slug TEXT PRIMARY KEY REFERENCES ciphers(slug) ON DELETE CASCADE,
+    name TEXT NOT NULL,
+    family TEXT,
+    lifecycle_status TEXT DEFAULT 'academic',
+    block_bits INTEGER,
+    key_bits_max INTEGER,
+    rounds INTEGER,
+    best_attack_rounds INTEGER,
+    safety_margin_pct REAL,
+    pq_ready INTEGER DEFAULT 0,
+    solver_count INTEGER DEFAULT 0,
+    solvers_json TEXT NOT NULL,
+    solver_keys_json TEXT NOT NULL,
+    aliases_json TEXT NOT NULL,
+    actions_json TEXT NOT NULL,
+    updated_at TEXT DEFAULT CURRENT_TIMESTAMP
+);
+CREATE INDEX IF NOT EXISTS idx_action_idx_status ON cipher_action_index(lifecycle_status, family);
+CREATE INDEX IF NOT EXISTS idx_action_idx_solvers ON cipher_action_index(solver_count DESC, safety_margin_pct);
+
 -- Unified full-text index.  trigram tokenizer supports substring search and CJK
 -- (for queries of at least 3 characters); short queries fall back to LIKE.
 CREATE VIRTUAL TABLE IF NOT EXISTS search_docs USING fts5(

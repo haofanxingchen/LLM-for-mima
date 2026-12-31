@@ -628,6 +628,8 @@ def ingest_all(conn: sqlite3.Connection) -> Dict[str, int]:
             "library_cards": ingest_library_cards(conn),
         }
         rebuild_search_index(conn)
+        from . import kb_dispatch
+        stats["action_index"] = kb_dispatch.rebuild_cipher_action_index(conn)
     return stats
 
 

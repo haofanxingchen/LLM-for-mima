@@ -593,21 +593,94 @@ def create_app(db_path: Path | None = None) -> Flask:
     @app.route("/ciphers/<slug>")
     def cipher_detail(slug: str):
         from .. import activity as activity_lib
+        from .. import kb_dispatch
 
         conn = get_db()
         record = kb.get_cipher(conn, slug)
         if not record:
+            resolved = kb_dispatch.resolve_cipher_slug(conn, slug)
+            if resolved.get("ok") and float(resolved.get("confidence") or 0) >= 0.90 and resolved.get("slug") != slug:
+                return redirect(url_for("cipher_detail", slug=resolved["slug"]))
             abort(404)
         related_standards = kb.standards_for_cipher(conn, slug, record.get("name") or slug)
         frontier = long_horizon_lib.get_cipher_attack_frontier(conn, slug)
         starred_keys = {b["item_key"] for b in activity_lib.list_bookmarks(conn, kind="cipher", limit=200)}
+        manifest = kb_dispatch.get_cipher_manifest(conn, slug)
+        migration = (
+            manifest.get("migration")
+            if manifest.get("ok") and record.get("lifecycle_status") in ("deprecated", "legacy")
+            else None
+        )
         return render_template(
             "cipher_detail.html",
             cipher=record,
             standards=related_standards,
             frontier=frontier,
             is_starred=(slug in starred_keys),
+            manifest=manifest if manifest.get("ok") else None,
+            migration=migration,
         )
+
+    @app.route("/api/kb/resolve")
+    def api_kb_resolve():
+        from .. import kb_dispatch
+
+        q = (request.args.get("q") or "").strip()
+        res = kb_dispatch.resolve_cipher_slug(get_db(), q)
+        return jsonify(res), (200 if res.get("ok") else 404)
+
+    @app.route("/api/kb/solvers")
+    def api_kb_solvers():
+        from .. import kb_dispatch
+
+        rows = kb_dispatch.summarize_solver_counts(get_db())
+        return jsonify({"ok": True, "count": len(rows), "solvers": rows})
+
+    @app.route("/api/kb/pick")
+    def api_kb_pick():
+        from .. import kb_dispatch
+
+        def _opt_int(name: str):
+            v = (request.args.get(name) or "").strip()
+            return int(v) if v.isdigit() else None
+
+        def _opt_float(name: str):
+            v = (request.args.get(name) or "").strip()
+            try:
+                return float(v) if v else None
+            except ValueError:
+                return None
+
+        pq_raw = (request.args.get("pq_ready") or "").strip().lower()
+        res = kb_dispatch.smart_select_ciphers(
+            get_db(),
+            status=(request.args.get("status") or "").strip() or None,
+            family=(request.args.get("family") or "").strip() or None,
+            solver=(request.args.get("solver") or "").strip() or None,
+            min_key_bits=_opt_int("min_key_bits"),
+            max_key_bits=_opt_int("max_key_bits"),
+            min_margin=_opt_float("min_margin"),
+            max_margin=_opt_float("max_margin"),
+            pq_ready=pq_raw in ("1", "true", "yes", "on"),
+            query_text=(request.args.get("q") or "").strip() or None,
+            limit=max(1, min(int(request.args.get("limit") or 30), 380)),
+        )
+        return jsonify(res)
+
+    @app.route("/api/kb/cipher/<path:slug_or_alias>/manifest")
+    def api_kb_cipher_manifest(slug_or_alias: str):
+        from .. import kb_dispatch
+
+        res = kb_dispatch.get_cipher_manifest(get_db(), slug_or_alias)
+        return jsonify(res), (200 if res.get("ok") else 404)
+
+    @app.route("/api/kb/migration/<path:slug_or_alias>")
+    def api_kb_migration(slug_or_alias: str):
+        from .. import kb_dispatch
+
+        limit = max(1, min(int(request.args.get("limit") or 4), 8))
+        res = kb_dispatch.recommend_cipher_migration(get_db(), slug_or_alias, limit=limit)
+        return jsonify(res), (200 if res.get("ok") else 404)
 
     @app.route("/ciphers/<slug>/dossier")
     def cipher_dossier_page(slug: str):
