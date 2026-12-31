@@ -1,0 +1,325 @@
+{% extends "base.html" %}
+{% block title %}AI 自主科研团队统筹台 — {{ platform_name }}{% endblock %}
+{% block content %}
+<section class="card" style="border-left:4px solid #38bdf8">
+  <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap">
+    <div>
+      <h1 style="margin:0 0 6px 0">🏛️ AI 首席研究员 · 自主建组、派单与统筹管理台</h1>
+      <p class="muted" style="margin:0">
+        <strong>您只需提出一个研究主题</strong>——无需手动选角色、无需拆任务、无需人工盯进度。
+        AI 首席研究员将自动完成：<strong>① 立项查重与价值校准</strong>（本地 KB + 在线 5 源文献 + GRAVEYARD 死路）→
+        <strong>② 按主题动态生成 3–6 名专业研究员并分配任务</strong>（强制配齐 Clean-Room 独立核查员）→
+        <strong>③ 实时审阅交付物并在发现缺口/重复风险时动态增派专家</strong> →
+        <strong>④ 输出带实测证据链与论文图表的完整中文研究报告</strong>。
+      </p>
+    </div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap">
+      <a class="btn-secondary small" href="{{ url_for('research_gate_page') }}">🧭 查重雷达</a>
+      <a class="btn-secondary small" href="{{ url_for('copilot_page') }}">✨ 智能副驾</a>
+      <a class="btn-secondary small" href="{{ url_for('team_page') }}">👥 高级手动队列</a>
+    </div>
+  </div>
+</section>
+
+<section class="card">
+  <h2 style="margin-top:0">1. 提出您的研究主题（零配置启动）</h2>
+  <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px">
+    {% for p in presets %}
+      <button type="button" class="btn-secondary small dir-preset-btn" data-topic="{{ p.topic }}">{{ p.label }}</button>
+    {% endfor %}
+  </div>
+  <form id="dir-form">
+    <textarea id="dir-topic" rows="3" style="width:100%;font-size:1rem;margin-bottom:10px" placeholder="只需输入您的研究主题，例如：研究 Ascon-AEAD128 的差分-线性、条件立方与密钥承诺安全边界">{{ default_topic }}</textarea>
+    <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px">
+      <div style="display:flex;gap:16px;flex-wrap:wrap;align-items:center">
+        <label class="small">运行引擎：
+          <select id="dir-mode" style="width:auto">
+            <option value="auto" selected>auto（有 LLM 自动用大模型首席研究员，无 Key 自动用内置自主统筹引擎）</option>
+            <option value="local">local（纯离线确定性自主建组 + 真实求解器秒级执行）</option>
+            <option value="llm">llm（强制调用已配置大模型 ReAct 研究员团队）</option>
+          </select>
+        </label>
+        <label class="small"><input id="dir-online" type="checkbox" checked> 立项前联网查重（ePrint/OpenAlex/Crossref/arXiv/DBLP）</label>
+      </div>
+      <button id="dir-start" type="submit">🏛️ 交给 AI 首席研究员全权统筹</button>
+    </div>
+  </form>
+  <div id="dir-status-bar" class="small muted" style="margin-top:10px"></div>
+</section>
+
+<section id="dir-live-area" style="display:none">
+  <div id="dir-charter-card" class="card"></div>
+
+  <div class="card">
+    <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px">
+      <h2 style="margin:0">2. AI 动态组建的研究员团队与任务分配</h2>
+      <span id="dir-roster-badge" class="badge info">待组建</span>
+    </div>
+    <div id="dir-roster-grid" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:12px;margin-top:12px"></div>
+  </div>
+
+  <div class="card">
+    <h2 style="margin-top:0">3. 首席研究员实时统筹管理决策轨</h2>
+    <div id="dir-decisions-log" class="small"></div>
+  </div>
+
+  <div id="dir-diagrams-card" class="card" style="display:none"></div>
+
+  <div id="dir-report-card" class="card" style="display:none">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
+      <h2 style="margin:0">4. 最终统筹研究报告</h2>
+      <button type="button" id="dir-copy-md" class="btn-secondary small">📋 复制完整 Markdown 报告</button>
+    </div>
+    <pre id="dir-report-pre" style="white-space:pre-wrap;margin-top:10px;max-height:560px;overflow:auto"></pre>
+  </div>
+</section>
+
+<section class="card">
+  <h2 style="margin-top:0">5. 历史 AI 自主统筹研究记录</h2>
+  {% if history %}
+    <div style="overflow:auto">
+      <table>
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>时间</th>
+            <th>研究主题</th>
+            <th>引擎</th>
+            <th>查重结论</th>
+            <th>研究员人数</th>
+            <th>状态</th>
+            <th>耗时</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for h in history %}
+            <tr>
+              <td><button type="button" class="btn-secondary small dir-load-btn" data-id="{{ h.id }}">#{{ h.id }}</button></td>
+              <td class="small muted">{{ h.created_at }}</td>
+              <td>{{ h.topic[:66] }}{% if h.topic|length > 66 %}…{% endif %}</td>
+              <td class="small"><code>{{ h.engine_used }}</code></td>
+              <td><span class="badge info">{{ h.prior_art_verdict or '-' }} ({{ h.prior_art_score or '-' }})</span></td>
+              <td class="small">{{ h.completed_count }}/{{ h.researcher_count }} 人{% if h.spawned_specialists %} (+{{ h.spawned_specialists }}增派){% endif %}</td>
+              <td><span class="badge {{ 'good' if h.status == 'completed' else 'warn' }}">{{ h.status }}</span></td>
+              <td class="small muted">{{ h.elapsed_seconds }}s</td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% else %}
+    <p class="small muted">尚无历史自主统筹记录；输入一个研究主题立即启动您的第一支 AI 研究团队。</p>
+  {% endif %}
+</section>
+
+<script>
+(function() {
+  const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const sanitizeSvg = (raw) => {
+    const s = String(raw || '').trim();
+    if (!s.startsWith('<svg')) return '';
+    return s.replace(/<script[\s\S]*?<\/script>/gi, '').replace(/\son\w+="[^"]*"/gi, '').replace(/\son\w+='[^']*'/gi, '');
+  };
+
+  const liveArea = document.getElementById('dir-live-area');
+  const charterCard = document.getElementById('dir-charter-card');
+  const rosterGrid = document.getElementById('dir-roster-grid');
+  const rosterBadge = document.getElementById('dir-roster-badge');
+  const decisionsLog = document.getElementById('dir-decisions-log');
+  const diagramsCard = document.getElementById('dir-diagrams-card');
+  const reportCard = document.getElementById('dir-report-card');
+  const reportPre = document.getElementById('dir-report-pre');
+  const statusBar = document.getElementById('dir-status-bar');
+
+  let currentRoster = [];
+  let currentDecisions = [];
+  let currentReportMd = '';
+
+  document.querySelectorAll('.dir-preset-btn').forEach(b => {
+    b.addEventListener('click', () => {
+      document.getElementById('dir-topic').value = b.dataset.topic || '';
+    });
+  });
+
+  function renderRoster() {
+    const done = currentRoster.filter(r => r.status === 'completed').length;
+    const sp = currentRoster.filter(r => r.dynamically_spawned).length;
+    rosterBadge.textContent = `${done}/${currentRoster.length} 已交付` + (sp ? ` · 含 ${sp} 名动态增派专家` : '');
+    rosterGrid.innerHTML = currentRoster.map(r => {
+      const stColor = r.status === 'completed' ? '#22c55e' : (r.status === 'working' ? '#38bdf8' : (r.status === 'spawned' ? '#94a3b8' : '#f59e0b'));
+      const isoBadge = r.isolation === 'clean_room'
+        ? '<span class="badge warn">🔒 Clean-Room 隔离</span>'
+        : '<span class="badge">standard</span>';
+      const dynBadge = r.dynamically_spawned ? '<span class="badge good">🆕 首席动态增派</span>' : '';
+      const toolsTxt = (r.tool_outputs || []).length
+        ? `<div class="small" style="margin-top:6px;border-top:1px dashed var(--border,#334155);padding-top:6px">${r.tool_outputs.map(t => `<div>${t.ok ? '✅' : '⚠️'} <code>${esc(t.tool)}</code>: ${esc(t.highlight)}</div>`).join('')}</div>`
+        : (r._active_tool ? `<div class="small" style="margin-top:6px;color:#38bdf8">⏳ 正在调用工具 <code>${esc(r._active_tool)}</code>…</div>` : '');
+      const sumDet = r.summary
+        ? `<details style="margin-top:6px"><summary class="small muted" style="cursor:pointer">查看交付全文</summary><pre class="small" style="white-space:pre-wrap;max-height:200px;overflow:auto;margin-top:4px">${esc(r.summary)}</pre></details>`
+        : '';
+      return `<div style="padding:12px;border:1px solid var(--border,#334155);border-left:4px solid ${stColor};border-radius:8px;background:rgba(15,23,42,0.45)">` +
+        `<div style="display:flex;justify-content:space-between;align-items:flex-start;gap:6px;flex-wrap:wrap">` +
+        `<strong>${esc(r.name)}</strong>` +
+        `<span class="badge" style="border-color:${stColor};color:${stColor}">${esc(r.status)}</span></div>` +
+        `<div class="small muted" style="margin:4px 0">${esc(r.specialty)}</div>` +
+        `<div style="display:flex;gap:6px;flex-wrap:wrap;margin:6px 0">${isoBadge}<span class="badge info">${esc(r.base_role)} · ${esc(r.model_tier || 'fast')}</span>${dynBadge}</div>` +
+        `<div class="small"><strong>分配任务：</strong>${esc(r.assigned_task)}</div>` +
+        `<div class="small muted" style="margin-top:4px"><strong>预期交付：</strong>${esc(r.deliverable)}${r.elapsed_seconds != null ? ` · 耗时 ${esc(r.elapsed_seconds)}s` : ''}</div>` +
+        toolsTxt + sumDet + `</div>`;
+    }).join('');
+  }
+
+  function renderDecisions() {
+    if (!currentDecisions.length) {
+      decisionsLog.innerHTML = '<div class="muted">等待首位研究员交付后启动首席研究员阶段审阅…</div>';
+      return;
+    }
+    decisionsLog.innerHTML = currentDecisions.map((d, i) => {
+      const cls = d.decision === 'SPAWN_SPECIALIST' ? 'warn' : 'good';
+      return `<div style="padding:8px 10px;margin-bottom:6px;border-radius:6px;border:1px solid var(--border,#334155)">` +
+        `<span class="badge ${cls}">${esc(d.decision)}</span> <strong>#${i + 1} 审阅 ${esc(d.after_researcher)}</strong> — ${esc(d.rationale)}</div>`;
+    }).join('');
+  }
+
+  function renderFullResult(res) {
+    liveArea.style.display = 'block';
+    const pa = res.prior_art_gate || {};
+    const ch = res.charter || {};
+    charterCard.innerHTML =
+      `<h2 style="margin-top:0">0. 立项前自主查重与研究章程校准</h2>` +
+      `<p class="small"><strong>查重结论</strong>：<span class="badge info">${esc(pa.verdict || '-')}</span> ${esc(pa.verdict_label_zh || '')}（综合评分 <strong>${esc(pa.overall_score || '-')}/100</strong> · 在线状态 <code>${esc((pa.online_literature || {}).online_status || '-')}</code>）</p>` +
+      `<p class="small"><strong>首席研究员范围校准</strong>：${esc(ch.scope_adjustment || '')}</p>` +
+      `<p class="small muted">统筹引擎：<code>${esc(res.engine_used)}</code> · 总耗时 <code>${esc(res.elapsed_seconds)}s</code></p>`;
+    currentRoster = res.roster || [];
+    currentDecisions = res.decisions || [];
+    renderRoster();
+    renderDecisions();
+
+    const diags = res.diagrams || [];
+    if (diags.length) {
+      diagramsCard.style.display = 'block';
+      diagramsCard.innerHTML = `<h2 style="margin-top:0">🎨 研究员自动生成的论文传播图（SVG / LaTeX TikZ）</h2>` +
+        diags.map(dg => {
+          const safe = sanitizeSvg(dg.svg);
+          return `<div style="margin-bottom:12px"><div class="small muted">${esc(dg.researcher_name)} · <code>${esc(dg.tool)}</code></div>` +
+            `<div style="overflow:auto;padding:8px;background:#fff;border-radius:8px;margin-top:6px">${safe}</div>` +
+            (dg.tikz ? `<details style="margin-top:6px"><summary class="small muted" style="cursor:pointer">📐 查看 / 复制 LaTeX TikZ 源码</summary><pre class="small" style="white-space:pre-wrap;max-height:220px;overflow:auto">${esc(dg.tikz)}</pre></details>` : '') +
+            `</div>`;
+        }).join('');
+    } else {
+      diagramsCard.style.display = 'none';
+    }
+
+    currentReportMd = res.final_report_md || '';
+    reportPre.textContent = currentReportMd;
+    reportCard.style.display = currentReportMd ? 'block' : 'none';
+  }
+
+  document.getElementById('dir-copy-md').addEventListener('click', () => {
+    if (!currentReportMd) return;
+    navigator.clipboard && navigator.clipboard.writeText(currentReportMd);
+    statusBar.textContent = '✅ 已复制完整 Markdown 研究报告到剪贴板';
+  });
+
+  document.getElementById('dir-form').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const topic = document.getElementById('dir-topic').value.trim();
+    if (!topic) return;
+    const btn = document.getElementById('dir-start');
+    btn.disabled = true;
+    liveArea.style.display = 'block';
+    diagramsCard.style.display = 'none';
+    reportCard.style.display = 'none';
+    currentRoster = [];
+    currentDecisions = [];
+    currentReportMd = '';
+    charterCard.innerHTML = '<strong>⏳ Phase 0：AI 首席研究员正在自主查重（本地 KB + 在线 5 源文献 + GRAVEYARD 死路）…</strong>';
+    rosterGrid.innerHTML = '';
+    renderDecisions();
+    statusBar.textContent = '🏛️ 正在连接 AI 首席研究员实时统筹流…';
+
+    try {
+      const resp = await fetch('/api/director/stream', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          topic,
+          mode: document.getElementById('dir-mode').value,
+          online_prior_art: document.getElementById('dir-online').checked,
+        }),
+      });
+      const reader = resp.body.getReader();
+      const dec = new TextDecoder('utf-8');
+      let buf = '';
+      while (true) {
+        const { value, done } = await reader.read();
+        if (done) break;
+        buf += dec.decode(value, { stream: true });
+        const frames = buf.split('\n\n');
+        buf = frames.pop() || '';
+        for (const f of frames) {
+          const ln = f.trim();
+          if (!ln.startsWith('data:')) continue;
+          let ev = null;
+          try { ev = JSON.parse(ln.slice(5).trim()); } catch (_) { continue; }
+          if (!ev) continue;
+          if (ev.type === 'prior_art_checked') {
+            charterCard.innerHTML =
+              `<h2 style="margin-top:0">0. 立项前自主查重完成</h2>` +
+              `<p class="small"><span class="badge info">${esc(ev.verdict)}</span> ${esc(ev.verdict_label_zh)}（综合分 <strong>${esc(ev.overall_score)}/100</strong> · 在线 <code>${esc(ev.online_status)}</code> · 命中 ${esc(ev.online_hits)} 篇 / 新文献 ${esc(ev.new_papers)} 篇）</p>` +
+              `<p class="small muted">⏳ Phase 1：正在根据主题与查重结论动态生成专属研究员团队并分配任务…</p>`;
+            statusBar.textContent = `🧭 查重完成 (${ev.verdict} · ${ev.overall_score}分)，首席研究员正在动态组建研究员团队…`;
+          } else if (ev.type === 'team_spawned') {
+            currentRoster = ev.roster || [];
+            charterCard.innerHTML += `<p class="small"><strong>范围校准</strong>：${esc((ev.charter || {}).scope_adjustment || '')}</p>`;
+            renderRoster();
+            statusBar.textContent = `👥 AI 首席研究员已自主组建 ${currentRoster.length} 名专业研究员并下发任务！`;
+          } else if (ev.type === 'researcher_assigned') {
+            const r = currentRoster.find(x => x.id === ev.researcher_id);
+            if (r) { r.status = 'working'; renderRoster(); }
+            statusBar.textContent = `▶ 正在统筹调度 [${ev.step_index}/${ev.total_researchers}] ${ev.name}…`;
+          } else if (ev.type === 'researcher_tool') {
+            const r = currentRoster.find(x => x.id === ev.researcher_id);
+            if (r) { r._active_tool = ev.tool; renderRoster(); }
+          } else if (ev.type === 'researcher_completed') {
+            const r = currentRoster.find(x => x.id === ev.researcher_id);
+            if (r) { r.status = ev.status; r.elapsed_seconds = ev.elapsed_seconds; r._active_tool = null; renderRoster(); }
+          } else if (ev.type === 'director_review') {
+            currentDecisions.push(ev);
+            renderDecisions();
+          } else if (ev.type === 'specialist_spawned' && ev.researcher) {
+            currentRoster.push(ev.researcher);
+            renderRoster();
+            statusBar.textContent = `🆕 首席研究员动态增派专家：${ev.researcher.name}！`;
+          } else if (ev.type === 'director_completed' && ev.result) {
+            renderFullResult(ev.result);
+            statusBar.textContent = `✅ AI 首席研究员全流程统筹完成！共组建 ${ev.researcher_count} 名研究员（含动态增派 ${ev.specialists_spawned} 名），总耗时 ${ev.elapsed_seconds}s。`;
+          } else if (ev.type === 'error') {
+            statusBar.textContent = '❌ 统筹异常：' + (ev.error || '');
+          }
+        }
+      }
+    } catch (err) {
+      statusBar.textContent = '❌ 请求失败：' + (err && err.message ? err.message : err);
+    } finally {
+      btn.disabled = false;
+    }
+  });
+
+  document.querySelectorAll('.dir-load-btn').forEach(btn => {
+    btn.addEventListener('click', async () => {
+      try {
+        const resp = await fetch('/api/director/runs/' + encodeURIComponent(btn.dataset.id));
+        const data = await resp.json();
+        if (data && data.id) {
+          renderFullResult(data);
+          statusBar.textContent = `已加载历史统筹记录 #${data.id} (${data.slug})`;
+        }
+      } catch (err) {
+        alert('加载失败：' + err);
+      }
+    });
+  });
+})();
+</script>
+{% endblock %}

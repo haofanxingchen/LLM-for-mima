@@ -11,6 +11,7 @@
   <nav class="nav">
     <div class="brand"><a href="{{ url_for('index') }}"><span>◈</span> {{ platform_name }}</a> <span class="muted small">v{{ platform_version }}</span></div>
     <a class="nav-cta" href="{{ url_for('copilot_page') }}">✨ 智能副驾</a>
+    <a class="{{ 'active' if request.path == '/director' else '' }}" href="{{ url_for('director_page') }}">🏛️ AI科研团队</a>
     <a class="{{ 'active' if request.path == '/missions' else '' }}" href="{{ url_for('missions_page') }}">🔭 长程探索</a>
     <a class="{{ 'active' if request.path == '/workbench' else '' }}" href="{{ url_for('workbench_page') }}">🎛️ 可视化工作台</a>
     <a class="{{ 'active' if request.path == '/console' else '' }}" href="{{ url_for('console_page') }}">⌨️ 命令行</a>
@@ -51,6 +52,7 @@
         </div>
         <div class="nav-dropcol">
           <div class="nav-dropcol-title">研究与智能体</div>
+          <a href="{{ url_for('director_page') }}">🏛️ AI 自主科研团队统筹台</a>
           <a href="{{ url_for('research_gate_page') }}">🧭 研究查重与价值雷达</a>
           <a href="{{ url_for('experiments') }}">实验记录</a>
           <a href="{{ url_for('agent_sessions_page') }}">Agent 会话</a>

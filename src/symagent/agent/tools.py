@@ -1400,6 +1400,23 @@ TOOL_SCHEMAS: List[Dict[str, Any]] = [
             },
         },
     },
+    {
+        "type": "function",
+        "function": {
+            "name": "run_autonomous_research_team",
+            "description": "AI Chief Research Director: given ONLY a single research topic, autonomously checks prior art & research value (local KB + online 5 sources + GRAVEYARD), dynamically spawns 3-6 topic-tailored specialist AI researchers (with mandatory clean_room independent verifier), assigns tasks, executes & reviews deliverables, dynamically spawns follow-up specialists if gaps/pivots arise, and synthesizes a verified executive Chinese research report.",
+            "parameters": {
+                "type": "object",
+                "properties": {
+                    "topic": {"type": "string", "description": "Single research topic proposed by the user"},
+                    "mode": {"type": "string", "enum": ["auto", "local", "llm"], "default": "auto"},
+                    "online_prior_art": {"type": "boolean", "default": True},
+                    "max_researchers": {"type": "integer", "default": 5},
+                },
+                "required": ["topic"],
+            },
+        },
+    },
 ]
 
 # Deterministic core + domain tool groups for DeepSeek-friendly compact tool routing.
@@ -1456,6 +1473,7 @@ TOOL_GROUPS: Dict[str, tuple[str, ...]] = {
     "research_planning": (
         "assess_research_value",
         "search_online_literature",
+        "run_autonomous_research_team",
         "list_experiments",
         "get_experiment",
         "frontier_scan",
@@ -1533,6 +1551,7 @@ _GROUP_TRIGGER_KEYWORDS: Dict[str, tuple[str, ...]] = {
         "plan", "campaign", "hypothesis", "frontier", "experiment", "evidence", "extract",
         "有没有人做过", "有人做过", "值不值得", "有没有意义", "选题", "立项", "查重", "前人",
         "prior art", "worth doing", "feasibility", "novelty", "在线文献", "eprint", "arxiv",
+        "组建团队", "分配任务", "产生研究员", "统筹", "研究团队", "首席研究员", "director", "spawn researchers",
     ),
     "library_memory": (
         "pdf", "全文", "文献库", "知识卡", "活记忆", "library", "card", "memory", "摘录", "页码",
@@ -3249,6 +3268,21 @@ def execute_tool(name: str, arguments: Dict[str, Any], ctx: ToolContext) -> Dict
                 auto_ingest_drafts=bool(arguments.get("auto_ingest_drafts", False)),
             )
             return {"ok": True, "result": res}
+        except Exception as exc:
+            return {"ok": False, "result": str(exc)}
+    if name == "run_autonomous_research_team":
+        from .. import director as _dir
+
+        try:
+            res = _dir.run_autonomous_research(
+                ctx.conn,
+                str(arguments.get("topic") or ""),
+                mode=str(arguments.get("mode") or "auto"),
+                online_prior_art=bool(arguments.get("online_prior_art", True)),
+                max_researchers=int(arguments.get("max_researchers") or 5),
+                workspace=ctx.workspace,
+            )
+            return {"ok": bool(res.get("ok")), "result": res}
         except Exception as exc:
             return {"ok": False, "result": str(exc)}
     if name == "finish":

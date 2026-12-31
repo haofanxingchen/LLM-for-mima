@@ -4548,6 +4548,18 @@ def build_parser() -> argparse.ArgumentParser:
     so_p.add_argument("--json", action="store_true")
     so_p.set_defaults(func=cmd_search_online)
 
+    dir_p = sub.add_parser(
+        "director",
+        aliases=["auto-team"],
+        help="🏛️ 只需提出一个研究主题：由 AI 首席研究员自主查重、组建研究员团队、分配任务、统筹管理并输出核验研究报告",
+    )
+    dir_p.add_argument("topic", nargs="+", help="研究主题（中英文均可）")
+    dir_p.add_argument("--mode", choices=["auto", "local", "llm"], default="auto", help="auto=有LLM用大模型统筹/无LLM自动用本地确定性统筹")
+    dir_p.add_argument("--offline", action="store_true", help="立项查重阶段不联网（仅本地 KB + 活记忆）")
+    dir_p.add_argument("--max-researchers", type=int, default=5, help="初始最多组建研究员人数（3-6）")
+    dir_p.add_argument("--json", action="store_true")
+    dir_p.set_defaults(func=cmd_director)
+
     return p
 
 
@@ -5441,6 +5453,24 @@ def cmd_search_online(args: argparse.Namespace) -> int:
             rtxt = f" rounds={h['claimed_rounds']}" if h.get("claimed_rounds") else ""
             print(f"  [{tag}] ({h.get('year') or '-'} · {h.get('source')}) {h.get('title')}{rtxt}\n        {h.get('url') or ''}")
     return 0
+
+
+def cmd_director(args: argparse.Namespace) -> int:
+    from . import director
+
+    topic = " ".join(args.topic).strip()
+    res = director.run_autonomous_research(
+        _conn(),
+        topic,
+        mode=str(args.mode),
+        online_prior_art=not bool(args.offline),
+        max_researchers=int(args.max_researchers),
+    )
+    if args.json:
+        print(json.dumps(res, ensure_ascii=False, indent=2, default=str))
+    else:
+        print(res.get("final_report_md") or "")
+    return 0 if res.get("ok") else 1
 
 
 def main(argv: Optional[list[str]] = None) -> int:

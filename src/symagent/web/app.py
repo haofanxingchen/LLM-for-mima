@@ -215,6 +215,7 @@ def create_app(db_path: Path | None = None) -> Flask:
         conn = get_db()
         pages = [
             {"title": "✨ 智能副驾 Copilot", "url": "/copilot", "kind": "page", "desc": "DeepSeek R1/V3 混合编排 · 多轮续聊 · 内联 SVG/TikZ"},
+            {"title": "🏛️ AI 自主科研团队统筹台 (/director)", "url": "/director", "kind": "page", "desc": "只需提一个主题：AI 首席研究员自主查重、动态组建研究员、分配任务并统筹管理"},
             {"title": "🧭 研究查重与价值雷达 (/research-gate)", "url": "/research-gate", "kind": "page", "desc": "立项前自主查资料（本地 KB + 5 源在线文献 + GRAVEYARD）判断有没有人做过、值不值得做"},
             {"title": "🧬 自定义密码零代码体检 (Designer)", "url": "/designer", "kind": "page", "desc": "4 架构（SPN4/ARX/Feistel/8-bit S 盒）一键 S 盒/雪崩/CP-SAT/TikZ 体检"},
             {"title": "🔑 自动化密钥恢复缝合 & Joint CP-SAT 实验室", "url": "/key-recovery-lab", "kind": "page", "desc": "24 算法 × 3 范式 + SVG/LaTeX TikZ 论文传播图"},
@@ -2869,6 +2870,134 @@ def create_app(db_path: Path | None = None) -> Flask:
             mimetype="text/plain; charset=utf-8",
             headers={"Content-Disposition": f'attachment; filename="{fname}"'},
         )
+
+    @app.route("/director")
+    def director_page():
+        from .. import director
+
+        presets = [
+            {
+                "label": "🛡️ Ascon-AEAD128 差分-线性与密钥承诺",
+                "topic": "研究 NIST 标准 Ascon-AEAD128 的缩减轮条件立方、海绵碰撞与密钥承诺安全边界",
+            },
+            {
+                "label": "🧮 Poseidon2 零知识 CICO 代数与海绵安全",
+                "topic": "研究 Poseidon2 零知识哈希在素域上的 CICO 代数求根、Gröbner 复杂度与海绵域分离安全性",
+            },
+            {
+                "label": "🧬 设计并体检轻量化 64-bit ARX 分组密码",
+                "topic": "设计并安全体检一个轻量化 64-bit ARX 自定义密码方案，并与 PRESENT 密钥恢复边际横向对标",
+            },
+            {
+                "label": "🔁 自动查重 + 动态增派转向专家（PRESENT 5r 反例）",
+                "topic": "我想对 PRESENT-80 做 5 轮差分特征搜索并评估是否值得当新攻击发表，请 AI 首席研究员统筹判断并动态调整方向",
+            },
+        ]
+        return render_template(
+            "director.html",
+            presets=presets,
+            default_topic=request.args.get("topic", presets[0]["topic"]),
+            history=director.list_director_runs(get_db(), limit=20),
+        )
+
+    @app.route("/api/director/run", methods=["POST"])
+    def api_director_run():
+        from .. import director
+
+        body = request.get_json(silent=True) or {}
+        topic = str(body.get("topic") or "").strip()
+        if not topic:
+            return jsonify({"ok": False, "error": "topic is required"}), 400
+        try:
+            res = director.run_autonomous_research(
+                get_db(),
+                topic,
+                mode=str(body.get("mode") or "auto"),
+                online_prior_art=bool(body.get("online_prior_art", True)),
+                max_researchers=int(body.get("max_researchers") or 5),
+            )
+            return jsonify(res)
+        except Exception as exc:
+            return jsonify({"ok": False, "error": str(exc)}), 400
+
+    @app.route("/api/director/stream", methods=["POST"])
+    def api_director_stream():
+        import queue
+        import threading
+        from flask import Response, stream_with_context
+        from .. import director
+
+        body = request.get_json(silent=True) or {}
+        topic = str(body.get("topic") or "").strip()
+        if not topic:
+            return jsonify({"ok": False, "error": "topic is required"}), 400
+        mode = str(body.get("mode") or "auto")
+        online_pa = bool(body.get("online_prior_art", True))
+        max_res = int(body.get("max_researchers") or 5)
+
+        def _generate():
+            sconn = init_db(db_path) if db_path is not None else init_db()
+            try:
+                db_row = sconn.execute("PRAGMA database_list").fetchone()
+                db_file = str(db_row[2] if db_row and len(db_row) >= 3 else "")
+                if db_file and db_file != ":memory:":
+                    ev_q: "queue.Queue[Any]" = queue.Queue()
+
+                    def _worker() -> None:
+                        wconn = init_db(Path(db_file))
+                        try:
+                            director.run_autonomous_research(
+                                wconn, topic, mode=mode, online_prior_art=online_pa,
+                                max_researchers=max_res, on_event=ev_q.put,
+                            )
+                        except Exception as exc:
+                            ev_q.put({"type": "error", "error": str(exc)})
+                        finally:
+                            wconn.close()
+                            ev_q.put(None)
+
+                    th = threading.Thread(target=_worker, daemon=True)
+                    th.start()
+                    while True:
+                        item = ev_q.get()
+                        if item is None:
+                            break
+                        yield f"data: {json.dumps(item, ensure_ascii=False, default=str)}\n\n"
+                    th.join(timeout=5.0)
+                else:
+                    events: list = []
+                    director.run_autonomous_research(
+                        sconn, topic, mode=mode, online_prior_art=online_pa,
+                        max_researchers=max_res, on_event=events.append,
+                    )
+                    for ev in events:
+                        yield f"data: {json.dumps(ev, ensure_ascii=False, default=str)}\n\n"
+            except Exception as exc:
+                yield f"data: {json.dumps({'type': 'error', 'error': str(exc)}, ensure_ascii=False)}\n\n"
+            finally:
+                sconn.close()
+
+        return Response(
+            stream_with_context(_generate()),
+            mimetype="text/event-stream",
+            headers={"Cache-Control": "no-cache", "X-Accel-Buffering": "no"},
+        )
+
+    @app.route("/api/director/runs")
+    def api_director_runs():
+        from .. import director
+
+        limit = max(1, min(100, int(request.args.get("limit", "25") or 25)))
+        return jsonify({"ok": True, "items": director.list_director_runs(get_db(), limit=limit)})
+
+    @app.route("/api/director/runs/<int:run_id>")
+    def api_director_run_detail(run_id: int):
+        from .. import director
+
+        item = director.get_director_run(get_db(), run_id)
+        if not item:
+            return jsonify({"ok": False, "error": "director run not found"}), 404
+        return jsonify(item)
 
     @app.route("/research-gate")
     def research_gate_page():

@@ -30,6 +30,11 @@ from .db import jdump, jload, query, utcnow
 
 QUICK_MISSIONS: List[Dict[str, str]] = [
     {
+        "title": "🏛️ AI 首席研究员自主建组统筹研究（Ascon）",
+        "tag": "AI Director",
+        "prompt": "请由 AI 首席研究员自主组建研究员团队、分配任务并统筹管理：研究 Ascon-AEAD128 的差分-线性、条件立方与密钥承诺安全边界",
+    },
+    {
         "title": "自主查重与立项价值评估（Ascon 差分-线性）",
         "tag": "Prior-Art Gate",
         "prompt": "我想对 Ascon-AEAD128 做 6 轮差分-线性分析，先自主查资料看看有没有人做过、值不值得做，并给出下一步研究建议",
@@ -470,6 +475,11 @@ def _extract_rounds(prompt: str) -> Optional[int]:
 def _detect_intents(prompt: str) -> List[str]:
     low = (prompt or "").lower()
     rules: List[Tuple[str, Sequence[str]]] = [
+        ("autonomous_director", (
+            "组建团队", "产生研究员", "生成研究员", "分配任务", "统筹管理", "首席研究员",
+            "多研究员", "自主科研团队", "拉一个团队", "开题研究团队", "research director",
+            "spawn researchers", "autonomous research team",
+        )),
         ("prior_art_gate", (
             "有没有人做过", "有人做过", "别人做过", "值不值得", "值得做", "有没有意义", "有意义吗",
             "研究价值", "研究意义", "立项", "选题", "查重", "查资料", "前人工作", "前人研究",
@@ -592,6 +602,16 @@ def build_autonomous_plan(conn: sqlite3.Connection, prompt: str) -> Tuple[Dict[s
             "tool": tool,
             "arguments": arguments,
         })
+
+    # 0a. AI Chief Research Director (user wants AI to spawn researchers, assign tasks & manage end-to-end)
+    if "autonomous_director" in intents:
+        add_step(
+            "🏛️ 启动 AI 首席研究员自主组建团队、派单与统筹管理",
+            "由 AI 首席研究员先自主查重校准，再按主题动态生成 3–5 名专业研究员、分配任务、动态审阅增派专家并汇总核验研究报告。",
+            "run_autonomous_research_team",
+            {"topic": prompt, "mode": "local", "online_prior_art": True, "max_researchers": 5},
+        )
+        return info, steps
 
     # 0. Autonomous Prior-Art & Feasibility Gate (check whether others already did it / worth doing)
     _research_attack_intents = {
@@ -1170,6 +1190,15 @@ def _summarize_step_result(tool: str, ok: bool, res: Any) -> str:
             f"DAG({res.get('summary', {}).get('name')})：差分 `2^{d.get('probability_log2')}`、"
             f"精确线性相关 `2^{l.get('correlation_log2')}`、雪崩均值 `{st.get('avalanche_mean')}`、SAC 最大偏差 `{st.get('sac_max_deviation')}`"
         )
+    if tool == "run_autonomous_research_team" and isinstance(res, dict):
+        roster = res.get("roster") or []
+        decs = res.get("decisions") or []
+        pa = res.get("prior_art_gate") or {}
+        sp = sum(1 for r in roster if r.get("dynamically_spawned"))
+        return (
+            f"AI 首席研究员自主组建 **{len(roster)} 名研究员**（含动态增派 `{sp}` 名）并完成 **{len(decs)} 次统筹审阅**，"
+            f"立项查重=`{pa.get('verdict')}`（{pa.get('overall_score')}/100），状态=`{res.get('status')}`"
+        )
     if tool == "assess_research_value" and isinstance(res, dict):
         onl = res.get("online_literature") or {}
         loc = res.get("local_kb") or {}
@@ -1533,8 +1562,13 @@ def _render_report_md(
         badge = "✅" if s.get("ok") else "⚠️"
         lines.append(f"{s['step']}. {badge} **{s['title']}**（`{s['tool']}`, `{s['elapsed_seconds']}s`）")
         lines.append(f"   - {s['highlight']}")
-    # Surface full Prior-Art & Feasibility Gate detail if executed
+    # Surface full Prior-Art & Feasibility Gate or Director Report detail if executed
     for s in executed_steps:
+        if s.get("tool") == "run_autonomous_research_team" and isinstance(s.get("result"), dict):
+            md = s["result"].get("final_report_md")
+            if md:
+                lines.extend(["", str(md)])
+                break
         if s.get("tool") == "assess_research_value" and isinstance(s.get("result"), dict):
             from . import prior_art as _pa
 

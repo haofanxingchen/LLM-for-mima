@@ -661,6 +661,20 @@ MCP_TOOLS: List[Dict[str, Any]] = [
             "required": ["query"],
         },
     },
+    {
+        "name": "symagent_run_autonomous_research_team",
+        "description": "AI Chief Research Director: propose ONLY a research topic and let the AI autonomously run prior-art lookup, dynamically spawn 3-6 specialist researchers (including clean_room verifier), assign tasks, review deliverables, dynamically spawn follow-up specialists if gaps/pivots arise, and synthesize a verified research report.",
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "topic": {"type": "string", "description": "Single research topic proposed by the user"},
+                "mode": {"type": "string", "enum": ["auto", "local", "llm"], "default": "auto"},
+                "online_prior_art": {"type": "boolean", "default": True},
+                "max_researchers": {"type": "integer", "default": 5},
+            },
+            "required": ["topic"],
+        },
+    },
 ]
 
 
@@ -1170,6 +1184,17 @@ def call_tool(name: str, arguments: Dict[str, Any], *, db_path: Optional[Path] =
                 since=str(args.get("since") or "2020-01-01"),
                 limit_per_source=int(args.get("limit_per_source") or 5),
                 auto_ingest_drafts=bool(args.get("auto_ingest_drafts", False)),
+            )
+
+        if name == "symagent_run_autonomous_research_team":
+            from . import director
+
+            return director.run_autonomous_research(
+                conn,
+                str(args["topic"]),
+                mode=str(args.get("mode") or "auto"),
+                online_prior_art=bool(args.get("online_prior_art", True)),
+                max_researchers=int(args.get("max_researchers") or 5),
             )
 
         raise KeyError(f"unknown MCP tool: {name}")
