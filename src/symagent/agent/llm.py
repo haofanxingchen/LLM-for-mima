@@ -401,6 +401,9 @@ class LLMClient:
         max_tokens: Optional[int] = None,
         response_format: Optional[Dict[str, Any]] = None,
     ) -> Dict[str, Any]:
+        from .. import usage as _usage
+
+        _usage.enforce_budget_guardrail()
         try:
             return self._chat_direct(
                 messages,

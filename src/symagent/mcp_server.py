@@ -785,6 +785,17 @@ MCP_TOOLS: List[Dict[str, Any]] = [
             },
         },
     },
+    {
+        "name": "symagent_kb_gap_hunter",
+        "description": "Scan SymAgent KB readiness, 2020+ thin-coverage ciphers, high-value unexplored symmetric cryptanalysis topics, explorer cache status, and live alerts.",
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "limit": {"type": "integer", "default": 10},
+                "include_notifications": {"type": "boolean", "default": True},
+            },
+        },
+    },
 ]
 
 
@@ -1427,6 +1438,14 @@ def call_tool(name: str, arguments: Dict[str, Any], *, db_path: Optional[Path] =
             if act == "update_notes":
                 return _proj.update_project(conn, int(args["project_id"]), notes_md=str(args.get("notes_md") or ""))
             return {"ok": False, "error": f"unknown action: {act}"}
+
+        if name == "symagent_kb_gap_hunter":
+            from . import notifications
+
+            res = notifications.hunt_kb_and_research_gaps(conn, limit=int(args.get("limit") or 10))
+            if bool(args.get("include_notifications", True)):
+                res["notifications"] = notifications.get_live_notifications(conn)
+            return res
 
         raise KeyError(f"unknown MCP tool: {name}")
     finally:

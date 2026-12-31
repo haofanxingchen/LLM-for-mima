@@ -3750,6 +3750,16 @@ def create_app(db_path: Path | None = None) -> Flask:
         limit = max(3, min(30, int(request.args.get("limit", "10") or 10)))
         return jsonify(notifications.hunt_kb_and_research_gaps(conn, limit=limit))
 
+    @app.route("/api/usage/budget")
+    def api_usage_budget():
+        from .. import usage as _usage
+
+        conn = get_db()
+        st = _usage.check_budget_status(conn)
+        est_chat = _usage.estimate_director_run_cost_usd(researchers=5, model="deepseek-chat")
+        est_reasoner = _usage.estimate_director_run_cost_usd(researchers=5, model="deepseek-reasoner")
+        return jsonify({"ok": True, "budget": st, "preflight_estimates": {"deepseek-chat": est_chat, "deepseek-reasoner": est_reasoner}})
+
     @app.route("/health")
     def health():
         return jsonify({"ok": True, "platform": cfg["platform"]["name"]})

@@ -190,3 +190,131 @@ def summary(conn: sqlite3.Connection, since: Optional[str] = None) -> Dict[str, 
 def list_usage(conn: sqlite3.Connection, limit: int = 50) -> List[Dict[str, Any]]:
     _ensure_usage_columns(conn)
     return [dict(r) for r in query(conn, "SELECT * FROM llm_usage ORDER BY id DESC LIMIT ?", (limit,))]
+
+
+class BudgetExceededError(RuntimeError):
+    """Raised when configured SYMAGENT_MAX_COST_USD or SYMAGENT_DAILY_BUDGET_USD guardrail is exceeded."""
+
+
+def _parse_budget_env(var_name: str) -> Optional[float]:
+    import os
+
+    raw = (os.environ.get(var_name) or "").strip()
+    if not raw:
+        return None
+    try:
+        val = float(raw)
+        return val if val > 0 else None
+    except ValueError:
+        return None
+
+
+def check_budget_status(
+    conn: sqlite3.Connection,
+    *,
+    max_cost_usd: Optional[float] = None,
+    daily_limit_usd: Optional[float] = None,
+) -> Dict[str, Any]:
+    """Evaluate cumulative & today's LLM spend against configured USD budget guardrails."""
+    import datetime as dt
+
+    _ensure_usage_columns(conn)
+    total_cap = max_cost_usd if max_cost_usd is not None else _parse_budget_env("SYMAGENT_MAX_COST_USD")
+    day_cap = daily_limit_usd if daily_limit_usd is not None else _parse_budget_env("SYMAGENT_DAILY_BUDGET_USD")
+
+    total_spent = float(conn.execute("SELECT COALESCE(SUM(estimated_cost_usd), 0.0) FROM llm_usage").fetchone()[0] or 0.0)
+    today_prefix = dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%d")
+    today_spent = float(
+        conn.execute(
+            "SELECT COALESCE(SUM(estimated_cost_usd), 0.0) FROM llm_usage WHERE created_at LIKE ?",
+            (f"{today_prefix}%",),
+        ).fetchone()[0]
+        or 0.0
+    )
+
+    exceeded_reasons: List[str] = []
+    if total_cap is not None and total_spent >= total_cap:
+        exceeded_reasons.append(f"cumulative spend USD {total_spent:.4f} >= cap USD {total_cap:.4f}")
+    if day_cap is not None and today_spent >= day_cap:
+        exceeded_reasons.append(f"daily spend USD {today_spent:.4f} >= daily cap USD {day_cap:.4f}")
+
+    return {
+        "ok": len(exceeded_reasons) == 0,
+        "exceeded": len(exceeded_reasons) > 0,
+        "reasons": exceeded_reasons,
+        "total_spent_usd": round(total_spent, 6),
+        "today_spent_usd": round(today_spent, 6),
+        "max_cost_usd": total_cap,
+        "daily_limit_usd": day_cap,
+        "remaining_total_usd": round(max(0.0, total_cap - total_spent), 6) if total_cap is not None else None,
+        "remaining_daily_usd": round(max(0.0, day_cap - today_spent), 6) if day_cap is not None else None,
+    }
+
+
+def enforce_budget_guardrail(conn: Optional[sqlite3.Connection] = None) -> Dict[str, Any]:
+    """Enforce configured spend guardrails before firing an external LLM API request.
+
+    Fast zero-cost no-op when neither `SYMAGENT_MAX_COST_USD` nor `SYMAGENT_DAILY_BUDGET_USD` is set.
+    """
+    total_cap = _parse_budget_env("SYMAGENT_MAX_COST_USD")
+    day_cap = _parse_budget_env("SYMAGENT_DAILY_BUDGET_USD")
+    if total_cap is None and day_cap is None:
+        return {"ok": True, "exceeded": False, "guardrail_active": False}
+    close_after = False
+    if conn is None:
+        from .db import init_db
+
+        conn = init_db()
+        close_after = True
+    try:
+        st = check_budget_status(conn, max_cost_usd=total_cap, daily_limit_usd=day_cap)
+        if st["exceeded"]:
+            raise BudgetExceededError("LLM budget guardrail triggered: " + "; ".join(st["reasons"]))
+        st["guardrail_active"] = True
+        return st
+    finally:
+        if close_after:
+            conn.close()
+
+
+def estimate_director_run_cost_usd(
+    *,
+    researchers: int = 5,
+    rounds_per_researcher: int = 3,
+    model: str = "deepseek-chat",
+    cache_hit_rate: float = 0.65,
+) -> Dict[str, Any]:
+    """Transparent pre-flight cost estimate for a multi-researcher AI Director run (with DeepSeek KV cache savings)."""
+    calls = max(1, int(researchers)) * max(1, int(rounds_per_researcher)) + 2
+    prompt_per_call = 5200
+    out_per_call = 900
+    total_prompt = calls * prompt_per_call
+    total_out = calls * out_per_call
+    hit_tok = int(total_prompt * max(0.0, min(0.95, float(cache_hit_rate))))
+    miss_tok = total_prompt - hit_tok
+    est_cached = estimate_cost_usd(
+        "deepseek" if "deepseek" in model.lower() else None,
+        model,
+        prompt_tokens=total_prompt,
+        completion_tokens=total_out,
+        cache_hit_tokens=hit_tok,
+        cache_miss_tokens=miss_tok,
+    )
+    est_uncached = estimate_cost_usd(
+        "deepseek" if "deepseek" in model.lower() else None,
+        model,
+        prompt_tokens=total_prompt,
+        completion_tokens=total_out,
+        cache_hit_tokens=0,
+        cache_miss_tokens=total_prompt,
+    )
+    return {
+        "model": model,
+        "estimated_calls": calls,
+        "estimated_prompt_tokens": total_prompt,
+        "estimated_completion_tokens": total_out,
+        "assumed_cache_hit_rate": round(cache_hit_rate * 100.0, 1),
+        "estimated_cost_usd": round(est_cached, 5),
+        "uncached_cost_usd": round(est_uncached, 5),
+        "estimated_savings_usd": round(max(0.0, est_uncached - est_cached), 5),
+    }

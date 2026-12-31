@@ -1219,6 +1219,56 @@ def build_speck64_dag(rounds: int = 2) -> CipherDAG:
     return dag
 
 
+def build_salsa20_qr_dag(rounds: int = 1) -> CipherDAG:
+    """Build a reduced-round Salsa20 4x32-bit ARX Quarter-Round ``CipherDAG`` (Bernstein 2005)."""
+    dag = CipherDAG(f"SALSA20-QR-{rounds}r")
+    y0 = dag.add_node("y0", "INPUT", 32)
+    y1 = dag.add_node("y1", "INPUT", 32)
+    y2 = dag.add_node("y2", "INPUT", 32)
+    y3 = dag.add_node("y3", "INPUT", 32)
+    for r in range(rounds):
+        s1 = dag.add_node(f"add0_{r}", "MOD_ADD", 32, [y0, y3])
+        r1 = dag.add_node(f"rol7_{r}", "ROTATE", 32, [s1], amount=7, direction="rol")
+        y1 = dag.add_node(f"xor1_{r}", "XOR", 32, [y1, r1])
+        s2 = dag.add_node(f"add1_{r}", "MOD_ADD", 32, [y1, y0])
+        r2 = dag.add_node(f"rol9_{r}", "ROTATE", 32, [s2], amount=9, direction="rol")
+        y2 = dag.add_node(f"xor2_{r}", "XOR", 32, [y2, r2])
+        s3 = dag.add_node(f"add2_{r}", "MOD_ADD", 32, [y2, y1])
+        r3 = dag.add_node(f"rol13_{r}", "ROTATE", 32, [s3], amount=13, direction="rol")
+        y3 = dag.add_node(f"xor3_{r}", "XOR", 32, [y3, r3])
+        s4 = dag.add_node(f"add3_{r}", "MOD_ADD", 32, [y3, y2])
+        r4 = dag.add_node(f"rol18_{r}", "ROTATE", 32, [s4], amount=18, direction="rol")
+        y0 = dag.add_node(f"xor0_{r}", "XOR", 32, [y0, r4])
+    for i, node in enumerate((y0, y1, y2, y3)):
+        dag.add_node(f"out_y{i}", "OUTPUT", 32, [node])
+    return dag
+
+
+def build_blake3_g_dag(rounds: int = 1) -> CipherDAG:
+    """Build a reduced-round BLAKE3 / BLAKE2s 4x32-bit ARX G-function ``CipherDAG`` (ROR 16,12,8,7)."""
+    dag = CipherDAG(f"BLAKE3-G-{rounds}r")
+    a = dag.add_node("a0", "INPUT", 32)
+    b = dag.add_node("b0", "INPUT", 32)
+    c = dag.add_node("c0", "INPUT", 32)
+    d = dag.add_node("d0", "INPUT", 32)
+    for r in range(rounds):
+        a = dag.add_node(f"add_ab1_{r}", "MOD_ADD", 32, [a, b])
+        dx1 = dag.add_node(f"xda1_{r}", "XOR", 32, [d, a])
+        d = dag.add_node(f"ror16_{r}", "ROTATE", 32, [dx1], amount=16, direction="ror")
+        c = dag.add_node(f"add_cd1_{r}", "MOD_ADD", 32, [c, d])
+        bx1 = dag.add_node(f"xbc1_{r}", "XOR", 32, [b, c])
+        b = dag.add_node(f"ror12_{r}", "ROTATE", 32, [bx1], amount=12, direction="ror")
+        a = dag.add_node(f"add_ab2_{r}", "MOD_ADD", 32, [a, b])
+        dx2 = dag.add_node(f"xda2_{r}", "XOR", 32, [d, a])
+        d = dag.add_node(f"ror8_{r}", "ROTATE", 32, [dx2], amount=8, direction="ror")
+        c = dag.add_node(f"add_cd2_{r}", "MOD_ADD", 32, [c, d])
+        bx2 = dag.add_node(f"xbc2_{r}", "XOR", 32, [b, c])
+        b = dag.add_node(f"ror7_{r}", "ROTATE", 32, [bx2], amount=7, direction="ror")
+    for name, node in (("a", a), ("b", b), ("c", c), ("d", d)):
+        dag.add_node(f"out_{name}", "OUTPUT", 32, [node])
+    return dag
+
+
 def list_preset_dags() -> List[str]:
     from .spn_ciphers import ALL_SPN_SPECS
 
@@ -1227,7 +1277,7 @@ def list_preset_dags() -> List[str]:
         + [
             "speck32", "speck64", "simon32", "simeck32", "alzette",
             "tea", "xtea", "lblock-feistel", "twine-feistel",
-            "chaskey", "lea", "cham64", "hight", "chacha-qr", "sipround-32",
+            "chaskey", "lea", "cham64", "hight", "chacha-qr", "salsa20-qr", "blake3-g", "sipround-32",
             "ascon-slice", "xoodoo-slice", "warp-gfn", "piccolo-gfn", "mibs-feistel",
         ]
     )
@@ -1266,6 +1316,10 @@ def build_preset_dag(preset: str, rounds: int = 2) -> CipherDAG:
         return build_hight_dag(rounds=rounds)
     if key in ("chacha", "chacha20", "chacha-qr"):
         return build_chacha_qr_dag(rounds=rounds)
+    if key in ("salsa", "salsa20", "salsa20-qr"):
+        return build_salsa20_qr_dag(rounds=rounds)
+    if key in ("blake3", "blake2s", "blake3-g"):
+        return build_blake3_g_dag(rounds=rounds)
     if key in ("siphash", "halfsiphash", "sipround", "sipround-32"):
         return build_sipround32_dag(rounds=rounds)
     if key in ("ascon", "ascon-p", "ascon-slice"):

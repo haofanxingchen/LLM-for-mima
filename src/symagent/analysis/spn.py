@@ -477,6 +477,12 @@ class SpnCPSATModel:
                 self.model.AddExactlyOne(selectors)
 
         for r in range(R):
+            if r == R - 1 and self.output_diff is None:
+                # Final linear layer is a GF(2) bijection onto unconstrained x[R];
+                # _extract computes after_linear analytically, so omitting these
+                # redundant parity equations preserves exact optimality while
+                # dramatically accelerating dense linear-layer ciphers (e.g. Spook).
+                continue
             use_linear = self.final_linear or r != R - 1
             if not use_linear:
                 for i in range(bits):
@@ -501,7 +507,7 @@ class SpnCPSATModel:
             for i in range(bits):
                 self.model.Add(self._x(R, i) == ((self.output_diff >> i) & 1))
         else:
-            self.model.AddBoolOr([self._x(R, i) for i in range(bits)])
+            self.model.AddBoolOr([self._y(R - 1, i) for i in range(bits)])
 
         self.objective_expr = sum(objective_terms)
         self.model.Minimize(self.objective_expr)
@@ -652,6 +658,10 @@ class SpnLinearCPSATModel:
 
         transpose = self.spec.linear_transpose_rows
         for r in range(R):
+            if r == R - 1 and self.output_mask is None:
+                # Final linear transpose is invertible onto unconstrained u[R];
+                # _extract_linear computes after_linear analytically via (L^T)^-1.
+                continue
             use_linear = self.final_linear or r != R - 1
             if not use_linear:
                 for i in range(bits):
@@ -675,7 +685,7 @@ class SpnLinearCPSATModel:
             for i in range(bits):
                 self.model.Add(self._u(R, i) == ((self.output_mask >> i) & 1))
         else:
-            self.model.AddBoolOr([self._u(R, i) for i in range(bits)])
+            self.model.AddBoolOr([self._v(R - 1, i) for i in range(bits)])
 
         self.objective_expr = sum(objective_terms)
         self.model.Minimize(self.objective_expr)

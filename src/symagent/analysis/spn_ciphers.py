@@ -367,6 +367,10 @@ JOLTIK64 = spn.SpnSpec(
 )
 
 from ..ciphers import pride as _pride
+from ..ciphers import orthros as _orthros
+from ..ciphers import forkskinny as _forkskinny
+from ..ciphers import spook as _spook
+from ..ciphers import saturnin as _saturnin
 
 PRIDE64 = spn.SpnSpec(
     name="PRIDE-64",
@@ -374,6 +378,109 @@ PRIDE64 = spn.SpnSpec(
     sbox=tuple(_pride.SBOX),
     sbox_bits=4,
     linear_fn=_pride.linear_layer_int,
+)
+
+
+def _orthros_b0_linear(value: int) -> int:
+    """Orthros-128 Branch-0 GF(2)-linear layer: nibble permutation P_n + 8x M_4 column mix."""
+    nibbles = [(value >> (4 * i)) & 0xF for i in range(32)]
+    nibbles = [nibbles[_orthros._PN_B0[i]] for i in range(32)]
+    out = 0
+    for g in range(8):
+        base = 4 * g
+        a, b, c, d = nibbles[base], nibbles[base + 1], nibbles[base + 2], nibbles[base + 3]
+        t = a ^ b ^ c ^ d
+        out |= (t ^ a) << (4 * base)
+        out |= (t ^ b) << (4 * (base + 1))
+        out |= (t ^ c) << (4 * (base + 2))
+        out |= (t ^ d) << (4 * (base + 3))
+    return out
+
+
+ORTHROS128 = spn.SpnSpec(
+    name="Orthros-128 (Branch 0)",
+    block_bits=128,
+    sbox=tuple(_orthros.SBOX),
+    sbox_bits=4,
+    linear_fn=_orthros_b0_linear,
+)
+
+
+def _forkskinny64_linear(value: int) -> int:
+    """ForkSkinny-64-192 round linear layer: ShiftRows + SKINNY-64 MixColumns."""
+    s = [(value >> (60 - 4 * i)) & 0xF for i in range(16)]
+    sr = [
+        s[0], s[1], s[2], s[3],
+        s[7], s[4], s[5], s[6],
+        s[10], s[11], s[8], s[9],
+        s[13], s[14], s[15], s[12],
+    ]
+    out_cells = [0] * 16
+    for c in range(4):
+        r0, r1, r2, r3 = sr[c], sr[4 + c], sr[8 + c], sr[12 + c]
+        out_cells[c] = r0 ^ r2 ^ r3
+        out_cells[4 + c] = r0
+        out_cells[8 + c] = r1 ^ r2
+        out_cells[12 + c] = r0 ^ r2
+    out = 0
+    for n in out_cells:
+        out = (out << 4) | (n & 0xF)
+    return out
+
+
+FORKSKINNY64 = spn.SpnSpec(
+    name="ForkSkinny-64",
+    block_bits=64,
+    sbox=tuple(_forkskinny.SBOX4),
+    sbox_bits=4,
+    linear_fn=_forkskinny64_linear,
+)
+
+
+def _spook_linear(value: int) -> int:
+    """Spook / Clyde-128 bitsliced 64-bit L-box pair linear diffusion."""
+    s0 = (value >> 0) & 0xFFFFFFFF
+    s1 = (value >> 32) & 0xFFFFFFFF
+    s2 = (value >> 64) & 0xFFFFFFFF
+    s3 = (value >> 96) & 0xFFFFFFFF
+    a0, a1 = _spook._lbox_pair(s0, s1)
+    a2, a3 = _spook._lbox_pair(s2, s3)
+    return a0 | (a1 << 32) | (a2 << 64) | (a3 << 96)
+
+
+SPOOK128 = spn.SpnSpec(
+    name="Spook (Clyde-128)",
+    block_bits=128,
+    sbox=tuple(_spook.SBOX),
+    sbox_bits=4,
+    linear_fn=_spook_linear,
+    groups=_bitslice_128_groups(),
+)
+
+
+def _saturnin64_linear(value: int) -> int:
+    """Saturnin 64-bit 4x4 slice linear layer: SR_slice + 4-column GF(2^4) MDS (BN=5)."""
+    st = [(value >> (4 * i)) & 0xF for i in range(16)]
+    sr = [0] * 16
+    for y in range(4):
+        for x in range(4):
+            sr[4 * y + ((x + y) % 4)] = st[4 * y + x]
+    out_nibs = [0] * 16
+    for x in range(4):
+        a, b, c, d = _saturnin._mds_4nibs(sr[x], sr[4 + x], sr[8 + x], sr[12 + x])
+        out_nibs[x], out_nibs[4 + x], out_nibs[8 + x], out_nibs[12 + x] = a, b, c, d
+    out = 0
+    for i, n in enumerate(out_nibs):
+        out |= (n & 0xF) << (4 * i)
+    return out
+
+
+SATURNIN64 = spn.SpnSpec(
+    name="Saturnin-64-Slice",
+    block_bits=64,
+    sbox=tuple(_saturnin.SIGMA_0),
+    sbox_bits=4,
+    linear_fn=_saturnin64_linear,
 )
 
 SPECS = {
@@ -395,6 +502,10 @@ SPECS = {
     "qarmav2": QARMAV2,
     "joltik": JOLTIK64,
     "pride": PRIDE64,
+    "orthros": ORTHROS128,
+    "forkskinny": FORKSKINNY64,
+    "spook": SPOOK128,
+    "saturnin": SATURNIN64,
 }
 
 DIVISION_SPECS = {
@@ -426,6 +537,10 @@ ALL_SPN_SPECS = {
     "qarmav2": QARMAV2,
     "joltik": JOLTIK64,
     "pride": PRIDE64,
+    "orthros": ORTHROS128,
+    "forkskinny": FORKSKINNY64,
+    "spook": SPOOK128,
+    "saturnin": SATURNIN64,
 }
 
 

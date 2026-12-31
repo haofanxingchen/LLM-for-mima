@@ -1487,6 +1487,20 @@ TOOL_SCHEMAS: List[Dict[str, Any]] = [
             },
         },
     },
+    {
+        "type": "function",
+        "function": {
+            "name": "hunt_kb_and_research_gaps",
+            "description": "Scan the SymAgent KB and platform state to surface highest-leverage research opportunities, thin-coverage 2020+ modern ciphers, KB readiness metrics, and live platform alerts.",
+            "parameters": {
+                "type": "object",
+                "properties": {
+                    "limit": {"type": "integer", "default": 10},
+                    "include_notifications": {"type": "boolean", "default": True},
+                },
+            },
+        },
+    },
 ]
 
 # Deterministic core + domain tool groups for DeepSeek-friendly compact tool routing.
@@ -1548,6 +1562,7 @@ TOOL_GROUPS: Dict[str, tuple[str, ...]] = {
         "draft_research_paper",
         "generate_literature_review",
         "manage_research_project",
+        "hunt_kb_and_research_gaps",
         "list_experiments",
         "get_experiment",
         "frontier_scan",
@@ -3440,6 +3455,16 @@ def execute_tool(name: str, arguments: Dict[str, Any], ctx: ToolContext) -> Dict
                 )
                 return {"ok": bool(res.get("ok")), "result": res}
             return {"ok": False, "result": f"unknown action: {act}"}
+        except Exception as exc:
+            return {"ok": False, "result": str(exc)}
+    if name == "hunt_kb_and_research_gaps":
+        from .. import notifications
+
+        try:
+            res = notifications.hunt_kb_and_research_gaps(ctx.conn, limit=int(arguments.get("limit") or 10))
+            if bool(arguments.get("include_notifications", True)):
+                res["notifications"] = notifications.get_live_notifications(ctx.conn)
+            return {"ok": bool(res.get("ok")), "result": res}
         except Exception as exc:
             return {"ok": False, "result": str(exc)}
     if name == "finish":

@@ -11,6 +11,32 @@
   <div class="card stat"><div class="value">${{ '%.4f'|format(summary.totals.estimated_cost_usd or 0) }}</div><div class="label">估算费用 USD（含思考链 {{ summary.totals.reasoning_tokens }} tok）</div></div>
 </div>
 
+<section class="card" style="margin-top:14px" id="usage-budget-card">
+  <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">
+    <div>
+      <h2 style="margin:0;font-size:1.05rem">🛡️ DeepSeek / LLM 费用上限护栏与运行前成本估算</h2>
+      <div class="small muted">在 <code>.env</code> 中配置 <code>SYMAGENT_MAX_COST_USD</code> 或 <code>SYMAGENT_DAILY_BUDGET_USD</code> 即可启用自动熔断，防止无人值守研究超支。</div>
+    </div>
+    <a class="btn-secondary small" href="/api/usage/budget" target="_blank">📄 Budget JSON</a>
+  </div>
+  <div id="usage-budget-body" class="small muted" style="margin-top:8px">加载费用护栏与 5 人 AI 科研团队预估成本中…</div>
+</section>
+<script>
+(function(){
+  fetch('/api/usage/budget').then(r => r.json()).then(d => {
+    var el = document.getElementById('usage-budget-body');
+    if (!el || !d || !d.ok) return;
+    var b = d.budget || {};
+    var c = (d.preflight_estimates || {})['deepseek-chat'] || {};
+    el.innerHTML =
+      '当前累计费用：<strong>$' + (b.total_spent_usd || 0).toFixed(4) + '</strong>｜今日费用：<strong>$' + (b.today_spent_usd || 0).toFixed(4) + '</strong>｜' +
+      '总上限：<code>' + (b.max_cost_usd !== null && b.max_cost_usd !== undefined ? ('$' + b.max_cost_usd) : '未设置') + '</code>｜' +
+      '日上限：<code>' + (b.daily_limit_usd !== null && b.daily_limit_usd !== undefined ? ('$' + b.daily_limit_usd) : '未设置') + '</code><br>' +
+      'DeepSeek V3/R1 典型 5 研究员团队单次运行预估（假设 65% KV 缓存命中）：<strong>$' + (c.estimated_cost_usd || 0).toFixed(4) + '</strong>（未缓存约 $' + (c.uncached_cost_usd || 0).toFixed(4) + '，缓存立省 $' + (c.estimated_savings_usd || 0).toFixed(4) + '）';
+  }).catch(() => {});
+})();
+</script>
+
 <h2>按模型与用途汇总</h2>
 <div class="table-wrap">
   <table>
