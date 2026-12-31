@@ -149,7 +149,7 @@ def test_usage_tracks_deepseek_cache_hit_and_savings(tmp_path):
 
 def test_dynamic_tool_routing_json_repair_and_dsml_fallback():
     # Up-to-date SYSTEM_PROMPT check
-    assert "356/356" in loop_lib.SYSTEM_PROMPT
+    assert "372/372" in loop_lib.SYSTEM_PROMPT
     assert "1,050" in loop_lib.SYSTEM_PROMPT
     assert "key_recovery_stitcher" in loop_lib.SYSTEM_PROMPT
 

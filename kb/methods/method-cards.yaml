@@ -2312,3 +2312,169 @@ methods:
       - Todo–Isobe–Hao–Meier, Cube Attacks on Non-Blackbox Polynomials Based on Division Property, CRYPTO 2017
     related: [cube, conditional-cube, higher-order-cube-fhe-algebraic]
     platform_gap: 已实现 Kreyvium（1152 拍初始化 + K*/IV* 寄存器）、Trivium、LowMC、PASTA、Grain-128AEAD 的参考实现、立方分析引擎与论文复现实验。
+
+  - slug: tweakable-related-tweakey-cpsat
+    name_zh: 可调分组密码 TWEAKEY 相关调柄 CP-SAT 活跃 S 盒下界证明
+    name_en: TWEAKEY related-tweakey CP-SAT minimum active S-box lower-bound proof
+    teacher_category: A
+    attack_type: related-tweakey-differential
+    status: implemented
+    applicable:
+      primitives: [tweakable-block-cipher, AEAD]
+      structures: [TWEAKEY-SPN, reflective-TBC]
+      key_models: [single-key, related-tweak, related-tweakey]
+      access_models: [CPA, CCA, chosen-tweak]
+    idea: >-
+      在 Jean–Nikolić–Peyrin（ASIACRYPT 2014）TWEAKEY 框架下，密钥与公开调柄（Tweak）合并为 z 个平行态
+      TK1/TK2/TK3 并经单元置换 h 与 LFSR 线性更新。同一活跃调柄通道在多轮中最多可触发 z-1 次差分抵消
+      （cancellation），导致相关调柄模型下活跃 S 盒数大幅低于单密钥（SK）宽轨迹界。通过将 Exact 4×4 列混合
+      支持表与通道抵消次数约束编码进 OR-Tools CP-SAT，可直接给出全局 OPTIMAL 活跃 S 盒紧下界与见证轨迹。
+    workflow:
+      - 抽取目标 TBC 的 4×4 行移位（ShiftRows/ShuffleCells）、列混合有限域/二元矩阵支持表、子调柄注入单元格与置换 h。
+      - 在 CP-SAT 中建立单密钥（SK）与 TK1/TK2/TK3 抵消上界约束（每条活跃通道至多抵消 z-1 次）。
+      - 求解全局最优最小活跃 S 盒数，并对最优见证轨迹独立复验 ShiftRows、MixColumns 支持与抵消守恒律。
+      - 横向对比 SK/TK1/TK2/TK3 衰减曲线，评估 AEAD/MAC 模式下的相关调柄安全裕度。
+    complexity: >-
+      单次 4–5 轮 16 单元 CP-SAT 证明通常在 0.05–5 秒内达到全局 OPTIMAL，直接给出差分概率上界 p <= (DU/2^c)^{AS}。
+    modeling:
+      variables: ["状态单元活跃度 x[r][i]", "子调柄活跃度 tk[r][i]", "叠加后活跃度 s[r][i]", "调柄通道开关 lane[i]"]
+      constraints: ["AddAllowedAssignments 精确列混合支持", "XOR 三元组非单 1 约束", "活跃通道抵消次数 <= z-1"]
+      objective: ["最小化全轮活跃 S 盒总数 sum(act[r][i])"]
+      engines: [CP-SAT]
+    verification:
+      independent: 独立验证器逐轮检查见证轨迹的 ShiftRows 映射、列混合支持合法性及每条调柄通道抵消次数上限，并精确对齐 Cid et al. ToSC 2017 表 2 与 Beierle et al. CRYPTO 2016 表 6。
+      statistical: 确定性组合优化全局证明（OPTIMAL）。
+      pitfalls:
+        - 混淆列优先（column-major）与行优先（row-major）的调柄置换 h 编号导致抵消通道错位。
+        - 混淆 SKINNY/ForkSkinny/Romulus 的 AddRoundTweakey 在 S 盒之后（SC->ART->SR->MC）与 Deoxys/QARMA 在 S 盒之前的顺序。
+    tools: [symagent-tweakey-cpsat, symagent-spn-hull]
+    papers:
+      - Jean–Nikolić–Peyrin, Tweaks and Keys for Block Ciphers: The TWEAKEY Framework, ASIACRYPT 2014
+      - Cid et al., Boomerang Connectivity Table and Related-Tweakey Analysis of Deoxys-BC, IACR ToSC 2017
+      - Beierle et al., The SKINNY Family of Block Ciphers and its Low-Latency Variant MANTIS, CRYPTO 2016
+    related: [differential, wide-trail-design, low-latency-reflective-and-dual-branch-prf]
+    platform_gap: 已在 tweakey_analyzer.py 内置 11 大可调分组密码（Deoxys-BC / SKINNY / Joltik-BC / KIASU-BC / MANTIS / QARMA-64 / QARMA-128 / QARMAv2-64 / CRAFT / ForkSkinny / Romulus）及 /tweakey-explorer 预计算矩阵。
+
+  - slug: ultra-low-latency-pac-cache-tbc
+    name_zh: 超低延迟指针认证（PAC）与缓存随机化微型 TBC 安全分析（SCARF / BipBip）
+    name_en: Ultra-low-latency PAC and cache-randomization tiny-block TBC security analysis
+    teacher_category: K
+    attack_type: tiny-block-tweakable-analysis
+    status: implemented
+    applicable:
+      primitives: [tweakable-block-cipher]
+      structures: [tiny-block-SPN, tiny-block-Feistel, nonlinear-tweakey]
+      key_models: [single-key, related-tweak, multi-tweak]
+      access_models: [CPA, CCA, chosen-tweak]
+    idea: >-
+      硬件指针认证（ARM PAC）与抗侧信道缓存集合随机化催生了超小分组尺寸、超大调柄空间与极低逻辑深度的微型 TBC
+      （如 BipBip：24-bit 分组 / 40-bit 调柄 / 256-bit 密钥；SCARF：10-bit 分组 / 48-bit 调柄 / 240-bit 密钥）。
+      此类原语的单调柄码本极小（仅 2^{10} 或 2^{24}），安全模型建立在多调柄（2^{n+t}）联合码本与非线性调柄编排之上，
+      必须同时审计小状态全表/截断差分、线性近似、中间相遇与多调柄相关密钥/调柄碰撞界。
+    workflow:
+      - 校验参考实现的双射可逆性、官方/边界 KAT 与多调柄域隔离性质。
+      - 将微型轮函数编译为形式化 `CipherDAG`（如 `bipbip` 24-bit SPN 与 `scarf` 10-bit Chi-5 Feistel），执行精确差分/线性 CP-SAT 搜索与 4 格式（CNF/SMT2/LP/MiniZinc）导出。
+      - 按真实可调码本上界 D <= 2^{n+t}（而非误用单密钥 2^n）校准数据复杂度与多调柄区分界。
+      - 对比最新公开攻击（如 SCARF 5–6 轮不可能差分/多调柄 MitM、BipBip 5–6 轮回旋镖/积分攻击）核定安全裕度。
+    complexity: >-
+      多调柄攻击可利用至多 2^{n+t} 组 (T, P) 查询（SCARF 达 2^{58}、BipBip 达 2^{64}），但时间复杂度仍须显著低于主密钥熵 2^{240}/2^{256}（或设计目标安全级别 2^{80}–2^{128}）。
+    modeling:
+      variables: ["n-bit 微型状态比特向量", "t-bit 公开调柄与非线性子调柄", "Chi-5/4-bit S 盒与 GF(2) 线性扩散"]
+      constraints: ["准确区分单调柄码本 2^n 与多调柄码本 2^{n+t}", "非线性调柄调度防简单相关调柄抵消"]
+      objective: ["建立缩减轮差分/线性/回旋镖精确界与全轮多调柄安全边界"]
+      engines: [CP-SAT, SAT, SMT, pure-python]
+    verification:
+      independent: 在 BipBipCipher 与 ScarfCipher 参考实现上核验双射性、KAT 与 `CipherDAG` 形式化差分/线性求解结果，并通过 `platform_audit` 多调柄码本规则校验复杂度一致性。
+      statistical: 在缩减轮上实测雪崩扩散率与差分命中统计。
+      pitfalls:
+        - 用传统分组密码的 D <= 2^n 规则误判 SCARF/BipBip 的多调柄攻击为数据越界。
+        - 忽略硬件 PAC/缓存随机化场景下延迟约束对 S 盒代数次数和线性层深度的限制。
+    tools: [symagent-cipherdag, symagent-formal-export, symagent-tweakey-cpsat]
+    papers:
+      - Canale–De Meyer–Kölbl–Leander, SCARF – A Low-Latency Block Cipher for Secure Cache-Randomization, EUROCRYPT 2023
+      - Belkheyar et al., BipBip: A Low-Latency Tweakable Block Cipher with Small Dimensions, IACR TCHES 2023
+      - Avanzi et al., QARMAv2: A Redesign of the QARMA Tweakable Block Cipher, IACR ToSC 2023
+    related: [tweakable-related-tweakey-cpsat, low-latency-reflective-and-dual-branch-prf, formal-model-export-multi-solver]
+    platform_gap: 已完整实现 SCARF（10-bit）与 BipBip（24-bit）参考实现、48 预设 `CipherDAG` 建模（`scarf`/`bipbip`）、4 条核验前沿攻击与多调柄码本审计规则。
+
+  - slug: automated-cipher-security-dossier
+    name_zh: 端到端对称密码自动化安全体检档案与研究空白雷达
+    name_en: End-to-end automated symmetric cipher security dossier and gap radar
+    teacher_category: K
+    attack_type: comprehensive-security-audit
+    status: implemented
+    applicable:
+      primitives: [block-cipher, tweakable-block-cipher, AEAD, stream-cipher, hash, permutation, MAC]
+      structures: [SPN, Feistel, GFN, ARX, Sponge, TWEAKEY, AO-ZK]
+      key_models: [single-key, related-key, related-tweakey, weak-key, nonce-misuse, quantum]
+      access_models: [CPA, CCA, KPA, public, Q1, Q2]
+    idea: >-
+      对单个对称密码算法做全面安全审计通常需要横跨 KAT 核验、标准合规、历年 SOTA 攻击前沿、S 盒/扩散层代数特性、
+      自动化 CP-SAT 活跃 S 盒/特征搜索、端到端密钥恢复复杂度缝合、NIST MAXDEPTH 量子资源评估与未探索方法空白识别。
+      SymAgent 将上述 8 大确定性检查封装为一键式自动化安全体检档案引擎（`dossier.py`）与全库家族×方法安全热力图
+      （`heatmap.py`），输出零幻觉、带 1-to-1 对齐 BibTeX 的 Markdown/Overleaf LaTeX 审计报告。
+    workflow:
+      - 实时运行目标算法的全部官方/参考 KAT 向量校验，确认参考实现 100% 比特级一致。
+      - 聚合关联国际/国密标准、历年 SOTA 攻击轮数演化与剩余安全裕度（Security Margin %）。
+      - 按算法结构自动触发匹配的实时确定性引擎（统一 SPN CP-SAT、4/8-bit S 盒 BCT/FBCT/DLCT/FWHT/ANF、CipherDAG、密钥恢复缝合器、NIST MAXDEPTH 量子模型）。
+      - 结合全库家族×方法热力图输出未覆盖方法空白雷达、Overleaf LaTeX 章节与 1-to-1 对齐 BibTeX。
+    complexity: >-
+      单算法端到端确定性安全体检通常在 0.2–3 秒内完成（纯离线零幻觉），全库 372 算法×10 攻击族热力图聚合耗时 <50ms。
+    modeling:
+      variables: ["KAT 通过率", "SOTA 最大触及轮数与安全裕度", "活跃 S 盒/BCT/FWHT 指标", "NIST MAXDEPTH Grover 门深度", "未探索方法空白集合"]
+      constraints: ["所有数值均由确定性求解器与已核验 SQLite KB 实时生成", "LaTeX \\cite{} 与 .bib 键严格 1-to-1 对应"]
+      objective: ["为密码审计、选型与立项选题提供一键可复现、可直接入稿的综合安全档案"]
+      engines: [CP-SAT, FWHT, pure-python]
+    verification:
+      independent: 通过 `symagent dossier <slug>`、`/ciphers/<slug>/dossier`、`symagent heatmap` 与 `/heatmap` 一键重算复现，所有外部引用均绑定本地已核验文献。
+      statistical: 确定性全栈核验，零随机编造。
+      pitfalls:
+        - 仅看最高攻击轮数而忽略攻击模型（单密钥 vs 相关密钥 vs 弱密钥）与复杂度边界。
+        - 在未同步标准废止/更新状态前将历史算法误判为推荐部署方案。
+    tools: [generate_cipher_dossier, get_security_heatmap, get_budget_and_scorecard]
+    papers:
+      - NIST SP 800-232, Ascon-Based Lightweight Cryptography Standards for Constrained Devices, NIST 2025
+      - Jaques–Naehrig–Roetteler–Virdia, Implementing Grover Oracles for Quantum Key Search on AES and LowMC, EUROCRYPT 2020
+    related: [key-recovery-stitching, quantum-cryptanalysis, autonomous-prior-art-and-cleanroom-governance]
+    platform_gap: 已全栈上线 Web（`/ciphers/<slug>/dossier` · `/heatmap`）、CLI（`symagent dossier` · `symagent heatmap`）、Agent 工具 #93–94 与 MCP 工具 #61–62。
+
+  - slug: autonomous-prior-art-and-cleanroom-governance
+    name_zh: 立项前四层自主文献查重、多智能体并行 DAG 统筹与 Clean-Room 洁净室复核
+    name_en: Autonomous 4-layer prior-art gating, parallel DAG multi-agent orchestration, and Clean-Room verification
+    teacher_category: K
+    attack_type: autonomous-research-governance
+    status: implemented
+    applicable:
+      primitives: [block-cipher, tweakable-block-cipher, AEAD, stream-cipher, hash, permutation, MAC]
+      structures: [SPN, Feistel, GFN, ARX, Sponge, TWEAKEY, AO-ZK]
+      key_models: [single-key, related-key, related-tweakey, weak-key, nonce-misuse, committing, quantum]
+      access_models: [CPA, CCA, KPA, public, Q1, Q2]
+    idea: >-
+      将大模型多智能体用于对称密码自主科研面临三大核心风险：① 重复研究已知基线或已弃用算法导致算力空转；
+      ② 多个智能体间确认偏误与数值幻觉级联传播；③ 论文草稿虚构 BibTeX 引用或越界夸大缩减轮结果。
+      SymAgent 建立“立项前 4 层自主查重雷达（本地 KB + 在线 5 源文献 + 历史实验 + GRAVEYARD 死路）→
+      AI 首席研究员按主题动态组建 3–6 名专业研究员并按依赖 DAG 并行波次调度 → 强制 Clean-Room 零导入隔离核查员独立复算
+      → 单员失败定点重试与课题归档 → 严格 1-to-1 BibTeX 与独立 `reproduce.py` Overleaf 成稿”的端到端科研治理闭环。
+    workflow:
+      - Phase 0：自动解析研究主题并联动本地 372 算法/784 攻击/1,050 文献与在线 5 大学术库输出 5 维立项评分与 `GO/PIVOT/BASELINE_ONLY/STOP` 建议。
+      - Phase 1–2：AI 首席研究员动态组建含探路、建模求解、分析综合与强制 `clean_room` 隔离核查的研究员团队，按 DAG 依赖并行执行，支持中途动态增派专家与单员隔离重试。
+      - Phase 3：自动记录 Token/USD 成本遥测与预算护栏状态，一键归档至持久课题工作台（`/projects`）并自动生成内嵌 SOTA `booktabs` 对比表、1-to-1 `references.bib` 与离线 `reproduce.py` 的 Overleaf 论文包。
+    complexity: >-
+      本地确定性统筹模式 3–15 秒即可完成全流程查重、建组、求解、洁净室核查与 Overleaf 成稿；DeepSeek V3/R1 双模型模式通过 KV 前缀缓存与动态工具路由显著压缩推理成本并受 `SYMAGENT_MAX_COST_USD` 护栏保护。
+    modeling:
+      variables: ["五维立项评分（原创空间/科学意义/方法空白/平台可执行性/防重复健康度）", "研究员依赖 DAG", "Clean-Room 隔离边界", "声明契约合规位"]
+      constraints: ["Clean-Room 核查员屏蔽同伴数值黑板", "所有 \\cite{} 必须 1-to-1 存在于 references.bib", "绝不将缩减轮区分器外推为全轮破译"]
+      objective: ["最大化高价值原创研究产出率，同时保持 0 幻觉引用与 100% 离线可复现性"]
+      engines: [pure-python, CP-SAT, LLM-ReAct]
+    verification:
+      independent: 通过 `reproduce.py` 离线重放全部确定性工具调用、通过 `check_claim_contract` 审查边界声明，并通过 SymAgent-Eval-40 三配置消融评测（25.0% -> 65.0% -> 100.0%）验证治理闭环有效性。
+      statistical: SymAgent-Eval-40 多维度消融统计与 100% 1-to-1 BibTeX 正则完整性检验。
+      pitfalls:
+        - 在单员重试 Clean-Room 核查员时误把共享黑板透传给核查员导致隔离失效。
+        - 离线环境下未平滑降级导致在线文献查重超时阻塞主流程。
+    tools: [assess_research_value, run_autonomous_research_team, draft_research_paper, generate_literature_review, manage_research_project]
+    papers:
+      - Lu et al., The AI Scientist: Towards Fully Automated Open-Ended Scientific Discovery, arXiv 2024
+      - Schmidgall et al., Agent Laboratory: Using LLM Agents as Research Assistants, arXiv 2025
+    related: [trail-realizability-and-blind-eval, automated-cipher-security-dossier, formal-model-export-multi-solver]
+    platform_gap: 已全栈实现 `/research-gate`、`/director`（含单员 Clean-Room 重试、一键归档课题与成本遥测）、`/lit-review`、`/projects`、`/eval-bench` 与 `paper_drafter.py`（内嵌 SOTA 对比表 + 1-to-1 BibTeX）。

@@ -1531,6 +1531,20 @@ TOOL_SCHEMAS: List[Dict[str, Any]] = [
             },
         },
     },
+    {
+        "type": "function",
+        "function": {
+            "name": "get_security_heatmap",
+            "description": "Compute the live Cipher Family x Canonical Attack Method security coverage & security-margin heatmap across the entire verified SymAgent KB, including zero-coverage research hotspots, CSV, and Overleaf LaTeX booktabs table.",
+            "parameters": {
+                "type": "object",
+                "properties": {
+                    "include_latex": {"type": "boolean", "default": False},
+                    "include_csv": {"type": "boolean", "default": False},
+                },
+            },
+        },
+    },
 ]
 
 # Deterministic core + domain tool groups for DeepSeek-friendly compact tool routing.
@@ -1595,6 +1609,7 @@ TOOL_GROUPS: Dict[str, tuple[str, ...]] = {
         "hunt_kb_and_research_gaps",
         "get_budget_and_scorecard",
         "generate_cipher_dossier",
+        "get_security_heatmap",
         "list_experiments",
         "get_experiment",
         "frontier_scan",
@@ -3530,6 +3545,19 @@ def execute_tool(name: str, arguments: Dict[str, Any], ctx: ToolContext) -> Dict
                 run_solvers=bool(arguments.get("run_solvers", True)),
             )
             return {"ok": bool(res.get("ok")), "result": res}
+        except Exception as exc:
+            return {"ok": False, "result": str(exc)}
+    if name == "get_security_heatmap":
+        from .. import heatmap as _heatmap
+
+        try:
+            rep = _heatmap.build_security_heatmap(ctx.conn)
+            out = dict(rep)
+            if bool(arguments.get("include_latex", False)):
+                out["latex_table"] = _heatmap.to_latex_table(rep)
+            if bool(arguments.get("include_csv", False)):
+                out["csv"] = _heatmap.to_csv(rep)
+            return {"ok": True, "result": out}
         except Exception as exc:
             return {"ok": False, "result": str(exc)}
     if name == "finish":

@@ -4728,6 +4728,12 @@ def build_parser() -> argparse.ArgumentParser:
     dos_p.add_argument("--json", action="store_true")
     dos_p.set_defaults(func=cmd_dossier)
 
+    hm_p = sub.add_parser("heatmap", help="🗺️ 输出全库算法家族 × 攻击方法安全热力图（支持 CSV / Overleaf LaTeX 导出）")
+    hm_p.add_argument("--out-csv", default="", help="保存热力图 CSV 到指定路径")
+    hm_p.add_argument("--out-tex", default="", help="保存 Overleaf LaTeX booktabs 热力图表格到指定路径")
+    hm_p.add_argument("--json", action="store_true")
+    hm_p.set_defaults(func=cmd_heatmap)
+
     return p
 
 
@@ -6044,6 +6050,32 @@ def cmd_dossier(args: argparse.Namespace) -> int:
         print("\n" + res["markdown"][:2200])
     else:
         print(f"  已写出：md={args.out_md or '-'} | tex={args.out_tex or '-'} | bib={args.out_bib or '-'}")
+    return 0
+
+
+def cmd_heatmap(args: argparse.Namespace) -> int:
+    from . import heatmap as _heatmap
+
+    conn = _conn()
+    kb.ensure_kb_initialized(conn, verbose=not getattr(args, "json", False))
+    rep = _heatmap.build_security_heatmap(conn)
+    if args.out_csv:
+        Path(args.out_csv).write_text(_heatmap.to_csv(rep), encoding="utf-8")
+    if args.out_tex:
+        Path(args.out_tex).write_text(_heatmap.to_latex_table(rep), encoding="utf-8")
+    if args.json:
+        print(json.dumps(rep, ensure_ascii=False, indent=2))
+        return 0
+    print(f"=== 🗺️ SymAgent 家族 × 攻击方法安全热力图（{rep['total_ciphers']} 算法 · {rep['total_verified_attacks']} 核验攻击） ===")
+    for row in rep["matrix"]:
+        parts = [f"{c['bucket'][:4]}:{c['distinct_ciphers']}/{c['attack_count']}" for c in row["cells"] if c["attack_count"]]
+        print(f"  {row['family']:14s} ({row['cipher_count']:3d} ciphers): " + (", ".join(parts) if parts else "(none)"))
+    if rep.get("zero_coverage_hotspots"):
+        print(f"  🎯 零覆盖研究空白热点：{len(rep['zero_coverage_hotspots'])} 项（前 3 项）：")
+        for h in rep["zero_coverage_hotspots"][:3]:
+            print(f"    - {h['family']} ({h['family_total_ciphers']} ciphers) × {h['bucket_label']}")
+    if args.out_csv or args.out_tex:
+        print(f"  已写出：csv={args.out_csv or '-'} | tex={args.out_tex or '-'}")
     return 0
 
 

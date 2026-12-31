@@ -820,6 +820,17 @@ MCP_TOOLS: List[Dict[str, Any]] = [
             "required": ["cipher"],
         },
     },
+    {
+        "name": "symagent_security_heatmap",
+        "description": "Compute the live Cipher Family x Canonical Attack Method security coverage & margin heatmap across all verified SymAgent ciphers and SOTA attacks, with zero-coverage research hotspots and optional CSV / Overleaf LaTeX booktabs table.",
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "include_latex": {"type": "boolean", "default": False},
+                "include_csv": {"type": "boolean", "default": False},
+            },
+        },
+    },
 ]
 
 
@@ -1498,6 +1509,17 @@ def call_tool(name: str, arguments: Dict[str, Any], *, db_path: Optional[Path] =
                 str(args.get("cipher") or ""),
                 run_solvers=bool(args.get("run_solvers", True)),
             )
+
+        if name == "symagent_security_heatmap":
+            from . import heatmap as _heatmap
+
+            rep = _heatmap.build_security_heatmap(conn)
+            out = dict(rep)
+            if bool(args.get("include_latex", False)):
+                out["latex_table"] = _heatmap.to_latex_table(rep)
+            if bool(args.get("include_csv", False)):
+                out["csv"] = _heatmap.to_csv(rep)
+            return out
 
         raise KeyError(f"unknown MCP tool: {name}")
     finally:
