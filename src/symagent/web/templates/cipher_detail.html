@@ -39,6 +39,46 @@
   </div>
 </div>
 <div id="live-kat-banner" class="flash" style="display:none;margin-bottom:14px"></div>
+
+{% if migration and migration.needs_migration %}
+<div class="card" style="margin:12px 0 14px;border-left:4px solid var(--{{ 'bad' if migration.urgency == 'critical' else 'warn' }})">
+  <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">
+    <div>
+      <strong style="color:var(--{{ 'bad' if migration.urgency == 'critical' else 'warn' }})">{{ migration.headline }}</strong>
+      <span class="small muted"> · 系统根据同家族现行标准与抗量子能力自动推荐替代方案</span>
+    </div>
+    <a class="btn" href="{{ migration.compare_url }}">⚖️ 一键对比新旧算法</a>
+  </div>
+  <div class="grid cols-4" style="margin-top:10px">
+    {% for rec in migration.recommendations %}
+      <div class="card" style="margin:0;padding:10px 12px">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:6px">
+          <a href="{{ rec.url }}"><strong>{{ rec.name }}</strong></a>
+          <span class="badge {{ rec.lifecycle_css }}">{{ rec.lifecycle_badge }}</span>
+        </div>
+        <div class="small muted" style="margin-top:4px">{{ rec.reason }}</div>
+        <div style="margin-top:6px">
+          <a class="small" href="{{ rec.auto_analyze_url }}">🤖 一键体检此替代算法</a>
+        </div>
+      </div>
+    {% endfor %}
+  </div>
+</div>
+{% endif %}
+
+{% if manifest and manifest.solvers %}
+<div class="card" style="margin:0 0 14px;padding:10px 14px">
+  <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
+    <span class="small"><strong>🧩 平台可执行分析引擎（{{ manifest.solver_count }} 项）</strong></span>
+    <span class="small muted">CLI：<code>symagent auto {{ cipher.slug }}</code> · API：<code>/api/kb/cipher/{{ cipher.slug }}/manifest</code></span>
+  </div>
+  <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px">
+    {% for sv in manifest.solvers %}
+      <a href="{{ sv.web or '#' }}" class="badge info" style="text-decoration:none" title="{{ sv.description }}">{{ sv.badge }}</a>
+    {% endfor %}
+  </div>
+</div>
+{% endif %}
 <script>
 (function () {
   const btn = document.getElementById('live-kat-btn');

@@ -384,7 +384,7 @@ def create_app(db_path: Path | None = None) -> Flask:
 
     @app.route("/")
     def index():
-        from .. import activity as activity_lib, prior_art, watchlist as watchlist_lib
+        from .. import activity as activity_lib, kb_dispatch, lifecycle as _lc, prior_art, watchlist as watchlist_lib
 
         conn = get_db()
         stats = kb.stats(conn)
@@ -393,6 +393,8 @@ def create_app(db_path: Path | None = None) -> Flask:
         task_stats = {r["status"]: r["n"] for r in task_rows}
         analytics = _dashboard_analytics(conn)
         counts = _live_counts(conn)
+        lifecycle_buckets = _lc.summarize_lifecycle_counts(kb.list_ciphers(conn))
+        solver_counts = kb_dispatch.summarize_solver_counts(conn)
         return render_template(
             "index.html",
             stats=stats,
@@ -401,6 +403,8 @@ def create_app(db_path: Path | None = None) -> Flask:
             families=analytics["families"],
             analytics=analytics,
             counts=counts,
+            lifecycle_buckets=lifecycle_buckets,
+            solver_counts=solver_counts,
             methods=methods(),
             quick_missions=copilot_lib.QUICK_MISSIONS,
             llm_status=copilot_lib.llm_status(),
@@ -571,23 +575,29 @@ def create_app(db_path: Path | None = None) -> Flask:
 
     @app.route("/ciphers")
     def ciphers():
-        from .. import lifecycle as _lc
+        from .. import kb_dispatch, lifecycle as _lc
 
         conn = get_db()
         rows = kb.list_ciphers(conn)
         frontiers = {f["cipher_slug"]: f for f in long_horizon_lib.list_all_attack_frontiers(conn)}
         fam_list = sorted({str(r.get("family") or "").strip() for r in rows if r.get("family")})
         lifecycle_buckets = _lc.summarize_lifecycle_counts(rows)
+        action_index_map = kb_dispatch.get_action_index_map(conn)
+        solver_catalog = kb_dispatch.summarize_solver_counts(conn)
         initial_status = (request.args.get("status") or "").strip().lower()
         initial_family = (request.args.get("family") or "").strip().lower()
+        initial_solver = (request.args.get("solver") or "").strip().lower()
         return render_template(
             "ciphers.html",
             ciphers=rows,
             frontiers=frontiers,
             families=fam_list,
             lifecycle_buckets=lifecycle_buckets,
+            action_index_map=action_index_map,
+            solver_catalog=solver_catalog,
             initial_status=initial_status,
             initial_family=initial_family,
+            initial_solver=initial_solver,
         )
 
     @app.route("/ciphers/<slug>")

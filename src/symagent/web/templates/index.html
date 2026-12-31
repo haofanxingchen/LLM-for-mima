@@ -29,9 +29,10 @@
       <textarea id="hero-launcher-input" name="prompt" placeholder="输入一个研究主题或分析目标（例如：研究 Ascon-AEAD128 的差分-线性与密钥承诺边界；或：分析 SPECK32 的差分、线性并导出 SAT/SMT 模型）"></textarea>
     </div>
     <div class="copilot-controls">
-      <span class="small muted">💡 一个输入框三种一键自动化：组建 AI 科研团队全权统筹、先查重评估价值，或交给副驾秒级执行</span>
+      <span class="small muted">💡 一个输入框四种一键自动化：组建 AI 团队统筹、一键全自动分析单算法、查重评估价值，或交给副驾执行</span>
       <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
         <button type="button" id="hero-go-director" class="btn primary" style="background:linear-gradient(135deg,#0284c7,#2563eb);border-color:#38bdf8">🏛️ 组建 AI 研究团队统筹</button>
+        <button type="button" id="hero-go-auto" class="btn-secondary">🤖 一键全自动分析</button>
         <button type="button" id="hero-go-gate" class="btn-secondary">🧭 先查重评估值不值得做</button>
         <button type="submit" class="btn-secondary">🚀 智能副驾立即自动分析</button>
       </div>
@@ -44,6 +45,11 @@
     const bDir = document.getElementById('hero-go-director');
     if (bDir) bDir.addEventListener('click', () => {
       window.location.href = '/director?topic=' + encodeURIComponent(getText()) + '&autorun=1';
+    });
+    const bAuto = document.getElementById('hero-go-auto');
+    if (bAuto) bAuto.addEventListener('click', () => {
+      const raw = (inp && inp.value.trim()) || '国密SM4';
+      window.location.href = '/auto-analyze?cipher=' + encodeURIComponent(raw);
     });
     const bGate = document.getElementById('hero-go-gate');
     if (bGate) bGate.addEventListener('click', () => {
@@ -76,6 +82,34 @@
     <span class="small muted">自然语言多轮续聊、内联 SVG/TikZ 传播图；也可在 <span style="text-decoration:underline">可视化工作台</span> 点选 {{ counts.ciphers }} 算法 / {{ repro_total }} 篇复现，或按 <code>Ctrl+`</code> 唤出终端。</span>
   </a>
 </div>
+
+{% if lifecycle_buckets %}
+<div class="card" style="margin-bottom:20px;padding:14px 16px">
+  <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px">
+    <div>
+      <strong>🏷️ {{ stats.ciphers }} 算法使用定位速览（点击即筛选）</strong>
+      <span class="small muted"> · 清晰区分现行主力、2020–2026 前沿热点与高危废弃标准</span>
+    </div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap">
+      <a class="btn-secondary small" href="{{ url_for('auto_analyze_page') }}">🤖 一键全自动分析</a>
+      <a class="btn-secondary small" href="{{ url_for('portfolio_page') }}">📊 组合选型评估</a>
+      <a class="btn-secondary small" href="{{ url_for('playground_page') }}">⚡ 380 实时雪崩调试</a>
+      <a class="btn-secondary small" href="{{ url_for('ciphers', status='deprecated') }}">⛔ 排查废弃算法与迁移</a>
+    </div>
+  </div>
+  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px">
+    {% for lb in lifecycle_buckets %}
+      <a href="{{ url_for('ciphers', status=lb.code) }}" style="display:block;padding:10px 12px;border-radius:8px;border:1px solid var(--line);text-decoration:none;color:inherit;background:rgba(15,23,42,0.35)">
+        <div style="display:flex;justify-content:space-between;align-items:center">
+          <span class="badge {{ lb.css_class }}">{{ lb.badge_text }}</span>
+          <strong style="font-size:1.15rem">{{ lb.count }}</strong>
+        </div>
+        <div class="small muted" style="margin-top:6px;line-height:1.35">{{ lb.summary }}</div>
+      </a>
+    {% endfor %}
+  </div>
+</div>
+{% endif %}
 
 <h2>⚡ 一键开始（点击即自动规划并执行）</h2>
 <div class="grid cols-3">
