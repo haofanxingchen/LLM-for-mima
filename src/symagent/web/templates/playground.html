@@ -24,7 +24,7 @@
       <label class="full">选择目标算法（支持全部 {{ all_ciphers|length }} 种参考实现）
         <select id="pg-cipher" style="width:100%">
           {% for c in all_ciphers %}
-            <option value="{{ c.slug }}" {{ 'selected' if c.slug == selected_slug else '' }}>{{ c.name }} ({{ c.slug }} · {{ c.family }} · {{ c.block_bits or '-' }}b/{{ c.key_bits or '-' }}b)</option>
+            <option value="{{ c.slug }}" {{ 'selected' if c.slug == selected_slug else '' }}>[{{ c.lifecycle_badge or '🔬 学术' }}] {{ c.name }} ({{ c.slug }} · {{ c.family }} · {{ c.block_bits or '-' }}b/{{ c.key_bits or '-' }}b)</option>
           {% endfor %}
         </select>
       </label>

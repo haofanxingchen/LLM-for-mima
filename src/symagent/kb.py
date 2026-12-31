@@ -89,6 +89,8 @@ def _upsert(conn: sqlite3.Connection, table: str, key: str, row: Dict[str, Any])
 
 
 def ingest_ciphers(conn: sqlite3.Connection) -> int:
+    from . import lifecycle as _lifecycle
+
     count = 0
     for path in sorted((KB_DIR / "ciphers").glob("*.yaml")):
         doc = _load(path)
@@ -96,6 +98,12 @@ def ingest_ciphers(conn: sqlite3.Connection) -> int:
         if not cipher:
             continue
         slug = cipher["slug"]
+        lc = _lifecycle.resolve_cipher_lifecycle(
+            slug,
+            explicit_status=cipher.get("lifecycle_status"),
+            explicit_note=cipher.get("lifecycle_note"),
+            year=cipher.get("year"),
+        )
         row = {
             "slug": slug,
             "name": cipher.get("name", slug),
@@ -108,6 +116,8 @@ def ingest_ciphers(conn: sqlite3.Connection) -> int:
             "standard": cipher.get("standard"),
             "description": cipher.get("description"),
             "spec_json": jdump(cipher.get("spec", {})),
+            "lifecycle_status": lc["lifecycle_status"],
+            "lifecycle_note": lc["lifecycle_note"],
             "verified": 1 if cipher.get("verified", False) else 0,
         }
         _upsert(conn, "ciphers", "slug", row)
@@ -625,9 +635,10 @@ def get_cipher(conn: sqlite3.Connection, slug: str) -> Optional[Dict[str, Any]]:
     row = query_one(conn, "SELECT * FROM ciphers WHERE slug=?", (slug,))
     if not row:
         return None
+    from . import lifecycle as _lifecycle
     from .db import jload
 
-    cipher = dict(row)
+    cipher = _lifecycle.enrich_cipher_row(dict(row))
     cipher["spec"] = jload(cipher.pop("spec_json"), {})
     cipher["variants"] = [dict(r) for r in query(conn, "SELECT * FROM cipher_variants WHERE cipher_slug=? ORDER BY key_bits", (slug,))]
     cipher["components"] = [
@@ -652,8 +663,18 @@ def get_cipher(conn: sqlite3.Connection, slug: str) -> Optional[Dict[str, Any]]:
     return cipher
 
 
-def list_ciphers(conn: sqlite3.Connection) -> List[Dict[str, Any]]:
-    return [dict(r) for r in query(conn, "SELECT * FROM ciphers ORDER BY family, name")]
+def list_ciphers(
+    conn: sqlite3.Connection,
+    *,
+    lifecycle_status: Optional[str] = None,
+) -> List[Dict[str, Any]]:
+    from . import lifecycle as _lifecycle
+
+    rows = [_lifecycle.enrich_cipher_row(dict(r)) for r in query(conn, "SELECT * FROM ciphers ORDER BY family, name")]
+    if lifecycle_status:
+        want = str(lifecycle_status).strip().lower()
+        rows = [r for r in rows if r.get("lifecycle_status") == want]
+    return rows
 
 
 def get_method(conn: sqlite3.Connection, slug: str) -> Optional[Dict[str, Any]]:
@@ -749,14 +770,28 @@ def get_standard(conn: sqlite3.Connection, slug: str) -> Optional[Dict[str, Any]
 
 def rebuild_search_index(conn: sqlite3.Connection) -> None:
     """Rebuild the unified FTS5 index from the structured tables."""
+    from . import lifecycle as _lifecycle
+
     conn.execute("DELETE FROM search_docs")
     for r in query(conn, "SELECT * FROM ciphers"):
+        lc = _lifecycle.enrich_cipher_row(dict(r))
         body = " ".join(
-            str(x or "") for x in (r["description"], r["structure"], r["family"], r["standard"], r["spec_json"])
+            str(x or "")
+            for x in (
+                r["description"],
+                r["structure"],
+                r["family"],
+                r["standard"],
+                r["spec_json"],
+                lc["lifecycle_label"],
+                lc["lifecycle_label_en"],
+                lc["lifecycle_note"],
+                lc["lifecycle_search_tokens"],
+            )
         )
         conn.execute(
             "INSERT INTO search_docs (kind,slug,title,body,tags) VALUES (?,?,?,?,?)",
-            ("cipher", r["slug"], r["name"], body, f"{r['family']} {r['structure']}"),
+            ("cipher", r["slug"], r["name"], body, f"{r['family']} {r['structure']} {lc['lifecycle_status']} {lc['lifecycle_label']}"),
         )
     for r in query(conn, "SELECT * FROM papers"):
         body = " ".join(

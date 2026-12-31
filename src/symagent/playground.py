@@ -86,12 +86,15 @@ def _compute_avalanche_metrics(out_hex_a: str, out_hex_b: str) -> Dict[str, Any]
 
 
 def list_playground_ciphers(conn: sqlite3.Connection) -> List[Dict[str, Any]]:
-    """Return all implemented ciphers with metadata and KAT counts for UI selection."""
+    """Return all implemented ciphers with metadata, lifecycle status, and KAT counts for UI selection."""
+    from . import lifecycle as _lc
+
     impl = set(supported_ciphers())
     rows = query(
         conn,
         """
         SELECT c.slug, c.name, c.family, c.block_bits, c.key_bits, c.rounds,
+               c.year, c.lifecycle_status, c.lifecycle_note,
                COUNT(tv.id) AS kat_count
         FROM ciphers c
         LEFT JOIN test_vectors tv ON tv.cipher_slug = c.slug
@@ -104,6 +107,7 @@ def list_playground_ciphers(conn: sqlite3.Connection) -> List[Dict[str, Any]]:
         slug = str(r["slug"])
         if slug not in impl:
             continue
+        lc = _lc.enrich_cipher_row(dict(r))
         out.append({
             "slug": slug,
             "name": str(r["name"] or slug),
@@ -112,6 +116,8 @@ def list_playground_ciphers(conn: sqlite3.Connection) -> List[Dict[str, Any]]:
             "key_bits": r["key_bits"],
             "rounds": r["rounds"],
             "kat_count": int(r["kat_count"] or 0),
+            "lifecycle_status": lc["lifecycle_status"],
+            "lifecycle_badge": lc["lifecycle_badge"],
         })
     return out
 

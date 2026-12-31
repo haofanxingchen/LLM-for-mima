@@ -60,12 +60,24 @@
           {% for it in items %}
             <th>
               <a href="{{ url_for('cipher_detail', slug=it.slug) }}" style="font-size:1.05rem"><strong>{{ it.name }}</strong></a>
-              <div class="small muted"><code>{{ it.slug }}</code> · <span class="badge">{{ it.family }}</span></div>
+              <div class="small muted">
+                <code>{{ it.slug }}</code> · <span class="badge">{{ it.family }}</span>
+                <span class="badge {{ it.lifecycle_css or 'info' }}" title="{{ it.lifecycle_note or '' }}">{{ it.lifecycle_badge or '🔬 学术' }}</span>
+              </div>
             </th>
           {% endfor %}
         </tr>
       </thead>
       <tbody>
+        <tr>
+          <td><strong>使用定位与状态</strong></td>
+          {% for it in items %}
+            <td class="small">
+              <span class="badge {{ it.lifecycle_css or 'info' }}">{{ it.lifecycle_badge or '🔬 学术' }}</span>
+              <div class="muted" style="margin-top:4px">{{ it.lifecycle_note or '-' }}</div>
+            </td>
+          {% endfor %}
+        </tr>
         <tr>
           <td><strong>结构与设计年份</strong></td>
           {% for it in items %}

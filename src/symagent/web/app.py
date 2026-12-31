@@ -287,19 +287,23 @@ def create_app(db_path: Path | None = None) -> Flask:
         ]
         items = list(bm_items[:4]) + list(proj_items[:3]) + list(matched_pages)
         if ql:
+            from .. import lifecycle as _lc
+
             c_rows = query(
                 conn,
-                "SELECT slug, name, family, block_bits, rounds FROM ciphers "
+                "SELECT slug, name, family, block_bits, rounds, lifecycle_status, lifecycle_note, year FROM ciphers "
                 "WHERE lower(slug) LIKE ? OR lower(name) LIKE ? OR lower(family) LIKE ? "
+                "OR lower(COALESCE(lifecycle_status,'')) LIKE ? OR lower(COALESCE(lifecycle_note,'')) LIKE ? "
                 "ORDER BY CASE WHEN lower(slug)=? THEN 0 WHEN lower(slug) LIKE ? THEN 1 ELSE 2 END, name LIMIT 8",
-                (f"%{ql}%", f"%{ql}%", f"%{ql}%", ql, f"{ql}%"),
+                (f"%{ql}%", f"%{ql}%", f"%{ql}%", f"%{ql}%", f"%{ql}%", ql, f"{ql}%"),
             )
             for r in c_rows:
+                enr = _lc.enrich_cipher_row(dict(r))
                 items.append({
-                    "title": f"🔐 {r['name']} ({r['slug']})",
+                    "title": f"🔐 {r['name']} ({r['slug']}) · {enr['lifecycle_badge']}",
                     "url": f"/ciphers/{r['slug']}",
                     "kind": "cipher",
-                    "desc": f"{r['family'] or '-'} · {r['block_bits'] or '-'}b · {r['rounds'] or '-'}r",
+                    "desc": f"{enr['lifecycle_badge']} · {r['family'] or '-'} · {r['block_bits'] or '-'}b · {r['rounds'] or '-'}r",
                 })
             p_rows = query(
                 conn,
@@ -567,11 +571,24 @@ def create_app(db_path: Path | None = None) -> Flask:
 
     @app.route("/ciphers")
     def ciphers():
+        from .. import lifecycle as _lc
+
         conn = get_db()
         rows = kb.list_ciphers(conn)
         frontiers = {f["cipher_slug"]: f for f in long_horizon_lib.list_all_attack_frontiers(conn)}
         fam_list = sorted({str(r.get("family") or "").strip() for r in rows if r.get("family")})
-        return render_template("ciphers.html", ciphers=rows, frontiers=frontiers, families=fam_list)
+        lifecycle_buckets = _lc.summarize_lifecycle_counts(rows)
+        initial_status = (request.args.get("status") or "").strip().lower()
+        initial_family = (request.args.get("family") or "").strip().lower()
+        return render_template(
+            "ciphers.html",
+            ciphers=rows,
+            frontiers=frontiers,
+            families=fam_list,
+            lifecycle_buckets=lifecycle_buckets,
+            initial_status=initial_status,
+            initial_family=initial_family,
+        )
 
     @app.route("/ciphers/<slug>")
     def cipher_detail(slug: str):
@@ -2438,6 +2455,9 @@ def create_app(db_path: Path | None = None) -> Flask:
             if not c_rows:
                 continue
             c = dict(c_rows[0])
+            from .. import lifecycle as _lc
+
+            c = _lc.enrich_cipher_row(c)
             spec = jload(c.get("spec_json"), {})
             kat_rows = query(conn, "SELECT verified FROM test_vectors WHERE cipher_slug=?", (s,))
             atk_rows = query(conn, "SELECT COUNT(*) AS n FROM attacks WHERE cipher_slug=?", (s,))
@@ -2455,6 +2475,10 @@ def create_app(db_path: Path | None = None) -> Flask:
                 "rounds": c.get("rounds"),
                 "year": c.get("year"),
                 "standard": c.get("standard") or "",
+                "lifecycle_status": c.get("lifecycle_status") or "academic",
+                "lifecycle_badge": c.get("lifecycle_badge") or "🔬 学术",
+                "lifecycle_css": c.get("lifecycle_css") or "info",
+                "lifecycle_note": c.get("lifecycle_note") or "",
                 "spec": spec if isinstance(spec, dict) else {},
                 "kat_total": len(kat_rows),
                 "kat_verified": sum(1 for r in kat_rows if r["verified"]),

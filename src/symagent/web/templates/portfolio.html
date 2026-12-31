@@ -87,6 +87,7 @@
         <tr>
           <td>
             <a href="{{ url_for('cipher_detail', slug=it.slug) }}"><strong>{{ it.name }}</strong></a>
+            <span class="badge {{ it.lifecycle_css or 'info' }}" title="{{ it.lifecycle_note or '' }}" style="margin-left:4px">{{ it.lifecycle_badge or '🔬 学术' }}</span>
             <div class="small muted"><code>{{ it.slug }}</code> · {{ it.verified_attacks }} 条核验攻击</div>
           </td>
           <td class="small">

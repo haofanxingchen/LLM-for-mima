@@ -14,27 +14,39 @@
 </div>
 
 <div class="toolbar" style="margin-top:14px">
-  <input id="cipher-search" type="text" placeholder="即时搜索算法名 / 结构 / 标准（如 ARIA、AEAD、ARX、SPN、HCTR2）…" style="min-width:300px;flex:1">
+  <input id="cipher-search" type="text" placeholder="即时搜索算法名 / 定位（常用、热门、废弃）/ 结构 / 标准（如 AES、Ascon、DES、SPN）…" style="min-width:300px;flex:1">
   <span class="small muted" id="cipher-count">显示 {{ ciphers|length }} / {{ ciphers|length }} 个算法</span>
 </div>
 
+<div class="pill-bar" id="lifecycle-pills" style="margin-bottom:8px">
+  <span class="small muted" style="align-self:center;margin-right:4px">使用定位：</span>
+  <button type="button" class="pill-filter {{ 'active' if not initial_status else '' }}" data-status="">全部定位 ({{ ciphers|length }})</button>
+  {% for lb in lifecycle_buckets or [] %}
+    <button type="button" class="pill-filter {{ 'active' if initial_status == lb.code else '' }}" data-status="{{ lb.code }}" title="{{ lb.summary }}">{{ lb.badge_text }} ({{ lb.count }})</button>
+  {% endfor %}
+</div>
+
 <div class="pill-bar" id="family-pills">
-  <button type="button" class="pill-filter active" data-fam="">全部 ({{ ciphers|length }})</button>
+  <span class="small muted" style="align-self:center;margin-right:4px">算法家族：</span>
+  <button type="button" class="pill-filter {{ 'active' if not initial_family else '' }}" data-fam="">全部家族 ({{ ciphers|length }})</button>
   {% for fam in (families or ['block', 'hash', 'stream', 'mac', 'aead', 'permutation', 'tweakable', 'prf', 'component']) %}
-    <button type="button" class="pill-filter" data-fam="{{ fam }}">{{ fam }}</button>
+    <button type="button" class="pill-filter {{ 'active' if initial_family == fam else '' }}" data-fam="{{ fam }}">{{ fam }}</button>
   {% endfor %}
 </div>
 
 <div class="table-wrap">
   <table id="cipher-table" data-sortable>
     <thead>
-      <tr><th data-nosort="1" style="width:32px">对比</th><th>算法</th><th>结构</th><th>类型</th><th>分组</th><th>密钥</th><th>轮数</th><th>最新攻击轮数与出处论文</th><th>年份</th><th>状态</th><th data-nosort="1">快捷操作</th></tr>
+      <tr><th data-nosort="1" style="width:32px">对比</th><th>算法</th><th>使用定位</th><th>结构</th><th>类型</th><th>分组</th><th>密钥</th><th>轮数</th><th>最新攻击轮数与出处论文</th><th>年份</th><th>校验</th><th data-nosort="1">快捷操作</th></tr>
     </thead>
     <tbody>
     {% for c in ciphers %}
-      <tr data-fam="{{ c.family or '' }}" data-hay="{{ (c.name ~ ' ' ~ c.slug ~ ' ' ~ (c.structure or '') ~ ' ' ~ (c.family or ''))|lower }}">
+      <tr data-fam="{{ c.family or '' }}" data-status="{{ c.lifecycle_status or 'academic' }}" data-hay="{{ (c.name ~ ' ' ~ c.slug ~ ' ' ~ (c.structure or '') ~ ' ' ~ (c.family or '') ~ ' ' ~ (c.lifecycle_label or '') ~ ' ' ~ (c.lifecycle_status or '') ~ ' ' ~ (c.lifecycle_search_tokens or '') ~ ' ' ~ (c.lifecycle_note or ''))|lower }}">
         <td><input type="checkbox" class="cmp-chk" value="{{ c.slug }}" data-name="{{ c.name }}" title="勾选加入横向对比（最多 4 个）"></td>
         <td><a href="{{ url_for('cipher_detail', slug=c.slug) }}"><strong>{{ c.name }}</strong></a><br><span class="small muted">{{ c.slug }}</span></td>
+        <td style="white-space:nowrap">
+          <span class="badge {{ c.lifecycle_css or 'info' }}" title="{{ c.lifecycle_note or '' }}">{{ c.lifecycle_badge or '🔬 学术' }}</span>
+        </td>
         <td class="small">{{ c.structure or '-' }}</td>
         <td><span class="badge info">{{ c.family or '-' }}</span></td>
         <td>{{ c.block_bits or '-' }}</td>
@@ -76,15 +88,17 @@
   const countEl = document.getElementById('cipher-count');
   const tableEl = document.getElementById('cipher-table');
   const rows = Array.from(document.querySelectorAll('#cipher-table tbody tr'));
-  let activeFam = '';
+  let activeFam = {{ (initial_family or '')|tojson }};
+  let activeStatus = {{ (initial_status or '')|tojson }};
 
   function apply() {
     const q = (input.value || '').trim().toLowerCase();
     let shown = 0;
     rows.forEach((tr) => {
       const okFam = !activeFam || tr.getAttribute('data-fam') === activeFam;
+      const okSt = !activeStatus || tr.getAttribute('data-status') === activeStatus;
       const okQ = !q || (tr.getAttribute('data-hay') || '').includes(q);
-      const vis = okFam && okQ;
+      const vis = okFam && okSt && okQ;
       tr.style.display = vis ? '' : 'none';
       if (vis) shown++;
     });
@@ -92,6 +106,14 @@
   }
 
   input.addEventListener('input', apply);
+  document.querySelectorAll('#lifecycle-pills .pill-filter').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('#lifecycle-pills .pill-filter').forEach((b) => b.classList.remove('active'));
+      btn.classList.add('active');
+      activeStatus = btn.getAttribute('data-status') || '';
+      apply();
+    });
+  });
   document.querySelectorAll('#family-pills .pill-filter').forEach((btn) => {
     btn.addEventListener('click', () => {
       document.querySelectorAll('#family-pills .pill-filter').forEach((b) => b.classList.remove('active'));
@@ -100,6 +122,7 @@
       apply();
     });
   });
+  apply();
 
   const csvBtn = document.getElementById('cipher-export-csv');
   if (csvBtn) csvBtn.addEventListener('click', () => window.symagentExportTableCsv && window.symagentExportTableCsv(tableEl, 'symagent_ciphers.csv'));

@@ -959,13 +959,22 @@ def _log2(value: Any) -> str:
 
 def cmd_ciphers(args: argparse.Namespace) -> int:
     conn = _conn()
-    rows = kb.list_ciphers(conn)
-    print(f"{'slug':14} {'name':18} {'family':8} {'structure':12} {'block':>6} {'key':>6} {'rounds':>7}")
-    print("-" * 82)
+    kb.ensure_kb_initialized(conn, verbose=not getattr(args, "json", False))
+    rows = kb.list_ciphers(conn, lifecycle_status=getattr(args, "status", None))
+    fam = getattr(args, "family", None)
+    if fam:
+        fl = str(fam).strip().lower()
+        rows = [r for r in rows if str(r.get("family") or "").lower() == fl]
+    if getattr(args, "json", False):
+        print(json.dumps(rows, ensure_ascii=False, indent=2))
+        return 0
+    print(f"{'slug':18} {'status':8} {'name':20} {'family':10} {'block':>6} {'key':>6} {'rounds':>7}")
+    print("-" * 86)
     for r in rows:
+        badge = r.get("lifecycle_badge") or "🔬 学术"
         print(
-            f"{r['slug']:14} {r['name'][:18]:18} {str(r.get('family')):8} {str(r.get('structure')):12} "
-            f"{str(r.get('block_bits')):>6} {str(r.get('key_bits')):>6} {str(r.get('rounds')):>7}"
+            f"{r['slug']:18} {badge:7} {r['name'][:20]:20} {str(r.get('family') or '-'):10} "
+            f"{str(r.get('block_bits') or '-'):>6} {str(r.get('key_bits') or '-'):>6} {str(r.get('rounds') or '-'):>7}"
         )
     return 0
 
@@ -3518,7 +3527,11 @@ def build_parser() -> argparse.ArgumentParser:
     ib.add_argument("--auto-approve-recommended", action="store_true", help="triage 时一键批量转正全部推荐论文")
     ib.add_argument("--json", action="store_true")
     ib.set_defaults(func=cmd_inbox)
-    sub.add_parser("ciphers", help="列出算法").set_defaults(func=cmd_ciphers)
+    cp_p = sub.add_parser("ciphers", help="列出算法（支持按常用/热门/废弃/遗留/学术与家族筛选）")
+    cp_p.add_argument("--status", choices=["common", "hot", "deprecated", "legacy", "academic"], default=None, help="按使用定位筛选：common(常用) / hot(热门) / deprecated(废弃) / legacy(遗留) / academic(学术)")
+    cp_p.add_argument("--family", default=None, help="按算法家族筛选，例如 block / aead / hash / stream")
+    cp_p.add_argument("--json", action="store_true")
+    cp_p.set_defaults(func=cmd_ciphers)
 
     st = sub.add_parser("standards", help="列出算法标准/规范")
     st.add_argument("--org", default=None, help="例如 NIST / ISO/IEC / IETF / SAC/TC260")

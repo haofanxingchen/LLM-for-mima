@@ -44,6 +44,8 @@ CREATE TABLE IF NOT EXISTS ciphers (
     standard TEXT,
     description TEXT,
     spec_json TEXT,
+    lifecycle_status TEXT DEFAULT 'academic',
+    lifecycle_note TEXT DEFAULT '',
     verified INTEGER DEFAULT 0,
     created_at TEXT DEFAULT CURRENT_TIMESTAMP
 );
@@ -505,6 +507,13 @@ def _migrate(conn: sqlite3.Connection) -> None:
     vector_columns = {row[1] for row in conn.execute("PRAGMA table_info(test_vectors)")}
     if "counter" not in vector_columns:
         conn.execute("ALTER TABLE test_vectors ADD COLUMN counter INTEGER DEFAULT 0")
+    cipher_columns = {row[1] for row in conn.execute("PRAGMA table_info(ciphers)")}
+    for name, ddl in (
+        ("lifecycle_status", "TEXT DEFAULT 'academic'"),
+        ("lifecycle_note", "TEXT DEFAULT ''"),
+    ):
+        if name not in cipher_columns:
+            conn.execute(f"ALTER TABLE ciphers ADD COLUMN {name} {ddl}")
     attack_columns = {row[1] for row in conn.execute("PRAGMA table_info(attacks)")}
     for name, ddl in (
         ("access_model", "TEXT"),

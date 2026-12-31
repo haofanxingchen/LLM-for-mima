@@ -4,8 +4,24 @@
 <p class="small muted"><a href="{{ url_for('ciphers') }}">算法库</a> / {{ cipher.name }}</p>
 <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap">
   <div>
-    <h1>{{ cipher.name }} <span class="badge {{ 'good' if cipher.verified else 'warn' }}">{{ 'verified' if cipher.verified else 'draft' }}</span></h1>
+    <h1>
+      {{ cipher.name }}
+      <span class="badge {{ cipher.lifecycle_css or 'info' }}" title="{{ cipher.lifecycle_note or '' }}">{{ cipher.lifecycle_badge or '🔬 学术' }}</span>
+      <span class="badge {{ 'good' if cipher.verified else 'warn' }}">{{ 'verified' if cipher.verified else 'draft' }}</span>
+    </h1>
     <p>{{ cipher.description }}</p>
+    {% if cipher.lifecycle_note %}
+      {% if cipher.lifecycle_status == 'deprecated' %}
+        <div class="flash bad" style="margin:8px 0 0;border-left:4px solid var(--bad);padding:8px 12px">
+          <strong>⛔ 已废弃 / 禁止新部署警告：</strong>{{ cipher.lifecycle_note }}
+        </div>
+      {% else %}
+        <p class="small muted" style="margin:6px 0 0">
+          <strong>使用定位（{{ cipher.lifecycle_badge }}）：</strong>{{ cipher.lifecycle_note }}
+          · <a href="{{ url_for('ciphers', status=cipher.lifecycle_status) }}">查看全部「{{ cipher.lifecycle_label }}」算法</a>
+        </p>
+      {% endif %}
+    {% endif %}
   </div>
   <div style="display:flex;gap:8px;flex-wrap:wrap">
     <a class="btn" href="{{ url_for('director_page', topic='研究 ' ~ cipher.name ~ ' (' ~ cipher.slug ~ ') 的最新密码分析前沿、可验证区分器与安全边界', autorun=1) }}">🏛️ 交给 AI 研究团队</a>

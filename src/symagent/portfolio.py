@@ -171,6 +171,7 @@ def assess_cipher_portfolio(
         p_desc = pinfo["description"]
 
     # Solver availability registries (lazy, zero-cost lookup)
+    from . import lifecycle as _lc
     from .analysis import cipher_ir, key_recovery_stitcher, quantum_analyzer, spn_ciphers
 
     spn_set = set(spn_ciphers.ALL_SPN_SPECS.keys())
@@ -189,6 +190,7 @@ def assess_cipher_portfolio(
     pq_256_count = 0
     standards_backed_count = 0
     critical_risk_ciphers: List[str] = []
+    deprecated_ciphers: List[str] = []
     thin_coverage_ciphers: List[str] = []
     solvers_summary = {"spn": 0, "key_recovery": 0, "cipher_dag": 0, "quantum": 0}
 
@@ -197,7 +199,9 @@ def assess_cipher_portfolio(
         if not rows:
             missing_slugs.append(slug)
             continue
-        c = dict(rows[0])
+        c = _lc.enrich_cipher_row(dict(rows[0]))
+        if c["lifecycle_status"] == "deprecated":
+            deprecated_ciphers.append(slug)
         stds = kb.standards_for_cipher(conn, slug, str(c.get("name") or slug))
         if stds:
             standards_backed_count += 1
@@ -274,6 +278,10 @@ def assess_cipher_portfolio(
             "name": str(c.get("name") or slug),
             "family": fam,
             "structure": str(c.get("structure") or ""),
+            "lifecycle_status": c["lifecycle_status"],
+            "lifecycle_badge": c["lifecycle_badge"],
+            "lifecycle_css": c["lifecycle_css"],
+            "lifecycle_note": c["lifecycle_note"],
             "year": c.get("year"),
             "block_bits": block_bits or None,
             "key_bits": key_bits or None,
@@ -309,6 +317,8 @@ def assess_cipher_portfolio(
     kat_pass_rate = round(100.0 * kat_passed_vectors / float(kat_total_vectors), 2) if kat_total_vectors else 0.0
 
     recs: List[str] = []
+    if deprecated_ciphers:
+        recs.append(f"⛔ 警告：当前组合包含 {len(deprecated_ciphers)} 个已废弃/存在实用破译的算法（{', '.join(deprecated_ciphers)}），严禁用于新系统部署，请立即替换为现行常用或后量子标准。")
     if min_pair:
         recs.append(f"安全裕度最低算法为 `{min_pair[1]}`（剩余裕度 {min_pair[0]}%），建议点击其安全体检档案（/ciphers/{min_pair[1]}/dossier）核查具体攻击模型（单密钥 vs 相关密钥/Nonce 误用）。")
     if critical_risk_ciphers:
@@ -343,6 +353,7 @@ def assess_cipher_portfolio(
             "pq_ready_count": pq_ready_count,
             "pq_256_count": pq_256_count,
             "critical_risk_ciphers": critical_risk_ciphers,
+            "deprecated_ciphers": deprecated_ciphers,
             "thin_coverage_ciphers": thin_coverage_ciphers,
             "solvers_summary": solvers_summary,
         },
